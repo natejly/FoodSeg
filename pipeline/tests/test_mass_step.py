@@ -131,3 +131,17 @@ def test_synthetic_scan_smoke():
     assert ok and all(r["m_new"] >= 0 and r["rule"] in ("envelope_bulk", "solid_material", "thin_layer") for r in ok)
     txt = MS.tables(rows)
     assert "Dish level" in txt
+
+
+def test_whole_items_keep_name_and_are_single():
+    from foodscan.segment import prompt_names, prompt_origin
+    names = ["kiwi", "sweet potato", "white rice", "salad"]
+    assert prompt_origin(names)["fruit"] == "kiwi" and prompt_names(names)[0] == "fruit"   # SAM 3 prompt unchanged
+    for n in ("kiwi", "sweet potato"):
+        m = estimate_mass(n, "food", 100.0)                  # "food" = SAM 3's invalid hint -> no hint
+        assert m["kind"] == "single" and m["envelope_ratio"] == 1.28 and m["mass_rule"] == "solid_material"
+        assert 1.0 <= m["density_used_g_ml"] <= 1.1 and m["mass_g"] == pytest.approx(100 / 1.28 * m["density_used_g_ml"])
+    for n in ("white rice", "salad", "mashed potato", "french fries"):
+        assert estimate_mass(n, "food", 100.0)["kind"] != "single", n
+    assert estimate_mass("white rice", "food", 100.0)["kind"] == "pile"
+    assert estimate_mass("white rice", "food", 100.0)["density_kind"] == "bulk"

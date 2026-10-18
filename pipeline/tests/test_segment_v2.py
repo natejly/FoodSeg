@@ -114,9 +114,9 @@ def test_video_mode_food_primary_split_and_name():
                               clutter_prompts=(), max_side=0, food_thresh=0.3, name_thresh=0.15)
         prompts = dict(stub.prompts)
         assert prompts["food"] == 0.3 and prompts["egg"] == 0.15 and "dish" not in prompts
-        assert sorted(v["name"] for v in meta.values()) == ["egg", "food", "food"]
+        assert sorted(v["name"] for v in meta.values()) == ["boiled egg", "food", "food"]   # original name; prompt was "egg"
         masks, _ = S.load_masks(d)
-        egg = [k for k, v in meta.items() if v["name"] == "egg"][0]
+        egg = [k for k, v in meta.items() if v["name"] == "boiled egg"][0]
         assert len(meta) == 3 and (masks[0] == egg).sum() == 40 * 15          # blob split, egg half carved out
         assert masks[0][5, 5] != egg and masks[0][5, 5] in meta and masks[0][5, 50] in meta   # rest is "food"
         assert masks[1][5, 5] == masks[0][5, 5]                              # consistent across frames

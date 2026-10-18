@@ -100,6 +100,16 @@ def prompt_names(names, cap: int = 12, simplify_names: bool = True) -> list[str]
     return out[:cap] if cap else out
 
 
+def prompt_origin(names, cap: int = 12, simplify_names: bool = True) -> dict[str, str]:
+    """prompt -> original (cleaned) item name, so instances keep the specific name ("kiwi") while SAM 3
+    gets the simplified prompt ("fruit"). If two names share a prompt, the first wins."""
+    out: dict[str, str] = {}
+    for nm in names:
+        o = " ".join(nm.replace("_", " ").lower().split())
+        out.setdefault(simplify(nm) if simplify_names else o, o)
+    return {p: out[p] for p in prompt_names(names, cap, simplify_names)}
+
+
 def name_thresholds(prompts, base: float = NAME_THRESH, overrides: dict | None = None) -> dict[str, float]:
     th = {p: (max(base, VAGUE_NAME_THRESH) if p in VAGUE_NAMES else base) for p in prompts}
     th.update(overrides or {})
@@ -465,7 +475,7 @@ def segment_scan(scan_dir: Path, names: list[str], mode: str = "video", food_thr
         ath = {**AUX_THRESH, **(aux_thresh or {})}
         aux = ([(nm, "container") for nm in container_prompts] + [(nm, "clutter") for nm in clutter_prompts])
         return _write_outputs(out_dir, stems, maps, meta, frame_scores, prompts, nth, aux, ath, "image",
-                              food_thresh, link_stats, 0)
+                              food_thresh, link_stats, 0, prompt_origin(names, max_names, simplify_names))
     frame_files = sorted(frames_dir.glob("*.jpg"), key=lambda p: int(p.stem))
     n = len(frame_files)
     stems = [p.stem for p in frame_files]
@@ -577,11 +587,11 @@ def segment_scan(scan_dir: Path, names: list[str], mode: str = "video", food_thr
             meta[g] = {"name": _choose_name(px), "concept_index": 0, "mean_score": float(np.mean(gscores[g])),
                        "kind": "food"}
     return _write_outputs(out_dir, stems, maps, meta, frame_scores, prompts, nth, aux, ath, mode,
-                          food_thresh, link_stats, sess.rebuilds)
+                          food_thresh, link_stats, sess.rebuilds, prompt_origin(names, max_names, simplify_names))
 
 
 def _write_outputs(out_dir, stems, maps, meta, frame_scores, prompts, nth, aux, ath, mode, food_thresh,
-                   link_stats, rebuilds) -> dict:
+                   link_stats, rebuilds, origin: dict | None = None) -> dict:
     """masks/NNNNNN.png|json, instances.json, concepts.json for (already linked) maps; returns meta."""
     fixed_of = {"container": CONTAINER, "clutter": CLUTTER}
     table = [{"name": FOOD, "kind": "food", "concept_index": 0, "thresh": food_thresh,
@@ -592,6 +602,9 @@ def _write_outputs(out_dir, stems, maps, meta, frame_scores, prompts, nth, aux, 
     for j, (nm, kind) in enumerate(aux):
         table.append({"name": nm, "kind": kind, "concept_index": len(prompts) + 1 + j, "thresh": ath[kind],
                       "labels": [fixed_of[kind]]})
+    for v in meta.values():          # instance name = original item name; "prompt" = what SAM 3 was asked
+        if origin and v["name"] in origin:
+            v["prompt"], v["name"] = v["name"], origin[v["name"]]
     out_dir.mkdir(parents=True, exist_ok=True)
     for fi in sorted(maps):
         Image.fromarray(maps[fi]).save(out_dir / f"{stems[fi]}.png")

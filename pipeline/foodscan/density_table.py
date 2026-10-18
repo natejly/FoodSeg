@@ -175,7 +175,10 @@ THIN_THICKNESS_MM = {"topping": 1.5, "leaf": 2.0}
 
 # Mass rule per kind: "bulk" = envelope x bulk density; "solid" = envelope / ratio x material
 # density (thin-layer rule overrides it below THIN_HEIGHT_MM). Edit here to change a kind.
-RULE_BY_KIND = {"pile": "bulk", "pieces": "bulk", "single": "bulk", "solid": "bulk",
+# "single" (one whole item: kiwi, potato, egg) uses the solid rule: its envelope overshoots the real
+# body by ENVELOPE_RATIO (1.28), so mass = envelope / 1.28 x whole-item (material) density; envelope x
+# material would count the envelope's extra volume as food, and the bulk column is a cut-up/sliced density.
+RULE_BY_KIND = {"pile": "bulk", "pieces": "bulk", "single": "solid", "solid": "bulk",
                 "puree": "bulk", "liquid": "bulk", "leaf": "solid", "topping": "solid"}
 
 # Lookup-confidence multiplier per rule: how far the rule itself can be trusted.
@@ -196,10 +199,21 @@ def normalise_kind(kind: str | None) -> str | None:
     return k if k in ENVELOPE_RATIO else None
 
 
+# Name knowledge for countable whole items: head noun in WHOLE_HEADS and no cut-up/mixed word in PILE_WORDS.
+WHOLE_HEADS = {"kiwi", "kiwifruit", "apple", "banana", "orange", "pear", "peach", "plum", "nectarine", "mango",
+               "avocado", "lemon", "lime", "potato", "egg", "roll", "bun", "bagel", "muffin", "cupcake",
+               "sausage", "tomato", "cucumber", "carrot"}
+PILE_WORDS = {"chopped", "diced", "sliced", "shredded", "grated", "mashed", "minced", "cubed", "cube", "slice",
+              "scrambled", "omelet", "salad", "fries", "fry", "chip", "rice", "pasta", "cereal", "puree", "juice",
+              "sauce", "soup", "mixed", "wedge", "segment"}
+
+
 def infer_kind(name: str, hint: str | None = None, table: "DensityTable | None" = None) -> tuple[str, str]:
     """(kind, how) from the item name. A valid `hint` (e.g. from naming/instances.json) wins;
     sauce-like names (head noun sauce / gravy / dressing / salsa / pesto ...) are 'topping';
-    otherwise the kind of the matched density row (exact / synonym / fuzzy); else 'pile'."""
+    countable whole items (WHOLE_HEADS, no PILE_WORDS: kiwi, sweet potato, boiled egg) are 'single';
+    otherwise the kind of the matched density row (exact / synonym / fuzzy); else 'pile'.
+    Invalid hints (SAM 3's generic "food") count as no hint."""
     k = normalise_kind(hint)
     if k:
         return k, "hint"
@@ -207,6 +221,8 @@ def infer_kind(name: str, hint: str | None = None, table: "DensityTable | None" 
     q = norm(name)
     if q.split() and (q.split()[-1] in SAUCE_HEAD_WORDS or q in SAUCE_HEAD_WORDS or q.startswith("melted ")):
         return "topping", "name"
+    if q.split() and q.split()[-1] in WHOLE_HEADS and not PILE_WORDS & set(q.split()):
+        return "single", "name"
     row, method, _ = t.match(name)
     if row is not None:
         return normalise_kind(row.kind) or "pile", f"table:{method}"
