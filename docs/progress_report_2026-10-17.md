@@ -6,7 +6,7 @@ Nathaniel Ly. Advisor: Alex Wong. Written 2026-10-17 for the whole project to da
 
 FoodScan turns an iPad Pro LiDAR scan (RGB, depth, poses) into a fused metric 3D model, per-item segmentation, volume, then mass and calories via density and USDA lookup. The code for every stage exists. What is missing is real data: `data/meals.csv` and `data/calibration.csv` contain only their header row, so no weighed meal and no calibration object has been captured, and the thesis milestone "start collecting weighed meal scans" (Oct 4-17) is missed.
 
-What changed today (Oct 17): the capture app was installed on the iPad and the first real food scans were taken (a kiwi, 95 g, and a sweet potato, 280 g). On the way I found that ARKit tracking can "run away" (metres of fake straight-line motion while `trackingState` still reads normal), which corrupts scans silently. The app now resets tracking per recording, gates readiness, shows a motion HUD and auto-stops on runaway. The pipeline now detects runaway scans and re-estimates their poses from depth and image features, cutting the end-to-end misalignment on the worst scan from 374 cm to about 1.3-1.8 cm (section 4.2). The Nutrition5k ensemble has now been run on the overhead frame of both real scans and underpredicts the weighed 375 g by about 2.2-2.6x (142 g and 172 g; section 4.6), so image models trained on Nutrition5k do not transfer to iPad scans, which supports the direct volumetric pipeline. The SAM 3 `run_meal` job on the two real scans returned: volumes are close, but the default pile density (0.613 g/mL) gave masses 22-41 % low; with whole-item densities hard-coded the totals are 414 g and 380 g against 375 g (section 4.3). The general density fix is still open.
+What changed today (Oct 17): the capture app was installed on the iPad and the first real food scans were taken (a kiwi, 95 g, and a sweet potato, 280 g). On the way I found that ARKit tracking can "run away" (metres of fake straight-line motion while `trackingState` still reads normal), which corrupts scans silently. The app now resets tracking per recording, gates readiness, shows a motion HUD and auto-stops on runaway. The pipeline now detects runaway scans and re-estimates their poses from depth and image features, cutting the end-to-end misalignment on the worst scan from 374 cm to about 1.3-1.8 cm (section 4.2). The Nutrition5k ensemble has now been run on the overhead frame of both real scans and underpredicts the weighed 375 g by about 2.2-2.6x (142 g and 172 g; section 4.6), so image models trained on Nutrition5k do not transfer to iPad scans, which supports the direct volumetric pipeline. The SAM 3 `run_meal` job on the two real scans returned: volumes are close, but the default pile density (0.613 g/mL) gave masses 22-41 % low; with whole-item densities hard-coded the totals were 414 g and 380 g against 375 g; the general fix (item names kept, whole items as kind `single`) now gives 342 g and 314 g, -9 % and -16 % (section 4.3).
 
 Other headline numbers, all from existing files: the pre-registered 15-model Nutrition5k ensemble scores 9.51 % mass and 12.82 % kcal on the 507 official test dishes (NuNet 8.72 / 12.80), and the validation-to-test gap (11.2 vs 16.4 mean over five targets) is explained by capture-time sibling leakage in the val split, not by overfitting (section 4.6). On synthetic scans, an orbit beats one overhead frame by 26 pp item error against the envelope volume, and density, not segmentation, is the dominant mass-error source (section 4.5).
 
@@ -22,7 +22,7 @@ Source: thesis proposal PDF (Oct 2, 2026), Table 1 and Section 4. Status is my r
 | Oct 4-17 | Test segmentation approaches | Done on synthetic; real pending | SAM 3 lift validated on 40 synthetic scans; refiner paused (4.3). Real SAM 3 run done (4.3); masks clean, density fix open. |
 | Oct 4-17 | Start collecting weighed meal scans | **Missed** | `data/meals.csv` has only a header. Two scans of weighed objects exist (4.2), but they are not part of a protocol session. |
 | Oct 18-31 | Volume estimation checked on known-size objects | Not started on real data | `calibrate.py` exists; no calibration scans. Kiwi/sweet potato scans (known weights) are the first candidates. |
-| Nov 1-14 | Nutrition lookup, first end-to-end results | Code complete; no real result yet | `run_meal` runs end to end on synthetic input; real run done with hard-coded whole-item densities (4.3); general density fix open. |
+| Nov 1-14 | Nutrition lookup, first end-to-end results | Code complete; no real result yet | `run_meal` runs end to end on synthetic input; real run done; general whole-item density fix in (4.3). |
 | Nov 15-28 | Evaluation and comparisons | Not started | Synthetic RQ1 comparison exists (4.5). |
 | Dec 7 / 8 / 17 | Report, poster, submission | Not started | |
 
@@ -118,20 +118,22 @@ Before the fix (default density path, `result_default_density.json`): both insta
 
 Diagnosis: the volumes are fine; the error is the density. (1) `SIMPLE_NAMES` in `pipeline/foodscan/segment.py` maps "kiwi" to "fruit" before the SAM 3 prompt, and the instance name is the prompt, so the specific name is gone before the density lookup. (2) The lookup then classes the item `kind=pile` and applies the bulk (loose-pile, air included) density of 0.613 from `data/density/bulk_density.csv`. A whole fruit or tuber has no air between pieces; its density is about 1.0-1.05 g/mL. Earlier runs without masks matched the "kiwi sliced" / "sweet potato baked" rows (`kind=pieces`, 0.761 / 0.845), still sliced-or-cubed bulk values. The bulk table is a pile/chopped-dish table (and the Nutrition5k fitter `pipeline/eval/n5k_density_fit.py` targets the same use).
 
-After (hard-coded example override, `pipeline/eval/real_meal_density.py`: kiwi 1.05, sweet potato 1.0 g/mL applied to the saved volumes; the same volumes, no re-run):
+Hard-coded override (retired; kiwi 1.05, sweet potato 1.0 g/mL times the envelope): kiwi 127 / 109 g (+34 % / +15 %), sweet potato 287 / 271 g (+3 % / -3 %), totals 414 g and 380 g. It matched the sweet potato by skipping the envelope-to-solid correction, which is also why it overshot the kiwi.
 
-| Scan | Item | Volume mL | Density g/mL | Mass g | True g | Error |
-|---|---|---|---|---|---|---|
-| 212836 | kiwi | 121 | 1.05 | 127 | 95 | +34 % |
-| 212836 | sweet potato | 287 | 1.00 | 287 | 280 | +3 % |
-| 213105 | kiwi | 104 | 1.05 | 109 | 95 | +15 % |
-| 213105 | sweet potato | 271 | 1.00 | 271 | 280 | -3 % |
+After (general fix, replayed on the saved volumes with `pipeline/eval/real_meal_density.py`, no hard-coded densities; both items kind `single`, kind_source `name`):
 
-Totals: 414 g (212836) and 380 g (213105) against 375 g weighed. The remaining kiwi error is volume (104-121 mL against about 90 mL), not density. Two scans is an anecdote, not a benchmark.
+| Scan | Item | Envelope mL | Solid est. mL (/1.28) | Density g/mL | Mass g | True g | Error |
+|---|---|---|---|---|---|---|---|
+| 212836 | kiwi | 121 | 95 | 1.00 | 95 | 95 | 0 % |
+| 212836 | sweet potato | 287 | 225 | 1.10 | 247 | 280 | -12 % |
+| 213105 | kiwi | 104 | 81 | 1.00 | 81 | 95 | -15 % |
+| 213105 | sweet potato | 271 | 212 | 1.10 | 233 | 280 | -17 % |
 
-Comparison with the Nutrition5k image models (4.6): they predicted 142-172 g total against 375 g (2.2-2.6x low, dish level only). The volumetric pipeline with a whole-item density is within 1-10 % on total mass, and gives per-item masses. With the default pile density it was 230-250 g total (-33 % to -39 %), still better than the image models but biased low by the density alone.
+Totals: 342 g (212836) and 314 g (213105) against 375 g weighed (-9 %, -16 %). The densities are the table's material column for the matched rows ("kiwi sliced" 1.0, "sweet potato baked" 1.1), not the bulk column. Mean item error is 11 % (hard-coded: 14 %), but the sweet potatoes are biased low: the 1.28 single-item envelope ratio was calibrated on synthetic shapes and overcorrects for these two tubers (envelope 271-287 mL against about 255-280 mL true), while it fits the kiwi (about 90 mL true). The replay used the saved SAM 3 masks; a fresh Bouchet SAM 3 run with the new prompt/name split was not done.
 
-The general fix is still open: keep the specific user name for the density lookup (do not collapse it through `SIMPLE_NAMES`), and classify single compact connected instances of countable whole foods as a "whole" kind with a whole-object density (about 1.0-1.06 g/mL for fruit and vegetables), while piles keep bulk densities. The override above is hard-coded for these two scans and marked `ponytail:` in the script. `density_table.py` and `naming.py` have uncommitted user edits, so I did not touch them.
+Comparison with the Nutrition5k image models (4.6): they predicted 142-172 g total against 375 g (2.2-2.6x low, dish level only). The volumetric pipeline is now 9-16 % low on total mass with per-item masses; with the default pile density it was 230-250 g (-33 % to -39 %).
+
+The general fix (`pipeline/foodscan/segment.py`, `density_table.py`): (1) SAM 3 still gets the simplified prompt ("fruit"), but each instance keeps the original name (`instances.json`: `name` = "kiwi", `prompt` = "fruit"; `segment.prompt_origin`). (2) `infer_kind` treats SAM 3's generic "food" as no hint, then classes countable whole items by name (head noun in `WHOLE_HEADS`: kiwi, apple, potato, egg, roll ... and no cut-up or mixed word such as sliced, mashed, salad, fries, rice) as `single`; rice, salad, fries, mashed potato do not become `single`. (3) `single` now uses the solid rule: mass = envelope / 1.28 x whole-item density. The envelope closes the object's silhouette and overshoots the real body by that ratio, so envelope x ~1.0 g/mL would count the extra volume as food, and the table's bulk column is a cut-up density. Unknown whole items fall back to 1.0 g/mL. Connected-component geometry was not used (name knowledge was enough). The Nutrition5k fitter only calls `DensityTable.match`, which this change does not touch (its `--selfcheck` passes).
 
 ### 4.4 Naming (VLM)
 
@@ -161,7 +163,7 @@ Details in `docs/progress_report_2026-10-20.md` 3(b), 3(f), 3(g); key numbers:
 | USDA bulk-density table on 263 weighed assets | median USDA/real 1.16 (envelope path); IQR 0.77-1.67 | `results/mass_labels/summary.md` |
 | Real mass step (envelope x bulk density), 26 items | item APE 44 % vs 29 % with the GT envelope | `results/mass_step/` |
 
-**New today, open issue.** The density lookup (`foodscan/density_table.py`) chose bulk "pieces" densities for the real fruit: 0.761 g/mL for kiwi and 0.845 for sweet potato (`results/real_meals/*/result_*.json`). Those are bulk densities of cut or loose pieces with air gaps; a whole fruit is closer to 1.05 g/mL (my estimate, not from a file `[unc]`). Because mass is computed as envelope volume times this number, mass is underestimated by roughly 20 % for whole items. The table needs a "whole item" kind chosen by default for solid single objects. One uncommitted fix is a guard against an empty query in the matcher (`density_table.py`, 2-line diff).
+**New today, open issue.** The density lookup (`foodscan/density_table.py`) chose bulk "pieces" densities for the real fruit: 0.761 g/mL for kiwi and 0.845 for sweet potato (`results/real_meals/*/result_*.json`). Those are bulk densities of cut or loose pieces with air gaps; a whole fruit is closer to 1.05 g/mL (my estimate, not from a file `[unc]`). Fixed (section 4.3): whole countable items are now kind `single`, with mass = envelope / 1.28 x whole-item density. One uncommitted fix is a guard against an empty query in the matcher (`density_table.py`, 2-line diff).
 
 An uncommitted fitter (`pipeline/eval/n5k_density_fit.py`, `scripts/bouchet/n5k_density_fit.sbatch`) learns per-ingredient effective top-view densities from Nutrition5k as a correction to the USDA table. No results are in the repo `[pending]`.
 
