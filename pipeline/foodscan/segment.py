@@ -62,6 +62,7 @@ KIND_PRIOR = {"food": 0.0, "clutter": 0.0, "container": -0.15}
 FOOD = "food"                 # primary generic concept; "dish"/"meal" are useless on renders (sam3_gap)
 FOOD_THRESH = 0.3             # generic food hits 86 % of synthetic items at 0.3 (0.59 at 0.5)
 NAME_THRESH = 0.2             # secondary name pass; 0.15 gave the best recall, 0.5 misses half
+SPECIFIC_SHARE = 0.1          # a specific name with this pixel share beats a vague one (its prompt misses most frames, e.g. sweet potato 12-40 %)
 VAGUE_NAME_THRESH = 0.3       # one-word category names fire on unrelated food, so they need more score
 VAGUE_NAMES = frozenset({"meat", "fruit", "vegetable", "sauce", "salad", "grain", "dip", "fish"})
 BANNED_PROMPTS = frozenset({"", "food", "dish", "meal"})
@@ -81,32 +82,32 @@ SIMPLE_NAMES = {
 }
 
 
-def simplify(name: str) -> str:
-    """1-2 word prompt for an item name: table lookup, else the last two words."""
+def simplify(name: str, table: bool = True) -> str:
+    """1-2 word prompt for an item name: table lookup (if `table`), else the last two words."""
     n = " ".join(name.replace("_", " ").lower().split())
-    if n in SIMPLE_NAMES:
+    if table and n in SIMPLE_NAMES:
         return SIMPLE_NAMES[n]
     w = n.split()
     return " ".join(w[-2:]) if len(w) > 2 else n
 
 
-def prompt_names(names, cap: int = 12, simplify_names: bool = True) -> list[str]:
+def prompt_names(names, cap: int = 12, simplify_names: bool = False) -> list[str]:
     """Simplified, deduplicated secondary prompts; never food/dish/meal; at most `cap`."""
     out: list[str] = []
     for nm in names:
-        s = simplify(nm) if simplify_names else " ".join(nm.replace("_", " ").lower().split())
+        s = simplify(nm, simplify_names)
         if s not in BANNED_PROMPTS and s not in out:
             out.append(s)
     return out[:cap] if cap else out
 
 
-def prompt_origin(names, cap: int = 12, simplify_names: bool = True) -> dict[str, str]:
+def prompt_origin(names, cap: int = 12, simplify_names: bool = False) -> dict[str, str]:
     """prompt -> original (cleaned) item name, so instances keep the specific name ("kiwi") while SAM 3
     gets the simplified prompt ("fruit"). If two names share a prompt, the first wins."""
     out: dict[str, str] = {}
     for nm in names:
         o = " ".join(nm.replace("_", " ").lower().split())
-        out.setdefault(simplify(nm) if simplify_names else o, o)
+        out.setdefault(simplify(nm, simplify_names), o)
     return {p: out[p] for p in prompt_names(names, cap, simplify_names)}
 
 
@@ -231,7 +232,7 @@ def refine_frame(food: dict, dets: list, split_iou: float = 0.7, split_area: flo
         (largest coverage wins); the rest stay unnamed (None -> "food").
       * a name mask with score >= `add_thresh` that covers no instance becomes a named instance.
     """
-    dets = sorted(dets, key=lambda d: -d[2])
+    dets = sorted(dets, key=lambda d: (d[1] in VAGUE_NAMES, -d[2]))   # specific names claim/name first: "fruit" also fires on a sweet potato
     claimed = {g: np.zeros_like(m, bool) for g, (_, m) in food.items()}
     pieces: dict[int, list] = {}
     owner: dict[int, dict[int, int]] = {g: {} for g in food}
@@ -304,8 +305,9 @@ def _choose_name(px: dict[str, int], min_share: float = 0.3) -> str:
     tot = sum(px.values())
     named = {k: v for k, v in px.items() if k != FOOD}
     if tot and named:
-        k = max(named, key=named.get)
-        if named[k] >= min_share * tot:
+        spec = {k: v for k, v in named.items() if k not in VAGUE_NAMES and v >= SPECIFIC_SHARE * tot}
+        k = max(spec or named, key=(spec or named).get)   # a specific name beats a vague one that also fires on it
+        if spec or named[k] >= min_share * tot:
             return k
     return FOOD
 
@@ -443,7 +445,7 @@ def segment_scan(scan_dir: Path, names: list[str], mode: str = "video", food_thr
                  container_prompts=CONTAINER_PROMPTS, clutter_prompts=CLUTTER_PROMPTS,
                  reprompt_every: int = 30, overlap: int = 4, backward_frames: int = 4, max_side: int = 960,
                  predictor=None, rebuild=None, max_names: int = 12, max_concepts_per_pass: int = 6,
-                 max_instances: int = 40, image_side: int = 1008, simplify_names: bool = True,
+                 max_instances: int = 40, image_side: int = 1008, simplify_names: bool = False,
                  split_iou: float = 0.7, split_area: float = 0.05, linker=None, probe=None,
                  from_raw: Path | None = None, postproc: "PostOpts | None" = None, post_judge=None,
                  multi_name_cover: float | None = None) -> dict:

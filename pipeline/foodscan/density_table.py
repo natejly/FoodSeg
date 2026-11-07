@@ -104,7 +104,7 @@ class DensityTable:
             kt = set(key.split())
             if not kt:
                 continue
-            klast, qlast = key.split()[-1], q.split()[-1]
+            klast, qlast = key.split()[-1], (q.split() or [""])[-1]
             if kt <= qt:                       # every key word is in the query ...
                 if klast != qlast:             # ... and the head noun (last word) agrees
                     continue

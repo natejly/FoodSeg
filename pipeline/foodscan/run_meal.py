@@ -22,6 +22,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import sys
 from pathlib import Path
 
 import numpy as np
@@ -55,10 +56,14 @@ def run(scan_dir: Path, container: Path | None = None, masks_dir: Path | None = 
         crop_radius: float = 0.003, min_label_faces: int = 50, min_item_points: int = 50,
         mass_rule: str = "envelope", weighting: str | None = None,
         segment: bool = False, seg_mode: str = "image", linker: str = "covote",
-        boundary_refine: bool = False) -> dict:
+        boundary_refine: bool = False, vlm_names: bool = False) -> dict:
     if mass_rule not in ("envelope", "legacy"):
         raise ValueError(f"mass_rule must be 'envelope' or 'legacy', got {mass_rule!r}")
     scan = Scan(scan_dir, poses=poses, depth=depth)
+    if vlm_names and not names:    # specific VLM names (OPENAI_BASE_URL vLLM server) become the SAM 3 prompts
+        from .naming import name_scan, pick_views
+        names = [i["name"] for i in name_scan(pick_views(scan, 3))]
+        print("VLM names:", names)
     mesh, pcd = fuse(scan, voxel=voxel, stride=2)
     pts = np.asarray(pcd.points)
     plane, plane_info = fit_support_plane_info(pts, up_hint=up_hint)
@@ -202,24 +207,35 @@ def run(scan_dir: Path, container: Path | None = None, masks_dir: Path | None = 
             it["density_g_per_ml"] = m["density_used_g_ml"]
             if it["volume_envelope_ml"] <= 0:
                 it["mass_confidence"] = 0.0
-    if nutrition and items:
-        from .nutrition import Nutrition
-        nut = Nutrition(api_key=os.environ.get("FDC_API_KEY", "DEMO_KEY"))
-        for it in items:
+    # Nutrition: offline local table first (compute nodes have no internet), then FDC online only if
+    # `nutrition` is on. Unknown food -> null values + warning, never a silent 0. --no-nutrition = skip FDC only.
+    # ponytail: legacy mass rule no longer sets mass_g here (was Nutrition.estimate); demo uses envelope.
+    from .nutrition import Nutrition, local_per100g
+    nut = Nutrition(api_key=os.environ.get("FDC_API_KEY", "DEMO_KEY")) if nutrition and items else None
+    for it in items:
+        per100 = local_per100g(it["name"])
+        fdc = None
+        if per100 is None and nut is not None:
             try:
-                food = nut.lookup(it["name"])     # same name the mass step used
-                if mass_rule == "legacy":
-                    est = nut.estimate(food, it["volume_ml"])
-                else:
-                    est = nut.estimate_from_mass(food, it["mass_g"], it["volume_envelope_ml"])
-                it.update({"fdc_id": est.fdc_id, "fdc_description": est.fdc_description,
-                           "kcal": est.kcal, "protein_g": est.protein_g, "carb_g": est.carb_g, "fat_g": est.fat_g})
-                if mass_rule == "legacy":
-                    it.update({"density_g_per_ml": est.density_g_per_ml, "mass_g": est.mass_g})
+                food = nut.lookup(it["name"])
+                per100 = {"kcal": food.kcal_per_100g, "protein_g": food.protein_per_100g, "carb_g": food.carb_per_100g,
+                          "fat_g": food.fat_per_100g, "source": f"fdc:{food.fdc_id} {food.description}"}
+                fdc = (food.fdc_id, food.description)
             except Exception as e:  # noqa: BLE001
                 it["nutrition_error"] = str(e)
+        if per100 is None:
+            it.update({"kcal": None, "protein_g": None, "carb_g": None, "fat_g": None, "nutrition_source": None})
+            it["nutrition_warning"] = f"no nutrition data for '{it['name']}' (not in nutrition_local.csv; FDC offline/disabled)"
+            print("WARNING:", it["nutrition_warning"], file=sys.stderr)
+            continue
+        f = (it.get("mass_g") or 0.0) / 100.0
+        it.update({"kcal": per100["kcal"] * f, "protein_g": per100["protein_g"] * f, "carb_g": per100["carb_g"] * f,
+                   "fat_g": per100["fat_g"] * f, "nutrition_source": per100["source"],
+                   "nutrition_per_100g": {k: per100[k] for k in ("kcal", "protein_g", "carb_g", "fat_g")}})
+        if fdc:
+            it.update({"fdc_id": fdc[0], "fdc_description": fdc[1]})
 
-    totals = {k: float(sum(it.get(k, 0.0) for it in items)) for k in ("volume_ml", "volume_envelope_ml", "volume_solid_est_ml", "mass_g", "kcal", "protein_g", "carb_g", "fat_g")}
+    totals = {k: float(sum((it.get(k) or 0.0) for it in items)) for k in ("volume_ml", "volume_envelope_ml", "volume_solid_est_ml", "mass_g", "kcal", "protein_g", "carb_g", "fat_g")}
     return {"scan": scan_dir.name, "mass_rule": mass_rule, "frames": len(scan.good_frames()), "support": reg_info,
             "plane_normal": plane.normal.tolist(), "container_fit_ok": reg_info.get("container_fit_ok"),
             "dropped_items": dropped, "items": items, "totals": totals}
@@ -245,6 +261,7 @@ def main() -> None:
     ap.add_argument("--boundary-refine", action="store_true",
                     help="after the lift, refine labels near instance boundaries with a colour/normal/height-aware graph cut "
                          "(foodscan.boundary_refine; default off: the 40-scan validation did not meet the default-on rule, see results/boundary_refine/summary.md)")
+    ap.add_argument("--vlm-names", action="store_true", help="with --segment and no --names: name the items with the VLM (naming.name_scan)")
     ap.add_argument("--no-id-repair", action="store_true", help="skip cross-view mask-id merging")
     ap.add_argument("--smooth-radius", type=float, default=0.0, help="neighbour vote smoothing radius in m (0 = off; 0.004 typical)")
     ap.add_argument("--no-nutrition", action="store_true")
@@ -267,7 +284,7 @@ def main() -> None:
               up_hint=ARKIT_UP if args.up == "y" else np.array([0.0, 0.0, 1.0]),
               seg3d_ckpt=Path(args.seg3d_ckpt) if args.seg3d_ckpt else None,
               repair_ids=not args.no_id_repair, smooth_radius=args.smooth_radius,
-              mass_rule=args.mass_rule, weighting=args.weighting, boundary_refine=args.boundary_refine,
+              mass_rule=args.mass_rule, weighting=args.weighting, boundary_refine=args.boundary_refine, vlm_names=args.vlm_names,
               segment=args.segment, seg_mode=args.seg_mode, linker=args.linker)
     text = json.dumps(res, indent=1)
     print(text)

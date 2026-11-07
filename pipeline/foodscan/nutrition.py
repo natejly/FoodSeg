@@ -241,3 +241,27 @@ def _norm(s: str) -> str:
 
 def to_dict(x) -> dict:
     return asdict(x)
+
+
+def local_per100g(name: str, data_dir: Path | str = DEFAULT_DATA_DIR) -> dict | None:
+    """Offline per-100 g lookup in data/nutrition_local.csv: exact name, else longest table name
+    contained in `name` (word-bounded). Returns kcal/protein_g/carb_g/fat_g/source/matched, or None."""
+    rows = Nutrition._load_csv(Path(data_dir) / "nutrition_local.csv")
+    key = _norm(name)
+    r = rows.get(key)
+    if r is None:
+        hits = [k for k in rows if f" {k} " in f" {key} "]
+        r = rows[max(hits, key=len)] if hits else None
+    if r is None:
+        return None
+    return {**{k: float(r[k]) for k in ("kcal", "protein_g", "carb_g", "fat_g")},
+            "source": "local:nutrition_local.csv - " + r["source"], "matched": r["name"]}
+
+
+if __name__ == "__main__":
+    k = local_per100g("kiwi")
+    assert k and k["kcal"] == 61 and k["matched"] == "kiwi"
+    assert local_per100g("Sweet Potato")["matched"] == "sweet potato"
+    assert local_per100g("sliced kiwi fruit")["matched"] == "kiwi"
+    assert local_per100g("unobtainium stew") is None
+    print("nutrition local self-check ok")
