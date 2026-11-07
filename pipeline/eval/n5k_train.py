@@ -24,6 +24,7 @@ import argparse
 import csv
 import json
 import math
+import subprocess
 import time
 from pathlib import Path
 
@@ -32,6 +33,7 @@ import timm
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
+from timm.optim import param_groups_layer_decay
 
 from eval.nutrition5k import read_metadata, read_split
 
@@ -42,10 +44,10 @@ STD = torch.tensor([0.229, 0.224, 0.225]).view(1, 3, 1, 1)
 
 
 def build_model(arch: str, n_extra: int, drop_path: float, img_size: tuple[int, int],
-                n_out: int = len(TARGETS)) -> nn.Module:
+                n_out: int = len(TARGETS), pretrained: bool = True) -> nn.Module:
     vit = "vit" in arch
     kw = {"img_size": img_size, "dynamic_img_size": True} if vit else {}
-    model = timm.create_model(arch, pretrained=True, num_classes=n_out, drop_path_rate=drop_path, **kw)
+    model = timm.create_model(arch, pretrained=pretrained, num_classes=n_out, drop_path_rate=drop_path, **kw)
     if n_extra:
         old = model.patch_embed.proj if vit else model.stem[0]   # ViT / ConvNeXt patchify conv
         new = nn.Conv2d(3 + n_extra, old.out_channels, old.kernel_size, old.stride, old.padding,
@@ -60,6 +62,21 @@ def build_model(arch: str, n_extra: int, drop_path: float, img_size: tuple[int, 
         else:
             model.stem[0] = new
     return model
+
+
+def llrd_groups(model: nn.Module, lr: float, head_lr: float, wd: float, decay: float) -> list[dict]:
+    """Layer-wise lr decay groups; the patch-embed conv (zero-init depth channels) and the classifier
+    are pulled out of the decayed layers: stem at full lr, head at head_lr (0 = lr)."""
+    groups = param_groups_layer_decay(model, wd, layer_decay=decay)
+    keep = {id(p): "stem" for p in model.patch_embed.proj.parameters()}
+    keep.update({id(p): "head" for p in model.get_classifier().parameters()})
+    for g in groups:
+        g["lr"] = lr * g.pop("lr_scale")
+    extra = [dict(params=[p for g in groups for p in g["params"] if keep.get(id(p)) == k],
+                  weight_decay=wd, lr=lr if k == "stem" else head_lr or lr) for k in ("stem", "head")]
+    for g in groups:
+        g["params"] = [p for p in g["params"] if id(p) not in keep]
+    return [g for g in groups + extra if g["params"]]
 
 
 class DualBranch(nn.Module):
@@ -164,6 +181,12 @@ def main() -> None:
                     help="comma list of 5 loss weights for mass,kcal,fat,carb,protein (normalised to mean 1); empty = equal")
     ap.add_argument("--uncertainty", action="store_true",
                     help="learned per-target log-variance weighting (Kendall-style, Laplace form: exp(-s)*L1 + s)")
+    ap.add_argument("--llrd", type=float, default=0.0,
+                    help="layer-wise lr decay factor for ViTs (e.g. 0.8; top block lr*llrd, head lr/--head-lr, "
+                         "the patch-embed conv keeps full lr so the depth channels can learn); 0 = off")
+    ap.add_argument("--head-lr", type=float, default=0.0, help="classifier lr with --llrd; 0 = same as --lr")
+    ap.add_argument("--no-test", action="store_true",
+                    help="skip the test forward / score / test_predictions.csv (validation-only sweeps; with --full: no test touched at all)")
     ap.add_argument("--max-steps", type=int, default=0, help="stop each epoch after this many steps (smoke test)")
     ap.add_argument("--out", type=Path, required=True)
     args = ap.parse_args()
@@ -174,7 +197,7 @@ def main() -> None:
     meta = read_metadata(args.root)
     data = Data(args.cache, args.channels)
     tr_all = [d for d in read_split(args.root, "depth_train_ids") if d in data.index and d in meta]
-    test = [d for d in read_split(args.root, "depth_test_ids") if d in data.index and d in meta]
+    test = [] if args.no_test else [d for d in read_split(args.root, "depth_test_ids") if d in data.index and d in meta]
     perm = np.random.default_rng(args.split_seed).permutation(len(tr_all))
     rng = np.random.default_rng(args.seed)
     n_val = 0 if args.full else int(len(tr_all) * args.val_frac)
@@ -232,7 +255,10 @@ def main() -> None:
     ema = None
     if args.ema:
         ema = {k: v.detach().clone().float() for k, v in model.state_dict().items()}
-    opt = torch.optim.AdamW(model.parameters(), lr=args.lr, weight_decay=args.wd)
+    params = model.parameters()
+    if args.llrd:
+        params = llrd_groups(model, args.lr, args.head_lr, args.wd, args.llrd)
+    opt = torch.optim.AdamW(params, lr=args.lr, weight_decay=args.wd)
     steps_per_epoch = len(train) // (args.bs * args.accum)
     if args.max_steps:
         steps_per_epoch = min(steps_per_epoch, args.max_steps)
@@ -353,15 +379,25 @@ def main() -> None:
             w.writerow(["dish_id"] + [f"pred_{t}" for t in TARGETS])
             for d, p in zip(val, vpred):
                 w.writerow([d] + [f"{x:.2f}" for x in p])
-    pred = predict(test, tta=True)
-    res = score(test, pred)
-    summary = {"args": {k: str(v) for k, v in vars(args).items()}, "best_val": best_key,
-               "test": res, "log": log}
+    try:
+        commit = subprocess.run(["git", "rev-parse", "HEAD"], capture_output=True, text=True, cwd=Path(__file__).parent).stdout.strip()
+    except OSError:
+        commit = ""
+    summary = {"args": {k: str(v) for k, v in vars(args).items()}, "seed": args.seed, "git_commit": commit,
+               "best_val": best_key, "log": log}
+    if not args.no_test:
+        pred = predict(test, tta=True)
+        res = score(test, pred)
+        summary["test"] = res
     if val:
         summary["val"] = score(val, vpred)               # per-target, best epoch, 4-flip TTA
     if log_var is not None:
         summary["log_var"] = dict(zip(TARGETS, log_var.detach().cpu().tolist()))
     json.dump(summary, open(args.out / "summary.json", "w"), indent=2)
+    if args.no_test:
+        if val:
+            print("VAL  " + "  ".join(f"{t} {m:.1f} ({p:.1f}%)" for t, (m, p) in summary["val"].items()), flush=True)
+        return
     with open(args.out / "test_predictions.csv", "w", newline="") as fh:
         w = csv.writer(fh)
         w.writerow(["dish_id"] + [f"true_{t}" for t in TARGETS] + [f"pred_{t}" for t in TARGETS])

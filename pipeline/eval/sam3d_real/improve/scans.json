@@ -1,0 +1,5 @@
+{
+  "_doc": "scan id -> item name (as in views/*.npz 'name', spaces not underscores) -> truth. truth_ml is the volume target; truth_g optional. Add new scans here.",
+  "20261017_213105_scan": {"kiwi": {"truth_ml": 90.5, "truth_g": 95.0}, "sweet potato": {"truth_ml": 252.0, "truth_g": 270.0}},
+  "20261017_212836_scan": {"kiwi": {"truth_ml": 90.5, "truth_g": 95.0}, "sweet potato": {"truth_ml": 252.0, "truth_g": 270.0}}
+}

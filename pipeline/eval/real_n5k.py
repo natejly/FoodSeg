@@ -211,7 +211,7 @@ def predict(scan_dir: Path, out: Path, proj: Path, cam_h: float):
     for p, n in zip(panels, names):
         cv2.putText(p, n, (6, 18), cv2.FONT_HERSHEY_SIMPLEX, 0.55, (255, 255, 0), 1, cv2.LINE_AA)
     cv2.imwrite(str(out / "model_input_panels.png"), cv2.cvtColor(np.hstack(panels), cv2.COLOR_RGB2BGR))
-    print("DONE", json.dumps(res["pred"]), flush=True)
+    print(f"DONE scan={scan_dir.name} cam_h={cam_h} n_models={len(preds)}", json.dumps(res["pred"]), flush=True)
 
 
 if __name__ == "__main__":
