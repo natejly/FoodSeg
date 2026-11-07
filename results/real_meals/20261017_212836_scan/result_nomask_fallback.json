@@ -1,0 +1,83 @@
+{
+ "scan": "20261017_212836_scan",
+ "mass_rule": "envelope",
+ "frames": 292,
+ "support": {
+  "container": "plane",
+  "plane": {
+   "robust": true,
+   "gravity_fallback": false,
+   "tilt_deg": 0.8242091987057413,
+   "n_inliers": 142478
+  }
+ },
+ "plane_normal": [
+  0.0027633004290627725,
+  0.9998965353090624,
+  -0.01411675768977314
+ ],
+ "container_fit_ok": null,
+ "dropped_items": [],
+ "items": [
+  {
+   "id": 1,
+   "name": "kiwi",
+   "n_points": 73,
+   "crop": "bbox",
+   "crop_faces": 128,
+   "crop_label_faces": null,
+   "kind": "pieces",
+   "kind_source": "table:synonym",
+   "volume_envelope_ml": 0.16252720195296225,
+   "volume_ml": 0.16252720195296225,
+   "envelope_ratio": 1.08,
+   "volume_solid_est_ml": 0.15048814995644652,
+   "footprint_cm2": 0.2,
+   "height_mm": 62.11655396177194,
+   "height_max_mm": 62.1853967809608,
+   "mass_g": 0.12368320068620427,
+   "mass_rule": "envelope_bulk",
+   "density_used_g_ml": 0.761,
+   "density_kind": "bulk",
+   "density_source": "USDA FoodData Central SR Legacy (2018-04 CSV, food_portion.csv) https://fdc.nal.usda.gov/",
+   "density_conf": 0.9,
+   "mass_confidence": 0.9,
+   "density_g_per_ml": 0.761
+  },
+  {
+   "id": 2,
+   "name": "sweet potato",
+   "n_points": 100,
+   "crop": "bbox",
+   "crop_faces": 192,
+   "crop_label_faces": null,
+   "kind": "pieces",
+   "kind_source": "table:synonym",
+   "volume_envelope_ml": 0.054575341780891524,
+   "volume_ml": 0.054575341780891524,
+   "envelope_ratio": 1.08,
+   "volume_solid_est_ml": 0.05053272387119585,
+   "footprint_cm2": 0.6,
+   "height_mm": 32.760721169446754,
+   "height_max_mm": 33.656833756409156,
+   "mass_g": 0.04611616380485334,
+   "mass_rule": "envelope_bulk",
+   "density_used_g_ml": 0.845,
+   "density_kind": "bulk",
+   "density_source": "USDA FoodData Central SR Legacy (2018-04 CSV, food_portion.csv) https://fdc.nal.usda.gov/",
+   "density_conf": 0.9,
+   "mass_confidence": 0.9,
+   "density_g_per_ml": 0.845
+  }
+ ],
+ "totals": {
+  "volume_ml": 0.21710254373385376,
+  "volume_envelope_ml": 0.21710254373385376,
+  "volume_solid_est_ml": 0.2010208738276424,
+  "mass_g": 0.1697993644910576,
+  "kcal": 0.0,
+  "protein_g": 0.0,
+  "carb_g": 0.0,
+  "fat_g": 0.0
+ }
+}

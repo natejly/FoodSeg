@@ -1,0 +1,170 @@
+{
+ "kiwi/pm": {
+  "truth_g": 95.0,
+  "truth_ml": 90.5,
+  "envelope_ml": 121.2,
+  "raw": {
+   "per_frame": {
+    "000184": 124.0,
+    "000213": 129.6,
+    "000246": 133.9
+   },
+   "median": 129.6,
+   "min": 124.0,
+   "max": 133.9,
+   "spread_pct": 7.7,
+   "err_pct_vs_truth": 43.2
+  },
+  "extent_matched": {
+   "per_frame": {
+    "000184": 105.9,
+    "000213": 100.8,
+    "000246": 100.9
+   },
+   "median": 100.9,
+   "min": 100.8,
+   "max": 105.9,
+   "spread_pct": 5.1,
+   "err_pct_vs_truth": 11.4
+  },
+  "aligned": {
+   "per_frame": {
+    "000184": 124.0,
+    "000213": 129.6,
+    "000246": 133.9
+   },
+   "median": 129.6,
+   "min": 124.0,
+   "max": 133.9,
+   "spread_pct": 7.7,
+   "err_pct_vs_truth": 43.2
+  },
+  "median_icp_resid_cm": 0.19
+ },
+ "kiwi/mono": {
+  "truth_g": 95.0,
+  "truth_ml": 90.5,
+  "envelope_ml": 121.2,
+  "raw": {
+   "per_frame": {
+    "000184": 12866.1,
+    "000213": 8565.9,
+    "000246": 9659.4
+   },
+   "median": 9659.4,
+   "min": 8565.9,
+   "max": 12866.1,
+   "spread_pct": 44.5,
+   "err_pct_vs_truth": 10573.4
+  },
+  "extent_matched": {
+   "per_frame": {
+    "000184": 105.4,
+    "000213": 90.3,
+    "000246": 115.5
+   },
+   "median": 105.4,
+   "min": 90.3,
+   "max": 115.5,
+   "spread_pct": 24.0,
+   "err_pct_vs_truth": 16.5
+  },
+  "aligned": {
+   "per_frame": {
+    "000184": 105.4,
+    "000213": 90.3,
+    "000246": 115.5
+   },
+   "median": 105.4,
+   "min": 90.3,
+   "max": 115.5,
+   "spread_pct": 24.0,
+   "err_pct_vs_truth": 16.5
+  },
+  "median_icp_resid_cm": 0.19
+ },
+ "sweet potato/pm": {
+  "truth_g": 270.0,
+  "truth_ml": 252.0,
+  "envelope_ml": 287.4,
+  "raw": {
+   "per_frame": {
+    "000022": 209.1,
+    "000210": 289.2,
+    "000252": 328.4
+   },
+   "median": 289.2,
+   "min": 209.1,
+   "max": 328.4,
+   "spread_pct": 41.2,
+   "err_pct_vs_truth": 14.8
+  },
+  "extent_matched": {
+   "per_frame": {
+    "000022": 286.0,
+    "000210": 241.2,
+    "000252": 264.8
+   },
+   "median": 264.8,
+   "min": 241.2,
+   "max": 286.0,
+   "spread_pct": 16.9,
+   "err_pct_vs_truth": 5.1
+  },
+  "aligned": {
+   "per_frame": {
+    "000022": 209.1,
+    "000210": 289.2,
+    "000252": 328.4
+   },
+   "median": 289.2,
+   "min": 209.1,
+   "max": 328.4,
+   "spread_pct": 41.2,
+   "err_pct_vs_truth": 14.8
+  },
+  "median_icp_resid_cm": 0.24
+ },
+ "sweet potato/mono": {
+  "truth_g": 270.0,
+  "truth_ml": 252.0,
+  "envelope_ml": 287.4,
+  "raw": {
+   "per_frame": {
+    "000022": 21507.3,
+    "000210": 28408.3,
+    "000252": 33622.4
+   },
+   "median": 28408.3,
+   "min": 21507.3,
+   "max": 33622.4,
+   "spread_pct": 42.6,
+   "err_pct_vs_truth": 11173.1
+  },
+  "extent_matched": {
+   "per_frame": {
+    "000022": 173.8,
+    "000210": 239.2,
+    "000252": 243.7
+   },
+   "median": 239.2,
+   "min": 173.8,
+   "max": 243.7,
+   "spread_pct": 29.2,
+   "err_pct_vs_truth": -5.1
+  },
+  "aligned": {
+   "per_frame": {
+    "000022": 173.8,
+    "000210": 239.2,
+    "000252": 243.7
+   },
+   "median": 239.2,
+   "min": 173.8,
+   "max": 243.7,
+   "spread_pct": 29.2,
+   "err_pct_vs_truth": -5.1
+  },
+  "median_icp_resid_cm": 0.17
+ }
+}

@@ -1,0 +1,83 @@
+{
+ "scan": "20261017_213105_scan",
+ "mass_rule": "envelope",
+ "frames": 207,
+ "support": {
+  "container": "plane",
+  "plane": {
+   "robust": true,
+   "gravity_fallback": false,
+   "tilt_deg": 0.3421644928434173,
+   "n_inliers": 81818
+  }
+ },
+ "plane_normal": [
+  0.0029400052517360997,
+  0.9999821682762043,
+  0.005198028351260284
+ ],
+ "container_fit_ok": null,
+ "dropped_items": [],
+ "items": [
+  {
+   "id": 1,
+   "name": "kiwi",
+   "n_points": 45691,
+   "crop": "bbox",
+   "crop_faces": 145502,
+   "crop_label_faces": null,
+   "kind": "pieces",
+   "kind_source": "table:synonym",
+   "volume_envelope_ml": 686.8682729828969,
+   "volume_ml": 686.8682729828969,
+   "envelope_ratio": 1.08,
+   "volume_solid_est_ml": 635.9891416508304,
+   "footprint_cm2": 653.6400000000001,
+   "height_mm": 48.21352941753665,
+   "height_max_mm": 58.24831894108162,
+   "mass_g": 522.7067557399845,
+   "mass_rule": "envelope_bulk",
+   "density_used_g_ml": 0.761,
+   "density_kind": "bulk",
+   "density_source": "USDA FoodData Central SR Legacy (2018-04 CSV, food_portion.csv) https://fdc.nal.usda.gov/",
+   "density_conf": 0.9,
+   "mass_confidence": 0.9,
+   "density_g_per_ml": 0.761
+  },
+  {
+   "id": 2,
+   "name": "sweet potato",
+   "n_points": 58,
+   "crop": "bbox",
+   "crop_faces": 66,
+   "crop_label_faces": null,
+   "kind": "pieces",
+   "kind_source": "table:synonym",
+   "volume_envelope_ml": 0.10603964482623218,
+   "volume_ml": 0.10603964482623218,
+   "envelope_ratio": 1.08,
+   "volume_solid_est_ml": 0.09818485632058535,
+   "footprint_cm2": 0.27999999999999997,
+   "height_mm": 28.768422341237763,
+   "height_max_mm": 29.285729191439014,
+   "mass_g": 0.0896034998781662,
+   "mass_rule": "envelope_bulk",
+   "density_used_g_ml": 0.845,
+   "density_kind": "bulk",
+   "density_source": "USDA FoodData Central SR Legacy (2018-04 CSV, food_portion.csv) https://fdc.nal.usda.gov/",
+   "density_conf": 0.9,
+   "mass_confidence": 0.9,
+   "density_g_per_ml": 0.845
+  }
+ ],
+ "totals": {
+  "volume_ml": 686.9743126277231,
+  "volume_envelope_ml": 686.9743126277231,
+  "volume_solid_est_ml": 636.087326507151,
+  "mass_g": 522.7963592398627,
+  "kcal": 0.0,
+  "protein_g": 0.0,
+  "carb_g": 0.0,
+  "fat_g": 0.0
+ }
+}
