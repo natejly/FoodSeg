@@ -1,0 +1,353 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{xcolor}
+\IfFileExists{tikz.sty}{\usepackage{tikz}\usetikzlibrary{positioning,arrows.meta,shapes.geometric}\newcommand{\hastikz}{1}}{\newcommand{\hastikz}{0}}% falls back to figures/pipeline.png if TikZ is not installed
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[hidelinks]{hyperref}
+\usepackage{url}
+\linespread{1.08}
+\setlength{\parskip}{0.4em}
+\setlength{\parindent}{0pt}
+
+\newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
+\newcommand{\kcal}{kcal}
+
+\title{Estimating Food Nutrition from a Phone Scan\\[0.3em]
+\large Senior Thesis Midterm Progress Report}
+\author{Nate Ly (natejly)\\ \textbf{Advisor: TODO}\\ Department of Computer Science, Yale University}
+\date{October 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+I am building a system that estimates the mass and nutrition of each item on a plate from a short handheld scan taken with an iPad Pro (RGB images, LiDAR depth and ARKit camera poses). The system fuses the scan into a metric 3D model, segments individual food items with SAM~3, names them with a vision-language model, measures volume, converts volume to mass with a density table, and looks up energy and macronutrients in USDA data. On two real scans of a weighed kiwi and sweet potato, the end-to-end pipeline underestimates total meal mass by 6\% and 14\% and energy by 7\% and 14\%, while a Nutrition5k-trained 2D regression ensemble underestimates mass by 53\% and 61\% on the same meals. These results come from two scans and four items, so I treat them as a pilot and not as a benchmark. This report describes the design, the evidence so far, the failures that shaped the design, and the plan for the rest of the semester.
+\end{abstract}
+
+\section{Introduction}
+
+Estimating what a person eats from a photograph is an old problem with a persistent weakness: a single image does not contain enough information to recover portion size. Dietary assessment still relies mostly on self-report, which is slow and biased, so a method that gives energy and macronutrient estimates from a few seconds of phone capture would be useful in clinical and research settings. Recent phones carry LiDAR and a tracked camera, which makes metric geometry available without a reference object. The question I am asking is how much of the remaining error is geometric and how much comes from the nutritional side (food identity and density).
+
+\paragraph{Research questions.} The thesis proposal (October 2, 2026) states three questions.
+\begin{description}
+  \item[RQ1] Does a full orbit scan estimate food volume and energy better than a single RGB or RGB-D frame?
+  \item[RQ2] Does lifting a promptable 2D segmenter (SAM~3) into 3D give usable per-item segments, compared with open-vocabulary 3D methods?
+  \item[RQ3] Does single-image 3D completion (SAM~3D) estimate the hidden underside of items better than closing the visible surface at the plate plane?
+\end{description}
+The target is an energy error near 13\% or below, the level reported for the best published 2D RGB-D regressors on Nutrition5k.
+
+\paragraph{Summary of achievements so far.}
+\begin{itemize}
+  \item A capture app for the iPad and a working scan-to-nutrition pipeline (\texttt{pipeline/foodscan}), run end to end on real food scans on the Yale Bouchet cluster.
+  \item First real weighed scans (a kiwi and a sweet potato, scanned twice) on the end-to-end pipeline, with meal mass errors of $-6\%$ and $-14\%$ after fixing a density-selection bug.
+  \item SAM~3D volume estimation with multi-view SDF fusion reaching 1.5\% MAPE on two items (towel scan), down from 11\% for the TSDF envelope baseline.
+  \item A pre-registered Nutrition5k 2D baseline: a 15-model ConvNeXt ensemble with 9.51\% mass and 12.82\% energy error on 507 test dishes, close to but not better than the published best.
+  \item Evidence on synthetic scans that an orbit beats one overhead frame and that density, not segmentation, dominates mass error.
+  \item An honest account of what is missing: the weighed-meal collection milestone (October 4--17) was missed and only two physical meals exist so far.
+\end{itemize}
+
+Section~\ref{sec:background} gives background, Section~\ref{sec:design} describes the system, Section~\ref{sec:results} reports results, Section~\ref{sec:related} covers related work, and Section~\ref{sec:conclusion} states conclusions, challenges and the plan.
+
+\section{Background}\label{sec:background}
+
+\subsection{From image to nutrition}
+Nutrient content is mass times a per-gram nutrient density, and mass is volume times a density in g/mL. Each factor introduces its own error. Volume must come from geometry. Mass requires food identity, because the same volume of rice, lettuce or a whole apple has very different mass, and the ``density'' that applies depends on whether the food is a solid piece or a pile with air between pieces. Nutrient density per 100~g comes from tables such as USDA FoodData Central \citep{usdafdc}. Because the factors multiply, the errors compound, and it is useful to measure volume error and mass error separately.
+
+\subsection{Phone scanning: RGB-D and ARKit poses}
+The capture device is an iPad Pro 11-inch with a LiDAR sensor. Through ARKit \citep{arkit} the app records, per frame, a 1920$\times$1440 RGB image, a 256$\times$192 depth map with a per-pixel confidence value, and a 4$\times$4 camera-to-world pose from visual-inertial tracking. Depth and poses are metric, so a scan has real scale without a marker or reference object. I do not use fiducial markers; all poses come from ARKit or from software refinement. Camera tracking can fail silently, and I observed metres of spurious motion while ARKit still reported normal tracking (Section~\ref{sec:challenges}).
+
+To make a surface from the frames, the depth maps are integrated into a truncated signed distance function (TSDF) volume \citep{curless1996volumetric}, here with Open3D \citep{zhou2018open3d}. A TSDF thickens convex surfaces by a voxel or two, which matters when the objects are a few centimetres across, so the voxel size has to be about 1.5~mm.
+
+\subsection{Promptable segmentation: SAM, SAM 2 and SAM 3}
+The Segment Anything Model \citep{kirillov2023sam} produces masks from points or boxes, and SAM~2 \citep{ravi2024sam2} extends this to video. SAM~3 \citep{sam3} adds concept prompts: a short noun phrase such as ``food'' or ``sweet potato'' returns an instance mask for every matching object, with a confidence score. This matters here because food items have no fixed category list, and a text prompt lets the pipeline use names produced by a language model. Per-frame 2D masks do not by themselves identify items consistently across views, so the pipeline projects masks onto the fused 3D points and lets frames vote (Section~\ref{sec:seg}).
+
+\subsection{Single-image 3D reconstruction: SAM 3D}
+SAM~3D Objects \citep{sam3d} generates a textured 3D mesh of an object from one image and a mask, and it can optionally take a depth pointmap as an additional input. The orbit never sees the underside of an item, so a TSDF closes the shape at the support plane and over-counts round items. A generative model can in principle supply a plausible underside. Its output scale is not guaranteed to be metric, which is a central issue in my experiments (Section~\ref{sec:res-sam3d}).
+
+\subsection{Density and mass}
+Two densities appear in the pipeline. Material density is the density of the food itself (a kiwi is close to 1.0 g/mL). Bulk density includes the air between loose or cut pieces and is lower (the default pile value in my table is 0.613 g/mL). Using bulk density for a whole fruit gives a mass that is too small by a third or more, as I found on the first real run. A related quantity is the envelope volume: the volume enclosed by the visible top surface closed down to the support plane. It exceeds the solid volume by the unseen underside, so I use an envelope-to-solid ratio to correct it.
+
+\section{Design and Implementation}\label{sec:design}
+
+\subsection{System overview}
+Figure~\ref{fig:pipeline} shows the pipeline. A scan is a folder of frames. The pipeline fuses it, segments items in 2D with SAM~3 and lifts those labels to 3D, names the items with a vision-language model, measures each item's volume above a support surface, converts volume to mass by density rules keyed on the item name, and multiplies by per-100~g nutrition. A Nutrition5k-trained 2D regression model is kept as a baseline. The driver is \texttt{foodscan.run\_meal}, and \texttt{scripts/bouchet/demo.sbatch} runs naming, the pipeline and the report in one Slurm job.
+
+\begin{figure}[t]
+\centering
+\ifnum\hastikz=1
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+  node distance=6mm and 7mm,
+  box/.style={draw, rounded corners=2pt, align=center, minimum height=10mm, minimum width=22mm, font=\small, fill=blue!6},
+  data/.style={draw, align=center, minimum height=9mm, font=\small, fill=gray!10},
+  side/.style={draw, dashed, rounded corners=2pt, align=center, minimum height=9mm, font=\small, fill=orange!8},
+  arr/.style={-{Stealth[length=2mm]}, thick}]
+\node[data] (scan) {iPad scan\\RGB, LiDAR depth,\\ARKit poses};
+\node[box, right=of scan] (fuse) {TSDF fusion\\(1.5\,mm voxels)};
+\node[box, right=of fuse] (seg) {SAM 3 masks,\\lifted to 3D\\(co-vote)};
+\node[box, right=of seg] (vol) {Volume\\above support\\plane};
+\node[box, right=of vol] (mass) {Mass\\density rules};
+\node[box, right=of mass] (nut) {Nutrition\\USDA per 100\,g};
+\node[data, right=of nut] (out) {Per-item\\and meal\\kcal, macros};
+\node[box, below=10mm of seg] (vlm) {VLM naming\\(Qwen3-VL-8B)};
+\node[side, below=10mm of vol] (s3d) {SAM 3D mesh\\volume (RQ3)};
+\node[side, below=10mm of nut] (n5k) {Nutrition5k 2D\\regression baseline};
+\draw[arr] (scan)--(fuse);
+\draw[arr] (fuse)--(seg);
+\draw[arr] (seg)--(vol);
+\draw[arr] (vol)--(mass);
+\draw[arr] (mass)--(nut);
+\draw[arr] (nut)--(out);
+\draw[arr] (scan.south) |- (vlm.west);
+\draw[arr] (vlm.north) -- node[right,font=\scriptsize]{prompts, names} (seg.south);
+\draw[arr] (vlm.east) -| (mass.south west);
+\draw[arr] (vlm.east) -| ([xshift=3mm]nut.south west);
+\draw[arr, dashed] (seg.south east) -- (s3d.north west);
+\draw[arr, dashed] (s3d.north) -- (vol.south);
+\draw[arr, dashed] (scan.south west) |- ++(0,-2.4) -| (n5k.south);
+\end{tikzpicture}}
+\else
+\includegraphics[width=\textwidth]{figures/pipeline.png}
+\fi
+\caption{FoodScan pipeline. Solid boxes are the main path. The item names from the vision-language model (VLM) key the density and nutrition lookups as well as the SAM~3 prompts. \ifnum\hastikz=1 Dashed boxes are the experimental volume path (SAM~3D) and the 2D baseline.\fi}
+\label{fig:pipeline}
+\end{figure}
+
+\subsection{Capture}
+The capture app (\texttt{capture-app/}) records ARKit \texttt{sceneDepth} at about 15 fps. The protocol is an orbit of 20 to 40 s at 25 to 35~cm, one circle at about 45 degrees plus a top-down pass. On October 17, ARKit ``runaway'' tracking corrupted a scan, so the app now resets tracking at the start of each recording, requires a readiness gate (tracking normal for 1~s, at least 100 feature points, ambient light at least 400, centre depth 0.25--0.8~m), displays a motion HUD, and stops automatically when speed exceeds 0.6~m/s for 0.3~s, recording a \texttt{trackingFailure} flag. The thresholds are empirical.
+
+\subsection{Poses and fusion}
+Fusion uses the Open3D \texttt{VoxelBlockGrid} with 1.5~mm voxels, every second good frame, depth confidence at least high, and a maximum depth of 0.8~m. A scan is flagged as runaway if \texttt{meta.json} contains a tracking failure or at least five consecutive steps exceed 0.6~m/s. Flagged scans use depth-ICP and feature odometry with table points dropped, which cut first-versus-last misalignment on the worst scan from 374~cm to roughly 1.3--1.8~cm. On healthy scans this refinement is worse than ARKit, so it is a fallback only; both real scans in Section~\ref{sec:results} use ARKit poses.
+
+\subsection{Segmentation and 3D lifting}\label{sec:seg}
+SAM~3 is run on each frame with a generic ``food'' prompt (confidence threshold 0.3) and a second pass with one prompt per item name (threshold 0.2, raised to 0.3 for one-word category names such as ``fruit'' or ``meat''). Containers (plate, bowl, cup) and clutter (fork, knife, spoon, napkin, phone) are prompted separately and labelled so they are not counted as food. Each frame's mask is projected onto the fused points with a visibility test (depth tolerance 1~cm, grazing angle below 75 degrees), the frames vote with a weighting that combines viewing angle and mask quality, and a point needs at least two votes. Instances are linked across views by co-voting.
+
+Vague prompts such as ``fruit'' are good for recall but fire on unrelated items, so they must not decide names. Detections are therefore claimed in the order (specific before vague, then by score), and a specific name that holds at least 10\% of an instance's pixels wins over a vague name even if the vague name has more pixels. A test (\texttt{test\_specific\_beats\_vague.py}) covers this rule. Each instance keeps its specific name separately from the simplified prompt that SAM~3 received.
+
+\subsection{Naming}
+Item names come from Qwen3-VL-8B-Instruct \citep{qwen3vl} served with vLLM \citep{kwon2023vllm}, using three views (the most overhead frame and frames at one quarter and one half of the scan after it) and JSON-schema constrained decoding. The prompt asks for the most specific common name and forbids category words such as fruit or meat; if the model returns a generic name, it is asked again with those words forbidden, up to two retries. The server runs first and is shut down before SAM~3 loads, to free the GPU. If it fails to start, the job falls back to supplied names and records \texttt{names\_source: fallback}.
+
+\subsection{Volume}\label{sec:volume}
+The support surface is a RANSAC plane through the table (tilt on the two real scans 0.83 and 0.35 degrees) or a pre-scanned container template registered by occlusion-aware ICP. Item volume is the mesh-prism volume of the item's labelled mesh above that surface. This is the envelope volume and includes the unseen-underside overshoot. To correct it, a table of envelope-to-solid ratios from synthetic scans gives a ratio per kind of item (for example 1.28 for whole single items, 1.18 for piles, 1.08 for pieces, 1.0 for purees and liquids).
+
+For RQ3, SAM~3D generates a mesh per item from one RGB view and mask, with the LiDAR pointmap (\texttt{pm}) or its own monocular depth estimate (\texttt{mono}). The mesh is placed by ICP against the masked LiDAR points, clipped at the support plane and voxel-filled. I report a mode that rescales the mesh to the LiDAR extent (\texttt{extent\_matched}), because the generated scale is not metric. This path is a separate evaluation; the pipeline's mass uses the TSDF envelope.
+
+\subsection{Mass and nutrition}
+The density table (\texttt{data/density/bulk\_density.csv}) has 163 foods: 131 rows from USDA household measures (gram weight divided by measure volume) and 32 rows flagged as author estimates. Matching normalises case and plurals, applies synonyms and head-noun containment, and finally a fuzzy match at similarity 0.88 or higher. Countable whole items (head noun such as kiwi, apple, potato or egg, without a cut-up word such as sliced or mashed) are assigned kind \texttt{single}. For \texttt{single} and \texttt{leaf} items, mass is envelope volume divided by the ratio times material density; for piles, pieces, purees, liquids and solids it is envelope volume times bulk density. Layers thinner than 4~mm use a footprint-times-thickness rule. Unknown whole items fall back to 1.0 g/mL.
+
+Nutrition comes first from a local table of 21 foods (USDA FoodData Central values per 100~g, stored with a source column), because compute nodes have no internet; the online FoodData Central search is a fallback. A missing food yields a null value and a warning and not zero. Energy is mass$/100$ times kcal per 100~g, summed over items for the meal.
+
+\subsection{Nutrition5k baseline}
+As a learned point of comparison, I trained regressors on Nutrition5k \citep{thames2021nutrition5k} that predict dish mass, energy and macronutrients from the overhead RGB-D frame. Inputs are 448$\times$336 RGB plus height-above-counter, thickness and SAM~3 food-mask channels, and backbones are ConvNeXt-L and -XL \citep{liu2022convnext}. The final ensemble was fixed in advance (pre-registered): 15 full-data models (ConvNeXt-XL with log loss, ConvNeXt-L with raw loss, and ConvNeXt-XL trained for 80 epochs, five seeds each), equal weights and four-flip test-time augmentation. The test set (507 official \texttt{depth\_test\_ids} dishes) was evaluated once. For real scans, I choose the most overhead frame, re-render the depth from a gravity-aligned virtual camera with Nutrition5k intrinsics at 0.319~m, mask the food with SAM~3 and run the ensemble.
+
+\subsection{Compute}
+Heavy stages run on the Yale Bouchet cluster (H100, H200 and RTX 6000 partitions) because SAM~3, SAM~3D and vLLM need large GPUs and compute nodes cannot reach the internet, so all weights are pre-fetched and runs set offline mode. \todo{final demo job ID, per-stage timings and node type; the last demo run had not finished when this draft was written}
+
+\section{Results}\label{sec:results}
+
+All numbers below come from the repository result files (cited in code comments of the source). The weighed truth for the real scans is a kiwi of 95~g and 90.5~mL and a sweet potato of 270~g and 252~mL, so the meal is 365~g. The two scans are a plate scan (292 frames, id 212836) and a paper-towel scan (207 frames, id 213105), each showing both items.
+% Source: docs/midterm/RESULTS.md and data/demo_truth.json. The 2026-10-17 progress report lists the sweet potato as 280 g (meal 375 g); this was an error, 270 g confirmed 2026-10-18.
+
+\subsection{End-to-end pipeline on real scans}
+\begin{figure}[t]
+\centering
+\begin{minipage}[b]{0.32\textwidth}\includegraphics[width=\textwidth]{figures/212836_01_rgb_keyframe.jpg}\end{minipage}\hfill
+\begin{minipage}[b]{0.32\textwidth}\includegraphics[width=\textwidth]{figures/212836_02_segmentation.jpg}\end{minipage}\hfill
+\begin{minipage}[b]{0.32\textwidth}\includegraphics[width=\textwidth]{figures/212836_03_items_3d.png}\end{minipage}
+\caption{Plate scan (212836). Left to right: input frame, SAM~3 segmentation with the item names produced by the vision-language model (kiwi, sweet potato), and per-item 3D views with predicted volume and mass.}
+\label{fig:demo}
+\end{figure}
+
+Figure~\ref{fig:demo} shows the stages on the plate scan. Table~\ref{tab:items} gives per-item results. Names came from the VLM (\texttt{names\_source: vlm}, 1.6 to 3.6~s per scan), and nutrition from the local table.
+% Source: RESULTS.md section 7a, job 29970341.
+
+\begin{table}[t]
+\centering\small
+\caption{Per-item results on the two real scans. Volume is the TSDF envelope. Errors are signed, prediction minus truth. Truth: kiwi 90.5~mL, 95~g, 58~kcal; sweet potato 252~mL, 270~g, 232~kcal.}
+\label{tab:items}
+\begin{tabular}{llrrrrr}
+\toprule
+Scan & Item & Vol. mL (err) & Mass g & Mass err & kcal & kcal err\\
+\midrule
+212836 plate & kiwi & 122 (+35\%) & 95 & 0\% & 58 & 0\%\\
+212836 plate & sweet potato & 288 (+14\%) & 248 & $-8\%$ & 213 & $-8\%$\\
+213105 towel & kiwi & 104 (+15\%) & 81 & $-15\%$ & 49 & $-15\%$\\
+213105 towel & sweet potato & 271 (+8\%) & 233 & $-14\%$ & 200 & $-14\%$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:meals} gives meal totals and the Nutrition5k baseline on the same meals. The pipeline is 6\% and 14\% low on mass, while the 2D ensemble predicts only 172~g and 142~g for a 365~g meal.
+% Source: RESULTS.md 7b; results/real_alt/n5k/summary.json. The Oct 17 progress report quotes -9%/-16% against 375 g; the figures here use 365 g.
+
+\begin{table}[t]
+\centering\small
+\caption{Meal totals against the 365~g, 290~kcal truth. Truth energy is computed from the per-100~g table applied to the weighed masses. The Nutrition5k ensemble uses an assumed camera height of 0.319~m.}
+\label{tab:meals}
+\begin{tabular}{llrrrr}
+\toprule
+Scan & Method & Mass g & Mass err & kcal & kcal err\\
+\midrule
+212836 & FoodScan & 343 & $-6.0\%$ & 271 & $-6.6\%$\\
+212836 & Nutrition5k ensemble & 172 & $-52.9\%$ & 251 & $-13.5\%$\\
+213105 & FoodScan & 314 & $-14.0\%$ & 250 & $-13.8\%$\\
+213105 & Nutrition5k ensemble & 142 & $-61.1\%$ & 248 & $-14.5\%$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\begin{minipage}[b]{0.49\textwidth}\includegraphics[width=\textwidth]{figures/results_demo_vs_truth.png}\end{minipage}\hfill
+\begin{minipage}[b]{0.49\textwidth}\includegraphics[width=\textwidth]{figures/results_demo_vs_baseline.png}\end{minipage}
+\caption{Left: per item and per meal against weighed truth. Right: against the 2D baseline. Meal mass from the volumetric pipeline and from the Nutrition5k ensemble. Every pipeline error is an underestimate. The 2D ensemble is 53\% and 61\% low on the same meals.}
+\label{fig:demo-compare}
+\end{figure}
+
+Three observations follow. First, with correct names the energy error tracks the mass error within one point per item, so the remaining error is in volume and density and not in the nutrition table. Second, the Nutrition5k ensemble's energy error (13.5\% and 14.5\% low) looks competitive only because its mass is far off and the relation between its mass and energy is not the USDA relation; I did not investigate this and the energy numbers should not be read as skill. Third, the 2D ensemble's error is a shared bias (per-model standard deviation about 10~g), attributable to the domain gap (256$\times$192 LiDAR depth against the Nutrition5k sensor, bare table), a meal outside the training mass range, and a sensitivity of about 18--19\% to the assumed camera height (0.319 against 0.359~m).
+
+\paragraph{Error decomposition.} All four envelope volumes exceed truth (by 8\% to 35\%). The fixed envelope-to-solid ratio of 1.28, calibrated on synthetic shapes, assumes a 28\% overestimate, so the mass error tracks how far each scan's overestimate is from 28\%, and the density table contributes only about $\pm 5\%$. The exact kiwi on the plate scan is a coincidence of a 35\% volume overestimate and the 1.28 correction. Before the general whole-item rule, both items were treated as piles with a density of 0.613~g/mL and the totals were about 250~g and 230~g (roughly $-32\%$ and $-37\%$).
+% Source: RESULTS.md 4 and 7b2.
+
+\subsection{SAM 3D volume}\label{sec:res-sam3d}
+Table~\ref{tab:sam3d-volume} compares item volumes for two items on one scan (the towel scan). The mode that rescales the mesh to the LiDAR extent is within 7\% of truth on both items, while the raw scale over-counts the kiwi by 52\%, because the mesh scale follows the pointmap and not the LiDAR extent. The raw monocular mode has no usable scale.
+% Source: RESULTS.md 5 (results/sam3d_real/<scan>/volumes.json), 2-3 frames per item.
+
+\begin{table}[t]
+\centering\small
+\caption{Volume estimation error on the towel scan (kiwi truth 90.5~mL, sweet potato truth 252~mL).}
+\label{tab:sam3d-volume}
+\begin{tabular}{lrrr}
+\toprule
+Method & Kiwi & Sweet potato & MAPE \\
+\midrule
+TSDF envelope & $+15\%$ & $+8\%$ & 11\% \\
+SAM~3D, own scale & $+52\%$ & $-3\%$ & 28\% \\
+SAM~3D, extent-matched & $-7\%$ & $+6\%$ & 6.5\% \\
+SAM~3D, SDF fusion (12 fr.) & $-3\%$ & $0\%$ & 1.5\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+A follow-up study on the same items (\texttt{docs/midterm/SAM3D\_IMPROVEMENTS.md}) tested aggregation over 8--12 frames, multi-view SDF fusion of extent-scaled meshes, support-plane clipping, and a hull-times-LiDAR-heightmap estimator that does not need SAM~3D. Median aggregation of extent-matched meshes over 12 frames gave 6.5\% mean absolute percentage error (MAPE), more frames beyond 8--12 gave no gain, clipping at the plane had no effect, and the best combination (the mean of the fused-mesh and hull-heightmap estimates) gave 3.9\% MAPE at 12 frames and 5.2\% at 30 frames. Figure~\ref{fig:sam3d-methods} summarises the comparison. The caveats matter more than the numbers. There are only four item-scans of two roughly convex foods, bootstrap confidence intervals overlap heavily so the ranking among the methods is mostly noise, and several design choices were made while looking at these scans, so the figures are optimistic. A held-out set is required before any claim. \todo{summarise results/sam3d\_real/improvements/REPORT.md if it is completed; only lit\_review.md existed at drafting}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.95\textwidth]{figures/fig3_volume_by_method_12fr.png}
+\caption{Volume per method against truth (dashed) with 12 frames per item. Baseline own-scale and ICP-aligned volumes coincide because the ICP is rigid.}
+\label{fig:sam3d-methods}
+\end{figure}
+
+\subsection{Nutrition5k 2D regression}
+Table~\ref{tab:n5k} gives the pre-registered result, where the test set was evaluated once. The ensemble reaches 9.51\% mass and 12.82\% energy error (mean over five targets 16.41\%), behind the published best on every target. It is 0.02 points behind on energy. The published NuNet test set may differ slightly from the official \texttt{depth\_test\_ids} list I used.
+% Source: results/n5k/phase3/metrics.json. docs/progress_report_2026-10-20.md quotes an earlier 16-model average (mass 9.0, kcal 13.1, fat 21.2, carb 19.7, protein 20.4); the Oct 17-19 pre-registered 15-model Phase 3 result is used here.
+
+\begin{table}[t]
+\centering\small
+\caption{Nutrition5k test MAE as percent of the test mean (507 official dishes).}
+\label{tab:n5k}
+\begin{tabular}{lrrrrrr}
+\toprule
+System & mass & kcal & fat & carb & protein & mean of 5\\
+\midrule
+Pre-registered 15-model ensemble & 9.51 & 12.82 & 20.61 & 19.40 & 19.69 & 16.41\\
+ConvNeXt-XL log loss (5 seeds) & 9.63 & 12.86 & 21.05 & 19.48 & 20.16 & 16.63\\
+ConvNeXt-L raw loss (5 seeds) & 9.56 & 13.18 & 20.78 & 20.03 & 19.61 & 16.63\\
+ConvNeXt-XL 80 epochs (5 seeds) & 9.62 & 12.83 & 20.64 & 19.21 & 19.87 & 16.43\\
+NuNet, published best \citep{nunet2024} & 8.72 & 12.80 & 19.67 & 18.66 & 18.42 & 15.65\\
+Nutrition5k paper baseline \citep{thames2021nutrition5k} & 13.7 & 16.5 & -- & -- & -- & --\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The validation mean over five targets was 11.19, against 16.41 on test. This gap is mostly leakage and not overfitting: dishes were captured incrementally, so one plate appears under several dish identifiers seconds apart, and a random validation split keeps siblings in the training set (median capture-time gap to the nearest training dish 36~s for validation and 255~s for test). Reweighting validation to the test gap distribution gives 17.4 to 17.9, so at least 90\% of the gap is leakage (Figure~\ref{fig:n5k}). Validation numbers on this split are optimistic and I report only the test result.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.85\textwidth]{figures/results_n5k_phases.png}
+\caption{Left: the pre-registered ensemble on the 507 test dishes, behind NuNet on every target. Right: validation is optimistic because sibling dishes leak across the random split.}
+\label{fig:n5k}
+\end{figure}
+
+\subsection{Density}
+On Nutrition5k, I fitted effective per-ingredient densities as a correction to the USDA table, using overhead-frame volume (Figure~\ref{fig:density}). With the true ingredient fractions, one global density gives 35.1\% test mass error, the USDA prior 43.4\%, the USDA prior with one scalar (0.79) 30.4\%, and the fitted per-ingredient densities 24.3\%. The USDA prior predicts a median 27\% too much mass on the training set. These fitted values are effective top-view densities and are not reused in the 3D pipeline. A separate check on 263 weighed MetaFood3D assets gave a median USDA-to-real density ratio of 1.16 for envelope times bulk density (IQR 0.77--1.67) and 1.27 for solid volume times material density.
+% Source: RESULTS.md 3 (cluster summary, job n5kdens-29907960); docs/progress_report_2026-10-20.md 3(g) (results/mass_labels/summary.md).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.8\textwidth]{figures/results_density_fit.png}
+\caption{Fitted per-ingredient densities roughly halve the mass error of the USDA prior on Nutrition5k (true ingredient fractions).}
+\label{fig:density}
+\end{figure}
+
+\subsection{Vision-language naming}
+I benchmarked five models on Nutrition5k (507 dishes, single view) and FoodSeg103 \citep{wu2021foodseg103} using embedding-similarity matching at threshold 0.7. A prompt that asks for atomic items (decomposing composite dishes into short segmentation-ready names) raised F1 for every model, by 0.03 to 0.08, and the prompt mattered more than the model. The best F1 on Nutrition5k was 0.66 (Gemini~3 Flash and gpt-6.1-sol with the atomic prompt); Qwen3-VL-8B, the model used in the pipeline because it is open and runs locally, reached 0.647. Adding side views helped Qwen3-VL-8B (F1 0.656 to 0.685 on 474 dishes) and gpt-6.1-sol (0.666 to 0.709) and barely changed Gemini (Figure~\ref{fig:naming}). Naming on real plates is untested beyond the two scans. \todo{naming accuracy on real weighed meals once more scans exist}
+% Source: RESULTS.md 1a-1c (cluster results; local copy only holds examples). Predicted-kcal/g MAE quoted in the Oct 17 report could not be found in the summary files and is not used.
+
+\begin{figure}[t]
+\centering
+\begin{minipage}[b]{0.49\textwidth}\includegraphics[width=\textwidth]{figures/results_naming.png}\end{minipage}\hfill
+\begin{minipage}[b]{0.49\textwidth}\includegraphics[width=\textwidth]{figures/results_naming_multiview.png}\end{minipage}
+\caption{Naming benchmark. Left: effect of the prompt on F1. Right: single versus multiple views (y-axis truncated at 0.5).}
+\label{fig:naming}
+\end{figure}
+
+\subsection{Evidence from synthetic scans}
+Because real data is scarce, I used a BlenderProc generator that renders simulated iPad captures of plated meals (hard\_v12: 20 scans, 24 views, 177 items, of which 146 pass item-level quality control). These results use oracle labels, synthetic LiDAR and optimistic splits and are therefore indicative only.
+\begin{itemize}
+  \item Against the envelope volume (the visible top surface closed to the container), an orbit with 24 views reaches 24\% median item error against 48\% for one overhead frame, a difference of 26 percentage points (95\% CI +20 to +34). Against solid volume the difference is indistinguishable from zero. Error plateaus from four views.
+  \item The envelope itself is 1.21 times the solid volume (median).
+  \item The co-vote lift reaches 0.63 pooled instance mIoU on 40 synthetic scans. No refiner or post-process tested (Point Transformer V3 \citep{wu2024ptv3}, boundary CRF, fragment merging, SAM~3.1, 3D-guided prompting) beat it on instance mIoU, so the learned refiner is paused. The remaining loss comes from small touching items merged or split by SAM~3.
+  \item With perfect volume, density alone bounds mass error near 24\% on MetaFood3D (16-view carving gives 9.0\% median volume error but 25.1\% mass error against a 24.0\% floor).
+\end{itemize}
+% Sources: docs/progress_report_2026-10-20.md 3(b), 3(d), 3(f); results/rq1/envelope.md.
+
+\section{Related Work}\label{sec:related}
+
+\paragraph{Learned RGB and RGB-D regression.} Nutrition5k \citep{thames2021nutrition5k} provides overhead RGB-D images, weights and nutrient labels for 507 test dishes and a depth-based baseline of 13.7\% mass and 16.5\% energy error. NuNet \citep{nunet2024} reports 8.72\% and 12.80\% with a dual-backbone RGB-D network. My ensemble is in the same range. These models predict dish totals from one overhead frame, which is the setting in which RQ1 asks whether an orbit helps, and they assume Nutrition5k's sensor and capture geometry, which my real-scan test shows does not transfer to an iPad.
+
+\paragraph{Volumetric food estimation.} SNAQ \citep{herzig2020snaq} estimates volume from a depth-sensing smartphone and reports 12.7\% energy error on its own data, which is not comparable to Nutrition5k. VolE \citep{vole2025} fuses video masks and an ARKit-scale multi-view mesh and reports about 2--3\% volume error on its own data, with code not available. A smartphone pipeline using a convex hull has been reported with large error on fried chicken, which motivates measuring the underside question (RQ3) directly. MetaFood3D \citep{metafood3d2024} supplies about 750 food meshes with weights; I use it to measure the density floor on virtual scans. MFP3D \citep{mfp3d2024} regresses portion size from point clouds; on its single-photo setting my four-run mean gets 28.6\% volume and 50.3\% energy MAPE against the published 41.4\% and 68.1\%.
+% Source for MFP3D numbers: docs/progress_report_2026-10-20.md 3(b). SNAQ/VolE/convex-hull figures: docs/model_survey.md (survey, not independently re-checked).
+
+\paragraph{Segmentation.} SAM \citep{kirillov2023sam} and SAM~2 \citep{ravi2024sam2} are class-agnostic promptable segmenters; SAM~3 \citep{sam3} adds text concept prompts and is the one I use. Food-specific segmenters are trained on FoodSeg103 \citep{wu2021foodseg103} and similar benchmarks with a fixed set of 103 ingredient classes, and I found no published food-finetuned SAM~2 or SAM~3. The survey found no method that segments food natively in 3D; published food pipelines lift 2D masks, as I do. VolE's rule of keeping a point only if it projects inside the mask in all views is a stricter alternative to the weighted vote that I have not yet compared.
+
+\paragraph{Single-image 3D and depth.} SAM~3D \citep{sam3d} accepts an optional depth pointmap, but the paper's own preference test suggests the pointmap changes the shape little, which is consistent with my observation that its scale does not follow the LiDAR. Depth upsampling with PromptDA \citep{promptda2024} and known-pose bundle adjustment are candidate improvements to fusion that I have not yet tried.
+% Source: docs/model_survey.md, docs/research_shape_completion.md.
+
+\paragraph{Density.} The USDA tables give household measures from which a density can be derived \citep{usdafdc}; they are approximate. My MetaFood3D check (+16\% median bias, wide spread) agrees with the survey's remark that published volume-to-weight values differ substantially from measured ones for many foods.
+
+\section{Conclusion}\label{sec:conclusion}
+
+\subsection{Research question and main results}
+The thesis asks whether a handheld LiDAR scan with a promptable segmenter, a language model for names and a density table can give per-item mass and energy within about 13\%, and which stage limits accuracy. The evidence so far is as follows.
+\begin{itemize}
+  \item On two weighed real scans the pipeline gives meal mass $-6\%$ and $-14\%$ and energy $-6.6\%$ and $-13.8\%$, with every item an underestimate. A 2D Nutrition5k ensemble is $-53\%$ and $-61\%$ on mass, so the volumetric route is the stronger one on this data. Two scans do not support a general claim.
+  \item The error is in volume and density, not in the name-to-nutrition step. The envelope-to-solid ratio calibrated on synthetic shapes is the likely cause of the underestimate, since the real envelope overestimate varied from 8\% to 35\%.
+  \item Synthetic scans support RQ1 against the envelope definition: an orbit beats one frame by 26 percentage points. They do not show a benefit against solid volume.
+  \item For RQ2, SAM~3 lifted to 3D works on real items (two correct instances per scan after a naming fix), and no tested refiner improves on it on synthetic data.
+  \item For RQ3, SAM~3D needs an explicit scale correction. With extent matching its volumes are within 3.8--16.5\% of truth on four items and closer than the envelope for the kiwis. This is not yet a benchmark.
+\end{itemize}
+
+\subsection{Challenges}\label{sec:challenges}
+The most instructive problems were these. ARKit tracking can run away silently while reporting normal tracking; the first real scan misaligned by 374~cm, and the cause is unconfirmed (an OS regression, a texture-poor table or fast motion). I responded with capture-time guards and a pipeline fallback. A mapping from a generic prompt (``fruit'') to the item name made the density lookup treat a kiwi as a pile of cut fruit; separating the SAM~3 prompt from the item name and letting specific names claim pixels first fixed it, and a hard-coded override that fit the example but hid the cause was rejected. The Nutrition5k validation split leaks sibling dishes, so validation was optimistic by about five points. Cluster issues (a node with a stray 74~GB process, vLLM memory settings, JIT compilation without a CUDA toolkit, offline model weights, and a scratch quota) cost time but are handled by pre-flight checks and offline mode. Finally, the weighed-meal collection planned for October 4--17 was missed; only two physical meals exist, and this is the main schedule risk.
+
+\subsection{Plan for the rest of the semester}
+Dates are proposals pending advisor review.
+\begin{description}
+  \item[Late October] Capture a calibration session (known objects, empty plates) and as many weighed meals as possible with an orbit plus overhead pass; label items and truth masses. If fewer than 15 meals exist, extend collection to October 31 and treat RQ1 as a pilot.
+  \item[Late October to early November] Recalibrate density per kind from weighed meals and replace the synthetic envelope-to-solid ratio with a value fitted on real scans. Go/no-go: median error on calibration objects below 10\% and recalibrated density beating the raw USDA table on held-out meals.
+  \item[Early to mid November] Run the real-scan RQ1 baseline: the same meals from a single overhead frame against the full orbit, with a bootstrap confidence interval on energy error. Evaluate SAM~3D against plane closing with the held-out protocol written for it (8--10 foods of varied shape, water-displacement truth, 16--20 item-scans), freezing settings on a few items first.
+  \item[Mid to late November] Test stacked and loose items, add a registration check, and fit a per-item mass head only if density dominates on real data. Complete evaluation and ablations.
+  \item[November 29 to December 17] Draft to advisor (December 7), poster (December 8), and thesis submission (December 17).
+\end{description}
+The poses will continue to come from ARKit and software refinement only. If the real baseline lands near the density floor, the thesis claim will become that density, not geometry, is the limit, and the work will move toward density modelling.
+
+\bibliographystyle{plainnat}
+\bibliography{refs}
+
+\end{document}

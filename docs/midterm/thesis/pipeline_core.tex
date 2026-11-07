@@ -1,0 +1,68 @@
+% Needs in the preamble: \usetikzlibrary{positioning,arrows.meta,shapes.geometric,fit,backgrounds}
+\begin{figure}[t]
+\centering
+\ifnum\hastikz=1
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+  proc/.style={draw, rounded corners=4pt, align=center, text width=40mm, minimum height=19mm, font=\footnotesize, fill=blue!7, inner sep=3pt},
+  dat/.style={draw, align=center, text width=40mm, minimum height=15mm, font=\footnotesize, fill=gray!12, inner sep=3pt},
+  exp/.style={proc, dashed, fill=orange!10},
+  expd/.style={dat, dashed, fill=orange!10},
+  sub/.style={font=\scriptsize, text=black!70},
+  arr/.style={-{Stealth[length=2.2mm]}, thick},
+  darr/.style={arr, dashed},
+  lab/.style={font=\scriptsize, fill=white, inner sep=1.5pt}]
+% grid: columns x = 0, 52, 104, 156 mm ; rows y = 0, -34, -68, -102, -136, -170 mm
+% row 1: scan -> poses -> fusion -> support plane
+\node[dat] (scan) at (0,0) {\textbf{Scan folder}\\[-1pt]{\scriptsize\color{black!70}RGB keyframes, LiDAR depth\\(256$\times$192), ARKit poses}};
+\node[proc] (pose) at (52mm,0) {\textbf{Pose handling}\\[-1pt]{\scriptsize\color{black!70}ARKit poses; depth-ICP and feature\\odometry only if tracking ran away\\($>$0.6\,m/s for 5 steps)}};
+\node[proc] (fuse) at (104mm,0) {\textbf{TSDF fusion}\\[-1pt]{\scriptsize\color{black!70}Open3D TSDF, 1.5\,mm voxels,\\every 2nd frame, depth, confidence high, $\le$0.8\,m}};
+\node[proc] (plane) at (156mm,0) {\textbf{Support surface}\\[-1pt]{\scriptsize\color{black!70}RANSAC plane on lowest 2\,cm band,\\gravity check (2$^\circ$); or container\\template via ICP (if fit gate passes)}};
+% row 2: views -> naming -> names ; fused cloud + support
+\node[proc] (views) at (0,-34mm) {\textbf{Pick 3 views}\\[-1pt]{\scriptsize\color{black!70}most overhead frame, then +1/4\\and +1/2 of the scan}};
+\node[proc] (vlm) at (52mm,-34mm) {\textbf{VLM naming}\\[-1pt]{\scriptsize\color{black!70}Qwen3-VL-8B (vLLM), specific\\prompt, constrained JSON output,\\re-ask on category words ($\le$2)}};
+\node[dat] (names) at (104mm,-34mm) {\textbf{Item names}\\[-1pt]{\scriptsize\color{black!70}e.g. ``kiwi'', ``sweet potato''}};
+\node[dat] (cloud) at (156mm,-34mm) {\textbf{Fused cloud + mesh,}\\\textbf{support plane}\\[-1pt]{\scriptsize\color{black!70}metric, world frame (m)}};
+% row 3 (right to left): SAM 3 -> masks -> merge
+\node[proc] (sam) at (104mm,-68mm) {\textbf{SAM 3, per frame}\\[-1pt]{\scriptsize\color{black!70}``food'' 0.3; item names 0.2\\(0.3 if one-word category);\\container 0.3; clutter 0.3}};
+\node[dat] (masks) at (52mm,-68mm) {\textbf{Per-frame masks}\\[-1pt]{\scriptsize\color{black!70}food instances, name masks,\\container and clutter labels}};
+\node[proc] (merge) at (0,-68mm) {\textbf{Merge in frame}\\[-1pt]{\scriptsize\color{black!70}split food by name masks; specific\\names claim before vague ones;\\name kept apart from SAM 3 prompt}};
+% row 4: link -> instances -> lift
+\node[proc] (link) at (0,-102mm) {\textbf{Cross-view linking}\\[-1pt]{\scriptsize\color{black!70}lift each frame's masks to points,\\co-vote clustering (cosine,\\cut 0.8), drop ids in $<$2 frames}};
+\node[dat] (inst) at (52mm,-102mm) {\textbf{Item instances}\\[-1pt]{\scriptsize\color{black!70}consistent ids, names,\\masks per frame}};
+\node[proc] (lift) at (104mm,-102mm) {\textbf{3D lifting}\\[-1pt]{\scriptsize\color{black!70}visibility test (depth tol.\ 1\,cm,\\grazing $<$75$^\circ$), cos + quality\\weighted votes, $\ge$2 votes}};
+% row 5: SAM3D (dashed) | kind | volume
+\node[exp] (s3d) at (0,-136mm) {\textbf{SAM 3D mesh volume}\\[-1pt]{\scriptsize\color{black!70}experimental (RQ3): mesh from\\one view, ICP to LiDAR points,\\clipped at the support}};
+\node[proc] (kind) at (52mm,-136mm) {\textbf{Item kind}\\[-1pt]{\scriptsize\color{black!70}from the name: single, pile,\\pieces, puree, liquid, topping,\\leaf, solid}};
+\node[proc] (vol) at (104mm,-136mm) {\textbf{Envelope volume}\\[-1pt]{\scriptsize\color{black!70}drop items $<$50 points; crop mesh\\to the item's labelled vertices;\\mesh prism above the support}};
+% row 6: result
+\node[dat, minimum height=17mm] (res) at (104mm,-170mm) {\textbf{Per-item volume (mL)}\\[-1pt]{\scriptsize\color{black!70}envelope volume, solid estimate\\= envelope / ratio[kind]}};
+% flow
+\draw[arr] (scan)--(pose);
+\draw[arr] (pose)--(fuse);
+\draw[arr] (fuse)--(plane);
+\draw[arr] (plane)--(cloud);
+\draw[arr] (scan)--node[lab, pos=0.5]{frames}(views);
+\draw[arr] (views)--(vlm);
+\draw[arr] (vlm)--(names);
+\draw[arr] (names)--node[lab]{prompts}(sam);
+\draw[arr] (sam)--(masks);
+\draw[arr] (masks)--(merge);
+\draw[arr] (merge)--(link);
+\draw[arr] (link)--(inst);
+\draw[arr] (inst)--(lift);
+\draw[arr] ([xshift=-8mm]cloud.south) |- node[lab, pos=0.2]{points} (lift.east);
+\draw[arr] (lift)--node[lab, right]{labelled points}(vol);
+\draw[arr] (inst)--node[lab, right]{names}(kind);
+\draw[arr] (kind)--node[lab]{kind}(vol);
+\draw[arr] ([xshift=8mm]cloud.south) |- node[lab, pos=0.2]{support} (vol.east);
+\draw[arr] (vol)--(res);
+\draw[darr] (link.south) -- node[lab]{view, mask}(s3d.north);
+\draw[darr] (s3d.south) |- (res.west);
+\end{tikzpicture}}
+\else
+\includegraphics[width=\textwidth]{figures/pipeline_core.png}
+\fi
+\caption{Core FoodScan pipeline from phone scan to per-item volume. Rounded boxes are processing steps and plain boxes are data passed between them. The item names from the vision-language model are the SAM~3 prompts and also select the item kind. \ifnum\hastikz=1 The dashed box is the experimental SAM~3D volume path, evaluated separately.\fi}
+\label{fig:pipeline-core}
+\end{figure}

@@ -1,0 +1,24 @@
+\subsection{System overview}\label{sec:overview}
+Figure~\ref{fig:pipeline} shows the pipeline and Table~\ref{tab:system} lists its stages. The vision-language model runs first because its item names are used by the SAM~3 prompts, the density lookup and the nutrition lookup, and the driver is \texttt{foodscan.run\_meal}. The script \texttt{scripts/bouchet/demo.sbatch} runs naming, the pipeline and the report in one Slurm job, and the Nutrition5k 2D regression model is a baseline outside this path.
+
+\begin{table}[t]
+\centering\footnotesize
+\setlength{\tabcolsep}{3pt}
+\caption{Pipeline stages in execution order.}
+\label{tab:system}
+\begin{tabular}{@{}r p{2.0cm} p{2.9cm} p{6.4cm} p{2.6cm}@{}}
+\toprule
+\# & Stage & Input & Method / model & Output\\
+\midrule
+1 & Input scan & iPad ARKit capture & RGB keyframes, LiDAR depth, camera poses from ARKit or software refinement; no fiducial markers & Scan folder\\
+2 & Naming & 3 RGB views (most overhead, then 1/4 and 1/2 of the scan after it) & Qwen3-VL-8B via vLLM, one request, specific-name prompt; up to 2 retries if a name is generic; supplied names if naming fails; server shut down before SAM~3 loads & Specific item names\\
+3 & Fusion and support plane & Depth maps, poses & Depth fused into a metric 3D model; support plane (or container template) fitted to the table & Fused points, plane\\
+4 & Segmentation & RGB frames, names & SAM~3 per frame: ``food'' (0.3), one prompt per simplified name (0.2; 0.3 for vague category words), container and clutter prompts; specific name kept alongside the simplified prompt & Per-frame 2D masks\\
+5 & Merge and linking & Per-frame masks & Specific names claim pixels before vague ones; unmatched regions stay ``food''; instances linked across views by co-voting & Consistent instances\\
+6 & 3D lifting & Instance masks, fused points & Masks projected onto the fused points & Labelled 3D region per item\\
+7 & Volume & Item regions, plane & Envelope volume above the support surface; kind (single, pile, pieces, puree, ...) inferred from the name; SAM~3D volume is a separate experimental path (Section~\ref{sec:res-sam3d}) & Volume per item\\
+8 & Mass & Volume, item name & Volume $\times$ density; match order: exact, synonym, fuzzy, kind median, global median & Mass per item\\
+9 & Nutrition & Mass, item name & Local table first, then USDA FoodData Central; null (not zero) if in neither & Energy, macronutrients\\
+\bottomrule
+\end{tabular}
+\end{table}

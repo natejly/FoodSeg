@@ -1,0 +1,68 @@
+% Needs in the preamble: \usetikzlibrary{positioning,arrows.meta,shapes.geometric,fit,backgrounds}
+% (main.tex line 9 already loads positioning, arrows.meta and shapes.geometric; add fit and backgrounds.)
+\begin{figure}[t]
+\centering
+\ifnum\hastikz=1
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+  comp/.style={draw, rounded corners=3pt, align=center, minimum height=9mm, minimum width=30mm, font=\small, fill=blue!6},
+  exp/.style={comp, dashed, fill=orange!8},
+  store/.style={draw, cylinder, shape border rotate=90, aspect=0.25, align=center, minimum height=12mm, minimum width=26mm, font=\small, fill=gray!10},
+  ext/.style={store, dashed},
+  io/.style={draw, align=center, minimum height=9mm, font=\small, fill=gray!10},
+  group/.style={draw, dashed, rounded corners=6pt, inner sep=4mm},
+  glabel/.style={font=\footnotesize\itshape, anchor=south west},
+  arr/.style={-{Stealth[length=2mm]}, thick},
+  lab/.style={font=\scriptsize, fill=white, inner sep=1.5pt}]
+% capture device
+\node[comp] (app) at (0,2.4) {iPad capture app\\(ARKit)};
+\node[io] (scan) at (0,0) {Scan folder\\RGB, LiDAR depth,\\poses};
+% naming service (runs first)
+\node[comp] (vlm) at (5.6,-2.2) {vLLM +\\Qwen3-VL-8B\\naming};
+% run_meal chain
+\node[comp] (fuse) at (10.6,0) {Depth fusion,\\support plane};
+\node[comp] (seg) at (10.6,-2.2) {SAM 3\\segmentation};
+\node[comp] (merge) at (10.6,-4.4) {Merge and\\cross-view linking};
+\node[comp] (lift) at (10.6,-6.6) {3D lifting};
+\node[comp] (vol) at (10.6,-8.8) {Volume};
+\node[exp] (s3d) at (5.6,-7.7) {SAM 3D mesh volume\\(experimental)};
+% data stores
+\node[store] (dens) at (18.2,-8.8) {Density\\table};
+\node[store] (nloc) at (18.2,-12) {Local nutrition\\table};
+\node[ext] (fdc) at (18.2,-15) {USDA FDC API\\(external)};
+% outputs and baseline
+\node[io] (out) at (10.6,-12) {Per-item volume, mass,\\nutrition (JSON),\\report and figures};
+\node[exp] (n5k) at (0,-12) {Nutrition5k 2D\\regressor (baseline)};
+% group containers (behind)
+\begin{pgfonlayer}{background}
+\node[group, fit=(app)(scan)] (g1) {};
+\node[group, fit=(vlm)(fuse)(seg)(merge)(lift)(vol)(s3d)] (g2) {};
+\node[group, fit=(dens)(nloc)(fdc)] (g3) {};
+\end{pgfonlayer}
+\node[glabel] at (g1.north west) {Capture device};
+\node[glabel] at (g2.north west) {Bouchet GPU cluster (one Slurm job)};
+\node[glabel] at (g3.north west) {Data stores};
+% data flow
+\draw[arr] (app)--(scan);
+\draw[arr] (scan.east) -- node[lab]{depth, poses} (fuse.west);
+\draw[arr] (scan.south) |- node[lab, pos=0.75]{3 views} (vlm.west);
+\draw[arr] (vlm.east) -- node[lab]{names} (seg.west);
+\draw[arr] (fuse)--node[lab]{points}(seg);
+\draw[arr] (seg)--node[lab]{masks}(merge);
+\draw[arr] (merge)--node[lab]{instances}(lift);
+\draw[arr] (lift)--node[lab]{labelled points}(vol);
+\draw[arr, dashed] (lift.west) -| (s3d.north);
+\draw[arr, dashed] (s3d.south) |- (vol.west);
+\draw[arr] (dens.west) -- node[lab]{density}(vol.east);
+\draw[arr] (vol.south) -- node[lab]{volume, mass}(out.north);
+\draw[arr] (nloc.west) -- node[lab]{kcal per 100 g}(out.east);
+\draw[arr, dashed] (fdc.west) -| node[lab, pos=0.2]{fallback}(out.south);
+\draw[arr, dashed] (scan.south) -- (n5k.north);
+\draw[arr, dashed] (n5k.east) -- (out.west);
+\end{tikzpicture}}
+\else
+\includegraphics[width=\textwidth]{figures/hld.png}
+\fi
+\caption{High-level architecture, grouped by where each part runs. Solid boxes are the main path. Dashed boxes are experimental or external: SAM~3D volume, the Nutrition5k baseline and the USDA FoodData Central lookup, which is used only when a food is not in the local table. The naming service runs first and is shut down before SAM~3 loads.}
+\label{fig:hld}
+\end{figure}

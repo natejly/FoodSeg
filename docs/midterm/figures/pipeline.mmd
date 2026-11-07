@@ -1,0 +1,9 @@
+%% Source for pipeline.png. The PNG is drawn by /Users/natejly/.claude/jobs/91f9ab74/tmp/scripts/pipeline.py (matplotlib) for layout control; this mermaid file is the equivalent text source.
+flowchart LR
+    A["1. Capture: iPad Pro ARKit RGB, LiDAR depth, poses"] --> B["2. Pose + TSDF fusion: ARKit poses, ICP fallback, 1.5 mm voxels"]
+    B --> C["3. VLM naming: Qwen3-VL-8B, 3 views"]
+    C --> D["4. SAM 3 to 3D: text prompts, co-vote lift"]
+    D --> E["5. Per-item volume: TSDF envelope / 1.28 (alt SAM 3D)"]
+    E --> F["6. Mass via density: 163-food USDA table"]
+    F --> G["7. Nutrition table: kcal, protein, carb, fat"]
+    C -. names key density + nutrition lookups .-> F
