@@ -32,3 +32,13 @@ results/seg3d/r4_data/real_v12/scans/
 results/**/*.pt
 results/**/*.pth
 results/**/*.ckpt
+
+# regenerable bulk artefacts / local tooling
+.DS_Store
+.serena/
+*.ply
+results/real_meals/*/lift.npz
+results/real_meals/*/masks/
+results/real_meals/_heuristic_local/
+results/demo_meal/*/masks/
+results/real_alt/**/virtual_depth.npy
