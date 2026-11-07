@@ -1,0 +1,17 @@
+# Phase 1 (validation only: train 2480 / val 275, split-seed 0). One task per line: <name>_s<seed> <n5k_train flags>.
+# n5k_sweep.sbatch adds: root, --cache, --out, --no-test. Array index = line number among non-comment lines.
+# Base recipe: rgbd_thick, SAM3 cache, lr 2e-4, wd 0.05, drop-path 0.1, 40 epochs, bs 16.
+cnb_log_s0 --arch convnext_base.fb_in22k_ft_in1k --loss log --seed 0
+cnb_log_s1 --arch convnext_base.fb_in22k_ft_in1k --loss log --seed 1
+cnl_log_s0 --arch convnext_large.fb_in22k_ft_in1k --loss log --seed 0
+cnl_log_s1 --arch convnext_large.fb_in22k_ft_in1k --loss log --seed 1
+cnl_raw_s0 --arch convnext_large.fb_in22k_ft_in1k --loss raw --seed 0
+cnl_raw_s1 --arch convnext_large.fb_in22k_ft_in1k --loss raw --seed 1
+cnx_log_s0 --arch convnext_xlarge.fb_in22k_ft_in1k --loss log --seed 0
+cnx_log_s1 --arch convnext_xlarge.fb_in22k_ft_in1k --loss log --seed 1
+dv3l_log_s0 --arch vit_large_patch16_dinov3.lvd1689m --loss log --lr 5e-5 --head-lr 5e-4 --llrd 0.8 --seed 0
+dv3l_log_s1 --arch vit_large_patch16_dinov3.lvd1689m --loss log --lr 5e-5 --head-lr 5e-4 --llrd 0.8 --seed 1
+sg2l_log_s0 --arch vit_large_patch16_siglip_384.v2_webli --loss log --lr 5e-5 --head-lr 5e-4 --llrd 0.8 --seed 0
+sg2l_log_s1 --arch vit_large_patch16_siglip_384.v2_webli --loss log --lr 5e-5 --head-lr 5e-4 --llrd 0.8 --seed 1
+# Optional, needs a 640x480 cache first (eval.n5k_cache ... --size 640 480; none exists yet). Add --cache override:
+# cnl640_log_s0 --arch convnext_large.fb_in22k_ft_in1k --loss log --cache /nfs/roberts/project/cpsc4900/cpsc4900_njl36/data/cache/n5k_640_sam3b --seed 0

@@ -16,6 +16,8 @@ pip install --upgrade pip
 pip install "huggingface_hub[cli]" gsutil
 # pipeline deps (CPU open3d; swap for the CUDA wheel later if needed)
 pip install open3d numpy opencv-python-headless pillow tqdm pycolmap
+# CUDA torch (cu130 wheels; driver 580 / CUDA 13.0; covers Blackwell sm_100/sm_120)
+pip install --no-cache-dir torch torchvision --index-url https://download.pytorch.org/whl/cu130
 
 mkdir -p "$PROJ"/{datasets,data,checkpoints,runs,logs}
 echo "env: $ENV"

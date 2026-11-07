@@ -1,0 +1,12 @@
+# Phase 2 set A: full-data (all 2755 depth_train dishes, no val, last epoch), test never touched. Run with PHASE=phase2.
+# Phase 1 recipe otherwise; --array=1-10. Weights: best.pt (= last epoch) in <S>/n5k_runs/phase2/<name>/, copied to results.
+cnx_log_full_s0 --arch convnext_xlarge.fb_in22k_ft_in1k --loss log --full --no-test --seed 0
+cnx_log_full_s1 --arch convnext_xlarge.fb_in22k_ft_in1k --loss log --full --no-test --seed 1
+cnx_log_full_s2 --arch convnext_xlarge.fb_in22k_ft_in1k --loss log --full --no-test --seed 2
+cnx_log_full_s3 --arch convnext_xlarge.fb_in22k_ft_in1k --loss log --full --no-test --seed 3
+cnx_log_full_s4 --arch convnext_xlarge.fb_in22k_ft_in1k --loss log --full --no-test --seed 4
+cnl_raw_full_s0 --arch convnext_large.fb_in22k_ft_in1k --loss raw --full --no-test --seed 0
+cnl_raw_full_s1 --arch convnext_large.fb_in22k_ft_in1k --loss raw --full --no-test --seed 1
+cnl_raw_full_s2 --arch convnext_large.fb_in22k_ft_in1k --loss raw --full --no-test --seed 2
+cnl_raw_full_s3 --arch convnext_large.fb_in22k_ft_in1k --loss raw --full --no-test --seed 3
+cnl_raw_full_s4 --arch convnext_large.fb_in22k_ft_in1k --loss raw --full --no-test --seed 4

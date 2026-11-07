@@ -1,0 +1,6 @@
+# Phase 2 set B: cnx80_log, full-data (all 2755 depth_train dishes, no val, last epoch), test never touched. Run with PHASE=phase2 (so best.pt is copied back); --array=1-5.
+cnx80_log_full_s0 --arch convnext_xlarge.fb_in22k_ft_in1k --loss log --epochs 80 --full --no-test --seed 0
+cnx80_log_full_s1 --arch convnext_xlarge.fb_in22k_ft_in1k --loss log --epochs 80 --full --no-test --seed 1
+cnx80_log_full_s2 --arch convnext_xlarge.fb_in22k_ft_in1k --loss log --epochs 80 --full --no-test --seed 2
+cnx80_log_full_s3 --arch convnext_xlarge.fb_in22k_ft_in1k --loss log --epochs 80 --full --no-test --seed 3
+cnx80_log_full_s4 --arch convnext_xlarge.fb_in22k_ft_in1k --loss log --epochs 80 --full --no-test --seed 4

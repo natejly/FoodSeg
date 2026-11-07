@@ -11,6 +11,7 @@
 #
 #   sbatch scripts/bouchet/download_datasets.sbatch            # everything below
 #   sbatch scripts/bouchet/download_datasets.sbatch n5k_full   # also the 181 GB side-angle videos
+#   sbatch scripts/bouchet/download_datasets.sbatch n5k_overhead   # only the N5k overhead RGB-D (nothing else)
 set -euo pipefail
 
 PROJ=/nfs/roberts/project/cpsc4900/cpsc4900_njl36
@@ -20,13 +21,19 @@ source activate $PROJ/envs/thesis
 mkdir -p "$DS"
 cd "$DS"
 
+if [ "${1:-}" = "n5k_overhead" ]; then
+  mkdir -p "$DS/Nutrition5k/imagery/"
+  gsutil -m cp -r gs://nutrition5k_dataset/nutrition5k_dataset/imagery/realsense_overhead "$DS/Nutrition5k/imagery/"
+  exit 0
+fi
+
 echo "== FoodSeg103 (HF, Apache-2.0) =="
 hf download EduardoPacheco/FoodSeg103 --repo-type dataset --local-dir "$DS/FoodSeg103"
 
 echo "== Nutrition5k metadata + splits + overhead RGB-D (CC BY 4.0) =="
 # Public GCS bucket. Overhead imagery is ~20 GB; side-angle videos are the other ~160 GB.
 N5K=gs://nutrition5k_dataset/nutrition5k_dataset
-mkdir -p "$DS/Nutrition5k"
+mkdir -p "$DS/Nutrition5k/imagery/"
 gsutil -m cp -r "$N5K/metadata" "$N5K/dish_ids" "$DS/Nutrition5k/"
 gsutil -m cp -r "$N5K/imagery/realsense_overhead" "$DS/Nutrition5k/imagery/"
 if [ "${1:-}" = "n5k_full" ]; then
