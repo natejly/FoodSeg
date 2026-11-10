@@ -181,6 +181,7 @@ class Solver:
         self.bL = ti.Vector.field(3, ti.f32, MAX_BODIES)
         self.bI = ti.Matrix.field(3, 3, ti.f32, MAX_BODIES)
         self.bw = ti.Vector.field(3, ti.f32, MAX_BODIES)
+        self.bd = ti.field(ti.f32, MAX_BODIES)             # per body: depth below the dish / table surface
         self.gv = ti.Vector.field(3, ti.f32, max_grid)
         self.gm = ti.field(ti.f32, max_grid)
         self.H = ti.field(ti.f32, max_grid[:2])
@@ -356,6 +357,26 @@ class Solver:
                 ti.atomic_max(vmax, vel.norm())
         return vmax
 
+    @ti.kernel
+    def lift_bodies(self, n: ti.i32, nb: ti.i32, dx: ti.f32, o: ti.types.vector(3, ti.f32)):
+        """rigidify() replaces the grid's contact response by the body's mean velocity, so a body crept through
+        the dish floor (7-8 mm, down to the table). Hard constraint: lift each body out of the height field H."""
+        for b in range(nb):
+            self.bd[b] = 0.0
+        for p in range(n):
+            b = self.body[p]
+            if b >= 0:
+                g = ti.max(ti.min((self.x[p].xy - o.xy) / dx, ti.Vector([self.max_grid[0] - 2.0, self.max_grid[1] - 2.0])), 0.0)
+                i, j = ti.cast(g[0], ti.i32), ti.cast(g[1], ti.i32)
+                f = g - ti.Vector([float(i), float(j)])
+                h = ((1 - f[0]) * (1 - f[1]) * self.H[i, j] + f[0] * (1 - f[1]) * self.H[i + 1, j]
+                     + (1 - f[0]) * f[1] * self.H[i, j + 1] + f[0] * f[1] * self.H[i + 1, j + 1])
+                ti.atomic_max(self.bd[b], h - self.x[p][2])
+        for p in range(n):
+            b = self.body[p]
+            if b >= 0:
+                self.x[p][2] += self.bd[b]
+
     def run(self, X: np.ndarray, mat: np.ndarray, body: np.ndarray, params: list[dict], H: np.ndarray,
             origin: np.ndarray, dims: tuple[int, int, int], dx: float, pvol: float, sim_time: float,
             log=print) -> np.ndarray:
@@ -413,6 +434,7 @@ class Solver:
                 self.body_sums(n, nb)
                 self.body_momenta(n, nb)
                 vmax = max(vmax, self.rigidify(n, nb, dt))
+                self.lift_bodies(n, nb, dx, o)
             if s % 2000 == 0 or s == steps - 1:
                 log(f"[mpm] step {s}/{steps} t={s * dt:.3f}s vmax={vmax:.3f} m/s ({time.time() - t0:.0f}s)")
         return self.x.to_numpy()[:n].astype(np.float64)

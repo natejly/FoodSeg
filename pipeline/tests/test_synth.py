@@ -196,3 +196,18 @@ def test_collision_hulls_of_yup_obj_are_in_blender_axes(tmp_path):
     V, _ = load_local(str(p), "obj", "Y")
     H = np.concatenate(decompose(str(p), "obj", "Y"))
     assert np.allclose(H.min(0), V.min(0), atol=1e-3) and np.allclose(H.max(0), V.max(0), atol=1e-3)
+
+
+def test_mpm_rigid_body_does_not_sink_through_floor():
+    import pytest
+    pytest.importorskip("taichi")
+    from synth.looks import ITEM_PHYSICS
+    from synth.mpm import convex_points, shell_points, solver
+    hp, dx = 0.001, 0.002
+    P = shell_points(convex_points(np.array([[a, b, c] for a in (0, .02) for b in (0, .02) for c in (0, .02)]), hp), hp)
+    X = P + [0.0, 0.0, 0.01]
+    dims = (20, 20, 20)
+    Xf = solver().run(
+        X, np.zeros(len(X), int), np.zeros(len(X), int), [{**ITEM_PHYSICS}], np.zeros(dims[:2], np.float32),
+        np.array([-0.01, -0.01, -3 * dx]), dims, dx, hp ** 3, 0.4, log=lambda *a: None)
+    assert Xf[:, 2].min() > -3e-4        # was -3.3 mm with the grid contact alone (bodies crept through a dish floor)
