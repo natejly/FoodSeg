@@ -1,0 +1,224 @@
+Apple__apple_2:orbit
+Applesauce__new_applesauce_3:orbit
+Applesauce__new_applesauce_3:top1
+Asparagus__new_asparagus_5:orbit
+Asparagus__new_asparagus_5:top1
+Bagel__bagel_2:orbit
+Bagel__bagel_2:top1
+Baked_Potato__potato_1:top1
+Baked_Potato__potato_2:top1
+Banana__banana1:orbit
+Banana__banana1:top1
+Banana__banana2:orbit
+Banana__banana2:top1
+Banana__banana3:orbit
+Banana__banana3:top1
+Bell Pepper__new_bell_pepper_4:top1
+Breaded_Fish__breaded_fish_1:top1
+Breaded_Fish__breaded_fish_2:top1
+Breaded_Fish__breaded_fish_3:orbit
+Breaded_Fish__breaded_fish_3:top1
+Brownies__brownies_1:orbit
+Brownies__brownies_1:top1
+Brownies__brownies_2:orbit
+Brownies__brownies_2:top1
+Brownies__brownies_3:top1
+Burrito__burrito_1:orbit
+Burrito__burrito_1:top1
+Burrito__burrito_2:orbit
+Burrito__burrito_2:top1
+Cabbage__cabbage_1:top1
+Cake__cake_4:top1
+Cake__last_cake_1:top1
+Carrot__carrot_1:orbit
+Carrot__carrot_1:top1
+Carrot__carrot_2:orbit
+Cereal bars__new_cereal_bar_1:top1
+Cereal bars__new_cereal_bar_2:orbit
+Cereal bars__new_cereal_bar_2:top1
+Cereal bars__new_cereal_bar_3:top1
+Chicken_breast__breast_3:orbit
+Chicken_breast__breast_3:top1
+Chicken_tender__tender_2:orbit
+Chicken_thighs__thigh_1:orbit
+Chicken_thighs__thigh_1:top1
+Chicken_thighs__thigh_2:orbit
+Chicken_thighs__thigh_2:top1
+Chicken_thighs__thigh_3:orbit
+Chicken_thighs__thigh_3:top1
+Chicken_wings__wings_1:top1
+Chicken_wings__wings_2:orbit
+Chicken_wings__wings_2:top1
+Chocolate__new_chocolate_1:orbit
+Chocolate__new_chocolate_1:top1
+Chocolate__new_chocolate_4:orbit
+Chocolate__new_chocolate_4:top1
+Cinnamon_Roll__cinnamon_bun_1:orbit
+Cinnamon_Roll__cinnamon_bun_1:top1
+Cinnamon_Roll__cinnamon_bun_3:top1
+Cookies__cookies_3:orbit
+Cookies__cookies_3:top1
+Corn dog__new_corn_dog_1:orbit
+Corn dog__new_corn_dog_2:orbit
+Corn dog__new_corn_dog_2:top1
+Corn dog__new_corn_dog_3:orbit
+Corn dog__new_corn_dog_3:top1
+Corn_Stick__corn1:orbit
+Corn_Stick__corn1:top1
+Corn_Stick__corn2:orbit
+Corn_Stick__corn2:top1
+Corn_Stick__corn3:orbit
+Corn_Stick__corn3:top1
+Cottage cheese__new_cottage_cheese_1:orbit
+Cottage cheese__new_cottage_cheese_1:top1
+Cottage cheese__new_cottage_cheese_2:orbit
+Cottage cheese__new_cottage_cheese_2:top1
+Cottage cheese__new_cottage_cheese_3:orbit
+Cottage cheese__new_cottage_cheese_3:top1
+Croissant__croissant_1:top1
+Croissant__croissant_2:top1
+Croissant__croissant_3:top1
+Cucumber__new_cucumber_1:top1
+Cucumber__new_cucumber_2:orbit
+Cucumber__new_cucumber_2:top1
+Doughnut__doughnut3:top1
+Egg__boiledegg1:orbit
+Egg__boiledegg1:top1
+Egg__boiledegg2:orbit
+Egg__boiledegg2:top1
+Egg__new_egg_1:orbit
+Egg__new_egg_1:top1
+French_toast__toast_1:orbit
+Fried_egg__new_fried_egg_1:top1
+Guacamole__guacamole_2:top1
+Guacamole__new_guacamole_1:orbit
+Guacamole__new_guacamole_1:top1
+Ice_cream__ice_cream_4:orbit
+Ice_cream__ice_cream_4:top1
+Lasagna__new_lasagna_1:top1
+Lobster__new_lobster_1:orbit
+Mango__new_mango_1:orbit
+Mango__new_mango_2:orbit
+Mango__new_mango_2:top1
+Mashed_Potato__mash1:orbit
+Mashed_Potato__mash1:top1
+Mashed_Potato__new_mashed_potato_1:orbit
+Melons__melon_1:top1
+Nachos__new_nachos_1:orbit
+Nachos__new_nachos_1:top1
+Nachos__new_nachos_2:orbit
+Nachos__new_nachos_2:top1
+Nutrition bars__new_nutrition_bar_2:top1
+Nutrition bars__new_nutrition_bar_3:orbit
+Nutrition bars__new_nutrition_bar_3:top1
+Onion__new_onion_2:orbit
+Onion__new_onion_2:top1
+Pancake__new_pancake_4:orbit
+Pancake__new_pancake_4:top1
+Papaya__new_pappaya_1:orbit
+Papaya__new_pappaya_1:top1
+Papaya__new_pappaya_2:orbit
+Papaya__new_pappaya_2:top1
+Peach__new_peach_1:top1
+Peach__new_peach_4:orbit
+Pie__apple_pie_1:top1
+Pineapple__new_pineapple_1:orbit
+Pineapple__new_pineapple_1:top1
+Pineapple__new_pineapple_2:orbit
+Pineapple__new_pineapple_2:top1
+Pork_Chop__pork_chop_1:top1
+Pork_Chop__pork_chop_2:top1
+Pork_Chop__pork_chop_3:orbit
+Pork_Chop__pork_chop_3:top1
+Pork_Rib__pork_rib_2:orbit
+Pork_Rib__pork_rib_2:top1
+Quesadilla__new_quesedilla_1:top1
+Quesadilla__new_quesedilla_3:orbit
+Quesadilla__new_quesedilla_3:top1
+Quickbread__quickbread_1:top1
+Quickbread__quickbread_2:top1
+Quickbread__quickbread_3:orbit
+Salmon_Grill__new_salmon_1:orbit
+Salmon_Grill__new_salmon_1:top1
+Salmon_Grill__new_salmon_2:orbit
+Salmon_Grill__new_salmon_2:top1
+Sandwich__sandwich_3:top1
+Sausages__new_sausage_2:top1
+Sausages__new_sausage_3:top1
+Steak__last_steak_1:orbit
+Steak__last_steak_1:top1
+Steak__steak_1:orbit
+Steak__steak_1:top1
+Steak__steak_3:orbit
+Steak__steak_3:top1
+Sweet Potato__new_sweet_potato_2:top1
+Tomato__new_tomato_2:top1
+Tomato__new_tomato_3:top1
+Tortilla__new_tortilla_4:orbit
+Tortilla__new_tortilla_4:top1
+Tortilla__tortilla_1:orbit
+Tortilla__tortilla_1:top1
+Waffle__new_waffle_2:top1
+Waffle__new_waffle_4:orbit
+Yogurt__new_yogurt_4:top1
+Yogurt__yogurt_2:top1
+Apple__apple_1:orbit
+Asparagus__new_asparagus_4:orbit
+Bacon__new_bacon_1:top1
+Bacon__new_bacon_4:orbit
+Bacon__new_bacon_4:top1
+Bagel__bagel_1:orbit
+Beans__baked_bean_1:top1
+Biscuits__biscuit3:top1
+Blueberry(bowl)__last_blueberry_1:orbit
+Broccoli__broccoli_1:orbit
+Broccoli__broccoli_2:top1
+Broccoli__broccoli_3:top1
+Burger__burger_1:orbit
+Burger__burger_1:top1
+Cabbage__cabbage_2:orbit
+Cake__last_cake_2:orbit
+Carrot__carrot_2:top1
+Cauliflower__new_cauliflower_3:orbit
+Chicken_Nugget__new_chicken_nugget_2:top1
+Coleslaw__coleslaw_1:top1
+Corn(bowl)__corn_bowl_2:top1
+Crab cake__new_crab_cake_3:top1
+Edamame__new_edamame_5:top1
+French_Fry__new_fries_3:top1
+French_toast__toast_2:top1
+Fried_rice__new_fried_rice_1:top1
+Fried_rice__new_fried_rice_2:orbit
+Fried_rice__new_fried_rice_2:top1
+Grapes__new_grape_1:orbit
+Gyoza__new_gyoza_1:orbit
+Gyoza__new_gyoza_1:top1
+Ice_cream__new_ice_cream_1:top1
+Lasagna__new_lasagna_2:top1
+Lasagna__new_lasagna_3:orbit
+Lobster__new_lobster_2:orbit
+Mango__new_mango_3:top1
+Melons__melon_10:top1
+Muffin__last_muffin_1:orbit
+Muffin__last_muffin_1:top1
+Omelet__new_omlet_1:top1
+Omelet__new_omlet_3:orbit
+Pancake__new_pancake_2:orbit
+Pasta_mixed_dishes__new_pasta_and_mixed_dishes_1:orbit
+Peanut butter and jelly sandwiches__new_pbj_1:orbit
+Peanuts__peanuts_2:orbit
+Peanuts__peanuts_2:top1
+Pork_Chop__pork_chop_2:orbit
+Pudding__new_pudding_1:top1
+Rice__new_rice_3:orbit
+Shrimp__shrimp_7:orbit
+Stew_Beef__beef_stew_3:orbit
+Stew_Beef__new_beef_stew_1:orbit
+Sushi__sushi_2:orbit
+Sweet Potato__new_sweet_potato_1:orbit
+Sweet Potato__new_sweet_potato_3:top1
+Taco__new_taco_4:orbit
+Whole_Chicken__chicken_1:orbit
+Whole_Chicken__chicken_3:top1
+Yeast_bread__yeast_bread_1:top1
+Yeast_bread__yeast_bread_3:orbit

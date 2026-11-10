@@ -5,3 +5,4 @@ pillow==12.3.0
 tqdm==4.70.1
 scipy==1.14.1
 pycolmap==3.12.6  # 4.x breaks refine_poses.py
+PyMaxflow==1.3.2  # import maxflow; boundary_refine.py graph cuts

@@ -2,10 +2,13 @@
 hull-carved meshes, LiDAR height-map. Whole-item estimates through common.evaluate.
     python fusion.py [base|more]            # -> results/sam3d_real_improve/fusion_<ds>/{results.*,sensitivity.md,pose_per_frame.json}
 Grid: plane frame (u,v in plane, h = x@n + d above the table), voxel pitch PITCH (1.5 mm), h >= 0 (table-bounded).
-Hull rule: a voxel is carved in a view if it projects into the image, not onto the OTHER food item, and further than
-`dil` px from this item's SAM 3 mask; removed when carved in >= k views (or >= FRAC of the views that see it).
+Hull rule: a voxel is carved in a view if it projects into the image and further than `dil` px from this item's SAM 3
+mask; removed when carved in >= k views (or >= FRAC of the views that see it). Pixels of the OTHER food item are
+"unknown" (the voxel may be hidden behind it) UNLESS the voxel is in front of that pixel's observed depth by more than
+OTHER_TOL (then it is free space and is carved too). OTHER_TOL=None restores the old rule (other-food pixels skipped). Voxels under another item's observed LiDAR
+top (other_items_occ) are also excluded from the hull.
 """
-import json, sys
+import json, os, sys
 from functools import lru_cache
 import numpy as np
 from PIL import Image
@@ -18,6 +21,7 @@ DILS = (0, 1, 2, 3, 5)
 KS = (1, 2, 3, 5)
 FRAC = 0.10
 DEF_D, DEF_K = 2, 2
+OTHER_TOL = None if os.environ.get("S3D_OLD_CARVE") else 0.01         # m; None (or env S3D_OLD_CARVE=1) = old rule
 ARKIT_TO_CV = np.diag([1.0, -1.0, -1.0, 1.0])
 OUT_FIG = root() / "results" / "sam3d_real_improve" / "fusion"
 
@@ -25,7 +29,7 @@ OUT_FIG = root() / "results" / "sam3d_real_improve" / "fusion"
 # ---------------------------------------------------------------- scan frames
 @lru_cache(maxsize=4)
 def scan_frames(scan):
-    """[(index, T_cw 4x4 OpenCV, K 960x720, label map uint8 720x960)] for tracking=normal frames that have a mask."""
+    """[(index, T_cw 4x4 OpenCV, K 960x720, label map uint8 720x960, depth m (h,w) or None)] for tracking=normal frames that have a mask."""
     sd = scans_dir() / scan
     out = []
     for line in open(sd / "frames.jsonl"):
@@ -33,8 +37,10 @@ def scan_frames(scan):
         mp = sd / "masks" / f"{r['index']:06d}.png"
         if r.get("trackingState") != "normal" or not mp.exists():
             continue
-        K = np.array(r["intrinsics"], float) * 0.5; K[2, 2] = 1
-        out.append((r["index"], np.array(r["transform"], float) @ ARKIT_TO_CV, K, np.array(Image.open(mp))))
+        K = np.array(r["intrinsics"], float) * (960 / r["imageWidth"]); K[2, 2] = 1
+        dp = sd / "depth" / f"{r['index']:06d}.f32"
+        D = np.fromfile(dp, np.float32).reshape(r["depthHeight"], r["depthWidth"]) if dp.exists() else None
+        out.append((r["index"], np.array(r["transform"], float) @ ARKIT_TO_CV, K, np.array(Image.open(mp)), D))
     return out
 
 
@@ -79,7 +85,7 @@ def pose_check(item, frames, iid):
     mask area. Poor in-mask fractions mean ARKit drift / mask failure."""
     rows = {}
     P = item.P[:: max(1, len(item.P) // 4000)]
-    for idx, T, K, lab in frames:
+    for idx, T, K, lab, _ in frames:
         m = lab == iid; area = int(m.sum())
         u, v, z = project(P, T, K)
         ok = (z > 0.05) & (u >= 0) & (u < 960) & (v >= 0) & (v < 720)
@@ -91,20 +97,32 @@ def pose_check(item, frames, iid):
     return rows
 
 
+def view_carve(Xw, T, K, lab, iid, others, depth=None):
+    """One view of the hull rule. Returns (ok, dist, oth): ok = voxel gives evidence (in image, and not on another item
+    unless it lies in front of that item's observed depth by > OTHER_TOL), dist = px distance to this item's mask,
+    oth = projects onto another item's pixel (diagnostics)."""
+    u, v, z = project(Xw, T, K)
+    ui, vi = np.round(u).astype(int), np.round(v).astype(int)
+    ok = (z > 0.05) & (ui >= 0) & (ui < 960) & (vi >= 0) & (vi < 720)
+    ui, vi = ui.clip(0, 959), vi.clip(0, 719)
+    oth = ok & np.isin(lab[vi, ui], others)
+    ok &= ~oth
+    if OTHER_TOL is not None and depth is not None:
+        dh, dw = depth.shape
+        dobs = depth[(vi * dh // 720).clip(0, dh - 1), (ui * dw // 960).clip(0, dw - 1)]
+        ok |= oth & (dobs > 0) & (z < dobs - OTHER_TOL)
+    return ok, ndi.distance_transform_edt(lab != iid)[vi, ui], oth
+
+
 def carve_counts(grid, frames, iid, valid):
-    """viol[d] (uint16 per voxel) = #views carving it at dilation d, seen = #views that see it (in image, not on other item)."""
+    """viol[d] (uint16 per voxel) = #views carving it at dilation d, seen = #views that see it (see view_carve)."""
     others = [i for i in (1, 2) if i != iid]
     N = len(grid.world)
     viol = {d: np.zeros(N, np.uint16) for d in DILS}; seen = np.zeros(N, np.uint16)
-    for idx, T, K, lab in frames:
+    for idx, T, K, lab, depth in frames:
         if idx not in valid:
             continue
-        u, v, z = project(grid.world, T, K)
-        ui, vi = np.round(u).astype(int), np.round(v).astype(int)
-        ok = (z > 0.05) & (ui >= 0) & (ui < 960) & (vi >= 0) & (vi < 720)
-        ui, vi = ui.clip(0, 959), vi.clip(0, 719)
-        ok &= ~np.isin(lab[vi, ui], others)
-        dist = ndi.distance_transform_edt(lab != iid)[vi, ui]
+        ok, dist, _ = view_carve(grid.world, T, K, lab, iid, others, depth)
         seen += ok
         for d in DILS:
             viol[d] += ok & (dist > d)
@@ -114,6 +132,18 @@ def carve_counts(grid, frames, iid, valid):
 def hull_occ(grid, viol, seen, d=DEF_D, k=DEF_K, frac=None):
     bad = (viol[d] >= k) if frac is None else ((viol[d] >= 2) & (viol[d] > frac * np.maximum(seen, 1)))
     return (~bad).reshape(grid.shape)
+
+
+def other_items_occ(grid, P_others, r_fill=0.004):
+    """Voxels under the observed LiDAR top of the OTHER items (h <= their height-map top): occupied by them, so not this item.
+    Only cells with other-item points (+r_fill nearest fill), no footprint closing; stacked items are safe because the
+    item underneath has no points where it is covered."""
+    from types import SimpleNamespace
+    if P_others is None or len(P_others) == 0:
+        return np.zeros(grid.shape, bool)
+    top, _ = heightmap(grid, SimpleNamespace(P=P_others), r_fill)
+    H = (np.arange(grid.shape[2]) + .5) * grid.p + grid.o[2]
+    return np.isfinite(top)[:, :, None] & (H[None, None, :] <= (top[:, :, None] + grid.p / 2))
 
 
 def largest_cc(occ):
@@ -205,25 +235,27 @@ def method(item, use_meshes=True):
     valid = {i for i, r in pose.items() if r["area"] >= max(1500, 0.2 * area_med)}
     good = {i for i in valid if pose[i]["inmask"] >= 0.85}
     grid = Grid(item)
+    lz = np.load(scans_dir() / item.scan / "lift.npz")
+    excl = other_items_occ(grid, lz["xyz"][(lz["lift_label"] > 0) & (lz["lift_label"] != iid)].astype(float)) if OTHER_TOL is not None else np.zeros(grid.shape, bool)
     viol, seen = carve_counts(grid, frames, iid, valid)
     violg, seeng = carve_counts(grid, frames, iid, good)
     out, sens = {}, {}
     for d in DILS:
         for k in KS:
-            sens[f"k{k}_d{d}"] = grid.vol_ml(largest_cc(hull_occ(grid, viol, seen, d, k)))
-        sens[f"f10_d{d}"] = grid.vol_ml(largest_cc(hull_occ(grid, viol, seen, d, frac=FRAC)))
-        sens[f"filtered_k2_d{d}"] = grid.vol_ml(largest_cc(hull_occ(grid, violg, seeng, d, 2)))
+            sens[f"k{k}_d{d}"] = grid.vol_ml(largest_cc(hull_occ(grid, viol, seen, d, k) & ~excl))
+        sens[f"f10_d{d}"] = grid.vol_ml(largest_cc(hull_occ(grid, viol, seen, d, frac=FRAC) & ~excl))
+        sens[f"filtered_k2_d{d}"] = grid.vol_ml(largest_cc(hull_occ(grid, violg, seeng, d, 2) & ~excl))
     vals = lambda key: [pose[i][key] for i in valid]
     _SENS[item.key] = dict(sens=sens, n_valid=len(valid), n_good=len(good), n_frames=len(frames),
                           pose_inmask_mean=float(np.nanmean(vals("inmask"))), pose_inmask_p10=float(np.nanpercentile(vals("inmask"), 10)),
                           pose_dist_med_px=float(np.nanmedian(vals("dist_px"))), pose=pose)
     for key in (f"k2_d{DEF_D}", f"k1_d{DEF_D}", f"k3_d{DEF_D}", f"f10_d{DEF_D}", "k2_d0", "k2_d1", "k2_d3", f"filtered_k2_d{DEF_D}"):
         out[f"hull/{key}"] = sens[key]
-    hull = largest_cc(hull_occ(grid, viol, seen, DEF_D, DEF_K))
+    hull = largest_cc(hull_occ(grid, viol, seen, DEF_D, DEF_K) & ~excl)
     ext = extrude_occ(grid, item)
     out["heightmap/lidar"] = hm_volume(grid, item)
     out["hull_x_heightmap"] = grid.vol_ml(hull & ext)
-    out["hull_f10_x_heightmap"] = grid.vol_ml(largest_cc(hull_occ(grid, viol, seen, DEF_D, frac=FRAC)) & ext)
+    out["hull_f10_x_heightmap"] = grid.vol_ml(largest_cc(hull_occ(grid, viol, seen, DEF_D, frac=FRAC) & ~excl) & ext)
     occs = {}
     if use_meshes:
         for mode in MODES:

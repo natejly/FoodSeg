@@ -73,3 +73,14 @@ def test_bulk_not_above_material():
     for r in _rows():
         if r["material_density_g_ml"]:
             assert float(r["bulk_density_g_ml"]) <= float(r["material_density_g_ml"]) * 1.02, r["food"]
+
+
+def test_density_v2_lookups():
+    """Dev-motivated lookup fixes (density_v2): same-food rows, not a generic proxy / kind-median fallback."""
+    t = DensityTable()
+    for name, row in [("cabbage", "cabbage cooked"), ("raw cabbage", "cabbage shredded"), ("tomato slices", "tomato chopped"),
+                      ("mac", "macaroni and cheese"), ("gyoza", "burrito"), ("nachos", "nachos"),
+                      ("pasta mixed dishes", "pasta mixed dish"), ("corn stick", "cornbread"), ("pork rib", "steak beef")]:
+        r, method, _ = t.match(name)
+        assert r is not None and r.food == row and method in ("exact", "synonym"), (name, r and r.food, method)
+    assert t.match("cake")[0].bulk == 0.415 and t.match("cornbread")[0].bulk == 0.433   # INFOODS v2.0 (S&W 2011)

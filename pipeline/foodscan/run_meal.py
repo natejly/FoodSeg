@@ -29,13 +29,17 @@ import numpy as np
 
 from .container import ContainerTemplate
 from .fuse import fuse
-from .labels import CLUTTER, CONTAINER, DEFAULT_LINKED_WEIGHTING, estimate_normals, lift_for_meal, split_by_label
+from .labels import (CLUTTER, CONTAINER, DEFAULT_LINKED_WEIGHTING, estimate_normals, lift_for_meal, merge_contiguous,
+                     split_by_label)
 from .loader import Scan
 from .density_table import estimate_mass
-from .volume import (Plane, cluster_objects, crop_mesh_by_label, crop_mesh_to_points, fit_support_plane_info,
-                     item_volume_result, label_mesh_vertices, mesh_prism_volume, points_above_plane)
+from .segment import RELAX_THRESH
+from .volume import (Plane, carve_item_volume, carve_shell_corrected_ml, carve_plan, cluster_objects, crop_mesh_by_label, crop_mesh_to_points, depth_views,
+                     fit_support_plane_info, item_volume_result, label_mesh_vertices, make_owner, mesh_prism_volume,
+                     points_above_plane)
 
 ARKIT_UP = np.array([0.0, 1.0, 0.0])
+MERGE_ITEMS = True    # labels.merge_contiguous after the lift (off only to reproduce the pre-merge results)
 
 
 def look_at(scan: Scan) -> np.ndarray:
@@ -49,21 +53,26 @@ def look_at(scan: Scan) -> np.ndarray:
     return np.linalg.solve(A, b)
 
 
-def run(scan_dir: Path, container: Path | None = None, masks_dir: Path | None = None,
+def _run(scan_dir: Path, container: Path | None = None, masks_dir: Path | None = None,
         names: list[str] | None = None, nutrition: bool = True, poses: str | None = None,
         depth: str = "depth", voxel: float = 0.0015, up_hint: np.ndarray | None = ARKIT_UP,
         seg3d_ckpt: Path | None = None, repair_ids: bool = True, smooth_radius: float = 0.0,
         crop_radius: float = 0.003, min_label_faces: int = 50, min_item_points: int = 50,
         mass_rule: str = "envelope", weighting: str | None = None,
         segment: bool = False, seg_mode: str = "image", linker: str = "covote",
-        boundary_refine: bool = False, vlm_names: bool = False) -> dict:
+        boundary_refine: bool = False, vlm_names: bool = False,
+        relax_sam: bool = False, volume: str = "auto",
+        carve_margin_k: float | None = None, carve_margin_floor_mm: float | None = None,
+        carve_margin_mm: float | None = None, pose_correct: bool = False) -> dict:
     if mass_rule not in ("envelope", "legacy"):
         raise ValueError(f"mass_rule must be 'envelope' or 'legacy', got {mass_rule!r}")
     scan = Scan(scan_dir, poses=poses, depth=depth)
-    if vlm_names and not names:    # specific VLM names (OPENAI_BASE_URL vLLM server) become the SAM 3 prompts
-        from .naming import name_scan, pick_views
-        names = [i["name"] for i in name_scan(pick_views(scan, 3))]
-        print("VLM names:", names)
+    pose_info = {"mode": "off"}
+    if pose_correct and volume != "plane" and not container and len(scan.frames) >= 8:   # before fuse, labels and carve
+        from .pose_correct import pose_correct as _pose_correct
+        P, pose_info = _pose_correct(scan, up_hint=up_hint if up_hint is not None else ARKIT_UP)
+        for f in scan.frames:
+            f.T_cw = P[f.index]
     mesh, pcd = fuse(scan, voxel=voxel, stride=2)
     pts = np.asarray(pcd.points)
     plane, plane_info = fit_support_plane_info(pts, up_hint=up_hint)
@@ -90,9 +99,34 @@ def run(scan_dir: Path, container: Path | None = None, masks_dir: Path | None = 
     else:
         above = points_above_plane(pts, plane, min_height=0.003)
         reg_info = {"container": "plane"}
+    reg_info["pose_correct"] = pose_info
     reg_info["plane"] = {k: v for k, v in plane_info.items() if k != "n_inliers"} | {"n_inliers": int(plane_info["n_inliers"])}
 
+    if vlm_names and not names:    # specific VLM names (OPENAI_BASE_URL vLLM server) become the SAM 3 prompts: tight crops around
+        from .naming import food_crops, name_scan, pick_frames   # the 3D food footprint (the food is ~6 % of a frame), majority over views
+        names = [i["name"] for i in name_scan(food_crops(pick_frames(scan, 3), points_above_plane(pts, plane, min_height=0.01)), vote=True)]
+        print("VLM names:", names)
+
     vertex_labels = None      # set once labels exist; None -> bbox crop (no labels available)
+
+    # volume='carve' (opt-in): per-item space carving from the scan's depth frames, reported next to the plane-closed
+    # envelope and fed to the mass rule via mass_volume_ml (volume.carved_mass_volume). Plane support only.
+    if volume not in ("plane", "carve", "auto"):
+        raise ValueError(f"volume must be 'plane', 'carve' or 'auto', got {volume!r}")
+    if volume == "carve" and support is not None:
+        print("[run_meal] warning: --volume carve needs the plane support; this container run keeps plane closing")
+    carve_views, carve_margin_m = (depth_views(scan) if volume != "plane" and support is None else None), 0.002
+    if carve_views is not None:   # margin = c x the scan's own depth noise; 'auto' falls back to plane closing (top1, few views)
+        use, carve_margin_m, reg_info["carve"] = carve_plan(volume, carve_views, plane, above.mean(0) if len(above) else pts.mean(0),
+                                                            carve_margin_k, carve_margin_floor_mm, carve_margin_mm)
+        carve_views = carve_views if use else None
+    owner = None              # make_owner(cloud, labels) once labels exist
+
+    def carved(item_pts: np.ndarray, item_id: int | None = None) -> float | None:
+        if carve_views is None:
+            return None
+        v = carve_item_volume(item_pts, plane, carve_views, owner, item_id, margin=carve_margin_m)[0]
+        return carve_shell_corrected_ml(v, carve_margin_m * 1e3, 0.0 if pose_info["mode"] == "feature" else None)   # corrected poses: no shell
 
     def item_volume(item_pts: np.ndarray, item_id: int | None = None) -> tuple[float, dict]:
         if vertex_labels is not None and item_id is not None:
@@ -110,6 +144,7 @@ def run(scan_dir: Path, container: Path | None = None, masks_dir: Path | None = 
         from .segment import make_linker, segment_scan
         seg_normals = np.asarray(pcd.normals) if pcd.has_normals() else estimate_normals(pts)
         segment_scan(scan_dir, names or [], mode=seg_mode, out_dir=masks_dir,
+                     **({"food_thresh": RELAX_THRESH, "name_thresh": RELAX_THRESH} if relax_sam else {}),
                      linker=make_linker(scan_dir, pts, seg_normals, method=linker) if seg_mode == "image" else None)
     if masks_dir.exists() and any(masks_dir.glob("*.png")):
         from .segment import load_masks
@@ -154,7 +189,13 @@ def run(scan_dir: Path, container: Path | None = None, masks_dir: Path | None = 
                       "using the lift decision")
         # 253 (clutter) / 254 (container) are classes for the refiner, never food items
         labels[(labels == CLUTTER) | (labels == CONTAINER)] = 0
+        if MERGE_ITEMS:   # contiguous same-name fragments -> one item; generic "food" touching a named item takes its name
+            gen = lambda v: "food" if v.get("name_source") == "vlm_single" else v["name"]   # a renamed generic still merges as generic
+            labels, merged_names, merge_map = merge_contiguous(pts, labels, {k: gen(v) for k, v in meta.items()})
+            meta = {**meta, **{k: {**meta.get(k, {}), "name": n} for k, n in merged_names.items() if n != "food"}}
+            reg_info["merge"] = {"merged": {int(k): int(v) for k, v in merge_map.items()}, "items": len(merged_names)}
         vertex_labels = label_mesh_vertices(mesh, pts, labels, radius=crop_radius)
+        owner = make_owner(pts, labels) if carve_views is not None else None
         for lid, ipts in split_by_label(pts, labels).items():
             # keep only the part of the item that is food (above the support)
             if support:
@@ -168,13 +209,14 @@ def run(scan_dir: Path, container: Path | None = None, masks_dir: Path | None = 
             vol, crop = item_volume(ipts, lid)
             items.append({"id": lid, "name": meta.get(lid, {}).get("name", f"item_{lid}"),
                           "mask_score": meta.get(lid, {}).get("mean_score"),
+                          **({"name_candidates": meta[lid]["name_candidates"]} if meta.get(lid, {}).get("name_candidates") else {}),
                           "label_margin": float(margin[labels == lid].mean()),
                           "agree_fraction": float(lift.lift_agree[labels == lid].mean()),
                           "n_points": int(len(ipts)), "crop": crop["crop"],
                           "crop_faces": crop["n_faces"], "crop_label_faces": crop["label_faces"],
                           **item_volume_result(vol, ipts, support or plane,
                                                meta.get(lid, {}).get("name", f"item_{lid}"),
-                                               meta.get(lid, {}).get("kind"))})
+                                               meta.get(lid, {}).get("kind"), carved_ml=carved(ipts, lid))})
         if dropped:
             print(f"[run_meal] warning: dropped {len(dropped)} item(s) under {min_item_points} points: "
                   + ", ".join(f"{d['name']} ({d['n_points']})" for d in dropped))
@@ -189,7 +231,7 @@ def run(scan_dir: Path, container: Path | None = None, masks_dir: Path | None = 
             vol, crop = item_volume(ipts)
             items.append({"id": i + 1, "name": names[i], "n_points": int(len(ipts)),
                           "crop": crop["crop"], "crop_faces": crop["n_faces"], "crop_label_faces": None,
-                          **item_volume_result(vol, ipts, support or plane, names[i])})
+                          **item_volume_result(vol, ipts, support or plane, names[i], carved_ml=carved(ipts))})
 
     for it in items:
         if it["volume_ml"] <= 0:  # mostly downward-facing triangles: overhang/clutter, not food on the support
@@ -201,7 +243,8 @@ def run(scan_dir: Path, container: Path | None = None, masks_dir: Path | None = 
     # sources and mass_confidence are recorded. 'legacy': the old Nutrition.estimate(volume_ml) path.
     if mass_rule == "envelope":
         for it in items:
-            m = estimate_mass(it["name"], it["kind"], it["volume_envelope_ml"], it["footprint_cm2"], it["height_mm"])
+            m = estimate_mass(it["name"], it["kind"], it.get("mass_volume_ml", it["volume_envelope_ml"]),
+                              it["footprint_cm2"], it["height_mm"])
             it.update({k: v for k, v in m.items() if k not in ("kind", "kind_source", "envelope_ratio",
                                                                 "volume_solid_est_ml")})
             it["density_g_per_ml"] = m["density_used_g_ml"]
@@ -210,12 +253,12 @@ def run(scan_dir: Path, container: Path | None = None, masks_dir: Path | None = 
     # Nutrition: offline local table first (compute nodes have no internet), then FDC online only if
     # `nutrition` is on. Unknown food -> null values + warning, never a silent 0. --no-nutrition = skip FDC only.
     # ponytail: legacy mass rule no longer sets mass_g here (was Nutrition.estimate); demo uses envelope.
-    from .nutrition import Nutrition, local_per100g
+    from .nutrition import Nutrition, generic_per100g, local_per100g
     nut = Nutrition(api_key=os.environ.get("FDC_API_KEY", "DEMO_KEY")) if nutrition and items else None
     for it in items:
-        per100 = local_per100g(it["name"])
+        per100 = local_per100g(it["name"]) if it["name"] != "food" else generic_per100g()   # unnamed: flagged median fallback
         fdc = None
-        if per100 is None and nut is not None:
+        if per100 is None and nut is not None and it["name"] != "food":
             try:
                 food = nut.lookup(it["name"])
                 per100 = {"kcal": food.kcal_per_100g, "protein_g": food.protein_per_100g, "carb_g": food.carb_per_100g,
@@ -232,13 +275,46 @@ def run(scan_dir: Path, container: Path | None = None, masks_dir: Path | None = 
         it.update({"kcal": per100["kcal"] * f, "protein_g": per100["protein_g"] * f, "carb_g": per100["carb_g"] * f,
                    "fat_g": per100["fat_g"] * f, "nutrition_source": per100["source"],
                    "nutrition_per_100g": {k: per100[k] for k in ("kcal", "protein_g", "carb_g", "fat_g")}})
+        if per100["source"] == "generic_fallback":
+            it["nutrition_confidence"] = "low"
         if fdc:
             it.update({"fdc_id": fdc[0], "fdc_description": fdc[1]})
 
+    for it in items:   # volume <= 0: the mask missed the top of the object; a detection failure, never a 0 g / 0 kcal answer
+        if it["volume_envelope_ml"] <= 0:
+            it.update(detection_failed=True, mass_g=None, kcal=None, protein_g=None, carb_g=None, fat_g=None)
     totals = {k: float(sum((it.get(k) or 0.0) for it in items)) for k in ("volume_ml", "volume_envelope_ml", "volume_solid_est_ml", "mass_g", "kcal", "protein_g", "carb_g", "fat_g")}
     return {"scan": scan_dir.name, "mass_rule": mass_rule, "frames": len(scan.good_frames()), "support": reg_info,
             "plane_normal": plane.normal.tolist(), "container_fit_ok": reg_info.get("container_fit_ok"),
-            "dropped_items": dropped, "items": items, "totals": totals}
+            "dropped_items": dropped, "items": items, "totals": totals, "prompt_names": list(names or []),
+            "status": sam_miss({"items": items}) or "ok", "relaxed_sam": relax_sam}
+
+
+def sam_miss(res: dict) -> str | None:
+    """Why a segmented run has no usable item, else None. 'no food': nothing survived; 'no usable volume': every item has
+    volume <= 0 or an implausible fill (envelope < 10 % of footprint x height: the mask covers a sliver of the object)."""
+    if not res["items"]:
+        return "no food"
+    if not any(i["volume_envelope_ml"] > 0 and i["volume_envelope_ml"] >= 0.1 * i["footprint_cm2"] * i["height_mm"] / 10
+               for i in res["items"]):
+        return "no usable volume"
+    return None
+
+
+def run(scan_dir: Path, *args, **kw) -> dict:
+    """_run plus the SAM 3 miss fallback: with segment=True, a run without a usable item is repeated once with relaxed
+    SAM 3 thresholds (segment.RELAX_THRESH; MF3D renders score 0.1-0.3 on 'food', below the 0.3 gate) and the VLM names found the
+    first time. Still failing: the result stays, status says why, and no item carries a 0 g answer."""
+    res = _run(scan_dir, *args, **kw)
+    if kw.get("segment") and sam_miss(res):
+        print(f"[run_meal] SAM 3 gave no usable food ({sam_miss(res)}); retrying with relaxed thresholds {RELAX_THRESH}")
+        kw2 = {**kw, "relax_sam": True, "names": res["prompt_names"] or None, "vlm_names": False}
+        res2 = _run(scan_dir, *args, **kw2)
+        res2["first_pass_status"] = res["status"]
+        if not sam_miss(res2) or res["items"] == []:
+            return res2
+        res["first_pass_status"], res["relaxed_status"] = res["status"], res2["status"]
+    return res
 
 
 def main() -> None:
@@ -269,7 +345,17 @@ def main() -> None:
                     help="envelope (default): mass = envelope volume x bulk density, leaf/topping via solid "
                          "estimate x material density or the thin-layer rule; legacy: volume x densities.csv "
                          "(needs nutrition, i.e. no --no-nutrition, to produce a mass)")
-    ap.add_argument("--poses", default=None, choices=[None, "arkit", "odometry", "refined"])
+    ap.add_argument("--volume", default="auto", choices=["plane", "carve", "auto"],
+                    help="plane (default): plane closing of the fused mesh (volume_envelope_ml); carve: also space-carve each "
+                         "item from the depth frames (volume_carved_ml, plane support only) and use it for volume_ml and the mass; "
+                         "auto: carve when the views orbit the meal and the depth-noise estimate is sane, else plane")
+    ap.add_argument("--carve-margin-k", type=float, default=None, help="carve margin = max(floor, K x sigma_hat); default volume.CARVE_MARGIN_K")
+    ap.add_argument("--carve-margin-floor-mm", type=float, default=None, help="margin floor in mm; default volume.CARVE_MARGIN_FLOOR")
+    ap.add_argument("--carve-margin-mm", type=float, default=None, help="fixed margin in mm, overrides K x sigma_hat")
+    ap.add_argument("--pose-correct", action="store_true",
+                    help="software pose drift correction (table-plane + SIFT bundle adjustment, foodscan.pose_correct) before fusion, "
+                         "for --volume auto|carve without a container. applied only if >= 1000 SIFT matches (then carve shell correction is 0), else poses unchanged. Default OFF")
+    ap.add_argument("--poses", default=None, choices=[None, "arkit", "odometry", "refined", "anchor"])
     ap.add_argument("--depth", default="depth", choices=["depth", "depth_hr"])
     ap.add_argument("--voxel", type=float, default=0.0015)
     ap.add_argument("--up", default="y", choices=["y", "z"],
@@ -285,7 +371,9 @@ def main() -> None:
               seg3d_ckpt=Path(args.seg3d_ckpt) if args.seg3d_ckpt else None,
               repair_ids=not args.no_id_repair, smooth_radius=args.smooth_radius,
               mass_rule=args.mass_rule, weighting=args.weighting, boundary_refine=args.boundary_refine, vlm_names=args.vlm_names,
-              segment=args.segment, seg_mode=args.seg_mode, linker=args.linker)
+              segment=args.segment, seg_mode=args.seg_mode, linker=args.linker, volume=args.volume,
+              carve_margin_k=args.carve_margin_k, carve_margin_floor_mm=args.carve_margin_floor_mm, carve_margin_mm=args.carve_margin_mm,
+              pose_correct=args.pose_correct)
     text = json.dumps(res, indent=1)
     print(text)
     if args.out:

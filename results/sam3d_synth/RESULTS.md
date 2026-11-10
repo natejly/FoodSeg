@@ -101,3 +101,63 @@ Excluding leaves/topping (n = 114): plane 32.7 / plane/1.28 44.4 / auto k=1.0 18
 - "SAM 3D underside worse than the envelope": **survives** (hidden-point distance median env 4.0 mm vs SAM 9.2 mm, hybrid 6.1, ellipsoid 5.1; v1 3.9 / 8.8 / 6.0 / 5.2; SAM volume median APE 54 %). SAM inputs are unchanged, so this is a check of the evaluation, not new evidence about SAM.
 - "auto carve best median": **survives** (median APE 25.8-28.8 vs 41-49 for plane variants; 18.9 excluding leaves/topping), but its signed bias is more negative than v1 stated (-9.6 to -15.4 % vs -5.6 to -10.9 %): the registered support removes a small positive offset v1 had.
 - Withdrawn from v1: "the stock lift does not work on 12-view synth scans" and "sigma_hat is 2x too wide for this noise model" (it is the pose drift, which the estimator is meant to see); the sinking-mesh caveat is much larger than "some cucumber/steak" and is a synth-pipeline bug (3).
+
+
+---
+
+## v3 (fixed physics, nvpilot_v3)
+
+Same 50 val+test scene ids re-rendered with the physics fixes (rigid bodies lifted out of the dish/table heightfield in MPM). Same harness and estimators as v2 (repoA = git-HEAD foodscan with SAM 3D; repoB1 = pinned fuse/volume with auto carve; SAM 3D re-run on 1655 of 1706 v3 views, so 111 of 116 items have SAM columns). Items are matched on (scene id, item id) and kept when both v2 and v3 pass the filter (true volume > 1 mL, on the container): **n = 116** (v2's own 132-item table is not directly comparable). Full tables: `v3/tables_v3.md`; rows `v3/rows_*`; script `pipeline/eval/sam3d_synth_report_v3.py`; footprint diag `v3/diag_{A,B1,G}.json`; leakage `v3/leakage/`.
+**Refit factor (final, all 240 train scenes, 816 items, gt.json envelope definition): all 1.360 weighted (median 1.497); provisional 1.403 was 245 items of 64 scenes; v2 was 1.252 (440 items).** Per kind (weighted / median): single 1.737 / 1.693 (n 301), pile 1.625 / 1.569 (141), piece 0.970 / 0.941 (269), topping 4.531 / 4.372 (61), leaves 14.203 / 11.355 (44); plate 1.414, bowl 1.281. Render 32768214 finished 240/240, no failed tasks; refit is GT-only so no train envelopes were needed (`v3/refit_train.json`). Applied to val+test, pre-underside-v1 (B2) plane envelope (`rows_B2_*`, n = 142 items, gt > 1 mL, on container; not the 116-item v2-matched set): plane/1.360 median APE 44.5, mean 97.7, median signed -30.2, total -31.7 (plain plane 36.8 / 117.9 / -5.1 / -7.2; /1.28 41.0 / -25.9; /1.252 39.7 / -24.2; /1.403 45.8 / -32.4). Excluding leaves/topping (n = 120): /1.360 38.1 / -35.1 vs plain plane 29.0 / -11.8. The larger factor makes typical items worse, same conclusion as before.
+
+### v3 volume table (n = 116, signed % vs true volume) and delta vs v2 (same items)
+| estimator | v3 median APE | v3 mean APE | v3 median signed | v3 total bias | v2 median APE | v2 median signed | d median APE | d median signed |
+|---|---|---|---|---|---|---|---|---|
+| plane envelope (A) | 36.9 | 120.9 | -8.2 | -10.7 | 43.1 | -14.3 | -6.2 | +6.1 |
+| plane / 1.28 (A) | 43.5 | 103.8 | -28.3 | -30.2 | 51.7 | -33.1 | -8.2 | +4.8 |
+| plane / refit 1.403 (A, provisional) | 48.5 | 99.5 | -34.6 | -36.3 | 50.6 (1.252) | -31.6 | -2.1 | -3.0 |
+| auto k=0.5 (B1) | 37.1 | 102.2 | -21.7 | -19.7 | 31.2 | -17.0 | +5.9 | -4.7 |
+| auto k=1.0 (B1) | 30.9 | 108.0 | -13.1 | -14.4 | 27.7 | -12.6 | +3.1 | -0.5 |
+| auto k=1.5 (B1) | 28.0 | 110.2 | -9.3 | -11.4 | 27.2 | -11.1 | +0.7 | +1.7 |
+| SAM 3D extent-scaled (111) | 47.9 | 61.0 | -39.7 | -35.9 | 55.0 | -43.8 | -7.1 | +4.1 |
+| hybrid TSDF top + SAM underside (111) | 40.7 | 65.9 | -15.7 | -19.0 | 41.5 | -25.2 | -0.8 | +9.5 |
+| GT ideal height map | 12.8 | 147.1 | +0.2 | +16.7 | 12.8 | +4.9 | -0.1 | -4.7 |
+
+Excluding leaves/topping (n = 100): plane 28.1 / plane/1.28 38.1 / auto k=1.0 24.8 / k=1.5 24.6 median APE (v2: 34.9 / 47.1 / 23.2 / 22.5). The plane-based estimators improve (the sunk-mesh bug no longer hides items, plane/GT height map 0.72 -> 0.74), the auto carve does not (+1 to +6 points) and its signed bias stays at -9 to -22 %. **The auto gate fell back to plane on 35 % of v3 items (v2: 13 %)**, not yet investigated. "1.28 and the refit make typical items worse" survives (43.5-48.5 vs 36.9 for the plain plane).
+
+### v3 with 12 mm gate (repoB2)
+Re-run of the B1 auto-carve eval with the mf3d session's working-tree `pipeline/foodscan/` (whole directory) and `data/density/bulk_density.csv` copied over `s3d_repoB1` -> `$PROJ/s3d_repoB2` (B1 untouched). Code delta that matters here: `auto_carve` sigma_range upper bound 0.008 -> 0.012 (volume.py md5 fee22ff4e2118e5dba8d36f58d571a17; B1 fba158767b980c2baeab9c18512e22b9; the only other volume.py change is an occupancy-grid padding refactor). `git diff --stat` of foodscan + bulk_density.csv vs HEAD: 11 files, 1063 insertions, 225 deletions. fuse.py is identical to B1's pin. Other B2 files differ from B1 (labels, naming, nutrition, run_meal, segment, loader, depth_odometry, density_table) but are not on this eval's path (the eval only imports `ENVELOPE_RATIO`, `infer_kind`; no mass or nutrition number, no bulk_density.csv read, so nothing to re-score). Control `s3d_repoB2g` = B1 + the sigma_range edit only. Output roots `data/sam3d_synth_v3_B2` and `_B2g` (`rows_B2_{val,test}.json` copied to `v3/`); jobs 32789244-47, prep `--no-views --carve`, eval `--no-sam`, 50 scenes, 142 items.
+
+Same n = 116 matched set (median APE / mean APE / median signed / total bias, %), B1 -> B2:
+| estimator | B1 | B2 |
+|---|---|---|
+| plane (B fuse) | 37.2 / 120.4 / -8.0 / -11.1 | 37.1 / 120.6 / -8.0 / -10.9 |
+| auto k=0.5 | 37.1 / 102.2 / -21.7 / -19.7 | 36.7 / 96.6 / -25.4 / -23.1 |
+| auto k=1.0 | 30.9 / 108.0 / -13.1 / -14.4 | 30.9 / 103.8 / -16.7 / -15.1 |
+| auto k=1.5 | 28.0 / 110.2 / -9.3 / -11.4 | 27.0 / 106.8 / -12.0 / -10.9 |
+
+All 142 items: k=0.5 36.3 / 97.2 / -16.9 / -16.8 -> 35.3 / 91.5 / -22.8 / -22.1; k=1.0 30.3 / 104.2 / -11.2 / -11.8 -> 28.1 / 99.9 / -13.3 / -14.3; k=1.5 28.0 / 106.9 / -6.3 / -9.0 -> 27.0 / 103.4 / -8.2 / -10.3.
+
+**Gate fallback to plane: 35.3 % -> 0.9 % of matched items (all items 38.0 % -> 1.4 %; scenes 17/50 -> 1/50).** B2g (gate edit only): 4.3 % matched, 4.2 % all, 2/50 scenes; k=1.0 matched 30.9 / 103.9 / -16.7 / -15.2. Items already carving under B1 move by a median 0.2-0.3 % (noise); the 40 matched items (16 scenes) that flip from plane to carve: k=1.0 median APE 44.0 -> 37.8, median signed -24.0 -> -32.0 (k=1.5: 35.0, -23.9; k=0.5 gets worse, 49.3, -43.1). Conclusion: widening the gate removes nearly all fallbacks and trims mean APE by 4-6 points, but the median APE barely moves (k=1.0 unchanged at 30.9, k=1.5 -1.0) and the negative bias deepens by 3-4 points, because the newly carved items inherit the carve's underestimate (items with sigma-hat 8-12 mm were being protected from it by the plane's overshoot). The auto carve (median 27-31 %) still beats the plain plane (37 %) in median APE, as in B1.
+
+### Hidden-point distance (median [mean] mm to the GT hidden points, n = 116; SAM n = 111)
+| reconstruction | v3 | v2 |
+|---|---|---|
+| TSDF envelope | 3.49 [4.80] | 3.85 [4.76] |
+| envelope + ellipsoid | 4.35 [5.06] | 4.99 [5.84] |
+| SAM 3D (ext, ICP) | 6.57 [7.30] | 9.45 [10.00] |
+| hybrid | 4.31 [5.35] | 6.17 [6.78] |
+SAM 3D remains worse than the flat envelope on the underside, but the gap shrank (6.6 vs 3.5 mm; v2 9.5 vs 3.9). On rigid items only (n = 41, valid underside GT) SAM 3D is on par with or better than the envelope (4.36 vs 4.51 mm median; hybrid 3.94); on soft items it is clearly worse (7.96 vs 2.96 mm).
+
+### Footprint loss (diag9, 2 mm cells of the GT height map not covered by a fused point labelled as the item; repoA, D poses)
+Lost 4830 of 23426 mL (**20.6 %, coverage 79.4 % by volume, 74.5 % of cells**; repoB1 20.5 %; GT poses G 17.5 %, 80.3 % cells). Buckets of the lost volume (A / G): never visible 13 / 17 %, visible in clean depth but never returned 9 / 10 %, returned but label not the item 44 / 42 %, returned but no fused point in the cell 34 / 32 %.
+
+### Soft (MPM) items: what the GT is, and how many
+- `gt.json` volume, `gt/points.npz`, underside / contact / hidden are taken from the **deformed particle surface**, not from the rest mesh. `synth/mpm.py settle()` replaces each soft item's mesh with a marching-cubes surface of its settled particles (`mpm_<id>.npz`, volume = that mesh), and `finalize.py` samples the GT from the rendered mesh. So the soft-item underside GT is the true deformed shape, not wrong by construction. The 5.7-7.8 mm container penetration seen in the smoke test is a property of that surface (`surface_mesh` only presses down-facing vertices within 2.5 h of the dish heightfield onto it, and the baked relief displacement can push vertices below it), so contact/hidden GT near the dish is shifted by up to a few mm for soft items: treat their contact-point metric as less reliable. No fix applied (pipeline/synth not edited); candidate fix: clamp soft-mesh vertices to the container top after the relief displacement.
+- Counts (val+test specs, 147 items): **71 soft, 9 toppings re-laid on the soft surface, 52 rigid items dropped by MPM (rigid pose), 15 others.** Flags in `v3/soft_items.json` (key scene:id); they are not stored in gt.json (only in spec.json).
+- Report split above-style: rigid items only (n = 41): plane median APE 47.3 (signed +12.0), plane/1.28 43.8, auto k=1.0 39.8, hybrid 35.0; soft + topping (n = 75): plane 27.4 (-14.1), plane/1.28 43.3, auto k=1.0 28.6, hybrid 42.4. Hidden-point medians for soft + topping: envelope 2.96, SAM 7.96, hybrid 4.97 mm; for rigid: 4.51 / 4.36 / 3.94 mm.
+
+### Lift leakage (condition G = exact GT poses; 2D masks = GT instance masks, downscaled to 960x720, so segmentation error is excluded by construction)
+Per item (143 items with >= 150 matched points): fraction of fused points whose nearest GT point (<= 3 mm) is item i but whose lift label is another food item: **median 1.6 %, mean 5.9 %, p90 16 %, worst 63 %**; pooled 2.3 % (plus 1.6 % labelled background/container). The reverse (labels on i that belong to another item): median 1.7 %, mean 4.9 %, worst 62 %. 38 of 143 items exceed 5 %. 51 % of items have a neighbour above them over > 10 % of their footprint.
+Lost volume on G (4084 mL) split: **stacked (neighbour above the victim, no visible top) 2751 mL (67 %)**, edge sampling 810 (20 %), other (dropout, background-labelled) 295 (7 %), **true cross-labelling 222 mL (5 %)**, never visible and not stacked 6. diag9's "returned_label_not_item" bucket (1697 mL on G) is mostly stacking: 1452 mL of it has another item's GT surface above the victim in that cell and only 27 mL is background/unlabelled, so the bucket name over-states labelling errors; it is correctly a "no visible top" volume-model loss.
+Worst 3 (figures in `v3/leakage/`): s000272 item 2 (sauce blob inside a noodle pile, 63 % of points labelled noodles; seen in 20 views, only 0.6 % under a neighbour by the 2 mm cell test: thin noodle strands interleave over the sauce, visible mask tiny vs amodal, so it is interleaving, cell test undercounts); s000258 item 3 (57 % of leaked points under the neighbour = stacking); s000260 item 5 (stacked under 4 neighbours over 83 % of its footprint, 93 % of leaked points under them = stacking). None is sparse-view (leaked points seen in >= 9 clean views) and none is 2D segmentation. Conclusion: leakage is real on synth but heavy-tailed (median 1.6 %, matching MF3D's 0.4-1.3 % order), and the large volume loss is stacking/interleaving from physics settling (soft food heaped over and around other items), not label confusion of separated items.

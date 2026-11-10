@@ -9,11 +9,14 @@ import tempfile
 from pathlib import Path
 
 import numpy as np
+import pytest
 
 sys.path.insert(0, str(Path(__file__).parent))
 from _lift_fixture import load, scene_dirs  # noqa: E402
 
 from foodscan.labels import lift_scan, load_lift  # noqa: E402
+
+pytestmark = pytest.mark.skipif(not scene_dirs(), reason="data/synth/hard_v10 scans not present (gitignored)")
 
 
 def _food_agreement(r, gt):

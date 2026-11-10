@@ -86,7 +86,7 @@ def main():
                 dep = np.where(conf >= 1, dep, np.nan)
             dep[dep <= 0] = np.nan
             depu = np.array(Image.fromarray(dep).resize((W, H), Image.NEAREST))
-            K = f.K_rgb.copy() * 0.5; K[2, 2] = 1
+            K = f.K_rgb.copy() * (W / f.rgb_size[0]); K[2, 2] = 1   # real scans: 1920 wide (x0.5); MF3D / synth: 960 wide (x1)
             nm = f"i{i}" if a.key_by_id else name.replace(" ", "_")
             np.savez_compressed(out / f"{sname}__{nm}__f{f.index:06d}.npz", rgb=rgb, mask=mask, depth=depu, K=K,
                                 T_cw=f.T_cw, plane_n=n, plane_d=d, item_id=i, name=name)

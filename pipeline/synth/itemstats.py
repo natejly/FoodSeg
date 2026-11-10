@@ -8,7 +8,7 @@ import numpy as np
 from scipy import ndimage
 from scipy.spatial import ConvexHull, cKDTree
 
-from .density import mass_from_volume
+from .density import bulk_envelope_mass, mass_from_volume
 
 TABLE_ID = 252
 CONTAINER_ID = 254
@@ -138,5 +138,8 @@ def item_gt_stats(gt: dict, xyz: np.ndarray, label: np.ndarray) -> None:
         it["volume_envelope_ml"], it["hull_volume_ml"] = envelope_volume(loc, sup_fn)
         v = it.get("volume_ml")
         it["envelope_ratio"] = it["volume_envelope_ml"] / v if v else None
+        m_env = bulk_envelope_mass(it)
+        if m_env is not None:      # leaf stacks: bulk (air-included) density x envelope, not x solid sheet volume
+            it["mass_g"], it["mass_source"] = m_env, "density_envelope"
         if it.get("mass_g") is not None and it["volume_envelope_ml"] > 0:
             it["bulk_density_g_ml"] = it["mass_g"] / it["volume_envelope_ml"]

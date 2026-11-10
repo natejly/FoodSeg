@@ -1,0 +1,4 @@
+tr PC-to-FC
+202 items: paired |APE| change median -0.78 pp, mean +3.78 pp, better by >2pp 85, worse by >2pp 73
+vt PC-to-FC
+142 items: paired |APE| change median -1.45 pp, mean -1.67 pp, better by >2pp 68, worse by >2pp 34

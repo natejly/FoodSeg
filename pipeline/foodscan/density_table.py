@@ -184,6 +184,17 @@ RULE_BY_KIND = {"pile": "bulk", "pieces": "bulk", "single": "solid", "solid": "b
 # Lookup-confidence multiplier per rule: how far the rule itself can be trusted.
 RULE_CONFIDENCE = {"envelope_bulk": 1.0, "solid_material": 0.6, "thin_layer": 0.4}
 
+# Multiplier on the table's BULK density per kind (bulk-rule kinds only). The USDA bulk values are cup
+# measures (spooned, unpacked). Only "solid" (0.87: cooked/breaded/bone-in pieces are lighter than the intact-muscle
+# 1.05-1.07 the rows hold) is shipped: median of category-median d_true/d_used on MF3D A-orbit, noisy objects dropped,
+# value stable at 0.86-0.88 across leave-one-category-out folds. CAVEAT: it lowers full-pipeline mass APE
+# (A orbit 29 -> 23 median, held out) but leaves the oracle-volume floor flat (19.2 -> 19.9), i.e. part of it
+# compensates the +24 % envelope overshoot of plane closing (the "solid" bulk rule divides by no ENVELOPE_RATIO).
+# If volume.py moves to carved volumes, re-fit: python3 -m eval.mf3d_density_rescore.
+# "pile" (x1.25, sources.md says piles are 10-25 % denser than a cup) improved the oracle-volume floor but
+# worsened mass APE of the full pipeline (B), so it is NOT applied; "pieces" fits 1.03 (no effect).
+BULK_KIND_SCALE: dict[str, float] = {"solid": 0.87}
+
 MASS_KINDS = tuple(ENVELOPE_RATIO)
 # synthetic-generator / table spellings -> mass-step kinds
 KIND_NORMALISE = {"leaves": "leaf", "piece": "pieces", "scan": "pile"}
@@ -201,8 +212,11 @@ def normalise_kind(kind: str | None) -> str | None:
 
 # Name knowledge for countable whole items: head noun in WHOLE_HEADS and no cut-up/mixed word in PILE_WORDS.
 WHOLE_HEADS = {"kiwi", "kiwifruit", "apple", "banana", "orange", "pear", "peach", "plum", "nectarine", "mango",
-               "avocado", "lemon", "lime", "potato", "egg", "roll", "bun", "bagel", "muffin", "cupcake",
-               "sausage", "tomato", "cucumber", "carrot"}
+               "avocado", "lemon", "lime", "potato", "egg", "sausage", "tomato", "cucumber", "carrot"}
+# Bakery (roll, bun, bagel, muffin, cupcake) is NOT here: the single rule applies the table's MATERIAL density
+# (void-free dough, 1.2-1.25) but a baked item is porous (whole-item density 0.3-0.6), so it overshot mass 2-3x
+# (MF3D A orbit: Bagel +235 %, Cinnamon_Roll +199 %, Muffin +101 % density error). They fall through to the
+# table row's kind ('pieces', bulk rule).
 PILE_WORDS = {"chopped", "diced", "sliced", "shredded", "grated", "mashed", "minced", "cubed", "cube", "slice",
               "scrambled", "omelet", "salad", "fries", "fry", "chip", "rice", "pasta", "cereal", "puree", "juice",
               "sauce", "soup", "mixed", "wedge", "segment"}
@@ -272,6 +286,7 @@ def estimate_mass(name: str, kind: str | None, volume_envelope_ml: float, footpr
             d, src, conf = bulk_oracle, "oracle", 1.0
         else:
             d, src, conf = t.lookup(name, kind_n)
+            d *= BULK_KIND_SCALE.get(kind_n, 1.0)
         mass, label, dk = volume_envelope_ml * d, "envelope_bulk", "bulk"
     else:
         if material_oracle is not None:

@@ -774,3 +774,90 @@ def label_colors(labels: np.ndarray, seed: int = 0) -> np.ndarray:
     colors = palette[np.clip(labels, 0, None)]
     colors[labels < 0] = 0.0
     return colors
+
+
+# ---------------------------------------------------------------------------
+# post-lift merge: contiguous same-name fragments, generic "food" into a named neighbour
+# ---------------------------------------------------------------------------
+GENERIC_NAME = "food"
+MERGE_R = 0.004        # contact radius: label voxels this size, neighbours incl. diagonals (~3 mm gap or touching)
+MERGE_CONTACT = 0.3    # same name: share of the SMALLER item's voxels that touch the other. MF3D fragments wrap their object (0.6-1.0);
+                       # two real touching items (kiwi / sweet potato demo scan) reach 0.10, nuggets side by side less
+GENERIC_CONTACT = 0.15  # generic "food" -> the named item it touches most (halves of one fries pile: 0.21-0.24)
+
+
+def label_contacts(points: np.ndarray, labels: np.ndarray, r: float = MERGE_R) -> dict[tuple[int, int], float]:
+    """{(a, b): share of a's voxels (size r) with a b voxel in the 3x3x3 neighbourhood}, food labels 1..252 only."""
+    keep = (labels > 0) & (labels < CLUTTER)
+    if not keep.any():
+        return {}
+    key = np.unique(np.column_stack([np.floor(points[keep] / r).astype(np.int64), labels[keep].astype(np.int64)]), axis=0)
+    occ: dict[tuple, set] = {}
+    for x, y, z, l in key.tolist():
+        occ.setdefault((x, y, z), set()).add(l)
+    offs = [(i, j, k) for i in (-1, 0, 1) for j in (-1, 0, 1) for k in (-1, 0, 1)]
+    nvox: dict[int, int] = {}
+    cnt: dict[tuple[int, int], int] = {}
+    for (x, y, z), ls in occ.items():
+        nb = set().union(*(occ.get((x + i, y + j, z + k), ()) for i, j, k in offs))
+        for a in ls:
+            nvox[a] = nvox.get(a, 0) + 1
+            for b in nb:
+                if b != a:
+                    cnt[(a, b)] = cnt.get((a, b), 0) + 1
+    return {ab: c / nvox[ab[0]] for ab, c in cnt.items()}
+
+
+def merge_contiguous(points: np.ndarray, labels: np.ndarray, names: Mapping[int, str], r: float = MERGE_R,
+                     contact: float = MERGE_CONTACT, generic: str = GENERIC_NAME, generic_contact: float = GENERIC_CONTACT):
+    """Merge lifted instances that are really one object. SAM 3 returns the pieces of one object as several
+    same-frame masks, and the co-vote linker never joins ids that share a frame (cannot-link), so one carrot comes
+    back as 15 'chips' items. Two food labels are linked when their contact (`label_contacts`, max over both
+    directions = share of the smaller one touching the larger) is >= `contact` (`generic_contact` when one is generic) and
+      * they carry the same name (generic "food" counts as a name of its own), or
+      * one is generic: a generic group joins the named neighbour it touches most (never a bridge between two names).
+    Separate pieces with a gap (several bacon strips, nuggets) have no contact and stay separate.
+    Returns (labels, names, {old label: kept label}); the kept label is the group's largest named one (largest if none), the name its name.
+    """
+    ids = [int(i) for i in np.unique(labels) if 0 < i < CLUTTER]
+    size = {i: int((labels == i).sum()) for i in ids}
+    par = {i: i for i in ids}
+
+    def find(i: int) -> int:
+        while par[i] != i:
+            par[i] = par[par[i]]
+            i = par[i]
+        return i
+
+    ct = label_contacts(points, labels, r)
+    edges: dict[tuple[int, int], float] = {}
+    for (a, b), f in ct.items():
+        k = (min(a, b), max(a, b))
+        edges[k] = max(f, edges.get(k, 0.0))
+    nm = {i: names.get(i, generic) for i in ids}
+    for (a, b), f in edges.items():
+        if f >= contact and nm[a] == nm[b]:
+            par[find(a)] = find(b)
+    gen = {find(i) for i in ids if nm[i] == generic}
+    for g in sorted(gen, key=lambda g: -sum(size[i] for i in ids if find(i) == g)):
+        g = find(g)
+        best, tgt = generic_contact, None
+        for (a, b), f in edges.items():
+            for x, y in ((a, b), (b, a)):
+                if find(x) == g and find(y) != g and nm[y] != generic and f >= best:
+                    best, tgt = f, find(y)
+        if tgt is not None:
+            par[g] = tgt
+    groups: dict[int, list[int]] = {}
+    for i in ids:
+        groups.setdefault(find(i), []).append(i)
+    remap, new_names, out = {}, {}, labels.copy()
+    for mem in groups.values():
+        named = [i for i in mem if nm[i] != generic]
+        rep = max(named or mem, key=lambda i: size[i])
+        new_names[rep] = nm[max(named, key=lambda i: size[i])] if named else generic
+        for i in mem:
+            if i != rep:
+                remap[i] = rep
+                out[labels == i] = rep
+    return out, new_names, remap

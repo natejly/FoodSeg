@@ -27,7 +27,7 @@ DENSITY: dict[str, float] = {
     "scrambled eggs": 0.95, "egg whites": 1.03, "tofu": 1.05, "chicken": 1.05, "salmon": 1.05,
     "sausage": 1.05, "falafel": 0.95, "sushi": 1.10,
     # leafy / vegetables (loose, uncompacted: USDA 1 cup raw spinach 30 g -> 0.13; lettuce 0.12-0.2)
-    "spinach": 0.15, "arugula": 0.15, "kale": 0.20, "lettuce": 0.15, "mixed greens": 0.18,
+    "spinach": 0.15, "arugula": 0.15, "kale": 0.089, "lettuce": 0.15, "mixed greens": 0.18,
     "broccoli": 0.40, "green bean": 0.45, "bell pepper": 0.55, "cherry tomato": 0.90, "olive": 0.95,
     "fried mushrooms": 0.60,
     # fruit pieces
@@ -51,6 +51,18 @@ def density_for(category: str, shape_kind: str | None = None) -> float:
     if hits:
         return DENSITY[max(hits, key=len)]
     return SHAPE_DEFAULT.get(shape_kind or "", DEFAULT)
+
+
+BULK_ENVELOPE_KINDS = ("leaves",)    # porous: the as-served density includes the air, so it multiplies the ENVELOPE, not the solid
+
+
+def bulk_envelope_mass(it: dict) -> float | None:
+    """mass_g = volume_envelope_ml x density_g_ml for density-derived porous items (leaf stacks), else None.
+    (Toppings/sauces are not included: their GT envelope also counts the dish bowl under a thin layer.)"""
+    if (it.get("mass_source") in ("density", "density_envelope") and it.get("density_g_ml")
+            and (it.get("shape") or {}).get("kind") in BULK_ENVELOPE_KINDS and (it.get("volume_envelope_ml") or 0) > 0):
+        return float(it["volume_envelope_ml"]) * float(it["density_g_ml"])
+    return None
 
 
 def mass_from_volume(item: dict) -> tuple[float, str]:

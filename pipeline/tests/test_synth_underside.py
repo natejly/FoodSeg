@@ -61,3 +61,18 @@ def test_splits_object_disjoint_and_written_once(tmp_path):
     pools = {k: {a["id"] for a in split_pool(food, sp, k)} for k in ("train", "val", "test", "novel")}
     assert pools["val"] == set(sp["heldout_assets"]["val"]) and not pools["val"] & pools["train"]
     assert not pools["test"] & (pools["train"] | pools["val"]) and not pools["novel"] & pools["train"]
+
+
+def test_leaf_mass_uses_bulk_density_on_envelope():
+    """A procedural leaf stack's as-served density multiplies the GT envelope, not the 0.6 mm solid sheets (was ~6x too small)."""
+    from synth.density import density_for
+    from synth.itemstats import item_gt_stats
+    rng = np.random.default_rng(0)
+    xy = rng.uniform(-0.04, 0.04, (4000, 2)); z = rng.uniform(0.0, 0.03, 4000)
+    xyz = np.c_[xy, z].astype(np.float32); lab = np.full(4000, 1)
+    it = {"id": 1, "category": "kale", "volume_ml": 5.0, "mass_g": 5.0 * 0.2, "mass_source": "density", "density_g_ml": density_for("kale"),
+          "shape": {"kind": "leaves"}}
+    item_gt_stats({"items": [it], "world_to_arkit": np.eye(4).tolist()}, xyz, lab)
+    assert density_for("kale") == 0.089                       # USDA / mf3d table, not an unsourced 0.20
+    assert it["volume_envelope_ml"] > 30 and it["mass_source"] == "density_envelope"
+    assert abs(it["mass_g"] - it["volume_envelope_ml"] * 0.089) < 1e-9 and it["mass_g"] > 5.0 * 0.089 * 3

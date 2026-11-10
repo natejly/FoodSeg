@@ -39,7 +39,14 @@ def _color_image(frame: Frame) -> o3d.t.geometry.Image:
 
 
 def _K(frame: Frame) -> o3d.core.Tensor:
-    return o3d.core.Tensor(frame.K_depth, o3d.core.float64)
+    # Frame.K_depth has pixel centres on integer indices (right for Open3D's unprojection, see loader._parse), but
+    # VoxelBlockGrid.integrate truncates the projected pixel, i.e. index u spans [u, u + 1): ARKit's corner convention.
+    # Undo the -0.5 shift here, otherwise the TSDF is sampled half a pixel off and every surface sits about 0.6 mm
+    # low (the support plane 0.87 mm below the table on the MF3D scans, 0.00 mm with this correction).
+    K = frame.K_depth.copy()
+    K[0, 2] += 0.5
+    K[1, 2] += 0.5
+    return o3d.core.Tensor(K, o3d.core.float64)
 
 
 def _extrinsic(frame: Frame) -> o3d.core.Tensor:
