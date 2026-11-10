@@ -2106,6 +2106,8 @@ def main() -> None:
     ap.add_argument("--no-physics", action="store_true")
     ap.add_argument("--no-film", action="store_true", help="skip contact film + surface relief (round-1 look)")
     ap.add_argument("--cpu", action="store_true", help="render on CPU (when the GPU is full)")
+    ap.add_argument("--amodal", action="store_true", help="extra 1-spp pass per item with all else hidden: gt/amodal masks")
+    ap.add_argument("--amodal-every", type=int, default=3, help="amodal masks for every Nth view only (frame i -> amodal_i.npz); the amodal pass is ~half the scene cost")
     args = ap.parse_args(argv)
 
     t0 = time.time()
@@ -2410,6 +2412,27 @@ def main() -> None:
         col = {"rgb_linear": rgb.astype(np.float16)} if look.get("hdr") else {"rgb": rgb.astype(np.uint8)}
         np.savez_compressed(out / f"frame_{i:06d}.npz", **col, depth=depth, seg=np.asarray(seg).astype(np.uint8))
 
+    if args.amodal:     # full silhouette of each item, everything else hidden; ids only so 1 spp is enough
+        meshes = bproc.object.get_all_mesh_objects()
+        was = [m.blender_obj.hide_render for m in meshes]
+        bproc.renderer.set_max_amount_of_samples(1)
+        step = max(1, args.amodal_every)
+        bproc.utility.reset_keyframes()     # re-register only every step-th pose so render() skips the other views
+        for T in cam["c2w"][::step]:
+            bproc.camera.add_camera_pose(np.array(T))
+        am = [[] for _ in cam["c2w"][::step]]
+        for it, o in objs:
+            for m in meshes:
+                m.blender_obj.hide_render = m.blender_obj.name != o.blender_obj.name
+            for i, seg in enumerate(bproc.renderer.render()["category_id_segmaps"]):
+                am[i].append(np.packbits(np.asarray(seg) == it["id"], axis=-1))
+        for m, h in zip(meshes, was):
+            m.blender_obj.hide_render = h
+        for j, a in enumerate(am):      # (K, H, ceil(W/8)) bit-packed along x, full RGB resolution; finalize copies to gt/amodal
+            np.savez_compressed(out / f"amodal_{j * step:06d}.npz", ids=np.array([it["id"] for it, _ in objs], np.uint8),
+                                masks=np.stack(a), width=np.asarray(seg).shape[1])
+    t_amodal = time.time()
+
     R = cont.blender_obj.matrix_world
     items = []
     for it, o in objs:
@@ -2433,7 +2456,8 @@ def main() -> None:
 
     meta = {"scene_id": spec["scene_id"], "spp": args.spp, "n_frames": len(data["colors"]),
             "container_local2world": [list(r) for r in R], "items": items,
-            "timing_s": {"setup": t_setup - t0, "render": t_render - t_setup, "total": time.time() - t0}}
+            "timing_s": {"setup": t_setup - t0, "render": t_render - t_setup, "amodal": t_amodal - t_render,
+                         "total": time.time() - t0}}
     # LAST, atomically: its presence (with n_frames) tells batch/finalize the frame dump is complete
     assert len(list(out.glob("frame_*.npz"))) == meta["n_frames"], "frame dump incomplete"
     (out / "render_meta.json.tmp").write_text(json.dumps(meta, indent=1))

@@ -115,8 +115,10 @@ def _index_one(job) -> dict | None:
         trimesh.repair.fill_holes(m)
         wt, vsrc = bool(m.is_watertight), "mesh_filled"
     raw_vol = abs(m.volume) if wt else abs(m.convex_hull.volume)
-    if units != "auto":
+    if units not in ("auto", "mass"):
         to_m = UNITS[units]
+    elif units == "mass" and ref:   # unscaled mesh: size it so volume = ref (mass / assumed density)
+        to_m = (ref / (raw_vol * 1e6)) ** (1 / 3)
     elif ref:   # the unit that agrees with the dataset's own volume (mL)
         to_m = min(UNITS.values(), key=lambda u: abs(np.log(raw_vol * u ** 3 * 1e6 / ref)))
     else:
@@ -234,6 +236,7 @@ def main() -> None:
     ap.add_argument("--metafood3d", default=None, help="MetaFood3D root (3D_Mesh/ + nutrition xlsx)")
     ap.add_argument("--omni", default=None, help="OmniObject3D raw_scans root (food categories only)")
     ap.add_argument("--mesh-dir", action="append", default=[], help="NAME=DIR, any other mesh folder")
+    ap.add_argument("--nv3d", default=None, help="NutritionVerse-3D root (id-*/textured.obj + individual-model-metadata.csv)")
     ap.add_argument("--online", default=None, help="synth.fetch_assets output (Poly Haven / YCB / GSO)")
     ap.add_argument("--n-prim", type=int, default=6)
     ap.add_argument("--workers", type=int, default=8)
@@ -254,6 +257,31 @@ def main() -> None:
         recs += index_mesh_dir(Path(args.omni), "omniobject3d", workers=args.workers)
     if args.online:
         recs += index_online(Path(args.online))
+    if args.nv3d:   # meshes are unitless: scale each so volume = weighed mass / table density
+        import csv
+        from .density import density_for
+        csv_path = next(Path(args.nv3d).rglob("individual-model-metadata.csv"))
+        root = csv_path.parent   # id-*/textured.obj sit next to the csv
+        rows = {r["file_name"]: r for r in csv.DictReader(open(csv_path))}
+        meta = {}
+        for fn, r in rows.items():
+            m, rho = float(r["food_weight_g"]), density_for(r["food_item_type"].replace("-", " "))
+            meta[(fn, "textured")] = meta[(fn, "poly")] = {"mass_g": m, "ref_volume_ml": m / rho, "density_g_ml": rho,
+                                      "kcal": float(r["calories (kCal)"]), "carb_g": float(r["carbohydrates (g)"]),
+                                      "fat_g": float(r["fat (g)"]), "protein_g": float(r["protein (g)"])}
+        nv = {}   # one mesh per object: textured.obj where present, else poly.obj
+        for r in index_mesh_dir(root, "nv3d", meta, units="mass", workers=args.workers):
+            if r["object"] in ("textured", "poly") and (r["category"] not in nv or r["object"] == "textured"):
+                nv[r["category"]] = r
+        nv = list(nv.values())
+        s_med = float(np.median([r["to_m"] for r in nv]))   # the fallback: one global unit scale
+        for r in nv:
+            r["name"] = r["category"] = rows[r["category"]]["food_item_type"]
+            raw_ml = r["volume_ml"] / (r["to_m"] / s_med) ** 3   # volume the mesh would have at s_med
+            r["density_at_median_scale"] = r["mass_g"] / raw_ml
+            r["density_outlier"] = not 0.3 <= r["density_at_median_scale"] <= 1.3   # flagged, not dropped
+        print(f"nv3d: {sum(r['density_outlier'] for r in nv)}/{len(nv)} outside 0.3-1.3 g/mL at the median scale {s_med:.4f}")
+        recs += nv
     for spec in args.mesh_dir:
         name, d = spec.split("=", 1)
         recs += index_mesh_dir(Path(d), name, workers=args.workers)

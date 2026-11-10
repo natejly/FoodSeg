@@ -104,6 +104,9 @@ at before the batch is used. Every problem found becomes an automatic check.
   types: a pile food, a flat food, a round fruit) to measure generalisation.
 - Scenes inherit the split of their assets; a scene mixing splits is not generated.
 - The split file is generated once, committed, and never regenerated (`data/synth/splits.json`).
+  `python -m synth.manifest SCANS --write-splits splits.json` writes it once from the ok scans: 10 random categories
+  to `novel`, then random meshes into test, then val until each holds 10 % of scenes; `heldout_assets` appear in no
+  train scene. Other meshes in a val / test scene may also be in train (strict disjointness needs per-split generation).
 
 ## 5. Size and budget
 

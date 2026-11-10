@@ -170,3 +170,16 @@ def test_hard_spec(tmp_path):
             if it["shape"]["kind"] == "topping":
                 assert spec["items"][it["shape"]["on_item"] - 1]["shape"]["kind"] == "piece"
     assert {"piece", "single"} <= kinds
+
+
+def test_splits_from_assets(tmp_path):
+    import json
+    from synth.manifest import split_pool, write_splits_from_assets
+    A = [{"id": f"m{i}", "category": f"c{i % 20}", "role": "food"} for i in range(100)] + [{"id": "plate", "role": "container"}]
+    p = tmp_path / "s.json"
+    sp = write_splits_from_assets(A, p)
+    assert len(sp["novel_categories"]) == 2 and write_splits_from_assets(A, p) is None
+    parts = [set(sp[k]) for k in ("train", "val", "test", "novel")]
+    assert sum(map(len, parts)) == 100 == len(set().union(*parts))
+    for k in ("train", "val", "test", "novel"):
+        assert {a["id"] for a in split_pool(A, sp, k) if a.get("role", "food") == "food"} == set(sp[k])

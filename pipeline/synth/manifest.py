@@ -148,13 +148,79 @@ def describe(scan: Path) -> dict:
             "similar_colour_pairs": len(similar),
             "stacked": kinds.get("topping", 0) > 0 or on_food,     # topping, or an item resting on food
             "clutter": len(gt.get("distractors", [])), "shape_kinds": dict(kinds),
-            "categories": sorted({it["category"] for it in items}), "min_item_points": min_pts,
+            "categories": sorted({it["category"] for it in items}),
+            "assets": sorted({it["asset_id"] for it in items if it.get("asset_id")}), "min_item_points": min_pts,
             "min_item_points_threshold": min_thr, "n_views": n_views,
             "lidar_sigma0_mm": None if sigma0 is None else sigma0 * 1000,
             "icp_pre_mm": pre, "icp_post_mm": post, "drift_bound_mm": None if bound is None else bound * 1000,
             "tol_mm": ((gt.get("seg_export") or {}).get("tol") or 0) * 1000 or None,
             "total_volume_ml": gt["total_volume_ml"], "qc": qc, "volume_mismatch_cause": causes,
             "dropped_items": dropped, "ok": not (set(qc) & DROP)}
+
+
+def write_splits(rows: list[dict], path: Path, n_novel: int = 10, seed: int = 0) -> dict | None:
+    """Object-disjoint 80/10/10 over ok scans, plus a held-out novel-category set; written once (None if `path` exists).
+    Scenes with a novel category go to `novel`. Then assets are drawn at random into test, then val, until the
+    scenes holding them reach 10 % each. Those `heldout_assets` appear only in their split's scenes (scenes are
+    not disjoint post hoc: generate each split with batch `--split`, which draws only from `split_pool`)."""
+    path = Path(path)
+    if path.exists():
+        return None
+    rng = np.random.default_rng(seed)
+    rows = [r for r in rows if r["ok"]]
+    cats = sorted({c for r in rows for c in r["categories"]})
+    novel = set(rng.choice(cats, min(n_novel, len(cats)), replace=False).tolist())
+    split = {r["scan"]: "novel" for r in rows if novel & set(r["categories"])}
+    rest = [r for r in rows if r["scan"] not in split]
+    held: dict[str, set] = {}
+    for name in ("test", "val"):
+        used = {a for r in rest if r["scan"] in split for a in r["assets"]}      # already in test
+        pool = sorted({a for r in rest if r["scan"] not in split for a in r["assets"]} - used)
+        rng.shuffle(pool)
+        taken = held[name] = set()
+        for a in pool:
+            if sum(s == name for s in split.values()) >= 0.1 * len(rest):
+                break
+            taken.add(a)
+            split.update({r["scan"]: name for r in rest if r["scan"] not in split and taken & set(r["assets"])})
+    out = {"seed": seed, "novel_categories": sorted(novel),
+           "heldout_assets": {k: sorted(v) for k, v in held.items()},
+           **{n: sorted(k for k, v in split.items() if v == n) for n in ("test", "val", "novel")},
+           "train": sorted(r["scan"] for r in rest if r["scan"] not in split)}
+    path.write_text(json.dumps(out, indent=1))
+    return out
+
+
+def write_splits_from_assets(assets: list[dict], path: Path, seed: int = 0, novel_frac: float = 0.1) -> dict | None:
+    """Same splits.json (novel_categories, heldout_assets) straight from an assets jsonl: ~`novel_frac` of the food
+    categories are novel, the other meshes go 80/10/10 train/val/test by mesh id. train/val/test/novel list mesh ids.
+    Written once (None if `path` exists)."""
+    path = Path(path)
+    if path.exists():
+        return None
+    rng = np.random.default_rng(seed)
+    food = [a for a in assets if a.get("role", "food") == "food"]
+    cats = sorted({a["category"] for a in food})
+    novel = set(rng.choice(cats, max(1, round(novel_frac * len(cats))), replace=False).tolist())
+    ids = sorted(a["id"] for a in food if a["category"] not in novel)
+    rng.shuffle(ids)
+    n = round(0.1 * len(ids))
+    out = {"seed": seed, "novel_categories": sorted(novel),
+           "heldout_assets": {"val": sorted(ids[:n]), "test": sorted(ids[n:2 * n])},
+           "train": sorted(ids[2 * n:]), "val": sorted(ids[:n]), "test": sorted(ids[n:2 * n]),
+           "novel": sorted(a["id"] for a in food if a["category"] in novel)}
+    path.write_text(json.dumps(out, indent=1))
+    return out
+
+
+def split_pool(assets: list[dict], splits: dict, split: str) -> list[dict]:
+    """Food meshes allowed in `split` scenes (containers / clutter stay): val, test = their heldout_assets, novel =
+    the novel categories, train = everything else. Filtering happens at sampling time, from the frozen splits.json."""
+    nov, held = set(splits["novel_categories"]), splits["heldout_assets"]
+    ok = {"val": lambda a: a["id"] in held["val"], "test": lambda a: a["id"] in held["test"],
+          "novel": lambda a: a["category"] in nov,
+          "train": lambda a: a["category"] not in nov and a["id"] not in held["val"] and a["id"] not in held["test"]}[split]
+    return [a for a in assets if a.get("role", "food") != "food" or ok(a)]
 
 
 def report(rows: list[dict]) -> None:
@@ -174,10 +240,20 @@ def report(rows: list[dict]) -> None:
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("scans")
+    ap.add_argument("scans", nargs="?", help="scans dir (omit with --assets)")
+    ap.add_argument("--assets", default=None, help="with --write-splits and no scans: build splits from this assets.jsonl")
     ap.add_argument("--out", default=None, help="default: <scans>/../manifest.jsonl")
     ap.add_argument("--report", action="store_true", help="print the per-batch ICP / drop-reason report")
+    ap.add_argument("--write-splits", default=None, metavar="splits.json",
+                    help="write the object-disjoint 80/10/10 + novel-category split once (never overwrites)")
     args = ap.parse_args()
+    if args.assets:
+        sp = write_splits_from_assets([json.loads(l) for l in Path(args.assets).read_text().splitlines() if l.strip()],
+                                      Path(args.write_splits))
+        print("splits exist, kept" if sp is None else f"splits -> {args.write_splits}: "
+              + ", ".join(f"{k} {len(sp[k])}" for k in ("train", "val", "test", "novel"))
+              + f"; novel categories {sp['novel_categories']}")
+        return
     root = Path(args.scans)
     out = Path(args.out) if args.out else root.parent / "manifest.jsonl"
     rows = [describe(s) for s in sorted(p for p in root.iterdir() if (p / "gt.json").exists())]
@@ -191,6 +267,10 @@ def main() -> None:
               f"stacked {int(r['stacked'])} clutter {r['clutter']} min_pts {r['min_item_points']} qc {r['qc']}")
     if args.report:
         report(rows)
+    if args.write_splits:
+        sp = write_splits(rows, Path(args.write_splits))
+        print("splits exist, kept" if sp is None else f"splits -> {args.write_splits}: "
+              + ", ".join(f"{k} {len(sp[k])}" for k in ("train", "val", "test", "novel")))
     flags = Counter(q for r in rows for q in r["qc"])
     print("qc flags:", dict(flags))
     print("scenes with touching pairs:", sum(r["touching_pairs"] > 0 for r in rows),

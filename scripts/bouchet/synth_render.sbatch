@@ -11,7 +11,7 @@
 # Synthetic meal scans with BlenderProc, one array task = a block of scenes.
 #   sbatch scripts/bouchet/synth_render.sbatch v0 100     # 50 tasks x 100 scenes = 5k scenes
 #   sbatch --gpus=l40s:1 --array=0-9 scripts/bouchet/synth_render.sbatch v0 100
-# Reruns skip finished scenes. Needs the synth env and Blender once:
+# ASSETS=<file> overrides the default assets.jsonl, BATCH_ARGS="--views 12 ..." is appended to synth.batch. Reruns skip finished scenes. Needs the synth env and Blender once:
 #   conda create -y -p $PROJ/envs/synth python=3.11 && $PROJ/envs/synth/bin/pip install -r pipeline/synth/requirements.txt
 #   Blender 4.2.1 from a mirror into $PROJ/blender/ (download.blender.org may 403):
 #   curl -L https://ftp.nluug.nl/pub/graphics/blender/release/Blender4.2/blender-4.2.1-linux-x64.tar.xz | tar xJ -C $PROJ/blender
@@ -28,6 +28,6 @@ nvidia-smi --query-gpu=name,memory.total --format=csv,noheader
 export TMPDIR=${TMPDIR:-/tmp}/synth_${SLURM_ARRAY_JOB_ID}_${SLURM_ARRAY_TASK_ID}
 mkdir -p "$TMPDIR"
 START=$((SLURM_ARRAY_TASK_ID * PER_TASK))
-python -m synth.batch --assets $PROJ/data/synth/assets.jsonl --root $PROJ/data/synth/$VERSION \
+python -m synth.batch --assets ${ASSETS:-$PROJ/data/synth/assets.jsonl} --root $PROJ/data/synth/$VERSION \
   --n "$PER_TASK" --start "$START" --spp 64 --blender $PROJ/blender/blender-4.2.1-linux-x64 \
-  ${HDRI_DIR:+--hdri-dir $HDRI_DIR}
+  ${HDRI_DIR:+--hdri-dir $HDRI_DIR} ${BATCH_ARGS:-}

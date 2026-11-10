@@ -94,6 +94,15 @@ parameters + `capacity_ml`, table plane in ARKit coords, LiDAR params), `gt/mask
 `run_meal --container SCAN/gt/container.npz`), `gt/container/` (dish masks),
 `gt/depth_clean/` and optionally `gt/depth_hr/`.
 
+Pilot GT (weak-point measurement): `gt/amodal/NNNNNN.npz` (per frame `ids`, bit-packed `masks`: each item's
+full silhouette with everything else hidden; `batch --amodal/--no-amodal`, default on for `--preset hard`, one extra
+1-spp render per item, timed as `render.timing_s.amodal`). `gt/underside.npz`: per item `hidden_<id>` (world-frame
+surface samples in the final pose that no frame's depth buffer sees, tolerance 2 mm) and `contact_<id>` (samples within
+3 mm of the plate / table); `gt.json` items add `visible_surface_frac`, `contact_surface_frac` and, when the asset
+has them, `kcal`/`carb`/`fat`/`protein` (scaled with mass; hard preset only). `python -m synth.envelope_refit SCANS
+[--split splits.json --on train]` refits the envelope / true-volume ratio per shape kind against the fixed 1.28.
+`batch --bowl-frac` (default 0.3) sets the share of bowls when the meal does not force a dish.
+
 Conventions: Blender world is Z up; `world_to_arkit` swaps to Y up with a random yaw and
 offset (an ARKit session origin is arbitrary). Camera axes are the same in Blender and
 ARKit (+X right, +Y up, −Z forward). ARKit K puts pixel centres at +0.5, BlenderProc at

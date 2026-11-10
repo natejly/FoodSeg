@@ -24,7 +24,7 @@ import numpy as np
 from .geometry import (Container, Mound, box_mesh, ellipsoid_mesh, lathe_solid, mesh_volume, salad_sheets, sample_container,
                        split_angles, topping_mesh)
 from .looks import PIECES, kind_of, look, physics, shape
-from .density import density_for
+from .density import NUTRITION, density_for
 from .meals import BOWL_ONLY, FOODS, SCAN_FOR_FILL, SCAN_P, SIDES, WHOLE_RAW, sample_meal
 
 # whole fruit that may lie on a fruit plate
@@ -772,11 +772,11 @@ CUBE_PRIMS = {"squash", "cheese cube", "roasted potato"}
 def sample_scene_hard(rng: np.random.Generator, assets: list[dict], out: Path, scene_id: str,
                       n_views: int = 24, res_scale: float = 1.0, max_items: int = 14,
                       hdris: list[str] | None = None, surfaces: list[dict] | None = None,
-                      n5k: dict | None = None) -> dict:
+                      n5k: dict | None = None, bowl_frac: float = 0.3, max_repeat: int = 2) -> dict:
     """One hard scene spec. A plate whose food covers less than MIN_FILL of the dish (after the
     in-scene top-up of extra scans / piles) is redrawn, up to 3 times (`redraws` in the meal log)."""
     for attempt in range(4):
-        spec = _sample_scene_hard(rng, assets, out, scene_id, n_views, res_scale, max_items, hdris, surfaces, n5k)
+        spec = _sample_scene_hard(rng, assets, out, scene_id, n_views, res_scale, max_items, hdris, surfaces, n5k, bowl_frac, max_repeat)
         if spec["fill_fraction"] >= MIN_FILL or attempt == 3:
             break
     spec["meal"]["redraws"] = attempt
@@ -787,14 +787,14 @@ def sample_scene_hard(rng: np.random.Generator, assets: list[dict], out: Path, s
 def _sample_scene_hard(rng: np.random.Generator, assets: list[dict], out: Path, scene_id: str,
                        n_views: int = 24, res_scale: float = 1.0, max_items: int = 14,
                        hdris: list[str] | None = None, surfaces: list[dict] | None = None,
-                       n5k: dict | None = None) -> dict:
+                       n5k: dict | None = None, bowl_frac: float = 0.3, max_repeat: int = 2) -> dict:
     out.mkdir(parents=True, exist_ok=True)
     # what is served (synth.meals): a cuisine template, a real Nutrition5k dish, or random
     meal = sample_meal(rng, n5k)
     style = "cafeteria" if rng.random() < 0.25 else "home"       # Nutrition5k-like: white plate on a tan board under ceiling light
     want = meal["dish"]
     if want == "any":
-        want = "bowl" if any(f in BOWL_ONLY for f in meal["heap"] or []) else ("plate" if rng.random() < 0.75 else "bowl")
+        want = "bowl" if any(f in BOWL_ONLY for f in meal["heap"] or []) else ("plate" if rng.random() >= bowl_frac else "bowl")
     c = sample_container(rng, want, p_square=0.85 if style == "cafeteria" else 0.55)
     V, F = c.mesh()
     np.savez_compressed(out / "container.npz", V=V.astype(np.float32), F=F.astype(np.int32))
@@ -892,6 +892,8 @@ def _sample_scene_hard(rng: np.random.Generator, assets: list[dict], out: Path, 
     unresolved: list[str] = []
     unfulfilled: list[dict] = []                     # requested by the meal, not in the scene: {name, reason}
 
+    used: dict = {}                                  # copies of each mesh so far in this scene (<= max_repeat)
+
     def add_group(name: str, copies: int | None = None, assets_: list[dict] | None = None, **extra) -> None:
         requested.append(str(name))
         grp = assets_ or resolve_cat(name)
@@ -924,8 +926,16 @@ def _sample_scene_hard(rng: np.random.Generator, assets: list[dict], out: Path, 
         elif pile and n > 1 and rng.random() < 0.5:    # piles run from a few pieces to a heap of 25
             n = int(np.clip(round(np.exp(rng.uniform(np.log(2), np.log(PILE_MAX)))), 2, PILE_MAX))
         n = min(n, PILE_MAX if pile else 8)
-        groups.append({"cat": str(name), "assets": [grp[j] for j in rng.integers(len(grp), size=n)], "ext": ext,
-                       "pile": pile and n > 1, **extra})
+        pick = []
+        for j in rng.integers(len(grp), size=n):     # a mesh drawn more than max_repeat times in the scene is dropped
+            if used.get(grp[j]["id"], 0) < max_repeat:
+                used[grp[j]["id"]] = used.get(grp[j]["id"], 0) + 1
+                pick.append(grp[j])
+        if not pick:
+            unfulfilled.append({"name": str(name), "reason": "max_repeat"})
+            return
+        n = len(pick)
+        groups.append({"cat": str(name), "assets": pick, "ext": ext, "pile": pile and n > 1, **extra})
 
     # scanned portions in place of procedural mounds: real rice / mash / mac / pasta / stew / omelet
     # scans are rigid but photographic; with p = SCAN_P a soft food of the meal is served as one
@@ -1282,7 +1292,8 @@ def _sample_scene_hard(rng: np.random.Generator, assets: list[dict], out: Path, 
                       "up_axis": a.get("up_axis", "Y"), "color": a.get("color"),
                       "roughness": float(rng.uniform(0.3, 0.8)), "procedural": a["procedural"],
                       "generated": a.get("generated", False), "texture": bool(a["procedural"]),
-                      "damping": 0.4 if kind == "pile" else 0.7, "shape": {"kind": kind, **(extra or {})}})
+                      "damping": 0.4 if kind == "pile" else 0.7, "shape": {"kind": kind, **(extra or {})}}
+                     | {k: float(a[k]) * s ** 3 for k in NUTRITION if a.get(k) is not None})    # scales like mass
         foot_a = 0.7 * float(np.prod(sorted(a["extent_m"])[-2:])) * s ** 2         # resting footprint, m^2
         occ.append((np.asarray(xy[:2], float), float(np.sqrt(foot_a / np.pi)) * (0.8 if kind == "pile" else 1.0)))
 

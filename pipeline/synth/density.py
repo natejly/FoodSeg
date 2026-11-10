@@ -9,6 +9,7 @@ shape-kind fallback, then DEFAULT.
 from __future__ import annotations
 
 DEFAULT = 0.8
+NUTRITION = ("kcal", "carb", "fat", "protein")      # optional per-asset totals (assets.jsonl), passed through to gt.json
 
 DENSITY: dict[str, float] = {
     # grains / starches (FNDDS cup weights: cooked white rice 158 g/cup -> 0.67-0.8 packed)

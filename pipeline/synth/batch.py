@@ -56,6 +56,11 @@ def main() -> None:
     ap.add_argument("--keep-raw", action="store_true")
     ap.add_argument("--settle-only", action="store_true", help="write specs and run MPM only, no render")
     ap.add_argument("--keep-hr", action="store_true")
+    ap.add_argument("--amodal", action=argparse.BooleanOptionalAction, default=None,
+                    help="per-item amodal masks (gt/amodal; one extra 1-spp pass per item); default on for --preset hard")
+    ap.add_argument("--amodal-every", type=int, default=3, help="amodal masks for every Nth view only (underside visibility still uses all frames' depth)")
+    ap.add_argument("--max-repeat", type=int, default=2, help="hard preset: max copies of one mesh in a scene")
+    ap.add_argument("--bowl-frac", type=float, default=0.3, help="hard preset: share of dishes that are bowls (when the meal is open)")
     ap.add_argument("--preset", choices=["v0", "hard"], default="v0", help="hard: see synth/spec_hard.py")
     ap.add_argument("--collision-cache", default=None, help="CoACD parts cache (default: <assets dir>/collision)")
     ap.add_argument("--hull-only", action="store_true", help="single convex hull per scan (old physics)")
@@ -66,12 +71,18 @@ def main() -> None:
     ap.add_argument("--max-attempts", type=int, default=3,
                     help="hard preset: resample a scene (new rng stream) when its finalized gt fails the cheap QC "
                          "flags (item off the dish, item seen in < 3 frames, volume mismatch); 1 = never")
+    ap.add_argument("--split", choices=["train", "val", "test", "novel"], default=None,
+                    help="draw food meshes only from this split's pool in --splits-json (object-disjoint scenes)")
+    ap.add_argument("--splits-json", default=None, help="splits.json from manifest --write-splits (required with --split)")
     ap.add_argument("--shard", default=None, metavar="I/N", help="process only scenes with index %% N == I")
     ap.add_argument("--render-timeout", type=float, default=1800.0, help="seconds per Blender subprocess")
     args = ap.parse_args()
 
     root = Path(args.root)
     assets = load_index(args.assets)
+    if args.split:
+        from .manifest import split_pool
+        assets = split_pool(assets, json.loads(Path(args.splits_json).read_text()), args.split)
     cache = Path(args.collision_cache) if args.collision_cache else Path(args.assets).parent / "collision"
     online = Path(args.online_dir) if args.online_dir else Path(args.assets).resolve().parent.parent / "datasets" / "online"
     hdri_dir = Path(args.hdri_dir) if args.hdri_dir else (online / "polyhaven_hdri" if args.preset == "hard" else None)
@@ -146,7 +157,7 @@ def main() -> None:
 def _run_render_cmd(cmd: list[str], timeout: float, grace: float = 20.0) -> tuple[int, str, bool]:
     """Run cmd in its own process group; on timeout SIGTERM then SIGKILL the whole group so the
     Blender child of the blenderproc wrapper cannot be orphaned. Returns (returncode, output, timed_out)."""
-    proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
+    proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, errors="replace",
                             start_new_session=True)
     pgid = proc.pid                       # session leader: pgid == pid
     try:
@@ -206,7 +217,7 @@ def run_scene(i, sid, args, assets, cache, hdris, surfaces, n5k, bproc, sdir, rd
               attempt: int = 0) -> dict:
     t0 = time.time()
     sampler = sample_scene_hard if args.preset == "hard" else sample_scene
-    extra = {"surfaces": surfaces, "n5k": n5k} if args.preset == "hard" else {}
+    extra = {"surfaces": surfaces, "n5k": n5k, "bowl_frac": args.bowl_frac, "max_repeat": args.max_repeat} if args.preset == "hard" else {}
     spec = sampler(np.random.default_rng([args.seed, i] + ([attempt] if attempt else [])), assets, sdir, sid, n_views=args.views,
                    res_scale=args.res_scale, hdris=hdris, **extra)
     if args.preset == "hard" and not args.hull_only:   # true-shape compound colliders for dropped scans
@@ -239,7 +250,7 @@ def run_scene(i, sid, args, assets, cache, hdris, surfaces, n5k, bproc, sdir, rd
     shutil.rmtree(rdir, ignore_errors=True)    # never finalize a previous attempt's frames
     shutil.rmtree(odir.with_name(odir.name + ".tmp"), ignore_errors=True)
     cmd = [str(bproc), "run", "--custom-blender-path", args.blender, str(RENDER),
-           str(sdir / "spec.json"), str(rdir), "--spp", str(args.spp)]
+           str(sdir / "spec.json"), str(rdir), "--spp", str(args.spp)] + (["--amodal", "--amodal-every", str(args.amodal_every)] if args.amodal or (args.amodal is None and args.preset == "hard") else [])
     ok = lambda r: r.returncode == 0 and (rdir / "render_meta.json").exists()    # noqa: E731
     try:
         r = _run(cmd, args.render_timeout, out_log)

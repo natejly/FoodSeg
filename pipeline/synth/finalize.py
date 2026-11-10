@@ -14,6 +14,10 @@ depth/*.f32, smooth_depth/*.f32, conf/*.u8; see foodscan/loader.py) plus:
     gt/container.npz     exact ContainerTemplate (`run_meal --container SCAN/gt/container.npz`)
     gt/points.npz        surface samples of every object in its final pose, ARKit frame
                          (xyz, label: item id, 254 container, 253 clutter, 252 table) -> synth.seg_export
+    gt/amodal/*.npz      (render --amodal) every --amodal-every-th frame (named by frame index), full RGB resolution: ids (K,), masks (K,H,ceil(W/8)) bit-packed along x = full
+                         silhouette of each item with everything else hidden: np.unpackbits(m, -1)[..., :width]
+    gt/underside.npz     per item id: hidden_<id> (world xyz of surface samples seen in no frame), contact_<id>
+                         (samples within CONTACT_EPS_M of the plate / table); gt.json items carry the fractions
     gt/depth_clean/*.f32 noise-free 256x192 depth
     gt/depth_hr/*.f32    noise-free depth at RGB resolution (with --keep-hr; for depth_upsample evals)
 """
@@ -32,11 +36,16 @@ from PIL import Image
 
 from .geometry import container_from_json
 from .camera import PhoneCamera, develop, save_jpeg, scene_key
-from .density import mass_from_volume
+from scipy.spatial import cKDTree
+
+from .density import NUTRITION, mass_from_volume
 from .itemstats import item_gt_stats, with_table
 from .lidar import D_H, D_W, LidarParams, PoseNoiseParams, perturb_poses, simulate, translucent_ids
 
 GENERATOR_VERSION = "synth-2.2"     # 2.2: + envelope/hull volume, bulk density; 2.1: atomic scans, full gt/seg_ids, table label 252, mass/volume stats
+
+VIS_TOL_M = 0.002       # a surface sample is seen when within this of the frame's depth buffer
+CONTACT_EPS_M = 0.003   # ... in contact with the support when this close to a plate / table sample (cf. manifest.TOUCH_M)
 
 CONTAINER_ID = 254
 DISTRACTOR_ID = 253     # non-food clutter (hard preset)
@@ -49,6 +58,20 @@ def git_commit() -> str | None:
         return r.stdout.strip() or None
     except Exception:  # noqa: BLE001
         return None
+
+
+def mark_visible(vis: np.ndarray, P: np.ndarray, c2w: np.ndarray, K: np.ndarray, depth: np.ndarray,
+                 tol: float = VIS_TOL_M) -> None:
+    """vis[i] |= world point P[i] is on the front surface (within `tol` of the z-depth buffer) in this frame.
+    c2w: Blender camera axes (-Z forward, +Y up); K: ARKit intrinsics (pixel centres at +0.5)."""
+    c = (P - c2w[:3, 3]) @ c2w[:3, :3]
+    z = -c[:, 2]
+    zs = np.where(z > 1e-6, z, np.inf)
+    iu = np.floor(K[0, 0] * c[:, 0] / zs + K[0, 2]).astype(np.int64)
+    iv = np.floor(K[1, 1] * -c[:, 1] / zs + K[1, 2]).astype(np.int64)
+    ok = (z > 1e-6) & (iu >= 0) & (iu < depth.shape[1]) & (iv >= 0) & (iv < depth.shape[0])
+    d = depth[np.where(ok, iv, 0), np.where(ok, iu, 0)]
+    vis |= ok & (d > 0) & (z <= d + tol)
 
 
 def finalize(scene_dir: Path, raw_dir: Path, out: Path, seed: int = 0, keep_hr: bool = False,
@@ -87,9 +110,14 @@ def _finalize(scene_dir: Path, raw_dir: Path, out: Path, seed: int, keep_hr: boo
     # exported (ARKit-like drifting) poses; GT stays in the true frame
     c2w_exp = perturb_poses(true_c2w, np.random.default_rng([seed, int(spec["scene_id"].lstrip("s") or 0), 7]), pn) if pn else true_c2w
     transl = translucent_ids(spec["items"])
+    amodal = any(raw_dir.glob("amodal_*.npz"))
+    gp = np.load(raw_dir / "gt_points.npz") if (raw_dir / "gt_points.npz").exists() else None
+    vis = np.zeros(len(gp["xyz"]), bool) if gp is not None else None     # world samples seen in any frame
     subs = ["rgb", "depth", "smooth_depth", "conf", "gt/masks", "gt/seg_ids", "gt/container", "gt/depth_clean"]
     if keep_hr:
         subs.append("gt/depth_hr")
+    if amodal:
+        subs.append("gt/amodal")
     for s in subs:
         (out / s).mkdir(parents=True, exist_ok=True)
 
@@ -121,6 +149,10 @@ def _finalize(scene_dir: Path, raw_dir: Path, out: Path, seed: int, keep_hr: boo
             sim["clean"].astype("<f4").tofile(out / "gt" / "depth_clean" / f"{name}.f32")
             if keep_hr:
                 depth.astype("<f4").tofile(out / "gt" / "depth_hr" / f"{name}.f32")
+            if vis is not None:
+                mark_visible(vis, gp["xyz"], true_c2w[i], K, depth)
+            if amodal and (raw_dir / f"amodal_{i:06d}.npz").exists():     # only every --amodal-every-th frame
+                shutil.copy(raw_dir / f"amodal_{i:06d}.npz", out / "gt" / "amodal" / f"{name}.npz")
             seg = np.asarray(seg).astype(np.uint8)
             Image.fromarray(seg).save(out / "gt" / "seg_ids" / f"{name}.png")     # food + 253 clutter + 254 container
             food = np.where((seg == CONTAINER_ID) | (seg == DISTRACTOR_ID), 0, seg).astype(np.uint8)   # run_meal --masks
@@ -163,7 +195,7 @@ def _finalize(scene_dir: Path, raw_dir: Path, out: Path, seed: int, keep_hr: boo
         r = by_id[it["id"]]
         off = r["radius_from_axis_m"] > c.R + c.rim_w
         items.append({k: it[k] for k in ("id", "name", "category", "source", "asset_id", "volume_ml",
-                                         "mass_g", "procedural", "generated", "density_g_ml", "mass_source")
+                                         "mass_g", "procedural", "generated", "density_g_ml", "mass_source", *NUTRITION)
                          if k in it}
                      | {"scene_volume_ml": r["scene_volume_ml"], "frames_visible": visible.get(it["id"], 0),
                         "off_container": bool(off), "pose_arkit": (W2A @ np.array(r["local2world"])).tolist(),
@@ -173,6 +205,21 @@ def _finalize(scene_dir: Path, raw_dir: Path, out: Path, seed: int, keep_hr: boo
         if it.get("density_g_ml"):     # spec mass came from the pre-settle volume: redo it from the final one
             items[-1]["mass_g"] = items[-1]["volume_ml"] * it["density_g_ml"]
             items[-1]["mass_source"] = "density"
+    if gp is not None:      # hidden underside + support contact, world frame (z up, table at z = 0)
+        xw, lw = gp["xyz"], gp["label"]
+        ctree = cKDTree(xw[lw == CONTAINER_ID]) if (lw == CONTAINER_ID).any() else None
+        arrs = {}
+        for it in items:
+            m = lw == it["id"]
+            if not m.any():
+                continue
+            p = xw[m]
+            near = (ctree.query(p, distance_upper_bound=CONTACT_EPS_M)[0] <= CONTACT_EPS_M) if ctree else False
+            con = (p[:, 2] <= CONTACT_EPS_M) | near
+            it["visible_surface_frac"] = float(vis[m].mean())
+            it["contact_surface_frac"] = float(con.mean())
+            arrs[f"hidden_{it['id']}"], arrs[f"contact_{it['id']}"] = p[~vis[m]], p[con]
+        np.savez_compressed(out / "gt" / "underside.npz", **arrs)
     if (raw_dir / "gt_points.npz").exists():     # per-point 3D labels, ARKit frame
         z = np.load(raw_dir / "gt_points.npz")
         xyz = z["xyz"].astype(np.float64) @ W2A[:3, :3].T + W2A[:3, 3]
