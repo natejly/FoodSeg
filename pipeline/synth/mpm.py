@@ -128,10 +128,7 @@ def load_local(path: str, fmt: str, up_axis: str = "Z") -> tuple[np.ndarray, np.
     import trimesh
     m = trimesh.load(path, force="mesh")
     V = np.asarray(m.vertices, np.float64)
-    if fmt in ("gltf", "glb"):
-        V = to_blender(V, "gltf")
-    elif up_axis != "Z":                              # Y-up OBJ: Blender's (x, -z, y)
-        V = np.stack([V[:, 0], -V[:, 2], V[:, 1]], 1)
+    V = to_blender(V, fmt, up_axis)
     return V, np.asarray(m.faces, np.int64)
 
 

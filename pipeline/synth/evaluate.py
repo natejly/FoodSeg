@@ -22,7 +22,7 @@ from foodscan.run_meal import run
 def evaluate(scan: Path, support: str) -> list[dict]:
     gt = json.loads((scan / "gt.json").read_text())
     res = run(scan, container=(scan / "gt" / "container.npz") if support == "container" else None,
-              masks_dir=scan / "gt" / "masks", nutrition=False)
+              masks_dir=scan / "gt" / "masks", nutrition=False, volume="plane")
     pred = {it["id"]: it for it in res["items"]}
     rows = []
     for it in gt["items"]:

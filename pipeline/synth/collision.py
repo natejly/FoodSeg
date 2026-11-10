@@ -22,13 +22,18 @@ MAX_FACES = 20000          # decimate scans (up to 1.6 M faces) before decomposi
 MAX_PARTS = 12
 
 
-def to_blender(V: np.ndarray, fmt: str) -> np.ndarray:
-    """Blender's glTF importer maps glTF (Y up) to Z up: (x, y, z) -> (x, -z, y). OBJ and npz
-    are imported 1:1 (render.py loads OBJ with up_axis Z / forward Y for every Z-up source)."""
-    return np.stack([V[:, 0], -V[:, 2], V[:, 1]], 1) if fmt == "gltf" else V
+CACHE_VERSION = "v2"       # v1 hulls of Y-up OBJ assets were left in raw axes (sank into the table)
 
 
-def decompose(path: str, fmt: str, threshold: float = 0.06) -> list[np.ndarray]:
+def to_blender(V: np.ndarray, fmt: str, up_axis: str = "Z") -> np.ndarray:
+    """Blender maps Y-up sources (glTF, or OBJ with up_axis Y as render.load_mesh imports it) to
+    Z up: (x, y, z) -> (x, -z, y). Z-up OBJ and npz are imported 1:1."""
+    if fmt in ("gltf", "glb") or (fmt != "npz" and up_axis != "Z"):
+        return np.stack([V[:, 0], -V[:, 2], V[:, 1]], 1)
+    return V
+
+
+def decompose(path: str, fmt: str, up_axis: str = "Z", threshold: float = 0.06) -> list[np.ndarray]:
     import coacd
     import trimesh
     coacd.set_log_level("error")
@@ -38,15 +43,15 @@ def decompose(path: str, fmt: str, threshold: float = 0.06) -> list[np.ndarray]:
         m = m.simplify_quadric_decimation(face_count=MAX_FACES)
     parts = coacd.run_coacd(coacd.Mesh(np.asarray(m.vertices), np.asarray(m.faces)), threshold=threshold,
                             max_convex_hull=MAX_PARTS, preprocess_mode="auto", seed=0)
-    return [to_blender(np.asarray(v, np.float64), fmt) for v, _ in parts]
+    return [to_blender(np.asarray(v, np.float64), fmt, up_axis) for v, _ in parts]
 
 
 def ensure(asset: dict, cache: Path) -> Path:
     """Path of the cached decomposition of `asset`, computing it if missing."""
-    p = cache / f"{asset['id']}.npz"
+    p = cache / f"{asset['id']}.{CACHE_VERSION}.npz"
     if not p.exists():
         cache.mkdir(parents=True, exist_ok=True)
-        parts = decompose(asset["path"], asset["fmt"])
+        parts = decompose(asset["path"], asset["fmt"], asset.get("up_axis", "Y"))
         np.savez_compressed(p, V=np.concatenate(parts).astype(np.float32), n=np.array([len(v) for v in parts]))
     return p
 

@@ -29,18 +29,20 @@ def pointmap_p3d(depth, K):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("views"); ap.add_argument("out"); ap.add_argument("--limit", type=int, default=0)
+    ap.add_argument("--modes", default="pm,mono", help="comma list of pm,mono")
+    ap.add_argument("--shard", type=int, default=0); ap.add_argument("--nshards", type=int, default=1)
     ap.add_argument("--ckpt", default=f"{SRC}/checkpoints/hf/pipeline.yaml")
     a = ap.parse_args()
     out = Path(a.out); out.mkdir(parents=True, exist_ok=True)
     t0 = time.time()
     inf = Inference(a.ckpt, compile=False)
     print("model load s", time.time() - t0, flush=True)
-    files = sorted(glob.glob(f"{a.views}/*.npz"))[: a.limit or None]
+    files = sorted(glob.glob(f"{a.views}/*.npz"))[a.shard::a.nshards][: a.limit or None]
     log = []
     for i, f in enumerate(files):
         d = np.load(f)
         name = Path(f).stem
-        for mode in ("pm", "mono"):
+        for mode in a.modes.split(","):
             dst = out / f"{name}__{mode}.npz"
             if dst.exists():
                 continue

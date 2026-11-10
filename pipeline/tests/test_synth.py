@@ -183,3 +183,16 @@ def test_splits_from_assets(tmp_path):
     assert sum(map(len, parts)) == 100 == len(set().union(*parts))
     for k in ("train", "val", "test", "novel"):
         assert {a["id"] for a in split_pool(A, sp, k) if a.get("role", "food") == "food"} == set(sp[k])
+
+
+def test_collision_hulls_of_yup_obj_are_in_blender_axes(tmp_path):
+    import pytest
+    pytest.importorskip("coacd")
+    import trimesh
+    from synth.collision import decompose
+    from synth.mpm import load_local
+    p = tmp_path / "a.obj"
+    trimesh.creation.box((0.1, 0.02, 0.05)).export(p)      # Y up: 0.02 tall
+    V, _ = load_local(str(p), "obj", "Y")
+    H = np.concatenate(decompose(str(p), "obj", "Y"))
+    assert np.allclose(H.min(0), V.min(0), atol=1e-3) and np.allclose(H.max(0), V.max(0), atol=1e-3)

@@ -19,6 +19,9 @@ def main():
     ap.add_argument("scan"); ap.add_argument("result"); ap.add_argument("out"); ap.add_argument("--n", type=int, default=3)
     ap.add_argument("--even", action="store_true", help="pick --n frames evenly spaced in frame index over all candidates (no score/azimuth rule)")
     ap.add_argument("--elev", type=float, nargs=2, default=(25, 70), help="camera elevation range (deg) a frame must be in")
+    ap.add_argument("--min-area", type=int, default=8000, help="min mask area (px at 960x720)")
+    ap.add_argument("--nbr-px", type=int, default=20, help="skip a frame when more than this many ring pixels touch another item")
+    ap.add_argument("--key-by-id", action="store_true", help="file key i<id> instead of the item name (names can repeat, e.g. synthetic scans)")
     a = ap.parse_args()
     scan_dir, out = Path(a.scan), Path(a.out); out.mkdir(parents=True, exist_ok=True)
     res = json.load(open(a.result)); items = {i["id"]: i["name"] for i in res["items"]}
@@ -44,14 +47,14 @@ def main():
         for i in items:
             mi = m == i
             area = int(mi.sum())
-            if area < 8000:
+            if area < a.min_area:
                 continue
             ys, xs = np.nonzero(mi)
             if xs.min() < 12 or ys.min() < 12 or xs.max() > W - 13 or ys.max() > H - 13:
                 continue                                              # touches the border
             ring = ndi.binary_dilation(mi, iterations=6) & ~mi
             other = np.isin(m, [j for j in items if j != i])
-            if (ring & other).mean() * ring.sum() > 20:               # a neighbouring item touches it
+            if (ring & other).mean() * ring.sum() > a.nbr_px:               # a neighbouring item touches it
                 continue
             if not (a.elev[0] <= elev <= a.elev[1]):
                 continue
@@ -84,7 +87,7 @@ def main():
             dep[dep <= 0] = np.nan
             depu = np.array(Image.fromarray(dep).resize((W, H), Image.NEAREST))
             K = f.K_rgb.copy() * 0.5; K[2, 2] = 1
-            nm = name.replace(" ", "_")
+            nm = f"i{i}" if a.key_by_id else name.replace(" ", "_")
             np.savez_compressed(out / f"{sname}__{nm}__f{f.index:06d}.npz", rgb=rgb, mask=mask, depth=depu, K=K,
                                 T_cw=f.T_cw, plane_n=n, plane_d=d, item_id=i, name=name)
     json.dump(summary, open(out / "picks.json", "w"), indent=1)
