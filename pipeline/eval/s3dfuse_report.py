@@ -235,6 +235,7 @@ def main() -> None:
     ap.add_argument("--tune", action="store_true")
     ap.add_argument("--config", type=Path, default=None)
     ap.add_argument("--out", type=Path, required=True)
+    ap.add_argument("--title", default="NV-3D clean", help="name of the single-set table for --set nv3d (also used for the real scans)")
     ap.add_argument("--shipped", type=Path, default=None, help="dir of mf3d_sam3d_eval rows (rows_fix) for the shipped-fit row of the decomposition")
     a = ap.parse_args()
     a.out.mkdir(parents=True, exist_ok=True)
@@ -258,7 +259,7 @@ def main() -> None:
     sets = {"mf3d": [("MF3D watertight held-out", lambda r: sp[r["key"]] == "wt_held"), ("MF3D watertight dev (tuned on)", lambda r: sp[r["key"]] == "wt_dev"),
                      ("MF3D watertight all 125", lambda r: sp[r["key"]].startswith("wt")), ("MF3D non-watertight held-out part (sheet volume)", lambda r: sp[r["key"]] == "nw_held"),
                      ("MF3D non-watertight rest (sheet volume)", lambda r: sp[r["key"]] == "nw_dev"), ("MF3D non-watertight all 165", lambda r: sp[r["key"]].startswith("nw"))],
-            "nv3d": [("NV-3D clean", lambda r: True)]}[a.set]
+            "nv3d": [(a.title, lambda r: True)]}[a.set]
     for name, f in sets:
         sel = [r for r in rows if f(r)]
         md += [table(sel, cfg, a.set, name), ""]
