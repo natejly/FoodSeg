@@ -50,7 +50,7 @@ def test_bulk_rule_kinds(name, kind):
     assert m["density_source"] == lookup(name, kind)[1]
 
 
-@pytest.mark.parametrize("name,kind", [("spinach raw", "leaf"), ("tomato sauce", "topping")])
+@pytest.mark.parametrize("name,kind", [("tomato sauce", "topping")])
 def test_solid_material_rule(name, kind):
     m = estimate_mass(name, None, 60.0, 40.0, 25.0)       # tall: no thin layer
     mat = material_lookup(name, kind)[0]
@@ -66,8 +66,8 @@ def test_thin_layer_rule():
     assert m["mass_g"] == pytest.approx(20.0 * 0.15 * mat)
     # exactly at / above the threshold the thin rule does not fire
     assert estimate_mass("tomato sauce", None, 5.0, 20.0, DT.THIN_HEIGHT_MM)["mass_rule"] == "solid_material"
-    # leaves too
-    assert estimate_mass("spinach raw", None, 5.0, 20.0, 3.0)["mass_rule"] == "thin_layer"
+    # leaves no longer use the thin-layer / solid rules (2026-11-11): envelope x the table's bulk row at any height
+    assert estimate_mass("spinach raw", None, 5.0, 20.0, 3.0)["mass_rule"] == "envelope_bulk"
     # a short pile keeps the envelope x bulk rule
     assert estimate_mass("white rice cooked", None, 5.0, 20.0, 1.0)["mass_rule"] == "envelope_bulk"
     # thin rule needs geometry
@@ -76,11 +76,21 @@ def test_thin_layer_rule():
 
 def test_oracle_and_confidence_ordering():
     assert estimate_mass("white rice", None, 10.0, bulk_oracle=0.5)["mass_g"] == pytest.approx(5.0)
-    assert estimate_mass("spinach raw", None, 30.0, 10.0, 20.0, material_oracle=0.2)["mass_g"] == pytest.approx(30 / 15 * 0.2)
+    assert estimate_mass("tomato sauce", None, 30.0, 10.0, 20.0, material_oracle=0.2)["mass_g"] == pytest.approx(30 / 3.5 * 0.2)
+    assert estimate_mass("spinach raw", None, 30.0, 10.0, 20.0, bulk_oracle=0.2)["mass_g"] == pytest.approx(30 * 0.2)
     exact = estimate_mass("white rice cooked", None, 10.0)["mass_confidence"]
     unknown = estimate_mass("zzzz unknown", None, 10.0)["mass_confidence"]
-    thin = estimate_mass("spinach raw", None, 5.0, 10.0, 2.0)["mass_confidence"]
+    thin = estimate_mass("tomato sauce", None, 5.0, 10.0, 2.0)["mass_confidence"]
     assert exact > unknown and exact > thin
+
+
+def test_leaf_rule_is_bulk_not_solid():
+    """leaf mass = envelope x the leaf row's bulk density (USDA cup weight, 0.1-0.3 g/mL), not envelope/15 x 1.0 (0.067 g/mL)."""
+    assert DT.RULE_BY_KIND["leaf"] == "bulk"
+    m = estimate_mass("spinach raw", None, 100.0, 40.0, 25.0)
+    assert m["kind"] == "leaf" and m["mass_rule"] == "envelope_bulk"
+    assert m["mass_g"] == pytest.approx(100.0 * lookup("spinach raw", "leaf")[0])
+    assert m["mass_g"] > 100.0 / 15.0 * 1.5          # was 6.7 g per 100 mL envelope, now 12.7 g
 
 
 def test_item_geometry_and_result():

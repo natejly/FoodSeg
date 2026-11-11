@@ -1,0 +1,39 @@
+{
+ "category": "costco salad sushi roll",
+ "food_type": "costco-salad-sushi-roll-5",
+ "key": "id-48-costco-salad-sushi-roll-5-31g",
+ "inst": "id-48-costco-salad-sushi-roll-5-31g",
+ "bowl": false,
+ "source_path": "/nfs/roberts/project/cpsc4900/cpsc4900_njl36/datasets/nv3d/nutritionverse-3d-dataset/id-48-costco-salad-sushi-roll-5-31g/poly.obj",
+ "textured": true,
+ "density_g_ml": 1.1,
+ "kcal": 36.27,
+ "watertight": true,
+ "mesh_vol": 28.181818166477157,
+ "truth_src": "mesh",
+ "vol_gt": 28.181818166477157,
+ "ref_vol": 28.18181818181818,
+ "voxfill_vol": null,
+ "mass_g": 31.0,
+ "gt_fill": 0.49405107072092824,
+ "extent_cm": [
+  3.8,
+  4.6,
+  2.9
+ ],
+ "extent_cm_asset": [
+  3.8,
+  2.9,
+  4.6
+ ],
+ "scan": {
+  "source": "id-48-costco-salad-sushi-roll-5-31g",
+  "dist_m": 0.35,
+  "n_orbit": 24,
+  "depth_noise_m": 0.002,
+  "rgb_width": 960,
+  "pose_noise_mm": 0.0,
+  "pose_noise_deg": 0.0,
+  "up_axis": "y"
+ }
+}

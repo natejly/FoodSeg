@@ -1,0 +1,39 @@
+{
+ "category": "meatloaf",
+ "food_type": "meatloaf",
+ "key": "id-32-meatloaf-86g",
+ "inst": "id-32-meatloaf-86g",
+ "bowl": false,
+ "source_path": "/nfs/roberts/project/cpsc4900/cpsc4900_njl36/datasets/nv3d/nutritionverse-3d-dataset/id-32-meatloaf-86g/textured.obj",
+ "textured": true,
+ "density_g_ml": 0.8,
+ "kcal": 200.38,
+ "watertight": true,
+ "mesh_vol": 107.49999998858922,
+ "truth_src": "mesh",
+ "vol_gt": 107.49999998858922,
+ "ref_vol": 107.5,
+ "voxfill_vol": null,
+ "mass_g": 86.0,
+ "gt_fill": 0.6605675322057425,
+ "extent_cm": [
+  2.7,
+  6.7,
+  9.0
+ ],
+ "extent_cm_asset": [
+  2.7,
+  9.0,
+  6.7
+ ],
+ "scan": {
+  "source": "id-32-meatloaf-86g",
+  "dist_m": 0.35,
+  "n_orbit": 24,
+  "depth_noise_m": 0.002,
+  "rgb_width": 960,
+  "pose_noise_mm": 0.0,
+  "pose_noise_deg": 0.0,
+  "up_axis": "y"
+ }
+}

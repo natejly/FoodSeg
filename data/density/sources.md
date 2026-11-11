@@ -62,3 +62,30 @@ stored as a table value.
 - Synonyms only (no value change): `tomato chopped` += tomato slice(s); `macaroni and cheese` += mac; `burrito` (wrapped / stuffed-dough class) += gyoza, potsticker,
   wonton, pierogi; `steak beef` += pork rib(s), spare ribs; `cornbread` += corn stick(s), corn muffin.
 - Tried and NOT shipped: dev-fitted per-kind scale on BULK_KIND_SCALE (pile 1.27, pieces 0.96): the dev/held-out ratios disagree (pile 1.28 vs 1.03, pieces 0.98 vs 1.14), held-out medians gain 0.3 points but means worsen by 2 to 4 points.
+
+## mass_budget edits (2026-11-11): rows for foods that resolved to an unrelated row
+
+Motivation: results/error_budget/MASS_BUDGET.md (per-category table bias at oracle name and volume). The categories were found by
+inspecting MF3D objects, so they are "chosen on looking at the benchmark"; the VALUES below are all from independent sources and none
+is an MF3D measurement. Synonyms were moved from the old row to the new row (they are not duplicated).
+
+- FSANZ AUSNUT 2023 "Food measures" (`https://www.foodstandards.gov.au/sites/default/files/2025-08/AUSNUT%202023%20-%20Food%20measures.xlsx`,
+  sheet "AUSNUT 2023", rows with Descriptor 1 = "density", g/mL; downloaded 2026-11-11; also tabulated on
+  `https://www.foodstandards.gov.au/science-data/food-composition-databases/ausnut/foodnutrient/cake`). Many AUSNUT densities are one value per
+  food class (all pies 0.79, all sandwiches 0.60, steak "1.2"): rows built from class values are flagged `is_estimate=1`.
+  - `brownie` 0.74 (13304001 Brownie, commercial; 13304002 homemade). Was a synonym of `cake` (0.415).
+  - `banana bread` 0.61 ("Banana bread, without icing or nuts"). Takes quickbread / quick bread / zucchini bread / pound cake / loaf cake from `muffin` (0.40).
+  - `pie` 0.79 (13402006 apple pie homemade, 13405011 meat pie commercial; class value) and `quiche` 0.74 (13404003, class value). Were synonyms of `cornbread` (0.433).
+  - `fish cake` 1.00 (15502007 Fish patty or cake, purchased frozen, cooked; 15502010 salmon patty; class value). Takes crab cake from a fuzzy head-noun match to `cake`.
+  - `quesadilla` 0.60: PROXY, 13503006 "Sandwich or roll, cheese, toasted" (no quesadilla record exists). Was a synonym of `cornbread`.
+- USDA SR Legacy 2018-04 `food_portion.csv`, same cup rule as above: `hash brown` 0.614 = mean of fdc_id 167605 (130 g/cup, 0.549), 170044 (150 g/cup, 0.634),
+  170036 (156 g/cup, 0.659). Was a synonym of `french fries` (0.35).
+- `cookie` 0.60: apparent density of baked products by CT and pycnometer, Foods 2020, 9(11):1586 (PMC7692711), Table 2: sugar cookie 0.56-0.57, shortbread 0.64-0.66 g/cm3.
+  UNVERIFIED: the numbers were read from a web-search summary of that table (the PMC page could not be opened); verify before citing. Was a synonym of `chocolate` (solid bar, 1.3).
+- Checked and left unchanged: `cake` (AUSNUT cakes 0.30-0.52 agree with 0.415), `muffin` (cake-style muffin 0.39 agrees with 0.40), `cornbread` 0.433.
+  Not changed although AUSNUT differs: pancake / waffle (AUSNUT 0.30 / 0.33 are crepe-type values, the table keeps 0.433 from the cornbread group),
+  sandwich (AUSNUT class value 0.60 vs table 0.50), meatloaf (AUSNUT 1.16 is above the muscle density, not credible), steak / ribs (AUSNUT 1.2 same problem).
+- FAO/INFOODS Density Database v2.0 (6564 rows, same file as above) has no record for brownie, cookie, pancake, waffle, quiche, quesadilla, crab cake, hash brown or meatloaf;
+  only "Cake" 0.415 (already used).
+- Tried and NOT shipped: `BULK_KIND_SCALE["pile"]` = 1.25 (dev ratio 1.25, n=29; held-out 1.14, n=19): median mass APE improves, mean worsens on both halves.
+- Rule change in `density_table.py`: `RULE_BY_KIND["leaf"]` solid -> bulk (see MASS_BUDGET.md section 5).

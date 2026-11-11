@@ -1,0 +1,39 @@
+{
+ "category": "chicken breast",
+ "food_type": "chicken-breast",
+ "key": "id-25-chicken-breast-128g",
+ "inst": "id-25-chicken-breast-128g",
+ "bowl": false,
+ "source_path": "/nfs/roberts/project/cpsc4900/cpsc4900_njl36/datasets/nv3d/nutritionverse-3d-dataset/id-25-chicken-breast-128g/textured.obj",
+ "textured": true,
+ "density_g_ml": 1.05,
+ "kcal": 235.52,
+ "watertight": true,
+ "mesh_vol": 121.90476190010193,
+ "truth_src": "mesh",
+ "vol_gt": 121.90476190010193,
+ "ref_vol": 121.9047619047619,
+ "voxfill_vol": null,
+ "mass_g": 128.0,
+ "gt_fill": 0.2968196737359579,
+ "extent_cm": [
+  4.7,
+  4.8,
+  16.7
+ ],
+ "extent_cm_asset": [
+  4.7,
+  16.7,
+  4.8
+ ],
+ "scan": {
+  "source": "id-25-chicken-breast-128g",
+  "dist_m": 0.35,
+  "n_orbit": 24,
+  "depth_noise_m": 0.002,
+  "rgb_width": 960,
+  "pose_noise_mm": 0.0,
+  "pose_noise_deg": 0.0,
+  "up_axis": "y"
+ }
+}

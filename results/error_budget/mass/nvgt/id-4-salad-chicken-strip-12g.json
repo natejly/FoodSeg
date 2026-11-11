@@ -1,0 +1,39 @@
+{
+ "category": "salad chicken strip",
+ "food_type": "salad-chicken-strip",
+ "key": "id-4-salad-chicken-strip-12g",
+ "inst": "id-4-salad-chicken-strip-12g",
+ "bowl": false,
+ "source_path": "/nfs/roberts/project/cpsc4900/cpsc4900_njl36/datasets/nv3d/nutritionverse-3d-dataset/id-4-salad-chicken-strip-12g/textured.obj",
+ "textured": true,
+ "density_g_ml": 1.05,
+ "kcal": 18.12,
+ "watertight": true,
+ "mesh_vol": 11.428571450754125,
+ "truth_src": "mesh",
+ "vol_gt": 11.428571450754125,
+ "ref_vol": 11.428571428571429,
+ "voxfill_vol": null,
+ "mass_g": 12.0,
+ "gt_fill": 0.47032223317898425,
+ "extent_cm": [
+  1.8,
+  8.6,
+  1.5
+ ],
+ "extent_cm_asset": [
+  1.8,
+  1.5,
+  8.6
+ ],
+ "scan": {
+  "source": "id-4-salad-chicken-strip-12g",
+  "dist_m": 0.35,
+  "n_orbit": 24,
+  "depth_noise_m": 0.002,
+  "rgb_width": 960,
+  "pose_noise_mm": 0.0,
+  "pose_noise_deg": 0.0,
+  "up_axis": "y"
+ }
+}

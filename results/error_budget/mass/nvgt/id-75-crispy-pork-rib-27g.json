@@ -1,0 +1,39 @@
+{
+ "category": "crispy pork rib",
+ "food_type": "crispy-pork-rib",
+ "key": "id-75-crispy-pork-rib-27g",
+ "inst": "id-75-crispy-pork-rib-27g",
+ "bowl": false,
+ "source_path": "/nfs/roberts/project/cpsc4900/cpsc4900_njl36/datasets/nv3d/nutritionverse-3d-dataset/id-75-crispy-pork-rib-27g/poly.obj",
+ "textured": true,
+ "density_g_ml": 0.8,
+ "kcal": 60.48,
+ "watertight": true,
+ "mesh_vol": 33.74999994574036,
+ "truth_src": "mesh",
+ "vol_gt": 33.74999994574036,
+ "ref_vol": 33.75,
+ "voxfill_vol": null,
+ "mass_g": 27.0,
+ "gt_fill": 0.22913634695193963,
+ "extent_cm": [
+  5.3,
+  6.3,
+  4.1
+ ],
+ "extent_cm_asset": [
+  5.3,
+  4.1,
+  6.3
+ ],
+ "scan": {
+  "source": "id-75-crispy-pork-rib-27g",
+  "dist_m": 0.35,
+  "n_orbit": 24,
+  "depth_noise_m": 0.002,
+  "rgb_width": 960,
+  "pose_noise_mm": 0.0,
+  "pose_noise_deg": 0.0,
+  "up_axis": "y"
+ }
+}

@@ -1,0 +1,39 @@
+{
+ "category": "corn",
+ "food_type": "corn",
+ "key": "id-99-corn-60g",
+ "inst": "id-99-corn-60g",
+ "bowl": false,
+ "source_path": "/nfs/roberts/project/cpsc4900/cpsc4900_njl36/datasets/nv3d/nutritionverse-3d-dataset/id-99-corn-60g/poly.obj",
+ "textured": true,
+ "density_g_ml": 0.75,
+ "kcal": 63.6,
+ "watertight": true,
+ "mesh_vol": 80.00000000000003,
+ "truth_src": "mesh",
+ "vol_gt": 80.00000000000003,
+ "ref_vol": 80.0,
+ "voxfill_vol": null,
+ "mass_g": 60.0,
+ "gt_fill": 0.552061341906879,
+ "extent_cm": [
+  4.6,
+  4.4,
+  7.1
+ ],
+ "extent_cm_asset": [
+  4.6,
+  7.1,
+  4.4
+ ],
+ "scan": {
+  "source": "id-99-corn-60g",
+  "dist_m": 0.35,
+  "n_orbit": 24,
+  "depth_noise_m": 0.002,
+  "rgb_width": 960,
+  "pose_noise_mm": 0.0,
+  "pose_noise_deg": 0.0,
+  "up_axis": "y"
+ }
+}

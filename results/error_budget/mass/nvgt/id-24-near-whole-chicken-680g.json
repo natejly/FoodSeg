@@ -1,0 +1,39 @@
+{
+ "category": "near whole chicken",
+ "food_type": "near-whole-chicken",
+ "key": "id-24-near-whole-chicken-680g",
+ "inst": "id-24-near-whole-chicken-680g",
+ "bowl": false,
+ "source_path": "/nfs/roberts/project/cpsc4900/cpsc4900_njl36/datasets/nv3d/nutritionverse-3d-dataset/id-24-near-whole-chicken-680g/textured.obj",
+ "textured": true,
+ "density_g_ml": 1.05,
+ "kcal": 3264.0,
+ "watertight": true,
+ "mesh_vol": 647.6190478864138,
+ "truth_src": "mesh",
+ "vol_gt": 647.6190478864138,
+ "ref_vol": 647.6190476190476,
+ "voxfill_vol": null,
+ "mass_g": 680.0,
+ "gt_fill": 0.34576036319065384,
+ "extent_cm": [
+  8.6,
+  18.3,
+  11.9
+ ],
+ "extent_cm_asset": [
+  8.6,
+  11.9,
+  18.3
+ ],
+ "scan": {
+  "source": "id-24-near-whole-chicken-680g",
+  "dist_m": 0.35,
+  "n_orbit": 24,
+  "depth_noise_m": 0.002,
+  "rgb_width": 960,
+  "pose_noise_mm": 0.0,
+  "pose_noise_deg": 0.0,
+  "up_axis": "y"
+ }
+}

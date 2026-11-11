@@ -1,0 +1,39 @@
+{
+ "category": "half shrimp salad roll",
+ "food_type": "half-shrimp-salad-roll",
+ "key": "id-66-half-shrimp-salad-roll-69g",
+ "inst": "id-66-half-shrimp-salad-roll-69g",
+ "bowl": false,
+ "source_path": "/nfs/roberts/project/cpsc4900/cpsc4900_njl36/datasets/nv3d/nutritionverse-3d-dataset/id-66-half-shrimp-salad-roll-69g/poly.obj",
+ "textured": false,
+ "density_g_ml": 0.8,
+ "kcal": 31.05,
+ "watertight": true,
+ "mesh_vol": 86.25000000000006,
+ "truth_src": "mesh",
+ "vol_gt": 86.25000000000006,
+ "ref_vol": 86.25,
+ "voxfill_vol": null,
+ "mass_g": 69.0,
+ "gt_fill": 0.5036480734433847,
+ "extent_cm": [
+  4.1,
+  4.4,
+  9.7
+ ],
+ "extent_cm_asset": [
+  4.1,
+  9.7,
+  4.4
+ ],
+ "scan": {
+  "source": "id-66-half-shrimp-salad-roll-69g",
+  "dist_m": 0.35,
+  "n_orbit": 24,
+  "depth_noise_m": 0.002,
+  "rgb_width": 960,
+  "pose_noise_mm": 0.0,
+  "pose_noise_deg": 0.0,
+  "up_axis": "y"
+ }
+}

@@ -1,0 +1,39 @@
+{
+ "category": "lamb shank",
+ "food_type": "lamb-shank",
+ "key": "id-86-lamb-shank-226g",
+ "inst": "id-86-lamb-shank-226g",
+ "bowl": false,
+ "source_path": "/nfs/roberts/project/cpsc4900/cpsc4900_njl36/datasets/nv3d/nutritionverse-3d-dataset/id-86-lamb-shank-226g/poly.obj",
+ "textured": true,
+ "density_g_ml": 0.8,
+ "kcal": 440.7,
+ "watertight": true,
+ "mesh_vol": 282.4999997971884,
+ "truth_src": "mesh",
+ "vol_gt": 282.4999997971884,
+ "ref_vol": 282.5,
+ "voxfill_vol": null,
+ "mass_g": 226.0,
+ "gt_fill": 0.2906222228902979,
+ "extent_cm": [
+  8.5,
+  18.8,
+  6.1
+ ],
+ "extent_cm_asset": [
+  8.5,
+  6.1,
+  18.8
+ ],
+ "scan": {
+  "source": "id-86-lamb-shank-226g",
+  "dist_m": 0.35,
+  "n_orbit": 24,
+  "depth_noise_m": 0.002,
+  "rgb_width": 960,
+  "pose_noise_mm": 0.0,
+  "pose_noise_deg": 0.0,
+  "up_axis": "y"
+ }
+}

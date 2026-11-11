@@ -1,0 +1,39 @@
+{
+ "category": "steak",
+ "food_type": "steak",
+ "key": "id-100-steak-153g",
+ "inst": "id-100-steak-153g",
+ "bowl": false,
+ "source_path": "/nfs/roberts/project/cpsc4900/cpsc4900_njl36/datasets/nv3d/nutritionverse-3d-dataset/id-100-steak-153g/poly.obj",
+ "textured": true,
+ "density_g_ml": 0.8,
+ "kcal": 374.85,
+ "watertight": true,
+ "mesh_vol": 191.249999998077,
+ "truth_src": "mesh",
+ "vol_gt": 191.249999998077,
+ "ref_vol": 191.25,
+ "voxfill_vol": null,
+ "mass_g": 153.0,
+ "gt_fill": 0.3631166101061237,
+ "extent_cm": [
+  8.6,
+  18.7,
+  3.3
+ ],
+ "extent_cm_asset": [
+  8.6,
+  3.3,
+  18.7
+ ],
+ "scan": {
+  "source": "id-100-steak-153g",
+  "dist_m": 0.35,
+  "n_orbit": 24,
+  "depth_noise_m": 0.002,
+  "rgb_width": 960,
+  "pose_noise_mm": 0.0,
+  "pose_noise_deg": 0.0,
+  "up_axis": "y"
+ }
+}

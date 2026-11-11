@@ -1,0 +1,39 @@
+{
+ "category": "lasagna",
+ "food_type": "lasagna",
+ "key": "id-62-lasagna-390g",
+ "inst": "id-62-lasagna-390g",
+ "bowl": false,
+ "source_path": "/nfs/roberts/project/cpsc4900/cpsc4900_njl36/datasets/nv3d/nutritionverse-3d-dataset/id-62-lasagna-390g/poly.obj",
+ "textured": true,
+ "density_g_ml": 0.8,
+ "kcal": 507.0,
+ "watertight": true,
+ "mesh_vol": 487.50000025451527,
+ "truth_src": "mesh",
+ "vol_gt": 487.50000025451527,
+ "ref_vol": 487.5,
+ "voxfill_vol": null,
+ "mass_g": 390.0,
+ "gt_fill": 0.3416752926107803,
+ "extent_cm": [
+  15.7,
+  14.8,
+  5.3
+ ],
+ "extent_cm_asset": [
+  15.7,
+  5.3,
+  14.8
+ ],
+ "scan": {
+  "source": "id-62-lasagna-390g",
+  "dist_m": 0.35,
+  "n_orbit": 24,
+  "depth_noise_m": 0.002,
+  "rgb_width": 960,
+  "pose_noise_mm": 0.0,
+  "pose_noise_deg": 0.0,
+  "up_axis": "y"
+ }
+}
