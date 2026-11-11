@@ -1,0 +1,6 @@
+mf3d /home/cpsc4900_njl36/project_cpsc4900/cpsc4900_njl36/resume_carve/out/keys_mf3d_heldout.txt
+mf3d: n=63 (errors 0) median APE off 4.860 on 4.860; max |V_on - V_off| 0.000000 mL; items with added>0: 0; scans with APE changed: 0
+mf3d /home/cpsc4900_njl36/project_cpsc4900/cpsc4900_njl36/resume_carve/out/keys_mf3d.txt
+mf3d: n=125 (errors 0) median APE off 4.073 on 4.073; max |V_on - V_off| 0.000000 mL; items with added>0: 0; scans with APE changed: 0
+nv 
+nv: n=99 (errors 0) median APE off 4.385 on 4.385; max |V_on - V_off| 0.000000 mL; items with added>0: 0; scans with APE changed: 0

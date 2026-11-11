@@ -531,7 +531,7 @@ def make_owner(pts: np.ndarray, labels: np.ndarray):
 
 def carve_item_volume(item_pts: np.ndarray, plane: Plane, views, owner=None, item_id: int | None = None,
                       vox: float = 0.002, margin: float = 0.002, min_votes: int | None = None,
-                      cap_to_surface: bool = True, vote_frac: float | None = None) -> tuple[float, dict]:
+                      cap_to_surface: bool = True, vote_frac: float | None = None, interface: bool = False) -> tuple[float, dict]:
     """Carved (solid) volume in mL of one item resting on `plane`.
 
     Candidate voxels (`vox` grid in the plane basis, centres above the plane) are the columns under the item's
@@ -565,14 +565,127 @@ def carve_item_volume(item_pts: np.ndarray, plane: Plane, views, owner=None, ite
         np.fmax.at(top, (c[:, 0], c[:, 1]), h)
         top = _fill_nan_inside_footprint(top)
         top = np.where(np.isnan(top), np.nanmedian(top), top)
-        X = X[hs[None, :] <= top[ii, jj][:, None]]
+        cand = hs[None, :] <= top[ii, jj][:, None]
+        X = X[cand]
+    else:
+        cand = np.ones((len(ii), len(hs)), bool)
     vf = CARVE_VOTE_FRAC if vote_frac is None else vote_frac
-    keep = carve_survivors(X.reshape(-1, 3), views, margin=margin, min_votes=max(CARVE_MIN_VOTES if min_votes is None else min_votes, int(np.ceil(vf * len(views)))))
+    mv = max(CARVE_MIN_VOTES if min_votes is None else min_votes, int(np.ceil(vf * len(views))))
+    keep = carve_survivors(X.reshape(-1, 3), views, margin=margin, min_votes=mv)
     X = X.reshape(-1, 3)
+    keep0 = keep.copy()
     if owner is not None and item_id is not None and keep.any():
         _, nn = owner[0].query(X[keep])
         keep[np.nonzero(keep)[0][owner[1][nn] != item_id]] = False
-    return float(keep.sum() * vox ** 3 * M3_TO_CM3), {"carve_voxels": int(keep.sum()), "carve_candidates": len(X)}
+    info = {"carve_voxels": int(keep.sum()), "carve_candidates": len(X), "min_votes": mv}
+    if interface and keep.any():
+        info["interface"] = carve_interface(keep, keep0, cand, occ.shape, ii, jj, len(hs), uv0, plane, vox)
+    return float(keep.sum() * vox ** 3 * M3_TO_CM3), info
+
+
+def carve_interface(keep, keep0, cand, shape2, ii, jj, nh, uv0, plane: Plane, vox: float, max_faces: int = 600) -> dict:
+    """Where the carve cut the hull: area (m2) of the survivor/carved boundary of `carve_item_volume`, plus a deterministic
+    sample (<= max_faces) of face positions and outward unit normals (world frame).
+
+    `keep` = final survivors (flat over the candidates `cand`, a (len(ii), nh) mask of the dense grid), `keep0` = survivors
+    before the owner filter (a voxel the owner filter removed is a neighbour's, not a carve cut). A face is a survivor voxel
+    side whose neighbour is a candidate that a camera carved. Normals come from the gradient of the Gaussian-smoothed
+    survivor grid; every staircase face of normal n stands for 1 / (|nx| + |ny| + |nz|) of its area."""
+    from scipy import ndimage
+    S = np.zeros(tuple(shape2) + (nh,), bool)
+    Cv = np.zeros_like(S)
+    sub = np.zeros((len(ii), nh), bool)
+    sub[cand] = keep
+    S[ii, jj] = sub
+    sub = np.zeros((len(ii), nh), bool)
+    sub[cand] = ~keep0
+    Cv[ii, jj] = sub
+    g = np.stack(np.gradient(ndimage.gaussian_filter(S.astype(np.float32), 1.0)), -1)
+    u, v = plane.basis()
+    axes = np.stack([u, v, plane.normal])
+    pos, nrm, w = [], [], []
+    for ax in range(3):
+        for sgn in (1, -1):
+            nb = np.zeros_like(Cv)
+            sl_dst = [slice(None)] * 3
+            sl_src = [slice(None)] * 3
+            sl_dst[ax], sl_src[ax] = (slice(0, -1), slice(1, None)) if sgn == 1 else (slice(1, None), slice(0, -1))
+            nb[tuple(sl_dst)] = Cv[tuple(sl_src)]
+            idx = np.argwhere(S & nb)
+            if len(idx) == 0:
+                continue
+            n = -g[tuple(idx.T)]
+            n /= np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-9)
+            c = (idx + 0.5) * vox
+            c[:, :2] += uv0
+            c[:, ax] += 0.5 * sgn * vox
+            pos.append(c[:, 0:1] * u + c[:, 1:2] * v + (c[:, 2:3] - plane.d) * plane.normal)
+            nrm.append(n @ axes)
+            w.append(1.0 / np.maximum(np.abs(n).sum(1), 1.0))
+    if not pos:
+        return {"area_m2": 0.0, "n_faces": 0, "pos": np.zeros((0, 3)), "nrm": np.zeros((0, 3)), "w": np.zeros(0)}
+    pos, nrm, w = np.concatenate(pos), np.concatenate(nrm), np.concatenate(w)
+    k = max(1, -(-len(w) // max_faces))
+    return {"area_m2": float(w.sum() * vox * vox), "n_faces": int(len(w)), "pos": pos[::k], "nrm": nrm[::k], "w": w[::k]}
+
+
+def hull_shell_offset(cosines: np.ndarray, sigma, margin: float, min_votes: int, n_x: int = 160) -> np.ndarray:
+    """Expected net outward offset (m) of a carved hull from the true surface, per surface patch (derived, no fitted constant).
+
+    cosines (F, V): cos of the angle between the patch's outward normal and the direction to each of the V cameras (<= 0: that
+    camera does not see the patch). A voxel at signed normal distance x (+ outside) lies x / c in front of / behind the surface
+    along the ray of a camera with cosine c, and that camera carves it when x / c > margin - n, n ~ N(0, sigma^2) its depth
+    noise at the surface: probability p = Phi((x / c - margin) / sigma). `sigma` is a scalar or an (F, V) array (per face and
+    camera, see `carve_shell_model_ml`: depth noise plus the pixel-sampling spread). Cameras vote independently and the voxel
+    is removed at `min_votes` votes, so P_keep(x) = P(votes < min_votes) (Poisson-binomial). The net offset is
+    t = integral of (P_keep(x) - [x < 0]) dx: the margin shell outside (about margin x the min_votes-th smallest cosine in the
+    noise-free limit) minus the noise erosion inside. Patches seen by fewer than min_votes cameras are not carved at all (a
+    hidden-volume term, not a shell): nan. Noise is taken white and independent per view (real LiDAR noise is spatially
+    correlated)."""
+    from scipy.special import ndtr
+    F, V = cosines.shape
+    seen = cosines > 1e-3
+    c = np.where(seen, cosines, 1.0)
+    sig = np.broadcast_to(np.maximum(sigma, 1e-5), (F, V))
+    X = margin + 6 * float(sig[seen].max()) if seen.any() else margin
+    x = np.linspace(-X, X, n_x)
+    dp = np.zeros((F, min_votes, n_x))
+    dp[:, 0] = 1.0
+    for i in range(V):
+        p = ndtr((x[None, :] / c[:, i:i + 1] - margin) / sig[:, i:i + 1]) * seen[:, i:i + 1]
+        dp[:, 1:] = dp[:, 1:] * (1 - p[:, None]) + dp[:, :-1] * p[:, None]
+        dp[:, 0] *= (1 - p)
+    y = dp.sum(1) - (x < 0)[None, :]
+    t = ((y[:, 1:] + y[:, :-1]) * np.diff(x)[None, :]).sum(1) / 2          # trapezoid (np.trapz is gone in numpy 2)
+    t[seen.sum(1) < min_votes] = np.nan
+    return t
+
+
+def carve_shell_model_ml(carved_ml: float, iface: dict, views, sigma: float | None, margin_m: float, min_votes: int,
+                         scale: float = 1.0, pixel_spread: bool = True) -> float:
+    """Carved volume minus scale x (the carve boundary area x its expected margin-shell offset): the continuous replacement
+    for the constant shell + hard margin switch. `iface` is `carve_item_volume(..., interface=True)[1]["interface"]`; the offset per
+    face is `hull_shell_offset` for the cameras that see that face (poses from `views`). `pixel_spread`: the depth image is looked up at the
+    voxel's pixel centre, so on a surface seen at angle theta the depth is off by up to half a pixel x tan(theta) (uniform: variance
+    (rho tan theta)^2 / 12, rho = pixel size at the face); added to sigma^2 per camera. Never below half the carved volume; identity
+    without a boundary or a noise estimate."""
+    if carved_ml <= 0 or not iface or iface["n_faces"] == 0 or sigma is None or scale == 0:
+        return float(carved_ml)
+    cams = np.array([T[:3, 3] for _, T, _ in views])
+    d = cams[None, :, :] - iface["pos"][:, None, :]
+    dist = np.maximum(np.linalg.norm(d, axis=2), 1e-9)
+    cos = np.einsum("fvk,fk->fv", d, iface["nrm"]) / dist
+    sig = np.full(cos.shape, sigma)
+    if pixel_spread:
+        f = np.array([K[0, 0] for K, _, _ in views])
+        cc = np.clip(cos, 0.15, 1.0)
+        sig = np.sqrt(sigma ** 2 + (dist / f[None, :]) ** 2 * (1 - cc ** 2) / cc ** 2 / 12)
+    t = hull_shell_offset(cos, sig, margin_m, min_votes)
+    ok = np.isfinite(t)
+    if not ok.any():
+        return float(carved_ml)
+    t_bar = float(np.average(t[ok], weights=iface["w"][ok]))
+    return float(max(carved_ml - scale * t_bar * iface["area_m2"] * M3_TO_CM3, CARVE_SHELL_MIN_FRAC * carved_ml))
 
 
 def carved_mass_volume(carved_ml: float, kind: str) -> float:

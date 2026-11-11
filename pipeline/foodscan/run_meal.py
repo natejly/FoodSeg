@@ -34,7 +34,7 @@ from .labels import (CLUTTER, CONTAINER, DEFAULT_LINKED_WEIGHTING, estimate_norm
 from .loader import Scan
 from .density_table import estimate_mass
 from .segment import RELAX_THRESH
-from .volume import (Plane, carve_item_volume, carve_shell_corrected_ml, carve_plan, cluster_objects, crop_mesh_by_label, crop_mesh_to_points, depth_views,
+from .volume import (Plane, auto_carve, carve_item_volume, carve_shell_corrected_ml, carve_shell_model_ml, carve_plan, cluster_objects, crop_mesh_by_label, crop_mesh_to_points, depth_views,
                      fit_support_plane_info, item_volume_result, label_mesh_vertices, make_owner, mesh_prism_volume,
                      points_above_plane)
 
@@ -65,7 +65,9 @@ def _run(scan_dir: Path, container: Path | None = None, masks_dir: Path | None =
         carve_margin_k: float | None = None, carve_margin_floor_mm: float | None = None,
         carve_margin_mm: float | None = None, pose_correct: bool = False,
         carve_shell_mm: float | None = None, carve_margin_cap_mm: float | None = None,
-        carve_shell_taper_mm: float = 0.0, pose_refine: bool = False, pose_refine_kw: dict | None = None) -> dict:
+        carve_shell_taper_mm: float = 0.0, pose_refine: bool = False, pose_refine_kw: dict | None = None,
+        carve_view_stride: int = 2, carve_gate_centre: str = "all", carve_shell_model: bool = False,
+        carve_shell_model_scale: float = 1.0, amodal_fill: str | Path | None = None) -> dict:
     if mass_rule not in ("envelope", "legacy"):
         raise ValueError(f"mass_rule must be 'envelope' or 'legacy', got {mass_rule!r}")
     scan = Scan(scan_dir, poses=poses, depth=depth)
@@ -123,17 +125,39 @@ def _run(scan_dir: Path, container: Path | None = None, masks_dir: Path | None =
         raise ValueError(f"volume must be 'plane', 'carve' or 'auto', got {volume!r}")
     if volume == "carve" and support is not None:
         print("[run_meal] warning: --volume carve needs the plane support; this container run keeps plane closing")
-    carve_views, carve_margin_m = (depth_views(scan) if volume != "plane" and support is None else None), 0.002
+    if carve_gate_centre not in ("all", "food"):
+        raise ValueError(f"carve_gate_centre must be 'all' or 'food', got {carve_gate_centre!r}")
+    carve_views, carve_margin_m = (depth_views(scan, stride=carve_view_stride) if volume != "plane" and support is None else None), 0.002
+    carve_all = None          # every view, kept for the food-centred re-gate
     if carve_views is not None:   # margin = c x the scan's own depth noise; 'auto' falls back to plane closing (top1, few views)
         use, carve_margin_m, reg_info["carve"] = carve_plan(volume, carve_views, plane, above.mean(0) if len(above) else pts.mean(0),
                                                             carve_margin_k, carve_margin_floor_mm, carve_margin_mm, carve_margin_cap_mm)
-        carve_views = carve_views if use else None
+        carve_all, carve_views = carve_views, (carve_views if use else None)
     owner = None              # make_owner(cloud, labels) once labels exist
+
+    def regate(food_pts: np.ndarray) -> None:
+        """carve_gate_centre='food' (auto only): the azimuth gate is centred on the food points, not on every point above the
+        table (plate, clutter, room: 10 cm off the food on real scan 20261017_212836, which moved the gap across the limit)."""
+        nonlocal carve_views
+        if carve_gate_centre != "food" or carve_all is None or volume != "auto" or not len(food_pts):
+            return
+        sig = reg_info["carve"]["sigma_mm"]
+        use, why = auto_carve(carve_all, None if sig is None else sig / 1000, food_pts.mean(0), plane,
+                              **({"sigma_range": (0.0003, float("inf"))} if carve_margin_cap_mm is not None else {}))
+        reg_info["carve"].update(used=use, why=why, gate_centre="food")
+        carve_views = carve_all if use else None
+
+    carve_diag: list[dict] = []
 
     def carved(item_pts: np.ndarray, item_id: int | None = None) -> float | None:
         if carve_views is None:
             return None
-        v = carve_item_volume(item_pts, plane, carve_views, owner, item_id, margin=carve_margin_m)[0]
+        v, cinfo = carve_item_volume(item_pts, plane, carve_views, owner, item_id, margin=carve_margin_m, interface=carve_shell_model)
+        carve_diag.append({"carve_raw_ml": float(v), "carve_interface_cm2": cinfo.get("interface", {}).get("area_m2", 0.0) * 1e4})
+        if carve_shell_model:     # opt-in: derived continuous hull-offset correction instead of the constant shell + 4.5 mm switch
+            sg = reg_info["carve"]["sigma_mm"]
+            return carve_shell_model_ml(v, cinfo.get("interface"), carve_views, None if sg is None else sg / 1000, carve_margin_m,
+                                        cinfo["min_votes"], carve_shell_model_scale)
         return carve_shell_corrected_ml(v, carve_margin_m * 1e3, carve_shell_mm if carve_shell_mm is not None   # explicit override, else corrected poses: no shell
                                         else 0.0 if pose_info["mode"] == "feature" else None, carve_shell_taper_mm)
 
@@ -204,8 +228,13 @@ def _run(scan_dir: Path, container: Path | None = None, masks_dir: Path | None =
             meta = {**meta, **{k: {**meta.get(k, {}), "name": n} for k, n in merged_names.items() if n != "food"}}
             reg_info["merge"] = {"merged": {int(k): int(v) for k, v in merge_map.items()}, "items": len(merged_names)}
         vertex_labels = label_mesh_vertices(mesh, pts, labels, radius=crop_radius)
+        split = split_by_label(pts, labels)
+        if carve_gate_centre == "food" and carve_all is not None:
+            fp = [(support.points_above(p, min_height=0.001) if support else points_above_plane(p, plane, min_height=0.001)) for p in split.values()]
+            fp = [p for p in fp if len(p) >= min_item_points]
+            regate(np.concatenate(fp) if fp else np.zeros((0, 3)))
         owner = make_owner(pts, labels) if carve_views is not None else None
-        for lid, ipts in split_by_label(pts, labels).items():
+        for lid, ipts in split.items():
             # keep only the part of the item that is food (above the support)
             if support:
                 ipts = support.points_above(ipts, min_height=0.001)
@@ -226,6 +255,10 @@ def _run(scan_dir: Path, container: Path | None = None, masks_dir: Path | None =
                           **item_volume_result(vol, ipts, support or plane,
                                                meta.get(lid, {}).get("name", f"item_{lid}"),
                                                meta.get(lid, {}).get("kind"), carved_ml=carved(ipts, lid))})
+        if amodal_fill and items:   # opt-in learned hidden-volume add (foodscan.amodal_fill); the dish-height channel needs the lift's background labels
+            from .amodal_fill import apply_amodal_fill
+            lab_am = labels.copy(); bg = lift.lift_label >= 252; lab_am[bg] = lift.lift_label[bg]
+            reg_info["amodal_fill"] = apply_amodal_fill(items, pts, lab_am, plane, amodal_fill)
         if dropped:
             print(f"[run_meal] warning: dropped {len(dropped)} item(s) under {min_item_points} points: "
                   + ", ".join(f"{d['name']} ({d['n_points']})" for d in dropped))
@@ -236,12 +269,16 @@ def _run(scan_dir: Path, container: Path | None = None, masks_dir: Path | None =
         clusters = sorted(cluster_objects(above),
                           key=lambda c: np.linalg.norm(plane.project_2d(c).mean(0) - X))
         names = names or ["item_1"]
+        regate(np.concatenate(clusters[:len(names)]) if clusters[:len(names)] else np.zeros((0, 3)))
         for i, ipts in enumerate(clusters[:len(names)]):
             vol, crop = item_volume(ipts)
             items.append({"id": i + 1, "name": names[i], "n_points": int(len(ipts)),
                           "crop": crop["crop"], "crop_faces": crop["n_faces"], "crop_label_faces": None,
                           **item_volume_result(vol, ipts, support or plane, names[i], carved_ml=carved(ipts))})
 
+    if carve_diag and len(carve_diag) == len(items):
+        for it, dg in zip(items, carve_diag):
+            it.update(dg)
     for it in items:
         if it["volume_ml"] <= 0:  # mostly downward-facing triangles: overhang/clutter, not food on the support
             it["warning"] = "non-positive volume"
@@ -371,8 +408,17 @@ def main() -> None:
                     help="carve shell correction in mm for every pose mode; default: 0 if the pose correction was applied, else volume.CARVE_SHELL_MM")
     ap.add_argument("--carve-margin-cap-mm", type=float, default=None,
                     help="opt-in: cap the carve margin at this value and drop the auto gate's upper sigma limit (default off)")
+    ap.add_argument("--carve-all-views", action="store_true",
+                    help="opt-in: carve with every valid frame (stride 1) instead of every 2nd one (the default)")
+    ap.add_argument("--carve-gate-centre", default="all", choices=["all", "food"],
+                    help="--volume auto azimuth gate centre: all (default, mean of every point above the table) or food (the labelled food points)")
+    ap.add_argument("--carve-shell-model", action="store_true",
+                    help="opt-in: replace the constant carve shell and its 4.5 mm switch by the derived hull-offset model (volume.carve_shell_model_ml)")
+    ap.add_argument("--carve-shell-model-scale", type=float, default=1.0, help="multiplier on the model's correction (default 1 = no free constant)")
     ap.add_argument("--carve-shell-taper-mm", type=float, default=0.0,
                     help="opt-in: shell weight falls linearly over the 4.5 mm margin limit +- this width instead of a hard switch (default 0 = off)")
+    ap.add_argument("--amodal-fill", default=None, metavar="CKPT",
+                    help="opt-in: add learned hidden columns for items touching a neighbour (foodscan.amodal_fill, frozen U-Net checkpoint, needs torch; leaf/topping kinds skipped; default off)")
     ap.add_argument("--poses", default=None, choices=[None, "arkit", "odometry", "refined", "anchor"])
     ap.add_argument("--depth", default="depth", choices=["depth", "depth_hr"])
     ap.add_argument("--voxel", type=float, default=0.0015)
@@ -393,7 +439,9 @@ def main() -> None:
               carve_margin_k=args.carve_margin_k, carve_margin_floor_mm=args.carve_margin_floor_mm, carve_margin_mm=args.carve_margin_mm,
               pose_correct=args.pose_correct, carve_shell_mm=args.carve_shell_mm,
               carve_margin_cap_mm=args.carve_margin_cap_mm, carve_shell_taper_mm=args.carve_shell_taper_mm,
-              pose_refine=args.pose_refine, pose_refine_kw=json.loads(args.pose_refine_kw))
+              carve_view_stride=1 if args.carve_all_views else 2, carve_gate_centre=args.carve_gate_centre,
+              carve_shell_model=args.carve_shell_model, carve_shell_model_scale=args.carve_shell_model_scale,
+              pose_refine=args.pose_refine, pose_refine_kw=json.loads(args.pose_refine_kw), amodal_fill=args.amodal_fill)
     text = json.dumps(res, indent=1)
     print(text)
     if args.out:

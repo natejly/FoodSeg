@@ -198,7 +198,7 @@ def refine_arrays(views, P0, plane_n, plane_d, c0, holdout=0.25, key=0, min_gain
     return P0, info
 
 
-def pose_refine(scan, max_views: int = 36, up_hint=(0.0, 1.0, 0.0), stride: int = 4, win: int = 9, raw: bool = False, max_depth: float = 0.8, min_conf: int = 1, **kw):
+def pose_refine(scan, max_views: int = 36, up_hint=(0.0, 1.0, 0.0), stride: int = 4, win: int = 9, raw: bool = False, max_depth: float = 0.8, min_conf: int = 1, stages=None, **kw):
     """Scan-level wrapper: evenly subsample to `max_views` frames, refine, propagate the world-frame delta of the nearest subset view to the
     rest. Returns ({frame.index: T_cw}, info)."""
     t0 = time.time()
@@ -220,7 +220,15 @@ def pose_refine(scan, max_views: int = 36, up_hint=(0.0, 1.0, 0.0), stride: int 
     hgt = pool @ nrm + d
     ob = pool[hgt > 0.004]
     c0 = ob.mean(0) if len(ob) > 200 else pool.mean(0)
-    Q, info = refine_arrays(views, P0, nrm, d, c0, key=zlib.crc32(str(nfr).encode()), **kw)
+    key = zlib.crc32(str(nfr).encode())
+    Q, info = refine_arrays(views, P0, nrm, d, c0, key=key, **kw)
+    for st in (stages or []):      # optional further passes (e.g. finer points) from the previous result; each has its own self-check
+        st = dict(st)
+        v2 = _prepare([frames[i] for i in sel], None, st.pop("stride", stride), max_depth, min_conf, st.pop("win", win), st.pop("raw", raw))
+        Q2, i2 = refine_arrays(v2, Q, nrm, d, c0, key=key, **st)
+        info.setdefault("stages", []).append(i2)
+        if i2["mode"] == "refine":
+            Q, info["mode"] = Q2, "refine"
     info.update(view_step=step, total_s=time.time() - t0)
     if info["mode"] != "refine":
         return orig, info

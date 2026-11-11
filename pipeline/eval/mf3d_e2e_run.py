@@ -117,6 +117,10 @@ def main() -> None:
     ap.add_argument("--carve-shell-mm", type=float, default=None, help="run_meal carve_shell_mm (shell for every pose mode; default: 0 if pose-correct applied else 0.7)")
     ap.add_argument("--carve-margin-cap-mm", type=float, default=None, help="run_meal opt-in margin cap (default off)")
     ap.add_argument("--carve-shell-taper-mm", type=float, default=0.0, help="run_meal opt-in shell taper (default off)")
+    ap.add_argument("--carve-all-views", action="store_true", help="run_meal opt-in: carve with every valid frame (stride 1)")
+    ap.add_argument("--carve-gate-centre", default="all", choices=["all", "food"], help="run_meal auto-gate azimuth centre (default all)")
+    ap.add_argument("--carve-shell-model", action="store_true", help="run_meal opt-in derived hull-offset correction (replaces the constant shell)")
+    ap.add_argument("--carve-shell-model-scale", type=float, default=1.0)
     ap.add_argument("--poses", default="arkit", help="mode A: run_meal poses= (default arkit)")
     args = ap.parse_args()
     global POSES
@@ -139,6 +143,13 @@ def main() -> None:
         carve["carve_margin_cap_mm"] = args.carve_margin_cap_mm
     if args.carve_shell_taper_mm:
         carve["carve_shell_taper_mm"] = args.carve_shell_taper_mm
+    if args.carve_all_views:
+        carve["carve_view_stride"] = 1
+    if args.carve_gate_centre != "all":
+        carve["carve_gate_centre"] = args.carve_gate_centre
+    if args.carve_shell_model:
+        carve["carve_shell_model"] = True
+        carve["carve_shell_model_scale"] = args.carve_shell_model_scale
     keys = sorted(p.parent.name for p in (args.scans / "orbit").glob("*/gt.json"))
     if args.keys:
         keys = [k for k in keys if k in args.keys.split(",")]
