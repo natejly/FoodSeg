@@ -21,7 +21,8 @@ from eval import errbudget_real_run as R
 
 GT = {"kiwi": 90.5, "sweet potato": 252.0}
 REFINE = {"pose_refine": True, "pose_refine_kw": {"use_masks": True, "raw": True, "stride": 2, "win": 5, "w_sil": 1, "w_obj": 1.0, "rule": "object"}}
-CARVE = {"default": {}, "C": {"carve_shell_model": True}, "AC": {"carve_view_stride": 1, "carve_shell_model": True}}
+L = {"carve_legacy": True}   # pinned: these tables predate the carve-stack default change
+CARVE = {"default": {**L}, "C": {**L, "carve_shell_model": True}, "AC": {**L, "carve_view_stride": 1, "carve_shell_model": True}}
 for a, base in (("AC", CARVE["AC"]), ("C", CARVE["C"])):
     for p, k in (("d", "dump"), ("g", "geom"), ("f", "frac"), ("r", "reg")):
         CARVE[p + a] = {**base, "carve_hidden_model": k}
@@ -70,7 +71,7 @@ def edge_diag(scan: str) -> dict:
     from foodscan.volume import Plane
 
     R.PLANE["dz"] = 0.0
-    r = R.RM._run(R.scan_dir_for(scan, 0), nutrition=False)
+    r = R.RM._run(R.scan_dir_for(scan, 0), nutrition=False, carve_legacy=True)
     pl = Plane(np.array(r["plane_normal"]), float(r["support"]["plane"]["fit_d"]))
     sc = Scan(R.scan_dir_for(scan, 0), poses="arkit")
     ring = {k: [] for k in range(1, 9)}

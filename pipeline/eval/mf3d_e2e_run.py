@@ -83,7 +83,7 @@ def one(mode: str, scan: Path, res: Path, variant: str, key: str, gt: dict, volu
             out["vlm_empty"] = not names
             if not reuse:      # reuse: the view already holds the masks of a finished B run (no SAM 3)
                 shutil.rmtree(scan / "masks", ignore_errors=True)
-            r = run(scan, names=names, segment=not reuse, nutrition=False, poses="arkit", volume=volume)
+            r = run(scan, names=names, segment=not reuse, nutrition=False, poses="arkit", volume=volume, carve_legacy=carve.get("carve_legacy", False))
             out.update(prompts=names, **mask_iou(scan))
             shutil.rmtree(scan / "masks" / "raw", ignore_errors=True)
         out["result"] = r
@@ -104,7 +104,8 @@ def main() -> None:
     ap.add_argument("--carve-margin-k", type=float, default=None)
     ap.add_argument("--carve-margin-floor-mm", type=float, default=None)
     ap.add_argument("--carve-margin-mm", type=float, default=None)
-    ap.add_argument("--carve-legacy", action="store_true", help="vote_frac 0 (min_votes 1: the pre-adaptive carving)")
+    ap.add_argument("--carve-prevote", action="store_true", help="vote_frac 0 (min_votes 1: the pre-adaptive carving); was --carve-legacy before the carve-stack default change")
+    ap.add_argument("--carve-legacy", action="store_true", help="run_meal carve_legacy: stride 2 + constant shell + no hidden model (the pre-2026-11 default; new default = all views + shell model + hidden frac)")
     ap.add_argument("--view-root", type=Path, default=None, help="run on symlink views of the scans under this root (own masks/, lift.npz)")
     ap.add_argument("--reuse-masks", type=Path, default=None, help="B only, needs --view-root: copy masks/ from this view root (a finished B run) and skip SAM 3")
     ap.add_argument("--names-from", type=Path, default=None, help="B only: RES dir whose names/ holds the VLM names (default: res)")
@@ -121,15 +122,17 @@ def main() -> None:
     ap.add_argument("--carve-gate-centre", default="food", choices=["all", "food"], help="run_meal auto-gate azimuth centre (default food; all = the pre-fix behaviour)")
     ap.add_argument("--carve-shell-model", action="store_true", help="run_meal opt-in derived hull-offset correction (replaces the constant shell)")
     ap.add_argument("--carve-shell-model-scale", type=float, default=1.0)
-    ap.add_argument("--carve-hidden-model", default=None, choices=["dump", "geom", "frac", "reg"], help="run_meal opt-in hull-excess estimate (needs --carve-shell-model)")
+    ap.add_argument("--carve-hidden-model", default=None, choices=["dump", "geom", "frac", "reg", "none"], help="run_meal hull-excess estimate (default frac unless --carve-legacy; none = off)")
     ap.add_argument("--poses", default="arkit", help="mode A: run_meal poses= (default arkit)")
     args = ap.parse_args()
     global POSES
     POSES = args.poses
+    if args.shell_mm is not None and not args.carve_legacy:
+        ap.error("--shell-mm overrides the constant shell, which only the --carve-legacy stack uses")
     if args.shell_mm is not None:
         from foodscan import volume as V
         V.CARVE_SHELL_MM = args.shell_mm
-    if args.carve_legacy:
+    if args.carve_prevote:
         from foodscan import volume as V
         V.CARVE_VOTE_FRAC, V.CARVE_MIN_VOTES = 0.0, 1
     carve = {k: getattr(args, k) for k in ("carve_margin_k", "carve_margin_floor_mm", "carve_margin_mm")}
@@ -146,12 +149,14 @@ def main() -> None:
         carve["carve_shell_taper_mm"] = args.carve_shell_taper_mm
     if args.carve_all_views:
         carve["carve_view_stride"] = 1
+    if args.carve_legacy:
+        carve["carve_legacy"] = True
     carve["carve_gate_centre"] = args.carve_gate_centre
     if args.carve_hidden_model:
         carve["carve_hidden_model"] = args.carve_hidden_model
     if args.carve_shell_model:
         carve["carve_shell_model"] = True
-        carve["carve_shell_model_scale"] = args.carve_shell_model_scale
+    carve["carve_shell_model_scale"] = args.carve_shell_model_scale
     keys = sorted(p.parent.name for p in (args.scans / "orbit").glob("*/gt.json"))
     if args.keys:
         keys = [k for k in keys if k in args.keys.split(",")]

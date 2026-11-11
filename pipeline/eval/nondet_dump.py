@@ -75,7 +75,7 @@ def run_dump(scan: Path, out: Path) -> dict:
 
     rm.carve_item_volume = civ
     try:
-        res = rm.run(view, masks_dir=view / "gt/masks", names=[oracle_name(gt)], nutrition=False, poses="arkit", volume="auto")
+        res = rm.run(view, masks_dir=view / "gt/masks", names=[oracle_name(gt)], nutrition=False, poses="arkit", volume="auto", carve_legacy=True)
     finally:
         rm.fuse, rm.fit_support_plane_info, rm.carve_plan, rm.lift_for_meal, V.carve_survivors = f0, p0, c0, l0, s0
         rm.carve_item_volume = c1

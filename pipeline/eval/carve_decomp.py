@@ -123,7 +123,7 @@ def one(mesh, key, scan_dir, work, gt):
         return r
     RM.carve_item_volume = wrap
     try:
-        res = RM.run(view, masks_dir=view / "gt/masks", names=[oracle_name(gt)], nutrition=False, poses="arkit", volume="auto")
+        res = RM.run(view, masks_dir=view / "gt/masks", names=[oracle_name(gt)], nutrition=False, poses="arkit", volume="auto", carve_legacy=True)
     finally:
         RM.carve_item_volume = orig
     ip, plane, views2, owner, iid, kw, v4 = cap["c"]

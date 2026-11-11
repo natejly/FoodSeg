@@ -45,7 +45,7 @@ def main() -> None:
         gt = json.loads((scan / "gt.json").read_text())
         calls.clear()
         try:
-            r = RM.run(scan, masks_dir=scan / "gt/masks", names=[oracle_name(gt)], nutrition=False, poses="arkit", volume="carve")
+            r = RM.run(scan, masks_dir=scan / "gt/masks", names=[oracle_name(gt)], nutrition=False, poses="arkit", volume="carve", carve_legacy=True)
             out = {"key": key, "variant": variant, "envelope": [i["volume_envelope_ml"] for i in r["items"]],
                    "carved": {k: [c[k] for c in calls] for k in (calls[0] if calls else {})}}
         except Exception as e:  # noqa: BLE001

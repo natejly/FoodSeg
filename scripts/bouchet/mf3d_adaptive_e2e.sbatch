@@ -19,7 +19,7 @@ for cond in ${CONDS:-s1 s2 s3 s4 ipad}; do
   for cfg in plane fixed auto; do
     case $cfg in
       plane) a="--volume plane";;
-      fixed) a="--volume carve --carve-margin-mm 2 --carve-legacy";;
+      fixed) a="--volume carve --carve-margin-mm 2 --carve-prevote --carve-legacy";;
       auto)  a="--volume auto";;
     esac
     python -u -m eval.mf3d_e2e_run $S/$cond $O/$cond/$cfg A $a --shard ${SLURM_ARRAY_TASK_ID:-0} --nshards ${NSHARDS:-1}

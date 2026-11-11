@@ -26,5 +26,6 @@ case ${VAR:?} in
   AC) F="--carve-all-views --carve-shell-model";;
   ABC) F="--carve-all-views --carve-gate-centre food --carve-shell-model";;
 esac
+F="--carve-legacy $F"   # pinned: VAR names are relative to the pre-2026-11 default
 O=$ROOT/out/$SET/$VAR
 python -u -m eval.mf3d_e2e_run $SC $O A --variants orbit --volume auto $F --view-root $ROOT/out/$SET/views_$VAR --shard $T --nshards $N

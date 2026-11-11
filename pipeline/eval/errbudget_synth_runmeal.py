@@ -49,7 +49,7 @@ def run_scene(sd: Path, root: Path, mode: str) -> None:
         t = ContainerTemplate.from_points(c, plane, name=g["container"]["kind"])
         tmpl = cl / "container_template.npz"
         t.save(tmpl)
-    res = run(cl, container=tmpl, masks_dir=cl / "masks", nutrition=False, poses="arkit", volume="auto")
+    res = run(cl, container=tmpl, masks_dir=cl / "masks", nutrition=False, poses="arkit", volume="auto", carve_legacy=True)
     (cl / "result.json").write_text(json.dumps(res, indent=1, default=float))
 
 

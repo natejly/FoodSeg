@@ -66,9 +66,17 @@ def _run(scan_dir: Path, container: Path | None = None, masks_dir: Path | None =
         carve_margin_mm: float | None = None, pose_correct: bool = False,
         carve_shell_mm: float | None = None, carve_margin_cap_mm: float | None = None,
         carve_shell_taper_mm: float = 0.0, pose_refine: bool = False, pose_refine_kw: dict | None = None,
-        carve_view_stride: int = 2, carve_gate_centre: str = "food", carve_shell_model: bool = False,
+        carve_view_stride: int | None = None, carve_gate_centre: str = "food", carve_shell_model: bool | None = None,
         carve_shell_model_scale: float = 1.0, amodal_fill: str | Path | None = None,
-        carve_hidden_model: str | None = None) -> dict:
+        carve_hidden_model: str | None = None, carve_legacy: bool = False) -> dict:
+    # Carve stack default (results/error_budget/VERIFY.md): every view + derived shell model + hidden-volume 'frac'. carve_legacy=True is the
+    # old default (stride 2, constant CARVE_SHELL_MM shell, no hidden model); an explicitly passed value always overrides either default
+    # (carve_hidden_model="none" = no hidden model on the new stack).
+    carve_view_stride = carve_view_stride if carve_view_stride is not None else 2 if carve_legacy else 1
+    carve_shell_model = carve_shell_model if carve_shell_model is not None else not carve_legacy
+    carve_hidden_model = None if carve_hidden_model == "none" else carve_hidden_model if carve_hidden_model else None if carve_legacy or not carve_shell_model else "frac"
+    if carve_shell_model and (carve_shell_mm is not None or carve_shell_taper_mm):
+        raise ValueError("carve_shell_mm / carve_shell_taper_mm are constant-shell options: pass carve_legacy=True (or carve_shell_model=False)")
     if mass_rule not in ("envelope", "legacy"):
         raise ValueError(f"mass_rule must be 'envelope' or 'legacy', got {mass_rule!r}")
     scan = Scan(scan_dir, poses=poses, depth=depth)
@@ -424,18 +432,20 @@ def main() -> None:
                     help="carve shell correction in mm for every pose mode; default: 0 if the pose correction was applied, else volume.CARVE_SHELL_MM")
     ap.add_argument("--carve-margin-cap-mm", type=float, default=None,
                     help="opt-in: cap the carve margin at this value and drop the auto gate's upper sigma limit (default off)")
-    ap.add_argument("--carve-all-views", action="store_true",
-                    help="opt-in: carve with every valid frame (stride 1) instead of every 2nd one (the default)")
+    ap.add_argument("--carve-legacy", action="store_true",
+                    help="the pre-2026-11 carve default: every 2nd view, constant carve shell (volume.CARVE_SHELL_MM), no hidden-volume model. "
+                         "Default stack: all views + --carve-shell-model + --carve-hidden-model frac (an explicit flag still overrides)")
+    ap.add_argument("--carve-all-views", action="store_true", help="carve with every valid frame (stride 1; the default unless --carve-legacy)")
     ap.add_argument("--carve-gate-centre", default="food", choices=["all", "food"],
                     help="--volume auto azimuth gate centre: food (default; the labelled food points) or all (the old behaviour: mean of every point above the "
                          "table, which sits 10 cm off the food on real scan 20261017_212836). Identical volumes on MF3D / NV-3D (results/error_budget/CARVE_FIXES.md)")
-    ap.add_argument("--carve-shell-model", action="store_true",
-                    help="opt-in: replace the constant carve shell and its 4.5 mm switch by the derived hull-offset model (volume.carve_shell_model_ml)")
+    ap.add_argument("--carve-shell-model", action="store_true", default=None,
+                    help="(default on unless --carve-legacy) replace the constant carve shell and its 4.5 mm switch by the derived hull-offset model (volume.carve_shell_model_ml)")
     ap.add_argument("--carve-shell-model-scale", type=float, default=1.0, help="multiplier on the model's correction (default 1 = no free constant)")
     ap.add_argument("--carve-shell-taper-mm", type=float, default=0.0,
                     help="opt-in: shell weight falls linearly over the 4.5 mm margin limit +- this width instead of a hard switch (default 0 = off)")
-    ap.add_argument("--carve-hidden-model", default=None, choices=["dump", "geom", "frac", "reg"],
-                    help="opt-in (needs --carve-shell-model): subtract an estimate of the visual hull's unobservable excess (foodscan/hull_excess.py); dump = record features only")
+    ap.add_argument("--carve-hidden-model", default=None, choices=["dump", "geom", "frac", "reg", "none"],
+                    help="(default frac unless --carve-legacy; none = off; needs the shell model): subtract an estimate of the visual hull's unobservable excess (foodscan/hull_excess.py); dump = record features only")
     ap.add_argument("--amodal-fill", default=None, metavar="CKPT",
                     help="opt-in: add learned hidden columns for items touching a neighbour (foodscan.amodal_fill, frozen U-Net checkpoint, needs torch; leaf/topping kinds skipped; default off)")
     ap.add_argument("--poses", default=None, choices=[None, "arkit", "odometry", "refined", "anchor"])
@@ -458,7 +468,7 @@ def main() -> None:
               carve_margin_k=args.carve_margin_k, carve_margin_floor_mm=args.carve_margin_floor_mm, carve_margin_mm=args.carve_margin_mm,
               pose_correct=args.pose_correct, carve_shell_mm=args.carve_shell_mm,
               carve_margin_cap_mm=args.carve_margin_cap_mm, carve_shell_taper_mm=args.carve_shell_taper_mm,
-              carve_view_stride=1 if args.carve_all_views else 2, carve_gate_centre=args.carve_gate_centre,
+              carve_view_stride=1 if args.carve_all_views else None, carve_legacy=args.carve_legacy, carve_gate_centre=args.carve_gate_centre,
               carve_shell_model=args.carve_shell_model, carve_shell_model_scale=args.carve_shell_model_scale,
               pose_refine=args.pose_refine, pose_refine_kw=json.loads(args.pose_refine_kw), amodal_fill=args.amodal_fill,
               carve_hidden_model=args.carve_hidden_model)

@@ -100,7 +100,7 @@ def one(key, mesh, name, true_ml, out: Path, seed: int, extra: dict, texture=Non
             shutil.rmtree(tmp / "top1", ignore_errors=True)
             for cfg, kw in [("auto", dict(volume="auto")), ("plane", dict(volume="plane"))] + \
                            [(f"carve{m:g}", dict(volume="carve", carve_margin_mm=m, carve_shell_mm=0.0)) for m in MARGINS_MM]:
-                r = run(sc, masks_dir=sc / "gt/masks", names=[name], nutrition=False, poses="arkit", **kw)
+                r = run(sc, masks_dir=sc / "gt/masks", names=[name], nutrition=False, poses="arkit", carve_legacy=True, **kw)
                 it = r["items"][0] if r.get("items") else {}
                 res[cfg] = {"vol": r["totals"]["volume_ml"] if "totals" in r else None, "env": it.get("volume_envelope_ml"),
                             "carved": it.get("volume_carved_ml"), "area_eq": None, "n_items": len(r.get("items", [])),

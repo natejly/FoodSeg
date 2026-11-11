@@ -24,10 +24,10 @@ import open3d as o3d
 from eval.errbudget_floor_render import analytic_shapes, place, tess_volume_ml
 
 FAMILIES = ["ellipsoid", "loaf", "dome", "frustum", "mushroom", "roundcyl", "bun"]
-VARIANTS = {"default": {}}
+VARIANTS = {"default": {"carve_legacy": True}}   # pinned: predates the carve-stack default change
 _B = {"A": {"carve_view_stride": 1}, "C": {"carve_shell_model": True}}
 for tag in ("AC", "C"):
-    base = {k: v for ch in tag for k, v in _B[ch].items()}
+    base = {"carve_legacy": True, **{k: v for ch in tag for k, v in _B[ch].items()}}
     VARIANTS[tag] = base
     VARIANTS["d" + tag] = {**base, "carve_hidden_model": "dump"}
     for p, kind in (("g", "geom"), ("f", "frac"), ("r", "reg")):

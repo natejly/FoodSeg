@@ -41,7 +41,7 @@ def sweep(scan: Path, out: Path) -> dict:
 
     rm.carve_plan, rm.carve_item_volume = plan, civ
     try:
-        res = rm.run(view, masks_dir=view / "gt/masks", names=[oracle_name(gt)], nutrition=False, poses="arkit", volume="auto")
+        res = rm.run(view, masks_dir=view / "gt/masks", names=[oracle_name(gt)], nutrition=False, poses="arkit", volume="auto", carve_legacy=True)
     finally:
         rm.carve_plan, rm.carve_item_volume = c0, c1
     rec["envelope_ml"] = res["items"][0]["volume_envelope_ml"]; rec["volume_ml"] = res["totals"]["volume_ml"]

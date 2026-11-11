@@ -93,7 +93,7 @@ def scan_dir_for(scan: str, mask_px: int) -> Path:
 
 def run_one(scan, mask_px=0, dz=0.0, plane_kw=None, **kw):
     PLANE["dz"], PLANE["kw"] = dz, plane_kw or {}
-    r = RM._run(scan_dir_for(scan, mask_px), nutrition=False, **kw)
+    r = RM._run(scan_dir_for(scan, mask_px), nutrition=False, carve_legacy=True, **kw)
     sup = r["support"]
     return {"items": {str(i["id"]): {"vol": i["volume_ml"], "env": i["volume_envelope_ml"], "carved": i.get("volume_carved_ml"),
                                      "h_mm": i["height_mm"], "fp_cm2": i["footprint_cm2"], "npts": i["n_points"]} for i in r["items"]},

@@ -124,7 +124,7 @@ def test_carve_shell_override():
             pcm.pose_correct = lambda sc, **k: ({f.index: f.T_cw for f in sc.frames}, {"mode": "feature"})
             for pc, shell, want in ((False, None, None), (False, 0.0, 0.0), (True, None, 0.0), (True, 0.7, 0.7)):
                 seen.clear()
-                rm.run(scan, names=["box"], nutrition=False, poses="arkit", volume="carve", pose_correct=pc, carve_shell_mm=shell)
+                rm.run(scan, names=["box"], nutrition=False, poses="arkit", volume="carve", pose_correct=pc, carve_shell_mm=shell, carve_legacy=True)
                 assert seen and set(seen) == {want}, (pc, shell, want, seen)
     finally:
         rm.carve_shell_corrected_ml, pcm.pose_correct = save_c, save_p

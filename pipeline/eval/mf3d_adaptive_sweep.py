@@ -85,7 +85,7 @@ def main() -> None:
         calls.clear()
         cap.clear()
         try:
-            r = RM.run(scan, masks_dir=scan / "gt/masks", names=[oracle_name(gt)], nutrition=False, poses="arkit", volume="carve")
+            r = RM.run(scan, masks_dir=scan / "gt/masks", names=[oracle_name(gt)], nutrition=False, poses="arkit", volume="carve", carve_legacy=True)
             out = {"key": key, "cond": cond, "sigma_mm": cap.get("sigma_mm"), "sigma_cloud_mm": cap.get("sigma_cloud_mm"),
                    "envelope": [it["volume_envelope_ml"] for it in r["items"]],
                    "carved": {k: [c["row"][k] for c in calls] for k in (calls[0]["row"] if calls else {})},

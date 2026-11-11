@@ -10,9 +10,33 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 
 def test_defaults_unchanged():
+    """Carve-stack default = all views + shell model + hidden 'frac' (resolved inside _run from None); carve_legacy is off by default."""
     import foodscan.run_meal as rm
     p = inspect.signature(rm._run).parameters
-    assert (p["carve_view_stride"].default, p["carve_gate_centre"].default, p["carve_shell_model"].default) == (2, "food", False)
+    assert (p["carve_view_stride"].default, p["carve_gate_centre"].default, p["carve_shell_model"].default, p["carve_hidden_model"].default,
+            p["carve_legacy"].default) == (None, "food", None, None, False)
+
+
+def test_default_equals_explicit_flags_and_legacy_differs():
+    """run(volume='auto') with no carve kwargs == explicit stride 1 + shell model + frac; carve_legacy == explicit stride 2 + constant shell, no hidden model."""
+    import open3d as o3d
+    import foodscan.run_meal as rm
+    from eval.mf3d_to_scan import render_scan
+    box = o3d.geometry.TriangleMesh.create_box(0.06, 0.05, 0.04).translate([-0.03, -0.025, 0])
+    box.compute_vertex_normals()
+    with tempfile.TemporaryDirectory() as d:
+        render_scan(box, Path(d), "box", {}, "box", np.random.default_rng(0), rgb_w=320, depth_noise=0.002)
+        scan = Path(d) / "orbit" / "box"
+        kw = dict(names=["box"], nutrition=False, poses="arkit", volume="auto")
+        vol = lambda **k: rm.run(scan, **kw, **k)["totals"]["volume_ml"]  # noqa: E731
+        default = vol()
+        assert default == vol(carve_view_stride=1, carve_shell_model=True, carve_hidden_model="frac")
+        legacy = vol(carve_legacy=True)
+        assert legacy == vol(carve_view_stride=2, carve_shell_model=False, carve_hidden_model="none")
+        assert legacy != default
+    import pytest
+    with pytest.raises(ValueError):
+        rm._run(Path("/nonexistent"), carve_shell_mm=0.5)       # constant-shell option on the new stack fails loudly (before reading the scan)
 
 
 def test_hull_offset_limits():
@@ -57,9 +81,9 @@ def test_food_centred_gate():
         with tempfile.TemporaryDirectory() as d:
             render_scan(box, Path(d), "box", {}, "box", np.random.default_rng(0), rgb_w=320, depth_noise=0.002)
             scan = Path(d) / "orbit" / "box"
-            r0 = rm.run(scan, names=["box"], nutrition=False, poses="arkit", volume="auto", carve_gate_centre="all")
+            r0 = rm.run(scan, names=["box"], nutrition=False, poses="arkit", volume="auto", carve_gate_centre="all", carve_legacy=True)
             assert not centres and "gate_centre" not in r0["support"]["carve"]      # old behaviour: run_meal does not re-gate
-            r1 = rm.run(scan, names=["box"], nutrition=False, poses="arkit", volume="auto", carve_view_stride=1)    # defaults: food centre
+            r1 = rm.run(scan, names=["box"], nutrition=False, poses="arkit", volume="auto")    # defaults: food centre
     finally:
         rm.auto_carve = save
     assert len(centres) == 1 and r1["support"]["carve"]["gate_centre"] == "food"

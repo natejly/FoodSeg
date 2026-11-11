@@ -199,7 +199,7 @@ def one_run(bench: str, key: str, name: str, out: Path) -> dict:
         kw["carve_margin_mm"] = st["margin_mm"]
     t = time.time()
     try:
-        r = RM.run(view, masks_dir=view / "gt/masks", names=[oracle_name(gt)], nutrition=False, poses="arkit", volume=st.get("volume", "auto"), **kw)
+        r = RM.run(view, masks_dir=view / "gt/masks", names=[oracle_name(gt)], nutrition=False, poses="arkit", volume=st.get("volume", "auto"), carve_legacy=True, **kw)
     finally:
         RM.fit_support_plane_info = orig
         shutil.rmtree(view, ignore_errors=True)

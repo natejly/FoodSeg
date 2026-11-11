@@ -18,7 +18,7 @@ def main() -> None:
         for cfg, kw, legacy in (("plane", dict(volume="plane"), False), ("fixed 2 mm", dict(volume="carve", carve_margin_mm=2.0), True),
                                 ("auto (adaptive)", dict(volume="auto"), False)):
             V.CARVE_VOTE_FRAC, V.CARVE_MIN_VOTES = (0.0, 1) if legacy else (0.05, 2)
-            res = RM.run(scans / scan, masks_dir=masks / scan / "masks", nutrition=False, **kw)
+            res = RM.run(scans / scan, masks_dir=masks / scan / "masks", nutrition=False, carve_legacy=True, **kw)
             for it in res["items"]:
                 gv, gm = TRUTH[scan].get(it["name"], (None, None))
                 rows.append({"scan": scan, "config": cfg, "item": it["name"], "gt_ml": gv, "gt_g": gm, "envelope_ml": it["volume_envelope_ml"],

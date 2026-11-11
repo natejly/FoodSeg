@@ -1,0 +1,54 @@
+{
+ "default": {
+  "items": [
+   {
+    "name": "kiwi",
+    "vol": 34.031234105639875,
+    "raw": 32.848,
+    "env": 60.51969620752301,
+    "fp_cm2": 31.44,
+    "h_mm": 38.50954579817588,
+    "n_points": 6206
+   }
+  ],
+  "carve": {
+   "mode": "auto",
+   "used": true,
+   "why": "157 views, azimuth gap 181 deg, sigma 2.9 mm",
+   "sigma_mm": 2.853272794295433,
+   "margin_mm": 2.853272794295433,
+   "gate_centre": "food"
+  },
+  "pose": {
+   "mode": "off"
+  },
+  "poses": 157,
+  "sec": 3.3
+ },
+ "stack": {
+  "items": [
+   {
+    "name": "kiwi",
+    "vol": 34.031234105639875,
+    "raw": 32.848,
+    "env": 60.51969620752301,
+    "fp_cm2": 31.44,
+    "h_mm": 38.50954579817588,
+    "n_points": 6206
+   }
+  ],
+  "carve": {
+   "mode": "auto",
+   "used": true,
+   "why": "157 views, azimuth gap 181 deg, sigma 2.9 mm",
+   "sigma_mm": 2.853272794295433,
+   "margin_mm": 2.853272794295433,
+   "gate_centre": "food"
+  },
+  "pose": {
+   "mode": "off"
+  },
+  "poses": 157,
+  "sec": 1.2
+ }
+}

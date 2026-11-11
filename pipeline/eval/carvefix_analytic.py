@@ -21,10 +21,10 @@ from eval.errbudget_floor_render import analytic_shapes, tess_volume_ml
 from eval.mf3d_to_scan import render_scan
 
 SIGMAS = (0.001, 0.002, 0.005)
-FLAGS = {"A": {"carve_view_stride": 1}, "B": {"carve_gate_centre": "food"}, "C": {"carve_shell_model": True}}
-VARS = {"default": {}}
+FLAGS = {"A": {"carve_view_stride": 1}, "B": {"carve_gate_centre": "food"}, "C": {"carve_shell_model": True}}   # + carve_legacy below: pinned, predates the carve-stack default change
+VARS = {"default": {"carve_legacy": True}}
 for combo in ("A", "B", "C", "AC", "ABC"):
-    VARS[combo] = {k: v for ch in combo for k, v in FLAGS[ch].items()}
+    VARS[combo] = {"carve_legacy": True, **{k: v for ch in combo for k, v in FLAGS[ch].items()}}
 
 
 def main() -> None:
