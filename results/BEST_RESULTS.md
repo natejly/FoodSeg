@@ -4,6 +4,48 @@ Status as of 2026-11-11, branch `resume-precrash`. Metric is median absolute per
 
 Two pieces of work are still running and are not included below: making pose refinement + local support the default, and a learned full-volume model for the synthetic plated benchmark.
 
+## Update: final no-flag default, independently verified (2026-11-11)
+
+Since the sections below were written, pose refinement, local support, a dish surface and a scan-dependent view policy became default-on (`--no-pose-refine`, `--no-support-local`, `--carve-legacy` switch them off). An independent verifier reproduced every number below from a clean export of commit `5429157b`, bit-identical per scan (`results/error_budget/VERIFY_FINAL.md`). Where sections 1-6 say pose refinement is opt-in, this section supersedes them.
+
+| Set | n | Final default (no flags) | Previous default | Legacy |
+|---|---|---|---|---|
+| NV-3D clean | 99 | 2.17% | 1.98% | 4.38% |
+| MF3D held-out | 63 | 3.37% | 3.18% | 4.86% |
+| MF3D non-watertight | 165 | 5.51% | 5.70% | 6.13% |
+| NV-3D drifted, all | 99 | 4.21% | 14.03% | 13.20% |
+| NV-3D drifted, test half | 41 | 4.81% | 13.39% | 11.80% |
+| MF3D held-out with drift | 63 | 4.41% | 11.70% | 10.92% |
+| MF3D held-out, 5 mm correlated noise | 63 | 4.90% | 5.46% | 9.39% |
+| Real scans | 4 items | 3.53% | 3.50% | 3.78% |
+| Synth plated v3 (dev), real `run_meal` | 130 of 142 | 37.0% | 64.9% | - |
+| Synth plated v4, real `run_meal` | 154 of 175 | 44.6% | 54.1% | - |
+
+The MF3D drift and 5 mm rows use the benchmark's mesh volume as truth, as every other row does; the original write-up used a different truth field for those two rows (4.41 / 12.31 / 11.66 and 5.04 / 5.90 / 9.39).
+
+**Stress tests the verifier added (median APE, final default):**
+
+| Condition | NV-3D | MF3D held-out |
+|---|---|---|
+| Fresh, independent drift draw | 4.06% | 3.09% |
+| Drift at 1.5x magnitude | 4.68% | 5.91% |
+| 5 mm correlated noise, no drift | 4.85% | 4.90% |
+| 5 mm correlated noise + drift | 8.48% | 8.04% |
+
+**What the verification changes about the claims:**
+- Under 5% on drifted scans holds on a fresh drift draw, and at 1.5x drift on NV-3D but not on MF3D.
+- It does not hold for drift combined with realistic depth noise (8.0-8.5%), which is the realistic phone case. There the final default is not significantly better than legacy.
+- The drifted gain is pose refinement. Local support, the dish surface and the view policy contribute 0 +/- 0.5 points on every benchmark; the dish surface never fires on MF3D or NV-3D.
+- The view policy (fusing every frame on sparse orbits) costs about +0.2 points on NV-3D clean; not significant.
+- Synth v4 is not a one-shot held-out set: it was used in the earlier gap diagnostics. Unmatched items are dropped from the synth medians; counting them as 100% error gives 42.4% (v3) and 48.8% (v4).
+- Medians hide tails: 51-79% of scans are individually under 5%, and the 90th percentile is 11-31%.
+- Runtime is 12-15x the previous default (about 63 s against 5 s per benchmark scan on the cluster).
+- Test suite: 267 passed, 23 skipped under the pyenv interpreter (the earlier 268 / 22 came from a different interpreter).
+
+**Other routes tried since:**
+- SAM 3D as a hidden-region shape prior: closed. Even the ground-truth mesh in the unobservable zone does not beat the one-number footprint correction (`results/sam3d_fuse/README.md`).
+- Learned full-volume model for plated scenes: pilot at 13.4% on validation; items that look alike to the cameras differ in true volume by about 8-10%, so 5% is not reachable with this capture. Final run pending (`results/error_budget/synth_learn/`).
+
 ## 0. The pipeline
 
 Everything here is `foodscan.run_meal` (`pipeline/foodscan/run_meal.py`): one scan directory in, per-item name, volume, mass and nutrition out. A scan is an ARKit-style capture: RGB frames, LiDAR depth maps, confidence maps and camera poses from an orbit around the food.
