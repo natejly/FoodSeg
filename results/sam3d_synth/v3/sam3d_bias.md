@@ -197,3 +197,42 @@ Within stacked items, Spearman(error, visible/amodal) = +0.10 (p=0.498, n=50).
 - Fusion variants: visual hull_f10 / GT median 4.39 (real scans use 207-292 frames, synth 24 frames / 12 views per item, hull stays loose); plain LiDAR height map / GT median 1.07; valid frames per item median 24.
 
 Reproduction check vs rows_A ext_ml: 111 items, median |diff| 0.00%, max 0.00%.
+
+---
+
+## CORRECTION 2026-11-10 (evening): the volume measurement above used a fill that is hollow on about a quarter of the meshes
+
+Everything above (Tables 1-9 and the verdict "shape prior is the main cause") measured the SAM 3D mesh with `common.local_volume` = trimesh `.voxelized(extent/160).fill()`.
+That fill leaves leaky meshes hollow (the same bug as on MF3D, see `results/sam3d_real/improvements/FILL_FIX.md`). The meshes were re-measured with the corrected `fill_voxels` + `voxel_volume`
+on the same 1654 val+test pm meshes (`pipeline/eval/sam3d_bias_meshvol_newfill.py`, Slurm job 32871553, CPU; per-mesh outputs `bias_diag_newfill/mv_*.json`; re-score script and full tables `bias_diag_newfill/rescore.{py,txt}`).
+Each view's estimate is re-scored as old estimate x (new mesh volume / old mesh volume) with the SAME scale (ext_scale, GT scale, ...), so only the fill changes. The reported -39.7 % / 47.9 % is reproduced exactly by the old variant (n = 111).
+Environment: laptop `pipeline/.venv` python for the re-score; mesh volumes computed on the cluster (envs/thesis).
+
+**What the new fill finds.**
+- Hollow meshes (old/new < 0.5): 421 of 1654 meshes (25.5 %); among the 1250 views that survive the eval (ICP ok) 315 (25.2 %): soft 167/802, rigid 148/448.
+- On non-hollow meshes the new volume is 0.948 x the old one (the old raw count is dilated; the dilation-corrected plain div-160 fill is 0.912 x old) and equals the dilation-corrected plain fill to 1.0017 (median new / ref).
+- Real-scan meshes in the same job (`sam3d_real_more`, 48 pm views): 2 hollow, median new/old 0.968, consistent with the FILL_FIX.md validation.
+
+**Re-scored bias, n = 111 items, median signed % / median APE % / total bias %.** The "first fill_voxels" column is the superseded high-biased fill (divs 100/64/40, raw count), shown only because an earlier draft of this analysis used it; do not cite it.
+"hollow-only" = new volume only where old/new < 0.5, old volume elsewhere (isolates the hollow effect from the dilation correction). "dilation-corrected only" = plain div-160 fill passed through `voxel_volume` (hollow stays hollow).
+
+| estimator | old fill (reported) | first fill_voxels (superseded, +5-8 % high) | **new fill_voxels** | hollow-only | dilation-corrected only |
+|---|---|---|---|---|---|
+| ext (a), all | -39.7 / 47.9 / -35.9 | -10.0 / 35.4 / -6.5 | **-25.6 / 43.2 / -21.2** | -22.9 / 42.0 / -19.4 | -45.8 / 53.5 / -43.8 |
+| ext, rigid (38) | -12.6 / 49.7 / -31.2 | +6.5 / 35.0 / +13.7 | -4.1 / 36.8 / +1.6 | -2.7 / 40.5 / +3.3 | -15.8 / 47.2 / -38.2 |
+| ext, soft (73) | -42.6 / 47.9 / -37.6 | -17.5 / 38.6 / -13.8 | -35.3 / 44.6 / -29.4 | -31.6 / 42.5 / -27.6 | -53.2 / 54.5 / -45.8 |
+| ext, stacked >=10 % (52) | -49.3 / 55.7 / -47.8 | -29.4 / 33.6 / -20.3 | -40.1 / 43.0 / -34.0 | -38.2 / 42.2 / -32.5 | -55.7 / 57.6 / -56.0 |
+| ext, not stacked (59) | -22.9 / 43.8 / -28.8 | +3.2 / 40.3 / +1.7 | -10.5 / 43.2 / -13.5 | -5.1 / 40.4 / -11.6 | -37.4 / 51.8 / -36.5 |
+| raw pm scale, all | -39.8 / 49.9 / -24.3 | -2.9 / 34.7 / +8.9 | -20.5 / 38.4 / -8.9 | -16.4 / 37.4 / -7.6 | -46.9 / 55.5 / -33.8 |
+| ext with GT extents (gt2), all | -32.5 / 46.2 / -33.2 | not computed | -17.6 / 37.5 / -17.6 | not computed | not computed |
+| pm scaled to GT hull, all | -0.1 / 27.5 / -12.0 | +23.3 / 24.8 / +24.2 | +4.5 / 11.9 / +2.7 | +10.0 / 13.9 / +5.4 | -7.6 / 37.0 / -22.9 |
+
+Shape numbers recomputed with the new fill: mesh solid / own convex hull per view 0.696 -> 0.795 (GT solid / GT hull is 0.75); box-fill ratio mesh / GT 0.619 -> 0.749.
+
+**What the data now supports.**
+1. A large part of the reported -40 % is a measurement artefact of the hollow fill. Fixing only the fill moves the median from -39.7 % to -25.6 % (hollow-only -22.9 %; the remaining difference is the dilation correction), rigid from -12.6 % to -4.1 %. (The earlier closing-only test, raw -39.8 -> -26.2, already pointed this way.)
+2. The verdict "H2, shape prior is the main cause; the mesh fills only 62 % of the GT box" is **withdrawn**. The 0.62 fill ratio and the solid/hull 0.67 came from the hollow volumes; with corrected volumes they are 0.75 and 0.795, i.e. about as solid as the GT (0.75). The result "GT-hull scaling makes the bias vanish (-0.1 %)" was an artefact of the same hollow volumes: with the corrected fill it is +4.5 % (APE 11.9).
+3. What remains after the fix is a median bias of -25.6 %, concentrated in soft (-35.3 %) and stacked (-40.1 %) items; rigid items are about unbiased (-4.1 %) and not-stacked items are at -10.5 %. With GT extents (gt2) the all-item median is -17.6 %, so correct extents explain at most about 8 points.
+   Causes that this re-score does NOT separate and that remain untested with the corrected fill: (a) under-covered fused cloud / s_ext in stacked scenes (H1; Table 3 correlations used the old volumes); (b) partial 2D masks for stacked items (H4); (c) pm meshes that are genuinely too small or merge items in soft/stacked scenes; (d) the 4 % of views dropped by failed ICP. The size estimates given for H1 and H4 above are no longer supported as stated; H3 (clipping) is unaffected because ext_ml is never clipped.
+4. "Isolated rigid items are close to unbiased" and the consistency with the real-scan result hold at least as well after the fix (synth rigid -4.1 %; real-scan row a with the corrected fill: bias -4.3 % on combine_more, FILL_FIX.md).
+5. Not recomputed: Tables 3-6 and 8 (Spearman correlations, group medians of mechanism quantities, per-kind and look-alike subsets) and the d / h / f variants of Table 2. They still use the old volumes and are superseded. Redoing them needs `sam3d_bias_diag.py` re-run with `common.fill_voxels` in `local_volume` (a CPU job the size of 32826288); not done.

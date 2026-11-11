@@ -17,9 +17,11 @@ from __future__ import annotations
 
 import time
 import zlib
+from pathlib import Path
 
 import numpy as np
-from scipy.ndimage import uniform_filter
+from PIL import Image
+from scipy.ndimage import binary_erosion, distance_transform_edt, map_coordinates, uniform_filter
 from scipy.spatial import cKDTree
 
 from .volume import fit_support_plane_info
@@ -62,12 +64,49 @@ def _depth_points(depth: np.ndarray, K: np.ndarray, stride: int = 4, win: int = 
     return mu[good], n[good]
 
 
-def _prepare(frames, plane, stride: int, max_depth: float, min_conf: int, win: int = 9, raw: bool = False):
+def food_masks(masks_dir, frames) -> dict:
+    """{frame.index: bool food map} from a masks dir of label PNGs (NNNNNN.png): food = any label except 0 / clutter 253 / container 254."""
+    out = {}
+    for f in frames:
+        pth = Path(masks_dir) / f"{f.index:06d}.png"
+        if pth.exists():
+            m = np.asarray(Image.open(pth))
+            out[f.index] = (m > 0) & (m < 253)
+    return out
+
+
+def _mask_view(f, m, erode: int = 3, dmax: float = 80.0):
+    """Silhouette data of one view: outside-distance field (mask px) with its gradient, intrinsics in mask index coordinates."""
+    mh, mw = m.shape
+    sx, sy = mw / f.rgb_size[0], mh / f.rgb_size[1]
+    K = f.K_rgb
+    km = (K[0, 0] * sx, K[1, 1] * sy, K[0, 2] * sx - 0.5, K[1, 2] * sy - 0.5)      # ARKit pixel corner convention -> array index centre
+    dist = np.minimum(distance_transform_edt(~m), dmax).astype(np.float32)
+    gv, gu = np.gradient(dist)
+    return dict(m=m, core=binary_erosion(m, iterations=erode) if erode else m, dist=dist, gu=gu, gv=gv, km=km)
+
+
+def _project(pc, km):
+    z = np.maximum(pc[:, 2], 1e-6)
+    return km[0] * pc[:, 0] / z + km[2], km[1] * pc[:, 1] / z + km[3], z
+
+
+def _prepare(frames, plane, stride: int, max_depth: float, min_conf: int, win: int = 9, raw: bool = False, masks: dict | None = None):
     views = []
     for f in frames:
         d = f.masked_depth(min_conf=min_conf, max_depth=max_depth)
         p, n = _depth_points(d, f.K_depth, stride, win, raw=raw)
-        views.append(dict(p=p, n=n, T=np.array(f.T_cw, float)))
+        v = dict(p=p, n=n, T=np.array(f.T_cw, float))
+        if masks is not None and f.index in masks:
+            mv = _mask_view(f, masks[f.index])
+            u, w, _ = _project(p, mv["km"])
+            ui, wi = np.rint(u).astype(int), np.rint(w).astype(int)
+            h, ww = mv["core"].shape
+            ok = (ui >= 0) & (ui < ww) & (wi >= 0) & (wi < h)
+            fl = np.zeros(len(p), bool)
+            fl[ok] = mv["core"][wi[ok], ui[ok]]
+            v.update(sil=mv, food=fl)
+        views.append(v)
     return views
 
 
@@ -86,8 +125,9 @@ def _pairs(n: int, max_pairs: int | None = None):
     return [(i, j) for i in range(n) for j in range(i + 1, n)]
 
 
-def _residual_metric(W, pairs, plane_n, plane_d, trunc=0.008, radius=0.012, obj_h=0.004):
-    """Truncated RMS of point-to-plane distance over both directions of the given pairs: (all points, object points, n_obj)."""
+def _residual_metric(W, pairs, plane_n, plane_d, trunc=0.008, radius=0.012, obj_h=0.004, food=None):
+    """Truncated RMS of point-to-plane distance over both directions of the given pairs: (all points, object points, n_obj).
+    Object points = more than obj_h above the table plane, or (food given: list of bool per view) mask-labelled food points."""
     trees = {}
     se, so, ne, no = 0.0, 0.0, 0, 0
     for i, j in pairs:
@@ -102,14 +142,59 @@ def _residual_metric(W, pairs, plane_n, plane_d, trunc=0.008, radius=0.012, obj_
             x = W[a][0][ok]
             r = np.abs(((x - W[b][0][k[ok]]) * W[b][1][k[ok]]).sum(1))
             r = np.minimum(r, trunc)
-            h = x @ plane_n + plane_d
-            ob = h > obj_h
+            ob = (x @ plane_n + plane_d > obj_h) if food is None else food[a][ok]
             se += float((r ** 2).sum()); ne += len(r)
             so += float((r[ob] ** 2).sum()); no += int(ob.sum())
     return (np.sqrt(se / max(ne, 1)), np.sqrt(so / max(no, 1)), no)
 
 
-def _solve(views, P0, pairs, c0, plane_n, plane_d, gates, w_obj, sig_d, huber, sig_step, sig_abs, obj_h, iters_per_gate=3):
+def _sil_residuals(views, W, pairs, tol, both=True):
+    """Visual-hull consistency: food points of view a (world coords from W) must project inside view b's food mask. Yields (a, b, x_world, view b)."""
+    for i, j in pairs:
+        for a, b in ((i, j), (j, i)) if both else ((i, j),):
+            va, vb = views[a], views[b]
+            if "food" not in va or "sil" not in vb or not va["food"].any():
+                continue
+            yield a, b, W[a][0][va["food"]], vb
+
+
+def _sil_eval(vb, Pb, x, tol, grad=True):
+    """For world points x and camera pose Pb (camera-to-world): outside-mask residual in metres (+ its world gradient)."""
+    R, t = Pb[:3, :3], Pb[:3, 3]
+    pc = (x - t) @ R
+    u, v, z = _project(pc, vb["sil"]["km"])
+    h, w = vb["sil"]["dist"].shape
+    ins = (pc[:, 2] > 0.05) & (u > 1) & (u < w - 2) & (v > 1) & (v < h - 2)
+    d = np.zeros(len(x)); gu = np.zeros(len(x)); gv = np.zeros(len(x))
+    if ins.any():
+        c = np.stack([v[ins], u[ins]])
+        d[ins] = map_coordinates(vb["sil"]["dist"], c, order=1)
+        if grad:
+            gu[ins] = map_coordinates(vb["sil"]["gu"], c, order=1); gv[ins] = map_coordinates(vb["sil"]["gv"], c, order=1)
+    fx, fy = vb["sil"]["km"][0], vb["sil"]["km"][1]
+    r = np.maximum(d * z / fx - tol, 0.0)
+    r[~ins] = 0.0
+    if not grad:
+        return r, ins, None
+    # r = d * z / fx ; dd/dpc = (gu fx/z, gv fy/z, -(gu fx pc0 + gv fy pc1)/z^2) ; z-dependence of the scale ignored
+    gpc = np.stack([gu * fx / z, gv * fy / z, -(gu * fx * pc[:, 0] + gv * fy * pc[:, 1]) / z ** 2], 1) * (z / fx)[:, None]
+    Jx = gpc @ R.T                       # d r / d x_world (pc = R^T (x - t))
+    Jx[(r <= 0) | ~ins] = 0.0
+    return r, ins, Jx
+
+
+def _sil_metric(views, W, P, pairs, tol=0.0015, trunc=0.008):
+    """Held-out silhouette residual: truncated RMS over all (in-frame) food points of the outside distance (m), the share of points
+    more than `tol` outside, and the number of points."""
+    se, nv, n = 0.0, 0, 0
+    for a, b, x, vb in _sil_residuals(views, W, pairs, tol):
+        r, ins, _ = _sil_eval(vb, P[b], x, tol, grad=False)
+        r = np.minimum(r, trunc)[ins]
+        se += float((r ** 2).sum()); nv += int((r > 0).sum()); n += len(r)
+    return np.sqrt(se / max(n, 1)), nv / max(n, 1), n
+
+
+def _solve(views, P0, pairs, c0, plane_n, plane_d, gates, w_obj, sig_d, huber, sig_step, sig_abs, obj_h, iters_per_gate=3, sil=None):
     """Gauss-Newton over per-frame world-frame deltas (omega, tau) about c0: x' = x + omega x (x - c0) + tau."""
     n = len(views)
     P = [T.copy() for T in P0]
@@ -140,6 +225,19 @@ def _solve(views, P0, pairs, c0, plane_n, plane_d, gates, w_obj, sig_d, huber, s
                     Haa = (Ja * wgt[:, None]).T @ Ja; Hbb = (Jb * wgt[:, None]).T @ Jb; Hab = (Ja * wgt[:, None]).T @ Jb
                     H[sa, sa] += Haa; H[sb, sb] += Hbb; H[sa, sb] += Hab; H[sb, sa] += Hab.T
                     g[sa] += Ja.T @ (wgt * r); g[sb] += Jb.T @ (wgt * r)
+            if sil:      # silhouette term: weight w, scale sig (m), tolerance tol (m)
+                for a, b, x, vb in _sil_residuals(views, W, pairs, sil["tol"]):
+                    r, ins, Jx = _sil_eval(vb, P[b], x, sil["tol"])
+                    act = r > 0
+                    if act.sum() < 5:
+                        continue
+                    r, Jx, xa = r[act], Jx[act], x[act]
+                    wgt = sil["w"] / sil["sig"] ** 2 / (1.0 + (r / sil["huber"]) ** 2)
+                    Jc = np.c_[np.cross(xa - c0, Jx), Jx]
+                    sa, sb = slice(6 * a, 6 * a + 6), slice(6 * b, 6 * b + 6)
+                    Hh = (Jc * wgt[:, None]).T @ Jc; Hab = -Hh
+                    H[sa, sa] += Hh; H[sb, sb] += Hh; H[sa, sb] += Hab; H[sb, sa] += Hab.T
+                    g[sa] += Jc.T @ (wgt * r); g[sb] -= Jc.T @ (wgt * r)
             # smoothness (consecutive world-frame deltas) and weak absolute prior, per component (omega rad, tau m)
             sc = np.r_[np.full(3, np.radians(sig_step[1])), np.full(3, sig_step[0])]
             ab = np.r_[np.full(3, np.radians(sig_abs[1])), np.full(3, sig_abs[0])]
@@ -167,8 +265,12 @@ def _solve(views, P0, pairs, c0, plane_n, plane_d, gates, w_obj, sig_d, huber, s
 
 def refine_arrays(views, P0, plane_n, plane_d, c0, holdout=0.25, key=0, min_gain=0.30, max_shift=0.05, max_rot_deg=8.0,
                   gates=(0.02, 0.012, 0.008, 0.006), w_obj=3.0, sig_d=0.004, huber=0.004, sig_step=(0.004, 0.4), sig_abs=(0.03, 3.0),
-                  obj_h=0.004, force=False):
-    """Core on prepared views (dicts with camera-frame p, n) and initial camera-to-world poses. Returns (poses, info)."""
+                  obj_h=0.004, force=False, w_sil=0.0, sig_sil=0.0015, tol_sil=0.0015, huber_sil=0.003, rule="depth",
+                  min_gain_sil=0.25, min_gain_food=0.25):
+    """Core on prepared views (dicts with camera-frame p, n, optionally food / sil from masks) and initial camera-to-world poses.
+    w_sil > 0 adds the silhouette term to the solver. rule "depth" = the original accept rule (whole-cloud residual gain >= min_gain);
+    rule "object" (needs masks) = held-out OBJECT-region checks only: food-point depth residual gain >= min_gain_food and silhouette
+    residual gain >= min_gain_sil, and the table-dominated whole-cloud gain only has to be positive. Returns (poses, info)."""
     n = len(views)
     allp = _pairs(n)
     hold = [p for p in allp if _fold(p[0], p[1], key, holdout)]
@@ -177,8 +279,11 @@ def refine_arrays(views, P0, plane_n, plane_d, c0, holdout=0.25, key=0, min_gain
     if n < 4 or len(hold) < 3:
         info.update(mode="none", reason="too few views")
         return P0, info
+    has_m = any("food" in v for v in views)
+    sil = dict(w=w_sil, sig=sig_sil, tol=tol_sil, huber=huber_sil) if (w_sil > 0 and has_m) else None
+    flags = [v.get("food", np.zeros(len(v["p"]), bool)) for v in views]
     # held-out check: fit on the other pairs only
-    Pf, _ = _solve(views, P0, fit, c0, plane_n, plane_d, gates, w_obj, sig_d, huber, sig_step, sig_abs, obj_h)
+    Pf, _ = _solve(views, P0, fit, c0, plane_n, plane_d, gates, w_obj, sig_d, huber, sig_step, sig_abs, obj_h, sil=sil)
     W0, Wf = _world(views, P0), _world(views, Pf)
     m0 = _residual_metric(W0, hold, plane_n, plane_d, obj_h=obj_h)
     m1 = _residual_metric(Wf, hold, plane_n, plane_d, obj_h=obj_h)
@@ -186,20 +291,33 @@ def refine_arrays(views, P0, plane_n, plane_d, c0, holdout=0.25, key=0, min_gain
     gain_obj = 1 - m1[1] / max(m0[1], 1e-9) if m0[2] > 200 else gain_all
     info.update(hold_rms0_mm=1e3 * m0[0], hold_rms1_mm=1e3 * m1[0], hold_obj_rms0_mm=1e3 * m0[1], hold_obj_rms1_mm=1e3 * m1[1],
                 gain_all=gain_all, gain_obj=gain_obj, n_obj_hold=m0[2])
+    gain_food = gain_sil = None
+    if has_m:      # object-region held-out measures: food-point depth residual and silhouette (hull) residual
+        f0 = _residual_metric(W0, hold, plane_n, plane_d, obj_h=obj_h, food=flags)
+        f1 = _residual_metric(Wf, hold, plane_n, plane_d, obj_h=obj_h, food=flags)
+        s0 = _sil_metric(views, W0, P0, hold, tol_sil); s1 = _sil_metric(views, Wf, Pf, hold, tol_sil)
+        gain_food = 1 - f1[1] / max(f0[1], 1e-9) if f0[2] > 100 else None
+        gain_sil = 1 - s1[0] / max(s0[0], 1e-9) if s0[2] > 100 else None
+        info.update(hold_food_rms0_mm=1e3 * f0[1], hold_food_rms1_mm=1e3 * f1[1], n_food_hold=f0[2], gain_food=gain_food,
+                    hold_sil_rms0_mm=1e3 * s0[0], hold_sil_rms1_mm=1e3 * s1[0], sil_viol0=s0[1], sil_viol1=s1[1], gain_sil=gain_sil)
     # final fit on all pairs
-    Pa, X = _solve(views, P0, allp, c0, plane_n, plane_d, gates, w_obj, sig_d, huber, sig_step, sig_abs, obj_h)
+    Pa, X = _solve(views, P0, allp, c0, plane_n, plane_d, gates, w_obj, sig_d, huber, sig_step, sig_abs, obj_h, sil=sil)
     mv = np.array([np.linalg.norm(Pa[i][:3, 3] - P0[i][:3, 3]) for i in range(n)])
     rv = np.array([np.degrees(np.arccos(np.clip((np.trace(Pa[i][:3, :3] @ P0[i][:3, :3].T) - 1) / 2, -1, 1))) for i in range(n)])
     info.update(move_mm_med=float(1e3 * np.median(mv)), move_mm_max=float(1e3 * mv.max()), rot_deg_max=float(rv.max()))
-    ok = gain_all >= min_gain and gain_obj >= 0.0 and mv.max() <= max_shift and rv.max() <= max_rot_deg
+    if rule == "object" and has_m and gain_food is not None and gain_sil is not None:
+        ok = gain_all > 0 and gain_food >= min_gain_food and gain_sil >= min_gain_sil
+    else:
+        ok = gain_all >= min_gain and gain_obj >= 0.0
+    ok = ok and mv.max() <= max_shift and rv.max() <= max_rot_deg
     if force or ok:
         info["mode"] = "refine"
         return Pa, info
-    info.update(mode="refused", reason=f"gain_all {gain_all:.3f} gain_obj {gain_obj:.3f} max_move {1e3 * mv.max():.0f} mm {rv.max():.1f} deg")
+    info.update(mode="refused", reason=f"gain_all {gain_all:.3f} gain_obj {gain_obj:.3f} food {gain_food} sil {gain_sil} max_move {1e3 * mv.max():.0f} mm {rv.max():.1f} deg")
     return P0, info
 
 
-def pose_refine(scan, max_views: int = 36, up_hint=(0.0, 1.0, 0.0), stride: int = 4, win: int = 9, raw: bool = False, max_depth: float = 0.8, min_conf: int = 1, stages=None, **kw):
+def pose_refine(scan, max_views: int = 36, up_hint=(0.0, 1.0, 0.0), stride: int = 4, win: int = 9, raw: bool = False, max_depth: float = 0.8, min_conf: int = 1, stages=None, masks: dict | None = None, **kw):
     """Scan-level wrapper: evenly subsample to `max_views` frames, refine, propagate the world-frame delta of the nearest subset view to the
     rest. Returns ({frame.index: T_cw}, info)."""
     t0 = time.time()
@@ -209,7 +327,7 @@ def pose_refine(scan, max_views: int = 36, up_hint=(0.0, 1.0, 0.0), stride: int 
     step = max(1, -(-nfr // max_views))
     sel = list(range(0, nfr, step))
     up = np.asarray(up_hint, float)
-    views = _prepare([frames[i] for i in sel], None, stride, max_depth, min_conf, win, raw)
+    views = _prepare([frames[i] for i in sel], None, stride, max_depth, min_conf, win, raw, masks)
     P0 = [orig[frames[i].index] for i in sel]
     W = _world(views, P0)
     pool = np.concatenate([w[0] for w in W])
@@ -225,7 +343,7 @@ def pose_refine(scan, max_views: int = 36, up_hint=(0.0, 1.0, 0.0), stride: int 
     Q, info = refine_arrays(views, P0, nrm, d, c0, key=key, **kw)
     for st in (stages or []):      # optional further passes (e.g. finer points) from the previous result; each has its own self-check
         st = dict(st)
-        v2 = _prepare([frames[i] for i in sel], None, st.pop("stride", stride), max_depth, min_conf, st.pop("win", win), st.pop("raw", raw))
+        v2 = _prepare([frames[i] for i in sel], None, st.pop("stride", stride), max_depth, min_conf, st.pop("win", win), st.pop("raw", raw), masks)
         Q2, i2 = refine_arrays(v2, Q, nrm, d, c0, key=key, **st)
         info.setdefault("stages", []).append(i2)
         if i2["mode"] == "refine":
@@ -239,3 +357,19 @@ def pose_refine(scan, max_views: int = 36, up_hint=(0.0, 1.0, 0.0), stride: int 
     for k, f in enumerate(frames):
         out[f.index] = D[int(np.abs(sel_a - k).argmin())] @ orig[f.index]
     return out, info
+
+
+def mask_consistency(scan, masks: dict, poses: dict, max_views: int = 36, tol: float = 0.0015, up_hint=(0.0, 1.0, 0.0)) -> dict:
+    """Diagnostics for a pose set: silhouette residual and food-point depth residual over ALL view pairs (same pairs for any poses)."""
+    frames = list(scan.frames)
+    sel = list(range(0, len(frames), max(1, -(-len(frames) // max_views))))
+    views = _prepare([frames[i] for i in sel], None, 4, 0.8, 1, 9, False, masks)
+    P = [np.array(poses[frames[i].index], float) for i in sel]
+    W = _world(views, P)
+    pool = np.concatenate([w[0] for w in W])
+    plane, _ = fit_support_plane_info(pool, up_hint=np.asarray(up_hint, float))
+    nrm = plane.normal / np.linalg.norm(plane.normal)
+    pairs = _pairs(len(views))
+    s = _sil_metric(views, W, P, pairs, tol)
+    fm = _residual_metric(W, pairs, nrm, plane.d / np.linalg.norm(plane.normal), food=[v.get("food", np.zeros(len(v["p"]), bool)) for v in views])
+    return dict(sil_rms_mm=1e3 * s[0], sil_viol=s[1], n_sil=s[2], food_depth_rms_mm=1e3 * fm[1], n_food=fm[2], all_depth_rms_mm=1e3 * fm[0])

@@ -1,32 +1,36 @@
 # Fill-bug check for the SAM 3D real-scan numbers (2026-11-10)
 
 ## UPDATE 2026-11-10 (evening): fill_voxels corrected; the "new" numbers and the "+5-8 % high" caveat below are SUPERSEDED
-`improve/common.py` now has `fill_voxels` (divs 160/120/100, 2-voxel closing, median volume, pitch capped at min extent / 10) and `voxel_volume` (mean of the filled
-voxel count and the count after one 18-connected erosion; a filled surface voxelisation is dilated by about half a voxel, so the raw count is +2-4 % high).
-Analytic check (`pipeline/tests/test_fill_voxels.py`: sphere, box, thin slab, sphere with punched holes, sphere with an inverted inner shell): all within 1 % (5/5 pass, .venv python).
-Validation on all 356 saved real SAM 3D meshes (base 20, more 96, more30 240; pm+mono; CPU), new fill vs the div-160 fill:
-- vs the OLD fill's raw count (what the midterm used): median new/old = 0.968 (p5 0.950, p95 0.973) on the 337 non-hollow meshes. This is NOT within 1 % and should not be:
-  the old raw div-160 count is itself +3.3 % dilated (median old / unbiased div-160 = 1.033).
-- vs an unbiased div-160 reference (plain trimesh fill at div 160 passed through `voxel_volume`): median new/ref = 1.0008, p5 1.0005, p95 1.0021; 332 of 356 within +-1 % (max 1.0021 among them).
-- Hollow/leaky frames: 19 meshes have new/old > 1.3 (5.3-7.1x of the old count; 9.8-13.6x of the unbiased reference), all filled. 5 more (more30: 1 kiwi, sweet potato x4) have new/ref 1.22-1.42 (partial leaks the old fill half-missed); these are the only deviations > 1 % and are intended.
-- Verdict: PASS against the +-1 % criterion for non-hollow meshes when the reference is the unbiased div-160 count; FAIL if the reference is the raw old count (reference bias, not a fill bias). Interpreter: pipeline/.venv python; script `scratch real.py` (not in repo).
+`improve/common.py` now has `voxel_volume` (mean of the filled voxel count and the count after one 18-connected erosion: a filled surface voxelisation is dilated by about half a voxel,
+so the raw count is +2-8 % high) and `fill_voxels` (2-voxel closing, fill at coarse divs 64/56/48, median volume; a div-160 fill is returned when it is within 5 % of the coarse median).
+Why coarse: the leaks in SAM 3D meshes are 1.5-6 % of the object extent, so a fixed 2-voxel closing only seals them at coarse pitch. A first corrected version at divs 160/120/100 passed the 356 real-scan
+meshes but left the MF3D meshes hollow (potato, brownie, pineapple at 0.15-0.3 x hull; MF3D held-out median -21 %), so it was replaced; no number from it is used anywhere.
+Analytic check (`pipeline/tests/test_fill_voxels.py`: sphere, rotated box, aligned box, thin slab, sphere with punched holes, sphere with an inverted inner shell): 6 / 6 within 1 % (pipeline/.venv python).
 
-Re-score of the combine rows with the corrected fill (same item-scans, n = 4 item-scans per set; run with S3D_OLD_CARVE=1 so only the fill differs from the old column).
+Validation on all 356 saved real SAM 3D meshes (base 20, more 96, more30 240; pm+mono; CPU; laptop pipeline/.venv python), final fill vs the div-160 fill:
+- vs the OLD fill's raw count (what the midterm used): median new/old = 0.968 (p5 0.949, p95 0.972) on the 333 non-hollow meshes. This is NOT within 1 % and should not be: the old raw div-160 count is itself +3.3 % dilated (median old / unbiased div-160 = 1.033).
+- vs an unbiased div-160 reference (plain trimesh fill at div 160 passed through `voxel_volume`): median new/ref = 1.0000 (p5 1.0000, p95 1.0004); **332 of 356 within +-1 %, max deviation 0.10 %**.
+- Hollow/leaky frames: 23 meshes have new/old > 1.3 (5.2-8.8x of the old count; 9.8-16.5x of the unbiased reference; 5 in `more`, 18 in `more30`, none in `base`), all filled. One more (more30, sweet potato 212836, view 213, pm) is partly leaky: new/old 1.13, new/ref 2.17; it is the only non-hollow-flagged mesh outside +-1 % and is intended.
+- Verdict: PASS against the +-1 % criterion for non-hollow meshes when the reference is the unbiased div-160 count; FAIL if the reference is the raw old count (reference bias, not a fill bias). Validation script was a scratch file (`real.py`, not in the repo).
+
+Re-score of the combine rows with the final fill (same item-scans, n = 4 item-scans per set; run with S3D_OLD_CARVE=1 so only the fill differs from the old column).
 Outputs: `results/sam3d_real/improvements/fill_fixed/combine_{base,more,more30}/`; the original `results/sam3d_real_improve/combine_*` are unchanged. MAPE % (median APE / bias):
 
 | row | set | old fill (midterm) | corrected fill |
 |---|---|---|---|
-| a pm/ext median | base | 7.2 (6.2 / +3.8) | 4.8 (4.5 / -0.0) |
-| a | more | 6.5 (6.3 / -1.1) | 7.0 (5.9 / -4.2) |
-| a | more30 | 5.2 (4.5 / +1.2) | 6.5 (6.5 / -2.2) |
-| g pm/ext3 median | base | 4.0 (2.3 / +1.7) | 6.2 (6.4 / -2.0) |
-| g | more | 5.6 (5.5 / -1.6) | 7.3 (5.5 / -4.8) |
+| a pm/ext median | base | 7.2 (6.2 / +3.8) | 4.7 (4.4 / -0.1) |
+| a | more | 6.5 (6.3 / -1.1) | 7.0 (5.9 / -4.3) |
+| a | more30 | 5.2 (4.5 / +1.2) | 6.4 (6.2 / -2.1) |
+| g pm/ext3 median | base | 4.0 (2.3 / +1.7) | 6.2 (6.5 / -2.1) |
+| g | more | 5.6 (5.5 / -1.6) | 7.4 (5.5 / -4.9) |
 | g | more30 | 5.6 (6.5 / -1.2) | 7.0 (6.5 / -4.3) |
-| pm/raw median | base / more / more30 | 28.4 / 36.7 / 30.3 | 26.1 / 32.9 / 27.6 |
+| pm/raw median | base / more / more30 | 28.4 / 36.7 / 30.3 | 26.0 / 32.8 / 27.5 |
+| per-view spread of a (mean over items, %) | base / more / more30 | 10 / 69 / 88 | 10 / 35 / 55 |
 | d, f, h (midterm headline: h 3.9 % at 12 frames, 5.2 % at 30) | all | unchanged | unchanged (fusion.voxelise_mesh uses its own plain .fill() on a 1.5 mm grid and is not touched by this fix) |
 
-The corrected fill lowers every SAM 3D volume by about 3 % (removes the dilation) and, on these 12-frame sets, a/g shift from slightly positive to slightly negative bias (-0.0 to -4.8 %).
-The midterm headline rows d/f/h do not change. With n = 4 item-scans the a/g MAPE moves (+-1.5 pt) are within the bootstrap CIs. Not re-run: mono rows beyond pm/raw, rows e/b/c (unchanged code path, only the volume count changes).
+The corrected fill lowers every SAM 3D volume by about 3 % (removes the dilation) and, on the 12-frame and 30-frame sets, shifts a / g from slightly positive to slightly negative bias (-0.1 to -4.9 %).
+The midterm headline rows d / f / h do not change. With n = 4 item-scans the a / g MAPE moves (+-1.5 pt) are inside the bootstrap CIs. The hollow-frame outliers explain part of the old spread (a: 69 -> 35 and 88 -> 55 %).
+Not re-run: mono rows beyond pm/raw, rows e / b / c (unchanged code path, only the volume count changes).
 
 ## Original analysis (earlier today; its "new" numbers use the superseded high-biased fill)
 
