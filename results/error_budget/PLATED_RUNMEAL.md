@@ -124,3 +124,31 @@ Cause of the MF3D / analytic cost: `revolution_surface` fires where there is no 
 * Test suite via the shared wrapper, twice: 276 passed, 22 skipped (249.8 s and 259.0 s) after all edits except the last `REV_NEED_WALL` flag, followed by the dish and carve test files alone (21 passed). An earlier run showed one failure in `test_mass_step.py::test_leaf_rule_is_bulk_not_solid` that came from another agent's in-flight `density_table.py` edit and was gone in later runs.
 * Jobs (`$PROJ/resume_plated/jobs.txt`): baseline repro v3 32978132, v4 32978135; attribution 32978806 (smoke 32978129); dumps 32979052; dev runs 32980057, 32981070; frozen: regression mf3d 32981647, nvc 32981663, nvd 32981664, mf3dd 32981665, mf3dn5 32981666, analytic 32981667; synth rungs v3 32981668, v4 32981670; status v3 32981669, v4 32981671; residual v3 32982233; stride-2 check nvc 32983610, mf3d 32983619; base re-runs 32992971-83; guard 32996654-57.
 * Files: `pipeline/foodscan/dish_surface.py`, `run_meal.py`, `pipeline/tests/test_view_policy_dish.py`, `pipeline/eval/{plated_attr_run,plated_report,final_synth_run}.py`, `scripts/bouchet/plated_{synth,reg,reg_analytic}.sbatch`. Attribution hooks: cluster only.
+
+## 7. Wall guard on (final) - partial, 2026-11-12 (cluster login expired mid-way)
+
+Decision: `REV_NEED_WALL = True` (the bowl model only fires when >= 100 wall points are visible). Done and verified; one further gate and the v3/v4 re-run are run but NOT analysed (the Bouchet ControlMaster expired and `ssh -o BatchMode=yes bouchet` now answers "Permission denied (keyboard-interactive)": it needs a fresh Duo login that I cannot do).
+
+Regression with the guard on (`code_final2` = HEAD + my files + guard; jobs 33004084-89), median APE %, committed baseline before my work / guard off / guard on:
+
+| set | committed | guard off | guard on |
+|---|---|---|---|
+| MF3D held-out 63 | 3.37 | 3.49 | **3.37** |
+| MF3D watertight 125 | 3.08 | 3.10 | **3.08** |
+| MF3D non-watertight 165 | 5.51 | 5.97 | **5.51** |
+| MF3D all 290 | (3.92 base re-run) | 4.35 (+0.42 [-0.02, +1.05], 14 / 7) | **3.92, 0 scans differ from base, 0 / 0** |
+| NV-3D clean 99 | 2.17 | 2.17 | 2.17, 0 scans differ |
+| NV-3D drifted 99 | 4.21 | 4.21 | 4.21, 0 scans differ |
+| NV-3D drifted test half 41 | 4.81 | 5.06 | **4.81** |
+| MF3D drifted held-out 63 | 4.41 | 4.41 | 4.41, 0 scans differ |
+| analytic 2 mm | 3.68 (base re-run 3.59) | 4.12 | 4.12 (5 of 18 shapes differ from base: cyl_r4_h4, sphere_r3, sphere_r4.5, torus_R4_r1.5, torus_R5_r2) |
+| analytic 5c | 1.93 (base re-run 1.84) | 2.16 | 2.16 (same 5 shapes) |
+| real scans | 3.53 | 2.14 | 2.14 (212836 identical; 213105 -1.3 / -0.2 % instead of +1.1 / +4.1 %) |
+
+So the guard makes every MF3D / NV-3D scan bit-identical to the baseline (0 scans differ in 551). The analytic shapes and real scan 213105 are NOT affected by the guard (guard on == guard off per shape): the cause is the 5 mm plate floor clip (`DISH_MIN_M`), which acts where the dish fit is "valid": on a 213105 plate legitimately, on the five analytic round shapes through a 2-4 mm halo skin around the object. Fix applied in the repo after those runs: the clip is gated to dishes whose visible band median is >= 5 mm (`fit_surface`, `dish_surface.py`: `lo = DISH_MIN_M if median(h) >= DISH_MIN_M else 0`), test updated. Its runs (`code_final3`: regression 33010968-73, synth v3 33010974-75, v4 33010976-77, outputs `out/reg_code_final3`, `out/fin3_v3`, `out/fin3_v4`, `out/fin3_v?_status`) have FINISHED on the cluster but are unanalysed: expected = analytic back to 3.68 / 1.93 (unverified), v3 / v4 tables and the two-convention medians still to be produced with `scratch/stats6.sh` and `plated_report.py` (commands as in section 3). Real scan 213105 will keep differing if its plate band is >= 5 mm (a real dish; not a regression).
+
+Tests (shared wrapper): with the guard on, before the last two edits, 276 passed / 22 skipped twice, plus one failure of my own new wall-less test (the test removed too little wall; fixed, `tests/test_view_policy_dish.py` 13 passed afterwards); new test `test_revolution_surface_needs_a_visible_wall` (a wall-less bowl never triggers the model, `dish_surface` never returns a curved support for it). After the clip gate the full suite was re-run twice (see message).
+
+## 8. Instance-aware merging
+
+Not started: the cluster login expired before the merge study could be pulled. Prepared (not run): `scratch/merge_dump.py` (pre-merge labels + fused cloud with GT and SAM 3 masks, `code_dump`, job 33011156 FINISHED, `out/mdump_v3/cache/`) and `scratch/merge_study.py` (per touching same-name pair: contact, valley depth at the seam, normal break, truth = same GT instance). Observation so far: with GT masks every lift id is one GT instance, so every merge there is a wrong merge (6 of 7 unmatched on v3, 11 of 14 on v4); the signal has to be measured on the SAM 3 run, where fragmentation exists.

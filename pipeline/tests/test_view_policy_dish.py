@@ -133,6 +133,18 @@ def test_revolution_surface_bowl_floor_under_food():
     assert abs(np.median(f(Z.project_2d(food))) - np.median(truth(food))) < 0.003
 
 
+def test_revolution_surface_needs_a_visible_wall():
+    """Only a rim ring (food fills the bowl to the rim, no wall, or a tall object's edge halo): no profile evidence, the bowl model must not fire."""
+    R, H = 0.08, 0.05
+    pts, lab, _ = _bowl_cloud(R, H)
+    r = np.hypot(pts[:, 0], pts[:, 1])
+    keep = (lab > 0) | (r >= R) | (pts[:, 2] > H - 0.0005)                    # drop the wall below the rim
+    assert DS.REV_NEED_WALL
+    f, info = DS.revolution_surface(pts[keep], lab[keep], Z)
+    assert f is None and "wall points" in info["status"], info
+    assert not DS.dish_surface(pts[keep], lab[keep], Z)[1].get("curved")        # and dish_surface never returns a curved support for it
+
+
 def test_revolution_surface_declines_plates_and_bare_table():
     pts, lab, _ = _cloud(lambda x, y: 0.010 + 0 * x)                              # 10 mm plate: rim below REV_BOWL_H
     f, info = DS.revolution_surface(pts, lab, Z)
@@ -142,10 +154,13 @@ def test_revolution_surface_declines_plates_and_bare_table():
 
 
 def test_dish_surface_floor_never_below_base_thickness():
-    pts, lab, dome = _cloud(lambda x, y: 0.0035 + 0 * x)                          # a 3.5 mm dish: still no lower than DISH_MIN_M under the food
+    pts, lab, dome = _cloud(lambda x, y: 0.012 + 2.0 * (x * x + y * y))           # a dish rising from 12 mm outwards (visible band 14-30 mm)
+    f, info = DS.dish_surface(pts, lab, Z)
+    assert f is not None and f(Z.project_2d(dome)).min() >= DS.DISH_MIN_M - 1e-9
+    pts, lab, dome = _cloud(lambda x, y: 0.0035 + 0 * x)                          # a 3.5 mm skin (halo / noise around an object): the floor does NOT lift it to 5 mm
     f, info = DS.dish_surface(pts, lab, Z)
     if f is not None:
-        assert f(Z.project_2d(dome)).min() >= DS.DISH_MIN_M - 1e-9
+        assert f(Z.project_2d(dome)).max() < DS.DISH_MIN_M
 
 
 def test_dish_surface_none_without_dish_points():

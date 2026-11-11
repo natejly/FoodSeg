@@ -88,8 +88,10 @@ def fit_surface(uv: np.ndarray, h: np.ndarray, centre: np.ndarray, model: str = 
     coef, s, n = fits[deg]
     hmax = float(np.percentile(h, 95))
 
+    lo = DISH_MIN_M if float(np.median(h)) >= DISH_MIN_M else 0.0      # the base-thickness floor only where the visible dish itself is that high (not a 2-4 mm halo / noise skin around an object)
+
     def f(q: np.ndarray) -> np.ndarray:
-        return np.clip(_design(q, centre, deg) @ coef, DISH_MIN_M, max(hmax, DISH_MIN_M))
+        return np.clip(_design(q, centre, deg) @ coef, lo, max(hmax, lo))
     return f, {"deg": deg, "scale_mm": 1e3 * s, "n_kept": n, "n_band": int(len(h)), "h_med_mm": 1e3 * float(np.median(h)), "coef_mm": (1e3 * coef).round(2).tolist()}
 
 
@@ -142,7 +144,7 @@ REV_FLOOR_M = 0.006                # inner floor height prior (m): ceramic base 
 REV_Q_DEFAULT = 3.0                # profile exponent when no wall is visible
 REV_Q_GRID = np.linspace(1.0, 8.0, 36)
 REV_MIN_WALL = 100                 # wall points needed to fit q
-REV_NEED_WALL = False              # True = decline when fewer than REV_MIN_WALL wall points are visible. OFF in the frozen v4 run; evidence in PLATED_RUNMEAL.md (guard experiment):
+REV_NEED_WALL = True               # decline when fewer than REV_MIN_WALL wall points are visible (ON since the wall-guard decision; the first v4 run had it OFF); evidence in PLATED_RUNMEAL.md (guard experiment):
                                    # restores MF3D / analytic to the pre-change numbers (the 28 / 299 MF3D scans and 1 NV-3D hamburger where a rim was fitted with the prior q) at no v3 cost
 REV_BIN, REV_ENV_PCT = 0.003, 70   # radial bin width (m) and the percentile of heights kept per bin (set on synth v3: 30 -> 2.8 mm, 50 -> 2.3, 70 -> 1.8 median |support error|)
 REV_F_RANGE = (0.003, 0.012)       # inner floor height searched when a wall is visible (m)
