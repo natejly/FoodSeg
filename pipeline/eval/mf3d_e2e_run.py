@@ -113,6 +113,8 @@ def main() -> None:
     ap.add_argument("--pose-correct", action="store_true", help="run_meal pose_correct=True")
     ap.add_argument("--shell-mm", type=float, default=None, help="override foodscan.volume.CARVE_SHELL_MM for this run (0 = shell correction off)")
     ap.add_argument("--carve-shell-mm", type=float, default=None, help="run_meal carve_shell_mm (shell for every pose mode; default: 0 if pose-correct applied else 0.7)")
+    ap.add_argument("--carve-margin-cap-mm", type=float, default=None, help="run_meal opt-in margin cap (default off)")
+    ap.add_argument("--carve-shell-taper-mm", type=float, default=0.0, help="run_meal opt-in shell taper (default off)")
     ap.add_argument("--poses", default="arkit", help="mode A: run_meal poses= (default arkit)")
     args = ap.parse_args()
     global POSES
@@ -128,6 +130,10 @@ def main() -> None:
         carve["pose_correct"] = True
     if args.carve_shell_mm is not None:
         carve["carve_shell_mm"] = args.carve_shell_mm
+    if args.carve_margin_cap_mm is not None:
+        carve["carve_margin_cap_mm"] = args.carve_margin_cap_mm
+    if args.carve_shell_taper_mm:
+        carve["carve_shell_taper_mm"] = args.carve_shell_taper_mm
     keys = sorted(p.parent.name for p in (args.scans / "orbit").glob("*/gt.json"))
     if args.keys:
         keys = [k for k in keys if k in args.keys.split(",")]

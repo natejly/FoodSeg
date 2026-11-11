@@ -1,0 +1,180 @@
+{
+ "scan": "s001002",
+ "mass_rule": "envelope",
+ "frames": 24,
+ "support": {
+  "container": "plane",
+  "pose_correct": {
+   "mode": "off"
+  },
+  "plane": {
+   "robust": true,
+   "gravity_fallback": false,
+   "tilt_deg": 1.4198541921549948,
+   "n_inliers": 73808
+  },
+  "carve": {
+   "mode": "auto",
+   "used": true,
+   "why": "12 views, azimuth gap 51 deg, sigma 7.4 mm",
+   "sigma_mm": 7.381436029610344,
+   "margin_mm": 7.381436029610344
+  },
+  "lift": {
+   "weighting": "cos",
+   "merged_ids": {},
+   "frames": 24,
+   "agree_fraction": 0.9749873554700824
+  },
+  "merge": {
+   "merged": {},
+   "items": 4
+  }
+ },
+ "plane_normal": [
+  -0.020129753348122434,
+  0.9996929634974874,
+  -0.014448936422978067
+ ],
+ "container_fit_ok": null,
+ "dropped_items": [
+  {
+   "id": 2,
+   "name": "melted cheese",
+   "n_points": 7
+  }
+ ],
+ "items": [
+  {
+   "id": 1,
+   "name": "polenta",
+   "mask_score": 1.0,
+   "label_margin": 0.8743382692337036,
+   "agree_fraction": 0.9378301503453881,
+   "n_points": 7383,
+   "crop": "label",
+   "crop_faces": 16538,
+   "crop_label_faces": 16538,
+   "kind": "puree",
+   "kind_source": "table:exact",
+   "volume_envelope_ml": 407.8338383239583,
+   "volume_ml": 362.016,
+   "envelope_ratio": 1.0,
+   "volume_solid_est_ml": 362.016,
+   "footprint_cm2": 82.24000000000001,
+   "height_mm": 58.91065064530539,
+   "height_max_mm": 61.446077186397275,
+   "volume_carved_ml": 362.016,
+   "mass_volume_ml": 362.016,
+   "mass_g": 362.016,
+   "mass_rule": "envelope_bulk",
+   "density_used_g_ml": 1.0,
+   "density_kind": "bulk",
+   "density_source": "Author estimate from food-engineering tables: Rahman (2009) Food Properties Handbook 2e, CRC Press; Choi & Okos (1986) in Food Engineering and Process Applications; Katz & Labuza (1981) J Food Sci 46:403 [estimate]",
+   "density_conf": 1.0,
+   "mass_confidence": 1.0,
+   "density_g_per_ml": 1.0,
+   "kcal": null,
+   "protein_g": null,
+   "carb_g": null,
+   "fat_g": null,
+   "nutrition_source": null,
+   "nutrition_warning": "no nutrition data for 'polenta' (not in nutrition_local.csv; FDC offline/disabled)"
+  },
+  {
+   "id": 3,
+   "name": "chicken-leg",
+   "mask_score": 1.0,
+   "label_margin": 0.926780104637146,
+   "agree_fraction": 0.9590865842055185,
+   "n_points": 2102,
+   "crop": "label",
+   "crop_faces": 3472,
+   "crop_label_faces": 3472,
+   "kind": "pile",
+   "kind_source": "default",
+   "volume_envelope_ml": 72.0981172772736,
+   "volume_ml": 65.288,
+   "envelope_ratio": 1.18,
+   "volume_solid_est_ml": 55.328813559322036,
+   "footprint_cm2": 17.52,
+   "height_mm": 68.22546219730232,
+   "height_max_mm": 71.88885531309342,
+   "volume_carved_ml": 65.288,
+   "mass_volume_ml": 65.288,
+   "mass_g": 39.760391999999996,
+   "mass_rule": "envelope_bulk",
+   "density_used_g_ml": 0.609,
+   "density_kind": "bulk",
+   "density_source": "median of kind 'pile'",
+   "density_conf": 0.35,
+   "mass_confidence": 0.35,
+   "density_g_per_ml": 0.609,
+   "kcal": 86.67765456,
+   "protein_g": 9.4510451784,
+   "carb_g": 0.04771247039999999,
+   "fat_g": 5.419341429599999,
+   "nutrition_source": "offline FNDDS 2019-2020 24132240 - Chicken leg, drumstick and thigh, rotisserie, skin eaten",
+   "nutrition_per_100g": {
+    "kcal": 218.0,
+    "protein_g": 23.77,
+    "carb_g": 0.12,
+    "fat_g": 13.63
+   }
+  },
+  {
+   "id": 4,
+   "name": "salad-beef-strip",
+   "mask_score": 1.0,
+   "label_margin": 0.8684118390083313,
+   "agree_fraction": 0.9154255319148936,
+   "n_points": 1880,
+   "crop": "label",
+   "crop_faces": 3403,
+   "crop_label_faces": 3403,
+   "kind": "pile",
+   "kind_source": "default",
+   "volume_envelope_ml": 41.916503887900454,
+   "volume_ml": 17.672,
+   "envelope_ratio": 1.18,
+   "volume_solid_est_ml": 14.976271186440679,
+   "footprint_cm2": 11.400000000000002,
+   "height_mm": 67.06681556437518,
+   "height_max_mm": 69.59227844365812,
+   "volume_carved_ml": 17.672,
+   "mass_volume_ml": 17.672,
+   "mass_g": 10.762248,
+   "mass_rule": "envelope_bulk",
+   "density_used_g_ml": 0.609,
+   "density_kind": "bulk",
+   "density_source": "median of kind 'pile'",
+   "density_conf": 0.35,
+   "mass_confidence": 0.35,
+   "density_g_per_ml": 0.609,
+   "kcal": 27.981844799999998,
+   "protein_g": 1.9264423919999998,
+   "carb_g": 0.30349539359999994,
+   "fat_g": 2.0792663136,
+   "nutrition_source": "offline FNDDS 2019-2020 27416250 - Beef salad",
+   "nutrition_per_100g": {
+    "kcal": 260.0,
+    "protein_g": 17.9,
+    "carb_g": 2.82,
+    "fat_g": 19.32
+   }
+  }
+ ],
+ "totals": {
+  "volume_ml": 444.976,
+  "volume_envelope_ml": 521.8484594891323,
+  "volume_solid_est_ml": 432.32108474576273,
+  "mass_g": 412.53864,
+  "kcal": 114.65949935999998,
+  "protein_g": 11.3774875704,
+  "carb_g": 0.3512078639999999,
+  "fat_g": 7.498607743199999
+ },
+ "prompt_names": [],
+ "status": "ok",
+ "relaxed_sam": false
+}

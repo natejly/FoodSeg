@@ -1,0 +1,97 @@
+{
+ "scan": "s000274",
+ "mass_rule": "envelope",
+ "frames": 24,
+ "support": {
+  "container": "plane",
+  "pose_correct": {
+   "mode": "off"
+  },
+  "plane": {
+   "robust": true,
+   "gravity_fallback": false,
+   "tilt_deg": 1.6655503940370433,
+   "n_inliers": 77623
+  },
+  "carve": {
+   "mode": "auto",
+   "used": true,
+   "why": "12 views, azimuth gap 49 deg, sigma 5.0 mm",
+   "sigma_mm": 4.990609466473854,
+   "margin_mm": 4.990609466473854
+  },
+  "lift": {
+   "weighting": "cos",
+   "merged_ids": {},
+   "frames": 24,
+   "agree_fraction": 0.9928468214577406
+  },
+  "merge": {
+   "merged": {},
+   "items": 1
+  }
+ },
+ "plane_normal": [
+  -0.028833775274363312,
+  0.9995775165393879,
+  0.0036608513186084358
+ ],
+ "container_fit_ok": null,
+ "dropped_items": [],
+ "items": [
+  {
+   "id": 1,
+   "name": "oatmeal",
+   "mask_score": 1.0,
+   "label_margin": 0.9363700151443481,
+   "agree_fraction": 0.9822137955940773,
+   "n_points": 11076,
+   "crop": "label",
+   "crop_faces": 24637,
+   "crop_label_faces": 24637,
+   "kind": "puree",
+   "kind_source": "table:synonym",
+   "volume_envelope_ml": 1037.4905552998187,
+   "volume_ml": 964.592,
+   "envelope_ratio": 1.0,
+   "volume_solid_est_ml": 964.592,
+   "footprint_cm2": 186.48000000000002,
+   "height_mm": 56.30969896081447,
+   "height_max_mm": 59.870407979234045,
+   "volume_carved_ml": 964.592,
+   "mass_volume_ml": 964.592,
+   "mass_g": 953.981488,
+   "mass_rule": "envelope_bulk",
+   "density_used_g_ml": 0.989,
+   "density_kind": "bulk",
+   "density_source": "USDA FoodData Central SR Legacy (2018-04 CSV, food_portion.csv) https://fdc.nal.usda.gov/",
+   "density_conf": 0.9,
+   "mass_confidence": 0.9,
+   "density_g_per_ml": 0.989,
+   "kcal": 725.02593088,
+   "protein_g": 20.7967964384,
+   "carb_g": 106.5597322096,
+   "fat_g": 25.089713134399997,
+   "nutrition_source": "offline FNDDS 2019-2020 56202960 - Oatmeal, NFS",
+   "nutrition_per_100g": {
+    "kcal": 76.0,
+    "protein_g": 2.18,
+    "carb_g": 11.17,
+    "fat_g": 2.63
+   }
+  }
+ ],
+ "totals": {
+  "volume_ml": 964.592,
+  "volume_envelope_ml": 1037.4905552998187,
+  "volume_solid_est_ml": 964.592,
+  "mass_g": 953.981488,
+  "kcal": 725.02593088,
+  "protein_g": 20.7967964384,
+  "carb_g": 106.5597322096,
+  "fat_g": 25.089713134399997
+ },
+ "prompt_names": [],
+ "status": "ok",
+ "relaxed_sam": false
+}

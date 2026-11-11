@@ -1,0 +1,138 @@
+{
+ "scan": "s000285",
+ "mass_rule": "envelope",
+ "frames": 24,
+ "support": {
+  "container": "plane",
+  "pose_correct": {
+   "mode": "off"
+  },
+  "plane": {
+   "robust": true,
+   "gravity_fallback": false,
+   "tilt_deg": 0.5276399512497697,
+   "n_inliers": 47518
+  },
+  "carve": {
+   "mode": "auto",
+   "used": true,
+   "why": "12 views, azimuth gap 39 deg, sigma 2.5 mm",
+   "sigma_mm": 2.462356031938732,
+   "margin_mm": 2.462356031938732
+  },
+  "lift": {
+   "weighting": "cos",
+   "merged_ids": {},
+   "frames": 24,
+   "agree_fraction": 0.992122905027933
+  },
+  "merge": {
+   "merged": {},
+   "items": 2
+  }
+ },
+ "plane_normal": [
+  0.004072163806621625,
+  0.9999575969580696,
+  0.008259646952198649
+ ],
+ "container_fit_ok": null,
+ "dropped_items": [],
+ "items": [
+  {
+   "id": 1,
+   "name": "yogurt",
+   "mask_score": 1.0,
+   "label_margin": 0.9472894072532654,
+   "agree_fraction": 0.9736657795209414,
+   "n_points": 7139,
+   "crop": "label",
+   "crop_faces": 13610,
+   "crop_label_faces": 13610,
+   "kind": "puree",
+   "kind_source": "table:exact",
+   "volume_envelope_ml": 479.280143510326,
+   "volume_ml": 542.1056111036489,
+   "envelope_ratio": 1.0,
+   "volume_solid_est_ml": 542.1056111036489,
+   "footprint_cm2": 168.79999999999998,
+   "height_mm": 60.90239922778328,
+   "height_max_mm": 66.16421096643188,
+   "volume_carved_ml": 542.1056111036489,
+   "mass_volume_ml": 542.1056111036489,
+   "mass_g": 561.6214131033803,
+   "mass_rule": "envelope_bulk",
+   "density_used_g_ml": 1.036,
+   "density_kind": "bulk",
+   "density_source": "USDA FoodData Central SR Legacy (2018-04 CSV, food_portion.csv) https://fdc.nal.usda.gov/",
+   "density_conf": 1.0,
+   "mass_confidence": 1.0,
+   "density_g_per_ml": 1.036,
+   "kcal": 353.82149025512956,
+   "protein_g": 29.485124187927465,
+   "carb_g": 39.538147482477974,
+   "fat_g": 8.705131903102394,
+   "nutrition_source": "offline FNDDS 2019-2020 11400000 - Yogurt, NFS",
+   "nutrition_per_100g": {
+    "kcal": 63.0,
+    "protein_g": 5.25,
+    "carb_g": 7.04,
+    "fat_g": 1.55
+   }
+  },
+  {
+   "id": 2,
+   "name": "granola",
+   "mask_score": 1.0,
+   "label_margin": 0.9573525190353394,
+   "agree_fraction": 0.9856520625160133,
+   "n_points": 3903,
+   "crop": "label",
+   "crop_faces": 7420,
+   "crop_label_faces": 7420,
+   "kind": "pile",
+   "kind_source": "table:exact",
+   "volume_envelope_ml": 286.60314998820445,
+   "volume_ml": 247.39846792372566,
+   "envelope_ratio": 1.18,
+   "volume_solid_est_ml": 209.65971857942853,
+   "footprint_cm2": 58.32,
+   "height_mm": 56.125501453387834,
+   "height_max_mm": 59.754814763652966,
+   "volume_carved_ml": 247.39846792372566,
+   "mass_volume_ml": 247.39846792372566,
+   "mass_g": 127.65760944864245,
+   "mass_rule": "envelope_bulk",
+   "density_used_g_ml": 0.516,
+   "density_kind": "bulk",
+   "density_source": "USDA FoodData Central SR Legacy (2018-04 CSV, food_portion.csv) https://fdc.nal.usda.gov/",
+   "density_conf": 1.0,
+   "mass_confidence": 1.0,
+   "density_g_per_ml": 0.516,
+   "kcal": 592.3313078417009,
+   "protein_g": 12.51044572596696,
+   "carb_g": 85.14762550224451,
+   "fat_g": 22.46773926296107,
+   "nutrition_source": "offline FNDDS 2019-2020 53223100 - Cookie, granola",
+   "nutrition_per_100g": {
+    "kcal": 464.0,
+    "protein_g": 9.8,
+    "carb_g": 66.7,
+    "fat_g": 17.6
+   }
+  }
+ ],
+ "totals": {
+  "volume_ml": 789.5040790273746,
+  "volume_envelope_ml": 765.8832934985305,
+  "volume_solid_est_ml": 751.7653296830774,
+  "mass_g": 689.2790225520228,
+  "kcal": 946.1527980968305,
+  "protein_g": 41.99556991389443,
+  "carb_g": 124.68577298472249,
+  "fat_g": 31.172871166063466
+ },
+ "prompt_names": [],
+ "status": "ok",
+ "relaxed_sam": false
+}

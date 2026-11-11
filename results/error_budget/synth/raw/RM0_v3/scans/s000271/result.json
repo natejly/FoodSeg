@@ -1,0 +1,181 @@
+{
+ "scan": "s000271",
+ "mass_rule": "envelope",
+ "frames": 24,
+ "support": {
+  "container": "plane",
+  "pose_correct": {
+   "mode": "off"
+  },
+  "plane": {
+   "robust": true,
+   "gravity_fallback": false,
+   "tilt_deg": 1.7880904332247785,
+   "n_inliers": 46183
+  },
+  "carve": {
+   "mode": "auto",
+   "used": true,
+   "why": "12 views, azimuth gap 48 deg, sigma 11.6 mm",
+   "sigma_mm": 11.57101537531096,
+   "margin_mm": 11.57101537531096
+  },
+  "lift": {
+   "weighting": "cos",
+   "merged_ids": {},
+   "frames": 24,
+   "agree_fraction": 0.9571760589459705
+  },
+  "merge": {
+   "merged": {
+    "4": 3
+   },
+   "items": 3
+  }
+ },
+ "plane_normal": [
+  0.024917282550785343,
+  0.9995130678498046,
+  -0.018781805763983674
+ ],
+ "container_fit_ok": null,
+ "dropped_items": [],
+ "items": [
+  {
+   "id": 1,
+   "name": "baked beans",
+   "mask_score": 1.0,
+   "label_margin": 0.911240816116333,
+   "agree_fraction": 0.9348107109879963,
+   "n_points": 9501,
+   "crop": "label",
+   "crop_faces": 26674,
+   "crop_label_faces": 26674,
+   "kind": "puree",
+   "kind_source": "table:exact",
+   "volume_envelope_ml": 57.39684549731355,
+   "volume_ml": 71.68,
+   "envelope_ratio": 1.0,
+   "volume_solid_est_ml": 71.68,
+   "footprint_cm2": 76.4,
+   "height_mm": 15.03420823890722,
+   "height_max_mm": 24.193185796110185,
+   "volume_carved_ml": 71.68,
+   "mass_volume_ml": 71.68,
+   "mass_g": 76.98432000000001,
+   "mass_rule": "envelope_bulk",
+   "density_used_g_ml": 1.074,
+   "density_kind": "bulk",
+   "density_source": "USDA FoodData Central SR Legacy (2018-04 CSV, food_portion.csv) https://fdc.nal.usda.gov/",
+   "density_conf": 1.0,
+   "mass_confidence": 1.0,
+   "density_g_per_ml": 1.074,
+   "kcal": 80.83353600000001,
+   "protein_g": 3.479691264,
+   "carb_g": 16.605517824000003,
+   "fat_g": 0.6851604480000001,
+   "nutrition_source": "offline FNDDS 2019-2020 41201010 - Baked beans",
+   "nutrition_per_100g": {
+    "kcal": 105.0,
+    "protein_g": 4.52,
+    "carb_g": 21.57,
+    "fat_g": 0.89
+   }
+  },
+  {
+   "id": 2,
+   "name": "roasted eggplant",
+   "mask_score": 1.0,
+   "label_margin": 0.8897194266319275,
+   "agree_fraction": 0.9255925592559255,
+   "n_points": 3286,
+   "crop": "label",
+   "crop_faces": 8100,
+   "crop_label_faces": 8100,
+   "kind": "pieces",
+   "kind_source": "table:fuzzy",
+   "volume_envelope_ml": 28.601567242931818,
+   "volume_ml": 34.04,
+   "envelope_ratio": 1.08,
+   "volume_solid_est_ml": 31.518518518518515,
+   "footprint_cm2": 26.240000000000002,
+   "height_mm": 17.973369183940214,
+   "height_max_mm": 23.199845525700646,
+   "volume_carved_ml": 34.04,
+   "mass_volume_ml": 34.04,
+   "mass_g": 25.90444,
+   "mass_rule": "envelope_bulk",
+   "density_used_g_ml": 0.761,
+   "density_kind": "bulk",
+   "density_source": "USDA FoodData Central SR Legacy (2018-04 CSV, food_portion.csv) https://fdc.nal.usda.gov/",
+   "density_conf": 0.7,
+   "mass_confidence": 0.7,
+   "density_g_per_ml": 0.761,
+   "kcal": 6.47611,
+   "protein_g": 0.253863512,
+   "carb_g": 1.523181072,
+   "fat_g": 0.046627992,
+   "nutrition_source": "offline FNDDS 2019-2020 75111200 - Eggplant, raw",
+   "nutrition_per_100g": {
+    "kcal": 25.0,
+    "protein_g": 0.98,
+    "carb_g": 5.88,
+    "fat_g": 0.18
+   }
+  },
+  {
+   "id": 3,
+   "name": "carrot",
+   "mask_score": 1.0,
+   "label_margin": 0.8230005502700806,
+   "agree_fraction": 0.856906807666887,
+   "n_points": 3020,
+   "crop": "label",
+   "crop_faces": 5485,
+   "crop_label_faces": 5485,
+   "kind": "single",
+   "kind_source": "name",
+   "volume_envelope_ml": 19.669365311104958,
+   "volume_ml": 16.472,
+   "envelope_ratio": 1.28,
+   "volume_solid_est_ml": 16.472,
+   "footprint_cm2": 16.919999999999998,
+   "height_mm": 27.461532135877043,
+   "height_max_mm": 34.21081246700919,
+   "volume_carved_ml": 16.472,
+   "mass_volume_ml": 21.08416,
+   "mass_g": 17.295600000000004,
+   "mass_rule": "solid_material",
+   "density_used_g_ml": 1.05,
+   "density_kind": "material",
+   "density_source": "USDA FoodData Central SR Legacy (2018-04 CSV, food_portion.csv) https://fdc.nal.usda.gov/",
+   "density_conf": 0.9,
+   "mass_confidence": 0.54,
+   "density_g_per_ml": 1.05,
+   "kcal": 7.091196000000001,
+   "protein_g": 0.16084908000000003,
+   "carb_g": 1.6569184800000003,
+   "fat_g": 0.04150944,
+   "nutrition_source": "local:nutrition_local.csv - USDA FDC SR Legacy Carrots raw",
+   "nutrition_per_100g": {
+    "kcal": 41.0,
+    "protein_g": 0.93,
+    "carb_g": 9.58,
+    "fat_g": 0.24
+   }
+  }
+ ],
+ "totals": {
+  "volume_ml": 122.19200000000001,
+  "volume_envelope_ml": 105.66777805135033,
+  "volume_solid_est_ml": 119.67051851851852,
+  "mass_g": 120.18436000000001,
+  "kcal": 94.40084200000001,
+  "protein_g": 3.894403856,
+  "carb_g": 19.785617376000005,
+  "fat_g": 0.7732978800000001
+ },
+ "prompt_names": [],
+ "status": "ok",
+ "relaxed_sam": false
+}

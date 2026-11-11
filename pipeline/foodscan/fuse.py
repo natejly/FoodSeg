@@ -92,8 +92,35 @@ def fuse(scan: Scan, voxel: float = 0.0015, stride: int = 2, min_conf: int = CON
         blocks = vbg.compute_unique_block_coordinates(depth, K, E, 1.0, max_depth)
         vbg.integrate(blocks, depth, color, K, K, E, 1.0, max_depth)
     mesh = vbg.extract_triangle_mesh().to_legacy()
-    mesh.compute_vertex_normals()
     pcd = vbg.extract_point_cloud().to_legacy()
+    return canonical_order(mesh, pcd)
+
+
+def canonical_order(mesh, pcd):
+    """Sort the cloud's points and the mesh's vertices / triangles lexicographically (x, y, z).
+
+    The VoxelBlockGrid extraction returns the same points in a thread-timing dependent ORDER (bit-identical as a set). Everything
+    downstream that indexes by position (plane RANSAC draws, subsampling) then changed from run to run, and on scans with drifted
+    poses that moved the support plane by 0.1-4 mm and the volume by up to tens of percent. Sorting makes a fusion run reproducible
+    for any thread count."""
+    P = np.asarray(pcd.points)
+    o = np.lexsort(P.T[::-1])
+    for name in ("points", "normals", "colors"):
+        arr = getattr(pcd, name)
+        if len(arr) == len(o):
+            setattr(pcd, name, o3d.utility.Vector3dVector(np.asarray(arr)[o]))
+    V = np.asarray(mesh.vertices)
+    ov = np.lexsort(V.T[::-1])
+    inv = np.empty(len(ov), np.int64)
+    inv[ov] = np.arange(len(ov))
+    T = inv[np.asarray(mesh.triangles)]
+    T = T[np.lexsort(T.T[::-1])]
+    col = np.asarray(mesh.vertex_colors)[ov] if mesh.has_vertex_colors() else None
+    mesh.vertices = o3d.utility.Vector3dVector(V[ov])
+    mesh.triangles = o3d.utility.Vector3iVector(T)
+    if col is not None:
+        mesh.vertex_colors = o3d.utility.Vector3dVector(col)
+    mesh.compute_vertex_normals()
     return mesh, pcd
 
 

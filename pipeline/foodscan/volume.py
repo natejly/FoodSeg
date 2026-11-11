@@ -81,6 +81,7 @@ def fit_support_plane_info(pts: np.ndarray, dist_thresh: float = 0.002, n_iter: 
     `robust=False` keeps the old single-pass Open3D RANSAC.
     """
     pcd = o3d.geometry.PointCloud(o3d.utility.Vector3dVector(pts))
+    o3d.utility.random.seed(seed)    # segment_plane draws from Open3D's global RNG; unseeded the coarse plane varied run to run
     model, inliers = pcd.segment_plane(distance_threshold=dist_thresh, ransac_n=3,
                                        num_iterations=n_iter)
     n = np.array(model[:3])
@@ -507,11 +508,16 @@ def auto_carve(views, sigma: float | None, centre: np.ndarray, plane: Plane, min
 
 
 def carve_plan(mode: str, views, plane: Plane, centre: np.ndarray, k: float | None = None, floor_mm: float | None = None,
-               fixed_mm: float | None = None) -> tuple[bool, float, dict]:
-    """(use carving, margin m, info) for volume mode 'carve' (always) or 'auto' (`auto_carve` gate; else plane closing)."""
+               fixed_mm: float | None = None, cap_mm: float | None = None) -> tuple[bool, float, dict]:
+    """(use carving, margin m, info) for volume mode 'carve' (always) or 'auto' (`auto_carve` gate; else plane closing).
+    `cap_mm` (opt-in, default None = off): margin = min(margin, cap) and the upper sigma limit of the auto gate is dropped (a scan whose noise
+    estimate is inflated by pose drift is carved with the capped margin instead of falling back to plane closing)."""
     sigma = depth_noise_sigma(views, plane)
     margin = carve_margin(sigma, k, floor_mm, fixed_mm)
-    use, why = (True, "forced") if mode == "carve" else auto_carve(views, sigma, centre, plane)
+    if cap_mm is not None:
+        margin = min(margin, cap_mm / 1000)
+    use, why = ((True, "forced") if mode == "carve" else
+                auto_carve(views, sigma, centre, plane, **({"sigma_range": (0.0003, float("inf"))} if cap_mm is not None else {})))
     return use, margin, {"mode": mode, "used": use, "why": why, "sigma_mm": None if sigma is None else sigma * 1000,
                          "margin_mm": margin * 1000}
 
@@ -659,11 +665,16 @@ CARVE_SHELL_MAX_MARGIN_MM = 4.5
 CARVE_SHELL_MIN_FRAC = 0.5
 
 
-def carve_shell_corrected_ml(carved_ml: float, margin_mm: float, shell_mm: float | None = None) -> float:
+def carve_shell_corrected_ml(carved_ml: float, margin_mm: float, shell_mm: float | None = None, taper_mm: float = 0.0) -> float:
     """Carved volume minus shell_mm x the surface area of the equal-volume sphere (mL); identity when margin_mm is above
-    CARVE_SHELL_MAX_MARGIN_MM. Never below half the carved volume."""
+    CARVE_SHELL_MAX_MARGIN_MM. Never below half the carved volume. `taper_mm` (opt-in, default 0 = the hard switch): the shell weight falls
+    linearly from 1 to 0 over CARVE_SHELL_MAX_MARGIN_MM +- taper_mm instead of dropping from 1 to 0 at the limit."""
     shell_mm = CARVE_SHELL_MM if shell_mm is None else shell_mm
-    if carved_ml <= 0 or shell_mm == 0 or margin_mm > CARVE_SHELL_MAX_MARGIN_MM:
+    if taper_mm > 0:
+        shell_mm *= min(1.0, max(0.0, (CARVE_SHELL_MAX_MARGIN_MM + taper_mm - margin_mm) / (2 * taper_mm)))
+    elif margin_mm > CARVE_SHELL_MAX_MARGIN_MM:
+        return float(carved_ml)
+    if carved_ml <= 0 or shell_mm == 0:
         return float(carved_ml)
     area = (36 * np.pi * (carved_ml * 1e-6) ** 2) ** (1 / 3)
     return float(max(carved_ml - shell_mm * 1e-3 * area * M3_TO_CM3, CARVE_SHELL_MIN_FRAC * carved_ml))

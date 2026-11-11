@@ -1,0 +1,587 @@
+{
+ "scan": "s001038",
+ "env_by_nviews": {
+  "24": {
+   "1": 7.011798952361006,
+   "2": 28.734663923177678,
+   "3": 124.17625155727093,
+   "4": 202.87338673266356,
+   "5": 120.56683482627187,
+   "6": 139.68733672183168,
+   "7": 34.47458127055321,
+   "8": 34.97644272861153
+  },
+  "1": {},
+  "4": {
+   "4": 2.034091949789347
+  }
+ },
+ "support": {
+  "plane": {
+   "robust": 1.0,
+   "gravity_fallback": 0.0,
+   "tilt_deg": 0.05904599843023436
+  }
+ },
+ "sigma_true_mm": 3.166313648223877,
+ "sigma_bias_mm": -0.4311278462409973,
+ "plane_off_mm": -0.06977993801315918,
+ "plane_tilt_deg": 0.05904599843023436,
+ "plane_normal": [
+  -0.0010298048274961983,
+  0.9999994689864021,
+  3.9101546996675985e-05
+ ],
+ "plane_d": 0.7213475600142583,
+ "lift": "stock",
+ "reg_R": [
+  [
+   0.9999927204211153,
+   -0.00016280125267517884,
+   0.0038121648092245184
+  ],
+  [
+   0.0001627995576596766,
+   0.9999999867478666,
+   7.549438465023293e-07
+  ],
+  [
+   -0.0038121648816109638,
+   -1.343196024470652e-07,
+   0.9999927336730475
+  ]
+ ],
+ "reg_t": [
+  0.0010997080740240432,
+  -0.001872819156409183,
+  -0.0006479956397410362
+ ],
+ "dropped_items": [],
+ "items": [
+  {
+   "id": 1,
+   "name": "lentil stew",
+   "n_points": 1009,
+   "crop": "label",
+   "volume_envelope_ml": 7.011798952361006,
+   "carve_ml_by_margin_mm": {
+    "1": 15.424,
+    "2": 16.192,
+    "3": 16.776,
+    "4": 17.080000000000002,
+    "6": 17.544
+   },
+   "carve_sigma_mm": 3.264655772381296,
+   "auto": {
+    "0.5": {
+     "used": true,
+     "why": "24 views, azimuth gap 39 deg, sigma 3.3 mm",
+     "margin_mm": 1.632327886190648,
+     "ml": 15.952000000000002
+    },
+    "0.75": {
+     "used": true,
+     "why": "24 views, azimuth gap 39 deg, sigma 3.3 mm",
+     "margin_mm": 2.448491829285972,
+     "ml": 16.472
+    },
+    "1.0": {
+     "used": true,
+     "why": "24 views, azimuth gap 39 deg, sigma 3.3 mm",
+     "margin_mm": 3.264655772381296,
+     "ml": 16.856
+    },
+    "1.5": {
+     "used": true,
+     "why": "24 views, azimuth gap 39 deg, sigma 3.3 mm",
+     "margin_mm": 4.896983658571944,
+     "ml": 17.296000000000003
+    }
+   },
+   "gt_ml": 60.34863872098996,
+   "off_container": false,
+   "source": "procedural_piece",
+   "stack_frac_any": 0.8391472868217055,
+   "ship_auto_shell0_ml": 16.856,
+   "ship_auto_ml": 14.630546558390156,
+   "ship_plane_ml": 4.134064512880844,
+   "ship_auto_used": true,
+   "ship_why": "24 views, azimuth gap 39 deg, sigma 3.3 mm",
+   "ship_sigma_mm": 3.264655772381296,
+   "ship_margin_mm": 3.264655772381296
+  },
+  {
+   "id": 2,
+   "name": "roasted eggplant",
+   "n_points": 1580,
+   "crop": "label",
+   "volume_envelope_ml": 28.734663923177678,
+   "carve_ml_by_margin_mm": {
+    "1": 36.632000000000005,
+    "2": 37.792,
+    "3": 38.784,
+    "4": 39.472,
+    "6": 40.080000000000005
+   },
+   "carve_sigma_mm": 3.264655772381296,
+   "auto": {
+    "0.5": {
+     "used": true,
+     "why": "24 views, azimuth gap 23 deg, sigma 3.3 mm",
+     "margin_mm": 1.632327886190648,
+     "ml": 37.344
+    },
+    "0.75": {
+     "used": true,
+     "why": "24 views, azimuth gap 23 deg, sigma 3.3 mm",
+     "margin_mm": 2.448491829285972,
+     "ml": 38.376
+    },
+    "1.0": {
+     "used": true,
+     "why": "24 views, azimuth gap 23 deg, sigma 3.3 mm",
+     "margin_mm": 3.264655772381296,
+     "ml": 39.056
+    },
+    "1.5": {
+     "used": true,
+     "why": "24 views, azimuth gap 23 deg, sigma 3.3 mm",
+     "margin_mm": 4.896983658571944,
+     "ml": 39.88
+    }
+   },
+   "gt_ml": 168.5198201296461,
+   "off_container": false,
+   "source": "procedural_piece",
+   "stack_frac_any": 0.7621015348288076,
+   "ship_auto_shell0_ml": 39.056,
+   "ship_auto_ml": 35.15920697490492,
+   "ship_plane_ml": 19.969993336249814,
+   "ship_auto_used": true,
+   "ship_why": "24 views, azimuth gap 23 deg, sigma 3.3 mm",
+   "ship_sigma_mm": 3.264655772381296,
+   "ship_margin_mm": 3.264655772381296
+  },
+  {
+   "id": 3,
+   "name": "granola",
+   "n_points": 4374,
+   "crop": "label",
+   "volume_envelope_ml": 124.17625155727093,
+   "carve_ml_by_margin_mm": {
+    "1": 126.584,
+    "2": 130.29600000000002,
+    "3": 133.32800000000003,
+    "4": 135.12000000000003,
+    "6": 136.66400000000002
+   },
+   "carve_sigma_mm": 3.264655772381296,
+   "auto": {
+    "0.5": {
+     "used": true,
+     "why": "24 views, azimuth gap 29 deg, sigma 3.3 mm",
+     "margin_mm": 1.632327886190648,
+     "ml": 128.984
+    },
+    "0.75": {
+     "used": true,
+     "why": "24 views, azimuth gap 29 deg, sigma 3.3 mm",
+     "margin_mm": 2.448491829285972,
+     "ml": 131.92
+    },
+    "1.0": {
+     "used": true,
+     "why": "24 views, azimuth gap 29 deg, sigma 3.3 mm",
+     "margin_mm": 3.264655772381296,
+     "ml": 133.85600000000002
+    },
+    "1.5": {
+     "used": true,
+     "why": "24 views, azimuth gap 29 deg, sigma 3.3 mm",
+     "margin_mm": 4.896983658571944,
+     "ml": 136.216
+    }
+   },
+   "gt_ml": 238.1549833911508,
+   "off_container": false,
+   "source": "procedural_piece",
+   "stack_frac_any": 0.5505709624796085,
+   "ship_auto_shell0_ml": 133.85600000000002,
+   "ship_auto_ml": 124.99789698817264,
+   "ship_plane_ml": 99.06602037610992,
+   "ship_auto_used": true,
+   "ship_why": "24 views, azimuth gap 29 deg, sigma 3.3 mm",
+   "ship_sigma_mm": 3.264655772381296,
+   "ship_margin_mm": 3.264655772381296
+  },
+  {
+   "id": 4,
+   "name": "lettuce",
+   "n_points": 5167,
+   "crop": "label",
+   "volume_envelope_ml": 202.87338673266356,
+   "carve_ml_by_margin_mm": {
+    "1": 87.872,
+    "2": 92.19200000000001,
+    "3": 96.016,
+    "4": 98.47200000000001,
+    "6": 100.888
+   },
+   "carve_sigma_mm": 3.264655772381296,
+   "auto": {
+    "0.5": {
+     "used": true,
+     "why": "24 views, azimuth gap 41 deg, sigma 3.3 mm",
+     "margin_mm": 1.632327886190648,
+     "ml": 90.66400000000002
+    },
+    "0.75": {
+     "used": true,
+     "why": "24 views, azimuth gap 41 deg, sigma 3.3 mm",
+     "margin_mm": 2.448491829285972,
+     "ml": 94.128
+    },
+    "1.0": {
+     "used": true,
+     "why": "24 views, azimuth gap 41 deg, sigma 3.3 mm",
+     "margin_mm": 3.264655772381296,
+     "ml": 96.736
+    },
+    "1.5": {
+     "used": true,
+     "why": "24 views, azimuth gap 41 deg, sigma 3.3 mm",
+     "margin_mm": 4.896983658571944,
+     "ml": 99.944
+    }
+   },
+   "gt_ml": 7.111698206816929,
+   "off_container": false,
+   "source": "procedural_leaves",
+   "stack_frac_any": 0.002622950819672131,
+   "ship_auto_shell0_ml": 96.736,
+   "ship_auto_ml": 89.60241925311891,
+   "ship_plane_ml": 151.21354347302554,
+   "ship_auto_used": true,
+   "ship_why": "24 views, azimuth gap 41 deg, sigma 3.3 mm",
+   "ship_sigma_mm": 3.264655772381296,
+   "ship_margin_mm": 3.264655772381296
+  },
+  {
+   "id": 5,
+   "name": "costco-egg",
+   "n_points": 3116,
+   "crop": "label",
+   "volume_envelope_ml": 120.56683482627187,
+   "carve_ml_by_margin_mm": {
+    "1": 59.976000000000006,
+    "2": 62.751999999999995,
+    "3": 64.864,
+    "4": 66.03999999999999,
+    "6": 67.048
+   },
+   "carve_sigma_mm": 3.264655772381296,
+   "auto": {
+    "0.5": {
+     "used": true,
+     "why": "24 views, azimuth gap 26 deg, sigma 3.3 mm",
+     "margin_mm": 1.632327886190648,
+     "ml": 61.8
+    },
+    "0.75": {
+     "used": true,
+     "why": "24 views, azimuth gap 26 deg, sigma 3.3 mm",
+     "margin_mm": 2.448491829285972,
+     "ml": 63.6
+    },
+    "1.0": {
+     "used": true,
+     "why": "24 views, azimuth gap 26 deg, sigma 3.3 mm",
+     "margin_mm": 3.264655772381296,
+     "ml": 65.312
+    },
+    "1.5": {
+     "used": true,
+     "why": "24 views, azimuth gap 26 deg, sigma 3.3 mm",
+     "margin_mm": 4.896983658571944,
+     "ml": 66.632
+    }
+   },
+   "gt_ml": 67.50000000000001,
+   "off_container": false,
+   "source": "nv3d",
+   "stack_frac_any": 0.010882708585247884,
+   "ship_auto_shell0_ml": 65.312,
+   "ship_auto_ml": 59.821934997653344,
+   "ship_plane_ml": 90.96796632377577,
+   "ship_auto_used": true,
+   "ship_why": "24 views, azimuth gap 26 deg, sigma 3.3 mm",
+   "ship_sigma_mm": 3.264655772381296,
+   "ship_margin_mm": 3.264655772381296
+  },
+  {
+   "id": 6,
+   "name": "costco-egg",
+   "n_points": 3834,
+   "crop": "label",
+   "volume_envelope_ml": 139.68733672183168,
+   "carve_ml_by_margin_mm": {
+    "1": 59.42400000000001,
+    "2": 62.080000000000005,
+    "3": 63.83200000000001,
+    "4": 65.12,
+    "6": 66.432
+   },
+   "carve_sigma_mm": 3.264655772381296,
+   "auto": {
+    "0.5": {
+     "used": true,
+     "why": "24 views, azimuth gap 30 deg, sigma 3.3 mm",
+     "margin_mm": 1.632327886190648,
+     "ml": 61.160000000000004
+    },
+    "0.75": {
+     "used": true,
+     "why": "24 views, azimuth gap 30 deg, sigma 3.3 mm",
+     "margin_mm": 2.448491829285972,
+     "ml": 62.896
+    },
+    "1.0": {
+     "used": true,
+     "why": "24 views, azimuth gap 30 deg, sigma 3.3 mm",
+     "margin_mm": 3.264655772381296,
+     "ml": 64.248
+    },
+    "1.5": {
+     "used": true,
+     "why": "24 views, azimuth gap 30 deg, sigma 3.3 mm",
+     "margin_mm": 4.896983658571944,
+     "ml": 65.83200000000001
+    }
+   },
+   "gt_ml": 67.50000000000001,
+   "off_container": false,
+   "source": "nv3d",
+   "stack_frac_any": 0.002403846153846154,
+   "ship_auto_shell0_ml": 64.248,
+   "ship_auto_ml": 58.81772396537416,
+   "ship_plane_ml": 109.3523293008215,
+   "ship_auto_used": true,
+   "ship_why": "24 views, azimuth gap 30 deg, sigma 3.3 mm",
+   "ship_sigma_mm": 3.264655772381296,
+   "ship_margin_mm": 3.264655772381296
+  },
+  {
+   "id": 7,
+   "name": "costco-california-sushi-roll-1",
+   "n_points": 1040,
+   "crop": "label",
+   "volume_envelope_ml": 34.47458127055321,
+   "carve_ml_by_margin_mm": {
+    "1": 12.696,
+    "2": 13.512,
+    "3": 14.120000000000001,
+    "4": 14.544000000000002,
+    "6": 14.992
+   },
+   "carve_sigma_mm": 3.264655772381296,
+   "auto": {
+    "0.5": {
+     "used": true,
+     "why": "24 views, azimuth gap 40 deg, sigma 3.3 mm",
+     "margin_mm": 1.632327886190648,
+     "ml": 13.176
+    },
+    "0.75": {
+     "used": true,
+     "why": "24 views, azimuth gap 40 deg, sigma 3.3 mm",
+     "margin_mm": 2.448491829285972,
+     "ml": 13.776000000000002
+    },
+    "1.0": {
+     "used": true,
+     "why": "24 views, azimuth gap 40 deg, sigma 3.3 mm",
+     "margin_mm": 3.264655772381296,
+     "ml": 14.232000000000001
+    },
+    "1.5": {
+     "used": true,
+     "why": "24 views, azimuth gap 40 deg, sigma 3.3 mm",
+     "margin_mm": 4.896983658571944,
+     "ml": 14.768000000000002
+    }
+   },
+   "gt_ml": 24.545454545454554,
+   "off_container": false,
+   "source": "nv3d",
+   "stack_frac_any": 0.39466666666666667,
+   "ship_auto_shell0_ml": 14.232000000000001,
+   "ship_auto_ml": 12.243955408970644,
+   "ship_plane_ml": 25.999610304946444,
+   "ship_auto_used": true,
+   "ship_why": "24 views, azimuth gap 40 deg, sigma 3.3 mm",
+   "ship_sigma_mm": 3.264655772381296,
+   "ship_margin_mm": 3.264655772381296
+  },
+  {
+   "id": 8,
+   "name": "costco-california-sushi-roll-1",
+   "n_points": 1684,
+   "crop": "label",
+   "volume_envelope_ml": 34.97644272861153,
+   "carve_ml_by_margin_mm": {
+    "1": 24.168000000000003,
+    "2": 25.752,
+    "3": 26.904000000000003,
+    "4": 27.776000000000003,
+    "6": 28.648
+   },
+   "carve_sigma_mm": 3.264655772381296,
+   "auto": {
+    "0.5": {
+     "used": true,
+     "why": "24 views, azimuth gap 46 deg, sigma 3.3 mm",
+     "margin_mm": 1.632327886190648,
+     "ml": 25.224
+    },
+    "0.75": {
+     "used": true,
+     "why": "24 views, azimuth gap 46 deg, sigma 3.3 mm",
+     "margin_mm": 2.448491829285972,
+     "ml": 26.288000000000004
+    },
+    "1.0": {
+     "used": true,
+     "why": "24 views, azimuth gap 46 deg, sigma 3.3 mm",
+     "margin_mm": 3.264655772381296,
+     "ml": 27.176000000000002
+    },
+    "1.5": {
+     "used": true,
+     "why": "24 views, azimuth gap 46 deg, sigma 3.3 mm",
+     "margin_mm": 4.896983658571944,
+     "ml": 28.376
+    }
+   },
+   "gt_ml": 24.545454545454554,
+   "off_container": false,
+   "source": "nv3d",
+   "stack_frac_any": 0.0,
+   "ship_auto_shell0_ml": 27.176000000000002,
+   "ship_auto_ml": 24.116109722155315,
+   "ship_plane_ml": 26.52967341463309,
+   "ship_auto_used": true,
+   "ship_why": "24 views, azimuth gap 46 deg, sigma 3.3 mm",
+   "ship_sigma_mm": 3.264655772381296,
+   "ship_margin_mm": 3.264655772381296
+  }
+ ],
+ "cond": "G",
+ "pose_err": {
+  "D": {
+   "raw_t_mm": [
+    5.721958498152797e-14,
+    2.765924882460916,
+    5.255181431908763,
+    6.267919595268188,
+    6.828722837912379,
+    7.703773702860887,
+    8.429540427015985,
+    8.36933715690733,
+    9.270831783815193,
+    9.654442954275453,
+    9.21844057643625,
+    9.848573025943017,
+    8.652257276750458,
+    9.61189479868189,
+    9.56633563268268,
+    5.79775740330687,
+    3.365789445457128,
+    2.411999556633089,
+    2.864566013277423,
+    2.267231822329491,
+    3.4884937730047207,
+    3.8106578784305025,
+    3.7768745175597767,
+    3.5479557623589795
+   ],
+   "raw_r_deg": [
+    0.0,
+    0.026361680998782375,
+    0.03436328874100278,
+    0.0643965296755032,
+    0.08869680573263712,
+    0.10945761607421724,
+    0.08784973503909474,
+    0.12240038104112057,
+    0.12124057620789545,
+    0.12832924676703214,
+    0.1592530493869984,
+    0.15790247756882336,
+    0.11142646409533338,
+    0.12968960060566156,
+    0.16432952602405526,
+    0.21260012761563157,
+    0.2191681389478904,
+    0.2570088396217364,
+    0.26715758320108,
+    0.31807454962123416,
+    0.3509852005833932,
+    0.34368428700232573,
+    0.3892451320192059,
+    0.3876989359939475
+   ],
+   "al_t_mm": [
+    3.076257953429444,
+    4.041404584859745,
+    4.435794938802063,
+    5.480710152250678,
+    5.198443101347475,
+    3.1652614762141815,
+    2.0098357177041546,
+    2.1970877584200212,
+    3.4274705662215066,
+    3.581307593313209,
+    2.673340168190946,
+    4.601052002316709,
+    4.642143422941941,
+    6.620218291238939,
+    7.406628826889486,
+    4.205639665095493,
+    1.457859157884824,
+    1.3761112865597342,
+    1.5646644722594556,
+    3.3698684538205788,
+    4.535110347195886,
+    6.191716774487624,
+    6.362757673716727,
+    6.041060558408245
+   ],
+   "al_r_deg": [
+    1.5015258440183155,
+    1.5056906882665837,
+    1.523474124581673,
+    1.5019238564135147,
+    1.4798362871067503,
+    1.4722224386534504,
+    1.5014779777495209,
+    1.4609669044747802,
+    1.4505264957989794,
+    1.488138739955162,
+    1.5245558806658646,
+    1.4932029707382894,
+    1.4700704184069189,
+    1.4797395773529953,
+    1.5071334312815037,
+    1.516280650742623,
+    1.526294917930114,
+    1.5939739900229482,
+    1.604594312377458,
+    1.634837460054825,
+    1.6409400741254585,
+    1.6326519461974494,
+    1.6165439929629422,
+    1.5856904193783765
+   ]
+  }
+ }
+}

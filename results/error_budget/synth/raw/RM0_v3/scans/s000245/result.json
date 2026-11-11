@@ -1,0 +1,97 @@
+{
+ "scan": "s000245",
+ "mass_rule": "envelope",
+ "frames": 24,
+ "support": {
+  "container": "plane",
+  "pose_correct": {
+   "mode": "off"
+  },
+  "plane": {
+   "robust": true,
+   "gravity_fallback": false,
+   "tilt_deg": 0.8170277743770895,
+   "n_inliers": 57408
+  },
+  "carve": {
+   "mode": "auto",
+   "used": true,
+   "why": "12 views, azimuth gap 44 deg, sigma 3.1 mm",
+   "sigma_mm": 3.091489963833533,
+   "margin_mm": 3.091489963833533
+  },
+  "lift": {
+   "weighting": "cos",
+   "merged_ids": {},
+   "frames": 24,
+   "agree_fraction": 0.9923857868020305
+  },
+  "merge": {
+   "merged": {},
+   "items": 1
+  }
+ },
+ "plane_normal": [
+  -0.013815156504384097,
+  0.9998983304219783,
+  0.003531326960203722
+ ],
+ "container_fit_ok": null,
+ "dropped_items": [],
+ "items": [
+  {
+   "id": 1,
+   "name": "yogurt",
+   "mask_score": 1.0,
+   "label_margin": 0.9736787676811218,
+   "agree_fraction": 0.9929213857428381,
+   "n_points": 12008,
+   "crop": "label",
+   "crop_faces": 24218,
+   "crop_label_faces": 24218,
+   "kind": "puree",
+   "kind_source": "table:exact",
+   "volume_envelope_ml": 622.0062276138506,
+   "volume_ml": 650.5258241224096,
+   "envelope_ratio": 1.0,
+   "volume_solid_est_ml": 650.5258241224096,
+   "footprint_cm2": 153.36,
+   "height_mm": 51.2891092690854,
+   "height_max_mm": 55.68947467062202,
+   "volume_carved_ml": 650.5258241224096,
+   "mass_volume_ml": 650.5258241224096,
+   "mass_g": 673.9447537908164,
+   "mass_rule": "envelope_bulk",
+   "density_used_g_ml": 1.036,
+   "density_kind": "bulk",
+   "density_source": "USDA FoodData Central SR Legacy (2018-04 CSV, food_portion.csv) https://fdc.nal.usda.gov/",
+   "density_conf": 1.0,
+   "mass_confidence": 1.0,
+   "density_g_per_ml": 1.036,
+   "kcal": 424.58519488821435,
+   "protein_g": 35.382099574017865,
+   "carb_g": 47.44571066687348,
+   "fat_g": 10.446143683757656,
+   "nutrition_source": "offline FNDDS 2019-2020 11400000 - Yogurt, NFS",
+   "nutrition_per_100g": {
+    "kcal": 63.0,
+    "protein_g": 5.25,
+    "carb_g": 7.04,
+    "fat_g": 1.55
+   }
+  }
+ ],
+ "totals": {
+  "volume_ml": 650.5258241224096,
+  "volume_envelope_ml": 622.0062276138506,
+  "volume_solid_est_ml": 650.5258241224096,
+  "mass_g": 673.9447537908164,
+  "kcal": 424.58519488821435,
+  "protein_g": 35.382099574017865,
+  "carb_g": 47.44571066687348,
+  "fat_g": 10.446143683757656
+ },
+ "prompt_names": [],
+ "status": "ok",
+ "relaxed_sam": false
+}

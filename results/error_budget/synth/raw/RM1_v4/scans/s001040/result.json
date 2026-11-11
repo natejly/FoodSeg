@@ -1,0 +1,131 @@
+{
+ "scan": "s001040",
+ "mass_rule": "envelope",
+ "frames": 24,
+ "support": {
+  "container": "plate",
+  "icp_fitness": 0.8619645560602013,
+  "icp_rmse_mm": 2.262276407602382,
+  "covered_fraction": 0.5665333333333333,
+  "container_fit_ok": true,
+  "pose_correct": {
+   "mode": "off"
+  },
+  "plane": {
+   "robust": true,
+   "gravity_fallback": false,
+   "tilt_deg": 0.5657318046978446,
+   "n_inliers": 34092
+  },
+  "lift": {
+   "weighting": "cos",
+   "merged_ids": {},
+   "frames": 24,
+   "agree_fraction": 0.9897510327118455
+  },
+  "merge": {
+   "merged": {},
+   "items": 2
+  }
+ },
+ "plane_normal": [
+  -0.009614886601745809,
+  0.9999512536164981,
+  -0.0022459622502022177
+ ],
+ "container_fit_ok": true,
+ "dropped_items": [],
+ "items": [
+  {
+   "id": 1,
+   "name": "corn",
+   "mask_score": 1.0,
+   "label_margin": 0.9822712540626526,
+   "agree_fraction": 0.9900576538416285,
+   "n_points": 16963,
+   "crop": "label",
+   "crop_faces": 30616,
+   "crop_label_faces": 30616,
+   "kind": "pile",
+   "kind_source": "table:synonym",
+   "volume_envelope_ml": 570.6438866423271,
+   "volume_ml": 525.1368962799195,
+   "envelope_ratio": 1.18,
+   "volume_solid_est_ml": 483.596514103667,
+   "footprint_cm2": 198.07999999999998,
+   "height_mm": 52.72469335823845,
+   "height_max_mm": 58.624314455357094,
+   "mass_g": 359.50564858466606,
+   "mass_rule": "envelope_bulk",
+   "density_used_g_ml": 0.63,
+   "density_kind": "bulk",
+   "density_source": "USDA FoodData Central SR Legacy (2018-04 CSV, food_portion.csv) https://fdc.nal.usda.gov/",
+   "density_conf": 0.9,
+   "mass_confidence": 0.9,
+   "density_g_per_ml": 0.63,
+   "kcal": 309.1748577828128,
+   "protein_g": 11.75583470871858,
+   "carb_g": 67.22755628533255,
+   "fat_g": 4.853326255892992,
+   "nutrition_source": "offline FNDDS 2019-2020 75109600 - Corn, raw",
+   "nutrition_per_100g": {
+    "kcal": 86.0,
+    "protein_g": 3.27,
+    "carb_g": 18.7,
+    "fat_g": 1.35
+   }
+  },
+  {
+   "id": 2,
+   "name": "half-minced-shrimp",
+   "mask_score": 1.0,
+   "label_margin": 0.96642005443573,
+   "agree_fraction": 0.9862183020948181,
+   "n_points": 1814,
+   "crop": "label",
+   "crop_faces": 3040,
+   "crop_label_faces": 3040,
+   "kind": "pieces",
+   "kind_source": "table:fuzzy",
+   "volume_envelope_ml": 55.16361002231227,
+   "volume_ml": 39.2497942837255,
+   "envelope_ratio": 1.08,
+   "volume_solid_est_ml": 51.07741668732617,
+   "footprint_cm2": 17.52,
+   "height_mm": 52.055831177081565,
+   "height_max_mm": 55.62061631316199,
+   "mass_g": 29.84351302207094,
+   "mass_rule": "envelope_bulk",
+   "density_used_g_ml": 0.541,
+   "density_kind": "bulk",
+   "density_source": "USDA FoodData Central SR Legacy (2018-04 CSV, food_portion.csv) https://fdc.nal.usda.gov/ [estimate]",
+   "density_conf": 0.67,
+   "mass_confidence": 0.67,
+   "density_g_per_ml": 0.541,
+   "kcal": 43.57152901222357,
+   "protein_g": 4.613807113212167,
+   "carb_g": 1.4623321380814762,
+   "fat_g": 1.9905623185721315,
+   "nutrition_source": "offline FNDDS 2019-2020 26319110 - Shrimp, NFS",
+   "nutrition_per_100g": {
+    "kcal": 146.0,
+    "protein_g": 15.46,
+    "carb_g": 4.9,
+    "fat_g": 6.67
+   }
+  }
+ ],
+ "totals": {
+  "volume_ml": 564.386690563645,
+  "volume_envelope_ml": 625.8074966646393,
+  "volume_solid_est_ml": 534.6739307909932,
+  "mass_g": 389.349161606737,
+  "kcal": 352.74638679503636,
+  "protein_g": 16.36964182193075,
+  "carb_g": 68.68988842341403,
+  "fat_g": 6.843888574465124
+ },
+ "prompt_names": [],
+ "status": "ok",
+ "relaxed_sam": false
+}

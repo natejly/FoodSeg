@@ -1,0 +1,99 @@
+{
+ "scan": "s001042",
+ "mass_rule": "envelope",
+ "frames": 24,
+ "support": {
+  "container": "plane",
+  "pose_correct": {
+   "mode": "off"
+  },
+  "plane": {
+   "robust": true,
+   "gravity_fallback": false,
+   "tilt_deg": 0.6310982165057165,
+   "n_inliers": 54463
+  },
+  "carve": {
+   "mode": "auto",
+   "used": true,
+   "why": "12 views, azimuth gap 41 deg, sigma 4.1 mm",
+   "sigma_mm": 4.14850406388652,
+   "margin_mm": 4.14850406388652
+  },
+  "lift": {
+   "weighting": "cos",
+   "merged_ids": {},
+   "frames": 24,
+   "agree_fraction": 0.9874338624338624
+  },
+  "merge": {
+   "merged": {
+    "2": 1
+   },
+   "items": 1
+  }
+ },
+ "plane_normal": [
+  -0.01022373079715436,
+  0.9999393383450595,
+  -0.004098165276288677
+ ],
+ "container_fit_ok": null,
+ "dropped_items": [],
+ "items": [
+  {
+   "id": 1,
+   "name": "red-apple",
+   "mask_score": 1.0,
+   "label_margin": 0.9055255651473999,
+   "agree_fraction": 0.9406880189798339,
+   "n_points": 6744,
+   "crop": "label",
+   "crop_faces": 12103,
+   "crop_label_faces": 12103,
+   "kind": "single",
+   "kind_source": "name",
+   "volume_envelope_ml": 298.67046662375594,
+   "volume_ml": 407.0361850111296,
+   "envelope_ratio": 1.28,
+   "volume_solid_est_ml": 407.0361850111296,
+   "footprint_cm2": 64.36,
+   "height_mm": 84.58130889335536,
+   "height_max_mm": 88.32906667932217,
+   "volume_carved_ml": 407.0361850111296,
+   "mass_volume_ml": 521.0063168142459,
+   "mass_g": 345.9807572594601,
+   "mass_rule": "solid_material",
+   "density_used_g_ml": 0.85,
+   "density_kind": "material",
+   "density_source": "USDA FoodData Central SR Legacy (2018-04 CSV, food_portion.csv) https://fdc.nal.usda.gov/",
+   "density_conf": 0.71,
+   "mass_confidence": 0.426,
+   "density_g_per_ml": 0.85,
+   "kcal": 211.04826192827068,
+   "protein_g": 0.5881672873410823,
+   "carb_g": 51.2051520744001,
+   "fat_g": 0.5189711358891902,
+   "nutrition_source": "offline FNDDS 2019-2020 63101000 - Apple, raw",
+   "nutrition_per_100g": {
+    "kcal": 61.0,
+    "protein_g": 0.17,
+    "carb_g": 14.8,
+    "fat_g": 0.15
+   }
+  }
+ ],
+ "totals": {
+  "volume_ml": 407.0361850111296,
+  "volume_envelope_ml": 298.67046662375594,
+  "volume_solid_est_ml": 407.0361850111296,
+  "mass_g": 345.9807572594601,
+  "kcal": 211.04826192827068,
+  "protein_g": 0.5881672873410823,
+  "carb_g": 51.2051520744001,
+  "fat_g": 0.5189711358891902
+ },
+ "prompt_names": [],
+ "status": "ok",
+ "relaxed_sam": false
+}

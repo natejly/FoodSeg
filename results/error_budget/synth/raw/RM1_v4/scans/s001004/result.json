@@ -1,0 +1,131 @@
+{
+ "scan": "s001004",
+ "mass_rule": "envelope",
+ "frames": 24,
+ "support": {
+  "container": "plate",
+  "icp_fitness": 0.7665321873355552,
+  "icp_rmse_mm": 2.1498684293599015,
+  "covered_fraction": 0.4051,
+  "container_fit_ok": true,
+  "pose_correct": {
+   "mode": "off"
+  },
+  "plane": {
+   "robust": true,
+   "gravity_fallback": false,
+   "tilt_deg": 1.1013274353791636,
+   "n_inliers": 17292
+  },
+  "lift": {
+   "weighting": "cos",
+   "merged_ids": {},
+   "frames": 24,
+   "agree_fraction": 0.9939604328651636
+  },
+  "merge": {
+   "merged": {},
+   "items": 2
+  }
+ },
+ "plane_normal": [
+  -0.01555797350887056,
+  0.9998152670847026,
+  0.011286326445860957
+ ],
+ "container_fit_ok": true,
+ "dropped_items": [],
+ "items": [
+  {
+   "id": 1,
+   "name": "penne in tomato sauce",
+   "mask_score": 1.0,
+   "label_margin": 0.9583539366722107,
+   "agree_fraction": 0.9863687996970845,
+   "n_points": 9789,
+   "crop": "label",
+   "crop_faces": 21133,
+   "crop_label_faces": 21133,
+   "kind": "topping",
+   "kind_source": "name",
+   "volume_envelope_ml": 82.06861313141016,
+   "volume_ml": 73.50093479712382,
+   "envelope_ratio": 3.5,
+   "volume_solid_est_ml": 23.448175180402902,
+   "footprint_cm2": 121.96000000000001,
+   "height_mm": 16.90927678853485,
+   "height_max_mm": 22.275910735654094,
+   "mass_g": 32.82744525256406,
+   "mass_rule": "solid_material",
+   "density_used_g_ml": 1.4,
+   "density_kind": "material",
+   "density_source": "USDA FoodData Central SR Legacy (2018-04 CSV, food_portion.csv) https://fdc.nal.usda.gov/",
+   "density_conf": 0.9,
+   "mass_confidence": 0.54,
+   "density_g_per_ml": 1.4,
+   "kcal": 5.908940145461531,
+   "protein_g": 0.28888151822256375,
+   "carb_g": 1.2769876203247421,
+   "fat_g": 0.06565489050512813,
+   "nutrition_source": "local:nutrition_local.csv - USDA FDC SR Legacy Tomato red raw",
+   "nutrition_per_100g": {
+    "kcal": 18.0,
+    "protein_g": 0.88,
+    "carb_g": 3.89,
+    "fat_g": 0.2
+   }
+  },
+  {
+   "id": 2,
+   "name": "melted cheese",
+   "mask_score": 1.0,
+   "label_margin": 0.9091611504554749,
+   "agree_fraction": 0.9598741148701809,
+   "n_points": 1271,
+   "crop": "label",
+   "crop_faces": 2460,
+   "crop_label_faces": 2460,
+   "kind": "topping",
+   "kind_source": "name",
+   "volume_envelope_ml": 16.277547508357358,
+   "volume_ml": 13.032448679940888,
+   "envelope_ratio": 3.5,
+   "volume_solid_est_ml": 4.650727859530674,
+   "footprint_cm2": 11.480000000000002,
+   "height_mm": 22.650977521118637,
+   "height_max_mm": 25.154192590257086,
+   "mass_g": 4.976278809697821,
+   "mass_rule": "solid_material",
+   "density_used_g_ml": 1.07,
+   "density_kind": "material",
+   "density_source": "Author estimate from food-engineering tables: Rahman (2009) Food Properties Handbook 2e, CRC Press; Choi & Okos (1986) in Food Engineering and Process Applications; Katz & Labuza (1981) J Food Sci 46:403 [estimate]",
+   "density_conf": 0.59,
+   "mass_confidence": 0.354,
+   "density_g_per_ml": 1.07,
+   "kcal": 18.312706019687983,
+   "protein_g": 1.0161561329402953,
+   "carb_g": 0.24881394048489106,
+   "fat_g": 1.4739737834324946,
+   "nutrition_source": "offline FNDDS 2019-2020 14010000 - Cheese, NFS",
+   "nutrition_per_100g": {
+    "kcal": 368.0,
+    "protein_g": 20.42,
+    "carb_g": 5.0,
+    "fat_g": 29.62
+   }
+  }
+ ],
+ "totals": {
+  "volume_ml": 86.5333834770647,
+  "volume_envelope_ml": 98.34616063976752,
+  "volume_solid_est_ml": 28.098903039933575,
+  "mass_g": 37.803724062261885,
+  "kcal": 24.221646165149515,
+  "protein_g": 1.305037651162859,
+  "carb_g": 1.5258015608096331,
+  "fat_g": 1.5396286739376228
+ },
+ "prompt_names": [],
+ "status": "ok",
+ "relaxed_sam": false
+}

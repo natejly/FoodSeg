@@ -1,0 +1,133 @@
+{
+ "scan": "s000266",
+ "mass_rule": "envelope",
+ "frames": 24,
+ "support": {
+  "container": "bowl",
+  "icp_fitness": 0.6909312728751525,
+  "icp_rmse_mm": 1.9361132789789042,
+  "covered_fraction": 0.5272094558108837,
+  "container_fit_ok": true,
+  "pose_correct": {
+   "mode": "off"
+  },
+  "plane": {
+   "robust": true,
+   "gravity_fallback": false,
+   "tilt_deg": 0.67305193171781,
+   "n_inliers": 78301
+  },
+  "lift": {
+   "weighting": "cos",
+   "merged_ids": {},
+   "frames": 24,
+   "agree_fraction": 0.9985298001584647
+  },
+  "merge": {
+   "merged": {
+    "2": 3
+   },
+   "items": 2
+  }
+ },
+ "plane_normal": [
+  0.0006024385053450548,
+  0.99993100511493,
+  -0.011731243654995241
+ ],
+ "container_fit_ok": true,
+ "dropped_items": [],
+ "items": [
+  {
+   "id": 1,
+   "name": "half-bread-loaf",
+   "mask_score": 1.0,
+   "label_margin": 0.9658178091049194,
+   "agree_fraction": 0.9920106524633822,
+   "n_points": 1502,
+   "crop": "label",
+   "crop_faces": 2628,
+   "crop_label_faces": 2628,
+   "kind": "pile",
+   "kind_source": "default",
+   "volume_envelope_ml": 61.37454680820141,
+   "volume_ml": 46.955129648289656,
+   "envelope_ratio": 1.18,
+   "volume_solid_est_ml": 52.01232780356052,
+   "footprint_cm2": 17.919999999999998,
+   "height_mm": 52.19688721617984,
+   "height_max_mm": 56.314624847234995,
+   "mass_g": 37.377099006194655,
+   "mass_rule": "envelope_bulk",
+   "density_used_g_ml": 0.609,
+   "density_kind": "bulk",
+   "density_source": "median of kind 'pile'",
+   "density_conf": 0.35,
+   "mass_confidence": 0.35,
+   "density_g_per_ml": 0.609,
+   "kcal": 87.08864068443354,
+   "protein_g": 7.867879340803975,
+   "carb_g": 3.4947587570792,
+   "fat_g": 4.47777646094212,
+   "nutrition_source": "offline FNDDS 2019-2020 27250150 - Tuna loaf",
+   "nutrition_per_100g": {
+    "kcal": 233.0,
+    "protein_g": 21.05,
+    "carb_g": 9.35,
+    "fat_g": 11.98
+   }
+  },
+  {
+   "id": 3,
+   "name": "crispy-pork-rib",
+   "mask_score": 1.0,
+   "label_margin": 0.9263550639152527,
+   "agree_fraction": 0.9461172741679873,
+   "n_points": 631,
+   "crop": "label",
+   "crop_faces": 476,
+   "crop_label_faces": 476,
+   "kind": "solid",
+   "kind_source": "table:fuzzy",
+   "volume_envelope_ml": 9.487816176800585,
+   "volume_ml": 4.743908088400293,
+   "envelope_ratio": 1.08,
+   "volume_solid_est_ml": 8.78501497851906,
+   "footprint_cm2": 11.08,
+   "height_mm": 65.02405202436246,
+   "height_max_mm": 69.53718131656834,
+   "mass_g": 8.7496640782455,
+   "mass_rule": "envelope_bulk",
+   "density_used_g_ml": 0.9222,
+   "density_kind": "bulk",
+   "density_source": "Author estimate from food-engineering tables: Rahman (2009) Food Properties Handbook 2e, CRC Press; Choi & Okos (1986) in Food Engineering and Process Applications; Katz & Labuza (1981) J Food Sci 46:403 [estimate]",
+   "density_conf": 0.71,
+   "mass_confidence": 0.71,
+   "density_g_per_ml": 0.9222,
+   "kcal": 22.224146758743572,
+   "protein_g": 1.4454445057261567,
+   "carb_g": 1.0613342526911793,
+   "fat_g": 1.3098247125133515,
+   "nutrition_source": "offline FNDDS 2019-2020 22700000 - Ribs, NFS",
+   "nutrition_per_100g": {
+    "kcal": 254.0,
+    "protein_g": 16.52,
+    "carb_g": 12.13,
+    "fat_g": 14.97
+   }
+  }
+ ],
+ "totals": {
+  "volume_ml": 51.699037736689945,
+  "volume_envelope_ml": 70.862362985002,
+  "volume_solid_est_ml": 60.797342782079575,
+  "mass_g": 46.12676308444016,
+  "kcal": 109.31278744317711,
+  "protein_g": 9.313323846530132,
+  "carb_g": 4.556093009770379,
+  "fat_g": 5.787601173455471
+ },
+ "prompt_names": [],
+ "status": "ok",
+ "relaxed_sam": false
+}

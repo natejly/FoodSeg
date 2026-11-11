@@ -1,0 +1,172 @@
+{
+ "scan": "s001049",
+ "mass_rule": "envelope",
+ "frames": 24,
+ "support": {
+  "container": "bowl",
+  "icp_fitness": 0.5417822804413758,
+  "icp_rmse_mm": 2.289486592908564,
+  "covered_fraction": 0.3146833333333333,
+  "container_fit_ok": true,
+  "pose_correct": {
+   "mode": "off"
+  },
+  "plane": {
+   "robust": true,
+   "gravity_fallback": false,
+   "tilt_deg": 0.6451735579194647,
+   "n_inliers": 51130
+  },
+  "lift": {
+   "weighting": "cos",
+   "merged_ids": {},
+   "frames": 24,
+   "agree_fraction": 0.9835351870431418
+  },
+  "merge": {
+   "merged": {
+    "4": 3
+   },
+   "items": 3
+  }
+ },
+ "plane_normal": [
+  -0.011074633286979772,
+  0.9999366023339136,
+  0.002035635150968254
+ ],
+ "container_fit_ok": true,
+ "dropped_items": [],
+ "items": [
+  {
+   "id": 1,
+   "name": "half-minced-shrimp",
+   "mask_score": 1.0,
+   "label_margin": 0.9395719170570374,
+   "agree_fraction": 0.9690315315315315,
+   "n_points": 1776,
+   "crop": "label",
+   "crop_faces": 2963,
+   "crop_label_faces": 2963,
+   "kind": "pieces",
+   "kind_source": "table:fuzzy",
+   "volume_envelope_ml": 45.94251080176601,
+   "volume_ml": 33.780952429934985,
+   "envelope_ratio": 1.08,
+   "volume_solid_est_ml": 42.539361853487044,
+   "footprint_cm2": 17.68,
+   "height_mm": 41.30953216312108,
+   "height_max_mm": 44.28686695151151,
+   "mass_g": 24.854898343755416,
+   "mass_rule": "envelope_bulk",
+   "density_used_g_ml": 0.541,
+   "density_kind": "bulk",
+   "density_source": "USDA FoodData Central SR Legacy (2018-04 CSV, food_portion.csv) https://fdc.nal.usda.gov/ [estimate]",
+   "density_conf": 0.67,
+   "mass_confidence": 0.67,
+   "density_g_per_ml": 0.541,
+   "kcal": 36.28815158188291,
+   "protein_g": 3.8425672839445877,
+   "carb_g": 1.2178900188440154,
+   "fat_g": 1.6578217195284863,
+   "nutrition_source": "offline FNDDS 2019-2020 26319110 - Shrimp, NFS",
+   "nutrition_per_100g": {
+    "kcal": 146.0,
+    "protein_g": 15.46,
+    "carb_g": 4.9,
+    "fat_g": 6.67
+   }
+  },
+  {
+   "id": 2,
+   "name": "half-minced-shrimp",
+   "mask_score": 1.0,
+   "label_margin": 0.948180615901947,
+   "agree_fraction": 0.9664463650228775,
+   "n_points": 1967,
+   "crop": "label",
+   "crop_faces": 3046,
+   "crop_label_faces": 3046,
+   "kind": "pieces",
+   "kind_source": "table:fuzzy",
+   "volume_envelope_ml": 50.29205080771379,
+   "volume_ml": 33.259855098400024,
+   "envelope_ratio": 1.08,
+   "volume_solid_est_ml": 46.5667137108461,
+   "footprint_cm2": 17.52,
+   "height_mm": 62.99125849367694,
+   "height_max_mm": 70.02685849944082,
+   "mass_g": 27.207999486973165,
+   "mass_rule": "envelope_bulk",
+   "density_used_g_ml": 0.541,
+   "density_kind": "bulk",
+   "density_source": "USDA FoodData Central SR Legacy (2018-04 CSV, food_portion.csv) https://fdc.nal.usda.gov/ [estimate]",
+   "density_conf": 0.67,
+   "mass_confidence": 0.67,
+   "density_g_per_ml": 0.541,
+   "kcal": 39.72367925098082,
+   "protein_g": 4.206356720686052,
+   "carb_g": 1.3331919748616852,
+   "fat_g": 1.8147735657811102,
+   "nutrition_source": "offline FNDDS 2019-2020 26319110 - Shrimp, NFS",
+   "nutrition_per_100g": {
+    "kcal": 146.0,
+    "protein_g": 15.46,
+    "carb_g": 4.9,
+    "fat_g": 6.67
+   }
+  },
+  {
+   "id": 3,
+   "name": "costco-california-sushi-roll-1",
+   "mask_score": 1.0,
+   "label_margin": 0.9109293818473816,
+   "agree_fraction": 0.9465920651068158,
+   "n_points": 1966,
+   "crop": "label",
+   "crop_faces": 3068,
+   "crop_label_faces": 3068,
+   "kind": "pile",
+   "kind_source": "default",
+   "volume_envelope_ml": 40.27111475329761,
+   "volume_ml": 27.883729098201,
+   "envelope_ratio": 1.18,
+   "volume_solid_est_ml": 34.12806335025221,
+   "footprint_cm2": 15.880000000000003,
+   "height_mm": 46.81957992671108,
+   "height_max_mm": 52.573828247482865,
+   "mass_g": 24.525108884758243,
+   "mass_rule": "envelope_bulk",
+   "density_used_g_ml": 0.609,
+   "density_kind": "bulk",
+   "density_source": "median of kind 'pile'",
+   "density_conf": 0.35,
+   "mass_confidence": 0.35,
+   "density_g_per_ml": 0.609,
+   "kcal": 73.57532665427473,
+   "protein_g": 4.039285433319682,
+   "carb_g": 5.866406045234172,
+   "fat_g": 3.6468836911635507,
+   "nutrition_source": "offline FNDDS 2019-2020 27510160 - Cheeseburger, from fast food, 1 small patty",
+   "nutrition_per_100g": {
+    "kcal": 300.0,
+    "protein_g": 16.47,
+    "carb_g": 23.92,
+    "fat_g": 14.87
+   }
+  }
+ ],
+ "totals": {
+  "volume_ml": 94.92453662653601,
+  "volume_envelope_ml": 136.50567636277742,
+  "volume_solid_est_ml": 123.23413891458536,
+  "mass_g": 76.58800671548683,
+  "kcal": 149.58715748713846,
+  "protein_g": 12.088209437950322,
+  "carb_g": 8.417488038939872,
+  "fat_g": 7.119478976473147
+ },
+ "prompt_names": [],
+ "status": "ok",
+ "relaxed_sam": false
+}

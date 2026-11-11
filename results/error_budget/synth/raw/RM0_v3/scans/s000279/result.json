@@ -1,0 +1,97 @@
+{
+ "scan": "s000279",
+ "mass_rule": "envelope",
+ "frames": 24,
+ "support": {
+  "container": "plane",
+  "pose_correct": {
+   "mode": "off"
+  },
+  "plane": {
+   "robust": true,
+   "gravity_fallback": false,
+   "tilt_deg": 0.4525890805782938,
+   "n_inliers": 29859
+  },
+  "carve": {
+   "mode": "auto",
+   "used": true,
+   "why": "12 views, azimuth gap 56 deg, sigma 6.1 mm",
+   "sigma_mm": 6.064181808769331,
+   "margin_mm": 6.064181808769331
+  },
+  "lift": {
+   "weighting": "cos",
+   "merged_ids": {},
+   "frames": 24,
+   "agree_fraction": 0.9818101674992653
+  },
+  "merge": {
+   "merged": {},
+   "items": 1
+  }
+ },
+ "plane_normal": [
+  -0.005349097729334164,
+  0.9999688017219228,
+  0.005812291828853204
+ ],
+ "container_fit_ok": null,
+ "dropped_items": [],
+ "items": [
+  {
+   "id": 1,
+   "name": "miso soup",
+   "mask_score": 1.0,
+   "label_margin": 0.9552999138832092,
+   "agree_fraction": 0.9796987557301899,
+   "n_points": 15270,
+   "crop": "label",
+   "crop_faces": 33417,
+   "crop_label_faces": 33417,
+   "kind": "liquid",
+   "kind_source": "table:fuzzy",
+   "volume_envelope_ml": 820.8537989001703,
+   "volume_ml": 789.816,
+   "envelope_ratio": 1.0,
+   "volume_solid_est_ml": 789.816,
+   "footprint_cm2": 249.44,
+   "height_mm": 35.79813558021109,
+   "height_max_mm": 38.37560865001966,
+   "volume_carved_ml": 789.816,
+   "mass_volume_ml": 789.816,
+   "mass_g": 804.822504,
+   "mass_rule": "envelope_bulk",
+   "density_used_g_ml": 1.019,
+   "density_kind": "bulk",
+   "density_source": "USDA FoodData Central SR Legacy (2018-04 CSV, food_portion.csv) https://fdc.nal.usda.gov/ [estimate]",
+   "density_conf": 0.69,
+   "mass_confidence": 0.69,
+   "density_g_per_ml": 1.019,
+   "kcal": 257.54320128,
+   "protein_g": 20.1205626,
+   "carb_g": 18.2694708408,
+   "fat_g": 12.5552310624,
+   "nutrition_source": "offline FNDDS 2019-2020 41601070 - Soybean soup, miso broth",
+   "nutrition_per_100g": {
+    "kcal": 32.0,
+    "protein_g": 2.5,
+    "carb_g": 2.27,
+    "fat_g": 1.56
+   }
+  }
+ ],
+ "totals": {
+  "volume_ml": 789.816,
+  "volume_envelope_ml": 820.8537989001703,
+  "volume_solid_est_ml": 789.816,
+  "mass_g": 804.822504,
+  "kcal": 257.54320128,
+  "protein_g": 20.1205626,
+  "carb_g": 18.2694708408,
+  "fat_g": 12.5552310624
+ },
+ "prompt_names": [],
+ "status": "ok",
+ "relaxed_sam": false
+}

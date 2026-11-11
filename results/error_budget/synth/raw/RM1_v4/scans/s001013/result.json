@@ -1,0 +1,126 @@
+{
+ "scan": "s001013",
+ "mass_rule": "envelope",
+ "frames": 24,
+ "support": {
+  "container": "plate",
+  "icp_fitness": 0.6823996240797786,
+  "icp_rmse_mm": 2.223948436762549,
+  "covered_fraction": 0.31239902726051394,
+  "container_fit_ok": true,
+  "pose_correct": {
+   "mode": "off"
+  },
+  "plane": {
+   "robust": true,
+   "gravity_fallback": true,
+   "tilt_deg": 2.3878945022450626,
+   "n_inliers": 22249
+  },
+  "lift": {
+   "weighting": "cos",
+   "merged_ids": {},
+   "frames": 24,
+   "agree_fraction": 0.9598276479719778
+  },
+  "merge": {
+   "merged": {},
+   "items": 2
+  }
+ },
+ "plane_normal": [
+  0.0,
+  1.0,
+  0.0
+ ],
+ "container_fit_ok": true,
+ "dropped_items": [],
+ "items": [
+  {
+   "id": 1,
+   "name": "polenta",
+   "mask_score": 1.0,
+   "label_margin": 0.9734593629837036,
+   "agree_fraction": 0.9731047234829383,
+   "n_points": 36872,
+   "crop": "label",
+   "crop_faces": 82323,
+   "crop_label_faces": 82323,
+   "kind": "puree",
+   "kind_source": "table:exact",
+   "volume_envelope_ml": 292.66545521867704,
+   "volume_ml": 264.55164812449027,
+   "envelope_ratio": 1.0,
+   "volume_solid_est_ml": 292.66545521867704,
+   "footprint_cm2": 346.84,
+   "height_mm": 29.43394784448698,
+   "height_max_mm": 37.22646977787847,
+   "mass_g": 292.66545521867704,
+   "mass_rule": "envelope_bulk",
+   "density_used_g_ml": 1.0,
+   "density_kind": "bulk",
+   "density_source": "Author estimate from food-engineering tables: Rahman (2009) Food Properties Handbook 2e, CRC Press; Choi & Okos (1986) in Food Engineering and Process Applications; Katz & Labuza (1981) J Food Sci 46:403 [estimate]",
+   "density_conf": 1.0,
+   "mass_confidence": 1.0,
+   "density_g_per_ml": 1.0,
+   "kcal": null,
+   "protein_g": null,
+   "carb_g": null,
+   "fat_g": null,
+   "nutrition_source": null,
+   "nutrition_warning": "no nutrition data for 'polenta' (not in nutrition_local.csv; FDC offline/disabled)"
+  },
+  {
+   "id": 2,
+   "name": "pesto",
+   "mask_score": 1.0,
+   "label_margin": 0.8349415063858032,
+   "agree_fraction": 0.8611738148984198,
+   "n_points": 886,
+   "crop": "label",
+   "crop_faces": 1267,
+   "crop_label_faces": 1267,
+   "kind": "topping",
+   "kind_source": "name",
+   "volume_envelope_ml": 6.471984858487379,
+   "volume_ml": 3.3857019002451585,
+   "envelope_ratio": 3.5,
+   "volume_solid_est_ml": 1.849138530996394,
+   "footprint_cm2": 11.08,
+   "height_mm": 35.11708101763369,
+   "height_max_mm": 39.95280524992928,
+   "mass_g": 1.9046126869262858,
+   "mass_rule": "solid_material",
+   "density_used_g_ml": 1.03,
+   "density_kind": "material",
+   "density_source": "USDA FoodData Central SR Legacy (2018-04 CSV, food_portion.csv) https://fdc.nal.usda.gov/",
+   "density_conf": 0.9,
+   "mass_confidence": 0.54,
+   "density_g_per_ml": 1.03,
+   "kcal": 11.046753584172459,
+   "protein_g": 0.1639871523443532,
+   "carb_g": 0.10799153934872041,
+   "fat_g": 1.1269593268542835,
+   "nutrition_source": "offline FNDDS 2019-2020 81302070 - Pesto sauce",
+   "nutrition_per_100g": {
+    "kcal": 580.0,
+    "protein_g": 8.61,
+    "carb_g": 5.67,
+    "fat_g": 59.17
+   }
+  }
+ ],
+ "totals": {
+  "volume_ml": 267.93735002473545,
+  "volume_envelope_ml": 299.1374400771644,
+  "volume_solid_est_ml": 294.51459374967345,
+  "mass_g": 294.5700679056033,
+  "kcal": 11.046753584172459,
+  "protein_g": 0.1639871523443532,
+  "carb_g": 0.10799153934872041,
+  "fat_g": 1.1269593268542835
+ },
+ "prompt_names": [],
+ "status": "ok",
+ "relaxed_sam": false
+}

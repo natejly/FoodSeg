@@ -1,0 +1,97 @@
+{
+ "scan": "s001000",
+ "mass_rule": "envelope",
+ "frames": 24,
+ "support": {
+  "container": "plane",
+  "pose_correct": {
+   "mode": "off"
+  },
+  "plane": {
+   "robust": true,
+   "gravity_fallback": false,
+   "tilt_deg": 1.3001679976711105,
+   "n_inliers": 55073
+  },
+  "carve": {
+   "mode": "auto",
+   "used": true,
+   "why": "12 views, azimuth gap 44 deg, sigma 9.4 mm",
+   "sigma_mm": 9.363904719453835,
+   "margin_mm": 9.363904719453835
+  },
+  "lift": {
+   "weighting": "cos",
+   "merged_ids": {},
+   "frames": 24,
+   "agree_fraction": 0.9741959532165387
+  },
+  "merge": {
+   "merged": {},
+   "items": 1
+  }
+ },
+ "plane_normal": [
+  0.020072751849441517,
+  0.9997425427965865,
+  -0.010579827777734988
+ ],
+ "container_fit_ok": null,
+ "dropped_items": [],
+ "items": [
+  {
+   "id": 1,
+   "name": "scrambled eggs",
+   "mask_score": 1.0,
+   "label_margin": 0.9564539790153503,
+   "agree_fraction": 0.974005424954792,
+   "n_points": 20890,
+   "crop": "label",
+   "crop_faces": 44589,
+   "crop_label_faces": 44589,
+   "kind": "puree",
+   "kind_source": "table:synonym",
+   "volume_envelope_ml": 310.41070534189527,
+   "volume_ml": 322.696,
+   "envelope_ratio": 1.0,
+   "volume_solid_est_ml": 322.696,
+   "footprint_cm2": 153.72,
+   "height_mm": 35.57297366773811,
+   "height_max_mm": 40.2917453001097,
+   "volume_carved_ml": 322.696,
+   "mass_volume_ml": 322.696,
+   "mass_g": 300.10728000000006,
+   "mass_rule": "envelope_bulk",
+   "density_used_g_ml": 0.93,
+   "density_kind": "bulk",
+   "density_source": "USDA FoodData Central SR Legacy (2018-04 CSV, food_portion.csv) https://fdc.nal.usda.gov/",
+   "density_conf": 0.9,
+   "mass_confidence": 0.9,
+   "density_g_per_ml": 0.93,
+   "kcal": 396.1416096000001,
+   "protein_g": 33.91212264000001,
+   "carb_g": 7.622724912000002,
+   "fat_g": 25.689183168000007,
+   "nutrition_source": "offline FNDDS 2019-2020 32400100 - Egg white, omelet, scrambled, or fried, with cheese",
+   "nutrition_per_100g": {
+    "kcal": 132.0,
+    "protein_g": 11.3,
+    "carb_g": 2.54,
+    "fat_g": 8.56
+   }
+  }
+ ],
+ "totals": {
+  "volume_ml": 322.696,
+  "volume_envelope_ml": 310.41070534189527,
+  "volume_solid_est_ml": 322.696,
+  "mass_g": 300.10728000000006,
+  "kcal": 396.1416096000001,
+  "protein_g": 33.91212264000001,
+  "carb_g": 7.622724912000002,
+  "fat_g": 25.689183168000007
+ },
+ "prompt_names": [],
+ "status": "ok",
+ "relaxed_sam": false
+}

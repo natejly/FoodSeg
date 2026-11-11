@@ -1,0 +1,97 @@
+{
+ "scan": "s001030",
+ "mass_rule": "envelope",
+ "frames": 24,
+ "support": {
+  "container": "plane",
+  "pose_correct": {
+   "mode": "off"
+  },
+  "plane": {
+   "robust": true,
+   "gravity_fallback": false,
+   "tilt_deg": 1.1202708070707283,
+   "n_inliers": 29569
+  },
+  "carve": {
+   "mode": "auto",
+   "used": true,
+   "why": "12 views, azimuth gap 41 deg, sigma 7.8 mm",
+   "sigma_mm": 7.794102616448644,
+   "margin_mm": 7.794102616448644
+  },
+  "lift": {
+   "weighting": "cos",
+   "merged_ids": {},
+   "frames": 24,
+   "agree_fraction": 0.9861193083699478
+  },
+  "merge": {
+   "merged": {},
+   "items": 1
+  }
+ },
+ "plane_normal": [
+  0.006426311564623455,
+  0.9998088576410267,
+  -0.0184648504521311
+ ],
+ "container_fit_ok": null,
+ "dropped_items": [],
+ "items": [
+  {
+   "id": 1,
+   "name": "brown rice",
+   "mask_score": 1.0,
+   "label_margin": 0.9698885679244995,
+   "agree_fraction": 0.9824030794610943,
+   "n_points": 14548,
+   "crop": "label",
+   "crop_faces": 28447,
+   "crop_label_faces": 28447,
+   "kind": "pile",
+   "kind_source": "table:synonym",
+   "volume_envelope_ml": 313.3044038563372,
+   "volume_ml": 338.37600000000003,
+   "envelope_ratio": 1.18,
+   "volume_solid_est_ml": 286.75932203389834,
+   "footprint_cm2": 124.36000000000001,
+   "height_mm": 41.15545633235728,
+   "height_max_mm": 43.65307058784684,
+   "volume_carved_ml": 338.37600000000003,
+   "mass_volume_ml": 338.37600000000003,
+   "mass_g": 288.97310400000003,
+   "mass_rule": "envelope_bulk",
+   "density_used_g_ml": 0.854,
+   "density_kind": "bulk",
+   "density_source": "USDA FoodData Central SR Legacy (2018-04 CSV, food_portion.csv) https://fdc.nal.usda.gov/",
+   "density_conf": 0.9,
+   "mass_confidence": 0.9,
+   "density_g_per_ml": 0.854,
+   "kcal": 375.66503520000003,
+   "protein_g": 7.773376497600001,
+   "carb_g": 81.40372339680002,
+   "fat_g": 0.8091246912000002,
+   "nutrition_source": "local:nutrition_local.csv - USDA FDC SR Legacy Rice white long-grain cooked",
+   "nutrition_per_100g": {
+    "kcal": 130.0,
+    "protein_g": 2.69,
+    "carb_g": 28.17,
+    "fat_g": 0.28
+   }
+  }
+ ],
+ "totals": {
+  "volume_ml": 338.37600000000003,
+  "volume_envelope_ml": 313.3044038563372,
+  "volume_solid_est_ml": 286.75932203389834,
+  "mass_g": 288.97310400000003,
+  "kcal": 375.66503520000003,
+  "protein_g": 7.773376497600001,
+  "carb_g": 81.40372339680002,
+  "fat_g": 0.8091246912000002
+ },
+ "prompt_names": [],
+ "status": "ok",
+ "relaxed_sam": false
+}

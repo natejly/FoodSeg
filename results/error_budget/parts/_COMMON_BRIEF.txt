@@ -1,0 +1,40 @@
+COMMON BRIEF (error-budget diagnosis; you are one of 5 parallel diagnosticians; a coordinator assembles results/error_budget/README.md)
+
+Project goal: food VOLUME error < 5% median absolute percentage error (APE) with the default `foodscan.run_meal` pipeline on every volume
+benchmark. We are DIAGNOSING, not fixing: never change pipeline behaviour/defaults. Volume only (density/naming out of scope).
+
+Worktree (work ONLY here): /Users/natejly/Desktop/Thesis/.claude/worktrees/resume-precrash  (never edit or run git in /Users/natejly/Desktop/Thesis itself;
+no git commit/stash/branch switching). Other agents are editing; do NOT edit: pipeline/foodscan/pose_correct.py, pipeline/foodscan/run_meal.py,
+pipeline/tests/test_pose_correct.py, pipeline/eval/sam3d_real/improve/common.py, pipeline/eval/mf3d_sam3d_eval.py, pipeline/tests/test_fill_voxels.py,
+results/nv3d/e2e/README.md, results/sam3d_synth/v3/*.md, results/sam3d_real/improvements/FILL_FIX.md, nor anything under pipeline/foodscan/ at all.
+You may ADD new files: analysis scripts pipeline/eval/errbudget_<yourname>_*.py, outputs under results/error_budget/<yourname>/ , and your part report
+results/error_budget/parts/<yourname>.md. Never write under data/ (symlinks to real data).
+NOTE: the Bash tool refuses commands containing the substring "eval" in odd places; if so, refer to the dir as pipeline/ev* or use python/cd tricks, or write a script file and run it.
+
+Compute: LOCAL laptop is shared: at most 1 core for you (OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1), only small JSON/CSV analysis locally;
+kill only processes you started by explicit PID (never pkill -f / killall). Anything heavy goes to the Bouchet cluster:
+  ssh -o BatchMode=yes bouchet '...'   ; PROJ=~/project_cpsc4900/cpsc4900_njl36 ; Slurm account cpsc4900 ; CPU partition `day` ; GPU partitions gpu_devel/gpu_rtx6000/gpu_b200.
+  Datasets (MF3D, NV-3D, synth) live on the cluster ONLY: never download datasets (small JSON/CSV results, and a handful of small overlay PNGs are fine).
+  Your code copy: $PROJ/resume_diag/ (already rsynced: pipeline/, scripts/, data/{density,*.csv,...}); work in YOUR OWN subdir $PROJ/resume_diag/<yourname>/ for outputs and
+  rsync only your new files into $PROJ/resume_diag/pipeline/ev*/ (do not overwrite others' files; do not rsync --delete). Do NOT write to $PROJ/resume_gate, $PROJ/resume_fill,
+  or the shared repo copy $PROJ/pipeline; never run scripts/bouchet/sync.sh. Read-only access to any other cluster dir is fine (results of earlier runs are there).
+  Use Slurm array jobs (sbatch, account cpsc4900) with sensible time limits, 4-8 CPUs, set OMP_NUM_THREADS; record every job ID and the exact command for reproduction.
+  Other agents' jobs are running (fill_mv2, fillfix): keep your footprint modest (<= ~40 concurrent CPU tasks).
+Python: bare `python` (pyenv 3.10.9) has sklearn/torch/numpy but no trimesh; `pipeline/.venv/bin/python` has trimesh but no sklearn/torch. On the cluster see scripts/bouchet/*.sbatch for the env activation lines used by the existing e2e runs (copy their pattern).
+
+Method standards (the deliverable is MEASURED numbers, not narrative):
+ * For every oracle/variant report: n, median APE (%), median signed bias (%), and the paired bootstrap 95% CI (10000 resamples over items/scans; scene-clustered for multi-item scenes)
+   of the CHANGE in median APE vs the default row. One substitution at a time AND cumulatively. APE = 100*|est/gt-1|, signed = 100*(est/gt-1).
+ * Reuse existing oracle runs when they exist and match the CURRENT code (cite file paths / md5 / job IDs; check that they reproduce); run missing ones on the cluster.
+   First reproduce the headline number of the default configuration with your harness (bit-identical or within noise) before trusting any oracle row.
+ * Label anything unverified as such. If something cannot be measured, say why. Don't tune anything on test data; no per-benchmark fudge factors.
+ * For the "worst items" lists: look at the actual data (masks, point clouds, overlays, per-view depth renders; make small PNGs on the cluster and view the few you need) and give a one-line cause per item.
+ * Time budget: ~90 minutes wall-clock for results. If cluster jobs are still running then, write what is in and the job IDs, and say what is pending.
+Final reply: concise (<= 60 lines): the tables (numbers), the key findings, paths of your part report/scripts/outputs, job IDs, what you could not measure.
+
+Key background (read what you need): results/metafood3d/e2e/README.md ; results/nv3d/e2e/README.md (gate section: cells and numbers) ; results/sam3d_synth/RESULTS.md ; results/sam3d_synth/v3/{posecorr_split,stack_oracle,auto_gate,tables_v3}.md ;
+docs/ ; memory /Users/natejly/.claude/projects/-Users-natejly-Desktop-Thesis/memory/*.md ; pipeline/foodscan/{run_meal,volume,fuse}.py ; pipeline/eval/{mf3d_to_scan,mf3d_e2e_run,mf3d_e2e_diag,nv3d_report}.py.
+Current numbers (volume; default = pose correction OFF, carve shell 0.7 mm, --volume auto, GT masks + oracle category name = "A" runs on rendered fake-ARKit scans):
+ MF3D (125 watertight non-bowl; held-out = odd categories n=63): median APE 4.1% all / 4.9% held-out, bias +0.7/+1.0.  NV-3D clean n=99: 4.4% (bias -3.3); NV-3D drifted n=99: 12.9% (bias -7.9).
+ Real scans (kiwi + sweet potato, GT 90.5 / 252 mL): mean abs err 5.4% (scan 20261017_212836) and 3.7% (20261017_213105).  Synth v3 (142 items, multi-item plated scenes, physics): 30.7% default, 22.8% with pose-corr + shell 0; v4 = 50 fresh scenes held out.
+ Plane closing over-counts ~+24% (hence carving). Another agent runs the shell x pose-gate 2x2: do not duplicate it.

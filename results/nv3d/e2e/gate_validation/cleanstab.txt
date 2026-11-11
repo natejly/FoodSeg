@@ -1,0 +1,2 @@
+clean (pre-fix code, 4 unordered-fusion reruns): sigma_hat range across reruns: identical in 50/105, median 0.0000 mm, p90 0.0000, max 0.003; sigma_hat median 2.01 mm
+drifted (pre-fix code, 4 unordered-fusion reruns): sigma_hat range across reruns: identical in 1/105, median 0.0055 mm, p90 0.1256, max 2.397; sigma_hat median 5.81 mm

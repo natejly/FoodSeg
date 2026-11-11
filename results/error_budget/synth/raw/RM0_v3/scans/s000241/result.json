@@ -1,0 +1,134 @@
+{
+ "scan": "s000241",
+ "mass_rule": "envelope",
+ "frames": 24,
+ "support": {
+  "container": "plane",
+  "pose_correct": {
+   "mode": "off"
+  },
+  "plane": {
+   "robust": true,
+   "gravity_fallback": false,
+   "tilt_deg": 1.983300065949247,
+   "n_inliers": 11575
+  },
+  "carve": {
+   "mode": "auto",
+   "used": false,
+   "why": "depth noise estimate 0.012834020454952971 outside (0.0003, 0.012)",
+   "sigma_mm": 12.83402045495297,
+   "margin_mm": 12.83402045495297
+  },
+  "lift": {
+   "weighting": "cos",
+   "merged_ids": {},
+   "frames": 24,
+   "agree_fraction": 0.968051450383947
+  },
+  "merge": {
+   "merged": {},
+   "items": 2
+  }
+ },
+ "plane_normal": [
+  -0.03155040545473191,
+  0.9994009566834001,
+  0.01422320976246821
+ ],
+ "container_fit_ok": null,
+ "dropped_items": [],
+ "items": [
+  {
+   "id": 1,
+   "name": "white rice",
+   "mask_score": 1.0,
+   "label_margin": 0.9595909714698792,
+   "agree_fraction": 0.9535692861427715,
+   "n_points": 8225,
+   "crop": "label",
+   "crop_faces": 11156,
+   "crop_label_faces": 11156,
+   "kind": "pile",
+   "kind_source": "table:fuzzy",
+   "volume_envelope_ml": 86.63670069664893,
+   "volume_ml": 57.1596564999972,
+   "envelope_ratio": 1.18,
+   "volume_solid_est_ml": 73.42093279377028,
+   "footprint_cm2": 80.4,
+   "height_mm": 42.59163875934925,
+   "height_max_mm": 48.94447066910956,
+   "mass_g": 57.873316065361486,
+   "mass_rule": "envelope_bulk",
+   "density_used_g_ml": 0.668,
+   "density_kind": "bulk",
+   "density_source": "USDA FoodData Central SR Legacy (2018-04 CSV, food_portion.csv) https://fdc.nal.usda.gov/",
+   "density_conf": 0.68,
+   "mass_confidence": 0.68,
+   "density_g_per_ml": 0.668,
+   "kcal": 75.23531088496993,
+   "protein_g": 1.5567922021582241,
+   "carb_g": 16.302913135612332,
+   "fat_g": 0.16204528498301218,
+   "nutrition_source": "local:nutrition_local.csv - USDA FDC SR Legacy Rice white long-grain cooked",
+   "nutrition_per_100g": {
+    "kcal": 130.0,
+    "protein_g": 2.69,
+    "carb_g": 28.17,
+    "fat_g": 0.28
+   }
+  },
+  {
+   "id": 2,
+   "name": "dal",
+   "mask_score": 1.0,
+   "label_margin": 0.9586123824119568,
+   "agree_fraction": 0.9641251315411844,
+   "n_points": 7919,
+   "crop": "label",
+   "crop_faces": 18741,
+   "crop_label_faces": 18741,
+   "kind": "pile",
+   "kind_source": "table:synonym",
+   "volume_envelope_ml": 79.19004379604262,
+   "volume_ml": 66.81574988226814,
+   "envelope_ratio": 1.18,
+   "volume_solid_est_ml": 67.11020660681578,
+   "footprint_cm2": 73.0,
+   "height_mm": 40.57423370950296,
+   "height_max_mm": 50.13482868006047,
+   "mass_g": 66.28206665728767,
+   "mass_rule": "envelope_bulk",
+   "density_used_g_ml": 0.837,
+   "density_kind": "bulk",
+   "density_source": "USDA FoodData Central SR Legacy (2018-04 CSV, food_portion.csv) https://fdc.nal.usda.gov/",
+   "density_conf": 0.9,
+   "mass_confidence": 0.9,
+   "density_g_per_ml": 0.837,
+   "kcal": 96.10899665306712,
+   "protein_g": 5.700257732526739,
+   "carb_g": 12.706272178202049,
+   "fat_g": 2.8567570729290983,
+   "nutrition_source": "offline FNDDS 2019-2020 41305050 - Dal",
+   "nutrition_per_100g": {
+    "kcal": 145.0,
+    "protein_g": 8.6,
+    "carb_g": 19.17,
+    "fat_g": 4.31
+   }
+  }
+ ],
+ "totals": {
+  "volume_ml": 123.97540638226533,
+  "volume_envelope_ml": 165.82674449269155,
+  "volume_solid_est_ml": 140.53113940058606,
+  "mass_g": 124.15538272264916,
+  "kcal": 171.34430753803707,
+  "protein_g": 7.2570499346849635,
+  "carb_g": 29.00918531381438,
+  "fat_g": 3.0188023579121106
+ },
+ "prompt_names": [],
+ "status": "ok",
+ "relaxed_sam": false
+}

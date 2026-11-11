@@ -76,7 +76,7 @@ def test_drift_reduced():
 
 
 if __name__ == "__main__":
-    test_drift_reduced(); test_gate(); test_carve_shell_override()
+    test_drift_reduced(); test_gate(); test_carve_shell_override(); test_shell_taper_is_opt_in()
 
 
 def test_gate(monkeypatch=None):
@@ -116,7 +116,7 @@ def test_carve_shell_override():
     box.compute_vertex_normals()
     seen = []
     save_c, save_p = rm.carve_shell_corrected_ml, pcm.pose_correct
-    rm.carve_shell_corrected_ml = lambda v, m, shell=None: (seen.append(shell), v)[1]
+    rm.carve_shell_corrected_ml = lambda v, m, shell=None, *a: (seen.append(shell), v)[1]
     try:
         with tempfile.TemporaryDirectory() as d:
             render_scan(box, Path(d), "box", {}, "box", np.random.default_rng(0), rgb_w=320, depth_noise=0.002)
@@ -128,3 +128,11 @@ def test_carve_shell_override():
                 assert seen and set(seen) == {want}, (pc, shell, want, seen)
     finally:
         rm.carve_shell_corrected_ml, pcm.pose_correct = save_c, save_p
+
+
+def test_shell_taper_is_opt_in():
+    from foodscan.volume import carve_shell_corrected_ml as f
+    assert f(100.0, 4.4) < 100.0 and f(100.0, 4.6) == 100.0                       # default: hard switch at 4.5 mm
+    assert f(100.0, 4.4, None, 0.0) == f(100.0, 4.4)
+    assert abs(f(100.0, 4.49, None, 1.0) - f(100.0, 4.51, None, 1.0)) < 0.1        # taper: continuous across 4.5
+    assert f(100.0, 3.4, None, 1.0) == f(100.0, 3.4) and f(100.0, 5.6, None, 1.0) == 100.0

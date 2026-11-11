@@ -1,0 +1,138 @@
+{
+ "scan": "s001039",
+ "mass_rule": "envelope",
+ "frames": 24,
+ "support": {
+  "container": "plane",
+  "pose_correct": {
+   "mode": "off"
+  },
+  "plane": {
+   "robust": true,
+   "gravity_fallback": false,
+   "tilt_deg": 0.5526687165041453,
+   "n_inliers": 67814
+  },
+  "carve": {
+   "mode": "auto",
+   "used": true,
+   "why": "12 views, azimuth gap 40 deg, sigma 4.4 mm",
+   "sigma_mm": 4.4005920134457215,
+   "margin_mm": 4.4005920134457215
+  },
+  "lift": {
+   "weighting": "cos",
+   "merged_ids": {},
+   "frames": 24,
+   "agree_fraction": 0.9929946137322841
+  },
+  "merge": {
+   "merged": {},
+   "items": 2
+  }
+ },
+ "plane_normal": [
+  -0.009537998090126893,
+  0.9999534787755713,
+  -0.0014376637527897889
+ ],
+ "container_fit_ok": null,
+ "dropped_items": [],
+ "items": [
+  {
+   "id": 1,
+   "name": "meatloaf",
+   "mask_score": 1.0,
+   "label_margin": 0.9927341938018799,
+   "agree_fraction": 0.9959626009349766,
+   "n_points": 4706,
+   "crop": "label",
+   "crop_faces": 8450,
+   "crop_label_faces": 8450,
+   "kind": "solid",
+   "kind_source": "table:synonym",
+   "volume_envelope_ml": 286.98935684354376,
+   "volume_ml": 300.6429919448938,
+   "envelope_ratio": 1.08,
+   "volume_solid_est_ml": 278.3731406897165,
+   "footprint_cm2": 59.80000000000001,
+   "height_mm": 57.85445988276783,
+   "height_max_mm": 59.37236260528977,
+   "volume_carved_ml": 300.6429919448938,
+   "mass_volume_ml": 300.6429919448938,
+   "mass_g": 277.2529671715811,
+   "mass_rule": "envelope_bulk",
+   "density_used_g_ml": 0.9222,
+   "density_kind": "bulk",
+   "density_source": "Author estimate from food-engineering tables: Rahman (2009) Food Properties Handbook 2e, CRC Press; Choi & Okos (1986) in Food Engineering and Process Applications; Katz & Labuza (1981) J Food Sci 46:403 [estimate]",
+   "density_conf": 0.9,
+   "mass_confidence": 0.9,
+   "density_g_per_ml": 0.9222,
+   "kcal": 560.0509936865938,
+   "protein_g": 48.49154395830952,
+   "carb_g": 19.962213636353837,
+   "fat_g": 30.608727575742545,
+   "nutrition_source": "offline FNDDS 2019-2020 27260010 - Meat loaf, NS as to type of meat",
+   "nutrition_per_100g": {
+    "kcal": 202.0,
+    "protein_g": 17.49,
+    "carb_g": 7.2,
+    "fat_g": 11.04
+   }
+  },
+  {
+   "id": 2,
+   "name": "half-minced-shrimp",
+   "mask_score": 1.0,
+   "label_margin": 0.9677542448043823,
+   "agree_fraction": 0.9869791666666666,
+   "n_points": 1152,
+   "crop": "label",
+   "crop_faces": 1997,
+   "crop_label_faces": 1997,
+   "kind": "pieces",
+   "kind_source": "table:fuzzy",
+   "volume_envelope_ml": 48.277425899240704,
+   "volume_ml": 20.87376401373222,
+   "envelope_ratio": 1.08,
+   "volume_solid_est_ml": 19.327559271974277,
+   "footprint_cm2": 10.72,
+   "height_mm": 70.43159847998402,
+   "height_max_mm": 72.97375210904444,
+   "volume_carved_ml": 20.87376401373222,
+   "mass_volume_ml": 20.87376401373222,
+   "mass_g": 11.292706331429132,
+   "mass_rule": "envelope_bulk",
+   "density_used_g_ml": 0.541,
+   "density_kind": "bulk",
+   "density_source": "USDA FoodData Central SR Legacy (2018-04 CSV, food_portion.csv) https://fdc.nal.usda.gov/ [estimate]",
+   "density_conf": 0.67,
+   "mass_confidence": 0.67,
+   "density_g_per_ml": 0.541,
+   "kcal": 16.487351243886533,
+   "protein_g": 1.745852398838944,
+   "carb_g": 0.5533426102400275,
+   "fat_g": 0.7532235123063231,
+   "nutrition_source": "offline FNDDS 2019-2020 26319110 - Shrimp, NFS",
+   "nutrition_per_100g": {
+    "kcal": 146.0,
+    "protein_g": 15.46,
+    "carb_g": 4.9,
+    "fat_g": 6.67
+   }
+  }
+ ],
+ "totals": {
+  "volume_ml": 321.51675595862605,
+  "volume_envelope_ml": 335.26678274278447,
+  "volume_solid_est_ml": 297.70069996169076,
+  "mass_g": 288.5456735030102,
+  "kcal": 576.5383449304803,
+  "protein_g": 50.23739635714846,
+  "carb_g": 20.515556246593864,
+  "fat_g": 31.36195108804887
+ },
+ "prompt_names": [],
+ "status": "ok",
+ "relaxed_sam": false
+}

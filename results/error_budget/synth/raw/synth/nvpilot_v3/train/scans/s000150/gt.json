@@ -1,0 +1,602 @@
+{
+ "scene_id": "s000150",
+ "synthetic": true,
+ "preset": "hard",
+ "distractors": [
+  "plate2",
+  "bottle",
+  "knife"
+ ],
+ "phone_camera": {
+  "wb_gain": [
+   0.9844167472211387,
+   1.0,
+   1.0094508532677995
+  ],
+  "noise_sigma": 2.797674439530397,
+  "blur_px_max": 3.632878957162538,
+  "defocus_p": 0.019431331986971178,
+  "jpeg_quality": 88,
+  "ev_bias": -0.44394544058463176,
+  "vignette": 0.24473197801351027,
+  "ca_px": 0.40231151329104814,
+  "sharpen": 0.02031499529668777,
+  "ae_target": 1.0161901522019143,
+  "ae_follow": 0.22635856794132336,
+  "ae_drift_ev": 0.15049138839276358,
+  "ae_phase": [
+   4.297485560514884,
+   0.9043254068201704,
+   3.9529706320086406,
+   3.6640212442607476
+  ],
+  "iso": 154.7663530892547,
+  "lens_sigma": 0.7353810396277676,
+  "awb_strength": 0.3611698312170567,
+  "wb_drift": 0.010503560013741912,
+  "ccm_err": [
+   0.03353708358414823,
+   -0.02755067254418582,
+   -0.008088400386585847,
+   0.003024301899548706,
+   -0.0324013688779148,
+   0.005202324597371818
+  ],
+  "lt_comp": 0.6788308347224805,
+  "lt_detail": 0.9306747973373364,
+  "contrast": 1.1878862850063454,
+  "saturation": 1.0103314131058778,
+  "vibrance": 0.11411518245331144,
+  "nr_luma": 0.5903968246892725,
+  "nr_chroma": 3.8019033741603874,
+  "sharpen_sigma": 1.258902523537211,
+  "motion_p": 0.3936470035664432,
+  "degraded": false
+ },
+ "container": {
+  "kind": "plate",
+  "R": 0.0856008031285367,
+  "H": 0.01730204992384859,
+  "floor": 0.005962731648336428,
+  "q": 2.0,
+  "well_r": 0.04361563032674919,
+  "rim_w": 0.004399196871463303,
+  "wall": 0.004123570568842307,
+  "edge_r": 0.0023196281340605186,
+  "foot_r": 0.05784191023504113,
+  "square": 3.877550770474379,
+  "capacity_ml": 151.8402385083976,
+  "color": [
+   0.8212440463249477,
+   0.7725595717491265,
+   0.6708016709226332
+  ],
+  "roughness": 0.30373867504298124,
+  "glaze": {
+   "body": "melamine",
+   "speckle": 0.0,
+   "pattern": null,
+   "smears": [],
+   "crumbs": null,
+   "coat": 0.03985932389314314,
+   "coat_rough": 0.1303604279124345,
+   "base_rough": 0.30373867504298124,
+   "sss": 0.0,
+   "uneven": 0.006192740438269008,
+   "wear": 0.3854165702478847
+  }
+ },
+ "table_plane_arkit": {
+  "normal": [
+   0.0,
+   1.0,
+   0.0
+  ],
+  "point": [
+   -0.07717709246560697,
+   -0.7720978367387173,
+   -0.5573149550659547
+  ]
+ },
+ "world_to_arkit": [
+  [
+   0.604553233563415,
+   -0.7965647417429541,
+   0.0,
+   -0.07717709246560697
+  ],
+  [
+   0.0,
+   0.0,
+   1.0,
+   -0.7720978367387173
+  ],
+  [
+   -0.7965647417429541,
+   -0.604553233563415,
+   0.0,
+   -0.5573149550659547
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   1.0
+  ]
+ ],
+ "items": [
+  {
+   "id": 1,
+   "name": "meatball",
+   "category": "meatball",
+   "source": "nv3d",
+   "asset_id": "nv3d_id-63-meatball-37g_poly",
+   "volume_ml": 46.250000000000014,
+   "mass_g": 37.0,
+   "procedural": false,
+   "generated": false,
+   "mass_source": "asset",
+   "kcal": 59.2,
+   "scene_volume_ml": 46.250000201567644,
+   "frames_visible": 24,
+   "off_container": false,
+   "pose_arkit": [
+    [
+     -0.07598161814724544,
+     -0.11354890418468651,
+     -0.03778051196318685,
+     -0.08853491403141985
+    ],
+    [
+     -0.0872144028544426,
+     0.08318646252155304,
+     -0.07461627572774887,
+     -0.7459561485110638
+    ],
+    [
+     0.08194124815589168,
+     -0.01675067819556991,
+     -0.11445075639298095,
+     -0.5551810343326153
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "fill": null,
+   "shape": {
+    "kind": "pile"
+   },
+   "visible_surface_frac": 0.42971772460237856,
+   "contact_surface_frac": 0.07064049290729331,
+   "volume_envelope_ml": 61.60715788602829,
+   "hull_volume_ml": 49.70234103486115,
+   "envelope_ratio": 1.3320466569952059,
+   "bulk_density_g_ml": 0.6005795636352691,
+   "n_gt_points": 6979,
+   "bbox_arkit": [
+    [
+     -0.11339280009269714,
+     -0.7663938403129578,
+     -0.5751776099205017
+    ],
+    [
+     -0.06436040997505188,
+     -0.7208724021911621,
+     -0.5309844613075256
+    ]
+   ],
+   "volume_above_container_ml": 40.96497988700867,
+   "volume_above_table_ml": 50.058814287185676
+  },
+  {
+   "id": 2,
+   "name": "meatball",
+   "category": "meatball",
+   "source": "nv3d",
+   "asset_id": "nv3d_id-63-meatball-37g_poly",
+   "volume_ml": 46.250000000000014,
+   "mass_g": 37.0,
+   "procedural": false,
+   "generated": false,
+   "mass_source": "asset",
+   "kcal": 59.2,
+   "scene_volume_ml": 46.25000561962267,
+   "frames_visible": 24,
+   "off_container": false,
+   "pose_arkit": [
+    [
+     -0.0349814154531761,
+     0.04019896817062274,
+     -0.1313555288601486,
+     -0.05624854501952435
+    ],
+    [
+     -0.1085977852344513,
+     0.07491535693407059,
+     0.051847267895936966,
+     -0.7445119801222203
+    ],
+    [
+     0.08412343766773651,
+     0.11342688566779674,
+     0.012309248250378532,
+     -0.5375836030570083
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "fill": null,
+   "shape": {
+    "kind": "pile"
+   },
+   "visible_surface_frac": 0.6168505516549649,
+   "contact_surface_frac": 0.07751826909299327,
+   "volume_envelope_ml": 61.297175526618965,
+   "hull_volume_ml": 49.65101714779477,
+   "envelope_ratio": 1.32534433571068,
+   "bulk_density_g_ml": 0.6036167194022235,
+   "n_gt_points": 6979,
+   "bbox_arkit": [
+    [
+     -0.07584203034639359,
+     -0.7662188410758972,
+     -0.56280916929245
+    ],
+    [
+     -0.03248263895511627,
+     -0.722541093826294,
+     -0.5119143128395081
+    ]
+   ],
+   "volume_above_container_ml": 41.10581111907959,
+   "volume_above_table_ml": 50.39987230300904
+  },
+  {
+   "id": 3,
+   "name": "costco-california-sushi-roll-5",
+   "category": "costco-california-sushi-roll-5",
+   "source": "nv3d",
+   "asset_id": "nv3d_id-45-costco-california-sushi-roll-5-24g_poly",
+   "volume_ml": 21.818181818181824,
+   "mass_g": 24.0,
+   "procedural": false,
+   "generated": false,
+   "mass_source": "asset",
+   "kcal": 38.4,
+   "scene_volume_ml": 21.81818278760588,
+   "frames_visible": 24,
+   "off_container": false,
+   "pose_arkit": [
+    [
+     -0.04340188273410524,
+     0.014836138487181958,
+     0.10368254555872555,
+     -0.0981949385834771
+    ],
+    [
+     -0.08411408960819244,
+     -0.07181213796138763,
+     -0.024934716522693634,
+     -0.745140738344085
+    ],
+    [
+     0.062409940127889085,
+     -0.08646854070113397,
+     0.0384979764015468,
+     -0.5683491893888476
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "fill": null,
+   "shape": {
+    "kind": "pile"
+   },
+   "visible_surface_frac": 0.22996581845803266,
+   "contact_surface_frac": 0.04044815799468287,
+   "volume_envelope_ml": 38.82720988988876,
+   "hull_volume_ml": 25.60743580398167,
+   "envelope_ratio": 1.7795804532865678,
+   "bulk_density_g_ml": 0.6181232199805835,
+   "n_gt_points": 5266,
+   "bbox_arkit": [
+    [
+     -0.115473672747612,
+     -0.7665385603904724,
+     -0.5931902527809143
+    ],
+    [
+     -0.07826637476682663,
+     -0.7248612642288208,
+     -0.5470051765441895
+    ]
+   ],
+   "volume_above_container_ml": 21.005255699157715,
+   "volume_above_table_ml": 25.171385049819946
+  },
+  {
+   "id": 4,
+   "name": "costco-california-sushi-roll-5",
+   "category": "costco-california-sushi-roll-5",
+   "source": "nv3d",
+   "asset_id": "nv3d_id-45-costco-california-sushi-roll-5-24g_poly",
+   "volume_ml": 21.818181818181824,
+   "mass_g": 24.0,
+   "procedural": false,
+   "generated": false,
+   "mass_source": "asset",
+   "kcal": 38.4,
+   "scene_volume_ml": 21.818182971158965,
+   "frames_visible": 24,
+   "off_container": false,
+   "pose_arkit": [
+    [
+     0.080262731461694,
+     -0.07519757585854302,
+     0.027515865322979685,
+     -0.09863163272503171
+    ],
+    [
+     -0.06933365762233734,
+     -0.08475516736507416,
+     -0.02938212640583515,
+     -0.7448132015078185
+    ],
+    [
+     0.04005798883833776,
+     0.003973658961461305,
+     -0.10598807046462921,
+     -0.5620426978918559
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "fill": null,
+   "shape": {
+    "kind": "pile"
+   },
+   "visible_surface_frac": 0.20148120015191798,
+   "contact_surface_frac": 0.0281048233953665,
+   "volume_envelope_ml": 38.95960849523544,
+   "hull_volume_ml": 25.592206042339086,
+   "envelope_ratio": 1.7856487226982907,
+   "bulk_density_g_ml": 0.6160226174484036,
+   "n_gt_points": 5266,
+   "bbox_arkit": [
+    [
+     -0.12412071228027344,
+     -0.7663580775260925,
+     -0.5798294544219971
+    ],
+    [
+     -0.07784774154424667,
+     -0.723882794380188,
+     -0.5437282919883728
+    ]
+   ],
+   "volume_above_container_ml": 21.18856167793274,
+   "volume_above_table_ml": 25.07418203353882
+  },
+  {
+   "id": 5,
+   "name": "toast-with-strawberry-jam",
+   "category": "toast-with-strawberry-jam",
+   "source": "nv3d",
+   "asset_id": "nv3d_id-58-toast-with-strawberry-jam-66g_poly",
+   "volume_ml": 110.00000000000001,
+   "mass_g": 66.0,
+   "procedural": false,
+   "generated": false,
+   "mass_source": "asset",
+   "kcal": 123.84,
+   "scene_volume_ml": 110.00000450786996,
+   "frames_visible": 24,
+   "off_container": false,
+   "pose_arkit": [
+    [
+     -0.006905571456778122,
+     0.17584784917785024,
+     0.11088340724007235,
+     -0.08333916696518864
+    ],
+    [
+     0.20189645886421204,
+     -0.020771794021129608,
+     0.04551524296402931,
+     -0.7445390089659808
+    ],
+    [
+     0.04955217630399803,
+     0.10913913409887466,
+     -0.16999562585296768,
+     -0.5940130301194195
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "fill": null,
+   "shape": {
+    "kind": "single"
+   },
+   "visible_surface_frac": 0.3838835155592935,
+   "contact_surface_frac": 0.037478973927670314,
+   "volume_envelope_ml": 155.09611171483996,
+   "hull_volume_ml": 140.6255377263533,
+   "envelope_ratio": 1.4099646519530904,
+   "bulk_density_g_ml": 0.4255425830490692,
+   "n_gt_points": 19024,
+   "bbox_arkit": [
+    [
+     -0.14848047494888306,
+     -0.7657891511917114,
+     -0.6139140129089355
+    ],
+    [
+     -0.01004716008901596,
+     -0.7345625758171082,
+     -0.5261823534965515
+    ]
+   ],
+   "volume_above_container_ml": 91.04999780654907,
+   "volume_above_table_ml": 115.16384506225587
+  },
+  {
+   "id": 6,
+   "name": "toast-with-strawberry-jam",
+   "category": "toast-with-strawberry-jam",
+   "source": "nv3d",
+   "asset_id": "nv3d_id-58-toast-with-strawberry-jam-66g_poly",
+   "volume_ml": 110.00000000000001,
+   "mass_g": 66.0,
+   "procedural": false,
+   "generated": false,
+   "mass_source": "asset",
+   "kcal": 123.84,
+   "scene_volume_ml": 110.00000944927275,
+   "frames_visible": 24,
+   "off_container": false,
+   "pose_arkit": [
+    [
+     0.07039308860447396,
+     -0.18258199595678062,
+     0.07052597341786218,
+     -0.022608562628587965
+    ],
+    [
+     -0.1766173392534256,
+     -0.026950186118483543,
+     0.10651425272226334,
+     -0.7235040697513936
+    ],
+    [
+     -0.08435882941862505,
+     -0.09593115641968787,
+     -0.1641526311778811,
+     -0.587550291717511
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "fill": null,
+   "shape": {
+    "kind": "single"
+   },
+   "visible_surface_frac": 0.5542998317914214,
+   "contact_surface_frac": 0.009356602186711522,
+   "volume_envelope_ml": 230.82779055833817,
+   "hull_volume_ml": 140.08690817569396,
+   "envelope_ratio": 2.098434459621256,
+   "bulk_density_g_ml": 0.28592744331328473,
+   "n_gt_points": 19024,
+   "bbox_arkit": [
+    [
+     -0.07919882982969284,
+     -0.7658674120903015,
+     -0.6534290909767151
+    ],
+    [
+     0.015154422260820866,
+     -0.6930145621299744,
+     -0.5304466485977173
+    ]
+   ],
+   "volume_above_container_ml": 112.59652638435362,
+   "volume_above_table_ml": 118.71279144287111
+  }
+ ],
+ "total_volume_ml": 356.1363636363637,
+ "lidar_params": {
+  "sigma0_m": 0.0023636191206698387,
+  "sigma_z2": 0.004,
+  "z0_m": 0.3,
+  "bias_sigma_m": 0.0012,
+  "bias_scale_px": 25.0,
+  "lateral_px": 0.25,
+  "bleed_px": 1.0,
+  "dark_lum": 0.06,
+  "p_drop_dark": 0.3,
+  "grazing_deg": 75.0,
+  "p_drop_grazing": 0.5,
+  "edge_jump_m": 0.01,
+  "min_range_m": 0.18,
+  "smooth_factor": 0.4,
+  "noise_blur_px": 1.0192439886493991,
+  "drop_mult": 1.955989590969641,
+  "persistent": true,
+  "bias_amp_m": 0.0008494910475394855,
+  "bias_mix": [
+   0.63067506260685,
+   0.36932493739315
+  ],
+  "bias_innov_frac": 0.2,
+  "field_seed": 860082017,
+  "spec_lum": 0.95,
+  "p_drop_spec": 0.3,
+  "far_bias": 0.6598825346319309,
+  "translucent_bias_m": 0.00292333665522
+ },
+ "pose_noise": {
+  "enabled": true,
+  "trans_step_m": 0.002462231820433193,
+  "rot_step_deg": 0.15198334828185267,
+  "momentum": 0.7017076272215939,
+  "jump_p": 0.05,
+  "jump_m": [
+   0.005,
+   0.01
+  ]
+ },
+ "render": {
+  "spp": 64,
+  "timing_s": {
+   "setup": 19.804011821746826,
+   "render": 167.95447182655334,
+   "amodal": 251.41401267051697,
+   "total": 439.48629784584045
+  }
+ },
+ "provenance": {
+  "seed": 0,
+  "n_views": 24,
+  "views": 24,
+  "preset": "hard",
+  "git_commit": null,
+  "generator_version": "synth-2.2",
+  "scene_index": 150,
+  "res_scale": 1.0,
+  "spp": 64,
+  "physics": "mpm",
+  "preset_args": {
+   "preset": "hard",
+   "hull_only": false,
+   "mpm_time": 1.0,
+   "n5k": true,
+   "n_hdris": 31,
+   "n_surfaces": 38
+  }
+ }
+}

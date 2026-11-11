@@ -1,0 +1,56 @@
+84 rows -> /Users/natejly/Desktop/Thesis/.claude/worktrees/resume-precrash/results/error_budget/floor/render_mf3d/floor_render.csv
+
+== mf3d
+sigma | n | auto med signed / med APE | carve0.5 raw | carve1 raw | carve2 raw | carve2+shell0.7 | plane-closing env | fused d med / p90 mm
+0 | 28 | -4.8 / 7.5 (carve used 0/28) | +2.9 / 2.9 | +4.9 / 4.9 | +9.7 / 9.7 | +1.9 / 3.3 | +16.2 / 16.2 | 0.23 / 0.87
+1 | 28 | -3.4 / 5.2 (carve used 28/28) | +0.8 / 1.9 | +3.1 / 3.1 | +7.6 / 7.6 | -0.2 / 3.0 | +17.6 / 17.6 | nan / nan
+2 | 28 | -2.4 / 4.4 (carve used 28/28) | -2.0 / 2.6 | +0.3 / 2.3 | +4.7 / 4.7 | -2.4 / 4.4 | +15.8 / 15.8 | 0.30 / 0.95
+
+APE percentiles (median / p90 / max) per config:
+  mf3d sigma 0 auto_pct             n=28 med  7.49 p90 16.60 max 42.66
+  mf3d sigma 0 carve0.5_pct         n=28 med  2.85 p90 16.81 max 27.03
+  mf3d sigma 0 carve1_pct           n=28 med  4.88 p90 18.61 max 29.02
+  mf3d sigma 0 carve2_pct           n=28 med  9.66 p90 21.90 max 32.34
+  mf3d sigma 0 carve2_shell07_pct   n=28 med  3.30 p90 13.96 max 23.98
+  mf3d sigma 1 auto_pct             n=28 med  5.15 p90 10.46 max 18.41
+  mf3d sigma 1 carve0.5_pct         n=28 med  1.93 p90 13.98 max 22.66
+  mf3d sigma 1 carve1_pct           n=28 med  3.09 p90 16.58 max 26.32
+  mf3d sigma 1 carve2_pct           n=28 med  7.58 p90 20.60 max 30.99
+  mf3d sigma 1 carve2_shell07_pct   n=28 med  3.05 p90 12.72 max 22.68
+  mf3d sigma 2 auto_pct             n=28 med  4.40 p90  9.17 max 18.58
+  mf3d sigma 2 carve0.5_pct         n=28 med  2.56 p90  9.68 max 17.61
+  mf3d sigma 2 carve1_pct           n=28 med  2.26 p90 11.04 max 19.44
+  mf3d sigma 2 carve2_pct           n=28 med  4.73 p90 17.26 max 26.29
+  mf3d sigma 2 carve2_shell07_pct   n=28 med  4.43 p90  9.18 max 18.31
+
+MF3D per object (sigma 2 mm): true mL, auto %, carve2 raw %, carve0.5 raw % at sigma 0
+  Gyoza__new_gyoza_4                          20.4  auto   -7.6  carve2raw   +5.1  carve0.5raw@0   +0.4  env  +29.5
+  Melons__melon_12                            23.0  auto   -8.6  carve2raw   +3.5  carve0.5raw@0   +1.4  env   +8.2
+  Melons__melon_1                             24.5  auto   -8.5  carve2raw   +3.3  carve0.5raw@0   +1.8  env   +8.4
+  Falafel__new_falafel_3                      30.8  auto   -6.3  carve2raw   +4.8  carve0.5raw@0   +3.0  env   +8.3
+  Tomato_slice__new_tomato_slice_1            36.0  auto   -6.6  carve2raw   +4.0  carve0.5raw@0   +1.2  env  +15.8
+  Cookies__cookies_4                          44.2  auto   +7.8  carve2raw  +18.1  carve0.5raw@0  +18.6  env  +26.4
+  Sausages__new_sausage_2                     53.2  auto   -8.1  carve2raw   +0.9  carve0.5raw@0   -1.5  env   +4.4
+  Egg__new_egg_1                              53.2  auto   -7.3  carve2raw   +1.8  carve0.5raw@0   +0.3  env   +7.3
+  Strawberry__new_strawberry_1                57.7  auto   -4.5  carve2raw   +4.5  carve0.5raw@0   +2.1  env  +21.2
+  Brownies__brownies_1                        80.3  auto   +0.1  carve2raw   +8.3  carve0.5raw@0   +8.4  env  +11.4
+  Avocado__avocado_4                          84.8  auto   -0.4  carve2raw   +7.7  carve0.5raw@0   +4.6  env  +56.9
+  Tomato__new_tomato_2                        92.3  auto   -3.0  carve2raw   +4.8  carve0.5raw@0   +3.7  env   +6.0
+  Quickbread__quickbread_2                   106.2  auto   -4.3  carve2raw   +2.9  carve0.5raw@0   +2.7  env   +5.2
+  Yeast_bread__yeast_bread_1                 116.1  auto  +18.6  carve2raw  +26.3  carve0.5raw@0  +27.0  env  +31.4
+  Kiwi__new_kiwi_1                           125.2  auto   -4.3  carve2raw   +2.6  carve0.5raw@0   +1.2  env  +14.6
+  Grapes__new_grape_2                        139.0  auto   +2.6  carve2raw   +9.6  carve0.5raw@0   +5.6  env  +33.0
+  Cake__cake_4                               148.3  auto   -2.3  carve2raw   +4.2  carve0.5raw@0   +2.6  env   +8.1
+  Yogurt__yogurt_1                           165.3  auto   -0.5  carve2raw   +5.9  carve0.5raw@0   +3.9  env  +20.6
+  Peach__new_peach_1                         182.6  auto   -4.4  carve2raw   +1.6  carve0.5raw@0   +0.8  env  +22.5
+  Pork_Chop__pork_chop_2                     187.1  auto   +2.5  carve2raw   +8.7  carve0.5raw@0   +8.0  env  +12.1
+  Mashed_Potato__new_mashed_potato_2         198.3  auto  +10.5  carve2raw  +16.9  carve0.5raw@0  +16.0  env  +20.0
+  Apple__apple_2                             234.0  auto   -4.4  carve2raw   +1.1  carve0.5raw@0   +0.1  env  +10.9
+  Bagel__bagel_3                             262.1  auto   -0.8  carve2raw   +4.7  carve0.5raw@0   +4.2  env   +7.3
+  Onion__new_onion_1                         293.5  auto   -2.5  carve2raw   +2.8  carve0.5raw@0   +2.0  env  +33.6
+  Ice_cream__new_ice_cream_1                 372.5  auto   -1.4  carve2raw   +3.4  carve0.5raw@0   +1.6  env  +15.8
+  Grapes__new_grape_1                        412.5  auto   +5.2  carve2raw  +10.1  carve0.5raw@0   +6.8  env  +23.5
+  Fried_rice__new_fried_rice_2               507.2  auto  +18.3  carve2raw  +23.2  carve0.5raw@0  +20.7  env  +71.9
+  Pineapple__new_pineapple_1                2292.0  auto   +3.0  carve2raw   +5.6  carve0.5raw@0   +4.5  env  +32.8
+
+per analytic shape, sigma 2 mm and 0 mm: auto signed %, carve1 raw %, carve2 raw %, env %

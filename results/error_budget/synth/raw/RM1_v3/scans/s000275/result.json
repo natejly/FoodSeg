@@ -1,0 +1,131 @@
+{
+ "scan": "s000275",
+ "mass_rule": "envelope",
+ "frames": 24,
+ "support": {
+  "container": "bowl",
+  "icp_fitness": 0.46290713918094256,
+  "icp_rmse_mm": 2.0961255281874838,
+  "covered_fraction": 0.3587166666666667,
+  "container_fit_ok": true,
+  "pose_correct": {
+   "mode": "off"
+  },
+  "plane": {
+   "robust": true,
+   "gravity_fallback": false,
+   "tilt_deg": 1.1054468836368978,
+   "n_inliers": 61179
+  },
+  "lift": {
+   "weighting": "cos",
+   "merged_ids": {},
+   "frames": 24,
+   "agree_fraction": 0.9950919116237337
+  },
+  "merge": {
+   "merged": {},
+   "items": 2
+  }
+ },
+ "plane_normal": [
+  0.007335608896117186,
+  0.9998138825786175,
+  0.017843459451401325
+ ],
+ "container_fit_ok": true,
+ "dropped_items": [],
+ "items": [
+  {
+   "id": 1,
+   "name": "green curry",
+   "mask_score": 1.0,
+   "label_margin": 0.9669997096061707,
+   "agree_fraction": 0.9904405652535329,
+   "n_points": 6078,
+   "crop": "label",
+   "crop_faces": 13474,
+   "crop_label_faces": 13474,
+   "kind": "liquid",
+   "kind_source": "table:synonym",
+   "volume_envelope_ml": 101.0697598743596,
+   "volume_ml": 90.34095290377124,
+   "envelope_ratio": 1.0,
+   "volume_solid_est_ml": 101.0697598743596,
+   "footprint_cm2": 65.52000000000001,
+   "height_mm": 43.52602890953408,
+   "height_max_mm": 53.82102939175919,
+   "mass_g": 99.55371347624421,
+   "mass_rule": "envelope_bulk",
+   "density_used_g_ml": 0.985,
+   "density_kind": "bulk",
+   "density_source": "USDA FoodData Central SR Legacy (2018-04 CSV, food_portion.csv) https://fdc.nal.usda.gov/",
+   "density_conf": 0.9,
+   "mass_confidence": 0.9,
+   "density_g_per_ml": 0.985,
+   "kcal": 111.50015909339352,
+   "protein_g": 7.526260738804062,
+   "carb_g": 6.431169890565376,
+   "fat_g": 6.500857489998747,
+   "nutrition_source": "offline FNDDS 2019-2020 27116100 - Beef curry",
+   "nutrition_per_100g": {
+    "kcal": 112.0,
+    "protein_g": 7.56,
+    "carb_g": 6.46,
+    "fat_g": 6.53
+   }
+  },
+  {
+   "id": 2,
+   "name": "white rice",
+   "mask_score": 1.0,
+   "label_margin": 0.9411966800689697,
+   "agree_fraction": 0.9910313901345291,
+   "n_points": 3836,
+   "crop": "label",
+   "crop_faces": 9016,
+   "crop_label_faces": 9016,
+   "kind": "pile",
+   "kind_source": "table:fuzzy",
+   "volume_envelope_ml": 61.944101420247605,
+   "volume_ml": 55.969361188037894,
+   "envelope_ratio": 1.18,
+   "volume_solid_est_ml": 52.49500120359967,
+   "footprint_cm2": 36.120000000000005,
+   "height_mm": 37.31253231974975,
+   "height_max_mm": 46.36419796025504,
+   "mass_g": 41.378659748725404,
+   "mass_rule": "envelope_bulk",
+   "density_used_g_ml": 0.668,
+   "density_kind": "bulk",
+   "density_source": "USDA FoodData Central SR Legacy (2018-04 CSV, food_portion.csv) https://fdc.nal.usda.gov/",
+   "density_conf": 0.68,
+   "mass_confidence": 0.68,
+   "density_g_per_ml": 0.668,
+   "kcal": 53.79225767334302,
+   "protein_g": 1.1130859472407133,
+   "carb_g": 11.656368451215947,
+   "fat_g": 0.11586024729643114,
+   "nutrition_source": "local:nutrition_local.csv - USDA FDC SR Legacy Rice white long-grain cooked",
+   "nutrition_per_100g": {
+    "kcal": 130.0,
+    "protein_g": 2.69,
+    "carb_g": 28.17,
+    "fat_g": 0.28
+   }
+  }
+ ],
+ "totals": {
+  "volume_ml": 146.31031409180912,
+  "volume_envelope_ml": 163.0138612946072,
+  "volume_solid_est_ml": 153.56476107795928,
+  "mass_g": 140.9323732249696,
+  "kcal": 165.29241676673655,
+  "protein_g": 8.639346686044775,
+  "carb_g": 18.087538341781322,
+  "fat_g": 6.616717737295178
+ },
+ "prompt_names": [],
+ "status": "ok",
+ "relaxed_sam": false
+}

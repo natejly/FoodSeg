@@ -1,0 +1,575 @@
+{
+ "scan": "s000276",
+ "env_by_nviews": {
+  "24": {
+   "1": 57.01054272991071,
+   "2": 56.97858393531902,
+   "3": 3.9439874672725543,
+   "4": 24.29618898749047,
+   "5": 137.93802511283818,
+   "6": 15.088808858762837,
+   "7": 11.974031736090359
+  },
+  "1": {},
+  "4": {
+   "1": 49.084161218846866,
+   "2": 36.77043757818956,
+   "3": 0.23928151598944697,
+   "4": 20.302780347311064,
+   "5": 115.35243921028118,
+   "6": 14.3114392698513,
+   "7": 10.978454317734526
+  }
+ },
+ "support": {
+  "plane": {
+   "robust": 1.0,
+   "gravity_fallback": 0.0,
+   "tilt_deg": 0.0006711394022084453
+  }
+ },
+ "sigma_true_mm": 3.283337354660034,
+ "sigma_bias_mm": 0.4864633083343506,
+ "plane_off_mm": -0.08116829163773431,
+ "plane_tilt_deg": 0.0006711394022084453,
+ "plane_normal": [
+  -1.1437796379183924e-05,
+  0.9999999999313959,
+  2.5267998028648185e-06
+ ],
+ "plane_d": 0.7987057198139014,
+ "lift": "stock",
+ "reg_R": [
+  [
+   0.999999027588155,
+   0.0013834546207111644,
+   -0.00017571582804379145
+  ],
+  [
+   -0.0013836103090781346,
+   0.9999986476372514,
+   -0.0008890141645726698
+  ],
+  [
+   0.0001744856796575533,
+   0.0008892564223154551,
+   0.9999995893887963
+  ]
+ ],
+ "reg_t": [
+  0.0008572814702718954,
+  -0.00038552814565653203,
+  0.000889107425435085
+ ],
+ "dropped_items": [],
+ "items": [
+  {
+   "id": 1,
+   "name": "quinoa",
+   "n_points": 3280,
+   "crop": "label",
+   "volume_envelope_ml": 57.01054272991071,
+   "carve_ml_by_margin_mm": {
+    "1": 57.008,
+    "2": 58.2,
+    "3": 58.89600000000001,
+    "4": 59.34400000000001,
+    "6": 59.864000000000004
+   },
+   "carve_sigma_mm": 0.09552484324415723,
+   "auto": {
+    "0.5": {
+     "used": false,
+     "why": "depth noise estimate 9.552484324415723e-05 outside (0.0003, 0.012)",
+     "margin_mm": 1.0,
+     "ml": 57.01054272991071
+    },
+    "0.75": {
+     "used": false,
+     "why": "depth noise estimate 9.552484324415723e-05 outside (0.0003, 0.012)",
+     "margin_mm": 1.0,
+     "ml": 57.01054272991071
+    },
+    "1.0": {
+     "used": false,
+     "why": "depth noise estimate 9.552484324415723e-05 outside (0.0003, 0.012)",
+     "margin_mm": 1.0,
+     "ml": 57.01054272991071
+    },
+    "1.5": {
+     "used": false,
+     "why": "depth noise estimate 9.552484324415723e-05 outside (0.0003, 0.012)",
+     "margin_mm": 1.0,
+     "ml": 57.01054272991071
+    }
+   },
+   "gt_ml": 61.71944048774689,
+   "off_container": false,
+   "source": "procedural_piece",
+   "stack_frac_any": 0.2917685411572942,
+   "ship_auto_shell0_ml": 50.30392520700098,
+   "ship_auto_ml": 50.30392520700098,
+   "ship_plane_ml": 50.30392520700098,
+   "ship_auto_used": false,
+   "ship_why": "depth noise estimate 9.552484324415723e-05 outside (0.0003, 0.012)",
+   "ship_sigma_mm": 0.09552484324415723,
+   "ship_margin_mm": 1.0,
+   "ship_auto_shell0_vox1_ml": 52.461000000000006,
+   "carve_vox2_forced_ml": 57.008,
+   "carve_vox1_forced_ml": 52.461000000000006,
+   "forced_margin_mm": 1.0,
+   "auto_gate_used": false
+  },
+  {
+   "id": 2,
+   "name": "hummus",
+   "n_points": 5373,
+   "crop": "label",
+   "volume_envelope_ml": 56.97858393531902,
+   "carve_ml_by_margin_mm": {
+    "1": 64.176,
+    "2": 66.4,
+    "3": 67.944,
+    "4": 69.02400000000002,
+    "6": 70.432
+   },
+   "carve_sigma_mm": 0.09552484324415723,
+   "auto": {
+    "0.5": {
+     "used": false,
+     "why": "depth noise estimate 9.552484324415723e-05 outside (0.0003, 0.012)",
+     "margin_mm": 1.0,
+     "ml": 56.97858393531902
+    },
+    "0.75": {
+     "used": false,
+     "why": "depth noise estimate 9.552484324415723e-05 outside (0.0003, 0.012)",
+     "margin_mm": 1.0,
+     "ml": 56.97858393531902
+    },
+    "1.0": {
+     "used": false,
+     "why": "depth noise estimate 9.552484324415723e-05 outside (0.0003, 0.012)",
+     "margin_mm": 1.0,
+     "ml": 56.97858393531902
+    },
+    "1.5": {
+     "used": false,
+     "why": "depth noise estimate 9.552484324415723e-05 outside (0.0003, 0.012)",
+     "margin_mm": 1.0,
+     "ml": 56.97858393531902
+    }
+   },
+   "gt_ml": 77.54281561189136,
+   "off_container": false,
+   "source": "procedural_piece",
+   "stack_frac_any": 0.3788546255506608,
+   "ship_auto_shell0_ml": 52.4899085279571,
+   "ship_auto_ml": 52.4899085279571,
+   "ship_plane_ml": 52.4899085279571,
+   "ship_auto_used": false,
+   "ship_why": "depth noise estimate 9.552484324415723e-05 outside (0.0003, 0.012)",
+   "ship_sigma_mm": 0.09552484324415723,
+   "ship_margin_mm": 1.0,
+   "ship_auto_shell0_vox1_ml": 58.90200000000001,
+   "carve_vox2_forced_ml": 64.176,
+   "carve_vox1_forced_ml": 58.90200000000001,
+   "forced_margin_mm": 1.0,
+   "auto_gate_used": false
+  },
+  {
+   "id": 3,
+   "name": "risotto",
+   "n_points": 1067,
+   "crop": "label",
+   "volume_envelope_ml": 3.9439874672725543,
+   "carve_ml_by_margin_mm": {
+    "1": 6.104,
+    "2": 6.688000000000001,
+    "3": 7.168000000000001,
+    "4": 7.44,
+    "6": 7.952000000000001
+   },
+   "carve_sigma_mm": 0.09552484324415723,
+   "auto": {
+    "0.5": {
+     "used": false,
+     "why": "depth noise estimate 9.552484324415723e-05 outside (0.0003, 0.012)",
+     "margin_mm": 1.0,
+     "ml": 3.9439874672725543
+    },
+    "0.75": {
+     "used": false,
+     "why": "depth noise estimate 9.552484324415723e-05 outside (0.0003, 0.012)",
+     "margin_mm": 1.0,
+     "ml": 3.9439874672725543
+    },
+    "1.0": {
+     "used": false,
+     "why": "depth noise estimate 9.552484324415723e-05 outside (0.0003, 0.012)",
+     "margin_mm": 1.0,
+     "ml": 3.9439874672725543
+    },
+    "1.5": {
+     "used": false,
+     "why": "depth noise estimate 9.552484324415723e-05 outside (0.0003, 0.012)",
+     "margin_mm": 1.0,
+     "ml": 3.9439874672725543
+    }
+   },
+   "gt_ml": 11.874151364441618,
+   "off_container": false,
+   "source": "procedural_piece",
+   "stack_frac_any": 0.8230383973288815,
+   "ship_auto_shell0_ml": 2.5153736607410444,
+   "ship_auto_ml": 2.5153736607410444,
+   "ship_plane_ml": 2.5153736607410444,
+   "ship_auto_used": false,
+   "ship_why": "depth noise estimate 9.552484324415723e-05 outside (0.0003, 0.012)",
+   "ship_sigma_mm": 0.09552484324415723,
+   "ship_margin_mm": 1.0,
+   "ship_auto_shell0_vox1_ml": 4.7010000000000005,
+   "carve_vox2_forced_ml": 6.104,
+   "carve_vox1_forced_ml": 4.7010000000000005,
+   "forced_margin_mm": 1.0,
+   "auto_gate_used": false
+  },
+  {
+   "id": 4,
+   "name": "curry sauce",
+   "n_points": 1038,
+   "crop": "label",
+   "volume_envelope_ml": 24.29618898749047,
+   "carve_ml_by_margin_mm": {
+    "1": 12.896,
+    "2": 13.152000000000001,
+    "3": 13.368000000000002,
+    "4": 13.568000000000001,
+    "6": 13.696000000000002
+   },
+   "carve_sigma_mm": 0.09552484324415723,
+   "auto": {
+    "0.5": {
+     "used": false,
+     "why": "depth noise estimate 9.552484324415723e-05 outside (0.0003, 0.012)",
+     "margin_mm": 1.0,
+     "ml": 24.29618898749047
+    },
+    "0.75": {
+     "used": false,
+     "why": "depth noise estimate 9.552484324415723e-05 outside (0.0003, 0.012)",
+     "margin_mm": 1.0,
+     "ml": 24.29618898749047
+    },
+    "1.0": {
+     "used": false,
+     "why": "depth noise estimate 9.552484324415723e-05 outside (0.0003, 0.012)",
+     "margin_mm": 1.0,
+     "ml": 24.29618898749047
+    },
+    "1.5": {
+     "used": false,
+     "why": "depth noise estimate 9.552484324415723e-05 outside (0.0003, 0.012)",
+     "margin_mm": 1.0,
+     "ml": 24.29618898749047
+    }
+   },
+   "gt_ml": 6.18284140509598,
+   "off_container": false,
+   "source": "procedural_topping",
+   "stack_frac_any": 0.02888086642599278,
+   "ship_auto_shell0_ml": 19.126886768679046,
+   "ship_auto_ml": 19.126886768679046,
+   "ship_plane_ml": 19.126886768679046,
+   "ship_auto_used": false,
+   "ship_why": "depth noise estimate 9.552484324415723e-05 outside (0.0003, 0.012)",
+   "ship_sigma_mm": 0.09552484324415723,
+   "ship_margin_mm": 1.0,
+   "ship_auto_shell0_vox1_ml": 12.449,
+   "carve_vox2_forced_ml": 12.896,
+   "carve_vox1_forced_ml": 12.449,
+   "forced_margin_mm": 1.0,
+   "auto_gate_used": false
+  },
+  {
+   "id": 5,
+   "name": "mixed greens",
+   "n_points": 8363,
+   "crop": "label",
+   "volume_envelope_ml": 137.93802511283818,
+   "carve_ml_by_margin_mm": {
+    "1": 88.56,
+    "2": 91.184,
+    "3": 93.336,
+    "4": 94.71200000000002,
+    "6": 97.06400000000001
+   },
+   "carve_sigma_mm": 0.09552484324415723,
+   "auto": {
+    "0.5": {
+     "used": false,
+     "why": "depth noise estimate 9.552484324415723e-05 outside (0.0003, 0.012)",
+     "margin_mm": 1.0,
+     "ml": 137.93802511283818
+    },
+    "0.75": {
+     "used": false,
+     "why": "depth noise estimate 9.552484324415723e-05 outside (0.0003, 0.012)",
+     "margin_mm": 1.0,
+     "ml": 137.93802511283818
+    },
+    "1.0": {
+     "used": false,
+     "why": "depth noise estimate 9.552484324415723e-05 outside (0.0003, 0.012)",
+     "margin_mm": 1.0,
+     "ml": 137.93802511283818
+    },
+    "1.5": {
+     "used": false,
+     "why": "depth noise estimate 9.552484324415723e-05 outside (0.0003, 0.012)",
+     "margin_mm": 1.0,
+     "ml": 137.93802511283818
+    }
+   },
+   "gt_ml": 8.167002881795979,
+   "off_container": false,
+   "source": "procedural_leaves",
+   "stack_frac_any": 0.0020920502092050207,
+   "ship_auto_shell0_ml": 109.51586228349143,
+   "ship_auto_ml": 109.51586228349143,
+   "ship_plane_ml": 109.51586228349143,
+   "ship_auto_used": false,
+   "ship_why": "depth noise estimate 9.552484324415723e-05 outside (0.0003, 0.012)",
+   "ship_sigma_mm": 0.09552484324415723,
+   "ship_margin_mm": 1.0,
+   "ship_auto_shell0_vox1_ml": 82.147,
+   "carve_vox2_forced_ml": 88.56,
+   "carve_vox1_forced_ml": 82.147,
+   "forced_margin_mm": 1.0,
+   "auto_gate_used": false
+  },
+  {
+   "id": 6,
+   "name": "carrot",
+   "n_points": 1165,
+   "crop": "label",
+   "volume_envelope_ml": 15.088808858762837,
+   "carve_ml_by_margin_mm": {
+    "1": 8.688,
+    "2": 9.088,
+    "3": 9.224,
+    "4": 9.568000000000001,
+    "6": 9.976
+   },
+   "carve_sigma_mm": 0.09552484324415723,
+   "auto": {
+    "0.5": {
+     "used": false,
+     "why": "depth noise estimate 9.552484324415723e-05 outside (0.0003, 0.012)",
+     "margin_mm": 1.0,
+     "ml": 15.088808858762837
+    },
+    "0.75": {
+     "used": false,
+     "why": "depth noise estimate 9.552484324415723e-05 outside (0.0003, 0.012)",
+     "margin_mm": 1.0,
+     "ml": 15.088808858762837
+    },
+    "1.0": {
+     "used": false,
+     "why": "depth noise estimate 9.552484324415723e-05 outside (0.0003, 0.012)",
+     "margin_mm": 1.0,
+     "ml": 15.088808858762837
+    },
+    "1.5": {
+     "used": false,
+     "why": "depth noise estimate 9.552484324415723e-05 outside (0.0003, 0.012)",
+     "margin_mm": 1.0,
+     "ml": 15.088808858762837
+    }
+   },
+   "gt_ml": 11.25,
+   "off_container": false,
+   "source": "nv3d",
+   "stack_frac_any": 0.03162055335968379,
+   "ship_auto_shell0_ml": 11.70121881359542,
+   "ship_auto_ml": 11.70121881359542,
+   "ship_plane_ml": 11.70121881359542,
+   "ship_auto_used": false,
+   "ship_why": "depth noise estimate 9.552484324415723e-05 outside (0.0003, 0.012)",
+   "ship_sigma_mm": 0.09552484324415723,
+   "ship_margin_mm": 1.0,
+   "ship_auto_shell0_vox1_ml": 8.403,
+   "carve_vox2_forced_ml": 8.688,
+   "carve_vox1_forced_ml": 8.403,
+   "forced_margin_mm": 1.0,
+   "auto_gate_used": false
+  },
+  {
+   "id": 7,
+   "name": "carrot",
+   "n_points": 848,
+   "crop": "label",
+   "volume_envelope_ml": 11.974031736090359,
+   "carve_ml_by_margin_mm": {
+    "1": 7.048,
+    "2": 7.312,
+    "3": 7.5280000000000005,
+    "4": 7.736,
+    "6": 8.088000000000001
+   },
+   "carve_sigma_mm": 0.09552484324415723,
+   "auto": {
+    "0.5": {
+     "used": false,
+     "why": "depth noise estimate 9.552484324415723e-05 outside (0.0003, 0.012)",
+     "margin_mm": 1.0,
+     "ml": 11.974031736090359
+    },
+    "0.75": {
+     "used": false,
+     "why": "depth noise estimate 9.552484324415723e-05 outside (0.0003, 0.012)",
+     "margin_mm": 1.0,
+     "ml": 11.974031736090359
+    },
+    "1.0": {
+     "used": false,
+     "why": "depth noise estimate 9.552484324415723e-05 outside (0.0003, 0.012)",
+     "margin_mm": 1.0,
+     "ml": 11.974031736090359
+    },
+    "1.5": {
+     "used": false,
+     "why": "depth noise estimate 9.552484324415723e-05 outside (0.0003, 0.012)",
+     "margin_mm": 1.0,
+     "ml": 11.974031736090359
+    }
+   },
+   "gt_ml": 11.25,
+   "off_container": false,
+   "source": "nv3d",
+   "stack_frac_any": 0.21686746987951808,
+   "ship_auto_shell0_ml": 9.160575042710246,
+   "ship_auto_ml": 9.160575042710246,
+   "ship_plane_ml": 9.160575042710246,
+   "ship_auto_used": false,
+   "ship_why": "depth noise estimate 9.552484324415723e-05 outside (0.0003, 0.012)",
+   "ship_sigma_mm": 0.09552484324415723,
+   "ship_margin_mm": 1.0,
+   "ship_auto_shell0_vox1_ml": 6.542,
+   "carve_vox2_forced_ml": 7.048,
+   "carve_vox1_forced_ml": 6.542,
+   "forced_margin_mm": 1.0,
+   "auto_gate_used": false
+  }
+ ],
+ "cond": "GN",
+ "pose_err": {
+  "D": {
+   "raw_t_mm": [
+    0.0,
+    1.9709915005831404,
+    3.9837590225589796,
+    4.529720595451552,
+    4.769422057709453,
+    5.781125149423549,
+    6.747734370399266,
+    7.347221910894335,
+    6.883950398795052,
+    7.153111041581912,
+    5.815102801343121,
+    4.86467094956197,
+    4.279721844043832,
+    2.827849583424637,
+    2.9460582665828037,
+    3.8064088157135347,
+    4.008216627010736,
+    6.299672088000379,
+    7.809990393872647,
+    9.395766514861766,
+    7.091230903149488,
+    6.590406298494713,
+    6.750823447479127,
+    8.412663934025407
+   ],
+   "raw_r_deg": [
+    0.0,
+    0.14469541267212754,
+    0.19366095550612444,
+    0.27685411061681114,
+    0.5001006691772201,
+    0.5251938228462376,
+    0.40094274820014375,
+    0.2509084988614127,
+    0.08992331072265804,
+    0.3320179748965955,
+    0.549400149217456,
+    0.5576896141883049,
+    0.6338956281598188,
+    0.7406312797948077,
+    0.7764832743001868,
+    0.7101358011774094,
+    0.8385373173200469,
+    0.8071311456657582,
+    0.9226517478118154,
+    0.9717036950416216,
+    1.0210062304008656,
+    1.1521303704962051,
+    1.2088048374558753,
+    1.1448717828730879
+   ],
+   "al_t_mm": [
+    5.120647674269073,
+    4.359980492197246,
+    3.8273047559398696,
+    4.949862424100579,
+    3.7623691695317194,
+    3.794119974152755,
+    3.5184078087562525,
+    2.8137293117137325,
+    2.4478313407213164,
+    3.2090685922134723,
+    2.7851932123419565,
+    3.8207678884829765,
+    4.124870618486128,
+    3.7904366716934668,
+    3.158652723246448,
+    1.8415343547170062,
+    1.3984431624977924,
+    2.086901009507222,
+    3.7422803699191873,
+    4.70698661465968,
+    4.113559740583428,
+    3.7070573035746226,
+    4.039324039608045,
+    5.992690697891512
+   ],
+   "al_r_deg": [
+    0.527365857113973,
+    0.4254034954177623,
+    0.5645662648340513,
+    0.5484822458049327,
+    0.7542617075920444,
+    0.8182148786957606,
+    0.7134772091435747,
+    0.6248198460964143,
+    0.49786867137517343,
+    0.4336582611609457,
+    0.5178038351271186,
+    0.5476336599801167,
+    0.4890146433384425,
+    0.5046006622597312,
+    0.5720408131528271,
+    0.4988287876345724,
+    0.5837528278576706,
+    0.5511926758251173,
+    0.6499373355170645,
+    0.6806791502854871,
+    0.6594150404694878,
+    0.6886758964473159,
+    0.7114898473674428,
+    0.621659854042471
+   ]
+  }
+ }
+}
