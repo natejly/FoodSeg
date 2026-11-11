@@ -90,9 +90,11 @@ Inputs are all measured per scan (noise estimate, margin, vote rule, camera pose
 
 **Hidden-volume estimate (`--carve-hidden-model frac`).** With the shell model on, real food meshes still come out 6-8% too large. With cameras orbiting at 30-50 degrees elevation, the region where an object curves under towards its contact with the table is never seen from the side, so it stays filled.
 - Computing the unobservable zone directly from camera geometry explained almost none of the excess (r2 0.07).
-- The excess does track contact footprint: roughly a constant thickness times footprint area (median 1.25 mm on MF3D dev, 1.07 mm on NV-3D).
-- The correction subtracts 1.19 mm times footprint area (1.56 mm when carving with every second view).
+- The excess does track footprint: roughly a constant thickness times footprint area (median 1.25 mm on MF3D dev, 1.07 mm on NV-3D). The footprint used is the plan-view area of the whole carved hull (its shadow on the table), not only the contact patch.
+- As implemented: predicted excess fraction `y = phi x footprint / V`, capped at 0.3, with `phi` = 1.19 mm (1.56 mm when carving with every second view); the corrected volume is `carved / (1 + y)`. For small `y` that is close to subtracting `phi x footprint`.
 - That one number was fitted on the 62 MF3D dev objects plus 35 procedural shapes. Code: `pipeline/foodscan/hull_excess.py`, `hull_excess_model.json`.
+
+Full step-by-step reference with `file:line` citations: `results/CARVE_PIPELINE.md`.
 
 **Contribution of each (median APE):**
 
@@ -101,6 +103,8 @@ Inputs are all measured per scan (noise estimate, margin, vote rule, camera pose
 | NV-3D clean (99) | 4.38% | 5.71% | 1.98% |
 | MF3D held-out (63) | 4.86% | 4.71% | 3.18% |
 | 18 analytic shapes | 5.3% | 0.9% | 3.5% |
+
+Two rows differ slightly between runs made before and after the determinism fixes: analytic shapes 3.49% (this table) vs 3.62% (section 1), and MF3D held-out at 5 mm correlated noise 5.46% vs 5.90% (section 1 uses the later run).
 
 The middle column is worse on NV-3D because the shell model exposes the hidden-volume over-count that the old constant was masking.
 
