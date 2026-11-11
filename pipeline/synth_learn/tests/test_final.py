@@ -44,3 +44,29 @@ def test_freeze_then_score_once(tmp_path):
     assert [bool(x.get("refused")) for x in log] == [False, True]
     final.score(tmp_path / "fz", {"ho": str(tmp_path / "ho")}, tmp_path / "out", force=True, B=20)
     assert (tmp_path / "out" / "ho" / "table.csv").exists() and json.loads((tmp_path / "out" / "looks.log").read_text().splitlines()[-1])["look_number"] == 2
+
+
+def test_lowcmp_and_report(tmp_path):
+    from synth_learn import lowcmp, report
+    from synth_learn.model import NN_LIN, NN_LOG
+    rng = np.random.default_rng(0)
+    base = toy(40, 1)
+    for c in set(NN_LOG + NN_LIN + ["carve_model_ml", "plane_closed_ml", "hull_convex_ml"]):
+        if c not in base:
+            base[c] = base["v_r2_ml"] * rng.uniform(0.8, 1.2, len(base))
+    low = base.copy()
+    low["carve_model_ml"] = low["carve_model_ml"] * rng.uniform(0.9, 1.1, len(low))
+    write_dir(tmp_path / "std", base)
+    write_dir(tmp_path / "low", low[low.scene_id.isin(base.scene_id.unique()[:20])])
+    pool = toy(30, 9)
+    pool["scene_id"], pool["scene"] = "p" + pool["scene_id"], "p" + pool["scene"]
+    for c in set(NN_LOG + NN_LIN + ["carve_model_ml", "plane_closed_ml", "hull_convex_ml"]):
+        if c not in pool:
+            pool[c] = pool["v_r2_ml"] * rng.uniform(0.8, 1.2, len(pool))
+    write_dir(tmp_path / "pool", pool)
+    sel = {"best_clean": asdict(Spec(base="carve_model_ml", use_class=True, drop_amodal=True, n_iter=20))}
+    (tmp_path / "sel.json").write_text(json.dumps(sel))
+    r = lowcmp.run([str(tmp_path / "std"), str(tmp_path / "pool")], str(tmp_path / "low"), tmp_path / "o", tmp_path / "sel.json", B=50)
+    assert r["n_scenes"] == 20 and {"A_std_k5", "B_low_k5", "C_std+low_k5"} <= set(r["knn_floor"]) and "paired_B_low_minus_A" in r["small_cv"]
+    txt = report.build(str(tmp_path / "o"))                       # tolerant of a mostly empty run directory
+    assert "Missing inputs" in txt and "lowelevation" not in txt

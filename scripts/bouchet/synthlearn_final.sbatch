@@ -23,7 +23,7 @@ module load miniconda; source activate $P/envs/thesis
 cd $R/code_model/pipeline; export PYTHONPATH=. OMP_NUM_THREADS=${SLURM_CPUS_PER_TASK:-8}
 mkdir -p $OUT $R/logs
 python -u -m eval.synthlearn_train pilot --train $TRAIN --val $VAL --out $OUT --stages select,tab,lc,nn
-if [ ! -f $OUT/frozen/frozen.ok ]; then
+if [ -z "${NOFREEZE:-}" ] && [ ! -f $OUT/frozen/frozen.ok ]; then
   python -u -m eval.synthlearn_train freeze --train $TRAIN --val $VAL ${WITH_VAL:+--with-val} --selection $OUT/selection.json --out $OUT/frozen
 fi
-cat $OUT/frozen/FROZEN.json | head -40
+[ -f $OUT/frozen/FROZEN.json ] && head -40 $OUT/frozen/FROZEN.json || echo 'not frozen here (NOFREEZE)'

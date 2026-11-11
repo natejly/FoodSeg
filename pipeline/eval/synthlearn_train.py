@@ -41,6 +41,21 @@ def main(argv=None):
     z.add_argument("--with-val", action="store_true", help="also fit on the val dirs (default: train only)")
     z.add_argument("--selection", required=True)
     z.add_argument("--out", required=True)
+    dc = sub.add_parser("decide")
+    dc.add_argument("--run", required=True)
+    lw = sub.add_parser("lowcmp")
+    lw.add_argument("--std", nargs="+", required=True)
+    lw.add_argument("--low", required=True)
+    lw.add_argument("--selection", required=True)
+    lw.add_argument("--out", required=True)
+    rp = sub.add_parser("report")
+    rp.add_argument("--run", required=True)
+    lk = sub.add_parser("look")
+    lk.add_argument("--frozen", required=True)
+    lk.add_argument("--name", required=True)
+    lk.add_argument("--dir", default="")
+    lk.add_argument("--out", required=True)
+    lk.add_argument("--force", action="store_true")
     sc = sub.add_parser("score-final")
     sc.add_argument("--frozen", required=True)
     sc.add_argument("--sets", nargs="+", required=True, help="name=featdir ...; each set is scored once (marker file), --force counts a further look")
@@ -86,6 +101,18 @@ def main(argv=None):
             else:
                 sys.exit(f"unknown stage {st}")
             (out / f".done_{st}").write_text("ok\n")
+    elif a.cmd == "decide":
+        from synth_learn import final
+        final.cnn_decision(a.run)
+    elif a.cmd == "lowcmp":
+        from synth_learn import lowcmp
+        lowcmp.run(a.std, a.low, a.out, a.selection)
+    elif a.cmd == "report":
+        from synth_learn import report
+        report.main(a.run)
+    elif a.cmd == "look":
+        from synth_learn import final
+        sys.exit(0 if final.claim_look(a.frozen, a.name, a.dir, a.out, a.force) else 3)
     elif a.cmd == "freeze":
         from synth_learn import final
         final.freeze(a.train, a.selection, a.out, a.val, a.with_val)
