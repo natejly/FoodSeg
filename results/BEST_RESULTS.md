@@ -194,7 +194,30 @@ Why it is not lower:
 - These are harness numbers (ground-truth masks and dish support, 24 views). The real `run_meal` on the same scans is 52-56%: fusion settings tuned for 100+ frame scans cost +12.9 points, and the missing dish model costs +11.8 points.
 - v4 shares 7 of its 10 mesh assets with the v3 test set, so it is not fully blind to earlier design choices.
 
-### Learned volume model (in training, no results yet)
+### Learned volume model: results (frozen model, each held-out set scored once)
+
+Trained on 726 scenes / 2,435 items (240 original training scenes plus 486 newly generated; zero asset-leakage violations). Gradient-boosted regression on 101 features, correcting the shell-model carve volume; amodal and sauce columns excluded. Median APE in the evaluation harness:
+
+| Held-out set | n | Shipped default | Geometric full stack | Learned model | Learned, no food-kind input |
+|---|---|---|---|---|---|
+| v4 | 177 | 29.1% | 23.7% | **14.7%** [11.8, 18.5] | 17.6% |
+| v3 test | 60 | 27.7% | 16.2% | **13.8%** [10.1, 17.8] | 19.1% |
+| v4 novel (category-disjoint) | 102 | 25.7% | 22.1% | **11.1%** [8.8, 18.3] | 15.7% |
+
+On v4 the mean APE falls from 116% to 26%, and the share of items within 5 / 10 / 20% goes from 15 / 26 / 43% to 21 / 36 / 60%.
+
+v4 by subset (geometric full stack -> learned): isolated non-leaf 7.8 -> 5.4% (n=12); stacked 25.1 -> 16.0%; small 50.4 -> 27.9%; mid-size 20.2 -> 10.9%; large 11.4 -> 11.3%; leafy 969 -> 29.8%; liquid 25.1 -> 10.9%; toppings 28.5 -> 42.8% (worse).
+
+What it does not do:
+- It does not reach 5%. The learning-curve fit predicts about 14.5% with twice the data and about 12.6% with ten times.
+- A 3D network on the item grid beat the tabular model on validation (14.5% vs 17.3%; out-of-fold 14.1% vs 15.9%) but was not deployed, because the frozen-model path only handles tabular models. It would likely gain 2-3 points, not ten.
+- The ambiguity estimate is not settled: items with similar observable features differ in true volume by about 8-10% (5.6% among the closest fifth; extrapolating to identical features gives 3.4-4.7%).
+- It must not be applied to single items: ungated it makes MF3D held-out 7.8% (geometric 3.4%) and NV-3D clean 10.7% (geometric 2.2%). A contact gate leaves single items untouched.
+- It runs on harness features (ground-truth masks, names and dish support), not on real `run_meal` output.
+
+Raw tables: `results/error_budget/synth_learn/final_run/` (`heldout/*/table.csv`, `breakdown.csv`, `decision.json`, `lc_fit.json`, `nn_floor.json`). The low-elevation capture test was still running when this was written.
+
+### Learned volume model: design and transfer to real scenes
 
 Carving cannot get below about 15% on plated scenes, so a learned per-item model is being trained to predict true volume from what the scan can observe.
 
