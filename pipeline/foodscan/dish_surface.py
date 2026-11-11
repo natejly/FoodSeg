@@ -28,6 +28,9 @@ MIN_PTS = 500                      # points needed in the band (1.5 mm voxel clo
 MAX_SCALE = 0.004                  # robust residual scale of the final fit (m): rougher than this is not a dish surface
 UP_S, DOWN_S = 1.0, 3.0            # one-sided robust band in units of the residual scale
 GAIN = 0.8                         # a higher model order must reduce the scale to this fraction
+DISH_MIN_M = 0.005                 # the inner surface of a dish is never below its base thickness: measured table plates have a 4-6 mm floor (synth/targets, Nutrition5k /
+                                   # MetaFood3D). The polynomial extrapolated under the food went to 0-3 mm (median support error -3.8 mm on synth v3 plates); with this
+                                   # floor on the surface -1.6 mm (floor 3 / 4 / 5 / 6 / 7 mm: 2.8 / 2.2 / 1.6 / 1.5 / 1.4 mm; 5 = mid of the measured range, not the optimum)
 
 
 def dish_points(pts: np.ndarray, labels: np.ndarray, plane, near: float = NEAR_M, inner: float = INNER_M):
@@ -86,12 +89,17 @@ def fit_surface(uv: np.ndarray, h: np.ndarray, centre: np.ndarray, model: str = 
     hmax = float(np.percentile(h, 95))
 
     def f(q: np.ndarray) -> np.ndarray:
-        return np.clip(_design(q, centre, deg) @ coef, 0.0, hmax)
+        return np.clip(_design(q, centre, deg) @ coef, DISH_MIN_M, max(hmax, DISH_MIN_M))
     return f, {"deg": deg, "scale_mm": 1e3 * s, "n_kept": n, "n_band": int(len(h)), "h_med_mm": 1e3 * float(np.median(h)), "coef_mm": (1e3 * coef).round(2).tolist()}
 
 
-def dish_surface(pts: np.ndarray, labels: np.ndarray, plane, model: str = "auto"):
-    """(f or None, info). See the module docstring."""
+def dish_surface(pts: np.ndarray, labels: np.ndarray, plane, model: str = "auto", revolution: bool = True):
+    """(f or None, info). See the module docstring. A bowl (rim >= REV_BOWL_H with a clean rim circle) is a surface of revolution (`revolution_surface`):
+    info["curved"] is True and the caller must use f as a curved support (run_meal does); everything else is the band fit."""
+    if revolution:
+        fr, ir = revolution_surface(pts, labels, plane)
+        if fr is not None:
+            return fr, {**ir, "curved": True}
     dp = dish_points(pts, labels, plane)
     if dp is None:
         return None, {"status": "no food"}
@@ -116,3 +124,98 @@ def surface_support(f, pts: np.ndarray, labels: np.ndarray, plane, cell: float =
     gu, gv = np.meshgrid(np.arange(shape[0]), np.arange(shape[1]), indexing="ij")
     q = lo + (np.stack([gu, gv], -1).reshape(-1, 2) + 0.5) * cell
     return Support(plane=plane, origin_uv=lo, cell=cell, grid=f(q).reshape(shape))
+
+
+# --- dish of revolution (bowls, sloped plates) -------------------------------------------------------------------------------------------
+# A bowl filled to the rim shows the camera only its rim and the inner wall above the food, so the band fit above returns the rim level and the
+# floor under the food is wrongly 'rim high'.  A bowl or plate is a surface of revolution: the rim ring gives its axis, rim radius R and rim height H;
+# the inner wall that is visible between the food edge and the rim gives the profile exponent q of z(r) = f + (H - f) (r / R)^q (floor f, radius r
+# from the axis), extrapolated under the food (flat floor f in the middle, as every ceramic dish).  Constants are a priori (dinnerware dimensions)
+# except REV_BOWL_H, which is set on synth v3 (rim heights: plates <= 28 mm, bowls >= 35 mm).
+REV_NEAR_M = 0.06                  # dish points: non-food points within this plan distance of the food footprint
+REV_RIM_BAND = 0.004               # the rim ring = dish points within this height of the rim height (95th percentile of dish heights)
+REV_MIN_RIM_PTS = 300
+REV_R_RANGE = (0.04, 0.16)         # rim radius (m): table dinnerware
+REV_MAX_CIRC_MAD = 0.005           # robust residual of the rim circle (m); includes the rim width
+REV_MIN_ARC = 8                    # of 12 30-degree sectors the rim ring must cover
+REV_FLOOR_M = 0.006                # inner floor height prior (m): ceramic base thickness 4-10 mm
+REV_Q_DEFAULT = 3.0                # profile exponent when no wall is visible
+REV_Q_GRID = np.linspace(1.0, 8.0, 36)
+REV_MIN_WALL = 100                 # wall points needed to fit q
+REV_NEED_WALL = False              # True = decline when fewer than REV_MIN_WALL wall points are visible. OFF in the frozen v4 run; evidence in PLATED_RUNMEAL.md (guard experiment):
+                                   # restores MF3D / analytic to the pre-change numbers (the 28 / 299 MF3D scans and 1 NV-3D hamburger where a rim was fitted with the prior q) at no v3 cost
+REV_BIN, REV_ENV_PCT = 0.003, 70   # radial bin width (m) and the percentile of heights kept per bin (set on synth v3: 30 -> 2.8 mm, 50 -> 2.3, 70 -> 1.8 median |support error|)
+REV_F_RANGE = (0.003, 0.012)       # inner floor height searched when a wall is visible (m)
+REV_WALL_GAP = 0.002               # wall points lie at least this far (plan, m) from any food point: closer ones are depth smear at the food edge
+REV_BOWL_H = 0.030                 # rim height at / above which the dish is a bowl (plates keep the band fit)
+
+
+def _circle(x: np.ndarray):
+    A = np.c_[2 * x, np.ones(len(x))]
+    c = np.linalg.lstsq(A, (x ** 2).sum(1), rcond=None)[0]
+    return c[:2], float(np.sqrt(max(c[2] + c[:2] @ c[:2], 0.0)))
+
+
+def revolution_surface(pts: np.ndarray, labels: np.ndarray, plane, min_rim_h: float = REV_BOWL_H):
+    """(f or None, info): f(uv) = inner dish height (m) above the table from a rim circle + wall profile (see above); None when there is no clean
+    rim circle or the rim is lower than `min_rim_h` (a plate: use `dish_surface`)."""
+    food = (labels > 0) & (labels < 252)
+    if food.sum() < 50:
+        return None, {"status": "rev:no food"}
+    uv, h = plane.project_2d(pts), plane.height(pts)
+    fuv = uv[food]
+    tree = cKDTree(fuv[:: max(len(fuv) // 4000, 1)])
+    cand = np.nonzero(~food & (h > H_LO) & (h < 0.15))[0]
+    d, _ = tree.query(uv[cand], distance_upper_bound=REV_NEAR_M)
+    cand, dfood = cand[d <= REV_NEAR_M], d[d <= REV_NEAR_M]
+    if len(cand) < MIN_PTS:
+        return None, {"status": f"rev:{len(cand)} dish points"}
+    Hr = float(np.percentile(h[cand], 95))
+    if Hr < min_rim_h:
+        return None, {"status": f"rev:rim {1e3 * Hr:.0f} mm < {1e3 * min_rim_h:.0f}", "rim_h_mm": 1e3 * Hr}
+    ring = cand[h[cand] >= Hr - REV_RIM_BAND]
+    if len(ring) < REV_MIN_RIM_PTS:
+        return None, {"status": f"rev:{len(ring)} rim points"}
+    for _ in range(3):                                        # circle fit with outlier rejection (clutter taller than the rim)
+        c, R = _circle(uv[ring])
+        r = np.linalg.norm(uv[ring] - c, axis=1)
+        mad = 1.4826 * float(np.median(np.abs(r - np.median(r))))
+        keep = np.abs(r - np.median(r)) < max(3 * mad, 0.003)
+        if keep.all():
+            break
+        ring = ring[keep]
+    arc = len({int((a + np.pi) / (np.pi / 6)) % 12 for a in np.arctan2(*(uv[ring] - c).T[::-1])})
+    r_in = float(np.percentile(np.linalg.norm(uv[ring] - c, axis=1), 10))      # inner edge of the rim = radius where the inner wall reaches the rim height
+    if not (REV_R_RANGE[0] <= r_in <= REV_R_RANGE[1]) or mad > REV_MAX_CIRC_MAD or arc < REV_MIN_ARC or len(ring) < REV_MIN_RIM_PTS:
+        return None, {"status": f"rev:no clean rim circle (R {1e3 * r_in:.0f} mm, mad {1e3 * mad:.1f} mm, arc {arc}/12)", "rim_h_mm": 1e3 * Hr}
+    rf = float(np.percentile(np.linalg.norm(fuv - c, axis=1), 98))             # food edge radius: the wall is visible between it and the rim
+    rc = np.linalg.norm(uv[cand] - c, axis=1)
+    wall = cand[(rc >= rf - 0.003) & (rc < r_in - 0.001) & (h[cand] < Hr - REV_RIM_BAND) & (dfood >= REV_WALL_GAP) & (h[cand] > REV_F_RANGE[0])]   # not under / beside the food (depth smear)
+    fl = REV_FLOOR_M
+    q, nw = REV_Q_DEFAULT, int(len(wall))
+    if REV_NEED_WALL and nw < REV_MIN_WALL:       # no visible wall = no profile evidence: decline (band fit / ring support instead)
+        return None, {"status": f"rev:{nw} wall points", "rim_h_mm": 1e3 * Hr}
+    if nw >= REV_MIN_WALL:        # radial bins of the lower envelope (every radius counts once: the steep wall near the rim holds most points)
+        rw, hw = np.linalg.norm(uv[wall] - c, axis=1), h[wall]
+        b = ((rw - rw.min()) / REV_BIN).astype(int)
+        rb, hb = [], []
+        for k in np.unique(b):
+            m = b == k
+            if m.sum() >= 10:
+                rb.append(rw[m].mean())
+                hb.append(np.percentile(hw[m], REV_ENV_PCT))
+        rb, hb = np.array(rb), np.array(hb)
+        if len(rb) >= 3:
+            best = (np.inf, fl, q)
+            for ff in np.arange(REV_F_RANGE[0], min(REV_F_RANGE[1], hb.min()) + 1e-9, 0.001):
+                for qq in REV_Q_GRID:
+                    e = float(np.mean(np.abs(hb - (ff + (Hr - ff) * (rb / r_in) ** qq))))
+                    if e < best[0]:
+                        best = (e, float(ff), float(qq))
+            _, fl, q = best
+
+    def f(u: np.ndarray) -> np.ndarray:
+        x = np.clip(np.linalg.norm(u - c, axis=1) / r_in, 0.0, 1.0)
+        return fl + (Hr - fl) * x ** q
+    return f, {"status": "ok", "model": "revolution", "rim_h_mm": 1e3 * Hr, "rim_r_mm": 1e3 * r_in, "q": q, "floor_mm": 1e3 * fl, "n_wall": nw, "n_rim": int(len(ring)),
+               "circle_mad_mm": 1e3 * mad, "food_edge_r_mm": 1e3 * rf}

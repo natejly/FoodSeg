@@ -123,7 +123,7 @@ def _run(scan_dir: Path, container: Path | None = None, masks_dir: Path | None =
         carve_hidden_model: str | None = None, carve_legacy: bool = False,
         support_local: bool | None = None, halo_fix: bool = False, mask_carve: bool = False, support_local_fit: str = "plane",
         fuse_stride: int | None = None, fuse_min_conf: int | None = None,
-        dish_surface: str | None = None, dish_surface_model: str = "auto") -> dict:
+        dish_surface: str | None = None, dish_surface_model: str = "auto", sauce_layer_mm: float | None = None) -> dict:
     # Carve stack default (results/error_budget/VERIFY.md): every view + derived shell model + hidden-volume 'frac'. carve_legacy=True is the
     # old default (stride 2, constant CARVE_SHELL_MM shell, no hidden model); an explicitly passed value always overrides either default
     # (carve_hidden_model="none" = no hidden model on the new stack).
@@ -368,11 +368,13 @@ def _run(scan_dir: Path, container: Path | None = None, masks_dir: Path | None =
             regate(np.concatenate(fp) if fp else np.zeros((0, 3)))
         owner = make_owner(pts, labels) if carve_views is not None else None
         dsf = dsup = None  # opt-in dish support surface (foodscan.dish_surface): one fitted height field under every item; plane support only
+        dcurved = False    # a bowl (surface of revolution, dish_surface.revolution_surface) is always used as the curved surface, in 'flat' mode too
         if dish_surface != "off" and support is None:
             from .dish_surface import dish_surface as _dish_surface
             dsf, dinfo = _dish_surface(pts, labels, plane, dish_surface_model)
             reg_info["dish_surface"] = {"mode": dish_surface, **dinfo}
-            if dsf is not None and dish_surface == "surface":
+            dcurved = dsf is not None and bool(dinfo.get("curved"))
+            if dsf is not None and (dish_surface == "surface" or dcurved):
                 from .dish_surface import surface_support
                 dsup = surface_support(dsf, pts, labels, plane)
         ring_lab = ME.assign_ring(ring, make_owner(pts, labels)) if ring is not None else None
@@ -391,7 +393,7 @@ def _run(scan_dir: Path, container: Path | None = None, masks_dir: Path | None =
             if dsf is not None and len(ipts) >= min_item_points:   # one fitted dish surface under every item (the per-item ring is only the fallback when it is None)
                 dzs = float(np.median(dsf(plane.project_2d(ipts))))
                 sinfo = {**(sinfo or {}), "dish_dz_mm": 1e3 * dzs}
-                if dzs > 0.001 and dish_surface == "surface":      # the curved surface itself: prism, footprint and carve floor all use it
+                if dzs > 0.001 and (dish_surface == "surface" or dcurved):      # the curved surface itself: prism, footprint and carve floor all use it
                     isup, ifloor = dsup, dsf
                     ipts = isup.points_above(ipts, min_height=0.001)
                 elif dzs > 0.001:                                  # 'flat': the surface's median height under the item, as a flat plane
@@ -413,6 +415,12 @@ def _run(scan_dir: Path, container: Path | None = None, masks_dir: Path | None =
                           **item_volume_result(vol, ipts, isup or support or iplane,
                                                meta.get(lid, {}).get("name", f"item_{lid}"),
                                                meta.get(lid, {}).get("kind"), carved_ml=carved(ipts, lid, iplane, ifloor))})
+        if sauce_layer_mm and items:   # opt-in: a topping-kind item (sauce, gravy, dressing: density_table.infer_kind of its name) is a thin layer over whatever it covers,
+            for it in items:           # so its volume is at most footprint x thickness (the column down to the dish would count the covered neighbour as sauce); mass is not touched
+                if it.get("kind") == "topping" and it.get("footprint_cm2"):
+                    thin = float(it["footprint_cm2"]) * sauce_layer_mm / 10.0
+                    if thin < it["volume_ml"]:
+                        it["volume_ml_before_sauce"], it["volume_ml"] = it["volume_ml"], thin
         if amodal_fill and items:   # opt-in learned hidden-volume add (foodscan.amodal_fill); the dish-height channel needs the lift's background labels
             from .amodal_fill import apply_amodal_fill
             lab_am = labels.copy(); bg = lift.lift_label >= 252; lab_am[bg] = lift.lift_label[bg]
@@ -437,6 +445,8 @@ def _run(scan_dir: Path, container: Path | None = None, masks_dir: Path | None =
     if carve_diag and len(carve_diag) == len(items):
         for it, dg in zip(items, carve_diag):
             it.update(dg)
+            if (dg.get("hull_feat") or {}).get("ok") and "fullness" in dg["hull_feat"]:
+                it["fill_ratio"] = dg["hull_feat"]["fullness"]      # packing cue for the mass stage: carved volume / (footprint x height); read-only, no volume depends on it
     for it in items:
         if it["volume_ml"] <= 0:  # mostly downward-facing triangles: overhang/clutter, not food on the support
             it["warning"] = "non-positive volume"
@@ -593,6 +603,8 @@ def main() -> None:
                     help="default flat (off under --carve-legacy): template-free dish support fitted to the non-food points near the food (foodscan/dish_surface.py); "
                          "flat = its median height under each item as a flat plane (supersedes the ring support when valid), surface = the curved surface itself (prism, footprint, carve floor). "
                          "Falls back to the ring item support when the fit is None; off = ring-only")
+    ap.add_argument("--sauce-layer-mm", type=float, default=None, metavar="T",
+                    help="opt-in: topping-kind items (sauces, gravy, dressings) get volume_ml = min(estimate, footprint x T mm); 8.2 was fitted on 40 synthetic v3-train sauces (not validated on real sauces)")
     ap.add_argument("--fuse-stride", type=int, default=None, help="fusion frame stride (default: view policy from the scan; 2 under --carve-legacy)")
     ap.add_argument("--fuse-min-conf", type=int, default=None, help="fusion depth-confidence gate (default: view policy; 2 under --carve-legacy)")
     ap.add_argument("--amodal-fill", default=None, metavar="CKPT",
@@ -623,7 +635,7 @@ def main() -> None:
               carve_hidden_model=args.carve_hidden_model, support_local=args.support_local if args.support_local is not None else (True if args.mask_evidence else None),
               halo_fix=args.halo_fix or args.mask_evidence, mask_carve=args.mask_carve or args.mask_evidence,
               support_local_fit=args.support_local_fit, dish_surface=args.dish_surface,
-              fuse_stride=args.fuse_stride, fuse_min_conf=args.fuse_min_conf)
+              fuse_stride=args.fuse_stride, fuse_min_conf=args.fuse_min_conf, sauce_layer_mm=args.sauce_layer_mm)
     text = json.dumps(res, indent=1)
     print(text)
     if args.out:

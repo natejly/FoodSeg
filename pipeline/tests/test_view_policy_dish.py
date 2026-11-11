@@ -98,10 +98,54 @@ def test_dish_surface_sloped_plate():
 def test_dish_surface_bowl():
     floor = lambda x, y: 0.010 + 10.0 * (x * x + y * y)      # curved wall: 10 mm at the centre, ~43 mm at r = 57 mm  # noqa: E731
     pts, lab, dome = _cloud(floor, plate_r=0.06)
-    f, info = DS.dish_surface(pts, lab, Z, "auto")
+    f, info = DS.dish_surface(pts, lab, Z, "auto", revolution=False)         # the band fit alone (the default tries the surface of revolution first)
     assert f is not None and info["deg"] == 2, info
     q = Z.project_2d(dome)
     assert abs(np.median(f(q)) - np.median(floor(q[:, 0], q[:, 1]))) < 0.002
+
+
+def _bowl_cloud(R=0.08, H=0.05, floor=0.008, q=3.0, rim_w=0.006, fill=0.02, seed=0, n=40000, noise=0.0005):
+    """Axisymmetric bowl z_in(r) = floor + (H - floor)(r/R)^q + flat rim + table outside, food (label 1) filling it to `fill` over r < 0.045 (rim and wall above the food are visible)."""
+    rng = np.random.default_rng(seed)
+    r = (R + rim_w) * np.sqrt(rng.random(n))
+    t = 2 * np.pi * rng.random(n)
+    z = np.where(r < R, floor + (H - floor) * (r / R) ** q, H) + rng.normal(0, noise, n)
+    dish = np.stack([r * np.cos(t), r * np.sin(t), z], 1)
+    dish = dish[np.hypot(dish[:, 0], dish[:, 1]) > 0.045]
+    rt = (R + rim_w) + 0.15 * rng.random(5000)
+    tt = 2 * np.pi * rng.random(5000)
+    table = np.stack([rt * np.cos(tt), rt * np.sin(tt), rng.normal(0, noise, 5000)], 1)
+    rf = 0.045 * np.sqrt(rng.random(4000))
+    tf = 2 * np.pi * rng.random(4000)
+    food = np.stack([rf * np.cos(tf), rf * np.sin(tf), fill + rng.normal(0, noise, 4000)], 1)
+    pts = np.concatenate([dish, table, food])
+    lab = np.concatenate([np.zeros(len(dish) + 5000, int), np.ones(4000, int)])
+    return pts, lab, food
+
+
+def test_revolution_surface_bowl_floor_under_food():
+    """Bowl filled to 20 mm: the band fit would return the rim level; the surface of revolution recovers the wall under the food."""
+    R, H, fl, q = 0.08, 0.05, 0.008, 3.0
+    pts, lab, food = _bowl_cloud(R, H, fl, q)
+    f, info = DS.dish_surface(pts, lab, Z)
+    assert f is not None and info.get("curved") and info["model"] == "revolution", info
+    truth = lambda p: fl + (H - fl) * (np.hypot(p[:, 0], p[:, 1]) / R) ** q      # noqa: E731
+    assert abs(np.median(f(Z.project_2d(food))) - np.median(truth(food))) < 0.003
+
+
+def test_revolution_surface_declines_plates_and_bare_table():
+    pts, lab, _ = _cloud(lambda x, y: 0.010 + 0 * x)                              # 10 mm plate: rim below REV_BOWL_H
+    f, info = DS.revolution_surface(pts, lab, Z)
+    assert f is None and info["status"].startswith("rev:rim"), info
+    pts2, lab2, _ = _cloud(lambda x, y: 0 * x, noise=0.001)
+    assert DS.revolution_surface(pts2, lab2, Z)[0] is None
+
+
+def test_dish_surface_floor_never_below_base_thickness():
+    pts, lab, dome = _cloud(lambda x, y: 0.0035 + 0 * x)                          # a 3.5 mm dish: still no lower than DISH_MIN_M under the food
+    f, info = DS.dish_surface(pts, lab, Z)
+    if f is not None:
+        assert f(Z.project_2d(dome)).min() >= DS.DISH_MIN_M - 1e-9
 
 
 def test_dish_surface_none_without_dish_points():

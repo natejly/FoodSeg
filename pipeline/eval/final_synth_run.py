@@ -21,7 +21,7 @@ import numpy as np
 from eval.errbudget_synth_runmeal import setup
 
 P_KW = {"pose_refine": False, "support_local": False, "dish_surface": "off", "fuse_stride": 2, "fuse_min_conf": 2}
-RUNGS = {"R0": P_KW, "R1": {k: v for k, v in P_KW.items() if not k.startswith("fuse")}, "R1b": {"dish_surface": "off"}, "R2": {}, "R3": {"amodal_fill": None}}
+RUNGS = {"R0": P_KW, "R1": {k: v for k, v in P_KW.items() if not k.startswith("fuse")}, "R1b": {"dish_surface": "off"}, "R2": {}, "R3": {"amodal_fill": None}, "R2s": {"sauce_layer_mm": 8.189}}   # R2s = R2 + the opt-in sauce thin layer (t = 8.189 mm: synth_hidden/sauce_layer.json)
 
 
 def gt_ids(cl: Path, sd: Path, res: dict) -> dict:
