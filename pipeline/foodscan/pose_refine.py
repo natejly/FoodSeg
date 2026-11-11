@@ -9,7 +9,8 @@ translation and yaw (points above the table plane get `w_obj` times the weight).
 the world-frame pose delta (ARKit drift is a smooth walk) and every frame by a weak absolute prior, so frames that see only table stay put.
 
 Self-check: a fraction of the view PAIRS is held out of the fit; the corrected poses are kept only if the truncated point-to-plane
-residual on those pairs (whole cloud and object points) drops by `min_gain`, and no frame moved more than `max_shift` / `max_rot`.
+residual on those pairs drops by `min_gain` (whole cloud) and does not rise on the object points; min_gain 0.30 was set on the NV-3D clean DEV half (refining
+correct poses gives gains <= 0.23 there, drifted scans 0.3-0.9), and no frame moved more than `max_shift` / `max_rot`.
 Otherwise the original poses come back (mode "refused"). Deterministic: fixed pair folds, no random draws except the seeded plane fit.
 """
 from __future__ import annotations
@@ -164,7 +165,7 @@ def _solve(views, P0, pairs, c0, plane_n, plane_d, gates, w_obj, sig_d, huber, s
     return P, X
 
 
-def refine_arrays(views, P0, plane_n, plane_d, c0, holdout=0.25, key=0, min_gain=0.05, max_shift=0.05, max_rot_deg=8.0,
+def refine_arrays(views, P0, plane_n, plane_d, c0, holdout=0.25, key=0, min_gain=0.30, max_shift=0.05, max_rot_deg=8.0,
                   gates=(0.02, 0.012, 0.008, 0.006), w_obj=3.0, sig_d=0.004, huber=0.004, sig_step=(0.004, 0.4), sig_abs=(0.03, 3.0),
                   obj_h=0.004, force=False):
     """Core on prepared views (dicts with camera-frame p, n) and initial camera-to-world poses. Returns (poses, info)."""
@@ -190,7 +191,7 @@ def refine_arrays(views, P0, plane_n, plane_d, c0, holdout=0.25, key=0, min_gain
     mv = np.array([np.linalg.norm(Pa[i][:3, 3] - P0[i][:3, 3]) for i in range(n)])
     rv = np.array([np.degrees(np.arccos(np.clip((np.trace(Pa[i][:3, :3] @ P0[i][:3, :3].T) - 1) / 2, -1, 1))) for i in range(n)])
     info.update(move_mm_med=float(1e3 * np.median(mv)), move_mm_max=float(1e3 * mv.max()), rot_deg_max=float(rv.max()))
-    ok = gain_all >= min_gain and gain_obj >= min_gain and mv.max() <= max_shift and rv.max() <= max_rot_deg
+    ok = gain_all >= min_gain and gain_obj >= 0.0 and mv.max() <= max_shift and rv.max() <= max_rot_deg
     if force or ok:
         info["mode"] = "refine"
         return Pa, info

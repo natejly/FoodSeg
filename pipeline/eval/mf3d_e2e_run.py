@@ -118,7 +118,7 @@ def main() -> None:
     ap.add_argument("--carve-margin-cap-mm", type=float, default=None, help="run_meal opt-in margin cap (default off)")
     ap.add_argument("--carve-shell-taper-mm", type=float, default=0.0, help="run_meal opt-in shell taper (default off)")
     ap.add_argument("--carve-all-views", action="store_true", help="run_meal opt-in: carve with every valid frame (stride 1)")
-    ap.add_argument("--carve-gate-centre", default="all", choices=["all", "food"], help="run_meal auto-gate azimuth centre (default all)")
+    ap.add_argument("--carve-gate-centre", default="food", choices=["all", "food"], help="run_meal auto-gate azimuth centre (default food; all = the pre-fix behaviour)")
     ap.add_argument("--carve-shell-model", action="store_true", help="run_meal opt-in derived hull-offset correction (replaces the constant shell)")
     ap.add_argument("--carve-shell-model-scale", type=float, default=1.0)
     ap.add_argument("--poses", default="arkit", help="mode A: run_meal poses= (default arkit)")
@@ -145,8 +145,7 @@ def main() -> None:
         carve["carve_shell_taper_mm"] = args.carve_shell_taper_mm
     if args.carve_all_views:
         carve["carve_view_stride"] = 1
-    if args.carve_gate_centre != "all":
-        carve["carve_gate_centre"] = args.carve_gate_centre
+    carve["carve_gate_centre"] = args.carve_gate_centre
     if args.carve_shell_model:
         carve["carve_shell_model"] = True
         carve["carve_shell_model_scale"] = args.carve_shell_model_scale

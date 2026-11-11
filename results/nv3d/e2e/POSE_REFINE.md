@@ -1,0 +1,126 @@
+# Texture-free multi-view depth pose refinement (opt-in `run_meal --pose-refine`), 2026-11-10
+
+Goal: NV-3D drifted median APE (13.2 %) to < 5 %, safely on every other benchmark. Code `pipeline/foodscan/pose_refine.py`, flag `--pose-refine` (default OFF, no default changed).
+Raw outputs (36 MB, JSON only): `results/nv3d/e2e/pose_refine/raw/` (`vol/<cfg>` run_meal results, `pose/<cfg>` pose errors, `mf3d/`, `synth_*`). Cluster copy `$PROJ/resume_pose/`.
+Reports: `pipeline/eval/pose_refine_report.py` (NV-3D), `pose_refine_report_sets.py` (MF3D, synth), harness `pose_refine_nv3d.py`, `pose_sensitivity.py`, sbatch `scripts/bouchet/pose_refine*.sbatch`.
+
+## 0. Verdict (read this first)
+- **Not < 5 %.** Final method (gated, defaults): NV-3D drifted n=99 median APE **5.94 %** (13.20 % without), dev half 5.65 %, **test half 7.91 %**; the GT-pose bound is 3.95 %. The test-half gain over the default has a CI that includes 0 (-3.69 [-10.22, +2.69] pp); over all 99 it does not (-7.26 [-11.71, -2.70]). Dev/test are one fixed split of one 99-scan set, and the dev result (5.65) did not carry to test (7.91): treat 5.9 +- 2 as the honest number.
+- It removes the catastrophic tail (>50 % APE: 18 % -> 2 %; >20 %: 35 % -> 13 %; <5 %: 21 % -> 39 %) and is a strict no-op on the clean sets (NV-3D clean, MF3D: 0 % accepted, identical volumes).
+- **It is not safe on real scans**: real scan 20261017_212836 is accepted (held-out gain 0.54) and goes 5.5 % -> 18.4 % (kiwi +0.3 -> +27 %). The held-out depth check cannot catch this (section 6). Synth v4: -3.6 pp, CI includes 0.
+- What it fixes is vertical / tilt drift; **horizontal (in-plane) relative alignment is not improved** (6.0 mm RMS after vs 6.6 before). The decomposition (section 5) says horizontal translation is the dominant error and carving needs about 1 mm of it.
+
+## 1. What existed and why it failed (from the repo; I re-ran only the 1000-match feature correction)
+- Simulated drift (`synth.lidar.perturb_poses`, `eval/nv3d_drift.py`): world-frame SE(3) AR(1) random walk (trans step 1.5 mm, rot 0.1 deg/frame, momentum 0.6) plus 5 %/frame jumps of 5-10 mm, rescaled per scan to 4-21 mm translation RMS, all 6 DoF. GT poses are the `frames.jsonl` of `scans_d` (same noisy 2.8 mm depth, no drift); drifted is `scans_dd`. So pose error is measurable directly (`eval/pose_refine_nv3d.py`).
+- `pose_correct.correct_poses` (per-view table plane: z, roll, pitch) + `feature_correct` (SIFT + depth, 3 DoF BA: yaw, x, y), gated at 1000 matches: applies to 7/99 drifted scans (single objects on a plain table, median 349 matches). The old plane-only fallback hurt (bias -7.9 -> -25.9 %): the plane step makes sigma_hat look perfect (2.8 mm) while in-plane drift is untouched, so the carve margin collapses.
+- `depth_odometry` (frame-to-frame ICP, `align_in_plane`): built for ARKit runaway scans; table dominates, in-plane weak; not used by default.
+- Margin / shell tuning (taper, cap): cannot reach 5 % (README sections of 2026-11-10): the scans are destroyed by misaligned views.
+- Measured today, current feature correction, where it applies (7 % of scans): camera-centre error 4.5 -> 4.3 mm median, scene-point 6.1 -> 5.8 mm, rotation 0.88 -> 0.83 deg (`pose/feat`).
+
+## 2. The bound
+GT poses substituted (scans_d: same depth noise, true poses), same `--volume auto`, oracle names, GT masks, 99 closed-mesh scans: **median APE 3.95 %** (dev 3.97, test 3.83), signed -2.39, <5 %: 64 %, >20 %: 3 %, >50 %: 1 %. Drifted default reproduces 13.20 % / -7.90 (bit-identical to the recorded post-determinism-fix run). The 4.4 % "clean" number is on noise-free depth (`scans`).
+Drift-free depth + drift-free poses (clean, 4.38 %) vs noisy depth + GT poses (3.95 %): the 2.8 mm depth noise itself costs nothing in the median here.
+
+## 3. Method
+All frames (<= 36 evenly spaced, the rest take the world-frame delta of the nearest one) are registered jointly, Gauss-Newton on per-frame world-frame (omega, tau) about the object centroid:
+- Points: per frame, stride-4 grid of **9x9-window mean positions** of the depth map (averages the 2.8 mm pixel noise), normal = smallest eigenvector of the window covariance, rejected if the patch is not planar (thickness std > 4.5 mm).
+- Data term: for every pair of views, both directions, nearest neighbour in 3D within a shrinking gate (20, 12, 8, 6 mm), point-to-plane residual with the target's normal, normals within 37 deg, Cauchy kernel (4 mm), points more than 4 mm above the RANSAC table plane get 3x weight (object + rim carry the in-plane information).
+- Priors: consecutive frames' world-frame delta difference (sigma 4 mm / 0.4 deg per frame, the drift is a smooth walk), weak absolute prior (30 mm / 3 deg).
+- **Self-check** (`refine_arrays`): 25 % of the view pairs (fixed hash) are held out of the fit; the fit on the other 75 % is evaluated on the held-out pairs (truncated point-to-plane RMS, 8 mm, normals gated): accept only if the whole-cloud residual drops >= 30 % and the object-point residual does not rise, and no frame moves > 5 cm / 8 deg. Otherwise the original poses come back (`mode: refused`). The accepted poses come from a second fit on all pairs. min_gain = 0.30 was set on the clean-NV-3D DEV half only (see section 6).
+- Deterministic: no random draws besides the seeded plane fit; fixed folds; two full 105-scan runs are identical (0/105 volumes differ).
+- Cost: 8-15 s per 26-frame scan, 30-40 s on 146-frame real scans (1 core).
+
+## 4. Results
+
+Split: dev if `crc32(key) % 2 == 0` else test (fixed, applied before any tuning); 58 / 41 scored scans (6 open-mesh scans excluded as before). All tuning (below) used dev only, and the same dev half for the one gate threshold; test was only looked at for reporting. Paired bootstrap, 10k resamples over scans, CI of the change in median APE (pp). "accepted" = the self-check kept the refinement.
+
+### 4.1 Pose error (drifted NV-3D, GT = scans_d, rigid alignment of camera centres; scene point = least-squares intersection of the GT optical axes, i.e. the object)
+| split | n | accepted | camera centre mm med / p90 | scene point mm med / p90 | rotation deg med | relative scene point (RMS about scan mean) mm med / p90 | relative vertical / horizontal mm med |
+|---|---|---|---|---|---|---|---|
+| dev, before -> after | 58 | 100 % | 4.3 / 11.0 -> 6.0 / 10.1 | 5.9 / 14.1 -> 5.3 / 9.6 | 0.85 -> 0.41 | 5.6 / 11.8 -> 6.2 / 8.6 | 3.0 / 4.8 -> 0.3 / 6.2 |
+| test, before -> after | 41 | 98 % | 4.6 / 11.5 -> 5.5 / 10.5 | 6.6 / 14.8 -> 4.8 / 9.8 | 0.92 -> 0.46 | 6.9 / 11.9 -> 5.4 / 8.8 | 3.7 / 5.7 -> 0.3 / 5.4 |
+| all | 99 | 99 % | 4.5 / 11.2 -> 5.8 / 10.2 | 6.1 / 14.5 -> 5.0 / 9.7 | 0.88 -> 0.43 | 6.6 / 11.9 -> 6.0 / 8.9 | 3.4 / 5.0 -> 0.3 / 6.0 |
+| feature correction (current), all | 99 | 7 % | 4.5 / 11.2 -> 4.3 / 11.1 | 6.1 / 14.5 -> 5.8 / 14.5 | 0.88 -> 0.83 | - | - |
+Reading: vertical error 3.4 -> 0.3 mm and rotation halved; horizontal relative error 5.0 -> 6.0 mm (no gain); camera-centre error median goes UP (4.5 -> 5.8 mm) because the poses are fitted to the depth, not to the camera centres. p90 improves in every column.
+
+### 4.2 Volume, NV-3D drifted (oracle names + GT masks, `--volume auto`, default shell rule = 0.7 mm; refinement does not touch the shell switch)
+| cfg | split | n | accepted | median APE | median signed | mean APE | <5 % | >20 % | >50 % | d median APE vs default [95 % CI] |
+|---|---|---|---|---|---|---|---|---|---|---|
+| default (OFF) | all | 99 | - | 13.20 | -7.90 | 22.52 | 21 % | 35 % | 18 % | - |
+| **pose-refine** | all | 99 | 99 % | **5.94** | +1.97 | 10.67 | 39 % | 13 % | 2 % | -7.26 [-11.71, -2.70] |
+| pose-refine | dev | 58 | 100 % | 5.65 | +2.09 | 11.52 | 40 % | 16 % | 3 % | -9.88 [-15.08, -3.29] |
+| pose-refine | **test** | 41 | 98 % | **7.91** | +1.94 | 9.48 | 39 % | 10 % | 0 % | -3.69 [-10.22, +2.69] |
+| default, dev / test | | 58 / 41 | | 15.53 / 11.60 | -10.23 / -6.19 | 24.70 / 19.43 | 21 / 22 % | 38 / 32 % | 22 / 12 % | |
+| GT poses (bound) | all | 99 | - | 3.95 | -2.39 | 6.18 | 64 % | 3 % | 1 % | -9.25 [-13.58, -5.62] |
+| pose-refine, `--carve-shell-mm 0` | all | 99 | 99 % | 12.83 | +12.02 | 15.50 | 13 % | 29 % | 2 % | -0.37 [-5.32, +4.10] |
+Carve shell: with the default rule the shell is 0.7 mm whenever the feature correction did not apply, i.e. always for `--pose-refine` alone, so "default" and `--carve-shell-mm 0.7` are the same run (checked: identical medians, 6.00 = 6.00 dev, in the intermediate gate version `f_dd` vs `f_dd_s07`). Shell 0 is clearly worse (+12 % bias): the refinement leaves a positive bias of about +2 % that the shell correction is calibrated for.
+
+### 4.3 Untouched sets (default gate, refinement vs OFF)
+| set | n | refine accepted | OFF median APE / signed | ON median APE / signed | d median APE [95 % CI] | worse / better by > 2 pp |
+|---|---|---|---|---|---|---|
+| NV-3D clean (noise-free depth, GT poses) | 99 | 0 % | 4.38 / -3.27 | 4.38 / -3.27 | +0.00 [0, 0] | 0 / 0 |
+| NV-3D clean, test half | 41 | 0 % | 4.62 / -2.70 | 4.62 / -2.70 | 0 | 0 / 0 |
+| MF3D held-out categories | 63 | 0 % | 4.86 / +0.96 | 4.86 / +0.96 | +0.00 [0, 0] | 0 / 0 |
+| MF3D all (125) | 125 | 0 % | 4.07 / +0.66 | 4.07 / +0.66 | +0.00 [0, 0] | 0 / 0 |
+| synth v4 fresh scenes (50 scenes, 176 items with gt > 1 mL, scene-clustered CI; accepted = scenes) | 176 | 96 % | 32.45 / -19.25 | 28.86 / -11.29 | -3.58 [-9.65, +0.87] | 50 / 77 |
+| real 20261017_212836 (kiwi 90.5 / sweet potato 252 mL, mean abs err) | 2 items | accepted (gain 0.54) | 5.5 % (+0.3 / +10.6) | **18.4 % (+27.0 / +9.9)** | n/a | |
+| real 20261017_213105 | 2 items | refused (gain 0.29) | 3.7 % (-4.1 / -3.3) | 3.6 % (-4.0 / -3.3) | n/a | |
+The 213105 difference (3.7 vs 3.6) with the poses unchanged is run noise of the local pipeline (the refused path returns the original poses unchanged), not an effect. The 0 % clean/MF3D acceptance is partly by construction (threshold chosen on clean dev); MF3D and the untouched sets were not used to set it. The clean test-half gain distribution was printed next to the dev one when I chose 0.30, so its 0/41 is not a blind test, MF3D (0/125) is. Before the threshold was raised (min_gain 0.05 on the first design) the check accepted 33 % of clean NV-3D scans and 29 % of MF3D (held-out 4.86 -> 5.79, +0.93 [-0.43, +2.10]) and clean NV-3D regressed 4.38 -> 5.17 (+0.79 [+0.25, +2.17]) with >20 % APE going 4 -> 10 %: so the clean-pose guarantee comes from the 0.30 gain threshold, not from the held-out idea itself.
+
+### 4.4 What did not help (volume median APE %, drifted NV-3D, before the final gate; the column says which split)
+| variant | dev (58) | all (99) | note |
+|---|---|---|---|
+| default window-mean points (win 9, stride 4) = chosen | 5.54 | 5.75 | |
+| win 7 / 5 / 11 | - | 6.13 / 6.53 / 9.34 | |
+| win 9 with stride 3 / 2 | - | 7.13 / 7.53 | |
+| w_obj 1 / 8 | 6.83 / 5.69 | - | |
+| longer gate schedule | 6.40 | - | |
+| sig_step 3 mm / 8 mm | 5.67 / 5.75 | - | plateau 5.5-6.8 |
+| **raw-pixel points** (no window mean; much better pose error: relative scene point 6.0 -> 1.8 mm): stride 4 / stride 4 win 5 / stride 3 win 5 / stride 2 win 5 | 14.09 / 10.80 / 8.54 / 7.90 | - | pose error improves, **volume gets worse** |
+| window-mean pass then a second raw pass | 5.54 | - | the second pass is refused by its own check |
+| `--carve-shell-mm 0` | 12.5 | 12.8 | |
+Pose error in mm is not a reliable predictor of carve volume: the raw-point variant has 3x lower relative horizontal error than the chosen one yet a 3x worse volume. I could not explain this (the carve margin, sigma_hat 2.85 mm, is identical in both). Unverified guess: carve error depends on pose-error structure (high- vs low-frequency along the orbit) and on a compensating bias, not on RMS.
+
+## 5. What the remaining gap is made of
+(a) Decomposition of the injected drift (oracle: keep one part of the REAL drift D_i = T_drift T_gt^-1 per frame, GT elsewhere; `pose_sensitivity.py decomp`, all 99 scans, default pipeline):
+| drift part kept | median APE | median signed | >20 % |
+|---|---|---|---|
+| horizontal translation only | **27.30** | -26.41 | 60 % |
+| vertical translation + tilt/roll only | 12.88 | +9.12 | 31 % |
+| yaw only | 4.00 | -2.30 | 4 % |
+| all (= drifted default) | 13.20 | -7.90 | 35 % |
+| none (GT poses) | 3.95 | -2.39 | 3 % |
+(b) How exact must poses be (GT poses + iid per-frame perturbation, default pipeline, all 99): horizontal 2 mm per axis -> 13.1 % (bias -12.9), 4 mm -> 29.9 %; vertical 1 / 2 mm -> 3.7 / 4.0 % (harmless); rotation 0.3 / 0.6 deg -> 7.6 / 8.7 %. So: the carve needs horizontal alignment to about 1 mm, vertical to 2 mm, rotation to < 0.3 deg. Refinement gets vertical to 0.3 mm and rotation to 0.4 deg, but horizontal relative error stays 5-6 mm in the median, which in isolation would give ~27 %. That the combined result is 5.9 % is not explained by these tables (the decomposition is not additive: all-parts 13.2 < horizontal-only 27.3).
+(c) Items where even GT poses are bad (`gtpose` > 15 % APE) cannot be fixed by poses; see the worst list.
+
+Worst 12 scans after refinement (f2_dd), APE %, vs default, GT poses (floor) and the pose error scene point mm before -> after:
+| scan | GT mL | refined | default | GT poses | scene pt mm | reading from the data |
+|---|---|---|---|---|---|---|
+| id-97 french fry 6 g | 7.5 | -87.7 | -79.2 | -19.8 | 11.1 -> 8.5 | gain_obj 0.09: thin item; r0 (before the object-gain rule) -87.7 as well; 7.5 mL is 1-2 voxels thick |
+| id-98 lobster 75 g | 93.8 | +72.8 | +80.1 | +60.5 | 7.2 -> 4.8 | intrinsic: GT poses already +60 % (hollow shell closed by the plane / fill), pose-independent |
+| id-8 granola bar 1 g | 2.2 | -47.1 | +8.4 | -17.5 | 8.3 -> 4.9 | 2 mL; residual 4.9 mm > item height; GT floor already -17 % |
+| id-13 beef strip 1 g | 1.2 | -42.6 | -27.0 | -33.1 | 5.6 -> 4.9 | 1.2 mL, GT floor -33 % |
+| id-85 pork feet 116 g | 145 | +27.6 | +2.4 | +16.4 | 14.7 -> 10.3 | largest initial drift; 10 mm left; GT floor +16 |
+| id-59 rib 98 g | 122.5 | +27.5 | +8.9 | +19.7 | 10.1 -> 2.8 | scene-pt fixed but still +27.5: over-estimate is intrinsic (GT +19.7), refinement adds 8 pp |
+| id-12 carrot 9 g | 11.2 | -26.6 | -24.6 | -14.0 | 2.9 -> 7.6 | small item; refinement increased scene-point error 2.9 -> 7.6 mm (a case the self-check let through) |
+| id-62 lasagna 390 g | 487.5 | +25.0 | +15.2 | +21.6 | 5.5 -> 2.1 | intrinsic over-estimate (GT +21.6) |
+| id-64 shrimp salad roll 131 g | 163.8 | -23.7 | -64.2 | -4.8 | 9.7 -> 3.6 | pose error 3.6 mm left, carve erratic (default -64) |
+| id-76 crispy pork rib 27 g | 33.7 | +22.1 | -10.8 | +5.5 | 8.2 -> 9.0 | pose error not reduced (9.0 mm), horizontal left |
+| id-26 chicken leg 133 g | 126.7 | +22.1 | +0.6 | +12.2 | 4.9 -> 3.5 | intrinsic (GT +12.2) |
+| id-100 steak 153 g | 191.2 | +22.0 | +17.0 | +18.0 | 7.3 -> 1.9 | intrinsic (GT +18), pose fixed |
+Of the 12, 10 have a GT-pose error of 12-60 % (items tiny, hollow or concave: pose-independent, the pipeline floor); the two with a small floor are the pose-attributable failures (shrimp salad roll: -23.7 vs -4.8 with GT poses; crispy pork rib: +22.1 vs +5.5, scene-point error not reduced), and pork feet / rib / granola bar / carrot add 8-30 pp on top of their floor. The remaining gap to 5 % is therefore (i) horizontal alignment, (ii) the carve floor for tiny and concave items (GT poses leave 3 % of scans > 20 %), (iii) the test half being harder for the refinement.
+
+## 6. The self-check and why it is not enough
+- Gains by population (held-out whole-cloud residual gain): clean NV-3D accepted-without-threshold scans: p10/50/90 = 0.09 / 0.16 / 0.26 (these were the ones that regressed); drifted: 0.54 / 0.78 / 0.85 (dev: min 0.31, test min 0.17). Threshold 0.30 separates them on dev (clean dev: 0 accepted at 0.30, 7 at 0.20), costs 1 of 99 drifted scans, and generalises to the untouched clean test half (0/41) and MF3D (0/125), all of which have gains < 0.26.
+- Real scans break the premise: 212836 has gain 0.54 (it looks like a drifted scan: sigma_hat 5.45 mm -> 2.37 after refinement, i.e. the table gets flat) but volume worsens: fused object envelope +17-18 % (116 -> 136 mL, 280 -> 330 mL), kiwi +0.3 -> +27 %. The refinement moves frames smoothly by up to 12 mm (vertical -7.6 -> +10 mm across the orbit, 1.9 deg median rotation). Stronger priors (absolute sigma 4 mm or 10 mm), object weight 1, or raw points all stay at 17-19 % on this scan. Unverified explanations: (1) real LiDAR depth has view-dependent bias, so depth-to-depth registration moves cameras to absorb it; (2) the SAM masks are in RGB space and the depth-refined poses no longer agree with them. The existing SIFT correction fires on both real scans (35k matches) and is mild (GATED+0.7: 7.6 % / 2.1 %); combining its matches as extra constraints in this solver is the obvious next step and is NOT done.
+- Two real scans are n=4 items; this is a warning, not an estimate.
+
+## 7. Not done / next
+- Silhouette (visual-hull) consistency term using the instance masks: a horizontal constraint at RGB resolution (0.4 mm/px at 0.35 m, versus 1.6 mm per depth pixel), the one place a < 1 mm horizontal alignment could come from. Masks are only available after fusion in `run_meal`, so this needs an ordering change. Not attempted.
+- SIFT matches as soft constraints inside the solver (for the real scans); colour not used at all.
+- Carve margin from the refined residual instead of sigma_hat (the margin still collapses to 2.85 mm for every refined scan).
+- MF3D / NV-3D clean were not stress-tested with injected drift on MF3D scans (only NV-3D drifted and synth v4 carry drift).
+- Held-out generalisation of the dev/test difference (5.65 vs 7.91) needs more drifted scans than the 99 we have.
+
+## 8. Reproduce
+`CFG=f2_dd EXTRA="--pose-refine" NSHARDS=8 sbatch --array=0-7 scripts/bouchet/pose_refine_vol.sbatch` (NV-3D drifted volume; `SC=` another scans root for clean / GT poses), `scripts/bouchet/pose_refine.sbatch` (pose error), `pose_refine_mf3d.sbatch`, `pose_refine_synth.sbatch` (COND=off|on_*). Tables: `python -m eval.pose_refine_report RAW GT --vol base,f2_dd --pose f2_pose`, `eval.pose_refine_report_sets`. Local: `run_meal --pose-refine` (kwargs via `--pose-refine-kw '{"win":9}'`). Tests: `tests/test_pose_refine.py` (recovers a known walk on a ray-cast scene: camera-centre error 5.3 -> 2.8 mm; refuses and returns the exact poses when they are already correct; refuses when the gain is unreachable; deterministic). Cluster jobs: pilot 32867809; baselines 32868144 (default), 32868156 (GT poses), 32868157 (first refine), 32868158-9 (pose error); tuning 32868757-61, 32869486-90, 32869533-35, 32870927-32, 32871581-84, 32871615-17, 32873658-63, 32875132-37; sensitivity 32873627-28, 32873644-47; synth off 32875235; gate-0.05 sets 32876654-59; final f/f2 sets 32877827-33, 32878765-70; decomposition 32879078-81.

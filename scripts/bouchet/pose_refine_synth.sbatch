@@ -15,7 +15,7 @@ cd $REPO/pipeline; export OMP_NUM_THREADS=2 MKL_NUM_THREADS=2 OPENBLAS_NUM_THREA
 mkdir -p $OUT
 T=${SLURM_ARRAY_TASK_ID:-0}; N=${NSHARDS:-1}
 mapfile -t SC < <(ls -d $P/data/synth/nvpilot_v4_test/test/scans/s* | grep -v '\.tmp$' | awk -v n=$N -v t=$T 'NR%n==t')
-if [ "$COND" = on ]; then
+if [[ "$COND" == on* ]]; then
   python -u -m eval.posecorr_split_run "${SC[@]}" --out $OUT --pose-refine "${KW:-{\}}"
 else
   python -u -m eval.posecorr_split_run "${SC[@]}" --out $OUT

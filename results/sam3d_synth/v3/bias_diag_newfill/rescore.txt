@@ -1,0 +1,207 @@
+mv new views 1654 out2 views 1654
+loc consistency max 0.0
+hollow views (loc/nf<0.5): 421 of 1654
+nf/loc quantiles [0.886 0.93  0.957 2.034 4.683]
+non-hollow nf/loc median 0.9477 ; ref/loc median 0.9124 ; nf/ref median 1.0017
+
+### ext (a, reported)
+| variant | group | n | median signed % | median APE % | mean signed % | total bias % |
+|---|---|---|---|---|---|---|
+| old fill (reported) | all | 111 | -39.7 | 47.9 | -14.2 | -35.9 |
+| old fill (reported) | rigid | 38 | -12.6 | 49.7 | +11.5 | -31.2 |
+| old fill (reported) | soft/topping | 73 | -42.6 | 47.9 | -27.6 | -37.6 |
+| old fill (reported) | stacked >=10% | 52 | -49.3 | 55.7 | -40.4 | -47.8 |
+| old fill (reported) | not stacked | 59 | -22.9 | 43.8 | +8.9 | -28.8 |
+| old fill (reported) | rigid, not stacked | 22 | +1.4 | 35.6 | +39.5 | -19.9 |
+| old fill (reported) | soft, not stacked | 37 | -40.3 | 45.3 | -9.3 | -32.9 |
+| first fill_voxels (div 100/64/40, raw count; provisional, +5-8% high) | all | 111 | -10.0 | 35.4 | +40.7 | -6.5 |
+| first fill_voxels (div 100/64/40, raw count; provisional, +5-8% high) | rigid | 38 | +6.5 | 35.0 | +94.3 | +13.7 |
+| first fill_voxels (div 100/64/40, raw count; provisional, +5-8% high) | soft/topping | 73 | -17.5 | 38.6 | +12.7 | -13.8 |
+| first fill_voxels (div 100/64/40, raw count; provisional, +5-8% high) | stacked >=10% | 52 | -29.4 | 33.6 | -1.7 | -20.3 |
+| first fill_voxels (div 100/64/40, raw count; provisional, +5-8% high) | not stacked | 59 | +3.2 | 40.3 | +78.0 | +1.7 |
+| first fill_voxels (div 100/64/40, raw count; provisional, +5-8% high) | rigid, not stacked | 22 | +55.4 | 55.4 | +139.1 | +21.5 |
+| first fill_voxels (div 100/64/40, raw count; provisional, +5-8% high) | soft, not stacked | 37 | -8.1 | 38.6 | +41.6 | -7.5 |
+| new fill_voxels | all | 111 | -25.6 | 43.2 | +11.4 | -21.2 |
+| new fill_voxels | rigid | 38 | -4.1 | 36.8 | +48.5 | +1.6 |
+| new fill_voxels | soft/topping | 73 | -35.3 | 44.6 | -8.0 | -29.4 |
+| new fill_voxels | stacked >=10% | 52 | -40.1 | 43.0 | -23.3 | -34.0 |
+| new fill_voxels | not stacked | 59 | -10.5 | 43.2 | +41.9 | -13.5 |
+| new fill_voxels | rigid, not stacked | 22 | +34.9 | 34.9 | +84.4 | +9.6 |
+| new fill_voxels | soft, not stacked | 37 | -23.4 | 44.6 | +16.6 | -24.2 |
+| hollow-only (new where loc/nf<0.5, else old) | all | 111 | -22.9 | 42.0 | +10.2 | -19.4 |
+| hollow-only (new where loc/nf<0.5, else old) | rigid | 38 | -2.7 | 40.5 | +42.3 | +3.3 |
+| hollow-only (new where loc/nf<0.5, else old) | soft/topping | 73 | -31.6 | 42.5 | -6.4 | -27.6 |
+| hollow-only (new where loc/nf<0.5, else old) | stacked >=10% | 52 | -38.2 | 42.2 | -23.6 | -32.5 |
+| hollow-only (new where loc/nf<0.5, else old) | not stacked | 59 | -5.1 | 40.4 | +40.0 | -11.6 |
+| hollow-only (new where loc/nf<0.5, else old) | rigid, not stacked | 22 | +40.5 | 40.5 | +75.4 | +11.1 |
+| hollow-only (new where loc/nf<0.5, else old) | soft, not stacked | 37 | -21.4 | 40.3 | +19.0 | -22.1 |
+| old fill, dilation-corrected only (hollow stays hollow) | all | 111 | -45.8 | 53.5 | -29.9 | -43.8 |
+| old fill, dilation-corrected only (hollow stays hollow) | rigid | 38 | -15.8 | 47.2 | -12.3 | -38.2 |
+| old fill, dilation-corrected only (hollow stays hollow) | soft/topping | 73 | -53.2 | 54.5 | -39.0 | -45.8 |
+| old fill, dilation-corrected only (hollow stays hollow) | stacked >=10% | 52 | -55.7 | 57.6 | -51.9 | -56.0 |
+| old fill, dilation-corrected only (hollow stays hollow) | not stacked | 59 | -37.4 | 51.8 | -10.4 | -36.5 |
+| old fill, dilation-corrected only (hollow stays hollow) | rigid, not stacked | 22 | -3.9 | 43.8 | +9.9 | -26.3 |
+| old fill, dilation-corrected only (hollow stays hollow) | soft, not stacked | 37 | -47.8 | 53.5 | -22.5 | -41.3 |
+
+### raw (pm scale)
+| variant | group | n | median signed % | median APE % | mean signed % | total bias % |
+|---|---|---|---|---|---|---|
+| old fill (reported) | all | 111 | -39.8 | 49.9 | -16.2 | -24.3 |
+| old fill (reported) | rigid | 38 | -27.4 | 52.7 | +12.7 | -24.9 |
+| old fill (reported) | soft/topping | 73 | -40.8 | 47.3 | -31.3 | -24.1 |
+| old fill (reported) | stacked >=10% | 52 | -45.9 | 54.0 | -29.7 | -39.2 |
+| old fill (reported) | not stacked | 59 | -27.1 | 45.9 | -4.4 | -15.5 |
+| old fill (reported) | rigid, not stacked | 22 | -21.7 | 44.7 | +32.9 | -10.6 |
+| old fill (reported) | soft, not stacked | 37 | -34.6 | 45.9 | -26.6 | -17.7 |
+| first fill_voxels (div 100/64/40, raw count; provisional, +5-8% high) | all | 111 | -2.9 | 34.7 | +31.7 | +8.9 |
+| first fill_voxels (div 100/64/40, raw count; provisional, +5-8% high) | rigid | 38 | +3.9 | 40.9 | +79.3 | +8.3 |
+| first fill_voxels (div 100/64/40, raw count; provisional, +5-8% high) | soft/topping | 73 | -4.5 | 31.4 | +6.9 | +9.1 |
+| first fill_voxels (div 100/64/40, raw count; provisional, +5-8% high) | stacked >=10% | 52 | -19.4 | 34.1 | +12.4 | -9.8 |
+| first fill_voxels (div 100/64/40, raw count; provisional, +5-8% high) | not stacked | 59 | +6.3 | 34.7 | +48.8 | +20.0 |
+| first fill_voxels (div 100/64/40, raw count; provisional, +5-8% high) | rigid, not stacked | 22 | +6.5 | 32.5 | +108.2 | +22.7 |
+| first fill_voxels (div 100/64/40, raw count; provisional, +5-8% high) | soft, not stacked | 37 | +6.3 | 34.9 | +13.4 | +18.7 |
+| new fill_voxels | all | 111 | -20.5 | 38.4 | +1.6 | -8.9 |
+| new fill_voxels | rigid | 38 | -13.7 | 39.4 | +30.7 | -3.2 |
+| new fill_voxels | soft/topping | 73 | -24.2 | 38.4 | -13.6 | -11.0 |
+| new fill_voxels | stacked >=10% | 52 | -31.0 | 42.2 | -14.0 | -27.5 |
+| new fill_voxels | not stacked | 59 | -12.2 | 30.3 | +15.3 | +2.1 |
+| new fill_voxels | rigid, not stacked | 22 | -0.7 | 25.6 | +53.0 | +10.9 |
+| new fill_voxels | soft, not stacked | 37 | -14.5 | 33.7 | -7.1 | -2.0 |
+| hollow-only (new where loc/nf<0.5, else old) | all | 111 | -16.4 | 37.4 | +0.5 | -7.6 |
+| hollow-only (new where loc/nf<0.5, else old) | rigid | 38 | -12.7 | 39.4 | +27.7 | -1.6 |
+| hollow-only (new where loc/nf<0.5, else old) | soft/topping | 73 | -23.9 | 35.7 | -13.6 | -9.8 |
+| hollow-only (new where loc/nf<0.5, else old) | stacked >=10% | 52 | -31.2 | 40.2 | -16.2 | -27.9 |
+| hollow-only (new where loc/nf<0.5, else old) | not stacked | 59 | -8.7 | 28.7 | +15.2 | +4.5 |
+| hollow-only (new where loc/nf<0.5, else old) | rigid, not stacked | 22 | +0.9 | 30.6 | +49.8 | +12.9 |
+| hollow-only (new where loc/nf<0.5, else old) | soft, not stacked | 37 | -15.4 | 28.3 | -5.3 | +0.6 |
+| old fill, dilation-corrected only (hollow stays hollow) | all | 111 | -46.9 | 55.5 | -32.5 | -33.8 |
+| old fill, dilation-corrected only (hollow stays hollow) | rigid | 38 | -33.3 | 56.8 | -13.0 | -31.5 |
+| old fill, dilation-corrected only (hollow stays hollow) | soft/topping | 73 | -51.6 | 53.8 | -42.7 | -34.7 |
+| old fill, dilation-corrected only (hollow stays hollow) | stacked >=10% | 52 | -50.7 | 56.5 | -44.4 | -48.8 |
+| old fill, dilation-corrected only (hollow stays hollow) | not stacked | 59 | -41.1 | 53.8 | -22.1 | -24.9 |
+| old fill, dilation-corrected only (hollow stays hollow) | rigid, not stacked | 22 | -24.7 | 49.6 | +4.3 | -16.6 |
+| old fill, dilation-corrected only (hollow stays hollow) | soft, not stacked | 37 | -48.2 | 53.8 | -37.7 | -28.7 |
+
+### ext, GT extents (gt2)
+| variant | group | n | median signed % | median APE % | mean signed % | total bias % |
+|---|---|---|---|---|---|---|
+| old fill (reported) | all | 111 | -32.5 | 46.2 | -5.0 | -33.2 |
+| old fill (reported) | rigid | 38 | -10.5 | 45.6 | +16.7 | -28.4 |
+| old fill (reported) | soft/topping | 73 | -37.0 | 46.2 | -16.3 | -34.9 |
+| old fill (reported) | stacked >=10% | 52 | -37.4 | 48.0 | -28.6 | -43.1 |
+| old fill (reported) | not stacked | 59 | -21.6 | 43.5 | +15.8 | -27.2 |
+| old fill (reported) | rigid, not stacked | 22 | +8.9 | 42.5 | +41.9 | -17.7 |
+| old fill (reported) | soft, not stacked | 37 | -36.9 | 46.7 | +0.3 | -31.6 |
+| first fill_voxels (div 100/64/40, raw count; provisional, +5-8% high) | all | 111 | -3.8 | 29.0 | +55.8 | -2.2 |
+| first fill_voxels (div 100/64/40, raw count; provisional, +5-8% high) | rigid | 38 | +27.6 | 31.6 | +101.5 | +19.8 |
+| first fill_voxels (div 100/64/40, raw count; provisional, +5-8% high) | soft/topping | 73 | -12.5 | 29.0 | +32.1 | -10.2 |
+| first fill_voxels (div 100/64/40, raw count; provisional, +5-8% high) | stacked >=10% | 52 | -14.6 | 26.5 | +14.4 | -14.3 |
+| first fill_voxels (div 100/64/40, raw count; provisional, +5-8% high) | not stacked | 59 | +14.7 | 39.0 | +92.3 | +5.0 |
+| first fill_voxels (div 100/64/40, raw count; provisional, +5-8% high) | rigid, not stacked | 22 | +54.0 | 54.0 | +140.0 | +26.1 |
+| first fill_voxels (div 100/64/40, raw count; provisional, +5-8% high) | soft, not stacked | 37 | -2.9 | 34.8 | +64.0 | -4.8 |
+| new fill_voxels | all | 111 | -17.6 | 37.5 | +23.4 | -17.6 |
+| new fill_voxels | rigid | 38 | +9.0 | 30.6 | +53.2 | +7.0 |
+| new fill_voxels | soft/topping | 73 | -28.3 | 40.0 | +8.0 | -26.5 |
+| new fill_voxels | stacked >=10% | 52 | -28.0 | 34.9 | -10.2 | -28.8 |
+| new fill_voxels | not stacked | 59 | -1.8 | 40.5 | +53.1 | -10.9 |
+| new fill_voxels | rigid, not stacked | 22 | +36.1 | 36.1 | +84.0 | +13.7 |
+| new fill_voxels | soft, not stacked | 37 | -20.3 | 44.4 | +34.7 | -22.3 |
+| hollow-only (new where loc/nf<0.5, else old) | all | 111 | -16.4 | 36.1 | +23.1 | -15.7 |
+| hollow-only (new where loc/nf<0.5, else old) | rigid | 38 | +12.3 | 31.3 | +47.0 | +8.6 |
+| hollow-only (new where loc/nf<0.5, else old) | soft/topping | 73 | -23.7 | 36.9 | +10.7 | -24.5 |
+| hollow-only (new where loc/nf<0.5, else old) | stacked >=10% | 52 | -25.0 | 29.9 | -9.7 | -26.8 |
+| hollow-only (new where loc/nf<0.5, else old) | not stacked | 59 | +1.0 | 39.1 | +52.1 | -9.0 |
+| hollow-only (new where loc/nf<0.5, else old) | rigid, not stacked | 22 | +39.4 | 39.4 | +75.4 | +15.1 |
+| hollow-only (new where loc/nf<0.5, else old) | soft, not stacked | 37 | -20.6 | 39.1 | +38.2 | -20.2 |
+| old fill, dilation-corrected only (hollow stays hollow) | all | 111 | -41.0 | 49.6 | -22.2 | -41.3 |
+| old fill, dilation-corrected only (hollow stays hollow) | rigid | 38 | -16.9 | 42.0 | -8.5 | -35.7 |
+| old fill, dilation-corrected only (hollow stays hollow) | soft/topping | 73 | -45.8 | 51.5 | -29.4 | -43.3 |
+| old fill, dilation-corrected only (hollow stays hollow) | stacked >=10% | 52 | -45.2 | 48.7 | -41.7 | -51.7 |
+| old fill, dilation-corrected only (hollow stays hollow) | not stacked | 59 | -28.9 | 51.5 | -5.0 | -35.2 |
+| old fill, dilation-corrected only (hollow stays hollow) | rigid, not stacked | 22 | +2.4 | 42.0 | +11.6 | -24.1 |
+| old fill, dilation-corrected only (hollow stays hollow) | soft, not stacked | 37 | -44.9 | 51.9 | -15.0 | -40.3 |
+
+### pm scaled to GT hull
+| variant | group | n | median signed % | median APE % | mean signed % | total bias % |
+|---|---|---|---|---|---|---|
+| old fill (reported) | all | 111 | -0.1 | 27.5 | +11.5 | -12.0 |
+| old fill (reported) | rigid | 38 | +3.3 | 47.2 | +35.7 | -20.7 |
+| old fill (reported) | soft/topping | 73 | -1.9 | 23.1 | -1.1 | -8.9 |
+| old fill (reported) | stacked >=10% | 52 | +5.2 | 39.3 | +13.3 | -9.2 |
+| old fill (reported) | not stacked | 59 | -1.1 | 21.7 | +9.9 | -13.7 |
+| old fill (reported) | rigid, not stacked | 22 | +3.3 | 29.5 | +44.2 | -10.9 |
+| old fill (reported) | soft, not stacked | 37 | -3.6 | 19.2 | -10.5 | -15.0 |
+| first fill_voxels (div 100/64/40, raw count; provisional, +5-8% high) | all | 111 | +23.3 | 24.8 | +77.4 | +24.2 |
+| first fill_voxels (div 100/64/40, raw count; provisional, +5-8% high) | rigid | 38 | +19.6 | 19.6 | +132.4 | +22.8 |
+| first fill_voxels (div 100/64/40, raw count; provisional, +5-8% high) | soft/topping | 73 | +25.7 | 26.7 | +48.7 | +24.8 |
+| first fill_voxels (div 100/64/40, raw count; provisional, +5-8% high) | stacked >=10% | 52 | +30.3 | 30.3 | +83.2 | +37.4 |
+| first fill_voxels (div 100/64/40, raw count; provisional, +5-8% high) | not stacked | 59 | +19.0 | 19.4 | +72.2 | +16.4 |
+| first fill_voxels (div 100/64/40, raw count; provisional, +5-8% high) | rigid, not stacked | 22 | +15.5 | 15.5 | +137.5 | +19.1 |
+| first fill_voxels (div 100/64/40, raw count; provisional, +5-8% high) | soft, not stacked | 37 | +19.8 | 19.8 | +33.4 | +15.2 |
+| new fill_voxels | all | 111 | +4.5 | 11.9 | +36.3 | +2.7 |
+| new fill_voxels | rigid | 38 | +5.1 | 7.2 | +71.3 | +8.5 |
+| new fill_voxels | soft/topping | 73 | +4.2 | 14.5 | +18.0 | +0.6 |
+| new fill_voxels | stacked >=10% | 52 | +8.5 | 13.9 | +38.3 | +9.9 |
+| new fill_voxels | not stacked | 59 | +2.8 | 10.3 | +34.5 | -1.6 |
+| new fill_voxels | rigid, not stacked | 22 | +3.8 | 5.1 | +76.7 | +6.8 |
+| new fill_voxels | soft, not stacked | 37 | +1.7 | 14.7 | +9.4 | -5.4 |
+| hollow-only (new where loc/nf<0.5, else old) | all | 111 | +10.0 | 13.9 | +35.6 | +5.4 |
+| hollow-only (new where loc/nf<0.5, else old) | rigid | 38 | +9.4 | 10.2 | +64.1 | +9.7 |
+| hollow-only (new where loc/nf<0.5, else old) | soft/topping | 73 | +10.1 | 16.4 | +20.8 | +3.9 |
+| hollow-only (new where loc/nf<0.5, else old) | stacked >=10% | 52 | +13.5 | 21.7 | +38.3 | +11.6 |
+| hollow-only (new where loc/nf<0.5, else old) | not stacked | 59 | +6.4 | 11.2 | +33.2 | +1.7 |
+| hollow-only (new where loc/nf<0.5, else old) | rigid, not stacked | 22 | +6.3 | 6.3 | +67.0 | +8.2 |
+| hollow-only (new where loc/nf<0.5, else old) | soft, not stacked | 37 | +6.4 | 14.0 | +13.1 | -1.3 |
+| old fill, dilation-corrected only (hollow stays hollow) | all | 111 | -7.6 | 37.0 | -9.3 | -22.9 |
+| old fill, dilation-corrected only (hollow stays hollow) | rigid | 38 | -1.2 | 48.8 | +3.9 | -29.0 |
+| old fill, dilation-corrected only (hollow stays hollow) | soft/topping | 73 | -9.8 | 32.0 | -16.1 | -20.7 |
+| old fill, dilation-corrected only (hollow stays hollow) | stacked >=10% | 52 | -1.8 | 47.3 | -9.1 | -23.0 |
+| old fill, dilation-corrected only (hollow stays hollow) | not stacked | 59 | -9.8 | 28.9 | -9.5 | -22.8 |
+| old fill, dilation-corrected only (hollow stays hollow) | rigid, not stacked | 22 | -0.3 | 35.8 | +13.0 | -17.7 |
+| old fill, dilation-corrected only (hollow stays hollow) | soft, not stacked | 37 | -19.9 | 22.8 | -22.8 | -25.2 |
+
+### ext3, GT extents (gt3)
+| variant | group | n | median signed % | median APE % | mean signed % | total bias % |
+|---|---|---|---|---|---|---|
+| old fill (reported) | all | 111 | -38.1 | 47.2 | -21.7 | -38.7 |
+| old fill (reported) | rigid | 38 | -29.8 | 48.2 | -7.6 | -39.5 |
+| old fill (reported) | soft/topping | 73 | -41.3 | 47.2 | -29.1 | -38.4 |
+| old fill (reported) | stacked >=10% | 52 | -44.4 | 52.0 | -34.7 | -45.5 |
+| old fill (reported) | not stacked | 59 | -37.7 | 41.9 | -10.3 | -34.6 |
+| old fill (reported) | rigid, not stacked | 22 | -9.4 | 34.5 | +6.3 | -30.2 |
+| old fill (reported) | soft, not stacked | 37 | -39.5 | 47.2 | -20.2 | -36.6 |
+| first fill_voxels (div 100/64/40, raw count; provisional, +5-8% high) | all | 111 | -11.0 | 29.8 | +24.4 | -11.9 |
+| first fill_voxels (div 100/64/40, raw count; provisional, +5-8% high) | rigid | 38 | +6.7 | 32.1 | +58.8 | +0.4 |
+| first fill_voxels (div 100/64/40, raw count; provisional, +5-8% high) | soft/topping | 73 | -16.7 | 26.0 | +6.5 | -16.3 |
+| first fill_voxels (div 100/64/40, raw count; provisional, +5-8% high) | stacked >=10% | 52 | -18.1 | 25.7 | +2.8 | -20.0 |
+| first fill_voxels (div 100/64/40, raw count; provisional, +5-8% high) | not stacked | 59 | -1.0 | 30.4 | +43.6 | -7.0 |
+| first fill_voxels (div 100/64/40, raw count; provisional, +5-8% high) | rigid, not stacked | 22 | +24.3 | 29.2 | +79.5 | +7.1 |
+| first fill_voxels (div 100/64/40, raw count; provisional, +5-8% high) | soft, not stacked | 37 | -9.5 | 30.4 | +22.2 | -13.6 |
+| new fill_voxels | all | 111 | -23.2 | 36.8 | -1.5 | -25.6 |
+| new fill_voxels | rigid | 38 | -8.2 | 34.7 | +19.0 | -10.7 |
+| new fill_voxels | soft/topping | 73 | -28.7 | 38.5 | -12.2 | -30.9 |
+| new fill_voxels | stacked >=10% | 52 | -33.0 | 36.7 | -19.9 | -33.7 |
+| new fill_voxels | not stacked | 59 | -11.0 | 38.5 | +14.7 | -20.7 |
+| new fill_voxels | rigid, not stacked | 22 | +3.8 | 20.7 | +37.7 | -3.6 |
+| new fill_voxels | soft, not stacked | 37 | -27.4 | 41.6 | +1.0 | -28.7 |
+| hollow-only (new where loc/nf<0.5, else old) | all | 111 | -19.8 | 36.3 | -0.9 | -23.5 |
+| hollow-only (new where loc/nf<0.5, else old) | rigid | 38 | -4.7 | 32.9 | +17.0 | -8.9 |
+| hollow-only (new where loc/nf<0.5, else old) | soft/topping | 73 | -27.5 | 37.7 | -10.2 | -28.8 |
+| hollow-only (new where loc/nf<0.5, else old) | stacked >=10% | 52 | -29.1 | 33.8 | -18.8 | -32.5 |
+| hollow-only (new where loc/nf<0.5, else old) | not stacked | 59 | -8.6 | 37.7 | +14.9 | -18.2 |
+| hollow-only (new where loc/nf<0.5, else old) | rigid, not stacked | 22 | +12.3 | 21.9 | +33.1 | -1.8 |
+| hollow-only (new where loc/nf<0.5, else old) | soft, not stacked | 37 | -20.3 | 39.2 | +4.0 | -25.7 |
+| old fill, dilation-corrected only (hollow stays hollow) | all | 111 | -45.2 | 50.2 | -35.5 | -45.8 |
+| old fill, dilation-corrected only (hollow stays hollow) | rigid | 38 | -33.7 | 43.5 | -28.2 | -45.7 |
+| old fill, dilation-corrected only (hollow stays hollow) | soft/topping | 73 | -48.3 | 53.5 | -39.3 | -45.8 |
+| old fill, dilation-corrected only (hollow stays hollow) | stacked >=10% | 52 | -49.9 | 52.5 | -46.7 | -53.1 |
+| old fill, dilation-corrected only (hollow stays hollow) | not stacked | 59 | -44.4 | 48.9 | -25.6 | -41.4 |
+| old fill, dilation-corrected only (hollow stays hollow) | rigid, not stacked | 22 | -14.6 | 36.6 | -15.6 | -35.7 |
+| old fill, dilation-corrected only (hollow stays hollow) | soft, not stacked | 37 | -47.1 | 53.5 | -31.5 | -44.1 |
+
+real-scan meshes (sam3d_real_more pm): n=48, hollow (loc/nf<0.5) 2, median nf/loc 0.9682
+old fill (reported) median mesh solidity (item, scaled by fill ratio): 0.674 ; median box-fill ratio mesh/GT: 0.619
+new fill_voxels median mesh solidity (item, scaled by fill ratio): 0.757 ; median box-fill ratio mesh/GT: 0.749
+old per-view solid/hull median 0.696
+new per-view solid/hull median 0.795
+{'soft': (167, 802), 'rigid': (148, 448)}

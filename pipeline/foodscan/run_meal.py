@@ -66,7 +66,7 @@ def _run(scan_dir: Path, container: Path | None = None, masks_dir: Path | None =
         carve_margin_mm: float | None = None, pose_correct: bool = False,
         carve_shell_mm: float | None = None, carve_margin_cap_mm: float | None = None,
         carve_shell_taper_mm: float = 0.0, pose_refine: bool = False, pose_refine_kw: dict | None = None,
-        carve_view_stride: int = 2, carve_gate_centre: str = "all", carve_shell_model: bool = False,
+        carve_view_stride: int = 2, carve_gate_centre: str = "food", carve_shell_model: bool = False,
         carve_shell_model_scale: float = 1.0, amodal_fill: str | Path | None = None) -> dict:
     if mass_rule not in ("envelope", "legacy"):
         raise ValueError(f"mass_rule must be 'envelope' or 'legacy', got {mass_rule!r}")
@@ -410,8 +410,9 @@ def main() -> None:
                     help="opt-in: cap the carve margin at this value and drop the auto gate's upper sigma limit (default off)")
     ap.add_argument("--carve-all-views", action="store_true",
                     help="opt-in: carve with every valid frame (stride 1) instead of every 2nd one (the default)")
-    ap.add_argument("--carve-gate-centre", default="all", choices=["all", "food"],
-                    help="--volume auto azimuth gate centre: all (default, mean of every point above the table) or food (the labelled food points)")
+    ap.add_argument("--carve-gate-centre", default="food", choices=["all", "food"],
+                    help="--volume auto azimuth gate centre: food (default; the labelled food points) or all (the old behaviour: mean of every point above the "
+                         "table, which sits 10 cm off the food on real scan 20261017_212836). Identical volumes on MF3D / NV-3D (results/error_budget/CARVE_FIXES.md)")
     ap.add_argument("--carve-shell-model", action="store_true",
                     help="opt-in: replace the constant carve shell and its 4.5 mm switch by the derived hull-offset model (volume.carve_shell_model_ml)")
     ap.add_argument("--carve-shell-model-scale", type=float, default=1.0, help="multiplier on the model's correction (default 1 = no free constant)")

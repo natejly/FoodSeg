@@ -26,7 +26,44 @@ def rodrigues(w):
     return np.eye(3) + np.sin(th) * K + (1 - np.cos(th)) * K @ K
 
 
+def decompose(dst: Path, scans_d: Path, scans_dd: Path, part: str) -> None:
+    """Keep only one part of the REAL drift (scans_dd vs GT scans_d): D_i = T_drift T_gt^-1 = [R | t] in the world frame, R = R_tilt Ry(yaw) (world y up).
+    part: hxz (horizontal translation only), yaw (yaw only), vtilt (vertical translation + tilt/roll only), full (all, sanity)."""
+    for s in sorted((scans_d / "orbit").glob("*/gt.json")):
+        s, k = s.parent, s.parent.name
+        d = dst / "orbit" / k
+        d.mkdir(parents=True, exist_ok=True)
+        for n in ("rgb", "depth", "conf", "meta.json", "gt", "gt.json"):
+            if not (d / n).exists():
+                os.symlink((s / n).resolve(), d / n)
+        gt = [json.loads(l) for l in (s / "frames.jsonl").read_text().splitlines() if l.strip()]
+        dr = [json.loads(l) for l in (scans_dd / "orbit" / k / "frames.jsonl").read_text().splitlines() if l.strip()]
+        rows = []
+        for g, r in zip(gt, dr):
+            Tg, Td = np.array(g["transform"]), np.array(r["transform"])
+            D = Td @ np.linalg.inv(Tg)
+            R, t = D[:3, :3], D[:3, 3]
+            yaw = np.arctan2(R[0, 2] - R[2, 0], R[0, 0] + R[2, 2])             # rotation about world y (small-angle accurate)
+            Ry = np.array([[np.cos(yaw), 0, np.sin(yaw)], [0, 1, 0], [-np.sin(yaw), 0, np.cos(yaw)]])
+            Rt = R @ Ry.T
+            E = np.eye(4)
+            if part == "hxz":
+                E[:3, 3] = [t[0], 0, t[2]]
+            elif part == "yaw":
+                E[:3, :3] = Ry
+            elif part == "vtilt":
+                E[:3, :3], E[:3, 3] = Rt, [0, t[1], 0]
+            else:
+                E = D
+            r = dict(r); r["transform"] = (E @ Tg).tolist()
+            rows.append(r)
+        (d / "frames.jsonl").write_text("\n".join(json.dumps(r_) for r_ in rows) + "\n")
+
+
 def main() -> None:
+    if len(__import__("sys").argv) > 1 and __import__("sys").argv[1] == "decomp":
+        _, _, dst, scans_d, scans_dd, part = __import__("sys").argv
+        return decompose(Path(dst), Path(scans_d), Path(scans_dd), part)
     ap = argparse.ArgumentParser()
     ap.add_argument("src", type=Path)
     ap.add_argument("dst", type=Path)

@@ -12,7 +12,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 def test_defaults_unchanged():
     import foodscan.run_meal as rm
     p = inspect.signature(rm._run).parameters
-    assert (p["carve_view_stride"].default, p["carve_gate_centre"].default, p["carve_shell_model"].default) == (2, "all", False)
+    assert (p["carve_view_stride"].default, p["carve_gate_centre"].default, p["carve_shell_model"].default) == (2, "food", False)
 
 
 def test_hull_offset_limits():
@@ -57,9 +57,9 @@ def test_food_centred_gate():
         with tempfile.TemporaryDirectory() as d:
             render_scan(box, Path(d), "box", {}, "box", np.random.default_rng(0), rgb_w=320, depth_noise=0.002)
             scan = Path(d) / "orbit" / "box"
-            r0 = rm.run(scan, names=["box"], nutrition=False, poses="arkit", volume="auto")
-            assert not centres and "gate_centre" not in r0["support"]["carve"]      # default: run_meal does not re-gate
-            r1 = rm.run(scan, names=["box"], nutrition=False, poses="arkit", volume="auto", carve_gate_centre="food", carve_view_stride=1)
+            r0 = rm.run(scan, names=["box"], nutrition=False, poses="arkit", volume="auto", carve_gate_centre="all")
+            assert not centres and "gate_centre" not in r0["support"]["carve"]      # old behaviour: run_meal does not re-gate
+            r1 = rm.run(scan, names=["box"], nutrition=False, poses="arkit", volume="auto", carve_view_stride=1)    # defaults: food centre
     finally:
         rm.auto_carve = save
     assert len(centres) == 1 and r1["support"]["carve"]["gate_centre"] == "food"
