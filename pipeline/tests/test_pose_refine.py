@@ -3,6 +3,7 @@ import sys
 from pathlib import Path
 
 import numpy as np
+from scipy.ndimage import gaussian_filter
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from foodscan.pose_refine import pose_refine  # noqa: E402
@@ -22,7 +23,7 @@ def _ellipsoid_t(o, d, c, A):
     return np.where((disc > 0) & (t > 0), t, np.inf)
 
 
-def _scene_depth(T, rng, noise, with_mask=False):
+def _scene_depth(T, rng, noise, with_mask=False, corr=0.0):
     v, u = np.mgrid[0:H_, 0:W_]
     dc = np.stack([(u - K[0, 2]) / K[0, 0], (v - K[1, 2]) / K[1, 1], np.ones_like(u, float)], -1)
     d = dc @ T[:3, :3].T
@@ -36,6 +37,9 @@ def _scene_depth(T, rng, noise, with_mask=False):
     t = np.minimum(tp, to)
     z = t  # unit-z camera rays: t is the depth
     z = np.where(np.isfinite(z) & (z < 0.8), z + rng.normal(0, noise, z.shape), 0.0)
+    if corr:      # spatially correlated noise (3 px Gaussian-filtered field, std `corr`), drawn after the white noise: corr = 0 leaves the stream untouched
+        c = gaussian_filter(rng.normal(0, 1, z.shape), 3.0)
+        z = np.where(z > 0, z + corr * c / c.std(), 0.0)
     z = z.astype(np.float32)
     return (z, np.isfinite(to) & (to < tp)) if with_mask else z
 
@@ -64,10 +68,10 @@ def _cam(az, el=0.7, r=0.32):
     return T
 
 
-def make_scan(seed=0, drift_mm=12.0, n=24, noise=0.0028):
+def make_scan(seed=0, drift_mm=12.0, n=24, noise=0.0028, corr=0.0):
     rng = np.random.default_rng(seed)
     Tg = [_cam(2 * np.pi * i / n) for i in range(n)]
-    dm = [_scene_depth(Tg[i], rng, noise, True) for i in range(n)]
+    dm = [_scene_depth(Tg[i], rng, noise, True, corr) for i in range(n)]
     frames_gt = [_F(i, Tg[i], dm[i][0]) for i in range(n)]
     if drift_mm > 0:
         s = drift_mm / 12.0
@@ -220,9 +224,43 @@ def test_opt_in_approximations_still_recover_drift():
     assert info["mode"] == "refine" and e1.mean() < 0.65 * e0.mean(), (e0.mean(), e1.mean())      # poses differ from the exact solver by mm (gauge); the accuracy does not
 
 
+# --- noise robustness (2026-11-11): constants scale with the scan's own measured depth noise --------------------------------------------------------
+def test_view_noise_measures_white_and_correlated_noise():
+    from foodscan.pose_refine import view_noise
+    for noise, corr in ((0.0028, 0.0), (0.0028, 0.004), (0.002, 0.0)):
+        _, scan = make_scan(0, 0.0, n=4, noise=noise, corr=corr)
+        f = scan.frames[0]
+        got = view_noise(f.masked_depth(), f.K_depth)
+        true = float(np.hypot(noise, corr))
+        assert abs(got - true) < 0.2 * true, (noise, corr, got)      # depth units: the viewing angle of the table does not matter
+
+
+def test_noise_adapt_inert_at_or_below_reference_noise():
+    _, scan = make_scan(0, 12.0, n=12, noise=0.002)
+    a, ia = pose_refine(scan, masks=scan.masks, **OBJ_KW)
+    b, ib = pose_refine(scan, masks=scan.masks, noise_adapt=True, **OBJ_KW)
+    assert ib["rho"] == 1.0 and ia["mode"] == ib["mode"]      # sigma_hat < SIGMA_REF: every constant stays what it was
+    assert all(np.array_equal(a[k], b[k]) for k in a)
+
+
+def test_noise_adapt_beats_fixed_weights_on_correlated_noise():
+    # 2.8 mm white + 4 mm spatially correlated noise (total ~4.9 mm, the realistic LiDAR case): the fixed-weight solver fits the noise
+    # and ends no better than the drifted poses; with constants scaled by the measured noise it recovers the drift.
+    Tg, scan = make_scan(0, 24.0, n=12, noise=0.0028, corr=0.004)
+    e0, _ = pose_err([f.T_cw for f in scan.frames], Tg)
+    fixed, i0 = pose_refine(scan, masks=scan.masks, **OBJ_KW)
+    adapt, i1 = pose_refine(scan, masks=scan.masks, noise_adapt=True, sil_pow=2.0, **OBJ_KW)
+    ef, _ = pose_err([fixed[f.index] for f in scan.frames], Tg)
+    ea, _ = pose_err([adapt[f.index] for f in scan.frames], Tg)
+    print(i1["sigma_hat_mm"], i1["rho"], e0.mean(), ef.mean(), ea.mean())
+    assert i1["mode"] == "refine" and i1["rho"] > 1.5
+    assert ea.mean() < 0.75 * ef.mean() and ea.mean() < 0.8 * e0.mean(), (e0.mean(), ef.mean(), ea.mean())
+
+
 if __name__ == "__main__":
     for t in (test_refine_recovers_drift, test_noop_on_correct_poses, test_refusal_returns_original_poses_exactly, test_silhouette_residual_and_gradient,
               test_silhouette_refine_with_object_rule, test_object_rule_refuses_correct_poses, test_deterministic, test_regression_pins_refined_poses, test_workers_do_not_change_results,
-              test_refused_scan_skips_final_fit_but_force_runs_it, test_opt_in_approximations_still_recover_drift):
+              test_refused_scan_skips_final_fit_but_force_runs_it, test_opt_in_approximations_still_recover_drift, test_view_noise_measures_white_and_correlated_noise, test_noise_adapt_inert_at_or_below_reference_noise,
+              test_noise_adapt_beats_fixed_weights_on_correlated_noise):
         t()
     print("ok")

@@ -287,3 +287,27 @@ Refine time of a drifted benchmark scan, cluster, 1 thread: exact 39 s, warm_fin
 Exact changes give ~1.1-1.4x on accepted scans and 2.3-2.8x on refused (clean) scans. The 20-30 s per real scan target is reachable only with the approximate options, which are not safe as defaults.
 About 75% of the remaining time is `cKDTree.query`, which cannot be made cheaper exactly; more exact gain needs a different neighbour structure.
 Tests: `tests/test_pose_refine.py` has 11 tests incl. a golden-pose regression (`test_regression_pins_refined_poses`); full suite 276 passed / 22 skipped, twice.
+
+
+# 2026-11-11 Noise robustness (DEV EVIDENCE ONLY; the one-shot held-out evaluation was NOT run)
+
+Status: code is opt-in (`noise_adapt=True`; defaults unchanged, pinned regression test unchanged). The cluster connection (Duo master) dropped after the dev work, so the frozen one-shot evaluation was not submitted; `scripts/bouchet/noise_final_submit.sh` launches it. Cluster dir `$PROJ/resume_noise/` (code = frozen HEAD baseline, code_x = new solver); fresh sets already built (job 33007571; drift salt 7001, noise salt 8001).
+
+## Diagnosis (dev: NV-3D 58, MF3D 62; baseline = HEAD default; pose error relative to scan mean, median / p90 after refinement)
+| set | accepted | vertical mm | horizontal mm | rotation deg | breathing mm (median radial) |
+|---|---|---|---|---|---|
+| NV 2 mm + drift | 95 % | 0.20 / 0.37 | 1.29 / 3.20 | 0.35 / 0.60 | -0.06 |
+| NV 5 mm + drift | 86 % | 0.27 / 1.26 | 2.45 / 4.55 | 0.37 / 0.80 | +1.25 |
+| MF 2 mm + drift | 100 % | 0.11 / 0.17 | 0.60 / 1.76 | 0.34 / 0.58 | -0.21 |
+| MF 5 mm + drift | 84 % | 0.30 / 1.03 | 2.69 / 3.67 | 0.34 / 0.57 | +1.85 |
+Findings: (1) rotation is unaffected; horizontal degrades 2-4x, and a +1.3..1.9 mm radial shrink ("breathing") appears. Cause: the silhouette hinge is one-sided with a fixed 1.5 mm tolerance; noisy food points protrude outside other views' masks, so the fit shrinks the object (depth-only fit, w_sil=0, breathes -1.3 the other way). (2) Acceptance refuses good refinements: forced refinement gives vertical p90 0.35 at 5 mm, the 14-16 % refused scans keep full drift; relative gains shrink with the noise floor (gain_food median 0.22 vs 0.37-0.49). Null (no-drift) gains reach 0.043 (5 mm), 0.008 (2 mm). (3) Carve: the same pose set hurts MORE at 2 mm depth (5 mm-refined poses on 2 mm depth: NV 17.2 %, MF 12.7 %) than at 5 mm (8.6 / 7.5 %); GT poses 2.2 / 5.0. So the 5 mm loss is pose error, not carve sensitivity. Injected smooth pose error (RMS 1/2/4 mm, GT poses) gives NV 3.8 / 7.8 / 16.5 % at 2 mm and 3.8 / 6.1 / 10.2 % at 5 mm.
+Weighting alone (rho scaling of gates, kernel, sig_d, planarity) did not change horizontal error (2.53 vs 2.45); a stronger silhouette weight made it worse (3.2-3.4) until the hinge was de-biased; a tighter temporal prior (sig_step 2.5 / 1.5 mm) gave 2.23 / 2.20 vs 2.25 (negligible); the paired-t acceptance statistic was tried and dropped (nulls reach t 3.7, drifted scans as low as 0.5).
+
+## Method (pose_refine.py, `noise_adapt=True`)
+sigma_hat = median over views of the plane-fit residual of the view's own depth (`view_noise`, depth units, pose free); rho = max(1, sigma_hat / SIGMA_REF=2.8 mm). Scaled by rho: gates, Cauchy scale, sig_d, planarity gate, object height, metric truncation/radius; hinge tolerance x rho^2 (exponent chosen on dev among 1, 2, 3 by breathing: 5 mm NV/MF +1.25/+1.85 (1: -0.1/+1.3 residual), 2: -0.11/+0.22, 3: -1.7/-1.5); food-gain accept threshold / rho; silhouette check = RMS rise <= 10 % of tolerance. sigma_hat <= 2.8 mm leaves every number unchanged. SIGMA_REF is the design noise of the old constants (NV-3D measures 2.80 mm, MF3D 2.01 mm).
+
+## Dev results with the new setting (g0)
+Pose, 5 mm + drift: NV accepted 93 %, vertical 0.23 / 0.32, horizontal 2.23 / 3.37, breathing -0.39; MF 92 %, 0.23 / 0.30, 1.86 / 2.65, +0.14. 2 mm sets: MF identical, NV accepted 98 %. Nulls (240 scans, 2 and 5 mm): 0 % accepted. Volume via transplant (new poses on 5 mm depth, no-refine carve; dev, paired): NV median APE 4.49 (bias +0.09) vs baseline refined poses 8.59 (-7.49) and GT poses 5.02; MF 3.86 vs 7.73 and 5.07. The full-pipeline g0 runs (jobs 33009xxx, out/dev/*/g0) finished on the cluster but were not pulled. Test fixture (correlated noise): fixed solver 3.4 -> 3.5 mm, noise_adapt 3.4 -> 2.1 mm.
+
+## Not done
+One-shot held-out table (NV test 41, MF held-out 63, fresh seeds, CIs vs default and vs bound), real scans, runtime comparison (refine 12-43 s per scan, same order as baseline), default switch. Remaining gap: horizontal 1.9-2.2 mm at 5 mm vs 0.6-1.3 at 2 mm, apparently noise-limited (scales with sigma).

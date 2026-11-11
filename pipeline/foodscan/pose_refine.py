@@ -22,6 +22,13 @@ Runtime (2026-11-11, results/nv3d/e2e/POSE_REFINE.md "Runtime"): the solver is n
 original but batches queries per target tree, skips the final fit when the held-out gains already refuse, merges the acceptance residual passes and
 splits each query over `workers` threads (default 2). solve_stride / reuse_corr / warm_final / iters_per_gate / step_tol / fit_kw are OPT-IN
 approximations (3-5x faster) that change volumes by more than the +-0.1 pp bar, so none is a default.
+
+Noise robustness (2026-11-11, results/nv3d/e2e/POSE_REFINE.md "Noise robustness"; OPT-IN, noise_adapt=True): the millimetre constants were set for ~2.8 mm
+depth noise. noise_adapt measures the scan's own per-ray depth noise sigma_hat (view_noise: per-view plane-fit residual in camera frame, no pose needed,
+sees correlated noise) and scales them by rho = max(1, sigma_hat / SIGMA_REF): correspondence gates, robust-kernel scale, residual weight (sig_d), planarity
+gate, object height, held-out metric truncation, and the silhouette hinge tolerance (tol_sil * rho**sil_pow, sil_pow 2: the one-sided hinge on noisy points
+otherwise shrinks the object, +1.3..1.9 mm breathing at 5 mm noise); the accept thresholds on food gain are divided by rho and the silhouette check becomes an
+absolute slack (10 % of the tolerance). rho == 1 (sigma_hat <= 2.8 mm) leaves every number as it was.
 """
 from __future__ import annotations
 
@@ -46,7 +53,7 @@ def _rodrigues(w: np.ndarray) -> np.ndarray:
     return np.eye(3) + np.sin(th) * K + (1 - np.cos(th)) * K @ K
 
 
-def _depth_points(depth: np.ndarray, K: np.ndarray, stride: int = 4, win: int = 9, max_planarity: float = 0.08, raw: bool = False):
+def _depth_points(depth: np.ndarray, K: np.ndarray, stride: int = 4, win: int = 9, max_planarity: float = 0.08, raw: bool = False, thick: float = 0.0045):
     """Camera-frame (OpenCV) denoised points + normals on a stride grid. Window mean position, smallest-eigenvector normal,
     rejected where the window is not a clean plane patch (depth edge, hole, curvature)."""
     h, w = depth.shape
@@ -70,8 +77,56 @@ def _depth_points(depth: np.ndarray, K: np.ndarray, stride: int = 4, win: int = 
     n = vec[..., 0]
     n = n * np.where((n * mu).sum(1) > 0, -1.0, 1.0)[:, None]                        # facing the camera
     good = lam[:, 0] < max_planarity * np.maximum(lam[:, 2], 1e-12)                  # smallest eigenvalue small vs the largest
-    good &= lam[:, 0] < (0.0045 ** 2)                                           # thickness std below 4.5 mm (noise alone is ~2.8 mm)
+    good &= lam[:, 0] < (thick ** 2)                                            # thickness std below 4.5 mm (noise alone is ~2.8 mm); `thick` scales with the noise (noise_adapt)
     return mu[good], n[good]
+
+
+ADAPT_PARTS = ("gates", "kernel", "weight", "thick", "metrics", "sil", "accept")      # what noise_adapt=True scales with rho (see refine_arrays)
+SIGMA_REF = 0.0028      # m: the depth noise the fixed millimetre constants of this solver were designed for (pixel noise of the NV-3D / MF3D renders, see POSE_REFINE.md)
+
+
+def view_noise(depth: np.ndarray, K: np.ndarray, stride: int = 4, tol: float = 0.015, iters: int = 80, min_inliers: int = 500):
+    """Per-ray depth noise (m) of ONE view, measured in the camera frame without any pose: robust spread (1.4826 x MAD about zero) of the signed distance of
+    the depth points to the view's dominant plane (the table; RANSAC, tol 15 mm, deterministic generator). Unlike the carve's table-residual sigma_hat
+    it contains no pose drift, and unlike a local patch thickness it sees spatially correlated noise too (residuals are converted to depth units, so
+    the viewing angle does not matter). None if no plane with `min_inliers` points."""
+    h, w = depth.shape
+    v, u = np.mgrid[0:h:stride, 0:w:stride]
+    z = depth[::stride, ::stride]
+    ok = z > 0
+    P = np.stack([(u - K[0, 2]) / K[0, 0] * z, (v - K[1, 2]) / K[1, 1] * z, z], -1)[ok]
+    ray = P / P[:, 2:3]      # (x/z, y/z, 1): d(plane distance) / d(depth) = n . ray, so a depth error e shows up as e * (n . ray) on the plane
+    if len(P) < min_inliers:
+        return None
+    rng = np.random.default_rng(0)
+    best, bn = None, 0
+    for _ in range(iters):
+        q = P[rng.choice(len(P), 3, replace=False)]
+        n = np.cross(q[1] - q[0], q[2] - q[0])
+        nn = np.linalg.norm(n)
+        if nn < 1e-12:
+            continue
+        n = n / nn
+        m = int((np.abs((P - q[0]) @ n) < tol).sum())
+        if m > bn:
+            best, bn = (n, q[0]), m
+    if best is None or bn < min_inliers:
+        return None
+    n, p0 = best
+    inl = P[np.abs((P - p0) @ n) < tol]
+    c = inl.mean(0)
+    n = np.linalg.svd(inl - c, full_matrices=False)[2][2]
+    sl = ray @ n
+    r = ((P - c) @ n)[np.abs(sl) > 0.25] / sl[np.abs(sl) > 0.25]        # residual in depth units, near-grazing rays dropped
+    r = r[np.abs(r) < tol]
+    return float(1.4826 * np.median(np.abs(r))) if len(r) >= min_inliers else None
+
+
+def scan_noise(frames, max_depth: float = 0.8, min_conf: int = 1):
+    """Median per-view noise (m) over the frames, or None."""
+    s = [view_noise(f.masked_depth(min_conf=min_conf, max_depth=max_depth), f.K_depth) for f in frames]
+    s = [x for x in s if x is not None]
+    return float(np.median(s)) if s else None
 
 
 def food_masks(masks_dir, frames) -> dict:
@@ -101,11 +156,11 @@ def _project(pc, km):
     return km[0] * pc[:, 0] / z + km[2], km[1] * pc[:, 1] / z + km[3], z
 
 
-def _prepare(frames, plane, stride: int, max_depth: float, min_conf: int, win: int = 9, raw: bool = False, masks: dict | None = None):
+def _prepare(frames, plane, stride: int, max_depth: float, min_conf: int, win: int = 9, raw: bool = False, masks: dict | None = None, thick: float = 0.0045):
     views = []
     for f in frames:
         d = f.masked_depth(min_conf=min_conf, max_depth=max_depth)
-        p, n = _depth_points(d, f.K_depth, stride, win, raw=raw)
+        p, n = _depth_points(d, f.K_depth, stride, win, raw=raw, thick=thick)
         v = dict(p=p, n=n, T=np.array(f.T_cw, float))
         if masks is not None and f.index in masks:
             mv = _mask_view(f, masks[f.index])
@@ -368,7 +423,7 @@ def refine_arrays(views, P0, plane_n, plane_d, c0, holdout=0.25, key=0, min_gain
                   gates=(0.02, 0.012, 0.008, 0.006), w_obj=3.0, sig_d=0.004, huber=0.004, sig_step=(0.004, 0.4), sig_abs=(0.03, 3.0),
                   obj_h=0.004, force=False, w_sil=0.0, sig_sil=0.0015, tol_sil=0.0015, huber_sil=0.003, rule="depth",
                   min_gain_sil=0.0, min_gain_food=0.10, min_gain_all=0.03, sig_abs_h=None, workers=2,
-                  solve_stride=1, iters_per_gate=3, step_tol=2e-5, reuse_corr=False, fit_kw=None, warm_final=0):
+                  solve_stride=1, iters_per_gate=3, step_tol=2e-5, reuse_corr=False, fit_kw=None, warm_final=0, rho=1.0, adapt=ADAPT_PARTS, sil_pow=2.0, sil_slack=0.1):
     """Core on prepared views (dicts with camera-frame p, n, optionally food / sil from masks) and initial camera-to-world poses.
     w_sil > 0 adds the silhouette term to the solver. rule "depth" = the original accept rule (whole-cloud residual gain >= min_gain);
     rule "object" (needs masks) = held-out OBJECT-region checks only: food-point depth residual gain >= min_gain_food and silhouette
@@ -378,12 +433,17 @@ def refine_arrays(views, P0, plane_n, plane_d, c0, holdout=0.25, key=0, min_gain
     Opt-in approximations (defaults = the exact original solver; the acceptance metrics always use every point): solve_stride (use every s-th point of
     each view inside the solvers), iters_per_gate / step_tol / reuse_corr (see _solve), fit_kw (dict overriding solve_stride / iters_per_gate /
     step_tol / reuse_corr for the held-out solve only), warm_final = m > 0 (the final solve continues from the held-out solution over the last m gates)."""
+    ro = {k: (rho if k in adapt else 1.0) for k in ADAPT_PARTS}      # rho = max(1, sigma_hat / SIGMA_REF): every millimetre constant that guards against noise scales with the measured noise
+    gates = tuple(g * ro["gates"] for g in gates)
+    sig_d, huber, obj_h = sig_d * ro["weight"], huber * ro["kernel"], obj_h * ro["metrics"]
+    min_gain_food, min_gain = min_gain_food / ro["accept"], min_gain / ro["accept"]      # a noise floor shrinks every relative residual gain (about 1 / rho^2 for a fixed pose error)
+    tol_sil, huber_sil = tol_sil * ro["sil"] ** sil_pow, huber_sil * ro["sil"] ** sil_pow
     n = len(views)
     allp = _pairs(n)
     hold = [p for p in allp if _fold(p[0], p[1], key, holdout)]
     hs = set(hold)
     fit = [p for p in allp if p not in hs]
-    info = dict(n_views=n, n_pairs=len(allp), n_hold=len(hold))
+    info = dict(n_views=n, n_pairs=len(allp), n_hold=len(hold), rho=rho)
     if n < 4 or len(hold) < 3:
         info.update(mode="none", reason="too few views")
         return P0, info
@@ -399,11 +459,11 @@ def refine_arrays(views, P0, plane_n, plane_d, c0, holdout=0.25, key=0, min_gain
     tm["fit_solve_s"] = time.perf_counter() - t_; t_ = time.perf_counter()
     W0, Wf = _world(views, P0), _world(views, Pf)
     if has_m:      # one nearest-neighbour pass gives both the table/height-based and the food-based residuals
-        m0, f0 = _residual_metrics(W0, hold, plane_n, plane_d, obj_h=obj_h, food=flags, workers=workers)
-        m1, f1 = _residual_metrics(Wf, hold, plane_n, plane_d, obj_h=obj_h, food=flags, workers=workers)
+        m0, f0 = _residual_metrics(W0, hold, plane_n, plane_d, trunc=0.008 * ro["metrics"], radius=0.012 * ro["metrics"], obj_h=obj_h, food=flags, workers=workers)
+        m1, f1 = _residual_metrics(Wf, hold, plane_n, plane_d, trunc=0.008 * ro["metrics"], radius=0.012 * ro["metrics"], obj_h=obj_h, food=flags, workers=workers)
     else:
-        m0 = _residual_metrics(W0, hold, plane_n, plane_d, obj_h=obj_h, workers=workers)
-        m1 = _residual_metrics(Wf, hold, plane_n, plane_d, obj_h=obj_h, workers=workers)
+        m0 = _residual_metrics(W0, hold, plane_n, plane_d, trunc=0.008 * ro["metrics"], radius=0.012 * ro["metrics"], obj_h=obj_h, workers=workers)
+        m1 = _residual_metrics(Wf, hold, plane_n, plane_d, trunc=0.008 * ro["metrics"], radius=0.012 * ro["metrics"], obj_h=obj_h, workers=workers)
     gain_all = 1 - m1[0] / max(m0[0], 1e-9)
     gain_obj = 1 - m1[1] / max(m0[1], 1e-9) if m0[2] > 200 else gain_all
     info.update(hold_rms0_mm=1e3 * m0[0], hold_rms1_mm=1e3 * m1[0], hold_obj_rms0_mm=1e3 * m0[1], hold_obj_rms1_mm=1e3 * m1[1],
@@ -416,7 +476,10 @@ def refine_arrays(views, P0, plane_n, plane_d, c0, holdout=0.25, key=0, min_gain
         info.update(hold_food_rms0_mm=1e3 * f0[1], hold_food_rms1_mm=1e3 * f1[1], n_food_hold=f0[2], gain_food=gain_food,
                     hold_sil_rms0_mm=1e3 * s0[0], hold_sil_rms1_mm=1e3 * s1[0], sil_viol0=s0[1], sil_viol1=s1[1], gain_sil=gain_sil)
     if rule == "object" and has_m and gain_food is not None and gain_sil is not None:
-        gain_ok = gain_all >= min_gain_all and gain_food >= min_gain_food and gain_sil >= min_gain_sil
+        # noise-aware silhouette check: the hinge tolerance grows with the noise, so the residual is a small difference of near-zero numbers and its RATIO
+        # is not meaningful; require instead that it does not rise by more than 10 % of the tolerance (an absolute, scale-aware slack)
+        sil_ok = (s1[0] - s0[0] <= sil_slack * tol_sil) if "accept" in adapt else gain_sil >= min_gain_sil
+        gain_ok = gain_all >= min_gain_all and gain_food >= min_gain_food and sil_ok
     else:
         gain_ok = gain_all >= min_gain and gain_obj >= 0.0
     tm["check_s"] = time.perf_counter() - t_
@@ -444,7 +507,8 @@ def refine_arrays(views, P0, plane_n, plane_d, c0, holdout=0.25, key=0, min_gain
     return P0, info
 
 
-def pose_refine(scan, max_views: int = 36, up_hint=(0.0, 1.0, 0.0), stride: int = 4, win: int = 9, raw: bool = False, max_depth: float = 0.8, min_conf: int = 1, stages=None, masks: dict | None = None, **kw):
+def pose_refine(scan, max_views: int = 36, up_hint=(0.0, 1.0, 0.0), stride: int = 4, win: int = 9, raw: bool = False, max_depth: float = 0.8, min_conf: int = 1, stages=None, masks: dict | None = None,
+                noise_adapt: bool = False, sigma_ref: float = SIGMA_REF, **kw):
     """Scan-level wrapper: evenly subsample to `max_views` frames, refine, propagate the world-frame delta of the nearest subset view to the
     rest. Returns ({frame.index: T_cw}, info)."""
     t0 = time.time()
@@ -454,7 +518,11 @@ def pose_refine(scan, max_views: int = 36, up_hint=(0.0, 1.0, 0.0), stride: int 
     step = max(1, -(-nfr // max_views))
     sel = list(range(0, nfr, step))
     up = np.asarray(up_hint, float)
-    views = _prepare([frames[i] for i in sel], None, stride, max_depth, min_conf, win, raw, masks)
+    sig = scan_noise([frames[i] for i in sel], max_depth, min_conf)
+    parts = ADAPT_PARTS if noise_adapt is True else tuple(noise_adapt.split(",")) if isinstance(noise_adapt, str) and noise_adapt else ()
+    rho = max(1.0, sig / sigma_ref) if (parts and sig is not None) else 1.0
+    thick = 0.0045 * (rho if "thick" in parts else 1.0)
+    views = _prepare([frames[i] for i in sel], None, stride, max_depth, min_conf, win, raw, masks, thick=thick)
     P0 = [orig[frames[i].index] for i in sel]
     W = _world(views, P0)
     pool = np.concatenate([w[0] for w in W])
@@ -467,11 +535,12 @@ def pose_refine(scan, max_views: int = 36, up_hint=(0.0, 1.0, 0.0), stride: int 
     ob = pool[hgt > 0.004]
     c0 = ob.mean(0) if len(ob) > 200 else pool.mean(0)
     key = zlib.crc32(str(nfr).encode())
-    Q, info = refine_arrays(views, P0, nrm, d, c0, key=key, **kw)
+    Q, info = refine_arrays(views, P0, nrm, d, c0, key=key, rho=rho, adapt=parts, **kw)
+    info.update(sigma_hat_mm=None if sig is None else 1e3 * sig)
     for st in (stages or []):      # optional further passes (e.g. finer points) from the previous result; each has its own self-check
         st = dict(st)
-        v2 = _prepare([frames[i] for i in sel], None, st.pop("stride", stride), max_depth, min_conf, st.pop("win", win), st.pop("raw", raw), masks)
-        Q2, i2 = refine_arrays(v2, Q, nrm, d, c0, key=key, **st)
+        v2 = _prepare([frames[i] for i in sel], None, st.pop("stride", stride), max_depth, min_conf, st.pop("win", win), st.pop("raw", raw), masks, thick=thick)
+        Q2, i2 = refine_arrays(v2, Q, nrm, d, c0, key=key, rho=rho, adapt=parts, **st)
         info.setdefault("stages", []).append(i2)
         if i2["mode"] == "refine":
             Q, info["mode"] = Q2, "refine"
