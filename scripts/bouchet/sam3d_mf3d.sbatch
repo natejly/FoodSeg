@@ -31,7 +31,7 @@ gpu)
 autoshell)   # re-run run_meal --volume auto A with the working-tree foodscan (CODE=$P/pipeline_auto_shell, rsynced without --delete)
   CODE=${CODE_AUTO:-$P/pipeline_auto_shell}; module load miniconda; source activate $P/envs/thesis
   cd $CODE/pipeline; export OMP_NUM_THREADS=2 MKL_NUM_THREADS=2 PYTHONPATH=$CODE/pipeline
-  python -u -m eval.mf3d_e2e_run $D/e2e_scans $P/results/metafood3d/e2e/runs/sam3d_mf3d_v1/auto_shell/raw A --volume auto --view-root $D/e2e_scans_integrated/Aauto_shell --shard $SH --nshards $NS --variants ${VARIANTS:-orbit,top1} ;;
+  python -u -m eval.mf3d_e2e_run $D/e2e_scans $P/results/metafood3d/e2e/runs/sam3d_mf3d_v1/auto_shell/raw A --no-pose-refine --no-support-local --dish-surface off --fuse-stride 2 --fuse-min-conf 2 --volume auto --view-root $D/e2e_scans_integrated/Aauto_shell --shard $SH --nshards $NS --variants ${VARIANTS:-orbit,top1} ;;
 gt)           # GT mesh surface + hidden points (streams the 11 GB tar once; needs open3d + openpyxl: thesis env)
   cd $CODE/pipeline; PYTHONPATH=$CODE/pipeline:$D/preview/pylib $P/envs/thesis/bin/python -u -m eval.mf3d_sam3d_gt $D/3D_Mesh.tar.gz $D/complete_dataset_nutrition_v2.xlsx $KEYS $D/e2e_scans/orbit $ROOT/gt ;;
 eval)

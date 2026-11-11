@@ -32,6 +32,10 @@ HALO_THR = 0.003
 # Support sanity limits (fallback to the global plane, status says why): enough ring pixels from enough views; a flat plate floor /
 # towel lifts <= 25 mm (physical: dinner plate well depth); ring spread (1.4826 MAD) <= 4 mm = depth noise + inter-view pose jitter.
 MIN_RING_PTS, MIN_RING_VIEWS, MAX_DZ, MAX_SPREAD = 300, 5, 0.025, 0.004
+# The lift is one number measured by every view, so the views must agree on it: robust SD (1.4826 MAD) of the per-view median ring height
+# <= 1 mm (the lift accuracy the volume needs: 3-7 mL per mm on the real items). Clean scans 0.04-0.1 mm, real refined poses ~0.5 mm, drifted
+# un-refined 1.3-8.6 mm (results of devA, NV-3D drifted dev). A lift is applied only if it exceeds LIFT_Z standard errors of that between-view scatter.
+MAX_VIEW_SD, LIFT_Z, MIN_VIEW_PTS = 0.001, 2.0, 30
 ASSIGN_RADIUS = 0.025                                # ring pixel belongs to the item whose labelled cloud point is nearest, within this (m)
 HALO_FIELD_RADIUS = 0.025                            # halo_fix: local support = median ring height within this plan radius
 
@@ -102,13 +106,15 @@ def _robust_height(uv, h, centre, fit):
     return a, float(1.4826 * np.median(np.abs(h - a))), 0.0
 
 
-def item_support(ring: dict, sel: np.ndarray, item_pts: np.ndarray, plane, fit: str = "plane", sigma: float | None = None) -> tuple[float, dict]:
+def item_support(ring: dict, sel: np.ndarray, item_pts: np.ndarray, plane, fit: str = "plane") -> tuple[float, dict]:
     """(dz, info): lift (m, >= 0) of the support under one item above the global `plane`; dz = 0 with status 'fallback:<why>' when the ring is thin or
     inconsistent. Ring pixels `sel` (bool over `ring`) are the item's. 'plane' fits a tilt-tolerant plane to them and evaluates it at the
     centroid of the item's plan-view footprint (the ring surrounds the item, so this is an interpolation); it falls back to the median
     ('const') when the ring does not surround the item (< 6 azimuth sectors with >= 2 % of the points) or the fitted tilt exceeds 0.2.
-    The result is a FLAT support (offset along the table normal). info has both estimates for comparison. The spread limit is
-    max(MAX_SPREAD, 2 x `sigma`), sigma = the scan's own table depth noise (volume.depth_noise_sigma; it includes pose drift)."""
+    The result is a FLAT support (offset along the table normal). info has both estimates for comparison.
+    Consistency (all fall back to dz = 0): ring spread <= MAX_SPREAD (fixed: it must NOT scale with the scan's drift-inclusive depth noise, which
+    widened the limit exactly where the ring is a smear of inconsistent views), and the views agree on the support height (view_sd <= MAX_VIEW_SD).
+    A lift below LIFT_Z standard errors of the between-view scatter (se = view_sd / sqrt(views)) is noise and is not applied (status stays 'ok', dz 0)."""
     n, nv = int(sel.sum()), int(len(np.unique(ring["view"][sel]))) if sel.any() else 0
     info = {"n_ring": n, "n_views": nv, "status": "ok"}
     if n < MIN_RING_PTS or nv < MIN_RING_VIEWS:
@@ -121,12 +127,19 @@ def item_support(ring: dict, sel: np.ndarray, item_pts: np.ndarray, plane, fit: 
     a_p, s_p, tilt = _robust_height(uv, h, c, "plane") if surround else (a_c, s_c, 0.0)
     use_p = fit == "plane" and surround and tilt <= 0.2
     a, spread = (a_p, s_p) if use_p else (a_c, s_c)
-    info.update(dz_const_mm=1e3 * a_c, dz_plane_mm=1e3 * a_p if surround else None, tilt=tilt, spread_mm=1e3 * spread, fit="plane" if use_p else "const")
-    if spread > max(MAX_SPREAD, 2 * (sigma or 0.0)):
+    vm = np.array([np.median(h[ring["view"][sel] == k]) for k, m in zip(*np.unique(ring["view"][sel], return_counts=True)) if m >= MIN_VIEW_PTS])
+    view_sd = float(1.4826 * np.median(np.abs(vm - np.median(vm)))) if len(vm) >= MIN_RING_VIEWS else float("inf")
+    se = view_sd / np.sqrt(max(len(vm), 1))
+    info.update(dz_const_mm=1e3 * a_c, dz_plane_mm=1e3 * a_p if surround else None, tilt=tilt, spread_mm=1e3 * spread, fit="plane" if use_p else "const",
+                view_sd_mm=1e3 * view_sd, se_mm=1e3 * se)
+    if spread > MAX_SPREAD:
         return 0.0, {**info, "status": f"fallback:ring spread {1e3 * spread:.1f} mm"}
+    if view_sd > MAX_VIEW_SD:
+        return 0.0, {**info, "status": f"fallback:views disagree {1e3 * view_sd:.1f} mm"}
     if a > MAX_DZ:
         return 0.0, {**info, "status": f"fallback:lift {1e3 * a:.1f} mm"}
-    return max(a, 0.0), {**info, "dz_mm": 1e3 * max(a, 0.0)}
+    dz = a if a > LIFT_Z * se else 0.0
+    return max(dz, 0.0), {**info, "dz_mm": 1e3 * max(dz, 0.0)}
 
 
 def halo_field(ring: dict | None):

@@ -14,5 +14,5 @@ P=/nfs/roberts/project/cpsc4900/cpsc4900_njl36; ROOT=$P/resume_pose
 module load miniconda; source activate $P/envs/thesis
 cd $ROOT/pipeline; export OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTHONPATH=$ROOT/pipeline
 SC=${SC:-$P/data/nv3d_e2e/scans_dd}
-python -u -m eval.mf3d_e2e_run $SC $ROOT/out/vol/$CFG A --variants orbit --volume auto --view-root $ROOT/out/views/$CFG \
+python -u -m eval.mf3d_e2e_run $SC $ROOT/out/vol/$CFG A --no-pose-refine --no-support-local --dish-surface off --fuse-stride 2 --fuse-min-conf 2 --variants orbit --volume auto --view-root $ROOT/out/views/$CFG \
   --shard ${SLURM_ARRAY_TASK_ID:-0} --nshards ${NSHARDS:-1} ${KEYS:+--keys $KEYS} $EXTRA

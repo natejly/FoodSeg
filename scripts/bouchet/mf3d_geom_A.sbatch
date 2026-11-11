@@ -21,6 +21,6 @@ cd $PROJ/geom_repo/pipeline
 export OMP_NUM_THREADS=4 MKL_NUM_THREADS=4 PYTHONPATH=$PROJ/geom_repo/pipeline
 SCANS=${SCANS:-$PROJ/data/metafood3d/e2e_scans}; OUTROOT=${OUTROOT:-$PROJ/results/metafood3d/e2e/runs}
 for cfg in fix:plane carve:carve; do
-  python -u -m eval.mf3d_e2e_run $SCANS $OUTROOT/geom_${cfg%%:*}/raw A --volume ${cfg##*:} \
+  python -u -m eval.mf3d_e2e_run $SCANS $OUTROOT/geom_${cfg%%:*}/raw A --no-pose-refine --no-support-local --dish-surface off --fuse-stride 2 --fuse-min-conf 2 --volume ${cfg##*:} \
     --shard ${SLURM_ARRAY_TASK_ID:-0} --nshards ${NSHARDS:-1} "$@"
 done

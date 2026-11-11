@@ -21,6 +21,6 @@ for s in "${@:-20261017_213105_scan 20261017_212836_scan}"; do for s in $s; do
   V=$SCR/views_$(basename $OUT)/$s; mkdir -p $V
   for n in rgb depth conf frames.jsonl meta.json; do ln -sfn "$(readlink -f $SCR/scans/$s/$n)" $V/$n; done
   rm -rf $V/masks
-  python -u -m foodscan.run_meal $V --segment --names "$NAMES" --no-nutrition --out $OUT/$s.json > $OUT/$s.log 2>&1
+  python -u -m foodscan.run_meal $V --no-pose-refine --no-support-local --dish-surface off --segment --names "$NAMES" --no-nutrition --out $OUT/$s.json > $OUT/$s.log 2>&1
   mkdir -p $OUT/$s; rsync -a --exclude raw $V/masks/ $OUT/$s/masks/
 done; done

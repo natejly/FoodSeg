@@ -17,5 +17,5 @@ for s in 20261017_213105_scan 20261017_212836_scan; do
   rm -rf $V/masks $V/lift.npz; cp -r $REF/$s/masks $V/masks
   NM=$(python -c "import json,sys;print(','.join(json.load(open(sys.argv[1]))['names']))" $REF/$s/names.json)
   mkdir -p $OUT/$s
-  for vol in plane auto; do python -u -m foodscan.run_meal $V --names "$NM" --volume $vol --no-nutrition --out $OUT/$s/$vol.json > $OUT/$s/$vol.log 2>&1; done
+  for vol in plane auto; do python -u -m foodscan.run_meal $V --no-pose-refine --no-support-local --dish-surface off --names "$NM" --volume $vol --no-nutrition --out $OUT/$s/$vol.json > $OUT/$s/$vol.log 2>&1; done
 done

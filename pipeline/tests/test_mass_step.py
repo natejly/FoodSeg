@@ -105,9 +105,9 @@ def box_scan(tmp_path_factory):
 
 def test_run_meal_envelope_vs_legacy(box_scan):
     from foodscan.run_meal import run
-    new = run(box_scan, names=["white rice cooked"], nutrition=False, up_hint=np.array([0.0, 0.0, 1.0]))
+    new = run(box_scan, names=["white rice cooked"], nutrition=False, up_hint=np.array([0.0, 0.0, 1.0]), pose_refine=False, support_local=False)
     old = run(box_scan, names=["white rice cooked"], nutrition=False, up_hint=np.array([0.0, 0.0, 1.0]),
-              mass_rule="legacy")
+              mass_rule="legacy", pose_refine=False, support_local=False)
     n, o = new["items"][0], old["items"][0]
     assert new["mass_rule"] == "envelope" and old["mass_rule"] == "legacy"
     assert n["volume_ml"] == pytest.approx(o["volume_ml"], rel=1e-3) and n["volume_envelope_ml"] == pytest.approx(o["volume_envelope_ml"], rel=1e-3) and n["volume_ml"] < n["volume_envelope_ml"]

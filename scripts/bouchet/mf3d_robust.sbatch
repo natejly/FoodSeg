@@ -58,6 +58,6 @@ NEED=$(( 2 * $(ls $SCANS/orbit | wc -l) ))
 for i in $(seq 1 360); do [ "$(ls $RES/names/*/*.json 2>/dev/null | wc -l)" -ge "$NEED" ] && break; sleep 10; done
 [ "$(ls $RES/names/*/*.json 2>/dev/null | wc -l)" -ge "$NEED" ] || { echo "FATAL: names incomplete"; exit 4; }
 # B in two passes (disjoint scan lists, so no two shards ever share a scan dir): PAIRS1 first (affected + control), then PAIRS2 (rest)
-if [ -n "${PAIRS1:-}" ]; then python -u -m eval.mf3d_e2e_run $SCANS $RES B --shard $SH --nshards $NS --pairs $PAIRS1; fi
-if [ -n "${PAIRS2:-}" ]; then python -u -m eval.mf3d_e2e_run $SCANS $RES B --shard $SH --nshards $NS --pairs $PAIRS2
-else python -u -m eval.mf3d_e2e_run $SCANS $RES B --shard $SH --nshards $NS "$@"; fi
+if [ -n "${PAIRS1:-}" ]; then python -u -m eval.mf3d_e2e_run $SCANS $RES B --no-pose-refine --no-support-local --dish-surface off --fuse-stride 2 --fuse-min-conf 2 --shard $SH --nshards $NS --pairs $PAIRS1; fi
+if [ -n "${PAIRS2:-}" ]; then python -u -m eval.mf3d_e2e_run $SCANS $RES B --no-pose-refine --no-support-local --dish-surface off --fuse-stride 2 --fuse-min-conf 2 --shard $SH --nshards $NS --pairs $PAIRS2
+else python -u -m eval.mf3d_e2e_run $SCANS $RES B --no-pose-refine --no-support-local --dish-surface off --fuse-stride 2 --fuse-min-conf 2 --shard $SH --nshards $NS "$@"; fi

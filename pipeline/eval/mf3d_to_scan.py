@@ -355,7 +355,7 @@ def selfcheck() -> None:
     assert (d / "orbit/box/frames.jsonl").read_text().count("\n") == 26 and len((d / "top1/box/frames.jsonl").read_text().splitlines()) == 8
     vols = {}
     for var in ("orbit", "top1"):
-        res = run(d / var / "box", masks_dir=d / var / "box/gt/masks", names=["box"], nutrition=False, poses="arkit")
+        res = run(d / var / "box", masks_dir=d / var / "box/gt/masks", names=["box"], nutrition=False, poses="arkit", pose_refine=False, support_local=False, dish_surface="off", fuse_stride=2, fuse_min_conf=2)
         assert len(res["items"]) == 1, res
         vols[var] = res["items"][0]["volume_envelope_ml"]
     print("box 400 mL ->", vols)

@@ -27,12 +27,12 @@ def test_default_equals_explicit_flags_and_legacy_differs():
     with tempfile.TemporaryDirectory() as d:
         render_scan(box, Path(d), "box", {}, "box", np.random.default_rng(0), rgb_w=320, depth_noise=0.002)
         scan = Path(d) / "orbit" / "box"
-        kw = dict(names=["box"], nutrition=False, poses="arkit", volume="auto")
+        kw = dict(names=["box"], nutrition=False, poses="arkit", volume="auto", pose_refine=False, support_local=False)   # carve stack only
         vol = lambda **k: rm.run(scan, **kw, **k)["totals"]["volume_ml"]  # noqa: E731
         default = vol()
         assert default == vol(carve_view_stride=1, carve_shell_model=True, carve_hidden_model="frac")
         legacy = vol(carve_legacy=True)
-        assert legacy == vol(carve_view_stride=2, carve_shell_model=False, carve_hidden_model="none")
+        assert legacy == vol(carve_view_stride=2, carve_shell_model=False, carve_hidden_model="none", fuse_stride=2, fuse_min_conf=2)   # legacy keeps the fixed fuse stride 2 / conf 2 (the view policy picks stride 1 on this 24-view orbit)
         assert legacy != default
     import pytest
     with pytest.raises(ValueError):
@@ -83,9 +83,76 @@ def test_food_centred_gate():
             scan = Path(d) / "orbit" / "box"
             r0 = rm.run(scan, names=["box"], nutrition=False, poses="arkit", volume="auto", carve_gate_centre="all", carve_legacy=True)
             assert not centres and "gate_centre" not in r0["support"]["carve"]      # old behaviour: run_meal does not re-gate
-            r1 = rm.run(scan, names=["box"], nutrition=False, poses="arkit", volume="auto")    # defaults: food centre
+            r1 = rm.run(scan, names=["box"], nutrition=False, poses="arkit", volume="auto", pose_refine=False, support_local=False)    # defaults: food centre
     finally:
         rm.auto_carve = save
     assert len(centres) == 1 and r1["support"]["carve"]["gate_centre"] == "food"
     v0, v1 = r0["totals"]["volume_ml"], r1["totals"]["volume_ml"]
     assert r1["support"]["carve"]["used"] and abs(v1 / v0 - 1) < 0.1                # box: same centre, stride 1 changes little
+
+
+def test_refine_and_support_local_default_resolution():
+    """Pose refine + support-local are default on with the built-in kwargs; carve_legacy turns both off; an explicit bool wins."""
+    import foodscan.run_meal as rm
+    p = inspect.signature(rm._run).parameters
+    assert p["pose_refine"].default is None and p["support_local"].default is None
+    assert rm._resolve_defaults(False, None, None, None) == (True, True, rm.POSE_REFINE_DEFAULT_KW)
+    assert rm._resolve_defaults(False, None, None, {}) == (True, True, rm.POSE_REFINE_DEFAULT_KW)
+    assert rm._resolve_defaults(True, None, None, None)[:2] == (False, False)
+    assert rm._resolve_defaults(True, True, True, None)[:2] == (True, True)                # explicit overrides legacy
+    assert rm._resolve_defaults(False, False, False, None)[:2] == (False, False)
+    assert rm._resolve_defaults(False, None, None, {"win": 9})[2] == {"win": 9}            # explicit non-empty kwargs replace the built-ins
+    assert rm.POSE_REFINE_DEFAULT_KW == {"use_masks": True, "raw": True, "stride": 2, "win": 5, "w_sil": 1, "w_obj": 1.0, "rule": "object"}
+
+
+def test_cli_flags_resolve(monkeypatch):
+    """--no-pose-refine / --no-support-local / --carve-legacy / --mask-evidence reach run() as the right pose_refine / support_local values
+    (None = default resolution, which _resolve_defaults turns into off under carve_legacy)."""
+    import foodscan.run_meal as rm
+    seen = {}
+    monkeypatch.setattr(rm, "run", lambda scan_dir, **kw: seen.update(kw) or {})
+    for argv, want in (([], (None, None)), (["--no-pose-refine"], (False, None)), (["--no-support-local"], (None, False)),
+                       (["--pose-refine", "--support-local"], (True, True)), (["--carve-legacy"], (None, None)),
+                       (["--mask-evidence"], (None, True)), (["--mask-evidence", "--no-support-local"], (None, False))):
+        monkeypatch.setattr(sys, "argv", ["run_meal", "scan"] + argv)
+        rm.main()
+        assert (seen["pose_refine"], seen["support_local"]) == want, (argv, seen["pose_refine"], seen["support_local"])
+        assert seen["carve_legacy"] == ("--carve-legacy" in argv)
+    assert rm._resolve_defaults(True, None, None, None)[:2] == (False, False)
+
+
+def test_maskless_default_run():
+    """No-flag run on a maskless scan: refine runs depth-only (noted), support-local is skipped quietly (recorded, no crash)."""
+    import open3d as o3d
+    import foodscan.run_meal as rm
+    from eval.mf3d_to_scan import render_scan
+    box = o3d.geometry.TriangleMesh.create_box(0.06, 0.05, 0.04).translate([-0.03, -0.025, 0])
+    box.compute_vertex_normals()
+    with tempfile.TemporaryDirectory() as d:
+        render_scan(box, Path(d), "box", {}, "box", np.random.default_rng(0), rgb_w=320, depth_noise=0.002)
+        scan = Path(d) / "orbit" / "box"
+        r = rm.run(scan, names=["box"], nutrition=False, poses="arkit", volume="auto", masks_dir=scan / "nomasks")
+    sup = r["support"]
+    assert "refine" in sup["pose_correct"] and sup["pose_correct"]["refine"].get("mask_note")
+    assert sup["mask_evidence"]["skipped"] == "no masks"
+
+
+def test_dish_surface_and_fuse_flag_plumbing(monkeypatch):
+    """dish_surface default flat (off under carve_legacy, explicit wins); the documented 'previous default' flag combos reach run() as stated."""
+    import foodscan.run_meal as rm
+    assert inspect.signature(rm._run).parameters["dish_surface"].default is None
+    assert [rm.resolve_dish_surface(*a) for a in ((False, None), (True, None), (True, "flat"), (False, "off"), (False, "surface"))] == ["flat", "off", "flat", "off", "surface"]
+    seen = {}
+    monkeypatch.setattr(rm, "run", lambda scan_dir, **kw: seen.update(kw) or {})
+    prev = ["--no-pose-refine", "--no-support-local", "--dish-surface", "off", "--fuse-stride", "2", "--fuse-min-conf", "2"]
+    a_only = ["--dish-surface", "off", "--fuse-stride", "2", "--fuse-min-conf", "2"]
+    for argv, want in (([], (None, None, None, None, None)), (prev, (False, False, "off", 2, 2)), (a_only, (None, None, "off", 2, 2)),
+                       (["--carve-legacy"], (None, None, None, None, None))):
+        monkeypatch.setattr(sys, "argv", ["run_meal", "scan"] + argv)
+        rm.main()
+        got = tuple(seen[k] for k in ("pose_refine", "support_local", "dish_surface", "fuse_stride", "fuse_min_conf"))
+        assert got == want, (argv, got)
+        cl = seen["carve_legacy"]
+        r = rm._resolve_defaults(cl, seen["pose_refine"], seen["support_local"], None)[:2]
+        d = rm.resolve_dish_surface(cl, seen["dish_surface"])
+        assert (r, d) == (((False, False), "off") if cl else ((want[0] is not False, want[1] is not False), want[2] or "flat")), argv

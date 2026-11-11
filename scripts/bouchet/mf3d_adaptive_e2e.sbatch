@@ -22,6 +22,6 @@ for cond in ${CONDS:-s1 s2 s3 s4 ipad}; do
       fixed) a="--volume carve --carve-margin-mm 2 --carve-prevote --carve-legacy";;
       auto)  a="--volume auto";;
     esac
-    python -u -m eval.mf3d_e2e_run $S/$cond $O/$cond/$cfg A $a --shard ${SLURM_ARRAY_TASK_ID:-0} --nshards ${NSHARDS:-1}
+    python -u -m eval.mf3d_e2e_run $S/$cond $O/$cond/$cfg A --no-pose-refine --no-support-local --dish-surface off --fuse-stride 2 --fuse-min-conf 2 $a --shard ${SLURM_ARRAY_TASK_ID:-0} --nshards ${NSHARDS:-1}
   done
 done

@@ -17,4 +17,4 @@ source activate $PROJ/envs/thesis
 cd $PROJ/pipeline
 export OMP_NUM_THREADS=4 MKL_NUM_THREADS=4 PYTHONPATH=$PROJ/pipeline
 SCANS=${SCANS:-$PROJ/data/metafood3d/e2e_scans}; RES=${RES:-$PROJ/results/metafood3d/e2e/raw}
-python -u -m eval.mf3d_e2e_run $SCANS $RES A --shard ${SLURM_ARRAY_TASK_ID:-0} --nshards ${NSHARDS:-1} "$@"
+python -u -m eval.mf3d_e2e_run $SCANS $RES A --no-pose-refine --no-support-local --dish-surface off --fuse-stride 2 --fuse-min-conf 2 --shard ${SLURM_ARRAY_TASK_ID:-0} --nshards ${NSHARDS:-1} "$@"

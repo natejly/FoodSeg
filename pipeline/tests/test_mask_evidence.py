@@ -190,8 +190,48 @@ def test_missing_masks_and_flag_off_are_identity():
     assert a == b
 
 
-def test_run_meal_flags_default_off():
+def test_run_meal_flags_defaults():
+    """halo_fix / mask_carve stay opt-in; support_local is None (default on, resolved in _run; off under carve_legacy)."""
     import inspect
     from foodscan import run_meal
     sig = inspect.signature(run_meal._run).parameters
-    assert all(sig[k].default is False for k in ("support_local", "halo_fix", "mask_carve"))
+    assert all(sig[k].default is False for k in ("halo_fix", "mask_carve")) and sig["support_local"].default is None
+
+
+def _ring_scene(lift=LIFT):
+    views, labs, pts, plab = _scene([(0.0, 0.0, R)], lift=lift)
+    ring = ME.ring_points(_mviews(views, labs), Z)
+    return ring, ME.assign_ring(ring, make_owner(pts, plab)) == 1, pts
+
+
+def _offset_views(ring, sd, seed=0):
+    """Per-view vertical offsets (pose drift / correlated depth bias): every view sees the support shifted by its own amount."""
+    off = np.random.default_rng(seed).normal(0, sd, int(ring["view"].max()) + 1)
+    return dict(ring, h=ring["h"] + off[ring["view"].astype(int)])
+
+
+def test_drifted_ring_is_refused_even_when_it_reports_a_lift():
+    """The granola-bar failure: un-refined drifted poses make the ring a smear of views at different heights (view scatter ~5 mm); the old
+    spread limit scaled with the drift-inclusive noise and accepted a 3.8 mm lift under a 2 mL item. Views that disagree must give dz = 0."""
+    ring, sel, pts = _ring_scene(lift=0.0)
+    for sd in (0.003, 0.006):
+        dz, info = ME.item_support(_offset_views(ring, sd), sel, pts, Z)
+        assert dz == 0.0 and info["status"].startswith("fallback") and info["view_sd_mm"] > 1.0, (sd, dz, info)
+    ring, sel, pts = _ring_scene()                                   # a true 8 mm lift with 0.3 mm view jitter is still recovered
+    dz, info = ME.item_support(_offset_views(ring, 0.0003), sel, pts, Z)
+    assert info["status"] == "ok" and abs(dz - LIFT) < 0.0015, (dz, info)
+
+
+def test_lift_within_the_noise_of_the_views_is_not_applied():
+    """Correlated-noise case (analytic shapes, 5 mm correlated depth bias, flat table): the views agree to ~0.5 mm but a 0.3 mm 'lift' is inside
+    2 standard errors of that scatter. Clipping such noise at 0 makes the estimate one-sided (+0.1..1 mm) and cost 0.5 pp median APE."""
+    ring, sel, pts = _ring_scene(lift=0.0)
+    jit = _offset_views(ring, 0.0005)
+    jit["h"] = jit["h"] + 0.00015                                 # positive common offset: estimate ~ +0.1 mm, below 2 se
+    dz, info = ME.item_support(jit, sel, pts, Z)
+    assert info["status"] == "ok" and 0.3 < info["view_sd_mm"] <= 1.0, info
+    assert info["dz_mm"] < 0.25 and (dz == 0.0 or 1e3 * dz > ME.LIFT_Z * info["se_mm"]), (dz, info)
+    assert info["dz_const_mm"] > 0.0 and dz == 0.0, info          # a positive estimate inside 2 se (seed 0) is dropped, not applied
+    jit["h"] = jit["h"] + 0.002                                   # the same scatter around a real 2 mm lift: kept
+    dz2, _ = ME.item_support(jit, sel, pts, Z)
+    assert abs(dz2 - 0.002) < 0.0007, dz2

@@ -53,7 +53,7 @@ def main() -> None:
             sc = tmp / "orbit" / key
             for v in todo:
                 try:
-                    r = run(sc, masks_dir=sc / "gt/masks", names=["apple"], nutrition=False, poses="arkit", volume="auto", **VARIANTS[v])
+                    r = run(sc, masks_dir=sc / "gt/masks", names=["apple"], nutrition=False, poses="arkit", volume="auto", **{"pose_refine": False, "support_local": False, "dish_surface": "off", "fuse_stride": 2, "fuse_min_conf": 2, **VARIANTS[v]})
                     it = r["items"][0] if r.get("items") else {}
                     res[v] = {"vol": it.get("volume_ml"), "support_local": it.get("support_local"), "carve": (r.get("support") or {}).get("carve")}
                 except Exception as e:                        # noqa: BLE001

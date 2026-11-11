@@ -76,7 +76,7 @@ def main() -> None:
                 if v.get("name_candidates"):
                     v["name_candidates"] = [origin.get(c, c) for c in v["name_candidates"]]
             ij.write_text(json.dumps(m2))
-            res = rm._run(vd, names=prompts, segment=False, nutrition=False, poses="arkit")
+            res = rm._run(vd, names=prompts, segment=False, nutrition=False, poses="arkit", pose_refine=False, support_local=False, dish_surface="off", fuse_stride=2, fuse_min_conf=2)
             out = {"key": key, "variant": variant, "mode": "B", "vlm_empty": not prompts, "prompts": prompts, **mask_iou(vd), "result": res}
         except Exception as e:                                          # noqa: BLE001
             out = {"key": key, "variant": variant, "mode": "B", "error": repr(e), "trace": traceback.format_exc()[-1500:]}

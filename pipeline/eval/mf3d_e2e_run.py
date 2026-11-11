@@ -96,7 +96,8 @@ def one(mode: str, scan: Path, res: Path, variant: str, key: str, gt: dict, volu
                 bkw["masks_dir"] = perturb_dir(scan / "masks", pdir, perturb)
                 out["mask_perturb"] = perturb
             r = run(scan, names=names, segment=not reuse, nutrition=False, poses="arkit", volume=volume, carve_legacy=carve.get("carve_legacy", False),
-                    **{k: carve[k] for k in ("support_local", "support_local_fit", "halo_fix", "mask_carve") if reuse and k in carve}, **bkw)
+                    **{k: carve[k] for k in ("support_local", "support_local_fit", "halo_fix", "mask_carve") if k in carve and (reuse or carve[k] is False)},
+                    **{k: carve[k] for k in ("pose_refine", "pose_refine_kw", "dish_surface", "fuse_stride", "fuse_min_conf") if k in carve}, **bkw)
             out.update(prompts=names, **mask_iou(scan))
             shutil.rmtree(scan / "masks" / "raw", ignore_errors=True)
         out["result"] = r
@@ -126,7 +127,11 @@ def main() -> None:
     ap.add_argument("--pairs", default="", help="file with KEY:VARIANT lines: run only those scans (robust re-run of the failures)")
     ap.add_argument("--pose-correct", action="store_true", help="run_meal pose_correct=True")
     ap.add_argument("--shell-mm", type=float, default=None, help="override foodscan.volume.CARVE_SHELL_MM for this run (0 = shell correction off)")
-    ap.add_argument("--pose-refine", action="store_true", help="run_meal pose_refine=True (opt-in multi-view depth refinement)")
+    ap.add_argument("--pose-refine", action="store_const", const=True, default=None, dest="pose_refine", help="run_meal pose_refine=True (default on unless --carve-legacy; empty --pose-refine-kw = built-in masks/raw/object kwargs)")
+    ap.add_argument("--no-pose-refine", action="store_const", const=False, dest="pose_refine", help="run_meal pose_refine=False (the later of the two flags wins)")
+    ap.add_argument("--dish-surface", default=None, choices=["off", "flat", "surface"], help="run_meal dish_surface (default flat, off under --carve-legacy; off = ring-only support)")
+    ap.add_argument("--fuse-stride", type=int, default=None, help="run_meal fuse_stride (default: view policy; 2 under --carve-legacy)")
+    ap.add_argument("--fuse-min-conf", type=int, default=None, help="run_meal fuse_min_conf (default: view policy; 2 under --carve-legacy)")
     ap.add_argument("--pose-refine-kw", default="{}", help="JSON kwargs for pose_refine")
     ap.add_argument("--carve-shell-mm", type=float, default=None, help="run_meal carve_shell_mm (shell for every pose mode; default: 0 if pose-correct applied else 0.7)")
     ap.add_argument("--carve-margin-cap-mm", type=float, default=None, help="run_meal opt-in margin cap (default off)")
@@ -136,7 +141,8 @@ def main() -> None:
     ap.add_argument("--carve-shell-model", action="store_true", help="run_meal opt-in derived hull-offset correction (replaces the constant shell)")
     ap.add_argument("--carve-shell-model-scale", type=float, default=1.0)
     ap.add_argument("--carve-hidden-model", default=None, choices=["dump", "geom", "frac", "reg", "none"], help="run_meal hull-excess estimate (default frac unless --carve-legacy; none = off)")
-    ap.add_argument("--support-local", action="store_true", help="run_meal opt-in item-local support height (foodscan.mask_evidence; needs masks before the run: mode A, or B with --reuse-masks)")
+    ap.add_argument("--no-support-local", action="store_const", const=False, dest="support_local", help="run_meal support_local=False (the later of the two flags wins; beats --mask-evidence's support-local)")
+    ap.add_argument("--support-local", action="store_const", const=True, default=None, dest="support_local", help="run_meal item-local (default on unless --carve-legacy) support height (foodscan.mask_evidence; needs masks before the run: mode A, or B with --reuse-masks)")
     ap.add_argument("--support-local-fit", default="plane", choices=["plane", "const"])
     ap.add_argument("--halo-fix", action="store_true", help="run_meal opt-in depth-halo repair at the food masks")
     ap.add_argument("--mask-carve", action="store_true", help="run_meal opt-in silhouette carving")
@@ -157,8 +163,9 @@ def main() -> None:
     carve = {k: getattr(args, k) for k in ("carve_margin_k", "carve_margin_floor_mm", "carve_margin_mm")}
     if args.pose_correct:
         carve["pose_correct"] = True
-    if args.pose_refine:
-        carve["pose_refine"] = True
+    if args.pose_refine is not None:
+        carve["pose_refine"] = args.pose_refine
+    if json.loads(args.pose_refine_kw):      # empty = run_meal's built-in kwargs (POSE_REFINE_DEFAULT_KW)
         carve["pose_refine_kw"] = json.loads(args.pose_refine_kw)
     if args.carve_shell_mm is not None:
         carve["carve_shell_mm"] = args.carve_shell_mm
@@ -176,12 +183,17 @@ def main() -> None:
     if args.carve_shell_model:
         carve["carve_shell_model"] = True
     carve["carve_shell_model_scale"] = args.carve_shell_model_scale
-    if args.support_local or args.mask_evidence:
+    if args.support_local or (args.support_local is None and args.mask_evidence):
         carve["support_local"], carve["support_local_fit"] = True, args.support_local_fit
+    elif args.support_local is False:
+        carve["support_local"] = False
     if args.halo_fix or args.mask_evidence:
         carve["halo_fix"] = True
     if args.mask_carve or args.mask_evidence:
         carve["mask_carve"] = True
+    for k in ("dish_surface", "fuse_stride", "fuse_min_conf"):
+        if getattr(args, k) is not None:
+            carve[k] = getattr(args, k)
     if args.mask_perturb:
         carve["mask_perturb"] = json.loads(args.mask_perturb)
     keys = sorted(p.parent.name for p in (args.scans / "orbit").glob("*/gt.json"))

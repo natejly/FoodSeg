@@ -32,7 +32,7 @@ def main() -> None:
             setup(sd, cl)
             inst = json.loads((sd / "gt/masks/instances.json").read_text())
             names = sorted({v["name"] for k, v in inst.items() if int(k) < 252})
-            res = run(cl, container=None, masks_dir=cl / "masks_sam", names=names, nutrition=False, poses="arkit", volume="auto", segment=True)
+            res = run(cl, container=None, masks_dir=cl / "masks_sam", names=names, nutrition=False, poses="arkit", volume="auto", segment=True, pose_refine=False, support_local=False, dish_surface="off", fuse_stride=2, fuse_min_conf=2)
             (cl / "result_sam.json").write_text(json.dumps(res, indent=1, default=float))
             print("ok", sd.name, len(res.get("items", [])), f"{time.time() - t:.0f}s", flush=True)
         except Exception:                                                                 # noqa: BLE001

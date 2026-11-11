@@ -15,8 +15,8 @@ cd $CODE; export OMP_NUM_THREADS=4 MKL_NUM_THREADS=4 PYTHONPATH=$ROOT:$CODE
 T=${SLURM_ARRAY_TASK_ID:-0}; N=${NSHARDS:-1}
 SCANS=$PROJ/data/metafood3d/e2e_scans
 case ${CFG:?} in
-  base) python -u -m eval.mf3d_e2e_run $SCANS $O/base A --variants orbit --volume auto --keys "$(cat $O/keys.txt)" --view-root $O/views_base --shard $T --nshards $N;;
-  corr) python -u -m eval.mf3d_e2e_run $SCANS $O/corr A --variants orbit --volume auto --pose-correct --keys "$(cat $O/keys.txt)" --view-root $O/views_corr --shard $T --nshards $N;;
+  base) python -u -m eval.mf3d_e2e_run $SCANS $O/base A --no-pose-refine --no-support-local --dish-surface off --fuse-stride 2 --fuse-min-conf 2 --variants orbit --volume auto --keys "$(cat $O/keys.txt)" --view-root $O/views_base --shard $T --nshards $N;;
+  corr) python -u -m eval.mf3d_e2e_run $SCANS $O/corr A --no-pose-refine --no-support-local --dish-surface off --fuse-stride 2 --fuse-min-conf 2 --variants orbit --volume auto --pose-correct --keys "$(cat $O/keys.txt)" --view-root $O/views_corr --shard $T --nshards $N;;
   synth) S=($(ls -d $PROJ/data/synth/nvpilot_v3/{val,test}/scans/s*)); MY=(); for i in "${!S[@]}"; do [ $((i % N)) = $T ] && MY+=("${S[$i]}"); done
          python -u -m eval.posecorr_synth $O/synth_rows_$T.json "${MY[@]}" --work $O/synth_work_$T;;
 esac

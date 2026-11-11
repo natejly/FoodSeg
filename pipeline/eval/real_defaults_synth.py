@@ -55,7 +55,8 @@ def main() -> None:
                 if cfg in res and "error" not in res[cfg]:
                     continue
                 try:
-                    r = run(cl, nutrition=False, poses="arkit", volume="auto", **kw, **({"pose_refine": True, "pose_refine_kw": dict(rkw)} if r1 else {}))
+                    r = run(cl, nutrition=False, poses="arkit", volume="auto", **{"pose_refine": False, "support_local": False, "dish_surface": "off", "fuse_stride": 2, "fuse_min_conf": 2, **kw},   # D/refine-off pinned explicitly (refine and S are run_meal defaults now)
+                            **({"pose_refine": True, "pose_refine_kw": dict(rkw)} if r1 else {}))
                     items = [{"id": it["id"], "name": it["name"], "vol": it.get("volume_ml"), "env": it.get("volume_envelope_ml"), "support_local": it.get("support_local"),
                               "gt_ml": (gti.get(it["id"]) or {}).get("volume_ml"), "off_container": bool((gti.get(it["id"]) or {}).get("off_container"))}
                              for it in r.get("items", [])]

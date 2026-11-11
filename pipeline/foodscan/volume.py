@@ -565,7 +565,7 @@ def make_owner(pts: np.ndarray, labels: np.ndarray):
 def carve_item_volume(item_pts: np.ndarray, plane: Plane, views, owner=None, item_id: int | None = None,
                       vox: float = 0.002, margin: float = 0.002, min_votes: int | None = None,
                       cap_to_surface: bool = True, vote_frac: float | None = None, interface: bool = False,
-                      outside=None) -> tuple[float, dict]:
+                      outside=None, floor=None) -> tuple[float, dict]:
     """Carved (solid) volume in mL of one item resting on `plane`.
 
     Candidate voxels (`vox` grid in the plane basis, centres above the plane) are the columns under the item's
@@ -577,6 +577,9 @@ def carve_item_volume(item_pts: np.ndarray, plane: Plane, views, owner=None, ite
     a camera sees past. With `owner` (`make_owner`) and `item_id`, survivors count only if the nearest food-labelled
     point of the cloud is this item's, so a touching neighbour hidden inside the footprint is not added. Undercuts and
     overhangs end up empty where a low view sees under them. Needs a plane support, not a container.
+    `floor` (opt-in, default None = the flat `plane`): callable plan coordinates (`plane.project_2d`) -> height (m) above `plane` of a curved / raised
+    support surface under the item (foodscan.dish_surface). The voxel columns are then built in surface-relative height (the item's heights are measured
+    from the surface, the column bottoms sit on it), so the contact face stays flat in grid space and the interface / hull features keep working.
     The margin should be `carve_margin(depth_noise_sigma(...))` = max(1 mm, 1.0 x the scan's own per-ray depth noise) with
     min_votes max(2, ceil(0.05 x n_views)) (CARVE_* constants; geom_adaptive/adaptive.md): a fixed 2 mm margin was right
     for 1 mm sensor noise but eroded 20-40 % at 3-6 mm. Multi-view only: from one view nothing can
@@ -587,12 +590,16 @@ def carve_item_volume(item_pts: np.ndarray, plane: Plane, views, owner=None, ite
     occ, uv0 = _plan_occupancy(item_pts, plane, vox)
     ii, jj = np.nonzero(occ)
     h = plane.height(item_pts)
+    if floor is not None:
+        h = h - floor(plane.project_2d(item_pts))
     hmax = float(h.max())
     hs = (np.arange(int(np.ceil((hmax + (0.0 if cap_to_surface else margin)) / vox))) + 0.5) * vox
     u, v = plane.basis()
     a, b = uv0[0] + (ii + 0.5) * vox, uv0[1] + (jj + 0.5) * vox
     X = (a[:, None, None] * u + b[:, None, None] * v
          + (hs[None, :, None] - plane.d) * plane.normal)
+    if floor is not None:
+        X = X + floor(np.stack([a, b], 1))[:, None, None] * plane.normal
     if cap_to_surface:
         c = np.floor((plane.project_2d(item_pts) - uv0) / vox).astype(int)
         top = np.full(occ.shape, np.nan)

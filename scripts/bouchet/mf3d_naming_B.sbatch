@@ -19,4 +19,4 @@ if [ -z "${CUDA_VISIBLE_DEVICES:-}" ]; then export CUDA_VISIBLE_DEVICES=${SLURM_
 module load miniconda CUDA/12.8.0; source activate $PROJ/envs/thesis
 mkdir -p $RES/names; for v in orbit top1; do ln -sfn $R/exp/$CFG/names/$v $RES/names/$v; done
 cd $CODE; export OMP_NUM_THREADS=2 MKL_NUM_THREADS=2 PYTHONPATH=$CODE
-python -u -m eval.mf3d_e2e_run $SCANS $RES B --volume auto --view-root $VIEWS --names-from $R/exp/$CFG --shard ${SLURM_ARRAY_TASK_ID:-0} --nshards ${NSHARDS:-1}
+python -u -m eval.mf3d_e2e_run $SCANS $RES B --no-pose-refine --no-support-local --dish-surface off --fuse-stride 2 --fuse-min-conf 2 --volume auto --view-root $VIEWS --names-from $R/exp/$CFG --shard ${SLURM_ARRAY_TASK_ID:-0} --nshards ${NSHARDS:-1}

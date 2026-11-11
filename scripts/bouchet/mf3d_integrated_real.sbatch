@@ -41,7 +41,7 @@ for s in "${SCANS[@]}"; do
   rm -rf $V/masks $V/lift.npz
   NM=$(python -c "import json,sys;print(','.join(json.load(open(sys.argv[1]))['names']))" $OUT/$s/names.json)
   echo "names for $s: $NM"
-  python -u -m foodscan.run_meal $V --segment --names "$NM" --volume plane --no-nutrition --out $OUT/$s/plane.json > $OUT/$s/plane.log 2>&1
-  python -u -m foodscan.run_meal $V --names "$NM" --volume auto --no-nutrition --out $OUT/$s/auto.json > $OUT/$s/auto.log 2>&1
+  python -u -m foodscan.run_meal $V --no-pose-refine --no-support-local --dish-surface off --segment --names "$NM" --volume plane --no-nutrition --out $OUT/$s/plane.json > $OUT/$s/plane.log 2>&1
+  python -u -m foodscan.run_meal $V --no-pose-refine --no-support-local --dish-surface off --names "$NM" --volume auto --no-nutrition --out $OUT/$s/auto.json > $OUT/$s/auto.log 2>&1
   rsync -a --exclude raw $V/masks/ $OUT/$s/masks/
 done

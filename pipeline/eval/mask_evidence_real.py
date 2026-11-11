@@ -28,7 +28,8 @@ PREP = Path(os.environ.get("EB_PREP", "/tmp/halo"))
 GT = {"kiwi": 90.5, "sweet potato": 252.0}
 IDS = {"20261017_212836_scan": {1: "kiwi", 2: "sweet potato"}, "20261017_213105_scan": {1: "sweet potato", 2: "kiwi"}}
 CV = np.diag([1.0, -1.0, -1.0, 1.0])
-STACK = {"carve_shell_model": True, "carve_view_stride": 1, "carve_hidden_model": "frac"}   # = the run_meal default stack
+STACK = {"carve_shell_model": True, "carve_view_stride": 1, "carve_hidden_model": "frac",   # = the carve default stack
+         "pose_refine": False, "support_local": False, "dish_surface": "off"}   # pinned off: tables predate refine/S default-on; VARIANTS override
 VARIANTS = {"default": {}, "slocal": {"support_local": True}, "slocal_const": {"support_local": True, "support_local_fit": "const"},
             "halo": {"halo_fix": True}, "halo_slocal": {"halo_fix": True, "support_local": True}, "sil": {"mask_carve": True},
             "all": {"support_local": True, "halo_fix": True, "mask_carve": True}}
@@ -73,7 +74,7 @@ def scan_dir(scan: str) -> Path:
 def run(scan: str, tag: str) -> dict:
     pose, var = tag.split("_", 1)
     _cache.clear() if len(_cache) > 6 else None
-    r = RM._run(scan_dir(scan), nutrition=False, poses="refined" if pose == "ref" else "arkit", **STACK, **VARIANTS[var])
+    r = RM._run(scan_dir(scan), nutrition=False, poses="refined" if pose == "ref" else "arkit", **{**STACK, **VARIANTS[var]})
     items = {}
     for i in r["items"]:
         nm = IDS[scan].get(i["id"], i["name"])

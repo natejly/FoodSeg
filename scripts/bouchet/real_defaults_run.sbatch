@@ -24,4 +24,4 @@ esac
 O=$ROOT/out/$SET/${CFG:?}
 R=(); [ -n "${RKW:-}" ] && R=(--pose-refine --pose-refine-kw "$RKW")
 K=(); [ -n "${KEYS:-}" ] && K=(--keys "$KEYS")
-python -u -m eval.mf3d_e2e_run $SC $O A --variants orbit --volume auto ${F:-} "${R[@]}" "${K[@]}" --view-root $ROOT/out/$SET/views_$CFG --shard $T --nshards $N
+python -u -m eval.mf3d_e2e_run $SC $O A --no-pose-refine --no-support-local --dish-surface off --fuse-stride 2 --fuse-min-conf 2 --variants orbit --volume auto ${F:-} "${R[@]}" "${K[@]}" --view-root $ROOT/out/$SET/views_$CFG --shard $T --nshards $N
