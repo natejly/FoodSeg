@@ -152,6 +152,37 @@ Why it is not lower:
 - These are harness numbers (ground-truth masks and dish support, 24 views). The real `run_meal` on the same scans is 52-56%: fusion settings tuned for 100+ frame scans cost +12.9 points, and the missing dish model costs +11.8 points.
 - v4 shares 7 of its 10 mesh assets with the v3 test set, so it is not fully blind to earlier design choices.
 
+### Learned volume model (in training, no results yet)
+
+Carving cannot get below about 15% on plated scenes, so a learned per-item model is being trained to predict true volume from what the scan can observe.
+
+| Aspect | Design |
+|---|---|
+| Training data | Freshly simulated plated scenes from the training-pool meshes only; target at least 500 scenes (about 1,500 items) |
+| Inputs per item | Geometric estimates (carved, plane-closed, convex hull, shell and hidden terms), visible-surface shape descriptors, how much of the item was observable, context (contact with neighbours, under/over other food, sauce coverage), food kind |
+| Output | Log ratio of true volume to the geometric estimate: a correction to the carve, not a replacement |
+| Model | Gradient-boosted regression first; a small 3D network on the item's voxel grid if that plateaus |
+| Test | Frozen model scored once on the held-out v4 scenes, whose 10 meshes are never used in training |
+
+Nothing else in this document is a trained model: SAM 3D is pretrained inference, the hidden-volume `frac` term is one calibrated number, the shell model is derived, pose refinement is a per-scan optimisation, and `--amodal-fill` is a small model trained before the crash and used frozen.
+
+**Does it work on real scenes? Unknown, and not currently measurable.** It has not been run on real scenes, and the only real ground truth is four items from one meal with no stacked or plated food.
+
+Reasons to expect poor transfer as trained:
+- it learns the simulator's foods: a fixed set of meshes and procedural generators;
+- the simulated sensor is too clean (about 2 mm uncorrelated noise, against about 5 mm correlated on real LiDAR, with 1-2 pixels of edge bleed), so surface features will look different on real data;
+- it corrects the carve, so it inherits whatever the carve gets wrong on real data (section 5: the support surface was 4-11 mm off);
+- it takes the food kind as an input, which is an oracle label on synth and would come from the naming stage on real scans (about 60% accurate on MF3D).
+
+Reasons it may transfer partly:
+- it predicts a correction ratio, so metric scale still comes from measured depth and a wrong prediction is bounded;
+- some of what it learns is physical (hidden volume under a neighbour scales with contact area; a pile on a plate has a hidden base);
+- it is being checked on MF3D and NV-3D, which use different meshes from the training scenes, though still simulated depth.
+
+What it would take to know: real plated scans with measured volumes. A practical protocol is to scan a plate, then remove items one at a time and measure each by water displacement. Twenty to thirty plates would show whether the model helps or hurts. Until then it is a synth-benchmark result and stays opt-in for real scans.
+
+Also about 46% of the v4 test items come from the same procedural generators as the training data, so the test measures generalisation to new objects of familiar kinds, not to unfamiliar foods.
+
 ## 5. Real scans
 
 Signed error per item, two scans of one meal:
