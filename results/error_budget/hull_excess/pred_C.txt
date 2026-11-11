@@ -1,0 +1,30 @@
+== C: n MF3D dev 62, analytic F 35; excess % (MF dev) pcts 5/25/50/75/95: [ 0.8  4.   7.9 14.7 47.3] | analytic F: [-1.3  0.2  2.7  5.5 25.6]
+feature          rho_MF  r2_MF  r2_anaF  r2_pooled
+V_ml             -0.14  0.31   0.07    0.06
+area_cm2         -0.00  0.46   0.03    0.24
+aspect           -0.56  0.15   0.07    0.12
+au_dn_cm2        +0.00  0.10   0.03    0.03
+au_frac          -0.08  0.00   0.29    0.00
+au_side_cm2      -0.09  0.16   0.00    0.05
+au_up_cm2        +0.44  0.44   0.01    0.20
+contact_ratio    +0.40  0.08   0.23    0.03
+convexity        -0.13  0.06   0.33    0.10
+elev_hi          +0.02  0.00   0.00    0.00
+elev_lo          +0.23  0.00   0.00    0.01
+fU_b1            +0.02  0.00   0.56    0.04
+fU_b2            +0.29  0.01   0.46    0.07
+fU_b3            +0.37  0.01   0.42    0.07
+fU_low           +0.25  0.08   0.00    0.10
+fU_tot           -0.45  0.06   0.16    0.11
+footprint_cm2    +0.39  0.67   0.03    0.47
+fp_mm            +0.65  0.13   0.48    0.19
+fullness         -0.28  0.14   0.31    0.18
+height_cm        -0.48  0.03   0.11    0.05
+s_over_v_cm      +0.37  0.03   0.45    0.10
+size_cm          -0.14  0.12   0.13    0.01
+LOCO-CV frac fp_mm (1 par): R2 MF dev -0.00, analytic F +0.23, pooled +0.07; residual excess pcts (MF dev, 5/25/50/75/95) [-5.1 -2.5  0.4  7.1 37.7]
+LOCO-CV reg ridge alpha 1: R2 MF dev +0.15, analytic F +0.24, pooled +0.20; residual excess pcts (MF dev, 5/25/50/75/95) [-16.6  -8.1  -2.6   1.7  27.9]
+bound check fU_tot: median excess/fU_tot on MF dev = 0.098 (excess is a fraction of fU_tot); all items excess <= fU_tot: False
+bound check fU_b3: median excess/fU_b3 on MF dev = 0.205 (excess is a fraction of fU_b3); all items excess <= fU_b3: False
+bound check fU_b2: median excess/fU_b2 on MF dev = 0.395 (excess is a fraction of fU_b2); all items excess <= fU_b2: False
+bound check fU_b1: median excess/fU_b1 on MF dev = 1.596 (excess is a fraction of fU_b1); all items excess <= fU_b1: False

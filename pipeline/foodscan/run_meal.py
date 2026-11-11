@@ -170,7 +170,7 @@ def _run(scan_dir: Path, container: Path | None = None, masks_dir: Path | None =
                 hf = hull_features(cinfo["grid"], plane, carve_views, cinfo["min_votes"]) if "grid" in cinfo else {"ok": 0}
                 carve_diag[-1].update(hull_feat=hf, carve_model_ml=float(out))
                 if carve_hidden_model != "dump":
-                    x = excess_ml(carve_hidden_model, hf, out)
+                    x = excess_ml(carve_hidden_model, hf, out, carve_view_stride == 1)
                     carve_diag[-1]["hidden_ml"] = x
                     out -= x
             return out

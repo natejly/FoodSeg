@@ -1,0 +1,28 @@
+== AC: pool n=97 (MF3D dev 62, analytic F 35); no correction: medAPE MF dev 6.61 analytic 1.79
+  frac fp_mm    CV medAPE MF 2.83 analytic 3.25 pooled 2.92  phi(all)=1.189
+  frac fU_b2    CV medAPE MF 3.01 analytic 3.02 pooled 3.01  phi(all)=0.2764
+  frac fU_b3    CV medAPE MF 3.22 analytic 3.18 pooled 3.18  phi(all)=0.1443
+  frac fU_low   CV medAPE MF 3.20 analytic 3.20 pooled 3.20  phi(all)=0.4042
+  frac au_frac  CV medAPE MF 4.77 analytic 3.19 pooled 3.92  phi(all)=0.1591
+  -> frac: fp_mm, phi=1.189 (1 parameter; fp_mm phi is delta in mm)
+  reg alpha     1 CV medAPE MF 3.38 analytic 2.73 pooled 3.18
+  reg alpha     3 CV medAPE MF 3.92 analytic 2.74 pooled 3.37
+  reg alpha    10 CV medAPE MF 4.23 analytic 2.79 pooled 3.55
+  reg alpha    30 CV medAPE MF 4.64 analytic 3.79 pooled 4.12
+  reg alpha   100 CV medAPE MF 4.17 analytic 4.76 pooled 4.33
+  reg alpha   300 CV medAPE MF 4.65 analytic 6.28 pooled 5.24
+  -> reg alpha=1, coef {'fp_mm': 0.0704, 'aspect': 0.0069, 'contact_ratio': 0.0402, 'convexity': -0.0509, 'fullness': -0.0057, 'fU_b3': -0.0291, 'fU_low': 0.0128, 'au_frac': 0.03}
+== C: pool n=97 (MF3D dev 62, analytic F 35); no correction: medAPE MF dev 7.92 analytic 2.70
+  frac fp_mm    CV medAPE MF 3.02 analytic 3.41 pooled 3.12  phi(all)=1.558
+  frac fU_b2    CV medAPE MF 3.74 analytic 3.86 pooled 3.86  phi(all)=0.3666
+  frac fU_b3    CV medAPE MF 3.21 analytic 4.20 pooled 3.76  phi(all)=0.1932
+  frac fU_low   CV medAPE MF 3.66 analytic 3.92 pooled 3.85  phi(all)=0.5558
+  frac au_frac  CV medAPE MF 4.63 analytic 3.53 pooled 4.08  phi(all)=0.2301
+  -> frac: fp_mm, phi=1.558 (1 parameter; fp_mm phi is delta in mm)
+  reg alpha     1 CV medAPE MF 5.08 analytic 2.61 pooled 3.57
+  reg alpha     3 CV medAPE MF 5.14 analytic 2.68 pooled 4.45
+  reg alpha    10 CV medAPE MF 5.16 analytic 3.16 pooled 4.67
+  reg alpha    30 CV medAPE MF 4.91 analytic 4.23 pooled 4.76
+  reg alpha   100 CV medAPE MF 4.78 analytic 4.95 pooled 4.92
+  reg alpha   300 CV medAPE MF 5.14 analytic 7.01 pooled 5.68
+  -> reg alpha=1, coef {'fp_mm': 0.0655, 'aspect': -0.0054, 'contact_ratio': 0.05, 'convexity': -0.0284, 'fullness': -0.0226, 'fU_b3': -0.0245, 'fU_low': 0.0223, 'au_frac': 0.0516}

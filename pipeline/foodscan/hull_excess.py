@@ -15,7 +15,10 @@ Estimators (all subtract from the carved volume that already has the derived she
         boundary voxels) span a convex "chord" completion conv(P); survivors outside it form the gap G (the volume between the chord and
         the hull's own cut, which is a tangent envelope). A parabolic (smooth quadratic) profile between a chord and its tangents holds
         2/3 of the chord-tangent region (Archimedes), so 1/3 of G is excess.  excess = G / 3.
-  frac  one parameter: excess = phi x (volume of a feature chosen in the artefact), phi fitted on analytic shapes + MF3D dev.
+        MEASURED: G is ~0 (the carve's own boundary faces are exposed by construction, so conv(P) covers the hull); geom is a no-op, see
+        results/error_budget/HULL_EXCESS.md.
+  frac  one parameter: excess fraction y = phi x footprint x 1 mm / V, i.e. an underside clearance of phi mm (1.19 mm with all views, 1.56 mm
+        with every 2nd view) over the contact footprint; phi fitted on procedural analytic shapes + MF3D dev (an empirical constant, not derived).
   reg   small ridge regression of excess/GT on a handful of features (artefact JSON), fitted on analytic + MF3D dev (never NV-3D).
 """
 from __future__ import annotations
@@ -28,7 +31,7 @@ import numpy as np
 MODEL_PATH = Path(__file__).with_name("hull_excess_model.json")
 BAND = 3                 # voxels from the hull boundary whose exposure is ray-marched; deeper voxels are unobservable by definition
 GEOM_FRACTION = 1.0 / 3.0  # excess share of the chord-tangent gap for a smooth (quadratic) hidden profile
-FEATURES = ["fU_tot", "fU_b1", "fU_b2", "fU_b3", "fG", "au_frac", "elev_lo", "elev_hi", "n_cam", "aspect", "contact_ratio",
+FEATURES = ["fp_mm", "fU_tot", "fU_b1", "fU_b2", "fU_b3", "fG", "au_frac", "elev_lo", "elev_hi", "n_cam", "aspect", "contact_ratio",
             "fullness", "convexity", "size_cm", "s_over_v_cm"]
 
 
@@ -165,21 +168,25 @@ def load_model(path: str | Path | None = None) -> dict:
     return json.loads(Path(path or MODEL_PATH).read_text())
 
 
-def excess_ml(kind: str, f: dict, carved_ml: float, model: dict | None = None) -> float:
-    """Estimated hull excess (mL, >= 0, <= 0.5 x carved) to subtract from `carved_ml` for estimator `kind` in {geom, frac, reg}."""
+def excess_ml(kind: str, f: dict, carved_ml: float, all_views: bool = False, model: dict | None = None) -> float:
+    """Estimated hull excess (mL, >= 0, <= 0.5 x carved) to subtract from `carved_ml` (the derived-shell volume) for estimator `kind` in
+    {geom, frac, reg}. frac / reg predict the excess fraction y = carved / truth - 1 and return carved x (1 - 1 / (1 + y)); the artefact holds one
+    set of constants per camera set (all_views -> "AC", else "C")."""
     if not f.get("ok"):
         return 0.0
     if kind == "geom":
         x = GEOM_FRACTION * f["G_ml"]
     else:
-        m = model or load_model()
+        m = (model or load_model())["AC" if all_views else "C"]
         if kind == "frac":
-            x = m["frac"]["phi"] * f[m["frac"]["feature"]] * f["V_ml"]      # feature = a hull-volume fraction (fU_*, fG)
+            y = m["frac"]["phi"] * (f["footprint_cm2"] * 0.1 / f["V_ml"] if m["frac"]["feature"] == "fp_mm" else f[m["frac"]["feature"]])
+            y = float(np.clip(y, 0.0, m["reg"]["cap"]))
         elif kind == "reg":
             r = m["reg"]
-            z = np.array([f[k] for k in r["features"]], float)
-            xr = float(r["intercept"] + ((z - np.array(r["mean"])) / np.array(r["scale"])) @ np.array(r["coef"]))
-            x = carved_ml * (1 - 1 / (1 + float(np.clip(xr, 0.0, r.get("cap", 0.3)))))
+            g = dict(f, fp_mm=f["footprint_cm2"] * 0.1 / f["V_ml"])
+            z = (np.array([g[k] for k in r["features"]], float) - np.array(r["mean"])) / np.array(r["scale"])
+            y = float(np.clip(r["intercept"] + z @ np.array(r["coef"]), 0.0, r["cap"]))
         else:
             raise ValueError(f"unknown hidden model {kind!r}")
+        x = carved_ml * (1 - 1 / (1 + y))
     return float(np.clip(x, 0.0, 0.5 * carved_ml))

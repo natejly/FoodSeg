@@ -81,13 +81,24 @@ def main() -> None:
     ap.add_argument("--scans-nv", type=Path, default=Path("/nfs/roberts/project/cpsc4900/cpsc4900_njl36/data/nv3d_e2e/scans"))
     ap.add_argument("--scans-nvd", type=Path, default=Path("/nfs/roberts/project/cpsc4900/cpsc4900_njl36/data/nv3d_e2e/scans_dd"))
     ap.add_argument("--scans-n5", type=Path, default=Path("/nfs/roberts/project/cpsc4900/cpsc4900_njl36/resume_hull/data/mf3d_n5"))
+    ap.add_argument("--scans-dd", type=Path, default=Path("/nfs/roberts/project/cpsc4900/cpsc4900_njl36/resume_pose2/data/mf3d_dd"))
     a = ap.parse_args()
     a.out.mkdir(parents=True, exist_ok=True)
     held = set((a.root / "keys_mf3d_heldout.txt").read_text().strip().split(","))
     allk = set((a.root / "keys_mf3d.txt").read_text().strip().split(","))
-    for name, sc, kind in (("mf3d", a.scans_mf3d, "mf3d"), ("mf3dn5", a.scans_n5, "mf3d"), ("nvc", a.scans_nv, "nv"), ("nvd", a.scans_nvd, "nv")):
+    for name, sc, kind in (("mf3d", a.scans_mf3d, "mf3d"), ("mf3dn5", a.scans_n5, "mf3d"), ("mf3dd", a.scans_dd, "mf3d"), ("nvc", a.scans_nv, "nv"), ("nvd", a.scans_nvd, "nv")):
         if (a.root / name).exists():
             write(a.out / f"{name}.csv", scan_set(a.root, name, sc, kind, held, allk - held))
+    rows = []
+    for f in sorted(glob.glob(str(a.root / "synth_v4/scans/*/result.json"))):
+        r = json.loads(Path(f).read_text())
+        for it in r["items"]:
+            if it.get("gt_ml") is None or it["gt_ml"] <= 1 or it.get("off_container") or it.get("stack_frac_any") is None or "ship_hid_frac_ml" not in it:
+                continue
+            rows.append({"scene": Path(f).parent.name, "id": it["id"], "name": it["name"], "truth": it["gt_ml"], "stack": it["stack_frac_any"],
+                         "est_default": it.get("ship_auto_ml"), "est_C": it["ship_model_ml"], "est_gAC": it["ship_hid_geom_ml"],
+                         "est_fAC": it["ship_hid_frac_ml"], "est_rAC": it["ship_hid_reg_ml"]})
+    write(a.out / "synth.csv", rows)
     for d in sorted(a.root.glob("analytic*")):
         rows = []
         for f in sorted(glob.glob(str(d / "res/*.json"))):

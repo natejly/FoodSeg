@@ -18,6 +18,7 @@ T=${SLURM_ARRAY_TASK_ID:-0}; N=${NSHARDS:-1}
 case ${SET:?} in
   mf3d)   SC=$PROJ/data/metafood3d/e2e_scans;;
   mf3dn5) SC=$ROOT/data/mf3d_n5;;
+  mf3dd)  SC=$PROJ/resume_pose2/data/mf3d_dd;;
   nvc)    SC=$PROJ/data/nv3d_e2e/scans;;
   nvd)    SC=$PROJ/data/nv3d_e2e/scans_dd;;
 esac

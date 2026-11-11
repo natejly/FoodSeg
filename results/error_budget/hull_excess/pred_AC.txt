@@ -1,0 +1,32 @@
+== AC: n MF3D dev 62, analytic F 35; excess % (MF dev) pcts 5/25/50/75/95: [-0.4  2.9  6.6 12.5 44.9] | analytic F: [-1.9 -0.3  1.   3.9 18.2]
+feature          rho_MF  r2_MF  r2_anaF  r2_pooled
+G_ml             +0.12  0.01   0.01    0.00
+V_ml             -0.12  0.32   0.06    0.07
+area_cm2         +0.02  0.49   0.03    0.29
+aspect           -0.62  0.17   0.08    0.14
+au_dn_cm2        -0.04  0.08   0.04    0.02
+au_frac          -0.22  0.02   0.26    0.00
+au_side_cm2      -0.13  0.13   0.00    0.03
+au_up_cm2        +0.22  0.21   0.00    0.22
+contact_ratio    +0.53  0.12   0.19    0.06
+convexity        -0.22  0.11   0.46    0.16
+elev_hi          -0.22  0.25   0.04    0.18
+elev_lo          +0.19  0.01   0.03    0.01
+fG               +0.12  0.02   0.01    0.00
+fU_b1            -0.07  0.00   0.54    0.02
+fU_b2            +0.24  0.00   0.39    0.03
+fU_b3            +0.29  0.00   0.35    0.03
+fU_low           +0.24  0.06   0.01    0.08
+fU_tot           -0.50  0.07   0.18    0.12
+footprint_cm2    +0.44  0.70   0.02    0.52
+fp_mm            +0.68  0.14   0.49    0.20
+fullness         -0.20  0.10   0.32    0.14
+height_cm        -0.53  0.04   0.10    0.06
+s_over_v_cm      +0.34  0.03   0.43    0.09
+size_cm          -0.12  0.13   0.11    0.01
+LOCO-CV frac fp_mm (1 par): R2 MF dev -0.02, analytic F +0.24, pooled +0.05; residual excess pcts (MF dev, 5/25/50/75/95) [-3.9 -1.8  0.4  5.6 37.3]
+LOCO-CV reg ridge alpha 1: R2 MF dev +0.19, analytic F +0.41, pooled +0.25; residual excess pcts (MF dev, 5/25/50/75/95) [-14.6  -6.1  -1.4   1.8  28.4]
+bound check fU_tot: median excess/fU_tot on MF dev = 0.087 (excess is a fraction of fU_tot); all items excess <= fU_tot: False
+bound check fU_b3: median excess/fU_b3 on MF dev = 0.165 (excess is a fraction of fU_b3); all items excess <= fU_b3: False
+bound check fU_b2: median excess/fU_b2 on MF dev = 0.318 (excess is a fraction of fU_b2); all items excess <= fU_b2: False
+bound check fU_b1: median excess/fU_b1 on MF dev = 1.371 (excess is a fraction of fU_b1); all items excess <= fU_b1: False
