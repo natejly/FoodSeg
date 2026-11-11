@@ -1,0 +1,151 @@
+{
+ "ref_default": {
+  "items": {
+   "sweet potato": {
+    "vol": 284.9231620458265,
+    "raw": 285.6,
+    "hidden": 8.365894194659116,
+    "fp_cm2": 70.52000000000001,
+    "h_mm": 56.23962524374613,
+    "err_pct": 13.064746843581943,
+    "support": {}
+   },
+   "kiwi": {
+    "vol": 107.37538222207313,
+    "raw": 106.736,
+    "hidden": 4.1007672875408785,
+    "fp_cm2": 34.28,
+    "h_mm": 43.827464699870845,
+    "err_pct": 18.64683118461119,
+    "support": {}
+   }
+  },
+  "carve": {
+   "mode": "auto",
+   "used": true,
+   "why": "207 views, azimuth gap 147 deg, sigma 4.5 mm",
+   "sigma_mm": 4.499048359508824,
+   "margin_mm": 4.499048359508824,
+   "gate_centre": "food"
+  },
+  "mev": null,
+  "sec": 21.1
+ },
+ "ref_slocal": {
+  "items": {
+   "sweet potato": {
+    "vol": 248.1866087353063,
+    "raw": 249.032,
+    "hidden": 8.158204015571664,
+    "fp_cm2": 70.52000000000001,
+    "h_mm": 51.018659641289695,
+    "err_pct": -1.5132505018625841,
+    "support": {
+     "n_ring": 175325,
+     "n_views": 207,
+     "status": "ok",
+     "dz_const_mm": 5.31,
+     "dz_plane_mm": 5.22,
+     "tilt": 0.02,
+     "spread_mm": 1.93,
+     "fit": "plane",
+     "dz_mm": 5.22
+    }
+   },
+   "kiwi": {
+    "vol": 92.36069588949579,
+    "raw": 91.944,
+    "hidden": 3.9849268756143386,
+    "fp_cm2": 34.28,
+    "h_mm": 39.49930232831262,
+    "err_pct": 2.056017557453904,
+    "support": {
+     "n_ring": 125720,
+     "n_views": 207,
+     "status": "ok",
+     "dz_const_mm": 4.31,
+     "dz_plane_mm": 4.35,
+     "tilt": 0.01,
+     "spread_mm": 1.95,
+     "fit": "plane",
+     "dz_mm": 4.35
+    }
+   }
+  },
+  "carve": {
+   "mode": "auto",
+   "used": true,
+   "why": "207 views, azimuth gap 147 deg, sigma 4.5 mm",
+   "sigma_mm": 4.499048359508824,
+   "margin_mm": 4.499048359508824,
+   "gate_centre": "food"
+  },
+  "mev": {
+   "support_local": true,
+   "halo_fix": false,
+   "mask_carve": false,
+   "n_mask_views": 207,
+   "n_ring_px": 322741
+  },
+  "sec": 12.7
+ },
+ "ref_all": {
+  "items": {
+   "sweet potato": {
+    "vol": 244.58816654937885,
+    "raw": 245.68,
+    "hidden": 7.8512836423369325,
+    "fp_cm2": 70.32000000000001,
+    "h_mm": 51.001291733613286,
+    "err_pct": -2.9412037502464905,
+    "support": {
+     "n_ring": 176514,
+     "n_views": 207,
+     "status": "ok",
+     "dz_const_mm": 5.31,
+     "dz_plane_mm": 5.24,
+     "tilt": 0.02,
+     "spread_mm": 1.94,
+     "fit": "plane",
+     "dz_mm": 5.24
+    }
+   },
+   "kiwi": {
+    "vol": 90.94276188876378,
+    "raw": 90.54400000000001,
+    "hidden": 3.8697595856238847,
+    "fp_cm2": 33.160000000000004,
+    "h_mm": 39.37573333051297,
+    "err_pct": 0.48923965609257714,
+    "support": {
+     "n_ring": 126527,
+     "n_views": 207,
+     "status": "ok",
+     "dz_const_mm": 4.29,
+     "dz_plane_mm": 4.33,
+     "tilt": 0.01,
+     "spread_mm": 1.95,
+     "fit": "plane",
+     "dz_mm": 4.33
+    }
+   }
+  },
+  "carve": {
+   "mode": "auto",
+   "used": true,
+   "why": "207 views, azimuth gap 148 deg, sigma 4.5 mm",
+   "sigma_mm": 4.483757859644919,
+   "margin_mm": 4.483757859644919,
+   "gate_centre": "food"
+  },
+  "mev": {
+   "support_local": true,
+   "halo_fix": true,
+   "mask_carve": true,
+   "n_mask_views": 207,
+   "n_ring_px": 322741,
+   "halo_px_edited": 57116
+  },
+  "sec": 16.9
+ }
+}

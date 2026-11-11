@@ -1,0 +1,14 @@
+{
+ "default": {
+  "error": "RuntimeError('\\x1b[1;31m[Open3D Error] (void open3d::t::geometry::kernel::voxel_grid::DepthTouchCPU(std::shared_ptr<core::HashMap> &, const core::Tensor &, const core::Tensor &, const core::Tensor &, core::Tensor &, index_t, float, float, float, float, index_t)) /Users/runner/work/Open3D/Open3D/cpp/open3d/t/geometry/kernel/VoxelBlockGridCPU.cpp:189: No block is touched in TSDF volume, abort integration. Please check specified parameters, especially depth_scale and voxel_size\\n\\x1b[0;m')",
+  "sec": 80.9
+ },
+ "stack": {
+  "error": "RuntimeError('\\x1b[1;31m[Open3D Error] (void open3d::t::geometry::kernel::voxel_grid::DepthTouchCPU(std::shared_ptr<core::HashMap> &, const core::Tensor &, const core::Tensor &, const core::Tensor &, core::Tensor &, index_t, float, float, float, float, index_t)) /Users/runner/work/Open3D/Open3D/cpp/open3d/t/geometry/kernel/VoxelBlockGridCPU.cpp:189: No block is touched in TSDF volume, abort integration. Please check specified parameters, especially depth_scale and voxel_size\\n\\x1b[0;m')",
+  "sec": 0.3
+ },
+ "stack_refine": {
+  "error": "RuntimeError('\\x1b[1;31m[Open3D Error] (void open3d::t::geometry::kernel::voxel_grid::DepthTouchCPU(std::shared_ptr<core::HashMap> &, const core::Tensor &, const core::Tensor &, const core::Tensor &, core::Tensor &, index_t, float, float, float, float, index_t)) /Users/runner/work/Open3D/Open3D/cpp/open3d/t/geometry/kernel/VoxelBlockGridCPU.cpp:189: No block is touched in TSDF volume, abort integration. Please check specified parameters, especially depth_scale and voxel_size\\n\\x1b[0;m')",
+  "sec": 7.2
+ }
+}

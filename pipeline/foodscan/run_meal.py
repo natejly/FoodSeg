@@ -68,7 +68,8 @@ def _run(scan_dir: Path, container: Path | None = None, masks_dir: Path | None =
         carve_shell_taper_mm: float = 0.0, pose_refine: bool = False, pose_refine_kw: dict | None = None,
         carve_view_stride: int | None = None, carve_gate_centre: str = "food", carve_shell_model: bool | None = None,
         carve_shell_model_scale: float = 1.0, amodal_fill: str | Path | None = None,
-        carve_hidden_model: str | None = None, carve_legacy: bool = False) -> dict:
+        carve_hidden_model: str | None = None, carve_legacy: bool = False,
+        support_local: bool = False, halo_fix: bool = False, mask_carve: bool = False, support_local_fit: str = "plane") -> dict:
     # Carve stack default (results/error_budget/VERIFY.md): every view + derived shell model + hidden-volume 'frac'. carve_legacy=True is the
     # old default (stride 2, constant CARVE_SHELL_MM shell, no hidden model); an explicitly passed value always overrides either default
     # (carve_hidden_model="none" = no hidden model on the new stack).
@@ -103,6 +104,31 @@ def _run(scan_dir: Path, container: Path | None = None, masks_dir: Path | None =
         print(f"[run_meal] warning: fitted support plane is {plane_info['tilt_deg']:.1f} deg off gravity; "
               "using the gravity-aligned plane through the lowest band")
 
+    # --- opt-in mask evidence (foodscan.mask_evidence): item-local support, depth-halo repair, silhouette carving. Plane support only.
+    if support_local_fit not in ("plane", "const"):
+        raise ValueError(f"support_local_fit must be 'plane' or 'const', got {support_local_fit!r}")
+    mev = {}
+    ring = outside = None
+    if (support_local or halo_fix or mask_carve) and (volume == "plane" or container):
+        print("[run_meal] warning: mask evidence needs --volume carve|auto without a container; flags ignored")
+    elif support_local or halo_fix or mask_carve:
+        from . import mask_evidence as ME
+        mdir0 = masks_dir or (scan_dir / "masks")
+        if mdir0.exists() and any(mdir0.glob("*.png")):
+            from .segment import load_masks as _load_masks
+            masks0, _ = _load_masks(scan_dir if mdir0 == scan_dir / "masks" else mdir0.parent)
+            mviews = ME.frame_views(scan.good_frames(), masks0)
+            mev = {"support_local": support_local, "halo_fix": halo_fix, "mask_carve": mask_carve, "n_mask_views": len(mviews)}
+            if support_local:
+                ring = ME.ring_points(mviews, plane)
+                mev["n_ring_px"] = int(len(ring["h"]))
+            if halo_fix:
+                mev["halo_px_edited"] = ME.halo_fix(scan.good_frames(), masks0, plane, ME.halo_field(ring) if support_local else None)
+                mesh, pcd = fuse(scan, voxel=voxel, stride=2)      # re-fuse the repaired depth; the plane stays the one fitted above
+                pts = np.asarray(pcd.points)
+        else:
+            print("[run_meal] warning: mask evidence needs masks; flags ignored")
+
     # --- support surface --------------------------------------------------
     support = None
     if container:
@@ -123,6 +149,8 @@ def _run(scan_dir: Path, container: Path | None = None, masks_dir: Path | None =
         above = points_above_plane(pts, plane, min_height=0.003)
         reg_info = {"container": "plane"}
     reg_info["pose_correct"] = pose_info
+    if mev:
+        reg_info["mask_evidence"] = mev
     reg_info["plane"] = {k: v for k, v in plane_info.items() if k != "n_inliers"} | {"n_inliers": int(plane_info["n_inliers"])}
 
     if vlm_names and not names:    # specific VLM names (OPENAI_BASE_URL vLLM server) become the SAM 3 prompts: tight crops around
@@ -148,6 +176,8 @@ def _run(scan_dir: Path, container: Path | None = None, masks_dir: Path | None =
         use, carve_margin_m, reg_info["carve"] = carve_plan(volume, carve_views, plane, above.mean(0) if len(above) else pts.mean(0),
                                                             carve_margin_k, carve_margin_floor_mm, carve_margin_mm, carve_margin_cap_mm)
         carve_all, carve_views = carve_views, (carve_views if use else None)
+        if mask_carve and mev:    # silhouette evidence, parallel to the carve views (same frames, same stride)
+            outside = ME.outside_maps(scan.good_frames(carve_view_stride), masks0)
     owner = None              # make_owner(cloud, labels) once labels exist
 
     def regate(food_pts: np.ndarray) -> None:
@@ -164,10 +194,11 @@ def _run(scan_dir: Path, container: Path | None = None, masks_dir: Path | None =
 
     carve_diag: list[dict] = []
 
-    def carved(item_pts: np.ndarray, item_id: int | None = None) -> float | None:
+    def carved(item_pts: np.ndarray, item_id: int | None = None, plane: Plane = plane) -> float | None:   # plane: the item's support (global unless support_local)
         if carve_views is None:
             return None
-        v, cinfo = carve_item_volume(item_pts, plane, carve_views, owner, item_id, margin=carve_margin_m, interface=carve_shell_model or bool(carve_hidden_model))
+        v, cinfo = carve_item_volume(item_pts, plane, carve_views, owner, item_id, margin=carve_margin_m, interface=carve_shell_model or bool(carve_hidden_model),
+                                     outside=outside)
         carve_diag.append({"carve_raw_ml": float(v), "carve_interface_cm2": cinfo.get("interface", {}).get("area_m2", 0.0) * 1e4})
         if carve_shell_model:     # opt-in: derived continuous hull-offset correction instead of the constant shell + 4.5 mm switch
             sg = reg_info["carve"]["sigma_mm"]
@@ -185,7 +216,7 @@ def _run(scan_dir: Path, container: Path | None = None, masks_dir: Path | None =
         return carve_shell_corrected_ml(v, carve_margin_m * 1e3, carve_shell_mm if carve_shell_mm is not None   # explicit override, else corrected poses: no shell
                                         else 0.0 if pose_info["mode"] == "feature" else None, carve_shell_taper_mm)
 
-    def item_volume(item_pts: np.ndarray, item_id: int | None = None) -> tuple[float, dict]:
+    def item_volume(item_pts: np.ndarray, item_id: int | None = None, plane: Plane = plane) -> tuple[float, dict]:
         if vertex_labels is not None and item_id is not None:
             sub, crop = crop_mesh_by_label(mesh, vertex_labels, item_id, item_pts, min_faces=min_label_faces)
         else:
@@ -258,17 +289,25 @@ def _run(scan_dir: Path, container: Path | None = None, masks_dir: Path | None =
             fp = [p for p in fp if len(p) >= min_item_points]
             regate(np.concatenate(fp) if fp else np.zeros((0, 3)))
         owner = make_owner(pts, labels) if carve_views is not None else None
+        ring_lab = ME.assign_ring(ring, make_owner(pts, labels)) if ring is not None else None
+        sigma_m = ((reg_info.get("carve") or {}).get("sigma_mm") or 0.0) / 1000 or None      # the scan's own table depth noise (None: carve not planned)
         for lid, ipts in split.items():
             # keep only the part of the item that is food (above the support)
             if support:
                 ipts = support.points_above(ipts, min_height=0.001)
             else:
                 ipts = points_above_plane(ipts, plane, min_height=0.001)
+            iplane, sinfo = plane, None
+            if ring is not None and len(ipts) >= min_item_points:    # item-local flat support: the table plane raised by the ring-estimated lift
+                dz, sinfo = ME.item_support(ring, ring_lab == lid, ipts, plane, support_local_fit, sigma_m)
+                if dz > 0:
+                    iplane = Plane(plane.normal, plane.d - dz)
+                    ipts = points_above_plane(ipts, iplane, min_height=0.001)
             if len(ipts) < min_item_points:
                 dropped.append({"id": lid, "name": meta.get(lid, {}).get("name", f"item_{lid}"),
                                 "n_points": int(len(ipts))})
                 continue
-            vol, crop = item_volume(ipts, lid)
+            vol, crop = item_volume(ipts, lid, iplane)
             items.append({"id": lid, "name": meta.get(lid, {}).get("name", f"item_{lid}"),
                           "mask_score": meta.get(lid, {}).get("mean_score"),
                           **({"name_candidates": meta[lid]["name_candidates"]} if meta.get(lid, {}).get("name_candidates") else {}),
@@ -276,9 +315,10 @@ def _run(scan_dir: Path, container: Path | None = None, masks_dir: Path | None =
                           "agree_fraction": float(lift.lift_agree[labels == lid].mean()),
                           "n_points": int(len(ipts)), "crop": crop["crop"],
                           "crop_faces": crop["n_faces"], "crop_label_faces": crop["label_faces"],
-                          **item_volume_result(vol, ipts, support or plane,
+                          **({"support_local": sinfo} if sinfo is not None else {}),
+                          **item_volume_result(vol, ipts, support or iplane,
                                                meta.get(lid, {}).get("name", f"item_{lid}"),
-                                               meta.get(lid, {}).get("kind"), carved_ml=carved(ipts, lid))})
+                                               meta.get(lid, {}).get("kind"), carved_ml=carved(ipts, lid, iplane))})
         if amodal_fill and items:   # opt-in learned hidden-volume add (foodscan.amodal_fill); the dish-height channel needs the lift's background labels
             from .amodal_fill import apply_amodal_fill
             lab_am = labels.copy(); bg = lift.lift_label >= 252; lab_am[bg] = lift.lift_label[bg]
@@ -446,6 +486,12 @@ def main() -> None:
                     help="opt-in: shell weight falls linearly over the 4.5 mm margin limit +- this width instead of a hard switch (default 0 = off)")
     ap.add_argument("--carve-hidden-model", default=None, choices=["dump", "geom", "frac", "reg", "none"],
                     help="(default frac unless --carve-legacy; none = off; needs the shell model): subtract an estimate of the visual hull's unobservable excess (foodscan/hull_excess.py); dump = record features only")
+    ap.add_argument("--support-local", action="store_true",
+                    help="opt-in: per-item flat support height from the non-food depth ring just outside the food masks (plate floor / towel lift above the table plane; foodscan.mask_evidence)")
+    ap.add_argument("--support-local-fit", default="plane", choices=["plane", "const"], help="ring estimator: tilt-tolerant plane evaluated at the item centroid (default) or the median")
+    ap.add_argument("--halo-fix", action="store_true", help="opt-in: depth pixels <= 2 native px outside the food masks that read > 3 mm above the support are set to the support depth before fusion (local support with --support-local, else the table plane)")
+    ap.add_argument("--mask-carve", action="store_true", help="opt-in silhouette carving: voxels projecting > 3 native px outside the food-mask union (unoccluded) are empty")
+    ap.add_argument("--mask-evidence", action="store_true", help="shorthand for --support-local --halo-fix --mask-carve")
     ap.add_argument("--amodal-fill", default=None, metavar="CKPT",
                     help="opt-in: add learned hidden columns for items touching a neighbour (foodscan.amodal_fill, frozen U-Net checkpoint, needs torch; leaf/topping kinds skipped; default off)")
     ap.add_argument("--poses", default=None, choices=[None, "arkit", "odometry", "refined", "anchor"])
@@ -471,7 +517,9 @@ def main() -> None:
               carve_view_stride=1 if args.carve_all_views else None, carve_legacy=args.carve_legacy, carve_gate_centre=args.carve_gate_centre,
               carve_shell_model=args.carve_shell_model, carve_shell_model_scale=args.carve_shell_model_scale,
               pose_refine=args.pose_refine, pose_refine_kw=json.loads(args.pose_refine_kw), amodal_fill=args.amodal_fill,
-              carve_hidden_model=args.carve_hidden_model)
+              carve_hidden_model=args.carve_hidden_model, support_local=args.support_local or args.mask_evidence,
+              halo_fix=args.halo_fix or args.mask_evidence, mask_carve=args.mask_carve or args.mask_evidence,
+              support_local_fit=args.support_local_fit)
     text = json.dumps(res, indent=1)
     print(text)
     if args.out:

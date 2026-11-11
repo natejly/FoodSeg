@@ -67,6 +67,8 @@ def make_view(src: Path, dst: Path, masks_from: Path | None = None) -> Path:
 def one(mode: str, scan: Path, res: Path, variant: str, key: str, gt: dict, volume: str = "plane", reuse: bool = False, **carve) -> dict:
     out: dict = {"key": key, "variant": variant, "mode": mode}
     t = time.time()
+    perturb = carve.pop("mask_perturb", None)      # mask_perturb spec: perturbed copy of the masks the pipeline reads (RES/maskperturb/<variant>/<key>/masks)
+    pdir = res / "maskperturb" / variant / key / "masks"
     if mode == "names":
         from foodscan.loader import Scan
         from foodscan.naming import name_scan, pick_views
@@ -75,7 +77,12 @@ def one(mode: str, scan: Path, res: Path, variant: str, key: str, gt: dict, volu
     else:
         from foodscan.run_meal import run
         if mode == "A":
-            r = run(scan, masks_dir=scan / "gt/masks", names=[oracle_name(gt)], nutrition=False, poses=POSES, volume=volume, **carve)
+            md = scan / "gt/masks"
+            if perturb:
+                from eval.mask_perturb import perturb_dir
+                md = perturb_dir(md, pdir, perturb)
+                out["mask_perturb"] = perturb
+            r = run(scan, masks_dir=md, names=[oracle_name(gt)], nutrition=False, poses=POSES, volume=volume, **carve)
         else:
             nf = res / "names" / variant / f"{key}.json"
             names = json.loads(nf.read_text())["names"] if nf.exists() else []
@@ -83,7 +90,13 @@ def one(mode: str, scan: Path, res: Path, variant: str, key: str, gt: dict, volu
             out["vlm_empty"] = not names
             if not reuse:      # reuse: the view already holds the masks of a finished B run (no SAM 3)
                 shutil.rmtree(scan / "masks", ignore_errors=True)
-            r = run(scan, names=names, segment=not reuse, nutrition=False, poses="arkit", volume=volume, carve_legacy=carve.get("carve_legacy", False))
+            bkw = {}
+            if reuse and perturb:      # B has no masks before SAM 3 runs: perturb only the reused ones
+                from eval.mask_perturb import perturb_dir
+                bkw["masks_dir"] = perturb_dir(scan / "masks", pdir, perturb)
+                out["mask_perturb"] = perturb
+            r = run(scan, names=names, segment=not reuse, nutrition=False, poses="arkit", volume=volume, carve_legacy=carve.get("carve_legacy", False),
+                    **{k: carve[k] for k in ("support_local", "support_local_fit", "halo_fix", "mask_carve") if reuse and k in carve}, **bkw)
             out.update(prompts=names, **mask_iou(scan))
             shutil.rmtree(scan / "masks" / "raw", ignore_errors=True)
         out["result"] = r
@@ -123,6 +136,12 @@ def main() -> None:
     ap.add_argument("--carve-shell-model", action="store_true", help="run_meal opt-in derived hull-offset correction (replaces the constant shell)")
     ap.add_argument("--carve-shell-model-scale", type=float, default=1.0)
     ap.add_argument("--carve-hidden-model", default=None, choices=["dump", "geom", "frac", "reg", "none"], help="run_meal hull-excess estimate (default frac unless --carve-legacy; none = off)")
+    ap.add_argument("--support-local", action="store_true", help="run_meal opt-in item-local support height (foodscan.mask_evidence; needs masks before the run: mode A, or B with --reuse-masks)")
+    ap.add_argument("--support-local-fit", default="plane", choices=["plane", "const"])
+    ap.add_argument("--halo-fix", action="store_true", help="run_meal opt-in depth-halo repair at the food masks")
+    ap.add_argument("--mask-carve", action="store_true", help="run_meal opt-in silhouette carving")
+    ap.add_argument("--mask-evidence", action="store_true", help="--support-local --halo-fix --mask-carve")
+    ap.add_argument("--mask-perturb", default="", help="JSON mask_perturb spec, e.g. '{\"dilate\":2}' or '{\"noise\":1.5,\"seed\":1}': perturb the masks fed to run_meal (mode A GT masks; mode B only with --reuse-masks)")
     ap.add_argument("--poses", default="arkit", help="mode A: run_meal poses= (default arkit)")
     args = ap.parse_args()
     global POSES
@@ -157,6 +176,14 @@ def main() -> None:
     if args.carve_shell_model:
         carve["carve_shell_model"] = True
     carve["carve_shell_model_scale"] = args.carve_shell_model_scale
+    if args.support_local or args.mask_evidence:
+        carve["support_local"], carve["support_local_fit"] = True, args.support_local_fit
+    if args.halo_fix or args.mask_evidence:
+        carve["halo_fix"] = True
+    if args.mask_carve or args.mask_evidence:
+        carve["mask_carve"] = True
+    if args.mask_perturb:
+        carve["mask_perturb"] = json.loads(args.mask_perturb)
     keys = sorted(p.parent.name for p in (args.scans / "orbit").glob("*/gt.json"))
     if args.keys:
         keys = [k for k in keys if k in args.keys.split(",")]

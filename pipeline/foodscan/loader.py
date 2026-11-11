@@ -46,11 +46,14 @@ class Frame:
 
     depth_source: str = "depth"      # "depth" (256x192 LiDAR) or "depth_hr" (PromptDA at RGB res)
     lidar_size: tuple[int, int] = (256, 192)
+    depth_edit: np.ndarray | None = None   # opt-in override of depth() (foodscan.mask_evidence.halo_fix); None = the file
 
     def rgb(self) -> np.ndarray:
         return np.asarray(Image.open(self._dir / "rgb" / f"{self._name}.jpg").convert("RGB"))
 
     def depth(self, smoothed: bool = False) -> np.ndarray:
+        if self.depth_edit is not None and not smoothed:
+            return self.depth_edit
         if self.depth_source == "depth_hr":
             sub = "depth_hr"
         else:

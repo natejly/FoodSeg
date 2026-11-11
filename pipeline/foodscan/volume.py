@@ -443,7 +443,7 @@ def depth_views(scan, stride: int = 2, min_conf: int = 2, max_depth: float = 0.8
 
 
 def carve_survivors(X: np.ndarray, views, margin: float = 0.004, min_votes: int = 1, pix_off: float = 0.5,
-                    carve_no_return: bool = False) -> np.ndarray:
+                    carve_no_return: bool = False, outside=None) -> np.ndarray:
     """Space carving core: bool (N,) of points of `X` (world, metres) that no camera sees past.
 
     views: iterable of (K, T_cw, depth): K 3x3 for the depth image, T_cw 4x4 OpenCV camera-to-world, depth HxW
@@ -453,10 +453,15 @@ def carve_survivors(X: np.ndarray, views, margin: float = 0.004, min_votes: int 
     pixel centres on integer indices (Frame.K_depth), 0.0 when centres are at index + 0.5. `carve_no_return`:
     a pixel without a return also carves (only safe on clean depth, e.g. a renderer; real LiDAR has dropouts).
     Shared by run_meal (--volume carve), eval/mf3d_e2e_diag.py and eval/mf3d_views.py.
+    `outside` (opt-in silhouette evidence, foodscan.mask_evidence): list parallel to `views` of bool maps on the depth grid (True =
+    the pixel is outside the dilated union of every food mask) or None (view without usable masks: no vote). A point also gets a
+    vote from such a view when it projects onto an outside pixel WITH a depth return and is not behind that surface by more than
+    `margin` (behind it = occluded by whatever the pixel shows, no evidence); at most one vote per view. Pixels of another food
+    item are inside the union, so a neighbour never carves this item.
     """
     votes = np.zeros(len(X), np.int16)
     keep = np.ones(len(X), bool)
-    for K, T, depth in views:
+    for k_view, (K, T, depth) in enumerate(views):
         idx = np.nonzero(keep)[0]
         if len(idx) == 0:
             break
@@ -471,7 +476,10 @@ def carve_survivors(X: np.ndarray, views, margin: float = 0.004, min_votes: int 
         d[ins] = depth[v[ins], u[ins]]
         d = np.where(d > 0, d, np.inf if carve_no_return else -1.0)     # also catches nan
         d[~ins] = -1.0
-        votes[idx[z < d - margin]] += 1
+        vote = z < d - margin
+        if outside is not None and outside[k_view] is not None:
+            vote |= (d > 0) & outside[k_view][v.clip(0, h - 1), u.clip(0, w - 1)] & (z <= d + margin)
+        votes[idx[vote]] += 1
         keep &= votes < min_votes
     return keep
 
@@ -556,7 +564,8 @@ def make_owner(pts: np.ndarray, labels: np.ndarray):
 
 def carve_item_volume(item_pts: np.ndarray, plane: Plane, views, owner=None, item_id: int | None = None,
                       vox: float = 0.002, margin: float = 0.002, min_votes: int | None = None,
-                      cap_to_surface: bool = True, vote_frac: float | None = None, interface: bool = False) -> tuple[float, dict]:
+                      cap_to_surface: bool = True, vote_frac: float | None = None, interface: bool = False,
+                      outside=None) -> tuple[float, dict]:
     """Carved (solid) volume in mL of one item resting on `plane`.
 
     Candidate voxels (`vox` grid in the plane basis, centres above the plane) are the columns under the item's
@@ -596,7 +605,7 @@ def carve_item_volume(item_pts: np.ndarray, plane: Plane, views, owner=None, ite
         cand = np.ones((len(ii), len(hs)), bool)
     vf = CARVE_VOTE_FRAC if vote_frac is None else vote_frac
     mv = max(CARVE_MIN_VOTES if min_votes is None else min_votes, int(np.ceil(vf * len(views))))
-    keep = carve_survivors(X.reshape(-1, 3), views, margin=margin, min_votes=mv)
+    keep = carve_survivors(X.reshape(-1, 3), views, margin=margin, min_votes=mv, outside=outside)
     X = X.reshape(-1, 3)
     keep0 = keep.copy()
     if owner is not None and item_id is not None and keep.any():
