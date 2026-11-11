@@ -65,6 +65,36 @@ def _lsq_plane(p: np.ndarray) -> tuple[np.ndarray, float]:
     return n, float(-n @ c)
 
 
+def ransac_plane(pts: np.ndarray, dist_thresh: float, n_iter: int, seed: int = 0) -> tuple[np.ndarray, np.ndarray]:
+    """Seeded RANSAC plane (unit normal, d: n.x + d = 0) and inlier indices, then one least-squares refit.
+
+    Replaces Open3D's `segment_plane`, which ignores `o3d.utility.random.seed` (identically seeded calls
+    returned different planes, even with one thread).  First best sample wins, so it is deterministic."""
+    rng = np.random.default_rng(seed)
+    tri = pts[rng.integers(0, len(pts), (n_iter, 3))]
+    nn = np.cross(tri[:, 1] - tri[:, 0], tri[:, 2] - tri[:, 0])
+    ln = np.linalg.norm(nn, axis=1)
+    ok = ln > 1e-12
+    nn = nn[ok] / ln[ok, None]
+    dd = -np.einsum("ij,ij->i", nn, tri[ok, 0])
+    sub = pts if len(pts) <= 20000 else pts[rng.choice(len(pts), 20000, replace=False)]   # score hypotheses on a subsample
+    cnt = np.zeros(len(nn), int)
+    step = 16
+    for i in range(0, len(nn), step):
+        cnt[i:i + step] = (np.abs(sub @ nn[i:i + step].T + dd[i:i + step]) < dist_thresh).sum(0)
+        w = cnt[:i + step].max() / len(sub)               # Open3D's stop rule: enough samples for 99.999999 % confidence
+        if i + step >= np.log(1e-8) / np.log(max(1 - w ** 3, 1e-12)):
+            cnt, nn, dd = cnt[:i + step], nn[:i + step], dd[:i + step]
+            break
+    b = int(np.argmax(cnt))
+    n, d = nn[b], float(dd[b])
+    inl = np.flatnonzero(np.abs(pts @ n + d) < dist_thresh)
+    if len(inl) >= 3:
+        n2, d2 = _lsq_plane(pts[inl])
+        n, d = (n2, d2) if n2 @ n > 0 else (-n2, -d2)
+    return np.r_[n, d], inl
+
+
 def fit_support_plane_info(pts: np.ndarray, dist_thresh: float = 0.002, n_iter: int = 2000,
                            up_hint: np.ndarray | None = None, robust: bool = True,
                            band: float = 0.02, max_tilt_deg: float = 2.0, seed: int = 0) -> tuple[Plane, dict]:
@@ -80,13 +110,8 @@ def fit_support_plane_info(pts: np.ndarray, dist_thresh: float = 0.002, n_iter: 
        (`info["gravity_fallback"]`). `info["tilt_deg"]` is the disagreement of the *fit* with gravity.
     `robust=False` keeps the old single-pass Open3D RANSAC.
     """
-    pcd = o3d.geometry.PointCloud(o3d.utility.Vector3dVector(pts))
-    o3d.utility.random.seed(seed)    # segment_plane draws from Open3D's global RNG; unseeded the coarse plane varied run to run
-    model, inliers = pcd.segment_plane(distance_threshold=dist_thresh, ransac_n=3,
-                                       num_iterations=n_iter)
-    n = np.array(model[:3])
-    norm = np.linalg.norm(n)
-    n, d = n / norm, model[3] / norm
+    model, inliers = ransac_plane(pts, dist_thresh, n_iter, seed)
+    n, d = model[:3], float(model[3])
     info: dict = {"robust": bool(robust), "gravity_fallback": False, "tilt_deg": None, "n_inliers": len(inliers)}
     if robust and up_hint is not None:
         # The dominant plane of a room scan can be a wall. With gravity known, only accept coarse

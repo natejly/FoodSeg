@@ -39,15 +39,20 @@ def test_plane_fit_ignores_open3d_global_rng():
         pl, _ = fit_support_plane_info(pts, up_hint=np.array([0.0, 0.0, 1.0]))
         out.append(np.r_[pl.normal, pl.d])
     assert all(np.array_equal(out[0], o) for o in out[1:]), out
-    called = []                                                           # white-box: the fit seeds Open3D's RNG itself (the black-box check above is
-    real = o3d.utility.random.seed                                        # not sensitive on this fixture: the numpy refinement hides the coarse plane)
-    o3d.utility.random.seed = lambda s: (called.append(s), real(s))[1]
-    try:
-        fit_support_plane_info(pts, up_hint=np.array([0.0, 0.0, 1.0]), seed=5)
-    finally:
-        o3d.utility.random.seed = real
-    assert called == [5], called
+
+
+def test_plane_fit_repeated_calls_one_plane_and_recovers_truth():
+    rng = np.random.default_rng(0)
+    n_true = np.array([0.01, 0.0, 1.0]); n_true /= np.linalg.norm(n_true)
+    xy = rng.uniform(-0.3, 0.3, (60000, 2))
+    z = -(n_true[0] * xy[:, 0]) / n_true[2] + 0.05 + rng.normal(0, 0.0007, 60000)
+    clutter = rng.normal(0, 0.03, (20000, 3)) + [0, 0, 0.1]               # food-like blob above the table
+    pts = np.r_[np.c_[xy, z], clutter]
+    planes = {tuple(np.r_[p.normal, p.d]) for p in (fit_support_plane_info(pts, up_hint=np.array([0.0, 0.0, 1.0]))[0] for _ in range(20))}
+    assert len(planes) == 1, len(planes)
+    n, d = np.array(next(iter(planes))[:3]), next(iter(planes))[3]
+    assert np.degrees(np.arccos(n @ n_true)) < 0.5 and abs(d + 0.05 * n_true[2]) < 2e-3, (n, d)
 
 
 if __name__ == "__main__":
-    test_canonical_order_ignores_input_order(); test_plane_fit_ignores_open3d_global_rng()
+    test_canonical_order_ignores_input_order(); test_plane_fit_ignores_open3d_global_rng(); test_plane_fit_repeated_calls_one_plane_and_recovers_truth()
