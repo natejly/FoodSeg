@@ -13,7 +13,7 @@
 # The cnn stage reads OUT/selection.json written by the select stage.  Code: resume_synthlearn/code_model (scripts/bouchet/synthlearn_sync.sh pushes it).
 set -euo pipefail
 P=/nfs/roberts/project/cpsc4900/cpsc4900_njl36; R=$P/resume_synthlearn
-TRAIN=${TRAIN:-"$R/feats/train $(ls -d $R/feats/gen_* 2>/dev/null | tr '\n' ' ')"}
+TRAIN=${TRAIN:-"$R/feats/train $(ls -d $R/feats/gen_train 2>/dev/null)"}
 VAL=${VAL:-$R/feats/val}; OUT=${OUT:-$R/pilot}; STAGES=${STAGES:-select,tab,lc,nn}
 module load miniconda; source activate $P/envs/thesis
 cd $R/code_model/pipeline; export PYTHONPATH=. OMP_NUM_THREADS=${SLURM_CPUS_PER_TASK:-8}

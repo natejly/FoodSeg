@@ -1,0 +1,28 @@
+{
+ "best": {
+  "base": "v_stack_noclass_ml",
+  "use_class": true,
+  "drop_amodal": false,
+  "loss": "absolute_error",
+  "lr": 0.05,
+  "n_iter": 300,
+  "depth": 4,
+  "leaf": 20,
+  "l2": 1.0,
+  "strict_med_ape_tuned": 0.16039178616412542,
+  "strict_med_ape_default": 0.16816609904746188
+ },
+ "best_clean": {
+  "base": "carve_model_ml",
+  "use_class": true,
+  "drop_amodal": true,
+  "loss": "absolute_error",
+  "lr": 0.05,
+  "n_iter": 300,
+  "depth": 6,
+  "leaf": 20,
+  "l2": 1.0,
+  "strict_med_ape_tuned": 0.16759903436459944,
+  "strict_med_ape_default": 0.1801383369604425
+ }
+}

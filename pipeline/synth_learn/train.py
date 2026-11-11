@@ -54,7 +54,7 @@ def stage_select(df, dv, out, k=5, seed=0):
     def best_of(m):
         return sel[m].sort_values("strict_med_ape").iloc[0]
     clean = sel["base"].isin(["v_r2_ml", "v_env_ml", "hull_convex_ml", "plane_closed_ml", "carve_model_ml", "direct"]) & sel["cols"].str.endswith("noamod")
-    pick = {"best": best_of(sel.index >= 0), "best_clean": best_of(clean)}
+    pick = {"best": best_of(sel.index >= 0), "best_clean": best_of(clean), "best_noclass": best_of(clean & (sel["cols"] == "nocls_noamod"))}   # noclass: ablation, amodal-free
     res = {}
     for name, row in pick.items():
         b = None if row["base"] == "direct" else row["base"]
@@ -130,7 +130,7 @@ def stage_tab(df, dv, out, B=10000, k=5, seed=0):
             for nm, d in (("oof_strict", df), ("val", dv)):
                 bds.append(M.breakdown(d, d[bn], f"BASE:{bn}").assign(set=nm))
         preds["oof"][f"vol_{name}"], preds["val"][f"vol_{name}"] = oof["vol"], pv["vol"]
-        if name in ("best", "best_clean"):
+        if name in ("best", "best_clean", "best_noclass"):
             for q in ("q10", "q50", "q90", "width", "std"):
                 preds["oof"][f"{q}_{name}"], preds["val"][f"{q}_{name}"] = oof[q], pv[q]
             cal[name] = _calib(oof, df, dv, pv, name, out)

@@ -34,6 +34,19 @@ def main(argv=None):
     p.add_argument("--B", type=int, default=10000)
     p.add_argument("--epochs", type=int, default=60)
     p.add_argument("--seeds", type=int, default=3)
+    p.add_argument("--redo", action="store_true")
+    z = sub.add_parser("freeze")
+    z.add_argument("--train", nargs="+", required=True)
+    z.add_argument("--val", nargs="*", default=[])
+    z.add_argument("--with-val", action="store_true", help="also fit on the val dirs (default: train only)")
+    z.add_argument("--selection", required=True)
+    z.add_argument("--out", required=True)
+    sc = sub.add_parser("score-final")
+    sc.add_argument("--frozen", required=True)
+    sc.add_argument("--sets", nargs="+", required=True, help="name=featdir ...; each set is scored once (marker file), --force counts a further look")
+    sc.add_argument("--out", required=True)
+    sc.add_argument("--force", action="store_true")
+    sc.add_argument("--B", type=int, default=10000)
     f = sub.add_parser("fit")
     f.add_argument("--train", nargs="+", required=True)
     f.add_argument("--out", required=True)
@@ -56,6 +69,9 @@ def main(argv=None):
         dv, gv = load(a.val)
         print(f"train {len(df)} items / {df.scene.nunique()} scenes; val {len(dv)} items / {dv.scene.nunique()} scenes", flush=True)
         for st in a.stages.split(","):
+            if (out / f".done_{st}").exists() and not a.redo:
+                print("== stage", st, "already done (use --redo)", flush=True)
+                continue
             print("== stage", st, flush=True)
             if st == "select":
                 T.stage_select(df, dv, out)
@@ -69,6 +85,13 @@ def main(argv=None):
                 T.stage_cnn(df, g, dv, gv, out, seeds=a.seeds, epochs=a.epochs)
             else:
                 sys.exit(f"unknown stage {st}")
+            (out / f".done_{st}").write_text("ok\n")
+    elif a.cmd == "freeze":
+        from synth_learn import final
+        final.freeze(a.train, a.selection, a.out, a.val, a.with_val)
+    elif a.cmd == "score-final":
+        from synth_learn import final
+        final.score(a.frozen, dict(s.split("=", 1) for s in a.sets), a.out, a.force, a.B)
     elif a.cmd == "fit":
         df, _ = load(a.train)
         if a.selection:

@@ -8,7 +8,7 @@ Scope: the final state of `pipeline/foodscan/` after the support fix (Part A), t
 2. Real-world-like benchmarks: the target of under 5 % median APE is met on every set except MF3D non-watertight (5.51 %, open meshes, the ground truth is not a true volume) and MF3D 5 mm-corr (5.04 %, 0.04 over; the previous default is 5.90 %).
 3. On drifted-pose sets the new default beats the previous default by 7.9 to 11.3 pp, with CIs excluding 0. On clean sets it is tied within 0.2 pp, CIs including 0 (NV-3D clean +0.20 [-0.04, +0.38], lower bound -0.04).
 4. Synthetic scenes (v3, development set): 37.0 % median APE from 64.9 % for the previous default, against 24 % for the error-budget harness and 15.3 % for the all-oracle floor. 5 % on synth is not reached and the run_meal-versus-harness gap is not closed.
-5. synth v4 (the one-shot held-out set) has NOT been run. See section 6.
+5. synth v4 (the one-shot held-out set) was run on the final code: no-flag `run_meal` median APE 44.6 % (n = 154 of 175), worse than v3 (37.0 %). See section 8.
 6. The real-scan result is n = 1 meal, 4 items, and it informed one default choice (section 3.4). It is not held out for that decision.
 
 ## 1. Part A: the support fix at its cause
@@ -177,19 +177,19 @@ Correction note on the analytic 5c L row: the brief said that row was shifted. I
 | NV-3D clean 99, MF3D watertight 125 | include development scans used for the A1 checks |
 | Analytic shapes (18), NV-3D drifted 99 | include development scans |
 | synth v3 | development for B1 and B2 |
-| synth v4 | one-shot held-out, PENDING |
+| synth v4 | one-shot held-out, run once on the final code (section 8) |
 | real scans | informed the default dish decision (n = 1 meal), not held out for it |
 
-### 6.2 synth v4 not yet run
+### 6.2 synth v4
 
-Jobs 32968464 (GT, array 0-9) and 32968466 (SAM, array 0-4) were submitted on the final code, but the cluster SSH (Duo) expired before the results could be read. To finish: on the cluster `cd $PROJ/resume_final`, put only synth_v4 in a root, and run `python -m eval.final_stats` to write `results/error_budget/final/stats_v4.*`. So the final no-flag `run_meal` number on v4 is not available. On v3 (development) it is 37.0 % median, against 24 % for the harness and 15.3 % for the all-oracle floor (harness-all-oracles 15.3 %, perfect 2 mm column model 10.0 %: SYNTH_STACK.md). 5 % on synth is not reached, and the gap between `run_meal` and the harness is not closed. Pieces not explained: bowls, stacked scenes, hull floor. A learned completion model is being developed separately by another agent in `pipeline/synth_learn`.
+Run on the final code; results in section 8 (`final/stats_v4.md`, `stats_v4.csv`). On v4 the final no-flag `run_meal` is 44.6 % median APE, against 24 % for the harness and 15.3 % for the all-oracle floor. 5 % on synth is not reached and the gap to the harness is not closed. Pieces not explained: bowls, stacked scenes, hull floor. A learned completion model is being developed separately by another agent in `pipeline/synth_learn`.
 
 ### 6.3 Not established
 
 - Real data is n = 1 meal / 4 items, with mass / density ground truth, not measured volume.
 - 5 % on non-watertight MF3D is not meaningful (open meshes) and cannot be achieved by the pipeline.
 - The synthetic floor (15.3 %) is not reached by `run_meal` (37.0 %).
-- v4 is pending.
+- v4 is run (section 8): 44.6 % median, not the 37.0 % seen on the v3 development set.
 - The dish surface on bowls: the floor is not observable (the surface is the rim level); synth v3 bowls stay at 62.7 % median.
 - Clutter within 30 mm of the food is counted as dish.
 - The view-scatter cap (1 mm) is not validated on real data and fails on 212836 without the dish path.
@@ -202,7 +202,7 @@ Jobs 32968464 (GT, array 0-9) and 32968466 (SAM, array 0-4) were submitted on th
 
 Tests (verified by agents): 268 passed, 22 skipped, 0 failed, run twice (273.8 s and 289.4 s).
 
-Jobs: smoke 32964497-509. Full Part A: MF3D F/P/A/L 32965443/48/53/58, NV-3D clean 32965444/49/54/59, NV-3D drifted 32965445/50/55/60, MF3D drifted 32965446/51/56/61, MF3D 5 mm-corr 32965447/52/57/62, analytic 32965463, synth v3 GT 32965464, SAM 32965465. v4: 32968464 / 32968466 (unread). Earlier dev A1 jobs 32932402, 32932728, 32932730-40. B1 dev jobs 32933151, 32933460, 32934045-46, 32934394-96, 32934450, 32934695, 32933167.
+Jobs: smoke 32964497-509. Full Part A: MF3D F/P/A/L 32965443/48/53/58, NV-3D clean 32965444/49/54/59, NV-3D drifted 32965445/50/55/60, MF3D drifted 32965446/51/56/61, MF3D 5 mm-corr 32965447/52/57/62, analytic 32965463, synth v3 GT 32965464, SAM 32965465. v4: 32968464 (GT, 10 shards) / 32968466 (SAM, 5 shards), all COMPLETED, read in section 8. Earlier dev A1 jobs 32932402, 32932728, 32932730-40. B1 dev jobs 32933151, 32933460, 32934045-46, 32934394-96, 32934450, 32934695, 32933167.
 
 Files changed (read-only `git status --short` in the worktree; 83 entries, no commit):
 
@@ -522,3 +522,58 @@ Columns: refine acc = refinement acceptance rate, S fallback = support-local fal
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | R2 | 46 | 43.1 | -11.7 | -6.1 | 45.2 | 93.1 | 13 | 20 | 30 |  |  |  |  |  |  | 1.00 | 1.00 | 0.68 | 36 |
 | R2sam | 46 | 43.8 | -13.4 | -8.8 | 45.0 | 95.0 | 11 | 15 | 35 |  |  |  |  | +0.8 [-8.9, +8.3] | +0.8 [-8.9, +8.3] | 0.97 | 1.00 | 0.73 | 34 |
+
+## 8. Synth v4 (one-shot, final code)
+
+Source: `results/error_budget/final/stats_v4.md` / `stats_v4.csv` (same `eval.final_stats`, same code as v3, run on a root holding only `synth_v4`). Jobs 32968464 (GT, array 0-9) and 32968466 (SAM, array 0-4): all 15 tasks COMPLETED (6.9 to 11.8 min each). All six rungs (R0, R1, R1b, R2, R3, R2sam) have output for all 50 scenes, 0 error files; no shard resubmitted.
+
+Matched: n = 154 of 175 ground-truth items (items with no pipeline estimate in any rung are dropped; for R2 vs R2sam n = 150). Paired bootstrap resamples scenes (10000, seed 0). Error is signed % of GT volume; APE its absolute value.
+
+Rungs: R0 = previous default, R1 = +refine, R1b = +support-local, R2 = final no-flag `run_meal` (adds dish surface, scan-dependent view policy), R3 = R2 + amodal completion.
+
+| Rung | n | median APE | median signed | mean signed | p90 | <5 % | <10 % | <20 % | d vs prev [CI] | d vs R0 [CI] |
+|---|---|---|---|---|---|---|---|---|---|---|
+| R0 | 154 | 54.1 | +25.0 | 170.3 | 200.2 | 2 | 7 | 18 | | |
+| R1 | 154 | 48.8 | +31.4 | 181.4 | 214.6 | 6 | 11 | 20 | -5.3 [-15.0, +2.5] | -5.3 [-15.0, +2.5] |
+| R1b | 154 | 46.7 | +8.1 | 118.9 | 254.7 | 8 | 12 | 24 | -2.1 [-9.4, +8.1] | -7.4 [-13.4, +1.5] |
+| R2 (final no-flag) | 154 | 44.6 | +1.7 | 104.2 | 252.3 | 3 | 10 | 29 | -2.1 [-9.8, +3.2] | -9.5 [-17.1, -1.1] |
+| R3 (+amodal) | 154 | 42.0 | +14.6 | 116.6 | 291.3 | 8 | 16 | 27 | -2.6 [-10.4, +2.9] | -12.0 [-22.1, -3.7] |
+
+Mean APE: R0 205.0, R1 201.0, R1b 155.7, R2 143.1, R3 144.3. Refine accepted 98 %, support-local fallback 68 % (R1b) / 100 % (R2), dish surface fires on 76 % (R2).
+
+Reading: only R2 and R3 against R0 exclude 0. No single step beyond R0 is distinguishable from 0 (every CI against the previous rung includes 0). The mean is dominated by a few very large overestimates (mean signed 104, p90 252 %); the medians are not representative of the tail.
+
+### 8.1 Subsets (median APE; median signed in brackets)
+
+| Subset | n | R0 | R1b | R2 | R2 vs R0 [CI] |
+|---|---|---|---|---|---|
+| isolated | 76 | 56.5 [+35.5] | 45.1 [+27.2] | 43.5 [+19.3] | -13.0 [-28.6, -3.1] |
+| stacked | 78 | 49.2 [+15.2] | 47.8 [-3.5] | 45.8 [-14.3] | -3.3 [-15.1, +10.1] |
+| rigid (NV-3D) | 60 | 54.1 [-14.0] | 29.9 [-4.9] | 32.4 [-8.1] | -21.6 [-35.6, -8.7] |
+| soft/pile | 65 | 34.1 [+18.2] | 46.2 [-3.6] | 34.0 [-16.8] | -0.1 [-10.9, +15.0] |
+| leaf | 14 | 1524.7 | 1101.9 | 1055.2 | -469.5 [-1347.1, -52.6] |
+| topping/sauce | 15 | 96.4 | 136.6 | 88.8 | -7.6 [-20.7, +104.2] |
+| bowl | 72 | 57.6 [+20.2] | 47.4 [+23.6] | 47.9 [+2.8] | -9.7 [-26.2, +2.0] |
+| plate | 82 | 46.1 [+29.4] | 45.3 [-4.3] | 39.5 [+0.9] | -6.6 [-17.1, +1.3] |
+| size small (tercile) | 49 | 96.6 | 88.8 | 88.7 | -7.9 [-54.4, +28.6] |
+| size mid | 48 | 42.1 | 34.3 | 28.6 | -13.5 [-31.4, +0.2] |
+| size large | 57 | 38.5 | 39.2 | 33.1 | -5.4 [-14.8, +6.4] |
+
+R3 (amodal) helps on stacked (36.0 median, -9.9 [-19.8, +0.0] vs R2) and plates (33.4), but not on isolated items (47.0, +3.5 vs R2) or bowls (50.6).
+
+### 8.2 R2 vs SAM masks
+
+Same items, n = 150: R2 (ground-truth masks) median APE 43.9, R2sam 44.6; d = +0.7 [-3.6, +3.7]. Mean signed 105.7 vs 129.7; <20 % 31 vs 30. SAM masks cost nothing measurable on the median; the mean overestimate grows (isolated: mean signed 189.5 vs 241.5).
+
+### 8.3 Against v3 (development set)
+
+Same rung definitions and code. R0, R1b, R2, R3 on v3 (n = 130 of 142): 64.9, 42.2, 37.0, 39.3; on v4 (n = 154 of 175): 54.1, 46.7, 44.6, 42.0.
+
+- The final default is 7.6 pp worse on v4 than on v3 (44.6 vs 37.0); the gain over R0 is smaller (-9.5 [-17.1, -1.1] vs -28.0 [-37.8, -7.3]) mostly because R0 is better on v4 (54.1 vs 64.9) and R2 is worse. The previous rung deltas are all inside their CI in both sets.
+- Ordering R2 over R1b holds in both sets (not significant in either). R3 is best on v4 (42.0) but R2 is best on v3; neither difference is significant, so which one is better is not established.
+- Subsets (R2 median APE, v3 to v4): stacked 28.5 to 45.8 (much worse on v4), isolated 59.0 to 43.5 (better), bowl 62.7 to 47.9 (better). Plate on v3 was not compared. The two sets differ in composition (v4 has 175 items, 14 leaf items at about 1000 % error, 15 toppings), so the shift cannot be attributed to the pipeline alone; the v3 and v4 subset tables are in `final/stats.md` and `final/stats_v4.md`.
+- SAM vs GT masks: v3 +1.0 [-6.0, +10.2], v4 +0.7 [-3.6, +3.7]; same conclusion.
+
+### 8.4 Stated plainly
+
+The final no-flag `run_meal` on synth v4 is 44.6 % median APE (mean APE 143.1 %, median signed +1.7 %, 29 % of items under 20 %). It is 20.6 pp above the 24 % error-budget harness and 29.3 pp above the 15.3 % all-oracle floor (both figures from v3 / SYNTH_STACK.md, not recomputed on v4). The target of 5 % median is not reached (3 % of items under 5 %), the harness gap is not closed, and the held-out result is worse than the development result (37.0 %). Leaves (about 1000 % over) and small items (about 89 % median) remain the dominant failures.
