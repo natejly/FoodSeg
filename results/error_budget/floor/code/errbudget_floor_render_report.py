@@ -62,6 +62,21 @@ def main() -> None:
                 line.append(f"{med(rs, k)[0]:+.1f} / {med(rs, k, True)[0]:.1f}")
             line.append(f"{med(rs, 'fused_d_med_mm')[0]:.2f} / {med(rs, 'fused_d_p90_mm')[0]:.2f}")
             print(" | ".join(line))
+    print("\nAPE percentiles (median / p90 / max) per config:")
+    for kind in sorted({r["kind"] for r in rows}):
+        for s in (0.0, 1.0, 2.0):
+            rs = [r for r in rows if r["kind"] == kind and r["sigma_mm"] == s]
+            for k in ("auto_pct", "carve0.5_pct", "carve1_pct", "carve2_pct", "carve2_shell07_pct"):
+                x = np.abs(np.array([r[k] for r in rs if r.get(k) is not None], float))
+                if len(x):
+                    print(f"  {kind} sigma {s:g} {k:20s} n={len(x)} med {np.median(x):5.2f} p90 {np.percentile(x, 90):5.2f} max {x.max():5.2f}")
+    if len({r['kind'] for r in rows}) == 1 and rows[0]["kind"] == "mf3d":
+        print("\nMF3D per object (sigma 2 mm): true mL, auto %, carve2 raw %, carve0.5 raw % at sigma 0")
+        by = {(r["key"], r["sigma_mm"]): r for r in rows}
+        for k in sorted({r["key"] for r in rows}, key=lambda k: by[(k, 2.0)]["true_ml"] if (k, 2.0) in by else 0):
+            a, b = by.get((k, 2.0)), by.get((k, 0.0))
+            if a and b:
+                print(f"  {k:40s} {a['true_ml']:7.1f}  auto {a['auto_pct']:+6.1f}  carve2raw {a['carve2_pct']:+6.1f}  carve0.5raw@0 {b['carve0.5_pct']:+6.1f}  env {a['env_pct']:+6.1f}")
     print("\nper analytic shape, sigma 2 mm and 0 mm: auto signed %, carve1 raw %, carve2 raw %, env %")
     for r in rows:
         if r["kind"] == "analytic" and r["sigma_mm"] in (0.0, 2.0):

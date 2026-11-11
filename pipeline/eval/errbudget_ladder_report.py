@@ -196,8 +196,8 @@ def main():
         md.append(f"\n### Hull excess over GT (visual hull of the views, depth carving, noise-free, exact plane), {b}, n={len(ks)}; signed % = 100(VH/GT - 1)\n")
         md.append("| hull | median signed % | median APE % | p90 signed % | min signed % | n with VH < GT-1% |\n|---|---|---|---|---|---|")
         for nm, key in (("0.5 mm, 26 views (VH_ideal)", "vh05_n26"), ("0.5 mm, 13 views (run_meal stride 2)", "vh05_n13"), ("1 mm, 12 orbit views", "vh1_n12"),
-                        ("1 mm, 13 views", "vh1_n13"), ("1 mm, 24 orbit views", "vh1_n24"), ("1 mm, 26 views", "vh1_n26"),
-                        ("1 mm, 26 views, silhouette only (no depth carving)", "vh1_sil26"), ("1 mm, 26 views at 3x depth resolution", "vh1_n26_hires"),
+                        ("1 mm, 24 orbit views", "vh1_n24"), ("1 mm, 26 views", "vh1_n26"),
+                        ("1 mm, 26 views, silhouette only (no depth carving)", "vh1_sil26"),
                         ("1 mm, 100 ideal orbit views", "vh1_orbit100"), ("1 mm, 100 ideal hemisphere views", "vh1_sphere100"),
                         ("GT plane-closing height map (2 mm)", "gt_topmap_ml")):
             e = np.array([h[key] for h in H])
@@ -207,6 +207,14 @@ def main():
         for k, h in zip(ks, H):
             by.setdefault(meta[b][k]["type"], []).append(100 * (h["vh05_n26"] / h["gt_ml"] - 1))
         md.append("\nVH_ideal (0.5 mm, 26 views) excess by shape class: " + "; ".join(f"{t}: n={len(by[t])}, median {np.median(by[t]):+.1f} %" for t in TYPES if t in by) + "\n")
+    # ---------------- decomposition of the default: hidden volume (VH_ideal vs GT) + what the pipeline's carving does relative to the ideal hull
+    md.append("\n### Default = hidden volume + carve-vs-ideal-hull (per item, signed %; median over items)\n")
+    md.append("| set | n | default | VH_ideal vs GT (hidden volume, 26 views) | default vs VH_ideal (carve effect: erosion by margin/noise/2 mm voxels + shell 0.7, 13 views) | Pearson r(default, VH_ideal excess) | share of items with VH_ideal excess > 5 % | share with default APE < 5 % |\n|---|---|---|---|---|---|---|---|")
+    for (b, nm), ks in sets.items():
+        d0 = stats(rows[b], meta[b], ks, "default")
+        dv = stats(rows[b], meta[b], ks, "d26")
+        cv = 100 * ((1 + d0 / 100) / (1 + dv / 100) - 1)
+        md.append(f"| {b} {nm} | {len(ks)} | {np.median(d0):+.2f} | {np.median(dv):+.2f} | {np.median(cv):+.2f} | {np.corrcoef(d0, dv)[0, 1]:+.2f} | {(dv > 5).mean():.2f} | {(np.abs(d0) < 5).mean():.2f} |")
     # ---------------- worst 15
     wsets = [("mf3d", "held-out"), ("nv3d_c", "all"), ("nv3d_d", "all")]
     for b, nm in wsets:
@@ -215,7 +223,8 @@ def main():
         worst = sorted(ks, key=lambda k: -abs(sg[k]))[:15]
         with open(out / f"worst15_{b}.csv", "w", newline="") as fh:
             w = csv.writer(fh)
-            cols = ["key", "type", "gt_ml", "default_signed", "a", "b", "c0", "ac0", "d26", "gt_topmap", "plane_off_mm", "sigma_hat_mm", "margin_mm", "extent_cm", "gt_fill"]
+            cols = ["key", "type", "gt_ml", "default_signed", "a", "b", "c0", "ac0", "d26", "gt_topmap", "plane_off_mm", "sigma_hat_mm", "margin_mm", "extent_cm", "gt_fill", "drift_rms_mm"]
+            drift = json.loads((REPO / "results/error_budget/ladder/drift_stats.json").read_text()) if b == "nv3d_d" else {}
             w.writerow(cols)
             for k in worst:
                 d, m = rows[b][k], meta[b][k]
@@ -223,7 +232,7 @@ def main():
                 cv = d["default"].get("carve") or {}
                 w.writerow([k, m["type"], round(m["gt"], 1), round(sg[k], 1), sgn("a"), sgn("b"), sgn("c0"), sgn("ac0"), sgn("d26"), sgn("f"),
                             round(d["default"].get("plane_off_mm", float("nan")), 2), round(cv.get("sigma_mm") or float("nan"), 2),
-                            round(cv.get("margin_mm") or float("nan"), 2), m["hull"]["extent_cm"], round(m["hull"]["gt_fill"], 2)])
+                            round(cv.get("margin_mm") or float("nan"), 2), m["hull"]["extent_cm"], round(m["hull"]["gt_fill"], 2), round(drift[k]["trans_rms_mm"], 1) if k in drift else ""])
         md.append(f"\n### Worst 15 at default, {b} {nm} (signed %, see worst15_{b}.csv)\n")
     # ---------------- drifted decomposition
     kd = [k for k in sets[("nv3d_d", "all")] if k in rows["nv3d_c"] and "default" in rows["nv3d_c"][k] and "b" in rows["nv3d_d"][k]]
@@ -237,6 +246,13 @@ def main():
     d1 = boot_delta(dd, bb)
     d2 = boot_delta(bb, cc)
     md.append(f"\npose drift effect (default -> true poses, sigma fixed 2.8): {d1[0]:+.2f} pp [{d1[1]:+.2f}, {d1[2]:+.2f}]; sigma effect (2.8 -> 2.0, true poses): {d2[0]:+.2f} pp [{d2[1]:+.2f}, {d2[2]:+.2f}]\n")
+    dr = json.loads((REPO / "results/error_budget/ladder/drift_stats.json").read_text())
+    rms = np.array([dr[k]["trans_rms_mm"] for k in kd])
+    rk = lambda x: np.argsort(np.argsort(x)).astype(float)   # noqa: E731
+    md.append(f"Spearman(default APE, drift translation RMS) = {np.corrcoef(rk(rms), rk(dd))[0, 1]:+.2f}; with TRUE poses (b) = {np.corrcoef(rk(rms), rk(bb))[0, 1]:+.2f}. "
+              + "Default median APE by drift RMS tercile: " + ", ".join(
+                  f"{lo:.0f}-{hi:.0f} mm: {np.median(dd[(rms >= lo) & (rms <= hi)]):.1f} % (n={((rms >= lo) & (rms <= hi)).sum()})"
+                  for lo, hi in zip(np.r_[rms.min(), np.percentile(rms, [100 / 3, 200 / 3])], np.r_[np.percentile(rms, [100 / 3, 200 / 3]), rms.max()])) + "\n")
     (out / "ladder.md").write_text("\n".join(md))
     print("\n".join(md))
 

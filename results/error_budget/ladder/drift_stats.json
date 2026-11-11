@@ -1,0 +1,422 @@
+{
+ "id-1-salad-chicken-strip-7g": {
+  "trans_rms_mm": 14.623601796304612,
+  "end_mm": 14.807441437385023
+ },
+ "id-10-nature-valley-granola-bar-18g": {
+  "trans_rms_mm": 6.013314045608911,
+  "end_mm": 9.283120838054089
+ },
+ "id-100-steak-153g": {
+  "trans_rms_mm": 9.995665289094177,
+  "end_mm": 15.43898856502868
+ },
+ "id-101-steak-piece-28g": {
+  "trans_rms_mm": 5.55160013517155,
+  "end_mm": 8.665233475074816
+ },
+ "id-102-steak-piece-13g": {
+  "trans_rms_mm": 7.9798032777861,
+  "end_mm": 17.966762428396663
+ },
+ "id-103-steak-piece-14g": {
+  "trans_rms_mm": 17.907996587015976,
+  "end_mm": 22.534549602728912
+ },
+ "id-104-chocolate-granola-bar-35g": {
+  "trans_rms_mm": 10.234041714429118,
+  "end_mm": 10.60018413580109
+ },
+ "id-105-stack-of-tofu-4pc-96g": {
+  "trans_rms_mm": 6.754583813482669,
+  "end_mm": 12.195562138521646
+ },
+ "id-11-red-apple-145g": {
+  "trans_rms_mm": 11.425578074491217,
+  "end_mm": 18.31262263782467
+ },
+ "id-12-carrot-9g": {
+  "trans_rms_mm": 4.457264313160327,
+  "end_mm": 7.431452829753143
+ },
+ "id-13-salad-beef-strip-1g": {
+  "trans_rms_mm": 7.957076224630623,
+  "end_mm": 12.955693865081967
+ },
+ "id-14-salad-beef-strip-7g": {
+  "trans_rms_mm": 5.724158583540284,
+  "end_mm": 8.349568592273027
+ },
+ "id-15-salad-beef-strip-9g": {
+  "trans_rms_mm": 19.09591108590394,
+  "end_mm": 29.637618909713744
+ },
+ "id-16-salad-beef-strip-10g": {
+  "trans_rms_mm": 7.661415050546383,
+  "end_mm": 9.396894590695199
+ },
+ "id-17-salad-beef-strip-12g": {
+  "trans_rms_mm": 17.40705863430851,
+  "end_mm": 30.007278637665365
+ },
+ "id-18-salad-beef-strip-13g": {
+  "trans_rms_mm": 13.793491709695651,
+  "end_mm": 19.175194023624716
+ },
+ "id-19-cucumber-piece-10g": {
+  "trans_rms_mm": 9.843657729912215,
+  "end_mm": 6.295932893889255
+ },
+ "id-2-salad-chicken-strip-9g": {
+  "trans_rms_mm": 6.221054437206188,
+  "end_mm": 10.926525703510737
+ },
+ "id-20-cucumber-piece-46g": {
+  "trans_rms_mm": 18.04155209085956,
+  "end_mm": 36.656104937062544
+ },
+ "id-21-chicken-wing-27g": {
+  "trans_rms_mm": 16.98478097648484,
+  "end_mm": 40.62612275145232
+ },
+ "id-22-half-bread-loaf-51g": {
+  "trans_rms_mm": 4.347311624070647,
+  "end_mm": 6.627246425843426
+ },
+ "id-23-captain-crunch-granola-bar-27g": {
+  "trans_rms_mm": 19.801364589792378,
+  "end_mm": 29.18256314361819
+ },
+ "id-24-near-whole-chicken-680g": {
+  "trans_rms_mm": 8.521121024110279,
+  "end_mm": 10.118853373008527
+ },
+ "id-25-chicken-breast-128g": {
+  "trans_rms_mm": 15.589463168130788,
+  "end_mm": 24.406205392112717
+ },
+ "id-26-chicken-leg-133g": {
+  "trans_rms_mm": 9.247893723352181,
+  "end_mm": 16.705478839482158
+ },
+ "id-27-chicken-leg-77g": {
+  "trans_rms_mm": 7.056097971316285,
+  "end_mm": 11.300316749234002
+ },
+ "id-28-chicken-breast-97g": {
+  "trans_rms_mm": 18.321156695874965,
+  "end_mm": 21.25054454030375
+ },
+ "id-29-meatloaf-678g": {
+  "trans_rms_mm": 7.676870927791544,
+  "end_mm": 14.15259946978232
+ },
+ "id-3-salad-chicken-strip-10g": {
+  "trans_rms_mm": 4.187032931043881,
+  "end_mm": 5.673937659031533
+ },
+ "id-30-meatloaf-338g": {
+  "trans_rms_mm": 5.340126324276587,
+  "end_mm": 7.264234694889452
+ },
+ "id-31-meatloaf-161g": {
+  "trans_rms_mm": 10.345630986525158,
+  "end_mm": 11.559194291294094
+ },
+ "id-32-meatloaf-86g": {
+  "trans_rms_mm": 6.92170792867331,
+  "end_mm": 5.429142760714277
+ },
+ "id-33-asian-pear-217g": {
+  "trans_rms_mm": 20.995461902332707,
+  "end_mm": 36.753734274456576
+ },
+ "id-34-costco-egg-54g": {
+  "trans_rms_mm": 8.964445160008733,
+  "end_mm": 13.389778148719543
+ },
+ "id-35-red-yellow-apple-84g": {
+  "trans_rms_mm": 5.807121889461758,
+  "end_mm": 9.881721370167824
+ },
+ "id-36-costco-salad-sushi-roll-1-30g": {
+  "trans_rms_mm": 17.682004489372932,
+  "end_mm": 30.035055506299887
+ },
+ "id-37-costco-cucumber-sushi-roll-1-16g": {
+  "trans_rms_mm": 15.341152537794324,
+  "end_mm": 34.10283577240029
+ },
+ "id-38-costco-shrimp-sushi-roll-1-31g": {
+  "trans_rms_mm": 18.798569818137093,
+  "end_mm": 38.44028541107513
+ },
+ "id-39-costco-california-sushi-roll-1-27g": {
+  "trans_rms_mm": 19.93387430903819,
+  "end_mm": 27.680762885464354
+ },
+ "id-4-salad-chicken-strip-12g": {
+  "trans_rms_mm": 16.171123325531017,
+  "end_mm": 22.188743057135042
+ },
+ "id-40-costco-shrimp-sushi-roll-2-35g": {
+  "trans_rms_mm": 8.03436228602787,
+  "end_mm": 11.101623233207379
+ },
+ "id-41-costco-salad-sushi-roll-2-28g": {
+  "trans_rms_mm": 15.43088354703636,
+  "end_mm": 17.819416635335063
+ },
+ "id-42-costco-california-sushi-roll-2-27g": {
+  "trans_rms_mm": 7.03094642770263,
+  "end_mm": 9.171370214863732
+ },
+ "id-43-costco-california-sushi-roll-3-28g": {
+  "trans_rms_mm": 7.485315278488195,
+  "end_mm": 9.584740237466256
+ },
+ "id-44-costco-california-sushi-roll-4-27g": {
+  "trans_rms_mm": 7.33365768617875,
+  "end_mm": 11.681192953565816
+ },
+ "id-45-costco-california-sushi-roll-5-24g": {
+  "trans_rms_mm": 11.216235161938316,
+  "end_mm": 11.841766102886274
+ },
+ "id-46-costco-salad-sushi-roll-3-29g": {
+  "trans_rms_mm": 20.82457655111094,
+  "end_mm": 17.502610483904913
+ },
+ "id-47-costco-salad-sushi-roll-4-30g": {
+  "trans_rms_mm": 16.398041025304604,
+  "end_mm": 36.958360621261505
+ },
+ "id-48-costco-salad-sushi-roll-5-31g": {
+  "trans_rms_mm": 7.19406279052602,
+  "end_mm": 10.541173558607902
+ },
+ "id-49-costco-shrimp-sushi-roll-3-33g": {
+  "trans_rms_mm": 4.947707390181996,
+  "end_mm": 5.518885562619353
+ },
+ "id-5-salad-chicken-strip-15g": {
+  "trans_rms_mm": 10.0614888374051,
+  "end_mm": 12.768866901606831
+ },
+ "id-50-costco-salad-sushi-roll-6-31g": {
+  "trans_rms_mm": 4.797313277114702,
+  "end_mm": 8.966447910114928
+ },
+ "id-51-costco-shrimp-sushi-roll-4-28g": {
+  "trans_rms_mm": 17.8407103058405,
+  "end_mm": 32.939942356289265
+ },
+ "id-52-costco-tuna-rice-ball-37g": {
+  "trans_rms_mm": 6.41267970103781,
+  "end_mm": 12.621063991220911
+ },
+ "id-53-meatloaf-345g": {
+  "trans_rms_mm": 18.444172289691704,
+  "end_mm": 33.52243145875937
+ },
+ "id-54-meatloaf-171g": {
+  "trans_rms_mm": 8.830366622087219,
+  "end_mm": 15.2674116010599
+ },
+ "id-55-hamburger-695g": {
+  "trans_rms_mm": 7.944905713072286,
+  "end_mm": 14.283654080162785
+ },
+ "id-56-chicken-sandwich-456g": {
+  "trans_rms_mm": 11.071986670464696,
+  "end_mm": 17.84065554729708
+ },
+ "id-57-plain-toast-43g": {
+  "trans_rms_mm": 6.321628943844485,
+  "end_mm": 8.9930718110045
+ },
+ "id-58-toast-with-strawberry-jam-66g": {
+  "trans_rms_mm": 8.98581451394214,
+  "end_mm": 11.068036719376527
+ },
+ "id-59-rib-98g": {
+  "trans_rms_mm": 16.707898747105723,
+  "end_mm": 21.373018484850494
+ },
+ "id-6-salad-chicken-strip-18g": {
+  "trans_rms_mm": 6.60238355873883,
+  "end_mm": 13.137599009572563
+ },
+ "id-60-rib-101g": {
+  "trans_rms_mm": 13.167934057774582,
+  "end_mm": 15.808423301117644
+ },
+ "id-61-rib-88g": {
+  "trans_rms_mm": 13.922385974299084,
+  "end_mm": 17.37742833049194
+ },
+ "id-62-lasagna-390g": {
+  "trans_rms_mm": 8.218123664709458,
+  "end_mm": 9.871576453757672
+ },
+ "id-63-meatball-37g": {
+  "trans_rms_mm": 10.210965227918154,
+  "end_mm": 16.84719979881237
+ },
+ "id-64-shrimp-salad-roll-131g": {
+  "trans_rms_mm": 14.036866624242842,
+  "end_mm": 20.916670966916982
+ },
+ "id-65-shrimp-salad-roll-136g": {
+  "trans_rms_mm": 14.55440567394247,
+  "end_mm": 17.63821904645798
+ },
+ "id-66-half-shrimp-salad-roll-69g": {
+  "trans_rms_mm": 5.310947009567868,
+  "end_mm": 7.2735039201567435
+ },
+ "id-67-half-minced-shrimp-36g": {
+  "trans_rms_mm": 10.92117128407812,
+  "end_mm": 14.356071841039347
+ },
+ "id-68-chicken-leg-36g": {
+  "trans_rms_mm": 20.427161850009515,
+  "end_mm": 21.616837281081256
+ },
+ "id-69-chicken-leg-30g": {
+  "trans_rms_mm": 13.561989695356273,
+  "end_mm": 9.930104513283553
+ },
+ "id-7-salad-chicken-strip-31g": {
+  "trans_rms_mm": 16.54384359358873,
+  "end_mm": 15.823240000827427
+ },
+ "id-70-chicken-leg-31g": {
+  "trans_rms_mm": 16.501392920780273,
+  "end_mm": 22.927361189071323
+ },
+ "id-71-chicken-leg-40g": {
+  "trans_rms_mm": 13.14603110812424,
+  "end_mm": 13.119210805655667
+ },
+ "id-72-chicken-leg-32g": {
+  "trans_rms_mm": 17.606429587124133,
+  "end_mm": 19.05075492023259
+ },
+ "id-73-chicken-leg-25g": {
+  "trans_rms_mm": 12.14643232411224,
+  "end_mm": 27.62190820356039
+ },
+ "id-74-crispy-pork-rib-36g": {
+  "trans_rms_mm": 6.0457226556645285,
+  "end_mm": 8.39101359674213
+ },
+ "id-75-crispy-pork-rib-27g": {
+  "trans_rms_mm": 17.09491957588043,
+  "end_mm": 24.379394770355095
+ },
+ "id-76-crispy-pork-rib-27g": {
+  "trans_rms_mm": 14.745409976425368,
+  "end_mm": 18.096683944471256
+ },
+ "id-77-crispy-pork-rib-24g": {
+  "trans_rms_mm": 12.262760194645335,
+  "end_mm": 20.660795650699377
+ },
+ "id-78-crispy-pork-rib-29g": {
+  "trans_rms_mm": 9.124037837621277,
+  "end_mm": 17.705569728516327
+ },
+ "id-79-crispy-pork-rib-25g": {
+  "trans_rms_mm": 11.252876169264292,
+  "end_mm": 15.343911619573664
+ },
+ "id-8-nature-valley-granola-bar-1g": {
+  "trans_rms_mm": 15.72872898456144,
+  "end_mm": 16.25113314587412
+ },
+ "id-80-crispy-pork-rib-21g": {
+  "trans_rms_mm": 5.118379869311784,
+  "end_mm": 8.707570450083756
+ },
+ "id-81-crispy-pork-rib-23g": {
+  "trans_rms_mm": 12.051295230686836,
+  "end_mm": 17.580001578117532
+ },
+ "id-82-pork-feet-49g": {
+  "trans_rms_mm": 10.157076228224774,
+  "end_mm": 13.486805954725414
+ },
+ "id-83-pork-feet-92g": {
+  "trans_rms_mm": 10.580313606733403,
+  "end_mm": 13.782540495089844
+ },
+ "id-84-pork-feet-180g": {
+  "trans_rms_mm": 7.175173036952081,
+  "end_mm": 6.9256099952223975
+ },
+ "id-85-pork-feet-116g": {
+  "trans_rms_mm": 16.174235210561967,
+  "end_mm": 23.029302281718813
+ },
+ "id-86-lamb-shank-226g": {
+  "trans_rms_mm": 13.285777278735983,
+  "end_mm": 28.052484031322088
+ },
+ "id-87-veal-kebab-piece-23g": {
+  "trans_rms_mm": 4.113726867717179,
+  "end_mm": 4.864647705472086
+ },
+ "id-88-chicken-wing-34g": {
+  "trans_rms_mm": 17.516919160748152,
+  "end_mm": 31.131383416264075
+ },
+ "id-89-chicken-wing-33g": {
+  "trans_rms_mm": 10.119564568488043,
+  "end_mm": 10.816795193481413
+ },
+ "id-9-nature-valley-granola-bar-13g": {
+  "trans_rms_mm": 4.009528872918734,
+  "end_mm": 8.57863750452011
+ },
+ "id-90-chicken-wing-33g": {
+  "trans_rms_mm": 17.143997802904153,
+  "end_mm": 16.06016004767973
+ },
+ "id-91-chicken-wing-33g": {
+  "trans_rms_mm": 17.463205196997382,
+  "end_mm": 30.363148798632416
+ },
+ "id-92-chicken-wing-34g": {
+  "trans_rms_mm": 19.52517825180271,
+  "end_mm": 13.906831525850109
+ },
+ "id-93-chicken-wing-22g": {
+  "trans_rms_mm": 14.253827877677395,
+  "end_mm": 15.557297485256093
+ },
+ "id-94-chicken-wing-27g": {
+  "trans_rms_mm": 19.096979031725233,
+  "end_mm": 39.197500279969304
+ },
+ "id-95-chicken-wing-26g": {
+  "trans_rms_mm": 13.961930761813482,
+  "end_mm": 21.9996397550755
+ },
+ "id-96-corn-81g": {
+  "trans_rms_mm": 15.14102596421799,
+  "end_mm": 21.158188033612042
+ },
+ "id-97-french-fry-6g": {
+  "trans_rms_mm": 16.858539893973997,
+  "end_mm": 23.617985385303882
+ },
+ "id-98-lobster-75g": {
+  "trans_rms_mm": 11.3579694515184,
+  "end_mm": 12.459865962666953
+ },
+ "id-99-corn-60g": {
+  "trans_rms_mm": 13.926125424992016,
+  "end_mm": 16.785722178399055
+ }
+}

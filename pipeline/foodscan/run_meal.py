@@ -65,7 +65,7 @@ def _run(scan_dir: Path, container: Path | None = None, masks_dir: Path | None =
         carve_margin_k: float | None = None, carve_margin_floor_mm: float | None = None,
         carve_margin_mm: float | None = None, pose_correct: bool = False,
         carve_shell_mm: float | None = None, carve_margin_cap_mm: float | None = None,
-        carve_shell_taper_mm: float = 0.0) -> dict:
+        carve_shell_taper_mm: float = 0.0, pose_refine: bool = False, pose_refine_kw: dict | None = None) -> dict:
     if mass_rule not in ("envelope", "legacy"):
         raise ValueError(f"mass_rule must be 'envelope' or 'legacy', got {mass_rule!r}")
     scan = Scan(scan_dir, poses=poses, depth=depth)
@@ -75,6 +75,12 @@ def _run(scan_dir: Path, container: Path | None = None, masks_dir: Path | None =
         P, pose_info = _pose_correct(scan, up_hint=up_hint if up_hint is not None else ARKIT_UP)
         for f in scan.frames:
             f.T_cw = P[f.index]
+    if pose_refine and volume != "plane" and not container and len(scan.frames) >= 8:   # opt-in multi-view depth refinement, self-checked
+        from .pose_refine import pose_refine as _pose_refine
+        P, rinfo = _pose_refine(scan, up_hint=up_hint if up_hint is not None else ARKIT_UP, **(pose_refine_kw or {}))
+        for f in scan.frames:
+            f.T_cw = P[f.index]
+        pose_info = dict(pose_info, refine=rinfo)       # pose_info["mode"] (the shell rule's switch) is left as the feature step set it
     mesh, pcd = fuse(scan, voxel=voxel, stride=2)
     pts = np.asarray(pcd.points)
     plane, plane_info = fit_support_plane_info(pts, up_hint=up_hint)
@@ -358,6 +364,9 @@ def main() -> None:
     ap.add_argument("--pose-correct", action="store_true",
                     help="software pose drift correction (table-plane + SIFT bundle adjustment, foodscan.pose_correct) before fusion, "
                          "for --volume auto|carve without a container. applied only if >= 1000 SIFT matches (then carve shell correction is 0), else poses unchanged. Default OFF")
+    ap.add_argument("--pose-refine", action="store_true",
+                    help="opt-in texture-free multi-view depth pose refinement with a held-out self-check (foodscan.pose_refine); default OFF")
+    ap.add_argument("--pose-refine-kw", default="{}", help="JSON kwargs for pose_refine (tuning)")
     ap.add_argument("--carve-shell-mm", type=float, default=None,
                     help="carve shell correction in mm for every pose mode; default: 0 if the pose correction was applied, else volume.CARVE_SHELL_MM")
     ap.add_argument("--carve-margin-cap-mm", type=float, default=None,
@@ -383,7 +392,8 @@ def main() -> None:
               segment=args.segment, seg_mode=args.seg_mode, linker=args.linker, volume=args.volume,
               carve_margin_k=args.carve_margin_k, carve_margin_floor_mm=args.carve_margin_floor_mm, carve_margin_mm=args.carve_margin_mm,
               pose_correct=args.pose_correct, carve_shell_mm=args.carve_shell_mm,
-              carve_margin_cap_mm=args.carve_margin_cap_mm, carve_shell_taper_mm=args.carve_shell_taper_mm)
+              carve_margin_cap_mm=args.carve_margin_cap_mm, carve_shell_taper_mm=args.carve_shell_taper_mm,
+              pose_refine=args.pose_refine, pose_refine_kw=json.loads(args.pose_refine_kw))
     text = json.dumps(res, indent=1)
     print(text)
     if args.out:

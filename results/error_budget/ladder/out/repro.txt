@@ -1,0 +1,3 @@
+mf3d: n=125 scans compared with the recorded gate_validation OFF run; max rel diff 0.000e+00, median 0.000e+00, scans with rel diff > 1e-6: 0, > 1e-3: 0, > 1%: 0
+nv3d_c: n=99 scans compared with the recorded gate_validation OFF run; max rel diff 0.000e+00, median 0.000e+00, scans with rel diff > 1e-6: 0, > 1e-3: 0, > 1%: 0
+nv3d_d: n=99 scans compared with the recorded gate_validation OFF run; max rel diff 1.198e+00, median 1.695e-04, scans with rel diff > 1e-6: 61, > 1e-3: 31, > 1%: 13

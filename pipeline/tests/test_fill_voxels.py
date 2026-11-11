@@ -27,17 +27,20 @@ def cavity():
     return trimesh.util.concatenate([SPH, inner])
 
 
-def box(e, k):
+def box(e, k, rot=False):
     m = trimesh.creation.box(e)
     for _ in range(k):
         m = m.subdivide()
+    if rot:                                                              # generic orientation: an axis-aligned box is a worst case of voxel quantisation
+        m.apply_transform(trimesh.transformations.euler_matrix(0.5, 0.3, 0.7))
     return m
 
 
 CASES = {
     "sphere": (lambda: SPH, 4 / 3 * np.pi),
-    "box": (lambda: box((2, 1.4, 1.0), 3), 2.8),
+    "box": (lambda: box((2, 1.4, 1.0), 3, rot=True), 2.8),
     "slab": (lambda: box((3, 2, 0.1), 4), 0.6),
+    "box_aligned": (lambda: box((2, 1.4, 1.0), 3), 2.8),                   # lattice-aligned faces: worst case of voxel quantisation
     "sphere_open_holes": (lambda: punch(SPH, 3, 0.02), 4 / 3 * np.pi),   # ~3-voxel leaks: plain .fill() would stay hollow
     "sphere_inner_shell": (cavity, 4 / 3 * np.pi),                         # nested inverted shell: solid volume expected
 }
