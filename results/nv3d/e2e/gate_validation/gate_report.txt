@@ -1,0 +1,14 @@
+NV-3D drifted: n=99 gate applied 7 (7.1%); not-applied scans with volume identical to OFF: 36/92
+  OFF (shell 0.7, no pc): median APE 12.91, median signed -7.91, mean APE 22.51
+  OLD pc (plane-only fallback, shell 0.7; recorded run): median APE 26.50, median signed -25.88, mean APE 32.68
+  NEW gated: median APE 12.78, median signed -7.56, mean APE 22.41
+  d median APE NEW vs OFF: -0.13 [-2.71,+1.31] pp
+  d median APE NEW vs OLD: -13.71 [-18.14,-7.88] pp
+  applied subset (n=7): OFF median signed +15.2 APE 15.2; NEW median signed +10.8 APE 10.8
+NV-3D clean: n=99 gate applied 8 (8.1%); not-applied scans with volume identical to OFF: 91/91
+  OFF (shell 0.7, no pc): median APE 4.38, median signed -3.27, mean APE 6.34
+  OLD pc (plane-only fallback, shell 0.7; recorded run): median APE 4.67, median signed -3.46, mean APE 6.52
+  NEW gated: median APE 4.38, median signed -3.27, mean APE 6.67
+  d median APE NEW vs OFF: +0.00 [+0.00,+0.00] pp
+  d median APE NEW vs OLD: -0.28 [-1.17,+0.15] pp
+  applied subset (n=8): OFF median signed +12.5 APE 12.5; NEW median signed +16.5 APE 16.5

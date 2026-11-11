@@ -1,0 +1,10 @@
+20261017_212836_scan
+  OFF+0.7    kiwi   90.8 (+0.3%) sweet potato  278.8 (+10.6%) mean abs err 5.5%  mode off matches None
+  OFF+0      kiwi   90.7 (+0.2%) sweet potato  278.5 (+10.5%) mean abs err 5.4%  mode off matches None
+  GATED+0.7  kiwi  100.3 (+10.8%) sweet potato  262.9 (+4.3%) mean abs err 7.6%  mode feature matches 34695
+  GATED+0    kiwi  107.2 (+18.5%) sweet potato  278.0 (+10.3%) mean abs err 14.4%  mode feature matches 34695
+20261017_213105_scan
+  OFF+0.7    kiwi   86.8 (-4.1%) sweet potato  243.6 (-3.3%) mean abs err 3.7%  mode off matches None
+  OFF+0      kiwi   93.9 (+3.8%) sweet potato  257.5 (+2.2%) mean abs err 3.0%  mode off matches None
+  GATED+0.7  kiwi   93.2 (+3.0%) sweet potato  255.0 (+1.2%) mean abs err 2.1%  mode feature matches 35471
+  GATED+0    kiwi  100.9 (+11.5%) sweet potato  269.7 (+7.0%) mean abs err 9.3%  mode feature matches 35461

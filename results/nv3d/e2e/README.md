@@ -177,3 +177,66 @@ Findings:
 - Drift itself costs auto: median APE 4.4 % (clean) -> 13.2 % (drifted, 2.8 mm sigma, 4-21 mm drift), p90 61 %.
 - Mass (secondary): median signed -21.9 % (auto orbit) vs -5.1 % (plane orbit): the density-table disagreement with the synth table used to scale the meshes (about -18 % median) is
   the dominant term, not the volume.
+
+## 1000-match gate validation (2026-11-10)
+Code: `foodscan/pose_correct.py` `POSE_MIN_MATCHES = 1000` (correction only if the SIFT BA ran with >= 1000 matches, else original poses, mode "none"; plane-only path removed); `run_meal.carved()` uses shell 0 only when the correction was applied, shell 0.7 otherwise. `--pose-correct` is still default OFF.
+Runs: own cluster copy `$PROJ/resume_gate/`, jobs 32861320-32861325 (a first submission, 32860820-32860825, failed on a missing `data/density` in the copy and was discarded). Tables: `gate_validation/gate_report.py` -> `gate_report.txt`; MF3D `results/metafood3d/e2e/runs/gate_validation/report.txt`; raw JSONs in `gate_validation/raw/` and `.../gate_validation/raw/`. Paired bootstrap 10k over scans, change in median APE (pp).
+"OLD" = the pre-gate code (plane-only fallback, shell 0.7, correction always applied): the recorded runs `d_s07_pc` / `auto_pc` (NV-3D) and `pipeline_posecorr/out/corr` (MF3D), not rerun. OFF and NEW were rerun in this session.
+
+| set | n | gate applied | OFF median APE / signed | OLD median APE / signed | NEW (gated) median APE / signed | d median APE NEW-OFF [95% CI] | NEW-OLD [95% CI] |
+|---|---|---|---|---|---|---|---|
+| NV-3D drifted orbit, closed-mesh truth | 99 | 7 (7.1%) | 12.91 / -7.91 | 26.50 / -25.88 | 12.78 / -7.56 | -0.13 [-2.71, +1.31] | -13.71 [-18.14, -7.88] |
+| NV-3D clean orbit, closed-mesh truth | 99 | 8 (8.1%) | 4.38 / -3.27 | 4.67 / -3.46 | 4.38 / -3.27 | +0.00 [0, 0] | -0.28 [-1.17, +0.15] |
+| MF3D A orbit, watertight non-bowl, all | 125 | 38 (30.4%) | 4.1 / +0.7 (bias mean +0.7) | 4.3 / -0.4 | 4.5 / +1.5 | +0.45 [+0.09, +1.69] | not computed |
+| MF3D held-out categories | 63 | 23 (36.5%) | 4.9 / +1.0 | 4.9 / +0.1 | 5.8 / +2.9 | +0.93 [+0.00, +2.11] | not computed |
+| real 20261017_212836 (kiwi / sweet potato, mean abs err) | 2 items | applied (34,695 matches) | 5.4% (+0.3 / +10.6) | 6.9% (posecorr_v1) | 14.4% (+18.5 / +10.3) | n/a | n/a |
+| real 20261017_213105 | 2 items | applied (35,461 matches) | 3.7% (-4.1 / -3.3) | 2.1% (posecorr_v1) | 9.3% (+11.5 / +7.0) | n/a | n/a |
+
+Where the gate applies (subset medians, signed % OFF -> NEW): NV-3D drifted n=7 +15.2 -> +10.8 (APE 15.2 -> 10.8); NV-3D clean n=8 +12.5 -> +16.5 (APE 12.5 -> 16.5); MF3D n=38 +8.2 -> +14.8 (APE 8.2 -> 14.8). Where it does not apply the NEW code equals OFF (clean NV-3D 91/91 and MF3D 87/87 volumes identical; drifted NV-3D 36/92 identical, see the caveat).
+
+Answers:
+- **Does the gate remove the NV-3D regression? Yes.** Drifted median bias -25.9 -> -7.6 % (OFF -7.9), median APE 26.5 -> 12.8 (OFF 12.9); NEW is statistically indistinguishable from OFF. The old regression came from the ~52 % low-match scans; the gate now leaves them untouched.
+- **Does it keep the synth / MF3D gain? No, not on MF3D or the real scans.** On MF3D (clean poses) the gate applies to 30 % of scans and in those scans median bias goes +8.2 -> +14.8 %, giving a small but significant loss overall (+0.45 pp median APE, CI above 0; mean APE +1.65 [+1.11, +2.25]; worse by >2 pp in 34 of 125 scans, better in 1). Both real scans also get worse (mean abs error 5.4 -> 14.4 % and 3.7 -> 9.3 %). The cause is the "shell 0 when corrected" rule: when the correction applies, carving without the 0.7 mm shell keeps the +7.8 % carve over-count that the shell was fitted to remove. The older shell-0.7 + correction runs (OLD) were not worse than OFF on MF3D and the real scans (OLD vs OFF held-out +0.06 [-0.94, +0.99]). The synth v3 gain (22.8 vs 30.7 median APE, shell 0 + pose on) was NOT re-run or verified by me here; it came from drifted multi-item scenes, and the drifted NV-3D applied subset is the only real-data evidence in favour of shell 0 (+15.2 -> +10.8 on n=7, too few to test).
+- Net: the gate fixes the NV-3D regression but is not a clean win with shell 0; as it stands do not make `--pose-correct` default ON. Untested alternative: gate on the matches but keep shell 0.7 when applied (MF3D and real scans suggest this is neutral, drifted behaviour unknown). This session's numbers do not test it.
+
+Caveats:
+- Drifted NV-3D runs are not bit-reproducible: rerunning OFF changed the volume in 61 of 98 non-applied scans against the recorded `d_s07` (max 11.5 %), and gate-"none" vs the OFF rerun differs in 59 (median 0.02 %, max 5.7 %). Source not investigated (clean and MF3D runs are bit-identical). So the drifted differences above are within run-to-run noise except for the large OLD gap. The offline replay of the gate on the recorded runs predicted 7 applied of 99 and the real rerun gave 7 of 99.
+- NV-3D 6 open-mesh scans (flagged) excluded as above; MF3D uses all 125 watertight non-bowl keys (held-out = odd categories, 63).
+- Mechanism "sigma-hat measures only table-normal error, so the carve margin shrinks and over-cuts": still **untested directly**. Indirect evidence: removing the plane-only/low-match scans removes the regression, and where the correction does apply (feature mode, >= 1000 matches) the bias goes up, not down, so over-cutting is specific to the low-match / plane-only case. A GT pose-error comparison was not done.
+- Synth v3/v4 gate result not rerun; the full test suite (pyenv python, thread caps) is 217 passed, 22 skipped.
+
+### Follow-up: shell x pose-gate 2x2 (2026-11-10)
+New knob, default behaviour unchanged: `run_meal --carve-shell-mm X` / `run(carve_shell_mm=X)` (and `mf3d_e2e_run --carve-shell-mm`) sets the carve shell for every pose mode; unset keeps "0 if the correction was applied, else 0.7" (`run_meal.py:130`, test `test_carve_shell_override`). Cells: OFF+0.7 = shipped; OFF+0 = no correction, shell 0; GATED+0.7 = gate at 1000 matches, shell 0.7 also when applied; GATED+0 = the gate as implemented. Median APE %, median signed %, d = change in median APE vs OFF+0.7 with paired bootstrap 95 % CI (pp). Files: `gate_validation/cells_*.md|txt`, `cells.py`, MF3D `results/metafood3d/e2e/runs/gate_validation/cells_mf3d.md`. Jobs: first pass 32861320-25, new cells 32862398-403, synth v4 32862495/96, determinism 32862506/07, 32862523, 32863516/17 (earlier 32860820-25 failed on a missing data dir and were discarded).
+
+| set (n) | cell | all: median APE / signed | d vs OFF+0.7 [CI] | gate-applied subset: median APE / signed | d vs OFF+0.7 [CI] |
+|---|---|---|---|---|---|
+| NV-3D clean (99; applied 8) | OFF+0.7 | 4.38 / -3.27 | - | 12.52 / +12.52 | - |
+| | OFF+0 | 7.65 / +7.65 | +3.27 [+2.09, +4.96] | 18.48 / +18.48 | +5.96 [+4.39, +7.79] |
+| | GATED+0.7 | 4.38 / -3.27 | +0.00 [0, 0] | 10.64 / +10.64 | -1.88 [-3.74, -0.47] |
+| | GATED+0 | 4.38 / -3.27 | +0.00 [0, 0] | 16.53 / +16.53 | +4.00 [+1.97, +5.57] |
+| NV-3D drifted (99; applied 7) | OFF+0.7 | 12.91 / -7.91 | - | 15.18 / +15.18 | - |
+| | OFF+0 | 10.61 / -4.60 | -2.30 [-5.91, -0.03] | 17.87 / +17.87 | +2.68 [-0.18, +4.86] |
+| | GATED+0.7 | 12.38 / -7.90 | -0.53 [-2.82, +1.43] | 7.94 / +4.79 | -7.25 [-14.21, +4.86] |
+| | GATED+0 | 12.78 / -7.56 | -0.13 [-2.71, +1.31] | 10.76 / +10.76 | -4.42 [-8.63, +9.87] |
+| MF3D all (125; applied 38) | OFF+0.7 | 4.07 / +0.66 | - | 8.23 / +8.23 | - |
+| | OFF+0 | 8.26 / +8.26 | +4.18 [+2.14, +5.77] | 15.70 / +15.70 | +7.48 [+3.87, +8.81] |
+| | GATED+0.7 | 4.18 / +0.17 | +0.11 [-0.42, +0.57] | 7.25 / +7.25 | -0.98 [-1.46, +0.81] |
+| | GATED+0 | 4.52 / +1.53 | +0.45 [+0.09, +1.69] | 14.83 / +14.83 | +6.61 [+3.26, +7.34] |
+| MF3D held-out (63; applied 23) | OFF+0.7 | 4.86 / +0.96 | - | 7.74 / +7.74 | - |
+| | OFF+0 | 7.81 / +7.81 | +2.95 [+0.58, +5.58] | 12.36 / +12.36 | +4.62 [+2.47, +7.50] |
+| | GATED+0.7 | 5.33 / +0.63 | +0.47 [-0.63, +1.26] | 7.24 / +7.24 | -0.50 [-1.54, +2.12] |
+| | GATED+0 | 5.79 / +2.88 | +0.93 [0.00, +2.11] | 11.48 / +11.48 | +3.74 [+1.44, +6.62] |
+
+Real scans (local, temp copies; GT kiwi 90.5 / sweet potato 252 mL; gate applied on both, ~35k matches; mean abs error over the two items; n=2 items per scan, no CI possible): 212836: OFF+0.7 5.5 %, OFF+0 5.4 % (margin 5.5 mm > 4.5, the shell is not applied), GATED+0.7 7.6 %, GATED+0 14.4 %. 213105: OFF+0.7 3.7 %, OFF+0 3.0 %, GATED+0.7 2.1 %, GATED+0 9.3 %. (`gate_validation/cells_real.txt`.)
+
+Synth, the held-out test of the v3 result (gated code on 50 fresh v4 scenes, 175 items; v3 = earlier rows, 142 items; gate keeps the correction in 96 of 100 scenes; median APE, d vs shipped, scene-clustered CI; full tables in `results/sam3d_synth/v3/posecorr_split.md`): v3 A 30.7, shell 0 + pose (gated) 22.8 (D vs A -7.9 [-14.7, -1.7]), shell 0.7 + pose 27.2 (-3.5 [-12.1, +1.9]). v4 A 32.5, shell 0 + pose 29.9 (-2.5 [-9.0, +3.1]), shell 0.7 + pose 30.5 (-2.0 [-8.2, +2.9]). Pooled 317 items: A 32.1, shell 0 + pose 27.1 (-5.0 [-9.6, -1.0]), shell 0.7 + pose 29.2 (-2.9 [-7.5, +1.1]).
+
+Which cell wins:
+- **Clean data (NV-3D clean, MF3D, real 213105): shell 0.7.** Shell 0 is clearly worse, with or without correction (OFF+0 +3.3 pp NV-3D, +4.2 pp MF3D; GATED+0 +6.6 pp on the MF3D applied subset). It is the shell, not the pose correction, that causes the MF3D / real-scan loss reported earlier. Correction with shell 0.7 is neutral overall and mildly positive where it applies (NV-3D clean applied -1.88 [-3.74, -0.47]; MF3D applied -0.98 [-1.46, +0.81]).
+- **Drifted data: shell 0 wins** (synth D, and NV-3D drifted OFF+0 -2.30 [-5.91, -0.03], a pose-free gain). On v4 synth the direction repeats but the CI includes 0 (v3 effect -7.9, v4 -2.5, pooled -5.0 [-9.6, -1.0]). Pose correction with shell 0.7 gets roughly half of the synth gain and none of the loss.
+- **No single (shell, pose) rule wins everywhere.** Best by set: clean -> OFF+0.7 or GATED+0.7 (tie); drifted NV-3D -> OFF+0 (GATED+0 +0 within noise); synth -> shell 0 + pose.
+- **Real scan 212836** is the exception to "GATED+0.7 is harmless": 5.5 -> 7.6 % (kiwi +0.3 -> +10.8 %); 213105 improves 3.7 -> 2.1 %. Two scans, four items: no inference.
+
+Recommendation (no default changed): if the gate is adopted, adopt it with shell 0.7 (GATED+0.7): never significantly worse than OFF+0.7 on any set here (clean 0, MF3D +0.11 [-0.42, +0.57], drifted -0.53 [-2.82, +1.43]), removes the old regression, helps in the applied subsets. Against: it gives up most of the synth shell-0 gain and the drifted NV-3D shell-0 gain, and real scan 212836 got worse. Evidence for shell 0 is confined to drifted data; a shell that depends on measured drift (not tested) is the open option. The 7 / 8 applied scans in NV-3D are too few for the subset CIs to carry weight.
+
+Determinism of the drifted runs (bounded investigation, `gate_validation/nondet.py`): drift is seeded (`nv3d_drift.py`: `zlib.crc32(key)`) and `scans_dd` was not regenerated after the recorded runs. Today's code is NOT self-consistent on the drifted scans: three identical OFF reruns differ pairwise in 59-72 of 105 scans (max 23 %, median 0.02-0.03 %), the old code (`pipeline_nv3d_eval`) rerun differs from its own recorded `d_s07` in 67 scans (max 11.4 %), so it is not a code-version or drift-resampling effect. Aggregate median APE across 6 reruns is 12.7-13.2, so treat +-0.3 pp as run noise. Seeding Open3D's global RNG before `segment_plane` in `fit_support_plane_info` did not remove it (64/105 still differ, max 43 %) and was reverted. In the differing scans the fused-cloud derived quantities already differ at the 1e-4 level (sigma_hat 102/105, envelope volume 103/105), item point counts differ in 22/105, and carving amplifies this; the plane offset is identical. Clean and MF3D runs are bit-identical. Source not identified (suspect: a non-deterministic step in fusion/lift on noisy drifted depth); no fix made.

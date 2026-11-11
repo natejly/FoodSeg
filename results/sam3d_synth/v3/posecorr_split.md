@@ -626,3 +626,20 @@ Gate N=500: pose correction kept in 50 of 50 scenes (flipped to uncorrected: 0).
 | rigid | G500b vs D | +0.0 [+0.0, +0.0] |
 | rigid | G500p vs P0 | -6.4 [-17.9, +10.6] |
 | rigid | G500p vs P1 | +0.0 [+0.0, +0.0] |
+
+## Shell x pose-gate 2x2 on v3 and the fresh v4 test scenes (2026-11-10)
+Held-out check of the v3 result "shell 0 + pose on beats shipped (shell 0.7 + pose off)". `eval.posecorr_2x2_report` on the v3 val+test rows (`sam3d_synth_v3_C2_{off,on}`, 50 scenes, 142 items, earlier code, gate cells computed post hoc from the recorded SIFT match counts) and on v4 (`nvpilot_v4_test/test`, 50 scenes, 175 items) rerun with the 1000-match gated code (`$PROJ/resume_gate_synth` = `s3d_repoC` + current `foodscan/`; jobs 32862495 off, 32862496 on; output `data/gate_synth_v4_{off,on}`). The earlier v4 run `sam3d_synth_v4_C2_*` had only 34 of 50 scenes and was not used. Items: gt > 1 mL, on the container. Gate keeps the correction in 96 of 100 scenes (v4: 47 feature, 3 none). Full report: `results/nv3d/e2e/gate_validation/synth_posecorr_2x2_report.md`. SAM 3D and the hidden-volume model were not run.
+
+Median APE % (median signed %), scene-clustered bootstrap CI of the difference vs A, pp:
+
+| set | A: shell 0.7, pose off | B: shell 0, pose off | gated + shell 0.7 | gated + shell 0 |
+|---|---|---|---|---|
+| v3 all (142 items, 50 scenes) | 30.7 (-14.7) | 30.3 (-14.0), -0.4 [-4.8, +0.2] | 27.2 (-11.6), -3.5 [-12.1, +1.9] | 22.8 (-7.4), -7.9 [-14.7, -1.7] (D) |
+| v4 all (175 items, 50 scenes) | 32.5 (-18.5) | 32.2 (-17.3), -0.3 [-4.5, +0.0] | 30.5 (-15.5), -2.0 [-8.2, +2.9] | 29.9 (-10.3), -2.5 [-9.0, +3.1] (D) |
+| pooled (317 items, 100 scenes) | 32.1 (-17.2) | - | 29.2 (-14.0), -2.9 [-7.5, +1.1] | 27.4 (-9.2); D -5.0 [-9.6, -1.0] |
+| v3 isolated (68) | 23.0 | 23.1 | 19.2 | 16.4 |
+| v4 isolated (77) | 20.9 | 18.3 | 15.5 | 15.3 |
+| v3 stacked (74) | 38.1 | 37.9 | 34.8 | 31.7 |
+| v4 stacked (98) | 42.4 | 39.1 | 44.8 | 39.2 |
+
+Reading: the v3 gain of shell 0 + pose on is in the same direction on the fresh v4 scenes but about a third as large (-2.5 vs -7.9) and its CI includes 0; pooled it is -5.0 [-9.6, -1.0]. The pose correction with shell 0.7 is smaller still and never significant on synth. The 1000-match gate changes almost nothing on synth (G1000b vs D +0.0 / +0.3 pp) because synth scans have plentiful matches. Together with the NV-3D / MF3D 2x2 in `results/nv3d/e2e/README.md`: shell 0 helps only on drifted data and costs +3 to +4 pp on clean data.

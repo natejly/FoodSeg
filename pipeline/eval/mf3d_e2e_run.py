@@ -112,6 +112,7 @@ def main() -> None:
     ap.add_argument("--pairs", default="", help="file with KEY:VARIANT lines: run only those scans (robust re-run of the failures)")
     ap.add_argument("--pose-correct", action="store_true", help="run_meal pose_correct=True")
     ap.add_argument("--shell-mm", type=float, default=None, help="override foodscan.volume.CARVE_SHELL_MM for this run (0 = shell correction off)")
+    ap.add_argument("--carve-shell-mm", type=float, default=None, help="run_meal carve_shell_mm (shell for every pose mode; default: 0 if pose-correct applied else 0.7)")
     ap.add_argument("--poses", default="arkit", help="mode A: run_meal poses= (default arkit)")
     args = ap.parse_args()
     global POSES
@@ -125,6 +126,8 @@ def main() -> None:
     carve = {k: getattr(args, k) for k in ("carve_margin_k", "carve_margin_floor_mm", "carve_margin_mm")}
     if args.pose_correct:
         carve["pose_correct"] = True
+    if args.carve_shell_mm is not None:
+        carve["carve_shell_mm"] = args.carve_shell_mm
     keys = sorted(p.parent.name for p in (args.scans / "orbit").glob("*/gt.json"))
     if args.keys:
         keys = [k for k in keys if k in args.keys.split(",")]

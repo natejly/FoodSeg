@@ -63,7 +63,8 @@ def _run(scan_dir: Path, container: Path | None = None, masks_dir: Path | None =
         boundary_refine: bool = False, vlm_names: bool = False,
         relax_sam: bool = False, volume: str = "auto",
         carve_margin_k: float | None = None, carve_margin_floor_mm: float | None = None,
-        carve_margin_mm: float | None = None, pose_correct: bool = False) -> dict:
+        carve_margin_mm: float | None = None, pose_correct: bool = False,
+        carve_shell_mm: float | None = None) -> dict:
     if mass_rule not in ("envelope", "legacy"):
         raise ValueError(f"mass_rule must be 'envelope' or 'legacy', got {mass_rule!r}")
     scan = Scan(scan_dir, poses=poses, depth=depth)
@@ -126,7 +127,8 @@ def _run(scan_dir: Path, container: Path | None = None, masks_dir: Path | None =
         if carve_views is None:
             return None
         v = carve_item_volume(item_pts, plane, carve_views, owner, item_id, margin=carve_margin_m)[0]
-        return carve_shell_corrected_ml(v, carve_margin_m * 1e3, 0.0 if pose_info["mode"] == "feature" else None)   # corrected poses: no shell
+        return carve_shell_corrected_ml(v, carve_margin_m * 1e3, carve_shell_mm if carve_shell_mm is not None   # explicit override, else corrected poses: no shell
+                                        else 0.0 if pose_info["mode"] == "feature" else None)
 
     def item_volume(item_pts: np.ndarray, item_id: int | None = None) -> tuple[float, dict]:
         if vertex_labels is not None and item_id is not None:
@@ -355,6 +357,8 @@ def main() -> None:
     ap.add_argument("--pose-correct", action="store_true",
                     help="software pose drift correction (table-plane + SIFT bundle adjustment, foodscan.pose_correct) before fusion, "
                          "for --volume auto|carve without a container. applied only if >= 1000 SIFT matches (then carve shell correction is 0), else poses unchanged. Default OFF")
+    ap.add_argument("--carve-shell-mm", type=float, default=None,
+                    help="carve shell correction in mm for every pose mode; default: 0 if the pose correction was applied, else volume.CARVE_SHELL_MM")
     ap.add_argument("--poses", default=None, choices=[None, "arkit", "odometry", "refined", "anchor"])
     ap.add_argument("--depth", default="depth", choices=["depth", "depth_hr"])
     ap.add_argument("--voxel", type=float, default=0.0015)
@@ -373,7 +377,7 @@ def main() -> None:
               mass_rule=args.mass_rule, weighting=args.weighting, boundary_refine=args.boundary_refine, vlm_names=args.vlm_names,
               segment=args.segment, seg_mode=args.seg_mode, linker=args.linker, volume=args.volume,
               carve_margin_k=args.carve_margin_k, carve_margin_floor_mm=args.carve_margin_floor_mm, carve_margin_mm=args.carve_margin_mm,
-              pose_correct=args.pose_correct)
+              pose_correct=args.pose_correct, carve_shell_mm=args.carve_shell_mm)
     text = json.dumps(res, indent=1)
     print(text)
     if args.out:
