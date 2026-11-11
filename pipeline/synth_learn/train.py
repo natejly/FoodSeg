@@ -226,7 +226,7 @@ def stage_cnn(df, dgrid, dv, vgrid, out, k=5, seed=0, seeds=3, epochs=60):
     dev = "cuda" if torch.cuda.is_available() else "cpu"
     sel = json.loads((out / "selection.json").read_text())
     res, fs = {}, make_folds(df, k, seed, "strict")
-    for name in ("best", "best_clean"):
+    for name in ("best_clean",):                                  # primary spec only (cost)
         sp = Spec(**{x: sel[name][x] for x in asdict(Spec())})
         cols = sp.cols(df.columns)
         Xt, Xv = design(df, cols), design(dv, cols)

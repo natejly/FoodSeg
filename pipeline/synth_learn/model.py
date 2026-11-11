@@ -142,11 +142,11 @@ def nn_matrix(df: pd.DataFrame, with_kind: bool, kind_weight: float = 3.0) -> np
     return Z
 
 
-def knn_probe(df: pd.DataFrame, folds, k: int = 5, with_kind: bool = True) -> pd.DataFrame:
+def knn_probe(df: pd.DataFrame, folds, k: int = 5, with_kind: bool = True, Z=None) -> pd.DataFrame:
     """For each item the k nearest items among the fold's TRAIN side (other scenes, other mesh assets under mode='strict') in the standardised observable space.
     Columns: dist (mean of k), mad_lgt / iqr_lgt (spread of log GT among them), mad_lr (spread of log GT/v_r2), pred_ape (APE of the neighbours' median volume),
     own_dev (|log GT_item - median log GT of neighbours|)."""
-    Z = nn_matrix(df, with_kind)
+    Z = nn_matrix(df, with_kind) if Z is None else Z
     lgt = np.log(df["lbl_gt_ml"].to_numpy(float))
     lr = lgt - np.log(base_value(df, "v_r2_ml"))
     rows = []

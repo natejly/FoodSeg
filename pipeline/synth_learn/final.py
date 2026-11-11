@@ -60,27 +60,56 @@ def freeze(train_dirs, sel_json, out, val_dirs=(), with_val=False, seed=0):
     print("frozen", {k: v["sha256"] for k, v in info["models"].items()})
 
 
-def score(frozen, sets: dict, out, force=False, B=10000):
+def claim_look(frozen, name, d, out, force=False) -> bool:
+    """Log one look at a held-out set; False (and a 'refused' log line) if the set was already scored and force is off."""
     frozen, out = Path(frozen), Path(out)
     if not (frozen / "frozen.ok").exists():
         raise SystemExit("no frozen.ok: freeze a model before scoring held-out sets")
     info = json.loads((frozen / "FROZEN.json").read_text())
     (out / "looks").mkdir(parents=True, exist_ok=True)
-    for name, d in sets.items():
-        mark = out / "looks" / f"{name}.done"
-        n_prev = len(mark.read_text().splitlines()) if mark.exists() else 0
-        entry = {"time": datetime.datetime.now().isoformat(timespec="seconds"), "set": name, "dir": str(d), "look_number": n_prev + 1, "force": bool(force),
-                 "model_sha256": {k: v["sha256"] for k, v in info["models"].items()}}
-        if n_prev and not force:
-            print(f"REFUSED {name}: already scored {n_prev} time(s) (marker {mark}); pass force to count a further look")
-            with open(out / "looks.log", "a") as f:
-                f.write(json.dumps({**entry, "refused": True}) + "\n")
-            continue
+    mark = out / "looks" / f"{name}.done"
+    n_prev = len(mark.read_text().splitlines()) if mark.exists() else 0
+    entry = {"time": datetime.datetime.now().isoformat(timespec="seconds"), "set": name, "dir": str(d), "look_number": n_prev + 1, "force": bool(force),
+             "model_sha256": {k: v["sha256"] for k, v in info["models"].items()}}
+    if n_prev and not force:
+        print(f"REFUSED {name}: already scored {n_prev} time(s) (marker {mark}); pass force to count a further look")
         with open(out / "looks.log", "a") as f:
-            f.write(json.dumps(entry) + "\n")
-        with open(mark, "a") as f:
-            f.write(json.dumps(entry) + "\n")
-        _score_one(frozen, info, name, d, out / name, B)
+            f.write(json.dumps({**entry, "refused": True}) + "\n")
+        return False
+    with open(out / "looks.log", "a") as f:
+        f.write(json.dumps(entry) + "\n")
+    with open(mark, "a") as f:
+        f.write(json.dumps(entry) + "\n")
+    return True
+
+
+def score(frozen, sets: dict, out, force=False, B=10000):
+    frozen, out = Path(frozen), Path(out)
+    if not (frozen / "frozen.ok").exists():
+        raise SystemExit("no frozen.ok: freeze a model before scoring held-out sets")
+    info = json.loads((frozen / "FROZEN.json").read_text())
+    for name, d in sets.items():
+        if claim_look(frozen, name, d, out, force):
+            _score_one(frozen, info, name, d, out / name, B)
+
+
+def cnn_decision(out, margin=0.01):
+    """Rule fixed in advance: the CNN replaces the tabular model only if its median APE beats the tabular one by >= margin (absolute, 1 point) on val AND on
+    the strict train OOF.  Deployment of a CNN checkpoint is not implemented in the frozen-model path: a win is logged as cnn_wins_NOT_DEPLOYED and the tabular model is frozen."""
+    out = Path(out)
+    d = {"rule": f"cnn_val <= tab_val - {margin} and cnn_oof <= tab_oof - {margin} (median APE, best_clean spec)"}
+    p = out / "cnn.json"
+    if not p.exists():
+        d["decision"] = "tabular (no cnn.json: CNN stage skipped / failed)"
+    else:
+        r = json.loads(p.read_text())["best_clean"]
+        v = {k: r[k]["val"]["med_ape"] for k in ("cnn", "gbm", "blend")}
+        o = {k: r[k]["oof_strict"]["med_ape"] for k in ("cnn", "gbm", "blend")}
+        wins = v["cnn"] <= v["gbm"] - margin and o["cnn"] <= o["gbm"] - margin
+        d.update(val=v, oof=o, decision="cnn_wins_NOT_DEPLOYED (tabular frozen)" if wins else "tabular")
+    (out / "decision.json").write_text(json.dumps(d, indent=1))
+    print(json.dumps(d, indent=1))
+    return d
 
 
 def _score_one(frozen, info, name, d, o, B):
