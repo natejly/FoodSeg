@@ -28,5 +28,5 @@ gpu)
   $PY $P/pipeline/eval/sam3d_test/run_sam3d.py $R/views $R/sam3d_out --modes pm --shard ${SLURM_ARRAY_TASK_ID:-0} --nshards ${NSHARDS:-1} ;;
 run)
   cd $REPO/pipeline
-  $P/envs/thesis/bin/python -u -m eval.synth_hidden_stack_sam_v4 run --shard ${SLURM_ARRAY_TASK_ID:-0} ${NSH:-5} ;;
+  $P/envs/thesis/bin/python -u -m eval.synth_hidden_stack_sam_v4 run --shard ${SLURM_ARRAY_TASK_ID:-0} ${NSH:-5} ${SCENES:+--scenes ${SCENES//\"/}} ;;
 esac

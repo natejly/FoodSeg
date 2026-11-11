@@ -75,7 +75,7 @@ def food_masks(masks_dir, frames) -> dict:
     return out
 
 
-def _mask_view(f, m, erode: int = 3, dmax: float = 80.0):
+def _mask_view(f, m, erode: int = 3, dmax: float = 300.0):
     """Silhouette data of one view: outside-distance field (mask px) with its gradient, intrinsics in mask index coordinates."""
     mh, mw = m.shape
     sx, sy = mw / f.rgb_size[0], mh / f.rgb_size[1]
@@ -194,7 +194,7 @@ def _sil_metric(views, W, P, pairs, tol=0.0015, trunc=0.008):
     return np.sqrt(se / max(n, 1)), nv / max(n, 1), n
 
 
-def _solve(views, P0, pairs, c0, plane_n, plane_d, gates, w_obj, sig_d, huber, sig_step, sig_abs, obj_h, iters_per_gate=3, sil=None):
+def _solve(views, P0, pairs, c0, plane_n, plane_d, gates, w_obj, sig_d, huber, sig_step, sig_abs, obj_h, iters_per_gate=3, sil=None, sig_abs_h=None):
     """Gauss-Newton over per-frame world-frame deltas (omega, tau) about c0: x' = x + omega x (x - c0) + tau."""
     n = len(views)
     P = [T.copy() for T in P0]
@@ -252,6 +252,11 @@ def _solve(views, P0, pairs, c0, plane_n, plane_d, gates, w_obj, sig_d, huber, s
                 for c in range(6):
                     H[6 * a + c, 6 * a + c] += 1.0 / ab[c] ** 2
                     g[6 * a + c] += X[a, c] / ab[c] ** 2
+            if sig_abs_h:      # extra HORIZONTAL-only absolute prior (metres): where the object geometry does not pin a frame's in-plane position (small /
+                Ph = (np.eye(3) - np.outer(plane_n, plane_n)) / sig_abs_h ** 2      # flat items) it stays at its ARKit value instead of random-walking
+                for a in range(n):
+                    sl = slice(6 * a + 3, 6 * a + 6)
+                    H[sl, sl] += Ph; g[sl] += Ph @ X[a, 3:]
             dlt = np.linalg.solve(H + lam_lm * np.diag(np.diag(H) + 1e-9), -g).reshape(n, 6)
             X += dlt
             for a in range(n):
@@ -266,11 +271,12 @@ def _solve(views, P0, pairs, c0, plane_n, plane_d, gates, w_obj, sig_d, huber, s
 def refine_arrays(views, P0, plane_n, plane_d, c0, holdout=0.25, key=0, min_gain=0.30, max_shift=0.05, max_rot_deg=8.0,
                   gates=(0.02, 0.012, 0.008, 0.006), w_obj=3.0, sig_d=0.004, huber=0.004, sig_step=(0.004, 0.4), sig_abs=(0.03, 3.0),
                   obj_h=0.004, force=False, w_sil=0.0, sig_sil=0.0015, tol_sil=0.0015, huber_sil=0.003, rule="depth",
-                  min_gain_sil=0.25, min_gain_food=0.25):
+                  min_gain_sil=0.0, min_gain_food=0.10, min_gain_all=0.03, sig_abs_h=None):
     """Core on prepared views (dicts with camera-frame p, n, optionally food / sil from masks) and initial camera-to-world poses.
     w_sil > 0 adds the silhouette term to the solver. rule "depth" = the original accept rule (whole-cloud residual gain >= min_gain);
     rule "object" (needs masks) = held-out OBJECT-region checks only: food-point depth residual gain >= min_gain_food and silhouette
-    residual gain >= min_gain_sil, and the table-dominated whole-cloud gain only has to be positive. Returns (poses, info)."""
+    residual gain >= min_gain_sil, and the table-dominated whole-cloud gain only has to reach the small min_gain_all (0.10 / 0.0 / 0.03 were set on
+    the clean NV-3D + MF3D dev halves with raw points: clean gains <= 0.03, drifted dev p10 0.23). Returns (poses, info)."""
     n = len(views)
     allp = _pairs(n)
     hold = [p for p in allp if _fold(p[0], p[1], key, holdout)]
@@ -283,7 +289,7 @@ def refine_arrays(views, P0, plane_n, plane_d, c0, holdout=0.25, key=0, min_gain
     sil = dict(w=w_sil, sig=sig_sil, tol=tol_sil, huber=huber_sil) if (w_sil > 0 and has_m) else None
     flags = [v.get("food", np.zeros(len(v["p"]), bool)) for v in views]
     # held-out check: fit on the other pairs only
-    Pf, _ = _solve(views, P0, fit, c0, plane_n, plane_d, gates, w_obj, sig_d, huber, sig_step, sig_abs, obj_h, sil=sil)
+    Pf, _ = _solve(views, P0, fit, c0, plane_n, plane_d, gates, w_obj, sig_d, huber, sig_step, sig_abs, obj_h, sil=sil, sig_abs_h=sig_abs_h)
     W0, Wf = _world(views, P0), _world(views, Pf)
     m0 = _residual_metric(W0, hold, plane_n, plane_d, obj_h=obj_h)
     m1 = _residual_metric(Wf, hold, plane_n, plane_d, obj_h=obj_h)
@@ -301,12 +307,12 @@ def refine_arrays(views, P0, plane_n, plane_d, c0, holdout=0.25, key=0, min_gain
         info.update(hold_food_rms0_mm=1e3 * f0[1], hold_food_rms1_mm=1e3 * f1[1], n_food_hold=f0[2], gain_food=gain_food,
                     hold_sil_rms0_mm=1e3 * s0[0], hold_sil_rms1_mm=1e3 * s1[0], sil_viol0=s0[1], sil_viol1=s1[1], gain_sil=gain_sil)
     # final fit on all pairs
-    Pa, X = _solve(views, P0, allp, c0, plane_n, plane_d, gates, w_obj, sig_d, huber, sig_step, sig_abs, obj_h, sil=sil)
+    Pa, X = _solve(views, P0, allp, c0, plane_n, plane_d, gates, w_obj, sig_d, huber, sig_step, sig_abs, obj_h, sil=sil, sig_abs_h=sig_abs_h)
     mv = np.array([np.linalg.norm(Pa[i][:3, 3] - P0[i][:3, 3]) for i in range(n)])
     rv = np.array([np.degrees(np.arccos(np.clip((np.trace(Pa[i][:3, :3] @ P0[i][:3, :3].T) - 1) / 2, -1, 1))) for i in range(n)])
     info.update(move_mm_med=float(1e3 * np.median(mv)), move_mm_max=float(1e3 * mv.max()), rot_deg_max=float(rv.max()))
     if rule == "object" and has_m and gain_food is not None and gain_sil is not None:
-        ok = gain_all > 0 and gain_food >= min_gain_food and gain_sil >= min_gain_sil
+        ok = gain_all >= min_gain_all and gain_food >= min_gain_food and gain_sil >= min_gain_sil
     else:
         ok = gain_all >= min_gain and gain_obj >= 0.0
     ok = ok and mv.max() <= max_shift and rv.max() <= max_rot_deg

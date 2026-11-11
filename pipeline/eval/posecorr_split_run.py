@@ -106,6 +106,10 @@ def run_scene(sd: Path, root: Path, on: bool, refine: dict | None = None) -> Non
     perr, pinfo = {"D": pose_err(exp, gt)}, {"mode": "off"}
     if refine is not None:      # foodscan.pose_refine (texture-free, self-checked) instead of the feature correction
         from foodscan.pose_refine import pose_refine
+        refine = dict(refine)
+        if refine.pop("use_masks", False):      # silhouette term / object-region check from the scene's masks
+            from foodscan.pose_refine import food_masks
+            refine["masks"] = food_masks(cl / "masks", Scan(cl, poses="arkit").frames)
         P, pinfo = pose_refine(Scan(cl, poses="arkit"), **refine)
         to_exp = lambda PP: [PP[r["index"]] @ FLIP for r in rows]                           # noqa: E731
         perr["PR"] = pose_err(to_exp(P), gt)

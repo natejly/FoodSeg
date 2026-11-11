@@ -35,6 +35,27 @@ def motion_by_dof(P0: dict, P1: dict, up: np.ndarray, tilt_n: np.ndarray | None 
                 yaw_deg=f(np.array(yaw)), tilt_deg=f(np.array(tilt)), vert_signed_mm=[round(1e3 * x, 1) for x in dv[::max(1, len(dv) // 12)]])
 
 
+def radial_tangential(scan, fm, P0: dict, P1: dict, up: np.ndarray) -> dict:
+    """Horizontal camera-centre shift relative to the food centroid: radial (along centroid -> camera; an orbit 'breathing' mode that the
+    depth data barely constrains) vs tangential, plus the mean (a common translation)."""
+    from foodscan.pose_refine import _prepare, _world
+    frames = list(scan.frames)[::4]
+    views = _prepare(frames, None, 4, 0.8, 1, 9, False, fm)
+    W = _world(views, [P0[f.index] for f in frames])
+    c = np.concatenate([w[0][v["food"]] for w, v in zip(W, views) if "food" in v]).mean(0)
+    rad, tan, common = [], [], []
+    for f in scan.frames:
+        d = P1[f.index][:3, 3] - P0[f.index][:3, 3]
+        r = P0[f.index][:3, 3] - c
+        r = r - (r @ up) * up
+        rn = r / np.linalg.norm(r)
+        dh = d - (d @ up) * up
+        rad.append(dh @ rn); tan.append(np.linalg.norm(dh - (dh @ rn) * rn)); common.append(dh)
+    common = np.mean(common, 0)
+    return dict(radial_mean_mm=1e3 * float(np.mean(rad)), radial_std_mm=1e3 * float(np.std(rad)), tangential_med_mm=1e3 * float(np.median(tan)),
+                common_horizontal_mm=1e3 * float(np.linalg.norm(common)), orbit_radius_mm=1e3 * float(np.mean([np.linalg.norm((P0[f.index][:3, 3] - c) - ((P0[f.index][:3, 3] - c) @ up) * up) for f in scan.frames])))
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("scan"); ap.add_argument("masks")
@@ -45,12 +66,15 @@ def main():
     kw = json.loads(a.kw)
     if a.force:
         kw["force"] = True
+    fm = food_masks(a.masks, scan.frames)
+    if kw.pop("use_masks", False):
+        kw["masks"] = fm
     P1, info = pose_refine(scan, up_hint=ARKIT_UP, **kw)
     P0 = {f.index: np.array(f.T_cw, float) for f in scan.frames}
     up = np.asarray(ARKIT_UP, float)
     out = dict(info={k: v for k, v in info.items() if not isinstance(v, (list, dict))}, motion=motion_by_dof(P0, P1, up))
-    fm = food_masks(a.masks, scan)
     out["mask_consistency"] = {"before": mask_consistency(scan, fm, P0), "after": mask_consistency(scan, fm, P1)}
+    out["radial"] = radial_tangential(scan, fm, P0, P1, up)
     print(json.dumps(out, indent=1))
     if a.out:
         Path(a.out).write_text(json.dumps(out, indent=1))

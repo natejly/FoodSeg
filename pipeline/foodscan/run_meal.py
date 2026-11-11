@@ -79,7 +79,11 @@ def _run(scan_dir: Path, container: Path | None = None, masks_dir: Path | None =
             f.T_cw = P[f.index]
     if pose_refine and volume != "plane" and not container and len(scan.frames) >= 8:   # opt-in multi-view depth refinement, self-checked
         from .pose_refine import pose_refine as _pose_refine
-        P, rinfo = _pose_refine(scan, up_hint=up_hint if up_hint is not None else ARKIT_UP, **(pose_refine_kw or {}))
+        rkw = dict(pose_refine_kw or {})
+        if rkw.pop("use_masks", False):      # silhouette term / object-region self-check: food masks (pose_refine.food_masks), needs the masks before fusion
+            from .pose_refine import food_masks
+            rkw["masks"] = food_masks(masks_dir or scan_dir / "masks", scan.frames)
+        P, rinfo = _pose_refine(scan, up_hint=up_hint if up_hint is not None else ARKIT_UP, **rkw)
         for f in scan.frames:
             f.T_cw = P[f.index]
         pose_info = dict(pose_info, refine=rinfo)       # pose_info["mode"] (the shell rule's switch) is left as the feature step set it

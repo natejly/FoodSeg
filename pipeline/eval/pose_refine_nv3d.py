@@ -60,6 +60,8 @@ def main() -> None:
     ap.add_argument("--method", default="refine", choices=["refine", "feature"])
     ap.add_argument("--only", default="", help="dev | test")
     ap.add_argument("--variant", default="orbit")
+    ap.add_argument("--consistency", action="store_true", help="also store silhouette / food-depth consistency of the drifted, refined and GT pose sets (needs --masks-sub)")
+    ap.add_argument("--masks-sub", default="", help="e.g. gt/masks: load food masks from SCAN/<this> and pass masks= to pose_refine (silhouette term / object-region check)")
     a = ap.parse_args()
     kw = json.loads(a.kwargs)
     od = a.out / a.cfg
@@ -80,6 +82,9 @@ def main() -> None:
         Gm = np.array([G[i] for i in idx])
         if a.method == "refine":
             from foodscan.pose_refine import pose_refine
+            if a.masks_sub:
+                from foodscan.pose_refine import food_masks
+                kw["masks"] = food_masks(a.scans_dd / a.variant / key / a.masks_sub, scan.frames)
             Q, info = pose_refine(scan, **kw)
         else:
             from foodscan.pose_correct import pose_correct
@@ -88,7 +93,12 @@ def main() -> None:
         e0, r0, p0, v0, h0, ev0 = pose_err(P0, Gm)
         e1, r1, p1, v1, h1, ev1 = pose_err(P1, Gm)
         info = {k: (v if not isinstance(v, (np.floating, np.integer)) else v.item()) for k, v in info.items() if not isinstance(v, (list, np.ndarray))}
-        json.dump(dict(key=key, split=split(key), n=len(idx), e0=e0.tolist(), r0=r0.tolist(), e1=e1.tolist(), r1=r1.tolist(), p0=p0.tolist(), p1=p1.tolist(), ev0=ev0.tolist(), ev1=ev1.tolist(), v0=v0.tolist(), v1=v1.tolist(), h0=h0.tolist(), h1=h1.tolist(), info=info,
+        mc = {}
+        if a.consistency:      # pose-set diagnostics on every view pair: silhouette residual / violation share, food-point depth residual (drift, result, GT)
+            from foodscan.pose_refine import food_masks, mask_consistency
+            fm = food_masks(a.scans_dd / a.variant / key / a.masks_sub, scan.frames)
+            mc = {n: mask_consistency(scan, fm, dict(zip(idx, PP))) for n, PP in (("mc0", P0), ("mc1", P1), ("mcg", Gm))}
+        json.dump(dict(key=key, **mc, split=split(key), n=len(idx), e0=e0.tolist(), r0=r0.tolist(), e1=e1.tolist(), r1=r1.tolist(), p0=p0.tolist(), p1=p1.tolist(), ev0=ev0.tolist(), ev1=ev1.tolist(), v0=v0.tolist(), v1=v1.tolist(), h0=h0.tolist(), h1=h1.tolist(), info=info,
                        sec=time.time() - t0), open(od / f"{key}.json", "w"))
         print(key, split(key), info.get("mode"), f"cam {e0.mean():.1f}->{e1.mean():.1f} mm pt {p0.mean():.1f}->{p1.mean():.1f} mm {r0.mean():.2f}->{r1.mean():.2f} deg", f"{time.time() - t0:.0f}s", flush=True)
 
