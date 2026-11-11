@@ -72,6 +72,43 @@ The legacy pipeline carved a visual hull from depth views, then subtracted a con
 
 Independent verification (`results/error_budget/VERIFY.md`): a separate agent re-ran everything from a clean commit with its own metric and bootstrap code, re-derived the fitted constant (1.1891 vs shipped 1.18913), and confirmed no held-out key enters any fit. Per-scan volumes matched bit-for-bit on the clean sets.
 
+### The two carve corrections in detail
+
+Both are applied, in order, to each item's raw carved volume. The first corrects what carving does at surfaces the cameras can see; the second corrects for volume the cameras cannot see at all.
+
+**Why raw carving is biased.** Carving starts from a block of voxels around the item and removes a voxel when enough views show free space in front of it. To stop noise eating the object, a voxel is removed only if the depth reading is beyond it by more than a margin set from the scan's own depth-noise estimate. That gives two opposite errors at every visible surface:
+- fattening: voxels just outside the true surface survive because they are within the margin;
+- erosion: noisy depth readings occasionally land deep enough to remove voxels that are really inside.
+
+**Shell model (`--carve-shell-model`).** Computes the expected net of those two effects.
+- For a voxel at signed distance x from the true surface, each camera has a probability of voting to remove it, depending on the margin, the depth noise and the angle between the camera ray and the surface.
+- Combining the per-camera probabilities under the vote rule gives the probability the voxel survives.
+- Integrating survival probability across the surface gives the expected net offset t of the carved surface from the true one. It can be positive (fat) or negative (eroded).
+- The correction is t times the area of the carved boundary, measured on the item.
+
+Inputs are all measured per scan (noise estimate, margin, vote rule, camera poses, boundary area). Nothing is fitted to any benchmark. Code: `volume.hull_shell_offset`, `volume.carve_shell_model_ml`.
+
+**Hidden-volume estimate (`--carve-hidden-model frac`).** With the shell model on, real food meshes still come out 6-8% too large. With cameras orbiting at 30-50 degrees elevation, the region where an object curves under towards its contact with the table is never seen from the side, so it stays filled.
+- Computing the unobservable zone directly from camera geometry explained almost none of the excess (r2 0.07).
+- The excess does track contact footprint: roughly a constant thickness times footprint area (median 1.25 mm on MF3D dev, 1.07 mm on NV-3D).
+- The correction subtracts 1.19 mm times footprint area (1.56 mm when carving with every second view).
+- That one number was fitted on the 62 MF3D dev objects plus 35 procedural shapes. Code: `pipeline/foodscan/hull_excess.py`, `hull_excess_model.json`.
+
+**Contribution of each (median APE):**
+
+| Set | Legacy | Shell model + all views | + hidden-volume estimate |
+|---|---|---|---|
+| NV-3D clean (99) | 4.38% | 5.71% | 1.98% |
+| MF3D held-out (63) | 4.86% | 4.71% | 3.18% |
+| 18 analytic shapes | 5.3% | 0.9% | 3.5% |
+
+The middle column is worse on NV-3D because the shell model exposes the hidden-volume over-count that the old constant was masking.
+
+**Limits of the hidden-volume estimate:**
+- it is an empirical constant, not a derivation; about 80% of the item-to-item variation in the excess is unexplained;
+- it over-corrects objects with truly flat bottoms (analytic shapes go from 0.9% to 3.5%);
+- the MF3D gain disappears if the constant is above about 1.6 mm.
+
 ## 3. How the drifted results were achieved
 
 With true poses the drifted scans score 3.95%, so the whole gap was camera pose error. The existing feature-based correction reached only 7 of 99 scans because single food items have too little texture.
