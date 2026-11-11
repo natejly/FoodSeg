@@ -580,6 +580,7 @@ def carve_item_volume(item_pts: np.ndarray, plane: Plane, views, owner=None, ite
     info = {"carve_voxels": int(keep.sum()), "carve_candidates": len(X), "min_votes": mv}
     if interface and keep.any():
         info["interface"] = carve_interface(keep, keep0, cand, occ.shape, ii, jj, len(hs), uv0, plane, vox)
+        info["grid"] = (keep, cand, occ, ii, jj, len(hs), uv0, vox)     # survivor grid for foodscan.hull_excess (opt-in consumers only)
     return float(keep.sum() * vox ** 3 * M3_TO_CM3), info
 
 

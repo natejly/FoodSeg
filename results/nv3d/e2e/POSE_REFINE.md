@@ -124,3 +124,115 @@ Of the 12, 10 have a GT-pose error of 12-60 % (items tiny, hollow or concave: po
 
 ## 8. Reproduce
 `CFG=f2_dd EXTRA="--pose-refine" NSHARDS=8 sbatch --array=0-7 scripts/bouchet/pose_refine_vol.sbatch` (NV-3D drifted volume; `SC=` another scans root for clean / GT poses), `scripts/bouchet/pose_refine.sbatch` (pose error), `pose_refine_mf3d.sbatch`, `pose_refine_synth.sbatch` (COND=off|on_*). Tables: `python -m eval.pose_refine_report RAW GT --vol base,f2_dd --pose f2_pose`, `eval.pose_refine_report_sets`. Local: `run_meal --pose-refine` (kwargs via `--pose-refine-kw '{"win":9}'`). Tests: `tests/test_pose_refine.py` (recovers a known walk on a ray-cast scene: camera-centre error 5.3 -> 2.8 mm; refuses and returns the exact poses when they are already correct; refuses when the gain is unreachable; deterministic). Cluster jobs: pilot 32867809; baselines 32868144 (default), 32868156 (GT poses), 32868157 (first refine), 32868158-9 (pose error); tuning 32868757-61, 32869486-90, 32869533-35, 32870927-32, 32871581-84, 32871615-17, 32873658-63, 32875132-37; sensitivity 32873627-28, 32873644-47; synth off 32875235; gate-0.05 sets 32876654-59; final f/f2 sets 32877827-33, 32878765-70; decomposition 32879078-81.
+
+---
+
+# 2026-11-11: silhouette term, object-region acceptance, diagnosis of the real-scan failure
+
+Cluster copy `$PROJ/resume_pose2/` (own copy; `resume_pose/` untouched). Code: `pipeline/foodscan/pose_refine.py` (`food_masks` :67, `_mask_view` :78, `_sil_eval` :161, `_sil_metric` :186, silhouette block in `_solve` :197+, `rule="object"` accept test in `refine_arrays` :271+, `mask_consistency` :368), `run_meal.py` :84 (`--pose-refine-kw '{"use_masks":true,...}'` loads the food masks before fusion), `eval/posecorr_split_run.py` :110, harness `eval/pose_refine_nv3d.py` (`--masks-sub gt/masks --consistency`), diagnostics `eval/pose_refine_diag.py`, tables `eval/pose_refine2_report.py`, tests `tests/test_pose_refine.py` (3 new), sbatch `scripts/bouchet/pose_refine2*.sbatch`, `mf3d_drift_gen.sbatch`, `pose_refine2_submit_vol.sh`. Defaults unchanged (`w_sil=0`, `rule="depth"`, window-mean points; re-run of the old default on dev reproduces f2_dd bit-for-bit, 5.65 = 5.65). Suite: `cd pipeline && python -m pytest tests -q` -> **234 passed, 22 skipped**.
+
+## 9. Verdict
+- **New best setting (opt-in): raw-pixel points (`raw=True, stride=2, win=5`), silhouette term `w_sil=1`, object-point weight `w_obj=1`, `rule="object"`.** NV-3D drifted **test half 6.45 %** (depth-only 7.91, default 11.60, GT-pose bound 3.83), all 99: 5.58 % (5.94 / 13.20 / 3.95). MF3D held-out **with injected drift** (second, independent drifted set, evaluated once): **5.18 %** (default 10.33, depth-only 7.44, GT-pose bound 4.86); all 125: 4.20 (10.14 / 7.56 / 4.07). **Still not < 5 % on NV-3D**; MF3D-drift held-out is 0.2 pp above 5.
+- Clean sets are untouched: 0 % accepted on NV-3D clean (0/105 scored 99, 4.38 -> 4.38) and MF3D (0/125, held-out 4.86 -> 4.86, all 4.07 -> 4.07). The acceptance check is now much cleaner than before (clean gains <= 0.03, drifted p10 0.23, section 9.4).
+- **Real scans: NOT fixed and not detectable by any held-out depth or silhouette check.** Both real scans are accepted and both get worse (kiwi +25 %, +18 %, sweet potato +9 %, +13 %; mean abs error 5.5 -> 17.1 % and 3.7 -> 15.2 %). Root cause analysed in 9.1: the refined poses are the CONSISTENT ones; the ARKit poses are not; the default's good real result is a cancellation.
+- The silhouette term does what it was meant to (horizontal relative error 6.2 -> 1.3 mm, hull-violation share = GT level) but its effect on the volume MEDIAN is nil; it removes the tail (mean APE 15.3 -> 11.0, >50 % APE 12 -> 5 %). On window-mean points it makes the median worse (see 9.3).
+
+## 9.1 Diagnosis: real scan 20261017_212836 (and 213105)
+Method: compared poses before/after, reprojected masks and depth across views, split the pose change by DoF and re-ran `run_meal` with the DoF subsets of the refinement applied (scratch dirs, nothing under `data/`). Evidence (all local, 1 core):
+1. **The held-out check is not table-dominated; it is simply right about the poses.** gain_all 0.54, gain_obj (object points, > 4 mm above the table) 0.59, food-point residual 4.6 -> 2.1 mm, 228k object points in the held-out pairs. Mask reprojection IoU (food depth pixels of 12 source views splatted into 24 target views, same pairs for both pose sets): **0.72 -> 0.84** (precision 0.72 -> 0.84, recall 1.00). Held-out silhouette residual 0.88 -> 0.16 mm, share of food points outside another view's mask 6.0 % -> 1.0 %. Every consistency measure says the refined poses are better, so a check of this type cannot refuse them.
+2. **ARKit poses are not "already good" here.** Mask-only visual hull of the kiwi (voxels inside the kiwi's mask in 97 % of the 146 views; no depth involved): ARKit poses give footprint **23.3 cm2**, which is SMALLER than the kiwi's own top-view silhouette (28.9 cm2, sum of (z/f)2 over the mask pixels of the 18 frames within 20 deg of vertical, pose-free). A hull cannot be smaller than the object it bounds, so the ARKit poses erode it by >= 20 %. Refined poses: 29.9 cm2 (>= 28.9, consistent). So the default's +0.3 % on the kiwi is a cancellation between this erosion (and the carve margin 5.45 mm taken from the table residual) and everything that over-estimates; it was never evidence of good poses.
+3. **What the refinement changes (212836, 33 views):** camera centres 8.6 mm median (vertical 5.8 median / 10.4 max, horizontal 6.3 median / 9.5 max), yaw 1.2 deg median, tilt 1.0 deg; the vertical shift swings -7.6 .. +9.9 mm along the orbit (a real, slow vertical wobble). Mean radial shift (breathing) only +1.2 mm, common horizontal shift 5 mm (irrelevant).
+4. **DoF subsets through `run_meal`** (kiwi / sweet potato volume, GT 90.5 / 252 mL; default 90.8 / 278.7; full refinement 114.9 / 277.1; carve sigma_hat in brackets): vertical only 87.7 / 229.8 (4.3 mm); horizontal only 111.5 / 274.5 (5.5); rotation only 104.4 / 264.3 (**8.4 mm**); vertical+rotation 98.4 / 245.7 (2.4); vertical+horizontal 93.7 / 244.5 (4.4). The volume is not a function of any single DoF and the carve margin (= sigma_hat from the table residual) jumps between 2.4 and 8.4 mm.
+5. **The carve is on the other side of the calibration.** Same ARKit poses with the margin forced to the refined value (2.37 mm): kiwi 73.2 mL (-19 %); refined poses with the margin forced to the ARKit value (5.45 mm): 129.8 mL. At identical margin the refined poses give a much larger object (73 -> 115 mL at 2.37 mm; the mesh envelope 116.5 -> 135.7 mL, footprint 29.8 -> 33.8 cm2). The pose-free kiwi silhouette is 28.9 cm2: the refined fused footprint is 14-17 % larger than the mask, the ARKit one 3 % larger. With the poses now consistent with the masks, the excess is in the depth geometry (LiDAR 256x192 edge bleed of about 1-2 depth pixels, i.e. 1.4-2.8 mm per side, is the right size: 4 cm2 on a 19 cm perimeter = 2.2 mm), which the shell correction (0.7 mm, calibrated on synthetic depth without bleed) does not know about. I could NOT isolate the edge bleed directly (my raised-pixel area check within 4 cm of the kiwi also catches the neighbouring sweet potato), so that last step is a hypothesis; steps 1, 2 and 5 are measured.
+6. Same behaviour on the second scan 213105 (same meal, kiwi 90.5 / sweet potato 252 mL): default 86.8 / 243.6 (-4.1 / -3.3 %); window-mean refinement forced 106.1 / 283.0; new setting accepted (gain_food 0.32) 106.4 / 284.1 (+17.6 / +12.7 %). Two scans of one meal, GT = mass / handbook density (kiwi density 1.05 is itself uncertain by ~5 %), so this is a warning, not an estimate; but both scans move the same way by 10-25 %.
+**Root cause (real scans): partly verified, partly unresolved.** Verified: the failure is not a solver or acceptance bug (consistent poses are accepted for the right reason), not table tilt / non-planarity, not in-plane rolling of the kiwi (rotation-only/vertical-only do not reproduce it and the horizontal-only variant already gives +23 %), and the ARKit result is a cancellation. Unverified: that LiDAR edge bleed / the carve shell calibration is what makes aligned real data come out 10-25 % large. Nothing in this repo has real data with measured volumes AND good poses, so the downstream carve cannot be calibrated on real depth.
+
+## 9.2 "Better pose mm, worse volume" (raw vs window points): explained
+Measured breathing error (scene point error along each view's horizontal viewing direction, NV-3D drifted dev, mm): before -0.1; **window-mean points (default 9x9, stride 4): -5.65 median (p10 -7.6, p90 -1.2)**; raw points: +0.27; final setting: -0.25. The window-mean refinement pulls the content of every view about 5.7 mm toward its own camera (a systematic orbit-radius error, not noise; the 9x9 window of 14 mm on convex surfaces is the obvious source, not tested), i.e. it inflates the object in every direction. Its volume bias is +2.1 %; raw points have a ~0 mm radial error, 3x lower horizontal error and a bias of -6 .. -13 %; GT poses -2.6 %. So the window variant's good median came from this inflation cancelling the carve's erosion, and the raw variants looked bad because they remove the inflation and with it the cancellation (they then lose to the remaining rotation error, 0.4 deg = 7-8 % in the perturbation table of section 5). Sensitivity table of section 5 is consistent: horizontal drift alone -26 % bias, vertical + tilt alone +9 %. The new setting has no inflation (-0.25 mm) and reaches the GT-pose bias (-2.85 vs -2.63 on dev), which is why its median approaches the GT-pose bound. Pose error in mm is a poor predictor of volume unless the SIGNED structure (breathing) is looked at. This explains the benchmark puzzle only; on the real scan the camera-centre radial shift of the window-mean refinement was +1.2 mm (a different measure: camera centres about the food centroid, no GT), so I did not find the same inflation there.
+
+## 9.3 Method and ablation (NV-3D drifted DEV, 58 scored scans; all runs forced-accept unless a rule is named; tuned on dev only)
+Silhouette term: for every pair of views and both directions, the food points (mask-labelled depth points, mask eroded 3 px) of view a are projected with the current poses into view b; the residual is max(outside distance to b's food mask - 1.5 mm, 0) (distance transform of the mask, in metres at the point's depth, one-sided like the carve), robust kernel 3 mm, weight w_sil / (1.5 mm)^2, Jacobian on both poses (finite-difference checked in the test). Same pair folds as the depth term. Self-check with masks (`rule="object"`): on the held-out pairs, food-point depth residual gain >= 0.10, silhouette residual gain >= 0.0 and whole-cloud gain >= 0.03; moves <= 5 cm / 8 deg as before. Thresholds were set on the clean NV-3D + MF3D DEV halves with raw points (clean: gain_all <= 0.00, gain_food <= 0.03; drifted dev: gain_food p10 0.23, 3 of 61 scans below 0.10 = small items refused). The silhouette gain itself is a ratio of two near-zero numbers on clean data (range -26 .. +0.35) and is not discriminative; the object depth gain is. Deterministic (fixed folds, no random draws).
+| variant (dev) | accepted | median APE | median signed | mean APE | >50 % | hull violations / horizontal mm / rot deg |
+|---|---|---|---|---|---|---|
+| default | - | 15.53 | -10.23 | 24.70 | 22 % | 12.0 % / 5.0 / 0.81 |
+| depth-only (window 9, stride 4, w_obj 3) = section 4 | 100 % | 5.65 | +2.09 | 11.52 | 3 % | 9.3 % / 6.2 / 0.52 |
+| window + silhouette w 1 / w 4 | 100 % / 98 % | 8.32 / 8.42 | +4.97 / +4.43 | 11.25 / 12.20 | 2 % / 3 % | - / (6.2 -> 5.5) |
+| window + silhouette w 1, rule "object" | 66 % | 10.05 | -0.00 | 14.03 | 3 % | - |
+| raw s2 w5, w_obj 3, depth-only (old run) | 100 % | 7.90 | -6.25 | 15.48 | 9 % | 2.8 % / 1.5 / 0.42 |
+| raw s2 w5, w_obj 3 + silhouette w 1 | 100 % | 8.16 | -6.00 | 14.46 | 7 % | 2.5 % / 1.2 / 0.39 |
+| raw s2 w5, **w_obj 1**, no silhouette | 100 % | 4.82 | -3.24 | 15.27 | 12 % | 3.4 % / 2.6 / 0.41 |
+| **raw s2 w5, w_obj 1, silhouette w 1** (chosen) | 100 % | 4.87 | -2.85 | 11.01 | 5 % | **1.9 % (GT 1.9 %)** / 1.3 / 0.41 |
+| raw s2 w5, w_obj 1, silhouette w 4 | 100 % | 5.56 | -4.37 | 10.95 | 7 % | 2.1 % / 1.1 / 0.41 |
+| GT poses | - | 3.97 | -2.63 | 6.61 | 2 % | 1.9 % / 0 / 0 |
+Also tried and dropped: horizontal-only absolute prior (sigma 4 / 8 mm; the 8 mm prior leaves depth-only horizontal error unchanged at 6.2 mm: the data term outweighs it, `sig_abs_h` stays as an unused option), tighter rotation step prior 0.15 deg (no change: 0.36 vs 0.39 deg). Per-scan, the old window-mean horizontal error is independent of the initial one (corr 0.0-0.2) and worst on small items (chicken strips, steak pieces, sushi rolls: 2.5 -> 7-8 mm); the silhouette term fixes exactly that.
+
+## 9.4 Results with the final setting (evaluated once; poses `raw s2 w5, w_sil 1, w_obj 1, rule object`; oracle names + GT masks, `--volume auto`, default shell rule)
+Pose error, NV-3D drifted (relative to the scan mean of the scene-point error vectors; median / p90 over scans; "accepted" = refinement kept):
+| split | | vertical mm | horizontal mm | rotation deg (median of frames) |
+|---|---|---|---|---|
+| dev (58) | before | 3.0 / 6.6 | 4.8 / 8.9 | 0.80 / 1.87 |
+| | depth-only (100 %) | 0.3 / 0.7 | 6.2 / 8.6 | 0.44 / 0.80 |
+| | **new (95 %)** | **0.2 / 0.4** | **1.3 / 3.2** | **0.35 / 0.60** |
+| test (41) | before | 3.7 / 6.9 | 5.7 / 10.6 | 0.98 / 1.77 |
+| | depth-only (98 %) | 0.3 / 0.6 | 5.4 / 8.7 | 0.48 / 0.91 |
+| | **new (98 %)** | **0.2 / 0.3** | **1.5 / 3.0** | **0.31 / 0.73** |
+| all (99) | before | 3.4 / 6.8 | 5.0 / 10.4 | 0.89 / 1.86 |
+| | depth-only (99 %) | 0.3 / 0.7 | 6.0 / 8.8 | 0.46 / 0.83 |
+| | **new (96 %)** | **0.2 / 0.3** | **1.3 / 3.1** | **0.34 / 0.72** |
+Volume (median APE %, median signed %, mean APE, tail fractions; d = change of median APE in pp, paired bootstrap 10k over scans [95 % CI]):
+| set | cfg | n | accepted | median APE | signed | mean APE | <5 % | >20 % | >50 % | d vs default | d vs depth-only |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| NV-3D drifted dev | default | 58 | - | 15.53 | -10.23 | 24.70 | 21 % | 38 % | 22 % | - | |
+| | depth-only | 58 | 100 % | 5.65 | +2.09 | 11.52 | 40 % | 16 % | 3 % | -9.88 [-15.08, -3.29] | - |
+| | **new** | 58 | 95 % | 5.23 | -2.85 | 9.91 | 47 % | 14 % | 3 % | -10.30 [-15.12, -4.47] | -0.41 [-2.83, +1.43] |
+| | GT poses | 58 | - | 3.97 | -2.63 | 6.61 | 62 % | 3 % | 2 % | | |
+| **NV-3D drifted TEST (held out)** | default | 41 | - | 11.60 | -6.19 | 19.43 | 22 % | 32 % | 12 % | - | |
+| | depth-only | 41 | 98 % | 7.91 | +1.94 | 9.48 | 39 % | 10 % | 0 % | -3.69 [-10.22, +2.69] | - |
+| | **new** | 41 | 98 % | **6.45** | -2.89 | 8.59 | 44 % | 7 % | 0 % | **-5.15 [-10.51, -0.26]** | -1.46 [-6.13, +2.65] |
+| | GT poses | 41 | - | 3.83 | -1.97 | 5.56 | 66 % | 2 % | 0 % | | |
+| NV-3D drifted all | default | 99 | - | 13.20 | -7.90 | 22.52 | 21 % | 35 % | 18 % | - | |
+| | depth-only | 99 | 99 % | 5.94 | +1.97 | 10.67 | 39 % | 13 % | 2 % | -7.26 [-11.71, -2.70] | - |
+| | **new** | 99 | 96 % | 5.58 | -2.89 | 9.36 | 45 % | 11 % | 2 % | -7.62 [-11.97, -4.09] | -0.36 [-2.94, +1.27] |
+| | GT poses | 99 | - | 3.95 | -2.39 | 6.18 | 64 % | 3 % | 1 % | | |
+| NV-3D clean | OFF | 99 | - | 4.38 | -3.27 | 6.34 | 59 % | 4 % | 1 % | - | |
+| | **new** | 99 | **0 %** | 4.38 | -3.27 | 6.34 | 59 % | 4 % | 1 % | +0.00 [0, 0] | |
+| MF3D held-out (clean) | OFF | 63 | - | 4.86 | +0.96 | 9.14 | 51 % | 17 % | 2 % | - | |
+| | **new** | 63 | **0 %** | 4.86 | +0.96 | 9.14 | 51 % | 17 % | 2 % | +0.00 [0, 0] | |
+| MF3D all (clean) | OFF / new | 125 | 0 % | 4.07 / 4.07 | +0.66 | 9.37 | 58 % | 14 % | 2 % | +0.00 | |
+| **MF3D held-out WITH drift** (4-21 mm, same generator, seed crc32(key)) | default | 63 | - | 10.33 | -0.06 | 15.83 | 27 % | 37 % | 3 % | - | |
+| | depth-only | 63 | 97 % | 7.44 | +4.07 | 14.42 | 41 % | 24 % | 3 % | -2.89 [-11.59, +2.68] | - |
+| | **new** | 63 | 100 % | **5.18** | +0.70 | 11.14 | 49 % | 17 % | 3 % | **-5.16 [-14.03, -1.89]** | -2.27 [-7.60, +0.29] |
+| | GT poses (clean MF3D) | 63 | - | 4.86 | +0.96 | 9.14 | 51 % | 17 % | 2 % | | |
+| MF3D all, with drift | default | 125 | - | 10.14 | -0.77 | 16.02 | 29 % | 32 % | 4 % | - | |
+| | depth-only | 125 | 98 % | 7.56 | +4.07 | 14.17 | 41 % | 21 % | 3 % | -2.58 [-5.68, +1.39] | - |
+| | **new** | 125 | 100 % | **4.20** | +0.53 | 10.35 | 57 % | 14 % | 3 % | **-5.94 [-8.35, -2.93]** | **-3.36 [-5.91, -1.16]** |
+| | GT poses (clean MF3D) | 125 | - | 4.07 | +0.66 | 9.37 | 58 % | 14 % | 2 % | | |
+| synth v4 (50 scenes, 175 items with gt > 1 mL, scene-clustered CI; accepted = items' scenes) | default | 175 | - | 32.41 | -18.51 | 113.36 | | | 33 % | - | |
+| | depth-only | 175 | 93 % | 28.86 | -11.02 | 106.01 | | | 29 % | -3.55 [-9.61, +0.83] | - |
+| | **new** | 175 | 96 % | 29.21 | -14.56 | 110.41 | | | 30 % | -3.20 [-9.77, +0.48] | +0.35 [-4.24, +3.75] |
+Real scans, local, same `--names` run as the earlier numbers; GT = `data/demo_truth.json` (kiwi 90.5 mL, sweet potato 252 mL, handbook density, not measured volume; 4 items):
+| scan | cfg | kiwi mL (err) | sweet potato mL (err) | mean abs err | refine |
+|---|---|---|---|---|---|
+| 20261017_212836 | default | 90.8 (+0.3 %) | 278.7 (+10.6 %) | 5.5 % | - |
+| | depth-only (section 4) | 114.9 (+27.0 %) | 277.1 (+10.0 %) | 18.4 % | accepted, gain 0.54 |
+| | **new** | 113.0 (+24.9 %) | 275.8 (+9.4 %) | **17.1 %** | **accepted** (gain_food 0.54, gain_sil 0.80) |
+| 20261017_213105 | default | 86.8 (-4.1 %) | 243.6 (-3.3 %) | 3.7 % | - |
+| | window-mean, forced | 106.1 (+17.2 %) | 283.0 (+12.3 %) | 14.8 % | (refused by the 0.30 gate) |
+| | **new** | 106.4 (+17.6 %) | 284.1 (+12.7 %) | **15.2 %** | **accepted** (gain_food 0.32) |
+Worst NV-3D drifted scans after the new method (APE %, GT-pose floor in the last column): lobster 93.8 mL +56 (GT poses +61, intrinsic), beef strip 1.2 mL -56 (-33), french fry 7.5 mL -44 (-20), chicken strip 11.4 mL -43 (-7), beef strip 11.3 mL -39 (-1), sushi rolls 25-27 mL -36 / -36 / -31 (-7 / -5 / -4), corn 80 mL -29 (-3), granola bar 60 mL -22 (-6), chicken wing +21 (+3), lasagna +20 (+22). 11 scans > 20 %, **8 of them are pose-attributable** (GT-pose error < 10 %): small flat items (salad strips, sushi rolls, corn, granola bar). Depth-only did better on those (+11, -5, -6, -3, -0.2 %) because of the window-mean inflation of 9.2; the honest poses leave a residual 1.3 mm / 0.34 deg that erodes 25 mL objects by 30-40 % (the carve needs ~1 mm horizontal and < 0.3 deg). That residual is the remaining gap.
+
+## 9.5 Recommendation: keep `--pose-refine` opt-in; do not turn it on by default
+Evidence for: on simulated drift (two independent sets, the second never tuned on) it removes most of the drift error (NV-3D test 11.60 -> 6.45, CI vs default excludes 0; MF3D held-out 10.33 -> 5.18, within 0.3 pp of the GT-pose bound; MF3D all 10.14 -> 4.20 vs bound 4.07), horizontal pose error is now 1.3 mm (was 5-6), and the acceptance check is clean: 0 / 105 + 0 / 125 clean scans accepted (clean gains <= 0.03 vs drifted p10 0.23), deterministic, 15-45 s per scan.
+Evidence against: (1) **both real scans are accepted and get 10-25 % worse** (mean abs error 5.5 -> 17.1 %, 3.7 -> 15.2 %); no consistency check (held-out depth, object depth, silhouette, mask IoU) can refuse them because the refined poses ARE more consistent than ARKit's (9.1). So no acceptance rule of this family is a safe default on real data. (2) It does not beat depth-only with confidence on NV-3D (-1.46 [-6.13, +2.65] test) and synth (+0.35 [-4.24, +3.75]); only on MF3D all (125) the gain over depth-only is significant. (3) Not < 5 % on NV-3D (test 6.45, bound 3.83) nor synth v4 (29 %). (4) Tails: >20 % APE 11 % of NV-3D scans, small flat items break at the 1 mm level. (5) Evidence on real data is 2 scans of one meal with handbook-density GT.
+Rule under which it would be safe to enable by default (not implemented, needs data): real scans with measured volumes (or at least GT poses from a rig) to re-calibrate the carve margin and shell for aligned real depth, then re-run section 9.4 on real data. Until then: leave default OFF; if a user turns it on, use `--pose-refine --pose-refine-kw '{"use_masks":true,"raw":true,"stride":2,"win":5,"w_sil":1,"w_obj":1.0,"rule":"object"}'` and only for scans from simulated / rendered data.
+
+## 9.6 Not done
+- SIFT soft constraints inside the solver (not cheap: the 35k-match real scans are exactly the ones where the depth poses were already consistent; not attempted).
+- Direct measurement of LiDAR edge bleed / carve shell calibration on real depth (9.1 step 5 is a hypothesis); a real-data volume benchmark with measured volumes.
+- Carve margin from the refined residual (sigma_hat still 2.3-2.4 mm for refined real scans, 2.9 mm on NV-3D) and a shell calibrated per pose-quality regime: the obvious next lever for the 8 pose-attributable failures (small items).
+- The `sig_abs_h` horizontal prior, silhouette weights beyond {0, 1, 4} and a two-sided hull term were not explored; dev has now been used for ~15 variants, so any further tuning needs a new split.
+- Why the window-mean points inflate by 5.7 mm (hypothesis: 9x9 window on convex surfaces) was not tested.
+
+## 9.7 Jobs and reproduce
+Cluster jobs (`resume_pose2/`): pose pilots 32880468, 32880781-3 (w_sil 0/1/4 forced), clean / MF3D gains 32881004-5, 32883884-7, 32887844/6/7; first dev volumes 32881600-3 (earlier 32881072-5 and 32881924-5 failed on missing data symlinks / keys with spaces and were re-run), MF3D drift generation 32881003, MF3D drift default / depth-only 32882508-9; consistency + ablation 32881806/14/15, 32882628-31, 32885903-5, 32887834-7, 32887847, breathing 32895644-6, horizontal prior 32881720/29/30; **final (once, final setting)**: NV-3D drifted 32889666, NV-3D clean 32889667, MF3D clean 32889668, MF3D drift 32889669, synth v4 32889670, pose error 32890405.
+Reproduce a volume run: `./pose_refine2_submit_vol.sh CFG KEYSFILE SCANSROOT "--pose-refine --pose-refine-kw {\"use_masks\":true,\"raw\":true,\"stride\":2,\"win\":5,\"w_sil\":1,\"w_obj\":1.0,\"rule\":\"object\"}"` (from `resume_pose2/`, comma-separated key files). Tables: `python -m eval.pose_refine2_report nv3d|mf3d|synth ...` (docstring), diagnostics `python -m eval.pose_refine_diag SCAN MASKS --force --kw '{"use_masks":true,...}'`. Raw summaries stay on the cluster (`resume_pose2/out/{pose,vol,synth_on_F}`).

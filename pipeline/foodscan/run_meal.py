@@ -67,7 +67,8 @@ def _run(scan_dir: Path, container: Path | None = None, masks_dir: Path | None =
         carve_shell_mm: float | None = None, carve_margin_cap_mm: float | None = None,
         carve_shell_taper_mm: float = 0.0, pose_refine: bool = False, pose_refine_kw: dict | None = None,
         carve_view_stride: int = 2, carve_gate_centre: str = "food", carve_shell_model: bool = False,
-        carve_shell_model_scale: float = 1.0, amodal_fill: str | Path | None = None) -> dict:
+        carve_shell_model_scale: float = 1.0, amodal_fill: str | Path | None = None,
+        carve_hidden_model: str | None = None) -> dict:
     if mass_rule not in ("envelope", "legacy"):
         raise ValueError(f"mass_rule must be 'envelope' or 'legacy', got {mass_rule!r}")
     scan = Scan(scan_dir, poses=poses, depth=depth)
@@ -131,6 +132,8 @@ def _run(scan_dir: Path, container: Path | None = None, masks_dir: Path | None =
         print("[run_meal] warning: --volume carve needs the plane support; this container run keeps plane closing")
     if carve_gate_centre not in ("all", "food"):
         raise ValueError(f"carve_gate_centre must be 'all' or 'food', got {carve_gate_centre!r}")
+    if carve_hidden_model and (carve_hidden_model not in ("dump", "geom", "frac", "reg") or not carve_shell_model):
+        raise ValueError("carve_hidden_model must be dump|geom|frac|reg and needs carve_shell_model (it corrects the derived-shell volume)")
     carve_views, carve_margin_m = (depth_views(scan, stride=carve_view_stride) if volume != "plane" and support is None else None), 0.002
     carve_all = None          # every view, kept for the food-centred re-gate
     if carve_views is not None:   # margin = c x the scan's own depth noise; 'auto' falls back to plane closing (top1, few views)
@@ -156,12 +159,21 @@ def _run(scan_dir: Path, container: Path | None = None, masks_dir: Path | None =
     def carved(item_pts: np.ndarray, item_id: int | None = None) -> float | None:
         if carve_views is None:
             return None
-        v, cinfo = carve_item_volume(item_pts, plane, carve_views, owner, item_id, margin=carve_margin_m, interface=carve_shell_model)
+        v, cinfo = carve_item_volume(item_pts, plane, carve_views, owner, item_id, margin=carve_margin_m, interface=carve_shell_model or bool(carve_hidden_model))
         carve_diag.append({"carve_raw_ml": float(v), "carve_interface_cm2": cinfo.get("interface", {}).get("area_m2", 0.0) * 1e4})
         if carve_shell_model:     # opt-in: derived continuous hull-offset correction instead of the constant shell + 4.5 mm switch
             sg = reg_info["carve"]["sigma_mm"]
-            return carve_shell_model_ml(v, cinfo.get("interface"), carve_views, None if sg is None else sg / 1000, carve_margin_m,
-                                        cinfo["min_votes"], carve_shell_model_scale)
+            out = carve_shell_model_ml(v, cinfo.get("interface"), carve_views, None if sg is None else sg / 1000, carve_margin_m,
+                                       cinfo["min_votes"], carve_shell_model_scale)
+            if carve_hidden_model:    # opt-in hull-excess estimate (foodscan.hull_excess); 'dump' only records the features
+                from .hull_excess import excess_ml, hull_features
+                hf = hull_features(cinfo["grid"], plane, carve_views, cinfo["min_votes"]) if "grid" in cinfo else {"ok": 0}
+                carve_diag[-1].update(hull_feat=hf, carve_model_ml=float(out))
+                if carve_hidden_model != "dump":
+                    x = excess_ml(carve_hidden_model, hf, out)
+                    carve_diag[-1]["hidden_ml"] = x
+                    out -= x
+            return out
         return carve_shell_corrected_ml(v, carve_margin_m * 1e3, carve_shell_mm if carve_shell_mm is not None   # explicit override, else corrected poses: no shell
                                         else 0.0 if pose_info["mode"] == "feature" else None, carve_shell_taper_mm)
 
@@ -422,6 +434,8 @@ def main() -> None:
     ap.add_argument("--carve-shell-model-scale", type=float, default=1.0, help="multiplier on the model's correction (default 1 = no free constant)")
     ap.add_argument("--carve-shell-taper-mm", type=float, default=0.0,
                     help="opt-in: shell weight falls linearly over the 4.5 mm margin limit +- this width instead of a hard switch (default 0 = off)")
+    ap.add_argument("--carve-hidden-model", default=None, choices=["dump", "geom", "frac", "reg"],
+                    help="opt-in (needs --carve-shell-model): subtract an estimate of the visual hull's unobservable excess (foodscan/hull_excess.py); dump = record features only")
     ap.add_argument("--amodal-fill", default=None, metavar="CKPT",
                     help="opt-in: add learned hidden columns for items touching a neighbour (foodscan.amodal_fill, frozen U-Net checkpoint, needs torch; leaf/topping kinds skipped; default off)")
     ap.add_argument("--poses", default=None, choices=[None, "arkit", "odometry", "refined", "anchor"])
@@ -446,7 +460,8 @@ def main() -> None:
               carve_margin_cap_mm=args.carve_margin_cap_mm, carve_shell_taper_mm=args.carve_shell_taper_mm,
               carve_view_stride=1 if args.carve_all_views else 2, carve_gate_centre=args.carve_gate_centre,
               carve_shell_model=args.carve_shell_model, carve_shell_model_scale=args.carve_shell_model_scale,
-              pose_refine=args.pose_refine, pose_refine_kw=json.loads(args.pose_refine_kw), amodal_fill=args.amodal_fill)
+              pose_refine=args.pose_refine, pose_refine_kw=json.loads(args.pose_refine_kw), amodal_fill=args.amodal_fill,
+              carve_hidden_model=args.carve_hidden_model)
     text = json.dumps(res, indent=1)
     print(text)
     if args.out:

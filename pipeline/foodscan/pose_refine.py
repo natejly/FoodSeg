@@ -12,6 +12,11 @@ Self-check: a fraction of the view PAIRS is held out of the fit; the corrected p
 residual on those pairs drops by `min_gain` (whole cloud) and does not rise on the object points; min_gain 0.30 was set on the NV-3D clean DEV half (refining
 correct poses gives gains <= 0.23 there, drifted scans 0.3-0.9), and no frame moved more than `max_shift` / `max_rot`.
 Otherwise the original poses come back (mode "refused"). Deterministic: fixed pair folds, no random draws except the seeded plane fit.
+
+Opt-in with masks (kwargs masks=food_masks(...), run_meal --pose-refine-kw '{"use_masks":true,...}'): w_sil > 0 adds a visual-hull term (food points of
+view a must project inside view b's food mask, hinge on the outside distance, same pair folds) and rule="object" replaces the table-dominated accept test
+by held-out object-region gains (food-point depth residual, silhouette residual). Best setting found on NV-3D drifted DEV (results/nv3d/e2e/POSE_REFINE.md,
+2026-11-11): raw=True, stride=2, win=5, w_sil=1, w_obj=1, rule="object". Defaults are unchanged (w_sil=0, rule="depth", window-mean points).
 """
 from __future__ import annotations
 

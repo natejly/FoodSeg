@@ -93,11 +93,12 @@ def main() -> None:
         e0, r0, p0, v0, h0, ev0 = pose_err(P0, Gm)
         e1, r1, p1, v1, h1, ev1 = pose_err(P1, Gm)
         info = {k: (v if not isinstance(v, (np.floating, np.integer)) else v.item()) for k, v in info.items() if not isinstance(v, (list, np.ndarray))}
-        mc = {}
+        zh = Gm[:, :3, 2] * np.array([1.0, 0.0, 1.0]); zh /= np.maximum(np.linalg.norm(zh, axis=1, keepdims=True), 1e-9)      # GT horizontal viewing direction per frame
+        mc = dict(rad0=(ev0 * zh).sum(1).tolist(), rad1=(ev1 * zh).sum(1).tolist())      # scene-point error along the viewing direction (mm): orbit 'breathing'
         if a.consistency:      # pose-set diagnostics on every view pair: silhouette residual / violation share, food-point depth residual (drift, result, GT)
             from foodscan.pose_refine import food_masks, mask_consistency
             fm = food_masks(a.scans_dd / a.variant / key / a.masks_sub, scan.frames)
-            mc = {n: mask_consistency(scan, fm, dict(zip(idx, PP))) for n, PP in (("mc0", P0), ("mc1", P1), ("mcg", Gm))}
+            mc.update({n: mask_consistency(scan, fm, dict(zip(idx, PP))) for n, PP in (("mc0", P0), ("mc1", P1), ("mcg", Gm))})
         json.dump(dict(key=key, **mc, split=split(key), n=len(idx), e0=e0.tolist(), r0=r0.tolist(), e1=e1.tolist(), r1=r1.tolist(), p0=p0.tolist(), p1=p1.tolist(), ev0=ev0.tolist(), ev1=ev1.tolist(), v0=v0.tolist(), v1=v1.tolist(), h0=h0.tolist(), h1=h1.tolist(), info=info,
                        sec=time.time() - t0), open(od / f"{key}.json", "w"))
         print(key, split(key), info.get("mode"), f"cam {e0.mean():.1f}->{e1.mean():.1f} mm pt {p0.mean():.1f}->{p1.mean():.1f} mm {r0.mean():.2f}->{r1.mean():.2f} deg", f"{time.time() - t0:.0f}s", flush=True)

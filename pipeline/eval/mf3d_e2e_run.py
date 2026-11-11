@@ -121,6 +121,7 @@ def main() -> None:
     ap.add_argument("--carve-gate-centre", default="food", choices=["all", "food"], help="run_meal auto-gate azimuth centre (default food; all = the pre-fix behaviour)")
     ap.add_argument("--carve-shell-model", action="store_true", help="run_meal opt-in derived hull-offset correction (replaces the constant shell)")
     ap.add_argument("--carve-shell-model-scale", type=float, default=1.0)
+    ap.add_argument("--carve-hidden-model", default=None, choices=["dump", "geom", "frac", "reg"], help="run_meal opt-in hull-excess estimate (needs --carve-shell-model)")
     ap.add_argument("--poses", default="arkit", help="mode A: run_meal poses= (default arkit)")
     args = ap.parse_args()
     global POSES
@@ -146,6 +147,8 @@ def main() -> None:
     if args.carve_all_views:
         carve["carve_view_stride"] = 1
     carve["carve_gate_centre"] = args.carve_gate_centre
+    if args.carve_hidden_model:
+        carve["carve_hidden_model"] = args.carve_hidden_model
     if args.carve_shell_model:
         carve["carve_shell_model"] = True
         carve["carve_shell_model_scale"] = args.carve_shell_model_scale
