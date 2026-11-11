@@ -167,8 +167,62 @@ def test_deterministic():
     assert all(np.array_equal(a[k], b[k]) for k in a)
 
 
+# --- speed work: results must not change (poses of the committed, pre-optimisation solver on this fixture; 3x4 camera-to-world per frame) -------------------
+GOLDEN_POSES = np.array([
+    [0.0188398061, 0.5893978504, -0.8076232015, 0.2469737297, -0.0064093970, -0.8076787740, -0.5895879219, 0.2074767961, -0.9998019711, 0.0162840998, -0.0114388267, 0.0047343048],
+    [0.5113598281, 0.5058403646, -0.6947205566, 0.2121668600, -0.0085451996, -0.8053769526, -0.5927013951, 0.2084217419, -0.8593242146, 0.3090202093, -0.4075149132, 0.1250673586],
+    [0.8709199877, 0.2871561160, -0.3987978686, 0.1226243920, -0.0086078443, -0.8024748689, -0.5966238261, 0.2096513958, -0.4913494480, 0.5230444052, -0.6964196078, 0.2126947945],
+    [0.9999754830, -0.0068200941, -0.0015873597, 0.0019543659, -0.0064089699, -0.8000799531, -0.5998591449, 0.2106492728, 0.0028210812, 0.5998546115, -0.8001040473, 0.2446477395],
+    [0.8669932565, -0.3017393385, 0.3965804646, -0.1188908484, -0.0025962593, -0.7985594786, -0.6019103078, 0.2113159827, 0.4983131071, 0.5208225521, -0.6931290764, 0.2120021271],
+    [0.4912439432, -0.5233917302, 0.6962330680, -0.2098962430, 0.0024043582, -0.7985110074, -0.6019754066, 0.2113619688, 0.8710187181, 0.2973907662, -0.3910052748, 0.1198902832],
+    [-0.0107436846, -0.5997891898, 0.8000859335, -0.2416206326, 0.0063222438, -0.8001568651, -0.5997574680, 0.2105530460, 0.9999222982, -0.0013852667, 0.0123886465, -0.0024479017],
+    [-0.5123957009, -0.5159116646, 0.6865025856, -0.2067272666, 0.0087153253, -0.8025042422, -0.5965827556, 0.2096053422, 0.8587052398, -0.2997033459, 0.4156960616, -0.1248993437],
+    [-0.8716365094, -0.2966788384, 0.3901685050, -0.1168685235, 0.0086501611, -0.8052007317, -0.5929392519, 0.2085075825, 0.4900764942, -0.5134524793, 0.7044086749, -0.2124223825],
+    [-0.9999260920, 0.0011714523, -0.0121011632, 0.0054177277, 0.0061942098, -0.8073866916, -0.5899901373, 0.2077288385, -0.0104614634, -0.5900214894, 0.8073197630, -0.2438839982],
+    [-0.8600710833, 0.2982748309, -0.4138959493, 0.1274064477, 0.0024025858, -0.8089064920, -0.5879324067, 0.2069887411, -0.5101685596, -0.5066580825, 0.6950004520, -0.2095855229],
+    [-0.4791202142, 0.5171811018, -0.7092020363, 0.2176003238, -0.0022494551, -0.8086987288, -0.5882187569, 0.2071652783, -0.8777464100, -0.2802321787, 0.3886272839, -0.1167647321],
+]).reshape(12, 3, 4)
+GOLDEN_INFO = dict(gain_all=0.1762023727, gain_food=0.2600086172, gain_sil=0.6071087760, move_mm_max=7.6222356583)
+OBJ_KW = dict(w_sil=1.0, rule="object", stride=2, win=5, raw=True, w_obj=1.0)
+
+
+def test_regression_pins_refined_poses():
+    _, scan = make_scan(0, 12.0, n=12)
+    out, info = pose_refine(scan, masks=scan.masks, **OBJ_KW)
+    P = np.array([out[f.index][:3, :] for f in scan.frames])
+    assert info["mode"] == "refine"
+    assert np.abs(P - GOLDEN_POSES).max() < 1e-9, np.abs(P - GOLDEN_POSES).max()
+    for k, v in GOLDEN_INFO.items():
+        assert abs(info[k] - v) < 1e-9 * max(1.0, abs(v)), (k, info[k], v)
+
+
+def test_workers_do_not_change_results():
+    _, scan = make_scan(0, 12.0, n=12)
+    a, _ = pose_refine(scan, masks=scan.masks, workers=1, **OBJ_KW)
+    b, _ = pose_refine(scan, masks=scan.masks, workers=3, **OBJ_KW)
+    assert all(np.array_equal(a[k], b[k]) for k in a)
+
+
+def test_refused_scan_skips_final_fit_but_force_runs_it():
+    _, scan = make_scan(1, 0.0, n=12)
+    out, info = pose_refine(scan, masks=scan.masks, **OBJ_KW)
+    assert info["mode"] == "refused" and info.get("final_solve") == "skipped" and "final_solve_s" not in info["timing"]
+    assert all(np.array_equal(out[f.index], f.T_cw) for f in scan.frames)
+    _, info_f = pose_refine(scan, masks=scan.masks, force=True, **OBJ_KW)
+    assert info_f["mode"] == "refine" and "final_solve_s" in info_f["timing"]
+
+
+def test_opt_in_approximations_still_recover_drift():
+    Tg, scan = make_scan(0, 12.0, n=12)
+    fast, info = pose_refine(scan, masks=scan.masks, solve_stride=2, reuse_corr=True, warm_final=2, **OBJ_KW)
+    e0, _ = pose_err([f.T_cw for f in scan.frames], Tg)
+    e1, _ = pose_err([fast[f.index] for f in scan.frames], Tg)
+    assert info["mode"] == "refine" and e1.mean() < 0.65 * e0.mean(), (e0.mean(), e1.mean())      # poses differ from the exact solver by mm (gauge); the accuracy does not
+
+
 if __name__ == "__main__":
     for t in (test_refine_recovers_drift, test_noop_on_correct_poses, test_refusal_returns_original_poses_exactly, test_silhouette_residual_and_gradient,
-              test_silhouette_refine_with_object_rule, test_object_rule_refuses_correct_poses, test_deterministic):
+              test_silhouette_refine_with_object_rule, test_object_rule_refuses_correct_poses, test_deterministic, test_regression_pins_refined_poses, test_workers_do_not_change_results,
+              test_refused_scan_skips_final_fit_but_force_runs_it, test_opt_in_approximations_still_recover_drift):
         t()
     print("ok")

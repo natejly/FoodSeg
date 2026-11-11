@@ -17,6 +17,11 @@ Opt-in with masks (kwargs masks=food_masks(...), run_meal --pose-refine-kw '{"us
 view a must project inside view b's food mask, hinge on the outside distance, same pair folds) and rule="object" replaces the table-dominated accept test
 by held-out object-region gains (food-point depth residual, silhouette residual). Best setting found on NV-3D drifted DEV (results/nv3d/e2e/POSE_REFINE.md,
 2026-11-11): raw=True, stride=2, win=5, w_sil=1, w_obj=1, rule="object". Defaults are unchanged (w_sil=0, rule="depth", window-mean points).
+
+Runtime (2026-11-11, results/nv3d/e2e/POSE_REFINE.md "Runtime"): the solver is nearest-neighbour bound. The default path is bit-identical to the
+original but batches queries per target tree, skips the final fit when the held-out gains already refuse, merges the acceptance residual passes and
+splits each query over `workers` threads (default 2). solve_stride / reuse_corr / warm_final / iters_per_gate / step_tol / fit_kw are OPT-IN
+approximations (3-5x faster) that change volumes by more than the +-0.1 pp bar, so none is a default.
 """
 from __future__ import annotations
 
@@ -115,6 +120,13 @@ def _prepare(frames, plane, stride: int, max_depth: float, min_conf: int, win: i
     return views
 
 
+def _strided(views, s):
+    """Views with every s-th point (and food flag) kept, for the solvers; s == 1 returns the views themselves."""
+    if s == 1:
+        return views
+    return [dict(v, p=v["p"][::s], n=v["n"][::s], **({"food": v["food"][::s]} if "food" in v else {})) for v in views]
+
+
 def _world(views, poses):
     out = []
     for v, T in zip(views, poses):
@@ -130,27 +142,73 @@ def _pairs(n: int, max_pairs: int | None = None):
     return [(i, j) for i in range(n) for j in range(i + 1, n)]
 
 
-def _residual_metric(W, pairs, plane_n, plane_d, trunc=0.008, radius=0.012, obj_h=0.004, food=None):
-    """Truncated RMS of point-to-plane distance over both directions of the given pairs: (all points, object points, n_obj).
-    Object points = more than obj_h above the table plane, or (food given: list of bool per view) mask-labelled food points."""
-    trees = {}
-    se, so, ne, no = 0.0, 0.0, 0, 0
+def _cross(a: np.ndarray, b: np.ndarray) -> np.ndarray:
+    """Row-wise cross product, the same arithmetic as np.cross for (m, 3) inputs without its per-call overhead."""
+    return np.stack([a[:, 1] * b[:, 2] - a[:, 2] * b[:, 1], a[:, 2] * b[:, 0] - a[:, 0] * b[:, 2], a[:, 0] * b[:, 1] - a[:, 1] * b[:, 0]], 1)
+
+
+def _trees(W):
+    # leafsize 32: ~25% faster queries than the default 16 on 12k-point clouds; the nearest neighbour is the same (tested)
+    return [cKDTree(w[0], leafsize=32) for w in W]
+
+
+def _nn_groups(trees, pts, pairs, radius, workers=1):
+    """Nearest neighbour (within `radius`) of every point cloud pts[a] in tree b for both directions of every pair, one batched query per
+    target tree b (all the clouds paired with b concatenated). Yields (a, b, d, k) with d = inf where nothing is in range. Per-point results
+    are those of an individual trees[b].query(pts[a]) call; `workers` only splits the points of a query over threads (deterministic)."""
+    by_b = {}
     for i, j in pairs:
-        for a, b in ((i, j), (j, i)):
-            if b not in trees:
-                trees[b] = cKDTree(W[b][0])
-            d, k = trees[b].query(W[a][0], distance_upper_bound=radius)
-            ok = np.isfinite(d)
-            ok[ok] = (W[a][1][ok] * W[b][1][k[ok]]).sum(1) > 0.8
-            if not ok.any():
+        by_b.setdefault(j, []).append(i)
+        by_b.setdefault(i, []).append(j)
+    for b, As in by_b.items():
+        q = pts[As[0]] if len(As) == 1 else np.concatenate([pts[a] for a in As])
+        d, k = trees[b].query(q, distance_upper_bound=radius, workers=workers)
+        o = 0
+        for a in As:
+            m = len(pts[a])
+            yield a, b, d[o:o + m], k[o:o + m]
+            o += m
+
+
+def _residual_metrics(W, pairs, plane_n, plane_d, trunc=0.008, radius=0.012, obj_h=0.004, food=None, workers=1):
+    """Truncated RMS of point-to-plane distance over both directions of the given pairs, from ONE pass of nearest-neighbour queries:
+    (all points, obj-height points, n) and, if food (list of bool per view) is given, also (all, food points, n) as a second triple.
+    Object points = more than obj_h above the table plane, or mask-labelled food points."""
+    trees = _trees(W)
+    pts = [w[0] for w in W]
+    part = {}
+    for a, b, d, k in _nn_groups(trees, pts, pairs, radius, workers):
+        ok = np.isfinite(d)
+        ok[ok] = (W[a][1][ok] * W[b][1][k[ok]]).sum(1) > 0.8
+        if not ok.any():
+            continue
+        x = W[a][0][ok]
+        r = np.abs(((x - W[b][0][k[ok]]) * W[b][1][k[ok]]).sum(1))
+        r = np.minimum(r, trunc)
+        r2 = r ** 2
+        ob = x @ plane_n + plane_d > obj_h
+        fd = None if food is None else food[a][ok]
+        part[(a, b)] = (float(r2.sum()), len(r), float(r2[ob].sum()), int(ob.sum()),
+                        None if fd is None else (float(r2[fd].sum()), int(fd.sum())))
+    se, ne, so, no, sf, nf = 0.0, 0, 0.0, 0, 0.0, 0
+    for i, j in pairs:
+        for key in ((i, j), (j, i)):
+            t = part.get(key)
+            if t is None:
                 continue
-            x = W[a][0][ok]
-            r = np.abs(((x - W[b][0][k[ok]]) * W[b][1][k[ok]]).sum(1))
-            r = np.minimum(r, trunc)
-            ob = (x @ plane_n + plane_d > obj_h) if food is None else food[a][ok]
-            se += float((r ** 2).sum()); ne += len(r)
-            so += float((r[ob] ** 2).sum()); no += int(ob.sum())
-    return (np.sqrt(se / max(ne, 1)), np.sqrt(so / max(no, 1)), no)
+            se += t[0]; ne += t[1]; so += t[2]; no += t[3]
+            if t[4] is not None:
+                sf += t[4][0]; nf += t[4][1]
+    out = (np.sqrt(se / max(ne, 1)), np.sqrt(so / max(no, 1)), no)
+    if food is None:
+        return out
+    return out, (np.sqrt(se / max(ne, 1)), np.sqrt(sf / max(nf, 1)), nf)
+
+
+def _residual_metric(W, pairs, plane_n, plane_d, trunc=0.008, radius=0.012, obj_h=0.004, food=None):
+    """Single-triple view of _residual_metrics (kept for the diagnostics scripts): (all, object, n_obj); object = food-labelled if food given."""
+    r = _residual_metrics(W, pairs, plane_n, plane_d, trunc, radius, obj_h, food)
+    return r if food is None else r[1]
 
 
 def _sil_residuals(views, W, pairs, tol, both=True):
@@ -199,37 +257,68 @@ def _sil_metric(views, W, P, pairs, tol=0.0015, trunc=0.008):
     return np.sqrt(se / max(n, 1)), nv / max(n, 1), n
 
 
-def _solve(views, P0, pairs, c0, plane_n, plane_d, gates, w_obj, sig_d, huber, sig_step, sig_abs, obj_h, iters_per_gate=3, sil=None, sig_abs_h=None):
-    """Gauss-Newton over per-frame world-frame deltas (omega, tau) about c0: x' = x + omega x (x - c0) + tau."""
+def _match(Ca, Cb, d, k):
+    """Indices (into cloud a, into cloud b) of the in-range, normal-compatible matches of a nearest-neighbour query, or None if < 20."""
+    ia = np.flatnonzero(np.isfinite(d))
+    if len(ia) < 20:
+        return None
+    kk = k[ia]
+    cm = (Ca[ia, 3:] * Cb[kk, 3:]).sum(1) > 0.8
+    if cm.sum() < 20:
+        return None
+    return ia[cm], kk[cm]
+
+
+def _pair_block(A, B, plane_n, plane_d, obj_h, w_obj, sig_d, huber, c0):
+    """Normal-equation contribution (Haa, Hbb, Hab, ga, gb) of matched rows A (cloud a) / B (cloud b), rows [pos | normal]."""
+    xa, yb, nb = (np.ascontiguousarray(A[:, :3]), np.ascontiguousarray(B[:, :3]), np.ascontiguousarray(B[:, 3:]))
+    r = ((xa - yb) * nb).sum(1)
+    wgt = 1.0 / (1.0 + (r / huber) ** 2)
+    wgt = wgt * np.where(xa @ plane_n + plane_d > obj_h, w_obj, 1.0) / sig_d ** 2
+    m = len(xa)
+    Ja = np.empty((m, 6)); Ja[:, :3] = _cross(xa - c0, nb); Ja[:, 3:] = nb
+    Jb = np.empty((m, 6)); Jb[:, :3] = -_cross(yb - c0, nb); Jb[:, 3:] = -nb
+    Jaw = Ja * wgt[:, None]
+    return Jaw.T @ Ja, (Jb * wgt[:, None]).T @ Jb, Jaw.T @ Jb, Ja.T @ (wgt * r), Jb.T @ (wgt * r)
+
+
+def _solve(views, P0, pairs, c0, plane_n, plane_d, gates, w_obj, sig_d, huber, sig_step, sig_abs, obj_h, iters_per_gate=3, sil=None, sig_abs_h=None,
+           workers=1, trace=None, step_tol=2e-5, reuse_corr=False, init=None):
+    """Gauss-Newton over per-frame world-frame deltas (omega, tau) about c0: x' = x + omega x (x - c0) + tau.
+    Defaults reproduce the original solver exactly. Opt-in approximations: step_tol (stop a gate's iterations once every step is below it, m / rad),
+    reuse_corr (nearest-neighbour matches are searched at the first iteration of a gate only, later iterations re-evaluate the same matches),
+    init = (poses, X) to continue from a previous solution instead of P0."""
     n = len(views)
-    P = [T.copy() for T in P0]
-    X = np.zeros((n, 6))
+    P = [T.copy() for T in (P0 if init is None else init[0])]
+    X = np.zeros((n, 6)) if init is None else np.array(init[1], float)
     lam_lm = 1e-3
     for gate in gates:
-        for _ in range(iters_per_gate):
+        cache = {}
+        for it in range(iters_per_gate):
             W = _world(views, P)
-            trees = [cKDTree(w[0]) for w in W]
+            C = [np.hstack(w) for w in W]
             H = np.zeros((6 * n, 6 * n)); g = np.zeros(6 * n)
+            blk = {}      # per directed pair, then summed in the original pair order (bit-identical H, g)
+            if reuse_corr and it > 0:
+                for (a, b), (ia, kk) in cache.items():
+                    blk[(a, b)] = _pair_block(C[a][ia], C[b][kk], plane_n, plane_d, obj_h, w_obj, sig_d, huber, c0)
+            else:
+                trees = _trees(W)
+                for a, b, d, k in _nn_groups(trees, [w[0] for w in W], pairs, gate, workers):
+                    mt = _match(C[a], C[b], d, k)
+                    if mt is not None:
+                        blk[(a, b)] = _pair_block(C[a][mt[0]], C[b][mt[1]], plane_n, plane_d, obj_h, w_obj, sig_d, huber, c0)
+                        if reuse_corr:
+                            cache[(a, b)] = mt
             for i, j in pairs:
                 for a, b in ((i, j), (j, i)):
-                    d, k = trees[b].query(W[a][0], distance_upper_bound=gate)
-                    ok = np.isfinite(d)
-                    if ok.sum() < 20:
+                    t = blk.get((a, b))
+                    if t is None:
                         continue
-                    xa = W[a][0][ok]; yb = W[b][0][k[ok]]; nb = W[b][1][k[ok]]; na = W[a][1][ok]
-                    cmp_ = (na * nb).sum(1) > 0.8
-                    xa, yb, nb = xa[cmp_], yb[cmp_], nb[cmp_]
-                    if len(xa) < 20:
-                        continue
-                    r = ((xa - yb) * nb).sum(1)
-                    wgt = 1.0 / (1.0 + (r / huber) ** 2)
-                    wgt = wgt * np.where(xa @ plane_n + plane_d > obj_h, w_obj, 1.0) / sig_d ** 2
-                    Ja = np.c_[np.cross(xa - c0, nb), nb]
-                    Jb = -np.c_[np.cross(yb - c0, nb), nb]
                     sa, sb = slice(6 * a, 6 * a + 6), slice(6 * b, 6 * b + 6)
-                    Haa = (Ja * wgt[:, None]).T @ Ja; Hbb = (Jb * wgt[:, None]).T @ Jb; Hab = (Ja * wgt[:, None]).T @ Jb
+                    Haa, Hbb, Hab, ga, gb = t
                     H[sa, sa] += Haa; H[sb, sb] += Hbb; H[sa, sb] += Hab; H[sb, sa] += Hab.T
-                    g[sa] += Ja.T @ (wgt * r); g[sb] += Jb.T @ (wgt * r)
+                    g[sa] += ga; g[sb] += gb
             if sil:      # silhouette term: weight w, scale sig (m), tolerance tol (m)
                 for a, b, x, vb in _sil_residuals(views, W, pairs, sil["tol"]):
                     r, ins, Jx = _sil_eval(vb, P[b], x, sil["tol"])
@@ -238,7 +327,7 @@ def _solve(views, P0, pairs, c0, plane_n, plane_d, gates, w_obj, sig_d, huber, s
                         continue
                     r, Jx, xa = r[act], Jx[act], x[act]
                     wgt = sil["w"] / sil["sig"] ** 2 / (1.0 + (r / sil["huber"]) ** 2)
-                    Jc = np.c_[np.cross(xa - c0, Jx), Jx]
+                    Jc = np.c_[_cross(xa - c0, Jx), Jx]
                     sa, sb = slice(6 * a, 6 * a + 6), slice(6 * b, 6 * b + 6)
                     Hh = (Jc * wgt[:, None]).T @ Jc; Hab = -Hh
                     H[sa, sa] += Hh; H[sb, sb] += Hh; H[sa, sb] += Hab; H[sb, sa] += Hab.T
@@ -268,7 +357,9 @@ def _solve(views, P0, pairs, c0, plane_n, plane_d, gates, w_obj, sig_d, huber, s
                 Rd = _rodrigues(dlt[a, :3])
                 Td = np.eye(4); Td[:3, :3] = Rd; Td[:3, 3] = c0 - Rd @ c0 + dlt[a, 3:]
                 P[a] = Td @ P[a]
-            if np.abs(dlt[:, 3:]).max() < 2e-5 and np.abs(dlt[:, :3]).max() < 2e-5:
+            if trace is not None:
+                trace.append((gate, float(np.abs(dlt[:, 3:]).max()), float(np.abs(dlt[:, :3]).max()), len(blk)))
+            if np.abs(dlt[:, 3:]).max() < step_tol and np.abs(dlt[:, :3]).max() < step_tol:
                 break
     return P, X
 
@@ -276,16 +367,22 @@ def _solve(views, P0, pairs, c0, plane_n, plane_d, gates, w_obj, sig_d, huber, s
 def refine_arrays(views, P0, plane_n, plane_d, c0, holdout=0.25, key=0, min_gain=0.30, max_shift=0.05, max_rot_deg=8.0,
                   gates=(0.02, 0.012, 0.008, 0.006), w_obj=3.0, sig_d=0.004, huber=0.004, sig_step=(0.004, 0.4), sig_abs=(0.03, 3.0),
                   obj_h=0.004, force=False, w_sil=0.0, sig_sil=0.0015, tol_sil=0.0015, huber_sil=0.003, rule="depth",
-                  min_gain_sil=0.0, min_gain_food=0.10, min_gain_all=0.03, sig_abs_h=None):
+                  min_gain_sil=0.0, min_gain_food=0.10, min_gain_all=0.03, sig_abs_h=None, workers=2,
+                  solve_stride=1, iters_per_gate=3, step_tol=2e-5, reuse_corr=False, fit_kw=None, warm_final=0):
     """Core on prepared views (dicts with camera-frame p, n, optionally food / sil from masks) and initial camera-to-world poses.
     w_sil > 0 adds the silhouette term to the solver. rule "depth" = the original accept rule (whole-cloud residual gain >= min_gain);
     rule "object" (needs masks) = held-out OBJECT-region checks only: food-point depth residual gain >= min_gain_food and silhouette
     residual gain >= min_gain_sil, and the table-dominated whole-cloud gain only has to reach the small min_gain_all (0.10 / 0.0 / 0.03 were set on
-    the clean NV-3D + MF3D dev halves with raw points: clean gains <= 0.03, drifted dev p10 0.23). Returns (poses, info)."""
+    the clean NV-3D + MF3D dev halves with raw points: clean gains <= 0.03, drifted dev p10 0.23). Returns (poses, info).
+    workers: threads of each nearest-neighbour query (results independent of it; explicit and small on purpose).
+    Opt-in approximations (defaults = the exact original solver; the acceptance metrics always use every point): solve_stride (use every s-th point of
+    each view inside the solvers), iters_per_gate / step_tol / reuse_corr (see _solve), fit_kw (dict overriding solve_stride / iters_per_gate /
+    step_tol / reuse_corr for the held-out solve only), warm_final = m > 0 (the final solve continues from the held-out solution over the last m gates)."""
     n = len(views)
     allp = _pairs(n)
     hold = [p for p in allp if _fold(p[0], p[1], key, holdout)]
-    fit = [p for p in allp if p not in set(hold)]
+    hs = set(hold)
+    fit = [p for p in allp if p not in hs]
     info = dict(n_views=n, n_pairs=len(allp), n_hold=len(hold))
     if n < 4 or len(hold) < 3:
         info.update(mode="none", reason="too few views")
@@ -293,33 +390,52 @@ def refine_arrays(views, P0, plane_n, plane_d, c0, holdout=0.25, key=0, min_gain
     has_m = any("food" in v for v in views)
     sil = dict(w=w_sil, sig=sig_sil, tol=tol_sil, huber=huber_sil) if (w_sil > 0 and has_m) else None
     flags = [v.get("food", np.zeros(len(v["p"]), bool)) for v in views]
+    tm = {}
+    sk = dict(iters_per_gate=iters_per_gate, step_tol=step_tol, reuse_corr=reuse_corr)
+    fk = dict(sk, solve_stride=solve_stride); fk.update(fit_kw or {})
+    t_ = time.perf_counter()
     # held-out check: fit on the other pairs only
-    Pf, _ = _solve(views, P0, fit, c0, plane_n, plane_d, gates, w_obj, sig_d, huber, sig_step, sig_abs, obj_h, sil=sil, sig_abs_h=sig_abs_h)
+    Pf, Xf = _solve(_strided(views, fk.pop("solve_stride")), P0, fit, c0, plane_n, plane_d, gates, w_obj, sig_d, huber, sig_step, sig_abs, obj_h, sil=sil, sig_abs_h=sig_abs_h, workers=workers, **fk)
+    tm["fit_solve_s"] = time.perf_counter() - t_; t_ = time.perf_counter()
     W0, Wf = _world(views, P0), _world(views, Pf)
-    m0 = _residual_metric(W0, hold, plane_n, plane_d, obj_h=obj_h)
-    m1 = _residual_metric(Wf, hold, plane_n, plane_d, obj_h=obj_h)
+    if has_m:      # one nearest-neighbour pass gives both the table/height-based and the food-based residuals
+        m0, f0 = _residual_metrics(W0, hold, plane_n, plane_d, obj_h=obj_h, food=flags, workers=workers)
+        m1, f1 = _residual_metrics(Wf, hold, plane_n, plane_d, obj_h=obj_h, food=flags, workers=workers)
+    else:
+        m0 = _residual_metrics(W0, hold, plane_n, plane_d, obj_h=obj_h, workers=workers)
+        m1 = _residual_metrics(Wf, hold, plane_n, plane_d, obj_h=obj_h, workers=workers)
     gain_all = 1 - m1[0] / max(m0[0], 1e-9)
     gain_obj = 1 - m1[1] / max(m0[1], 1e-9) if m0[2] > 200 else gain_all
     info.update(hold_rms0_mm=1e3 * m0[0], hold_rms1_mm=1e3 * m1[0], hold_obj_rms0_mm=1e3 * m0[1], hold_obj_rms1_mm=1e3 * m1[1],
                 gain_all=gain_all, gain_obj=gain_obj, n_obj_hold=m0[2])
     gain_food = gain_sil = None
     if has_m:      # object-region held-out measures: food-point depth residual and silhouette (hull) residual
-        f0 = _residual_metric(W0, hold, plane_n, plane_d, obj_h=obj_h, food=flags)
-        f1 = _residual_metric(Wf, hold, plane_n, plane_d, obj_h=obj_h, food=flags)
         s0 = _sil_metric(views, W0, P0, hold, tol_sil); s1 = _sil_metric(views, Wf, Pf, hold, tol_sil)
         gain_food = 1 - f1[1] / max(f0[1], 1e-9) if f0[2] > 100 else None
         gain_sil = 1 - s1[0] / max(s0[0], 1e-9) if s0[2] > 100 else None
         info.update(hold_food_rms0_mm=1e3 * f0[1], hold_food_rms1_mm=1e3 * f1[1], n_food_hold=f0[2], gain_food=gain_food,
                     hold_sil_rms0_mm=1e3 * s0[0], hold_sil_rms1_mm=1e3 * s1[0], sil_viol0=s0[1], sil_viol1=s1[1], gain_sil=gain_sil)
+    if rule == "object" and has_m and gain_food is not None and gain_sil is not None:
+        gain_ok = gain_all >= min_gain_all and gain_food >= min_gain_food and gain_sil >= min_gain_sil
+    else:
+        gain_ok = gain_all >= min_gain and gain_obj >= 0.0
+    tm["check_s"] = time.perf_counter() - t_
+    info["timing"] = tm
+    if not (force or gain_ok):      # the held-out gains alone already refuse: the final fit could not change the outcome (poses = P0), skip it
+        info.update(mode="refused", final_solve="skipped", reason=f"gain_all {gain_all:.3f} gain_obj {gain_obj:.3f} food {gain_food} sil {gain_sil}")
+        return P0, info
     # final fit on all pairs
-    Pa, X = _solve(views, P0, allp, c0, plane_n, plane_d, gates, w_obj, sig_d, huber, sig_step, sig_abs, obj_h, sil=sil, sig_abs_h=sig_abs_h)
+    t_ = time.perf_counter()
+    vs = _strided(views, solve_stride)
+    if warm_final:
+        Pa, X = _solve(vs, P0, allp, c0, plane_n, plane_d, gates[-warm_final:], w_obj, sig_d, huber, sig_step, sig_abs, obj_h, sil=sil, sig_abs_h=sig_abs_h, workers=workers, init=(Pf, Xf), **sk)
+    else:
+        Pa, X = _solve(vs, P0, allp, c0, plane_n, plane_d, gates, w_obj, sig_d, huber, sig_step, sig_abs, obj_h, sil=sil, sig_abs_h=sig_abs_h, workers=workers, **sk)
+    tm["final_solve_s"] = time.perf_counter() - t_
     mv = np.array([np.linalg.norm(Pa[i][:3, 3] - P0[i][:3, 3]) for i in range(n)])
     rv = np.array([np.degrees(np.arccos(np.clip((np.trace(Pa[i][:3, :3] @ P0[i][:3, :3].T) - 1) / 2, -1, 1))) for i in range(n)])
     info.update(move_mm_med=float(1e3 * np.median(mv)), move_mm_max=float(1e3 * mv.max()), rot_deg_max=float(rv.max()))
-    if rule == "object" and has_m and gain_food is not None and gain_sil is not None:
-        ok = gain_all >= min_gain_all and gain_food >= min_gain_food and gain_sil >= min_gain_sil
-    else:
-        ok = gain_all >= min_gain and gain_obj >= 0.0
+    ok = gain_ok
     ok = ok and mv.max() <= max_shift and rv.max() <= max_rot_deg
     if force or ok:
         info["mode"] = "refine"

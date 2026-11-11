@@ -236,3 +236,54 @@ Rule under which it would be safe to enable by default (not implemented, needs d
 ## 9.7 Jobs and reproduce
 Cluster jobs (`resume_pose2/`): pose pilots 32880468, 32880781-3 (w_sil 0/1/4 forced), clean / MF3D gains 32881004-5, 32883884-7, 32887844/6/7; first dev volumes 32881600-3 (earlier 32881072-5 and 32881924-5 failed on missing data symlinks / keys with spaces and were re-run), MF3D drift generation 32881003, MF3D drift default / depth-only 32882508-9; consistency + ablation 32881806/14/15, 32882628-31, 32885903-5, 32887834-7, 32887847, breathing 32895644-6, horizontal prior 32881720/29/30; **final (once, final setting)**: NV-3D drifted 32889666, NV-3D clean 32889667, MF3D clean 32889668, MF3D drift 32889669, synth v4 32889670, pose error 32890405.
 Reproduce a volume run: `./pose_refine2_submit_vol.sh CFG KEYSFILE SCANSROOT "--pose-refine --pose-refine-kw {\"use_masks\":true,\"raw\":true,\"stride\":2,\"win\":5,\"w_sil\":1,\"w_obj\":1.0,\"rule\":\"object\"}"` (from `resume_pose2/`, comma-separated key files). Tables: `python -m eval.pose_refine2_report nv3d|mf3d|synth ...` (docstring), diagnostics `python -m eval.pose_refine_diag SCAN MASKS --force --kw '{"use_masks":true,...}'`. Raw summaries stay on the cluster (`resume_pose2/out/{pose,vol,synth_on_F}`).
+
+# 2026-11-11 Runtime: making the default-on refinement fast without changing results
+
+## R.1 Profile (committed code 5429157b, default kwargs)
+Real scan 20261017_212836 (laptop, 1 core, 33 views, 528 pairs, 24 solver iterations = 12 held-out fit + 12 final): 158 s refine (cProfile 159 s).
+Line-level split (instrumented copy, 185 s with timer overhead): `cKDTree.query` 123 s (66%; 256 M query points, 65% match), gather/filter of matches 26 s (14%),
+normal-equation matmuls 18 s (10%), silhouette term 7 s (4%), the 4 held-out residual passes 7 s (4%), tree builds 1.6 s, `_prepare` 1 s, plane fit 1.7 s,
+Python loops over pairs / the 36x6 prior loops < 0.1 s. Benchmark scans (cluster, 26 views): query 60%, gather 14%, blocks 12%, silhouette 8%, residual passes 3.5%.
+Always 12 iterations per solve (the 2e-5 step test never fires). The final fit costs 57% of a run and was paid even when the held-out gains refuse.
+Stage split now (benchmark nvd, 1 thread): held-out fit 15.5 s, acceptance check 0.8 s, final fit 20.5 s.
+
+## R.2 Tier 1 (exact) changes, `pipeline/foodscan/pose_refine.py`
+- `_nn_groups` (~l.150): one batched, optionally threaded (`workers`, default 2) query per target tree instead of 2 per pair; per-point results unchanged, per-pair blocks summed in the original order.
+- `_trees`: leafsize 32 (faster queries, same nearest neighbour). `_match` / `_pair_block` (~l.255-285): index-based gather of [pos|normal] rows, `_cross` instead of `np.cross`, contiguous inputs.
+- `_residual_metrics` (~l.168): one NN pass yields the table/height and food residuals (was 4 passes, now 2); `_residual_metric` kept as a wrapper.
+- `refine_arrays`: the final fit is skipped when the held-out gains already refuse (`info["final_solve"]="skipped"`; refused scans return P0 either way; `force=True` still runs it);
+  `info["timing"]` = fit_solve_s / check_s / final_solve_s; the `fit` pair list uses one set instead of `set(hold)` per element.
+
+Exactness evidence: refined poses, gains and acceptance bit-identical (max |dT| 0.0, all info floats equal) on 5 synthetic cases, both real scans (laptop), and 40 benchmark scans
+(20 NV-3D drifted, 10 NV-3D clean, 10 MF3D held-out drifted; cluster jobs 32978063-5 golden, 32981384-90 new). Full run_meal through the real pipeline, new code vs the stored reference outputs of resume_final (F config)
+and verify2 (noisy sets), jobs 32982061-64, 32982785, 32982793: volumes identical in every scan on NV-3D drifted 99 / test 41, NV-3D clean 99, MF3D held-out 63, MF3D drift held-out 63,
+5 mm-noise + drift NV-3D 99 and MF3D 63 (0 volumes changed); accept counts identical (95/95, 63/63, 88/88, 56/56); medians 4.2093 / 4.8077 / 2.1735 / 3.3685 / 4.4141 / 8.4814 / 8.0322 unchanged.
+Both real scans, full run_meal: all 4 item volumes identical to the last digit (kiwi 100.90745859323283, sweet potato 259.4105219049372, 248.63332837025433, 90.31086017979459).
+
+## R.3 Tier 2 (approximate): all stay OPT-IN
+New kwargs (defaults = exact): `solve_stride`, `iters_per_gate`, `step_tol`, `reuse_corr`, `fit_kw`, `warm_final`. Full-set run_meal vs exact (median APE; delta with paired-bootstrap CI; max per-scan change in signed %; accept flips):
+
+| variant | NV-3D drifted 99 | MF3D drift 63 | NV-3D clean 99 | MF3D held-out 63 | NV-3D 5mm+drift 99 | MF3D 5mm+drift 63 |
+|---|---|---|---|---|---|---|
+| exact | 4.209 | 4.414 | 2.174 | 3.369 | 8.481 | 8.032 |
+| warm_final=2 | 4.041 (-0.17, CI -0.98..+0.49; max 15.6; 0 flips) | 3.986 (-0.43; max 8.3) | same, 0 flips | same | 9.462 (+0.98; max 10.5; 0 flips) | 7.292 (-0.74; max 9.3) |
+| iters_per_gate=2 | 4.723 (+0.51; 2 flips) | 5.724 (+1.31; max 54) | same | same | 9.462 (4 flips) | 7.959 (1 flip) |
+| reuse_corr + warm_final=2 | 5.186 (+0.98; 2 flips) | 5.195 (+0.78; max 15) | same | same | 9.462 (8 flips) | 7.795 (3 flips) |
+| solve_stride=2 + reuse_corr + warm_final=2 | 5.252 (+1.04, CI +0.18..+3.24; 2 flips) | 5.758 (+1.34) | same | same | 9.462 (8 flips) | 9.902 (+1.87; 4 flips) |
+
+Jobs 32982872-83, 32983671-2, 32992355-66. Clean sets: no change and no flips for any variant (refused scans never use the solver output). Every approximation moves drifted-scan volumes by more than the +-0.1 pp bar
+(even warm_final alone, whose medians move -0.17 / -0.43 pp with per-scan changes up to 15%), so none is a default; subsampling and stale matches are also the wrong direction for the noise-robustness work.
+Refine time of a drifted benchmark scan, cluster, 1 thread: exact 39 s, warm_final 25, reuse+warm 16, stride2+reuse+warm 10 (job 32982989).
+
+## R.4 Before / after
+| | before | after (exact, default) | opt-in fast (stride2+reuse+warm) |
+|---|---|---|---|
+| refine, real scan 212836, laptop 1 core (load ~4) | 158 s | 145 s (2 workers: 108 s) | 29.5 s |
+| run_meal total, the two real scans, laptop | 186 s / 199 s | 135 s / 141 s | n/a |
+| refine, drifted benchmark scan, cluster 1 thread, A/B on one node | 43-44 s | 39 s | 10 s |
+| refine, clean benchmark scan (refused), cluster | 50 s | 21 s | 8 s |
+| run_meal per benchmark scan, median, cluster | NV-3D drifted 32.0 s, clean 36.7, MF3D held-out 61.7, MF3D drift 36.9 | 38.5 / 17.9 / 19.7 / 29.1 (different nodes, noisy) | n/a |
+
+Exact changes give ~1.1-1.4x on accepted scans and 2.3-2.8x on refused (clean) scans. The 20-30 s per real scan target is reachable only with the approximate options, which are not safe as defaults.
+About 75% of the remaining time is `cKDTree.query`, which cannot be made cheaper exactly; more exact gain needs a different neighbour structure.
+Tests: `tests/test_pose_refine.py` has 11 tests incl. a golden-pose regression (`test_regression_pins_refined_poses`); full suite 276 passed / 22 skipped, twice.
