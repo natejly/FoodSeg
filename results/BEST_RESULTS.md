@@ -4,6 +4,37 @@ Status as of 2026-11-11, branch `resume-precrash`. Metric is median absolute per
 
 Two pieces of work are still running and are not included below: making pose refinement + local support the default, and a learned full-volume model for the synthetic plated benchmark.
 
+## 0. The pipeline
+
+Everything here is `foodscan.run_meal` (`pipeline/foodscan/run_meal.py`): one scan directory in, per-item name, volume, mass and nutrition out. A scan is an ARKit-style capture: RGB frames, LiDAR depth maps, confidence maps and camera poses from an orbit around the food.
+
+```
+python -m foodscan.run_meal SCAN_DIR [--masks SCAN_DIR/masks] [--names "a,b,c"] [--out result.json]
+```
+
+| # | Stage | What it does | Module |
+|---|---|---|---|
+| 0 | Pose refinement (opt-in) | Jointly re-aligns camera poses from depth and mask silhouettes; keeps the original poses unless a held-out consistency check improves | `pose_refine.py` |
+| 1 | Fuse | Integrates the depth frames into a TSDF mesh and point cloud (1.5 mm voxels) | `fuse.py` |
+| 2 | Support | Fits the table plane with a seeded RANSAC, or registers a known container template | `volume.py`, `container.py` |
+| 3 | Names | From `--names`, the mask metadata, or a VLM | `naming.py` |
+| 4 | Masks to 3D | Per-frame instance masks (SAM 3, `segment.py`) vote a label onto every 3D point; contiguous same-name fragments merge into one item | `labels.py` |
+| 5 | Volume | Per item, space carving: a voxel is removed if any view's depth shows free space in front of it by more than a noise-adaptive margin. `--volume auto` (default) carves when the views support it and otherwise closes the item's mesh down to the support plane | `volume.py` |
+| 5a | Carve corrections (default) | Derived shell model, then the hidden-volume footprint clearance | `volume.py`, `hull_excess.py` |
+| 6 | Mass and nutrition | Volume times bulk density, then FNDDS nutrients | `density_table.py`, `nutrition.py` |
+
+The volume numbers in this document are stage 5 output only. Density and naming errors are separate and not included.
+
+**How the benchmarks feed it**
+- **MF3D and NV-3D:** each ground-truth mesh is rendered into a simulated ARKit scan (24-26 view orbit at 30-50 degrees elevation, simulated depth noise) by `pipeline/eval/mf3d_to_scan.py`, then run through `run_meal`. These runs use ground-truth instance masks and oracle names, so they measure geometry, not segmentation. SAM 3 masks cost about +0.75 points on MF3D.
+- **Drifted sets:** the same scans with simulated ARKit-style pose drift injected.
+- **Synthetic plated scenes:** scored in an evaluation harness that shares the carve code but supplies ground-truth masks, the ground-truth dish surface and all 24 views. It is not the full `run_meal` path, which scores much worse on these scenes (section 4).
+- **Real scans:** phone captures run through `run_meal` with saved SAM 3 masks.
+
+**Not part of this pipeline:** SAM 3D. It was evaluated as a separate shape model and reads 13-26% low on volume once its scoring bug was fixed, so it is not used for the volume numbers here.
+
+**In progress, not yet verified:** the working tree already has pose refinement and local support switched on by default, a scan-dependent fusion stride and confidence gate, and a fitted dish surface under plated food. None of that is reflected in the tables below until its evaluation finishes.
+
 ## 1. Headline numbers
 
 | Benchmark | n | Legacy | Best so far | How | Held-out? |
