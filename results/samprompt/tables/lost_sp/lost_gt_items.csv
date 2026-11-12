@@ -1,0 +1,553 @@
+set,scene,gid,name,source,asset,vol_ml,vol_bin,stacked,container,status,gt_run_status,owner_item_n_gt,scene_orphans,orphan_same_name_in_scene
+gtrain,gtrain:s002000,1,spaghetti,procedural_piece,procedural,136.345,>100 mL,True,plate,matched,matched,1,0,0
+gtrain,gtrain:s002000,2,toast-with-strawberry-jam,nv3d,nv3d_id-58-toast-with-strawberry-jam-66g_poly,110.0,>100 mL,True,plate,matched,matched,1,0,0
+gtrain,gtrain:s002000,3,toast-with-strawberry-jam,nv3d,nv3d_id-58-toast-with-strawberry-jam-66g_poly,110.0,>100 mL,True,plate,matched,matched,1,0,0
+gtrain,gtrain:s002000,4,cucumber-piece,nv3d,nv3d_id-20-cucumber-piece-46g_textured,57.5,50-100 mL,True,plate,matched,matched,1,0,0
+gtrain,gtrain:s002000,5,cucumber-piece,nv3d,nv3d_id-20-cucumber-piece-46g_textured,57.5,50-100 mL,True,plate,matched,matched,1,0,0
+gtrain,gtrain:s002005,1,baked beans,procedural_piece,procedural,40.198,20-50 mL,True,plate,matched,matched,1,0,0
+gtrain,gtrain:s002005,2,brown rice,procedural_piece,procedural,33.787,20-50 mL,True,plate,matched,matched,1,0,0
+gtrain,gtrain:s002005,3,salad-beef-strip,nv3d,nv3d_id-18-salad-beef-strip-13g_textured,16.25,5-20 mL,True,plate,matched,matched,1,0,0
+gtrain,gtrain:s002005,4,chicken-leg,nv3d,nv3d_id-71-chicken-leg-40g_poly,38.095,20-50 mL,True,plate,matched,matched,1,0,0
+gtrain,gtrain:s002005,5,costco-salad-sushi-roll-6,nv3d,nv3d_id-50-costco-salad-sushi-roll-6-31g_poly,28.182,20-50 mL,True,plate,matched,matched,1,0,0
+gtrain,gtrain:s002005,6,costco-salad-sushi-roll-6,nv3d,nv3d_id-50-costco-salad-sushi-roll-6-31g_poly,28.182,20-50 mL,True,plate,matched,matched,1,0,0
+gtrain,gtrain:s002007,1,toast-with-strawberry-jam,nv3d,nv3d_id-58-toast-with-strawberry-jam-66g_poly,110.0,>100 mL,True,plate,merged,matched,2,0,0
+gtrain,gtrain:s002007,2,toast-with-strawberry-jam,nv3d,nv3d_id-58-toast-with-strawberry-jam-66g_poly,110.0,>100 mL,True,plate,merged,matched,2,0,0
+gtrain,gtrain:s002009,1,toast-with-strawberry-jam,nv3d,nv3d_id-58-toast-with-strawberry-jam-66g_poly,110.0,>100 mL,True,bowl,matched,matched,1,0,0
+gtrain,gtrain:s002009,2,toast-with-strawberry-jam,nv3d,nv3d_id-58-toast-with-strawberry-jam-66g_poly,110.0,>100 mL,True,bowl,matched,matched,1,0,0
+gtrain,gtrain:s002010,1,roasted eggplant,procedural_piece,procedural,220.103,>100 mL,True,bowl,merged,matched,3,0,0
+gtrain,gtrain:s002010,2,black beans,procedural_piece,procedural,182.125,>100 mL,True,bowl,matched,matched,1,0,0
+gtrain,gtrain:s002010,3,radicchio,procedural_leaves,procedural,5.176,5-20 mL,False,bowl,merged,matched,3,0,0
+gtrain,gtrain:s002010,4,salad-chicken-strip,nv3d,nv3d_id-5-salad-chicken-strip-15g_textured,14.286,5-20 mL,False,bowl,matched,matched,1,0,0
+gtrain,gtrain:s002010,5,chicken-wing,nv3d,nv3d_id-95-chicken-wing-26g_poly,24.762,20-50 mL,True,bowl,merged,matched,3,0,0
+gtrain,gtrain:s002019,1,toast-with-strawberry-jam,nv3d,nv3d_id-58-toast-with-strawberry-jam-66g_poly,110.0,>100 mL,True,plate,matched,matched,1,0,0
+gtrain,gtrain:s002019,2,toast-with-strawberry-jam,nv3d,nv3d_id-58-toast-with-strawberry-jam-66g_poly,110.0,>100 mL,True,plate,matched,matched,1,0,0
+gtrain,gtrain:s002023,1,fried rice,procedural_piece,procedural,559.282,>100 mL,False,plate,matched,matched,1,0,0
+gtrain,gtrain:s002025,1,white rice,procedural_piece,procedural,400.39,>100 mL,True,plate,matched,matched,1,0,0
+gtrain,gtrain:s002025,2,cucumber-piece,nv3d,nv3d_id-20-cucumber-piece-46g_textured,57.5,50-100 mL,True,plate,matched,matched,1,0,0
+gtrain,gtrain:s002025,3,cucumber-piece,nv3d,nv3d_id-20-cucumber-piece-46g_textured,57.5,50-100 mL,True,plate,matched,matched,1,0,0
+gtrain,gtrain:s002027,1,couscous,procedural_piece,procedural,272.991,>100 mL,False,plate,merged,matched,3,0,0
+gtrain,gtrain:s002027,2,salad-chicken-strip,nv3d,nv3d_id-7-salad-chicken-strip-31g_textured,29.524,20-50 mL,False,plate,matched,matched,1,0,0
+gtrain,gtrain:s002027,3,stack-of-tofu-4pc,nv3d,nv3d_id-105-stack-of-tofu-4pc-96g_poly,91.429,50-100 mL,False,plate,matched,matched,1,0,0
+gtrain,gtrain:s002027,4,nature-valley-granola-bar,nv3d,nv3d_id-8-nature-valley-granola-bar-1g_textured,2.222,1-5 mL,True,plate,merged,merged,3,0,0
+gtrain,gtrain:s002027,5,nature-valley-granola-bar,nv3d,nv3d_id-8-nature-valley-granola-bar-1g_textured,2.222,1-5 mL,True,plate,merged,merged,3,0,0
+gtrain,gtrain:s002051,1,congee,procedural_piece,procedural,362.289,>100 mL,True,bowl,merged,matched,3,0,0
+gtrain,gtrain:s002051,2,stack-of-tofu-4pc,nv3d,nv3d_id-105-stack-of-tofu-4pc-96g_poly,91.429,50-100 mL,True,bowl,merged,matched,3,0,0
+gtrain,gtrain:s002051,3,stack-of-tofu-4pc,nv3d,nv3d_id-105-stack-of-tofu-4pc-96g_poly,91.429,50-100 mL,True,bowl,merged,matched,3,0,0
+gtrain,gtrain:s002052,1,green curry,procedural_piece,procedural,31.048,20-50 mL,True,bowl,matched,matched,1,0,0
+gtrain,gtrain:s002052,2,white rice,procedural_piece,procedural,381.488,>100 mL,True,bowl,matched,matched,1,0,0
+gtrain,gtrain:s002054,1,polenta,procedural_piece,procedural,138.84,>100 mL,False,plate,matched,matched,1,1,0
+gtrain,gtrain:s002054,2,cucumber-piece,nv3d,nv3d_id-20-cucumber-piece-46g_textured,57.5,50-100 mL,False,plate,matched,matched,1,1,1
+gtrain,gtrain:s002054,3,cucumber-piece,nv3d,nv3d_id-20-cucumber-piece-46g_textured,57.5,50-100 mL,False,plate,matched,matched,1,1,1
+gtrain,gtrain:s002058,1,toast-with-strawberry-jam,nv3d,nv3d_id-58-toast-with-strawberry-jam-66g_poly,110.0,>100 mL,False,plate,matched,matched,1,0,0
+gtrain,gtrain:s002058,2,crispy-pork-rib,nv3d,nv3d_id-75-crispy-pork-rib-27g_poly,33.75,20-50 mL,False,plate,matched,matched,1,0,0
+gtrain,gtrain:s002083,1,spinach (raw),procedural_leaves,procedural,5.585,5-20 mL,False,plate,matched,matched,1,1,1
+gtrain,gtrain:s002083,2,cucumber-piece,nv3d,nv3d_id-20-cucumber-piece-46g_textured,57.5,50-100 mL,True,plate,matched,matched,1,1,0
+gtrain,gtrain:s002083,3,cucumber-piece,nv3d,nv3d_id-20-cucumber-piece-46g_textured,57.5,50-100 mL,True,plate,matched,matched,1,1,0
+gtrain,gtrain:s002085,1,ramen,procedural_piece,procedural,141.022,>100 mL,True,bowl,matched,matched,1,2,0
+gtrain,gtrain:s002085,2,spinach (raw),procedural_leaves,procedural,6.47,5-20 mL,False,bowl,matched,matched,1,2,2
+gtrain,gtrain:s002090,1,miso soup,procedural_piece,procedural,127.717,>100 mL,True,bowl,merged,matched,2,1,0
+gtrain,gtrain:s002090,2,brown rice,procedural_piece,procedural,245.277,>100 mL,True,bowl,matched,matched,1,1,1
+gtrain,gtrain:s002090,3,curry sauce,procedural_topping,procedural,5.76,5-20 mL,True,bowl,merged,matched,2,1,0
+gtrain,gtrain:s002090,4,shrimp-salad-roll,nv3d,nv3d_id-65-shrimp-salad-roll-136g_poly,104.119,>100 mL,True,bowl,matched,matched,1,1,0
+gtrain,gtrain:s002090,5,crispy-pork-rib,nv3d,nv3d_id-77-crispy-pork-rib-24g_poly,30.0,20-50 mL,True,bowl,merged,matched,2,1,0
+gtrain,gtrain:s002090,6,crispy-pork-rib,nv3d,nv3d_id-77-crispy-pork-rib-24g_poly,30.0,20-50 mL,True,bowl,merged,matched,2,1,0
+gtrain,gtrain:s002092,1,yogurt,procedural_piece,procedural,183.112,>100 mL,True,bowl,matched,matched,1,0,0
+gtrain,gtrain:s002092,2,granola,procedural_piece,procedural,34.061,20-50 mL,True,bowl,matched,matched,1,0,0
+gtrain,gtrain:s002117,1,congee,procedural_piece,procedural,285.746,>100 mL,False,bowl,matched,matched,1,0,0
+gtrain,gtrain:s002123,1,oatmeal,procedural_piece,procedural,514.98,>100 mL,False,bowl,matched,matched,1,0,0
+gtrain,gtrain:s002123,2,toast-with-strawberry-jam,nv3d,nv3d_id-58-toast-with-strawberry-jam-66g_poly,110.0,>100 mL,False,bowl,matched,matched,1,0,0
+gtrain,gtrain:s002123,3,toast-with-strawberry-jam,nv3d,nv3d_id-58-toast-with-strawberry-jam-66g_poly,110.0,>100 mL,False,bowl,matched,matched,1,0,0
+gtrain,gtrain:s002126,1,green curry,procedural_piece,procedural,140.657,>100 mL,True,bowl,matched,matched,1,0,0
+gtrain,gtrain:s002126,2,white rice,procedural_piece,procedural,76.049,50-100 mL,True,bowl,matched,matched,1,0,0
+gtrain,gtrain:s002129,1,hummus,procedural_piece,procedural,164.67,>100 mL,False,plate,matched,matched,1,0,0
+gtrain,gtrain:s002129,2,cucumber-piece,nv3d,nv3d_id-20-cucumber-piece-46g_textured,57.5,50-100 mL,True,plate,matched,matched,1,0,0
+gtrain,gtrain:s002129,3,cucumber-piece,nv3d,nv3d_id-20-cucumber-piece-46g_textured,57.5,50-100 mL,True,plate,matched,matched,1,0,0
+gtrain,gtrain:s002142,1,cereal with milk,procedural_piece,procedural,649.677,>100 mL,False,bowl,matched,matched,1,0,0
+gtrain,gtrain:s002148,1,toast-with-strawberry-jam,nv3d,nv3d_id-58-toast-with-strawberry-jam-66g_poly,110.0,>100 mL,True,plate,matched,matched,1,0,0
+gtrain,gtrain:s002148,2,toast-with-strawberry-jam,nv3d,nv3d_id-58-toast-with-strawberry-jam-66g_poly,110.0,>100 mL,True,plate,matched,matched,1,0,0
+gtrain,gtrain:s002148,3,red-yellow-apple,nv3d,nv3d_id-35-red-yellow-apple-84g_textured,105.0,>100 mL,True,plate,matched,matched,1,0,0
+gtrain,gtrain:s002148,4,red-yellow-apple,nv3d,nv3d_id-35-red-yellow-apple-84g_textured,105.0,>100 mL,True,plate,matched,matched,1,0,0
+gtrain,gtrain:s002164,1,polenta,procedural_piece,procedural,40.658,20-50 mL,True,plate,matched,matched,1,0,0
+gtrain,gtrain:s002164,2,mac and cheese,procedural_piece,procedural,22.355,20-50 mL,True,plate,matched,matched,1,0,0
+gtrain,gtrain:s002164,3,corn,procedural_piece,procedural,20.249,20-50 mL,True,plate,matched,matched,1,0,0
+gtrain,gtrain:s002164,4,chocolate-granola-bar,nv3d,nv3d_id-104-chocolate-granola-bar-35g_poly,77.778,50-100 mL,True,plate,matched,matched,1,0,0
+gtrain,gtrain:s002164,5,red-yellow-apple,nv3d,nv3d_id-35-red-yellow-apple-84g_textured,105.0,>100 mL,True,plate,matched,matched,1,0,0
+gtrain,gtrain:s002164,6,red-yellow-apple,nv3d,nv3d_id-35-red-yellow-apple-84g_textured,105.0,>100 mL,False,plate,matched,matched,1,0,0
+gtrain,gtrain:s002166,1,hummus,procedural_piece,procedural,156.414,>100 mL,True,plate,matched,matched,1,0,0
+gtrain,gtrain:s002166,2,cucumber-piece,nv3d,nv3d_id-20-cucumber-piece-46g_textured,57.5,50-100 mL,True,plate,matched,matched,1,0,0
+gtrain,gtrain:s002166,3,cucumber-piece,nv3d,nv3d_id-20-cucumber-piece-46g_textured,57.5,50-100 mL,False,plate,matched,matched,1,0,0
+gtrain,gtrain:s002168,1,toast-with-strawberry-jam,nv3d,nv3d_id-58-toast-with-strawberry-jam-66g_poly,110.0,>100 mL,False,bowl,matched,matched,1,0,0
+gtrain,gtrain:s002168,2,toast-with-strawberry-jam,nv3d,nv3d_id-58-toast-with-strawberry-jam-66g_poly,110.0,>100 mL,False,bowl,matched,matched,1,0,0
+gtrain,gtrain:s002170,1,toast-with-strawberry-jam,nv3d,nv3d_id-58-toast-with-strawberry-jam-66g_poly,110.0,>100 mL,True,plate,matched,matched,1,0,0
+gtrain,gtrain:s002170,2,toast-with-strawberry-jam,nv3d,nv3d_id-58-toast-with-strawberry-jam-66g_poly,110.0,>100 mL,True,plate,matched,matched,1,0,0
+gtrain,gtrain:s002172,1,salad-chicken-strip,nv3d,nv3d_id-7-salad-chicken-strip-31g_textured,15.877,5-20 mL,True,plate,no lifted points,dropped,0,0,0
+gtrain,gtrain:s002172,2,costco-salad-sushi-roll-5,nv3d,nv3d_id-48-costco-salad-sushi-roll-5-31g_poly,28.182,20-50 mL,True,plate,merged,dropped,2,0,0
+gtrain,gtrain:s002172,3,costco-salad-sushi-roll-5,nv3d,nv3d_id-48-costco-salad-sushi-roll-5-31g_poly,28.182,20-50 mL,True,plate,merged,matched,2,0,0
+gtrain,gtrain:s002172,4,cucumber-piece,nv3d,nv3d_id-20-cucumber-piece-46g_textured,57.5,50-100 mL,True,plate,matched,matched,1,0,0
+gtrain,gtrain:s002172,5,cucumber-piece,nv3d,nv3d_id-20-cucumber-piece-46g_textured,57.5,50-100 mL,True,plate,matched,matched,1,0,0
+gtrain,gtrain:s002172,6,toast-with-strawberry-jam,nv3d,nv3d_id-58-toast-with-strawberry-jam-66g_poly,110.0,>100 mL,True,plate,matched,matched,1,0,0
+gtrain,gtrain:s002172,7,toast-with-strawberry-jam,nv3d,nv3d_id-58-toast-with-strawberry-jam-66g_poly,110.0,>100 mL,True,plate,matched,matched,1,0,0
+gtrain,gtrain:s002182,1,chicken-wing,nv3d,nv3d_id-95-chicken-wing-26g_poly,24.762,20-50 mL,True,plate,matched,matched,1,1,0
+gtrain,gtrain:s002182,2,salad-chicken-strip,nv3d,nv3d_id-2-salad-chicken-strip-9g_textured,8.571,5-20 mL,True,plate,no lifted points,no lifted points,0,1,0
+gtrain,gtrain:s002182,3,salad-chicken-strip,nv3d,nv3d_id-2-salad-chicken-strip-9g_textured,8.571,5-20 mL,True,plate,no lifted points,dropped,0,1,0
+gtrain,gtrain:s002182,4,cucumber-piece,nv3d,nv3d_id-20-cucumber-piece-46g_textured,57.5,50-100 mL,True,plate,merged,matched,2,1,0
+gtrain,gtrain:s002182,5,cucumber-piece,nv3d,nv3d_id-20-cucumber-piece-46g_textured,57.5,50-100 mL,True,plate,merged,matched,2,1,0
+gtrain,gtrain:s002182,6,toast-with-strawberry-jam,nv3d,nv3d_id-58-toast-with-strawberry-jam-66g_poly,110.0,>100 mL,True,plate,merged,matched,2,1,0
+gtrain,gtrain:s002182,7,toast-with-strawberry-jam,nv3d,nv3d_id-58-toast-with-strawberry-jam-66g_poly,110.0,>100 mL,True,plate,merged,matched,2,1,0
+gtrain,gtrain:s002194,1,green curry,procedural_piece,procedural,54.779,50-100 mL,True,bowl,matched,matched,1,0,0
+gtrain,gtrain:s002194,2,white rice,procedural_piece,procedural,125.423,>100 mL,True,bowl,matched,matched,1,0,0
+gtrain,gtrain:s002196,1,white rice,procedural_piece,procedural,629.21,>100 mL,True,plate,merged,matched,2,0,0
+gtrain,gtrain:s002196,2,chicken curry,procedural_piece,procedural,65.65,50-100 mL,True,plate,merged,matched,2,0,0
+gtrain,gtrain:s002202,1,toast-with-strawberry-jam,nv3d,nv3d_id-58-toast-with-strawberry-jam-66g_poly,110.0,>100 mL,True,bowl,merged,matched,2,0,0
+gtrain,gtrain:s002202,2,toast-with-strawberry-jam,nv3d,nv3d_id-58-toast-with-strawberry-jam-66g_poly,110.0,>100 mL,True,bowl,merged,matched,2,0,0
+gtrain,gtrain:s002204,1,mac and cheese,procedural_piece,procedural,259.92,>100 mL,False,plate,matched,matched,1,0,0
+gtrain,gtrain:s002206,1,baked beans,procedural_piece,procedural,353.29,>100 mL,False,plate,matched,matched,1,0,0
+gtrain,gtrain:s002218,1,toast-with-strawberry-jam,nv3d,nv3d_id-58-toast-with-strawberry-jam-66g_poly,110.0,>100 mL,False,bowl,matched,matched,1,0,0
+gtrain,gtrain:s002218,2,toast-with-strawberry-jam,nv3d,nv3d_id-58-toast-with-strawberry-jam-66g_poly,110.0,>100 mL,False,bowl,matched,matched,1,0,0
+gtrain,gtrain:s002219,1,dal,procedural_piece,procedural,58.062,50-100 mL,True,bowl,merged,matched,2,0,0
+gtrain,gtrain:s002219,2,white rice,procedural_piece,procedural,180.809,>100 mL,True,bowl,merged,matched,2,0,0
+gtrain,gtrain:s002231,1,meatloaf,nv3d,nv3d_id-53-meatloaf-345g_poly,431.25,>100 mL,False,plate,matched,matched,1,0,0
+gtrain,gtrain:s002242,1,congee,procedural_piece,procedural,445.594,>100 mL,False,bowl,matched,matched,1,0,0
+gtrain,gtrain:s002247,2,lasagna,nv3d,nv3d_id-62-lasagna-390g_poly,451.306,>100 mL,False,bowl,merged,matched,4,1,0
+gtrain,gtrain:s002247,3,salad-chicken-strip,nv3d,nv3d_id-6-salad-chicken-strip-18g_textured,17.143,5-20 mL,True,bowl,merged,matched,4,1,0
+gtrain,gtrain:s002247,4,chicken-leg,nv3d,nv3d_id-70-chicken-leg-31g_poly,29.524,20-50 mL,True,bowl,matched,matched,1,1,0
+gtrain,gtrain:s002247,5,costco-california-sushi-roll-2,nv3d,nv3d_id-42-costco-california-sushi-roll-2-27g_poly,24.545,20-50 mL,True,bowl,merged,matched,4,1,0
+gtrain,gtrain:s002247,6,costco-california-sushi-roll-2,nv3d,nv3d_id-42-costco-california-sushi-roll-2-27g_poly,24.545,20-50 mL,True,bowl,merged,matched,4,1,0
+gtrain,gtrain:s002248,1,toast-with-strawberry-jam,nv3d,nv3d_id-58-toast-with-strawberry-jam-66g_poly,110.0,>100 mL,False,bowl,matched,matched,1,0,0
+gtrain,gtrain:s002248,2,toast-with-strawberry-jam,nv3d,nv3d_id-58-toast-with-strawberry-jam-66g_poly,110.0,>100 mL,False,bowl,matched,matched,1,0,0
+gtrain,gtrain:s002262,1,spaghetti,procedural_piece,procedural,551.605,>100 mL,False,bowl,matched,matched,1,0,0
+gtrain,gtrain:s002262,2,salsa,procedural_topping,procedural,4.406,1-5 mL,True,bowl,no lifted points,no lifted points,0,0,0
+gtrain,gtrain:s002262,3,captain-crunch-granola-bar,nv3d,nv3d_id-23-captain-crunch-granola-bar-27g_textured,60.0,50-100 mL,False,bowl,matched,matched,1,0,0
+gtrain,gtrain:s002262,4,steak-piece,nv3d,nv3d_id-101-steak-piece-28g_poly,35.0,20-50 mL,False,bowl,matched,matched,1,0,0
+gtrain,gtrain:s002262,5,nature-valley-granola-bar,nv3d,nv3d_id-9-nature-valley-granola-bar-13g_textured,28.889,20-50 mL,False,bowl,matched,matched,1,0,0
+gtrain,gtrain:s002267,1,polenta,procedural_piece,procedural,403.477,>100 mL,True,plate,merged,matched,3,0,0
+gtrain,gtrain:s002267,2,corn,nv3d,nv3d_id-96-corn-81g_poly,108.0,>100 mL,False,plate,matched,matched,1,0,0
+gtrain,gtrain:s002267,3,veal-kebab-piece,nv3d,nv3d_id-87-veal-kebab-piece-23g_poly,28.75,20-50 mL,True,plate,merged,matched,3,0,0
+gtrain,gtrain:s002267,4,veal-kebab-piece,nv3d,nv3d_id-87-veal-kebab-piece-23g_poly,28.75,20-50 mL,True,plate,merged,matched,3,0,0
+gtrain,gtrain:s002267,5,costco-shrimp-sushi-roll-1,nv3d,nv3d_id-38-costco-shrimp-sushi-roll-1-31g_poly,28.182,20-50 mL,True,plate,matched,matched,1,0,0
+gtrain,gtrain:s002267,6,costco-shrimp-sushi-roll-1,nv3d,nv3d_id-38-costco-shrimp-sushi-roll-1-31g_poly,28.182,20-50 mL,True,plate,matched,matched,1,0,0
+gtrain,gtrain:s002269,1,white rice,procedural_piece,procedural,18.056,5-20 mL,True,plate,matched,matched,1,1,1
+gtrain,gtrain:s002269,2,refried beans,procedural_piece,procedural,4.297,1-5 mL,True,plate,no lifted points,matched,0,1,0
+gtrain,gtrain:s002269,3,sour cream,procedural_topping,procedural,6.115,5-20 mL,True,plate,no lifted points,matched,0,1,0
+gtrain,gtrain:s002269,4,toast-with-strawberry-jam,nv3d,nv3d_id-58-toast-with-strawberry-jam-66g_poly,110.0,>100 mL,False,plate,matched,matched,1,1,0
+gtrain,gtrain:s002269,5,toast-with-strawberry-jam,nv3d,nv3d_id-58-toast-with-strawberry-jam-66g_poly,110.0,>100 mL,True,plate,matched,matched,1,1,0
+gtrain,gtrain:s002271,1,green curry,procedural_piece,procedural,42.423,20-50 mL,True,bowl,matched,matched,1,0,0
+gtrain,gtrain:s002271,2,white rice,procedural_piece,procedural,146.799,>100 mL,True,bowl,matched,matched,1,0,0
+gtrain,gtrain:s002279,1,plain-toast,nv3d,nv3d_id-57-plain-toast-43g_poly,53.75,50-100 mL,True,plate,matched,matched,1,0,0
+gtrain,gtrain:s002279,2,crispy-pork-rib,nv3d,nv3d_id-75-crispy-pork-rib-27g_poly,33.75,20-50 mL,True,plate,matched,matched,1,0,0
+gtrain,gtrain:s002279,3,cucumber-piece,nv3d,nv3d_id-20-cucumber-piece-46g_textured,57.5,50-100 mL,True,plate,matched,matched,1,0,0
+gtrain,gtrain:s002279,4,cucumber-piece,nv3d,nv3d_id-20-cucumber-piece-46g_textured,57.5,50-100 mL,True,plate,matched,matched,1,0,0
+gtrain,gtrain:s002326,1,toast-with-strawberry-jam,nv3d,nv3d_id-58-toast-with-strawberry-jam-66g_poly,110.0,>100 mL,True,plate,matched,matched,1,0,0
+gtrain,gtrain:s002326,2,toast-with-strawberry-jam,nv3d,nv3d_id-58-toast-with-strawberry-jam-66g_poly,110.0,>100 mL,True,plate,matched,matched,1,0,0
+gtrain,gtrain:s002342,1,mashed potato,procedural_piece,procedural,447.067,>100 mL,False,plate,matched,matched,1,0,0
+gtrain,gtrain:s002354,1,steak,nv3d,nv3d_id-100-steak-153g_poly,54.461,50-100 mL,True,plate,matched,matched,1,0,0
+gtrain,gtrain:s002354,2,cucumber-piece,nv3d,nv3d_id-20-cucumber-piece-46g_textured,57.5,50-100 mL,True,plate,matched,matched,1,0,0
+gtrain,gtrain:s002354,3,cucumber-piece,nv3d,nv3d_id-20-cucumber-piece-46g_textured,57.5,50-100 mL,True,plate,matched,matched,1,0,0
+gtrain,gtrain:s002360,1,hummus,procedural_piece,procedural,84.141,50-100 mL,False,plate,matched,matched,1,1,0
+gtrain,gtrain:s002360,2,couscous,procedural_piece,procedural,138.703,>100 mL,True,plate,matched,matched,1,1,0
+gtrain,gtrain:s002364,1,mixed vegetables,procedural_piece,procedural,31.939,20-50 mL,True,plate,merged,matched,2,3,0
+gtrain,gtrain:s002364,2,green curry,procedural_piece,procedural,15.873,5-20 mL,True,plate,matched,matched,1,3,0
+gtrain,gtrain:s002364,3,penne in tomato sauce,procedural_piece,procedural,74.824,50-100 mL,True,plate,matched,matched,1,3,1
+gtrain,gtrain:s002364,4,melted cheese,procedural_topping,procedural,4.62,1-5 mL,True,plate,merged,matched,2,3,2
+gtrain,gtrain:s002364,5,shrimp-salad-roll,nv3d,nv3d_id-65-shrimp-salad-roll-136g_poly,137.618,>100 mL,False,plate,matched,matched,1,3,0
+gtrain,gtrain:s002364,6,meatloaf,nv3d,nv3d_id-32-meatloaf-86g_textured,107.5,>100 mL,False,plate,matched,matched,1,3,0
+gtrain,gtrain:s002370,1,risotto,procedural_piece,procedural,19.91,5-20 mL,True,bowl,matched,matched,1,0,0
+gtrain,gtrain:s002370,2,spaghetti,procedural_piece,procedural,28.783,20-50 mL,True,bowl,merged,matched,2,0,0
+gtrain,gtrain:s002370,3,fried rice,procedural_piece,procedural,68.739,50-100 mL,True,bowl,merged,matched,2,0,0
+gtrain,gtrain:s002370,4,costco-california-sushi-roll-3,nv3d,nv3d_id-43-costco-california-sushi-roll-3-28g_poly,25.455,20-50 mL,True,bowl,merged,matched,2,0,0
+gtrain,gtrain:s002370,5,costco-california-sushi-roll-3,nv3d,nv3d_id-43-costco-california-sushi-roll-3-28g_poly,25.455,20-50 mL,True,bowl,merged,matched,2,0,0
+gtrain,gtrain:s002386,1,yogurt,procedural_piece,procedural,215.886,>100 mL,True,bowl,matched,matched,1,0,0
+gtrain,gtrain:s002386,2,granola,procedural_piece,procedural,37.019,20-50 mL,True,bowl,matched,matched,1,0,0
+gtrain,gtrain:s002399,1,mashed potato,procedural_piece,procedural,235.462,>100 mL,False,plate,matched,matched,1,0,0
+gtrain,gtrain:s002400,1,lettuce,procedural_leaves,procedural,8.815,5-20 mL,False,plate,merged,matched,2,0,0
+gtrain,gtrain:s002400,2,toast-with-strawberry-jam,nv3d,nv3d_id-58-toast-with-strawberry-jam-66g_poly,110.0,>100 mL,False,plate,matched,matched,1,0,0
+gtrain,gtrain:s002400,3,toast-with-strawberry-jam,nv3d,nv3d_id-58-toast-with-strawberry-jam-66g_poly,110.0,>100 mL,False,plate,merged,matched,2,0,0
+gtrain,gtrain:s002401,1,toast-with-strawberry-jam,nv3d,nv3d_id-58-toast-with-strawberry-jam-66g_poly,110.0,>100 mL,False,bowl,matched,matched,1,1,0
+gtrain,gtrain:s002401,2,veal-kebab-piece,nv3d,nv3d_id-87-veal-kebab-piece-23g_poly,28.75,20-50 mL,True,bowl,merged,matched,2,1,0
+gtrain,gtrain:s002401,3,veal-kebab-piece,nv3d,nv3d_id-87-veal-kebab-piece-23g_poly,28.75,20-50 mL,True,bowl,merged,matched,2,1,0
+gtrain,gtrain:s002426,1,refried beans,procedural_piece,procedural,55.67,50-100 mL,True,plate,merged,matched,2,0,0
+gtrain,gtrain:s002426,2,lentil stew,procedural_piece,procedural,13.714,5-20 mL,True,plate,merged,matched,2,0,0
+gtrain,gtrain:s002426,3,asian-pear,nv3d,nv3d_id-33-asian-pear-217g_textured,271.25,>100 mL,False,plate,matched,matched,1,0,0
+gtrain,gtrain:s002426,4,chicken-wing,nv3d,nv3d_id-89-chicken-wing-33g_poly,31.429,20-50 mL,False,plate,matched,matched,1,0,0
+gtrain,gtrain:s002428,1,white rice,procedural_piece,procedural,370.368,>100 mL,True,plate,matched,matched,1,0,0
+gtrain,gtrain:s002428,2,green curry,procedural_piece,procedural,52.773,50-100 mL,True,plate,matched,matched,1,0,0
+gtrain,gtrain:s002434,1,brown rice,procedural_piece,procedural,759.706,>100 mL,True,bowl,matched,matched,1,0,0
+gtrain,gtrain:s002434,2,toast-with-strawberry-jam,nv3d,nv3d_id-58-toast-with-strawberry-jam-66g_poly,110.0,>100 mL,True,bowl,matched,matched,1,0,0
+gtrain,gtrain:s002434,3,toast-with-strawberry-jam,nv3d,nv3d_id-58-toast-with-strawberry-jam-66g_poly,110.0,>100 mL,False,bowl,matched,matched,1,0,0
+gtrain,gtrain:s002435,1,white rice,procedural_piece,procedural,226.069,>100 mL,False,plate,matched,matched,1,0,0
+gtrain,gtrain:s002435,2,steak,nv3d,nv3d_id-100-steak-153g_poly,122.927,>100 mL,False,plate,matched,matched,1,0,0
+gtrain,gtrain:s002438,1,quinoa,procedural_piece,procedural,318.312,>100 mL,False,bowl,matched,matched,1,0,0
+gtrain,gtrain:s002438,2,steak,nv3d,nv3d_id-100-steak-153g_poly,135.789,>100 mL,False,bowl,matched,matched,1,0,0
+gtrain,gtrain:s002439,1,congee,procedural_piece,procedural,233.93,>100 mL,True,bowl,merged,matched,2,0,0
+gtrain,gtrain:s002439,2,baked beans,procedural_piece,procedural,85.677,50-100 mL,True,bowl,merged,matched,2,0,0
+gtrain,gtrain:s002439,3,sour cream,procedural_topping,procedural,5.73,5-20 mL,True,bowl,merged,matched,2,0,0
+gtrain,gtrain:s002439,4,gravy,procedural_topping,procedural,6.958,5-20 mL,True,bowl,merged,matched,2,0,0
+gtrain,gtrain:s002439,5,salad-beef-strip,nv3d,nv3d_id-15-salad-beef-strip-9g_textured,11.25,5-20 mL,True,bowl,merged,matched,3,0,0
+gtrain,gtrain:s002439,6,chicken-leg,nv3d,nv3d_id-70-chicken-leg-31g_poly,29.524,20-50 mL,True,bowl,merged,matched,3,0,0
+gtrain,gtrain:s002439,7,corn,nv3d,nv3d_id-96-corn-81g_poly,108.0,>100 mL,True,bowl,merged,matched,3,0,0
+gtrain,gtrain:s002450,1,scrambled eggs,procedural_piece,procedural,417.558,>100 mL,False,plate,matched,matched,1,0,0
+gtrain,gtrain:s002451,1,toast-with-strawberry-jam,nv3d,nv3d_id-58-toast-with-strawberry-jam-66g_poly,110.0,>100 mL,True,plate,matched,matched,1,0,0
+gtrain,gtrain:s002451,2,toast-with-strawberry-jam,nv3d,nv3d_id-58-toast-with-strawberry-jam-66g_poly,110.0,>100 mL,True,plate,matched,matched,1,0,0
+gtrain,gtrain:s002454,1,white rice,procedural_piece,procedural,37.889,20-50 mL,True,plate,matched,matched,1,0,0
+gtrain,gtrain:s002454,2,black beans,procedural_piece,procedural,93.369,50-100 mL,False,plate,matched,matched,1,0,0
+gtrain,gtrain:s002454,3,guacamole,procedural_topping,procedural,4.841,1-5 mL,True,plate,matched,matched,1,0,0
+gtrain,gtrain:s002454,4,cucumber-piece,nv3d,nv3d_id-20-cucumber-piece-46g_textured,57.5,50-100 mL,True,plate,matched,matched,1,0,0
+gtrain,gtrain:s002454,5,cucumber-piece,nv3d,nv3d_id-20-cucumber-piece-46g_textured,57.5,50-100 mL,True,plate,matched,matched,1,0,0
+gtrain,gtrain:s002455,1,toast-with-strawberry-jam,nv3d,nv3d_id-58-toast-with-strawberry-jam-66g_poly,110.0,>100 mL,True,plate,merged,merged,4,0,0
+gtrain,gtrain:s002455,2,toast-with-strawberry-jam,nv3d,nv3d_id-58-toast-with-strawberry-jam-66g_poly,110.0,>100 mL,True,plate,merged,merged,4,0,0
+gtrain,gtrain:s002455,3,red-yellow-apple,nv3d,nv3d_id-35-red-yellow-apple-84g_textured,105.0,>100 mL,True,plate,merged,matched,4,0,0
+gtrain,gtrain:s002455,4,red-yellow-apple,nv3d,nv3d_id-35-red-yellow-apple-84g_textured,105.0,>100 mL,True,plate,merged,matched,4,0,0
+gtrain,gtrain:s002458,1,green curry,procedural_piece,procedural,84.833,50-100 mL,True,bowl,matched,matched,1,0,0
+gtrain,gtrain:s002458,2,white rice,procedural_piece,procedural,324.359,>100 mL,True,bowl,matched,matched,1,0,0
+gtrain,gtrain:s002466,1,brown rice,procedural_piece,procedural,246.015,>100 mL,False,plate,merged,matched,2,0,0
+gtrain,gtrain:s002466,2,kale,procedural_leaves,procedural,6.236,5-20 mL,False,plate,merged,matched,2,0,0
+gtrain,gtrain:s002470,1,ramen,procedural_piece,procedural,278.934,>100 mL,False,bowl,matched,matched,1,0,0
+gtrain,gtrain:s002471,1,egg whites,procedural_piece,procedural,428.873,>100 mL,False,plate,matched,matched,1,0,0
+gtrain,gtrain:s002480,1,dal,procedural_piece,procedural,76.644,50-100 mL,False,plate,matched,matched,1,1,0
+gtrain,gtrain:s002480,2,rib,nv3d,nv3d_id-61-rib-88g_poly,70.676,50-100 mL,False,plate,matched,matched,1,1,0
+gtrain,gtrain:s002480,3,meatloaf,nv3d,nv3d_id-32-meatloaf-86g_textured,107.5,>100 mL,False,plate,matched,matched,1,1,0
+gtrain,gtrain:s002480,4,crispy-pork-rib,nv3d,nv3d_id-80-crispy-pork-rib-21g_poly,26.25,20-50 mL,True,plate,matched,matched,1,1,1
+gtrain,gtrain:s002480,5,crispy-pork-rib,nv3d,nv3d_id-80-crispy-pork-rib-21g_poly,26.25,20-50 mL,False,plate,matched,matched,1,1,1
+gtrain,gtrain:s002480,6,costco-california-sushi-roll-2,nv3d,nv3d_id-42-costco-california-sushi-roll-2-27g_poly,24.545,20-50 mL,True,plate,merged,merged,2,1,0
+gtrain,gtrain:s002480,7,costco-california-sushi-roll-2,nv3d,nv3d_id-42-costco-california-sushi-roll-2-27g_poly,24.545,20-50 mL,True,plate,merged,merged,2,1,0
+gtrain,gtrain:s002481,1,risotto,procedural_piece,procedural,268.751,>100 mL,True,plate,matched,matched,1,0,0
+gtrain,gtrain:s002481,2,melted cheese,procedural_topping,procedural,12.777,5-20 mL,True,plate,matched,matched,1,0,0
+gtrain,gtrain:s002492,1,scrambled eggs,procedural_piece,procedural,115.345,>100 mL,True,bowl,matched,matched,1,0,0
+gtrain,gtrain:s002492,2,cucumber-piece,nv3d,nv3d_id-20-cucumber-piece-46g_textured,57.5,50-100 mL,False,bowl,matched,matched,1,0,0
+gtrain,gtrain:s002492,3,cucumber-piece,nv3d,nv3d_id-20-cucumber-piece-46g_textured,57.5,50-100 mL,True,bowl,matched,matched,1,0,0
+gtrain,gtrain:s002502,1,brown rice,procedural_piece,procedural,120.296,>100 mL,True,bowl,matched,matched,1,2,1
+gtrain,gtrain:s002502,2,black beans,procedural_piece,procedural,116.145,>100 mL,True,bowl,matched,matched,1,2,0
+gtrain,gtrain:s002502,3,corn,procedural_piece,procedural,130.973,>100 mL,True,bowl,merged,matched,2,2,1
+gtrain,gtrain:s002502,4,salsa,procedural_topping,procedural,4.396,1-5 mL,True,bowl,merged,matched,2,2,0
+gtrain,gtrain:s002502,5,sour cream,procedural_topping,procedural,3.814,1-5 mL,True,bowl,matched,matched,1,2,0
+gtrain,gtrain:s002507,1,dal,procedural_piece,procedural,42.787,20-50 mL,True,bowl,merged,matched,2,0,0
+gtrain,gtrain:s002507,2,white rice,procedural_piece,procedural,94.818,50-100 mL,True,bowl,merged,matched,2,0,0
+gtrain,gtrain:s002507,3,sour cream,procedural_topping,procedural,5.381,5-20 mL,True,bowl,matched,matched,1,0,0
+gtrain,gtrain:s002509,1,white rice,procedural_piece,procedural,168.803,>100 mL,True,bowl,merged,matched,2,1,0
+gtrain,gtrain:s002509,2,black beans,procedural_piece,procedural,91.481,50-100 mL,True,bowl,matched,matched,1,1,1
+gtrain,gtrain:s002509,3,lettuce,procedural_leaves,procedural,6.031,5-20 mL,False,bowl,merged,matched,2,1,0
+gtrain,gtrain:s002512,1,toast-with-strawberry-jam,nv3d,nv3d_id-58-toast-with-strawberry-jam-66g_poly,110.0,>100 mL,False,plate,matched,matched,1,0,0
+gtrain,gtrain:s002512,2,toast-with-strawberry-jam,nv3d,nv3d_id-58-toast-with-strawberry-jam-66g_poly,110.0,>100 mL,False,plate,matched,matched,1,0,0
+gtrain,gtrain:s002516,1,white rice,procedural_piece,procedural,11.135,5-20 mL,False,plate,matched,matched,1,0,0
+gtrain,gtrain:s002516,2,roasted eggplant,procedural_piece,procedural,41.69,20-50 mL,False,plate,merged,matched,2,0,0
+gtrain,gtrain:s002516,3,spinach (raw),procedural_leaves,procedural,6.761,5-20 mL,False,plate,merged,matched,2,0,0
+gtrain,gtrain:s002527,1,spinach (raw),procedural_leaves,procedural,4.563,1-5 mL,False,plate,matched,matched,1,4,4
+gtrain,gtrain:s002527,2,toast-with-strawberry-jam,nv3d,nv3d_id-58-toast-with-strawberry-jam-66g_poly,110.0,>100 mL,True,plate,matched,matched,1,4,0
+gtrain,gtrain:s002527,3,toast-with-strawberry-jam,nv3d,nv3d_id-58-toast-with-strawberry-jam-66g_poly,110.0,>100 mL,True,plate,matched,matched,1,4,0
+gtrain,gtrain:s002533,1,hummus,procedural_piece,procedural,111.084,>100 mL,True,bowl,merged,matched,2,0,0
+gtrain,gtrain:s002533,2,couscous,procedural_piece,procedural,201.694,>100 mL,True,bowl,merged,matched,2,0,0
+gtrain,gtrain:s002533,3,gravy,procedural_topping,procedural,4.677,1-5 mL,True,bowl,merged,matched,2,0,0
+gtrain,gtrain:s002533,4,pesto,procedural_topping,procedural,5.063,5-20 mL,True,bowl,merged,matched,2,0,0
+gtrain,gtrain:s002533,5,near-whole-chicken,nv3d,nv3d_id-24-near-whole-chicken-680g_textured,165.758,>100 mL,False,bowl,matched,matched,1,0,0
+gtrain,gtrain:s002535,1,mac and cheese,procedural_piece,procedural,107.136,>100 mL,False,plate,matched,matched,1,0,0
+gtrain,gtrain:s002537,1,green curry,procedural_piece,procedural,19.696,5-20 mL,True,bowl,matched,matched,1,0,0
+gtrain,gtrain:s002537,2,white rice,procedural_piece,procedural,256.792,>100 mL,True,bowl,matched,matched,1,0,0
+gtrain,gtrain:s002545,1,chicken-wing,nv3d,nv3d_id-88-chicken-wing-34g_poly,32.381,20-50 mL,True,plate,merged,matched,4,0,0
+gtrain,gtrain:s002545,2,costco-california-sushi-roll-5,nv3d,nv3d_id-45-costco-california-sushi-roll-5-24g_poly,21.818,20-50 mL,True,plate,merged,merged,4,0,0
+gtrain,gtrain:s002545,3,costco-california-sushi-roll-5,nv3d,nv3d_id-45-costco-california-sushi-roll-5-24g_poly,21.818,20-50 mL,True,plate,merged,merged,4,0,0
+gtrain,gtrain:s002545,4,toast-with-strawberry-jam,nv3d,nv3d_id-58-toast-with-strawberry-jam-66g_poly,110.0,>100 mL,True,plate,merged,matched,4,0,0
+gtrain,gtrain:s002545,5,toast-with-strawberry-jam,nv3d,nv3d_id-58-toast-with-strawberry-jam-66g_poly,110.0,>100 mL,True,plate,matched,matched,1,0,0
+gtrain,gtrain:s002548,1,tomato soup,procedural_piece,procedural,107.864,>100 mL,True,bowl,merged,matched,2,0,0
+gtrain,gtrain:s002548,2,pesto,procedural_topping,procedural,10.331,5-20 mL,True,bowl,merged,matched,2,0,0
+gtrain,gtrain:s002549,1,chicken-leg,nv3d,nv3d_id-27-chicken-leg-77g_textured,64.299,50-100 mL,True,plate,merged,matched,3,0,0
+gtrain,gtrain:s002549,2,salad-chicken-strip,nv3d,nv3d_id-3-salad-chicken-strip-10g_textured,9.524,5-20 mL,True,plate,merged,matched,3,0,0
+gtrain,gtrain:s002549,3,toast-with-strawberry-jam,nv3d,nv3d_id-58-toast-with-strawberry-jam-66g_poly,110.0,>100 mL,True,plate,merged,matched,3,0,0
+gtrain,gtrain:s002549,4,toast-with-strawberry-jam,nv3d,nv3d_id-58-toast-with-strawberry-jam-66g_poly,110.0,>100 mL,True,plate,matched,matched,1,0,0
+gtrain,gtrain:s002552,1,green curry,procedural_piece,procedural,56.855,50-100 mL,True,bowl,matched,matched,1,0,0
+gtrain,gtrain:s002552,2,white rice,procedural_piece,procedural,189.631,>100 mL,True,bowl,matched,matched,1,0,0
+gtrain,gtrain:s002554,1,dal,procedural_piece,procedural,224.646,>100 mL,True,bowl,merged,matched,4,0,0
+gtrain,gtrain:s002554,2,ramen,procedural_piece,procedural,107.739,>100 mL,True,bowl,merged,matched,4,0,0
+gtrain,gtrain:s002554,3,oatmeal,procedural_piece,procedural,130.077,>100 mL,True,bowl,merged,matched,4,0,0
+gtrain,gtrain:s002554,4,chicken-wing,nv3d,nv3d_id-21-chicken-wing-27g_textured,25.714,20-50 mL,True,bowl,merged,matched,4,0,0
+gtrain,gtrain:s002562,1,dal,procedural_piece,procedural,105.728,>100 mL,True,bowl,merged,matched,2,0,0
+gtrain,gtrain:s002562,2,white rice,procedural_piece,procedural,43.206,20-50 mL,True,bowl,matched,matched,1,0,0
+gtrain,gtrain:s002562,3,sour cream,procedural_topping,procedural,4.919,1-5 mL,True,bowl,merged,matched,2,0,0
+gtrain,gtrain:s002564,1,dal,procedural_piece,procedural,133.53,>100 mL,True,bowl,merged,matched,2,0,0
+gtrain,gtrain:s002564,2,white rice,procedural_piece,procedural,145.714,>100 mL,True,bowl,merged,matched,2,0,0
+gtrain,gtrain:s002564,3,sour cream,procedural_topping,procedural,11.056,5-20 mL,True,bowl,dropped,matched,0,0,0
+gtrain,gtrain:s002571,1,toast-with-strawberry-jam,nv3d,nv3d_id-58-toast-with-strawberry-jam-66g_poly,110.0,>100 mL,True,plate,merged,matched,2,0,0
+gtrain,gtrain:s002571,2,toast-with-strawberry-jam,nv3d,nv3d_id-58-toast-with-strawberry-jam-66g_poly,110.0,>100 mL,True,plate,merged,matched,2,0,0
+gtrain,gtrain:s002575,1,white rice,procedural_piece,procedural,31.074,20-50 mL,True,plate,merged,matched,2,0,0
+gtrain,gtrain:s002575,2,refried beans,procedural_piece,procedural,3.797,1-5 mL,False,plate,matched,matched,1,0,0
+gtrain,gtrain:s002575,3,salsa,procedural_topping,procedural,6.14,5-20 mL,True,plate,merged,matched,2,0,0
+gtrain,gtrain:s002575,4,toast-with-strawberry-jam,nv3d,nv3d_id-58-toast-with-strawberry-jam-66g_poly,110.0,>100 mL,True,plate,matched,matched,1,0,0
+gtrain,gtrain:s002575,5,toast-with-strawberry-jam,nv3d,nv3d_id-58-toast-with-strawberry-jam-66g_poly,110.0,>100 mL,True,plate,matched,matched,1,0,0
+gtrain,gtrain:s002577,1,kale,procedural_leaves,procedural,5.571,5-20 mL,True,plate,matched,matched,1,3,0
+gtrain,gtrain:s002577,2,spinach (raw),procedural_leaves,procedural,5.902,5-20 mL,True,plate,matched,matched,1,3,3
+gtrain,gtrain:s002577,3,toast-with-strawberry-jam,nv3d,nv3d_id-58-toast-with-strawberry-jam-66g_poly,110.0,>100 mL,True,plate,merged,matched,2,3,0
+gtrain,gtrain:s002577,4,toast-with-strawberry-jam,nv3d,nv3d_id-58-toast-with-strawberry-jam-66g_poly,110.0,>100 mL,True,plate,merged,matched,2,3,0
+gtrain,gtrain:s002578,1,lentil stew,procedural_piece,procedural,237.056,>100 mL,True,plate,merged,matched,3,0,0
+gtrain,gtrain:s002578,2,salad-beef-strip,nv3d,nv3d_id-18-salad-beef-strip-13g_textured,16.25,5-20 mL,False,plate,matched,matched,1,0,0
+gtrain,gtrain:s002578,3,stack-of-tofu-4pc,nv3d,nv3d_id-105-stack-of-tofu-4pc-96g_poly,91.429,50-100 mL,True,plate,merged,merged,2,0,0
+gtrain,gtrain:s002578,4,stack-of-tofu-4pc,nv3d,nv3d_id-105-stack-of-tofu-4pc-96g_poly,91.429,50-100 mL,True,plate,merged,merged,2,0,0
+gtrain,gtrain:s002578,5,crispy-pork-rib,nv3d,nv3d_id-81-crispy-pork-rib-23g_poly,28.75,20-50 mL,True,plate,matched,matched,1,0,0
+gtrain,gtrain:s002578,6,crispy-pork-rib,nv3d,nv3d_id-81-crispy-pork-rib-23g_poly,28.75,20-50 mL,False,plate,matched,matched,1,0,0
+gtrain,gtrain:s002578,7,costco-salad-sushi-roll-3,nv3d,nv3d_id-46-costco-salad-sushi-roll-3-29g_poly,26.364,20-50 mL,True,plate,merged,matched,3,0,0
+gtrain,gtrain:s002578,8,costco-salad-sushi-roll-3,nv3d,nv3d_id-46-costco-salad-sushi-roll-3-29g_poly,26.364,20-50 mL,True,plate,merged,matched,3,0,0
+gtrain,gtrain:s002582,1,roasted eggplant,procedural_piece,procedural,494.479,>100 mL,True,plate,merged,matched,2,0,0
+gtrain,gtrain:s002582,2,guacamole,procedural_topping,procedural,13.101,5-20 mL,True,plate,merged,matched,2,0,0
+gtrain,gtrain:s002582,3,cucumber-piece,nv3d,nv3d_id-20-cucumber-piece-46g_textured,57.5,50-100 mL,False,plate,matched,matched,1,0,0
+gtrain,gtrain:s002582,4,chicken-leg,nv3d,nv3d_id-71-chicken-leg-40g_poly,38.095,20-50 mL,False,plate,matched,matched,1,0,0
+gtrain,gtrain:s002585,1,white rice,procedural_piece,procedural,31.151,20-50 mL,True,plate,matched,matched,1,0,0
+gtrain,gtrain:s002585,2,scrambled eggs,procedural_piece,procedural,106.951,>100 mL,False,plate,matched,matched,1,0,0
+gtrain,gtrain:s002585,3,chicken-wing,nv3d,nv3d_id-93-chicken-wing-22g_poly,20.952,20-50 mL,False,plate,matched,matched,1,0,0
+gtrain,gtrain:s002591,1,black beans,procedural_piece,procedural,291.382,>100 mL,True,plate,matched,matched,1,0,0
+gtrain,gtrain:s002591,2,sour cream,procedural_topping,procedural,9.036,5-20 mL,True,plate,matched,matched,1,0,0
+gtrain,gtrain:s002591,3,rib,nv3d,nv3d_id-59-rib-98g_poly,97.353,50-100 mL,True,plate,matched,matched,1,0,0
+gtrain,gtrain:s002591,4,french-fry,nv3d,nv3d_id-97-french-fry-6g_poly,7.5,5-20 mL,True,plate,matched,matched,1,0,0
+gtrain,gtrain:s002591,5,stack-of-tofu-4pc,nv3d,nv3d_id-105-stack-of-tofu-4pc-96g_poly,91.429,50-100 mL,True,plate,matched,matched,1,0,0
+gtrain,gtrain:s002594,1,couscous,procedural_piece,procedural,300.486,>100 mL,True,bowl,matched,matched,1,0,0
+gtrain,gtrain:s002594,2,curry sauce,procedural_topping,procedural,7.399,5-20 mL,True,bowl,no lifted points,no lifted points,0,0,0
+gtrain,gtrain:s002594,3,stack-of-tofu-4pc,nv3d,nv3d_id-105-stack-of-tofu-4pc-96g_poly,91.429,50-100 mL,True,bowl,matched,matched,1,0,0
+gtrain,gtrain:s002594,4,costco-shrimp-sushi-roll-2,nv3d,nv3d_id-40-costco-shrimp-sushi-roll-2-35g_poly,31.818,20-50 mL,True,bowl,matched,matched,1,0,0
+gtrain,gtrain:s002594,5,costco-shrimp-sushi-roll-2,nv3d,nv3d_id-40-costco-shrimp-sushi-roll-2-35g_poly,31.818,20-50 mL,True,bowl,matched,matched,1,0,0
+gtrain,gtrain:s002594,6,costco-california-sushi-roll-4,nv3d,nv3d_id-44-costco-california-sushi-roll-4-27g_poly,24.545,20-50 mL,True,bowl,matched,matched,1,0,0
+gtrain,gtrain:s002594,7,costco-california-sushi-roll-4,nv3d,nv3d_id-44-costco-california-sushi-roll-4-27g_poly,24.545,20-50 mL,True,bowl,matched,matched,1,0,0
+gtrain,gtrain:s002598,1,egg whites,procedural_piece,procedural,152.832,>100 mL,False,plate,matched,matched,1,0,0
+gtrain,gtrain:s002599,1,mashed potato,procedural_piece,procedural,108.176,>100 mL,True,plate,merged,matched,2,0,0
+gtrain,gtrain:s002599,2,corn,procedural_piece,procedural,276.026,>100 mL,True,plate,matched,matched,1,0,0
+gtrain,gtrain:s002599,3,gravy,procedural_topping,procedural,8.546,5-20 mL,True,plate,merged,matched,2,0,0
+gval,gval:s002036,1,meatloaf,nv3d,nv3d_id-30-meatloaf-338g_textured,422.5,>100 mL,False,plate,matched,matched,1,0,0
+gval,gval:s002036,2,chicken-wing,nv3d,nv3d_id-90-chicken-wing-33g_poly,31.429,20-50 mL,False,plate,matched,matched,1,0,0
+gval,gval:s002044,1,mashed potato,procedural_piece,procedural,337.586,>100 mL,False,plate,matched,matched,1,0,0
+gval,gval:s002049,1,lentil stew,procedural_piece,procedural,247.873,>100 mL,True,plate,merged,matched,6,2,0
+gval,gval:s002049,2,spinach (raw),procedural_leaves,procedural,4.764,1-5 mL,True,plate,matched,matched,1,2,2
+gval,gval:s002049,3,chicken-wing,nv3d,nv3d_id-90-chicken-wing-33g_poly,31.429,20-50 mL,False,plate,merged,matched,6,2,0
+gval,gval:s002049,4,crispy-pork-rib,nv3d,nv3d_id-76-crispy-pork-rib-27g_poly,33.75,20-50 mL,True,plate,merged,matched,6,2,0
+gval,gval:s002049,5,crispy-pork-rib,nv3d,nv3d_id-76-crispy-pork-rib-27g_poly,33.75,20-50 mL,False,plate,merged,matched,6,2,0
+gval,gval:s002049,6,costco-salad-sushi-roll-2,nv3d,nv3d_id-41-costco-salad-sushi-roll-2-28g_poly,25.455,20-50 mL,True,plate,merged,matched,6,2,0
+gval,gval:s002049,7,costco-salad-sushi-roll-2,nv3d,nv3d_id-41-costco-salad-sushi-roll-2-28g_poly,25.455,20-50 mL,True,plate,merged,matched,6,2,0
+gval,gval:s002101,1,yogurt,procedural_piece,procedural,284.759,>100 mL,True,plate,merged,matched,2,0,0
+gval,gval:s002101,2,mashed potato,procedural_piece,procedural,87.475,50-100 mL,True,plate,matched,matched,1,0,0
+gval,gval:s002101,3,tomato sauce,procedural_topping,procedural,9.703,5-20 mL,True,plate,merged,matched,2,0,0
+gval,gval:s002101,4,melted cheese,procedural_topping,procedural,7.799,5-20 mL,True,plate,matched,matched,1,0,0
+gval,gval:s002101,5,meatloaf,nv3d,nv3d_id-30-meatloaf-338g_textured,422.5,>100 mL,True,plate,merged,matched,2,0,0
+gval,gval:s002101,6,chicken-wing,nv3d,nv3d_id-91-chicken-wing-33g_poly,31.429,20-50 mL,True,plate,merged,matched,2,0,0
+gval,gval:s002132,1,white rice,procedural_piece,procedural,65.384,50-100 mL,True,bowl,matched,matched,1,0,0
+gval,gval:s002132,2,black beans,procedural_piece,procedural,101.733,>100 mL,True,bowl,matched,matched,1,0,0
+gval,gval:s002441,1,brown rice,procedural_piece,procedural,334.699,>100 mL,False,bowl,matched,matched,1,2,0
+gval,gval:s002441,2,mixed greens,procedural_leaves,procedural,5.396,5-20 mL,False,bowl,matched,matched,1,2,2
+gval,gval:s002445,1,brown rice,procedural_piece,procedural,325.748,>100 mL,True,bowl,merged,matched,3,0,0
+gval,gval:s002445,2,couscous,procedural_piece,procedural,135.202,>100 mL,True,bowl,merged,matched,3,0,0
+gval,gval:s002445,3,gravy,procedural_topping,procedural,8.591,5-20 mL,True,bowl,merged,matched,3,0,0
+gval,gval:s002445,4,chicken-sandwich,nv3d,nv3d_id-56-chicken-sandwich-456g_poly,434.286,>100 mL,True,bowl,matched,matched,1,0,0
+v3train,v3train:s000003,1,chicken curry,procedural_piece,procedural,122.339,>100 mL,True,plate,merged,matched,2,0,0
+v3train,v3train:s000003,2,pesto,procedural_topping,procedural,7.158,5-20 mL,True,plate,merged,matched,2,0,0
+v3train,v3train:s000003,3,meatloaf,nv3d,nv3d_id-53-meatloaf-345g_poly,431.25,>100 mL,False,plate,matched,matched,1,0,0
+v3train,v3train:s000003,4,chicken-wing,nv3d,nv3d_id-92-chicken-wing-34g_poly,32.381,20-50 mL,False,plate,matched,matched,1,0,0
+v3train,v3train:s000006,1,hummus,procedural_piece,procedural,12.114,5-20 mL,True,plate,matched,matched,1,0,0
+v3train,v3train:s000006,2,couscous,procedural_piece,procedural,40.244,20-50 mL,False,plate,matched,matched,1,0,0
+v3train,v3train:s000006,3,cucumber-piece,nv3d,nv3d_id-20-cucumber-piece-46g_textured,57.5,50-100 mL,True,plate,matched,matched,1,0,0
+v3train,v3train:s000006,4,cucumber-piece,nv3d,nv3d_id-20-cucumber-piece-46g_textured,57.5,50-100 mL,True,plate,merged,matched,3,0,0
+v3train,v3train:s000006,5,toast-with-strawberry-jam,nv3d,nv3d_id-58-toast-with-strawberry-jam-66g_poly,110.0,>100 mL,True,plate,merged,matched,3,0,0
+v3train,v3train:s000006,6,toast-with-strawberry-jam,nv3d,nv3d_id-58-toast-with-strawberry-jam-66g_poly,110.0,>100 mL,True,plate,merged,matched,3,0,0
+v3train,v3train:s000013,1,toast-with-strawberry-jam,nv3d,nv3d_id-58-toast-with-strawberry-jam-66g_poly,110.0,>100 mL,True,plate,matched,matched,1,0,0
+v3train,v3train:s000013,2,toast-with-strawberry-jam,nv3d,nv3d_id-58-toast-with-strawberry-jam-66g_poly,110.0,>100 mL,True,plate,matched,matched,1,0,0
+v3train,v3train:s000015,1,ramen,procedural_piece,procedural,173.635,>100 mL,True,bowl,matched,matched,1,0,0
+v3train,v3train:s000015,2,rib,nv3d,nv3d_id-60-rib-101g_poly,17.399,5-20 mL,False,bowl,matched,matched,1,0,0
+v3train,v3train:s000015,3,steak-piece,nv3d,nv3d_id-102-steak-piece-13g_poly,16.25,5-20 mL,True,bowl,matched,matched,1,0,0
+v3train,v3train:s000016,1,egg whites,procedural_piece,procedural,22.137,20-50 mL,True,plate,matched,matched,1,0,0
+v3train,v3train:s000016,2,yogurt,procedural_piece,procedural,30.713,20-50 mL,False,plate,matched,matched,1,0,0
+v3train,v3train:s000016,3,white rice,procedural_piece,procedural,68.956,50-100 mL,True,plate,matched,matched,1,0,0
+v3train,v3train:s000016,4,pesto,procedural_topping,procedural,4.751,1-5 mL,True,plate,matched,matched,1,0,0
+v3train,v3train:s000016,5,meatloaf,nv3d,nv3d_id-54-meatloaf-171g_poly,213.75,>100 mL,True,plate,matched,matched,1,0,0
+v3train,v3train:s000016,6,corn,nv3d,nv3d_id-96-corn-81g_poly,108.0,>100 mL,True,plate,matched,matched,1,0,0
+v3train,v3train:s000016,7,corn,nv3d,nv3d_id-99-corn-60g_poly,80.0,50-100 mL,True,plate,matched,matched,1,0,0
+v3train,v3train:s000019,1,brown rice,procedural_piece,procedural,37.678,20-50 mL,True,bowl,matched,matched,1,1,1
+v3train,v3train:s000019,2,black beans,procedural_piece,procedural,159.071,>100 mL,True,bowl,matched,matched,1,1,0
+v3train,v3train:s000019,3,corn,procedural_piece,procedural,100.969,>100 mL,True,bowl,matched,matched,1,1,0
+v3train,v3train:s000024,1,egg whites,procedural_piece,procedural,122.047,>100 mL,False,plate,matched,matched,1,0,0
+v3train,v3train:s000024,2,cucumber-piece,nv3d,nv3d_id-20-cucumber-piece-46g_textured,57.5,50-100 mL,True,plate,matched,matched,1,0,0
+v3train,v3train:s000024,3,cucumber-piece,nv3d,nv3d_id-20-cucumber-piece-46g_textured,57.5,50-100 mL,True,plate,matched,matched,1,0,0
+v3train,v3train:s000030,1,dal,procedural_piece,procedural,168.915,>100 mL,False,bowl,merged,matched,2,0,0
+v3train,v3train:s000030,2,sour cream,procedural_topping,procedural,5.744,5-20 mL,True,bowl,merged,matched,2,0,0
+v3train,v3train:s000033,1,lettuce,procedural_leaves,procedural,4.6,1-5 mL,False,plate,matched,matched,1,0,0
+v3train,v3train:s000033,2,lasagna,nv3d,nv3d_id-62-lasagna-390g_poly,194.223,>100 mL,False,plate,matched,matched,1,0,0
+v3train,v3train:s000033,3,toast-with-strawberry-jam,nv3d,nv3d_id-58-toast-with-strawberry-jam-66g_poly,110.0,>100 mL,True,plate,merged,matched,2,0,0
+v3train,v3train:s000033,4,toast-with-strawberry-jam,nv3d,nv3d_id-58-toast-with-strawberry-jam-66g_poly,110.0,>100 mL,True,plate,merged,matched,2,0,0
+v3train,v3train:s000041,1,toast-with-strawberry-jam,nv3d,nv3d_id-58-toast-with-strawberry-jam-66g_poly,110.0,>100 mL,True,bowl,matched,matched,1,0,0
+v3train,v3train:s000041,2,toast-with-strawberry-jam,nv3d,nv3d_id-58-toast-with-strawberry-jam-66g_poly,110.0,>100 mL,True,bowl,matched,matched,1,0,0
+v3train,v3train:s000044,1,mac and cheese,procedural_piece,procedural,7.444,5-20 mL,True,plate,matched,matched,1,1,1
+v3train,v3train:s000044,2,chicken curry,procedural_piece,procedural,19.323,5-20 mL,True,plate,matched,matched,1,1,0
+v3train,v3train:s000044,3,chicken-leg,nv3d,nv3d_id-72-chicken-leg-32g_poly,30.476,20-50 mL,True,plate,matched,matched,1,1,0
+v3train,v3train:s000044,4,costco-shrimp-sushi-roll-3,nv3d,nv3d_id-49-costco-shrimp-sushi-roll-3-33g_poly,30.0,20-50 mL,True,plate,matched,matched,1,1,0
+v3train,v3train:s000044,5,costco-shrimp-sushi-roll-3,nv3d,nv3d_id-49-costco-shrimp-sushi-roll-3-33g_poly,30.0,20-50 mL,True,plate,matched,matched,1,1,0
+v3train,v3train:s000052,1,scrambled eggs,procedural_piece,procedural,505.365,>100 mL,True,bowl,matched,matched,1,0,0
+v3train,v3train:s000052,2,toast-with-strawberry-jam,nv3d,nv3d_id-58-toast-with-strawberry-jam-66g_poly,110.0,>100 mL,True,bowl,matched,matched,1,0,0
+v3train,v3train:s000052,3,toast-with-strawberry-jam,nv3d,nv3d_id-58-toast-with-strawberry-jam-66g_poly,110.0,>100 mL,True,bowl,matched,matched,1,0,0
+v3train,v3train:s000065,1,mashed potato,procedural_piece,procedural,299.52,>100 mL,True,plate,merged,matched,2,0,0
+v3train,v3train:s000065,2,gravy,procedural_topping,procedural,8.151,5-20 mL,True,plate,merged,matched,2,0,0
+v3train,v3train:s000069,1,toast-with-strawberry-jam,nv3d,nv3d_id-58-toast-with-strawberry-jam-66g_poly,110.0,>100 mL,True,plate,matched,matched,1,0,0
+v3train,v3train:s000069,2,toast-with-strawberry-jam,nv3d,nv3d_id-58-toast-with-strawberry-jam-66g_poly,110.0,>100 mL,True,plate,matched,matched,1,0,0
+v3train,v3train:s000078,1,toast-with-strawberry-jam,nv3d,nv3d_id-58-toast-with-strawberry-jam-66g_poly,110.0,>100 mL,True,bowl,matched,matched,1,0,0
+v3train,v3train:s000078,2,toast-with-strawberry-jam,nv3d,nv3d_id-58-toast-with-strawberry-jam-66g_poly,110.0,>100 mL,True,bowl,matched,matched,1,0,0
+v3train,v3train:s000080,1,granola,procedural_piece,procedural,441.358,>100 mL,False,bowl,merged,matched,2,0,0
+v3train,v3train:s000080,2,mixed greens,procedural_leaves,procedural,5.313,5-20 mL,False,bowl,merged,matched,2,0,0
+v3train,v3train:s000081,1,pumpkin soup,procedural_piece,procedural,278.828,>100 mL,True,bowl,merged,matched,2,0,0
+v3train,v3train:s000081,2,dal,procedural_piece,procedural,33.732,20-50 mL,True,bowl,merged,matched,2,0,0
+v3train,v3train:s000081,3,melted cheese,procedural_topping,procedural,6.777,5-20 mL,True,bowl,merged,matched,2,0,0
+v3train,v3train:s000081,4,asian-pear,nv3d,nv3d_id-33-asian-pear-217g_textured,271.25,>100 mL,True,bowl,matched,matched,1,0,0
+v3train,v3train:s000081,5,crispy-pork-rib,nv3d,nv3d_id-74-crispy-pork-rib-36g_poly,45.0,20-50 mL,True,bowl,matched,matched,1,0,0
+v3train,v3train:s000081,6,crispy-pork-rib,nv3d,nv3d_id-74-crispy-pork-rib-36g_poly,45.0,20-50 mL,True,bowl,merged,matched,2,0,0
+v3train,v3train:s000081,7,costco-california-sushi-roll-3,nv3d,nv3d_id-43-costco-california-sushi-roll-3-28g_poly,25.455,20-50 mL,True,bowl,matched,matched,1,0,0
+v3train,v3train:s000081,8,costco-california-sushi-roll-3,nv3d,nv3d_id-43-costco-california-sushi-roll-3-28g_poly,25.455,20-50 mL,True,bowl,matched,matched,1,0,0
+v3train,v3train:s000089,1,chicken-wing,nv3d,nv3d_id-94-chicken-wing-27g_poly,25.714,20-50 mL,True,bowl,merged,matched,3,0,0
+v3train,v3train:s000089,2,costco-shrimp-sushi-roll-2,nv3d,nv3d_id-40-costco-shrimp-sushi-roll-2-35g_poly,31.818,20-50 mL,True,bowl,matched,matched,1,0,0
+v3train,v3train:s000089,3,costco-shrimp-sushi-roll-2,nv3d,nv3d_id-40-costco-shrimp-sushi-roll-2-35g_poly,31.818,20-50 mL,True,bowl,merged,matched,3,0,0
+v3train,v3train:s000089,4,cucumber-piece,nv3d,nv3d_id-20-cucumber-piece-46g_textured,57.5,50-100 mL,True,bowl,matched,matched,1,0,0
+v3train,v3train:s000089,5,cucumber-piece,nv3d,nv3d_id-20-cucumber-piece-46g_textured,57.5,50-100 mL,True,bowl,merged,matched,3,0,0
+v3train,v3train:s000090,1,oatmeal,procedural_piece,procedural,378.244,>100 mL,False,bowl,matched,matched,1,0,0
+v3train,v3train:s000090,2,toast-with-strawberry-jam,nv3d,nv3d_id-58-toast-with-strawberry-jam-66g_poly,110.0,>100 mL,False,bowl,matched,matched,1,0,0
+v3train,v3train:s000090,3,toast-with-strawberry-jam,nv3d,nv3d_id-58-toast-with-strawberry-jam-66g_poly,110.0,>100 mL,False,bowl,matched,matched,1,0,0
+v3train,v3train:s000094,1,costco-california-sushi-roll-4,nv3d,nv3d_id-44-costco-california-sushi-roll-4-27g_poly,24.545,20-50 mL,True,plate,matched,matched,1,0,0
+v3train,v3train:s000094,2,costco-salad-sushi-roll-4,nv3d,nv3d_id-47-costco-salad-sushi-roll-4-30g_poly,27.273,20-50 mL,True,plate,matched,matched,1,0,0
+v3train,v3train:s000094,3,toast-with-strawberry-jam,nv3d,nv3d_id-58-toast-with-strawberry-jam-66g_poly,110.0,>100 mL,True,plate,matched,matched,1,0,0
+v3train,v3train:s000094,4,toast-with-strawberry-jam,nv3d,nv3d_id-58-toast-with-strawberry-jam-66g_poly,110.0,>100 mL,True,plate,matched,matched,1,0,0
+v3train,v3train:s000098,1,toast-with-strawberry-jam,nv3d,nv3d_id-58-toast-with-strawberry-jam-66g_poly,110.0,>100 mL,True,plate,matched,matched,1,0,0
+v3train,v3train:s000098,2,toast-with-strawberry-jam,nv3d,nv3d_id-58-toast-with-strawberry-jam-66g_poly,110.0,>100 mL,True,plate,matched,matched,1,0,0
+v3train,v3train:s000107,1,white rice,procedural_piece,procedural,259.143,>100 mL,False,plate,matched,matched,1,0,0
+v3train,v3train:s000111,1,white rice,procedural_piece,procedural,307.22,>100 mL,False,plate,matched,matched,1,0,0
+v3train,v3train:s000143,1,costco-salad-sushi-roll-3,nv3d,nv3d_id-46-costco-salad-sushi-roll-3-29g_poly,26.364,20-50 mL,True,plate,merged,matched,5,0,0
+v3train,v3train:s000143,2,costco-salad-sushi-roll-3,nv3d,nv3d_id-46-costco-salad-sushi-roll-3-29g_poly,26.364,20-50 mL,True,plate,merged,matched,5,0,0
+v3train,v3train:s000143,3,costco-salad-sushi-roll-6,nv3d,nv3d_id-50-costco-salad-sushi-roll-6-31g_poly,28.182,20-50 mL,True,plate,merged,matched,2,0,0
+v3train,v3train:s000143,4,costco-salad-sushi-roll-6,nv3d,nv3d_id-50-costco-salad-sushi-roll-6-31g_poly,28.182,20-50 mL,True,plate,merged,matched,5,0,0
+v3train,v3train:s000143,5,cucumber-piece,nv3d,nv3d_id-20-cucumber-piece-46g_textured,57.5,50-100 mL,True,plate,matched,matched,1,0,0
+v3train,v3train:s000143,6,cucumber-piece,nv3d,nv3d_id-20-cucumber-piece-46g_textured,57.5,50-100 mL,True,plate,merged,matched,2,0,0
+v3train,v3train:s000143,7,toast-with-strawberry-jam,nv3d,nv3d_id-58-toast-with-strawberry-jam-66g_poly,110.0,>100 mL,True,plate,merged,matched,5,0,0
+v3train,v3train:s000143,8,toast-with-strawberry-jam,nv3d,nv3d_id-58-toast-with-strawberry-jam-66g_poly,110.0,>100 mL,True,plate,merged,matched,5,0,0
+v3train,v3train:s000146,1,toast-with-strawberry-jam,nv3d,nv3d_id-58-toast-with-strawberry-jam-66g_poly,110.0,>100 mL,True,plate,matched,matched,1,0,0
+v3train,v3train:s000146,2,toast-with-strawberry-jam,nv3d,nv3d_id-58-toast-with-strawberry-jam-66g_poly,110.0,>100 mL,True,plate,matched,matched,1,0,0
+v3train,v3train:s000153,1,chicken-wing,nv3d,nv3d_id-94-chicken-wing-27g_poly,25.714,20-50 mL,True,plate,merged,matched,4,0,0
+v3train,v3train:s000153,2,crispy-pork-rib,nv3d,nv3d_id-75-crispy-pork-rib-27g_poly,33.75,20-50 mL,True,plate,merged,matched,4,0,0
+v3train,v3train:s000153,3,toast-with-strawberry-jam,nv3d,nv3d_id-58-toast-with-strawberry-jam-66g_poly,110.0,>100 mL,True,plate,merged,matched,4,0,0
+v3train,v3train:s000153,4,toast-with-strawberry-jam,nv3d,nv3d_id-58-toast-with-strawberry-jam-66g_poly,110.0,>100 mL,True,plate,merged,matched,4,0,0
+v3train,v3train:s000178,1,white rice,procedural_piece,procedural,578.866,>100 mL,False,plate,merged,matched,2,1,0
+v3train,v3train:s000178,2,lettuce,procedural_leaves,procedural,8.118,5-20 mL,False,plate,merged,matched,2,1,0
+v3train,v3train:s000188,1,pumpkin soup,procedural_piece,procedural,285.529,>100 mL,True,bowl,matched,matched,1,0,0
+v3train,v3train:s000188,2,curry sauce,procedural_topping,procedural,9.822,5-20 mL,True,bowl,merged,dropped,3,0,0
+v3train,v3train:s000188,3,kale,procedural_leaves,procedural,5.827,5-20 mL,False,bowl,merged,matched,3,0,0
+v3train,v3train:s000188,4,nature-valley-granola-bar,nv3d,nv3d_id-9-nature-valley-granola-bar-13g_textured,28.889,20-50 mL,True,bowl,merged,matched,3,0,0
+v3train,v3train:s000188,5,meatball,nv3d,nv3d_id-63-meatball-37g_poly,46.25,20-50 mL,True,bowl,matched,matched,1,0,0
+v3train,v3train:s000188,6,meatball,nv3d,nv3d_id-63-meatball-37g_poly,46.25,20-50 mL,True,bowl,matched,matched,1,0,0
+v3train,v3train:s000190,1,toast-with-strawberry-jam,nv3d,nv3d_id-58-toast-with-strawberry-jam-66g_poly,78.383,50-100 mL,True,bowl,merged,merged,2,0,0
+v3train,v3train:s000190,2,toast-with-strawberry-jam,nv3d,nv3d_id-58-toast-with-strawberry-jam-66g_poly,78.383,50-100 mL,True,bowl,merged,merged,2,0,0
+v3train,v3train:s000191,1,baked beans,procedural_piece,procedural,124.64,>100 mL,True,plate,merged,matched,3,0,0
+v3train,v3train:s000191,2,mac and cheese,procedural_piece,procedural,70.96,50-100 mL,True,plate,merged,matched,3,0,0
+v3train,v3train:s000191,3,chocolate-granola-bar,nv3d,nv3d_id-104-chocolate-granola-bar-35g_poly,77.778,50-100 mL,True,plate,merged,matched,3,0,0
+v3train,v3train:s000191,4,chicken-wing,nv3d,nv3d_id-93-chicken-wing-22g_poly,20.952,20-50 mL,True,plate,matched,matched,1,0,0
+v3train,v3train:s000191,5,stack-of-tofu-4pc,nv3d,nv3d_id-105-stack-of-tofu-4pc-96g_poly,91.429,50-100 mL,False,plate,matched,matched,1,0,0
+v3train,v3train:s000193,1,penne in tomato sauce,procedural_piece,procedural,104.409,>100 mL,True,plate,matched,matched,1,1,0
+v3train,v3train:s000193,2,pesto,procedural_topping,procedural,15.343,5-20 mL,True,plate,matched,matched,1,1,0
+v3train,v3train:s000193,4,toast-with-strawberry-jam,nv3d,nv3d_id-58-toast-with-strawberry-jam-66g_poly,110.0,>100 mL,True,plate,merged,matched,2,1,0
+v3train,v3train:s000193,5,toast-with-strawberry-jam,nv3d,nv3d_id-58-toast-with-strawberry-jam-66g_poly,110.0,>100 mL,True,plate,merged,matched,2,1,0
+v3train,v3train:s000193,6,meatball,nv3d,nv3d_id-63-meatball-37g_poly,46.25,20-50 mL,True,plate,merged,merged,2,1,0
+v3train,v3train:s000193,7,meatball,nv3d,nv3d_id-63-meatball-37g_poly,46.25,20-50 mL,True,plate,merged,merged,2,1,0
+v3train,v3train:s000194,1,mashed potato,procedural_piece,procedural,284.756,>100 mL,False,plate,matched,matched,1,0,0
+v3train,v3train:s000194,2,cucumber-piece,nv3d,nv3d_id-20-cucumber-piece-46g_textured,57.5,50-100 mL,False,plate,matched,matched,1,0,0
+v3train,v3train:s000194,3,cucumber-piece,nv3d,nv3d_id-20-cucumber-piece-46g_textured,57.5,50-100 mL,True,plate,matched,matched,1,0,0
+v3train,v3train:s000202,1,egg whites,procedural_piece,procedural,457.037,>100 mL,False,plate,matched,matched,1,0,0
+v3train,v3train:s000208,1,mac and cheese,procedural_piece,procedural,168.618,>100 mL,False,plate,matched,matched,1,0,0
+v3train,v3train:s000211,1,polenta,procedural_piece,procedural,175.992,>100 mL,True,plate,matched,matched,1,0,0
+v3train,v3train:s000211,2,melted cheese,procedural_topping,procedural,8.492,5-20 mL,True,plate,matched,matched,1,0,0
+v3train,v3train:s000211,3,cucumber-piece,nv3d,nv3d_id-20-cucumber-piece-46g_textured,57.5,50-100 mL,True,plate,matched,matched,1,0,0
+v3train,v3train:s000211,4,cucumber-piece,nv3d,nv3d_id-20-cucumber-piece-46g_textured,57.5,50-100 mL,True,plate,matched,matched,1,0,0
+v3train,v3train:s000211,5,costco-shrimp-sushi-roll-3,nv3d,nv3d_id-49-costco-shrimp-sushi-roll-3-33g_poly,30.0,20-50 mL,False,plate,matched,matched,1,0,0
+v3train,v3train:s000211,6,costco-shrimp-sushi-roll-2,nv3d,nv3d_id-40-costco-shrimp-sushi-roll-2-35g_poly,31.818,20-50 mL,True,plate,matched,matched,1,0,0
+v3train,v3train:s000211,7,costco-shrimp-sushi-roll-3,nv3d,nv3d_id-49-costco-shrimp-sushi-roll-3-33g_poly,30.0,20-50 mL,True,plate,matched,matched,1,0,0
+v3train,v3train:s000211,8,costco-shrimp-sushi-roll-2,nv3d,nv3d_id-40-costco-shrimp-sushi-roll-2-35g_poly,31.818,20-50 mL,True,plate,matched,matched,1,0,0
+v3train,v3train:s000218,1,congee,procedural_piece,procedural,234.548,>100 mL,True,bowl,merged,matched,3,0,0
+v3train,v3train:s000218,2,stack-of-tofu-4pc,nv3d,nv3d_id-105-stack-of-tofu-4pc-96g_poly,91.429,50-100 mL,True,bowl,merged,matched,3,0,0
+v3train,v3train:s000218,3,stack-of-tofu-4pc,nv3d,nv3d_id-105-stack-of-tofu-4pc-96g_poly,91.429,50-100 mL,True,bowl,merged,matched,3,0,0
+v3train,v3train:s000222,1,lamb-shank,nv3d,nv3d_id-86-lamb-shank-226g_poly,107.875,>100 mL,True,plate,matched,matched,1,0,0
+v3train,v3train:s000222,2,shrimp-salad-roll,nv3d,nv3d_id-64-shrimp-salad-roll-131g_poly,70.762,50-100 mL,False,plate,matched,matched,1,0,0
+v3train,v3train:s000222,3,toast-with-strawberry-jam,nv3d,nv3d_id-58-toast-with-strawberry-jam-66g_poly,110.0,>100 mL,True,plate,matched,matched,1,0,0
+v3train,v3train:s000222,4,toast-with-strawberry-jam,nv3d,nv3d_id-58-toast-with-strawberry-jam-66g_poly,110.0,>100 mL,True,plate,matched,matched,1,0,0
+v3train,v3train:s000224,1,refried beans,procedural_piece,procedural,50.497,50-100 mL,True,plate,matched,matched,1,0,0
+v3train,v3train:s000224,2,lentil stew,procedural_piece,procedural,23.518,20-50 mL,False,plate,matched,matched,1,0,0
+v3train,v3train:s000224,3,pesto,procedural_topping,procedural,7.083,5-20 mL,True,plate,matched,matched,1,0,0
+v3train,v3train:s000224,4,chicken-leg,nv3d,nv3d_id-26-chicken-leg-133g_textured,126.667,>100 mL,True,plate,matched,matched,1,0,0
+v3train,v3train:s000235,1,spaghetti,procedural_piece,procedural,182.223,>100 mL,False,plate,matched,matched,1,0,0
+v3train,v3train:s000235,2,cucumber-piece,nv3d,nv3d_id-20-cucumber-piece-46g_textured,57.5,50-100 mL,True,plate,merged,matched,2,0,0
+v3train,v3train:s000235,3,cucumber-piece,nv3d,nv3d_id-20-cucumber-piece-46g_textured,57.5,50-100 mL,True,plate,merged,matched,2,0,0
+v3val,v3val:s000240,1,hummus,procedural_piece,procedural,77.34,50-100 mL,False,plate,matched,matched,1,2,0
+v3val,v3val:s000240,2,couscous,procedural_piece,procedural,85.248,50-100 mL,False,plate,matched,matched,1,2,0
+v3val,v3val:s000240,4,cucumber-piece,nv3d,nv3d_id-19-cucumber-piece-10g_textured,12.5,5-20 mL,True,plate,merged,merged,2,2,0
+v3val,v3val:s000240,5,cucumber-piece,nv3d,nv3d_id-19-cucumber-piece-10g_textured,12.5,5-20 mL,True,plate,merged,merged,2,2,0
+v3val,v3val:s000241,1,white rice,procedural_piece,procedural,178.31,>100 mL,True,plate,merged,matched,2,0,0
+v3val,v3val:s000241,2,dal,procedural_piece,procedural,152.359,>100 mL,True,plate,merged,matched,2,0,0
+v3val,v3val:s000242,1,green curry,procedural_piece,procedural,477.104,>100 mL,True,bowl,matched,matched,1,0,0
+v3val,v3val:s000242,2,white rice,procedural_piece,procedural,63.866,50-100 mL,True,bowl,matched,matched,1,0,0
+v3val,v3val:s000243,1,scrambled eggs,procedural_piece,procedural,234.488,>100 mL,False,plate,matched,matched,1,0,0
+v3val,v3val:s000244,1,meatloaf,nv3d,nv3d_id-30-meatloaf-338g_textured,422.5,>100 mL,True,plate,matched,matched,1,0,0
+v3val,v3val:s000244,2,crispy-pork-rib,nv3d,nv3d_id-76-crispy-pork-rib-27g_poly,33.75,20-50 mL,True,plate,merged,merged,2,0,0
+v3val,v3val:s000244,3,crispy-pork-rib,nv3d,nv3d_id-76-crispy-pork-rib-27g_poly,33.75,20-50 mL,True,plate,merged,merged,2,0,0
+v3val,v3val:s000244,4,cucumber-piece,nv3d,nv3d_id-19-cucumber-piece-10g_textured,12.5,5-20 mL,False,plate,matched,matched,1,0,0
+v3val,v3val:s000244,5,cucumber-piece,nv3d,nv3d_id-19-cucumber-piece-10g_textured,12.5,5-20 mL,True,plate,matched,matched,1,0,0
+v3val,v3val:s000245,1,yogurt,procedural_piece,procedural,319.29,>100 mL,False,bowl,matched,matched,1,0,0
+v3val,v3val:s000246,1,dal,procedural_piece,procedural,142.037,>100 mL,True,bowl,merged,matched,2,0,0
+v3val,v3val:s000246,2,sour cream,procedural_topping,procedural,11.247,5-20 mL,True,bowl,merged,matched,2,0,0
+v3val,v3val:s000247,1,brown rice,procedural_piece,procedural,404.969,>100 mL,False,plate,matched,matched,1,0,0
+v3val,v3val:s000247,2,mixed greens,procedural_leaves,procedural,9.519,5-20 mL,False,plate,matched,matched,1,0,0
+v3val,v3val:s000248,1,dal,procedural_piece,procedural,408.673,>100 mL,False,bowl,matched,matched,1,0,0
+v3val,v3val:s000249,1,cereal with milk,procedural_piece,procedural,330.549,>100 mL,False,bowl,matched,matched,1,0,0
+v3val,v3val:s000250,1,mashed potato,procedural_piece,procedural,79.618,50-100 mL,True,plate,matched,matched,1,0,0
+v3val,v3val:s000250,2,chicken-sandwich,nv3d,nv3d_id-56-chicken-sandwich-456g_poly,434.286,>100 mL,True,plate,matched,matched,1,0,0
+v3val,v3val:s000250,3,meatloaf,nv3d,nv3d_id-30-meatloaf-338g_textured,422.5,>100 mL,False,plate,matched,matched,1,0,0
+v3val,v3val:s000250,4,half-bread-loaf,nv3d,nv3d_id-22-half-bread-loaf-51g_textured,63.75,50-100 mL,True,plate,matched,matched,1,0,0
+v3val,v3val:s000251,1,chili,procedural_piece,procedural,228.461,>100 mL,False,bowl,matched,matched,1,0,0
+v3val,v3val:s000252,1,white rice,procedural_piece,procedural,183.545,>100 mL,False,bowl,matched,matched,1,0,0
+v3val,v3val:s000253,1,green curry,procedural_piece,procedural,96.255,50-100 mL,True,bowl,matched,matched,1,0,0
+v3val,v3val:s000253,2,white rice,procedural_piece,procedural,597.271,>100 mL,True,bowl,matched,matched,1,0,0
+v3val,v3val:s000254,1,risotto,procedural_piece,procedural,141.832,>100 mL,False,plate,matched,matched,1,0,0
+v3val,v3val:s000255,1,hummus,procedural_piece,procedural,15.298,5-20 mL,False,plate,matched,matched,1,1,0
+v3val,v3val:s000255,2,couscous,procedural_piece,procedural,29.386,20-50 mL,False,plate,matched,matched,1,1,0
+v3val,v3val:s000255,3,mixed greens,procedural_leaves,procedural,8.86,5-20 mL,False,plate,matched,matched,1,1,1
+v3val,v3val:s000256,1,white rice,procedural_piece,procedural,181.628,>100 mL,True,bowl,matched,matched,1,1,0
+v3val,v3val:s000256,2,black beans,procedural_piece,procedural,143.852,>100 mL,True,bowl,matched,matched,1,1,0
+v3val,v3val:s000256,3,corn,procedural_piece,procedural,70.977,50-100 mL,True,bowl,matched,matched,1,1,1
+v3val,v3val:s000257,1,yogurt,procedural_piece,procedural,138.664,>100 mL,True,bowl,matched,matched,1,1,1
+v3val,v3val:s000257,2,chili,procedural_piece,procedural,171.17,>100 mL,True,bowl,merged,matched,3,1,0
+v3val,v3val:s000257,3,chicken-wing,nv3d,nv3d_id-91-chicken-wing-33g_poly,31.429,20-50 mL,False,bowl,merged,matched,3,1,0
+v3val,v3val:s000257,4,half-bread-loaf,nv3d,nv3d_id-22-half-bread-loaf-51g_textured,63.75,50-100 mL,True,bowl,merged,matched,3,1,0
+v3val,v3val:s000257,5,half-bread-loaf,nv3d,nv3d_id-22-half-bread-loaf-51g_textured,63.75,50-100 mL,False,bowl,matched,matched,1,1,0
+v3val,v3val:s000258,1,brown rice,procedural_piece,procedural,99.291,50-100 mL,True,bowl,matched,matched,1,0,0
+v3val,v3val:s000258,2,corn,procedural_piece,procedural,175.069,>100 mL,True,bowl,matched,matched,1,0,0
+v3val,v3val:s000258,3,guacamole,procedural_topping,procedural,4.822,1-5 mL,True,bowl,matched,matched,1,0,0
+v3val,v3val:s000259,1,mac and cheese,procedural_piece,procedural,213.267,>100 mL,False,plate,matched,matched,1,0,0
+v3val,v3val:s000260,1,refried beans,procedural_piece,procedural,71.636,50-100 mL,True,bowl,merged,matched,2,0,0
+v3val,v3val:s000260,2,green curry,procedural_piece,procedural,48.383,20-50 mL,True,bowl,no lifted points,dropped,0,0,0
+v3val,v3val:s000260,3,baked beans,procedural_piece,procedural,99.905,50-100 mL,True,bowl,matched,matched,1,0,0
+v3val,v3val:s000260,4,spinach (raw),procedural_leaves,procedural,6.576,5-20 mL,False,bowl,matched,matched,1,0,0
+v3val,v3val:s000260,5,chicken-wing,nv3d,nv3d_id-91-chicken-wing-33g_poly,31.429,20-50 mL,True,bowl,merged,matched,3,0,0
+v3val,v3val:s000260,6,half-bread-loaf,nv3d,nv3d_id-22-half-bread-loaf-51g_textured,63.75,50-100 mL,True,bowl,matched,matched,1,0,0
+v3val,v3val:s000260,7,crispy-pork-rib,nv3d,nv3d_id-76-crispy-pork-rib-27g_poly,33.75,20-50 mL,False,bowl,matched,matched,1,0,0
+v3val,v3val:s000260,8,crispy-pork-rib,nv3d,nv3d_id-76-crispy-pork-rib-27g_poly,33.75,20-50 mL,True,bowl,merged,matched,2,0,0
+v3val,v3val:s000260,9,costco-salad-sushi-roll-2,nv3d,nv3d_id-41-costco-salad-sushi-roll-2-28g_poly,25.455,20-50 mL,True,bowl,merged,matched,3,0,0
+v3val,v3val:s000260,10,costco-salad-sushi-roll-2,nv3d,nv3d_id-41-costco-salad-sushi-roll-2-28g_poly,25.455,20-50 mL,True,bowl,merged,matched,3,0,0
+v3val,v3val:s000261,1,white rice,procedural_piece,procedural,511.882,>100 mL,False,plate,matched,matched,1,0,0
+v3val,v3val:s000262,1,green curry,procedural_piece,procedural,68.068,50-100 mL,True,plate,merged,matched,2,1,0
+v3val,v3val:s000262,2,chili,procedural_piece,procedural,39.623,20-50 mL,True,plate,merged,matched,2,1,0
+v3val,v3val:s000262,3,penne in tomato sauce,procedural_piece,procedural,102.46,>100 mL,True,plate,merged,matched,2,1,0
+v3val,v3val:s000262,4,melted cheese,procedural_topping,procedural,6.064,5-20 mL,True,plate,merged,matched,2,1,1
+v3val,v3val:s000262,5,chicken-wing,nv3d,nv3d_id-91-chicken-wing-33g_poly,31.429,20-50 mL,True,plate,matched,matched,1,1,0
+v3val,v3val:s000262,6,half-bread-loaf,nv3d,nv3d_id-22-half-bread-loaf-51g_textured,63.75,50-100 mL,True,plate,matched,matched,1,1,0
+v3val,v3val:s000263,1,scrambled eggs,procedural_piece,procedural,5.461,5-20 mL,True,plate,matched,matched,1,0,0
+v3val,v3val:s000263,2,corn,procedural_piece,procedural,199.528,>100 mL,False,plate,merged,matched,2,0,0
+v3val,v3val:s000263,3,lettuce,procedural_leaves,procedural,3.927,1-5 mL,False,plate,merged,matched,2,0,0
+v3val,v3val:s000263,4,meatloaf,nv3d,nv3d_id-30-meatloaf-338g_textured,422.5,>100 mL,False,plate,matched,matched,1,0,0
+v3val,v3val:s000264,1,meatloaf,nv3d,nv3d_id-30-meatloaf-338g_textured,422.5,>100 mL,False,plate,matched,matched,1,0,0
+v3val,v3val:s000264,2,costco-salad-sushi-roll-2,nv3d,nv3d_id-41-costco-salad-sushi-roll-2-28g_poly,25.455,20-50 mL,True,plate,merged,merged,2,0,0
+v3val,v3val:s000264,3,costco-salad-sushi-roll-2,nv3d,nv3d_id-41-costco-salad-sushi-roll-2-28g_poly,25.455,20-50 mL,True,plate,merged,merged,2,0,0
+v3val,v3val:s000265,1,meatloaf,nv3d,nv3d_id-30-meatloaf-338g_textured,422.5,>100 mL,True,plate,matched,matched,1,2,1
+v3val,v3val:s000265,2,crispy-pork-rib,nv3d,nv3d_id-76-crispy-pork-rib-27g_poly,33.75,20-50 mL,True,plate,merged,merged,2,2,0
+v3val,v3val:s000265,3,crispy-pork-rib,nv3d,nv3d_id-76-crispy-pork-rib-27g_poly,33.75,20-50 mL,True,plate,merged,merged,2,2,0
+v3val,v3val:s000266,1,half-bread-loaf,nv3d,nv3d_id-22-half-bread-loaf-51g_textured,63.75,50-100 mL,True,bowl,merged,matched,3,0,0
+v3val,v3val:s000266,2,crispy-pork-rib,nv3d,nv3d_id-76-crispy-pork-rib-27g_poly,33.75,20-50 mL,True,bowl,merged,merged,3,0,0
+v3val,v3val:s000266,3,crispy-pork-rib,nv3d,nv3d_id-76-crispy-pork-rib-27g_poly,33.75,20-50 mL,True,bowl,merged,merged,3,0,0
+v3val,v3val:s000267,1,baked beans,procedural_piece,procedural,132.124,>100 mL,False,plate,matched,matched,1,0,0
+v3val,v3val:s000268,1,corn,procedural_piece,procedural,31.153,20-50 mL,False,plate,merged,matched,2,0,0
+v3val,v3val:s000268,2,hummus,procedural_piece,procedural,34.365,20-50 mL,False,plate,matched,matched,1,0,0
+v3val,v3val:s000268,3,kale,procedural_leaves,procedural,6.485,5-20 mL,False,plate,merged,matched,2,0,0
+v3val,v3val:s000268,4,chicken-wing,nv3d,nv3d_id-90-chicken-wing-33g_poly,31.429,20-50 mL,False,plate,matched,matched,1,0,0
+v3val,v3val:s000269,1,mixed greens,procedural_leaves,procedural,6.658,5-20 mL,True,plate,matched,matched,1,2,2
+v3val,v3val:s000269,2,lettuce,procedural_leaves,procedural,5.269,5-20 mL,True,plate,matched,matched,1,2,0
