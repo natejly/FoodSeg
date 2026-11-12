@@ -328,3 +328,76 @@ Median APE %, (signed bias), CI of the change vs default; bound = GT-pose F at t
 Refine acceptance (fresh 5 mm + drift): NV 88 -> 94 %, MF 94 -> 99 %; clean and 5 mm no-drift: 0 % both. Pose error fresh 5 mm + drift (NV / MF, horizontal med / p90 mm): 2.54 / 4.80 -> 2.29 / 3.66 and 2.57 / 3.78 -> 1.81 / 2.80; vertical p90 0.72 -> 0.31 and 0.46 -> 0.29; breathing +1.32 / +1.91 -> -0.56 / +0.24. 2 mm sets: pose error and acceptance unchanged (sigma_hat 2.0 mm, rho 1). Refine time per scan median 17-25 s (cluster, shared nodes), 5 mm sets +~10 %.
 Remaining gap: new is within 0.4 pp of the GT-pose bound at 5 mm (CIs include 0); what is left is the horizontal pose error (1.8-2.3 mm vs 0.7-1.5 mm at 2 mm), noise limited, plus the carve's own +4 to +5 % bias at 5 mm that GT poses share (the bound is not a floor on the median).
 Decision rule: noisy + drift improves with CI excluding 0 on NV test 41, NV 99, MF 125 (fresh); MF held-out 63 (fresh and verifier re-render) has a CI including 0 (upper +0.94 / +1.07) although the point estimate improves by 3.8 / 1.5 pp; no 2 mm row worse (max +0.0). Default left OFF pending the decision.
+
+## Frame anchoring (real-scan finding), 2026-11-11
+
+Trigger: first real-scan run of `noise_adapt` (`results/nv3d/e2e/REAL_NOISE_ADAPT.md`): on `20261017_212836_scan` (sigma_hat 4.54 mm, rho 1.62) the refined poses made the carve's own noise estimate 12.9 mm (outside its 0.3-12 mm window, carving switched itself off) and the support-plane fit fell back to the gravity plane (3.3 deg tilt), although the refinement's held-out checks passed. Scan 213105 (rho 1.18) looked normal.
+
+### Root cause: H1 (gauge), measured
+The solve is free in one global rigid transform: every residual is relative (view-to-view point-to-plane, silhouettes, smoothness between consecutive frames); the only absolute terms are the weak per-frame prior (3 cm / 3 deg) and a horizontal prior. The ARKit world frame (gravity = +Y) is therefore not preserved. Measured by fitting one rigid transform F (chordal mean of R_new R_old^T, translation from the camera-centre means) to all frames (292 / 207) of the pre-fix output (diagnostics: `/Users/natejly/.claude/jobs/d83f7522/tmp/gauge/analyze.py`):
+
+| scan, arm | total move med / max mm | global rigid F: rotation (of it off gravity), shift | per-view residual after F^-1: move med / max mm, rot max | plane-fit tilt vs gravity | gravity fallback | carve sigma, carve |
+|---|---|---|---|---|---|---|
+| 212836 raw ARKit | - | - | - | 0.82 deg | no | 5.44 mm, used |
+| 212836 default refinement | 9.3 / 14.8 | 1.89 deg (1.43), 10.5 mm | 6.1 / 12.7, 1.92 deg | 1.43 deg | no | 2.31 mm, used |
+| 212836 default, F^-1 applied | | | | 0.19 deg | no | 2.30 mm, used |
+| 212836 noise-adaptive | 18.2 / 27.5 | 4.19 deg (3.34), 23.6 mm | 6.1 / 12.7, 2.08 deg | 3.34 deg | yes | 12.92 mm, off |
+| 212836 adaptive, F^-1 applied | | | | 0.19 deg | no | 2.41 mm, used |
+| 213105 raw | - | - | - | 0.35 deg | no | 4.39 mm, used |
+| 213105 default | 7.8 / 12.0 | 1.05 deg (1.02), 5.7 mm | 4.5 / 10.0, 1.89 deg | 1.28 deg | no | 4.50 mm, used |
+| 213105 adaptive | 10.5 / 14.1 | 1.52 deg (1.42), 8.1 mm | 4.5 / 10.2, 1.85 deg | 1.67 deg | no | 4.46 mm, used |
+| 213105 either, F^-1 applied | | | | 0.29 deg | no | 4.47-4.49 mm, used |
+
+- The per-view (relative) part of the adaptive solution (6.1 / 12.7 mm, 2.1 deg on 212836; 4.5 / 10.2 on 213105) is the same size as the default solution's; the extra "move" of the adaptive arm is almost all the global rigid part (212836: 4.2 deg / 24 mm vs 1.9 deg / 10 mm; both arms carry a global part, the adaptive one more, enough to cross the 2 deg limit of the plane fit). Removing only that part restores the plane tilt (0.19 deg), the carve sigma (2.41 mm, the default arm's 2.30) and the carve. Mask silhouette violation (0.028 vs raw 0.060) and food depth residual (2.35 mm vs 4.71 raw) are identical with and without F, as relative measures must be.
+- Why 12.9 mm: the carve predicts the per-pixel depth on the table from the (gravity-fallback) plane; the real table is 3.3 deg away from it, so the residual is geometric, not noise. The free plane fitted to the same cloud gives sigma 2.41 mm.
+- H2 (genuine mis-registration) and H3 (estimator or plane fit confused by the dish) are not supported: the relative geometry is consistent (per-view table scatter 2.35 mm, per-view offsets 0.96 mm vs 3.2 mm raw), and the same unchanged plane fit and sigma estimator give normal values once the frame is restored.
+- The default path has the same freedom, smaller; on 212836 its tilt (1.43 deg) is just under the 2 deg limit.
+- The simulation never showed it: simulated inputs carry a clean frame and the gate is rarely crossed (gravity fallback 1-2 % of scans before and after).
+
+### Fix
+`pipeline/foodscan/pose_refine.py:427` `_anchor(P, P0)`, called from `refine_arrays` (line ~529) when a refinement is accepted, for the default and the noise-adaptive path alike (`anchor=True` default; `anchor=False` reproduces the old behaviour): fit the world-frame rigid F with F P0_i ~ P_i (rotation = chordal mean of R_i R0_i^T, translation from the camera-centre means) and return F^-1 P_i. Relative poses cannot change (1e-12 in the unit test, 1e-9 on the solver); the mean camera pose and the gravity direction are those of the input. The acceptance gate (`max_shift` / `max_rot`) and the reported `move_mm_*`, `rot_deg_max` still use the unanchored solution, so accept decisions are unchanged; new info keys `gauge_rot_deg`, `gauge_shift_mm`, `move_rel_mm_med/max`, `rot_rel_deg_max`. Stages chain (each anchors to its own, already anchored, input). The anchor is to the INPUT frame: if the input's own mean frame is already near 2 deg off gravity the plane fit can still fall back (see the simulated outliers); the fix removes the solver-induced component only.
+
+### Real scans before / after
+Same code state, `"anchor": false` = before; full `run_meal --no-nutrition`; GT kiwi 90.5 mL, sweet potato 252 mL (mass over handbook density).
+| scan | arm | anchor | global rot / shift | pose move med / max mm (unanchored) | plane tilt, gravity fallback | carve sigma mm, carve | kiwi mL (err) | sweet potato mL (err) |
+|---|---|---|---|---|---|---|---|---|
+| 212836 | default | off | - | 9.5 / 14.2 | 1.43 deg, no | 2.31, used | 100.91 (+11.5 %) | 259.41 (+2.9 %) |
+| | default | on | 1.90 deg / 10.4 mm | 9.5 / 14.2 | 0.18 deg, no | 2.30, used | 98.81 (+9.2 %) | 258.27 (+2.5 %) |
+| | adaptive | off | - | 18.4 / 26.5 | 3.34 deg, yes | 12.92, NOT used | 96.44 (+6.6 %) | 252.96 (+0.4 %) |
+| | adaptive | on | 4.20 deg / 23.5 mm | 18.4 / 26.5 | 0.18 deg, no | 2.40, used | 102.09 (+12.8 %) | 264.93 (+5.1 %) |
+| | adaptive, repeat | on | same | same | same | same | 102.09 | 264.93 (bit-identical) |
+| 213105 | default | off | - | 7.8 / 11.9 | 1.28 deg, no | 4.50, used | 90.31 (-0.2 %) | 248.63 (-1.3 %) |
+| | default | on | 1.05 deg / 5.7 mm | 7.8 / 11.9 | 0.29 deg, no | 4.50, used | 90.26 (-0.3 %) | 248.93 (-1.2 %) |
+| | adaptive | off | - | 10.6 / 13.6 | 1.67 deg, no | 4.46, used | 90.08 (-0.5 %) | 249.02 (-1.2 %) |
+| | adaptive | on | 1.52 deg / 8.2 mm | 10.6 / 13.6 | 0.28 deg, no | 4.50, used | 90.26 (-0.3 %) | 249.31 (-1.1 %) |
+
+(213105 item order in the json is sweet potato id 1, kiwi id 2; the table is by food.) With the fix the adaptive arm carves, is not in gravity fallback and is deterministic.
+
+The earlier good-looking +6.6 % / +0.4 % of the adaptive arm on 212836 came from the plane-closing fallback; with the fix the carve runs and the adaptive arm reads +12.8 % / +5.1 %, 3.6 and 2.6 pp above the (anchored) default arm. Reported as they are; nothing was tuned. Median APE over the four items: default anchored 1.9 %, adaptive anchored 3.1 % (pre-fix: default 2.1 %, adaptive 0.8 %, the latter through the fallback path on two items).
+
+### Simulated invariance (cluster `$PROJ/resume_gauge/`, jobs 33055993-33056002, tables job 33056049 -> `gauge_tables.md`)
+"pre" = the adaptive outputs of the one-shot evaluation (`resume_noise/out/final/<set>/new`), "fix" = adaptive with anchoring, "default" = the recorded default. Median APE % (signed bias); d = paired bootstrap difference of median |error|, 95 % CI, 10 000 resamples (negative = first arm better).
+| set | n | default | pre | fix | fix - pre [CI] | fix - default [CI] | per-scan volume change fix vs pre: median / p90 / max % | scans > 1 % |
+|---|---|---|---|---|---|---|---|---|
+| 5 mm + drift NV all | 99 | 8.21 (-7.33) | 4.70 (+1.93) | 4.55 (+2.09) | -0.14 [-0.77, +0.37] | -3.66 [-5.89, -1.54] | 0.37 / 1.28 / 22.4 | 16 |
+| 5 mm + drift NV test half | 41 | 9.22 (-8.16) | 4.39 (+1.82) | 4.14 (+1.78) | -0.26 [-0.67, +0.98] | -5.09 [-8.50, -0.91] | 0.35 / 1.09 / 2.0 | 5 |
+| 5 mm + drift MF all | 125 | 7.78 (-3.35) | 5.23 (+2.11) | 4.75 (+1.96) | -0.49 [-1.06, +0.63] | -3.04 [-4.50, -0.55] | 0.36 / 1.51 / 9.9 | 25 |
+| 5 mm + drift MF held-out | 63 | 9.17 (-3.45) | 5.37 (+1.78) | 5.53 (+1.52) | +0.16 [-1.42, +1.00] | -3.64 [-6.05, +0.32] | 0.44 / 1.52 / 4.5 | 14 |
+| 2 mm + drift NV all | 99 | 3.90 (+0.50) | 3.90 | 3.69 (+0.80) | -0.21 [-0.52, +0.33] | -0.21 [-0.52, +0.33] | 0.25 / 0.74 / 2.2 | 7 |
+| 2 mm + drift NV test half | 41 | 4.21 (+1.21) | 4.21 | 3.80 (+1.25) | -0.41 [-0.54, +0.27] | same | 0.21 / 0.52 / 1.1 | 2 |
+| 2 mm + drift MF all | 125 | 3.61 (+0.58) | 3.61 | 3.70 (+0.60) | +0.09 [-0.32, +0.82] | same | 0.14 / 0.65 / 1.5 | 2 |
+| 2 mm + drift MF held-out | 63 | 4.00 (+0.28) | 4.00 | 3.96 (+0.36) | -0.03 [-0.66, +0.84] | same | 0.16 / 0.67 / 1.4 | 1 |
+| clean NV all | 99 | 2.17 | 2.17 | 2.17 | +0.00 [+0.00, +0.00] | | 0 / 0 / 0 | 0 |
+| clean MF held-out | 63 | 3.37 | 3.37 | 3.37 | +0.00 [+0.00, +0.00] | | 0 / 0 / 0 | 0 |
+
+Also in the table file: refine acceptance identical to pre in every row (NV 94 %, MF 99 % at 5 mm + drift; clean 0 %); carve used 100 % in every arm; carve sigma median unchanged (5.01 vs 5.01 mm at 5 mm, 2.02 vs 2.02 at 2 mm). The anchored default arm ("fixdef") against the recorded default at 5 mm + drift: NV all -0.16 [-1.23, +0.75], NV test -0.09 [-2.54, +0.80], MF all +0.04 [-0.49, +0.74], MF held-out -0.44 [-1.08, +1.06]. At 2 mm rho = 1, so fix = fixdef.
+
+Reading: the verified gains of `noise_adapt` are intact (fix - default -3.0 to -5.1 pp at 5 mm + drift, as before), and fix - pre has CIs that include 0 on every set with point estimates between -0.5 and +0.2 pp (-0.4 to +0.1 pp at 2 mm). The invariance is NOT bit-level: relative poses are identical, but the volume pipeline is not rotation invariant (seeded RANSAC plane fit, world-axis-aligned TSDF voxel grid, the 2 deg gravity-fallback gate), so the global rotation moves per-scan volumes by a median 0.14-0.44 % (p90 0.7-1.5 %), symmetric (mean signed -0.14 to +0.14 %). Clean sets are bit-identical because refinement is refused there. The two largest per-scan changes at 5 mm + drift (NV +22.4 %, -10.5 %) are gravity-fallback flips in opposite directions on near-threshold scans, checked in the json: `id-58-toast-with-strawberry-jam-66g` pre tilt 1.94 deg (no fallback) to 2.29 deg (fallback, carve sigma 5.0 to 9.0 mm, +22 %); `id-11-red-apple-145g` pre 2.08 deg (fallback, sigma 8.3 mm) to 0.55 deg (no fallback, -10.5 %). The anchor preserves the input's own frame, so scans whose input frame sits at the 2 deg limit can go either way; overall gravity-fallback share NV 1 % to 1 %, MF 2 % to 1 %.
+
+### Tests
+`pipeline/tests/test_pose_refine.py`: 3 new. `test_anchor_removes_only_the_global_rigid_part` (purely global transform leaves nothing; with per-view residual the relative poses are exactly preserved and the global part is gone). `test_refined_frame_stays_anchored` and `..._noise_adapt` assert that the output's mean camera position and chordal-mean rotation equal the input's (1e-6), relative poses equal the `anchor=False` solution (1e-9), and that the `anchor=False` solution carries 0.54-0.69 deg / 1.6-1.8 mm of gauge on these fixtures (so they fail on the old behaviour). The pinned-pose goldens were re-pinned deliberately (comment in the file): all poses move by the same rigid transform (0.69 deg / 0.79 mm), relative poses equal the old pins to 1.2e-10, gains and `move_mm_max` are unchanged to 1e-9. Full suite via run_suite.sh: 297 passed, 22 skipped.
+
+### Recommendation
+- Keep the anchoring on for both paths (it is a gauge choice that cannot change relative geometry and removes a failure that silently disabled the carve on a real scan).
+- `noise_adapt` as the default: not yet. Established: the failure was the gauge, not the adaptive constants; with it fixed the adaptive arm carves on both real scans and keeps its simulated gains (-3.0 to -5.1 pp vs default at 5 mm + drift; no change at 2 mm or clean). Not established: on the one real scan with large rho (212836) the working adaptive arm is 2.6-3.6 pp above the default arm (kiwi +12.8 % vs +9.2 %, sweet potato +5.1 % vs +2.5 %); on 213105 they agree within 0.3 pp. Four correlated items with density-limited ground truth cannot settle the direction, but they do not support the simulated shrink-correction story on real data, where the default arm already over-estimated. A default flip needs real scans of independent meals with a volume ground truth, not more simulation. The default stays `run_meal.POSE_REFINE_DEFAULT_KW` (unchanged).
+- Possible follow-up, not done: also level the output frame to the fitted table plane / gravity; the anchor keeps the input's own tilt, which flips about 1-2 % of simulated scans across the 2 deg gate.

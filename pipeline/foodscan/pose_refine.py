@@ -29,6 +29,11 @@ sees correlated noise) and scales them by rho = max(1, sigma_hat / SIGMA_REF): c
 gate, object height, held-out metric truncation, and the silhouette hinge tolerance (tol_sil * rho**sil_pow, sil_pow 2: the one-sided hinge on noisy points
 otherwise shrinks the object, +1.3..1.9 mm breathing at 5 mm noise); the accept thresholds on food gain are divided by rho and the silhouette check becomes an
 absolute slack (10 % of the tolerance). rho == 1 (sigma_hat <= 2.8 mm) leaves every number as it was.
+
+Frame anchoring (2026-11-11, results/nv3d/e2e/POSE_REFINE.md "Frame anchoring"): the solve has a free global rigid transform. On real scan 20261017_212836 the
+noise-adapted solution carried 4.2 deg / 24 mm of it (3.3 deg off gravity), so the support-plane fit fell back to the gravity plane and the carve's noise
+estimate read 12.9 mm (carving off). `_anchor` removes it at the end (best rigid alignment to the input poses, `anchor=True`, default): relative poses are
+untouched, the mean camera pose and the gravity direction stay those of the input.
 """
 from __future__ import annotations
 
@@ -419,11 +424,30 @@ def _solve(views, P0, pairs, c0, plane_n, plane_d, gates, w_obj, sig_d, huber, s
     return P, X
 
 
+def _anchor(P, P0):
+    """Remove the global rigid component of the refinement: the solve is free in a global rotation + translation (every residual is relative: view-to-view
+    point-to-plane, silhouettes; the absolute prior is only 3 cm / 3 deg per frame), and the looser noise-adapted constraints let the whole camera set drift
+    (real scan 20261017_212836, rho 1.6: 4.2 deg / 24 mm, 3.3 deg of it off gravity, so the table left the 2 deg window of the support-plane fit and the
+    carve's noise estimate read 12.9 mm). Fit the one world-frame rigid F with F P0_i ~ P_i (rotation = chordal mean of R_i R0_i^T, translation from the
+    camera-centre means) and return F^-1 P_i: mean camera pose and the gravity direction stay those of the input; relative poses are unchanged."""
+    R = np.einsum("nij,nkj->nik", np.array([T[:3, :3] for T in P]), np.array([T[:3, :3] for T in P0])).sum(0)
+    U, _, Vt = np.linalg.svd(R)
+    R = U @ np.diag([1.0, 1.0, np.linalg.det(U @ Vt)]) @ Vt
+    t = np.mean([T[:3, 3] for T in P], 0) - R @ np.mean([T[:3, 3] for T in P0], 0)
+    Fi = np.eye(4); Fi[:3, :3] = R.T; Fi[:3, 3] = -R.T @ t
+    Q = [Fi @ T for T in P]
+    mv = np.array([np.linalg.norm(q[:3, 3] - p[:3, 3]) for q, p in zip(Q, P0)])
+    rv = np.array([np.degrees(np.arccos(np.clip((np.trace(q[:3, :3] @ p[:3, :3].T) - 1) / 2, -1, 1))) for q, p in zip(Q, P0)])
+    g = dict(gauge_rot_deg=float(np.degrees(np.arccos(np.clip((np.trace(R) - 1) / 2, -1, 1)))), gauge_shift_mm=float(1e3 * np.linalg.norm(t)),
+             move_rel_mm_med=float(1e3 * np.median(mv)), move_rel_mm_max=float(1e3 * mv.max()), rot_rel_deg_max=float(rv.max()))
+    return Q, g
+
+
 def refine_arrays(views, P0, plane_n, plane_d, c0, holdout=0.25, key=0, min_gain=0.30, max_shift=0.05, max_rot_deg=8.0,
                   gates=(0.02, 0.012, 0.008, 0.006), w_obj=3.0, sig_d=0.004, huber=0.004, sig_step=(0.004, 0.4), sig_abs=(0.03, 3.0),
                   obj_h=0.004, force=False, w_sil=0.0, sig_sil=0.0015, tol_sil=0.0015, huber_sil=0.003, rule="depth",
                   min_gain_sil=0.0, min_gain_food=0.10, min_gain_all=0.03, sig_abs_h=None, workers=2,
-                  solve_stride=1, iters_per_gate=3, step_tol=2e-5, reuse_corr=False, fit_kw=None, warm_final=0, rho=1.0, adapt=ADAPT_PARTS, sil_pow=2.0, sil_slack=0.1):
+                  solve_stride=1, iters_per_gate=3, step_tol=2e-5, reuse_corr=False, fit_kw=None, warm_final=0, rho=1.0, adapt=ADAPT_PARTS, sil_pow=2.0, sil_slack=0.1, anchor=True):
     """Core on prepared views (dicts with camera-frame p, n, optionally food / sil from masks) and initial camera-to-world poses.
     w_sil > 0 adds the silhouette term to the solver. rule "depth" = the original accept rule (whole-cloud residual gain >= min_gain);
     rule "object" (needs masks) = held-out OBJECT-region checks only: food-point depth residual gain >= min_gain_food and silhouette
@@ -502,6 +526,9 @@ def refine_arrays(views, P0, plane_n, plane_d, c0, holdout=0.25, key=0, min_gain
     ok = ok and mv.max() <= max_shift and rv.max() <= max_rot_deg
     if force or ok:
         info["mode"] = "refine"
+        if anchor:
+            Pa, g = _anchor(Pa, P0)
+            info.update(g)
         return Pa, info
     info.update(mode="refused", reason=f"gain_all {gain_all:.3f} gain_obj {gain_obj:.3f} food {gain_food} sil {gain_sil} max_move {1e3 * mv.max():.0f} mm {rv.max():.1f} deg")
     return P0, info

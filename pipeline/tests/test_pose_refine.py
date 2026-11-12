@@ -172,19 +172,22 @@ def test_deterministic():
 
 
 # --- speed work: results must not change (poses of the committed, pre-optimisation solver on this fixture; 3x4 camera-to-world per frame) -------------------
+# 2026-11-11 (frame anchoring): re-pinned.  The solver now returns the solution anchored to the input frame (_anchor), so every pose moved by the same
+# rigid transform (0.69 deg, 0.79 mm on this fixture; abs diff to the old pins 0.012); the RELATIVE poses P_0^-1 P_i equal the old pins to 1.2e-10 (the pins'
+# 10-decimal rounding), gain_all / gain_food / gain_sil / move_mm_max (the unanchored check value) are unchanged to 1e-9.
 GOLDEN_POSES = np.array([
-    [0.0188398061, 0.5893978504, -0.8076232015, 0.2469737297, -0.0064093970, -0.8076787740, -0.5895879219, 0.2074767961, -0.9998019711, 0.0162840998, -0.0114388267, 0.0047343048],
-    [0.5113598281, 0.5058403646, -0.6947205566, 0.2121668600, -0.0085451996, -0.8053769526, -0.5927013951, 0.2084217419, -0.8593242146, 0.3090202093, -0.4075149132, 0.1250673586],
-    [0.8709199877, 0.2871561160, -0.3987978686, 0.1226243920, -0.0086078443, -0.8024748689, -0.5966238261, 0.2096513958, -0.4913494480, 0.5230444052, -0.6964196078, 0.2126947945],
-    [0.9999754830, -0.0068200941, -0.0015873597, 0.0019543659, -0.0064089699, -0.8000799531, -0.5998591449, 0.2106492728, 0.0028210812, 0.5998546115, -0.8001040473, 0.2446477395],
-    [0.8669932565, -0.3017393385, 0.3965804646, -0.1188908484, -0.0025962593, -0.7985594786, -0.6019103078, 0.2113159827, 0.4983131071, 0.5208225521, -0.6931290764, 0.2120021271],
-    [0.4912439432, -0.5233917302, 0.6962330680, -0.2098962430, 0.0024043582, -0.7985110074, -0.6019754066, 0.2113619688, 0.8710187181, 0.2973907662, -0.3910052748, 0.1198902832],
-    [-0.0107436846, -0.5997891898, 0.8000859335, -0.2416206326, 0.0063222438, -0.8001568651, -0.5997574680, 0.2105530460, 0.9999222982, -0.0013852667, 0.0123886465, -0.0024479017],
-    [-0.5123957009, -0.5159116646, 0.6865025856, -0.2067272666, 0.0087153253, -0.8025042422, -0.5965827556, 0.2096053422, 0.8587052398, -0.2997033459, 0.4156960616, -0.1248993437],
-    [-0.8716365094, -0.2966788384, 0.3901685050, -0.1168685235, 0.0086501611, -0.8052007317, -0.5929392519, 0.2085075825, 0.4900764942, -0.5134524793, 0.7044086749, -0.2124223825],
-    [-0.9999260920, 0.0011714523, -0.0121011632, 0.0054177277, 0.0061942098, -0.8073866916, -0.5899901373, 0.2077288385, -0.0104614634, -0.5900214894, 0.8073197630, -0.2438839982],
-    [-0.8600710833, 0.2982748309, -0.4138959493, 0.1274064477, 0.0024025858, -0.8089064920, -0.5879324067, 0.2069887411, -0.5101685596, -0.5066580825, 0.6950004520, -0.2095855229],
-    [-0.4791202142, 0.5171811018, -0.7092020363, 0.2176003238, -0.0022494551, -0.8086987288, -0.5882187569, 0.2071652783, -0.8777464100, -0.2802321787, 0.3886272839, -0.1167647321],
+    [0.0086955394, 0.5946891107, -0.8039087319, 0.2453958072, -0.0059874920, -0.8038937500, -0.5947427920, 0.2085202829, -0.9999442672, 0.0099850065, -0.0034295935, 0.0017900886],
+    [0.5026244905, 0.5141047319, -0.6950287377, 0.2118111137, -0.0050124392, -0.8022150911, -0.5970140895, 0.2092061282, -0.8644903105, 0.3035576919, -0.4006360327, 0.1224717065],
+    [0.8659072026, 0.2975977718, -0.4020451252, 0.1231598232, -0.0028840104, -0.8007775577, -0.5989549112, 0.2098361085, -0.5001963604, 0.5197988740, -0.6925407798, 0.2110069253],
+    [0.9999728783, 0.0044098903, -0.0058987757, 0.0028176132, -0.0000078186, -0.8002878713, -0.5996159796, 0.2100518074, -0.0073649593, 0.5995997631, -0.8002661316, 0.2441874556],
+    [0.8720229250, -0.2913027607, 0.3933430053, -0.1183556500, 0.0028042058, -0.8006317027, -0.5991502424, 0.2099546828, 0.4894569998, 0.5235757617, -0.6973523264, 0.2127744456],
+    [0.5000651544, -0.5152152868, 0.6960517578, -0.2102929996, 0.0052868972, -0.8019349549, -0.5973879617, 0.2094457950, 0.8659716451, 0.3024128574, -0.3982958368, 0.1215941815],
+    [-0.0005982204, -0.5946400002, 0.8039918608, -0.2432560464, 0.0059521359, -0.8039798800, -0.5946267103, 0.2084706391, 0.9999821069, 0.0044297510, 0.0040203353, -0.0004148729],
+    [-0.5036676817, -0.5137921712, 0.6945044788, -0.2096064229, 0.0051761162, -0.8057003634, -0.5923007110, 0.2077832279, 0.8638819793, -0.2947278901, 0.4084646822, -0.1232156509],
+    [-0.8666369094, -0.2967351869, 0.4011093318, -0.1206386607, 0.0029221227, -0.8069288776, -0.5906413867, 0.2072871324, 0.4989307852, -0.5106995353, 0.7001814452, -0.2116496505],
+    [-0.9999999411, 0.0003276145, -0.0001018570, 0.0013232600, -0.0002043194, -0.8071848830, -0.5902986726, 0.2073007611, -0.0002756079, -0.5902986171, 0.8071849024, -0.2443552561],
+    [-0.8652207723, 0.2982683562, -0.4030248166, 0.1236572516, -0.0029499883, -0.8068276993, -0.5907794523, 0.2073313226, -0.5013824016, -0.5099657355, 0.6989639733, -0.2113011411],
+    [-0.4880118215, 0.5194638186, -0.7014284020, 0.2147889389, -0.0050523543, -0.8052867007, -0.5928640682, 0.2080573202, -0.8728223965, -0.2857808090, 0.3956139449, -0.1194036211],
 ]).reshape(12, 3, 4)
 GOLDEN_INFO = dict(gain_all=0.1762023727, gain_food=0.2600086172, gain_sil=0.6071087760, move_mm_max=7.6222356583)
 OBJ_KW = dict(w_sil=1.0, rule="object", stride=2, win=5, raw=True, w_obj=1.0)
@@ -257,10 +260,71 @@ def test_noise_adapt_beats_fixed_weights_on_correlated_noise():
     assert ea.mean() < 0.75 * ef.mean() and ea.mean() < 0.8 * e0.mean(), (e0.mean(), ef.mean(), ea.mean())
 
 
+# --- frame anchoring (2026-11-11): the solve is free in a global rigid transform; the result must keep the input frame --------------------------------
+def _gauge(P_in, P_out):
+    """(rotation deg of the chordal mean of R_out R_in^T, camera-centre-mean shift mm, max |relative-pose difference| to the input would be separate)."""
+    Rm = np.einsum("nij,nkj->nik", np.array([p[:3, :3] for p in P_out]), np.array([p[:3, :3] for p in P_in])).sum(0)
+    U, _, Vt = np.linalg.svd(Rm)
+    R = U @ np.diag([1, 1, np.linalg.det(U @ Vt)]) @ Vt
+    return (np.degrees(np.arccos(np.clip((np.trace(R) - 1) / 2, -1, 1))),
+            1e3 * np.linalg.norm(np.mean([p[:3, 3] for p in P_out], 0) - np.mean([p[:3, 3] for p in P_in], 0)))
+
+
+def _rel(P):
+    return np.array([np.linalg.inv(P[0]) @ p for p in P])
+
+
+def test_anchor_removes_only_the_global_rigid_part():
+    from foodscan.pose_refine import _anchor
+    rng = np.random.default_rng(0)
+    P0 = [_cam(2 * np.pi * i / 12) for i in range(12)]
+    ax = np.array([0.3, 0.8, 0.5]); ax /= np.linalg.norm(ax)
+    a = np.radians(4.0)
+    Kx = np.array([[0, -ax[2], ax[1]], [ax[2], 0, -ax[0]], [-ax[1], ax[0], 0]])
+    F = np.eye(4); F[:3, :3] = np.eye(3) + np.sin(a) * Kx + (1 - np.cos(a)) * Kx @ Kx; F[:3, 3] = [0.012, -0.004, 0.02]
+    Q, g = _anchor([F @ p for p in P0], P0)                   # purely global: nothing is left
+    assert max(np.abs(q - p).max() for q, p in zip(Q, P0)) < 1e-12 and abs(g["gauge_rot_deg"] - 4.0) < 1e-9, g
+    E = []
+    for p in P0:      # plus a per-view residual: the relative poses are exactly those of the unanchored solution, the global part is gone
+        e = np.eye(4); e[:3, 3] = rng.normal(0, 0.002, 3); E.append(e @ p)
+    P1 = [F @ p for p in E]
+    Q, g = _anchor(P1, P0)
+    assert np.abs(_rel(Q) - _rel(P1)).max() < 1e-12
+    r, s = _gauge(P0, Q)
+    assert r < 1e-6 and s < 1e-9, (r, s)
+
+
+def _check_anchored(noise_adapt, noise, corr, drift):
+    _, scan = make_scan(0, drift, n=12, noise=noise, corr=corr)
+    P_in = [f.T_cw for f in scan.frames]
+    kw = dict(masks=scan.masks, noise_adapt=noise_adapt, **OBJ_KW)
+    new, info = pose_refine(scan, **kw)
+    old, _ = pose_refine(scan, anchor=False, **kw)           # the pre-fix solution
+    assert info["mode"] == "refine", info
+    Pn, Po = [new[f.index] for f in scan.frames], [old[f.index] for f in scan.frames]
+    r_old, s_old = _gauge(P_in, Po)
+    r_new, s_new = _gauge(P_in, Pn)
+    print(noise_adapt, info.get("rho"), "old gauge", r_old, s_old, "new", r_new, s_new)
+    assert r_old > 0.2 and s_old > 0.2                       # the unanchored solution does carry a global rotation / shift on this fixture
+    assert r_new < 1e-6 and s_new < 1e-6                     # mean camera pose and the gravity direction are those of the input
+    assert np.abs(_rel(Pn) - _rel(Po)).max() < 1e-9          # relative geometry (everything the volume depends on) is unchanged
+    return info
+
+
+def test_refined_frame_stays_anchored():
+    _check_anchored(False, 0.0028, 0.0, 12.0)
+
+
+def test_refined_frame_stays_anchored_noise_adapt():
+    info = _check_anchored(True, 0.0028, 0.004, 24.0)
+    assert info["rho"] > 1.5
+
+
 if __name__ == "__main__":
     for t in (test_refine_recovers_drift, test_noop_on_correct_poses, test_refusal_returns_original_poses_exactly, test_silhouette_residual_and_gradient,
               test_silhouette_refine_with_object_rule, test_object_rule_refuses_correct_poses, test_deterministic, test_regression_pins_refined_poses, test_workers_do_not_change_results,
               test_refused_scan_skips_final_fit_but_force_runs_it, test_opt_in_approximations_still_recover_drift, test_view_noise_measures_white_and_correlated_noise, test_noise_adapt_inert_at_or_below_reference_noise,
-              test_noise_adapt_beats_fixed_weights_on_correlated_noise):
+              test_noise_adapt_beats_fixed_weights_on_correlated_noise, test_anchor_removes_only_the_global_rigid_part, test_refined_frame_stays_anchored,
+              test_refined_frame_stays_anchored_noise_adapt):
         t()
     print("ok")
