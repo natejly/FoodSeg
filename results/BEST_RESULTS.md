@@ -215,7 +215,9 @@ What it does not do:
 - It must not be applied to single items: ungated it makes MF3D held-out 7.8% (geometric 3.4%) and NV-3D clean 10.7% (geometric 2.2%). A contact gate leaves single items untouched.
 - It runs on harness features (ground-truth masks, names and dish support), not on real `run_meal` output.
 
-Raw tables: `results/error_budget/synth_learn/final_run/` (`heldout/*/table.csv`, `breakdown.csv`, `decision.json`, `lc_fit.json`, `nn_floor.json`). The low-elevation capture test was still running when this was written.
+Raw tables: `results/error_budget/synth_learn/final_run/` (`heldout/*/table.csv`, `breakdown.csv`, `decision.json`, `lc_fit.json`, `nn_floor.json`). 
+
+Low-elevation capture test (38 training-pool scenes, 147 items, re-rendered with a low camera orbit): low views in place of the standard ones make the carve worse (25.7% -> 35.5%, +9.8 [+3.0, +16.8]); a small model given both the standard and the low views is not significantly better than standard alone (20.0% -> 18.9%, -1.1 [-3.4, +3.2]). Extra low-angle views do not lower the floor on plated scenes.
 
 ### Learned volume model: design and transfer to real scenes
 
