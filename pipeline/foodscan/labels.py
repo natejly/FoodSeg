@@ -810,7 +810,7 @@ def label_contacts(points: np.ndarray, labels: np.ndarray, r: float = MERGE_R) -
 
 def merge_contiguous(points: np.ndarray, labels: np.ndarray, names: Mapping[int, str], r: float = MERGE_R,
                      contact: float = MERGE_CONTACT, generic: str = GENERIC_NAME, generic_contact: float = GENERIC_CONTACT,
-                     keep_apart=None):
+                     keep_apart=None, apart_generic: bool = False):
     """Merge lifted instances that are really one object. SAM 3 returns the pieces of one object as several
     same-frame masks, and the co-vote linker never joins ids that share a frame (cannot-link), so one carrot comes
     back as 15 'chips' items. Two food labels are linked when their contact (`label_contacts`, max over both
@@ -819,7 +819,7 @@ def merge_contiguous(points: np.ndarray, labels: np.ndarray, names: Mapping[int,
       * one is generic: a generic group joins the named neighbour it touches most (never a bridge between two names).
     Separate pieces with a gap (several bacon strips, nuggets) have no contact and stay separate.
     `keep_apart(a, b) -> bool` (opt-in instance-aware merging, see `pair_evidence`): a same-name pair for which it returns True is not
-    linked even though it touches. Default None = unchanged.
+    linked even though it touches. Default None = unchanged. `apart_generic=True` (opt-in) applies it to the generic -> named edge too.
     Returns (labels, names, {old label: kept label}); the kept label is the group's largest named one (largest if none), the name its name.
     """
     ids = [int(i) for i in np.unique(labels) if 0 < i < CLUTTER]
@@ -847,7 +847,8 @@ def merge_contiguous(points: np.ndarray, labels: np.ndarray, names: Mapping[int,
         best, tgt = generic_contact, None
         for (a, b), f in edges.items():
             for x, y in ((a, b), (b, a)):
-                if find(x) == g and find(y) != g and nm[y] != generic and f >= best:
+                if (find(x) == g and find(y) != g and nm[y] != generic and f >= best
+                        and not (apart_generic and keep_apart is not None and keep_apart(a, b))):
                     best, tgt = f, find(y)
         if tgt is not None:
             par[g] = tgt

@@ -124,14 +124,15 @@ def _run(scan_dir: Path, container: Path | None = None, masks_dir: Path | None =
         support_local: bool | None = None, halo_fix: bool = False, mask_carve: bool = False, support_local_fit: str = "plane",
         fuse_stride: int | None = None, fuse_min_conf: int | None = None,
         dish_surface: str | None = None, dish_surface_model: str = "auto", sauce_layer_mm: float | None = None,
-        partition: str = "columns", merge: str = "name", merge_co_min: float | None = None) -> dict:
+        partition: str = "columns", merge: str = "name", merge_co_min: float | None = None,
+        sam_replay: Path | None = None, mask_split: dict | None = None) -> dict:
     # Carve stack default (results/error_budget/VERIFY.md): every view + derived shell model + hidden-volume 'frac'. carve_legacy=True is the
     # old default (stride 2, constant CARVE_SHELL_MM shell, no hidden model); an explicitly passed value always overrides either default
     # (carve_hidden_model="none" = no hidden model on the new stack).
     dish_surface = resolve_dish_surface(carve_legacy, dish_surface)
     if dish_surface not in ("off", "flat", "surface"):
         raise ValueError(f"dish_surface must be 'off', 'flat' or 'surface', got {dish_surface!r}")
-    if merge not in ("name", "instance"):
+    if merge not in ("name", "instance", "none", "samename", "generic", "instance+generic"):
         raise ValueError(f"merge must be 'name' or 'instance', got {merge!r}")
     if partition not in ("columns", "nearest"):
         raise ValueError(f"partition must be 'columns' or 'nearest', got {partition!r}")
@@ -314,10 +315,17 @@ def _run(scan_dir: Path, container: Path | None = None, masks_dir: Path | None =
     items, dropped, pinfo = [], [], []     # pinfo: per kept item (id, points, ref, support height) for the opt-in scene partition
     masks_dir = masks_dir or (scan_dir / "masks")
     if segment:    # SAM 3 (GPU) -> masks/; image mode links per-frame instances on this fused cloud
+        from .sam_replay import ReplayBackend
         from .segment import make_linker, segment_scan
         seg_normals = np.asarray(pcd.normals) if pcd.has_normals() else estimate_normals(pts)
-        segment_scan(scan_dir, names or [], mode=seg_mode, out_dir=masks_dir,
+        pre_split = None
+        if mask_split is not None:    # opt-in 2D split of masks spanning several items before linking/lifting (foodscan.mask_split)
+            from . import mask_split as ms
+            so = ms.SplitOpts(**mask_split)
+            pre_split = lambda sd, m, n, f: ms.split_raw(sd, m, n, f, so)    # noqa: E731
+        segment_scan(scan_dir, names or [], mode=seg_mode, out_dir=masks_dir, pre_split=pre_split,
                      **({"food_thresh": RELAX_THRESH, "name_thresh": RELAX_THRESH} if relax_sam else {}),
+                     **({"predictor": ReplayBackend(sam_replay)} if sam_replay else {}),
                      linker=make_linker(scan_dir, pts, seg_normals, method=linker) if seg_mode == "image" else None)
     if masks_dir.exists() and any(masks_dir.glob("*.png")):
         from .segment import load_masks
@@ -362,16 +370,17 @@ def _run(scan_dir: Path, container: Path | None = None, masks_dir: Path | None =
                       "using the lift decision")
         # 253 (clutter) / 254 (container) are classes for the refiner, never food items
         labels[(labels == CLUTTER) | (labels == CONTAINER)] = 0
-        if MERGE_ITEMS:   # contiguous same-name fragments -> one item; generic "food" touching a named item takes its name
+        if MERGE_ITEMS and merge != "none":   # contiguous same-name fragments -> one item; generic "food" touching a named item takes its name
             gen = lambda v: "food" if v.get("name_source") == "vlm_single" else v["name"]   # a renamed generic still merges as generic
             mlog, ka = [], None
-            if merge == "instance":   # opt-in (labels.pair_evidence): a touching same-name pair stays two items when no frame's mask covers both
+            if merge.startswith("instance"):   # opt-in (labels.pair_evidence): a touching same-name pair stays two items when no frame's mask covers both
                 ka = make_keep_apart(scan, masks, pts, labels, lift.merge_map, log=mlog,
                                      **({"co_min": merge_co_min} if merge_co_min is not None else {}))
-            labels, merged_names, merge_map = merge_contiguous(pts, labels, {k: gen(v) for k, v in meta.items()}, keep_apart=ka)
+            labels, merged_names, merge_map = merge_contiguous(pts, labels, {k: gen(v) for k, v in meta.items()}, keep_apart=ka, apart_generic=merge == "instance+generic",
+                                                              **{"samename": {"generic_contact": 9.0}, "generic": {"contact": 9.0}}.get(merge, {}))   # opt-in ablations: one merge rule only
             meta = {**meta, **{k: {**meta.get(k, {}), "name": n} for k, n in merged_names.items() if n != "food"}}
             reg_info["merge"] = {"merged": {int(k): int(v) for k, v in merge_map.items()}, "items": len(merged_names)}
-            if merge == "instance":
+            if merge.startswith("instance"):
                 reg_info["merge"].update(mode="instance", pairs=mlog)
         vertex_labels = label_mesh_vertices(mesh, pts, labels, radius=crop_radius)
         split = split_by_label(pts, labels)
@@ -571,7 +580,7 @@ def main() -> None:
                     help="run SAM 3 segmentation first (GPU; --names are the prompts) instead of reading existing masks/")
     ap.add_argument("--seg-mode", default="image", choices=["image", "video"],
                     help="with --segment: image (default; per-frame SAM 3 + 3D linking) or video (tracker)")
-    ap.add_argument("--linker", default="covote", choices=["covote", "repair"],
+    ap.add_argument("--linker", default="covote", choices=["covote", "repair", "covote+names", "repair+names"],
                     help="image mode id linking: covote (default, co-vote clustering + cos+qual lift weights) "
                          "or repair (labels.repair_ids, cos weights)")
     ap.add_argument("--weighting", default=None,
@@ -639,10 +648,14 @@ def main() -> None:
                     help="how the hidden space of touching items is assigned: columns (default; each item is carved alone) or nearest (opt-in, foodscan/partition.py: "
                          "groups of items in contact share one carve grid, every unobserved voxel goes to the item with the nearest visible surface point; "
                          "mutually exclusive with --amodal-fill)")
-    ap.add_argument("--merge", default="name", choices=["name", "instance"],
+    ap.add_argument("--merge", default="name", choices=["name", "instance", "none", "samename", "generic", "instance+generic"],
                     help="touching same-name fragments: name (default; always one item) or instance (opt-in, labels.pair_evidence: kept apart when no frame's 2D mask covers both)")
     ap.add_argument("--merge-co-min", type=float, default=None,
                     help="with --merge instance: share of the frames seeing a pair in which one mask covers both, below which the pair is kept apart (default labels.MERGE_CO_MIN; 0 = log only)")
+    ap.add_argument("--sam-replay", default=None, metavar="DUMP.npz",
+                    help="with --segment (image mode): serve cached SAM 3 detections (eval.samlift_dump) instead of running SAM 3")
+    ap.add_argument("--mask-split", default=None, metavar="JSON",
+                    help="opt-in (with --segment image mode): split each SAM mask into per-item parts before linking (foodscan.mask_split.SplitOpts kwargs as JSON, '{}' = defaults)")
     ap.add_argument("--amodal-fill", default=None, metavar="CKPT",
                     help="opt-in: add learned hidden columns for items touching a neighbour (foodscan.amodal_fill, frozen U-Net checkpoint, needs torch; leaf/topping kinds skipped; default off)")
     ap.add_argument("--poses", default=None, choices=[None, "arkit", "odometry", "refined", "anchor"])
@@ -672,7 +685,9 @@ def main() -> None:
               halo_fix=args.halo_fix or args.mask_evidence, mask_carve=args.mask_carve or args.mask_evidence,
               support_local_fit=args.support_local_fit, dish_surface=args.dish_surface,
               fuse_stride=args.fuse_stride, fuse_min_conf=args.fuse_min_conf, sauce_layer_mm=args.sauce_layer_mm,
-              partition=args.partition, merge=args.merge, merge_co_min=args.merge_co_min)
+              partition=args.partition, merge=args.merge, merge_co_min=args.merge_co_min,
+              sam_replay=Path(args.sam_replay) if args.sam_replay else None,
+              mask_split=json.loads(args.mask_split) if args.mask_split is not None else None)
     text = json.dumps(res, indent=1)
     print(text)
     if args.out:

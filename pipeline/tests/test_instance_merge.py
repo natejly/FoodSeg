@@ -58,3 +58,13 @@ def test_instance_merge_keeps_touching_instances_apart_and_merges_fragments(monk
     scan, masks, pts, lab = _scene(monkeypatch, joint_frames=0, split_frames=2)           # fewer than MERGE_MIN_FRAMES frames see both: no evidence, merges
     _, _, remap = merge_contiguous(pts, lab, names, keep_apart=make_keep_apart(scan, masks, pts, lab, {}))
     assert remap == {2: 1}
+
+
+def test_apart_generic_blocks_generic_to_named_merge():
+    g = np.mgrid[0:6, 0:6, 0:6].reshape(3, -1).T * 0.004
+    pts = np.vstack([g, g + [0.024, 0, 0]])                 # two touching blocks
+    lab = np.r_[np.full(len(g), 1), np.full(len(g), 2)].astype(np.int32)
+    names = {1: "rice", 2: "food"}
+    assert merge_contiguous(pts, lab, names)[2] == {2: 1}                                          # default: generic joins the named neighbour
+    assert merge_contiguous(pts, lab, names, keep_apart=lambda a, b: True)[2] == {2: 1}            # keep_apart alone leaves the generic rule
+    assert merge_contiguous(pts, lab, names, keep_apart=lambda a, b: True, apart_generic=True)[2] == {}
