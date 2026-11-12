@@ -157,7 +157,7 @@ def test_plane_fit_with_outliers_recovers_plane():
     pts = ab[:, :1] * u + ab[:, 1:] * v + rng.normal(0, 0.0005, (4000, 1)) * n
     k = rng.choice(4000, 200, replace=False)          # 5 % outliers 20 mm above
     pts[k] += 0.02 * n
-    plane, info = fit_support_plane_info(pts, up_hint=np.array([0.0, 0.0, 1.0]), max_tilt_deg=5.0)
+    plane, info = fit_support_plane_info(pts, up_hint=np.array([0.0, 0.0, 1.0]), max_tilt_deg=5.0, gate_mode="hard")
     ang = np.degrees(np.arccos(np.clip(plane.normal @ n, -1, 1)))
     assert ang < 0.5, ang
     assert not info["gravity_fallback"]
@@ -169,6 +169,6 @@ def test_plane_fit_gravity_fallback_flagged():
     ab = rng.uniform(-0.2, 0.2, (3000, 2))
     tilt = np.radians(4.0)
     pts = np.c_[ab, ab[:, 0] * np.tan(tilt)]            # table tilted 4 deg vs gravity z
-    plane, info = fit_support_plane_info(pts, up_hint=np.array([0.0, 0.0, 1.0]))
+    plane, info = fit_support_plane_info(pts, up_hint=np.array([0.0, 0.0, 1.0]), gate_mode="hard")      # the old gate, kept reachable
     assert info["gravity_fallback"] and info["tilt_deg"] > 3.5
     assert np.allclose(plane.normal, [0, 0, 1])

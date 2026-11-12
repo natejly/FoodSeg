@@ -27,6 +27,7 @@ Typical use:
 """
 from __future__ import annotations
 
+import os
 from dataclasses import dataclass
 
 import numpy as np
@@ -95,9 +96,68 @@ def ransac_plane(pts: np.ndarray, dist_thresh: float, n_iter: int, seed: int = 0
     return np.r_[n, d], inl
 
 
+# Gravity handling of the fitted support plane (see `_level_plane`).  'hard' = default, the old gate (fit more than `max_tilt_deg` off gravity -> gravity
+# plane: a cliff, simulated scans within 0.3 deg of it swung 10-22 % in volume); 'shrink' = OPT-IN, continuous MAP shrinkage of the fitted
+# tilt toward gravity, per axis, weighted by how well the inliers determine that axis; 'fit' = never use gravity (ablation); 'soft' = a smooth
+# scalar version of the old gate (ablation).  Overridable per call (`gate_mode=`) or by the env var FOODSCAN_GRAVITY_GATE_MODE (cluster A/B runs).
+GRAVITY_GATE_MODE = os.environ.get("FOODSCAN_GRAVITY_GATE_MODE", "hard")
+LEVEL_PRIOR_DEG = 2.0      # std of the true plane tilt about the input frame's gravity (shrink): drifted-scan fit tilts p90 1.4 deg, max 2.6 deg (NV-3D drifted
+                           # dev half, results/error_budget/DISH_SUPPORT.md C); not fitted further: a tilt of this size is kept almost whole when well determined
+LEVEL_PT_SIGMA = 0.005     # m, per-point height noise of the table cloud used for the tilt precision (real LiDAR sigma-hat 4.4-5.5 mm)
+LEVEL_CORR = 1000.0        # points per independent sample: the fused cloud's errors are strongly correlated; chosen so a typical 450k-inlier table fit has a
+                           # tilt std of ~0.1 deg while a few hundred inliers (a sliver of table) are pulled to gravity
+LEVEL_TAPER_DEG = (10.0, 20.0)   # fit tilt beyond this is implausible for a levelled scene (wall / plate fit): weight eased to 0 (smoothstep, continuous)
+SOFT_GATE_DEG = (1.5, 3.0)       # 'soft' ablation: fit weight 1 below, 0 above, smoothstep between
+
+
+def _smoothstep(x: float, lo: float, hi: float) -> float:
+    t = min(max((x - lo) / (hi - lo), 0.0), 1.0)
+    return t * t * (3 - 2 * t)
+
+
+def _level_plane(n: np.ndarray, ref: np.ndarray, u: np.ndarray, mode: str, max_tilt_deg: float) -> tuple[np.ndarray, float | None, dict]:
+    """(normal, offset or None = keep the fit's, info) of the support plane from the fit normal `n`, its inliers `ref` and gravity `u`.
+
+    'shrink' has no branch on the angle: in the 2-D tilt space perpendicular to gravity (t = n_perp / n.u) it is the posterior mean of a N(0, tau^2)
+    prior and the fitted t_fit with covariance (sigma^2 / N_eff) (inlier scatter)^-1, i.e. t = V diag(w_k) V^T t_fit with w_k = 1 / (1 + (std_k / tau)^2),
+    V and std_k from the inlier scatter: an axis the inliers barely span is pulled toward gravity, a well-determined one is kept.  The plane goes
+    through the inlier centroid.
+    """
+    tilt = float(np.degrees(np.arccos(np.clip(n @ u, -1, 1))))
+    info: dict = {"tilt_deg": tilt, "level_w": 1.0}
+    if mode == "hard":
+        if tilt > max_tilt_deg:
+            return u, float(-np.median(ref @ u)), info | {"gravity_fallback": True, "level_w": 0.0}
+        return n, None, info
+    if mode == "fit":
+        return n, None, info
+    taper = 1.0 - _smoothstep(tilt, *LEVEL_TAPER_DEG)
+    if mode == "soft":
+        w = (1.0 - _smoothstep(tilt, *SOFT_GATE_DEG)) * taper
+        nb = u + w * ((n - (n @ u) * u) / max(n @ u, 1e-9))
+    elif mode == "shrink":
+        a = np.array([1.0, 0.0, 0.0]) if abs(u[0]) < 0.9 else np.array([0.0, 1.0, 0.0])
+        e1 = np.cross(u, a)
+        e1 /= np.linalg.norm(e1)
+        E = np.stack([e1, np.cross(u, e1)])                    # 2 x 3, basis of the plane perpendicular to gravity
+        t = E @ n / max(n @ u, 1e-9)
+        c = (ref - ref.mean(0)) @ E.T
+        ev, V = np.linalg.eigh(c.T @ c / max(len(ref), 1) + 1e-12 * np.eye(2))
+        std = LEVEL_PT_SIGMA / np.sqrt(max(len(ref) / LEVEL_CORR, 1e-3) * ev)    # tilt std (rad) along each principal axis of the inlier scatter
+        w_ax = taper / (1.0 + (std / np.radians(LEVEL_PRIOR_DEG)) ** 2)
+        tb = V @ (w_ax * (V.T @ t))
+        nb = u + tb[0] * E[0] + tb[1] * E[1]
+        w = float(w_ax.min())
+    else:
+        raise ValueError(f"gate_mode must be 'shrink', 'hard', 'fit' or 'soft', got {mode!r}")
+    nb = nb / np.linalg.norm(nb)
+    return nb, float(-(nb @ ref.mean(0))), info | {"level_w": float(w)}
+
+
 def fit_support_plane_info(pts: np.ndarray, dist_thresh: float = 0.002, n_iter: int = 2000,
                            up_hint: np.ndarray | None = None, robust: bool = True,
-                           band: float = 0.02, max_tilt_deg: float = 2.0, seed: int = 0) -> tuple[Plane, dict]:
+                           band: float = 0.02, max_tilt_deg: float = 2.0, seed: int = 0,
+                           gate_mode: str | None = None) -> tuple[Plane, dict]:
     """Robust support-plane fit. Returns (plane, info).
 
     1. coarse plane from Open3D RANSAC (as before);
@@ -105,9 +165,10 @@ def fit_support_plane_info(pts: np.ndarray, dist_thresh: float = 0.002, n_iter: 
        container rim / food), so food piles and rims cannot pull the plane up;
     3. RANSAC on the band with a `dist_thresh` inlier threshold, then least-squares refinement on
        the inliers (two passes);
-    4. with `up_hint` (gravity, ARKit +Y): if the fitted normal is more than `max_tilt_deg` away from
-       it, use the gravity-aligned plane through the robust lowest band instead and flag it
-       (`info["gravity_fallback"]`). `info["tilt_deg"]` is the disagreement of the *fit* with gravity.
+    4. with `up_hint` (gravity, ARKit +Y) the fitted normal is combined with gravity by `_level_plane` per `gate_mode`
+       (default `GRAVITY_GATE_MODE` = 'hard' = the old gate: a fit more than `max_tilt_deg` from gravity is
+       replaced by the gravity-aligned plane through the robust lowest band and flagged in `info["gravity_fallback"]`; 'shrink' = opt-in, continuous, no gate).
+       `info["tilt_deg"]` is the disagreement of the *fit* with gravity, `info["level_w"]` the weight kept on the fit.
     `robust=False` keeps the old single-pass Open3D RANSAC.
     """
     model, inliers = ransac_plane(pts, dist_thresh, n_iter, seed)
@@ -178,15 +239,12 @@ def fit_support_plane_info(pts: np.ndarray, dist_thresh: float = 0.002, n_iter: 
             info["n_inliers"] = int(np.sum(np.abs(low @ n + d) < dist_thresh))
         if up_hint is not None:
             u = np.asarray(up_hint, float) / np.linalg.norm(up_hint)
-            tilt = float(np.degrees(np.arccos(np.clip(n @ u, -1, 1))))
-            info["tilt_deg"] = tilt
-            if tilt > max_tilt_deg:
-                # gravity-aligned plane through the robust lowest band (inliers of the fit)
-                ref = low[np.abs(low @ n + d) < dist_thresh] if len(low) else pts
-                if len(ref) == 0:
-                    ref = pts
-                n, d = u, float(-np.median(ref @ u))
-                info["gravity_fallback"] = True
+            ref = low[np.abs(low @ n + d) < dist_thresh] if len(low) else pts      # inliers of the fit
+            if len(ref) == 0:
+                ref = pts
+            n_new, d_new, linfo = _level_plane(n, ref, u, gate_mode or GRAVITY_GATE_MODE, max_tilt_deg)
+            info.update(linfo)
+            n, d = n_new, (d if d_new is None else d_new)
     plane = Plane(n, d)
 
     if up_hint is not None:
