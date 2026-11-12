@@ -1,0 +1,141 @@
+{
+ "created": "2026-11-11T23:39:22",
+ "protocol": "GATE: scans with >= 2 kept items.  Primary condition: SAM 3 masks when >= 85 % of the training scenes have a clean SAM run, else GT masks.  Selection: min out-of-fold median APE (strict scene+asset folds, seed 0, 5 folds); ties within 0.2 pp -> fewer trees x depth.  Intervals: CQR at 80 % on the out-of-fold predictions.  Flag: calibrated width above the 80 %-keep quantile of the out-of-fold widths.",
+ "synth_learn_code_sha256": "c31c5f7a6640d64395b2be3839f73ac9ea10361804c33fca663d47c74fe3c352",
+ "git_commit_of_snapshot": "ae3401074514f9a099dc35984e8ddc05a50d4b5e",
+ "models": {
+  "sam": {
+   "path": "/nfs/roberts/project/cpsc4900/cpsc4900_njl36/resume_rmlearn/out/frozen/model_sam.pkl",
+   "sha256": "8c96886144cc644afb0b8b9e9c80dd8a02beb6407bf7fb1242cd3396c71c1dd4",
+   "meta": {
+    "cond": "sam",
+    "created": "2026-11-11T23:39:22",
+    "git_commit_of_snapshot": "ae3401074514f9a099dc35984e8ddc05a50d4b5e",
+    "pipeline_versions_of_training_results": [
+     "199c925f1654e894dbe8c60ec9222b789a3217604a76c75f111fcf9b32f74412"
+    ],
+    "pipeline_version": "199c925f1654e894dbe8c60ec9222b789a3217604a76c75f111fcf9b32f74412",
+    "gate_min_items": 2,
+    "width_thr": {
+     "item": {
+      "0.9": 1.651112643459752,
+      "0.8": 1.3591684738957566,
+      "0.7": 1.1433452820917627,
+      "0.5": 0.9075500363746679
+     },
+     "item_noname": {
+      "0.9": 2.3453274598478986,
+      "0.8": 1.9149188308908296,
+      "0.7": 1.6502175174375007,
+      "0.5": 1.2635938602868282
+     },
+     "scene": {
+      "0.9": 0.8955807094264269,
+      "0.8": 0.7954465707014177,
+      "0.7": 0.7300172260374214,
+      "0.5": 0.6313016381421822
+     },
+     "scene_noname": {
+      "0.9": 0.9250254910862775,
+      "0.8": 0.7924173753728798,
+      "0.7": 0.7334992046111722,
+      "0.5": 0.6442981394212551
+     },
+     "class": {
+      "0.9": 1.8549841512929968,
+      "0.8": 1.5387570334613543,
+      "0.7": 1.334118561571827,
+      "0.5": 1.0621354410582522
+     },
+     "class_noname": {
+      "0.9": 2.7110469552527476,
+      "0.8": 2.3555367545751245,
+      "0.7": 2.1165698074670276,
+      "0.5": 1.6275998758741381
+     }
+    },
+    "flag_keep_default": "0.8",
+    "protocol": "GATE: scans with >= 2 kept items.  Primary condition: SAM 3 masks when >= 85 % of the training scenes have a clean SAM run, else GT masks.  Selection: min out-of-fold median APE (strict scene+asset folds, seed 0, 5 folds); ties within 0.2 pp -> fewer trees x depth.  Intervals: CQR at 80 % on the out-of-fold predictions.  Flag: calibrated width above the 80 %-keep quantile of the out-of-fold widths.",
+    "n_train_rows": 2436,
+    "n_train_scenes": 658,
+    "synth_learn_code_sha256": "c31c5f7a6640d64395b2be3839f73ac9ea10361804c33fca663d47c74fe3c352",
+    "train_sets": [
+     "v3train",
+     "v3val",
+     "gtrain",
+     "gval"
+    ],
+    "name_info": "item name / kind as given to run_meal (oracle prompts in the benchmark); *_noname models drop every name-derived column"
+   }
+  },
+  "gt": {
+   "path": "/nfs/roberts/project/cpsc4900/cpsc4900_njl36/resume_rmlearn/out/frozen/model_gt.pkl",
+   "sha256": "2154997287e7581b93ac75dc9ec59e767e0ee03e15d0efa12770c32d6d0bf6f1",
+   "meta": {
+    "cond": "gt",
+    "created": "2026-11-11T23:39:22",
+    "git_commit_of_snapshot": "ae3401074514f9a099dc35984e8ddc05a50d4b5e",
+    "pipeline_versions_of_training_results": [
+     "199c925f1654e894dbe8c60ec9222b789a3217604a76c75f111fcf9b32f74412"
+    ],
+    "pipeline_version": "199c925f1654e894dbe8c60ec9222b789a3217604a76c75f111fcf9b32f74412",
+    "gate_min_items": 2,
+    "width_thr": {
+     "item": {
+      "0.9": 1.594354016780442,
+      "0.8": 1.2860542248936533,
+      "0.7": 1.0931570450410684,
+      "0.5": 0.868591322279939
+     },
+     "item_noname": {
+      "0.9": 2.286051109340357,
+      "0.8": 1.8437156785667907,
+      "0.7": 1.5712056439263669,
+      "0.5": 1.1960306006890584
+     },
+     "scene": {
+      "0.9": 0.8415679970062249,
+      "0.8": 0.7180336534163934,
+      "0.7": 0.6544741715338923,
+      "0.5": 0.5718150122438028
+     },
+     "scene_noname": {
+      "0.9": 0.8431434065950794,
+      "0.8": 0.7186770104071982,
+      "0.7": 0.6719113932816954,
+      "0.5": 0.5997782801144966
+     },
+     "class": {
+      "0.9": 1.7427220155012129,
+      "0.8": 1.45062922054391,
+      "0.7": 1.2720511565259252,
+      "0.5": 1.0024137841415448
+     },
+     "class_noname": {
+      "0.9": 2.532010493242909,
+      "0.8": 2.1814396107210996,
+      "0.7": 1.9489554760446954,
+      "0.5": 1.5586990684377808
+     }
+    },
+    "flag_keep_default": "0.8",
+    "protocol": "GATE: scans with >= 2 kept items.  Primary condition: SAM 3 masks when >= 85 % of the training scenes have a clean SAM run, else GT masks.  Selection: min out-of-fold median APE (strict scene+asset folds, seed 0, 5 folds); ties within 0.2 pp -> fewer trees x depth.  Intervals: CQR at 80 % on the out-of-fold predictions.  Flag: calibrated width above the 80 %-keep quantile of the out-of-fold widths.",
+    "n_train_rows": 2453,
+    "n_train_scenes": 659,
+    "synth_learn_code_sha256": "c31c5f7a6640d64395b2be3839f73ac9ea10361804c33fca663d47c74fe3c352",
+    "train_sets": [
+     "v3train",
+     "v3val",
+     "gtrain",
+     "gval"
+    ],
+    "name_info": "item name / kind as given to run_meal (oracle prompts in the benchmark); *_noname models drop every name-derived column"
+   }
+  }
+ },
+ "train_scene_coverage": {
+  "sam": 1.0,
+  "gt": 1.0
+ },
+ "primary": "sam"
+}

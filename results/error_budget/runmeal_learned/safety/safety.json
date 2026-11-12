@@ -1,0 +1,23 @@
+{
+ "mf3d_heldout63": {
+  "scans": 63,
+  "scans_with_>=2_items": 0,
+  "scans_changed": 0,
+  "median_APE_run_meal_%": 3.368498834121514,
+  "median_APE_with_correction_%": 3.368498834121514
+ },
+ "nvc99": {
+  "scans": 99,
+  "scans_with_>=2_items": 0,
+  "scans_changed": 0,
+  "median_APE_run_meal_%": 2.1734963418371334,
+  "median_APE_with_correction_%": 2.1734963418371334
+ },
+ "nvd_test41": {
+  "scans": 41,
+  "scans_with_>=2_items": 0,
+  "scans_changed": 0,
+  "median_APE_run_meal_%": 4.807699450217939,
+  "median_APE_with_correction_%": 4.807699450217939
+ }
+}

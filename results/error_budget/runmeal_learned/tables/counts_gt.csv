@@ -1,0 +1,6 @@
+cond,group,scenes,errored_scenes,kept_items,scored_items,orphan_items,merged_items(n_gt>=2),gt_items_scored,unmatched_dropped,unmatched_no_lift,unmatched_other,scenes_ge2_items,versions
+gt,train,820,0,2632,2614,18,81,2729,23,11,0,659,199c925f1654
+gt,fresh_test,60,0,168,165,3,10,178,2,1,0,46,199c925f1654
+gt,fresh_novel,29,0,83,83,0,5,88,0,0,0,23,199c925f1654
+gt,v4test,50,0,164,162,2,12,182,5,3,0,37,199c925f1654
+gt,v4novel,30,0,98,96,2,5,101,0,0,0,24,199c925f1654
