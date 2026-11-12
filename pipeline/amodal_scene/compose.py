@@ -52,7 +52,7 @@ def interfaces(scene, ia, ib, ih, own) -> dict:
 
 
 def partition(scene, claims: dict, gt_claims: dict | None = None, skin: float = 0.004, fallback: str = "c", claim_tol: float = 0.0,
-              extra: dict | None = None) -> dict:
+              extra: dict | None = None, keep_own: bool = False) -> dict:
     """`extra`: {rule name: owner array aligned with scene.S_voxels()} (e.g. the learned separator 's'); scored exactly like a / b / c."""
     ia, ib, ih, X = scene.S_voxels()
     vox = scene.vox
@@ -74,6 +74,8 @@ def partition(scene, claims: dict, gt_claims: dict | None = None, skin: float = 
     out = dict(n_S=int(len(X)), S_ml=float(len(X) * vox ** 3 * 1e6), vol=vol, unclaimed_frac=unclaimed, multi_frac=multi,
                claim_ml={i: float((ob == i).sum() * vox ** 3 * 1e6) for i in claims}, void_ml=float((own["b"] == 0).sum() * vox ** 3 * 1e6),
                iface={r: interfaces(scene, ia, ib, ih, o) for r, o in own.items()})
+    if keep_own:
+        out["_own"], out["_idx"] = own, (ia, ib, ih)
     # mesh volume of each complete shape that lies outside the budget (known empty / unreachable), a registration / shape consistency number
     if gt_claims is not None:
         og, ng = _owner_from_claims(gt_claims, X, 0.0)

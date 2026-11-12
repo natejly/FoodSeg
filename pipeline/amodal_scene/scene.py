@@ -56,7 +56,7 @@ class Grid:
 
 
 class Scene:
-    def __init__(self, ds: str, scene: str, vox: float = 0.003, pad: int = 10, forced_margin: float = 0.004, dirs: dict | None = None):
+    def __init__(self, ds: str, scene: str, vox: float = 0.003, pad: int = 10, forced_margin: float = 0.004, dirs: dict | None = None, dish: str = "gt"):
         from eval import sam3d_synth_prep as prep
         from foodscan.loader import Scan
         from foodscan.volume import CARVE_MIN_VOTES, CARVE_VOTE_FRAC, Plane, carve_plan, carve_survivors, depth_views
@@ -70,6 +70,14 @@ class Scene:
         self.sup = prep.gt_support(P["raw"], self.plane, self.reg)
         z = np.load(P["cl"] / "lift.npz")
         pts, lab = z["xyz"].astype(float), z["lift_label"]
+        self.dish = dish
+        if dish == "est":                                  # GT-free dish estimate of eval.synthstack_gap (flat floor under the food)
+            from eval.synthstack_gap import dish_support
+            self.sup = dish_support(pts, lab, self.plane) or self.sup
+        elif dish == "plane":                              # no dish model: the table plane
+            from types import SimpleNamespace
+            pl_ = self.plane
+            self.sup = SimpleNamespace(relative_height=lambda p: pl_.height(p), height_at=lambda p: np.zeros(len(p)))
         food = np.where(lab >= 252, 0, lab)
         scan = Scan(P["cl"], poses="arkit")
         self.views = depth_views(scan, stride=1, min_conf=1)
@@ -110,11 +118,16 @@ class Scene:
         X = self.g.to_world(pl, I[:, 0], I[:, 1], I[:, 2])
         self.surv = carve_survivors(X, self.views, margin=self.margin, min_votes=self.min_votes).reshape(nA, nB, nH)
         self.free = ~self.surv
-        hc = (np.arange(nH) + .5) * vox
-        ok = (hc[None, None, :] >= self.sup_h[:, :, None]) & (hc[None, None, :] <= self.top[:, :, None]) & foot[:, :, None]
-        self.S = self.surv & ok
+        self.rebuild_S()
         self.free_depth = ndi.distance_transform_edt(self.free).astype(np.float32) * vox
         self.items_by_id = {int(i["id"]): i for i in self.items}
+
+    def rebuild_S(self, carve: bool = True):
+        """S from the current top / foot / sup_h (and the carve survivors if `carve`)."""
+        nH = self.g.shape[2]
+        hc = (np.arange(nH) + .5) * self.vox
+        ok = (hc[None, None, :] >= self.sup_h[:, :, None]) & (hc[None, None, :] <= self.top[:, :, None]) & self.foot[:, :, None]
+        self.S = (self.surv & ok) if carve else ok
 
     def free_pen(self, X):
         """Depth (m) of world points inside the observed free space (0 outside it)."""

@@ -16,6 +16,7 @@ import numpy as np
 T_CM = 8.189281643514171 / 10.0
 RULES = ("a", "b", "c")
 ALL_ITEMS = False
+ENVLEAF = False
 
 
 def r4(it):
@@ -68,6 +69,8 @@ def items(scenes, variant, skin, rule, need_est=True):
             continue
         for iid, it in sc["items"].items():
             gt = it.get("gt_ml")
+            if ENVLEAF and it.get("source") == "procedural_leaves" and it.get("volume_envelope_ml"):
+                gt = it["volume_envelope_ml"]
             if not gt or gt <= 1 or (int(iid) not in sc["gt_ids"] and not ALL_ITEMS):
                 continue
             est = v["vol"][rule].get(iid)
@@ -133,9 +136,11 @@ def main():
     ap.add_argument("--out", required=True)
     ap.add_argument("--pred", default=None, help="csv scene_id,item_id,pred_ml (learned model)")
     ap.add_argument("--all-items", action="store_true", help="score every item with gt_ml > 1 mL (rules that need no mesh), not only items with a GT mesh")
+    ap.add_argument("--env-leaf", action="store_true", help="leafy items (source procedural_leaves) scored against volume_envelope_ml instead of the solid gt_ml")
     a = ap.parse_args()
-    global RULES, ALL_ITEMS
+    global RULES, ALL_ITEMS, ENVLEAF
     ALL_ITEMS = a.all_items
+    ENVLEAF = a.env_leaf
     S = load(a.dirs)
     RULES = tuple(S[0]["variants"][next(iter(S[0]["variants"]))][next(iter(next(iter(S[0]["variants"].values()))))]["vol"].keys())
     L = [f"# amodal_scene tables  ({len(S)} scenes from {', '.join(a.dirs)})", ""]
@@ -175,7 +180,7 @@ def main():
     if a.pred:
         P = {}
         for r in csv.DictReader(open(a.pred)):
-            P[(r.get("scene_id") or r["scene"]).split(":")[-1], int(r["item_id"])] = float(r.get("pred_ml") or r["vol_best"])
+            P[(r.get("scene_id") or r["scene"]).split(":")[-1], int(r["item_id"])] = float(r.get("pred_ml") or r.get("vol_best") or r["vol_learned_model"])
         pm = [(x, P[(x["scene"], x["id"])]) for x in base if (x["scene"], x["id"]) in P]
         if pm:
             L += ["Learned model on the same items: " + fmt(stats([p for _, p in pm], [x['gt'] for x, _ in pm])), ""]
@@ -198,6 +203,20 @@ def main():
                     d2 = boot(ape[k], apl, [sc_[i] for i in k])
                     s2 = f"{d2[0] * 100:+.1f} [{d2[1] * 100:+.1f}, {d2[2] * 100:+.1f}]"
             L.append(f"| {v} | {r} | {d1[0] * 100:+.1f} [{d1[1] * 100:+.1f}, {d1[2] * 100:+.1f}] | {s2} |")
+    L += ["", "## Scene-total error (sum over ALL items of a scene, rule volumes vs sum of gt_ml; median over scenes of |est/gt - 1| and signed)", "", "| variant | rule | scenes | median abs | median signed |", "|---|---|---|---|---|"]
+    for v in variants:
+        for r in RULES:
+            e = []
+            for sc in S:
+                vv = sc["variants"].get(v, {}).get("skin4")
+                if vv is None:
+                    continue
+                gtt = sum((i.get("gt_ml") or 0) for i in sc["items"].values())
+                est = sum(vv["vol"][r].get(k, 0.0) for k in sc["items"])
+                if gtt > 0:
+                    e.append(est / gtt - 1)
+            if e:
+                L.append(f"| {v} | {r} | {len(e)} | {np.median(np.abs(e)) * 100:.1f} | {np.median(e) * 100:+.1f} |")
     L += ["", "## Decomposition (voxel-based; fractions of the item's GT mesh volume; median |.| over items)", "",
           "| variant | skin | rule | n | |partition| med | |pile| med | |total| med | partition p90 | pile p90 |", "|---|---|---|---|---|---|---|---|---|"]
     for v in variants:

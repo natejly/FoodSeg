@@ -16,9 +16,26 @@ def gt_mesh(scene, iid: int, gt_ml=None):
     return (None if gt is None else gt["mesh"]), info
 
 
+class Shifted:
+    """MeshSDF with its zero level moved so that {sd <= 0} has the UNBIASED volume. The surface voxelisation + fill is dilated by about half a pitch (+4-5 % volume
+    on these items: the first version of this package used sd <= 0 and every claim was 4.8 % too large); the shift is the quantile of the lattice sd that
+    reproduces `vol_m3` (mesh volume for watertight GT, voxel_volume for filled meshes). Callable like MeshSDF."""
+
+    def __init__(self, sdf, vol_ref=None):
+        self.sdf = sdf
+        vol = sdf.vol_m3 if vol_ref is None else vol_ref
+        vals = (sdf.s.ravel() * sdf.p).astype(np.float64)
+        n = int(min(max(vol / sdf.p ** 3, 1), len(vals) - 1))
+        self.shift = float(np.partition(vals, n)[n])
+        self.vol_m3 = sdf.vol_m3
+
+    def __call__(self, x):
+        return self.sdf(x) - self.shift
+
+
 def make_sdf(mesh, watertight: bool, exact_ok=True):
     vol = abs(mesh.volume) if watertight else None
-    return MeshSDF(mesh, exact=bool(watertight and exact_ok), vol_ref=vol)
+    return Shifted(MeshSDF(mesh, exact=bool(watertight and exact_ok), vol_ref=vol), vol)
 
 
 def claim_from(sdf: MeshSDF, mesh) -> Claim:

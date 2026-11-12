@@ -56,11 +56,12 @@ def one_scene(ds, scene, a):
         rows["items"][str(iid)] = it_row
     variants = {} if a.no_gtpose else {"gtpose": gt_claims}
     extra = {}
-    if a.sep:
-        import pickle
-        from amodal_scene.separator import predict_owner
-        extra = {"s": predict_owner(pickle.load(open(a.sep, "rb")), sc)}
-        variants["nomesh"] = {}                                              # no shape model: rules a / c and the learned separator s only
+    if a.sep or a.nomesh:
+        if a.sep:
+            import pickle
+            from amodal_scene.separator import predict_owner
+            extra = {"s": predict_owner(pickle.load(open(a.sep, "rb")), sc)}
+        variants["nomesh"] = {}                                            # no shape model: rules a / c and the learned separator s only
     rng = np.random.default_rng(int(scene[1:]))
     regs = {}
     for lv in a.levels:
@@ -103,6 +104,7 @@ def main():
     ap.add_argument("--vox", type=float, default=0.003)
     ap.add_argument("--sep", default=None, help="pickled (owner, void) separator models: adds variant 'nomesh' with rules a / c / s")
     ap.add_argument("--no-gtpose", action="store_true")
+    ap.add_argument("--nomesh", action="store_true", help="variant 'nomesh' with rules a / c only")
     a = ap.parse_args()
     from amodal_scene.scene import scenes_of
     a.out.mkdir(parents=True, exist_ok=True)
