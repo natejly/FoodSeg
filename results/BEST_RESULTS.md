@@ -237,14 +237,35 @@ Tests: `cd pipeline && python -m pytest tests -q` with the pyenv Python 3.10.9 g
 - Synth v4 is not pristine; unmatched items are dropped from plated medians unless stated; about 46% of v4 items share procedural generators with training data.
 - Runtime is about 2.3 minutes per real scan on one laptop core.
 
-## 10. Still running when this was written
+## 10. Results that landed after the sections above (2026-11-12)
 
-| Work | What it will add |
-|---|---|
-| Learned correction trained on real `run_meal` output, with dish-total and per-class targets, calibrated uncertainty, and a freshly generated held-out set | The largest reachable plated gain (39% towards about 20-28%, estimated) |
-| Plated scenes: bowl-guard and plate-clip read-back, `--partition` evaluation, instance-aware merging of touching same-name items | Final guarded v3/v4 numbers; whether partition helps in the real pipeline |
-| Scene composition: what the 8.6% ceiling is made of; held-out score for the nearest-surface rule; whether a learned separator is worth training | Whether part of the plated "error" is benchmark label noise |
-| Noise-adaptive refinement on the two real scans | The last check before making it the default |
+These supersede the "pending" notes in sections 3.5, 4.1 and 4.3. Nothing is still running.
+
+**Learned correction trained on real `run_meal` output** (`results/error_budget/RUNMEAL_LEARNED.md`). Trained on the real pipeline's output for 820 simulated scenes (SAM 3 masks), frozen, scored once on a freshly generated held-out set (new seed, 89 scenes, assets never used in training).
+
+| Set | Items | `run_meal` | With correction | Change [95% CI] |
+|---|---|---|---|---|
+| Fresh held-out, per item | 245 | 25.2% | 17.2% [14.2, 20.9] | -8.0 [-14.6, -3.0] |
+| Fresh, unseen categories | 81 | 20.8% | 17.2% | -3.6 [-12.1, +1.8] |
+| v4 (not pristine) | 160 | 34.5% | 19.0% | -15.5 [-23.4, -4.8] |
+| Fresh, per food class on the dish | - | 27.0% | 16.3% | -10.7 [-16.3, -3.3] |
+| Fresh, dish total | 89 scenes | 11.4% | 9.6% | not significant |
+
+Without the food name the gain is not significant (23.9%); names here are oracle names. Calibrated 80% intervals cover 79.5% out of fold and 86% on the fresh set; flagging the least certain 22% leaves 16.4% on the rest. Single-item scans are bit-identical with it enabled (gate: two or more items). It runs as a post-processor (`python -m synth_learn.apply`), is version-locked to the pipeline snapshot it was trained on, and has not been run on real plates. If each dish total were known exactly the per-item error would be 11.6%.
+
+**Ceiling decomposition** (`results/amodal_scene/README.md`). The ground-truth-shape ceiling is 8.4% after a half-voxel bug fix. It is two opposite errors that cancel in the median but not per item: the measured top surface sits about 6.5% low and noise erodes 2.7% more, while the carve margin leaves a shell of about +8%. With true poses, noise-free depth, finer voxels and the true envelope together it is 5.1%. Benchmark labels are not the cause (mesh volume / stated volume has median 1.003). The dish is by far the largest term whenever it is not given (estimated flat dish in an otherwise all-oracle setting: 30%).
+
+**SAM 3D on held-out plated data:** 19.6% (v3 test) and 17.2% (v4), against 13.4% and 14.4% for the learned model on the same items. Closed.
+
+**Separating touching items.** The nearest-visible-surface rule helps items in a pile (51.7% to 11.1% on dev) and hurts items that only touch at the side (8.8% to 13.6%). In the real pipeline `--partition nearest` now fires only when two items overlap in plan view by at least 1.6 cm2 (set on v3). Result: per-item median neutral (v3 val+test 23.8% to 20.3%, CI touches zero; v4 -2.3 [-7.7, +1.1]), scene total slightly better (v4 19.2% to 17.0%). It stays opt-in. A learned separator (owner AUC 0.987) halved partition error on v4 but did not generalise on v3 test.
+
+**Instance-aware merging** (`--merge instance`, opt-in). Touching same-name items stay separate when the 2D masks consistently show two instances. Matched items rise (v4: 162 to 172 with ground-truth masks, 117 to 125 with SAM 3) with almost no extra splits, but scene totals shift slightly on v3, so it is not the default. A bug was fixed on the way: `--sam-masks` runs had been loading ground-truth masks, so earlier "SAM 3" synth rungs through `run_meal` were ground-truth-lifted.
+
+**Final guarded plated numbers through `run_meal` (no flags):** v3 24.3% per item (16.1% scene total), v4 39.7% (19.3%); with unmatched items as 100% error, 25.0% and 43.5%. The bowl wall guard and plate-clip gate leave all 551 MF3D and NV-3D scans bit-identical to the pre-bowl baseline, and analytic shapes return to baseline.
+
+**Noise-adaptive refinement on real scans, and frame anchoring.** On real scan 212836 the adaptive mode exposed a bug: the refinement solve was free in a global rigid transform, and the whole camera set tilted 3.3 degrees off gravity, which switched carving off. Refined poses are now anchored to the input frame (default on, both modes; relative poses and simulated gains unchanged; 3 new tests). With carving working, the adaptive mode on that scan is 2.6-3.6 points worse than default (kiwi +12.8% vs +9.2%, sweet potato +5.1% vs +2.5%), while simulation says it is 3-5 points better under noise and drift. Four items cannot settle it, so `noise_adapt` stays opt-in.
+
+**Test suite at the final commit (`82f80d95`):** 297 passed, 22 skipped.
 
 Open decisions for the author: whether to report dish totals and per-class volume as the plated headline; whether to capture about 20 real plates with measured volumes; which external datasets to bring in.
 
