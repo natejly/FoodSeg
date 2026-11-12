@@ -152,3 +152,214 @@ Tests (shared wrapper): with the guard on, before the last two edits, 276 passed
 ## 8. Instance-aware merging
 
 Not started: the cluster login expired before the merge study could be pulled. Prepared (not run): `scratch/merge_dump.py` (pre-merge labels + fused cloud with GT and SAM 3 masks, `code_dump`, job 33011156 FINISHED, `out/mdump_v3/cache/`) and `scratch/merge_study.py` (per touching same-name pair: contact, valley depth at the seam, normal break, truth = same GT instance). Observation so far: with GT masks every lift id is one GT instance, so every merge there is a wrong merge (6 of 7 unmatched on v3, 11 of 14 on v4); the signal has to be measured on the SAM 3 run, where fragmentation exists.
+
+
+## 9. Part 1 read-back, final no-flag numbers (2026-11-11)
+
+Read-back of the runs left by section 7 (only login-node tables were computed; no code was edited). Code states: `code_base` = 5429157b (committed baseline before the bowl work), `code_final` = wall guard OFF, no clip gate (section 3 / 5 "final"), `code_final2` = wall guard ON, no clip gate (jobs 33004084-89 regression, 33004090-93 synth), `code_final3` = wall guard + clip gate = repo HEAD behaviour (jobs 33010968-73 regression, 33010974-77 synth). Tools: `$PROJ/resume_plated/scratch/part1_reg.py` (three-way, paired, bit-identity tolerance 1e-4 pp; output `out/part1_reg_table.txt`), `final_stats` on code_final3 (`out/reg3_stats/`), `scratch/p1_synth.sh` (`eval.plated_report`, scene-clustered paired bootstrap 10000, seed 0; `out/p1_v3.md`, `out/p1_v4.md`; combined symlink roots `out/p1_v3|v4/`: B = `base_v?/R2`, R0/R1/R1b = `final_v?`, R2/R2s/R3 = `fin3_v?`, `wg_*` = `fin2_v?`, `off_*` = `final_v?`, S = `fin3_v?_status/B`). Local copies of the tables: `/tmp/p1_real/tables/`. No threshold was fitted; v4 is not pristine held-out (see top).
+
+### 9.1 Plate-clip gate: three-way regression (median APE %, final no-flag; "differ" = scans whose per-scan estimate differs from the baseline by > 1e-4 pp; CI = paired bootstrap over items)
+
+| set | n | (1) baseline code_base | (2) wall guard, no clip gate (code_final2) | (3) guard + clip gate = HEAD (code_final3) | (2) - (1) | (3) - (1) | differ (2) vs (3) | reference: guard off (code_final) |
+|---|---|---|---|---|---|---|---|---|
+| MF3D held-out | 63 | 3.37 | 3.37 | 3.37 | 0.00, 0 differ | 0.00, **0 differ** | 0 | 3.49 (5 differ) |
+| MF3D watertight | 125 | 3.08 | 3.08 | 3.08 | 0, 0 differ | 0, **0** | 0 | 3.10 (9) |
+| MF3D non-watertight | 165 | 5.51 | 5.51 | 5.51 | 0, 0 differ | 0, **0** | 0 | 5.97 (12) |
+| MF3D all scans | 290 | 3.92 | 3.92 | 3.92 | 0.00 [0.00, 0.00], 0 worse / 0 better, 0 differ | 0.00 [0.00, 0.00], 0 / 0, **0 differ** | 0 | 4.35 (+0.42 [-0.01, +1.06], 14 worse / 7 better, 21 differ) |
+| NV-3D clean | 99 | 2.17 | 2.17 | 2.17 | 0 differ | **0** | 0 | 2.17 (1) |
+| NV-3D drifted | 99 | 4.21 | 4.21 | 4.21 | 0 differ | **0** | 0 | 4.21 (1) |
+| NV-3D drifted test half | 41 | 4.81 | 4.81 | 4.81 | 0 | **0** | 0 | 5.06 (1) |
+| NV-3D drifted dev half | 58 | 4.10 | 4.10 | 4.10 | 0 | 0 | 0 | 4.10 |
+| MF3D held-out with drift | 63 | 4.41 | 4.41 | 4.41 | 0 differ | **0** | 0 | 4.41 (4) |
+| MF3D 5 mm-corr held-out | 63 | no base re-run (committed 5.04) | 5.04 | 5.04 | | | 0 | 5.04 (4 differ vs HEAD) |
+| analytic 2 mm | 18 | 3.59 (committed appendix A 3.68) | 3.68 | **3.59** | +0.09 [-0.03, +0.22], 3 worse / 2 better, 5 shapes differ | 0.00, 0 / 0, **0 shapes** | 5 | 4.12 (6) |
+| analytic 5 mm-corr | 18 | 1.84 (committed 1.93) | 1.93 | **1.84** | +0.09 [-0.18, +0.57], 3 / 2, 5 shapes | 0.00, 0 / 0, **0 shapes** | 5 | 2.16 (6) |
+
+Reading. (a) Bit-identity: HEAD is bit-identical to the baseline re-run on all 551 MF3D / NV-3D scans that have one (290 + 99 + 99 + 63; 0 differ) and on the 36 analytic shape runs. The wall guard alone (code_final2) already gives 0 differing scans on every MF3D / NV-3D set; guard-only vs HEAD differ only on analytic shapes (5 of 18 per set). MF3D 5 mm-corr has no base re-run, but guard-only and HEAD agree on all 63. (b) Analytic: the expectation "back to 3.68 / 1.93" is **refuted as stated**: HEAD gives **3.59 / 1.84**, equal bit for bit to the `code_base` re-run (0 shapes differ). 3.68 / 1.93 are the guard-only values (code_final2) and the committed appendix A values; HEAD is 0.09 better than those. Why the committed appendix A differs from the base re-run by 0.09 was not investigated. Shapes that differ between guard-only and HEAD / baseline (same five in both sets): cyl_r4_h4, sphere_r3, sphere_r4.5, torus_R4_r1.5, torus_R5_r2 (signed error 2 mm set, baseline -> guard-only: -3.13 -> -3.31, -4.08 -> -4.19, -1.72 -> -1.66, -4.88 -> -4.86, -3.01 -> -3.24 %; 5c set -2.34 -> -1.98, -1.71 -> -2.34, -0.16 -> -0.28, -1.81 -> -2.41, +0.88 -> +0.86 %). (c) Correction to section 7: its table gives the analytic medians "guard on" as 4.12 / 2.16; on disk those are the guard-OFF numbers (`code_final`); guard-on (`code_final2`) is 3.68 / 1.93. Guard-off differs from baseline on 6 analytic shapes, the extra one being `sphere_r7` (-0.1 -> -6.8 %), which the wall guard fixes; the other five are the clip, which the gate fixes.
+
+### 9.2 Real scans (local, committed content via `git archive`, no flags, GT masks, `--no-nutrition`, 1 thread; GT kiwi 90.5 mL, sweet potato 252 mL from mass / handbook density, not measured)
+
+Runs: baseline = `git archive 5429157b` (pre-bowl); HEAD = `git archive HEAD` (234e464d; the worktree itself holds other agents' uncommitted edits, so it was not used); "noclip" = HEAD with the clip forced to `lo = 0.0` (temp copy, `dish_surface.py` line 91 only). Code copies `/tmp/p1_real/{base,head,noclip}`; outputs `/tmp/p1_real/out/{base,head,noclip}_<scan>.json` (+ .log, .sec); scripts `/tmp/p1_real/run.sh`, `/tmp/p1_real/rep.py`. Item ids: 212836 id 1 kiwi, id 2 sweet potato; 213105 id 1 sweet potato, id 2 kiwi. The machine was loaded (load 6-16) when these ran (one process at a time).
+
+| scan | item | GT mL | baseline mL (signed) | HEAD mL (signed) | noclip mL (signed) |
+|---|---|---|---|---|---|
+| 212836 | kiwi | 90.5 | 100.91 (+11.50 %) | 100.91 (+11.50 %) | 100.91 (+11.50 %) |
+| 212836 | sweet potato | 252 | 259.41 (+2.94 %) | 259.41 (+2.94 %) | 259.41 (+2.94 %) |
+| 213105 | sweet potato | 252 | 254.76 (+1.10 %) | 248.63 (-1.34 %) | 254.76 (+1.10 %) |
+| 213105 | kiwi | 90.5 | 94.23 (+4.12 %) | 90.31 (-0.21 %) | 94.23 (+4.12 %) |
+| median APE, 4 items | | | **3.53** | **2.14** | 3.53 |
+
+Does the 5 mm clip fire? The gate quantity `dish_surface.info["h_med_mm"]` (open if >= 5 mm) is 12.4 mm on 212836 and 5.43 mm on 213105: the gate is open on both, but the clip changes volumes **only on 213105** (HEAD vs noclip: kiwi -3.9 mL, sweet potato -6.1 mL). noclip is bit-identical to the baseline on all four items; on 212836 HEAD = noclip = baseline (fitted floor 3.6 mm under a 12 mm band, nothing in the items reads below 5 mm). So the whole 3.53 -> 2.14 change is the clip on 213105 (n = 4, two scans, GT not measured: not evidence), and 213105's margin is thin (5.43 vs 5.0 mm). Baseline numbers for the other agents: 212836 kiwi +11.5 %, sweet potato +2.9 %, unchanged by HEAD. The wall guard is irrelevant here (plate and bare table, no revolution fit).
+
+### 9.3 Synth v3 (dev) and v4 (one shot) with the final code
+
+Matched = GT items that have a pipeline item. v3: 135 of 142 (130 in all of R0-R3); v4: 162 of 175 (154 in all of R0-R3). Unmatched in R2 (`fin3_v?_status`): v3 6 merged (median GT 33.8 mL) + 1 dropped (48.4 mL); v4 11 merged (11.2 mL) + 2 dropped (22.9 mL) (section 3 said 3 dropped; the final code matches one more item). Changes are median-APE differences vs B (committed baseline, `base_v?/R2`) with scene-clustered paired CIs.
+
+Rungs (matched in all of R0, R1, R1b, R2, R3), median APE / median signed:
+
+| set | R0 | R1 | R1b | **R2 (final)** | R3 (+amodal, opt-in) | scene TOTAL median APE R0 / R1 / R1b / R2 / R3 |
+|---|---|---|---|---|---|---|
+| v3 dropped (n 130) | 64.9 / +30.2 | 47.6 / +36.4 | 42.2 / +23.1 | **23.6 / -8.5** | 18.9 / +0.4 | 62.4 / 51.5 / 43.7 / 16.1 / 15.0 |
+| v3 unmatched = 100 % (n 142) | 67.3 / +22.9 | 49.2 | 51.1 | **25.0 / -11.2** | 21.8 / -2.7 | (same: totals do not depend on matching) |
+| v4 dropped (n 154) | 54.1 / +25.0 | 48.8 / +31.4 | 46.7 / +8.1 | **38.2 / -10.8** | 30.1 / +0.9 | 30.3 / 31.7 / 29.2 / 19.3 / 16.6 |
+| v4 unmatched = 100 % (n 175) | 58.2 / +13.2 | 54.6 | 53.9 | **43.5 / -13.3** | 38.0 / -3.3 | (same) |
+
+B vs R2 / R2s / R3 (R2s = + `--sauce-layer-mm 8.189`, R3 = + `--amodal-fill`, both opt-in), all items, both conventions:
+
+| set | convention | n | B | **R2 final** [change vs B, CI] | R2s | R3 [change vs B, CI] |
+|---|---|---|---|---|---|---|
+| v3 | dropped | 135 | 36.7 | **24.3** [-12.3 (-33.7, -2.1)] | 23.8 | 19.7 [-17.0 (-36.9, -5.5)] |
+| v3 | unmatched = 100 % | 142 | 42.4 | **25.0** [-17.4 (-34.7, -2.9)] | 24.8 | 21.8 [-20.6 (-38.2, -6.0)] |
+| v4 | dropped | 162 | 45.8 | **39.7** [-6.1 (-16.9, -0.2)] | 35.2 | 31.6 [-14.2 (-21.6, -5.7)] |
+| v4 | unmatched = 100 % | 175 | 48.8 | **43.5** [-5.3 (-16.5, 0.0)] | 40.9 | 38.0 [-10.8 (-23.5, -4.5)] |
+
+Scene TOTAL volume error (50 scenes, median APE / median signed): v3 B 45.1 / +8.4, R2 16.1 / -11.1 [-29.0 (-46.7, -18.2)], R2s 16.3, R3 15.0 / -0.4 [-30.1 (-47.9, -15.8)]; v4 B 23.2 / -0.7, R2 19.3 / -11.1 [-3.9 (-17.8, +1.4)], R2s 19.1, R3 16.6 / -3.9 [-6.6 (-19.9, -0.8)].
+
+Subsets, dropped convention, median APE (R2 change vs B with CI):
+
+| subset | v3 n | B | R2 | R2s | R3 | R2 - B [CI] | v4 n | B | R2 | R2s | R3 | R2 - B [CI] |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| all | 135 | 36.7 | 24.3 | 23.8 | 19.7 | -12.3 [-33.7, -2.1] | 162 | 45.8 | 39.7 | 35.2 | 31.6 | -6.1 [-16.9, -0.2] |
+| isolated | 68 | 58.6 | 18.2 | 18.2 | 16.2 | -40.4 [-53.4, -6.4] | 76 | 43.5 | 25.6 | 20.2 | 27.0 | -17.9 [-28.8, -5.7] |
+| stacked | 67 | 28.5 | 28.8 | 28.5 | 21.8 | +0.4 [-10.9, +7.1] | 86 | 47.6 | 48.0 | 48.4 | 36.3 | +0.5 [-11.0, +5.1] |
+| rigid | 43 | 21.2 | 21.6 | 21.6 | 16.3 | +0.4 [-2.1, +2.9] | 64 | 32.4 | 28.2 | 28.2 | 28.6 | -4.2 [-13.6, +2.3] |
+| soft/pile | 70 | 34.9 | 17.3 | 18.7 | 13.5 | -17.6 [-43.1, -4.1] | 66 | 36.9 | 26.8 | 28.4 | 19.1 | -10.1 [-25.6, 0.0] |
+| leaf (GT-definition issue) | 13 | 865.6 | 639.3 | 639.3 | 639.3 | -226 | 14 | 1055 | 946 | 946 | 946 | -109 |
+| topping/sauce | 9 | 78.4 | 65.5 | 47.8 | 65.5 | -12.9 [-173.9, +125.4] | 18 | 87.1 | 86.6 | 62.5 | 79.2 | -0.5 [-30.8, +8.0] |
+| bowl | 51 | 62.7 | 23.4 | 23.4 | 16.4 | -39.2 [-64.1, -24.5] | 76 | 47.9 | 36.9 | 38.9 | 31.2 | -11.0 [-26.6, -0.7] |
+| plate | 84 | 24.0 | 24.6 | 24.2 | 21.8 | +0.6 [-5.2, +5.6] | 86 | 41.6 | 40.3 | 32.4 | 32.5 | -1.3 [-11.0, +3.7] |
+| size small | 47 | 66.2 | 59.9 | 47.9 | 69.5 | -6.2 [-32.7, +22.1] | 53 | 87.9 | 87.7 | 80.9 | 87.9 | -0.2 [-26.6, +0.2] |
+| size mid | 41 | 26.6 | 15.3 | 15.9 | 13.4 | -11.3 [-20.7, -1.1] | 51 | 30.0 | 19.5 | 19.7 | 17.1 | -10.5 [-23.0, +2.3] |
+| size large | 47 | 45.7 | 16.9 | 16.9 | 14.6 | -28.8 [-47.4, -5.2] | 58 | 33.0 | 27.4 | 28.4 | 22.4 | -5.6 [-16.2, +1.5] |
+
+The unmatched = 100 % versions of every subset are in `/tmp/p1_real/tables/p1_v?.md` (sections T3), cluster `out/p1_v?.md`.
+
+Comparison with section 3 (guard OFF, `final_v?`) and section 7 expectations. (i) The clip gate has **zero effect on synth**: wall-guard-only (`fin2_*`) and HEAD (`fin3_*`) estimates are bit-identical (0 of 137 / 164 items, 0 scenes differ, in R2, R2s and R3, v3 and v4). (ii) The wall guard costs part of the bowl gain, as section 5 predicted for v3 (R2 23.8 -> 24.3 on the 135 matched, scene total 16.1 -> 16.1), but more on the opt-in amodal rung: v3 R3 19.0 -> 19.7; v4 R2 39.3 -> 39.7, v4 R3 28.8 -> 31.4 (change vs B -16.6 -> -14.0), v4 scene total R3 14.9 -> 16.6. Guard off vs HEAD differ on 4 items (v3) and 14 (v4). B on v4 reads 45.4 on 161 items (section 3) and 45.8 on 162 (now). So the section 7 expectation (no big change) holds for v3 and for R2; the v4 R3 rung loses about 2.6 pp to the guard. The unmatched = 100 % convention shifts all medians by 1-5 pp and changes no conclusion: bowls, isolated and soft/pile improve significantly; plates and stacked (R2) do not (CIs include 0).
+
+### 9.4 Final no-flag numbers, every set (median APE %, HEAD behaviour = code_final3; synth = R2)
+
+| set | n | final no-flag | baseline / reference | notes |
+|---|---|---|---|---|
+| MF3D held-out | 63 | 3.37 | 3.37 | 0 scans differ |
+| MF3D watertight | 125 | 3.08 | 3.08 | |
+| MF3D non-watertight | 165 | 5.51 | 5.51 | |
+| MF3D all | 290 | 3.92 | 3.92 | change 0.00 [0.00, 0.00], 0 / 0 |
+| MF3D 5 mm-corr held-out | 63 | 5.04 | committed 5.04 | |
+| MF3D held-out with drift | 63 | 4.41 | 4.41 | |
+| NV-3D clean | 99 | 2.17 | 2.17 | |
+| NV-3D drifted | 99 | 4.21 | 4.21 | |
+| NV-3D drifted test half | 41 | 4.81 | 4.81 | |
+| analytic 2 mm | 18 | 3.59 | 3.59 base re-run (committed 3.68) | |
+| analytic 5 mm-corr | 18 | 1.84 | 1.84 base re-run (committed 1.93) | |
+| real scans (4 items) | 4 | 2.14 | 3.53 | 212836 kiwi +11.5 %, sweet potato +2.9 %; 213105 -1.3 / -0.2 % |
+| synth v3 dev, dropped | 135 | 24.3 | B 36.7 | -12.3 [-33.7, -2.1]; scene total 16.1 vs 45.1 |
+| synth v3 dev, unmatched = 100 % | 142 | 25.0 | B 42.4 | -17.4 [-34.7, -2.9] |
+| synth v4 (not pristine), dropped | 162 | 39.7 | B 45.8 | -6.1 [-16.9, -0.2]; scene total 19.3 vs 23.2 |
+| synth v4 (not pristine), unmatched = 100 % | 175 | 43.5 | B 48.8 | -5.3 [-16.5, 0.0] |
+
+Unverified / open: the 0.09 pp committed-vs-base-re-run analytic difference is unexplained; MF3D 5 mm-corr has no base re-run (committed value only); the real-scan clip margin rests on one scan (213105, 5.43 vs 5.0 mm); the unmatched = 100 % convention was done for synth only (MF3D / NV-3D have no unmatched items); R0, R1, R1b were not re-run (taken from `final_v?`; the guard and the clip do not act on them); CIs are scene-clustered for synth, item-paired for MF3D / NV-3D / analytic.
+
+## 10. Instance-aware merging (2026-11-11)
+
+Part 3 (replaces the "not started" of section 8). Development on synth v3 only (50 scenes, 142 GT items); v4 NOT run. Opt-in `run_meal(merge="instance")` / `--merge instance`; the default (`merge="name"`) is byte-identical (section 10.5).
+
+**10.0 A bug found on the way (affects earlier "SAM 3" rungs).** `run_meal` read `load_masks(scan_dir if masks_dir == scan_dir/"masks" else masks_dir.parent)`: a `masks_dir` that is not literally named `masks` under its own parent lifted `<parent>/masks` instead. `eval.final_synth_run --sam-masks` passes `<scan>/masks_sam`, so every earlier synth "R2sam" run lifted the GT masks (names `crispy-pork-rib` etc. in `lift.npz`) and used the SAM masks only for pose refinement; `eval.mf3d_e2e_run` (`gt/masks`) and the real scans (`masks`) were not affected. Fixed (`load_masks(scan_dir, masks_dir)`, two call sites in `run_meal.py`); identical for a dir named `masks`. The first merge dump of the previous agent (`out/mdump_v3`) was therefore GT-lifted in both kinds, and its "truth" column mostly measured GT-id mapping noise. All SAM numbers below are after the fix. Anyone who ran `--sam-masks` rungs before should re-run them (Part 2 / orchestrator: check).
+
+**10.1 Signal (study on SAM 3 lifts of v3, run `m3_v3_sam/R2m0sam`, job 33052370; rule off, evidence logged).** Candidates: pairs of touching same-name items as `merge_contiguous` sees them (contact >= 0.3): **84 pairs, 48 truly the same GT instance (fragments), 36 distinct** (truth = majority GT id under each label's points <= 4 mm, `eval.merge_truth`; 42 pairs with both labels >= 80 % pure: 35 same / 7 distinct; GT used to label the study, not in the rule). Measured per pair: `labels.pair_evidence` = over the frames that see both labels (>= 5 visible mask-labelled points each, points within 3 mask px of a mask edge dropped), the share of frames in which ONE mask id (after the lift's repair map) is the mode of both labels' points and holds >= 50 % of each. Plus 3D seam features (valley depth at the contact, normal break, from GT plane, study only).
+
+| signal | AUC same-instance > distinct (all 84) | clean 42 |
+|---|---|---|
+| **co-mask frame share (`co_frac`)** | **0.73** | **0.80** |
+| same, edge points kept / share gate 0.3 instead of 0.5 | 0.70 / 0.74 | 0.74 / 0.83 |
+| valley depth (mm) | 0.54 | 0.42 |
+| valley depth relative | 0.50 | 0.36 |
+| normal break at the seam | 0.51 | 0.30 |
+| smaller fragment size / size ratio / frames seeing both | 0.43 / 0.55 / 0.46 | 0.27 / 0.49 / 0.43 |
+
+Only the 2D co-mask signal carries information; 3D seam geometry does not separate (AUC ~ 0.5, inverted on the clean subset). Mechanism: SAM 3 sometimes returns one object whole (one mask covers both fragments: co_frac median 0.43 for same-instance pairs) while two real instances are mostly two masks (median 0.20, but SAM also merges touching same-class items in some frames: the overlap). Operating points (keep apart when >= 3 frames see the pair and `co_frac` < t; pairs, not items):
+
+| t | same-instance pairs wrongly kept apart (new splits) | distinct pairs kept apart (merges avoided) |
+|---|---|---|
+| 0.05 | 1 / 48 | 6 / 36 |
+| 0.10 | 1 / 48 | 8 / 36 |
+| **0.15 (default `MERGE_CO_MIN`)** | **2 / 48** | **12 / 36** |
+| 0.20 | 9 / 48 | 14 / 36 |
+| 0.30 | 18 / 48 | 18 / 36 |
+
+Thresholds and origin: `MERGE_CO_MIN` 0.15 (picked on these v3 SAM pairs: the last point before the split count jumps; 0.10 / 0.20 shown in 10.3), `MERGE_MIN_FRAMES` 3 (fewer frames seeing both: no evidence, the pair merges as today), `MERGE_MIN_PX` 5, `MERGE_EDGE_PX` 3 mask px (boundary points fall on the neighbour's mask under occlusion: without it GT-mask pairs, which are distinct by construction, showed 4 of 11 "joint" frames), `MERGE_SHARE` 0.5 (a priori, not swept). Only `MERGE_CO_MIN` was tuned on the data (the others were set before or after one look at the GT-mask pairs, see above). 36 distinct pairs is a small sample; the truth of tiny / impure fragments is itself uncertain.
+
+**10.2 Implementation.** `labels.merge_contiguous(..., keep_apart=None)` (a same-name pair for which the callback is True is not linked; default None unchanged), `labels.pair_evidence`, `labels.make_keep_apart`; `run_meal(merge="name"|"instance", merge_co_min=None)`, CLI `--merge`, `--merge-co-min` (0 = rule off, evidence only); with `instance` the per-pair evidence and decision go to `support.merge.pairs`. Uses only the scan frames, the masks and the lift's repair map (no GT). Generic-"food" -> named merging (second rule in `merge_contiguous`) is NOT touched. Rungs `R2m`, `R2m15`, `R2m20`, `R2m0` and `--sam-rungs` in `eval.final_synth_run`; `--merge` in `eval.mf3d_e2e_run`; reports `eval.merge_report`, `eval.merge_truth`, `eval.merge_real`. Tests `pipeline/tests/test_instance_merge.py` (2: counts of joint frames incl. repair map; keep apart / merge / no-evidence-merge).
+
+**10.3 v3 evaluation through the real `run_meal`** (code snapshot `resume_merge/code_m4`, jobs 33054414 GT masks, 33054415 SAM masks; earlier threshold sweep `code_m3` jobs 33052369/33052370/33053351/33053352). Rung R2 = default, R2m = `--merge instance` (0.15). "Split" = GT items carried by >= 2 pipeline items (fragmentation), measured with `eval.merge_report`.
+
+| masks | rung | GT items matched / 142 | not matched: merged / other | split GT items | pipeline items | median APE dropped (own matched set) | median APE unmatched = 100 % (142) | common-set median, paired change [CI] | scene total median APE (signed) |
+|---|---|---|---|---|---|---|---|---|---|
+| GT | R2 | 135 | 6 / 1 | 0 | 137 | 23.8 | 24.8 | 23.8 | 16.1 (-11.1) |
+| GT | R2m | **140** | 1 / 1 | 0 | 142 | 24.6 | 24.7 | 23.8, +0.0 [-2.7, +1.8] (n 135) | 16.6 (-11.1) |
+| SAM 3 | R2sam | 101 | 16 / 25 | 7 | 120 | 26.6 | 58.1 | 26.6 | 14.7 (-6.9) |
+| SAM 3 | R2msam | **110** | 7 / 25 | 9 | 131 | 26.4 | 42.2 | 25.4, -1.1 [-12.2, +2.8] (n 101) | 16.4 (-9.5) |
+
+Threshold sweep, SAM (matched / merged / split): t 0.10 107 / 9 / 9; **0.15 110 / 7 / 9**; 0.20 111 / 6 / 12; GT masks 140 / 1 / 0 for all three. Newly matched items are poor: GT-mask run 5 items, APE 42 / 85 / 50 / 52 / 31 % (median 50.2); SAM run 9 items, APE 149 / 12 / 182 / 360 / 21 / 40 / 27 / 163 / 23 % (median 40.3): the dropped-convention median moves slightly the wrong way while the 100 %-convention improves (24.8 -> 24.7 GT, 58.1 -> 42.2 SAM; the SAM 25 "other" unmatched items are SAM misses, untouched). **Fragmentation: GT masks 0 -> 0; SAM runs 7 -> 9 of 142 GT items (6.9 % -> 8.2 % of matched items)**: the rule trades 9 merges (6 of them counted: 16 -> 7) for 2 new splits. **Scene totals do change** (mine to correct: they were expected unchanged): mean |change| 0.28 pp GT (5 of 50 scenes > 0.5 pp), 1.21 pp SAM (10 of 50 scenes), median scene error 16.1 -> 16.6 / 14.7 -> 16.4, signed -6.9 -> -9.5 on SAM: separately carved items lose the hidden volume that the merged union used to include. Baseline note: my R2 is 23.8 / 135 on the worktree snapshot (HEAD + Part 2's uncommitted partition files, default behaviour unchanged), Part 1's section 9 reports 24.3 on its snapshot; the comparison above is within one snapshot.
+
+**10.4 Single-item regression** (mode A, GT masks, `--merge instance` vs no flag, jobs 33054400-08, `code_m4`; every scan in the set dir): MF3D held-out 63, NV-3D clean 105, NV-3D drifted 105: **0 scans differ** in item ids and `volume_ml` between the two, and **0 differ from the frozen `resume_plated/out/reg_code_final3`** with the default (so the default is unchanged on all three; note the two NV-3D dirs hold 105 scans, not 99). This is nearly a null test: a GT-mask single item has one id and no pair is ever evaluated. The case that matters (SAM 3 masks of single items, where fragmentation really occurs) was not run: I found no stored SAM 3 mask set for MF3D / NV-3D and SAM 3 needs the GPU job path; unverified.
+
+**10.5 Real scans** (`eval.merge_real`, config F, masks read-only from `results/real_meals`, scratch dirs of symlinks in /tmp, local): stored `instances.json` names every item "fruit" (item names kiwi / sweet potato exist only in the harness's report), and `merge_contiguous` already keeps kiwi and sweet potato apart because their contact is 0.10 < `MERGE_CONTACT` 0.3. `merge=instance` therefore evaluates no pair (`pairs: []`) and the result is identical to the default: 212836 kiwi +11.5 %, sweet potato +2.9 % (100.9 / 259.4 mL; GT 90.5 / 252); 213105 sweet potato -1.3 %, kiwi -0.2 % (248.6 / 90.3). The real scans are therefore no test of the rule (it never fires).
+
+**10.6 Recommendation: opt-in, not default.** Evidence for: matched items +5 (GT masks, the wrong merges are all undone) and +9 (SAM 3, 101 -> 110), 100 %-convention median -16 pp on SAM; evidence against: AUC only 0.73 on a small pair sample (84 pairs, 36 distinct), +2 new splits on SAM (fragmentation 6.9 -> 8.2 %), scene totals move (mean +1.2 pp, signed -2.6 on SAM runs), the newly separated items are estimated at 40-50 % median APE, and the rule's SAM-mask behaviour on single items is unverified. Default-on needs: no extra fragmentation (not met: +2) and nothing else moving (not met: scene totals). No default changed. Fixing the carve of newly separated touching items (Part 2's `--partition nearest` is the natural pair of this flag) is the logical next step: the two flags are composable (`merge` runs before `partition`).
+
+**10.7 v4 readiness (NOT run).** On the final code (worktree with Part 2 and Part 3 flags), from `$PROJ/resume_merge/` with `synth.sbatch` (copy the code to a new `code_vN` first: `rsync -a --exclude __pycache__ data pipeline scripts $PROJ/resume_merge/code_vN/`):
+`CODE=code_vN DS=v4 NSHARDS=25 OUT=v4_gt XARGS="--rungs R2,R2m" sbatch --array=0-24 --export=ALL -J mgv4_gt synth.sbatch`
+`CODE=code_vN DS=v4 NSHARDS=25 OUT=v4_sam XARGS="--sam-masks $PROJ/resume_synthstack/out/sam_v4/scans --sam-rungs R2,R2m" sbatch --array=0-24 --export=ALL -J mgv4_sam synth.sbatch`
+then `python -m eval.merge_report ROOT v4 R2,R2m --items results/error_budget/synth/items.csv` (ds v4) and `eval.plated_report ROOT v4 --variants R2,R2m [--unmatched100]` (outputs in `out/<OUT>/{R2,R2m}`, `R2sam`, `R2msam`); `sam_v4/scans` must exist (it does: `resume_synthstack/out/sam_v4/scans`). Combine with Part 2 by adding its flag to the rung dict in `final_synth_run.RUNGS` (e.g. `"R2mn": {"merge": "instance", "partition": "nearest"}`).
+
+Jobs: study 33050266 (old dump, GT-lifted), 33051092 / 33051093 (first runs, SAM = GT masks, discarded), 33052144 (cancelled), 33052369 / 33052370, 33053351 / 33053352 (sweep), 33053052 / 33053161 (truth), 33054400-08 (regression), 33054414 / 33054415 (final v3). Outputs: `$PROJ/resume_merge/out/{m3_v3_gt,m3_v3_sam,m4_v3_gt,m4_v3_sam,reg_code_m4}`; small copies in `/tmp/p3` (not kept). Tests: full suite via the wrapper 292 passed / 22 skipped (baseline 290 + 2 new).
+
+
+## 9. Scene partition (`--partition nearest`): v3 evaluation and pile rule (pointer)
+
+See results/error_budget/PARTITION.md sections 9.1-9.8 (2026-11-11): v1 (contact-only) vs columns on this section 3 set, the diagnosis on v3 train + val/test, the frozen pile rule v2 (plan-overlap area >= 40 cells, `frac` kept for grouped items), regression identity, real scans. Result: opt-in, per-item APE neutral, bias and scene totals closer to GT; default unchanged.
+
+
+## 11. v4 single look, partition and instance merge (2026-11-11)
+
+**v4 is NOT pristine held-out** (FINAL_DEFAULTS.md section 8, VERIFY_FINAL.md: it was looked at before and shares assets with v3 test). This is its single look for the two opt-in flags: one plan, no iteration, nothing tuned on it, code frozen. Treat the numbers as a check on v3-dev conclusions, not as an unbiased estimate.
+
+**11.1 Setup.** Code copy `$PROJ/resume_v4/code` = rsync of this worktree (Part 2 + Part 3 + the merge-mask fix of 10.0); md5 identical to the worktree: `partition.py` 2546c583cb59129956efd8278e33aedc, `labels.py` 5f261c2dd8bab53a056eec95c0bd3906, `run_meal.py` d92c7de1a984433a4ef4db622ff662f3, `final_synth_run.py` b069a9ba1e888a6e320da4b8c4eb4db7. Scripts (new, in `scripts/bouchet/`): `v4_single_look.sh` (guard file `$PROJ/resume_v4/v4_submitted`; a second run is refused, tested), `v4_synth.sbatch`, `v4_report.sbatch`. All 50 v4 scenes (175 GT items), poses arkit, oracle names, 25 shards per array. Jobs: **33065231** (GT masks, rungs R2, R2n, R2m, all 25 tasks COMPLETED), **33065232** (SAM 3 masks `resume_synthstack/out/sam_v4/scans`, rungs R2sam, R2msam, COMPLETED), **33065233** (afterany report job, wrote the tables below). No scene errors in any log (50/50 scenes per rung). Bulk output `~/scratch_cpsc4900/cpsc4900_njl36/resume_v4_out/{gt,sam}` (per-scene work dirs removed; 253 files), tables `$PROJ/resume_v4/tables/*.md`, archive `$PROJ/resume_v4/v4_results.tgz`. **R2mn (both flags together) was NOT run**: it needs a new entry in `final_synth_run.RUNGS` (code change; code frozen), so the combination and its fragmentation rate are unmeasured. The no-flag baseline R2 is reproduced from the same code copy.
+
+**11.2 Headline (v4, GT masks; median APE %, change vs R2 = scene-clustered paired bootstrap on the items matched in all three rungs, 10000 resamples, seed 0).**
+
+| rung | GT items matched / 175 | median APE, own matched set (dropped convention) | median signed | median APE, unmatched = 100 % (175) | common set (162): median APE, change vs R2 [95 % CI] | common set, unmatched = 100 % (175): change [CI] | scene total median APE / signed (50 scenes), change |
+|---|---|---|---|---|---|---|---|
+| R2 (default) | 162 | 38.0 | -11.8 | 44.7 | 38.0 | 44.7 | 19.2 / -11.6 |
+| R2n `--partition nearest` | 162 | 35.6 | -6.2 | 40.4 | 35.6, -2.3 [-7.7, +1.1] | 40.4, -4.3 [-7.9, +0.5] | 17.0 / -5.8, -2.2 [-5.6, +0.2] |
+| R2m `--merge instance` | **172** | 33.6 | -13.1 | **35.2** | 34.6, **-3.4 [-11.3, -0.4]** | 35.2, **-9.5 [-18.9, -2.5]** | 19.2 / -11.6, +0.0 [-1.0, +1.5] |
+
+Subsets (common 162 set, dropped convention; median APE R2 / R2n / R2m, change vs R2 in brackets):
+
+| subset | n | R2 | R2n | R2m |
+|---|---|---|---|---|
+| isolated | 76 | 26.4 | 29.7 (+3.3 [+0.0, +7.3]) | 24.4 (-2.0 [-9.5, +0.0]) |
+| stacked | 86 | 49.0 | 42.0 (-7.0 [-11.8, +0.0]) | 44.1 (-4.8 [-13.3, +0.0]) |
+| plate | 86 | 39.2 | 39.2 (+0.0 [-3.0, +4.2]) | 30.9 (-8.3 [-23.4, -1.1]) |
+| bowl | 76 | 37.6 | 34.3 (-3.3 [-11.7, +1.9]) | 37.6 (+0.0 [+0.0, +2.2]) |
+| rigid (nv3d) | 64 | 29.5 | 30.1 (+0.5 [+0.0, +4.9]) | 22.5 (-7.1 [-14.6, -0.1]) |
+| soft / pile | 66 | 26.1 | 21.7 (-4.4 [-12.3, +3.0]) | 26.1 (+0.0) |
+| non-leaf | 148 | 33.6 | 32.0 (-1.7 [-6.2, +2.3]) | 29.9 (-3.7 [-9.6, -0.2]) |
+
+With unmatched = 100 % (175): isolated 26.5 / 29.9 / 25.5, stacked 54.6 / 53.1 / 42.0 (R2m -12.6 [-24.8, -1.9]), plate 51.0 / 51.0 / 30.7 (R2m -20.2 [-32.3, -2.7]), bowl 40.2 / 36.5 / 38.9, rigid 37.8 / 37.8 / 26.4 (R2m -11.4 [-31.5, -2.1]), soft 26.1 / 22.2 / 26.1. Leaf items (14, the GT-definition issue of 9.4) are 926 % APE in all rungs and are excluded in non-leaf. Full tables: `$PROJ/resume_v4/tables/{plated_gt,plated_gt_u100,partition_report}.md`.
+
+**11.3 `--partition nearest` (R2n).** 15 of 50 scenes have a pile group (39 of 165 items in groups); items outside a group that differ from R2: 0; pile conservation: 0 groups differ. Per-item median APE -2.3 [-7.7, +1.1] (not significant), signed bias -11.8 -> -6.2, scene total median 19.2 -> 17.0 (signed -11.6 -> -5.8), the same picture as v3 dev (neutral median, bias and total closer to GT). Isolated items (no pile, but touched by a group scene) get worse, +3.3 [+0.0, +7.3] with 13 worse vs 4 better, rigid +0.5; stacked and soft improve (-7.0, -4.4). Grouped items by kind pair (median APE R2 -> R2n): all grouped 49.2 -> 34.0 (signed -12.4 -> +6.6), leaf+rigid+soft 67.8 -> 36.1 (n 4), rigid+soft 25.5 -> 17.8 (13), soft 7.5 -> 26.9 (2), sauce+soft 60.0 -> 61.4 (6), leaf+soft 249.5 -> 406.7 (14, leaf GT issue). Conclusion unchanged from PARTITION.md 9.8: opt-in; no default change.
+
+**11.4 `--merge instance` (R2m / R2msam), fragmentation.** (`eval.merge_report`; split = GT items carried by >= 2 pipeline items.)
+
+| masks | rung | GT items matched | split GT items | pipeline items | not matched: merged / dropped / other |
+|---|---|---|---|---|---|
+| GT | R2 | 162 | 0 | 165 | 11 / 0 / 2 |
+| GT | R2n | 162 | 0 | 165 | 11 / 0 / 2 |
+| GT | R2m | **172** | 0 | 176 | 0 / 0 / 3 |
+| SAM 3 | R2sam | 117 | 13 | 134 | 15 / 0 / 43 |
+| SAM 3 | R2msam | 125 | 14 | 144 | 13 / 0 / 37 |
+
+GT masks: R2m evaluated 13 touching same-name pairs, kept 12 apart; all 11 wrongly merged GT items are recovered (matched 162 -> 172), fragmentation 0 -> 0. The recovered items are what moves the numbers: the 100 %-convention median falls 44.7 -> 35.2 (-9.5 [-18.9, -2.5]); on the common 162 items the change is -3.4 [-11.3, -0.4] with 1 worse / 10 better (the separately carved items change in volume, since the scene total is unchanged at 19.2 / -11.6). Own-matched-set median 38.0 -> 33.6 (not paired). Compared with v3 dev (GT masks: matched 135 -> 140, 100 % median 24.8 -> 24.7): the effect is larger on v4 (11 wrongly merged GT items vs 6 on v3); I did not investigate why. SAM 3 masks (fixed `load_masks`, 10.0): matched 117 -> 125, 100 %-convention median **76.4 -> 54.9 (-21.6 [-35.7, -0.0])**, but per-item median APE on the common 117 is flat (26.7 -> 26.6, -0.1 [-7.5, +2.4]; rigid -5.1 [-12.3, +0.0]) and the own-matched-set median rises 26.7 -> 30.1 because the newly matched items are poor; **fragmentation 13 -> 14 of 175 GT items (+1 split), pipeline items 134 -> 144**; R2msam evaluated 60 touching pairs, kept 12 apart; scene total median 19.0 -> 19.0, signed -8.5 -> -8.9 (+0.0 [-0.8, +1.7]). SAM subsets (common 117, R2sam -> R2msam): isolated 23.4 -> 22.3, stacked 38.1 -> 38.1, plate 21.4 -> 20.4, bowl 38.1 -> 38.9, soft 18.3 -> 18.3. The 43 -> 37 "other" unmatched are SAM misses and remain.
+
+**11.5 Reading and caveats.** (1) Merge: the matched-count gain reproduces on v4 (GT +10, SAM +8; v3: +5 / +9) with essentially no added fragmentation (GT 0, SAM +1; v3: 0 / +2), and the per-item median on the common set improves with GT masks and is flat with SAM 3; the headline gain is the recovery of merged items. Still opt-in (not default): the SAM single-item behaviour is unverified (10.4), the newly matched items are estimated poorly, and v4 is not pristine. (2) Partition: v4 repeats the v3 pattern (neutral median, better bias and scene total) with no subset significantly worse (isolated +3.3 [+0.0, +7.3] is borderline); opt-in, unchanged default. (3) Not measured: the combination (needs a `RUNGS` entry), real stacked scans (none), a joint effect of merge then partition. (4) CIs with a bound at exactly +0.0 arise because few scenes carry an affected item (15 pile scenes for partition).

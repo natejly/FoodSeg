@@ -92,6 +92,31 @@ def test_contact_groups(scene):
     assert PT.contact_groups({1: pts[1]}) == []
 
 
+def test_plan_overlap_separates_a_pile_from_side_by_side(scene):
+    _, pts, *_ = scene
+    pile = PT.plan_overlap(pts[1], pts[2], Z)[0]                           # B overhangs A's last 30 mm: visible points of both over the same plan cells
+    side = {1: pts[1], 2: pts[2][pts[2][:, 0] >= 0.1005]}                  # B's tall block only: touches A's end face, nothing above A
+    flush = PT.plan_overlap(side[1], side[2], Z)[0]
+    assert pile >= PT.OVERLAP_MIN_CELLS > flush, (pile, flush)
+    assert PT.contact_groups(pts, plane=Z, overlap_min=PT.OVERLAP_MIN_CELLS) == [[1, 2]]
+    assert PT.contact_groups(side, plane=Z, overlap_min=PT.OVERLAP_MIN_CELLS) == [] and PT.contact_groups(side) == [[1, 2]]   # contact alone (overlap_min 0) still groups them
+    assert [e["overlap_cells"] for e in PT.contact_pairs(side, Z)] == [flush]
+
+
+def test_apply_nearest_applies_the_hidden_fraction_to_the_own_column_share(scene):
+    views, pts, *_ = scene
+    items = [{"id": i, "name": "box", "kind": "rigid", "volume_ml": 1.0, "volume_envelope_ml": 100.0} for i in (1, 2)]
+    pinfo = [(i, pts[i], Z, 0.0) for i in (1, 2)]
+    diag = [{"carve_model_ml": 100.0, "hidden_ml": 10.0}, {"carve_model_ml": 100.0}]       # item 1: 10 % hidden fraction; item 2: no hidden model
+    rec = PT.apply_nearest(items, pinfo, Z, views, MARGIN, lambda raw, iface, mv: raw, None, diag)
+    assert [g["ids"] for g in rec["groups"]] == [[1, 2]]
+    for it, f in zip(items, (0.10, 0.0)):
+        p = it["partition"]
+        assert p["frac"] == pytest.approx(f)
+        assert it["volume_ml"] == pytest.approx(p["raw_ml"] * (1 - f * p["n_own_col"] / p["n_vox"]))
+        assert it["volume_columns_ml"] == 1.0
+
+
 def test_nearest_recovers_the_overhung_item_better_than_columns(scene):
     views, pts, P, L, res = scene
     owner = make_owner(P, L)
@@ -195,16 +220,9 @@ def test_run_meal_wiring_touching_and_separate_items():
             vol = lambda r: [(i["id"], i["volume_ml"], i["mass_volume_ml"]) for i in r["items"]]   # noqa: E731
             assert vol(base) == vol(col) and len(base["items"]) == 2                  # flag off: bit-identical to the default
             assert "partition" not in base["support"] and all("partition" not in i for i in base["items"])
-            groups = near["support"]["partition"]["groups"]
-            if not touching:                                                            # items apart: every item takes the per-item path untouched
-                assert groups == [] and vol(near) == vol(base)
-                continue
-            assert [g["ids"] for g in groups] == [[1, 2]]
-            by = {i["id"]: i for i in near["items"]}
-            assert all(by[i]["volume_columns_ml"] == b["volume_ml"] for i, b in ((x["id"], x) for x in base["items"]))
-            tot = sum(i["volume_ml"] for i in near["items"])
-            assert abs(tot / (60 * 50 * 40 + 50 * 50 * 30) * 1e3 - 1) < 0.2, tot       # 120 + 75 mL
-            assert abs(sum(i["partition"]["raw_ml"] for i in near["items"]) - groups[0]["pile_ml"]) < 1e-6
+            rec = near["support"]["partition"]
+            assert rec["groups"] == [] and vol(near) == vol(base)                      # apart, or touching side by side (no overlap in plan): per-item path untouched
+            assert bool(rec["pairs"]) == touching and all(e["overlap_cells"] < PT.OVERLAP_MIN_CELLS for e in rec["pairs"])
 
 
 def test_isolated_item_is_unchanged_with_the_flag_on():
@@ -219,4 +237,4 @@ def test_isolated_item_is_unchanged_with_the_flag_on():
         off = rm.run(scan, masks_dir=scan / "gt/masks", **KW)
         on = rm.run(scan, masks_dir=scan / "gt/masks", partition="nearest", **KW)
         assert on["items"] == off["items"] and on["totals"] == off["totals"]
-        assert on["support"]["partition"] == {"mode": "nearest", "groups": []}
+        assert on["support"]["partition"]["groups"] == [] and on["support"]["partition"]["pairs"] == []

@@ -29,7 +29,7 @@ import numpy as np
 
 from .container import ContainerTemplate
 from .fuse import fuse
-from .labels import (CLUTTER, CONTAINER, DEFAULT_LINKED_WEIGHTING, estimate_normals, lift_for_meal, merge_contiguous,
+from .labels import (CLUTTER, CONTAINER, DEFAULT_LINKED_WEIGHTING, estimate_normals, lift_for_meal, make_keep_apart, merge_contiguous,
                      split_by_label)
 from .loader import Scan
 from .density_table import estimate_mass
@@ -124,13 +124,15 @@ def _run(scan_dir: Path, container: Path | None = None, masks_dir: Path | None =
         support_local: bool | None = None, halo_fix: bool = False, mask_carve: bool = False, support_local_fit: str = "plane",
         fuse_stride: int | None = None, fuse_min_conf: int | None = None,
         dish_surface: str | None = None, dish_surface_model: str = "auto", sauce_layer_mm: float | None = None,
-        partition: str = "columns") -> dict:
+        partition: str = "columns", merge: str = "name", merge_co_min: float | None = None) -> dict:
     # Carve stack default (results/error_budget/VERIFY.md): every view + derived shell model + hidden-volume 'frac'. carve_legacy=True is the
     # old default (stride 2, constant CARVE_SHELL_MM shell, no hidden model); an explicitly passed value always overrides either default
     # (carve_hidden_model="none" = no hidden model on the new stack).
     dish_surface = resolve_dish_surface(carve_legacy, dish_surface)
     if dish_surface not in ("off", "flat", "surface"):
         raise ValueError(f"dish_surface must be 'off', 'flat' or 'surface', got {dish_surface!r}")
+    if merge not in ("name", "instance"):
+        raise ValueError(f"merge must be 'name' or 'instance', got {merge!r}")
     if partition not in ("columns", "nearest"):
         raise ValueError(f"partition must be 'columns' or 'nearest', got {partition!r}")
     if partition == "nearest" and amodal_fill:
@@ -194,7 +196,7 @@ def _run(scan_dir: Path, container: Path | None = None, masks_dir: Path | None =
         mdir0 = masks_dir or (scan_dir / "masks")
         if mdir0.exists() and any(mdir0.glob("*.png")):
             from .segment import load_masks as _load_masks
-            masks0, _ = _load_masks(scan_dir if mdir0 == scan_dir / "masks" else mdir0.parent)
+            masks0, _ = _load_masks(scan_dir, mdir0)
             mviews = ME.frame_views(scan.good_frames(), masks0, min_conf=f_conf)
             mev = {"support_local": support_local, "halo_fix": halo_fix, "mask_carve": mask_carve, "n_mask_views": len(mviews)}
             if support_local:
@@ -319,7 +321,7 @@ def _run(scan_dir: Path, container: Path | None = None, masks_dir: Path | None =
                      linker=make_linker(scan_dir, pts, seg_normals, method=linker) if seg_mode == "image" else None)
     if masks_dir.exists() and any(masks_dir.glob("*.png")):
         from .segment import load_masks
-        masks, meta = load_masks(scan_dir if masks_dir == scan_dir / "masks" else masks_dir.parent)
+        masks, meta = load_masks(scan_dir, masks_dir)    # the given dir (was masks_dir.parent: a custom masks_dir silently lifted scan_dir/masks instead)
         # normals: the TSDF cloud has none, and without them the grazing gate and cos weighting are off
         normals = np.asarray(pcd.normals) if pcd.has_normals() else estimate_normals(pts)
         if weighting is None:      # co-vote-linked masks (image mode default) take the quality weight (lift_sweep)
@@ -362,9 +364,15 @@ def _run(scan_dir: Path, container: Path | None = None, masks_dir: Path | None =
         labels[(labels == CLUTTER) | (labels == CONTAINER)] = 0
         if MERGE_ITEMS:   # contiguous same-name fragments -> one item; generic "food" touching a named item takes its name
             gen = lambda v: "food" if v.get("name_source") == "vlm_single" else v["name"]   # a renamed generic still merges as generic
-            labels, merged_names, merge_map = merge_contiguous(pts, labels, {k: gen(v) for k, v in meta.items()})
+            mlog, ka = [], None
+            if merge == "instance":   # opt-in (labels.pair_evidence): a touching same-name pair stays two items when no frame's mask covers both
+                ka = make_keep_apart(scan, masks, pts, labels, lift.merge_map, log=mlog,
+                                     **({"co_min": merge_co_min} if merge_co_min is not None else {}))
+            labels, merged_names, merge_map = merge_contiguous(pts, labels, {k: gen(v) for k, v in meta.items()}, keep_apart=ka)
             meta = {**meta, **{k: {**meta.get(k, {}), "name": n} for k, n in merged_names.items() if n != "food"}}
             reg_info["merge"] = {"merged": {int(k): int(v) for k, v in merge_map.items()}, "items": len(merged_names)}
+            if merge == "instance":
+                reg_info["merge"].update(mode="instance", pairs=mlog)
         vertex_labels = label_mesh_vertices(mesh, pts, labels, radius=crop_radius)
         split = split_by_label(pts, labels)
         if carve_gate_centre == "food" and carve_all is not None:
@@ -434,7 +442,7 @@ def _run(scan_dir: Path, container: Path | None = None, masks_dir: Path | None =
                         return carve_shell_model_ml(v, iface, carve_views, None if sg is None else sg / 1000, carve_margin_m, mv, carve_shell_model_scale)
                     return carve_shell_corrected_ml(v, carve_margin_m * 1e3, carve_shell_mm if carve_shell_mm is not None
                                                     else 0.0 if pose_info["mode"] == "feature" else None, carve_shell_taper_mm)
-                reg_info["partition"] = apply_nearest(items, pinfo, plane, carve_views, carve_margin_m, _shell, outside)
+                reg_info["partition"] = apply_nearest(items, pinfo, plane, carve_views, carve_margin_m, _shell, outside, carve_diag)
         if sauce_layer_mm and items:   # opt-in: a topping-kind item (sauce, gravy, dressing: density_table.infer_kind of its name) is a thin layer over whatever it covers,
             for it in items:           # so its volume is at most footprint x thickness (the column down to the dish would count the covered neighbour as sauce); mass is not touched
                 if it.get("kind") == "topping" and it.get("footprint_cm2"):
@@ -631,6 +639,10 @@ def main() -> None:
                     help="how the hidden space of touching items is assigned: columns (default; each item is carved alone) or nearest (opt-in, foodscan/partition.py: "
                          "groups of items in contact share one carve grid, every unobserved voxel goes to the item with the nearest visible surface point; "
                          "mutually exclusive with --amodal-fill)")
+    ap.add_argument("--merge", default="name", choices=["name", "instance"],
+                    help="touching same-name fragments: name (default; always one item) or instance (opt-in, labels.pair_evidence: kept apart when no frame's 2D mask covers both)")
+    ap.add_argument("--merge-co-min", type=float, default=None,
+                    help="with --merge instance: share of the frames seeing a pair in which one mask covers both, below which the pair is kept apart (default labels.MERGE_CO_MIN; 0 = log only)")
     ap.add_argument("--amodal-fill", default=None, metavar="CKPT",
                     help="opt-in: add learned hidden columns for items touching a neighbour (foodscan.amodal_fill, frozen U-Net checkpoint, needs torch; leaf/topping kinds skipped; default off)")
     ap.add_argument("--poses", default=None, choices=[None, "arkit", "odometry", "refined", "anchor"])
@@ -660,7 +672,7 @@ def main() -> None:
               halo_fix=args.halo_fix or args.mask_evidence, mask_carve=args.mask_carve or args.mask_evidence,
               support_local_fit=args.support_local_fit, dish_surface=args.dish_surface,
               fuse_stride=args.fuse_stride, fuse_min_conf=args.fuse_min_conf, sauce_layer_mm=args.sauce_layer_mm,
-              partition=args.partition)
+              partition=args.partition, merge=args.merge, merge_co_min=args.merge_co_min)
     text = json.dumps(res, indent=1)
     print(text)
     if args.out:

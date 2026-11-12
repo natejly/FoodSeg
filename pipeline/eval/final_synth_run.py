@@ -21,7 +21,9 @@ import numpy as np
 from eval.errbudget_synth_runmeal import setup
 
 P_KW = {"pose_refine": False, "support_local": False, "dish_surface": "off", "fuse_stride": 2, "fuse_min_conf": 2}
-RUNGS = {"R0": P_KW, "R1": {k: v for k, v in P_KW.items() if not k.startswith("fuse")}, "R1b": {"dish_surface": "off"}, "R2": {}, "R3": {"amodal_fill": None}, "R2s": {"sauce_layer_mm": 8.189}, "R2n": {"partition": "nearest"}}   # R2s = R2 + the opt-in sauce thin layer (t = 8.189 mm: synth_hidden/sauce_layer.json)
+RUNGS = {"R0": P_KW, "R1": {k: v for k, v in P_KW.items() if not k.startswith("fuse")}, "R1b": {"dish_surface": "off"}, "R2": {}, "R3": {"amodal_fill": None}, "R2s": {"sauce_layer_mm": 8.189}, "R2n": {"partition": "nearest"},
+         "R2m": {"merge": "instance"}, "R2m15": {"merge": "instance", "merge_co_min": 0.15}, "R2m20": {"merge": "instance", "merge_co_min": 0.2}, "R2m0": {"merge": "instance", "merge_co_min": 0.0}}   # R2m = instance-aware merge (labels.pair_evidence); R2m0 = same with the rule off (evidence log only)
+# R2s = R2 + the opt-in sauce thin layer (t = 8.189 mm: synth_hidden/sauce_layer.json)
 
 
 def gt_ids(cl: Path, sd: Path, res: dict) -> dict:
@@ -50,10 +52,11 @@ def main(argv=None) -> None:
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--rungs", default="R0,R1,R1b,R2,R3")
     ap.add_argument("--ckpt", type=Path, default=None, help="frozen amodal U-Net (R3)")
+    ap.add_argument("--sam-rungs", default="R2", help="with --sam-masks: the rungs to run on the SAM 3 masks (named <rung>sam)")
     ap.add_argument("--sam-masks", type=Path, default=None, help="dir holding <scene>/masks_sam from synthstack_sam (read-only); runs R2sam only")
     a = ap.parse_args(argv)
     from foodscan.run_meal import run
-    rungs = ["R2sam"] if a.sam_masks else a.rungs.split(",")
+    rungs = [r + "sam" for r in a.sam_rungs.split(",")] if a.sam_masks else a.rungs.split(",")
     if "R3" in rungs and a.ckpt is None:
         ap.error("R3 needs --ckpt")
     for sd in a.scenes:
@@ -69,7 +72,7 @@ def main(argv=None) -> None:
             f.parent.mkdir(parents=True, exist_ok=True)
             t = time.time()
             try:
-                kw = dict(RUNGS["R2" if rg == "R2sam" else rg])
+                kw = dict(RUNGS[rg[:-3] if rg.endswith("sam") else rg])
                 if rg == "R3":
                     kw["amodal_fill"] = str(a.ckpt)
                 md = cl / "masks_sam" if a.sam_masks else cl / "masks"
@@ -79,7 +82,7 @@ def main(argv=None) -> None:
                           "volume_envelope_ml": it.get("volume_envelope_ml"), "n_points": it.get("n_points"), "support_local": it.get("support_local"),
                           "volume_columns_ml": it.get("volume_columns_ml"), "partition": it.get("partition")} for it in r.get("items", [])]
                 sup = r.get("support") or {}
-                res = {"scene": sd.name, "seconds": round(time.time() - t, 1), "refine": (sup.get("pose_correct") or {}).get("refine"), "dish_surface": sup.get("dish_surface"), "partition": sup.get("partition"), "items": items}
+                res = {"scene": sd.name, "seconds": round(time.time() - t, 1), "refine": (sup.get("pose_correct") or {}).get("refine"), "dish_surface": sup.get("dish_surface"), "partition": sup.get("partition"), "merge": sup.get("merge"), "items": items}
             except Exception as e:                                                         # noqa: BLE001
                 res = {"scene": sd.name, "error": repr(e), "tb": traceback.format_exc()[-800:]}
             f.write_text(json.dumps(res, default=float))
