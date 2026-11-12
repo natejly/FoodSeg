@@ -311,3 +311,20 @@ Pose, 5 mm + drift: NV accepted 93 %, vertical 0.23 / 0.32, horizontal 2.23 / 3.
 
 ## Not done
 One-shot held-out table (NV test 41, MF held-out 63, fresh seeds, CIs vs default and vs bound), real scans, runtime comparison (refine 12-43 s per scan, same order as baseline), default switch. Remaining gap: horizontal 1.9-2.2 mm at 5 mm vs 0.6-1.3 at 2 mm, apparently noise-limited (scales with sigma).
+
+
+## Noise robustness: one-shot held-out result (2026-11-11, frozen code, nothing tuned after)
+Full tables (every condition, subset, bound, CIs, pose error): `results/nv3d/e2e/noise_adapt_final_tables.md`. Cluster `$PROJ/resume_noise/`, jobs 33049915-33050002 (volumes, pose), tables 33050027 / 33052064. default and new both run from the b4a2be51 export (the later commits to dish_surface / run_meal / partition are NOT in either); new differs only in `pose_refine.py` (`noise_adapt=True`). Fresh seeds: drift salt 7001, noise salt 8001 (5 mm = 2 mm + added correlated noise, also for MF3D). Full-pipeline dev check first (g0, dev 58 / 62): NV 5 mm + drift 8.59 -> 4.22, MF 7.73 -> 3.89 (CI -3.84 [-5.58, -2.14]); NV 2 mm drift 4.10 -> 4.13 (+0.03 [-0.28, +0.79]); every other dev row identical.
+Median APE %, (signed bias), CI of the change vs default; bound = GT-pose F at the same noise:
+| condition | set | n | default | new | d vs default [95% CI] | bound | new - bound [95% CI] |
+|---|---|---|---|---|---|---|---|
+| fresh 5 mm + drift | NV test | 41 | 9.22 (-8.16) | 4.39 (+1.82) | -4.83 [-8.46, -1.14] | 4.23 | +0.17 [-1.96, +2.03] |
+| | NV all | 99 | 8.21 (-7.33) | 4.70 (+1.93) | -3.52 [-5.66, -1.41] | 4.30 | +0.40 [-1.03, +1.74] |
+| | MF held-out | 63 | 9.17 (-3.45) | 5.37 (+1.78) | -3.80 [-6.35, +0.94] | 5.39 | -0.02 [-2.36, +3.34] |
+| | MF all | 125 | 7.78 (-3.35) | 5.23 (+2.11) | -2.55 [-4.57, -0.37] | 5.20 | +0.03 [-1.33, +1.76] |
+| verifier 5 mm + drift | NV test / all | 41 / 99 | 8.23 / 8.48 | 5.19 / 4.74 | -3.04 [-6.47, +0.30] / -3.74 [-6.01, -0.93] | 4.76 / 4.85 | +0.42 / -0.12 |
+| | MF held-out (re-rendered 5 mm) | 63 | 8.04 | 6.53 | -1.51 [-5.37, +1.07] | 4.90 | +1.63 [-1.43, +3.85] |
+| 2 mm rows (drift, 1.5x drift, clean, 5 mm no drift; fresh and verifier, NV and MF) | | | identical to default on all but 3 rows | | verifier NV drift test 4.81 -> 4.68, all 4.21 -> 4.20, nv_s1 all 4.06 -> 3.94 (all CIs include 0, none worse) | | |
+Refine acceptance (fresh 5 mm + drift): NV 88 -> 94 %, MF 94 -> 99 %; clean and 5 mm no-drift: 0 % both. Pose error fresh 5 mm + drift (NV / MF, horizontal med / p90 mm): 2.54 / 4.80 -> 2.29 / 3.66 and 2.57 / 3.78 -> 1.81 / 2.80; vertical p90 0.72 -> 0.31 and 0.46 -> 0.29; breathing +1.32 / +1.91 -> -0.56 / +0.24. 2 mm sets: pose error and acceptance unchanged (sigma_hat 2.0 mm, rho 1). Refine time per scan median 17-25 s (cluster, shared nodes), 5 mm sets +~10 %.
+Remaining gap: new is within 0.4 pp of the GT-pose bound at 5 mm (CIs include 0); what is left is the horizontal pose error (1.8-2.3 mm vs 0.7-1.5 mm at 2 mm), noise limited, plus the carve's own +4 to +5 % bias at 5 mm that GT poses share (the bound is not a floor on the median).
+Decision rule: noisy + drift improves with CI excluding 0 on NV test 41, NV 99, MF 125 (fresh); MF held-out 63 (fresh and verifier re-render) has a CI including 0 (upper +0.94 / +1.07) although the point estimate improves by 3.8 / 1.5 pp; no 2 mm row worse (max +0.0). Default left OFF pending the decision.
