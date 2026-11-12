@@ -123,13 +123,18 @@ def _run(scan_dir: Path, container: Path | None = None, masks_dir: Path | None =
         carve_hidden_model: str | None = None, carve_legacy: bool = False,
         support_local: bool | None = None, halo_fix: bool = False, mask_carve: bool = False, support_local_fit: str = "plane",
         fuse_stride: int | None = None, fuse_min_conf: int | None = None,
-        dish_surface: str | None = None, dish_surface_model: str = "auto", sauce_layer_mm: float | None = None) -> dict:
+        dish_surface: str | None = None, dish_surface_model: str = "auto", sauce_layer_mm: float | None = None,
+        partition: str = "columns") -> dict:
     # Carve stack default (results/error_budget/VERIFY.md): every view + derived shell model + hidden-volume 'frac'. carve_legacy=True is the
     # old default (stride 2, constant CARVE_SHELL_MM shell, no hidden model); an explicitly passed value always overrides either default
     # (carve_hidden_model="none" = no hidden model on the new stack).
     dish_surface = resolve_dish_surface(carve_legacy, dish_surface)
     if dish_surface not in ("off", "flat", "surface"):
         raise ValueError(f"dish_surface must be 'off', 'flat' or 'surface', got {dish_surface!r}")
+    if partition not in ("columns", "nearest"):
+        raise ValueError(f"partition must be 'columns' or 'nearest', got {partition!r}")
+    if partition == "nearest" and amodal_fill:
+        raise ValueError("partition='nearest' and amodal_fill are mutually exclusive (both assign the hidden space of touching items)")
     carve_view_stride = carve_view_stride if carve_view_stride is not None else 2 if carve_legacy else 1
     carve_shell_model = carve_shell_model if carve_shell_model is not None else not carve_legacy
     carve_hidden_model = None if carve_hidden_model == "none" else carve_hidden_model if carve_hidden_model else None if carve_legacy or not carve_shell_model else "frac"
@@ -304,7 +309,7 @@ def _run(scan_dir: Path, container: Path | None = None, masks_dir: Path | None =
         return vol, crop
 
     # --- items --------------------------------------------------------------
-    items, dropped = [], []
+    items, dropped, pinfo = [], [], []     # pinfo: per kept item (id, points, ref, support height) for the opt-in scene partition
     masks_dir = masks_dir or (scan_dir / "masks")
     if segment:    # SAM 3 (GPU) -> masks/; image mode links per-frame instances on this fused cloud
         from .segment import make_linker, segment_scan
@@ -404,6 +409,8 @@ def _run(scan_dir: Path, container: Path | None = None, masks_dir: Path | None =
                                 "n_points": int(len(ipts))})
                 continue
             vol, crop = item_volume(ipts, lid, iplane, isup)
+            if partition == "nearest":
+                pinfo.append((lid, ipts, isup or support or iplane, ifloor if ifloor is not None else float(plane.d - iplane.d)))
             items.append({"id": lid, "name": meta.get(lid, {}).get("name", f"item_{lid}"),
                           "mask_score": meta.get(lid, {}).get("mean_score"),
                           **({"name_candidates": meta[lid]["name_candidates"]} if meta.get(lid, {}).get("name_candidates") else {}),
@@ -415,6 +422,19 @@ def _run(scan_dir: Path, container: Path | None = None, masks_dir: Path | None =
                           **item_volume_result(vol, ipts, isup or support or iplane,
                                                meta.get(lid, {}).get("name", f"item_{lid}"),
                                                meta.get(lid, {}).get("kind"), carved_ml=carved(ipts, lid, iplane, ifloor))})
+        if partition == "nearest":   # opt-in scene-level partition of the hidden space of touching items (foodscan.partition); before the sauce layer
+            if carve_views is None:
+                reg_info["partition"] = {"mode": "nearest", "applied": False, "why": "no carving (plane volume or gate)"}
+            else:
+                from .partition import apply_nearest
+
+                def _shell(v, iface, mv):    # the per-item shell correction of `carved` (observed boundary only), without the hidden-volume term
+                    sg = reg_info["carve"]["sigma_mm"]
+                    if carve_shell_model:
+                        return carve_shell_model_ml(v, iface, carve_views, None if sg is None else sg / 1000, carve_margin_m, mv, carve_shell_model_scale)
+                    return carve_shell_corrected_ml(v, carve_margin_m * 1e3, carve_shell_mm if carve_shell_mm is not None
+                                                    else 0.0 if pose_info["mode"] == "feature" else None, carve_shell_taper_mm)
+                reg_info["partition"] = apply_nearest(items, pinfo, plane, carve_views, carve_margin_m, _shell, outside)
         if sauce_layer_mm and items:   # opt-in: a topping-kind item (sauce, gravy, dressing: density_table.infer_kind of its name) is a thin layer over whatever it covers,
             for it in items:           # so its volume is at most footprint x thickness (the column down to the dish would count the covered neighbour as sauce); mass is not touched
                 if it.get("kind") == "topping" and it.get("footprint_cm2"):
@@ -607,6 +627,10 @@ def main() -> None:
                     help="opt-in: topping-kind items (sauces, gravy, dressings) get volume_ml = min(estimate, footprint x T mm); 8.2 was fitted on 40 synthetic v3-train sauces (not validated on real sauces)")
     ap.add_argument("--fuse-stride", type=int, default=None, help="fusion frame stride (default: view policy from the scan; 2 under --carve-legacy)")
     ap.add_argument("--fuse-min-conf", type=int, default=None, help="fusion depth-confidence gate (default: view policy; 2 under --carve-legacy)")
+    ap.add_argument("--partition", default="columns", choices=["columns", "nearest"],
+                    help="how the hidden space of touching items is assigned: columns (default; each item is carved alone) or nearest (opt-in, foodscan/partition.py: "
+                         "groups of items in contact share one carve grid, every unobserved voxel goes to the item with the nearest visible surface point; "
+                         "mutually exclusive with --amodal-fill)")
     ap.add_argument("--amodal-fill", default=None, metavar="CKPT",
                     help="opt-in: add learned hidden columns for items touching a neighbour (foodscan.amodal_fill, frozen U-Net checkpoint, needs torch; leaf/topping kinds skipped; default off)")
     ap.add_argument("--poses", default=None, choices=[None, "arkit", "odometry", "refined", "anchor"])
@@ -635,7 +659,8 @@ def main() -> None:
               carve_hidden_model=args.carve_hidden_model, support_local=args.support_local if args.support_local is not None else (True if args.mask_evidence else None),
               halo_fix=args.halo_fix or args.mask_evidence, mask_carve=args.mask_carve or args.mask_evidence,
               support_local_fit=args.support_local_fit, dish_surface=args.dish_surface,
-              fuse_stride=args.fuse_stride, fuse_min_conf=args.fuse_min_conf, sauce_layer_mm=args.sauce_layer_mm)
+              fuse_stride=args.fuse_stride, fuse_min_conf=args.fuse_min_conf, sauce_layer_mm=args.sauce_layer_mm,
+              partition=args.partition)
     text = json.dumps(res, indent=1)
     print(text)
     if args.out:

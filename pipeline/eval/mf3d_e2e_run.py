@@ -149,6 +149,7 @@ def main() -> None:
     ap.add_argument("--mask-evidence", action="store_true", help="--support-local --halo-fix --mask-carve")
     ap.add_argument("--mask-perturb", default="", help="JSON mask_perturb spec, e.g. '{\"dilate\":2}' or '{\"noise\":1.5,\"seed\":1}': perturb the masks fed to run_meal (mode A GT masks; mode B only with --reuse-masks)")
     ap.add_argument("--poses", default="arkit", help="mode A: run_meal poses= (default arkit)")
+    ap.add_argument("--partition", default=None, choices=["columns", "nearest"], help="run_meal partition (default: not passed = columns); nearest = opt-in scene partition of touching items")
     args = ap.parse_args()
     global POSES
     POSES = args.poses
@@ -196,6 +197,8 @@ def main() -> None:
             carve[k] = getattr(args, k)
     if args.mask_perturb:
         carve["mask_perturb"] = json.loads(args.mask_perturb)
+    if args.partition:
+        carve["partition"] = args.partition
     keys = sorted(p.parent.name for p in (args.scans / "orbit").glob("*/gt.json"))
     if args.keys:
         keys = [k for k in keys if k in args.keys.split(",")]

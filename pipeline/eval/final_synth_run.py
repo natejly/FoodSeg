@@ -2,7 +2,7 @@
 
     python -m eval.final_synth_run SCENE_DIR [...] --out ROOT [--rungs R0,R1,R1b,R2,R3] [--ckpt model.pt] [--sam-masks OUT/sam_v4/scans]
 Rungs (run_meal kwargs): R0 = previous default (--no-pose-refine --no-support-local --dish-surface off --fuse-stride 2 --fuse-min-conf 2);
-R1 = R0 with the default view policy; R1b = --dish-surface off (refine + ring S on); R2 = final default (no flags); R3 = R2 + --amodal-fill CKPT.
+R1 = R0 with the default view policy; R1b = --dish-surface off (refine + ring S on); R2 = final default (no flags); R3 = R2 + --amodal-fill CKPT; R2n = R2 + --partition nearest (opt-in scene partition of touching items, results/error_budget/PARTITION.md).
 With --sam-masks (existing SAM 3 output, read-only; masks_sam/ is copied into the run dir) only rung R2 runs, named R2sam, and items are matched to GT items by the
 fused points' nearest GT surface label (as eval.synthstack_gap).  Output ROOT/<rung>/<scene>.json = {scene, seconds, refine, dish_surface, items: [{id, gt_id, name,
 volume_ml, volume_envelope_ml, n_points, support_local}]}; id = lift label = GT instance id with GT masks.  Scene working dirs: ROOT/scans/<scene>.
@@ -21,7 +21,7 @@ import numpy as np
 from eval.errbudget_synth_runmeal import setup
 
 P_KW = {"pose_refine": False, "support_local": False, "dish_surface": "off", "fuse_stride": 2, "fuse_min_conf": 2}
-RUNGS = {"R0": P_KW, "R1": {k: v for k, v in P_KW.items() if not k.startswith("fuse")}, "R1b": {"dish_surface": "off"}, "R2": {}, "R3": {"amodal_fill": None}, "R2s": {"sauce_layer_mm": 8.189}}   # R2s = R2 + the opt-in sauce thin layer (t = 8.189 mm: synth_hidden/sauce_layer.json)
+RUNGS = {"R0": P_KW, "R1": {k: v for k, v in P_KW.items() if not k.startswith("fuse")}, "R1b": {"dish_surface": "off"}, "R2": {}, "R3": {"amodal_fill": None}, "R2s": {"sauce_layer_mm": 8.189}, "R2n": {"partition": "nearest"}}   # R2s = R2 + the opt-in sauce thin layer (t = 8.189 mm: synth_hidden/sauce_layer.json)
 
 
 def gt_ids(cl: Path, sd: Path, res: dict) -> dict:
@@ -76,9 +76,10 @@ def main(argv=None) -> None:
                 r = run(cl, masks_dir=md, nutrition=False, poses="arkit", volume="auto", **kw)
                 gid = gt_ids(cl, sd, r) if a.sam_masks else {}
                 items = [{"id": it["id"], "gt_id": gid.get(it["id"], it["id"]) if a.sam_masks else it["id"], "name": it["name"], "volume_ml": it.get("volume_ml"),
-                          "volume_envelope_ml": it.get("volume_envelope_ml"), "n_points": it.get("n_points"), "support_local": it.get("support_local")} for it in r.get("items", [])]
+                          "volume_envelope_ml": it.get("volume_envelope_ml"), "n_points": it.get("n_points"), "support_local": it.get("support_local"),
+                          "volume_columns_ml": it.get("volume_columns_ml"), "partition": it.get("partition")} for it in r.get("items", [])]
                 sup = r.get("support") or {}
-                res = {"scene": sd.name, "seconds": round(time.time() - t, 1), "refine": (sup.get("pose_correct") or {}).get("refine"), "dish_surface": sup.get("dish_surface"), "items": items}
+                res = {"scene": sd.name, "seconds": round(time.time() - t, 1), "refine": (sup.get("pose_correct") or {}).get("refine"), "dish_surface": sup.get("dish_surface"), "partition": sup.get("partition"), "items": items}
             except Exception as e:                                                         # noqa: BLE001
                 res = {"scene": sd.name, "error": repr(e), "tb": traceback.format_exc()[-800:]}
             f.write_text(json.dumps(res, default=float))
