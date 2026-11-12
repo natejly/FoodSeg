@@ -1,0 +1,42 @@
+commit 56096043c9810122426856cf1d8cf6ed3b6399c6
+foodscan from HEAD EXCEPT foodscan/volume.py from the working tree (gate_mode, opt-in shrink; sha256 1c881848cb93a40e); everything else from the working tree at 2026-11-12T18:33:04Z
+ M pipeline/eval/mf3d_to_scan.py
+ M pipeline/eval/runmeal_learned_run.py
+ M pipeline/foodscan/run_meal.py
+ M pipeline/foodscan/segment.py
+ M pipeline/foodscan/volume.py
+ M pipeline/synth/batch.py
+ M pipeline/synth/finalize.py
+ M pipeline/synth/lidar.py
+ M pipeline/tests/test_segment_v2.py
+ M pipeline/tests/test_volume_fixes.py
+ M results/BEST_RESULTS.md
+?? pipeline/eval/dish_decomp.py
+?? pipeline/eval/dish_decomp_report.py
+?? pipeline/eval/dish_taxonomy.py
+?? pipeline/eval/global_plane_stats.py
+?? pipeline/eval/heldout_v5_report.py
+?? pipeline/eval/lidar_fit_params.py
+?? pipeline/eval/lidar_fit_real.py
+?? pipeline/eval/lidar_tune_v2.py
+?? pipeline/eval/lidar_validate.py
+?? pipeline/eval/lvl_characterize.py
+?? pipeline/eval/samlift_dump.py
+?? pipeline/eval/samlift_lost.py
+?? pipeline/eval/samlift_merge.py
+?? pipeline/eval/samlift_rawcheck.py
+?? pipeline/eval/samlift_report.py
+?? pipeline/eval/samlift_run.py
+?? pipeline/eval/sensor_v2_report.py
+?? pipeline/eval/synthv5_smoke_report.py
+?? pipeline/eval/v5_split.py
+?? pipeline/foodscan/sam_replay.py
+?? pipeline/synth/foods_v5.py
+?? pipeline/synth/lidar_stats.py
+?? pipeline/tests/test_foods_v5.py
+?? pipeline/tests/test_level_plane.py
+?? pipeline/tests/test_lidar_profiles.py
+?? pipeline/tests/test_sam_replay.py
+?? pipeline/tests/test_samlift_rawcheck.py
+?? pipeline/tests/test_samlift_report.py
+?? results/synth_v5/

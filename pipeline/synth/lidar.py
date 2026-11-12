@@ -61,6 +61,65 @@ class LidarParams:
     p_drop_spec: float = 0.3        # ... with this probability
     far_bias: float = 0.7           # dropout fill: mean weight on the farther neighbour (vs nearest valid)
     translucent_bias_m: float = 0.002   # + depth on translucent foods (purees / porridge / soups)
+    # ---- noise profile "iphone_v1" (fitted on our real iPad scans, results/synth_v5/sensor_table.md, iphone_v1_fit.json); inert under "legacy" ----
+    profile: str = "legacy"
+    lo_sigma_m: float = 0.0018      # smooth (low-frequency) axial error, MAD sigma at normal incidence, conf 2
+    lo_thr_deg: float = 45.0        # incidence beyond which it grows: x sqrt(1 + ((inc - thr)+ / lo_kth_deg)^2)
+    lo_kth_deg: float = 15.7
+    lo_mix: tuple = (0.3, 0.4, 0.3)  # variance shares: fixed in the sensor image / persistent in the world / fresh per frame
+    fixed_scale_px: float = 12.0    # spatial scale (gaussian sigma, depth px) of the sensor-fixed pattern
+    frame_scale_px: float = 8.0     # ... of the per-frame part
+    hp_sigma_m: float = 0.0001      # white per-pixel part (real 3 px high-pass total: 0.24 mm, most of it from the smooth fields)
+    edge_sigma_px: float = 1.5      # edge ramp: gaussian blur across depth discontinuities (depth px)
+    edge_shift_px: float = 0.0      # foreground fattening: share of a 1 px minimum-filter blended in before the blur
+    conf_logit: tuple = (0.594, -0.216, -3.92)   # P(conf < 2) = expit(a (inc-45)+/10 + b (z-0.4)+/0.1 + c); independent of edges
+    conf1_share: float = 0.8        # of the low-confidence pixels, share reported as 1 (rest 0)
+    lowconf_mult: float = 3.1       # low-confidence pixels carry this much more smooth error
+
+    # fields that exist only for the iphone_v1 profile (dropped from gt.json under "legacy" so old sets stay identical)
+    _V1_ONLY = ("profile", "lo_sigma_m", "lo_thr_deg", "lo_kth_deg", "lo_mix", "fixed_scale_px", "frame_scale_px", "hp_sigma_m",
+                "edge_sigma_px", "edge_shift_px", "conf_logit", "conf1_share", "lowconf_mult")
+
+    def record(self) -> dict:
+        """asdict() for gt.json; identical to the pre-profile layout when profile == 'legacy'."""
+        from dataclasses import asdict
+        d = asdict(self)
+        if self.profile == "legacy":
+            for k in self._V1_ONLY:
+                d.pop(k)
+        return d
+
+    @classmethod
+    def for_profile(cls, profile: str, rng: np.random.Generator) -> "LidarParams":
+        """noise_profile: "legacy" (default; the 2 mm-white-plus-bias model, sample() as before), "iphone_v1" or "iphone_v2"."""
+        if profile == "legacy":
+            return cls.sample(rng)
+        if profile == "iphone_v1":
+            return cls.iphone_v1(rng)
+        if profile == "iphone_v2":
+            return cls.iphone_v2(rng)
+        raise ValueError(f"unknown noise profile {profile!r}")
+
+    @classmethod
+    def iphone_v1(cls, rng: np.random.Generator | None = None) -> "LidarParams":
+        """Per-scan sensor of the iphone_v1 profile. rng=None: the median sensor. Across our 7 usable real scans the
+        within-frame smooth error is 1.5-3.2 mm (median 1.8, log-sd 0.28); everything else is a fixed fit."""
+        kw = dict(profile="iphone_v1", sigma0_m=0.001, p_drop_grazing=0.0, bleed_px=0.0, lateral_px=0.0, bias_mix=(0.2, 0.8))
+        if rng is None:
+            return cls(**kw)
+        a = float(rng.uniform(0.2, 0.4)); b = float(rng.uniform(0.3, 0.5))
+        return cls(**kw, lo_sigma_m=float(np.clip(0.0018 * np.exp(rng.normal(0, 0.28)), 0.0011, 0.0035)),
+                   lo_mix=(a, b, 1 - a - b), drop_mult=float(rng.uniform(0.5, 2.0)), field_seed=int(rng.integers(1 << 30)),
+                   translucent_bias_m=float(rng.uniform(0.001, 0.003)), far_bias=float(rng.uniform(0.5, 0.9)))
+
+    @classmethod
+    def iphone_v2(cls, rng: np.random.Generator | None = None) -> "LidarParams":
+        """iphone_v1 with three sim-vs-real gaps closed (results/synth_v5/sensor_table_v2.md): narrower edge ramp, fewer
+        confidence-0 dropouts (shorter min range, lower dark / specular probability), plus larger per-frame tilt in PoseNoiseParams.sample(profile="iphone_v2").
+        The random draws are those of iphone_v1 (same stream), only the constants differ."""
+        from dataclasses import replace
+        return replace(cls.iphone_v1(rng), profile="iphone_v2", edge_sigma_px=V2_EDGE_SIGMA_PX, min_range_m=V2_MIN_RANGE_M,
+                       p_drop_dark=V2_P_DROP_DARK, p_drop_spec=V2_P_DROP_SPEC)
 
     @classmethod
     def sample(cls, rng: np.random.Generator) -> "LidarParams":
@@ -71,6 +130,14 @@ class LidarParams:
                    field_seed=int(rng.integers(1 << 30)), translucent_bias_m=float(rng.uniform(0.001, 0.003)),
                    far_bias=float(rng.uniform(0.5, 0.9)))
 
+
+# iphone_v2 constants: iphone_v1 with the three sim-vs-real gaps closed, tuned by eval.lidar_tune_v2 (cheap re-finalize of 5 Blender smoke scenes) against the
+# 7 real iPad scans; one change per gap, see results/synth_v5/sensor_table_v2.md
+V2_EDGE_SIGMA_PX = 1.2                  # edge ramp blur (v1 1.5): near-edge bleed (bins -3..-1 outside the mask) 0.54 -> 0.34 px, real 0.33
+V2_MIN_RANGE_M = 0.12                   # (v1 0.18) returns closer than this drop to confidence 0; v5 cameras get within 18 cm of tall dishes on some scenes (up to 21 % of pixels)
+V2_P_DROP_DARK = 0.1                    # (v1 0.3) dark / specular dropout probabilities, before the per-scan drop_mult
+V2_P_DROP_SPEC = 0.1
+V2_ROT_STEP_DEG = (0.3, 0.9)            # per-frame rotation random-walk step range, deg rms (v1 0.05-0.2): per-frame table tilt 0.54 -> ~1.0 deg, real 1.03
 
 # ---- persistent world-frame bias field ---------------------------------------------------------
 _EXT = (0.25, 0.25, 0.25)          # field covers x,y in [-0.25, 0.25] m, z in [-0.02, 0.23] m around the dish
@@ -112,8 +179,10 @@ class PoseNoiseParams:
     jump_m: tuple = (0.005, 0.010)   # jump translation magnitude range
 
     @classmethod
-    def sample(cls, rng: np.random.Generator) -> "PoseNoiseParams":
-        return cls(trans_step_m=float(rng.uniform(0.0005, 0.003)), rot_step_deg=float(rng.uniform(0.05, 0.2)),
+    def sample(cls, rng: np.random.Generator, profile: str = "legacy") -> "PoseNoiseParams":
+        """Same draws for every profile; iphone_v2 only widens the rotation-step range (real per-frame tilt is ~2x v1's)."""
+        rot = V2_ROT_STEP_DEG if profile == "iphone_v2" else (0.05, 0.2)
+        return cls(trans_step_m=float(rng.uniform(0.0005, 0.003)), rot_step_deg=float(rng.uniform(*rot)),
                    momentum=float(rng.uniform(0.3, 0.8)))
 
 
@@ -183,6 +252,27 @@ def incidence_deg(depth: np.ndarray, K: np.ndarray) -> np.ndarray:
     return np.degrees(np.arccos(np.clip(cos, 0, 1)))
 
 
+def _unit(a: np.ndarray) -> np.ndarray:
+    return (a - a.mean()) / (a.std() + 1e-12)
+
+
+def _edge_ramp(d: np.ndarray, p: LidarParams) -> np.ndarray:
+    """iphone_v1 edges: near depth discontinuities blend toward the foreground (1 px) then blur with a gaussian
+    (normalised over valid pixels), so edge pixels take values between the two surfaces and keep full confidence."""
+    v = d > 0
+    jump = ndimage.maximum_filter(d, 3) - ndimage.minimum_filter(d, 3) > p.edge_jump_m
+    near = ndimage.binary_dilation(jump, iterations=max(1, int(np.ceil(3 * p.edge_sigma_px)))) & v
+    if not near.any():
+        return d
+    a = float(np.clip(p.edge_shift_px, 0, 1))
+    dmin = ndimage.minimum_filter(np.where(v, d, np.inf), 3)
+    d2 = a * np.where(np.isfinite(dmin), dmin, d) + (1 - a) * d
+    num = ndimage.gaussian_filter(np.where(v, d2, 0.0), p.edge_sigma_px)
+    den = ndimage.gaussian_filter(v.astype(np.float64), p.edge_sigma_px)
+    g = np.where(den > 1e-3, num / np.maximum(den, 1e-3), d)
+    return np.where(near, g, d).astype(d.dtype)
+
+
 def simulate(depth_hr: np.ndarray, rgb: np.ndarray, K_hr: np.ndarray, rng: np.random.Generator,
              p: LidarParams = LidarParams(), c2w: np.ndarray | None = None, seg: np.ndarray | None = None,
              translucent: tuple | list = ()) -> dict[str, np.ndarray]:
@@ -204,9 +294,14 @@ def simulate(depth_hr: np.ndarray, rgb: np.ndarray, K_hr: np.ndarray, rng: np.ra
     jx, jy = rng.normal(0, p.lateral_px, (2, D_H, D_W))
     d = ndimage.map_coordinates(clean, [yy + jy, xx + jx], order=0, mode="nearest")
 
+    v1 = p.profile in ("iphone_v1", "iphone_v2")
+    inc = incidence_deg(clean, K)
+
     # 4. edge bleed: near discontinuities, blend toward the local median (RGB-guided smear)
     jump = ndimage.maximum_filter(clean, 3) - ndimage.minimum_filter(clean, 3) > p.edge_jump_m
-    if p.bleed_px > 0:
+    if v1:
+        d = _edge_ramp(d, p)
+    elif p.bleed_px > 0:
         med = ndimage.median_filter(d, size=int(2 * p.bleed_px + 1))
         a = rng.uniform(0.3, 1.0, d.shape)
         d = np.where(jump, a * med + (1 - a) * d, d)
@@ -218,7 +313,29 @@ def simulate(depth_hr: np.ndarray, rgb: np.ndarray, K_hr: np.ndarray, rng: np.ra
         wn = ndimage.gaussian_filter(wn, p.noise_blur_px)
         wn /= wn.std() + 1e-12
     white = wn * sig
-    if p.persistent and c2w is not None:
+    low = None
+    if v1:
+        # iphone_v1: tiny white part + a smooth field (sensor-fixed / world-persistent / per-frame), amplitude growing with
+        # incidence, x lowconf_mult where the sensor reports low confidence (confidence says nothing about edges)
+        from scipy.special import expit
+        a_, b_, c_ = p.conf_logit
+        p_low = expit(a_ * np.maximum(inc - 45, 0) / 10 + b_ * np.maximum(d - 0.4, 0) / 0.1 + c_)
+        low = (rng.random(d.shape) < p_low) & valid
+        amp = p.lo_sigma_m * np.sqrt(1 + (np.maximum(inc - p.lo_thr_deg, 0) / p.lo_kth_deg) ** 2) * np.where(low, p.lowconf_mult, 1.0)
+        fa, fw, ff = p.lo_mix
+        f_fix = _unit(ndimage.gaussian_filter(np.random.default_rng([p.field_seed, 77]).normal(size=d.shape), p.fixed_scale_px))
+        f_frm = _unit(ndimage.gaussian_filter(rng.normal(0, 1, d.shape), p.frame_scale_px))
+        if c2w is not None:
+            fx, fy, cx, cy = K[0, 0], K[1, 1], K[0, 2], K[1, 2]
+            cam = np.stack([(xx + 0.5 - cx) / fx * d, -(yy + 0.5 - cy) / fy * d, -d], -1)
+            c2w = np.asarray(c2w, float)
+            f_wld = _unit(world_bias(cam @ c2w[:3, :3].T + c2w[:3, 3], p))
+        else:
+            f_wld = _unit(ndimage.gaussian_filter(rng.normal(0, 1, d.shape), p.bias_scale_px / 2))
+        bias = amp * (np.sqrt(fa) * f_fix + np.sqrt(fw) * f_wld + np.sqrt(ff) * f_frm)
+        hp = ndimage.gaussian_filter(rng.normal(0, 1, d.shape), 1.0)
+        white = p.hp_sigma_m * hp / (hp.std() + 1e-12)
+    elif p.persistent and c2w is not None:
         fx, fy, cx, cy = K[0, 0], K[1, 1], K[0, 2], K[1, 2]
         cam = np.stack([(xx + 0.5 - cx) / fx * d, -(yy + 0.5 - cy) / fy * d, -d], -1)      # Blender camera axes
         c2w = np.asarray(c2w, float)
@@ -238,7 +355,6 @@ def simulate(depth_hr: np.ndarray, rgb: np.ndarray, K_hr: np.ndarray, rng: np.ra
 
     # 5. dropout: dark, specular / wet highlights, grazing angles
     lum = _area_resize(rgb.astype(np.float32).mean(-1) / 255.0, D_W, D_H)
-    inc = incidence_deg(clean, K)
     m_ = p.drop_mult
     drop = ((lum < p.dark_lum) & (rng.random(d.shape) < min(1.0, m_ * p.p_drop_dark))) | \
            ((lum > p.spec_lum) & (rng.random(d.shape) < min(1.0, m_ * p.p_drop_spec))) | \
@@ -258,8 +374,12 @@ def simulate(depth_hr: np.ndarray, rgb: np.ndarray, K_hr: np.ndarray, rng: np.ra
 
     # 6. confidence
     conf = np.full(d.shape, 2, np.uint8)
-    near_edge = ndimage.binary_dilation(jump, iterations=1)
-    conf[near_edge | (inc > p.grazing_deg - 15)] = 1
-    conf[drop | jump] = 0
+    if v1:
+        conf[low] = np.where(rng.random(d.shape)[low] < p.conf1_share, 1, 0)
+        conf[drop] = 0
+    else:
+        near_edge = ndimage.binary_dilation(jump, iterations=1)
+        conf[near_edge | (inc > p.grazing_deg - 15)] = 1
+        conf[drop | jump] = 0
     return {"depth": noisy.astype(np.float32), "smooth_depth": smooth.astype(np.float32),
             "conf": conf, "clean": clean}

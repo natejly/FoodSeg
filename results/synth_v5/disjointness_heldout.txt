@@ -1,0 +1,12 @@
+train tags ['gtrain', 'gval', 'v3train', 'v3val']: 820 scenes; held tags ['v5h']: 150 scenes, 509 items
+
+| key type | held-out distinct | in training | overlap | held-out items covered by an overlapping key |
+|---|---|---|---|---|
+| mesh | 10 | 83 | 0 | 0/170 (0%) |
+| proc | 29 | 48 | 0 | 0/339 (0%) |
+| template | 12 | 222 | 0 | 0/124 (0%) |
+| hdri | 32 | 32 | 32 | 150/150 (100%) |
+| table | 34 | 39 | 34 | 150/150 (100%) |
+| dish | 2 | 2 | 2 | 150/150 (100%) |
+
+RESULT: disjoint (for the strict levels requested)

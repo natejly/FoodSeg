@@ -1,0 +1,13 @@
+drift 33148327
+vol nv_i2 default 33148328
+vol nv_i2 adapt 33148329
+vol nv_i2 shrink 33148330
+vol mf_i2 default 33148331
+vol mf_i2 adapt 33148332
+vol mf_i2 shrink 33148333
+vol nv_i2d default 33148334
+vol nv_i2d adapt 33148335
+vol nv_i2d shrink 33148336
+vol mf_i2d default 33148337
+vol mf_i2d adapt 33148338
+vol mf_i2d shrink 33148339

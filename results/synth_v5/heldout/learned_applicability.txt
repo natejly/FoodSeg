@@ -1,0 +1,3 @@
+# applicability on the v5 snapshot (HEAD foodscan + volume.py gate_mode): /nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/synthv5/heldout_runs/default_gt/gt/v5h/s006000.json
+REFUSED: checkpoint trained against foodscan 199c925f1654 (commit ae3401074514f9a099dc35984e8ddc05a50d4b5e), result is from f044947afdeb; retrain or pass --force
+exit code 2

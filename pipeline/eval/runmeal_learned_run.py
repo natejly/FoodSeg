@@ -43,7 +43,7 @@ def claim(root: Path, cond: str, key: str, stale_s: float = 2700) -> bool:
         return False
 
 
-def run_one(sd: Path, root: Path, cond: str, sset: str) -> dict:
+def run_one(sd: Path, root: Path, cond: str, sset: str, pose_refine_kw: dict | None = None) -> dict:
     from foodscan.run_meal import run
     from synth_learn.rm_features import contact_extras, pipeline_fingerprint
     from synth_learn.rm_match import match_scene
@@ -51,13 +51,14 @@ def run_one(sd: Path, root: Path, cond: str, sset: str) -> dict:
     shutil.rmtree(cl, ignore_errors=True)
     setup(sd, cl)
     t = time.time()
+    xkw = {"pose_refine_kw": pose_refine_kw} if pose_refine_kw else {}      # e.g. {"noise_adapt": true}; default = run_meal's built-in (None)
     try:
         if cond == "sam":
             inst = json.loads((sd / "gt/masks/instances.json").read_text())
             names = sorted({v["name"] for k, v in inst.items() if int(k) < 252})
-            res = run(cl, masks_dir=cl / "masks_sam", names=names, nutrition=False, poses="arkit", volume="auto", segment=True)
+            res = run(cl, masks_dir=cl / "masks_sam", names=names, nutrition=False, poses="arkit", volume="auto", segment=True, **xkw)
         else:
-            res = run(cl, masks_dir=cl / "masks", nutrition=False, poses="arkit", volume="auto")
+            res = run(cl, masks_dir=cl / "masks", nutrition=False, poses="arkit", volume="auto", **xkw)
         res["pipeline_version"] = pipeline_fingerprint()
         res.update(cond=cond, set=sset, scene_dir=str(sd), seconds=round(time.time() - t, 1), scene=sd.name)
         lp = cl / "lift.npz"
@@ -86,7 +87,12 @@ def main(argv=None) -> None:
     ap.add_argument("--limit", type=int, default=None)
     ap.add_argument("--deadline-min", type=float, default=None, help="stop claiming new scenes after this many minutes")
     ap.add_argument("--seed", type=int, default=None, help="shuffle the scene order (work stealing across tasks)")
+    ap.add_argument("--pose-refine-kw", default=None, help='JSON dict replacing run_meal\'s built-in pose-refine kwargs, e.g. \'{"noise_adapt": true}\'; MERGED over run_meal\'s built-in kwargs (default: none = built-in)')
     a = ap.parse_args(argv)
+    prkw = None
+    if a.pose_refine_kw:       # run_meal REPLACES its built-in kwargs by a given dict; merge instead so {"noise_adapt": true} means default + noise_adapt
+        from foodscan.run_meal import POSE_REFINE_DEFAULT_KW
+        prkw = {**POSE_REFINE_DEFAULT_KW, **json.loads(a.pose_refine_kw)}
     lines = [ln.split("\t") for ln in a.list.read_text().splitlines() if ln.strip()]
     if a.seed is not None:
         import random
@@ -106,7 +112,7 @@ def main(argv=None) -> None:
         if not claim(a.out, a.cond, f"{sset}_{sd.name}"):
             continue
         f.parent.mkdir(parents=True, exist_ok=True)
-        res = run_one(sd, a.out, a.cond, sset)
+        res = run_one(sd, a.out, a.cond, sset, prkw)
         tmp = f.with_suffix(".tmp")
         tmp.write_text(json.dumps(res, default=float))
         os.replace(tmp, f)
