@@ -1,8 +1,10 @@
 import ARKit
+import AVFoundation
 import Combine
 import CoreImage
 import Foundation
 import SceneKit
+import AudioToolbox
 import UIKit
 
 /// Drives the ARSession and, while recording, writes every Nth frame to disk.
@@ -27,13 +29,16 @@ final class ScanRecorder: NSObject, ObservableObject, ARSessionDelegate {
     @Published var savedFrames = 0
     @Published var droppedFrames = 0
     @Published var trackingState = "initializing"
-    @Published var depthSupported = ARWorldTrackingConfiguration.supportsFrameSemantics(.sceneDepth)
+    /// Whether the source chosen in Settings (@AppStorage "depthSource") works on this device.
+    @Published var depthSupported = true
     @Published var currentScanName: String?
     /// Point cloud of the frames saved so far in the current scan.
     @Published var previewGeometry: SCNGeometry?
     @Published var previewPoints = 0
     /// Record pressed, tracking reset, waiting for the readiness gate to pass.
-    @Published var isArming = false
+    @Published var isArming = false {
+        didSet { if !isArming { countdownTask?.cancel(); countdown = 0 } }
+    }
     /// Why we are not ready yet (nil = ready). Also shown as a hint while idle.
     @Published var gateMessage: String? = "Hold still…"
     @Published var linearSpeed = 0.0    // m/s
@@ -60,10 +65,14 @@ final class ScanRecorder: NSObject, ObservableObject, ARSessionDelegate {
     // Readiness gate. Apple publishes no numbers; these are practical values to tune on device.
     private let minFeaturePoints = 100
     private let minAmbient = 400.0                 // ARKit ambientIntensity: ~1000 = neutral indoor light
-    private let depthRange = 0.25...0.8            // m, median of centre depth
+    private var depthRange: ClosedRange<Double> { useTrueDepth ? 0.15...0.5 : 0.25...0.8 }  // m, median of centre depth
     private let normalHold = 1.0                   // s of continuous .normal
     private var normalSince: TimeInterval?
     private var armedName = ""
+
+    /// Front TrueDepth depth instead of rear LiDAR; resolved from Settings in start().
+    private(set) var useTrueDepth = false
+    private var lastDepthTimestamp: TimeInterval = -1
 
     // Motion / runaway. Good scans: 6-18 cm/s. Cap 0.6 m/s sustained ~0.3 s (runaway was >1.5 m/s).
     let runawaySpeed = 0.6
@@ -71,6 +80,28 @@ final class ScanRecorder: NSObject, ObservableObject, ARSessionDelegate {
     private var lastPose: (t: TimeInterval, m: simd_float4x4)?
     private var overSince: TimeInterval?
     private var overAtFrame = 0
+
+    // TrueDepth faces the food, so the screen is unseen: countdown, start/stop cues and spoken range hints.
+    private var countdown = 0
+    private var countdownTask: DispatchWorkItem?
+    private let speech = AVSpeechSynthesizer()
+    private var rangeCheckAt: TimeInterval = 0
+    private var outSince: TimeInterval?
+    private var lastSpoke: TimeInterval = -.infinity
+
+    private func cue(_ sound: SystemSoundID, _ style: UIImpactFeedbackGenerator.FeedbackStyle = .medium) {
+        AudioServicesPlaySystemSound(sound)
+        UIImpactFeedbackGenerator(style: style).impactOccurred()
+    }
+
+    private func tickCountdown() {
+        guard isArming, countdown > 0 else { return }
+        cue(1057)  // short tink
+        countdown -= 1
+        let task = DispatchWorkItem { [weak self] in self?.tickCountdown() }
+        countdownTask = task
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1, execute: task)
+    }
 
     override init() {
         super.init()
@@ -80,6 +111,23 @@ final class ScanRecorder: NSObject, ObservableObject, ARSessionDelegate {
     // MARK: Session lifecycle
 
     func start() {
+        let wantFront = UserDefaults.standard.string(forKey: "depthSource") == "truedepth"
+        let lidarOK = ARWorldTrackingConfiguration.supportsFrameSemantics(.sceneDepth)
+        let frontOK = ARFaceTrackingConfiguration.isSupported
+        depthSupported = wantFront ? frontOK : lidarOK
+        // Unsupported choice: run the other sensor if the device has it (the alert still explains).
+        useTrueDepth = wantFront ? frontOK : (!lidarOK && frontOK)
+        if useTrueDepth {
+            // Face tracking has no world tracking (poses are identity, poseSource "none"). Prefer a 4:3 format
+            // so the RGB covers the same field of view as the 640x480 depth map.
+            let config = ARFaceTrackingConfiguration()
+            config.videoFormat = ARFaceTrackingConfiguration.supportedVideoFormats
+                .filter { $0.imageResolution.width * 3 == $0.imageResolution.height * 4 }
+                .max { $0.imageResolution.width < $1.imageResolution.width }
+                ?? config.videoFormat
+            session.run(config, options: [.resetTracking, .removeExistingAnchors])
+            return
+        }
         let config = ARWorldTrackingConfiguration()
         config.worldAlignment = .gravity
         var semantics: ARConfiguration.FrameSemantics = []
@@ -112,6 +160,13 @@ final class ScanRecorder: NSObject, ObservableObject, ARSessionDelegate {
         normalSince = nil
         gateMessage = "Hold still…"
         isArming = true
+        if UserDefaults.standard.string(forKey: "depthSource") == "truedepth" {
+            // Playback category so speech is audible while the ARSession runs.
+            try? AVAudioSession.sharedInstance().setCategory(.playback, options: [.mixWithOthers])
+            try? AVAudioSession.sharedInstance().setActive(true)
+            countdown = 3
+            tickCountdown()
+        }
         // Fresh VIO state per scan: a long-running session can diverge (runaway poses).
         start()
     }
@@ -122,8 +177,9 @@ final class ScanRecorder: NSObject, ObservableObject, ARSessionDelegate {
         isArming = false
         do {
             let dir = try ScanStore.newScanDirectory(named: name)
-            writer = try FrameWriter(directory: dir)
+            writer = try FrameWriter(directory: dir, depthSource: useTrueDepth ? "truedepth" : "lidar")
             frameCounter = 0
+            lastDepthTimestamp = -1
             savedFrames = 0
             droppedFrames = 0
             previewQueue.async { self.cloud = PointCloud(); self.previewFrames = 0 }
@@ -134,6 +190,8 @@ final class ScanRecorder: NSObject, ObservableObject, ARSessionDelegate {
             linearSpeed = 0; angularSpeed = 0  // else the previous scan's last speeds leak into frame 0
             overSince = nil
             isRecording = true
+            outSince = nil; lastSpoke = -.infinity
+            if useTrueDepth { cue(1113, .heavy) }  // distinct start sound
         } catch {
             print("Failed to start recording: \(error)")
         }
@@ -142,6 +200,8 @@ final class ScanRecorder: NSObject, ObservableObject, ARSessionDelegate {
     func stopRecording(failure: TrackingFailure? = nil) {
         guard isRecording else { return }
         isRecording = false
+        speech.stopSpeaking(at: .immediate)
+        if useTrueDepth { cue(1114, .heavy) }  // distinct stop sound
         let w = writer
         writer = nil
         let n = savedFrames
@@ -158,7 +218,7 @@ final class ScanRecorder: NSObject, ObservableObject, ARSessionDelegate {
 
     func session(_ session: ARSession, didUpdate frame: ARFrame) {
         let state: String
-        switch frame.camera.trackingState {
+        switch useTrueDepth ? ARCamera.TrackingState.normal : frame.camera.trackingState {
         case .normal: state = "normal"
         case .notAvailable: state = "not available"
         case .limited(let reason):
@@ -171,6 +231,8 @@ final class ScanRecorder: NSObject, ObservableObject, ARSessionDelegate {
             }
         }
         if state != trackingState { trackingState = state }
+        // No world tracking on the front camera: constant identity pose, so no speeds / runaway.
+        let cameraT = useTrueDepth ? matrix_identity_float4x4 : frame.camera.transform
 
         let features = frame.rawFeaturePoints?.points.count ?? 0
         let ambient = frame.lightEstimate?.ambientIntensity
@@ -178,12 +240,13 @@ final class ScanRecorder: NSObject, ObservableObject, ARSessionDelegate {
 
         if isArming { updateGate(frame, normal: state == "normal", features: features) }
         guard isRecording, let writer = writer else { return }
+        if useTrueDepth { speakRangeHint(frame) }
 
         // Speed from poses ~0.1 s apart (60 fps differences are too noisy).
         if let (lt, lm) = lastPose {
             let dt = frame.timestamp - lt
             if dt >= 0.1 {
-                let m = frame.camera.transform
+                let m = cameraT
                 let dp = m.columns.3 - lm.columns.3
                 linearSpeed = Double(simd_length(SIMD3(dp.x, dp.y, dp.z))) / dt
                 let dq = simd_quatf(lm).inverse * simd_quatf(m)
@@ -201,14 +264,28 @@ final class ScanRecorder: NSObject, ObservableObject, ARSessionDelegate {
                     }
                 } else { overSince = nil }
             }
-        } else { lastPose = (frame.timestamp, frame.camera.transform) }
+        } else { lastPose = (frame.timestamp, cameraT) }
 
         // Poses from limited tracking (initializing/excessive motion) are unreliable.
         guard state == "normal" else { return }
-        frameCounter += 1
-        guard frameCounter % stride == 0 else { return }
-
-        guard let depth = frame.sceneDepth else { return }
+        let depthMap: CVPixelBuffer
+        var confMap: CVPixelBuffer?
+        var smoothMap: CVPixelBuffer?
+        var intrinsics = frame.camera.intrinsics
+        if useTrueDepth {
+            // capturedDepthData arrives at a lower rate than video and is often nil: save each new depth only.
+            guard let dd = frame.capturedDepthData, frame.capturedDepthDataTimestamp != lastDepthTimestamp else { return }
+            lastDepthTimestamp = frame.capturedDepthDataTimestamp
+            // Disparity / Float16 -> float32 meters.
+            depthMap = dd.converting(toDepthDataType: kCVPixelFormatType_DepthFloat32).depthDataMap
+            intrinsics = Self.rgbIntrinsics(frame, depth: dd, depthMap: depthMap)
+        } else {
+            frameCounter += 1
+            guard frameCounter % stride == 0, let depth = frame.sceneDepth else { return }
+            depthMap = depth.depthMap
+            confMap = depth.confidenceMap
+            smoothMap = frame.smoothedSceneDepth?.depthMap
+        }
 
         // Back-pressure: if the writer is behind, drop rather than stall ARKit.
         guard pendingWrites < maxPendingWrites else {
@@ -223,12 +300,12 @@ final class ScanRecorder: NSObject, ObservableObject, ARSessionDelegate {
             index: index,
             timestamp: frame.timestamp,
             trackingState: state,
-            intrinsics: frame.camera.intrinsics,
-            transform: frame.camera.transform,
+            intrinsics: intrinsics,
+            transform: cameraT,
             imageWidth: Int(frame.camera.imageResolution.width),
             imageHeight: Int(frame.camera.imageResolution.height),
-            depthWidth: CVPixelBufferGetWidth(depth.depthMap),
-            depthHeight: CVPixelBufferGetHeight(depth.depthMap),
+            depthWidth: CVPixelBufferGetWidth(depthMap),
+            depthHeight: CVPixelBufferGetHeight(depthMap),
             exposureDuration: frame.camera.exposureDuration,
             exposureOffset: frame.camera.exposureOffset,
             featurePoints: features,
@@ -236,9 +313,10 @@ final class ScanRecorder: NSObject, ObservableObject, ARSessionDelegate {
             linearSpeed: linearSpeed,
             angularSpeed: angularSpeed
         )
-        let depthData = PixelBufferCopy.floatPlane(depth.depthMap)
-        let confData = depth.confidenceMap.map { PixelBufferCopy.bytePlane($0) }
-        let smoothData = frame.smoothedSceneDepth.map { PixelBufferCopy.floatPlane($0.depthMap) }
+        let depthData = PixelBufferCopy.floatPlane(depthMap)
+        let confData = confMap.map { PixelBufferCopy.bytePlane($0) }
+        // TrueDepth has no smoothed depth or confidence; the loader reads smooth_depth/ only on request.
+        let smoothData = smoothMap.map { PixelBufferCopy.floatPlane($0) } ?? (useTrueDepth ? depthData : nil)
         let ciImage = CIImage(cvPixelBuffer: frame.capturedImage)
 
         // Live preview: skip frames while the previous one is still being fused.
@@ -278,25 +356,54 @@ final class ScanRecorder: NSObject, ObservableObject, ARSessionDelegate {
         }
     }
 
+    /// Intrinsics to store for the RGB image. The loader derives depth intrinsics as diag(dw/rw, dh/rh) @ K, which
+    /// is only right if depth and RGB cover the same field of view (same aspect, e.g. a 4:3 video format). If the
+    /// aspects differ (no 4:3 format), pre-multiply the depth map's own calibration by diag(rw/dw, rh/dh) so the
+    /// loader's scaling cancels out and recovers exactly those depth intrinsics (K_rgb is then only nominal).
+    private static func rgbIntrinsics(_ frame: ARFrame, depth: AVDepthData, depthMap: CVPixelBuffer) -> simd_float3x3 {
+        let rw = Float(frame.camera.imageResolution.width), rh = Float(frame.camera.imageResolution.height)
+        let dw = Float(CVPixelBufferGetWidth(depthMap)), dh = Float(CVPixelBufferGetHeight(depthMap))
+        guard abs(rw / rh - dw / dh) > 0.01, let cal = depth.cameraCalibrationData else {
+            return frame.camera.intrinsics
+        }
+        let ref = cal.intrinsicMatrixReferenceDimensions
+        let kd = simd_float3x3(diagonal: SIMD3(dw / Float(ref.width), dh / Float(ref.height), 1)) * cal.intrinsicMatrix
+        return simd_float3x3(diagonal: SIMD3(rw / dw, rh / dh, 1)) * kd
+    }
+
     private func updateGate(_ frame: ARFrame, normal: Bool, features: Int) {
         var msg: String?
         if !normal { normalSince = nil } else if normalSince == nil { normalSince = frame.timestamp }
-        if !normal || frame.timestamp - (normalSince ?? frame.timestamp) < normalHold {
+        if countdown > 0 {
+            msg = "Starting in \(countdown)"
+        } else if !normal || frame.timestamp - (normalSince ?? frame.timestamp) < normalHold {
             msg = "Hold still…"
-        } else if features < minFeaturePoints {
+        } else if !useTrueDepth && features < minFeaturePoints {
             msg = "Low texture: add a patterned placemat"
         } else if lightWarning {
             msg = "Too dark"
-        } else if let d = Self.centreDepth(frame), !depthRange.contains(d) {
+        } else if let d = centreDepth(frame), !depthRange.contains(d) {
             msg = d < depthRange.lowerBound ? "Move farther" : "Move closer"
         }
         if msg != gateMessage { gateMessage = msg }
         if msg == nil { beginRecording(name: armedName) }
     }
 
+    /// Say "move closer/back" once the centre depth has been out of range for 0.5 s, at most every 2 s.
+    private func speakRangeHint(_ frame: ARFrame) {
+        guard frame.timestamp - rangeCheckAt >= 0.1 else { return }  // depth conversion is costly
+        rangeCheckAt = frame.timestamp
+        guard let d = centreDepth(frame), !depthRange.contains(d) else { outSince = nil; return }
+        if outSince == nil { outSince = frame.timestamp }
+        guard frame.timestamp - outSince! >= 0.5, frame.timestamp - lastSpoke >= 2, !speech.isSpeaking else { return }
+        lastSpoke = frame.timestamp
+        speech.speak(AVSpeechUtterance(string: d < depthRange.lowerBound ? "move back" : "move closer"))
+    }
+
     /// Median depth (m) of a 33x33 window at the image centre; nil if no valid samples.
-    private static func centreDepth(_ frame: ARFrame) -> Double? {
-        guard let map = frame.sceneDepth?.depthMap else { return nil }
+    private func centreDepth(_ frame: ARFrame) -> Double? {
+        guard let map = useTrueDepth ? frame.capturedDepthData?.converting(toDepthDataType: kCVPixelFormatType_DepthFloat32).depthDataMap
+                                     : frame.sceneDepth?.depthMap else { return nil }
         CVPixelBufferLockBaseAddress(map, .readOnly)
         defer { CVPixelBufferUnlockBaseAddress(map, .readOnly) }
         guard let base = CVPixelBufferGetBaseAddress(map) else { return nil }

@@ -118,7 +118,8 @@ class Scan:
         poses = poses or "auto"
         assert poses in ("auto", "arkit", "odometry", "refined"), poses
         if poses == "auto":
-            poses = "odometry" if arkit_runaway(self.dir) else "arkit"
+            # poseSource "none": front-camera (TrueDepth) scan, identity poses -> must come from depth odometry
+            poses = "odometry" if self.meta.get("poseSource") == "none" or arkit_runaway(self.dir) else "arkit"
         self.pose_source = poses
         refined = None
         if poses == "refined":

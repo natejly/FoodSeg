@@ -6,6 +6,8 @@ struct ContentView: View {
     @StateObject private var recorder = ScanRecorder()
     @State private var scanName = ""
     @State private var showScans = false
+    @State private var showSettings = false
+    @AppStorage("depthSource") private var depthSource = "lidar"
 
     @State private var recenter = 0
 
@@ -17,11 +19,19 @@ struct ContentView: View {
         .background(.black)
         .onAppear { recorder.start() }
         .onDisappear { recorder.pause() }
+        .onChange(of: depthSource) { recorder.start() }
         .sheet(isPresented: $showScans) { ScanListView() }
-        .alert("LiDAR depth not available", isPresented: .constant(!recorder.depthSupported)) {
+        .sheet(isPresented: $showSettings) {
+            SettingsView(depthSource: $depthSource, locked: recorder.isRecording || recorder.isArming)
+                .presentationDetents([.medium])
+        }
+        .alert(depthSource == "truedepth" ? "TrueDepth not available" : "LiDAR depth not available",
+               isPresented: .constant(!recorder.depthSupported)) {
             Button("OK") {}
         } message: {
-            Text("This device does not report ARKit scene depth. Use a LiDAR iPad Pro or iPhone Pro.")
+            Text(depthSource == "truedepth"
+                 ? "This device has no TrueDepth (Face ID) camera. Choose LiDAR in Settings."
+                 : "This device does not report ARKit scene depth. Use a LiDAR iPad Pro or iPhone Pro, or choose TrueDepth in Settings.")
         }
     }
 
@@ -165,8 +175,16 @@ struct ContentView: View {
                 }
                 .disabled(recorder.trackingState != "normal" && !recorder.isRecording && !recorder.isArming)
 
-                // Spacer of the same width to keep the record button centered.
-                Color.clear.frame(width: 56, height: 56)
+                Button {
+                    showSettings = true
+                } label: {
+                    Image(systemName: "gearshape")
+                        .font(.title2)
+                        .frame(width: 56, height: 56)
+                        .background(.black.opacity(0.5), in: Circle())
+                        .foregroundStyle(.white)
+                }
+                .disabled(recorder.isRecording || recorder.isArming)
             }
         }
     }
@@ -185,6 +203,42 @@ struct ARPreview: UIViewRepresentable {
     }
 
     func updateUIView(_ uiView: ARSCNView, context: Context) {}
+}
+
+struct SettingsView: View {
+    @Environment(\.dismiss) private var dismiss
+    @Binding var depthSource: String
+    let locked: Bool
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section {
+                    Picker("Depth source", selection: $depthSource) {
+                        Text("LiDAR (rear)").tag("lidar")
+                        Text("TrueDepth (front)").tag("truedepth")
+                    }
+                    .pickerStyle(.inline)
+                    .disabled(locked)
+                } footer: {
+                    VStack(alignment: .leading, spacing: 4) {
+                        if !ARWorldTrackingConfiguration.supportsFrameSemantics(.sceneDepth) {
+                            Text("LiDAR is not supported on this device.")
+                        }
+                        if !ARFaceTrackingConfiguration.isSupported {
+                            Text("TrueDepth is not supported on this device.")
+                        }
+                        Text("TrueDepth has no world tracking: poses are recomputed from depth on the PC. Range about 15-50 cm.")
+                    }
+                }
+            }
+            .navigationTitle("Settings")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } }
+            }
+        }
+    }
 }
 
 struct ScanListView: View {

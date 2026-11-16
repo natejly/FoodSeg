@@ -198,6 +198,39 @@ def _icp_t(src, tgt, init, iters=15):
     return T
 
 
+LEVEL_DIST = 0.006      # m, RANSAC band of the table plane in frame 0 (TrueDepth sigma is 1.5 mm at 30 cm, 4 mm at 50 cm)
+LEVEL_MIN_FRAC = 0.3    # plane inliers / valid depth pixels needed to trust it
+
+
+def _level_pose(f: Frame) -> np.ndarray:
+    """Initial camera-to-world (OpenCV) for a scan without a world frame (TrueDepth: all poses identity).
+
+    Everything downstream assumes the ARKit gravity world (+Y up): the odometry's table-plane step needs a
+    horizontal plane and run_meal's support-plane fit takes up_hint=+Y. Frame 0's dominant plane is the table, so
+    return the pose that puts it at y = 0 with +Y up (minimal rotation; yaw is arbitrary and unobservable), camera
+    at (0, height, 0). Identity when no clear plane (then everything behaves as before)."""
+    d = f.masked_depth(max_depth=MAX_DEPTH)
+    v, u = np.nonzero(d[::2, ::2]); v, u = v * 2, u * 2
+    z = d[v, u].astype(np.float64)
+    K = f.K_depth
+    P = np.stack([(u - K[0, 2]) * z / K[0, 0], (v - K[1, 2]) * z / K[1, 1], z], 1)
+    if len(P) < 500:
+        return np.eye(4)
+    pc = o3d.geometry.PointCloud(o3d.utility.Vector3dVector(P))
+    _, inl = pc.segment_plane(LEVEL_DIST, 3, 300)
+    if len(inl) < LEVEL_MIN_FRAC * len(P):
+        return np.eye(4)
+    Q = P[inl]
+    c = Q.mean(0)
+    n = np.linalg.svd(Q - c, full_matrices=False)[2][-1]
+    n = n if n @ c < 0 else -n          # towards the camera (origin): up
+    h = float(-n @ c)                   # camera height above the plane
+    L = np.eye(4)
+    L[:3, :3] = _rot_between(n, np.array([0.0, 1.0, 0.0]))
+    L[:3, 3] = [0.0, h, 0.0]
+    return L
+
+
 # Full 6-DoF ICP is the default. rot="arkit" keeps ARKit's relative rotation and solves translation only.
 def refine_scan(path: str | Path, window: int = WINDOW, method: str = "geometric", table: str = "keep",
                 table_margin_m: float = TABLE_MARGIN, rot: str = "icp"):
@@ -214,8 +247,13 @@ def refine_scan(path: str | Path, window: int = WINDOW, method: str = "geometric
     implausible step (> 5 cm or 10 deg). `why` lists the reasons ("" if fine).
     """
     assert method in METHODS and table in TABLES and rot in ("icp", "arkit"), (method, table, rot)
-    fr = Scan(path, poses="arkit").frames
+    sc = Scan(path, poses="arkit")
+    fr = sc.frames
     ark = [f.T_cw for f in fr]  # OpenCV-convention ARKit poses
+    no_prior = sc.meta.get("poseSource") == "none"   # TrueDepth: the identity "ARKit" poses carry no motion
+    if no_prior:   # front camera: identity poses, world = camera 0, no gravity -> level it on the table
+        L = _level_pose(fr[0])
+        ark = [L @ np.linalg.inv(ark[0]) @ a for a in ark]   # identity poses: all become L
     scales = (VOXEL,) if method == "geometric" else SCALES
     base = scales.index(VOXEL)
     pcs = [[_cloud(f, v, color=method != "geometric") for v in scales] for f in fr]
@@ -254,7 +292,7 @@ def refine_scan(path: str | Path, window: int = WINDOW, method: str = "geometric
                 res = max(cands, key=lambda r: (ok(r), r[1] - 10 * r[2]))
             # point-to-plane ICP slides along the flat table, so only override ARKit when it fits
             # clearly worse than the ICP result (or fails outright)
-            if ok(ark_res) and not (ark_res[2] - res[2] > MARGIN_RMSE or res[1] - ark_res[1] > MARGIN_FIT):
+            if not no_prior and ok(ark_res) and not (ark_res[2] - res[2] > MARGIN_RMSE or res[1] - ark_res[1] > MARGIN_FIT):
                 res = ark_res
         if rot == "arkit":
             Tr = res[0].copy(); Tr[:3, :3] = seeds[0][:3, :3]
@@ -270,6 +308,8 @@ def refine_scan(path: str | Path, window: int = WINDOW, method: str = "geometric
         model = [_merge([w[s] for w in world]) for s in range(len(scales))]
         rel_ark = np.linalg.inv(ark[i - 1]) @ ark[i]
         seeds = [T[-1] @ rel_ark, T[-1], T[-1] @ vel]  # ARKit, identity, constant velocity
+        if no_prior:   # rel_ark is identity: lead with constant velocity and never prefer the "ARKit" fit (it just means "no motion")
+            seeds = [T[-1] @ vel, T[-1], T[-1] @ vel]
         notes = []
         attempts = [(pcs[i], model)]
         if table != "keep":
@@ -314,6 +354,13 @@ def _merge(clouds):
     for c in clouds[1:]:
         pc = pc + c
     return pc
+
+
+def _rot_between(a: np.ndarray, b: np.ndarray) -> np.ndarray:
+    """Minimal rotation taking unit vector a to b."""
+    v, c = np.cross(a, b), float(a @ b)
+    K = np.array([[0, -v[2], v[1]], [v[2], 0, -v[0]], [-v[1], v[0], 0]])
+    return np.eye(3) + K + K @ K / (1 + c) if c > -0.999999 else -np.eye(3)
 
 
 # --- evaluation helpers -------------------------------------------------------------------

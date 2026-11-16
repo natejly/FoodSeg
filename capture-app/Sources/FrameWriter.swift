@@ -64,6 +64,9 @@ struct ScanMeta: Encodable {
     var savedFrames: Int?
     /// Set when the runaway detector stopped the scan; frames before `frame` are kept.
     var trackingFailure: TrackingFailure?
+    /// "lidar" | "truedepth"; poseSource "arkit" | "none" (front camera: poses are identity). Absent in old scans.
+    var depthSource: String?
+    var poseSource: String?
     let rgbFormat = "jpeg, sensor (landscape) orientation"
     let depthFormat = "float32 little-endian meters, row-major, ARKit sceneDepth"
     let smoothDepthFormat = "float32 little-endian meters, ARKit smoothedSceneDepth"
@@ -78,7 +81,7 @@ final class FrameWriter {
     private var meta: ScanMeta
     private let encoder = JSONEncoder()
 
-    init(directory: URL) throws {
+    init(directory: URL, depthSource: String = "lidar") throws {
         self.directory = directory
         let fm = FileManager.default
         for sub in ["rgb", "depth", "smooth_depth", "conf"] {
@@ -91,7 +94,9 @@ final class FrameWriter {
 
         meta = ScanMeta(device: UIDevice.current.modelIdentifier,
                         systemVersion: UIDevice.current.systemVersion,
-                        startedAt: ISO8601DateFormatter().string(from: Date()))
+                        startedAt: ISO8601DateFormatter().string(from: Date()),
+                        depthSource: depthSource,
+                        poseSource: depthSource == "truedepth" ? "none" : "arkit")
         try writeMeta()
     }
 
