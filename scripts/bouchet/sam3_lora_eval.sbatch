@@ -13,7 +13,7 @@
 #   prov  (CPU):   sbatch -p day --gpus=0 --time=00:30:00 --export=ALL,ARM=stock,SET=dev,STAGE=prov ...
 #   run   (CPU array, run_meal replay, merge none):  sbatch -p day --gpus=0 --cpus-per-task=2 --mem=16G --time=04:00:00 --array=0-15 --export=ALL,ARM=stock,SET=dev,STAGE=run ...
 #   score (CPU):   sbatch -p day --gpus=0 --cpus-per-task=4 --mem=16G --time=04:00:00 --export=ALL,ARM=stock,SET=dev,STAGE=score ...   (add VS=lora for the paired comparison)
-# Code is rsynced to $W/code (with a COMMIT file), never sync.sh; the shared env is only read.  The v5 (test) set is for the one final run after freeze (PREREG section 5).
+# Code is rsynced to $W/code: pipeline/, scripts/, data/density (run_meal needs bulk_density.csv) and a COMMIT file (git rev-parse HEAD); never sync.sh; the shared env is only read.  The v5 (test) set is for the one final run after freeze (PREREG section 5).
 set -euo pipefail
 ARM=${ARM:?}; SET=${SET:?}; STAGE=${STAGE:?}
 PROJ=/nfs/roberts/project/cpsc4900/cpsc4900_njl36; W=$PROJ/sam3_lora; CODE=$W/code
