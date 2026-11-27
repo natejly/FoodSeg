@@ -1,0 +1,84 @@
+# SAM 3 LoRA benchmark: pre-registration (2026-11-26)
+
+Written and committed before any training and before any baseline rerun. Spec: `docs/superpowers/specs/2026-11-26-sam3-lora-design.md`.
+Amendments are appended at the bottom as dated entries and never edit the text above them.
+
+## 1. Provenance (read-only investigation)
+
+| question | answer | evidence |
+|---|---|---|
+| Mode behind the 31.4% dev number | IMAGE mode. SAM 3 image model, run once per frame, detections cached, `run_meal` replayed on CPU with `segment=True`, image mode, co-vote linker | `pipeline/eval/samlift_dump.py:1-3,58-60` (`backend.set_image/detect`, image_side 1008); `pipeline/eval/samlift_run.py:43-44` (`run(..., segment=True, sam_replay=dump)`, `seg_mode` left at its default "image"); `pipeline/foodscan/run_meal.py:114,581` (`seg_mode="image"`, `--seg-mode` default image); `pipeline/foodscan/segment.py:512-514` (replay forces image mode) |
+| Checkpoint behind it | Stock SAM 3 via `build_sam3_image_model(device="cpu")` with no checkpoint argument (the sam3 package default, gated HF weights, `HF_HOME=$P/checkpoints/hf_cache`). NOT SAM 3.1 multiplex: that builder is only reached by `sam31=True` in video mode | `segment.py:688-692` (`Sam3ImageBackend`), `segment.py:542-548` (multiplex only for video + `sam31`); `scripts/bouchet/samlift_dump.sbatch` (job env, no checkpoint flag). The sam3 package commit and weight hash installed on Bouchet cannot be read from the laptop; the smoke test must record them |
+| Config of the 31.4% (`fsmn`) | generic prompt "single food item" (written into the dump under the key `food`, via `samprompt_dump --variant food:single food item`) + the 2D name prompts + `--merge none`, everything else run_meal default, 174 dev scenes, 552 items. Strict median APE 31.4%, paired vs default -12.7 [-21.1, -7.8] | `results/samprompt/README.md` "Combo test" (table and `fsmn` definition), `results/samprompt/tables/combo_strict_paired.md`, `results/BEST_RESULTS.md:338-341`, `pipeline/eval/samprompt_dump.py:9,225-226` |
+| Mode the main path uses | `run_meal` (the pipeline's entry point) segments in IMAGE mode by default. `python -m foodscan.segment` alone defaults to VIDEO (`--mode` default "video", `segment_scan(mode="video")`). `foodscan.main` (app track) does not exist in this branch, so the main path's own setting is not yet decidable | `run_meal.py:114,581`; `segment.py:493,1140`. Open: if `foodscan.main` calls `segment_scan` in video mode, the adapter must be wired into the video predictor (spec "Calls made"), otherwise the image-mode result stands. Re-check when the app-track merge lands and record in an amendment |
+| Prompt list, thresholds | Generic: "food" in the code defaults (`FOOD`, thr 0.3), "single food item" in the best config (thr still 0.3, key `food`). Names: each scene item name (ORACLE names from `gt/masks/instances.json`), thr 0.2, vague one-word names (meat, fruit, vegetable, sauce, salad, grain, dip, fish) 0.3. Aux: plate/bowl/cup (container, 0.3, prior -0.15), fork/knife/spoon/napkin/phone (clutter, 0.3). Dump floor 0.05, 60 detections per prompt, cap 12 name prompts at replay (`max_names=12`) | `segment.py:62-70,95-102,115-116`; `samlift_dump.py:34-41,52` (dump itself uses cap 0 = all names, replay applies 12); `segment.py:498` (`max_names=12`) |
+| `simplify_names` | `False` everywhere in the benchmark runs (the dump, `run_meal` -> `segment_scan` default). With False, `simplify()` skips the table and keeps the last two words, so "mac and cheese" becomes "and cheese" and hyphenated dev names stay hyphenated | `segment.py:86-92,95-102,499`; `samlift_dump.py:38`; `results/samprompt/README.md` (Observed defect, last paragraph) |
+| v5 strict APE ever scored with SAM 3 masks? | YES, but only for the DEFAULT config, not for `fsmn`. v5 held-out, SAM 3 masks (live SAM 3 image mode, `COND=sam`, oracle names as prompts), real `run_meal` default (generic "food", default merge): strict 80.0% [59.8, 98.2], old metric 25.3%, dish total 11.4%, 33.2% of GT items inside merged blobs. Strict there is the largest-GT proxy (no per-item overlap files). The best config (single food item + merge none) has NOT been run on v5 | `results/BEST_RESULTS.md:392-397`; `scripts/bouchet/synthv5_run.sbatch`, `synthv5_heldout_submit.sh` (`default_sam`); `pipeline/eval/runmeal_learned_run.py:13,59` |
+| Caveat on those v5 rows | The v5 baseline number in the spec is for a different (weaker) config than the baseline fixed here. It is NOT used. The baseline for the decision is a fresh `fsmn` run on v5 in the same job script as the LoRA arm | this document, section 4 |
+
+Ambiguity: none about the mode or checkpoint for the dev baseline. The sam3 package commit and weight file are not recorded in any repo file (open item above).
+
+## 2. Splits
+
+Scene id = `tag/<scan dir name>` (names repeat across sets). Built by `pipeline/eval/sam3_lora/split_check.py`; tests `pipeline/tests/test_sam3_lora_split.py`.
+
+| split | definition | scenes |
+|---|---|---|
+| test | v5 held-out, `results/synth_v5/lists_heldout.txt` | 150 scenes, 509 items (counted from the committed list and `disjointness_heldout.txt`) |
+| dev | `lists/dev.txt`, drawn from gtrain, gval, v3train, v3val | 174 scenes, 552 items (`results/samprompt/README.md`) |
+| val (checkpoint selection) | (gval + v3val) minus dev | counted at split-build time, see below |
+| train | (gtrain + v3train + NV-3D train `nvtrain`) minus dev minus val | counted at split-build time, see below |
+
+Rule: scene-disjoint across all four; mesh, procedural-generator and meal-template disjoint between train+val and test (fatal); dev-vs-train mesh/generator/template overlap is reported, not fatal (dev is drawn from train-side sets; this is why the decision rests on v5 only). The existing check (`results/synth_v5/disjointness_heldout.txt`: 0 mesh, 0 generator, 0 template overlap, v5 vs the 820 synthetic scenes) did NOT include NV-3D train; the new check does. v5 shares HDRIs, tables and dish kinds with training (100%); that is accepted and stated.
+
+Status of the real split files: the train/val/dev lists (`lists_all`, `dev.txt`) and the scene directories exist only on Bouchet, and SSH was not connected, so `results/sam3_lora/splits/` was NOT produced in this commit and the counts for train and val are not yet known. Command, run on Bouchet from `pipeline/` with the scene dirs readable,
+`python -m eval.sam3_lora.split_check --lists-all <resume_synthv5/lists_all.txt + NV-3D train list, tag nvtrain> --dev <resume_samprompt/lists/dev.txt> --test <resume_synthv5/lists_heldout.txt> --out ../results/sam3_lora/splits`.
+Training does not start until it exits 0 and its output is committed (amendment with counts).
+
+## 3. Arms
+
+- Baseline arm: stock SAM 3 (`build_sam3_image_model`, same weights), config `fsmn` of section 1, re-run through the harness of section 5 in the same job script as the LoRA arm, on dev and (once, at the end) on v5.
+- LoRA arm: identical except the adapter is loaded into the same `build_sam3_image_model` path. One frozen config.
+- No other arms in the decision. Ablations (rank, which modules) are dev-only and reported as such.
+
+## 4. Baseline config (fixed now)
+
+Stock SAM 3 image model, fp16 backbone, image side 1008; generic prompt "single food item" at 0.3; ORACLE name prompts, `simplify_names=False`, 12-name cap, 0.2 / 0.3 (vague); aux plate/bowl/cup + fork/knife/spoon/napkin/phone at 0.3; co-vote linker; `run_meal` merge `none`, poses `arkit`, volume `auto`, all other defaults of the merged branch. The `segment.py:92` truncation is owned by another plan (controller ruling). Whatever `segment.py` the merged branch has at baseline time is used by BOTH arms and for training prompts; the commit and whether the truncation is fixed are recorded in the baseline amendment. The existing 31.4% was produced with the bug present and is not reused as the baseline; the baseline is re-run (spec) and its number may differ.
+
+## 5. Scoring pipeline and frame subset (declared before the baseline run)
+
+- Frames: every `rgb/*.jpg` frame of every scene (no subsampling), exactly as the dump of the 31.4% run.
+- Per arm: `eval.samlift_dump`-style SAM 3 dump (food key := "single food item"; the LoRA arm needs a dump script that loads the adapter, built in the smoke-test task), then `eval.samlift_run --variant default --kw '{"merge":"none"}'` (CPU `run_meal` replay), then `eval.samlift_freed overlap` and `eval.samlift_report --strict --ov` / `eval.honest_metric` for the strict metric, and `eval.samprompt_score` for 2D. The same scripts and code commit for both arms.
+- Every result row records the git commit and `mask_source`; the scorer refuses rows whose `mask_source` is not `sam3` / `sam3_lora`.
+- The LoRA arm's dump on v5 is run exactly once, after freeze.
+
+## 6. Metrics
+
+- Primary: strict per-item volume median APE (`results/error_budget/HONEST_METRIC.md`, one GT item per kept item, absorbed or unowned GT items = 100%), ORACLE names held fixed.
+- Secondary, 2D (`eval/samprompt_score.py`): own-mask share, multi-item (merge) share, missed share, mask IoU.
+- Also: dish-total APE (note: it does not assess orphan fragments).
+- All reported with scene-level (scene-clustered) paired bootstrap 95% CIs on LoRA minus baseline (10,000 resamples, seed 0, percentile 2.5/97.5, as `heldout_v5_report.boot`).
+
+## 7. Power
+
+From the only paired scene-level variance on file: `fsmn` vs default strict, dev, 174 scenes: -12.7 [-21.1, -7.8], CI width 13.3, so a paired SE of about 3.4 points. Scaled to 150 scenes: SE about 3.7, so the minimum detectable paired difference (two-sided 5%, 80% power, 2.8 SE) is about 10 strict-APE points. That is a large-effect-only test. Caveats: this SE is for a different contrast (config change, large systematic effect, asymmetric CI on medians), the LoRA-vs-baseline paired variance is unknown until the baseline rerun and a first dev LoRA run, and v5 baseline noise is larger (default-config strict CI [59.8, 98.2]). It will be replaced by the LoRA-vs-baseline dev estimate in an amendment before the v5 run. A null on v5 is an acceptable, reportable outcome; no new held-out set is generated.
+
+## 8. Decision rule (from the spec, unchanged)
+
+Adopt the adapter only if, on v5, the paired strict-APE difference (LoRA minus baseline) is below 0 with the 95% CI excluding 0, AND the merge share does not rise. Otherwise do not adopt and write up why. Dev results never decide. The v4 test/novel sets are not used.
+
+## 9. Early stopping and selection
+
+Training-time validation: val scenes, full main-path prompt set (generic "single food item" + oracle names + aux), 2D only (no 3D, cheap). The driving metric is the pooled own-mask share from `samprompt_score` on val; ties (within 0.5 points) broken by the lower multi-item share. Evaluate at least once per epoch, stop after 3 evaluations without improvement, keep the best checkpoint. Hyperparameters (rank, LR, epochs) are tuned on val only; dev may be inspected between runs but does not pick the checkpoint. If val ends up with fewer than 20 scenes, an amendment will say how val is enlarged (scene-level, asset-grouped, from train) before training.
+
+## 10. Budget
+
+At most about 100 GPU-hours and 10 training runs in total, smoke tests excluded. Going past that goes back to the user.
+
+## 11. Real-food keyframes (report only)
+
+Scans: the 7 usable real iPad scans of `BEST_RESULTS.md` section 10a (201428, 201507, 201530 excluded), plus the user's weighed-food scans if the app track provides them, fixed by scan id before the baseline run. Keyframes per scan: 6, at indices `round(linspace(0, n-1, 6))` of the sorted rgb frames, with `n` the frame count; chosen by this rule only, before any model output is seen; a chosen frame with no visible food is replaced by the next frame index and the replacement is logged. Labels: hand-labelled item masks with `pipeline/tools/label_items.py`. Reported: 2D IoU and merge counts for both arms. No decision rests on it.
+
+## 12. Prompt-training overlap
+
+Name strings of the eval scenes are not trained on beyond what the shared vocabulary makes unavoidable. The overlap (eval name strings that also occur in train `gt.json` names, after the `simplify_names` rule) is computed and reported with the split counts.
