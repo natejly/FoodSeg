@@ -422,3 +422,5 @@ With SAM 3, 33.2% of GT items are covered by merged blobs; items that got a pred
 | TrueDepth (front camera) odometry and volume path | `results/truedepth_odometry.md` |
 | Merge of `resume-precrash` into `nov-checkpoint`, conflict log and reproduction | `results/main_path/MERGE_VERIFY.md` |
 | Main path on Bouchet: oracle geometry gate (3.368 / 2.173 %, bit-identical with `poses=arkit`) and the two real scans end to end | `results/main_path/README.md` |
+| Demo-day runbook (Duo, deploy, server, app, timeline, fallbacks, troubleshooting) | `docs/demo_runbook.md` |
+| LiDAR vs TrueDepth mass error on weighed foods (**PENDING USER SCANS**, template only) | `results/main_path/MODES.md` |
