@@ -68,3 +68,35 @@ Smoke total about 0.07 H200-hours across the five jobs (excluded from the 100 h 
 - Apply `patch_mha_sdpa` in the real trainer, and add bf16 autocast, LR schedule and gradient clipping (the community loop has none), or reduce negatives/prompts per image.
 - Real-run memory: 53 GB at batch 2 in fp32; check bf16 before picking `gpu_h100` vs `gpu_rtx6000`.
 - The loader folds the adapter in fp32 before `.half()`; the benchmark harness (Task 3) must route the dump through `Sam3ImageBackend(lora_ckpt=...)`.
+
+## Fix round 1 (review of Task 2)
+
+Jobs on the adapter of 34837377 (`smoke/run/adapter.pt`), `gpu_devel` H200, script `scripts/bouchet/sam3_lora_smoke_checks.sbatch`, code `smoke.py sdpacheck` and `smoke.py eval`.
+34838787 FAILED (IndexError, q/k/v arrive as kwargs, fixed), 34838807 cancelled by me after 16 min (replayed all 217 captured calls, too slow, now deduplicated to 66), **34839676 COMPLETED (1m10s)**, log `$PROJ/sam3_lora/logs/sl_chk-34839676.out`.
+
+### 1. SDPA patch vs original on REAL activations (fp32, real model, trained adapter loaded)
+Real inputs captured with forward pre-hooks on every `MultiheadAttentionLoRA` the community surgery creates (31 modules: DETR encoder, DETR decoder, one in the mask head), during real forwards: 3 frames x 2 prompts through `Sam3Processor`, plus one real training batch (2 images, 36 prompts incl. negatives). 217 calls captured, 66 replayed (first call of every module per source plus 3 of layer 0). Each call run through the original forward and the patched forward; relative diff = max abs diff / max abs of the reference output.
+
+| layer type (calls) | mask / padding shapes seen | TF32 off: max abs / max rel | TF32 on (sam3 default): max abs / max rel |
+|---|---|---|---|
+| DETR decoder (38) | none; kpm (1,33),(36,33); float 3D attn_mask (8,201,5184) and (288,201,5184) | 3.0e-5 / 1.1e-5 | 9.3e-3 / 1.3e-3 |
+| DETR encoder (26) | none; kpm (1,33),(36,33); q 5184 tokens, batch 1 and 36 | 6.0e-5 / 1.0e-5 | 1.4e-3 / 4.8e-4 |
+| mask head `segmentation_head` (2) | kpm (1,33),(36,33) | 3.1e-6 / 5.9e-7 | 1.9e-3 / 3.6e-4 |
+
+Outputs have max magnitude about 6, so relative error is about 1e-5 in strict fp32 for every type: the patch is equivalent, including the float 3D per-head masks of decoder cross-attention that the tiny self-check never covered. With TF32 on, original vs patched differ by 1e-3 relative, but that is TF32 rounding of two different kernels, not the patch (the same order as the TF32 effect in section 2). The vision backbone has no `nn.MultiheadAttention` (custom qkv attention, LoRA goes on its Linear layers directly), so it is not touched by the patch. Text and geometry encoders are not wrapped in this config. Memory/time: only the attention math changed, so Task 3 can train with the patch.
+
+### 2. Merge-at-load check, extended
+12 cases = 4 frames (first frame of each smoke scene) x 3 prompts (generic "single food item", one item name present in that frame, "plate"). Surgery model (train-time form, fp32) vs `load_adapter`-merged model (fp32), detections matched by mask IoU (greedy, threshold 0.99), not by index; `ok` requires every detection with score >= 0.3 on either side to be matched; order = number of matched pairs whose rank order is inverted.
+
+| comparison (12 cases) | all dets >= 0.3 matched | matched / dets | min matched IoU | max score diff | rank inversions |
+|---|---|---|---|---|---|
+| a. surgery vs merged, TF32 on (sam3 turns it on at import) | yes | 178 / 181 vs 181 | 0.9929 | 2.1e-3 | 5 |
+| b. surgery vs merged, TF32 off | yes | 180 / 180 vs 180 | 0.99963 | 6.6e-5 | 0 |
+| c. surgery with LoRA zeroed vs stock, TF32 off (MHA replacement alone, no fold) | yes | 192 / 192 vs 192 | 0.99977 | 4.9e-6 | 0 |
+| d. merged fp32 vs production path (fp16 backbone, `Sam3ImageBackend`) | yes | 142 / 180 vs 154 | 0.9913 | 4.0e-2 | 13 |
+
+Explanation of the earlier 6.1e-4 (one frame, one prompt, index-aligned): it was TF32. `sam3.model_builder` sets `torch.backends.cuda.matmul.allow_tf32 = cudnn.allow_tf32 = True` on import, and TF32 has a 10-bit mantissa; switching it off drops the max score diff from 2.1e-3 to 6.6e-5 (about 30x) and the rank inversions from 5 to 0. The `.half()` cast is not involved in this comparison (both sides fp32); row d shows it is a far larger effect (4e-2) in the production path, which is separate from the fold. A slicing or scale error is ruled out: it would give O(1) differences, and row c (same surgery, LoRA off) is at 4.9e-6, the unit test pins every slice and the alpha/rank scale to 1e-6, and with the adapter 180/180 detections match at IoU >= 0.9996. The remaining 6.6e-5 (not the 1e-6 hoped for) is fp32 re-association: the fold rounds W + dW to fp32 once, the surgery model adds the low-rank branch in a separate matmul, and this differs at about 1e-7 per layer through about 280 adapted layers and a sigmoid. I did not run an fp64 reference to prove that last step, so treat it as the likely cause, bounded by the numbers above.
+Also asserted in the job: loading the adapter state into the surgery model gives 0 missing lora keys and 0 unexpected keys (556 tensors = 278 modules x 2), and `load_adapter` now raises KeyError for an unpaired A or B tensor or any non-LoRA key (tests `test_load_adapter_rejects_incomplete_or_foreign_keys`), in addition to unknown module paths.
+
+### 2b. Stock vs adapter through `Sam3ImageBackend` (production path), 12 cases
+All 12 differ from stock (detection count at 0.3 or top score). Examples: "single food item" s000000 12 -> 5 dets, top 0.919 -> 0.987; item prompt "white rice" s000176 top 0.183 -> 0.994; "plate" s002408 1 -> 0 dets. Training frames, so no accuracy claim.

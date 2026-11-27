@@ -126,3 +126,26 @@ def test_rle_matches_pycocotools_string():
     # expected string produced by pycocotools.mask.encode on Bouchet (envs/thesis, pycocotools 2.0.11)
     m = np.zeros((3, 5), bool); m[2, 0] = True; m[0, 1] = True; m[1, 3] = True; m[:, 4] = True
     assert convert.rle_encode(m)["counts"] == "226OK2"
+
+
+def test_load_adapter_rejects_incomplete_or_foreign_keys(tmp_path):
+    net = torch.nn.ModuleDict({"ff": torch.nn.Linear(8, 8)})
+    a, b = torch.zeros(8, 2), torch.zeros(2, 8)
+    for i, st in enumerate([{"ff.lora.lora_A": a},                                    # B missing
+                            {"ff.lora.lora_B": b},                                    # A missing
+                            {"ff.lora.lora_A": a, "ff.lora.lora_B": b, "ff.bias": a}]):  # foreign key silently ignored before
+        p = tmp_path / f"x{i}.pt"
+        torch.save({"alpha": 2.0, "rank": 2, "state": st}, p)
+        with pytest.raises(KeyError):
+            segment.load_adapter(net, p)
+
+
+def test_write_coco_survives_dangling_symlink(tmp_path):
+    sd = _scene(tmp_path, names=NAMES[:2])
+    recs = convert.scene_to_records(sd, [0])
+    out = tmp_path / "coco"
+    (out / "train").mkdir(parents=True)
+    import os
+    os.symlink(tmp_path / "gone.jpg", out / "train" / f"{recs[0]['scene']}_000000.jpg")   # dangling from an earlier run
+    convert.write_coco(recs, out, "train")
+    assert (out / "train" / f"{recs[0]['scene']}_000000.jpg").exists()

@@ -78,6 +78,8 @@ def scene_to_records(scene_dir: Path, frames: list[int], generic: str = GENERIC,
     sd = Path(scene_dir)
     inst = json.loads((sd / "gt/masks/instances.json").read_text())
     ids = {int(k): v["name"] for k, v in inst.items() if int(k) < FOOD_MAX}
+    # sorted unique names = the oracle order of eval.samlift_dump / samprompt_score. The 12-cap never bites on real scenes (max 10 distinct
+    # names in train, 8 val/dev, 7 test), so the order only matters for synthetic fixtures.
     prompts = segment.prompt_names(sorted(set(ids.values())), cap, False)
     prompt_of = {i: segment.simplify(n, False) for i, n in ids.items()}
     kind = json.loads((sd / "gt.json").read_text()).get("container", {}).get("kind")
@@ -119,8 +121,9 @@ def write_coco(recs: list[dict], out_dir: Path, split: str) -> dict:
         if key not in imgs:
             fn = f"{r['scene']}_{r['frame']:06d}.jpg"
             link = sp / fn
-            if not link.exists():
-                os.symlink(r["image"], link)
+            if os.path.lexists(link):       # also a dangling link from an earlier run
+                os.unlink(link)
+            os.symlink(r["image"], link)
             h, w = r["masks"][0]["size"]
             imgs[key] = {"id": len(imgs) + 1, "file_name": fn, "height": h, "width": w}
         for m in r["masks"]:

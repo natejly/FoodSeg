@@ -2,6 +2,7 @@
 
     python -m eval.sam3_lora.smoke prep  --out DIR --splits results/sam3_lora/splits   # ~20 frames -> COCO (community layout)
     python -m eval.sam3_lora.smoke train --data DIR --community CLONE --out DIR --steps 50 # community trainer parts, own 50-step loop
+    python -m eval.sam3_lora.smoke sdpacheck --data DIR --adapter FILE --community CLONE # SDPA patch vs original on real activations
     python -m eval.sam3_lora.smoke eval  --data DIR --adapter FILE --community CLONE      # adapter through segment.Sam3ImageBackend
 
 `train` needs cwd with `sam3/assets` (relative BPE path of its trainer; a dir of symlinks, see the sbatch) and uses its SAM3TrainerNative (model + LoRA surgery + the
@@ -218,6 +219,85 @@ def _dets(backend, img, prompts):
     return {p: backend.detect(st, p) for p in prompts}
 
 
+def _frames_prompts(a):
+    """4 fixed frames (first frame of each smoke scene) x 3 prompts: generic, one item name present in that frame, 'plate'."""
+    coco = json.loads((a.data / "train/_annotations.coco.json").read_text())
+    cat = {c["id"]: c["name"] for c in coco["categories"]}
+    byimg = {}
+    for an in coco["annotations"]:
+        byimg.setdefault(an["image_id"], []).append(cat[an["category_id"]])
+    ims = coco["images"][:: max(1, len(coco["images"]) // 4)][:4]
+    out = []
+    for im in ims:
+        item = next(n for n in byimg[im["id"]] if n not in ("single food item", "plate", "bowl"))
+        out.append((a.data / "train" / im["file_name"], ["single food item", item, "plate"]))
+    return out
+
+
+def _load(f):
+    """RGB, long side resized to 1008 exactly as eval.samlift_dump / segment_scan."""
+    from PIL import Image
+    img = Image.open(f).convert("RGB")
+    sc = 1008 / max(img.size)
+    return img.resize((round(img.width * sc), round(img.height * sc)), Image.BILINEAR) if sc < 1 else img
+
+
+def _tf32(on: bool):
+    import torch
+    torch.backends.cuda.matmul.allow_tf32 = on
+    torch.backends.cudnn.allow_tf32 = on
+    torch.set_float32_matmul_precision("high" if on else "highest")
+
+
+def _run_model(model, fp, tf32):
+    """fp32 processor outputs for every (frame, prompt): {(frame, prompt): (scores [N], masks [N,H,W] bool)}, score-sorted."""
+    import torch
+    from PIL import Image
+    from sam3.model.sam3_image_processor import Sam3Processor
+    _tf32(tf32)
+    pr = Sam3Processor(model.to("cuda").eval(), device="cuda", confidence_threshold=0.05)
+    res = {}
+    with torch.no_grad():
+        for f, prompts in fp:
+            st = pr.set_image(_load(f))
+            for p in prompts:
+                o = pr.set_text_prompt(state=st, prompt=p)
+                s = o["scores"].float().cpu()
+                m = o["masks"].reshape(-1, *o["masks"].shape[-2:]).bool().cpu()
+                i = torch.argsort(-s)
+                res[(f.name, p)] = (s[i], m[i])
+    return res
+
+
+def match_dets(sa, ma, sb, mb, thr=0.3, min_iou=0.99):
+    """Match detections of A to B by mask IoU (greedy, A in score order); NOT by index."""
+    import torch
+    if len(sa) == 0 or len(sb) == 0:
+        return {"na": len(sa), "nb": len(sb), "ok": int((sa >= thr).sum()) == 0, "matched": 0, "max_score_diff": 0.0, "min_iou": 1.0, "inversions": 0}
+    fa, fb = ma.flatten(1).float(), mb.flatten(1).float()
+    inter = fa @ fb.T
+    iou = inter / (fa.sum(1)[:, None] + fb.sum(1)[None] - inter).clamp(min=1)
+    used, pairs = set(), []
+    for i in range(len(sa)):
+        j = int(torch.argmax(torch.where(torch.tensor([k in used for k in range(len(sb))]), torch.tensor(-1.0), iou[i])))
+        if j not in used and iou[i, j] >= min_iou:
+            used.add(j); pairs.append((i, j))
+    got = {i for i, _ in pairs}
+    ok = all(i in got for i in range(len(sa)) if sa[i] >= thr) and all(j in used for j in range(len(sb)) if sb[j] >= thr)
+    js = [j for _, j in pairs]
+    return {"na": len(sa), "nb": len(sb), "ok": bool(ok), "matched": len(pairs),
+            "max_score_diff": max([float((sa[i] - sb[j]).abs()) for i, j in pairs] or [0.0]),
+            "min_iou": min([float(iou[i, j]) for i, j in pairs] or [1.0]),
+            "inversions": sum(js[k] > js[k + 1] for k in range(len(js) - 1))}
+
+
+def _agg(A, B):
+    rows = [match_dets(*A[k], *B[k]) for k in A]
+    return {"cases": len(rows), "all_ok": all(r["ok"] for r in rows), "max_score_diff": max(r["max_score_diff"] for r in rows),
+            "min_matched_iou": min(r["min_iou"] for r in rows), "order_inversions": sum(r["inversions"] for r in rows),
+            "dets_a": sum(r["na"] for r in rows), "dets_b": sum(r["nb"] for r in rows), "matched": sum(r["matched"] for r in rows)}
+
+
 def cmd_eval(a):
     import gc
     import torch
@@ -225,53 +305,140 @@ def cmd_eval(a):
     from foodscan import segment
     import sam3
     print("sam3 from", sam3.__file__, flush=True)
-    coco = json.loads((a.data / "train/_annotations.coco.json").read_text())
-    frames = [a.data / "train" / im["file_name"] for im in coco["images"]][:: max(1, len(coco["images"]) // 4)][:4]
-    prompts = ["single food item", "plate", "bowl"]
+    fp = _frames_prompts(a)
+    frames = [f for f, _ in fp]
+    # 1. production path (fp16 backbone, Sam3ImageBackend): stock vs adapter differ
     res = {}
     for tag, ck in (("stock", None), ("lora", a.adapter)):
         b = segment.Sam3ImageBackend(min_thresh=0.05, cap=60, device="cuda", lora_ckpt=ck)
-        res[tag] = [_dets(b, Image.open(f).convert("RGB"), prompts) for f in frames]
+        res[tag] = {}
+        for f, prompts in fp:
+            res[tag][f.name] = _dets(b, _load(f), prompts)
         b.shutdown(); del b; gc.collect(); torch.cuda.empty_cache()
     rows = []
-    for fi, f in enumerate(frames):
+    for f, prompts in fp:
         for p in prompts:
-            (ms, ss), (ml, sl) = res["stock"][fi][p], res["lora"][fi][p]
-            n = min(len(ss), len(sl))
-            top_iou = float((ms[0] & ml[0]).sum() / max((ms[0] | ml[0]).sum(), 1)) if len(ss) and len(sl) else None
+            (ms, ss), (ml, sl) = res["stock"][f.name][p], res["lora"][f.name][p]
+            r = match_dets(torch.tensor(ss), torch.tensor(ms), torch.tensor(sl), torch.tensor(ml), min_iou=0.9)
             rows.append({"frame": f.name, "prompt": p, "n_stock": int((ss >= 0.3).sum()), "n_lora": int((sl >= 0.3).sum()),
-                         "top_stock": float(ss[0]) if len(ss) else None, "top_lora": float(sl[0]) if len(sl) else None,
-                         "max_abs_score_diff": float(np.abs(ss[:n] - sl[:n]).max()) if n else None, "top_mask_iou_stock_vs_lora": top_iou})
-    differs = any((r["max_abs_score_diff"] or 0) > 1e-3 or r["n_stock"] != r["n_lora"] or (r["top_mask_iou_stock_vs_lora"] or 1) < 0.999 for r in rows)
-    print(json.dumps({"differs_from_stock": differs, "rows": rows}, indent=1), flush=True)
-    # merge equivalence: train-time LoRA surgery model vs load_adapter-merged model, fp32, same frame
+                         "top_stock": float(ss[0]) if len(ss) else None, "top_lora": float(sl[0]) if len(sl) else None, "matched_iou0.9": r["matched"],
+                         "max_score_diff_matched": r["max_score_diff"]})
+    differs = sum(r["n_stock"] != r["n_lora"] or abs((r["top_stock"] or 0) - (r["top_lora"] or 0)) > 1e-3 for r in rows)
+    print(json.dumps({"differs_from_stock_cases": f"{differs}/{len(rows)}", "rows": rows}, indent=1), flush=True)
+    prod_lora = {(f.name, p): (torch.tensor(res["lora"][f.name][p][1]), torch.tensor(res["lora"][f.name][p][0])) for f, ps in fp for p in ps}   # (scores, masks)
+    del res
+    # 2. merge equivalence, fp32: LoRA-surgery model (train-time form) vs load_adapter-merged model, all matched by mask IoU
     sys.path.append(str(a.community))                      # after site-packages: the wheel's sam3 stays first
     import yaml
     from lora_layers import LoRAConfig, apply_lora_to_model
-    from sam3.model.sam3_image_processor import Sam3Processor
     from sam3.model_builder import build_sam3_image_model
     obj = torch.load(a.adapter, map_location="cpu")
     cfg = yaml.safe_load((a.adapter.parent / "config.yaml").read_text())["lora"]
-    img = Image.open(frames[0]).convert("RGB")
-
-    def run(model):
-        pr = Sam3Processor(model.to("cuda").eval(), device="cuda", confidence_threshold=0.05)
-        with torch.no_grad():
-            st = pr.set_image(img)
-            o = pr.set_text_prompt(state=st, prompt="single food item")
-        return o["scores"].float().cpu(), o["masks"].reshape(-1, *o["masks"].shape[-2:]).bool().cpu()
-
     m1 = apply_lora_to_model(build_sam3_image_model(device="cpu"), LoRAConfig(dropout=0.0, **{k: cfg[k] for k in cfg if k != "dropout"}))
-    missing = m1.load_state_dict(obj["state"], strict=False)
-    s1, k1 = run(m1)
+    ld = m1.load_state_dict(obj["state"], strict=False)
+    lora_missing = [k for k in ld.missing_keys if "lora_" in k]
+    assert not lora_missing and not ld.unexpected_keys, (lora_missing[:5], ld.unexpected_keys[:5])   # every adapter tensor landed, none left over
+    out = {"surgery_load": {"missing_lora_keys": len(lora_missing), "unexpected_keys": len(ld.unexpected_keys), "adapter_tensors": len(obj["state"])}}
+    S = {t: _run_model(m1, fp, t) for t in (True, False)}
+    Bz = {n: p.detach().clone() for n, p in m1.named_parameters() if n.endswith("lora_B")}
+    with torch.no_grad():
+        for n, p in m1.named_parameters():
+            if n.endswith("lora_B"):
+                p.zero_()
+    Z = _run_model(m1, fp, False)                          # surgery with LoRA switched off
     del m1; gc.collect(); torch.cuda.empty_cache()
     m2 = build_sam3_image_model(device="cpu")
-    nmod = segment.load_adapter(m2, a.adapter)
-    s2, k2 = run(m2)
-    n = min(len(s1), len(s2))
-    print(json.dumps({"merge_equiv": {"modules_merged": nmod, "n_surgery": len(s1), "n_merged": len(s2), "max_abs_score_diff": float((s1[:n] - s2[:n]).abs().max()) if n else None,
-                                      "top_mask_iou": float((k1[0] & k2[0]).sum() / max((k1[0] | k2[0]).sum(), 1)) if n else None,
-                                      "unexpected_keys": len(missing.unexpected_keys)}}), flush=True)
+    out["modules_merged"] = segment.load_adapter(m2, a.adapter)
+    M = {t: _run_model(m2, fp, t) for t in (True, False)}
+    del m2; gc.collect(); torch.cuda.empty_cache()
+    m3 = build_sam3_image_model(device="cpu")
+    St = _run_model(m3, fp, False)
+    del m3
+    out["a_surgery_vs_merged_tf32_on"] = _agg(S[True], M[True])
+    out["b_surgery_vs_merged_tf32_off"] = _agg(S[False], M[False])
+    out["c_surgery_lora_off_vs_stock_tf32_off"] = _agg(Z, St)          # numerics of the MHA replacement alone, no fold involved
+    out["d_merged_fp32_tf32_off_vs_production_fp16_backbone"] = _agg(M[False], {k: (v[0], v[1]) for k, v in prod_lora.items()})
+    print(json.dumps({"merge_equiv": out}, indent=1), flush=True)
+    assert out["b_surgery_vs_merged_tf32_off"]["all_ok"] and out["a_surgery_vs_merged_tf32_on"]["all_ok"]
+
+
+def _real_mha_inputs(a):
+    """Capture the real (args, kwargs) of every MultiheadAttentionLoRA call: processor path (3 frames x 2 prompts) and one training batch."""
+    import torch
+    from PIL import Image
+    import yaml
+    from lora_layers import LoRAConfig, apply_lora_to_model, MultiheadAttentionLoRA
+    from sam3.model.sam3_image_processor import Sam3Processor
+    from sam3.model_builder import build_sam3_image_model
+    import train_sam3_lora_native as T
+    from sam3.train.data.collator import collate_fn_api
+    from torch.utils.data import DataLoader
+    obj = torch.load(a.adapter, map_location="cpu")
+    cfg = yaml.safe_load((a.adapter.parent / "config.yaml").read_text())
+    m = apply_lora_to_model(build_sam3_image_model(device="cpu"), LoRAConfig(dropout=0.0, **{k: cfg["lora"][k] for k in cfg["lora"] if k != "dropout"}))
+    m.load_state_dict(obj["state"], strict=False)
+    m.to("cuda").eval()
+    cap, tag = [], ["?"]
+    types = lambda n: ("detr_decoder" if "transformer.decoder" in n else "detr_encoder" if "transformer.encoder" in n else   # noqa: E731
+                       "vision_backbone" if "vision_backbone" in n else "other:" + n.split(".")[0])
+    for n, mod in m.named_modules():
+        if isinstance(mod, MultiheadAttentionLoRA):
+            def hook(mod, args, kwargs, n=n):
+                cap.append((tag[0], n, types(n), mod, [x.detach() if torch.is_tensor(x) else x for x in args],
+                            {k: (v.detach() if torch.is_tensor(v) else v) for k, v in kwargs.items()}))
+            mod.register_forward_pre_hook(hook, with_kwargs=True)
+    _tf32(False)
+    pr = Sam3Processor(m, device="cuda", confidence_threshold=0.05)
+    frames = _frames_prompts(a)[:3]
+    with torch.no_grad():
+        for f, prompts in frames:
+            st = pr.set_image(_load(f))
+            for p in prompts[:2]:
+                tag[0] = f"proc:{f.name}:{p}"
+                pr.set_text_prompt(state=st, prompt=p)
+        ds = T.build_dataset(dict(training=dict(data_dir=str(a.data), data_format="coco", num_negatives=3, num_cross_negatives=2,
+                                                prompt_source="category_name", mix_class_prompt=False)), str(a.data), "train")
+        dl = DataLoader(ds, batch_size=2, shuffle=False, collate_fn=lambda b: collate_fn_api(b, dict_key="input", with_seg_masks=True))
+        batch = _to(next(iter(dl))["input"], "cuda")
+        tag[0] = "train_batch2"
+        m(batch)
+    return cap, MultiheadAttentionLoRA
+
+
+def cmd_sdpacheck(a):
+    """Patched (SDPA) vs original MultiheadAttentionLoRA forward on REAL activations of the real model, fp32, TF32 off (and on)."""
+    import torch
+    sys.path.append(str(a.community))
+    cap, cls = _real_mha_inputs(a)
+    patch_mha_sdpa(cls)
+    print("captured calls", len(cap), flush=True)
+    rows = {}
+    seen, keep = {}, []
+    for c in cap:                       # <= 3 calls per (layer type, source kind, layer index mod depth): all layer types and shapes, bounded time
+        key = (c[2], c[0].split(":")[0], c[1])
+        if seen.get(key, 0) < 1 or (c[1].endswith(".0.self_attn") and seen.get(key, 0) < 3):
+            seen[key] = seen.get(key, 0) + 1
+            keep.append(c)
+    print("replaying", len(keep), "of", len(cap), flush=True)
+    for tf in (False, True):
+        _tf32(tf)
+        for tag, name, typ, mod, args, kw in keep:
+            print(tf, tag, name, flush=True)
+            with torch.no_grad():
+                ref = cls._orig_forward(mod, *args, **kw)[0]
+                new = mod(*args, **kw)[0]
+            d = (ref - new).abs()
+            g = lambda i, n: kw.get(n, args[i] if len(args) > i else None)       # noqa: E731
+            am, kp, q_, k_ = g(5, "attn_mask"), g(3, "key_padding_mask"), g(0, "query"), g(1, "key")
+            sig = f"{typ} q{tuple(q_.shape)} k{tuple(k_.shape)} attn_mask={'None' if am is None else str(tuple(am.shape)) + '/' + str(am.dtype).split('.')[-1]} kpm={'None' if kp is None else tuple(kp.shape)}"
+            r = rows.setdefault((tf, typ), {"calls": 0, "max_abs": 0.0, "max_rel": 0.0, "max_ref": 0.0, "sigs": set()})
+            r["calls"] += 1
+            r["max_abs"] = max(r["max_abs"], float(d.max()))
+            r["max_rel"] = max(r["max_rel"], float(d.max() / ref.abs().max().clamp(min=1e-12)))
+            r["max_ref"] = max(r["max_ref"], float(ref.abs().max()))
+            r["sigs"].add(sig)
+    out = [{"tf32": tf, "type": typ, **{k: (sorted(v) if k == "sigs" else v) for k, v in r.items()}} for (tf, typ), r in sorted(rows.items())]
+    print(json.dumps(out, indent=1), flush=True)
 
 
 def main(argv=None):
@@ -282,6 +449,8 @@ def main(argv=None):
     p.add_argument("--out", type=Path, required=True); p.add_argument("--steps", type=int, default=50); p.set_defaults(f=cmd_train)
     p = sp.add_parser("eval"); p.add_argument("--data", type=Path, required=True); p.add_argument("--adapter", type=Path, required=True)
     p.add_argument("--community", type=Path, required=True); p.set_defaults(f=cmd_eval)
+    p = sp.add_parser("sdpacheck"); p.add_argument("--data", type=Path, required=True); p.add_argument("--adapter", type=Path, required=True)
+    p.add_argument("--community", type=Path, required=True); p.set_defaults(f=cmd_sdpacheck)
     a = ap.parse_args(argv)
     a.f(a)
 

@@ -688,14 +688,20 @@ def load_adapter(model, ckpt: Path, alpha: float | None = None) -> int:
     ckpt: torch file {"alpha", "rank", "state": {"<module path>.lora.lora_A" / ".lora_B": tensor}} (community
     Sompote/sam3_lora key names; a bare state dict works if `alpha` is given). Delta = (A @ B).T * alpha / rank, added to
     the module's weight; q/k/v of an nn.MultiheadAttention go into slices of its fused in_proj_weight. Returns the number
-    of modules merged. KeyError if a module path does not exist in `model` (wrong checkpoint / builder)."""
+    of modules merged. KeyError if a module path does not exist in `model` (wrong checkpoint / builder), if an A or B tensor
+    is unpaired, or if the file holds any key that is not a LoRA tensor: every adapter tensor is folded or the load fails."""
     import torch
     obj = torch.load(ckpt, map_location="cpu")
     state = obj["state"] if "state" in obj else obj
     alpha = obj.get("alpha", alpha) if "state" in obj else alpha
     if alpha is None:
         raise ValueError("adapter file has no alpha")
-    mods = sorted({k[:-len(".lora.lora_A")] for k in state if k.endswith(".lora.lora_A")})
+    ka = {k[:-len(".lora.lora_A")] for k in state if k.endswith(".lora.lora_A")}
+    kb = {k[:-len(".lora.lora_B")] for k in state if k.endswith(".lora.lora_B")}
+    foreign = [k for k in state if not k.endswith((".lora.lora_A", ".lora.lora_B"))]
+    if ka != kb or foreign:      # nothing may be silently skipped: every tensor is an A/B pair that gets folded
+        raise KeyError(f"adapter state incomplete: unpaired {sorted(ka ^ kb)[:3]}, foreign keys {foreign[:3]}")
+    mods = sorted(ka)
     with torch.no_grad():
         for name in mods:
             a, b = state[f"{name}.lora.lora_A"].float(), state[f"{name}.lora.lora_B"].float()
