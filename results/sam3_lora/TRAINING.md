@@ -76,7 +76,7 @@ Val curves (own share at each evaluation, `training/runs/*.result.json` holds ow
 R1 .886 .889 .905 .917 .914 .919 .914 .925; R2 .921 .925 .920 .938 .946 .940 .940 .951; R3 .863 .898 .874 .889 .909 .902 .899 .910; R4 (every 900) .922 .926 .937 .948 .957 .952 .957 .952; R5 .928 .922 .942 .940 .950 .945 .954 .948.
 R4's selection: improvements at 900 .. 4,500 (own .9566, multi .0207); 5,400 and 7,064 not better by more than 0.5 point, 6,300 tied on own (.9566) with a higher multi; early-stop counter reached 3 at the end of the schedule. Merge, missed and split shares on val all fall in every run; the vision-encoder LoRA matters (R3 is 4 points of own share behind R2).
 
-### Dev evaluation (174 scenes, 552 scored GT items, eval commit `60f38ba6`, scene-clustered bootstrap, 10,000 resamples, seed 0)
+### Dev evaluation, EXPLORATORY (five LoRA-vs-stock contrasts, unadjusted CIs, no multiplicity correction; v5 is the only confirmatory test) (174 scenes, 552 scored GT items, eval commit `60f38ba6`, scene-clustered bootstrap, 10,000 resamples, seed 0)
 
 Stock arm re-dumped at the eval commit (this commit, job 34850635 and replay): strict median APE **31.3 [27.3, 36.1]**, identical to the Task 3 number (BASELINE.md), merged GT share 10.1 %, missed 6.9 %, dish-total 16.4, 2D own .816 / multi .115 / missed .069 / iou .824 / split .058. Each candidate: LoRA dump (gpu_rtx6000, 0.5 GPU-h), CPU replay, `score --arm stock --vs lora` (adapter sha recorded in every row, one commit for both arms).
 
@@ -103,7 +103,7 @@ Rule applied across the runs' best checkpoints with the Amendment 6(4) criterion
 
 ### Failure analysis of the frozen candidate on dev (R4 vs stock; `training/dev/r4_4ep_failure_r4_4ep.md`, tool `pipeline/eval/sam3_lora/failure.py`)
 
-Per scored GT item, strata by the stock arm's status (a kept item that owns >= 2 GT items = "merged"; 56 of 552 items under the harness definition, not the 166 of the earlier merged-neighbour analysis, whose definition is not reproduced here, so the two counts are not comparable). Paired difference = LoRA minus stock mean per-item strict APE with scene-clustered CI:
+Per scored GT item, strata by the stock arm's status (a kept item that owns >= 2 GT items = "merged"; 56 of 552 items under the harness definition, not the 166 of the earlier analysis. Provenance of the 166, as far as verified (2026-11-27): `results/samprompt/README.md:4` states "166 of 552 dev GT items end up merged with a differently named neighbour" in the prompting study, whose starting point is the `default` config (generic prompt "food", simplified names). `results/samprompt/tables/lost_default/lost_taxonomy.md` is titled "SAM 3 masks (default) vs GT masks"; its stacked / touching row (line 45, n = 404) holds 166 in the column "lost but matched alone in GT-mask run" (190 merged in that row) and its default-run summary gives 214 GT items inside merged groups. I could not confirm which exact definition yields 166 as a merged count. The fs+mn baseline used here (generic "single food item", full names, merge none) gives 56 merged GT items (10.1 %) under the harness definition; the two numbers belong to different configs and are not comparable. Likewise the "33 % of v5 items in merged blobs" figure (`BEST_RESULTS.md`) is from the default config, not fs+mn). Paired difference = LoRA minus stock mean per-item strict APE with scene-clustered CI:
 
 | stratum | n | stock / LoRA median APE | mean diff [95 % CI] | worse / better by > 10 pts |
 |---|---|---|---|---|
@@ -141,3 +141,8 @@ Per scored GT item, strata by the stock arm's status (a kept item that owns >= 2
 | **total** | **24.8** of about 100; training runs R1 to R5 (5 of 10, R0 is a check) |
 
 Not used: an extra rank / LR variant. R2 and R5 agree, R4's longer schedule gained 0.5 point on val and nothing on dev, so further tuning on a val fold that shares assets with train would mostly fit that fold.
+
+### Notes added in fix round 1 (2026-11-27)
+
+- Training data: every prompt record of every selected image is trained on (generic "single food item", every oracle name prompt, the container prompt, plus the loader's sampled negatives); none are filtered or dropped. The only discarded data is each epoch's leftover micro-batches (`n_batches % accum`, at most 7 micro-batches per epoch, whose gradients are zeroed at the epoch start).
+- Stopping after R4 (no further rank / LR variants, "nothing on dev" above) was informed by dev results: R2, R4 and R5 were indistinguishable on dev when that decision was made. The choice of which runs to do (R3 ablation, R4 longer schedule, R5 seed) was likewise made after dev results of earlier runs were visible. See PREREG Amendment 8.
