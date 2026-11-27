@@ -265,3 +265,17 @@ def test_combine_dump_matches_combine_split(tmp_path):
     save_dump(tmp_path / "bad.npz", ["food", "plate"], [{"food": st(s), "plate": st(s)}], {**meta, "git_commit": "other", "mask_source": "sam3", "arm": "stock"})
     with pytest.raises(ValueError, match="git_commit"):
         combine_scene(tmp_path / "bad.npz", tmp_path / "l.npz", tmp_path / "o2.npz", params)
+
+
+# ---------------------------------------------------------------- freeze rule
+def test_freeze_rule():
+    from eval.seg_upgrade.freeze_cand import freeze, grid_pick
+    s = lambda own, extra, mcd, strict: {"own": own, "extra": extra, "mcd_c1": mcd, "strict": strict}   # noqa: E731
+    summ = {"C1": s(0.80, 1.0, 0.0, 30), "C2": s(0.795, 1.0, 0.2, 29), "C3": s(0.90, 1.1, 0.5, 28), "C4": s(0.88, 1.0, 1.01, 27), "C4m": s(0.86, 2.0, 0.0, 26)}
+    pick, ok, _ = freeze(summ, 1.0)
+    assert ok == ["C1", "C2", "C3"] and pick == "C3"                      # C4 fails guard 1 (+1.01), C4m fails guard 2 (extra 2.0 > 1.25)
+    summ["C3"] = s(0.803, 1.0, 0.5, 28); summ["C2"] = s(0.799, 1.0, 0.2, 29)                                   # now C1 / C2 / C3 within 0.5 pt: adapter-free preferred, lower strict median
+    assert freeze(summ, 1.0)[0] == "C2"
+    assert freeze({"C1": s(0.8, 5.0, 0.0, 30)}, 1.0)[0] == "C1" and freeze({"C1": s(0.8, 5.0, 0.0, 30)}, 1.0)[1] == []      # none survive -> C1
+    g = {"g1": s(0.90, 1.0, 0.9, 0), "g2": s(0.897, 1.0, -0.3, 0), "g3": s(0.95, 1.0, 1.2, 0), "g4": s(0.95, 9.0, 0.0, 0)}
+    assert grid_pick(g, 1.0)[0] == "g2"                                   # g3, g4 fail guards; g1 and g2 within 0.5 pt, lower mcd wins
