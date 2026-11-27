@@ -44,3 +44,7 @@ Equivalent explicit commands inside the stages: `eval.sam3_lora.dump --arm stock
 - The benchmark baseline (`merge none`) is not the production main path (`main.py:38` uses `merge: "name"`, `--merge none` is dev opt-in per BEST_RESULTS). Decided by PREREG section 4; both arms use `none`.
 - The GPU was an RTX PRO 6000 Blackwell here; the 31.4 % run was on a different node generation (not recorded). The 0.1 point shift above includes that.
 - The commit in the rows (`026f4de1`) predates this document's commit only by documentation, the PREREG amendment and a comment in the sbatch; no executed code differs.
+
+## Fix round 1 (2026-11-27): scorer assertions, re-scored
+
+`eval.sam3_lora.score` now runs in benchmark mode (PREREG Amendment 5). Re-run on the existing stock dev outputs (CPU job 34848697, `STAGE=score`, no new dump): the new assertions pass (expected scenes 174 = loaded 174, 0 errored, overlap file for every scene, `n_gt_scored` 552 = strict rows 552, one commit / numerics / weights sha / pipeline version across all rows) and the number is unchanged: **strict 31.3 [27.3, 36.1]**. `strict_stock.json` now also records `bootstrap` {seed 0, n_boot 10000}, `errors`, `expected_scenes`, `n_gt_scored` and the per-arm provenance `meta`. Rows still carry `git_commit` `026f4de1` (the dump commit); the scorer ran at the fix commit.
