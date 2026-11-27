@@ -57,3 +57,70 @@ class FakeRunner:
 
     def alive(self):
         return (False, "fake cluster is down: run `ssh bouchet` in a terminal") if self.down else (True, "fake cluster")
+
+
+PROJ = "/nfs/roberts/project/cpsc4900/cpsc4900_njl36"
+SCR = "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36"
+SSH_HINT = "Cannot reach the cluster. Run `ssh bouchet` in a terminal (complete Duo), then tap Retry."
+_STATE = {"PENDING": "queued", "CONFIGURING": "queued", "RUNNING": "running", "COMPLETING": "running", "COMPLETED": "done"}
+
+
+class BouchetRunner:
+    """Runs foodscan.main on Bouchet via ssh/rsync (needs a live `ssh bouchet` ControlMaster session; BatchMode never prompts)."""
+    SSH = ["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=8", "bouchet"]
+
+    def __init__(self, timeout: int = 30, transfer_timeout: int = 600):
+        self.timeout, self.transfer_timeout = timeout, transfer_timeout
+        self.failure: dict[str, str] = {}      # job id -> Slurm log tail, for the server's error text
+
+    def _run(self, cmd, timeout=None, ok=(0,)):
+        import subprocess
+        try:
+            p = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout or self.timeout)
+        except (subprocess.TimeoutExpired, OSError) as e:
+            raise ClusterUnavailable(f"{SSH_HINT} ({type(e).__name__})") from e
+        if p.returncode not in ok:
+            raise ClusterUnavailable(f"{SSH_HINT} ({cmd[0]} exit {p.returncode}: {(p.stderr or '').strip()[-200:]})")
+        return p.stdout
+
+    def _ssh(self, remote, **kw):
+        return self._run(self.SSH + [remote], **kw)
+
+    def alive(self):
+        try:
+            self._ssh("true")
+            return True, "bouchet reachable"
+        except ClusterUnavailable as e:
+            return False, str(e)
+
+    def submit(self, meal_id, scan_dir):
+        scan_dir = str(scan_dir).rstrip("/")
+        self._ssh(f"mkdir -p {SCR}/demo_app/scans/{meal_id} {SCR}/demo_app/out/{meal_id}")
+        self._run(["rsync", "-a", "-e", "ssh -o BatchMode=yes -o ConnectTimeout=8", scan_dir + "/",
+                   f"bouchet:{SCR}/demo_app/scans/{meal_id}/"], timeout=self.transfer_timeout)
+        out = self._ssh(f"sbatch --parsable {PROJ}/demo_app/scripts/bouchet/main.sbatch "
+                        f"{SCR}/demo_app/scans/{meal_id} {SCR}/demo_app/out/{meal_id}")
+        job = out.strip().split(";")[0]
+        if not job.isdigit():
+            raise ClusterUnavailable(f"sbatch gave no job id: {out.strip()[:200]!r}")
+        return job
+
+    def poll(self, job_id):
+        out = self._ssh(f"sacct -j {job_id} -n -o State -X")
+        words = out.split()
+        if not words:
+            return "queued"            # sacct has no row for a job submitted a moment ago
+        st = _STATE.get(words[0].upper())
+        if st:
+            return st
+        try:
+            self.failure[job_id] = self._ssh(f"tail -n 15 {PROJ}/logs/main-{job_id}.out")
+        except ClusterUnavailable:
+            pass
+        return "failed"
+
+    def fetch(self, meal_id, dest):
+        dest = Path(dest)
+        dest.mkdir(parents=True, exist_ok=True)
+        self._run(["rsync", "-a", "-e", "ssh -o BatchMode=yes -o ConnectTimeout=8", f"bouchet:{SCR}/demo_app/out/{meal_id}/result.json",
+                   f"bouchet:{SCR}/demo_app/out/{meal_id}/overlay.png", str(dest) + "/"], timeout=self.transfer_timeout)

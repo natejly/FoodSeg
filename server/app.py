@@ -101,7 +101,8 @@ def create_app(data_dir, runner, poll_interval: float = 15.0) -> FastAPI:
                 st = runner.poll(job)
                 if st == "failed":
                     db.update(mid, job_id=None)      # the job itself died: a retry must resubmit
-                    return fail(mid, JOB_FAILED_MSG)
+                    tail = getattr(runner, "failure", {}).get(job, "").strip()
+                    return fail(mid, JOB_FAILED_MSG + (f"\nLog tail:\n{tail}" if tail else ""))
                 if st == "done":
                     break
                 db.update(mid, stage=st)

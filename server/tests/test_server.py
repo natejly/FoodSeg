@@ -198,3 +198,54 @@ def test_corrupt_member_rejected(client, tmp_path):
     assert r.status_code == 400 and "corrupt" in r.json()["detail"]
     assert client.get("/meals").json() == []
     assert not any((tmp_path / "scans").iterdir())
+
+
+# ---- BouchetRunner (subprocess.run stubbed; no cluster) ----
+import subprocess
+from types import SimpleNamespace
+
+from server.runner import BouchetRunner
+
+
+def stub(monkeypatch, handler):
+    calls = []
+
+    def run(cmd, **kw):
+        assert kw.get("timeout"), "every subprocess needs a timeout"
+        calls.append(cmd)
+        r = handler(cmd)
+        if isinstance(r, Exception):
+            raise r
+        return SimpleNamespace(returncode=r[0], stdout=r[1], stderr=r[2] if len(r) > 2 else "")
+    monkeypatch.setattr(subprocess, "run", run)
+    return calls
+
+
+@pytest.mark.parametrize("out,want", [("  PENDING \n", "queued"), ("RUNNING", "running"), ("COMPLETED", "done"), ("", "queued"),
+                                      ("FAILED", "failed"), ("TIMEOUT", "failed"), ("CANCELLED+", "failed")])
+def test_bouchet_poll_mapping(monkeypatch, out, want):
+    stub(monkeypatch, lambda c: (0, out))
+    assert BouchetRunner().poll("42") == want
+
+
+def test_bouchet_poll_failed_keeps_log_tail(monkeypatch):
+    stub(monkeypatch, lambda c: (0, "FAILED") if "sacct" in c[-1] else (0, "FATAL: boom\n"))
+    r = BouchetRunner()
+    assert r.poll("42") == "failed" and "boom" in r.failure["42"]
+
+
+def test_bouchet_submit_parsable(monkeypatch, tmp_path):
+    calls = stub(monkeypatch, lambda c: (0, "12345;bouchet\n") if "sbatch" in c[-1] else (0, ""))
+    assert BouchetRunner().submit("m1", tmp_path) == "12345"
+    assert any(c[0] == "rsync" for c in calls) and calls[0][:5] == ["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=8"]
+
+
+def test_bouchet_ssh_failures_raise(monkeypatch, tmp_path):
+    stub(monkeypatch, lambda c: subprocess.TimeoutExpired(c, 1))
+    with pytest.raises(ClusterUnavailable, match="ssh bouchet"):
+        BouchetRunner().poll("1")
+    stub(monkeypatch, lambda c: (255, "", "Permission denied"))
+    with pytest.raises(ClusterUnavailable, match="ssh bouchet"):
+        BouchetRunner().submit("m", tmp_path)
+    alive, msg = BouchetRunner().alive()
+    assert not alive and "ssh bouchet" in msg

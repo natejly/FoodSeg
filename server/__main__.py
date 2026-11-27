@@ -1,10 +1,11 @@
 import socket
+import sys
 from pathlib import Path
 
 import uvicorn
 
 from .app import create_app
-from .runner import FakeRunner
+from .runner import BouchetRunner, FakeRunner
 
 PORT = 8765
 
@@ -22,7 +23,9 @@ def lan_ip():
 
 if __name__ == "__main__":
     here = Path(__file__).parent
-    # ponytail: only the fake runner exists so far; the Bouchet ssh runner plugs in here.
-    runner = FakeRunner(canned=here / "tests" / "fixtures" / "canned")
-    print(f"FoodScan server (FAKE cluster runner). In the app, set the server address to {lan_ip()}:{PORT}")
+    if "--fake" in sys.argv:
+        runner, kind = FakeRunner(canned=here / "tests" / "fixtures" / "canned"), "FAKE"
+    else:
+        runner, kind = BouchetRunner(), "BOUCHET"
+    print(f"FoodScan server ({kind} cluster runner). In the app, set the server address to {lan_ip()}:{PORT}")
     uvicorn.run(create_app(here / "data", runner), host="0.0.0.0", port=PORT)
