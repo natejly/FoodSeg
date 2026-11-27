@@ -182,6 +182,27 @@ def test_drop_during_poll_retry_resumes_same_job(client, runner):
     assert m["job_id"] == job and runner.submitted == [mid]
 
 
+def test_retry_after_naming_failed_resubmits(client, runner):
+    orig, calls = runner.fetch, []
+
+    def fetch(mid, dest):
+        orig(mid, dest)
+        calls.append(1)
+        if len(calls) == 1:
+            p = Path(dest) / "result.json"
+            r = json.loads(p.read_text())
+            r["status"], r["warnings"] = "naming_failed", ["vLLM down"]
+            p.write_text(json.dumps(r))
+
+    runner.fetch = fetch
+    mid = upload(client)
+    m = wait(client, mid, "failed")
+    assert m["job_id"] is None
+    assert client.post(f"/meals/{mid}/retry").status_code == 200
+    wait(client, mid, "done")
+    assert runner.submitted == [mid, mid]
+
+
 def test_oversized_zip_rejected(client, tmp_path, monkeypatch):
     monkeypatch.setattr("server.app.MAX_UNZIPPED_BYTES", 10)
     r = client.put("/meals", content=make_zip())

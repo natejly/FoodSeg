@@ -117,6 +117,7 @@ def create_app(data_dir, runner, poll_interval: float = 15.0) -> FastAPI:
             with Image.open(dest / "overlay.png") as im:
                 im.convert("RGB").resize((160, int(160 * im.height / im.width))).save(dest / "thumb.jpg")
             if result["status"] in FAILED_STATUSES:
+                db.update(mid, job_id=None)      # pipeline failed on a finished job: a retry must resubmit
                 fail(mid, "; ".join(result.get("warnings") or []) or "The pipeline could not analyze this scan.")
             else:
                 db.update(mid, stage="done", error=None)

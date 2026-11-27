@@ -17,7 +17,7 @@ Flow: iPhone scan -> laptop server (`python -m server`) -> Bouchet GPU job -> re
    open FoodScan.xcodeproj
    ```
    In Xcode: select the FoodScan target > Signing & Capabilities > set your Team. Plug in the iPhone, pick it as the run destination, Run. On first install trust the developer profile on the phone (Settings > General > VPN & Device Management).
-5. **Connect the app.** Phone and laptop on the same Wi-Fi (not a guest network). In the app: Scan tab > gear (Settings) > server address `<IP>:8765` > **Test connection**. First use shows the iOS "local network" prompt: tap Allow. Expect a green result that includes the cluster status. If it says "run ssh bouchet", redo step 1.
+5. **Connect the app.** Phone and laptop on the same Wi-Fi (not a guest network). In the app: Scan tab > gear (Settings) > server address `<IP>:8765` > **Test connection**. First use shows the iOS "local network" prompt: tap Allow. Expect plain text "Server OK. Bouchet: connected" (or "NOT connected ..." if the Duo session is gone). If it says "run ssh bouchet", redo step 1.
 
 ## 1. Scan
 
@@ -30,7 +30,7 @@ Recording tips: plate on a plain table, move slowly in an arc around it, keep th
 
 ## 2. Upload and wait
 
-Scan list > the scan > Upload. After the progress bar the meal screen shows stages moving. Timeline for the real scan (207 frames, 211 MB), from `results/main_path/SERVER_E2E.md`:
+Scan list > the scan > **Upload & analyze**. After the progress bar the meal screen shows stages moving. Timeline for the real scan (207 frames, 211 MB), from `results/main_path/SERVER_E2E.md`:
 
 | Stage | Typical time | Notes |
 |---|---|---|
@@ -59,7 +59,7 @@ cd <repo>/server/data
 cp demo_backup/foodscan.db foodscan.db
 mkdir -p results && cp -R demo_backup/results/. results/
 ```
-Restart `python -m server`; the Log tab shows the meal (meal id `f9da2dc8d268`, stage done). The original scan frames are not in the backup (211 MB); item renames and viewing work, Retry would not. If you only want to add it back without wiping other meals, copy the results dir and use `sqlite3` to copy the row instead of replacing the DB.
+Restart `python -m server`; the Log tab shows the meal (meal id `f9da2dc8d268`, stage done). The original scan frames are not in the backup (211 MB); item renames and viewing work, Retry would not. This replaces the whole DB, so any other meals in it are lost; to keep them, back up `foodscan.db` first.
 
 ### `python -m server --fake` (cluster down)
 Serves canned results through a fake runner in seconds. **This shows canned data, not a real measurement of the scan you just took. Tell the audience.** Use it only to demo the app flow (stages, rename, log, dashboard).
@@ -70,12 +70,13 @@ Serves canned results through a fake runner in seconds. **This shows canned data
 |---|---|---|
 | Test connection fails / phone cannot reach the laptop | Different Wi-Fi, guest network or client isolation, macOS firewall, wrong IP, local-network permission denied | Same Wi-Fi as laptop (or laptop hotspot, phone joins it). Re-read the IP printed by the server. macOS: System Settings > Network > Firewall, allow Python/incoming or turn off. iPhone: Settings > FoodScan > Local Network on. Test `curl http://<IP>:8765/health` from another device. |
 | Error says "Run `ssh bouchet`" or "Can't reach the cluster" | Duo/ControlPersist session expired | Real terminal: `ssh bouchet`, approve Duo, then tap Retry in the app. |
-| Stuck/failed at **uploaded** | Zip rejected (e.g. AppleDouble `._` files, frame count mismatch) or server stopped | Read the error in the meal screen; re-record or re-upload from the app (its zips are clean). Check the server terminal. |
+| Upload error on the scan screen | The zip was rejected inside `PUT /meals` (e.g. AppleDouble `._` files, frame count mismatch, corrupt file). No meal is created | Read the error text on the scan screen; re-upload or re-record (the app's zips are clean). Check the server terminal. |
+| Meal stuck at **uploaded** | Server or its worker stopped after the upload | Restart `python -m server`, then Retry on the meal. |
 | Failed at **sending** | rsync/sbatch failed: no ssh session, deploy missing, quota | `ssh bouchet`, check `$PROJ/demo_app/` exists (redeploy), `quota`, then Retry. |
 | Stays at **queued** a long time | GPU partitions (`gpu_h100,gpu_h200`) busy | `ssh bouchet squeue -u $USER`. Wait a few minutes; if it is not moving, restore the recorded meal (section 4) and present that. |
 | Failed at **running** | Job crashed (OOM, vLLM did not start, env) | Error text holds the Slurm log tail. Full log: `$PROJ/logs/main-<jobid>.out` on the cluster. Retry once; else use the recorded meal. |
 | Failed at **fetching** | ssh dropped while copying result | `ssh bouchet`, Retry (resumes the same job, no re-run). |
-| Status `naming_failed` | VLM could not name any food (vLLM down, bad frames, nothing recognised) | Retry once. If it repeats, rescan with better light and the food centred, or use the recorded meal. |
+| Status `naming_failed` | VLM could not name any food (vLLM down, bad frames, nothing recognised) | Retry: it resubmits the cluster job, which helps when vLLM failed transiently. If it fails again, rescan with better light and the food centred, or show the recorded meal. |
 | Result is empty (no items, 0 kcal) | Foods not segmented (too small, too dark, wrong distance) | Rescan: closer, even light, plate on a plain surface, full arc. Check warnings under the badge. |
 | TrueDepth result looks off | Mode accuracy not yet measured | Expected; use LiDAR for numbers. |
 | Cluster fully down | Maintenance | `python -m server --fake` (canned data, say so) or the recorded meal. |
