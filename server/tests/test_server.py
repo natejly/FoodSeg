@@ -203,6 +203,25 @@ def test_retry_after_naming_failed_resubmits(client, runner):
     assert runner.submitted == [mid, mid]
 
 
+def test_retry_after_missing_result_resubmits(client, runner):
+    orig, calls = runner.fetch, []
+
+    def fetch(mid, dest):
+        calls.append(1)
+        if len(calls) == 1:
+            raise RuntimeError("result.json missing")
+        orig(mid, dest)
+
+    runner.fetch = fetch
+    runner.log_tail = lambda job: "CUDA out of memory"
+    mid = upload(client)
+    m = wait(client, mid, "failed")
+    assert m["job_id"] is None and "CUDA out of memory" in m["error"]
+    assert client.post(f"/meals/{mid}/retry").status_code == 200
+    wait(client, mid, "done")
+    assert runner.submitted == [mid, mid]
+
+
 def test_oversized_zip_rejected(client, tmp_path, monkeypatch):
     monkeypatch.setattr("server.app.MAX_UNZIPPED_BYTES", 10)
     r = client.put("/meals", content=make_zip())
@@ -286,3 +305,22 @@ def test_bouchet_fetch_missing_files_not_unavailable(monkeypatch, tmp_path):
     stub(monkeypatch, lambda c: (23, "", "no such file"))
     with pytest.raises(RuntimeError, match="missing"):
         BouchetRunner().fetch("m", tmp_path)
+
+
+def test_set_result_rolls_back_on_error(tmp_path):
+    from server.db import DB
+    db = DB(tmp_path / "t.db")
+    db.add_meal("m")
+    db.set_result("m", {"totals": {"kcal": 5}, "items": [{"id": 1, "name": "rice"}]})
+    with pytest.raises(KeyError):
+        db.set_result("m", {"totals": {"kcal": 9}, "items": [{"name": "bad"}]})
+    db.q("select 1", write=True)      # any later commit must not persist the half-written result
+    assert db.get("m")["kcal"] == 5
+    assert [r["name"] for r in db.q("select name from items where meal_id='m'")] == ["rice"]
+
+
+def test_bouchet_submit_missing_scan_dir(monkeypatch, tmp_path):
+    calls = stub(monkeypatch, lambda c: (0, "1;b\n"))
+    with pytest.raises(FileNotFoundError, match="scan files are gone"):
+        BouchetRunner().submit("m", tmp_path / "nope")
+    assert not calls

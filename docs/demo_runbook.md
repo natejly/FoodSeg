@@ -75,8 +75,11 @@ Serves canned results through a fake runner in seconds. **This shows canned data
 | Failed at **sending** | rsync/sbatch failed: no ssh session, deploy missing, quota | `ssh bouchet`, check `$PROJ/demo_app/` exists (redeploy), `quota`, then Retry. |
 | Stays at **queued** a long time | GPU partitions (`gpu_h100,gpu_h200`) busy | `ssh bouchet squeue -u $USER`. Wait a few minutes; if it is not moving, restore the recorded meal (section 4) and present that. |
 | Failed at **running** | Job crashed (OOM, vLLM did not start, env) | Error text holds the Slurm log tail. Full log: `$PROJ/logs/main-<jobid>.out` on the cluster. Retry once; else use the recorded meal. |
+| Failed, "Processing failed (RuntimeError ... missing)" with a log tail | Job finished but wrote no `result.json` (crash: CUDA OOM, SAM 3 error, import error; Slurm still reports COMPLETED) | The error shows the Slurm log tail; full log `$PROJ/logs/main-<jobid>.out`. Retry resubmits a fresh job. If the tail shows an import/env error, redeploy (`scripts/bouchet/deploy_demo_app.sh`) first. |
 | Failed at **fetching** | ssh dropped while copying result | `ssh bouchet`, Retry (resumes the same job, no re-run). |
 | Status `naming_failed` | VLM could not name any food (vLLM down, bad frames, nothing recognised) | Retry: it resubmits the cluster job, which helps when vLLM failed transiently. If it fails again, rescan with better light and the food centred, or show the recorded meal. |
 | Result is empty (no items, 0 kcal) | Foods not segmented (too small, too dark, wrong distance) | Rescan: closer, even light, plate on a plain surface, full arc. Check warnings under the badge. |
 | TrueDepth result looks off | Mode accuracy not yet measured | Expected; use LiDAR for numbers. |
 | Cluster fully down | Maintenance | `python -m server --fake` (canned data, say so) or the recorded meal. |
+
+Note: `config.git_commit` in results comes from a `REVISION` file that `deploy_demo_app.sh` writes at deploy time (`-dirty` suffix if the tree had uncommitted changes), because the cluster copy has no `.git`. Redeploy after code changes or it will report a stale commit.

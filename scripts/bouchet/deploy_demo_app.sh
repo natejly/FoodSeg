@@ -4,6 +4,10 @@
 set -euo pipefail
 ROOT=$(cd "$(dirname "$0")/../.." && pwd)
 DEST=bouchet:/nfs/roberts/project/cpsc4900/cpsc4900_njl36/demo_app/
+# the cluster copy has no .git: ship the commit as a REVISION file (foodscan.main._git_commit reads it)
+REV=$(git -C "$ROOT" rev-parse HEAD)
+if [ -n "$(git -C "$ROOT" status --porcelain)" ]; then REV="$REV-dirty"; fi
+echo "$REV" > "$ROOT/REVISION"
 rsync -a --delete --exclude .git --exclude .venv --exclude .claude --exclude .superpowers --exclude __pycache__ --exclude .pytest_cache \
   --exclude /results --exclude /capture-app --exclude /iamges --exclude '*.pdf' \
   --exclude /data/scans --exclude /data/sam3d_real --exclude /data/sam3d_real_more --exclude /data/sam3d_real_more30 \

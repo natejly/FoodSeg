@@ -261,3 +261,13 @@ def test_poses_kwarg_passed_through(tmp_path, monkeypatch):
         with pytest.raises(RuntimeError):
             fm.run(scan, tmp_path / "out", names=["rice", "kiwi"], masks_dir=masks, **kw)
         assert seen[-1] == want
+
+
+def test_git_commit_falls_back_to_revision_file(tmp_path, monkeypatch):
+    def no_git(*a, **k):
+        raise FileNotFoundError("git")
+    monkeypatch.setattr(fm.subprocess, "run", no_git)
+    monkeypatch.setattr(fm, "REPO_ROOT", tmp_path)
+    assert fm._git_commit() is None
+    (tmp_path / "REVISION").write_text("abc123-dirty\n")
+    assert fm._git_commit() == "abc123-dirty"

@@ -16,6 +16,7 @@ class Runner(Protocol):
     def poll(self, job_id: str) -> str: ...                          # queued|running|done|failed
     def fetch(self, meal_id: str, dest: Path) -> None: ...           # writes result.json + overlay.png into dest
     def alive(self) -> tuple[bool, str]: ...
+    def log_tail(self, job_id: str) -> str: ...                      # last Slurm log lines ("" if unavailable)
 
 
 class FakeRunner:
@@ -55,6 +56,9 @@ class FakeRunner:
         else:
             for f in ("result.json", "overlay.png"):
                 shutil.copy(self.canned / f, dest / f)
+
+    def log_tail(self, job_id):
+        return ""
 
     def alive(self):
         return (False, "fake cluster is down: run `ssh bouchet` in a terminal") if self.down else (True, "fake cluster")
@@ -96,7 +100,15 @@ class BouchetRunner:
         except ClusterUnavailable as e:
             return False, str(e)
 
+    def log_tail(self, job_id):
+        try:
+            return self._ssh(f"tail -n 15 {shlex.quote(f'{PROJ}/logs/main-{job_id}.out')}")
+        except ClusterUnavailable:
+            return ""
+
     def submit(self, meal_id, scan_dir):
+        if not Path(scan_dir).is_dir():
+            raise FileNotFoundError(f"The scan files are gone from this laptop ({scan_dir}); rescan instead of retrying.")
         scan_dir = str(scan_dir).rstrip("/")
         self._ssh(f"mkdir -p {shlex.quote(f'{SCR}/demo_app/scans/{meal_id}')} {shlex.quote(f'{SCR}/demo_app/out/{meal_id}')}")
         self._run(["rsync", "-a", "-e", "ssh -o BatchMode=yes -o ConnectTimeout=8", scan_dir + "/",
@@ -116,10 +128,7 @@ class BouchetRunner:
         st = _STATE.get(words[0].upper())
         if st:
             return st
-        try:
-            self.failure[job_id] = self._ssh(f"tail -n 15 {shlex.quote(f'{PROJ}/logs/main-{job_id}.out')}")
-        except ClusterUnavailable:
-            pass
+        self.failure[job_id] = self.log_tail(job_id)
         return "failed"
 
     def fetch(self, meal_id, dest):

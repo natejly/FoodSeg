@@ -84,6 +84,7 @@ def create_app(data_dir, runner, poll_interval: float = 15.0) -> FastAPI:
     db = DB(data / "foodscan.db")
     jobs: queue.Queue = queue.Queue()
     stopped = threading.Event()
+    edit_lock = threading.Lock()
 
     def fail(mid, msg):
         db.update(mid, stage="failed", error=msg)
@@ -92,6 +93,7 @@ def create_app(data_dir, runner, poll_interval: float = 15.0) -> FastAPI:
         row = db.get(mid)
         if row is None:
             return
+        finished = False                     # the cluster reported the job done
         try:
             job = row["job_id"]
             if not job:                      # a resumed meal keeps its job; never resubmit
@@ -105,6 +107,7 @@ def create_app(data_dir, runner, poll_interval: float = 15.0) -> FastAPI:
                     tail = getattr(runner, "failure", {}).get(job, "").strip()
                     return fail(mid, JOB_FAILED_MSG + (f"\nLog tail:\n{tail}" if tail else ""))
                 if st == "done":
+                    finished = True
                     break
                 db.update(mid, stage=st)
                 if stopped.wait(poll_interval):
@@ -124,7 +127,14 @@ def create_app(data_dir, runner, poll_interval: float = 15.0) -> FastAPI:
         except ClusterUnavailable:
             fail(mid, CLUSTER_MSG)
         except Exception as e:  # noqa: BLE001  (the user must see a readable error, not a hung meal)
-            fail(mid, f"Processing failed ({type(e).__name__}: {e}). Tap Retry.")
+            tail = ""
+            if finished:                     # done but unusable (no result.json, bad JSON): rerunning the job is the only fix
+                db.update(mid, job_id=None)
+                try:
+                    tail = (runner.log_tail(job) or "").strip()
+                except Exception:  # noqa: BLE001
+                    pass
+            fail(mid, f"Processing failed ({type(e).__name__}: {e}). Tap Retry." + (f"\nLog tail:\n{tail}" if tail else ""))
 
     def worker():
         while not stopped.is_set():
@@ -200,6 +210,10 @@ def create_app(data_dir, runner, poll_interval: float = 15.0) -> FastAPI:
 
     @app.patch("/meals/{mid}/items")
     def patch_items(mid: str, edit: Edit):
+        with edit_lock:
+            return _patch_items(mid, edit)
+
+    def _patch_items(mid, edit):
         from foodscan.main import recompute
         r = meal_or_404(mid)
         if r["stage"] != "done":

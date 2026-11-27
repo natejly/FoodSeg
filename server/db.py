@@ -47,13 +47,17 @@ class DB:
         """Store the whole result plus extracted totals and item rows (a recompute replaces them)."""
         t = result.get("totals") or {}
         with self.lock:
-            self.c.execute("update meals set result_json=?, kcal=?, protein_g=?, carb_g=?, fat_g=?, mass_g=? where id=?",
-                           (json.dumps(result), *(t.get(k) for k in TOTALS), mid))
-            self.c.execute("delete from items where meal_id=?", (mid,))
-            self.c.executemany("insert into items values(?,?,?,?,?,?,?,?)",
-                               [(mid, i["id"], i["name"], i.get("mass_g"), i.get("kcal"), i.get("protein_g"), i.get("carb_g"),
-                                 i.get("fat_g")) for i in result["items"]])
-            self.c.commit()
+            try:
+                self.c.execute("update meals set result_json=?, kcal=?, protein_g=?, carb_g=?, fat_g=?, mass_g=? where id=?",
+                               (json.dumps(result), *(t.get(k) for k in TOTALS), mid))
+                self.c.execute("delete from items where meal_id=?", (mid,))
+                self.c.executemany("insert into items values(?,?,?,?,?,?,?,?)",
+                                   [(mid, i["id"], i["name"], i.get("mass_g"), i.get("kcal"), i.get("protein_g"), i.get("carb_g"),
+                                     i.get("fat_g")) for i in result["items"]])
+                self.c.commit()
+            except Exception:
+                self.c.rollback()
+                raise
 
     def dashboard(self, days):
         since = (datetime.now().date() - timedelta(days=days - 1)).isoformat()

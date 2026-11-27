@@ -57,12 +57,19 @@ SETTINGS = {
 # ponytail: run_meal.run is one monolith, so timings_s has the whole pipeline as one stage, not per stage; split it if run_meal grows hooks.
 
 
+REPO_ROOT = Path(__file__).resolve().parents[2]
+
+
 def _git_commit() -> str | None:
+    """git HEAD, else the REVISION file deploy_demo_app.sh writes (the cluster copy has no .git)."""
     try:
         return subprocess.run(["git", "rev-parse", "HEAD"], cwd=Path(__file__).resolve().parent, capture_output=True,
                               text=True, timeout=10, check=True).stdout.strip()
     except (OSError, subprocess.SubprocessError):
-        return None
+        try:
+            return (REPO_ROOT / "REVISION").read_text().strip() or None
+        except OSError:
+            return None
 
 
 def _num(x):
