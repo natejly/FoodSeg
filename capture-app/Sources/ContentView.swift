@@ -23,7 +23,7 @@ struct ContentView: View {
         .sheet(isPresented: $showScans) { ScanListView() }
         .sheet(isPresented: $showSettings) {
             SettingsView(depthSource: $depthSource, locked: recorder.isRecording || recorder.isArming)
-                .presentationDetents([.medium])
+                .presentationDetents([.medium, .large])
         }
         .alert(depthSource == "truedepth" ? "TrueDepth not available" : "LiDAR depth not available",
                isPresented: .constant(!recorder.depthSupported)) {
@@ -207,12 +207,28 @@ struct ARPreview: UIViewRepresentable {
 
 struct SettingsView: View {
     @Environment(\.dismiss) private var dismiss
+    @AppStorage(APIClient.defaultsKey) private var serverURL = ""
+    @State private var health = ""
     @Binding var depthSource: String
     let locked: Bool
 
     var body: some View {
         NavigationStack {
             Form {
+                Section("Server") {
+                    TextField("192.168.1.20:8765", text: $serverURL)
+                        .keyboardType(.URL).autocorrectionDisabled().textInputAutocapitalization(.never)
+                    Button("Test connection") {
+                        health = "Testing…"
+                        Task {
+                            do {
+                                let h = try await APIClient.health()
+                                health = "Server OK. Bouchet: \(h.bouchet ? "connected" : "NOT connected") \(h.detail ?? "")"
+                            } catch { health = "Failed: \(error.localizedDescription)" }
+                        }
+                    }
+                    if !health.isEmpty { Text(health).font(.caption) }
+                }
                 Section {
                     Picker("Depth source", selection: $depthSource) {
                         Text("LiDAR (rear)").tag("lidar")
@@ -287,17 +303,29 @@ struct ScanDetailView: View {
     @State private var shareURL: URL?
     @State private var exporting = false
     @State private var recenter = 0
+    @State private var uploadProgress: Double?
+    @State private var uploadError: String?
+    @State private var mealId: String?
 
     var body: some View {
         ZStack(alignment: .bottom) {
             CloudView(geometry: geometry, recenter: recenter)
             if let cloud {
-                Text("\(cloud.count.formatted()) points · \(scan.frameCount) frames")
-                    .font(.caption.monospaced())
-                    .padding(8)
-                    .background(.black.opacity(0.5), in: RoundedRectangle(cornerRadius: 8))
-                    .foregroundStyle(.white)
-                    .padding()
+                VStack(spacing: 8) {
+                    if let p = uploadProgress {
+                        ProgressView(value: p) { Text("Uploading \(Int(p * 100))%") }
+                            .tint(.white).foregroundStyle(.white).frame(maxWidth: 300)
+                    } else {
+                        Button("Upload & analyze") { upload() }.buttonStyle(.borderedProminent)
+                    }
+                    if let uploadError { Text(uploadError).font(.caption).foregroundStyle(.red) }
+                    Text("\(cloud.count.formatted()) points · \(scan.frameCount) frames")
+                        .font(.caption.monospaced())
+                }
+                .padding(8)
+                .background(.black.opacity(0.5), in: RoundedRectangle(cornerRadius: 8))
+                .foregroundStyle(.white)
+                .padding()
             } else {
                 ProgressView("Building point cloud…")
                     .tint(.white).foregroundStyle(.white)
@@ -319,6 +347,7 @@ struct ScanDetailView: View {
                 .disabled(exporting)
             }
         }
+        .navigationDestination(item: $mealId) { MealView(mealId: $0) }
         .sheet(item: $shareURL) { url in
             ShareSheet(items: [url])
         }
@@ -328,6 +357,26 @@ struct ScanDetailView: View {
                 let c = PointCloud.load(scanDirectory: scan.url)
                 let g = c.geometry()
                 DispatchQueue.main.async { cloud = c; geometry = g }
+            }
+        }
+    }
+
+    private func upload() {
+        uploadError = nil
+        uploadProgress = 0
+        ScanStore.zip(scan) { url in
+            guard let url else {
+                DispatchQueue.main.async { uploadProgress = nil; uploadError = "Could not zip the scan." }
+                return
+            }
+            Task { @MainActor in
+                do {
+                    mealId = try await APIClient.upload(zip: url) { p in
+                        Task { @MainActor in uploadProgress = p }
+                    }
+                } catch { uploadError = error.localizedDescription }
+                uploadProgress = nil
+                try? FileManager.default.removeItem(at: url)
             }
         }
     }
