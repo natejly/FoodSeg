@@ -38,7 +38,7 @@ Step time: 3.02 s per micro-batch of 2 images in fp32 (SMOKE.md); bf16 assumed a
 
 If a run would push the cumulative total past 100 GPU-h, or the pilot / bf16 estimates break this table by more than 25 %, work stops and is reported.
 
-## Log
+## Log (actuals; the plan above was overtaken by measured speeds: bf16 at micro-batch 1 costs about 0.5 s per image, so one epoch of all 14,136 images is about 2 GPU-h, not 3.5)
 
 ### Stock arm re-dump at the eval commit (PREREG Amendment 6, point 2)
 
@@ -60,3 +60,84 @@ Eval commit `60f38ba6`; dump job 34850635 (gpu_rtx6000, 32 min 23 s = **0.54 GPU
   Per-step losses track each other, including the same outlier batches (step 19: 100.9 vs 91.2). Gradient norm is about 200 at every step, so the clip at 1.0 is always active (it acts as a per-step gradient normalisation under AdamW; kept for all runs).
 - SMOKE merged-adapter check (`smoke eval`) on the bf16-trained adapter, production path: 278 modules merged; surgery vs merged, TF32 on and off: all detections >= 0.3 matched by IoU (min matched IoU 0.990 / 0.998, max score diff 2.1e-3 / 3.1e-5); LoRA-off surgery vs stock 2.7e-5. The fourth comparison of SMOKE (merged fp32 vs the production fp16 backbone) reports all_ok false here (max score diff 1.2e-2, min matched IoU 0.990): that row measures the fp16 cast of the production path, which is independent of the training dtype and was already the largest effect in SMOKE (4e-2), so it is noted, not a bf16 effect. **Decision: bf16 autocast allowed.**
 - Validation path exercised: stock model on val `own` 0.728, `multi` 0.176, `missed` 0.096, iou 0.755 (967 frame-item pairs, 57 scenes); after 20 steps (80 images) 0.812 / 0.162 / 0.026; after 40 steps 0.829 / 0.098 / 0.072. One evaluation = about 200 s dump + 35 to 50 s scoring. (Val is not asset-disjoint from train, PREREG Amendment 2: such a quick gain is partly memorised assets.)
+
+### Training runs (all bf16 autocast, micro-batch 1 x accum 8 = 8 images per step, lr 2e-4 warmup 5 % + cosine to 5 %, clip 1.0, rank 16 / alpha 32, seed 0 unless noted; H200, `gpu_h200`)
+
+| run | job | purpose | data / schedule | steps (best) | wall = GPU-h | val own / multi / missed (best ckpt) |
+|---|---|---|---|---|---|---|
+| stock | | reference on the 57 val scenes, 342 frames | | | | 0.728 / 0.176 / 0.096 (iou 0.755) |
+| R1 pilot | 34855339 | does the adapter move merge / missed the right way | 120 scenes (2,880 images), 2 epochs, val every 90 | 720 (720) | 1.34 | 0.9245 / 0.029 / 0.047 |
+| R2 | 34859549 | main config, all four LoRA groups | 589 scenes, 2 epochs (3,532 steps), val every 450 | 3,532 (3,532) | 4.09 | 0.9514 / 0.020 / 0.029 |
+| R3 | 34859550 | ablation: no LoRA on the vision encoder (1.9 M params) | as R2 | 3,532 (2,250) | 3.31 | 0.909 / 0.031 / 0.060 |
+| R4 | 34867124 | longer schedule of R2 (val still improving at its end) | 589 scenes, 4 epochs (7,064 steps), val every 900 | 7,064 (4,500) | 7.69 | **0.9566** / 0.021 / 0.023 |
+| R5 | 34873703 | seed replicate of R2 (variance of the recipe) | as R2, seed 1 | 3,532 (2,250) | 4.22 | 0.9504 / 0.012 / 0.037 |
+
+Val curves (own share at each evaluation, `training/runs/*.result.json` holds own / multi / missed / iou / split for every one):
+R1 .886 .889 .905 .917 .914 .919 .914 .925; R2 .921 .925 .920 .938 .946 .940 .940 .951; R3 .863 .898 .874 .889 .909 .902 .899 .910; R4 (every 900) .922 .926 .937 .948 .957 .952 .957 .952; R5 .928 .922 .942 .940 .950 .945 .954 .948.
+R4's selection: improvements at 900 .. 4,500 (own .9566, multi .0207); 5,400 and 7,064 not better by more than 0.5 point, 6,300 tied on own (.9566) with a higher multi; early-stop counter reached 3 at the end of the schedule. Merge, missed and split shares on val all fall in every run; the vision-encoder LoRA matters (R3 is 4 points of own share behind R2).
+
+### Dev evaluation (174 scenes, 552 scored GT items, eval commit `60f38ba6`, scene-clustered bootstrap, 10,000 resamples, seed 0)
+
+Stock arm re-dumped at the eval commit (this commit, job 34850635 and replay): strict median APE **31.3 [27.3, 36.1]**, identical to the Task 3 number (BASELINE.md), merged GT share 10.1 %, missed 6.9 %, dish-total 16.4, 2D own .816 / multi .115 / missed .069 / iou .824 / split .058. Each candidate: LoRA dump (gpu_rtx6000, 0.5 GPU-h), CPU replay, `score --arm stock --vs lora` (adapter sha recorded in every row, one commit for both arms).
+
+| candidate | adapter sha256 (12) | strict median APE | paired strict LoRA - stock (mean of per-item APE differences) [95 % CI] | paired group-sum [95 % CI] | merged GT share | % GT missed | dish-total median APE | 2D own / multi / missed / iou / split |
+|---|---|---|---|---|---|---|---|---|
+| stock | | 31.3 [27.3, 36.1] | | | 10.1 % | 6.9 % | 16.4 [14.2, 18.7] | .816 / .115 / .069 / .824 / .058 |
+| R1 pilot | 715d2bda74f0 | 30.4 [25.0, 35.2] | -0.9 [-5.4, +1.7] | +1.9 [-1.8, +5.4] | 4.0 % | 3.8 % | 16.2 | .938 / .031 / .031 / .916 / .042 |
+| R2 | 085322b5b7eb | 28.0 [23.7, 32.8] | -3.3 [-6.7, -0.3] | +0.3 [-2.8, +4.1] | 2.5 % | 3.1 % | 16.6 | .963 / .017 / .020 / .932 / n/a |
+| R3 (no vision LoRA) | c8b4e9903fd1 | 31.2 [27.8, 36.4] | -0.1 [-3.2, +3.0] | +3.2 [+0.3, +6.7] | 2.5 % | 3.1 % | 16.9 | .915 / .027 / .059 / .895 / n/a |
+| **R4** | **aa54f267c048** | **27.9 [23.7, 32.0]** | **-3.5 [-7.1, -0.5]** | -0.2 [-3.5, +3.3] | 2.9 % | 3.3 % | 16.3 | .958 / .025 / .017 / .929 / .023 |
+| R5 (R2, seed 1) | 85a8f96764a9 | 28.0 [23.8, 32.3] | -3.3 [-6.8, -0.3] | +0.2 [-3.0, +3.9] | 2.9 % | 3.4 % | 16.6 | .950 / .016 / .034 / .924 / n/a |
+
+R4 against stock, 2D, paired scene-clustered (13,008 frame-item pairs): own **+14.2 points [+11.6, +16.8]**, multi **-9.1 [-11.5, -6.7]**, missed **-5.1 [-6.9, -3.5]**, IoU .824 to .929. Items inside merged blobs (GT share) fall from 10.1 % to 2.9 %, GT items missed from 6.9 % to 3.3 %.
+Dev never decides (PREREG section 8; 97 % of dev items carry a trained name string and dev shares assets with train, Amendments 1 and 3). The dev strict gain of about 3.4 points (CI just excluding zero, paired SE about 1.7) is smaller than the 2D gain suggests, see the failure analysis. R2 and R5 (same recipe, different seed) agree to 0.1 point on val and on dev, so recipe noise is small next to the R4 / R2 difference on val (0.5 point, thin).
+
+### Freeze (PREREG sections 8 and 9: configuration chosen by the val rule only)
+
+Rule applied across the runs' best checkpoints with the Amendment 6(4) criterion (higher own share by more than 0.5 points, or within 0.5 with lower multi): R4 (own .9566) beats R2 (.9514) by 0.52 points, R5 by 0.62, R3 by 4.8, R1 by 3.2. The margin over R2 is just over the threshold and about the size of the R2 / R5 spread (0.1) plus checkpoint noise; the rule is followed as written. Dev is reported, not used: dev numbers of R2, R4 and R5 are indistinguishable (strict 28.0 / 27.9 / 28.0).
+
+- **Frozen candidate: R4, `adapter_best.pt` = step 4,500 of the 4-epoch run** (config `training/runs/r4_4ep.config.yaml`: rank 16, alpha 32, all four LoRA groups, lr 2e-4, 8 images per step, 4 epochs, bf16 autocast, seed 0, SDPA patch).
+- Adapter: `/nfs/roberts/project/cpsc4900/cpsc4900_njl36/sam3_lora/frozen/adapter_r4_4ep_step4500.pt` (copy of `runs/r4_4ep/adapter_best.pt`), 44,038,207 bytes, **sha256 `aa54f267c0482b5acae3deb5fc7a08d90ae7de9751e518be288981ccca5abb3f`**.
+- Code commit: the commit that contains this file (its parent is the last code change); the eval path is byte-identical to eval commit `60f38ba63b9f17324f88e740b724814ea0974f43` (`git diff 60f38ba6 HEAD -- pipeline scripts` adds only `failure.py`, `train_config.yaml` and `sam3_lora_bf16check.sbatch`). `FREEZE.json` is NOT created here and v5 was not touched; the next task writes it for the commit it deploys.
+- Honest summary: on dev the frozen adapter improves segmentation a lot (2D own +14 points, merges and misses roughly halved or better) and the strict volume APE by a smaller but, on dev, CI-excluding-zero 3.5 points; group-sum APE and dish-total APE are unchanged. Whether it transfers to v5 (unseen names: 34 of 37 prompts never trained on, new assets) is exactly what the registered v5 run decides.
+
+### Failure analysis of the frozen candidate on dev (R4 vs stock; `training/dev/r4_4ep_failure_r4_4ep.md`, tool `pipeline/eval/sam3_lora/failure.py`)
+
+Per scored GT item, strata by the stock arm's status (a kept item that owns >= 2 GT items = "merged"; 56 of 552 items under the harness definition, not the 166 of the earlier merged-neighbour analysis, whose definition is not reproduced here, so the two counts are not comparable). Paired difference = LoRA minus stock mean per-item strict APE with scene-clustered CI:
+
+| stratum | n | stock / LoRA median APE | mean diff [95 % CI] | worse / better by > 10 pts |
+|---|---|---|---|---|
+| all | 552 | 31.3 / 27.9 | -3.5 [-7.1, -0.5] | 13 % / 15 % |
+| stock merged (blob) | 56 | 100 / 50.1 | **-49.9 [-71.3, -33.1]** | 16 % / 50 % |
+| of these, now clean | 47 | 100 / 39.4 | -60.6 [-79.1, -37.1] | 15 % / 60 % |
+| of these, still merged | 8 | 100 / 100 | 0 | |
+| stock clean | 487 | 27.4 / 24.9 | -2.5 [-5.0, +0.8] | 13 % / 12 % |
+| stock clean, now merged (new merges) | 6 | 69.6 / 90.5 | +20.9 [-43.2, +48.7] | 33 % / 33 % |
+| stock clean, now dropped | 2 | 75.6 / 100 | +24.4 [+7.6, +41.2] | |
+| stock missed (dropped, no lifted points) | 9 | 100 / 100 | 0: not recovered (3 dropped + 6 "no lifted points" stay) | |
+| container bowl | 208 | 42.1 / 36.3 | -5.8 [-11.6, +1.2] | 14 % / 16 % |
+| container plate | 344 | 29.7 / 24.1 | -5.7 [-7.9, -0.9] | 13 % / 15 % |
+| stacked on another item | 404 | 34.4 / 30.1 | -4.3 [-9.1, -0.6] | 13 % / 19 % |
+
+- Merged neighbours: where the gain is. GT items inside merged blobs go from 56 to 16 (items with status merged), 47 of 56 become cleanly matched and their median APE falls from the 100 % floor to 39 %.
+- Clean items barely move (27.4 to 24.9 median, CI includes 0): the volume error of a correctly segmented item is dominated by geometry and density, not by the mask. That is why a large 2D gain gives a small strict gain.
+- Missed items: not recovered. All 9 stock-missed items stay at 100 %; 2 clean items are lost and 6 clean items become merged (small groups, wide CIs). The frame-level 2D missed share does fall (6.9 to 1.7 %), so per-frame recovery does not reach the 3D item level.
+- Over-splitting: the 2D split share (>= 2 raw instances each holding >= 25 % of an item) falls from 5.8 % to 2.3 %; no GT item is flagged split in either arm's 3D result. Kept items per scene drop from 707 to 580 over 174 scenes.
+- Containers and fragments: kept items that own no GT item (container pieces, food fragments, clutter) fall from 193 to 46. Strict APE improves on both container kinds (bowl scenes -5.8, plate scenes -5.7), bowls remain the harder case (median APE 36 against 24).
+
+### GPU-hours
+
+| item | GPU-h |
+|---|---|
+| Task 3 stock baseline (not re-counted) | 0.60 |
+| stock re-dump at the eval commit | 0.54 |
+| R0 bf16 check (34853131, 34853506, 34853858) | 0.46 |
+| R1 | 1.34 |
+| R2 | 4.09 |
+| R3 | 3.31 |
+| R4 | 7.69 |
+| R5 | 4.22 |
+| dev LoRA dumps (R1 0.54, R3 0.54, R2 0.49, R5 0.51, R4 0.45) | 2.53 |
+| **total** | **24.8** of about 100; training runs R1 to R5 (5 of 10, R0 is a check) |
+
+Not used: an extra rank / LR variant. R2 and R5 agree, R4's longer schedule gained 0.5 point on val and nothing on dev, so further tuning on a val fold that shares assets with train would mostly fit that fold.

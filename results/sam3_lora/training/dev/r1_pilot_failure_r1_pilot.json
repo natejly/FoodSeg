@@ -1,0 +1,250 @@
+{
+ "strata": {
+  "all": {
+   "n": 552,
+   "stock_median": 31.336326485041816,
+   "lora_median": 30.448831968501704,
+   "mean_diff": -0.8874945165401122,
+   "ci": [
+    -5.367096596420746,
+    1.6975819505716248
+   ],
+   "median_diff": -0.017334894179478866,
+   "worse_gt10_pct": 14.855072463768115,
+   "better_gt10_pct": 13.405797101449277
+  },
+  "container: bowl": {
+   "n": 208,
+   "stock_median": 42.054157288086856,
+   "lora_median": 36.96497693381794,
+   "mean_diff": -5.089180354268919,
+   "ci": [
+    -10.798778012771287,
+    2.982464307898174
+   ],
+   "median_diff": -0.021479967974759262,
+   "worse_gt10_pct": 15.384615384615385,
+   "better_gt10_pct": 14.423076923076922
+  },
+  "container: plate": {
+   "n": 344,
+   "stock_median": 29.72929202469346,
+   "lora_median": 26.535862596450254,
+   "mean_diff": -3.1934294282432063,
+   "ci": [
+    -6.11227597083065,
+    1.269537185132978
+   ],
+   "median_diff": -0.0007135285207571229,
+   "worse_gt10_pct": 14.534883720930234,
+   "better_gt10_pct": 12.790697674418606
+  },
+  "stacked on another item": {
+   "n": 404,
+   "stock_median": 34.39743236531856,
+   "lora_median": 31.180930243195817,
+   "mean_diff": -3.2165021221227406,
+   "ci": [
+    -6.229370737164534,
+    2.334109908903081
+   ],
+   "median_diff": -0.01875461846797677,
+   "worse_gt10_pct": 14.356435643564355,
+   "better_gt10_pct": 16.08910891089109
+  },
+  "stock status dropped -> lora status dropped": {
+   "n": 1,
+   "stock_median": 100.0,
+   "lora_median": 100.0,
+   "mean_diff": 0.0,
+   "ci": [
+    0.0,
+    0.0
+   ],
+   "median_diff": 0.0,
+   "worse_gt10_pct": 0.0,
+   "better_gt10_pct": 0.0
+  },
+  "stock status dropped -> lora status matched": {
+   "n": 1,
+   "stock_median": 100.0,
+   "lora_median": 39.65552152879827,
+   "mean_diff": -60.34447847120173,
+   "ci": [
+    -60.34447847120173,
+    -60.34447847120173
+   ],
+   "median_diff": -60.34447847120173,
+   "worse_gt10_pct": 0.0,
+   "better_gt10_pct": 100.0
+  },
+  "stock status dropped -> lora status merged": {
+   "n": 1,
+   "stock_median": 100.0,
+   "lora_median": 100.0,
+   "mean_diff": 0.0,
+   "ci": [
+    0.0,
+    0.0
+   ],
+   "median_diff": 0.0,
+   "worse_gt10_pct": 0.0,
+   "better_gt10_pct": 0.0
+  },
+  "stock status matched -> lora status dropped": {
+   "n": 2,
+   "stock_median": 75.58968128187638,
+   "lora_median": 100.0,
+   "mean_diff": 24.41031871812362,
+   "ci": [
+    7.616629768139902,
+    41.204007668107344
+   ],
+   "median_diff": 24.410318718123623,
+   "worse_gt10_pct": 50.0,
+   "better_gt10_pct": 0.0
+  },
+  "stock status matched -> lora status matched": {
+   "n": 478,
+   "stock_median": 26.359121934504827,
+   "lora_median": 25.71297117478349,
+   "mean_diff": -0.646150759721337,
+   "ci": [
+    -4.140471208083907,
+    2.3788543501415904
+   ],
+   "median_diff": 0.0,
+   "worse_gt10_pct": 14.225941422594143,
+   "better_gt10_pct": 9.623430962343097
+  },
+  "stock status matched -> lora status merged": {
+   "n": 7,
+   "stock_median": 143.23274255980377,
+   "lora_median": 100.0,
+   "mean_diff": -43.23274255980377,
+   "ci": [
+    -194.0923798070835,
+    829.2196181847946
+   ],
+   "median_diff": -7.9918929099197165,
+   "worse_gt10_pct": 42.857142857142854,
+   "better_gt10_pct": 28.57142857142857
+  },
+  "stock status merged -> lora status dropped": {
+   "n": 1,
+   "stock_median": 100.0,
+   "lora_median": 100.0,
+   "mean_diff": 0.0,
+   "ci": [
+    0.0,
+    0.0
+   ],
+   "median_diff": 0.0,
+   "worse_gt10_pct": 0.0,
+   "better_gt10_pct": 0.0
+  },
+  "stock status merged -> lora status matched": {
+   "n": 41,
+   "stock_median": 100.0,
+   "lora_median": 52.10247016336871,
+   "mean_diff": -47.89752983663129,
+   "ci": [
+    -70.8449604669803,
+    -30.162904514296656
+   ],
+   "median_diff": -15.520482533549924,
+   "worse_gt10_pct": 17.073170731707318,
+   "better_gt10_pct": 56.09756097560976
+  },
+  "stock status merged -> lora status merged": {
+   "n": 14,
+   "stock_median": 100.0,
+   "lora_median": 100.0,
+   "mean_diff": 0.0,
+   "ci": [
+    -20.07408573060262,
+    0.0
+   ],
+   "median_diff": 0.0,
+   "worse_gt10_pct": 21.428571428571427,
+   "better_gt10_pct": 14.285714285714285
+  },
+  "stock status no lifted points -> lora status no lifted points": {
+   "n": 6,
+   "stock_median": 100.0,
+   "lora_median": 100.0,
+   "mean_diff": 0.0,
+   "ci": [
+    0.0,
+    0.0
+   ],
+   "median_diff": 0.0,
+   "worse_gt10_pct": 0.0,
+   "better_gt10_pct": 0.0
+  },
+  "stock status: clean": {
+   "n": 487,
+   "stock_median": 27.40322123357298,
+   "lora_median": 26.469651302381447,
+   "mean_diff": -0.9335699311915349,
+   "ci": [
+    -4.102518457738883,
+    2.693718005794214
+   ],
+   "median_diff": 0.0,
+   "worse_gt10_pct": 14.784394250513348,
+   "better_gt10_pct": 9.856262833675565
+  },
+  "stock status: merged": {
+   "n": 56,
+   "stock_median": 100.0,
+   "lora_median": 57.17237374198949,
+   "mean_diff": -42.82762625801051,
+   "ci": [
+    -66.23612228092344,
+    -20.063536213941205
+   ],
+   "median_diff": -8.342811047305242,
+   "worse_gt10_pct": 17.857142857142858,
+   "better_gt10_pct": 44.642857142857146
+  },
+  "stock status: missed": {
+   "n": 9,
+   "stock_median": 100.0,
+   "lora_median": 100.0,
+   "mean_diff": 0.0,
+   "ci": [
+    0.0,
+    0.0
+   ],
+   "median_diff": 0.0,
+   "worse_gt10_pct": 0.0,
+   "better_gt10_pct": 11.11111111111111
+  }
+ },
+ "per_arm": {
+  "stock": {
+   "kept_items": 707,
+   "orphan_items": 193,
+   "gt_split_flag": 0,
+   "statuses": {
+    "matched": 487,
+    "merged": 56,
+    "no lifted points": 6,
+    "dropped": 3
+   }
+  },
+  "lora": {
+   "kept_items": 620,
+   "orphan_items": 89,
+   "gt_split_flag": 0,
+   "statuses": {
+    "matched": 520,
+    "no lifted points": 6,
+    "dropped": 4,
+    "merged": 22
+   }
+  }
+ },
+ "n_items": 552
+}
