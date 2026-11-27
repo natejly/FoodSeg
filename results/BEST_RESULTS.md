@@ -419,3 +419,4 @@ With SAM 3, 33.2% of GT items are covered by merged blobs; items that got a pred
 | Honest (strict) per-item metric | `results/error_budget/HONEST_METRIC.md` |
 | SAM 3 mask splitting | `results/samlift_split/` |
 | SAM 3 prompting | `results/samprompt/README.md` |
+| TrueDepth (front camera) odometry and volume path | `results/truedepth_odometry.md` |
