@@ -1,0 +1,99 @@
+{
+ "schema_version": 1,
+ "scan": "20261017_212836_scan",
+ "status": "ok",
+ "capture_mode": "lidar",
+ "warnings": [],
+ "config": {
+  "settings": {
+   "seg_mode": "image",
+   "linker": "covote",
+   "merge": "name",
+   "simplify_names": false,
+   "partition": "columns",
+   "volume": "auto",
+   "carve_legacy": false,
+   "carve_view_stride": 1,
+   "carve_shell_model": true,
+   "carve_hidden_model": "frac",
+   "pose_refine": true,
+   "pose_refine_kw": {
+    "use_masks": true,
+    "raw": true,
+    "stride": 2,
+    "win": 5,
+    "w_sil": 1,
+    "w_obj": 1.0,
+    "rule": "object"
+   },
+   "support_local": true,
+   "dish_surface": "flat",
+   "mass_rule": "envelope",
+   "voxel": 0.0015
+  },
+  "git_commit": null
+ },
+ "timings_s": {
+  "pipeline": 327.59,
+  "overlay": 1.62,
+  "total": 329.21
+ },
+ "totals": {
+  "kcal": 308.9318067262606,
+  "protein_g": 5.666601947981999,
+  "carb_g": 72.67047739491318,
+  "fat_g": 0.6715811209196213,
+  "mass_g": 388.7388461347085
+ },
+ "items": [
+  {
+   "id": 1,
+   "name": "kiwi",
+   "name_source": "vlm",
+   "kind": "single",
+   "volume_ml": 101.5344037983547,
+   "volume_envelope_ml": 115.22744708433495,
+   "mass_volume_ml": 129.96403686189402,
+   "footprint_cm2": 33.6,
+   "height_mm": 45.064941018737926,
+   "mass_g": 101.5344037983547,
+   "density_g_per_ml": 1.0,
+   "kcal": 61.93598631699637,
+   "protein_g": 1.1574922033012436,
+   "carb_g": 14.884943596838799,
+   "fat_g": 0.5279788997514444,
+   "nutrition_source": "local:nutrition_local.csv - USDA FDC SR Legacy 168153 Kiwifruit green raw",
+   "mass_confidence": 0.54,
+   "warnings": [],
+   "mask_color": "#e6194b",
+   "mask_ids": [
+    1
+   ]
+  },
+  {
+   "id": 2,
+   "name": "sweet potato",
+   "name_source": "vlm",
+   "kind": "single",
+   "volume_ml": 261.0949475785034,
+   "volume_envelope_ml": 296.1094091371362,
+   "mass_volume_ml": 334.2015329004844,
+   "footprint_cm2": 67.67999999999999,
+   "height_mm": 58.08335130390825,
+   "mass_g": 287.2044423363538,
+   "density_g_per_ml": 1.1,
+   "kcal": 246.99582040926424,
+   "protein_g": 4.509109744680755,
+   "carb_g": 57.78553379807438,
+   "fat_g": 0.1436022211681769,
+   "nutrition_source": "local:nutrition_local.csv - USDA FDC SR Legacy 168482 Sweet potato raw unprepared",
+   "mass_confidence": 0.54,
+   "warnings": [],
+   "mask_color": "#3cb44b",
+   "mask_ids": [
+    2,
+    3
+   ]
+  }
+ ]
+}
