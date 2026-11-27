@@ -1,0 +1,15 @@
+# Defaults of eval.sam3_lora.train (DEFAULTS in train.py); runs override with `k=v` arguments, see results/sam3_lora/TRAINING.md for what each run used.
+rank: 16
+alpha: 32
+lr: 2.0e-4
+weight_decay: 0.01
+epochs: 2
+batch_size: 2        # micro-batch (images); 3.02 s/step fp32 on H200, SMOKE.md
+accum: 4             # optimizer step = 8 images
+warmup_frac: 0.05
+min_lr_frac: 0.05
+clip: 1.0
+amp: bf16            # only after the bf16 check of TRAINING.md; "none" = fp32
+val_every: 500       # optimizer steps (>= once per epoch, PREREG section 9)
+patience: 3
+val_stride: 4
