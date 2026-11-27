@@ -6,6 +6,7 @@ Benchmark mode (always on here; legacy callers use eval.samlift_report / eval.sa
  * a row whose mask_source is not sam3 / sam3_lora (eval.honest_metric.check_mask_source, require_source=True);
  * a scene of --list whose run file is missing, errored or lacks gt_match, or a run file that is not in --list (the loaded scene set must equal the split list);
  * a scene without an overlap file (--ov is mandatory);
+ * a lora arm (mask_source sam3_lora) without a non-null adapter_sha256, or a stock arm with one (Amendment 6);
  * two arms that differ in scene set, scored-GT-item set, git commit, numerics (TF32 / fp16), weights sha256 or pipeline version, or rows of one arm that mix any of those;
  * paired_items != number of scored GT items;
  * a set in eval.samlift_report.RESERVED (v5h, ...) without a valid freeze marker (eval.sam3_lora.freeze) matching the arm's commit and adapter sha256.
@@ -62,7 +63,10 @@ def arm_meta(runs: dict, variant: str) -> dict:
     for k, v in vals.items():
         if len(v) != 1:
             raise ValueError(f"arm {variant!r}: rows mix {k}: {sorted(v)[:3]}")
-    return {k: json.loads(next(iter(v))) for k, v in vals.items()}
+    out = {k: json.loads(next(iter(v))) for k, v in vals.items()}
+    if (out["mask_source"] == "sam3_lora") != bool(out["adapter_sha256"]):      # PREREG Amendment 6(c): lora rows carry a sha, stock rows carry none
+        raise ValueError(f"arm {variant!r}: mask_source {out['mask_source']!r} with adapter_sha256 {out['adapter_sha256']!r}")
+    return out
 
 
 def ov_for(ovroot: Path, v: str, scn: str) -> dict:

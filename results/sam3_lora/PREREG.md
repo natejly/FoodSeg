@@ -135,3 +135,29 @@ Procedural rules for the benchmark harness; no change to metrics, config or the 
 2. Coverage assertions (benchmark scoring only). The loaded scene set must equal the split list (dev 174), with no errored, missing or extra run files; both arms must have identical scene and scored-GT-item sets, one shared git commit, numerics (TF32/fp16), weights sha256 and pipeline version (and none mixed within an arm); `paired_items` must equal the scored GT items (dev 552). Any mismatch aborts. The error count, bootstrap seed (0) and resamples (10,000) are written to the output JSON.
 3. Overlap files: in benchmark mode a missing overlap, lift or run file for any scene is a hard error (`samlift_freed overlap --strict`, `score.py`); legacy callers stay lenient.
 4. `mask_source` is derived from what the backend merged (`Sam3ImageBackend.lora_modules > 0`), and the dump aborts if that disagrees with `--arm`.
+
+
+## Amendment 6 (2026-11-27): history rewrite, pairing rule, adapter provenance, validation metric (Task 4, before any training)
+
+Procedural; no change to metrics, config or the decision rule.
+
+1. History rewrite. `nov-checkpoint` was rewritten (bulk benchmark JSON dropped, `results/main_path/HISTORY_CUT.md`; user-approved, nothing pushed) and this branch was rebased with `git rebase --onto nov-checkpoint 38a3db94 sam3-lora` (no conflicts, 40 tests pass). The old history stays reachable under tag `pre-jsoncut-backup` (`5bb0f906`). Old to new SHAs of this branch's commits (short SHAs cited in PREREG, BASELINE and the stock result rows are on the left; the stock dev rows carry `git_commit` `026f4de1`, the dump commit, and the deployed tree's `COMMIT` file says `8300abea`):
+
+| old | new |
+|---|---|
+| `0c3346df` | `23cabb8e` |
+| `8300abea` | `9e9a3462` |
+| `2fcc938e` | `fbab2752` |
+| `026f4de1` | `82a662ce` |
+| `b7770370` | `f1308fa8` |
+| `3eec5c13` | `a3c56a42` |
+| `8d616fed` | `749e1e63` |
+| `79540a2b` | `9234d2ab` |
+| `54a2fc41` | `787ae8b8` |
+| `f40df6b3` | `c08d7bf4` |
+| `f019fd8c` | `46f8347c` |
+
+   The base `38a3db94` (merge of `demo-ios`) is `af63fa8d` in the new history; the branch now sits on `dd14472f`, which also contains four later `nov-checkpoint` commits (`main.py` poses option, `pose_source` in the `run_meal` result JSON, gate tweaks; `git diff af63fa8d dd14472f -- pipeline` = 4 files, 24 insertions, 14 deletions, none in segmentation or the volume path). No code in the benchmark path changed by the rewrite itself.
+2. Pairing rule, stated plainly. `eval.sam3_lora.score` requires both arms of a comparison to share ONE git commit (and numerics, weights sha256, pipeline version). The existing stock dev rows (commit `026f4de1`) therefore do NOT pair with any later LoRA dump, and they are kept only as the historical baseline of BASELINE.md. For Task 4 the stock arm is re-dumped at the same deployed eval commit as every LoRA candidate (the deployed tree `$PROJ/sam3_lora/code` and its `COMMIT` file stay fixed across dev iterations, so one stock dump pairs with all candidates; if eval code must change, stock is re-dumped). This assertion is never loosened. The eval commit and the stock-vs-historical reproduction check are recorded in `TRAINING.md`.
+3. Adapter provenance. A lora-arm row (`mask_source` `sam3_lora`) must carry a non-null `adapter_sha256` (already written by `eval.sam3_lora.dump`); a stock row must carry none. Enforced in `eval.sam3_lora.score.arm_meta` for every scored arm, any set; test `test_lora_arm_needs_adapter_sha`.
+4. Validation-fold metric for checkpoint selection (pins PREREG section 9). Val = `splits/val.txt` (57 scenes). Cost control, declared before training: every 4th frame of each scene (sorted rgb indices 0, 4, ..., 20 = 6 of 24 frames, 342 frames), materialised as shadow scene dirs (symlinks to `rgb/` and `gt/masks/` of the kept frames, `gt/masks/instances.json`), so the unchanged dump and scorer code runs on them. Per evaluation: the saved adapter is loaded through `segment.Sam3ImageBackend(lora_ckpt=...)` (the production merge path, fp16 backbone, TF32 as in the benchmark), `eval.sam3_lora.dump` machinery (`GenericBackend`, `prompts_for`: generic "single food item", oracle names, aux prompts), then `eval.samprompt_score.score_scene` / `summarize` with default `segment_scan` kwargs (ORACLE names, as in the dev 2D score of BASELINE.md). Driving metric: pooled `own` share over all (frame, GT item) pairs of the 57 scenes. A checkpoint IMPROVES on the best so far if its own share is higher by more than 0.5 points, or within 0.5 points with a strictly lower pooled `multi` share. Evaluate at least once per epoch (runs state their interval in steps); stop after 3 consecutive evaluations without improvement; the kept checkpoint is the last improving one (ties never replace it). Dev and v5 never enter selection. The stock model is scored once on the same val frames as the reference. Training-time numerics (bf16 autocast or fp32) are a training detail and are recorded per run in `TRAINING.md`.

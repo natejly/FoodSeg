@@ -31,7 +31,7 @@ def build(tmp_path, arms=("stock",), scenes=("a", "b", "c"), sets=("dev",), meta
                     continue
                 m = {**(meta or {}).get(arm, {}), "arm": arm}
                 if arm == "lora":
-                    m = {"mask_source": "sam3_lora", **m}
+                    m = {"mask_source": "sam3_lora", "adapter_sha256": "ad", **m}
                 for root, body in ((runs, run_json(sc, **m)), (ovr, {"cnt": {"1,1": 50, "2,1": 50, "3,2": 40}})):
                     if root is ovr and not ov:
                         continue
@@ -122,3 +122,12 @@ def test_v5_lora_adapter_sha_must_match(tmp_path):
 def test_check_freeze_missing_file(tmp_path):
     with pytest.raises(ValueError):
         check_freeze(tmp_path / "nope.json", "c", None)
+
+
+def test_lora_arm_needs_adapter_sha(tmp_path):
+    runs, ov, lst = build(tmp_path, arms=("lora",), meta={"lora": {"adapter_sha256": None}})
+    with pytest.raises(ValueError, match="adapter_sha256"):
+        score(runs, ov, lst, ["dev"], "lora")
+    runs, ov, lst = build(tmp_path / "s", arms=("stock",), meta={"stock": {"adapter_sha256": "ad"}})
+    with pytest.raises(ValueError, match="adapter_sha256"):
+        score(runs, ov, lst, ["dev"], "stock")
