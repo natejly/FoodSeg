@@ -10,21 +10,27 @@
 		0BD03345FC809DD300A95EF1 /* APIClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = C42AC877FF73B007FEF6B06A /* APIClient.swift */; };
 		14C9C258D5680D59E29CB423 /* FrameWriter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 38B4AEF5C5E52CF109D3F765 /* FrameWriter.swift */; };
 		18724D34C42DDF6ACBAEAAE2 /* FoodScanApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = F35B55DE06E162E5B745D2F9 /* FoodScanApp.swift */; };
+		50E4807B0FB8DEEFC3999DF8 /* DashboardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1CC35301BDB1ED181EBDD186 /* DashboardView.swift */; };
+		64E123EC72F9155BB5442FA7 /* LogView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A83E2185AB56CA43ABE1CB7 /* LogView.swift */; };
 		7491A41E290440ED83B0D347 /* MealView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0F70937343254E29DFEDBA3E /* MealView.swift */; };
 		800177BE3368606724B2649F /* ScanStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 23279A5E9D80B19D2134244F /* ScanStore.swift */; };
 		90B1835E8B643916CF3FF4A7 /* ScanRecorder.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0584BB90A8BB9E16EE59324 /* ScanRecorder.swift */; };
 		97E3FE2811EFD48F5C4D9714 /* PointCloud.swift in Sources */ = {isa = PBXBuildFile; fileRef = 23116D31CDAC599ACB19A85E /* PointCloud.swift */; };
+		D191E08647F3D2EF7ABE9755 /* DayFill.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0FA1C4862C06F5FDD79D5AA7 /* DayFill.swift */; };
 		FC7C9C3B0CEEDAF3FF330552 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 193C86C822A0135CEF850E8B /* ContentView.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
 		0F70937343254E29DFEDBA3E /* MealView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MealView.swift; sourceTree = "<group>"; };
+		0FA1C4862C06F5FDD79D5AA7 /* DayFill.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DayFill.swift; sourceTree = "<group>"; };
 		193C86C822A0135CEF850E8B /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
+		1CC35301BDB1ED181EBDD186 /* DashboardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardView.swift; sourceTree = "<group>"; };
 		23116D31CDAC599ACB19A85E /* PointCloud.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PointCloud.swift; sourceTree = "<group>"; };
 		23279A5E9D80B19D2134244F /* ScanStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScanStore.swift; sourceTree = "<group>"; };
 		38B4AEF5C5E52CF109D3F765 /* FrameWriter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FrameWriter.swift; sourceTree = "<group>"; };
 		4D2A011902E79155E0B1F140 /* FoodScan.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = FoodScan.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		57D1DBEE4AED730714423791 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		5A83E2185AB56CA43ABE1CB7 /* LogView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LogView.swift; sourceTree = "<group>"; };
 		C0584BB90A8BB9E16EE59324 /* ScanRecorder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScanRecorder.swift; sourceTree = "<group>"; };
 		C42AC877FF73B007FEF6B06A /* APIClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = APIClient.swift; sourceTree = "<group>"; };
 		F35B55DE06E162E5B745D2F9 /* FoodScanApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FoodScanApp.swift; sourceTree = "<group>"; };
@@ -52,9 +58,12 @@
 			children = (
 				C42AC877FF73B007FEF6B06A /* APIClient.swift */,
 				193C86C822A0135CEF850E8B /* ContentView.swift */,
+				1CC35301BDB1ED181EBDD186 /* DashboardView.swift */,
+				0FA1C4862C06F5FDD79D5AA7 /* DayFill.swift */,
 				F35B55DE06E162E5B745D2F9 /* FoodScanApp.swift */,
 				38B4AEF5C5E52CF109D3F765 /* FrameWriter.swift */,
 				57D1DBEE4AED730714423791 /* Info.plist */,
+				5A83E2185AB56CA43ABE1CB7 /* LogView.swift */,
 				0F70937343254E29DFEDBA3E /* MealView.swift */,
 				23116D31CDAC599ACB19A85E /* PointCloud.swift */,
 				C0584BB90A8BB9E16EE59324 /* ScanRecorder.swift */,
@@ -124,8 +133,11 @@
 			files = (
 				0BD03345FC809DD300A95EF1 /* APIClient.swift in Sources */,
 				FC7C9C3B0CEEDAF3FF330552 /* ContentView.swift in Sources */,
+				50E4807B0FB8DEEFC3999DF8 /* DashboardView.swift in Sources */,
+				D191E08647F3D2EF7ABE9755 /* DayFill.swift in Sources */,
 				18724D34C42DDF6ACBAEAAE2 /* FoodScanApp.swift in Sources */,
 				14C9C258D5680D59E29CB423 /* FrameWriter.swift in Sources */,
+				64E123EC72F9155BB5442FA7 /* LogView.swift in Sources */,
 				7491A41E290440ED83B0D347 /* MealView.swift in Sources */,
 				97E3FE2811EFD48F5C4D9714 /* PointCloud.swift in Sources */,
 				90B1835E8B643916CF3FF4A7 /* ScanRecorder.swift in Sources */,

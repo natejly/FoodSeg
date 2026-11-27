@@ -30,12 +30,12 @@ targets:
         CFBundleDisplayName: FoodScan
         NSCameraUsageDescription: FoodScan records color, LiDAR depth and camera poses of your plate.
         UIRequiredDeviceCapabilities: [arkit]
-        # Expose Documents/ in the Files app and via Finder so scans can be
-        # copied off the device without a share sheet.
         NSLocalNetworkUsageDescription: FoodScan uploads scans to the laptop server on your local network.
         # Plain http:// to the laptop server on the local network.
         NSAppTransportSecurity:
           NSAllowsLocalNetworking: true
+        # Expose Documents/ in the Files app and via Finder so scans can be
+        # copied off the device without a share sheet.
         UIFileSharingEnabled: true
         LSSupportsOpeningDocumentsInPlace: true
         UILaunchScreen: {}

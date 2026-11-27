@@ -2,7 +2,26 @@ import ARKit
 import SceneKit
 import SwiftUI
 
+/// Root: Scan / Log / Dashboard. The tab bar is hidden while a scan is arming or recording so the
+/// full-screen AR capture view keeps all its space.
 struct ContentView: View {
+    @State private var recording = false
+
+    var body: some View {
+        TabView {
+            ScanView(busy: $recording)
+                .toolbar(recording ? .hidden : .visible, for: .tabBar)
+                .tabItem { Label("Scan", systemImage: "camera.viewfinder") }
+            LogView()
+                .tabItem { Label("Log", systemImage: "list.bullet") }
+            DashboardView()
+                .tabItem { Label("Dashboard", systemImage: "chart.bar") }
+        }
+    }
+}
+
+struct ScanView: View {
+    @Binding var busy: Bool
     @StateObject private var recorder = ScanRecorder()
     @State private var scanName = ""
     @State private var showScans = false
@@ -20,6 +39,7 @@ struct ContentView: View {
         .onAppear { recorder.start() }
         .onDisappear { recorder.pause() }
         .onChange(of: depthSource) { recorder.start() }
+        .onChange(of: recorder.isRecording || recorder.isArming) { busy = $0 }
         .sheet(isPresented: $showScans) { ScanListView() }
         .sheet(isPresented: $showSettings) {
             SettingsView(depthSource: $depthSource, locked: recorder.isRecording || recorder.isArming)
