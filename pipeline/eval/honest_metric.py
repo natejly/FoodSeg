@@ -19,8 +19,22 @@ from __future__ import annotations
 import numpy as np
 
 
-def scene_rows(j: dict, sc: str, field: str = "volume_ml", ov: dict | None = None, pick: str = "overlap", override: dict | None = None) -> tuple[list[dict], list[dict]]:
-    """-> (gt_rows, group_rows) for one run JSON.  gt_rows: one per scored GT item, est = strict estimate (None = missed), est_prop = old proportional share (None if unmatched)."""
+SAM_SOURCES = ("sam3", "sam3_lora")
+
+
+def check_mask_source(j: dict, sc: str = "", require: bool = False) -> None:
+    """Refuse a run row whose masks are not SAM 3 / SAM 3 + LoRA output (an earlier bug let GT masks into a "SAM" arm).
+    A present `mask_source` must be in SAM_SOURCES; an absent one is refused only with require=True (legacy runs predate the field)."""
+    if "mask_source" in j or require:
+        if j.get("mask_source") not in SAM_SOURCES:
+            raise ValueError(f"scene {sc!r}: mask_source={j.get('mask_source')!r}, the strict scorer only accepts {SAM_SOURCES}")
+
+
+def scene_rows(j: dict, sc: str, field: str = "volume_ml", ov: dict | None = None, pick: str = "overlap", override: dict | None = None,
+               require_source: bool = False) -> tuple[list[dict], list[dict]]:
+    """-> (gt_rows, group_rows) for one run JSON.  gt_rows: one per scored GT item, est = strict estimate (None = missed), est_prop = old proportional share (None if unmatched).
+    require_source: the SAM 3 / LoRA benchmark passes True (row must carry mask_source in SAM_SOURCES); see check_mask_source."""
+    check_mask_source(j, sc, require_source)
     m = j["gt_match"]
     vol = {int(i["id"]): (i.get(field) if i.get(field) is not None else i.get("volume_ml")) for i in j["items"]}
     vol.update({int(k): float(v) for k, v in (override or {}).items()})     # e.g. {item id: corrected volume} (synth_learn.apply output)

@@ -40,11 +40,11 @@ def prompts_for(sd: Path) -> list[str]:
     return out
 
 
-def dump_scene(sd: Path, out: Path, backend, min_thresh: float) -> float:
+def dump_scene(sd: Path, out: Path, backend, min_thresh: float, meta: dict | None = None) -> float:
     t = time.time()
     prompts = prompts_for(sd)
     files = sorted((sd / "rgb").glob("*.jpg"), key=lambda p: int(p.stem))
-    arrs, idx = {}, {"prompts": prompts, "min_thresh": min_thresh, "image_side": IMAGE_SIDE, "frames": {}}
+    arrs, idx = {}, {"prompts": prompts, "min_thresh": min_thresh, "image_side": IMAGE_SIDE, "frames": {}, **(meta or {})}
     for fi, f in enumerate(files):
         img = Image.open(f).convert("RGB")
         sc = IMAGE_SIDE / max(img.size)

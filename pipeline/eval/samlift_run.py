@@ -29,6 +29,12 @@ for _m, _t in (("none", "mn"), ("instance", "mi"), ("instance+generic", "mig"), 
     VARIANTS[f"spc_{_t}"] = {"merge": _m, "mask_split": {"seeds": "colour"}}
 
 
+def dump_meta(dump: Path) -> dict:
+    """Provenance fields the SAM 3 / LoRA benchmark dump (eval.sam3_lora.dump) writes into its index: mask_source, git_commit, numerics, arm. {} for legacy dumps."""
+    idx = json.loads(str(np.load(dump, allow_pickle=False)["index"]))
+    return {k: idx[k] for k in ("mask_source", "git_commit", "arm", "numerics", "adapter", "weights_sha256") if k in idx}
+
+
 def run_one(sd: Path, dump: Path, root: Path, variant: str, sset: str, kw: dict, lift_out: Path) -> dict:
     from foodscan.run_meal import run
     from synth_learn.rm_features import contact_extras, pipeline_fingerprint
@@ -43,6 +49,7 @@ def run_one(sd: Path, dump: Path, root: Path, variant: str, sset: str, kw: dict,
         res = run(cl, masks_dir=cl / "masks_sam", names=names, nutrition=False, poses="arkit", volume="auto", segment=True,
                   sam_replay=dump, **kw)
         res["pipeline_version"] = pipeline_fingerprint()
+        res.update(dump_meta(dump))
         res.update(cond="sam", variant=variant, kw=kw, set=sset, scene_dir=str(sd), seconds=round(time.time() - t, 1), scene=sd.name)
         lp = cl / "lift.npz"
         if lp.exists():
