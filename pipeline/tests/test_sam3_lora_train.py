@@ -29,7 +29,7 @@ def test_pick_scenes_and_batches():
     s = pick_scenes(rows, 150)
     assert len(s) == 150 and s == sorted(s) and s[0] == 0 and s[-1] > 580 and pick_scenes(rows, 0) == rows
     a, b = epoch_batches(11, 2, 0, 0), epoch_batches(11, 2, 0, 0)
-    assert a == b and len(a) == 5 and sorted(sum(a, [])) != list(range(11)) or True
+    assert a == b and len(a) == 5
     assert epoch_batches(11, 2, 0, 1) != a
     assert len({i for x in a for i in x}) == 10                      # drop_last, no repeats
 
