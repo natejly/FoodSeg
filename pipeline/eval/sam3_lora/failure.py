@@ -4,8 +4,8 @@
 
 Strata (by the STOCK arm's refined status of the GT item, eval.samlift_report.gt_rows): merged (its kept item owns >= 2 GT items), missed (dropped / no lifted points /
 unmatched), clean (owns only this item); plus scene container (bowl / plate) and the per-arm kept items that own no GT item (orphans: container pieces, fragments)
-and GT items flagged split. Per stratum: n, median strict APE of both arms, mean and median paired (vs - arm) difference with a scene-clustered bootstrap CI of the
-mean (eval.synthstack_report.boot, 10,000 resamples, seed 0), and the share of items whose APE got worse by > 10 points.
+and GT items flagged split. Per stratum: n, median strict APE of both arms, the median gap (median APE of vs minus median APE of arm; eval.synthstack_report.boot, the same statistic as score.py's paired_strict) with its scene-clustered paired bootstrap CI
+(10,000 resamples, seed 0), the median of the per-item paired differences, and the share of items whose APE got worse by > 10 points.
 """
 from __future__ import annotations
 
@@ -44,7 +44,7 @@ def analyse(runs: Path, ov: Path, lst: Path, sets: list[str], arm: str, vs: str)
         x = np.array([P[arm][k][0] for k in ks], float)
         y = np.array([P[vs][k][0] for k in ks], float)
         d, ci = boot(sc, y, x, N_BOOT, 0)
-        rows[name] = {"n": len(ks), f"{arm}_median": float(np.median(x)), f"{vs}_median": float(np.median(y)), "mean_diff": float(d), "ci": [float(ci[0]), float(ci[1])],
+        rows[name] = {"n": len(ks), f"{arm}_median": float(np.median(x)), f"{vs}_median": float(np.median(y)), "median_gap": float(d), "ci": [float(ci[0]), float(ci[1])],
                       "median_diff": float(np.median(y - x)), "worse_gt10_pct": 100.0 * float(np.mean(y - x > 10)), "better_gt10_pct": 100.0 * float(np.mean(x - y > 10))}
     extra = {}
     for v in (arm, vs):
@@ -56,9 +56,9 @@ def analyse(runs: Path, ov: Path, lst: Path, sets: list[str], arm: str, vs: str)
 
 
 def to_md(r: dict, arm: str, vs: str) -> str:
-    out = [f"| stratum | n | {arm} median APE | {vs} median APE | mean diff ({vs}-{arm}) [95% CI] | median diff | worse by >10 pts | better by >10 pts |", "|---|---|---|---|---|---|---|---|"]
+    out = [f"| stratum | n | {arm} median APE | {vs} median APE | median gap ({vs}-{arm}) [95% CI] | median of per-item diffs | worse by >10 pts | better by >10 pts |", "|---|---|---|---|---|---|---|---|"]
     for k, v in r["strata"].items():
-        out.append(f"| {k} | {v['n']} | {v[arm + '_median']:.1f} | {v[vs + '_median']:.1f} | {v['mean_diff']:+.1f} [{v['ci'][0]:+.1f}, {v['ci'][1]:+.1f}] | {v['median_diff']:+.1f} | {v['worse_gt10_pct']:.0f} % | {v['better_gt10_pct']:.0f} % |")
+        out.append(f"| {k} | {v['n']} | {v[arm + '_median']:.1f} | {v[vs + '_median']:.1f} | {v['median_gap']:+.1f} [{v['ci'][0]:+.1f}, {v['ci'][1]:+.1f}] | {v['median_diff']:+.1f} | {v['worse_gt10_pct']:.0f} % | {v['better_gt10_pct']:.0f} % |")
     out += ["", "| arm | kept items | kept items owning no GT item (orphans) | GT items flagged split | GT status counts |", "|---|---|---|---|---|"]
     out += [f"| {a} | {e['kept_items']} | {e['orphan_items']} | {e['gt_split_flag']} | {e['statuses']} |" for a, e in r["per_arm"].items()]
     return "\n".join(out)

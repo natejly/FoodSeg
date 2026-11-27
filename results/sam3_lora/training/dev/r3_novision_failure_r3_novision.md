@@ -1,4 +1,4 @@
-| stratum | n | stock median APE | lora median APE | mean diff (lora-stock) [95% CI] | median diff | worse by >10 pts | better by >10 pts |
+| stratum | n | stock median APE | lora median APE | median gap (lora-stock) [95% CI] | median of per-item diffs | worse by >10 pts | better by >10 pts |
 |---|---|---|---|---|---|---|---|
 | all | 552 | 31.3 | 31.2 | -0.1 [-3.2, +3.0] | +0.0 | 18 % | 14 % |
 | container: bowl | 208 | 42.1 | 37.1 | -4.9 [-10.3, +2.2] | -0.0 | 15 % | 15 % |

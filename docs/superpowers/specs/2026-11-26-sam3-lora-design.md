@@ -15,7 +15,7 @@ fixed in advance, and adopt the adapter in the main path only if it clearly help
 result is a valid outcome and gets written up the same way.
 
 
-**Correction (2026-11-27).** The "166 of 552 dev items" merged figure comes from the prompting study's `default` config (generic prompt "food", simplified names): `results/samprompt/README.md:4`, `results/samprompt/tables/lost_default/lost_taxonomy.md:45` (stacked / touching row; 166 sits in the column "lost but matched alone in GT-mask run", I could not confirm the exact definition behind it as a merged count). The benchmark baseline (fs+mn, generic "single food item", full names, merge none) has 56 merged GT items of 552 (10.1 %) under the harness definition. The "33 % of ground-truth items in merged blobs" on v5 is also from the default config. The original sentence above is left unchanged.
+**Correction (2026-11-27).** The "166 of 552 dev items" merged figure comes from the prompting study's `default` config (generic prompt "food", simplified names): `results/samprompt/README.md:4`, `results/samprompt/tables/lost_default/lost_taxonomy.md:45` (stacked / touching row; 166 sits in the column "lost but matched alone in GT-mask run", the exact definition behind it as a merged count is not confirmed). The benchmark baseline (fs+mn, generic "single food item", full names, merge none) has 56 merged GT items of 552 (10.1 %) under the harness definition. The "33 % of ground-truth items in merged blobs" on v5 is also from the default config. The original sentence above is left unchanged.
 
 ## Goals
 
