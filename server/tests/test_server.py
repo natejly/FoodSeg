@@ -1,0 +1,170 @@
+import io
+import json
+import sqlite3
+import time
+import zipfile
+from pathlib import Path
+
+import pytest
+from fastapi.testclient import TestClient
+
+from server.app import create_app
+from server.runner import ClusterUnavailable, FakeRunner
+
+CANNED = Path(__file__).parent / "fixtures" / "canned"
+
+
+def make_zip(frames=3, saved=None, meta=True, prefix="20261101_120000_scan/", extra=()):
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w") as z:
+        if meta:
+            z.writestr(prefix + "meta.json", json.dumps({"savedFrames": frames if saved is None else saved}))
+        for i in range(frames):
+            z.writestr(f"{prefix}rgb/{i:06d}.jpg", b"jpg")
+        for name in extra:
+            z.writestr(name, b"x")
+    return buf.getvalue()
+
+
+@pytest.fixture
+def runner():
+    return FakeRunner(canned=CANNED)
+
+
+@pytest.fixture
+def make_client(tmp_path):
+    apps = []
+
+    def make(runner, **kw):
+        app = create_app(tmp_path, runner, poll_interval=0, **kw)
+        apps.append(app)
+        return TestClient(app)
+
+    yield make
+    for a in apps:
+        a.state.stop()
+
+
+@pytest.fixture
+def client(make_client, runner):
+    return make_client(runner)
+
+
+def wait(client, mid, stage, timeout=10):
+    end = time.time() + timeout
+    while time.time() < end:
+        m = client.get(f"/meals/{mid}").json()
+        if m["stage"] == stage:
+            return m
+        time.sleep(0.02)
+    raise AssertionError(f"stage {m['stage']} != {stage}: {m}")
+
+
+def upload(client, body=None):
+    r = client.put("/meals", content=make_zip() if body is None else body)
+    assert r.status_code == 200, r.text
+    return r.json()["meal_id"]
+
+
+def test_upload_to_done(client):
+    mid = upload(client)
+    m = wait(client, mid, "done")
+    assert m["error"] is None and m["job_id"]
+    assert len(m["result"]["items"]) == 2
+    assert client.get(f"/meals/{mid}/overlay.png").headers["content-type"] == "image/png"
+    assert client.get(f"/meals/{mid}/thumb.jpg").headers["content-type"] == "image/jpeg"
+    row = client.get("/meals").json()[0]
+    assert row["id"] == mid and row["totals"]["kcal"] == 222.0 and row["thumb_url"].endswith("thumb.jpg")
+
+
+@pytest.mark.parametrize("body,why", [
+    (b"not a zip", "zip"),
+    (make_zip(meta=False), "meta.json"),
+    (make_zip(frames=3, saved=5), "5"),
+    (make_zip(extra=["20261101_120000_scan/../../evil.txt"]), "unsafe"),
+    (make_zip(extra=["/abs.txt"]), "unsafe"),
+])
+def test_bad_upload_rejected(client, tmp_path, body, why):
+    r = client.put("/meals", content=body)
+    assert r.status_code == 400 and why in r.json()["detail"]
+    assert client.get("/meals").json() == []
+    assert not any((tmp_path / "scans").iterdir())
+    assert not (tmp_path.parent / "evil.txt").exists()
+
+
+def test_cluster_drop_then_retry(client, runner):
+    runner.down = True
+    mid = upload(client)
+    m = wait(client, mid, "failed")
+    assert "ssh bouchet" in m["error"] and "Retry" in m["error"]
+    runner.down = False
+    assert client.post(f"/meals/{mid}/retry").status_code == 200
+    wait(client, mid, "done")
+
+
+def test_pipeline_failure_is_failed_stage(make_client, tmp_path):
+    bad = tmp_path / "bad"
+    bad.mkdir()
+    r = json.loads((CANNED / "result.json").read_text())
+    r.update(status="naming_failed", warnings=["the namer is down"])
+    (bad / "result.json").write_text(json.dumps(r))
+    (bad / "overlay.png").write_bytes((CANNED / "overlay.png").read_bytes())
+    c = make_client(FakeRunner(canned=bad))
+    m = wait(c, upload(c), "failed")
+    assert "the namer is down" in m["error"]
+
+
+def test_restart_resumes_polling(make_client, runner, tmp_path):
+    c1 = make_client(FakeRunner(canned=CANNED))
+    mid = upload(c1)
+    wait(c1, mid, "done")
+    c1.app.state.stop()
+    db = sqlite3.connect(tmp_path / "foodscan.db")
+    db.execute("update meals set stage='running', job_id='cluster-77' where id=?", (mid,))
+    db.commit()
+    db.close()
+    c2 = make_client(runner)
+    wait(c2, mid, "done")
+    assert runner.submitted == []
+    assert c2.get(f"/meals/{mid}").json()["job_id"] == "cluster-77"
+
+
+def test_patch_rename_and_delete(client):
+    mid = upload(client)
+    before = wait(client, mid, "done")["result"]
+    r = client.patch(f"/meals/{mid}/items", json={"renames": {"2": "rice"}, "deletes": [1]})
+    assert r.status_code == 200
+    after = client.get(f"/meals/{mid}").json()
+    assert [i["id"] for i in after["result"]["items"]] == [2]
+    assert after["result"]["items"][0]["name"] == "rice"
+    assert after["result"]["totals"] != before["totals"]
+    assert after["original_result"] == before          # original VLM result kept
+    client.patch(f"/meals/{mid}/items", json={"renames": {}, "deletes": []})
+    assert client.get(f"/meals/{mid}").json()["original_result"] == before   # still the first one
+
+
+def test_dashboard_daily_totals(client, runner, tmp_path):
+    a, b = upload(client), upload(client)
+    runner.down = False
+    wait(client, a, "done"); wait(client, b, "done")
+    runner.down = True
+    c = upload(client)
+    wait(client, c, "failed")
+    d = client.get("/dashboard?days=7").json()
+    assert len(d) == 1 and d[0]["meals"] == 2 and d[0]["kcal"] == 444.0
+    assert set(d[0]) == {"date", "kcal", "protein_g", "carb_g", "fat_g", "meals"}
+
+
+def test_delete(client, tmp_path):
+    mid = upload(client)
+    wait(client, mid, "done")
+    assert client.delete(f"/meals/{mid}").status_code == 200
+    assert client.get(f"/meals/{mid}").status_code == 404
+    assert client.get("/meals").json() == []
+
+
+def test_health_reports_bouchet(client, runner):
+    assert client.get("/health").json()["bouchet"] is True
+    runner.down = True
+    h = client.get("/health").json()
+    assert h["ok"] is True and h["bouchet"] is False and "ssh bouchet" in h["detail"]
