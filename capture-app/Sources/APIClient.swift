@@ -33,7 +33,7 @@ struct MealResult: Codable {
 /// One meal as returned by GET /meals and GET /meals/{id} (`result` only on the latter).
 struct Meal: Codable, Identifiable {
     var id: String
-    var created: Double?
+    var created: String?
     var stage: String
     var error: String?
     var job_id: String?
@@ -41,6 +41,16 @@ struct Meal: Codable, Identifiable {
     var thumb_url: String?
     var result: MealResult?
     var isTerminal: Bool { stage == "done" || stage == "failed" }
+}
+
+/// One row of GET /dashboard (per day; date is yyyy-MM-dd).
+struct DayTotals: Codable {
+    var date: String
+    var kcal: Double?
+    var protein_g: Double?
+    var carb_g: Double?
+    var fat_g: Double?
+    var meals: Int?
 }
 
 struct Health: Codable { var ok: Bool; var bouchet: Bool; var detail: String? }
@@ -95,6 +105,7 @@ enum APIClient {
 
     static func health() async throws -> Health { try await get("/health") }
     static func meal(_ id: String) async throws -> Meal { try await get("/meals/\(id)") }
+    static func dashboard(days: Int = 7) async throws -> [DayTotals] { try await get("/dashboard?days=\(days)") }
     static func meals() async throws -> [Meal] { try await get("/meals") }
     static func delete(_ id: String) async throws { _ = try await send("DELETE", "/meals/\(id)") }
     static func retry(_ id: String) async throws { _ = try await send("POST", "/meals/\(id)/retry") }

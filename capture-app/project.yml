@@ -32,8 +32,8 @@ targets:
         UIRequiredDeviceCapabilities: [arkit]
         # Expose Documents/ in the Files app and via Finder so scans can be
         # copied off the device without a share sheet.
-        # Plain http:// to the laptop server on the local network.
         NSLocalNetworkUsageDescription: FoodScan uploads scans to the laptop server on your local network.
+        # Plain http:// to the laptop server on the local network.
         NSAppTransportSecurity:
           NSAllowsLocalNetworking: true
         UIFileSharingEnabled: true
