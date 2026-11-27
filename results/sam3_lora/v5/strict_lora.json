@@ -1,0 +1,125 @@
+{
+ "bootstrap": {
+  "seed": 0,
+  "n_boot": 10000
+ },
+ "expected_scenes": 150,
+ "stock": {
+  "meta": {
+   "git_commit": "9df159bbcd7beca9d1863621fa0e616cf17b2b78",
+   "numerics": {
+    "autocast": "fp16 (Sam3ImageBackend.set_image/detect)",
+    "backbone": "half",
+    "matmul_precision": "high",
+    "tf32_after_sam3_import": {
+     "cudnn": true,
+     "matmul": true
+    },
+    "tf32_cudnn": true,
+    "tf32_matmul": true,
+    "torch": "2.14.1+cu130"
+   },
+   "weights_sha256": "9999e2341ceef5e136daa386eecb55cb414446a00ac2b55eb2dfd2f7c3cf8c9e",
+   "pipeline_version": "1fa2b2b4901b4d5e516f3cd3828a162b15b5a6ab2f18a9d1fc20d5dbd60d21bc",
+   "mask_source": "sam3",
+   "adapter_sha256": null,
+   "arm": "stock"
+  },
+  "scenes": 150,
+  "n_gt": 509,
+  "n_gt_scored": 509,
+  "errors": 0,
+  "missed_pct": 9.233791748526523,
+  "merged_share_pct": 16.69941060903733,
+  "dish_total_median_ape": [
+   10.990011576682956,
+   8.69015653705944,
+   15.081800077354796
+  ],
+  "strict": [
+   33.55430394743151,
+   27.82339450940352,
+   41.16797912151745
+  ],
+  "strict_pred": [
+   28.42384609303828,
+   23.945328982578484,
+   34.05763533893926
+  ],
+  "prop": [
+   27.832339829836517,
+   23.286006851168562,
+   32.825091232981585
+  ],
+  "group": [
+   27.82786716962002,
+   23.512549079768696,
+   32.92665405569461
+  ]
+ },
+ "lora": {
+  "meta": {
+   "git_commit": "9df159bbcd7beca9d1863621fa0e616cf17b2b78",
+   "numerics": {
+    "autocast": "fp16 (Sam3ImageBackend.set_image/detect)",
+    "backbone": "half",
+    "matmul_precision": "high",
+    "tf32_after_sam3_import": {
+     "cudnn": true,
+     "matmul": true
+    },
+    "tf32_cudnn": true,
+    "tf32_matmul": true,
+    "torch": "2.14.1+cu130"
+   },
+   "weights_sha256": "9999e2341ceef5e136daa386eecb55cb414446a00ac2b55eb2dfd2f7c3cf8c9e",
+   "pipeline_version": "1fa2b2b4901b4d5e516f3cd3828a162b15b5a6ab2f18a9d1fc20d5dbd60d21bc",
+   "mask_source": "sam3_lora",
+   "adapter_sha256": "aa54f267c0482b5acae3deb5fc7a08d90ae7de9751e518be288981ccca5abb3f",
+   "arm": "lora"
+  },
+  "scenes": 150,
+  "n_gt": 509,
+  "n_gt_scored": 509,
+  "errors": 0,
+  "missed_pct": 4.715127701375246,
+  "merged_share_pct": 8.644400785854616,
+  "dish_total_median_ape": [
+   10.677533655871773,
+   8.941139995566116,
+   14.664604723349544
+  ],
+  "strict": [
+   36.092136856223824,
+   28.702612656187675,
+   41.76841379825644
+  ],
+  "strict_pred": [
+   32.65780550048357,
+   26.41131747871514,
+   39.003753174746905
+  ],
+  "prop": [
+   31.45937222418723,
+   25.481245316484436,
+   38.43144216449228
+  ],
+  "group": [
+   31.39558418460936,
+   25.428494991514086,
+   38.2536996210862
+  ]
+ },
+ "paired_strict_lora_minus_stock": [
+  2.5378329087923177,
+  -2.951366240350285,
+  5.795134805196911
+ ],
+ "paired_group_lora_minus_stock": [
+  3.7266775461354484,
+  -1.0584449369893,
+  8.007609918514982
+ ],
+ "paired_items": 509,
+ "merged_share_delta_pp": -8.055009823182713
+}

@@ -1,0 +1,60 @@
+{
+ "bootstrap": {
+  "seed": 0,
+  "n_boot": 10000
+ },
+ "expected_scenes": 150,
+ "stock": {
+  "meta": {
+   "git_commit": "9df159bbcd7beca9d1863621fa0e616cf17b2b78",
+   "numerics": {
+    "autocast": "fp16 (Sam3ImageBackend.set_image/detect)",
+    "backbone": "half",
+    "matmul_precision": "high",
+    "tf32_after_sam3_import": {
+     "cudnn": true,
+     "matmul": true
+    },
+    "tf32_cudnn": true,
+    "tf32_matmul": true,
+    "torch": "2.14.1+cu130"
+   },
+   "weights_sha256": "9999e2341ceef5e136daa386eecb55cb414446a00ac2b55eb2dfd2f7c3cf8c9e",
+   "pipeline_version": "1fa2b2b4901b4d5e516f3cd3828a162b15b5a6ab2f18a9d1fc20d5dbd60d21bc",
+   "mask_source": "sam3",
+   "adapter_sha256": null,
+   "arm": "stock"
+  },
+  "scenes": 150,
+  "n_gt": 509,
+  "n_gt_scored": 509,
+  "errors": 0,
+  "missed_pct": 9.233791748526523,
+  "merged_share_pct": 16.69941060903733,
+  "dish_total_median_ape": [
+   10.990011576682956,
+   8.69015653705944,
+   15.081800077354796
+  ],
+  "strict": [
+   33.55430394743151,
+   27.82339450940352,
+   41.16797912151745
+  ],
+  "strict_pred": [
+   28.42384609303828,
+   23.945328982578484,
+   34.05763533893926
+  ],
+  "prop": [
+   27.832339829836517,
+   23.286006851168562,
+   32.825091232981585
+  ],
+  "group": [
+   27.82786716962002,
+   23.512549079768696,
+   32.92665405569461
+  ]
+ }
+}
