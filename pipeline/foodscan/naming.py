@@ -288,6 +288,14 @@ def vote_items(answers: Sequence[list[dict]], min_frac: float = 0.5) -> list[dic
     return [{**first[k], "votes": count[k] / len(answers)} for k in keep]
 
 
+class NamingFailed(RuntimeError):
+    """The VLM gave no specific food name (or could not be reached); the main path stops before SAM 3."""
+
+
+def specific_names(names) -> list[str]:
+    return [n for n in names if n and n not in GENERIC]
+
+
 def name_scan(frames: Sequence[np.ndarray], backend: str = "openai", model: str | None = None, retries: int = 2,
               vote: bool = False, constrain: bool = False, empty_retry: bool = True) -> list[dict]:
     """Specific item names for a scan: 'specific' prompt over all views (one multi-view answer), then, while any

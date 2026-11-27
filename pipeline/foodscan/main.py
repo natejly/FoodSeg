@@ -116,7 +116,7 @@ def _meal_warnings(result: dict, items: list[dict]) -> list[str]:
 
 
 def recompute(result: dict, renames: dict[int, str], deletes: set[int]) -> dict:
-    """New result after the user renames or deletes items: mass and nutrition rerun from the stored volume; geometry and masks are not
+    """New result after the user renames or deletes items: mass and nutrition rerun from the stored volume (mass_volume_ml, the same volume the pipeline fed to the mass rule); geometry and masks are not
     recomputed (renaming does not fix a merged or split mask). A rename that changes the food kind adds KIND_WARNING."""
     out = copy.deepcopy(result)
     items = [it for it in out["items"] if it["id"] not in deletes]
@@ -125,6 +125,7 @@ def recompute(result: dict, renames: dict[int, str], deletes: set[int]) -> dict:
         if new is None or new == it["name"]:
             continue
         old_kind = it.get("kind")
+        it.setdefault("vlm_name", it["name"])
         it["name"], it["name_source"] = new, "user"
         _price(it)
         if old_kind != it["kind"] and KIND_WARNING not in it["warnings"]:
@@ -237,6 +238,7 @@ def run(scan_dir: Path, out_dir: Path, *, names: list[str] | None = None, masks_
     out_dir.mkdir(parents=True, exist_ok=True)
     t0 = time.time()
     meta = json.loads((scan_dir / "meta.json").read_text())
+    naming_err = None
     capture_mode = "truedepth" if meta.get("depthSource") == "truedepth" else "lidar"
     oracle = bool(names) or masks_dir is not None
     from . import run_meal                      # lazy: pulls in open3d; the GPU stages import torch / sam3 themselves
@@ -248,16 +250,19 @@ def run(scan_dir: Path, out_dir: Path, *, names: list[str] | None = None, masks_
         src = "vlm"                             # oracle names stand in for the VLM's
     else:
         masks_dir = out_dir / "masks"
-        res = run_meal.run(scan_dir, masks_dir=masks_dir, segment=True, vlm_names=True, seg_mode=SETTINGS["seg_mode"],
-                           linker=SETTINGS["linker"], **kw)
+        from .naming import NamingFailed
+        try:
+            res = run_meal.run(scan_dir, masks_dir=masks_dir, segment=True, vlm_names=True, require_names=True,
+                               seg_mode=SETTINGS["seg_mode"], linker=SETTINGS["linker"], **kw)
+        except NamingFailed as e:      # raised before SAM 3 runs; a result is still written, loudly
+            res, naming_err = {"status": "naming_failed", "items": []}, str(e)
         src = "vlm"
     t1 = time.time()
     warnings = [TRUEDEPTH_WARNING] if capture_mode == "truedepth" else []
     base = res["status"]
-    from .naming import GENERIC
-    if not oracle and not [n for n in res.get("prompt_names", []) if n and n not in GENERIC and n != "food"]:
-        base, items = "naming_failed", []
-        warnings.append("naming failed: the VLM gave no specific food names (is the vLLM server up?)")
+    if naming_err:
+        items = []
+        warnings.append(f"naming failed: {naming_err} (is the vLLM server up?)")
     else:
         ids = []
         try:

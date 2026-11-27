@@ -112,7 +112,7 @@ def _run(scan_dir: Path, container: Path | None = None, masks_dir: Path | None =
         crop_radius: float = 0.003, min_label_faces: int = 50, min_item_points: int = 50,
         mass_rule: str = "envelope", weighting: str | None = None,
         segment: bool = False, seg_mode: str = "image", linker: str = "covote",
-        boundary_refine: bool = False, vlm_names: bool = False,
+        boundary_refine: bool = False, vlm_names: bool = False, require_names: bool = False,
         relax_sam: bool = False, volume: str = "auto",
         carve_margin_k: float | None = None, carve_margin_floor_mm: float | None = None,
         carve_margin_mm: float | None = None, pose_correct: bool = False,
@@ -241,8 +241,18 @@ def _run(scan_dir: Path, container: Path | None = None, masks_dir: Path | None =
 
     if vlm_names and not names:    # specific VLM names (OPENAI_BASE_URL vLLM server) become the SAM 3 prompts: tight crops around
         from .naming import food_crops, name_scan, pick_frames   # the 3D food footprint (the food is ~6 % of a frame), majority over views
-        names = [i["name"] for i in name_scan(food_crops(pick_frames(scan, 3), points_above_plane(pts, plane, min_height=0.01)), vote=True)]
+        try:
+            names = [i["name"] for i in name_scan(food_crops(pick_frames(scan, 3), points_above_plane(pts, plane, min_height=0.01)), vote=True)]
+        except Exception as e:     # vLLM down: openai / httpx connection and API errors
+            if not require_names:
+                raise
+            from .naming import NamingFailed
+            raise NamingFailed(f"VLM naming failed: {type(e).__name__}: {e}") from e
         print("VLM names:", names)
+        if require_names:          # stop before SAM 3 prompts "food" and runs the whole pipeline on nothing
+            from .naming import NamingFailed, specific_names
+            if not specific_names(names):
+                raise NamingFailed(f"the VLM gave no specific food names ({names})")
 
     vertex_labels = None      # set once labels exist; None -> bbox crop (no labels available)
 

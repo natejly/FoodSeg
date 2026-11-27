@@ -217,3 +217,35 @@ def test_settings_match_best_results():
 def test_no_torch_import_at_module_import():
     code = "import sys; import foodscan.main; assert 'torch' not in sys.modules and 'sam3' not in sys.modules"
     subprocess.run([sys.executable, "-c", code], check=True, cwd=HERE.parent)
+
+
+@pytest.fixture
+def no_sam(monkeypatch):
+    """Naming is monkeypatched by each test; SAM 3 must never be reached."""
+    from foodscan import segment
+    calls = []
+    monkeypatch.setattr(segment, "segment_scan", lambda *a, **k: calls.append(1) or (_ for _ in ()).throw(AssertionError("SAM 3 called")))
+    return calls
+
+
+def _check_naming_failed(res, out, calls):
+    assert res["status"] == "naming_failed" and res["items"] == [] and res["warnings"] and res["totals"]["kcal"] is None
+    assert any("naming failed" in w for w in res["warnings"]) and not calls
+    assert json.loads((out / "result.json").read_text()) == res and (out / "overlay.png").exists()
+
+
+def test_naming_connection_error_is_naming_failed(tmp_path, monkeypatch, no_sam):
+    from foodscan import naming
+    scan, _ = _lidar_scan(tmp_path, frames=8)
+
+    def boom(*a, **k):
+        raise ConnectionError("Connection refused")       # stands in for openai.APIConnectionError
+    monkeypatch.setattr(naming, "name_scan", boom)
+    _check_naming_failed(fm.run(scan, tmp_path / "out"), tmp_path / "out", no_sam)
+
+
+def test_generic_names_is_naming_failed(tmp_path, monkeypatch, no_sam):
+    from foodscan import naming
+    scan, _ = _lidar_scan(tmp_path, frames=8)
+    monkeypatch.setattr(naming, "name_scan", lambda *a, **k: [{"name": "food"}])
+    _check_naming_failed(fm.run(scan, tmp_path / "out"), tmp_path / "out", no_sam)
