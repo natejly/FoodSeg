@@ -103,3 +103,15 @@ Supersedes the "Mode the main path uses" and "Checkpoint behind it" rows of sect
    - sam3 package: `sam3==0.1.4`, regular (non-editable) install in `$PROJ/envs/thesis/lib/python3.12/site-packages/sam3`, no `direct_url.json`, so NO git commit can be recovered. Substitute fingerprints: sha256 of `sam3-0.1.4.dist-info/RECORD` = `60cf0976d5af3d470bcdc4a33152a66b10fe0f56966135daeb7b2ec3a7feb87d`; sha256 over the sorted per-file sha256 list of the 140 `sam3/**/*.py` files = `76b45139f0792ed6ee734ec813987c0e533241742bdb8066f18cc57de87bff9a` (`find sam3 -name '*.py' -print0 | sort -z | xargs -0 sha256sum | sha256sum`, run from site-packages).
    - Requirement: the Task 3 baseline amendment MUST record the weight sha256, the package version and both package fingerprints again, measured in the job environment, and they MUST match the values above. Any mismatch BLOCKS the run until the controller rules on it.
 3. Caveat: val is only scene-disjoint from train (section 2), not asset-disjoint, so early stopping on val may favour memorised assets. This is one more reason the decision rests on v5 only.
+
+## Amendment 3 (2026-11-26): eval-vs-train name-string overlap (closes the open part of section 12)
+
+Computed on Bouchet from `gt/masks/instances.json` of every split scene (`pipeline/eval/sam3_lora/name_overlap.py`, items = instance ids < 252, string = `segment.simplify(name, False)` as sent to SAM 3; the per-scene 12-prompt cap is not applied, so train strings are an upper bound of what is trained on). Train: 589 scenes, 85 distinct prompt strings (86 raw names).
+
+| eval split | scenes | distinct prompt strings | also in train | items whose string is in train |
+|---|---|---|---|---|
+| test (v5 held-out) | 150 | 37 | 3 (`chicken-leg`, `meatloaf`, `salad-beef-strip`) | 15.5% of 509 |
+| dev | 174 | 86 | 82 | 97.3% of 556 |
+| val | 57 | 49 | 46 | 87.5% of 168 |
+
+Reading: on v5 (the deciding set) 34 of 37 name strings are never trained on, so the v5 name-prompt result tests transfer to unseen names. The dev set is the opposite (97% of items carry a trained name), another reason dev numbers never decide. Dev item count here is 556 instances vs 552 items in section 2 (instance ids vs gt items; difference not investigated, no effect on the decision). The training prompts include the `segment.py:92` truncation (e.g. "of wheat" from "cream of wheat") because they come from the same function as inference; both arms see the same strings.
