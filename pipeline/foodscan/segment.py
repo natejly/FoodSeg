@@ -734,8 +734,9 @@ class Sam3ImageBackend:
         from sam3.model.sam3_image_processor import Sam3Processor
         from sam3.model_builder import build_sam3_image_model
         model = build_sam3_image_model(device="cpu")
+        self.lora_modules = 0            # modules actually merged: what the benchmark records as the source of the masks
         if lora_ckpt is not None:        # None = stock SAM 3, nothing below changes (tests/test_sam3_lora_convert.py)
-            load_adapter(model, lora_ckpt)
+            self.lora_modules = load_adapter(model, lora_ckpt)
         model.backbone.half()
         self.proc = Sam3Processor(model.to(device), device=device, confidence_threshold=min_thresh)
         self.cap = cap

@@ -99,7 +99,9 @@ def main(argv=None) -> None:
                 inner = segment.Sam3ImageBackend(min_thresh=a.min_thresh, cap=60, lora_ckpt=a.adapter)
                 backend = GenericBackend(inner)
                 import sam3
-                meta = {"mask_source": "sam3" if a.arm == "stock" else "sam3_lora", "arm": a.arm, "git_commit": git_commit(),
+                if (inner.lora_modules > 0) != (a.arm == "lora"):      # mask_source comes from what was loaded, --arm must agree
+                    raise SystemExit(f"--arm {a.arm} but the backend merged {inner.lora_modules} adapter modules")
+                meta = {"mask_source": "sam3_lora" if inner.lora_modules > 0 else "sam3", "lora_modules": inner.lora_modules, "arm": a.arm, "git_commit": git_commit(),
                         "numerics": set_numerics(), "generic_prompt": GENERIC, "sam3_version": getattr(sam3, "__version__", "unknown"),
                         "adapter": str(a.adapter) if a.adapter else None, "adapter_sha256": sha256(a.adapter) if a.adapter else None,
                         "weights_sha256": os.environ.get("SAM3_WEIGHTS_SHA256")}

@@ -1,37 +1,84 @@
 """Strict benchmark scoring of one or two arms (spec "Evaluation (pre-registered)"), from eval.samlift_run outputs + eval.samlift_freed overlap files.
 
-    python -m eval.sam3_lora.score --runs ROOT --ov OVROOT --sets dev... --arm stock [--vs lora] --out FILE.json
+    python -m eval.sam3_lora.score --runs ROOT --ov OVROOT --list SPLIT.txt --sets s1,s2.. --arm stock [--vs lora] [--freeze FREEZE.json] --out FILE.json
 
-Every row must carry mask_source in {sam3, sam3_lora} (eval.honest_metric.check_mask_source, require_source=True): a row without it, or with gt/oracle, aborts the scoring.
-Per arm: strict median APE with scene-clustered bootstrap CI (10,000 resamples, seed 0), group-sum, old proportional metric, % GT missed, merge share (scored GT items inside a kept item that owns >= 2),
-dish-total median APE.  With --vs: paired per-GT-item difference (--vs minus --arm) with the same bootstrap (eval.synthstack_report.boot).  Also records commits / numerics found in the rows.
+Benchmark mode (always on here; legacy callers use eval.samlift_report / eval.samprompt_strict_paired directly) aborts with ValueError on:
+ * a row whose mask_source is not sam3 / sam3_lora (eval.honest_metric.check_mask_source, require_source=True);
+ * a scene of --list whose run file is missing, errored or lacks gt_match, or a run file that is not in --list (the loaded scene set must equal the split list);
+ * a scene without an overlap file (--ov is mandatory);
+ * two arms that differ in scene set, scored-GT-item set, git commit, numerics (TF32 / fp16), weights sha256 or pipeline version, or rows of one arm that mix any of those;
+ * paired_items != number of scored GT items;
+ * a set in eval.samlift_report.RESERVED (v5h, ...) without a valid freeze marker (eval.sam3_lora.freeze) matching the arm's commit and adapter sha256.
+Per arm: strict median APE with scene-clustered bootstrap CI, group-sum, old proportional metric, % GT missed, merge share, dish-total median APE, error count.
+With --vs: paired per-GT-item difference (--vs minus --arm). The bootstrap seed and resamples are written to the JSON.
 """
 from __future__ import annotations
 
 import argparse
 import json
-from collections import Counter
 from pathlib import Path
 
 import numpy as np
 
 from eval.honest_metric import ape, boot_median, metrics, scene_rows
-from eval.samlift_report import check_sets, gt_rows, load
+from eval.samlift_report import RESERVED, check_sets, gt_rows
 from eval.samprompt_strict_paired import per_item
-from eval.synthstack_report import boot
+from eval.sam3_lora.freeze import check_freeze
+from eval.synthstack_report import N_BOOT, boot
+
+SEED = 0
+META_KEYS = ("git_commit", "numerics", "weights_sha256", "pipeline_version", "mask_source")
+
+
+def expected_scenes(list_file: Path, sets: list[str]) -> set[str]:
+    out = {f"{ln.split(chr(9))[0]}:{Path(ln.split(chr(9))[1]).name}" for ln in Path(list_file).read_text().splitlines() if ln.strip()}
+    bad = {s for s in out if s.split(":")[0] not in sets}
+    if bad:
+        raise ValueError(f"--list has scenes outside --sets: {sorted(bad)[:3]}")
+    return out
+
+
+def load_strict(root: Path, variant: str, sets: list[str], expected: set[str]) -> tuple[dict, int]:
+    """Every expected scene must have a clean run file and no other run file may exist. -> ({scene: json}, error count)."""
+    out, errs, extra = {}, [], []
+    for s in sets:
+        for f in sorted((Path(root) / variant / s).glob("*.json")):
+            key = f"{s}:{f.stem}"
+            j = json.loads(f.read_text())
+            if key not in expected:
+                extra.append(key)
+            elif "error" in j or not j.get("gt_match"):
+                errs.append(key)
+            else:
+                out[key] = j
+    missing = sorted(expected - set(out) - set(errs))
+    if errs or missing or extra:
+        raise ValueError(f"arm {variant!r}: {len(errs)} errored / no gt_match scenes {errs[:3]}, {len(missing)} scenes missing {missing[:3]}, {len(extra)} not in the split list {extra[:3]}")
+    return out, 0
+
+
+def arm_meta(runs: dict, variant: str) -> dict:
+    vals = {k: {json.dumps(j.get(k), sort_keys=True) for j in runs.values()} for k in META_KEYS + ("adapter_sha256", "arm")}
+    for k, v in vals.items():
+        if len(v) != 1:
+            raise ValueError(f"arm {variant!r}: rows mix {k}: {sorted(v)[:3]}")
+    return {k: json.loads(next(iter(v))) for k, v in vals.items()}
+
+
+def ov_for(ovroot: Path, v: str, scn: str) -> dict:
+    s_, f_ = scn.split(":", 1)
+    p = ovroot / v / s_ / f"{f_}.json"
+    if not p.exists():
+        raise ValueError(f"overlap file missing for {scn} ({p}); run eval.samlift_freed overlap --strict first")
+    return {tuple(map(int, k.split(","))): n for k, n in json.loads(p.read_text())["cnt"].items()}
 
 
 def arm_summary(runs: dict, ovroot: Path, v: str) -> dict:
     rows, grows, tot, merged_n, n_gt = [], [], [], 0, 0
-    meta = Counter()
     for scn, j in runs.items():
-        s_, f_ = scn.split(":", 1)
-        p = ovroot / v / s_ / f"{f_}.json"
-        ov = {tuple(map(int, k.split(","))): n for k, n in json.loads(p.read_text())["cnt"].items()} if p.exists() else None
-        r_, g_ = scene_rows(j, scn, ov=ov, require_source=True)
+        r_, g_ = scene_rows(j, scn, ov=ov_for(ovroot, v, scn), require_source=True)
         rows += r_
         grows += g_
-        meta[json.dumps({k: j.get(k) for k in ("mask_source", "git_commit", "arm", "pipeline_version")} | {"tf32": (j.get("numerics") or {}).get("tf32_matmul")}, sort_keys=True)] += 1
         gr = gt_rows(j, scn)
         n_gt += len(gr)
         merged_n += sum(g["status"] == "merged" for g in gr)
@@ -39,42 +86,60 @@ def arm_summary(runs: dict, ovroot: Path, v: str) -> dict:
         if st:
             tot.append((scn, float(ape(sum(float(i.get("volume_ml") or 0) for i in j["items"]), st))))
     m = metrics(rows, grows)
-    out = {"scenes": len(runs), "n_gt": len(rows), "meta": dict(meta),
+    out = {"scenes": len(runs), "n_gt": len(rows), "n_gt_scored": n_gt, "errors": 0,
            "missed_pct": 100.0 * sum(r["missed"] for r in rows) / len(rows), "merged_share_pct": 100.0 * merged_n / n_gt,
-           "dish_total_median_ape": [float(np.median([t for _, t in tot])), *boot_median(np.array([t for _, t in tot]), np.array([s for s, _ in tot], object))[1:]]}
+           "dish_total_median_ape": [float(np.median([t for _, t in tot])), *boot_median(np.array([t for _, t in tot]), np.array([s for s, _ in tot], object), N_BOOT, SEED)[1:]]}
     for k in ("strict", "strict_pred", "prop", "group"):
-        out[k] = list(boot_median(*m[k]))
+        out[k] = list(boot_median(*m[k], N_BOOT, SEED))
+    if len(rows) != n_gt:
+        raise ValueError(f"arm {v!r}: {len(rows)} strict rows != {n_gt} scored GT items")
     return out
+
+
+def score(runs: Path, ov: Path, list_file: Path, sets: list[str], arm: str, vs: str | None = None, freeze: Path | None = None) -> dict:
+    exp = expected_scenes(list_file, sets)
+    arms = [arm] + ([vs] if vs else [])
+    loaded, res = {}, {"bootstrap": {"seed": SEED, "n_boot": N_BOOT}, "expected_scenes": len(exp)}
+    for v in arms:
+        loaded[v], _ = load_strict(runs, v, sets, exp)
+        meta = arm_meta(loaded[v], v)
+        res[v] = {"meta": meta, **arm_summary(loaded[v], ov, v)}
+        if set(sets) & RESERVED:
+            check_freeze(freeze, meta["git_commit"], meta["adapter_sha256"])
+    check_sets(sets, bool(set(sets) & RESERVED))       # reached only with a valid marker for every arm
+    if vs:
+        for k in ("git_commit", "numerics", "weights_sha256", "pipeline_version"):
+            if res[arm]["meta"][k] != res[vs]["meta"][k]:
+                raise ValueError(f"arms differ in {k}: {res[arm]['meta'][k]!r} vs {res[vs]['meta'][k]!r}")
+        d = {v: per_item(loaded[v], ov, v, require_source=True, require_ov=True) for v in arms}
+        if set(d[arm]) != set(d[vs]):
+            raise ValueError(f"arms score different GT items: {len(set(d[arm]) ^ set(d[vs]))} differ")
+        keys = sorted(d[arm])
+        if len(keys) != res[arm]["n_gt_scored"] or len(keys) != res[vs]["n_gt_scored"]:
+            raise ValueError(f"paired_items {len(keys)} != scored GT items {res[arm]['n_gt_scored']} / {res[vs]['n_gt_scored']}")
+        sc = np.array([k[0] for k in keys], object)
+        for c, name in ((0, "strict"), (1, "group")):
+            x = np.array([d[vs][k][c] for k in keys], float)
+            y = np.array([d[arm][k][c] for k in keys], float)
+            dd, ci = boot(sc, x, y, N_BOOT, SEED)
+            res[f"paired_{name}_{vs}_minus_{arm}"] = [dd, float(ci[0]), float(ci[1])]
+        res["paired_items"] = len(keys)
+        res["merged_share_delta_pp"] = res[vs]["merged_share_pct"] - res[arm]["merged_share_pct"]
+    return res
 
 
 def main(argv=None) -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--runs", type=Path, required=True)
     ap.add_argument("--ov", type=Path, required=True)
+    ap.add_argument("--list", type=Path, required=True)
     ap.add_argument("--sets", required=True)
     ap.add_argument("--arm", required=True)
     ap.add_argument("--vs", default=None, help="second arm, reported as (vs - arm)")
+    ap.add_argument("--freeze", type=Path, default=None, help="FREEZE.json, required for v5h")
     ap.add_argument("--out", type=Path, required=True)
-    ap.add_argument("--look", action="store_true", help="allow reserved held-out sets (v5 final run only)")
     a = ap.parse_args(argv)
-    sets = a.sets.split(",")
-    check_sets(sets, a.look)
-    res = {}
-    arms = [a.arm] + ([a.vs] if a.vs else [])
-    loaded = {v: load(a.runs, v, sets) for v in arms}
-    for v in arms:
-        res[v] = arm_summary(loaded[v], a.ov, v)
-    if a.vs:
-        d = {v: per_item(loaded[v], a.ov, v, require_source=True) for v in arms}
-        keys = sorted(set(d[arms[0]]) & set(d[arms[1]]))
-        sc = np.array([k[0] for k in keys], object)
-        for c, name in ((0, "strict"), (1, "group")):
-            x = np.array([d[a.vs][k][c] for k in keys], float)
-            y = np.array([d[a.arm][k][c] for k in keys], float)
-            dd, ci = boot(sc, x, y)
-            res[f"paired_{name}_{a.vs}_minus_{a.arm}"] = [dd, float(ci[0]), float(ci[1])]
-        res["paired_items"] = len(keys)
-        res["merged_share_delta_pp"] = res[a.vs]["merged_share_pct"] - res[a.arm]["merged_share_pct"]
+    res = score(a.runs, a.ov, a.list, a.sets.split(","), a.arm, a.vs, a.freeze)
     a.out.write_text(json.dumps(res, indent=1))
     print(json.dumps(res, indent=1))
 

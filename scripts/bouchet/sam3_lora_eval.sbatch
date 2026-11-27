@@ -8,6 +8,7 @@
 #SBATCH --time=03:00:00
 #SBATCH --output=/nfs/roberts/project/cpsc4900/cpsc4900_njl36/sam3_lora/logs/%x-%A_%a.out
 # SAM 3 LoRA benchmark harness, one script for both arms and both sets (PREREG sections 3-6, Amendments 2 and 4).
+#   v5 (the held-out test set, reserved, one run after freeze) additionally needs FREEZE_MARKER=<FREEZE.json: {"commit","adapter_sha256"}> that matches this code COMMIT (and ADAPTER for lora), else the job aborts (PREREG Amendment 5).
 #   ARM=stock|lora   SET=dev|v5   STAGE=prov|dump|run|score   [ADAPTER=<adapter.pt> for lora]  [DEADLINE=<min>]  [LIMIT=<n scenes, run stage smoke>]
 #   dump  (GPU, work-stealing array):  sbatch --array=0-3 --export=ALL,ARM=stock,SET=dev,STAGE=dump scripts/bouchet/sam3_lora_eval.sbatch
 #   prov  (CPU):   sbatch -p day --gpus=0 --time=00:30:00 --export=ALL,ARM=stock,SET=dev,STAGE=prov ...
@@ -18,7 +19,8 @@ set -euo pipefail
 ARM=${ARM:?}; SET=${SET:?}; STAGE=${STAGE:?}
 PROJ=/nfs/roberts/project/cpsc4900/cpsc4900_njl36; W=$PROJ/sam3_lora; CODE=$W/code
 S=/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/sam3_lora/$ARM/$SET
-case $SET in dev) LIST=$W/splits/dev.txt; SETS=gtrain,gval,v3train,v3val; LOOK="";; v5) LIST=$W/splits/test.txt; SETS=$(cut -f1 $LIST | sort -u | paste -sd,); LOOK="--look";; *) echo bad SET; exit 2;; esac
+# LOOK (reserved v5h) is set further down, only after the freeze marker validates
+case $SET in dev) LIST=$W/splits/dev.txt; SETS=gtrain,gval,v3train,v3val; LOOK="";; v5) LIST=$W/splits/test.txt; SETS=$(cut -f1 $LIST | sort -u | paste -sd,); LOOK="";; *) echo bad SET; exit 2;; esac
 export HF_HOME=$PROJ/checkpoints/hf_cache HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1
 module load miniconda CUDA/12.8.0; source activate $PROJ/envs/thesis
 export OMP_NUM_THREADS=2 MKL_NUM_THREADS=2 OPENBLAS_NUM_THREADS=2
@@ -46,13 +48,20 @@ if [ "$STAGE" = prov ] || [ "$STAGE" = dump ]; then
 fi
 export SAM3_WEIGHTS_SHA256=$W_SHA
 
+# v5 freeze gate (PREREG Amendment 5): no marker or a mismatching commit / adapter sha = abort; --look is passed only after this validates.
+if [ "$SET" = v5 ]; then
+  [ -n "${FREEZE_MARKER:-}" ] || { echo "SET=v5 needs FREEZE_MARKER, aborting"; exit 4; }
+  python -m eval.sam3_lora.freeze --marker $FREEZE_MARKER --commit $SAM3_LORA_COMMIT ${ADAPTER:+--adapter $ADAPTER} || { echo "FREEZE MARKER INVALID, aborting"; exit 4; }
+  LOOK="--look"
+fi
+
 case $STAGE in
  prov) ;;
  dump) python -u -m eval.sam3_lora.dump --arm $ARM ${ADAPTER:+--adapter $ADAPTER} --out $S/dump --list $LIST --seed ${SLURM_ARRAY_TASK_ID:-0} --deadline-min ${DEADLINE:-150};;
  run)  python -u -m eval.samlift_run --dump $S/dump --out $S/runs --list $LIST --variant $ARM --kw '{"merge":"none"}' --seed ${SLURM_ARRAY_TASK_ID:-0} --deadline-min ${DEADLINE:-215} ${LIMIT:+--limit $LIMIT};;
  score)
-   python -u -m eval.samlift_freed overlap --runs $S/runs --variant $ARM --list $LIST --out $S/ov/$ARM
-   python -u -m eval.sam3_lora.score --runs $S/runs --ov $S/ov --sets $SETS --arm $ARM ${VS:+--vs $VS} $LOOK --out $S/out/strict_$ARM.json
+   python -u -m eval.samlift_freed overlap --strict --runs $S/runs --variant $ARM --list $LIST --out $S/ov/$ARM
+   python -u -m eval.sam3_lora.score --runs $S/runs --ov $S/ov --list $LIST --sets $SETS --arm $ARM ${VS:+--vs $VS} ${FREEZE_MARKER:+--freeze $FREEZE_MARKER} --out $S/out/strict_$ARM.json
    python -u -m eval.samprompt_score --dump $S/dump --list $LIST --out $S/out/s2d_$ARM.json $LOOK
    python -u -m eval.samlift_report --runs $S/runs --variants $ARM --sets $SETS --strict --ov $S/ov --out $S/out/report_$ARM.md $LOOK;;
  *) echo bad STAGE; exit 2;;

@@ -23,7 +23,8 @@ from eval.samlift_report import check_sets, gt_rows, load, pct
 FRAG_SHARE, PURE = 0.15, 0.8
 
 
-def overlap(runs: Path, variant: str, lst: Path, out: Path) -> None:
+def overlap(runs: Path, variant: str, lst: Path, out: Path, strict: bool = False) -> None:
+    """strict (benchmark): a missing or errored run / lift file for any listed scene is a hard error instead of a skip."""
     from scipy.spatial import cKDTree
     from synth_learn.rm_match import MATCH_MM, reg_icp
     for ln in lst.read_text().splitlines():
@@ -33,10 +34,16 @@ def overlap(runs: Path, variant: str, lst: Path, out: Path) -> None:
         sd = Path(d)
         f = out / sset / f"{sd.name}.json"
         rj, lp = runs / variant / sset / f"{sd.name}.json", runs / variant / sset / f"{sd.name}.lift.npz"
-        if f.exists() or not rj.exists() or not lp.exists():
+        if f.exists():
+            continue
+        if not rj.exists() or not lp.exists():
+            if strict:
+                raise SystemExit(f"overlap: run or lift file missing for {sset}/{sd.name} ({rj}, {lp})")
             continue
         res = json.loads(rj.read_text())
         if "error" in res:
+            if strict:
+                raise SystemExit(f"overlap: errored run for {sset}/{sd.name}: {res['error'][:200]}")
             continue
         z = np.load(lp)
         xyz, lab = z["xyz"].astype(float), z["lift_label"].astype(int)
@@ -131,12 +138,13 @@ def main(argv=None):
     ap.add_argument("--list", type=Path)
     ap.add_argument("--out", type=Path)
     ap.add_argument("--ov")
+    ap.add_argument("--strict", action="store_true", help="overlap: missing / errored run or lift file is an error (benchmark)")
     ap.add_argument("--sets", default="gtrain,gval,v3train,v3val")
     ap.add_argument("--base", default="default")
     ap.add_argument("--var", default="mn")
     a = ap.parse_args(argv)
     if a.cmd == "overlap":
-        overlap(a.runs, a.variant, a.list, a.out)
+        overlap(a.runs, a.variant, a.list, a.out, a.strict)
     else:
         t = report(a)
         print(t)
