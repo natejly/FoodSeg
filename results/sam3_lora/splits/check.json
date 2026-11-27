@@ -1,0 +1,18 @@
+{
+ "n": {
+  "train": 589,
+  "val": 57,
+  "dev": 174,
+  "test": 150
+ },
+ "asset_checked": true,
+ "test_train_mesh_overlap": 0,
+ "dev_train_mesh_overlap": 70,
+ "dev_train_mesh_items_covered": "297/300",
+ "test_train_proc_overlap": 0,
+ "dev_train_proc_overlap": 48,
+ "dev_train_proc_items_covered": "256/256",
+ "test_train_template_overlap": 0,
+ "dev_train_template_overlap": 41,
+ "dev_train_template_items_covered": "103/137"
+}

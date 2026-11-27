@@ -82,3 +82,13 @@ Scans: the 7 usable real iPad scans of `BEST_RESULTS.md` section 10a (201428, 20
 ## 12. Prompt-training overlap
 
 Name strings of the eval scenes are not trained on beyond what the shared vocabulary makes unavoidable. The overlap (eval name strings that also occur in train `gt.json` names, after the `simplify_names` rule) is computed and reported with the split counts.
+
+## Amendment 1 (2026-11-26): real split counts, tag resolution
+
+Run on Bouchet (`$PROJ/sam3_lora/`, code copied from this commit, `lists_all.txt` + `resume_samprompt/lists/dev.txt` + `resume_synthv5/lists_heldout.txt`); exit 0, output in `results/sam3_lora/splits/{train,val,dev,test}.txt` and `check.json`.
+
+- Counts: train 589, val 57, dev 174, test 150 scenes. Val = gval minus dev (64 - 7 = 57); all 30 v3val scenes are in dev, so v3val contributes none. Val is above the 20-scene floor of section 9, so no enlargement is needed.
+- Tags: `dev.txt` uses the same tags as `lists_all.txt` (gtrain 98, gval 7, v3train 39, v3val 30), so the `tag/name` ids match.
+- NV-3D: `v3train` / `v3val` ARE the NV-3D pilot split (240 / 30 scenes, paths `data/synth/nvpilot_v3/{train,val}/`). There is no separate `nvtrain` set, and the spec's "820 scenes plus NV-3D train (240)" double counts: the 820 synthetic scenes (gtrain 486, gval 64, v3train 240, v3val 30) already include the NV-3D train scenes. The earlier v5 disjointness check (`results/synth_v5/disjointness_heldout.txt`) therefore already covered NV-3D train. Training set = 589 scenes (gtrain 388 + v3train 201 by construction; the `nvtrain` tag in `TRAIN_TAGS` is unused). Section 2's "(NV-3D train `nvtrain`)" and the "did NOT include NV-3D train" remark are superseded by this entry.
+- Leakage result: test vs train+val: 0 mesh, 0 procedural generator, 0 meal template overlap. Dev vs train (reported, allowed): 70 shared mesh assets covering 297/300 mesh-item rows of dev, 48 shared generators covering 256/256 procedural items, 41 shared templates covering 103/137. So dev is almost fully asset-contaminated by train, as expected; this is why only v5 decides.
+- Still open from section 12: the eval-name vs train-name string overlap is not yet computed; it will be added when training prompts are built.
