@@ -16,13 +16,15 @@ from eval.samlift_report import check_sets, load
 from eval.synthstack_report import boot
 
 
-def per_item(runs: dict, ovroot: Path, v: str) -> dict:
+def per_item(runs: dict, ovroot: Path, v: str, require_source: bool = False, require_ov: bool = False) -> dict:
     out = {}
     for scn, j in runs.items():
         s_, f_ = scn.split(":", 1)
         p = ovroot / v / s_ / f"{f_}.json"
+        if require_ov and not p.exists():
+            raise ValueError(f"overlap file missing for {scn} ({p}); benchmark scoring needs one per scene")
         ov = {tuple(map(int, k.split(","))): n for k, n in json.loads(p.read_text())["cnt"].items()} if p.exists() else None
-        rows, grows = scene_rows(j, scn, ov=ov)
+        rows, grows = scene_rows(j, scn, ov=ov, require_source=require_source)
         its = {int(k): v_ for k, v_ in j["gt_match"]["items"].items()}
         gape = {g["item"]: float(ape(g["est"], g["gt"])) for g in grows}
         for r in rows:

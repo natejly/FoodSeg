@@ -33,7 +33,7 @@ import numpy as np
 
 from eval.synthstack_report import boot
 
-RESERVED = {"v4test", "v4novel", "fresh_test", "fresh_novel"}
+RESERVED = {"v4test", "v4novel", "fresh_test", "fresh_novel", "v5h"}   # v5h = the v5 held-out test set of the SAM 3 LoRA benchmark (one run after freeze)
 STACK_TOUCH = 0.02
 
 

@@ -1,0 +1,30 @@
+{
+ "seen name string": {
+  "n": 79,
+  "stock_median": 23.023641396498263,
+  "lora_median": 25.704469172495227,
+  "median_gap": 2.6808277759969634,
+  "ci": [
+   -1.967955633143351,
+   9.582259128246214
+  ],
+  "stock_merged_share_pct": 6.329113924050633,
+  "stock_missed_pct": 0.0,
+  "lora_merged_share_pct": 7.59493670886076,
+  "lora_missed_pct": 0.0
+ },
+ "unseen name string": {
+  "n": 430,
+  "stock_median": 37.82105939455954,
+  "lora_median": 38.63978190949643,
+  "median_gap": 0.8187225149368871,
+  "ci": [
+   -4.409722120281406,
+   5.856036399080786
+  ],
+  "stock_merged_share_pct": 18.6046511627907,
+  "stock_missed_pct": 0.46511627906976744,
+  "lora_merged_share_pct": 8.837209302325581,
+  "lora_missed_pct": 0.46511627906976744
+ }
+}

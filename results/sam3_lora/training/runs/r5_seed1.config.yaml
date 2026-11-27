@@ -1,0 +1,65 @@
+lora:
+  alpha: 32
+  apply_to_detr_decoder: true
+  apply_to_detr_encoder: true
+  apply_to_geometry_encoder: false
+  apply_to_mask_decoder: true
+  apply_to_text_encoder: false
+  apply_to_vision_encoder: true
+  dropout: 0.0
+  rank: 16
+  target_modules:
+  - q_proj
+  - k_proj
+  - v_proj
+  - out_proj
+  - qkv
+  - proj
+  - fc1
+  - fc2
+  - linear1
+  - linear2
+model:
+  cache_dir: null
+  name: facebook/sam3
+output:
+  output_dir: /nfs/roberts/project/cpsc4900/cpsc4900_njl36/sam3_lora/runs/r5_seed1
+run:
+  accum: 8
+  alpha: 32
+  amp: bf16
+  batch_size: 1
+  clip: 1.0
+  detr_decoder: true
+  detr_encoder: true
+  dropout: 0.0
+  epochs: 2
+  frame_stride: 1
+  lr: 0.0002
+  mask_head: true
+  max_hours: 0.0
+  max_steps: 0
+  min_lr_frac: 0.05
+  num_cross_negatives: 2
+  num_negatives: 3
+  patience: 3
+  rank: 16
+  scenes: 0
+  seed: 1
+  val_every: 450
+  val_stride: 4
+  vision: true
+  warmup_frac: 0.05
+  weight_decay: 0.01
+  workers: 4
+training:
+  batch_size: 1
+  data_dir: /nfs/roberts/project/cpsc4900/cpsc4900_njl36/sam3_lora/runs/r5_seed1/data
+  data_format: coco
+  learning_rate: 0.0002
+  mix_class_prompt: false
+  num_cross_negatives: 2
+  num_negatives: 3
+  num_workers: 4
+  prompt_source: category_name
+  weight_decay: 0.01

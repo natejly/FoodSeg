@@ -424,3 +424,4 @@ With SAM 3, 33.2% of GT items are covered by merged blobs; items that got a pred
 | Main path on Bouchet: oracle geometry gate (3.368 / 2.173 %, bit-identical with `poses=arkit`) and the two real scans end to end | `results/main_path/README.md` |
 | Demo-day runbook (Duo, deploy, server, app, timeline, fallbacks, troubleshooting) | `docs/demo_runbook.md` |
 | LiDAR vs TrueDepth mass error on weighed foods (**PENDING USER SCANS**, template only) | `results/main_path/MODES.md` |
+| SAM 3 LoRA benchmark: README with the v5 confirmatory result (strict median APE paired +2.5 [-3.0, +5.8], merges roughly halved, DO NOT ADOPT), decision, failure analysis; pre-registration, stock baseline, training runs | `results/sam3_lora/README.md`, `PREREG.md`, `BASELINE.md`, `TRAINING.md` |
