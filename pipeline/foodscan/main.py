@@ -230,10 +230,11 @@ def render_overlay(scan_dir: Path, result: dict, masks_dir: Path, out_png: Path)
     Image.fromarray(img).save(out_png)
 
 
-def run(scan_dir: Path, out_dir: Path, *, names: list[str] | None = None, masks_dir: Path | None = None) -> dict:
+def run(scan_dir: Path, out_dir: Path, *, names: list[str] | None = None, masks_dir: Path | None = None, poses: str = "auto") -> dict:
     """Run the main path on one scan; writes out_dir/result.json and out_dir/overlay.png and returns the result dict.
     names / masks_dir given: oracle mode, no VLM naming and no SAM 3 (names label masks that have no instances.json; without masks
-    they are the run_meal no-mask item names). Otherwise VLM naming (naming.py openai backend, vLLM) + SAM 3 on the GPU."""
+    they are the run_meal no-mask item names). poses: Scan pose mode (loader: auto | arkit | odometry | refined | anchor); auto picks depth
+    odometry for TrueDepth scans and ARKit runaways, so simulated scans with fast synthetic timestamps need poses="arkit". Otherwise VLM naming (naming.py openai backend, vLLM) + SAM 3 on the GPU."""
     scan_dir, out_dir = Path(scan_dir), Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     t0 = time.time()
@@ -246,14 +247,14 @@ def run(scan_dir: Path, out_dir: Path, *, names: list[str] | None = None, masks_
     if oracle:
         if masks_dir is not None:
             masks_dir = _oracle_masks(Path(masks_dir), names, out_dir)
-        res = run_meal.run(scan_dir, masks_dir=masks_dir, names=names or None, **kw)
+        res = run_meal.run(scan_dir, masks_dir=masks_dir, names=names or None, poses=poses, **kw)
         src = "vlm"                             # oracle names stand in for the VLM's
     else:
         masks_dir = out_dir / "masks"
         from .naming import NamingFailed
         try:
             res = run_meal.run(scan_dir, masks_dir=masks_dir, segment=True, vlm_names=True, require_names=True,
-                               seg_mode=SETTINGS["seg_mode"], linker=SETTINGS["linker"], **kw)
+                               seg_mode=SETTINGS["seg_mode"], linker=SETTINGS["linker"], poses=poses, **kw)
         except NamingFailed as e:      # raised before SAM 3 runs; a result is still written, loudly
             res, naming_err = {"status": "naming_failed", "items": []}, str(e)
         src = "vlm"
@@ -277,7 +278,7 @@ def run(scan_dir: Path, out_dir: Path, *, names: list[str] | None = None, masks_
     totals, tw = _totals(items)
     warnings += tw
     status = "naming_failed" if base == "naming_failed" else _status(items, base)
-    result = {"schema_version": SCHEMA_VERSION, "scan": scan_dir.name, "status": status, "capture_mode": capture_mode,
+    result = {"schema_version": SCHEMA_VERSION, "scan": scan_dir.name, "status": status, "capture_mode": capture_mode, "pose_source": res.get("pose_source"),
               "warnings": warnings, "config": {"settings": SETTINGS, "git_commit": _git_commit()},
               "timings_s": {}, "totals": totals, "items": items}
     mdir = Path(masks_dir) if masks_dir else scan_dir / "masks"
@@ -293,10 +294,11 @@ def main(argv: list[str] | None = None) -> None:
     ap.add_argument("scan")
     ap.add_argument("--out", required=True, help="output directory (result.json, overlay.png)")
     ap.add_argument("--names", default=None, help="oracle mode: comma-separated item names, skips VLM naming")
+    ap.add_argument("--poses", default="auto", choices=["auto", "arkit", "odometry", "refined", "anchor"], help="Scan pose mode (default auto)")
     ap.add_argument("--masks", default=None, help="oracle mode: masks dir, skips SAM 3")
     a = ap.parse_args(argv)
     res = run(Path(a.scan), Path(a.out), names=[s.strip() for s in a.names.split(",")] if a.names else None,
-              masks_dir=Path(a.masks) if a.masks else None)
+              masks_dir=Path(a.masks) if a.masks else None, poses=a.poses)
     print(json.dumps({k: res[k] for k in ("status", "warnings", "totals")}, indent=1))
     if res["status"] in ("failed", "naming_failed"):
         sys.exit(1)

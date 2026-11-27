@@ -20,7 +20,7 @@ from foodscan import main as fm  # noqa: E402
 REPO = HERE.parents[1]
 SCHEMA_ITEM = {"id", "name", "name_source", "kind", "footprint_cm2", "volume_ml", "volume_envelope_ml", "mass_g", "density_g_per_ml",
                "kcal", "protein_g", "carb_g", "fat_g", "nutrition_source", "mass_confidence", "warnings", "mask_color"}
-SCHEMA_MEAL = {"schema_version", "scan", "status", "warnings", "config", "timings_s", "totals", "items", "capture_mode"}
+SCHEMA_MEAL = {"schema_version", "scan", "status", "warnings", "config", "timings_s", "totals", "items", "capture_mode", "pose_source"}
 
 
 def _lidar_scan(root: Path, frames: int = 48):
@@ -93,7 +93,7 @@ def truedepth(tmp_path_factory):
 def test_result_schema_v1(lidar):
     scan, masks, out, res = lidar
     assert res["schema_version"] == 1 and SCHEMA_MEAL <= set(res) and res["capture_mode"] in ("lidar", "truedepth")
-    assert res["capture_mode"] == "lidar" and TRUEDEPTH_OK(res)
+    assert res["capture_mode"] == "lidar" and TRUEDEPTH_OK(res) and res["pose_source"] == "arkit"
     assert res["status"] in ("ok", "partial") and len(res["items"]) == 2
     assert SCHEMA_ITEM <= set(res["items"][0])
     assert set(res["totals"]) == {"kcal", "protein_g", "carb_g", "fat_g", "mass_g"}
@@ -111,6 +111,7 @@ def test_truedepth_main_path_e2e(truedepth):
     scan, masks, out, res = truedepth
     assert not (scan / "conf").exists()                       # (b) 640x480 depth with no conf/ goes through the main path
     assert res["status"] == "ok" and res["capture_mode"] == "truedepth", res["warnings"]
+    assert res["pose_source"] == "odometry"
     vols = {it["name"]: it["volume_ml"] for it in res["items"]}
     assert abs(vols["rice"] - mtd.BOX_ML) / mtd.BOX_ML < 0.10, vols
     assert abs(vols["kiwi"] - mtd.CYL_ML) / mtd.CYL_ML < 0.10, vols
@@ -249,3 +250,14 @@ def test_generic_names_is_naming_failed(tmp_path, monkeypatch, no_sam):
     scan, _ = _lidar_scan(tmp_path, frames=8)
     monkeypatch.setattr(naming, "name_scan", lambda *a, **k: [{"name": "food"}])
     _check_naming_failed(fm.run(scan, tmp_path / "out"), tmp_path / "out", no_sam)
+
+
+def test_poses_kwarg_passed_through(tmp_path, monkeypatch):
+    from foodscan import run_meal
+    seen = []
+    monkeypatch.setattr(run_meal, "run", lambda *a, **k: seen.append(k.get("poses")) or (_ for _ in ()).throw(RuntimeError("stop")))
+    scan, masks = _lidar_scan(tmp_path, frames=8)
+    for kw, want in (({}, "auto"), ({"poses": "arkit"}, "arkit")):
+        with pytest.raises(RuntimeError):
+            fm.run(scan, tmp_path / "out", names=["rice", "kiwi"], masks_dir=masks, **kw)
+        assert seen[-1] == want

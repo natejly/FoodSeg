@@ -25,10 +25,6 @@ ap.add_argument("--poses", default="arkit", help="Scan poses. The simulated orbi
 ap.add_argument("--shard", type=int, default=0)
 ap.add_argument("--nshards", type=int, default=1)
 a = ap.parse_args()
-if a.poses != "auto":     # foodscan.main.run has no poses option (real scans always use auto); force it for the simulated scans only
-    import functools
-    from foodscan import run_meal
-    run_meal.run = functools.partial(run_meal.run, poses=a.poses)
 keys = sorted(p.parent.name for p in (a.scans / "orbit").glob("*/gt.json"))
 if a.keys:
     keys = [k for k in keys if k in a.keys.split(",")]
@@ -42,7 +38,7 @@ for i, key in enumerate(keys):
     try:
         gt = json.loads((src / "gt.json").read_text())
         view = make_view(src, a.out / "views" / key)
-        r = fm.run(view, a.out / "main" / key, names=[oracle_name(gt)], masks_dir=src / "gt/masks")
+        r = fm.run(view, a.out / "main" / key, names=[oracle_name(gt)], masks_dir=src / "gt/masks", poses=a.poses)
         row = {"key": key, "result": {"items": r["items"], "status": r["status"]}}
     except Exception as e:  # noqa: BLE001
         row = {"key": key, "error": repr(e), "trace": traceback.format_exc()[-1500:]}

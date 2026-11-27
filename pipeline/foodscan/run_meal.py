@@ -545,7 +545,7 @@ def _run(scan_dir: Path, container: Path | None = None, masks_dir: Path | None =
         if it["volume_envelope_ml"] <= 0:
             it.update(detection_failed=True, mass_g=None, kcal=None, protein_g=None, carb_g=None, fat_g=None)
     totals = {k: float(sum((it.get(k) or 0.0) for it in items)) for k in ("volume_ml", "volume_envelope_ml", "volume_solid_est_ml", "mass_g", "kcal", "protein_g", "carb_g", "fat_g")}
-    return {"scan": scan_dir.name, "mass_rule": mass_rule, "frames": len(scan.good_frames()), "support": reg_info,
+    return {"scan": scan_dir.name, "mass_rule": mass_rule, "frames": len(scan.good_frames()), "pose_source": scan.pose_source, "support": reg_info,
             "plane_normal": plane.normal.tolist(), "container_fit_ok": reg_info.get("container_fit_ok"),
             "dropped_items": dropped, "items": items, "totals": totals, "prompt_names": list(names or []),
             "status": sam_miss({"items": items}) or "ok", "relaxed_sam": relax_sam}
