@@ -1,0 +1,39 @@
+{
+ "category": "shrimp salad roll",
+ "food_type": "shrimp-salad-roll",
+ "key": "id-65-shrimp-salad-roll-136g",
+ "inst": "id-65-shrimp-salad-roll-136g",
+ "bowl": false,
+ "source_path": "/nfs/roberts/project/cpsc4900/cpsc4900_njl36/datasets/nv3d/nutritionverse-3d-dataset/id-65-shrimp-salad-roll-136g/poly.obj",
+ "textured": true,
+ "density_g_ml": 0.8,
+ "kcal": 61.2,
+ "watertight": true,
+ "mesh_vol": 169.99999980680073,
+ "truth_src": "mesh",
+ "vol_gt": 169.99999980680073,
+ "ref_vol": 170.0,
+ "voxfill_vol": null,
+ "mass_g": 136.0,
+ "gt_fill": 0.4033528402462619,
+ "extent_cm": [
+  4.3,
+  5.3,
+  18.2
+ ],
+ "extent_cm_asset": [
+  4.3,
+  18.2,
+  5.3
+ ],
+ "scan": {
+  "source": "id-65-shrimp-salad-roll-136g",
+  "dist_m": 0.35,
+  "n_orbit": 24,
+  "depth_noise_m": 0.002,
+  "rgb_width": 960,
+  "pose_noise_mm": 0.0,
+  "pose_noise_deg": 0.0,
+  "up_axis": "y"
+ }
+}

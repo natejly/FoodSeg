@@ -1,0 +1,39 @@
+{
+ "category": "chicken leg",
+ "food_type": "chicken-leg",
+ "key": "id-71-chicken-leg-40g",
+ "inst": "id-71-chicken-leg-40g",
+ "bowl": false,
+ "source_path": "/nfs/roberts/project/cpsc4900/cpsc4900_njl36/datasets/nv3d/nutritionverse-3d-dataset/id-71-chicken-leg-40g/poly.obj",
+ "textured": true,
+ "density_g_ml": 1.05,
+ "kcal": 101.6,
+ "watertight": true,
+ "mesh_vol": 38.0952381075894,
+ "truth_src": "mesh",
+ "vol_gt": 38.0952381075894,
+ "ref_vol": 38.095238095238095,
+ "voxfill_vol": null,
+ "mass_g": 40.0,
+ "gt_fill": 0.2891369883106878,
+ "extent_cm": [
+  4.0,
+  8.0,
+  4.2
+ ],
+ "extent_cm_asset": [
+  4.0,
+  4.2,
+  8.0
+ ],
+ "scan": {
+  "source": "id-71-chicken-leg-40g",
+  "dist_m": 0.35,
+  "n_orbit": 24,
+  "depth_noise_m": 0.002,
+  "rgb_width": 960,
+  "pose_noise_mm": 0.0,
+  "pose_noise_deg": 0.0,
+  "up_axis": "y"
+ }
+}

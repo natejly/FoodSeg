@@ -39,7 +39,7 @@ def main() -> None:
         m.pop("name_source", None)
     name_generic(meta, prompts)
     ij.write_text(json.dumps(meta))
-    res = rm._run(v, names=prompts, segment=False, nutrition=False, volume=a.volume)
+    res = rm._run(v, names=prompts, segment=False, nutrition=False, volume=a.volume, carve_legacy=True)
     res["rename"] = {k: {"name": m["name"], "source": m.get("name_source"), "candidates": m.get("name_candidates")} for k, m in meta.items()}
     a.out.write_text(json.dumps(res, indent=1, default=float))
     for it in res["items"]:

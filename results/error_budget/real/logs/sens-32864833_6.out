@@ -1,0 +1,20 @@
+Traceback (most recent call last):
+  File "/nfs/roberts/project/cpsc4900/cpsc4900_njl36/resume_diag/real/errbudget_real_run.py", line 139, in <module>
+    res[tag] = run_one(scan, **kw)
+               ^^^^^^^^^^^^^^^^^^^
+  File "/nfs/roberts/project/cpsc4900/cpsc4900_njl36/resume_diag/real/errbudget_real_run.py", line 96, in run_one
+    r = RM._run(scan_dir_for(scan, mask_px), nutrition=False, **kw)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/nfs/roberts/project/cpsc4900/cpsc4900_njl36/resume_diag/pipeline/foodscan/run_meal.py", line 70, in _run
+    scan = Scan(scan_dir, poses=poses, depth=depth)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/nfs/roberts/project/cpsc4900/cpsc4900_njl36/resume_diag/pipeline/foodscan/loader.py", line 116, in __init__
+    self.meta = json.loads((self.dir / "meta.json").read_text())
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/nfs/roberts/project/cpsc4900/cpsc4900_njl36/envs/thesis/lib/python3.12/pathlib.py", line 1027, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/nfs/roberts/project/cpsc4900/cpsc4900_njl36/envs/thesis/lib/python3.12/pathlib.py", line 1013, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/nfs/roberts/project/cpsc4900/cpsc4900_njl36/resume_diag/real/work_6/20261017_213105_scan_m+0/meta.json'

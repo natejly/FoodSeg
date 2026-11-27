@@ -1,0 +1,423 @@
+# Volume estimation: best results so far and how we got them
+
+Status as of 2026-11-12, branch `resume-precrash`. Metric is median absolute percentage error (APE) of per-item volume unless stated. "Legacy" is the pipeline as it stood at the 2026-11-10 crash; `--carve-legacy` reproduces it exactly.
+
+Results that landed late are in section 10 (SAM 3 and plated work) and 10a (phone noise model and v5 benchmark).
+
+## 1. Where things stand
+
+| Target | Best verified result | Status |
+|---|---|---|
+| Single items, true poses | 2.2% (NV-3D clean), 3.4% (MF3D held-out) | Under 5%, no flags, independently verified |
+| Single items with pose drift | 4.2-4.8% (NV-3D), 4.4% (MF3D) | Under 5%, no flags, independently verified |
+| Single items, drift + realistic 5 mm depth noise | 8.0-8.5% by default; 4.4-5.4% with `noise_adapt` | Fix verified on fresh seeds; opt-in until the real-scan check returns |
+| Plated multi-item scenes, real `run_meal` | 39.3% per item, 19% dish total (v4) | Far from 5% |
+| Plated scenes, evaluation harness + learned model | 14.7% (v4), 11.1% (unseen categories) | At the published frontier; not 5% |
+| Plated scenes, ceiling with ground-truth shapes | 8.6% | 5% per item is not reachable with this capture |
+| Real phone scans | 2.1-3.5% median over 4 items | Not a claimable result (one meal, handbook-density truth) |
+| Mass (single items, MF3D) | 21.5% | Limited by density table and naming, not volume |
+
+## 2. The pipeline
+
+Everything here is `foodscan.run_meal` (`pipeline/foodscan/run_meal.py`): one ARKit-style scan directory in (RGB, LiDAR depth, confidence, camera poses from an orbit), per-item name, volume, mass and nutrition out.
+
+```
+python -m foodscan.run_meal SCAN_DIR [--masks SCAN_DIR/masks] [--names "a,b,c"] [--out result.json]
+```
+
+| # | Stage | What it does | Module |
+|---|---|---|---|
+| 0 | Pose refinement (default) | Jointly re-aligns camera poses from depth and mask silhouettes; keeps the original poses unless a held-out consistency check improves | `pose_refine.py` |
+| 1 | Fuse | Integrates depth frames into a TSDF mesh and point cloud; uses every frame on sparse orbits and every second frame on dense phone scans | `fuse.py`, `run_meal.view_policy` |
+| 2 | Support | Seeded RANSAC table plane; under plated food a fitted dish surface (bowls as a surface of revolution when a wall is visible), falling back to a local ring estimate, then the table | `volume.py`, `dish_surface.py`, `mask_evidence.py` |
+| 3 | Names | From `--names`, mask metadata, or a VLM | `naming.py` |
+| 4 | Masks to 3D | SAM 3 instance masks vote a label onto every 3D point; contiguous same-name fragments merge | `labels.py` |
+| 5 | Volume | Per-item space carving with a noise-adaptive margin, then the derived shell model and the hidden-volume term; falls back to closing the mesh down to the support | `volume.py`, `hull_excess.py` |
+| 6 | Mass and nutrition | Volume times bulk density, then FNDDS nutrients | `density_table.py`, `nutrition.py` |
+
+Volume numbers in this document are stage 5 output. Step-by-step carve reference with `file:line` citations: `results/CARVE_PIPELINE.md`.
+
+**How the benchmarks feed it**
+- **MF3D and NV-3D (single items):** each ground-truth mesh is rendered into a simulated scan (24-26 views at 30-50 degrees elevation, simulated depth noise) and run through `run_meal` with ground-truth masks and oracle names. They measure geometry, not segmentation.
+- **Drifted sets:** the same scans with simulated ARKit-style pose drift.
+- **Synthetic plated scenes (v3 dev, v4 held-out):** physics-settled multi-item scenes on plates and in bowls. Scored two ways: through real `run_meal`, and in an evaluation harness that shares the carve code but is given ground-truth masks, item definitions and dish surface.
+- **Real scans:** two phone captures of one meal with saved SAM 3 masks.
+
+## 3. Single items
+
+### 3.1 Final no-flag default, independently verified
+
+An independent verifier reproduced every number from a clean export of commit `5429157b`, bit-identical per scan (`results/error_budget/VERIFY_FINAL.md`). A later bowl-model change was confirmed to leave all 551 MF3D and NV-3D scans bit-identical.
+
+| Set | n | Final default | Legacy |
+|---|---|---|---|
+| NV-3D clean | 99 | 2.17% | 4.38% |
+| MF3D held-out | 63 | 3.37% | 4.86% |
+| MF3D watertight, all | 125 | 3.08% | 4.07% |
+| MF3D non-watertight vs sheet volume | 165 | 5.51% | 6.13% |
+| NV-3D drifted, all | 99 | 4.21% | 13.20% |
+| NV-3D drifted, test half | 41 | 4.81% | 11.80% |
+| MF3D held-out with drift | 63 | 4.41% | 10.92% |
+| MF3D held-out, 5 mm correlated noise (how this noise model compares to measured phone noise: section 10a) | 63 | 4.90% | 9.39% |
+| 18 analytic shapes, 2 mm noise | 18 | 3.68% | 5.56% |
+
+Runs are deterministic: the default run twice on both drifted sets differs on zero scans.
+
+### 3.2 How it was achieved
+
+The legacy pipeline carved a visual hull and subtracted a constant 0.7 mm shell fitted on MF3D. An error budget showed its sub-5% numbers came from two opposite errors cancelling: the hull over-counts volume no camera can see (all-oracle floor 5.7-6.0%), and the margin plus shell eroded it back. Each fix removed one cancelling term.
+
+1. **Derived shell model.** Carving keeps voxels within a noise margin of the surface (fattening) while noisy depth occasionally removes real voxels (erosion). The shell model computes the expected net offset from the scan's noise estimate, margin, vote rule and camera poses, and applies it over the measured carve boundary. Nothing fitted. Analytic-shape bias goes from -5.3% to -0.4%.
+2. **All views.** Carving used every second frame by convention; it now uses all of them.
+3. **Hidden-volume estimate.** With the shell model on, real meshes are still 6-8% too large: the region where an object curves under towards the table is never seen from a 30-50 degree orbit. The excess tracks footprint, so the correction predicts an excess fraction `y = phi x footprint / V` (capped at 0.3, `phi` = 1.19 mm with all views) and returns `carved / (1 + y)`. The footprint is the plan-view area of the whole carved hull. `phi` was fitted on 62 MF3D dev objects plus 35 procedural shapes, never on the held-out 63 or on NV-3D.
+4. **Bug fixes:** fusion returned points in thread-timing order; Open3D `segment_plane` ignores its seed (now a seeded numpy RANSAC); the carve gate was centred on all above-table points instead of the food.
+
+| Set | Legacy | Shell model + all views | + hidden-volume estimate |
+|---|---|---|---|
+| NV-3D clean (99) | 4.38% | 5.71% | 1.98% |
+| MF3D held-out (63) | 4.86% | 4.71% | 3.18% |
+| 18 analytic shapes | 5.3% | 0.9% | 3.5% |
+
+Those are the carve stack alone. The final default adds refinement, support and the view policy, giving the 2.17% and 3.37% in 3.1; the view policy costs about +0.2 points on NV-3D clean (not significant).
+
+Limits of the hidden-volume term: it is one empirical constant; about 80% of the item-to-item variation in the excess is unexplained; it over-corrects truly flat-bottomed objects; the MF3D gain disappears above about 1.6 mm.
+
+### 3.3 Pose drift
+
+With true poses the drifted scans score about 4%, so the gap was camera pose error. The old feature-based correction reached only 7 of 99 scans because single food items have too little texture.
+
+Pose refinement (`pose_refine.py`, default on) registers all views jointly from depth, adds a silhouette-consistency term from the instance masks for in-plane position, and accepts the result only if held-out object-region consistency improves. It accepts 0% of clean scans and 96-100% of drifted ones. Median pose error on NV-3D drifted: vertical 3.4 mm to 0.2 mm, horizontal 5.0 mm to 1.3 mm, rotation 0.89 to 0.34 degrees. Settings were tuned on the dev half of NV-3D drifted only.
+
+### 3.4 Stress tests added by the verifier (final default)
+
+| Condition | NV-3D | MF3D held-out |
+|---|---|---|
+| Fresh, independent drift draw | 4.06% | 3.09% |
+| Drift at 1.5x magnitude | 4.68% | 5.91% |
+| 5 mm correlated noise, no drift (see section 10a for how this compares to measured phone noise) | 4.85% | 4.90% |
+| 5 mm correlated noise + drift | 8.48% | 8.04% |
+
+Drift plus realistic depth noise is the realistic phone case, and the default does not hold there.
+
+### 3.5 Noise-adaptive refinement (opt-in `noise_adapt`, verified on fresh seeds)
+
+Diagnosis: at 5 mm noise the silhouette term's fixed 1.5 mm tolerance makes the solver shrink the object by 1.3-1.9 mm radially, and the acceptance check refuses 14-16% of good refinements. The fix estimates each scan's depth noise from its own depth maps and scales the solver's gates, weights, silhouette tolerance and acceptance threshold by it. At or below 2.8 mm nothing changes (bit-identical poses).
+
+Held-out evaluation, frozen code, fresh drift and noise seeds (`results/nv3d/e2e/noise_adapt_final_tables.md`):
+
+| Set, 5 mm noise + drift | n | Default | Noise-adaptive | Change [95% CI] | True poses, same noise |
+|---|---|---|---|---|---|
+| NV-3D test half | 41 | 9.22% | 4.39% | -4.83 [-8.46, -1.14] | 4.23% |
+| NV-3D all | 99 | 8.21% | 4.70% | -3.52 [-5.66, -1.41] | 4.30% |
+| MF3D held-out | 63 | 9.17% | 5.37% | -3.80 [-6.35, +0.94] | 5.39% |
+| MF3D all | 125 | 7.78% | 5.23% | -2.55 [-4.57, -0.37] | 5.20% |
+
+Clean, noise-only and low-noise drift rows are identical to the default (largest change -0.13 points). The result is within 0.4 points of true poses on every row. MF3D at 5 mm noise stays at 5.2-5.4% even with true poses: that is the carve's own bias at that noise level. It will become the default after the real-scan check (section 10).
+
+### 3.6 Speed
+
+Refinement raised per-scan time from about 20 s to about 3 minutes. Exact optimisations (batched neighbour queries, skipping the final fit when the check has already refused) bring a real scan to about 2.3 minutes and clean benchmark scans to about 2.3x faster, with bit-identical poses and zero changed volumes on six evaluation sets. Approximate modes reach 4-5x but move drifted medians by about a point, so they stay opt-in.
+
+## 4. Plated multi-item scenes
+
+### 4.1 Real `run_meal`
+
+| Version | v3 (dev), per item | v3, dish total | v4, per item | v4, dish total |
+|---|---|---|---|---|
+| Previous default (carve stack only) | 64.9% | - | 54.1% | - |
+| Final default (refinement, support, dish surface, view policy) | 36.7-37.0% | 45.1% | 44.6-45.4% | 23.2% |
+| + bowls fitted as a surface of revolution | 23.8% | 16.1% | 39.3% | 19.1% |
+
+Counting unmatched (mostly merged) items as 100% error: v3 24.8%, v4 42.0%. v4 has been looked at many times and is no longer a pristine held-out set. The v3 and v4 rows for the bowl fit predate its wall guard; the guarded numbers are being read back (section 10).
+
+Where the gap to the harness comes from (v3, one harness input substituted into `run_meal` at a time): the dish is dominant (ground-truth dish support takes bowls from 62% to 26% and the scene total from 45% to 14%); not merging items -4.0 points (n.s.); sauce as a thin layer -4.0 (n.s.); ground-truth point labels +3.0 (n.s.); SAM 3 masks versus ground-truth masks: no difference (43.9% vs 44.6%). (Superseded for the bowl-fit pipeline; see the dish decomposition in section 10.)
+
+v4 by subset (final default): mid-size 29%, rigid 32%, large 33%, soft or piled 34%, plates 40%, isolated 44%, stacked 46%, bowls 48%, small items 89%, toppings and sauces 89%, leafy greens about 1,000% (ground truth is the solid volume of the leaves, 11 times smaller than the occupied space the scan measures).
+
+### 4.2 Evaluation harness (ground-truth masks, item definitions and dish surface)
+
+| Method | v4 (177 items) | v3 test (60) | v4 novel categories (102) |
+|---|---|---|---|
+| Shipped default | 29.1% | 27.7% | 25.7% |
+| Geometric full stack (refinement, shell model, amodal fill, sauce layer) | 23.7% | 16.2% | 22.1% |
+| Learned correction model | **14.7%** [11.8, 18.5] | **13.8%** | **11.1%** |
+| Learned, no food-kind input | 17.6% | 19.1% | 15.7% |
+
+**Learned model.** Gradient-boosted regression on 101 geometric and context features, correcting the carve volume; trained on 726 simulated scenes / 2,435 items (zero asset-leakage violations); frozen, each held-out set scored once. On v4 mean APE falls from 116% to 26% and the share of items within 5 / 10 / 20% goes from 15 / 26 / 43% to 21 / 36 / 60%. Subsets (geometric stack to learned): isolated non-leaf 7.8 to 5.4%; stacked 25.1 to 16.0%; small 50.4 to 27.9%; leafy 969 to 29.8%; toppings 28.5 to 42.8% (worse).
+
+Why it stops at about 15%: the learning curve predicts 14.5% with twice the data and 12.6% with ten times; a 3D network was 2-3 points better on validation but is not deployed; items with similar observable features differ in true volume by 8-10% (3.4-4.7% when extrapolated to identical features). It must not be applied to single items (ungated it makes MF3D 7.8% and NV-3D 10.7%); a contact gate leaves them untouched. It has not been run on real `run_meal` output or on real scenes.
+
+### 4.3 What limits plated scenes
+
+**Ceiling with ground-truth shapes (v3 validation, 75 items):**
+
+| Method | Median APE |
+|---|---|
+| Vertical columns | 21.7% |
+| Geometric full stack | 15.2% |
+| Learned model | 13.1% |
+| Nearest-visible-surface partition (no model) | 12.4% |
+| SAM 3D shapes, 3-view consensus | 12.3% |
+| Ground-truth shapes placed from the visible surface | 8.9-9.6% |
+| Ground-truth shapes at true positions | 8.6% |
+
+Even with every item's exact shape and pose the error is 8.6% (stacked items 13-17%), while the dish total is 0.992 of truth and mis-assignment between items is 0.2%. Hidden shape and separation are not the main limit; per-item measurement of the pile is. What that 8.6% is made of is under investigation (section 10).
+
+**Things tried that did not help:**
+- SAM 3D as a hidden-shape prior, two designs. Carve-first fusion was worse than the existing amodal fill on v4 (31.9% vs 24.6%) and on single items even the ground-truth mesh as prior did not beat the one-number footprint correction. Scene-level composition tied a model-free rule. The old "-13% SAM 3D bias" was mostly a scale problem (visible-surface fit: -2.7%).
+- Extra low-elevation views: low views alone make carving worse (25.7% to 35.5%); standard plus low is not significantly better (20.0% to 18.9%, [-3.4, +3.2]).
+
+**Separating touching items.** Volume assigned to the wrong item across a boundary (median / 90th percentile of item volume): vertical columns 1.1 / 21.1%; SAM 3D 0.8 / 13.2%; nearest visible surface 1.0 / 8.9%. The typical boundary error is small under every rule; the nearest-surface rule mainly removes the tail. It is implemented in the real pipeline as opt-in `--partition nearest` (290 tests pass) but is not yet benchmarked there, and on the one real scan where it fired (two items side by side, not stacked) it made both worse (kiwi 11.5% to 28.2%).
+
+### 4.4 What the literature says (research summary, `results/PLATED_RESEARCH.md`)
+
+- Nobody verified reaches 5% per item on real plated multi-item meals. The frontier is about 15-25% per item (21% in MetaFood 2025; 19% for goFOOD with a reference card).
+- The 1-3% results in the literature are one food object per scene.
+- Dish-level mass by learned regression reaches 9-14% on Nutrition5k, against 41% for nutritionists and 53% for non-experts.
+- The best systems rely on dish-level targets, a known scale, learned class priors and weighed before/after capture. None recovers the hidden base of a pile from geometry.
+- Recommended target for plated meals: dish-total and per-food-class volume as the headline, per-item as a diagnostic, piles and leaves scored against bulk (envelope) volume.
+
+## 5. Real scans
+
+Two scans of one meal (kiwi 90.5 mL, sweet potato 252 mL; truth is mass divided by a handbook density).
+
+| Poses | Variant | Kiwi 212836 | Sweet potato 212836 | Sweet potato 213105 | Kiwi 213105 | Median APE |
+|---|---|---|---|---|---|---|
+| Raw ARKit | carve stack only | +3.1% | +12.0% | +2.0% | +3.9% | 3.5% |
+| Refined | carve stack only | +34.1% | +15.4% | +12.3% | +17.6% | 16.5% |
+| Refined | + local support | +6.3% | -6.0% | -1.8% | +2.1% | 4.0% |
+| Refined | + local support + halo fix | -1.0% | -6.6% | -4.8% | -1.4% | 3.1% |
+| Final default | refinement + support + dish surface | +11.5% | +2.9% | +1.1% | +4.1% | 3.5% |
+| Current HEAD (bowl guard, plate clip) | | | | | | 2.1% |
+
+What was found: the food sits on a plate or towel 4-11 mm above the fitted table plane (3-7 mL per millimetre on these items); LiDAR depth bleeds 1-2 pixels past object edges; raw ARKit pose error erodes the object by about as much as those add, which is why the raw-pose result looked accurate. ARKit confidence maps carry no information about the bleed.
+
+No accuracy figure on real data can be claimed: one meal, two scans, four items, truth from handbook density.
+
+## 6. Mass and calories
+
+MetaFood3D, 290 objects with weighed mass (`results/error_budget/MASS_BUDGET.md`):
+
+| Configuration | Median mass error (held-out 147) |
+|---|---|
+| Full pipeline | 21.5% |
+| True volume + correct name (density table alone) | 14.3% |
+| True density (volume error alone) | 4.9% |
+
+Share of mass-error variance: density table 57%, wrong name 39%, volume 4%. With perfect volume and names the floor from within-food density variation is about 10%. Names match 69% of the time; a wrong name costs a median 29% of mass. Calorie error is essentially mass error (about 30%). The largest remaining table bias is packing: whole produce is given cup-of-chunks densities. The leaf rule was switched from solid to bulk and eight density rows were added from published sources; held-out mass error did not change measurably. Real scans: mass within -0.8% to +6.2% on the four items.
+
+## 7. External datasets (`results/DATASETS_SURVEY.md`)
+
+Ranked: Madima23 (real iPhone LiDAR on 20 meals with per-item reference meshes); ARKitScenes (LiDAR paired with laser depth, for a fitted noise model); Nutrition5k overhead RGB-D (5,006 real plates with mass; already run once in October, `results/n5k/`); Foodkit/VolE (21 items with water-displacement volume, no depth); Food Portion Benchmark (weights, 138 classes). No public dataset has real orbit scans of plated food with measured per-item volume; the survey gives a 20-plate capture protocol.
+
+## 8. Flags
+
+| Flag | Effect | Status |
+|---|---|---|
+| (none) | Carve stack, pose refinement, local support, dish surface, view policy | Default |
+| `--carve-legacy` | Pre-crash pipeline, exactly | Legacy |
+| `--no-pose-refine`, `--no-support-local` | Switch those stages off | Off switches |
+| `--pose-refine-kw '{"noise_adapt": true}'` (merged with the default kwargs) | Noise-adaptive refinement | Opt-in, verified; default pending |
+| `--partition nearest` | Nearest-visible-surface split of hidden pile space | Opt-in, not benchmarked |
+| `--amodal-fill CKPT` | Learned hidden-volume fill for touching items | Opt-in |
+| `--sauce-layer-mm` | Sauces as a thin layer | Opt-in, unvalidated on real sauces |
+| `--halo-fix`, `--mask-carve`, `--mask-evidence` | Depth-halo repair, silhouette carving | Opt-in; mask carving is fragile |
+| `FOODSCAN_GRAVITY_GATE_MODE=shrink` (env) | Smooth gravity-levelling fallback instead of the 2-degree cliff | Opt-in; improves MF3D drifted, outside the no-regression band |
+| `--carve-shell-mm`, `--carve-shell-taper-mm`, `--carve-margin-cap-mm`, `--carve-gate-centre all` | Legacy and diagnostic controls | Diagnostic |
+
+Tests: `cd pipeline && python -m pytest tests -q` with the pyenv Python 3.10.9 gives 314 passed, 22 skipped at the last full run (2026-11-12). On this laptop run it through the shared capped runner; uncapped parallel suite runs overloaded the machine twice.
+
+## 9. Caveats to carry into the thesis
+
+- All benchmark evidence is simulated. The legacy simulator's depth noise is the wrong shape rather than simply too small: real noise is about 1.8 mm within a frame and smooth, the ~5 mm figure is mostly per-frame offset from pose error, and real depth bleeds at edges without being flagged (section 10a).
+- Medians hide tails: 51-79% of single-item scans are individually under 5%, and the 90th percentile is 11-31%.
+- The drifted gain is pose refinement. Local support, the dish surface and the view policy contribute 0 +/- 0.5 points on single-item benchmarks; the dish surface never fires there.
+- The hidden-volume term is one fitted constant; fitting it on the held-out half alone and testing on dev was worse than the legacy default unless the procedural shapes were pooled in.
+- The NV-3D dev/test split is by item, not category. NV-3D "volume" is mass divided by an assumed class density, so it cannot test density.
+- Exclusions are inherited conventions: 9 MF3D bowls and 6 NV-3D open meshes.
+- Synth v4 is not pristine; unmatched items are dropped from plated medians unless stated; about 46% of v4 items share procedural generators with training data.
+- Runtime is about 2.3 minutes per real scan on one laptop core.
+
+## 10. Results that landed after the sections above (2026-11-12)
+
+These supersede the "pending" notes in sections 3.5, 4.1 and 4.3. The SAM 3 work and the v5 held-out run have since completed (subsections below and 10a). Sources: `results/error_budget/HONEST_METRIC.md`, `results/samlift_split/`, `results/samprompt/README.md`, `results/synth_v5/README.md`.
+
+**Learned correction trained on real `run_meal` output** (`results/error_budget/RUNMEAL_LEARNED.md`). Trained on the real pipeline's output for 820 simulated scenes (SAM 3 masks), frozen, scored once on a freshly generated held-out set (new seed, 89 scenes, assets never used in training).
+
+| Set | Items | `run_meal` | With correction | Change [95% CI] |
+|---|---|---|---|---|
+| Fresh held-out, per item | 245 | 25.2% | 17.2% [14.2, 20.9] | -8.0 [-14.6, -3.0] |
+| Fresh, unseen categories | 81 | 20.8% | 17.2% | -3.6 [-12.1, +1.8] |
+| v4 (not pristine) | 160 | 34.5% | 19.0% | -15.5 [-23.4, -4.8] |
+
+Strict per-item rescore (`results/error_budget/HONEST_METRIC.md`; GT items with no own prediction counted as 100% error; % of GT items missed): fresh 31.7% -> 20.9% (7.9% missed; paired -10.8 [-16.5, -4.8]); fresh unseen categories 23.7% -> 21.5% (8.0% missed; -2.1 [-10.2, +3.9], not significant); v4 test 44.0% -> 21.6% (12.1% missed; -22.4 [-35.0, -13.0]). The published numbers above are group-sum per kept item, not oracle-allocated, so they were not inflated; the strict figures are higher because they charge the missed items.
+| Fresh, per food class on the dish | - | 27.0% | 16.3% | -10.7 [-16.3, -3.3] |
+| Fresh, dish total | 89 scenes | 11.4% | 9.6% | not significant |
+
+Without the food name the gain is not significant (23.9%); names here are oracle names. Calibrated 80% intervals cover 79.5% out of fold and 86% on the fresh set; flagging the least certain 22% leaves 16.4% on the rest. Single-item scans are bit-identical with it enabled (gate: two or more items). It runs as a post-processor (`python -m synth_learn.apply`), is version-locked to the pipeline snapshot it was trained on, and has not been run on real plates. If each dish total were known exactly the per-item error would be 11.6%.
+
+**Ceiling decomposition** (`results/amodal_scene/README.md`). The ground-truth-shape ceiling is 8.4% after a half-voxel bug fix. It is two opposite errors that cancel in the median but not per item: the measured top surface sits about 6.5% low and noise erodes 2.7% more, while the carve margin leaves a shell of about +8%. With true poses, noise-free depth, finer voxels and the true envelope together it is 5.1%. Benchmark labels are not the cause (mesh volume / stated volume has median 1.003). The dish is by far the largest term whenever it is not given (estimated flat dish in an otherwise all-oracle setting: 30%).
+
+**SAM 3D on held-out plated data:** 19.6% (v3 test) and 17.2% (v4), against 13.4% and 14.4% for the learned model on the same items. Closed.
+
+**Separating touching items.** The nearest-visible-surface rule helps items in a pile (51.7% to 11.1% on dev) and hurts items that only touch at the side (8.8% to 13.6%). In the real pipeline `--partition nearest` now fires only when two items overlap in plan view by at least 1.6 cm2 (set on v3). Result: per-item median neutral (v3 val+test 23.8% to 20.3%, CI touches zero; v4 -2.3 [-7.7, +1.1]), scene total slightly better (v4 19.2% to 17.0%). It stays opt-in. A learned separator (owner AUC 0.987) halved partition error on v4 but did not generalise on v3 test.
+
+**Instance-aware merging** (`--merge instance`, opt-in). Touching same-name items stay separate when the 2D masks consistently show two instances. Matched items rise (v4: 162 to 172 with ground-truth masks, 117 to 125 with SAM 3) with almost no extra splits, but scene totals shift slightly on v3, so it is not the default. A bug was fixed on the way: `--sam-masks` runs had been loading ground-truth masks, so earlier "SAM 3" synth rungs through `run_meal` were ground-truth-lifted. (On the 174-scene dev set with replayed SAM 3 masks: 329 to 360 matched, median APE unchanged; see the SAM 3 segmentation subsection.)
+
+**Final guarded plated numbers through `run_meal` (no flags):** v3 24.3% per item (16.1% scene total), v4 39.7% (19.3%); with unmatched items as 100% error, 25.0% and 43.5%. Strict per-item rescore (HONEST_METRIC.md) gives the same 25.0% and 43.5% (4.9% and 7.4% of GT items missed); the 24.3% and 39.7% are per-id numbers with no oracle allocation (no ids merged in these runs). The bowl wall guard and plate-clip gate leave all 551 MF3D and NV-3D scans bit-identical to the pre-bowl baseline, and analytic shapes return to baseline.
+
+**Noise-adaptive refinement on real scans, and frame anchoring.** On real scan 212836 the adaptive mode exposed a bug: the refinement solve was free in a global rigid transform, and the whole camera set tilted 3.3 degrees off gravity, which switched carving off. Refined poses are now anchored to the input frame (default on, both modes; relative poses and simulated gains unchanged; 3 new tests). With carving working, the adaptive mode on that scan is 2.6-3.6 points worse than default (kiwi +12.8% vs +9.2%, sweet potato +5.1% vs +2.5%), while simulation says it is 3-5 points better under noise and drift. Four items cannot settle it, so `noise_adapt` stays opt-in.
+
+**Test suite at the final commit (`82f80d95`):** 297 passed, 22 skipped.
+
+**Dish decomposition and levelling (2026-11-12).**
+
+Dish decomposition. Synth v3 val+test (dev data, not held-out), 50 scenes, 134 matched items, real `run_meal`; dish support swapped per variant. Median per-item APE (signed where given). R2 = current default; GTSURF/GTFLAT = oracle ground-truth dish surface (full / flat-bottom); RING, TABLE = no dish model. Output: Bouchet `resume_dish/out/head_v3`, aggregator `pipeline/eval/dish_decomp_report.py`.
+
+| Dish type | n | Default | GT surface | GT flat | Ring | Table |
+|---|---|---|---|---|---|---|
+| Deep bowl | 37 | 26.9% (-4.1) | 29.9% | 30.0% | 58.4% | 58.4% |
+| Shallow bowl | 11 | 13.8% (-12.7) | 9.9% | 6.8% | 74.2% | 74.2% |
+| Round plate | 38 | 23.3% (-5.0) | 29.8% | 34.9% | 37.4% | 35.7% |
+| Square plate | 38 | 31.2% (-8.0) | 28.1% | 29.7% | 40.9% | 44.1% |
+| Scanned plate | 8 | 44.0% | 45.3% | 44.8% | 43.3% | 38.8% |
+| Scanned bowl | 2 | 211.5% | 274.4% | 295.4% | 725.4% | 725.4% |
+| All | 134 | 24.8% (-8.0) | 27.7% | 29.0% | 51.9% | 51.6% |
+
+With the surface-of-revolution bowl fit, the dish model is no longer a major term in `run_meal`: an oracle dish surface does not beat the default overall (the earlier "dish is dominant" finding in 4.1 predates the bowl fit and is superseded for `run_meal`). The default beating the oracle on deep bowls and round plates with a negative signed error suggests remaining errors cancel against the dish estimate, so this does not show the default dish is exact. Only shallow bowls gain from an oracle (13.8% to 6.8%, n = 11). A symmetric dish model was therefore not built. The remaining plated gap is elsewhere (segmentation and per-item measurement of piles).
+
+Levelling cliff. Below a 2-degree gravity tilt the frame was levelled and above it the code fell back abruptly. New `gate_mode` in `volume.py` (`hard` = old behaviour and default, `shrink`, `soft`, `fit`); opt-in via `FOODSCAN_GRAVITY_GATE_MODE=shrink` or `gate_mode=` (no `run_meal` flag). Median APE, default config:
+
+| Set (n) | hard (default) | shrink | soft |
+|---|---|---|---|
+| NV-3D clean (99) | 2.173% | 2.173% | 2.173% |
+| MF3D (290) | 3.924% | 3.924% | 3.924% |
+| NV-3D drifted (99) | 4.231% | 4.263% | 3.936% |
+| MF3D held-out, drifted (63) | 4.507% | 4.132% | 4.639% |
+
+`shrink` improves MF3D drifted (mean 10.16% to 8.30%; one fallback scan moved 117 points) but moves the median more than the 0.1-point no-regression band, and it shifts refined poses slightly (a pose regression test pins `hard`), so it stays opt-in. `soft` regresses one drifted set. Output: Bouchet `resume_dish/lvl/out`. Tests at this point: 314 passed, 22 skipped.
+
+**SAM 3 segmentation losses on plated scenes (2026-11-12, dev only).** Detections were dumped once per scene and replayed through `run_meal` (`--sam-replay`, `pipeline/foodscan/sam_replay.py`); replay reproduces live SAM per-item volumes exactly (8 scenes). Dev set: 174 scenes (training subset + v3 val), 552 scored items. v4 test and v4 novel are reserved: a default replay was run on them as a sealed baseline and not inspected.
+
+| | Alone | Merged, same name | Merged, other name | Unmatched |
+|---|---|---|---|---|
+| SAM 3 masks | 329 | 48 | 166 | 9 |
+| Ground-truth masks | 518 | 26 | 0 | 8 |
+
+Almost all of the SAM loss is items merged with a differently named neighbour (one "white rice" item owning rice and dal; one "lasagna" item owning five items). A first check suggests the SAM masks already span several items in 2D, which would put the cause in prompting and masks rather than the 2D-to-3D linker; this is unconfirmed (job output not yet read).
+
+| Variant (dev, 552 items) | Matched alone | Merged items | Median APE |
+|---|---|---|---|
+| Default | 329 | 214 | 23.8% |
+| `--merge instance` | 360 | 183 | 24.4% |
+| `--linker repair` | 306 | 238 | 23.4% |
+
+No APE difference is significant (paired CIs span zero). The prompt-side split was tried (`--mask-split`, below) and did not help. Tools: `pipeline/eval/samlift_{dump,run,report,lost,merge,rawcheck}.py`.
+
+**Correction (strict rescore, `results/error_budget/HONEST_METRIC.md`).** The earlier per-GT-item paired tables (samlift_report tables 3 and 4, samlift_freed 16.9 vs 33.7) used oracle proportional allocation of a merged item's volume to its GT members, which flatters merges. The per-kept-item medians in the table above (23.8 / 24.4 / 23.4) are group-sum and stand. Strict rescore on the same 174 dev scenes (each kept item scored in full against one GT item, unowned or blob-covered GT items = 100% error):
+
+| Variant | Strict median APE | % GT missed | Predicted items only | Group-sum |
+|---|---|---|---|---|
+| Default | 44.2% [38.1, 54.6] | 23.9% | 27.6% | 23.8% |
+| `--merge none` | 34.3% [29.8, 37.8] | 9.2% | 29.7% | 27.5% |
+
+`--merge none` vs default, paired strict: -9.9 [-18.2, -5.6]. The win comes from missing fewer items, not from better volumes: on items that get a prediction it is worse (29.7 vs 27.6) and by group-sum it is worse (27.5 vs 23.8). The 2D pre-lift split (`--mask-split`, variants `sp_*`, `results/samlift_split/`) never beats default (best sp_mig +1.9 [-4.3, +7.0]; sp_msn +9.9 [+3.4, +22.2] worse). 2D split cues fail (splitcheck): depth splits 0 of 221 multi-item masks; colour separates at most 3% cleanly.
+
+Recommendation: with SAM 3 masks, use `--merge none` if the metric is strict per-item error (opt-in, default unchanged); keep the caveat above, since it does not improve per-item volume or group-sum error.
+
+**SAM 3 prompting (2026-11-12, dev only; `results/samprompt/README.md`).** Current setup: generic prompt "food" (kept at score >= 0.3), one prompt per item name simplified to its last two words (>= 0.2), aux plate/bowl/cup and cutlery prompts; the generic prompt does almost all the work (name prompts alone find 29% of items). 2D own-mask share (frame/item pairs where the dominant mask holds the item and nothing else), full dev 174 scenes: 76.8% with "food", 81.5% with "single food item" (+4.7 [+2.8, +6.7]). The prompt was chosen on a 40-scene subset of dev and then evaluated on all of dev, so this is not a clean estimate. A critic for "mask holds more than one food" reaches AUC 0.93 (learned, trained on synthetic training scenes) and 0.82 (Qwen2-VL-2B); re-prompting inside flagged masks adds about 1 point at best, so it is not worth its complexity.
+
+Combo test through `run_meal` (dev, 552 items; fs = "single food item" dump, mn = `--merge none`, msn = `--merge samename`), median APE change vs default [95% CI]:
+
+| Variant | Old metric | Strict | % GT missed |
+|---|---|---|---|
+| default | 23.8 | 44.2 | 23.9 |
+| fs | 23.6 (-0.2 [-2.7, +1.5]) | 42.3 (-1.9 [-8.8, +3.4]) | 22.3 |
+| mn | 27.8 (+4.0 [+0.4, +7.5]) | 34.3 (-9.9 [-18.2, -5.6]) | 9.2 |
+| msn | 25.3 (+1.6 [-0.9, +3.8]) | 40.5 (-3.7 [-8.3, -0.8]) | 18.3 |
+| fs+mn | 27.7 (+3.9 [+0.3, +7.7]) | 31.4 (-12.7 [-21.1, -7.8]) | 6.9 |
+| fs+msn | 25.3 (+1.5 [-1.7, +4.4]) | 38.2 (-6.0 [-12.5, -1.3]) | 16.3 |
+
+Best strict result is fs+mn at 31.4%. The gain comes from fewer missed items, not better volumes, and it leaves 195 orphan fragments (1569 mL) that dish totals do not assess. The prompt change alone is not significant under either metric. Cross-name merging is mostly not fixed by prompting (166 to 158 items merged with a differently named neighbour with fs). The sealed v4 test and novel sets have not been used for any of this.
+
+Name-truncation bug, unfixed: `pipeline/foodscan/segment.py:92` (`simplify` keeps the last two words, so "mac and cheese" becomes "and cheese"). Whole-name prompting showed no significant 2D change (+1.1 own [-0.1, +3.4]) on the 40-scene subset.
+
+Open decisions for the author:
+- Freeze fs+mn and test it once on sealed v4.
+- Fix `segment.py:92`.
+- Retune iphone_v2 before trusting any stress number that uses it (10a).
+- Consider fine-tuning SAM 3 on synthetic ground-truth masks (planned in `docs/model_survey.md`, never run).
+- Whether to report dish totals and per-class volume as the plated headline; whether to capture about 20 real plates with measured volumes; which external datasets to bring in.
+
+## 10a. Realistic phone depth noise and the v5 benchmark (2026-11-12)
+
+Noise fit. Fitted on our 7 usable real scans (all iPad; scans 201428, 201507, 201530 dropped as mostly confidence 0), per frame against each frame's own RANSAC table plane. ARKitScenes was not used: its laser ground truth is room-scale (1-4 m) and does not transfer to 0.3-0.5 m tabletop noise.
+
+| statistic | real (n=7) | legacy sim, v4 Blender (n=8) | `iphone_v1`, v5 smoke (n=5) |
+|---|---|---|---|
+| within-frame sigma (mm) | 1.78 | 3.16 | 2.47 |
+| 3-pixel high-pass part (mm) | 0.24 | 1.44 | 0.30 |
+| autocorrelation, lag 1 / lag 8 | 0.97 / 0.71 | 0.87 / 0.48 | 0.89 / 0.63 |
+| confidence 0 / 1 / 2 share | .009 / .040 / .951 | .048 / .138 / .820 | .033 / .026 / .940 |
+| edge ramp (bridged fraction) | 0.83 | 0.38 | 0.79 |
+| edge bleed outside mask (px) | 0.33 | - | 1.12 |
+| sigma against a global plane (mm, median over scans) | 5.14 | 5.61 | 4.7 |
+| per-frame offset SD (mm, median over scans) | 3.36 | 2.53 | 3.28 |
+
+The real values for the last two rows (5.14 and 3.36 mm) are reproduced by `pipeline/eval/global_plane_stats.py` (output `results/synth_v5/global_plane_stats.json`). The legacy values (5.61 and 2.53 mm) come from the 24-scene floor audit (`results/error_budget/floor/depthstats_synth_v4.json`), not from the 8 v4 scenes used in the other legacy rows.
+
+Findings: real in-frame noise is a smooth field, not white; the "about 5 mm" real-noise figure used in sections 3.4, 3.5 and 9 is mostly per-frame offset and tilt from pose error measured against a global plane, with only about 1.8 mm within a frame. The legacy simulator had too much pixel-level noise and flagged object edges as confidence 0, which hid depth bleed from carving; real confidence does not flag edges. Noise grows with incidence angle (sigma = 2.0 mm x sqrt(1 + ((incidence - 45 deg)+ / 15.7 deg)^2)) and has no depth trend over 0.2-0.65 m. Remaining mismatches: edge bleed on rendered scenes is too wide (1.12 vs 0.33 px; `edge_sigma_px` likely needs about 1.0), confidence 0 is 3.3% vs 0.9%, and per-frame tilt from pose error is about half of real in the v5 smoke (median 0.56 vs 1.03 degrees). The split of noise into world-fixed / per-frame / image-fixed parts (0.3 / 0.4 / 0.3) is assumed, not identified by the data. Profile: `LidarParams.for_profile("legacy" | "iphone_v1")`, `synth.batch --noise-profile iphone_v1`; legacy output is bit-identical to before (golden test).
+
+v5 split. No unused procedural generators existed (training used all 48), so 29 new generators (23 fills, 3 toppings, 3 greens) and 12 meal templates were added (`synth/foods_v5.py`, `--v5-foods`); they share geometry code families and consistency classes with training. Disjointness check against the 820 training scenes (`python -m eval.v5_split check --strict-generators --strict-templates`): 0 mesh, 0 generator and 0 template overlap. Meshes do overlap the earlier held-out sets (only 18 never-trained meshes exist; v4 and fresh used 17). HDRIs, tables and dish kinds are shared with training.
+
+Smoke batch: 5 scenes, 16 items, rendered on one GPU in 28 minutes with no failures, and run through `run_meal` with ground-truth masks and with SAM 3 masks. Per-item errors 12-93% on ground-truth masks (per-scene medians); large SAM errors are mostly merged same-name items and thin soups. Five scenes say nothing about accuracy. Estimated cost: 150 held-out scenes about 14 GPU-hours plus 2.5 h of `run_meal`; 2,000 training scenes about 187 GPU-hours plus 30 h.
+
+**`iphone_v2` and the 150-scene held-out v5 run** (`results/synth_v5/README.md`, `HELDOUT_V5.md`, `STRESS_IPHONE.md`, `sensor_table_v2.md`, `sensor_table_v2_150.md`). `iphone_v2` is `iphone_v1` with edge sigma 1.5 to 1.2 px, min range 0.18 to 0.12 m, dark/specular drop probability 0.3 to 0.1 and per-frame rotation step 0.05-0.2 to 0.3-0.9 deg rms; tuned on 5 scenes. The 150 held-out scenes (seed 5, 509 scored GT items) have 0 mesh, generator and template overlap with the 820 training scenes. A generator bug (`spec_hard.py`, eager default in `next(..., GREENS[3])`, 28 of 150 scenes) was fixed.
+
+IMPORTANT CAVEAT: `iphone_v2` is NOT validated. The 150-scene check (`sensor_table_v2_150.md`) has 18 of 29 statistics inside the real range, and the tuned ones miss: per-frame tilt 1.72 deg vs real 1.03 (max 1.45); sigma against a global plane 8.3 mm vs real 5.14 (max 6.5); edge bleed 0.05 px vs real 0.25-0.40. It is too harsh on pose rotation (about 1.7x too much) and too sharp at edges. Every number below that uses `iphone_v2` is therefore a pessimistic bound, and the legacy 2 mm numbers (sections 3.1-3.4) are optimistic. Single-item accuracy under realistic noise lies between the two and is unresolved. It needs a retune (rotation step about 0.2-0.5 deg, edge sigma about 1.4) validated on scenes not used for tuning. It was not retuned because that would fit to the check.
+
+Single-item stress test with `iphone_v2` (median APE, same objects and trajectories as the 2 mm scans; pessimistic bound, see caveat):
+
+| Set | n | legacy 2 mm | `iphone_v2` default |
+|---|---|---|---|
+| NV-3D clean | 99 | 2.17% | 9.25% |
+| NV-3D drifted | 99 | 4.06% | 7.82% |
+| MF3D held-out clean | 63 | - | 5.33% |
+| MF3D held-out drifted | 63 | 3.09% | 6.68% |
+
+`noise_adapt` changes nothing (+0.00 to +0.08 points; the estimated noise is about 2.3 mm, below its 2.8 mm trigger). `shrink` is -0.29 [-2.13, +0.20] on MF3D drifted held-out, not significant.
+
+Plated held-out, real `run_meal` default (no flags), 509 scored GT items, median item APE, scene-clustered 95% CI; strict = missed GT items count as 100% (largest-GT proxy):
+
+| Masks | Old metric | Strict | Dish total |
+|---|---|---|---|
+| GT masks | 29.5% [25.1, 34.7] | 36.0% [30.2, 43.1] | 10.3% [8.4, 13.7] |
+| SAM 3 masks | 25.3% [18.9, 30.8] | 80.0% [59.8, 98.2] | 11.4% [9.2, 15.7] |
+
+With SAM 3, 33.2% of GT items are covered by merged blobs; items that got a prediction score 31.1%. Variants vs default (GT masks, paired): `noise_adapt` is worse (+2.6 [-0.0, +6.8] per item, strict +6.4 [+1.0, +9.9], dish total +2.9 [+0.5, +5.3]) and must not become the default; `shrink` -2.6 [-5.7, +0.1], not significant (strict -3.2 [-7.9, +0.4]). The learned correction on its own trained snapshot, GT masks: 30.3% to 21.1% (-9.2 [-12.6, -3.7]; strict 36.7% to 27.0%), dish total unchanged. It is refused on the current snapshot (code hash mismatch). The SAM 3 learned rows are invalid: the older snapshot's SAM runs kept 472 items and missed 7% of GT, identical to GT-mask runs, so they appear to have used ground-truth masks. There is no valid SAM 3 test of the learned correction on v5.
+
+## 11. Where the detail is
+
+| Topic | File |
+|---|---|
+| Carve pipeline reference | `results/CARVE_PIPELINE.md` |
+| Error budget and oracle ladder | `results/error_budget/README.md` |
+| Shell model, all views, gate centre | `results/error_budget/CARVE_FIXES.md` |
+| Hidden-volume estimate | `results/error_budget/HULL_EXCESS.md` |
+| Verification (carve stack; final default) | `results/error_budget/VERIFY.md`, `VERIFY_FINAL.md` |
+| Final defaults | `results/error_budget/FINAL_DEFAULTS.md`, `REAL_AND_DEFAULTS.md` |
+| Pose refinement, speed, noise robustness | `results/nv3d/e2e/POSE_REFINE.md`, `noise_adapt_final_tables.md` |
+| Plated scenes in `run_meal`; partition | `results/error_budget/PLATED_RUNMEAL.md`, `PARTITION.md` |
+| Synth harness, hidden volume | `results/error_budget/SYNTH_STACK.md`, `SYNTH_HIDDEN.md` |
+| Learned model | `results/error_budget/synth_learn/` |
+| Scene composition and separation | `results/amodal_scene/README.md` |
+| SAM 3D | `results/sam3d_fuse/README.md`, `results/sam3d_real/improvements/FILL_FIX.md` |
+| Mass budget | `results/error_budget/MASS_BUDGET.md` |
+| Plated research and plan | `results/PLATED_RESEARCH.md` |
+| Datasets | `results/DATASETS_SURVEY.md` |
+| Phone noise model and v5 | `results/synth_v5/README.md`, `HELDOUT_V5.md`, `STRESS_IPHONE.md` |
+| Honest (strict) per-item metric | `results/error_budget/HONEST_METRIC.md` |
+| SAM 3 mask splitting | `results/samlift_split/` |
+| SAM 3 prompting | `results/samprompt/README.md` |
+| TrueDepth (front camera) odometry and volume path | `results/truedepth_odometry.md` |
+| Merge of `resume-precrash` into `nov-checkpoint`, conflict log and reproduction | `results/main_path/MERGE_VERIFY.md` |

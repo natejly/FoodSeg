@@ -67,6 +67,8 @@ def make_view(src: Path, dst: Path, masks_from: Path | None = None) -> Path:
 def one(mode: str, scan: Path, res: Path, variant: str, key: str, gt: dict, volume: str = "plane", reuse: bool = False, **carve) -> dict:
     out: dict = {"key": key, "variant": variant, "mode": mode}
     t = time.time()
+    perturb = carve.pop("mask_perturb", None)      # mask_perturb spec: perturbed copy of the masks the pipeline reads (RES/maskperturb/<variant>/<key>/masks)
+    pdir = res / "maskperturb" / variant / key / "masks"
     if mode == "names":
         from foodscan.loader import Scan
         from foodscan.naming import name_scan, pick_views
@@ -75,7 +77,12 @@ def one(mode: str, scan: Path, res: Path, variant: str, key: str, gt: dict, volu
     else:
         from foodscan.run_meal import run
         if mode == "A":
-            r = run(scan, masks_dir=scan / "gt/masks", names=[oracle_name(gt)], nutrition=False, poses=POSES, volume=volume, **carve)
+            md = scan / "gt/masks"
+            if perturb:
+                from eval.mask_perturb import perturb_dir
+                md = perturb_dir(md, pdir, perturb)
+                out["mask_perturb"] = perturb
+            r = run(scan, masks_dir=md, names=[oracle_name(gt)], nutrition=False, poses=POSES, volume=volume, **carve)
         else:
             nf = res / "names" / variant / f"{key}.json"
             names = json.loads(nf.read_text())["names"] if nf.exists() else []
@@ -83,7 +90,14 @@ def one(mode: str, scan: Path, res: Path, variant: str, key: str, gt: dict, volu
             out["vlm_empty"] = not names
             if not reuse:      # reuse: the view already holds the masks of a finished B run (no SAM 3)
                 shutil.rmtree(scan / "masks", ignore_errors=True)
-            r = run(scan, names=names, segment=not reuse, nutrition=False, poses="arkit", volume=volume)
+            bkw = {}
+            if reuse and perturb:      # B has no masks before SAM 3 runs: perturb only the reused ones
+                from eval.mask_perturb import perturb_dir
+                bkw["masks_dir"] = perturb_dir(scan / "masks", pdir, perturb)
+                out["mask_perturb"] = perturb
+            r = run(scan, names=names, segment=not reuse, nutrition=False, poses="arkit", volume=volume, carve_legacy=carve.get("carve_legacy", False),
+                    **{k: carve[k] for k in ("support_local", "support_local_fit", "halo_fix", "mask_carve") if k in carve and (reuse or carve[k] is False)},
+                    **{k: carve[k] for k in ("pose_refine", "pose_refine_kw", "dish_surface", "fuse_stride", "fuse_min_conf") if k in carve}, **bkw)
             out.update(prompts=names, **mask_iou(scan))
             shutil.rmtree(scan / "masks" / "raw", ignore_errors=True)
         out["result"] = r
@@ -104,7 +118,8 @@ def main() -> None:
     ap.add_argument("--carve-margin-k", type=float, default=None)
     ap.add_argument("--carve-margin-floor-mm", type=float, default=None)
     ap.add_argument("--carve-margin-mm", type=float, default=None)
-    ap.add_argument("--carve-legacy", action="store_true", help="vote_frac 0 (min_votes 1: the pre-adaptive carving)")
+    ap.add_argument("--carve-prevote", action="store_true", help="vote_frac 0 (min_votes 1: the pre-adaptive carving); was --carve-legacy before the carve-stack default change")
+    ap.add_argument("--carve-legacy", action="store_true", help="run_meal carve_legacy: stride 2 + constant shell + no hidden model (the pre-2026-11 default; new default = all views + shell model + hidden frac)")
     ap.add_argument("--view-root", type=Path, default=None, help="run on symlink views of the scans under this root (own masks/, lift.npz)")
     ap.add_argument("--reuse-masks", type=Path, default=None, help="B only, needs --view-root: copy masks/ from this view root (a finished B run) and skip SAM 3")
     ap.add_argument("--names-from", type=Path, default=None, help="B only: RES dir whose names/ holds the VLM names (default: res)")
@@ -112,19 +127,81 @@ def main() -> None:
     ap.add_argument("--pairs", default="", help="file with KEY:VARIANT lines: run only those scans (robust re-run of the failures)")
     ap.add_argument("--pose-correct", action="store_true", help="run_meal pose_correct=True")
     ap.add_argument("--shell-mm", type=float, default=None, help="override foodscan.volume.CARVE_SHELL_MM for this run (0 = shell correction off)")
+    ap.add_argument("--pose-refine", action="store_const", const=True, default=None, dest="pose_refine", help="run_meal pose_refine=True (default on unless --carve-legacy; empty --pose-refine-kw = built-in masks/raw/object kwargs)")
+    ap.add_argument("--no-pose-refine", action="store_const", const=False, dest="pose_refine", help="run_meal pose_refine=False (the later of the two flags wins)")
+    ap.add_argument("--dish-surface", default=None, choices=["off", "flat", "surface"], help="run_meal dish_surface (default flat, off under --carve-legacy; off = ring-only support)")
+    ap.add_argument("--fuse-stride", type=int, default=None, help="run_meal fuse_stride (default: view policy; 2 under --carve-legacy)")
+    ap.add_argument("--fuse-min-conf", type=int, default=None, help="run_meal fuse_min_conf (default: view policy; 2 under --carve-legacy)")
+    ap.add_argument("--pose-refine-kw", default="{}", help="JSON kwargs for pose_refine")
+    ap.add_argument("--carve-shell-mm", type=float, default=None, help="run_meal carve_shell_mm (shell for every pose mode; default: 0 if pose-correct applied else 0.7)")
+    ap.add_argument("--carve-margin-cap-mm", type=float, default=None, help="run_meal opt-in margin cap (default off)")
+    ap.add_argument("--carve-shell-taper-mm", type=float, default=0.0, help="run_meal opt-in shell taper (default off)")
+    ap.add_argument("--carve-all-views", action="store_true", help="run_meal opt-in: carve with every valid frame (stride 1)")
+    ap.add_argument("--carve-gate-centre", default="food", choices=["all", "food"], help="run_meal auto-gate azimuth centre (default food; all = the pre-fix behaviour)")
+    ap.add_argument("--carve-shell-model", action="store_true", help="run_meal opt-in derived hull-offset correction (replaces the constant shell)")
+    ap.add_argument("--carve-shell-model-scale", type=float, default=1.0)
+    ap.add_argument("--carve-hidden-model", default=None, choices=["dump", "geom", "frac", "reg", "none"], help="run_meal hull-excess estimate (default frac unless --carve-legacy; none = off)")
+    ap.add_argument("--no-support-local", action="store_const", const=False, dest="support_local", help="run_meal support_local=False (the later of the two flags wins; beats --mask-evidence's support-local)")
+    ap.add_argument("--support-local", action="store_const", const=True, default=None, dest="support_local", help="run_meal item-local (default on unless --carve-legacy) support height (foodscan.mask_evidence; needs masks before the run: mode A, or B with --reuse-masks)")
+    ap.add_argument("--support-local-fit", default="plane", choices=["plane", "const"])
+    ap.add_argument("--halo-fix", action="store_true", help="run_meal opt-in depth-halo repair at the food masks")
+    ap.add_argument("--mask-carve", action="store_true", help="run_meal opt-in silhouette carving")
+    ap.add_argument("--mask-evidence", action="store_true", help="--support-local --halo-fix --mask-carve")
+    ap.add_argument("--mask-perturb", default="", help="JSON mask_perturb spec, e.g. '{\"dilate\":2}' or '{\"noise\":1.5,\"seed\":1}': perturb the masks fed to run_meal (mode A GT masks; mode B only with --reuse-masks)")
     ap.add_argument("--poses", default="arkit", help="mode A: run_meal poses= (default arkit)")
+    ap.add_argument("--merge", default=None, choices=["name", "instance"], help="run_meal merge (default: not passed = name); instance = opt-in instance-aware merge of touching same-name fragments")
+    ap.add_argument("--partition", default=None, choices=["columns", "nearest"], help="run_meal partition (default: not passed = columns); nearest = opt-in scene partition of touching items")
     args = ap.parse_args()
     global POSES
     POSES = args.poses
+    if args.shell_mm is not None and not args.carve_legacy:
+        ap.error("--shell-mm overrides the constant shell, which only the --carve-legacy stack uses")
     if args.shell_mm is not None:
         from foodscan import volume as V
         V.CARVE_SHELL_MM = args.shell_mm
-    if args.carve_legacy:
+    if args.carve_prevote:
         from foodscan import volume as V
         V.CARVE_VOTE_FRAC, V.CARVE_MIN_VOTES = 0.0, 1
     carve = {k: getattr(args, k) for k in ("carve_margin_k", "carve_margin_floor_mm", "carve_margin_mm")}
     if args.pose_correct:
         carve["pose_correct"] = True
+    if args.pose_refine is not None:
+        carve["pose_refine"] = args.pose_refine
+    if json.loads(args.pose_refine_kw):      # empty = run_meal's built-in kwargs (POSE_REFINE_DEFAULT_KW)
+        carve["pose_refine_kw"] = json.loads(args.pose_refine_kw)
+    if args.carve_shell_mm is not None:
+        carve["carve_shell_mm"] = args.carve_shell_mm
+    if args.carve_margin_cap_mm is not None:
+        carve["carve_margin_cap_mm"] = args.carve_margin_cap_mm
+    if args.carve_shell_taper_mm:
+        carve["carve_shell_taper_mm"] = args.carve_shell_taper_mm
+    if args.carve_all_views:
+        carve["carve_view_stride"] = 1
+    if args.carve_legacy:
+        carve["carve_legacy"] = True
+    carve["carve_gate_centre"] = args.carve_gate_centre
+    if args.carve_hidden_model:
+        carve["carve_hidden_model"] = args.carve_hidden_model
+    if args.carve_shell_model:
+        carve["carve_shell_model"] = True
+    carve["carve_shell_model_scale"] = args.carve_shell_model_scale
+    if args.support_local or (args.support_local is None and args.mask_evidence):
+        carve["support_local"], carve["support_local_fit"] = True, args.support_local_fit
+    elif args.support_local is False:
+        carve["support_local"] = False
+    if args.halo_fix or args.mask_evidence:
+        carve["halo_fix"] = True
+    if args.mask_carve or args.mask_evidence:
+        carve["mask_carve"] = True
+    for k in ("dish_surface", "fuse_stride", "fuse_min_conf"):
+        if getattr(args, k) is not None:
+            carve[k] = getattr(args, k)
+    if args.mask_perturb:
+        carve["mask_perturb"] = json.loads(args.mask_perturb)
+    if args.partition:
+        carve["partition"] = args.partition
+    if args.merge:
+        carve["merge"] = args.merge
     keys = sorted(p.parent.name for p in (args.scans / "orbit").glob("*/gt.json"))
     if args.keys:
         keys = [k for k in keys if k in args.keys.split(",")]

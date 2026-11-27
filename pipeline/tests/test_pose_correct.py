@@ -76,7 +76,7 @@ def test_drift_reduced():
 
 
 if __name__ == "__main__":
-    test_drift_reduced(); test_gate()
+    test_drift_reduced(); test_gate(); test_carve_shell_override(); test_shell_taper_is_opt_in()
 
 
 def test_gate(monkeypatch=None):
@@ -102,3 +102,37 @@ def test_gate(monkeypatch=None):
     finally:
         pcm.correct_poses, pcm.feature_correct = save
     assert carve_shell_corrected_ml(100.0, 2.0, 0.0) == 100.0 and carve_shell_corrected_ml(100.0, 2.0) < 100.0
+
+
+def test_carve_shell_override():
+    """run_meal carve shell: None -> default rule (shell default when poses unchanged, 0.0 when the correction applied); an explicit carve_shell_mm always wins."""
+    import tempfile
+    from pathlib import Path
+    import open3d as o3d
+    import foodscan.pose_correct as pcm
+    import foodscan.run_meal as rm
+    from eval.mf3d_to_scan import render_scan
+    box = o3d.geometry.TriangleMesh.create_box(0.06, 0.05, 0.04).translate([-0.03, -0.025, 0])
+    box.compute_vertex_normals()
+    seen = []
+    save_c, save_p = rm.carve_shell_corrected_ml, pcm.pose_correct
+    rm.carve_shell_corrected_ml = lambda v, m, shell=None, *a: (seen.append(shell), v)[1]
+    try:
+        with tempfile.TemporaryDirectory() as d:
+            render_scan(box, Path(d), "box", {}, "box", np.random.default_rng(0), rgb_w=320, depth_noise=0.002)
+            scan = Path(d) / "orbit" / "box"
+            pcm.pose_correct = lambda sc, **k: ({f.index: f.T_cw for f in sc.frames}, {"mode": "feature"})
+            for pc, shell, want in ((False, None, None), (False, 0.0, 0.0), (True, None, 0.0), (True, 0.7, 0.7)):
+                seen.clear()
+                rm.run(scan, names=["box"], nutrition=False, poses="arkit", volume="carve", pose_correct=pc, carve_shell_mm=shell, carve_legacy=True)
+                assert seen and set(seen) == {want}, (pc, shell, want, seen)
+    finally:
+        rm.carve_shell_corrected_ml, pcm.pose_correct = save_c, save_p
+
+
+def test_shell_taper_is_opt_in():
+    from foodscan.volume import carve_shell_corrected_ml as f
+    assert f(100.0, 4.4) < 100.0 and f(100.0, 4.6) == 100.0                       # default: hard switch at 4.5 mm
+    assert f(100.0, 4.4, None, 0.0) == f(100.0, 4.4)
+    assert abs(f(100.0, 4.49, None, 1.0) - f(100.0, 4.51, None, 1.0)) < 0.1        # taper: continuous across 4.5
+    assert f(100.0, 3.4, None, 1.0) == f(100.0, 3.4) and f(100.0, 5.6, None, 1.0) == 100.0

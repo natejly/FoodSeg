@@ -1,0 +1,320 @@
+{
+ "scene_id": "s000013",
+ "synthetic": true,
+ "preset": "hard",
+ "distractors": [],
+ "phone_camera": {
+  "wb_gain": [
+   0.9819718997138385,
+   1.0,
+   1.0192553871691719
+  ],
+  "noise_sigma": 2.606343654116703,
+  "blur_px_max": 2.240179264832995,
+  "defocus_p": 0.17574379982901747,
+  "jpeg_quality": 88,
+  "ev_bias": -0.2511316310798594,
+  "vignette": 0.17550323428488507,
+  "ca_px": 1.1134541905028246,
+  "sharpen": 0.08766333824921561,
+  "ae_target": 0.9692252944683878,
+  "ae_follow": 0.4765559052294156,
+  "ae_drift_ev": 0.19655429989874268,
+  "ae_phase": [
+   5.253254658781448,
+   3.90026395442267,
+   4.851401999439732,
+   0.5196297630958295
+  ],
+  "iso": 222.36346548325446,
+  "lens_sigma": 1.0605537716499494,
+  "awb_strength": 0.2972982711108058,
+  "wb_drift": 0.022428115999625346,
+  "ccm_err": [
+   0.0033047016449820944,
+   -0.026915466794974377,
+   -0.020135791668418297,
+   -0.027044021099700496,
+   0.011024771963652128,
+   0.022924330030707738
+  ],
+  "lt_comp": 0.7586841940500579,
+  "lt_detail": 1.0503123315265999,
+  "contrast": 1.1614802875725332,
+  "saturation": 1.091981931245651,
+  "vibrance": 0.12039314845590278,
+  "nr_luma": 0.6519244033978202,
+  "nr_chroma": 3.6615825516636304,
+  "sharpen_sigma": 1.1194975231796331,
+  "motion_p": 0.4141692557442861,
+  "degraded": false
+ },
+ "container": {
+  "kind": "plate",
+  "R": 0.1219338,
+  "H": 0.038908,
+  "floor": 0.006,
+  "q": 2.5,
+  "well_r": 0.040644599999999996,
+  "rim_w": 0.0135482,
+  "wall": 0.004,
+  "edge_r": 0.002,
+  "foot_r": 0.0,
+  "square": 0.0,
+  "capacity_ml": null,
+  "asset": {
+   "mesh": "/nfs/roberts/project/cpsc4900/cpsc4900_njl36/data/datasets/online/gso/Threshold_Dinner_Plate_Square_Rim_White_Porcelain/meshes/model.obj",
+   "fmt": "obj",
+   "name": "gso_Threshold_Dinner_Plate_Square_Rim_White_Porcelain",
+   "up_axis": "Z",
+   "yaw": 4.448200757687388
+  },
+  "source": "gso",
+  "licence": "CC BY 4.0"
+ },
+ "table_plane_arkit": {
+  "normal": [
+   0.0,
+   1.0,
+   0.0
+  ],
+  "point": [
+   -0.0161611432298831,
+   -0.7028236925597375,
+   -0.4983380058708504
+  ]
+ },
+ "world_to_arkit": [
+  [
+   0.9877260502442121,
+   -0.15619618967493443,
+   0.0,
+   -0.0161611432298831
+  ],
+  [
+   0.0,
+   0.0,
+   1.0,
+   -0.7028236925597375
+  ],
+  [
+   -0.15619618967493443,
+   -0.9877260502442121,
+   0.0,
+   -0.4983380058708504
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   1.0
+  ]
+ ],
+ "items": [
+  {
+   "id": 1,
+   "name": "toast-with-strawberry-jam",
+   "category": "toast-with-strawberry-jam",
+   "source": "nv3d",
+   "asset_id": "nv3d_id-58-toast-with-strawberry-jam-66g_poly",
+   "volume_ml": 110.00000000000001,
+   "mass_g": 66.0,
+   "procedural": false,
+   "generated": false,
+   "mass_source": "asset",
+   "kcal": 123.84,
+   "scene_volume_ml": 109.99999425367459,
+   "frames_visible": 24,
+   "off_container": false,
+   "pose_arkit": [
+    [
+     -0.004363257737485614,
+     -0.20795314739786003,
+     -0.0013147183852983298,
+     -0.043531955633228814
+    ],
+    [
+     -0.20757819712162018,
+     0.004434583708643913,
+     -0.012526349164545536,
+     -0.6797125261272376
+    ],
+    [
+     0.0125513731385822,
+     0.0010492707729827999,
+     -0.2076213920394462,
+     -0.526536688633576
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "fill": null,
+   "shape": {
+    "kind": "single"
+   },
+   "visible_surface_frac": 0.624053826745164,
+   "contact_surface_frac": 0.01266820857863751,
+   "volume_envelope_ml": 153.04461771249774,
+   "hull_volume_ml": 140.61743597728614,
+   "envelope_ratio": 1.391314706477252,
+   "bulk_density_g_ml": 0.43124678924667853,
+   "n_gt_points": 19024,
+   "bbox_arkit": [
+    [
+     -0.09788716584444046,
+     -0.692888617515564,
+     -0.5813453197479248
+    ],
+    [
+     0.010868105106055737,
+     -0.6658855080604553,
+     -0.47107282280921936
+    ]
+   ],
+   "volume_above_container_ml": 0.0,
+   "volume_above_table_ml": 115.39466118812561
+  },
+  {
+   "id": 2,
+   "name": "toast-with-strawberry-jam",
+   "category": "toast-with-strawberry-jam",
+   "source": "nv3d",
+   "asset_id": "nv3d_id-58-toast-with-strawberry-jam-66g_poly",
+   "volume_ml": 110.00000000000001,
+   "mass_g": 66.0,
+   "procedural": false,
+   "generated": false,
+   "mass_source": "asset",
+   "kcal": 123.84,
+   "scene_volume_ml": 109.9999924214721,
+   "frames_visible": 24,
+   "off_container": false,
+   "pose_arkit": [
+    [
+     0.0076829749646957785,
+     0.027128687262791162,
+     -0.2060831874664175,
+     -0.01055062104776551
+    ],
+    [
+     -0.20785503089427948,
+     0.0025846974458545446,
+     -0.0074087814427912235,
+     -0.6784641459579652
+    ],
+    [
+     0.0015945544681371783,
+     0.20621017351639043,
+     0.0272048445779263,
+     -0.46132270435118194
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "fill": null,
+   "shape": {
+    "kind": "single"
+   },
+   "visible_surface_frac": 0.6345668629100084,
+   "contact_surface_frac": 0.01293103448275862,
+   "volume_envelope_ml": 158.6724886894226,
+   "hull_volume_ml": 140.45510627054566,
+   "envelope_ratio": 1.4424771699038417,
+   "bulk_density_g_ml": 0.4159511238850297,
+   "n_gt_points": 19024,
+   "bbox_arkit": [
+    [
+     -0.05869723856449127,
+     -0.6926155686378479,
+     -0.5196660757064819
+    ],
+    [
+     0.04892546311020851,
+     -0.6640079617500305,
+     -0.40151581168174744
+    ]
+   ],
+   "volume_above_container_ml": 0.0,
+   "volume_above_table_ml": 115.9462628364563
+  }
+ ],
+ "total_volume_ml": 220.00000000000003,
+ "lidar_params": {
+  "sigma0_m": 0.002070052112053626,
+  "sigma_z2": 0.004,
+  "z0_m": 0.3,
+  "bias_sigma_m": 0.0012,
+  "bias_scale_px": 25.0,
+  "lateral_px": 0.25,
+  "bleed_px": 1.0,
+  "dark_lum": 0.06,
+  "p_drop_dark": 0.3,
+  "grazing_deg": 75.0,
+  "p_drop_grazing": 0.5,
+  "edge_jump_m": 0.01,
+  "min_range_m": 0.18,
+  "smooth_factor": 0.4,
+  "noise_blur_px": 1.0563447641514365,
+  "drop_mult": 1.1384675067197887,
+  "persistent": true,
+  "bias_amp_m": 0.0015022461906499455,
+  "bias_mix": [
+   0.5340953789418782,
+   0.4659046210581218
+  ],
+  "bias_innov_frac": 0.2,
+  "field_seed": 467278533,
+  "spec_lum": 0.95,
+  "p_drop_spec": 0.3,
+  "far_bias": 0.7590726140228541,
+  "translucent_bias_m": 0.0024226712402645022
+ },
+ "pose_noise": {
+  "enabled": true,
+  "trans_step_m": 0.001993198957458644,
+  "rot_step_deg": 0.1938330584975878,
+  "momentum": 0.40116743783009023,
+  "jump_p": 0.05,
+  "jump_m": [
+   0.005,
+   0.01
+  ]
+ },
+ "render": {
+  "spp": 64,
+  "timing_s": {
+   "setup": 2.2063279151916504,
+   "render": 147.7977650165558,
+   "amodal": 103.58943295478821,
+   "total": 253.73934864997864
+  }
+ },
+ "provenance": {
+  "seed": 0,
+  "n_views": 24,
+  "views": 24,
+  "preset": "hard",
+  "git_commit": null,
+  "generator_version": "synth-2.2",
+  "scene_index": 13,
+  "res_scale": 1.0,
+  "spp": 64,
+  "physics": "mpm",
+  "preset_args": {
+   "preset": "hard",
+   "hull_only": false,
+   "mpm_time": 1.0,
+   "n5k": true,
+   "n_hdris": 31,
+   "n_surfaces": 38
+  }
+ }
+}

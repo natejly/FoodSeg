@@ -1,0 +1,10 @@
+categories only in N: 29 ['applesauce', 'asparagus', 'bell pepper', 'biscuits', 'cabbage', 'cereal bars', 'chicken_thighs', 'corn dog', 'crab', 'cucumber', 'edamame', 'frankfurter_sandwich', 'french_fry', 'french_toast', 'fried_egg', 'green_beans', 'hashbrown', 'lasagna', 'nutrition bars', 'pasta_mixed_dishes', 'peanut butter and jelly sandwiches', 'pork_rib', 'pudding', 'quesadilla', 'rice', 'sandwich', 'shrimp', 'taco', 'tortilla_chips']
+categories only in W: 14 ['bacon', 'bagel', 'breaded_fish', 'brownies', 'carrot', 'chicken_nugget', 'cookies', 'crab cake', 'melons', 'strawberry', 'sweet potato', 'tofu', 'waffle', 'yeast_bread']
+kind | n W / n N | median APE W / N | signed W / N
+liquid     1/  2  1.3 / 1.2   -1.3 / 0.3
+pieces    55/ 68  4.3 / 5.7   0.8 / 4.4
+pile      15/ 36  5.3 / 12.6   5.3 / 12.6
+puree      8/ 16  1.9 / 2.4   0.4 / -0.6
+single    21/ 21  2.4 / 4.2   -2.2 / -2.6
+solid     25/ 22  6.4 / 11.2   6.4 / 11.2
+share of kinds in W vs all non-bowl: {'single': (0.17, 0.14), 'puree': (0.06, 0.08), 'pieces': (0.44, 0.42), 'pile': (0.12, 0.18), 'solid': (0.2, 0.16), 'liquid': (0.01, 0.01)}

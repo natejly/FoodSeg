@@ -1,0 +1,144 @@
+{
+ "scan": "s001016",
+ "mass_rule": "envelope",
+ "frames": 24,
+ "support": {
+  "container": "plane",
+  "pose_correct": {
+   "mode": "off"
+  },
+  "plane": {
+   "robust": true,
+   "gravity_fallback": false,
+   "tilt_deg": 0.938771119894919,
+   "n_inliers": 13540
+  },
+  "carve": {
+   "mode": "auto",
+   "used": true,
+   "why": "12 views, azimuth gap 46 deg, sigma 8.8 mm",
+   "sigma_mm": 8.801887279233632,
+   "margin_mm": 8.801887279233632
+  },
+  "lift": {
+   "weighting": "cos",
+   "merged_ids": {},
+   "frames": 24,
+   "agree_fraction": 0.9914866384827212
+  },
+  "merge": {
+   "merged": {},
+   "items": 3
+  }
+ },
+ "plane_normal": [
+  0.013622276531033484,
+  0.9998657746747666,
+  -0.009103088274879127
+ ],
+ "container_fit_ok": null,
+ "dropped_items": [
+  {
+   "id": 3,
+   "name": "carrot",
+   "n_points": 20
+  }
+ ],
+ "items": [
+  {
+   "id": 1,
+   "name": "meatloaf",
+   "mask_score": 1.0,
+   "label_margin": 1.0,
+   "agree_fraction": 0.9970322006232378,
+   "n_points": 6739,
+   "crop": "label",
+   "crop_faces": 11788,
+   "crop_label_faces": 11788,
+   "kind": "solid",
+   "kind_source": "table:synonym",
+   "volume_envelope_ml": 438.81069089666244,
+   "volume_ml": 502.224,
+   "envelope_ratio": 1.08,
+   "volume_solid_est_ml": 465.0222222222222,
+   "footprint_cm2": 85.64,
+   "height_mm": 68.29965554347224,
+   "height_max_mm": 71.2477761053436,
+   "volume_carved_ml": 502.224,
+   "mass_volume_ml": 502.224,
+   "mass_g": 463.1509728,
+   "mass_rule": "envelope_bulk",
+   "density_used_g_ml": 0.9222,
+   "density_kind": "bulk",
+   "density_source": "Author estimate from food-engineering tables: Rahman (2009) Food Properties Handbook 2e, CRC Press; Choi & Okos (1986) in Food Engineering and Process Applications; Katz & Labuza (1981) J Food Sci 46:403 [estimate]",
+   "density_conf": 0.9,
+   "mass_confidence": 0.9,
+   "density_g_per_ml": 0.9222,
+   "kcal": 935.564965056,
+   "protein_g": 81.00510514272,
+   "carb_g": 33.3468700416,
+   "fat_g": 51.13186739712,
+   "nutrition_source": "offline FNDDS 2019-2020 27260010 - Meat loaf, NS as to type of meat",
+   "nutrition_per_100g": {
+    "kcal": 202.0,
+    "protein_g": 17.49,
+    "carb_g": 7.2,
+    "fat_g": 11.04
+   }
+  },
+  {
+   "id": 4,
+   "name": "meatloaf",
+   "mask_score": 1.0,
+   "label_margin": 1.0,
+   "agree_fraction": 0.9867256637168141,
+   "n_points": 678,
+   "crop": "label",
+   "crop_faces": 741,
+   "crop_label_faces": 741,
+   "kind": "solid",
+   "kind_source": "table:synonym",
+   "volume_envelope_ml": 20.468587892170238,
+   "volume_ml": 25.28,
+   "envelope_ratio": 1.08,
+   "volume_solid_est_ml": 23.40740740740741,
+   "footprint_cm2": 6.680000000000001,
+   "height_mm": 120.12316512585247,
+   "height_max_mm": 124.34493957608173,
+   "volume_carved_ml": 25.28,
+   "mass_volume_ml": 25.28,
+   "mass_g": 23.313216,
+   "mass_rule": "envelope_bulk",
+   "density_used_g_ml": 0.9222,
+   "density_kind": "bulk",
+   "density_source": "Author estimate from food-engineering tables: Rahman (2009) Food Properties Handbook 2e, CRC Press; Choi & Okos (1986) in Food Engineering and Process Applications; Katz & Labuza (1981) J Food Sci 46:403 [estimate]",
+   "density_conf": 0.9,
+   "mass_confidence": 0.9,
+   "density_g_per_ml": 0.9222,
+   "kcal": 47.09269632,
+   "protein_g": 4.077481478399999,
+   "carb_g": 1.678551552,
+   "fat_g": 2.5737790464,
+   "nutrition_source": "offline FNDDS 2019-2020 27260010 - Meat loaf, NS as to type of meat",
+   "nutrition_per_100g": {
+    "kcal": 202.0,
+    "protein_g": 17.49,
+    "carb_g": 7.2,
+    "fat_g": 11.04
+   }
+  }
+ ],
+ "totals": {
+  "volume_ml": 527.504,
+  "volume_envelope_ml": 459.2792787888327,
+  "volume_solid_est_ml": 488.4296296296296,
+  "mass_g": 486.4641888,
+  "kcal": 982.657661376,
+  "protein_g": 85.08258662112,
+  "carb_g": 35.0254215936,
+  "fat_g": 53.705646443519996
+ },
+ "prompt_names": [],
+ "status": "ok",
+ "relaxed_sam": false
+}

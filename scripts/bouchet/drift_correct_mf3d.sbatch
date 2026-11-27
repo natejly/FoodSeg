@@ -15,11 +15,11 @@ module load miniconda; source activate $P/envs/thesis
 cd $CODE; export OMP_NUM_THREADS=4 MKL_NUM_THREADS=4 PYTHONPATH=$CODE
 ID=""; [ $C = base ] && ID="--identity"
 python -u -m eval.drift_plane_correct views $SC $O/views --variants orbit $ID > $O.views.log 2>&1 || true
-python -u -m eval.mf3d_e2e_run $SC $O/raw A --volume auto --view-root $O/views --variants orbit
+python -u -m eval.mf3d_e2e_run $SC $O/raw A --no-pose-refine --no-support-local --dish-surface off --fuse-stride 2 --fuse-min-conf 2 --volume auto --view-root $O/views --variants orbit
 for s in 20261017_213105_scan 20261017_212836_scan; do
   V=$O/real/$s; mkdir -p $V.tmp
   python -u -m eval.drift_plane_correct scan $REAL/$s $V $ID > $V.corr.log 2>&1
   rm -rf $V/masks $V/lift.npz; cp -r $IV/$s/masks $V/masks; rm -rf $V/masks/raw
   NM=$(python -c "import json,sys;print(','.join(json.load(open(sys.argv[1]))['names']))" $IV/$s/names.json)
-  python -u -m foodscan.run_meal $V --names "$NM" --volume auto --no-nutrition --out $O/real/$s.auto.json > $O/real/$s.run.log 2>&1
+  python -u -m foodscan.run_meal $V --no-pose-refine --no-support-local --dish-surface off --names "$NM" --volume auto --no-nutrition --out $O/real/$s.auto.json > $O/real/$s.run.log 2>&1
 done

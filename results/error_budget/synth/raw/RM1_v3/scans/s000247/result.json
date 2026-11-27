@@ -1,0 +1,131 @@
+{
+ "scan": "s000247",
+ "mass_rule": "envelope",
+ "frames": 24,
+ "support": {
+  "container": "plate",
+  "icp_fitness": 0.8373239436619718,
+  "icp_rmse_mm": 2.3592572057779186,
+  "covered_fraction": 0.53255,
+  "container_fit_ok": true,
+  "pose_correct": {
+   "mode": "off"
+  },
+  "plane": {
+   "robust": true,
+   "gravity_fallback": false,
+   "tilt_deg": 1.2355741020999877,
+   "n_inliers": 39966
+  },
+  "lift": {
+   "weighting": "cos",
+   "merged_ids": {},
+   "frames": 24,
+   "agree_fraction": 0.9949091858426883
+  },
+  "merge": {
+   "merged": {},
+   "items": 2
+  }
+ },
+ "plane_normal": [
+  0.01991899223372407,
+  0.9997674879299692,
+  0.00825856080635547
+ ],
+ "container_fit_ok": true,
+ "dropped_items": [],
+ "items": [
+  {
+   "id": 1,
+   "name": "brown rice",
+   "mask_score": 1.0,
+   "label_margin": 0.9820201992988586,
+   "agree_fraction": 0.9927759583895204,
+   "n_points": 10353,
+   "crop": "label",
+   "crop_faces": 19851,
+   "crop_label_faces": 19851,
+   "kind": "pile",
+   "kind_source": "table:synonym",
+   "volume_envelope_ml": 356.9452063445053,
+   "volume_ml": 309.1051426652697,
+   "envelope_ratio": 1.18,
+   "volume_solid_est_ml": 302.4959375800893,
+   "footprint_cm2": 116.20000000000002,
+   "height_mm": 48.85944091365405,
+   "height_max_mm": 54.098665635528974,
+   "mass_g": 304.8312062182075,
+   "mass_rule": "envelope_bulk",
+   "density_used_g_ml": 0.854,
+   "density_kind": "bulk",
+   "density_source": "USDA FoodData Central SR Legacy (2018-04 CSV, food_portion.csv) https://fdc.nal.usda.gov/",
+   "density_conf": 0.9,
+   "mass_confidence": 0.9,
+   "density_g_per_ml": 0.854,
+   "kcal": 396.2805680836698,
+   "protein_g": 8.199959447269782,
+   "carb_g": 85.87095079166906,
+   "fat_g": 0.8535273774109812,
+   "nutrition_source": "local:nutrition_local.csv - USDA FDC SR Legacy Rice white long-grain cooked",
+   "nutrition_per_100g": {
+    "kcal": 130.0,
+    "protein_g": 2.69,
+    "carb_g": 28.17,
+    "fat_g": 0.28
+   }
+  },
+  {
+   "id": 2,
+   "name": "mixed greens",
+   "mask_score": 1.0,
+   "label_margin": 0.9714576601982117,
+   "agree_fraction": 0.988011988011988,
+   "n_points": 6678,
+   "crop": "label",
+   "crop_faces": 14488,
+   "crop_label_faces": 14488,
+   "kind": "leaf",
+   "kind_source": "table:exact",
+   "volume_envelope_ml": 120.05464284743208,
+   "volume_ml": 109.07836753790656,
+   "envelope_ratio": 15.0,
+   "volume_solid_est_ml": 8.003642856495471,
+   "footprint_cm2": 88.84000000000002,
+   "height_mm": 32.997243368744584,
+   "height_max_mm": 38.354381805516795,
+   "mass_g": 8.003642856495471,
+   "mass_rule": "solid_material",
+   "density_used_g_ml": 1.0,
+   "density_kind": "material",
+   "density_source": "USDA FoodData Central SR Legacy (2018-04 CSV, food_portion.csv) https://fdc.nal.usda.gov/",
+   "density_conf": 1.0,
+   "mass_confidence": 0.6,
+   "density_g_per_ml": 1.0,
+   "kcal": 1.36061928560423,
+   "protein_g": 0.1288586499895771,
+   "carb_g": 0.21049580712583088,
+   "fat_g": 0.022410199998187323,
+   "nutrition_source": "offline FNDDS 2019-2020 75114000 - Mixed salad greens, raw",
+   "nutrition_per_100g": {
+    "kcal": 17.0,
+    "protein_g": 1.61,
+    "carb_g": 2.63,
+    "fat_g": 0.28
+   }
+  }
+ ],
+ "totals": {
+  "volume_ml": 418.18351020317624,
+  "volume_envelope_ml": 476.9998491919374,
+  "volume_solid_est_ml": 310.4995804365847,
+  "mass_g": 312.83484907470296,
+  "kcal": 397.641187369274,
+  "protein_g": 8.32881809725936,
+  "carb_g": 86.08144659879488,
+  "fat_g": 0.8759375774091684
+ },
+ "prompt_names": [],
+ "status": "ok",
+ "relaxed_sam": false
+}

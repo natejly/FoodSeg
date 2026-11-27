@@ -1,0 +1,42 @@
+{
+ "20261017_212836_scan": {
+  "pipeline: mean of all points >3mm above plane": {
+   "gate": "146 views, azimuth gap 198 deg, sigma 5.0 mm",
+   "centre_height_above_plane_mm": 17.439239242918735,
+   "centre_xy_offset_from_food_cm": 9.967337118068524
+  },
+  "mean of food-labelled points": {
+   "gate": "146 views, azimuth gap 11 deg, sigma 5.0 mm",
+   "centre_height_above_plane_mm": 44.679970620276734,
+   "centre_xy_offset_from_food_cm": 0.0
+  },
+  "orbit look-at (nearest point to optical axes)": {
+   "gate": "146 views, azimuth gap 10 deg, sigma 5.0 mm",
+   "centre_height_above_plane_mm": 84.13814566836206,
+   "centre_xy_offset_from_food_cm": 0.8376655950883056
+  },
+  "n_above": 226485,
+  "n_food": 11937,
+  "n_pts": 392008
+ },
+ "20261017_213105_scan": {
+  "pipeline: mean of all points >3mm above plane": {
+   "gate": "104 views, azimuth gap 162 deg, sigma 5.0 mm",
+   "centre_height_above_plane_mm": 13.93669127848085,
+   "centre_xy_offset_from_food_cm": 1.3783774471528933
+  },
+  "mean of food-labelled points": {
+   "gate": "104 views, azimuth gap 152 deg, sigma 5.0 mm",
+   "centre_height_above_plane_mm": 36.822322269244395,
+   "centre_xy_offset_from_food_cm": 0.0
+  },
+  "orbit look-at (nearest point to optical axes)": {
+   "gate": "104 views, azimuth gap 149 deg, sigma 5.0 mm",
+   "centre_height_above_plane_mm": -48.48807659812459,
+   "centre_xy_offset_from_food_cm": 0.40702841774276444
+  },
+  "n_above": 49125,
+  "n_food": 11800,
+  "n_pts": 143192
+ }
+}

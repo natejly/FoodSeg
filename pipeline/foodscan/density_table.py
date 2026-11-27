@@ -179,7 +179,13 @@ THIN_THICKNESS_MM = {"topping": 1.5, "leaf": 2.0}
 # body by ENVELOPE_RATIO (1.28), so mass = envelope / 1.28 x whole-item (material) density; envelope x
 # material would count the envelope's extra volume as food, and the bulk column is a cut-up/sliced density.
 RULE_BY_KIND = {"pile": "bulk", "pieces": "bulk", "single": "solid", "solid": "bulk",
-                "puree": "bulk", "liquid": "bulk", "leaf": "solid", "topping": "solid"}
+                "puree": "bulk", "liquid": "bulk", "leaf": "bulk", "topping": "solid"}
+# "leaf" was "solid" (envelope / 15 x material 1.0 = 0.067 g per envelope mL): that put leafy greens at -56 % mass on the
+# synthetic GT envelope vs -15 % for envelope x the table's own bulk row (results/error_budget/SYNTH_HIDDEN.md s.2b). The leaf
+# rows are USDA cup weights of loose leaves (spinach 0.127, lettuce 0.199, mixed greens 0.118) and a plated heap is 1-2x denser
+# than a loose cup, whereas 1.0 / 15 = 0.067 is below every leaf cup record. Evidence is the USDA cups plus the synthetic
+# generator (which defines leaf mass as envelope x bulk, so that part is not independent); no real greens with weighed mass
+# exist in MF3D / NV-3D. See results/error_budget/MASS_BUDGET.md. "topping" stays "solid": no evidence either way.
 
 # Lookup-confidence multiplier per rule: how far the rule itself can be trusted.
 RULE_CONFIDENCE = {"envelope_bulk": 1.0, "solid_material": 0.6, "thin_layer": 0.4}
@@ -191,8 +197,9 @@ RULE_CONFIDENCE = {"envelope_bulk": 1.0, "solid_material": 0.6, "thin_layer": 0.
 # (A orbit 29 -> 23 median, held out) but leaves the oracle-volume floor flat (19.2 -> 19.9), i.e. part of it
 # compensates the +24 % envelope overshoot of plane closing (the "solid" bulk rule divides by no ENVELOPE_RATIO).
 # If volume.py moves to carved volumes, re-fit: python3 -m eval.mf3d_density_rescore.
-# "pile" (x1.25, sources.md says piles are 10-25 % denser than a cup) improved the oracle-volume floor but
-# worsened mass APE of the full pipeline (B), so it is NOT applied; "pieces" fits 1.03 (no effect).
+# "pieces" fits 1.05 on dev (no effect worth a constant). Re-checked 2026-11-11 on carved volumes: "solid" dev ratio 0.98 / held 1.00 WITH 0.87 applied, so it stays.
+# "pile" x1.25 re-tested 2026-11-11 on carved volumes (dev-fit ratio 1.25 n=29, held-out 1.14 n=19): the median mass APE improves
+# (dev 18.7 -> 17.5, held 21.5 -> 19.5) but the mean gets worse on both halves (dev 35.2 -> 38.8, held 30.9 -> 32.5): NOT shipped.
 BULK_KIND_SCALE: dict[str, float] = {"solid": 0.87}
 
 MASS_KINDS = tuple(ENVELOPE_RATIO)
@@ -268,9 +275,9 @@ def estimate_mass(name: str, kind: str | None, volume_envelope_ml: float, footpr
                   table: "DensityTable | None" = None) -> dict:
     """Envelope volume -> mass. rule 'envelope' (default) picks per kind:
         envelope_bulk   mass = volume_envelope_ml x bulk density          (pile/pieces/single/solid/puree/liquid)
-        solid_material  mass = volume_envelope_ml / ENVELOPE_RATIO[kind] x material density     (leaf, topping)
+        solid_material  mass = volume_envelope_ml / ENVELOPE_RATIO[kind] x material density     (topping; leaf was moved to envelope_bulk)
         thin_layer      mass = footprint_cm2 x THIN_THICKNESS_MM[kind]/10 x material density
-                        (leaf / topping only, when height_mm < THIN_HEIGHT_MM)
+                        (topping only now, when height_mm < THIN_HEIGHT_MM)
     `bulk_oracle` / `material_oracle` replace the table density (validation against synthetic densities).
     Returns mass_g, mass_rule, density_used_g_ml, density_kind, density_source, density_conf, kind,
     kind_source, envelope_ratio, mass_confidence, volume_solid_est_ml, and `notes`."""

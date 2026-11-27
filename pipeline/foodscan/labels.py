@@ -809,7 +809,8 @@ def label_contacts(points: np.ndarray, labels: np.ndarray, r: float = MERGE_R) -
 
 
 def merge_contiguous(points: np.ndarray, labels: np.ndarray, names: Mapping[int, str], r: float = MERGE_R,
-                     contact: float = MERGE_CONTACT, generic: str = GENERIC_NAME, generic_contact: float = GENERIC_CONTACT):
+                     contact: float = MERGE_CONTACT, generic: str = GENERIC_NAME, generic_contact: float = GENERIC_CONTACT,
+                     keep_apart=None, apart_generic: bool = False):
     """Merge lifted instances that are really one object. SAM 3 returns the pieces of one object as several
     same-frame masks, and the co-vote linker never joins ids that share a frame (cannot-link), so one carrot comes
     back as 15 'chips' items. Two food labels are linked when their contact (`label_contacts`, max over both
@@ -817,6 +818,8 @@ def merge_contiguous(points: np.ndarray, labels: np.ndarray, names: Mapping[int,
       * they carry the same name (generic "food" counts as a name of its own), or
       * one is generic: a generic group joins the named neighbour it touches most (never a bridge between two names).
     Separate pieces with a gap (several bacon strips, nuggets) have no contact and stay separate.
+    `keep_apart(a, b) -> bool` (opt-in instance-aware merging, see `pair_evidence`): a same-name pair for which it returns True is not
+    linked even though it touches. Default None = unchanged. `apart_generic=True` (opt-in) applies it to the generic -> named edge too.
     Returns (labels, names, {old label: kept label}); the kept label is the group's largest named one (largest if none), the name its name.
     """
     ids = [int(i) for i in np.unique(labels) if 0 < i < CLUTTER]
@@ -836,7 +839,7 @@ def merge_contiguous(points: np.ndarray, labels: np.ndarray, names: Mapping[int,
         edges[k] = max(f, edges.get(k, 0.0))
     nm = {i: names.get(i, generic) for i in ids}
     for (a, b), f in edges.items():
-        if f >= contact and nm[a] == nm[b]:
+        if f >= contact and nm[a] == nm[b] and not (keep_apart is not None and keep_apart(a, b)):
             par[find(a)] = find(b)
     gen = {find(i) for i in ids if nm[i] == generic}
     for g in sorted(gen, key=lambda g: -sum(size[i] for i in ids if find(i) == g)):
@@ -844,7 +847,8 @@ def merge_contiguous(points: np.ndarray, labels: np.ndarray, names: Mapping[int,
         best, tgt = generic_contact, None
         for (a, b), f in edges.items():
             for x, y in ((a, b), (b, a)):
-                if find(x) == g and find(y) != g and nm[y] != generic and f >= best:
+                if (find(x) == g and find(y) != g and nm[y] != generic and f >= best
+                        and not (apart_generic and keep_apart is not None and keep_apart(a, b))):
                     best, tgt = f, find(y)
         if tgt is not None:
             par[g] = tgt
@@ -861,3 +865,75 @@ def merge_contiguous(points: np.ndarray, labels: np.ndarray, names: Mapping[int,
                 remap[i] = rep
                 out[labels == i] = rep
     return out, new_names, remap
+
+
+# ---------------------------------------------------------------------------
+# instance-aware merge (opt-in, run_meal merge="instance"): measured on the 2D masks, no GT
+# ---------------------------------------------------------------------------
+MERGE_CO_MIN = 0.15     # merge a touching same-name pair only if, in >= this share of the frames that see both, ONE mask covers both.
+                        # 0.15: synth v3 dev, SAM 3 lifts (results/error_budget/PLATED_RUNMEAL.md section 10): keeps 12 of 36 distinct pairs apart for 2 of 48 same-instance pairs; 0.1 -> 8 / 1, 0.2 -> 14 / 9
+MERGE_MIN_FRAMES = 3    # fewer frames seeing both -> no evidence, the pair merges as before
+MERGE_MIN_PX = 5        # labelled visible points each side needs in a frame to vote
+MERGE_EDGE_PX = 3.0     # points closer than this (mask px) to a mask edge do not vote (boundary / occlusion noise)
+MERGE_SHARE = 0.5       # a joint frame needs the shared id on >= this share of each side's points
+
+
+def pair_evidence(scan: Scan, masks: Mapping[int, np.ndarray], points: np.ndarray, labels: np.ndarray, a: int, b: int,
+                  remap: Mapping[int, int] | None = None, max_pts: int = 1500, min_px: int = MERGE_MIN_PX, edge_px: float = MERGE_EDGE_PX,
+                  min_share: float = MERGE_SHARE, depth_tol: float = 0.01, detail: bool = False) -> dict:
+    """Do the 2D masks ever treat labels a and b as ONE object? Per frame that sees both (>= `min_px` visible, mask-labelled points
+    each, counting only points >= `edge_px` mask pixels from a mask edge), take the modal mask id (mapped through `remap`, the lift's
+    repair map) of each label's visible points; a frame is *joint* when both modes are the same id and hold >= `min_share` of their
+    points (one SAM mask / one tracker id covers both), *split* otherwise (two masks). `detail` adds the per-frame rows.
+    One object lifted as fragments shows joint frames (SAM 3 sometimes returns it whole), two real instances show only split frames.
+    Returns {"frames", "joint", "co_frac" (joint / frames, None without frames)}. Uses only the scan, the masks and the labelled cloud."""
+    from scipy import ndimage
+    remap = remap or {}
+    rng = np.random.default_rng(0)
+    sel = []
+    for k in (a, b):
+        i = np.nonzero(labels == k)[0]
+        sel.append(i if len(i) <= max_pts else rng.choice(i, max_pts, replace=False))
+    sub = points[np.concatenate(sel)]
+    na = len(sel[0])
+    by_index = {f.index: f for f in scan.frames}
+    rows = []
+    for fi, mask in masks.items():
+        frame = by_index.get(fi)
+        if frame is None:
+            continue
+        idx, mu, mv, _ = visible_indices(frame, sub, mask.shape, depth_tol=depth_tol, min_conf=1)
+        if len(idx) == 0:
+            continue
+        lab = np.array([remap.get(int(v), int(v)) for v in mask[mv, mu]])
+        b_ = np.zeros(mask.shape, bool)               # distance (mask px) to the nearest label change: boundary points are noisy
+        b_[:, :-1] |= mask[:, :-1] != mask[:, 1:]
+        b_[:-1, :] |= mask[:-1, :] != mask[1:, :]
+        far = ndimage.distance_transform_edt(~b_)[mv, mu] >= edge_px if b_.any() else np.ones(len(idx), bool)
+        row = {"f": int(fi)}
+        for tag, keep in (("", np.ones(len(idx), bool)), ("e", far)):    # all visible points / only those >= edge_px from a mask edge
+            for s, side in (("a", idx < na), ("b", idx >= na)):
+                l = lab[side & keep]
+                l = l[l > 0]
+                m = int(np.bincount(l).argmax()) if len(l) else 0
+                row[f"{tag}{s}"] = (len(l), m, float((l == m).mean()) if len(l) else 0.0)     # (labelled points, modal id, its share)
+        rows.append(row)
+    ok = [r for r in rows if r["ea"][0] >= min_px and r["eb"][0] >= min_px]
+    joint = sum(r["ea"][1] == r["eb"][1] and min(r["ea"][2], r["eb"][2]) >= min_share for r in ok)
+    out = {"frames": len(ok), "joint": int(joint), "co_frac": joint / len(ok) if ok else None}
+    if detail:
+        out["rows"] = rows
+    return out
+
+
+def make_keep_apart(scan: Scan, masks: Mapping[int, np.ndarray], points: np.ndarray, labels: np.ndarray, remap: Mapping[int, int] | None,
+                    co_min: float = MERGE_CO_MIN, min_frames: int = MERGE_MIN_FRAMES, log: list | None = None):
+    """`keep_apart` callback for `merge_contiguous`: True when >= `min_frames` frames see the pair and fewer than `co_min` of them are joint.
+    Every call is appended to `log` as {a, b, frames, joint, co_frac, keep_apart}."""
+    def keep_apart(a: int, b: int) -> bool:
+        ev = pair_evidence(scan, masks, points, labels, a, b, remap, detail=log is not None)
+        out = ev["frames"] >= min_frames and ev["co_frac"] < co_min
+        if log is not None:
+            log.append({"a": int(a), "b": int(b), **ev, "keep_apart": bool(out)})
+        return bool(out)
+    return keep_apart

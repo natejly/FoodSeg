@@ -44,7 +44,7 @@ def main() -> None:
             p = kw.pop("_p", None)
             if p:
                 RM.carve_item_volume = functools.partial(orig, **p)
-            res = RM.run(a.scans / scan, masks_dir=a.masks / scan / "masks", nutrition=False, **kw)
+            res = RM.run(a.scans / scan, masks_dir=a.masks / scan / "masks", nutrition=False, carve_legacy=True, **kw)
             if p:
                 RM.carve_item_volume = orig
             for it in res["items"]:

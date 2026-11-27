@@ -1,0 +1,39 @@
+{
+ "category": "chicken wing",
+ "food_type": "chicken-wing",
+ "key": "id-95-chicken-wing-26g",
+ "inst": "id-95-chicken-wing-26g",
+ "bowl": false,
+ "source_path": "/nfs/roberts/project/cpsc4900/cpsc4900_njl36/datasets/nv3d/nutritionverse-3d-dataset/id-95-chicken-wing-26g/poly.obj",
+ "textured": true,
+ "density_g_ml": 1.05,
+ "kcal": 80.6,
+ "watertight": true,
+ "mesh_vol": 24.761904792070094,
+ "truth_src": "mesh",
+ "vol_gt": 24.761904792070094,
+ "ref_vol": 24.76190476190476,
+ "voxfill_vol": null,
+ "mass_g": 26.0,
+ "gt_fill": 0.3797543964851612,
+ "extent_cm": [
+  3.9,
+  6.8,
+  2.5
+ ],
+ "extent_cm_asset": [
+  3.9,
+  2.5,
+  6.8
+ ],
+ "scan": {
+  "source": "id-95-chicken-wing-26g",
+  "dist_m": 0.35,
+  "n_orbit": 24,
+  "depth_noise_m": 0.002,
+  "rgb_width": 960,
+  "pose_noise_mm": 0.0,
+  "pose_noise_deg": 0.0,
+  "up_axis": "y"
+ }
+}

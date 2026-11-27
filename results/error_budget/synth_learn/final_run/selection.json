@@ -1,0 +1,41 @@
+{
+ "best": {
+  "base": "v_stack_noclass_ml",
+  "use_class": true,
+  "drop_amodal": true,
+  "loss": "absolute_error",
+  "lr": 0.03,
+  "n_iter": 300,
+  "depth": 4,
+  "leaf": 20,
+  "l2": 1.0,
+  "strict_med_ape_tuned": 0.1515718817367766,
+  "strict_med_ape_default": 0.1575082183807177
+ },
+ "best_clean": {
+  "base": "carve_model_ml",
+  "use_class": true,
+  "drop_amodal": true,
+  "loss": "absolute_error",
+  "lr": 0.03,
+  "n_iter": 300,
+  "depth": 6,
+  "leaf": 10,
+  "l2": 1.0,
+  "strict_med_ape_tuned": 0.15905857319026084,
+  "strict_med_ape_default": 0.1686195670421049
+ },
+ "best_noclass": {
+  "base": "carve_model_ml",
+  "use_class": false,
+  "drop_amodal": true,
+  "loss": "absolute_error",
+  "lr": 0.05,
+  "n_iter": 100,
+  "depth": 6,
+  "leaf": 20,
+  "l2": 1.0,
+  "strict_med_ape_tuned": 0.1720613756439895,
+  "strict_med_ape_default": 0.182257437803111
+ }
+}

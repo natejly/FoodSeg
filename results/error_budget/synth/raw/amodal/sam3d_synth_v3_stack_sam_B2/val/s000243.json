@@ -1,0 +1,1 @@
+[{"scene": "s000243", "split": "val", "id": 1, "name": "scrambled eggs", "gt_ml": 234.4879018249173, "off_container": false, "used": true, "res_auto_ml": 231.984, "env_ml": 228.84253724740793, "n_vis": 2737, "n_S": 0, "n_hull": 2881, "sf": 0.0, "base": 231.984, "p10": 231.984, "A": 231.984, "B": 231.984, "n_sam_cells": 0}]

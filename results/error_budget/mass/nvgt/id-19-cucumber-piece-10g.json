@@ -1,0 +1,39 @@
+{
+ "category": "cucumber piece",
+ "food_type": "cucumber-piece",
+ "key": "id-19-cucumber-piece-10g",
+ "inst": "id-19-cucumber-piece-10g",
+ "bowl": false,
+ "source_path": "/nfs/roberts/project/cpsc4900/cpsc4900_njl36/datasets/nv3d/nutritionverse-3d-dataset/id-19-cucumber-piece-10g/textured.obj",
+ "textured": true,
+ "density_g_ml": 0.8,
+ "kcal": 1.6,
+ "watertight": false,
+ "mesh_vol": NaN,
+ "truth_src": "ref",
+ "vol_gt": 12.5,
+ "ref_vol": 12.5,
+ "voxfill_vol": 1.0093595245990794,
+ "mass_g": 10.0,
+ "gt_fill": 0.5709628303561068,
+ "extent_cm": [
+  2.3,
+  5.0,
+  1.9
+ ],
+ "extent_cm_asset": [
+  2.3,
+  1.9,
+  5.0
+ ],
+ "scan": {
+  "source": "id-19-cucumber-piece-10g",
+  "dist_m": 0.35,
+  "n_orbit": 24,
+  "depth_noise_m": 0.002,
+  "rgb_width": 960,
+  "pose_noise_mm": 0.0,
+  "pose_noise_deg": 0.0,
+  "up_axis": "y"
+ }
+}

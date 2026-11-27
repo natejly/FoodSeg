@@ -1,0 +1,1346 @@
+{
+ "scene_id": "s000032",
+ "synthetic": true,
+ "preset": "hard",
+ "distractors": [
+  "plate2"
+ ],
+ "phone_camera": {
+  "wb_gain": [
+   1.0337181541905196,
+   1.0,
+   0.9520915955116988
+  ],
+  "noise_sigma": 2.9413223637321577,
+  "blur_px_max": 2.197070842854242,
+  "defocus_p": 0.11270198022603899,
+  "jpeg_quality": 90,
+  "ev_bias": 0.01569192784798583,
+  "vignette": 0.20004591073389533,
+  "ca_px": 0.6991499152550749,
+  "sharpen": 0.13532516627535066,
+  "ae_target": 0.8012288803028534,
+  "ae_follow": 0.18173789066562823,
+  "ae_drift_ev": 0.07522410001255103,
+  "ae_phase": [
+   0.08738637824904658,
+   6.11212388610245,
+   5.786025061075501,
+   3.9211174494157484
+  ],
+  "iso": 874.358813105813,
+  "lens_sigma": 0.6881426791238412,
+  "awb_strength": 0.6751399259997841,
+  "wb_drift": 0.021343563524250746,
+  "ccm_err": [
+   0.012757818891181258,
+   0.020164762394898478,
+   -0.012941100215045635,
+   -0.024483215991726065,
+   -0.007921705027186608,
+   -0.01260903741938829
+  ],
+  "lt_comp": 0.815718167968735,
+  "lt_detail": 1.075194221096545,
+  "contrast": 1.0807043288045932,
+  "saturation": 1.0647340203274376,
+  "vibrance": 0.01792657001368823,
+  "nr_luma": 0.7107974366305033,
+  "nr_chroma": 2.5061426525098285,
+  "sharpen_sigma": 1.2842004681614512,
+  "motion_p": 0.4553629755188381,
+  "degraded": false
+ },
+ "container": {
+  "kind": "plate",
+  "R": 0.08794594056879357,
+  "H": 0.019131683418769054,
+  "floor": 0.00509132646121723,
+  "q": 2.0,
+  "well_r": 0.055486823943650496,
+  "rim_w": 0.002054059431206427,
+  "wall": 0.00499829983051015,
+  "edge_r": 0.0024697397158925253,
+  "foot_r": 0.05682232945498707,
+  "square": 4.900386456920333,
+  "capacity_ml": 229.18722376437836,
+  "color": [
+   0.7762114992871489,
+   0.7970597411992848,
+   0.8053243788746363
+  ],
+  "roughness": 0.31144280373715233,
+  "glaze": {
+   "body": "melamine",
+   "speckle": 0.0,
+   "pattern": null,
+   "smears": [],
+   "crumbs": {
+    "color": [
+     0.25,
+     0.14,
+     0.06
+    ],
+    "density": 0.5214313790178393,
+    "seed": 52.71053972830819,
+    "rim": true
+   },
+   "coat": 0.1873145278383319,
+   "coat_rough": 0.2426734800651095,
+   "base_rough": 0.31144280373715233,
+   "sss": 0.0,
+   "uneven": 0.01917133086665947,
+   "wear": 0.39612276229100896
+  }
+ },
+ "table_plane_arkit": {
+  "normal": [
+   0.0,
+   1.0,
+   0.0
+  ],
+  "point": [
+   -0.24844114573524415,
+   -0.8219659946002204,
+   -0.2753806967184535
+  ]
+ },
+ "world_to_arkit": [
+  [
+   0.4989008990545966,
+   0.8666590407550798,
+   0.0,
+   -0.24844114573524415
+  ],
+  [
+   0.0,
+   0.0,
+   1.0,
+   -0.8219659946002204
+  ],
+  [
+   0.8666590407550798,
+   -0.4989008990545966,
+   0.0,
+   -0.2753806967184535
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   1.0
+  ]
+ ],
+ "items": [
+  {
+   "id": 1,
+   "name": "costco-shrimp-sushi-roll-3",
+   "category": "costco-shrimp-sushi-roll-3",
+   "source": "nv3d",
+   "asset_id": "nv3d_id-49-costco-shrimp-sushi-roll-3-33g_poly",
+   "volume_ml": 30.000000000000004,
+   "mass_g": 33.0,
+   "procedural": false,
+   "generated": false,
+   "mass_source": "asset",
+   "kcal": 52.8,
+   "scene_volume_ml": 29.999999533956437,
+   "frames_visible": 24,
+   "off_container": false,
+   "pose_arkit": [
+    [
+     -0.025717046630650487,
+     0.10055945532625178,
+     0.05092823454353154,
+     -0.23169594663778445
+    ],
+    [
+     0.10119987279176712,
+     -0.0024080583825707436,
+     0.0558573380112648,
+     -0.7928230318315465
+    ],
+    [
+     0.04964347296482697,
+     0.05700220235472395,
+     -0.08748446492571604,
+     -0.2753332133064104
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "fill": null,
+   "shape": {
+    "kind": "pile"
+   },
+   "visible_surface_frac": 0.42362180474283956,
+   "contact_surface_frac": 0.02001847859562673,
+   "volume_envelope_ml": 51.372437596321106,
+   "hull_volume_ml": 36.433134895411314,
+   "envelope_ratio": 1.7124145865440366,
+   "bulk_density_g_ml": 0.642367805462344,
+   "n_gt_points": 6494,
+   "bbox_arkit": [
+    [
+     -0.25632721185684204,
+     -0.8174369931221008,
+     -0.2978817820549011
+    ],
+    [
+     -0.2080925554037094,
+     -0.7685721516609192,
+     -0.25362762808799744
+    ]
+   ],
+   "volume_above_container_ml": 28.613874435424805,
+   "volume_above_table_ml": 35.120585680007935
+  },
+  {
+   "id": 2,
+   "name": "costco-shrimp-sushi-roll-3",
+   "category": "costco-shrimp-sushi-roll-3",
+   "source": "nv3d",
+   "asset_id": "nv3d_id-49-costco-shrimp-sushi-roll-3-33g_poly",
+   "volume_ml": 30.000000000000004,
+   "mass_g": 33.0,
+   "procedural": false,
+   "generated": false,
+   "mass_source": "asset",
+   "kcal": 52.8,
+   "scene_volume_ml": 29.99999834458616,
+   "frames_visible": 24,
+   "off_container": false,
+   "pose_arkit": [
+    [
+     -0.018284364805856976,
+     0.10710104194725095,
+     -0.039525982489625806,
+     -0.2046677627515139
+    ],
+    [
+     0.10744380205869675,
+     0.029673345386981964,
+     0.030701443552970886,
+     -0.7939370873458821
+    ],
+    [
+     0.03858455590470035,
+     -0.03187653864563275,
+     -0.10422271362922643,
+     -0.30751156996457296
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "fill": null,
+   "shape": {
+    "kind": "pile"
+   },
+   "visible_surface_frac": 0.6758546350477364,
+   "contact_surface_frac": 0.0803818909762858,
+   "volume_envelope_ml": 41.52194178104401,
+   "hull_volume_ml": 36.479047488429494,
+   "envelope_ratio": 1.3840647260348002,
+   "bulk_density_g_ml": 0.7947605190050497,
+   "n_gt_points": 6494,
+   "bbox_arkit": [
+    [
+     -0.23006145656108856,
+     -0.8173460364341736,
+     -0.32392603158950806
+    ],
+    [
+     -0.1843802034854889,
+     -0.7694879174232483,
+     -0.2869187593460083
+    ]
+   ],
+   "volume_above_container_ml": 26.749324560165405,
+   "volume_above_table_ml": 35.126089572906494
+  },
+  {
+   "id": 3,
+   "name": "costco-shrimp-sushi-roll-1",
+   "category": "costco-shrimp-sushi-roll-1",
+   "source": "nv3d",
+   "asset_id": "nv3d_id-38-costco-shrimp-sushi-roll-1-31g_poly",
+   "volume_ml": 28.181818181818176,
+   "mass_g": 31.0,
+   "procedural": false,
+   "generated": false,
+   "mass_source": "asset",
+   "kcal": 49.6,
+   "scene_volume_ml": 28.181814069858774,
+   "frames_visible": 24,
+   "off_container": false,
+   "pose_arkit": [
+    [
+     -0.06889494498880692,
+     0.10637416845696093,
+     -0.012108168369495017,
+     -0.2607113734576777
+    ],
+    [
+     -0.07877787202596664,
+     -0.04061880707740784,
+     0.0913933515548706,
+     -0.7953098214306075
+    ],
+    [
+     0.0724990900627783,
+     0.05694940008678368,
+     0.08780223340358072,
+     -0.2965580154266461
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "fill": null,
+   "shape": {
+    "kind": "pile"
+   },
+   "visible_surface_frac": 0.126981559365901,
+   "contact_surface_frac": 0.03008735037204788,
+   "volume_envelope_ml": 51.394412994384766,
+   "hull_volume_ml": 32.81870221285644,
+   "envelope_ratio": 1.8236727191555888,
+   "bulk_density_g_ml": 0.6031784039130282,
+   "n_gt_points": 6182,
+   "bbox_arkit": [
+    [
+     -0.2844608426094055,
+     -0.8167895674705505,
+     -0.3186507523059845
+    ],
+    [
+     -0.23478402197360992,
+     -0.7726650834083557,
+     -0.27471691370010376
+    ]
+   ],
+   "volume_above_container_ml": 25.55096840858459,
+   "volume_above_table_ml": 32.06459927558899
+  },
+  {
+   "id": 4,
+   "name": "costco-shrimp-sushi-roll-4",
+   "category": "costco-shrimp-sushi-roll-4",
+   "source": "nv3d",
+   "asset_id": "nv3d_id-51-costco-shrimp-sushi-roll-4-28g_poly",
+   "volume_ml": 25.454545454545467,
+   "mass_g": 28.0,
+   "procedural": false,
+   "generated": false,
+   "mass_source": "asset",
+   "kcal": 44.8,
+   "scene_volume_ml": 25.454543372620723,
+   "frames_visible": 24,
+   "off_container": false,
+   "pose_arkit": [
+    [
+     -0.05569535010198161,
+     -0.0651557090319271,
+     -0.06638936508871394,
+     -0.2120823488604276
+    ],
+    [
+     0.07778628170490265,
+     0.009811243042349815,
+     -0.07488537579774857,
+     -0.7976393311359126
+    ],
+    [
+     0.05101085947442581,
+     -0.08610029522286144,
+     0.04170633318615612,
+     -0.2549578934291304
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "fill": null,
+   "shape": {
+    "kind": "pile"
+   },
+   "visible_surface_frac": 0.4902227512327835,
+   "contact_surface_frac": 0.031967352491072944,
+   "volume_envelope_ml": 43.71924960613251,
+   "hull_volume_ml": 30.405105389410647,
+   "envelope_ratio": 1.7175419488123476,
+   "bulk_density_g_ml": 0.640450150728855,
+   "n_gt_points": 5881,
+   "bbox_arkit": [
+    [
+     -0.23664367198944092,
+     -0.816884458065033,
+     -0.2760770916938782
+    ],
+    [
+     -0.19035407900810242,
+     -0.7764594554901123,
+     -0.22982394695281982
+    ]
+   ],
+   "volume_above_container_ml": 21.66165828704834,
+   "volume_above_table_ml": 29.246886730194095
+  },
+  {
+   "id": 5,
+   "name": "costco-shrimp-sushi-roll-4",
+   "category": "costco-shrimp-sushi-roll-4",
+   "source": "nv3d",
+   "asset_id": "nv3d_id-51-costco-shrimp-sushi-roll-4-28g_poly",
+   "volume_ml": 25.454545454545467,
+   "mass_g": 28.0,
+   "procedural": false,
+   "generated": false,
+   "mass_source": "asset",
+   "kcal": 44.8,
+   "scene_volume_ml": 25.454546152320187,
+   "frames_visible": 24,
+   "off_container": false,
+   "pose_arkit": [
+    [
+     0.09605845891251316,
+     -0.04683091177069224,
+     0.018287282552074225,
+     -0.2166835856170946
+    ],
+    [
+     0.021412629634141922,
+     0.002428448526188731,
+     -0.10625623911619186,
+     -0.8034573032595355
+    ],
+    [
+     0.04548690296496609,
+     0.09775354943790739,
+     0.01140058868533983,
+     -0.2502824309755588
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "fill": null,
+   "shape": {
+    "kind": "pile"
+   },
+   "visible_surface_frac": 0.23635436150314573,
+   "contact_surface_frac": 0.09165107974834212,
+   "volume_envelope_ml": 34.01436126232147,
+   "hull_volume_ml": 30.37383969185175,
+   "envelope_ratio": 1.3362784781626287,
+   "bulk_density_g_ml": 0.8231817079868636,
+   "n_gt_points": 5881,
+   "bbox_arkit": [
+    [
+     -0.2375674694776535,
+     -0.8171184062957764,
+     -0.2712012827396393
+    ],
+    [
+     -0.19219203293323517,
+     -0.7899242043495178,
+     -0.22515635192394257
+    ]
+   ],
+   "volume_above_container_ml": 13.620440483093263,
+   "volume_above_table_ml": 28.64470767974854
+  },
+  {
+   "id": 6,
+   "name": "costco-california-sushi-roll-3",
+   "category": "costco-california-sushi-roll-3",
+   "source": "nv3d",
+   "asset_id": "nv3d_id-43-costco-california-sushi-roll-3-28g_poly",
+   "volume_ml": 25.454545454545467,
+   "mass_g": 28.0,
+   "procedural": false,
+   "generated": false,
+   "mass_source": "asset",
+   "kcal": 44.8,
+   "scene_volume_ml": 25.45454924998489,
+   "frames_visible": 24,
+   "off_container": false,
+   "pose_arkit": [
+    [
+     -0.08590180065640328,
+     -0.06737637352588724,
+     -0.01781826138258397,
+     -0.23606019209902485
+    ],
+    [
+     -0.06617448478937149,
+     0.0877266600728035,
+     -0.01269471738487482,
+     -0.7937062571831185
+    ],
+    [
+     0.02186331541615683,
+     0.0008010943675188854,
+     -0.10843218719557789,
+     -0.296114513325087
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "fill": null,
+   "shape": {
+    "kind": "pile"
+   },
+   "visible_surface_frac": 0.2761409589832467,
+   "contact_surface_frac": 0.06508761794723666,
+   "volume_envelope_ml": 39.280943751335144,
+   "hull_volume_ml": 27.57481470365939,
+   "envelope_ratio": 1.5431799330881657,
+   "bulk_density_g_ml": 0.7128138309825688,
+   "n_gt_points": 5193,
+   "bbox_arkit": [
+    [
+     -0.25717800855636597,
+     -0.8170700073242188,
+     -0.3109056055545807
+    ],
+    [
+     -0.21427881717681885,
+     -0.7727856636047363,
+     -0.2808963656425476
+    ]
+   ],
+   "volume_above_container_ml": 22.527657270431522,
+   "volume_above_table_ml": 29.204248428344727
+  },
+  {
+   "id": 7,
+   "name": "costco-california-sushi-roll-2",
+   "category": "costco-california-sushi-roll-2",
+   "source": "nv3d",
+   "asset_id": "nv3d_id-42-costco-california-sushi-roll-2-27g_poly",
+   "volume_ml": 24.545454545454554,
+   "mass_g": 27.0,
+   "procedural": false,
+   "generated": false,
+   "mass_source": "asset",
+   "kcal": 43.2,
+   "scene_volume_ml": 24.545453311539863,
+   "frames_visible": 24,
+   "off_container": false,
+   "pose_arkit": [
+    [
+     -0.07804769822924514,
+     -0.026635017805021845,
+     -0.11234925510049014,
+     -0.30036654024425447
+    ],
+    [
+     -0.09792477637529373,
+     0.08711889386177063,
+     0.047373611479997635,
+     -0.794657949645086
+    ],
+    [
+     0.06117611745054205,
+     0.1054708336434157,
+     -0.06750265429496413,
+     -0.2821516210156441
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "fill": null,
+   "shape": {
+    "kind": "pile"
+   },
+   "visible_surface_frac": 0.5718802306118653,
+   "contact_surface_frac": 0.03161614283057467,
+   "volume_envelope_ml": 39.51190572977066,
+   "hull_volume_ml": 29.003066529811907,
+   "envelope_ratio": 1.6097443075091744,
+   "bulk_density_g_ml": 0.6833383381874332,
+   "n_gt_points": 5377,
+   "bbox_arkit": [
+    [
+     -0.32171303033828735,
+     -0.8171806335449219,
+     -0.3054901957511902
+    ],
+    [
+     -0.278486430644989,
+     -0.7732983231544495,
+     -0.26064780354499817
+    ]
+   ],
+   "volume_above_container_ml": 22.572428464889526,
+   "volume_above_table_ml": 27.783632755279545
+  },
+  {
+   "id": 8,
+   "name": "costco-california-sushi-roll-3",
+   "category": "costco-california-sushi-roll-3",
+   "source": "nv3d",
+   "asset_id": "nv3d_id-43-costco-california-sushi-roll-3-28g_poly",
+   "volume_ml": 25.454545454545467,
+   "mass_g": 28.0,
+   "procedural": false,
+   "generated": false,
+   "mass_source": "asset",
+   "kcal": 44.8,
+   "scene_volume_ml": 25.45454678380336,
+   "frames_visible": 24,
+   "off_container": false,
+   "pose_arkit": [
+    [
+     0.033002359218044494,
+     -0.09884380106932703,
+     -0.03710703384988317,
+     -0.2679381242699731
+    ],
+    [
+     0.1000690832734108,
+     0.04168013110756874,
+     -0.02202565409243107,
+     -0.7950089986510712
+    ],
+    [
+     0.03366314237239231,
+     -0.026997299877508412,
+     0.10185344132181591,
+     -0.29319159465418954
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "fill": null,
+   "shape": {
+    "kind": "pile"
+   },
+   "visible_surface_frac": 0.3441170806855382,
+   "contact_surface_frac": 0.05025996533795494,
+   "volume_envelope_ml": 39.47284650802613,
+   "hull_volume_ml": 27.584837722186805,
+   "envelope_ratio": 1.5507189699581687,
+   "bulk_density_g_ml": 0.709348386980571,
+   "n_gt_points": 5193,
+   "bbox_arkit": [
+    [
+     -0.2890276610851288,
+     -0.8170647621154785,
+     -0.3093326985836029
+    ],
+    [
+     -0.24543613195419312,
+     -0.7756712436676025,
+     -0.2758064866065979
+    ]
+   ],
+   "volume_above_container_ml": 22.190582513809204,
+   "volume_above_table_ml": 28.89955234527588
+  },
+  {
+   "id": 9,
+   "name": "costco-salad-sushi-roll-5",
+   "category": "costco-salad-sushi-roll-5",
+   "source": "nv3d",
+   "asset_id": "nv3d_id-48-costco-salad-sushi-roll-5-31g_poly",
+   "volume_ml": 28.181818181818187,
+   "mass_g": 31.0,
+   "procedural": false,
+   "generated": false,
+   "mass_source": "asset",
+   "kcal": 36.27,
+   "scene_volume_ml": 28.1818204021843,
+   "frames_visible": 24,
+   "off_container": false,
+   "pose_arkit": [
+    [
+     -0.06744782618306897,
+     -0.02377500993156853,
+     0.08742389794434889,
+     -0.2498088480771479
+    ],
+    [
+     -0.04035629332065582,
+     -0.08969620615243912,
+     -0.05552798882126808,
+     -0.7960620786138016
+    ],
+    [
+     0.08111446832112156,
+     -0.06439515544929322,
+     0.04506776816099787,
+     -0.29081667622479923
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "fill": null,
+   "shape": {
+    "kind": "pile"
+   },
+   "visible_surface_frac": 0.11001432892851457,
+   "contact_surface_frac": 0.04633020219710237,
+   "volume_envelope_ml": 44.77912539243698,
+   "hull_volume_ml": 33.442831123767505,
+   "envelope_ratio": 1.58893670747357,
+   "bulk_density_g_ml": 0.6922868575105261,
+   "n_gt_points": 6281,
+   "bbox_arkit": [
+    [
+     -0.27120253443717957,
+     -0.8170153498649597,
+     -0.31767192482948303
+    ],
+    [
+     -0.2310534119606018,
+     -0.7707974910736084,
+     -0.26845094561576843
+    ]
+   ],
+   "volume_above_container_ml": 23.330106258392334,
+   "volume_above_table_ml": 32.36350679397583
+  },
+  {
+   "id": 10,
+   "name": "costco-salad-sushi-roll-5",
+   "category": "costco-salad-sushi-roll-5",
+   "source": "nv3d",
+   "asset_id": "nv3d_id-48-costco-salad-sushi-roll-5-31g_poly",
+   "volume_ml": 28.181818181818187,
+   "mass_g": 31.0,
+   "procedural": false,
+   "generated": false,
+   "mass_source": "asset",
+   "kcal": 36.27,
+   "scene_volume_ml": 28.181816759511893,
+   "frames_visible": 24,
+   "off_container": false,
+   "pose_arkit": [
+    [
+     0.022551436082260092,
+     -0.1091983686115,
+     0.018015146163512838,
+     -0.2585883520349005
+    ],
+    [
+     0.08706678450107574,
+     0.0061543602496385574,
+     -0.07168608903884888,
+     -0.7969991344101864
+    ],
+    [
+     0.06832424926540503,
+     0.028199937618347895,
+     0.08540466422593422,
+     -0.273401680084496
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "fill": null,
+   "shape": {
+    "kind": "pile"
+   },
+   "visible_surface_frac": 0.1514090113039325,
+   "contact_surface_frac": 0.03693679350421907,
+   "volume_envelope_ml": 46.60331869125366,
+   "hull_volume_ml": 33.48061619925436,
+   "envelope_ratio": 1.6536661471090006,
+   "bulk_density_g_ml": 0.6651886790589865,
+   "n_gt_points": 6281,
+   "bbox_arkit": [
+    [
+     -0.2840890884399414,
+     -0.8171278834342957,
+     -0.2947619557380676
+    ],
+    [
+     -0.23677195608615875,
+     -0.775969922542572,
+     -0.2541136145591736
+    ]
+   ],
+   "volume_above_container_ml": 23.76808452606201,
+   "volume_above_table_ml": 32.02302122116088
+  },
+  {
+   "id": 11,
+   "name": "costco-shrimp-sushi-roll-1",
+   "category": "costco-shrimp-sushi-roll-1",
+   "source": "nv3d",
+   "asset_id": "nv3d_id-38-costco-shrimp-sushi-roll-1-31g_poly",
+   "volume_ml": 28.181818181818176,
+   "mass_g": 31.0,
+   "procedural": false,
+   "generated": false,
+   "mass_source": "asset",
+   "kcal": 49.6,
+   "scene_volume_ml": 28.181817947800113,
+   "frames_visible": 21,
+   "off_container": false,
+   "pose_arkit": [
+    [
+     0.1215558118823887,
+     -0.03785181587933477,
+     0.00010360092086447483,
+     -0.2594339815585958
+    ],
+    [
+     0.01764177903532982,
+     0.05696197599172592,
+     0.1124841645359993,
+     -0.7991884204633671
+    ],
+    [
+     -0.03348937361969886,
+     -0.10738323859780863,
+     0.05963126865878714,
+     -0.2714493761606816
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "fill": null,
+   "shape": {
+    "kind": "pile"
+   },
+   "visible_surface_frac": 0.032190229699126494,
+   "contact_surface_frac": 0.05241022322872857,
+   "volume_envelope_ml": 44.973958909511566,
+   "hull_volume_ml": 32.898487788005816,
+   "envelope_ratio": 1.5958501548536366,
+   "bulk_density_g_ml": 0.6892877734506889,
+   "n_gt_points": 6182,
+   "bbox_arkit": [
+    [
+     -0.283626526594162,
+     -0.8171318173408508,
+     -0.2934114933013916
+    ],
+    [
+     -0.23724426329135895,
+     -0.7803879380226135,
+     -0.2486540675163269
+    ]
+   ],
+   "volume_above_container_ml": 20.947611570358276,
+   "volume_above_table_ml": 31.819286108016964
+  },
+  {
+   "id": 12,
+   "name": "costco-shrimp-sushi-roll-2",
+   "category": "costco-shrimp-sushi-roll-2",
+   "source": "nv3d",
+   "asset_id": "nv3d_id-40-costco-shrimp-sushi-roll-2-35g_poly",
+   "volume_ml": 31.818181818181827,
+   "mass_g": 35.0,
+   "procedural": false,
+   "generated": false,
+   "mass_source": "asset",
+   "kcal": 56.0,
+   "scene_volume_ml": 31.818179528586874,
+   "frames_visible": 24,
+   "off_container": false,
+   "pose_arkit": [
+    [
+     0.077890528764083,
+     0.15178042619526314,
+     -0.01129621309597678,
+     -0.28231397670223546
+    ],
+    [
+     0.03838947042822838,
+     -0.007312900852411985,
+     0.16644702851772308,
+     -0.7943541689850527
+    ],
+    [
+     0.14727916995301743,
+     -0.07836491199597583,
+     -0.03741157313735453,
+     -0.2626585556643626
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "fill": null,
+   "shape": {
+    "kind": "pile"
+   },
+   "visible_surface_frac": 0.5131890696572421,
+   "contact_surface_frac": 0.05275627862896857,
+   "volume_envelope_ml": 48.003844559192665,
+   "hull_volume_ml": 37.11323285169776,
+   "envelope_ratio": 1.5086922575746262,
+   "bulk_density_g_ml": 0.7291082687521442,
+   "n_gt_points": 6331,
+   "bbox_arkit": [
+    [
+     -0.3051448166370392,
+     -0.8170722126960754,
+     -0.2844557464122772
+    ],
+    [
+     -0.2587033212184906,
+     -0.7724002003669739,
+     -0.24043500423431396
+    ]
+   ],
+   "volume_above_container_ml": 26.33632755279541,
+   "volume_above_table_ml": 36.0717797279358
+  },
+  {
+   "id": 13,
+   "name": "costco-california-sushi-roll-2",
+   "category": "costco-california-sushi-roll-2",
+   "source": "nv3d",
+   "asset_id": "nv3d_id-42-costco-california-sushi-roll-2-27g_poly",
+   "volume_ml": 24.545454545454554,
+   "mass_g": 27.0,
+   "procedural": false,
+   "generated": false,
+   "mass_source": "asset",
+   "kcal": 43.2,
+   "scene_volume_ml": 24.54545422540721,
+   "frames_visible": 24,
+   "off_container": false,
+   "pose_arkit": [
+    [
+     -0.045173041530348304,
+     -0.018038933630193973,
+     0.1306032793419688,
+     -0.25482951982305824
+    ],
+    [
+     -0.10981879383325577,
+     -0.07124514877796173,
+     -0.04782450199127197,
+     -0.7953612043596942
+    ],
+    [
+     0.07295512492402313,
+     -0.11841430921639082,
+     0.008878316608078952,
+     -0.24640354377183316
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "fill": null,
+   "shape": {
+    "kind": "pile"
+   },
+   "visible_surface_frac": 0.24660591407848242,
+   "contact_surface_frac": 0.035893620978240656,
+   "volume_envelope_ml": 45.45714324712753,
+   "hull_volume_ml": 29.053895105608092,
+   "envelope_ratio": 1.8519576878459358,
+   "bulk_density_g_ml": 0.5939660539866009,
+   "n_gt_points": 5377,
+   "bbox_arkit": [
+    [
+     -0.27636533975601196,
+     -0.8170562982559204,
+     -0.2675703465938568
+    ],
+    [
+     -0.2322363555431366,
+     -0.7769315838813782,
+     -0.2225724756717682
+    ]
+   ],
+   "volume_above_container_ml": 21.342118501663208,
+   "volume_above_table_ml": 27.688624382019047
+  },
+  {
+   "id": 14,
+   "name": "costco-california-sushi-roll-5",
+   "category": "costco-california-sushi-roll-5",
+   "source": "nv3d",
+   "asset_id": "nv3d_id-45-costco-california-sushi-roll-5-24g_poly",
+   "volume_ml": 21.818181818181824,
+   "mass_g": 24.0,
+   "procedural": false,
+   "generated": false,
+   "mass_source": "asset",
+   "kcal": 38.4,
+   "scene_volume_ml": 21.818183376273947,
+   "frames_visible": 24,
+   "off_container": false,
+   "pose_arkit": [
+    [
+     -0.08257963338475117,
+     -0.0776742827098469,
+     -0.0011021356043806588,
+     -0.2376485746899023
+    ],
+    [
+     -0.07241420447826385,
+     0.0775541216135025,
+     -0.03994300961494446,
+     -0.7957498955615002
+    ],
+    [
+     0.028119235794397516,
+     -0.028389562801754337,
+     -0.10610016877559549,
+     -0.2361851805614275
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "fill": null,
+   "shape": {
+    "kind": "pile"
+   },
+   "visible_surface_frac": 0.4236612229396126,
+   "contact_surface_frac": 0.020129130269654388,
+   "volume_envelope_ml": 38.8474492430687,
+   "hull_volume_ml": 25.563028617825783,
+   "envelope_ratio": 1.7805080903073152,
+   "bulk_density_g_ml": 0.6178011804541366,
+   "n_gt_points": 5266,
+   "bbox_arkit": [
+    [
+     -0.2582845985889435,
+     -0.8169463276863098,
+     -0.2555820941925049
+    ],
+    [
+     -0.218309685587883,
+     -0.7708221077919006,
+     -0.21864959597587585
+    ]
+   ],
+   "volume_above_container_ml": 19.916836977005005,
+   "volume_above_table_ml": 25.378954887390137
+  },
+  {
+   "id": 15,
+   "name": "costco-salad-sushi-roll-4",
+   "category": "costco-salad-sushi-roll-4",
+   "source": "nv3d",
+   "asset_id": "nv3d_id-47-costco-salad-sushi-roll-4-30g_poly",
+   "volume_ml": 27.272727272727277,
+   "mass_g": 30.0,
+   "procedural": false,
+   "generated": false,
+   "mass_source": "asset",
+   "kcal": 35.1,
+   "scene_volume_ml": 27.272727508990233,
+   "frames_visible": 24,
+   "off_container": false,
+   "pose_arkit": [
+    [
+     -0.007896526202748597,
+     0.090385825404455,
+     -0.05746283577716201,
+     -0.25730971876922704
+    ],
+    [
+     0.01972183771431446,
+     0.05786062031984329,
+     0.08830134570598602,
+     -0.7956539320834118
+    ],
+    [
+     0.1052740368255066,
+     -0.004059726302052316,
+     -0.02085244766510935,
+     -0.24269743154538945
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "fill": null,
+   "shape": {
+    "kind": "pile"
+   },
+   "visible_surface_frac": 0.45342676465561443,
+   "contact_surface_frac": 0.014185609297555973,
+   "volume_envelope_ml": 47.09556561708451,
+   "hull_volume_ml": 32.41708563967183,
+   "envelope_ratio": 1.726837405959765,
+   "bulk_density_g_ml": 0.6370026478483809,
+   "n_gt_points": 5851,
+   "bbox_arkit": [
+    [
+     -0.27954787015914917,
+     -0.8169596791267395,
+     -0.262778639793396
+    ],
+    [
+     -0.23447751998901367,
+     -0.7755666375160217,
+     -0.22254939377307892
+    ]
+   ],
+   "volume_above_container_ml": 24.98219656944275,
+   "volume_above_table_ml": 31.109889984130856
+  },
+  {
+   "id": 16,
+   "name": "cucumber-piece",
+   "category": "cucumber-piece",
+   "source": "nv3d",
+   "asset_id": "nv3d_id-20-cucumber-piece-46g_textured",
+   "volume_ml": 57.500000000000014,
+   "mass_g": 46.0,
+   "procedural": false,
+   "generated": false,
+   "mass_source": "asset",
+   "kcal": 7.36,
+   "scene_volume_ml": 57.5000035873031,
+   "frames_visible": 24,
+   "off_container": false,
+   "pose_arkit": [
+    [
+     -0.0006107057287585577,
+     -0.9306487169423211,
+     0.36723594824775535,
+     -0.23538940261124686
+    ],
+    [
+     -0.9823946952819824,
+     0.07007625699043274,
+     0.1759534478187561,
+     -0.7866187564171988
+    ],
+    [
+     -0.18939356540293914,
+     -0.3604884016344185,
+     -0.9138642061663952,
+     -0.34033394072140344
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "fill": null,
+   "shape": {
+    "kind": "single"
+   },
+   "visible_surface_frac": 0.6740075054315623,
+   "contact_surface_frac": 0.028540391072486668,
+   "volume_envelope_ml": 86.70449322462082,
+   "hull_volume_ml": 60.92902129063845,
+   "envelope_ratio": 1.5079042299934051,
+   "bulk_density_g_ml": 0.5305376721461273,
+   "n_gt_points": 10126,
+   "bbox_arkit": [
+    [
+     -0.27701181173324585,
+     -0.8102721571922302,
+     -0.3626541793346405
+    ],
+    [
+     -0.19473156332969666,
+     -0.7654586434364319,
+     -0.31084150075912476
+    ]
+   ],
+   "volume_above_container_ml": 59.465473413467414,
+   "volume_above_table_ml": 64.11944150924683
+  },
+  {
+   "id": 17,
+   "name": "cucumber-piece",
+   "category": "cucumber-piece",
+   "source": "nv3d",
+   "asset_id": "nv3d_id-20-cucumber-piece-46g_textured",
+   "volume_ml": 57.500000000000014,
+   "mass_g": 46.0,
+   "procedural": false,
+   "generated": false,
+   "mass_source": "asset",
+   "kcal": 7.36,
+   "scene_volume_ml": 57.500003853662776,
+   "frames_visible": 24,
+   "off_container": false,
+   "pose_arkit": [
+    [
+     0.5240394433549127,
+     -0.6823015171298906,
+     0.5107023734280334,
+     -0.26503264749529454
+    ],
+    [
+     -0.6451941132545471,
+     0.07410888373851776,
+     0.7610532641410828,
+     -0.7829917430021006
+    ],
+    [
+     -0.5568455044847298,
+     -0.7279712452184918,
+     -0.4011864662121506,
+     -0.3397267412639163
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "fill": null,
+   "shape": {
+    "kind": "single"
+   },
+   "visible_surface_frac": 0.481631443808019,
+   "contact_surface_frac": 0.013727039304760024,
+   "volume_envelope_ml": 119.12599972930957,
+   "hull_volume_ml": 60.87730135232456,
+   "envelope_ratio": 2.0717565170314702,
+   "bulk_density_g_ml": 0.3861457625079828,
+   "n_gt_points": 10126,
+   "bbox_arkit": [
+    [
+     -0.3083522617816925,
+     -0.8069694638252258,
+     -0.37830808758735657
+    ],
+    [
+     -0.22784601151943207,
+     -0.7692285776138306,
+     -0.2955641448497772
+    ]
+   ],
+   "volume_above_container_ml": 61.56591963768007,
+   "volume_above_table_ml": 62.338234663009644
+  }
+ ],
+ "total_volume_ml": 519.5454545454546,
+ "lidar_params": {
+  "sigma0_m": 0.0011004052133335928,
+  "sigma_z2": 0.004,
+  "z0_m": 0.3,
+  "bias_sigma_m": 0.0012,
+  "bias_scale_px": 25.0,
+  "lateral_px": 0.25,
+  "bleed_px": 1.0,
+  "dark_lum": 0.06,
+  "p_drop_dark": 0.3,
+  "grazing_deg": 75.0,
+  "p_drop_grazing": 0.5,
+  "edge_jump_m": 0.01,
+  "min_range_m": 0.18,
+  "smooth_factor": 0.4,
+  "noise_blur_px": 1.4756855326872835,
+  "drop_mult": 1.9606737596925172,
+  "persistent": true,
+  "bias_amp_m": 0.002892754247559915,
+  "bias_mix": [
+   0.6492202779814878,
+   0.35077972201851215
+  ],
+  "bias_innov_frac": 0.2,
+  "field_seed": 648495997,
+  "spec_lum": 0.95,
+  "p_drop_spec": 0.3,
+  "far_bias": 0.5058236421290144,
+  "translucent_bias_m": 0.001009602812132539
+ },
+ "pose_noise": {
+  "enabled": true,
+  "trans_step_m": 0.0010144816909963255,
+  "rot_step_deg": 0.1169347087483973,
+  "momentum": 0.5800772913840666,
+  "jump_p": 0.05,
+  "jump_m": [
+   0.005,
+   0.01
+  ]
+ },
+ "render": {
+  "spp": 64,
+  "timing_s": {
+   "setup": 62.87453484535217,
+   "render": 172.784334897995,
+   "amodal": 757.6466176509857,
+   "total": 993.7442729473114
+  }
+ },
+ "provenance": {
+  "seed": 0,
+  "n_views": 24,
+  "views": 24,
+  "preset": "hard",
+  "git_commit": null,
+  "generator_version": "synth-2.2",
+  "scene_index": 32,
+  "res_scale": 1.0,
+  "spp": 64,
+  "physics": "mpm",
+  "preset_args": {
+   "preset": "hard",
+   "hull_only": false,
+   "mpm_time": 1.0,
+   "n5k": true,
+   "n_hdris": 31,
+   "n_surfaces": 38
+  }
+ }
+}

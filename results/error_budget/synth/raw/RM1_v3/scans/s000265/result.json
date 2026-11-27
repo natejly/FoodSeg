@@ -1,0 +1,133 @@
+{
+ "scan": "s000265",
+ "mass_rule": "envelope",
+ "frames": 24,
+ "support": {
+  "container": "plate",
+  "icp_fitness": 0.7498854367152415,
+  "icp_rmse_mm": 2.097920118949081,
+  "covered_fraction": 0.38126666666666664,
+  "container_fit_ok": true,
+  "pose_correct": {
+   "mode": "off"
+  },
+  "plane": {
+   "robust": true,
+   "gravity_fallback": false,
+   "tilt_deg": 0.9018512997833583,
+   "n_inliers": 25358
+  },
+  "lift": {
+   "weighting": "cos",
+   "merged_ids": {},
+   "frames": 24,
+   "agree_fraction": 0.992773781501539
+  },
+  "merge": {
+   "merged": {
+    "2": 3
+   },
+   "items": 2
+  }
+ },
+ "plane_normal": [
+  0.010865815832457383,
+  0.9998761244362405,
+  0.011387266074826595
+ ],
+ "container_fit_ok": true,
+ "dropped_items": [],
+ "items": [
+  {
+   "id": 1,
+   "name": "meatloaf",
+   "mask_score": 1.0,
+   "label_margin": 0.9843584895133972,
+   "agree_fraction": 0.9499417927823051,
+   "n_points": 1718,
+   "crop": "label",
+   "crop_faces": 2006,
+   "crop_label_faces": 2006,
+   "kind": "solid",
+   "kind_source": "table:synonym",
+   "volume_envelope_ml": 49.586541612234804,
+   "volume_ml": 24.793270806117402,
+   "envelope_ratio": 1.08,
+   "volume_solid_est_ml": 45.91346445577296,
+   "footprint_cm2": 22.840000000000003,
+   "height_mm": 85.74630148914977,
+   "height_max_mm": 92.57034628696803,
+   "mass_g": 45.72870867480294,
+   "mass_rule": "envelope_bulk",
+   "density_used_g_ml": 0.9222,
+   "density_kind": "bulk",
+   "density_source": "Author estimate from food-engineering tables: Rahman (2009) Food Properties Handbook 2e, CRC Press; Choi & Okos (1986) in Food Engineering and Process Applications; Katz & Labuza (1981) J Food Sci 46:403 [estimate]",
+   "density_conf": 0.9,
+   "mass_confidence": 0.9,
+   "density_g_per_ml": 0.9222,
+   "kcal": 92.37199152310193,
+   "protein_g": 7.997951147223033,
+   "carb_g": 3.2924670245858114,
+   "fat_g": 5.048449437698244,
+   "nutrition_source": "offline FNDDS 2019-2020 27260010 - Meat loaf, NS as to type of meat",
+   "nutrition_per_100g": {
+    "kcal": 202.0,
+    "protein_g": 17.49,
+    "carb_g": 7.2,
+    "fat_g": 11.04
+   }
+  },
+  {
+   "id": 3,
+   "name": "crispy-pork-rib",
+   "mask_score": 1.0,
+   "label_margin": 0.9353814125061035,
+   "agree_fraction": 0.9481481481481482,
+   "n_points": 135,
+   "crop": "bbox",
+   "crop_faces": 42,
+   "crop_label_faces": 42,
+   "kind": "solid",
+   "kind_source": "table:fuzzy",
+   "volume_envelope_ml": 0.41131192822778245,
+   "volume_ml": 0.20565596411389123,
+   "envelope_ratio": 1.08,
+   "volume_solid_est_ml": 0.3808443779886874,
+   "footprint_cm2": 2.6000000000000005,
+   "height_mm": 50.830412695966054,
+   "height_max_mm": 63.571255748053474,
+   "mass_g": 0.37931186021166097,
+   "mass_rule": "envelope_bulk",
+   "density_used_g_ml": 0.9222,
+   "density_kind": "bulk",
+   "density_source": "Author estimate from food-engineering tables: Rahman (2009) Food Properties Handbook 2e, CRC Press; Choi & Okos (1986) in Food Engineering and Process Applications; Katz & Labuza (1981) J Food Sci 46:403 [estimate]",
+   "density_conf": 0.71,
+   "mass_confidence": 0.71,
+   "density_g_per_ml": 0.9222,
+   "kcal": 0.9634521249376189,
+   "protein_g": 0.06266231930696639,
+   "carb_g": 0.046010528643674484,
+   "fat_g": 0.056782985473685654,
+   "nutrition_source": "offline FNDDS 2019-2020 22700000 - Ribs, NFS",
+   "nutrition_per_100g": {
+    "kcal": 254.0,
+    "protein_g": 16.52,
+    "carb_g": 12.13,
+    "fat_g": 14.97
+   }
+  }
+ ],
+ "totals": {
+  "volume_ml": 24.998926770231293,
+  "volume_envelope_ml": 49.997853540462586,
+  "volume_solid_est_ml": 46.29430883376165,
+  "mass_g": 46.108020535014596,
+  "kcal": 93.33544364803954,
+  "protein_g": 8.06061346653,
+  "carb_g": 3.338477553229486,
+  "fat_g": 5.1052324231719295
+ },
+ "prompt_names": [],
+ "status": "ok",
+ "relaxed_sam": false
+}

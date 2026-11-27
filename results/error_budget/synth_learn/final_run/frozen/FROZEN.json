@@ -1,0 +1,60 @@
+{
+ "created": "2026-11-11T13:39:39",
+ "code_sha256": "d55796796f3cc75867ce6f523a4a4c4d844f5bf68f0fb900eb30ae13ce6105ba",
+ "train_dirs": [
+  "/nfs/roberts/project/cpsc4900/cpsc4900_njl36/resume_synthlearn/feats/train",
+  "/nfs/roberts/project/cpsc4900/cpsc4900_njl36/resume_synthlearn/feats/gen_train"
+ ],
+ "val_dirs_added": [],
+ "n_items": 2435,
+ "n_scenes": 726,
+ "selection_json": "/nfs/roberts/project/cpsc4900/cpsc4900_njl36/resume_synthlearn/final_run/selection.json",
+ "models": {
+  "model": {
+   "selection_name": "best_clean",
+   "spec": {
+    "base": "carve_model_ml",
+    "use_class": true,
+    "drop_amodal": true,
+    "loss": "absolute_error",
+    "lr": 0.03,
+    "n_iter": 300,
+    "depth": 6,
+    "leaf": 10,
+    "l2": 1.0
+   },
+   "n_cols": 101,
+   "sha256": "1e637859b7392ab99131e3772f4541ca6f7e4ea878bb00e3a21eb168ebddcd26",
+   "width_thr": {
+    "1.0": 3.7575351973835285,
+    "0.9": 1.3822610923965313,
+    "0.8": 0.8823626475644585,
+    "0.7": 0.7027160579001772,
+    "0.5": 0.5326803447181963
+   }
+  },
+  "model_noclass": {
+   "selection_name": "best_noclass",
+   "spec": {
+    "base": "carve_model_ml",
+    "use_class": false,
+    "drop_amodal": true,
+    "loss": "absolute_error",
+    "lr": 0.05,
+    "n_iter": 100,
+    "depth": 6,
+    "leaf": 20,
+    "l2": 1.0
+   },
+   "n_cols": 90,
+   "sha256": "1235cb7fe3bbb456fdabcd98a967bc3e96a828afc7e364c5557031cad6bce052",
+   "width_thr": {
+    "1.0": 3.5233525113928943,
+    "0.9": 1.9137001056679266,
+    "0.8": 1.4182959022950306,
+    "0.7": 1.139405556491828,
+    "0.5": 0.7831344225532839
+   }
+  }
+ }
+}

@@ -1,0 +1,155 @@
+{
+ "scan": "20261017_212836_scan",
+ "mass_rule": "envelope",
+ "frames": 292,
+ "support": {
+  "container": "plane",
+  "pose_correct": {
+   "mode": "off"
+  },
+  "views": {
+   "stride": 2,
+   "min_conf": 2,
+   "step_deg": 0.8758682319194437,
+   "frac_conf_ge2": 0.9967244466145834,
+   "frac_conf_ge1": 0.9998830159505209,
+   "n_good": 292,
+   "fuse_stride": 2,
+   "fuse_min_conf": 2
+  },
+  "plane": {
+   "robust": true,
+   "gravity_fallback": false,
+   "tilt_deg": 0.824413315762355,
+   "n_inliers": 144846
+  },
+  "carve": {
+   "mode": "auto",
+   "used": true,
+   "why": "146 views, azimuth gap 11 deg, sigma 5.5 mm",
+   "sigma_mm": 5.469140224957631,
+   "margin_mm": 5.469140224957631,
+   "gate_centre": "food"
+  },
+  "lift": {
+   "weighting": "cos+qual",
+   "merged_ids": {
+    "3": 2
+   },
+   "frames": 292,
+   "agree_fraction": 0.9919056119027229
+  },
+  "merge": {
+   "merged": {},
+   "items": 2
+  }
+ },
+ "plane_normal": [
+  0.002519645534642458,
+  0.9998964840571257,
+  -0.014165894132662766
+ ],
+ "container_fit_ok": null,
+ "dropped_items": [],
+ "items": [
+  {
+   "id": 1,
+   "name": "fruit",
+   "mask_score": 0.9648002729023972,
+   "label_margin": 0.9000964164733887,
+   "agree_fraction": 0.9747879359095193,
+   "n_points": 4244,
+   "crop": "label",
+   "crop_faces": 10401,
+   "crop_label_faces": 10401,
+   "kind": "pile",
+   "kind_source": "table:fuzzy",
+   "volume_envelope_ml": 116.01919803161043,
+   "volume_ml": 90.57600000000001,
+   "envelope_ratio": 1.18,
+   "volume_solid_est_ml": 76.75932203389831,
+   "footprint_cm2": 29.8,
+   "height_mm": 52.01246908852333,
+   "height_max_mm": 53.47935465352632,
+   "volume_carved_ml": 90.57600000000001,
+   "mass_volume_ml": 90.57600000000001,
+   "carve_raw_ml": 90.57600000000001,
+   "carve_interface_cm2": 0.0,
+   "mass_g": 55.523088,
+   "mass_rule": "envelope_bulk",
+   "density_used_g_ml": 0.613,
+   "density_kind": "bulk",
+   "density_source": "USDA FoodData Central SR Legacy (2018-04 CSV, food_portion.csv) https://fdc.nal.usda.gov/",
+   "density_conf": 0.55,
+   "mass_confidence": 0.55,
+   "density_g_per_ml": 0.613,
+   "kcal": 36.0900072,
+   "protein_g": 0.360900072,
+   "carb_g": 8.88369408,
+   "fat_g": 0.11659848479999999,
+   "nutrition_source": "offline FNDDS 2019-2020 63100100 - Fruit, NFS",
+   "nutrition_per_100g": {
+    "kcal": 65.0,
+    "protein_g": 0.65,
+    "carb_g": 16.0,
+    "fat_g": 0.21
+   }
+  },
+  {
+   "id": 2,
+   "name": "fruit",
+   "mask_score": 0.9693111590485075,
+   "label_margin": 0.9464312791824341,
+   "agree_fraction": 0.9810932475884244,
+   "n_points": 7775,
+   "crop": "label",
+   "crop_faces": 17729,
+   "crop_label_faces": 17729,
+   "kind": "pile",
+   "kind_source": "table:fuzzy",
+   "volume_envelope_ml": 279.2465929187323,
+   "volume_ml": 278.088,
+   "envelope_ratio": 1.18,
+   "volume_solid_est_ml": 235.66779661016952,
+   "footprint_cm2": 62.68,
+   "height_mm": 63.67775516474365,
+   "height_max_mm": 66.99832660945951,
+   "volume_carved_ml": 278.088,
+   "mass_volume_ml": 278.088,
+   "carve_raw_ml": 278.088,
+   "carve_interface_cm2": 0.0,
+   "mass_g": 170.46794400000002,
+   "mass_rule": "envelope_bulk",
+   "density_used_g_ml": 0.613,
+   "density_kind": "bulk",
+   "density_source": "USDA FoodData Central SR Legacy (2018-04 CSV, food_portion.csv) https://fdc.nal.usda.gov/",
+   "density_conf": 0.55,
+   "mass_confidence": 0.55,
+   "density_g_per_ml": 0.613,
+   "kcal": 110.80416360000002,
+   "protein_g": 1.1080416360000003,
+   "carb_g": 27.274871040000004,
+   "fat_g": 0.35798268240000003,
+   "nutrition_source": "offline FNDDS 2019-2020 63100100 - Fruit, NFS",
+   "nutrition_per_100g": {
+    "kcal": 65.0,
+    "protein_g": 0.65,
+    "carb_g": 16.0,
+    "fat_g": 0.21
+   }
+  }
+ ],
+ "totals": {
+  "volume_ml": 368.66400000000004,
+  "volume_envelope_ml": 395.2657909503427,
+  "volume_solid_est_ml": 312.42711864406783,
+  "mass_g": 225.99103200000002,
+  "kcal": 146.89417080000004,
+  "protein_g": 1.4689417080000002,
+  "carb_g": 36.158565120000006,
+  "fat_g": 0.4745811672
+ },
+ "prompt_names": [],
+ "status": "ok",
+ "relaxed_sam": false
+}

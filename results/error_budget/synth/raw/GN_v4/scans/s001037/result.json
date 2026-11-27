@@ -1,0 +1,516 @@
+{
+ "scan": "s001037",
+ "env_by_nviews": {
+  "24": {
+   "1": 72.86344554920579,
+   "2": 30.451166407991543,
+   "3": 68.60215493642366,
+   "4": 2.2749504685242954,
+   "5": 14.235479058522978,
+   "6": 8.763402147175505
+  },
+  "1": {},
+  "4": {
+   "1": 44.767261341751194,
+   "2": 17.94557235870897,
+   "3": 51.90607604926105,
+   "4": 2.213131744068649,
+   "5": 13.09542600729666,
+   "6": 9.279248678485642
+  }
+ },
+ "support": {
+  "plane": {
+   "robust": 1.0,
+   "gravity_fallback": 0.0,
+   "tilt_deg": 0.004653403405914737
+  }
+ },
+ "sigma_true_mm": 2.6040163040161133,
+ "sigma_bias_mm": 0.03524124622344971,
+ "plane_off_mm": -0.13088580824605067,
+ "plane_tilt_deg": 0.004653403405914737,
+ "plane_normal": [
+  -7.978259115076911e-05,
+  0.9999999967018823,
+  -1.5197820224213463e-05
+ ],
+ "plane_d": 0.9682417233656171,
+ "lift": "stock",
+ "reg_R": [
+  [
+   0.9999997778636986,
+   -0.00047788266520464566,
+   -0.0004646511719501217
+  ],
+  [
+   0.00047728238377056507,
+   0.9999990525652296,
+   -0.0012911507150358147
+  ],
+  [
+   0.00046526775026834794,
+   0.0012909286584090116,
+   0.9999990585141175
+  ]
+ ],
+ "reg_t": [
+  -0.0006052000791590068,
+  -0.00042668974437035757,
+  0.0013954478692911984
+ ],
+ "dropped_items": [],
+ "items": [
+  {
+   "id": 1,
+   "name": "quinoa",
+   "n_points": 4373,
+   "crop": "label",
+   "volume_envelope_ml": 72.86344554920579,
+   "carve_ml_by_margin_mm": {
+    "1": 78.69600000000001,
+    "2": 80.03200000000001,
+    "3": 80.792,
+    "4": 81.304,
+    "6": 81.768
+   },
+   "carve_sigma_mm": 0.7595654308945563,
+   "auto": {
+    "0.5": {
+     "used": true,
+     "why": "24 views, azimuth gap 34 deg, sigma 0.8 mm",
+     "margin_mm": 1.0,
+     "ml": 78.69600000000001
+    },
+    "0.75": {
+     "used": true,
+     "why": "24 views, azimuth gap 34 deg, sigma 0.8 mm",
+     "margin_mm": 1.0,
+     "ml": 78.69600000000001
+    },
+    "1.0": {
+     "used": true,
+     "why": "24 views, azimuth gap 34 deg, sigma 0.8 mm",
+     "margin_mm": 1.0,
+     "ml": 78.69600000000001
+    },
+    "1.5": {
+     "used": true,
+     "why": "24 views, azimuth gap 34 deg, sigma 0.8 mm",
+     "margin_mm": 1.1393481463418345,
+     "ml": 78.85600000000001
+    }
+   },
+   "gt_ml": 110.24930165613071,
+   "off_container": false,
+   "source": "procedural_piece",
+   "stack_frac_any": 0.37038789025543994,
+   "ship_auto_shell0_ml": 78.69600000000001,
+   "ship_auto_ml": 72.4794332184849,
+   "ship_plane_ml": 64.53127272488345,
+   "ship_auto_used": true,
+   "ship_why": "24 views, azimuth gap 34 deg, sigma 0.8 mm",
+   "ship_sigma_mm": 0.7595654308945563,
+   "ship_margin_mm": 1.0,
+   "ship_auto_shell0_vox1_ml": 69.59200000000001,
+   "carve_vox2_forced_ml": 78.69600000000001,
+   "carve_vox1_forced_ml": 69.59200000000001,
+   "forced_margin_mm": 1.0,
+   "auto_gate_used": true
+  },
+  {
+   "id": 2,
+   "name": "melted cheese",
+   "n_points": 1092,
+   "crop": "label",
+   "volume_envelope_ml": 30.451166407991543,
+   "carve_ml_by_margin_mm": {
+    "1": 16.552,
+    "2": 16.736,
+    "3": 16.904,
+    "4": 17.008,
+    "6": 17.136
+   },
+   "carve_sigma_mm": 0.7595654308945563,
+   "auto": {
+    "0.5": {
+     "used": true,
+     "why": "24 views, azimuth gap 22 deg, sigma 0.8 mm",
+     "margin_mm": 1.0,
+     "ml": 16.552
+    },
+    "0.75": {
+     "used": true,
+     "why": "24 views, azimuth gap 22 deg, sigma 0.8 mm",
+     "margin_mm": 1.0,
+     "ml": 16.552
+    },
+    "1.0": {
+     "used": true,
+     "why": "24 views, azimuth gap 22 deg, sigma 0.8 mm",
+     "margin_mm": 1.0,
+     "ml": 16.552
+    },
+    "1.5": {
+     "used": true,
+     "why": "24 views, azimuth gap 22 deg, sigma 0.8 mm",
+     "margin_mm": 1.1393481463418345,
+     "ml": 16.584000000000003
+    }
+   },
+   "gt_ml": 8.006986364586147,
+   "off_container": false,
+   "source": "procedural_topping",
+   "stack_frac_any": 0.08042895442359249,
+   "ship_auto_shell0_ml": 16.552,
+   "ship_auto_ml": 14.353385187318084,
+   "ship_plane_ml": 24.240898889122935,
+   "ship_auto_used": true,
+   "ship_why": "24 views, azimuth gap 22 deg, sigma 0.8 mm",
+   "ship_sigma_mm": 0.7595654308945563,
+   "ship_margin_mm": 1.0,
+   "ship_auto_shell0_vox1_ml": 15.895,
+   "carve_vox2_forced_ml": 16.552,
+   "carve_vox1_forced_ml": 15.895,
+   "forced_margin_mm": 1.0,
+   "auto_gate_used": true
+  },
+  {
+   "id": 3,
+   "name": "lettuce",
+   "n_points": 3851,
+   "crop": "label",
+   "volume_envelope_ml": 68.60215493642366,
+   "carve_ml_by_margin_mm": {
+    "1": 60.55200000000001,
+    "2": 62.488,
+    "3": 63.64000000000001,
+    "4": 64.576,
+    "6": 65.84
+   },
+   "carve_sigma_mm": 0.7595654308945563,
+   "auto": {
+    "0.5": {
+     "used": true,
+     "why": "24 views, azimuth gap 35 deg, sigma 0.8 mm",
+     "margin_mm": 1.0,
+     "ml": 60.55200000000001
+    },
+    "0.75": {
+     "used": true,
+     "why": "24 views, azimuth gap 35 deg, sigma 0.8 mm",
+     "margin_mm": 1.0,
+     "ml": 60.55200000000001
+    },
+    "1.0": {
+     "used": true,
+     "why": "24 views, azimuth gap 35 deg, sigma 0.8 mm",
+     "margin_mm": 1.0,
+     "ml": 60.55200000000001
+    },
+    "1.5": {
+     "used": true,
+     "why": "24 views, azimuth gap 35 deg, sigma 0.8 mm",
+     "margin_mm": 1.1393481463418345,
+     "ml": 60.896
+    }
+   },
+   "gt_ml": 5.920983273692525,
+   "off_container": false,
+   "source": "procedural_leaves",
+   "stack_frac_any": 0.0015873015873015873,
+   "ship_auto_shell0_ml": 60.55200000000001,
+   "ship_auto_ml": 55.33203217626399,
+   "ship_plane_ml": 56.40950838197547,
+   "ship_auto_used": true,
+   "ship_why": "24 views, azimuth gap 35 deg, sigma 0.8 mm",
+   "ship_sigma_mm": 0.7595654308945563,
+   "ship_margin_mm": 1.0,
+   "ship_auto_shell0_vox1_ml": 57.983000000000004,
+   "carve_vox2_forced_ml": 60.55200000000001,
+   "carve_vox1_forced_ml": 57.983000000000004,
+   "forced_margin_mm": 1.0,
+   "auto_gate_used": true
+  },
+  {
+   "id": 4,
+   "name": "salad-beef-strip",
+   "n_points": 265,
+   "crop": "label",
+   "volume_envelope_ml": 2.2749504685242954,
+   "carve_ml_by_margin_mm": {
+    "1": 1.5440000000000003,
+    "2": 1.7040000000000002,
+    "3": 1.84,
+    "4": 1.9200000000000002,
+    "6": 2.104
+   },
+   "carve_sigma_mm": 0.7595654308945563,
+   "auto": {
+    "0.5": {
+     "used": true,
+     "why": "24 views, azimuth gap 27 deg, sigma 0.8 mm",
+     "margin_mm": 1.0,
+     "ml": 1.5440000000000003
+    },
+    "0.75": {
+     "used": true,
+     "why": "24 views, azimuth gap 27 deg, sigma 0.8 mm",
+     "margin_mm": 1.0,
+     "ml": 1.5440000000000003
+    },
+    "1.0": {
+     "used": true,
+     "why": "24 views, azimuth gap 27 deg, sigma 0.8 mm",
+     "margin_mm": 1.0,
+     "ml": 1.5440000000000003
+    },
+    "1.5": {
+     "used": true,
+     "why": "24 views, azimuth gap 27 deg, sigma 0.8 mm",
+     "margin_mm": 1.1393481463418345,
+     "ml": 1.552
+    }
+   },
+   "gt_ml": 1.2500000000000002,
+   "off_container": false,
+   "source": "nv3d",
+   "stack_frac_any": 0.0,
+   "ship_auto_shell0_ml": 1.5440000000000003,
+   "ship_auto_ml": 1.091782850121368,
+   "ship_plane_ml": 1.7680684788512335,
+   "ship_auto_used": true,
+   "ship_why": "24 views, azimuth gap 27 deg, sigma 0.8 mm",
+   "ship_sigma_mm": 0.7595654308945563,
+   "ship_margin_mm": 1.0,
+   "ship_auto_shell0_vox1_ml": 1.514,
+   "carve_vox2_forced_ml": 1.5440000000000003,
+   "carve_vox1_forced_ml": 1.514,
+   "forced_margin_mm": 1.0,
+   "auto_gate_used": true
+  },
+  {
+   "id": 5,
+   "name": "carrot",
+   "n_points": 1158,
+   "crop": "label",
+   "volume_envelope_ml": 14.235479058522978,
+   "carve_ml_by_margin_mm": {
+    "1": 11.84,
+    "2": 12.152000000000001,
+    "3": 12.472,
+    "4": 12.824000000000002,
+    "6": 13.192
+   },
+   "carve_sigma_mm": 0.7595654308945563,
+   "auto": {
+    "0.5": {
+     "used": true,
+     "why": "24 views, azimuth gap 53 deg, sigma 0.8 mm",
+     "margin_mm": 1.0,
+     "ml": 11.84
+    },
+    "0.75": {
+     "used": true,
+     "why": "24 views, azimuth gap 53 deg, sigma 0.8 mm",
+     "margin_mm": 1.0,
+     "ml": 11.84
+    },
+    "1.0": {
+     "used": true,
+     "why": "24 views, azimuth gap 53 deg, sigma 0.8 mm",
+     "margin_mm": 1.0,
+     "ml": 11.84
+    },
+    "1.5": {
+     "used": true,
+     "why": "24 views, azimuth gap 53 deg, sigma 0.8 mm",
+     "margin_mm": 1.1393481463418345,
+     "ml": 11.888
+    }
+   },
+   "gt_ml": 11.25,
+   "off_container": false,
+   "source": "nv3d",
+   "stack_frac_any": 0.02857142857142857,
+   "ship_auto_shell0_ml": 11.84,
+   "ship_auto_ml": 10.08146925316574,
+   "ship_plane_ml": 11.193493402546732,
+   "ship_auto_used": true,
+   "ship_why": "24 views, azimuth gap 53 deg, sigma 0.8 mm",
+   "ship_sigma_mm": 0.7595654308945563,
+   "ship_margin_mm": 1.0,
+   "ship_auto_shell0_vox1_ml": 11.305000000000001,
+   "carve_vox2_forced_ml": 11.84,
+   "carve_vox1_forced_ml": 11.305000000000001,
+   "forced_margin_mm": 1.0,
+   "auto_gate_used": true
+  },
+  {
+   "id": 6,
+   "name": "carrot",
+   "n_points": 829,
+   "crop": "label",
+   "volume_envelope_ml": 8.763402147175505,
+   "carve_ml_by_margin_mm": {
+    "1": 8.360000000000001,
+    "2": 8.728,
+    "3": 8.984,
+    "4": 9.096,
+    "6": 9.464
+   },
+   "carve_sigma_mm": 0.7595654308945563,
+   "auto": {
+    "0.5": {
+     "used": true,
+     "why": "24 views, azimuth gap 48 deg, sigma 0.8 mm",
+     "margin_mm": 1.0,
+     "ml": 8.360000000000001
+    },
+    "0.75": {
+     "used": true,
+     "why": "24 views, azimuth gap 48 deg, sigma 0.8 mm",
+     "margin_mm": 1.0,
+     "ml": 8.360000000000001
+    },
+    "1.0": {
+     "used": true,
+     "why": "24 views, azimuth gap 48 deg, sigma 0.8 mm",
+     "margin_mm": 1.0,
+     "ml": 8.360000000000001
+    },
+    "1.5": {
+     "used": true,
+     "why": "24 views, azimuth gap 48 deg, sigma 0.8 mm",
+     "margin_mm": 1.1393481463418345,
+     "ml": 8.408
+    }
+   },
+   "gt_ml": 11.25,
+   "off_container": false,
+   "source": "nv3d",
+   "stack_frac_any": 0.35826771653543305,
+   "ship_auto_shell0_ml": 8.360000000000001,
+   "ship_auto_ml": 6.965603289836866,
+   "ship_plane_ml": 6.061778179320499,
+   "ship_auto_used": true,
+   "ship_why": "24 views, azimuth gap 48 deg, sigma 0.8 mm",
+   "ship_sigma_mm": 0.7595654308945563,
+   "ship_margin_mm": 1.0,
+   "ship_auto_shell0_vox1_ml": 7.389000000000001,
+   "carve_vox2_forced_ml": 8.360000000000001,
+   "carve_vox1_forced_ml": 7.389000000000001,
+   "forced_margin_mm": 1.0,
+   "auto_gate_used": true
+  }
+ ],
+ "cond": "GN",
+ "pose_err": {
+  "D": {
+   "raw_t_mm": [
+    1.1102230246251565e-13,
+    1.5178599802126367,
+    2.2069506148535556,
+    3.035202340297174,
+    4.082414813800479,
+    5.5523322378343325,
+    6.679492943264364,
+    7.2001320428853965,
+    5.968069544830845,
+    4.235843719486765,
+    3.348225846904293,
+    3.9236101204969605,
+    3.972274412582226,
+    5.046481853262067,
+    5.443370254775395,
+    5.017232604044368,
+    4.403135552301881,
+    3.4702442097020167,
+    3.3839568398132718,
+    2.7924548950035737,
+    7.376642110995901,
+    7.702877818065994,
+    9.184730830682657,
+    10.152390983677666
+   ],
+   "raw_r_deg": [
+    0.0,
+    0.09160441440487924,
+    0.09959413645269637,
+    0.17790295265449116,
+    0.18869083816707352,
+    0.19588452842422985,
+    0.26844316665181095,
+    0.5128680641490306,
+    0.8307904521347997,
+    0.9080607049784022,
+    1.0756760162919574,
+    1.184999625780298,
+    1.218925165961246,
+    1.2242332422225553,
+    1.2482720026050802,
+    1.251879921149311,
+    1.371434114582195,
+    1.3913856356513032,
+    1.3918672307690836,
+    1.4977503752922277,
+    1.5223099958564204,
+    1.5338214813651434,
+    1.6320691511159697,
+    1.7231910819563518
+   ],
+   "al_t_mm": [
+    3.4760000261175543,
+    3.705374128496229,
+    3.0622159374727747,
+    2.71407191048277,
+    1.9023448963971945,
+    0.5982096904425009,
+    1.2907679320399326,
+    2.201318072536753,
+    1.6945624793379,
+    0.6083937496184131,
+    1.8740408106655324,
+    1.5216989280908162,
+    0.208453657688172,
+    1.422146881061828,
+    3.0024416267445346,
+    2.212708718235751,
+    2.1223461288452445,
+    2.1364674453209123,
+    2.250146564515845,
+    0.9499681180556437,
+    3.5801804950454588,
+    5.642289698149632,
+    6.588615766689938,
+    7.132867555587955
+   ],
+   "al_r_deg": [
+    0.9580164510063512,
+    0.9082468899566503,
+    0.9367728800554271,
+    1.1138585928556184,
+    1.0968345685414653,
+    1.037300944471801,
+    0.9053669634779756,
+    0.9733435688401266,
+    1.0983757581528593,
+    1.0922733989652418,
+    1.18727575494328,
+    1.1446655387422227,
+    1.0357555825289202,
+    0.9719909853607644,
+    0.9447461325660779,
+    0.9375586547118777,
+    0.9327140250573854,
+    0.9291079057030596,
+    0.8797878219467453,
+    1.04334713752538,
+    1.0772081365494113,
+    1.1503796045441852,
+    1.2459008040961002,
+    1.3256936562664283
+   ]
+  }
+ }
+}

@@ -35,6 +35,6 @@ for s in "${SCANS[@]}"; do
   V=$SCR/views_naming/$s; mkdir -p $V $OUT/$s
   for n in rgb depth conf frames.jsonl meta.json; do ln -sfn "$(readlink -f $SCR/scans/$s/$n)" $V/$n; done
   rm -rf $V/masks $V/lift.npz
-  python -u -m foodscan.run_meal $V --segment --vlm-names --volume auto --no-nutrition --out $OUT/$s/auto.json > $OUT/$s/auto.log 2>&1 || echo "real $s failed"
+  python -u -m foodscan.run_meal $V --no-pose-refine --no-support-local --dish-surface off --segment --vlm-names --volume auto --no-nutrition --out $OUT/$s/auto.json > $OUT/$s/auto.log 2>&1 || echo "real $s failed"
   rsync -a --exclude raw $V/masks/ $OUT/$s/masks/
 done

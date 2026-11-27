@@ -311,3 +311,20 @@ def test_replay_stored_raw_maps_matches_lift_sweep(tmp_path):
 if __name__ == "__main__":
     import pytest
     sys.exit(pytest.main([__file__, "-q"]))
+
+
+def test_link_instances_names_cannot_link(monkeypatch):
+    # one 3D blob seen as an "egg" id in frames 0-1 and a "rice" id in frames 2-3
+    raw, pp, npx = {}, {}, {}
+    for fi, nm in enumerate(["egg", "egg", "rice", "rice"]):
+        m = np.zeros((H, W), np.uint16)
+        a = S.FIRST_RAW_ID + fi
+        m[0:20, 0:20] = a
+        raw[fi], pp[fi] = m, {a: (0, 100)}
+        npx[a] = {nm: 100} if nm else {"food": 100}
+    _fake_votes(monkeypatch, pp)
+    fs = {fi: {} for fi in raw}
+    *_, st = S.link_instances(None, raw, npx, fs, np.zeros((500, 3)), min_points=10)
+    assert st["clusters"] == 1
+    *_, st = S.link_instances(None, raw, npx, fs, np.zeros((500, 3)), min_points=10, method="covote+names")
+    assert st["linker"] == "covote" and st["clusters"] == 2     # egg and rice stay apart

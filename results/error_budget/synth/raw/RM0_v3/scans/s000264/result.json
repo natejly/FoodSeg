@@ -1,0 +1,136 @@
+{
+ "scan": "s000264",
+ "mass_rule": "envelope",
+ "frames": 24,
+ "support": {
+  "container": "plane",
+  "pose_correct": {
+   "mode": "off"
+  },
+  "plane": {
+   "robust": true,
+   "gravity_fallback": false,
+   "tilt_deg": 1.217096243535638,
+   "n_inliers": 12418
+  },
+  "carve": {
+   "mode": "auto",
+   "used": false,
+   "why": "depth noise estimate 0.012300243930037256 outside (0.0003, 0.012)",
+   "sigma_mm": 12.300243930037256,
+   "margin_mm": 12.300243930037256
+  },
+  "lift": {
+   "weighting": "cos",
+   "merged_ids": {},
+   "frames": 24,
+   "agree_fraction": 0.9741073041488529
+  },
+  "merge": {
+   "merged": {
+    "2": 3
+   },
+   "items": 2
+  }
+ },
+ "plane_normal": [
+  -0.019611269567749213,
+  0.999774390048235,
+  0.00815886693238815
+ ],
+ "container_fit_ok": null,
+ "dropped_items": [],
+ "items": [
+  {
+   "id": 1,
+   "name": "meatloaf",
+   "mask_score": 1.0,
+   "label_margin": 0.9386162161827087,
+   "agree_fraction": 0.9360699865410498,
+   "n_points": 1469,
+   "crop": "label",
+   "crop_faces": 2109,
+   "crop_label_faces": 2109,
+   "kind": "solid",
+   "kind_source": "table:synonym",
+   "volume_envelope_ml": 22.88013862541171,
+   "volume_ml": 11.440069312705855,
+   "envelope_ratio": 1.08,
+   "volume_solid_est_ml": 21.18531354204788,
+   "footprint_cm2": 22.52,
+   "height_mm": 86.67348936221937,
+   "height_max_mm": 89.52609534103718,
+   "mass_g": 21.10006384035468,
+   "mass_rule": "envelope_bulk",
+   "density_used_g_ml": 0.9222,
+   "density_kind": "bulk",
+   "density_source": "Author estimate from food-engineering tables: Rahman (2009) Food Properties Handbook 2e, CRC Press; Choi & Okos (1986) in Food Engineering and Process Applications; Katz & Labuza (1981) J Food Sci 46:403 [estimate]",
+   "density_conf": 0.9,
+   "mass_confidence": 0.9,
+   "density_g_per_ml": 0.9222,
+   "kcal": 42.62212895751645,
+   "protein_g": 3.690401165678033,
+   "carb_g": 1.519204596505537,
+   "fat_g": 2.3294470479751563,
+   "nutrition_source": "offline FNDDS 2019-2020 27260010 - Meat loaf, NS as to type of meat",
+   "nutrition_per_100g": {
+    "kcal": 202.0,
+    "protein_g": 17.49,
+    "carb_g": 7.2,
+    "fat_g": 11.04
+   }
+  },
+  {
+   "id": 3,
+   "name": "costco-salad-sushi-roll-2",
+   "mask_score": 1.0,
+   "label_margin": 0.9212120175361633,
+   "agree_fraction": 0.9302325581395349,
+   "n_points": 2236,
+   "crop": "label",
+   "crop_faces": 2964,
+   "crop_label_faces": 2964,
+   "kind": "pile",
+   "kind_source": "default",
+   "volume_envelope_ml": 12.792606761432623,
+   "volume_ml": 6.396303380716311,
+   "envelope_ratio": 1.18,
+   "volume_solid_est_ml": 10.841192170705613,
+   "footprint_cm2": 14.72,
+   "height_mm": 36.879119956660375,
+   "height_max_mm": 40.276221616688865,
+   "mass_g": 7.790697517712467,
+   "mass_rule": "envelope_bulk",
+   "density_used_g_ml": 0.609,
+   "density_kind": "bulk",
+   "density_source": "median of kind 'pile'",
+   "density_conf": 0.35,
+   "mass_confidence": 0.35,
+   "density_g_per_ml": 0.609,
+   "kcal": 2.882558081553613,
+   "protein_g": 0.0,
+   "carb_g": 0.8024418443243843,
+   "fat_g": 0.0,
+   "nutrition_source": "offline FNDDS 2019-2020 67102030 - Baby Toddler apples, Stage 2",
+   "nutrition_per_100g": {
+    "kcal": 37.0,
+    "protein_g": 0.0,
+    "carb_g": 10.3,
+    "fat_g": 0.0
+   }
+  }
+ ],
+ "totals": {
+  "volume_ml": 17.836372693422167,
+  "volume_envelope_ml": 35.67274538684433,
+  "volume_solid_est_ml": 32.02650571275349,
+  "mass_g": 28.890761358067145,
+  "kcal": 45.50468703907006,
+  "protein_g": 3.690401165678033,
+  "carb_g": 2.3216464408299213,
+  "fat_g": 2.3294470479751563
+ },
+ "prompt_names": [],
+ "status": "ok",
+ "relaxed_sam": false
+}

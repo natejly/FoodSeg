@@ -1,0 +1,133 @@
+{
+ "scan": "s001035",
+ "mass_rule": "envelope",
+ "frames": 24,
+ "support": {
+  "container": "plate",
+  "icp_fitness": 0.8330599247322203,
+  "icp_rmse_mm": 1.8225105435149367,
+  "covered_fraction": 0.40346666666666664,
+  "container_fit_ok": true,
+  "pose_correct": {
+   "mode": "off"
+  },
+  "plane": {
+   "robust": true,
+   "gravity_fallback": false,
+   "tilt_deg": 0.19602330094116624,
+   "n_inliers": 58431
+  },
+  "lift": {
+   "weighting": "cos",
+   "merged_ids": {},
+   "frames": 24,
+   "agree_fraction": 0.9989201257022217
+  },
+  "merge": {
+   "merged": {
+    "2": 3
+   },
+   "items": 2
+  }
+ },
+ "plane_normal": [
+  -0.0005379221280164438,
+  0.9999941475230436,
+  0.003378691972542817
+ ],
+ "container_fit_ok": true,
+ "dropped_items": [],
+ "items": [
+  {
+   "id": 1,
+   "name": "costco-egg",
+   "mask_score": 1.0,
+   "label_margin": 0.9981827735900879,
+   "agree_fraction": 0.9977718360071302,
+   "n_points": 2244,
+   "crop": "label",
+   "crop_faces": 3936,
+   "crop_label_faces": 3936,
+   "kind": "single",
+   "kind_source": "name",
+   "volume_envelope_ml": 75.95904110292611,
+   "volume_ml": 58.67176527341505,
+   "envelope_ratio": 1.28,
+   "volume_solid_est_ml": 59.34300086166102,
+   "footprint_cm2": 32.64,
+   "height_mm": 30.743361756618654,
+   "height_max_mm": 32.685102743085245,
+   "mass_g": 61.12329088751085,
+   "mass_rule": "solid_material",
+   "density_used_g_ml": 1.03,
+   "density_kind": "material",
+   "density_source": "Author estimate from food-engineering tables: Rahman (2009) Food Properties Handbook 2e, CRC Press; Choi & Okos (1986) in Food Engineering and Process Applications; Katz & Labuza (1981) J Food Sci 46:403 [estimate]",
+   "density_conf": 0.56,
+   "mass_confidence": 0.336,
+   "density_g_per_ml": 1.03,
+   "kcal": 87.40630596914052,
+   "protein_g": 7.579288070051346,
+   "carb_g": 0.5867835925201041,
+   "fat_g": 6.087879772396081,
+   "nutrition_source": "offline FNDDS 2019-2020 31101010 - Egg, whole, raw",
+   "nutrition_per_100g": {
+    "kcal": 143.0,
+    "protein_g": 12.4,
+    "carb_g": 0.96,
+    "fat_g": 9.96
+   }
+  },
+  {
+   "id": 3,
+   "name": "carrot",
+   "mask_score": 1.0,
+   "label_margin": 0.9060588479042053,
+   "agree_fraction": 0.9704952581664911,
+   "n_points": 949,
+   "crop": "label",
+   "crop_faces": 1654,
+   "crop_label_faces": 1654,
+   "kind": "single",
+   "kind_source": "name",
+   "volume_envelope_ml": 18.748949168407762,
+   "volume_ml": 14.021552979942552,
+   "envelope_ratio": 1.28,
+   "volume_solid_est_ml": 14.647616537818564,
+   "footprint_cm2": 11.96,
+   "height_mm": 24.408235124252645,
+   "height_max_mm": 26.848144823342302,
+   "mass_g": 15.379997364709492,
+   "mass_rule": "solid_material",
+   "density_used_g_ml": 1.05,
+   "density_kind": "material",
+   "density_source": "USDA FoodData Central SR Legacy (2018-04 CSV, food_portion.csv) https://fdc.nal.usda.gov/",
+   "density_conf": 0.9,
+   "mass_confidence": 0.54,
+   "density_g_per_ml": 1.05,
+   "kcal": 6.305798919530892,
+   "protein_g": 0.14303397549179828,
+   "carb_g": 1.4734037475391693,
+   "fat_g": 0.036911993675302776,
+   "nutrition_source": "local:nutrition_local.csv - USDA FDC SR Legacy Carrots raw",
+   "nutrition_per_100g": {
+    "kcal": 41.0,
+    "protein_g": 0.93,
+    "carb_g": 9.58,
+    "fat_g": 0.24
+   }
+  }
+ ],
+ "totals": {
+  "volume_ml": 72.6933182533576,
+  "volume_envelope_ml": 94.70799027133387,
+  "volume_solid_est_ml": 73.99061739947959,
+  "mass_g": 76.50328825222034,
+  "kcal": 93.7121048886714,
+  "protein_g": 7.7223220455431445,
+  "carb_g": 2.060187340059273,
+  "fat_g": 6.124791766071384
+ },
+ "prompt_names": [],
+ "status": "ok",
+ "relaxed_sam": false
+}

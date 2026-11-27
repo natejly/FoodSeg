@@ -15,6 +15,6 @@ module load miniconda; source activate $PROJ/envs/thesis
 cd $CODE; export OMP_NUM_THREADS=2 MKL_NUM_THREADS=2 PYTHONPATH=$CODE
 S="--shard ${SLURM_ARRAY_TASK_ID:-0} --nshards ${NSHARDS:-1}"
 case ${CFG:?} in
-  A) python -u -m eval.mf3d_e2e_run $SCANS $R/A/raw A --volume auto --view-root $VIEWS/A $S;;
-  B) python -u -m eval.mf3d_e2e_run $SCANS $R/B/raw B --volume auto --view-root $VIEWS/B --reuse-masks $PROJ/data/metafood3d/e2e_scans_integrated/Bplane --names-from $I/plane/raw $S;;
+  A) python -u -m eval.mf3d_e2e_run $SCANS $R/A/raw A --no-pose-refine --no-support-local --dish-surface off --fuse-stride 2 --fuse-min-conf 2 --volume auto --view-root $VIEWS/A $S;;
+  B) python -u -m eval.mf3d_e2e_run $SCANS $R/B/raw B --no-pose-refine --no-support-local --dish-surface off --fuse-stride 2 --fuse-min-conf 2 --volume auto --view-root $VIEWS/B --reuse-masks $PROJ/data/metafood3d/e2e_scans_integrated/Bplane --names-from $I/plane/raw $S;;
 esac

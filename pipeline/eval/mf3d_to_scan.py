@@ -194,8 +194,24 @@ def write_scan(out: Path, frames: list[dict], info: dict, name: str, rgb_size: t
         {"1": {"name": name, "concept_index": 0, "mean_score": 1.0, "kind": "food"}}))
 
 
+def iphone_depth(R_, R, eye, rgb, key: str, params, frame: int):
+    """iphone_v2 sensor (synth.lidar.simulate) on this frame: noise-free depth cast at RGB resolution (so the 256x192 area average gives the
+    mixed edge pixels of the Blender renders), true camera-to-world in Blender axes, deterministic rng per (key, frame). Returns (depth, conf)."""
+    import zlib
+    from synth.lidar import simulate
+    t, tp, food, _, _ = R_.cast(R, eye, R_.K, R_.w, R_.h)
+    z = np.where(food, t, tp)
+    z = np.where(np.isfinite(z) & (z > 0.05), z, 0.0).reshape(R_.h, R_.w).astype(np.float32)
+    c2w = np.eye(4)
+    c2w[:3, :3] = np.stack([R[0], -R[1], -R[2]], 1)     # Blender camera axes (x right, y up, -z forward) in the Z-up table world
+    c2w[:3, 3] = eye
+    rng = np.random.default_rng([zlib.crc32(key.encode()), 2, frame])
+    s = simulate(z, rgb, R_.K, rng, params, c2w=c2w)
+    return s["depth"], s["conf"]
+
+
 def render_scan(mesh, out_root: Path, key: str, info: dict, name: str, rng, rgb_w=960, depth_noise=0.002,
-                pose_noise_mm=0.0, pose_noise_deg=0.0, n_orbit=24, texture=None) -> dict:
+                pose_noise_mm=0.0, pose_noise_deg=0.0, n_orbit=24, texture=None, noise_profile="white") -> dict:
     """Render the orbit + 2 overhead views; write OUT/orbit/<key> (all frames) and OUT/top1/<key> (first overhead)."""
     R_ = Renderer(mesh, rgb_w, rng, texture)
     v = np.asarray(mesh.vertices)
@@ -204,7 +220,12 @@ def render_scan(mesh, out_root: Path, key: str, info: dict, name: str, rng, rgb_
     r = np.linalg.norm(hi - lo) / 2
     dist = max(0.35, 2.7 * r)                         # keep the object inside the 49 deg vertical FOV
     frames = []
-    for eye, target in trajectory(centre, dist, rng, n_orbit):
+    lp = None
+    if noise_profile != "white":     # one sensor per scan (same sampling as synth.finalize); "white" (default) keeps the original output bit-identical
+        import zlib
+        from synth.lidar import LidarParams
+        lp = LidarParams.for_profile(noise_profile, np.random.default_rng([zlib.crc32(key.encode()), 1]))
+    for fi, (eye, target) in enumerate(trajectory(centre, dist, rng, n_orbit)):
         R = camera(eye, target, R_.Kd)
         depth, ok = R_.depth(R, eye, depth_noise)
         rgb, food = R_.rgb(R, eye)
@@ -216,10 +237,12 @@ def render_scan(mesh, out_root: Path, key: str, info: dict, name: str, rng, rgb_
             T[:3, :3] = dR @ T[:3, :3]
             T[:3, 3] += rng.normal(0, pose_noise_mm / 1000, 3)
         conf = np.where(ok, 2, 0)
+        if lp is not None:
+            depth, conf = iphone_depth(R_, R, eye, rgb, key, lp, fi)
         mask = food[::2, ::2].astype(np.uint8)   # 1 = food, at half RGB res
         frames.append({"rgb": rgb, "depth": depth, "conf": conf, "mask": mask, "K": R_.K, "T": T})
     rgb_size = (R_.w, R_.h)
-    info = {**info, "dist_m": float(dist), "n_orbit": n_orbit, "depth_noise_m": depth_noise, "rgb_width": R_.w,
+    info = {**info, "dist_m": float(dist), "n_orbit": n_orbit, "depth_noise_m": depth_noise, **({"noise_profile": noise_profile, "lidar_params": lp.record()} if lp is not None else {}), "rgb_width": R_.w,
             "pose_noise_mm": pose_noise_mm, "pose_noise_deg": pose_noise_deg, "up_axis": "y"}
     write_scan(out_root / "orbit" / key, frames, info, name, rgb_size)
     # fuse.py's TSDF point cloud needs voxel weight > 3 and integrates every 2nd frame, so one frame fuses to
@@ -332,7 +355,7 @@ def process(cat, inst, files, sheet, out, args, rng) -> str:
               "extent_cm": (100 * np.ptp(v, 0)).round(1).tolist(), "textured": texture is not None and mesh.has_triangle_uvs()}
         name = cat.lower().replace("(bowl)", "").replace("_", " ").strip()
         info = render_scan(mesh, out, key, {"source": key}, name, rng, args.rgb_width, args.depth_noise,
-                           args.pose_noise_mm, args.pose_noise_deg, texture=texture)
+                           args.pose_noise_mm, args.pose_noise_deg, texture=texture, noise_profile=args.noise_profile)
         gt["scan"] = info
         for var in ("top1", "orbit"):                   # orbit last: its gt.json marks the object done
             (out / var / key / "gt.json").write_text(json.dumps(gt, indent=1))
@@ -355,7 +378,7 @@ def selfcheck() -> None:
     assert (d / "orbit/box/frames.jsonl").read_text().count("\n") == 26 and len((d / "top1/box/frames.jsonl").read_text().splitlines()) == 8
     vols = {}
     for var in ("orbit", "top1"):
-        res = run(d / var / "box", masks_dir=d / var / "box/gt/masks", names=["box"], nutrition=False, poses="arkit")
+        res = run(d / var / "box", masks_dir=d / var / "box/gt/masks", names=["box"], nutrition=False, poses="arkit", pose_refine=False, support_local=False, dish_surface="off", fuse_stride=2, fuse_min_conf=2)
         assert len(res["items"]) == 1, res
         vols[var] = res["items"][0]["volume_envelope_ml"]
     print("box 400 mL ->", vols)
@@ -421,7 +444,8 @@ def nv3d_main(args) -> None:
                   "textured": texture is not None and mesh.has_triangle_uvs(), "density_g_ml": r["density_g_ml"],
                   "kcal": r["kcal"], **nv3d_gt(mesh, r)}
             info = render_scan(mesh, args.out, key, {"source": key}, name, np.random.default_rng(1000 + idx), args.rgb_width,
-                               args.depth_noise, args.pose_noise_mm, args.pose_noise_deg, texture=texture)
+                               args.depth_noise, args.pose_noise_mm, args.pose_noise_deg, texture=texture,
+                               noise_profile=args.noise_profile)
             gt["scan"] = info
             for var in ("top1", "orbit"):
                 (args.out / var / key / "gt.json").write_text(json.dumps(gt, indent=1, default=float))
@@ -445,7 +469,10 @@ def main() -> None:
     ap.add_argument("--depth-noise", type=float, default=0.002, help="sigma along the ray, m (1-3 mm)")
     ap.add_argument("--pose-noise-mm", type=float, default=0.0, help="recorded-pose position error (default off)")
     ap.add_argument("--pose-noise-deg", type=float, default=0.0)
+    ap.add_argument("--noise-profile", choices=["white", "iphone_v2"], default="white",
+                    help="white = Gaussian --depth-noise (default, unchanged output); iphone_v2 = synth.lidar sensor model fitted on real iPad scans (--depth-noise ignored)")
     ap.add_argument("--nv3d-assets", type=Path, help="NutritionVerse-3D mode: assets_nv.jsonl (source nv3d rows); tar/xlsx unused")
+    ap.add_argument("--keys", type=Path, default=None, help="tar mode: only render these cat__inst keys (comma / newline separated file); object order and seeds are unchanged")
     ap.add_argument("--selfcheck", action="store_true")
     ap.add_argument("--meshvol-only", action="store_true", help="only recompute watertight/mesh_vol in existing gt.json")
     ap.add_argument("--list", action="store_true", help="print the selection and exit")
@@ -456,6 +483,7 @@ def main() -> None:
     if args.nv3d_assets:
         return nv3d_main(args)
     sheet = load_sheet(args.xlsx)
+    keep = set(args.keys.read_text().replace("\n", ",").split(",")) - {""} if args.keys else None
     n = 0
     for idx, cat, inst, files in stream_objects(args.tar, sheet, args.per_cat):
         if args.limit and idx >= args.limit:
@@ -464,6 +492,8 @@ def main() -> None:
             print(idx, cat, inst)
             continue
         if idx % args.nshards != args.shard:
+            continue
+        if keep is not None and f"{cat}__{inst}" not in keep:
             continue
         try:
             if args.meshvol_only:

@@ -1,0 +1,39 @@
+{
+ "category": "costco shrimp sushi roll",
+ "food_type": "costco-shrimp-sushi-roll-2",
+ "key": "id-40-costco-shrimp-sushi-roll-2-35g",
+ "inst": "id-40-costco-shrimp-sushi-roll-2-35g",
+ "bowl": false,
+ "source_path": "/nfs/roberts/project/cpsc4900/cpsc4900_njl36/datasets/nv3d/nutritionverse-3d-dataset/id-40-costco-shrimp-sushi-roll-2-35g/poly.obj",
+ "textured": true,
+ "density_g_ml": 1.1,
+ "kcal": 56.0,
+ "watertight": true,
+ "mesh_vol": 31.818181842346593,
+ "truth_src": "mesh",
+ "vol_gt": 31.818181842346593,
+ "ref_vol": 31.818181818181817,
+ "voxfill_vol": null,
+ "mass_g": 35.0,
+ "gt_fill": 0.5930232651474928,
+ "extent_cm": [
+  3.0,
+  4.5,
+  4.2
+ ],
+ "extent_cm_asset": [
+  3.0,
+  4.2,
+  4.5
+ ],
+ "scan": {
+  "source": "id-40-costco-shrimp-sushi-roll-2-35g",
+  "dist_m": 0.35,
+  "n_orbit": 24,
+  "depth_noise_m": 0.002,
+  "rgb_width": 960,
+  "pose_noise_mm": 0.0,
+  "pose_noise_deg": 0.0,
+  "up_axis": "y"
+ }
+}

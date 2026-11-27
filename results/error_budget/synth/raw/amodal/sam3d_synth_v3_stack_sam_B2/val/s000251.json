@@ -1,0 +1,1 @@
+[{"scene": "s000251", "split": "val", "id": 1, "name": "chili", "gt_ml": 228.4613597492087, "off_container": false, "used": true, "res_auto_ml": 235.832, "env_ml": 217.47816084406557, "n_vis": 4209, "n_S": 0, "n_hull": 4267, "sf": 0.0, "base": 235.832, "p10": 235.832, "A": 235.832, "B": 235.832, "n_sam_cells": 0}]

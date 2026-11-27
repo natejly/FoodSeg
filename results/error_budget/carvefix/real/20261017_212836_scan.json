@@ -1,0 +1,634 @@
+{
+ "default@dz+0": {
+  "items": [
+   {
+    "id": 1,
+    "name": "fruit",
+    "vol": 90.776,
+    "env": 116.47677959754375,
+    "raw": 90.776
+   },
+   {
+    "id": 2,
+    "name": "fruit",
+    "vol": 278.744,
+    "env": 279.88579586185494,
+    "raw": 278.744
+   }
+  ],
+  "carve": {
+   "mode": "auto",
+   "used": true,
+   "why": "146 views, azimuth gap 198 deg, sigma 5.5 mm",
+   "sigma_mm": 5.451378607389073,
+   "margin_mm": 5.451378607389073
+  },
+  "sec": 28.8
+ },
+ "A@dz+0": {
+  "items": [
+   {
+    "id": 1,
+    "name": "fruit",
+    "vol": 90.616,
+    "env": 116.47677959754375,
+    "raw": 90.616
+   },
+   {
+    "id": 2,
+    "name": "fruit",
+    "vol": 278.208,
+    "env": 279.88579586185494,
+    "raw": 278.208
+   }
+  ],
+  "carve": {
+   "mode": "auto",
+   "used": true,
+   "why": "292 views, azimuth gap 197 deg, sigma 5.4 mm",
+   "sigma_mm": 5.412621288826548,
+   "margin_mm": 5.412621288826548
+  },
+  "sec": 22.9
+ },
+ "B@dz+0": {
+  "items": [
+   {
+    "id": 1,
+    "name": "fruit",
+    "vol": 90.776,
+    "env": 116.47677959754375,
+    "raw": 90.776
+   },
+   {
+    "id": 2,
+    "name": "fruit",
+    "vol": 278.744,
+    "env": 279.88579586185494,
+    "raw": 278.744
+   }
+  ],
+  "carve": {
+   "mode": "auto",
+   "used": true,
+   "why": "146 views, azimuth gap 11 deg, sigma 5.5 mm",
+   "sigma_mm": 5.451378607389073,
+   "margin_mm": 5.451378607389073,
+   "gate_centre": "food"
+  },
+  "sec": 22.1
+ },
+ "C@dz+0": {
+  "items": [
+   {
+    "id": 1,
+    "name": "fruit",
+    "vol": 96.98810241392142,
+    "env": 116.47677959754375,
+    "raw": 90.776
+   },
+   {
+    "id": 2,
+    "name": "fruit",
+    "vol": 289.8442824869275,
+    "env": 279.88579586185494,
+    "raw": 278.744
+   }
+  ],
+  "carve": {
+   "mode": "auto",
+   "used": true,
+   "why": "146 views, azimuth gap 198 deg, sigma 5.5 mm",
+   "sigma_mm": 5.451378607389073,
+   "margin_mm": 5.451378607389073
+  },
+  "sec": 21.1
+ },
+ "AC@dz+0": {
+  "items": [
+   {
+    "id": 1,
+    "name": "fruit",
+    "vol": 97.2011372938753,
+    "env": 116.47677959754375,
+    "raw": 90.616
+   },
+   {
+    "id": 2,
+    "name": "fruit",
+    "vol": 290.0616391701049,
+    "env": 279.88579586185494,
+    "raw": 278.208
+   }
+  ],
+  "carve": {
+   "mode": "auto",
+   "used": true,
+   "why": "292 views, azimuth gap 197 deg, sigma 5.4 mm",
+   "sigma_mm": 5.412621288826548,
+   "margin_mm": 5.412621288826548
+  },
+  "sec": 21.6
+ },
+ "ABC@dz+0": {
+  "items": [
+   {
+    "id": 1,
+    "name": "fruit",
+    "vol": 97.2011372938753,
+    "env": 116.47677959754375,
+    "raw": 90.616
+   },
+   {
+    "id": 2,
+    "name": "fruit",
+    "vol": 290.0616391701049,
+    "env": 279.88579586185494,
+    "raw": 278.208
+   }
+  ],
+  "carve": {
+   "mode": "auto",
+   "used": true,
+   "why": "292 views, azimuth gap 6 deg, sigma 5.4 mm",
+   "sigma_mm": 5.412621288826548,
+   "margin_mm": 5.412621288826548,
+   "gate_centre": "food"
+  },
+  "sec": 20.5
+ },
+ "default@dz+2": {
+  "items": [
+   {
+    "id": 1,
+    "name": "fruit",
+    "vol": 90.57843959828647,
+    "env": 111.36616385110447,
+    "raw": null
+   },
+   {
+    "id": 2,
+    "name": "fruit",
+    "vol": 218.5543308698709,
+    "env": 269.81515227178147,
+    "raw": null
+   }
+  ],
+  "carve": {
+   "mode": "auto",
+   "used": false,
+   "why": "largest azimuth gap 216 deg > 210",
+   "sigma_mm": 7.028929163661024,
+   "margin_mm": 7.028929163661024
+  },
+  "sec": 16.1
+ },
+ "A@dz+2": {
+  "items": [
+   {
+    "id": 1,
+    "name": "fruit",
+    "vol": 90.57843959828647,
+    "env": 111.36616385110447,
+    "raw": null
+   },
+   {
+    "id": 2,
+    "name": "fruit",
+    "vol": 218.5543308698709,
+    "env": 269.81515227178147,
+    "raw": null
+   }
+  ],
+  "carve": {
+   "mode": "auto",
+   "used": false,
+   "why": "largest azimuth gap 216 deg > 210",
+   "sigma_mm": 7.000610793717095,
+   "margin_mm": 7.000610793717095
+  },
+  "sec": 14.5
+ },
+ "B@dz+2": {
+  "items": [
+   {
+    "id": 1,
+    "name": "fruit",
+    "vol": 91.432,
+    "env": 111.36616385110447,
+    "raw": 91.432
+   },
+   {
+    "id": 2,
+    "name": "fruit",
+    "vol": 275.00800000000004,
+    "env": 269.81515227178147,
+    "raw": 275.00800000000004
+   }
+  ],
+  "carve": {
+   "mode": "auto",
+   "used": true,
+   "why": "146 views, azimuth gap 11 deg, sigma 7.0 mm",
+   "sigma_mm": 7.028929163661024,
+   "margin_mm": 7.028929163661024,
+   "gate_centre": "food"
+  },
+  "sec": 14.5
+ },
+ "C@dz+2": {
+  "items": [
+   {
+    "id": 1,
+    "name": "fruit",
+    "vol": 90.57843959828647,
+    "env": 111.36616385110447,
+    "raw": null
+   },
+   {
+    "id": 2,
+    "name": "fruit",
+    "vol": 218.5543308698709,
+    "env": 269.81515227178147,
+    "raw": null
+   }
+  ],
+  "carve": {
+   "mode": "auto",
+   "used": false,
+   "why": "largest azimuth gap 216 deg > 210",
+   "sigma_mm": 7.028929163661024,
+   "margin_mm": 7.028929163661024
+  },
+  "sec": 14.1
+ },
+ "AC@dz+2": {
+  "items": [
+   {
+    "id": 1,
+    "name": "fruit",
+    "vol": 90.57843959828647,
+    "env": 111.36616385110447,
+    "raw": null
+   },
+   {
+    "id": 2,
+    "name": "fruit",
+    "vol": 218.5543308698709,
+    "env": 269.81515227178147,
+    "raw": null
+   }
+  ],
+  "carve": {
+   "mode": "auto",
+   "used": false,
+   "why": "largest azimuth gap 216 deg > 210",
+   "sigma_mm": 7.000610793717095,
+   "margin_mm": 7.000610793717095
+  },
+  "sec": 14.2
+ },
+ "ABC@dz+2": {
+  "items": [
+   {
+    "id": 1,
+    "name": "fruit",
+    "vol": 97.26546805203049,
+    "env": 111.36616385110447,
+    "raw": 91.49600000000001
+   },
+   {
+    "id": 2,
+    "name": "fruit",
+    "vol": 284.533079083788,
+    "env": 269.81515227178147,
+    "raw": 274.768
+   }
+  ],
+  "carve": {
+   "mode": "auto",
+   "used": true,
+   "why": "292 views, azimuth gap 6 deg, sigma 7.0 mm",
+   "sigma_mm": 7.000610793717095,
+   "margin_mm": 7.000610793717095,
+   "gate_centre": "food"
+  },
+  "sec": 16.3
+ },
+ "default@dz-2": {
+  "items": [
+   {
+    "id": 1,
+    "name": "fruit",
+    "vol": 97.49600000000001,
+    "env": 121.58739534398305,
+    "raw": 97.49600000000001
+   },
+   {
+    "id": 2,
+    "name": "fruit",
+    "vol": 295.416,
+    "env": 289.95643945192853,
+    "raw": 295.416
+   }
+  ],
+  "carve": {
+   "mode": "auto",
+   "used": true,
+   "why": "146 views, azimuth gap 185 deg, sigma 6.3 mm",
+   "sigma_mm": 6.331412994747705,
+   "margin_mm": 6.331412994747705
+  },
+  "sec": 14.4
+ },
+ "A@dz-2": {
+  "items": [
+   {
+    "id": 1,
+    "name": "fruit",
+    "vol": 97.552,
+    "env": 121.58739534398305,
+    "raw": 97.552
+   },
+   {
+    "id": 2,
+    "name": "fruit",
+    "vol": 295.20000000000005,
+    "env": 289.95643945192853,
+    "raw": 295.20000000000005
+   }
+  ],
+  "carve": {
+   "mode": "auto",
+   "used": true,
+   "why": "292 views, azimuth gap 185 deg, sigma 6.3 mm",
+   "sigma_mm": 6.3266622762853695,
+   "margin_mm": 6.3266622762853695
+  },
+  "sec": 14.7
+ },
+ "B@dz-2": {
+  "items": [
+   {
+    "id": 1,
+    "name": "fruit",
+    "vol": 97.49600000000001,
+    "env": 121.58739534398305,
+    "raw": 97.49600000000001
+   },
+   {
+    "id": 2,
+    "name": "fruit",
+    "vol": 295.416,
+    "env": 289.95643945192853,
+    "raw": 295.416
+   }
+  ],
+  "carve": {
+   "mode": "auto",
+   "used": true,
+   "why": "146 views, azimuth gap 11 deg, sigma 6.3 mm",
+   "sigma_mm": 6.331412994747705,
+   "margin_mm": 6.331412994747705,
+   "gate_centre": "food"
+  },
+  "sec": 14.4
+ },
+ "C@dz-2": {
+  "items": [
+   {
+    "id": 1,
+    "name": "fruit",
+    "vol": 103.52430597065829,
+    "env": 121.58739534398305,
+    "raw": 97.49600000000001
+   },
+   {
+    "id": 2,
+    "name": "fruit",
+    "vol": 305.44279467997677,
+    "env": 289.95643945192853,
+    "raw": 295.416
+   }
+  ],
+  "carve": {
+   "mode": "auto",
+   "used": true,
+   "why": "146 views, azimuth gap 185 deg, sigma 6.3 mm",
+   "sigma_mm": 6.331412994747705,
+   "margin_mm": 6.331412994747705
+  },
+  "sec": 15.0
+ },
+ "AC@dz-2": {
+  "items": [
+   {
+    "id": 1,
+    "name": "fruit",
+    "vol": 103.72892977540678,
+    "env": 121.58739534398305,
+    "raw": 97.552
+   },
+   {
+    "id": 2,
+    "name": "fruit",
+    "vol": 305.89848901736286,
+    "env": 289.95643945192853,
+    "raw": 295.20000000000005
+   }
+  ],
+  "carve": {
+   "mode": "auto",
+   "used": true,
+   "why": "292 views, azimuth gap 185 deg, sigma 6.3 mm",
+   "sigma_mm": 6.3266622762853695,
+   "margin_mm": 6.3266622762853695
+  },
+  "sec": 16.5
+ },
+ "ABC@dz-2": {
+  "items": [
+   {
+    "id": 1,
+    "name": "fruit",
+    "vol": 103.72892977540678,
+    "env": 121.58739534398305,
+    "raw": 97.552
+   },
+   {
+    "id": 2,
+    "name": "fruit",
+    "vol": 305.89848901736286,
+    "env": 289.95643945192853,
+    "raw": 295.20000000000005
+   }
+  ],
+  "carve": {
+   "mode": "auto",
+   "used": true,
+   "why": "292 views, azimuth gap 6 deg, sigma 6.3 mm",
+   "sigma_mm": 6.3266622762853695,
+   "margin_mm": 6.3266622762853695,
+   "gate_centre": "food"
+  },
+  "sec": 16.6
+ },
+ "default@dz+1": {
+  "items": [
+   {
+    "id": 1,
+    "name": "fruit",
+    "vol": 90.98400000000001,
+    "env": 113.9214717243241,
+    "raw": 90.98400000000001
+   },
+   {
+    "id": 2,
+    "name": "fruit",
+    "vol": 276.064,
+    "env": 274.8504740668182,
+    "raw": 276.064
+   }
+  ],
+  "carve": {
+   "mode": "auto",
+   "used": true,
+   "why": "146 views, azimuth gap 207 deg, sigma 6.1 mm",
+   "sigma_mm": 6.054717701786536,
+   "margin_mm": 6.054717701786536
+  },
+  "sec": 14.5
+ },
+ "A@dz+1": {
+  "items": [
+   {
+    "id": 1,
+    "name": "fruit",
+    "vol": 90.95200000000001,
+    "env": 113.9214717243241,
+    "raw": 90.95200000000001
+   },
+   {
+    "id": 2,
+    "name": "fruit",
+    "vol": 275.856,
+    "env": 274.8504740668182,
+    "raw": 275.856
+   }
+  ],
+  "carve": {
+   "mode": "auto",
+   "used": true,
+   "why": "292 views, azimuth gap 207 deg, sigma 6.0 mm",
+   "sigma_mm": 6.029774504610565,
+   "margin_mm": 6.029774504610565
+  },
+  "sec": 14.7
+ },
+ "B@dz+1": {
+  "items": [
+   {
+    "id": 1,
+    "name": "fruit",
+    "vol": 90.98400000000001,
+    "env": 113.9214717243241,
+    "raw": 90.98400000000001
+   },
+   {
+    "id": 2,
+    "name": "fruit",
+    "vol": 276.064,
+    "env": 274.8504740668182,
+    "raw": 276.064
+   }
+  ],
+  "carve": {
+   "mode": "auto",
+   "used": true,
+   "why": "146 views, azimuth gap 11 deg, sigma 6.1 mm",
+   "sigma_mm": 6.054717701786536,
+   "margin_mm": 6.054717701786536,
+   "gate_centre": "food"
+  },
+  "sec": 14.5
+ },
+ "C@dz+1": {
+  "items": [
+   {
+    "id": 1,
+    "name": "fruit",
+    "vol": 96.86962938597912,
+    "env": 113.9214717243241,
+    "raw": 90.98400000000001
+   },
+   {
+    "id": 2,
+    "name": "fruit",
+    "vol": 286.4982600266102,
+    "env": 274.8504740668182,
+    "raw": 276.064
+   }
+  ],
+  "carve": {
+   "mode": "auto",
+   "used": true,
+   "why": "146 views, azimuth gap 207 deg, sigma 6.1 mm",
+   "sigma_mm": 6.054717701786536,
+   "margin_mm": 6.054717701786536
+  },
+  "sec": 15.2
+ },
+ "AC@dz+1": {
+  "items": [
+   {
+    "id": 1,
+    "name": "fruit",
+    "vol": 97.2491298284826,
+    "env": 113.9214717243241,
+    "raw": 90.95200000000001
+   },
+   {
+    "id": 2,
+    "name": "fruit",
+    "vol": 286.0326880396526,
+    "env": 274.8504740668182,
+    "raw": 275.856
+   }
+  ],
+  "carve": {
+   "mode": "auto",
+   "used": true,
+   "why": "292 views, azimuth gap 207 deg, sigma 6.0 mm",
+   "sigma_mm": 6.029774504610565,
+   "margin_mm": 6.029774504610565
+  },
+  "sec": 16.3
+ },
+ "ABC@dz+1": {
+  "items": [
+   {
+    "id": 1,
+    "name": "fruit",
+    "vol": 97.2491298284826,
+    "env": 113.9214717243241,
+    "raw": 90.95200000000001
+   },
+   {
+    "id": 2,
+    "name": "fruit",
+    "vol": 286.0326880396526,
+    "env": 274.8504740668182,
+    "raw": 275.856
+   }
+  ],
+  "carve": {
+   "mode": "auto",
+   "used": true,
+   "why": "292 views, azimuth gap 6 deg, sigma 6.0 mm",
+   "sigma_mm": 6.029774504610565,
+   "margin_mm": 6.029774504610565,
+   "gate_centre": "food"
+  },
+  "sec": 16.3
+ }
+}

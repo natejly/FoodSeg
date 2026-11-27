@@ -1,0 +1,39 @@
+{
+ "category": "hamburger",
+ "food_type": "hamburger",
+ "key": "id-55-hamburger-695g",
+ "inst": "id-55-hamburger-695g",
+ "bowl": false,
+ "source_path": "/nfs/roberts/project/cpsc4900/cpsc4900_njl36/datasets/nv3d/nutritionverse-3d-dataset/id-55-hamburger-695g/poly.obj",
+ "textured": true,
+ "density_g_ml": 0.8,
+ "kcal": 1827.85,
+ "watertight": true,
+ "mesh_vol": 868.7500000086884,
+ "truth_src": "mesh",
+ "vol_gt": 868.7500000086884,
+ "ref_vol": 868.75,
+ "voxfill_vol": null,
+ "mass_g": 695.0,
+ "gt_fill": 0.5406911567264531,
+ "extent_cm": [
+  13.0,
+  14.0,
+  9.2
+ ],
+ "extent_cm_asset": [
+  13.0,
+  9.2,
+  14.0
+ ],
+ "scan": {
+  "source": "id-55-hamburger-695g",
+  "dist_m": 0.35,
+  "n_orbit": 24,
+  "depth_noise_m": 0.002,
+  "rgb_width": 960,
+  "pose_noise_mm": 0.0,
+  "pose_noise_deg": 0.0,
+  "up_axis": "y"
+ }
+}

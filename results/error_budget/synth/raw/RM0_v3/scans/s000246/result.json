@@ -1,0 +1,138 @@
+{
+ "scan": "s000246",
+ "mass_rule": "envelope",
+ "frames": 24,
+ "support": {
+  "container": "plane",
+  "pose_correct": {
+   "mode": "off"
+  },
+  "plane": {
+   "robust": true,
+   "gravity_fallback": false,
+   "tilt_deg": 0.0971203355349351,
+   "n_inliers": 53306
+  },
+  "carve": {
+   "mode": "auto",
+   "used": true,
+   "why": "12 views, azimuth gap 43 deg, sigma 3.1 mm",
+   "sigma_mm": 3.106374234967406,
+   "margin_mm": 3.106374234967406
+  },
+  "lift": {
+   "weighting": "cos",
+   "merged_ids": {},
+   "frames": 24,
+   "agree_fraction": 0.9952590585844904
+  },
+  "merge": {
+   "merged": {},
+   "items": 2
+  }
+ },
+ "plane_normal": [
+  -9.759062167592422e-05,
+  0.999998563369826,
+  0.0016922571775716678
+ ],
+ "container_fit_ok": null,
+ "dropped_items": [],
+ "items": [
+  {
+   "id": 1,
+   "name": "dal",
+   "mask_score": 1.0,
+   "label_margin": 0.952049195766449,
+   "agree_fraction": 0.9857913669064748,
+   "n_points": 5560,
+   "crop": "label",
+   "crop_faces": 12305,
+   "crop_label_faces": 12305,
+   "kind": "pile",
+   "kind_source": "table:synonym",
+   "volume_envelope_ml": 292.8899955761774,
+   "volume_ml": 254.4998406127994,
+   "envelope_ratio": 1.18,
+   "volume_solid_est_ml": 215.67783102779612,
+   "footprint_cm2": 101.8,
+   "height_mm": 35.694816146223616,
+   "height_max_mm": 36.98173860935982,
+   "volume_carved_ml": 254.4998406127994,
+   "mass_volume_ml": 254.4998406127994,
+   "mass_g": 213.0163665929131,
+   "mass_rule": "envelope_bulk",
+   "density_used_g_ml": 0.837,
+   "density_kind": "bulk",
+   "density_source": "USDA FoodData Central SR Legacy (2018-04 CSV, food_portion.csv) https://fdc.nal.usda.gov/",
+   "density_conf": 0.9,
+   "mass_confidence": 0.9,
+   "density_g_per_ml": 0.837,
+   "kcal": 308.873731559724,
+   "protein_g": 18.319407526990524,
+   "carb_g": 40.83523747586145,
+   "fat_g": 9.181005400154554,
+   "nutrition_source": "offline FNDDS 2019-2020 41305050 - Dal",
+   "nutrition_per_100g": {
+    "kcal": 145.0,
+    "protein_g": 8.6,
+    "carb_g": 19.17,
+    "fat_g": 4.31
+   }
+  },
+  {
+   "id": 2,
+   "name": "sour cream",
+   "mask_score": 1.0,
+   "label_margin": 0.9422546625137329,
+   "agree_fraction": 0.98426435877262,
+   "n_points": 1271,
+   "crop": "label",
+   "crop_faces": 2534,
+   "crop_label_faces": 2534,
+   "kind": "puree",
+   "kind_source": "table:exact",
+   "volume_envelope_ml": 47.64854189061635,
+   "volume_ml": 37.95464830518907,
+   "envelope_ratio": 1.0,
+   "volume_solid_est_ml": 37.95464830518907,
+   "footprint_cm2": 16.32,
+   "height_mm": 36.3491700801919,
+   "height_max_mm": 37.440477829821184,
+   "volume_carved_ml": 37.95464830518907,
+   "mass_volume_ml": 37.95464830518907,
+   "mass_g": 38.48601338146172,
+   "mass_rule": "envelope_bulk",
+   "density_used_g_ml": 1.014,
+   "density_kind": "bulk",
+   "density_source": "USDA FoodData Central SR Legacy (2018-04 CSV, food_portion.csv) https://fdc.nal.usda.gov/ [estimate]",
+   "density_conf": 1.0,
+   "mass_confidence": 1.0,
+   "density_g_per_ml": 1.014,
+   "kcal": 76.2023064952942,
+   "protein_g": 0.9390587265076659,
+   "carb_g": 1.7819024195616773,
+   "fat_g": 7.447043589312842,
+   "nutrition_source": "offline FNDDS 2019-2020 12310100 - Sour cream, regular",
+   "nutrition_per_100g": {
+    "kcal": 198.0,
+    "protein_g": 2.44,
+    "carb_g": 4.63,
+    "fat_g": 19.35
+   }
+  }
+ ],
+ "totals": {
+  "volume_ml": 292.45448891798844,
+  "volume_envelope_ml": 340.53853746679374,
+  "volume_solid_est_ml": 253.63247933298518,
+  "mass_g": 251.50237997437483,
+  "kcal": 385.07603805501816,
+  "protein_g": 19.25846625349819,
+  "carb_g": 42.61713989542312,
+  "fat_g": 16.628048989467395
+ },
+ "prompt_names": [],
+ "status": "ok",
+ "relaxed_sam": false
+}

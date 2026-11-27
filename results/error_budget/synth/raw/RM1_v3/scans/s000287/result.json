@@ -1,0 +1,131 @@
+{
+ "scan": "s000287",
+ "mass_rule": "envelope",
+ "frames": 24,
+ "support": {
+  "container": "plate",
+  "icp_fitness": 0.8089239214582307,
+  "icp_rmse_mm": 2.1542766847080204,
+  "covered_fraction": 0.4577333333333333,
+  "container_fit_ok": true,
+  "pose_correct": {
+   "mode": "off"
+  },
+  "plane": {
+   "robust": true,
+   "gravity_fallback": false,
+   "tilt_deg": 1.0793433978261437,
+   "n_inliers": 20192
+  },
+  "lift": {
+   "weighting": "cos",
+   "merged_ids": {},
+   "frames": 24,
+   "agree_fraction": 0.950067596238294
+  },
+  "merge": {
+   "merged": {},
+   "items": 2
+  }
+ },
+ "plane_normal": [
+  0.004609374532802488,
+  0.9998225683158216,
+  0.0182643245911558
+ ],
+ "container_fit_ok": true,
+ "dropped_items": [],
+ "items": [
+  {
+   "id": 1,
+   "name": "scrambled eggs",
+   "mask_score": 1.0,
+   "label_margin": 0.8963413834571838,
+   "agree_fraction": 0.9409421782722154,
+   "n_points": 13498,
+   "crop": "label",
+   "crop_faces": 27641,
+   "crop_label_faces": 27641,
+   "kind": "puree",
+   "kind_source": "table:synonym",
+   "volume_envelope_ml": 126.13114095759249,
+   "volume_ml": 82.07556278158873,
+   "envelope_ratio": 1.0,
+   "volume_solid_est_ml": 126.13114095759249,
+   "footprint_cm2": 114.28,
+   "height_mm": 27.171666421107247,
+   "height_max_mm": 34.655410430081524,
+   "mass_g": 117.30196109056102,
+   "mass_rule": "envelope_bulk",
+   "density_used_g_ml": 0.93,
+   "density_kind": "bulk",
+   "density_source": "USDA FoodData Central SR Legacy (2018-04 CSV, food_portion.csv) https://fdc.nal.usda.gov/",
+   "density_conf": 0.9,
+   "mass_confidence": 0.9,
+   "density_g_per_ml": 0.93,
+   "kcal": 154.83858863954055,
+   "protein_g": 13.255121603233395,
+   "carb_g": 2.9794698117002496,
+   "fat_g": 10.041047869352024,
+   "nutrition_source": "offline FNDDS 2019-2020 32400100 - Egg white, omelet, scrambled, or fried, with cheese",
+   "nutrition_per_100g": {
+    "kcal": 132.0,
+    "protein_g": 11.3,
+    "carb_g": 2.54,
+    "fat_g": 8.56
+   }
+  },
+  {
+   "id": 2,
+   "name": "mixed greens",
+   "mask_score": 1.0,
+   "label_margin": 0.9036203026771545,
+   "agree_fraction": 0.9360266247573265,
+   "n_points": 20503,
+   "crop": "label",
+   "crop_faces": 41487,
+   "crop_label_faces": 41487,
+   "kind": "leaf",
+   "kind_source": "table:exact",
+   "volume_envelope_ml": 232.76120181481724,
+   "volume_ml": 185.1722805713506,
+   "envelope_ratio": 15.0,
+   "volume_solid_est_ml": 15.517413454321149,
+   "footprint_cm2": 173.88,
+   "height_mm": 33.92394428556933,
+   "height_max_mm": 43.71749031553323,
+   "mass_g": 15.517413454321149,
+   "mass_rule": "solid_material",
+   "density_used_g_ml": 1.0,
+   "density_kind": "material",
+   "density_source": "USDA FoodData Central SR Legacy (2018-04 CSV, food_portion.csv) https://fdc.nal.usda.gov/",
+   "density_conf": 1.0,
+   "mass_confidence": 0.6,
+   "density_g_per_ml": 1.0,
+   "kcal": 2.6379602872345953,
+   "protein_g": 0.2498303566145705,
+   "carb_g": 0.4081079738486462,
+   "fat_g": 0.04344875767209922,
+   "nutrition_source": "offline FNDDS 2019-2020 75114000 - Mixed salad greens, raw",
+   "nutrition_per_100g": {
+    "kcal": 17.0,
+    "protein_g": 1.61,
+    "carb_g": 2.63,
+    "fat_g": 0.28
+   }
+  }
+ ],
+ "totals": {
+  "volume_ml": 267.2478433529393,
+  "volume_envelope_ml": 358.89234277240973,
+  "volume_solid_est_ml": 141.64855441191364,
+  "mass_g": 132.81937454488218,
+  "kcal": 157.47654892677514,
+  "protein_g": 13.504951959847965,
+  "carb_g": 3.387577785548896,
+  "fat_g": 10.084496627024123
+ },
+ "prompt_names": [],
+ "status": "ok",
+ "relaxed_sam": false
+}

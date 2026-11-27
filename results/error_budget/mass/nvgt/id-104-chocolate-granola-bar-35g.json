@@ -1,0 +1,39 @@
+{
+ "category": "chocolate granola bar",
+ "food_type": "chocolate-granola-bar",
+ "key": "id-104-chocolate-granola-bar-35g",
+ "inst": "id-104-chocolate-granola-bar-35g",
+ "bowl": false,
+ "source_path": "/nfs/roberts/project/cpsc4900/cpsc4900_njl36/datasets/nv3d/nutritionverse-3d-dataset/id-104-chocolate-granola-bar-35g/poly.obj",
+ "textured": true,
+ "density_g_ml": 0.45,
+ "kcal": 138.95,
+ "watertight": true,
+ "mesh_vol": 77.77777792850002,
+ "truth_src": "mesh",
+ "vol_gt": 77.77777792850002,
+ "ref_vol": 77.77777777777777,
+ "voxfill_vol": null,
+ "mass_g": 35.0,
+ "gt_fill": 0.5750081771434833,
+ "extent_cm": [
+  2.5,
+  4.6,
+  12.3
+ ],
+ "extent_cm_asset": [
+  2.5,
+  12.3,
+  4.6
+ ],
+ "scan": {
+  "source": "id-104-chocolate-granola-bar-35g",
+  "dist_m": 0.35,
+  "n_orbit": 24,
+  "depth_noise_m": 0.002,
+  "rgb_width": 960,
+  "pose_noise_mm": 0.0,
+  "pose_noise_deg": 0.0,
+  "up_axis": "y"
+ }
+}

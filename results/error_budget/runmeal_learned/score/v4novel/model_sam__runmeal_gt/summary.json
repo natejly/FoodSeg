@@ -1,0 +1,74 @@
+{
+ "tag": "v4novel model=sam|runmeal=gt",
+ "n_scenes": 30,
+ "n_kept_items": 98,
+ "n_scored_items": 96,
+ "n_orphan_items": 2,
+ "n_merged_items": 5,
+ "n_gt_scored": 101,
+ "unmatched_gt": {
+  "matched": 101
+ },
+ "coverage_item": {
+  "calibrated_q10_q90": {
+   "n": 90,
+   "cover": 0.8111111111111111,
+   "below_lo": 0.08888888888888889,
+   "above_hi": 0.1,
+   "median_width_log": 0.877194463771982
+  },
+  "flagged_fraction_applied": 0.18888888888888888,
+  "subsets": {
+   "kind=leaf": {
+    "n": 10,
+    "cover": 0.8,
+    "below_lo": 0.2,
+    "above_hi": 0.0,
+    "median_width_log": 1.0585116519048845
+   },
+   "kind=pile": {
+    "n": 52,
+    "cover": 0.8653846153846154,
+    "below_lo": 0.057692307692307696,
+    "above_hi": 0.07692307692307693,
+    "median_width_log": 0.7915468087760575
+   },
+   "kind=puree": {
+    "n": 13,
+    "cover": 0.7692307692307693,
+    "below_lo": 0.07692307692307693,
+    "above_hi": 0.15384615384615385,
+    "median_width_log": 1.1124936796937428
+   }
+  }
+ },
+ "frozen_flag_rule": {
+  "threshold_log_width": 1.3591684738957566,
+  "kept_fraction": 0.8111111111111111,
+  "kept_n": 73,
+  "kept_med_ape": 0.14898472320367584,
+  "kept_bias": 0.004317545585716287,
+  "kept_mean_ape": 0.20931489056280134,
+  "kept_p90_ape": 0.47948892218101974,
+  "kept_f5": 0.273972602739726,
+  "kept_f10": 0.410958904109589,
+  "kept_f20": 0.6301369863013698,
+  "uncorrected_on_kept_med_ape": 0.23657717688284163
+ },
+ "n_classes_present": 83,
+ "n_classes_missing": 0,
+ "coverage_class": {
+  "n": 77,
+  "cover": 0.7662337662337663,
+  "below_lo": 0.09090909090909091,
+  "above_hi": 0.14285714285714285,
+  "median_width_log": 1.0412826332337484
+ },
+ "coverage_scene": {
+  "n": 24,
+  "cover": 0.75,
+  "below_lo": 0.125,
+  "above_hi": 0.125,
+  "median_width_log": 0.6260743552110731
+ }
+}

@@ -1,0 +1,111 @@
+{
+ "tag": "fresh model=gt|runmeal=gt",
+ "n_scenes": 89,
+ "n_kept_items": 251,
+ "n_scored_items": 248,
+ "n_orphan_items": 3,
+ "n_merged_items": 15,
+ "n_gt_scored": 266,
+ "unmatched_gt": {
+  "matched": 263,
+  "dropped": 2,
+  "no lifted points": 1
+ },
+ "coverage_item": {
+  "calibrated_q10_q90": {
+   "n": 228,
+   "cover": 0.868421052631579,
+   "below_lo": 0.08333333333333333,
+   "above_hi": 0.04824561403508772,
+   "median_width_log": 0.844978150662031
+  },
+  "flagged_fraction_applied": 0.17982456140350878,
+  "subsets": {
+   "kind=leaf": {
+    "n": 14,
+    "cover": 0.5714285714285714,
+    "below_lo": 0.42857142857142855,
+    "above_hi": 0.0,
+    "median_width_log": 0.8931136882850519
+   },
+   "kind=liquid": {
+    "n": 18,
+    "cover": 0.9444444444444444,
+    "below_lo": 0.05555555555555555,
+    "above_hi": 0.0,
+    "median_width_log": 0.7999610571885962
+   },
+   "kind=pieces": {
+    "n": 12,
+    "cover": 0.9166666666666666,
+    "below_lo": 0.0,
+    "above_hi": 0.08333333333333333,
+    "median_width_log": 0.6387764839888785
+   },
+   "kind=pile": {
+    "n": 95,
+    "cover": 0.8631578947368421,
+    "below_lo": 0.07368421052631578,
+    "above_hi": 0.06315789473684211,
+    "median_width_log": 0.7913108779142355
+   },
+   "kind=puree": {
+    "n": 30,
+    "cover": 0.9333333333333333,
+    "below_lo": 0.03333333333333333,
+    "above_hi": 0.03333333333333333,
+    "median_width_log": 0.9603953842659783
+   },
+   "kind=single": {
+    "n": 30,
+    "cover": 0.9333333333333333,
+    "below_lo": 0.03333333333333333,
+    "above_hi": 0.03333333333333333,
+    "median_width_log": 0.993836461258343
+   },
+   "kind=solid": {
+    "n": 11,
+    "cover": 0.9090909090909091,
+    "below_lo": 0.0,
+    "above_hi": 0.09090909090909091,
+    "median_width_log": 0.7787750938041584
+   },
+   "kind=topping": {
+    "n": 18,
+    "cover": 0.7777777777777778,
+    "below_lo": 0.16666666666666666,
+    "above_hi": 0.05555555555555555,
+    "median_width_log": 0.8435991947759991
+   }
+  }
+ },
+ "frozen_flag_rule": {
+  "threshold_log_width": 1.2860542248936533,
+  "kept_fraction": 0.8201754385964912,
+  "kept_n": 187,
+  "kept_med_ape": 0.15464171329887955,
+  "kept_bias": 0.02991292679343105,
+  "kept_mean_ape": 0.2176947104911631,
+  "kept_p90_ape": 0.4792407532662562,
+  "kept_f5": 0.20320855614973263,
+  "kept_f10": 0.3422459893048128,
+  "kept_f20": 0.5828877005347594,
+  "uncorrected_on_kept_med_ape": 0.22763974263484865
+ },
+ "n_classes_present": 226,
+ "n_classes_missing": 2,
+ "coverage_class": {
+  "n": 206,
+  "cover": 0.8058252427184466,
+  "below_lo": 0.0970873786407767,
+  "above_hi": 0.0970873786407767,
+  "median_width_log": 1.0176752492237915
+ },
+ "coverage_scene": {
+  "n": 69,
+  "cover": 0.8985507246376812,
+  "below_lo": 0.043478260869565216,
+  "above_hi": 0.057971014492753624,
+  "median_width_log": 0.5807918958862378
+ }
+}

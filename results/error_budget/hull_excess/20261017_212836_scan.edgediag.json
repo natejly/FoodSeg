@@ -1,0 +1,55 @@
+{
+ "outside_px": {
+  "1": [
+   -28.2,
+   16474
+  ],
+  "2": [
+   -20.56,
+   3183
+  ],
+  "3": [
+   -16.7,
+   1143
+  ],
+  "4": [
+   -13.9,
+   500
+  ],
+  "5": [
+   -12.0,
+   322
+  ],
+  "6": [
+   -7.9,
+   267
+  ],
+  "7": [
+   -6.15,
+   312
+  ],
+  "8": [
+   -4.32,
+   403
+  ]
+ },
+ "inside_px": {
+  "1": [
+   -38.38,
+   23632
+  ],
+  "2": [
+   -45.38,
+   22887
+  ],
+  "3": [
+   -49.35,
+   22165
+  ],
+  "4": [
+   -52.22,
+   21426
+  ]
+ },
+ "note": "table pixels: (obs - table plane) mm, negative = in front of the table (bleed toward the object); inside = food pixels, vs table plane (large positive = above table)"
+}

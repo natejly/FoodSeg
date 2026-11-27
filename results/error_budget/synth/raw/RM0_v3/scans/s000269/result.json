@@ -1,0 +1,134 @@
+{
+ "scan": "s000269",
+ "mass_rule": "envelope",
+ "frames": 24,
+ "support": {
+  "container": "plane",
+  "pose_correct": {
+   "mode": "off"
+  },
+  "plane": {
+   "robust": true,
+   "gravity_fallback": false,
+   "tilt_deg": 0.1283986488615409,
+   "n_inliers": 19904
+  },
+  "carve": {
+   "mode": "auto",
+   "used": false,
+   "why": "depth noise estimate 0.012596352190120065 outside (0.0003, 0.012)",
+   "sigma_mm": 12.596352190120065,
+   "margin_mm": 12.596352190120065
+  },
+  "lift": {
+   "weighting": "cos",
+   "merged_ids": {},
+   "frames": 24,
+   "agree_fraction": 0.9708296126206574
+  },
+  "merge": {
+   "merged": {},
+   "items": 2
+  }
+ },
+ "plane_normal": [
+  8.163597429456415e-05,
+  0.9999974890072133,
+  0.002239489860772536
+ ],
+ "container_fit_ok": null,
+ "dropped_items": [],
+ "items": [
+  {
+   "id": 1,
+   "name": "mixed greens",
+   "mask_score": 1.0,
+   "label_margin": 0.7946189045906067,
+   "agree_fraction": 0.9148404459823145,
+   "n_points": 3689,
+   "crop": "label",
+   "crop_faces": 11659,
+   "crop_label_faces": 11659,
+   "kind": "leaf",
+   "kind_source": "table:exact",
+   "volume_envelope_ml": 15.29873332885473,
+   "volume_ml": 12.322274323829099,
+   "envelope_ratio": 15.0,
+   "volume_solid_est_ml": 1.019915555256982,
+   "footprint_cm2": 54.56000000000001,
+   "height_mm": 7.533141418024858,
+   "height_max_mm": 9.977476779687855,
+   "mass_g": 1.019915555256982,
+   "mass_rule": "solid_material",
+   "density_used_g_ml": 1.0,
+   "density_kind": "material",
+   "density_source": "USDA FoodData Central SR Legacy (2018-04 CSV, food_portion.csv) https://fdc.nal.usda.gov/",
+   "density_conf": 1.0,
+   "mass_confidence": 0.6,
+   "density_g_per_ml": 1.0,
+   "kcal": 0.17338564439368695,
+   "protein_g": 0.016420640439637414,
+   "carb_g": 0.02682377910325863,
+   "fat_g": 0.00285576355471955,
+   "nutrition_source": "offline FNDDS 2019-2020 75114000 - Mixed salad greens, raw",
+   "nutrition_per_100g": {
+    "kcal": 17.0,
+    "protein_g": 1.61,
+    "carb_g": 2.63,
+    "fat_g": 0.28
+   }
+  },
+  {
+   "id": 2,
+   "name": "lettuce",
+   "mask_score": 1.0,
+   "label_margin": 0.7512415647506714,
+   "agree_fraction": 0.8968174204355109,
+   "n_points": 2000,
+   "crop": "label",
+   "crop_faces": 6723,
+   "crop_label_faces": 6723,
+   "kind": "leaf",
+   "kind_source": "table:synonym",
+   "volume_envelope_ml": 9.266831497249992,
+   "volume_ml": 6.827299555004812,
+   "envelope_ratio": 15.0,
+   "volume_solid_est_ml": 0.6177887664833328,
+   "footprint_cm2": 34.76,
+   "height_mm": 7.607554593374605,
+   "height_max_mm": 9.701309923578204,
+   "mass_g": 0.6177887664833328,
+   "mass_rule": "solid_material",
+   "density_used_g_ml": 1.0,
+   "density_kind": "material",
+   "density_source": "USDA FoodData Central SR Legacy (2018-04 CSV, food_portion.csv) https://fdc.nal.usda.gov/",
+   "density_conf": 0.9,
+   "mass_confidence": 0.54,
+   "density_g_per_ml": 1.0,
+   "kcal": 0.0864904273076666,
+   "protein_g": 0.00698101306126166,
+   "carb_g": 0.018039431981313317,
+   "fat_g": 0.000864904273076666,
+   "nutrition_source": "offline FNDDS 2019-2020 75113000 - Lettuce, raw",
+   "nutrition_per_100g": {
+    "kcal": 14.0,
+    "protein_g": 1.13,
+    "carb_g": 2.92,
+    "fat_g": 0.14
+   }
+  }
+ ],
+ "totals": {
+  "volume_ml": 19.149573878833912,
+  "volume_envelope_ml": 24.565564826104723,
+  "volume_solid_est_ml": 1.6377043217403149,
+  "mass_g": 1.6377043217403149,
+  "kcal": 0.2598760717013535,
+  "protein_g": 0.023401653500899074,
+  "carb_g": 0.04486321108457195,
+  "fat_g": 0.003720667827796216
+ },
+ "prompt_names": [],
+ "status": "ok",
+ "relaxed_sam": false
+}

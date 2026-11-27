@@ -1,0 +1,92 @@
+{
+ "scan": "s001034",
+ "mass_rule": "envelope",
+ "frames": 24,
+ "support": {
+  "container": "bowl",
+  "icp_fitness": 0.2886243808915162,
+  "icp_rmse_mm": 2.279840356308576,
+  "covered_fraction": 0.19148341408870667,
+  "container_fit_ok": true,
+  "pose_correct": {
+   "mode": "off"
+  },
+  "plane": {
+   "robust": true,
+   "gravity_fallback": false,
+   "tilt_deg": 1.013867102893807,
+   "n_inliers": 40015
+  },
+  "lift": {
+   "weighting": "cos",
+   "merged_ids": {},
+   "frames": 24,
+   "agree_fraction": 0.9912628835446037
+  },
+  "merge": {
+   "merged": {},
+   "items": 1
+  }
+ },
+ "plane_normal": [
+  0.017318294291607927,
+  0.9998434419258072,
+  -0.003628818097423952
+ ],
+ "container_fit_ok": true,
+ "dropped_items": [],
+ "items": [
+  {
+   "id": 1,
+   "name": "green curry",
+   "mask_score": 1.0,
+   "label_margin": 0.9425917863845825,
+   "agree_fraction": 0.9798163057035945,
+   "n_points": 6506,
+   "crop": "label",
+   "crop_faces": 19436,
+   "crop_label_faces": 19436,
+   "kind": "liquid",
+   "kind_source": "table:synonym",
+   "volume_envelope_ml": 191.66905800805588,
+   "volume_ml": 111.32852697984626,
+   "envelope_ratio": 1.0,
+   "volume_solid_est_ml": 191.66905800805588,
+   "footprint_cm2": 115.44,
+   "height_mm": 47.6175932151495,
+   "height_max_mm": 51.123613707345086,
+   "mass_g": 188.79402213793503,
+   "mass_rule": "envelope_bulk",
+   "density_used_g_ml": 0.985,
+   "density_kind": "bulk",
+   "density_source": "USDA FoodData Central SR Legacy (2018-04 CSV, food_portion.csv) https://fdc.nal.usda.gov/",
+   "density_conf": 0.9,
+   "mass_confidence": 0.9,
+   "density_g_per_ml": 0.985,
+   "kcal": 211.44930479448723,
+   "protein_g": 14.272828073627888,
+   "carb_g": 12.196093830110604,
+   "fat_g": 12.328249645607158,
+   "nutrition_source": "offline FNDDS 2019-2020 27116100 - Beef curry",
+   "nutrition_per_100g": {
+    "kcal": 112.0,
+    "protein_g": 7.56,
+    "carb_g": 6.46,
+    "fat_g": 6.53
+   }
+  }
+ ],
+ "totals": {
+  "volume_ml": 111.32852697984626,
+  "volume_envelope_ml": 191.66905800805588,
+  "volume_solid_est_ml": 191.66905800805588,
+  "mass_g": 188.79402213793503,
+  "kcal": 211.44930479448723,
+  "protein_g": 14.272828073627888,
+  "carb_g": 12.196093830110604,
+  "fat_g": 12.328249645607158
+ },
+ "prompt_names": [],
+ "status": "ok",
+ "relaxed_sam": false
+}

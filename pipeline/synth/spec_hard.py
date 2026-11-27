@@ -882,7 +882,7 @@ def _sample_scene_hard(rng: np.random.Generator, assets: list[dict], out: Path, 
         greens_list = [GREENS[rng.integers(len(GREENS))]] if rng.random() < 0.35 else []
     else:                                           # every leafy ingredient of the meal (n5k: up to 3), else the one
         names = list(dict.fromkeys(meal.get("greens_all") or ([meal["greens"]] if meal["greens"] else [])))
-        greens_list = [next((g for g in GREENS if g[0] == n_), GREENS[3]) for n_ in names]   # [3] mixed greens
+        greens_list = [next((g for g in GREENS if g[0] == n_), GREENS[min(3, len(GREENS) - 1)]) for n_ in names]   # [3] mixed greens (default is evaluated eagerly: foods_v5 has only 3 greens)
         greens_list = list({g[0]: g for g in greens_list}.values())
     greens = greens_list[0] if greens_list else None
     gm = meal.get("grams") or {}

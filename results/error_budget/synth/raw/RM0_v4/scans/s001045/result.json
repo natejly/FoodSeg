@@ -1,0 +1,92 @@
+{
+ "scan": "s001045",
+ "mass_rule": "envelope",
+ "frames": 24,
+ "support": {
+  "container": "plane",
+  "pose_correct": {
+   "mode": "off"
+  },
+  "plane": {
+   "robust": true,
+   "gravity_fallback": false,
+   "tilt_deg": 0.5419456573338504,
+   "n_inliers": 41027
+  },
+  "carve": {
+   "mode": "auto",
+   "used": true,
+   "why": "12 views, azimuth gap 50 deg, sigma 6.0 mm",
+   "sigma_mm": 5.998659486047909,
+   "margin_mm": 5.998659486047909
+  },
+  "lift": {
+   "weighting": "cos",
+   "merged_ids": {},
+   "frames": 24,
+   "agree_fraction": 0.9766442506289216
+  },
+  "merge": {
+   "merged": {},
+   "items": 1
+  }
+ },
+ "plane_normal": [
+  -0.0008657364575343412,
+  0.9999552664893333,
+  -0.009418891688134366
+ ],
+ "container_fit_ok": null,
+ "dropped_items": [],
+ "items": [
+  {
+   "id": 1,
+   "name": "risotto",
+   "mask_score": 1.0,
+   "label_margin": 0.9168364405632019,
+   "agree_fraction": 0.9734686126634474,
+   "n_points": 18431,
+   "crop": "label",
+   "crop_faces": 40538,
+   "crop_label_faces": 40538,
+   "kind": "pile",
+   "kind_source": "table:synonym",
+   "volume_envelope_ml": 715.2371445755269,
+   "volume_ml": 684.0240000000001,
+   "envelope_ratio": 1.18,
+   "volume_solid_est_ml": 579.6813559322035,
+   "footprint_cm2": 310.96000000000004,
+   "height_mm": 25.492840625210068,
+   "height_max_mm": 27.36290186877821,
+   "volume_carved_ml": 684.0240000000001,
+   "mass_volume_ml": 684.0240000000001,
+   "mass_g": 454.1919360000001,
+   "mass_rule": "envelope_bulk",
+   "density_used_g_ml": 0.664,
+   "density_kind": "bulk",
+   "density_source": "USDA FoodData Central SR Legacy (2018-04 CSV, food_portion.csv) https://fdc.nal.usda.gov/",
+   "density_conf": 0.9,
+   "mass_confidence": 0.9,
+   "density_g_per_ml": 0.664,
+   "kcal": null,
+   "protein_g": null,
+   "carb_g": null,
+   "fat_g": null,
+   "nutrition_source": null,
+   "nutrition_warning": "no nutrition data for 'risotto' (not in nutrition_local.csv; FDC offline/disabled)"
+  }
+ ],
+ "totals": {
+  "volume_ml": 684.0240000000001,
+  "volume_envelope_ml": 715.2371445755269,
+  "volume_solid_est_ml": 579.6813559322035,
+  "mass_g": 454.1919360000001,
+  "kcal": 0.0,
+  "protein_g": 0.0,
+  "carb_g": 0.0,
+  "fat_g": 0.0
+ },
+ "prompt_names": [],
+ "status": "ok",
+ "relaxed_sam": false
+}

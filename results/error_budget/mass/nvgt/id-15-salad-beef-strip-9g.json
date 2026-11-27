@@ -1,0 +1,39 @@
+{
+ "category": "salad beef strip",
+ "food_type": "salad-beef-strip",
+ "key": "id-15-salad-beef-strip-9g",
+ "inst": "id-15-salad-beef-strip-9g",
+ "bowl": false,
+ "source_path": "/nfs/roberts/project/cpsc4900/cpsc4900_njl36/datasets/nv3d/nutritionverse-3d-dataset/id-15-salad-beef-strip-9g/textured.obj",
+ "textured": true,
+ "density_g_ml": 0.8,
+ "kcal": 15.51724138,
+ "watertight": true,
+ "mesh_vol": 11.250000016972383,
+ "truth_src": "mesh",
+ "vol_gt": 11.250000016972383,
+ "ref_vol": 11.25,
+ "voxfill_vol": null,
+ "mass_g": 9.0,
+ "gt_fill": 0.3969609328899266,
+ "extent_cm": [
+  2.4,
+  8.5,
+  1.5
+ ],
+ "extent_cm_asset": [
+  2.4,
+  1.5,
+  8.5
+ ],
+ "scan": {
+  "source": "id-15-salad-beef-strip-9g",
+  "dist_m": 0.35,
+  "n_orbit": 24,
+  "depth_noise_m": 0.002,
+  "rgb_width": 960,
+  "pose_noise_mm": 0.0,
+  "pose_noise_deg": 0.0,
+  "up_axis": "y"
+ }
+}

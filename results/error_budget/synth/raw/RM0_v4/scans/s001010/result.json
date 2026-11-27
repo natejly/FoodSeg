@@ -1,0 +1,138 @@
+{
+ "scan": "s001010",
+ "mass_rule": "envelope",
+ "frames": 24,
+ "support": {
+  "container": "plane",
+  "pose_correct": {
+   "mode": "off"
+  },
+  "plane": {
+   "robust": true,
+   "gravity_fallback": false,
+   "tilt_deg": 0.49510121090482045,
+   "n_inliers": 72193
+  },
+  "carve": {
+   "mode": "auto",
+   "used": true,
+   "why": "12 views, azimuth gap 43 deg, sigma 5.8 mm",
+   "sigma_mm": 5.8342491515909725,
+   "margin_mm": 5.8342491515909725
+  },
+  "lift": {
+   "weighting": "cos",
+   "merged_ids": {},
+   "frames": 24,
+   "agree_fraction": 0.996749629141256
+  },
+  "merge": {
+   "merged": {},
+   "items": 2
+  }
+ },
+ "plane_normal": [
+  0.008366894349571804,
+  0.9999626655279616,
+  0.0021593121954119974
+ ],
+ "container_fit_ok": null,
+ "dropped_items": [],
+ "items": [
+  {
+   "id": 1,
+   "name": "mac and cheese",
+   "mask_score": 1.0,
+   "label_margin": 0.969846248626709,
+   "agree_fraction": 0.9934139784946237,
+   "n_points": 14880,
+   "crop": "label",
+   "crop_faces": 31350,
+   "crop_label_faces": 31350,
+   "kind": "pile",
+   "kind_source": "table:synonym",
+   "volume_envelope_ml": 342.52697329091944,
+   "volume_ml": 347.23199999999997,
+   "envelope_ratio": 1.18,
+   "volume_solid_est_ml": 294.264406779661,
+   "footprint_cm2": 202.51999999999998,
+   "height_mm": 27.327418441366582,
+   "height_max_mm": 31.121021756119525,
+   "volume_carved_ml": 347.23199999999997,
+   "mass_volume_ml": 347.23199999999997,
+   "mass_g": 201.04732799999996,
+   "mass_rule": "envelope_bulk",
+   "density_used_g_ml": 0.579,
+   "density_kind": "bulk",
+   "density_source": "USDA FoodData Central SR Legacy (2018-04 CSV, food_portion.csv) https://fdc.nal.usda.gov/",
+   "density_conf": 0.9,
+   "mass_confidence": 0.9,
+   "density_g_per_ml": 0.579,
+   "kcal": 739.8541670399999,
+   "protein_g": 36.188519039999996,
+   "carb_g": 10.595194185599999,
+   "fat_g": 61.520482367999996,
+   "nutrition_source": "offline FNDDS 2019-2020 14410100 - Cheese, American and Swiss blends",
+   "nutrition_per_100g": {
+    "kcal": 368.0,
+    "protein_g": 18.0,
+    "carb_g": 5.27,
+    "fat_g": 30.6
+   }
+  },
+  {
+   "id": 2,
+   "name": "tomato sauce",
+   "mask_score": 1.0,
+   "label_margin": 0.8883302807807922,
+   "agree_fraction": 0.9737903225806451,
+   "n_points": 992,
+   "crop": "label",
+   "crop_faces": 1980,
+   "crop_label_faces": 1980,
+   "kind": "topping",
+   "kind_source": "name",
+   "volume_envelope_ml": 25.762842457950974,
+   "volume_ml": 15.840000000000002,
+   "envelope_ratio": 3.5,
+   "volume_solid_est_ml": 4.525714285714286,
+   "footprint_cm2": 10.200000000000001,
+   "height_mm": 32.43693429585944,
+   "height_max_mm": 34.53148666567185,
+   "volume_carved_ml": 15.840000000000002,
+   "mass_volume_ml": 15.840000000000002,
+   "mass_g": 4.978285714285715,
+   "mass_rule": "solid_material",
+   "density_used_g_ml": 1.1,
+   "density_kind": "material",
+   "density_source": "USDA FoodData Central SR Legacy (2018-04 CSV, food_portion.csv) https://fdc.nal.usda.gov/",
+   "density_conf": 0.9,
+   "mass_confidence": 0.54,
+   "density_g_per_ml": 1.1,
+   "kcal": 0.8960914285714286,
+   "protein_g": 0.04380891428571429,
+   "carb_g": 0.1936553142857143,
+   "fat_g": 0.009956571428571431,
+   "nutrition_source": "local:nutrition_local.csv - USDA FDC SR Legacy Tomato red raw",
+   "nutrition_per_100g": {
+    "kcal": 18.0,
+    "protein_g": 0.88,
+    "carb_g": 3.89,
+    "fat_g": 0.2
+   }
+  }
+ ],
+ "totals": {
+  "volume_ml": 363.07199999999995,
+  "volume_envelope_ml": 368.2898157488704,
+  "volume_solid_est_ml": 298.7901210653753,
+  "mass_g": 206.02561371428567,
+  "kcal": 740.7502584685714,
+  "protein_g": 36.23232795428571,
+  "carb_g": 10.788849499885712,
+  "fat_g": 61.53043893942857
+ },
+ "prompt_names": [],
+ "status": "ok",
+ "relaxed_sam": false
+}

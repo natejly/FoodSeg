@@ -1,0 +1,26 @@
+train tags ['gtrain', 'gval', 'v3train', 'v3val']: 820 scenes; held tags ['v5smoke']: 5 scenes, 16 items
+
+| key type | held-out distinct | in training | overlap | held-out items covered by an overlapping key |
+|---|---|---|---|---|
+| mesh | 4 | 83 | 0 | 0/6 (0%) |
+| proc | 9 | 48 | 0 | 0/10 (0%) |
+| template | 3 | 222 | 0 | 0/3 (0%) |
+| hdri | 5 | 32 | 5 | 5/5 (100%) |
+| table | 3 | 39 | 3 | 5/5 (100%) |
+| dish | 2 | 2 | 2 | 5/5 (100%) |
+
+RESULT: disjoint (for the strict levels requested)
+
+=== informational: v5smoke vs the earlier held-out sets (same meshes expected: only 18 never-trained meshes exist)
+train tags ['v3test', 'v3novel', 'v4test', 'v4novel', 'fresh_test', 'fresh_novel']: 199 scenes; held tags ['v5smoke']: 5 scenes, 16 items
+
+| key type | held-out distinct | in training | overlap | held-out items covered by an overlapping key |
+|---|---|---|---|---|
+| mesh | 4 | 17 | 4 | 6/6 (100%) |
+| proc | 9 | 47 | 0 | 0/10 (0%) |
+| template | 3 | 73 | 0 | 0/3 (0%) |
+| hdri | 5 | 31 | 5 | 5/5 (100%) |
+| table | 3 | 34 | 3 | 5/5 (100%) |
+| dish | 2 | 2 | 2 | 5/5 (100%) |
+
+overlapping mesh: nv3d_id-12-carrot-9g_textured, nv3d_id-29-meatloaf-678g_textured, nv3d_id-34-costco-egg-54g_textured, nv3d_id-39-costco-california-sushi-roll-1-27g_poly

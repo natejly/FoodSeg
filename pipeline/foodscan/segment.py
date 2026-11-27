@@ -84,8 +84,10 @@ SIMPLE_NAMES = {
 
 
 def simplify(name: str, table: bool = True) -> str:
-    """1-2 word prompt for an item name: table lookup (if `table`), else the last two words."""
+    """Prompt for an item name. `table` (opt-in simplification): table lookup, else the last two words. Otherwise the cleaned name, whole."""
     n = " ".join(name.replace("_", " ").lower().split())
+    if not table:
+        return n    # "mac and cheese" must not become "and cheese"
     if table and n in SIMPLE_NAMES:
         return SIMPLE_NAMES[n]
     w = n.split()
@@ -499,7 +501,7 @@ def segment_scan(scan_dir: Path, names: list[str], mode: str = "video", food_thr
                  max_instances: int = 40, image_side: int = 1008, simplify_names: bool = False,
                  split_iou: float = 0.7, split_area: float = 0.05, linker=None, probe=None,
                  from_raw: Path | None = None, postproc: "PostOpts | None" = None, post_judge=None,
-                 multi_name_cover: float | None = None) -> dict:
+                 multi_name_cover: float | None = None, pre_split=None) -> dict:
     """Segment a capture: generic "food" instances + simplified-name pass (see module docstring).
 
     mode "video": SAM 3 video predictor (`predictor` has handle_request / handle_stream_request).
@@ -633,6 +635,8 @@ def segment_scan(scan_dir: Path, names: list[str], mode: str = "video", food_thr
         (raw_dir / "raw.json").write_text(json.dumps(
             {"name_px": {str(k): v for k, v in name_px.items()},
              "frame_scores": {str(fi): {str(k): v for k, v in d.items()} for fi, d in frame_scores.items()}}))
+        if pre_split is not None:          # opt-in 2D split of masks spanning several items (foodscan.mask_split), before linking
+            maps, name_px, frame_scores = pre_split(scan_dir, maps, name_px, frame_scores)
         maps, meta, frame_scores, link_stats = linker(maps, name_px, frame_scores)
     else:
         meta = {}
@@ -1006,8 +1010,23 @@ def link_instances(scan, raw_maps: dict, name_px: dict, frame_scores: dict, poin
     ids give each id pair a single node pair. Returns (uint8 maps, meta, frame_scores, stats);
     clusters seen in fewer than `min_frames` frames (one-frame noise) and clusters beyond `max_ids`
     (fewest frames first) are dropped to background.
+    A "+names" suffix on `method` (opt-in, e.g. "covote+names") adds a name cannot-link: two raw ids whose confident names
+    (`_choose_name` of their name_px) differ never merge, an unnamed ("food") id may merge with anything.
     """
     from . import labels as L
+    method, by_name = (method[:-6], True) if method.endswith("+names") else (method, False)
+    groups = None
+    if by_name:
+        class _Tag:                         # equal when either side is unnamed or the names match (labels.* test `groups.get(a) != groups.get(b)`)
+            def __init__(self, n): self.n = n
+            def __eq__(self, o): return self.n is None or o.n is None or self.n == o.n
+            def __hash__(self): return 0
+        groups = {}
+        for fi, m in raw_maps.items():
+            for g in np.unique(m[m > 0]):
+                if int(g) not in (CLUTTER, CONTAINER) and int(g) not in groups:
+                    n = _choose_name(name_px.get(int(g), {}))
+                    groups[int(g)] = _Tag(None if n == FOOD else n)
     big = 65001
     work = {}
     for fi, m in raw_maps.items():
@@ -1020,9 +1039,9 @@ def link_instances(scan, raw_maps: dict, name_px: dict, frame_scores: dict, poin
         fvs = L.collect_votes(scan, work, points, normals)
         if method == "covote":
             remap, st = L.cluster_ids(fvs, len(points), thresh=cluster_thresh, sim="cosine", min_points=min_points,
-                                      max_points=max_points, aux_ids={big, big + 1}, **kw)
+                                      max_points=max_points, aux_ids={big, big + 1}, groups=groups, **kw)
         elif method == "repair":
-            remap, st = L.repair_ids(fvs, len(points), None, overlap_thresh=overlap_thresh, min_points=min_points,
+            remap, st = L.repair_ids(fvs, len(points), groups, overlap_thresh=overlap_thresh, min_points=min_points,
                                      min_support=min_support, max_points=max_points, **kw)
         else:
             raise ValueError(f"unknown linker {method!r}; use 'covote' or 'repair'")
@@ -1128,7 +1147,7 @@ def main() -> None:
     ap.add_argument("--reprompt-every", type=int, default=30, help="re-prompt every N frames (0 = once)")
     ap.add_argument("--max-side", type=int, default=960, help="stored mask long side (0 = native)")
     ap.add_argument("--no-aux", action="store_true", help="skip container/clutter prompts")
-    ap.add_argument("--linker", choices=["repair", "covote"], default="covote",
+    ap.add_argument("--linker", choices=["repair", "covote", "covote+names", "repair+names"], default="covote",
                     help="image mode: how per-frame instances get consistent ids (covote = co-vote clustering, "
                          "default; repair = labels.repair_ids view consensus); video mode ignores it")
     ap.add_argument("--cluster-thresh", type=float, default=0.8, help="covote: average-linkage cut (distance)")

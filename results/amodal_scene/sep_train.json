@@ -1,0 +1,16 @@
+{
+ "train_scenes": 726,
+ "val_scenes": 94,
+ "owner_rows": 5937767,
+ "void_rows": 2597058,
+ "owner_pos": 0.36888631702793323,
+ "void_pos": 0.1559795738100574,
+ "oof_owner_auc": 0.9873948080167778,
+ "oof_owner_logloss": 0.1475402356104596,
+ "oof_void_auc": 0.8744984000972693,
+ "oof_void_logloss": 0.28761196341768797,
+ "val_owner_auc": 0.9873721827040584,
+ "val_owner_logloss": 0.154299560849519,
+ "val_void_auc": 0.8498187668793282,
+ "val_void_logloss": 0.2273032835932014
+}

@@ -1,0 +1,87 @@
+{
+ "scan": "s001045",
+ "mass_rule": "envelope",
+ "frames": 24,
+ "support": {
+  "container": "plate",
+  "icp_fitness": 0.7651362721785256,
+  "icp_rmse_mm": 2.3222070470398846,
+  "covered_fraction": 0.5784833333333333,
+  "container_fit_ok": true,
+  "pose_correct": {
+   "mode": "off"
+  },
+  "plane": {
+   "robust": true,
+   "gravity_fallback": false,
+   "tilt_deg": 0.5183147030563201,
+   "n_inliers": 40888
+  },
+  "lift": {
+   "weighting": "cos",
+   "merged_ids": {},
+   "frames": 24,
+   "agree_fraction": 0.9766442506289216
+  },
+  "merge": {
+   "merged": {},
+   "items": 1
+  }
+ },
+ "plane_normal": [
+  -0.0014733842583773522,
+  0.9999590825241161,
+  -0.008925380459966463
+ ],
+ "container_fit_ok": true,
+ "dropped_items": [],
+ "items": [
+  {
+   "id": 1,
+   "name": "risotto",
+   "mask_score": 1.0,
+   "label_margin": 0.9168364405632019,
+   "agree_fraction": 0.9734686126634474,
+   "n_points": 17046,
+   "crop": "label",
+   "crop_faces": 40538,
+   "crop_label_faces": 40538,
+   "kind": "pile",
+   "kind_source": "table:synonym",
+   "volume_envelope_ml": 388.7315946880161,
+   "volume_ml": 363.6931586074637,
+   "envelope_ratio": 1.18,
+   "volume_solid_est_ml": 329.43355482035264,
+   "footprint_cm2": 298.68,
+   "height_mm": 20.143700028053907,
+   "height_max_mm": 23.131480102353773,
+   "mass_g": 258.11777887284273,
+   "mass_rule": "envelope_bulk",
+   "density_used_g_ml": 0.664,
+   "density_kind": "bulk",
+   "density_source": "USDA FoodData Central SR Legacy (2018-04 CSV, food_portion.csv) https://fdc.nal.usda.gov/",
+   "density_conf": 0.9,
+   "mass_confidence": 0.9,
+   "density_g_per_ml": 0.664,
+   "kcal": null,
+   "protein_g": null,
+   "carb_g": null,
+   "fat_g": null,
+   "nutrition_source": null,
+   "nutrition_warning": "no nutrition data for 'risotto' (not in nutrition_local.csv; FDC offline/disabled)"
+  }
+ ],
+ "totals": {
+  "volume_ml": 363.6931586074637,
+  "volume_envelope_ml": 388.7315946880161,
+  "volume_solid_est_ml": 329.43355482035264,
+  "mass_g": 258.11777887284273,
+  "kcal": 0.0,
+  "protein_g": 0.0,
+  "carb_g": 0.0,
+  "fat_g": 0.0
+ },
+ "prompt_names": [],
+ "status": "ok",
+ "relaxed_sam": false
+}

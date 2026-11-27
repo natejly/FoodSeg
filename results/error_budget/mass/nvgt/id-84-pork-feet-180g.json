@@ -1,0 +1,39 @@
+{
+ "category": "pork feet",
+ "food_type": "pork-feet",
+ "key": "id-84-pork-feet-180g",
+ "inst": "id-84-pork-feet-180g",
+ "bowl": false,
+ "source_path": "/nfs/roberts/project/cpsc4900/cpsc4900_njl36/datasets/nv3d/nutritionverse-3d-dataset/id-84-pork-feet-180g/poly.obj",
+ "textured": true,
+ "density_g_ml": 0.8,
+ "kcal": 428.4,
+ "watertight": false,
+ "mesh_vol": NaN,
+ "truth_src": "ref",
+ "vol_gt": 225.0,
+ "ref_vol": 225.0,
+ "voxfill_vol": 158.21833223212198,
+ "mass_g": 180.0,
+ "gt_fill": 0.39574170524323726,
+ "extent_cm": [
+  9.6,
+  10.5,
+  6.1
+ ],
+ "extent_cm_asset": [
+  9.6,
+  6.1,
+  10.5
+ ],
+ "scan": {
+  "source": "id-84-pork-feet-180g",
+  "dist_m": 0.35,
+  "n_orbit": 24,
+  "depth_noise_m": 0.002,
+  "rgb_width": 960,
+  "pose_noise_mm": 0.0,
+  "pose_noise_deg": 0.0,
+  "up_axis": "y"
+ }
+}

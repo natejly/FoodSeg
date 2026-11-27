@@ -1,0 +1,97 @@
+{
+ "scan": "s000267",
+ "mass_rule": "envelope",
+ "frames": 24,
+ "support": {
+  "container": "plane",
+  "pose_correct": {
+   "mode": "off"
+  },
+  "plane": {
+   "robust": true,
+   "gravity_fallback": false,
+   "tilt_deg": 0.9158484887401128,
+   "n_inliers": 44895
+  },
+  "carve": {
+   "mode": "auto",
+   "used": true,
+   "why": "12 views, azimuth gap 38 deg, sigma 9.1 mm",
+   "sigma_mm": 9.087370063695657,
+   "margin_mm": 9.087370063695657
+  },
+  "lift": {
+   "weighting": "cos",
+   "merged_ids": {},
+   "frames": 24,
+   "agree_fraction": 0.9909922299388022
+  },
+  "merge": {
+   "merged": {},
+   "items": 1
+  }
+ },
+ "plane_normal": [
+  0.011556456767638414,
+  0.9998722494558613,
+  -0.011042331051637665
+ ],
+ "container_fit_ok": null,
+ "dropped_items": [],
+ "items": [
+  {
+   "id": 1,
+   "name": "baked beans",
+   "mask_score": 1.0,
+   "label_margin": 0.9551258087158203,
+   "agree_fraction": 0.9913242991324299,
+   "n_points": 13947,
+   "crop": "label",
+   "crop_faces": 29208,
+   "crop_label_faces": 29208,
+   "kind": "puree",
+   "kind_source": "table:exact",
+   "volume_envelope_ml": 241.86951828034816,
+   "volume_ml": 233.79200000000003,
+   "envelope_ratio": 1.0,
+   "volume_solid_est_ml": 233.79200000000003,
+   "footprint_cm2": 148.72,
+   "height_mm": 24.331320744622367,
+   "height_max_mm": 32.150573709014864,
+   "volume_carved_ml": 233.79200000000003,
+   "mass_volume_ml": 233.79200000000003,
+   "mass_g": 251.09260800000004,
+   "mass_rule": "envelope_bulk",
+   "density_used_g_ml": 1.074,
+   "density_kind": "bulk",
+   "density_source": "USDA FoodData Central SR Legacy (2018-04 CSV, food_portion.csv) https://fdc.nal.usda.gov/",
+   "density_conf": 1.0,
+   "mass_confidence": 1.0,
+   "density_g_per_ml": 1.074,
+   "kcal": 263.64723840000005,
+   "protein_g": 11.3493858816,
+   "carb_g": 54.16067554560001,
+   "fat_g": 2.2347242112000005,
+   "nutrition_source": "offline FNDDS 2019-2020 41201010 - Baked beans",
+   "nutrition_per_100g": {
+    "kcal": 105.0,
+    "protein_g": 4.52,
+    "carb_g": 21.57,
+    "fat_g": 0.89
+   }
+  }
+ ],
+ "totals": {
+  "volume_ml": 233.79200000000003,
+  "volume_envelope_ml": 241.86951828034816,
+  "volume_solid_est_ml": 233.79200000000003,
+  "mass_g": 251.09260800000004,
+  "kcal": 263.64723840000005,
+  "protein_g": 11.3493858816,
+  "carb_g": 54.16067554560001,
+  "fat_g": 2.2347242112000005
+ },
+ "prompt_names": [],
+ "status": "ok",
+ "relaxed_sam": false
+}

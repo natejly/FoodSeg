@@ -1,0 +1,138 @@
+{
+ "scan": "s000272",
+ "mass_rule": "envelope",
+ "frames": 24,
+ "support": {
+  "container": "plane",
+  "pose_correct": {
+   "mode": "off"
+  },
+  "plane": {
+   "robust": true,
+   "gravity_fallback": false,
+   "tilt_deg": 0.20802323041046686,
+   "n_inliers": 71619
+  },
+  "carve": {
+   "mode": "auto",
+   "used": true,
+   "why": "12 views, azimuth gap 49 deg, sigma 4.6 mm",
+   "sigma_mm": 4.647389933516488,
+   "margin_mm": 4.647389933516488
+  },
+  "lift": {
+   "weighting": "cos",
+   "merged_ids": {},
+   "frames": 24,
+   "agree_fraction": 0.9965120896339303
+  },
+  "merge": {
+   "merged": {},
+   "items": 2
+  }
+ },
+ "plane_normal": [
+  0.00034756094741661924,
+  0.9999934090512445,
+  -0.0036140082261062576
+ ],
+ "container_fit_ok": null,
+ "dropped_items": [],
+ "items": [
+  {
+   "id": 1,
+   "name": "spaghetti",
+   "mask_score": 1.0,
+   "label_margin": 0.8581702709197998,
+   "agree_fraction": 0.9128672745694022,
+   "n_points": 987,
+   "crop": "label",
+   "crop_faces": 2061,
+   "crop_label_faces": 2061,
+   "kind": "pile",
+   "kind_source": "table:synonym",
+   "volume_envelope_ml": 12.268891456583038,
+   "volume_ml": 26.048000000000002,
+   "envelope_ratio": 1.18,
+   "volume_solid_est_ml": 22.074576271186444,
+   "footprint_cm2": 18.28,
+   "height_mm": 24.852744801177693,
+   "height_max_mm": 31.445218512970996,
+   "volume_carved_ml": 26.048000000000002,
+   "mass_volume_ml": 26.048000000000002,
+   "mass_g": 13.649152,
+   "mass_rule": "envelope_bulk",
+   "density_used_g_ml": 0.524,
+   "density_kind": "bulk",
+   "density_source": "USDA FoodData Central SR Legacy (2018-04 CSV, food_portion.csv) https://fdc.nal.usda.gov/",
+   "density_conf": 0.9,
+   "mass_confidence": 0.9,
+   "density_g_per_ml": 0.524,
+   "kcal": 6.6880844800000006,
+   "protein_g": 0.08871948800000001,
+   "carb_g": 0.8544369152,
+   "fat_g": 0.382176256,
+   "nutrition_source": "offline FNDDS 2019-2020 75233220 - Spaghetti squash, cooked",
+   "nutrition_per_100g": {
+    "kcal": 49.0,
+    "protein_g": 0.65,
+    "carb_g": 6.26,
+    "fat_g": 2.8
+   }
+  },
+  {
+   "id": 2,
+   "name": "tomato sauce",
+   "mask_score": 1.0,
+   "label_margin": 0.8186338543891907,
+   "agree_fraction": 0.904,
+   "n_points": 125,
+   "crop": "label",
+   "crop_faces": 151,
+   "crop_label_faces": 151,
+   "kind": "topping",
+   "kind_source": "name",
+   "volume_envelope_ml": 2.5554316725004287,
+   "volume_ml": 5.6080000000000005,
+   "envelope_ratio": 3.5,
+   "volume_solid_est_ml": 1.6022857142857145,
+   "footprint_cm2": 2.56,
+   "height_mm": 27.828563595588072,
+   "height_max_mm": 29.02881704960414,
+   "volume_carved_ml": 5.6080000000000005,
+   "mass_volume_ml": 5.6080000000000005,
+   "mass_g": 1.7625142857142861,
+   "mass_rule": "solid_material",
+   "density_used_g_ml": 1.1,
+   "density_kind": "material",
+   "density_source": "USDA FoodData Central SR Legacy (2018-04 CSV, food_portion.csv) https://fdc.nal.usda.gov/",
+   "density_conf": 0.9,
+   "mass_confidence": 0.54,
+   "density_g_per_ml": 1.1,
+   "kcal": 0.3172525714285715,
+   "protein_g": 0.015510125714285717,
+   "carb_g": 0.06856180571428573,
+   "fat_g": 0.0035250285714285724,
+   "nutrition_source": "local:nutrition_local.csv - USDA FDC SR Legacy Tomato red raw",
+   "nutrition_per_100g": {
+    "kcal": 18.0,
+    "protein_g": 0.88,
+    "carb_g": 3.89,
+    "fat_g": 0.2
+   }
+  }
+ ],
+ "totals": {
+  "volume_ml": 31.656000000000002,
+  "volume_envelope_ml": 14.824323129083467,
+  "volume_solid_est_ml": 23.676861985472158,
+  "mass_g": 15.411666285714286,
+  "kcal": 7.005337051428572,
+  "protein_g": 0.10422961371428573,
+  "carb_g": 0.9229987209142857,
+  "fat_g": 0.38570128457142855
+ },
+ "prompt_names": [],
+ "status": "ok",
+ "relaxed_sam": false
+}

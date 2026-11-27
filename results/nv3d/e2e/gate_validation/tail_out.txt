@@ -1,0 +1,5 @@
+APE percentiles 25/50/75/90: [ 5.6 13.2 29.4 61.3]  share APE<5: 21%, >20: 35%, >50: 18%
+plane-closed envelope (no carving) median signed 9.2 APE 15.2
+sigma_hat 2.9-4.8 mm: n=33 median signed -13.2 APE 15.2; envelope APE 13.7
+sigma_hat 4.8-6.8 mm: n=33 median signed -4.5 APE 8.4; envelope APE 20.1
+sigma_hat 6.8-12.4 mm: n=33 median signed -3.6 APE 17.1; envelope APE 16.6

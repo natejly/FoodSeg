@@ -1,0 +1,92 @@
+{
+ "scan": "s000259",
+ "mass_rule": "envelope",
+ "frames": 24,
+ "support": {
+  "container": "plate",
+  "icp_fitness": 0.7361385672597195,
+  "icp_rmse_mm": 1.5717535417998547,
+  "covered_fraction": 0.51775,
+  "container_fit_ok": true,
+  "pose_correct": {
+   "mode": "off"
+  },
+  "plane": {
+   "robust": true,
+   "gravity_fallback": false,
+   "tilt_deg": 0.5933407529350179,
+   "n_inliers": 17338
+  },
+  "lift": {
+   "weighting": "cos",
+   "merged_ids": {},
+   "frames": 24,
+   "agree_fraction": 0.9900606060606061
+  },
+  "merge": {
+   "merged": {},
+   "items": 1
+  }
+ },
+ "plane_normal": [
+  -0.01013652100984103,
+  0.999946379703013,
+  -0.0021186459485489704
+ ],
+ "container_fit_ok": true,
+ "dropped_items": [],
+ "items": [
+  {
+   "id": 1,
+   "name": "mac and cheese",
+   "mask_score": 1.0,
+   "label_margin": 0.9743569493293762,
+   "agree_fraction": 0.9914736026182068,
+   "n_points": 11557,
+   "crop": "label",
+   "crop_faces": 21049,
+   "crop_label_faces": 21049,
+   "kind": "pile",
+   "kind_source": "table:synonym",
+   "volume_envelope_ml": 208.07404012154325,
+   "volume_ml": 190.74272524784925,
+   "envelope_ratio": 1.18,
+   "volume_solid_est_ml": 176.3339323063926,
+   "footprint_cm2": 127.24000000000001,
+   "height_mm": 36.90176438336201,
+   "height_max_mm": 43.01960481841821,
+   "mass_g": 120.47486923037353,
+   "mass_rule": "envelope_bulk",
+   "density_used_g_ml": 0.579,
+   "density_kind": "bulk",
+   "density_source": "USDA FoodData Central SR Legacy (2018-04 CSV, food_portion.csv) https://fdc.nal.usda.gov/",
+   "density_conf": 0.9,
+   "mass_confidence": 0.9,
+   "density_g_per_ml": 0.579,
+   "kcal": 443.3475187677746,
+   "protein_g": 21.685476461467236,
+   "carb_g": 6.349025608440685,
+   "fat_g": 36.8653099844943,
+   "nutrition_source": "offline FNDDS 2019-2020 14410100 - Cheese, American and Swiss blends",
+   "nutrition_per_100g": {
+    "kcal": 368.0,
+    "protein_g": 18.0,
+    "carb_g": 5.27,
+    "fat_g": 30.6
+   }
+  }
+ ],
+ "totals": {
+  "volume_ml": 190.74272524784925,
+  "volume_envelope_ml": 208.07404012154325,
+  "volume_solid_est_ml": 176.3339323063926,
+  "mass_g": 120.47486923037353,
+  "kcal": 443.3475187677746,
+  "protein_g": 21.685476461467236,
+  "carb_g": 6.349025608440685,
+  "fat_g": 36.8653099844943
+ },
+ "prompt_names": [],
+ "status": "ok",
+ "relaxed_sam": false
+}

@@ -27,6 +27,7 @@ Typical use:
 """
 from __future__ import annotations
 
+import os
 from dataclasses import dataclass
 
 import numpy as np
@@ -65,9 +66,98 @@ def _lsq_plane(p: np.ndarray) -> tuple[np.ndarray, float]:
     return n, float(-n @ c)
 
 
+def ransac_plane(pts: np.ndarray, dist_thresh: float, n_iter: int, seed: int = 0) -> tuple[np.ndarray, np.ndarray]:
+    """Seeded RANSAC plane (unit normal, d: n.x + d = 0) and inlier indices, then one least-squares refit.
+
+    Replaces Open3D's `segment_plane`, which ignores `o3d.utility.random.seed` (identically seeded calls
+    returned different planes, even with one thread).  First best sample wins, so it is deterministic."""
+    rng = np.random.default_rng(seed)
+    tri = pts[rng.integers(0, len(pts), (n_iter, 3))]
+    nn = np.cross(tri[:, 1] - tri[:, 0], tri[:, 2] - tri[:, 0])
+    ln = np.linalg.norm(nn, axis=1)
+    ok = ln > 1e-12
+    nn = nn[ok] / ln[ok, None]
+    dd = -np.einsum("ij,ij->i", nn, tri[ok, 0])
+    sub = pts if len(pts) <= 20000 else pts[rng.choice(len(pts), 20000, replace=False)]   # score hypotheses on a subsample
+    cnt = np.zeros(len(nn), int)
+    step = 16
+    for i in range(0, len(nn), step):
+        cnt[i:i + step] = (np.abs(sub @ nn[i:i + step].T + dd[i:i + step]) < dist_thresh).sum(0)
+        w = cnt[:i + step].max() / len(sub)               # Open3D's stop rule: enough samples for 99.999999 % confidence
+        if i + step >= np.log(1e-8) / np.log(max(1 - w ** 3, 1e-12)):
+            cnt, nn, dd = cnt[:i + step], nn[:i + step], dd[:i + step]
+            break
+    b = int(np.argmax(cnt))
+    n, d = nn[b], float(dd[b])
+    inl = np.flatnonzero(np.abs(pts @ n + d) < dist_thresh)
+    if len(inl) >= 3:
+        n2, d2 = _lsq_plane(pts[inl])
+        n, d = (n2, d2) if n2 @ n > 0 else (-n2, -d2)
+    return np.r_[n, d], inl
+
+
+# Gravity handling of the fitted support plane (see `_level_plane`).  'hard' = default, the old gate (fit more than `max_tilt_deg` off gravity -> gravity
+# plane: a cliff, simulated scans within 0.3 deg of it swung 10-22 % in volume); 'shrink' = OPT-IN, continuous MAP shrinkage of the fitted
+# tilt toward gravity, per axis, weighted by how well the inliers determine that axis; 'fit' = never use gravity (ablation); 'soft' = a smooth
+# scalar version of the old gate (ablation).  Overridable per call (`gate_mode=`) or by the env var FOODSCAN_GRAVITY_GATE_MODE (cluster A/B runs).
+GRAVITY_GATE_MODE = os.environ.get("FOODSCAN_GRAVITY_GATE_MODE", "hard")
+LEVEL_PRIOR_DEG = 2.0      # std of the true plane tilt about the input frame's gravity (shrink): drifted-scan fit tilts p90 1.4 deg, max 2.6 deg (NV-3D drifted
+                           # dev half, results/error_budget/DISH_SUPPORT.md C); not fitted further: a tilt of this size is kept almost whole when well determined
+LEVEL_PT_SIGMA = 0.005     # m, per-point height noise of the table cloud used for the tilt precision (real LiDAR sigma-hat 4.4-5.5 mm)
+LEVEL_CORR = 1000.0        # points per independent sample: the fused cloud's errors are strongly correlated; chosen so a typical 450k-inlier table fit has a
+                           # tilt std of ~0.1 deg while a few hundred inliers (a sliver of table) are pulled to gravity
+LEVEL_TAPER_DEG = (10.0, 20.0)   # fit tilt beyond this is implausible for a levelled scene (wall / plate fit): weight eased to 0 (smoothstep, continuous)
+SOFT_GATE_DEG = (1.5, 3.0)       # 'soft' ablation: fit weight 1 below, 0 above, smoothstep between
+
+
+def _smoothstep(x: float, lo: float, hi: float) -> float:
+    t = min(max((x - lo) / (hi - lo), 0.0), 1.0)
+    return t * t * (3 - 2 * t)
+
+
+def _level_plane(n: np.ndarray, ref: np.ndarray, u: np.ndarray, mode: str, max_tilt_deg: float) -> tuple[np.ndarray, float | None, dict]:
+    """(normal, offset or None = keep the fit's, info) of the support plane from the fit normal `n`, its inliers `ref` and gravity `u`.
+
+    'shrink' has no branch on the angle: in the 2-D tilt space perpendicular to gravity (t = n_perp / n.u) it is the posterior mean of a N(0, tau^2)
+    prior and the fitted t_fit with covariance (sigma^2 / N_eff) (inlier scatter)^-1, i.e. t = V diag(w_k) V^T t_fit with w_k = 1 / (1 + (std_k / tau)^2),
+    V and std_k from the inlier scatter: an axis the inliers barely span is pulled toward gravity, a well-determined one is kept.  The plane goes
+    through the inlier centroid.
+    """
+    tilt = float(np.degrees(np.arccos(np.clip(n @ u, -1, 1))))
+    info: dict = {"tilt_deg": tilt, "level_w": 1.0}
+    if mode == "hard":
+        if tilt > max_tilt_deg:
+            return u, float(-np.median(ref @ u)), info | {"gravity_fallback": True, "level_w": 0.0}
+        return n, None, info
+    if mode == "fit":
+        return n, None, info
+    taper = 1.0 - _smoothstep(tilt, *LEVEL_TAPER_DEG)
+    if mode == "soft":
+        w = (1.0 - _smoothstep(tilt, *SOFT_GATE_DEG)) * taper
+        nb = u + w * ((n - (n @ u) * u) / max(n @ u, 1e-9))
+    elif mode == "shrink":
+        a = np.array([1.0, 0.0, 0.0]) if abs(u[0]) < 0.9 else np.array([0.0, 1.0, 0.0])
+        e1 = np.cross(u, a)
+        e1 /= np.linalg.norm(e1)
+        E = np.stack([e1, np.cross(u, e1)])                    # 2 x 3, basis of the plane perpendicular to gravity
+        t = E @ n / max(n @ u, 1e-9)
+        c = (ref - ref.mean(0)) @ E.T
+        ev, V = np.linalg.eigh(c.T @ c / max(len(ref), 1) + 1e-12 * np.eye(2))
+        std = LEVEL_PT_SIGMA / np.sqrt(max(len(ref) / LEVEL_CORR, 1e-3) * ev)    # tilt std (rad) along each principal axis of the inlier scatter
+        w_ax = taper / (1.0 + (std / np.radians(LEVEL_PRIOR_DEG)) ** 2)
+        tb = V @ (w_ax * (V.T @ t))
+        nb = u + tb[0] * E[0] + tb[1] * E[1]
+        w = float(w_ax.min())
+    else:
+        raise ValueError(f"gate_mode must be 'shrink', 'hard', 'fit' or 'soft', got {mode!r}")
+    nb = nb / np.linalg.norm(nb)
+    return nb, float(-(nb @ ref.mean(0))), info | {"level_w": float(w)}
+
+
 def fit_support_plane_info(pts: np.ndarray, dist_thresh: float = 0.002, n_iter: int = 2000,
                            up_hint: np.ndarray | None = None, robust: bool = True,
-                           band: float = 0.02, max_tilt_deg: float = 2.0, seed: int = 0) -> tuple[Plane, dict]:
+                           band: float = 0.02, max_tilt_deg: float = 2.0, seed: int = 0,
+                           gate_mode: str | None = None) -> tuple[Plane, dict]:
     """Robust support-plane fit. Returns (plane, info).
 
     1. coarse plane from Open3D RANSAC (as before);
@@ -75,17 +165,14 @@ def fit_support_plane_info(pts: np.ndarray, dist_thresh: float = 0.002, n_iter: 
        container rim / food), so food piles and rims cannot pull the plane up;
     3. RANSAC on the band with a `dist_thresh` inlier threshold, then least-squares refinement on
        the inliers (two passes);
-    4. with `up_hint` (gravity, ARKit +Y): if the fitted normal is more than `max_tilt_deg` away from
-       it, use the gravity-aligned plane through the robust lowest band instead and flag it
-       (`info["gravity_fallback"]`). `info["tilt_deg"]` is the disagreement of the *fit* with gravity.
+    4. with `up_hint` (gravity, ARKit +Y) the fitted normal is combined with gravity by `_level_plane` per `gate_mode`
+       (default `GRAVITY_GATE_MODE` = 'hard' = the old gate: a fit more than `max_tilt_deg` from gravity is
+       replaced by the gravity-aligned plane through the robust lowest band and flagged in `info["gravity_fallback"]`; 'shrink' = opt-in, continuous, no gate).
+       `info["tilt_deg"]` is the disagreement of the *fit* with gravity, `info["level_w"]` the weight kept on the fit.
     `robust=False` keeps the old single-pass Open3D RANSAC.
     """
-    pcd = o3d.geometry.PointCloud(o3d.utility.Vector3dVector(pts))
-    model, inliers = pcd.segment_plane(distance_threshold=dist_thresh, ransac_n=3,
-                                       num_iterations=n_iter)
-    n = np.array(model[:3])
-    norm = np.linalg.norm(n)
-    n, d = n / norm, model[3] / norm
+    model, inliers = ransac_plane(pts, dist_thresh, n_iter, seed)
+    n, d = model[:3], float(model[3])
     info: dict = {"robust": bool(robust), "gravity_fallback": False, "tilt_deg": None, "n_inliers": len(inliers)}
     if robust and up_hint is not None:
         # The dominant plane of a room scan can be a wall. With gravity known, only accept coarse
@@ -152,15 +239,12 @@ def fit_support_plane_info(pts: np.ndarray, dist_thresh: float = 0.002, n_iter: 
             info["n_inliers"] = int(np.sum(np.abs(low @ n + d) < dist_thresh))
         if up_hint is not None:
             u = np.asarray(up_hint, float) / np.linalg.norm(up_hint)
-            tilt = float(np.degrees(np.arccos(np.clip(n @ u, -1, 1))))
-            info["tilt_deg"] = tilt
-            if tilt > max_tilt_deg:
-                # gravity-aligned plane through the robust lowest band (inliers of the fit)
-                ref = low[np.abs(low @ n + d) < dist_thresh] if len(low) else pts
-                if len(ref) == 0:
-                    ref = pts
-                n, d = u, float(-np.median(ref @ u))
-                info["gravity_fallback"] = True
+            ref = low[np.abs(low @ n + d) < dist_thresh] if len(low) else pts      # inliers of the fit
+            if len(ref) == 0:
+                ref = pts
+            n_new, d_new, linfo = _level_plane(n, ref, u, gate_mode or GRAVITY_GATE_MODE, max_tilt_deg)
+            info.update(linfo)
+            n, d = n_new, (d if d_new is None else d_new)
     plane = Plane(n, d)
 
     if up_hint is not None:
@@ -417,7 +501,7 @@ def depth_views(scan, stride: int = 2, min_conf: int = 2, max_depth: float = 0.8
 
 
 def carve_survivors(X: np.ndarray, views, margin: float = 0.004, min_votes: int = 1, pix_off: float = 0.5,
-                    carve_no_return: bool = False) -> np.ndarray:
+                    carve_no_return: bool = False, outside=None) -> np.ndarray:
     """Space carving core: bool (N,) of points of `X` (world, metres) that no camera sees past.
 
     views: iterable of (K, T_cw, depth): K 3x3 for the depth image, T_cw 4x4 OpenCV camera-to-world, depth HxW
@@ -427,10 +511,15 @@ def carve_survivors(X: np.ndarray, views, margin: float = 0.004, min_votes: int 
     pixel centres on integer indices (Frame.K_depth), 0.0 when centres are at index + 0.5. `carve_no_return`:
     a pixel without a return also carves (only safe on clean depth, e.g. a renderer; real LiDAR has dropouts).
     Shared by run_meal (--volume carve), eval/mf3d_e2e_diag.py and eval/mf3d_views.py.
+    `outside` (opt-in silhouette evidence, foodscan.mask_evidence): list parallel to `views` of bool maps on the depth grid (True =
+    the pixel is outside the dilated union of every food mask) or None (view without usable masks: no vote). A point also gets a
+    vote from such a view when it projects onto an outside pixel WITH a depth return and is not behind that surface by more than
+    `margin` (behind it = occluded by whatever the pixel shows, no evidence); at most one vote per view. Pixels of another food
+    item are inside the union, so a neighbour never carves this item.
     """
     votes = np.zeros(len(X), np.int16)
     keep = np.ones(len(X), bool)
-    for K, T, depth in views:
+    for k_view, (K, T, depth) in enumerate(views):
         idx = np.nonzero(keep)[0]
         if len(idx) == 0:
             break
@@ -445,7 +534,10 @@ def carve_survivors(X: np.ndarray, views, margin: float = 0.004, min_votes: int 
         d[ins] = depth[v[ins], u[ins]]
         d = np.where(d > 0, d, np.inf if carve_no_return else -1.0)     # also catches nan
         d[~ins] = -1.0
-        votes[idx[z < d - margin]] += 1
+        vote = z < d - margin
+        if outside is not None and outside[k_view] is not None:
+            vote |= (d > 0) & outside[k_view][v.clip(0, h - 1), u.clip(0, w - 1)] & (z <= d + margin)
+        votes[idx[vote]] += 1
         keep &= votes < min_votes
     return keep
 
@@ -507,11 +599,16 @@ def auto_carve(views, sigma: float | None, centre: np.ndarray, plane: Plane, min
 
 
 def carve_plan(mode: str, views, plane: Plane, centre: np.ndarray, k: float | None = None, floor_mm: float | None = None,
-               fixed_mm: float | None = None) -> tuple[bool, float, dict]:
-    """(use carving, margin m, info) for volume mode 'carve' (always) or 'auto' (`auto_carve` gate; else plane closing)."""
+               fixed_mm: float | None = None, cap_mm: float | None = None) -> tuple[bool, float, dict]:
+    """(use carving, margin m, info) for volume mode 'carve' (always) or 'auto' (`auto_carve` gate; else plane closing).
+    `cap_mm` (opt-in, default None = off): margin = min(margin, cap) and the upper sigma limit of the auto gate is dropped (a scan whose noise
+    estimate is inflated by pose drift is carved with the capped margin instead of falling back to plane closing)."""
     sigma = depth_noise_sigma(views, plane)
     margin = carve_margin(sigma, k, floor_mm, fixed_mm)
-    use, why = (True, "forced") if mode == "carve" else auto_carve(views, sigma, centre, plane)
+    if cap_mm is not None:
+        margin = min(margin, cap_mm / 1000)
+    use, why = ((True, "forced") if mode == "carve" else
+                auto_carve(views, sigma, centre, plane, **({"sigma_range": (0.0003, float("inf"))} if cap_mm is not None else {})))
     return use, margin, {"mode": mode, "used": use, "why": why, "sigma_mm": None if sigma is None else sigma * 1000,
                          "margin_mm": margin * 1000}
 
@@ -525,7 +622,8 @@ def make_owner(pts: np.ndarray, labels: np.ndarray):
 
 def carve_item_volume(item_pts: np.ndarray, plane: Plane, views, owner=None, item_id: int | None = None,
                       vox: float = 0.002, margin: float = 0.002, min_votes: int | None = None,
-                      cap_to_surface: bool = True, vote_frac: float | None = None) -> tuple[float, dict]:
+                      cap_to_surface: bool = True, vote_frac: float | None = None, interface: bool = False,
+                      outside=None, floor=None) -> tuple[float, dict]:
     """Carved (solid) volume in mL of one item resting on `plane`.
 
     Candidate voxels (`vox` grid in the plane basis, centres above the plane) are the columns under the item's
@@ -537,6 +635,9 @@ def carve_item_volume(item_pts: np.ndarray, plane: Plane, views, owner=None, ite
     a camera sees past. With `owner` (`make_owner`) and `item_id`, survivors count only if the nearest food-labelled
     point of the cloud is this item's, so a touching neighbour hidden inside the footprint is not added. Undercuts and
     overhangs end up empty where a low view sees under them. Needs a plane support, not a container.
+    `floor` (opt-in, default None = the flat `plane`): callable plan coordinates (`plane.project_2d`) -> height (m) above `plane` of a curved / raised
+    support surface under the item (foodscan.dish_surface). The voxel columns are then built in surface-relative height (the item's heights are measured
+    from the surface, the column bottoms sit on it), so the contact face stays flat in grid space and the interface / hull features keep working.
     The margin should be `carve_margin(depth_noise_sigma(...))` = max(1 mm, 1.0 x the scan's own per-ray depth noise) with
     min_votes max(2, ceil(0.05 x n_views)) (CARVE_* constants; geom_adaptive/adaptive.md): a fixed 2 mm margin was right
     for 1 mm sensor noise but eroded 20-40 % at 3-6 mm. Multi-view only: from one view nothing can
@@ -547,26 +648,144 @@ def carve_item_volume(item_pts: np.ndarray, plane: Plane, views, owner=None, ite
     occ, uv0 = _plan_occupancy(item_pts, plane, vox)
     ii, jj = np.nonzero(occ)
     h = plane.height(item_pts)
+    if floor is not None:
+        h = h - floor(plane.project_2d(item_pts))
     hmax = float(h.max())
     hs = (np.arange(int(np.ceil((hmax + (0.0 if cap_to_surface else margin)) / vox))) + 0.5) * vox
     u, v = plane.basis()
     a, b = uv0[0] + (ii + 0.5) * vox, uv0[1] + (jj + 0.5) * vox
     X = (a[:, None, None] * u + b[:, None, None] * v
          + (hs[None, :, None] - plane.d) * plane.normal)
+    if floor is not None:
+        X = X + floor(np.stack([a, b], 1))[:, None, None] * plane.normal
     if cap_to_surface:
         c = np.floor((plane.project_2d(item_pts) - uv0) / vox).astype(int)
         top = np.full(occ.shape, np.nan)
         np.fmax.at(top, (c[:, 0], c[:, 1]), h)
         top = _fill_nan_inside_footprint(top)
         top = np.where(np.isnan(top), np.nanmedian(top), top)
-        X = X[hs[None, :] <= top[ii, jj][:, None]]
+        cand = hs[None, :] <= top[ii, jj][:, None]
+        X = X[cand]
+    else:
+        cand = np.ones((len(ii), len(hs)), bool)
     vf = CARVE_VOTE_FRAC if vote_frac is None else vote_frac
-    keep = carve_survivors(X.reshape(-1, 3), views, margin=margin, min_votes=max(CARVE_MIN_VOTES if min_votes is None else min_votes, int(np.ceil(vf * len(views)))))
+    mv = max(CARVE_MIN_VOTES if min_votes is None else min_votes, int(np.ceil(vf * len(views))))
+    keep = carve_survivors(X.reshape(-1, 3), views, margin=margin, min_votes=mv, outside=outside)
     X = X.reshape(-1, 3)
+    keep0 = keep.copy()
     if owner is not None and item_id is not None and keep.any():
         _, nn = owner[0].query(X[keep])
         keep[np.nonzero(keep)[0][owner[1][nn] != item_id]] = False
-    return float(keep.sum() * vox ** 3 * M3_TO_CM3), {"carve_voxels": int(keep.sum()), "carve_candidates": len(X)}
+    info = {"carve_voxels": int(keep.sum()), "carve_candidates": len(X), "min_votes": mv}
+    if interface and keep.any():
+        info["interface"] = carve_interface(keep, keep0, cand, occ.shape, ii, jj, len(hs), uv0, plane, vox)
+        info["grid"] = (keep, cand, occ, ii, jj, len(hs), uv0, vox)     # survivor grid for foodscan.hull_excess (opt-in consumers only)
+    return float(keep.sum() * vox ** 3 * M3_TO_CM3), info
+
+
+def carve_interface(keep, keep0, cand, shape2, ii, jj, nh, uv0, plane: Plane, vox: float, max_faces: int = 600) -> dict:
+    """Where the carve cut the hull: area (m2) of the survivor/carved boundary of `carve_item_volume`, plus a deterministic
+    sample (<= max_faces) of face positions and outward unit normals (world frame).
+
+    `keep` = final survivors (flat over the candidates `cand`, a (len(ii), nh) mask of the dense grid), `keep0` = survivors
+    before the owner filter (a voxel the owner filter removed is a neighbour's, not a carve cut). A face is a survivor voxel
+    side whose neighbour is a candidate that a camera carved. Normals come from the gradient of the Gaussian-smoothed
+    survivor grid; every staircase face of normal n stands for 1 / (|nx| + |ny| + |nz|) of its area."""
+    from scipy import ndimage
+    S = np.zeros(tuple(shape2) + (nh,), bool)
+    Cv = np.zeros_like(S)
+    sub = np.zeros((len(ii), nh), bool)
+    sub[cand] = keep
+    S[ii, jj] = sub
+    sub = np.zeros((len(ii), nh), bool)
+    sub[cand] = ~keep0
+    Cv[ii, jj] = sub
+    g = np.stack(np.gradient(ndimage.gaussian_filter(S.astype(np.float32), 1.0)), -1)
+    u, v = plane.basis()
+    axes = np.stack([u, v, plane.normal])
+    pos, nrm, w = [], [], []
+    for ax in range(3):
+        for sgn in (1, -1):
+            nb = np.zeros_like(Cv)
+            sl_dst = [slice(None)] * 3
+            sl_src = [slice(None)] * 3
+            sl_dst[ax], sl_src[ax] = (slice(0, -1), slice(1, None)) if sgn == 1 else (slice(1, None), slice(0, -1))
+            nb[tuple(sl_dst)] = Cv[tuple(sl_src)]
+            idx = np.argwhere(S & nb)
+            if len(idx) == 0:
+                continue
+            n = -g[tuple(idx.T)]
+            n /= np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-9)
+            c = (idx + 0.5) * vox
+            c[:, :2] += uv0
+            c[:, ax] += 0.5 * sgn * vox
+            pos.append(c[:, 0:1] * u + c[:, 1:2] * v + (c[:, 2:3] - plane.d) * plane.normal)
+            nrm.append(n @ axes)
+            w.append(1.0 / np.maximum(np.abs(n).sum(1), 1.0))
+    if not pos:
+        return {"area_m2": 0.0, "n_faces": 0, "pos": np.zeros((0, 3)), "nrm": np.zeros((0, 3)), "w": np.zeros(0)}
+    pos, nrm, w = np.concatenate(pos), np.concatenate(nrm), np.concatenate(w)
+    k = max(1, -(-len(w) // max_faces))
+    return {"area_m2": float(w.sum() * vox * vox), "n_faces": int(len(w)), "pos": pos[::k], "nrm": nrm[::k], "w": w[::k]}
+
+
+def hull_shell_offset(cosines: np.ndarray, sigma, margin: float, min_votes: int, n_x: int = 160) -> np.ndarray:
+    """Expected net outward offset (m) of a carved hull from the true surface, per surface patch (derived, no fitted constant).
+
+    cosines (F, V): cos of the angle between the patch's outward normal and the direction to each of the V cameras (<= 0: that
+    camera does not see the patch). A voxel at signed normal distance x (+ outside) lies x / c in front of / behind the surface
+    along the ray of a camera with cosine c, and that camera carves it when x / c > margin - n, n ~ N(0, sigma^2) its depth
+    noise at the surface: probability p = Phi((x / c - margin) / sigma). `sigma` is a scalar or an (F, V) array (per face and
+    camera, see `carve_shell_model_ml`: depth noise plus the pixel-sampling spread). Cameras vote independently and the voxel
+    is removed at `min_votes` votes, so P_keep(x) = P(votes < min_votes) (Poisson-binomial). The net offset is
+    t = integral of (P_keep(x) - [x < 0]) dx: the margin shell outside (about margin x the min_votes-th smallest cosine in the
+    noise-free limit) minus the noise erosion inside. Patches seen by fewer than min_votes cameras are not carved at all (a
+    hidden-volume term, not a shell): nan. Noise is taken white and independent per view (real LiDAR noise is spatially
+    correlated)."""
+    from scipy.special import ndtr
+    F, V = cosines.shape
+    seen = cosines > 1e-3
+    c = np.where(seen, cosines, 1.0)
+    sig = np.broadcast_to(np.maximum(sigma, 1e-5), (F, V))
+    X = margin + 6 * float(sig[seen].max()) if seen.any() else margin
+    x = np.linspace(-X, X, n_x)
+    dp = np.zeros((F, min_votes, n_x))
+    dp[:, 0] = 1.0
+    for i in range(V):
+        p = ndtr((x[None, :] / c[:, i:i + 1] - margin) / sig[:, i:i + 1]) * seen[:, i:i + 1]
+        dp[:, 1:] = dp[:, 1:] * (1 - p[:, None]) + dp[:, :-1] * p[:, None]
+        dp[:, 0] *= (1 - p)
+    y = dp.sum(1) - (x < 0)[None, :]
+    t = ((y[:, 1:] + y[:, :-1]) * np.diff(x)[None, :]).sum(1) / 2          # trapezoid (np.trapz is gone in numpy 2)
+    t[seen.sum(1) < min_votes] = np.nan
+    return t
+
+
+def carve_shell_model_ml(carved_ml: float, iface: dict, views, sigma: float | None, margin_m: float, min_votes: int,
+                         scale: float = 1.0, pixel_spread: bool = True) -> float:
+    """Carved volume minus scale x (the carve boundary area x its expected margin-shell offset): the continuous replacement
+    for the constant shell + hard margin switch. `iface` is `carve_item_volume(..., interface=True)[1]["interface"]`; the offset per
+    face is `hull_shell_offset` for the cameras that see that face (poses from `views`). `pixel_spread`: the depth image is looked up at the
+    voxel's pixel centre, so on a surface seen at angle theta the depth is off by up to half a pixel x tan(theta) (uniform: variance
+    (rho tan theta)^2 / 12, rho = pixel size at the face); added to sigma^2 per camera. Never below half the carved volume; identity
+    without a boundary or a noise estimate."""
+    if carved_ml <= 0 or not iface or iface["n_faces"] == 0 or sigma is None or scale == 0:
+        return float(carved_ml)
+    cams = np.array([T[:3, 3] for _, T, _ in views])
+    d = cams[None, :, :] - iface["pos"][:, None, :]
+    dist = np.maximum(np.linalg.norm(d, axis=2), 1e-9)
+    cos = np.einsum("fvk,fk->fv", d, iface["nrm"]) / dist
+    sig = np.full(cos.shape, sigma)
+    if pixel_spread:
+        f = np.array([K[0, 0] for K, _, _ in views])
+        cc = np.clip(cos, 0.15, 1.0)
+        sig = np.sqrt(sigma ** 2 + (dist / f[None, :]) ** 2 * (1 - cc ** 2) / cc ** 2 / 12)
+    t = hull_shell_offset(cos, sig, margin_m, min_votes)
+    ok = np.isfinite(t)
+    if not ok.any():
+        return float(carved_ml)
+    t_bar = float(np.average(t[ok], weights=iface["w"][ok]))
+    return float(max(carved_ml - scale * t_bar * iface["area_m2"] * M3_TO_CM3, CARVE_SHELL_MIN_FRAC * carved_ml))
 
 
 def carved_mass_volume(carved_ml: float, kind: str) -> float:
@@ -659,11 +878,16 @@ CARVE_SHELL_MAX_MARGIN_MM = 4.5
 CARVE_SHELL_MIN_FRAC = 0.5
 
 
-def carve_shell_corrected_ml(carved_ml: float, margin_mm: float, shell_mm: float | None = None) -> float:
+def carve_shell_corrected_ml(carved_ml: float, margin_mm: float, shell_mm: float | None = None, taper_mm: float = 0.0) -> float:
     """Carved volume minus shell_mm x the surface area of the equal-volume sphere (mL); identity when margin_mm is above
-    CARVE_SHELL_MAX_MARGIN_MM. Never below half the carved volume."""
+    CARVE_SHELL_MAX_MARGIN_MM. Never below half the carved volume. `taper_mm` (opt-in, default 0 = the hard switch): the shell weight falls
+    linearly from 1 to 0 over CARVE_SHELL_MAX_MARGIN_MM +- taper_mm instead of dropping from 1 to 0 at the limit."""
     shell_mm = CARVE_SHELL_MM if shell_mm is None else shell_mm
-    if carved_ml <= 0 or shell_mm == 0 or margin_mm > CARVE_SHELL_MAX_MARGIN_MM:
+    if taper_mm > 0:
+        shell_mm *= min(1.0, max(0.0, (CARVE_SHELL_MAX_MARGIN_MM + taper_mm - margin_mm) / (2 * taper_mm)))
+    elif margin_mm > CARVE_SHELL_MAX_MARGIN_MM:
+        return float(carved_ml)
+    if carved_ml <= 0 or shell_mm == 0:
         return float(carved_ml)
     area = (36 * np.pi * (carved_ml * 1e-6) ** 2) ** (1 / 3)
     return float(max(carved_ml - shell_mm * 1e-3 * area * M3_TO_CM3, CARVE_SHELL_MIN_FRAC * carved_ml))

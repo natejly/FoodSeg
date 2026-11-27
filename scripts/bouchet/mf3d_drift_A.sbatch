@@ -14,6 +14,6 @@ PROJ=/nfs/roberts/project/cpsc4900/cpsc4900_njl36; CODE=$PROJ/pipeline_drift/pip
 R=$PROJ/results/metafood3d/e2e/runs/drift_v1
 module load miniconda; source activate $PROJ/envs/thesis
 cd $CODE; export OMP_NUM_THREADS=2 MKL_NUM_THREADS=2 PYTHONPATH=$CODE
-python -u -m eval.mf3d_e2e_run $PROJ/data/metafood3d/e2e_scans_drift/${COND:?} $R/raw/${TAG:?}/$COND/${VOL:?} A --volume $VOL --variants orbit \
+python -u -m eval.mf3d_e2e_run $PROJ/data/metafood3d/e2e_scans_drift/${COND:?} $R/raw/${TAG:?}/$COND/${VOL:?} A --no-pose-refine --no-support-local --dish-surface off --fuse-stride 2 --fuse-min-conf 2 --volume $VOL --variants orbit \
   --view-root $PROJ/data/metafood3d/e2e_scans_drift_views/$TAG/$COND/$VOL --poses ${POSES:-arkit} \
   --shard ${SLURM_ARRAY_TASK_ID:-0} --nshards ${NSHARDS:-1} "$@"

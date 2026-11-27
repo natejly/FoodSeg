@@ -1,0 +1,92 @@
+{
+ "scan": "s000251",
+ "mass_rule": "envelope",
+ "frames": 24,
+ "support": {
+  "container": "bowl",
+  "icp_fitness": 0.6365939059822693,
+  "icp_rmse_mm": 2.26415562477243,
+  "covered_fraction": 0.2687833333333333,
+  "container_fit_ok": true,
+  "pose_correct": {
+   "mode": "off"
+  },
+  "plane": {
+   "robust": true,
+   "gravity_fallback": false,
+   "tilt_deg": 0.12485519416161328,
+   "n_inliers": 23896
+  },
+  "lift": {
+   "weighting": "cos",
+   "merged_ids": {},
+   "frames": 24,
+   "agree_fraction": 0.9740790165392859
+  },
+  "merge": {
+   "merged": {},
+   "items": 1
+  }
+ },
+ "plane_normal": [
+  0.0010260811865201315,
+  0.9999976256879514,
+  0.0019224400793710734
+ ],
+ "container_fit_ok": true,
+ "dropped_items": [],
+ "items": [
+  {
+   "id": 1,
+   "name": "chili",
+   "mask_score": 1.0,
+   "label_margin": 0.97675621509552,
+   "agree_fraction": 0.9882863695937091,
+   "n_points": 18457,
+   "crop": "label",
+   "crop_faces": 48265,
+   "crop_label_faces": 48265,
+   "kind": "liquid",
+   "kind_source": "table:synonym",
+   "volume_envelope_ml": 71.89777918925614,
+   "volume_ml": 63.404409811004044,
+   "envelope_ratio": 1.0,
+   "volume_solid_est_ml": 71.89777918925614,
+   "footprint_cm2": 138.00000000000003,
+   "height_mm": 16.95754048682284,
+   "height_max_mm": 23.51442377037556,
+   "mass_g": 73.263836993852,
+   "mass_rule": "envelope_bulk",
+   "density_used_g_ml": 1.019,
+   "density_kind": "bulk",
+   "density_source": "USDA FoodData Central SR Legacy (2018-04 CSV, food_portion.csv) https://fdc.nal.usda.gov/ [estimate]",
+   "density_conf": 0.9,
+   "mass_confidence": 0.9,
+   "density_g_per_ml": 1.019,
+   "kcal": 71.06592188403643,
+   "protein_g": 5.905065261704471,
+   "carb_g": 5.289649030956114,
+   "fat_g": 3.084407537441169,
+   "nutrition_source": "offline FNDDS 2019-2020 27111400 - Chili con carne, NS as to beans",
+   "nutrition_per_100g": {
+    "kcal": 97.0,
+    "protein_g": 8.06,
+    "carb_g": 7.22,
+    "fat_g": 4.21
+   }
+  }
+ ],
+ "totals": {
+  "volume_ml": 63.404409811004044,
+  "volume_envelope_ml": 71.89777918925614,
+  "volume_solid_est_ml": 71.89777918925614,
+  "mass_g": 73.263836993852,
+  "kcal": 71.06592188403643,
+  "protein_g": 5.905065261704471,
+  "carb_g": 5.289649030956114,
+  "fat_g": 3.084407537441169
+ },
+ "prompt_names": [],
+ "status": "ok",
+ "relaxed_sam": false
+}

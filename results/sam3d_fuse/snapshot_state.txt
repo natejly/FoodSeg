@@ -1,0 +1,59 @@
+5923e655fbae968befadd890ffd682b2ddc24ca1
+ M pipeline/amodal/mf3d_run.sbatch
+ M pipeline/eval/lift_touch_eval.py
+ M pipeline/eval/mask_evidence_real.py
+ M pipeline/eval/mf3d_e2e_run.py
+ M pipeline/eval/mf3d_labels_resim.py
+ M pipeline/eval/mf3d_to_scan.py
+ M pipeline/eval/real_defaults_analytic.py
+ M pipeline/eval/real_defaults_synth.py
+ M pipeline/eval/synthstack_sam.py
+ M pipeline/foodscan/mask_evidence.py
+ M pipeline/foodscan/run_meal.py
+ M pipeline/foodscan/volume.py
+ M pipeline/tests/test_carve_fixes.py
+ M pipeline/tests/test_mask_evidence.py
+ M pipeline/tests/test_mass_step.py
+ M scripts/bouchet/drift_correct_mf3d.sbatch
+ M scripts/bouchet/drift_feature_mf3d.sbatch
+ M scripts/bouchet/lift_regress_mf3d.sbatch
+ M scripts/bouchet/lift_regress_real.sbatch
+ M scripts/bouchet/mf3d_adaptive_e2e.sbatch
+ M scripts/bouchet/mf3d_drift_A.sbatch
+ M scripts/bouchet/mf3d_e2e_A.sbatch
+ M scripts/bouchet/mf3d_e2e_B.sbatch
+ M scripts/bouchet/mf3d_e2e_Bonly.sbatch
+ M scripts/bouchet/mf3d_geom_A.sbatch
+ M scripts/bouchet/mf3d_integrated_B.sbatch
+ M scripts/bouchet/mf3d_integrated_cpu.sbatch
+ M scripts/bouchet/mf3d_integrated_real.sbatch
+ M scripts/bouchet/mf3d_labels_B.sbatch
+ M scripts/bouchet/mf3d_labels_real.sbatch
+ M scripts/bouchet/mf3d_naming_B.sbatch
+ M scripts/bouchet/mf3d_robust.sbatch
+ M scripts/bouchet/mf3d_robust_B.sbatch
+ M scripts/bouchet/naming_v2_checks.sbatch
+ M scripts/bouchet/nv3d_e2e.sbatch
+ M scripts/bouchet/pose_refine2_vol.sbatch
+ M scripts/bouchet/pose_refine_mf3d.sbatch
+ M scripts/bouchet/pose_refine_vol.sbatch
+ M scripts/bouchet/posecorr.sbatch
+ M scripts/bouchet/real_defaults_run.sbatch
+ M scripts/bouchet/resume_default_run.sbatch
+ M scripts/bouchet/sam3d_mf3d.sbatch
+?? pipeline/eval/final_analytic.py
+?? pipeline/eval/final_stats.py
+?? pipeline/eval/final_synth_run.py
+?? pipeline/eval/synthlearn_extract.py
+?? pipeline/foodscan/dish_surface.py
+?? pipeline/foodscan/run_meal.py.orig
+?? pipeline/synth_learn/
+?? pipeline/tests/test_final_stats.py
+?? pipeline/tests/test_view_policy_dish.py
+?? results/error_budget/synth_learn/
+?? scripts/bouchet/final_analytic.sbatch
+?? scripts/bouchet/final_run.sbatch
+?? scripts/bouchet/final_submit.sh
+?? scripts/bouchet/final_synth.sbatch
+?? scripts/bouchet/synthlearn_extract.sbatch
+?? scripts/bouchet/synthlearn_gen.sbatch

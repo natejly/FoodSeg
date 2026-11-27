@@ -14,4 +14,4 @@ P=/nfs/roberts/project/cpsc4900/cpsc4900_njl36; CODE=$P/amodal_code/mf3d_repo/pi
 SC=$P/data/metafood3d/e2e_scans
 module load miniconda; source activate $P/envs/thesis
 cd $CODE; export OMP_NUM_THREADS=4 MKL_NUM_THREADS=4 PYTHONPATH=$CODE
-python -u -m eval.mf3d_e2e_run $SC $O/raw A --volume auto --view-root $O/views --variants orbit --shard ${SLURM_ARRAY_TASK_ID:-0} --nshards ${NSH:-1}
+python -u -m eval.mf3d_e2e_run $SC $O/raw A --no-pose-refine --no-support-local --dish-surface off --fuse-stride 2 --fuse-min-conf 2 --volume auto --view-root $O/views --variants orbit --shard ${SLURM_ARRAY_TASK_ID:-0} --nshards ${NSH:-1}

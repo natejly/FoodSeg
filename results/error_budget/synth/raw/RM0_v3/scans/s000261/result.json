@@ -1,0 +1,97 @@
+{
+ "scan": "s000261",
+ "mass_rule": "envelope",
+ "frames": 24,
+ "support": {
+  "container": "plane",
+  "pose_correct": {
+   "mode": "off"
+  },
+  "plane": {
+   "robust": true,
+   "gravity_fallback": false,
+   "tilt_deg": 0.8487058638814612,
+   "n_inliers": 106116
+  },
+  "carve": {
+   "mode": "auto",
+   "used": true,
+   "why": "12 views, azimuth gap 43 deg, sigma 3.7 mm",
+   "sigma_mm": 3.715617687217929,
+   "margin_mm": 3.715617687217929
+  },
+  "lift": {
+   "weighting": "cos",
+   "merged_ids": {},
+   "frames": 24,
+   "agree_fraction": 0.9989439263038693
+  },
+  "merge": {
+   "merged": {},
+   "items": 1
+  }
+ },
+ "plane_normal": [
+  0.014574719667938238,
+  0.9998902937919291,
+  0.002641576667532483
+ ],
+ "container_fit_ok": null,
+ "dropped_items": [],
+ "items": [
+  {
+   "id": 1,
+   "name": "white rice",
+   "mask_score": 1.0,
+   "label_margin": 0.9930561780929565,
+   "agree_fraction": 0.9977557755775578,
+   "n_points": 15150,
+   "crop": "label",
+   "crop_faces": 28503,
+   "crop_label_faces": 28503,
+   "kind": "pile",
+   "kind_source": "table:fuzzy",
+   "volume_envelope_ml": 565.9588693893347,
+   "volume_ml": 594.1402043670083,
+   "envelope_ratio": 1.18,
+   "volume_solid_est_ml": 503.50864776865114,
+   "footprint_cm2": 182.96,
+   "height_mm": 49.233063978742635,
+   "height_max_mm": 51.81010637320937,
+   "volume_carved_ml": 594.1402043670083,
+   "mass_volume_ml": 594.1402043670083,
+   "mass_g": 396.8856565171616,
+   "mass_rule": "envelope_bulk",
+   "density_used_g_ml": 0.668,
+   "density_kind": "bulk",
+   "density_source": "USDA FoodData Central SR Legacy (2018-04 CSV, food_portion.csv) https://fdc.nal.usda.gov/",
+   "density_conf": 0.68,
+   "mass_confidence": 0.68,
+   "density_g_per_ml": 0.668,
+   "kcal": 515.9513534723101,
+   "protein_g": 10.676224160311646,
+   "carb_g": 111.80268944088442,
+   "fat_g": 1.1112798382480527,
+   "nutrition_source": "local:nutrition_local.csv - USDA FDC SR Legacy Rice white long-grain cooked",
+   "nutrition_per_100g": {
+    "kcal": 130.0,
+    "protein_g": 2.69,
+    "carb_g": 28.17,
+    "fat_g": 0.28
+   }
+  }
+ ],
+ "totals": {
+  "volume_ml": 594.1402043670083,
+  "volume_envelope_ml": 565.9588693893347,
+  "volume_solid_est_ml": 503.50864776865114,
+  "mass_g": 396.8856565171616,
+  "kcal": 515.9513534723101,
+  "protein_g": 10.676224160311646,
+  "carb_g": 111.80268944088442,
+  "fat_g": 1.1112798382480527
+ },
+ "prompt_names": [],
+ "status": "ok",
+ "relaxed_sam": false
+}

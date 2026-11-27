@@ -16,7 +16,7 @@ module load miniconda; source activate $PROJ/envs/thesis
 cd $CODE; export OMP_NUM_THREADS=2 MKL_NUM_THREADS=2 PYTHONPATH=$CODE
 S="--shard ${SLURM_ARRAY_TASK_ID:-0} --nshards ${NSHARDS:-1}"
 case ${CFG:?} in
-  Aplane) python -u -m eval.mf3d_e2e_run $SCANS $R/plane/raw A --volume plane --view-root $VIEWS/Aplane $S "$@";;
-  Aauto)  python -u -m eval.mf3d_e2e_run $SCANS $R/auto/raw A --volume auto --view-root $VIEWS/Aauto $S "$@";;
-  Bauto)  python -u -m eval.mf3d_e2e_run $SCANS $R/auto/raw B --volume auto --view-root $VIEWS/Bauto --reuse-masks $VIEWS/Bplane --names-from $R/plane/raw $S "$@";;
+  Aplane) python -u -m eval.mf3d_e2e_run $SCANS $R/plane/raw A --no-pose-refine --no-support-local --dish-surface off --fuse-stride 2 --fuse-min-conf 2 --volume plane --view-root $VIEWS/Aplane $S "$@";;
+  Aauto)  python -u -m eval.mf3d_e2e_run $SCANS $R/auto/raw A --no-pose-refine --no-support-local --dish-surface off --fuse-stride 2 --fuse-min-conf 2 --volume auto --view-root $VIEWS/Aauto $S "$@";;
+  Bauto)  python -u -m eval.mf3d_e2e_run $SCANS $R/auto/raw B --no-pose-refine --no-support-local --dish-surface off --fuse-stride 2 --fuse-min-conf 2 --volume auto --view-root $VIEWS/Bauto --reuse-masks $VIEWS/Bplane --names-from $R/plane/raw $S "$@";;
 esac

@@ -1,0 +1,39 @@
+{
+ "category": "lobster",
+ "food_type": "lobster",
+ "key": "id-98-lobster-75g",
+ "inst": "id-98-lobster-75g",
+ "bowl": false,
+ "source_path": "/nfs/roberts/project/cpsc4900/cpsc4900_njl36/datasets/nv3d/nutritionverse-3d-dataset/id-98-lobster-75g/poly.obj",
+ "textured": true,
+ "density_g_ml": 0.8,
+ "kcal": 66.75,
+ "watertight": true,
+ "mesh_vol": 93.75000018393838,
+ "truth_src": "mesh",
+ "vol_gt": 93.75000018393838,
+ "ref_vol": 93.75,
+ "voxfill_vol": null,
+ "mass_g": 75.0,
+ "gt_fill": 0.1666844370723378,
+ "extent_cm": [
+  7.3,
+  13.7,
+  5.6
+ ],
+ "extent_cm_asset": [
+  7.3,
+  5.6,
+  13.7
+ ],
+ "scan": {
+  "source": "id-98-lobster-75g",
+  "dist_m": 0.35,
+  "n_orbit": 24,
+  "depth_noise_m": 0.002,
+  "rgb_width": 960,
+  "pose_noise_mm": 0.0,
+  "pose_noise_deg": 0.0,
+  "up_axis": "y"
+ }
+}

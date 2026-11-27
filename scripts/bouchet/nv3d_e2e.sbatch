@@ -22,6 +22,6 @@ case $1 in
 render)   python -u -m eval.mf3d_to_scan --nv3d-assets $AS --out $ROOT/scans --shard $SH --nshards $NS ;;
 render_d) python -u -m eval.mf3d_to_scan --nv3d-assets $AS --out $ROOT/scans_d --depth-noise 0.0028 --shard $SH --nshards $NS ;;
 drift)    python -u -m eval.nv3d_drift $ROOT/scans_d $ROOT/scans_dd ;;
-A)        python -u -m eval.mf3d_e2e_run ${SC:-$ROOT/scans} $ROOT/runs/$NAME A --view-root $ROOT/views/$NAME --shard $SH --nshards $NS \
+A)        python -u -m eval.mf3d_e2e_run ${SC:-$ROOT/scans} $ROOT/runs/$NAME A --no-pose-refine --no-support-local --dish-surface off --fuse-stride 2 --fuse-min-conf 2 --view-root $ROOT/views/$NAME --shard $SH --nshards $NS \
             --variants ${VARIANTS:-orbit,top1} $EXTRA ;;
 esac

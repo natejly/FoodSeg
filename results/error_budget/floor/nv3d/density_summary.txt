@@ -1,0 +1,15 @@
+density hit: Counter({'substr': 52, 'default': 51, 'exact': 2})
+rho_synth percentiles 0/10/50/90/100 [0.45 0.8  0.8  1.1  1.1 ]
+bulk: pipeline/synth median 0.814, median |dev| 28.6%, p90 45.9%, sd(log) 40.3%
+material: pipeline/synth median 1.312, median |dev| 31.2%, p90 50.0%, sd(log) 25.5%
+exact 2 median |material/synth-1| % 53.3 bulk 16.0
+substr 52 median |material/synth-1| % 0.0 bulk 19.0
+default 51 median |material/synth-1| % 31.2 bulk 32.4
+closed meshes n=99  median APE 4.39 signed -3.26
+  vol 1-28 mL n=35 med APE 5.50 signed -5.35
+  vol 28-65 mL n=34 med APE 2.70 signed -2.61
+  vol 65-869 mL n=33 med APE 4.88 signed -2.24
+  signed % per decade of volume: 9.67
+rho_synth/rho_material quantiles 5/25/50/75/95 [0.629 0.755 0.762 1.    1.048]
+if every mesh were resized to mass/rho_material: |smoothed bias shift| median 0.72 pts p90 3.71; median APE 4.39 -> 4.82
+linear size change implied by rho_synth->rho_material: median 8.7% p90 12.6%

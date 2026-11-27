@@ -1,0 +1,92 @@
+{
+ "scan": "s001022",
+ "mass_rule": "envelope",
+ "frames": 24,
+ "support": {
+  "container": "plate",
+  "icp_fitness": 0.8892024234376297,
+  "icp_rmse_mm": 2.2322754965883895,
+  "covered_fraction": 0.4950333333333333,
+  "container_fit_ok": true,
+  "pose_correct": {
+   "mode": "off"
+  },
+  "plane": {
+   "robust": true,
+   "gravity_fallback": false,
+   "tilt_deg": 0.7073728726905065,
+   "n_inliers": 66099
+  },
+  "lift": {
+   "weighting": "cos",
+   "merged_ids": {},
+   "frames": 24,
+   "agree_fraction": 0.9939639632901262
+  },
+  "merge": {
+   "merged": {},
+   "items": 1
+  }
+ },
+ "plane_normal": [
+  0.011223842839460365,
+  0.9999237892869778,
+  -0.00514207836257135
+ ],
+ "container_fit_ok": true,
+ "dropped_items": [],
+ "items": [
+  {
+   "id": 1,
+   "name": "white rice",
+   "mask_score": 1.0,
+   "label_margin": 0.9794914126396179,
+   "agree_fraction": 0.9915467214987435,
+   "n_points": 17450,
+   "crop": "label",
+   "crop_faces": 33938,
+   "crop_label_faces": 33938,
+   "kind": "pile",
+   "kind_source": "table:fuzzy",
+   "volume_envelope_ml": 391.8755199558763,
+   "volume_ml": 353.6113151886131,
+   "envelope_ratio": 1.18,
+   "volume_solid_est_ml": 332.0978982676918,
+   "footprint_cm2": 153.6,
+   "height_mm": 40.01285816042406,
+   "height_max_mm": 46.515135899763635,
+   "mass_g": 261.7728473305254,
+   "mass_rule": "envelope_bulk",
+   "density_used_g_ml": 0.668,
+   "density_kind": "bulk",
+   "density_source": "USDA FoodData Central SR Legacy (2018-04 CSV, food_portion.csv) https://fdc.nal.usda.gov/",
+   "density_conf": 0.68,
+   "mass_confidence": 0.68,
+   "density_g_per_ml": 0.668,
+   "kcal": 340.30470152968303,
+   "protein_g": 7.041689593191133,
+   "carb_g": 73.74141109300902,
+   "fat_g": 0.7329639725254712,
+   "nutrition_source": "local:nutrition_local.csv - USDA FDC SR Legacy Rice white long-grain cooked",
+   "nutrition_per_100g": {
+    "kcal": 130.0,
+    "protein_g": 2.69,
+    "carb_g": 28.17,
+    "fat_g": 0.28
+   }
+  }
+ ],
+ "totals": {
+  "volume_ml": 353.6113151886131,
+  "volume_envelope_ml": 391.8755199558763,
+  "volume_solid_est_ml": 332.0978982676918,
+  "mass_g": 261.7728473305254,
+  "kcal": 340.30470152968303,
+  "protein_g": 7.041689593191133,
+  "carb_g": 73.74141109300902,
+  "fat_g": 0.7329639725254712
+ },
+ "prompt_names": [],
+ "status": "ok",
+ "relaxed_sam": false
+}

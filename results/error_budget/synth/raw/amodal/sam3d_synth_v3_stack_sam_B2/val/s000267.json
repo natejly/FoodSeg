@@ -1,0 +1,1 @@
+[{"scene": "s000267", "split": "val", "id": 1, "name": "baked beans", "gt_ml": 132.12434248796148, "off_container": false, "used": true, "res_auto_ml": 141.336, "env_ml": 135.33525323337415, "n_vis": 2947, "n_S": 0, "n_hull": 3401, "sf": 0.0, "base": 141.336, "p10": 141.336, "A": 141.336, "B": 141.336, "n_sam_cells": 0}]

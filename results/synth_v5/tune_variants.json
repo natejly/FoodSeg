@@ -1,0 +1,100 @@
+{
+ "v1": {
+  "profile": "iphone_v1"
+ },
+ "e10": {
+  "profile": "iphone_v2",
+  "lidar": {
+   "edge_sigma_px": 1.0
+  }
+ },
+ "e07": {
+  "profile": "iphone_v2",
+  "lidar": {
+   "edge_sigma_px": 0.7
+  }
+ },
+ "e07s": {
+  "profile": "iphone_v2",
+  "lidar": {
+   "edge_sigma_px": 0.7,
+   "edge_shift_px": 0.0,
+   "edge_jump_m": 0.01
+  }
+ },
+ "d03": {
+  "profile": "iphone_v2",
+  "lidar": {
+   "drop_mult": 0.3
+  }
+ },
+ "d06": {
+  "profile": "iphone_v2",
+  "lidar": {
+   "drop_mult": 0.6
+  }
+ },
+ "r15": {
+  "profile": "iphone_v2",
+  "pose": {
+   "rot_step_deg": 0.15
+  }
+ },
+ "r25": {
+  "profile": "iphone_v2",
+  "pose": {
+   "rot_step_deg": 0.25
+  }
+ },
+ "r35": {
+  "profile": "iphone_v2",
+  "pose": {
+   "rot_step_deg": 0.35
+  }
+ },
+ "e12": {
+  "profile": "iphone_v2",
+  "lidar": {
+   "edge_sigma_px": 1.2
+  }
+ },
+ "e085": {
+  "profile": "iphone_v2",
+  "lidar": {
+   "edge_sigma_px": 0.85
+  }
+ },
+ "c1": {
+  "profile": "iphone_v2",
+  "lidar": {
+   "min_range_m": 0.12
+  }
+ },
+ "c2": {
+  "profile": "iphone_v2",
+  "lidar": {
+   "min_range_m": 0.12,
+   "p_drop_dark": 0.1,
+   "p_drop_spec": 0.1
+  }
+ },
+ "r50": {
+  "profile": "iphone_v2",
+  "pose": {
+   "rot_step_deg": 0.5
+  }
+ },
+ "r70": {
+  "profile": "iphone_v2",
+  "pose": {
+   "rot_step_deg": 0.7
+  }
+ },
+ "v2final": {
+  "profile": "iphone_v2"
+ },
+ "v2seed7": {
+  "profile": "iphone_v2",
+  "seed": 7
+ }
+}

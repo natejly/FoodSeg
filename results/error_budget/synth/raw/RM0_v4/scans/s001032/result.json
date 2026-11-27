@@ -1,0 +1,97 @@
+{
+ "scan": "s001032",
+ "mass_rule": "envelope",
+ "frames": 24,
+ "support": {
+  "container": "plane",
+  "pose_correct": {
+   "mode": "off"
+  },
+  "plane": {
+   "robust": true,
+   "gravity_fallback": false,
+   "tilt_deg": 0.28728932336683644,
+   "n_inliers": 44891
+  },
+  "carve": {
+   "mode": "auto",
+   "used": true,
+   "why": "12 views, azimuth gap 43 deg, sigma 3.6 mm",
+   "sigma_mm": 3.57795853715395,
+   "margin_mm": 3.57795853715395
+  },
+  "lift": {
+   "weighting": "cos",
+   "merged_ids": {},
+   "frames": 24,
+   "agree_fraction": 0.9973352357372165
+  },
+  "merge": {
+   "merged": {},
+   "items": 1
+  }
+ },
+ "plane_normal": [
+  -0.002192268782524358,
+  0.9999874292033099,
+  -0.004509478122857658
+ ],
+ "container_fit_ok": null,
+ "dropped_items": [],
+ "items": [
+  {
+   "id": 1,
+   "name": "chili",
+   "mask_score": 1.0,
+   "label_margin": 0.9879729151725769,
+   "agree_fraction": 0.9978448275862069,
+   "n_points": 16704,
+   "crop": "label",
+   "crop_faces": 35466,
+   "crop_label_faces": 35466,
+   "kind": "liquid",
+   "kind_source": "table:synonym",
+   "volume_envelope_ml": 911.0235440865815,
+   "volume_ml": 851.7570462516878,
+   "envelope_ratio": 1.0,
+   "volume_solid_est_ml": 851.7570462516878,
+   "footprint_cm2": 236.04,
+   "height_mm": 44.9479837009037,
+   "height_max_mm": 47.53742104499037,
+   "volume_carved_ml": 851.7570462516878,
+   "mass_volume_ml": 851.7570462516878,
+   "mass_g": 867.9404301304698,
+   "mass_rule": "envelope_bulk",
+   "density_used_g_ml": 1.019,
+   "density_kind": "bulk",
+   "density_source": "USDA FoodData Central SR Legacy (2018-04 CSV, food_portion.csv) https://fdc.nal.usda.gov/ [estimate]",
+   "density_conf": 0.9,
+   "mass_confidence": 0.9,
+   "density_g_per_ml": 1.019,
+   "kcal": 841.9022172265558,
+   "protein_g": 69.95599866851587,
+   "carb_g": 62.66529905541992,
+   "fat_g": 36.54029210849278,
+   "nutrition_source": "offline FNDDS 2019-2020 27111400 - Chili con carne, NS as to beans",
+   "nutrition_per_100g": {
+    "kcal": 97.0,
+    "protein_g": 8.06,
+    "carb_g": 7.22,
+    "fat_g": 4.21
+   }
+  }
+ ],
+ "totals": {
+  "volume_ml": 851.7570462516878,
+  "volume_envelope_ml": 911.0235440865815,
+  "volume_solid_est_ml": 851.7570462516878,
+  "mass_g": 867.9404301304698,
+  "kcal": 841.9022172265558,
+  "protein_g": 69.95599866851587,
+  "carb_g": 62.66529905541992,
+  "fat_g": 36.54029210849278
+ },
+ "prompt_names": [],
+ "status": "ok",
+ "relaxed_sam": false
+}

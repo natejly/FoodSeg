@@ -1,0 +1,39 @@
+{
+ "category": "costco california sushi roll",
+ "food_type": "costco-california-sushi-roll-3",
+ "key": "id-43-costco-california-sushi-roll-3-28g",
+ "inst": "id-43-costco-california-sushi-roll-3-28g",
+ "bowl": false,
+ "source_path": "/nfs/roberts/project/cpsc4900/cpsc4900_njl36/datasets/nv3d/nutritionverse-3d-dataset/id-43-costco-california-sushi-roll-3-28g/poly.obj",
+ "textured": true,
+ "density_g_ml": 1.1,
+ "kcal": 44.8,
+ "watertight": true,
+ "mesh_vol": 25.454545477268518,
+ "truth_src": "mesh",
+ "vol_gt": 25.454545477268518,
+ "ref_vol": 25.454545454545453,
+ "voxfill_vol": null,
+ "mass_g": 28.0,
+ "gt_fill": 0.5884522544137294,
+ "extent_cm": [
+  4.0,
+  4.1,
+  2.4
+ ],
+ "extent_cm_asset": [
+  4.0,
+  2.4,
+  4.1
+ ],
+ "scan": {
+  "source": "id-43-costco-california-sushi-roll-3-28g",
+  "dist_m": 0.35,
+  "n_orbit": 24,
+  "depth_noise_m": 0.002,
+  "rgb_width": 960,
+  "pose_noise_mm": 0.0,
+  "pose_noise_deg": 0.0,
+  "up_axis": "y"
+ }
+}

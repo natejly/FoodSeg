@@ -1,0 +1,8 @@
+default_gt 33174560
+adapt_gt 33174561
+shrink_gt 33174562
+rml_default_gt 33174563
+default_sam 33174564
+adapt_sam 33174565
+shrink_sam 33174566
+rml_default_sam 33174567

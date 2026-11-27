@@ -1,0 +1,92 @@
+{
+ "scan": "s000261",
+ "mass_rule": "envelope",
+ "frames": 24,
+ "support": {
+  "container": "plate",
+  "icp_fitness": 0.7488527325823947,
+  "icp_rmse_mm": 1.734808145899299,
+  "covered_fraction": 0.5557666666666666,
+  "container_fit_ok": true,
+  "pose_correct": {
+   "mode": "off"
+  },
+  "plane": {
+   "robust": true,
+   "gravity_fallback": false,
+   "tilt_deg": 0.8494941237033243,
+   "n_inliers": 106128
+  },
+  "lift": {
+   "weighting": "cos",
+   "merged_ids": {},
+   "frames": 24,
+   "agree_fraction": 0.9989439263038693
+  },
+  "merge": {
+   "merged": {},
+   "items": 1
+  }
+ },
+ "plane_normal": [
+  0.01461299373280571,
+  0.9998900899154771,
+  0.002503697862068387
+ ],
+ "container_fit_ok": true,
+ "dropped_items": [],
+ "items": [
+  {
+   "id": 1,
+   "name": "white rice",
+   "mask_score": 1.0,
+   "label_margin": 0.9930561780929565,
+   "agree_fraction": 0.9977557755775578,
+   "n_points": 15140,
+   "crop": "label",
+   "crop_faces": 28503,
+   "crop_label_faces": 28503,
+   "kind": "pile",
+   "kind_source": "table:fuzzy",
+   "volume_envelope_ml": 515.7436587520875,
+   "volume_ml": 460.88036689715506,
+   "envelope_ratio": 1.18,
+   "volume_solid_est_ml": 437.07089724753183,
+   "footprint_cm2": 182.96,
+   "height_mm": 46.25620721766066,
+   "height_max_mm": 50.9621365066519,
+   "mass_g": 344.5167640463945,
+   "mass_rule": "envelope_bulk",
+   "density_used_g_ml": 0.668,
+   "density_kind": "bulk",
+   "density_source": "USDA FoodData Central SR Legacy (2018-04 CSV, food_portion.csv) https://fdc.nal.usda.gov/",
+   "density_conf": 0.68,
+   "mass_confidence": 0.68,
+   "density_g_per_ml": 0.668,
+   "kcal": 447.8717932603128,
+   "protein_g": 9.26750095284801,
+   "carb_g": 97.05037243186932,
+   "fat_g": 0.9646469393299046,
+   "nutrition_source": "local:nutrition_local.csv - USDA FDC SR Legacy Rice white long-grain cooked",
+   "nutrition_per_100g": {
+    "kcal": 130.0,
+    "protein_g": 2.69,
+    "carb_g": 28.17,
+    "fat_g": 0.28
+   }
+  }
+ ],
+ "totals": {
+  "volume_ml": 460.88036689715506,
+  "volume_envelope_ml": 515.7436587520875,
+  "volume_solid_est_ml": 437.07089724753183,
+  "mass_g": 344.5167640463945,
+  "kcal": 447.8717932603128,
+  "protein_g": 9.26750095284801,
+  "carb_g": 97.05037243186932,
+  "fat_g": 0.9646469393299046
+ },
+ "prompt_names": [],
+ "status": "ok",
+ "relaxed_sam": false
+}

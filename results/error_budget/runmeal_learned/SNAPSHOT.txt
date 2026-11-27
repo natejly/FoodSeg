@@ -1,0 +1,26 @@
+commit ae3401074514f9a099dc35984e8ddc05a50d4b5e branch resume-precrash; snapshot 2026-11-11T21:58:31-05:00 of worktree pipeline/ scripts/ data/density; dirty state:
+ M pipeline/amodal_scene/compose.py
+ M pipeline/amodal_scene/scene.py
+ M pipeline/amodal_scene/shapes.py
+ M pipeline/eval/amodalscene_ceiling.py
+ M pipeline/eval/final_synth_run.py
+ M pipeline/foodscan/labels.py
+ M pipeline/foodscan/partition.py
+ M pipeline/foodscan/run_meal.py
+ M scripts/bouchet/partition_synth.sbatch
+?? pipeline/amodal_scene/ablate.py
+?? pipeline/amodal_scene/tests/test_shifted.py
+?? pipeline/eval/amodalscene_budget.py
+?? pipeline/eval/amodalscene_budget_report.py
+?? pipeline/eval/amodalscene_pairs.py
+?? pipeline/eval/merge_real.py
+?? pipeline/eval/merge_report.py
+?? pipeline/tests/test_instance_merge.py
+?? scripts/bouchet/amodalscene_budget.sbatch
+?? scripts/bouchet/amodalscene_ladder.sbatch
+?? scripts/bouchet/amodalscene_py.sbatch
+?? scripts/bouchet/amodalscene_septrain.sbatch
+?? scripts/bouchet/noise_final_tables.sh
+?? scripts/bouchet/noise_tables.sbatch
+foodscan sha256:
+5afd3a98720a92e84ae23cf17f394e5c7260be03e4970bd81ddb87e5867ab3f3  -

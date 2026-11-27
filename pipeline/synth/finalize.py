@@ -76,14 +76,14 @@ def mark_visible(vis: np.ndarray, P: np.ndarray, c2w: np.ndarray, K: np.ndarray,
 
 def finalize(scene_dir: Path, raw_dir: Path, out: Path, seed: int = 0, keep_hr: bool = False,
              params: LidarParams | None = None, provenance: dict | None = None,
-             pose_noise: bool = True) -> dict:
+             pose_noise: bool = True, noise_profile: str = "legacy", overrides: dict | None = None) -> dict:
     """Write the scan to `<out>.tmp`, gt.json last, then rename to `out` (gt.json = complete marker)."""
     out = Path(out)
     tmp = out.with_name(out.name + ".tmp")
     if tmp.exists():
         shutil.rmtree(tmp)
     try:
-        gt = _finalize(scene_dir, raw_dir, tmp, seed, keep_hr, params, provenance, pose_noise)
+        gt = _finalize(scene_dir, raw_dir, tmp, seed, keep_hr, params, provenance, pose_noise, noise_profile, overrides)
         if out.exists():
             shutil.rmtree(out)
         os.replace(tmp, out)
@@ -94,7 +94,7 @@ def finalize(scene_dir: Path, raw_dir: Path, out: Path, seed: int = 0, keep_hr: 
 
 
 def _finalize(scene_dir: Path, raw_dir: Path, out: Path, seed: int, keep_hr: bool,
-              params: LidarParams | None, provenance: dict | None, pose_noise: bool) -> dict:
+              params: LidarParams | None, provenance: dict | None, pose_noise: bool, noise_profile: str = "legacy", overrides: dict | None = None) -> dict:
     spec = json.loads((scene_dir / "spec.json").read_text())
     rmeta = json.loads((raw_dir / "render_meta.json").read_text())
     W2A = np.array(spec["world_to_arkit"])
@@ -104,9 +104,13 @@ def _finalize(scene_dir: Path, raw_dir: Path, out: Path, seed: int, keep_hr: boo
     rng = np.random.default_rng([seed, int(spec["scene_id"].lstrip("s") or 0)])
 
     if params is None:                  # per-scan sensor: sigma0, bias field, dropout, translucency
-        params = LidarParams.sample(rng)
+        params = LidarParams.for_profile(noise_profile, rng)
     true_c2w = [np.array(c) for c in cam["c2w"]]
-    pn = PoseNoiseParams.sample(rng) if pose_noise else None
+    pn = PoseNoiseParams.sample(rng, noise_profile) if pose_noise else None
+    if overrides:                       # tuning only (eval.lidar_tune_v2): {"lidar": {...}, "pose": {...}} dataclass field overrides
+        from dataclasses import replace
+        params = replace(params, **overrides.get("lidar", {}))
+        pn = replace(pn, **overrides.get("pose", {})) if pn else pn
     # exported (ARKit-like drifting) poses; GT stays in the true frame
     c2w_exp = perturb_poses(true_c2w, np.random.default_rng([seed, int(spec["scene_id"].lstrip("s") or 0), 7]), pn) if pn else true_c2w
     transl = translucent_ids(spec["items"])
@@ -240,7 +244,7 @@ def _finalize(scene_dir: Path, raw_dir: Path, out: Path, seed: int, keep_hr: boo
                                 "point": W2A[:3, 3].tolist()},
           "world_to_arkit": W2A.tolist(), "items": items,
           "total_volume_ml": float(sum(it["volume_ml"] for it in items)),
-          "lidar_params": asdict(params), "pose_noise": asdict(pn) if pn else None, "render": {"spp": rmeta["spp"], "timing_s": rmeta["timing_s"]},
+          "lidar_params": params.record(), "pose_noise": asdict(pn) if pn else None, "render": {"spp": rmeta["spp"], "timing_s": rmeta["timing_s"]},
           "provenance": {"seed": seed, "n_views": len(frames), "views": len(cam["c2w"]),
                          "preset": spec.get("preset", "v0"), "git_commit": git_commit(),
                          "generator_version": GENERATOR_VERSION, **(provenance or {})}}
@@ -259,9 +263,10 @@ def main() -> None:
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--keep-hr", action="store_true")
     ap.add_argument("--no-pose-noise", action="store_true", help="export the true camera poses (debugging)")
+    ap.add_argument("--noise-profile", choices=["legacy", "iphone_v1", "iphone_v2"], default="legacy")
     args = ap.parse_args()
     gt = finalize(Path(args.scene_dir), Path(args.raw_dir), Path(args.out), args.seed, args.keep_hr,
-                  pose_noise=not args.no_pose_noise)
+                  pose_noise=not args.no_pose_noise, noise_profile=args.noise_profile)
     print(f"{gt['scene_id']}: {len(gt['items'])} items, {gt['total_volume_ml']:.1f} mL ->", args.out)
     for it in gt["items"]:
         flag = " OFF-CONTAINER" if it["off_container"] else ""

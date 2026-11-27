@@ -54,21 +54,29 @@ def voxel_volume(vox, mat, n=None, d=0.0, pad=3):
     return float(tot / 2 * vox.pitch[0] ** 3)
 
 
-def fill_voxels(m, divs=(160, 120, 100), pad=3, minres=10):
+def fill_voxels(m, divs=(64, 56, 48), fine=160, pad=3, minres=10):
     """Voxelise a SAM 3D mesh and fill it. trimesh's .fill() leaves the solid hollow when the voxel shell leaks (SAM 3D meshes on MF3D:
-    volume 3-6x too small in about half the views), so the shell is closed by 2 voxels first and the fill is done at three FINE
-    resolutions; the median volume wins (a leak at one resolution does not matter). Coarse divs (64) biased convex foods +5-8 %.
+    volume 3-6x too small in about half the views). The leaks are gaps of ~1.5-6 % of the object extent, so a fixed 2-voxel closing only
+    seals them at COARSE pitch: on MF3D meshes divs 160/120/100 stayed hollow (potato, brownie, pineapple 0.15-0.3 x hull; div <= 64 gives
+    0.8-0.93 x hull). So the fill is done at three coarse resolutions after a 2-voxel closing and the median volume wins (a leak at one
+    resolution does not matter). The +5-8 % bias of coarse fills was the dilation of the raw voxel count, which voxel_volume() removes; what is
+    left is lattice quantisation (up to ~1.5 % on a box). So when a `fine` (div 160) fill is within 5 % of the coarse median, it is returned
+    instead (a leak only ever loses volume, so a fine fill that agrees with the coarse one did not leak; sphere/box/cyl within 0.3 %).
     Pitch is also capped at min extent / `minres` so thin slabs keep >= 10 voxels across. Count volumes with voxel_volume(), not
-    mat.sum() (the raw fill is ~+2 % dilated). Returns (VoxelGrid, filled bool matrix padded by `pad`);
+    mat.sum() (the raw fill is ~+2-8 % dilated). Returns (VoxelGrid, filled bool matrix padded by `pad`);
     voxel (i, j, k) of the matrix is vox.indices_to_points([i - pad, j - pad, k - pad])."""
     from scipy import ndimage as ndi
-    out = []
-    for div in divs:
+    def one(div):
         vox = m.voxelized(min(float(m.extents.max()) / div, float(m.extents.min()) / minres), max_iter=30)
         mat = ndi.binary_fill_holes(ndi.binary_closing(np.pad(vox.matrix, pad), iterations=2))
-        out.append((voxel_volume(vox, mat, pad=pad), vox, mat))
-    out.sort(key=lambda t: t[0])
-    return out[len(out) // 2][1:]
+        return voxel_volume(vox, mat, pad=pad), vox, mat
+    out = sorted((one(div) for div in divs), key=lambda t: t[0])
+    coarse = out[len(out) // 2]
+    if fine:
+        f = one(fine)
+        if f[0] >= 0.95 * coarse[0]:
+            return f[1:]
+    return coarse[1:]
 
 
 def local_volume(V, F):

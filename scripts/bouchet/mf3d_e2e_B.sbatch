@@ -47,4 +47,4 @@ module load miniconda CUDA/12.8.0
 source activate $PROJ/envs/thesis
 cd $PROJ/pipeline
 export OMP_NUM_THREADS=2 MKL_NUM_THREADS=2 PYTHONPATH=$PROJ/pipeline
-python -u -m eval.mf3d_e2e_run $SCANS $RES B --shard $SH --nshards $NS "$@"
+python -u -m eval.mf3d_e2e_run $SCANS $RES B --no-pose-refine --no-support-local --dish-surface off --fuse-stride 2 --fuse-min-conf 2 --shard $SH --nshards $NS "$@"

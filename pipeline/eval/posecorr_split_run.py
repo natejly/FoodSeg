@@ -89,7 +89,7 @@ def orig_view(cl: Path, root: Path, rows, exp) -> Path:
     return v
 
 
-def run_scene(sd: Path, root: Path, on: bool) -> None:
+def run_scene(sd: Path, root: Path, on: bool, refine: dict | None = None) -> None:
     cl = root / "scans" / sd.name
     (cl / "masks").mkdir(parents=True, exist_ok=True)
     for sub in ("rgb", "depth", "conf", "smooth_depth", "gt"):
@@ -104,7 +104,17 @@ def run_scene(sd: Path, root: Path, on: bool) -> None:
     exp = [np.array(r["transform"]) for r in rows]
     gt = gt_poses(sd, rows)
     perr, pinfo = {"D": pose_err(exp, gt)}, {"mode": "off"}
-    if on:
+    if refine is not None:      # foodscan.pose_refine (texture-free, self-checked) instead of the feature correction
+        from foodscan.pose_refine import pose_refine
+        refine = dict(refine)
+        if refine.pop("use_masks", False):      # silhouette term / object-region check from the scene's masks
+            from foodscan.pose_refine import food_masks
+            refine["masks"] = food_masks(cl / "masks", Scan(cl, poses="arkit").frames)
+        P, pinfo = pose_refine(Scan(cl, poses="arkit"), **refine)
+        to_exp = lambda PP: [PP[r["index"]] @ FLIP for r in rows]                           # noqa: E731
+        perr["PR"] = pose_err(to_exp(P), gt)
+        write_frames(cl, rows, to_exp(P))
+    elif on:
         from foodscan.pose_correct import pose_correct
         P, pinfo = pose_correct(Scan(cl, poses="arkit"))
         to_exp = lambda PP: [PP[r["index"]] @ FLIP for r in rows]                           # noqa: E731
@@ -132,13 +142,14 @@ def main() -> None:
     ap.add_argument("scenes", nargs="+", type=Path)
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--pose-correct", action="store_true")
+    ap.add_argument("--pose-refine", default=None, help="JSON kwargs for foodscan.pose_refine ('{}' = defaults); replaces --pose-correct")
     a = ap.parse_args()
     for sd in a.scenes:
         t = time.time()
         if (a.out / "scans" / sd.name / "result.json").exists():                              # resumable: v4 is processed in passes while it renders
             continue
         try:
-            run_scene(sd, a.out, a.pose_correct)
+            run_scene(sd, a.out, a.pose_correct, json.loads(a.pose_refine) if a.pose_refine is not None else None)
             print("ok", sd.name, f"{time.time() - t:.0f}s", flush=True)
         except Exception:                                                                 # noqa: BLE001
             print("FAIL", sd.name, flush=True)

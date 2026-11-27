@@ -29,6 +29,7 @@ import open3d as o3d
 from scipy.spatial import cKDTree
 
 from .loader import _ARKIT_TO_CV, Scan, Frame
+from .volume import ransac_plane
 
 VOXEL = 0.015
 SCALES = (0.03, 0.015, 0.0075)  # colored ICP coarse-to-fine voxels
@@ -161,7 +162,7 @@ def _plane(pc):
     """RANSAC plane (n, d) with n.x + d = 0, n pointing up, on a world cloud; None unless roughly horizontal."""
     if len(pc.points) < 100:
         return None
-    (a, b, c, d), _ = pc.segment_plane(0.01, 3, 200)
+    (a, b, c, d), _ = ransac_plane(np.asarray(pc.points), 0.01, 200)
     n = np.array([a, b, c]); s = np.sign(b) or 1.0
     return (n * s, d * s) if abs(b) > np.cos(MAX_TILT) else None
 
@@ -216,8 +217,7 @@ def _level_pose(f: Frame) -> np.ndarray:
     P = np.stack([(u - K[0, 2]) * z / K[0, 0], (v - K[1, 2]) * z / K[1, 1], z], 1)
     if len(P) < 500:
         return np.eye(4)
-    pc = o3d.geometry.PointCloud(o3d.utility.Vector3dVector(P))
-    _, inl = pc.segment_plane(LEVEL_DIST, 3, 300)
+    _, inl = ransac_plane(P, LEVEL_DIST, 300)
     if len(inl) < LEVEL_MIN_FRAC * len(P):
         return np.eye(4)
     Q = P[inl]
@@ -376,7 +376,7 @@ def _frame_plane(f: Frame, max_depth: float = 0.8):
     p = np.stack([(u - K[0, 2]) * z / K[0, 0], (v - K[1, 2]) * z / K[1, 1], z], 1)
     P = p @ f.T_cw[:3, :3].T + f.T_cw[:3, 3]
     pc = o3d.geometry.PointCloud(o3d.utility.Vector3dVector(P))
-    (a, b, c, e), inl = pc.segment_plane(ANCHOR_DIST, 3, 300)
+    (a, b, c, e), inl = ransac_plane(P, ANCHOR_DIST, 300)
     if len(inl) < max(ANCHOR_MIN_PTS, ANCHOR_MIN_FRAC * len(P)):
         return None
     Q = P[inl]

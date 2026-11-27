@@ -84,3 +84,20 @@ def test_density_v2_lookups():
         r, method, _ = t.match(name)
         assert r is not None and r.food == row and method in ("exact", "synonym"), (name, r and r.food, method)
     assert t.match("cake")[0].bulk == 0.415 and t.match("cornbread")[0].bulk == 0.433   # INFOODS v2.0 (S&W 2011)
+
+
+def test_independent_rows_added_2026_11_11():
+    """Foods that used to resolve to an unrelated row (brownies -> cake, hash brown -> fries, crab cake -> cake, pie -> cornbread,
+    cookies -> solid chocolate bar) have their own sourced rows; synonyms were moved, not duplicated."""
+    t = DensityTable()
+    expect = {"brownies": ("brownie", 0.74), "banana bread": ("banana bread", 0.61), "quickbread": ("banana bread", 0.61),
+              "apple pie": ("pie", 0.79), "crab cake": ("fish cake", 1.0), "hash browns": ("hash brown", 0.614),
+              "chocolate chip cookies": ("cookie", 0.60), "quesadillas": ("quesadilla", 0.60), "quiche": ("quiche", 0.74)}
+    for name, (food, bulk) in expect.items():
+        row, method, _ = t.match(name)
+        assert row is not None and row.food == food and method in ("exact", "synonym"), (name, row and row.food, method)
+        assert abs(row.bulk - bulk) < 1e-9
+        assert row.source and row.basis
+    # the old homes keep their own values
+    assert t.match("cake")[0].food == "cake" and t.match("french fries")[0].food == "french fries"
+    assert t.match("muffin")[0].food == "muffin" and t.match("dark chocolate")[0].food == "chocolate"

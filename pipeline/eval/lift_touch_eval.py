@@ -89,7 +89,7 @@ def run_scan(scan: Path, view: Path, volume: str, oracle: bool = False) -> dict:
     gt = json.loads((scan / "gt.json").read_text())
     v = make_view(scan, view)
     names = [i["name"] for i in gt["items"]]
-    r = run(v, masks_dir=scan / "gt/masks", names=names, nutrition=False, poses="arkit", volume=volume)
+    r = run(v, masks_dir=scan / "gt/masks", names=names, nutrition=False, poses="arkit", volume=volume, pose_refine=False, support_local=False, dish_surface="off", fuse_stride=2, fuse_min_conf=2)
     merged = {int(k): int(x) for k, x in r["support"].get("merge", {}).get("merged", {}).items()}
     its = {it["id"]: it for it in r["items"]}
     conf = confusion(v, len(gt["items"])) if (scan / "gt/points.npz").exists() else {i["id"]: {} for i in gt["items"]}

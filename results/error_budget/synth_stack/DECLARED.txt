@@ -1,0 +1,13 @@
+Pre-declared before any combined (stacked) result was computed or looked at (written 2026-11-11, before the full runs finished; only a single-scene smoke test had run).
+Harness: eval.posecorr_split_run via eval.synthstack_run (GT dish support, GT masks, 24 views stride 1 conf>=1, drifted exported poses), snapshot = git archive HEAD (fecafac1) of pipeline/, scripts/, data/density at $PROJ/resume_synthstack.
+Item set: the 142 (v3 val+test) / 175 (v4) items of results/error_budget/synth/items.csv (gt > 1 mL, on dish, 50-point filter); every rung must exist for an item to be kept (exclusions counted).
+Order (each rung adds ONE piece to the previous one; nothing tuned, every constant frozen as already shipped/fitted):
+ R0 shipped: drifted poses, carve auto, constant 0.7 mm shell (ship_auto_ml).
+ R1 + pose refinement: --pose-refine-kw {"use_masks":true,"raw":true,"stride":2,"win":5,"w_sil":1,"w_obj":1.0,"rule":"object"} (poses replaced before fuse; shell still 0.7 mm).
+ R2 + derived shell model (carve_shell_model_ml instead of the constant shell; ship_model_ml). All views: the harness already carves all 24 views stride 1, so --carve-all-views is a no-op here.
+    hidden-model frac: NOT included (inert on synth per HULL_EXCESS / SYNTH_HIDDEN).
+ R3 + amodal fill: frozen checkpoint data/amodal_v3/run3b/model.pt (3-net ensemble, thr 0.3, kcal 0.8517), class gate: kinds leaf/topping skipped (infer_kind on the pipeline's own name).
+ R4 + sauce thin layer: items with infer_kind(name)=='topping': V = observed footprint (3 mm cells) x t, t = 8.189281643514171 mm (median over 40 v3-TRAIN topping-kind items, sauce_layer.json); no amodal add on those (the class gate already skips them).
+ R5 reporting-only: R4 estimates, leafy items (GT source procedural_leaves) scored against volume_envelope_ml instead of solid volume_ml; all other items unchanged.
+Per rung metrics: n, median APE, median signed, mean APE, p90, fraction <5/<10/<20 %, scene-clustered paired bootstrap (10000, seed 0) 95% CI of the change in median APE vs R0 and vs previous rung, worse/better counts (|dAPE| > 0.5 pp).
+In-sample notes (v3): the amodal model is trained on v3 train, its gate chosen on v3 val+test; the sauce t is fitted on v3 train; pose refinement and the shell model were designed on MF3D / NV-3D (v3 is not held out for any of the five components in the strict sense, only for the weights).

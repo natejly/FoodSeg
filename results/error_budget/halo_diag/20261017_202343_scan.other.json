@@ -1,0 +1,99 @@
+{
+ "default": {
+  "items": [
+   {
+    "name": "kiwi",
+    "vol": 34.031234105639875,
+    "raw": 32.848,
+    "env": 60.51969620752301,
+    "fp_cm2": 31.44,
+    "h_mm": 38.50954579817588,
+    "n_points": 6206
+   }
+  ],
+  "carve": {
+   "mode": "auto",
+   "used": true,
+   "why": "157 views, azimuth gap 181 deg, sigma 2.9 mm",
+   "sigma_mm": 2.853272794295433,
+   "margin_mm": 2.853272794295433,
+   "gate_centre": "food"
+  },
+  "pose": {
+   "mode": "off"
+  },
+  "poses": 157,
+  "sec": 3.3
+ },
+ "stack": {
+  "items": [
+   {
+    "name": "kiwi",
+    "vol": 34.031234105639875,
+    "raw": 32.848,
+    "env": 60.51969620752301,
+    "fp_cm2": 31.44,
+    "h_mm": 38.50954579817588,
+    "n_points": 6206
+   }
+  ],
+  "carve": {
+   "mode": "auto",
+   "used": true,
+   "why": "157 views, azimuth gap 181 deg, sigma 2.9 mm",
+   "sigma_mm": 2.853272794295433,
+   "margin_mm": 2.853272794295433,
+   "gate_centre": "food"
+  },
+  "pose": {
+   "mode": "off"
+  },
+  "poses": 157,
+  "sec": 1.2
+ },
+ "stack_refine": {
+  "items": [
+   {
+    "name": "kiwi",
+    "vol": 34.031234105639875,
+    "raw": 32.848,
+    "env": 60.51969620752301,
+    "fp_cm2": 31.44,
+    "h_mm": 38.50954579817588,
+    "n_points": 6206
+   }
+  ],
+  "carve": {
+   "mode": "auto",
+   "used": true,
+   "why": "157 views, azimuth gap 181 deg, sigma 2.9 mm",
+   "sigma_mm": 2.853272794295433,
+   "margin_mm": 2.853272794295433,
+   "gate_centre": "food"
+  },
+  "pose": {
+   "mode": "off",
+   "refine": {
+    "n_views": 32,
+    "n_pairs": 496,
+    "n_hold": 115,
+    "hold_rms0_mm": 3.1099179731306545,
+    "hold_rms1_mm": 1.8009735257462236,
+    "hold_obj_rms0_mm": 4.5852181188252725,
+    "hold_obj_rms1_mm": 2.4341196724011205,
+    "gain_all": 0.42089356011752244,
+    "gain_obj": 0.46913764856518125,
+    "n_obj_hold": 112353,
+    "move_mm_med": 14.235398857674829,
+    "move_mm_max": 33.03897941102483,
+    "rot_deg_max": 8.751443788772175,
+    "mode": "refused",
+    "reason": "gain_all 0.421 gain_obj 0.469 food None sil None max_move 33 mm 8.8 deg",
+    "view_step": 5,
+    "total_s": 126.02491021156311
+   }
+  },
+  "poses": 157,
+  "sec": 127.1
+ }
+}

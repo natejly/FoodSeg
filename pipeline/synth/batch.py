@@ -75,8 +75,15 @@ def main() -> None:
                     help="draw food meshes only from this split's pool in --splits-json (object-disjoint scenes)")
     ap.add_argument("--splits-json", default=None, help="splits.json from manifest --write-splits (required with --split)")
     ap.add_argument("--shard", default=None, metavar="I/N", help="process only scenes with index %% N == I")
+    ap.add_argument("--noise-profile", choices=["legacy", "iphone_v1", "iphone_v2"], default="legacy",
+                    help="LiDAR noise model (synth.lidar): legacy = the original 2 mm-white model (reproduces old sets); iphone_v1 = fitted on real iPad scans; iphone_v2 = v1 with edge bleed, confidence-0 share and per-frame tilt closer to real")
+    ap.add_argument("--v5-foods", action="store_true",
+                    help="draw procedural foods / toppings / greens / meal templates only from synth.foods_v5 (never used in the 820 training scenes); no Nutrition5k dishes")
     ap.add_argument("--render-timeout", type=float, default=1800.0, help="seconds per Blender subprocess")
     args = ap.parse_args()
+    if args.v5_foods:
+        from . import foods_v5
+        foods_v5.enable()
 
     root = Path(args.root)
     assets = load_index(args.assets)
@@ -266,7 +273,11 @@ def run_scene(i, sid, args, assets, cache, hdris, surfaces, n5k, bproc, sdir, rd
     prov = {"seed": args.seed, "scene_index": i, "views": args.views, "res_scale": args.res_scale,
             "spp": args.spp, "physics": physics, "preset_args": {"preset": args.preset, "hull_only": args.hull_only,
             "mpm_time": args.mpm_time, "n5k": bool(n5k), "n_hdris": len(hdris or []), "n_surfaces": len(surfaces)}}
-    gt = finalize(sdir, rdir, odir, seed=args.seed, keep_hr=args.keep_hr, provenance=prov)
+    if args.noise_profile != "legacy":
+        prov["noise_profile"] = args.noise_profile
+    if args.v5_foods:
+        prov["foods"] = "v5"
+    gt = finalize(sdir, rdir, odir, seed=args.seed, keep_hr=args.keep_hr, provenance=prov, noise_profile=args.noise_profile)
     gt["_wall_s"] = time.time() - t0
     return gt
 
