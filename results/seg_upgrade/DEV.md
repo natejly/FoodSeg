@@ -1,0 +1,23 @@
+# Seg-upgrade, Task 1: dev exploration, combiner tuning, candidate freeze (2026-11-27)
+
+**Dev is exploratory.** Nothing here confirms anything; v6 is the confirmatory set and has not been touched (no dump, no score), v5 is spent and was never opened in this task. All numbers below are on the 174 dev scenes of the LoRA track (552 scored GT items; dev shares assets with the adapter's training set, `results/sam3_lora/PREREG.md` Amendments 1 and 3, so the adapter arms are flattered on dev). Written in two parts: the pre-run protocol (committed before the grid was run) and the results.
+
+## Protocol (written before the grid was run)
+
+Harness: `scripts/bouchet/seg_upgrade_eval.sbatch` on the LoRA track's dump, CPU replay and strict scorer (`eval/sam3_lora/score.py`, all assertions on). Oracle names, poses arkit, volume auto, image mode, as in the LoRA benchmark.
+
+Arms (`pipeline/eval/seg_upgrade/arms.py`): C0 = `foodscan.main.SETTINGS` (generic "food", merge name; tested against `main.run`'s call to `run_meal.run`), C1 = "single food item" + merge none, C2 = "single food item" + merge name, C3 = C1 with adapter R4 everywhere, C4 = hybrid (stock masks, adapter R4 as splitter / adder, `segment.combine_split`) + merge none, C4m = C4 + merge name. Adapter: the frozen R4 (`adapter_r4_4ep_step4500.pt`, sha256 `aa54f267...`).
+
+Provenance and commits: every dump (stock "food", stock "single food item", adapter "single food item") was made fresh at one commit and replayed and scored at that same deployed tree; the rows carry the dump's commit, which therefore equals the replay commit. The LoRA track's older dumps (commit `60f38ba6`) are used only for a CPU smoke test.
+
+Metrics (scorer additions, additive JSON keys; old keys unchanged, tested):
+- **own-item rate**: share of scored GT items whose owner kept item owns that GT item alone (harness `gt_rows` status "matched"; = 1 - merged share - missed share without the double count of blob-merged items that the older `missed_pct` includes).
+- **mean capped paired difference**: mean over GT items of strict APE(arm) - strict APE(ref), each APE capped at 100 first (a missed or merged-away item is 100).
+- **extra items per scene**: kept items in the result JSON (`items`, i.e. after `run_meal`'s own same-name merge and the partition step, the rows a user would see; `dropped_items` are excluded) that own no *scored* GT item (harness `item_rows` "orphan"), mean over scenes. Ambiguity: an item that owns only an unscored (tiny) GT item counts as extra under this rule. A second number, `extra_items_no_owner_per_scene`, counts only kept items that no GT item at all (scored or not) owns; it is reported but the freeze guard uses the first (it is the harness's existing convention and the stricter one).
+- strict median APE and the paired difference of strict medians (`paired_strict_*`, unchanged), dish-total median APE. All CIs: scene-clustered paired bootstrap, seed 0, 10,000 resamples.
+
+Combiner (`segment.combine_split`, applied per prompt per frame; plate/bowl/cup/fork/knife/spoon/napkin/phone stay stock): an adapter instance counts toward splitting stock mask S if S is its largest-overlap stock mask and its area inside S is >= max(`min_frac` * |S|, `min_px`); a split needs >= 2 such instances and none of the adapter instances may be the same object as S (IoU >= `iou_same` keeps S). An adapter instance not used and with at least 50 % of its area outside every stock mask (fixed, not tuned) and >= `min_px` pixels is added. Instances below 0.2 (the lowest threshold `segment_scan` applies) are dropped first in both lists, so the offline replay equals what the live `lora_mode="split"` backend does.
+
+Grid (12 combinations, all with merge none, tuned on dev only): `min_frac` in {0.15, 0.25, 0.40} x `min_px` in {500, 2000} x `iou_same` in {0.5, 0.8}, named g01..g12 in that nesting order (min_frac slowest, iou_same fastest). Selection: among the combinations that pass the freeze rule's two guards (mean paired strict APE vs C1 <= +1.0 point at the point estimate; extra items per scene <= C0's + 0.25), the highest dev own-item rate; ties within 0.5 points: lower mean capped diff vs C1. C4m is then run with the chosen parameters.
+
+Freeze rule (plan, applied as written): among C1, C2, C3, C4, C4m drop any candidate with mean paired strict APE vs C1 worse than +1.0 (point) or extra items per scene above C0's by more than 0.25; of the rest CAND = highest dev own-item rate; within 0.5 points prefer the one that needs no adapter, then the lower strict median. None survives -> CAND = C1. C1 worse than C0 on dev is reported prominently.
