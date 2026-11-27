@@ -1,0 +1,301 @@
+"""The main path: scan directory -> per-item name, volume, mass, calories (result.json + overlay.png).
+
+    python -m foodscan.main SCAN --out OUT_DIR [--names a,b] [--masks DIR]
+
+Stages (all inside run_meal.run, with the fixed SETTINGS below): load + resolve poses (ARKit, pose refinement, or depth odometry
+for TrueDepth) -> VLM naming -> SAM 3 image-mode segmentation -> lift -> verified volume stack -> envelope mass x bulk density ->
+nutrition. `names` / `masks_dir` switch to oracle mode (no VLM, no SAM 3, no GPU): the geometry gate and the tests use it.
+`recompute` re-prices an edited item list on CPU (rename -> new mass and nutrition from the stored volume).
+"""
+from __future__ import annotations
+
+import argparse
+import copy
+import json
+import shutil
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+import numpy as np
+
+SCHEMA_VERSION = 1
+TRUEDEPTH_WARNING = "TrueDepth accuracy not yet measured"
+KIND_WARNING = "volume computed for a different food type"
+NUTRITION_PREFIX = "nutrition: "        # per-item warnings that a recompute rebuilds
+PALETTE = ["#e6194b", "#3cb44b", "#4363d8", "#f58231", "#911eb4", "#42d4f4", "#f032e6", "#bfef45"]
+
+# The verified final defaults (results/BEST_RESULTS.md section 3.1 "Final no-flag default" and section 8 "Flags" row "(none)";
+# results/error_budget/FINAL_DEFAULTS.md section 2 "new no-flag defaults"). Passed to run_meal explicitly, so a later change
+# of run_meal's own defaults cannot move the main path silently (tests/test_main_path.py compares both).
+# Tie rule (spec "Calls made after the builder check"): the table as written; held-out simulator evidence beats the two real
+# scans; the learned correction (RUNMEAL_LEARNED) and every opt-in stay out: noise_adapt (BEST_RESULTS s.8 / s.10a: "worse,
+# must not become the default" on v5), partition nearest, amodal_fill, gravity gate shrink, halo_fix / mask_carve, sauce layer.
+SETTINGS = {
+    "seg_mode": "image",             # SAM 3 image mode: run_meal default and the mode the SAM 3 results were measured in (BEST_RESULTS "SAM 3 segmentation")
+    "linker": "covote",              # run_meal default linker for image mode (BEST_RESULTS "SAM 3 segmentation")
+    "merge": "name",                 # run_meal default. NOT "none": `--merge none` + "single food item" (31.4% strict) is dev-only,
+                                     # opt-in and "default unchanged" in BEST_RESULTS "SAM 3 prompting"; it does not improve per-item
+                                     # volume or group-sum error, so it is left out (spec: use it only if listed as verified)
+    "simplify_names": False,         # segment.prompt_names default; the whole VLM name is the SAM 3 prompt (MERGE_VERIFY.md "Name truncation fix")
+    "partition": "columns",          # BEST_RESULTS s.8: "nearest" is opt-in, not benchmarked
+    "volume": "auto",                # BEST_RESULTS s.3.1 final default: carve stack with the auto gate
+    "carve_legacy": False,           # BEST_RESULTS s.8: legacy is the pre-crash pipeline
+    "carve_view_stride": 1,          # every view (FINAL_DEFAULTS.md s.2; VERIFY.md)
+    "carve_shell_model": True,       # derived shell model (VERIFY.md)
+    "carve_hidden_model": "frac",    # hidden-volume 'frac' (VERIFY.md)
+    "pose_refine": True,             # BEST_RESULTS s.3.3 / s.8: default on; accepts 0% of clean scans, 96-100% of drifted ones
+    "pose_refine_kw": {"use_masks": True, "raw": True, "stride": 2, "win": 5, "w_sil": 1, "w_obj": 1.0, "rule": "object"},
+                                     # run_meal.POSE_REFINE_DEFAULT_KW; no noise_adapt (opt-in, worse on real scan 212836)
+    "support_local": True,           # BEST_RESULTS s.8 default; FINAL_DEFAULTS.md Part A
+    "dish_surface": "flat",          # BEST_RESULTS s.8 default; FINAL_DEFAULTS.md Part B2
+    "mass_rule": "envelope",         # envelope volume x bulk density (BEST_RESULTS s.6; run_meal default)
+    "voxel": 0.0015,                 # run_meal default TSDF voxel (m)
+}
+
+# ponytail: run_meal.run is one monolith, so timings_s has the whole pipeline as one stage, not per stage; split it if run_meal grows hooks.
+
+
+def _git_commit() -> str | None:
+    try:
+        return subprocess.run(["git", "rev-parse", "HEAD"], cwd=Path(__file__).resolve().parent, capture_output=True,
+                              text=True, timeout=10, check=True).stdout.strip()
+    except (OSError, subprocess.SubprocessError):
+        return None
+
+
+def _num(x):
+    return None if x is None else float(x)
+
+
+def _price(it: dict) -> None:
+    """Mass + nutrition of an item from its name and stored volume (the same calls run_meal makes). In place."""
+    from .density_table import estimate_mass
+    from .nutrition import generic_per100g, local_per100g
+    it["warnings"] = [w for w in it.get("warnings", []) if not w.startswith(NUTRITION_PREFIX)]
+    it["nutrition_per_100g"] = None
+    if it["volume_envelope_ml"] <= 0:       # the mask missed the object top: a detection failure, never a 0 g answer
+        it.update(mass_g=None, density_g_per_ml=None, mass_confidence=0.0, kcal=None, protein_g=None, carb_g=None, fat_g=None,
+                  nutrition_source=None)
+        return
+    m = estimate_mass(it["name"], None, it["mass_volume_ml"], it["footprint_cm2"], it["height_mm"])   # kind from the name (a rename changes it)
+    it.update(kind=m["kind"], mass_g=float(m["mass_g"]), density_g_per_ml=float(m["density_used_g_ml"]),
+              mass_confidence=_num(m.get("mass_confidence")))
+    per100 = local_per100g(it["name"]) if it["name"] != "food" else generic_per100g()
+    if per100 is None:
+        it.update(kcal=None, protein_g=None, carb_g=None, fat_g=None, nutrition_source=None)
+        it["warnings"].append(f"{NUTRITION_PREFIX}no nutrition data for '{it['name']}'")
+        return
+    f = it["mass_g"] / 100.0
+    it.update(kcal=per100["kcal"] * f, protein_g=per100["protein_g"] * f, carb_g=per100["carb_g"] * f, fat_g=per100["fat_g"] * f,
+              nutrition_source=per100["source"])
+    if per100["source"] == "generic_fallback":
+        it["warnings"].append(f"{NUTRITION_PREFIX}unnamed item, generic nutrition (low confidence)")
+
+
+def _totals(items: list[dict]) -> tuple[dict, list[str]]:
+    """Meal totals over items that have a value (None when there is no item at all), plus the 'totals exclude' warning."""
+    keys = ("kcal", "protein_g", "carb_g", "fat_g", "mass_g")
+    if not items:
+        return {k: None for k in keys}, []
+    t = {k: float(sum(it[k] for it in items if it.get(k) is not None)) for k in keys}
+    skipped = [it["name"] for it in items if it.get("kcal") is None]
+    return t, ([f"totals exclude {len(skipped)} item(s) without mass or nutrition data: {', '.join(skipped)}"] if skipped else [])
+
+
+def _status(items: list[dict], base: str = "ok") -> str:
+    if base != "ok" or not items or all(it.get("kcal") is None for it in items):
+        return "failed"
+    return "partial" if any(it.get("kcal") is None for it in items) else "ok"
+
+
+def _meal_warnings(result: dict, items: list[dict]) -> list[str]:
+    keep = [w for w in result.get("warnings", []) if not w.startswith("totals exclude")]
+    return keep + _totals(items)[1]
+
+
+def recompute(result: dict, renames: dict[int, str], deletes: set[int]) -> dict:
+    """New result after the user renames or deletes items: mass and nutrition rerun from the stored volume; geometry and masks are not
+    recomputed (renaming does not fix a merged or split mask). A rename that changes the food kind adds KIND_WARNING."""
+    out = copy.deepcopy(result)
+    items = [it for it in out["items"] if it["id"] not in deletes]
+    for it in items:
+        new = renames.get(it["id"])
+        if new is None or new == it["name"]:
+            continue
+        old_kind = it.get("kind")
+        it["name"], it["name_source"] = new, "user"
+        _price(it)
+        if old_kind != it["kind"] and KIND_WARNING not in it["warnings"]:
+            it["warnings"].append(KIND_WARNING)
+    out["items"] = items
+    out["totals"], _ = _totals(items)
+    out["warnings"] = _meal_warnings(out, items)
+    if out["status"] in ("ok", "partial", "failed") and result["status"] != "naming_failed":
+        out["status"] = _status(items)
+        if not items and "no items left" not in out["warnings"]:
+            out["warnings"].append("no items left")
+    return out
+
+
+def _mask_id_map(meta_ids, res: dict) -> dict[int, int]:
+    """SAM mask label -> final item id (run_meal's id repair, then its same-name merge)."""
+    sup = res.get("support", {})
+    lift = {int(k): int(v) for k, v in (sup.get("lift", {}).get("merged_ids") or {}).items()}
+    merge = {int(k): int(v) for k, v in (sup.get("merge", {}).get("merged") or {}).items()}
+    out = {}
+    for m in meta_ids:
+        i = lift.get(m, m)
+        out[m] = merge.get(i, i)
+    return out
+
+
+def _convert(res: dict, names_source: str, mask_map: dict[int, int]) -> list[dict]:
+    items = []
+    for k, r in enumerate(res["items"]):
+        w = []
+        if r.get("warning"):
+            w.append(str(r["warning"]))
+        if r.get("detection_failed"):
+            w.append("detection failed: the mask missed the top of the object, no mass given")
+        if r.get("nutrition_warning"):
+            w.append(NUTRITION_PREFIX + r["nutrition_warning"])
+        if r.get("nutrition_confidence") == "low":
+            w.append(f"{NUTRITION_PREFIX}unnamed item, generic nutrition (low confidence)")
+        items.append({
+            "id": int(r["id"]), "name": r["name"], "name_source": names_source, "kind": r.get("kind"),
+            "volume_ml": _num(r.get("volume_ml")), "volume_envelope_ml": _num(r["volume_envelope_ml"]),
+            "mass_volume_ml": _num(r.get("mass_volume_ml", r["volume_envelope_ml"])),   # what the mass rule took (carved volume when carving ran)
+            "footprint_cm2": _num(r.get("footprint_cm2")), "height_mm": _num(r.get("height_mm")),
+            "mass_g": _num(r.get("mass_g")), "density_g_per_ml": _num(r.get("density_g_per_ml")),
+            "kcal": _num(r.get("kcal")), "protein_g": _num(r.get("protein_g")), "carb_g": _num(r.get("carb_g")),
+            "fat_g": _num(r.get("fat_g")), "nutrition_source": r.get("nutrition_source"),
+            "mass_confidence": _num(r.get("mass_confidence")), "warnings": w, "mask_color": PALETTE[k % len(PALETTE)],
+            "mask_ids": sorted(m for m, i in mask_map.items() if i == int(r["id"])) or [int(r["id"])],
+        })
+    return items
+
+
+def _oracle_masks(masks_dir: Path, names: list[str] | None, out_dir: Path) -> Path:
+    """masks_dir as given if it has instances.json; else a copy under out_dir with ids (ascending, food only) named from `names`."""
+    if (masks_dir / "instances.json").exists():
+        return masks_dir
+    from PIL import Image
+    ids = sorted({int(v) for p in masks_dir.glob("*.png") for v in np.unique(np.asarray(Image.open(p))) if 0 < v < 253})
+    if len(ids) != len(names or []):
+        raise ValueError(f"{masks_dir} has no instances.json and {len(ids)} mask ids, but {len(names or [])} names were given")
+    dst = out_dir / "masks"
+    dst.mkdir(parents=True, exist_ok=True)
+    for p in masks_dir.glob("*.png"):
+        shutil.copy(p, dst / p.name)
+    (dst / "instances.json").write_text(json.dumps({str(i): {"name": n, "concept_index": 0, "mean_score": 1.0, "kind": "food"}
+                                                    for i, n in zip(ids, names)}))
+    return dst
+
+
+def render_overlay(scan_dir: Path, result: dict, masks_dir: Path, out_png: Path) -> None:
+    """Keyframe (the mask frame with most food pixels) with each item's mask tinted in its mask_color and its name drawn."""
+    import cv2
+    from PIL import Image
+    to_item = {m: it for it in result["items"] for m in it.get("mask_ids", [it["id"]])}
+    best = None
+    for p in sorted(Path(masks_dir).glob("*.png")):
+        m = np.asarray(Image.open(p))
+        n = int(np.isin(m, list(to_item)).sum())
+        if best is None or n > best[0]:
+            best = (n, p, m)
+    rgb_dir = Path(scan_dir) / "rgb"
+    if best is None or not (rgb_dir / f"{best[1].stem}.jpg").exists():      # no masks (failed run): the middle frame, no tint
+        jpgs = sorted(rgb_dir.glob("*.jpg"))
+        img = np.asarray(Image.open(jpgs[len(jpgs) // 2]).convert("RGB")).copy()
+        m = np.zeros(img.shape[:2], np.uint8)
+    else:
+        img = np.asarray(Image.open(rgb_dir / f"{best[1].stem}.jpg").convert("RGB")).copy()
+        m = cv2.resize(best[2], img.shape[1::-1], interpolation=cv2.INTER_NEAREST)
+    scale = max(img.shape[:2]) / 1000.0
+    for it in result["items"]:
+        sel = np.isin(m, [i for i in it.get("mask_ids", [it["id"]])])
+        if not sel.any():
+            continue
+        col = np.array([int(it["mask_color"][j:j + 2], 16) for j in (1, 3, 5)], float)
+        img[sel] = (0.5 * img[sel] + 0.5 * col).astype(np.uint8)
+        ys, xs = np.nonzero(sel)
+        pos = (int(xs.mean()), int(ys.mean()))
+        for c, t in (((0, 0, 0), int(4 * scale) + 1), ((255, 255, 255), int(2 * scale) + 1)):
+            cv2.putText(img, it["name"], pos, cv2.FONT_HERSHEY_SIMPLEX, 0.9 * scale, c, t, cv2.LINE_AA)
+    out_png = Path(out_png)
+    out_png.parent.mkdir(parents=True, exist_ok=True)
+    Image.fromarray(img).save(out_png)
+
+
+def run(scan_dir: Path, out_dir: Path, *, names: list[str] | None = None, masks_dir: Path | None = None) -> dict:
+    """Run the main path on one scan; writes out_dir/result.json and out_dir/overlay.png and returns the result dict.
+    names / masks_dir given: oracle mode, no VLM naming and no SAM 3 (names label masks that have no instances.json; without masks
+    they are the run_meal no-mask item names). Otherwise VLM naming (naming.py openai backend, vLLM) + SAM 3 on the GPU."""
+    scan_dir, out_dir = Path(scan_dir), Path(out_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    t0 = time.time()
+    meta = json.loads((scan_dir / "meta.json").read_text())
+    capture_mode = "truedepth" if meta.get("depthSource") == "truedepth" else "lidar"
+    oracle = bool(names) or masks_dir is not None
+    from . import run_meal                      # lazy: pulls in open3d; the GPU stages import torch / sam3 themselves
+    kw = {k: v for k, v in SETTINGS.items() if k not in ("seg_mode", "linker", "simplify_names")}
+    if oracle:
+        if masks_dir is not None:
+            masks_dir = _oracle_masks(Path(masks_dir), names, out_dir)
+        res = run_meal.run(scan_dir, masks_dir=masks_dir, names=names or None, **kw)
+        src = "vlm"                             # oracle names stand in for the VLM's
+    else:
+        masks_dir = out_dir / "masks"
+        res = run_meal.run(scan_dir, masks_dir=masks_dir, segment=True, vlm_names=True, seg_mode=SETTINGS["seg_mode"],
+                           linker=SETTINGS["linker"], **kw)
+        src = "vlm"
+    t1 = time.time()
+    warnings = [TRUEDEPTH_WARNING] if capture_mode == "truedepth" else []
+    base = res["status"]
+    from .naming import GENERIC
+    if not oracle and not [n for n in res.get("prompt_names", []) if n and n not in GENERIC and n != "food"]:
+        base, items = "naming_failed", []
+        warnings.append("naming failed: the VLM gave no specific food names (is the vLLM server up?)")
+    else:
+        ids = []
+        try:
+            ids = [int(k) for k in json.loads((Path(masks_dir or scan_dir / "masks") / "instances.json").read_text())]
+        except (OSError, ValueError):
+            pass
+        items = _convert(res, src, _mask_id_map(ids, res))
+        if base != "ok":
+            warnings.append(f"no usable food item ({base})")
+        if res.get("dropped_items"):
+            warnings.append("dropped small item(s): " + ", ".join(d["name"] for d in res["dropped_items"]))
+    totals, tw = _totals(items)
+    warnings += tw
+    status = "naming_failed" if base == "naming_failed" else _status(items, base)
+    result = {"schema_version": SCHEMA_VERSION, "scan": scan_dir.name, "status": status, "capture_mode": capture_mode,
+              "warnings": warnings, "config": {"settings": SETTINGS, "git_commit": _git_commit()},
+              "timings_s": {}, "totals": totals, "items": items}
+    mdir = Path(masks_dir) if masks_dir else scan_dir / "masks"
+    render_overlay(scan_dir, result, mdir, out_dir / "overlay.png")
+    t2 = time.time()
+    result["timings_s"] = {"pipeline": round(t1 - t0, 2), "overlay": round(t2 - t1, 2), "total": round(t2 - t0, 2)}
+    (out_dir / "result.json").write_text(json.dumps(result, indent=1))
+    return result
+
+
+def main(argv: list[str] | None = None) -> None:
+    ap = argparse.ArgumentParser(description="FoodScan main path: scan -> items, volume, mass, calories")
+    ap.add_argument("scan")
+    ap.add_argument("--out", required=True, help="output directory (result.json, overlay.png)")
+    ap.add_argument("--names", default=None, help="oracle mode: comma-separated item names, skips VLM naming")
+    ap.add_argument("--masks", default=None, help="oracle mode: masks dir, skips SAM 3")
+    a = ap.parse_args(argv)
+    res = run(Path(a.scan), Path(a.out), names=[s.strip() for s in a.names.split(",")] if a.names else None,
+              masks_dir=Path(a.masks) if a.masks else None)
+    print(json.dumps({k: res[k] for k in ("status", "warnings", "totals")}, indent=1))
+    if res["status"] in ("failed", "naming_failed"):
+        sys.exit(1)
+
+
+if __name__ == "__main__":
+    main()
