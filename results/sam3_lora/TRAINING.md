@@ -39,3 +39,24 @@ Step time: 3.02 s per micro-batch of 2 images in fp32 (SMOKE.md); bf16 assumed a
 If a run would push the cumulative total past 100 GPU-h, or the pilot / bf16 estimates break this table by more than 25 %, work stops and is reported.
 
 ## Log
+
+### Stock arm re-dump at the eval commit (PREREG Amendment 6, point 2)
+
+Eval commit `60f38ba6`; dump job 34850635 (gpu_rtx6000, 32 min 23 s = **0.54 GPU-h**, 174 scenes), run replay 34853508 (CPU array, 174 ok), score 34855340 (CPU). Outputs `/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/sam3_lora/e2/` (`stock/dev/dump`, `dev/{runs,ov,out}`). Result in the dev table below.
+
+### R0: bf16 check (jobs 34853131 and 34853506 failed, 34853858 completed; gpu_devel H200, about 0.45 GPU-h incl. the failures)
+
+- 34853131: `train_config.yaml` had not been committed (config path missing). 34853506: fp32 at micro-batch 2 ran out of memory on the 140 GB H200 (133 GB in use, allocation of 8 GiB in the mask-head group norm): the real prompt sets (names of up to 10 items, plus generic, container and 5 negatives per image) make the mask head, which runs per prompt at high resolution, far larger than the smoke batch. All runs therefore use **micro-batch 1** and gradient accumulation 8.
+- 34853858: 40 optimizer steps (micro-batch 1, accum 4, 30 scenes, seed 0, identical data order) in fp32 and in bf16 autocast (model forward only, losses in fp32):
+
+| | fp32 | bf16 autocast |
+|---|---|---|
+| total loss, mean of steps 1-10 / 31-40 | 34.4 / 19.0 | 34.7 / 19.8 |
+| mask terms (mask + dice + o2m), steps 1-10 / 31-40 | 0.946 / 0.562 | 0.963 / 0.608 |
+| median grad norm (before clipping 1.0) | 203 | 213 |
+| seconds per optimizer step (4 images) | 15.4 | 4.9 (3.1x faster) |
+| peak GPU memory | 62.6 GB | 49.5 GB |
+
+  Per-step losses track each other, including the same outlier batches (step 19: 100.9 vs 91.2). Gradient norm is about 200 at every step, so the clip at 1.0 is always active (it acts as a per-step gradient normalisation under AdamW; kept for all runs).
+- SMOKE merged-adapter check (`smoke eval`) on the bf16-trained adapter, production path: 278 modules merged; surgery vs merged, TF32 on and off: all detections >= 0.3 matched by IoU (min matched IoU 0.990 / 0.998, max score diff 2.1e-3 / 3.1e-5); LoRA-off surgery vs stock 2.7e-5. The fourth comparison of SMOKE (merged fp32 vs the production fp16 backbone) reports all_ok false here (max score diff 1.2e-2, min matched IoU 0.990): that row measures the fp16 cast of the production path, which is independent of the training dtype and was already the largest effect in SMOKE (4e-2), so it is noted, not a bf16 effect. **Decision: bf16 autocast allowed.**
+- Validation path exercised: stock model on val `own` 0.728, `multi` 0.176, `missed` 0.096, iou 0.755 (967 frame-item pairs, 57 scenes); after 20 steps (80 images) 0.812 / 0.162 / 0.026; after 40 steps 0.829 / 0.098 / 0.072. One evaluation = about 200 s dump + 35 to 50 s scoring. (Val is not asset-disjoint from train, PREREG Amendment 2: such a quick gain is partly memorised assets.)
