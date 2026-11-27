@@ -20,7 +20,7 @@ def make_zip(frames=3, saved=None, meta=True, prefix="20261101_120000_scan/", ex
         if meta:
             z.writestr(prefix + "meta.json", json.dumps({"savedFrames": frames if saved is None else saved}))
         for i in range(frames):
-            z.writestr(f"{prefix}rgb/{i:06d}.jpg", b"jpg")
+            z.writestr(f"{prefix}rgb/{i:06d}.jpg", b"PIXELDATA")
         for name in extra:
             z.writestr(name, b"x")
     return buf.getvalue()
@@ -168,3 +168,33 @@ def test_health_reports_bouchet(client, runner):
     runner.down = True
     h = client.get("/health").json()
     assert h["ok"] is True and h["bouchet"] is False and "ssh bouchet" in h["detail"]
+
+
+def test_drop_during_poll_retry_resumes_same_job(client, runner):
+    runner.drop_polls = 1
+    mid = upload(client)
+    m = wait(client, mid, "failed")
+    assert "ssh bouchet" in m["error"]
+    job = m["job_id"]
+    assert job
+    assert client.post(f"/meals/{mid}/retry").status_code == 200
+    m = wait(client, mid, "done")
+    assert m["job_id"] == job and runner.submitted == [mid]
+
+
+def test_oversized_zip_rejected(client, tmp_path, monkeypatch):
+    monkeypatch.setattr("server.app.MAX_UNZIPPED_BYTES", 10)
+    r = client.put("/meals", content=make_zip())
+    assert r.status_code == 400 and "too large" in r.json()["detail"]
+    assert client.get("/meals").json() == []
+    assert not any((tmp_path / "scans").iterdir())
+
+
+def test_corrupt_member_rejected(client, tmp_path):
+    body = bytearray(make_zip())
+    i = body.index(b"PIXELDATA")
+    body[i] ^= 0xFF
+    r = client.put("/meals", content=bytes(body))
+    assert r.status_code == 400 and "corrupt" in r.json()["detail"]
+    assert client.get("/meals").json() == []
+    assert not any((tmp_path / "scans").iterdir())

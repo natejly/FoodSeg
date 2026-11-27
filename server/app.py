@@ -11,6 +11,7 @@ import zipfile
 from pathlib import Path, PurePosixPath
 
 from fastapi import FastAPI, HTTPException, Request
+from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import FileResponse
 from PIL import Image
 from pydantic import BaseModel
@@ -21,6 +22,7 @@ from .runner import ClusterUnavailable
 
 CLUSTER_MSG = "Can't reach the cluster. Run `ssh bouchet` in a terminal (finish the Duo login), then tap Retry."
 JOB_FAILED_MSG = "The cluster job failed. Tap Retry; if it fails again, check the Slurm log on Bouchet."
+MAX_UNZIPPED_BYTES = 2 * 1024**3
 FAILED_STATUSES = ("failed", "naming_failed")
 
 
@@ -34,6 +36,13 @@ def _bad(msg):
 
 
 def _validate_and_extract(zpath: Path, dest: Path) -> None:
+    try:
+        _extract(zpath, dest)
+    except (zipfile.BadZipFile, zipfile.LargeZipFile, OSError) as e:
+        raise _bad(f"Upload is corrupt or incomplete ({e}). Try the upload again.")
+
+
+def _extract(zpath: Path, dest: Path) -> None:
     """The phone zips the scan folder, so members sit under one top-level folder; accept that or a flat zip."""
     if not zipfile.is_zipfile(zpath):
         raise _bad("Upload is not a zip file.")
@@ -51,6 +60,8 @@ def _validate_and_extract(zpath: Path, dest: Path) -> None:
             saved = json.loads(z.read(metas[0]))["savedFrames"]
         except (ValueError, KeyError, TypeError):
             raise _bad("meta.json is unreadable or has no savedFrames.")
+        if sum(i.file_size for i in z.infolist()) > MAX_UNZIPPED_BYTES:
+            raise _bad(f"Zip is too large when unpacked (limit {MAX_UNZIPPED_BYTES // 1024**3} GB).")
         files = [n for n in names if not n.endswith("/")]
         rgb = [n for n in files if PurePosixPath(n).parent == root / "rgb"]
         if len(rgb) != saved:
@@ -89,6 +100,7 @@ def create_app(data_dir, runner, poll_interval: float = 15.0) -> FastAPI:
             while True:
                 st = runner.poll(job)
                 if st == "failed":
+                    db.update(mid, job_id=None)      # the job itself died: a retry must resubmit
                     return fail(mid, JOB_FAILED_MSG)
                 if st == "done":
                     break
@@ -148,7 +160,7 @@ def create_app(data_dir, runner, poll_interval: float = 15.0) -> FastAPI:
             tmp.flush()
             dest = data / "scans" / mid
             try:
-                _validate_and_extract(Path(tmp.name), dest)
+                await run_in_threadpool(_validate_and_extract, Path(tmp.name), dest)
             except Exception:
                 shutil.rmtree(dest, ignore_errors=True)
                 raise
@@ -215,7 +227,7 @@ def create_app(data_dir, runner, poll_interval: float = 15.0) -> FastAPI:
         r = meal_or_404(mid)
         if r["stage"] != "failed":
             raise HTTPException(409, "Only a failed meal can be retried.")
-        db.update(mid, stage="uploaded", error=None, job_id=None)
+        db.update(mid, stage="uploaded", error=None)   # keep job_id: retry resumes the same cluster job
         jobs.put(mid)
         return {"ok": True}
 

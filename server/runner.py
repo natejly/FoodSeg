@@ -23,6 +23,7 @@ class FakeRunner:
     def __init__(self, canned: Path | None = None, oracle_names: list[str] | None = None):
         self.canned, self.oracle_names = canned, oracle_names
         self.down = False
+        self.drop_polls = 0       # next N polls raise ClusterUnavailable
         self.submitted: list[str] = []
         self._scans: dict[str, Path] = {}
 
@@ -38,6 +39,9 @@ class FakeRunner:
 
     def poll(self, job_id):
         self._check()
+        if self.drop_polls:
+            self.drop_polls -= 1
+            raise ClusterUnavailable("fake connection dropped")
         return "done"
 
     def fetch(self, meal_id, dest):
