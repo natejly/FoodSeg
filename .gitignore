@@ -47,3 +47,16 @@ results/real_alt/**/virtual_depth.npy
 *.pdf
 iamges/
 .superpowers/
+
+# bulk benchmark output cut from history (see results/main_path/HISTORY_CUT.md)
+/results/metafood3d/e2e/runs/**/*.json
+!/results/metafood3d/e2e/runs/gate_validation/raw/**
+/results/metafood3d/e2e/raw/**/*.json
+/results/metafood3d/e2e/gt/**/*.json
+/results/metafood3d/e2e/diag/**/*.json
+/results/nv3d/e2e/gate_validation/**/*.json
+!/results/nv3d/e2e/gate_validation/raw/**
+/results/nv3d/e2e/pose_refine/**/*.json
+/results/nv3d/e2e/raw/**/*.json
+/results/lift_replay/*
+!/results/lift_replay/**/*.md
