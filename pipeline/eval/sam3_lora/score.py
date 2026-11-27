@@ -10,8 +10,11 @@ Benchmark mode (always on here; legacy callers use eval.samlift_report / eval.sa
  * two arms that differ in scene set, scored-GT-item set, git commit, numerics (TF32 / fp16), weights sha256 or pipeline version, or rows of one arm that mix any of those;
  * paired_items != number of scored GT items;
  * a set in eval.samlift_report.RESERVED (v5h, ...) without a valid freeze marker (eval.sam3_lora.freeze) matching the arm's commit and adapter sha256.
-Per arm: strict median APE with scene-clustered bootstrap CI, group-sum, old proportional metric, % GT missed, merge share, dish-total median APE, error count.
-With --vs: paired per-GT-item difference (--vs minus --arm). The bootstrap seed and resamples are written to the JSON.
+Per arm: strict median APE with scene-clustered bootstrap CI, group-sum, old proportional metric, % GT missed, merge share, dish-total median APE, error count,
+and (seg-upgrade, additive keys only) own_item_rate (share of scored GT items whose kept item owns that item alone: gt_rows status "matched"), extra_items_per_scene
+(kept items with no scored GT item, item_rows "orphan"; mean over scenes) and extra_items_no_owner_per_scene (kept items no GT item at all, scored or not, owns).
+With --vs: paired per-GT-item difference (--vs minus --arm); additionally paired_mean_capped_* (mean of strict APE capped at CAP, a missed item is 100),
+paired_own_item_rate_*, paired_extra_items_* (mean over scenes), each [point, lo95, hi95]. The bootstrap seed and resamples are written to the JSON.
 """
 from __future__ import annotations
 
@@ -22,12 +25,13 @@ from pathlib import Path
 import numpy as np
 
 from eval.honest_metric import ape, boot_median, metrics, scene_rows
-from eval.samlift_report import RESERVED, check_sets, gt_rows
+from eval.samlift_report import RESERVED, check_sets, gt_rows, item_rows
 from eval.samprompt_strict_paired import per_item
 from eval.sam3_lora.freeze import check_freeze
 from eval.synthstack_report import N_BOOT, boot
 
 SEED = 0
+CAP = 100.0        # per-item strict APE cap for the mean paired difference (a missed or merged-away item is already 100)
 META_KEYS = ("git_commit", "numerics", "weights_sha256", "pipeline_version", "mask_source")
 
 
@@ -59,7 +63,7 @@ def load_strict(root: Path, variant: str, sets: list[str], expected: set[str]) -
 
 
 def arm_meta(runs: dict, variant: str) -> dict:
-    vals = {k: {json.dumps(j.get(k), sort_keys=True) for j in runs.values()} for k in META_KEYS + ("adapter_sha256", "arm")}
+    vals = {k: {json.dumps(j.get(k), sort_keys=True) for j in runs.values()} for k in META_KEYS + ("adapter_sha256", "arm", "generic_prompt")}
     for k, v in vals.items():
         if len(v) != 1:
             raise ValueError(f"arm {variant!r}: rows mix {k}: {sorted(v)[:3]}")
@@ -77,8 +81,30 @@ def ov_for(ovroot: Path, v: str, scn: str) -> dict:
     return {tuple(map(int, k.split(","))): n for k, n in json.loads(p.read_text())["cnt"].items()}
 
 
+def extra_items(j: dict, owned_any: bool = False) -> int:
+    """Kept items (run JSON `items`, after run_meal's own merge and partition steps: the rows a user would see) matched to no scored GT item (harness `item_rows`
+    orphan, n_gt == 0). owned_any=True: matched to no GT item at all, scored or not."""
+    if owned_any:
+        owners = {g.get("owner") for g in j["gt_match"]["gt_items"]}
+        return sum(int(i["id"]) not in owners for i in j["items"])
+    return sum(r["orphan"] for r in item_rows(j, ""))
+
+
+def boot_mean(sc, a, b, n: int = N_BOOT, seed: int = SEED, cap: float | None = None) -> list[float]:
+    """Paired scene-clustered bootstrap of mean(min(a, cap) - min(b, cap)) -> [point, lo95, hi95] (percentile 2.5 / 97.5)."""
+    a, b = np.asarray(a, float), np.asarray(b, float)
+    if cap is not None:
+        a, b = np.minimum(a, cap), np.minimum(b, cap)
+    d = a - b
+    u, inv = np.unique(np.asarray(sc, object).astype(str), return_inverse=True)
+    sums, cnts = np.bincount(inv, d, len(u)), np.bincount(inv, minlength=len(u)).astype(float)
+    k = np.random.default_rng(seed).integers(0, len(u), (n, len(u)))
+    bs = sums[k].sum(1) / cnts[k].sum(1)
+    return [float(d.mean()), float(np.percentile(bs, 2.5)), float(np.percentile(bs, 97.5))]
+
+
 def arm_summary(runs: dict, ovroot: Path, v: str) -> dict:
-    rows, grows, tot, merged_n, n_gt = [], [], [], 0, 0
+    rows, grows, tot, merged_n, n_gt, own_n, ex, ex_any = [], [], [], 0, 0, 0, [], []
     for scn, j in runs.items():
         r_, g_ = scene_rows(j, scn, ov=ov_for(ovroot, v, scn), require_source=True)
         rows += r_
@@ -86,12 +112,16 @@ def arm_summary(runs: dict, ovroot: Path, v: str) -> dict:
         gr = gt_rows(j, scn)
         n_gt += len(gr)
         merged_n += sum(g["status"] == "merged" for g in gr)
+        own_n += sum(g["status"] == "matched" for g in gr)
+        ex.append(extra_items(j))
+        ex_any.append(extra_items(j, owned_any=True))
         st = j["gt_match"].get("scored_total_ml")
         if st:
             tot.append((scn, float(ape(sum(float(i.get("volume_ml") or 0) for i in j["items"]), st))))
     m = metrics(rows, grows)
     out = {"scenes": len(runs), "n_gt": len(rows), "n_gt_scored": n_gt, "errors": 0,
            "missed_pct": 100.0 * sum(r["missed"] for r in rows) / len(rows), "merged_share_pct": 100.0 * merged_n / n_gt,
+           "own_item_rate": own_n / n_gt, "extra_items_per_scene": float(np.mean(ex)), "extra_items_no_owner_per_scene": float(np.mean(ex_any)),
            "dish_total_median_ape": [float(np.median([t for _, t in tot])), *boot_median(np.array([t for _, t in tot]), np.array([s for s, _ in tot], object), N_BOOT, SEED)[1:]]}
     for k in ("strict", "strict_pred", "prop", "group"):
         out[k] = list(boot_median(*m[k], N_BOOT, SEED))
@@ -127,6 +157,13 @@ def score(runs: Path, ov: Path, list_file: Path, sets: list[str], arm: str, vs: 
             y = np.array([d[arm][k][c] for k in keys], float)
             dd, ci = boot(sc, x, y, N_BOOT, SEED)
             res[f"paired_{name}_{vs}_minus_{arm}"] = [dd, float(ci[0]), float(ci[1])]
+        tag = f"{vs}_minus_{arm}"
+        res[f"paired_mean_capped_{tag}"] = boot_mean(sc, [d[vs][k][0] for k in keys], [d[arm][k][0] for k in keys], N_BOOT, SEED, CAP)
+        own = {v: {(scn, g["gid"]): float(g["status"] == "matched") for scn, j in loaded[v].items() for g in gt_rows(j, scn)} for v in arms}
+        res[f"paired_own_item_rate_{tag}"] = boot_mean(sc, [own[vs][k] for k in keys], [own[arm][k] for k in keys], N_BOOT, SEED)
+        scn_keys = sorted(loaded[arm])
+        res[f"paired_extra_items_{tag}"] = boot_mean(np.array(scn_keys, object), [extra_items(loaded[vs][k]) for k in scn_keys],
+                                                     [extra_items(loaded[arm][k]) for k in scn_keys], N_BOOT, SEED)
         res["paired_items"] = len(keys)
         res["merged_share_delta_pp"] = res[vs]["merged_share_pct"] - res[arm]["merged_share_pct"]
     return res

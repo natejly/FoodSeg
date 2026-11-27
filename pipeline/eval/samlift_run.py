@@ -32,7 +32,7 @@ for _m, _t in (("none", "mn"), ("instance", "mi"), ("instance+generic", "mig"), 
 def dump_meta(dump: Path) -> dict:
     """Provenance fields the SAM 3 / LoRA benchmark dump (eval.sam3_lora.dump) writes into its index: mask_source, git_commit, numerics, arm. {} for legacy dumps."""
     idx = json.loads(str(np.load(dump, allow_pickle=False)["index"]))
-    return {k: idx[k] for k in ("mask_source", "git_commit", "arm", "numerics", "adapter", "adapter_sha256", "lora_modules", "weights_sha256") if k in idx}
+    return {k: idx[k] for k in ("mask_source", "git_commit", "arm", "numerics", "adapter", "adapter_sha256", "lora_modules", "weights_sha256", "generic_prompt", "split_params") if k in idx}
 
 
 def run_one(sd: Path, dump: Path, root: Path, variant: str, sset: str, kw: dict, lift_out: Path) -> dict:

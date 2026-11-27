@@ -73,6 +73,8 @@ def main(argv=None) -> None:
     ap.add_argument("--adapter", type=Path, default=None)
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--list", type=Path, required=True)
+    ap.add_argument("--generic", choices=["single", "food"], default="single",
+                    help="single (default, the LoRA benchmark): key \"food\" := detections of \"single food item\"; food: the plain \"food\" prompt (the main path, seg-upgrade arm C0)")
     ap.add_argument("--min-thresh", type=float, default=0.05)
     ap.add_argument("--seed", type=int, default=None)
     ap.add_argument("--deadline-min", type=float, default=None)
@@ -97,12 +99,12 @@ def main(argv=None) -> None:
             f.parent.mkdir(parents=True, exist_ok=True)
             if backend is None:
                 inner = segment.Sam3ImageBackend(min_thresh=a.min_thresh, cap=60, lora_ckpt=a.adapter)
-                backend = GenericBackend(inner)
+                backend = GenericBackend(inner) if a.generic == "single" else inner
                 import sam3
                 if (inner.lora_modules > 0) != (a.arm == "lora"):      # mask_source comes from what was loaded, --arm must agree
                     raise SystemExit(f"--arm {a.arm} but the backend merged {inner.lora_modules} adapter modules")
                 meta = {"mask_source": "sam3_lora" if inner.lora_modules > 0 else "sam3", "lora_modules": inner.lora_modules, "arm": a.arm, "git_commit": git_commit(),
-                        "numerics": set_numerics(), "generic_prompt": GENERIC, "sam3_version": getattr(sam3, "__version__", "unknown"),
+                        "numerics": set_numerics(), "generic_prompt": GENERIC if a.generic == "single" else segment.FOOD, "sam3_version": getattr(sam3, "__version__", "unknown"),
                         "adapter": str(a.adapter) if a.adapter else None, "adapter_sha256": sha256(a.adapter) if a.adapter else None,
                         "weights_sha256": os.environ.get("SAM3_WEIGHTS_SHA256")}
                 print("meta", meta, flush=True)

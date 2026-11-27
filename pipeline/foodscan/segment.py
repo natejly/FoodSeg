@@ -726,11 +726,88 @@ def load_adapter(model, ckpt: Path, alpha: float | None = None) -> int:
     return len(mods)
 
 
+# --- hybrid ("split") combiner: stock masks stay, the adapter only splits or adds (results/seg_upgrade) ---------------
+SPLIT_SKIP_PROMPTS = frozenset(CONTAINER_PROMPTS) | frozenset(CLUTTER_PROMPTS)   # aux prompts are never touched by the adapter
+SPLIT_ADD_UNCOVERED = 0.5      # an adapter instance is "added" only if at least this share of it lies outside every stock mask
+SPLIT_DEFAULT = {"min_frac": 0.25, "min_px": 500, "iou_same": 0.7}   # replaced by the frozen dev-tuned values (results/seg_upgrade/DEV.md)
+
+
+def _stack(inst: list[dict]) -> np.ndarray:
+    return np.stack([i["mask"].reshape(-1) for i in inst]).astype(np.float32)
+
+
+def combine_split(stock: list[dict], lora: list[dict], *, min_frac: float, min_px: int, iou_same: float, min_score: float = 0.0) -> list[dict]:
+    """Hybrid of stock and adapter instances of one prompt on one frame (pure; dicts {"mask" (H,W) bool, "score", "prompt"}).
+    Stock masks are kept unless the adapter resolves one into >= 2 sizeable instances. An adapter instance counts toward splitting stock mask S if it is
+    assigned to S (largest overlap) and its area inside S is >= max(min_frac * |S|, min_px). If any adapter instance has IoU >= iou_same with S it is the same
+    object: S stays. A split replaces S by those adapter instances. An adapter instance that is not consumed, has >= SPLIT_ADD_UNCOVERED of its area outside all
+    stock masks and >= min_px is added. Output = the input dict objects (not copies), highest score first. min_score drops instances below it from both lists first."""
+    stock = [s for s in stock if s["score"] >= min_score]
+    lora = [a for a in lora if a["score"] >= min_score]
+    if not lora:
+        return sorted(stock, key=lambda i: -i["score"])
+    la = np.array([a["mask"].sum() for a in lora], float)
+    if stock:
+        S, L = _stack(stock), _stack(lora)
+        sa = S.sum(1).astype(float)
+        inter = (S @ L.T).astype(float)
+        iou = inter / np.maximum(sa[:, None] + la[None] - inter, 1.0)
+        home = inter.argmax(0)
+        any_stock = np.any([s["mask"] for s in stock], 0)
+        covered = np.array([a["mask"][any_stock].sum() for a in lora], float)
+    else:
+        sa, inter, iou, home, covered = np.zeros(0), np.zeros((0, len(lora))), np.zeros((0, len(lora))), np.zeros(len(lora), int), np.zeros(len(lora))
+    used = np.zeros(len(lora), bool)
+    out = []
+    for si, s in enumerate(stock):
+        same = iou[si] >= iou_same
+        if same.any():
+            used |= same
+            out.append(s)
+            continue
+        cand = [li for li in range(len(lora)) if home[li] == si and inter[si, li] >= max(min_frac * sa[si], min_px)]
+        if len(cand) >= 2:
+            used[cand] = True
+            out += [lora[li] for li in cand]
+        else:
+            out.append(s)
+    for li, a in enumerate(lora):
+        if not used[li] and la[li] >= min_px and (la[li] - covered[li]) >= SPLIT_ADD_UNCOVERED * la[li]:
+            out.append(a)
+    return sorted(out, key=lambda i: -i["score"])
+
+
+def combine_split_arrays(sm, ss, lm, ls, *, prompt: str = "", **kw):
+    """combine_split on backend arrays ((N,H,W) bool, (N,) scores) of one prompt -> (masks, scores). Aux prompts stay stock."""
+    if prompt in SPLIT_SKIP_PROMPTS:
+        return sm, ss
+    hw = (sm if len(sm) else lm).shape[-2:]
+    mk = lambda m, s: [{"mask": m[i], "score": float(s[i]), "prompt": prompt} for i in range(len(s))]   # noqa: E731
+    out = combine_split(mk(sm, ss), mk(lm, ls), **kw)
+    if not out:
+        return np.zeros((0, *hw), bool), np.zeros(0, np.float32)
+    return np.stack([o["mask"] for o in out]).astype(bool), np.array([o["score"] for o in out], np.float32)
+
+
 class Sam3ImageBackend:
     """SAM 3 image model (fp16 on the 6 GB Turing card, as eval/sam3_gap.py). detect() returns every
-    mask above `min_thresh`, highest score first, capped at `cap`."""
+    mask above `min_thresh`, highest score first, capped at `cap`.
+    lora_mode "all" (default): the adapter, if any, is folded into the one model. "split": a stock and an adapter model run on every frame and detect()
+    returns combine_split of the two (needs lora_ckpt; split_kw overrides SPLIT_DEFAULT; needs memory for two models)."""
 
-    def __init__(self, min_thresh: float = 0.15, cap: int = 60, device: str = "cuda", lora_ckpt: Path | None = None):
+    def __init__(self, min_thresh: float = 0.15, cap: int = 60, device: str = "cuda", lora_ckpt: Path | None = None, lora_mode: str = "all",
+                 split_kw: dict | None = None):
+        if lora_mode not in ("all", "split"):
+            raise ValueError(f"lora_mode must be 'all' or 'split', got {lora_mode!r}")
+        self.lora_mode = lora_mode
+        if lora_mode == "split":
+            if lora_ckpt is None:
+                raise ValueError("lora_mode='split' needs lora_ckpt")
+            self.stock = Sam3ImageBackend(min_thresh, cap, device)
+            self.lora = Sam3ImageBackend(min_thresh, cap, device, lora_ckpt=lora_ckpt)
+            self.lora_modules = self.lora.lora_modules
+            self.split_kw = {**SPLIT_DEFAULT, **(split_kw or {})}
+            return
         from sam3.model.sam3_image_processor import Sam3Processor
         from sam3.model_builder import build_sam3_image_model
         model = build_sam3_image_model(device="cpu")
@@ -742,11 +819,19 @@ class Sam3ImageBackend:
         self.cap = cap
 
     def set_image(self, img):
+        if self.lora_mode == "split":
+            return (self.stock.set_image(img), self.lora.set_image(img))
         import torch
         with torch.no_grad(), torch.autocast("cuda", dtype=torch.float16):
             return self.proc.set_image(img)
 
     def detect(self, state, prompt: str):
+        if self.lora_mode == "split":
+            sm, ss = self.stock.detect(state[0], prompt)
+            if prompt in SPLIT_SKIP_PROMPTS:
+                return sm, ss
+            lm, ls = self.lora.detect(state[1], prompt)
+            return combine_split_arrays(sm, ss, lm, ls, prompt=prompt, **self.split_kw)
         import torch
         with torch.no_grad(), torch.autocast("cuda", dtype=torch.float16):
             o = self.proc.set_text_prompt(state=state, prompt=prompt)
@@ -758,6 +843,10 @@ class Sam3ImageBackend:
         return m[top], s[top]
 
     def shutdown(self):
+        if self.lora_mode == "split":
+            self.stock.shutdown()
+            self.lora.shutdown()
+            return
         self.proc = None
         _free_gpu()
 
