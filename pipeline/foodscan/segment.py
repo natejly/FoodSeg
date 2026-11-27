@@ -682,14 +682,54 @@ def _write_outputs(out_dir, stems, maps, meta, frame_scores, prompts, nth, aux, 
 # image mode: SAM 3 image model + 3D linking
 # ---------------------------------------------------------------------------
 
+def load_adapter(model, ckpt: Path, alpha: float | None = None) -> int:
+    """Fold a SAM 3 LoRA adapter into the stock image model's weights, in place, before the fp16 cast.
+
+    ckpt: torch file {"alpha", "rank", "state": {"<module path>.lora.lora_A" / ".lora_B": tensor}} (community
+    Sompote/sam3_lora key names; a bare state dict works if `alpha` is given). Delta = (A @ B).T * alpha / rank, added to
+    the module's weight; q/k/v of an nn.MultiheadAttention go into slices of its fused in_proj_weight. Returns the number
+    of modules merged. KeyError if a module path does not exist in `model` (wrong checkpoint / builder)."""
+    import torch
+    obj = torch.load(ckpt, map_location="cpu")
+    state = obj["state"] if "state" in obj else obj
+    alpha = obj.get("alpha", alpha) if "state" in obj else alpha
+    if alpha is None:
+        raise ValueError("adapter file has no alpha")
+    mods = sorted({k[:-len(".lora.lora_A")] for k in state if k.endswith(".lora.lora_A")})
+    with torch.no_grad():
+        for name in mods:
+            a, b = state[f"{name}.lora.lora_A"].float(), state[f"{name}.lora.lora_B"].float()
+            delta = (a @ b).T * (alpha / a.shape[1])
+            parent_path, _, leaf = name.rpartition(".")
+            try:
+                parent = model.get_submodule(parent_path) if parent_path else model
+                mha = isinstance(parent, torch.nn.MultiheadAttention) and leaf in ("q_proj", "k_proj", "v_proj")
+                if not mha:
+                    lin = model.get_submodule(name)
+            except AttributeError as e:
+                raise KeyError(f"adapter module {name} not in the model (wrong checkpoint / builder?)") from e
+            if mha:
+                d = parent.embed_dim
+                i = ("q_proj", "k_proj", "v_proj").index(leaf)
+                w = parent.in_proj_weight[i * d:(i + 1) * d]
+            else:
+                w = lin.weight
+            if w.shape != delta.shape:
+                raise KeyError(f"{name}: adapter delta {tuple(delta.shape)} vs weight {tuple(w.shape)}")
+            w += delta.to(dtype=w.dtype, device=w.device)
+    return len(mods)
+
+
 class Sam3ImageBackend:
     """SAM 3 image model (fp16 on the 6 GB Turing card, as eval/sam3_gap.py). detect() returns every
     mask above `min_thresh`, highest score first, capped at `cap`."""
 
-    def __init__(self, min_thresh: float = 0.15, cap: int = 60, device: str = "cuda"):
+    def __init__(self, min_thresh: float = 0.15, cap: int = 60, device: str = "cuda", lora_ckpt: Path | None = None):
         from sam3.model.sam3_image_processor import Sam3Processor
         from sam3.model_builder import build_sam3_image_model
         model = build_sam3_image_model(device="cpu")
+        if lora_ckpt is not None:        # None = stock SAM 3, nothing below changes (tests/test_sam3_lora_convert.py)
+            load_adapter(model, lora_ckpt)
         model.backbone.half()
         self.proc = Sam3Processor(model.to(device), device=device, confidence_threshold=min_thresh)
         self.cap = cap
