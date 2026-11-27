@@ -249,3 +249,19 @@ def test_bouchet_ssh_failures_raise(monkeypatch, tmp_path):
         BouchetRunner().submit("m", tmp_path)
     alive, msg = BouchetRunner().alive()
     assert not alive and "ssh bouchet" in msg
+
+
+def test_appledouble_entries_ignored(client, tmp_path):
+    prefix = "20261101_120000_scan/"
+    extra = [f"{prefix}rgb/._{i:06d}.jpg" for i in range(3)] + [f"{prefix}.DS_Store", f"{prefix}rgb/.DS_Store"]
+    r = client.put("/meals", content=make_zip(extra=extra))
+    assert r.status_code == 200
+    mid = r.json()["meal_id"]
+    files = [p.name for p in (tmp_path / "scans" / mid).rglob("*") if p.is_file()]
+    assert files and not any(n.startswith("._") or n == ".DS_Store" for n in files)
+
+
+def test_bouchet_fetch_missing_files_not_unavailable(monkeypatch, tmp_path):
+    stub(monkeypatch, lambda c: (23, "", "no such file"))
+    with pytest.raises(RuntimeError, match="missing"):
+        BouchetRunner().fetch("m", tmp_path)

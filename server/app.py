@@ -47,7 +47,8 @@ def _extract(zpath: Path, dest: Path) -> None:
     if not zipfile.is_zipfile(zpath):
         raise _bad("Upload is not a zip file.")
     with zipfile.ZipFile(zpath) as z:
-        names = [n for n in z.namelist() if not n.startswith("__MACOSX/")]
+        names = [n for n in z.namelist() if not n.startswith("__MACOSX/")
+                 and not (b := PurePosixPath(n).name).startswith("._") and b != ".DS_Store"]
         for n in names:
             p = PurePosixPath(n)
             if p.is_absolute() or ".." in p.parts or "\\" in n:

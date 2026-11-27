@@ -1,6 +1,7 @@
 """Cluster runner protocol and the fake used by tests and local demos."""
 from __future__ import annotations
 
+import shlex
 import shutil
 from pathlib import Path
 from typing import Protocol
@@ -73,12 +74,14 @@ class BouchetRunner:
         self.timeout, self.transfer_timeout = timeout, transfer_timeout
         self.failure: dict[str, str] = {}      # job id -> Slurm log tail, for the server's error text
 
-    def _run(self, cmd, timeout=None, ok=(0,)):
+    def _run(self, cmd, timeout=None, ok=(0,), missing=None):
         import subprocess
         try:
             p = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout or self.timeout)
         except (subprocess.TimeoutExpired, OSError) as e:
             raise ClusterUnavailable(f"{SSH_HINT} ({type(e).__name__})") from e
+        if missing and p.returncode in (23, 24):
+            raise RuntimeError(missing)
         if p.returncode not in ok:
             raise ClusterUnavailable(f"{SSH_HINT} ({cmd[0]} exit {p.returncode}: {(p.stderr or '').strip()[-200:]})")
         return p.stdout
@@ -95,18 +98,18 @@ class BouchetRunner:
 
     def submit(self, meal_id, scan_dir):
         scan_dir = str(scan_dir).rstrip("/")
-        self._ssh(f"mkdir -p {SCR}/demo_app/scans/{meal_id} {SCR}/demo_app/out/{meal_id}")
+        self._ssh(f"mkdir -p {shlex.quote(f'{SCR}/demo_app/scans/{meal_id}')} {shlex.quote(f'{SCR}/demo_app/out/{meal_id}')}")
         self._run(["rsync", "-a", "-e", "ssh -o BatchMode=yes -o ConnectTimeout=8", scan_dir + "/",
-                   f"bouchet:{SCR}/demo_app/scans/{meal_id}/"], timeout=self.transfer_timeout)
+                   f"bouchet:{shlex.quote(f'{SCR}/demo_app/scans/{meal_id}')}/"], timeout=self.transfer_timeout)
         out = self._ssh(f"sbatch --parsable {PROJ}/demo_app/scripts/bouchet/main.sbatch "
-                        f"{SCR}/demo_app/scans/{meal_id} {SCR}/demo_app/out/{meal_id}")
+                        f"{shlex.quote(f'{SCR}/demo_app/scans/{meal_id}')} {shlex.quote(f'{SCR}/demo_app/out/{meal_id}')}")
         job = out.strip().split(";")[0]
         if not job.isdigit():
             raise ClusterUnavailable(f"sbatch gave no job id: {out.strip()[:200]!r}")
         return job
 
     def poll(self, job_id):
-        out = self._ssh(f"sacct -j {job_id} -n -o State -X")
+        out = self._ssh(f"sacct -j {shlex.quote(str(job_id))} -n -o State -X")
         words = out.split()
         if not words:
             return "queued"            # sacct has no row for a job submitted a moment ago
@@ -114,7 +117,7 @@ class BouchetRunner:
         if st:
             return st
         try:
-            self.failure[job_id] = self._ssh(f"tail -n 15 {PROJ}/logs/main-{job_id}.out")
+            self.failure[job_id] = self._ssh(f"tail -n 15 {shlex.quote(f'{PROJ}/logs/main-{job_id}.out')}")
         except ClusterUnavailable:
             pass
         return "failed"
@@ -122,5 +125,6 @@ class BouchetRunner:
     def fetch(self, meal_id, dest):
         dest = Path(dest)
         dest.mkdir(parents=True, exist_ok=True)
-        self._run(["rsync", "-a", "-e", "ssh -o BatchMode=yes -o ConnectTimeout=8", f"bouchet:{SCR}/demo_app/out/{meal_id}/result.json",
-                   f"bouchet:{SCR}/demo_app/out/{meal_id}/overlay.png", str(dest) + "/"], timeout=self.transfer_timeout)
+        self._run(["rsync", "-a", "-e", "ssh -o BatchMode=yes -o ConnectTimeout=8", f"bouchet:{shlex.quote(f'{SCR}/demo_app/out/{meal_id}')}/result.json",
+                   f"bouchet:{shlex.quote(f'{SCR}/demo_app/out/{meal_id}')}/overlay.png", str(dest) + "/"], timeout=self.transfer_timeout,
+                  missing=f"The cluster job finished but result.json/overlay.png are missing for meal {meal_id}.")
