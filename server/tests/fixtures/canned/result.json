@@ -1,0 +1,68 @@
+{
+ "schema_version": 1,
+ "scan": "canned",
+ "status": "ok",
+ "warnings": [],
+ "config": {},
+ "timings_s": {
+  "total": 1.0
+ },
+ "totals": {
+  "kcal": 222.0,
+  "protein_g": 6.3,
+  "carb_g": 48.6,
+  "fat_g": 0.7,
+  "mass_g": 168.21200000000002
+ },
+ "capture_mode": "arkit",
+ "items": [
+  {
+   "id": 1,
+   "name": "rice",
+   "name_source": "vlm",
+   "volume_ml": 150,
+   "volume_envelope_ml": 165.0,
+   "mass_volume_ml": 165.0,
+   "footprint_cm2": 40.0,
+   "height_mm": 20.0,
+   "warnings": [
+    "nutrition: no nutrition data for 'rice'"
+   ],
+   "mask_color": "#e6194b",
+   "kind": "pile",
+   "nutrition_per_100g": null,
+   "mass_g": 110.22000000000001,
+   "density_g_per_ml": 0.668,
+   "mass_confidence": 0.9,
+   "kcal": 195,
+   "protein_g": 4,
+   "carb_g": 43,
+   "fat_g": 0.4,
+   "nutrition_source": "canned fixture"
+  },
+  {
+   "id": 2,
+   "name": "broccoli",
+   "name_source": "vlm",
+   "volume_ml": 80,
+   "volume_envelope_ml": 88.0,
+   "mass_volume_ml": 88.0,
+   "footprint_cm2": 40.0,
+   "height_mm": 20.0,
+   "warnings": [
+    "nutrition: no nutrition data for 'broccoli'"
+   ],
+   "mask_color": "#3cb44b",
+   "kind": "pieces",
+   "nutrition_per_100g": null,
+   "mass_g": 57.992000000000004,
+   "density_g_per_ml": 0.659,
+   "mass_confidence": 0.9,
+   "kcal": 27,
+   "protein_g": 2.3,
+   "carb_g": 5.6,
+   "fat_g": 0.3,
+   "nutrition_source": "canned fixture"
+  }
+ ]
+}

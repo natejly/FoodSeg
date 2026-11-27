@@ -22,8 +22,15 @@
 	<string>1</string>
 	<key>LSSupportsOpeningDocumentsInPlace</key>
 	<true/>
+	<key>NSAppTransportSecurity</key>
+	<dict>
+		<key>NSAllowsLocalNetworking</key>
+		<true/>
+	</dict>
 	<key>NSCameraUsageDescription</key>
 	<string>FoodScan records color, LiDAR depth and camera poses of your plate.</string>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>FoodScan uploads scans to the laptop server on your local network.</string>
 	<key>UIFileSharingEnabled</key>
 	<true/>
 	<key>UILaunchScreen</key>
