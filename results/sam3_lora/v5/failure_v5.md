@@ -1,3 +1,5 @@
+Descriptive, post hoc (computed after the v5 verdict was recorded); cannot change the decision.
+
 | stratum | n | stock median APE | lora median APE | median gap (lora-stock) [95% CI] | median of per-item diffs | worse by >10 pts | better by >10 pts |
 |---|---|---|---|---|---|---|---|
 | all | 509 | 33.6 | 36.1 | +2.5 [-3.0, +5.8] | +0.3 | 24 % | 12 % |
