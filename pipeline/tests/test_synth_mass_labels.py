@@ -78,6 +78,8 @@ def test_mass_source_option_runs_on_tiny_subset():
     feat = VH.OUT / "features.npz"
     if not feat.exists():
         pytest.skip("features.npz missing")
+    if not any((ROOT / "data" / "synth" / VHE.E.FIT_BATCH / "scans").glob("*/gt/mass_labels.json")):
+        pytest.skip("mass_labels.json side files missing (data/ is gitignored); every item gets NaN mass")
     D0 = VH.Data(feat, "valid", "envelope")
     D1 = VH.Data(feat, "valid", "envelope", "usda_bulk")
     assert D0.n == D1.n and not np.allclose(D0.mass, D1.mass, equal_nan=True)

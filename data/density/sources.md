@@ -44,3 +44,21 @@ can be 10-25 % denser (packing) or looser (tossed salad) than a measuring cup.
 - SR portion amounts occasionally disagree with intuition (e.g. rich vanilla ice cream cup = 107 g);
   `ice cream` was therefore taken from the 1/2-cup 66 g records. `butter` SR cup (227 g) is the
   8-oz convention; true density 0.91 is used.
+
+## density_v2 edits (2026-11-10): lookup and value fixes, all from independent sources
+
+Chosen on the MF3D *dev* categories only (alphabetical even half; see results/metafood3d/e2e/runs/density_v2/README.md); no MF3D-measured density is
+stored as a table value.
+
+- FAO/INFOODS Density Database v2.0 (2012; Excel table, sheet "Density DB", `https://openknowledge.fao.org/handle/20.500.14283/ap805e`), values originate from
+  Stumbo, P.J. and Weiss, R. (2011) "Using database values to determine food density", J Food Compos Anal, doi 10.1016/j.jfca.2011.04.008:
+  - `cornbread` 0.50 -> 0.433 ("Bread, cornbread", 0.433 g/mL; stays the proxy row of the baked / fried-batter bakery group in its synonyms),
+  - `cake` 0.50 -> 0.415 ("Cake", 0.415 g/mL),
+  - new `nachos` 0.60 ("Mexican casserole w/beef, beans, cheese, chips", 0.6 g/mL; nachos is a composite dish and was a synonym of bare tortilla chips, 0.11),
+  - new `pasta mixed dish` 0.675 ("Beef, noodles and vegetables (no sauce)" 0.675; "Beef and noodles (no sauce)" 0.65); it was a synonym of plain cooked spaghetti (0.524).
+- USDA SR Legacy 2018-04, `food_portion.csv`, same cup rule as above: new `cabbage cooked` 0.634 (fdc_id 169976, "Cabbage, cooked, boiled, drained, without salt",
+  0.5 cup shredded = 75 g). Bare "cabbage" / "red cabbage" / "napa cabbage" now map to this cooked row (a plated cabbage is cooked far more often than raw);
+  the raw leaf row (`cabbage shredded`, 0.296) keeps "raw cabbage", "shredded cabbage", "coleslaw cabbage".
+- Synonyms only (no value change): `tomato chopped` += tomato slice(s); `macaroni and cheese` += mac; `burrito` (wrapped / stuffed-dough class) += gyoza, potsticker,
+  wonton, pierogi; `steak beef` += pork rib(s), spare ribs; `cornbread` += corn stick(s), corn muffin.
+- Tried and NOT shipped: dev-fitted per-kind scale on BULK_KIND_SCALE (pile 1.27, pieces 0.96): the dev/held-out ratios disagree (pile 1.28 vs 1.03, pieces 0.98 vs 1.14), held-out medians gain 0.3 points but means worsen by 2 to 4 points.

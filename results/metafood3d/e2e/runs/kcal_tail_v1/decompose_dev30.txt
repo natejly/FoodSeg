@@ -1,0 +1,37 @@
+dev_o_ape    n=133 median 29.5 mean 43.0
+dev_p_ape    n=135 median 31.4 mean 68.2
+held_o_ape   n=146 median 26.4 mean 36.3
+held_p_ape   n=148 median 26.6 mean 44.1
+all_o_ape    n=279 median 27.5 mean 39.5
+all_p_ape    n=283 median 29.3 mean 55.6
+| a | bell pepper | avocado | 1200 | 160 avocado | 22.0 |
+| a | melons | cheese | 878 | 368 Cheese, NFS | 36.0 |
+| b | crab | crab legs | 303 | 220 Frog legs | 83.0 |
+| a | shrimp | fried cashews | 224 | 574 Cashews, NFS | 146.0 |
+| a | tofu | cheesecake | 209 | 402 Cheesecake, plain | 61.0 |
+| b | bell pepper | red bell pepper | 158 | 50 Peppers, red, cooked | 22.0 |
+| b | bell pepper | red bell pepper | 149 | 50 Peppers, red, cooked | 22.0 |
+| a | melons | candied fruit | 88 | 65 Fruit, NFS | 36.0 |
+| a | mashed_potato | scrambled egg | 75 | 155 egg | 93.0 |
+| b | mac | macaroni and cheese, macaroni and  | 69 | 368 Cheese, American and Swiss | 147.0 |
+| b | chocolate | white chocolate bar | 66 | 131 Frozen yogurt bar, chocola | 535.0 |
+| a | crab | scrambled eggs | 64 | 132 Egg white, omelet, scrambl | 83.0 |
+| b | pasta_mixed_dishes | spaghetti, spaghetti | 58 | 49 Spaghetti squash, cooked | 158.0 |
+| d | chicken_nugget | food | 50 | 126 median of 166 common foods | 307.0 |
+| d | applesauce | food | 49 | 126 median of 166 common foods | 68.0 |
+| a | steak | oyster | 45 | 51 Oysters, raw | 230.0 |
+| a | chicken_nugget | yellow cheese | 33 | 368 Cheese, NFS | 307.0 |
+| b | corn_stick | corn on the cob | 32 | 187 Ham sandwich on white | 86.0 |
+| a | chicken_nugget | yellow cheese | 31 | 368 Cheese, NFS | 307.0 |
+| b | corn_stick | corn on the cob | 30 | 187 Ham sandwich on white | 86.0 |
+| b | corn_stick | corn on the cob | 28 | 187 Ham sandwich on white | 86.0 |
+| a | peanut butter and jelly sandwiches | toasted bread | 28 | 265 bread | 373.0 |
+| b | french_toast | french toast, strawberry, blackber | 28 | 273 French toast, NFS | 273.0 |
+| b | cereal bars | purple candy bar | 22 | 323 Ice cream candy bar | 471.0 |
+| a | peanut butter and jelly sandwiches | toasted bread | 21 | 265 bread | 373.0 |
+| a | chocolate | snickers bar | 15 | 376 Breakfast bar, NFS | 535.0 |
+| a | pork_rib | grilled meat | 14 | 215 Meat, NFS | 254.0 |
+| a | quesadilla | pizza slice | 14 | 274 Pizza, cheese, stuffed cru | 319.0 |
+| b | frankfurter_sandwich | hot dog | 12 | 310 Hot dog, NFS | 296.0 |
+| a | applesauce | mango puree | 11 | 60 Mango, raw | 68.0 |
+{'a wrong name': '74%', 'b lookup row (name ok)': '24%', 'd generic fallback': '2%'} sum gap 4003

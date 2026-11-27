@@ -25,7 +25,7 @@ def rect(y0, y1, x0, x1):
 
 def test_prompt_names_simplify_dedupe_ban():
     out = S.prompt_names(["Tuna_salad", "lettuce", "dish", "Meal", "food", "chicken breast", "chicken thighs",
-                          "red onion slices"], cap=10)
+                          "red onion slices"], cap=10, simplify_names=True)   # table is opt-in since c468b01
     assert out == ["salad", "chicken", "onion slices"]          # table, dedupe, last two words, no dish/meal/food
     assert S.prompt_names([f"item{i}" for i in range(30)], cap=12) == [f"item{i}" for i in range(12)]
     th = S.name_thresholds(["salad", "egg"], 0.2, {"egg": 0.15})
@@ -111,8 +111,8 @@ def test_video_mode_food_primary_split_and_name():
         _frames(d, n)
         stub = VideoStub(n)
         meta = S.segment_scan(d, ["boiled egg", "dish"], predictor=stub, container_prompts=("plate",),
-                              clutter_prompts=(), max_side=0, food_thresh=0.3, name_thresh=0.15)
-        prompts = dict(stub.prompts)
+                              clutter_prompts=(), max_side=0, food_thresh=0.3, name_thresh=0.15, simplify_names=True)
+        prompts = dict(stub.prompts)      # simplify_names is opt-in (default False): "boiled egg" -> prompt "egg"
         assert prompts["food"] == 0.3 and prompts["egg"] == 0.15 and "dish" not in prompts
         assert sorted(v["name"] for v in meta.values()) == ["boiled egg", "food", "food"]   # original name; prompt was "egg"
         masks, _ = S.load_masks(d)
@@ -259,8 +259,10 @@ def test_image_mode_covote_linker_consistent_ids_and_lift(monkeypatch):
         for fi in range(1, n):                                       # same id on the same object in every frame
             assert (masks[fi] == masks[0]).all()
         assert set(np.unique(masks[0])) - {0, 254} == set(meta)
-        egg = [k for k, v in meta.items() if v["name"] == "egg"]
-        assert len(egg) == 1 and (masks[0][20, 20] == egg[0]) and meta[egg[0]]["n_frames"] == n
+        egg = [k for k, v in meta.items() if v["name"] == "egg"]    # named by SAM's own egg prompt
+        assert len(egg) == 1 and meta[egg[0]]["name"] == "egg" and (masks[0][20, 20] == egg[0]) and meta[egg[0]]["n_frames"] == n
+        assert all(v["name"] == "food" and v["name_candidates"] == ["egg"] for k, v in meta.items() if k != egg[0])  # no SAM support: stays generic, VLM name = unconfirmed candidate
+        egg = egg[:1]
         scores = S.load_scores(d)
         assert all(set(scores[fi]) == set(np.unique(masks[fi])) - {0} for fi in range(n))
         lift = L.lift_for_meal(None, masks, pts, None, meta2, weighting="cos+qual", save_to=d / "lift.npz")

@@ -356,11 +356,172 @@ def _merge(clouds):
     return pc
 
 
+# --- table-plane anchoring (drift correction) ---------------------------------------------
+
+ANCHOR_DIST = 0.004          # m, RANSAC inlier band of the per-frame table plane (about 2 x LiDAR noise)
+ANCHOR_MIN_PTS = 1500        # table inliers needed to trust a frame's plane
+ANCHOR_MIN_FRAC = 0.25       # ... and their share of the frame's points
+ANCHOR_MAX_TILT = np.radians(15)   # per-frame plane normal vs ARKit gravity (+y)
+
+
+def _frame_plane(f: Frame, max_depth: float = 0.8):
+    """Table plane of one frame in world coordinates: (n up, point on plane = inlier centroid, n_inliers) or None.
+    RANSAC on the high-confidence depth (the table is the dominant plane), then least squares on the inliers."""
+    d = f.masked_depth(max_depth=max_depth)
+    v, u = np.nonzero(d)
+    if len(v) < ANCHOR_MIN_PTS:
+        return None
+    z = d[v, u].astype(np.float64)
+    K = f.K_depth
+    p = np.stack([(u - K[0, 2]) * z / K[0, 0], (v - K[1, 2]) * z / K[1, 1], z], 1)
+    P = p @ f.T_cw[:3, :3].T + f.T_cw[:3, 3]
+    pc = o3d.geometry.PointCloud(o3d.utility.Vector3dVector(P))
+    (a, b, c, e), inl = pc.segment_plane(ANCHOR_DIST, 3, 300)
+    if len(inl) < max(ANCHOR_MIN_PTS, ANCHOR_MIN_FRAC * len(P)):
+        return None
+    Q = P[inl]
+    for _ in range(2):   # LSQ refit on the band around the fitted plane
+        ctr = Q.mean(0)
+        n = np.linalg.svd(Q - ctr, full_matrices=False)[2][-1]
+        n = n if n[1] >= 0 else -n
+        Q = P[np.abs((P - ctr) @ n) < ANCHOR_DIST]
+    if n[1] < np.cos(ANCHOR_MAX_TILT):
+        return None
+    return n, Q.mean(0), len(Q)
+
+
 def _rot_between(a: np.ndarray, b: np.ndarray) -> np.ndarray:
     """Minimal rotation taking unit vector a to b."""
     v, c = np.cross(a, b), float(a @ b)
     K = np.array([[0, -v[2], v[1]], [v[2], 0, -v[0]], [-v[1], v[0], 0]])
     return np.eye(3) + K + K @ K / (1 + c) if c > -0.999999 else -np.eye(3)
+
+
+def anchor_to_table(frames: list[Frame], max_tilt_fix: float = np.radians(5), max_shift_fix: float = 0.05) -> dict:
+    """Drift correction: put every frame's table plane on one common plane, in place (Frame.T_cw, OpenCV c2w).
+
+    The support plane is the strongest constraint a hand-held orbit has: each frame sees a lot of it, a random-walk
+    pose error tilts it and moves it up or down, and TSDF fusion then smears the support surface and the item's
+    lowest layer. Per frame: tilt about the plane's centroid so its normal equals the common normal (median over frames),
+    then move along that normal so the plane sits at the common height (median). In-plane position and yaw are not
+    observable from a flat plane and stay as tracked. Frames with no clear plane, or a correction beyond
+    max_tilt_fix / max_shift_fix (tracking failure, not drift), are left unchanged.
+    -> info dict (n frames, n corrected, per-frame tilt/shift fixes).
+    """
+    pl = [_frame_plane(f) for f in frames]
+    ok = [i for i, p in enumerate(pl) if p is not None]
+    if len(ok) < 3:
+        return {"corrected": 0, "frames": len(frames), "why": "fewer than 3 frames with a table plane"}
+    n_ref = np.median([pl[i][0] for i in ok], 0)
+    n_ref /= np.linalg.norm(n_ref)
+    h = [float(n_ref @ pl[i][1]) for i in ok]
+    h_ref = float(np.median(h))
+    tilt, shift, done = [], [], 0
+    for i in ok:
+        n, c, _ = pl[i]
+        R = _rot_between(n, n_ref)
+        s = h_ref - float(n_ref @ c)       # c rotates about itself, so its height along n_ref is unchanged by R
+        ang = float(np.arccos(np.clip(n @ n_ref, -1, 1)))
+        if ang > max_tilt_fix or abs(s) > max_shift_fix:
+            continue
+        D = np.eye(4)
+        D[:3, :3] = R
+        D[:3, 3] = c - R @ c + s * n_ref
+        frames[i].T_cw = D @ frames[i].T_cw
+        tilt.append(np.degrees(ang)); shift.append(s * 1000); done += 1
+    return {"corrected": done, "frames": len(frames), "tilt_deg_median": float(np.median(tilt)) if tilt else 0.0,
+            "shift_mm_median": float(np.median(np.abs(shift))) if shift else 0.0, "n_ref": n_ref.tolist(), "h_ref": h_ref}
+
+
+INPLANE_MIN_H = 0.005        # m, points this far above the common plane are "object" (the table has no in-plane texture)
+INPLANE_VOX = 0.004
+INPLANE_MAX_DIST = 0.015     # correspondence gate
+INPLANE_RIDGE = 1e-3         # pull towards the tracked pose (unit-free: scaled against the point count)
+
+
+def _object_cloud(f: Frame, n_ref, h_ref, max_depth: float = 0.8):
+    """World points (and normals) of the frame's depth more than INPLANE_MIN_H above the common plane, voxel-thinned."""
+    d = f.masked_depth(max_depth=max_depth)
+    v, u = np.nonzero(d)
+    z = d[v, u].astype(np.float64)
+    K = f.K_depth
+    p = np.stack([(u - K[0, 2]) * z / K[0, 0], (v - K[1, 2]) * z / K[1, 1], z], 1)
+    P = p @ f.T_cw[:3, :3].T + f.T_cw[:3, 3]
+    P = P[P @ n_ref - h_ref > INPLANE_MIN_H]
+    pc = o3d.geometry.PointCloud(o3d.utility.Vector3dVector(P)).voxel_down_sample(INPLANE_VOX)
+    if len(pc.points) < 50:
+        return None
+    pc.estimate_normals(o3d.geometry.KDTreeSearchParamHybrid(radius=3 * INPLANE_VOX, max_nn=24))
+    pc.orient_normals_towards_camera_location(f.T_cw[:3, 3])
+    return np.asarray(pc.points), np.asarray(pc.normals)
+
+
+def align_in_plane(frames: list[Frame], n_ref, h_ref, sweeps: int = 2, icp_iters: int = 8,
+                   max_shift: float = 0.03, max_yaw: float = np.radians(4)) -> dict:
+    """Second drift step, after anchor_to_table: fix what a flat table cannot see, the position in the plane and the yaw.
+    Each frame's object points (above the common plane) are registered to the other frames' object points with
+    point-to-plane ICP restricted to the three plane-parallel degrees of freedom (2 translations + rotation about the
+    plane normal); height and tilt stay as anchored. Gauss-Seidel over the frames, `sweeps` passes, ridge towards the
+    tracked pose, corrections beyond max_shift / max_yaw are rejected for that frame. Frames in place (Frame.T_cw)."""
+    from scipy.spatial import cKDTree
+    n_ref = np.asarray(n_ref, float)
+    cl = [_object_cloud(f, n_ref, h_ref) for f in frames]
+    ok = [i for i, c in enumerate(cl) if c is not None]
+    if len(ok) < 3:
+        return {"in_plane": 0, "why": "too few object clouds"}
+    uu = np.cross(n_ref, [1.0, 0, 0]); uu = uu / np.linalg.norm(uu) if np.linalg.norm(uu) > 0.1 else np.cross(n_ref, [0, 0, 1.0])
+    uu /= np.linalg.norm(uu); vv = np.cross(n_ref, uu)
+    pivot = np.concatenate([cl[i][0] for i in ok]).mean(0)
+    cum = {i: np.zeros(3) for i in ok}     # (a, b, theta) applied so far, for the rejection test
+    W = 0.05                                # m, scales theta against the translations
+    for _ in range(sweeps):
+        for i in ok:
+            P, N = cl[i]
+            Q = np.concatenate([cl[j][0] for j in ok if j != i]); QN = np.concatenate([cl[j][1] for j in ok if j != i])
+            tree = cKDTree(Q)
+            tot = np.zeros(3)
+            for _ in range(icp_iters):
+                dist, k = tree.query(P)
+                m = dist < INPLANE_MAX_DIST
+                if m.sum() < 30:
+                    break
+                p, q, nq = P[m], Q[k[m]], QN[k[m]]
+                r = np.einsum("ij,ij->i", nq, p - q)
+                J = np.stack([nq @ uu, nq @ vv, W * np.einsum("ij,ij->i", nq, np.cross(n_ref, p - pivot))], 1)
+                A = J.T @ J + INPLANE_RIDGE * len(p) * np.eye(3)
+                x = -np.linalg.solve(A, J.T @ r)
+                a, b, th = x[0], x[1], x[2] * W
+                c, s_ = np.cos(th), np.sin(th)
+                Rz = c * np.eye(3) + s_ * np.array([[0, -n_ref[2], n_ref[1]], [n_ref[2], 0, -n_ref[0]], [-n_ref[1], n_ref[0], 0]]) \
+                    + (1 - c) * np.outer(n_ref, n_ref)
+                P = (P - pivot) @ Rz.T + pivot + a * uu + b * vv
+                N = N @ Rz.T
+                tot += [a, b, th]
+                if np.linalg.norm([a, b]) < 2e-5 and abs(th) < 1e-5:
+                    break
+            new = cum[i] + tot
+            if np.linalg.norm(new[:2]) > max_shift or abs(new[2]) > max_yaw:
+                continue
+            cum[i] = new; cl[i] = (P, N)
+    for i in ok:   # compose the accumulated corrections (small angles: sweeps are re-solved on moving clouds, so sum is exact enough)
+        a, b, th = cum[i]
+        c, s_ = np.cos(th), np.sin(th)
+        Rz = c * np.eye(3) + s_ * np.array([[0, -n_ref[2], n_ref[1]], [n_ref[2], 0, -n_ref[0]], [-n_ref[1], n_ref[0], 0]]) \
+            + (1 - c) * np.outer(n_ref, n_ref)
+        D = np.eye(4)
+        D[:3, :3] = Rz
+        D[:3, 3] = pivot - Rz @ pivot + a * uu + b * vv
+        frames[i].T_cw = D @ frames[i].T_cw
+    sh = [np.linalg.norm(cum[i][:2]) * 1000 for i in ok]
+    return {"in_plane": len(ok), "shift_mm_median": float(np.median(sh)), "yaw_deg_median": float(np.median([abs(np.degrees(cum[i][2])) for i in ok]))}
+
+
+def correct_drift(frames: list[Frame], in_plane: bool = True) -> dict:
+    """anchor_to_table, then align_in_plane (Scan(poses="anchor")). -> merged info dict."""
+    info = anchor_to_table(frames)
+    if in_plane and "n_ref" in info:
+        info["in_plane"] = align_in_plane(frames, info["n_ref"], info["h_ref"])
+    return info
 
 
 # --- evaluation helpers -------------------------------------------------------------------

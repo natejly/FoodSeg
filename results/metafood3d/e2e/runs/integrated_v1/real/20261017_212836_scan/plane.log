@@ -1,0 +1,133 @@
+integrate:   0%|          | 0/146 [00:00<?, ?it/s]integrate:   1%|▏         | 2/146 [00:00<00:09, 14.65it/s]integrate:   3%|▎         | 4/146 [00:00<00:09, 15.23it/s]integrate:   4%|▍         | 6/146 [00:00<00:09, 15.52it/s]integrate:   5%|▌         | 8/146 [00:00<00:08, 15.85it/s]integrate:   7%|▋         | 10/146 [00:00<00:08, 16.29it/s]integrate:   8%|▊         | 12/146 [00:00<00:08, 16.50it/s]integrate:  10%|▉         | 14/146 [00:00<00:07, 16.67it/s]integrate:  11%|█         | 16/146 [00:00<00:07, 16.72it/s]integrate:  12%|█▏        | 18/146 [00:01<00:07, 16.85it/s]integrate:  14%|█▎        | 20/146 [00:01<00:07, 16.86it/s]integrate:  15%|█▌        | 22/146 [00:01<00:07, 16.66it/s]integrate:  16%|█▋        | 24/146 [00:01<00:07, 16.88it/s]integrate:  18%|█▊        | 26/146 [00:01<00:07, 17.07it/s]integrate:  19%|█▉        | 28/146 [00:01<00:06, 17.32it/s]integrate:  21%|██        | 30/146 [00:01<00:06, 17.34it/s]integrate:  22%|██▏       | 32/146 [00:01<00:06, 17.29it/s]integrate:  23%|██▎       | 34/146 [00:02<00:06, 17.08it/s]integrate:  25%|██▍       | 36/146 [00:02<00:06, 16.96it/s]integrate:  26%|██▌       | 38/146 [00:02<00:06, 16.97it/s]integrate:  27%|██▋       | 40/146 [00:02<00:06, 16.95it/s]integrate:  29%|██▉       | 42/146 [00:02<00:06, 16.92it/s]integrate:  30%|███       | 44/146 [00:02<00:06, 16.87it/s]integrate:  32%|███▏      | 46/146 [00:02<00:05, 16.80it/s]integrate:  33%|███▎      | 48/146 [00:02<00:05, 17.04it/s]integrate:  34%|███▍      | 50/146 [00:02<00:05, 17.26it/s]integrate:  36%|███▌      | 52/146 [00:03<00:05, 17.55it/s]integrate:  37%|███▋      | 54/146 [00:03<00:05, 17.75it/s]integrate:  38%|███▊      | 56/146 [00:03<00:04, 18.11it/s]integrate:  40%|███▉      | 58/146 [00:03<00:04, 18.58it/s]integrate:  42%|████▏     | 61/146 [00:03<00:04, 19.27it/s]integrate:  43%|████▎     | 63/146 [00:03<00:04, 19.34it/s]integrate:  45%|████▌     | 66/146 [00:03<00:04, 19.72it/s]integrate:  47%|████▋     | 68/146 [00:03<00:03, 19.78it/s]integrate:  48%|████▊     | 70/146 [00:03<00:03, 19.80it/s]integrate:  49%|████▉     | 72/146 [00:04<00:03, 19.75it/s]integrate:  51%|█████     | 74/146 [00:04<00:03, 19.63it/s]integrate:  52%|█████▏    | 76/146 [00:04<00:03, 19.62it/s]integrate:  53%|█████▎    | 78/146 [00:04<00:03, 19.31it/s]integrate:  55%|█████▍    | 80/146 [00:04<00:03, 18.90it/s]integrate:  56%|█████▌    | 82/146 [00:04<00:03, 18.59it/s]integrate:  58%|█████▊    | 84/146 [00:04<00:03, 18.47it/s]integrate:  59%|█████▉    | 86/146 [00:04<00:03, 18.44it/s]integrate:  60%|██████    | 88/146 [00:04<00:03, 18.30it/s]integrate:  62%|██████▏   | 90/146 [00:05<00:03, 18.05it/s]integrate:  63%|██████▎   | 92/146 [00:05<00:03, 17.58it/s]integrate:  64%|██████▍   | 94/146 [00:05<00:02, 17.45it/s]integrate:  66%|██████▌   | 96/146 [00:05<00:02, 17.52it/s]integrate:  67%|██████▋   | 98/146 [00:05<00:02, 17.53it/s]integrate:  68%|██████▊   | 100/146 [00:05<00:02, 17.30it/s]integrate:  70%|██████▉   | 102/146 [00:05<00:02, 17.20it/s]integrate:  71%|███████   | 104/146 [00:05<00:02, 17.00it/s]integrate:  73%|███████▎  | 106/146 [00:06<00:02, 16.87it/s]integrate:  74%|███████▍  | 108/146 [00:06<00:02, 16.62it/s]integrate:  75%|███████▌  | 110/146 [00:06<00:02, 16.44it/s]integrate:  77%|███████▋  | 112/146 [00:06<00:02, 16.31it/s]integrate:  78%|███████▊  | 114/146 [00:06<00:01, 16.22it/s]integrate:  79%|███████▉  | 116/146 [00:06<00:01, 16.19it/s]integrate:  81%|████████  | 118/146 [00:06<00:01, 16.04it/s]integrate:  82%|████████▏ | 120/146 [00:06<00:01, 15.95it/s]integrate:  84%|████████▎ | 122/146 [00:07<00:01, 15.69it/s]integrate:  85%|████████▍ | 124/146 [00:07<00:01, 15.58it/s]integrate:  86%|████████▋ | 126/146 [00:07<00:01, 15.46it/s]integrate:  88%|████████▊ | 128/146 [00:07<00:01, 15.42it/s]integrate:  89%|████████▉ | 130/146 [00:07<00:01, 15.45it/s]integrate:  90%|█████████ | 132/146 [00:07<00:00, 15.78it/s]integrate:  92%|█████████▏| 134/146 [00:07<00:00, 16.07it/s]integrate:  93%|█████████▎| 136/146 [00:07<00:00, 16.20it/s]integrate:  95%|█████████▍| 138/146 [00:08<00:00, 16.25it/s]integrate:  96%|█████████▌| 140/146 [00:08<00:00, 16.35it/s]integrate:  97%|█████████▋| 142/146 [00:08<00:00, 16.54it/s]integrate:  99%|█████████▊| 144/146 [00:08<00:00, 16.77it/s]integrate: 100%|██████████| 146/146 [00:08<00:00, 16.81it/s]integrate: 100%|██████████| 146/146 [00:08<00:00, 17.16it/s]
+/nfs/roberts/project/cpsc4900/cpsc4900_njl36/envs/thesis/lib/python3.12/site-packages/torch/jit/_script.py:1491: FutureWarning: `torch.jit.script` is deprecated. Please switch to `torch.compile` or `torch.export`.
+  warnings.warn(
+image: 3 food instances (3 named), prompts ['sweet potato', 'kiwi']
+{
+ "scan": "20261017_212836_scan",
+ "mass_rule": "envelope",
+ "frames": 292,
+ "support": {
+  "container": "plane",
+  "plane": {
+   "robust": true,
+   "gravity_fallback": false,
+   "tilt_deg": 0.8115085616073978,
+   "n_inliers": 144582
+  },
+  "lift": {
+   "weighting": "cos+qual",
+   "merged_ids": {
+    "3": 2
+   },
+   "frames": 292,
+   "agree_fraction": 0.991905653661028
+  },
+  "merge": {
+   "merged": {},
+   "items": 2
+  }
+ },
+ "plane_normal": [
+  0.0027534340761108827,
+  0.999899699362912,
+  -0.013892797225400879
+ ],
+ "container_fit_ok": null,
+ "dropped_items": [],
+ "items": [
+  {
+   "id": 1,
+   "name": "kiwi",
+   "mask_score": 0.9648136504708904,
+   "label_margin": 0.9000985026359558,
+   "agree_fraction": 0.9747879359095193,
+   "n_points": 4244,
+   "crop": "label",
+   "crop_faces": 10401,
+   "crop_label_faces": 10401,
+   "kind": "single",
+   "kind_source": "name",
+   "volume_envelope_ml": 116.19668357534083,
+   "volume_ml": 116.19668357534083,
+   "envelope_ratio": 1.28,
+   "volume_solid_est_ml": 90.77865904323502,
+   "footprint_cm2": 29.8,
+   "height_mm": 52.08222450645093,
+   "height_max_mm": 53.550981908553396,
+   "mass_g": 90.77865904323502,
+   "mass_rule": "solid_material",
+   "density_used_g_ml": 1.0,
+   "density_kind": "material",
+   "density_source": "USDA FoodData Central SR Legacy (2018-04 CSV, food_portion.csv) https://fdc.nal.usda.gov/",
+   "density_conf": 0.9,
+   "mass_confidence": 0.54,
+   "density_g_per_ml": 1.0,
+   "kcal": 55.374982016373366,
+   "protein_g": 1.034876713092879,
+   "carb_g": 13.308151415738255,
+   "fat_g": 0.47204902702482215,
+   "nutrition_source": "local:nutrition_local.csv - USDA FDC SR Legacy 168153 Kiwifruit green raw",
+   "nutrition_per_100g": {
+    "kcal": 61.0,
+    "protein_g": 1.14,
+    "carb_g": 14.66,
+    "fat_g": 0.52
+   }
+  },
+  {
+   "id": 2,
+   "name": "sweet potato",
+   "mask_score": 0.969287966008772,
+   "label_margin": 0.9464487433433533,
+   "agree_fraction": 0.9810932475884244,
+   "n_points": 7775,
+   "crop": "label",
+   "crop_faces": 17729,
+   "crop_label_faces": 17729,
+   "kind": "single",
+   "kind_source": "name",
+   "volume_envelope_ml": 279.4890929688328,
+   "volume_ml": 279.4890929688328,
+   "envelope_ratio": 1.28,
+   "volume_solid_est_ml": 218.3508538819006,
+   "footprint_cm2": 62.68,
+   "height_mm": 63.724168380001636,
+   "height_max_mm": 67.03296750009044,
+   "mass_g": 240.18593927009067,
+   "mass_rule": "solid_material",
+   "density_used_g_ml": 1.1,
+   "density_kind": "material",
+   "density_source": "USDA FoodData Central SR Legacy (2018-04 CSV, food_portion.csv) https://fdc.nal.usda.gov/",
+   "density_conf": 0.9,
+   "mass_confidence": 0.54,
+   "density_g_per_ml": 1.1,
+   "kcal": 206.559907772278,
+   "protein_g": 3.7709192465404238,
+   "carb_g": 48.32541098114225,
+   "fat_g": 0.12009296963504534,
+   "nutrition_source": "local:nutrition_local.csv - USDA FDC SR Legacy 168482 Sweet potato raw unprepared",
+   "nutrition_per_100g": {
+    "kcal": 86.0,
+    "protein_g": 1.57,
+    "carb_g": 20.12,
+    "fat_g": 0.05
+   }
+  }
+ ],
+ "totals": {
+  "volume_ml": 395.6857765441736,
+  "volume_envelope_ml": 395.6857765441736,
+  "volume_solid_est_ml": 309.1295129251356,
+  "mass_g": 330.9645983133257,
+  "kcal": 261.9348897886514,
+  "protein_g": 4.805795959633302,
+  "carb_g": 61.63356239688051,
+  "fat_g": 0.5921419966598676
+ },
+ "prompt_names": [
+  "sweet potato",
+  "kiwi"
+ ],
+ "status": "ok",
+ "relaxed_sam": false
+}

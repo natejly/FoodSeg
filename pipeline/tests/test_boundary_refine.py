@@ -2,8 +2,10 @@ import sys
 from pathlib import Path
 
 import numpy as np
+import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+pytest.importorskip("maxflow", reason="PyMaxflow not installed")  # alpha-expansion graph cuts
 from foodscan.boundary_refine import Graph, RefineParams, refine_labels  # noqa: E402
 
 

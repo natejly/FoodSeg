@@ -1,7 +1,7 @@
 """diag9 (footprint-loss buckets) per pose condition, plus coverage: python -m eval.sam3d_synth_drift_diag ROOT/COND  -> ROOT/COND/diag.json.
 Same logic as $PROJ/diag_synth/diag9.py (GT height-map cells, 2 mm, not covered by a fused point labelled as the item); adds the total GT
 height-map volume so coverage = 1 - lost / total, and the covered-cell fraction."""
-import json, sys
+import json, os, sys
 from pathlib import Path
 
 import numpy as np
@@ -11,10 +11,11 @@ from foodscan.loader import Scan
 from foodscan.volume import Plane
 from eval.sam3d_synth_prep import gt_support
 
-P = Path("/nfs/roberts/project/cpsc4900/cpsc4900_njl36"); SD = P / "data/synth/nvpilot"
+P = Path("/nfs/roberts/project/cpsc4900/cpsc4900_njl36"); SD = Path(os.environ.get("SYNTH_GT", P / "data/synth/nvpilot"))
 root = Path(sys.argv[1]); sp = json.loads((P / "data/sam3d_synth/split.json").read_text()); cell = 0.002
+tfs = None
 B = ("clean_vis_never_returned", "never_visible", "returned_label_not_item", "returned_but_no_fused_pt_in_cell")
-tot = dict(gt_hm_vol=0.0, cells=0, cells_covered=0, **{k: 0.0 for k in ("lost_vol",) + B}); per = {}
+tot = dict(gt_hm_vol=0.0, cells=0, cells_covered=0, **{k: 0.0 for k in ("lost_vol", "gap_nbr_vol", "gap_cells", "gap_nbr_cells")+ B}); per = {}
 for sc in sorted(p.name for p in (root / "scans").iterdir()):
     if not (root / "scans" / sc / "lift.npz").exists():
         continue
@@ -53,7 +54,11 @@ for sc in sorted(p.name for p in (root / "scans").iterdir()):
             if not seen_clean: s["never_visible"] += v
             elif not seen_obs: s["clean_vis_never_returned"] += v
             elif near: s["returned_label_not_item"] += v
-            else: s["returned_but_no_fused_pt_in_cell"] += v
+            else:
+                s["returned_but_no_fused_pt_in_cell"] += v
+                s["gap_cells"] += 1                                   # sampling gap? an item point within +-2 cells (4 mm) of the empty cell
+                if any((k[0] + a, k[1] + b) in tf for a in range(-2, 3) for b in range(-2, 3)):
+                    s["gap_nbr_vol"] += v; s["gap_nbr_cells"] += 1
     per[sc] = s
     for k in tot: tot[k] += s[k]
     print(sc, {k: round(v) for k, v in s.items()}, flush=True)

@@ -408,7 +408,195 @@ def estimate_all(obj_pts: np.ndarray, plane: Plane,
     return out
 
 
+# ---- space carving (solid volume; the alternative to plane closing) ----------------------------
+
+def depth_views(scan, stride: int = 2, min_conf: int = 2, max_depth: float = 0.8) -> list:
+    """[(K_depth, T_cw, depth)] per good frame, depth masked exactly as `fuse.fuse` does (0 = no return)."""
+    return [(f.K_depth, f.T_cw, f.masked_depth(min_conf=min_conf, max_depth=max_depth))
+            for f in scan.good_frames(stride)]
+
+
+def carve_survivors(X: np.ndarray, views, margin: float = 0.004, min_votes: int = 1, pix_off: float = 0.5,
+                    carve_no_return: bool = False) -> np.ndarray:
+    """Space carving core: bool (N,) of points of `X` (world, metres) that no camera sees past.
+
+    views: iterable of (K, T_cw, depth): K 3x3 for the depth image, T_cw 4x4 OpenCV camera-to-world, depth HxW
+    metres (<= 0 / nan = no return; inf allowed). A point is "seen past" by a view when it projects inside the image
+    and its depth z < observed depth - `margin` (so a point behind or within `margin` of the visible surface stays).
+    It is removed after `min_votes` such views (>1 shrugs off single flying pixels). `pix_off` is 0.5 when K puts
+    pixel centres on integer indices (Frame.K_depth), 0.0 when centres are at index + 0.5. `carve_no_return`:
+    a pixel without a return also carves (only safe on clean depth, e.g. a renderer; real LiDAR has dropouts).
+    Shared by run_meal (--volume carve), eval/mf3d_e2e_diag.py and eval/mf3d_views.py.
+    """
+    votes = np.zeros(len(X), np.int16)
+    keep = np.ones(len(X), bool)
+    for K, T, depth in views:
+        idx = np.nonzero(keep)[0]
+        if len(idx) == 0:
+            break
+        c = (X[idx] - T[:3, 3]) @ T[:3, :3]                  # world -> camera (OpenCV)
+        z = c[:, 2]
+        zs = np.where(z > 1e-6, z, 1.0)
+        u = np.floor(K[0, 0] * c[:, 0] / zs + K[0, 2] + pix_off).astype(int)
+        v = np.floor(K[1, 1] * c[:, 1] / zs + K[1, 2] + pix_off).astype(int)
+        h, w = depth.shape
+        ins = (z > 1e-6) & (u >= 0) & (u < w) & (v >= 0) & (v < h)
+        d = np.full(len(idx), -1.0)
+        d[ins] = depth[v[ins], u[ins]]
+        d = np.where(d > 0, d, np.inf if carve_no_return else -1.0)     # also catches nan
+        d[~ins] = -1.0
+        votes[idx[z < d - margin]] += 1
+        keep &= votes < min_votes
+    return keep
+
+
+# Carving margin = c x (the scan's own depth noise). Defaults calibrated on the dev categories of the MF3D sim at
+# sigma 1-4 mm + iPad artefacts (results/metafood3d/e2e/runs/geom_adaptive/adaptive.md).
+CARVE_MARGIN_K = 1.0         # c: margin = max(floor, c * sigma_hat)
+CARVE_MARGIN_FLOOR = 0.001   # m
+CARVE_VOTE_FRAC = 0.05       # min_votes = max(CARVE_MIN_VOTES, ceil(frac * n_views))
+CARVE_MIN_VOTES = 2          # floor of min_votes (a single view's noise or flying pixel cannot carve)
+
+
+def depth_noise_sigma(views, plane: Plane, stride: int = 3, band: float = 0.02) -> float | None:
+    """Per-ray depth noise (m) measured on the scan itself: robust spread of (observed - predicted) depth on the table.
+
+    For every pixel of every view the depth at which the ray meets the support plane is predicted; pixels within `band`
+    of it are table (objects and flying pixels fall outside or are rejected by the median), and sigma = 1.4826 x the
+    median |residual| about ZERO (not about the median), so a per-view depth offset or pose jitter, which also make
+    carving cut the object, inflates it like random noise does. None when too few table pixels."""
+    res = []
+    for K, T, depth in views:
+        d = depth[::stride, ::stride]
+        v, u = np.mgrid[0:depth.shape[0]:stride, 0:depth.shape[1]:stride]
+        dc = np.stack([(u - K[0, 2]) / K[0, 0], (v - K[1, 2]) / K[1, 1], np.ones(u.shape)], -1)   # K_depth: pixel centres on integers
+        slope = (dc @ T[:3, :3].T) @ plane.normal                    # d height / d z along the ray
+        h0 = plane.height(T[:3, 3][None])[0]
+        ok = (d > 0) & (slope < -1e-3)
+        zp = np.where(ok, -h0 / np.where(ok, slope, -1.0), 0.0)
+        r = (d - zp)[ok & (np.abs(d - zp) < band)]
+        res.append(r)
+    r = np.concatenate(res) if res else np.zeros(0)
+    return float(1.4826 * np.median(np.abs(r))) if len(r) > 2000 else None
+
+
+def carve_margin(sigma: float | None, k: float | None = None, floor_mm: float | None = None,
+                 fixed_mm: float | None = None) -> float:
+    """Margin in m. `fixed_mm` overrides; else max(floor, k x sigma) (sigma None: the floor)."""
+    if fixed_mm is not None:
+        return fixed_mm / 1000
+    k = CARVE_MARGIN_K if k is None else k
+    floor = CARVE_MARGIN_FLOOR if floor_mm is None else floor_mm / 1000
+    return max(floor, k * (sigma or 0.0))
+
+
+def auto_carve(views, sigma: float | None, centre: np.ndarray, plane: Plane, min_views: int = 8,
+               max_gap_deg: float = 210.0, sigma_range=(0.0003, 0.012)) -> tuple[bool, str]:
+    """(carve?, reason) for --volume auto: enough views, spread in azimuth about `centre`, and a sane noise estimate."""
+    if len(views) < min_views:
+        return False, f"{len(views)} views < {min_views}"
+    u, v = plane.basis()
+    rel = np.array([T[:3, 3] - centre for _, T, _ in views])
+    az = np.sort(np.arctan2(rel @ v, rel @ u))
+    gap = np.degrees(np.max(np.diff(np.r_[az, az[0] + 2 * np.pi])))
+    if gap > max_gap_deg:
+        return False, f"largest azimuth gap {gap:.0f} deg > {max_gap_deg:.0f}"
+    if sigma is None or not sigma_range[0] <= sigma <= sigma_range[1]:
+        return False, f"depth noise estimate {sigma} outside {sigma_range}"
+    return True, f"{len(views)} views, azimuth gap {gap:.0f} deg, sigma {sigma * 1000:.1f} mm"
+
+
+def carve_plan(mode: str, views, plane: Plane, centre: np.ndarray, k: float | None = None, floor_mm: float | None = None,
+               fixed_mm: float | None = None) -> tuple[bool, float, dict]:
+    """(use carving, margin m, info) for volume mode 'carve' (always) or 'auto' (`auto_carve` gate; else plane closing)."""
+    sigma = depth_noise_sigma(views, plane)
+    margin = carve_margin(sigma, k, floor_mm, fixed_mm)
+    use, why = (True, "forced") if mode == "carve" else auto_carve(views, sigma, centre, plane)
+    return use, margin, {"mode": mode, "used": use, "why": why, "sigma_mm": None if sigma is None else sigma * 1000,
+                         "margin_mm": margin * 1000}
+
+
+def make_owner(pts: np.ndarray, labels: np.ndarray):
+    """(KD-tree, labels) over the food-labelled points (label > 0) of the fused cloud, for `carve_item_volume`."""
+    from scipy.spatial import cKDTree
+    m = labels > 0
+    return (cKDTree(pts[m]), labels[m]) if m.any() else None
+
+
+def carve_item_volume(item_pts: np.ndarray, plane: Plane, views, owner=None, item_id: int | None = None,
+                      vox: float = 0.002, margin: float = 0.002, min_votes: int | None = None,
+                      cap_to_surface: bool = True, vote_frac: float | None = None) -> tuple[float, dict]:
+    """Carved (solid) volume in mL of one item resting on `plane`.
+
+    Candidate voxels (`vox` grid in the plane basis, centres above the plane) are the columns under the item's
+    plan-view footprint (`_plan_occupancy` of its points, so table next to the item is never a candidate), up to the
+    visible top surface of each column (`cap_to_surface`: the per-cell maximum height of the item's points, holes
+    filled like `height_map_volume`; this is the plane-closed solid, so carving can only remove volume). Without the cap the
+    candidates reach `margin` above the highest point and the survivors keep a shell of up to `margin` x cos(view angle)
+    over the whole surface, which is a few tens of percent on a small item. `carve_survivors` then removes everything
+    a camera sees past. With `owner` (`make_owner`) and `item_id`, survivors count only if the nearest food-labelled
+    point of the cloud is this item's, so a touching neighbour hidden inside the footprint is not added. Undercuts and
+    overhangs end up empty where a low view sees under them. Needs a plane support, not a container.
+    The margin should be `carve_margin(depth_noise_sigma(...))` = max(1 mm, 1.0 x the scan's own per-ray depth noise) with
+    min_votes max(2, ceil(0.05 x n_views)) (CARVE_* constants; geom_adaptive/adaptive.md): a fixed 2 mm margin was right
+    for 1 mm sensor noise but eroded 20-40 % at 3-6 mm. Multi-view only: from one view nothing can
+    be carved and the per-cell-maximum cap is a few points above the mesh prism.
+    """
+    if len(item_pts) == 0 or not views:
+        return 0.0, {"carve_voxels": 0}
+    occ, uv0 = _plan_occupancy(item_pts, plane, vox)
+    ii, jj = np.nonzero(occ)
+    h = plane.height(item_pts)
+    hmax = float(h.max())
+    hs = (np.arange(int(np.ceil((hmax + (0.0 if cap_to_surface else margin)) / vox))) + 0.5) * vox
+    u, v = plane.basis()
+    a, b = uv0[0] + (ii + 0.5) * vox, uv0[1] + (jj + 0.5) * vox
+    X = (a[:, None, None] * u + b[:, None, None] * v
+         + (hs[None, :, None] - plane.d) * plane.normal)
+    if cap_to_surface:
+        c = np.floor((plane.project_2d(item_pts) - uv0) / vox).astype(int)
+        top = np.full(occ.shape, np.nan)
+        np.fmax.at(top, (c[:, 0], c[:, 1]), h)
+        top = _fill_nan_inside_footprint(top)
+        top = np.where(np.isnan(top), np.nanmedian(top), top)
+        X = X[hs[None, :] <= top[ii, jj][:, None]]
+    vf = CARVE_VOTE_FRAC if vote_frac is None else vote_frac
+    keep = carve_survivors(X.reshape(-1, 3), views, margin=margin, min_votes=max(CARVE_MIN_VOTES if min_votes is None else min_votes, int(np.ceil(vf * len(views)))))
+    X = X.reshape(-1, 3)
+    if owner is not None and item_id is not None and keep.any():
+        _, nn = owner[0].query(X[keep])
+        keep[np.nonzero(keep)[0][owner[1][nn] != item_id]] = False
+    return float(keep.sum() * vox ** 3 * M3_TO_CM3), {"carve_voxels": int(keep.sum()), "carve_candidates": len(X)}
+
+
+def carved_mass_volume(carved_ml: float, kind: str) -> float:
+    """Volume to pass as `volume_envelope_ml` to density_table.estimate_mass for a carved volume.
+
+    Carving is a visual hull with the undercut removed, i.e. what ENVELOPE_RATIO['single'] (1.28, "envelope over the
+    whole-item body", mostly plane-closing overshoot) is there to remove, so 'single' (solid x material rule, divides
+    by the ratio) gets carved x ratio and ends up with solid = carved. Every other kind keeps its rule: the bulk
+    densities (USDA cup weights, density.md) are mass / loose-pile volume incl. air gaps, which a hull still includes,
+    and leaf / topping ratios cover voids and films that carving cannot see."""
+    from .density_table import ENVELOPE_RATIO
+    return carved_ml * ENVELOPE_RATIO["single"] if kind == "single" else carved_ml
+
+
 # ---- per-item result: envelope + solid estimate + geometry for the mass step --------------
+
+def _plan_occupancy(item_pts: np.ndarray, plane: Plane, cell: float):
+    """Plan-view occupancy of `item_pts` on a `cell` grid in the plane basis, closed by one cell and hole-filled.
+
+    Returns (occ, uv0): cell (i, j) has its centre at uv0 + ((i, j) + 0.5) * cell in `plane.project_2d` coordinates."""
+    from scipy import ndimage
+    uv = plane.project_2d(item_pts)
+    pad = 2
+    ij = np.floor((uv - uv.min(0)) / cell).astype(int) + pad
+    occ = np.zeros(ij.max(0) + pad + 1, bool)
+    occ[ij[:, 0], ij[:, 1]] = True
+    occ = ndimage.binary_closing(occ, structure=np.ones((3, 3), bool))
+    occ = ndimage.binary_fill_holes(occ)
+    return occ, uv.min(0) - pad * cell
+
 
 def item_geometry(item_pts: np.ndarray, ref, cell: float = 0.002) -> dict:
     """Footprint area (cm^2) and height above the support (mm, p95 and max) of one item's points.
@@ -418,31 +606,91 @@ def item_geometry(item_pts: np.ndarray, ref, cell: float = 0.002) -> dict:
     dropouts inside the item count), which is what the thin-layer mass rule multiplies by thickness."""
     if len(item_pts) == 0:
         return {"footprint_cm2": 0.0, "height_mm": 0.0, "height_max_mm": 0.0}
-    from scipy import ndimage
     plane = getattr(ref, "plane", ref)
     h = ref.relative_height(item_pts) if hasattr(ref, "relative_height") else ref.height(item_pts)
-    uv = plane.project_2d(item_pts)
-    ij = np.floor((uv - uv.min(0)) / cell).astype(int) + 2
-    occ = np.zeros(ij.max(0) + 3, bool)
-    occ[ij[:, 0], ij[:, 1]] = True
-    occ = ndimage.binary_closing(occ, structure=np.ones((3, 3), bool))
-    occ = ndimage.binary_fill_holes(occ)
+    occ, _ = _plan_occupancy(item_pts, plane, cell)
     return {"footprint_cm2": float(occ.sum() * cell * cell * 1e4),
             "height_mm": float(np.percentile(h, 95) * 1e3), "height_max_mm": float(h.max() * 1e3)}
 
 
+# Plane closing fills straight down from the visible top surface, so it over-counts rounded items with an undercut or
+# underside (+21..26 % on MF3D isolated items). The part of the prism under the rim shelf (footprint x rim height) is the
+# wasted part: waste = k x A x h_rim, k=0.20 fitted on MF3D dev categories only (results/metafood3d/e2e/runs/underside_v1).
+UNDERSIDE_K = 0.20
+UNDERSIDE_RIM_MM = (2.0, 6.0)     # rim band: footprint cells this far inside the footprint edge
+UNDERSIDE_MIN_FRAC = 0.5          # never remove more than half of the envelope
+
+
+def underside_corrected_ml(volume_envelope_ml: float, item_pts: np.ndarray, ref, k: float | None = None,
+                           cell: float = 0.002) -> float:
+    """Plane-closing envelope minus the underside waste k x footprint area x rim height (mL).
+
+    h_rim = median height of the 2 mm cell-mean top surface in a band 2-6 mm inside the footprint edge, so a dome or
+    flat pile (rim near the support) loses little and a rounded body whose widest part sits high loses more.
+    `ref` is a Plane or a container.Support. Apply to the plane-closing path only, never to a carved volume."""
+    if len(item_pts) == 0 or volume_envelope_ml <= 0:
+        return float(volume_envelope_ml)
+    from scipy import ndimage
+    k = UNDERSIDE_K if k is None else k
+    plane = getattr(ref, "plane", ref)
+    h = ref.relative_height(item_pts) if hasattr(ref, "relative_height") else ref.height(item_pts)
+    occ, uv0 = _plan_occupancy(item_pts, plane, cell)
+    ij = np.clip(np.floor((plane.project_2d(item_pts) - uv0) / cell).astype(int), 0, np.array(occ.shape) - 1)
+    flat = ij[:, 0] * occ.shape[1] + ij[:, 1]
+    n = occ.size
+    with np.errstate(invalid="ignore", divide="ignore"):
+        g = (np.bincount(flat, weights=h, minlength=n) / np.bincount(flat, minlength=n)).reshape(occ.shape)
+    g[~occ] = np.nan
+    g = _fill_nan_inside_footprint(g)
+    d = ndimage.distance_transform_edt(occ) * cell
+    band = occ & (d > UNDERSIDE_RIM_MM[0] * 1e-3) & (d <= UNDERSIDE_RIM_MM[1] * 1e-3) & ~np.isnan(g)
+    if not band.any():
+        return float(volume_envelope_ml)
+    waste = k * occ.sum() * cell * cell * float(np.median(g[band])) * M3_TO_CM3
+    return float(max(volume_envelope_ml - waste, UNDERSIDE_MIN_FRAC * volume_envelope_ml))
+
+
+# Carving keeps every voxel within `margin` in front of the visible surface, so a carved volume carries a shell of about
+# margin x (visible surface area); depth noise over-carves part of it back. The net excess is a CONSTANT ~0.7 mm shell
+# over the margin range 1-4 mm (k x sigma_hat), not margin-proportional (results/metafood3d/e2e/runs/carve_residual_v1).
+# Not applied above CARVE_SHELL_MAX_MARGIN_MM: the iPad-artifact condition (margin ~6 mm) is already unbiased.
+CARVE_SHELL_MM = 0.7                 # shipped value from the MF3D dev fit (carve_residual_v1/README.md); 0 = off
+CARVE_SHELL_MAX_MARGIN_MM = 4.5
+CARVE_SHELL_MIN_FRAC = 0.5
+
+
+def carve_shell_corrected_ml(carved_ml: float, margin_mm: float, shell_mm: float | None = None) -> float:
+    """Carved volume minus shell_mm x the surface area of the equal-volume sphere (mL); identity when margin_mm is above
+    CARVE_SHELL_MAX_MARGIN_MM. Never below half the carved volume."""
+    shell_mm = CARVE_SHELL_MM if shell_mm is None else shell_mm
+    if carved_ml <= 0 or shell_mm == 0 or margin_mm > CARVE_SHELL_MAX_MARGIN_MM:
+        return float(carved_ml)
+    area = (36 * np.pi * (carved_ml * 1e-6) ** 2) ** (1 / 3)
+    return float(max(carved_ml - shell_mm * 1e-3 * area * M3_TO_CM3, CARVE_SHELL_MIN_FRAC * carved_ml))
+
+
 def item_volume_result(volume_envelope_ml: float, item_pts: np.ndarray, ref, name: str,
-                       kind: str | None = None) -> dict:
+                       kind: str | None = None, carved_ml: float | None = None) -> dict:
     """The volume fields every item carries.
 
     volume_envelope_ml  mesh-prism / height-map integral above the support (visible top surface closed
                         to the container, voids included); `volume_ml` is kept as an alias of it
     volume_solid_est_ml envelope / ENVELOPE_RATIO[kind] (density_table.py, medians from results/rq1/envelope.md)
     kind                `kind` if valid, else inferred from the name via density_table.infer_kind
+    carved_ml           (--volume carve) space-carved volume: `volume_carved_ml`, `volume_ml` and `volume_solid_est_ml`
+                        follow it (solid = carved for 'single', else carved / ratio) and `mass_volume_ml` is what the
+                        mass rule takes in place of the envelope (`carved_mass_volume`). The envelope stays reported.
     """
     from .density_table import ENVELOPE_RATIO, infer_kind, volume_solid_est
     k, how = infer_kind(name, kind)
-    return {"kind": k, "kind_source": how, "volume_envelope_ml": float(volume_envelope_ml),
-            "volume_ml": float(volume_envelope_ml), "envelope_ratio": ENVELOPE_RATIO[k],
-            "volume_solid_est_ml": float(volume_solid_est(volume_envelope_ml, k)),
-            **item_geometry(item_pts, ref)}
+    out = {"kind": k, "kind_source": how, "volume_envelope_ml": float(volume_envelope_ml),
+           "volume_ml": float(volume_envelope_ml), "envelope_ratio": ENVELOPE_RATIO[k],
+           "volume_solid_est_ml": float(volume_solid_est(volume_envelope_ml, k)),
+           **item_geometry(item_pts, ref)}
+    if carved_ml is None and volume_envelope_ml > 0:    # plane-closing path only; the mass rule keeps the raw envelope
+        out["volume_ml"] = underside_corrected_ml(volume_envelope_ml, item_pts, ref)
+    if carved_ml is not None:
+        out.update(volume_carved_ml=float(carved_ml), volume_ml=float(carved_ml),
+                   mass_volume_ml=float(carved_mass_volume(carved_ml, k)),
+                   volume_solid_est_ml=float(carved_ml if k == "single" else volume_solid_est(carved_ml, k)))
+    return out

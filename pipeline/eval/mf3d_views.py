@@ -32,7 +32,7 @@ import numpy as np
 import open3d as o3d
 import openpyxl
 
-from foodscan.volume import _fill_nan_inside_footprint
+from foodscan.volume import _fill_nan_inside_footprint, carve_survivors
 
 W, H, FOV = 320, 240, 60.0
 DIST, CELL, NOISE = 0.35, 0.002, 0.001
@@ -88,24 +88,17 @@ def visible_points(depth: np.ndarray, gid: np.ndarray, food_id: int, cam) -> np.
 def carve_volume(views: list, bounds: tuple[np.ndarray, np.ndarray], vox: float = 0.002,
                  margin: float = 0.002) -> float:
     """Space carving: a voxel above the table survives unless some camera sees past it
-    (its depth < observed depth - margin, or its pixel saw nothing)."""
+    (its depth < observed depth - margin, or its pixel saw nothing). Core: foodscan.volume.carve_survivors."""
     lo, hi = bounds
     axes = [np.arange(lo[k] + vox / 2, hi[k], vox) for k in range(3)]
     X = np.stack(np.meshgrid(*axes, indexing="ij"), -1).reshape(-1, 3)
     X = X[X[:, 2] > 0]
-    keep = np.ones(len(X), bool)
-    for (K, R, eye), depth in views:
-        c = (X[keep] - eye) @ R.T
-        z = c[:, 2]
-        u = np.floor(K[0, 0] * c[:, 0] / z + K[0, 2]).astype(int)
-        v = np.floor(K[1, 1] * c[:, 1] / z + K[1, 2]).astype(int)
-        inside = (z > 0) & (u >= 0) & (u < W) & (v >= 0) & (v < H)
-        free = np.zeros(len(z), bool)
-        d = depth[v[inside], u[inside]]
-        free[inside] = z[inside] < d - margin           # inf (no hit) carves too
-        idx = np.nonzero(keep)[0]
-        keep[idx[free]] = False
-    return float(keep.sum() * vox ** 3 * 1e6)
+    vs = []
+    for (K, R, eye), depth in views:                    # R rows = camera axes in world -> T_cw rotation is R.T
+        T = np.eye(4)
+        T[:3, :3], T[:3, 3] = R.T, eye
+        vs.append((K, T, depth))                        # depth = inf where nothing was hit, which carves
+    return float(carve_survivors(X, vs, margin=margin, pix_off=0.0).sum() * vox ** 3 * 1e6)
 
 
 def top_surface_volume(pts: np.ndarray) -> float:

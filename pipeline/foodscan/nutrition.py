@@ -21,8 +21,11 @@ from __future__ import annotations
 
 import csv
 import json
+import re
+import statistics
 import time
 from dataclasses import dataclass, asdict
+from functools import lru_cache
 from pathlib import Path
 
 import urllib.parse
@@ -243,9 +246,112 @@ def to_dict(x) -> dict:
     return asdict(x)
 
 
+# ---- offline FNDDS (data/fndds/fndds_2019_2020_per100g.csv, see data/fndds/sources.md) ----------
+
+# spelling / wording variants the VLM and datasets use -> FNDDS wording
+_FNDDS_ALIASES = {"doughnut": "donut", "burger": "hamburger", "hashbrown": "hash brown", "yoghurt": "yogurt",
+                  "sandwiche": "sandwich", "quesedilla": "quesadilla", "mac": "macaroni", "frankfurter": "hot dog",
+                  "fry": "french fries", "chip": "chips", "meatloaf": "meat loaf",
+                  "tofu": "soybean curd", "omelette": "omelet"}
+
+
+def _sing(w: str) -> str:
+    from .density_table import _sing as sing
+    w = sing(w)
+    return w[:-2] + "y" if len(w) > 4 and w.endswith("ie") else w    # brownie / brownies / browny -> browny
+
+
+_SHAPE_WORDS = {"slice", "stick", "piece", "chunk", "strip", "wedge", "cube", "segment", "serving", "portion", "grill", "grilled"}
+
+
+def _toks(s: str, alias: bool = False) -> list[str]:
+    out = []
+    for w in re.sub(r"\([^)]*\)", " ", s.lower().replace("_", " ").replace(",", " , ")).replace("-", " ").split():
+        w = re.sub(r"[^a-z0-9,]", "", w)
+        if w:
+            out += (_FNDDS_ALIASES.get(_sing(w), _sing(w)) if alias else _sing(w)).split() if w != "," else [","]
+    return out
+
+
+@lru_cache(maxsize=4)
+def _fndds_index(path: str) -> list[dict]:
+    rows = []
+    with open(path, newline="") as f:
+        for r in csv.DictReader(f):
+            t = _toks(r["description"])
+            i = t.index(",") if "," in t else len(t)
+            rows.append({"code": r["food_code"], "desc": r["description"], "head": [w for w in t[:i]],
+                         "rest": {w for w in t[i:] if w != ","}, "nutr": {k: float(r[k]) for k in ("kcal", "protein_g", "carb_g", "fat_g")}})
+    return rows
+
+
+def _fndds_score(q: list[str], r: dict) -> float:
+    qs, hs = set(q), set(r["head"])
+    allw = hs | r["rest"]
+    if not qs or not q[-1] in allw:                      # the query's head noun must appear
+        return -1e9
+    cover = len(qs & allw) / len(qs)
+    s = 10 * cover
+    if set(r["head"]) == qs:                              # "Apple, raw" for "apple"
+        s += 6
+    elif q[-1] in hs:
+        s += 3
+    else:
+        s -= 1.5                                          # head noun only in a qualifier ("... as ingredient in omelet")
+    s -= 1.5 * len(hs - qs) + 0.4 * len(r["rest"] - qs)   # words the query did not ask for
+    if hs & {"sandwich", "salad", "soup", "milk", "sauce", "pie", "cake", "bar"} - qs:
+        s -= 3                                            # a different dish that merely contains the word
+    if r["rest"] & {"nfs", "ns"}:
+        s += 1.5                                          # not-further-specified = the generic average
+    elif r["rest"] & {"raw", "cooked", "plain"}:
+        s += 0.8
+    if r["rest"] & {"baby", "infant", "dietetic", "diet", "low", "fat", "restaurant", "frozen", "canned", "dry", "dried", "mix", "powder"} - qs:
+        s -= 2
+    return s
+
+
+def fndds_per100g(name: str, data_dir: Path | str = DEFAULT_DATA_DIR) -> dict | None:
+    r = _fndds_per100g(name, str(data_dir))
+    return dict(r) if r else None
+
+
+@lru_cache(maxsize=4096)
+def _fndds_per100g(name: str, data_dir: str) -> dict | None:
+    """Offline FNDDS 2019-2020 per-100 g lookup by free-text name (no network). Ranks every FNDDS description
+    by word coverage of the query, head-noun agreement and plainness (see _fndds_score). Returns
+    kcal/protein_g/carb_g/fat_g/source/matched/food_code, or None when no description contains the head noun."""
+    path = Path(data_dir) / "fndds" / "fndds_2019_2020_per100g.csv"
+    if not path.exists():
+        return None
+    q = _toks(name, alias=True)
+    core = [w for w in q if w not in _SHAPE_WORDS]       # "tomato slice" -> "tomato"
+    q = core or q
+    idx = _fndds_index(str(path))
+    best = None
+    for k in range(len(q), 0, -1):                       # head noun = last word; else drop trailing words
+        scored = [(_fndds_score(q[:k], r), r) for r in idx]
+        sc, best = max(scored, key=lambda x: x[0])
+        if sc > -1e8:
+            break
+        best = None
+    if best is None:
+        return None
+    return {**best["nutr"], "source": f"offline FNDDS 2019-2020 {best['code']} - {best['desc']}",
+            "matched": best["desc"], "food_code": best["code"]}
+
+
+def fndds_by_code(code: int | str, data_dir: Path | str = DEFAULT_DATA_DIR) -> dict | None:
+    path = Path(data_dir) / "fndds" / "fndds_2019_2020_per100g.csv"
+    for r in _fndds_index(str(path)):
+        if r["code"] == str(int(code)):
+            return {**r["nutr"], "matched": r["desc"], "food_code": r["code"]}
+    return None
+
+
 def local_per100g(name: str, data_dir: Path | str = DEFAULT_DATA_DIR) -> dict | None:
-    """Offline per-100 g lookup in data/nutrition_local.csv: exact name, else longest table name
-    contained in `name` (word-bounded). Returns kcal/protein_g/carb_g/fat_g/source/matched, or None."""
+    """Offline per-100 g lookup: data/nutrition_local.csv (exact name, else longest table name contained in
+    `name`, word-bounded), then the bundled FNDDS table (fndds_per100g). Returns
+    kcal/protein_g/carb_g/fat_g/source/matched, or None."""
     rows = Nutrition._load_csv(Path(data_dir) / "nutrition_local.csv")
     key = _norm(name)
     r = rows.get(key)
@@ -253,9 +359,21 @@ def local_per100g(name: str, data_dir: Path | str = DEFAULT_DATA_DIR) -> dict | 
         hits = [k for k in rows if f" {k} " in f" {key} "]
         r = rows[max(hits, key=len)] if hits else None
     if r is None:
-        return None
+        return fndds_per100g(name, data_dir)
     return {**{k: float(r[k]) for k in ("kcal", "protein_g", "carb_g", "fat_g")},
             "source": "local:nutrition_local.csv - " + r["source"], "matched": r["name"]}
+
+
+@lru_cache(maxsize=2)
+def generic_per100g(data_dir: Path | str = DEFAULT_DATA_DIR) -> dict | None:
+    """Flagged fallback for an unnamed ("food") item: per-nutrient median of the FNDDS values of every food in the
+    bulk-density table (the foods the pipeline knows densities for). Low confidence by construction."""
+    from .density_table import default_table
+    rows = [r for r in (fndds_per100g(t.food, data_dir) for t in default_table().rows) if r]
+    if not rows:
+        return None
+    med = {k: statistics.median(r[k] for r in rows) for k in ("kcal", "protein_g", "carb_g", "fat_g")}
+    return {**med, "source": "generic_fallback", "matched": f"median of {len(rows)} common foods (FNDDS)"}
 
 
 if __name__ == "__main__":
@@ -263,5 +381,9 @@ if __name__ == "__main__":
     assert k and k["kcal"] == 61 and k["matched"] == "kiwi"
     assert local_per100g("Sweet Potato")["matched"] == "sweet potato"
     assert local_per100g("sliced kiwi fruit")["matched"] == "kiwi"
-    assert local_per100g("unobtainium stew") is None
+    assert local_per100g("unobtainium zzyzx") is None
+    g = generic_per100g()
+    assert g and 20 < g["kcal"] < 400 and g["source"] == "generic_fallback", g
+    assert fndds_by_code(11000000)["kcal"] == 70.0                      # Milk, human
+    assert fndds_per100g("apple")["matched"].startswith("Apple"), fndds_per100g("apple")
     print("nutrition local self-check ok")

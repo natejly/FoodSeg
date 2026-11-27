@@ -116,10 +116,13 @@ class Scan:
         self.meta = json.loads((self.dir / "meta.json").read_text())
         self.depth_source = depth
         poses = poses or "auto"
-        assert poses in ("auto", "arkit", "odometry", "refined"), poses
+        assert poses in ("auto", "arkit", "odometry", "refined", "anchor"), poses
+        anchor = poses == "anchor"      # ARKit poses + depth_odometry.anchor_to_table (drift correction)
         if poses == "auto":
             # poseSource "none": front-camera (TrueDepth) scan, identity poses -> must come from depth odometry
             poses = "odometry" if self.meta.get("poseSource") == "none" or arkit_runaway(self.dir) else "arkit"
+        elif anchor:
+            poses = "arkit"
         self.pose_source = poses
         refined = None
         if poses == "refined":
@@ -142,6 +145,10 @@ class Scan:
         self.bad_mask = np.zeros(len(self.frames), bool)
         if poses == "odometry":
             self._use_odometry()
+        self.anchor_info = None
+        if anchor:
+            from .depth_odometry import correct_drift
+            self.anchor_info = correct_drift(self.frames)
 
     def _use_odometry(self) -> None:
         from .depth_odometry import refine_scan, write_jsonl  # lazy: depth_odometry imports Scan

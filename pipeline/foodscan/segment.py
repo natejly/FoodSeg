@@ -61,6 +61,7 @@ KIND_PRIOR = {"food": 0.0, "clutter": 0.0, "container": -0.15}
 
 FOOD = "food"                 # primary generic concept; "dish"/"meal" are useless on renders (sam3_gap)
 FOOD_THRESH = 0.3             # generic food hits 86 % of synthetic items at 0.3 (0.59 at 0.5)
+RELAX_THRESH = 0.1            # run_meal fallback when 0.3/0.2 finds no usable food: MF3D renders score 0.1-0.37 on 'food' (results/metafood3d/e2e/runs/robust_*)
 NAME_THRESH = 0.2             # secondary name pass; 0.15 gave the best recall, 0.5 misses half
 SPECIFIC_SHARE = 0.1          # a specific name with this pixel share beats a vague one (its prompt misses most frames, e.g. sweet potato 12-40 %)
 VAGUE_NAME_THRESH = 0.3       # one-word category names fire on unrelated food, so they need more score
@@ -310,6 +311,56 @@ def _choose_name(px: dict[str, int], min_share: float = 0.3) -> str:
         if spec or named[k] >= min_share * tot:
             return k
     return FOOD
+
+
+NAME_EVIDENCE = 0.02          # a generic instance takes the named prompt that owns at least this share of its pixels
+
+
+def name_generic(meta: dict, prompts: list[str]) -> None:
+    """Give a generic "food" instance a VLM name only when SAM 3 supports it (in place; meta names are prompts here,
+    see prompt_origin).
+
+    SAM 3's generic 'food' prompt finds the object but its named prompt often fires on only a few frames (or on
+    none), so `_choose_name` leaves it "food". Rule: the named prompt with the most pixels on the instance takes the
+    name when it covers >= NAME_EVIDENCE of the instance (the VLM's guess is right only 23 % of the time when the
+    prompt never fires, labels_v1). Otherwise the instance stays "food" and the VLM names are kept as
+    `name_candidates` (unconfirmed). Contact with a named instance is handled after the lift
+    (labels.merge_contiguous)."""
+    relative_names(meta)
+    for v in meta.values():
+        if v["name"] != FOOD or not prompts:
+            continue
+        allpx = v.get("name_px") or {}
+        px = {k: n for k, n in allpx.items() if k in prompts}
+        if px and max(px.values()) >= NAME_EVIDENCE * max(sum(allpx.values()), 1):
+            v["name"], v["name_source"] = max(px, key=px.get), "vlm_single" if len(prompts) == 1 else "px_agreement"
+        else:
+            v["name_candidates"] = list(prompts)
+
+
+RIVAL_SHARE = 0.15            # a second named prompt co-fires on an instance when it owns this share of the instance's named pixels
+
+
+def relative_names(meta: dict) -> None:
+    """Several named prompts fire on one instance (a broad "kiwi" prompt also fires on a sweet potato): take the one
+    most over-represented on this instance compared with the whole scan (instance share / scan share), not the one with
+    the most pixels. Only instances with >= 2 co-firing named prompts change, so fragments of one object keep the majority name."""
+    tot: dict[str, int] = {}
+    for v in meta.values():
+        for k, n in (v.get("name_px") or {}).items():
+            if k != FOOD:
+                tot[k] = tot.get(k, 0) + n
+    T = sum(tot.values())
+    for v in meta.values():
+        px = {k: n for k, n in (v.get("name_px") or {}).items() if k != FOOD and n}
+        s = sum(px.values())
+        rivals = {k: n for k, n in px.items() if n >= RIVAL_SHARE * s}
+        if v["name"] == FOOD or len(rivals) < 2:
+            continue
+        rivals = {k: n for k, n in rivals.items() if k not in VAGUE_NAMES} or rivals
+        k = max(rivals, key=lambda k: rivals[k] / s / (tot[k] / T))
+        if k != v["name"]:
+            v["name"], v["name_source"] = k, "relative"
 
 
 def _pk(m: np.ndarray):
@@ -587,7 +638,7 @@ def segment_scan(scan_dir: Path, names: list[str], mode: str = "video", food_thr
         meta = {}
         for g, px in name_px.items():
             meta[g] = {"name": _choose_name(px), "concept_index": 0, "mean_score": float(np.mean(gscores[g])),
-                       "kind": "food"}
+                       "kind": "food", "name_px": px}
     return _write_outputs(out_dir, stems, maps, meta, frame_scores, prompts, nth, aux, ath, mode,
                           food_thresh, link_stats, sess.rebuilds, prompt_origin(names, max_names, simplify_names))
 
@@ -596,6 +647,7 @@ def _write_outputs(out_dir, stems, maps, meta, frame_scores, prompts, nth, aux, 
                    link_stats, rebuilds, origin: dict | None = None) -> dict:
     """masks/NNNNNN.png|json, instances.json, concepts.json for (already linked) maps; returns meta."""
     fixed_of = {"container": CONTAINER, "clutter": CLUTTER}
+    name_generic(meta, prompts)
     table = [{"name": FOOD, "kind": "food", "concept_index": 0, "thresh": food_thresh,
               "labels": sorted(g for g, v in meta.items() if v["name"] == FOOD)}]
     for i, nm in enumerate(prompts, 1):
@@ -607,6 +659,8 @@ def _write_outputs(out_dir, stems, maps, meta, frame_scores, prompts, nth, aux, 
     for v in meta.values():          # instance name = original item name; "prompt" = what SAM 3 was asked
         if origin and v["name"] in origin:
             v["prompt"], v["name"] = v["name"], origin[v["name"]]
+        if origin and v.get("name_candidates"):
+            v["name_candidates"] = [origin.get(c, c) for c in v["name_candidates"]]
     out_dir.mkdir(parents=True, exist_ok=True)
     for fi in sorted(maps):
         Image.fromarray(maps[fi]).save(out_dir / f"{stems[fi]}.png")
@@ -1003,7 +1057,8 @@ def link_instances(scan, raw_maps: dict, name_px: dict, frame_scores: dict, poin
                 d[nm] = d.get(nm, 0) + v
     for r, f in final.items():
         meta[f] = {"name": _choose_name(merged_px.get(f, {})), "concept_index": 0, "kind": "food",
-                   "n_frames": len(frs[r]), "n_raw": sum(1 for g in px if root(g) == r), "mean_score": 0.0}
+                   "n_frames": len(frs[r]), "n_raw": sum(1 for g in px if root(g) == r), "mean_score": 0.0,
+                   "name_px": merged_px.get(f, {})}
     fsc = {}
     sc_acc: dict[int, list[float]] = {}
     for fi, d in frame_scores.items():

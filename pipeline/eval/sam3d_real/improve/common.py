@@ -40,6 +40,37 @@ def scans_dir() -> Path:
     return cl if cl.exists() else root() / "data/sam3d_real/scans"
 
 
+def voxel_volume(vox, mat, n=None, d=0.0, pad=3):
+    """Unbiased solid volume (m^3) of a fill_voxels result. A filled surface voxelisation is dilated by about half a voxel
+    (+2-4 % at div 100-160); the same count after one 18-connected erosion is low by about as much, so the mean of the two is ~0 % biased
+    (sphere, cylinder, ellipsoid, box all within 0.2 % at div 100-160). With a plane (n, d) only voxels with centre .n + d >= 0 count (the support-plane clip)."""
+    from scipy import ndimage as ndi
+    tot = 0.0
+    for mm in (mat, ndi.binary_erosion(mat, ndi.generate_binary_structure(3, 2))):
+        if n is None:
+            tot += mm.sum()
+        else:
+            tot += ((vox.indices_to_points(np.argwhere(mm) - pad) @ n + d) >= 0).sum()
+    return float(tot / 2 * vox.pitch[0] ** 3)
+
+
+def fill_voxels(m, divs=(160, 120, 100), pad=3, minres=10):
+    """Voxelise a SAM 3D mesh and fill it. trimesh's .fill() leaves the solid hollow when the voxel shell leaks (SAM 3D meshes on MF3D:
+    volume 3-6x too small in about half the views), so the shell is closed by 2 voxels first and the fill is done at three FINE
+    resolutions; the median volume wins (a leak at one resolution does not matter). Coarse divs (64) biased convex foods +5-8 %.
+    Pitch is also capped at min extent / `minres` so thin slabs keep >= 10 voxels across. Count volumes with voxel_volume(), not
+    mat.sum() (the raw fill is ~+2 % dilated). Returns (VoxelGrid, filled bool matrix padded by `pad`);
+    voxel (i, j, k) of the matrix is vox.indices_to_points([i - pad, j - pad, k - pad])."""
+    from scipy import ndimage as ndi
+    out = []
+    for div in divs:
+        vox = m.voxelized(min(float(m.extents.max()) / div, float(m.extents.min()) / minres), max_iter=30)
+        mat = ndi.binary_fill_holes(ndi.binary_closing(np.pad(vox.matrix, pad), iterations=2))
+        out.append((voxel_volume(vox, mat, pad=pad), vox, mat))
+    out.sort(key=lambda t: t[0])
+    return out[len(out) // 2][1:]
+
+
 def local_volume(V, F):
     """mL-free solid volume (m^3) of a SAM 3D mesh: closed but with inner shells, so fill a fine voxelisation.
     Returns (volume, how, trimesh). Same as analyze_real.local_volume."""
@@ -47,8 +78,8 @@ def local_volume(V, F):
     m = trimesh.Trimesh(V, F, process=True)
     m.merge_vertices(); m.remove_unreferenced_vertices()
     how = "watertight" if m.is_watertight else "not-watertight"
-    vox = m.voxelized(float(m.extents.max()) / 160).fill()
-    return float(vox.volume), how + "+voxfill", m
+    vox, mat = fill_voxels(m)
+    return voxel_volume(vox, mat), how + "+voxfill", m
 
 
 @dataclass

@@ -1,0 +1,51 @@
+
+orbit bowl=False: 284 objects ok in both
+  ape_vol_sheet          A median  26.8 mean  43.9 | B median  24.1 mean  37.8 | B<A on 39% of objects
+  ape_vols_sheet         A median  16.1 mean  31.9 | B median  14.6 mean  26.3 | B<A on 53% of objects
+  ape_mass_pipe          A median  33.4 mean  61.5 | B median  31.1 mean  49.7 | B<A on 50% of objects
+  ape_kcal_oraclename    A median  34.7 mean  68.6 | B median  29.6 mean  54.4 | B<A on 51% of objects
+  ape_kcal_predname      A median  34.7 mean  68.6 | B median  34.6 mean  81.5 | B<A on 51% of objects
+  vol_env A/B median ratio 1.000; A larger on 42%
+  mask px GT/SAM median 1.017; SAM precision (inter/SAM) median 0.992; GT recall (inter/GT) median 0.972
+  B name_match 39%, vlm_names empty->'food': 88
+
+orbit bowl=True: 9 objects ok in both
+  ape_vol_sheet          A median  88.3 mean  74.9 | B median  10.8 mean  12.5 | B<A on 100% of objects
+  ape_vols_sheet         A median  59.6 mean  48.2 | B median   8.7 mean   8.4 | B<A on 89% of objects
+  ape_mass_pipe          A median  81.3 mean  86.5 | B median  24.9 mean  22.7 | B<A on 100% of objects
+  ape_kcal_oraclename    A median  81.3 mean  87.1 | B median  25.6 mean  23.1 | B<A on 100% of objects
+  ape_kcal_predname      A median  81.3 mean  87.1 | B median  25.6 mean  23.1 | B<A on 100% of objects
+  vol_env A/B median ratio 1.504; A larger on 100%
+  mask px GT/SAM median 1.815; SAM precision (inter/SAM) median 1.000; GT recall (inter/GT) median 0.550
+  B name_match 100%, vlm_names empty->'food': 0
+
+top1 bowl=False: 258 objects ok in both
+  ape_vol_sheet          A median  31.4 mean  52.8 | B median  24.7 mean  39.4 | B<A on 98% of objects
+  ape_vols_sheet         A median  18.9 mean  39.1 | B median  12.9 mean  25.7 | B<A on 78% of objects
+  ape_mass_pipe          A median  35.9 mean  71.2 | B median  29.6 mean  48.8 | B<A on 59% of objects
+  ape_kcal_oraclename    A median  40.3 mean  79.7 | B median  30.8 mean  53.0 | B<A on 62% of objects
+  ape_kcal_predname      A median  40.3 mean  79.7 | B median  33.5 mean  80.7 | B<A on 59% of objects
+  vol_env A/B median ratio 1.006; A larger on 99%
+  mask px GT/SAM median 1.018; SAM precision (inter/SAM) median 0.994; GT recall (inter/GT) median 0.975
+  B name_match 31%, vlm_names empty->'food': 120
+
+top1 bowl=True: 9 objects ok in both
+  ape_vol_sheet          A median  88.9 mean  84.0 | B median  10.9 mean  11.6 | B<A on 100% of objects
+  ape_vols_sheet         A median  60.1 mean  55.9 | B median  11.1 mean   9.1 | B<A on 100% of objects
+  ape_mass_pipe          A median  75.6 mean  96.5 | B median  20.4 mean  22.1 | B<A on 100% of objects
+  ape_kcal_oraclename    A median  75.6 mean  97.2 | B median  20.4 mean  22.4 | B<A on 100% of objects
+  ape_kcal_predname      A median  75.6 mean  97.2 | B median  20.4 mean  22.4 | B<A on 100% of objects
+  vol_env A/B median ratio 1.645; A larger on 100%
+  mask px GT/SAM median 1.769; SAM precision (inter/SAM) median 1.000; GT recall (inter/GT) median 0.565
+  B name_match 100%, vlm_names empty->'food': 0
+orbit B name match: n=111 mass_pipe median APE 31.3, density_pipe/true median 1.05
+orbit B name miss: n=173 mass_pipe median APE 30.9, density_pipe/true median 0.84
+top1 B name match: n=79 mass_pipe median APE 32.6, density_pipe/true median 1.06
+top1 B name miss: n=179 mass_pipe median APE 28.8, density_pipe/true median 0.79
+
+orbit IoU>=0.9: n=203  signed bias vs sheet  A +26.4%  B +26.5%   median APE A 26.4 B 26.5
+orbit IoU<0.9: n=81  signed bias vs sheet  A +26.4%  B +10.3%   median APE A 27.2 B 22.1
+orbit: B objects with volume < 5 mL (non-positive / near-empty): 5 of 284
+top1 IoU>=0.9: n=220  signed bias vs sheet  A +26.5%  B +25.8%   median APE A 26.9 B 26.3
+top1 IoU<0.9: n=38  signed bias vs sheet  A +67.7%  B +18.3%   median APE A 67.7 B 20.3
+top1: B objects with volume < 5 mL (non-positive / near-empty): 0 of 258

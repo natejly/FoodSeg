@@ -42,3 +42,8 @@ results/real_meals/*/masks/
 results/real_meals/_heuristic_local/
 results/demo_meal/*/masks/
 results/real_alt/**/virtual_depth.npy
+
+# demo-app snapshot
+*.pdf
+iamges/
+.superpowers/

@@ -42,7 +42,7 @@ def test_ratio_table_has_every_kind():
                                        ("milk", "liquid"), ("cottage cheese", "puree")])
 def test_bulk_rule_kinds(name, kind):
     m = estimate_mass(name, None, 100.0, 50.0, 30.0)
-    d = lookup(name, kind)[0]
+    d = lookup(name, kind)[0] * DT.BULK_KIND_SCALE.get(kind, 1.0)       # per-kind calibration multiplier
     assert m["kind"] == kind and m["mass_rule"] == "envelope_bulk" and m["density_kind"] == "bulk"
     assert m["mass_g"] == pytest.approx(100.0 * d)
     assert m["volume_solid_est_ml"] == pytest.approx(100.0 / ENVELOPE_RATIO[kind])
@@ -90,7 +90,7 @@ def test_item_geometry_and_result():
     r = item_geometry(pts, Z)
     assert r["footprint_cm2"] == pytest.approx(16.0, rel=0.15) and r["height_mm"] == pytest.approx(10.0)
     res = item_volume_result(16.0, pts, Z, "white rice cooked")
-    assert res["volume_ml"] == res["volume_envelope_ml"] == 16.0
+    assert res["volume_envelope_ml"] == 16.0 and 0.5 * 16.0 <= res["volume_ml"] < 16.0     # plane path: reported volume has the underside correction
     assert res["volume_solid_est_ml"] == pytest.approx(16.0 / 1.18) and res["kind"] == "pile"
     assert item_volume_result(16.0, pts, Z, "x", kind="topping")["volume_solid_est_ml"] == pytest.approx(16 / 3.5)
 
@@ -110,7 +110,7 @@ def test_run_meal_envelope_vs_legacy(box_scan):
               mass_rule="legacy")
     n, o = new["items"][0], old["items"][0]
     assert new["mass_rule"] == "envelope" and old["mass_rule"] == "legacy"
-    assert n["volume_ml"] == pytest.approx(o["volume_ml"], rel=1e-3) and n["volume_envelope_ml"] == n["volume_ml"]
+    assert n["volume_ml"] == pytest.approx(o["volume_ml"], rel=1e-3) and n["volume_envelope_ml"] == pytest.approx(o["volume_envelope_ml"], rel=1e-3) and n["volume_ml"] < n["volume_envelope_ml"]
     assert n["mass_g"] == pytest.approx(n["volume_envelope_ml"] * 0.668) and n["mass_rule"] == "envelope_bulk"
     assert "mass_g" not in o and "mass_rule" not in o       # legacy without nutrition: no mass, as before
     assert new["totals"]["mass_g"] == pytest.approx(n["mass_g"])
@@ -136,7 +136,8 @@ def test_synthetic_scan_smoke():
 def test_whole_items_keep_name_and_are_single():
     from foodscan.segment import prompt_names, prompt_origin
     names = ["kiwi", "sweet potato", "white rice", "salad"]
-    assert prompt_origin(names)["fruit"] == "kiwi" and prompt_names(names)[0] == "fruit"   # SAM 3 prompt unchanged
+    assert prompt_origin(names, simplify_names=True)["fruit"] == "kiwi"       # table simplification is opt-in
+    assert prompt_names(names, simplify_names=True)[0] == "fruit" and prompt_names(names)[0] == "kiwi"
     for n in ("kiwi", "sweet potato"):
         m = estimate_mass(n, "food", 100.0)                  # "food" = SAM 3's invalid hint -> no hint
         assert m["kind"] == "single" and m["envelope_ratio"] == 1.28 and m["mass_rule"] == "solid_material"
