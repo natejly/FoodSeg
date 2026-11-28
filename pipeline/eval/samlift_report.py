@@ -33,7 +33,7 @@ import numpy as np
 
 from eval.synthstack_report import boot
 
-RESERVED = {"v4test", "v4novel", "fresh_test", "fresh_novel", "v5h"}   # v5h = the v5 held-out test set of the SAM 3 LoRA benchmark (one run after freeze)
+RESERVED = {"v4test", "v4novel", "fresh_test", "fresh_novel", "v5h", "v6h"}   # v6h = the fresh held-out set of the segmentation-upgrade confirmation (results/seg_upgrade/V6.md), same one-look rule; v5h = the v5 held-out test set of the SAM 3 LoRA benchmark (one run after freeze)
 STACK_TOUCH = 0.02
 
 

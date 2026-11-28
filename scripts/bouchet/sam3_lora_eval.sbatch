@@ -9,7 +9,7 @@
 #SBATCH --output=/nfs/roberts/project/cpsc4900/cpsc4900_njl36/sam3_lora/logs/%x-%A_%a.out
 # SAM 3 LoRA benchmark harness, one script for both arms and both sets (PREREG sections 3-6, Amendments 2 and 4).
 #   v5 (the held-out test set, reserved, one run after freeze) additionally needs FREEZE_MARKER=<FREEZE.json: {"commit","adapter_sha256"}> that matches this code COMMIT (and ADAPTER for lora), else the job aborts (PREREG Amendment 5).
-#   ARM=stock|lora   SET=dev|v5   STAGE=prov|dump|run|score   [ADAPTER=<adapter.pt> for lora]  [DEADLINE=<min>]  [LIMIT=<n scenes, run stage smoke>]
+#   ARM=stock|lora   SET=dev|v5|v6   STAGE=prov|dump|run|score   [ADAPTER=<adapter.pt> for lora]  [DEADLINE=<min>]  [LIMIT=<n scenes, run stage smoke>]
 #   dump  (GPU, work-stealing array):  sbatch --array=0-3 --export=ALL,ARM=stock,SET=dev,STAGE=dump scripts/bouchet/sam3_lora_eval.sbatch
 #   prov  (CPU):   sbatch -p day --gpus=0 --time=00:30:00 --export=ALL,ARM=stock,SET=dev,STAGE=prov ...
 #   run   (CPU array, run_meal replay, merge none):  sbatch -p day --gpus=0 --cpus-per-task=2 --mem=16G --time=04:00:00 --array=0-15 --export=ALL,ARM=stock,SET=dev,STAGE=run ...
@@ -22,7 +22,8 @@ SROOT=${SROOT:-/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/sam3_lora}   # Task 
 S=$SROOT/$ARM/$SET          # dump of this arm
 R=$SROOT/$SET               # run_meal outputs, overlap files and scores of ALL arms of this SROOT (score pairs two arms under one --runs root)
 # LOOK (reserved v5h) is set further down, only after the freeze marker validates
-case $SET in dev) LIST=$W/splits/dev.txt; SETS=gtrain,gval,v3train,v3val; LOOK="";; v5) LIST=$W/splits/test.txt; SETS=$(cut -f1 $LIST | sort -u | paste -sd,); LOOK="";; *) echo bad SET; exit 2;; esac
+# v6 = results/seg_upgrade/splits/v6.txt (tag v6h), same reserved handling as v5
+case $SET in dev) LIST=$W/splits/dev.txt; SETS=gtrain,gval,v3train,v3val; LOOK="";; v5) LIST=$W/splits/test.txt; SETS=$(cut -f1 $LIST | sort -u | paste -sd,); LOOK="";; v6) LIST=$W/splits/v6.txt; SETS=$(cut -f1 $LIST | sort -u | paste -sd,); LOOK="";; *) echo bad SET; exit 2;; esac
 export HF_HOME=$PROJ/checkpoints/hf_cache HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1
 module load miniconda CUDA/12.8.0; source activate $PROJ/envs/thesis
 export OMP_NUM_THREADS=2 MKL_NUM_THREADS=2 OPENBLAS_NUM_THREADS=2
@@ -51,9 +52,9 @@ fi
 export SAM3_WEIGHTS_SHA256=$W_SHA
 
 # v5 freeze gate (PREREG Amendment 5): no marker or a mismatching commit / adapter sha = abort; --look is passed only after this validates.
-if [ "$SET" = v5 ]; then
-  [ -n "${FREEZE_MARKER:-}" ] || { echo "SET=v5 needs FREEZE_MARKER, aborting"; exit 4; }
-  python -m eval.sam3_lora.freeze --marker $FREEZE_MARKER --commit $SAM3_LORA_COMMIT ${ADAPTER:+--adapter $ADAPTER} || { echo "FREEZE MARKER INVALID, aborting"; exit 4; }
+if [ "$SET" = v5 ] || [ "$SET" = v6 ]; then
+  [ -n "${FREEZE_MARKER:-}" ] || { echo "SET=$SET needs FREEZE_MARKER, aborting"; exit 4; }
+  python -m eval.sam3_lora.freeze --marker $FREEZE_MARKER --commit $SAM3_LORA_COMMIT --set $([ "$SET" = v6 ] && echo v6h || echo v5h) ${ADAPTER:+--adapter $ADAPTER} || { echo "FREEZE MARKER INVALID, aborting"; exit 4; }
   LOOK="--look"
 fi
 

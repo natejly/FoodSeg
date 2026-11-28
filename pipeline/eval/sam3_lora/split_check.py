@@ -64,10 +64,14 @@ def check(train: list[str], val: list[str], dev: list[str], test: list[str], inv
     tags = {"train": g(train + val), "dev": g(dev), "test": g(test)}
     _, test_res = v5_split.overlap_report(tags, ["train"], ["test"])
     _, dev_res = v5_split.overlap_report(tags, ["train"], ["dev"])
+    _, td_res = v5_split.overlap_report(tags, ["dev"], ["test"])                 # dev is outside `train`, so test vs dev is checked on its own
     for k, label in (("mesh", "mesh asset"), ("proc", "procedural generator"), ("template", "meal template")):
         out[f"test_train_{k}_overlap"] = len(test_res[k]["overlap"])
         out[f"dev_train_{k}_overlap"] = len(dev_res[k]["overlap"])
         out[f"dev_train_{k}_items_covered"] = f'{dev_res[k]["covered"]}/{dev_res[k]["total"]}'
+        out[f"test_dev_{k}_overlap"] = len(td_res[k]["overlap"])
+        if td_res[k]["overlap"]:
+            raise LeakageError(f"{label} overlap dev / test: {td_res[k]['overlap'][:10]} ({len(td_res[k]['overlap'])})")
         if test_res[k]["overlap"]:
             raise LeakageError(f"{label} overlap train+val / test: {test_res[k]['overlap'][:10]} ({len(test_res[k]['overlap'])})")
     return out
