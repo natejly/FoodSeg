@@ -76,6 +76,19 @@ the one that needs no adapter, then the lower strict median. If CAND is C1, the 
   Any abort after a v6 score exists is final; a job that fails before any score is written may be rerun
   for infrastructure reasons only.
 
+**Amendment 2026-11-27 (before any dev or v6 result).** Rulings recorded here; the text above stays as written
+and these rulings supersede it where they differ.
+
+- **Own-item rate** is `matched / n_gt` from the harness `gt_rows` (status "matched"). The wording
+  "1 − merged share − missed share" is superseded: it double counts blob members.
+- **Test A(d)** becomes: dish-total median APE, C1 − C0 ≤ +1.0 point (unrounded point estimates), the same
+  tolerance Test B(d) has. A zero-tolerance point comparison could fail Test A on noise while every
+  interval-based condition passes. The tolerance is set before any C0-vs-C1 result from this harness exists.
+- **Both comparisons are always computed and reported** (C1 vs C0, and CAND vs C1 when CAND is not C1).
+  Adoption follows the fixed sequence; if A fails, B's numbers are descriptive and cannot trigger adoption.
+- **Ties:** every "≤ +x" condition passes at equality; every "CI bound above / below 0" condition fails when the
+  bound equals 0.
+
 ## Global Constraints
 
 - Cluster: `ssh -o BatchMode=yes -o ConnectTimeout=8 bouchet` only; work under `$PROJ/seg_upgrade/`
