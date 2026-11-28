@@ -378,3 +378,92 @@ def test_freeze_cand_missing_compare_file_is_error(tmp_path):
     assert load(tmp_path, ["C2"])[0]["C2"]["own"] == 0.8
     with pytest.raises(FileNotFoundError, match="C3"):
         load(tmp_path, ["C3"], need_c0=False)
+
+
+# ---------------------------------------------------------------- fix round 2: provenance, freeze call-site, dump_diff
+def _prov_build(tmp_path, arms, metas):
+    from tests.test_sam3_lora_score import build
+    return build(tmp_path, arms=arms, meta=metas)
+
+
+def test_arms_with_different_replay_commit_raise(tmp_path, monkeypatch):
+    from eval.sam3_lora.score import score
+    monkeypatch.setattr("eval.sam3_lora.score.N_BOOT", 20)
+    runs, ov, lst = _prov_build(tmp_path, ("A", "B"), {"B": {"replay_commit": "other"}})
+    with pytest.raises(ValueError, match="replay_commit"):
+        score(runs, ov, lst, ["dev"], "A", "B")
+
+
+def test_split_arm_needs_combine_commit(tmp_path, monkeypatch):
+    from eval.sam3_lora.score import score
+    monkeypatch.setattr("eval.sam3_lora.score.N_BOOT", 20)
+    runs, ov, lst = _prov_build(tmp_path, ("A", "B"), {"B": {"arm_override": 1}})
+    # rows of arm B claim to be a combined arm (set after build: build() overwrites "arm" with the variant name)
+    for f in (runs / "B/dev").glob("*.json"):
+        j = json.loads(f.read_text())
+        j["arm"] = "split"
+        f.write_text(json.dumps(j))
+    with pytest.raises(ValueError, match="combine_commit"):
+        score(runs, ov, lst, ["dev"], "A", "B")
+    for f in (runs / "B/dev").glob("*.json"):
+        j = json.loads(f.read_text())
+        j["combine_commit"] = "cc"
+        f.write_text(json.dumps(j))
+    r = score(runs, ov, lst, ["dev"], "A", "B")
+    assert r["B"]["meta"]["combine_commit"] == "cc" and r["A"]["meta"]["replay_commit"] == "rc0ffee"
+
+
+def test_legacy_row_without_replay_commit_raises(tmp_path, monkeypatch):
+    from eval.sam3_lora.score import score
+    monkeypatch.setattr("eval.sam3_lora.score.N_BOOT", 20)
+    runs, ov, lst = _prov_build(tmp_path, ("A",), {})
+    for f in (runs / "A/dev").glob("*.json"):
+        j = json.loads(f.read_text())
+        del j["replay_commit"]
+        f.write_text(json.dumps(j))
+    with pytest.raises(ValueError, match="replay_commit"):
+        score(runs, ov, lst, ["dev"], "A")
+
+
+def test_combine_commit_never_none(monkeypatch):
+    from eval.seg_upgrade import combine_dump
+    from eval import samlift_run
+    monkeypatch.setattr(samlift_run, "replay_commit", lambda: None)
+    with pytest.raises(RuntimeError, match="commit"):
+        combine_dump.combine_commit()
+    monkeypatch.setenv("SAM3_LORA_COMMIT", "abc")
+    monkeypatch.undo()
+    monkeypatch.setenv("SAM3_LORA_COMMIT", "abc")
+    assert combine_dump.combine_commit() == "abc"
+
+
+def test_score_passes_set_name_to_freeze(tmp_path):
+    from eval.sam3_lora.score import score
+    from tests.test_sam3_lora_score import build
+    runs, ov, lst = build(tmp_path, sets=("v6h",))
+    v5 = tmp_path / "v5.json"
+    v5.write_text(json.dumps({"commit": "c0ffee", "adapter_sha256": "aa"}))            # legacy marker, no "set" = v5h
+    with pytest.raises(ValueError, match="not 'v6h'"):
+        score(runs, ov, lst, ["v6h"], "stock", freeze=v5)
+    runs, ov, lst = build(tmp_path / "x", sets=("v5h",))
+    v6 = tmp_path / "v6.json"
+    v6.write_text(json.dumps({"commit": "c0ffee", "adapter_sha256": "aa", "set": "v6h"}))
+    with pytest.raises(ValueError, match="not 'v5h'"):
+        score(runs, ov, lst, ["v5h"], "stock", freeze=v6)
+
+
+def test_dump_diff(tmp_path):
+    from eval.seg_upgrade.dump_diff import diff
+    from foodscan.sam_replay import save_dump
+    s = inst(10, 30)
+    st = lambda *xs: (np.stack([x["mask"] for x in xs]), np.array([x["score"] for x in xs], np.float32))   # noqa: E731
+    for d in ("a", "b"):
+        (tmp_path / d / "g").mkdir(parents=True)
+        save_dump(tmp_path / d / "g/s1.npz", ["food"], [{"food": st(s)}])
+    assert diff(tmp_path / "a", tmp_path / "b") == []
+    save_dump(tmp_path / "b/g/s1.npz", ["food"], [{"food": st(inst(10, 31))}])
+    assert len(diff(tmp_path / "a", tmp_path / "b")) == 1
+    save_dump(tmp_path / "a/g/s2.npz", ["food"], [{"food": st(s)}])                  # missing on one side: a difference, not a crash
+    save_dump(tmp_path / "b/g/s3.npz", ["food"], [{"food": st(s)}])
+    out = diff(tmp_path / "a", tmp_path / "b")
+    assert len(out) == 3 and any("only in A" in o for o in out) and any("only in B" in o for o in out)

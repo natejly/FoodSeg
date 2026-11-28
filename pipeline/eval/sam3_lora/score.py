@@ -2,6 +2,7 @@
 
     python -m eval.sam3_lora.score --runs ROOT --ov OVROOT --list SPLIT.txt --sets s1,s2.. --arm stock [--vs lora] [--freeze FREEZE.json] --out FILE.json
 
+Provenance: rows' git_commit is the commit of the SAM dump; replay_commit (tree that ran samlift_run) is required and must be equal across arms; combined (arm "split") rows also need combine_commit.
 Benchmark mode (always on here; legacy callers use eval.samlift_report / eval.samprompt_strict_paired directly) aborts with ValueError on:
  * a row whose mask_source is not sam3 / sam3_lora (eval.honest_metric.check_mask_source, require_source=True);
  * a scene of --list whose run file is missing, errored or lacks gt_match, or a run file that is not in --list (the loaded scene set must equal the split list);
@@ -33,6 +34,9 @@ from eval.synthstack_report import N_BOOT, boot
 SEED = 0
 CAP = 100.0        # per-item strict APE cap for the mean paired difference (a missed or merged-away item is already 100)
 META_KEYS = ("git_commit", "numerics", "weights_sha256", "pipeline_version", "mask_source")
+# provenance: git_commit = commit of the SAM DUMP (not of the combiner or replay); replay_commit = tree that ran the run_meal replay (all arms of a comparison must share it);
+# combine_commit = tree that built a combined ("split") dump, required for such arms.
+PROV_KEYS = ("replay_commit", "combine_commit")
 
 
 def expected_scenes(list_file: Path, sets: list[str]) -> set[str]:
@@ -63,11 +67,15 @@ def load_strict(root: Path, variant: str, sets: list[str], expected: set[str]) -
 
 
 def arm_meta(runs: dict, variant: str) -> dict:
-    vals = {k: {json.dumps(j.get(k), sort_keys=True) for j in runs.values()} for k in META_KEYS + ("adapter_sha256", "arm", "generic_prompt")}
+    vals = {k: {json.dumps(j.get(k), sort_keys=True) for j in runs.values()} for k in META_KEYS + PROV_KEYS + ("adapter_sha256", "arm", "generic_prompt")}
     for k, v in vals.items():
         if len(v) != 1:
             raise ValueError(f"arm {variant!r}: rows mix {k}: {sorted(v)[:3]}")
     out = {k: json.loads(next(iter(v))) for k, v in vals.items()}
+    if not out["replay_commit"]:
+        raise ValueError(f"arm {variant!r}: rows carry no replay_commit (benchmark mode needs the tree that ran the replay)")
+    if out["arm"] == "split" and not out["combine_commit"]:
+        raise ValueError(f"arm {variant!r}: combined (split) arm without combine_commit")
     if (out["mask_source"] == "sam3_lora") != bool(out["adapter_sha256"]):      # PREREG Amendment 6(c): lora rows carry a sha, stock rows carry none
         raise ValueError(f"arm {variant!r}: mask_source {out['mask_source']!r} with adapter_sha256 {out['adapter_sha256']!r}")
     return out
@@ -139,10 +147,11 @@ def score(runs: Path, ov: Path, list_file: Path, sets: list[str], arm: str, vs: 
         meta = arm_meta(loaded[v], v)
         res[v] = {"meta": meta, **arm_summary(loaded[v], ov, v)}
         if set(sets) & RESERVED:
-            check_freeze(freeze, meta["git_commit"], meta["adapter_sha256"])
+            for s_ in sorted(set(sets) & RESERVED):
+                check_freeze(freeze, meta["git_commit"], meta["adapter_sha256"], set_name=s_)
     check_sets(sets, bool(set(sets) & RESERVED))       # reached only with a valid marker for every arm
     if vs:
-        for k in ("git_commit", "numerics", "weights_sha256", "pipeline_version"):
+        for k in ("git_commit", "numerics", "weights_sha256", "pipeline_version", "replay_commit"):
             if res[arm]["meta"][k] != res[vs]["meta"][k]:
                 raise ValueError(f"arms differ in {k}: {res[arm]['meta'][k]!r} vs {res[vs]['meta'][k]!r}")
         d = {v: per_item(loaded[v], ov, v, require_source=True, require_ov=True) for v in arms}

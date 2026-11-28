@@ -29,10 +29,26 @@ for _m, _t in (("none", "mn"), ("instance", "mi"), ("instance+generic", "mig"), 
     VARIANTS[f"spc_{_t}"] = {"merge": _m, "mask_split": {"seeds": "colour"}}
 
 
+def replay_commit() -> str | None:
+    """Commit of the tree doing the replay: SAM3_LORA_COMMIT (set by the sbatch from the deployed COMMIT file), else a COMMIT file at the tree root, else git HEAD; None if unknown
+    (the benchmark scorer then refuses the row)."""
+    import subprocess
+    c = os.environ.get("SAM3_LORA_COMMIT")
+    if c:
+        return c
+    f = Path(__file__).resolve().parents[2] / "COMMIT"
+    if f.is_file():
+        return f.read_text().strip() or None
+    try:
+        return subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=Path(__file__).parent, text=True, stderr=subprocess.DEVNULL).strip()
+    except Exception:                                                                     # noqa: BLE001
+        return None
+
+
 def dump_meta(dump: Path) -> dict:
     """Provenance fields the SAM 3 / LoRA benchmark dump (eval.sam3_lora.dump) writes into its index: mask_source, git_commit, numerics, arm. {} for legacy dumps."""
     idx = json.loads(str(np.load(dump, allow_pickle=False)["index"]))
-    return {k: idx[k] for k in ("mask_source", "git_commit", "arm", "numerics", "adapter", "adapter_sha256", "lora_modules", "weights_sha256", "generic_prompt", "split_params") if k in idx}
+    return {k: idx[k] for k in ("mask_source", "git_commit", "arm", "numerics", "adapter", "adapter_sha256", "lora_modules", "weights_sha256", "generic_prompt", "split_params", "combine_commit") if k in idx}
 
 
 def run_one(sd: Path, dump: Path, root: Path, variant: str, sset: str, kw: dict, lift_out: Path) -> dict:
@@ -50,6 +66,7 @@ def run_one(sd: Path, dump: Path, root: Path, variant: str, sset: str, kw: dict,
                   sam_replay=dump, **kw)
         res["pipeline_version"] = pipeline_fingerprint()
         res.update(dump_meta(dump))
+        res["replay_commit"] = replay_commit()
         res.update(cond="sam", variant=variant, kw=kw, set=sset, scene_dir=str(sd), seconds=round(time.time() - t, 1), scene=sd.name)
         lp = cl / "lift.npz"
         if lp.exists():

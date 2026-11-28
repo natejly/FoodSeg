@@ -11,7 +11,7 @@ def small_boot(monkeypatch):
     monkeypatch.setattr("eval.sam3_lora.score.N_BOOT", 20)      # speed only; the real run uses 10,000 (recorded in the JSON)
 
 
-META = {"mask_source": "sam3", "git_commit": "c0ffee", "numerics": {"tf32_matmul": True}, "weights_sha256": "w", "pipeline_version": "p", "arm": "stock", "adapter_sha256": None}
+META = {"mask_source": "sam3", "git_commit": "c0ffee", "numerics": {"tf32_matmul": True}, "weights_sha256": "w", "pipeline_version": "p", "replay_commit": "rc0ffee", "arm": "stock", "adapter_sha256": None}
 
 
 def run_json(scene, **kw):

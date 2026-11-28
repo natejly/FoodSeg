@@ -27,6 +27,14 @@ PARAM_KEYS = ("min_frac", "min_px", "iou_same")
 AGREE = ("git_commit", "numerics", "weights_sha256", "generic_prompt")
 
 
+def combine_commit() -> str:
+    from eval.samlift_run import replay_commit
+    c = replay_commit()
+    if not c:
+        raise RuntimeError("cannot determine the combining tree's commit (set SAM3_LORA_COMMIT, add a COMMIT file, or run from a git checkout)")
+    return c
+
+
 def combine_scene(stock: Path, lora: Path, out: Path, params: dict, min_score: float = segment.SPLIT_DEFAULT["min_score"]) -> dict:
     a, b = ReplayBackend(stock), ReplayBackend(lora)
     if a.idx["prompts"] != b.idx["prompts"] or set(a.idx["frames"]) != set(b.idx["frames"]):
@@ -59,7 +67,7 @@ def combine_scene(stock: Path, lora: Path, out: Path, params: dict, min_score: f
             dets[p] = (np.stack([r["mask"] for r in res]) if res else np.zeros((0, h, w), bool), np.array([r["score"] for r in res], np.float32))
         idx["frames"][fi] = frame_entry(prompts, dets, int(fi), arrs, a.idx["frames"][fi]["hw"])
     idx["split_counts"] = cnt
-    idx["combine_commit"] = os.environ.get("SAM3_LORA_COMMIT")        # code that built this dump (inputs keep their own git_commit)
+    idx["combine_commit"] = combine_commit()        # code that built this dump (git_commit stays the SAM-dump commit of the inputs)
     tmp = out.with_name(out.name + ".tmp.npz")
     np.savez_compressed(tmp, index=np.array(json.dumps(idx)), **arrs)
     os.replace(tmp, out)
