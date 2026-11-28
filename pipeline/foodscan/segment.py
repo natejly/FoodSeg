@@ -729,14 +729,20 @@ def load_adapter(model, ckpt: Path, alpha: float | None = None) -> int:
 # --- hybrid ("split") combiner: stock masks stay, the adapter only splits or adds (results/seg_upgrade) ---------------
 SPLIT_SKIP_PROMPTS = frozenset(CONTAINER_PROMPTS) | frozenset(CLUTTER_PROMPTS)   # aux prompts are never touched by the adapter
 SPLIT_ADD_UNCOVERED = 0.5      # an adapter instance is "added" only if at least this share of it lies outside every stock mask
-SPLIT_DEFAULT = {"min_frac": 0.25, "min_px": 500, "iou_same": 0.7}   # replaced by the frozen dev-tuned values (results/seg_upgrade/DEV.md)
+SPLIT_DEFAULT = {"min_frac": 0.25, "min_px": 500, "iou_same": 0.7, "min_score": NAME_THRESH}   # min_frac / min_px / iou_same: replaced by the frozen dev-tuned values (results/seg_upgrade/DEV.md); min_score = lowest threshold segment_scan applies, the one source of truth for the live backend and eval.seg_upgrade.combine_dump
 
 
 def _stack(inst: list[dict]) -> np.ndarray:
     return np.stack([i["mask"].reshape(-1) for i in inst]).astype(np.float32)
 
 
-def combine_split(stock: list[dict], lora: list[dict], *, min_frac: float, min_px: int, iou_same: float, min_score: float = 0.0) -> list[dict]:
+def _canon(i: dict) -> tuple:
+    """Order-independent sort key: highest score first, then smaller area, then top-left pixel."""
+    m = i["mask"]
+    return (-i["score"], int(m.sum()), int(np.argmax(m.reshape(-1))))
+
+
+def combine_split(stock: list[dict], lora: list[dict], *, min_frac: float, min_px: int, iou_same: float, min_score: float = 0.0, stats: dict | None = None) -> list[dict]:
     """Hybrid of stock and adapter instances of one prompt on one frame (pure; dicts {"mask" (H,W) bool, "score", "prompt"}).
     Stock masks are kept unless the adapter resolves one into >= 2 sizeable instances. An adapter instance counts toward splitting stock mask S if it is
     assigned to S (largest overlap) and its area inside S is >= max(min_frac * |S|, min_px). If any adapter instance has IoU >= iou_same with S it is the same
@@ -745,14 +751,23 @@ def combine_split(stock: list[dict], lora: list[dict], *, min_frac: float, min_p
     stock = [s for s in stock if s["score"] >= min_score]
     lora = [a for a in lora if a["score"] >= min_score]
     if not lora:
-        return sorted(stock, key=lambda i: -i["score"])
+        return sorted(stock, key=_canon)
     la = np.array([a["mask"].sum() for a in lora], float)
     if stock:
         S, L = _stack(stock), _stack(lora)
         sa = S.sum(1).astype(float)
         inter = (S @ L.T).astype(float)
         iou = inter / np.maximum(sa[:, None] + la[None] - inter, 1.0)
-        home = inter.argmax(0)
+        area_s = sa
+        first_s = np.array([int(np.argmax(x["mask"].reshape(-1))) for x in stock])
+        sc_s = np.array([x["score"] for x in stock])
+        home = np.zeros(len(lora), int)
+        for li in range(len(lora)):
+            col = inter[:, li]
+            tied = np.flatnonzero(col == col.max())
+            if col.max() > 0 and len(tied) > 1 and stats is not None:
+                stats["home_ties"] = stats.get("home_ties", 0) + 1
+            home[li] = min(tied, key=lambda k: (-sc_s[k], area_s[k], first_s[k]))
         any_stock = np.any([s["mask"] for s in stock], 0)
         covered = np.array([a["mask"][any_stock].sum() for a in lora], float)
     else:
@@ -774,7 +789,7 @@ def combine_split(stock: list[dict], lora: list[dict], *, min_frac: float, min_p
     for li, a in enumerate(lora):
         if not used[li] and la[li] >= min_px and (la[li] - covered[li]) >= SPLIT_ADD_UNCOVERED * la[li]:
             out.append(a)
-    return sorted(out, key=lambda i: -i["score"])
+    return sorted(out, key=_canon)
 
 
 def combine_split_arrays(sm, ss, lm, ls, *, prompt: str = "", **kw):

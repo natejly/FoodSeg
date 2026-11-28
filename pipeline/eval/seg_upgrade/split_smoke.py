@@ -25,11 +25,12 @@ def main(argv=None) -> None:
     ap.add_argument("--out", type=Path, required=True)
     a = ap.parse_args(argv)
     kw = {**segment.SPLIT_DEFAULT, **(json.loads(a.params) if a.params else {})}
-    stock = segment.Sam3ImageBackend(min_thresh=0.2, cap=60)
-    lora = segment.Sam3ImageBackend(min_thresh=0.2, cap=60, lora_ckpt=a.adapter)
-    split = segment.Sam3ImageBackend(min_thresh=0.2, cap=60, lora_ckpt=a.adapter, lora_mode="split", split_kw=kw)
+    mt = min([segment.FOOD_THRESH, segment.NAME_THRESH, *segment.AUX_THRESH.values()])    # segment_scan's production min_thresh
+    stock = segment.Sam3ImageBackend(min_thresh=mt, cap=60)
+    lora = segment.Sam3ImageBackend(min_thresh=mt, cap=60, lora_ckpt=a.adapter)
+    split = segment.Sam3ImageBackend(min_thresh=mt, cap=60, lora_ckpt=a.adapter, lora_mode="split", split_kw=kw)   # live backend, production min_thresh and kwargs
     assert lora.lora_modules > 0 and split.lora_modules == lora.lora_modules
-    rep = {"params": kw, "n_prompt_frames": 0, "n_equal": 0, "n_split_changed": 0, "max_score_diff": 0.0, "diffs": []}
+    rep = {"min_thresh": mt, "params": kw, "n_prompt_frames": 0, "n_equal": 0, "n_split_changed": 0, "max_score_diff": 0.0, "diffs": []}
     lines = [ln.split("\t") for ln in a.list.read_text().splitlines() if ln.strip()][:a.scenes]
     for sset, d in lines:
         sd = Path(d)

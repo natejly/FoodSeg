@@ -27,7 +27,7 @@ PARAM_KEYS = ("min_frac", "min_px", "iou_same")
 AGREE = ("git_commit", "numerics", "weights_sha256", "generic_prompt")
 
 
-def combine_scene(stock: Path, lora: Path, out: Path, params: dict, min_score: float = segment.NAME_THRESH) -> dict:
+def combine_scene(stock: Path, lora: Path, out: Path, params: dict, min_score: float = segment.SPLIT_DEFAULT["min_score"]) -> dict:
     a, b = ReplayBackend(stock), ReplayBackend(lora)
     if a.idx["prompts"] != b.idx["prompts"] or set(a.idx["frames"]) != set(b.idx["frames"]):
         raise ValueError(f"{stock.name}: stock and lora dumps differ in prompts or frames")
@@ -39,7 +39,7 @@ def combine_scene(stock: Path, lora: Path, out: Path, params: dict, min_score: f
     prompts, arrs, idx = a.idx["prompts"], {}, {k: v for k, v in a.idx.items() if k != "frames"}
     idx.update({k: b.idx.get(k) for k in ("adapter", "adapter_sha256", "lora_modules")}, mask_source="sam3_lora", arm="split", split_params={**params, "min_score": min_score},
                frames={})
-    cnt = {"stock_kept": 0, "stock_split": 0, "lora_out": 0}
+    cnt = {"stock_kept": 0, "stock_split": 0, "lora_out": 0, "home_ties": 0}
     for fi in sorted(a.idx["frames"], key=int):
         dets = {}
         for p in prompts:
@@ -50,7 +50,7 @@ def combine_scene(stock: Path, lora: Path, out: Path, params: dict, min_score: f
             lm, ls = b.detect(int(fi), p)
             mk = lambda m, s: [{"mask": m[i], "score": float(s[i]), "prompt": p} for i in range(len(s))]   # noqa: E731
             st, lo = [x for x in mk(sm, ss) if x["score"] >= min_score], mk(lm, ls)
-            res = segment.combine_split(st, lo, min_score=min_score, **params)
+            res = segment.combine_split(st, lo, min_score=min_score, stats=cnt, **params)
             kept = sum(any(r is s for r in res) for s in st)
             cnt["stock_kept"] += kept
             cnt["stock_split"] += len(st) - kept
@@ -59,6 +59,7 @@ def combine_scene(stock: Path, lora: Path, out: Path, params: dict, min_score: f
             dets[p] = (np.stack([r["mask"] for r in res]) if res else np.zeros((0, h, w), bool), np.array([r["score"] for r in res], np.float32))
         idx["frames"][fi] = frame_entry(prompts, dets, int(fi), arrs, a.idx["frames"][fi]["hw"])
     idx["split_counts"] = cnt
+    idx["combine_commit"] = os.environ.get("SAM3_LORA_COMMIT")        # code that built this dump (inputs keep their own git_commit)
     tmp = out.with_name(out.name + ".tmp.npz")
     np.savez_compressed(tmp, index=np.array(json.dumps(idx)), **arrs)
     os.replace(tmp, out)

@@ -40,15 +40,17 @@ def grid_pick(summ: dict[str, dict], c0_extra: float) -> tuple[str | None, list[
     return min((a for a in ok if summ[a]["own"] >= top - TOL), key=lambda a: summ[a]["mcd_c1"]), ok
 
 
-def load(cmp_dir: Path, arms: list[str]) -> tuple[dict, float]:
+def load(cmp_dir: Path, arms: list[str], need_c0: bool = True) -> tuple[dict, float]:
     """-> ({arm: summary}, C0 extra items per scene) from cmp_<arm>_vs_C1.json (C1 itself from cmp_C1_vs_C0.json)."""
     c1c0 = json.loads((cmp_dir / "cmp_C1_vs_C0.json").read_text())
     out = {"C1": {"own": c1c0["own_item_rate"]["C1"], "extra": c1c0["extra_items_per_scene"]["C1"], "mcd_c1": 0.0, "strict": c1c0["strict_median"]["C1"][0]}}
     for a in arms:
-        f = cmp_dir / f"cmp_{a}_vs_C1.json"
-        if f.exists():
-            j = json.loads(f.read_text())
-            out[a] = {"own": j["own_item_rate"][a], "extra": j["extra_items_per_scene"][a], "mcd_c1": j["mean_capped_diff"][0], "strict": j["strict_median"][a][0]}
+        need = [cmp_dir / f"cmp_{a}_vs_C1.json"] + ([cmp_dir / f"cmp_{a}_vs_C0.json"] if need_c0 else [])
+        missing = [str(f) for f in need if not f.exists()]
+        if missing:
+            raise FileNotFoundError(f"missing compare output for arm {a}: {missing}")
+        j = json.loads(need[0].read_text())
+        out[a] = {"own": j["own_item_rate"][a], "extra": j["extra_items_per_scene"][a], "mcd_c1": j["mean_capped_diff"][0], "strict": j["strict_median"][a][0]}
     return out, c1c0["extra_items_per_scene"]["C0"]
 
 
@@ -59,7 +61,7 @@ def main(argv=None) -> None:
     ap.add_argument("--arms", default="C2,C3,C4,C4m")
     a = ap.parse_args(argv)
     if a.grid:
-        g, c0x = load(a.cmp_dir, a.grid.split(","))
+        g, c0x = load(a.cmp_dir, a.grid.split(","), need_c0=False)
         g.pop("C1")
         print(json.dumps({"grid_pick": grid_pick(g, c0x), "c0_extra": c0x, "grid": g}, indent=1))
     else:
