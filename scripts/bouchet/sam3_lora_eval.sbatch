@@ -22,7 +22,8 @@ SROOT=${SROOT:-/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/sam3_lora}   # Task 
 S=$SROOT/$ARM/$SET          # dump of this arm
 R=$SROOT/$SET               # run_meal outputs, overlap files and scores of ALL arms of this SROOT (score pairs two arms under one --runs root)
 # LOOK (reserved v5h) is set further down, only after the freeze marker validates
-case $SET in dev) LIST=$W/splits/dev.txt; SETS=gtrain,gval,v3train,v3val; LOOK="";; v5) LIST=$W/splits/test.txt; SETS=$(cut -f1 $LIST | sort -u | paste -sd,); LOOK="";; v6) LIST=$W/splits/v6.txt; SETS=$(cut -f1 $LIST | sort -u | paste -sd,); LOOK="";;   # v6 = results/seg_upgrade/splits/v6.txt (tag v6h), same reserved handling as v5 *) echo bad SET; exit 2;; esac
+# v6 = results/seg_upgrade/splits/v6.txt (tag v6h), same reserved handling as v5
+case $SET in dev) LIST=$W/splits/dev.txt; SETS=gtrain,gval,v3train,v3val; LOOK="";; v5) LIST=$W/splits/test.txt; SETS=$(cut -f1 $LIST | sort -u | paste -sd,); LOOK="";; v6) LIST=$W/splits/v6.txt; SETS=$(cut -f1 $LIST | sort -u | paste -sd,); LOOK="";; *) echo bad SET; exit 2;; esac
 export HF_HOME=$PROJ/checkpoints/hf_cache HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1
 module load miniconda CUDA/12.8.0; source activate $PROJ/envs/thesis
 export OMP_NUM_THREADS=2 MKL_NUM_THREADS=2 OPENBLAS_NUM_THREADS=2
@@ -53,7 +54,7 @@ export SAM3_WEIGHTS_SHA256=$W_SHA
 # v5 freeze gate (PREREG Amendment 5): no marker or a mismatching commit / adapter sha = abort; --look is passed only after this validates.
 if [ "$SET" = v5 ] || [ "$SET" = v6 ]; then
   [ -n "${FREEZE_MARKER:-}" ] || { echo "SET=$SET needs FREEZE_MARKER, aborting"; exit 4; }
-  python -m eval.sam3_lora.freeze --marker $FREEZE_MARKER --commit $SAM3_LORA_COMMIT ${ADAPTER:+--adapter $ADAPTER} || { echo "FREEZE MARKER INVALID, aborting"; exit 4; }
+  python -m eval.sam3_lora.freeze --marker $FREEZE_MARKER --commit $SAM3_LORA_COMMIT --set $([ "$SET" = v6 ] && echo v6h || echo v5h) ${ADAPTER:+--adapter $ADAPTER} || { echo "FREEZE MARKER INVALID, aborting"; exit 4; }
   LOOK="--look"
 fi
 
