@@ -37,6 +37,9 @@ cd $CODE/pipeline; export PYTHONPATH=$CODE:$CODE/pipeline:$CODE/pipeline/eval/sa
 FREEZE_ARG=""
 if [ "$SET" = v6 ]; then
   [ -n "${FREEZE_MARKER:-}" ] || { echo "SET=v6 needs FREEZE_MARKER, aborting"; exit 4; }
+  # no smoke-test overrides on the sealed set. CODE cannot be blocked (a fresh tree is needed); the freeze check below requires marker commit == $CODE/COMMIT (SAM3_LORA_COMMIT), so a stale or wrong tree aborts.
+  [ -z "${LISTF:-}${SROOT_OVERRIDE:-}${LIMIT:-}" ] || { echo "v6 runs take no overrides (LISTF / SROOT_OVERRIDE / LIMIT), aborting"; exit 4; }
+  [ -f "$CODE/COMMIT" ] || { echo "no $CODE/COMMIT, aborting"; exit 4; }
   USES_ADAPTER=0
   case "$STAGE:${ARM:-}:${DUMP:-}:${VARIANT:-}:${REF:-}:${ARMCFG:-}" in dump:lora:*|combine:*|*:*:*_lora*:*|*:*:split_*:*|*C3*|*C4*|*g[0-9][0-9]*) USES_ADAPTER=1;; esac
   python -m eval.sam3_lora.freeze --set v6h --marker $FREEZE_MARKER --commit $SAM3_LORA_COMMIT $([ $USES_ADAPTER = 1 ] && echo --adapter ${ADAPTER:-$ADAPTER_FROZEN}) || { echo "FREEZE MARKER INVALID, aborting"; exit 4; }

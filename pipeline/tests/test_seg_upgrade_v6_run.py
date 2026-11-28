@@ -19,6 +19,12 @@ def test_sbatch_v5_is_spent(tmp_path):
     assert r.returncode == 2 and "v5 is spent" in r.stdout
 
 
+def test_sbatch_v6_refuses_overrides():
+    s = SB.read_text()
+    assert "LISTF" in s[s.index("v6 runs take no overrides") - 400:s.index("v6 runs take no overrides")] and "exit 4" in s[s.index("v6 runs take no overrides"):][:80]
+    assert s.index("v6 runs take no overrides") < s.index("mkdir -p $R/runs")
+
+
 def test_sbatch_v6_gate_text():
     s = SB.read_text()
     gate = s[s.index('if [ "$SET" = v6 ]'):s.index("R=$SROOT/$SET")]
@@ -56,8 +62,9 @@ def test_compare_v6h_needs_marker(tmp_path):
 
 
 # ---------------------------------------------------------------- verdict
-def cmp_(arm, ref, own_lo=0.1, med_hi=-1.0, mcd_hi=1.0, extra=0.0, dish=0.0):
-    return {"arm": arm, "ref": ref, "own_item_rate_diff": [own_lo + 0.1, own_lo, own_lo + 0.2], "paired_median_diff": [med_hi - 1, med_hi - 2, med_hi],
+def cmp_(arm, ref, own_lo=0.1, med_hi=-1.0, mcd_hi=1.0, extra=0.0, dish=0.0, sets=("v6h",), prov=None):
+    pv = {"git_commit": "g", "replay_commit": "r", "pipeline_version": "p", **(prov or {})}
+    return {"arm": arm, "ref": ref, "sets": list(sets), "meta": {arm: dict(pv), ref: dict(pv)}, "own_item_rate_diff": [own_lo + 0.1, own_lo, own_lo + 0.2], "paired_median_diff": [med_hi - 1, med_hi - 2, med_hi],
             "mean_capped_diff": [mcd_hi - 1, mcd_hi - 2, mcd_hi], "extra_items_per_scene": {ref: 1.0, arm: 1.0 + extra, "diff": [extra, extra - 1, extra + 1]},
             "dish_total_median": {ref: 10.0, arm: 10.0 + dish, "diff": dish}}
 
@@ -105,3 +112,82 @@ def test_missing_or_nan_fails_and_units():
     assert "fraction" in v["units"]
     # own-item rate as emitted by compare is a fraction: a 5-point gain (+0.05) with lo95 0.01 passes, a percent-style 1.0 is not special
     assert verdict(cmp_("C1", "C0", own_lo=0.01), None, None)["test_A"]["pass"]
+
+
+def test_identity_checks():
+    swapped = cmp_("C0", "C1")
+    with pytest.raises(ValueError, match="swapped"):
+        verdict(swapped, None, None)
+    with pytest.raises(ValueError, match="arm='C4' ref='C1'"):
+        verdict(cmp_("C1", "C0"), cmp_("C4", "C0"), "C4")                  # B with ref C0
+    with pytest.raises(ValueError, match="arm='C3'"):
+        verdict(cmp_("C1", "C0"), cmp_("C3", "C1"), "C4")                  # arm differs from --cand
+    with pytest.raises(ValueError, match="--cand"):
+        verdict(cmp_("C1", "C0"), cmp_("C4", "C1"), None)                  # --b needs --cand
+
+
+def test_cand_without_b_raises():
+    with pytest.raises(ValueError, match="needs the CAND-vs-C1 file"):
+        verdict(cmp_("C1", "C0"), None, "C4")
+    assert verdict(cmp_("C1", "C0"), None, "C1")["adopt"] == "C1"
+
+
+def test_sets_and_confirmatory():
+    with pytest.raises(ValueError, match="sets"):
+        verdict(cmp_("C1", "C0", sets=("gtrain",)), None, None)             # dev file must not give a v6 verdict
+    with pytest.raises(ValueError, match="sets"):
+        verdict(cmp_("C1", "C0"), cmp_("C4", "C1", sets=("gtrain",)), "C4")
+    v = verdict(cmp_("C1", "C0"), None, None)
+    assert v["confirmatory"] is True and v["sets"] == ["v6h"]
+    d = verdict(cmp_("C1", "C0", sets=("gtrain", "gval")), None, None, ["gtrain", "gval"])
+    assert d["confirmatory"] is False and d["sets"] == ["gtrain", "gval"]
+
+
+def test_provenance_must_match():
+    with pytest.raises(ValueError, match="differ in provenance"):
+        verdict(cmp_("C1", "C0"), cmp_("C4", "C1", prov={"replay_commit": "other"}), "C4")
+    a = cmp_("C1", "C0")
+    a["meta"]["C0"]["pipeline_version"] = "q"
+    with pytest.raises(ValueError, match="pipeline_version"):
+        verdict(a, None, None)
+    a = cmp_("C1", "C0")
+    del a["meta"]["C1"]["git_commit"]
+    with pytest.raises(ValueError, match="git_commit"):
+        verdict(a, None, None)
+
+
+def test_nonfinite_fails():
+    for bad in (float("inf"), float("-inf"), float("nan")):
+        c = cmp_("C1", "C0")
+        c["extra_items_per_scene"]["diff"][0] = bad
+        assert not verdict(c, None, None)["test_A"]["pass"]
+        c = cmp_("C1", "C0")
+        c["paired_median_diff"][2] = bad
+        assert not verdict(c, None, None)["test_A"]["pass"]
+
+
+def test_dry_run_compare_to_verdict_schema(tmp_path):
+    """Real compare.py output (asymmetric fixture relabelled v6h, valid marker) is accepted by verdict.py: key names between the two scripts are tested, not read."""
+    runs, ov, lst = _asym(tmp_path)
+    for arm in "AB":
+        (runs / arm / "v6h").mkdir()
+        (ov / arm / "v6h").mkdir()
+        for root in (runs, ov):
+            for f in (root / arm / "dev").glob("*.json"):
+                f.rename(root / arm / "v6h" / f.name)
+    lst.write_text("".join(f"v6h\t/x/{c}\n" for c in "abc"))
+    mk = tmp_path / "F.json"
+    mk.write_text(json.dumps({"commit": "c0ffee", "adapter_sha256": "aa", "set": "v6h"}))
+    # fixture arms are called A and B: build files that carry the C-names the verdict requires, from the real compare output
+    r = compare(runs, ov, lst, ["v6h"], "A", "B", mk)
+    def rename(j, new_arm, new_ref):
+        txt = json.dumps(j).replace('"B"', json.dumps(new_arm)).replace('"A"', json.dumps(new_ref))
+        return json.loads(txt)
+    ca = rename(r, "C1", "C0")
+    assert ca["arm"] == "C1" and ca["ref"] == "C0" and ca["sets"] == ["v6h"]
+    v = verdict(ca, None, None)
+    assert v["confirmatory"] and v["provenance"]["replay_commit"] == "rc0ffee"
+    assert [c["value"] is not None for c in v["test_A"]["conditions"]] == [True] * 4
+    assert v["test_A"]["conditions"][0]["value"] == ca["own_item_rate_diff"][1]
+    cb = rename(compare(runs, ov, lst, ["v6h"], "B", "A", mk), "C1", "C4")   # ref B -> C1, arm A -> C4
+    assert verdict(ca, cb, "C4")["test_B"]["conditions"][1]["value"] == cb["mean_capped_diff"][2]
