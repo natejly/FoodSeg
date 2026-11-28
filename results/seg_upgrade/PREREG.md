@@ -30,6 +30,8 @@ If CAND = C1, v6 has two arms and only Test A is run. If CAND is a hybrid (C4 / 
 
 Provenance. Result rows carry `git_commit` (the commit of the SAM dump), `replay_commit` (the tree that ran the `run_meal` replay) and, for combined (`split`) arms, `combine_commit`. All arms of a comparison must share `replay_commit`, `pipeline_version`, numerics, weights sha256 and the dump `git_commit`; the scorer raises on any difference, on a missing `replay_commit`, and on a combined arm without `combine_commit`. Adapter rule: a stock arm's rows must have `adapter_sha256` null; an arm that loads the adapter must have it equal to the marker's `adapter_sha256`; the marker's commit check applies to every arm.
 
+If CAND is a hybrid, the v6 jobs use these exact values (TO FILL AT FREEZE: `NAME`, `DUMP`, `VARIANT`): `STAGE=combine NAME=<NAME> PARAMS='{"min_frac":..,"min_px":..,"iou_same":..}'` (writes `$SROOT/dump/split_<NAME>` from the `single_stock` and `single_lora` dumps), then `STAGE=run ARMCFG=<CAND> DUMP=split_<NAME> VARIANT=<CAND>`, `STAGE=ov VARIANT=<CAND>`, and `compare ... ARM=<CAND> REF=C1`. NAME = ___, DUMP = ___, VARIANT = ___ (VARIANT must be exactly `C4` or `C4m`, so that `compare.py` checks the generic prompt). The dump's recorded `split_params` must equal the frozen values (checklist item, section 11).
+
 C0 is tied by a unit test (`tests/test_seg_upgrade.py::test_c0_matches_main_settings`) to `foodscan.main.SETTINGS` for the **segmentation settings only** (generic prompt, merge, linker, seg_mode, partition, simplify_names) and to what `main.run` passes to `run_meal.run`. It is not the full end-to-end main path (no VLM naming, no pose refinement from real ARKit noise, because names are oracle and poses are `arkit` for every arm).
 
 ## 3. Data
@@ -45,7 +47,7 @@ Set `v6h`: freshly generated synthetic scenes (v5 recipe, new seeds, asset pool 
 
 Definitions are copied from `DEV.md` "Metric definitions" and checked against the code at the pinned commit (`pipeline/eval/sam3_lora/score.py`, `pipeline/eval/seg_upgrade/compare.py`, `pipeline/eval/synthstack_report.py::boot`). All are per scored GT item unless noted. Bootstrap for every interval: **scene-clustered, paired, seed 0, 10,000 resamples, percentile 2.5 and 97.5** (`score.SEED`, `synthstack_report.N_BOOT`; the seed and resamples are written to the output JSON under `bootstrap`). Every difference is **arm minus reference** (negative = arm better for APE metrics; positive = arm better for own-item rate). Intervals are lists `[point, lo95, hi95]`.
 
-Output: for each comparison one file written by `python -m eval.seg_upgrade.compare --ref REF --arm ARM --list v6.txt --sets v6h --runs ... --ov ... --freeze FREEZE.json --out cmp_ARM_vs_REF.json`. Test A reads `cmp_C1_vs_C0.json` (ref C0, arm C1); Test B reads `cmp_CAND_vs_C1.json` (ref C1, arm CAND, with CAND the arm name from `ARMS`: C2, C3, C4 or C4m). **TO CONFIRM AT FREEZE against the implemented v6 branch:** the exact commands (the `SET=v6` stages of `scripts/bouchet/seg_upgrade_eval.sbatch`, `compare.py --sets v6h --freeze`) and the output paths under `results/seg_upgrade/v6/` and the cluster `$SROOT/v6/out/`; they are not implemented in the tree this draft was written against.
+Output (confirmed against the tree at `6f53d43e`): each comparison is one `STAGE=compare` job of `scripts/bouchet/seg_upgrade_eval.sbatch` with `SET=v6` (list `$PROJ/seg_upgrade/splits/v6.txt`, sets `v6h`, root `$SROOT/v6`, `FREEZE_MARKER` set, `CODE` the deployed tree). It runs `python -m eval.seg_upgrade.compare --ref REF --arm ARM --list LIST --sets v6h --freeze FREEZE_MARKER --runs $SROOT/v6/runs --ov $SROOT/v6/ov --out $SROOT/v6/out/cmp_ARM_vs_REF.json`. Test A: `REF=C0 ARM=C1` -> `cmp_C1_vs_C0.json`. Test B: `REF=C1 ARM=<CAND>` -> `cmp_<CAND>_vs_C1.json` (CAND is the arm name from `ARMS`: C2, C3, C4 or C4m). Each file also records `bootstrap` {seed, n_boot}, `sets`, and per-arm `meta` (`git_commit` = SAM-dump commit, `replay_commit`, `combine_commit`, `pipeline_version`, numerics, weights sha256, `adapter_sha256`). The outputs are copied to `results/seg_upgrade/v6/` after the verdict (section 11).
 
 | metric | exact definition | file and JSON field | sign |
 |---|---|---|---|
@@ -54,7 +56,7 @@ Output: for each comparison one file written by `python -m eval.seg_upgrade.comp
 | Difference of strict medians | median strict APE(ARM) - median strict APE(REF) over the same items; the interval bootstraps the same statistic in every resample (`synthstack_report.boot`). | `paired_median_diff` = `[point, lo95, hi95]` | ARM - REF |
 | Mean capped paired strict APE difference | mean over GT items of min(strict APE, 100)(ARM) - min(strict APE, 100)(REF); merged-away and missed items are 100; paired scene bootstrap of that mean. | `mean_capped_diff` = `[point, lo95, hi95]` | ARM - REF |
 | Extra items per scene | per scene, the number of kept items (result `items`, after `run_meal`'s same-name merge and partition; `dropped_items` excluded) that own no scored GT item (`item_rows` orphan); mean over scenes. An item owning only an unscored tiny GT item counts as extra. | `extra_items_per_scene` = `{REF: x, ARM: y, "diff": [point, lo95, hi95]}`; the decision reads `diff[0]` | ARM - REF |
-| Dish-total median APE | median over scenes of 100 abs(sum of kept item volumes / scored total - 1). Point estimates only are used in the rules (unrounded). | `dish_total_median` = `{REF: x, ARM: y}` (the point, taken from `score.py` `dish_total_median_ape[0]`) | compare the two values |
+| Dish-total median APE | median over scenes of 100 abs(sum of kept item volumes / scored total - 1). Point estimates only are used in the rules (unrounded). | `dish_total_median` = `{REF: x, ARM: y, "diff": y - x}` (points, from `score.py` `dish_total_median_ape[0]`; `verdict.py` reads `diff`; the interval per arm is in `dish_total_median_ci`, not used in the rules) | ARM - REF |
 | Reported, not decisive | merged share and missed share; `extra_items_no_owner_per_scene` (kept items owned by no GT item at all) | `merged_share_pct`, `missed_pct`, `extra_items_no_owner_per_scene` | - |
 
 Strict APE is the unchanged `eval.honest_metric.scene_rows` convention of the LoRA track.
@@ -73,42 +75,45 @@ Strict APE is the unchanged `eval.honest_metric.scene_rows` convention of the Lo
 
 ### 5.2 Mechanical read-off
 
+**The decision of record is the output of `eval.seg_upgrade.verdict`**, run once after the compare jobs, on the cluster (or locally on the copied JSON):
+
+`python -m eval.seg_upgrade.verdict --a cmp_C1_vs_C0.json --b cmp_CAND_vs_C1.json --cand CAND --out verdict.json` (omit `--b` and `--cand` when CAND = C1), output `$SROOT/v6/out/verdict.json`, copied to `results/seg_upgrade/v6/verdict.json`. Fields: `test_A` and `test_B` (each `conditions` = list of `{name, value, op, threshold, pass}`, and `pass`; `test_B.descriptive` is true when A failed) and **`adopt`**, one of `"C0"`, `"C1"` or the CAND arm name. Units: own-item rate is a fraction (0-1; its threshold is 0, so unit-free), APE metrics are percentage points, extra items are per scene. The table below is the specification the script is held to; if the script and this text disagree, the disagreement is reported and is not resolved silently.
+
 Let `cA = cmp_C1_vs_C0.json`, `cB = cmp_CAND_vs_C1.json`. All values unrounded, as read from the JSON.
 
 Test A passes iff all four are true:
 - A(a): `cA["own_item_rate_diff"][1] > 0`
 - A(b): `cA["paired_median_diff"][2] < 0`
 - A(c): `cA["extra_items_per_scene"]["diff"][0] <= 0.25`
-- A(d): `cA["dish_total_median"]["C1"] - cA["dish_total_median"]["C0"] <= 1.0`
+- A(d): `cA["dish_total_median"]["diff"] <= 1.0` (= C1 - C0)
 
 Test B passes iff all four are true:
 - B(a): `cB["own_item_rate_diff"][1] > 0`
 - B(b): `cB["mean_capped_diff"][2] < 2.0`
 - B(c): `cB["extra_items_per_scene"]["diff"][0] <= 0.25`
-- B(d): `cB["dish_total_median"][CAND] - cB["dish_total_median"]["C1"] <= 1.0`
+- B(d): `cB["dish_total_median"]["diff"] <= 1.0` (= CAND - C1)
 
 Tie rule: comparisons use the unrounded point estimates and bounds; equality falls on the side the plan's inequality states. Strict: A(a) lower bound must be above 0 (equal to 0 fails), A(b) upper bound below 0 (equal fails), B(a) above 0 (equal fails), B(b) below 2.0 (equal fails). Non-strict: A(c), B(c) pass at exactly 0.25; A(d) and B(d) pass at exactly +1.0. Rule: every "<= +x" condition passes at equality; every "CI bound above / below 0" condition fails when the bound equals 0. A missing, null or NaN field fails its condition.
 
-Sequence: both comparisons (C1 vs C0, and CAND vs C1 when CAND != C1) are always computed and reported. Test B counts as a test only if Test A passes and CAND != C1; if Test A fails, B's numbers are descriptive and cannot trigger adoption. Verdict: A and B pass -> adopt CAND; A passes and (B fails, or CAND = C1) -> adopt C1; A fails -> main path stays on C0. An inconclusive or failing result in either test is "no adoption for that test", written up as such.
+Sequence (implemented in `verdict.py`): both comparisons (C1 vs C0, and CAND vs C1 when CAND != C1) are always computed and reported. Test B counts as a test only if Test A passes and CAND != C1; if Test A fails, B's numbers are descriptive and cannot trigger adoption. Verdict: A and B pass -> adopt CAND; A passes and (B fails, or CAND = C1) -> adopt C1; A fails -> main path stays on C0. An inconclusive or failing result in either test is "no adoption for that test", written up as such.
 
 ## 6. Coverage and abort policy
 
-- All arms must cover the identical scene and scored-GT-item sets, equal to the v6 list (`v6.txt`, N scenes); a missing, errored or extra run file, an arm pair differing in scene set, GT-item set, git commit, numerics (TF32 / fp16), weights sha256 or pipeline version, rows mixing any of these within an arm, a lora-source arm without an adapter sha256 (or a stock arm with one), or `paired_items` != scored GT items, makes the scorer raise. A raise aborts the test; it is never worked around by dropping scenes or items.
+- All arms must cover the identical scene and scored-GT-item sets, equal to the v6 list (`v6.txt`, N scenes); a missing, errored or extra run file, an arm pair differing in scene set, GT-item set, `git_commit` (the commit of the SAM dump), `replay_commit` (the tree that ran the replay; required on every row and equal across arms), numerics (TF32 / fp16), weights sha256 or pipeline version, rows mixing any of these within an arm, a combined (`split`) arm without `combine_commit`, a lora-source arm without an adapter sha256 (or a stock arm with one), or `paired_items` != scored GT items, makes the scorer raise. A raise aborts the test; it is never worked around by dropping scenes or items.
 - A job that fails before any v6 score is written may be fixed and rerun for infrastructure reasons only (no config, parameter, or code change that touches segmentation, the combiner or the metrics); all arms are re-dumped if the evaluation commit changes.
 - Once any v6 score exists (any `cmp_*.json` or scorer output), it is final: no rerun, no reselection, no second candidate, no change of N.
 - No inspection of v6 SAM outputs, masks, overlays, per-scene or per-item numbers before the scores are written. Failure analysis is run only after the verdict is recorded and is descriptive.
-- The v6 stages of every job (dump, combine, run, overlap, compare) require the freeze marker; v5 is never touched.
+- Every v6 stage of `seg_upgrade_eval.sbatch` (prov, dump, combine, run, overlap, compare) requires the freeze marker, validated before anything is written (exit 4); this is stricter than the minimum and consistent with it. The script refuses `SET=v5`. `--freeze` reaches `compare` only after that gate passed; `--look` is never passed.
 
 ## 7. Freeze marker
 
-`FREEZE.json` = `{"commit": "<full 40-char sha of the deployed commit>", "adapter_sha256": "aa54f267c0482b5acae3deb5fc7a08d90ae7de9751e518be288981ccca5abb3f", "set": "v6h"}`. Required at every v6 stage. In the tree (`eval.sam3_lora.freeze.check_freeze(marker, commit, adapter_sha256, set_name="v5h")`): the marker must exist and hold `commit` and `adapter_sha256`; its `"set"` must equal `set_name` (a marker without a `"set"` field counts as `v5h` only, so a v5 marker cannot open v6); its commit must equal the code `COMMIT` about to run (every arm); `adapter_sha256` is compared only when the caller passes one (arms that load the adapter). The `sam3_lora_eval.sbatch` gate passes `--set v6h` for `SET=v6`. `eval.sam3_lora.score` repeats the check per arm for every reserved set in `--sets`, with `set_name` set to that set (seen at line ~151 of `score.py`). The marker is written only by the freeze commit. TO FILL AT FREEZE: the marker contents and its copy in `results/seg_upgrade/v6/FREEZE.json`.
+`FREEZE.json` = `{"commit": "<full 40-char sha of the deployed commit>", "adapter_sha256": "aa54f267c0482b5acae3deb5fc7a08d90ae7de9751e518be288981ccca5abb3f", "set": "v6h"}`. Required at every v6 stage. In the tree (`eval.sam3_lora.freeze.check_freeze(marker, commit, adapter_sha256, set_name="v5h")`): the marker must exist and hold `commit` and `adapter_sha256`; its `"set"` must equal `set_name` (a marker without a `"set"` field counts as `v5h` only, so a v5 marker cannot open v6); its commit must equal the code `COMMIT` about to run (every arm); `adapter_sha256` is compared only when the caller passes one (arms that load the adapter). The `sam3_lora_eval.sbatch` gate passes `--set v6h` for `SET=v6`. `eval.sam3_lora.score` repeats the check per arm for every reserved set in `--sets`, with `set_name` set to that set (seen at line ~151 of `score.py`). The marker is written only by the freeze commit. TO FILL AT FREEZE: the marker contents and its copy in `results/seg_upgrade/v6/FREEZE.json`; the sha256 of `v6.txt` (`sha256sum results/seg_upgrade/splits/v6.txt`).
 
 Rule for stock arms: the commit check applies, the adapter-sha check does not; stock rows must carry `adapter_sha256` null (`score.arm_meta`), and an adapter-using CAND must carry the marker's sha.
 
-Remaining preconditions (code that must exist at the frozen commit; see also section 11):
-1. `scripts/bouchet/seg_upgrade_eval.sbatch` has a `SET=v6` branch with the freeze gate (`--set v6h`) before every stage, and `compare.py` is run with `--sets v6h --freeze`. At the base of this draft the script only knows `SET=dev`.
-2. The `score.py` per-set `check_freeze(..., set_name=s)` call-site, and the `replay_commit` / `combine_commit` provenance assertions, are in the tree (both seen at the time of the amendment; re-verify at freeze).
-3. `v6h` is in `eval.samlift_report.RESERVED` (seen in the tree), with a test that scoring v6 without a marker, and with a v5 marker, raises.
+Code state confirmed in the tree at `6f53d43e` (re-verify that the freeze commit contains it): `seg_upgrade_eval.sbatch` has `SET=v6` with the gate `python -m eval.sam3_lora.freeze --set v6h --marker $FREEZE_MARKER --commit <deployed COMMIT>` (plus `--adapter` for stages that use the adapter: dump `ARM=lora`, combine, adapter or split dumps, C3 / C4 / C4m / grid variants; stock-only stages check commit and set only); `compare.py --sets v6h --freeze`; the `score.py` per-set `check_freeze(..., set_name=s)` call and the `replay_commit` / `combine_commit` assertions; `v6h` in `RESERVED`; `verdict.py`.
+
+Deploy requirement: the sbatch reads the list from the cluster at `$PROJ/seg_upgrade/splits/v6.txt`, while the committed list is `results/seg_upgrade/splits/v6.txt` (the `git archive` of the code tree does not carry `results/`). The list is copied to the cluster at deploy and the two copies compared with `cmp`; the list's sha256 is part of the freeze record.
 
 ## 8. Power statement
 
@@ -142,7 +147,14 @@ Adoption changes `foodscan.main.SETTINGS` segmentation values (the generic promp
 - [ ] v6 harness support implemented: `SET=v6` branch with the freeze gate in `scripts/bouchet/seg_upgrade_eval.sbatch`, `compare.py --sets v6h --freeze`; exact commands and output paths in section 4 confirmed against it.
 - [ ] v6 generation complete and sanity-checked (counts, no failed scenes) before any dump.
 - [ ] Leakage check passed (zero mesh, generator, template overlap vs train, val, dev) and its output committed.
+- [ ] v6 list copied to the cluster (`$PROJ/seg_upgrade/splits/v6.txt`), the two copies compared with `cmp`, and the list's sha256 written in the freeze record.
+- [ ] If CAND is a hybrid: the combined v6 dump's `split_params` equals the frozen combiner values. Check, per scene file of `$SROOT/dump/split_<NAME>`: `python -c "import numpy as np,json,glob,sys;P=json.loads(sys.argv[1]);bad=[f for f in glob.glob(sys.argv[2]+'/**/*.npz',recursive=True) if any(json.loads(str(np.load(f)['index']))['split_params'].get(k)!=v for k,v in P.items())];print('mismatched:',len(bad));sys.exit(bool(bad))" '{"min_frac":..,"min_px":..,"iou_same":..,"min_score":0.2}' $SROOT/dump/split_<NAME>` must print `mismatched: 0` (also confirm `SPLIT_DEFAULT` at the frozen commit holds the same values).
 - [ ] This document's TO FILL fields filled (CAND, combiner parameters, N and item count, leakage output, scratch purge date, deployed commit, power numbers) and the DRAFT banner replaced by the freeze record.
+
+## 12. After the verdict (checklist)
+
+- [ ] `verdict.json` and every `cmp_*.json`, the scorer outputs, the provenance files and `FREEZE.json` copied from `$SROOT/v6/out/` to `results/seg_upgrade/v6/` and committed, before the scratch purge date.
+- [ ] Verdict and run record appended to this file (append-only); failure analysis only after that, descriptive.
 
 ## Controller rulings (2026-11-27, applied above)
 
@@ -157,4 +169,6 @@ Adoption changes `foodscan.main.SETTINGS` segmentation values (the generic promp
 
 ## Open points for the controller
 
-None outstanding. Notes: per-item key alignment in `score.py` raises KeyError on mismatch (loud); equality at 0.25 is exactly computable for the integer-count `extra_items` difference when N is divisible by 4.
+No contradiction between the code and the amended rule (fields, signs, thresholds, tie sides) was found: `verdict.py` implements A(a)-(d) and B(a)-(d) as written, strict conditions fail at equality, "<=" conditions pass, NaN or missing fails. Two notes:
+1. `verdict.py` ignores `--cand` when `--b` is absent and then adopts C1. If a hybrid CAND's B file were forgotten, the script would silently report C1. Recommend: the freeze record names the exact verdict command; optionally make `--b` mandatory unless an explicit `--cand C1` is given.
+2. The sbatch decides `USES_ADAPTER` by a glob over the concatenated stage, ARM, DUMP, VARIANT, REF and ARMCFG strings. A false positive only adds an adapter check (stricter, harmless); a stock-only stage with an unexpected name that should check the adapter but does not is possible only for non-standard names. Recommend: use the standard variant names only (C0, C1, C2, C3, C4, C4m).
