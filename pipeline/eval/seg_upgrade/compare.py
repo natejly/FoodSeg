@@ -9,6 +9,7 @@ RUNS_ROOT/<arm>/<set>/<scene>.json (eval.samlift_run), OV_ROOT/<arm>/... (eval.s
   mean_capped_diff     mean over GT items of strict APE (capped at 100) arm - ref
   extra_items_per_scene {ref, arm, diff}  kept items matched to no scored GT item, mean per scene
   dish_total_median    {ref, arm}
+v6: --sets v6h --freeze FREEZE.json; the scorer then requires a valid marker for set v6h (commit, adapter sha of adapter arms), else raises. dish_total_median also has "diff" (arm - ref).
 If an arm name (before any "_") is in arms.ARMS, the rows' recorded generic prompt must equal that arm's: a C0 replay from a "single food item" dump is refused.
 """
 from __future__ import annotations
@@ -43,7 +44,11 @@ def compare(runs: Path, ov: Path, list_file: Path, sets: list[str], ref: str, ar
         "mean_capped_diff": r[f"paired_mean_capped_{t}"],
         "extra_items_per_scene": {ref: r[ref]["extra_items_per_scene"], arm: r[arm]["extra_items_per_scene"], "diff": r[f"paired_extra_items_{t}"]},
         "extra_items_no_owner_per_scene": {ref: r[ref]["extra_items_no_owner_per_scene"], arm: r[arm]["extra_items_no_owner_per_scene"]},
-        "dish_total_median": {ref: r[ref]["dish_total_median_ape"][0], arm: r[arm]["dish_total_median_ape"][0]},
+        "dish_total_median": {ref: r[ref]["dish_total_median_ape"][0], arm: r[arm]["dish_total_median_ape"][0],
+                              "diff": r[arm]["dish_total_median_ape"][0] - r[ref]["dish_total_median_ape"][0]},       # arm - ref, point only (no paired interval is defined)
+        "dish_total_median_ci": {ref: r[ref]["dish_total_median_ape"], arm: r[arm]["dish_total_median_ape"]},         # [point, lo95, hi95] per arm
+        "sets": sets,
+        "meta": {ref: r[ref]["meta"], arm: r[arm]["meta"]},      # git_commit (SAM dump), replay_commit, combine_commit, pipeline_version, numerics, weights_sha256, adapter_sha256
         "merged_share_pct": {ref: r[ref]["merged_share_pct"], arm: r[arm]["merged_share_pct"]},
         "missed_pct": {ref: r[ref]["missed_pct"], arm: r[arm]["missed_pct"]},
         "score": r,

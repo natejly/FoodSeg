@@ -56,7 +56,7 @@ def test_marker_bound_to_set(tmp_path):
 
 def test_bouchet_sbatch_syntax():
     root = pathlib.Path(__file__).resolve().parents[2] / "scripts" / "bouchet"
-    files = sorted(root.glob("sam3_lora_*.sbatch")) + [root / "synthv6_gen.sbatch", root / "synthv6_heldout_submit.sh"]
+    files = sorted(root.glob("sam3_lora_*.sbatch")) + [root / "seg_upgrade_eval.sbatch", root / "synthv6_gen.sbatch", root / "synthv6_heldout_submit.sh"]
     for f in files:
         r = subprocess.run(["bash", "-n", str(f)], capture_output=True, text=True)
         assert r.returncode == 0, f"{f.name}: {r.stderr}"
