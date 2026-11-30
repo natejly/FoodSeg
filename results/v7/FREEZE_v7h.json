@@ -1,0 +1,3 @@
+{"commit": "8764833e1e98b2718d97a3fa31e0ad71715723c1", "adapter_sha256": "3c4b7ecd96396b9d09ac527d1ca7c2b3107bf2a5d823d584d32235fc171e25f4", "set": "v7h",
+ "config": "plated stack FROZEN_STACK.md (d5b4ebbc): C1 segmentation (generic prompt 'single food item', merge none, seg_mode image, linker covote, partition columns) + learned correction stack_sam.pkl, oracle names, poses arkit, volume auto, no dish-subtract",
+ "note": "'adapter_sha256' holds the sha256 of the learned-correction checkpoint (no LoRA adapter is used); 'commit' is the code commit of the deployed tree (8764833e, the training tree), as eval.sam3_lora.freeze requires marker commit == deployed COMMIT. The cluster copy is $PROJ/v7/FREEZE_v7h.json without the extra fields."}
