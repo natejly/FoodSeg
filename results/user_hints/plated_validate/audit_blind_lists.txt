@@ -1,0 +1,38 @@
+m00: crispy fried noodles (chow mein), peas and carrots, sushi roll cut piece, creamy rice/tuna-ish mound
+m01: burnt toast slices, cucumber pieces/slabs, dark crumbly cluster (unclear, maybe nori/mushroom), green block (cucumber or avocado?)
+m02: toast triangles with spread/jam
+m03: round bun/burger-like patty, small bread roll, mashed potato or cream/yogurt mound, dark brick (cake/bread/meatloaf?)
+m04: large muffin/brown loaf (bread/cake), cucumber/avocado slices, tiny orange bits (nuts?), dark cluster (unclear mushroom/meat), chopsticks
+m05: rice/oatmeal-ish brown grains, steak/meat strip, red-orange sauce with beans (baked beans/chili), stuffed dark bitter-melon-like item (unclear), grilled meat
+m06: green mashed peas/guacamole-like green puree, rice grains in corner
+m07: yogurt/sour cream white sauce, light green mound (mashed peas/guacamole), small orange (carrot?/pepper) and yellow (corn?) bits, brown bread/loaf block
+m08: white rice mound, dark green cylinders cut (zucchini/eggplant/cucumber with dark skin)
+m09: bread rolls/bun, baked beans or red sauce, white cream/yogurt/rice, dark crumbly piece (unclear)
+m10: brown rice/grain, corn kernels, dark sauce/black beans (or dark puree), carrots/orange bits, small red item, white dollop (sour cream)
+m11: toast triangles (burnt bread), dark green cylinder (zucchini/cucumber slabs), wooden board
+m12: dark green rolled item (nori roll/ cooked collard/ zucchini - unclear), meatloaf/brownie-like brown slice (meatloaf), tomato sauce with shredded cheese, round mixed veg ball (peas carrots corn), green puree (guacamole/peas)
+m13: toast slices, green leaves (basil/ lettuce), a dark mossy slab (unclear - burnt bread/ mushrooms?)
+m14: toast triangle, peach/apple (peach), 
+m15: oatmeal/granola chunky mix on green base (pesto?/ guacamole with nuts), white yogurt/sour cream bed
+m16: two toast triangles with red jam/spread, oats/granola bed under them
+m17: brown rice/chocolate pudding-like brown mound (rice or chili?), green dollop (guacamole/pesto), zucchini/cucumber cylinder, dark crumpled item (unclear)
+m18: yellow omelet/scrambled eggs or polenta (yellow disc), cucumber slabs, sushi pieces (rolls), chocolate/ brownie bits, cream dollop, cracker/ toast bit
+m19: toast with pink/red spread (jam), toast, cucumber/zucchini chunks, dark crumbly green bit (unclear)
+m20: meatloaf/ bread loaf brown block, dark crumpled leaf bit (unclear)
+m21: spinach/ lettuce leaves, oatmeal/rice white-ish crumbly, dark mash (black beans/refried beans)
+m22: brown gravy/mushroom sauce or stew, green leaves (basil/spinach), dark crumbly chunks (mushrooms? meat?), pale blue-cheese-looking chunks
+m23: pale green cream/puree (guacamole/ hummus/ yogurt?) with dark cube pieces (tofu? chocolate brownies? dark blocks) - cubes: tofu or brownie
+m24: bread/ cake slice (cornbread?), corn on the cob pieces (2), sour cream/yogurt, rice with green dollop (guacamole/ pesto)
+m25: white rice, black beans, corn kernels
+m26: rice, yellow-green dal/curry/omelet, white dollop (sour cream/yogurt), 
+m27: cream-colored pale paste (hummus/ oatmeal / dough / mashed potato / porridge)
+m28: fried rice (mixed rice with peas and carrots)
+m29: stuffed/rolled meat or sushi-like roll slices, dark meat piece (wing/ rib), tomato sauce with diced potato/ squash, scrambled eggs/ yellow green mash (guacamole?)
+m30: fried noodles/ yellow noodles heap (chow mein / ramen noodles), dark candy bar/ brownie piece, meat patty/ pate piece, dark brownie bar
+m31: toast with red jam (two triangles), rice/ hummus mound with small red tomato/pepper
+m32: yellow curry/ cheese sauce base, pear (asian pear, green-yellow round fruit), dark crumbly chunks (meat/ mushrooms), sushi roll pieces, small beige blobs (hummus/ potato?)
+m33: couscous/ millet/ quinoa mound, dark chunk bits (meat? tofu? ), dark brick/ blocks (tofu/ brownie)
+m34: white rice, green sauce with peas (guacamole/ pesto / pea sauce)
+m35: white rice, black beans (or dark refried beans)
+m36: grilled corn on the cob, white mashed potato/ oatmeal/ risotto, red-orange sauce with seeds (tomato sauce w/ beans), brown meat bits, dollop of sour cream
+m37: radicchio leaves, dark purple-grey puree (eggplant?/black beans), dark red sauce/ beans, olive-green chunky item (guacamole/ pickled veg), dark crumbly piece
