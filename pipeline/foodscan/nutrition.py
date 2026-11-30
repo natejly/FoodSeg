@@ -21,6 +21,7 @@ from __future__ import annotations
 
 import csv
 import json
+import math
 import re
 import statistics
 import time
@@ -255,6 +256,11 @@ _FNDDS_ALIASES = {"doughnut": "donut", "burger": "hamburger", "hashbrown": "hash
                   "tofu": "soybean curd", "omelette": "omelet"}
 
 
+def _matching():
+    from . import matching
+    return matching
+
+
 def _sing(w: str) -> str:
     from .density_table import _sing as sing
     w = sing(w)
@@ -269,7 +275,13 @@ def _toks(s: str, alias: bool = False) -> list[str]:
     for w in re.sub(r"\([^)]*\)", " ", s.lower().replace("_", " ").replace(",", " , ")).replace("-", " ").split():
         w = re.sub(r"[^a-z0-9,]", "", w)
         if w:
-            out += (_FNDDS_ALIASES.get(_sing(w), _sing(w)) if alias else _sing(w)).split() if w != "," else [","]
+            if w == ",":
+                out.append(",")
+            elif alias:
+                a = _FNDDS_ALIASES.get(_sing(w), _sing(w)).split()
+                out += [_sing(x) for x in a] if _matching().at_least("L1") else a    # L1: "fries" must be the indexed "fry"
+            else:
+                out += _sing(w).split()
     return out
 
 
@@ -331,17 +343,73 @@ def _fndds_per100g(name: str, data_dir: str) -> dict | None:
             "matched": best["desc"], "food_code": best["code"]}
 
 
+@lru_cache(maxsize=2)
+def _idf(path: str) -> dict:
+    """idf of every description token over the FNDDS table (log((N+1)/(df+1)) / 4: a median word ~1, boilerplate like 'ns', 'as', 'to' ~0.1)."""
+    idx = _fndds_index(path)
+    df: dict[str, int] = {}
+    for r in idx:
+        for w in set(r["head"]) | r["rest"]:
+            df[w] = df.get(w, 0) + 1
+    return {w: math.log((len(idx) + 1) / (c + 1)) / 4 for w, c in df.items()}
+
+
+def _fndds_score_idf(q: list[str], r: dict, idf: dict, qstate: set, default_cooked: bool) -> float:
+    """L2/L3 scorer: _fndds_score with idf-weighted coverage and extra-word penalties; L3 adds raw/cooked agreement.
+    Weights are matching.P (picked on TUNE, results/food_matching/RESULTS.md)."""
+    P = _matching().P
+    qs, hs = set(q), set(r["head"])
+    allw = hs | r["rest"]
+    if not qs or q[-1] not in allw:
+        return -1e9
+    w = lambda t: idf.get(t, 2.0)                                        # noqa: E731
+    cover = sum(w(t) for t in qs & allw) / max(sum(w(t) for t in qs), 1e-9)
+    s = 10 * cover
+    if hs == qs:
+        s += 6
+    elif q[-1] in hs:
+        s += P["head_in"]
+    else:
+        s -= P["head_out"]
+    s -= P["x_head"] * sum(w(t) for t in hs - qs) + P["x_rest"] * sum(w(t) for t in r["rest"] - qs)
+    if hs & {"sandwich", "salad", "soup", "milk", "sauce", "pie", "cake", "bar", "toast", "squash"} - qs:
+        s -= 3
+    if r["rest"] & {"nfs", "ns"}:
+        s += P["nfs"]
+    elif r["rest"] & {"raw", "cooked", "plain"}:
+        s += 0.8
+    if r["rest"] & {"baby", "infant", "dietetic", "diet", "low", "fat", "restaurant", "frozen", "canned", "dry", "dried", "mix", "powder", "stuffed", "flavored"} - qs:
+        s -= 2
+    if _matching().at_least("L3"):
+        ds = _matching().state_of(allw)
+        if qstate:                                                        # asked for a state: agree with it, cooked words are interchangeable
+            s += 2.0 if qstate & ds else (-1.5 if ds and not (ds & _matching().COOKED_WORDS and qstate & _matching().COOKED_WORDS) else 0)
+        elif default_cooked:
+            s += -P["raw"] if "raw" in ds else (P["cooked"] if ds & _matching().COOKED_WORDS else 0)
+    return s
+
+
 def fndds_ranked(name: str, k: int = 5, data_dir: Path | str = DEFAULT_DATA_DIR) -> list[dict]:
     """Top-k FNDDS index rows (dicts with code, desc, nutr) of the lexical matcher, best first; [] when none contains the head noun."""
     path = Path(data_dir) / "fndds" / "fndds_2019_2020_per100g.csv"
     if not path.exists():
         return []
+    m = _matching()
+    if m.at_least("L1"):
+        name = m.strip_parts(name)
     q = _toks(name, alias=True)
-    core = [w for w in q if w not in _SHAPE_WORDS]       # "tomato slice" -> "tomato"
+    qstate = m.state_of(q) if m.at_least("L3") else set()
+    core = [w for w in q if w not in _SHAPE_WORDS and not (qstate and w in m.STATE)]       # "tomato slice" -> "tomato"
     q = core or q
     idx = _fndds_index(str(path))
+    idf = _idf(str(path)) if m.at_least("L2") else None
+    dc = m.at_least("L3") and not qstate and bool(set(q) & m.COOKED_DEFAULT)
     for kk in range(len(q), 0, -1):                      # head noun = last word; else drop trailing words
-        scored = sorted(((_fndds_score(q[:kk], r), i) for i, r in enumerate(idx)), key=lambda x: (-x[0], x[1]))
+        if idf is None:
+            scored = [(_fndds_score(q[:kk], r), i) for i, r in enumerate(idx)]
+        else:
+            scored = [(_fndds_score_idf(q[:kk], r, idf, qstate, dc), i) for i, r in enumerate(idx)]
+        scored.sort(key=lambda x: (-x[0], x[1]))
         if scored and scored[0][0] > -1e8:
             return [idx[i] for sc, i in scored[:k] if sc > -1e8]
     return []
@@ -355,6 +423,25 @@ def fndds_by_code(code: int | str, data_dir: Path | str = DEFAULT_DATA_DIR) -> d
     return None
 
 
+def composite_per100g(name: str, data_dir: Path | str = DEFAULT_DATA_DIR) -> dict | None:
+    """L4 fallback for "A with B" / "A and B" names that no single FNDDS entry explains: component per-100 g values weighted
+    0.6 / 0.4 (two parts) or equally. None when the name is not a composite or the full-name entry already covers every word."""
+    m = _matching()
+    parts = m.components(name)
+    if len(parts) < 2:
+        return None
+    full = fndds_ranked(name, 1, data_dir)
+    q = {w for w in _toks(name, alias=True) if w not in _SHAPE_WORDS and w not in ("with", "and", "in", "on", "over", "topped")}
+    if full and q <= set(full[0]["head"]) | full[0]["rest"]:
+        return None
+    sub = [fndds_per100g(p, data_dir) for p in parts]
+    if not all(sub):
+        return None
+    wts = [0.6, 0.4] if len(sub) == 2 else [1 / len(sub)] * len(sub)
+    out = {k: sum(w * x[k] for w, x in zip(wts, sub)) for k in ("kcal", "protein_g", "carb_g", "fat_g")}
+    return {**out, "source": "composite of " + " + ".join(x["matched"] for x in sub), "matched": name, "food_code": None}
+
+
 def local_per100g(name: str, data_dir: Path | str = DEFAULT_DATA_DIR) -> dict | None:
     """Offline per-100 g lookup: data/nutrition_local.csv (exact name, else longest table name contained in
     `name`, word-bounded), then the bundled FNDDS table (fndds_per100g). Returns
@@ -366,7 +453,7 @@ def local_per100g(name: str, data_dir: Path | str = DEFAULT_DATA_DIR) -> dict | 
         hits = [k for k in rows if f" {k} " in f" {key} "]
         r = rows[max(hits, key=len)] if hits else None
     if r is None:
-        return fndds_per100g(name, data_dir)
+        return (_matching().at_least("L4") and composite_per100g(name, data_dir)) or fndds_per100g(name, data_dir)
     return {**{k: float(r[k]) for k in ("kcal", "protein_g", "carb_g", "fat_g")},
             "source": "local:nutrition_local.csv - " + r["source"], "matched": r["name"]}
 

@@ -1,0 +1,77 @@
+"""Name -> density row / FNDDS entry matching levels (results/food_matching/PREREG.md).
+
+LEVEL["v"] selects a cumulative feature set; "L0" is the code as it was before this work (byte-identical behaviour).
+    L1  bug fixes: alias tokens re-singularised, wrong proxy synonyms dropped, part words (tail, claw, leg, ring) stripped before the lookup
+    L2  L1 + IDF-weighted FNDDS scoring (rare extra words cost more, the NFS boilerplate costs nothing)
+    L3  L2 + raw/cooked state agreement (query word, default-cooked foods, FNDDS state steers the density row) and containment-before-proxy
+    L4  L3 + composite fallback ("A with B", "A and B") when no FNDDS entry explains the whole name
+main.SETTINGS["matching"] sets the level for the app; eval scripts call set_level().
+"""
+from __future__ import annotations
+
+import math
+import re
+from functools import lru_cache
+
+LEVELS = ("L0", "L1", "L2", "L3", "L4")
+DEFAULT = "L0"
+LEVEL = {"v": DEFAULT}
+# L2/L3 FNDDS scorer weights (nutrition._fndds_score_idf); start = the L0 constants
+P = {"head_in": 3.0, "head_out": 1.5, "x_head": 1.5, "x_rest": 0.4, "nfs": 1.5, "raw": 3.0, "cooked": 0.0}
+
+
+def set_level(v: str) -> None:
+    assert v in LEVELS, v
+    LEVEL["v"] = v
+    for f in (fndds_cache_clear,):
+        f()
+
+
+def at_least(v: str) -> bool:
+    return LEVELS.index(LEVEL["v"]) >= LEVELS.index(v)
+
+
+def fndds_cache_clear() -> None:
+    from . import nutrition as N
+    N._fndds_per100g.cache_clear()
+    N._idf.cache_clear()
+    from . import name_fusion
+    name_fusion.cset.cache_clear()
+
+
+# ---- L1 data fixes -----------------------------------------------------------------
+# generic mixtures that sat as synonyms of single-food rows ("vegetable" -> garlic) and wrong-class proxies
+DROP_SYNONYMS = {"vegetables", "mixed vegetables", "vegetable medley", "root vegetables", "onion rings", "onion ring",
+                 "cheeseburger", "cheeseburgers", "lime"}
+# dropped synonym -> row it moves to (absent: falls through to the generic fallbacks)
+MOVE_SYNONYMS = {"cheeseburger": "ground beef cooked", "cheeseburgers": "ground beef cooked", "lime": "orange segments"}
+# words that name a part or cut of the food in front of them ("lobster tail", "pineapple ring"): the head noun is the first word
+PART_WORDS = {"tail", "claw", "leg", "ring", "wedge", "chunk", "stick", "piece"}
+
+
+def strip_parts(name: str) -> str:
+    w = name.lower().split()
+    return " ".join(w[:-1]) if len(w) > 1 and w[-1].rstrip("s") in PART_WORDS else name
+
+
+# ---- L3 state handling -----------------------------------------------------------------
+COOKED_WORDS = {"cooked", "boiled", "baked", "roasted", "steamed", "fried", "grilled", "toasted", "sauteed", "scrambled", "poached", "broiled", "braised"}
+STATE = {"raw", "fresh"} | COOKED_WORDS
+# foods eaten cooked unless said otherwise: FNDDS' "raw" entry is the wrong default for them (egg: 143 raw vs 155 boiled is small, but
+# rice / pasta / meat / fish / potato raw is 3x off)
+COOKED_DEFAULT = {"egg", "rice", "pasta", "noodle", "spaghetti", "macaroni", "potato", "chicken", "beef", "pork", "turkey", "lamb", "fish",
+                  "salmon", "tuna", "shrimp", "bacon", "sausage", "steak", "bean", "lentil", "oatmeal"}
+# a query word -> the word FNDDS uses
+STATE_SYN = {"steamed": "cooked", "boiled": "cooked", "sauteed": "cooked", "braised": "cooked", "broiled": "baked", "roasted": "baked"}
+
+
+def state_of(toks) -> set[str]:
+    return {STATE_SYN.get(t, t) for t in toks if t in STATE}
+
+
+# ---- L4 composite -----------------------------------------------------------------
+SPLIT_RE = re.compile(r"\s+(?:with|and|&|in|on|over|topped with)\s+|,\s*|\s*\+\s*")
+
+
+def components(name: str) -> list[str]:
+    return [p.strip() for p in SPLIT_RE.split(name.lower()) if p.strip()]

@@ -91,16 +91,80 @@ class DensityTable:
                             for k in {r.kind for r in self.rows}}
         self.global_median = statistics.median(r.bulk for r in self.rows)
 
+    def _syn_l1(self) -> dict[str, Row]:
+        """synonym map without the L1-dropped proxies (matching.DROP_SYNONYMS), plus the moved ones."""
+        from . import matching as M
+        if not hasattr(self, "_syn1"):
+            by_food = {norm(r.food): r for r in self.rows}
+            drop = {norm(x) for x in M.DROP_SYNONYMS}
+            self._syn1 = {k: r for k, r in self.syn.items() if k not in drop}
+            for k, food in M.MOVE_SYNONYMS.items():
+                if food:
+                    self._syn1[norm(k)] = by_food[norm(food)]
+        return self._syn1
+
+    def _contain(self, q: str, syn: dict[str, Row]) -> tuple[Row | None, str, float] | None:
+        """L3: rows whose name contains every query word ("asparagus" -> "asparagus cooked") beat a proxy synonym that shares no word
+        with the query; among candidates the row whose raw/cooked state agrees with the query (else with the FNDDS match) wins."""
+        from . import matching as M
+        from .nutrition import fndds_ranked
+        qt = set(q.split())
+        if not qt or q in self.exact:
+            return None
+        cands = {r.food: r for key, r in self.exact.items() if qt <= set(key.split())}
+        own = {r.food for r in self.rows if q in {norm(x) for x in r.synonyms} and set(norm(r.food).split()) & qt}
+        for f in own:
+            cands[f] = next(r for r in self.rows if r.food == f)
+        if not cands:
+            return None
+        want = M.state_of(qt)
+        if not want:
+            top = fndds_ranked(q, 1)
+            want = M.state_of(set(top[0]["head"]) | top[0]["rest"]) if top else set()
+
+        def sc(r: Row):
+            st = M.state_of(norm(r.food).split())
+            return (2 * (r.food in own) + (1.5 if want and st and (want & st or (want & M.COOKED_WORDS and st & M.COOKED_WORDS)) else 0)
+                    - (1.5 if want and st and not (want & st or (want & M.COOKED_WORDS and st & M.COOKED_WORDS)) else 0), -len(r.food))
+        best = max(cands.values(), key=sc)
+        return best, "contain", 0.9 if best.food in own else 0.85
+
     def match(self, name: str, kind: str | None = None) -> tuple[Row | None, str, float]:
-        """(row, method, confidence); row is None for the median fallbacks."""
+        """(row, method, confidence); row is None for the median fallbacks. L1+ (matching.py): part words stripped, bad proxies dropped;
+        L3: containment-before-proxy with raw/cooked state agreement."""
+        from . import matching as M
+        syn = self.syn
+        if M.at_least("L1"):
+            name, syn = M.strip_parts(name), self._syn_l1()
+            from .naming import GENERIC                  # "vegetable" / "fruit" / "meat" name no food: no row (it matched "vegetable oil" -> olive oil)
+            if norm(name) in {norm(x) for x in GENERIC}:
+                return self._match("zzqx", kind, syn)         # the kind / global median fallback
+            if M.at_least("L3"):
+                hit = self._contain(norm(name), syn)
+                if hit:
+                    return hit
+        return self._match(name, kind, syn)
+
+    def _match(self, name: str, kind, syn: dict[str, Row]) -> tuple[Row | None, str, float]:
         q = norm(name)
         if q in self.exact:
             return self.exact[q], "exact", 1.0
-        if q in self.syn:
-            return self.syn[q], "synonym", 0.9
+        if q in syn:
+            return syn[q], "synonym", 0.9
+        scored = self._scores(q, kind, syn)
+        best_score, best = max(scored, key=lambda x: x[0], default=(0.0, None))
+        if best is not None and best_score >= 0.5:
+            return best, "fuzzy", round(min(best_score, 0.8), 2)
+        k = KIND_ALIASES.get(kind or "", kind)
+        if k in self.kind_median:
+            return None, "kind", 0.35
+        return None, "global", 0.2
+
+    def _scores(self, q: str, kind: str | None, syn: dict[str, Row]) -> list[tuple[float, Row]]:
+        """(score, row) of every exact / synonym key by the token-containment + difflib rule of match() (score 0 = no relation)."""
         qt = set(q.split())
-        best, best_score = None, 0.0
-        for key, r in [*self.exact.items(), *self.syn.items()]:
+        out = []
+        for key, r in [*self.exact.items(), *syn.items()]:
             kt = set(key.split())
             if not kt:
                 continue
@@ -116,14 +180,22 @@ class DensityTable:
                 score = ratio * 0.8 if ratio >= 0.88 else 0.0
             if kind and score and r.kind != KIND_ALIASES.get(kind, kind):
                 score -= 0.1                   # prefer a same-kind row
-            if score > best_score:
-                best, best_score = r, score
-        if best is not None and best_score >= 0.5:
-            return best, "fuzzy", round(min(best_score, 0.8), 2)
-        k = KIND_ALIASES.get(kind or "", kind)
-        if k in self.kind_median:
-            return None, "kind", 0.35
-        return None, "global", 0.2
+            out.append((score, r))
+        return out
+
+    def rank(self, name: str, k: int = 5) -> list[tuple[Row, float]]:
+        """Top-k distinct density rows by the fuzzy score (exact / synonym hits first), for candidate lists."""
+        from . import matching as M
+        syn = self._syn_l1() if M.at_least("L1") else self.syn
+        q = norm(M.strip_parts(name) if M.at_least("L1") else name)
+        hit = self.exact.get(q) or syn.get(q)
+        best: dict[str, float] = {}
+        rows = {}
+        for sc, r in self._scores(q, None, syn):
+            if sc > best.get(r.food, 0):
+                best[r.food], rows[r.food] = sc, r
+        out = ([(hit, 2.0)] if hit else []) + [(rows[f], v) for f, v in sorted(best.items(), key=lambda x: -x[1]) if not hit or rows[f] is not hit]
+        return out[:k]
 
     def lookup(self, name: str, kind: str | None = None) -> tuple[float, str, float]:
         row, method, conf = self.match(name, kind)

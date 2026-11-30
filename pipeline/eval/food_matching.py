@@ -17,6 +17,7 @@ import numpy as np
 
 from eval.mass_budget import mass_for
 from eval.user_hints import e1
+from foodscan import matching as M
 from foodscan import nutrition as N
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -69,6 +70,8 @@ def per_object(recs, method: str, names: str) -> list[dict]:
         if kt is None:
             continue
         k1 = _k100(codes[0]) if codes else N.generic_per100g()["kcal"]
+        if codes and M.at_least("L4") and (c := N.composite_per100g(n)):
+            k1 = c["kcal"]
         m = mass("food" if n == "food" else n, r["V"], r["fp"], r["hh"])
         rows.append(dict(key=r["key"], cat=r["cat"].lower(), name=n, noise=r["noise"], top1=float(bool(codes) and str(codes[0]) == true),
                          top5=float(true in [str(c) for c in codes]), kape=abs(k1 / kt - 1) * 100 if kt else float("nan"),
