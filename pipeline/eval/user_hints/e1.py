@@ -266,7 +266,7 @@ def arm_outcomes(rec, seed: int, s: float) -> dict[str, dict]:
         out[f"P-rand-B{b}"] = sub[frozenset(perm[:b])]
         out[f"P-hind-B{b}"] = min((sub[a] for a in SUBSETS if len(a) <= b), key=lambda o: (o["kcal"], o["n"]))
     out["P-unc-first"] = dict(first=(lambda a: next(iter(a)) if a else None)(play_uncertain(rec, ans, 1)))
-    out["P-hind-first"] = dict(first=min((a for a in SUBSETS if len(a) == 1), key=lambda a: sub[a]["kcal"]))
+    out["P-hind-first"] = dict(first=next(iter(min((a for a in SUBSETS if len(a) == 1), key=lambda a: sub[a]["kcal"]))))
     return out
 
 
@@ -314,3 +314,140 @@ def h0_check(recs: list[dict]) -> dict:
 
 def split_keys(path: Path) -> list[str]:
     return [k for k in path.read_text().splitlines() if k]
+
+
+# ---------------------------------------------------------------- report
+ARMS = ["H0", "ORACLE", "H1", "H4", "P-all", "Q-confirm", "Q-name", "Q-portion"] + [f"P-{p}-B{b}" for p in ("unc", "rand", "hind") for b in (1, 2, 3)]
+CIRC = {"H4", "P-all", "Q-portion"} | {f"P-{p}-B{b}" for p in ("unc", "rand", "hind") for b in (1, 2, 3)}   # portion hint may be applied: density/mass partly circular
+
+
+def _f(t, d=1):
+    return f"{t[0]:.{d}f} [{t[1]:.{d}f}, {t[2]:.{d}f}]"
+
+
+def table_arms(P, sc, mask, arms, title):
+    out = [f"### {title}", "", "| arm | questions (mean) | kcal APE median [CI] | kcal diff vs H0 [CI] | mass APE median [CI] | mass diff vs H0 [CI] | density APE at oracle V median [CI] | FNDDS-code top-1 % | name matches % |",
+           "|---|---|---|---|---|---|---|---|---|"]
+    h0 = P["H0"]
+    for a in arms:
+        x = P[a]
+        cell = lambda k: _f(med_ci(x[k][mask], sc[mask]))                                   # noqa: E731
+        dif = lambda k: "-" if a == "H0" else _f(diff(x[k][mask], h0[k][mask], sc[mask]), 2)  # noqa: E731
+        code = x["code"][mask]
+        out.append(f"| {a} | {x['n'][mask].mean():.2f} | {cell('kcal')} | {dif('kcal')} | {cell('mass')} | {dif('mass')} | {cell('dens')}{' (circular)' if a in CIRC else ''} | "
+                   f"{100 * np.nanmean(code):.1f} (n={int((~np.isnan(code)).sum() / N_SEEDS)}) | {100 * x['name_ok'][mask].mean():.1f} |")
+    return out
+
+
+def curve(P, sc, mask):
+    rows = {"never": [med_ci(P["H0"]["kcal"][mask], sc[mask])] * 4}
+    for pol in ("unc", "rand", "hind"):
+        rows[pol] = [med_ci(P["H0"]["kcal"][mask], sc[mask])] + [med_ci(P[f"P-{pol}-B{b}"]["kcal"][mask], sc[mask]) for b in (1, 2, 3)]
+    asked = {pol: [0.0] + [float(P[f"P-{pol}-B{b}"]["n"][mask].mean()) for b in (1, 2, 3)] for pol in ("unc", "rand", "hind")}
+    return rows, asked
+
+
+def plot_curve(rows, asked, path):
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    fig, ax = plt.subplots(figsize=(6.4, 4.2))
+    lab = {"never": "never ask (H0)", "unc": "ask when uncertain", "rand": "random question", "hind": "hindsight oracle (upper bound)"}
+    col = {"never": "#555555", "unc": "#1f77b4", "rand": "#d98c00", "hind": "#2a9d3c"}
+    for pol, v in rows.items():
+        x = np.arange(4) + {"never": 0, "unc": -0.04, "rand": 0.04, "hind": 0.08}[pol]
+        m = np.array([t[0] for t in v]); lo = np.array([t[1] for t in v]); hi = np.array([t[2] for t in v])
+        ax.errorbar(x, m, yerr=[m - lo, hi - m], marker="o", ms=4, capsize=2, color=col[pol], label=lab[pol])
+    ax.set_xticks(range(4)); ax.set_xlabel("questions asked (budget; ask-when-uncertain may stop early)")
+    ax.set_ylabel("median kcal APE %  (food-entry retrieval, 95 % CI)")
+    ax.set_title("E1: MF3D held-out, 151 single items, MED simulated user"); ax.grid(alpha=0.3); ax.legend(frameon=False, fontsize=8)
+    fig.tight_layout(); fig.savefig(path, dpi=160); plt.close(fig)
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--out", type=Path, default=UH / "e1")
+    a = ap.parse_args(argv)
+    a.out.mkdir(parents=True, exist_ok=True)
+    held = set(split_keys(UH / "e1_heldout_keys.txt"))
+    sens = set(split_keys(UH / "e1_sensitivity_keys_massbudget147.txt"))
+    recs = load(held | sens)
+    byk = {r["key"]: r for r in recs}
+    res = run_all(recs)
+    # long rows
+    with open(a.out / "rows.csv", "w") as f:
+        f.write("profile,arm,key,seed,kcal_ape,mass_ape,dens_ape,code_top1,name_ok,n_asked,name\n")
+        for prof, P in res.items():
+            for arm in ARMS:
+                x = P[arm]
+                for i, k in enumerate(P["key"]):
+                    f.write(f'{prof},{arm},"{k}",{i % N_SEEDS},{x["kcal"][i]:.4f},{x["mass"][i]:.4f},{x["dens"][i]:.4f},{x["code"][i]},{x["name_ok"][i]},{int(x["n"][i])},"{x["name"][i]}"\n')
+    md = []
+    P = res["MED"]; sc = P["key"]
+    m151 = np.array([k in held for k in sc]); m147 = np.array([k in sens for k in sc])
+    n151 = len({k for k in sc[m151]})
+    md += [f"Objects: {n151} (primary, category held-out), x {N_SEEDS} simulator seeds = {int(m151.sum())} rows per arm; clusters = objects.", ""]
+    md += table_arms(P, sc, m151, ARMS, "Arm table, MED profile, primary split (151 objects)") + [""]
+    # H0 conventions
+    allr = load()
+    md += ["### H0 under MASS_BUDGET conventions (reproduction)", "", "| set | n | mass median % | kcal median % (n) |", "|---|---|---|---|"]
+    for nm, rs in (("all non-bowl", allr), ("147 mixed split", [r for r in allr if r["key"] in sens]), ("E1 151 split", [r for r in allr if r["key"] in held])):
+        c = h0_check(rs)
+        md.append(f"| {nm} | {c['n']} | {c['mass']:.1f} | {c['kcal']:.1f} ({c['n_kcal']}) |")
+    md.append("")
+    # curve
+    rows, asked = curve(P, sc, m151)
+    plot_curve(rows, asked, a.out / "curve_kcal_vs_questions.png")
+    md += ["### Headline curve: median kcal APE % [95 % CI] vs questions asked (budget), 151 objects, MED", "", "| policy | 0 | 1 | 2 | 3 | mean questions actually asked at B = 1 / 2 / 3 |", "|---|---|---|---|---|---|"]
+    for pol, lab in (("never", "never ask"), ("unc", "ask when uncertain"), ("rand", "random question"), ("hind", "hindsight oracle")):
+        md.append(f"| {lab} | " + " | ".join(_f(t) for t in rows[pol]) + " | " + (" / ".join(f"{v:.2f}" for v in asked[pol][1:]) if pol != "never" else "-") + " |")
+    md += ["", "Paired difference vs random at the same budget (unc minus rand, median kcal APE, points): " +
+           "; ".join(f"B{b}: {_f(diff(P[f'P-unc-B{b}']['kcal'][m151], P[f'P-rand-B{b}']['kcal'][m151], sc[m151]), 2)}" for b in (1, 2, 3)), ""]
+    # question-type value
+    md += ["### Per-question-type value (kcal APE, single question, paired vs H0)", "", "| question | median [CI] | diff vs H0 [CI] | objects improved / worsened by > 5 pts |", "|---|---|---|---|"]
+    h0k = P["H0"]["kcal"]
+    for q in ("Q-confirm", "Q-name", "Q-portion"):
+        d = P[q]["kcal"][m151] - h0k[m151]
+        md.append(f"| {q[2:]} | {_f(med_ci(P[q]['kcal'][m151], sc[m151]))} | {_f(diff(P[q]['kcal'][m151], h0k[m151], sc[m151]), 2)} | {int((d < -5).sum())} / {int((d > 5).sum())} of {len(d)} rows |")
+    from collections import Counter
+    for lab, arm in (("first question chosen by ask-when-uncertain at B1", "P-unc-first"), ("single question chosen by the hindsight oracle at B1 (lowest kcal APE; ties go to the first listed)", "P-hind-first")):
+        cnt = Counter(str(x) for x in P[arm]["first"][m151])
+        md += ["", f"{lab}: " + ", ".join(f"{k} {100 * v / m151.sum():.0f} %" for k, v in cnt.most_common())]
+    md.append("")
+    # strata
+    ok0 = P["H0"]["name_ok"]
+    md += ["### Strata: is the VLM name (H0) correct? kcal APE median [CI] and diff vs H0, MED, 151 objects", "", "| stratum | n objects | arm | median [CI] | diff vs H0 [CI] |", "|---|---|---|---|---|"]
+    for nm, m in (("H0 name correct", m151 & (ok0 == 1)), ("H0 name wrong", m151 & (ok0 == 0))):
+        for arm in ("H0", "ORACLE", "H1", "P-unc-B1", "P-unc-B3", "P-rand-B1", "P-hind-B1"):
+            md.append(f"| {nm} | {len(set(sc[m]))} | {arm} | {_f(med_ci(P[arm]['kcal'][m], sc[m]))} | {'-' if arm == 'H0' else _f(diff(P[arm]['kcal'][m], P['H0']['kcal'][m], sc[m]), 2)} |")
+    md.append("")
+    # profiles
+    md += ["### Noise profile sensitivity: kcal diff vs H0 [CI] (151 objects)", "", "| arm | LOW | MED | HIGH |", "|---|---|---|---|"]
+    for arm in ("H1", "H4", "P-all", "P-unc-B1", "P-unc-B2", "P-rand-B1", "P-hind-B1"):
+        md.append(f"| {arm} | " + " | ".join(_f(diff(res[p][arm]["kcal"][m151], res[p]["H0"]["kcal"][m151], sc[m151]), 2) for p in ("LOW", "MED", "HIGH")) + " |")
+    md.append("")
+    # 147 sensitivity
+    md += table_arms(P, sc, m147, ["H0", "ORACLE", "H1", "H4", "P-all", "P-unc-B1", "P-rand-B1", "P-hind-B1"], "Sensitivity: the 147-object mixed split (MASS_BUDGET held-out), MED") + [""]
+    # failures
+    def fail(arm, n=8):
+        d = P[arm]["kcal"] - h0k
+        per = {}
+        for i, k in enumerate(sc):
+            if m151[i]:
+                per.setdefault(k, []).append(i)
+        worst = sorted(per, key=lambda k: -np.mean([d[i] for i in per[k]]))[:n]
+        out = [f"| {k} | {np.mean([h0k[i] for i in per[k]]):.0f} | {np.mean([P[arm]['kcal'][i] for i in per[k]]):.0f} | {byk[k]['name_v']} | "
+               f"{Counter(P[arm]['name'][i] for i in per[k]).most_common(2)} |" for k in worst]
+        return out
+    for arm in ("H1", "P-unc-B3"):
+        md += [f"### Failure cases: {arm}, the 8 objects whose kcal APE rises most vs H0 (mean over 5 seeds)", "", "| object | H0 kcal APE | arm kcal APE | VLM name | arm name(s) priced |", "|---|---|---|---|---|"] + fail(arm) + [""]
+    for arm in ("H1", "P-unc-B3", "P-all", "Q-confirm", "Q-portion"):
+        d = (P[arm]["kcal"] - h0k)[m151]
+        md.append(f"- {arm}: worse by > 5 pts on {100 * np.mean(d > 5):.0f} % of rows, better by > 5 on {100 * np.mean(d < -5):.0f} %.")
+    md.append("")
+    (a.out / "tables.md").write_text("\n".join(md) + "\n")
+    print("\n".join(md))
+
+
+if __name__ == "__main__":
+    main()

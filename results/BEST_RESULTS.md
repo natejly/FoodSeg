@@ -425,3 +425,4 @@ With SAM 3, 33.2% of GT items are covered by merged blobs; items that got a pred
 | Demo-day runbook (Duo, deploy, server, app, timeline, fallbacks, troubleshooting) | `docs/demo_runbook.md` |
 | LiDAR vs TrueDepth mass error on weighed foods (**PENDING USER SCANS**, template only) | `results/main_path/MODES.md` |
 | SAM 3 LoRA benchmark: README with the v5 confirmatory result (strict median APE paired +2.5 [-3.0, +5.8], merges roughly halved, DO NOT ADOPT), decision, failure analysis; pre-registration, stock baseline, training runs | `results/sam3_lora/README.md`, `PREREG.md`, `BASELINE.md`, `TRAINING.md` |
+| E1 simulated user hints and clarification questions, MF3D held-out single items, CPU only (H1 names worse than H0 under assumed noise, +5.3 kcal APE [0.0, +12.8]; oracle-name gap n.s.; ask-when-uncertain beats random by -4.8 [-7.7, -0.4]; kcal GT circular; pre-registered) | `results/user_hints/E1_RESULTS.md`, `E1_PREREG.md`, `DESIGN.md` |
