@@ -1,0 +1,38 @@
+asparagus
+biscuits
+breaded_fish
+brownies
+burger
+cereal bars
+cookies
+corn dog
+corn_stick
+doughnut
+edamame
+falafel
+frankfurter_sandwich
+french_fry
+french_toast
+gyoza
+hashbrown
+lobster
+mac
+mango
+meatloaf
+melons
+nutrition bars
+omelet
+pancake
+papaya
+pork_chop
+pork_rib
+pudding
+quickbread
+salmon_grill
+sandwich
+sausages
+taco
+tofu
+tortilla
+tortilla_chips
+waffle

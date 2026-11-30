@@ -323,21 +323,28 @@ def _fndds_per100g(name: str, data_dir: str) -> dict | None:
     path = Path(data_dir) / "fndds" / "fndds_2019_2020_per100g.csv"
     if not path.exists():
         return None
+    top = fndds_ranked(name, 1, data_dir)
+    if not top:
+        return None
+    best = top[0]
+    return {**best["nutr"], "source": f"offline FNDDS 2019-2020 {best['code']} - {best['desc']}",
+            "matched": best["desc"], "food_code": best["code"]}
+
+
+def fndds_ranked(name: str, k: int = 5, data_dir: Path | str = DEFAULT_DATA_DIR) -> list[dict]:
+    """Top-k FNDDS index rows (dicts with code, desc, nutr) of the lexical matcher, best first; [] when none contains the head noun."""
+    path = Path(data_dir) / "fndds" / "fndds_2019_2020_per100g.csv"
+    if not path.exists():
+        return []
     q = _toks(name, alias=True)
     core = [w for w in q if w not in _SHAPE_WORDS]       # "tomato slice" -> "tomato"
     q = core or q
     idx = _fndds_index(str(path))
-    best = None
-    for k in range(len(q), 0, -1):                       # head noun = last word; else drop trailing words
-        scored = [(_fndds_score(q[:k], r), r) for r in idx]
-        sc, best = max(scored, key=lambda x: x[0])
-        if sc > -1e8:
-            break
-        best = None
-    if best is None:
-        return None
-    return {**best["nutr"], "source": f"offline FNDDS 2019-2020 {best['code']} - {best['desc']}",
-            "matched": best["desc"], "food_code": best["code"]}
+    for kk in range(len(q), 0, -1):                      # head noun = last word; else drop trailing words
+        scored = sorted(((_fndds_score(q[:kk], r), i) for i, r in enumerate(idx)), key=lambda x: (-x[0], x[1]))
+        if scored and scored[0][0] > -1e8:
+            return [idx[i] for sc, i in scored[:k] if sc > -1e8]
+    return []
 
 
 def fndds_by_code(code: int | str, data_dir: Path | str = DEFAULT_DATA_DIR) -> dict | None:
