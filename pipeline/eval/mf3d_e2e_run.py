@@ -130,6 +130,7 @@ def main() -> None:
     ap.add_argument("--pose-refine", action="store_const", const=True, default=None, dest="pose_refine", help="run_meal pose_refine=True (default on unless --carve-legacy; empty --pose-refine-kw = built-in masks/raw/object kwargs)")
     ap.add_argument("--no-pose-refine", action="store_const", const=False, dest="pose_refine", help="run_meal pose_refine=False (the later of the two flags wins)")
     ap.add_argument("--dish-surface", default=None, choices=["off", "flat", "surface"], help="run_meal dish_surface (default flat, off under --carve-legacy; off = ring-only support)")
+    ap.add_argument("--dish-subtract", action="store_true", help="run_meal dish_subtract (these scans carry no plate/bowl mask, so it falls through to the stock dish path: a no-regression check)")
     ap.add_argument("--fuse-stride", type=int, default=None, help="run_meal fuse_stride (default: view policy; 2 under --carve-legacy)")
     ap.add_argument("--fuse-min-conf", type=int, default=None, help="run_meal fuse_min_conf (default: view policy; 2 under --carve-legacy)")
     ap.add_argument("--pose-refine-kw", default="{}", help="JSON kwargs for pose_refine")
@@ -196,6 +197,8 @@ def main() -> None:
     for k in ("dish_surface", "fuse_stride", "fuse_min_conf"):
         if getattr(args, k) is not None:
             carve[k] = getattr(args, k)
+    if args.dish_subtract:
+        carve["dish_subtract"] = True
     if args.mask_perturb:
         carve["mask_perturb"] = json.loads(args.mask_perturb)
     if args.partition:
