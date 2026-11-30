@@ -1,0 +1,100 @@
+key,split,group,heavy
+id-100-steak-153g,TUNE,steak,0
+id-101-steak-piece-28g,TEST,steak piece,1
+id-102-steak-piece-13g,TEST,steak piece,1
+id-103-steak-piece-14g,TEST,steak piece,1
+id-104-chocolate-granola-bar-35g,TUNE,chocolate granola bar,1
+id-105-stack-of-tofu-4pc-96g,TUNE,stack of tofu 4pc,1
+id-11-red-apple-145g,TEST,red apple,1
+id-12-carrot-9g,TUNE,carrot,0
+id-13-salad-beef-strip-1g,TUNE,salad beef strip,1
+id-14-salad-beef-strip-7g,TUNE,salad beef strip,1
+id-15-salad-beef-strip-9g,TUNE,salad beef strip,1
+id-16-salad-beef-strip-10g,TUNE,salad beef strip,1
+id-18-salad-beef-strip-13g,TUNE,salad beef strip,0
+id-2-salad-chicken-strip-9g,TUNE,salad chicken strip,1
+id-20-cucumber-piece-46g,TUNE,cucumber piece,0
+id-21-chicken-wing-27g,TUNE,chicken wing,0
+id-22-half-bread-loaf-51g,TEST,half bread loaf,0
+id-23-captain-crunch-granola-bar-27g,TEST,captain crunch granola bar,1
+id-24-near-whole-chicken-680g,TUNE,near whole chicken,0
+id-25-chicken-breast-128g,TEST,chicken breast,0
+id-26-chicken-leg-133g,TEST,chicken leg,1
+id-27-chicken-leg-77g,TEST,chicken leg,1
+id-29-meatloaf-678g,TUNE,meatloaf,0
+id-3-salad-chicken-strip-10g,TUNE,salad chicken strip,1
+id-30-meatloaf-338g,TUNE,meatloaf,0
+id-31-meatloaf-161g,TUNE,meatloaf,1
+id-32-meatloaf-86g,TUNE,meatloaf,0
+id-33-asian-pear-217g,TUNE,asian pear,1
+id-34-costco-egg-54g,TEST,costco egg,1
+id-35-red-yellow-apple-84g,TUNE,red yellow apple,0
+id-36-costco-salad-sushi-roll-1-30g,TUNE,costco salad sushi roll,1
+id-37-costco-cucumber-sushi-roll-1-16g,TUNE,costco cucumber sushi roll,0
+id-38-costco-shrimp-sushi-roll-1-31g,TEST,costco shrimp sushi roll,0
+id-39-costco-california-sushi-roll-1-27g,TEST,costco california sushi roll,0
+id-4-salad-chicken-strip-12g,TUNE,salad chicken strip,1
+id-40-costco-shrimp-sushi-roll-2-35g,TEST,costco shrimp sushi roll,1
+id-41-costco-salad-sushi-roll-2-28g,TUNE,costco salad sushi roll,0
+id-42-costco-california-sushi-roll-2-27g,TEST,costco california sushi roll,1
+id-43-costco-california-sushi-roll-3-28g,TEST,costco california sushi roll,1
+id-44-costco-california-sushi-roll-4-27g,TEST,costco california sushi roll,1
+id-45-costco-california-sushi-roll-5-24g,TEST,costco california sushi roll,1
+id-46-costco-salad-sushi-roll-3-29g,TUNE,costco salad sushi roll,0
+id-47-costco-salad-sushi-roll-4-30g,TUNE,costco salad sushi roll,1
+id-48-costco-salad-sushi-roll-5-31g,TUNE,costco salad sushi roll,1
+id-49-costco-shrimp-sushi-roll-3-33g,TEST,costco shrimp sushi roll,1
+id-5-salad-chicken-strip-15g,TUNE,salad chicken strip,0
+id-50-costco-salad-sushi-roll-6-31g,TUNE,costco salad sushi roll,1
+id-51-costco-shrimp-sushi-roll-4-28g,TEST,costco shrimp sushi roll,0
+id-52-costco-tuna-rice-ball-37g,TEST,costco tuna rice ball,0
+id-53-meatloaf-345g,TUNE,meatloaf,1
+id-54-meatloaf-171g,TUNE,meatloaf,1
+id-55-hamburger-695g,TUNE,hamburger,0
+id-56-chicken-sandwich-456g,TUNE,chicken sandwich,0
+id-57-plain-toast-43g,TEST,plain toast,0
+id-58-toast-with-strawberry-jam-66g,TEST,toast with strawberry jam,1
+id-59-rib-98g,TUNE,rib,1
+id-6-salad-chicken-strip-18g,TUNE,salad chicken strip,0
+id-60-rib-101g,TUNE,rib,0
+id-61-rib-88g,TUNE,rib,1
+id-62-lasagna-390g,TEST,lasagna,0
+id-63-meatball-37g,TUNE,meatball,1
+id-64-shrimp-salad-roll-131g,TUNE,shrimp salad roll,0
+id-65-shrimp-salad-roll-136g,TUNE,shrimp salad roll,0
+id-66-half-shrimp-salad-roll-69g,TEST,half shrimp salad roll,1
+id-67-half-minced-shrimp-36g,TEST,half minced shrimp,1
+id-68-chicken-leg-36g,TEST,chicken leg,1
+id-69-chicken-leg-30g,TEST,chicken leg,0
+id-7-salad-chicken-strip-31g,TUNE,salad chicken strip,1
+id-70-chicken-leg-31g,TEST,chicken leg,1
+id-71-chicken-leg-40g,TEST,chicken leg,0
+id-72-chicken-leg-32g,TEST,chicken leg,1
+id-73-chicken-leg-25g,TEST,chicken leg,0
+id-74-crispy-pork-rib-36g,TEST,crispy pork rib,0
+id-75-crispy-pork-rib-27g,TEST,crispy pork rib,0
+id-76-crispy-pork-rib-27g,TEST,crispy pork rib,1
+id-77-crispy-pork-rib-24g,TEST,crispy pork rib,0
+id-78-crispy-pork-rib-29g,TEST,crispy pork rib,1
+id-79-crispy-pork-rib-25g,TEST,crispy pork rib,1
+id-8-nature-valley-granola-bar-1g,TEST,nature valley granola bar,1
+id-80-crispy-pork-rib-21g,TEST,crispy pork rib,1
+id-81-crispy-pork-rib-23g,TEST,crispy pork rib,1
+id-82-pork-feet-49g,TUNE,pork feet,0
+id-83-pork-feet-92g,TUNE,pork feet,0
+id-85-pork-feet-116g,TUNE,pork feet,1
+id-86-lamb-shank-226g,TUNE,lamb shank,0
+id-87-veal-kebab-piece-23g,TEST,veal kebab piece,0
+id-88-chicken-wing-34g,TUNE,chicken wing,1
+id-89-chicken-wing-33g,TUNE,chicken wing,1
+id-9-nature-valley-granola-bar-13g,TEST,nature valley granola bar,1
+id-90-chicken-wing-33g,TUNE,chicken wing,0
+id-91-chicken-wing-33g,TUNE,chicken wing,1
+id-92-chicken-wing-34g,TUNE,chicken wing,0
+id-93-chicken-wing-22g,TUNE,chicken wing,0
+id-94-chicken-wing-27g,TUNE,chicken wing,1
+id-95-chicken-wing-26g,TUNE,chicken wing,1
+id-96-corn-81g,TEST,corn,1
+id-97-french-fry-6g,TEST,french fry,1
+id-98-lobster-75g,TEST,lobster,1
+id-99-corn-60g,TEST,corn,1
