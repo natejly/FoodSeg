@@ -56,9 +56,9 @@ MOVE_SYNONYMS = {"cheeseburger": "ground beef cooked", "cheeseburgers": "ground 
 PART_WORDS = {"tail", "claw", "leg", "ring", "wedge", "chunk", "stick", "piece"}
 
 
-# whole names where the part word IS the food (stripping gave raw onion 38 kcal / "corn"): rewritten to the FNDDS wording instead
-NAME_REWRITE = {"onion ring": "fried onion ring", "onion rings": "fried onion rings",
-                "corn stick": "cornbread muffin stick", "corn sticks": "cornbread muffin stick"}
+# whole names where the part word IS the food (stripping gave raw onion 38 kcal): rewritten to the FNDDS wording instead
+NAME_REWRITE = {"onion ring": "fried onion ring", "onion rings": "fried onion rings"}
+# "corn stick" is deliberately NOT rewritten: MF3D's Corn_Stick is corn on the cob (FNDDS 75216111), so stripping to "corn" is right for the dataset
 # FNDDS says "Doughnut"; the L0 alias mapped doughnut -> donut (no entry), so both spellings found nothing
 ALIAS_L1 = {"donut": "doughnut"}
 

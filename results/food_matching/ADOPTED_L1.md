@@ -31,7 +31,7 @@ TEST (151 objects; 147 scored):
 | oracle L0 / L1 | 40.8 / 40.8 | 59.9 / 60.5 | 2.4 / 13.1 and 2.4 / 13.4 | 12.9 / 20.3 and 12.9 / 20.3 |
 | diff | +0.0 | +0.7 [+0.0, +2.1] | +0.0 [+0.0, +2.3] | +0.0 [+0.0, +0.0] |
 
-TUNE (139 objects; 132 scored): VLM top-1 22.7 -> 23.5, top-5 28.8 -> 30.3, kcal APE 19.4 / 51.4 -> 16.7 / 57.7, density APE 20.1 / 28.6 -> 20.1 / 28.6; oracle kcal APE 2.7 / 13.0 -> 2.9 / 17.2 (the three Corn_Stick objects; without them unchanged), density 16.8 / 23.1 -> 16.8 / 22.6.
+TUNE (139 objects; 132 scored): VLM top-1 22.7 -> 23.5, top-5 28.8 -> 30.3, kcal APE 19.4 / 51.4 -> 16.7 / 57.7, density APE 20.1 / 28.6 -> 20.1 / 28.6; oracle kcal APE 2.7 / 13.0 -> 2.6 / 11.4 (corn-stick rewrite reverted 2026-11-30, see note), density 16.8 / 23.1 -> 16.8 / 22.6.
 
 Downstream MF3D (stored carved volume x name, E1 H0 conventions, VLM names):
 
@@ -42,7 +42,7 @@ Downstream MF3D (stored carved volume x name, E1 H0 conventions, VLM names):
 | TUNE | L0 | 20.7 / 35.8 | 32.2 / 65.0 |
 | TUNE | L1 | 20.7 / 35.7 | 30.3 / 61.7 (median diff -1.95 [-5.37, +0.45]) |
 
-So: TEST kcal mean 44.6 -> 37.9, median 27.1 -> 26.5 (neutral, CI contains 0), mass unchanged. No regression with VLM names on any metric; with oracle names TEST is flat (kcal mean +0.3), TUNE oracle kcal mean rises 13.0 -> 17.2 because of the Corn_Stick label (above). The alias-shaped-category sensitivity (38 categories removed) gives the same conclusion (TEST VLM: top-1 +0.0, density +0.0 [+0.0, +0.0], kcal median +0.0 [-1.9, +0.0]).
+So: TEST kcal mean 44.6 -> 37.9, median 27.1 -> 26.5 (neutral, CI contains 0), mass unchanged. No regression with VLM names on any metric; with oracle names TEST is flat (kcal mean +0.3), TUNE oracle kcal mean falls 13.0 -> 11.4 (after the corn-stick revert, note below). The alias-shaped-category sensitivity (38 categories removed) gives the same conclusion (TEST VLM: top-1 +0.0, density +0.0 [+0.0, +0.0], kcal median +0.0 [-1.9, +0.0]).
 
 ## What this does NOT show
 
@@ -50,3 +50,7 @@ So: TEST kcal mean 44.6 -> 37.9, median 27.1 -> 26.5 (neutral, CI contains 0), m
 - TEST has now been scored for L1 several times (RESULTS.md, this re-run after the three fixes, which did not change any TEST number: the new fixes touch no TEST name).
 - Nothing about real plated food beyond MF3D single items and the audit's examples.
 - `matching.DEFAULT` (module import default) stays "L0" so eval scripts that never call `set_level` reproduce the older tables; the app and `main.run_meal` call `set_level(SETTINGS["matching"])`, i.e. L1.
+
+## Note 2026-11-30: corn-stick rewrite reverted
+
+The "corn stick" -> "Cornbread muffin, stick, round" rewrite was reverted because it was wrong for the dataset's label: MF3D's Corn_Stick is corn on the cob (FNDDS 75216111), and the rewrite raised oracle kcal APE on those 3 TUNE objects from 0 to 255 %. "corn stick" again resolves to "Corn, raw". The onion-ring and doughnut fixes are kept. `lookup_tune_l1fixed.md` was regenerated (L0,L1 on TUNE): L1 oracle kcal APE is now 2.6 / 11.4 (was 2.9 / 17.2 with the rewrite; L0 2.7 / 13.0). The caveat paragraph and the Corn_Stick row of the fix table above describe the reverted state. VLM rows and `lookup_test_l1fixed.md` are unchanged (no VLM name goes through the rewrite, TEST has no corn-stick items; TEST not re-scored).

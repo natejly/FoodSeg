@@ -6,14 +6,14 @@
 |---|---|---|---|---|---|---|
 | L0 | oracle | 132 | 26.5 | 50.0 | 2.7 / 13.0 | 16.8 / 23.1 |
 | L0 | vlm | 132 | 22.7 | 28.8 | 19.4 / 51.4 | 20.1 / 28.6 |
-| L1 | oracle | 132 | 26.5 | 51.5 | 2.9 / 17.2 | 16.8 / 22.6 |
+| L1 | oracle | 132 | 26.5 | 51.5 | 2.6 / 11.4 | 16.8 / 22.6 |
 | L1 | vlm | 132 | 23.5 | 30.3 | 16.7 / 57.7 | 20.1 / 28.6 |
 
 Paired difference vs L0 (cluster bootstrap by category, 95 % CI; top-1 and top-5 in points, APE as difference of medians in points; negative APE is better)
 
 | level | names | top-1 | top-5 | kcal/100 g APE | density APE |
 |---|---|---|---|---|---|
-| L1 | oracle | +0.0 [+0.0, +0.0] | +1.5 [+0.0, +4.7] | +0.1 [-2.2, +4.3] | +0.0 [+0.0, +0.0] |
+| L1 | oracle | +0.0 [+0.0, +0.0] | +1.5 [+0.0, +4.7] | -0.1 [-4.3, +0.0] | +0.0 [+0.0, +0.0] |
 | L1 | vlm | +0.8 [+0.0, +2.4] | +1.5 [+0.0, +3.9] | -2.7 [-9.5, +3.8] | +0.0 [-2.3, +0.0] |
 
 ## excluding 38 alias-shaped categories (n=95)

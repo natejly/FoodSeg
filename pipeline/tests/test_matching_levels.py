@@ -41,7 +41,7 @@ def test_l1_fixes():
 def test_l1_onion_rings_corn_stick_doughnut():
     M.set_level("L1")
     assert desc("onion rings") == "Fried onion rings" and desc("onion ring") == "Fried onion rings"      # was raw onion (38 kcal) after the part-word strip
-    assert desc("corn stick") == "Cornbread muffin, stick, round"                                         # was stripped to "corn"
+    assert "corn" in desc("corn stick").lower() and "bread" not in desc("corn stick").lower() and "muffin" not in desc("corn stick").lower()  # MF3D Corn_Stick = corn on the cob
     for n in ("donut", "doughnut", "donuts", "glazed donut"):
         assert desc(n).startswith("Doughnut"), n                                                          # L0: no entry
     M.set_level("L0")
