@@ -36,6 +36,6 @@ done
 [ $up = 1 ] || { echo "FATAL: vLLM failed"; tail -30 $PROJ/logs/vllm-$SLURM_JOB_ID.log; exit 1; }
 echo "vllm up after $((i*5)) s"
 cd $CODE; export NAMING_MODEL=$MODEL PYTHONPATH=$CODE
-KA=""; [ -n "${KEYS:-}" ] && KA="--keys $(paste -sd, $KEYS)"
-python -u -m eval.mf3d_naming_exp signals $PROJ/data/metafood3d/e2e_scans $RES --variants orbit --workers 48 $KA
+KA=(); [ -n "${KEYS:-}" ] && KA=(--keys-file "$KEYS")
+python -u -m eval.mf3d_naming_exp signals $PROJ/data/metafood3d/e2e_scans $RES --variants orbit --workers 48 "${KA[@]}"
 echo done

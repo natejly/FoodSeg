@@ -100,11 +100,13 @@ def main():
     ap.add_argument("scans", type=Path); ap.add_argument("res", type=Path)
     ap.add_argument("--shard", type=int, default=0); ap.add_argument("--nshards", type=int, default=1)
     ap.add_argument("--variants", default="orbit,top1"); ap.add_argument("--configs", default="base,crop")
-    ap.add_argument("--workers", type=int, default=32); ap.add_argument("--keys", default="")
+    ap.add_argument("--workers", type=int, default=32); ap.add_argument("--keys", default=""); ap.add_argument("--keys-file", type=Path, default=None)
     a = ap.parse_args()
     keys = sorted(p.parent.name for p in (a.scans / "orbit").glob("*/gt.json"))
     if a.keys:
         keys = [k for k in keys if k in a.keys.split(",")]
+    if a.keys_file:     # one key per line (keys may contain spaces)
+        want = set(a.keys_file.read_text().splitlines()); keys = [k for k in keys if k in want]
     todo = [(v, k) for k in keys for v in a.variants.split(",")][a.shard::a.nshards]
 
     def work(t):
