@@ -265,7 +265,7 @@ def main(argv=None):
         g = OUT / "policy_dev_done.json"
         if g.exists():
             raise SystemExit("dev policy re-run already done once (prereg point 8); refusing")
-        e1b.fit_pwrong(dev, held)
+        e1b.fit_pwrong(dev, [])
         md = policy(dev, json.loads((OUT / "dev_pnew.json").read_text()), "dev, first look")
         (OUT / "policy_dev.md").write_text("\n".join(md) + "\n"); g.write_text("{}"); print("\n".join(md))
     else:
