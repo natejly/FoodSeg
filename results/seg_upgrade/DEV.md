@@ -51,3 +51,78 @@ All per scored GT item unless noted; bootstrap = scene-clustered, paired, seed 0
 - `combine_commit` = tree that built a combined (`arm == "split"`) dump (`combine_dump`; it raises if it cannot be determined). The scorer requires it for split arms; it is not required to match across arms.
 - All of these go into the score / compare JSON `meta`. Legacy rows without `replay_commit` score only in the non-benchmark legacy scripts, never through `eval.sam3_lora.score`.
 - Consequence: arms replayed from different trees cannot be paired. Hence the single clean pass above; the dump files themselves (inputs, made at `06ff8224`) are tree-independent as long as the dump-stage code is unchanged.
+
+## Results: clean dev pass at d98b8a25 (2026-11-30)
+
+Exploratory dev, nothing confirmed; adapter arms flattered (shared assets); the g-grid numbers carry selection optimism. v6 and v5 untouched. CAND not frozen (skipped on purpose; the candidate pool may still grow). C4 / C4m were not run (they wait for a grid pick). Raw outputs: `results/seg_upgrade/head_d98b8a25/` (`out/` score JSON, `logs/`, `table.md`).
+
+Run: HEAD `d98b8a25` deployed to `$PROJ/seg_upgrade/code_d98b8a25` (git archive + COMMIT), outputs `<scratch>/seg_upgrade/d98b8a25/` with `dump/{food_stock,single_stock,single_lora}` symlinked to the three 06ff8224 dumps (no new GPU dump). Dump-stage check: `git diff 06ff8224 HEAD -- pipeline/eval/sam3_lora/dump.py pipeline/eval/samlift_dump.py pipeline/foodscan/sam_replay.py` is empty; the only `segment.py` hunks are `SPLIT_DEFAULT`, `_canon`, `combine_split` (tie-breaking, stats), so `Sam3ImageBackend`'s non-split path is unchanged. Jobs (CPU, partition day): replay C0 35146018, C1 35146020, C2 35146022, C3 35146024; overlaps 35146019/21/23/25; combine g01..g12 35146026, 29, 32, 35, 38, 41, 44, 47, 50, 53, 56, 59; replays 35146027, 30, 33, 36, 39, 42, 45, 48, 51, 54, 57, 60; overlaps +1 each; compares 35146062..35146076; GPU split smoke 35146149; ceiling 35149142. All COMPLETED, no failures. Scorer: all assertions on; `replay_commit` = `d98b8a25...` in every row, `git_commit` (dump) = `06ff8224...`, `combine_commit` = `d98b8a25...` for the g arms.
+
+### Per arm
+
+| arm | strict median APE [CI] | own-item % | merged % | missed % | extra/scene | extra no-owner/scene | dish-total median APE [CI] |
+|---|---|---|---|---|---|---|---|
+| C0 | 45.04 [38.33,55.47] | 59.2 | 39.1 | 24.3 | 0.16 | 0.13 | 15.24 [12.67,17.60] |
+| C1 | 31.34 [27.29,36.06] | 88.2 | 10.1 | 6.9 | 1.11 | 1.09 | 16.39 [14.20,18.72] |
+| C2 | 42.32 [34.58,50.50] | 62.9 | 35.9 | 22.5 | 0.21 | 0.19 | 15.02 [12.56,17.86] |
+| C3 | 27.87 [23.66,31.98] | 95.3 | 2.9 | 3.3 | 0.26 | 0.24 | 16.28 [14.15,19.03] |
+| g01 (mf,px,iou=0.15,500,0.5) | 30.46 [26.05,33.31] | 94.4 | 4.0 | 3.6 | 1.09 | 1.06 | 15.66 [13.40,17.96] |
+| g02 (mf,px,iou=0.15,500,0.8) | 29.67 [25.37,33.57] | 94.7 | 3.6 | 3.4 | 1.05 | 1.02 | 15.78 [13.87,18.50] |
+| g03 (mf,px,iou=0.15,2000,0.5) | 30.27 [25.87,32.83] | 94.4 | 4.0 | 3.6 | 1.07 | 1.05 | 15.66 [13.40,17.96] |
+| g04 (mf,px,iou=0.15,2000,0.8) | 29.30 [25.48,33.67] | 94.7 | 3.6 | 3.4 | 1.04 | 1.02 | 15.90 [13.87,18.50] |
+| g05 (mf,px,iou=0.25,500,0.5) | 30.30 [26.24,33.57] | 94.2 | 4.2 | 3.8 | 1.08 | 1.06 | 15.66 [13.37,17.85] |
+| g06 (mf,px,iou=0.25,500,0.8) | 29.57 [25.65,34.44] | 94.4 | 4.2 | 3.6 | 1.03 | 1.01 | 15.66 [13.53,18.28] |
+| g07 (mf,px,iou=0.25,2000,0.5) | 30.15 [26.05,33.51] | 94.2 | 4.2 | 3.8 | 1.07 | 1.05 | 15.66 [13.37,17.85] |
+| g08 (mf,px,iou=0.25,2000,0.8) | 29.21 [25.67,34.14] | 94.4 | 4.2 | 3.6 | 1.03 | 1.01 | 15.80 [13.53,18.27] |
+| g09 (mf,px,iou=0.4,500,0.5) | 30.17 [26.15,33.48] | 94.4 | 4.0 | 3.6 | 1.08 | 1.06 | 15.66 [13.85,18.01] |
+| g10 (mf,px,iou=0.4,500,0.8) | 29.78 [25.71,33.07] | 94.6 | 4.0 | 3.4 | 1.06 | 1.04 | 15.78 [13.90,18.41] |
+| g11 (mf,px,iou=0.4,2000,0.5) | 29.70 [25.80,33.07] | 94.4 | 4.0 | 3.6 | 1.07 | 1.05 | 15.66 [13.85,18.01] |
+| g12 (mf,px,iou=0.4,2000,0.8) | 29.78 [25.80,32.49] | 94.6 | 4.0 | 3.4 | 1.06 | 1.03 | 15.78 [13.90,18.41] |
+
+### Paired (arm minus ref; negative = arm better; own-item diff in fraction)
+
+| comparison | strict-median diff [CI] | mean capped diff [CI] | own-item diff [CI] | extra/scene diff [CI] | dish-total median diff (point) |
+|---|---|---|---|---|---|
+| C1 vs C0 | -13.70 [-22.57,-7.95] | -13.18 [-16.13,-10.24] | 0.290 [0.234,0.343] | 0.95 [0.69,1.25] | 1.15 |
+| C2 vs C1 | 10.99 [4.66,18.38] | 11.41 [8.33,14.50] | -0.254 [-0.310,-0.198] | -0.90 [-1.18,-0.64] | -1.37 |
+| C3 vs C1 | -3.47 [-7.07,-0.55] | -2.33 [-4.11,-0.56] | 0.071 [0.037,0.105] | -0.84 [-1.14,-0.58] | -0.12 |
+| g01 vs C1 | -0.88 [-4.06,0.29] | -2.30 [-3.63,-1.04] | 0.062 [0.035,0.090] | -0.02 [-0.10,0.06] | -0.73 |
+| g02 vs C1 | -1.67 [-4.85,0.08] | -2.32 [-3.74,-0.93] | 0.065 [0.038,0.094] | -0.06 [-0.19,0.04] | -0.62 |
+| g03 vs C1 | -1.07 [-4.32,0.12] | -2.46 [-3.82,-1.16] | 0.062 [0.035,0.090] | -0.03 [-0.11,0.05] | -0.73 |
+| g04 vs C1 | -2.04 [-4.76,0.00] | -2.35 [-3.77,-0.95] | 0.065 [0.038,0.094] | -0.07 [-0.20,0.03] | -0.49 |
+| g05 vs C1 | -1.03 [-4.00,0.03] | -1.91 [-3.33,-0.55] | 0.060 [0.033,0.089] | -0.03 [-0.11,0.05] | -0.73 |
+| g06 vs C1 | -1.77 [-4.41,0.04] | -1.86 [-3.30,-0.44] | 0.062 [0.034,0.090] | -0.07 [-0.20,0.03] | -0.74 |
+| g07 vs C1 | -1.18 [-4.40,-0.02] | -2.07 [-3.55,-0.68] | 0.060 [0.033,0.089] | -0.04 [-0.12,0.03] | -0.73 |
+| g08 vs C1 | -2.13 [-4.41,0.04] | -1.88 [-3.32,-0.45] | 0.062 [0.034,0.090] | -0.08 [-0.21,0.03] | -0.60 |
+| g09 vs C1 | -1.16 [-4.26,-0.01] | -2.00 [-3.28,-0.79] | 0.062 [0.035,0.090] | -0.03 [-0.10,0.05] | -0.73 |
+| g10 vs C1 | -1.56 [-4.33,-0.09] | -2.15 [-3.46,-0.92] | 0.063 [0.037,0.092] | -0.05 [-0.12,0.03] | -0.61 |
+| g11 vs C1 | -1.63 [-4.44,-0.11] | -2.13 [-3.45,-0.91] | 0.062 [0.035,0.090] | -0.04 [-0.11,0.03] | -0.73 |
+| g12 vs C1 | -1.56 [-4.33,-0.08] | -2.17 [-3.48,-0.93] | 0.063 [0.037,0.092] | -0.05 [-0.13,0.02] | -0.61 |
+
+Mean capped diff, own-item diff: arm minus ref (negative capped diff = arm better).
+
+### Reading the dev table
+- C1 (prompt alone) vs C0 (main path): strict median -13.70 [-22.57,-7.95], own-item +29 points, but extra items per scene rise 0.16 -> 1.11 (merge none leaves duplicates) and dish-total median APE is +1.15 points worse (16.39 vs 15.24; Test A(d) tolerance is +1.0, so by the point estimate A(d) would FAIL on dev).
+- C2 (prompt + merge by name) is worse than C1 on every item metric; the C1 gain needs merge none.
+- C3 (adapter everywhere) vs C1: -3.47 [-7.07,-0.55] strict median, own-item +7.1 points, extra/scene 0.26.
+- g01..g12 vs C1: strict-median diffs -0.9 to -2.1, CIs reach or touch 0 (upper bounds 0.29, 0.08, 0.12, 0.00, 0.03, 0.04, -0.02, 0.04, -0.01, -0.09, -0.11, -0.08); mean capped diff about -1.9 to -2.5 with CIs below 0; own-item about 94.2-94.7 %; extra/scene 1.03-1.09 (about C1's, no reduction).
+- Freeze-rule guards, descriptive only (no freeze done): extra/scene must be <= C0 + 0.25 = 0.405. All g arms (about 1.05) and C1 (1.11) fail it; C2 (0.21) and C3 (0.26) pass. Mean capped diff vs C1 <= +1.0 passes for all. So the rule as written would leave C2/C3 and drop C1 and the whole grid: the extra-items guard conflicts with C1 being the best no-adapter config. Flagged for the controller; not resolved here. Grid pick by own-item (ties within 0.5 points, then lower mean capped diff vs C1, ignoring the failed guard) would be g03 (own-item 94.4, capped diff -2.46); used only to choose the ceiling diagnostic arm.
+
+### Ceiling diagnostic (descriptive; GT-mask replay root `samlift/gtnew/gt`, older code)
+Freed = scored GT items not matched alone under C1 and matched alone under the arm.
+
+| arm | n freed | freed: C1 strict median | freed: arm median | freed: GT-mask median | share <=20 arm / GT masks | clean-both arm / GT-mask median | all items C1 / arm / GT-mask |
+|---|---|---|---|---|---|---|---|
+| C3 | 47 | 100.0 | 39.35 | 63.03 | 0.36 / 0.23 | 24.73 / 23.71 | 31.34 / 27.87 / 26.15 |
+| g03 | 35 | 100.0 | 37.92 | 55.34 | 0.31 / 0.29 | 26.63 / 24.08 | 31.34 / 30.27 / 26.15 |
+
+Freed items are no better under perfect GT masks than under the arm's masks (GT-mask median 55-63 vs 38-39): their error is set by geometry (stack, hidden volume), not by the mask. Mask quality is not the binding limit for them.
+
+### home_ties (combiner, adapter instance with equal-overlap stock masks)
+Identical across g01..g12: 166 ties over 174 scenes (about 106k adapter instances per grid point, so ~0.15 %). Not zero, so the deterministic tie-break (higher stock score, smaller area, top-left) is exercised in real data. Other counts (stock_kept / stock_split / lora_out) range from 94881 / 130 / 8724 (g11) to 92671 / 2340 / 14597 (g02).
+
+### GPU split smoke, production settings (job 35146149, RTX 6000)
+`Sam3ImageBackend(lora_mode="split")` with `min_thresh` 0.2, params min_frac 0.25, min_px 500, iou_same 0.7, min_score 0.2 (`SPLIT_DEFAULT`): 168 / 168 prompt-frames identical to `combine_split` of two separate runs, 23 changed by the splitter, max score difference 0.0. Log: `head_d98b8a25/logs/split_smoke_d98b8a25.json`.
+
+### Cross-check against the 06ff8224-tree pass (`cluster_pull_2026-11-29/crosscheck_scores`)
+C0..C3 strict medians agree exactly: 45.04, 31.34, 42.32, 27.87. All 15 comparisons: strict medians, paired median diffs, own-item rates and diffs, merged/missed shares, extra/scene identical to float equality; only differences are the new `diff` key in `dish_total_median`, 1e-14 rounding in one dish-total value, and mean-capped-diff CI endpoints for g01..g04 that differ by about 5e-5 (point estimates identical). So the replay and scorer changes between the two trees did not move any number.

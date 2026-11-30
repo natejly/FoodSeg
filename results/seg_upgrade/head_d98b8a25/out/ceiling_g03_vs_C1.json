@@ -1,0 +1,23 @@
+{
+ "ref": "C1",
+ "arm": "g03",
+ "n_items": 552,
+ "n_freed": 35,
+ "n_clean_both": 486,
+ "freed": {
+  "strict_ape_ref_median": 100.0,
+  "strict_ape_arm_median": 37.91792671761315,
+  "strict_ape_gt_masks_median": 55.33518815084235,
+  "share_arm_ape_le_20": 0.3142857142857143,
+  "share_gt_masks_ape_le_20": 0.2857142857142857
+ },
+ "clean_both": {
+  "strict_ape_arm_median": 26.62556541542496,
+  "strict_ape_gt_masks_median": 24.082296429699326
+ },
+ "all_items": {
+  "strict_ape_ref_median": 31.336326485041816,
+  "strict_ape_arm_median": 30.26554610162819,
+  "strict_ape_gt_masks_median": 26.14885154306598
+ }
+}

@@ -1,0 +1,14 @@
+{
+ "min_thresh": 0.2,
+ "params": {
+  "min_frac": 0.25,
+  "min_px": 500,
+  "iou_same": 0.7,
+  "min_score": 0.2
+ },
+ "n_prompt_frames": 168,
+ "n_equal": 168,
+ "n_split_changed": 23,
+ "max_score_diff": 0.0,
+ "diffs": []
+}

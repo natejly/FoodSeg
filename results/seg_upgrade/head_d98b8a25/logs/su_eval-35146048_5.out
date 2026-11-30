@@ -1,0 +1,146 @@
+stage=run commit=d98b8a253296d096f936e0ecfc1b3ecbe7b34ed4 host=c1106u07n01.mghpcc.ycrc.yale.edu NVIDIA-SMI has failed because it couldn't communicate with the NVIDIA driver. Make sure that the latest NVIDIA driver is installed and running.
+integrate:   0%|          | 0/24 [00:00<?, ?it/s]integrate:   8%|▊         | 2/24 [00:00<00:01, 11.27it/s]integrate:  17%|█▋        | 4/24 [00:00<00:01, 11.50it/s]integrate:  25%|██▌       | 6/24 [00:00<00:01, 11.55it/s]integrate:  33%|███▎      | 8/24 [00:00<00:01, 11.58it/s]integrate:  42%|████▏     | 10/24 [00:00<00:01, 11.58it/s]integrate:  50%|█████     | 12/24 [00:01<00:01, 11.33it/s]integrate:  58%|█████▊    | 14/24 [00:01<00:00, 11.17it/s]integrate:  67%|██████▋   | 16/24 [00:01<00:00, 11.32it/s]integrate:  75%|███████▌  | 18/24 [00:01<00:00, 11.35it/s]integrate:  83%|████████▎ | 20/24 [00:01<00:00, 11.31it/s]integrate:  92%|█████████▏| 22/24 [00:01<00:00, 11.58it/s]integrate: 100%|██████████| 24/24 [00:02<00:00, 11.87it/s]integrate: 100%|██████████| 24/24 [00:02<00:00, 11.53it/s]
+image: 3 food instances (3 named), prompts ['dal', 'sour cream', 'white rice']
+WARNING: no nutrition data for 'white rice' (not in nutrition_local.csv; FDC offline/disabled)
+WARNING: no nutrition data for 'dal' (not in nutrition_local.csv; FDC offline/disabled)
+WARNING: no nutrition data for 'sour cream' (not in nutrition_local.csv; FDC offline/disabled)
+gtrain s002507 g08 ok 61.0s items=3
+integrate:   0%|          | 0/24 [00:00<?, ?it/s]integrate:   8%|▊         | 2/24 [00:00<00:01, 14.23it/s]integrate:  17%|█▋        | 4/24 [00:00<00:01, 15.68it/s]integrate:  25%|██▌       | 6/24 [00:00<00:01, 15.34it/s]integrate:  33%|███▎      | 8/24 [00:00<00:01, 15.31it/s]integrate:  42%|████▏     | 10/24 [00:00<00:00, 15.29it/s]integrate:  50%|█████     | 12/24 [00:00<00:00, 15.15it/s]integrate:  58%|█████▊    | 14/24 [00:00<00:00, 14.73it/s]integrate:  67%|██████▋   | 16/24 [00:01<00:00, 14.75it/s]integrate:  75%|███████▌  | 18/24 [00:01<00:00, 14.69it/s]integrate:  83%|████████▎ | 20/24 [00:01<00:00, 14.94it/s]integrate:  92%|█████████▏| 22/24 [00:01<00:00, 14.16it/s]integrate: 100%|██████████| 24/24 [00:01<00:00, 13.34it/s]integrate: 100%|██████████| 24/24 [00:01<00:00, 14.44it/s]
+image: 12 food instances (12 named), prompts ['costco-salad-sushi-roll-5', 'cucumber-piece', 'salad-chicken-strip', 'toast-with-strawberry-jam']
+[run_meal] warning: dropped 1 item(s) under 50 points: costco-salad-sushi-roll-5 (42)
+WARNING: no nutrition data for 'cucumber-piece' (not in nutrition_local.csv; FDC offline/disabled)
+WARNING: no nutrition data for 'toast-with-strawberry-jam' (not in nutrition_local.csv; FDC offline/disabled)
+WARNING: no nutrition data for 'toast-with-strawberry-jam' (not in nutrition_local.csv; FDC offline/disabled)
+WARNING: no nutrition data for 'costco-salad-sushi-roll-5' (not in nutrition_local.csv; FDC offline/disabled)
+WARNING: no nutrition data for 'cucumber-piece' (not in nutrition_local.csv; FDC offline/disabled)
+gtrain s002172 g08 ok 56.4s items=5
+integrate:   0%|          | 0/24 [00:00<?, ?it/s]integrate:   8%|▊         | 2/24 [00:00<00:01, 12.04it/s]integrate:  17%|█▋        | 4/24 [00:00<00:01, 12.64it/s]integrate:  25%|██▌       | 6/24 [00:00<00:01, 12.63it/s]integrate:  33%|███▎      | 8/24 [00:00<00:01, 13.17it/s]integrate:  42%|████▏     | 10/24 [00:00<00:01, 13.29it/s]integrate:  50%|█████     | 12/24 [00:00<00:00, 13.22it/s]integrate:  58%|█████▊    | 14/24 [00:01<00:00, 13.23it/s]integrate:  67%|██████▋   | 16/24 [00:01<00:00, 13.05it/s]integrate:  75%|███████▌  | 18/24 [00:01<00:00, 12.90it/s]integrate:  83%|████████▎ | 20/24 [00:01<00:00, 13.06it/s]integrate:  92%|█████████▏| 22/24 [00:01<00:00, 13.29it/s]integrate: 100%|██████████| 24/24 [00:01<00:00, 13.48it/s]integrate: 100%|██████████| 24/24 [00:01<00:00, 13.15it/s]
+image: 4 food instances (4 named), prompts ['crispy-pork-rib', 'toast-with-strawberry-jam']
+WARNING: no nutrition data for 'toast-with-strawberry-jam' (not in nutrition_local.csv; FDC offline/disabled)
+WARNING: no nutrition data for 'crispy-pork-rib' (not in nutrition_local.csv; FDC offline/disabled)
+WARNING: no nutrition data for 'crispy-pork-rib' (not in nutrition_local.csv; FDC offline/disabled)
+gtrain s002058 g08 ok 42.5s items=3
+integrate:   0%|          | 0/24 [00:00<?, ?it/s]integrate:   8%|▊         | 2/24 [00:00<00:01, 13.21it/s]integrate:  17%|█▋        | 4/24 [00:00<00:01, 13.57it/s]integrate:  25%|██▌       | 6/24 [00:00<00:01, 14.04it/s]integrate:  33%|███▎      | 8/24 [00:00<00:01, 14.18it/s]integrate:  42%|████▏     | 10/24 [00:00<00:00, 14.26it/s]integrate:  50%|█████     | 12/24 [00:00<00:00, 14.35it/s]integrate:  58%|█████▊    | 14/24 [00:00<00:00, 14.41it/s]integrate:  67%|██████▋   | 16/24 [00:01<00:00, 14.44it/s]integrate:  75%|███████▌  | 18/24 [00:01<00:00, 14.15it/s]integrate:  83%|████████▎ | 20/24 [00:01<00:00, 14.25it/s]integrate:  92%|█████████▏| 22/24 [00:01<00:00, 13.85it/s]integrate: 100%|██████████| 24/24 [00:01<00:00, 13.92it/s]integrate: 100%|██████████| 24/24 [00:01<00:00, 14.08it/s]
+image: 10 food instances (10 named), prompts ['black beans', 'brown rice', 'corn']
+WARNING: no nutrition data for 'corn' (not in nutrition_local.csv; FDC offline/disabled)
+WARNING: no nutrition data for 'black beans' (not in nutrition_local.csv; FDC offline/disabled)
+WARNING: no nutrition data for 'brown rice' (not in nutrition_local.csv; FDC offline/disabled)
+WARNING: no nutrition data for 'brown rice' (not in nutrition_local.csv; FDC offline/disabled)
+v3train s000019 g08 ok 70.9s items=4
+integrate:   0%|          | 0/24 [00:00<?, ?it/s]integrate:   8%|▊         | 2/24 [00:00<00:01, 18.62it/s]integrate:  21%|██        | 5/24 [00:00<00:00, 19.88it/s]integrate:  29%|██▉       | 7/24 [00:00<00:00, 19.85it/s]integrate:  38%|███▊      | 9/24 [00:00<00:00, 19.24it/s]integrate:  50%|█████     | 12/24 [00:00<00:00, 19.61it/s]integrate:  58%|█████▊    | 14/24 [00:00<00:00, 19.59it/s]integrate:  71%|███████   | 17/24 [00:00<00:00, 20.04it/s]integrate:  79%|███████▉  | 19/24 [00:00<00:00, 19.65it/s]integrate:  88%|████████▊ | 21/24 [00:01<00:00, 18.89it/s]integrate:  96%|█████████▌| 23/24 [00:01<00:00, 17.15it/s]integrate: 100%|██████████| 24/24 [00:01<00:00, 18.52it/s]
+image: 10 food instances (10 named), prompts ['cucumber-piece', 'hummus']
+[run_meal] warning: dropped 1 item(s) under 50 points: hummus (23)
+WARNING: no nutrition data for 'hummus' (not in nutrition_local.csv; FDC offline/disabled)
+WARNING: no nutrition data for 'cucumber-piece' (not in nutrition_local.csv; FDC offline/disabled)
+WARNING: no nutrition data for 'cucumber-piece' (not in nutrition_local.csv; FDC offline/disabled)
+WARNING: no nutrition data for 'cucumber-piece' (not in nutrition_local.csv; FDC offline/disabled)
+gtrain s002166 g08 ok 33.1s items=4
+integrate:   0%|          | 0/24 [00:00<?, ?it/s]integrate:   8%|▊         | 2/24 [00:00<00:01, 17.55it/s]integrate:  17%|█▋        | 4/24 [00:00<00:01, 17.13it/s]integrate:  25%|██▌       | 6/24 [00:00<00:01, 16.94it/s]integrate:  33%|███▎      | 8/24 [00:00<00:00, 17.49it/s]integrate:  42%|████▏     | 10/24 [00:00<00:00, 16.92it/s]integrate:  50%|█████     | 12/24 [00:00<00:00, 17.28it/s]integrate:  58%|█████▊    | 14/24 [00:00<00:00, 16.93it/s]integrate:  67%|██████▋   | 16/24 [00:00<00:00, 16.55it/s]integrate:  75%|███████▌  | 18/24 [00:01<00:00, 16.72it/s]integrate:  83%|████████▎ | 20/24 [00:01<00:00, 17.45it/s]integrate:  92%|█████████▏| 22/24 [00:01<00:00, 15.82it/s]integrate: 100%|██████████| 24/24 [00:01<00:00, 14.95it/s]integrate: 100%|██████████| 24/24 [00:01<00:00, 16.32it/s]
+image: 1 food instances (1 named), prompts ['mac and cheese']
+WARNING: no nutrition data for 'mac and cheese' (not in nutrition_local.csv; FDC offline/disabled)
+v3val s000259 g08 ok 18.2s items=1
+integrate:   0%|          | 0/24 [00:00<?, ?it/s]integrate:   8%|▊         | 2/24 [00:00<00:01, 15.29it/s]integrate:  17%|█▋        | 4/24 [00:00<00:01, 15.12it/s]integrate:  25%|██▌       | 6/24 [00:00<00:01, 14.88it/s]integrate:  33%|███▎      | 8/24 [00:00<00:01, 15.34it/s]integrate:  42%|████▏     | 10/24 [00:00<00:00, 15.57it/s]integrate:  50%|█████     | 12/24 [00:00<00:00, 15.91it/s]integrate:  58%|█████▊    | 14/24 [00:00<00:00, 15.96it/s]integrate:  67%|██████▋   | 16/24 [00:01<00:00, 16.03it/s]integrate:  75%|███████▌  | 18/24 [00:01<00:00, 16.49it/s]integrate:  83%|████████▎ | 20/24 [00:01<00:00, 16.57it/s]integrate:  92%|█████████▏| 22/24 [00:01<00:00, 15.53it/s]integrate: 100%|██████████| 24/24 [00:01<00:00, 14.94it/s]integrate: 100%|██████████| 24/24 [00:01<00:00, 15.54it/s]
+image: 14 food instances (14 named), prompts ['chicken curry', 'chicken-leg', 'costco-shrimp-sushi-roll-3', 'mac and cheese']
+WARNING: no nutrition data for 'chicken curry' (not in nutrition_local.csv; FDC offline/disabled)
+WARNING: no nutrition data for 'chicken-leg' (not in nutrition_local.csv; FDC offline/disabled)
+WARNING: no nutrition data for 'costco-shrimp-sushi-roll-3' (not in nutrition_local.csv; FDC offline/disabled)
+WARNING: no nutrition data for 'mac and cheese' (not in nutrition_local.csv; FDC offline/disabled)
+WARNING: no nutrition data for 'costco-shrimp-sushi-roll-3' (not in nutrition_local.csv; FDC offline/disabled)
+v3train s000044 g08 ok 44.8s items=5
+integrate:   0%|          | 0/24 [00:00<?, ?it/s]integrate:   8%|▊         | 2/24 [00:00<00:01, 11.14it/s]integrate:  17%|█▋        | 4/24 [00:00<00:01, 12.44it/s]integrate:  25%|██▌       | 6/24 [00:00<00:01, 11.69it/s]integrate:  33%|███▎      | 8/24 [00:00<00:01, 11.54it/s]integrate:  42%|████▏     | 10/24 [00:00<00:01, 11.89it/s]integrate:  50%|█████     | 12/24 [00:01<00:01, 11.70it/s]integrate:  58%|█████▊    | 14/24 [00:01<00:00, 11.57it/s]integrate:  67%|██████▋   | 16/24 [00:01<00:00, 11.89it/s]integrate:  75%|███████▌  | 18/24 [00:01<00:00, 11.74it/s]integrate:  83%|████████▎ | 20/24 [00:01<00:00, 12.16it/s]integrate:  92%|█████████▏| 22/24 [00:01<00:00, 11.83it/s]integrate: 100%|██████████| 24/24 [00:02<00:00, 11.71it/s]integrate: 100%|██████████| 24/24 [00:02<00:00, 11.77it/s]
+image: 17 food instances (17 named), prompts ['costco-california-sushi-roll-2', 'crispy-pork-rib', 'dal', 'meatloaf', 'rib']
+[run_meal] warning: dropped 1 item(s) under 50 points: dal (4)
+WARNING: no nutrition data for 'dal' (not in nutrition_local.csv; FDC offline/disabled)
+WARNING: no nutrition data for 'costco-california-sushi-roll-2' (not in nutrition_local.csv; FDC offline/disabled)
+WARNING: no nutrition data for 'costco-california-sushi-roll-2' (not in nutrition_local.csv; FDC offline/disabled)
+WARNING: no nutrition data for 'crispy-pork-rib' (not in nutrition_local.csv; FDC offline/disabled)
+WARNING: no nutrition data for 'meatloaf' (not in nutrition_local.csv; FDC offline/disabled)
+WARNING: no nutrition data for 'rib' (not in nutrition_local.csv; FDC offline/disabled)
+WARNING: no nutrition data for 'rib' (not in nutrition_local.csv; FDC offline/disabled)
+WARNING: no nutrition data for 'crispy-pork-rib' (not in nutrition_local.csv; FDC offline/disabled)
+WARNING: no nutrition data for 'crispy-pork-rib' (not in nutrition_local.csv; FDC offline/disabled)
+WARNING: no nutrition data for 'crispy-pork-rib' (not in nutrition_local.csv; FDC offline/disabled)
+gtrain s002480 g08 ok 34.1s items=10
+integrate:   0%|          | 0/24 [00:00<?, ?it/s]integrate:   8%|▊         | 2/24 [00:00<00:01, 12.02it/s]integrate:  17%|█▋        | 4/24 [00:00<00:01, 11.97it/s]integrate:  25%|██▌       | 6/24 [00:00<00:01, 12.31it/s]integrate:  33%|███▎      | 8/24 [00:00<00:01, 12.70it/s]integrate:  42%|████▏     | 10/24 [00:00<00:01, 12.68it/s]integrate:  50%|█████     | 12/24 [00:00<00:00, 12.89it/s]integrate:  58%|█████▊    | 14/24 [00:01<00:00, 12.94it/s]integrate:  67%|██████▋   | 16/24 [00:01<00:00, 12.91it/s]integrate:  75%|███████▌  | 18/24 [00:01<00:00, 13.14it/s]integrate:  83%|████████▎ | 20/24 [00:01<00:00, 13.24it/s]integrate:  92%|█████████▏| 22/24 [00:01<00:00, 13.10it/s]integrate: 100%|██████████| 24/24 [00:01<00:00, 13.12it/s]integrate: 100%|██████████| 24/24 [00:01<00:00, 12.89it/s]
+image: 5 food instances (5 named), prompts ['chicken-wing', 'scrambled eggs', 'white rice']
+WARNING: no nutrition data for 'chicken-wing' (not in nutrition_local.csv; FDC offline/disabled)
+WARNING: no nutrition data for 'white rice' (not in nutrition_local.csv; FDC offline/disabled)
+WARNING: no nutrition data for 'scrambled eggs' (not in nutrition_local.csv; FDC offline/disabled)
+gtrain s002585 g08 ok 43.4s items=3
+integrate:   0%|          | 0/24 [00:00<?, ?it/s]integrate:   8%|▊         | 2/24 [00:00<00:01, 13.36it/s]integrate:  17%|█▋        | 4/24 [00:00<00:01, 12.63it/s]integrate:  25%|██▌       | 6/24 [00:00<00:01, 12.60it/s]integrate:  33%|███▎      | 8/24 [00:00<00:01, 12.70it/s]integrate:  42%|████▏     | 10/24 [00:00<00:01, 12.41it/s]integrate:  50%|█████     | 12/24 [00:00<00:00, 12.43it/s]integrate:  58%|█████▊    | 14/24 [00:01<00:00, 12.25it/s]integrate:  67%|██████▋   | 16/24 [00:01<00:00, 12.16it/s]integrate:  75%|███████▌  | 18/24 [00:01<00:00, 11.90it/s]integrate:  83%|████████▎ | 20/24 [00:01<00:00, 11.88it/s]integrate:  92%|█████████▏| 22/24 [00:01<00:00, 11.93it/s]integrate: 100%|██████████| 24/24 [00:01<00:00, 12.15it/s]integrate: 100%|██████████| 24/24 [00:01<00:00, 12.24it/s]
+image: 15 food instances (15 named), prompts ['brown rice', 'mixed greens']
+[run_meal] warning: dropped 1 item(s) under 50 points: mixed greens (15)
+WARNING: no nutrition data for 'brown rice' (not in nutrition_local.csv; FDC offline/disabled)
+WARNING: no nutrition data for 'mixed greens' (not in nutrition_local.csv; FDC offline/disabled)
+WARNING: no nutrition data for 'mixed greens' (not in nutrition_local.csv; FDC offline/disabled)
+WARNING: no nutrition data for 'mixed greens' (not in nutrition_local.csv; FDC offline/disabled)
+WARNING: no nutrition data for 'mixed greens' (not in nutrition_local.csv; FDC offline/disabled)
+WARNING: no nutrition data for 'mixed greens' (not in nutrition_local.csv; FDC offline/disabled)
+v3val s000247 g08 ok 31.2s items=6
+integrate:   0%|          | 0/24 [00:00<?, ?it/s]integrate:   8%|▊         | 2/24 [00:00<00:01, 12.09it/s]integrate:  17%|█▋        | 4/24 [00:00<00:01, 12.32it/s]integrate:  25%|██▌       | 6/24 [00:00<00:01, 12.67it/s]integrate:  33%|███▎      | 8/24 [00:00<00:01, 13.02it/s]integrate:  42%|████▏     | 10/24 [00:00<00:01, 12.86it/s]integrate:  50%|█████     | 12/24 [00:00<00:00, 12.71it/s]integrate:  58%|█████▊    | 14/24 [00:01<00:00, 12.59it/s]integrate:  67%|██████▋   | 16/24 [00:01<00:00, 12.37it/s]integrate:  75%|███████▌  | 18/24 [00:01<00:00, 12.59it/s]integrate:  83%|████████▎ | 20/24 [00:01<00:00, 12.69it/s]integrate:  92%|█████████▏| 22/24 [00:01<00:00, 12.60it/s]integrate: 100%|██████████| 24/24 [00:01<00:00, 12.69it/s]integrate: 100%|██████████| 24/24 [00:01<00:00, 12.64it/s]
+image: 1 food instances (1 named), prompts ['white rice']
+WARNING: no nutrition data for 'white rice' (not in nutrition_local.csv; FDC offline/disabled)
+v3val s000252 g08 ok 39.9s items=1
+integrate:   0%|          | 0/24 [00:00<?, ?it/s]integrate:   8%|▊         | 2/24 [00:00<00:01, 14.32it/s]integrate:  17%|█▋        | 4/24 [00:00<00:01, 14.93it/s]integrate:  25%|██▌       | 6/24 [00:00<00:01, 15.27it/s]integrate:  33%|███▎      | 8/24 [00:00<00:01, 14.99it/s]integrate:  42%|████▏     | 10/24 [00:00<00:00, 14.88it/s]integrate:  50%|█████     | 12/24 [00:00<00:00, 14.98it/s]integrate:  58%|█████▊    | 14/24 [00:00<00:00, 15.12it/s]integrate:  67%|██████▋   | 16/24 [00:01<00:00, 14.97it/s]integrate:  75%|███████▌  | 18/24 [00:01<00:00, 14.80it/s]integrate:  83%|████████▎ | 20/24 [00:01<00:00, 14.62it/s]integrate:  92%|█████████▏| 22/24 [00:01<00:00, 14.31it/s]integrate: 100%|██████████| 24/24 [00:01<00:00, 14.15it/s]integrate: 100%|██████████| 24/24 [00:01<00:00, 14.64it/s]
+image: 4 food instances (3 named), prompts ['toast-with-strawberry-jam', 'veal-kebab-piece']
+WARNING: no nutrition data for 'toast-with-strawberry-jam' (not in nutrition_local.csv; FDC offline/disabled)
+WARNING: no nutrition data for 'veal-kebab-piece' (not in nutrition_local.csv; FDC offline/disabled)
+WARNING: no nutrition data for 'veal-kebab-piece' (not in nutrition_local.csv; FDC offline/disabled)
+WARNING: no nutrition data for 'food' (not in nutrition_local.csv; FDC offline/disabled)
+gtrain s002401 g08 ok 24.6s items=4
+integrate:   0%|          | 0/24 [00:00<?, ?it/s]integrate:   8%|▊         | 2/24 [00:00<00:01, 14.23it/s]integrate:  17%|█▋        | 4/24 [00:00<00:01, 14.09it/s]integrate:  25%|██▌       | 6/24 [00:00<00:01, 14.19it/s]integrate:  33%|███▎      | 8/24 [00:00<00:01, 14.25it/s]integrate:  42%|████▏     | 10/24 [00:00<00:00, 14.48it/s]integrate:  50%|█████     | 12/24 [00:00<00:00, 14.70it/s]integrate:  58%|█████▊    | 14/24 [00:00<00:00, 14.51it/s]integrate:  67%|██████▋   | 16/24 [00:01<00:00, 14.17it/s]integrate:  75%|███████▌  | 18/24 [00:01<00:00, 14.31it/s]integrate:  83%|████████▎ | 20/24 [00:01<00:00, 14.45it/s]integrate:  92%|█████████▏| 22/24 [00:01<00:00, 14.11it/s]integrate: 100%|██████████| 24/24 [00:01<00:00, 13.86it/s]integrate: 100%|██████████| 24/24 [00:01<00:00, 14.20it/s]
+image: 2 food instances (2 named), prompts ['toast-with-strawberry-jam']
+WARNING: no nutrition data for 'toast-with-strawberry-jam' (not in nutrition_local.csv; FDC offline/disabled)
+WARNING: no nutrition data for 'toast-with-strawberry-jam' (not in nutrition_local.csv; FDC offline/disabled)
+v3train s000041 g08 ok 56.2s items=2
+integrate:   0%|          | 0/24 [00:00<?, ?it/s]integrate:   8%|▊         | 2/24 [00:00<00:01, 12.25it/s]integrate:  17%|█▋        | 4/24 [00:00<00:01, 12.08it/s]integrate:  25%|██▌       | 6/24 [00:00<00:01, 11.99it/s]integrate:  33%|███▎      | 8/24 [00:00<00:01, 11.85it/s]integrate:  42%|████▏     | 10/24 [00:00<00:01, 12.10it/s]integrate:  50%|█████     | 12/24 [00:00<00:00, 12.05it/s]integrate:  58%|█████▊    | 14/24 [00:01<00:00, 12.12it/s]integrate:  67%|██████▋   | 16/24 [00:01<00:00, 12.12it/s]integrate:  75%|███████▌  | 18/24 [00:01<00:00, 11.90it/s]integrate:  83%|████████▎ | 20/24 [00:01<00:00, 11.82it/s]integrate:  92%|█████████▏| 22/24 [00:01<00:00, 12.26it/s]integrate: 100%|██████████| 24/24 [00:01<00:00, 12.62it/s]integrate: 100%|██████████| 24/24 [00:01<00:00, 12.19it/s]
+image: 2 food instances (2 named), prompts ['granola', 'yogurt']
+WARNING: no nutrition data for 'yogurt' (not in nutrition_local.csv; FDC offline/disabled)
+WARNING: no nutrition data for 'granola' (not in nutrition_local.csv; FDC offline/disabled)
+gtrain s002092 g08 ok 53.3s items=2
+integrate:   0%|          | 0/24 [00:00<?, ?it/s]integrate:   8%|▊         | 2/24 [00:00<00:01, 14.05it/s]integrate:  17%|█▋        | 4/24 [00:00<00:01, 13.31it/s]integrate:  25%|██▌       | 6/24 [00:00<00:01, 13.39it/s]integrate:  33%|███▎      | 8/24 [00:00<00:01, 13.18it/s]integrate:  42%|████▏     | 10/24 [00:00<00:01, 13.24it/s]integrate:  50%|█████     | 12/24 [00:00<00:00, 13.58it/s]integrate:  58%|█████▊    | 14/24 [00:01<00:00, 13.32it/s]integrate:  67%|██████▋   | 16/24 [00:01<00:00, 13.64it/s]integrate:  75%|███████▌  | 18/24 [00:01<00:00, 13.29it/s]integrate:  83%|████████▎ | 20/24 [00:01<00:00, 13.10it/s]integrate:  92%|█████████▏| 22/24 [00:01<00:00, 13.30it/s]integrate: 100%|██████████| 24/24 [00:01<00:00, 13.39it/s]integrate: 100%|██████████| 24/24 [00:01<00:00, 13.37it/s]
+image: 8 food instances (8 named), prompts ['chicken-wing', 'dal', 'oatmeal', 'ramen']
+WARNING: no nutrition data for 'ramen' (not in nutrition_local.csv; FDC offline/disabled)
+WARNING: no nutrition data for 'oatmeal' (not in nutrition_local.csv; FDC offline/disabled)
+WARNING: no nutrition data for 'dal' (not in nutrition_local.csv; FDC offline/disabled)
+WARNING: no nutrition data for 'chicken-wing' (not in nutrition_local.csv; FDC offline/disabled)
+gtrain s002554 g08 ok 33.5s items=4
+integrate:   0%|          | 0/24 [00:00<?, ?it/s]integrate:   8%|▊         | 2/24 [00:00<00:01, 16.67it/s]integrate:  17%|█▋        | 4/24 [00:00<00:01, 16.23it/s]integrate:  25%|██▌       | 6/24 [00:00<00:01, 16.49it/s]integrate:  33%|███▎      | 8/24 [00:00<00:00, 16.28it/s]integrate:  42%|████▏     | 10/24 [00:00<00:00, 16.62it/s]integrate:  50%|█████     | 12/24 [00:00<00:00, 16.79it/s]integrate:  58%|█████▊    | 14/24 [00:00<00:00, 17.25it/s]integrate:  67%|██████▋   | 16/24 [00:00<00:00, 17.38it/s]integrate:  75%|███████▌  | 18/24 [00:01<00:00, 17.79it/s]integrate:  83%|████████▎ | 20/24 [00:01<00:00, 17.50it/s]integrate:  92%|█████████▏| 22/24 [00:01<00:00, 15.83it/s]integrate: 100%|██████████| 24/24 [00:01<00:00, 15.28it/s]integrate: 100%|██████████| 24/24 [00:01<00:00, 16.38it/s]
+image: 10 food instances (9 named), prompts ['costco-california-sushi-roll-4', 'costco-salad-sushi-roll-4', 'toast-with-strawberry-jam']
+[run_meal] warning: dropped 1 item(s) under 50 points: food (0)
+WARNING: no nutrition data for 'toast-with-strawberry-jam' (not in nutrition_local.csv; FDC offline/disabled)
+WARNING: no nutrition data for 'toast-with-strawberry-jam' (not in nutrition_local.csv; FDC offline/disabled)
+WARNING: no nutrition data for 'costco-california-sushi-roll-4' (not in nutrition_local.csv; FDC offline/disabled)
+WARNING: no nutrition data for 'costco-salad-sushi-roll-4' (not in nutrition_local.csv; FDC offline/disabled)
+WARNING: no nutrition data for 'toast-with-strawberry-jam' (not in nutrition_local.csv; FDC offline/disabled)
+v3train s000094 g08 ok 40.7s items=5
+integrate:   0%|          | 0/24 [00:00<?, ?it/s]integrate:   8%|▊         | 2/24 [00:00<00:01, 11.83it/s]integrate:  17%|█▋        | 4/24 [00:00<00:01, 12.61it/s]integrate:  25%|██▌       | 6/24 [00:00<00:01, 12.90it/s]integrate:  33%|███▎      | 8/24 [00:00<00:01, 12.77it/s]integrate:  42%|████▏     | 10/24 [00:00<00:01, 12.80it/s]integrate:  50%|█████     | 12/24 [00:00<00:00, 12.84it/s]integrate:  58%|█████▊    | 14/24 [00:01<00:00, 12.84it/s]integrate:  67%|██████▋   | 16/24 [00:01<00:00, 12.81it/s]integrate:  75%|███████▌  | 18/24 [00:01<00:00, 12.65it/s]integrate:  83%|████████▎ | 20/24 [00:01<00:00, 12.84it/s]integrate:  92%|█████████▏| 22/24 [00:01<00:00, 13.04it/s]integrate: 100%|██████████| 24/24 [00:01<00:00, 13.25it/s]integrate: 100%|██████████| 24/24 [00:01<00:00, 12.90it/s]
+image: 10 food instances (10 named), prompts ['lettuce', 'white rice']
+[run_meal] warning: dropped 1 item(s) under 50 points: lettuce (11)
+WARNING: no nutrition data for 'white rice' (not in nutrition_local.csv; FDC offline/disabled)
+WARNING: no nutrition data for 'lettuce' (not in nutrition_local.csv; FDC offline/disabled)
+WARNING: no nutrition data for 'lettuce' (not in nutrition_local.csv; FDC offline/disabled)
+WARNING: no nutrition data for 'lettuce' (not in nutrition_local.csv; FDC offline/disabled)
+WARNING: no nutrition data for 'lettuce' (not in nutrition_local.csv; FDC offline/disabled)
+WARNING: no nutrition data for 'lettuce' (not in nutrition_local.csv; FDC offline/disabled)
+WARNING: no nutrition data for 'lettuce' (not in nutrition_local.csv; FDC offline/disabled)
+WARNING: no nutrition data for 'lettuce' (not in nutrition_local.csv; FDC offline/disabled)
+v3train s000178 g08 ok 42.3s items=8
+integrate:   0%|          | 0/24 [00:00<?, ?it/s]integrate:   8%|▊         | 2/24 [00:00<00:01, 12.06it/s]integrate:  17%|█▋        | 4/24 [00:00<00:01, 12.53it/s]integrate:  25%|██▌       | 6/24 [00:00<00:01, 12.51it/s]integrate:  33%|███▎      | 8/24 [00:00<00:01, 12.18it/s]integrate:  42%|████▏     | 10/24 [00:00<00:01, 12.48it/s]integrate:  50%|█████     | 12/24 [00:00<00:00, 12.11it/s]integrate:  58%|█████▊    | 14/24 [00:01<00:00, 12.15it/s]integrate:  67%|██████▋   | 16/24 [00:01<00:00, 12.40it/s]integrate:  75%|███████▌  | 18/24 [00:01<00:00, 12.62it/s]integrate:  83%|████████▎ | 20/24 [00:01<00:00, 12.63it/s]integrate:  92%|█████████▏| 22/24 [00:01<00:00, 12.95it/s]integrate: 100%|██████████| 24/24 [00:01<00:00, 13.15it/s]integrate: 100%|██████████| 24/24 [00:01<00:00, 12.63it/s]
+image: 1 food instances (1 named), prompts ['congee']
+WARNING: no nutrition data for 'congee' (not in nutrition_local.csv; FDC offline/disabled)
+gtrain s002117 g08 ok 60.1s items=1
+integrate:   0%|          | 0/24 [00:00<?, ?it/s]integrate:   8%|▊         | 2/24 [00:00<00:01, 13.58it/s]integrate:  17%|█▋        | 4/24 [00:00<00:01, 12.89it/s]integrate:  25%|██▌       | 6/24 [00:00<00:01, 12.90it/s]integrate:  33%|███▎      | 8/24 [00:00<00:01, 13.01it/s]integrate:  42%|████▏     | 10/24 [00:00<00:01, 12.90it/s]integrate:  50%|█████     | 12/24 [00:00<00:00, 12.72it/s]integrate:  58%|█████▊    | 14/24 [00:01<00:00, 12.84it/s]integrate:  67%|██████▋   | 16/24 [00:01<00:00, 12.71it/s]integrate:  75%|███████▌  | 18/24 [00:01<00:00, 12.77it/s]integrate:  83%|████████▎ | 20/24 [00:01<00:00, 12.67it/s]integrate:  92%|█████████▏| 22/24 [00:01<00:00, 12.76it/s]integrate: 100%|██████████| 24/24 [00:01<00:00, 12.85it/s]integrate: 100%|██████████| 24/24 [00:01<00:00, 12.83it/s]
+image: 4 food instances (4 named), prompts ['green curry', 'white rice']
+WARNING: no nutrition data for 'white rice' (not in nutrition_local.csv; FDC offline/disabled)
+WARNING: no nutrition data for 'green curry' (not in nutrition_local.csv; FDC offline/disabled)
+v3val s000253 g08 ok 45.3s items=2
+integrate:   0%|          | 0/24 [00:00<?, ?it/s]integrate:   4%|▍         | 1/24 [00:00<00:02,  8.59it/s]integrate:   8%|▊         | 2/24 [00:00<00:02,  8.72it/s]integrate:  12%|█▎        | 3/24 [00:00<00:02,  8.99it/s]integrate:  21%|██        | 5/24 [00:00<00:02,  9.29it/s]integrate:  29%|██▉       | 7/24 [00:00<00:01,  9.35it/s]integrate:  38%|███▊      | 9/24 [00:00<00:01,  9.64it/s]integrate:  46%|████▌     | 11/24 [00:01<00:01,  9.69it/s]integrate:  54%|█████▍    | 13/24 [00:01<00:01,  9.81it/s]integrate:  58%|█████▊    | 14/24 [00:01<00:01,  9.71it/s]integrate:  67%|██████▋   | 16/24 [00:01<00:00,  9.81it/s]integrate:  75%|███████▌  | 18/24 [00:01<00:00,  9.89it/s]integrate:  83%|████████▎ | 20/24 [00:02<00:00,  9.89it/s]integrate:  92%|█████████▏| 22/24 [00:02<00:00, 10.18it/s]integrate: 100%|██████████| 24/24 [00:02<00:00, 10.26it/s]integrate: 100%|██████████| 24/24 [00:02<00:00,  9.82it/s]
+image: 1 food instances (1 named), prompts ['white rice']
+WARNING: no nutrition data for 'white rice' (not in nutrition_local.csv; FDC offline/disabled)
+v3val s000261 g08 ok 28.9s items=1
+integrate:   0%|          | 0/24 [00:00<?, ?it/s]integrate:   8%|▊         | 2/24 [00:00<00:01, 12.60it/s]integrate:  17%|█▋        | 4/24 [00:00<00:01, 13.20it/s]integrate:  25%|██▌       | 6/24 [00:00<00:01, 12.76it/s]integrate:  33%|███▎      | 8/24 [00:00<00:01, 13.03it/s]integrate:  42%|████▏     | 10/24 [00:00<00:01, 13.21it/s]integrate:  50%|█████     | 12/24 [00:00<00:00, 13.22it/s]integrate:  58%|█████▊    | 14/24 [00:01<00:00, 13.41it/s]integrate:  67%|██████▋   | 16/24 [00:01<00:00, 12.79it/s]integrate:  75%|███████▌  | 18/24 [00:01<00:00, 12.79it/s]integrate:  83%|████████▎ | 20/24 [00:01<00:00, 12.85it/s]integrate:  92%|█████████▏| 22/24 [00:01<00:00, 12.98it/s]integrate: 100%|██████████| 24/24 [00:01<00:00, 13.16it/s]integrate: 100%|██████████| 24/24 [00:01<00:00, 13.04it/s]
+image: 2 food instances (2 named), prompts ['black beans', 'white rice']
+WARNING: no nutrition data for 'black beans' (not in nutrition_local.csv; FDC offline/disabled)
+WARNING: no nutrition data for 'white rice' (not in nutrition_local.csv; FDC offline/disabled)
+gval s002132 g08 ok 48.5s items=2

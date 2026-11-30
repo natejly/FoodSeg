@@ -1,0 +1,287 @@
+{
+ "ref": "C1",
+ "arm": "g10",
+ "scenes": 174,
+ "n_gt": 552,
+ "paired_items": 552,
+ "bootstrap": {
+  "seed": 0,
+  "n_boot": 10000
+ },
+ "git_commit": "06ff822406489c2107427f54a765a83381f492c6",
+ "own_item_rate": {
+  "C1": 0.8822463768115942,
+  "g10": 0.9456521739130435
+ },
+ "own_item_rate_diff": [
+  0.06340579710144928,
+  0.0365848084897668,
+  0.09187279151943463
+ ],
+ "strict_median": {
+  "C1": [
+   31.336326485041816,
+   27.285238320696276,
+   36.05649389468083
+  ],
+  "g10": [
+   29.780870354373302,
+   25.709502088567525,
+   33.06541483844483
+  ]
+ },
+ "paired_median_diff": [
+  -1.5554561306685137,
+  -4.327934942955878,
+  -0.09491461469637281
+ ],
+ "mean_capped_diff": [
+  -2.1500152832502164,
+  -3.458356281007402,
+  -0.924191826368587
+ ],
+ "extra_items_per_scene": {
+  "C1": 1.1091954022988506,
+  "g10": 1.0632183908045978,
+  "diff": [
+   -0.04597701149425287,
+   -0.12083333333333321,
+   0.028735632183908046
+  ]
+ },
+ "extra_items_no_owner_per_scene": {
+  "C1": 1.0862068965517242,
+  "g10": 1.0402298850574712
+ },
+ "dish_total_median": {
+  "C1": 16.393064452940244,
+  "g10": 15.782954490332424,
+  "diff": -0.6101099626078206
+ },
+ "dish_total_median_ci": {
+  "C1": [
+   16.393064452940244,
+   14.19765166487097,
+   18.72465376414698
+  ],
+  "g10": [
+   15.782954490332424,
+   13.904908335249422,
+   18.413574681582716
+  ]
+ },
+ "sets": [
+  "gtrain",
+  "gval",
+  "v3train",
+  "v3val"
+ ],
+ "meta": {
+  "C1": {
+   "git_commit": "06ff822406489c2107427f54a765a83381f492c6",
+   "numerics": {
+    "autocast": "fp16 (Sam3ImageBackend.set_image/detect)",
+    "backbone": "half",
+    "matmul_precision": "high",
+    "tf32_after_sam3_import": {
+     "cudnn": true,
+     "matmul": true
+    },
+    "tf32_cudnn": true,
+    "tf32_matmul": true,
+    "torch": "2.14.1+cu130"
+   },
+   "weights_sha256": "9999e2341ceef5e136daa386eecb55cb414446a00ac2b55eb2dfd2f7c3cf8c9e",
+   "pipeline_version": "01c6fe889101d20cb0177086a9e8d147f56a3c5715079993355b892d1c401a99",
+   "mask_source": "sam3",
+   "replay_commit": "d98b8a253296d096f936e0ecfc1b3ecbe7b34ed4",
+   "combine_commit": null,
+   "adapter_sha256": null,
+   "arm": "stock",
+   "generic_prompt": "single food item"
+  },
+  "g10": {
+   "git_commit": "06ff822406489c2107427f54a765a83381f492c6",
+   "numerics": {
+    "autocast": "fp16 (Sam3ImageBackend.set_image/detect)",
+    "backbone": "half",
+    "matmul_precision": "high",
+    "tf32_after_sam3_import": {
+     "cudnn": true,
+     "matmul": true
+    },
+    "tf32_cudnn": true,
+    "tf32_matmul": true,
+    "torch": "2.14.1+cu130"
+   },
+   "weights_sha256": "9999e2341ceef5e136daa386eecb55cb414446a00ac2b55eb2dfd2f7c3cf8c9e",
+   "pipeline_version": "01c6fe889101d20cb0177086a9e8d147f56a3c5715079993355b892d1c401a99",
+   "mask_source": "sam3_lora",
+   "replay_commit": "d98b8a253296d096f936e0ecfc1b3ecbe7b34ed4",
+   "combine_commit": "d98b8a253296d096f936e0ecfc1b3ecbe7b34ed4",
+   "adapter_sha256": "aa54f267c0482b5acae3deb5fc7a08d90ae7de9751e518be288981ccca5abb3f",
+   "arm": "split",
+   "generic_prompt": "single food item"
+  }
+ },
+ "merged_share_pct": {
+  "C1": 10.144927536231885,
+  "g10": 3.9855072463768115
+ },
+ "missed_pct": {
+  "C1": 6.884057971014493,
+  "g10": 3.4420289855072466
+ },
+ "score": {
+  "bootstrap": {
+   "seed": 0,
+   "n_boot": 10000
+  },
+  "expected_scenes": 174,
+  "C1": {
+   "meta": {
+    "git_commit": "06ff822406489c2107427f54a765a83381f492c6",
+    "numerics": {
+     "autocast": "fp16 (Sam3ImageBackend.set_image/detect)",
+     "backbone": "half",
+     "matmul_precision": "high",
+     "tf32_after_sam3_import": {
+      "cudnn": true,
+      "matmul": true
+     },
+     "tf32_cudnn": true,
+     "tf32_matmul": true,
+     "torch": "2.14.1+cu130"
+    },
+    "weights_sha256": "9999e2341ceef5e136daa386eecb55cb414446a00ac2b55eb2dfd2f7c3cf8c9e",
+    "pipeline_version": "01c6fe889101d20cb0177086a9e8d147f56a3c5715079993355b892d1c401a99",
+    "mask_source": "sam3",
+    "replay_commit": "d98b8a253296d096f936e0ecfc1b3ecbe7b34ed4",
+    "combine_commit": null,
+    "adapter_sha256": null,
+    "arm": "stock",
+    "generic_prompt": "single food item"
+   },
+   "scenes": 174,
+   "n_gt": 552,
+   "n_gt_scored": 552,
+   "errors": 0,
+   "missed_pct": 6.884057971014493,
+   "merged_share_pct": 10.144927536231885,
+   "own_item_rate": 0.8822463768115942,
+   "extra_items_per_scene": 1.1091954022988506,
+   "extra_items_no_owner_per_scene": 1.0862068965517242,
+   "dish_total_median_ape": [
+    16.393064452940244,
+    14.19765166487097,
+    18.72465376414698
+   ],
+   "strict": [
+    31.336326485041816,
+    27.285238320696276,
+    36.05649389468083
+   ],
+   "strict_pred": [
+    28.390993911792613,
+    24.85891986204436,
+    31.66921873413745
+   ],
+   "prop": [
+    26.7009506355363,
+    23.612139864483694,
+    30.92495502305838
+   ],
+   "group": [
+    27.149987388914433,
+    24.040647635741436,
+    30.930485498887318
+   ]
+  },
+  "g10": {
+   "meta": {
+    "git_commit": "06ff822406489c2107427f54a765a83381f492c6",
+    "numerics": {
+     "autocast": "fp16 (Sam3ImageBackend.set_image/detect)",
+     "backbone": "half",
+     "matmul_precision": "high",
+     "tf32_after_sam3_import": {
+      "cudnn": true,
+      "matmul": true
+     },
+     "tf32_cudnn": true,
+     "tf32_matmul": true,
+     "torch": "2.14.1+cu130"
+    },
+    "weights_sha256": "9999e2341ceef5e136daa386eecb55cb414446a00ac2b55eb2dfd2f7c3cf8c9e",
+    "pipeline_version": "01c6fe889101d20cb0177086a9e8d147f56a3c5715079993355b892d1c401a99",
+    "mask_source": "sam3_lora",
+    "replay_commit": "d98b8a253296d096f936e0ecfc1b3ecbe7b34ed4",
+    "combine_commit": "d98b8a253296d096f936e0ecfc1b3ecbe7b34ed4",
+    "adapter_sha256": "aa54f267c0482b5acae3deb5fc7a08d90ae7de9751e518be288981ccca5abb3f",
+    "arm": "split",
+    "generic_prompt": "single food item"
+   },
+   "scenes": 174,
+   "n_gt": 552,
+   "n_gt_scored": 552,
+   "errors": 0,
+   "missed_pct": 3.4420289855072466,
+   "merged_share_pct": 3.9855072463768115,
+   "own_item_rate": 0.9456521739130435,
+   "extra_items_per_scene": 1.0632183908045978,
+   "extra_items_no_owner_per_scene": 1.0402298850574712,
+   "dish_total_median_ape": [
+    15.782954490332424,
+    13.904908335249422,
+    18.413574681582716
+   ],
+   "strict": [
+    29.780870354373302,
+    25.709502088567525,
+    33.06541483844483
+   ],
+   "strict_pred": [
+    27.890890161232385,
+    24.866820343895547,
+    31.354116633475137
+   ],
+   "prop": [
+    28.809670388480978,
+    25.37495406813417,
+    32.00394771752384
+   ],
+   "group": [
+    28.271572210966944,
+    25.175606402571805,
+    31.866013348393906
+   ]
+  },
+  "paired_strict_g10_minus_C1": [
+   -1.5554561306685137,
+   -4.327934942955878,
+   -0.09491461469637281
+  ],
+  "paired_group_g10_minus_C1": [
+   1.5500989748633103,
+   -0.9056285134260433,
+   4.353262312929996
+  ],
+  "paired_mean_capped_g10_minus_C1": [
+   -2.1500152832502164,
+   -3.458356281007402,
+   -0.924191826368587
+  ],
+  "paired_own_item_rate_g10_minus_C1": [
+   0.06340579710144928,
+   0.0365848084897668,
+   0.09187279151943463
+  ],
+  "paired_extra_items_g10_minus_C1": [
+   -0.04597701149425287,
+   -0.12083333333333321,
+   0.028735632183908046
+  ],
+  "paired_items": 552,
+  "merged_share_delta_pp": -6.159420289855073
+ }
+}

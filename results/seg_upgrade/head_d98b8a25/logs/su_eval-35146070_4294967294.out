@@ -1,0 +1,136 @@
+stage=compare commit=d98b8a253296d096f936e0ecfc1b3ecbe7b34ed4 host=c1102u05n02.mghpcc.ycrc.yale.edu NVIDIA-SMI has failed because it couldn't communicate with the NVIDIA driver. Make sure that the latest NVIDIA driver is installed and running.
+{
+ "ref": "C1",
+ "arm": "g06",
+ "scenes": 174,
+ "n_gt": 552,
+ "paired_items": 552,
+ "bootstrap": {
+  "seed": 0,
+  "n_boot": 10000
+ },
+ "git_commit": "06ff822406489c2107427f54a765a83381f492c6",
+ "own_item_rate": {
+  "C1": 0.8822463768115942,
+  "g06": 0.9438405797101449
+ },
+ "own_item_rate_diff": [
+  0.06159420289855073,
+  0.034358047016274866,
+  0.09029225497839244
+ ],
+ "strict_median": {
+  "C1": [
+   31.336326485041816,
+   27.285238320696276,
+   36.05649389468083
+  ],
+  "g06": [
+   29.56905237152499,
+   25.65258883016113,
+   34.44394251024532
+  ]
+ },
+ "paired_median_diff": [
+  -1.7672741135168266,
+  -4.40895715462972,
+  0.03566987398046445
+ ],
+ "mean_capped_diff": [
+  -1.8619115721237667,
+  -3.2991454850692215,
+  -0.43558339819566877
+ ],
+ "extra_items_per_scene": {
+  "C1": 1.1091954022988506,
+  "g06": 1.0344827586206897,
+  "diff": [
+   -0.07471264367816093,
+   -0.20114942528735633,
+   0.034482758620689655
+  ]
+ },
+ "extra_items_no_owner_per_scene": {
+  "C1": 1.0862068965517242,
+  "g06": 1.0114942528735633
+ },
+ "dish_total_median": {
+  "C1": 16.393064452940244,
+  "g06": 15.65658112111127,
+  "diff": -0.7364833318289747
+ },
+ "dish_total_median_ci": {
+  "C1": [
+   16.393064452940244,
+   14.19765166487097,
+   18.72465376414698
+  ],
+  "g06": [
+   15.65658112111127,
+   13.534991878308656,
+   18.278406892215763
+  ]
+ },
+ "sets": [
+  "gtrain",
+  "gval",
+  "v3train",
+  "v3val"
+ ],
+ "meta": {
+  "C1": {
+   "git_commit": "06ff822406489c2107427f54a765a83381f492c6",
+   "numerics": {
+    "autocast": "fp16 (Sam3ImageBackend.set_image/detect)",
+    "backbone": "half",
+    "matmul_precision": "high",
+    "tf32_after_sam3_import": {
+     "cudnn": true,
+     "matmul": true
+    },
+    "tf32_cudnn": true,
+    "tf32_matmul": true,
+    "torch": "2.14.1+cu130"
+   },
+   "weights_sha256": "9999e2341ceef5e136daa386eecb55cb414446a00ac2b55eb2dfd2f7c3cf8c9e",
+   "pipeline_version": "01c6fe889101d20cb0177086a9e8d147f56a3c5715079993355b892d1c401a99",
+   "mask_source": "sam3",
+   "replay_commit": "d98b8a253296d096f936e0ecfc1b3ecbe7b34ed4",
+   "combine_commit": null,
+   "adapter_sha256": null,
+   "arm": "stock",
+   "generic_prompt": "single food item"
+  },
+  "g06": {
+   "git_commit": "06ff822406489c2107427f54a765a83381f492c6",
+   "numerics": {
+    "autocast": "fp16 (Sam3ImageBackend.set_image/detect)",
+    "backbone": "half",
+    "matmul_precision": "high",
+    "tf32_after_sam3_import": {
+     "cudnn": true,
+     "matmul": true
+    },
+    "tf32_cudnn": true,
+    "tf32_matmul": true,
+    "torch": "2.14.1+cu130"
+   },
+   "weights_sha256": "9999e2341ceef5e136daa386eecb55cb414446a00ac2b55eb2dfd2f7c3cf8c9e",
+   "pipeline_version": "01c6fe889101d20cb0177086a9e8d147f56a3c5715079993355b892d1c401a99",
+   "mask_source": "sam3_lora",
+   "replay_commit": "d98b8a253296d096f936e0ecfc1b3ecbe7b34ed4",
+   "combine_commit": "d98b8a253296d096f936e0ecfc1b3ecbe7b34ed4",
+   "adapter_sha256": "aa54f267c0482b5acae3deb5fc7a08d90ae7de9751e518be288981ccca5abb3f",
+   "arm": "split",
+   "generic_prompt": "single food item"
+  }
+ },
+ "merged_share_pct": {
+  "C1": 10.144927536231885,
+  "g06": 4.166666666666667
+ },
+ "missed_pct": {
+  "C1": 6.884057971014493,
+  "g06": 3.6231884057971016
+ }
+}
