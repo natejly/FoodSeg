@@ -1,0 +1,17 @@
+{
+ "rule": "R1",
+ "adopt_learned_correction": true,
+ "a_item_d_med": [
+  -0.0406725274940698,
+  -0.0698723298446996,
+  -0.013955875219273
+ ],
+ "a_pass": true,
+ "item_med_ape_c1": 0.2944455671545491,
+ "item_med_ape_learned": 0.2537730396604793,
+ "n_items": 943,
+ "b_dish_total_d_med": -0.030128875129518395,
+ "b_pass": true,
+ "dish_med_ape_c1": 0.1899679667071039,
+ "dish_med_ape_learned_item_sum": 0.1598390915775855
+}

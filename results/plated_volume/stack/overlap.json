@@ -1,0 +1,30 @@
+{
+ "n_pool_scenes": 820,
+ "n_pool_assets": 83,
+ "gt_json_missing": 0,
+ "pool_seeds": [
+  0,
+  2
+ ],
+ "pool_index_min_max": [
+  0,
+  2599
+ ],
+ "overlap_with_v7_novel_meshes": [],
+ "overlap_with_test_pool_meshes(v5/v6)": [],
+ "v7_novel_mesh_ids": [
+  "36",
+  "37",
+  "52",
+  "66",
+  "82",
+  "83",
+  "84",
+  "85"
+ ],
+ "overlap_indices_v7": [],
+ "overlap_indices_v6": [],
+ "overlap_indices_v5": [],
+ "v7_seed_in_pool_seeds": false,
+ "clean": true
+}
