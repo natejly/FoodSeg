@@ -1,0 +1,272 @@
+[
+ {
+  "scene": "gtrain_s002509",
+  "gt": "lettuce",
+  "status": "missed",
+  "id": "a00"
+ },
+ {
+  "scene": "gval_s002132",
+  "gt": "white rice",
+  "status": "hit",
+  "id": "a01"
+ },
+ {
+  "scene": "gtrain_s002242",
+  "gt": "congee",
+  "status": "missed",
+  "id": "a02"
+ },
+ {
+  "scene": "gtrain_s002509",
+  "gt": "white rice",
+  "status": "hit",
+  "id": "a03"
+ },
+ {
+  "scene": "gtrain_s002262",
+  "gt": "salsa",
+  "status": "missed",
+  "id": "a04"
+ },
+ {
+  "scene": "v3train_s000211",
+  "gt": "cucumber-piece",
+  "status": "hit",
+  "id": "a05"
+ },
+ {
+  "scene": "gtrain_s002502",
+  "gt": "corn",
+  "status": "missed",
+  "id": "a06"
+ },
+ {
+  "scene": "gtrain_s002027",
+  "gt": "nature-valley-granola-bar",
+  "status": "missed",
+  "id": "a07"
+ },
+ {
+  "scene": "v3val_s000256",
+  "gt": "black beans",
+  "status": "hit",
+  "id": "a08"
+ },
+ {
+  "scene": "gtrain_s002455",
+  "gt": "toast-with-strawberry-jam",
+  "status": "missed",
+  "id": "a09"
+ },
+ {
+  "scene": "gtrain_s002182",
+  "gt": "toast-with-strawberry-jam",
+  "status": "missed",
+  "id": "a10"
+ },
+ {
+  "scene": "gtrain_s002575",
+  "gt": "refried beans",
+  "status": "missed",
+  "id": "a11"
+ },
+ {
+  "scene": "v3val_s000265",
+  "gt": "meatloaf",
+  "status": "missed",
+  "id": "a12"
+ },
+ {
+  "scene": "gtrain_s002439",
+  "gt": "congee",
+  "status": "missed",
+  "id": "a13"
+ },
+ {
+  "scene": "v3val_s000244",
+  "gt": "cucumber-piece",
+  "status": "hit",
+  "id": "a14"
+ },
+ {
+  "scene": "gtrain_s002092",
+  "gt": "yogurt",
+  "status": "missed",
+  "id": "a15"
+ },
+ {
+  "scene": "gtrain_s002005",
+  "gt": "baked beans",
+  "status": "missed",
+  "id": "a16"
+ },
+ {
+  "scene": "gtrain_s002370",
+  "gt": "costco-california-sushi-roll-3",
+  "status": "hit",
+  "id": "a17"
+ },
+ {
+  "scene": "v3train_s000143",
+  "gt": "costco-salad-sushi-roll-3",
+  "status": "missed",
+  "id": "a18"
+ },
+ {
+  "scene": "gtrain_s002027",
+  "gt": "couscous",
+  "status": "missed",
+  "id": "a19"
+ },
+ {
+  "scene": "gtrain_s002010",
+  "gt": "salad-chicken-strip",
+  "status": "missed",
+  "id": "a20"
+ },
+ {
+  "scene": "gtrain_s002582",
+  "gt": "roasted eggplant",
+  "status": "hit",
+  "id": "a21"
+ },
+ {
+  "scene": "gtrain_s002564",
+  "gt": "white rice",
+  "status": "hit",
+  "id": "a22"
+ },
+ {
+  "scene": "v3train_s000044",
+  "gt": "costco-shrimp-sushi-roll-3",
+  "status": "hit",
+  "id": "a23"
+ },
+ {
+  "scene": "v3train_s000218",
+  "gt": "congee",
+  "status": "missed",
+  "id": "a24"
+ },
+ {
+  "scene": "v3train_s000211",
+  "gt": "melted cheese",
+  "status": "hit",
+  "id": "a25"
+ },
+ {
+  "scene": "v3val_s000257",
+  "gt": "chili",
+  "status": "missed",
+  "id": "a26"
+ },
+ {
+  "scene": "v3train_s000016",
+  "gt": "pesto",
+  "status": "missed",
+  "id": "a27"
+ },
+ {
+  "scene": "v3train_s000016",
+  "gt": "yogurt",
+  "status": "hit",
+  "id": "a28"
+ },
+ {
+  "scene": "gtrain_s002537",
+  "gt": "white rice",
+  "status": "hit",
+  "id": "a29"
+ },
+ {
+  "scene": "gval_s002049",
+  "gt": "costco-salad-sushi-roll-2",
+  "status": "missed",
+  "id": "a30"
+ },
+ {
+  "scene": "v3train_s000090",
+  "gt": "oatmeal",
+  "status": "missed",
+  "id": "a31"
+ },
+ {
+  "scene": "v3val_s000265",
+  "gt": "crispy-pork-rib",
+  "status": "missed",
+  "id": "a32"
+ },
+ {
+  "scene": "gtrain_s002364",
+  "gt": "meatloaf",
+  "status": "hit",
+  "id": "a33"
+ },
+ {
+  "scene": "v3val_s000250",
+  "gt": "half-bread-loaf",
+  "status": "missed",
+  "id": "a34"
+ },
+ {
+  "scene": "v3train_s000081",
+  "gt": "asian-pear",
+  "status": "missed",
+  "id": "a35"
+ },
+ {
+  "scene": "gtrain_s002370",
+  "gt": "spaghetti",
+  "status": "hit",
+  "id": "a36"
+ },
+ {
+  "scene": "gtrain_s002172",
+  "gt": "toast-with-strawberry-jam",
+  "status": "missed",
+  "id": "a37"
+ },
+ {
+  "scene": "v3train_s000041",
+  "gt": "toast-with-strawberry-jam",
+  "status": "missed",
+  "id": "a38"
+ },
+ {
+  "scene": "gtrain_s002023",
+  "gt": "fried rice",
+  "status": "hit",
+  "id": "a39"
+ },
+ {
+  "scene": "gtrain_s002025",
+  "gt": "cucumber-piece",
+  "status": "missed",
+  "id": "a40"
+ },
+ {
+  "scene": "v3val_s000242",
+  "gt": "green curry",
+  "status": "missed",
+  "id": "a41"
+ },
+ {
+  "scene": "v3train_s000033",
+  "gt": "lettuce",
+  "status": "missed",
+  "id": "a42"
+ },
+ {
+  "scene": "gtrain_s002005",
+  "gt": "salad-beef-strip",
+  "status": "missed",
+  "id": "a43"
+ },
+ {
+  "scene": "gval_s002101",
+  "gt": "melted cheese",
+  "status": "missed",
+  "id": "a44"
+ }
+]

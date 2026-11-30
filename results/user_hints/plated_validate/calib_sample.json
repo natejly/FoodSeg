@@ -1,0 +1,362 @@
+[
+ {
+  "stratum": "none",
+  "a": "chocolate pudding",
+  "b": "lettuce",
+  "id": 0
+ },
+ {
+  "stratum": "none",
+  "a": "beef patty",
+  "b": "oatmeal",
+  "id": 1
+ },
+ {
+  "stratum": "token",
+  "a": "chocolate",
+  "b": "chocolate-granola-bar",
+  "id": 2
+ },
+ {
+  "stratum": "token",
+  "a": "tomato soup",
+  "b": "tomato soup",
+  "id": 3
+ },
+ {
+  "stratum": "none",
+  "a": "basil leaf",
+  "b": "arugula",
+  "id": 4
+ },
+ {
+  "stratum": "none",
+  "a": "corn on the cob",
+  "b": "salad-beef-strip",
+  "id": 5
+ },
+ {
+  "stratum": "none",
+  "a": "leafy green",
+  "b": "corn",
+  "id": 6
+ },
+ {
+  "stratum": "prefix_only",
+  "a": "toasted bread",
+  "b": "plain-toast",
+  "id": 7
+ },
+ {
+  "stratum": "none",
+  "a": "octopus",
+  "b": "penne in tomato sauce",
+  "id": 8
+ },
+ {
+  "stratum": "none",
+  "a": "bowl",
+  "b": "green curry",
+  "id": 9
+ },
+ {
+  "stratum": "none",
+  "a": "apple",
+  "b": "polenta",
+  "id": 10
+ },
+ {
+  "stratum": "token",
+  "a": "green leafy vegetable",
+  "b": "mixed greens",
+  "id": 11
+ },
+ {
+  "stratum": "prefix_only",
+  "a": "toasted sandwich",
+  "b": "toast-with-strawberry-jam",
+  "id": 12
+ },
+ {
+  "stratum": "token",
+  "a": "sushi roll",
+  "b": "costco-salad-sushi-roll-4",
+  "id": 13
+ },
+ {
+  "stratum": "none",
+  "a": "white rice",
+  "b": "chicken-leg",
+  "id": 14
+ },
+ {
+  "stratum": "token",
+  "a": "yogurt",
+  "b": "yogurt",
+  "id": 15
+ },
+ {
+  "stratum": "none",
+  "a": "grilled steak",
+  "b": "cucumber-piece",
+  "id": 16
+ },
+ {
+  "stratum": "none",
+  "a": "ham",
+  "b": "ramen",
+  "id": 17
+ },
+ {
+  "stratum": "token",
+  "a": "spinach",
+  "b": "spinach (raw)",
+  "id": 18
+ },
+ {
+  "stratum": "none",
+  "a": "spinach",
+  "b": "granola",
+  "id": 19
+ },
+ {
+  "stratum": "token",
+  "a": "meatball",
+  "b": "meatball",
+  "id": 20
+ },
+ {
+  "stratum": "none",
+  "a": "toasted bread",
+  "b": "arugula",
+  "id": 21
+ },
+ {
+  "stratum": "none",
+  "a": "pizza slice",
+  "b": "crispy-pork-rib",
+  "id": 22
+ },
+ {
+  "stratum": "token",
+  "a": "grilled eggplant",
+  "b": "roasted eggplant",
+  "id": 23
+ },
+ {
+  "stratum": "none",
+  "a": "yellow polenta",
+  "b": "corn",
+  "id": 24
+ },
+ {
+  "stratum": "none",
+  "a": "cupcake",
+  "b": "gravy",
+  "id": 25
+ },
+ {
+  "stratum": "none",
+  "a": "refried beans",
+  "b": "chocolate-granola-bar",
+  "id": 26
+ },
+ {
+  "stratum": "none",
+  "a": "sushi roll",
+  "b": "mac and cheese",
+  "id": 27
+ },
+ {
+  "stratum": "none",
+  "a": "rice",
+  "b": "crispy-pork-rib",
+  "id": 28
+ },
+ {
+  "stratum": "none",
+  "a": "hamburger",
+  "b": "couscous",
+  "id": 29
+ },
+ {
+  "stratum": "token",
+  "a": "sushi",
+  "b": "costco-california-sushi-roll-3",
+  "id": 30
+ },
+ {
+  "stratum": "none",
+  "a": "grilled corn on the cob",
+  "b": "egg whites",
+  "id": 31
+ },
+ {
+  "stratum": "none",
+  "a": "blue cheese",
+  "b": "toast-with-strawberry-jam",
+  "id": 32
+ },
+ {
+  "stratum": "none",
+  "a": "meatball",
+  "b": "toast-with-strawberry-jam",
+  "id": 33
+ },
+ {
+  "stratum": "none",
+  "a": "omelette",
+  "b": "dal",
+  "id": 34
+ },
+ {
+  "stratum": "token",
+  "a": "green sauce",
+  "b": "penne in tomato sauce",
+  "id": 35
+ },
+ {
+  "stratum": "none",
+  "a": "white rice",
+  "b": "green curry",
+  "id": 36
+ },
+ {
+  "stratum": "prefix_only",
+  "a": "toasted bread",
+  "b": "toast-with-strawberry-jam",
+  "id": 37
+ },
+ {
+  "stratum": "none",
+  "a": "mustard",
+  "b": "mashed potato",
+  "id": 38
+ },
+ {
+  "stratum": "token",
+  "a": "meatballs",
+  "b": "meatball",
+  "id": 39
+ },
+ {
+  "stratum": "token",
+  "a": "fried rice",
+  "b": "fried rice",
+  "id": 40
+ },
+ {
+  "stratum": "none",
+  "a": "grilled corn on the cob",
+  "b": "white rice",
+  "id": 41
+ },
+ {
+  "stratum": "token",
+  "a": "rice ball",
+  "b": "brown rice",
+  "id": 42
+ },
+ {
+  "stratum": "token",
+  "a": "fried chicken leg",
+  "b": "chicken-leg",
+  "id": 43
+ },
+ {
+  "stratum": "none",
+  "a": "rice",
+  "b": "toast-with-strawberry-jam",
+  "id": 44
+ },
+ {
+  "stratum": "none",
+  "a": "bowl",
+  "b": "mixed greens",
+  "id": 45
+ },
+ {
+  "stratum": "prefix_only",
+  "a": "meatball",
+  "b": "meatloaf",
+  "id": 46
+ },
+ {
+  "stratum": "none",
+  "a": "white rice",
+  "b": "sour cream",
+  "id": 47
+ },
+ {
+  "stratum": "token",
+  "a": "black beans",
+  "b": "black beans",
+  "id": 48
+ },
+ {
+  "stratum": "none",
+  "a": "truffle",
+  "b": "salad-chicken-strip",
+  "id": 49
+ },
+ {
+  "stratum": "none",
+  "a": "mushroom",
+  "b": "corn",
+  "id": 50
+ },
+ {
+  "stratum": "none",
+  "a": "almond slivers",
+  "b": "arugula",
+  "id": 51
+ },
+ {
+  "stratum": "token",
+  "a": "grilled steak",
+  "b": "steak",
+  "id": 52
+ },
+ {
+  "stratum": "none",
+  "a": "tofu",
+  "b": "spaghetti",
+  "id": 53
+ },
+ {
+  "stratum": "token",
+  "a": "cucumber",
+  "b": "cucumber-piece",
+  "id": 54
+ },
+ {
+  "stratum": "token",
+  "a": "pear",
+  "b": "asian-pear",
+  "id": 55
+ },
+ {
+  "stratum": "none",
+  "a": "sour cream",
+  "b": "meatloaf",
+  "id": 56
+ },
+ {
+  "stratum": "token",
+  "a": "mashed potatoes",
+  "b": "mashed potato",
+  "id": 57
+ },
+ {
+  "stratum": "token",
+  "a": "hummus",
+  "b": "hummus",
+  "id": 58
+ },
+ {
+  "stratum": "none",
+  "a": "pea and carrot puree",
+  "b": "shrimp-salad-roll",
+  "id": 59
+ }
+]
