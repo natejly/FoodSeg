@@ -93,3 +93,7 @@ is an MF3D measurement. Synonyms were moved from the old row to the new row (the
 ## Extension: bulk_density_fao.csv (matching level L1d, opt-in)
 
 15 rows from the FAO/INFOODS Density Database v2.0 (the public xlsx; values in `fao/fao_infoods_density_v2_values.csv`), built by `pipeline/eval/density_fao_build.py`; provenance per row in its `basis` column; see `results/food_matching/DENSITY_TABLE.md`.
+
+## Z3 multi-source files (results/mass_model/ZEROSHOT.md; built by `pipeline/eval/fndds_cup_density.py`, used only at matching levels L1z / L1dz / L1zf / L1zw)
+- `fndds_cup_density.csv`: USDA FNDDS 2019-2020 household-measure portion weights (FoodData Central survey CSV release 2022-10-28, `food_portion.csv`, zip sha256 e9a10d13a975bf45087f70306fc6ce1077fe538599843f028329a8b11c37b958), volume portions only, g/mL median per food code, portion strings kept in `basis`. Built with a substring modifier exclusion (see deviation 1 in ZEROSHOT.md); `fndds_cup_density_wb.csv` is the whole-word corrected file.
+- `ausnut_density.csv`: FSANZ AUSNUT 2023 "Food measures" xlsx (same URL as above), rows with Descriptor 1 = density.
