@@ -413,7 +413,7 @@ def _run(scan_dir: Path, container: Path | None = None, masks_dir: Path | None =
             dpts = pts[dish_lab == CONTAINER] if dish_lab is not None else None
             dsf, dinfo = fit_dish(pts, labels, plane, dish_pts=dpts, hint=dish_hint)
             reg_info["dish_surface"] = {"mode": "subtract", **dinfo}
-            dcurved = dsf is not None
+            dcurved = dsf is not None and bool(dinfo.get("curved"))
         elif dish_surface != "off" and support is None:
             from .dish_surface import dish_surface as _dish_surface
             dsf, dinfo = _dish_surface(pts, labels, plane, dish_surface_model)
@@ -664,6 +664,10 @@ def main() -> None:
                     help="default flat (off under --carve-legacy): template-free dish support fitted to the non-food points near the food (foodscan/dish_surface.py); "
                          "flat = its median height under each item as a flat plane (supersedes the ring support when valid), surface = the curved surface itself (prism, footprint, carve floor). "
                          "Falls back to the ring item support when the fit is None; off = ring-only")
+    ap.add_argument("--dish-subtract", action="store_true",
+                    help="opt-in explicit dish model (foodscan/dish_subtract.py): the SAM plate/bowl points (needs --segment or masks with 254) give a full plate/bowl model used as the curved floor; "
+                         "no dish points = the stock dish surface. results/dish/DISH_RESULTS.md")
+    ap.add_argument("--dish-hint", default=None, metavar="KIND[:DIAMETER_CM]", help="with --dish-subtract: the user's plate/bowl type and rim diameter, e.g. bowl:16")
     ap.add_argument("--sauce-layer-mm", type=float, default=None, metavar="T",
                     help="opt-in: topping-kind items (sauces, gravy, dressings) get volume_ml = min(estimate, footprint x T mm); 8.2 was fitted on 40 synthetic v3-train sauces (not validated on real sauces)")
     ap.add_argument("--fuse-stride", type=int, default=None, help="fusion frame stride (default: view policy from the scan; 2 under --carve-legacy)")
@@ -707,7 +711,8 @@ def main() -> None:
               pose_refine=args.pose_refine, pose_refine_kw=json.loads(args.pose_refine_kw), amodal_fill=args.amodal_fill,
               carve_hidden_model=args.carve_hidden_model, support_local=args.support_local if args.support_local is not None else (True if args.mask_evidence else None),
               halo_fix=args.halo_fix or args.mask_evidence, mask_carve=args.mask_carve or args.mask_evidence,
-              support_local_fit=args.support_local_fit, dish_surface=args.dish_surface,
+              support_local_fit=args.support_local_fit, dish_surface=args.dish_surface, dish_subtract=args.dish_subtract,
+              dish_hint=({"kind": args.dish_hint.split(":")[0], **({"diameter_m": float(args.dish_hint.split(":")[1]) / 100} if ":" in args.dish_hint else {})} if args.dish_hint else None),
               fuse_stride=args.fuse_stride, fuse_min_conf=args.fuse_min_conf, sauce_layer_mm=args.sauce_layer_mm,
               partition=args.partition, merge=args.merge, merge_co_min=args.merge_co_min,
               sam_replay=Path(args.sam_replay) if args.sam_replay else None,

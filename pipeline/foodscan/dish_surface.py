@@ -158,7 +158,8 @@ def _circle(x: np.ndarray):
     return c[:2], float(np.sqrt(max(c[2] + c[:2] @ c[:2], 0.0)))
 
 
-def revolution_surface(pts: np.ndarray, labels: np.ndarray, plane, min_rim_h: float = REV_BOWL_H):
+def revolution_surface(pts: np.ndarray, labels: np.ndarray, plane, min_rim_h: float = REV_BOWL_H, cand_pts: np.ndarray | None = None,
+                       need_wall: bool | None = None, r_range: tuple | None = None, max_floor: float | None = None):
     """(f or None, info): f(uv) = inner dish height (m) above the table from a rim circle + wall profile (see above); None when there is no clean
     rim circle or the rim is lower than `min_rim_h` (a plate: use `dish_surface`)."""
     food = (labels > 0) & (labels < 252)
@@ -167,7 +168,11 @@ def revolution_surface(pts: np.ndarray, labels: np.ndarray, plane, min_rim_h: fl
     uv, h = plane.project_2d(pts), plane.height(pts)
     fuv = uv[food]
     tree = cKDTree(fuv[:: max(len(fuv) // 4000, 1)])
-    cand = np.nonzero(~food & (h > H_LO) & (h < 0.15))[0]
+    if cand_pts is not None:     # opt-in (dish_subtract): the dish points are given (SAM plate/bowl mask lift), not guessed as 'non-food near the food'
+        uv, h = plane.project_2d(cand_pts), plane.height(cand_pts)
+        cand = np.nonzero((h > H_LO) & (h < 0.15))[0]
+    else:
+        cand = np.nonzero(~food & (h > H_LO) & (h < 0.15))[0]
     d, _ = tree.query(uv[cand], distance_upper_bound=REV_NEAR_M)
     cand, dfood = cand[d <= REV_NEAR_M], d[d <= REV_NEAR_M]
     if len(cand) < MIN_PTS:
@@ -188,14 +193,15 @@ def revolution_surface(pts: np.ndarray, labels: np.ndarray, plane, min_rim_h: fl
         ring = ring[keep]
     arc = len({int((a + np.pi) / (np.pi / 6)) % 12 for a in np.arctan2(*(uv[ring] - c).T[::-1])})
     r_in = float(np.percentile(np.linalg.norm(uv[ring] - c, axis=1), 10))      # inner edge of the rim = radius where the inner wall reaches the rim height
-    if not (REV_R_RANGE[0] <= r_in <= REV_R_RANGE[1]) or mad > REV_MAX_CIRC_MAD or arc < REV_MIN_ARC or len(ring) < REV_MIN_RIM_PTS:
+    rr = r_range or REV_R_RANGE
+    if not (rr[0] <= r_in <= rr[1]) or mad > REV_MAX_CIRC_MAD or arc < REV_MIN_ARC or len(ring) < REV_MIN_RIM_PTS:
         return None, {"status": f"rev:no clean rim circle (R {1e3 * r_in:.0f} mm, mad {1e3 * mad:.1f} mm, arc {arc}/12)", "rim_h_mm": 1e3 * Hr}
     rf = float(np.percentile(np.linalg.norm(fuv - c, axis=1), 98))             # food edge radius: the wall is visible between it and the rim
     rc = np.linalg.norm(uv[cand] - c, axis=1)
     wall = cand[(rc >= rf - 0.003) & (rc < r_in - 0.001) & (h[cand] < Hr - REV_RIM_BAND) & (dfood >= REV_WALL_GAP) & (h[cand] > REV_F_RANGE[0])]   # not under / beside the food (depth smear)
     fl = REV_FLOOR_M
     q, nw = REV_Q_DEFAULT, int(len(wall))
-    if REV_NEED_WALL and nw < REV_MIN_WALL:       # no visible wall = no profile evidence: decline (band fit / ring support instead)
+    if (REV_NEED_WALL if need_wall is None else need_wall) and nw < REV_MIN_WALL:       # no visible wall = no profile evidence: decline (band fit / ring support instead)
         return None, {"status": f"rev:{nw} wall points", "rim_h_mm": 1e3 * Hr}
     if nw >= REV_MIN_WALL:        # radial bins of the lower envelope (every radius counts once: the steep wall near the rim holds most points)
         rw, hw = np.linalg.norm(uv[wall] - c, axis=1), h[wall]
@@ -215,9 +221,11 @@ def revolution_surface(pts: np.ndarray, labels: np.ndarray, plane, min_rim_h: fl
                     if e < best[0]:
                         best = (e, float(ff), float(qq))
             _, fl, q = best
+    if max_floor is not None:      # the floor cannot sit above the lowest observed food point
+        fl = float(min(fl, max(max_floor, REV_F_RANGE[0])))
 
     def f(u: np.ndarray) -> np.ndarray:
         x = np.clip(np.linalg.norm(u - c, axis=1) / r_in, 0.0, 1.0)
         return fl + (Hr - fl) * x ** q
-    return f, {"status": "ok", "model": "revolution", "rim_h_mm": 1e3 * Hr, "rim_r_mm": 1e3 * r_in, "q": q, "floor_mm": 1e3 * fl, "n_wall": nw, "n_rim": int(len(ring)),
+    return f, {"status": "ok", "model": "revolution", "prior_profile": bool(nw < REV_MIN_WALL), "rim_h_mm": 1e3 * Hr, "rim_r_mm": 1e3 * r_in, "q": q, "floor_mm": 1e3 * fl, "n_wall": nw, "n_rim": int(len(ring)),
                "circle_mad_mm": 1e3 * mad, "food_edge_r_mm": 1e3 * rf}

@@ -7,6 +7,7 @@ Arms (all: merge=none so items == GT instances, poses=arkit, volume=auto, no nut
   subtract  dish_subtract=True: foodscan.dish_subtract.fit_dish (SAM plate/bowl points -> full dish model -> curved floor)
   gtdish    oracle: GT dish top envelope (ICP-registered to the fused cloud) as the curved floor        [ceiling; analysis only]
   informed  subtract + dish_hint = {"kind", "diameter_m"} simulated from GT (what a user would say: plate vs bowl, rim diameter)
+  surface   diagnostic: stock dish_surface with dish_surface="surface" (curved floor for plates too), to separate model from floor use
   dump      development only: writes scans/<scene>/dish_cache.npz (fused cloud, labels, SAM-dish points, plane, GT dish points registered to the cloud) and uses subtract
 Every arm records the dish error of whatever dish model it used against the GT envelope (support error under the food, by radius), the dish type, food cover,
 and per item volume / support. Scoring: eval.dish_study_report.
@@ -23,7 +24,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
-ARMS = ("default", "subtract", "gtdish", "informed", "dump")
+ARMS = ("default", "subtract", "gtdish", "informed", "dump", "surface")
 
 
 def setup(sd: Path, cl: Path) -> None:
@@ -124,6 +125,8 @@ def run_arm(sd: Path, cl: Path, arm: str) -> dict:
     try:
         if arm in ("subtract", "informed", "dump"):
             kw["dish_subtract"] = True
+        if arm == "surface":                       # diagnostic: stock dish model, but used as the curved floor also for plates
+            kw["dish_surface"] = "surface"
         if arm == "informed":
             c = gtj["container"]
             kw["dish_hint"] = {"kind": c["kind"], "diameter_m": 2 * float(c["R"])}
