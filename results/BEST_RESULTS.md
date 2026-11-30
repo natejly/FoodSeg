@@ -136,6 +136,8 @@ v4 by subset (final default): mid-size 29%, rigid 32%, large 33%, soft or piled 
 
 Plated error-attribution ladder on `run_meal` (174 dev scenes, strict, 2026-11-30, `results/plated_volume/LADDER.md`): GT masks B 25.5% [22.1, 28.4] -> all run-level oracles (GT dish, poses, noise-free depth, shell 0) 16.3% -> + GT partition of the scene total 10.3% [8.9, 13.3]; GT dish alone 0 pp, noise-free depth -3.7 alone / +7.1 when removed; SAM 3 (C1) 31.3% -> 20.0%, mask term +3.7 to +5.7 pp. No realistic non-oracle stack reaches 10%.
 
+Explicit dish model (`--dish-subtract`, SAM plate/bowl points -> full dish -> curved floor; `results/dish/DISH_RESULTS.md`, 2026-11-30): TEST (158 v3-train scenes, GT masks, frozen once) strict median APE 28.1 -> 27.1 (-1.0 [-2.7, +1.4]), not adopted, opt-in. GT dish on TEST +0.5 [-3.1, +3.7] (dev v3 +1.1, v4 -1.0): the dish is no longer a lever after the revolution-bowl fix; single-item NV-3D/MF3D unchanged (0 of 404 scans differ).
+
 ### 4.2 Evaluation harness (ground-truth masks, item definitions and dish surface)
 
 | Method | v4 (177 items) | v3 test (60) | v4 novel categories (102) |
