@@ -1,0 +1,294 @@
+{
+ "scene_id": "s007023",
+ "synthetic": true,
+ "preset": "hard",
+ "distractors": [],
+ "phone_camera": {
+  "wb_gain": [
+   1.0503440985352277,
+   1.0,
+   1.0183933335934376
+  ],
+  "noise_sigma": 2.324299468171648,
+  "blur_px_max": 2.4392065636839675,
+  "defocus_p": 0.06746671125267259,
+  "jpeg_quality": 85,
+  "ev_bias": 0.7924222711749235,
+  "vignette": 0.2758783199020035,
+  "ca_px": 0.5181957325551569,
+  "sharpen": 0.00921064184035395,
+  "ae_target": 1.0105148575876348,
+  "ae_follow": 0.29276461838950074,
+  "ae_drift_ev": 0.09092150740789351,
+  "ae_phase": [
+   3.3271436666743077,
+   1.1187139652585343,
+   5.099153512119779,
+   6.21201576287013
+  ],
+  "iso": 572.763278980389,
+  "lens_sigma": 0.8106566318387507,
+  "awb_strength": 0.43212288651387026,
+  "wb_drift": 0.029520296159439605,
+  "ccm_err": [
+   0.002168754477581422,
+   0.007744532275623638,
+   0.018056738289169653,
+   -0.01578227690160833,
+   -0.016011446244685836,
+   -0.0028016635454482857
+  ],
+  "lt_comp": 0.6776712134302462,
+  "lt_detail": 1.021218635959136,
+  "contrast": 0.9654618068815488,
+  "saturation": 0.9720339315060907,
+  "vibrance": 0.026757488269621713,
+  "nr_luma": 0.8223762200158988,
+  "nr_chroma": 3.3452472555855914,
+  "sharpen_sigma": 0.8553386084576997,
+  "motion_p": 0.4507461966184093,
+  "degraded": false
+ },
+ "container": {
+  "kind": "bowl",
+  "R": 0.07742418840460304,
+  "H": 0.046331588010006836,
+  "floor": 0.010378318723611956,
+  "q": 2.929741643669006,
+  "well_r": 0.0,
+  "rim_w": 0.004124445187544543,
+  "wall": 0.004945574372148462,
+  "edge_r": 0.0019122847996436492,
+  "foot_r": 0.0397680940514496,
+  "square": 0.0,
+  "capacity_ml": 402.38957280304834,
+  "color": [
+   0.826937618261095,
+   0.8017433268262402,
+   0.7641793968253958
+  ],
+  "roughness": 0.36239342395285923,
+  "glaze": {
+   "body": "porcelain",
+   "speckle": 0.0,
+   "pattern": null,
+   "smears": [],
+   "crumbs": null,
+   "coat": 0.6384099761151971,
+   "coat_rough": 0.12137669997309301,
+   "base_rough": 0.36239342395285923,
+   "sss": 0.03956697938133841,
+   "uneven": 0.021553565800018312,
+   "wear": 0.2124596422871255
+  }
+ },
+ "table_plane_arkit": {
+  "normal": [
+   0.0,
+   1.0,
+   0.0
+  ],
+  "point": [
+   0.047145891240970905,
+   -0.6598643796907006,
+   -0.39521961293107566
+  ]
+ },
+ "world_to_arkit": [
+  [
+   0.9621490539735131,
+   -0.2725237566486152,
+   0.0,
+   0.047145891240970905
+  ],
+  [
+   0.0,
+   0.0,
+   1.0,
+   -0.6598643796907006
+  ],
+  [
+   -0.2725237566486152,
+   -0.9621490539735131,
+   0.0,
+   -0.39521961293107566
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   1.0
+  ]
+ ],
+ "items": [
+  {
+   "id": 1,
+   "name": "cream of wheat",
+   "category": "cream of wheat",
+   "source": "procedural_piece",
+   "asset_id": null,
+   "volume_ml": 257.33000168211026,
+   "mass_g": 257.33000168211026,
+   "procedural": true,
+   "generated": false,
+   "density_g_ml": 1.0,
+   "mass_source": "density",
+   "scene_volume_ml": 257.33000208383754,
+   "frames_visible": 24,
+   "off_container": false,
+   "pose_arkit": [
+    [
+     0.9621490539735131,
+     -0.2725237566486152,
+     0.0,
+     0.047145891240970905
+    ],
+    [
+     0.0,
+     0.0,
+     1.0,
+     -0.6598643796907006
+    ],
+    [
+     -0.2725237566486152,
+     -0.9621490539735131,
+     0.0,
+     -0.39521961293107566
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "fill": null,
+   "shape": {
+    "kind": "piece",
+    "n_pieces": 1,
+    "rf": 0.06722722339376247,
+    "level": 0.03414962106387601,
+    "mound": 0.006059686193937364,
+    "centre": [
+     0.0,
+     0.0
+    ]
+   },
+   "visible_surface_frac": 0.4974323133489319,
+   "contact_surface_frac": 0.5683247743778298,
+   "volume_envelope_ml": 222.50175493955612,
+   "hull_volume_ml": 274.1067981317293,
+   "envelope_ratio": 0.8646553199592373,
+   "bulk_density_g_ml": 1.1565302114224467,
+   "n_gt_points": 32909,
+   "bbox_arkit": [
+    [
+     -0.020718785002827644,
+     -0.6491855978965759,
+     -0.4627963602542877
+    ],
+    [
+     0.11577828228473663,
+     -0.6195276975631714,
+     -0.32704871892929077
+    ]
+   ],
+   "volume_above_container_ml": 0.0,
+   "volume_above_table_ml": 258.4265892505645
+  }
+ ],
+ "total_volume_ml": 257.33000168211026,
+ "lidar_params": {
+  "sigma0_m": 0.001,
+  "sigma_z2": 0.004,
+  "z0_m": 0.3,
+  "bias_sigma_m": 0.0012,
+  "bias_scale_px": 25.0,
+  "lateral_px": 0.0,
+  "bleed_px": 0.0,
+  "dark_lum": 0.06,
+  "p_drop_dark": 0.1,
+  "grazing_deg": 75.0,
+  "p_drop_grazing": 0.0,
+  "edge_jump_m": 0.01,
+  "min_range_m": 0.12,
+  "smooth_factor": 0.4,
+  "noise_blur_px": 1.0,
+  "drop_mult": 1.5864811052873462,
+  "persistent": true,
+  "bias_amp_m": 0.0015,
+  "bias_mix": [
+   0.2,
+   0.8
+  ],
+  "bias_innov_frac": 0.2,
+  "field_seed": 706532508,
+  "spec_lum": 0.95,
+  "p_drop_spec": 0.1,
+  "far_bias": 0.8244787164965803,
+  "translucent_bias_m": 0.0018997773283087598,
+  "profile": "iphone_v2",
+  "lo_sigma_m": 0.0025053001701971192,
+  "lo_thr_deg": 45.0,
+  "lo_kth_deg": 15.7,
+  "lo_mix": [
+   0.24352359328177542,
+   0.344665089651581,
+   0.4118113170666436
+  ],
+  "fixed_scale_px": 12.0,
+  "frame_scale_px": 8.0,
+  "hp_sigma_m": 0.0001,
+  "edge_sigma_px": 1.2,
+  "edge_shift_px": 0.0,
+  "conf_logit": [
+   0.594,
+   -0.216,
+   -3.92
+  ],
+  "conf1_share": 0.8,
+  "lowconf_mult": 3.1
+ },
+ "pose_noise": {
+  "enabled": true,
+  "trans_step_m": 0.0025664792781763244,
+  "rot_step_deg": 0.7484837680920607,
+  "momentum": 0.39045125728581187,
+  "jump_p": 0.05,
+  "jump_m": [
+   0.005,
+   0.01
+  ]
+ },
+ "render": {
+  "spp": 64,
+  "timing_s": {
+   "setup": 0.37116527557373047,
+   "render": 102.49089884757996,
+   "amodal": 43.767385959625244,
+   "total": 146.6956708431244
+  }
+ },
+ "provenance": {
+  "seed": 6,
+  "n_views": 24,
+  "views": 24,
+  "preset": "hard",
+  "git_commit": null,
+  "generator_version": "synth-2.2",
+  "scene_index": 7023,
+  "res_scale": 1.0,
+  "spp": 64,
+  "physics": "mpm",
+  "preset_args": {
+   "preset": "hard",
+   "hull_only": false,
+   "mpm_time": 1.0,
+   "n5k": true,
+   "n_hdris": 31,
+   "n_surfaces": 38
+  },
+  "noise_profile": "iphone_v2",
+  "foods": "v5"
+ }
+}

@@ -1,0 +1,607 @@
+{
+ "scene_id": "s007000",
+ "synthetic": true,
+ "preset": "hard",
+ "distractors": [],
+ "phone_camera": {
+  "wb_gain": [
+   0.9788855440519997,
+   1.0,
+   1.0712755350736674
+  ],
+  "noise_sigma": 3.8751803788614794,
+  "blur_px_max": 5.995873130928717,
+  "defocus_p": 0.29129200522192583,
+  "jpeg_quality": 85,
+  "ev_bias": 0.13074376056159545,
+  "vignette": 0.24188649777862087,
+  "ca_px": 0.40120082320109823,
+  "sharpen": 0.005809851150090545,
+  "ae_target": 1.1345328370780308,
+  "ae_follow": 0.18441735901741058,
+  "ae_drift_ev": 0.1514710965597175,
+  "ae_phase": [
+   3.5609375592463133,
+   4.839070797040934,
+   4.1909811041469975,
+   4.960672248316844
+  ],
+  "iso": 1038.5304366285134,
+  "lens_sigma": 0.8271049174239032,
+  "awb_strength": 0.46556086375412054,
+  "wb_drift": 0.01741514102437997,
+  "ccm_err": [
+   -0.018688491916320268,
+   -0.02405822211243721,
+   -0.0035309460110989955,
+   -0.00921856448576734,
+   0.005270057356657714,
+   -0.01858930171717017
+  ],
+  "lt_comp": 0.8366353188970129,
+  "lt_detail": 0.9434243145499489,
+  "contrast": 1.0059830311095266,
+  "saturation": 1.0029489023289029,
+  "vibrance": 0.06485456395738065,
+  "nr_luma": 0.6030445383211017,
+  "nr_chroma": 3.5851460618736626,
+  "sharpen_sigma": 0.9386455440470258,
+  "motion_p": 0.6181454277475404,
+  "degraded": true
+ },
+ "container": {
+  "kind": "bowl",
+  "R": 0.05872443241147626,
+  "H": 0.07301506302901227,
+  "floor": 0.007996068359739912,
+  "q": 2.6666423760049556,
+  "well_r": 0.0,
+  "rim_w": 0.0033881565581717252,
+  "wall": 0.005811674723408934,
+  "edge_r": 0.0012137399349620094,
+  "foot_r": 0.03710457588528245,
+  "square": 0.0,
+  "capacity_ml": 402.52050179695794,
+  "color": [
+   0.33985754148583713,
+   0.37192460469506744,
+   0.3348995650965915
+  ],
+  "roughness": 0.2172086795087053,
+  "glaze": {
+   "body": "porcelain",
+   "speckle": 0.0,
+   "pattern": null,
+   "smears": [],
+   "crumbs": {
+    "color": [
+     0.12,
+     0.2,
+     0.05
+    ],
+    "density": 0.4916096566703294,
+    "seed": 49.660564097519874,
+    "rim": true
+   },
+   "coat": 0.4455575893622851,
+   "coat_rough": 0.16996627120122035,
+   "base_rough": 0.2172086795087053,
+   "sss": 0.02786777413992937,
+   "uneven": 0.01763948065401072,
+   "wear": 0.431165802406414,
+   "smudge": 0.28540234993076236,
+   "prints": [
+    {
+     "c": [
+      -0.22011786680037593,
+      0.8707279440936144
+     ],
+     "r": 0.009085607863748723,
+     "seed": 22.39321244381064
+    },
+    {
+     "c": [
+      -0.21121198382593379,
+      0.7319839223826966
+     ],
+     "r": 0.00994868438190777,
+     "seed": 72.34307079157749
+    }
+   ]
+  }
+ },
+ "table_plane_arkit": {
+  "normal": [
+   0.0,
+   1.0,
+   0.0
+  ],
+  "point": [
+   -0.2025208505406641,
+   -0.7692915500664254,
+   -0.5471677314734679
+  ]
+ },
+ "world_to_arkit": [
+  [
+   -0.006840091070952359,
+   -0.999976606303438,
+   0.0,
+   -0.2025208505406641
+  ],
+  [
+   0.0,
+   0.0,
+   1.0,
+   -0.7692915500664254
+  ],
+  [
+   -0.999976606303438,
+   0.006840091070952359,
+   0.0,
+   -0.5471677314734679
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   1.0
+  ]
+ ],
+ "items": [
+  {
+   "id": 1,
+   "name": "beef stew",
+   "category": "beef stew",
+   "source": "procedural_piece",
+   "asset_id": null,
+   "volume_ml": 113.81061496287082,
+   "mass_g": 113.81061496287082,
+   "procedural": true,
+   "generated": false,
+   "density_g_ml": 1.0,
+   "mass_source": "density",
+   "scene_volume_ml": 113.81061521992005,
+   "frames_visible": 24,
+   "off_container": false,
+   "pose_arkit": [
+    [
+     -0.006840091070952359,
+     -0.999976606303438,
+     0.0,
+     -0.2025208505406641
+    ],
+    [
+     0.0,
+     0.0,
+     1.0,
+     -0.7692915500664254
+    ],
+    [
+     -0.999976606303438,
+     0.006840091070952359,
+     0.0,
+     -0.5471677314734679
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "fill": null,
+   "shape": {
+    "kind": "piece",
+    "n_pieces": 3,
+    "rf": 0.052243483030171185,
+    "level": 0.0555964321073584,
+    "mound": 0.01123390920161218,
+    "centre": [
+     0.0,
+     0.0
+    ]
+   },
+   "visible_surface_frac": 0.3239734725553831,
+   "contact_surface_frac": 0.38732891209256387,
+   "volume_envelope_ml": 138.74307125806808,
+   "hull_volume_ml": 244.7035276669241,
+   "envelope_ratio": 1.2190696913757222,
+   "bulk_density_g_ml": 0.8202976475212818,
+   "n_gt_points": 21261,
+   "bbox_arkit": [
+    [
+     -0.25202926993370056,
+     -0.7609935402870178,
+     -0.5956570506095886
+    ],
+    [
+     -0.18148787319660187,
+     -0.6815022230148315,
+     -0.4928092360496521
+    ]
+   ],
+   "volume_above_container_ml": 6.201905250549316,
+   "volume_above_table_ml": 147.60437178611753
+  },
+  {
+   "id": 2,
+   "name": "ratatouille",
+   "category": "ratatouille",
+   "source": "procedural_piece",
+   "asset_id": null,
+   "volume_ml": 64.96324072311468,
+   "mass_g": 58.46691665080321,
+   "procedural": true,
+   "generated": false,
+   "density_g_ml": 0.9,
+   "mass_source": "density",
+   "scene_volume_ml": 64.96324061115448,
+   "frames_visible": 24,
+   "off_container": false,
+   "pose_arkit": [
+    [
+     -0.006840091070952359,
+     -0.999976606303438,
+     0.0,
+     -0.2025208505406641
+    ],
+    [
+     0.0,
+     0.0,
+     1.0,
+     -0.7692915500664254
+    ],
+    [
+     -0.999976606303438,
+     0.006840091070952359,
+     0.0,
+     -0.5471677314734679
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "fill": null,
+   "shape": {
+    "kind": "piece",
+    "n_pieces": 3,
+    "rf": 0.052243483030171185,
+    "level": 0.0555964321073584,
+    "mound": 0.006437424522300126,
+    "centre": [
+     0.0,
+     0.0
+    ]
+   },
+   "visible_surface_frac": 0.24598674772867,
+   "contact_surface_frac": 0.34059703531662,
+   "volume_envelope_ml": 73.88856589794159,
+   "hull_volume_ml": 150.58538801432258,
+   "envelope_ratio": 1.1373903930203897,
+   "bulk_density_g_ml": 0.7912850376817505,
+   "n_gt_points": 14639,
+   "bbox_arkit": [
+    [
+     -0.23996855318546295,
+     -0.7603797912597656,
+     -0.5887166857719421
+    ],
+    [
+     -0.15447750687599182,
+     -0.6897678375244141,
+     -0.49511048197746277
+    ]
+   ],
+   "volume_above_container_ml": 0.8178493976593019,
+   "volume_above_table_ml": 82.50576782226562
+  },
+  {
+   "id": 3,
+   "name": "wild rice",
+   "category": "wild rice",
+   "source": "procedural_piece",
+   "asset_id": null,
+   "volume_ml": 59.12361889461883,
+   "mass_g": 46.11642273780269,
+   "procedural": true,
+   "generated": false,
+   "density_g_ml": 0.78,
+   "mass_source": "density",
+   "scene_volume_ml": 59.123618918958286,
+   "frames_visible": 24,
+   "off_container": false,
+   "pose_arkit": [
+    [
+     -0.006840091070952359,
+     -0.999976606303438,
+     0.0,
+     -0.2025208505406641
+    ],
+    [
+     0.0,
+     0.0,
+     1.0,
+     -0.7692915500664254
+    ],
+    [
+     -0.999976606303438,
+     0.006840091070952359,
+     0.0,
+     -0.5471677314734679
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "fill": null,
+   "shape": {
+    "kind": "piece",
+    "n_pieces": 3,
+    "rf": 0.052243483030171185,
+    "level": 0.0555964321073584,
+    "mound": 0.006794031131062621,
+    "centre": [
+     0.0,
+     0.0
+    ]
+   },
+   "visible_surface_frac": 0.26536822884966527,
+   "contact_surface_frac": 0.4529062690200852,
+   "volume_envelope_ml": 60.54392820596695,
+   "hull_volume_ml": 152.99966097303107,
+   "envelope_ratio": 1.024022705949033,
+   "bulk_density_g_ml": 0.7617018601917814,
+   "n_gt_points": 13144,
+   "bbox_arkit": [
+    [
+     -0.25446817278862,
+     -0.7594094276428223,
+     -0.5923022031784058
+    ],
+    [
+     -0.14927507936954498,
+     -0.6996386051177979,
+     -0.5327622294425964
+    ]
+   ],
+   "volume_above_container_ml": 0.0,
+   "volume_above_table_ml": 68.78960466384888
+  },
+  {
+   "id": 4,
+   "name": "bok choy",
+   "category": "bok choy",
+   "source": "procedural_leaves",
+   "asset_id": null,
+   "volume_ml": 0.8262151056675867,
+   "mass_g": 2.6710593318939213,
+   "procedural": true,
+   "generated": false,
+   "density_g_ml": 0.14,
+   "mass_source": "density_envelope",
+   "scene_volume_ml": 0.8262151056675867,
+   "frames_visible": 24,
+   "off_container": false,
+   "pose_arkit": [
+    [
+     -0.006840091070952359,
+     -0.999976606303438,
+     0.0,
+     -0.2025208505406641
+    ],
+    [
+     0.0,
+     0.0,
+     1.0,
+     -0.7692915500664254
+    ],
+    [
+     -0.999976606303438,
+     0.006840091070952359,
+     0.0,
+     -0.5471677314734679
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "fill": null,
+   "shape": {
+    "kind": "leaves",
+    "n_leaves": 6
+   },
+   "visible_surface_frac": 0.7693798449612403,
+   "contact_surface_frac": 0.0,
+   "volume_envelope_ml": 19.07899522781372,
+   "hull_volume_ml": 2.3538584338958577,
+   "envelope_ratio": 23.092043581553472,
+   "bulk_density_g_ml": 0.14,
+   "n_gt_points": 3096,
+   "bbox_arkit": [
+    [
+     -0.18861769139766693,
+     -0.7073559761047363,
+     -0.5622942447662354
+    ],
+    [
+     -0.16860632598400116,
+     -0.6914247274398804,
+     -0.5382035374641418
+    ]
+   ],
+   "volume_above_container_ml": 0.5931491851806641,
+   "volume_above_table_ml": 2.058553218841553
+  },
+  {
+   "id": 5,
+   "name": "salad-beef-strip",
+   "category": "salad-beef-strip",
+   "source": "nv3d",
+   "asset_id": "nv3d_id-16-salad-beef-strip-10g_textured",
+   "volume_ml": 12.500000000000004,
+   "mass_g": 10.0,
+   "procedural": false,
+   "generated": false,
+   "mass_source": "asset",
+   "kcal": 17.24137931,
+   "scene_volume_ml": 12.500000485636651,
+   "frames_visible": 24,
+   "off_container": false,
+   "pose_arkit": [
+    [
+     0.10065261139639879,
+     0.051310634563965694,
+     -0.043522904583440096,
+     -0.23477035555984704
+    ],
+    [
+     0.04423140361905098,
+     0.008554307743906975,
+     0.11237605661153793,
+     -0.6918050797247429
+    ],
+    [
+     0.05070116302605012,
+     -0.10932526426057605,
+     -0.011633985315522325,
+     -0.5683542582942137
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "fill": null,
+   "shape": {
+    "kind": "single"
+   },
+   "visible_surface_frac": 0.7212027415432235,
+   "contact_surface_frac": 0.044660623479991154,
+   "volume_envelope_ml": 45.26180076599121,
+   "hull_volume_ml": 18.05680029120809,
+   "envelope_ratio": 3.620944061279296,
+   "bulk_density_g_ml": 0.22093685692491924,
+   "n_gt_points": 4523,
+   "bbox_arkit": [
+    [
+     -0.2598615884780884,
+     -0.7033259272575378,
+     -0.6067711710929871
+    ],
+    [
+     -0.21216240525245667,
+     -0.6792531609535217,
+     -0.529253363609314
+    ]
+   ],
+   "volume_above_container_ml": 10.474926233291626,
+   "volume_above_table_ml": 14.525886297225952
+  }
+ ],
+ "total_volume_ml": 251.2236896862719,
+ "lidar_params": {
+  "sigma0_m": 0.001,
+  "sigma_z2": 0.004,
+  "z0_m": 0.3,
+  "bias_sigma_m": 0.0012,
+  "bias_scale_px": 25.0,
+  "lateral_px": 0.0,
+  "bleed_px": 0.0,
+  "dark_lum": 0.06,
+  "p_drop_dark": 0.1,
+  "grazing_deg": 75.0,
+  "p_drop_grazing": 0.0,
+  "edge_jump_m": 0.01,
+  "min_range_m": 0.12,
+  "smooth_factor": 0.4,
+  "noise_blur_px": 1.0,
+  "drop_mult": 1.6715406175750198,
+  "persistent": true,
+  "bias_amp_m": 0.0015,
+  "bias_mix": [
+   0.2,
+   0.8
+  ],
+  "bias_innov_frac": 0.2,
+  "field_seed": 481500834,
+  "spec_lum": 0.95,
+  "p_drop_spec": 0.1,
+  "far_bias": 0.6330712239826608,
+  "translucent_bias_m": 0.002886575030229273,
+  "profile": "iphone_v2",
+  "lo_sigma_m": 0.0013836719964532213,
+  "lo_thr_deg": 45.0,
+  "lo_kth_deg": 15.7,
+  "lo_mix": [
+   0.36271160385674206,
+   0.3395324954069663,
+   0.29775590073629166
+  ],
+  "fixed_scale_px": 12.0,
+  "frame_scale_px": 8.0,
+  "hp_sigma_m": 0.0001,
+  "edge_sigma_px": 1.2,
+  "edge_shift_px": 0.0,
+  "conf_logit": [
+   0.594,
+   -0.216,
+   -3.92
+  ],
+  "conf1_share": 0.8,
+  "lowconf_mult": 3.1
+ },
+ "pose_noise": {
+  "enabled": true,
+  "trans_step_m": 0.0016110858083384953,
+  "rot_step_deg": 0.346578786980607,
+  "momentum": 0.7529186808522333,
+  "jump_p": 0.05,
+  "jump_m": [
+   0.005,
+   0.01
+  ]
+ },
+ "render": {
+  "spp": 64,
+  "timing_s": {
+   "setup": 14.169456481933594,
+   "render": 199.53195667266846,
+   "amodal": 131.95363354682922,
+   "total": 345.7589387893677
+  }
+ },
+ "provenance": {
+  "seed": 6,
+  "n_views": 24,
+  "views": 24,
+  "preset": "hard",
+  "git_commit": null,
+  "generator_version": "synth-2.2",
+  "scene_index": 7000,
+  "res_scale": 1.0,
+  "spp": 64,
+  "physics": "mpm",
+  "preset_args": {
+   "preset": "hard",
+   "hull_only": false,
+   "mpm_time": 1.0,
+   "n5k": true,
+   "n_hdris": 31,
+   "n_surfaces": 38
+  },
+  "noise_profile": "iphone_v2",
+  "foods": "v5"
+ }
+}

@@ -126,3 +126,11 @@ Identical across g01..g12: 166 ties over 174 scenes (about 106k adapter instance
 
 ### Cross-check against the 06ff8224-tree pass (`cluster_pull_2026-11-29/crosscheck_scores`)
 C0..C3 strict medians agree exactly: 45.04, 31.34, 42.32, 27.87. All 15 comparisons: strict medians, paired median diffs, own-item rates and diffs, merged/missed shares, extra/scene identical to float equality; only differences are the new `diff` key in `dish_total_median`, 1e-14 rounding in one dish-total value, and mean-capped-diff CI endpoints for g01..g04 that differ by about 5e-5 (point estimates identical). So the replay and scorer changes between the two trees did not move any number.
+
+## CAND frozen (2026-11-30, option A: freeze rule applied as written)
+
+`eval.seg_upgrade.freeze_cand` run mechanically on the clean d98b8a25 dev outputs (`head_d98b8a25/out/`, raw output `head_d98b8a25/freeze_cand.json`), no guard amendment, no vt05. Result: **CAND = C3** (adapter R4 everywhere, "single food item", merge none; no combiner, so no `min_frac` / `min_px` / `iou_same` apply).
+
+Guards (extra/scene <= C0 + 0.25 = 0.405; mean capped diff vs C1 <= +1.0): C1 fails extras (1.109), C2 passes (0.213, but own-item 62.9%, capped diff +11.41), C3 passes (0.264, capped diff -2.33). Survivors by the code: C2 and C3 pass the extras guard, C2 fails the capped-diff guard, leaving only C3 (own-item 95.29%, strict median 27.87). C4 and C4m were not run on dev (no grid pick under the failed guard; the hybrid grid arms all fail the extras guard at about 1.05); the freeze call used the pool present (C1, C2, C3). `freeze_cand.py`'s CLI also demands `cmp_<arm>_vs_C0.json`, which was never produced, so `load(..., need_c0=False)` was called directly (that file is only existence-checked, never read). This is a mechanical call of the unmodified code, not a rule change.
+
+Expected v6 consequence, stated before any v6 number: Test A's conditions A(c) (extra diff C1-C0 <= +0.25; dev +0.95 [0.69, 1.25]) and A(d) (dish-total diff <= +1.0; dev +1.15) both fail on dev point estimates, so Test A is expected to fail and the verdict is then "main path stays on C0" with Test B descriptive. CAND = C3 is the arm that failed v5.

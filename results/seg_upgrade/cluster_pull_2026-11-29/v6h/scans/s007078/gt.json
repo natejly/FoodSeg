@@ -1,0 +1,453 @@
+{
+ "scene_id": "s007078",
+ "synthetic": true,
+ "preset": "hard",
+ "distractors": [],
+ "phone_camera": {
+  "wb_gain": [
+   0.9092381391140772,
+   1.0,
+   1.0510845825973545
+  ],
+  "noise_sigma": 2.9417959475445343,
+  "blur_px_max": 3.6643206484145328,
+  "defocus_p": 0.08892288582302015,
+  "jpeg_quality": 94,
+  "ev_bias": -0.27857271299699315,
+  "vignette": 0.17749661461483834,
+  "ca_px": 1.074839881808869,
+  "sharpen": 0.004664066723294285,
+  "ae_target": 1.0443779016783947,
+  "ae_follow": 0.3677235443199252,
+  "ae_drift_ev": 0.1883818040287529,
+  "ae_phase": [
+   3.8947548334825997,
+   3.0657727710039784,
+   4.503227613016232,
+   4.926983382140599
+  ],
+  "iso": 749.8428153063122,
+  "lens_sigma": 0.7389647243726736,
+  "awb_strength": 0.5091172476072097,
+  "wb_drift": 0.005592565694801905,
+  "ccm_err": [
+   0.017222006743880924,
+   0.01147804377549315,
+   0.005378949182734221,
+   0.009357880428156952,
+   0.030559969065879208,
+   -0.017719887971009953
+  ],
+  "lt_comp": 0.7704458656272526,
+  "lt_detail": 1.0817369460461614,
+  "contrast": 1.1014227333397941,
+  "saturation": 1.0402914325957864,
+  "vibrance": 0.08861484598096464,
+  "nr_luma": 0.6905807499596197,
+  "nr_chroma": 3.613862897797346,
+  "sharpen_sigma": 1.2920982117745636,
+  "motion_p": 0.3566776789425633,
+  "degraded": false
+ },
+ "container": {
+  "kind": "plate",
+  "R": 0.12460859003709118,
+  "H": 0.020060906610781543,
+  "floor": 0.0040621875563105906,
+  "q": 2.0,
+  "well_r": 0.0817303805489212,
+  "rim_w": 0.003391409962908831,
+  "wall": 0.004599233379668731,
+  "edge_r": 0.0012810533098088304,
+  "foot_r": 0.08433430683647523,
+  "square": 0.0,
+  "capacity_ml": 539.6004604733774,
+  "color": [
+   0.0962269503554261,
+   0.05918526564241462,
+   0.04056252163823398
+  ],
+  "roughness": 0.30592565694801904,
+  "glaze": {
+   "body": "stoneware",
+   "speckle": 0.15308748688848375,
+   "pattern": {
+    "type": "band",
+    "color": [
+     0.27214657696500616,
+     0.3217558339349729,
+     0.28128145363688667
+    ],
+    "w": 0.008815543071775268,
+    "soft": 0.005
+   },
+   "smears": [],
+   "crumbs": null,
+   "coat": 0.38896472437267354,
+   "coat_rough": 0.21213057692700793,
+   "base_rough": 0.30592565694801904,
+   "sss": 0.0,
+   "uneven": 0.06950663361534938,
+   "wear": 0.24744342780274167
+  }
+ },
+ "table_plane_arkit": {
+  "normal": [
+   0.0,
+   1.0,
+   0.0
+  ],
+  "point": [
+   -0.05613148703494872,
+   -0.6382856579430607,
+   -0.4151465782505843
+  ]
+ },
+ "world_to_arkit": [
+  [
+   0.17957891325415606,
+   0.9837435712188701,
+   0.0,
+   -0.05613148703494872
+  ],
+  [
+   0.0,
+   0.0,
+   1.0,
+   -0.6382856579430607
+  ],
+  [
+   0.9837435712188701,
+   -0.17957891325415606,
+   0.0,
+   -0.4151465782505843
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   1.0
+  ]
+ ],
+ "items": [
+  {
+   "id": 1,
+   "name": "wild rice",
+   "category": "wild rice",
+   "source": "procedural_piece",
+   "asset_id": null,
+   "volume_ml": 865.0849099200219,
+   "mass_g": 674.7662297376171,
+   "procedural": true,
+   "generated": false,
+   "density_g_ml": 0.78,
+   "mass_source": "density",
+   "scene_volume_ml": 865.0849111841126,
+   "frames_visible": 24,
+   "off_container": false,
+   "pose_arkit": [
+    [
+     0.17957891325415606,
+     0.9837435712188701,
+     0.0,
+     -0.05613148703494872
+    ],
+    [
+     0.0,
+     0.0,
+     1.0,
+     -0.6382856579430607
+    ],
+    [
+     0.9837435712188701,
+     -0.17957891325415606,
+     0.0,
+     -0.4151465782505843
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "fill": null,
+   "shape": {
+    "kind": "piece",
+    "n_pieces": 1,
+    "rf": 0.0966932950537522,
+    "level": null,
+    "mound": 0.047378189605485135,
+    "centre": [
+     -0.0002993147987134763,
+     -0.004055671550416947
+    ]
+   },
+   "visible_surface_frac": 0.5506666666666666,
+   "contact_surface_frac": 0.4620166666666667,
+   "volume_envelope_ml": 822.6462533473969,
+   "hull_volume_ml": 894.9581847040677,
+   "envelope_ratio": 0.9509427848226498,
+   "bulk_density_g_ml": 0.8202386226059536,
+   "n_gt_points": 60000,
+   "bbox_arkit": [
+    [
+     -0.1546526998281479,
+     -0.6344329714775085,
+     -0.5111793875694275
+    ],
+    [
+     0.03612959012389183,
+     -0.5849282145500183,
+     -0.32008686661720276
+    ]
+   ],
+   "volume_above_container_ml": 445.7844593524933,
+   "volume_above_table_ml": 845.8464553356171
+  },
+  {
+   "id": 2,
+   "name": "teriyaki sauce",
+   "category": "teriyaki sauce",
+   "source": "procedural_topping",
+   "asset_id": null,
+   "volume_ml": 7.516540110840569,
+   "mass_g": 8.418524924141439,
+   "procedural": true,
+   "generated": false,
+   "density_g_ml": 1.12,
+   "mass_source": "density",
+   "scene_volume_ml": 7.516540182130431,
+   "frames_visible": 24,
+   "off_container": false,
+   "pose_arkit": [
+    [
+     0.17957891325415606,
+     0.9837435712188701,
+     0.0,
+     -0.05613148703494872
+    ],
+    [
+     0.0,
+     0.0,
+     1.0,
+     -0.6382856579430607
+    ],
+    [
+     0.9837435712188701,
+     -0.17957891325415606,
+     0.0,
+     -0.4151465782505843
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "fill": null,
+   "shape": {
+    "kind": "topping",
+    "on_item": 1,
+    "radius": 0.018481870462140424,
+    "thick": 0.011589832258493145,
+    "seed": 1847365382,
+    "centre": [
+     0.04052160193624543,
+     0.028245945328583856
+    ]
+   },
+   "visible_surface_frac": 0.401361991913173,
+   "contact_surface_frac": 0.0,
+   "volume_envelope_ml": 48.09683722257614,
+   "hull_volume_ml": 15.01798099085267,
+   "envelope_ratio": 6.398800048071254,
+   "bulk_density_g_ml": 0.17503281733855616,
+   "n_gt_points": 4699,
+   "bbox_arkit": [
+    [
+     -0.03930158168077469,
+     -0.6080834865570068,
+     -0.40245214104652405
+    ],
+    [
+     -0.0031351514626294374,
+     -0.5813754796981812,
+     -0.35856151580810547
+    ]
+   ],
+   "volume_above_container_ml": 10.285812377929688,
+   "volume_above_table_ml": 10.285812377929688
+  },
+  {
+   "id": 3,
+   "name": "teriyaki sauce",
+   "category": "teriyaki sauce",
+   "source": "procedural_topping",
+   "asset_id": null,
+   "volume_ml": 14.425455243202821,
+   "mass_g": 16.15650987238716,
+   "procedural": true,
+   "generated": false,
+   "density_g_ml": 1.12,
+   "mass_source": "density",
+   "scene_volume_ml": 14.42545537311568,
+   "frames_visible": 24,
+   "off_container": false,
+   "pose_arkit": [
+    [
+     0.17957891325415606,
+     0.9837435712188701,
+     0.0,
+     -0.05613148703494872
+    ],
+    [
+     0.0,
+     0.0,
+     1.0,
+     -0.6382856579430607
+    ],
+    [
+     0.9837435712188701,
+     -0.17957891325415606,
+     0.0,
+     -0.4151465782505843
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "fill": null,
+   "shape": {
+    "kind": "topping",
+    "on_item": 1,
+    "radius": 0.025438051042310176,
+    "thick": 0.011727211496260602,
+    "seed": 896165826,
+    "centre": [
+     -0.01594724085615987,
+     -0.054071103274161446
+    ]
+   },
+   "visible_surface_frac": 0.3732960503320517,
+   "contact_surface_frac": 0.0,
+   "volume_envelope_ml": 84.70984739065172,
+   "hull_volume_ml": 35.07426239266428,
+   "envelope_ratio": 5.872247770521241,
+   "bulk_density_g_ml": 0.19072764702171022,
+   "n_gt_points": 8583,
+   "bbox_arkit": [
+    [
+     -0.13553129136562347,
+     -0.6133967041969299,
+     -0.44708114862442017
+    ],
+    [
+     -0.08143708109855652,
+     -0.5825421810150146,
+     -0.39560243487358093
+    ]
+   ],
+   "volume_above_container_ml": 19.513715982437134,
+   "volume_above_table_ml": 19.513715982437134
+  }
+ ],
+ "total_volume_ml": 887.0269052740653,
+ "lidar_params": {
+  "sigma0_m": 0.001,
+  "sigma_z2": 0.004,
+  "z0_m": 0.3,
+  "bias_sigma_m": 0.0012,
+  "bias_scale_px": 25.0,
+  "lateral_px": 0.0,
+  "bleed_px": 0.0,
+  "dark_lum": 0.06,
+  "p_drop_dark": 0.1,
+  "grazing_deg": 75.0,
+  "p_drop_grazing": 0.0,
+  "edge_jump_m": 0.01,
+  "min_range_m": 0.12,
+  "smooth_factor": 0.4,
+  "noise_blur_px": 1.0,
+  "drop_mult": 1.769570870850145,
+  "persistent": true,
+  "bias_amp_m": 0.0015,
+  "bias_mix": [
+   0.2,
+   0.8
+  ],
+  "bias_innov_frac": 0.2,
+  "field_seed": 714446083,
+  "spec_lum": 0.95,
+  "p_drop_spec": 0.1,
+  "far_bias": 0.8545828205325383,
+  "translucent_bias_m": 0.0023425042164201544,
+  "profile": "iphone_v2",
+  "lo_sigma_m": 0.0015979279799644835,
+  "lo_thr_deg": 45.0,
+  "lo_kth_deg": 15.7,
+  "lo_mix": [
+   0.30507118013702184,
+   0.44910701308507506,
+   0.2458218067779031
+  ],
+  "fixed_scale_px": 12.0,
+  "frame_scale_px": 8.0,
+  "hp_sigma_m": 0.0001,
+  "edge_sigma_px": 1.2,
+  "edge_shift_px": 0.0,
+  "conf_logit": [
+   0.594,
+   -0.216,
+   -3.92
+  ],
+  "conf1_share": 0.8,
+  "lowconf_mult": 3.1
+ },
+ "pose_noise": {
+  "enabled": true,
+  "trans_step_m": 0.0029263875729867227,
+  "rot_step_deg": 0.516612152544512,
+  "momentum": 0.7755458659866257,
+  "jump_p": 0.05,
+  "jump_m": [
+   0.005,
+   0.01
+  ]
+ },
+ "render": {
+  "spp": 64,
+  "timing_s": {
+   "setup": 0.4866218566894531,
+   "render": 108.32366585731506,
+   "amodal": 95.84810662269592,
+   "total": 204.77287125587463
+  }
+ },
+ "provenance": {
+  "seed": 6,
+  "n_views": 24,
+  "views": 24,
+  "preset": "hard",
+  "git_commit": null,
+  "generator_version": "synth-2.2",
+  "scene_index": 7078,
+  "res_scale": 1.0,
+  "spp": 64,
+  "physics": "mpm",
+  "preset_args": {
+   "preset": "hard",
+   "hull_only": false,
+   "mpm_time": 1.0,
+   "n5k": true,
+   "n_hdris": 31,
+   "n_surfaces": 38
+  },
+  "noise_profile": "iphone_v2",
+  "foods": "v5"
+ }
+}

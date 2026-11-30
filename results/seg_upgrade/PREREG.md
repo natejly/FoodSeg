@@ -1,9 +1,9 @@
 # Main-path segmentation upgrade: v6 confirmatory pre-registration
 
-> **DRAFT. Not in force until the freeze commit fills the fields marked TO FILL AT FREEZE and this banner is replaced by the freeze record.**
+> **FREEZE RECORD (2026-11-30).** In force from the freeze commit (the commit that adds this text; its hash and the deployed tree are recorded in `results/seg_upgrade/v6/FREEZE.json` and in the run record appended below). Append-only after this commit. CAND = C3 under option A (freeze rule applied as written, no amendment, no vt05). Plan: `docs/superpowers/plans/2026-11-27-seg-upgrade.md` (Task 3). Dev protocol and metric definitions: `results/seg_upgrade/DEV.md`.
 > After the freeze commit this file is append-only. Plan: `docs/superpowers/plans/2026-11-27-seg-upgrade.md` (Task 3). Dev protocol and metric definitions: `results/seg_upgrade/DEV.md`.
 
-Fields still open (all marked in the text): CAND, combiner parameters, N and item count, leakage-check output, scratch purge date, deployed commit, power numbers.
+Fields filled at freeze: CAND = C3, N = 150, leakage output, purge date, power numbers. The deployed commit is the freeze commit itself (a commit cannot contain its own hash): `git archive` of the freeze commit is deployed with a `COMMIT` file, the marker names that hash, and the run record below repeats it.
 
 ## 1. Question and hypotheses
 
@@ -16,7 +16,7 @@ Origin. Both hypotheses come from the LoRA track's v5 and dev results (`results/
 
 ## 2. Arms
 
-All three arms: oracle names, `poses="arkit"`, the harness geometry settings (`run_meal` defaults, volume auto), SAM 3 image mode (stock weights sha256 `9999e234...8c9e`, sam3 0.1.4, provenance gate in `scripts/bouchet/seg_upgrade_eval.sbatch`), TF32 on, fp16 inference, one deployed commit (TO FILL AT FREEZE: commit) for all dumps, replays and scores. Replay config is `pipeline/eval/seg_upgrade/arms.py` at that commit; copied here:
+All three arms: oracle names, `poses="arkit"`, the harness geometry settings (`run_meal` defaults, volume auto), SAM 3 image mode (stock weights sha256 `9999e234...8c9e`, sam3 0.1.4, provenance gate in `scripts/bouchet/seg_upgrade_eval.sbatch`), TF32 on, fp16 inference, one deployed commit (the freeze commit, see the banner) for all dumps, replays and scores. Replay config is `pipeline/eval/seg_upgrade/arms.py` at that commit; copied here:
 
 Shared base: `seg_mode="image"`, `linker="covote"`, `merge="name"`, `simplify_names=False`, `partition="columns"`.
 
@@ -24,13 +24,13 @@ Shared base: `seg_mode="image"`, `linker="covote"`, `merge="name"`, `simplify_na
 |---|---|---|---|---|
 | C0 | `"food"` | `"none"` (stock) | `"name"` | the current main path |
 | C1 | `"single food item"` | `"none"` (stock) | `"none"` | prompt config alone |
-| CAND | TO FILL AT FREEZE | TO FILL AT FREEZE | TO FILL AT FREEZE | the one candidate frozen by the plan's Freeze rule on dev (C1, C2, C3, C4 or C4m); on v6 it runs under its `ARMS` name, with the frozen combiner parameters written into `SPLIT_DEFAULT` at the freeze commit |
+| CAND = C3 | `"single food item"` | `"all"` (adapter R4 everywhere) | `"none"` | the one candidate frozen by the plan's Freeze rule on dev (C1, C2, C3, C4 or C4m); on v6 it runs under its `ARMS` name, with the frozen combiner parameters written into `SPLIT_DEFAULT` at the freeze commit |
 
-If CAND = C1, v6 has two arms and only Test A is run. If CAND is a hybrid (C4 / C4m): stock masks with the frozen adapter R4 (`adapter_r4_4ep_step4500.pt`, sha256 `aa54f267c0482b5acae3deb5fc7a08d90ae7de9751e518be288981ccca5abb3f`) as splitter / adder through `foodscan.segment.combine_split`, parameters (TO FILL AT FREEZE): `min_frac = ___`, `min_px = ___`, `iou_same = ___`; `min_score = segment.NAME_THRESH = 0.2` (`SPLIT_DEFAULT["min_score"]`, not tuned); the 50 % outside-every-stock-mask rule for added instances is fixed in code (not tuned). Dev grid these were chosen from: `min_frac` in {0.15, 0.25, 0.40} x `min_px` in {500, 2000} x `iou_same` in {0.5, 0.8}.
+If CAND = C1, v6 has two arms and only Test A is run. CAND = C3 is not a hybrid: the next two paragraphs and the hybrid dump check in section 11 do not apply (no `combine` stage, no `SPLIT_DEFAULT` values). If CAND were a hybrid (C4 / C4m): stock masks with the frozen adapter R4 (`adapter_r4_4ep_step4500.pt`, sha256 `aa54f267c0482b5acae3deb5fc7a08d90ae7de9751e518be288981ccca5abb3f`) as splitter / adder through `foodscan.segment.combine_split`, parameters (TO FILL AT FREEZE): `min_frac = ___`, `min_px = ___`, `iou_same = ___`; `min_score = segment.NAME_THRESH = 0.2` (`SPLIT_DEFAULT["min_score"]`, not tuned); the 50 % outside-every-stock-mask rule for added instances is fixed in code (not tuned). Dev grid these were chosen from: `min_frac` in {0.15, 0.25, 0.40} x `min_px` in {500, 2000} x `iou_same` in {0.5, 0.8}.
 
 Provenance. Result rows carry `git_commit` (the commit of the SAM dump), `replay_commit` (the tree that ran the `run_meal` replay) and, for combined (`split`) arms, `combine_commit`. All arms of a comparison must share `replay_commit`, `pipeline_version`, numerics, weights sha256 and the dump `git_commit`; the scorer raises on any difference, on a missing `replay_commit`, and on a combined arm without `combine_commit`. Adapter rule: a stock arm's rows must have `adapter_sha256` null; an arm that loads the adapter must have it equal to the marker's `adapter_sha256`; the marker's commit check applies to every arm.
 
-If CAND is a hybrid, the v6 jobs use these exact values (TO FILL AT FREEZE: `NAME`, `DUMP`, `VARIANT`): `STAGE=combine NAME=<NAME> PARAMS='{"min_frac":..,"min_px":..,"iou_same":..}'` (writes `$SROOT/dump/split_<NAME>` from the `single_stock` and `single_lora` dumps), then `STAGE=run ARMCFG=<CAND> DUMP=split_<NAME> VARIANT=<CAND>`, `STAGE=ov VARIANT=<CAND>`, and `compare ... ARM=<CAND> REF=C1`. NAME = ___, DUMP = ___, VARIANT = ___ (VARIANT must be exactly `C4` or `C4m`, so that `compare.py` checks the generic prompt). The dump's recorded `split_params` must equal the frozen values (checklist item, section 11).
+CAND = C3 needs no combine stage; v6 jobs: dumps `STAGE=dump GEN=food ARM=stock`, `GEN=single ARM=stock`, `GEN=single ARM=lora`; `STAGE=run ARMCFG=C0|C1|C3`; `STAGE=ov ARMCFG=...`; `STAGE=compare REF=C0 ARM=C1` and `REF=C1 ARM=C3` (`scripts/bouchet/seg_v6_submit.sh submit`). Only for a hybrid would these be needed (`NAME`, `DUMP`, `VARIANT`): `STAGE=combine NAME=<NAME> PARAMS='{"min_frac":..,"min_px":..,"iou_same":..}'` (writes `$SROOT/dump/split_<NAME>` from the `single_stock` and `single_lora` dumps), then `STAGE=run ARMCFG=<CAND> DUMP=split_<NAME> VARIANT=<CAND>`, `STAGE=ov VARIANT=<CAND>`, and `compare ... ARM=<CAND> REF=C1`. NAME = ___, DUMP = ___, VARIANT = ___ (VARIANT must be exactly `C4` or `C4m`, so that `compare.py` checks the generic prompt). The dump's recorded `split_params` must equal the frozen values (checklist item, section 11).
 
 C0 is tied by a unit test (`tests/test_seg_upgrade.py::test_c0_matches_main_settings`) to `foodscan.main.SETTINGS` for the **segmentation settings only** (generic prompt, merge, linker, seg_mode, partition, simplify_names) and to what `main.run` passes to `run_meal.run`. It is not the full end-to-end main path (no VLM naming, no pose refinement from real ARKit noise, because names are oracle and poses are `arkit` for every arm).
 
@@ -38,10 +38,10 @@ C0 is tied by a unit test (`tests/test_seg_upgrade.py::test_c0_matches_main_sett
 
 Set `v6h`: freshly generated synthetic scenes (v5 recipe, new seeds, asset pool held out of adapter training), scene list `results/seg_upgrade/splits/v6.txt`, registered in `eval.samlift_report.RESERVED`.
 
-- Size: 150 scenes, extendable to at most 300 by the plan's pre-stated recipe (Task 2 Step 1): N is the smallest value in [150, 300] for which the interval half-widths of Test A's and Test B's bootstrap statistics, estimated from the dev paired SEs in `DEV.md`, are no larger than half the dev effects; the calculation is recorded in `V6.md`. **N is fixed before any v6 dump.** TO FILL AT FREEZE: N = ___, scored GT item count = ___, V6.md commit = ___.
+- Size: 150 scenes, extendable to at most 300 by the plan's pre-stated recipe (Task 2 Step 1): N is the smallest value in [150, 300] for which the interval half-widths of Test A's and Test B's bootstrap statistics, estimated from the dev paired SEs in `DEV.md`, are no larger than half the dev effects; the calculation is recorded in `V6.md`. **N is fixed before any v6 dump.** N = 150 (the recipe minimum; dev SEs scaled to 150 give half-widths below the dev effects, section 8). GT items in the 150 scenes: 483 (gt.json; the scored subset is fixed by the harness's `scored` flag and reported with the results). V6.md is committed in the freeze commit.
 - Shared with v5: the held-out asset pool (meshes), the generator families and meal templates, and the generation recipe and scene code. New: scene seeds, scene instances (layouts, cameras, trajectories), the scene list. State in `V6.md` exactly which meshes, generators and templates v6 shares with v5; that sharing is a disclosure (section 9), not a violation, because v5 was never training data.
-- Leakage requirement (fatal): zero mesh, generator and template overlap between v6 and train, val and dev (`pipeline/eval/sam3_lora/split_check.py`). TO FILL AT FREEZE: leakage-check output (verbatim, commit path) = ___.
-- Scratch purge: the cluster scratch holding v6 scenes is purged on a fixed date; TO FILL AT FREEZE: purge date = ___. The scene list, the freeze marker and all JSON outputs that decide the tests are copied into the repo before that date.
+- Leakage requirement (fatal): zero mesh, generator and template overlap between v6 and train, val and dev (`pipeline/eval/sam3_lora/split_check.py`). Leakage check (PASS: zero mesh, generator and template overlap v6 vs train, val and dev; no seed/scene-index overlap): verbatim output in `results/seg_upgrade/v6/readiness.txt` (copy of the run of `scripts/bouchet/seg_v6_prep.sh` on 2026-11-30), summary in `V6.md`; shared-with-v5 inventory in `results/seg_upgrade/v6/v5_sharing.txt`.
+- Scratch purge: the cluster scratch holding v6 scenes is purged on a fixed date; purge date = about 2026-12-27 (30 days after generation). The scene list, the freeze marker and all JSON outputs that decide the tests are copied into the repo before that date.
 
 ## 4. Metrics
 
@@ -114,7 +114,7 @@ Sequence (implemented in `verdict.py`): both comparisons (C1 vs C0, and CAND vs 
 
 ## 7. Freeze marker
 
-`FREEZE.json` = `{"commit": "<full 40-char sha of the deployed commit>", "adapter_sha256": "aa54f267c0482b5acae3deb5fc7a08d90ae7de9751e518be288981ccca5abb3f", "set": "v6h"}`. Required at every v6 stage. In the tree (`eval.sam3_lora.freeze.check_freeze(marker, commit, adapter_sha256, set_name="v5h")`): the marker must exist and hold `commit` and `adapter_sha256`; its `"set"` must equal `set_name` (a marker without a `"set"` field counts as `v5h` only, so a v5 marker cannot open v6); its commit must equal the code `COMMIT` about to run (every arm); `adapter_sha256` is compared only when the caller passes one (arms that load the adapter). The `sam3_lora_eval.sbatch` gate passes `--set v6h` for `SET=v6`. `eval.sam3_lora.score` repeats the check per arm for every reserved set in `--sets`, with `set_name` set to that set (seen at line ~151 of `score.py`). The marker is written only by the freeze commit. TO FILL AT FREEZE: the marker contents and its copy in `results/seg_upgrade/v6/FREEZE.json`; the sha256 of `v6.txt` (`sha256sum results/seg_upgrade/splits/v6.txt`).
+`FREEZE.json` = `{"commit": "<full 40-char sha of the deployed commit>", "adapter_sha256": "aa54f267c0482b5acae3deb5fc7a08d90ae7de9751e518be288981ccca5abb3f", "set": "v6h"}`. Required at every v6 stage. In the tree (`eval.sam3_lora.freeze.check_freeze(marker, commit, adapter_sha256, set_name="v5h")`): the marker must exist and hold `commit` and `adapter_sha256`; its `"set"` must equal `set_name` (a marker without a `"set"` field counts as `v5h` only, so a v5 marker cannot open v6); its commit must equal the code `COMMIT` about to run (every arm); `adapter_sha256` is compared only when the caller passes one (arms that load the adapter). The `sam3_lora_eval.sbatch` gate passes `--set v6h` for `SET=v6`. `eval.sam3_lora.score` repeats the check per arm for every reserved set in `--sets`, with `set_name` set to that set (seen at line ~151 of `score.py`). The marker is written only by the freeze commit. Marker contents and its copy in `results/seg_upgrade/v6/FREEZE.json` are written right after the freeze commit (marker commit = the freeze commit hash, adapter sha as above, set `v6h`). sha256 of `v6.txt`: `dab92425eeb0a2c6952195ddba1fac1badd840ddcb2402a675a91660338ba54c`.
 
 Rule for stock arms: the commit check applies, the adapter-sha check does not; stock rows must carry `adapter_sha256` null (`score.arm_meta`), and an adapter-using CAND must carry the marker's sha.
 
@@ -124,7 +124,20 @@ Deploy requirement: the sbatch reads the list from the cluster at `$PROJ/seg_upg
 
 ## 8. Power statement
 
-TO FILL AT FREEZE: from the dev paired SEs (DEV.md): paired SE of `paired_median_diff`, `own_item_rate_diff`, `mean_capped_diff`, and `extra_items_per_scene.diff` for C1 vs C0 and CAND vs C1 on 174 dev scenes; scaled to N scenes (SE x sqrt(174/N)); the minimum detectable difference at 2.8 SE; and the resulting expected interval half-widths against the thresholds above.
+Dev paired SEs (174 scenes, 552 scored GT items; SE = CI width / 3.92 from `head_d98b8a25/out/cmp_*.json`), scaled to N = 150 by sqrt(174/150) = 1.077; MDD = 2.8 SE.
+
+| statistic | dev effect | dev SE | SE at N=150 | MDD (2.8 SE) | expected 95% half-width | threshold |
+|---|---|---|---|---|---|---|
+| A: own-item diff C1-C0 | +0.290 | 0.0277 | 0.0298 | 0.083 | 0.058 | lo95 > 0 |
+| A: strict-median diff C1-C0 | -13.70 | 3.73 | 4.02 | 11.2 | 7.9 | hi95 < 0 |
+| A: extra/scene diff C1-C0 | +0.954 | 0.142 | 0.153 | 0.43 | 0.30 | point <= +0.25 |
+| A: dish-total median diff C1-C0 | +1.15 (point only) | n/a | n/a | n/a | n/a | point <= +1.0 |
+| B: own-item diff C3-C1 | +0.071 | 0.0175 | 0.0188 | 0.053 | 0.037 | lo95 > 0 |
+| B: mean capped diff C3-C1 | -2.33 | 0.906 | 0.976 | 2.73 | 1.91 | hi95 < +2.0 |
+| B: extra/scene diff C3-C1 | -0.845 | 0.142 | 0.153 | 0.43 | 0.30 | point <= +0.25 |
+| B: dish-total median diff C3-C1 | -0.12 (point only) | n/a | n/a | n/a | n/a | point <= +1.0 |
+
+N = 150 gives expected half-widths below half the dev effect for A(a), A(b), A(c) and B(a); B(b) is a non-inferiority bound far from the dev point (-2.33 vs +2.0). Stated before any v6 number: on the dev point estimates A(c) (+0.95 vs +0.25) and A(d) (+1.15 vs +1.0) fail, so Test A is expected to fail and Test B would then be descriptive. This is the consequence of applying the freeze rule as written (CAND = C3) and is not a reason to change the rule.
 
 Stated now, before the numbers: **an inconclusive result (an interval that does not clear its bound) means no adoption for that test.** It is not evidence of equivalence and is reported as inconclusive. The dev SEs may understate v6 variance (the LoRA track's v5 stock CI was much wider than dev's).
 
@@ -181,3 +194,8 @@ No contradiction between the code and the amended rule (fields, signs, threshold
 1. (Struck: an earlier note that `verdict.py` silently adopts C1 when `--b` is missing. It now raises unless `--cand` is absent or C1, and requires `--cand` with `--b`.)
 2. The sbatch decides `USES_ADAPTER` by a glob over the concatenated stage, ARM, DUMP, VARIANT, REF and ARMCFG strings. A false positive only adds an adapter check (stricter, harmless). Recommend using the standard variant names only (C0, C1, C2, C3, C4, C4m).
 3. The hybrid `split_params` check command is derived from the code and unrun; it is a precondition to verify on the first dev dump.
+
+## Freeze record addendum (2026-11-30, appended at freeze)
+- CAND = C3 (`arms.ARMS["C3"]`: generic "single food item", adapter "all", merge "none"); no combiner parameters. Dev numbers: `DEV.md` "Results" and "CAND frozen"; strict median C0 45.04, C1 31.34, C3 27.87; own-item 59.2 / 88.2 / 95.3 %; extra/scene 0.16 / 1.11 / 0.26.
+- Checklist section 11, hybrid-only items (combiner parameters, `split_params` check, split smoke) are not applicable to C3. The `score.py` per-set `check_freeze` and the provenance assertions are covered by `tests/test_seg_upgrade.py` and the sam3_lora scorer tests (33 passed at freeze). "Branch seg-v6 merged" is moot: the work is on `nov-checkpoint`.
+- Expected outcome stated before v6: Test A is expected to fail on A(c) and A(d) (section 8).

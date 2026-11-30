@@ -1,0 +1,665 @@
+{
+ "scene_id": "s007005",
+ "synthetic": true,
+ "preset": "hard",
+ "distractors": [],
+ "phone_camera": {
+  "wb_gain": [
+   1.031622551390721,
+   1.0,
+   0.9883271697733728
+  ],
+  "noise_sigma": 0.8774070434203427,
+  "blur_px_max": 1.5282128276913138,
+  "defocus_p": 0.009417929062872477,
+  "jpeg_quality": 86,
+  "ev_bias": -0.1125873788880969,
+  "vignette": 0.17132138566694793,
+  "ca_px": 1.051419286015192,
+  "sharpen": 0.005464015640058356,
+  "ae_target": 1.0727835570349618,
+  "ae_follow": 0.4097806428790399,
+  "ae_drift_ev": 0.1403360116614328,
+  "ae_phase": [
+   5.897060743601921,
+   0.39755865101427285,
+   0.5835680230634139,
+   0.9585582029857768
+  ],
+  "iso": 396.09089944855543,
+  "lens_sigma": 0.6871198588327755,
+  "awb_strength": 0.439460820623902,
+  "wb_drift": 0.00875659991280462,
+  "ccm_err": [
+   -0.005616770968462534,
+   -0.02389921237467524,
+   0.0276779778614995,
+   -0.006781879572870808,
+   0.006117388528722097,
+   -0.018830860001199094
+  ],
+  "lt_comp": 0.7286060002609865,
+  "lt_detail": 0.9984176975704683,
+  "contrast": 1.069862003987634,
+  "saturation": 0.99994766720691,
+  "vibrance": 0.04972912303810725,
+  "nr_luma": 0.7637237513602377,
+  "nr_chroma": 2.6853510876177213,
+  "sharpen_sigma": 1.247375288242143,
+  "motion_p": 0.28469154110648187,
+  "degraded": false
+ },
+ "container": {
+  "kind": "plate",
+  "R": 0.09903874330007849,
+  "H": 0.01846269270911349,
+  "floor": 0.005774422347091592,
+  "q": 2.0,
+  "well_r": 0.04454719762286078,
+  "rim_w": 0.0018568409391916635,
+  "wall": 0.0057005838826397846,
+  "edge_r": 0.0023215544198084844,
+  "foot_r": 0.06569389543963106,
+  "square": 0.0,
+  "capacity_ml": 211.37280133024242,
+  "color": [
+   0.7800067981092174,
+   0.7763422833860866,
+   0.6487587992138232
+  ],
+  "roughness": 0.2757537983077901,
+  "glaze": {
+   "body": "porcelain",
+   "speckle": 0.0,
+   "pattern": null,
+   "smears": [],
+   "crumbs": null,
+   "coat": 0.7666281244398366,
+   "coat_rough": 0.19542567464280863,
+   "base_rough": 0.2757537983077901,
+   "sss": 0.03726566666053341,
+   "uneven": 0.024840181941544418,
+   "wear": 0.17191503206042974,
+   "smudge": 0.4806782955547949,
+   "prints": [
+    {
+     "c": [
+      -0.12121417215516314,
+      0.6978959568947298
+     ],
+     "r": 0.008678234786286489,
+     "seed": 27.143325349851967
+    },
+    {
+     "c": [
+      -0.042735851739352224,
+      -0.6548532467361023
+     ],
+     "r": 0.008857905032272536,
+     "seed": 96.44487708738272
+    },
+    {
+     "c": [
+      0.7256704337212627,
+      0.6022234855586576
+     ],
+     "r": 0.009230655608671631,
+     "seed": 9.592759605895317
+    }
+   ]
+  }
+ },
+ "table_plane_arkit": {
+  "normal": [
+   0.0,
+   1.0,
+   0.0
+  ],
+  "point": [
+   0.15630324991641653,
+   -0.8894812581671377,
+   -0.40006288144030505
+  ]
+ },
+ "world_to_arkit": [
+  [
+   -0.25564153226526143,
+   -0.9667716415891963,
+   0.0,
+   0.15630324991641653
+  ],
+  [
+   0.0,
+   0.0,
+   1.0,
+   -0.8894812581671377
+  ],
+  [
+   -0.9667716415891963,
+   0.25564153226526143,
+   0.0,
+   -0.40006288144030505
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   1.0
+  ]
+ ],
+ "items": [
+  {
+   "id": 1,
+   "name": "beef stew",
+   "category": "beef stew",
+   "source": "procedural_piece",
+   "asset_id": null,
+   "volume_ml": 10.594438182239786,
+   "mass_g": 10.594438182239786,
+   "procedural": true,
+   "generated": false,
+   "density_g_ml": 1.0,
+   "mass_source": "density",
+   "scene_volume_ml": 10.594438227667254,
+   "frames_visible": 24,
+   "off_container": false,
+   "pose_arkit": [
+    [
+     -0.25564153226526143,
+     -0.9667716415891963,
+     0.0,
+     0.15630324991641653
+    ],
+    [
+     0.0,
+     0.0,
+     1.0,
+     -0.8894812581671377
+    ],
+    [
+     -0.9667716415891963,
+     0.25564153226526143,
+     0.0,
+     -0.40006288144030505
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "fill": null,
+   "shape": {
+    "kind": "piece",
+    "n_pieces": 1,
+    "rf": 0.027637913418489757,
+    "level": null,
+    "mound": 0.007419818937930499,
+    "centre": [
+     0.018114945533227067,
+     0.03920027733202608
+    ]
+   },
+   "visible_surface_frac": 0.49514792899408283,
+   "contact_surface_frac": 0.5697041420118343,
+   "volume_envelope_ml": 9.844932913780212,
+   "hull_volume_ml": 12.093212879479696,
+   "envelope_ratio": 0.9292548358330107,
+   "bulk_density_g_ml": 1.076131069152383,
+   "n_gt_points": 4225,
+   "bbox_arkit": [
+    [
+     0.09037554264068604,
+     -0.8834068179130554,
+     -0.43407100439071655
+    ],
+    [
+     0.13941794633865356,
+     -0.872750997543335,
+     -0.38239407539367676
+    ]
+   ],
+   "volume_above_container_ml": 0.0,
+   "volume_above_table_ml": 11.264230012893679
+  },
+  {
+   "id": 2,
+   "name": "farro",
+   "category": "farro",
+   "source": "procedural_piece",
+   "asset_id": null,
+   "volume_ml": 29.516796414255122,
+   "mass_g": 21.84242934654879,
+   "procedural": true,
+   "generated": false,
+   "density_g_ml": 0.74,
+   "mass_source": "density",
+   "scene_volume_ml": 29.516796569228323,
+   "frames_visible": 24,
+   "off_container": false,
+   "pose_arkit": [
+    [
+     -0.25564153226526143,
+     -0.9667716415891963,
+     0.0,
+     0.15630324991641653
+    ],
+    [
+     0.0,
+     0.0,
+     1.0,
+     -0.8894812581671377
+    ],
+    [
+     -0.9667716415891963,
+     0.25564153226526143,
+     0.0,
+     -0.40006288144030505
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "fill": null,
+   "shape": {
+    "kind": "piece",
+    "n_pieces": 1,
+    "rf": 0.033254382344998515,
+    "level": null,
+    "mound": 0.014357183044882217,
+    "centre": [
+     -0.003862159501440297,
+     -0.024420977179766795
+    ]
+   },
+   "visible_surface_frac": 0.4441276455751727,
+   "contact_surface_frac": 0.5254962166904266,
+   "volume_envelope_ml": 28.256137192249295,
+   "hull_volume_ml": 34.16376253362665,
+   "envelope_ratio": 0.9572901068153523,
+   "bulk_density_g_ml": 0.7730154053944857,
+   "n_gt_points": 9119,
+   "bbox_arkit": [
+    [
+     0.1440625935792923,
+     -0.8834068179130554,
+     -0.4374255836009979
+    ],
+    [
+     0.2166251391172409,
+     -0.8702794313430786,
+     -0.3650584816932678
+    ]
+   ],
+   "volume_above_container_ml": 0.03391218185424805,
+   "volume_above_table_ml": 30.22647976875305
+  },
+  {
+   "id": 3,
+   "name": "romaine",
+   "category": "romaine",
+   "source": "procedural_leaves",
+   "asset_id": null,
+   "volume_ml": 5.1293571563216585,
+   "mass_g": 5.681501179933548,
+   "procedural": true,
+   "generated": false,
+   "density_g_ml": 0.15,
+   "mass_source": "density_envelope",
+   "scene_volume_ml": 5.1293571563216585,
+   "frames_visible": 24,
+   "off_container": false,
+   "pose_arkit": [
+    [
+     -0.25564153226526143,
+     -0.9667716415891963,
+     0.0,
+     0.15630324991641653
+    ],
+    [
+     0.0,
+     0.0,
+     1.0,
+     -0.8894812581671377
+    ],
+    [
+     -0.9667716415891963,
+     0.25564153226526143,
+     0.0,
+     -0.40006288144030505
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "fill": null,
+   "shape": {
+    "kind": "leaves",
+    "n_leaves": 6
+   },
+   "visible_surface_frac": 0.7872774691008051,
+   "contact_surface_frac": 0.13595645764825945,
+   "volume_envelope_ml": 37.87667453289032,
+   "hull_volume_ml": 52.34123920163481,
+   "envelope_ratio": 7.384292685918614,
+   "bulk_density_g_ml": 0.15,
+   "n_gt_points": 17638,
+   "bbox_arkit": [
+    [
+     0.09722357243299484,
+     -0.8818554878234863,
+     -0.39571529626846313
+    ],
+    [
+     0.1942829042673111,
+     -0.8601672649383545,
+     -0.3253442347049713
+    ]
+   ],
+   "volume_above_container_ml": 4.075498342514038,
+   "volume_above_table_ml": 24.76106667518616
+  },
+  {
+   "id": 4,
+   "name": "costco-egg",
+   "category": "costco-egg",
+   "source": "nv3d",
+   "asset_id": "nv3d_id-34-costco-egg-54g_textured",
+   "volume_ml": 67.50000000000001,
+   "mass_g": 54.0,
+   "procedural": false,
+   "generated": false,
+   "mass_source": "asset",
+   "kcal": 25.92,
+   "scene_volume_ml": 67.5000061361066,
+   "frames_visible": 24,
+   "off_container": false,
+   "pose_arkit": [
+    [
+     -0.057685891338559905,
+     0.10575010339853005,
+     -0.028196662033439956,
+     0.12319535421615935
+    ],
+    [
+     0.05041760951280594,
+     0.053967081010341644,
+     0.099254310131073,
+     -0.8499584724737307
+    ],
+    [
+     0.09714011529346947,
+     0.03478889744694078,
+     -0.06825929018666596,
+     -0.4474054370570515
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "fill": null,
+   "shape": {
+    "kind": "single"
+   },
+   "visible_surface_frac": 0.8568275597351501,
+   "contact_surface_frac": 0.019383936282506477,
+   "volume_envelope_ml": 123.00204133987427,
+   "hull_volume_ml": 73.42854379121428,
+   "envelope_ratio": 1.822252464294433,
+   "bulk_density_g_ml": 0.439017104202274,
+   "n_gt_points": 10421,
+   "bbox_arkit": [
+    [
+     0.09103374183177948,
+     -0.8769630789756775,
+     -0.47597697377204895
+    ],
+    [
+     0.15466636419296265,
+     -0.8221806883811951,
+     -0.41780173778533936
+    ]
+   ],
+   "volume_above_container_ml": 71.12792754173279,
+   "volume_above_table_ml": 72.48342561721802
+  },
+  {
+   "id": 5,
+   "name": "costco-california-sushi-roll-1",
+   "category": "costco-california-sushi-roll-1",
+   "source": "nv3d",
+   "asset_id": "nv3d_id-39-costco-california-sushi-roll-1-27g_poly",
+   "volume_ml": 24.545454545454554,
+   "mass_g": 27.0,
+   "procedural": false,
+   "generated": false,
+   "mass_source": "asset",
+   "kcal": 43.2,
+   "scene_volume_ml": 24.545456247670906,
+   "frames_visible": 22,
+   "off_container": false,
+   "pose_arkit": [
+    [
+     0.07564480629009483,
+     0.07307901319842537,
+     -0.046332212342148224,
+     0.1469455275820385
+    ],
+    [
+     -0.02723143994808197,
+     -0.03830802068114281,
+     -0.10488230735063553,
+     -0.8671801132692
+    ],
+    [
+     -0.08213199605874098,
+     0.08000816750664505,
+     -0.007898205260563756,
+     -0.4192272884949384
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "fill": null,
+   "shape": {
+    "kind": "pile"
+   },
+   "visible_surface_frac": 0.6068111455108359,
+   "contact_surface_frac": 0.04437564499484004,
+   "volume_envelope_ml": 38.95880299806595,
+   "hull_volume_ml": 29.718835134987376,
+   "envelope_ratio": 1.5872104925137973,
+   "bulk_density_g_ml": 0.6930397733559825,
+   "n_gt_points": 5814,
+   "bbox_arkit": [
+    [
+     0.11975527554750443,
+     -0.8833211660385132,
+     -0.4382394850254059
+    ],
+    [
+     0.16760510206222534,
+     -0.8473049402236938,
+     -0.39632096886634827
+    ]
+   ],
+   "volume_above_container_ml": 20.210845470428467,
+   "volume_above_table_ml": 28.223407745361328
+  },
+  {
+   "id": 6,
+   "name": "costco-california-sushi-roll-1",
+   "category": "costco-california-sushi-roll-1",
+   "source": "nv3d",
+   "asset_id": "nv3d_id-39-costco-california-sushi-roll-1-27g_poly",
+   "volume_ml": 24.545454545454554,
+   "mass_g": 27.0,
+   "procedural": false,
+   "generated": false,
+   "mass_source": "asset",
+   "kcal": 43.2,
+   "scene_volume_ml": 24.545455373818253,
+   "frames_visible": 24,
+   "off_container": false,
+   "pose_arkit": [
+    [
+     0.020342595350531074,
+     -0.1015750306825174,
+     -0.0497799839714986,
+     0.17467792129162596
+    ],
+    [
+     -0.0698419138789177,
+     0.028507940471172333,
+     -0.08671075850725174,
+     -0.8590418012423416
+    ],
+    [
+     0.08898111087048272,
+     0.045597869079334476,
+     -0.05667935601016258,
+     -0.40332142286710565
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "fill": null,
+   "shape": {
+    "kind": "pile"
+   },
+   "visible_surface_frac": 0.7574819401444789,
+   "contact_surface_frac": 0.0,
+   "volume_envelope_ml": 50.85631167888642,
+   "hull_volume_ml": 29.702259962193285,
+   "envelope_ratio": 2.0719238091398164,
+   "bulk_density_g_ml": 0.5309075532351152,
+   "n_gt_points": 5814,
+   "bbox_arkit": [
+    [
+     0.15214715898036957,
+     -0.87843918800354,
+     -0.42985832691192627
+    ],
+    [
+     0.19438809156417847,
+     -0.8384217619895935,
+     -0.3827355206012726
+    ]
+   ],
+   "volume_above_container_ml": 26.555670261383057,
+   "volume_above_table_ml": 28.31432914733887
+  }
+ ],
+ "total_volume_ml": 161.8315008437257,
+ "lidar_params": {
+  "sigma0_m": 0.001,
+  "sigma_z2": 0.004,
+  "z0_m": 0.3,
+  "bias_sigma_m": 0.0012,
+  "bias_scale_px": 25.0,
+  "lateral_px": 0.0,
+  "bleed_px": 0.0,
+  "dark_lum": 0.06,
+  "p_drop_dark": 0.1,
+  "grazing_deg": 75.0,
+  "p_drop_grazing": 0.0,
+  "edge_jump_m": 0.01,
+  "min_range_m": 0.12,
+  "smooth_factor": 0.4,
+  "noise_blur_px": 1.0,
+  "drop_mult": 0.8820020799848989,
+  "persistent": true,
+  "bias_amp_m": 0.0015,
+  "bias_mix": [
+   0.2,
+   0.8
+  ],
+  "bias_innov_frac": 0.2,
+  "field_seed": 125575283,
+  "spec_lum": 0.95,
+  "p_drop_spec": 0.1,
+  "far_bias": 0.8408993675399765,
+  "translucent_bias_m": 0.0026708399364831054,
+  "profile": "iphone_v2",
+  "lo_sigma_m": 0.0022652963026983763,
+  "lo_thr_deg": 45.0,
+  "lo_kth_deg": 15.7,
+  "lo_mix": [
+   0.3732649138423874,
+   0.3109728459592849,
+   0.3157622401983277
+  ],
+  "fixed_scale_px": 12.0,
+  "frame_scale_px": 8.0,
+  "hp_sigma_m": 0.0001,
+  "edge_sigma_px": 1.2,
+  "edge_shift_px": 0.0,
+  "conf_logit": [
+   0.594,
+   -0.216,
+   -3.92
+  ],
+  "conf1_share": 0.8,
+  "lowconf_mult": 3.1
+ },
+ "pose_noise": {
+  "enabled": true,
+  "trans_step_m": 0.001765759209153973,
+  "rot_step_deg": 0.5915407295516149,
+  "momentum": 0.48474686721427285,
+  "jump_p": 0.05,
+  "jump_m": [
+   0.005,
+   0.01
+  ]
+ },
+ "render": {
+  "spp": 64,
+  "timing_s": {
+   "setup": 12.28635549545288,
+   "render": 94.1032874584198,
+   "amodal": 156.67830324172974,
+   "total": 263.2903115749359
+  }
+ },
+ "provenance": {
+  "seed": 6,
+  "n_views": 24,
+  "views": 24,
+  "preset": "hard",
+  "git_commit": null,
+  "generator_version": "synth-2.2",
+  "scene_index": 7005,
+  "res_scale": 1.0,
+  "spp": 64,
+  "physics": "mpm",
+  "preset_args": {
+   "preset": "hard",
+   "hull_only": false,
+   "mpm_time": 1.0,
+   "n5k": true,
+   "n_hdris": 31,
+   "n_surfaces": 38
+  },
+  "noise_profile": "iphone_v2",
+  "foods": "v5"
+ }
+}

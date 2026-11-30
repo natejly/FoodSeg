@@ -1,0 +1,22 @@
+v5 tags {'v5h': 150}
+v5h
+train tags ['v5h']: 150 scenes; held tags ['v6h']: 150 scenes, 483 items
+
+| key type | held-out distinct | in training | overlap | held-out items covered by an overlapping key |
+|---|---|---|---|---|
+| mesh | 10 | 10 | 10 | 171/171 (100%) |
+| proc | 29 | 29 | 29 | 312/312 (100%) |
+| template | 12 | 12 | 12 | 122/122 (100%) |
+| hdri | 32 | 32 | 32 | 150/150 (100%) |
+| table | 35 | 34 | 30 | 143/150 (95%) |
+| dish | 2 | 2 | 2 | 150/150 (100%) |
+
+overlapping mesh: nv3d_id-11-red-apple-145g_textured, nv3d_id-12-carrot-9g_textured, nv3d_id-13-salad-beef-strip-1g_textured, nv3d_id-14-salad-beef-strip-7g_textured, nv3d_id-16-salad-beef-strip-10g_textured, nv3d_id-29-meatloaf-678g_textured, nv3d_id-34-costco-egg-54g_textured, nv3d_id-39-costco-california-sushi-roll-1-27g_poly, nv3d_id-67-half-minced-shrimp-36g_poly, nv3d_id-69-chicken-leg-30g_poly
+
+overlapping proc: procedural_leaves:bok choy, procedural_leaves:romaine, procedural_leaves:watercress, procedural_piece:applesauce, procedural_piece:baba ganoush, procedural_piece:beef stew, procedural_piece:borscht, procedural_piece:bulgur, procedural_piece:cauliflower rice, procedural_piece:chana masala, procedural_piece:chicken noodle soup, procedural_piece:cottage cheese, procedural_piece:cream of wheat, procedural_piece:farro, procedural_piece:grits, procedural_piece:minestrone, procedural_piece:orzo, procedural_piece:pea puree, procedural_piece:ratatouille, procedural_piece:rice pudding, procedural_piece:ricotta, procedural_piece:shakshuka, procedural_piece:sweet potato mash, procedural_piece:tikka masala, procedural_piece:tofu scramble, procedural_piece:wild rice, procedural_topping:bechamel, procedural_topping:teriyaki sauce, procedural_topping:tzatziki
+
+overlapping template: breakfast cheese v5, brunch plate v5, grain and curry plate v5, grain bowl v5, meat and mash v5, meze v5, orzo plate v5, porridge v5, soup bowl v5, stew supper v5, teriyaki plate v5, tikka plate v5
+
+mesh v6 keys shared with v5: ['nv3d_id-11-red-apple-145g_textured', 'nv3d_id-12-carrot-9g_textured', 'nv3d_id-13-salad-beef-strip-1g_textured', 'nv3d_id-14-salad-beef-strip-7g_textured', 'nv3d_id-16-salad-beef-strip-10g_textured', 'nv3d_id-29-meatloaf-678g_textured', 'nv3d_id-34-costco-egg-54g_textured', 'nv3d_id-39-costco-california-sushi-roll-1-27g_poly', 'nv3d_id-67-half-minced-shrimp-36g_poly', 'nv3d_id-69-chicken-leg-30g_poly']
+proc v6 keys shared with v5: ['procedural_leaves:bok choy', 'procedural_leaves:romaine', 'procedural_leaves:watercress', 'procedural_piece:applesauce', 'procedural_piece:baba ganoush', 'procedural_piece:beef stew', 'procedural_piece:borscht', 'procedural_piece:bulgur', 'procedural_piece:cauliflower rice', 'procedural_piece:chana masala', 'procedural_piece:chicken noodle soup', 'procedural_piece:cottage cheese', 'procedural_piece:cream of wheat', 'procedural_piece:farro', 'procedural_piece:grits', 'procedural_piece:minestrone', 'procedural_piece:orzo', 'procedural_piece:pea puree', 'procedural_piece:ratatouille', 'procedural_piece:rice pudding', 'procedural_piece:ricotta', 'procedural_piece:shakshuka', 'procedural_piece:sweet potato mash', 'procedural_piece:tikka masala', 'procedural_piece:tofu scramble', 'procedural_piece:wild rice', 'procedural_topping:bechamel', 'procedural_topping:teriyaki sauce', 'procedural_topping:tzatziki']
+template v6 keys shared with v5: ['breakfast cheese v5', 'brunch plate v5', 'grain and curry plate v5', 'grain bowl v5', 'meat and mash v5', 'meze v5', 'orzo plate v5', 'porridge v5', 'soup bowl v5', 'stew supper v5', 'teriyaki plate v5', 'tikka plate v5']

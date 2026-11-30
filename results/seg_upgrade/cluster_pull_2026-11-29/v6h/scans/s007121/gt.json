@@ -1,0 +1,343 @@
+{
+ "scene_id": "s007121",
+ "synthetic": true,
+ "preset": "hard",
+ "distractors": [],
+ "phone_camera": {
+  "wb_gain": [
+   1.0850251476686552,
+   1.0,
+   1.032729028656241
+  ],
+  "noise_sigma": 2.4528965098436784,
+  "blur_px_max": 2.1531902839659605,
+  "defocus_p": 0.23296450813815545,
+  "jpeg_quality": 90,
+  "ev_bias": 0.18384105508985535,
+  "vignette": 0.16684746683683524,
+  "ca_px": 0.737977836499679,
+  "sharpen": 0.14900071339158968,
+  "ae_target": 0.9584619779814624,
+  "ae_follow": 0.40334830831521196,
+  "ae_drift_ev": 0.08944089779838588,
+  "ae_phase": [
+   0.6367792555201516,
+   5.980727201850962,
+   0.4921289642681311,
+   1.058090658034193
+  ],
+  "iso": 448.00939864343945,
+  "lens_sigma": 0.7315568807515911,
+  "awb_strength": 0.3045092567848614,
+  "wb_drift": 0.023960586285310514,
+  "ccm_err": [
+   0.01125298494256747,
+   0.009986783516227938,
+   -0.020770995368803693,
+   -0.01989558596226617,
+   -0.01952120161166894,
+   -0.0033860118146099754
+  ],
+  "lt_comp": 0.8273938847131628,
+  "lt_detail": 1.0263279101818368,
+  "contrast": 0.9606142993361793,
+  "saturation": 0.9667474054452585,
+  "vibrance": 0.10024809892296907,
+  "nr_luma": 0.8985861386677801,
+  "nr_chroma": 3.2255744039097687,
+  "sharpen_sigma": 1.0215887772605456,
+  "motion_p": 0.38953724821255287,
+  "degraded": false
+ },
+ "container": {
+  "kind": "bowl",
+  "R": 0.03989385,
+  "H": 0.04333,
+  "floor": 0.006,
+  "q": 2.5,
+  "well_r": 0.01329795,
+  "rim_w": 0.00443265,
+  "wall": 0.004,
+  "edge_r": 0.002,
+  "foot_r": 0.0,
+  "square": 0.0,
+  "capacity_ml": null,
+  "asset": {
+   "mesh": "/nfs/roberts/project/cpsc4900/cpsc4900_njl36/data/datasets/online/gso/BIA_Porcelain_Ramekin_With_Glazed_Rim_35_45_oz_cup/meshes/model.obj",
+   "fmt": "obj",
+   "name": "gso_BIA_Porcelain_Ramekin_With_Glazed_Rim_35_45_oz_cup",
+   "up_axis": "Z",
+   "yaw": 6.260976425307103
+  },
+  "source": "gso",
+  "licence": "CC BY 4.0"
+ },
+ "table_plane_arkit": {
+  "normal": [
+   0.0,
+   1.0,
+   0.0
+  ],
+  "point": [
+   0.11568958202344826,
+   -0.6599190463985896,
+   -0.3252922428432578
+  ]
+ },
+ "world_to_arkit": [
+  [
+   -0.9482812094491491,
+   -0.3174314852147769,
+   0.0,
+   0.11568958202344826
+  ],
+  [
+   0.0,
+   0.0,
+   1.0,
+   -0.6599190463985896
+  ],
+  [
+   -0.3174314852147769,
+   0.9482812094491491,
+   0.0,
+   -0.3252922428432578
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   1.0
+  ]
+ ],
+ "items": [
+  {
+   "id": 1,
+   "name": "salad-beef-strip",
+   "category": "salad-beef-strip",
+   "source": "nv3d",
+   "asset_id": "nv3d_id-16-salad-beef-strip-10g_textured",
+   "volume_ml": 5.1582953389350035,
+   "mass_g": 4.126636271148001,
+   "procedural": false,
+   "generated": false,
+   "mass_source": "asset",
+   "kcal": 7.11489012252667,
+   "scene_volume_ml": 5.158295240085178,
+   "frames_visible": 24,
+   "off_container": false,
+   "pose_arkit": [
+    [
+     0.0701787237468811,
+     -0.05655639195457309,
+     0.0009856021002324607,
+     0.12000635695903174
+    ],
+    [
+     0.0008145046886056662,
+     0.0025807854253798723,
+     0.09009620547294617,
+     -0.645357074749062
+    ],
+    [
+     -0.0565591136023832,
+     -0.0701381744715871,
+     0.002520408724321666,
+     -0.330334326804373
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "fill": null,
+   "shape": {
+    "kind": "single"
+   },
+   "visible_surface_frac": 0.45951336258476266,
+   "contact_surface_frac": 0.34104507379337856,
+   "volume_envelope_ml": 6.828639268875122,
+   "hull_volume_ml": 7.377203293826376,
+   "envelope_ratio": 1.3238170403567824,
+   "bulk_density_g_ml": 0.6043131154924486,
+   "n_gt_points": 2507,
+   "bbox_arkit": [
+    [
+     0.09927795082330704,
+     -0.6517613530158997,
+     -0.3569370210170746
+    ],
+    [
+     0.14056234061717987,
+     -0.6380678415298462,
+     -0.30252161622047424
+    ]
+   ],
+   "volume_above_container_ml": 0.0,
+   "volume_above_table_ml": 6.112564086914063
+  },
+  {
+   "id": 2,
+   "name": "red-apple",
+   "category": "red-apple",
+   "source": "nv3d",
+   "asset_id": "nv3d_id-11-red-apple-145g_textured",
+   "volume_ml": 118.56293985946407,
+   "mass_g": 94.85035188757125,
+   "procedural": false,
+   "generated": false,
+   "mass_source": "asset",
+   "kcal": 55.96170761366704,
+   "scene_volume_ml": 118.56292893474038,
+   "frames_visible": 24,
+   "off_container": false,
+   "pose_arkit": [
+    [
+     0.33609082698930065,
+     -0.8017021920512296,
+     -0.005517292093408506,
+     0.10861361052767816
+    ],
+    [
+     -0.00915231928229332,
+     -0.009818756952881813,
+     0.8692145347595215,
+     -0.6193163959052062
+    ],
+    [
+     -0.8016690116116999,
+     -0.3359926440252437,
+     -0.012236521653412515,
+     -0.3242561898519704
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "fill": null,
+   "shape": {
+    "kind": "single"
+   },
+   "visible_surface_frac": 0.7920296869958051,
+   "contact_surface_frac": 0.12092610519522426,
+   "volume_envelope_ml": 141.461061835289,
+   "hull_volume_ml": 123.22129356645816,
+   "envelope_ratio": 1.1931305178748663,
+   "bulk_density_g_ml": 0.6705050185330208,
+   "n_gt_points": 12396,
+   "bbox_arkit": [
+    [
+     0.07935602217912674,
+     -0.6517195105552673,
+     -0.3551408052444458
+    ],
+    [
+     0.13761505484580994,
+     -0.5870487689971924,
+     -0.29264703392982483
+    ]
+   ],
+   "volume_above_container_ml": 51.52561521530152,
+   "volume_above_table_ml": 126.8489556312561
+  }
+ ],
+ "total_volume_ml": 123.72123519839907,
+ "lidar_params": {
+  "sigma0_m": 0.001,
+  "sigma_z2": 0.004,
+  "z0_m": 0.3,
+  "bias_sigma_m": 0.0012,
+  "bias_scale_px": 25.0,
+  "lateral_px": 0.0,
+  "bleed_px": 0.0,
+  "dark_lum": 0.06,
+  "p_drop_dark": 0.1,
+  "grazing_deg": 75.0,
+  "p_drop_grazing": 0.0,
+  "edge_jump_m": 0.01,
+  "min_range_m": 0.12,
+  "smooth_factor": 0.4,
+  "noise_blur_px": 1.0,
+  "drop_mult": 1.1094743386717674,
+  "persistent": true,
+  "bias_amp_m": 0.0015,
+  "bias_mix": [
+   0.2,
+   0.8
+  ],
+  "bias_innov_frac": 0.2,
+  "field_seed": 561210350,
+  "spec_lum": 0.95,
+  "p_drop_spec": 0.1,
+  "far_bias": 0.6955172686742093,
+  "translucent_bias_m": 0.001873604902035786,
+  "profile": "iphone_v2",
+  "lo_sigma_m": 0.0020025328807604685,
+  "lo_thr_deg": 45.0,
+  "lo_kth_deg": 15.7,
+  "lo_mix": [
+   0.3565961229009745,
+   0.40596973481184545,
+   0.23743414228718013
+  ],
+  "fixed_scale_px": 12.0,
+  "frame_scale_px": 8.0,
+  "hp_sigma_m": 0.0001,
+  "edge_sigma_px": 1.2,
+  "edge_shift_px": 0.0,
+  "conf_logit": [
+   0.594,
+   -0.216,
+   -3.92
+  ],
+  "conf1_share": 0.8,
+  "lowconf_mult": 3.1
+ },
+ "pose_noise": {
+  "enabled": true,
+  "trans_step_m": 0.002738214202349885,
+  "rot_step_deg": 0.42926010295393774,
+  "momentum": 0.5017225980121538,
+  "jump_p": 0.05,
+  "jump_m": [
+   0.005,
+   0.01
+  ]
+ },
+ "render": {
+  "spp": 64,
+  "timing_s": {
+   "setup": 5.206149578094482,
+   "render": 96.59592485427856,
+   "amodal": 72.7661645412445,
+   "total": 174.71422863006592
+  }
+ },
+ "provenance": {
+  "seed": 6,
+  "n_views": 24,
+  "views": 24,
+  "preset": "hard",
+  "git_commit": null,
+  "generator_version": "synth-2.2",
+  "scene_index": 7121,
+  "res_scale": 1.0,
+  "spp": 64,
+  "physics": "mpm",
+  "preset_args": {
+   "preset": "hard",
+   "hull_only": false,
+   "mpm_time": 1.0,
+   "n5k": true,
+   "n_hdris": 31,
+   "n_surfaces": 38
+  },
+  "noise_profile": "iphone_v2",
+  "foods": "v5"
+ }
+}

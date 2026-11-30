@@ -1,0 +1,59 @@
+== FILE SANITY (scratch) /nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/synthv6/heldout
+list rows 150 ids == s007000..s007149: True all tag v6h: True
+(rgb, depth, conf) file counts per scene: {(24, 24, 24): 150} | scenes failing file checks: [] | total mask files 3750
+stray .tmp scene dirs: [] | total scans dirs: 150
+batch_report failed: {} skipped: []
+
+== LEAKAGE
+adapter-side lists (sam3_lora/splits): train 589 val 57 dev 174 | train tags {'v3train': 201, 'gtrain': 388} | dev tags {'gtrain': 98, 'gval': 7, 'v3train': 39, 'v3val': 30}
+[1-2] split_check.check (train, val, dev vs v6h): PASS
+ {
+ "n": {
+  "train": 589,
+  "val": 57,
+  "dev": 174,
+  "test": 150
+ },
+ "asset_checked": true,
+ "test_train_mesh_overlap": 0,
+ "dev_train_mesh_overlap": 70,
+ "dev_train_mesh_items_covered": "297/300",
+ "test_dev_mesh_overlap": 0,
+ "test_train_proc_overlap": 0,
+ "dev_train_proc_overlap": 48,
+ "dev_train_proc_items_covered": "256/256",
+ "test_dev_proc_overlap": 0,
+ "test_train_template_overlap": 0,
+ "dev_train_template_overlap": 41,
+ "dev_train_template_items_covered": "103/137",
+ "test_dev_template_overlap": 0
+}
+[table] v6h vs train+val
+train tags ['a']: 646 scenes; held tags ['t']: 150 scenes, 483 items
+
+| key type | held-out distinct | in training | overlap | held-out items covered by an overlapping key |
+|---|---|---|---|---|
+| mesh | 10 | 81 | 0 | 0/171 (0%) |
+| proc | 29 | 48 | 0 | 0/312 (0%) |
+| template | 12 | 188 | 0 | 0/122 (0%) |
+| hdri | 32 | 32 | 32 | 150/150 (100%) |
+| table | 35 | 39 | 35 | 150/150 (100%) |
+| dish | 2 | 2 | 2 | 150/150 (100%) |
+
+[table] v6h vs dev
+train tags ['a']: 174 scenes; held tags ['t']: 150 scenes, 483 items
+
+| key type | held-out distinct | in training | overlap | held-out items covered by an overlapping key |
+|---|---|---|---|---|
+| mesh | 10 | 72 | 0 | 0/171 (0%) |
+| proc | 29 | 48 | 0 | 0/312 (0%) |
+| template | 12 | 75 | 0 | 0/122 (0%) |
+| hdri | 32 | 32 | 32 | 150/150 (100%) |
+| table | 35 | 33 | 30 | 142/150 (95%) |
+| dish | 2 | 2 | 2 | 150/150 (100%) |
+
+[3] generator seeds: v6 {6: 150} | adapter-side {0: 270, 2: 550}
+    seed overlap: [] | (seed, scene_index) pair overlap: 0 | bare scene-name overlap: 0 (names repeat across sets by design; ids are tag/name)
+    scene_index range v6 7000 7149 | adapter-side 0 2599
+
+LEAKAGE RESULT: PASS (zero mesh / generator / template overlap vs train, val, dev; no (seed, scene_index) overlap)
