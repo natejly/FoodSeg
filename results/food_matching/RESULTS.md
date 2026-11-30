@@ -2,6 +2,10 @@
 
 Pre-registration `PREREG.md` (commit 90bfac55, before any method change); lookup pick `PICK.md` (before the lookup TEST score). Code: `pipeline/foodscan/matching.py` (levels L0-L4), `pipeline/eval/food_matching*.py`, `food_matching_vlm.py`; tests `pipeline/tests/test_matching_levels.py`. Tables: `lookup_tune.md`, `lookup_test.md`, `vlm_tune.md`, `vlm_test.md`; audit `AUDIT.md`; raw VLM outputs with picks, values and reasons `vlm_runs/`. TUNE = 139 MF3D objects (E1b dev), TEST = E1's 151 held-out objects (147 / 132 after dropping objects whose FNDDS code is not in the local table).
 
+## Update 2026-11-30
+
+L1 (with onion rings / corn stick / doughnut fixed) is now the default: `ADOPTED_L1.md`. Measured-density rows (level L1d) were built and tested, not adopted: `DENSITY_TABLE.md`. The verdict below is as of the first write-up.
+
 ## Verdict
 
 **Nothing is adopted; `SETTINGS["matching"]` stays "L0" (the old lookup).** The bug-fix level L1 is available opt-in (`SETTINGS["matching"] = "L1"`). No lookup level and no VLM arm met the adoption rule on TEST: the rule needs top-1 retrieval or density APE to improve with a paired category-bootstrap CI excluding 0, and neither moved. Reasons, in order of size: (1) the density error on MF3D is a table and ground-truth spread floor (within-category sd of ln density 0.31, MASS_BUDGET), not a matching error; the mislabelled rows the audit finds touch few MF3D objects. (2) Top-1 exact-code retrieval is limited by granularity (MF3D codes are one of several equally defensible entries) and by the VLM name being wrong for about 40 % of objects; oracle names reach only 40.8 % top-1 on TEST. (3) The VLM arms do not beat the lookup on a table-independent endpoint, and composition arms (V4 / V5) are worse than the lookup on single foods.

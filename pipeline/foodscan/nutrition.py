@@ -278,7 +278,10 @@ def _toks(s: str, alias: bool = False) -> list[str]:
             if w == ",":
                 out.append(",")
             elif alias:
-                a = _FNDDS_ALIASES.get(_sing(w), _sing(w)).split()
+                if _matching().at_least("L1"):
+                    a = {**_FNDDS_ALIASES, "doughnut": "doughnut", **_matching().ALIAS_L1}.get(_sing(w), _sing(w)).split()
+                else:
+                    a = _FNDDS_ALIASES.get(_sing(w), _sing(w)).split()
                 out += [_sing(x) for x in a] if _matching().at_least("L1") else a    # L1: "fries" must be the indexed "fry"
             else:
                 out += _sing(w).split()
@@ -463,7 +466,7 @@ def generic_per100g(data_dir: Path | str = DEFAULT_DATA_DIR) -> dict | None:
     """Flagged fallback for an unnamed ("food") item: per-nutrient median of the FNDDS values of every food in the
     bulk-density table (the foods the pipeline knows densities for). Low confidence by construction."""
     from .density_table import default_table
-    rows = [r for r in (fndds_per100g(t.food, data_dir) for t in default_table().rows) if r]
+    rows = [r for r in (fndds_per100g(t.food, data_dir) for t in default_table().base_rows) if r]
     if not rows:
         return None
     med = {k: statistics.median(r[k] for r in rows) for k in ("kcal", "protein_g", "carb_g", "fat_g")}

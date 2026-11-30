@@ -52,8 +52,8 @@ SETTINGS = {
     "dish_surface": "flat",          # BEST_RESULTS s.8 default; FINAL_DEFAULTS.md Part B2
     "mass_rule": "envelope",         # envelope volume x bulk density (BEST_RESULTS s.6; run_meal default)
     "voxel": 0.0015,                 # run_meal default TSDF voxel (m)
-    "matching": "L0",                # NOT a run_meal kwarg: foodscan/matching.py level of the name -> density row / FNDDS entry lookup. "L0" = the lookup as
-                                     # before results/food_matching/RESULTS.md; "L1" (bug fixes) is opt-in: it did not beat L0 on the held-out half, so it is NOT the default.
+    "matching": "L1",                # NOT a run_meal kwarg: foodscan/matching.py level of the name -> density row / FNDDS entry lookup. "L0" = the lookup as
+                                     # before results/food_matching/RESULTS.md; "L1" (table-mapping bug fixes) is the default since results/food_matching/ADOPTED_L1.md (a correctness fix, not a significant benchmark win).
     "rename_fusion": True,           # NOT a run_meal kwarg: recompute() only. E1b rule F1 (results/user_hints/ADOPTED_F1.md): a generic or
                                      # unresolvable rename keeps the VLM name for the density + nutrition lookup; the display name is always the user's.
 }

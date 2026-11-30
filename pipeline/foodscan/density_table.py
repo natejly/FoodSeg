@@ -29,6 +29,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_CSV = ROOT / "data" / "density" / "bulk_density.csv"
+FAO_CSV = ROOT / "data" / "density" / "bulk_density_fao.csv"      # measured rows, used at matching level L1d (results/food_matching/DENSITY_TABLE.md)
 N5K_INGR = ROOT / "data" / "datasets" / "Nutrition5k" / "metadata" / "ingredients_metadata.csv"
 SYNTH_DENSITY = ROOT / ".claude" / "worktrees" / "synth-hard" / "pipeline" / "synth" / "density.py"
 ENVELOPE_ITEMS = ROOT / "results" / "rq1" / "envelope_items.csv"
@@ -69,17 +70,22 @@ def _sing(w: str) -> str:
 
 
 class DensityTable:
-    def __init__(self, path: Path | str = DEFAULT_CSV):
+    def __init__(self, path: Path | str = DEFAULT_CSV, ext: Path | str | None = None):
+        """ext: extra rows (measured densities) whose names and synonyms take precedence over the base rows' proxy synonyms;
+        the kind / global medians stay those of the base rows so fallbacks do not move."""
         self.path = Path(path)
-        self.rows: list[Row] = []
-        with open(self.path, newline="") as f:
-            for r in csv.DictReader(f):
-                self.rows.append(Row(
-                    food=r["food"], kind=r["kind"], bulk=float(r["bulk_density_g_ml"]),
-                    material=float(r["material_density_g_ml"]) if r.get("material_density_g_ml") else None,
-                    synonyms=tuple(x for x in r.get("synonyms", "").split(";") if x),
-                    source=r["source"], basis=r["basis"], is_estimate=r["is_estimate"] == "1",
-                    uncertainty=r.get("uncertainty", "")))
+
+        def load(p):
+            with open(p, newline="") as f:
+                return [Row(food=r["food"], kind=r["kind"], bulk=float(r["bulk_density_g_ml"]),
+                            material=float(r["material_density_g_ml"]) if r.get("material_density_g_ml") else None,
+                            synonyms=tuple(x for x in r.get("synonyms", "").split(";") if x),
+                            source=r["source"], basis=r["basis"], is_estimate=r["is_estimate"] == "1",
+                            uncertainty=r.get("uncertainty", "")) for r in csv.DictReader(f)]
+        base = load(self.path)
+        extra = load(ext) if ext else []
+        self.rows: list[Row] = extra + base
+        self.base_rows: list[Row] = base      # fallbacks (kind / global medians, the generic 'food' kcal) use these only
         self.exact: dict[str, Row] = {}
         self.syn: dict[str, Row] = {}
         for r in self.rows:
@@ -87,9 +93,8 @@ class DensityTable:
         for r in self.rows:
             for s in r.synonyms:
                 self.syn.setdefault(norm(s), r)
-        self.kind_median = {k: statistics.median(r.bulk for r in self.rows if r.kind == k)
-                            for k in {r.kind for r in self.rows}}
-        self.global_median = statistics.median(r.bulk for r in self.rows)
+        self.kind_median = {k: statistics.median(r.bulk for r in base if r.kind == k) for k in {r.kind for r in base}}
+        self.global_median = statistics.median(r.bulk for r in base)
 
     def _syn_l1(self) -> dict[str, Row]:
         """synonym map without the L1-dropped proxies (matching.DROP_SYNONYMS), plus the moved ones."""
@@ -215,9 +220,14 @@ class DensityTable:
         return row.bulk, row.material, ratio
 
 
-@lru_cache(maxsize=1)
+@lru_cache(maxsize=2)
+def _table(fao: bool) -> DensityTable:
+    return DensityTable(ext=FAO_CSV if fao else None)
+
+
 def default_table() -> DensityTable:
-    return DensityTable()
+    from . import matching
+    return _table(matching.fao_rows())
 
 
 def lookup(name: str, kind: str | None = None) -> tuple[float, str, float]:

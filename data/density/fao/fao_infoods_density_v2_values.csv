@@ -1,0 +1,535 @@
+food,density_g_ml,specific_gravity,biblio_id
+"Apple juice, canned or bottled, unsweetened, with added ascorbic acid",1.0433966932875001,1.045725,USDA
+"Apple juice, canned or bottled, unsweetened, without added ascorbic acid",1.0433966932875001,1.045725,USDA
+"Beverages, fruit juice drink, reduced sugar, with vitamin E added",1.0430973612375001,1.045425,USDA
+"Carbonated beverage, tonic water",1.0210548816334075,1.0233333333000001,USDA
+"Cranberry juice cocktail, bottled",1.051653269,1.054,USDA
+"Cranberry-apple juice drink, bottled",1.06352677365,1.0659000000000001,USDA
+Fruit juice,1.06,,FNDDS 4.1
+Grape juice,1.054,,S&W
+"Grape juice, canned or bottled, unsweetened, with added ascorbic acid",1.06352677365,1.0659000000000001,USDA
+"Grape juice, canned or bottled, unsweetened, without added ascorbic acid",1.06352677365,1.0659000000000001,USDA
+"Guanabana nectar, canned",1.0176790813249998,1.0199499999999999,USDA
+"Guava nectar, canned",1.0226679488250001,1.02495,USDA
+"Ice, crushed",0.56-0.72,,ASI
+"Juice, apple and grape blend, with added ascorbic acid",1.0481111730749999,1.0504499999999999,USDA
+"Juice, apple, grape and pear blend, with added ascorbic acid and calcium",1.0496577220000001,1.052,USDA
+"Lemonade, frozen concentrate, pink",1.23723914,1.24,USDA
+"Lemonade, frozen concentrate, white",1.167345106325,1.16995,USDA
+"Mango nectar, canned",0.99772361132499998,0.99995000000000001,USDA
+"Meal supplement drink, NESTLE, SUPLIGEN, canned, peanut flavor",1.0376345513249998,1.0399499999999999,USDA
+Orange juice,1.038,,S&W
+Orange juice with calcium,1.038,,S&W
+"Orange juice, canned, unsweetened",1.0429061212834076,1.0452333333000001,USDA
+Orange soda (sweetened with sugar),1.0289999999999999,,S&W
+"QUAKER OATS, PROPEL Fitness Water, fruit-flavored, non-carbonated",1.000218045075,1.0024500000000001,USDA
+"Soft drinks, diet soda",0.98799999999999999,,S&W
+Soy drink,1.08,,FNDDS 4.1
+Soya + milk + sugar,1.05,,KEN
+Soya + sugar,1.05,,KEN
+"Sports drink, COCA-COLA, POWERADE, lemon-lime flavored, ready-to-drink",1.0276069276499999,1.0299,USDA
+"Sports drink, PEPSICO QUAKER GATORADE, GATORADE, original, fruit-flavored, ready-to-drink",1.0276069276499999,1.0299,USDA
+"Tamarind nectar, canned",1.012690213825,1.01495,USDA
+"Water, ice, 0 °C",0.91600000000000004,,TB
+"Water, ice, 4 °C",0.999,,TB
+"Water, liquid, 20 °C",0.998,,TB
+"Water, mineralwater",1.035-1.04,,DK
+"Coffee, brewed",1,,FNDDS 4.1
+"Coffee, expresso",1,,FNDDS 4.1
+"Coffee, green (beans)",0.59-0.62,0.59-0.62,ASI
+"Coffee, powder (nescafé)",0.25,,RC
+"Coffee, roasted (beans)",0.35-0.38,0.35-0.38,ASI
+"Miso, broth, ready to drink",1.06,,FNDDS 4.1
+"Powder, chocolate drinking powder",0.5-0.55,,RC
+Powders,0.2-0.25,,KEN
+"Tea, black (tea leaves)",0.48,,KEN
+"Tea, herbal, Ciakimora (leaves + water)",1,,KEN
+"Tea, herbal, Ciakimora leaves",0.23,,KEN
+"Tea, flakes",0.38,,ASI
+"Tea, powdered",0.43,,ASI
+"Tea, liquid",1,,FNDDS 4.1
+"Tea, only (tea leaves + water)",1,,KEN
+"Tea, ready-to-drink, ARIZONA iced tea, with lemon flavor",1.033693346,1.036,USDA
+"Tea, ready-to-drink, LIPTON BRISK iced tea, with lemon flavor",1.031697799,1.034,USDA
+"Tea, ready-to-drink, NESTLE, COOL NESTEA ice tea lemon flavor",1.033693346,1.036,USDA
+"Beer, light",1.000242840045807,1.0024748503000001,USDA
+"Beer, light, BUD LIGHT",1.0004674884500002,1.0027000000000001,USDA
+"Beer, light, BUDWEISER SELECT",0.99687550385000012,0.9991000000000001,USDA
+"Beer, light, MICHELOB ULTRA",0.99587773035000005,0.9981000000000001,USDA
+"Beer, local (non specific)",0.95999997854232788,,KEN
+"Beer, pilsner",1.0069999999999999,,DK
+"Beer, pilsner, 4 °C",1.008,,TB
+"Beer, regular, all",1.0080403856694287,1.0102897959000001,USDA
+"Beer, regular, BUDWEISER",1.0047579145000001,1.0070000000000001,USDA
+"Beer, commercial (white cap etc.)",0.97000002861022949,,KEN
+"Alcohol, ethyl",0.78900000000000003,,TB
+Liqueur,1.03-1.150,,DK
+"Spirits, 45% alcohol (whiskey)",0.93899999999999995,,DK
+"Spirits, 70% alcohol",0.88500000000000001,,DK
+"Spirits, 75% alcohol",0.873,,DK
+"Wine, table, all",0.99259511669851552,0.99481006130000005,USDA
+"Wine, table, red",0.99167265234852975,0.99388553850000005,USDA
+"Wine, table, red, Barbera",0.99207371888124996,0.99428749999999999,USDA
+"Wine, table, red, Burgundy",0.99654766401422212,0.99877142860000001,USDA
+"Wine, table, red, Cabernet Franc",0.99092544791159243,0.9931366667,USDA
+"Wine, table, red, Cabernet Sauvignon",0.99180141541781419,0.99401458890000005,USDA
+"Wine, table, red, Carignane",0.99278463249999993,0.995,USDA
+"Wine, table, red, Claret",0.99370076996822232,0.99591818180000002,USDA
+"Wine, table, red, Gamay",0.99157400068659252,0.99378666670000004,USDA
+"Wine, table, red, Lemberger",0.99333794330444425,0.9955545455,USDA
+"Wine, table, red, Merlot",0.99125494734403297,0.99346690140000005,USDA
+"Wine, table, red, Mouvedre",0.9909886402000001,0.99320000000000008,USDA
+"Wine, table, red, Petite Sirah",0.99379437928199998,0.99601200000000001,USDA
+"Wine, table, red, Pinot Noir",0.99055615577531175,0.99276655050000007,USDA
+"Wine, table, red, Sangiovese",0.99115968711422209,0.99337142860000005,USDA
+"Wine, table, red, Syrah",0.99181014034840753,0.99402333330000003,USDA
+"Wine, table, red, Zinfandel",0.99208619105000007,0.99430000000000007,USDA
+"Wine, table, white",0.99254566574675007,0.99476050000000005,USDA
+"Wine, table, white, Chardonnay",0.98919007424303407,0.99139742060000002,USDA
+"Wine, table, white, Chenin Blanc",0.9954760625589687,0.99769743590000004,USDA
+"Wine, table, white, Fume Blanc",0.99001581103749992,0.99222499999999991,USDA
+"Wine, table, white, Gewurztraminer",0.99475083318537272,0.99697058820000006,USDA
+"Wine, table, white, late harvest",1.038375206276906,1.0406923077000001,USDA
+"Wine, table, white, late harvest, Gewurztraminer",1.0290370696334077,1.0313333333000001,USDA
+"Wine, table, white, Muller Thurgau",0.99679107684618817,0.99901538460000006,USDA
+"Wine, table, white, Muscat",1.011014224043177,1.0132702703000001,USDA
+"Wine, table, white, Pinot Blanc",0.98885703321355545,0.99106363640000006,USDA
+"Wine, table, white, Pinot Gris (Grigio)",0.98882962816704967,0.99103617020000001,USDA
+"Wine, table, white, Riesling",0.99796143682492067,1.0001883562,USDA
+"Wine, table, white, Sauvignon Blanc",0.99017675329993293,0.99238630140000006,USDA
+"Wine, table, white, Semillon",0.99541424849509663,0.99763548390000001,USDA
+"Wine, white",1-1.04,,DK
+Milk (non-fat dry),0.56000000000000005,,ASI
+Milk (powdered whole),0.56000000000000005,,ASI
+Milk (powdered),0.21,,ASI
+"Milk shake, fruit and other",1,,FNDDS 4.1
+"Milk, acidophilus cultured",1.01,,DK
+"Milk, buttermilk",1.022,,DK
+"Milk, chocolate milk, skimmed",1.056,,DK
+"Milk, cow, whole",1.0399999618530273,,KEN
+"Milk, goat, whole",1.08,,FNDDS 4.1
+"Milk, liquid, partially skimmed",1.034,,DK
+"Milk, liquid, skimmed",1.0329999999999999,,TB
+"Milk, liquid, skimmed",1.036,,DK
+"Milk, liquid, whole",1.03,,TB
+"Milk, liquid, whole",1.0309999999999999,,DK
+Butter,0.91100000000000003,,TB
+"Butter, margarine",0.96,,RC
+"Buttermilk, dried",0.5,,ASI
+Casein,0.57999999999999996,,ASI
+"Cheese, emmentaler, grated",0.34,,RC
+"Cream, 13% fat",1.0129999999999999,,DK
+"Cream, 38% fat",0.98399999999999999,,DK
+"Cream, 9% fat",1.0169999999999999,,DK
+"Cream, heavy",0.99399999999999999,,TB
+"Cream, light",1.012,,TB
+"Cream, sour (crème fraiche about 18% fat)",1.0049999999999999,,DK
+"Cream, sour (crème fraiche about 38% fat)",0.97799999999999998,,DK
+"Cream, whipped",0.496,,S&W
+Ice cream,0.55400000000000005,,S&W
+"Ice cream, light (formerly ice milk)",0.55531485131597413,,FNDDS 4.1
+"Ice cream, light, no sugar added",0.57972429532986314,,FNDDS 4.1
+"Ice cream, no sugar added",0.53700776830555741,,FNDDS 4.1
+"Ice cream, regular",0.56141721231944641,,FNDDS 4.1
+"Ice cream, rich",0.62244082235416887,,FNDDS 4.1
+"Sour milk, cow, whole",0.98000001907348633,,KEN
+"Yoghurt, berry, low fat, artificially sweetened",1.06,,FNDDS 4.1
+"Yoghurt, fruits",1.045-1.06,,DK
+"Yoghurt, plain, unsweetened",1.06,,FNDDS 4.1
+"Yoghurt, plain, unsweetened",1.0309999999999999,,DK
+"Yoghurt, strawberry, low fat",1.08,,FNDDS 4.1
+"Cooking oil, elianto oil, salad, golden fry, rina",0.87999999523162842,,KEN
+"Cooking oil, sima",0.88,,KEN
+"Cooking oil, tily, chipo, pura",0.88,,KEN
+"Oil, other than palmoil",0.92,,DK
+"Oil, palmoil",0.89,,DK
+"Oil, sunflower",0.96,,RC
+"Oil, vegetable, coconut",0.92400000000000004,,TB
+"Oil, vegetable, corn",0.92200000000000004,,TB
+"Oil, vegetable, olive",0.91800000000000004,,TB
+"Oil, vegetable, palm",0.91500000000000004,,TB
+"Oil, vegetable, peanut",0.91400000000000003,,TB
+"Oil, vegetable, soya",0.92700000000000005,,TB
+Animal fat,0.7,,KEN
+Lard,0.91900000000000004,,TB
+"Mayonnaise, light",1,,TB
+"Mayonnaise, traditional",0.91,,TB
+Solid vegetable fat kimbo,0.6,,KEN
+Solid vegetable fat rina,0.67,,KEN
+Barley,0.62,,TB
+"Barley malt, flour",0.72,,ASI
+"Barley, fine ground",0.74,,ASI
+"Barley, meal",0.45,,ASI
+"Barley, flour",0.61,,ASI
+"Barley, flour, malted",0.64,,ASI
+"Barley, ground",0.38-0.42,,ASI
+"Barley, malted",0.49,,ASI
+"Barley, rolled",0.34-0.38,,ASI
+"Barley, scoured",0.66,,ASI
+"Barley, whole",0.61-0.69,,ASI
+Biscuits,0.41-0.53,,FNDDS 4.1
+Bran,0.56000000000000005,,ASI
+Bread,0.28999999999999998,,FNDDS 4.1
+"Bread, cornbread",0.433,,S&W
+"Bread, roll, soft",0.18,,FNDDS 4.1
+"Bread, white",0.42,,KEN
+"Bread, white, sliced, prepacked",0.28999999999999998,,FNDDS 4.1
+Breadcrumbs,0.45,,RC
+"Breakfast cereal, cornflakes (dry cereal)",0.11700000000000001,,S&W
+"Breakfast cereal, muesli w/ fruits&nuts",0.37,,FNDDS 4.1
+"Breakfast cereal, raisin bran",0.26,,FNDDS 4.1
+"Breakfast cereal, type Cheerios",0.13,,FNDDS 4.1
+"Breakfast cereal, type Corn flakes",0.1,,RC
+"Breakfast cereal, type Crispix",0.13,,FNDDS 4.1
+"Breakfast cereal, type frosted flakes",0.18,,FNDDS 4.1
+"Breakfast cereal, type Just Right",0.24,,FNDDS 4.1
+"Breakfast cereal, type rice krispies",0.12,,FNDDS 4.1
+"Buckwheat, bran",0.25,,ASI
+"Buckwheat, flour",0.66,,ASI
+"Buckwheat, whole",0.59-0.66,,ASI
+"Bulrush mille, fermented flour",0.56000000000000005,,KEN
+Cake,0.41499999999999998,,S&W
+Cake mix,0.7,,ASI
+"Corn/maize flour, white",0.55000001192092896,,KEN
+"Corn/maize starch, loosely packed",0.54,,TB
+Corn/maize sugar,0.33,,ASI
+"Corn/maize, boiled",0.89999997615814209,,KEN
+"Corn/maize, boiled with fat",0.89999997615814209,,KEN
+"Corn/maize, bran",0.21,,ASI
+"Corn/maize, chops (coarse)",0.64-0.70,,ASI
+"Corn/maize, chops (fine)",0.58-0.62,,ASI
+"Corn/maize, chops (medium)",0.61-0.67,,ASI
+"Corn/maize, cobs",0.27,,ASI
+"Corn/maize, cracked (coarse)",0.64,,ASI
+"Corn/maize, ear",0.9,,TB
+"Corn/maize, ear",0.9,,ASI
+"Corn/maize, fermented flour",0.55000000000000004,,KEN
+"Corn/maize, flour",0.82,,ASI
+"Corn/maize, meal",0.64,,ASI
+"Corn/maize, flour",0.62,,ASI
+"Corn/maize, germ flour",0.56000000000000005,,ASI
+"Corn/maize, gluten flour",0.51-0.69,,ASI
+"Corn/maize, grits",0.64-0.69,,ASI
+"Corn/maize, ground",0.54-0.58,,ASI
+"Corn/maize, kibbled",0.32-0.35,,ASI
+"Corn/maize, mash",0.72,,ASI
+"Corn/maize, shelled",0.72,,TB
+"Corn/maize, starch",0.67,,ASI
+"Corn/maize, starch, tightly packed",0.63,,TB
+"Corn/maize, white, boiled",0.85000002384185791,,KEN
+"Corn/maize, white, dry",0.81000000238418579,,KEN
+"Corn/maize, whole kernel, dried, cracked (Njenga)",0.81000000238418579,,KEN
+"Corn/maize, whole kernel, dried, cracked, boiled (Njenga)",1.0700000524520874,,KEN
+"Corn/maize, whole shelled",0.72,,ASI
+Donut mix,0.64,,ASI
+Dough mix,0.59,,ASI
+"Finger millet, fermented flour",0.61,,KEN
+Millet,0.64,,ASI
+Millet,0.64,,TB
+"Millet flour, bulrush",0.56000000238418579,,KEN
+"Millet flour, finger",0.61000001430511475,,KEN
+"Millet, bulrush",0.89999997615814209,,KEN
+"Millet, finger",0.81000000238418579,,KEN
+Oat Flour,0.53,,ASI
+Oat middlings,0.61,,ASI
+Oats,0.41,,TB
+Oats,0.43,,ASI
+"Oats groats, whole",0.74,,ASI
+"Oats, ground",0.46,,ASI
+"Oats, hulls",0.13,,ASI
+"Oats, rolled",0.30-0.38,,ASI
+"Pasta, short macaroni style, boiled",0.55000000000000004,,RC
+"Pasta, short macaroni style, raw",0.39,,RC
+"Pasta/ noodles, boiled",0.5899999737739563,,KEN
+"Porridge flour bonavist, boiled",0.73000001907348633,,KEN
+"Porridge flour bonavist, raw",0.8399999737739563,,KEN
+Porridge flour ken-uji + lemon extract,0.54000002145767212,,KEN
+"Porridge flour ken-uji:F.mill, bul, sorg, wheat",0.60000002384185791,,KEN
+"Porridge, maize, flour + water",1.0499999523162842,,KEN
+Rice,0.72,,ASI
+"Rice, boiled",0.73,,KEN
+"Rice, boiled with fat",0.69999998807907104,,KEN
+"Rice, bran",0.42,,ASI
+"Rice, hulled",0.75,,TB
+"Rice, puffed",0.1,,ASI
+"Rice, raw",0.85,,KEN
+"Rice, rough",0.57999999999999996,,TB
+"Rice, white, boiled",0.73,,RC
+"Rice, white, raw",0.82,,RC
+Rye,0.72,,TB
+"Rye, bran",0.24-0.32,,ASI
+"Rye, flour",0.67,,ASI
+"Rye, malted",0.51,,ASI
+"Rye, middlings",0.67,,ASI
+"Rye, shorts",0.54,,ASI
+"Rye, whole",0.69-0.72,,ASI
+"Semolina, raw",0.78,,RC
+"Sorghum, fermented flour",0.54,,KEN
+"Sorghum, flour",0.54000002145767212,,KEN
+"Sorghum, seed",0.51-0.56,,ASI
+"Soy, flour",0.7,,ASI
+"Soya, flour",0.64,,ASI
+Wheat,0.77,,TB
+"Wheat, bran",0.18-0.26,,ASI
+"Wheat, cracked",0.56000000000000005,,ASI
+"Wheat, cut",0.74,,ASI
+"Wheat, flour",0.48,,ASI
+"Wheat, flour",0.57999998331069946,,KEN
+"Wheat, flour",0.67,,ASI
+"Wheat, flour",0.52100000000000002,,S&W
+"Wheat, flour, malted",0.66,,ASI
+"Wheat, flour, white",0.67,,RC
+"Wheat, flour, wholemeal",0.55000000000000004,,RC
+"Wheat, gluten",0.69,,ASI
+"Wheat, hulls",0.7,,ASI
+"Wheat, middlings",0.24,,ASI
+"Wheat, shaved",0.54,,ASI
+"Wheat, whole",0.72-0.83,,ASI
+Whey,0.56000000000000005,,ASI
+"Arrowroot/cocoyam, boiled",0.53500000000000003,,KEN
+"Arrowroot/cocoyam, raw",0.51999998092651367,,KEN
+"Cassava,flour",0.55000001192092896,,KEN
+"Cassava, boiled",0.63,,KEN
+"Cassava, raw",0.62999999523162842,,KEN
+"Potato, english, boiled",0.59,,KEN
+"Potato, english, raw",0.5899999737739563,,KEN
+"Potatoes, flakes",0.21,,ASI
+"Potatoes, powdered",0.77,,ASI
+"Sweet potato, boiled",0.65,,KEN
+"Sweet potato, raw",0.44,,KEN
+"Yam, boiled",0.79,,KEN
+"Yam, raw",0.66,,KEN
+Almonds,0.46,,ASI
+Cashews,0.5,,ASI
+Coconut Chips,0.61,,ASI
+Flaxseed,0.7,,ASI
+Nuts,0.63,,FNDDS 4.1
+Peanuts,0.53,,ASI
+"Peanuts, shelled",0.69,,ASI
+"Peanuts, unshelled",0.27-0.38,,ASI
+"Pistachio, raw, with shell",0.6,,RC
+"Pistachio, raw, without shell",0.64600000000000002,,RC
+Rapeseed,0.77,,ASI
+"Sunflower, seed",0.62,,ASI
+"Apple slices, dried",0.24,,ASI
+Loquat,0.6,,KEN
+"Paw Paw, unripe",0.56000000000000005,,KEN
+"Alfalfa, leaf, meal",0.23,,ASI
+"Alfalfa,meal, dehydrated 13%",0.26-0.29,,ASI
+"Alfalfa, meal, dehydrated 17%",0.29-0.35,,ASI
+"Alfalfa, meal, fine ground",0.24-0.35,,ASI
+"Alfalfa, meal, suncured 13%",0.22,,ASI
+"Alfalfa, seed",0.72-0.77,,ASI
+"Alfalfa, stem meal",0.19,,ASI
+"Carrot, raw, chopped",0.54,,KEN
+"Carrot, raw, grated",0.71,,KEN
+"Cauliflower, boiled",0.45,,RC
+"Chili, green",0.5,,KEN
+"Chili, red",0.5,,KEN
+French green beans,0.52999997138977051,,KEN
+Fresh green peas (minji),0.73000001907348633,,KEN
+"Leaves, managu, raw (black night shade)",0.2,,KEN
+"Leaves, onion, spring onion, raw",0.44,,KEN
+"Corn/maize, green, sweet corn, boiled",0.73,,KEN
+"Corn/maize, green, sweet corn, raw",0.61,,KEN
+"Olives, green, with stone",0.65,,RC
+"Onions, chopped",0.22,,ASI
+"Onions, minced",0.13,,ASI
+"Onions, powdered",0.4,,ASI
+"Onions, fried, cubed",0.75,,RC
+"Onions, raw, cubed",0.55000000000000004,,RC
+"Salad, green, leaves, raw",0.06,,RC
+"Spinach, frozen, cooked",1.046,,RC
+"Spinach, leaves, raw",0.08,,RC
+"Sweet pepper, raw, cubes",0.51,,RC
+"Sweet pepper, raw, half rings",0.39,,RC
+"Beans, white",0.69-0.77,,ASI
+Cowpeas,0.72,,ASI
+"Cowpeas, dried, boiled",0.75,,KEN
+"Cowpeas, dried, raw",0.95999997854232788,,KEN
+"Greengram, boiled",0.76,,KEN
+"Greengram, raw",0.79,,KEN
+"Kidney beans, dry, boiled",0.79000002145767212,,KEN
+"Kidney beans, dry, raw",0.75,,KEN
+"Kidney beans, green, boiled",0.7,,KEN
+"Kidney beans, green, raw",0.68,,KEN
+"Lentils, green, small, boiled",0.85,,RC
+"Lentils, green, small, raw",0.89,,RC
+"Pigeon peas, boiled",0.75,,KEN
+"Pigeon peas, raw",0.84,,KEN
+Soybean,0.74,,ASI
+"Soybean, flakes",0.57999999999999996,,ASI
+"Soybean, hulls",0.4,,ASI
+"Soybean, meal",0.64,,ASI
+"Soybean, boiled",0.79000002145767212,,KEN
+"Soybean, boiled with fat",0.69999998807907104,,KEN
+"Cinnamon, powder",0.56000000000000005,,ASI
+"Clover, seed",0.77,,ASI
+Dry flavoring mix Roiko and other flavorings,0.7,,KEN
+"Garlic, flakes",0.35,,ASI
+"Garlic, powder",0.32,,ASI
+"Sage, leaves",0.28999999999999998,,ASI
+"Spice, barbecue",0.48,,ASI
+"Spice, blend",0.57999999999999996,,ASI
+"Prawns, whole, boiled, with shell",0.57999999999999996,,RC
+"Prawns, whole, boiled, without shell",0.77,,RC
+"Egg, yoke, powder",0.37,,ASI
+"Egg, chicken, boiled/poached",0.6,,FNDDS 4.1
+"Eggs, powdered",0.35,,ASI
+"Blood, flour",0.48,,ASI
+"Blood, meal",0.62,,ASI
+"Bone and meat meal, loose",0.72,,ASI
+"Bone meal, loose",0.80-0.96,,ASI
+"Cow intestine, boiled",0.57999999999999996,,KEN
+"Cow, lean, no bone, raw",0.96,,KEN
+"Cow, intestine, raw",0.93,,KEN
+"Goat, intestine, boiled",0.56000000000000005,,KEN
+"Goat, intestine, raw",0.83,,KEN
+"Pork, fatty, with bone, boiled",0.63,,KEN
+"Pork, fatty, with bone, raw",0.97,,KEN
+"Pork, medium, with bone, boiled",0.7,,KEN
+"Pork, medium, with bone, raw",0.93,,KEN
+Potato chips,0.09,,RC
+"Potato chips, pringles",0.12,,FNDDS 4.1
+"Snacks, puffed, lowfat",0.11,,FNDDS 4.1
+"Glucolin, glucose",0.4,,KEN
+Jam,1.333,,S&W
+"Jam, sweetened",1.43,,RC
+Jelly,1.2450000000000001,,S&W
+Nutella,1.26,,RC
+Sucrose,0.85,,ASI
+Sucrose Octoacetate,0.53,,ASI
+Sugar,0.95,,KEN
+"Sugar, dextrose",0.62,,ASI
+"Sugar, dextrose",0.57999999999999996,,ASI
+"Sugar, granulated",0.7,,ASI
+"Sugar, powdered",0.56000000000000005,,ASI
+"Sugar, white",0.9,,RC
+"Sugar, white",0.88,,FNDDS 4.1
+"Syrup, corn",1.38,,TB
+"Syrup, corn, light",1.4042664239,1.4074,USDA
+"Syrup, fruit, blackberry",1.34,,RC
+"Syrup, maple",1.3186907166834076,1.3216333333000001,USDA
+"Syrup, pancake",1.3120000000000001,,S&W
+Baking powder,0.9,,ASI
+Gelatin,0.72,,ASI
+Monosodium glutamate,1.62,,TB
+Mustard powdered,0.26,,ASI
+Protein supplement,0.54,,ASI
+Salad dressing,1.1000000000000001,,FNDDS 4.1
+"Salt, sodium chloride",2.165,,TB
+"Salt, fine table",1.38,,ASI
+"Salt, granulated",1.28,,ASI
+"Salt, table",1.2170000000000001,,S&W
+"Sauce, soy",1.1200000000000001,,FNDDS 4.1
+Sodium bicarbonate,2.2000000000000002,,TB
+Vitamin additive,0.66,,ASI
+Vitamin compound,0.67,,ASI
+Vitamin enrichment,0.64,,ASI
+Vitamin mix,0.7,,ASI
+Vitamin powder,0.56000000000000005,,ASI
+Yeast,0.95,,ASI
+Bean soup,1.054,,S&W
+Cheddar cheese soup,1.046,,S&W
+Chicken noodle soup,1,,S&W
+Egg drop soup,1.0169999999999999,,S&W
+Mushroom soup,1.0169999999999999,,S&W
+"Soup, meat",1.0399999618530273,,KEN
+"Soup, mixed",1.0499999523162842,,KEN
+"Soup, thick (squash, potato)",1.0900000000000001,,RC
+"Soup, vegetable",0.99000000953674316,,KEN
+Tomato soup,1.0169999999999999,,S&W
+Beef and noodles (no sauce),0.65,,S&W
+Beef and noodles in gravy (mixture),1.038,,S&W
+"Beef stew, canned",1.05,,S&W
+"Beef, noodles and vegetables (no sauce)",0.67500000000000004,,S&W
+Broccoli casserole,0.95,,S&W
+Cheese tortellini,1.0289999999999999,,S&W
+Chicken and dumplings (mixture),1.038,,S&W
+Eggplant parmesan,0.82499999999999996,,S&W
+Githeri (muthugo + beans) + meat,0.94999998807907104,,KEN
+Githeri (muthugo + beans) + meat + vegetable + potato/banana,0.99000000953674316,,KEN
+"Githeri (muthugo + beans) + onion, boiled with fat",0.98000001907348633,,KEN
+Githeri (muthugo + beans) + potato/banana,0.87999999523162842,,KEN
+Githeri (muthugo + beans) + vegetable,1.0399999618530273,,KEN
+Githeri (muthugo + beans) + vegetable + meat,0.93999999761581421,,KEN
+Githeri + meat,0.75,,KEN
+Githeri + meat + vegetable + potato/banana,1.0499999523162842,,KEN
+"Githeri + onion, boiled with fat",0.82999998331069946,,KEN
+Githeri + peas,1.0399999618530273,,KEN
+Githeri + potato/banana,1.1000000238418579,,KEN
+Githeri + roots + vegetable,1.1299999952316284,,KEN
+Githeri + vegetable,1.2999999523162842,,KEN
+Githeri + vegetable + meat,0.8399999737739563,,KEN
+Githeri + vegetable + potato/banana,0.94999998807907104,,KEN
+Githeri plain (muthugo + beans + water),0.98000001907348633,,KEN
+"Githeri, beans + vegetable + potatoes",0.93000000715255737,,KEN
+"Githeri, maize + peas",0.97000002861022949,,KEN
+"Githeri, plain (maize + beans + water)",0.71,,KEN
+"Gitwero, banana + beans",1.2000000476837158,,KEN
+"Gitwero, banana + beans + vegetable",1.2000000476837158,,KEN
+"Gitwero, banana + potato + beans",1.0399999618530273,,KEN
+"Gitwero, banana + vegetable",1.2000000476837158,,KEN
+"Gitwero, banana, boiled with fat",1.190000057220459,,KEN
+"Gitwero, banana/potato",1.2999999523162842,,KEN
+"Gitwero, banana/potato + meat",1.0800000429153442,,KEN
+"Gitwero, banana/potato + vegetable",1.2200000286102295,,KEN
+"Gitwero, root (yam, arrowroot, etc.)",1.1399999856948853,,KEN
+"Gitwero, roots + banana",1.0299999713897705,,KEN
+"Gitwero, roots + banana",1.0299999713897705,,KEN
+Green bean casserole,0.95,,S&W
+Lasagna,1.042,,S&W
+"Macaroni and cheese, canned",0.996,,S&W
+"Mataha (Maize stew) (Maize stew), maize + peas",0.86000001430511475,,KEN
+"Mataha (maize stew), beans + banana",1.2200000286102295,,KEN
+"Mataha (maize stew), beans + banana + potato",1.25,,KEN
+"Mataha (maize stew), beans + banana + potato + vegetable",1.1499999761581421,,KEN
+"Mataha (maize stew), beans + potato/banana + vegetable",1.1399999856948853,,KEN
+"Mataha (maize stew), beans + vegetable",1.0199999809265137,,KEN
+"Mataha (maize stew), beans + vegetable + banana",1,,KEN
+"Mataha (maize stew), maize + banana",1.0900000333786011,,KEN
+"Mataha (maize stew), maize + banana/potato + vegetable",1.1000000238418579,,KEN
+"Mataha (maize stew), maize + beans + potato",0.75,,KEN
+"Mataha (maize stew), maize + beans + potato + vegetable",0.94999998807907104,,KEN
+"Mataha (maize stew), maize + beans + potato, boiled with fat",0.75,,KEN
+"Mataha (maize stew), maize + beans + vegetable + banana",0.69999998807907104,,KEN
+"Mataha (maize stew), maize + vegetable",0.89999997615814209,,KEN
+"Mataha (maize stew), paw paw",1.3300000429153442,,KEN
+"Mexican casserole w/beef, beans, cheese, chips",0.6,,S&W
+"Mini ravioli, canned",1.046,,S&W
+Moussaka,0.84599999999999997,,S&W
+Muthugo (maize without germ and cover) only,0.75999999046325684,,KEN
+Noodles/pasta with fat,0.80000001192092896,,KEN
+Rice + beans,0.75,,KEN
+Rice + beans + potato/banana,0.85000002384185791,,KEN
+Rice + meat,0.73000001907348633,,KEN
+Rice + meat + vegetable,0.82999998331069946,,KEN
+Rice + potato/banana,0.80000001192092896,,KEN
+"Rice + roots (yam, arrowroot etc.)",0.89999997615814209,,KEN
+Rice + vegetable,0.64999997615814209,,KEN
+Rice + vegetable + potato/banana,0.80000001192092896,,KEN
+"Rice, plain (rice + water)",0.69999998807907104,,KEN
+"Spaghetti and meat balls, canned",1.038,,S&W
+"Stew, banana",1.0700000524520874,,KEN
+"Stew, banana + potato + vegetable",1.059999942779541,,KEN
+"Stew, beans",1.01,,KEN
+"Stew, beans/ peas + meat + vegetables",0.93999999761581421,,KEN
+"Stew, beans/ peas + vegetables",1.0700000524520874,,KEN
+"Stew, meat",1.1200000047683716,,KEN
+"Stew, pea + potato/banana",1.1000000238418579,,KEN
+"Stew, pea + potato/banana + vegetable",1.2200000286102295,,KEN
+"Stew, potato",1.1000000238418579,,KEN
+"Stew, potato + beans + vegetable",1.0800000429153442,,KEN
+"Stew, vegetable",0.68000000715255737,,KEN
+"Stew, vegetable + meat",0.86000001430511475,,KEN
+"Stew, vegetable + potato",1.1000000238418579,,KEN
+"Stew, vegetable + potato + meat",1.0800000429153442,,KEN
+Stew: eggs + veg,0.68,,KEN
+Tuna noodle casserole,0.93300000000000005,,S&W
+Ugali + beans,0.80000001192092896,,KEN
+Ugali + beans + vegetable,0.80000001192092896,,KEN
+"Ugali + vegetable, crumbed",0.75,,KEN
+"Ugali + vegetables, boiled with fat",1.2000000476837158,,KEN
+"Ugali, plain (flour + water), crumbed",0.75,,KEN
+Wieners and sauerkraut (mixture),0.61199999999999999,,S&W
+Zesty Italian ‘‘hamburger helper’’,1.038,,S&W

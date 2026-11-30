@@ -4,6 +4,7 @@ LEVEL["v"] selects a cumulative feature set; "L0" is the code as it was before t
     L1  bug fixes: alias tokens re-singularised, wrong proxy synonyms dropped, part words (tail, claw, leg, ring) stripped before the lookup
     L2  L1 + IDF-weighted FNDDS scoring (rare extra words cost more, the NFS boilerplate costs nothing)
     L3  L2 + raw/cooked state agreement (query word, default-cooked foods, FNDDS state steers the density row) and containment-before-proxy
+    L1d L1 + measured-density rows (data/density/bulk_density_fao.csv, FAO/INFOODS Density Database v2.0) ahead of the proxy synonyms
     L4  L3 + composite fallback ("A with B", "A and B") when no FNDDS entry explains the whole name
 main.SETTINGS["matching"] sets the level for the app; eval scripts call set_level().
 """
@@ -13,7 +14,8 @@ import math
 import re
 from functools import lru_cache
 
-LEVELS = ("L0", "L1", "L2", "L3", "L4")
+LEVELS = ("L0", "L1", "L2", "L3", "L4", "L1d")
+RANK = {"L0": 0, "L1": 1, "L1d": 1, "L2": 2, "L3": 3, "L4": 4}      # L1d is L1 plus the density extension, not a step above L4
 DEFAULT = "L0"
 LEVEL = {"v": DEFAULT}
 # L2/L3 FNDDS scorer weights (nutrition._fndds_score_idf); start = the L0 constants
@@ -28,13 +30,18 @@ def set_level(v: str) -> None:
 
 
 def at_least(v: str) -> bool:
-    return LEVELS.index(LEVEL["v"]) >= LEVELS.index(v)
+    return RANK[LEVEL["v"]] >= RANK[v]
+
+
+def fao_rows() -> bool:
+    return LEVEL["v"] == "L1d"
 
 
 def fndds_cache_clear() -> None:
     from . import nutrition as N
     N._fndds_per100g.cache_clear()
     N._idf.cache_clear()
+    N.generic_per100g.cache_clear()      # the flagged 'food' fallback is the median over the density rows' FNDDS entries: level dependent (stale across set_level before 2026-11-30)
     from . import name_fusion
     name_fusion.cset.cache_clear()
 
@@ -49,7 +56,16 @@ MOVE_SYNONYMS = {"cheeseburger": "ground beef cooked", "cheeseburgers": "ground 
 PART_WORDS = {"tail", "claw", "leg", "ring", "wedge", "chunk", "stick", "piece"}
 
 
+# whole names where the part word IS the food (stripping gave raw onion 38 kcal / "corn"): rewritten to the FNDDS wording instead
+NAME_REWRITE = {"onion ring": "fried onion ring", "onion rings": "fried onion rings",
+                "corn stick": "cornbread muffin stick", "corn sticks": "cornbread muffin stick"}
+# FNDDS says "Doughnut"; the L0 alias mapped doughnut -> donut (no entry), so both spellings found nothing
+ALIAS_L1 = {"donut": "doughnut"}
+
+
 def strip_parts(name: str) -> str:
+    if name.lower().strip() in NAME_REWRITE:
+        return NAME_REWRITE[name.lower().strip()]
     w = name.lower().split()
     return " ".join(w[:-1]) if len(w) > 1 and w[-1].rstrip("s") in PART_WORDS else name
 

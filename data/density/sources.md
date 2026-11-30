@@ -89,3 +89,7 @@ is an MF3D measurement. Synonyms were moved from the old row to the new row (the
   only "Cake" 0.415 (already used).
 - Tried and NOT shipped: `BULK_KIND_SCALE["pile"]` = 1.25 (dev ratio 1.25, n=29; held-out 1.14, n=19): median mass APE improves, mean worsens on both halves.
 - Rule change in `density_table.py`: `RULE_BY_KIND["leaf"]` solid -> bulk (see MASS_BUDGET.md section 5).
+
+## Extension: bulk_density_fao.csv (matching level L1d, opt-in)
+
+15 rows from the FAO/INFOODS Density Database v2.0 (the public xlsx; values in `fao/fao_infoods_density_v2_values.csv`), built by `pipeline/eval/density_fao_build.py`; provenance per row in its `basis` column; see `results/food_matching/DENSITY_TABLE.md`.

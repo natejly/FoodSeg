@@ -44,6 +44,8 @@ def test_budget_accounting():
 
 
 def test_h0_reproduces_stored_pipeline():
+    from foodscan import matching
+    matching.set_level("L0")                                          # the stored numbers are L0; a run_meal in an earlier test leaves the process at SETTINGS["matching"]
     assert len(RECS) == 290
     for r in RECS:                                                   # H0 mass == mass_budget's stored recomputation, per object
         m = e1.mass_for(r["name_v"], r["carved"], r["fp"], r["hh"])["mass_g"]

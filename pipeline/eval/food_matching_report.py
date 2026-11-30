@@ -42,7 +42,7 @@ def downstream(recs, level):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("split"); ap.add_argument("--levels", default="L0,L1,L2,L3,L4")
+    ap.add_argument("split"); ap.add_argument("--levels", default="L0,L1,L2,L3,L4"); ap.add_argument("--base", default="L0", help="level the paired differences are taken against (must be in --levels)")
     a = ap.parse_args()
     M.P.update(TUNED_P)
     levels = a.levels.split(",")
@@ -56,19 +56,19 @@ def main():
         for (L, nm), rs in rows.items():
             s = fm.summary(rs)
             print(f"| {L} | {nm} | {s['n']} | {s['top1']:.1f} | {s['top5']:.1f} | {s['kape_med']:.1f} / {s['kape_mean']:.1f} | {s['dape_med']:.1f} / {s['dape_mean']:.1f} |")
-        print("\nPaired difference vs L0 (cluster bootstrap by category, 95 % CI; top-1 and top-5 in points, APE as difference of medians in points; negative APE is better)\n")
+        print(f"\nPaired difference vs {a.base} (cluster bootstrap by category, 95 % CI; top-1 and top-5 in points, APE as difference of medians in points; negative APE is better)\n")
         print("| level | names | top-1 | top-5 | kcal/100 g APE | density APE |\n|---|---|---|---|---|---|")
-        for L in levels[1:]:
+        for L in [x for x in levels if x != a.base]:
             for nm in ("oracle", "vlm"):
-                a0, a1 = rows[("L0", nm)], rows[(L, nm)]
+                a0, a1 = rows[(a.base, nm)], rows[(L, nm)]
                 f = lambda d: f"{d[0]:+.1f} [{d[1]:+.1f}, {d[2]:+.1f}]"      # noqa: E731
                 t1 = paired(a1, a0, "top1", lambda v: 100 * v.mean()); t5 = paired(a1, a0, "top5", lambda v: 100 * v.mean())
                 ka = paired(a1, a0, "kape", np.nanmedian); da = paired(a1, a0, "dape", np.median, dens=True)
                 print(f"| {L} | {nm} | {f(t1)} | {f(t5)} | {f(ka)} | {f(da)} |")
         print()
     print("## Downstream: MF3D mass and kcal APE, stored carved volumes, VLM names (E1 H0 conventions)\n")
-    print("| level | n | mass APE med / mean | kcal APE med / mean | mass diff vs L0 | kcal diff vs L0 |\n|---|---|---|---|---|---|")
-    base = downstream(recs, "L0")
+    print("| level | n | mass APE med / mean | kcal APE med / mean | mass diff vs base | kcal diff vs base |\n|---|---|---|---|---|---|")
+    base = downstream(recs, a.base)
     for L in levels:
         d = downstream(recs, L); ks = sorted(d)
         m = np.array([d[k][0] for k in ks]); kc = np.array([d[k][1] for k in ks]); cats = [d[k][2] for k in ks]
