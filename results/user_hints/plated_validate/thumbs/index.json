@@ -1,0 +1,88 @@
+[
+ {
+  "cat": "A_recognizable_but_missed",
+  "file": "A_recognizable_but_missed_a00.png",
+  "id": "a00",
+  "scene": "gtrain_s002509",
+  "gt": "lettuce",
+  "names": [
+   "white rice",
+   "green leaf",
+   "chocolate pudding"
+  ],
+  "rating": 2,
+  "src": "procedural"
+ },
+ {
+  "cat": "A_recognizable_but_missed",
+  "file": "A_recognizable_but_missed_a06.png",
+  "id": "a06",
+  "scene": "gtrain_s002502",
+  "gt": "corn",
+  "names": [
+   "brown rice",
+   "chocolate sauce",
+   "yogurt",
+   "red bell pepper",
+   "black beans",
+   "white onion"
+  ],
+  "rating": 2,
+  "src": "procedural"
+ },
+ {
+  "cat": "B_unrecognizable_missed",
+  "file": "B_unrecognizable_missed_a04.png",
+  "id": "a04",
+  "scene": "gtrain_s002262",
+  "gt": "salsa",
+  "names": [
+   "chow mein noodles",
+   "seaweed snack",
+   "tofu",
+   "tempeh"
+  ],
+  "rating": 0,
+  "src": "procedural"
+ },
+ {
+  "cat": "B_unrecognizable_missed",
+  "file": "B_unrecognizable_missed_a18.png",
+  "id": "a18",
+  "scene": "v3train_s000143",
+  "gt": "costco-salad-sushi-roll-3",
+  "names": [
+   "toasted bread",
+   "pickles",
+   "pickled cucumber"
+  ],
+  "rating": 0,
+  "src": "nv3d"
+ },
+ {
+  "cat": "C_vocabulary_partial",
+  "file": "C_vocabulary_partial_a09.png",
+  "id": "a09",
+  "scene": "gtrain_s002455",
+  "gt": "toast-with-strawberry-jam",
+  "names": [
+   "peach",
+   "toasted bread"
+  ],
+  "rating": 1,
+  "src": "nv3d"
+ },
+ {
+  "cat": "C_vocabulary_partial",
+  "file": "C_vocabulary_partial_a10.png",
+  "id": "a10",
+  "scene": "gtrain_s002182",
+  "gt": "toast-with-strawberry-jam",
+  "names": [
+   "zucchini",
+   "bread"
+  ],
+  "rating": 1,
+  "src": "nv3d"
+ }
+]

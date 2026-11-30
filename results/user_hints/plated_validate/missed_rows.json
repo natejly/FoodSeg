@@ -1,0 +1,3269 @@
+[
+{
+"scene": "gtrain_s002000",
+"gt": "spaghetti",
+"src": "procedural",
+"label": "natural",
+"best": "no",
+"n_names": 5,
+"n_gt": 3
+},
+{
+"scene": "gtrain_s002000",
+"gt": "toast-with-strawberry-jam",
+"src": "nv3d",
+"label": "generator",
+"best": "partial",
+"n_names": 5,
+"n_gt": 3
+},
+{
+"scene": "gtrain_s002005",
+"gt": "baked beans",
+"src": "procedural",
+"label": "natural",
+"best": "no",
+"n_names": 1,
+"n_gt": 5
+},
+{
+"scene": "gtrain_s002005",
+"gt": "chicken-leg",
+"src": "nv3d",
+"label": "generator",
+"best": "no",
+"n_names": 1,
+"n_gt": 5
+},
+{
+"scene": "gtrain_s002005",
+"gt": "costco-salad-sushi-roll-6",
+"src": "nv3d",
+"label": "generator",
+"best": "no",
+"n_names": 1,
+"n_gt": 5
+},
+{
+"scene": "gtrain_s002005",
+"gt": "salad-beef-strip",
+"src": "nv3d",
+"label": "generator",
+"best": "no",
+"n_names": 1,
+"n_gt": 5
+},
+{
+"scene": "gtrain_s002007",
+"gt": "toast-with-strawberry-jam",
+"src": "nv3d",
+"label": "generator",
+"best": "partial",
+"n_names": 1,
+"n_gt": 1
+},
+{
+"scene": "gtrain_s002009",
+"gt": "toast-with-strawberry-jam",
+"src": "nv3d",
+"label": "generator",
+"best": "partial",
+"n_names": 1,
+"n_gt": 1
+},
+{
+"scene": "gtrain_s002010",
+"gt": "black beans",
+"src": "procedural",
+"label": "natural",
+"best": "no",
+"n_names": 2,
+"n_gt": 5
+},
+{
+"scene": "gtrain_s002010",
+"gt": "chicken-wing",
+"src": "nv3d",
+"label": "generator",
+"best": "no",
+"n_names": 2,
+"n_gt": 5
+},
+{
+"scene": "gtrain_s002010",
+"gt": "radicchio",
+"src": "procedural",
+"label": "natural",
+"best": "partial",
+"n_names": 2,
+"n_gt": 5
+},
+{
+"scene": "gtrain_s002010",
+"gt": "roasted eggplant",
+"src": "procedural",
+"label": "natural",
+"best": "no",
+"n_names": 2,
+"n_gt": 5
+},
+{
+"scene": "gtrain_s002010",
+"gt": "salad-chicken-strip",
+"src": "nv3d",
+"label": "generator",
+"best": "no",
+"n_names": 2,
+"n_gt": 5
+},
+{
+"scene": "gtrain_s002019",
+"gt": "toast-with-strawberry-jam",
+"src": "nv3d",
+"label": "generator",
+"best": "partial",
+"n_names": 1,
+"n_gt": 1
+},
+{
+"scene": "gtrain_s002025",
+"gt": "cucumber-piece",
+"src": "nv3d",
+"label": "generator",
+"best": "no",
+"n_names": 2,
+"n_gt": 2
+},
+{
+"scene": "gtrain_s002027",
+"gt": "couscous",
+"src": "procedural",
+"label": "natural",
+"best": "no",
+"n_names": 2,
+"n_gt": 4
+},
+{
+"scene": "gtrain_s002027",
+"gt": "nature-valley-granola-bar",
+"src": "nv3d",
+"label": "generator",
+"best": "no",
+"n_names": 2,
+"n_gt": 4
+},
+{
+"scene": "gtrain_s002027",
+"gt": "salad-chicken-strip",
+"src": "nv3d",
+"label": "generator",
+"best": "no",
+"n_names": 2,
+"n_gt": 4
+},
+{
+"scene": "gtrain_s002027",
+"gt": "stack-of-tofu-4pc",
+"src": "nv3d",
+"label": "generator",
+"best": "no",
+"n_names": 2,
+"n_gt": 4
+},
+{
+"scene": "gtrain_s002051",
+"gt": "congee",
+"src": "procedural",
+"label": "natural",
+"best": "no",
+"n_names": 1,
+"n_gt": 2
+},
+{
+"scene": "gtrain_s002051",
+"gt": "stack-of-tofu-4pc",
+"src": "nv3d",
+"label": "generator",
+"best": "no",
+"n_names": 1,
+"n_gt": 2
+},
+{
+"scene": "gtrain_s002052",
+"gt": "green curry",
+"src": "procedural",
+"label": "natural",
+"best": "no",
+"n_names": 2,
+"n_gt": 2
+},
+{
+"scene": "gtrain_s002054",
+"gt": "cucumber-piece",
+"src": "nv3d",
+"label": "generator",
+"best": "no",
+"n_names": 1,
+"n_gt": 2
+},
+{
+"scene": "gtrain_s002054",
+"gt": "polenta",
+"src": "procedural",
+"label": "natural",
+"best": "no",
+"n_names": 1,
+"n_gt": 2
+},
+{
+"scene": "gtrain_s002058",
+"gt": "crispy-pork-rib",
+"src": "nv3d",
+"label": "generator",
+"best": "no",
+"n_names": 2,
+"n_gt": 2
+},
+{
+"scene": "gtrain_s002058",
+"gt": "toast-with-strawberry-jam",
+"src": "nv3d",
+"label": "generator",
+"best": "no",
+"n_names": 2,
+"n_gt": 2
+},
+{
+"scene": "gtrain_s002083",
+"gt": "cucumber-piece",
+"src": "nv3d",
+"label": "generator",
+"best": "no",
+"n_names": 2,
+"n_gt": 2
+},
+{
+"scene": "gtrain_s002083",
+"gt": "spinach (raw)",
+"src": "procedural",
+"label": "natural",
+"best": "no",
+"n_names": 2,
+"n_gt": 2
+},
+{
+"scene": "gtrain_s002085",
+"gt": "ramen",
+"src": "procedural",
+"label": "natural",
+"best": "partial",
+"n_names": 2,
+"n_gt": 2
+},
+{
+"scene": "gtrain_s002090",
+"gt": "brown rice",
+"src": "procedural",
+"label": "natural",
+"best": "partial",
+"n_names": 5,
+"n_gt": 5
+},
+{
+"scene": "gtrain_s002090",
+"gt": "crispy-pork-rib",
+"src": "nv3d",
+"label": "generator",
+"best": "no",
+"n_names": 5,
+"n_gt": 5
+},
+{
+"scene": "gtrain_s002090",
+"gt": "curry sauce",
+"src": "procedural",
+"label": "natural",
+"best": "partial",
+"n_names": 5,
+"n_gt": 5
+},
+{
+"scene": "gtrain_s002090",
+"gt": "miso soup",
+"src": "procedural",
+"label": "natural",
+"best": "no",
+"n_names": 5,
+"n_gt": 5
+},
+{
+"scene": "gtrain_s002090",
+"gt": "shrimp-salad-roll",
+"src": "nv3d",
+"label": "generator",
+"best": "no",
+"n_names": 5,
+"n_gt": 5
+},
+{
+"scene": "gtrain_s002092",
+"gt": "granola",
+"src": "procedural",
+"label": "natural",
+"best": "no",
+"n_names": 1,
+"n_gt": 2
+},
+{
+"scene": "gtrain_s002092",
+"gt": "yogurt",
+"src": "procedural",
+"label": "natural",
+"best": "no",
+"n_names": 1,
+"n_gt": 2
+},
+{
+"scene": "gtrain_s002117",
+"gt": "congee",
+"src": "procedural",
+"label": "natural",
+"best": "no",
+"n_names": 1,
+"n_gt": 1
+},
+{
+"scene": "gtrain_s002123",
+"gt": "oatmeal",
+"src": "procedural",
+"label": "natural",
+"best": "no",
+"n_names": 3,
+"n_gt": 2
+},
+{
+"scene": "gtrain_s002123",
+"gt": "toast-with-strawberry-jam",
+"src": "nv3d",
+"label": "generator",
+"best": "partial",
+"n_names": 3,
+"n_gt": 2
+},
+{
+"scene": "gtrain_s002126",
+"gt": "green curry",
+"src": "procedural",
+"label": "natural",
+"best": "partial",
+"n_names": 2,
+"n_gt": 2
+},
+{
+"scene": "gtrain_s002129",
+"gt": "cucumber-piece",
+"src": "nv3d",
+"label": "generator",
+"best": "no",
+"n_names": 2,
+"n_gt": 2
+},
+{
+"scene": "gtrain_s002129",
+"gt": "hummus",
+"src": "procedural",
+"label": "natural",
+"best": "no",
+"n_names": 2,
+"n_gt": 2
+},
+{
+"scene": "gtrain_s002142",
+"gt": "cereal with milk",
+"src": "procedural",
+"label": "natural",
+"best": "no",
+"n_names": 1,
+"n_gt": 1
+},
+{
+"scene": "gtrain_s002148",
+"gt": "toast-with-strawberry-jam",
+"src": "nv3d",
+"label": "generator",
+"best": "partial",
+"n_names": 2,
+"n_gt": 2
+},
+{
+"scene": "gtrain_s002164",
+"gt": "chocolate-granola-bar",
+"src": "nv3d",
+"label": "generator",
+"best": "no",
+"n_names": 4,
+"n_gt": 5
+},
+{
+"scene": "gtrain_s002164",
+"gt": "polenta",
+"src": "procedural",
+"label": "natural",
+"best": "partial",
+"n_names": 4,
+"n_gt": 5
+},
+{
+"scene": "gtrain_s002166",
+"gt": "cucumber-piece",
+"src": "nv3d",
+"label": "generator",
+"best": "no",
+"n_names": 2,
+"n_gt": 2
+},
+{
+"scene": "gtrain_s002166",
+"gt": "hummus",
+"src": "procedural",
+"label": "natural",
+"best": "no",
+"n_names": 2,
+"n_gt": 2
+},
+{
+"scene": "gtrain_s002168",
+"gt": "toast-with-strawberry-jam",
+"src": "nv3d",
+"label": "generator",
+"best": "partial",
+"n_names": 1,
+"n_gt": 1
+},
+{
+"scene": "gtrain_s002170",
+"gt": "toast-with-strawberry-jam",
+"src": "nv3d",
+"label": "generator",
+"best": "partial",
+"n_names": 1,
+"n_gt": 1
+},
+{
+"scene": "gtrain_s002172",
+"gt": "costco-salad-sushi-roll-5",
+"src": "nv3d",
+"label": "generator",
+"best": "no",
+"n_names": 3,
+"n_gt": 4
+},
+{
+"scene": "gtrain_s002172",
+"gt": "cucumber-piece",
+"src": "nv3d",
+"label": "generator",
+"best": "no",
+"n_names": 3,
+"n_gt": 4
+},
+{
+"scene": "gtrain_s002172",
+"gt": "salad-chicken-strip",
+"src": "nv3d",
+"label": "generator",
+"best": "no",
+"n_names": 3,
+"n_gt": 4
+},
+{
+"scene": "gtrain_s002172",
+"gt": "toast-with-strawberry-jam",
+"src": "nv3d",
+"label": "generator",
+"best": "partial",
+"n_names": 3,
+"n_gt": 4
+},
+{
+"scene": "gtrain_s002182",
+"gt": "chicken-wing",
+"src": "nv3d",
+"label": "generator",
+"best": "no",
+"n_names": 2,
+"n_gt": 4
+},
+{
+"scene": "gtrain_s002182",
+"gt": "cucumber-piece",
+"src": "nv3d",
+"label": "generator",
+"best": "no",
+"n_names": 2,
+"n_gt": 4
+},
+{
+"scene": "gtrain_s002182",
+"gt": "salad-chicken-strip",
+"src": "nv3d",
+"label": "generator",
+"best": "no",
+"n_names": 2,
+"n_gt": 4
+},
+{
+"scene": "gtrain_s002182",
+"gt": "toast-with-strawberry-jam",
+"src": "nv3d",
+"label": "generator",
+"best": "partial",
+"n_names": 2,
+"n_gt": 4
+},
+{
+"scene": "gtrain_s002194",
+"gt": "green curry",
+"src": "procedural",
+"label": "natural",
+"best": "no",
+"n_names": 2,
+"n_gt": 2
+},
+{
+"scene": "gtrain_s002196",
+"gt": "chicken curry",
+"src": "procedural",
+"label": "natural",
+"best": "no",
+"n_names": 2,
+"n_gt": 2
+},
+{
+"scene": "gtrain_s002202",
+"gt": "toast-with-strawberry-jam",
+"src": "nv3d",
+"label": "generator",
+"best": "no",
+"n_names": 1,
+"n_gt": 1
+},
+{
+"scene": "gtrain_s002204",
+"gt": "mac and cheese",
+"src": "procedural",
+"label": "natural",
+"best": "no",
+"n_names": 1,
+"n_gt": 1
+},
+{
+"scene": "gtrain_s002206",
+"gt": "baked beans",
+"src": "procedural",
+"label": "natural",
+"best": "no",
+"n_names": 1,
+"n_gt": 1
+},
+{
+"scene": "gtrain_s002218",
+"gt": "toast-with-strawberry-jam",
+"src": "nv3d",
+"label": "generator",
+"best": "partial",
+"n_names": 1,
+"n_gt": 1
+},
+{
+"scene": "gtrain_s002219",
+"gt": "dal",
+"src": "procedural",
+"label": "natural",
+"best": "no",
+"n_names": 3,
+"n_gt": 2
+},
+{
+"scene": "gtrain_s002231",
+"gt": "meatloaf",
+"src": "nv3d",
+"label": "natural",
+"best": "no",
+"n_names": 1,
+"n_gt": 1
+},
+{
+"scene": "gtrain_s002242",
+"gt": "congee",
+"src": "procedural",
+"label": "natural",
+"best": "no",
+"n_names": 1,
+"n_gt": 1
+},
+{
+"scene": "gtrain_s002247",
+"gt": "arugula",
+"src": "procedural",
+"label": "natural",
+"best": "no",
+"n_names": 2,
+"n_gt": 5
+},
+{
+"scene": "gtrain_s002247",
+"gt": "chicken-leg",
+"src": "nv3d",
+"label": "generator",
+"best": "no",
+"n_names": 2,
+"n_gt": 5
+},
+{
+"scene": "gtrain_s002247",
+"gt": "costco-california-sushi-roll-2",
+"src": "nv3d",
+"label": "generator",
+"best": "no",
+"n_names": 2,
+"n_gt": 5
+},
+{
+"scene": "gtrain_s002247",
+"gt": "salad-chicken-strip",
+"src": "nv3d",
+"label": "generator",
+"best": "no",
+"n_names": 2,
+"n_gt": 5
+},
+{
+"scene": "gtrain_s002248",
+"gt": "toast-with-strawberry-jam",
+"src": "nv3d",
+"label": "generator",
+"best": "partial",
+"n_names": 2,
+"n_gt": 1
+},
+{
+"scene": "gtrain_s002262",
+"gt": "captain-crunch-granola-bar",
+"src": "nv3d",
+"label": "generator",
+"best": "no",
+"n_names": 4,
+"n_gt": 5
+},
+{
+"scene": "gtrain_s002262",
+"gt": "nature-valley-granola-bar",
+"src": "nv3d",
+"label": "generator",
+"best": "no",
+"n_names": 4,
+"n_gt": 5
+},
+{
+"scene": "gtrain_s002262",
+"gt": "salsa",
+"src": "procedural",
+"label": "natural",
+"best": "no",
+"n_names": 4,
+"n_gt": 5
+},
+{
+"scene": "gtrain_s002262",
+"gt": "spaghetti",
+"src": "procedural",
+"label": "natural",
+"best": "no",
+"n_names": 4,
+"n_gt": 5
+},
+{
+"scene": "gtrain_s002262",
+"gt": "steak-piece",
+"src": "nv3d",
+"label": "generator",
+"best": "no",
+"n_names": 4,
+"n_gt": 5
+},
+{
+"scene": "gtrain_s002267",
+"gt": "corn",
+"src": "nv3d",
+"label": "natural",
+"best": "partial",
+"n_names": 1,
+"n_gt": 4
+},
+{
+"scene": "gtrain_s002267",
+"gt": "costco-shrimp-sushi-roll-1",
+"src": "nv3d",
+"label": "generator",
+"best": "no",
+"n_names": 1,
+"n_gt": 4
+},
+{
+"scene": "gtrain_s002267",
+"gt": "veal-kebab-piece",
+"src": "nv3d",
+"label": "generator",
+"best": "no",
+"n_names": 1,
+"n_gt": 4
+},
+{
+"scene": "gtrain_s002269",
+"gt": "refried beans",
+"src": "procedural",
+"label": "natural",
+"best": "no",
+"n_names": 1,
+"n_gt": 4
+},
+{
+"scene": "gtrain_s002269",
+"gt": "sour cream",
+"src": "procedural",
+"label": "natural",
+"best": "no",
+"n_names": 1,
+"n_gt": 4
+},
+{
+"scene": "gtrain_s002269",
+"gt": "toast-with-strawberry-jam",
+"src": "nv3d",
+"label": "generator",
+"best": "partial",
+"n_names": 1,
+"n_gt": 4
+},
+{
+"scene": "gtrain_s002269",
+"gt": "white rice",
+"src": "procedural",
+"label": "natural",
+"best": "no",
+"n_names": 1,
+"n_gt": 4
+},
+{
+"scene": "gtrain_s002271",
+"gt": "green curry",
+"src": "procedural",
+"label": "natural",
+"best": "no",
+"n_names": 2,
+"n_gt": 2
+},
+{
+"scene": "gtrain_s002279",
+"gt": "crispy-pork-rib",
+"src": "nv3d",
+"label": "generator",
+"best": "no",
+"n_names": 3,
+"n_gt": 3
+},
+{
+"scene": "gtrain_s002279",
+"gt": "cucumber-piece",
+"src": "nv3d",
+"label": "generator",
+"best": "no",
+"n_names": 3,
+"n_gt": 3
+},
+{
+"scene": "gtrain_s002326",
+"gt": "toast-with-strawberry-jam",
+"src": "nv3d",
+"label": "generator",
+"best": "partial",
+"n_names": 1,
+"n_gt": 1
+},
+{
+"scene": "gtrain_s002354",
+"gt": "cucumber-piece",
+"src": "nv3d",
+"label": "generator",
+"best": "no",
+"n_names": 2,
+"n_gt": 2
+},
+{
+"scene": "gtrain_s002360",
+"gt": "arugula",
+"src": "procedural",
+"label": "natural",
+"best": "no",
+"n_names": 2,
+"n_gt": 3
+},
+{
+"scene": "gtrain_s002360",
+"gt": "couscous",
+"src": "procedural",
+"label": "natural",
+"best": "no",
+"n_names": 2,
+"n_gt": 3
+},
+{
+"scene": "gtrain_s002360",
+"gt": "hummus",
+"src": "procedural",
+"label": "natural",
+"best": "no",
+"n_names": 2,
+"n_gt": 3
+},
+{
+"scene": "gtrain_s002364",
+"gt": "green curry",
+"src": "procedural",
+"label": "natural",
+"best": "no",
+"n_names": 3,
+"n_gt": 6
+},
+{
+"scene": "gtrain_s002364",
+"gt": "melted cheese",
+"src": "procedural",
+"label": "natural",
+"best": "no",
+"n_names": 3,
+"n_gt": 6
+},
+{
+"scene": "gtrain_s002364",
+"gt": "mixed vegetables",
+"src": "procedural",
+"label": "natural",
+"best": "partial",
+"n_names": 3,
+"n_gt": 6
+},
+{
+"scene": "gtrain_s002364",
+"gt": "penne in tomato sauce",
+"src": "procedural",
+"label": "natural",
+"best": "no",
+"n_names": 3,
+"n_gt": 6
+},
+{
+"scene": "gtrain_s002364",
+"gt": "shrimp-salad-roll",
+"src": "nv3d",
+"label": "generator",
+"best": "no",
+"n_names": 3,
+"n_gt": 6
+},
+{
+"scene": "gtrain_s002370",
+"gt": "fried rice",
+"src": "procedural",
+"label": "natural",
+"best": "partial",
+"n_names": 2,
+"n_gt": 4
+},
+{
+"scene": "gtrain_s002370",
+"gt": "risotto",
+"src": "procedural",
+"label": "natural",
+"best": "no",
+"n_names": 2,
+"n_gt": 4
+},
+{
+"scene": "gtrain_s002370",
+"gt": "spaghetti",
+"src": "procedural",
+"label": "natural",
+"best": "partial",
+"n_names": 2,
+"n_gt": 4
+},
+{
+"scene": "gtrain_s002386",
+"gt": "granola",
+"src": "procedural",
+"label": "natural",
+"best": "partial",
+"n_names": 1,
+"n_gt": 2
+},
+{
+"scene": "gtrain_s002386",
+"gt": "yogurt",
+"src": "procedural",
+"label": "natural",
+"best": "no",
+"n_names": 1,
+"n_gt": 2
+},
+{
+"scene": "gtrain_s002399",
+"gt": "mashed potato",
+"src": "procedural",
+"label": "natural",
+"best": "no",
+"n_names": 1,
+"n_gt": 1
+},
+{
+"scene": "gtrain_s002400",
+"gt": "toast-with-strawberry-jam",
+"src": "nv3d",
+"label": "generator",
+"best": "partial",
+"n_names": 2,
+"n_gt": 2
+},
+{
+"scene": "gtrain_s002401",
+"gt": "toast-with-strawberry-jam",
+"src": "nv3d",
+"label": "generator",
+"best": "no",
+"n_names": 1,
+"n_gt": 2
+},
+{
+"scene": "gtrain_s002401",
+"gt": "veal-kebab-piece",
+"src": "nv3d",
+"label": "generator",
+"best": "no",
+"n_names": 1,
+"n_gt": 2
+},
+{
+"scene": "gtrain_s002426",
+"gt": "chicken-wing",
+"src": "nv3d",
+"label": "generator",
+"best": "no",
+"n_names": 4,
+"n_gt": 4
+},
+{
+"scene": "gtrain_s002426",
+"gt": "lentil stew",
+"src": "procedural",
+"label": "natural",
+"best": "no",
+"n_names": 4,
+"n_gt": 4
+},
+{
+"scene": "gtrain_s002426",
+"gt": "refried beans",
+"src": "procedural",
+"label": "natural",
+"best": "no",
+"n_names": 4,
+"n_gt": 4
+},
+{
+"scene": "gtrain_s002428",
+"gt": "green curry",
+"src": "procedural",
+"label": "natural",
+"best": "partial",
+"n_names": 2,
+"n_gt": 2
+},
+{
+"scene": "gtrain_s002434",
+"gt": "brown rice",
+"src": "procedural",
+"label": "natural",
+"best": "no",
+"n_names": 1,
+"n_gt": 2
+},
+{
+"scene": "gtrain_s002434",
+"gt": "toast-with-strawberry-jam",
+"src": "nv3d",
+"label": "generator",
+"best": "partial",
+"n_names": 1,
+"n_gt": 2
+},
+{
+"scene": "gtrain_s002438",
+"gt": "steak",
+"src": "nv3d",
+"label": "natural",
+"best": "no",
+"n_names": 1,
+"n_gt": 2
+},
+{
+"scene": "gtrain_s002439",
+"gt": "baked beans",
+"src": "procedural",
+"label": "natural",
+"best": "no",
+"n_names": 5,
+"n_gt": 7
+},
+{
+"scene": "gtrain_s002439",
+"gt": "chicken-leg",
+"src": "nv3d",
+"label": "generator",
+"best": "no",
+"n_names": 5,
+"n_gt": 7
+},
+{
+"scene": "gtrain_s002439",
+"gt": "congee",
+"src": "procedural",
+"label": "natural",
+"best": "partial",
+"n_names": 5,
+"n_gt": 7
+},
+{
+"scene": "gtrain_s002439",
+"gt": "gravy",
+"src": "procedural",
+"label": "natural",
+"best": "no",
+"n_names": 5,
+"n_gt": 7
+},
+{
+"scene": "gtrain_s002439",
+"gt": "salad-beef-strip",
+"src": "nv3d",
+"label": "generator",
+"best": "no",
+"n_names": 5,
+"n_gt": 7
+},
+{
+"scene": "gtrain_s002439",
+"gt": "sour cream",
+"src": "procedural",
+"label": "natural",
+"best": "no",
+"n_names": 5,
+"n_gt": 7
+},
+{
+"scene": "gtrain_s002450",
+"gt": "scrambled eggs",
+"src": "procedural",
+"label": "natural",
+"best": "partial",
+"n_names": 1,
+"n_gt": 1
+},
+{
+"scene": "gtrain_s002451",
+"gt": "toast-with-strawberry-jam",
+"src": "nv3d",
+"label": "generator",
+"best": "partial",
+"n_names": 1,
+"n_gt": 1
+},
+{
+"scene": "gtrain_s002454",
+"gt": "black beans",
+"src": "procedural",
+"label": "natural",
+"best": "no",
+"n_names": 2,
+"n_gt": 4
+},
+{
+"scene": "gtrain_s002454",
+"gt": "cucumber-piece",
+"src": "nv3d",
+"label": "generator",
+"best": "no",
+"n_names": 2,
+"n_gt": 4
+},
+{
+"scene": "gtrain_s002454",
+"gt": "guacamole",
+"src": "procedural",
+"label": "natural",
+"best": "no",
+"n_names": 2,
+"n_gt": 4
+},
+{
+"scene": "gtrain_s002455",
+"gt": "red-yellow-apple",
+"src": "nv3d",
+"label": "generator",
+"best": "no",
+"n_names": 2,
+"n_gt": 2
+},
+{
+"scene": "gtrain_s002455",
+"gt": "toast-with-strawberry-jam",
+"src": "nv3d",
+"label": "generator",
+"best": "partial",
+"n_names": 2,
+"n_gt": 2
+},
+{
+"scene": "gtrain_s002458",
+"gt": "green curry",
+"src": "procedural",
+"label": "natural",
+"best": "partial",
+"n_names": 2,
+"n_gt": 2
+},
+{
+"scene": "gtrain_s002466",
+"gt": "brown rice",
+"src": "procedural",
+"label": "natural",
+"best": "no",
+"n_names": 1,
+"n_gt": 2
+},
+{
+"scene": "gtrain_s002466",
+"gt": "kale",
+"src": "procedural",
+"label": "natural",
+"best": "no",
+"n_names": 1,
+"n_gt": 2
+},
+{
+"scene": "gtrain_s002470",
+"gt": "ramen",
+"src": "procedural",
+"label": "natural",
+"best": "partial",
+"n_names": 1,
+"n_gt": 1
+},
+{
+"scene": "gtrain_s002471",
+"gt": "egg whites",
+"src": "procedural",
+"label": "natural",
+"best": "no",
+"n_names": 1,
+"n_gt": 1
+},
+{
+"scene": "gtrain_s002480",
+"gt": "costco-california-sushi-roll-2",
+"src": "nv3d",
+"label": "generator",
+"best": "partial",
+"n_names": 3,
+"n_gt": 5
+},
+{
+"scene": "gtrain_s002480",
+"gt": "crispy-pork-rib",
+"src": "nv3d",
+"label": "generator",
+"best": "no",
+"n_names": 3,
+"n_gt": 5
+},
+{
+"scene": "gtrain_s002480",
+"gt": "dal",
+"src": "procedural",
+"label": "natural",
+"best": "no",
+"n_names": 3,
+"n_gt": 5
+},
+{
+"scene": "gtrain_s002480",
+"gt": "meatloaf",
+"src": "nv3d",
+"label": "natural",
+"best": "no",
+"n_names": 3,
+"n_gt": 5
+},
+{
+"scene": "gtrain_s002480",
+"gt": "rib",
+"src": "nv3d",
+"label": "natural",
+"best": "no",
+"n_names": 3,
+"n_gt": 5
+},
+{
+"scene": "gtrain_s002481",
+"gt": "melted cheese",
+"src": "procedural",
+"label": "natural",
+"best": "no",
+"n_names": 2,
+"n_gt": 2
+},
+{
+"scene": "gtrain_s002481",
+"gt": "risotto",
+"src": "procedural",
+"label": "natural",
+"best": "no",
+"n_names": 2,
+"n_gt": 2
+},
+{
+"scene": "gtrain_s002492",
+"gt": "cucumber-piece",
+"src": "nv3d",
+"label": "generator",
+"best": "no",
+"n_names": 1,
+"n_gt": 2
+},
+{
+"scene": "gtrain_s002492",
+"gt": "scrambled eggs",
+"src": "procedural",
+"label": "natural",
+"best": "no",
+"n_names": 1,
+"n_gt": 2
+},
+{
+"scene": "gtrain_s002502",
+"gt": "corn",
+"src": "procedural",
+"label": "natural",
+"best": "no",
+"n_names": 6,
+"n_gt": 5
+},
+{
+"scene": "gtrain_s002502",
+"gt": "salsa",
+"src": "procedural",
+"label": "natural",
+"best": "no",
+"n_names": 6,
+"n_gt": 5
+},
+{
+"scene": "gtrain_s002502",
+"gt": "sour cream",
+"src": "procedural",
+"label": "natural",
+"best": "no",
+"n_names": 6,
+"n_gt": 5
+},
+{
+"scene": "gtrain_s002507",
+"gt": "dal",
+"src": "procedural",
+"label": "natural",
+"best": "no",
+"n_names": 3,
+"n_gt": 3
+},
+{
+"scene": "gtrain_s002507",
+"gt": "sour cream",
+"src": "procedural",
+"label": "natural",
+"best": "no",
+"n_names": 3,
+"n_gt": 3
+},
+{
+"scene": "gtrain_s002509",
+"gt": "black beans",
+"src": "procedural",
+"label": "natural",
+"best": "no",
+"n_names": 3,
+"n_gt": 3
+},
+{
+"scene": "gtrain_s002512",
+"gt": "toast-with-strawberry-jam",
+"src": "nv3d",
+"label": "generator",
+"best": "partial",
+"n_names": 1,
+"n_gt": 1
+},
+{
+"scene": "gtrain_s002516",
+"gt": "roasted eggplant",
+"src": "procedural",
+"label": "natural",
+"best": "no",
+"n_names": 2,
+"n_gt": 3
+},
+{
+"scene": "gtrain_s002516",
+"gt": "spinach (raw)",
+"src": "procedural",
+"label": "natural",
+"best": "partial",
+"n_names": 2,
+"n_gt": 3
+},
+{
+"scene": "gtrain_s002527",
+"gt": "spinach (raw)",
+"src": "procedural",
+"label": "natural",
+"best": "partial",
+"n_names": 3,
+"n_gt": 2
+},
+{
+"scene": "gtrain_s002527",
+"gt": "toast-with-strawberry-jam",
+"src": "nv3d",
+"label": "generator",
+"best": "partial",
+"n_names": 3,
+"n_gt": 2
+},
+{
+"scene": "gtrain_s002533",
+"gt": "couscous",
+"src": "procedural",
+"label": "natural",
+"best": "no",
+"n_names": 3,
+"n_gt": 5
+},
+{
+"scene": "gtrain_s002533",
+"gt": "gravy",
+"src": "procedural",
+"label": "natural",
+"best": "no",
+"n_names": 3,
+"n_gt": 5
+},
+{
+"scene": "gtrain_s002533",
+"gt": "near-whole-chicken",
+"src": "nv3d",
+"label": "generator",
+"best": "no",
+"n_names": 3,
+"n_gt": 5
+},
+{
+"scene": "gtrain_s002533",
+"gt": "pesto",
+"src": "procedural",
+"label": "natural",
+"best": "no",
+"n_names": 3,
+"n_gt": 5
+},
+{
+"scene": "gtrain_s002537",
+"gt": "green curry",
+"src": "procedural",
+"label": "natural",
+"best": "no",
+"n_names": 2,
+"n_gt": 2
+},
+{
+"scene": "gtrain_s002545",
+"gt": "chicken-wing",
+"src": "nv3d",
+"label": "generator",
+"best": "no",
+"n_names": 3,
+"n_gt": 3
+},
+{
+"scene": "gtrain_s002545",
+"gt": "toast-with-strawberry-jam",
+"src": "nv3d",
+"label": "generator",
+"best": "partial",
+"n_names": 3,
+"n_gt": 3
+},
+{
+"scene": "gtrain_s002548",
+"gt": "pesto",
+"src": "procedural",
+"label": "natural",
+"best": "no",
+"n_names": 3,
+"n_gt": 2
+},
+{
+"scene": "gtrain_s002549",
+"gt": "chicken-leg",
+"src": "nv3d",
+"label": "generator",
+"best": "no",
+"n_names": 2,
+"n_gt": 3
+},
+{
+"scene": "gtrain_s002549",
+"gt": "salad-chicken-strip",
+"src": "nv3d",
+"label": "generator",
+"best": "no",
+"n_names": 2,
+"n_gt": 3
+},
+{
+"scene": "gtrain_s002549",
+"gt": "toast-with-strawberry-jam",
+"src": "nv3d",
+"label": "generator",
+"best": "partial",
+"n_names": 2,
+"n_gt": 3
+},
+{
+"scene": "gtrain_s002552",
+"gt": "green curry",
+"src": "procedural",
+"label": "natural",
+"best": "partial",
+"n_names": 2,
+"n_gt": 2
+},
+{
+"scene": "gtrain_s002554",
+"gt": "chicken-wing",
+"src": "nv3d",
+"label": "generator",
+"best": "no",
+"n_names": 4,
+"n_gt": 4
+},
+{
+"scene": "gtrain_s002554",
+"gt": "dal",
+"src": "procedural",
+"label": "natural",
+"best": "no",
+"n_names": 4,
+"n_gt": 4
+},
+{
+"scene": "gtrain_s002554",
+"gt": "oatmeal",
+"src": "procedural",
+"label": "natural",
+"best": "no",
+"n_names": 4,
+"n_gt": 4
+},
+{
+"scene": "gtrain_s002554",
+"gt": "ramen",
+"src": "procedural",
+"label": "natural",
+"best": "partial",
+"n_names": 4,
+"n_gt": 4
+},
+{
+"scene": "gtrain_s002562",
+"gt": "dal",
+"src": "procedural",
+"label": "natural",
+"best": "no",
+"n_names": 3,
+"n_gt": 3
+},
+{
+"scene": "gtrain_s002562",
+"gt": "sour cream",
+"src": "procedural",
+"label": "natural",
+"best": "no",
+"n_names": 3,
+"n_gt": 3
+},
+{
+"scene": "gtrain_s002564",
+"gt": "dal",
+"src": "procedural",
+"label": "natural",
+"best": "no",
+"n_names": 2,
+"n_gt": 3
+},
+{
+"scene": "gtrain_s002564",
+"gt": "sour cream",
+"src": "procedural",
+"label": "natural",
+"best": "no",
+"n_names": 2,
+"n_gt": 3
+},
+{
+"scene": "gtrain_s002571",
+"gt": "toast-with-strawberry-jam",
+"src": "nv3d",
+"label": "generator",
+"best": "partial",
+"n_names": 1,
+"n_gt": 1
+},
+{
+"scene": "gtrain_s002575",
+"gt": "refried beans",
+"src": "procedural",
+"label": "natural",
+"best": "no",
+"n_names": 5,
+"n_gt": 4
+},
+{
+"scene": "gtrain_s002575",
+"gt": "salsa",
+"src": "procedural",
+"label": "natural",
+"best": "partial",
+"n_names": 5,
+"n_gt": 4
+},
+{
+"scene": "gtrain_s002575",
+"gt": "toast-with-strawberry-jam",
+"src": "nv3d",
+"label": "generator",
+"best": "partial",
+"n_names": 5,
+"n_gt": 4
+},
+{
+"scene": "gtrain_s002577",
+"gt": "kale",
+"src": "procedural",
+"label": "natural",
+"best": "no",
+"n_names": 1,
+"n_gt": 3
+},
+{
+"scene": "gtrain_s002577",
+"gt": "spinach (raw)",
+"src": "procedural",
+"label": "natural",
+"best": "no",
+"n_names": 1,
+"n_gt": 3
+},
+{
+"scene": "gtrain_s002577",
+"gt": "toast-with-strawberry-jam",
+"src": "nv3d",
+"label": "generator",
+"best": "no",
+"n_names": 1,
+"n_gt": 3
+},
+{
+"scene": "gtrain_s002578",
+"gt": "costco-salad-sushi-roll-3",
+"src": "nv3d",
+"label": "generator",
+"best": "no",
+"n_names": 3,
+"n_gt": 5
+},
+{
+"scene": "gtrain_s002578",
+"gt": "crispy-pork-rib",
+"src": "nv3d",
+"label": "generator",
+"best": "no",
+"n_names": 3,
+"n_gt": 5
+},
+{
+"scene": "gtrain_s002578",
+"gt": "lentil stew",
+"src": "procedural",
+"label": "natural",
+"best": "no",
+"n_names": 3,
+"n_gt": 5
+},
+{
+"scene": "gtrain_s002578",
+"gt": "salad-beef-strip",
+"src": "nv3d",
+"label": "generator",
+"best": "no",
+"n_names": 3,
+"n_gt": 5
+},
+{
+"scene": "gtrain_s002578",
+"gt": "stack-of-tofu-4pc",
+"src": "nv3d",
+"label": "generator",
+"best": "no",
+"n_names": 3,
+"n_gt": 5
+},
+{
+"scene": "gtrain_s002582",
+"gt": "chicken-leg",
+"src": "nv3d",
+"label": "generator",
+"best": "no",
+"n_names": 2,
+"n_gt": 4
+},
+{
+"scene": "gtrain_s002582",
+"gt": "cucumber-piece",
+"src": "nv3d",
+"label": "generator",
+"best": "no",
+"n_names": 2,
+"n_gt": 4
+},
+{
+"scene": "gtrain_s002582",
+"gt": "guacamole",
+"src": "procedural",
+"label": "natural",
+"best": "no",
+"n_names": 2,
+"n_gt": 4
+},
+{
+"scene": "gtrain_s002585",
+"gt": "chicken-wing",
+"src": "nv3d",
+"label": "generator",
+"best": "no",
+"n_names": 3,
+"n_gt": 3
+},
+{
+"scene": "gtrain_s002585",
+"gt": "scrambled eggs",
+"src": "procedural",
+"label": "natural",
+"best": "no",
+"n_names": 3,
+"n_gt": 3
+},
+{
+"scene": "gtrain_s002591",
+"gt": "black beans",
+"src": "procedural",
+"label": "natural",
+"best": "no",
+"n_names": 3,
+"n_gt": 5
+},
+{
+"scene": "gtrain_s002591",
+"gt": "french-fry",
+"src": "nv3d",
+"label": "generator",
+"best": "no",
+"n_names": 3,
+"n_gt": 5
+},
+{
+"scene": "gtrain_s002591",
+"gt": "rib",
+"src": "nv3d",
+"label": "natural",
+"best": "no",
+"n_names": 3,
+"n_gt": 5
+},
+{
+"scene": "gtrain_s002591",
+"gt": "sour cream",
+"src": "procedural",
+"label": "natural",
+"best": "no",
+"n_names": 3,
+"n_gt": 5
+},
+{
+"scene": "gtrain_s002591",
+"gt": "stack-of-tofu-4pc",
+"src": "nv3d",
+"label": "generator",
+"best": "no",
+"n_names": 3,
+"n_gt": 5
+},
+{
+"scene": "gtrain_s002594",
+"gt": "costco-california-sushi-roll-4",
+"src": "nv3d",
+"label": "generator",
+"best": "no",
+"n_names": 1,
+"n_gt": 5
+},
+{
+"scene": "gtrain_s002594",
+"gt": "costco-shrimp-sushi-roll-2",
+"src": "nv3d",
+"label": "generator",
+"best": "no",
+"n_names": 1,
+"n_gt": 5
+},
+{
+"scene": "gtrain_s002594",
+"gt": "couscous",
+"src": "procedural",
+"label": "natural",
+"best": "no",
+"n_names": 1,
+"n_gt": 5
+},
+{
+"scene": "gtrain_s002594",
+"gt": "curry sauce",
+"src": "procedural",
+"label": "natural",
+"best": "no",
+"n_names": 1,
+"n_gt": 5
+},
+{
+"scene": "gtrain_s002594",
+"gt": "stack-of-tofu-4pc",
+"src": "nv3d",
+"label": "generator",
+"best": "no",
+"n_names": 1,
+"n_gt": 5
+},
+{
+"scene": "gtrain_s002598",
+"gt": "egg whites",
+"src": "procedural",
+"label": "natural",
+"best": "no",
+"n_names": 1,
+"n_gt": 1
+},
+{
+"scene": "gtrain_s002599",
+"gt": "corn",
+"src": "procedural",
+"label": "natural",
+"best": "no",
+"n_names": 1,
+"n_gt": 3
+},
+{
+"scene": "gtrain_s002599",
+"gt": "gravy",
+"src": "procedural",
+"label": "natural",
+"best": "no",
+"n_names": 1,
+"n_gt": 3
+},
+{
+"scene": "gtrain_s002599",
+"gt": "mashed potato",
+"src": "procedural",
+"label": "natural",
+"best": "no",
+"n_names": 1,
+"n_gt": 3
+},
+{
+"scene": "gval_s002036",
+"gt": "chicken-wing",
+"src": "nv3d",
+"label": "generator",
+"best": "partial",
+"n_names": 1,
+"n_gt": 2
+},
+{
+"scene": "gval_s002036",
+"gt": "meatloaf",
+"src": "nv3d",
+"label": "natural",
+"best": "no",
+"n_names": 1,
+"n_gt": 2
+},
+{
+"scene": "gval_s002049",
+"gt": "chicken-wing",
+"src": "nv3d",
+"label": "generator",
+"best": "no",
+"n_names": 3,
+"n_gt": 5
+},
+{
+"scene": "gval_s002049",
+"gt": "costco-salad-sushi-roll-2",
+"src": "nv3d",
+"label": "generator",
+"best": "no",
+"n_names": 3,
+"n_gt": 5
+},
+{
+"scene": "gval_s002049",
+"gt": "crispy-pork-rib",
+"src": "nv3d",
+"label": "generator",
+"best": "no",
+"n_names": 3,
+"n_gt": 5
+},
+{
+"scene": "gval_s002049",
+"gt": "lentil stew",
+"src": "procedural",
+"label": "natural",
+"best": "no",
+"n_names": 3,
+"n_gt": 5
+},
+{
+"scene": "gval_s002049",
+"gt": "spinach (raw)",
+"src": "procedural",
+"label": "natural",
+"best": "no",
+"n_names": 3,
+"n_gt": 5
+},
+{
+"scene": "gval_s002101",
+"gt": "chicken-wing",
+"src": "nv3d",
+"label": "generator",
+"best": "no",
+"n_names": 5,
+"n_gt": 6
+},
+{
+"scene": "gval_s002101",
+"gt": "melted cheese",
+"src": "procedural",
+"label": "natural",
+"best": "no",
+"n_names": 5,
+"n_gt": 6
+},
+{
+"scene": "gval_s002101",
+"gt": "tomato sauce",
+"src": "procedural",
+"label": "natural",
+"best": "no",
+"n_names": 5,
+"n_gt": 6
+},
+{
+"scene": "gval_s002132",
+"gt": "black beans",
+"src": "procedural",
+"label": "natural",
+"best": "no",
+"n_names": 2,
+"n_gt": 2
+},
+{
+"scene": "gval_s002441",
+"gt": "brown rice",
+"src": "procedural",
+"label": "natural",
+"best": "no",
+"n_names": 1,
+"n_gt": 2
+},
+{
+"scene": "gval_s002441",
+"gt": "mixed greens",
+"src": "procedural",
+"label": "natural",
+"best": "no",
+"n_names": 1,
+"n_gt": 2
+},
+{
+"scene": "gval_s002445",
+"gt": "brown rice",
+"src": "procedural",
+"label": "natural",
+"best": "no",
+"n_names": 1,
+"n_gt": 4
+},
+{
+"scene": "gval_s002445",
+"gt": "chicken-sandwich",
+"src": "nv3d",
+"label": "generator",
+"best": "no",
+"n_names": 1,
+"n_gt": 4
+},
+{
+"scene": "gval_s002445",
+"gt": "couscous",
+"src": "procedural",
+"label": "natural",
+"best": "no",
+"n_names": 1,
+"n_gt": 4
+},
+{
+"scene": "gval_s002445",
+"gt": "gravy",
+"src": "procedural",
+"label": "natural",
+"best": "no",
+"n_names": 1,
+"n_gt": 4
+},
+{
+"scene": "v3train_s000003",
+"gt": "chicken curry",
+"src": "procedural",
+"label": "natural",
+"best": "no",
+"n_names": 3,
+"n_gt": 4
+},
+{
+"scene": "v3train_s000003",
+"gt": "chicken-wing",
+"src": "nv3d",
+"label": "generator",
+"best": "no",
+"n_names": 3,
+"n_gt": 4
+},
+{
+"scene": "v3train_s000003",
+"gt": "meatloaf",
+"src": "nv3d",
+"label": "natural",
+"best": "no",
+"n_names": 3,
+"n_gt": 4
+},
+{
+"scene": "v3train_s000003",
+"gt": "pesto",
+"src": "procedural",
+"label": "natural",
+"best": "no",
+"n_names": 3,
+"n_gt": 4
+},
+{
+"scene": "v3train_s000006",
+"gt": "couscous",
+"src": "procedural",
+"label": "natural",
+"best": "no",
+"n_names": 3,
+"n_gt": 4
+},
+{
+"scene": "v3train_s000006",
+"gt": "cucumber-piece",
+"src": "nv3d",
+"label": "generator",
+"best": "no",
+"n_names": 3,
+"n_gt": 4
+},
+{
+"scene": "v3train_s000006",
+"gt": "hummus",
+"src": "procedural",
+"label": "natural",
+"best": "no",
+"n_names": 3,
+"n_gt": 4
+},
+{
+"scene": "v3train_s000006",
+"gt": "toast-with-strawberry-jam",
+"src": "nv3d",
+"label": "generator",
+"best": "no",
+"n_names": 3,
+"n_gt": 4
+},
+{
+"scene": "v3train_s000013",
+"gt": "toast-with-strawberry-jam",
+"src": "nv3d",
+"label": "generator",
+"best": "partial",
+"n_names": 1,
+"n_gt": 1
+},
+{
+"scene": "v3train_s000015",
+"gt": "rib",
+"src": "nv3d",
+"label": "natural",
+"best": "no",
+"n_names": 2,
+"n_gt": 3
+},
+{
+"scene": "v3train_s000015",
+"gt": "steak-piece",
+"src": "nv3d",
+"label": "generator",
+"best": "no",
+"n_names": 2,
+"n_gt": 3
+},
+{
+"scene": "v3train_s000016",
+"gt": "corn",
+"src": "nv3d",
+"label": "natural",
+"best": "partial",
+"n_names": 4,
+"n_gt": 6
+},
+{
+"scene": "v3train_s000016",
+"gt": "egg whites",
+"src": "procedural",
+"label": "natural",
+"best": "no",
+"n_names": 4,
+"n_gt": 6
+},
+{
+"scene": "v3train_s000016",
+"gt": "meatloaf",
+"src": "nv3d",
+"label": "natural",
+"best": "no",
+"n_names": 4,
+"n_gt": 6
+},
+{
+"scene": "v3train_s000016",
+"gt": "pesto",
+"src": "procedural",
+"label": "natural",
+"best": "no",
+"n_names": 4,
+"n_gt": 6
+},
+{
+"scene": "v3train_s000019",
+"gt": "corn",
+"src": "procedural",
+"label": "natural",
+"best": "no",
+"n_names": 3,
+"n_gt": 3
+},
+{
+"scene": "v3train_s000024",
+"gt": "cucumber-piece",
+"src": "nv3d",
+"label": "generator",
+"best": "no",
+"n_names": 2,
+"n_gt": 2
+},
+{
+"scene": "v3train_s000024",
+"gt": "egg whites",
+"src": "procedural",
+"label": "natural",
+"best": "no",
+"n_names": 2,
+"n_gt": 2
+},
+{
+"scene": "v3train_s000030",
+"gt": "dal",
+"src": "procedural",
+"label": "natural",
+"best": "no",
+"n_names": 1,
+"n_gt": 2
+},
+{
+"scene": "v3train_s000030",
+"gt": "sour cream",
+"src": "procedural",
+"label": "natural",
+"best": "no",
+"n_names": 1,
+"n_gt": 2
+},
+{
+"scene": "v3train_s000033",
+"gt": "lasagna",
+"src": "nv3d",
+"label": "natural",
+"best": "no",
+"n_names": 1,
+"n_gt": 3
+},
+{
+"scene": "v3train_s000033",
+"gt": "lettuce",
+"src": "procedural",
+"label": "natural",
+"best": "no",
+"n_names": 1,
+"n_gt": 3
+},
+{
+"scene": "v3train_s000033",
+"gt": "toast-with-strawberry-jam",
+"src": "nv3d",
+"label": "generator",
+"best": "partial",
+"n_names": 1,
+"n_gt": 3
+},
+{
+"scene": "v3train_s000041",
+"gt": "toast-with-strawberry-jam",
+"src": "nv3d",
+"label": "generator",
+"best": "partial",
+"n_names": 1,
+"n_gt": 1
+},
+{
+"scene": "v3train_s000044",
+"gt": "chicken curry",
+"src": "procedural",
+"label": "natural",
+"best": "no",
+"n_names": 2,
+"n_gt": 4
+},
+{
+"scene": "v3train_s000044",
+"gt": "chicken-leg",
+"src": "nv3d",
+"label": "generator",
+"best": "no",
+"n_names": 2,
+"n_gt": 4
+},
+{
+"scene": "v3train_s000044",
+"gt": "costco-shrimp-sushi-roll-3",
+"src": "nv3d",
+"label": "generator",
+"best": "partial",
+"n_names": 2,
+"n_gt": 4
+},
+{
+"scene": "v3train_s000044",
+"gt": "mac and cheese",
+"src": "procedural",
+"label": "natural",
+"best": "no",
+"n_names": 2,
+"n_gt": 4
+},
+{
+"scene": "v3train_s000052",
+"gt": "scrambled eggs",
+"src": "procedural",
+"label": "natural",
+"best": "no",
+"n_names": 1,
+"n_gt": 2
+},
+{
+"scene": "v3train_s000052",
+"gt": "toast-with-strawberry-jam",
+"src": "nv3d",
+"label": "generator",
+"best": "no",
+"n_names": 1,
+"n_gt": 2
+},
+{
+"scene": "v3train_s000065",
+"gt": "gravy",
+"src": "procedural",
+"label": "natural",
+"best": "no",
+"n_names": 1,
+"n_gt": 2
+},
+{
+"scene": "v3train_s000065",
+"gt": "mashed potato",
+"src": "procedural",
+"label": "natural",
+"best": "no",
+"n_names": 1,
+"n_gt": 2
+},
+{
+"scene": "v3train_s000069",
+"gt": "toast-with-strawberry-jam",
+"src": "nv3d",
+"label": "generator",
+"best": "partial",
+"n_names": 1,
+"n_gt": 1
+},
+{
+"scene": "v3train_s000078",
+"gt": "toast-with-strawberry-jam",
+"src": "nv3d",
+"label": "generator",
+"best": "partial",
+"n_names": 1,
+"n_gt": 1
+},
+{
+"scene": "v3train_s000080",
+"gt": "granola",
+"src": "procedural",
+"label": "natural",
+"best": "partial",
+"n_names": 2,
+"n_gt": 2
+},
+{
+"scene": "v3train_s000080",
+"gt": "mixed greens",
+"src": "procedural",
+"label": "natural",
+"best": "partial",
+"n_names": 2,
+"n_gt": 2
+},
+{
+"scene": "v3train_s000081",
+"gt": "asian-pear",
+"src": "nv3d",
+"label": "generator",
+"best": "partial",
+"n_names": 5,
+"n_gt": 6
+},
+{
+"scene": "v3train_s000081",
+"gt": "costco-california-sushi-roll-3",
+"src": "nv3d",
+"label": "generator",
+"best": "partial",
+"n_names": 5,
+"n_gt": 6
+},
+{
+"scene": "v3train_s000081",
+"gt": "crispy-pork-rib",
+"src": "nv3d",
+"label": "generator",
+"best": "no",
+"n_names": 5,
+"n_gt": 6
+},
+{
+"scene": "v3train_s000081",
+"gt": "dal",
+"src": "procedural",
+"label": "natural",
+"best": "no",
+"n_names": 5,
+"n_gt": 6
+},
+{
+"scene": "v3train_s000081",
+"gt": "melted cheese",
+"src": "procedural",
+"label": "natural",
+"best": "no",
+"n_names": 5,
+"n_gt": 6
+},
+{
+"scene": "v3train_s000081",
+"gt": "pumpkin soup",
+"src": "procedural",
+"label": "natural",
+"best": "no",
+"n_names": 5,
+"n_gt": 6
+},
+{
+"scene": "v3train_s000089",
+"gt": "chicken-wing",
+"src": "nv3d",
+"label": "generator",
+"best": "no",
+"n_names": 1,
+"n_gt": 3
+},
+{
+"scene": "v3train_s000089",
+"gt": "costco-shrimp-sushi-roll-2",
+"src": "nv3d",
+"label": "generator",
+"best": "no",
+"n_names": 1,
+"n_gt": 3
+},
+{
+"scene": "v3train_s000089",
+"gt": "cucumber-piece",
+"src": "nv3d",
+"label": "generator",
+"best": "partial",
+"n_names": 1,
+"n_gt": 3
+},
+{
+"scene": "v3train_s000090",
+"gt": "oatmeal",
+"src": "procedural",
+"label": "natural",
+"best": "no",
+"n_names": 1,
+"n_gt": 2
+},
+{
+"scene": "v3train_s000090",
+"gt": "toast-with-strawberry-jam",
+"src": "nv3d",
+"label": "generator",
+"best": "no",
+"n_names": 1,
+"n_gt": 2
+},
+{
+"scene": "v3train_s000094",
+"gt": "toast-with-strawberry-jam",
+"src": "nv3d",
+"label": "generator",
+"best": "no",
+"n_names": 1,
+"n_gt": 3
+},
+{
+"scene": "v3train_s000098",
+"gt": "toast-with-strawberry-jam",
+"src": "nv3d",
+"label": "generator",
+"best": "partial",
+"n_names": 1,
+"n_gt": 1
+},
+{
+"scene": "v3train_s000143",
+"gt": "costco-salad-sushi-roll-3",
+"src": "nv3d",
+"label": "generator",
+"best": "no",
+"n_names": 3,
+"n_gt": 4
+},
+{
+"scene": "v3train_s000143",
+"gt": "costco-salad-sushi-roll-6",
+"src": "nv3d",
+"label": "generator",
+"best": "no",
+"n_names": 3,
+"n_gt": 4
+},
+{
+"scene": "v3train_s000143",
+"gt": "toast-with-strawberry-jam",
+"src": "nv3d",
+"label": "generator",
+"best": "partial",
+"n_names": 3,
+"n_gt": 4
+},
+{
+"scene": "v3train_s000146",
+"gt": "toast-with-strawberry-jam",
+"src": "nv3d",
+"label": "generator",
+"best": "no",
+"n_names": 1,
+"n_gt": 1
+},
+{
+"scene": "v3train_s000153",
+"gt": "chicken-wing",
+"src": "nv3d",
+"label": "generator",
+"best": "no",
+"n_names": 1,
+"n_gt": 3
+},
+{
+"scene": "v3train_s000153",
+"gt": "crispy-pork-rib",
+"src": "nv3d",
+"label": "generator",
+"best": "no",
+"n_names": 1,
+"n_gt": 3
+},
+{
+"scene": "v3train_s000153",
+"gt": "toast-with-strawberry-jam",
+"src": "nv3d",
+"label": "generator",
+"best": "partial",
+"n_names": 1,
+"n_gt": 3
+},
+{
+"scene": "v3train_s000178",
+"gt": "white rice",
+"src": "procedural",
+"label": "natural",
+"best": "no",
+"n_names": 3,
+"n_gt": 2
+},
+{
+"scene": "v3train_s000188",
+"gt": "curry sauce",
+"src": "procedural",
+"label": "natural",
+"best": "no",
+"n_names": 3,
+"n_gt": 5
+},
+{
+"scene": "v3train_s000188",
+"gt": "kale",
+"src": "procedural",
+"label": "natural",
+"best": "no",
+"n_names": 3,
+"n_gt": 5
+},
+{
+"scene": "v3train_s000188",
+"gt": "nature-valley-granola-bar",
+"src": "nv3d",
+"label": "generator",
+"best": "no",
+"n_names": 3,
+"n_gt": 5
+},
+{
+"scene": "v3train_s000188",
+"gt": "pumpkin soup",
+"src": "procedural",
+"label": "natural",
+"best": "no",
+"n_names": 3,
+"n_gt": 5
+},
+{
+"scene": "v3train_s000190",
+"gt": "toast-with-strawberry-jam",
+"src": "nv3d",
+"label": "generator",
+"best": "partial",
+"n_names": 1,
+"n_gt": 1
+},
+{
+"scene": "v3train_s000191",
+"gt": "baked beans",
+"src": "procedural",
+"label": "natural",
+"best": "partial",
+"n_names": 5,
+"n_gt": 5
+},
+{
+"scene": "v3train_s000191",
+"gt": "chicken-wing",
+"src": "nv3d",
+"label": "generator",
+"best": "partial",
+"n_names": 5,
+"n_gt": 5
+},
+{
+"scene": "v3train_s000191",
+"gt": "chocolate-granola-bar",
+"src": "nv3d",
+"label": "generator",
+"best": "partial",
+"n_names": 5,
+"n_gt": 5
+},
+{
+"scene": "v3train_s000191",
+"gt": "mac and cheese",
+"src": "procedural",
+"label": "natural",
+"best": "no",
+"n_names": 5,
+"n_gt": 5
+},
+{
+"scene": "v3train_s000191",
+"gt": "stack-of-tofu-4pc",
+"src": "nv3d",
+"label": "generator",
+"best": "no",
+"n_names": 5,
+"n_gt": 5
+},
+{
+"scene": "v3train_s000193",
+"gt": "arugula",
+"src": "procedural",
+"label": "natural",
+"best": "no",
+"n_names": 5,
+"n_gt": 5
+},
+{
+"scene": "v3train_s000193",
+"gt": "penne in tomato sauce",
+"src": "procedural",
+"label": "natural",
+"best": "no",
+"n_names": 5,
+"n_gt": 5
+},
+{
+"scene": "v3train_s000193",
+"gt": "toast-with-strawberry-jam",
+"src": "nv3d",
+"label": "generator",
+"best": "partial",
+"n_names": 5,
+"n_gt": 5
+},
+{
+"scene": "v3train_s000194",
+"gt": "cucumber-piece",
+"src": "nv3d",
+"label": "generator",
+"best": "no",
+"n_names": 2,
+"n_gt": 2
+},
+{
+"scene": "v3train_s000194",
+"gt": "mashed potato",
+"src": "procedural",
+"label": "natural",
+"best": "no",
+"n_names": 2,
+"n_gt": 2
+},
+{
+"scene": "v3train_s000202",
+"gt": "egg whites",
+"src": "procedural",
+"label": "natural",
+"best": "no",
+"n_names": 2,
+"n_gt": 1
+},
+{
+"scene": "v3train_s000208",
+"gt": "mac and cheese",
+"src": "procedural",
+"label": "natural",
+"best": "no",
+"n_names": 1,
+"n_gt": 1
+},
+{
+"scene": "v3train_s000211",
+"gt": "costco-shrimp-sushi-roll-2",
+"src": "nv3d",
+"label": "generator",
+"best": "no",
+"n_names": 3,
+"n_gt": 5
+},
+{
+"scene": "v3train_s000211",
+"gt": "costco-shrimp-sushi-roll-3",
+"src": "nv3d",
+"label": "generator",
+"best": "no",
+"n_names": 3,
+"n_gt": 5
+},
+{
+"scene": "v3train_s000211",
+"gt": "polenta",
+"src": "procedural",
+"label": "natural",
+"best": "no",
+"n_names": 3,
+"n_gt": 5
+},
+{
+"scene": "v3train_s000218",
+"gt": "congee",
+"src": "procedural",
+"label": "natural",
+"best": "no",
+"n_names": 1,
+"n_gt": 2
+},
+{
+"scene": "v3train_s000218",
+"gt": "stack-of-tofu-4pc",
+"src": "nv3d",
+"label": "generator",
+"best": "no",
+"n_names": 1,
+"n_gt": 2
+},
+{
+"scene": "v3train_s000222",
+"gt": "lamb-shank",
+"src": "nv3d",
+"label": "generator",
+"best": "no",
+"n_names": 2,
+"n_gt": 3
+},
+{
+"scene": "v3train_s000222",
+"gt": "shrimp-salad-roll",
+"src": "nv3d",
+"label": "generator",
+"best": "no",
+"n_names": 2,
+"n_gt": 3
+},
+{
+"scene": "v3train_s000222",
+"gt": "toast-with-strawberry-jam",
+"src": "nv3d",
+"label": "generator",
+"best": "no",
+"n_names": 2,
+"n_gt": 3
+},
+{
+"scene": "v3train_s000224",
+"gt": "lentil stew",
+"src": "procedural",
+"label": "natural",
+"best": "no",
+"n_names": 1,
+"n_gt": 4
+},
+{
+"scene": "v3train_s000224",
+"gt": "pesto",
+"src": "procedural",
+"label": "natural",
+"best": "no",
+"n_names": 1,
+"n_gt": 4
+},
+{
+"scene": "v3train_s000224",
+"gt": "refried beans",
+"src": "procedural",
+"label": "natural",
+"best": "no",
+"n_names": 1,
+"n_gt": 4
+},
+{
+"scene": "v3train_s000235",
+"gt": "cucumber-piece",
+"src": "nv3d",
+"label": "generator",
+"best": "no",
+"n_names": 2,
+"n_gt": 2
+},
+{
+"scene": "v3train_s000235",
+"gt": "spaghetti",
+"src": "procedural",
+"label": "natural",
+"best": "no",
+"n_names": 2,
+"n_gt": 2
+},
+{
+"scene": "v3val_s000240",
+"gt": "arugula",
+"src": "procedural",
+"label": "natural",
+"best": "no",
+"n_names": 1,
+"n_gt": 4
+},
+{
+"scene": "v3val_s000240",
+"gt": "couscous",
+"src": "procedural",
+"label": "natural",
+"best": "no",
+"n_names": 1,
+"n_gt": 4
+},
+{
+"scene": "v3val_s000240",
+"gt": "cucumber-piece",
+"src": "nv3d",
+"label": "generator",
+"best": "no",
+"n_names": 1,
+"n_gt": 4
+},
+{
+"scene": "v3val_s000240",
+"gt": "hummus",
+"src": "procedural",
+"label": "natural",
+"best": "no",
+"n_names": 1,
+"n_gt": 4
+},
+{
+"scene": "v3val_s000241",
+"gt": "dal",
+"src": "procedural",
+"label": "natural",
+"best": "no",
+"n_names": 2,
+"n_gt": 2
+},
+{
+"scene": "v3val_s000242",
+"gt": "green curry",
+"src": "procedural",
+"label": "natural",
+"best": "no",
+"n_names": 2,
+"n_gt": 2
+},
+{
+"scene": "v3val_s000243",
+"gt": "scrambled eggs",
+"src": "procedural",
+"label": "natural",
+"best": "no",
+"n_names": 1,
+"n_gt": 1
+},
+{
+"scene": "v3val_s000244",
+"gt": "crispy-pork-rib",
+"src": "nv3d",
+"label": "generator",
+"best": "no",
+"n_names": 1,
+"n_gt": 3
+},
+{
+"scene": "v3val_s000244",
+"gt": "meatloaf",
+"src": "nv3d",
+"label": "natural",
+"best": "no",
+"n_names": 1,
+"n_gt": 3
+},
+{
+"scene": "v3val_s000245",
+"gt": "yogurt",
+"src": "procedural",
+"label": "natural",
+"best": "no",
+"n_names": 1,
+"n_gt": 1
+},
+{
+"scene": "v3val_s000246",
+"gt": "dal",
+"src": "procedural",
+"label": "natural",
+"best": "no",
+"n_names": 1,
+"n_gt": 2
+},
+{
+"scene": "v3val_s000246",
+"gt": "sour cream",
+"src": "procedural",
+"label": "natural",
+"best": "no",
+"n_names": 1,
+"n_gt": 2
+},
+{
+"scene": "v3val_s000247",
+"gt": "brown rice",
+"src": "procedural",
+"label": "natural",
+"best": "partial",
+"n_names": 1,
+"n_gt": 2
+},
+{
+"scene": "v3val_s000247",
+"gt": "mixed greens",
+"src": "procedural",
+"label": "natural",
+"best": "no",
+"n_names": 1,
+"n_gt": 2
+},
+{
+"scene": "v3val_s000248",
+"gt": "dal",
+"src": "procedural",
+"label": "natural",
+"best": "no",
+"n_names": 1,
+"n_gt": 1
+},
+{
+"scene": "v3val_s000249",
+"gt": "cereal with milk",
+"src": "procedural",
+"label": "natural",
+"best": "no",
+"n_names": 1,
+"n_gt": 1
+},
+{
+"scene": "v3val_s000250",
+"gt": "chicken-sandwich",
+"src": "nv3d",
+"label": "generator",
+"best": "no",
+"n_names": 2,
+"n_gt": 4
+},
+{
+"scene": "v3val_s000250",
+"gt": "half-bread-loaf",
+"src": "nv3d",
+"label": "generator",
+"best": "no",
+"n_names": 2,
+"n_gt": 4
+},
+{
+"scene": "v3val_s000250",
+"gt": "mashed potato",
+"src": "procedural",
+"label": "natural",
+"best": "no",
+"n_names": 2,
+"n_gt": 4
+},
+{
+"scene": "v3val_s000250",
+"gt": "meatloaf",
+"src": "nv3d",
+"label": "natural",
+"best": "no",
+"n_names": 2,
+"n_gt": 4
+},
+{
+"scene": "v3val_s000251",
+"gt": "chili",
+"src": "procedural",
+"label": "natural",
+"best": "no",
+"n_names": 1,
+"n_gt": 1
+},
+{
+"scene": "v3val_s000253",
+"gt": "green curry",
+"src": "procedural",
+"label": "natural",
+"best": "no",
+"n_names": 1,
+"n_gt": 2
+},
+{
+"scene": "v3val_s000254",
+"gt": "risotto",
+"src": "procedural",
+"label": "natural",
+"best": "no",
+"n_names": 1,
+"n_gt": 1
+},
+{
+"scene": "v3val_s000255",
+"gt": "couscous",
+"src": "procedural",
+"label": "natural",
+"best": "no",
+"n_names": 3,
+"n_gt": 3
+},
+{
+"scene": "v3val_s000255",
+"gt": "mixed greens",
+"src": "procedural",
+"label": "natural",
+"best": "partial",
+"n_names": 3,
+"n_gt": 3
+},
+{
+"scene": "v3val_s000257",
+"gt": "chicken-wing",
+"src": "nv3d",
+"label": "generator",
+"best": "no",
+"n_names": 2,
+"n_gt": 4
+},
+{
+"scene": "v3val_s000257",
+"gt": "chili",
+"src": "procedural",
+"label": "natural",
+"best": "no",
+"n_names": 2,
+"n_gt": 4
+},
+{
+"scene": "v3val_s000257",
+"gt": "half-bread-loaf",
+"src": "nv3d",
+"label": "generator",
+"best": "partial",
+"n_names": 2,
+"n_gt": 4
+},
+{
+"scene": "v3val_s000257",
+"gt": "yogurt",
+"src": "procedural",
+"label": "natural",
+"best": "no",
+"n_names": 2,
+"n_gt": 4
+},
+{
+"scene": "v3val_s000258",
+"gt": "corn",
+"src": "procedural",
+"label": "natural",
+"best": "no",
+"n_names": 4,
+"n_gt": 3
+},
+{
+"scene": "v3val_s000258",
+"gt": "guacamole",
+"src": "procedural",
+"label": "natural",
+"best": "partial",
+"n_names": 4,
+"n_gt": 3
+},
+{
+"scene": "v3val_s000259",
+"gt": "mac and cheese",
+"src": "procedural",
+"label": "natural",
+"best": "no",
+"n_names": 1,
+"n_gt": 1
+},
+{
+"scene": "v3val_s000260",
+"gt": "baked beans",
+"src": "procedural",
+"label": "natural",
+"best": "no",
+"n_names": 1,
+"n_gt": 8
+},
+{
+"scene": "v3val_s000260",
+"gt": "chicken-wing",
+"src": "nv3d",
+"label": "generator",
+"best": "no",
+"n_names": 1,
+"n_gt": 8
+},
+{
+"scene": "v3val_s000260",
+"gt": "costco-salad-sushi-roll-2",
+"src": "nv3d",
+"label": "generator",
+"best": "no",
+"n_names": 1,
+"n_gt": 8
+},
+{
+"scene": "v3val_s000260",
+"gt": "crispy-pork-rib",
+"src": "nv3d",
+"label": "generator",
+"best": "no",
+"n_names": 1,
+"n_gt": 8
+},
+{
+"scene": "v3val_s000260",
+"gt": "green curry",
+"src": "procedural",
+"label": "natural",
+"best": "no",
+"n_names": 1,
+"n_gt": 8
+},
+{
+"scene": "v3val_s000260",
+"gt": "half-bread-loaf",
+"src": "nv3d",
+"label": "generator",
+"best": "no",
+"n_names": 1,
+"n_gt": 8
+},
+{
+"scene": "v3val_s000260",
+"gt": "refried beans",
+"src": "procedural",
+"label": "natural",
+"best": "no",
+"n_names": 1,
+"n_gt": 8
+},
+{
+"scene": "v3val_s000260",
+"gt": "spinach (raw)",
+"src": "procedural",
+"label": "natural",
+"best": "no",
+"n_names": 1,
+"n_gt": 8
+},
+{
+"scene": "v3val_s000262",
+"gt": "chicken-wing",
+"src": "nv3d",
+"label": "generator",
+"best": "no",
+"n_names": 4,
+"n_gt": 6
+},
+{
+"scene": "v3val_s000262",
+"gt": "chili",
+"src": "procedural",
+"label": "natural",
+"best": "no",
+"n_names": 4,
+"n_gt": 6
+},
+{
+"scene": "v3val_s000262",
+"gt": "green curry",
+"src": "procedural",
+"label": "natural",
+"best": "no",
+"n_names": 4,
+"n_gt": 6
+},
+{
+"scene": "v3val_s000262",
+"gt": "half-bread-loaf",
+"src": "nv3d",
+"label": "generator",
+"best": "partial",
+"n_names": 4,
+"n_gt": 6
+},
+{
+"scene": "v3val_s000262",
+"gt": "melted cheese",
+"src": "procedural",
+"label": "natural",
+"best": "no",
+"n_names": 4,
+"n_gt": 6
+},
+{
+"scene": "v3val_s000262",
+"gt": "penne in tomato sauce",
+"src": "procedural",
+"label": "natural",
+"best": "no",
+"n_names": 4,
+"n_gt": 6
+},
+{
+"scene": "v3val_s000263",
+"gt": "corn",
+"src": "procedural",
+"label": "natural",
+"best": "no",
+"n_names": 3,
+"n_gt": 4
+},
+{
+"scene": "v3val_s000264",
+"gt": "costco-salad-sushi-roll-2",
+"src": "nv3d",
+"label": "generator",
+"best": "no",
+"n_names": 1,
+"n_gt": 2
+},
+{
+"scene": "v3val_s000265",
+"gt": "crispy-pork-rib",
+"src": "nv3d",
+"label": "generator",
+"best": "no",
+"n_names": 1,
+"n_gt": 2
+},
+{
+"scene": "v3val_s000265",
+"gt": "meatloaf",
+"src": "nv3d",
+"label": "natural",
+"best": "no",
+"n_names": 1,
+"n_gt": 2
+},
+{
+"scene": "v3val_s000266",
+"gt": "crispy-pork-rib",
+"src": "nv3d",
+"label": "generator",
+"best": "no",
+"n_names": 1,
+"n_gt": 2
+},
+{
+"scene": "v3val_s000266",
+"gt": "half-bread-loaf",
+"src": "nv3d",
+"label": "generator",
+"best": "partial",
+"n_names": 1,
+"n_gt": 2
+},
+{
+"scene": "v3val_s000267",
+"gt": "baked beans",
+"src": "procedural",
+"label": "natural",
+"best": "no",
+"n_names": 1,
+"n_gt": 1
+},
+{
+"scene": "v3val_s000268",
+"gt": "chicken-wing",
+"src": "nv3d",
+"label": "generator",
+"best": "no",
+"n_names": 4,
+"n_gt": 4
+},
+{
+"scene": "v3val_s000268",
+"gt": "hummus",
+"src": "procedural",
+"label": "natural",
+"best": "no",
+"n_names": 4,
+"n_gt": 4
+},
+{
+"scene": "v3val_s000268",
+"gt": "kale",
+"src": "procedural",
+"label": "natural",
+"best": "partial",
+"n_names": 4,
+"n_gt": 4
+},
+{
+"scene": "v3val_s000269",
+"gt": "lettuce",
+"src": "procedural",
+"label": "natural",
+"best": "partial",
+"n_names": 1,
+"n_gt": 2
+}
+]
