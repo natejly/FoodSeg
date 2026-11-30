@@ -28,14 +28,22 @@ from eval.user_hints.e1 import UH, eff, name_ok
 
 OUT = UH / "naming"
 CGRID = [0.01, 0.1, 1, 10]
-B0_DEV, B0_HELD = 0.7732051282051282, 0.7791176470588235         # naming/baseline_auroc.json (committed in the prereg)
-THR_DEV, THR_DEV_FLOOR, THR_HELD_GAIN = B0_DEV + 0.10, 0.75, 0.05
+THR_DEV_GAIN, THR_DEV_FLOOR, THR_HELD_GAIN = 0.10, 0.75, 0.05      # B0 itself is recomputed on this run's names (Amendment 1): naming/baseline_new_dev.json
 TIE = 0.005
-RESERVED = ("pilot", "dev", "policy-dev", "heldout")
+RESERVED = ("pilot", "baseline-new", "dev", "policy-dev", "heldout")
 
 
 def load_raw(sub, keys):
     return {k: json.loads((OUT / sub / f"{k}.json").read_text()) for k in keys if (OUT / sub / f"{k}.json").exists()}
+
+
+def adopt_names(recs, raw):
+    """Amendment 1: H0 name and vote share come from THIS run's own `h0` section, not the stored crop_vote names."""
+    for r in recs:
+        d = raw.get(r["key"])
+        r["name_v"], r["votes"] = ("food", 0.5) if d is None or "err" in d["h0"] or not d["h0"]["items"] else (d["h0"]["items"][0]["name"], float(d["h0"]["items"][0].get("votes", 0.5)))
+        r["p_wrong"] = e1.p_wrong(r)
+    return recs
 
 
 def build(recs, raw):
@@ -148,6 +156,18 @@ def pilot(dev):
     print("forced-candidate token alignment ok:", sum(fl), "/", len(fl))
 
 
+def baseline_new(dev):
+    """B0 on this run's names, dev only, from the h0 sections (no new-signal feature is touched)."""
+    from sklearn.metrics import roc_auc_score as auc
+    y, g = labels(dev)
+    e1b.fit_pwrong(dev, [])
+    b0 = np.array([r["p_learn"] for r in dev]); vs = np.array([1 - r["votes"] for r in dev])
+    (c0, cv), _ = boot(y, g, [b0, vs])
+    out = dict(n=len(dev), n_wrong=int(y.sum()), n_generic=int(sum(eff(r["name_v"]) == "food" for r in dev)),
+               B0_learned_pwrong=dict(auroc=float(auc(y, b0)), ci95=c0), vote_share=dict(auroc=float(auc(y, vs)), ci95=cv))
+    (OUT / "baseline_new_dev.json").write_text(json.dumps(out, indent=1)); print(json.dumps(out, indent=1))
+
+
 def dev_stage(dev):
     keys = [r["key"] for r in dev]
     raw = load_raw("signals_dev", keys)
@@ -158,7 +178,10 @@ def dev_stage(dev):
     # B0 reference for the paired difference (E1b learned model, as in the baseline file)
     e1b.fit_pwrong(dev, [])
     b0 = np.array([r["p_learn"] for r in dev])
-    assert abs(roc_auc_score(y, b0) - B0_DEV) < 1e-9, "B0 dev AUROC no longer matches the committed baseline"
+    B0_DEV = json.loads((OUT / "baseline_new_dev.json").read_text())["B0_learned_pwrong"]["auroc"]
+    THR_DEV = B0_DEV + THR_DEV_GAIN
+    assert abs(roc_auc_score(y, b0) - B0_DEV) < 1e-9, "B0 dev AUROC no longer matches the committed baseline_new_dev.json"
+    res["B0_dev"], res["thr_dev"] = B0_DEV, THR_DEV
     sc = raw_scores(dev); res["single_signal_auroc"] = {}
     ci, _ = boot(y, g, [b0] + list(sc.values()))
     for (s, v), c in zip(sc.items(), ci[1:]):
@@ -230,9 +253,12 @@ def policy(recs, pnew, tag, arms_new=("S1", "S3")):
 def main(argv=None):
     ap = argparse.ArgumentParser(); ap.add_argument("stage", choices=RESERVED); a = ap.parse_args(argv)
     dev, held = e1b.split()
-    e1b.add_signals(dev); e1b.add_signals(held)
+    if a.stage != "pilot":      # dev records carry this run's names; held-out raw files are opened only in the heldout stage
+        adopt_names(dev, load_raw("signals_dev", [r["key"] for r in dev])); e1b.add_signals(dev)
     if a.stage == "pilot":
         pilot(dev)
+    elif a.stage == "baseline-new":
+        baseline_new(dev)
     elif a.stage == "dev":
         dev_stage(dev)
     elif a.stage == "policy-dev":
@@ -247,15 +273,15 @@ def main(argv=None):
         if g.exists():
             raise SystemExit("held-out third look already scored once; refusing to score again")
         fz = json.loads((OUT / "frozen_model.json").read_text()); dres = json.loads((OUT / "dev_results.json").read_text())
-        raw = load_raw("signals_heldout", [r["key"] for r in held]); miss = build(held, raw)
+        raw = load_raw("signals_heldout", [r["key"] for r in held]); adopt_names(held, raw); e1b.add_signals(held); miss = build(held, raw)
         y, gr = labels(held)
         e1b.fit_pwrong(dev, held)
         b0 = np.array([r["p_learn"] for r in held])
-        assert abs(roc_auc_score(y, b0) - B0_HELD) < 1e-9
+        B0_HELD = float(roc_auc_score(y, b0))      # B0 on this run's held-out names, from the h0 sections only (Amendment 1)
         p = override(held, apply_frozen(fz, held, fz["sets"]))
         auc = float(roc_auc_score(y, p)); (cs, cb), dd = boot(y, gr, [p, b0])
         sc = raw_scores(held); ci, _ = boot(y, gr, list(sc.values()))
-        out = dict(set=fz["set"], n=len(held), n_wrong=int(y.sum()), missing_by_family=miss, auroc=auc, ci95=cs, minus_B0=auc - B0_HELD, paired_diff_ci95=dd,
+        out = dict(B0_heldout=B0_HELD, set=fz["set"], n=len(held), n_wrong=int(y.sum()), missing_by_family=miss, auroc=auc, ci95=cs, minus_B0=auc - B0_HELD, paired_diff_ci95=dd,
                    pass_heldout=bool(auc >= B0_HELD + THR_HELD_GAIN), pass_dev=dres["pass_dev"],
                    single_signal_auroc={s: dict(auroc=float(roc_auc_score(y, v)), ci95=c) for (s, v), c in zip(sc.items(), ci)})
         md = [f"Held-out third look: frozen {fz['set']} (C={fz['C']}), AUROC {auc:.3f} [{cs[0]:.3f},{cs[1]:.3f}], B0 {B0_HELD:.3f}, minus B0 {auc - B0_HELD:+.3f}, paired CI {dd}; needs >= {B0_HELD + THR_HELD_GAIN:.3f}: {out['pass_heldout']}"]
