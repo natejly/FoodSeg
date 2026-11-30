@@ -52,6 +52,8 @@ SETTINGS = {
     "dish_surface": "flat",          # BEST_RESULTS s.8 default; FINAL_DEFAULTS.md Part B2
     "mass_rule": "envelope",         # envelope volume x bulk density (BEST_RESULTS s.6; run_meal default)
     "voxel": 0.0015,                 # run_meal default TSDF voxel (m)
+    "rename_fusion": True,           # NOT a run_meal kwarg: recompute() only. E1b rule F1 (results/user_hints/ADOPTED_F1.md): a generic or
+                                     # unresolvable rename keeps the VLM name for the density + nutrition lookup; the display name is always the user's.
 }
 
 # ponytail: run_meal.run is one monolith, so timings_s has the whole pipeline as one stage, not per stage; split it if run_meal grows hooks.
@@ -86,13 +88,14 @@ def _price(it: dict) -> None:
         it.update(mass_g=None, density_g_per_ml=None, mass_confidence=0.0, kcal=None, protein_g=None, carb_g=None, fat_g=None,
                   nutrition_source=None)
         return
-    m = estimate_mass(it["name"], None, it["mass_volume_ml"], it["footprint_cm2"], it["height_mm"])   # kind from the name (a rename changes it)
+    name = it.get("lookup_name") or it["name"]          # absent on results from before the rename fusion: the shown name
+    m = estimate_mass(name, None, it["mass_volume_ml"], it["footprint_cm2"], it["height_mm"])   # kind from the name (a rename changes it)
     it.update(kind=m["kind"], mass_g=float(m["mass_g"]), density_g_per_ml=float(m["density_used_g_ml"]),
               mass_confidence=_num(m.get("mass_confidence")))
-    per100 = local_per100g(it["name"]) if it["name"] != "food" else generic_per100g()
+    per100 = local_per100g(name) if name != "food" else generic_per100g()
     if per100 is None:
         it.update(kcal=None, protein_g=None, carb_g=None, fat_g=None, nutrition_source=None)
-        it["warnings"].append(f"{NUTRITION_PREFIX}no nutrition data for '{it['name']}'")
+        it["warnings"].append(f"{NUTRITION_PREFIX}no nutrition data for '{name}'")
         return
     f = it["mass_g"] / 100.0
     it.update(kcal=per100["kcal"] * f, protein_g=per100["protein_g"] * f, carb_g=per100["carb_g"] * f, fat_g=per100["fat_g"] * f,
@@ -124,16 +127,20 @@ def _meal_warnings(result: dict, items: list[dict]) -> list[str]:
 
 def recompute(result: dict, renames: dict[int, str], deletes: set[int]) -> dict:
     """New result after the user renames or deletes items: mass and nutrition rerun from the stored volume (mass_volume_ml, the same volume the pipeline fed to the mass rule); geometry and masks are not
-    recomputed (renaming does not fix a merged or split mask). A rename that changes the food kind adds KIND_WARNING."""
+    recomputed (renaming does not fix a merged or split mask). A rename that changes the food kind adds KIND_WARNING.
+    The shown `name` is always the user's; `lookup_name` (density + FNDDS) follows E1b rule F1 (name_fusion), `vlm_name` keeps the pipeline's
+    name, `name_source` is "user" or "vlm_kept_more_specific". Items never renamed have neither field; the lookup then uses `name`."""
+    from .name_fusion import USER, lookup_name
     out = copy.deepcopy(result)
     items = [it for it in out["items"] if it["id"] not in deletes]
     for it in items:
-        new = renames.get(it["id"])
-        if new is None or new == it["name"]:
+        new = (renames.get(it["id"]) or "").strip()      # empty: no change
+        if not new or new == it["name"]:
             continue
         old_kind = it.get("kind")
         it.setdefault("vlm_name", it["name"])
-        it["name"], it["name_source"] = new, "user"
+        lookup, src = (lookup_name(it["vlm_name"], new) if SETTINGS["rename_fusion"] else (new, USER))
+        it["name"], it["lookup_name"], it["name_source"] = new, lookup, src
         _price(it)
         if old_kind != it["kind"] and KIND_WARNING not in it["warnings"]:
             it["warnings"].append(KIND_WARNING)
@@ -250,7 +257,7 @@ def run(scan_dir: Path, out_dir: Path, *, names: list[str] | None = None, masks_
     capture_mode = "truedepth" if meta.get("depthSource") == "truedepth" else "lidar"
     oracle = bool(names) or masks_dir is not None
     from . import run_meal                      # lazy: pulls in open3d; the GPU stages import torch / sam3 themselves
-    kw = {k: v for k, v in SETTINGS.items() if k not in ("seg_mode", "linker", "simplify_names")}
+    kw = {k: v for k, v in SETTINGS.items() if k not in ("seg_mode", "linker", "simplify_names", "rename_fusion")}
     if oracle:
         if masks_dir is not None:
             masks_dir = _oracle_masks(Path(masks_dir), names, out_dir)

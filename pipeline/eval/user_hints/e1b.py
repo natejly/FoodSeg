@@ -34,25 +34,8 @@ PORTION_S01, PORTION_S23 = 0.4, 0.10                           # flat portion as
 EVOI_CAP, EVOI_ONE, EVOI_FOOD = 1.5, 0.3, 1.0
 
 
-# ---------------------------------------------------------------- FNDDS helpers (reuse nutrition's index, tokeniser and scorer)
-@lru_cache(maxsize=1)
-def _idx():
-    rows = N._fndds_index(str(N.DEFAULT_DATA_DIR / "fndds" / "fndds_2019_2020_per100g.csv"))
-    return rows, [set(r["head"]) | r["rest"] for r in rows]
-
-
-def qtoks(name: str) -> list[str]:
-    q = N._toks(name, alias=True)
-    return [w for w in q if w not in N._SHAPE_WORDS] or q
-
-
-@lru_cache(maxsize=8192)
-def cset(name: str) -> frozenset:
-    """C(t): FNDDS rows whose description contains every content token of t (empty for a generic/unnamed word)."""
-    if eff(name) == "food":
-        return frozenset()
-    q = set(qtoks(name))
-    return frozenset(i for i, a in enumerate(_idx()[1]) if q <= a) if q else frozenset()
+# ---------------------------------------------------------------- FNDDS helpers (shared with the app: foodscan.name_fusion)
+from foodscan.name_fusion import _idx, cset, f1, qtoks  # noqa: E402
 
 
 @lru_cache(maxsize=8192)
@@ -132,7 +115,7 @@ def fuse(rule: str, v: str, u: str) -> tuple[str, str | None]:
     if not cu:
         return v, None                                    # generic / unresolvable answer carries no usable information
     if rule == "F1" or not cv:
-        return u, None
+        return f1(v, u), None                              # the production rule (foodscan.name_fusion)
     if len(cv & cu) >= HYPER_FRAC * len(cv):
         return v, None                                    # u is a less specific term covering v
     if rule == "F3" and not (cv & cu):

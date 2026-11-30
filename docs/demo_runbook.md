@@ -46,7 +46,7 @@ Talk through the pipeline while it runs, or use the recorded meal (below) to sho
 ## 3. Result, fixing a name, log, dashboard
 
 - The meal screen shows the overlay, each item (name, grams, kcal) and totals (recorded run: sweet potato 212 kcal, kiwi 48 kcal, total 260 kcal, 325 g). "—" means no value, not zero.
-- **Misnamed item:** tap the item > rename > Save. Totals recompute in a moment (nutrition is looked up again for the new name; mass stays).
+- **Misnamed item:** tap the item > rename > Save. Totals recompute in a moment (nutrition is looked up again for the new name; mass stays). A generic or unrecognised name ("vegetable", "fruit", a typo) is shown as typed but the VLM's name is still used for the nutrition and density lookup, so calories do not change (`name_source: vlm_kept_more_specific` in result.json; switch off with `SETTINGS["rename_fusion"]`, see `results/user_hints/ADOPTED_F1.md`). A specific name still replaces it.
 - **Log tab:** newest meal first (thumbnail, time, kcal, stage). Pull to refresh; swipe left to delete a meal.
 - **Dashboard tab:** 7-day kcal bars, today's protein/carb/fat, today's meals.
 

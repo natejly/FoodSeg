@@ -143,6 +143,22 @@ def test_patch_rename_and_delete(client):
     assert client.get(f"/meals/{mid}").json()["original_result"] == before   # still the first one
 
 
+def test_patch_generic_rename_keeps_vlm_kcal(client):
+    mid = upload(client)
+    before = wait(client, mid, "done")["result"]
+    old = next(i for i in before["items"] if i["id"] == 2)
+    assert client.patch(f"/meals/{mid}/items", json={"renames": {"2": "vegetable"}, "deletes": []}).status_code == 200
+    it = next(i for i in client.get(f"/meals/{mid}").json()["result"]["items"] if i["id"] == 2)
+    assert it["name"] == "vegetable" and it["lookup_name"] == old["name"] and it["name_source"] == "vlm_kept_more_specific"
+    from foodscan.main import _price                       # canned kcal is a fixture number: compare with the VLM name priced the same way
+    ref = dict(old, warnings=list(old["warnings"]))
+    _price(ref)
+    assert it["vlm_name"] == old["name"] and it["kcal"] == pytest.approx(ref["kcal"]) and it["mass_g"] == pytest.approx(ref["mass_g"])
+    assert client.patch(f"/meals/{mid}/items", json={"renames": {"2": "steak"}, "deletes": []}).status_code == 200   # a specific name still wins
+    it = next(i for i in client.get(f"/meals/{mid}").json()["result"]["items"] if i["id"] == 2)
+    assert it["name"] == it["lookup_name"] == "steak" and it["name_source"] == "user" and it["kcal"] != old["kcal"]
+
+
 def test_dashboard_daily_totals(client, runner, tmp_path):
     a, b = upload(client), upload(client)
     runner.down = False

@@ -175,13 +175,34 @@ def test_recompute_kind_change_warns():
     assert same["items"][0]["kind"] == r["items"][0]["kind"] and fm.KIND_WARNING not in same["items"][0]["warnings"]
 
 
-def test_recompute_unknown_food():
+def test_recompute_unknown_food(monkeypatch):
     r = _meal()
+    monkeypatch.setitem(fm.SETTINGS, "rename_fusion", False)     # fusion off: the typed name is priced as before
     new = fm.recompute(r, {1: "zzz unknown"}, set())
     it = new["items"][0]
     assert it["kcal"] is None and it["mass_g"] is not None and any("no nutrition data" in w for w in it["warnings"])
     assert new["totals"]["kcal"] == pytest.approx(r["items"][1]["kcal"]) and any("totals exclude" in w for w in new["warnings"])
     assert new["status"] == "partial"
+
+
+def test_recompute_generic_rename_keeps_vlm_lookup(monkeypatch):
+    r = _meal()
+    a = r["items"][1]                                            # kiwi
+    new = fm.recompute(r, {2: "fruit"}, set())["items"][1]
+    assert new["name"] == "fruit" and new["lookup_name"] == "kiwi" and new["vlm_name"] == "kiwi" and new["name_source"] == "vlm_kept_more_specific"
+    assert (new["kcal"], new["mass_g"]) == (a["kcal"], a["mass_g"])
+    again = fm.recompute(fm.recompute(r, {2: "fruit"}, set()), {2: "broccoli"}, set())["items"][1]   # a later specific rename still compares with the VLM name
+    assert again["name"] == "broccoli" and again["lookup_name"] == "broccoli" and again["name_source"] == "user" and again["vlm_name"] == "kiwi"
+    monkeypatch.setitem(fm.SETTINGS, "rename_fusion", False)
+    off = fm.recompute(r, {2: "fruit"}, set())["items"][1]
+    assert off["lookup_name"] == "fruit" and off["name_source"] == "user" and off["kcal"] != a["kcal"]
+
+
+def test_recompute_empty_rename_and_old_result():
+    r = _meal()
+    assert fm.recompute(r, {1: "  "}, set())["items"] == r["items"]
+    old = _meal()                                                # a result with no lookup_name/vlm_name: priced from the shown name
+    assert "lookup_name" not in old["items"][0] and fm.recompute(old, {}, set())["totals"] == old["totals"]
 
 
 def test_recompute_delete():
@@ -203,7 +224,7 @@ def test_settings_match_best_results():
     EXPECTED = {"seg_mode": "image", "linker": "covote", "merge": "name", "simplify_names": False, "partition": "columns",
                 "volume": "auto", "carve_legacy": False, "carve_view_stride": 1, "carve_shell_model": True,
                 "carve_hidden_model": "frac", "pose_refine": True, "pose_refine_kw": rm.POSE_REFINE_DEFAULT_KW,
-                "support_local": True, "dish_surface": "flat", "mass_rule": "envelope", "voxel": 0.0015}
+                "support_local": True, "dish_surface": "flat", "mass_rule": "envelope", "voxel": 0.0015, "rename_fusion": True}
     assert fm.SETTINGS == EXPECTED
     assert rm._resolve_defaults(False, None, None, None) == (fm.SETTINGS["pose_refine"], fm.SETTINGS["support_local"], fm.SETTINGS["pose_refine_kw"])
     assert rm.resolve_dish_surface(False, None) == fm.SETTINGS["dish_surface"]
