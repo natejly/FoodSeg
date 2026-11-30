@@ -204,6 +204,13 @@ class DensityTable:
 
     def lookup(self, name: str, kind: str | None = None) -> tuple[float, str, float]:
         row, method, conf = self.match(name, kind)
+        from . import matching as M
+        if M.ext_sources():                       # Z3 multi-source (levels L1z / L1dz / L1zf): see foodscan/multisource.py
+            from .multisource import combine
+            d0 = row.bulk if row is not None else (self.kind_median.get(KIND_ALIASES.get(kind or "", kind)) or self.global_median)
+            d, note = combine(name, row, method, d0)
+            if note:
+                return d, (row.source if row is not None else f"median ({method})") + note, max(conf, 0.85)
         if row is not None:
             return row.bulk, row.source + (" [estimate]" if row.is_estimate else ""), conf
         k = KIND_ALIASES.get(kind or "", kind)

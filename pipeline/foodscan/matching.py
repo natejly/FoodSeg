@@ -5,6 +5,7 @@ LEVEL["v"] selects a cumulative feature set; "L0" is the code as it was before t
     L2  L1 + IDF-weighted FNDDS scoring (rare extra words cost more, the NFS boilerplate costs nothing)
     L3  L2 + raw/cooked state agreement (query word, default-cooked foods, FNDDS state steers the density row) and containment-before-proxy
     L1d L1 + measured-density rows (data/density/bulk_density_fao.csv, FAO/INFOODS Density Database v2.0) ahead of the proxy synonyms
+    L1z / L1dz / L1zf  L1 (or L1d) + measured volume-measure densities from USDA FNDDS portion weights and AUSNUT (Z3, foodscan/multisource.py)
     L4  L3 + composite fallback ("A with B", "A and B") when no FNDDS entry explains the whole name
 main.SETTINGS["matching"] sets the level for the app; eval scripts call set_level().
 """
@@ -14,8 +15,8 @@ import math
 import re
 from functools import lru_cache
 
-LEVELS = ("L0", "L1", "L2", "L3", "L4", "L1d")
-RANK = {"L0": 0, "L1": 1, "L1d": 1, "L2": 2, "L3": 3, "L4": 4}      # L1d is L1 plus the density extension, not a step above L4
+LEVELS = ("L0", "L1", "L2", "L3", "L4", "L1d", "L1z", "L1dz", "L1zf", "L1zw")
+RANK = {"L0": 0, "L1": 1, "L1d": 1, "L2": 2, "L3": 3, "L4": 4, "L1z": 1, "L1dz": 1, "L1zf": 1, "L1zw": 1}      # L1d is L1 plus the density extension, not a step above L4
 DEFAULT = "L0"
 LEVEL = {"v": DEFAULT}
 # L2/L3 FNDDS scorer weights (nutrition._fndds_score_idf); start = the L0 constants
@@ -34,7 +35,12 @@ def at_least(v: str) -> bool:
 
 
 def fao_rows() -> bool:
-    return LEVEL["v"] == "L1d"
+    return LEVEL["v"] in ("L1d", "L1dz")
+
+
+# Z3 multi-source density (foodscan/multisource.py, results/mass_model/ZEROSHOT_PREREG.md): L1z = L1 + FNDDS + AUSNUT, L1dz = L1d + both, L1zf = L1 + FNDDS only
+def ext_sources() -> frozenset:
+    return {"L1z": frozenset({"fndds", "ausnut"}), "L1dz": frozenset({"fndds", "ausnut"}), "L1zf": frozenset({"fndds"}), "L1zw": frozenset({"fndds_wb", "ausnut"})}.get(LEVEL["v"], frozenset())
 
 
 def fndds_cache_clear() -> None:
