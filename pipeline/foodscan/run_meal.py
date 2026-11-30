@@ -125,7 +125,8 @@ def _run(scan_dir: Path, container: Path | None = None, masks_dir: Path | None =
         fuse_stride: int | None = None, fuse_min_conf: int | None = None,
         dish_surface: str | None = None, dish_surface_model: str = "auto", sauce_layer_mm: float | None = None,
         partition: str = "columns", merge: str = "name", merge_co_min: float | None = None,
-        sam_replay: Path | None = None, mask_split: dict | None = None) -> dict:
+        sam_replay: Path | None = None, mask_split: dict | None = None,
+        dish_subtract: bool = False, dish_hint: dict | None = None, dish_fn=None) -> dict:
     # Carve stack default (results/error_budget/VERIFY.md): every view + derived shell model + hidden-volume 'frac'. carve_legacy=True is the
     # old default (stride 2, constant CARVE_SHELL_MM shell, no hidden model); an explicitly passed value always overrides either default
     # (carve_hidden_model="none" = no hidden model on the new stack).
@@ -322,6 +323,7 @@ def _run(scan_dir: Path, container: Path | None = None, masks_dir: Path | None =
         return vol, crop
 
     # --- items --------------------------------------------------------------
+    dish_lab = None                         # lift labels incl. 253 / 254 (SAM clutter / plate-bowl points) for the opt-in dish model
     items, dropped, pinfo = [], [], []     # pinfo: per kept item (id, points, ref, support height) for the opt-in scene partition
     masks_dir = masks_dir or (scan_dir / "masks")
     if segment:    # SAM 3 (GPU) -> masks/; image mode links per-frame instances on this fused cloud
@@ -351,6 +353,7 @@ def _run(scan_dir: Path, container: Path | None = None, masks_dir: Path | None =
         lift = lift_for_meal(scan, masks, pts, normals=normals, meta=meta, repair=repair_ids,
                              smooth_radius=smooth_radius, weighting=weighting, save_to=scan_dir / "lift.npz")
         labels = lift.lift_label.copy()
+        dish_lab = lift.lift_label
         margin = lift.lift_share
         if boundary_refine:    # point-level graph-cut boundary refinement of the lift (default off; see boundary_refine.py)
             from .boundary_refine import refine_cloud
@@ -401,12 +404,23 @@ def _run(scan_dir: Path, container: Path | None = None, masks_dir: Path | None =
         owner = make_owner(pts, labels) if carve_views is not None else None
         dsf = dsup = None  # opt-in dish support surface (foodscan.dish_surface): one fitted height field under every item; plane support only
         dcurved = False    # a bowl (surface of revolution, dish_surface.revolution_surface) is always used as the curved surface, in 'flat' mode too
-        if dish_surface != "off" and support is None:
+        if dish_fn is not None and support is None:      # python-only oracle hook (eval.dish_study GT-dish arm): dish_fn(pts, labels, plane) -> (f(uv) height field, info)
+            dsf, dinfo = dish_fn(pts, labels, plane)
+            reg_info["dish_surface"] = {"mode": "oracle", **dinfo}
+            dcurved = dsf is not None
+        elif dish_subtract and support is None:          # opt-in explicit dish model (foodscan.dish_subtract): SAM plate/bowl points -> full dish -> curved floor under every item
+            from .dish_subtract import fit_dish
+            dpts = pts[dish_lab == CONTAINER] if dish_lab is not None else None
+            dsf, dinfo = fit_dish(pts, labels, plane, dish_pts=dpts, hint=dish_hint)
+            reg_info["dish_surface"] = {"mode": "subtract", **dinfo}
+            dcurved = dsf is not None
+        elif dish_surface != "off" and support is None:
             from .dish_surface import dish_surface as _dish_surface
             dsf, dinfo = _dish_surface(pts, labels, plane, dish_surface_model)
             reg_info["dish_surface"] = {"mode": dish_surface, **dinfo}
             dcurved = dsf is not None and bool(dinfo.get("curved"))
-            if dsf is not None and (dish_surface == "surface" or dcurved):
+        if dsf is not None:
+            if dish_surface == "surface" or dcurved:
                 from .dish_surface import surface_support
                 dsup = surface_support(dsf, pts, labels, plane)
         ring_lab = ME.assign_ring(ring, make_owner(pts, labels)) if ring is not None else None
