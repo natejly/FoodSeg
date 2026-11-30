@@ -52,6 +52,8 @@ SETTINGS = {
     "dish_surface": "flat",          # BEST_RESULTS s.8 default; FINAL_DEFAULTS.md Part B2
     "mass_rule": "envelope",         # envelope volume x bulk density (BEST_RESULTS s.6; run_meal default)
     "voxel": 0.0015,                 # run_meal default TSDF voxel (m)
+    "matching": "L0",                # NOT a run_meal kwarg: foodscan/matching.py level of the name -> density row / FNDDS entry lookup. "L0" = the lookup as
+                                     # before results/food_matching/RESULTS.md; "L1" (bug fixes) is opt-in: it did not beat L0 on the held-out half, so it is NOT the default.
     "rename_fusion": True,           # NOT a run_meal kwarg: recompute() only. E1b rule F1 (results/user_hints/ADOPTED_F1.md): a generic or
                                      # unresolvable rename keeps the VLM name for the density + nutrition lookup; the display name is always the user's.
 }
@@ -80,6 +82,8 @@ def _num(x):
 
 def _price(it: dict) -> None:
     """Mass + nutrition of an item from its name and stored volume (the same calls run_meal makes). In place."""
+    from . import matching
+    matching.set_level(SETTINGS["matching"])
     from .density_table import estimate_mass
     from .nutrition import generic_per100g, local_per100g
     it["warnings"] = [w for w in it.get("warnings", []) if not w.startswith(NUTRITION_PREFIX)]
@@ -257,7 +261,9 @@ def run(scan_dir: Path, out_dir: Path, *, names: list[str] | None = None, masks_
     capture_mode = "truedepth" if meta.get("depthSource") == "truedepth" else "lidar"
     oracle = bool(names) or masks_dir is not None
     from . import run_meal                      # lazy: pulls in open3d; the GPU stages import torch / sam3 themselves
-    kw = {k: v for k, v in SETTINGS.items() if k not in ("seg_mode", "linker", "simplify_names", "rename_fusion")}
+    from . import matching
+    matching.set_level(SETTINGS["matching"])
+    kw = {k: v for k, v in SETTINGS.items() if k not in ("seg_mode", "linker", "simplify_names", "rename_fusion", "matching")}
     if oracle:
         if masks_dir is not None:
             masks_dir = _oracle_masks(Path(masks_dir), names, out_dir)

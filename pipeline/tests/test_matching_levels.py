@@ -61,3 +61,14 @@ def test_density_rank_lists_the_matched_row_first():
     M.set_level("L1")
     rows = dt.default_table().rank("french fries", 5)
     assert rows and rows[0][0].food == "french fries"
+
+
+def test_settings_switch_reaches_price(monkeypatch):
+    from foodscan import main as fm
+    it = dict(name="french fries", volume_envelope_ml=100.0, mass_volume_ml=100.0, footprint_cm2=30.0, height_mm=30.0, warnings=[])
+    assert fm.SETTINGS["matching"] == "L0"                    # not adopted: L1 did not beat L0 on the held-out half
+    out = {}
+    for lvl in ("L0", "L1"):
+        monkeypatch.setitem(fm.SETTINGS, "matching", lvl)
+        d = dict(it); fm._price(d); out[lvl] = d["nutrition_source"]
+    assert "French toast" in out["L0"] and "french fries" in out["L1"]

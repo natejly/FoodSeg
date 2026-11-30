@@ -97,6 +97,19 @@ def mf3d(out: Path, split: str):
         for nm, tag in (("vlm", "V0-" + lvl + "_vlm"), ("oracle", "V0-" + lvl + "_oracle")):
             M.set_level(lvl)
             rows[tag] = {x["key"]: x for x in fm.per_object([recs[k] for k in res], "v0", nm)}
+    from foodscan import density_table as dtb
+    for nm in ("vlm", "oracle"):                    # lookup under the same plain V x d formula the VLM arms use (no kind rules / scales)
+        M.set_level("L1")
+        pl = {}
+        for k in res:
+            base = rows["V0-L1_" + nm].get(k)
+            if base is None:
+                continue
+            n = res[k] and recs[k]["name_o" if nm == "oracle" else "name_v"]
+            n = e1.eff(n)
+            d = dtb.default_table().lookup("food" if n == "food" else n)[0]
+            pl[k] = dict(base, dape=abs(recs[k]["V"] * d / recs[k]["w"] - 1) * 100)
+        rows["V0-L1plain_" + nm] = pl
     fallback = {a: 0 for a in arms}
     for a in arms:
         rr = {}
@@ -115,6 +128,9 @@ def mf3d(out: Path, split: str):
                          kape=abs(k100 / t["kcal"] - 1) * 100, dape=abs(rec["V"] * d / rec["w"] - 1) * 100, code=code)
             if a.startswith("V1"):
                 rr[k]["top1"] = float("nan"); rr[k]["top5"] = float("nan")
+        if a.startswith("V1"):
+            for x in rr.values():
+                x["top1"] = x["top5"] = float("nan")
         rows[a] = rr
     print("| arm | n | top-1 % | top-5 % (candidate recall for V2+) | kcal/100 g APE med / mean | density APE med / mean | VLM fallbacks |\n|---|---|---|---|---|---|---|")
     for a, rr in rows.items():
@@ -126,16 +142,18 @@ def mf3d(out: Path, split: str):
     print("\nPaired difference vs V0-L1 (same name condition; cluster bootstrap by category; top-1 in points, APE as difference of medians)\n")
     print("| arm | top-1 | kcal/100 g APE | density APE |\n|---|---|---|---|")
     for a in arms:
-        ref = rows["V0-L1_" + ("oracle" if a.endswith("oracle") else "vlm")]
+        nm = "oracle" if a.endswith("oracle") else "vlm"
+        ref = rows["V0-L1_" + nm]
         ks = sorted(set(rows[a]) & set(ref))
         A = [rows[a][k] for k in ks]; B = [ref[k] for k in ks]
+        Bp = [rows["V0-L1plain_" + nm][k] for k in ks]
         f = lambda d: f"{d[0]:+.1f} [{d[1]:+.1f}, {d[2]:+.1f}]"      # noqa: E731
         c = [x["cat"] for x in A]
         t = "n/a" if a.startswith("V1") else f(fm.boot_diff([x["top1"] for x in A], [x["top1"] for x in B], c, lambda v: 100 * v.mean()))
         ko = [i for i in range(len(A))]
         kd = f(fm.boot_diff([x["kape"] for x in A], [x["kape"] for x in B], c, np.nanmedian))
         dd = [i for i in range(len(A)) if not A[i]["noise"]]
-        dn = f(fm.boot_diff([A[i]["dape"] for i in dd], [B[i]["dape"] for i in dd], [c[i] for i in dd], np.median))
+        dn = f(fm.boot_diff([A[i]["dape"] for i in dd], [B[i]["dape"] for i in dd], [c[i] for i in dd], np.median)) + " (vs plain V x d lookup: " + f(fm.boot_diff([A[i]["dape"] for i in dd], [Bp[i]["dape"] for i in dd], [c[i] for i in dd], np.median)) + ")"
         print(f"| {a} | {t} | {kd} | {dn} |")
     # calibration: adjustments that moved the value away from truth
     print("\nCalibration of adjustments (V2 vlm names; adjustment = final differs from the picked candidate by > 3 %)\n")
