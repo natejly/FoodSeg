@@ -192,7 +192,25 @@ def fig_f():
     save(fig, "fig_f_detector.png")
 
 
+# g. v6 confirmatory test (seg_upgrade/v6/cmp_C1_vs_C0.json, cmp_C3_vs_C1.json, PREREG.md results section)
+def fig_g():
+    arms = ["C0\nmain path", "C1\nprompt", "C3\nC1+LoRA"]
+    strict = [(73.76, 61.32, 100.0), (34.81, 30.78, 42.73), (35.95, 29.45, 42.30)]
+    dish = [(15.66, 11.41, 19.79), (12.77, 10.16, 17.01), (13.63, 10.40, 17.62)]
+    cols = [GREY, BLUE, GREEN]
+    fig, (a1, a2) = plt.subplots(1, 2, figsize=(W, 4.3))
+    for ax, vals, yl, ttl, top in ((a1, strict, "strict median per-item volume error (%)", "Per-item error, fresh v6 (150 scenes)", 112),
+                                   (a2, dish, "median dish-total volume error (%)", "Dish-total error", 24)):
+        ax.bar(range(3), [v[0] for v in vals], yerr=err(vals), color=cols, capsize=4, width=0.6, error_kw={"lw": 1.2})
+        for i, v in enumerate(vals):
+            label(ax, i, v[2] + top * 0.015, f"{v[0]:.1f}")
+        ax.set_xticks(range(3)); ax.set_xticklabels([a if ax is a1 else a.split("\n")[0] for a in arms])
+        ax.set_ylabel(yl); ax.set_ylim(0, top); ax.set_title(ttl)
+    fig.tight_layout()
+    save(fig, "fig_g_v6.png")
+
+
 if __name__ == "__main__":
-    for f in (fig_a, fig_b, fig_c, fig_d, fig_e, fig_f):
+    for f in (fig_a, fig_b, fig_c, fig_d, fig_e, fig_f, fig_g):
         f()
     print("wrote figures to", OUT)
