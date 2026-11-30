@@ -1,0 +1,1 @@
+{"key": "v3val_s000240", "gt": ["arugula", "couscous", "cucumber-piece", "hummus"], "names": ["quinoa"], "items": [{"name": "quinoa", "alternatives": ["brown rice", "farro"], "container": "plate", "votes": 0.5}], "alts": {"quinoa": ["brown rice", "farro"]}, "calls": 4}

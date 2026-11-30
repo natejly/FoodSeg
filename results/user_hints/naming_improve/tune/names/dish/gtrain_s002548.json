@@ -1,0 +1,1 @@
+{"key": "gtrain_s002548", "gt": ["pesto", "tomato soup"], "names": ["tomato soup"], "items": [{"name": "tomato soup", "ingredients": ["tomato"], "container": "bowl", "votes": 1.0}], "alts": {"tomato soup": []}, "calls": 4}

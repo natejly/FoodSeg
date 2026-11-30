@@ -1,0 +1,1 @@
+{"key": "gtrain_s002182", "gt": ["chicken-wing", "cucumber-piece", "salad-chicken-strip", "toast-with-strawberry-jam"], "names": ["grilled fish fillet"], "items": [{"name": "grilled fish fillet", "ingredients": ["fish"], "container": "plate", "votes": 0.25}], "alts": {"grilled fish fillet": []}, "calls": 4}

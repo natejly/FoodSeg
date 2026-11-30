@@ -1,0 +1,1 @@
+{"key": "v3val_s000241", "gt": ["dal", "white rice"], "names": ["white rice", "omelette"], "items": [{"name": "white rice", "ingredients": ["rice"], "container": "plate", "votes": 1.0}, {"name": "omelette", "ingredients": ["egg", "cheese", "herbs", "spices"], "container": "plate", "votes": 0.75}], "alts": {}, "calls": 0}

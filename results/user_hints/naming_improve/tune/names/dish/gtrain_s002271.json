@@ -1,0 +1,1 @@
+{"key": "gtrain_s002271", "gt": ["green curry", "white rice"], "names": ["rice", "avocado mash"], "items": [{"name": "rice", "ingredients": ["rice"], "container": "bowl", "votes": 0.5}, {"name": "avocado mash", "ingredients": ["avocado"], "container": "bowl", "votes": 0.5}], "alts": {"rice": [], "avocado mash": []}, "calls": 4}

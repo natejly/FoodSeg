@@ -1,0 +1,1 @@
+{"key": "gtrain_s002466", "gt": ["brown rice", "kale"], "names": ["rice"], "items": [{"name": "rice", "alternatives": ["brown rice", "white rice"], "container": "plate", "votes": 0.5}], "alts": {"rice": ["brown rice", "white rice"]}, "calls": 4}

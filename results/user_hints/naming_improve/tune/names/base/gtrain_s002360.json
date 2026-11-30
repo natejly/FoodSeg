@@ -1,0 +1,1 @@
+{"key": "gtrain_s002360", "gt": ["arugula", "couscous", "hummus"], "names": ["basil leaf", "risotto"], "items": [{"name": "basil leaf", "ingredients": ["basil"], "container": "plate", "votes": 0.75}, {"name": "risotto", "ingredients": ["rice", "broth", "butter", "parmesan cheese"], "container": "plate", "votes": 0.5}], "alts": {}, "calls": 0}

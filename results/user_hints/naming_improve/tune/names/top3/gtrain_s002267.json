@@ -1,0 +1,1 @@
+{"key": "gtrain_s002267", "gt": ["corn", "costco-shrimp-sushi-roll-1", "polenta", "veal-kebab-piece"], "names": ["roasted chestnut"], "items": [{"name": "roasted chestnut", "alternatives": ["boiled chestnut", "steamed chestnut"], "container": "plate", "votes": 0.6666666666666666}], "alts": {"roasted chestnut": ["boiled chestnut", "steamed chestnut"]}, "calls": 4}

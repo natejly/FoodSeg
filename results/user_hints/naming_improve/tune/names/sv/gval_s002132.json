@@ -1,0 +1,1 @@
+{"key": "gval_s002132", "gt": ["black beans", "white rice"], "names": ["white rice", "chocolate-covered rice"], "items": [{"name": "white rice", "ingredients": ["white rice"], "container": "bowl", "votes": 0.9166666666666666}, {"name": "chocolate-covered rice", "ingredients": ["white rice", "chocolate"], "container": "bowl", "votes": 0.5833333333333334}], "alts": {}, "calls": 0}

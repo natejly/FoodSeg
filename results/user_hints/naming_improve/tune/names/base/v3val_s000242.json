@@ -1,0 +1,1 @@
+{"key": "v3val_s000242", "gt": ["green curry", "white rice"], "names": ["white rice", "avocado"], "items": [{"name": "white rice", "ingredients": ["white rice"], "container": "plate", "votes": 0.75}, {"name": "avocado", "ingredients": ["avocado", "pea", "almond"], "container": "plate", "votes": 0.5}], "alts": {}, "calls": 0}

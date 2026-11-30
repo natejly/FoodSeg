@@ -1,0 +1,1 @@
+{"key": "gtrain_s002085", "gt": ["ramen", "spinach (raw)"], "names": ["noodles", "spinach"], "items": [{"name": "noodles", "ingredients": ["noodles"], "container": "bowl", "votes": 0.9166666666666666}, {"name": "spinach", "ingredients": ["spinach"], "container": "bowl", "votes": 0.8333333333333334}], "alts": {}, "calls": 0}

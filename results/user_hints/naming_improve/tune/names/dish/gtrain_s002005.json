@@ -1,0 +1,1 @@
+{"key": "gtrain_s002005", "gt": ["baked beans", "brown rice", "chicken-leg", "costco-salad-sushi-roll-6", "salad-beef-strip"], "names": ["sauce with sesame seeds"], "items": [{"name": "sauce with sesame seeds", "ingredients": ["sauce", "sesame seeds"], "container": "plate", "votes": 0.25}], "alts": {"sauce with sesame seeds": []}, "calls": 4}

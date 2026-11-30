@@ -1,0 +1,1 @@
+{"key": "v3train_s000235", "gt": ["cucumber-piece", "spaghetti"], "names": ["fried noodles", "zucchini"], "items": [{"name": "fried noodles", "ingredients": ["noodles"], "container": "plate", "votes": 0.8333333333333334}, {"name": "zucchini", "ingredients": ["zucchini"], "container": "plate", "votes": 0.8333333333333334}], "alts": {}, "calls": 0}

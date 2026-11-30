@@ -1,0 +1,1 @@
+{"key": "v3val_s000268", "gt": ["chicken-wing", "corn", "hummus", "kale"], "names": ["mushroom", "leafy green"], "items": [{"name": "mushroom", "ingredients": ["mushroom"], "container": "plate", "votes": 0.6666666666666666}, {"name": "leafy green", "ingredients": ["leafy green"], "container": "plate", "votes": 0.5}], "alts": {}, "calls": 0}

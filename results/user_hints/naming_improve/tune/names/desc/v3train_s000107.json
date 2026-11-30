@@ -1,0 +1,1 @@
+{"key": "v3train_s000107", "gt": ["white rice"], "names": ["rice-coated dumpling"], "items": [{"look": "a round, dome-shaped food item covered in white rice grains, resting on a white plate", "name": "rice-coated dumpling", "container": "plate", "votes": 0.25}], "alts": {"rice-coated dumpling": []}, "calls": 4}

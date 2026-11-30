@@ -1,0 +1,1 @@
+{"key": "gtrain_s002549", "gt": ["chicken-leg", "salad-chicken-strip", "toast-with-strawberry-jam"], "names": ["grilled sandwich"], "items": [{"name": "grilled sandwich", "ingredients": ["bread", "filling"], "container": "plate", "votes": 0.75}], "alts": {"grilled sandwich": []}, "calls": 4}

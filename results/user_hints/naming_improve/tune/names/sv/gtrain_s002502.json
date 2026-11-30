@@ -1,0 +1,1 @@
+{"key": "gtrain_s002502", "gt": ["black beans", "brown rice", "corn", "salsa", "sour cream"], "names": ["brown rice", "yogurt"], "items": [{"name": "brown rice", "ingredients": ["brown rice"], "container": "bowl", "votes": 0.8333333333333334}, {"name": "yogurt", "ingredients": ["yogurt"], "container": "bowl", "votes": 0.75}], "alts": {}, "calls": 0}

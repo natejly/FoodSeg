@@ -1,0 +1,1 @@
+{"key": "gtrain_s002005", "gt": ["baked beans", "brown rice", "chicken-leg", "costco-salad-sushi-roll-6", "salad-beef-strip"], "names": ["brown rice", "mushroom"], "items": [{"name": "brown rice", "ingredients": [], "container": "plate", "votes": 0.75}, {"name": "mushroom", "ingredients": [], "container": "plate", "votes": 0.5}], "alts": {}, "calls": 0}

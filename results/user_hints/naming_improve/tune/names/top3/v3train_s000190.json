@@ -1,0 +1,1 @@
+{"key": "v3train_s000190", "gt": ["toast-with-strawberry-jam"], "names": ["toasted sandwich"], "items": [{"name": "toasted sandwich", "alternatives": ["grilled cheese sandwich", "panini"], "container": "bowl", "votes": 0.5}], "alts": {"toasted sandwich": ["grilled cheese sandwich", "panini"]}, "calls": 4}

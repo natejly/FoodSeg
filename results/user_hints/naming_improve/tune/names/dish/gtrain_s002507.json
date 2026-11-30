@@ -1,0 +1,1 @@
+{"key": "gtrain_s002507", "gt": ["dal", "sour cream", "white rice"], "names": ["rice", "yogurt"], "items": [{"name": "rice", "ingredients": ["rice"], "container": "bowl", "votes": 0.5}, {"name": "yogurt", "ingredients": ["yogurt"], "container": "bowl", "votes": 0.5}], "alts": {"rice": [], "yogurt": []}, "calls": 4}

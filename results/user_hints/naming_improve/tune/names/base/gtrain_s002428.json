@@ -1,0 +1,1 @@
+{"key": "gtrain_s002428", "gt": ["green curry", "white rice"], "names": ["white rice", "green pea curry"], "items": [{"name": "white rice", "ingredients": ["white rice"], "container": "plate", "votes": 0.75}, {"name": "green pea curry", "ingredients": ["green peas", "curry sauce"], "container": "plate", "votes": 0.5}], "alts": {}, "calls": 0}

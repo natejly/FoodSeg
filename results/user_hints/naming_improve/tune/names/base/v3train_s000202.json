@@ -1,0 +1,1 @@
+{"key": "v3train_s000202", "gt": ["egg whites"], "names": ["oatmeal", "white rice"], "items": [{"name": "oatmeal", "ingredients": ["oats"], "container": "plate", "votes": 0.5}, {"name": "white rice", "ingredients": ["rice"], "container": "plate", "votes": 0.5}], "alts": {}, "calls": 0}

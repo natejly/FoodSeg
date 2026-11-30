@@ -1,0 +1,1 @@
+{"key": "v3train_s000191", "gt": ["baked beans", "chicken-wing", "chocolate-granola-bar", "mac and cheese", "stack-of-tofu-4pc"], "names": ["taco with salsa and beans", "chocolate cake"], "items": [{"name": "taco with salsa and beans", "votes": 1.0}, {"name": "chocolate cake", "votes": 1.0}], "alts": {}, "calls": 3}

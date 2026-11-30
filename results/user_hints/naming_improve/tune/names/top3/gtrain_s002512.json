@@ -1,0 +1,1 @@
+{"key": "gtrain_s002512", "gt": ["toast-with-strawberry-jam"], "names": ["toasted bread"], "items": [{"name": "toasted bread", "alternatives": ["toast", "buttered toast"], "container": "plate", "votes": 0.75}], "alts": {"toasted bread": ["toast", "buttered toast"]}, "calls": 4}

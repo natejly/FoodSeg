@@ -1,0 +1,1 @@
+{"key": "gtrain_s002123", "gt": ["oatmeal", "toast-with-strawberry-jam"], "names": ["hummus", "toasted bread"], "items": [{"name": "hummus", "ingredients": ["chickpeas", "tahini", "lemon juice", "cumin"], "container": "plate", "votes": 0.75}, {"name": "toasted bread", "ingredients": ["bread"], "container": "plate", "votes": 0.5}], "alts": {}, "calls": 0}

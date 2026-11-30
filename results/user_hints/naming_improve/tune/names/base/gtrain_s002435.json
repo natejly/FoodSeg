@@ -1,0 +1,1 @@
+{"key": "gtrain_s002435", "gt": ["steak", "white rice"], "names": ["white rice", "grilled steak"], "items": [{"name": "white rice", "ingredients": ["rice"], "container": "plate", "votes": 1.0}, {"name": "grilled steak", "ingredients": ["steak"], "container": "plate", "votes": 0.75}], "alts": {}, "calls": 0}

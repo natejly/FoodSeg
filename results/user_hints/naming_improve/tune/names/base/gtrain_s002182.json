@@ -1,0 +1,1 @@
+{"key": "gtrain_s002182", "gt": ["chicken-wing", "cucumber-piece", "salad-chicken-strip", "toast-with-strawberry-jam"], "names": ["zucchini", "bread"], "items": [{"name": "zucchini", "ingredients": ["zucchini"], "container": "plate", "votes": 1.0}, {"name": "bread", "ingredients": ["bread"], "container": "plate", "votes": 0.75}], "alts": {}, "calls": 0}

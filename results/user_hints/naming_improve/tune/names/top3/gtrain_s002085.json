@@ -1,0 +1,1 @@
+{"key": "gtrain_s002085", "gt": ["ramen", "spinach (raw)"], "names": ["noodles", "spinach"], "items": [{"name": "noodles", "alternatives": ["ramen", "udon"], "container": "bowl", "votes": 1.0}, {"name": "spinach", "alternatives": ["kale", "bok choy"], "container": "bowl", "votes": 0.75}], "alts": {"noodles": ["ramen", "udon"], "spinach": ["kale", "bok choy"]}, "calls": 4}

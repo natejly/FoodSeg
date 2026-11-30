@@ -1,0 +1,1 @@
+{"key": "v3train_s000094", "gt": ["costco-california-sushi-roll-4", "costco-salad-sushi-roll-4", "toast-with-strawberry-jam"], "names": ["triangular slice of purple-colored bread"], "items": [{"name": "triangular slice of purple-colored bread", "ingredients": ["bread"], "container": "plate", "votes": 0.25}], "alts": {"triangular slice of purple-colored bread": []}, "calls": 4}

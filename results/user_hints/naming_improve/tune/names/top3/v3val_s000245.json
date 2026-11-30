@@ -1,0 +1,1 @@
+{"key": "v3val_s000245", "gt": ["yogurt"], "names": ["dumplings"], "items": [{"name": "dumplings", "alternatives": ["noodles", "rice"], "container": "bowl", "votes": 0.5}], "alts": {"dumplings": ["noodle", "rice"]}, "calls": 4}

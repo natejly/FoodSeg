@@ -1,0 +1,1 @@
+{"key": "v3train_s000202", "gt": ["egg whites"], "names": ["oatmeal"], "items": [{"look": "a mound of light grey, textured, fibrous material on a white speckled plate", "name": "oatmeal", "container": "plate", "votes": 0.75}], "alts": {"oatmeal": []}, "calls": 4}

@@ -1,0 +1,1 @@
+{"key": "gtrain_s002450", "gt": ["scrambled eggs"], "names": ["omelet"], "items": [{"name": "omelet", "alternatives": ["scrambled eggs", "frittata"], "container": "plate", "votes": 0.5}], "alts": {"omelet": ["scrambled egg", "frittata"]}, "calls": 4}

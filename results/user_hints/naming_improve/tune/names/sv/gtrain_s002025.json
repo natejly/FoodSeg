@@ -1,0 +1,1 @@
+{"key": "gtrain_s002025", "gt": ["cucumber-piece", "white rice"], "names": ["white rice", "zucchini"], "items": [{"name": "white rice", "ingredients": ["white rice"], "container": "plate", "votes": 1.0}, {"name": "zucchini", "ingredients": ["zucchini"], "container": "plate", "votes": 1.0}], "alts": {}, "calls": 0}

@@ -1,0 +1,1 @@
+{"key": "gtrain_s002051", "gt": ["congee", "stack-of-tofu-4pc"], "names": ["black sesame seed pudding"], "items": [{"name": "black sesame seed pudding", "alternatives": ["black sesame pudding", "black sesame custard"], "container": "bowl", "votes": 0.5}], "alts": {"black sesame seed pudding": ["black sesame pudding", "black sesame custard"]}, "calls": 4}

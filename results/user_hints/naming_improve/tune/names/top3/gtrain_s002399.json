@@ -1,0 +1,1 @@
+{"key": "gtrain_s002399", "gt": ["mashed potato"], "names": ["risotto"], "items": [{"name": "risotto", "alternatives": ["rice dish", "creamy rice"], "container": "plate", "votes": 0.5}], "alts": {"risotto": ["rice dish", "creamy rice"]}, "calls": 4}

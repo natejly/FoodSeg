@@ -1,0 +1,1 @@
+{"key": "v3train_s000107", "gt": ["white rice"], "names": ["rice ball"], "items": [{"name": "rice ball", "ingredients": ["rice"], "container": "plate", "votes": 0.25}], "alts": {"rice ball": []}, "calls": 4}

@@ -1,0 +1,1 @@
+{"key": "v3train_s000191", "gt": ["baked beans", "chicken-wing", "chocolate-granola-bar", "mac and cheese", "stack-of-tofu-4pc"], "names": ["avocado"], "items": [{"name": "avocado", "alternatives": ["guacamole", "avocado slices"], "container": "plate", "votes": 0.6666666666666666}], "alts": {"avocado": ["guacamole", "avocado slice"]}, "calls": 4}

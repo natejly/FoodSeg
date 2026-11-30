@@ -1,0 +1,1 @@
+{"key": "v3val_s000250", "gt": ["chicken-sandwich", "half-bread-loaf", "mashed potato", "meatloaf"], "names": ["ice cream sandwich"], "items": [{"name": "ice cream sandwich", "ingredients": ["ice cream", "cookie"], "container": "plate", "votes": 0.5}], "alts": {"ice cream sandwich": []}, "calls": 4}

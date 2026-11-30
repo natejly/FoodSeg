@@ -1,0 +1,1 @@
+{"key": "gtrain_s002439", "gt": ["baked beans", "chicken-leg", "congee", "corn", "gravy", "salad-beef-strip", "sour cream"], "names": ["grilled corn on the cob"], "items": [{"name": "grilled corn on the cob", "ingredients": ["corn"], "container": "plate", "votes": 0.75}], "alts": {"grilled corn on the cob": []}, "calls": 4}

@@ -1,0 +1,1 @@
+{"key": "gtrain_s002481", "gt": ["melted cheese", "risotto"], "names": ["oatmeal", "mustard"], "items": [{"name": "oatmeal", "ingredients": ["oats"], "container": "plate", "votes": 0.5}, {"name": "mustard", "ingredients": ["mustard"], "container": "plate", "votes": 0.5}], "alts": {}, "calls": 0}

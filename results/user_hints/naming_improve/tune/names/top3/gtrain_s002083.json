@@ -1,0 +1,1 @@
+{"key": "gtrain_s002083", "gt": ["cucumber-piece", "spinach (raw)"], "names": ["zucchini"], "items": [{"name": "zucchini", "alternatives": ["summer squash", "courgette"], "container": "plate", "votes": 0.75}], "alts": {"zucchini": ["summer squash", "courgette"]}, "calls": 4}

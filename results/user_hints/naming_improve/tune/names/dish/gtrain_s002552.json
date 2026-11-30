@@ -1,0 +1,1 @@
+{"key": "gtrain_s002552", "gt": ["green curry", "white rice"], "names": ["rice with green puree topping"], "items": [{"name": "rice with green puree topping", "ingredients": ["rice", "green puree", "peas", "beans"], "container": "bowl", "votes": 0.25}], "alts": {"rice with green puree topping": []}, "calls": 4}

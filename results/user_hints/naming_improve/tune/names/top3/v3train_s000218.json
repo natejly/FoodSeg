@@ -1,0 +1,1 @@
+{"key": "v3train_s000218", "gt": ["congee", "stack-of-tofu-4pc"], "names": ["eggplant"], "items": [{"name": "eggplant", "alternatives": ["aubergine", "brinjal"], "container": "bowl", "votes": 0.5}], "alts": {"eggplant": ["aubergine", "brinjal"]}, "calls": 4}

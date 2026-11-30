@@ -1,0 +1,1 @@
+{"key": "v3train_s000235", "gt": ["cucumber-piece", "spaghetti"], "names": ["curly noodles with zucchini"], "items": [{"look": "light yellow, thin, curly noodles piled on a white plate, accompanied by a dark green, rectangular, sliced vegetable", "name": "curly noodles with zucchini", "container": "plate", "votes": 0.25}], "alts": {"curly noodles with zucchini": []}, "calls": 4}

@@ -1,0 +1,1 @@
+{"key": "v3val_s000249", "gt": ["cereal with milk"], "names": ["almond"], "items": [{"name": "almond", "alternatives": ["pistachio", "sunflower seed"], "container": "plate", "votes": 0.75}], "alts": {"almond": ["pistachio", "sunflower seed"]}, "calls": 4}

@@ -1,0 +1,1 @@
+{"key": "v3train_s000193", "gt": ["arugula", "meatball", "penne in tomato sauce", "pesto", "toast-with-strawberry-jam"], "names": ["toasted bread"], "items": [{"look": "dark brown, charred, rectangular piece of bread", "name": "toasted bread", "container": "plate", "votes": 0.5}], "alts": {"toasted bread": []}, "calls": 4}

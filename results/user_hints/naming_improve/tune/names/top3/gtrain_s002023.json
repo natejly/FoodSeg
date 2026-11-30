@@ -1,0 +1,1 @@
+{"key": "gtrain_s002023", "gt": ["fried rice"], "names": ["fried rice"], "items": [{"name": "fried rice", "alternatives": ["rice with vegetables", "Chinese takeout rice"], "container": "plate", "votes": 0.75}], "alts": {"fried rice": ["rice with vegetable", "chinese takeout rice"]}, "calls": 4}

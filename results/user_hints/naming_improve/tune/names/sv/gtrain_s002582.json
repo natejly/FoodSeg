@@ -1,0 +1,1 @@
+{"key": "gtrain_s002582", "gt": ["chicken-leg", "cucumber-piece", "guacamole", "roasted eggplant"], "names": ["grilled eggplant", "brown rice"], "items": [{"name": "grilled eggplant", "ingredients": ["eggplant"], "container": "plate", "votes": 0.75}, {"name": "brown rice", "ingredients": ["brown rice"], "container": "plate", "votes": 0.75}], "alts": {}, "calls": 0}

@@ -1,0 +1,1 @@
+{"key": "gval_s002445", "gt": ["brown rice", "chicken-sandwich", "couscous", "gravy"], "names": ["hamburger", "porridge"], "items": [{"name": "hamburger", "ingredients": ["bun", "patty"], "container": "plate", "votes": 0.75}, {"name": "porridge", "ingredients": ["oatmeal", "raisins"], "container": "plate", "votes": 0.5}], "alts": {"hamburger": [], "porridge": []}, "calls": 4}

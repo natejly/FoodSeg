@@ -1,0 +1,1 @@
+{"key": "v3train_s000218", "gt": ["congee", "stack-of-tofu-4pc"], "names": ["fried eggplant", "creamy sauce"], "items": [{"name": "fried eggplant", "ingredients": ["eggplant"], "container": "bowl", "votes": 0.6666666666666666}, {"name": "creamy sauce", "ingredients": ["cream", "herbs"], "container": "bowl", "votes": 0.5}], "alts": {}, "calls": 0}

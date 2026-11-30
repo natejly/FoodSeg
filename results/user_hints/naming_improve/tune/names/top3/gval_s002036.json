@@ -1,0 +1,1 @@
+{"key": "gval_s002036", "gt": ["chicken-wing", "meatloaf"], "names": ["loaf of bread"], "items": [{"name": "loaf of bread", "alternatives": ["baked meatloaf", "brown bread"], "container": "plate", "votes": 0.5}], "alts": {"loaf of bread": ["baked meatloaf", "brown bread"]}, "calls": 4}

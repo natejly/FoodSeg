@@ -1,0 +1,1 @@
+{"key": "gtrain_s002354", "gt": ["cucumber-piece", "steak"], "names": ["grilled zucchini", "grilled steak"], "items": [{"name": "grilled zucchini", "ingredients": ["zucchini"], "container": "plate", "votes": 1.0}, {"name": "grilled steak", "ingredients": ["steak"], "container": "plate", "votes": 0.75}], "alts": {"grilled zucchini": [], "grilled steak": []}, "calls": 4}

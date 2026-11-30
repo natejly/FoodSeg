@@ -1,0 +1,1 @@
+{"key": "gtrain_s002585", "gt": ["chicken-wing", "scrambled eggs", "white rice"], "names": ["meatball", "rice ball"], "items": [{"name": "meatball", "ingredients": ["meat"], "container": "plate", "votes": 0.9166666666666666}, {"name": "rice ball", "ingredients": ["rice"], "container": "plate", "votes": 0.6666666666666666}], "alts": {}, "calls": 0}

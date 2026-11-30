@@ -1,0 +1,1 @@
+{"key": "v3train_s000094", "gt": ["costco-california-sushi-roll-4", "costco-salad-sushi-roll-4", "toast-with-strawberry-jam"], "names": ["sushi"], "items": [{"name": "sushi", "alternatives": ["maki roll", "sushi roll"], "container": "plate", "votes": 1.0}], "alts": {"sushi": ["maki roll", "sushi roll"]}, "calls": 4}

@@ -1,0 +1,1 @@
+{"key": "v3val_s000254", "gt": ["risotto"], "names": ["sesame seed pancake"], "items": [{"name": "sesame seed pancake", "alternatives": ["sesame seed crepe", "sesame seed flatbread"], "container": "plate", "votes": 0.5}], "alts": {"sesame seed pancake": ["sesame seed crepe", "sesame seed flatbread"]}, "calls": 4}

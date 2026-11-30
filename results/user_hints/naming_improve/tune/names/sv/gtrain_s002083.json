@@ -1,0 +1,1 @@
+{"key": "gtrain_s002083", "gt": ["cucumber-piece", "spinach (raw)"], "names": ["leaf", "zucchini"], "items": [{"name": "leaf", "ingredients": ["leaf"], "container": "plate", "votes": 0.9166666666666666}, {"name": "zucchini", "ingredients": ["zucchini"], "container": "plate", "votes": 0.9166666666666666}], "alts": {}, "calls": 0}

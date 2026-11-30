@@ -1,0 +1,1 @@
+{"key": "gtrain_s002342", "gt": ["mashed potato"], "names": ["mashed potatoes"], "items": [{"name": "mashed potatoes", "alternatives": ["potato mash", "mashed potatos"], "container": "plate", "votes": 0.75}], "alts": {"mashed potatoes": ["potato mash", "mashed potato"]}, "calls": 4}

@@ -1,0 +1,1 @@
+{"key": "v3train_s000094", "gt": ["costco-california-sushi-roll-4", "costco-salad-sushi-roll-4", "toast-with-strawberry-jam"], "names": ["blueberry toast", "california roll", "spicy tuna roll"], "items": [{"name": "blueberry toast", "votes": 1.0}, {"name": "california roll", "votes": 1.0}, {"name": "spicy tuna roll", "votes": 1.0}], "alts": {}, "calls": 5}

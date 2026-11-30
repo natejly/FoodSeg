@@ -1,0 +1,1 @@
+{"key": "gtrain_s002438", "gt": ["quinoa", "steak"], "names": ["quinoa", "mushroom"], "items": [{"name": "quinoa", "ingredients": ["quinoa"], "container": "plate", "votes": 0.9166666666666666}, {"name": "mushroom", "ingredients": ["mushroom"], "container": "plate", "votes": 0.5}], "alts": {}, "calls": 0}

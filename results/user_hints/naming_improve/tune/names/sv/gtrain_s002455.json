@@ -1,0 +1,1 @@
+{"key": "gtrain_s002455", "gt": ["red-yellow-apple", "toast-with-strawberry-jam"], "names": ["peach", "toasted bread"], "items": [{"name": "peach", "ingredients": ["peach"], "container": "plate", "votes": 0.9166666666666666}, {"name": "toasted bread", "ingredients": ["bread"], "container": "plate", "votes": 0.5}], "alts": {}, "calls": 0}

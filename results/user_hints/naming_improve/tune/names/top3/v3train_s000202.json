@@ -1,0 +1,1 @@
+{"key": "v3train_s000202", "gt": ["egg whites"], "names": ["oatmeal"], "items": [{"name": "oatmeal", "alternatives": ["porridge", "steel-cut oats"], "container": "plate", "votes": 0.75}], "alts": {"oatmeal": ["porridge", "steel-cut oat"]}, "calls": 4}

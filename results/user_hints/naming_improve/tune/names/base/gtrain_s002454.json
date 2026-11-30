@@ -1,0 +1,1 @@
+{"key": "gtrain_s002454", "gt": ["black beans", "cucumber-piece", "guacamole", "white rice"], "names": ["rice", "zucchini"], "items": [{"name": "rice", "ingredients": ["rice"], "container": "plate", "votes": 0.75}, {"name": "zucchini", "ingredients": ["zucchini"], "container": "plate", "votes": 0.75}], "alts": {}, "calls": 0}

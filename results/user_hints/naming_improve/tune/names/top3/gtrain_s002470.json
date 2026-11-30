@@ -1,0 +1,1 @@
+{"key": "gtrain_s002470", "gt": ["ramen"], "names": ["chow mein noodles"], "items": [{"name": "chow mein noodles", "alternatives": ["lo mein noodles", "fried rice noodles"], "container": "plate", "votes": 0.75}], "alts": {"chow mein noodles": ["lo mein noodle", "fried rice noodle"]}, "calls": 4}

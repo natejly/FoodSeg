@@ -1,0 +1,1 @@
+{"key": "v3val_s000257", "gt": ["chicken-wing", "chili", "half-bread-loaf", "yogurt"], "names": ["bun", "morel mushroom"], "items": [{"name": "bun", "ingredients": [], "container": "plate", "votes": 0.75}, {"name": "morel mushroom", "ingredients": [], "container": "plate", "votes": 0.5}], "alts": {}, "calls": 0}

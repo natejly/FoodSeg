@@ -8,9 +8,11 @@
 #SBATCH --mem=64G
 #SBATCH --output=/nfs/roberts/project/cpsc4900/cpsc4900_njl36/logs/%x-%j.out
 # NAMING_IMPROVE_PREREG: plated naming variants + the existing judge, one vLLM server. Reuses the crops of job 35160181's pipeline. Submit:
-#   sbatch --time=00:30:00 --export=ALL,CODEDIR=$PROJ/pipeline_naming_improve,HALF=tune,KEYS=$CODEDIR/../results/.../tune_keys.txt,VARIANTS=base,dish,sv,desc,top3,gcrop scripts/bouchet/naming_improve.sbatch
+#   sbatch --time=00:30:00 --export=ALL,CODEDIR=$PROJ/pipeline_naming_improve,HALF=tune,KEYS=$CODEDIR/../results/.../tune_keys.txt,VARIANTS=base+dish+sv+desc+top3+gcrop scripts/bouchet/naming_improve.sbatch
 # Optional MF3D stage (TEST job only): add MF3D_KEYS=<file> MF3D_VARIANTS=base,<pick>
 set -euo pipefail
+# sbatch --export splits on commas, so pass variant lists joined with '+' (base+dish+...) and convert here
+VARIANTS=${VARIANTS//+/,}; MF3D_VARIANTS=${MF3D_VARIANTS:-}; MF3D_VARIANTS=${MF3D_VARIANTS//+/,}
 PROJ=/nfs/roberts/project/cpsc4900/cpsc4900_njl36; CODE=$CODEDIR/pipeline
 MODEL=Qwen/Qwen3-VL-8B-Instruct
 CROPS=$PROJ/results/user_hints/plated_naming; OUT=$PROJ/results/user_hints/naming_improve/$HALF; mkdir -p $OUT

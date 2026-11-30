@@ -1,0 +1,1 @@
+{"key": "v3val_s000250", "gt": ["chicken-sandwich", "half-bread-loaf", "mashed potato", "meatloaf"], "names": ["ice cream"], "items": [{"name": "ice cream", "alternatives": ["vanilla ice cream", "chocolate ice cream"], "container": "plate", "votes": 0.25}], "alts": {"ice cream": ["vanilla ice cream", "chocolate ice cream"]}, "calls": 4}

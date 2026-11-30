@@ -1,0 +1,1 @@
+{"key": "gtrain_s002549", "gt": ["chicken-leg", "salad-chicken-strip", "toast-with-strawberry-jam"], "names": ["pickle", "bacon"], "items": [{"name": "pickle", "ingredients": ["cucumber"], "container": "plate", "votes": 0.6666666666666666}, {"name": "bacon", "ingredients": ["pork"], "container": "plate", "votes": 0.5}], "alts": {}, "calls": 0}
