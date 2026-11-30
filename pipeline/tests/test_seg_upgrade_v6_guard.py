@@ -60,3 +60,9 @@ def test_bouchet_sbatch_syntax():
     for f in files:
         r = subprocess.run(["bash", "-n", str(f)], capture_output=True, text=True)
         assert r.returncode == 0, f"{f.name}: {r.stderr}"
+
+
+def test_v7h_reserved():
+    assert "v7h" in RESERVED
+    with pytest.raises(SystemExit):
+        check_sets(["v7h"], False)
