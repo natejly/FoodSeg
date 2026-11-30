@@ -7,6 +7,7 @@ Arms (all: merge=none so items == GT instances, poses=arkit, volume=auto, no nut
   subtract  dish_subtract=True: foodscan.dish_subtract.fit_dish (SAM plate/bowl points -> full dish model -> curved floor)
   gtdish    oracle: GT dish top envelope (ICP-registered to the fused cloud) as the curved floor        [ceiling; analysis only]
   informed  subtract + dish_hint = {"kind", "diameter_m"} simulated from GT (what a user would say: plate vs bowl, rim diameter)
+  dump      development only: writes scans/<scene>/dish_cache.npz (fused cloud, labels, SAM-dish points, plane, GT dish points registered to the cloud) and uses subtract
 Every arm records the dish error of whatever dish model it used against the GT envelope (support error under the food, by radius), the dish type, food cover,
 and per item volume / support. Scoring: eval.dish_study_report.
 """
@@ -22,7 +23,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
-ARMS = ("default", "subtract", "gtdish", "informed")
+ARMS = ("default", "subtract", "gtdish", "informed", "dump")
 
 
 def setup(sd: Path, cl: Path) -> None:
@@ -101,6 +102,14 @@ def run_arm(sd: Path, cl: Path, arm: str) -> dict:
 
     def wrap(fn):
         def w(pts, labels, plane, *a, **k):
+            if arm == "dump":
+                from eval.sam3d_synth_prep import reg_icp
+                z = np.load(sd / "gt/points.npz")
+                g = z["xyz"].astype(float)
+                reg = reg_icp(pts[plane.height(pts) > 0.002][::3], g[::3])
+                np.savez_compressed(cl / "dish_cache.npz", pts=pts.astype(np.float32), labels=labels, dish_pts=np.asarray(k.get("dish_pts", np.zeros((0, 3)))).astype(np.float32),
+                                    n=plane.normal, d=plane.d, gt_container=((g[z["label"] == 254] - reg[1]) @ reg[0]).astype(np.float32))
+                raise RuntimeError("dump done")                                   # development dump only: no result needed
             f, info = fn(pts, labels, plane, *a, **k)
             ctx.rec["dish_info"] = {k_: v for k_, v in info.items() if k_ != "f"}
             if f is not None:
@@ -113,7 +122,7 @@ def run_arm(sd: Path, cl: Path, arm: str) -> dict:
 
     DSU.dish_surface, DS.fit_dish = wrap(orig_surface), wrap(orig_fit)
     try:
-        if arm in ("subtract", "informed"):
+        if arm in ("subtract", "informed", "dump"):
             kw["dish_subtract"] = True
         if arm == "informed":
             c = gtj["container"]
