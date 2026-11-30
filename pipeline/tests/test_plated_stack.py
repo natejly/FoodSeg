@@ -1,0 +1,158 @@
+"""Plated stack (C1 prompt + merge none + learned volume correction): opt-in switches, default unchanged, correction stage, fingerprint, generic-prompt backend."""
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+
+import numpy as np
+import pytest
+
+from foodscan import main as fm
+from foodscan import run_meal as rm
+from foodscan import segment
+
+
+def test_default_settings_unchanged_and_switch_overlays():
+    assert fm.SETTINGS["plated_stack"] is False and fm.effective_settings() == fm.SETTINGS
+    on = fm.effective_settings(True)
+    assert on["merge"] == "none" and on["generic_prompt"] == "single food item" and on["learned_correction"] == fm.PLATED_STACK_CKPT
+    assert all(on[k] == fm.SETTINGS[k] for k in fm.SETTINGS if k not in fm.PLATED_STACK)
+    assert fm.SETTINGS["merge"] == "name" and "learned_correction" not in fm.SETTINGS and "generic_prompt" not in fm.SETTINGS
+
+
+def test_run_meal_exposes_the_flags():
+    import inspect
+    assert inspect.signature(rm._run).parameters["generic_prompt"].default is None
+    assert inspect.signature(rm.run).parameters["learned_correction"].default is None
+
+
+def test_missing_checkpoint_is_an_error_not_a_silent_skip(tmp_path, monkeypatch):
+    (tmp_path / "meta.json").write_text("{}")
+    monkeypatch.setitem(fm.PLATED_STACK, "learned_correction", tmp_path / "nope.pkl")
+    with pytest.raises(FileNotFoundError):
+        fm.run(tmp_path, tmp_path / "out", names=["rice"], masks_dir=tmp_path, plated_stack=True)
+
+
+def test_generic_prompt_backend_maps_only_the_generic_key():
+    seen = []
+
+    class Inner:
+        def set_image(self, img):
+            return img
+
+        def detect(self, state, prompt):
+            seen.append(prompt)
+            return np.zeros((0, 2, 2), bool), np.zeros(0, np.float32)
+
+    b = segment.GenericPrompt(Inner(), "single food item")
+    b.detect(None, segment.FOOD)
+    b.detect(None, "rice")
+    assert seen == ["single food item", "rice"]
+
+
+def test_fingerprint_ignores_non_geometry_files(tmp_path):
+    pytest.importorskip("pandas")
+    from synth_learn import rm_features as F
+    d = tmp_path / "foodscan"
+    d.mkdir()
+    for n in ("run_meal.py", "matching.py", "dish_subtract.py", "main.py"):
+        (d / n).write_text("a")
+    f0 = F.pipeline_fingerprint(d)
+    for n in ("matching.py", "dish_subtract.py", "main.py"):
+        (d / n).write_text("changed")
+    assert F.pipeline_fingerprint(d) == f0
+    (d / "run_meal.py").write_text("changed")
+    assert F.pipeline_fingerprint(d) != f0
+
+
+def _toy_ckpt(tmp_path, version):
+    pytest.importorskip("pandas")
+    from synth_learn import rm_features as F
+    from synth_learn import rm_model as M
+    from synth_learn.tests.test_rm import toy_table
+    df = toy_table()
+    b = M.with_cqr(M.fit(M.Spec(n_iter=40, depth=2), df, F.feature_columns(df.columns), M.target_of(df)), 0.05)
+    M.save_ckpt(tmp_path / "m.pkl", {"item": b}, {"pipeline_version": version, "gate_min_items": 2, "cond": "toy", "width_thr": {"item": {"0.8": 0.3}}})
+    return tmp_path / "m.pkl"
+
+
+def test_apply_learned_replaces_volume_scales_mass_and_gates_single_items(tmp_path):
+    pytest.importorskip("pandas")
+    from synth_learn.tests.test_rm import fake_result
+    ck = _toy_ckpt(tmp_path, "v1")
+    one = fake_result(1)
+    o1 = rm.apply_learned(one, ck, tmp_path)
+    assert o1["items"][0]["volume_ml"] == one["items"][0]["volume_ml"] and "volume_pipeline_ml" not in o1["items"][0]
+    base = fake_result(3)
+    for it in base["items"]:
+        it.update(kcal=100.0, protein_g=1.0, carb_g=2.0, fat_g=3.0)
+    base["totals"] = {"volume_ml": sum(i["volume_ml"] for i in base["items"])}
+    out = rm.apply_learned(json.loads(json.dumps(base)), ck, tmp_path)
+    for it, b in zip(out["items"], base["items"]):
+        assert it["volume_pipeline_ml"] == b["volume_ml"] and it["volume_ml"] == it["volume_learned_ml"] != b["volume_ml"]
+        r = it["volume_ml"] / b["volume_ml"]
+        assert it["mass_g"] == pytest.approx(b["mass_g"] * r) and it["kcal"] == pytest.approx(100.0 * r)
+    assert out["totals"]["volume_ml"] == pytest.approx(sum(i["volume_ml"] for i in out["items"]))
+    assert out["learned"]["ckpt"] == str(ck)
+
+
+def test_apply_learned_refuses_other_geometry(tmp_path):
+    pytest.importorskip("pandas")
+    from synth_learn.apply import VersionMismatch
+    from synth_learn.tests.test_rm import fake_result
+    ck = _toy_ckpt(tmp_path, "trained-against-A")
+    with pytest.raises(VersionMismatch):
+        rm.apply_learned(fake_result(3, with_version="B"), ck, tmp_path)
+
+
+def _fake_run(scene, items, sset="v3train"):
+    return {"scene": scene, "set": sset, "scene_dir": "/nonexistent", "items": [], "gt_match": {"gt_items": [
+        {"id": i, "name": n, "asset": a, "scored": True, "volume_ml": 10.0} for i, (n, a) in enumerate(items)]}}
+
+
+def test_split_is_group_disjoint_and_links_runs(tmp_path):
+    pytest.importorskip("pandas")
+    from synth_learn import stack_split as S
+    rng = np.random.default_rng(0)
+    assets = [f"nv3d_id-{i}-x" for i in range(30)]
+    for cond in ("sam", "gt"):
+        d = tmp_path / "runs" / cond / "v3train"
+        d.mkdir(parents=True)
+        r2 = np.random.default_rng(1)
+        for k in range(150):
+            its = [(f"f{j}", assets[int(r2.integers(0, 30))] if r2.random() < 0.6 else "") for j in range(int(r2.integers(2, 4)))]
+            (d / f"s{k:06d}.json").write_text(json.dumps(_fake_run(f"s{k:06d}", its)))
+    class A:  # noqa: D401
+        runs, out = str(tmp_path / "runs"), str(tmp_path / "out")
+    info = S.cmd_split(A)
+    assert info["n_tune"] > 0 and info["n_test"] > 0 and not set(info["tune"]) & set(info["test"])
+    grp = lambda s: {g["asset"] or f"proc:{g['name']}" for g in json.loads((tmp_path / "runs/gt/v3train" / (s.split(":")[1] + ".json")).read_text())["gt_match"]["gt_items"]}   # noqa: E731
+    tune_g = set().union(*[grp(s) for s in info["tune"]])
+    test_fold_g = set().union(*[grp(s) for s in info["test"]]) - tune_g
+    assert test_fold_g and (tmp_path / "out/runs_tune/sam/fresh_test").is_dir()
+    r = json.loads(next((tmp_path / "out/runs_tune/gt/fresh_test").glob("*.json")).read_text())
+    assert r["set"] == "fresh_test"
+
+
+def test_rule_adopts_only_with_ci_below_zero_and_dish_not_worse(tmp_path):
+    pd = pytest.importorskip("pandas")
+    from synth_learn import stack_split as S
+    sel = tmp_path / "sel_sam"
+    sel.mkdir()
+    conv = "unmatched counted as 100 % error"
+
+    def write(d_hi, dish_l):
+        pd.DataFrame([{"estimator": "v_pipe", "convention": conv, "subset": "all", "n": 100, "med_ape": 0.3}, {"estimator": "v_learned", "convention": conv, "subset": "all", "n": 100, "med_ape": 0.2,
+                      "d_med": -0.1, "d_med_lo": -0.15, "d_med_hi": d_hi}]).to_csv(sel / "oof_items.csv", index=False)
+        pd.DataFrame([{"estimator": "v_pipe", "med_ape": 0.12}, {"estimator": "v_item_sum(oof items)", "med_ape": dish_l}]).to_csv(sel / "oof_scene.csv", index=False)
+
+    class A:
+        pass
+    A.sel, A.out = str(tmp_path), str(tmp_path / "d.json")
+    write(-0.03, 0.12)
+    assert S.cmd_rule(A)["adopt_learned_correction"] is True
+    write(0.01, 0.12)
+    assert S.cmd_rule(A)["adopt_learned_correction"] is False         # CI includes 0
+    write(-0.03, 0.14)
+    assert S.cmd_rule(A)["adopt_learned_correction"] is False         # dish total worse by 2 pp

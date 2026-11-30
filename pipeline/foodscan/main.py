@@ -54,9 +54,23 @@ SETTINGS = {
     "voxel": 0.0015,                 # run_meal default TSDF voxel (m)
     "matching": "L1",                # NOT a run_meal kwarg: foodscan/matching.py level of the name -> density row / FNDDS entry lookup. "L0" = the lookup as
                                      # before results/food_matching/RESULTS.md; "L1" (table-mapping bug fixes) is the default since results/food_matching/ADOPTED_L1.md (a correctness fix, not a significant benchmark win).
+    "plated_stack": False,           # NOT a run_meal kwarg: the plated-meal switch (default off = everything above unchanged). True applies PLATED_STACK below:
+                                     # SAM 3 asked for "single food item" with merge "none" (seg-upgrade arm C1) + the learned volume correction. See results/plated_volume/FROZEN_STACK.md.
     "rename_fusion": True,           # NOT a run_meal kwarg: recompute() only. E1b rule F1 (results/user_hints/ADOPTED_F1.md): a generic or
                                      # unresolvable rename keeps the VLM name for the density + nutrition lookup; the display name is always the user's.
 }
+
+# Plated-meal stack (opt-in, SETTINGS["plated_stack"] / `--plated-stack`): overrides of the SETTINGS above. generic_prompt acts in live SAM 3 mode only (oracle masks ignore it).
+# learned_correction = the frozen run_meal-trained checkpoint (results/plated_volume/FROZEN_STACK.md); a missing file is an error, never a silent skip.
+PLATED_STACK_CKPT = Path(__file__).resolve().parents[2] / "results" / "plated_volume" / "frozen" / "stack_sam.pkl"
+PLATED_STACK = {"merge": "none", "generic_prompt": "single food item", "learned_correction": PLATED_STACK_CKPT}
+
+
+def effective_settings(plated_stack: bool | None = None) -> dict:
+    """SETTINGS with PLATED_STACK laid over them when the switch is on (argument, else SETTINGS["plated_stack"])."""
+    on = SETTINGS["plated_stack"] if plated_stack is None else plated_stack
+    return {**SETTINGS, **(PLATED_STACK if on else {})}
+
 
 # ponytail: run_meal.run is one monolith, so timings_s has the whole pipeline as one stage, not per stage; split it if run_meal grows hooks.
 
@@ -248,7 +262,7 @@ def render_overlay(scan_dir: Path, result: dict, masks_dir: Path, out_png: Path)
     Image.fromarray(img).save(out_png)
 
 
-def run(scan_dir: Path, out_dir: Path, *, names: list[str] | None = None, masks_dir: Path | None = None, poses: str = "auto") -> dict:
+def run(scan_dir: Path, out_dir: Path, *, names: list[str] | None = None, masks_dir: Path | None = None, poses: str = "auto", plated_stack: bool | None = None) -> dict:
     """Run the main path on one scan; writes out_dir/result.json and out_dir/overlay.png and returns the result dict.
     names / masks_dir given: oracle mode, no VLM naming and no SAM 3 (names label masks that have no instances.json; without masks
     they are the run_meal no-mask item names). poses: Scan pose mode (loader: auto | arkit | odometry | refined | anchor); auto picks depth
@@ -263,7 +277,10 @@ def run(scan_dir: Path, out_dir: Path, *, names: list[str] | None = None, masks_
     from . import run_meal                      # lazy: pulls in open3d; the GPU stages import torch / sam3 themselves
     from . import matching
     matching.set_level(SETTINGS["matching"])
-    kw = {k: v for k, v in SETTINGS.items() if k not in ("seg_mode", "linker", "simplify_names", "rename_fusion", "matching")}
+    eff = effective_settings(plated_stack)
+    kw = {k: v for k, v in eff.items() if k not in ("seg_mode", "linker", "simplify_names", "rename_fusion", "matching", "plated_stack")}
+    if kw.get("learned_correction") is not None and not Path(kw["learned_correction"]).is_file():
+        raise FileNotFoundError(f"plated stack: learned-correction checkpoint not found: {kw['learned_correction']}")
     if oracle:
         if masks_dir is not None:
             masks_dir = _oracle_masks(Path(masks_dir), names, out_dir)
@@ -299,7 +316,7 @@ def run(scan_dir: Path, out_dir: Path, *, names: list[str] | None = None, masks_
     warnings += tw
     status = "naming_failed" if base == "naming_failed" else _status(items, base)
     result = {"schema_version": SCHEMA_VERSION, "scan": scan_dir.name, "status": status, "capture_mode": capture_mode, "pose_source": res.get("pose_source"),
-              "warnings": warnings, "config": {"settings": SETTINGS, "git_commit": _git_commit()},
+              "warnings": warnings, "config": {"settings": eff, "git_commit": _git_commit()},
               "timings_s": {}, "totals": totals, "items": items}
     mdir = Path(masks_dir) if masks_dir else scan_dir / "masks"
     render_overlay(scan_dir, result, mdir, out_dir / "overlay.png")
@@ -316,9 +333,10 @@ def main(argv: list[str] | None = None) -> None:
     ap.add_argument("--names", default=None, help="oracle mode: comma-separated item names, skips VLM naming")
     ap.add_argument("--poses", default="auto", choices=["auto", "arkit", "odometry", "refined", "anchor"], help="Scan pose mode (default auto)")
     ap.add_argument("--masks", default=None, help="oracle mode: masks dir, skips SAM 3")
+    ap.add_argument("--plated-stack", action="store_true", help="opt-in plated-meal stack: SAM 3 'single food item' + merge none + learned volume correction (PLATED_STACK)")
     a = ap.parse_args(argv)
     res = run(Path(a.scan), Path(a.out), names=[s.strip() for s in a.names.split(",")] if a.names else None,
-              masks_dir=Path(a.masks) if a.masks else None, poses=a.poses)
+              masks_dir=Path(a.masks) if a.masks else None, poses=a.poses, plated_stack=True if a.plated_stack else None)
     print(json.dumps({k: res[k] for k in ("status", "warnings", "totals")}, indent=1))
     if res["status"] in ("failed", "naming_failed"):
         sys.exit(1)

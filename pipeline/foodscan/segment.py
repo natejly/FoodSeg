@@ -492,6 +492,23 @@ class _Alloc:
         return self.n - 1
 
 
+class GenericPrompt:
+    """Image backend wrapper: the generic key FOOD ("food") is answered by `prompt` (e.g. "single food item", seg-upgrade arm C1);
+    named prompts pass through. The live twin of eval.sam3_lora.dump.GenericBackend (which writes the replay dumps)."""
+
+    def __init__(self, inner, prompt: str):
+        self.inner, self.prompt = inner, prompt
+
+    def set_image(self, img):
+        return self.inner.set_image(img)
+
+    def detect(self, state, prompt: str):
+        return self.inner.detect(state, self.prompt if prompt == FOOD else prompt)
+
+    def shutdown(self):
+        getattr(self.inner, "shutdown", lambda: None)()
+
+
 def segment_scan(scan_dir: Path, names: list[str], mode: str = "video", food_thresh: float = FOOD_THRESH,
                  name_thresh: float = NAME_THRESH, name_thresholds_: dict | None = None,
                  aux_thresh: dict | None = None, sam31: bool = False, out_dir: Path | None = None,
@@ -501,7 +518,7 @@ def segment_scan(scan_dir: Path, names: list[str], mode: str = "video", food_thr
                  max_instances: int = 40, image_side: int = 1008, simplify_names: bool = False,
                  split_iou: float = 0.7, split_area: float = 0.05, linker=None, probe=None,
                  from_raw: Path | None = None, postproc: "PostOpts | None" = None, post_judge=None,
-                 multi_name_cover: float | None = None, pre_split=None) -> dict:
+                 multi_name_cover: float | None = None, pre_split=None, generic_prompt: str | None = None) -> dict:
     """Segment a capture: generic "food" instances + simplified-name pass (see module docstring).
 
     mode "video": SAM 3 video predictor (`predictor` has handle_request / handle_stream_request).
@@ -550,6 +567,8 @@ def segment_scan(scan_dir: Path, names: list[str], mode: str = "video", food_thr
             pred = build_sam3_video_predictor(gpus_to_use=[0], async_loading_frames=True)
     elif pred is None:
         pred = Sam3ImageBackend(min_thresh=min([food_thresh, *nth.values(), *ath.values()]))
+    if generic_prompt and generic_prompt != FOOD and mode == "image" and pred is not None:   # opt-in (C1): the generic concept is asked for with another phrase
+        pred = GenericPrompt(pred, generic_prompt)
     sess = _Session(pred, rebuild, frames_dir if mode == "video" else None)
 
     acc = LabelAccumulator(max_side, np.uint16 if mode == "image" else np.uint8)

@@ -43,7 +43,7 @@ def claim(root: Path, cond: str, key: str, stale_s: float = 2700) -> bool:
         return False
 
 
-def run_one(sd: Path, root: Path, cond: str, sset: str, pose_refine_kw: dict | None = None) -> dict:
+def run_one(sd: Path, root: Path, cond: str, sset: str, pose_refine_kw: dict | None = None, kw: dict | None = None) -> dict:
     from foodscan.run_meal import run
     from synth_learn.rm_features import contact_extras, pipeline_fingerprint
     from synth_learn.rm_match import match_scene
@@ -51,7 +51,7 @@ def run_one(sd: Path, root: Path, cond: str, sset: str, pose_refine_kw: dict | N
     shutil.rmtree(cl, ignore_errors=True)
     setup(sd, cl)
     t = time.time()
-    xkw = {"pose_refine_kw": pose_refine_kw} if pose_refine_kw else {}      # e.g. {"noise_adapt": true}; default = run_meal's built-in (None)
+    xkw = {**({"pose_refine_kw": pose_refine_kw} if pose_refine_kw else {}), **(kw or {})}      # kw: --kw JSON (e.g. {"merge": "none"}); pose_refine_kw: e.g. {"noise_adapt": true}; default = run_meal's built-in (None)
     try:
         if cond == "sam":
             inst = json.loads((sd / "gt/masks/instances.json").read_text())
@@ -88,6 +88,7 @@ def main(argv=None) -> None:
     ap.add_argument("--deadline-min", type=float, default=None, help="stop claiming new scenes after this many minutes")
     ap.add_argument("--seed", type=int, default=None, help="shuffle the scene order (work stealing across tasks)")
     ap.add_argument("--pose-refine-kw", default=None, help='JSON dict replacing run_meal\'s built-in pose-refine kwargs, e.g. \'{"noise_adapt": true}\'; MERGED over run_meal\'s built-in kwargs (default: none = built-in)')
+    ap.add_argument("--kw", default="{}", help='JSON of extra run_meal.run kwargs, e.g. \'{"merge": "none"}\' (GT-mask arm of the plated ladder / stack); default {}')
     a = ap.parse_args(argv)
     prkw = None
     if a.pose_refine_kw:       # run_meal REPLACES its built-in kwargs by a given dict; merge instead so {"noise_adapt": true} means default + noise_adapt
@@ -112,7 +113,7 @@ def main(argv=None) -> None:
         if not claim(a.out, a.cond, f"{sset}_{sd.name}"):
             continue
         f.parent.mkdir(parents=True, exist_ok=True)
-        res = run_one(sd, a.out, a.cond, sset, prkw)
+        res = run_one(sd, a.out, a.cond, sset, prkw, json.loads(a.kw))
         tmp = f.with_suffix(".tmp")
         tmp.write_text(json.dumps(res, default=float))
         os.replace(tmp, f)

@@ -126,7 +126,8 @@ def _run(scan_dir: Path, container: Path | None = None, masks_dir: Path | None =
         dish_surface: str | None = None, dish_surface_model: str = "auto", sauce_layer_mm: float | None = None,
         partition: str = "columns", merge: str = "name", merge_co_min: float | None = None,
         sam_replay: Path | None = None, mask_split: dict | None = None,
-        dish_subtract: bool = False, dish_hint: dict | None = None, dish_fn=None) -> dict:
+        dish_subtract: bool = False, dish_hint: dict | None = None, dish_fn=None,
+        generic_prompt: str | None = None) -> dict:
     # Carve stack default (results/error_budget/VERIFY.md): every view + derived shell model + hidden-volume 'frac'. carve_legacy=True is the
     # old default (stride 2, constant CARVE_SHELL_MM shell, no hidden model); an explicitly passed value always overrides either default
     # (carve_hidden_model="none" = no hidden model on the new stack).
@@ -337,7 +338,7 @@ def _run(scan_dir: Path, container: Path | None = None, masks_dir: Path | None =
             pre_split = lambda sd, m, n, f: ms.split_raw(sd, m, n, f, so)    # noqa: E731
         segment_scan(scan_dir, names or [], mode=seg_mode, out_dir=masks_dir, pre_split=pre_split,
                      **({"food_thresh": RELAX_THRESH, "name_thresh": RELAX_THRESH} if relax_sam else {}),
-                     **({"predictor": ReplayBackend(sam_replay)} if sam_replay else {}),
+                     **({"predictor": ReplayBackend(sam_replay)} if sam_replay else {"generic_prompt": generic_prompt}),
                      linker=make_linker(scan_dir, pts, seg_normals, method=linker) if seg_mode == "image" else None)
     if masks_dir.exists() and any(masks_dir.glob("*.png")):
         from .segment import load_masks
@@ -576,11 +577,37 @@ def sam_miss(res: dict) -> str | None:
     return None
 
 
-def run(scan_dir: Path, *args, **kw) -> dict:
-    """_run plus the SAM 3 miss fallback: with segment=True, a run without a usable item is repeated once with relaxed
+def apply_learned(res: dict, ckpt, scan_dir: Path) -> dict:
+    """Opt-in last stage (--learned-correction CKPT): the run_meal-trained gradient-boosted volume correction (synth_learn, results/error_budget/RUNMEAL_LEARNED.md
+    and results/plated_volume/FROZEN_STACK.md). Scans with >= 2 kept items only (single-item scans are bit-identical); needs SCAN_DIR/lift.npz (written by this run).
+    Per corrected item volume_ml := the learned volume (the pipeline value stays in volume_pipeline_ml); mass, kcal, protein, carb, fat scale with the
+    volume ratio (mass = envelope volume x density is linear in the volume); totals are re-summed. res["learned"] carries the checkpoint, the intervals and the dish total.
+    Refuses (VersionMismatch) when the checkpoint was trained against a different run_meal geometry (synth_learn.rm_features.pipeline_fingerprint)."""
+    from synth_learn.apply import apply_result
+    out = apply_result(res, str(ckpt), scan_dir=str(scan_dir))
+    for it in out["items"]:
+        if not it.get("learned_applied"):
+            continue
+        v0, v1 = float(it["volume_ml"]), float(it["volume_learned_ml"])
+        it["volume_pipeline_ml"], it["volume_ml"] = v0, v1
+        r = v1 / v0 if v0 > 0 else 1.0
+        for k in ("mass_g", "kcal", "protein_g", "carb_g", "fat_g"):
+            if it.get(k) is not None:
+                it[k] = it[k] * r
+    out["totals"] = {**out.get("totals", {}), **{k: float(sum((it.get(k) or 0.0) for it in out["items"])) for k in ("volume_ml", "mass_g", "kcal", "protein_g", "carb_g", "fat_g")}}
+    return out
+
+
+def run(scan_dir: Path, *args, learned_correction=None, **kw) -> dict:
+    """_run plus the SAM 3 miss fallback (and, with learned_correction=CKPT, the opt-in last stage apply_learned): with segment=True, a run without a usable item is repeated once with relaxed
     SAM 3 thresholds (segment.RELAX_THRESH; MF3D renders score 0.1-0.3 on 'food', below the 0.3 gate) and the VLM names found the
     first time. Still failing: the result stays, status says why, and no item carries a 0 g answer."""
     res = _run(scan_dir, *args, **kw)
+    res = _run_miss_fallback(res, scan_dir, args, kw)
+    return apply_learned(res, learned_correction, Path(scan_dir)) if learned_correction else res
+
+
+def _run_miss_fallback(res: dict, scan_dir: Path, args: tuple, kw: dict) -> dict:
     if kw.get("segment") and sam_miss(res):
         print(f"[run_meal] SAM 3 gave no usable food ({sam_miss(res)}); retrying with relaxed thresholds {RELAX_THRESH}")
         kw2 = {**kw, "relax_sam": True, "names": res["prompt_names"] or None, "vlm_names": False}
@@ -692,6 +719,11 @@ def main() -> None:
     ap.add_argument("--up", default="y", choices=["y", "z"],
                     help="world up axis: y for ARKit gravity-aligned scans (default), z for the synthetic scans. "
                          "Never rely on the plane fitter's own guess: bowls have more points below the table than above.")
+    ap.add_argument("--generic-prompt", default=None, metavar="PHRASE",
+                    help="with --segment (image mode, live SAM 3): ask SAM 3 for PHRASE instead of the generic 'food' concept; 'single food item' = seg-upgrade arm C1 (use with --merge none)")
+    ap.add_argument("--learned-correction", default=None, metavar="CKPT",
+                    help="opt-in last stage: the run_meal-trained learned volume correction (synth_learn checkpoint .pkl); scans with >= 2 items only, volume_ml is replaced "
+                         "(volume_pipeline_ml keeps the pipeline value), mass / nutrition scale with it; see results/plated_volume/FROZEN_STACK.md")
     ap.add_argument("--out", default=None)
     args = ap.parse_args()
     res = run(Path(args.scan_dir), container=Path(args.container) if args.container else None,
@@ -716,7 +748,8 @@ def main() -> None:
               fuse_stride=args.fuse_stride, fuse_min_conf=args.fuse_min_conf, sauce_layer_mm=args.sauce_layer_mm,
               partition=args.partition, merge=args.merge, merge_co_min=args.merge_co_min,
               sam_replay=Path(args.sam_replay) if args.sam_replay else None,
-              mask_split=json.loads(args.mask_split) if args.mask_split is not None else None)
+              mask_split=json.loads(args.mask_split) if args.mask_split is not None else None,
+              generic_prompt=args.generic_prompt, learned_correction=Path(args.learned_correction) if args.learned_correction else None)
     text = json.dumps(res, indent=1)
     print(text)
     if args.out:

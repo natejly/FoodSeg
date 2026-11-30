@@ -47,8 +47,13 @@ def flat_num(d, prefix: str = "", depth: int = 2) -> dict:
     return out
 
 
+# Files that cannot change the geometry/volume features a checkpoint was trained on (naming, name->density/nutrition lookup, the opt-in dish model, the CLI wrapper):
+# an edit there (other agents work on them) must not void a frozen checkpoint. dish_subtract is opt-in: a checkpoint trained without it must not be run with it.
+FINGERPRINT_SKIP = frozenset({"main.py", "matching.py", "nutrition.py", "naming.py", "naming_variants.py", "naming_signals.py", "name_fusion.py", "test_specific_beats_vague.py", "dish_subtract.py"})
+
+
 def pipeline_fingerprint(foodscan_dir: str | Path | None = None) -> str:
-    """sha256 over the (sorted) source of the foodscan package in use: the 'pipeline version' a checkpoint was trained against."""
+    """sha256 over the (sorted) source of the foodscan package in use, less FINGERPRINT_SKIP: the 'pipeline version' a checkpoint was trained against."""
     if foodscan_dir is None:
         import importlib.util
         spec = importlib.util.find_spec("foodscan")
@@ -57,6 +62,8 @@ def pipeline_fingerprint(foodscan_dir: str | Path | None = None) -> str:
         foodscan_dir = list(spec.submodule_search_locations)[0]
     h = hashlib.sha256()
     for p in sorted(Path(foodscan_dir).glob("*.py")):
+        if p.name in FINGERPRINT_SKIP:
+            continue
         h.update(p.name.encode())
         h.update(p.read_bytes())
     return h.hexdigest()
