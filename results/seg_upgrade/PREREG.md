@@ -206,3 +206,16 @@ No contradiction between the code and the amended rule (fields, signs, threshold
 - **No score existed at the time of the fix.** No `cmp_*.json`, scorer output or verdict was produced; no v6 metric was computed or seen from any arm, so the fix cannot be informed by the result.
 - **Fix (no change to scoring logic, arm definitions, thresholds, list, marker or adapter).** (1) `data/density` from commit `8ddfaac5` was extracted into `code_8ddfaac5/`, byte-identical to what a correct deploy would have shipped; (2) `seg_v6_submit.sh deploy` now also archives `data/density`; (3) a `resubmit` case reruns only run -> ov -> compare with the same flags, `FREEZE=8ddfaac5` pinning the freeze commit; (4) the failed run and overlap output was moved aside to `$SROOT/v6/failed_20261130/` (not deleted) so the resume logic does not skip the error stubs. The sealed code tree, `COMMIT`, freeze marker, v6 list and dumps are unchanged. The replays are CPU-only, so no further GPU time is used.
 - **Run record.** Original job IDs `35190954-61` are superseded; new IDs are recorded in `results/seg_upgrade/v6/jobids.txt`. Replays rerun for all three arms (C1's array was cancelled mid-run, 35190955 and its overlap 35190958 cancelled, because its outputs were equally invalid).
+
+## v6 results and verdict (2026-11-30; single confirmatory run after Deviation 1)
+Run record: dumps 35190951-53 (original, valid); replay arrays 35195411-13, overlaps 35195414-16, compares 35195417 (Test A) and 35195418 (Test B), all COMPLETED, 0 GPU-h in the rerun (CPU partition). 150 scenes, 481 GT items, sealed list v6h, commit `8ddfaac5` for git/replay, same `pipeline_version` across arms, bootstrap seed 0, 10000 resamples. Files: `results/seg_upgrade/v6/cmp_C1_vs_C0.json`, `cmp_C3_vs_C1.json`, `verdict.json`, `FREEZE.json`, provenance files. `verdict.py` ran with no `--sets`; `confirmatory` is true.
+
+| Arm | strict median APE [95% CI] | own-item | merged | missed | extras/scene | dish-total median |
+|---|---|---|---|---|---|---|
+| C0 | 73.76 [61.32, 100.0] | 44.3 % | 54.9 % | 34.3 % | 0.06 | 15.66 |
+| C1 | 34.81 [30.78, 42.73] | 80.5 % | 19.1 % | 11.0 % | 1.08 | 12.77 |
+| C3 | 35.95 [29.45, 42.30] | 90.9 % | 8.9 % | 4.8 % | 0.16 | 13.63 |
+
+- Test A (C1 - C0): own-item +0.362 [+0.298, +0.425]; paired median strict APE -38.95 [-64.99, -26.61]; mean capped -15.56 [-19.11, -12.10]; extras diff +1.02 [+0.70, +1.38] (bound +0.25: **FAIL**); dish-total median diff -2.89 (bound +1.0: pass). A(a), A(b), A(d) pass, A(c) fails, so **Test A fails**, as stated before the run (section 8).
+- Test B (C3 - C1, descriptive because A failed): own-item +0.104 [+0.063, +0.146]; paired median strict diff +1.14 [-4.02, +4.34]; mean capped -1.29 [-3.29, +0.69]; extras diff -0.92 [-1.29, -0.59]; dish-total diff +0.85. All B conditions pass (B(a), B(b), B(c), B(d)).
+- verdict.py output: `"adopt": "C0"`, note "Test A failed: B is descriptive only, the main path stays on C0". **Nothing is adopted; `foodscan.main.SETTINGS` is unchanged.** Strict-median APE improves for C1 over C0 and own-item and merge/miss improve, but the pre-registered extras bound is exceeded by C1's extra items, and C3 passes its descriptive comparison only because the adapter removes those extras (1.08 to 0.16). Adoption of C3 would have required Test A to pass; it did not. Synthetic-only, oracle-name result.

@@ -1,0 +1,89 @@
+{
+ "sets": [
+  "v6h"
+ ],
+ "confirmatory": true,
+ "provenance": {
+  "git_commit": "8ddfaac53717f315a0bf44dadaeefaa960907b10",
+  "replay_commit": "8ddfaac53717f315a0bf44dadaeefaa960907b10",
+  "pipeline_version": "ebab809e949b08791e8dce9faa104ebbda3a9b0331d11247ff1b7372a90caa3f"
+ },
+ "test_A": {
+  "conditions": [
+   {
+    "name": "A(a) own_item_rate_diff lo95",
+    "value": 0.29787118408880664,
+    "op": ">",
+    "threshold": 0.0,
+    "pass": true
+   },
+   {
+    "name": "A(b) paired_median_diff hi95",
+    "value": -26.612837612108695,
+    "op": "<",
+    "threshold": 0.0,
+    "pass": true
+   },
+   {
+    "name": "A(c) extra_items_per_scene diff",
+    "value": 1.02,
+    "op": "<=",
+    "threshold": 0.25,
+    "pass": false
+   },
+   {
+    "name": "A(d) dish_total_median diff",
+    "value": -2.89110036123801,
+    "op": "<=",
+    "threshold": 1.0,
+    "pass": true
+   }
+  ],
+  "pass": false,
+  "arms": [
+   "C1",
+   "C0"
+  ]
+ },
+ "units": "own_item_rate: fraction; APE: percentage points; extra items: per scene",
+ "test_B": {
+  "conditions": [
+   {
+    "name": "B(a) own_item_rate_diff lo95",
+    "value": 0.0625,
+    "op": ">",
+    "threshold": 0.0,
+    "pass": true
+   },
+   {
+    "name": "B(b) mean_capped_diff hi95",
+    "value": 0.692333234234594,
+    "op": "<",
+    "threshold": 2.0,
+    "pass": true
+   },
+   {
+    "name": "B(c) extra_items_per_scene diff",
+    "value": -0.92,
+    "op": "<=",
+    "threshold": 0.25,
+    "pass": true
+   },
+   {
+    "name": "B(d) dish_total_median diff",
+    "value": 0.8547903471517309,
+    "op": "<=",
+    "threshold": 1.0,
+    "pass": true
+   }
+  ],
+  "pass": true,
+  "arms": [
+   "C3",
+   "C1"
+  ],
+  "descriptive": true
+ },
+ "adopt": "C0",
+ "note": "Test A failed: B is descriptive only, the main path stays on C0"
+}
