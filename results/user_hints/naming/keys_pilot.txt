@@ -1,0 +1,20 @@
+Applesauce__new_applesauce_1
+Bagel__bagel_2
+Bell Pepper__new_bell_pepper_4
+Cabbage__cabbage_1
+Cereal bars__new_cereal_bar_2
+Chicken_thighs__thigh_3
+Corn_Stick__corn1
+Croissant__croissant_3
+Frankfurter_Sandwich__frank_sandwich_1
+Fried_rice__new_fried_rice_1
+Gyoza__new_gyoza_4
+Mac__mac1
+Melons__melon_10
+Omelet__new_omlet_3
+Peanut butter and jelly sandwiches__new_pbj_1
+Pizza__new_pizza_2
+Rice__new_rice_1
+Steak__last_steak_1
+Sweet Potato__new_sweet_potato_2
+Waffle__new_waffle_1

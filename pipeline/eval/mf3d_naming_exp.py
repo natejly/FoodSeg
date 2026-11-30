@@ -96,7 +96,7 @@ def run_cfg(cfg: str, frames: list, crops: list, backend: str = "openai"):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("stage", choices=["boxes", "names"])
+    ap.add_argument("stage", choices=["boxes", "names", "signals"])
     ap.add_argument("scans", type=Path); ap.add_argument("res", type=Path)
     ap.add_argument("--shard", type=int, default=0); ap.add_argument("--nshards", type=int, default=1)
     ap.add_argument("--variants", default="orbit,top1"); ap.add_argument("--configs", default="base,crop")
@@ -118,6 +118,18 @@ def main():
                 dst.parent.mkdir(parents=True, exist_ok=True); dst.write_text(json.dumps(out)); return
             from foodscan.loader import Scan
             from foodscan.naming import crop_view, pick_frames
+            if a.stage == "signals":     # opt-in raw signal logging (NAMING_PREREG); crops exactly as the crop_vote config
+                dst = a.res / "signals" / v / f"{k}.json"
+                prev = json.loads(dst.read_text()) if dst.exists() else None
+                if prev and all(s in prev and "err" not in prev[s] for s in ("h0", "logprobs", "samples", "forced", "verify")):
+                    return
+                fr = pick_frames(Scan(a.scans / v / k, poses="arkit"), 3)
+                bj = json.loads((a.res / "boxes" / v / f"{k}.json").read_text())["boxes"]
+                from foodscan import naming_signals
+                out = naming_signals.collect([crop_view(f.rgb(), b) for f, b in zip(fr, bj)], prev)
+                out["meta"] = {"key": k, "variant": v, "commit": open(Path(__file__).resolve().parents[1] / "COMMIT").read().strip() if (Path(__file__).resolve().parents[1] / "COMMIT").exists() else None,
+                               "boxes": bj}
+                dst.parent.mkdir(parents=True, exist_ok=True); dst.write_text(json.dumps(out)); return
             fr = pick_frames(Scan(a.scans / v / k, poses="arkit"), 3)
             imgs = [f.rgb() for f in fr]
             bj = json.loads((a.res / "boxes" / v / f"{k}.json").read_text())["boxes"]
