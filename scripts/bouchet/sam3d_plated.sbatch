@@ -28,5 +28,5 @@ gpu)
   export TORCH_HOME=$P/checkpoints/torch_hub HF_HOME=$P/checkpoints/hf_cache HF_HUB_OFFLINE=1 PYTHONPATH=$REPO/pipeline/eval/sam3d_test
   nvidia-smi --query-gpu=name,memory.total --format=csv,noheader
   cd $P/src/sam-3d-objects
-  $PY $REPO/pipeline/eval/sam3d_test/run_sam3d.py $OUT/${MASKS:?}/views $OUT/${MASKS}/sam3d_out --modes pm --shard $T --nshards $N ;;
+  $PY $REPO/pipeline/eval/sam3d_test/run_sam3d.py $OUT/${MASKS:?}/${VIEWS:-views} $OUT/${MASKS}/sam3d_out --modes pm --shard $T --nshards $N ;;
 esac
