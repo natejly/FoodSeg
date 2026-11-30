@@ -1,0 +1,594 @@
+{
+ "n_scenes": 174,
+ "n_failed": 0,
+ "n_gt_items": 450,
+ "n_gt_instances": 556,
+ "n_names": 336,
+ "recall_macro": [
+  0.24938423645320196,
+  0.20499178981937607,
+  0.29818247126436775
+ ],
+ "precision_macro": [
+  0.30756704980842914,
+  0.2521072796934866,
+  0.3653280651340996
+ ],
+ "recall_micro": 0.24222222222222223,
+ "precision_micro": 0.3333333333333333,
+ "scene_perfect": 0.09195402298850575,
+ "scene_full_recall": 0.09770114942528736,
+ "by_n_gt": {
+  "1": {
+   "scenes": 48,
+   "items": 48,
+   "recall": 0.22916666666666666,
+   "precision": 0.21875,
+   "mean_names": 1.0625
+  },
+  "2": {
+   "scenes": 56,
+   "items": 112,
+   "recall": 0.29464285714285715,
+   "precision": 0.34523809523809523,
+   "mean_names": 1.6785714285714286
+  },
+  "3": {
+   "scenes": 24,
+   "items": 72,
+   "recall": 0.2638888888888889,
+   "precision": 0.3048611111111111,
+   "mean_names": 2.2916666666666665
+  },
+  "4": {
+   "scenes": 22,
+   "items": 88,
+   "recall": 0.17045454545454544,
+   "precision": 0.3515151515151515,
+   "mean_names": 2.409090909090909
+  },
+  "5": {
+   "scenes": 17,
+   "items": 85,
+   "recall": 0.23529411764705882,
+   "precision": 0.35882352941176476,
+   "mean_names": 3.2941176470588234
+  },
+  "6": {
+   "scenes": 5,
+   "items": 30,
+   "recall": 0.33333333333333337,
+   "precision": 0.42666666666666664,
+   "mean_names": 4.2
+  },
+  "7": {
+   "scenes": 1,
+   "items": 7,
+   "recall": 0.14285714285714285,
+   "precision": 0.4,
+   "mean_names": 5.0
+  },
+  "8": {
+   "scenes": 1,
+   "items": 8,
+   "recall": 0.0,
+   "precision": 0.0,
+   "mean_names": 1.0
+  }
+ },
+ "count_err": {
+  "mean_signed": [
+   -0.6551724137931034,
+   -0.8275862068965517,
+   -0.4885057471264368
+  ],
+  "mean_abs": 0.8045977011494253,
+  "exact": 0.5057471264367817,
+  "hist": {
+   "-7": 1,
+   "-4": 2,
+   "-3": 8,
+   "-2": 25,
+   "-1": 38,
+   "0": 88,
+   "1": 11,
+   "2": 1
+  }
+ },
+ "merged_names": 2,
+ "scenes_with_merged": 2,
+ "missed_items": 341,
+ "halluc_names": 224,
+ "generic_names": 0,
+ "first_name_correct": 0.367816091954023,
+ "first_name_correct_n_gt1": 0.20833333333333334,
+ "replay": {
+  "names": 336,
+  "exact": 59,
+  "frac": 0.17559523809523808,
+  "exact_hyphen_as_space": 59,
+  "frac_hyphen": 0.17559523809523808,
+  "equal_oracle_name": 53,
+  "equal_generic_container_clutter_extra": 6,
+  "scenes_all_replayable": 12,
+  "scenes_all_replayable_hyphen": 12,
+  "scenes_nonempty": 174,
+  "distinct_unreplayable": [
+   [
+    "toasted bread",
+    27
+   ],
+   [
+    "zucchini",
+    16
+   ],
+   [
+    "avocado",
+    10
+   ],
+   [
+    "oatmeal",
+    10
+   ],
+   [
+    "toasted sandwich",
+    6
+   ],
+   [
+    "green leaf",
+    5
+   ],
+   [
+    "quinoa",
+    4
+   ],
+   [
+    "mashed potatoes",
+    4
+   ],
+   [
+    "risotto",
+    4
+   ],
+   [
+    "sushi roll",
+    4
+   ],
+   [
+    "omelet",
+    4
+   ],
+   [
+    "yogurt",
+    4
+   ],
+   [
+    "chocolate",
+    3
+   ],
+   [
+    "noodles",
+    3
+   ],
+   [
+    "rice",
+    3
+   ],
+   [
+    "french toast",
+    3
+   ],
+   [
+    "apple",
+    3
+   ],
+   [
+    "grilled chicken breast",
+    3
+   ],
+   [
+    "cucumber",
+    2
+   ],
+   [
+    "fried noodles",
+    2
+   ],
+   [
+    "truffle",
+    2
+   ],
+   [
+    "brownie",
+    2
+   ],
+   [
+    "pizza slice",
+    2
+   ],
+   [
+    "spinach",
+    2
+   ],
+   [
+    "carrot",
+    2
+   ]
+  ]
+ },
+ "detector": {
+  "n_names": 336,
+  "n_wrong": 224,
+  "base_rate": 0.6666666666666666,
+  "auroc": [
+   0.5751355229591837,
+   0.49538231673042715,
+   0.6452097025218949
+  ],
+  "auprc": 0.6959885398031179,
+  "votes_only_auroc": [
+   0.593032525510204,
+   0.5296979307655922,
+   0.6521617483114421
+  ],
+  "first_name": {
+   "n": 174,
+   "n_wrong": 110,
+   "auroc": 0.6309659090909091,
+   "votes_only": 0.6491477272727273
+  },
+  "mean_p_wrong": [
+   0.3802692045724162,
+   0.3527488300828957
+  ],
+  "informative": true
+ },
+ "examples": {
+  "merged": [
+   {
+    "scene": "v3train_s000016",
+    "gt": [
+     "corn",
+     "egg whites",
+     "meatloaf",
+     "pesto",
+     "white rice",
+     "yogurt"
+    ],
+    "names": [
+     "white rice",
+     "grilled corn on the cob",
+     "yogurt",
+     "lentil loaf"
+    ],
+    "merged": [
+     "white rice"
+    ]
+   },
+   {
+    "scene": "v3train_s000094",
+    "gt": [
+     "costco-california-sushi-roll-4",
+     "costco-salad-sushi-roll-4",
+     "toast-with-strawberry-jam"
+    ],
+    "names": [
+     "sushi roll"
+    ],
+    "merged": [
+     "sushi roll"
+    ]
+   }
+  ],
+  "missed": [
+   {
+    "scene": "gtrain_s002000",
+    "gt": [
+     "cucumber-piece",
+     "spaghetti",
+     "toast-with-strawberry-jam"
+    ],
+    "names": [
+     "toasted bread",
+     "bean sprouts",
+     "zucchini",
+     "cucumber",
+     "fried noodles"
+    ],
+    "missed": [
+     "toast-with-strawberry-jam"
+    ]
+   },
+   {
+    "scene": "gtrain_s002005",
+    "gt": [
+     "baked beans",
+     "brown rice",
+     "chicken-leg",
+     "costco-salad-sushi-roll-6",
+     "salad-beef-strip"
+    ],
+    "names": [
+     "brown rice"
+    ],
+    "missed": [
+     "baked beans",
+     "chicken-leg",
+     "costco-salad-sushi-roll-6",
+     "salad-beef-strip"
+    ]
+   },
+   {
+    "scene": "gtrain_s002007",
+    "gt": [
+     "toast-with-strawberry-jam"
+    ],
+    "names": [
+     "toasted sandwich"
+    ],
+    "missed": [
+     "toast-with-strawberry-jam"
+    ]
+   },
+   {
+    "scene": "gtrain_s002009",
+    "gt": [
+     "toast-with-strawberry-jam"
+    ],
+    "names": [
+     "toasted bread"
+    ],
+    "missed": [
+     "toast-with-strawberry-jam"
+    ]
+   },
+   {
+    "scene": "gtrain_s002010",
+    "gt": [
+     "black beans",
+     "chicken-wing",
+     "radicchio",
+     "roasted eggplant",
+     "salad-chicken-strip"
+    ],
+    "names": [
+     "red cabbage",
+     "truffle"
+    ],
+    "missed": [
+     "black beans",
+     "chicken-wing",
+     "radicchio",
+     "roasted eggplant",
+     "salad-chicken-strip"
+    ]
+   },
+   {
+    "scene": "gtrain_s002019",
+    "gt": [
+     "toast-with-strawberry-jam"
+    ],
+    "names": [
+     "toasted bread"
+    ],
+    "missed": [
+     "toast-with-strawberry-jam"
+    ]
+   }
+  ],
+  "halluc": [
+   {
+    "scene": "gtrain_s002000",
+    "gt": [
+     "cucumber-piece",
+     "spaghetti",
+     "toast-with-strawberry-jam"
+    ],
+    "names": [
+     "toasted bread",
+     "bean sprouts",
+     "zucchini",
+     "cucumber",
+     "fried noodles"
+    ],
+    "halluc": [
+     "toasted bread",
+     "bean sprouts",
+     "zucchini"
+    ]
+   },
+   {
+    "scene": "gtrain_s002007",
+    "gt": [
+     "toast-with-strawberry-jam"
+    ],
+    "names": [
+     "toasted sandwich"
+    ],
+    "halluc": [
+     "toasted sandwich"
+    ]
+   },
+   {
+    "scene": "gtrain_s002009",
+    "gt": [
+     "toast-with-strawberry-jam"
+    ],
+    "names": [
+     "toasted bread"
+    ],
+    "halluc": [
+     "toasted bread"
+    ]
+   },
+   {
+    "scene": "gtrain_s002010",
+    "gt": [
+     "black beans",
+     "chicken-wing",
+     "radicchio",
+     "roasted eggplant",
+     "salad-chicken-strip"
+    ],
+    "names": [
+     "red cabbage",
+     "truffle"
+    ],
+    "halluc": [
+     "red cabbage",
+     "truffle"
+    ]
+   },
+   {
+    "scene": "gtrain_s002019",
+    "gt": [
+     "toast-with-strawberry-jam"
+    ],
+    "names": [
+     "toasted bread"
+    ],
+    "halluc": [
+     "toasted bread"
+    ]
+   },
+   {
+    "scene": "gtrain_s002025",
+    "gt": [
+     "cucumber-piece",
+     "white rice"
+    ],
+    "names": [
+     "white rice",
+     "zucchini"
+    ],
+    "halluc": [
+     "zucchini"
+    ]
+   }
+  ]
+ },
+ "missed_gt_names": [
+  [
+   "toast-with-strawberry-jam",
+   41
+  ],
+  [
+   "cucumber-piece",
+   18
+  ],
+  [
+   "chicken-wing",
+   15
+  ],
+  [
+   "crispy-pork-rib",
+   12
+  ],
+  [
+   "dal",
+   11
+  ],
+  [
+   "green curry",
+   9
+  ],
+  [
+   "sour cream",
+   9
+  ],
+  [
+   "couscous",
+   8
+  ],
+  [
+   "meatloaf",
+   8
+  ],
+  [
+   "stack-of-tofu-4pc",
+   7
+  ],
+  [
+   "chicken-leg",
+   6
+  ],
+  [
+   "salad-chicken-strip",
+   6
+  ],
+  [
+   "spinach (raw)",
+   6
+  ],
+  [
+   "hummus",
+   6
+  ],
+  [
+   "corn",
+   6
+  ]
+ ],
+ "halluc_name_counts": [
+  [
+   "toasted bread",
+   27
+  ],
+  [
+   "zucchini",
+   16
+  ],
+  [
+   "avocado",
+   10
+  ],
+  [
+   "oatmeal",
+   10
+  ],
+  [
+   "toasted sandwich",
+   6
+  ],
+  [
+   "green leaf",
+   5
+  ],
+  [
+   "quinoa",
+   4
+  ],
+  [
+   "risotto",
+   4
+  ],
+  [
+   "omelet",
+   4
+  ],
+  [
+   "yogurt",
+   4
+  ],
+  [
+   "grilled chicken breast",
+   3
+  ],
+  [
+   "sauce",
+   3
+  ],
+  [
+   "truffle",
+   2
+  ],
+  [
+   "chocolate",
+   2
+  ],
+  [
+   "brownie",
+   2
+  ]
+ ]
+}
