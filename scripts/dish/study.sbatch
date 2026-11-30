@@ -17,4 +17,4 @@ case ${SET:?} in
   v4test|v4novel) BASE=$P/data/synth/nvpilot_v4_test/${SET#v4}/scans;;
 esac
 mapfile -t SC < <(grep -v '^$' ${KEYS:?} | awk -v n=$N -v t=$T 'NR%n==t' | sed "s#^#$BASE/#")
-python -u -m eval.dish_study "${SC[@]}" --out $ROOT/out/${OUT:?} --arms ${ARMS:-default,gtdish}
+python -u -m eval.dish_study "${SC[@]}" --out $ROOT/out/${OUT:?} --arms $(echo ${ARMS:-default+gtdish} | tr + ,)
