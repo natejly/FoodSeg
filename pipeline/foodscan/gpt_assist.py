@@ -35,7 +35,7 @@ def check_model(model: str) -> str:
 
 
 def candidates(names: list[str], mf: int = MAX_FN, md: int = MAX_DN) -> dict:
-    M.set_level("L1")
+    M.set_level("L1b")
     fn, dn = {}, {}
     for n in names:
         if eff(n) == "food":
@@ -187,7 +187,7 @@ def assist(crops: list, vlm_names: list[str], geom: dict, container: str | None 
         a1 = json.loads(cl.responses.create(**payload_s1(model, geom, crops, effort)).output_text)
         own = str(a1["name"]).strip()
         all_names = [own] + [n for n in names if n.lower() != own.lower()]
-        M.set_level("L1")
+        M.set_level("L1b")
         c = candidates(all_names, 12, 9)
         b = dict(images=crops, text=s2_text(geom, container, own, names, c))
         a2 = json.loads(cl.responses.create(**payload_s2(model, b, effort)).output_text)

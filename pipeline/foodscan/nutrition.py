@@ -400,6 +400,8 @@ def fndds_ranked(name: str, k: int = 5, data_dir: Path | str = DEFAULT_DATA_DIR)
     m = _matching()
     if m.at_least("L1"):
         name = m.strip_parts(name)
+    if m.l1b():
+        name = m.phrase_alias(name)
     q = _toks(name, alias=True)
     qstate = m.state_of(q) if m.at_least("L3") else set()
     core = [w for w in q if w not in _SHAPE_WORDS and not (qstate and w in m.STATE)]       # "tomato slice" -> "tomato"
@@ -407,12 +409,21 @@ def fndds_ranked(name: str, k: int = 5, data_dir: Path | str = DEFAULT_DATA_DIR)
     idx = _fndds_index(str(path))
     idf = _idf(str(path)) if m.at_least("L2") else None
     dc = m.at_least("L3") and not qstate and bool(set(q) & m.COOKED_DEFAULT)
+    b = m.l1b()
+    if b:
+        qset, single = set(q), m.single_ingredient(name, q, _SHAPE_WORDS)
     for kk in range(len(q), 0, -1):                      # head noun = last word; else drop trailing words
+        if b and q[kk - 1] in m.FUNCTION_WORDS:          # R3: "on" in "corn on the cob" is not a head noun
+            continue
         if idf is None:
             scored = [(_fndds_score(q[:kk], r), i) for i, r in enumerate(idx)]
         else:
             scored = [(_fndds_score_idf(q[:kk], r, idf, qstate, dc), i) for i, r in enumerate(idx)]
         scored.sort(key=lambda x: (-x[0], x[1]))
+        if b:                                            # R1 / R2 as a filter; no eligible candidate -> keep the unfiltered ranking
+            ok = [(sc, i) for sc, i in scored if sc > -1e8 and not m.ineligible(set(idx[i]["head"]) | idx[i]["rest"], qset, single)]
+            if ok:
+                scored = ok
         if scored and scored[0][0] > -1e8:
             return [idx[i] for sc, i in scored[:k] if sc > -1e8]
     return []

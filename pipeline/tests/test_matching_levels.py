@@ -76,7 +76,7 @@ def test_density_rank_lists_the_matched_row_first():
 def test_settings_switch_reaches_price(monkeypatch):
     from foodscan import main as fm
     it = dict(name="french fries", volume_envelope_ml=100.0, mass_volume_ml=100.0, footprint_cm2=30.0, height_mm=30.0, warnings=[])
-    assert fm.SETTINGS["matching"] == "L1"                    # adopted as a correctness fix (results/food_matching/ADOPTED_L1.md)
+    assert fm.SETTINGS["matching"] == "L1b"                   # L1 (ADOPTED_L1.md) + generic bug classes (ADOPTED_L1B.md)
     out = {}
     for lvl in ("L0", "L1"):
         monkeypatch.setitem(fm.SETTINGS, "matching", lvl)
@@ -105,3 +105,49 @@ def test_generic_food_fallback_follows_the_level():
     M.set_level("L1d"); c = N.generic_per100g()["kcal"]
     assert b == c                                       # ext rows do not enter the median; the cache is cleared by set_level
     assert dt.default_table().base_rows is not dt.default_table().rows
+
+
+def test_l1b_r1_substitute_entries_filtered():
+    M.set_level("L1")
+    assert "meatless" in desc("chicken").lower()                                    # the bug at L1
+    M.set_level("L1b")
+    for n in ("chicken", "fried chicken", "meatball", "quiche"):
+        assert not set(desc(n).lower().replace(",", " ").split()) & M.SUBSTITUTE_WORDS, n
+    assert desc("vegetarian chili").startswith("Vegetarian chili")                  # the query asks for it: rule off
+    assert desc("meatless lasagna") and "meatless" in desc("meatless lasagna").lower()
+
+
+def test_l1b_r2_dish_entries_for_single_ingredient():
+    M.set_level("L1b")
+    assert desc("squash") == "Winter squash, raw"                                   # L1: "Squash, winter, souffle"
+    assert desc("sardines") == "Fish, sardines, canned"                             # L1: "Sardine sandwich"
+    assert desc("ham sandwich").lower().find("sandwich") >= 0                       # the query names a dish: allowed
+    assert "casserole" in desc("chicken casserole").lower() or "chicken" in desc("chicken casserole").lower()
+    assert not M.ineligible({"ham", "sandwich"}, {"ham", "and", "cheese"}, single=False)     # composite query: R2 off
+    assert M.ineligible({"ham", "sandwich"}, {"ham"}, single=True)
+    assert not M.single_ingredient("ham and cheese", ["ham", "and", "cheese"], set())
+    assert M.single_ingredient("corn on the cob", ["corn", "on", "the", "cob"], set())
+
+
+def test_l1b_r3_function_words_are_not_head_nouns():
+    M.set_level("L1")
+    assert desc("corn on the cob") == "Ham sandwich on white"                       # the bug at L1
+    M.set_level("L1b")
+    assert desc("corn on the cob") == "Corn, raw"
+    assert desc("apple on the")[:5] == "Apple"                                        # a trailing function word never becomes the head
+
+
+def test_l1b_r4_common_food_synonyms():
+    M.set_level("L1")
+    assert desc("bok choy") is None and desc("aubergine") is None
+    M.set_level("L1b")
+    assert desc("bok choy") == desc("Bok Choys") == desc("pak choi") == "Cabbage, Chinese, raw"
+    assert desc("aubergine").startswith("Eggplant") and desc("coriander") == "Cilantro, raw"
+    assert M.phrase_alias("fried rice") == "fried rice"                             # untouched names are returned as given
+
+
+def test_l1b_keeps_l1_on_good_matches_and_rows():
+    for n in ("apple", "broccoli", "hot dog", "french fries", "onion rings", "doughnut"):
+        M.set_level("L1"); a = desc(n)
+        M.set_level("L1b"); assert desc(n) == a, n
+    assert dt.default_table().match("lobster tail")[0].food == "crab meat"          # L1 density fixes still active (RANK L1b = 1)

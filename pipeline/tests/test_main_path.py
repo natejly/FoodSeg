@@ -224,7 +224,7 @@ def test_settings_match_best_results():
     EXPECTED = {"seg_mode": "image", "linker": "covote", "merge": "name", "simplify_names": False, "partition": "columns",
                 "volume": "auto", "carve_legacy": False, "carve_view_stride": 1, "carve_shell_model": True,
                 "carve_hidden_model": "frac", "pose_refine": True, "pose_refine_kw": rm.POSE_REFINE_DEFAULT_KW,
-                "support_local": True, "dish_surface": "flat", "mass_rule": "envelope", "voxel": 0.0015, "rename_fusion": True, "matching": "L1", "plated_stack": "auto",
+                "support_local": True, "dish_surface": "flat", "mass_rule": "envelope", "voxel": 0.0015, "rename_fusion": True, "matching": "L1b", "plated_stack": "auto",
                 "gpt_assist": False, "gpt_model": "gpt-6.2-sol"}
     assert fm.SETTINGS == EXPECTED
     assert rm._resolve_defaults(False, None, None, None) == (fm.SETTINGS["pose_refine"], fm.SETTINGS["support_local"], fm.SETTINGS["pose_refine_kw"])

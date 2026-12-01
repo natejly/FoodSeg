@@ -52,8 +52,8 @@ SETTINGS = {
     "dish_surface": "flat",          # BEST_RESULTS s.8 default; FINAL_DEFAULTS.md Part B2
     "mass_rule": "envelope",         # envelope volume x bulk density (BEST_RESULTS s.6; run_meal default)
     "voxel": 0.0015,                 # run_meal default TSDF voxel (m)
-    "matching": "L1",                # NOT a run_meal kwarg: foodscan/matching.py level of the name -> density row / FNDDS entry lookup. "L0" = the lookup as
-                                     # before results/food_matching/RESULTS.md; "L1" (table-mapping bug fixes) is the default since results/food_matching/ADOPTED_L1.md (a correctness fix, not a significant benchmark win).
+    "matching": "L1b",               # NOT a run_meal kwarg: foodscan/matching.py level of the name -> density row / FNDDS entry lookup. "L0" = the lookup as
+                                     # before results/food_matching/RESULTS.md; "L1b" (L1 + generic bug classes: substitute / dish entries, function-word heads, common-food synonyms; results/food_matching/ADOPTED_L1B.md) is the default; "L1" (table-mapping bug fixes) was the default since results/food_matching/ADOPTED_L1.md (a correctness fix, not a significant benchmark win).
     "plated_stack": "auto",          # NOT a run_meal kwarg: the plated-meal switch. "auto" (default) = on for scans whose meta.json says scanMode "plated" / "meal", off otherwise (single-item scans and every scan without the field are unchanged); True / False force it. On applies PLATED_STACK below:
                                      # SAM 3 asked for "single food item" with merge "none" (seg-upgrade arm C1) + the learned volume correction. See results/plated_volume/FROZEN_STACK.md.
     "rename_fusion": True,           # NOT a run_meal kwarg: recompute() only. E1b rule F1 (results/user_hints/ADOPTED_F1.md): a generic or
