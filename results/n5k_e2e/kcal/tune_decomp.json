@@ -1,0 +1,208 @@
+{
+ "level": "L1",
+ "n": 100,
+ "G": 1.4,
+ "ladder": {
+  "B0": {
+   "med": 30.61724579998971,
+   "mean": 43.695936310263626,
+   "w10": 23.0,
+   "w20": 38.0,
+   "nan": 0
+  },
+  "B0_named": {
+   "med": 27.513538464464578,
+   "mean": 38.7958338469078,
+   "w10": 21.0,
+   "w20": 36.0,
+   "nan": 3
+  },
+  "ON": {
+   "med": 25.654074577425245,
+   "mean": 45.46484761365532,
+   "w10": 22.0,
+   "w20": 44.0,
+   "nan": 0
+  },
+  "ON_n5kdb": {
+   "med": 17.813987109092565,
+   "mean": 40.031110134940825,
+   "w10": 38.0,
+   "w20": 54.0,
+   "nan": 0
+  },
+  "O1": {
+   "med": 17.493009429906653,
+   "mean": 34.90774137244209,
+   "w10": 36.0,
+   "w20": 53.0,
+   "nan": 0
+  },
+  "KA": {
+   "med": 11.07928888741117,
+   "mean": 22.835325877995118,
+   "w10": 41.0,
+   "w20": 67.0,
+   "nan": 0
+  }
+ },
+ "terms": {
+  "naming+segment mix (B0 -> ON)": {
+   "med_abs_log": 0.14868802514442198,
+   "robust_sd": 0.22044486607912,
+   "sd": 0.4758483810941137
+  },
+  "allocation + unnamed (ON -> O1)": {
+   "med_abs_log": 0.09012885083585642,
+   "robust_sd": 0.13362503424924038,
+   "sd": 0.5301271035089054
+  },
+  "ingredients with no segment (O1 -> KA)": {
+   "med_abs_log": 0.09873223800448673,
+   "robust_sd": 0.14638041606545202,
+   "sd": 0.6255051557571605
+  },
+  "database (KA -> truth)": {
+   "med_abs_log": 0.11190617822569354,
+   "robust_sd": 0.13678258722491074,
+   "sd": 0.25954054220424927
+  },
+  "total (B0 -> truth)": {
+   "med_abs_log": 0.3097430200735999,
+   "robust_sd": 0.4693825258050822,
+   "sd": 0.6454390068614171
+  },
+  "ON database swap (ON -> ON with N5k kcal/g)": {
+   "med_abs_log": 0.05452917398808793,
+   "robust_sd": 0.08100238978355541,
+   "sd": 0.18025237855654921
+  }
+ },
+ "by_cov": {
+  "0-0.7": {
+   "n": 46,
+   "B0_med": 42.791442816995776
+  },
+  "0.7-0.9": {
+   "n": 14,
+   "B0_med": 21.910594245779805
+  },
+  "0.9-1.01": {
+   "n": 40,
+   "B0_med": 16.477921542949552
+  }
+ },
+ "tv_median": 0.40400270920692943,
+ "cov_median": 0.7758714647507656,
+ "unnamed_B0_mass_frac_mean": 0.12381837959238196,
+ "spread": {
+  "true_log_sd": 0.7175052548236638,
+  "B0_log_sd": 0.8372000123245413,
+  "corr_log_B0_true": 0.6651675115821329
+ },
+ "db": {
+  "n_ingredients": 791,
+  "unmatched_generic": 43,
+  "med_abs_log": 0.109199291964992,
+  "mass_weighted_mean_abs_log": 0.30809882025134555,
+  "n5k_over_ours_bias_mass_weighted": -0.21980589613393237
+ },
+ "db_top_offenders": [
+  {
+   "name": "fish",
+   "n": 8,
+   "grams": 1060.971138,
+   "n5k_kcal_g": 0.8999999999999999,
+   "ours_kcal_g": 2.38,
+   "matched": "Fish, NFS"
+  },
+  {
+   "name": "egg whites",
+   "n": 9,
+   "grams": 1310.0,
+   "n5k_kcal_g": 0.52,
+   "ours_kcal_g": 1.55,
+   "matched": "egg"
+  },
+  {
+   "name": "chicken",
+   "n": 12,
+   "grams": 2017.4734790000002,
+   "n5k_kcal_g": 1.6499999999999995,
+   "ours_kcal_g": 2.24,
+   "matched": "Chicken, meatless, NFS"
+  },
+  {
+   "name": "squash",
+   "n": 7,
+   "grams": 489.97036299999996,
+   "n5k_kcal_g": 0.20500000000000002,
+   "ours_kcal_g": 0.7800000000000001,
+   "matched": "Squash, winter, souffle"
+  },
+  {
+   "name": "bok choy",
+   "n": 6,
+   "grams": 204.02288900000002,
+   "n5k_kcal_g": 0.13,
+   "ours_kcal_g": 1.3999999999999997,
+   "matched": null
+  },
+  {
+   "name": "corn on the cob",
+   "n": 4,
+   "grams": 272.0,
+   "n5k_kcal_g": 1.061,
+   "ours_kcal_g": 1.8700000000000003,
+   "matched": "Ham sandwich on white"
+  },
+  {
+   "name": "salmon",
+   "n": 6,
+   "grams": 762.294952,
+   "n5k_kcal_g": 1.78,
+   "ours_kcal_g": 2.06,
+   "matched": "salmon"
+  },
+  {
+   "name": "chicken thighs",
+   "n": 3,
+   "grams": 350.166432,
+   "n5k_kcal_g": 1.772,
+   "ours_kcal_g": 2.2600000000000002,
+   "matched": "Chicken thigh, rotisserie, skin eaten"
+  },
+  {
+   "name": "hash browns",
+   "n": 2,
+   "grams": 115.0,
+   "n5k_kcal_g": 3.26,
+   "ours_kcal_g": 2.17,
+   "matched": "Potato, hash brown, NFS"
+  },
+  {
+   "name": "caesar salad",
+   "n": 3,
+   "grams": 355.0,
+   "n5k_kcal_g": 0.43999999999999995,
+   "ours_kcal_g": 0.76,
+   "matched": "Caesar salad, with romaine, no dressing"
+  },
+  {
+   "name": "scrambled eggs",
+   "n": 5,
+   "grams": 639.0,
+   "n5k_kcal_g": 1.48,
+   "ours_kcal_g": 1.32,
+   "matched": "Egg white, omelet, scrambled, or fried, with cheese"
+  },
+  {
+   "name": "bacon",
+   "n": 6,
+   "grams": 175.0,
+   "n5k_kcal_g": 5.41,
+   "ours_kcal_g": 4.84,
+   "matched": "Bacon, NS as to type of meat, cooked"
+  }
+ ]
+}
