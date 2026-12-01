@@ -23,13 +23,13 @@ Arm table (VLM names; median / mean / p90 where given; n = 132 scored TUNE, 147 
 
 Oracle names (unaffected by hedging, reference): TEST kcal/100 g 2.4 / 13.4, density 12.9 / 20.3, top-1 40.8; TUNE 2.6 / 11.4, density 16.8 / 22.6, top-1 26.5.
 
-Paired category-bootstrap difference vs H0, TEST (95 % CI, points; negative is better): e2e kcal median H1 +0.0 [-3.4, +2.4], H2 -4.1 [-8.2, +3.2], H3 +0.0 [-4.0, +2.6], H4 +0.0 [-3.4, +2.4]; e2e kcal mean H1 -0.0 [-1.1, +1.0], H2 -1.1 [-3.4, +1.2], H3 +0.2 [-0.7, +1.1], H4 +0.0 [-1.1, +1.1]; kcal/100 g mean H1 -1.0 [-2.4, +0.2], H4 -1.1 [-2.7, +0.2]; density median +0.4 [+0.0, +1.5] (H1, H3, H4), +1.2 [-0.5, +4.7] (H2). Every CI contains 0 except none excluding it in the improving direction; the only CI touching the edge is density median (worse, +0.0 lower bound).
+Paired category-bootstrap difference vs H0, TEST (95 % CI, points; negative is better): e2e kcal median H1 +0.0 [-3.4, +2.4], H2 -4.1 [-8.2, +3.2], H3 +0.0 [-4.0, +2.6], H4 +0.0 [-3.4, +2.4]; e2e kcal mean H1 -0.0 [-1.1, +1.0], H2 -1.1 [-3.4, +1.2], H3 +0.2 [-0.7, +1.1], H4 +0.0 [-1.1, +1.1]; kcal/100 g mean H1 -1.0 [-2.4, +0.2], H4 -1.1 [-2.7, +0.2]; density median +0.4 [+0.0, +1.5] (H1, H3, H4), +1.2 [-0.5, +4.7] (H2). No CI excludes 0 in the improving direction; the density median CI (+0.0 lower bound) touches 0 on the worse side.
 
 What did move: the tails. TEST kcal/100 g mean 23.9 -> 22.2-23.0 and p90 71.6 -> 66.6-70.2; density p90 55.3 -> 49.3 (H2); mass/density means fall by 0-1 point on TUNE (density mean 28.6 -> 25.9-26.4; e2e mass mean TUNE H2 35.7 -> 32.5, CI [-5.6, -1.2], the only CI excluding 0 on TUNE, in the improving direction for the mass mean). These are small and not what the adoption rule asks for.
 
 ## Why hedging does little here
 
-The stored top-1 name is already the modal candidate for 91 % of objects (137/151 TEST + TUNE combined: 0.907 over 290), and on 142 of 151 TEST objects the H1 end-to-end kcal error is within 0.5 points of H0. When the model is wrong it is mostly wrong consistently (all samples say "fried chicken" for breaded fish), so more samples do not give the right entry; when it is split between two near neighbours, the median lands on one of them. Hit rate on the oracle entry falls slightly under hedging (49.7 -> 47.0-48.3 on TEST, 49.6 -> 46.0-48.9 on TUNE), because a hedged value is built from several entries and often picks a neighbour.
+The stored top-1 name is already the modal candidate for 91 % of objects (0.907 over all 290 objects), and on 142 of 151 TEST objects the H1 end-to-end kcal error is within 0.5 points of H0. When the model is wrong it is mostly wrong consistently (all samples say "fried chicken" for breaded fish), so more samples do not give the right entry; when it is split between two near neighbours, the median lands on one of them. Hit rate on the oracle entry falls slightly under hedging (49.7 -> 47.0-48.3 on TEST, 49.6 -> 46.0-48.9 on TUNE), because a hedged value is built from several entries and often picks a neighbour.
 
 ## Examples (TEST, H1 vs H0 e2e kcal APE)
 
