@@ -1,0 +1,1 @@
+{"key": "gtrain_s002509", "gt": ["black beans", "lettuce", "white rice"], "names": ["White rice", "Black beans", "Baby spinach leaves"], "items": [{"name": "White rice", "count": 1, "confidence": 0.96}, {"name": "Black beans", "count": 1, "confidence": 0.67}, {"name": "Baby spinach leaves", "count": 5, "confidence": 0.78}], "alts": {}}

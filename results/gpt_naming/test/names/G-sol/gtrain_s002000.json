@@ -1,0 +1,1 @@
+{"key": "gtrain_s002000", "gt": ["cucumber-piece", "spaghetti", "toast-with-strawberry-jam"], "names": ["Grilled toast", "Crispy chow mein noodles", "Cucumber chunks"], "items": [{"name": "Grilled toast", "count": 2, "confidence": 0.87}, {"name": "Crispy chow mein noodles", "count": 1, "confidence": 0.79}, {"name": "Cucumber chunks", "count": 2, "confidence": 0.86}], "alts": {}}

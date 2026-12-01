@@ -1,0 +1,1 @@
+{"key": "gtrain_s002400", "gt": ["lettuce", "toast-with-strawberry-jam"], "names": ["Toast triangles", "Lettuce leaves"], "items": [{"name": "Toast triangles", "count": 2, "confidence": 0.98}, {"name": "Lettuce leaves", "count": 7, "confidence": 0.79}], "alts": {}}

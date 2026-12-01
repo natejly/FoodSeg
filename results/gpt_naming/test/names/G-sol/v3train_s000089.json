@@ -1,0 +1,1 @@
+{"key": "v3train_s000089", "gt": ["chicken-wing", "costco-shrimp-sushi-roll-2", "cucumber-piece"], "names": ["Cucumber spears", "Grilled eggplant pieces"], "items": [{"name": "Cucumber spears", "count": 2, "confidence": 0.98}, {"name": "Grilled eggplant pieces", "count": 2, "confidence": 0.42}], "alts": {}}

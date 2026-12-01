@@ -1,0 +1,1 @@
+{"key": "gtrain_s002196", "gt": ["chicken curry", "white rice"], "names": ["White rice", "Chickpea and potato curry"], "items": [{"name": "White rice", "count": 1, "confidence": 0.98}, {"name": "Chickpea and potato curry", "count": 1, "confidence": 0.65}], "alts": {}}

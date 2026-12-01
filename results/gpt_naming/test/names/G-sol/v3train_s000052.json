@@ -1,0 +1,1 @@
+{"key": "v3train_s000052", "gt": ["scrambled eggs", "toast-with-strawberry-jam"], "names": ["Soft scrambled eggs", "Toast with strawberry jam"], "items": [{"name": "Soft scrambled eggs", "count": 1, "confidence": 0.78}, {"name": "Toast with strawberry jam", "count": 2, "confidence": 0.8}], "alts": {}}

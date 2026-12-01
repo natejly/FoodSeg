@@ -1,0 +1,1 @@
+{"key": "gtrain_s002599", "gt": ["corn", "gravy", "mashed potato"], "names": ["Sp\u00e4tzle", "Cream sauce", "Button mushroom"], "items": [{"name": "Sp\u00e4tzle", "count": 1, "confidence": 0.57}, {"name": "Cream sauce", "count": 1, "confidence": 0.8}, {"name": "Button mushroom", "count": 1, "confidence": 0.46}], "alts": {}}

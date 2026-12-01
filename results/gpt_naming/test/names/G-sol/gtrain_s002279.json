@@ -1,0 +1,1 @@
+{"key": "gtrain_s002279", "gt": ["crispy-pork-rib", "cucumber-piece", "plain-toast"], "names": ["Zucchini spears", "Toast triangle", "Grilled beef piece"], "items": [{"name": "Zucchini spears", "count": 2, "confidence": 0.7}, {"name": "Toast triangle", "count": 1, "confidence": 0.76}, {"name": "Grilled beef piece", "count": 1, "confidence": 0.32}], "alts": {}}

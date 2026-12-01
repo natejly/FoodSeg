@@ -1,0 +1,1 @@
+{"key": "gtrain_s002516", "gt": ["roasted eggplant", "spinach (raw)", "white rice"], "names": ["Beef hamburger patty", "Spinach leaves", "White rice"], "items": [{"name": "Beef hamburger patty", "count": 1, "confidence": 0.76}, {"name": "Spinach leaves", "count": 5, "confidence": 0.82}, {"name": "White rice", "count": 1, "confidence": 0.94}], "alts": {}}

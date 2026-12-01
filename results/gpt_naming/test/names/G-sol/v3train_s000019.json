@@ -1,0 +1,1 @@
+{"key": "v3train_s000019", "gt": ["black beans", "brown rice", "corn"], "names": ["Black beans", "Scrambled eggs", "Brown rice"], "items": [{"name": "Black beans", "count": 1, "confidence": 0.95}, {"name": "Scrambled eggs", "count": 1, "confidence": 0.84}, {"name": "Brown rice", "count": 1, "confidence": 0.9}], "alts": {}}

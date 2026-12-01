@@ -1,0 +1,1 @@
+{"key": "v3train_s000024", "gt": ["cucumber-piece", "egg whites"], "names": ["Tzatziki", "Cucumber chunks"], "items": [{"name": "Tzatziki", "count": 1, "confidence": 0.88}, {"name": "Cucumber chunks", "count": 2, "confidence": 0.81}], "alts": {}}

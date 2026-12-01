@@ -1,0 +1,1 @@
+{"key": "v3train_s000033", "gt": ["lasagna", "lettuce", "toast-with-strawberry-jam"], "names": ["Grilled steak", "Toast triangles", "Lettuce leaves"], "items": [{"name": "Grilled steak", "count": 1, "confidence": 0.44}, {"name": "Toast triangles", "count": 2, "confidence": 0.97}, {"name": "Lettuce leaves", "count": 5, "confidence": 0.73}], "alts": {}}

@@ -1,0 +1,1 @@
+{"key": "v3train_s000178", "gt": ["lettuce", "white rice"], "names": ["Cooked rice", "Basil leaves"], "items": [{"name": "Cooked rice", "count": 1, "confidence": 0.89}, {"name": "Basil leaves", "count": 6, "confidence": 0.62}], "alts": {}}

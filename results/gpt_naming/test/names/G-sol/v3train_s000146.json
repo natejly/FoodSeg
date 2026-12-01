@@ -1,0 +1,1 @@
+{"key": "v3train_s000146", "gt": ["toast-with-strawberry-jam"], "names": ["Whole-wheat toast", "Strawberry jam"], "items": [{"name": "Whole-wheat toast", "count": 2, "confidence": 0.76}, {"name": "Strawberry jam", "count": 1, "confidence": 0.5}], "alts": {}}

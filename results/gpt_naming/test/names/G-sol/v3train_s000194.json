@@ -1,0 +1,1 @@
+{"key": "v3train_s000194", "gt": ["cucumber-piece", "mashed potato"], "names": ["Hummus", "Cucumber sticks"], "items": [{"name": "Hummus", "count": 1, "confidence": 0.73}, {"name": "Cucumber sticks", "count": 2, "confidence": 0.86}], "alts": {}}

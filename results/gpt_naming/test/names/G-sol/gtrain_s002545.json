@@ -1,0 +1,1 @@
+{"key": "gtrain_s002545", "gt": ["chicken-wing", "costco-california-sushi-roll-5", "toast-with-strawberry-jam"], "names": ["Toast with strawberry jam", "Maki sushi roll"], "items": [{"name": "Toast with strawberry jam", "count": 2, "confidence": 0.81}, {"name": "Maki sushi roll", "count": 2, "confidence": 0.88}], "alts": {}}

@@ -1,0 +1,1 @@
+{"key": "gtrain_s002562", "gt": ["dal", "sour cream", "white rice"], "names": ["Yellow curry", "White rice", "Plain yogurt"], "items": [{"name": "Yellow curry", "count": 1, "confidence": 0.66}, {"name": "White rice", "count": 1, "confidence": 0.96}, {"name": "Plain yogurt", "count": 1, "confidence": 0.73}], "alts": {}}

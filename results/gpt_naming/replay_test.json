@@ -1,0 +1,17 @@
+{
+ "vocab_size": 87,
+ "Q0": {
+  "scenes": 87,
+  "names": 170,
+  "exact_in_scene_prompts": 0.1411764705882353,
+  "exact_in_any_dev_prompt": 0.2529411764705882,
+  "scenes_with_all_scene_prompts_reproduced": 0.034482758620689655
+ },
+ "G-sol": {
+  "scenes": 87,
+  "names": 230,
+  "exact_in_scene_prompts": 0.11739130434782609,
+  "exact_in_any_dev_prompt": 0.15217391304347827,
+  "scenes_with_all_scene_prompts_reproduced": 0.04597701149425287
+ }
+}

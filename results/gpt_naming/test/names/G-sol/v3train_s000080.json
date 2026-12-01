@@ -1,0 +1,1 @@
+{"key": "v3train_s000080", "gt": ["granola", "mixed greens"], "names": ["Berry smoothie bowl", "Granola topping", "Mint leaves"], "items": [{"name": "Berry smoothie bowl", "count": 1, "confidence": 0.58}, {"name": "Granola topping", "count": 1, "confidence": 0.8}, {"name": "Mint leaves", "count": 3, "confidence": 0.55}], "alts": {}}

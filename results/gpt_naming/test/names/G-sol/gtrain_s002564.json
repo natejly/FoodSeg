@@ -1,0 +1,1 @@
+{"key": "gtrain_s002564", "gt": ["dal", "sour cream", "white rice"], "names": ["Yellow lentil dal", "White rice", "Plain yogurt"], "items": [{"name": "Yellow lentil dal", "count": 1, "confidence": 0.79}, {"name": "White rice", "count": 1, "confidence": 0.98}, {"name": "Plain yogurt", "count": 1, "confidence": 0.67}], "alts": {}}

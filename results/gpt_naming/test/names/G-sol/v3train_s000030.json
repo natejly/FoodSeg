@@ -1,0 +1,1 @@
+{"key": "v3train_s000030", "gt": ["dal", "sour cream"], "names": ["Baked cheese dip", "Sour cream"], "items": [{"name": "Baked cheese dip", "count": 1, "confidence": 0.45}, {"name": "Sour cream", "count": 1, "confidence": 0.72}], "alts": {}}
