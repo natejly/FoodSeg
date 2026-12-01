@@ -37,7 +37,7 @@ except ModuleNotFoundError as _e:
 SEED = 20261130
 GENERIC_PROMPT = "single food item"
 MIN_PX = 150            # an item smaller than this (about 1 cm2) is dropped
-MAX_ITEMS_ASSIST = 5    # B2: the GPT assist prices the largest items per dish
+MAX_ITEMS_ASSIST = 3    # B2: items priced by the GPT assist per dish (TUNE ran with 5; TEST-G uses 3 for budget, PREREG amendment 1)
 ARMS = ("B0", "B1", "ON")      # name sources: Qwen3-VL-8B, gpt-6.2-sol, true N5k ingredients
 
 
