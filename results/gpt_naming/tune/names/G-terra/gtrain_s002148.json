@@ -1,0 +1,1 @@
+{"key": "gtrain_s002148", "gt": ["red-yellow-apple", "toast-with-strawberry-jam"], "names": ["French toast", "Apples"], "items": [{"name": "French toast", "count": 2, "confidence": 0.72}, {"name": "Apples", "count": 2, "confidence": 0.91}], "alts": {}}

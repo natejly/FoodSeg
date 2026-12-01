@@ -1,0 +1,1 @@
+{"key": "gtrain_s002360", "gt": ["arugula", "couscous", "hummus"], "names": ["Iced cinnamon roll", "Couscous", "Basil leaves"], "items": [{"name": "Iced cinnamon roll", "count": 1, "confidence": 0.58}, {"name": "Couscous", "count": 1, "confidence": 0.77}, {"name": "Basil leaves", "count": 2, "confidence": 0.84}], "alts": {}}

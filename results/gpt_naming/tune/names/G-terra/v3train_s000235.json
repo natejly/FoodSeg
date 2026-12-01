@@ -1,0 +1,1 @@
+{"key": "v3train_s000235", "gt": ["cucumber-piece", "spaghetti"], "names": ["Crispy chow mein noodles", "Zucchini"], "items": [{"name": "Crispy chow mein noodles", "count": 1, "confidence": 0.65}, {"name": "Zucchini", "count": 2, "confidence": 0.62}], "alts": {}}

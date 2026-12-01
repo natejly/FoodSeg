@@ -1,0 +1,1 @@
+{"key": "v3train_s000218", "gt": ["congee", "stack-of-tofu-4pc"], "names": ["Grilled eggplant", "Tzatziki"], "items": [{"name": "Grilled eggplant", "count": 2, "confidence": 0.49}, {"name": "Tzatziki", "count": 1, "confidence": 0.39}], "alts": {}}

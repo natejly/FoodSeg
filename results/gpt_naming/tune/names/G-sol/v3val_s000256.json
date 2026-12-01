@@ -1,0 +1,1 @@
+{"key": "v3val_s000256", "gt": ["black beans", "corn", "white rice"], "names": ["White rice", "Black beans", "Diced mango"], "items": [{"name": "White rice", "count": 1, "confidence": 0.99}, {"name": "Black beans", "count": 1, "confidence": 0.93}, {"name": "Diced mango", "count": 2, "confidence": 0.76}], "alts": {}}

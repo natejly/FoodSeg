@@ -1,0 +1,1 @@
+{"key": "gtrain_s002360", "gt": ["arugula", "couscous", "hummus"], "names": ["Couscous", "Hummus", "Basil leaves"], "items": [{"name": "Couscous", "count": 1, "confidence": 0.77}, {"name": "Hummus", "count": 1, "confidence": 0.45}, {"name": "Basil leaves", "count": 2, "confidence": 0.58}], "alts": {}}

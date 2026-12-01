@@ -1,0 +1,1 @@
+{"key": "gtrain_s002577", "gt": ["kale", "spinach (raw)", "toast-with-strawberry-jam"], "names": ["Grilled steak", "Spinach leaves"], "items": [{"name": "Grilled steak", "count": 2, "confidence": 0.52}, {"name": "Spinach leaves", "count": 1, "confidence": 0.74}], "alts": {}}

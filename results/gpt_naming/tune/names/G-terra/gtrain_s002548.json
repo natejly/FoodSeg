@@ -1,0 +1,1 @@
+{"key": "gtrain_s002548", "gt": ["pesto", "tomato soup"], "names": ["Tomato soup", "Basil pesto"], "items": [{"name": "Tomato soup", "count": 1, "confidence": 0.84}, {"name": "Basil pesto", "count": 1, "confidence": 0.68}], "alts": {}}

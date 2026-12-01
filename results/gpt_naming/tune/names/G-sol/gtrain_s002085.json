@@ -1,0 +1,1 @@
+{"key": "gtrain_s002085", "gt": ["ramen", "spinach (raw)"], "names": ["Ramen noodles", "Baby spinach leaves", "Sliced chicken"], "items": [{"name": "Ramen noodles", "count": 1, "confidence": 0.93}, {"name": "Baby spinach leaves", "count": 5, "confidence": 0.87}, {"name": "Sliced chicken", "count": 1, "confidence": 0.49}], "alts": {}}

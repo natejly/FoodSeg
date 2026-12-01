@@ -1,0 +1,1 @@
+{"key": "gtrain_s002182", "gt": ["chicken-wing", "cucumber-piece", "salad-chicken-strip", "toast-with-strawberry-jam"], "names": ["Toast", "Zucchini", "Cooked mushroom"], "items": [{"name": "Toast", "count": 2, "confidence": 0.8}, {"name": "Zucchini", "count": 2, "confidence": 0.65}, {"name": "Cooked mushroom", "count": 1, "confidence": 0.35}], "alts": {}}

@@ -1,0 +1,1 @@
+{"key": "v3val_s000255", "gt": ["couscous", "hummus", "mixed greens"], "names": ["Spinach leaves", "Couscous", "Hummus"], "items": [{"name": "Spinach leaves", "count": 7, "confidence": 0.84}, {"name": "Couscous", "count": 1, "confidence": 0.68}, {"name": "Hummus", "count": 1, "confidence": 0.76}], "alts": {}}

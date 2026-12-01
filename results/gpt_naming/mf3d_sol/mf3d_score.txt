@@ -1,0 +1,11 @@
+| config | n / C1 used | name acc % (P0) | FNDDS top-1 % (P0) | kcal/100 g APE med/mean/p90 | density APE @V med/mean/p90 | mass APE @stored V med/mean/p90 | kcal APE med/mean/p90 | diff vs P0 median mass / kcal [95% CI] | kind overrides |
+|---|---|---|---|---|---|---|---|---|---|
+| P0 (VLM names, L1) | 151 / - | 66.2 | 29.9 | 10.5 / 26.2 / 66.6 | 14.7 / 23.9 / 54.8 | 19.6 / 30.5 / 64.5 | 27.1 / 44.6 / 86.0 | - | - |
+| v2:gpt-6.1-terra | 151 / 148 | 76.2 (66.2) | 35.1 (29.9) | 5.1 / 19.2 / 51.8 | 24.8 / 34.8 / 73.3 | 25.3 / 42.0 / 89.4 | 35.9 / 54.3 / 93.9 | +5.7 [+1.0, +21.3] / +8.8 [-0.8, +21.8] | 43 |
+| v2:gpt-6.1-terra (diagnostic: GPT name + chart pick, pipeline kind, overrides ignored) | 151 / 148 | 76.2 (66.2) | 35.1 (29.9) | 5.1 / 19.2 / 51.8 | 19.9 / 28.9 / 68.0 | 21.7 / 35.1 / 79.9 | 31.7 / 46.8 / 84.8 | +2.2 [-2.3, +11.5] / +4.6 [-5.6, +14.2] | 0 |
+| v2:gpt-6.1-terra (diagnostic N1: GPT name only through unchanged pipeline) | 151 / 151 | 76.2 (66.2) | 35.1 (29.9) | 5.1 / 19.2 / 51.8 | 18.2 / 26.9 / 59.3 | 21.5 / 33.8 / 79.9 | 29.0 / 47.1 / 89.9 | +1.9 [-1.9, +8.8] / +1.9 [-3.1, +10.7] | 0 |
+<!-- v2:gpt-6.1-terra: tune-score (median+mean)/2 kcal APE 45.13; cost $3.29 ($0.0218/item), assumed prices -->
+| v2:gpt-6.2-sol | 151 / 147 | 76.8 (66.2) | 36.4 (29.9) | 5.2 / 17.5 / 55.5 | 24.5 / 42.0 / 98.5 | 35.4 / 49.6 / 112.6 | 38.2 / 58.1 / 110.0 | +15.8 [+2.1, +27.8] / +11.1 [+0.8, +25.5] | 62 |
+| v2:gpt-6.2-sol (diagnostic: GPT name + chart pick, pipeline kind, overrides ignored) | 151 / 147 | 76.8 (66.2) | 36.4 (29.9) | 5.2 / 17.5 / 55.5 | 18.7 / 29.1 / 65.9 | 22.1 / 35.9 / 84.8 | 31.8 / 43.9 / 80.2 | +2.5 [-3.6, +13.3] / +4.6 [-4.1, +14.0] | 0 |
+| v2:gpt-6.2-sol (diagnostic N1: GPT name only through unchanged pipeline) | 151 / 151 | 76.8 (66.2) | 36.4 (29.9) | 5.2 / 17.5 / 55.5 | 16.5 / 24.9 / 57.7 | 20.3 / 31.7 / 69.0 | 26.5 / 41.2 / 86.0 | +0.8 [-5.7, +6.9] / -0.6 [-8.2, +6.4] | 0 |
+<!-- v2:gpt-6.2-sol: tune-score (median+mean)/2 kcal APE 48.15; cost $3.07 ($0.0203/item), assumed prices -->

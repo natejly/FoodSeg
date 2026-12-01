@@ -1,0 +1,1 @@
+{"key": "v3train_s000094", "gt": ["costco-california-sushi-roll-4", "costco-salad-sushi-roll-4", "toast-with-strawberry-jam"], "names": ["Toast", "Berry jam", "Crab sushi roll"], "items": [{"name": "Toast", "count": 2, "confidence": 0.9}, {"name": "Berry jam", "count": 1, "confidence": 0.48}, {"name": "Crab sushi roll", "count": 2, "confidence": 0.62}], "alts": {}}

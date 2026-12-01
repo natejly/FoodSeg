@@ -1,0 +1,24 @@
+{
+ "vocab_size": 87,
+ "Q0": {
+  "scenes": 87,
+  "names": 166,
+  "exact_in_scene_prompts": 0.1746987951807229,
+  "exact_in_any_dev_prompt": 0.2710843373493976,
+  "scenes_with_all_scene_prompts_reproduced": 0.034482758620689655
+ },
+ "G-sol": {
+  "scenes": 87,
+  "names": 235,
+  "exact_in_scene_prompts": 0.15319148936170213,
+  "exact_in_any_dev_prompt": 0.18723404255319148,
+  "scenes_with_all_scene_prompts_reproduced": 0.06896551724137931
+ },
+ "G-terra": {
+  "scenes": 87,
+  "names": 240,
+  "exact_in_scene_prompts": 0.18333333333333332,
+  "exact_in_any_dev_prompt": 0.225,
+  "scenes_with_all_scene_prompts_reproduced": 0.06896551724137931
+ }
+}

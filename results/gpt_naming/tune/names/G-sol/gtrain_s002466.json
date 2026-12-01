@@ -1,0 +1,1 @@
+{"key": "gtrain_s002466", "gt": ["brown rice", "kale"], "names": ["Brown rice", "Spinach leaves"], "items": [{"name": "Brown rice", "count": 1, "confidence": 0.82}, {"name": "Spinach leaves", "count": 4, "confidence": 0.73}], "alts": {}}

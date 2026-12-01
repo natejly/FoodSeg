@@ -1,0 +1,1 @@
+{"key": "gtrain_s002083", "gt": ["cucumber-piece", "spinach (raw)"], "names": ["Zucchini pieces", "Spinach leaves"], "items": [{"name": "Zucchini pieces", "count": 2, "confidence": 0.83}, {"name": "Spinach leaves", "count": 7, "confidence": 0.71}], "alts": {}}

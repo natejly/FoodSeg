@@ -1,0 +1,1 @@
+{"key": "gtrain_s002470", "gt": ["ramen"], "names": ["Crispy fried noodles", "Brown gravy", "Chopped scallions"], "items": [{"name": "Crispy fried noodles", "count": 1, "confidence": 0.88}, {"name": "Brown gravy", "count": 1, "confidence": 0.71}, {"name": "Chopped scallions", "count": 1, "confidence": 0.64}], "alts": {}}

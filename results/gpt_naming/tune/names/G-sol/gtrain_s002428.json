@@ -1,0 +1,1 @@
+{"key": "gtrain_s002428", "gt": ["green curry", "white rice"], "names": ["White rice", "Green curry sauce", "Chopped cilantro garnish"], "items": [{"name": "White rice", "count": 1, "confidence": 0.94}, {"name": "Green curry sauce", "count": 1, "confidence": 0.78}, {"name": "Chopped cilantro garnish", "count": 1, "confidence": 0.58}], "alts": {}}

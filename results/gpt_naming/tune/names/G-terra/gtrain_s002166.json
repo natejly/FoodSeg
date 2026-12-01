@@ -1,0 +1,1 @@
+{"key": "gtrain_s002166", "gt": ["cucumber-piece", "hummus"], "names": ["Chicken breast", "Zucchini", "Cream sauce"], "items": [{"name": "Chicken breast", "count": 1, "confidence": 0.42}, {"name": "Zucchini", "count": 2, "confidence": 0.84}, {"name": "Cream sauce", "count": 1, "confidence": 0.8}], "alts": {}}

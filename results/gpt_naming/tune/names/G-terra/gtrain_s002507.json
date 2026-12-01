@@ -1,0 +1,1 @@
+{"key": "gtrain_s002507", "gt": ["dal", "sour cream", "white rice"], "names": ["White rice", "Chicken breast with creamy sauce", "Yogurt"], "items": [{"name": "White rice", "count": 1, "confidence": 0.97}, {"name": "Chicken breast with creamy sauce", "count": 1, "confidence": 0.55}, {"name": "Yogurt", "count": 1, "confidence": 0.55}], "alts": {}}

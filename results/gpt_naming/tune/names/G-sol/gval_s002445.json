@@ -1,0 +1,1 @@
+{"key": "gval_s002445", "gt": ["brown rice", "chicken-sandwich", "couscous", "gravy"], "names": ["Hamburger", "Sesame seed bun"], "items": [{"name": "Hamburger", "count": 1, "confidence": 0.89}, {"name": "Sesame seed bun", "count": 1, "confidence": 0.68}], "alts": {}}

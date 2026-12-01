@@ -1,0 +1,1 @@
+{"key": "gtrain_s002594", "gt": ["costco-california-sushi-roll-4", "costco-shrimp-sushi-roll-2", "couscous", "curry sauce", "stack-of-tofu-4pc"], "names": ["Sushi rolls", "Couscous"], "items": [{"name": "Sushi rolls", "count": 4, "confidence": 0.65}, {"name": "Couscous", "count": 1, "confidence": 0.42}], "alts": {}}

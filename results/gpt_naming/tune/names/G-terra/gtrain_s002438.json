@@ -1,0 +1,1 @@
+{"key": "gtrain_s002438", "gt": ["quinoa", "steak"], "names": ["Couscous", "Grilled beef steak"], "items": [{"name": "Couscous", "count": 1, "confidence": 0.75}, {"name": "Grilled beef steak", "count": 1, "confidence": 0.55}], "alts": {}}

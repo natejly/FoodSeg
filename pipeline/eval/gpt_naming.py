@@ -240,3 +240,19 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+
+def collect(tagfile: Path, batch_id: str):
+    """Resume helper: fetch a finished batch (created earlier, polling failed) into the run_requests cache format. python -c 'from eval.gpt_naming import collect; ...'"""
+    cl = af.client()
+    bt = cl.batches.retrieve(batch_id)
+    assert bt.status == "completed", bt.status
+    res = json.loads(tagfile.read_text()) if tagfile.exists() else {}
+    for fid in (bt.output_file_id, getattr(bt, "error_file_id", None)):
+        for line in (cl.files.content(fid).text.splitlines() if fid else []):
+            o = json.loads(line); body = (o.get("response") or {}).get("body") or {}
+            if o.get("response", {}).get("status_code") == 200 and body.get("status") == "completed":
+                txt = next((c["text"] for it in body["output"] if it["type"] == "message" for c in it["content"] if c["type"] == "output_text"), None)
+                u = body["usage"]
+                res[o["custom_id"]] = dict(text=txt, usage={"in": u["input_tokens"], "out": u["output_tokens"]}, status="completed", mode="batch")
+    tagfile.write_text(json.dumps(res)); print(tagfile.name, len(res), bt.request_counts)

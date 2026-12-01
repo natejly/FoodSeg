@@ -1,0 +1,1 @@
+{"key": "gtrain_s002537", "gt": ["green curry", "white rice"], "names": ["white rice", "green curry"], "items": [{"name": "white rice", "count": 1, "confidence": 0.96}, {"name": "green curry", "count": 1, "confidence": 0.68}], "alts": {}}

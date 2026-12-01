@@ -1,0 +1,1 @@
+{"key": "gtrain_s002435", "gt": ["steak", "white rice"], "names": ["White rice", "Grilled beef steak"], "items": [{"name": "White rice", "count": 1, "confidence": 0.98}, {"name": "Grilled beef steak", "count": 1, "confidence": 0.92}], "alts": {}}

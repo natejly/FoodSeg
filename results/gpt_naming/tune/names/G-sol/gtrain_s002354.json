@@ -1,0 +1,1 @@
+{"key": "gtrain_s002354", "gt": ["cucumber-piece", "steak"], "names": ["Grilled beef steak", "Grilled zucchini"], "items": [{"name": "Grilled beef steak", "count": 1, "confidence": 0.96}, {"name": "Grilled zucchini", "count": 2, "confidence": 0.89}], "alts": {}}

@@ -1,0 +1,1 @@
+{"key": "gtrain_s002527", "gt": ["spinach (raw)", "toast-with-strawberry-jam"], "names": ["Toast triangles", "Spinach leaves"], "items": [{"name": "Toast triangles", "count": 2, "confidence": 0.97}, {"name": "Spinach leaves", "count": 6, "confidence": 0.74}], "alts": {}}
