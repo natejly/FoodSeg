@@ -32,3 +32,6 @@ Dish mass APE and dish kcal APE (median, mean, % within 10 %), MAE / mean GT (ma
 - TEST, once: pick vs M0. "Clearly better" = paired bootstrap CI of (pick minus M0) mean kcal APE excludes 0 and the median difference is negative. Otherwise "not better".
 - Report how far the pick gets toward < 10 % and what remains (oracle floors: true mass gives 20.8 %, true kcal/g gives 35.0 % for B0).
 - If clearly better: describe how it maps onto the orbit pipeline's plated path (union volume vs per-item carve). `foodscan` defaults are not changed.
+
+## Amendment 1 (2026-12-01, before any APE was computed)
+A 5-dish TUNE smoke run (masses only, no ground truth compared; M0 reproduced the stored B0 geometry exactly) showed M4 criterion (i), "within 8 mm of the dish rim height", removes about 90 % of the food: `dish_volume`'s rim height is the 97th percentile of all dish pixels including heaped food, so food tops sit within 8 mm of it. Criterion (i) is dropped. M4 = criterion (ii) only: mask pixels whose food thickness above the fitted dish surface is under 2 mm (rim, wall and bare plate lie on that surface by construction). Everything else unchanged. Also: BLAS threads pinned to 1 (local runs hang otherwise); no effect on results.
