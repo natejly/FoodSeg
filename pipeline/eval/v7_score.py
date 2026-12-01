@@ -71,6 +71,7 @@ def main(argv=None):
     ap.add_argument("--sets", default="v7h")
     ap.add_argument("--out", required=True)
     ap.add_argument("--boot", type=int, default=10000)
+    ap.add_argument("--restamped-ckpt", action="store_true", help="post-hoc re-score of the existing runs with a checkpoint whose fingerprint is a later tree's (features verified bit-identical, results/plated_volume/ADOPTED_STACK.md): skip the fingerprint refusal")
     a = ap.parse_args(argv)
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
@@ -84,7 +85,7 @@ def main(argv=None):
         tab[arm] = (items, scenes, gts)
         ver = {str(v) for v in scenes["pipeline_version"].dropna().unique()}
         print(arm, var, "scenes ok", len(res), "errored", bad[arm], "pipeline versions", [v[:12] for v in ver])
-        if arm == "A1" and ver != {meta["pipeline_version"]}:
+        if arm == "A1" and ver != {meta["pipeline_version"]} and not a.restamped_ckpt:
             raise SystemExit(f"pipeline fingerprint of the A1 results {ver} != checkpoint {meta['pipeline_version']}: refusing (no --force)")
         missing = sorted(set(want) - set(scenes["scene"]))
         print(arm, "scenes expected", len(want), "missing", len(missing), missing[:10])

@@ -26,8 +26,19 @@ def fake_result(n_items, seed=0, with_version="v1"):
     r = {"scan": "s0", "frames": 24, "items": items, "dropped_items": [], "plane_normal": [0, 1, 0],
          "support": {"carve": {"sigma_mm": 2.0, "used": True}, "views": {"n_good": 24, "stride": 1}, "merge": {"merged": {}, "items": n_items}, "lift": {"agree_fraction": 0.95},
                      "dish_surface": {"mode": "flat", "status": "ok", "scale_mm": 1.2}, "plane": {"tilt_deg": 1.0}}}
+    r["support"]["pose_correct"] = {"refine": {"mode": "refine", "n_views": 24, "rho": 0.5, "gain_all": 0.1, "total_s": 4.0 + seed,
+                                               "timing": {"fit_solve_s": 1.0 + seed, "check_s": 2.0, "final_solve_s": 3.0}}}
     if with_version:
         r["pipeline_version"] = with_version
+    return r
+
+
+def with_timings(r, k):
+    """Same result with every wall-clock number of the pose refinement multiplied by k (a k-times slower node)."""
+    r = json.loads(json.dumps(r))
+    rf = r["support"]["pose_correct"]["refine"]
+    rf["total_s"] *= k
+    rf["timing"] = {n: v * k for n, v in rf["timing"].items()}
     return r
 
 
@@ -152,3 +163,24 @@ def test_heldout_check_flags_train_assets(tmp_path):
     assert ns == 3 and len(bad) == 2 and any("TRAIN pool" in b for b in bad) and any("other held-out pool" in b for b in bad)
     (d / "s003000" / "gt.json").write_text(json.dumps({"provenance": {"seed": 2, "scene_index": 2000}, "items": []}))
     assert any("provenance" in b for b in H.check_root(tmp_path / "test", "test", 3, 3000)[2])
+
+
+def test_wallclock_columns_are_found_and_excluded_from_every_feature_list():
+    t = F.item_table(fake_result(3), scene="s")
+    wall = sorted(c for c in t.columns if F.is_wallclock(c))
+    assert wall == ["s_rf_timing_check_s", "s_rf_timing_final_solve_s", "s_rf_timing_fit_solve_s", "s_rf_total_s"]     # the tables still carry them (the old checkpoint used them)
+    for use_name in (True, False):
+        assert not any(F.is_wallclock(c) for c in F.feature_columns(t.columns, use_name))
+    assert "s_rf_gain_all" in F.feature_columns(t.columns) and "hf_s_over_v_cm" not in wall and not F.is_wallclock("s_ds_n_wall")
+    assert F.is_wallclock("sc_s_rf_total_s") and F.is_wallclock("sc_s_rf_timing_check_s")                               # class-level copies
+
+
+def test_corrected_volumes_do_not_depend_on_wallclock_timings(tmp_path):
+    ck = _ckpt(tmp_path)
+    models, _ = M.load_ckpt(ck)
+    assert not any(F.is_wallclock(c) for b in models.values() for c in b.cols)
+    base = AP.apply_result(fake_result(4), ck)
+    for k in (0.1, 2.0, 50.0):
+        slow = AP.apply_result(with_timings(fake_result(4), k), ck)
+        assert [it["volume_learned_ml"] for it in slow["items"]] == [it["volume_learned_ml"] for it in base["items"]]
+        assert slow["learned"]["dish_total"] == base["learned"]["dish_total"]

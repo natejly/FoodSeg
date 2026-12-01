@@ -26,10 +26,36 @@ def test_default_settings_unchanged_and_switch_overlays():
 def test_auto_gate_follows_the_scan_declaration_and_explicit_flags_win():
     for mode in ("plated", "meal", "Plated"):
         assert fm.effective_settings(meta={"scanMode": mode}) == fm.effective_settings(True)
+    assert fm.effective_settings(meta={"scanMode": "single"}, names=["rice", "beans"]) == {**fm.SETTINGS, "plated_stack": False}   # scanMode overrides the names, both ways
+    assert fm.effective_settings(meta={"scanMode": "plated"}, names=["rice"]) == fm.effective_settings(True)
     plated = {"scanMode": "plated"}
     assert fm.effective_settings(False, plated) == {**fm.SETTINGS, "plated_stack": False}
     assert fm.effective_settings(True, {}) == fm.effective_settings(True)
+    assert fm.effective_settings(False, {}, ["rice", "beans"]) == {**fm.SETTINGS, "plated_stack": False}
+    assert fm.effective_settings(True, {}, ["rice"]) == fm.effective_settings(True)
     assert fm.is_plated_scan(None) is False and fm.is_plated_scan({"depthSource": "lidar"}) is False
+
+
+def test_distinct_food_items_rule():
+    d = fm.distinct_food_items
+    assert d(["rice"]) == ["rice"] and d([]) == [] and d(["food", "meal"]) == []
+    assert d(["steak", "gravy", "parsley"]) == ["steak"]                       # sauce / garnish never make a second item
+    assert d(["pasta", "tomato sauce"]) == ["pasta"] and d(["chicken", "soy sauce", "green onion"]) == ["chicken"]
+    assert d(["Apples", "apple", "kiwis"]) == ["apple", "kiwi"]               # plural / case dedupe
+    assert d(["chicken", "grilled chicken breast"]) == ["grilled chicken breast"]   # subset names are one item
+    assert d(["sesame chicken"]) == ["sesame chicken"]                         # a garnish word that is not the head stays a dish
+    assert len(d(["rice", "grilled chicken breast", "broccoli"])) == 3
+
+
+def test_gate_decision_records_source_and_reason():
+    g = fm.gate_decision(None, {}, ["rice", "beans"])
+    assert g["plated"] is True and g["source"] == "names" and g["distinct_items"] == ["rice", "bean"] and "2 distinct" in g["reason"]
+    g = fm.gate_decision(None, {}, ["steak", "gravy"])
+    assert g["plated"] is False and "1 distinct" in g["reason"]
+    assert fm.gate_decision(None, {"scanMode": "meal"}, ["rice"]) ["source"] == "scanMode"
+    assert fm.gate_decision(True, {})["source"] == "flag" and fm.gate_decision(False, {"scanMode": "plated"})["plated"] is False
+    assert fm.gate_decision(None, {}, None, defer=True)["plated"] is None          # live VLM naming: undecided until the names exist
+    assert fm.gate_decision(None, {})["plated"] is False                           # oracle masks, no names: off
 
 
 def _spy_run_meal(monkeypatch):
@@ -47,6 +73,73 @@ def test_single_item_scan_keeps_the_default_path(tmp_path, monkeypatch):
             fm.run(tmp_path, tmp_path / "out", names=["rice"])
         k = seen[-1]
         assert k["merge"] == "name" and "learned_correction" not in k and "generic_prompt" not in k and "plated_stack" not in k
+
+
+def test_names_route_single_to_old_path_and_multi_to_stack(tmp_path, monkeypatch):
+    seen = _spy_run_meal(monkeypatch)
+    (tmp_path / "meta.json").write_text("{}")
+    for names in (["rice"], ["steak", "gravy"]):
+        with pytest.raises(RuntimeError):
+            fm.run(tmp_path, tmp_path / "out", names=names)
+        k = seen[-1]
+        assert k["merge"] == "name" and "learned_correction" not in k and "generic_prompt" not in k
+    with pytest.raises(RuntimeError):
+        fm.run(tmp_path, tmp_path / "out", names=["rice", "chicken"])
+    k = seen[-1]
+    assert k["merge"] == "none" and k["generic_prompt"] == "single food item" and k["learned_correction"] == fm.PLATED_STACK_CKPT
+    with pytest.raises(RuntimeError):                                          # --no-plated-stack wins over the names
+        fm.run(tmp_path, tmp_path / "out", names=["rice", "chicken"], plated_stack=False)
+    assert seen[-1]["merge"] == "name" and "learned_correction" not in seen[-1]
+
+
+def _spy_naming(monkeypatch, vlm_names):
+    """run_meal.run stand-in for live VLM mode: calls the plated_gate hook with the VLM names like _run does after naming, then stops."""
+    from foodscan import run_meal
+    seen = []
+
+    def fake(scan, *a, **k):
+        seen.append(k)
+        if k["plated_gate"]:
+            k["plated_gate"](vlm_names)
+        raise RuntimeError("stop")
+    monkeypatch.setattr(run_meal, "run", fake)
+    return seen
+
+
+def test_vlm_naming_gate_single_item_keeps_old_kwargs_multi_turns_the_stack_on(tmp_path, monkeypatch):
+    (tmp_path / "meta.json").write_text("{}")
+    seen = _spy_naming(monkeypatch, ["steak", "gravy"])
+    with pytest.raises(RuntimeError):
+        fm.run(tmp_path, tmp_path / "out")
+    k = seen[-1]
+    assert k["merge"] == "name" and "learned_correction" not in k and "generic_prompt" not in k and k["plated_gate"].overrides == {}
+    assert k["plated_gate"].decision["plated"] is False
+    seen = _spy_naming(monkeypatch, ["rice", "grilled chicken", "broccoli"])
+    with pytest.raises(RuntimeError):
+        fm.run(tmp_path, tmp_path / "out")
+    g = seen[-1]["plated_gate"]
+    assert g.decision["plated"] is True and g.decision["source"] == "vlm_names" and g.overrides == fm.PLATED_STACK
+    for forced, key in ((True, "plated_gate"), (False, "plated_gate")):       # explicit flag: no hook at all
+        with pytest.raises(RuntimeError):
+            fm.run(tmp_path, tmp_path / "out", plated_stack=forced)
+        assert seen[-1][key] is None
+    (tmp_path / "meta.json").write_text(json.dumps({"scanMode": "single"}))    # scanMode present: decided before naming
+    with pytest.raises(RuntimeError):
+        fm.run(tmp_path, tmp_path / "out")
+    assert seen[-1]["plated_gate"] is None and seen[-1]["merge"] == "name"
+
+
+def test_run_meal_applies_gate_overrides_and_correction(monkeypatch):
+    from foodscan import run_meal
+    gate = type("G", (), {"overrides": dict(fm.PLATED_STACK)})()
+    seen = []
+    monkeypatch.setattr(run_meal, "_run", lambda scan, *a, **k: {"status": "ok", "items": []})
+    monkeypatch.setattr(run_meal, "apply_learned", lambda res, ckpt, sd: seen.append(ckpt) or res)
+    run_meal.run(Path("."), plated_gate=gate)
+    assert seen == [fm.PLATED_STACK_CKPT]
+    run_meal.run(Path("."), plated_gate=type("G", (), {"overrides": {}})())
+    run_meal.run(Path("."))
+    assert seen == [fm.PLATED_STACK_CKPT]
 
 
 def test_plated_scan_routes_through_the_stack(tmp_path, monkeypatch):
