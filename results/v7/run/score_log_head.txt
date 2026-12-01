@@ -1,0 +1,20 @@
+freeze marker valid
+stage=score commit=8764833e1e98b2718d97a3fa31e0ad71715723c1 host=c1106u07n03.mghpcc.ycrc.yale.edu task=0 NVIDIA-SMI has failed because it couldn't communicate with the NVIDIA driver. Make sure that the latest NVIDIA driver is installed and running.
+A0 A0 scenes ok 120 errored [] pipeline versions ['ab7f57618149']
+A0 scenes expected 120 missing 0 []
+A1 A1 scenes ok 120 errored [] pipeline versions ['ab7f57618149']
+A1 scenes expected 120 missing 0 []
+A2: items corrected 428 of 464
+{
+ "item_strict": {
+  "A0": {
+   "med": 0.2566847637509142,
+   "lo": 0.20485322545623108,
+meta {'mask_source': 'sam3', 'lora_modules': 0, 'arm': 'stock', 'git_commit': '8764833e1e98b2718d97a3fa31e0ad71715723c1', 'numerics': {'tf32_matmul': True, 'tf32_cudnn': True, 'tf32_after_sam3_import': {'matmul': True, 'cudnn': True}, 'matmul_precision': 'high', 'autocast': 'fp16 (Sam3ImageBackend.set_image/detect)', 'backbone': 'half', 'torch': '2.14.1+cu130'}, 'generic_prompt': 'food', 'sam3_version': '0.1.4', 'adapter': None, 'adapter_sha256': None, 'weights_sha256': '9999e2341ceef5e136daa386eecb55cb414446a00ac2b55eb2dfd2f7c3cf8c9e'}
+cp: cannot stat '/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/v7run/8764833e/out/provenance*': No such file or directory
+35253535       00:24:59  COMPLETED 
+35253536       00:21:23  COMPLETED 
+35253539       00:00:23  COMPLETED 
+35253537_0     00:07:16  COMPLETED 
+35253537_1     00:07:33  COMPLETED 
+35253537_2     00:07:30  COMPLETED 
