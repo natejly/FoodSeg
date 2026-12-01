@@ -14,6 +14,8 @@ from pathlib import Path
 import cv2
 import numpy as np
 
+cv2.setNumThreads(1)
+
 from eval.n5k_e2e import MIN_PX, _price, ids_of
 from eval.nutrition5k import BOWL_RIM, CX, CY, F_PX, ON_SCALE_RIM, dish_volume, load_depth_m, ring_plane
 from foodscan import matching
@@ -178,7 +180,7 @@ def main():
     ap.add_argument("--workers", type=int, default=8)
     ap.add_argument("--keys", default="all")
     a = ap.parse_args()
-    keys = list(configs()) if a.keys == "all" else a.keys.split(",")
+    keys = list(configs()) if a.keys == "all" else [k for k in configs() if k in ("M0", "M1", "M4") or k.startswith("M2_")] if a.keys == "pass1" else a.keys.split(",")
     ids = ids_of(a.ids)
     with Pool(a.workers) as p:
         res = dict(p.imap_unordered(one, [(a.n5k, a.depth, a.seg, d, keys) for d in ids], chunksize=2))
