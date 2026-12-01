@@ -327,6 +327,8 @@ def cmd_crops(a):
     manifest = {}
     for d, rec in g.items():
         z = np.load(Path(a.segdir) / f"{d}.npz")
+        if "lab_B1" not in z:
+            continue
         rgb = cv2.imread(str(Path(a.n5k) / "imagery/realsense_overhead" / d / "rgb.png"))
         lab = z["lab_B1"]
         lab = cv2.resize(lab, rgb.shape[1::-1], interpolation=cv2.INTER_NEAREST) if lab.shape != rgb.shape[:2] else lab
@@ -447,21 +449,30 @@ def cmd_score(a):
     meta = read_metadata(Path(a.n5k))
     geom = json.loads(Path(a.geom).read_text())
     ids = [d for d in ids_of(a.ids) if d in geom]
+    bad = [d for d in ids if meta[d]["kcal"] <= 0 or meta[d]["mass"] <= 0]       # APE undefined: excluded and reported (PREREG amendment 4)
+    ids = [d for d in ids if d not in bad]
+    print("excluded (GT kcal or mass <= 0):", len(bad), bad)
     assist = json.loads(Path(a.assist).read_text()) if a.assist else None
     rows = arm_table(meta, geom, ids, assist)
-    out = {"n_dishes": len(ids), "arms": {}}
+    out = {"n_dishes": len(ids), "excluded": bad, "arms": {}}
     gm = np.array([rows[d]["gt_mass"] for d in ids])
     gk = np.array([rows[d]["gt_kcal"] for d in ids])
     keys = [k for k in rows[ids[0]] if isinstance(rows[ids[0]][k], dict)]
     for k in keys:
-        mass = np.array([rows[d][k]["mass"] for d in ids])
-        kc = np.array([rows[d][k]["kcal"] for d in ids])
-        ok = np.array([rows[d][k]["n"] > 0 for d in ids])
+        arm = k.split("_")[0]
+        sel = [i for i, d in enumerate(ids) if ("B1" if arm == "B2" else arm) in geom[d]]      # B1 / B2 exist for TUNE + TEST-G dishes only
+        if not sel:
+            continue
+        di = [ids[i] for i in sel]
+        gm, gk = np.array([rows[d]["gt_mass"] for d in di]), np.array([rows[d]["gt_kcal"] for d in di])
+        mass = np.array([rows[d][k]["mass"] for d in di])
+        kc = np.array([rows[d][k]["kcal"] for d in di])
+        ok = np.array([rows[d][k]["n"] > 0 for d in di])
         ape = 100 * np.abs(kc - gk) / gk
         o = {"kcal": stats(kc, gk), "mass": stats(mass, gm), "n_failed": int((~ok).sum()),
              "kcal_ci_median": boot(ape, f=np.median), "kcal_ci_mean": boot(ape),
-             "O_mass_kcal": stats([rows[d][k]["O_mass"] for d in ids], gk),
-             "O_kcalg_kcal": stats([rows[d][k]["O_kcalg"] for d in ids], gk)}
+             "O_mass_kcal": stats([rows[d][k]["O_mass"] for d in di], gk),
+             "O_kcalg_kcal": stats([rows[d][k]["O_kcalg"] for d in di], gk), "n_dishes": len(di)}
         if ok.any():
             o["kcal_ok_only"] = stats(kc[ok], gk[ok])
         out["arms"][k] = o

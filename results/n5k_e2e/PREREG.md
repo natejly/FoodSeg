@@ -70,3 +70,4 @@ One overhead RGB-D frame from a fixed rig, not the iPhone orbit scan the product
 2. GPT names (B1) were produced for TUNE and TEST-G only ($4.54 assumed); B1/B2 are not run on the other 257 TEST dishes.
 3. Adapter fix (no constant changed): the harness imported open3d at module top, which the vLLM env lacks; made lazy. First TUNE GPU job (35278829) died on it after 1:28.
 TUNE sanity check: B0 dish mass MAE/mean 37.5 %, median kcal APE 52.5 % on 100 dishes: inside the believable range (not below 10 %, not above 80 %; earlier plane-volume numbers on N5k were 43-50 % mass). No bug found, so no other change.
+4. Scoring: one TEST dish (`dish_1557861216`, also in TEST-G) has ground-truth kcal 0, so its APE is undefined; it is excluded from every arm and listed in the score files (TEST n = 506, TEST-G n = 249). B1 and B2 exist only for TEST-G dishes, so they are scored there only; B0 / O-N are reported on both TEST (506) and TEST-G (249).
