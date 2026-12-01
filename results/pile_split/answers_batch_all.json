@@ -1,0 +1,4286 @@
+[
+ {
+  "key": "gtrain:s002005|g5",
+  "status": "completed",
+  "usage": {
+   "in": 3186,
+   "out": 254
+  },
+  "usd_assumed": 0.02101,
+  "answer": {
+   "shares": [
+    {
+     "id": 1,
+     "share": 0.31
+    },
+    {
+     "id": 2,
+     "share": 0.25
+    },
+    {
+     "id": 3,
+     "share": 0.09
+    },
+    {
+     "id": 4,
+     "share": 0.17
+    },
+    {
+     "id": 5,
+     "share": 0.09
+    },
+    {
+     "id": 6,
+     "share": 0.09
+    }
+   ],
+   "confidence": 0.72,
+   "relation": "mixed",
+   "question": "How deep was the layer of baked beans under the beef strip?"
+  },
+  "effort": "batch"
+ },
+ {
+  "key": "gtrain:s002010|g5",
+  "status": "completed",
+  "usage": {
+   "in": 3150,
+   "out": 125
+  },
+  "usd_assumed": 0.01825,
+  "answer": {
+   "shares": [
+    {
+     "id": 1,
+     "share": 0.39
+    },
+    {
+     "id": 2,
+     "share": 0.43
+    },
+    {
+     "id": 3,
+     "share": 0.04
+    },
+    {
+     "id": 5,
+     "share": 0.14
+    }
+   ],
+   "confidence": 0.66,
+   "relation": "mixed",
+   "question": ""
+  },
+  "effort": "batch"
+ },
+ {
+  "key": "gtrain:s002019|g2",
+  "status": "completed",
+  "usage": {
+   "in": 3136,
+   "out": 69
+  },
+  "usd_assumed": 0.01706,
+  "answer": {
+   "shares": [
+    {
+     "id": 1,
+     "share": 0.5
+    },
+    {
+     "id": 2,
+     "share": 0.5
+    }
+   ],
+   "confidence": 0.88,
+   "relation": "on_top",
+   "question": ""
+  },
+  "effort": "batch"
+ },
+ {
+  "key": "gtrain:s002025|g3",
+  "status": "completed",
+  "usage": {
+   "in": 3137,
+   "out": 238
+  },
+  "usd_assumed": 0.020445,
+  "answer": {
+   "shares": [
+    {
+     "id": 1,
+     "share": 0.74
+    },
+    {
+     "id": 2,
+     "share": 0.13
+    },
+    {
+     "id": 3,
+     "share": 0.13
+    }
+   ],
+   "confidence": 0.76,
+   "relation": "on_top",
+   "question": ""
+  },
+  "effort": "batch"
+ },
+ {
+  "key": "gtrain:s002027|g5",
+  "status": "completed",
+  "usage": {
+   "in": 3177,
+   "out": 113
+  },
+  "usd_assumed": 0.018145,
+  "answer": {
+   "shares": [
+    {
+     "id": 1,
+     "share": 0.76
+    },
+    {
+     "id": 2,
+     "share": 0.05
+    },
+    {
+     "id": 3,
+     "share": 0.17
+    },
+    {
+     "id": 4,
+     "share": 0.01
+    },
+    {
+     "id": 5,
+     "share": 0.01
+    }
+   ],
+   "confidence": 0.72,
+   "relation": "mixed",
+   "question": ""
+  },
+  "effort": "batch"
+ },
+ {
+  "key": "gtrain:s002051|g3",
+  "status": "completed",
+  "usage": {
+   "in": 3147,
+   "out": 66
+  },
+  "usd_assumed": 0.017055,
+  "answer": {
+   "shares": [
+    {
+     "id": 1,
+     "share": 0.8
+    },
+    {
+     "id": 2,
+     "share": 0.1
+    },
+    {
+     "id": 3,
+     "share": 0.1
+    }
+   ],
+   "confidence": 0.72,
+   "relation": "mixed",
+   "question": "How deep is the congee beneath the tofu?"
+  },
+  "effort": "batch"
+ },
+ {
+  "key": "gtrain:s002052|g2",
+  "status": "completed",
+  "usage": {
+   "in": 3126,
+   "out": 69
+  },
+  "usd_assumed": 0.01701,
+  "answer": {
+   "shares": [
+    {
+     "id": 1,
+     "share": 0.2
+    },
+    {
+     "id": 2,
+     "share": 0.8
+    }
+   ],
+   "confidence": 0.76,
+   "relation": "on_top",
+   "question": ""
+  },
+  "effort": "batch"
+ },
+ {
+  "key": "gtrain:s002054|g3",
+  "status": "completed",
+  "usage": {
+   "in": 3137,
+   "out": 305
+  },
+  "usd_assumed": 0.021785,
+  "answer": {
+   "shares": [
+    {
+     "id": 1,
+     "share": 0.54
+    },
+    {
+     "id": 2,
+     "share": 0.23
+    },
+    {
+     "id": 3,
+     "share": 0.23
+    }
+   ],
+   "confidence": 0.62,
+   "relation": "on_top",
+   "question": "About how thick was the polenta at the center?"
+  },
+  "effort": "batch"
+ },
+ {
+  "key": "gtrain:s002083|g3",
+  "status": "completed",
+  "usage": {
+   "in": 3138,
+   "out": 184
+  },
+  "usd_assumed": 0.01937,
+  "answer": {
+   "shares": [
+    {
+     "id": 1,
+     "share": 0.04
+    },
+    {
+     "id": 2,
+     "share": 0.51
+    },
+    {
+     "id": 3,
+     "share": 0.45
+    }
+   ],
+   "confidence": 0.79,
+   "relation": "mixed",
+   "question": ""
+  },
+  "effort": "batch"
+ },
+ {
+  "key": "gtrain:s002085|g2",
+  "status": "completed",
+  "usage": {
+   "in": 3126,
+   "out": 78
+  },
+  "usd_assumed": 0.01719,
+  "answer": {
+   "shares": [
+    {
+     "id": 1,
+     "share": 0.95
+    },
+    {
+     "id": 2,
+     "share": 0.05
+    }
+   ],
+   "confidence": 0.86,
+   "relation": "on_top",
+   "question": "Is there more spinach buried under the noodles?"
+  },
+  "effort": "batch"
+ },
+ {
+  "key": "gtrain:s002090|g6",
+  "status": "completed",
+  "usage": {
+   "in": 3179,
+   "out": 280
+  },
+  "usd_assumed": 0.021495,
+  "answer": {
+   "shares": [
+    {
+     "id": 1,
+     "share": 0.23
+    },
+    {
+     "id": 2,
+     "share": 0.37
+    },
+    {
+     "id": 3,
+     "share": 0.025
+    },
+    {
+     "id": 4,
+     "share": 0.24
+    },
+    {
+     "id": 5,
+     "share": 0.065
+    },
+    {
+     "id": 6,
+     "share": 0.07
+    }
+   ],
+   "confidence": 0.64,
+   "relation": "mixed",
+   "question": "How deep was the miso soup at its deepest point?"
+  },
+  "effort": "batch"
+ },
+ {
+  "key": "gtrain:s002092|g2",
+  "status": "completed",
+  "usage": {
+   "in": 3125,
+   "out": 125
+  },
+  "usd_assumed": 0.018125,
+  "answer": {
+   "shares": [
+    {
+     "id": 1,
+     "share": 0.75
+    },
+    {
+     "id": 2,
+     "share": 0.25
+    }
+   ],
+   "confidence": 0.71,
+   "relation": "on_top",
+   "question": "About how many spoonfuls of granola did you add?"
+  },
+  "effort": "batch"
+ },
+ {
+  "key": "gtrain:s002123|g3",
+  "status": "completed",
+  "usage": {
+   "in": 3146,
+   "out": 180
+  },
+  "usd_assumed": 0.01933,
+  "answer": {
+   "shares": [
+    {
+     "id": 1,
+     "share": 0.73
+    },
+    {
+     "id": 2,
+     "share": 0.145
+    },
+    {
+     "id": 3,
+     "share": 0.125
+    }
+   ],
+   "confidence": 0.68,
+   "relation": "on_top",
+   "question": "About how deep is the oatmeal beneath the toast?"
+  },
+  "effort": "batch"
+ },
+ {
+  "key": "gtrain:s002126|g2",
+  "status": "completed",
+  "usage": {
+   "in": 3126,
+   "out": 142
+  },
+  "usd_assumed": 0.01847,
+  "answer": {
+   "shares": [
+    {
+     "id": 1,
+     "share": 0.55
+    },
+    {
+     "id": 2,
+     "share": 0.45
+    }
+   ],
+   "confidence": 0.76,
+   "relation": "beside",
+   "question": ""
+  },
+  "effort": "batch"
+ },
+ {
+  "key": "gtrain:s002129|g3",
+  "status": "completed",
+  "usage": {
+   "in": 3137,
+   "out": 206
+  },
+  "usd_assumed": 0.019805,
+  "answer": {
+   "shares": [
+    {
+     "id": 1,
+     "share": 0.68
+    },
+    {
+     "id": 2,
+     "share": 0.17
+    },
+    {
+     "id": 3,
+     "share": 0.15
+    }
+   ],
+   "confidence": 0.72,
+   "relation": "mixed",
+   "question": "About how thick was the hummus at the center?"
+  },
+  "effort": "batch"
+ },
+ {
+  "key": "gtrain:s002148|g4",
+  "status": "completed",
+  "usage": {
+   "in": 3162,
+   "out": 201
+  },
+  "usd_assumed": 0.01983,
+  "answer": {
+   "shares": [
+    {
+     "id": 1,
+     "share": 0.23
+    },
+    {
+     "id": 2,
+     "share": 0.17
+    },
+    {
+     "id": 3,
+     "share": 0.31
+    },
+    {
+     "id": 4,
+     "share": 0.29
+    }
+   ],
+   "confidence": 0.65,
+   "relation": "mixed",
+   "question": "How thick is each piece of toast?"
+  },
+  "effort": "batch"
+ },
+ {
+  "key": "gtrain:s002164|g6",
+  "status": "completed",
+  "usage": {
+   "in": 3177,
+   "out": 284
+  },
+  "usd_assumed": 0.021565,
+  "answer": {
+   "shares": [
+    {
+     "id": 1,
+     "share": 0.17
+    },
+    {
+     "id": 2,
+     "share": 0.18
+    },
+    {
+     "id": 3,
+     "share": 0.05
+    },
+    {
+     "id": 4,
+     "share": 0.1
+    },
+    {
+     "id": 5,
+     "share": 0.24
+    },
+    {
+     "id": 6,
+     "share": 0.26
+    }
+   ],
+   "confidence": 0.68,
+   "relation": "mixed",
+   "question": "How thick was the polenta under the granola bar?"
+  },
+  "effort": "batch"
+ },
+ {
+  "key": "gtrain:s002166|g3",
+  "status": "completed",
+  "usage": {
+   "in": 3137,
+   "out": 158
+  },
+  "usd_assumed": 0.018845,
+  "answer": {
+   "shares": [
+    {
+     "id": 1,
+     "share": 0.74
+    },
+    {
+     "id": 2,
+     "share": 0.13
+    },
+    {
+     "id": 3,
+     "share": 0.13
+    }
+   ],
+   "confidence": 0.79,
+   "relation": "mixed",
+   "question": ""
+  },
+  "effort": "batch"
+ },
+ {
+  "key": "gtrain:s002170|g2",
+  "status": "completed",
+  "usage": {
+   "in": 3136,
+   "out": 216
+  },
+  "usd_assumed": 0.02,
+  "answer": {
+   "shares": [
+    {
+     "id": 1,
+     "share": 0.48
+    },
+    {
+     "id": 2,
+     "share": 0.52
+    }
+   ],
+   "confidence": 0.74,
+   "relation": "on_top",
+   "question": ""
+  },
+  "effort": "batch"
+ },
+ {
+  "key": "gtrain:s002172|g7",
+  "status": "completed",
+  "usage": {
+   "in": 3207,
+   "out": 278
+  },
+  "usd_assumed": 0.021595,
+  "answer": {
+   "shares": [
+    {
+     "id": 1,
+     "share": 0.06
+    },
+    {
+     "id": 2,
+     "share": 0.11
+    },
+    {
+     "id": 3,
+     "share": 0.12
+    },
+    {
+     "id": 4,
+     "share": 0.135
+    },
+    {
+     "id": 5,
+     "share": 0.135
+    },
+    {
+     "id": 6,
+     "share": 0.23
+    },
+    {
+     "id": 7,
+     "share": 0.21
+    }
+   ],
+   "confidence": 0.65,
+   "relation": "mixed",
+   "question": "How long is the chicken strip when fully uncovered?"
+  },
+  "effort": "batch"
+ },
+ {
+  "key": "gtrain:s002182|g6",
+  "status": "completed",
+  "usage": {
+   "in": 3195,
+   "out": 263
+  },
+  "usd_assumed": 0.021235,
+  "answer": {
+   "shares": [
+    {
+     "id": 1,
+     "share": 0.12
+    },
+    {
+     "id": 2,
+     "share": 0.035
+    },
+    {
+     "id": 3,
+     "share": 0.035
+    },
+    {
+     "id": 4,
+     "share": 0.1
+    },
+    {
+     "id": 5,
+     "share": 0.18
+    },
+    {
+     "id": 6,
+     "share": 0.27
+    },
+    {
+     "id": 7,
+     "share": 0.26
+    }
+   ],
+   "confidence": 0.68,
+   "relation": "mixed",
+   "question": "How far do the two chicken strips extend under the other items?"
+  },
+  "effort": "batch"
+ },
+ {
+  "key": "gtrain:s002194|g2",
+  "status": "completed",
+  "usage": {
+   "in": 3126,
+   "out": 115
+  },
+  "usd_assumed": 0.01793,
+  "answer": {
+   "shares": [
+    {
+     "id": 1,
+     "share": 0.35
+    },
+    {
+     "id": 2,
+     "share": 0.65
+    }
+   ],
+   "confidence": 0.75,
+   "relation": "beside",
+   "question": "Does the curry extend underneath the rice?"
+  },
+  "effort": "batch"
+ },
+ {
+  "key": "gtrain:s002196|g2",
+  "status": "completed",
+  "usage": {
+   "in": 3126,
+   "out": 58
+  },
+  "usd_assumed": 0.01679,
+  "answer": {
+   "shares": [
+    {
+     "id": 1,
+     "share": 0.72
+    },
+    {
+     "id": 2,
+     "share": 0.28
+    }
+   ],
+   "confidence": 0.74,
+   "relation": "on_top",
+   "question": "Does the rice form a continuous layer under the curry?"
+  },
+  "effort": "batch"
+ },
+ {
+  "key": "gtrain:s002202|g2",
+  "status": "completed",
+  "usage": {
+   "in": 3136,
+   "out": 48
+  },
+  "usd_assumed": 0.01664,
+  "answer": {
+   "shares": [
+    {
+     "id": 1,
+     "share": 0.5
+    },
+    {
+     "id": 2,
+     "share": 0.5
+    }
+   ],
+   "confidence": 0.85,
+   "relation": "on_top",
+   "question": ""
+  },
+  "effort": "batch"
+ },
+ {
+  "key": "gtrain:s002219|g2",
+  "status": "completed",
+  "usage": {
+   "in": 3125,
+   "out": 118
+  },
+  "usd_assumed": 0.017985,
+  "answer": {
+   "shares": [
+    {
+     "id": 1,
+     "share": 0.3
+    },
+    {
+     "id": 2,
+     "share": 0.7
+    }
+   ],
+   "confidence": 0.73,
+   "relation": "on_top",
+   "question": "How thick was the layer of dal at the center?"
+  },
+  "effort": "batch"
+ },
+ {
+  "key": "gtrain:s002247|g6",
+  "status": "completed",
+  "usage": {
+   "in": 3175,
+   "out": 199
+  },
+  "usd_assumed": 0.019855,
+  "answer": {
+   "shares": [
+    {
+     "id": 2,
+     "share": 0.79
+    },
+    {
+     "id": 3,
+     "share": 0.03
+    },
+    {
+     "id": 4,
+     "share": 0.08
+    },
+    {
+     "id": 5,
+     "share": 0.05
+    },
+    {
+     "id": 6,
+     "share": 0.05
+    }
+   ],
+   "confidence": 0.7,
+   "relation": "mixed",
+   "question": "Are both sushi pieces whole underneath the lasagna?"
+  },
+  "effort": "batch"
+ },
+ {
+  "key": "gtrain:s002262|g5",
+  "status": "completed",
+  "usage": {
+   "in": 3167,
+   "out": 167
+  },
+  "usd_assumed": 0.019175,
+  "answer": {
+   "shares": [
+    {
+     "id": 1,
+     "share": 0.76
+    },
+    {
+     "id": 2,
+     "share": 0.08
+    },
+    {
+     "id": 3,
+     "share": 0.05
+    },
+    {
+     "id": 4,
+     "share": 0.06
+    },
+    {
+     "id": 5,
+     "share": 0.05
+    }
+   ],
+   "confidence": 0.63,
+   "relation": "mixed",
+   "question": "About how many tablespoons of salsa were in the serving?"
+  },
+  "effort": "batch"
+ },
+ {
+  "key": "gtrain:s002267|g6",
+  "status": "completed",
+  "usage": {
+   "in": 3191,
+   "out": 425
+  },
+  "usd_assumed": 0.024455,
+  "answer": {
+   "shares": [
+    {
+     "id": 1,
+     "share": 0.45
+    },
+    {
+     "id": 2,
+     "share": 0.28
+    },
+    {
+     "id": 3,
+     "share": 0.06
+    },
+    {
+     "id": 4,
+     "share": 0.06
+    },
+    {
+     "id": 5,
+     "share": 0.08
+    },
+    {
+     "id": 6,
+     "share": 0.07
+    }
+   ],
+   "confidence": 0.55,
+   "relation": "on_top",
+   "question": "About how thick was the polenta layer?"
+  },
+  "effort": "batch"
+ },
+ {
+  "key": "gtrain:s002269|g3",
+  "status": "completed",
+  "usage": {
+   "in": 3170,
+   "out": 192
+  },
+  "usd_assumed": 0.01969,
+  "answer": {
+   "shares": [
+    {
+     "id": 1,
+     "share": 0.15
+    },
+    {
+     "id": 2,
+     "share": 0.12
+    },
+    {
+     "id": 3,
+     "share": 0.04
+    },
+    {
+     "id": 4,
+     "share": 0.34
+    },
+    {
+     "id": 5,
+     "share": 0.35
+    }
+   ],
+   "confidence": 0.68,
+   "relation": "mixed",
+   "question": "How much rice is hidden under the toast?"
+  },
+  "effort": "batch"
+ },
+ {
+  "key": "gtrain:s002271|g2",
+  "status": "completed",
+  "usage": {
+   "in": 3126,
+   "out": 57
+  },
+  "usd_assumed": 0.01677,
+  "answer": {
+   "shares": [
+    {
+     "id": 1,
+     "share": 0.25
+    },
+    {
+     "id": 2,
+     "share": 0.75
+    }
+   ],
+   "confidence": 0.76,
+   "relation": "beside",
+   "question": "Did any of the curry pool underneath the rice?"
+  },
+  "effort": "batch"
+ },
+ {
+  "key": "gtrain:s002279|g4",
+  "status": "completed",
+  "usage": {
+   "in": 3151,
+   "out": 278
+  },
+  "usd_assumed": 0.021315,
+  "answer": {
+   "shares": [
+    {
+     "id": 1,
+     "share": 0.36
+    },
+    {
+     "id": 2,
+     "share": 0.19
+    },
+    {
+     "id": 3,
+     "share": 0.26
+    },
+    {
+     "id": 4,
+     "share": 0.19
+    }
+   ],
+   "confidence": 0.68,
+   "relation": "mixed",
+   "question": "How thick is the toast slice?"
+  },
+  "effort": "batch"
+ },
+ {
+  "key": "gtrain:s002326|g2",
+  "status": "completed",
+  "usage": {
+   "in": 3136,
+   "out": 153
+  },
+  "usd_assumed": 0.01874,
+  "answer": {
+   "shares": [
+    {
+     "id": 1,
+     "share": 0.5
+    },
+    {
+     "id": 2,
+     "share": 0.5
+    }
+   ],
+   "confidence": 0.85,
+   "relation": "beside",
+   "question": ""
+  },
+  "effort": "batch"
+ },
+ {
+  "key": "gtrain:s002354|g3",
+  "status": "completed",
+  "usage": {
+   "in": 3136,
+   "out": 200
+  },
+  "usd_assumed": 0.01968,
+  "answer": {
+   "shares": [
+    {
+     "id": 1,
+     "share": 0.4
+    },
+    {
+     "id": 2,
+     "share": 0.3
+    },
+    {
+     "id": 3,
+     "share": 0.3
+    }
+   ],
+   "confidence": 0.68,
+   "relation": "mixed",
+   "question": "How thick was the steak at its thickest point?"
+  },
+  "effort": "batch"
+ },
+ {
+  "key": "gtrain:s002360|g3",
+  "status": "completed",
+  "usage": {
+   "in": 3127,
+   "out": 108
+  },
+  "usd_assumed": 0.017795,
+  "answer": {
+   "shares": [
+    {
+     "id": 1,
+     "share": 0.51
+    },
+    {
+     "id": 2,
+     "share": 0.49
+    }
+   ],
+   "confidence": 0.72,
+   "relation": "beside",
+   "question": "Which mound was taller at its center?"
+  },
+  "effort": "batch"
+ },
+ {
+  "key": "gtrain:s002364|g6",
+  "status": "completed",
+  "usage": {
+   "in": 3176,
+   "out": 201
+  },
+  "usd_assumed": 0.0199,
+  "answer": {
+   "shares": [
+    {
+     "id": 1,
+     "share": 0.09
+    },
+    {
+     "id": 2,
+     "share": 0.12
+    },
+    {
+     "id": 3,
+     "share": 0.27
+    },
+    {
+     "id": 4,
+     "share": 0.01
+    },
+    {
+     "id": 5,
+     "share": 0.23
+    },
+    {
+     "id": 6,
+     "share": 0.28
+    }
+   ],
+   "confidence": 0.72,
+   "relation": "mixed",
+   "question": ""
+  },
+  "effort": "batch"
+ },
+ {
+  "key": "gtrain:s002370|g5",
+  "status": "completed",
+  "usage": {
+   "in": 3172,
+   "out": 155
+  },
+  "usd_assumed": 0.01896,
+  "answer": {
+   "shares": [
+    {
+     "id": 1,
+     "share": 0.22
+    },
+    {
+     "id": 2,
+     "share": 0.25
+    },
+    {
+     "id": 3,
+     "share": 0.29
+    },
+    {
+     "id": 4,
+     "share": 0.12
+    },
+    {
+     "id": 5,
+     "share": 0.12
+    }
+   ],
+   "confidence": 0.64,
+   "relation": "mixed",
+   "question": "How far does the fried rice extend under the risotto and spaghetti?"
+  },
+  "effort": "batch"
+ },
+ {
+  "key": "gtrain:s002386|g2",
+  "status": "completed",
+  "usage": {
+   "in": 3125,
+   "out": 61
+  },
+  "usd_assumed": 0.016845,
+  "answer": {
+   "shares": [
+    {
+     "id": 1,
+     "share": 0.7
+    },
+    {
+     "id": 2,
+     "share": 0.3
+    }
+   ],
+   "confidence": 0.7,
+   "relation": "on_top",
+   "question": "How much yogurt was in the bowl before you added the granola?"
+  },
+  "effort": "batch"
+ },
+ {
+  "key": "gtrain:s002400|g3",
+  "status": "completed",
+  "usage": {
+   "in": 3146,
+   "out": 83
+  },
+  "usd_assumed": 0.01739,
+  "answer": {
+   "shares": [
+    {
+     "id": 1,
+     "share": 0.12
+    },
+    {
+     "id": 2,
+     "share": 0.44
+    },
+    {
+     "id": 3,
+     "share": 0.44
+    }
+   ],
+   "confidence": 0.77,
+   "relation": "mixed",
+   "question": ""
+  },
+  "effort": "batch"
+ },
+ {
+  "key": "gtrain:s002401|g3",
+  "status": "completed",
+  "usage": {
+   "in": 3148,
+   "out": 177
+  },
+  "usd_assumed": 0.01928,
+  "answer": {
+   "shares": [
+    {
+     "id": 1,
+     "share": 0.61
+    },
+    {
+     "id": 2,
+     "share": 0.2
+    },
+    {
+     "id": 3,
+     "share": 0.19
+    }
+   ],
+   "confidence": 0.72,
+   "relation": "beside",
+   "question": "How thick was the toast compared with the kebab pieces?"
+  },
+  "effort": "batch"
+ },
+ {
+  "key": "gtrain:s002426|g4",
+  "status": "completed",
+  "usage": {
+   "in": 3151,
+   "out": 191
+  },
+  "usd_assumed": 0.019575,
+  "answer": {
+   "shares": [
+    {
+     "id": 1,
+     "share": 0.19
+    },
+    {
+     "id": 2,
+     "share": 0.11
+    },
+    {
+     "id": 3,
+     "share": 0.62
+    },
+    {
+     "id": 4,
+     "share": 0.08
+    }
+   ],
+   "confidence": 0.74,
+   "relation": "mixed",
+   "question": ""
+  },
+  "effort": "batch"
+ },
+ {
+  "key": "gtrain:s002428|g2",
+  "status": "completed",
+  "usage": {
+   "in": 3126,
+   "out": 61
+  },
+  "usd_assumed": 0.01685,
+  "answer": {
+   "shares": [
+    {
+     "id": 1,
+     "share": 0.77
+    },
+    {
+     "id": 2,
+     "share": 0.23
+    }
+   ],
+   "confidence": 0.74,
+   "relation": "on_top",
+   "question": "About how many ladles of green curry were poured over the rice?"
+  },
+  "effort": "batch"
+ },
+ {
+  "key": "gtrain:s002434|g2",
+  "status": "completed",
+  "usage": {
+   "in": 3131,
+   "out": 48
+  },
+  "usd_assumed": 0.016615,
+  "answer": {
+   "shares": [
+    {
+     "id": 1,
+     "share": 0.85
+    },
+    {
+     "id": 2,
+     "share": 0.15
+    }
+   ],
+   "confidence": 0.78,
+   "relation": "on_top",
+   "question": ""
+  },
+  "effort": "batch"
+ },
+ {
+  "key": "gtrain:s002438|g2",
+  "status": "completed",
+  "usage": {
+   "in": 3124,
+   "out": 105
+  },
+  "usd_assumed": 0.01772,
+  "answer": {
+   "shares": [
+    {
+     "id": 1,
+     "share": 0.83
+    },
+    {
+     "id": 2,
+     "share": 0.17
+    }
+   ],
+   "confidence": 0.65,
+   "relation": "on_top",
+   "question": "How thick was the steak at its thickest point?"
+  },
+  "effort": "batch"
+ },
+ {
+  "key": "gtrain:s002439|g7",
+  "status": "completed",
+  "usage": {
+   "in": 3181,
+   "out": 245
+  },
+  "usd_assumed": 0.020805,
+  "answer": {
+   "shares": [
+    {
+     "id": 1,
+     "share": 0.4
+    },
+    {
+     "id": 2,
+     "share": 0.29
+    },
+    {
+     "id": 3,
+     "share": 0.014
+    },
+    {
+     "id": 4,
+     "share": 0.023
+    },
+    {
+     "id": 5,
+     "share": 0.006
+    },
+    {
+     "id": 6,
+     "share": 0.077
+    },
+    {
+     "id": 7,
+     "share": 0.19
+    }
+   ],
+   "confidence": 0.68,
+   "relation": "mixed",
+   "question": "Roughly how deep was the congee at its thickest point?"
+  },
+  "effort": "batch"
+ },
+ {
+  "key": "gtrain:s002451|g2",
+  "status": "completed",
+  "usage": {
+   "in": 3136,
+   "out": 162
+  },
+  "usd_assumed": 0.01892,
+  "answer": {
+   "shares": [
+    {
+     "id": 1,
+     "share": 0.5
+    },
+    {
+     "id": 2,
+     "share": 0.5
+    }
+   ],
+   "confidence": 0.87,
+   "relation": "on_top",
+   "question": ""
+  },
+  "effort": "batch"
+ },
+ {
+  "key": "gtrain:s002454|g5",
+  "status": "completed",
+  "usage": {
+   "in": 3159,
+   "out": 267
+  },
+  "usd_assumed": 0.021135,
+  "answer": {
+   "shares": [
+    {
+     "id": 1,
+     "share": 0.23
+    },
+    {
+     "id": 2,
+     "share": 0.29
+    },
+    {
+     "id": 3,
+     "share": 0.05
+    },
+    {
+     "id": 4,
+     "share": 0.21
+    },
+    {
+     "id": 5,
+     "share": 0.22
+    }
+   ],
+   "confidence": 0.68,
+   "relation": "mixed",
+   "question": "Were the cucumber pieces whole segments or cut in half lengthwise?"
+  },
+  "effort": "batch"
+ },
+ {
+  "key": "gtrain:s002455|g4",
+  "status": "completed",
+  "usage": {
+   "in": 3162,
+   "out": 250
+  },
+  "usd_assumed": 0.02081,
+  "answer": {
+   "shares": [
+    {
+     "id": 1,
+     "share": 0.22
+    },
+    {
+     "id": 2,
+     "share": 0.18
+    },
+    {
+     "id": 3,
+     "share": 0.31
+    },
+    {
+     "id": 4,
+     "share": 0.29
+    }
+   ],
+   "confidence": 0.67,
+   "relation": "mixed",
+   "question": "About how thick were the two pieces of toast?"
+  },
+  "effort": "batch"
+ },
+ {
+  "key": "gtrain:s002458|g2",
+  "status": "completed",
+  "usage": {
+   "in": 3126,
+   "out": 57
+  },
+  "usd_assumed": 0.01677,
+  "answer": {
+   "shares": [
+    {
+     "id": 1,
+     "share": 0.27
+    },
+    {
+     "id": 2,
+     "share": 0.73
+    }
+   ],
+   "confidence": 0.72,
+   "relation": "on_top",
+   "question": "How thick was the curry layer over the rice?"
+  },
+  "effort": "batch"
+ },
+ {
+  "key": "gtrain:s002466|g2",
+  "status": "completed",
+  "usage": {
+   "in": 3125,
+   "out": 69
+  },
+  "usd_assumed": 0.017005,
+  "answer": {
+   "shares": [
+    {
+     "id": 1,
+     "share": 0.95
+    },
+    {
+     "id": 2,
+     "share": 0.05
+    }
+   ],
+   "confidence": 0.88,
+   "relation": "beside",
+   "question": ""
+  },
+  "effort": "batch"
+ },
+ {
+  "key": "gtrain:s002480|g5",
+  "status": "completed",
+  "usage": {
+   "in": 3164,
+   "out": 168
+  },
+  "usd_assumed": 0.01918,
+  "answer": {
+   "shares": [
+    {
+     "id": 1,
+     "share": 0.44
+    },
+    {
+     "id": 2,
+     "share": 0.16
+    },
+    {
+     "id": 3,
+     "share": 0.29
+    },
+    {
+     "id": 4,
+     "share": 0.05
+    },
+    {
+     "id": 5,
+     "share": 0.06
+    }
+   ],
+   "confidence": 0.71,
+   "relation": "mixed",
+   "question": "How deep was the dal beneath the meatloaf and rib?"
+  },
+  "effort": "batch"
+ },
+ {
+  "key": "gtrain:s002480|g7",
+  "status": "completed",
+  "usage": {
+   "in": 3140,
+   "out": 69
+  },
+  "usd_assumed": 0.01708,
+  "answer": {
+   "shares": [
+    {
+     "id": 6,
+     "share": 0.5
+    },
+    {
+     "id": 7,
+     "share": 0.5
+    }
+   ],
+   "confidence": 0.9,
+   "relation": "beside",
+   "question": ""
+  },
+  "effort": "batch"
+ },
+ {
+  "key": "gtrain:s002481|g2",
+  "status": "completed",
+  "usage": {
+   "in": 3126,
+   "out": 81
+  },
+  "usd_assumed": 0.01725,
+  "answer": {
+   "shares": [
+    {
+     "id": 1,
+     "share": 0.97
+    },
+    {
+     "id": 2,
+     "share": 0.03
+    }
+   ],
+   "confidence": 0.87,
+   "relation": "on_top",
+   "question": "Was the cheese a thin layer or a thick dollop?"
+  },
+  "effort": "batch"
+ },
+ {
+  "key": "gtrain:s002492|g3",
+  "status": "completed",
+  "usage": {
+   "in": 3137,
+   "out": 292
+  },
+  "usd_assumed": 0.021525,
+  "answer": {
+   "shares": [
+    {
+     "id": 1,
+     "share": 0.55
+    },
+    {
+     "id": 2,
+     "share": 0.23
+    },
+    {
+     "id": 3,
+     "share": 0.22
+    }
+   ],
+   "confidence": 0.68,
+   "relation": "on_top",
+   "question": "How thick is the layer of eggs directly under the cucumber pieces?"
+  },
+  "effort": "batch"
+ },
+ {
+  "key": "gtrain:s002502|g5",
+  "status": "completed",
+  "usage": {
+   "in": 3157,
+   "out": 125
+  },
+  "usd_assumed": 0.018285,
+  "answer": {
+   "shares": [
+    {
+     "id": 1,
+     "share": 0.43
+    },
+    {
+     "id": 2,
+     "share": 0.29
+    },
+    {
+     "id": 3,
+     "share": 0.21
+    },
+    {
+     "id": 4,
+     "share": 0.04
+    },
+    {
+     "id": 5,
+     "share": 0.03
+    }
+   ],
+   "confidence": 0.74,
+   "relation": "mixed",
+   "question": "Was there a layer of rice underneath the beans and corn?"
+  },
+  "effort": "batch"
+ },
+ {
+  "key": "gtrain:s002507|g3",
+  "status": "completed",
+  "usage": {
+   "in": 3136,
+   "out": 65
+  },
+  "usd_assumed": 0.01698,
+  "answer": {
+   "shares": [
+    {
+     "id": 1,
+     "share": 0.34
+    },
+    {
+     "id": 2,
+     "share": 0.61
+    },
+    {
+     "id": 3,
+     "share": 0.05
+    }
+   ],
+   "confidence": 0.77,
+   "relation": "mixed",
+   "question": "Was any of the dal underneath the rice?"
+  },
+  "effort": "batch"
+ },
+ {
+  "key": "gtrain:s002509|g3",
+  "status": "completed",
+  "usage": {
+   "in": 3136,
+   "out": 98
+  },
+  "usd_assumed": 0.01764,
+  "answer": {
+   "shares": [
+    {
+     "id": 1,
+     "share": 0.56
+    },
+    {
+     "id": 2,
+     "share": 0.36
+    },
+    {
+     "id": 3,
+     "share": 0.08
+    }
+   ],
+   "confidence": 0.68,
+   "relation": "mixed",
+   "question": "Were there more beans underneath the rice, or were they mostly beside it?"
+  },
+  "effort": "batch"
+ },
+ {
+  "key": "gtrain:s002516|g3",
+  "status": "completed",
+  "usage": {
+   "in": 3139,
+   "out": 141
+  },
+  "usd_assumed": 0.018515,
+  "answer": {
+   "shares": [
+    {
+     "id": 1,
+     "share": 0.33
+    },
+    {
+     "id": 2,
+     "share": 0.55
+    },
+    {
+     "id": 3,
+     "share": 0.12
+    }
+   ],
+   "confidence": 0.68,
+   "relation": "mixed",
+   "question": "How far does the eggplant extend under the spinach?"
+  },
+  "effort": "batch"
+ },
+ {
+  "key": "gtrain:s002527|g3",
+  "status": "completed",
+  "usage": {
+   "in": 3148,
+   "out": 83
+  },
+  "usd_assumed": 0.0174,
+  "answer": {
+   "shares": [
+    {
+     "id": 1,
+     "share": 0.06
+    },
+    {
+     "id": 2,
+     "share": 0.47
+    },
+    {
+     "id": 3,
+     "share": 0.47
+    }
+   ],
+   "confidence": 0.78,
+   "relation": "mixed",
+   "question": ""
+  },
+  "effort": "batch"
+ },
+ {
+  "key": "gtrain:s002533|g5",
+  "status": "completed",
+  "usage": {
+   "in": 3161,
+   "out": 243
+  },
+  "usd_assumed": 0.020665,
+  "answer": {
+   "shares": [
+    {
+     "id": 1,
+     "share": 0.13
+    },
+    {
+     "id": 2,
+     "share": 0.21
+    },
+    {
+     "id": 3,
+     "share": 0.01
+    },
+    {
+     "id": 4,
+     "share": 0.01
+    },
+    {
+     "id": 5,
+     "share": 0.64
+    }
+   ],
+   "confidence": 0.72,
+   "relation": "mixed",
+   "question": "How much couscous is hidden under the chicken?"
+  },
+  "effort": "batch"
+ },
+ {
+  "key": "gtrain:s002537|g2",
+  "status": "completed",
+  "usage": {
+   "in": 3126,
+   "out": 77
+  },
+  "usd_assumed": 0.01717,
+  "answer": {
+   "shares": [
+    {
+     "id": 1,
+     "share": 0.1
+    },
+    {
+     "id": 2,
+     "share": 0.9
+    }
+   ],
+   "confidence": 0.75,
+   "relation": "on_top",
+   "question": "Was there any curry underneath the rice?"
+  },
+  "effort": "batch"
+ },
+ {
+  "key": "gtrain:s002545|g5",
+  "status": "completed",
+  "usage": {
+   "in": 3183,
+   "out": 253
+  },
+  "usd_assumed": 0.020975,
+  "answer": {
+   "shares": [
+    {
+     "id": 1,
+     "share": 0.1
+    },
+    {
+     "id": 2,
+     "share": 0.11
+    },
+    {
+     "id": 3,
+     "share": 0.12
+    },
+    {
+     "id": 4,
+     "share": 0.35
+    },
+    {
+     "id": 5,
+     "share": 0.32
+    }
+   ],
+   "confidence": 0.63,
+   "relation": "mixed",
+   "question": "How much of the chicken wing is hidden behind or beneath the toast?"
+  },
+  "effort": "batch"
+ },
+ {
+  "key": "gtrain:s002548|g2",
+  "status": "completed",
+  "usage": {
+   "in": 3125,
+   "out": 78
+  },
+  "usd_assumed": 0.017185,
+  "answer": {
+   "shares": [
+    {
+     "id": 1,
+     "share": 0.94
+    },
+    {
+     "id": 2,
+     "share": 0.06
+    }
+   ],
+   "confidence": 0.8,
+   "relation": "on_top",
+   "question": "About how many teaspoons of pesto were added?"
+  },
+  "effort": "batch"
+ },
+ {
+  "key": "gtrain:s002549|g4",
+  "status": "completed",
+  "usage": {
+   "in": 3160,
+   "out": 252
+  },
+  "usd_assumed": 0.02084,
+  "answer": {
+   "shares": [
+    {
+     "id": 1,
+     "share": 0.25
+    },
+    {
+     "id": 2,
+     "share": 0.06
+    },
+    {
+     "id": 3,
+     "share": 0.36
+    },
+    {
+     "id": 4,
+     "share": 0.33
+    }
+   ],
+   "confidence": 0.65,
+   "relation": "mixed",
+   "question": "Were the two pieces of toast about the same thickness?"
+  },
+  "effort": "batch"
+ },
+ {
+  "key": "gtrain:s002552|g2",
+  "status": "completed",
+  "usage": {
+   "in": 3126,
+   "out": 81
+  },
+  "usd_assumed": 0.01725,
+  "answer": {
+   "shares": [
+    {
+     "id": 1,
+     "share": 0.25
+    },
+    {
+     "id": 2,
+     "share": 0.75
+    }
+   ],
+   "confidence": 0.76,
+   "relation": "on_top",
+   "question": "Is there a layer of rice under the entire curry topping?"
+  },
+  "effort": "batch"
+ },
+ {
+  "key": "gtrain:s002554|g4",
+  "status": "completed",
+  "usage": {
+   "in": 3145,
+   "out": 169
+  },
+  "usd_assumed": 0.019105,
+  "answer": {
+   "shares": [
+    {
+     "id": 1,
+     "share": 0.3
+    },
+    {
+     "id": 2,
+     "share": 0.44
+    },
+    {
+     "id": 3,
+     "share": 0.19
+    },
+    {
+     "id": 4,
+     "share": 0.07
+    }
+   ],
+   "confidence": 0.66,
+   "relation": "mixed",
+   "question": "How far does the dal extend underneath the ramen?"
+  },
+  "effort": "batch"
+ },
+ {
+  "key": "gtrain:s002562|g3",
+  "status": "completed",
+  "usage": {
+   "in": 3136,
+   "out": 83
+  },
+  "usd_assumed": 0.01734,
+  "answer": {
+   "shares": [
+    {
+     "id": 1,
+     "share": 0.57
+    },
+    {
+     "id": 2,
+     "share": 0.38
+    },
+    {
+     "id": 3,
+     "share": 0.05
+    }
+   ],
+   "confidence": 0.77,
+   "relation": "mixed",
+   "question": ""
+  },
+  "effort": "batch"
+ },
+ {
+  "key": "gtrain:s002564|g3",
+  "status": "completed",
+  "usage": {
+   "in": 3136,
+   "out": 91
+  },
+  "usd_assumed": 0.0175,
+  "answer": {
+   "shares": [
+    {
+     "id": 1,
+     "share": 0.53
+    },
+    {
+     "id": 2,
+     "share": 0.41
+    },
+    {
+     "id": 3,
+     "share": 0.06
+    }
+   ],
+   "confidence": 0.76,
+   "relation": "mixed",
+   "question": "Does the rice extend underneath the dal?"
+  },
+  "effort": "batch"
+ },
+ {
+  "key": "gtrain:s002571|g2",
+  "status": "completed",
+  "usage": {
+   "in": 3136,
+   "out": 69
+  },
+  "usd_assumed": 0.01706,
+  "answer": {
+   "shares": [
+    {
+     "id": 1,
+     "share": 0.5
+    },
+    {
+     "id": 2,
+     "share": 0.5
+    }
+   ],
+   "confidence": 0.9,
+   "relation": "on_top",
+   "question": ""
+  },
+  "effort": "batch"
+ },
+ {
+  "key": "gtrain:s002575|g5",
+  "status": "completed",
+  "usage": {
+   "in": 3169,
+   "out": 240
+  },
+  "usd_assumed": 0.020645,
+  "answer": {
+   "shares": [
+    {
+     "id": 1,
+     "share": 0.23
+    },
+    {
+     "id": 2,
+     "share": 0.17
+    },
+    {
+     "id": 3,
+     "share": 0.04
+    },
+    {
+     "id": 4,
+     "share": 0.28
+    },
+    {
+     "id": 5,
+     "share": 0.28
+    }
+   ],
+   "confidence": 0.65,
+   "relation": "mixed",
+   "question": "How thick was the layer of refried beans under the toast?"
+  },
+  "effort": "batch"
+ },
+ {
+  "key": "gtrain:s002577|g4",
+  "status": "completed",
+  "usage": {
+   "in": 3158,
+   "out": 111
+  },
+  "usd_assumed": 0.01801,
+  "answer": {
+   "shares": [
+    {
+     "id": 1,
+     "share": 0.08
+    },
+    {
+     "id": 2,
+     "share": 0.06
+    },
+    {
+     "id": 3,
+     "share": 0.42
+    },
+    {
+     "id": 4,
+     "share": 0.44
+    }
+   ],
+   "confidence": 0.73,
+   "relation": "mixed",
+   "question": "Were the two pieces of toast roughly the same size and thickness?"
+  },
+  "effort": "batch"
+ },
+ {
+  "key": "gtrain:s002578|g8",
+  "status": "completed",
+  "usage": {
+   "in": 3198,
+   "out": 251
+  },
+  "usd_assumed": 0.02101,
+  "answer": {
+   "shares": [
+    {
+     "id": 1,
+     "share": 0.52
+    },
+    {
+     "id": 3,
+     "share": 0.105
+    },
+    {
+     "id": 4,
+     "share": 0.15
+    },
+    {
+     "id": 5,
+     "share": 0.07
+    },
+    {
+     "id": 7,
+     "share": 0.075
+    },
+    {
+     "id": 8,
+     "share": 0.08
+    }
+   ],
+   "confidence": 0.65,
+   "relation": "mixed",
+   "question": "How deep was the stew at the center of the plate?"
+  },
+  "effort": "batch"
+ },
+ {
+  "key": "gtrain:s002582|g4",
+  "status": "completed",
+  "usage": {
+   "in": 3149,
+   "out": 206
+  },
+  "usd_assumed": 0.019865,
+  "answer": {
+   "shares": [
+    {
+     "id": 1,
+     "share": 0.72
+    },
+    {
+     "id": 2,
+     "share": 0.01
+    },
+    {
+     "id": 3,
+     "share": 0.15
+    },
+    {
+     "id": 4,
+     "share": 0.12
+    }
+   ],
+   "confidence": 0.77,
+   "relation": "mixed",
+   "question": ""
+  },
+  "effort": "batch"
+ },
+ {
+  "key": "gtrain:s002585|g3",
+  "status": "completed",
+  "usage": {
+   "in": 3137,
+   "out": 133
+  },
+  "usd_assumed": 0.018345,
+  "answer": {
+   "shares": [
+    {
+     "id": 1,
+     "share": 0.28
+    },
+    {
+     "id": 2,
+     "share": 0.6
+    },
+    {
+     "id": 3,
+     "share": 0.12
+    }
+   ],
+   "confidence": 0.76,
+   "relation": "mixed",
+   "question": ""
+  },
+  "effort": "batch"
+ },
+ {
+  "key": "gtrain:s002591|g5",
+  "status": "completed",
+  "usage": {
+   "in": 3164,
+   "out": 234
+  },
+  "usd_assumed": 0.0205,
+  "answer": {
+   "shares": [
+    {
+     "id": 1,
+     "share": 0.56
+    },
+    {
+     "id": 2,
+     "share": 0.02
+    },
+    {
+     "id": 3,
+     "share": 0.24
+    },
+    {
+     "id": 4,
+     "share": 0.02
+    },
+    {
+     "id": 5,
+     "share": 0.16
+    }
+   ],
+   "confidence": 0.72,
+   "relation": "mixed",
+   "question": "About how deep was the mound of beans at its thickest point?"
+  },
+  "effort": "batch"
+ },
+ {
+  "key": "gtrain:s002594|g6",
+  "status": "completed",
+  "usage": {
+   "in": 3217,
+   "out": 268
+  },
+  "usd_assumed": 0.021445,
+  "answer": {
+   "shares": [
+    {
+     "id": 1,
+     "share": 0.37
+    },
+    {
+     "id": 2,
+     "share": 0.045
+    },
+    {
+     "id": 3,
+     "share": 0.255
+    },
+    {
+     "id": 4,
+     "share": 0.085
+    },
+    {
+     "id": 5,
+     "share": 0.085
+    },
+    {
+     "id": 6,
+     "share": 0.08
+    },
+    {
+     "id": 7,
+     "share": 0.08
+    }
+   ],
+   "confidence": 0.62,
+   "relation": "mixed",
+   "question": "How deep was the couscous beneath the toppings?"
+  },
+  "effort": "batch"
+ },
+ {
+  "key": "gtrain:s002599|g3",
+  "status": "completed",
+  "usage": {
+   "in": 3135,
+   "out": 99
+  },
+  "usd_assumed": 0.017655,
+  "answer": {
+   "shares": [
+    {
+     "id": 1,
+     "share": 0.63
+    },
+    {
+     "id": 2,
+     "share": 0.34
+    },
+    {
+     "id": 3,
+     "share": 0.03
+    }
+   ],
+   "confidence": 0.75,
+   "relation": "mixed",
+   "question": "Does the corn extend under the mashed potato, or is it mostly beside it?"
+  },
+  "effort": "batch"
+ },
+ {
+  "key": "gval:s002049|g5",
+  "status": "completed",
+  "usage": {
+   "in": 3203,
+   "out": 351
+  },
+  "usd_assumed": 0.023035,
+  "answer": {
+   "shares": [
+    {
+     "id": 1,
+     "share": 0.59
+    },
+    {
+     "id": 2,
+     "share": 0.015
+    },
+    {
+     "id": 3,
+     "share": 0.085
+    },
+    {
+     "id": 4,
+     "share": 0.07
+    },
+    {
+     "id": 5,
+     "share": 0.1
+    },
+    {
+     "id": 6,
+     "share": 0.07
+    },
+    {
+     "id": 7,
+     "share": 0.07
+    }
+   ],
+   "confidence": 0.71,
+   "relation": "mixed",
+   "question": "About how deep was the lentil stew at the center?"
+  },
+  "effort": "batch"
+ },
+ {
+  "key": "gval:s002101|g6",
+  "status": "completed",
+  "usage": {
+   "in": 3170,
+   "out": 344
+  },
+  "usd_assumed": 0.02273,
+  "answer": {
+   "shares": [
+    {
+     "id": 1,
+     "share": 0.38
+    },
+    {
+     "id": 2,
+     "share": 0.15
+    },
+    {
+     "id": 3,
+     "share": 0.01
+    },
+    {
+     "id": 4,
+     "share": 0.01
+    },
+    {
+     "id": 5,
+     "share": 0.41
+    },
+    {
+     "id": 6,
+     "share": 0.04
+    }
+   ],
+   "confidence": 0.66,
+   "relation": "mixed",
+   "question": "About how deep was the yogurt at the center of the plate?"
+  },
+  "effort": "batch"
+ },
+ {
+  "key": "gval:s002132|g2",
+  "status": "completed",
+  "usage": {
+   "in": 3126,
+   "out": 118
+  },
+  "usd_assumed": 0.01799,
+  "answer": {
+   "shares": [
+    {
+     "id": 1,
+     "share": 0.4
+    },
+    {
+     "id": 2,
+     "share": 0.6
+    }
+   ],
+   "confidence": 0.78,
+   "relation": "beside",
+   "question": ""
+  },
+  "effort": "batch"
+ },
+ {
+  "key": "gval:s002441|g2",
+  "status": "completed",
+  "usage": {
+   "in": 3126,
+   "out": 85
+  },
+  "usd_assumed": 0.01733,
+  "answer": {
+   "shares": [
+    {
+     "id": 1,
+     "share": 0.97
+    },
+    {
+     "id": 2,
+     "share": 0.03
+    }
+   ],
+   "confidence": 0.89,
+   "relation": "on_top",
+   "question": "Were there any greens mixed into the rice, or just the leaves on top?"
+  },
+  "effort": "batch"
+ },
+ {
+  "key": "gval:s002445|g4",
+  "status": "completed",
+  "usage": {
+   "in": 3150,
+   "out": 242
+  },
+  "usd_assumed": 0.02059,
+  "answer": {
+   "shares": [
+    {
+     "id": 1,
+     "share": 0.3
+    },
+    {
+     "id": 2,
+     "share": 0.19
+    },
+    {
+     "id": 3,
+     "share": 0.02
+    },
+    {
+     "id": 4,
+     "share": 0.49
+    }
+   ],
+   "confidence": 0.66,
+   "relation": "mixed",
+   "question": "Was there more rice or more couscous under the sandwich?"
+  },
+  "effort": "batch"
+ },
+ {
+  "key": "v3train:s000003|g3",
+  "status": "completed",
+  "usage": {
+   "in": 3137,
+   "out": 130
+  },
+  "usd_assumed": 0.018285,
+  "answer": {
+   "shares": [
+    {
+     "id": 1,
+     "share": 0.56
+    },
+    {
+     "id": 2,
+     "share": 0.02
+    },
+    {
+     "id": 3,
+     "share": 0.42
+    }
+   ],
+   "confidence": 0.73,
+   "relation": "mixed",
+   "question": ""
+  },
+  "effort": "batch"
+ },
+ {
+  "key": "v3train:s000006|g6",
+  "status": "completed",
+  "usage": {
+   "in": 3181,
+   "out": 341
+  },
+  "usd_assumed": 0.022725,
+  "answer": {
+   "shares": [
+    {
+     "id": 1,
+     "share": 0.1
+    },
+    {
+     "id": 2,
+     "share": 0.16
+    },
+    {
+     "id": 3,
+     "share": 0.03
+    },
+    {
+     "id": 4,
+     "share": 0.03
+    },
+    {
+     "id": 5,
+     "share": 0.34
+    },
+    {
+     "id": 6,
+     "share": 0.34
+    }
+   ],
+   "confidence": 0.65,
+   "relation": "mixed",
+   "question": "How many tablespoons of couscous were served?"
+  },
+  "effort": "batch"
+ },
+ {
+  "key": "v3train:s000013|g2",
+  "status": "completed",
+  "usage": {
+   "in": 3136,
+   "out": 69
+  },
+  "usd_assumed": 0.01706,
+  "answer": {
+   "shares": [
+    {
+     "id": 1,
+     "share": 0.5
+    },
+    {
+     "id": 2,
+     "share": 0.5
+    }
+   ],
+   "confidence": 0.92,
+   "relation": "beside",
+   "question": ""
+  },
+  "effort": "batch"
+ },
+ {
+  "key": "v3train:s000015|g3",
+  "status": "completed",
+  "usage": {
+   "in": 3135,
+   "out": 97
+  },
+  "usd_assumed": 0.017615,
+  "answer": {
+   "shares": [
+    {
+     "id": 1,
+     "share": 0.85
+    },
+    {
+     "id": 2,
+     "share": 0.1
+    },
+    {
+     "id": 3,
+     "share": 0.05
+    }
+   ],
+   "confidence": 0.74,
+   "relation": "on_top",
+   "question": "How big is the steak piece when lifted out of the ramen?"
+  },
+  "effort": "batch"
+ },
+ {
+  "key": "v3train:s000016|g6",
+  "status": "completed",
+  "usage": {
+   "in": 3178,
+   "out": 327
+  },
+  "usd_assumed": 0.02243,
+  "answer": {
+   "shares": [
+    {
+     "id": 1,
+     "share": 0.1
+    },
+    {
+     "id": 2,
+     "share": 0.105
+    },
+    {
+     "id": 3,
+     "share": 0.215
+    },
+    {
+     "id": 4,
+     "share": 0.02
+    },
+    {
+     "id": 5,
+     "share": 0.28
+    },
+    {
+     "id": 6,
+     "share": 0.15
+    },
+    {
+     "id": 7,
+     "share": 0.13
+    }
+   ],
+   "confidence": 0.65,
+   "relation": "mixed",
+   "question": "How thick was the layer of egg whites under the meatloaf?"
+  },
+  "effort": "batch"
+ },
+ {
+  "key": "v3train:s000019|g3",
+  "status": "completed",
+  "usage": {
+   "in": 3136,
+   "out": 138
+  },
+  "usd_assumed": 0.01844,
+  "answer": {
+   "shares": [
+    {
+     "id": 1,
+     "share": 0.42
+    },
+    {
+     "id": 2,
+     "share": 0.33
+    },
+    {
+     "id": 3,
+     "share": 0.25
+    }
+   ],
+   "confidence": 0.68,
+   "relation": "mixed",
+   "question": "Does the brown rice extend underneath both the beans and the corn?"
+  },
+  "effort": "batch"
+ },
+ {
+  "key": "v3train:s000024|g3",
+  "status": "completed",
+  "usage": {
+   "in": 3137,
+   "out": 223
+  },
+  "usd_assumed": 0.020145,
+  "answer": {
+   "shares": [
+    {
+     "id": 1,
+     "share": 0.59
+    },
+    {
+     "id": 2,
+     "share": 0.19
+    },
+    {
+     "id": 3,
+     "share": 0.22
+    }
+   ],
+   "confidence": 0.66,
+   "relation": "mixed",
+   "question": "How thick is the egg-white layer under the cucumber?"
+  },
+  "effort": "batch"
+ },
+ {
+  "key": "v3train:s000030|g2",
+  "status": "completed",
+  "usage": {
+   "in": 3125,
+   "out": 69
+  },
+  "usd_assumed": 0.017005,
+  "answer": {
+   "shares": [
+    {
+     "id": 1,
+     "share": 0.97
+    },
+    {
+     "id": 2,
+     "share": 0.03
+    }
+   ],
+   "confidence": 0.88,
+   "relation": "on_top",
+   "question": ""
+  },
+  "effort": "batch"
+ },
+ {
+  "key": "v3train:s000033|g4",
+  "status": "completed",
+  "usage": {
+   "in": 3146,
+   "out": 173
+  },
+  "usd_assumed": 0.01919,
+  "answer": {
+   "shares": [
+    {
+     "id": 1,
+     "share": 0.07
+    },
+    {
+     "id": 3,
+     "share": 0.46
+    },
+    {
+     "id": 4,
+     "share": 0.47
+    }
+   ],
+   "confidence": 0.74,
+   "relation": "mixed",
+   "question": "Were the two pieces of toast about the same size and thickness?"
+  },
+  "effort": "batch"
+ },
+ {
+  "key": "v3train:s000041|g2",
+  "status": "completed",
+  "usage": {
+   "in": 3136,
+   "out": 69
+  },
+  "usd_assumed": 0.01706,
+  "answer": {
+   "shares": [
+    {
+     "id": 1,
+     "share": 0.51
+    },
+    {
+     "id": 2,
+     "share": 0.49
+    }
+   ],
+   "confidence": 0.85,
+   "relation": "on_top",
+   "question": ""
+  },
+  "effort": "batch"
+ },
+ {
+  "key": "v3train:s000044|g4",
+  "status": "completed",
+  "usage": {
+   "in": 3176,
+   "out": 182
+  },
+  "usd_assumed": 0.01952,
+  "answer": {
+   "shares": [
+    {
+     "id": 1,
+     "share": 0.16
+    },
+    {
+     "id": 2,
+     "share": 0.34
+    },
+    {
+     "id": 3,
+     "share": 0.22
+    },
+    {
+     "id": 4,
+     "share": 0.14
+    },
+    {
+     "id": 5,
+     "share": 0.14
+    }
+   ],
+   "confidence": 0.72,
+   "relation": "mixed",
+   "question": ""
+  },
+  "effort": "batch"
+ },
+ {
+  "key": "v3train:s000052|g3",
+  "status": "completed",
+  "usage": {
+   "in": 3147,
+   "out": 158
+  },
+  "usd_assumed": 0.018895,
+  "answer": {
+   "shares": [
+    {
+     "id": 1,
+     "share": 0.76
+    },
+    {
+     "id": 2,
+     "share": 0.12
+    },
+    {
+     "id": 3,
+     "share": 0.12
+    }
+   ],
+   "confidence": 0.74,
+   "relation": "on_top",
+   "question": "About how deep was the layer of scrambled eggs?"
+  },
+  "effort": "batch"
+ },
+ {
+  "key": "v3train:s000065|g2",
+  "status": "completed",
+  "usage": {
+   "in": 3125,
+   "out": 76
+  },
+  "usd_assumed": 0.017145,
+  "answer": {
+   "shares": [
+    {
+     "id": 1,
+     "share": 0.98
+    },
+    {
+     "id": 2,
+     "share": 0.02
+    }
+   ],
+   "confidence": 0.87,
+   "relation": "on_top",
+   "question": "About how much gravy was added?"
+  },
+  "effort": "batch"
+ },
+ {
+  "key": "v3train:s000069|g2",
+  "status": "completed",
+  "usage": {
+   "in": 3136,
+   "out": 251
+  },
+  "usd_assumed": 0.0207,
+  "answer": {
+   "shares": [
+    {
+     "id": 1,
+     "share": 0.51
+    },
+    {
+     "id": 2,
+     "share": 0.49
+    }
+   ],
+   "confidence": 0.82,
+   "relation": "beside",
+   "question": ""
+  },
+  "effort": "batch"
+ },
+ {
+  "key": "v3train:s000078|g2",
+  "status": "completed",
+  "usage": {
+   "in": 3136,
+   "out": 143
+  },
+  "usd_assumed": 0.01854,
+  "answer": {
+   "shares": [
+    {
+     "id": 1,
+     "share": 0.5
+    },
+    {
+     "id": 2,
+     "share": 0.5
+    }
+   ],
+   "confidence": 0.87,
+   "relation": "beside",
+   "question": "Were these two halves of the same slice?"
+  },
+  "effort": "batch"
+ },
+ {
+  "key": "v3train:s000080|g2",
+  "status": "completed",
+  "usage": {
+   "in": 3126,
+   "out": 48
+  },
+  "usd_assumed": 0.01659,
+  "answer": {
+   "shares": [
+    {
+     "id": 1,
+     "share": 0.95
+    },
+    {
+     "id": 2,
+     "share": 0.05
+    }
+   ],
+   "confidence": 0.88,
+   "relation": "on_top",
+   "question": ""
+  },
+  "effort": "batch"
+ },
+ {
+  "key": "v3train:s000081|g8",
+  "status": "completed",
+  "usage": {
+   "in": 3213,
+   "out": 316
+  },
+  "usd_assumed": 0.022385,
+  "answer": {
+   "shares": [
+    {
+     "id": 1,
+     "share": 0.38
+    },
+    {
+     "id": 2,
+     "share": 0.045
+    },
+    {
+     "id": 3,
+     "share": 0.012
+    },
+    {
+     "id": 4,
+     "share": 0.38
+    },
+    {
+     "id": 5,
+     "share": 0.055
+    },
+    {
+     "id": 6,
+     "share": 0.055
+    },
+    {
+     "id": 7,
+     "share": 0.036
+    },
+    {
+     "id": 8,
+     "share": 0.037
+    }
+   ],
+   "confidence": 0.58,
+   "relation": "mixed",
+   "question": "About how many milliliters of pumpkin soup were poured onto the plate?"
+  },
+  "effort": "batch"
+ },
+ {
+  "key": "v3train:s000089|g4",
+  "status": "completed",
+  "usage": {
+   "in": 3175,
+   "out": 249
+  },
+  "usd_assumed": 0.020855,
+  "answer": {
+   "shares": [
+    {
+     "id": 1,
+     "share": 0.16
+    },
+    {
+     "id": 2,
+     "share": 0.15
+    },
+    {
+     "id": 3,
+     "share": 0.14
+    },
+    {
+     "id": 4,
+     "share": 0.28
+    },
+    {
+     "id": 5,
+     "share": 0.27
+    }
+   ],
+   "confidence": 0.65,
+   "relation": "mixed",
+   "question": "How much of the chicken wing is hidden under the sushi?"
+  },
+  "effort": "batch"
+ },
+ {
+  "key": "v3train:s000090|g3",
+  "status": "completed",
+  "usage": {
+   "in": 3146,
+   "out": 159
+  },
+  "usd_assumed": 0.01891,
+  "answer": {
+   "shares": [
+    {
+     "id": 1,
+     "share": 0.78
+    },
+    {
+     "id": 2,
+     "share": 0.11
+    },
+    {
+     "id": 3,
+     "share": 0.11
+    }
+   ],
+   "confidence": 0.73,
+   "relation": "on_top",
+   "question": "About how many cups of oatmeal were in the bowl?"
+  },
+  "effort": "batch"
+ },
+ {
+  "key": "v3train:s000094|g4",
+  "status": "completed",
+  "usage": {
+   "in": 3172,
+   "out": 217
+  },
+  "usd_assumed": 0.0202,
+  "answer": {
+   "shares": [
+    {
+     "id": 1,
+     "share": 0.14
+    },
+    {
+     "id": 2,
+     "share": 0.16
+    },
+    {
+     "id": 3,
+     "share": 0.34
+    },
+    {
+     "id": 4,
+     "share": 0.36
+    }
+   ],
+   "confidence": 0.76,
+   "relation": "mixed",
+   "question": ""
+  },
+  "effort": "batch"
+ },
+ {
+  "key": "v3train:s000098|g2",
+  "status": "completed",
+  "usage": {
+   "in": 3136,
+   "out": 69
+  },
+  "usd_assumed": 0.01706,
+  "answer": {
+   "shares": [
+    {
+     "id": 1,
+     "share": 0.5
+    },
+    {
+     "id": 2,
+     "share": 0.5
+    }
+   ],
+   "confidence": 0.87,
+   "relation": "beside",
+   "question": ""
+  },
+  "effort": "batch"
+ },
+ {
+  "key": "v3train:s000143|g6",
+  "status": "completed",
+  "usage": {
+   "in": 3231,
+   "out": 350
+  },
+  "usd_assumed": 0.023155,
+  "answer": {
+   "shares": [
+    {
+     "id": 1,
+     "share": 0.05
+    },
+    {
+     "id": 2,
+     "share": 0.03
+    },
+    {
+     "id": 3,
+     "share": 0.08
+    },
+    {
+     "id": 4,
+     "share": 0.06
+    },
+    {
+     "id": 5,
+     "share": 0.12
+    },
+    {
+     "id": 6,
+     "share": 0.15
+    },
+    {
+     "id": 7,
+     "share": 0.28
+    },
+    {
+     "id": 8,
+     "share": 0.23
+    }
+   ],
+   "confidence": 0.61,
+   "relation": "mixed",
+   "question": "Were the two pieces of toast about the same thickness?"
+  },
+  "effort": "batch"
+ },
+ {
+  "key": "v3train:s000146|g2",
+  "status": "completed",
+  "usage": {
+   "in": 3136,
+   "out": 128
+  },
+  "usd_assumed": 0.01824,
+  "answer": {
+   "shares": [
+    {
+     "id": 1,
+     "share": 0.48
+    },
+    {
+     "id": 2,
+     "share": 0.52
+    }
+   ],
+   "confidence": 0.84,
+   "relation": "beside",
+   "question": ""
+  },
+  "effort": "batch"
+ },
+ {
+  "key": "v3train:s000153|g4",
+  "status": "completed",
+  "usage": {
+   "in": 3161,
+   "out": 179
+  },
+  "usd_assumed": 0.019385,
+  "answer": {
+   "shares": [
+    {
+     "id": 1,
+     "share": 0.08
+    },
+    {
+     "id": 2,
+     "share": 0.12
+    },
+    {
+     "id": 3,
+     "share": 0.4
+    },
+    {
+     "id": 4,
+     "share": 0.4
+    }
+   ],
+   "confidence": 0.65,
+   "relation": "mixed",
+   "question": "How much of the wing and rib is hidden under the toast?"
+  },
+  "effort": "batch"
+ },
+ {
+  "key": "v3train:s000178|g2",
+  "status": "completed",
+  "usage": {
+   "in": 3125,
+   "out": 48
+  },
+  "usd_assumed": 0.016585,
+  "answer": {
+   "shares": [
+    {
+     "id": 1,
+     "share": 0.97
+    },
+    {
+     "id": 2,
+     "share": 0.03
+    }
+   ],
+   "confidence": 0.88,
+   "relation": "beside",
+   "question": ""
+  },
+  "effort": "batch"
+ },
+ {
+  "key": "v3train:s000188|g6",
+  "status": "completed",
+  "usage": {
+   "in": 3174,
+   "out": 209
+  },
+  "usd_assumed": 0.02005,
+  "answer": {
+   "shares": [
+    {
+     "id": 1,
+     "share": 0.69
+    },
+    {
+     "id": 2,
+     "share": 0.02
+    },
+    {
+     "id": 3,
+     "share": 0.04
+    },
+    {
+     "id": 4,
+     "share": 0.06
+    },
+    {
+     "id": 5,
+     "share": 0.1
+    },
+    {
+     "id": 6,
+     "share": 0.09
+    }
+   ],
+   "confidence": 0.62,
+   "relation": "mixed",
+   "question": "About how much pumpkin soup was ladled into the bowl?"
+  },
+  "effort": "batch"
+ },
+ {
+  "key": "v3train:s000190|g2",
+  "status": "completed",
+  "usage": {
+   "in": 3136,
+   "out": 143
+  },
+  "usd_assumed": 0.01854,
+  "answer": {
+   "shares": [
+    {
+     "id": 1,
+     "share": 0.53
+    },
+    {
+     "id": 2,
+     "share": 0.47
+    }
+   ],
+   "confidence": 0.74,
+   "relation": "on_top",
+   "question": "Were the two pieces cut from the same slice of toast?"
+  },
+  "effort": "batch"
+ },
+ {
+  "key": "v3train:s000191|g4",
+  "status": "completed",
+  "usage": {
+   "in": 3168,
+   "out": 245
+  },
+  "usd_assumed": 0.02074,
+  "answer": {
+   "shares": [
+    {
+     "id": 1,
+     "share": 0.45
+    },
+    {
+     "id": 2,
+     "share": 0.24
+    },
+    {
+     "id": 3,
+     "share": 0.1
+    },
+    {
+     "id": 4,
+     "share": 0.05
+    },
+    {
+     "id": 5,
+     "share": 0.16
+    }
+   ],
+   "confidence": 0.72,
+   "relation": "mixed",
+   "question": "How deep is the mac and cheese under the granola bar?"
+  },
+  "effort": "batch"
+ },
+ {
+  "key": "v3train:s000193|g5",
+  "status": "completed",
+  "usage": {
+   "in": 3182,
+   "out": 307
+  },
+  "usd_assumed": 0.02205,
+  "answer": {
+   "shares": [
+    {
+     "id": 1,
+     "share": 0.7
+    },
+    {
+     "id": 2,
+     "share": 0.025
+    },
+    {
+     "id": 4,
+     "share": 0.09
+    },
+    {
+     "id": 5,
+     "share": 0.085
+    },
+    {
+     "id": 6,
+     "share": 0.05
+    },
+    {
+     "id": 7,
+     "share": 0.05
+    }
+   ],
+   "confidence": 0.72,
+   "relation": "mixed",
+   "question": "About how tall was the pasta mound at its center?"
+  },
+  "effort": "batch"
+ },
+ {
+  "key": "v3train:s000194|g3",
+  "status": "completed",
+  "usage": {
+   "in": 3137,
+   "out": 294
+  },
+  "usd_assumed": 0.021565,
+  "answer": {
+   "shares": [
+    {
+     "id": 1,
+     "share": 0.81
+    },
+    {
+     "id": 2,
+     "share": 0.095
+    },
+    {
+     "id": 3,
+     "share": 0.095
+    }
+   ],
+   "confidence": 0.76,
+   "relation": "on_top",
+   "question": ""
+  },
+  "effort": "batch"
+ },
+ {
+  "key": "v3train:s000211|g8",
+  "status": "completed",
+  "usage": {
+   "in": 3225,
+   "out": 361
+  },
+  "usd_assumed": 0.023345,
+  "answer": {
+   "shares": [
+    {
+     "id": 1,
+     "share": 0.426
+    },
+    {
+     "id": 2,
+     "share": 0.016
+    },
+    {
+     "id": 3,
+     "share": 0.107
+    },
+    {
+     "id": 4,
+     "share": 0.101
+    },
+    {
+     "id": 5,
+     "share": 0.079
+    },
+    {
+     "id": 6,
+     "share": 0.09
+    },
+    {
+     "id": 7,
+     "share": 0.093
+    },
+    {
+     "id": 8,
+     "share": 0.088
+    }
+   ],
+   "confidence": 0.62,
+   "relation": "mixed",
+   "question": "About how thick is the polenta layer?"
+  },
+  "effort": "batch"
+ },
+ {
+  "key": "v3train:s000218|g3",
+  "status": "completed",
+  "usage": {
+   "in": 3147,
+   "out": 207
+  },
+  "usd_assumed": 0.019875,
+  "answer": {
+   "shares": [
+    {
+     "id": 1,
+     "share": 0.72
+    },
+    {
+     "id": 2,
+     "share": 0.14
+    },
+    {
+     "id": 3,
+     "share": 0.14
+    }
+   ],
+   "confidence": 0.72,
+   "relation": "on_top",
+   "question": "How deep was the congee in the bowl?"
+  },
+  "effort": "batch"
+ },
+ {
+  "key": "v3train:s000222|g4",
+  "status": "completed",
+  "usage": {
+   "in": 3161,
+   "out": 186
+  },
+  "usd_assumed": 0.019525,
+  "answer": {
+   "shares": [
+    {
+     "id": 1,
+     "share": 0.34
+    },
+    {
+     "id": 2,
+     "share": 0.17
+    },
+    {
+     "id": 3,
+     "share": 0.29
+    },
+    {
+     "id": 4,
+     "share": 0.2
+    }
+   ],
+   "confidence": 0.68,
+   "relation": "mixed",
+   "question": "Were the two pieces of toast about the same thickness?"
+  },
+  "effort": "batch"
+ },
+ {
+  "key": "v3train:s000224|g4",
+  "status": "completed",
+  "usage": {
+   "in": 3149,
+   "out": 145
+  },
+  "usd_assumed": 0.018645,
+  "answer": {
+   "shares": [
+    {
+     "id": 1,
+     "share": 0.24
+    },
+    {
+     "id": 2,
+     "share": 0.19
+    },
+    {
+     "id": 3,
+     "share": 0.03
+    },
+    {
+     "id": 4,
+     "share": 0.54
+    }
+   ],
+   "confidence": 0.72,
+   "relation": "mixed",
+   "question": ""
+  },
+  "effort": "batch"
+ },
+ {
+  "key": "v3train:s000235|g3",
+  "status": "completed",
+  "usage": {
+   "in": 3136,
+   "out": 222
+  },
+  "usd_assumed": 0.02012,
+  "answer": {
+   "shares": [
+    {
+     "id": 1,
+     "share": 0.79
+    },
+    {
+     "id": 2,
+     "share": 0.11
+    },
+    {
+     "id": 3,
+     "share": 0.1
+    }
+   ],
+   "confidence": 0.77,
+   "relation": "mixed",
+   "question": ""
+  },
+  "effort": "batch"
+ },
+ {
+  "key": "v3val:s000240|g5",
+  "status": "completed",
+  "usage": {
+   "in": 3149,
+   "out": 200
+  },
+  "usd_assumed": 0.019745,
+  "answer": {
+   "shares": [
+    {
+     "id": 1,
+     "share": 0.54
+    },
+    {
+     "id": 2,
+     "share": 0.43
+    },
+    {
+     "id": 4,
+     "share": 0.017
+    },
+    {
+     "id": 5,
+     "share": 0.013
+    }
+   ],
+   "confidence": 0.76,
+   "relation": "mixed",
+   "question": ""
+  },
+  "effort": "batch"
+ },
+ {
+  "key": "v3val:s000241|g2",
+  "status": "completed",
+  "usage": {
+   "in": 3125,
+   "out": 123
+  },
+  "usd_assumed": 0.018085,
+  "answer": {
+   "shares": [
+    {
+     "id": 1,
+     "share": 0.6
+    },
+    {
+     "id": 2,
+     "share": 0.4
+    }
+   ],
+   "confidence": 0.75,
+   "relation": "beside",
+   "question": "Is there any rice underneath the dal?"
+  },
+  "effort": "batch"
+ },
+ {
+  "key": "v3val:s000242|g2",
+  "status": "completed",
+  "usage": {
+   "in": 3126,
+   "out": 172
+  },
+  "usd_assumed": 0.01907,
+  "answer": {
+   "shares": [
+    {
+     "id": 1,
+     "share": 0.68
+    },
+    {
+     "id": 2,
+     "share": 0.32
+    }
+   ],
+   "confidence": 0.58,
+   "relation": "mixed",
+   "question": "Does the rice extend under most of the curry or just along the edge?"
+  },
+  "effort": "batch"
+ },
+ {
+  "key": "v3val:s000244|g5",
+  "status": "completed",
+  "usage": {
+   "in": 3166,
+   "out": 156
+  },
+  "usd_assumed": 0.01895,
+  "answer": {
+   "shares": [
+    {
+     "id": 1,
+     "share": 0.81
+    },
+    {
+     "id": 2,
+     "share": 0.065
+    },
+    {
+     "id": 3,
+     "share": 0.075
+    },
+    {
+     "id": 4,
+     "share": 0.025
+    },
+    {
+     "id": 5,
+     "share": 0.025
+    }
+   ],
+   "confidence": 0.75,
+   "relation": "mixed",
+   "question": "How thick are the rib pieces compared with the cucumber pieces?"
+  },
+  "effort": "batch"
+ },
+ {
+  "key": "v3val:s000246|g2",
+  "status": "completed",
+  "usage": {
+   "in": 3125,
+   "out": 57
+  },
+  "usd_assumed": 0.016765,
+  "answer": {
+   "shares": [
+    {
+     "id": 1,
+     "share": 0.92
+    },
+    {
+     "id": 2,
+     "share": 0.08
+    }
+   ],
+   "confidence": 0.76,
+   "relation": "on_top",
+   "question": "About how many tablespoons of sour cream were added?"
+  },
+  "effort": "batch"
+ },
+ {
+  "key": "v3val:s000247|g2",
+  "status": "completed",
+  "usage": {
+   "in": 3126,
+   "out": 48
+  },
+  "usd_assumed": 0.01659,
+  "answer": {
+   "shares": [
+    {
+     "id": 1,
+     "share": 0.93
+    },
+    {
+     "id": 2,
+     "share": 0.07
+    }
+   ],
+   "confidence": 0.86,
+   "relation": "beside",
+   "question": ""
+  },
+  "effort": "batch"
+ },
+ {
+  "key": "v3val:s000250|g4",
+  "status": "completed",
+  "usage": {
+   "in": 3154,
+   "out": 167
+  },
+  "usd_assumed": 0.01911,
+  "answer": {
+   "shares": [
+    {
+     "id": 1,
+     "share": 0.16
+    },
+    {
+     "id": 2,
+     "share": 0.3
+    },
+    {
+     "id": 3,
+     "share": 0.46
+    },
+    {
+     "id": 4,
+     "share": 0.08
+    }
+   ],
+   "confidence": 0.63,
+   "relation": "mixed",
+   "question": "How much of the meatloaf extends beyond the edge of the photos?"
+  },
+  "effort": "batch"
+ },
+ {
+  "key": "v3val:s000253|g2",
+  "status": "completed",
+  "usage": {
+   "in": 3126,
+   "out": 63
+  },
+  "usd_assumed": 0.01689,
+  "answer": {
+   "shares": [
+    {
+     "id": 1,
+     "share": 0.3
+    },
+    {
+     "id": 2,
+     "share": 0.7
+    }
+   ],
+   "confidence": 0.72,
+   "relation": "on_top",
+   "question": "Is the rice layer beneath the curry about as thick as the rice around it?"
+  },
+  "effort": "batch"
+ },
+ {
+  "key": "v3val:s000255|g3",
+  "status": "completed",
+  "usage": {
+   "in": 3138,
+   "out": 194
+  },
+  "usd_assumed": 0.01957,
+  "answer": {
+   "shares": [
+    {
+     "id": 1,
+     "share": 0.41
+    },
+    {
+     "id": 2,
+     "share": 0.37
+    },
+    {
+     "id": 3,
+     "share": 0.22
+    }
+   ],
+   "confidence": 0.73,
+   "relation": "beside",
+   "question": ""
+  },
+  "effort": "batch"
+ },
+ {
+  "key": "v3val:s000256|g3",
+  "status": "completed",
+  "usage": {
+   "in": 3136,
+   "out": 203
+  },
+  "usd_assumed": 0.01974,
+  "answer": {
+   "shares": [
+    {
+     "id": 1,
+     "share": 0.45
+    },
+    {
+     "id": 2,
+     "share": 0.36
+    },
+    {
+     "id": 3,
+     "share": 0.19
+    }
+   ],
+   "confidence": 0.72,
+   "relation": "mixed",
+   "question": "Does the corn extend underneath the rice or beans?"
+  },
+  "effort": "batch"
+ },
+ {
+  "key": "v3val:s000257|g4",
+  "status": "completed",
+  "usage": {
+   "in": 3163,
+   "out": 191
+  },
+  "usd_assumed": 0.019635,
+  "answer": {
+   "shares": [
+    {
+     "id": 1,
+     "share": 0.29
+    },
+    {
+     "id": 2,
+     "share": 0.32
+    },
+    {
+     "id": 3,
+     "share": 0.07
+    },
+    {
+     "id": 4,
+     "share": 0.14
+    },
+    {
+     "id": 5,
+     "share": 0.18
+    }
+   ],
+   "confidence": 0.66,
+   "relation": "mixed",
+   "question": "Was the yogurt layer about as deep as the chili beneath the toppings?"
+  },
+  "effort": "batch"
+ },
+ {
+  "key": "v3val:s000258|g3",
+  "status": "completed",
+  "usage": {
+   "in": 3136,
+   "out": 145
+  },
+  "usd_assumed": 0.01858,
+  "answer": {
+   "shares": [
+    {
+     "id": 1,
+     "share": 0.44
+    },
+    {
+     "id": 2,
+     "share": 0.5
+    },
+    {
+     "id": 3,
+     "share": 0.06
+    }
+   ],
+   "confidence": 0.73,
+   "relation": "mixed",
+   "question": "Does the rice extend underneath the corn?"
+  },
+  "effort": "batch"
+ },
+ {
+  "key": "v3val:s000260|g6",
+  "status": "completed",
+  "usage": {
+   "in": 3240,
+   "out": 312
+  },
+  "usd_assumed": 0.02244,
+  "answer": {
+   "shares": [
+    {
+     "id": 1,
+     "share": 0.15
+    },
+    {
+     "id": 2,
+     "share": 0.05
+    },
+    {
+     "id": 3,
+     "share": 0.13
+    },
+    {
+     "id": 4,
+     "share": 0.02
+    },
+    {
+     "id": 5,
+     "share": 0.07
+    },
+    {
+     "id": 6,
+     "share": 0.29
+    },
+    {
+     "id": 7,
+     "share": 0.08
+    },
+    {
+     "id": 8,
+     "share": 0.05
+    },
+    {
+     "id": 9,
+     "share": 0.08
+    },
+    {
+     "id": 10,
+     "share": 0.08
+    }
+   ],
+   "confidence": 0.58,
+   "relation": "mixed",
+   "question": "How deep were the bean portions under the other items?"
+  },
+  "effort": "batch"
+ },
+ {
+  "key": "v3val:s000262|g6",
+  "status": "completed",
+  "usage": {
+   "in": 3175,
+   "out": 192
+  },
+  "usd_assumed": 0.019715,
+  "answer": {
+   "shares": [
+    {
+     "id": 1,
+     "share": 0.25
+    },
+    {
+     "id": 2,
+     "share": 0.14
+    },
+    {
+     "id": 3,
+     "share": 0.33
+    },
+    {
+     "id": 4,
+     "share": 0.01
+    },
+    {
+     "id": 5,
+     "share": 0.06
+    },
+    {
+     "id": 6,
+     "share": 0.21
+    }
+   ],
+   "confidence": 0.72,
+   "relation": "mixed",
+   "question": "How much curry is hidden under the bread?"
+  },
+  "effort": "batch"
+ },
+ {
+  "key": "v3val:s000263|g3",
+  "status": "completed",
+  "usage": {
+   "in": 3135,
+   "out": 121
+  },
+  "usd_assumed": 0.018095,
+  "answer": {
+   "shares": [
+    {
+     "id": 1,
+     "share": 0.18
+    },
+    {
+     "id": 2,
+     "share": 0.78
+    },
+    {
+     "id": 3,
+     "share": 0.04
+    }
+   ],
+   "confidence": 0.71,
+   "relation": "mixed",
+   "question": "How far do the scrambled eggs extend under the unhighlighted item?"
+  },
+  "effort": "batch"
+ },
+ {
+  "key": "v3val:s000264|g3",
+  "status": "completed",
+  "usage": {
+   "in": 3152,
+   "out": 163
+  },
+  "usd_assumed": 0.01902,
+  "answer": {
+   "shares": [
+    {
+     "id": 1,
+     "share": 0.89
+    },
+    {
+     "id": 2,
+     "share": 0.055
+    },
+    {
+     "id": 3,
+     "share": 0.055
+    }
+   ],
+   "confidence": 0.8,
+   "relation": "beside",
+   "question": ""
+  },
+  "effort": "batch"
+ },
+ {
+  "key": "v3val:s000265|g3",
+  "status": "completed",
+  "usage": {
+   "in": 3144,
+   "out": 75
+  },
+  "usd_assumed": 0.01722,
+  "answer": {
+   "shares": [
+    {
+     "id": 1,
+     "share": 0.94
+    },
+    {
+     "id": 2,
+     "share": 0.02
+    },
+    {
+     "id": 3,
+     "share": 0.04
+    }
+   ],
+   "confidence": 0.78,
+   "relation": "beside",
+   "question": "How much of rib #2 is hidden behind the meatloaf or rib #3?"
+  },
+  "effort": "batch"
+ },
+ {
+  "key": "v3val:s000266|g3",
+  "status": "completed",
+  "usage": {
+   "in": 3146,
+   "out": 148
+  },
+  "usd_assumed": 0.01869,
+  "answer": {
+   "shares": [
+    {
+     "id": 1,
+     "share": 0.64
+    },
+    {
+     "id": 2,
+     "share": 0.19
+    },
+    {
+     "id": 3,
+     "share": 0.17
+    }
+   ],
+   "confidence": 0.72,
+   "relation": "mixed",
+   "question": ""
+  },
+  "effort": "batch"
+ },
+ {
+  "key": "v3val:s000268|g4",
+  "status": "completed",
+  "usage": {
+   "in": 3146,
+   "out": 196
+  },
+  "usd_assumed": 0.01965,
+  "answer": {
+   "shares": [
+    {
+     "id": 1,
+     "share": 0.28
+    },
+    {
+     "id": 2,
+     "share": 0.37
+    },
+    {
+     "id": 3,
+     "share": 0.14
+    },
+    {
+     "id": 4,
+     "share": 0.21
+    }
+   ],
+   "confidence": 0.68,
+   "relation": "mixed",
+   "question": "How far does the hummus extend under the kale?"
+  },
+  "effort": "batch"
+ },
+ {
+  "key": "v3val:s000269|g2",
+  "status": "completed",
+  "usage": {
+   "in": 3125,
+   "out": 124
+  },
+  "usd_assumed": 0.018105,
+  "answer": {
+   "shares": [
+    {
+     "id": 1,
+     "share": 0.58
+    },
+    {
+     "id": 2,
+     "share": 0.42
+    }
+   ],
+   "confidence": 0.68,
+   "relation": "on_top",
+   "question": "Which greens make up most of the bottom layer?"
+  },
+  "effort": "batch"
+ }
+]

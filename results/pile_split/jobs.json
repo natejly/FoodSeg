@@ -1,0 +1,3902 @@
+{
+ "gtrain:s002000|g5": {
+  "items": [
+   {
+    "id": 1,
+    "name": "spaghetti",
+    "vol": 136.3449944115825
+   },
+   {
+    "id": 2,
+    "name": "toast-with-strawberry-jam",
+    "vol": 110.00000000000001
+   },
+   {
+    "id": 3,
+    "name": "toast-with-strawberry-jam",
+    "vol": 110.00000000000001
+   },
+   {
+    "id": 4,
+    "name": "cucumber-piece",
+    "vol": 57.500000000000014
+   },
+   {
+    "id": 5,
+    "name": "cucumber-piece",
+    "vol": 57.500000000000014
+   }
+  ],
+  "images": [
+   "img/gtrain_s002000_g5_v0.jpg",
+   "img/gtrain_s002000_g5_v8.jpg",
+   "img/gtrain_s002000_g5_v16.jpg"
+  ],
+  "text": "Views 1-3 show the same serving. This touching group has 5 items:\n- id 1 (red highlight): spaghetti\n- id 2 (green highlight): toast-with-strawberry-jam\n- id 3 (blue highlight): toast-with-strawberry-jam\n- id 4 (yellow highlight): cucumber-piece\n- id 5 (purple highlight): cucumber-piece\nGive each id's share of the group's total volume (fractions summing to 1), your confidence, the stacking relation and at most one question."
+ },
+ "gtrain:s002005|g5": {
+  "items": [
+   {
+    "id": 1,
+    "name": "baked beans",
+    "vol": 40.19767448674698
+   },
+   {
+    "id": 2,
+    "name": "brown rice",
+    "vol": 33.78664141986718
+   },
+   {
+    "id": 3,
+    "name": "salad-beef-strip",
+    "vol": 16.250000000000007
+   },
+   {
+    "id": 4,
+    "name": "chicken-leg",
+    "vol": 38.09523809523811
+   },
+   {
+    "id": 5,
+    "name": "costco-salad-sushi-roll-6",
+    "vol": 28.18181818181819
+   },
+   {
+    "id": 6,
+    "name": "costco-salad-sushi-roll-6",
+    "vol": 28.18181818181819
+   }
+  ],
+  "images": [
+   "img/gtrain_s002005_g5_v0.jpg",
+   "img/gtrain_s002005_g5_v8.jpg",
+   "img/gtrain_s002005_g5_v16.jpg"
+  ],
+  "text": "Views 1-3 show the same serving. This touching group has 6 items:\n- id 1 (red highlight): baked beans\n- id 2 (green highlight): brown rice\n- id 3 (blue highlight): salad-beef-strip\n- id 4 (yellow highlight): chicken-leg\n- id 5 (purple highlight): costco-salad-sushi-roll-6\n- id 6 (orange highlight): costco-salad-sushi-roll-6\nGive each id's share of the group's total volume (fractions summing to 1), your confidence, the stacking relation and at most one question."
+ },
+ "gtrain:s002007|g2": {
+  "items": [
+   {
+    "id": 1,
+    "name": "toast-with-strawberry-jam",
+    "vol": 110.00000000000001
+   },
+   {
+    "id": 2,
+    "name": "toast-with-strawberry-jam",
+    "vol": 110.00000000000001
+   }
+  ],
+  "images": [
+   "img/gtrain_s002007_g2_v0.jpg",
+   "img/gtrain_s002007_g2_v8.jpg",
+   "img/gtrain_s002007_g2_v16.jpg"
+  ],
+  "text": "Views 1-3 show the same serving. This touching group has 2 items:\n- id 1 (red highlight): toast-with-strawberry-jam\n- id 2 (green highlight): toast-with-strawberry-jam\nGive each id's share of the group's total volume (fractions summing to 1), your confidence, the stacking relation and at most one question."
+ },
+ "gtrain:s002009|g2": {
+  "items": [
+   {
+    "id": 1,
+    "name": "toast-with-strawberry-jam",
+    "vol": 110.00000000000001
+   },
+   {
+    "id": 2,
+    "name": "toast-with-strawberry-jam",
+    "vol": 110.00000000000001
+   }
+  ],
+  "images": [
+   "img/gtrain_s002009_g2_v0.jpg",
+   "img/gtrain_s002009_g2_v8.jpg",
+   "img/gtrain_s002009_g2_v16.jpg"
+  ],
+  "text": "Views 1-3 show the same serving. This touching group has 2 items:\n- id 1 (red highlight): toast-with-strawberry-jam\n- id 2 (green highlight): toast-with-strawberry-jam\nGive each id's share of the group's total volume (fractions summing to 1), your confidence, the stacking relation and at most one question."
+ },
+ "gtrain:s002010|g5": {
+  "items": [
+   {
+    "id": 1,
+    "name": "roasted eggplant",
+    "vol": 220.10298175112302
+   },
+   {
+    "id": 2,
+    "name": "black beans",
+    "vol": 182.1250808433546
+   },
+   {
+    "id": 3,
+    "name": "radicchio",
+    "vol": 5.1757393826966345
+   },
+   {
+    "id": 5,
+    "name": "chicken-wing",
+    "vol": 24.761904761904766
+   }
+  ],
+  "images": [
+   "img/gtrain_s002010_g5_v0.jpg",
+   "img/gtrain_s002010_g5_v8.jpg",
+   "img/gtrain_s002010_g5_v16.jpg"
+  ],
+  "text": "Views 1-3 show the same serving. This touching group has 4 items:\n- id 1 (red highlight): roasted eggplant\n- id 2 (green highlight): black beans\n- id 3 (blue highlight): radicchio\n- id 5 (yellow highlight): chicken-wing\nGive each id's share of the group's total volume (fractions summing to 1), your confidence, the stacking relation and at most one question."
+ },
+ "gtrain:s002019|g2": {
+  "items": [
+   {
+    "id": 1,
+    "name": "toast-with-strawberry-jam",
+    "vol": 110.00000000000001
+   },
+   {
+    "id": 2,
+    "name": "toast-with-strawberry-jam",
+    "vol": 110.00000000000001
+   }
+  ],
+  "images": [
+   "img/gtrain_s002019_g2_v0.jpg",
+   "img/gtrain_s002019_g2_v8.jpg",
+   "img/gtrain_s002019_g2_v16.jpg"
+  ],
+  "text": "Views 1-3 show the same serving. This touching group has 2 items:\n- id 1 (red highlight): toast-with-strawberry-jam\n- id 2 (green highlight): toast-with-strawberry-jam\nGive each id's share of the group's total volume (fractions summing to 1), your confidence, the stacking relation and at most one question."
+ },
+ "gtrain:s002025|g3": {
+  "items": [
+   {
+    "id": 1,
+    "name": "white rice",
+    "vol": 400.3897351584321
+   },
+   {
+    "id": 2,
+    "name": "cucumber-piece",
+    "vol": 57.500000000000014
+   },
+   {
+    "id": 3,
+    "name": "cucumber-piece",
+    "vol": 57.500000000000014
+   }
+  ],
+  "images": [
+   "img/gtrain_s002025_g3_v0.jpg",
+   "img/gtrain_s002025_g3_v8.jpg",
+   "img/gtrain_s002025_g3_v16.jpg"
+  ],
+  "text": "Views 1-3 show the same serving. This touching group has 3 items:\n- id 1 (red highlight): white rice\n- id 2 (green highlight): cucumber-piece\n- id 3 (blue highlight): cucumber-piece\nGive each id's share of the group's total volume (fractions summing to 1), your confidence, the stacking relation and at most one question."
+ },
+ "gtrain:s002027|g5": {
+  "items": [
+   {
+    "id": 1,
+    "name": "couscous",
+    "vol": 272.99101097945135
+   },
+   {
+    "id": 2,
+    "name": "salad-chicken-strip",
+    "vol": 29.523809523809533
+   },
+   {
+    "id": 3,
+    "name": "stack-of-tofu-4pc",
+    "vol": 91.42857142857144
+   },
+   {
+    "id": 4,
+    "name": "nature-valley-granola-bar",
+    "vol": 2.222222222222223
+   },
+   {
+    "id": 5,
+    "name": "nature-valley-granola-bar",
+    "vol": 2.222222222222223
+   }
+  ],
+  "images": [
+   "img/gtrain_s002027_g5_v0.jpg",
+   "img/gtrain_s002027_g5_v8.jpg",
+   "img/gtrain_s002027_g5_v16.jpg"
+  ],
+  "text": "Views 1-3 show the same serving. This touching group has 5 items:\n- id 1 (red highlight): couscous\n- id 2 (green highlight): salad-chicken-strip\n- id 3 (blue highlight): stack-of-tofu-4pc\n- id 4 (yellow highlight): nature-valley-granola-bar\n- id 5 (purple highlight): nature-valley-granola-bar\nGive each id's share of the group's total volume (fractions summing to 1), your confidence, the stacking relation and at most one question."
+ },
+ "gtrain:s002051|g3": {
+  "items": [
+   {
+    "id": 1,
+    "name": "congee",
+    "vol": 362.2890548194567
+   },
+   {
+    "id": 2,
+    "name": "stack-of-tofu-4pc",
+    "vol": 91.42857142857144
+   },
+   {
+    "id": 3,
+    "name": "stack-of-tofu-4pc",
+    "vol": 91.42857142857144
+   }
+  ],
+  "images": [
+   "img/gtrain_s002051_g3_v0.jpg",
+   "img/gtrain_s002051_g3_v8.jpg",
+   "img/gtrain_s002051_g3_v16.jpg"
+  ],
+  "text": "Views 1-3 show the same serving. This touching group has 3 items:\n- id 1 (red highlight): congee\n- id 2 (green highlight): stack-of-tofu-4pc\n- id 3 (blue highlight): stack-of-tofu-4pc\nGive each id's share of the group's total volume (fractions summing to 1), your confidence, the stacking relation and at most one question."
+ },
+ "gtrain:s002052|g2": {
+  "items": [
+   {
+    "id": 1,
+    "name": "green curry",
+    "vol": 31.048340709248286
+   },
+   {
+    "id": 2,
+    "name": "white rice",
+    "vol": 381.48836370064606
+   }
+  ],
+  "images": [
+   "img/gtrain_s002052_g2_v0.jpg",
+   "img/gtrain_s002052_g2_v8.jpg",
+   "img/gtrain_s002052_g2_v16.jpg"
+  ],
+  "text": "Views 1-3 show the same serving. This touching group has 2 items:\n- id 1 (red highlight): green curry\n- id 2 (green highlight): white rice\nGive each id's share of the group's total volume (fractions summing to 1), your confidence, the stacking relation and at most one question."
+ },
+ "gtrain:s002054|g3": {
+  "items": [
+   {
+    "id": 1,
+    "name": "polenta",
+    "vol": 138.84011410404818
+   },
+   {
+    "id": 2,
+    "name": "cucumber-piece",
+    "vol": 57.500000000000014
+   },
+   {
+    "id": 3,
+    "name": "cucumber-piece",
+    "vol": 57.500000000000014
+   }
+  ],
+  "images": [
+   "img/gtrain_s002054_g3_v0.jpg",
+   "img/gtrain_s002054_g3_v8.jpg",
+   "img/gtrain_s002054_g3_v16.jpg"
+  ],
+  "text": "Views 1-3 show the same serving. This touching group has 3 items:\n- id 1 (red highlight): polenta\n- id 2 (green highlight): cucumber-piece\n- id 3 (blue highlight): cucumber-piece\nGive each id's share of the group's total volume (fractions summing to 1), your confidence, the stacking relation and at most one question."
+ },
+ "gtrain:s002083|g3": {
+  "items": [
+   {
+    "id": 1,
+    "name": "spinach (raw)",
+    "vol": 5.584733667476379
+   },
+   {
+    "id": 2,
+    "name": "cucumber-piece",
+    "vol": 57.500000000000014
+   },
+   {
+    "id": 3,
+    "name": "cucumber-piece",
+    "vol": 57.500000000000014
+   }
+  ],
+  "images": [
+   "img/gtrain_s002083_g3_v0.jpg",
+   "img/gtrain_s002083_g3_v8.jpg",
+   "img/gtrain_s002083_g3_v16.jpg"
+  ],
+  "text": "Views 1-3 show the same serving. This touching group has 3 items:\n- id 1 (red highlight): spinach (raw)\n- id 2 (green highlight): cucumber-piece\n- id 3 (blue highlight): cucumber-piece\nGive each id's share of the group's total volume (fractions summing to 1), your confidence, the stacking relation and at most one question."
+ },
+ "gtrain:s002085|g2": {
+  "items": [
+   {
+    "id": 1,
+    "name": "ramen",
+    "vol": 141.02180368758408
+   },
+   {
+    "id": 2,
+    "name": "spinach (raw)",
+    "vol": 6.46994323334092
+   }
+  ],
+  "images": [
+   "img/gtrain_s002085_g2_v0.jpg",
+   "img/gtrain_s002085_g2_v8.jpg",
+   "img/gtrain_s002085_g2_v16.jpg"
+  ],
+  "text": "Views 1-3 show the same serving. This touching group has 2 items:\n- id 1 (red highlight): ramen\n- id 2 (green highlight): spinach (raw)\nGive each id's share of the group's total volume (fractions summing to 1), your confidence, the stacking relation and at most one question."
+ },
+ "gtrain:s002090|g6": {
+  "items": [
+   {
+    "id": 1,
+    "name": "miso soup",
+    "vol": 127.71679393211
+   },
+   {
+    "id": 2,
+    "name": "brown rice",
+    "vol": 245.27687131704883
+   },
+   {
+    "id": 3,
+    "name": "curry sauce",
+    "vol": 5.760250621334388
+   },
+   {
+    "id": 4,
+    "name": "shrimp-salad-roll",
+    "vol": 104.11868994366225
+   },
+   {
+    "id": 5,
+    "name": "crispy-pork-rib",
+    "vol": 30.000000000000004
+   },
+   {
+    "id": 6,
+    "name": "crispy-pork-rib",
+    "vol": 30.000000000000004
+   }
+  ],
+  "images": [
+   "img/gtrain_s002090_g6_v0.jpg",
+   "img/gtrain_s002090_g6_v8.jpg",
+   "img/gtrain_s002090_g6_v16.jpg"
+  ],
+  "text": "Views 1-3 show the same serving. This touching group has 6 items:\n- id 1 (red highlight): miso soup\n- id 2 (green highlight): brown rice\n- id 3 (blue highlight): curry sauce\n- id 4 (yellow highlight): shrimp-salad-roll\n- id 5 (purple highlight): crispy-pork-rib\n- id 6 (orange highlight): crispy-pork-rib\nGive each id's share of the group's total volume (fractions summing to 1), your confidence, the stacking relation and at most one question."
+ },
+ "gtrain:s002092|g2": {
+  "items": [
+   {
+    "id": 1,
+    "name": "yogurt",
+    "vol": 183.11206543698736
+   },
+   {
+    "id": 2,
+    "name": "granola",
+    "vol": 34.061426472376674
+   }
+  ],
+  "images": [
+   "img/gtrain_s002092_g2_v0.jpg",
+   "img/gtrain_s002092_g2_v8.jpg",
+   "img/gtrain_s002092_g2_v16.jpg"
+  ],
+  "text": "Views 1-3 show the same serving. This touching group has 2 items:\n- id 1 (red highlight): yogurt\n- id 2 (green highlight): granola\nGive each id's share of the group's total volume (fractions summing to 1), your confidence, the stacking relation and at most one question."
+ },
+ "gtrain:s002123|g3": {
+  "items": [
+   {
+    "id": 1,
+    "name": "oatmeal",
+    "vol": 514.9801333730325
+   },
+   {
+    "id": 2,
+    "name": "toast-with-strawberry-jam",
+    "vol": 110.00000000000001
+   },
+   {
+    "id": 3,
+    "name": "toast-with-strawberry-jam",
+    "vol": 110.00000000000001
+   }
+  ],
+  "images": [
+   "img/gtrain_s002123_g3_v0.jpg",
+   "img/gtrain_s002123_g3_v8.jpg",
+   "img/gtrain_s002123_g3_v16.jpg"
+  ],
+  "text": "Views 1-3 show the same serving. This touching group has 3 items:\n- id 1 (red highlight): oatmeal\n- id 2 (green highlight): toast-with-strawberry-jam\n- id 3 (blue highlight): toast-with-strawberry-jam\nGive each id's share of the group's total volume (fractions summing to 1), your confidence, the stacking relation and at most one question."
+ },
+ "gtrain:s002126|g2": {
+  "items": [
+   {
+    "id": 1,
+    "name": "green curry",
+    "vol": 140.65677779763408
+   },
+   {
+    "id": 2,
+    "name": "white rice",
+    "vol": 76.04855801711848
+   }
+  ],
+  "images": [
+   "img/gtrain_s002126_g2_v0.jpg",
+   "img/gtrain_s002126_g2_v8.jpg",
+   "img/gtrain_s002126_g2_v16.jpg"
+  ],
+  "text": "Views 1-3 show the same serving. This touching group has 2 items:\n- id 1 (red highlight): green curry\n- id 2 (green highlight): white rice\nGive each id's share of the group's total volume (fractions summing to 1), your confidence, the stacking relation and at most one question."
+ },
+ "gtrain:s002129|g3": {
+  "items": [
+   {
+    "id": 1,
+    "name": "hummus",
+    "vol": 164.6695563219048
+   },
+   {
+    "id": 2,
+    "name": "cucumber-piece",
+    "vol": 57.500000000000014
+   },
+   {
+    "id": 3,
+    "name": "cucumber-piece",
+    "vol": 57.500000000000014
+   }
+  ],
+  "images": [
+   "img/gtrain_s002129_g3_v0.jpg",
+   "img/gtrain_s002129_g3_v8.jpg",
+   "img/gtrain_s002129_g3_v16.jpg"
+  ],
+  "text": "Views 1-3 show the same serving. This touching group has 3 items:\n- id 1 (red highlight): hummus\n- id 2 (green highlight): cucumber-piece\n- id 3 (blue highlight): cucumber-piece\nGive each id's share of the group's total volume (fractions summing to 1), your confidence, the stacking relation and at most one question."
+ },
+ "gtrain:s002148|g4": {
+  "items": [
+   {
+    "id": 1,
+    "name": "toast-with-strawberry-jam",
+    "vol": 110.00000000000001
+   },
+   {
+    "id": 2,
+    "name": "toast-with-strawberry-jam",
+    "vol": 110.00000000000001
+   },
+   {
+    "id": 3,
+    "name": "red-yellow-apple",
+    "vol": 105.00000000000001
+   },
+   {
+    "id": 4,
+    "name": "red-yellow-apple",
+    "vol": 105.00000000000001
+   }
+  ],
+  "images": [
+   "img/gtrain_s002148_g4_v0.jpg",
+   "img/gtrain_s002148_g4_v8.jpg",
+   "img/gtrain_s002148_g4_v16.jpg"
+  ],
+  "text": "Views 1-3 show the same serving. This touching group has 4 items:\n- id 1 (red highlight): toast-with-strawberry-jam\n- id 2 (green highlight): toast-with-strawberry-jam\n- id 3 (blue highlight): red-yellow-apple\n- id 4 (yellow highlight): red-yellow-apple\nGive each id's share of the group's total volume (fractions summing to 1), your confidence, the stacking relation and at most one question."
+ },
+ "gtrain:s002164|g6": {
+  "items": [
+   {
+    "id": 1,
+    "name": "polenta",
+    "vol": 40.65801188129499
+   },
+   {
+    "id": 2,
+    "name": "mac and cheese",
+    "vol": 22.355239115510116
+   },
+   {
+    "id": 3,
+    "name": "corn",
+    "vol": 20.24863211111746
+   },
+   {
+    "id": 4,
+    "name": "chocolate-granola-bar",
+    "vol": 77.77777777777779
+   },
+   {
+    "id": 5,
+    "name": "red-yellow-apple",
+    "vol": 105.00000000000001
+   },
+   {
+    "id": 6,
+    "name": "red-yellow-apple",
+    "vol": 105.00000000000001
+   }
+  ],
+  "images": [
+   "img/gtrain_s002164_g6_v0.jpg",
+   "img/gtrain_s002164_g6_v8.jpg",
+   "img/gtrain_s002164_g6_v16.jpg"
+  ],
+  "text": "Views 1-3 show the same serving. This touching group has 6 items:\n- id 1 (red highlight): polenta\n- id 2 (green highlight): mac and cheese\n- id 3 (blue highlight): corn\n- id 4 (yellow highlight): chocolate-granola-bar\n- id 5 (purple highlight): red-yellow-apple\n- id 6 (orange highlight): red-yellow-apple\nGive each id's share of the group's total volume (fractions summing to 1), your confidence, the stacking relation and at most one question."
+ },
+ "gtrain:s002166|g3": {
+  "items": [
+   {
+    "id": 1,
+    "name": "hummus",
+    "vol": 156.41416723512418
+   },
+   {
+    "id": 2,
+    "name": "cucumber-piece",
+    "vol": 57.500000000000014
+   },
+   {
+    "id": 3,
+    "name": "cucumber-piece",
+    "vol": 57.500000000000014
+   }
+  ],
+  "images": [
+   "img/gtrain_s002166_g3_v0.jpg",
+   "img/gtrain_s002166_g3_v8.jpg",
+   "img/gtrain_s002166_g3_v16.jpg"
+  ],
+  "text": "Views 1-3 show the same serving. This touching group has 3 items:\n- id 1 (red highlight): hummus\n- id 2 (green highlight): cucumber-piece\n- id 3 (blue highlight): cucumber-piece\nGive each id's share of the group's total volume (fractions summing to 1), your confidence, the stacking relation and at most one question."
+ },
+ "gtrain:s002170|g2": {
+  "items": [
+   {
+    "id": 1,
+    "name": "toast-with-strawberry-jam",
+    "vol": 110.00000000000001
+   },
+   {
+    "id": 2,
+    "name": "toast-with-strawberry-jam",
+    "vol": 110.00000000000001
+   }
+  ],
+  "images": [
+   "img/gtrain_s002170_g2_v0.jpg",
+   "img/gtrain_s002170_g2_v8.jpg",
+   "img/gtrain_s002170_g2_v16.jpg"
+  ],
+  "text": "Views 1-3 show the same serving. This touching group has 2 items:\n- id 1 (red highlight): toast-with-strawberry-jam\n- id 2 (green highlight): toast-with-strawberry-jam\nGive each id's share of the group's total volume (fractions summing to 1), your confidence, the stacking relation and at most one question."
+ },
+ "gtrain:s002172|g7": {
+  "items": [
+   {
+    "id": 1,
+    "name": "salad-chicken-strip",
+    "vol": 15.876963820721386
+   },
+   {
+    "id": 2,
+    "name": "costco-salad-sushi-roll-5",
+    "vol": 28.181818181818187
+   },
+   {
+    "id": 3,
+    "name": "costco-salad-sushi-roll-5",
+    "vol": 28.181818181818187
+   },
+   {
+    "id": 4,
+    "name": "cucumber-piece",
+    "vol": 57.500000000000014
+   },
+   {
+    "id": 5,
+    "name": "cucumber-piece",
+    "vol": 57.500000000000014
+   },
+   {
+    "id": 6,
+    "name": "toast-with-strawberry-jam",
+    "vol": 110.00000000000001
+   },
+   {
+    "id": 7,
+    "name": "toast-with-strawberry-jam",
+    "vol": 110.00000000000001
+   }
+  ],
+  "images": [
+   "img/gtrain_s002172_g7_v0.jpg",
+   "img/gtrain_s002172_g7_v8.jpg",
+   "img/gtrain_s002172_g7_v16.jpg"
+  ],
+  "text": "Views 1-3 show the same serving. This touching group has 7 items:\n- id 1 (red highlight): salad-chicken-strip\n- id 2 (green highlight): costco-salad-sushi-roll-5\n- id 3 (blue highlight): costco-salad-sushi-roll-5\n- id 4 (yellow highlight): cucumber-piece\n- id 5 (purple highlight): cucumber-piece\n- id 6 (orange highlight): toast-with-strawberry-jam\n- id 7 (cyan highlight): toast-with-strawberry-jam\nGive each id's share of the group's total volume (fractions summing to 1), your confidence, the stacking relation and at most one question."
+ },
+ "gtrain:s002182|g6": {
+  "items": [
+   {
+    "id": 1,
+    "name": "chicken-wing",
+    "vol": 24.761904761904766
+   },
+   {
+    "id": 2,
+    "name": "salad-chicken-strip",
+    "vol": 8.571428571428577
+   },
+   {
+    "id": 3,
+    "name": "salad-chicken-strip",
+    "vol": 8.571428571428577
+   },
+   {
+    "id": 4,
+    "name": "cucumber-piece",
+    "vol": 57.500000000000014
+   },
+   {
+    "id": 5,
+    "name": "cucumber-piece",
+    "vol": 57.500000000000014
+   },
+   {
+    "id": 6,
+    "name": "toast-with-strawberry-jam",
+    "vol": 110.00000000000001
+   },
+   {
+    "id": 7,
+    "name": "toast-with-strawberry-jam",
+    "vol": 110.00000000000001
+   }
+  ],
+  "images": [
+   "img/gtrain_s002182_g6_v0.jpg",
+   "img/gtrain_s002182_g6_v8.jpg",
+   "img/gtrain_s002182_g6_v16.jpg"
+  ],
+  "text": "Views 1-3 show the same serving. This touching group has 7 items:\n- id 1 (red highlight): chicken-wing\n- id 2 (green highlight): salad-chicken-strip\n- id 3 (blue highlight): salad-chicken-strip\n- id 4 (yellow highlight): cucumber-piece\n- id 5 (purple highlight): cucumber-piece\n- id 6 (orange highlight): toast-with-strawberry-jam\n- id 7 (cyan highlight): toast-with-strawberry-jam\nGive each id's share of the group's total volume (fractions summing to 1), your confidence, the stacking relation and at most one question."
+ },
+ "gtrain:s002194|g2": {
+  "items": [
+   {
+    "id": 1,
+    "name": "green curry",
+    "vol": 54.77867337073654
+   },
+   {
+    "id": 2,
+    "name": "white rice",
+    "vol": 125.4233200232194
+   }
+  ],
+  "images": [
+   "img/gtrain_s002194_g2_v0.jpg",
+   "img/gtrain_s002194_g2_v8.jpg",
+   "img/gtrain_s002194_g2_v16.jpg"
+  ],
+  "text": "Views 1-3 show the same serving. This touching group has 2 items:\n- id 1 (red highlight): green curry\n- id 2 (green highlight): white rice\nGive each id's share of the group's total volume (fractions summing to 1), your confidence, the stacking relation and at most one question."
+ },
+ "gtrain:s002196|g2": {
+  "items": [
+   {
+    "id": 1,
+    "name": "white rice",
+    "vol": 629.2095254826971
+   },
+   {
+    "id": 2,
+    "name": "chicken curry",
+    "vol": 65.64953634619904
+   }
+  ],
+  "images": [
+   "img/gtrain_s002196_g2_v0.jpg",
+   "img/gtrain_s002196_g2_v8.jpg",
+   "img/gtrain_s002196_g2_v16.jpg"
+  ],
+  "text": "Views 1-3 show the same serving. This touching group has 2 items:\n- id 1 (red highlight): white rice\n- id 2 (green highlight): chicken curry\nGive each id's share of the group's total volume (fractions summing to 1), your confidence, the stacking relation and at most one question."
+ },
+ "gtrain:s002202|g2": {
+  "items": [
+   {
+    "id": 1,
+    "name": "toast-with-strawberry-jam",
+    "vol": 110.00000000000001
+   },
+   {
+    "id": 2,
+    "name": "toast-with-strawberry-jam",
+    "vol": 110.00000000000001
+   }
+  ],
+  "images": [
+   "img/gtrain_s002202_g2_v0.jpg",
+   "img/gtrain_s002202_g2_v8.jpg",
+   "img/gtrain_s002202_g2_v16.jpg"
+  ],
+  "text": "Views 1-3 show the same serving. This touching group has 2 items:\n- id 1 (red highlight): toast-with-strawberry-jam\n- id 2 (green highlight): toast-with-strawberry-jam\nGive each id's share of the group's total volume (fractions summing to 1), your confidence, the stacking relation and at most one question."
+ },
+ "gtrain:s002219|g2": {
+  "items": [
+   {
+    "id": 1,
+    "name": "dal",
+    "vol": 58.061936253341464
+   },
+   {
+    "id": 2,
+    "name": "white rice",
+    "vol": 180.80874671687863
+   }
+  ],
+  "images": [
+   "img/gtrain_s002219_g2_v0.jpg",
+   "img/gtrain_s002219_g2_v8.jpg",
+   "img/gtrain_s002219_g2_v16.jpg"
+  ],
+  "text": "Views 1-3 show the same serving. This touching group has 2 items:\n- id 1 (red highlight): dal\n- id 2 (green highlight): white rice\nGive each id's share of the group's total volume (fractions summing to 1), your confidence, the stacking relation and at most one question."
+ },
+ "gtrain:s002247|g6": {
+  "items": [
+   {
+    "id": 2,
+    "name": "lasagna",
+    "vol": 451.30583206899564
+   },
+   {
+    "id": 3,
+    "name": "salad-chicken-strip",
+    "vol": 17.142857142857146
+   },
+   {
+    "id": 4,
+    "name": "chicken-leg",
+    "vol": 29.52380952380953
+   },
+   {
+    "id": 5,
+    "name": "costco-california-sushi-roll-2",
+    "vol": 24.545454545454554
+   },
+   {
+    "id": 6,
+    "name": "costco-california-sushi-roll-2",
+    "vol": 24.545454545454554
+   }
+  ],
+  "images": [
+   "img/gtrain_s002247_g6_v0.jpg",
+   "img/gtrain_s002247_g6_v8.jpg",
+   "img/gtrain_s002247_g6_v16.jpg"
+  ],
+  "text": "Views 1-3 show the same serving. This touching group has 5 items:\n- id 2 (red highlight): lasagna\n- id 3 (green highlight): salad-chicken-strip\n- id 4 (blue highlight): chicken-leg\n- id 5 (yellow highlight): costco-california-sushi-roll-2\n- id 6 (purple highlight): costco-california-sushi-roll-2\nGive each id's share of the group's total volume (fractions summing to 1), your confidence, the stacking relation and at most one question."
+ },
+ "gtrain:s002262|g5": {
+  "items": [
+   {
+    "id": 1,
+    "name": "spaghetti",
+    "vol": 551.6045505383258
+   },
+   {
+    "id": 2,
+    "name": "salsa",
+    "vol": 4.4061675647344645
+   },
+   {
+    "id": 3,
+    "name": "captain-crunch-granola-bar",
+    "vol": 60.00000000000002
+   },
+   {
+    "id": 4,
+    "name": "steak-piece",
+    "vol": 35.00000000000001
+   },
+   {
+    "id": 5,
+    "name": "nature-valley-granola-bar",
+    "vol": 28.888888888888903
+   }
+  ],
+  "images": [
+   "img/gtrain_s002262_g5_v0.jpg",
+   "img/gtrain_s002262_g5_v8.jpg",
+   "img/gtrain_s002262_g5_v16.jpg"
+  ],
+  "text": "Views 1-3 show the same serving. This touching group has 5 items:\n- id 1 (red highlight): spaghetti\n- id 2 (green highlight): salsa\n- id 3 (blue highlight): captain-crunch-granola-bar\n- id 4 (yellow highlight): steak-piece\n- id 5 (purple highlight): nature-valley-granola-bar\nGive each id's share of the group's total volume (fractions summing to 1), your confidence, the stacking relation and at most one question."
+ },
+ "gtrain:s002267|g6": {
+  "items": [
+   {
+    "id": 1,
+    "name": "polenta",
+    "vol": 403.47740702255413
+   },
+   {
+    "id": 2,
+    "name": "corn",
+    "vol": 108.00000000000003
+   },
+   {
+    "id": 3,
+    "name": "veal-kebab-piece",
+    "vol": 28.750000000000004
+   },
+   {
+    "id": 4,
+    "name": "veal-kebab-piece",
+    "vol": 28.750000000000004
+   },
+   {
+    "id": 5,
+    "name": "costco-shrimp-sushi-roll-1",
+    "vol": 28.181818181818176
+   },
+   {
+    "id": 6,
+    "name": "costco-shrimp-sushi-roll-1",
+    "vol": 28.181818181818176
+   }
+  ],
+  "images": [
+   "img/gtrain_s002267_g6_v0.jpg",
+   "img/gtrain_s002267_g6_v8.jpg",
+   "img/gtrain_s002267_g6_v16.jpg"
+  ],
+  "text": "Views 1-3 show the same serving. This touching group has 6 items:\n- id 1 (red highlight): polenta\n- id 2 (green highlight): corn\n- id 3 (blue highlight): veal-kebab-piece\n- id 4 (yellow highlight): veal-kebab-piece\n- id 5 (purple highlight): costco-shrimp-sushi-roll-1\n- id 6 (orange highlight): costco-shrimp-sushi-roll-1\nGive each id's share of the group's total volume (fractions summing to 1), your confidence, the stacking relation and at most one question."
+ },
+ "gtrain:s002269|g3": {
+  "items": [
+   {
+    "id": 1,
+    "name": "white rice",
+    "vol": 18.05603997488074
+   },
+   {
+    "id": 2,
+    "name": "refried beans",
+    "vol": 4.296726216481169
+   },
+   {
+    "id": 3,
+    "name": "sour cream",
+    "vol": 6.11496897804831
+   },
+   {
+    "id": 4,
+    "name": "toast-with-strawberry-jam",
+    "vol": 110.00000000000001
+   },
+   {
+    "id": 5,
+    "name": "toast-with-strawberry-jam",
+    "vol": 110.00000000000001
+   }
+  ],
+  "images": [
+   "img/gtrain_s002269_g3_v0.jpg",
+   "img/gtrain_s002269_g3_v8.jpg",
+   "img/gtrain_s002269_g3_v16.jpg"
+  ],
+  "text": "Views 1-3 show the same serving. This touching group has 5 items:\n- id 1 (red highlight): white rice\n- id 2 (green highlight): refried beans\n- id 3 (blue highlight): sour cream\n- id 4 (yellow highlight): toast-with-strawberry-jam\n- id 5 (purple highlight): toast-with-strawberry-jam\nGive each id's share of the group's total volume (fractions summing to 1), your confidence, the stacking relation and at most one question."
+ },
+ "gtrain:s002271|g2": {
+  "items": [
+   {
+    "id": 1,
+    "name": "green curry",
+    "vol": 42.42267037150358
+   },
+   {
+    "id": 2,
+    "name": "white rice",
+    "vol": 146.79931746589565
+   }
+  ],
+  "images": [
+   "img/gtrain_s002271_g2_v0.jpg",
+   "img/gtrain_s002271_g2_v8.jpg",
+   "img/gtrain_s002271_g2_v16.jpg"
+  ],
+  "text": "Views 1-3 show the same serving. This touching group has 2 items:\n- id 1 (red highlight): green curry\n- id 2 (green highlight): white rice\nGive each id's share of the group's total volume (fractions summing to 1), your confidence, the stacking relation and at most one question."
+ },
+ "gtrain:s002279|g4": {
+  "items": [
+   {
+    "id": 1,
+    "name": "plain-toast",
+    "vol": 53.75000000000002
+   },
+   {
+    "id": 2,
+    "name": "crispy-pork-rib",
+    "vol": 33.75000000000002
+   },
+   {
+    "id": 3,
+    "name": "cucumber-piece",
+    "vol": 57.500000000000014
+   },
+   {
+    "id": 4,
+    "name": "cucumber-piece",
+    "vol": 57.500000000000014
+   }
+  ],
+  "images": [
+   "img/gtrain_s002279_g4_v0.jpg",
+   "img/gtrain_s002279_g4_v8.jpg",
+   "img/gtrain_s002279_g4_v16.jpg"
+  ],
+  "text": "Views 1-3 show the same serving. This touching group has 4 items:\n- id 1 (red highlight): plain-toast\n- id 2 (green highlight): crispy-pork-rib\n- id 3 (blue highlight): cucumber-piece\n- id 4 (yellow highlight): cucumber-piece\nGive each id's share of the group's total volume (fractions summing to 1), your confidence, the stacking relation and at most one question."
+ },
+ "gtrain:s002326|g2": {
+  "items": [
+   {
+    "id": 1,
+    "name": "toast-with-strawberry-jam",
+    "vol": 110.00000000000001
+   },
+   {
+    "id": 2,
+    "name": "toast-with-strawberry-jam",
+    "vol": 110.00000000000001
+   }
+  ],
+  "images": [
+   "img/gtrain_s002326_g2_v0.jpg",
+   "img/gtrain_s002326_g2_v8.jpg",
+   "img/gtrain_s002326_g2_v16.jpg"
+  ],
+  "text": "Views 1-3 show the same serving. This touching group has 2 items:\n- id 1 (red highlight): toast-with-strawberry-jam\n- id 2 (green highlight): toast-with-strawberry-jam\nGive each id's share of the group's total volume (fractions summing to 1), your confidence, the stacking relation and at most one question."
+ },
+ "gtrain:s002354|g3": {
+  "items": [
+   {
+    "id": 1,
+    "name": "steak",
+    "vol": 54.46103028650839
+   },
+   {
+    "id": 2,
+    "name": "cucumber-piece",
+    "vol": 57.500000000000014
+   },
+   {
+    "id": 3,
+    "name": "cucumber-piece",
+    "vol": 57.500000000000014
+   }
+  ],
+  "images": [
+   "img/gtrain_s002354_g3_v0.jpg",
+   "img/gtrain_s002354_g3_v8.jpg",
+   "img/gtrain_s002354_g3_v16.jpg"
+  ],
+  "text": "Views 1-3 show the same serving. This touching group has 3 items:\n- id 1 (red highlight): steak\n- id 2 (green highlight): cucumber-piece\n- id 3 (blue highlight): cucumber-piece\nGive each id's share of the group's total volume (fractions summing to 1), your confidence, the stacking relation and at most one question."
+ },
+ "gtrain:s002360|g3": {
+  "items": [
+   {
+    "id": 1,
+    "name": "hummus",
+    "vol": 84.14131449864927
+   },
+   {
+    "id": 2,
+    "name": "couscous",
+    "vol": 138.7029846278343
+   }
+  ],
+  "images": [
+   "img/gtrain_s002360_g3_v0.jpg",
+   "img/gtrain_s002360_g3_v8.jpg",
+   "img/gtrain_s002360_g3_v16.jpg"
+  ],
+  "text": "Views 1-3 show the same serving. This touching group has 2 items:\n- id 1 (red highlight): hummus\n- id 2 (green highlight): couscous\nGive each id's share of the group's total volume (fractions summing to 1), your confidence, the stacking relation and at most one question."
+ },
+ "gtrain:s002364|g6": {
+  "items": [
+   {
+    "id": 1,
+    "name": "mixed vegetables",
+    "vol": 31.93889842221346
+   },
+   {
+    "id": 2,
+    "name": "green curry",
+    "vol": 15.87334928088257
+   },
+   {
+    "id": 3,
+    "name": "penne in tomato sauce",
+    "vol": 74.8239473883246
+   },
+   {
+    "id": 4,
+    "name": "melted cheese",
+    "vol": 4.619935972650116
+   },
+   {
+    "id": 5,
+    "name": "shrimp-salad-roll",
+    "vol": 137.6183391536304
+   },
+   {
+    "id": 6,
+    "name": "meatloaf",
+    "vol": 107.50000000000001
+   }
+  ],
+  "images": [
+   "img/gtrain_s002364_g6_v0.jpg",
+   "img/gtrain_s002364_g6_v8.jpg",
+   "img/gtrain_s002364_g6_v16.jpg"
+  ],
+  "text": "Views 1-3 show the same serving. This touching group has 6 items:\n- id 1 (red highlight): mixed vegetables\n- id 2 (green highlight): green curry\n- id 3 (blue highlight): penne in tomato sauce\n- id 4 (yellow highlight): melted cheese\n- id 5 (purple highlight): shrimp-salad-roll\n- id 6 (orange highlight): meatloaf\nGive each id's share of the group's total volume (fractions summing to 1), your confidence, the stacking relation and at most one question."
+ },
+ "gtrain:s002370|g5": {
+  "items": [
+   {
+    "id": 1,
+    "name": "risotto",
+    "vol": 19.91014071300988
+   },
+   {
+    "id": 2,
+    "name": "spaghetti",
+    "vol": 28.782831713817732
+   },
+   {
+    "id": 3,
+    "name": "fried rice",
+    "vol": 68.73852629232678
+   },
+   {
+    "id": 4,
+    "name": "costco-california-sushi-roll-3",
+    "vol": 25.454545454545467
+   },
+   {
+    "id": 5,
+    "name": "costco-california-sushi-roll-3",
+    "vol": 25.454545454545467
+   }
+  ],
+  "images": [
+   "img/gtrain_s002370_g5_v0.jpg",
+   "img/gtrain_s002370_g5_v8.jpg",
+   "img/gtrain_s002370_g5_v16.jpg"
+  ],
+  "text": "Views 1-3 show the same serving. This touching group has 5 items:\n- id 1 (red highlight): risotto\n- id 2 (green highlight): spaghetti\n- id 3 (blue highlight): fried rice\n- id 4 (yellow highlight): costco-california-sushi-roll-3\n- id 5 (purple highlight): costco-california-sushi-roll-3\nGive each id's share of the group's total volume (fractions summing to 1), your confidence, the stacking relation and at most one question."
+ },
+ "gtrain:s002386|g2": {
+  "items": [
+   {
+    "id": 1,
+    "name": "yogurt",
+    "vol": 215.8857348351946
+   },
+   {
+    "id": 2,
+    "name": "granola",
+    "vol": 37.018990331910956
+   }
+  ],
+  "images": [
+   "img/gtrain_s002386_g2_v0.jpg",
+   "img/gtrain_s002386_g2_v8.jpg",
+   "img/gtrain_s002386_g2_v16.jpg"
+  ],
+  "text": "Views 1-3 show the same serving. This touching group has 2 items:\n- id 1 (red highlight): yogurt\n- id 2 (green highlight): granola\nGive each id's share of the group's total volume (fractions summing to 1), your confidence, the stacking relation and at most one question."
+ },
+ "gtrain:s002400|g3": {
+  "items": [
+   {
+    "id": 1,
+    "name": "lettuce",
+    "vol": 8.814888459981287
+   },
+   {
+    "id": 2,
+    "name": "toast-with-strawberry-jam",
+    "vol": 110.00000000000001
+   },
+   {
+    "id": 3,
+    "name": "toast-with-strawberry-jam",
+    "vol": 110.00000000000001
+   }
+  ],
+  "images": [
+   "img/gtrain_s002400_g3_v0.jpg",
+   "img/gtrain_s002400_g3_v8.jpg",
+   "img/gtrain_s002400_g3_v16.jpg"
+  ],
+  "text": "Views 1-3 show the same serving. This touching group has 3 items:\n- id 1 (red highlight): lettuce\n- id 2 (green highlight): toast-with-strawberry-jam\n- id 3 (blue highlight): toast-with-strawberry-jam\nGive each id's share of the group's total volume (fractions summing to 1), your confidence, the stacking relation and at most one question."
+ },
+ "gtrain:s002401|g3": {
+  "items": [
+   {
+    "id": 1,
+    "name": "toast-with-strawberry-jam",
+    "vol": 110.00000000000001
+   },
+   {
+    "id": 2,
+    "name": "veal-kebab-piece",
+    "vol": 28.750000000000004
+   },
+   {
+    "id": 3,
+    "name": "veal-kebab-piece",
+    "vol": 28.750000000000004
+   }
+  ],
+  "images": [
+   "img/gtrain_s002401_g3_v0.jpg",
+   "img/gtrain_s002401_g3_v8.jpg",
+   "img/gtrain_s002401_g3_v16.jpg"
+  ],
+  "text": "Views 1-3 show the same serving. This touching group has 3 items:\n- id 1 (red highlight): toast-with-strawberry-jam\n- id 2 (green highlight): veal-kebab-piece\n- id 3 (blue highlight): veal-kebab-piece\nGive each id's share of the group's total volume (fractions summing to 1), your confidence, the stacking relation and at most one question."
+ },
+ "gtrain:s002426|g4": {
+  "items": [
+   {
+    "id": 1,
+    "name": "refried beans",
+    "vol": 55.670301645272446
+   },
+   {
+    "id": 2,
+    "name": "lentil stew",
+    "vol": 13.713614545028788
+   },
+   {
+    "id": 3,
+    "name": "asian-pear",
+    "vol": 271.2499999999999
+   },
+   {
+    "id": 4,
+    "name": "chicken-wing",
+    "vol": 31.42857142857143
+   }
+  ],
+  "images": [
+   "img/gtrain_s002426_g4_v0.jpg",
+   "img/gtrain_s002426_g4_v8.jpg",
+   "img/gtrain_s002426_g4_v16.jpg"
+  ],
+  "text": "Views 1-3 show the same serving. This touching group has 4 items:\n- id 1 (red highlight): refried beans\n- id 2 (green highlight): lentil stew\n- id 3 (blue highlight): asian-pear\n- id 4 (yellow highlight): chicken-wing\nGive each id's share of the group's total volume (fractions summing to 1), your confidence, the stacking relation and at most one question."
+ },
+ "gtrain:s002428|g2": {
+  "items": [
+   {
+    "id": 1,
+    "name": "white rice",
+    "vol": 370.36843921439817
+   },
+   {
+    "id": 2,
+    "name": "green curry",
+    "vol": 52.772802091089815
+   }
+  ],
+  "images": [
+   "img/gtrain_s002428_g2_v0.jpg",
+   "img/gtrain_s002428_g2_v8.jpg",
+   "img/gtrain_s002428_g2_v16.jpg"
+  ],
+  "text": "Views 1-3 show the same serving. This touching group has 2 items:\n- id 1 (red highlight): white rice\n- id 2 (green highlight): green curry\nGive each id's share of the group's total volume (fractions summing to 1), your confidence, the stacking relation and at most one question."
+ },
+ "gtrain:s002434|g2": {
+  "items": [
+   {
+    "id": 1,
+    "name": "brown rice",
+    "vol": 759.7057096244594
+   },
+   {
+    "id": 2,
+    "name": "toast-with-strawberry-jam",
+    "vol": 110.00000000000001
+   }
+  ],
+  "images": [
+   "img/gtrain_s002434_g2_v0.jpg",
+   "img/gtrain_s002434_g2_v8.jpg",
+   "img/gtrain_s002434_g2_v16.jpg"
+  ],
+  "text": "Views 1-3 show the same serving. This touching group has 2 items:\n- id 1 (red highlight): brown rice\n- id 2 (green highlight): toast-with-strawberry-jam\nGive each id's share of the group's total volume (fractions summing to 1), your confidence, the stacking relation and at most one question."
+ },
+ "gtrain:s002438|g2": {
+  "items": [
+   {
+    "id": 1,
+    "name": "quinoa",
+    "vol": 318.3120883455778
+   },
+   {
+    "id": 2,
+    "name": "steak",
+    "vol": 135.78914236723972
+   }
+  ],
+  "images": [
+   "img/gtrain_s002438_g2_v0.jpg",
+   "img/gtrain_s002438_g2_v8.jpg",
+   "img/gtrain_s002438_g2_v16.jpg"
+  ],
+  "text": "Views 1-3 show the same serving. This touching group has 2 items:\n- id 1 (red highlight): quinoa\n- id 2 (green highlight): steak\nGive each id's share of the group's total volume (fractions summing to 1), your confidence, the stacking relation and at most one question."
+ },
+ "gtrain:s002439|g7": {
+  "items": [
+   {
+    "id": 1,
+    "name": "congee",
+    "vol": 233.93032495832742
+   },
+   {
+    "id": 2,
+    "name": "baked beans",
+    "vol": 85.67678652519562
+   },
+   {
+    "id": 3,
+    "name": "sour cream",
+    "vol": 5.730399006581743
+   },
+   {
+    "id": 4,
+    "name": "gravy",
+    "vol": 6.95750174608521
+   },
+   {
+    "id": 5,
+    "name": "salad-beef-strip",
+    "vol": 11.249999999999996
+   },
+   {
+    "id": 6,
+    "name": "chicken-leg",
+    "vol": 29.52380952380953
+   },
+   {
+    "id": 7,
+    "name": "corn",
+    "vol": 108.00000000000003
+   }
+  ],
+  "images": [
+   "img/gtrain_s002439_g7_v0.jpg",
+   "img/gtrain_s002439_g7_v8.jpg",
+   "img/gtrain_s002439_g7_v16.jpg"
+  ],
+  "text": "Views 1-3 show the same serving. This touching group has 7 items:\n- id 1 (red highlight): congee\n- id 2 (green highlight): baked beans\n- id 3 (blue highlight): sour cream\n- id 4 (yellow highlight): gravy\n- id 5 (purple highlight): salad-beef-strip\n- id 6 (orange highlight): chicken-leg\n- id 7 (cyan highlight): corn\nGive each id's share of the group's total volume (fractions summing to 1), your confidence, the stacking relation and at most one question."
+ },
+ "gtrain:s002451|g2": {
+  "items": [
+   {
+    "id": 1,
+    "name": "toast-with-strawberry-jam",
+    "vol": 110.00000000000001
+   },
+   {
+    "id": 2,
+    "name": "toast-with-strawberry-jam",
+    "vol": 110.00000000000001
+   }
+  ],
+  "images": [
+   "img/gtrain_s002451_g2_v0.jpg",
+   "img/gtrain_s002451_g2_v8.jpg",
+   "img/gtrain_s002451_g2_v16.jpg"
+  ],
+  "text": "Views 1-3 show the same serving. This touching group has 2 items:\n- id 1 (red highlight): toast-with-strawberry-jam\n- id 2 (green highlight): toast-with-strawberry-jam\nGive each id's share of the group's total volume (fractions summing to 1), your confidence, the stacking relation and at most one question."
+ },
+ "gtrain:s002454|g5": {
+  "items": [
+   {
+    "id": 1,
+    "name": "white rice",
+    "vol": 37.88888422022352
+   },
+   {
+    "id": 2,
+    "name": "black beans",
+    "vol": 93.36920709879628
+   },
+   {
+    "id": 3,
+    "name": "guacamole",
+    "vol": 4.841061312127634
+   },
+   {
+    "id": 4,
+    "name": "cucumber-piece",
+    "vol": 57.500000000000014
+   },
+   {
+    "id": 5,
+    "name": "cucumber-piece",
+    "vol": 57.500000000000014
+   }
+  ],
+  "images": [
+   "img/gtrain_s002454_g5_v0.jpg",
+   "img/gtrain_s002454_g5_v8.jpg",
+   "img/gtrain_s002454_g5_v16.jpg"
+  ],
+  "text": "Views 1-3 show the same serving. This touching group has 5 items:\n- id 1 (red highlight): white rice\n- id 2 (green highlight): black beans\n- id 3 (blue highlight): guacamole\n- id 4 (yellow highlight): cucumber-piece\n- id 5 (purple highlight): cucumber-piece\nGive each id's share of the group's total volume (fractions summing to 1), your confidence, the stacking relation and at most one question."
+ },
+ "gtrain:s002455|g4": {
+  "items": [
+   {
+    "id": 1,
+    "name": "toast-with-strawberry-jam",
+    "vol": 110.00000000000001
+   },
+   {
+    "id": 2,
+    "name": "toast-with-strawberry-jam",
+    "vol": 110.00000000000001
+   },
+   {
+    "id": 3,
+    "name": "red-yellow-apple",
+    "vol": 105.00000000000001
+   },
+   {
+    "id": 4,
+    "name": "red-yellow-apple",
+    "vol": 105.00000000000001
+   }
+  ],
+  "images": [
+   "img/gtrain_s002455_g4_v0.jpg",
+   "img/gtrain_s002455_g4_v8.jpg",
+   "img/gtrain_s002455_g4_v16.jpg"
+  ],
+  "text": "Views 1-3 show the same serving. This touching group has 4 items:\n- id 1 (red highlight): toast-with-strawberry-jam\n- id 2 (green highlight): toast-with-strawberry-jam\n- id 3 (blue highlight): red-yellow-apple\n- id 4 (yellow highlight): red-yellow-apple\nGive each id's share of the group's total volume (fractions summing to 1), your confidence, the stacking relation and at most one question."
+ },
+ "gtrain:s002458|g2": {
+  "items": [
+   {
+    "id": 1,
+    "name": "green curry",
+    "vol": 84.83266352449681
+   },
+   {
+    "id": 2,
+    "name": "white rice",
+    "vol": 324.3588655779172
+   }
+  ],
+  "images": [
+   "img/gtrain_s002458_g2_v0.jpg",
+   "img/gtrain_s002458_g2_v8.jpg",
+   "img/gtrain_s002458_g2_v16.jpg"
+  ],
+  "text": "Views 1-3 show the same serving. This touching group has 2 items:\n- id 1 (red highlight): green curry\n- id 2 (green highlight): white rice\nGive each id's share of the group's total volume (fractions summing to 1), your confidence, the stacking relation and at most one question."
+ },
+ "gtrain:s002466|g2": {
+  "items": [
+   {
+    "id": 1,
+    "name": "brown rice",
+    "vol": 246.01498912172232
+   },
+   {
+    "id": 2,
+    "name": "kale",
+    "vol": 6.236150761819817
+   }
+  ],
+  "images": [
+   "img/gtrain_s002466_g2_v0.jpg",
+   "img/gtrain_s002466_g2_v8.jpg",
+   "img/gtrain_s002466_g2_v16.jpg"
+  ],
+  "text": "Views 1-3 show the same serving. This touching group has 2 items:\n- id 1 (red highlight): brown rice\n- id 2 (green highlight): kale\nGive each id's share of the group's total volume (fractions summing to 1), your confidence, the stacking relation and at most one question."
+ },
+ "gtrain:s002480|g5": {
+  "items": [
+   {
+    "id": 1,
+    "name": "dal",
+    "vol": 76.64372407417072
+   },
+   {
+    "id": 2,
+    "name": "rib",
+    "vol": 70.67618484168969
+   },
+   {
+    "id": 3,
+    "name": "meatloaf",
+    "vol": 107.50000000000001
+   },
+   {
+    "id": 4,
+    "name": "crispy-pork-rib",
+    "vol": 26.250000000000018
+   },
+   {
+    "id": 5,
+    "name": "crispy-pork-rib",
+    "vol": 26.250000000000018
+   }
+  ],
+  "images": [
+   "img/gtrain_s002480_g5_v0.jpg",
+   "img/gtrain_s002480_g5_v8.jpg",
+   "img/gtrain_s002480_g5_v16.jpg"
+  ],
+  "text": "Views 1-3 show the same serving. This touching group has 5 items:\n- id 1 (red highlight): dal\n- id 2 (green highlight): rib\n- id 3 (blue highlight): meatloaf\n- id 4 (yellow highlight): crispy-pork-rib\n- id 5 (purple highlight): crispy-pork-rib\nGive each id's share of the group's total volume (fractions summing to 1), your confidence, the stacking relation and at most one question."
+ },
+ "gtrain:s002480|g7": {
+  "items": [
+   {
+    "id": 6,
+    "name": "costco-california-sushi-roll-2",
+    "vol": 24.545454545454554
+   },
+   {
+    "id": 7,
+    "name": "costco-california-sushi-roll-2",
+    "vol": 24.545454545454554
+   }
+  ],
+  "images": [
+   "img/gtrain_s002480_g7_v0.jpg",
+   "img/gtrain_s002480_g7_v8.jpg",
+   "img/gtrain_s002480_g7_v16.jpg"
+  ],
+  "text": "Views 1-3 show the same serving. This touching group has 2 items:\n- id 6 (red highlight): costco-california-sushi-roll-2\n- id 7 (green highlight): costco-california-sushi-roll-2\nGive each id's share of the group's total volume (fractions summing to 1), your confidence, the stacking relation and at most one question."
+ },
+ "gtrain:s002481|g2": {
+  "items": [
+   {
+    "id": 1,
+    "name": "risotto",
+    "vol": 268.75053076639466
+   },
+   {
+    "id": 2,
+    "name": "melted cheese",
+    "vol": 12.776612015822257
+   }
+  ],
+  "images": [
+   "img/gtrain_s002481_g2_v0.jpg",
+   "img/gtrain_s002481_g2_v8.jpg",
+   "img/gtrain_s002481_g2_v16.jpg"
+  ],
+  "text": "Views 1-3 show the same serving. This touching group has 2 items:\n- id 1 (red highlight): risotto\n- id 2 (green highlight): melted cheese\nGive each id's share of the group's total volume (fractions summing to 1), your confidence, the stacking relation and at most one question."
+ },
+ "gtrain:s002492|g3": {
+  "items": [
+   {
+    "id": 1,
+    "name": "scrambled eggs",
+    "vol": 115.34467911035208
+   },
+   {
+    "id": 2,
+    "name": "cucumber-piece",
+    "vol": 57.500000000000014
+   },
+   {
+    "id": 3,
+    "name": "cucumber-piece",
+    "vol": 57.500000000000014
+   }
+  ],
+  "images": [
+   "img/gtrain_s002492_g3_v0.jpg",
+   "img/gtrain_s002492_g3_v8.jpg",
+   "img/gtrain_s002492_g3_v16.jpg"
+  ],
+  "text": "Views 1-3 show the same serving. This touching group has 3 items:\n- id 1 (red highlight): scrambled eggs\n- id 2 (green highlight): cucumber-piece\n- id 3 (blue highlight): cucumber-piece\nGive each id's share of the group's total volume (fractions summing to 1), your confidence, the stacking relation and at most one question."
+ },
+ "gtrain:s002502|g5": {
+  "items": [
+   {
+    "id": 1,
+    "name": "brown rice",
+    "vol": 120.29602968989307
+   },
+   {
+    "id": 2,
+    "name": "black beans",
+    "vol": 116.14498209384422
+   },
+   {
+    "id": 3,
+    "name": "corn",
+    "vol": 130.97317530432616
+   },
+   {
+    "id": 4,
+    "name": "salsa",
+    "vol": 4.3962880938295505
+   },
+   {
+    "id": 5,
+    "name": "sour cream",
+    "vol": 3.8140074017898145
+   }
+  ],
+  "images": [
+   "img/gtrain_s002502_g5_v0.jpg",
+   "img/gtrain_s002502_g5_v8.jpg",
+   "img/gtrain_s002502_g5_v16.jpg"
+  ],
+  "text": "Views 1-3 show the same serving. This touching group has 5 items:\n- id 1 (red highlight): brown rice\n- id 2 (green highlight): black beans\n- id 3 (blue highlight): corn\n- id 4 (yellow highlight): salsa\n- id 5 (purple highlight): sour cream\nGive each id's share of the group's total volume (fractions summing to 1), your confidence, the stacking relation and at most one question."
+ },
+ "gtrain:s002507|g3": {
+  "items": [
+   {
+    "id": 1,
+    "name": "dal",
+    "vol": 42.786955085621635
+   },
+   {
+    "id": 2,
+    "name": "white rice",
+    "vol": 94.81843737243541
+   },
+   {
+    "id": 3,
+    "name": "sour cream",
+    "vol": 5.381278680547191
+   }
+  ],
+  "images": [
+   "img/gtrain_s002507_g3_v0.jpg",
+   "img/gtrain_s002507_g3_v8.jpg",
+   "img/gtrain_s002507_g3_v16.jpg"
+  ],
+  "text": "Views 1-3 show the same serving. This touching group has 3 items:\n- id 1 (red highlight): dal\n- id 2 (green highlight): white rice\n- id 3 (blue highlight): sour cream\nGive each id's share of the group's total volume (fractions summing to 1), your confidence, the stacking relation and at most one question."
+ },
+ "gtrain:s002509|g3": {
+  "items": [
+   {
+    "id": 1,
+    "name": "white rice",
+    "vol": 168.80273955851038
+   },
+   {
+    "id": 2,
+    "name": "black beans",
+    "vol": 91.48059307359883
+   },
+   {
+    "id": 3,
+    "name": "lettuce",
+    "vol": 6.031247546137463
+   }
+  ],
+  "images": [
+   "img/gtrain_s002509_g3_v0.jpg",
+   "img/gtrain_s002509_g3_v8.jpg",
+   "img/gtrain_s002509_g3_v16.jpg"
+  ],
+  "text": "Views 1-3 show the same serving. This touching group has 3 items:\n- id 1 (red highlight): white rice\n- id 2 (green highlight): black beans\n- id 3 (blue highlight): lettuce\nGive each id's share of the group's total volume (fractions summing to 1), your confidence, the stacking relation and at most one question."
+ },
+ "gtrain:s002516|g3": {
+  "items": [
+   {
+    "id": 1,
+    "name": "white rice",
+    "vol": 11.134563839149603
+   },
+   {
+    "id": 2,
+    "name": "roasted eggplant",
+    "vol": 41.69007689271898
+   },
+   {
+    "id": 3,
+    "name": "spinach (raw)",
+    "vol": 6.761126934174476
+   }
+  ],
+  "images": [
+   "img/gtrain_s002516_g3_v0.jpg",
+   "img/gtrain_s002516_g3_v8.jpg",
+   "img/gtrain_s002516_g3_v16.jpg"
+  ],
+  "text": "Views 1-3 show the same serving. This touching group has 3 items:\n- id 1 (red highlight): white rice\n- id 2 (green highlight): roasted eggplant\n- id 3 (blue highlight): spinach (raw)\nGive each id's share of the group's total volume (fractions summing to 1), your confidence, the stacking relation and at most one question."
+ },
+ "gtrain:s002527|g3": {
+  "items": [
+   {
+    "id": 1,
+    "name": "spinach (raw)",
+    "vol": 4.562531415452481
+   },
+   {
+    "id": 2,
+    "name": "toast-with-strawberry-jam",
+    "vol": 110.00000000000001
+   },
+   {
+    "id": 3,
+    "name": "toast-with-strawberry-jam",
+    "vol": 110.00000000000001
+   }
+  ],
+  "images": [
+   "img/gtrain_s002527_g3_v0.jpg",
+   "img/gtrain_s002527_g3_v8.jpg",
+   "img/gtrain_s002527_g3_v16.jpg"
+  ],
+  "text": "Views 1-3 show the same serving. This touching group has 3 items:\n- id 1 (red highlight): spinach (raw)\n- id 2 (green highlight): toast-with-strawberry-jam\n- id 3 (blue highlight): toast-with-strawberry-jam\nGive each id's share of the group's total volume (fractions summing to 1), your confidence, the stacking relation and at most one question."
+ },
+ "gtrain:s002533|g5": {
+  "items": [
+   {
+    "id": 1,
+    "name": "hummus",
+    "vol": 111.08415348490827
+   },
+   {
+    "id": 2,
+    "name": "couscous",
+    "vol": 201.6936221311329
+   },
+   {
+    "id": 3,
+    "name": "gravy",
+    "vol": 4.6767841367118885
+   },
+   {
+    "id": 4,
+    "name": "pesto",
+    "vol": 5.062872070356531
+   },
+   {
+    "id": 5,
+    "name": "near-whole-chicken",
+    "vol": 165.75828925499212
+   }
+  ],
+  "images": [
+   "img/gtrain_s002533_g5_v0.jpg",
+   "img/gtrain_s002533_g5_v8.jpg",
+   "img/gtrain_s002533_g5_v16.jpg"
+  ],
+  "text": "Views 1-3 show the same serving. This touching group has 5 items:\n- id 1 (red highlight): hummus\n- id 2 (green highlight): couscous\n- id 3 (blue highlight): gravy\n- id 4 (yellow highlight): pesto\n- id 5 (purple highlight): near-whole-chicken\nGive each id's share of the group's total volume (fractions summing to 1), your confidence, the stacking relation and at most one question."
+ },
+ "gtrain:s002537|g2": {
+  "items": [
+   {
+    "id": 1,
+    "name": "green curry",
+    "vol": 19.695602343595535
+   },
+   {
+    "id": 2,
+    "name": "white rice",
+    "vol": 256.7919493577642
+   }
+  ],
+  "images": [
+   "img/gtrain_s002537_g2_v0.jpg",
+   "img/gtrain_s002537_g2_v8.jpg",
+   "img/gtrain_s002537_g2_v16.jpg"
+  ],
+  "text": "Views 1-3 show the same serving. This touching group has 2 items:\n- id 1 (red highlight): green curry\n- id 2 (green highlight): white rice\nGive each id's share of the group's total volume (fractions summing to 1), your confidence, the stacking relation and at most one question."
+ },
+ "gtrain:s002545|g5": {
+  "items": [
+   {
+    "id": 1,
+    "name": "chicken-wing",
+    "vol": 32.380952380952394
+   },
+   {
+    "id": 2,
+    "name": "costco-california-sushi-roll-5",
+    "vol": 21.818181818181824
+   },
+   {
+    "id": 3,
+    "name": "costco-california-sushi-roll-5",
+    "vol": 21.818181818181824
+   },
+   {
+    "id": 4,
+    "name": "toast-with-strawberry-jam",
+    "vol": 110.00000000000001
+   },
+   {
+    "id": 5,
+    "name": "toast-with-strawberry-jam",
+    "vol": 110.00000000000001
+   }
+  ],
+  "images": [
+   "img/gtrain_s002545_g5_v0.jpg",
+   "img/gtrain_s002545_g5_v8.jpg",
+   "img/gtrain_s002545_g5_v16.jpg"
+  ],
+  "text": "Views 1-3 show the same serving. This touching group has 5 items:\n- id 1 (red highlight): chicken-wing\n- id 2 (green highlight): costco-california-sushi-roll-5\n- id 3 (blue highlight): costco-california-sushi-roll-5\n- id 4 (yellow highlight): toast-with-strawberry-jam\n- id 5 (purple highlight): toast-with-strawberry-jam\nGive each id's share of the group's total volume (fractions summing to 1), your confidence, the stacking relation and at most one question."
+ },
+ "gtrain:s002548|g2": {
+  "items": [
+   {
+    "id": 1,
+    "name": "tomato soup",
+    "vol": 107.86429772484479
+   },
+   {
+    "id": 2,
+    "name": "pesto",
+    "vol": 10.331366182763297
+   }
+  ],
+  "images": [
+   "img/gtrain_s002548_g2_v0.jpg",
+   "img/gtrain_s002548_g2_v8.jpg",
+   "img/gtrain_s002548_g2_v16.jpg"
+  ],
+  "text": "Views 1-3 show the same serving. This touching group has 2 items:\n- id 1 (red highlight): tomato soup\n- id 2 (green highlight): pesto\nGive each id's share of the group's total volume (fractions summing to 1), your confidence, the stacking relation and at most one question."
+ },
+ "gtrain:s002549|g4": {
+  "items": [
+   {
+    "id": 1,
+    "name": "chicken-leg",
+    "vol": 64.29896753477898
+   },
+   {
+    "id": 2,
+    "name": "salad-chicken-strip",
+    "vol": 9.523809523809527
+   },
+   {
+    "id": 3,
+    "name": "toast-with-strawberry-jam",
+    "vol": 110.00000000000001
+   },
+   {
+    "id": 4,
+    "name": "toast-with-strawberry-jam",
+    "vol": 110.00000000000001
+   }
+  ],
+  "images": [
+   "img/gtrain_s002549_g4_v0.jpg",
+   "img/gtrain_s002549_g4_v8.jpg",
+   "img/gtrain_s002549_g4_v16.jpg"
+  ],
+  "text": "Views 1-3 show the same serving. This touching group has 4 items:\n- id 1 (red highlight): chicken-leg\n- id 2 (green highlight): salad-chicken-strip\n- id 3 (blue highlight): toast-with-strawberry-jam\n- id 4 (yellow highlight): toast-with-strawberry-jam\nGive each id's share of the group's total volume (fractions summing to 1), your confidence, the stacking relation and at most one question."
+ },
+ "gtrain:s002552|g2": {
+  "items": [
+   {
+    "id": 1,
+    "name": "green curry",
+    "vol": 56.854621260165544
+   },
+   {
+    "id": 2,
+    "name": "white rice",
+    "vol": 189.6307449653776
+   }
+  ],
+  "images": [
+   "img/gtrain_s002552_g2_v0.jpg",
+   "img/gtrain_s002552_g2_v8.jpg",
+   "img/gtrain_s002552_g2_v16.jpg"
+  ],
+  "text": "Views 1-3 show the same serving. This touching group has 2 items:\n- id 1 (red highlight): green curry\n- id 2 (green highlight): white rice\nGive each id's share of the group's total volume (fractions summing to 1), your confidence, the stacking relation and at most one question."
+ },
+ "gtrain:s002554|g4": {
+  "items": [
+   {
+    "id": 1,
+    "name": "dal",
+    "vol": 224.64617746793436
+   },
+   {
+    "id": 2,
+    "name": "ramen",
+    "vol": 107.73892043059858
+   },
+   {
+    "id": 3,
+    "name": "oatmeal",
+    "vol": 130.07673457941243
+   },
+   {
+    "id": 4,
+    "name": "chicken-wing",
+    "vol": 25.714285714285715
+   }
+  ],
+  "images": [
+   "img/gtrain_s002554_g4_v0.jpg",
+   "img/gtrain_s002554_g4_v8.jpg",
+   "img/gtrain_s002554_g4_v16.jpg"
+  ],
+  "text": "Views 1-3 show the same serving. This touching group has 4 items:\n- id 1 (red highlight): dal\n- id 2 (green highlight): ramen\n- id 3 (blue highlight): oatmeal\n- id 4 (yellow highlight): chicken-wing\nGive each id's share of the group's total volume (fractions summing to 1), your confidence, the stacking relation and at most one question."
+ },
+ "gtrain:s002562|g3": {
+  "items": [
+   {
+    "id": 1,
+    "name": "dal",
+    "vol": 105.72800118909117
+   },
+   {
+    "id": 2,
+    "name": "white rice",
+    "vol": 43.20619115654568
+   },
+   {
+    "id": 3,
+    "name": "sour cream",
+    "vol": 4.919193424566565
+   }
+  ],
+  "images": [
+   "img/gtrain_s002562_g3_v0.jpg",
+   "img/gtrain_s002562_g3_v8.jpg",
+   "img/gtrain_s002562_g3_v16.jpg"
+  ],
+  "text": "Views 1-3 show the same serving. This touching group has 3 items:\n- id 1 (red highlight): dal\n- id 2 (green highlight): white rice\n- id 3 (blue highlight): sour cream\nGive each id's share of the group's total volume (fractions summing to 1), your confidence, the stacking relation and at most one question."
+ },
+ "gtrain:s002564|g3": {
+  "items": [
+   {
+    "id": 1,
+    "name": "dal",
+    "vol": 133.52951506513426
+   },
+   {
+    "id": 2,
+    "name": "white rice",
+    "vol": 145.71388964800835
+   },
+   {
+    "id": 3,
+    "name": "sour cream",
+    "vol": 11.056446127942067
+   }
+  ],
+  "images": [
+   "img/gtrain_s002564_g3_v0.jpg",
+   "img/gtrain_s002564_g3_v8.jpg",
+   "img/gtrain_s002564_g3_v16.jpg"
+  ],
+  "text": "Views 1-3 show the same serving. This touching group has 3 items:\n- id 1 (red highlight): dal\n- id 2 (green highlight): white rice\n- id 3 (blue highlight): sour cream\nGive each id's share of the group's total volume (fractions summing to 1), your confidence, the stacking relation and at most one question."
+ },
+ "gtrain:s002571|g2": {
+  "items": [
+   {
+    "id": 1,
+    "name": "toast-with-strawberry-jam",
+    "vol": 110.00000000000001
+   },
+   {
+    "id": 2,
+    "name": "toast-with-strawberry-jam",
+    "vol": 110.00000000000001
+   }
+  ],
+  "images": [
+   "img/gtrain_s002571_g2_v0.jpg",
+   "img/gtrain_s002571_g2_v8.jpg",
+   "img/gtrain_s002571_g2_v16.jpg"
+  ],
+  "text": "Views 1-3 show the same serving. This touching group has 2 items:\n- id 1 (red highlight): toast-with-strawberry-jam\n- id 2 (green highlight): toast-with-strawberry-jam\nGive each id's share of the group's total volume (fractions summing to 1), your confidence, the stacking relation and at most one question."
+ },
+ "gtrain:s002575|g5": {
+  "items": [
+   {
+    "id": 1,
+    "name": "white rice",
+    "vol": 31.073500475115917
+   },
+   {
+    "id": 2,
+    "name": "refried beans",
+    "vol": 3.7973589111631947
+   },
+   {
+    "id": 3,
+    "name": "salsa",
+    "vol": 6.139615396182741
+   },
+   {
+    "id": 4,
+    "name": "toast-with-strawberry-jam",
+    "vol": 110.00000000000001
+   },
+   {
+    "id": 5,
+    "name": "toast-with-strawberry-jam",
+    "vol": 110.00000000000001
+   }
+  ],
+  "images": [
+   "img/gtrain_s002575_g5_v0.jpg",
+   "img/gtrain_s002575_g5_v8.jpg",
+   "img/gtrain_s002575_g5_v16.jpg"
+  ],
+  "text": "Views 1-3 show the same serving. This touching group has 5 items:\n- id 1 (red highlight): white rice\n- id 2 (green highlight): refried beans\n- id 3 (blue highlight): salsa\n- id 4 (yellow highlight): toast-with-strawberry-jam\n- id 5 (purple highlight): toast-with-strawberry-jam\nGive each id's share of the group's total volume (fractions summing to 1), your confidence, the stacking relation and at most one question."
+ },
+ "gtrain:s002577|g4": {
+  "items": [
+   {
+    "id": 1,
+    "name": "kale",
+    "vol": 5.571277871912974
+   },
+   {
+    "id": 2,
+    "name": "spinach (raw)",
+    "vol": 5.901914323071748
+   },
+   {
+    "id": 3,
+    "name": "toast-with-strawberry-jam",
+    "vol": 110.00000000000001
+   },
+   {
+    "id": 4,
+    "name": "toast-with-strawberry-jam",
+    "vol": 110.00000000000001
+   }
+  ],
+  "images": [
+   "img/gtrain_s002577_g4_v0.jpg",
+   "img/gtrain_s002577_g4_v8.jpg",
+   "img/gtrain_s002577_g4_v16.jpg"
+  ],
+  "text": "Views 1-3 show the same serving. This touching group has 4 items:\n- id 1 (red highlight): kale\n- id 2 (green highlight): spinach (raw)\n- id 3 (blue highlight): toast-with-strawberry-jam\n- id 4 (yellow highlight): toast-with-strawberry-jam\nGive each id's share of the group's total volume (fractions summing to 1), your confidence, the stacking relation and at most one question."
+ },
+ "gtrain:s002578|g8": {
+  "items": [
+   {
+    "id": 1,
+    "name": "lentil stew",
+    "vol": 237.05552066065522
+   },
+   {
+    "id": 3,
+    "name": "stack-of-tofu-4pc",
+    "vol": 91.42857142857144
+   },
+   {
+    "id": 4,
+    "name": "stack-of-tofu-4pc",
+    "vol": 91.42857142857144
+   },
+   {
+    "id": 5,
+    "name": "crispy-pork-rib",
+    "vol": 28.750000000000014
+   },
+   {
+    "id": 7,
+    "name": "costco-salad-sushi-roll-3",
+    "vol": 26.36363636363637
+   },
+   {
+    "id": 8,
+    "name": "costco-salad-sushi-roll-3",
+    "vol": 26.36363636363637
+   }
+  ],
+  "images": [
+   "img/gtrain_s002578_g8_v0.jpg",
+   "img/gtrain_s002578_g8_v8.jpg",
+   "img/gtrain_s002578_g8_v16.jpg"
+  ],
+  "text": "Views 1-3 show the same serving. This touching group has 6 items:\n- id 1 (red highlight): lentil stew\n- id 3 (green highlight): stack-of-tofu-4pc\n- id 4 (blue highlight): stack-of-tofu-4pc\n- id 5 (yellow highlight): crispy-pork-rib\n- id 7 (purple highlight): costco-salad-sushi-roll-3\n- id 8 (orange highlight): costco-salad-sushi-roll-3\nGive each id's share of the group's total volume (fractions summing to 1), your confidence, the stacking relation and at most one question."
+ },
+ "gtrain:s002582|g4": {
+  "items": [
+   {
+    "id": 1,
+    "name": "roasted eggplant",
+    "vol": 494.4792188282742
+   },
+   {
+    "id": 2,
+    "name": "guacamole",
+    "vol": 13.10110239265225
+   },
+   {
+    "id": 3,
+    "name": "cucumber-piece",
+    "vol": 57.500000000000014
+   },
+   {
+    "id": 4,
+    "name": "chicken-leg",
+    "vol": 38.09523809523811
+   }
+  ],
+  "images": [
+   "img/gtrain_s002582_g4_v0.jpg",
+   "img/gtrain_s002582_g4_v8.jpg",
+   "img/gtrain_s002582_g4_v16.jpg"
+  ],
+  "text": "Views 1-3 show the same serving. This touching group has 4 items:\n- id 1 (red highlight): roasted eggplant\n- id 2 (green highlight): guacamole\n- id 3 (blue highlight): cucumber-piece\n- id 4 (yellow highlight): chicken-leg\nGive each id's share of the group's total volume (fractions summing to 1), your confidence, the stacking relation and at most one question."
+ },
+ "gtrain:s002585|g3": {
+  "items": [
+   {
+    "id": 1,
+    "name": "white rice",
+    "vol": 31.150707226890866
+   },
+   {
+    "id": 2,
+    "name": "scrambled eggs",
+    "vol": 106.95134310513137
+   },
+   {
+    "id": 3,
+    "name": "chicken-wing",
+    "vol": 20.952380952380953
+   }
+  ],
+  "images": [
+   "img/gtrain_s002585_g3_v0.jpg",
+   "img/gtrain_s002585_g3_v8.jpg",
+   "img/gtrain_s002585_g3_v16.jpg"
+  ],
+  "text": "Views 1-3 show the same serving. This touching group has 3 items:\n- id 1 (red highlight): white rice\n- id 2 (green highlight): scrambled eggs\n- id 3 (blue highlight): chicken-wing\nGive each id's share of the group's total volume (fractions summing to 1), your confidence, the stacking relation and at most one question."
+ },
+ "gtrain:s002591|g5": {
+  "items": [
+   {
+    "id": 1,
+    "name": "black beans",
+    "vol": 291.38180344196553
+   },
+   {
+    "id": 2,
+    "name": "sour cream",
+    "vol": 9.035565885966841
+   },
+   {
+    "id": 3,
+    "name": "rib",
+    "vol": 97.3528026710355
+   },
+   {
+    "id": 4,
+    "name": "french-fry",
+    "vol": 7.500000000000001
+   },
+   {
+    "id": 5,
+    "name": "stack-of-tofu-4pc",
+    "vol": 91.42857142857144
+   }
+  ],
+  "images": [
+   "img/gtrain_s002591_g5_v0.jpg",
+   "img/gtrain_s002591_g5_v8.jpg",
+   "img/gtrain_s002591_g5_v16.jpg"
+  ],
+  "text": "Views 1-3 show the same serving. This touching group has 5 items:\n- id 1 (red highlight): black beans\n- id 2 (green highlight): sour cream\n- id 3 (blue highlight): rib\n- id 4 (yellow highlight): french-fry\n- id 5 (purple highlight): stack-of-tofu-4pc\nGive each id's share of the group's total volume (fractions summing to 1), your confidence, the stacking relation and at most one question."
+ },
+ "gtrain:s002594|g6": {
+  "items": [
+   {
+    "id": 1,
+    "name": "couscous",
+    "vol": 300.4863763917765
+   },
+   {
+    "id": 2,
+    "name": "curry sauce",
+    "vol": 7.398559299825504
+   },
+   {
+    "id": 3,
+    "name": "stack-of-tofu-4pc",
+    "vol": 91.42857142857144
+   },
+   {
+    "id": 4,
+    "name": "costco-shrimp-sushi-roll-2",
+    "vol": 31.818181818181827
+   },
+   {
+    "id": 5,
+    "name": "costco-shrimp-sushi-roll-2",
+    "vol": 31.818181818181827
+   },
+   {
+    "id": 6,
+    "name": "costco-california-sushi-roll-4",
+    "vol": 24.545454545454547
+   },
+   {
+    "id": 7,
+    "name": "costco-california-sushi-roll-4",
+    "vol": 24.545454545454547
+   }
+  ],
+  "images": [
+   "img/gtrain_s002594_g6_v0.jpg",
+   "img/gtrain_s002594_g6_v8.jpg",
+   "img/gtrain_s002594_g6_v16.jpg"
+  ],
+  "text": "Views 1-3 show the same serving. This touching group has 7 items:\n- id 1 (red highlight): couscous\n- id 2 (green highlight): curry sauce\n- id 3 (blue highlight): stack-of-tofu-4pc\n- id 4 (yellow highlight): costco-shrimp-sushi-roll-2\n- id 5 (purple highlight): costco-shrimp-sushi-roll-2\n- id 6 (orange highlight): costco-california-sushi-roll-4\n- id 7 (cyan highlight): costco-california-sushi-roll-4\nGive each id's share of the group's total volume (fractions summing to 1), your confidence, the stacking relation and at most one question."
+ },
+ "gtrain:s002599|g3": {
+  "items": [
+   {
+    "id": 1,
+    "name": "mashed potato",
+    "vol": 108.17583721256013
+   },
+   {
+    "id": 2,
+    "name": "corn",
+    "vol": 276.02563482148776
+   },
+   {
+    "id": 3,
+    "name": "gravy",
+    "vol": 8.546175758556952
+   }
+  ],
+  "images": [
+   "img/gtrain_s002599_g3_v0.jpg",
+   "img/gtrain_s002599_g3_v8.jpg",
+   "img/gtrain_s002599_g3_v16.jpg"
+  ],
+  "text": "Views 1-3 show the same serving. This touching group has 3 items:\n- id 1 (red highlight): mashed potato\n- id 2 (green highlight): corn\n- id 3 (blue highlight): gravy\nGive each id's share of the group's total volume (fractions summing to 1), your confidence, the stacking relation and at most one question."
+ },
+ "gval:s002049|g5": {
+  "items": [
+   {
+    "id": 1,
+    "name": "lentil stew",
+    "vol": 247.87269219713906
+   },
+   {
+    "id": 2,
+    "name": "spinach (raw)",
+    "vol": 4.763800739773582
+   },
+   {
+    "id": 3,
+    "name": "chicken-wing",
+    "vol": 31.428571428571452
+   },
+   {
+    "id": 4,
+    "name": "crispy-pork-rib",
+    "vol": 33.75000000000001
+   },
+   {
+    "id": 5,
+    "name": "crispy-pork-rib",
+    "vol": 33.75000000000001
+   },
+   {
+    "id": 6,
+    "name": "costco-salad-sushi-roll-2",
+    "vol": 25.454545454545467
+   },
+   {
+    "id": 7,
+    "name": "costco-salad-sushi-roll-2",
+    "vol": 25.454545454545467
+   }
+  ],
+  "images": [
+   "img/gval_s002049_g5_v0.jpg",
+   "img/gval_s002049_g5_v8.jpg",
+   "img/gval_s002049_g5_v16.jpg"
+  ],
+  "text": "Views 1-3 show the same serving. This touching group has 7 items:\n- id 1 (red highlight): lentil stew\n- id 2 (green highlight): spinach (raw)\n- id 3 (blue highlight): chicken-wing\n- id 4 (yellow highlight): crispy-pork-rib\n- id 5 (purple highlight): crispy-pork-rib\n- id 6 (orange highlight): costco-salad-sushi-roll-2\n- id 7 (cyan highlight): costco-salad-sushi-roll-2\nGive each id's share of the group's total volume (fractions summing to 1), your confidence, the stacking relation and at most one question."
+ },
+ "gval:s002101|g6": {
+  "items": [
+   {
+    "id": 1,
+    "name": "yogurt",
+    "vol": 284.7590813220918
+   },
+   {
+    "id": 2,
+    "name": "mashed potato",
+    "vol": 87.47536002682276
+   },
+   {
+    "id": 3,
+    "name": "tomato sauce",
+    "vol": 9.702764997461937
+   },
+   {
+    "id": 4,
+    "name": "melted cheese",
+    "vol": 7.7986049487139155
+   },
+   {
+    "id": 5,
+    "name": "meatloaf",
+    "vol": 422.50000000000006
+   },
+   {
+    "id": 6,
+    "name": "chicken-wing",
+    "vol": 31.42857142857143
+   }
+  ],
+  "images": [
+   "img/gval_s002101_g6_v0.jpg",
+   "img/gval_s002101_g6_v8.jpg",
+   "img/gval_s002101_g6_v16.jpg"
+  ],
+  "text": "Views 1-3 show the same serving. This touching group has 6 items:\n- id 1 (red highlight): yogurt\n- id 2 (green highlight): mashed potato\n- id 3 (blue highlight): tomato sauce\n- id 4 (yellow highlight): melted cheese\n- id 5 (purple highlight): meatloaf\n- id 6 (orange highlight): chicken-wing\nGive each id's share of the group's total volume (fractions summing to 1), your confidence, the stacking relation and at most one question."
+ },
+ "gval:s002132|g2": {
+  "items": [
+   {
+    "id": 1,
+    "name": "white rice",
+    "vol": 65.38366649826162
+   },
+   {
+    "id": 2,
+    "name": "black beans",
+    "vol": 101.73312372354376
+   }
+  ],
+  "images": [
+   "img/gval_s002132_g2_v0.jpg",
+   "img/gval_s002132_g2_v8.jpg",
+   "img/gval_s002132_g2_v16.jpg"
+  ],
+  "text": "Views 1-3 show the same serving. This touching group has 2 items:\n- id 1 (red highlight): white rice\n- id 2 (green highlight): black beans\nGive each id's share of the group's total volume (fractions summing to 1), your confidence, the stacking relation and at most one question."
+ },
+ "gval:s002441|g2": {
+  "items": [
+   {
+    "id": 1,
+    "name": "brown rice",
+    "vol": 334.69879965962303
+   },
+   {
+    "id": 2,
+    "name": "mixed greens",
+    "vol": 5.395854826090265
+   }
+  ],
+  "images": [
+   "img/gval_s002441_g2_v0.jpg",
+   "img/gval_s002441_g2_v8.jpg",
+   "img/gval_s002441_g2_v16.jpg"
+  ],
+  "text": "Views 1-3 show the same serving. This touching group has 2 items:\n- id 1 (red highlight): brown rice\n- id 2 (green highlight): mixed greens\nGive each id's share of the group's total volume (fractions summing to 1), your confidence, the stacking relation and at most one question."
+ },
+ "gval:s002445|g4": {
+  "items": [
+   {
+    "id": 1,
+    "name": "brown rice",
+    "vol": 325.7483598690283
+   },
+   {
+    "id": 2,
+    "name": "couscous",
+    "vol": 135.20150935633393
+   },
+   {
+    "id": 3,
+    "name": "gravy",
+    "vol": 8.591445970074002
+   },
+   {
+    "id": 4,
+    "name": "chicken-sandwich",
+    "vol": 434.2857142857143
+   }
+  ],
+  "images": [
+   "img/gval_s002445_g4_v0.jpg",
+   "img/gval_s002445_g4_v8.jpg",
+   "img/gval_s002445_g4_v16.jpg"
+  ],
+  "text": "Views 1-3 show the same serving. This touching group has 4 items:\n- id 1 (red highlight): brown rice\n- id 2 (green highlight): couscous\n- id 3 (blue highlight): gravy\n- id 4 (yellow highlight): chicken-sandwich\nGive each id's share of the group's total volume (fractions summing to 1), your confidence, the stacking relation and at most one question."
+ },
+ "v3train:s000003|g3": {
+  "items": [
+   {
+    "id": 1,
+    "name": "chicken curry",
+    "vol": 122.33869592271255
+   },
+   {
+    "id": 2,
+    "name": "pesto",
+    "vol": 7.157627135161726
+   },
+   {
+    "id": 3,
+    "name": "meatloaf",
+    "vol": 431.2500000000001
+   }
+  ],
+  "images": [
+   "img/v3train_s000003_g3_v0.jpg",
+   "img/v3train_s000003_g3_v8.jpg",
+   "img/v3train_s000003_g3_v16.jpg"
+  ],
+  "text": "Views 1-3 show the same serving. This touching group has 3 items:\n- id 1 (red highlight): chicken curry\n- id 2 (green highlight): pesto\n- id 3 (blue highlight): meatloaf\nGive each id's share of the group's total volume (fractions summing to 1), your confidence, the stacking relation and at most one question."
+ },
+ "v3train:s000006|g6": {
+  "items": [
+   {
+    "id": 1,
+    "name": "hummus",
+    "vol": 12.114220060157624
+   },
+   {
+    "id": 2,
+    "name": "couscous",
+    "vol": 40.24435316908438
+   },
+   {
+    "id": 3,
+    "name": "cucumber-piece",
+    "vol": 57.500000000000014
+   },
+   {
+    "id": 4,
+    "name": "cucumber-piece",
+    "vol": 57.500000000000014
+   },
+   {
+    "id": 5,
+    "name": "toast-with-strawberry-jam",
+    "vol": 110.00000000000001
+   },
+   {
+    "id": 6,
+    "name": "toast-with-strawberry-jam",
+    "vol": 110.00000000000001
+   }
+  ],
+  "images": [
+   "img/v3train_s000006_g6_v0.jpg",
+   "img/v3train_s000006_g6_v8.jpg",
+   "img/v3train_s000006_g6_v16.jpg"
+  ],
+  "text": "Views 1-3 show the same serving. This touching group has 6 items:\n- id 1 (red highlight): hummus\n- id 2 (green highlight): couscous\n- id 3 (blue highlight): cucumber-piece\n- id 4 (yellow highlight): cucumber-piece\n- id 5 (purple highlight): toast-with-strawberry-jam\n- id 6 (orange highlight): toast-with-strawberry-jam\nGive each id's share of the group's total volume (fractions summing to 1), your confidence, the stacking relation and at most one question."
+ },
+ "v3train:s000013|g2": {
+  "items": [
+   {
+    "id": 1,
+    "name": "toast-with-strawberry-jam",
+    "vol": 110.00000000000001
+   },
+   {
+    "id": 2,
+    "name": "toast-with-strawberry-jam",
+    "vol": 110.00000000000001
+   }
+  ],
+  "images": [
+   "img/v3train_s000013_g2_v0.jpg",
+   "img/v3train_s000013_g2_v8.jpg",
+   "img/v3train_s000013_g2_v16.jpg"
+  ],
+  "text": "Views 1-3 show the same serving. This touching group has 2 items:\n- id 1 (red highlight): toast-with-strawberry-jam\n- id 2 (green highlight): toast-with-strawberry-jam\nGive each id's share of the group's total volume (fractions summing to 1), your confidence, the stacking relation and at most one question."
+ },
+ "v3train:s000015|g3": {
+  "items": [
+   {
+    "id": 1,
+    "name": "ramen",
+    "vol": 173.63544984623397
+   },
+   {
+    "id": 2,
+    "name": "rib",
+    "vol": 17.399072541713643
+   },
+   {
+    "id": 3,
+    "name": "steak-piece",
+    "vol": 16.250000000000007
+   }
+  ],
+  "images": [
+   "img/v3train_s000015_g3_v0.jpg",
+   "img/v3train_s000015_g3_v8.jpg",
+   "img/v3train_s000015_g3_v16.jpg"
+  ],
+  "text": "Views 1-3 show the same serving. This touching group has 3 items:\n- id 1 (red highlight): ramen\n- id 2 (green highlight): rib\n- id 3 (blue highlight): steak-piece\nGive each id's share of the group's total volume (fractions summing to 1), your confidence, the stacking relation and at most one question."
+ },
+ "v3train:s000016|g6": {
+  "items": [
+   {
+    "id": 1,
+    "name": "egg whites",
+    "vol": 22.13718676016466
+   },
+   {
+    "id": 2,
+    "name": "yogurt",
+    "vol": 30.713318876540118
+   },
+   {
+    "id": 3,
+    "name": "white rice",
+    "vol": 68.95573995398206
+   },
+   {
+    "id": 4,
+    "name": "pesto",
+    "vol": 4.75077269153602
+   },
+   {
+    "id": 5,
+    "name": "meatloaf",
+    "vol": 213.75000000000009
+   },
+   {
+    "id": 6,
+    "name": "corn",
+    "vol": 108.00000000000003
+   },
+   {
+    "id": 7,
+    "name": "corn",
+    "vol": 80.00000000000003
+   }
+  ],
+  "images": [
+   "img/v3train_s000016_g6_v0.jpg",
+   "img/v3train_s000016_g6_v8.jpg",
+   "img/v3train_s000016_g6_v16.jpg"
+  ],
+  "text": "Views 1-3 show the same serving. This touching group has 7 items:\n- id 1 (red highlight): egg whites\n- id 2 (green highlight): yogurt\n- id 3 (blue highlight): white rice\n- id 4 (yellow highlight): pesto\n- id 5 (purple highlight): meatloaf\n- id 6 (orange highlight): corn\n- id 7 (cyan highlight): corn\nGive each id's share of the group's total volume (fractions summing to 1), your confidence, the stacking relation and at most one question."
+ },
+ "v3train:s000019|g3": {
+  "items": [
+   {
+    "id": 1,
+    "name": "brown rice",
+    "vol": 37.67766237742679
+   },
+   {
+    "id": 2,
+    "name": "black beans",
+    "vol": 159.07146165169743
+   },
+   {
+    "id": 3,
+    "name": "corn",
+    "vol": 100.96881361221824
+   }
+  ],
+  "images": [
+   "img/v3train_s000019_g3_v0.jpg",
+   "img/v3train_s000019_g3_v8.jpg",
+   "img/v3train_s000019_g3_v16.jpg"
+  ],
+  "text": "Views 1-3 show the same serving. This touching group has 3 items:\n- id 1 (red highlight): brown rice\n- id 2 (green highlight): black beans\n- id 3 (blue highlight): corn\nGive each id's share of the group's total volume (fractions summing to 1), your confidence, the stacking relation and at most one question."
+ },
+ "v3train:s000024|g3": {
+  "items": [
+   {
+    "id": 1,
+    "name": "egg whites",
+    "vol": 122.0468266889296
+   },
+   {
+    "id": 2,
+    "name": "cucumber-piece",
+    "vol": 57.500000000000014
+   },
+   {
+    "id": 3,
+    "name": "cucumber-piece",
+    "vol": 57.500000000000014
+   }
+  ],
+  "images": [
+   "img/v3train_s000024_g3_v0.jpg",
+   "img/v3train_s000024_g3_v8.jpg",
+   "img/v3train_s000024_g3_v16.jpg"
+  ],
+  "text": "Views 1-3 show the same serving. This touching group has 3 items:\n- id 1 (red highlight): egg whites\n- id 2 (green highlight): cucumber-piece\n- id 3 (blue highlight): cucumber-piece\nGive each id's share of the group's total volume (fractions summing to 1), your confidence, the stacking relation and at most one question."
+ },
+ "v3train:s000030|g2": {
+  "items": [
+   {
+    "id": 1,
+    "name": "dal",
+    "vol": 168.91487724197518
+   },
+   {
+    "id": 2,
+    "name": "sour cream",
+    "vol": 5.744171890517638
+   }
+  ],
+  "images": [
+   "img/v3train_s000030_g2_v0.jpg",
+   "img/v3train_s000030_g2_v8.jpg",
+   "img/v3train_s000030_g2_v16.jpg"
+  ],
+  "text": "Views 1-3 show the same serving. This touching group has 2 items:\n- id 1 (red highlight): dal\n- id 2 (green highlight): sour cream\nGive each id's share of the group's total volume (fractions summing to 1), your confidence, the stacking relation and at most one question."
+ },
+ "v3train:s000033|g4": {
+  "items": [
+   {
+    "id": 1,
+    "name": "lettuce",
+    "vol": 4.59955960742683
+   },
+   {
+    "id": 3,
+    "name": "toast-with-strawberry-jam",
+    "vol": 110.00000000000001
+   },
+   {
+    "id": 4,
+    "name": "toast-with-strawberry-jam",
+    "vol": 110.00000000000001
+   }
+  ],
+  "images": [
+   "img/v3train_s000033_g4_v0.jpg",
+   "img/v3train_s000033_g4_v8.jpg",
+   "img/v3train_s000033_g4_v16.jpg"
+  ],
+  "text": "Views 1-3 show the same serving. This touching group has 3 items:\n- id 1 (red highlight): lettuce\n- id 3 (green highlight): toast-with-strawberry-jam\n- id 4 (blue highlight): toast-with-strawberry-jam\nGive each id's share of the group's total volume (fractions summing to 1), your confidence, the stacking relation and at most one question."
+ },
+ "v3train:s000041|g2": {
+  "items": [
+   {
+    "id": 1,
+    "name": "toast-with-strawberry-jam",
+    "vol": 110.00000000000001
+   },
+   {
+    "id": 2,
+    "name": "toast-with-strawberry-jam",
+    "vol": 110.00000000000001
+   }
+  ],
+  "images": [
+   "img/v3train_s000041_g2_v0.jpg",
+   "img/v3train_s000041_g2_v8.jpg",
+   "img/v3train_s000041_g2_v16.jpg"
+  ],
+  "text": "Views 1-3 show the same serving. This touching group has 2 items:\n- id 1 (red highlight): toast-with-strawberry-jam\n- id 2 (green highlight): toast-with-strawberry-jam\nGive each id's share of the group's total volume (fractions summing to 1), your confidence, the stacking relation and at most one question."
+ },
+ "v3train:s000044|g4": {
+  "items": [
+   {
+    "id": 1,
+    "name": "mac and cheese",
+    "vol": 7.444423042138177
+   },
+   {
+    "id": 2,
+    "name": "chicken curry",
+    "vol": 19.32337832367517
+   },
+   {
+    "id": 3,
+    "name": "chicken-leg",
+    "vol": 30.47619047619049
+   },
+   {
+    "id": 4,
+    "name": "costco-shrimp-sushi-roll-3",
+    "vol": 30.000000000000004
+   },
+   {
+    "id": 5,
+    "name": "costco-shrimp-sushi-roll-3",
+    "vol": 30.000000000000004
+   }
+  ],
+  "images": [
+   "img/v3train_s000044_g4_v0.jpg",
+   "img/v3train_s000044_g4_v8.jpg",
+   "img/v3train_s000044_g4_v16.jpg"
+  ],
+  "text": "Views 1-3 show the same serving. This touching group has 5 items:\n- id 1 (red highlight): mac and cheese\n- id 2 (green highlight): chicken curry\n- id 3 (blue highlight): chicken-leg\n- id 4 (yellow highlight): costco-shrimp-sushi-roll-3\n- id 5 (purple highlight): costco-shrimp-sushi-roll-3\nGive each id's share of the group's total volume (fractions summing to 1), your confidence, the stacking relation and at most one question."
+ },
+ "v3train:s000052|g3": {
+  "items": [
+   {
+    "id": 1,
+    "name": "scrambled eggs",
+    "vol": 505.3648221433962
+   },
+   {
+    "id": 2,
+    "name": "toast-with-strawberry-jam",
+    "vol": 110.00000000000001
+   },
+   {
+    "id": 3,
+    "name": "toast-with-strawberry-jam",
+    "vol": 110.00000000000001
+   }
+  ],
+  "images": [
+   "img/v3train_s000052_g3_v0.jpg",
+   "img/v3train_s000052_g3_v8.jpg",
+   "img/v3train_s000052_g3_v16.jpg"
+  ],
+  "text": "Views 1-3 show the same serving. This touching group has 3 items:\n- id 1 (red highlight): scrambled eggs\n- id 2 (green highlight): toast-with-strawberry-jam\n- id 3 (blue highlight): toast-with-strawberry-jam\nGive each id's share of the group's total volume (fractions summing to 1), your confidence, the stacking relation and at most one question."
+ },
+ "v3train:s000065|g2": {
+  "items": [
+   {
+    "id": 1,
+    "name": "mashed potato",
+    "vol": 299.5203227128256
+   },
+   {
+    "id": 2,
+    "name": "gravy",
+    "vol": 8.151375903390377
+   }
+  ],
+  "images": [
+   "img/v3train_s000065_g2_v0.jpg",
+   "img/v3train_s000065_g2_v8.jpg",
+   "img/v3train_s000065_g2_v16.jpg"
+  ],
+  "text": "Views 1-3 show the same serving. This touching group has 2 items:\n- id 1 (red highlight): mashed potato\n- id 2 (green highlight): gravy\nGive each id's share of the group's total volume (fractions summing to 1), your confidence, the stacking relation and at most one question."
+ },
+ "v3train:s000069|g2": {
+  "items": [
+   {
+    "id": 1,
+    "name": "toast-with-strawberry-jam",
+    "vol": 110.00000000000001
+   },
+   {
+    "id": 2,
+    "name": "toast-with-strawberry-jam",
+    "vol": 110.00000000000001
+   }
+  ],
+  "images": [
+   "img/v3train_s000069_g2_v0.jpg",
+   "img/v3train_s000069_g2_v8.jpg",
+   "img/v3train_s000069_g2_v16.jpg"
+  ],
+  "text": "Views 1-3 show the same serving. This touching group has 2 items:\n- id 1 (red highlight): toast-with-strawberry-jam\n- id 2 (green highlight): toast-with-strawberry-jam\nGive each id's share of the group's total volume (fractions summing to 1), your confidence, the stacking relation and at most one question."
+ },
+ "v3train:s000078|g2": {
+  "items": [
+   {
+    "id": 1,
+    "name": "toast-with-strawberry-jam",
+    "vol": 110.00000000000001
+   },
+   {
+    "id": 2,
+    "name": "toast-with-strawberry-jam",
+    "vol": 110.00000000000001
+   }
+  ],
+  "images": [
+   "img/v3train_s000078_g2_v0.jpg",
+   "img/v3train_s000078_g2_v8.jpg",
+   "img/v3train_s000078_g2_v16.jpg"
+  ],
+  "text": "Views 1-3 show the same serving. This touching group has 2 items:\n- id 1 (red highlight): toast-with-strawberry-jam\n- id 2 (green highlight): toast-with-strawberry-jam\nGive each id's share of the group's total volume (fractions summing to 1), your confidence, the stacking relation and at most one question."
+ },
+ "v3train:s000080|g2": {
+  "items": [
+   {
+    "id": 1,
+    "name": "granola",
+    "vol": 441.35783589846574
+   },
+   {
+    "id": 2,
+    "name": "mixed greens",
+    "vol": 5.313470771708616
+   }
+  ],
+  "images": [
+   "img/v3train_s000080_g2_v0.jpg",
+   "img/v3train_s000080_g2_v8.jpg",
+   "img/v3train_s000080_g2_v16.jpg"
+  ],
+  "text": "Views 1-3 show the same serving. This touching group has 2 items:\n- id 1 (red highlight): granola\n- id 2 (green highlight): mixed greens\nGive each id's share of the group's total volume (fractions summing to 1), your confidence, the stacking relation and at most one question."
+ },
+ "v3train:s000081|g8": {
+  "items": [
+   {
+    "id": 1,
+    "name": "pumpkin soup",
+    "vol": 278.8284424693452
+   },
+   {
+    "id": 2,
+    "name": "dal",
+    "vol": 33.73227990609529
+   },
+   {
+    "id": 3,
+    "name": "melted cheese",
+    "vol": 6.7772245055308575
+   },
+   {
+    "id": 4,
+    "name": "asian-pear",
+    "vol": 271.2499999999999
+   },
+   {
+    "id": 5,
+    "name": "crispy-pork-rib",
+    "vol": 45.00000000000001
+   },
+   {
+    "id": 6,
+    "name": "crispy-pork-rib",
+    "vol": 45.00000000000001
+   },
+   {
+    "id": 7,
+    "name": "costco-california-sushi-roll-3",
+    "vol": 25.454545454545467
+   },
+   {
+    "id": 8,
+    "name": "costco-california-sushi-roll-3",
+    "vol": 25.454545454545467
+   }
+  ],
+  "images": [
+   "img/v3train_s000081_g8_v0.jpg",
+   "img/v3train_s000081_g8_v8.jpg",
+   "img/v3train_s000081_g8_v16.jpg"
+  ],
+  "text": "Views 1-3 show the same serving. This touching group has 8 items:\n- id 1 (red highlight): pumpkin soup\n- id 2 (green highlight): dal\n- id 3 (blue highlight): melted cheese\n- id 4 (yellow highlight): asian-pear\n- id 5 (purple highlight): crispy-pork-rib\n- id 6 (orange highlight): crispy-pork-rib\n- id 7 (cyan highlight): costco-california-sushi-roll-3\n- id 8 (magenta highlight): costco-california-sushi-roll-3\nGive each id's share of the group's total volume (fractions summing to 1), your confidence, the stacking relation and at most one question."
+ },
+ "v3train:s000089|g4": {
+  "items": [
+   {
+    "id": 1,
+    "name": "chicken-wing",
+    "vol": 25.71428571428573
+   },
+   {
+    "id": 2,
+    "name": "costco-shrimp-sushi-roll-2",
+    "vol": 31.818181818181827
+   },
+   {
+    "id": 3,
+    "name": "costco-shrimp-sushi-roll-2",
+    "vol": 31.818181818181827
+   },
+   {
+    "id": 4,
+    "name": "cucumber-piece",
+    "vol": 57.500000000000014
+   },
+   {
+    "id": 5,
+    "name": "cucumber-piece",
+    "vol": 57.500000000000014
+   }
+  ],
+  "images": [
+   "img/v3train_s000089_g4_v0.jpg",
+   "img/v3train_s000089_g4_v8.jpg",
+   "img/v3train_s000089_g4_v16.jpg"
+  ],
+  "text": "Views 1-3 show the same serving. This touching group has 5 items:\n- id 1 (red highlight): chicken-wing\n- id 2 (green highlight): costco-shrimp-sushi-roll-2\n- id 3 (blue highlight): costco-shrimp-sushi-roll-2\n- id 4 (yellow highlight): cucumber-piece\n- id 5 (purple highlight): cucumber-piece\nGive each id's share of the group's total volume (fractions summing to 1), your confidence, the stacking relation and at most one question."
+ },
+ "v3train:s000090|g3": {
+  "items": [
+   {
+    "id": 1,
+    "name": "oatmeal",
+    "vol": 378.24370175978316
+   },
+   {
+    "id": 2,
+    "name": "toast-with-strawberry-jam",
+    "vol": 110.00000000000001
+   },
+   {
+    "id": 3,
+    "name": "toast-with-strawberry-jam",
+    "vol": 110.00000000000001
+   }
+  ],
+  "images": [
+   "img/v3train_s000090_g3_v0.jpg",
+   "img/v3train_s000090_g3_v8.jpg",
+   "img/v3train_s000090_g3_v16.jpg"
+  ],
+  "text": "Views 1-3 show the same serving. This touching group has 3 items:\n- id 1 (red highlight): oatmeal\n- id 2 (green highlight): toast-with-strawberry-jam\n- id 3 (blue highlight): toast-with-strawberry-jam\nGive each id's share of the group's total volume (fractions summing to 1), your confidence, the stacking relation and at most one question."
+ },
+ "v3train:s000094|g4": {
+  "items": [
+   {
+    "id": 1,
+    "name": "costco-california-sushi-roll-4",
+    "vol": 24.545454545454547
+   },
+   {
+    "id": 2,
+    "name": "costco-salad-sushi-roll-4",
+    "vol": 27.272727272727277
+   },
+   {
+    "id": 3,
+    "name": "toast-with-strawberry-jam",
+    "vol": 110.00000000000001
+   },
+   {
+    "id": 4,
+    "name": "toast-with-strawberry-jam",
+    "vol": 110.00000000000001
+   }
+  ],
+  "images": [
+   "img/v3train_s000094_g4_v0.jpg",
+   "img/v3train_s000094_g4_v8.jpg",
+   "img/v3train_s000094_g4_v16.jpg"
+  ],
+  "text": "Views 1-3 show the same serving. This touching group has 4 items:\n- id 1 (red highlight): costco-california-sushi-roll-4\n- id 2 (green highlight): costco-salad-sushi-roll-4\n- id 3 (blue highlight): toast-with-strawberry-jam\n- id 4 (yellow highlight): toast-with-strawberry-jam\nGive each id's share of the group's total volume (fractions summing to 1), your confidence, the stacking relation and at most one question."
+ },
+ "v3train:s000098|g2": {
+  "items": [
+   {
+    "id": 1,
+    "name": "toast-with-strawberry-jam",
+    "vol": 110.00000000000001
+   },
+   {
+    "id": 2,
+    "name": "toast-with-strawberry-jam",
+    "vol": 110.00000000000001
+   }
+  ],
+  "images": [
+   "img/v3train_s000098_g2_v0.jpg",
+   "img/v3train_s000098_g2_v8.jpg",
+   "img/v3train_s000098_g2_v16.jpg"
+  ],
+  "text": "Views 1-3 show the same serving. This touching group has 2 items:\n- id 1 (red highlight): toast-with-strawberry-jam\n- id 2 (green highlight): toast-with-strawberry-jam\nGive each id's share of the group's total volume (fractions summing to 1), your confidence, the stacking relation and at most one question."
+ },
+ "v3train:s000143|g6": {
+  "items": [
+   {
+    "id": 1,
+    "name": "costco-salad-sushi-roll-3",
+    "vol": 26.36363636363637
+   },
+   {
+    "id": 2,
+    "name": "costco-salad-sushi-roll-3",
+    "vol": 26.36363636363637
+   },
+   {
+    "id": 3,
+    "name": "costco-salad-sushi-roll-6",
+    "vol": 28.18181818181819
+   },
+   {
+    "id": 4,
+    "name": "costco-salad-sushi-roll-6",
+    "vol": 28.18181818181819
+   },
+   {
+    "id": 5,
+    "name": "cucumber-piece",
+    "vol": 57.500000000000014
+   },
+   {
+    "id": 6,
+    "name": "cucumber-piece",
+    "vol": 57.500000000000014
+   },
+   {
+    "id": 7,
+    "name": "toast-with-strawberry-jam",
+    "vol": 110.00000000000001
+   },
+   {
+    "id": 8,
+    "name": "toast-with-strawberry-jam",
+    "vol": 110.00000000000001
+   }
+  ],
+  "images": [
+   "img/v3train_s000143_g6_v0.jpg",
+   "img/v3train_s000143_g6_v8.jpg",
+   "img/v3train_s000143_g6_v16.jpg"
+  ],
+  "text": "Views 1-3 show the same serving. This touching group has 8 items:\n- id 1 (red highlight): costco-salad-sushi-roll-3\n- id 2 (green highlight): costco-salad-sushi-roll-3\n- id 3 (blue highlight): costco-salad-sushi-roll-6\n- id 4 (yellow highlight): costco-salad-sushi-roll-6\n- id 5 (purple highlight): cucumber-piece\n- id 6 (orange highlight): cucumber-piece\n- id 7 (cyan highlight): toast-with-strawberry-jam\n- id 8 (magenta highlight): toast-with-strawberry-jam\nGive each id's share of the group's total volume (fractions summing to 1), your confidence, the stacking relation and at most one question."
+ },
+ "v3train:s000146|g2": {
+  "items": [
+   {
+    "id": 1,
+    "name": "toast-with-strawberry-jam",
+    "vol": 110.00000000000001
+   },
+   {
+    "id": 2,
+    "name": "toast-with-strawberry-jam",
+    "vol": 110.00000000000001
+   }
+  ],
+  "images": [
+   "img/v3train_s000146_g2_v0.jpg",
+   "img/v3train_s000146_g2_v8.jpg",
+   "img/v3train_s000146_g2_v16.jpg"
+  ],
+  "text": "Views 1-3 show the same serving. This touching group has 2 items:\n- id 1 (red highlight): toast-with-strawberry-jam\n- id 2 (green highlight): toast-with-strawberry-jam\nGive each id's share of the group's total volume (fractions summing to 1), your confidence, the stacking relation and at most one question."
+ },
+ "v3train:s000153|g4": {
+  "items": [
+   {
+    "id": 1,
+    "name": "chicken-wing",
+    "vol": 25.71428571428573
+   },
+   {
+    "id": 2,
+    "name": "crispy-pork-rib",
+    "vol": 33.75000000000002
+   },
+   {
+    "id": 3,
+    "name": "toast-with-strawberry-jam",
+    "vol": 110.00000000000001
+   },
+   {
+    "id": 4,
+    "name": "toast-with-strawberry-jam",
+    "vol": 110.00000000000001
+   }
+  ],
+  "images": [
+   "img/v3train_s000153_g4_v0.jpg",
+   "img/v3train_s000153_g4_v8.jpg",
+   "img/v3train_s000153_g4_v16.jpg"
+  ],
+  "text": "Views 1-3 show the same serving. This touching group has 4 items:\n- id 1 (red highlight): chicken-wing\n- id 2 (green highlight): crispy-pork-rib\n- id 3 (blue highlight): toast-with-strawberry-jam\n- id 4 (yellow highlight): toast-with-strawberry-jam\nGive each id's share of the group's total volume (fractions summing to 1), your confidence, the stacking relation and at most one question."
+ },
+ "v3train:s000178|g2": {
+  "items": [
+   {
+    "id": 1,
+    "name": "white rice",
+    "vol": 578.8657100647112
+   },
+   {
+    "id": 2,
+    "name": "lettuce",
+    "vol": 8.117822940587208
+   }
+  ],
+  "images": [
+   "img/v3train_s000178_g2_v0.jpg",
+   "img/v3train_s000178_g2_v8.jpg",
+   "img/v3train_s000178_g2_v16.jpg"
+  ],
+  "text": "Views 1-3 show the same serving. This touching group has 2 items:\n- id 1 (red highlight): white rice\n- id 2 (green highlight): lettuce\nGive each id's share of the group's total volume (fractions summing to 1), your confidence, the stacking relation and at most one question."
+ },
+ "v3train:s000188|g6": {
+  "items": [
+   {
+    "id": 1,
+    "name": "pumpkin soup",
+    "vol": 285.52910821703995
+   },
+   {
+    "id": 2,
+    "name": "curry sauce",
+    "vol": 9.821890038697145
+   },
+   {
+    "id": 3,
+    "name": "kale",
+    "vol": 5.826647783055816
+   },
+   {
+    "id": 4,
+    "name": "nature-valley-granola-bar",
+    "vol": 28.888888888888903
+   },
+   {
+    "id": 5,
+    "name": "meatball",
+    "vol": 46.250000000000014
+   },
+   {
+    "id": 6,
+    "name": "meatball",
+    "vol": 46.250000000000014
+   }
+  ],
+  "images": [
+   "img/v3train_s000188_g6_v0.jpg",
+   "img/v3train_s000188_g6_v8.jpg",
+   "img/v3train_s000188_g6_v16.jpg"
+  ],
+  "text": "Views 1-3 show the same serving. This touching group has 6 items:\n- id 1 (red highlight): pumpkin soup\n- id 2 (green highlight): curry sauce\n- id 3 (blue highlight): kale\n- id 4 (yellow highlight): nature-valley-granola-bar\n- id 5 (purple highlight): meatball\n- id 6 (orange highlight): meatball\nGive each id's share of the group's total volume (fractions summing to 1), your confidence, the stacking relation and at most one question."
+ },
+ "v3train:s000190|g2": {
+  "items": [
+   {
+    "id": 1,
+    "name": "toast-with-strawberry-jam",
+    "vol": 78.38276529022328
+   },
+   {
+    "id": 2,
+    "name": "toast-with-strawberry-jam",
+    "vol": 78.38276529022328
+   }
+  ],
+  "images": [
+   "img/v3train_s000190_g2_v0.jpg",
+   "img/v3train_s000190_g2_v8.jpg",
+   "img/v3train_s000190_g2_v16.jpg"
+  ],
+  "text": "Views 1-3 show the same serving. This touching group has 2 items:\n- id 1 (red highlight): toast-with-strawberry-jam\n- id 2 (green highlight): toast-with-strawberry-jam\nGive each id's share of the group's total volume (fractions summing to 1), your confidence, the stacking relation and at most one question."
+ },
+ "v3train:s000191|g4": {
+  "items": [
+   {
+    "id": 1,
+    "name": "baked beans",
+    "vol": 124.6395857617288
+   },
+   {
+    "id": 2,
+    "name": "mac and cheese",
+    "vol": 70.96022271743887
+   },
+   {
+    "id": 3,
+    "name": "chocolate-granola-bar",
+    "vol": 77.77777777777779
+   },
+   {
+    "id": 4,
+    "name": "chicken-wing",
+    "vol": 20.952380952380953
+   },
+   {
+    "id": 5,
+    "name": "stack-of-tofu-4pc",
+    "vol": 91.42857142857144
+   }
+  ],
+  "images": [
+   "img/v3train_s000191_g4_v0.jpg",
+   "img/v3train_s000191_g4_v8.jpg",
+   "img/v3train_s000191_g4_v16.jpg"
+  ],
+  "text": "Views 1-3 show the same serving. This touching group has 5 items:\n- id 1 (red highlight): baked beans\n- id 2 (green highlight): mac and cheese\n- id 3 (blue highlight): chocolate-granola-bar\n- id 4 (yellow highlight): chicken-wing\n- id 5 (purple highlight): stack-of-tofu-4pc\nGive each id's share of the group's total volume (fractions summing to 1), your confidence, the stacking relation and at most one question."
+ },
+ "v3train:s000193|g5": {
+  "items": [
+   {
+    "id": 1,
+    "name": "penne in tomato sauce",
+    "vol": 104.40907626774268
+   },
+   {
+    "id": 2,
+    "name": "pesto",
+    "vol": 15.342650439317667
+   },
+   {
+    "id": 4,
+    "name": "toast-with-strawberry-jam",
+    "vol": 110.00000000000001
+   },
+   {
+    "id": 5,
+    "name": "toast-with-strawberry-jam",
+    "vol": 110.00000000000001
+   },
+   {
+    "id": 6,
+    "name": "meatball",
+    "vol": 46.250000000000014
+   },
+   {
+    "id": 7,
+    "name": "meatball",
+    "vol": 46.250000000000014
+   }
+  ],
+  "images": [
+   "img/v3train_s000193_g5_v0.jpg",
+   "img/v3train_s000193_g5_v8.jpg",
+   "img/v3train_s000193_g5_v16.jpg"
+  ],
+  "text": "Views 1-3 show the same serving. This touching group has 6 items:\n- id 1 (red highlight): penne in tomato sauce\n- id 2 (green highlight): pesto\n- id 4 (blue highlight): toast-with-strawberry-jam\n- id 5 (yellow highlight): toast-with-strawberry-jam\n- id 6 (purple highlight): meatball\n- id 7 (orange highlight): meatball\nGive each id's share of the group's total volume (fractions summing to 1), your confidence, the stacking relation and at most one question."
+ },
+ "v3train:s000194|g3": {
+  "items": [
+   {
+    "id": 1,
+    "name": "mashed potato",
+    "vol": 284.75608032617964
+   },
+   {
+    "id": 2,
+    "name": "cucumber-piece",
+    "vol": 57.500000000000014
+   },
+   {
+    "id": 3,
+    "name": "cucumber-piece",
+    "vol": 57.500000000000014
+   }
+  ],
+  "images": [
+   "img/v3train_s000194_g3_v0.jpg",
+   "img/v3train_s000194_g3_v8.jpg",
+   "img/v3train_s000194_g3_v16.jpg"
+  ],
+  "text": "Views 1-3 show the same serving. This touching group has 3 items:\n- id 1 (red highlight): mashed potato\n- id 2 (green highlight): cucumber-piece\n- id 3 (blue highlight): cucumber-piece\nGive each id's share of the group's total volume (fractions summing to 1), your confidence, the stacking relation and at most one question."
+ },
+ "v3train:s000211|g8": {
+  "items": [
+   {
+    "id": 1,
+    "name": "polenta",
+    "vol": 175.9916975818024
+   },
+   {
+    "id": 2,
+    "name": "melted cheese",
+    "vol": 8.491595293877884
+   },
+   {
+    "id": 3,
+    "name": "cucumber-piece",
+    "vol": 57.500000000000014
+   },
+   {
+    "id": 4,
+    "name": "cucumber-piece",
+    "vol": 57.500000000000014
+   },
+   {
+    "id": 5,
+    "name": "costco-shrimp-sushi-roll-3",
+    "vol": 30.000000000000004
+   },
+   {
+    "id": 6,
+    "name": "costco-shrimp-sushi-roll-2",
+    "vol": 31.818181818181827
+   },
+   {
+    "id": 7,
+    "name": "costco-shrimp-sushi-roll-3",
+    "vol": 30.000000000000004
+   },
+   {
+    "id": 8,
+    "name": "costco-shrimp-sushi-roll-2",
+    "vol": 31.818181818181827
+   }
+  ],
+  "images": [
+   "img/v3train_s000211_g8_v0.jpg",
+   "img/v3train_s000211_g8_v8.jpg",
+   "img/v3train_s000211_g8_v16.jpg"
+  ],
+  "text": "Views 1-3 show the same serving. This touching group has 8 items:\n- id 1 (red highlight): polenta\n- id 2 (green highlight): melted cheese\n- id 3 (blue highlight): cucumber-piece\n- id 4 (yellow highlight): cucumber-piece\n- id 5 (purple highlight): costco-shrimp-sushi-roll-3\n- id 6 (orange highlight): costco-shrimp-sushi-roll-2\n- id 7 (cyan highlight): costco-shrimp-sushi-roll-3\n- id 8 (magenta highlight): costco-shrimp-sushi-roll-2\nGive each id's share of the group's total volume (fractions summing to 1), your confidence, the stacking relation and at most one question."
+ },
+ "v3train:s000218|g3": {
+  "items": [
+   {
+    "id": 1,
+    "name": "congee",
+    "vol": 234.54835785364227
+   },
+   {
+    "id": 2,
+    "name": "stack-of-tofu-4pc",
+    "vol": 91.42857142857144
+   },
+   {
+    "id": 3,
+    "name": "stack-of-tofu-4pc",
+    "vol": 91.42857142857144
+   }
+  ],
+  "images": [
+   "img/v3train_s000218_g3_v0.jpg",
+   "img/v3train_s000218_g3_v8.jpg",
+   "img/v3train_s000218_g3_v16.jpg"
+  ],
+  "text": "Views 1-3 show the same serving. This touching group has 3 items:\n- id 1 (red highlight): congee\n- id 2 (green highlight): stack-of-tofu-4pc\n- id 3 (blue highlight): stack-of-tofu-4pc\nGive each id's share of the group's total volume (fractions summing to 1), your confidence, the stacking relation and at most one question."
+ },
+ "v3train:s000222|g4": {
+  "items": [
+   {
+    "id": 1,
+    "name": "lamb-shank",
+    "vol": 107.87535639851997
+   },
+   {
+    "id": 2,
+    "name": "shrimp-salad-roll",
+    "vol": 70.76230797346099
+   },
+   {
+    "id": 3,
+    "name": "toast-with-strawberry-jam",
+    "vol": 110.00000000000001
+   },
+   {
+    "id": 4,
+    "name": "toast-with-strawberry-jam",
+    "vol": 110.00000000000001
+   }
+  ],
+  "images": [
+   "img/v3train_s000222_g4_v0.jpg",
+   "img/v3train_s000222_g4_v8.jpg",
+   "img/v3train_s000222_g4_v16.jpg"
+  ],
+  "text": "Views 1-3 show the same serving. This touching group has 4 items:\n- id 1 (red highlight): lamb-shank\n- id 2 (green highlight): shrimp-salad-roll\n- id 3 (blue highlight): toast-with-strawberry-jam\n- id 4 (yellow highlight): toast-with-strawberry-jam\nGive each id's share of the group's total volume (fractions summing to 1), your confidence, the stacking relation and at most one question."
+ },
+ "v3train:s000224|g4": {
+  "items": [
+   {
+    "id": 1,
+    "name": "refried beans",
+    "vol": 50.49660743569525
+   },
+   {
+    "id": 2,
+    "name": "lentil stew",
+    "vol": 23.518238946717286
+   },
+   {
+    "id": 3,
+    "name": "pesto",
+    "vol": 7.082672082557747
+   },
+   {
+    "id": 4,
+    "name": "chicken-leg",
+    "vol": 126.66666666666667
+   }
+  ],
+  "images": [
+   "img/v3train_s000224_g4_v0.jpg",
+   "img/v3train_s000224_g4_v8.jpg",
+   "img/v3train_s000224_g4_v16.jpg"
+  ],
+  "text": "Views 1-3 show the same serving. This touching group has 4 items:\n- id 1 (red highlight): refried beans\n- id 2 (green highlight): lentil stew\n- id 3 (blue highlight): pesto\n- id 4 (yellow highlight): chicken-leg\nGive each id's share of the group's total volume (fractions summing to 1), your confidence, the stacking relation and at most one question."
+ },
+ "v3train:s000235|g3": {
+  "items": [
+   {
+    "id": 1,
+    "name": "spaghetti",
+    "vol": 182.22331400049924
+   },
+   {
+    "id": 2,
+    "name": "cucumber-piece",
+    "vol": 57.500000000000014
+   },
+   {
+    "id": 3,
+    "name": "cucumber-piece",
+    "vol": 57.500000000000014
+   }
+  ],
+  "images": [
+   "img/v3train_s000235_g3_v0.jpg",
+   "img/v3train_s000235_g3_v8.jpg",
+   "img/v3train_s000235_g3_v16.jpg"
+  ],
+  "text": "Views 1-3 show the same serving. This touching group has 3 items:\n- id 1 (red highlight): spaghetti\n- id 2 (green highlight): cucumber-piece\n- id 3 (blue highlight): cucumber-piece\nGive each id's share of the group's total volume (fractions summing to 1), your confidence, the stacking relation and at most one question."
+ },
+ "v3val:s000240|g5": {
+  "items": [
+   {
+    "id": 1,
+    "name": "hummus",
+    "vol": 77.34018082929154
+   },
+   {
+    "id": 2,
+    "name": "couscous",
+    "vol": 85.24771442054879
+   },
+   {
+    "id": 4,
+    "name": "cucumber-piece",
+    "vol": 12.5
+   },
+   {
+    "id": 5,
+    "name": "cucumber-piece",
+    "vol": 12.5
+   }
+  ],
+  "images": [
+   "img/v3val_s000240_g5_v0.jpg",
+   "img/v3val_s000240_g5_v8.jpg",
+   "img/v3val_s000240_g5_v16.jpg"
+  ],
+  "text": "Views 1-3 show the same serving. This touching group has 4 items:\n- id 1 (red highlight): hummus\n- id 2 (green highlight): couscous\n- id 4 (blue highlight): cucumber-piece\n- id 5 (yellow highlight): cucumber-piece\nGive each id's share of the group's total volume (fractions summing to 1), your confidence, the stacking relation and at most one question."
+ },
+ "v3val:s000241|g2": {
+  "items": [
+   {
+    "id": 1,
+    "name": "white rice",
+    "vol": 178.31040758179805
+   },
+   {
+    "id": 2,
+    "name": "dal",
+    "vol": 152.35944618845673
+   }
+  ],
+  "images": [
+   "img/v3val_s000241_g2_v0.jpg",
+   "img/v3val_s000241_g2_v8.jpg",
+   "img/v3val_s000241_g2_v16.jpg"
+  ],
+  "text": "Views 1-3 show the same serving. This touching group has 2 items:\n- id 1 (red highlight): white rice\n- id 2 (green highlight): dal\nGive each id's share of the group's total volume (fractions summing to 1), your confidence, the stacking relation and at most one question."
+ },
+ "v3val:s000242|g2": {
+  "items": [
+   {
+    "id": 1,
+    "name": "green curry",
+    "vol": 477.1043106950971
+   },
+   {
+    "id": 2,
+    "name": "white rice",
+    "vol": 63.86600074105572
+   }
+  ],
+  "images": [
+   "img/v3val_s000242_g2_v0.jpg",
+   "img/v3val_s000242_g2_v8.jpg",
+   "img/v3val_s000242_g2_v16.jpg"
+  ],
+  "text": "Views 1-3 show the same serving. This touching group has 2 items:\n- id 1 (red highlight): green curry\n- id 2 (green highlight): white rice\nGive each id's share of the group's total volume (fractions summing to 1), your confidence, the stacking relation and at most one question."
+ },
+ "v3val:s000244|g5": {
+  "items": [
+   {
+    "id": 1,
+    "name": "meatloaf",
+    "vol": 422.50000000000006
+   },
+   {
+    "id": 2,
+    "name": "crispy-pork-rib",
+    "vol": 33.75000000000001
+   },
+   {
+    "id": 3,
+    "name": "crispy-pork-rib",
+    "vol": 33.75000000000001
+   },
+   {
+    "id": 4,
+    "name": "cucumber-piece",
+    "vol": 12.5
+   },
+   {
+    "id": 5,
+    "name": "cucumber-piece",
+    "vol": 12.5
+   }
+  ],
+  "images": [
+   "img/v3val_s000244_g5_v0.jpg",
+   "img/v3val_s000244_g5_v8.jpg",
+   "img/v3val_s000244_g5_v16.jpg"
+  ],
+  "text": "Views 1-3 show the same serving. This touching group has 5 items:\n- id 1 (red highlight): meatloaf\n- id 2 (green highlight): crispy-pork-rib\n- id 3 (blue highlight): crispy-pork-rib\n- id 4 (yellow highlight): cucumber-piece\n- id 5 (purple highlight): cucumber-piece\nGive each id's share of the group's total volume (fractions summing to 1), your confidence, the stacking relation and at most one question."
+ },
+ "v3val:s000246|g2": {
+  "items": [
+   {
+    "id": 1,
+    "name": "dal",
+    "vol": 142.0365479808054
+   },
+   {
+    "id": 2,
+    "name": "sour cream",
+    "vol": 11.246661233804522
+   }
+  ],
+  "images": [
+   "img/v3val_s000246_g2_v0.jpg",
+   "img/v3val_s000246_g2_v8.jpg",
+   "img/v3val_s000246_g2_v16.jpg"
+  ],
+  "text": "Views 1-3 show the same serving. This touching group has 2 items:\n- id 1 (red highlight): dal\n- id 2 (green highlight): sour cream\nGive each id's share of the group's total volume (fractions summing to 1), your confidence, the stacking relation and at most one question."
+ },
+ "v3val:s000247|g2": {
+  "items": [
+   {
+    "id": 1,
+    "name": "brown rice",
+    "vol": 404.96921272022695
+   },
+   {
+    "id": 2,
+    "name": "mixed greens",
+    "vol": 9.51873466965287
+   }
+  ],
+  "images": [
+   "img/v3val_s000247_g2_v0.jpg",
+   "img/v3val_s000247_g2_v8.jpg",
+   "img/v3val_s000247_g2_v16.jpg"
+  ],
+  "text": "Views 1-3 show the same serving. This touching group has 2 items:\n- id 1 (red highlight): brown rice\n- id 2 (green highlight): mixed greens\nGive each id's share of the group's total volume (fractions summing to 1), your confidence, the stacking relation and at most one question."
+ },
+ "v3val:s000250|g4": {
+  "items": [
+   {
+    "id": 1,
+    "name": "mashed potato",
+    "vol": 79.61820796731256
+   },
+   {
+    "id": 2,
+    "name": "chicken-sandwich",
+    "vol": 434.2857142857143
+   },
+   {
+    "id": 3,
+    "name": "meatloaf",
+    "vol": 422.50000000000006
+   },
+   {
+    "id": 4,
+    "name": "half-bread-loaf",
+    "vol": 63.75000000000002
+   }
+  ],
+  "images": [
+   "img/v3val_s000250_g4_v0.jpg",
+   "img/v3val_s000250_g4_v8.jpg",
+   "img/v3val_s000250_g4_v16.jpg"
+  ],
+  "text": "Views 1-3 show the same serving. This touching group has 4 items:\n- id 1 (red highlight): mashed potato\n- id 2 (green highlight): chicken-sandwich\n- id 3 (blue highlight): meatloaf\n- id 4 (yellow highlight): half-bread-loaf\nGive each id's share of the group's total volume (fractions summing to 1), your confidence, the stacking relation and at most one question."
+ },
+ "v3val:s000253|g2": {
+  "items": [
+   {
+    "id": 1,
+    "name": "green curry",
+    "vol": 96.2546921646908
+   },
+   {
+    "id": 2,
+    "name": "white rice",
+    "vol": 597.2714467228345
+   }
+  ],
+  "images": [
+   "img/v3val_s000253_g2_v0.jpg",
+   "img/v3val_s000253_g2_v8.jpg",
+   "img/v3val_s000253_g2_v16.jpg"
+  ],
+  "text": "Views 1-3 show the same serving. This touching group has 2 items:\n- id 1 (red highlight): green curry\n- id 2 (green highlight): white rice\nGive each id's share of the group's total volume (fractions summing to 1), your confidence, the stacking relation and at most one question."
+ },
+ "v3val:s000255|g3": {
+  "items": [
+   {
+    "id": 1,
+    "name": "hummus",
+    "vol": 15.297632679425504
+   },
+   {
+    "id": 2,
+    "name": "couscous",
+    "vol": 29.385739071022282
+   },
+   {
+    "id": 3,
+    "name": "mixed greens",
+    "vol": 8.860259607006768
+   }
+  ],
+  "images": [
+   "img/v3val_s000255_g3_v0.jpg",
+   "img/v3val_s000255_g3_v8.jpg",
+   "img/v3val_s000255_g3_v16.jpg"
+  ],
+  "text": "Views 1-3 show the same serving. This touching group has 3 items:\n- id 1 (red highlight): hummus\n- id 2 (green highlight): couscous\n- id 3 (blue highlight): mixed greens\nGive each id's share of the group's total volume (fractions summing to 1), your confidence, the stacking relation and at most one question."
+ },
+ "v3val:s000256|g3": {
+  "items": [
+   {
+    "id": 1,
+    "name": "white rice",
+    "vol": 181.62775282200704
+   },
+   {
+    "id": 2,
+    "name": "black beans",
+    "vol": 143.85191955490052
+   },
+   {
+    "id": 3,
+    "name": "corn",
+    "vol": 70.9766993932092
+   }
+  ],
+  "images": [
+   "img/v3val_s000256_g3_v0.jpg",
+   "img/v3val_s000256_g3_v8.jpg",
+   "img/v3val_s000256_g3_v16.jpg"
+  ],
+  "text": "Views 1-3 show the same serving. This touching group has 3 items:\n- id 1 (red highlight): white rice\n- id 2 (green highlight): black beans\n- id 3 (blue highlight): corn\nGive each id's share of the group's total volume (fractions summing to 1), your confidence, the stacking relation and at most one question."
+ },
+ "v3val:s000257|g4": {
+  "items": [
+   {
+    "id": 1,
+    "name": "yogurt",
+    "vol": 138.6640383550095
+   },
+   {
+    "id": 2,
+    "name": "chili",
+    "vol": 171.17028021656859
+   },
+   {
+    "id": 3,
+    "name": "chicken-wing",
+    "vol": 31.42857142857143
+   },
+   {
+    "id": 4,
+    "name": "half-bread-loaf",
+    "vol": 63.75000000000002
+   },
+   {
+    "id": 5,
+    "name": "half-bread-loaf",
+    "vol": 63.75000000000002
+   }
+  ],
+  "images": [
+   "img/v3val_s000257_g4_v0.jpg",
+   "img/v3val_s000257_g4_v8.jpg",
+   "img/v3val_s000257_g4_v16.jpg"
+  ],
+  "text": "Views 1-3 show the same serving. This touching group has 5 items:\n- id 1 (red highlight): yogurt\n- id 2 (green highlight): chili\n- id 3 (blue highlight): chicken-wing\n- id 4 (yellow highlight): half-bread-loaf\n- id 5 (purple highlight): half-bread-loaf\nGive each id's share of the group's total volume (fractions summing to 1), your confidence, the stacking relation and at most one question."
+ },
+ "v3val:s000258|g3": {
+  "items": [
+   {
+    "id": 1,
+    "name": "brown rice",
+    "vol": 99.29064520651812
+   },
+   {
+    "id": 2,
+    "name": "corn",
+    "vol": 175.0687993343756
+   },
+   {
+    "id": 3,
+    "name": "guacamole",
+    "vol": 4.822446144887322
+   }
+  ],
+  "images": [
+   "img/v3val_s000258_g3_v0.jpg",
+   "img/v3val_s000258_g3_v8.jpg",
+   "img/v3val_s000258_g3_v16.jpg"
+  ],
+  "text": "Views 1-3 show the same serving. This touching group has 3 items:\n- id 1 (red highlight): brown rice\n- id 2 (green highlight): corn\n- id 3 (blue highlight): guacamole\nGive each id's share of the group's total volume (fractions summing to 1), your confidence, the stacking relation and at most one question."
+ },
+ "v3val:s000260|g6": {
+  "items": [
+   {
+    "id": 1,
+    "name": "refried beans",
+    "vol": 71.6361723534546
+   },
+   {
+    "id": 2,
+    "name": "green curry",
+    "vol": 48.383193593176195
+   },
+   {
+    "id": 3,
+    "name": "baked beans",
+    "vol": 99.90531540824158
+   },
+   {
+    "id": 4,
+    "name": "spinach (raw)",
+    "vol": 6.575623742333624
+   },
+   {
+    "id": 5,
+    "name": "chicken-wing",
+    "vol": 31.42857142857143
+   },
+   {
+    "id": 6,
+    "name": "half-bread-loaf",
+    "vol": 63.75000000000002
+   },
+   {
+    "id": 7,
+    "name": "crispy-pork-rib",
+    "vol": 33.75000000000001
+   },
+   {
+    "id": 8,
+    "name": "crispy-pork-rib",
+    "vol": 33.75000000000001
+   },
+   {
+    "id": 9,
+    "name": "costco-salad-sushi-roll-2",
+    "vol": 25.454545454545467
+   },
+   {
+    "id": 10,
+    "name": "costco-salad-sushi-roll-2",
+    "vol": 25.454545454545467
+   }
+  ],
+  "images": [
+   "img/v3val_s000260_g6_v0.jpg",
+   "img/v3val_s000260_g6_v8.jpg",
+   "img/v3val_s000260_g6_v16.jpg"
+  ],
+  "text": "Views 1-3 show the same serving. This touching group has 10 items:\n- id 1 (red highlight): refried beans\n- id 2 (green highlight): green curry\n- id 3 (blue highlight): baked beans\n- id 4 (yellow highlight): spinach (raw)\n- id 5 (purple highlight): chicken-wing\n- id 6 (orange highlight): half-bread-loaf\n- id 7 (cyan highlight): crispy-pork-rib\n- id 8 (magenta highlight): crispy-pork-rib\n- id 9 (lime highlight): costco-salad-sushi-roll-2\n- id 10 (pink highlight): costco-salad-sushi-roll-2\nGive each id's share of the group's total volume (fractions summing to 1), your confidence, the stacking relation and at most one question."
+ },
+ "v3val:s000262|g6": {
+  "items": [
+   {
+    "id": 1,
+    "name": "green curry",
+    "vol": 68.06833106932969
+   },
+   {
+    "id": 2,
+    "name": "chili",
+    "vol": 39.6232211847376
+   },
+   {
+    "id": 3,
+    "name": "penne in tomato sauce",
+    "vol": 102.46048954026158
+   },
+   {
+    "id": 4,
+    "name": "melted cheese",
+    "vol": 6.06387763668613
+   },
+   {
+    "id": 5,
+    "name": "chicken-wing",
+    "vol": 31.42857142857143
+   },
+   {
+    "id": 6,
+    "name": "half-bread-loaf",
+    "vol": 63.75000000000002
+   }
+  ],
+  "images": [
+   "img/v3val_s000262_g6_v0.jpg",
+   "img/v3val_s000262_g6_v8.jpg",
+   "img/v3val_s000262_g6_v16.jpg"
+  ],
+  "text": "Views 1-3 show the same serving. This touching group has 6 items:\n- id 1 (red highlight): green curry\n- id 2 (green highlight): chili\n- id 3 (blue highlight): penne in tomato sauce\n- id 4 (yellow highlight): melted cheese\n- id 5 (purple highlight): chicken-wing\n- id 6 (orange highlight): half-bread-loaf\nGive each id's share of the group's total volume (fractions summing to 1), your confidence, the stacking relation and at most one question."
+ },
+ "v3val:s000263|g3": {
+  "items": [
+   {
+    "id": 1,
+    "name": "scrambled eggs",
+    "vol": 5.460555346953402
+   },
+   {
+    "id": 2,
+    "name": "corn",
+    "vol": 199.52819373800844
+   },
+   {
+    "id": 3,
+    "name": "lettuce",
+    "vol": 3.9270534416726197
+   }
+  ],
+  "images": [
+   "img/v3val_s000263_g3_v0.jpg",
+   "img/v3val_s000263_g3_v8.jpg",
+   "img/v3val_s000263_g3_v16.jpg"
+  ],
+  "text": "Views 1-3 show the same serving. This touching group has 3 items:\n- id 1 (red highlight): scrambled eggs\n- id 2 (green highlight): corn\n- id 3 (blue highlight): lettuce\nGive each id's share of the group's total volume (fractions summing to 1), your confidence, the stacking relation and at most one question."
+ },
+ "v3val:s000264|g3": {
+  "items": [
+   {
+    "id": 1,
+    "name": "meatloaf",
+    "vol": 422.50000000000006
+   },
+   {
+    "id": 2,
+    "name": "costco-salad-sushi-roll-2",
+    "vol": 25.454545454545467
+   },
+   {
+    "id": 3,
+    "name": "costco-salad-sushi-roll-2",
+    "vol": 25.454545454545467
+   }
+  ],
+  "images": [
+   "img/v3val_s000264_g3_v0.jpg",
+   "img/v3val_s000264_g3_v8.jpg",
+   "img/v3val_s000264_g3_v16.jpg"
+  ],
+  "text": "Views 1-3 show the same serving. This touching group has 3 items:\n- id 1 (red highlight): meatloaf\n- id 2 (green highlight): costco-salad-sushi-roll-2\n- id 3 (blue highlight): costco-salad-sushi-roll-2\nGive each id's share of the group's total volume (fractions summing to 1), your confidence, the stacking relation and at most one question."
+ },
+ "v3val:s000265|g3": {
+  "items": [
+   {
+    "id": 1,
+    "name": "meatloaf",
+    "vol": 422.50000000000006
+   },
+   {
+    "id": 2,
+    "name": "crispy-pork-rib",
+    "vol": 33.75000000000001
+   },
+   {
+    "id": 3,
+    "name": "crispy-pork-rib",
+    "vol": 33.75000000000001
+   }
+  ],
+  "images": [
+   "img/v3val_s000265_g3_v0.jpg",
+   "img/v3val_s000265_g3_v8.jpg",
+   "img/v3val_s000265_g3_v16.jpg"
+  ],
+  "text": "Views 1-3 show the same serving. This touching group has 3 items:\n- id 1 (red highlight): meatloaf\n- id 2 (green highlight): crispy-pork-rib\n- id 3 (blue highlight): crispy-pork-rib\nGive each id's share of the group's total volume (fractions summing to 1), your confidence, the stacking relation and at most one question."
+ },
+ "v3val:s000266|g3": {
+  "items": [
+   {
+    "id": 1,
+    "name": "half-bread-loaf",
+    "vol": 63.75000000000002
+   },
+   {
+    "id": 2,
+    "name": "crispy-pork-rib",
+    "vol": 33.75000000000001
+   },
+   {
+    "id": 3,
+    "name": "crispy-pork-rib",
+    "vol": 33.75000000000001
+   }
+  ],
+  "images": [
+   "img/v3val_s000266_g3_v0.jpg",
+   "img/v3val_s000266_g3_v8.jpg",
+   "img/v3val_s000266_g3_v16.jpg"
+  ],
+  "text": "Views 1-3 show the same serving. This touching group has 3 items:\n- id 1 (red highlight): half-bread-loaf\n- id 2 (green highlight): crispy-pork-rib\n- id 3 (blue highlight): crispy-pork-rib\nGive each id's share of the group's total volume (fractions summing to 1), your confidence, the stacking relation and at most one question."
+ },
+ "v3val:s000268|g4": {
+  "items": [
+   {
+    "id": 1,
+    "name": "corn",
+    "vol": 31.1534562342568
+   },
+   {
+    "id": 2,
+    "name": "hummus",
+    "vol": 34.364710353460865
+   },
+   {
+    "id": 3,
+    "name": "kale",
+    "vol": 6.485235479675169
+   },
+   {
+    "id": 4,
+    "name": "chicken-wing",
+    "vol": 31.428571428571452
+   }
+  ],
+  "images": [
+   "img/v3val_s000268_g4_v0.jpg",
+   "img/v3val_s000268_g4_v8.jpg",
+   "img/v3val_s000268_g4_v16.jpg"
+  ],
+  "text": "Views 1-3 show the same serving. This touching group has 4 items:\n- id 1 (red highlight): corn\n- id 2 (green highlight): hummus\n- id 3 (blue highlight): kale\n- id 4 (yellow highlight): chicken-wing\nGive each id's share of the group's total volume (fractions summing to 1), your confidence, the stacking relation and at most one question."
+ },
+ "v3val:s000269|g2": {
+  "items": [
+   {
+    "id": 1,
+    "name": "mixed greens",
+    "vol": 6.657542869969125
+   },
+   {
+    "id": 2,
+    "name": "lettuce",
+    "vol": 5.269115738630636
+   }
+  ],
+  "images": [
+   "img/v3val_s000269_g2_v0.jpg",
+   "img/v3val_s000269_g2_v8.jpg",
+   "img/v3val_s000269_g2_v16.jpg"
+  ],
+  "text": "Views 1-3 show the same serving. This touching group has 2 items:\n- id 1 (red highlight): mixed greens\n- id 2 (green highlight): lettuce\nGive each id's share of the group's total volume (fractions summing to 1), your confidence, the stacking relation and at most one question."
+ }
+}
