@@ -45,3 +45,19 @@ Strata are secondary and exploratory (wide CIs, rows not independent). Bowl scen
 
 ## Caveats
 Synthetic scenes only; oracle names (the correction's gain on dev was not mainly the name); novel mesh pool narrow (7 meshes used, about half pork feet, sushi / rice rolls; fewer items per scene than v6: 356 GT items in 120 scenes) and all procedural generators / templates shared with the dev pool by design; correction needs >= 2 kept items (36 of 464 items in single-item scenes uncorrected); N = 120 scenes gives CIs of about +-4 to +-6 points; strict convention follows `rm_match` (close to, not identical with, `eval.honest_metric`); no real-scan validation. v7h is now spent: no re-run with changed config. Deviation from the plan text: none in the config; the freeze marker's "adapter_sha256" holds the correction checkpoint sha (no LoRA adapter exists) and its "commit" is the deployed tree 8764833e rather than the freeze commit 2bcbb5d3, as `eval.sam3_lora.freeze` requires marker commit == deployed COMMIT.
+
+
+## Corrected strict table (deviation 2026-11-30, scorer bug corrected; no pipeline re-run; the original table above is kept for transparency)
+Audit finding: `eval.v7_score` scored per kept item with group-sum targets (the `rm_pipeline` / `honest_metric` "group_u100" convention), so a merged blob counted once against the SUM of its GT items (errors cancel) and merged-away GT items produced no row. That flatters A0 (merge by name): 229 rows for A0 against 314 for A1/A2, with 355 scored GT items in each. The canonical strict metric (`eval.honest_metric`, one row per scored GT item, an item covered by a blob that went to another member = missed = 100 %) is re-scored from the stored run JSONs by `pipeline/eval/v7_rescore_strict.py` (blob member pick = largest GT volume, the no-`ov` proxy used for `rmlearn`; A2 volumes = frozen correction output). 355 rows per arm (the 0.55 mL GT item in s008010 is unscored by rm_match in every arm), same scene draws (seed 0, 10 000). Raw: `run/scores_strict_per_gt.json`.
+
+| arm | per-item strict, one row per GT item (355) | own item | merged away (blob) | missed other |
+|---|---|---|---|---|
+| A0 "food", merge by name | 96.1 [64.1, 100.0] | 64.2 % (of which 21.7 % share a blob with another GT item) | 35.5 % | 0.3 % |
+| A1 "single food item", merge none | 39.5 [32.1, 47.9] | 88.5 % (10.7 % blob owner) | 11.5 % | 0 |
+| A2 frozen stack | 32.0 [27.4, 37.9] | 88.5 % | 11.5 % | 0 |
+| A2 - A1 | -7.6 [-13.5, -1.2] | | | |
+| A2 - A0 | -64.2 [-70.4, -33.4] | | | |
+
+Dish total is unchanged (audited: GT total identical across arms, all arms sum every kept item volume per scene, A2 sums the corrected volumes where the gate applies, 120 scenes, checked against the JSONs): A0 15.9, A1 15.0, A2 16.5 (table above). Dish total is merge-insensitive, which is why A0 looks fine there.
+
+Effect on the conclusion: the primary claim (A2 vs the prediction of about 24 % per item, dish 11-14 %; < 10 % fails) is unchanged in direction; A2 per item is 32.0, worse than the 24 % prediction. The A0 comparison flips: under the canonical strict metric A0 is far worse than A1 and A2 (96 % vs 40 % / 32 %), because name-merging discards 35 % of GT items, and the paired A2 - A1 correction effect becomes significant (-7.6 [-13.5, -1.2]) on the per-GT-item scale. "The stack does not beat the main-path default A0" in the original conclusion is an artifact of the group-sum convention and should not be cited; the dish total (A0 15.9 vs A2 16.5) remains a tie. Strata and the matched-only view above were computed with the group-sum scorer and were not re-scored.
