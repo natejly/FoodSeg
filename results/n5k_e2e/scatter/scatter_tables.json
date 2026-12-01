@@ -1,0 +1,286 @@
+{
+ "geometry": {
+  "median raw depth (units)": [
+   3434.2,
+   3538.5,
+   4011.0
+  ],
+  "camera to counter plane (cm)": [
+   40.64135878893447,
+   40.90239161998426,
+   40.94399344316829
+  ],
+  "counter plane tilt (deg)": [
+   0.32557258800573674,
+   0.5051071895276429,
+   1.015932779455762
+  ],
+  "counter plane RMS (mm)": [
+   1.2154825686616526,
+   1.3424697661528788,
+   1.45298671045191
+  ],
+  "ring plane height over counter (mm)": [
+   47.816582788173655,
+   53.31573281223621,
+   62.65232942215452
+  ],
+  "ring-plane RMS of ring pixels (mm)": [
+   1.3825207511885782,
+   1.632987569122764,
+   1.7514253162373665
+  ],
+  "ring plane tilt (deg)": [
+   0.0,
+   0.0,
+   1.7774321240254034
+  ],
+  "ring pixels within 3 mm of plane": [
+   0.27065943419233185,
+   0.46121681971198597,
+   0.7549324648003948
+  ],
+  "food pixels without depth": [
+   0.013288691954348947,
+   0.038050394411109405,
+   0.07361411933909691
+  ],
+  "tray/dish component diameter (cm)": [
+   27.662260162856338,
+   36.743250820706194,
+   38.473811165297874
+  ],
+  "dish rim height over counter (mm)": [
+   67.61464377151555,
+   85.64961603444165,
+   110.17031517380487
+  ],
+  "camera to ring plane (cm)": [
+   34.60695667314446,
+   35.50321699102129,
+   35.998880948116025
+  ]
+ },
+ "spearman_log_mass_ratio": {
+  "raw_median": 0.31246791741636815,
+  "counter_dist_cm": 0.011935683364254792,
+  "counter_tilt_deg": -0.12225935016990067,
+  "counter_rms_mm": 0.07071119356833641,
+  "ring_h_counter_mm": -0.32808905380333947,
+  "ring_rms_mm": -0.011391465677179963,
+  "ring_tilt_deg": -0.02495600146301424,
+  "ring_inlier_frac": 0.09414965986394556,
+  "invalid_frac_food": -0.058787878787878785,
+  "food_h_neg_frac": -0.37041434755720465,
+  "food_h_p50_mm": 0.4846875039023054,
+  "food_h_p98_mm": 0.33015148564950814,
+  "union_area_cm2": -0.1436982065553494,
+  "cov5": -0.20200433520299169,
+  "nonfood5": -0.3242795299938157,
+  "cov10": -0.27039044647762683,
+  "nonfood10": -0.42890538033395176,
+  "dish_diam_cm": 0.10841836734693876,
+  "dish_rim_mm": -0.07244790279830463,
+  "gt_mass": -0.09753955664819784
+ },
+ "decomp_B0": {
+  "sd log(pred/true mass), B0": 0.5709148209290967,
+  "sd log(V_union x table density of TRUE mix / true mass)  [density oracle, B0 volume]": 0.5146862894388892,
+  "sd log(our density / true-mix density)  [density part]": 0.41521091439332075,
+  "sd log implied density (true mass / V_union)": 0.5776069345244014,
+  "sd log true-mix table density": 0.4581153857537641,
+  "sd log our effective density (pred mass / V)": 0.5895335707622499,
+  "median mass APE, B0": 0.3190269754573342,
+  "median mass APE, density oracle, B0 volume": 0.32676312058728985
+ },
+ "thickness": {
+  "median true mean thickness mm (true mass / table density / area)": 12.207403279208087,
+  "median our (B0) mean thickness mm": 15.109486641996135,
+  "sd log true thickness": 0.460060298736553,
+  "sd log our thickness": 0.43962992276180035,
+  "corr log true vs log our thickness": 0.34616471576585656,
+  "corr log true mass vs log area": 0.721359477930184,
+  "corr log true mass vs log V_union": 0.7660449176635812,
+  "height residual (V_union - true volume)/area, mm: median / sd": [
+   2.4176280933558307,
+   6.5750011258941
+  ]
+ },
+ "breakdown": {
+  "mass tercile": {
+   "high": {
+    "n": 34,
+    "B0 median log err": 0.03360039783019024,
+    "B0 robust sd": 0.30979735033482836,
+    "S1 median log err": 0.017985061428302602,
+    "S1 robust sd": 0.3014743806223017,
+    "B0 mass APE med": 0.22587989908339068,
+    "S1 mass APE med": 0.1950614440632386
+   },
+   "low": {
+    "n": 33,
+    "B0 median log err": 0.03428564957743799,
+    "B0 robust sd": 0.6782050022130159,
+    "S1 median log err": -0.10213224930710091,
+    "S1 robust sd": 0.29283612709631873,
+    "B0 mass APE med": 0.41063831994013567,
+    "S1 mass APE med": 0.24190731981480953
+   },
+   "mid": {
+    "n": 33,
+    "B0 median log err": 0.24206648185674132,
+    "B0 robust sd": 0.39834066457084416,
+    "S1 median log err": 0.1515895360954899,
+    "S1 robust sd": 0.34716601035177247,
+    "B0 mass APE med": 0.3752901852153226,
+    "S1 mass APE med": 0.19748934200026683
+   }
+  },
+  "food type (GT ingredients, >=50 % of mass)": {
+   "fruit": {
+    "n": 10,
+    "B0 median log err": -0.03021439583064484,
+    "B0 robust sd": 0.21371507072689816,
+    "S1 median log err": -0.17022766701483788,
+    "S1 robust sd": 0.33050982360377795,
+    "B0 mass APE med": 0.15970354946342613,
+    "S1 mass APE med": 0.2400024957255878
+   },
+   "grain/starch": {
+    "n": 10,
+    "B0 median log err": 0.21667678023289746,
+    "B0 robust sd": 0.49045227006301706,
+    "S1 median log err": -0.00010755486329371879,
+    "S1 robust sd": 0.39565166272720803,
+    "B0 mass APE med": 0.5644123399805353,
+    "S1 mass APE med": 0.2613326341032364
+   },
+   "leafy": {
+    "n": 7,
+    "B0 median log err": 0.06324444690560288,
+    "B0 robust sd": 0.6806845632508417,
+    "S1 median log err": -0.08030777923079754,
+    "S1 robust sd": 0.2915412100860363,
+    "B0 mass APE med": 0.47520027486640204,
+    "S1 mass APE med": 0.24190731981480953
+   },
+   "liquid/dairy": {
+    "n": 2,
+    "B0 median log err": 0.6185932793823414,
+    "B0 robust sd": 1.1876692429783666,
+    "S1 median log err": 0.9537752481284233,
+    "S1 robust sd": 1.972801624521499,
+    "B0 mass APE med": 1.6512665847014512,
+    "S1 mass APE med": 4.566948169177639
+   },
+   "meat/fish/egg/tofu": {
+    "n": 21,
+    "B0 median log err": 0.2688460993014136,
+    "B0 robust sd": 0.5002077320400051,
+    "S1 median log err": 0.1515895360954899,
+    "S1 robust sd": 0.2844967308468653,
+    "B0 mass APE med": 0.4208196634074477,
+    "S1 mass APE med": 0.3063971445421404
+   },
+   "mixed": {
+    "n": 31,
+    "B0 median log err": 0.029307125182147904,
+    "B0 robust sd": 0.2799764762054492,
+    "S1 median log err": 0.010061705573911426,
+    "S1 robust sd": 0.26150633927835604,
+    "B0 mass APE med": 0.20798783115521588,
+    "S1 mass APE med": 0.185164161056623
+   },
+   "other": {
+    "n": 2,
+    "B0 median log err": -0.18724354305012564,
+    "B0 robust sd": 0.3916535301366579,
+    "S1 median log err": -0.703316678244174,
+    "S1 robust sd": 0.8226036283612861,
+    "B0 mass APE med": 0.22161474440930864,
+    "S1 mass APE med": 0.426901677530243
+   },
+   "veg": {
+    "n": 17,
+    "B0 median log err": -0.15516787975530064,
+    "B0 robust sd": 0.625851278840444,
+    "S1 median log err": 0.09895306618939398,
+    "S1 robust sd": 0.19260829026084186,
+    "B0 mass APE med": 0.41063831994013567,
+    "S1 mass APE med": 0.16087955962248426
+   }
+  },
+  "ring surface": {
+   "ring at counter level (<30 mm)": {
+    "n": 8,
+    "B0 median log err": 0.4578304101164509,
+    "B0 robust sd": 0.8752877361707133,
+    "S1 median log err": 0.2596378344828125,
+    "S1 robust sd": 0.883815976011687,
+    "B0 mass APE med": 0.8845597234700698,
+    "S1 mass APE med": 0.5610708422648968
+   },
+   "ring at tray level (30-75 mm)": {
+    "n": 85,
+    "B0 median log err": 0.07692314394343827,
+    "B0 robust sd": 0.3598037275810354,
+    "S1 median log err": 0.010061705573911426,
+    "S1 robust sd": 0.27496705253309894,
+    "B0 mass APE med": 0.3054074008609803,
+    "S1 mass APE med": 0.19748934200026683
+   },
+   "ring on rim / raised (>75 mm)": {
+    "n": 7,
+    "B0 median log err": -0.8327626352456247,
+    "B0 robust sd": 1.1143579044058523,
+    "S1 median log err": 0.02409000760474124,
+    "S1 robust sd": 0.512076835903762,
+    "B0 mass APE med": 0.5651536963394239,
+    "S1 mass APE med": 0.4285994045122467
+   }
+  }
+ },
+ "robust_sd": {
+  "B0": 0.422363394050917,
+  "S1n": 0.4134088146850361,
+  "S1": 0.3374747615852476
+ },
+ "plain_sd_excluding_failures": {
+  "S0": 0.5709148209290967,
+  "S1n": 0.608360947048916,
+  "S1": 1.7191201299750645
+ },
+ "coverage": {
+  "cov5": [
+   0.2850896582346014,
+   0.6501569162195211,
+   0.9794341754313423
+  ],
+  "nonfood5": [
+   0.08558762032386366,
+   0.21180589264686922,
+   0.5676809737530725
+  ],
+  "cov10": [
+   0.48244630234306585,
+   0.943145356305312,
+   0.993439139018429
+  ],
+  "nonfood10": [
+   0.19099205420185622,
+   0.37470481667367067,
+   0.766179337708371
+  ],
+  "invalid_frac_food": [
+   0.013288691954348947,
+   0.038050394411109405,
+   0.07361411933909691
+  ],
+  "volume above the +10 mm plate-plane mask but outside SAM masks / V_union": [
+   0.0,
+   0.026750889467517892,
+   0.1637811670395099,
+   0.6256075429494953
+  ]
+ }
+}

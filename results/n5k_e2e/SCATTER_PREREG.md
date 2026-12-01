@@ -26,3 +26,6 @@ Dish mass APE and dish kcal APE (median, mean, % within 10 %), MAE/mean-GT, mass
 - TEST, once: the pick vs S0 (paired). "Clearly better" = paired CI of the mean kcal APE difference excludes 0 and the median difference is negative. Otherwise "not better" and reported as such. No other arm is scored on TEST.
 - Report the distance to < 10 % and the oracle floors (true mass: 20.8 %, true kcal/g: 35.0 % on TEST for B0).
 - `foodscan` defaults are not changed; a mapping onto the orbit pipeline's plated path is described, not applied.
+
+## Amendment 1 (2026-12-01, after S1 was scored on TUNE for the first time, before anything else)
+Added a control arm **S1n** = the S1 code path (per-pixel thickness sum, invalid pixels take the item's mean thickness) with the floor set to the B0 ring plane (floor = 0). It is not a candidate; it isolates how much of the S0 -> S1 change comes from the floor and how much from the per-pixel volume code (B0 uses `height_map_volume`, a 2 mm grid that does not count invalid pixels except by interior hole fill). First S1 TUNE look: median kcal APE 52.5 -> 42.3, mass median APE 31.9 -> 21.0, mean kcal APE 73.3 -> 77.0 (the mean is dominated by one glossy juice-cup dish, mass APE 882 % under S1; no depth on about half its pixels).

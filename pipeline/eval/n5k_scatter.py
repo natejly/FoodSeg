@@ -17,8 +17,10 @@ import numpy as np
 
 cv2.setNumThreads(1)
 
-from eval.n5k_e2e import ids_of
-from eval.n5k_mass import Frame, er, item_geom
+from scipy.interpolate import LinearNDInterpolator, NearestNDInterpolator
+
+from eval.n5k_e2e import _price, ids_of
+from eval.n5k_mass import Frame, er, evaluate as evaluate_m0
 from eval.nutrition5k import BOWL_RIM, CX, CY, F_PX, ON_SCALE_RIM, UP, backproject, dish_volume, load_depth_m, ring_plane
 from foodscan import matching
 from foodscan.volume import fit_support_plane_info, height_map_volume
@@ -127,16 +129,123 @@ def diag_one(args):
     return d, row
 
 
+# ------------------------------------------------------------------ fix arms (SCATTER_PREREG.md)
+RING_A, RING_B, BAND, MAX_H, MIN_RING, MAX_RING_PTS = 5, 25, 0.020, 0.15, 50, 6000
+
+
+def _disk(r):
+    return cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * r + 1, 2 * r + 1))
+
+
+def height_map(fr, plane):
+    P = np.stack([fr.X, fr.Y, fr.depth], -1)
+    H, W = fr.depth.shape
+    return np.where(fr.valid, plane.height(P.reshape(-1, 3)).reshape(H, W), np.nan)
+
+
+def local_floor(h, fr, union, ring_b=RING_B):
+    """S1: floor (height above the ring plane) per pixel, linear interpolation of the ring pixels (5-25 px outside the union,
+    within +-20 mm of the plane, valid depth); nearest fallback outside the hull. None if fewer than MIN_RING ring pixels."""
+    f8 = union.astype(np.uint8)
+    ring = (cv2.dilate(f8, _disk(ring_b)) > 0) & ~(cv2.dilate(f8, _disk(RING_A)) > 0) & fr.valid
+    ring &= np.abs(np.nan_to_num(h, nan=9.0)) < BAND
+    ys, xs = np.nonzero(ring)
+    if len(xs) < MIN_RING:
+        return None
+    if len(xs) > MAX_RING_PTS:
+        i = np.random.default_rng(0).choice(len(xs), MAX_RING_PTS, replace=False)
+        ys, xs = ys[i], xs[i]
+    xy, hv = np.c_[xs, ys], h[ys, xs]
+    try:
+        lin, near = LinearNDInterpolator(xy, hv), NearestNDInterpolator(xy, hv)
+    except Exception:                                                       # noqa: BLE001  (collinear ring)
+        return None
+    H, W = h.shape
+    qy, qx = np.nonzero(union)
+    f = lin(qx, qy)
+    bad = np.isnan(f)
+    f[bad] = near(qx[bad], qy[bad])
+    out = np.zeros((H, W))
+    out[qy, qx] = f
+    return out
+
+
+def item_geom_floor(fr, h, floor, m):
+    e = er(m)
+    sel = e & fr.valid
+    t = np.clip(h[sel] - floor[sel], 0.0, MAX_H)
+    mt = float(t.mean()) if len(t) else 0.0
+    v = float(np.sum(t * fr.area[sel]) * 100 + (e & ~fr.valid).sum() * mt * 100 * fr.mean_area) if sel.sum() >= 4 else 0.0
+    allv = m & fr.valid
+    tt = np.clip(h[allv] - floor[allv], 0.0, MAX_H)
+    fp = float(np.sum(fr.area[allv]) + (m & ~fr.valid).sum() * fr.mean_area)
+    return {"v": v, "fp": fp, "hh": float(1000 * np.percentile(tt, 98)) if len(tt) else 0.0, "px": int(m.sum())}
+
+
+def price_items(inst, geo):
+    m = k = unn = 0.0
+    nz = 0
+    for g, x in geo.items():
+        if x["v"] <= 0:
+            nz += 1
+            continue
+        p = _price(inst[g], x["v"], x["fp"], x["hh"])
+        m += p["mass"]
+        k += p["mass"] * p["kcal100"] / 100
+        if inst[g] == "food":
+            unn += p["mass"]
+    return {"mass": m, "kcal": k, "items": len(inst), "zero": nz, "unnamed": unn, "sumv": sum(x["v"] for x in geo.values()), "vu": None}
+
+
+def eval_s1(fr, lab, inst, null=False, ring_b=RING_B):
+    union = np.isin(lab, list(inst))
+    plane = ring_plane(fr.depth, union)
+    h = height_map(fr, plane)
+    floor = None if null else local_floor(h, fr, union, ring_b)
+    if floor is None:
+        floor = np.zeros_like(h)
+    geo = {g: item_geom_floor(fr, h, floor, lab == g) for g in inst}
+    out = price_items(inst, geo)
+    out["floor_mean_mm"] = float(1000 * floor[union].mean())
+    return out
+
+
+ARMS = {"S0": lambda fr, lab, inst: evaluate_m0(fr, lab, inst, {}), "S1": eval_s1,
+        "S1n": lambda fr, lab, inst: eval_s1(fr, lab, inst, null=True),      # control: S1 code path with floor = ring plane
+        "S1r15": lambda fr, lab, inst: eval_s1(fr, lab, inst, ring_b=15),     # ring-width sensitivity (not candidates)
+        "S1r40": lambda fr, lab, inst: eval_s1(fr, lab, inst, ring_b=40)}
+
+def arms_one(args):
+    n5k, ddir, segdir, d, keys = args
+    matching.set_level("L1")
+    depth = load_depth_m(Path(ddir) / d / "depth_raw.png")
+    z = np.load(Path(segdir) / f"{d}.npz")
+    lab = z["lab_B0"]
+    if lab.shape != depth.shape:
+        lab = cv2.resize(lab, depth.shape[::-1], interpolation=cv2.INTER_NEAREST)
+    inst = {int(g): n for g, n in json.loads(str(z["meta_B0"])).items()}
+    fr = Frame(depth)
+    out = {}
+    for k in keys:
+        try:
+            out[k] = ARMS[k](fr, lab, inst) if inst else {"mass": 0.0, "kcal": 0.0, "items": 0, "zero": 0, "unnamed": 0.0, "sumv": 0.0, "vu": None}
+        except Exception as e:                                              # noqa: BLE001
+            out[k] = {"error": repr(e), "mass": 0.0, "kcal": 0.0, "items": 0, "zero": 0, "unnamed": 0.0, "sumv": 0.0, "vu": None}
+    return d, out
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("cmd")
     ap.add_argument("n5k"); ap.add_argument("depth"); ap.add_argument("seg"); ap.add_argument("ids"); ap.add_argument("out")
     ap.add_argument("--workers", type=int, default=4)
+    ap.add_argument("--keys", default="S0,S1")
     a = ap.parse_args()
     ids = ids_of(a.ids)
-    fn = {"diag": diag_one}[a.cmd]
+    fn = {"diag": diag_one, "arms": arms_one}[a.cmd]
+    extra = (a.keys.split(","),) if a.cmd == "arms" else ()
     with Pool(a.workers) as p:
-        res = dict(p.imap_unordered(fn, [(a.n5k, a.depth, a.seg, d) for d in ids], chunksize=2))
+        res = dict(p.imap_unordered(fn, [(a.n5k, a.depth, a.seg, d, *extra) for d in ids], chunksize=2))
     Path(a.out).parent.mkdir(parents=True, exist_ok=True)
     Path(a.out).write_text(json.dumps(res))
     print("done", len(res))
