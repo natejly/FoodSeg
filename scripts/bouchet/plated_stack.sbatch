@@ -12,6 +12,8 @@
 #   run_gt   CPU array: run_meal on GT instance masks, merge none -> $SCR/runs/gt
 #   smoke    GPU, 3 scenes: LIVE run_meal(generic_prompt="single food item") vs the replay result
 #   split | overlap | tune | rule | test | final   CPU, one task each (see the stages below; tune/test/final use synth_learn.rm_pipeline)
+#   v2 (timing-free retrain, results/plated_volume/ADOPTED_STACK.md): OUT=$SCR/out_v2 OLD_OUT=$SCR/out; STAGE=prep (links the frozen split + runs_tune), then tune / final (parallel), then rule / test.
+#   tune and final stamp the training runs with this tree's foodscan fingerprint (--pipeline-version; the runs themselves are from the earlier commit, features verified bit-identical).
 set -euo pipefail
 P=/nfs/roberts/project/cpsc4900/cpsc4900_njl36; ROOT=$P/stack; SCR=/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/stack
 REPO=$ROOT/${CODE:?}; COMMIT=$(cat $REPO/COMMIT); STAGE=${STAGE:?}
@@ -19,9 +21,10 @@ mkdir -p $SCR/{dump,runs,out} $ROOT/logs
 module load miniconda CUDA/12.8.0; source activate $P/envs/thesis
 export OMP_NUM_THREADS=4 MKL_NUM_THREADS=4 OPENBLAS_NUM_THREADS=4 PYTHONPATH=$REPO:$REPO/pipeline HF_HOME=$P/checkpoints/hf_cache HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1
 cd $REPO/pipeline
-LIST=$SCR/pool.txt; T=${SLURM_ARRAY_TASK_ID:-0}; OUT=$SCR/out
+LIST=$SCR/pool.txt; T=${SLURM_ARRAY_TASK_ID:-0}; OUT=${OUT:-$SCR/out}; mkdir -p $OUT
 if [ ! -f $LIST ]; then cat $P/sam3_lora/splits/{train,val,dev}.txt | sort -u > $LIST; fi
-echo "stage=$STAGE commit=$COMMIT host=$(hostname) task=$T"
+PV=$(python -c "from synth_learn.rm_features import pipeline_fingerprint as f; print(f())")
+echo "stage=$STAGE pipeline_version=$PV commit=$COMMIT host=$(hostname) task=$T"
 C1KW='{"seg_mode":"image","linker":"covote","merge":"none","partition":"columns"}'
 case $STAGE in
  dump)
@@ -41,9 +44,10 @@ case $STAGE in
   python -u -m eval.stack_smoke --list $LIST --dump $SCR/dump/single_stock --replay $SCR/runs/sam --out $OUT/smoke.json --n 3;;
  split)   python -u -m synth_learn.stack_split split --runs $SCR/runs --out $OUT;;
  overlap) python -u -m synth_learn.stack_split overlap --runs $SCR/runs --out $OUT/overlap.json;;
- tune)    python -u -m synth_learn.rm_pipeline retrain --runs $OUT/runs_tune --out $OUT/tune --commit $COMMIT --conds sam,gt --n-train-lists $(python -c "import json;print(json.load(open('$OUT/split.json'))['n_tune'])");;
+ prep)    cp -a ${OLD_OUT:?}/split.json ${OLD_OUT}/runs_tune $OUT/; ls $OUT;;
+ tune)    python -u -m synth_learn.rm_pipeline retrain --runs $OUT/runs_tune --out $OUT/tune --commit $COMMIT --pipeline-version $PV --conds sam,gt --n-train-lists $(python -c "import json;print(json.load(open('$OUT/split.json'))['n_tune'])");;
  rule)    python -u -m synth_learn.stack_split rule --sel $OUT/tune/sel --out $OUT/decision.json;;
  test)    python -u -m synth_learn.rm_pipeline score --frozen $OUT/tune/frozen --tables $OUT/tune/tables --sets fresh --conds sam,gt --primary sam --out $OUT/test;;
- final)   python -u -m synth_learn.rm_pipeline retrain --runs $SCR/runs --out $OUT/final --commit $COMMIT --conds sam,gt --n-train-lists 820;;
+ final)   python -u -m synth_learn.rm_pipeline retrain --runs $SCR/runs --out $OUT/final --commit $COMMIT --pipeline-version $PV --conds sam,gt --n-train-lists 820;;
  *) echo bad STAGE; exit 2;;
 esac
