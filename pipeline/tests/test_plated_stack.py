@@ -329,3 +329,12 @@ def test_frozen_checkpoint_is_accepted_on_this_tree_and_a_geometry_edit_is_not()
     assert check_version({}, meta) == F.pipeline_fingerprint()          # no --force: skip list + the verified alias
     with pytest.raises(VersionMismatch):
         check_version({"pipeline_version": "0" * 64}, meta)
+
+
+def test_head_fingerprint_is_accepted_by_the_configured_checkpoint():
+    """Needs no unpickling (never skips): any foodscan edit that moves the fingerprint off the adopted checkpoint's accepted set breaks plated scans, so fail here."""
+    pytest.importorskip("pandas")
+    from synth_learn import rm_features as F
+    ckpt_fp = "ab7f57618149e1c5e6cdc796c086734dd60e01ce404fd2e6d925c2ae37f72698"      # fingerprint stamped in results/plated_volume/frozen/stack_sam.pkl
+    have = F.pipeline_fingerprint()
+    assert have == ckpt_fp or have in F.FINGERPRINT_ALIASES[ckpt_fp], f"foodscan fingerprint {have} not accepted by the plated checkpoint: verify the diff is geometry-neutral and alias it, or retrain"

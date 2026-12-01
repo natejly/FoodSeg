@@ -412,7 +412,7 @@ def run(scan_dir: Path, out_dir: Path, *, names: list[str] | None = None, masks_
     render_overlay(scan_dir, result, mdir, out_dir / "overlay.png")
     t2 = time.time()
     result["timings_s"] = {"pipeline": round(t1 - t0, 2), "overlay": round(t2 - t1, 2), "total": round(t2 - t0, 2)}
-    (out_dir / "result.json").write_text(json.dumps(result, indent=1))
+    (out_dir / "result.json").write_text(json.dumps(result, indent=1, default=str))   # config.settings carries the checkpoint Path when the plated stack is on
     return result
 
 

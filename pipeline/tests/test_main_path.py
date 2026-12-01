@@ -79,7 +79,7 @@ def lidar(tmp_path_factory):
     root = tmp_path_factory.mktemp("lidar")
     scan, masks = _lidar_scan(root)
     out = root / "out"
-    return scan, masks, out, fm.run(scan, out, names=["rice", "kiwi"], masks_dir=masks)
+    return scan, masks, out, fm.run(scan, out, names=["rice", "kiwi"], masks_dir=masks, plated_stack=False)
 
 
 @pytest.fixture(scope="module")
@@ -87,7 +87,7 @@ def truedepth(tmp_path_factory):
     root = tmp_path_factory.mktemp("td")
     scan, masks = _truedepth_scan(root)
     out = root / "out"
-    return scan, masks, out, fm.run(scan, out, names=["rice", "kiwi"], masks_dir=masks)
+    return scan, masks, out, fm.run(scan, out, names=["rice", "kiwi"], masks_dir=masks, plated_stack=False)
 
 
 def test_result_schema_v1(lidar):

@@ -64,7 +64,8 @@ FINGERPRINT_SKIP = frozenset({"main.py", "matching.py", "nutrition.py", "naming.
 # density_table.py cannot be skipped (the checkpoint's hash includes its old bytes); its one edit (a branch gated on matching.ext_sources(), empty at the default level, mass only) is
 # accepted instead through FINGERPRINT_ALIASES: checkpoint fingerprint -> {fingerprint of a later tree whose geometry code is verified identical: why}. A new edit to any other file refuses again.
 FINGERPRINT_ALIASES = {"ab7f57618149e1c5e6cdc796c086734dd60e01ce404fd2e6d925c2ae37f72698": {
-    "e1e47703432cb2ab00ba362e4da1ccee090b9a506571ce7a42a4961684e2aefa": "density_table.lookup multisource branch (mass only); feature vectors bit-identical on 22 pool scenes, results/plated_volume/ADOPTED_STACK.md"}}
+    "e1e47703432cb2ab00ba362e4da1ccee090b9a506571ce7a42a4961684e2aefa": "density_table.lookup multisource branch (mass only); feature vectors bit-identical on 22 pool scenes, results/plated_volume/ADOPTED_STACK.md",
+    "3987048bfb2fcfe8ba0f42550d6e99b1eb8b83f335fea6cc43edf82365e6d6a2": "7124680a run_meal.py plated_gate hook: default None; when set, only picks merge/generic_prompt/learned_correction from the names before segmentation, no change to geometry, carve or feature code (git diff 7124680a~1 7124680a -- pipeline/foodscan; main.py is skipped)"}}
 
 
 def pipeline_fingerprint(foodscan_dir: str | Path | None = None) -> str:
