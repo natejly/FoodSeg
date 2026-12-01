@@ -338,6 +338,10 @@ def load_config(split: str, variant: int, model: str, effort: str, cdir: Path):
     tag = f"v{variant}_{model}_{split}_{effort}"
     r2 = json.loads((RUNS / f"{tag}_s2.json").read_text())
     cj = json.loads((RUNS / f"{tag}_cands.json").read_text())
+    s1f = RUNS / f"{tag}_s1.json"
+    if s1f.exists():
+        s1 = json.loads(s1f.read_text())
+        r2 = {k: dict(x, usage_s1=s1.get(k, {}).get("usage")) for k, x in r2.items()}
     rows = {}
     for rec in fm.records(split):
         k = rec["key"]
