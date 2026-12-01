@@ -1,0 +1,1416 @@
+{
+ "rows": [
+  {
+   "key": "Applesauce__new_applesauce_1",
+   "model": "gpt-6.2-sol",
+   "status": "completed",
+   "usage": {
+    "in": 1901,
+    "out": 130
+   },
+   "cost": 0.02421,
+   "crops": [
+    "/private/tmp/claude-501/-Users-natejly-Desktop-Thesis/d0c3d2ec-ebeb-4e13-a777-0c365a89204b/scratchpad/crops/Applesauce__new_applesauce_1_0.jpg",
+    "/private/tmp/claude-501/-Users-natejly-Desktop-Thesis/d0c3d2ec-ebeb-4e13-a777-0c365a89204b/scratchpad/crops/Applesauce__new_applesauce_1_1.jpg",
+    "/private/tmp/claude-501/-Users-natejly-Desktop-Thesis/d0c3d2ec-ebeb-4e13-a777-0c365a89204b/scratchpad/crops/Applesauce__new_applesauce_1_2.jpg"
+   ],
+   "vlm_name": "mango puree",
+   "oracle": "Applesauce",
+   "names_offered": [
+    "mango puree",
+    "mango",
+    "egg",
+    "egg yolk"
+   ],
+   "answer": {
+    "name": "mango puree",
+    "differs_from_vlm": false,
+    "is_composite": false,
+    "components": [],
+    "fndds_id": "F1",
+    "density_id": "D1",
+    "adjusted_density_g_ml": 1.0,
+    "density_reason": "The smooth puree fills the cup continuously, without the air gaps in sliced fruit, so the chart\u2019s solid-material density is a better proxy.",
+    "kind": "solid",
+    "confidence": 0.8,
+    "questions": []
+   },
+   "p0": {
+    "used": "P0",
+    "kind": "pile",
+    "mass_g": 65.99495978141931,
+    "kcal": 39.59697586885159,
+    "mass_ape": 46.77825824079088,
+    "kcal_ape": 23.968940343986965,
+    "dens_ape_V": 44.959169354838714,
+    "kcal100": 60.0
+   },
+   "c1": {
+    "used": "C1",
+    "kind": "solid",
+    "mass_g": 94.27851397345616,
+    "kcal": 56.56710838407369,
+    "mass_ape": 23.968940343986965,
+    "kcal_ape": 8.615799508590039,
+    "dens_ape_V": 21.370241935483868,
+    "kcal100": 60.0
+   },
+   "w": 124.0,
+   "kcal_gt": 52.08,
+   "cands": {
+    "fn": [
+     {
+      "code": "63129010",
+      "desc": "Mango, raw",
+      "kcal100": 60.0,
+      "via": "mango puree",
+      "id": "F1"
+     },
+     {
+      "code": "62114050",
+      "desc": "Mango, dried",
+      "kcal100": 319.0,
+      "via": "mango puree",
+      "id": "F2"
+     },
+     {
+      "code": "63129030",
+      "desc": "Mango, canned",
+      "kcal100": 65.0,
+      "via": "mango puree",
+      "id": "F3"
+     },
+     {
+      "code": "31101010",
+      "desc": "Egg, whole, raw",
+      "kcal100": 143.0,
+      "via": "egg",
+      "id": "F4"
+     },
+     {
+      "code": "31108010",
+      "desc": "Egg, white only, raw",
+      "kcal100": 52.0,
+      "via": "egg",
+      "id": "F5"
+     },
+     {
+      "code": "31110010",
+      "desc": "Egg, yolk only, raw",
+      "kcal100": 328.0,
+      "via": "egg",
+      "id": "F6"
+     },
+     {
+      "code": "31111020",
+      "desc": "Egg, yolk only, cooked, fat added",
+      "kcal100": 357.0,
+      "via": "egg yolk",
+      "id": "F7"
+     },
+     {
+      "code": "31111000",
+      "desc": "Egg, yolk only, cooked, NS as to fat",
+      "kcal100": 357.0,
+      "via": "egg yolk",
+      "id": "F8"
+     }
+    ],
+    "dn": [
+     {
+      "food": "peaches sliced",
+      "kind": "pieces",
+      "bulk": 0.651,
+      "material": 1.0,
+      "via": "mango",
+      "id": "D1"
+     },
+     {
+      "food": "egg whole boiled",
+      "kind": "solid",
+      "bulk": 1.03,
+      "material": 1.03,
+      "via": "egg",
+      "id": "D2"
+     }
+    ]
+   },
+   "user_text": "Crops: 3 views of the item (cropped around it).\nMeasured by the scan: volume 108 mL, height 4.4 cm, footprint 49 cm2, fill ratio volume/(footprint x height) 0.50, container guess from the VLM: cup.\nVLM name (top-1): \"mango puree\". Other names the VLM sampled: mango, egg, egg yolk.\nFNDDS candidates (listed best-first for the VLM name):\nF1) Mango, raw: 60 kcal/100 g (from name 'mango puree')\nF2) Mango, dried: 319 kcal/100 g (from name 'mango puree')\nF3) Mango, canned: 65 kcal/100 g (from name 'mango puree')\nF4) Egg, whole, raw: 143 kcal/100 g (from name 'egg')\nF5) Egg, white only, raw: 52 kcal/100 g (from name 'egg')\nF6) Egg, yolk only, raw: 328 kcal/100 g (from name 'egg')\nF7) Egg, yolk only, cooked, fat added: 357 kcal/100 g (from name 'egg yolk')\nF8) Egg, yolk only, cooked, NS as to fat: 357 kcal/100 g (from name 'egg yolk')\nDensity-chart candidates:\nD1) peaches sliced [kind pieces]: bulk 0.65 g/mL, solid material 1.00 g/mL (from name 'mango')\nD2) egg whole boiled [kind solid]: bulk 1.03 g/mL, solid material 1.03 g/mL (from name 'egg')"
+  },
+  {
+   "key": "Applesauce__new_applesauce_1",
+   "model": "gpt-6.1-terra",
+   "status": "completed",
+   "usage": {
+    "in": 1838,
+    "out": 211
+   },
+   "cost": 0.02682,
+   "crops": [
+    "/private/tmp/claude-501/-Users-natejly-Desktop-Thesis/d0c3d2ec-ebeb-4e13-a777-0c365a89204b/scratchpad/crops/Applesauce__new_applesauce_1_0.jpg",
+    "/private/tmp/claude-501/-Users-natejly-Desktop-Thesis/d0c3d2ec-ebeb-4e13-a777-0c365a89204b/scratchpad/crops/Applesauce__new_applesauce_1_1.jpg",
+    "/private/tmp/claude-501/-Users-natejly-Desktop-Thesis/d0c3d2ec-ebeb-4e13-a777-0c365a89204b/scratchpad/crops/Applesauce__new_applesauce_1_2.jpg"
+   ],
+   "vlm_name": "mango puree",
+   "oracle": "Applesauce",
+   "names_offered": [
+    "mango puree",
+    "mango",
+    "egg",
+    "egg yolk"
+   ],
+   "answer": {
+    "name": "Mango puree",
+    "differs_from_vlm": false,
+    "is_composite": false,
+    "components": [],
+    "fndds_id": "F1",
+    "density_id": "D1",
+    "adjusted_density_g_ml": 1.0,
+    "density_reason": "Puree has no air gaps between slices, so the sliced-fruit bulk density is too low.",
+    "kind": "pile",
+    "confidence": 0.72,
+    "questions": []
+   },
+   "p0": {
+    "used": "P0",
+    "kind": "pile",
+    "mass_g": 65.99495978141931,
+    "kcal": 39.59697586885159,
+    "mass_ape": 46.77825824079088,
+    "kcal_ape": 23.968940343986965,
+    "dens_ape_V": 44.959169354838714,
+    "kcal100": 60.0
+   },
+   "c1": {
+    "used": "C1",
+    "kind": "pile",
+    "mass_g": 108.36610801546685,
+    "kcal": 65.01966480928012,
+    "mass_ape": 12.607977406881577,
+    "kcal_ape": 24.84574656159777,
+    "dens_ape_V": 9.620967741935482,
+    "kcal100": 60.0
+   },
+   "w": 124.0,
+   "kcal_gt": 52.08,
+   "cands": {
+    "fn": [
+     {
+      "code": "63129010",
+      "desc": "Mango, raw",
+      "kcal100": 60.0,
+      "via": "mango puree",
+      "id": "F1"
+     },
+     {
+      "code": "62114050",
+      "desc": "Mango, dried",
+      "kcal100": 319.0,
+      "via": "mango puree",
+      "id": "F2"
+     },
+     {
+      "code": "63129030",
+      "desc": "Mango, canned",
+      "kcal100": 65.0,
+      "via": "mango puree",
+      "id": "F3"
+     },
+     {
+      "code": "31101010",
+      "desc": "Egg, whole, raw",
+      "kcal100": 143.0,
+      "via": "egg",
+      "id": "F4"
+     },
+     {
+      "code": "31108010",
+      "desc": "Egg, white only, raw",
+      "kcal100": 52.0,
+      "via": "egg",
+      "id": "F5"
+     },
+     {
+      "code": "31110010",
+      "desc": "Egg, yolk only, raw",
+      "kcal100": 328.0,
+      "via": "egg",
+      "id": "F6"
+     },
+     {
+      "code": "31111020",
+      "desc": "Egg, yolk only, cooked, fat added",
+      "kcal100": 357.0,
+      "via": "egg yolk",
+      "id": "F7"
+     },
+     {
+      "code": "31111000",
+      "desc": "Egg, yolk only, cooked, NS as to fat",
+      "kcal100": 357.0,
+      "via": "egg yolk",
+      "id": "F8"
+     }
+    ],
+    "dn": [
+     {
+      "food": "peaches sliced",
+      "kind": "pieces",
+      "bulk": 0.651,
+      "material": 1.0,
+      "via": "mango",
+      "id": "D1"
+     },
+     {
+      "food": "egg whole boiled",
+      "kind": "solid",
+      "bulk": 1.03,
+      "material": 1.03,
+      "via": "egg",
+      "id": "D2"
+     }
+    ]
+   },
+   "user_text": "Crops: 3 views of the item (cropped around it).\nMeasured by the scan: volume 108 mL, height 4.4 cm, footprint 49 cm2, fill ratio volume/(footprint x height) 0.50, container guess from the VLM: cup.\nVLM name (top-1): \"mango puree\". Other names the VLM sampled: mango, egg, egg yolk.\nFNDDS candidates (listed best-first for the VLM name):\nF1) Mango, raw: 60 kcal/100 g (from name 'mango puree')\nF2) Mango, dried: 319 kcal/100 g (from name 'mango puree')\nF3) Mango, canned: 65 kcal/100 g (from name 'mango puree')\nF4) Egg, whole, raw: 143 kcal/100 g (from name 'egg')\nF5) Egg, white only, raw: 52 kcal/100 g (from name 'egg')\nF6) Egg, yolk only, raw: 328 kcal/100 g (from name 'egg')\nF7) Egg, yolk only, cooked, fat added: 357 kcal/100 g (from name 'egg yolk')\nF8) Egg, yolk only, cooked, NS as to fat: 357 kcal/100 g (from name 'egg yolk')\nDensity-chart candidates:\nD1) peaches sliced [kind pieces]: bulk 0.65 g/mL, solid material 1.00 g/mL (from name 'mango')\nD2) egg whole boiled [kind solid]: bulk 1.03 g/mL, solid material 1.03 g/mL (from name 'egg')"
+  },
+  {
+   "key": "Applesauce__new_applesauce_2",
+   "model": "gpt-6.2-sol",
+   "status": "completed",
+   "usage": {
+    "in": 2015,
+    "out": 128
+   },
+   "cost": 0.02527,
+   "crops": [
+    "/private/tmp/claude-501/-Users-natejly-Desktop-Thesis/d0c3d2ec-ebeb-4e13-a777-0c365a89204b/scratchpad/crops/Applesauce__new_applesauce_2_0.jpg",
+    "/private/tmp/claude-501/-Users-natejly-Desktop-Thesis/d0c3d2ec-ebeb-4e13-a777-0c365a89204b/scratchpad/crops/Applesauce__new_applesauce_2_1.jpg",
+    "/private/tmp/claude-501/-Users-natejly-Desktop-Thesis/d0c3d2ec-ebeb-4e13-a777-0c365a89204b/scratchpad/crops/Applesauce__new_applesauce_2_2.jpg"
+   ],
+   "vlm_name": "butternut squash soup",
+   "oracle": "Applesauce",
+   "names_offered": [
+    "butternut squash soup",
+    "pumpkin soup",
+    "sweet potato",
+    "sweet potato soup"
+   ],
+   "answer": {
+    "name": "butternut squash soup",
+    "differs_from_vlm": false,
+    "is_composite": false,
+    "components": [],
+    "fndds_id": "F1",
+    "density_id": "D2",
+    "adjusted_density_g_ml": null,
+    "density_reason": "The thick, smooth pur\u00e9e is closer in consistency to cream soup than to broth, with no visible reason to adjust the chart density.",
+    "kind": "solid",
+    "confidence": 0.74,
+    "questions": []
+   },
+   "p0": {
+    "used": "P0",
+    "kind": "liquid",
+    "mass_g": 361.770038426837,
+    "kcal": 86.82480922244089,
+    "mass_ape": 6.402952478481483,
+    "kcal_ape": 39.19831286943916,
+    "dens_ape_V": 8.73329411764705,
+    "kcal100": 24.0
+   },
+   "c1": {
+    "used": "C1",
+    "kind": "solid",
+    "mass_g": 318.4463899585083,
+    "kcal": 76.42713359004199,
+    "mass_ape": 6.339297071026973,
+    "kcal_ape": 46.47959832630113,
+    "dens_ape_V": 4.288024705882365,
+    "kcal100": 24.0
+   },
+   "w": 340.0,
+   "kcal_gt": 142.8,
+   "cands": {
+    "fn": [
+     {
+      "code": "58400000",
+      "desc": "Soup, NFS",
+      "kcal100": 24.0,
+      "via": "butternut squash soup",
+      "id": "F1"
+     },
+     {
+      "code": "41601010",
+      "desc": "Bean soup, NFS",
+      "kcal100": 68.0,
+      "via": "butternut squash soup",
+      "id": "F2"
+     },
+     {
+      "code": "58400100",
+      "desc": "Noodle soup, NFS",
+      "kcal100": 67.0,
+      "via": "butternut squash soup",
+      "id": "F3"
+     },
+     {
+      "code": "73401000",
+      "desc": "Sweet potato, NFS",
+      "kcal100": 110.0,
+      "via": "sweet potato",
+      "id": "F4"
+     },
+     {
+      "code": "73406000",
+      "desc": "Sweet potato, candied",
+      "kcal100": 182.0,
+      "via": "sweet potato",
+      "id": "F5"
+     },
+     {
+      "code": "73409000",
+      "desc": "Sweet potato, casserole or mashed",
+      "kcal100": 94.0,
+      "via": "sweet potato",
+      "id": "F6"
+     },
+     {
+      "code": "71801020",
+      "desc": "Potato soup, prepared with water",
+      "kcal100": 38.0,
+      "via": "sweet potato soup",
+      "id": "F7"
+     },
+     {
+      "code": "71801000",
+      "desc": "Potato soup, NS as to made with milk or water",
+      "kcal100": 50.0,
+      "via": "sweet potato soup",
+      "id": "F8"
+     },
+     {
+      "code": "71801010",
+      "desc": "Potato soup, cream of, prepared with milk",
+      "kcal100": 63.0,
+      "via": "sweet potato soup",
+      "id": "F9"
+     }
+    ],
+    "dn": [
+     {
+      "food": "soup broth based",
+      "kind": "liquid",
+      "bulk": 1.019,
+      "material": 1.01,
+      "via": "butternut squash soup",
+      "id": "D1"
+     },
+     {
+      "food": "cream soup",
+      "kind": "liquid",
+      "bulk": 1.031,
+      "material": 1.03,
+      "via": "pumpkin soup",
+      "id": "D2"
+     },
+     {
+      "food": "sweet potato baked",
+      "kind": "pieces",
+      "bulk": 0.845,
+      "material": 1.1,
+      "via": "sweet potato",
+      "id": "D3"
+     },
+     {
+      "food": "boiled potatoes diced",
+      "kind": "pieces",
+      "bulk": 0.659,
+      "material": 1.08,
+      "via": "sweet potato",
+      "id": "D4"
+     }
+    ]
+   },
+   "user_text": "Crops: 3 views of the item (cropped around it).\nMeasured by the scan: volume 355 mL, height 5.5 cm, footprint 135 cm2, fill ratio volume/(footprint x height) 0.47, container guess from the VLM: bowl.\nVLM name (top-1): \"butternut squash soup\". Other names the VLM sampled: pumpkin soup, sweet potato, sweet potato soup.\nFNDDS candidates (listed best-first for the VLM name):\nF1) Soup, NFS: 24 kcal/100 g (from name 'butternut squash soup')\nF2) Bean soup, NFS: 68 kcal/100 g (from name 'butternut squash soup')\nF3) Noodle soup, NFS: 67 kcal/100 g (from name 'butternut squash soup')\nF4) Sweet potato, NFS: 110 kcal/100 g (from name 'sweet potato')\nF5) Sweet potato, candied: 182 kcal/100 g (from name 'sweet potato')\nF6) Sweet potato, casserole or mashed: 94 kcal/100 g (from name 'sweet potato')\nF7) Potato soup, prepared with water: 38 kcal/100 g (from name 'sweet potato soup')\nF8) Potato soup, NS as to made with milk or water: 50 kcal/100 g (from name 'sweet potato soup')\nF9) Potato soup, cream of, prepared with milk: 63 kcal/100 g (from name 'sweet potato soup')\nDensity-chart candidates:\nD1) soup broth based [kind liquid]: bulk 1.02 g/mL, solid material 1.01 g/mL (from name 'butternut squash soup')\nD2) cream soup [kind liquid]: bulk 1.03 g/mL, solid material 1.03 g/mL (from name 'pumpkin soup')\nD3) sweet potato baked [kind pieces]: bulk 0.84 g/mL, solid material 1.10 g/mL (from name 'sweet potato')\nD4) boiled potatoes diced [kind pieces]: bulk 0.66 g/mL, solid material 1.08 g/mL (from name 'sweet potato')"
+  },
+  {
+   "key": "Applesauce__new_applesauce_2",
+   "model": "gpt-6.1-terra",
+   "status": "completed",
+   "usage": {
+    "in": 1952,
+    "out": 228
+   },
+   "cost": 0.02864,
+   "crops": [
+    "/private/tmp/claude-501/-Users-natejly-Desktop-Thesis/d0c3d2ec-ebeb-4e13-a777-0c365a89204b/scratchpad/crops/Applesauce__new_applesauce_2_0.jpg",
+    "/private/tmp/claude-501/-Users-natejly-Desktop-Thesis/d0c3d2ec-ebeb-4e13-a777-0c365a89204b/scratchpad/crops/Applesauce__new_applesauce_2_1.jpg",
+    "/private/tmp/claude-501/-Users-natejly-Desktop-Thesis/d0c3d2ec-ebeb-4e13-a777-0c365a89204b/scratchpad/crops/Applesauce__new_applesauce_2_2.jpg"
+   ],
+   "vlm_name": "butternut squash soup",
+   "oracle": "Applesauce",
+   "names_offered": [
+    "butternut squash soup",
+    "pumpkin soup",
+    "sweet potato",
+    "sweet potato soup"
+   ],
+   "answer": {
+    "name": "Butternut squash soup",
+    "differs_from_vlm": false,
+    "is_composite": false,
+    "components": [],
+    "fndds_id": "F1",
+    "density_id": "D2",
+    "adjusted_density_g_ml": null,
+    "density_reason": "Cream soup is the closest available density row for this smooth, thick soup.",
+    "kind": "solid",
+    "confidence": 0.55,
+    "questions": [
+     "Is this butternut squash soup or another orange vegetable pur\u00e9e?"
+    ]
+   },
+   "p0": {
+    "used": "P0",
+    "kind": "liquid",
+    "mass_g": 361.770038426837,
+    "kcal": 86.82480922244089,
+    "mass_ape": 6.402952478481483,
+    "kcal_ape": 39.19831286943916,
+    "dens_ape_V": 8.73329411764705,
+    "kcal100": 24.0
+   },
+   "c1": {
+    "used": "C1",
+    "kind": "solid",
+    "mass_g": 318.4463899585083,
+    "kcal": 76.42713359004199,
+    "mass_ape": 6.339297071026973,
+    "kcal_ape": 46.47959832630113,
+    "dens_ape_V": 4.288024705882365,
+    "kcal100": 24.0
+   },
+   "w": 340.0,
+   "kcal_gt": 142.8,
+   "cands": {
+    "fn": [
+     {
+      "code": "58400000",
+      "desc": "Soup, NFS",
+      "kcal100": 24.0,
+      "via": "butternut squash soup",
+      "id": "F1"
+     },
+     {
+      "code": "41601010",
+      "desc": "Bean soup, NFS",
+      "kcal100": 68.0,
+      "via": "butternut squash soup",
+      "id": "F2"
+     },
+     {
+      "code": "58400100",
+      "desc": "Noodle soup, NFS",
+      "kcal100": 67.0,
+      "via": "butternut squash soup",
+      "id": "F3"
+     },
+     {
+      "code": "73401000",
+      "desc": "Sweet potato, NFS",
+      "kcal100": 110.0,
+      "via": "sweet potato",
+      "id": "F4"
+     },
+     {
+      "code": "73406000",
+      "desc": "Sweet potato, candied",
+      "kcal100": 182.0,
+      "via": "sweet potato",
+      "id": "F5"
+     },
+     {
+      "code": "73409000",
+      "desc": "Sweet potato, casserole or mashed",
+      "kcal100": 94.0,
+      "via": "sweet potato",
+      "id": "F6"
+     },
+     {
+      "code": "71801020",
+      "desc": "Potato soup, prepared with water",
+      "kcal100": 38.0,
+      "via": "sweet potato soup",
+      "id": "F7"
+     },
+     {
+      "code": "71801000",
+      "desc": "Potato soup, NS as to made with milk or water",
+      "kcal100": 50.0,
+      "via": "sweet potato soup",
+      "id": "F8"
+     },
+     {
+      "code": "71801010",
+      "desc": "Potato soup, cream of, prepared with milk",
+      "kcal100": 63.0,
+      "via": "sweet potato soup",
+      "id": "F9"
+     }
+    ],
+    "dn": [
+     {
+      "food": "soup broth based",
+      "kind": "liquid",
+      "bulk": 1.019,
+      "material": 1.01,
+      "via": "butternut squash soup",
+      "id": "D1"
+     },
+     {
+      "food": "cream soup",
+      "kind": "liquid",
+      "bulk": 1.031,
+      "material": 1.03,
+      "via": "pumpkin soup",
+      "id": "D2"
+     },
+     {
+      "food": "sweet potato baked",
+      "kind": "pieces",
+      "bulk": 0.845,
+      "material": 1.1,
+      "via": "sweet potato",
+      "id": "D3"
+     },
+     {
+      "food": "boiled potatoes diced",
+      "kind": "pieces",
+      "bulk": 0.659,
+      "material": 1.08,
+      "via": "sweet potato",
+      "id": "D4"
+     }
+    ]
+   },
+   "user_text": "Crops: 3 views of the item (cropped around it).\nMeasured by the scan: volume 355 mL, height 5.5 cm, footprint 135 cm2, fill ratio volume/(footprint x height) 0.47, container guess from the VLM: bowl.\nVLM name (top-1): \"butternut squash soup\". Other names the VLM sampled: pumpkin soup, sweet potato, sweet potato soup.\nFNDDS candidates (listed best-first for the VLM name):\nF1) Soup, NFS: 24 kcal/100 g (from name 'butternut squash soup')\nF2) Bean soup, NFS: 68 kcal/100 g (from name 'butternut squash soup')\nF3) Noodle soup, NFS: 67 kcal/100 g (from name 'butternut squash soup')\nF4) Sweet potato, NFS: 110 kcal/100 g (from name 'sweet potato')\nF5) Sweet potato, candied: 182 kcal/100 g (from name 'sweet potato')\nF6) Sweet potato, casserole or mashed: 94 kcal/100 g (from name 'sweet potato')\nF7) Potato soup, prepared with water: 38 kcal/100 g (from name 'sweet potato soup')\nF8) Potato soup, NS as to made with milk or water: 50 kcal/100 g (from name 'sweet potato soup')\nF9) Potato soup, cream of, prepared with milk: 63 kcal/100 g (from name 'sweet potato soup')\nDensity-chart candidates:\nD1) soup broth based [kind liquid]: bulk 1.02 g/mL, solid material 1.01 g/mL (from name 'butternut squash soup')\nD2) cream soup [kind liquid]: bulk 1.03 g/mL, solid material 1.03 g/mL (from name 'pumpkin soup')\nD3) sweet potato baked [kind pieces]: bulk 0.84 g/mL, solid material 1.10 g/mL (from name 'sweet potato')\nD4) boiled potatoes diced [kind pieces]: bulk 0.66 g/mL, solid material 1.08 g/mL (from name 'sweet potato')"
+  },
+  {
+   "key": "Applesauce__new_applesauce_3",
+   "model": "gpt-6.2-sol",
+   "status": "completed",
+   "usage": {
+    "in": 1908,
+    "out": 132
+   },
+   "cost": 0.02436,
+   "crops": [
+    "/private/tmp/claude-501/-Users-natejly-Desktop-Thesis/d0c3d2ec-ebeb-4e13-a777-0c365a89204b/scratchpad/crops/Applesauce__new_applesauce_3_0.jpg",
+    "/private/tmp/claude-501/-Users-natejly-Desktop-Thesis/d0c3d2ec-ebeb-4e13-a777-0c365a89204b/scratchpad/crops/Applesauce__new_applesauce_3_1.jpg",
+    "/private/tmp/claude-501/-Users-natejly-Desktop-Thesis/d0c3d2ec-ebeb-4e13-a777-0c365a89204b/scratchpad/crops/Applesauce__new_applesauce_3_2.jpg"
+   ],
+   "vlm_name": "apple cinnamon juice",
+   "oracle": "Applesauce",
+   "names_offered": [
+    "apple cinnamon juice",
+    "apple juice",
+    "apple guava juice",
+    "green tea"
+   ],
+   "answer": {
+    "name": "GoGo squeeZ apple cinnamon applesauce",
+    "differs_from_vlm": true,
+    "is_composite": false,
+    "components": [],
+    "fndds_id": "none",
+    "density_id": "D1",
+    "adjusted_density_g_ml": null,
+    "density_reason": "Orange juice is the closest listed density proxy for this fruit pur\u00e9e; the pouch does not reveal the pur\u00e9e's packing or air content.",
+    "kind": "solid",
+    "confidence": 0.99,
+    "questions": []
+   },
+   "p0": {
+    "used": "P0",
+    "kind": "liquid",
+    "mass_g": 124.60793730618316,
+    "kcal": 64.79612739921525,
+    "mass_ape": 32.561635432109746,
+    "kcal_ape": 1.3706623892604242,
+    "dens_ape_V": 12.403574468085088,
+    "kcal100": 52.0
+   },
+   "c1": {
+    "used": "P0",
+    "kind": "liquid",
+    "mass_g": 124.60793730618316,
+    "kcal": 64.79612739921525,
+    "mass_ape": 32.561635432109746,
+    "kcal_ape": 1.3706623892604242,
+    "dens_ape_V": 12.403574468085088,
+    "kcal100": 52.0
+   },
+   "w": 94.0,
+   "kcal_gt": 63.91999999999999,
+   "cands": {
+    "fn": [
+     {
+      "code": "64104010",
+      "desc": "Apple juice, 100%",
+      "kcal100": 48.0,
+      "via": "apple cinnamon juice",
+      "id": "F1"
+     },
+     {
+      "code": "64104030",
+      "desc": "Apple juice, 100%, with calcium added",
+      "kcal100": 48.0,
+      "via": "apple cinnamon juice",
+      "id": "F2"
+     },
+     {
+      "code": "92550360",
+      "desc": "Apple juice beverage, 40-50% juice, light",
+      "kcal100": 22.0,
+      "via": "apple cinnamon juice",
+      "id": "F3"
+     },
+     {
+      "code": "92303010",
+      "desc": "Tea, hot, leaf, green",
+      "kcal100": 1.0,
+      "via": "green tea",
+      "id": "F4"
+     },
+     {
+      "code": "92309500",
+      "desc": "Tea, iced, bottled, green",
+      "kcal100": 27.0,
+      "via": "green tea",
+      "id": "F5"
+     },
+     {
+      "code": "92303100",
+      "desc": "Tea, hot, leaf, green, decaffeinated",
+      "kcal100": 0.0,
+      "via": "green tea",
+      "id": "F6"
+     }
+    ],
+    "dn": [
+     {
+      "food": "orange juice",
+      "kind": "liquid",
+      "bulk": 1.048,
+      "material": 1.04,
+      "via": "apple cinnamon juice",
+      "id": "D1"
+     },
+     {
+      "food": "green peas",
+      "kind": "pile",
+      "bulk": 0.676,
+      "material": 1.1,
+      "via": "green tea",
+      "id": "D2"
+     },
+     {
+      "food": "water",
+      "kind": "liquid",
+      "bulk": 1.0,
+      "material": 1.0,
+      "via": "green tea",
+      "id": "D3"
+     }
+    ]
+   },
+   "user_text": "Crops: 3 views of the item (cropped around it).\nMeasured by the scan: volume 119 mL, height 3.4 cm, footprint 84 cm2, fill ratio volume/(footprint x height) 0.41, container guess from the VLM: other.\nVLM name (top-1): \"apple cinnamon juice\". Other names the VLM sampled: apple juice, apple guava juice, green tea.\nFNDDS candidates (listed best-first for the VLM name):\nF1) Apple juice, 100%: 48 kcal/100 g (from name 'apple cinnamon juice')\nF2) Apple juice, 100%, with calcium added: 48 kcal/100 g (from name 'apple cinnamon juice')\nF3) Apple juice beverage, 40-50% juice, light: 22 kcal/100 g (from name 'apple cinnamon juice')\nF4) Tea, hot, leaf, green: 1 kcal/100 g (from name 'green tea')\nF5) Tea, iced, bottled, green: 27 kcal/100 g (from name 'green tea')\nF6) Tea, hot, leaf, green, decaffeinated: 0 kcal/100 g (from name 'green tea')\nDensity-chart candidates:\nD1) orange juice [kind liquid]: bulk 1.05 g/mL, solid material 1.04 g/mL (from name 'apple cinnamon juice')\nD2) green peas [kind pile]: bulk 0.68 g/mL, solid material 1.10 g/mL (from name 'green tea')\nD3) water [kind liquid]: bulk 1.00 g/mL, solid material 1.00 g/mL (from name 'green tea')"
+  },
+  {
+   "key": "Applesauce__new_applesauce_3",
+   "model": "gpt-6.1-terra",
+   "status": "completed",
+   "usage": {
+    "in": 1845,
+    "out": 274
+   },
+   "cost": 0.02941,
+   "crops": [
+    "/private/tmp/claude-501/-Users-natejly-Desktop-Thesis/d0c3d2ec-ebeb-4e13-a777-0c365a89204b/scratchpad/crops/Applesauce__new_applesauce_3_0.jpg",
+    "/private/tmp/claude-501/-Users-natejly-Desktop-Thesis/d0c3d2ec-ebeb-4e13-a777-0c365a89204b/scratchpad/crops/Applesauce__new_applesauce_3_1.jpg",
+    "/private/tmp/claude-501/-Users-natejly-Desktop-Thesis/d0c3d2ec-ebeb-4e13-a777-0c365a89204b/scratchpad/crops/Applesauce__new_applesauce_3_2.jpg"
+   ],
+   "vlm_name": "apple cinnamon juice",
+   "oracle": "Applesauce",
+   "names_offered": [
+    "apple cinnamon juice",
+    "apple juice",
+    "apple guava juice",
+    "green tea"
+   ],
+   "answer": {
+    "name": "Apple cinnamon applesauce pouch",
+    "differs_from_vlm": true,
+    "is_composite": false,
+    "components": [],
+    "fndds_id": "F1",
+    "density_id": "D1",
+    "adjusted_density_g_ml": null,
+    "density_reason": "Juice density is the closest available proxy for the fruit pur\u00e9e; no specific adjustment is supported.",
+    "kind": "pile",
+    "confidence": 0.99,
+    "questions": []
+   },
+   "p0": {
+    "used": "P0",
+    "kind": "liquid",
+    "mass_g": 124.60793730618316,
+    "kcal": 64.79612739921525,
+    "mass_ape": 32.561635432109746,
+    "kcal_ape": 1.3706623892604242,
+    "dens_ape_V": 12.403574468085088,
+    "kcal100": 52.0
+   },
+   "c1": {
+    "used": "C1",
+    "kind": "pile",
+    "mass_g": 124.60793730618316,
+    "kcal": 59.811809906967916,
+    "mass_ape": 32.561635432109746,
+    "kcal_ape": 6.427080871451929,
+    "dens_ape_V": 12.403574468085088,
+    "kcal100": 48.0
+   },
+   "w": 94.0,
+   "kcal_gt": 63.91999999999999,
+   "cands": {
+    "fn": [
+     {
+      "code": "64104010",
+      "desc": "Apple juice, 100%",
+      "kcal100": 48.0,
+      "via": "apple cinnamon juice",
+      "id": "F1"
+     },
+     {
+      "code": "64104030",
+      "desc": "Apple juice, 100%, with calcium added",
+      "kcal100": 48.0,
+      "via": "apple cinnamon juice",
+      "id": "F2"
+     },
+     {
+      "code": "92550360",
+      "desc": "Apple juice beverage, 40-50% juice, light",
+      "kcal100": 22.0,
+      "via": "apple cinnamon juice",
+      "id": "F3"
+     },
+     {
+      "code": "92303010",
+      "desc": "Tea, hot, leaf, green",
+      "kcal100": 1.0,
+      "via": "green tea",
+      "id": "F4"
+     },
+     {
+      "code": "92309500",
+      "desc": "Tea, iced, bottled, green",
+      "kcal100": 27.0,
+      "via": "green tea",
+      "id": "F5"
+     },
+     {
+      "code": "92303100",
+      "desc": "Tea, hot, leaf, green, decaffeinated",
+      "kcal100": 0.0,
+      "via": "green tea",
+      "id": "F6"
+     }
+    ],
+    "dn": [
+     {
+      "food": "orange juice",
+      "kind": "liquid",
+      "bulk": 1.048,
+      "material": 1.04,
+      "via": "apple cinnamon juice",
+      "id": "D1"
+     },
+     {
+      "food": "green peas",
+      "kind": "pile",
+      "bulk": 0.676,
+      "material": 1.1,
+      "via": "green tea",
+      "id": "D2"
+     },
+     {
+      "food": "water",
+      "kind": "liquid",
+      "bulk": 1.0,
+      "material": 1.0,
+      "via": "green tea",
+      "id": "D3"
+     }
+    ]
+   },
+   "user_text": "Crops: 3 views of the item (cropped around it).\nMeasured by the scan: volume 119 mL, height 3.4 cm, footprint 84 cm2, fill ratio volume/(footprint x height) 0.41, container guess from the VLM: other.\nVLM name (top-1): \"apple cinnamon juice\". Other names the VLM sampled: apple juice, apple guava juice, green tea.\nFNDDS candidates (listed best-first for the VLM name):\nF1) Apple juice, 100%: 48 kcal/100 g (from name 'apple cinnamon juice')\nF2) Apple juice, 100%, with calcium added: 48 kcal/100 g (from name 'apple cinnamon juice')\nF3) Apple juice beverage, 40-50% juice, light: 22 kcal/100 g (from name 'apple cinnamon juice')\nF4) Tea, hot, leaf, green: 1 kcal/100 g (from name 'green tea')\nF5) Tea, iced, bottled, green: 27 kcal/100 g (from name 'green tea')\nF6) Tea, hot, leaf, green, decaffeinated: 0 kcal/100 g (from name 'green tea')\nDensity-chart candidates:\nD1) orange juice [kind liquid]: bulk 1.05 g/mL, solid material 1.04 g/mL (from name 'apple cinnamon juice')\nD2) green peas [kind pile]: bulk 0.68 g/mL, solid material 1.10 g/mL (from name 'green tea')\nD3) water [kind liquid]: bulk 1.00 g/mL, solid material 1.00 g/mL (from name 'green tea')"
+  },
+  {
+   "key": "Avocado__avocado_2",
+   "model": "gpt-6.2-sol",
+   "status": "completed",
+   "usage": {
+    "in": 1739,
+    "out": 255
+   },
+   "cost": 0.02759,
+   "crops": [
+    "/private/tmp/claude-501/-Users-natejly-Desktop-Thesis/d0c3d2ec-ebeb-4e13-a777-0c365a89204b/scratchpad/crops/Avocado__avocado_2_0.jpg",
+    "/private/tmp/claude-501/-Users-natejly-Desktop-Thesis/d0c3d2ec-ebeb-4e13-a777-0c365a89204b/scratchpad/crops/Avocado__avocado_2_1.jpg",
+    "/private/tmp/claude-501/-Users-natejly-Desktop-Thesis/d0c3d2ec-ebeb-4e13-a777-0c365a89204b/scratchpad/crops/Avocado__avocado_2_2.jpg"
+   ],
+   "vlm_name": "avocado",
+   "oracle": "Avocado",
+   "names_offered": [
+    "avocado"
+   ],
+   "answer": {
+    "name": "avocado",
+    "differs_from_vlm": false,
+    "is_composite": false,
+    "components": [],
+    "fndds_id": "F1",
+    "density_id": "D1",
+    "adjusted_density_g_ml": 0.75,
+    "density_reason": "This compact half has no gaps between pieces, but the visible pit and peel occupy some of the scanned volume, so the effective density for edible flesh is below the chart\u2019s solid density.",
+    "kind": "solid",
+    "confidence": 0.99,
+    "questions": []
+   },
+   "p0": {
+    "used": "P0",
+    "kind": "single",
+    "mass_g": 129.63054435811188,
+    "kcal": 207.40887097297897,
+    "mass_ape": 3.9773745495467527,
+    "kcal_ape": 3.977374549546775,
+    "dens_ape_V": 1.0888888888888837,
+    "kcal100": 160.0
+   },
+   "c1": {
+    "used": "C1",
+    "kind": "solid",
+    "mass_g": 84.58393019366798,
+    "kcal": 135.33428830986878,
+    "mass_ape": 37.34523689357927,
+    "kcal_ape": 37.34523689357927,
+    "dens_ape_V": 35.4605,
+    "kcal100": 160.0
+   },
+   "w": 135.0,
+   "kcal_gt": 216.0,
+   "cands": {
+    "fn": [
+     {
+      "code": "63105010",
+      "desc": "Avocado, raw",
+      "kcal100": 160.0,
+      "via": "avocado",
+      "id": "F1"
+     },
+     {
+      "code": "89902000",
+      "desc": "Avocado, for use on a sandwich",
+      "kcal100": 160.0,
+      "via": "avocado",
+      "id": "F2"
+     },
+     {
+      "code": "83112000",
+      "desc": "Avocado dressing",
+      "kcal100": 427.0,
+      "via": "avocado",
+      "id": "F3"
+     }
+    ],
+    "dn": [
+     {
+      "food": "avocado",
+      "kind": "pieces",
+      "bulk": 0.634,
+      "material": 1.0,
+      "via": "avocado",
+      "id": "D1"
+     }
+    ]
+   },
+   "user_text": "Crops: 3 views of the item (cropped around it).\nMeasured by the scan: volume 130 mL, height 5.1 cm, footprint 53 cm2, fill ratio volume/(footprint x height) 0.48, container guess from the VLM: other.\nVLM name (top-1): \"avocado\". Other names the VLM sampled: (none).\nFNDDS candidates (listed best-first for the VLM name):\nF1) Avocado, raw: 160 kcal/100 g (from name 'avocado')\nF2) Avocado, for use on a sandwich: 160 kcal/100 g (from name 'avocado')\nF3) Avocado dressing: 427 kcal/100 g (from name 'avocado')\nDensity-chart candidates:\nD1) avocado [kind pieces]: bulk 0.63 g/mL, solid material 1.00 g/mL (from name 'avocado')"
+  },
+  {
+   "key": "Avocado__avocado_2",
+   "model": "gpt-6.1-terra",
+   "status": "completed",
+   "usage": {
+    "in": 1676,
+    "out": 217
+   },
+   "cost": 0.02544,
+   "crops": [
+    "/private/tmp/claude-501/-Users-natejly-Desktop-Thesis/d0c3d2ec-ebeb-4e13-a777-0c365a89204b/scratchpad/crops/Avocado__avocado_2_0.jpg",
+    "/private/tmp/claude-501/-Users-natejly-Desktop-Thesis/d0c3d2ec-ebeb-4e13-a777-0c365a89204b/scratchpad/crops/Avocado__avocado_2_1.jpg",
+    "/private/tmp/claude-501/-Users-natejly-Desktop-Thesis/d0c3d2ec-ebeb-4e13-a777-0c365a89204b/scratchpad/crops/Avocado__avocado_2_2.jpg"
+   ],
+   "vlm_name": "avocado",
+   "oracle": "Avocado",
+   "names_offered": [
+    "avocado"
+   ],
+   "answer": {
+    "name": "Half raw avocado with pit",
+    "differs_from_vlm": false,
+    "is_composite": false,
+    "components": [],
+    "fndds_id": "F1",
+    "density_id": "D1",
+    "adjusted_density_g_ml": 1.0,
+    "density_reason": "This is a compact avocado half, not a loose bulk of pieces with air gaps; the chart's solid-material density is more appropriate.",
+    "kind": "solid",
+    "confidence": 0.99,
+    "questions": []
+   },
+   "p0": {
+    "used": "P0",
+    "kind": "single",
+    "mass_g": 129.63054435811188,
+    "kcal": 207.40887097297897,
+    "mass_ape": 3.9773745495467527,
+    "kcal_ape": 3.977374549546775,
+    "dens_ape_V": 1.0888888888888837,
+    "kcal100": 160.0
+   },
+   "c1": {
+    "used": "C1",
+    "kind": "solid",
+    "mass_g": 112.77857359155732,
+    "kcal": 180.4457177464917,
+    "mass_ape": 16.46031585810569,
+    "kcal_ape": 16.46031585810569,
+    "dens_ape_V": 13.947333333333333,
+    "kcal100": 160.0
+   },
+   "w": 135.0,
+   "kcal_gt": 216.0,
+   "cands": {
+    "fn": [
+     {
+      "code": "63105010",
+      "desc": "Avocado, raw",
+      "kcal100": 160.0,
+      "via": "avocado",
+      "id": "F1"
+     },
+     {
+      "code": "89902000",
+      "desc": "Avocado, for use on a sandwich",
+      "kcal100": 160.0,
+      "via": "avocado",
+      "id": "F2"
+     },
+     {
+      "code": "83112000",
+      "desc": "Avocado dressing",
+      "kcal100": 427.0,
+      "via": "avocado",
+      "id": "F3"
+     }
+    ],
+    "dn": [
+     {
+      "food": "avocado",
+      "kind": "pieces",
+      "bulk": 0.634,
+      "material": 1.0,
+      "via": "avocado",
+      "id": "D1"
+     }
+    ]
+   },
+   "user_text": "Crops: 3 views of the item (cropped around it).\nMeasured by the scan: volume 130 mL, height 5.1 cm, footprint 53 cm2, fill ratio volume/(footprint x height) 0.48, container guess from the VLM: other.\nVLM name (top-1): \"avocado\". Other names the VLM sampled: (none).\nFNDDS candidates (listed best-first for the VLM name):\nF1) Avocado, raw: 160 kcal/100 g (from name 'avocado')\nF2) Avocado, for use on a sandwich: 160 kcal/100 g (from name 'avocado')\nF3) Avocado dressing: 427 kcal/100 g (from name 'avocado')\nDensity-chart candidates:\nD1) avocado [kind pieces]: bulk 0.63 g/mL, solid material 1.00 g/mL (from name 'avocado')"
+  },
+  {
+   "key": "Avocado__avocado_3",
+   "model": "gpt-6.2-sol",
+   "status": "completed",
+   "usage": {
+    "in": 1739,
+    "out": 133
+   },
+   "cost": 0.02271,
+   "crops": [
+    "/private/tmp/claude-501/-Users-natejly-Desktop-Thesis/d0c3d2ec-ebeb-4e13-a777-0c365a89204b/scratchpad/crops/Avocado__avocado_3_0.jpg",
+    "/private/tmp/claude-501/-Users-natejly-Desktop-Thesis/d0c3d2ec-ebeb-4e13-a777-0c365a89204b/scratchpad/crops/Avocado__avocado_3_1.jpg",
+    "/private/tmp/claude-501/-Users-natejly-Desktop-Thesis/d0c3d2ec-ebeb-4e13-a777-0c365a89204b/scratchpad/crops/Avocado__avocado_3_2.jpg"
+   ],
+   "vlm_name": "avocado",
+   "oracle": "Avocado",
+   "names_offered": [
+    "avocado"
+   ],
+   "answer": {
+    "name": "avocado",
+    "differs_from_vlm": false,
+    "is_composite": false,
+    "components": [],
+    "fndds_id": "F1",
+    "density_id": "D1",
+    "adjusted_density_g_ml": 1.0,
+    "density_reason": "The pitted half is one compact body with no gaps between pieces, so the chart\u2019s solid-material density is more appropriate than its bulk density for loose pieces.",
+    "kind": "solid",
+    "confidence": 0.99,
+    "questions": []
+   },
+   "p0": {
+    "used": "P0",
+    "kind": "single",
+    "mass_g": 80.98876848327667,
+    "kcal": 129.58202957324266,
+    "mass_ape": 1.2332091667357603,
+    "kcal_ape": 1.2332091667357603,
+    "dens_ape_V": 1.7317073170731723,
+    "kcal100": 160.0
+   },
+   "c1": {
+    "used": "C1",
+    "kind": "solid",
+    "mass_g": 70.46022858045069,
+    "kcal": 112.7363657287211,
+    "mass_ape": 14.07289197506013,
+    "kcal_ape": 14.07289197506013,
+    "dens_ape_V": 11.493414634146337,
+    "kcal100": 160.0
+   },
+   "w": 82.0,
+   "kcal_gt": 131.2,
+   "cands": {
+    "fn": [
+     {
+      "code": "63105010",
+      "desc": "Avocado, raw",
+      "kcal100": 160.0,
+      "via": "avocado",
+      "id": "F1"
+     },
+     {
+      "code": "89902000",
+      "desc": "Avocado, for use on a sandwich",
+      "kcal100": 160.0,
+      "via": "avocado",
+      "id": "F2"
+     },
+     {
+      "code": "83112000",
+      "desc": "Avocado dressing",
+      "kcal100": 427.0,
+      "via": "avocado",
+      "id": "F3"
+     }
+    ],
+    "dn": [
+     {
+      "food": "avocado",
+      "kind": "pieces",
+      "bulk": 0.634,
+      "material": 1.0,
+      "via": "avocado",
+      "id": "D1"
+     }
+    ]
+   },
+   "user_text": "Crops: 3 views of the item (cropped around it).\nMeasured by the scan: volume 81 mL, height 3.5 cm, footprint 51 cm2, fill ratio volume/(footprint x height) 0.46, container guess from the VLM: other.\nVLM name (top-1): \"avocado\". Other names the VLM sampled: (none).\nFNDDS candidates (listed best-first for the VLM name):\nF1) Avocado, raw: 160 kcal/100 g (from name 'avocado')\nF2) Avocado, for use on a sandwich: 160 kcal/100 g (from name 'avocado')\nF3) Avocado dressing: 427 kcal/100 g (from name 'avocado')\nDensity-chart candidates:\nD1) avocado [kind pieces]: bulk 0.63 g/mL, solid material 1.00 g/mL (from name 'avocado')"
+  },
+  {
+   "key": "Avocado__avocado_3",
+   "model": "gpt-6.1-terra",
+   "status": "completed",
+   "usage": {
+    "in": 1676,
+    "out": 204
+   },
+   "cost": 0.02492,
+   "crops": [
+    "/private/tmp/claude-501/-Users-natejly-Desktop-Thesis/d0c3d2ec-ebeb-4e13-a777-0c365a89204b/scratchpad/crops/Avocado__avocado_3_0.jpg",
+    "/private/tmp/claude-501/-Users-natejly-Desktop-Thesis/d0c3d2ec-ebeb-4e13-a777-0c365a89204b/scratchpad/crops/Avocado__avocado_3_1.jpg",
+    "/private/tmp/claude-501/-Users-natejly-Desktop-Thesis/d0c3d2ec-ebeb-4e13-a777-0c365a89204b/scratchpad/crops/Avocado__avocado_3_2.jpg"
+   ],
+   "vlm_name": "avocado",
+   "oracle": "Avocado",
+   "names_offered": [
+    "avocado"
+   ],
+   "answer": {
+    "name": "Avocado half",
+    "differs_from_vlm": false,
+    "is_composite": false,
+    "components": [],
+    "fndds_id": "F1",
+    "density_id": "D1",
+    "adjusted_density_g_ml": 1.0,
+    "density_reason": "The avocado is a contiguous half, not a loose pile of pieces with air gaps.",
+    "kind": "solid",
+    "confidence": 0.99,
+    "questions": []
+   },
+   "p0": {
+    "used": "P0",
+    "kind": "single",
+    "mass_g": 80.98876848327667,
+    "kcal": 129.58202957324266,
+    "mass_ape": 1.2332091667357603,
+    "kcal_ape": 1.2332091667357603,
+    "dens_ape_V": 1.7317073170731723,
+    "kcal100": 160.0
+   },
+   "c1": {
+    "used": "C1",
+    "kind": "solid",
+    "mass_g": 70.46022858045069,
+    "kcal": 112.7363657287211,
+    "mass_ape": 14.07289197506013,
+    "kcal_ape": 14.07289197506013,
+    "dens_ape_V": 11.493414634146337,
+    "kcal100": 160.0
+   },
+   "w": 82.0,
+   "kcal_gt": 131.2,
+   "cands": {
+    "fn": [
+     {
+      "code": "63105010",
+      "desc": "Avocado, raw",
+      "kcal100": 160.0,
+      "via": "avocado",
+      "id": "F1"
+     },
+     {
+      "code": "89902000",
+      "desc": "Avocado, for use on a sandwich",
+      "kcal100": 160.0,
+      "via": "avocado",
+      "id": "F2"
+     },
+     {
+      "code": "83112000",
+      "desc": "Avocado dressing",
+      "kcal100": 427.0,
+      "via": "avocado",
+      "id": "F3"
+     }
+    ],
+    "dn": [
+     {
+      "food": "avocado",
+      "kind": "pieces",
+      "bulk": 0.634,
+      "material": 1.0,
+      "via": "avocado",
+      "id": "D1"
+     }
+    ]
+   },
+   "user_text": "Crops: 3 views of the item (cropped around it).\nMeasured by the scan: volume 81 mL, height 3.5 cm, footprint 51 cm2, fill ratio volume/(footprint x height) 0.46, container guess from the VLM: other.\nVLM name (top-1): \"avocado\". Other names the VLM sampled: (none).\nFNDDS candidates (listed best-first for the VLM name):\nF1) Avocado, raw: 160 kcal/100 g (from name 'avocado')\nF2) Avocado, for use on a sandwich: 160 kcal/100 g (from name 'avocado')\nF3) Avocado dressing: 427 kcal/100 g (from name 'avocado')\nDensity-chart candidates:\nD1) avocado [kind pieces]: bulk 0.63 g/mL, solid material 1.00 g/mL (from name 'avocado')"
+  },
+  {
+   "key": "Avocado__avocado_4",
+   "model": "gpt-6.2-sol",
+   "status": "completed",
+   "usage": {
+    "in": 1739,
+    "out": 128
+   },
+   "cost": 0.02251,
+   "crops": [
+    "/private/tmp/claude-501/-Users-natejly-Desktop-Thesis/d0c3d2ec-ebeb-4e13-a777-0c365a89204b/scratchpad/crops/Avocado__avocado_4_0.jpg",
+    "/private/tmp/claude-501/-Users-natejly-Desktop-Thesis/d0c3d2ec-ebeb-4e13-a777-0c365a89204b/scratchpad/crops/Avocado__avocado_4_1.jpg",
+    "/private/tmp/claude-501/-Users-natejly-Desktop-Thesis/d0c3d2ec-ebeb-4e13-a777-0c365a89204b/scratchpad/crops/Avocado__avocado_4_2.jpg"
+   ],
+   "vlm_name": "avocado",
+   "oracle": "Avocado",
+   "names_offered": [
+    "avocado"
+   ],
+   "answer": {
+    "name": "avocado",
+    "differs_from_vlm": false,
+    "is_composite": false,
+    "components": [],
+    "fndds_id": "F1",
+    "density_id": "D1",
+    "adjusted_density_g_ml": 1.0,
+    "density_reason": "This is one intact avocado half, so the chart\u2019s solid-material density applies rather than the bulk density for loose pieces with air gaps.",
+    "kind": "solid",
+    "confidence": 0.99,
+    "questions": []
+   },
+   "p0": {
+    "used": "P0",
+    "kind": "single",
+    "mass_g": 82.07438191563287,
+    "kcal": 131.3190110650126,
+    "mass_ape": 0.0907096532108076,
+    "kcal_ape": 0.0907096532108298,
+    "dens_ape_V": 3.4634146341463445,
+    "kcal100": 160.0
+   },
+   "c1": {
+    "used": "C1",
+    "kind": "solid",
+    "mass_g": 71.4047122666006,
+    "kcal": 114.24753962656095,
+    "mass_ape": 12.92108260170659,
+    "kcal_ape": 12.92108260170659,
+    "dens_ape_V": 9.986829268292697,
+    "kcal100": 160.0
+   },
+   "w": 82.0,
+   "kcal_gt": 131.2,
+   "cands": {
+    "fn": [
+     {
+      "code": "63105010",
+      "desc": "Avocado, raw",
+      "kcal100": 160.0,
+      "via": "avocado",
+      "id": "F1"
+     },
+     {
+      "code": "89902000",
+      "desc": "Avocado, for use on a sandwich",
+      "kcal100": 160.0,
+      "via": "avocado",
+      "id": "F2"
+     },
+     {
+      "code": "83112000",
+      "desc": "Avocado dressing",
+      "kcal100": 427.0,
+      "via": "avocado",
+      "id": "F3"
+     }
+    ],
+    "dn": [
+     {
+      "food": "avocado",
+      "kind": "pieces",
+      "bulk": 0.634,
+      "material": 1.0,
+      "via": "avocado",
+      "id": "D1"
+     }
+    ]
+   },
+   "user_text": "Crops: 3 views of the item (cropped around it).\nMeasured by the scan: volume 82 mL, height 3.5 cm, footprint 56 cm2, fill ratio volume/(footprint x height) 0.41, container guess from the VLM: other.\nVLM name (top-1): \"avocado\". Other names the VLM sampled: (none).\nFNDDS candidates (listed best-first for the VLM name):\nF1) Avocado, raw: 160 kcal/100 g (from name 'avocado')\nF2) Avocado, for use on a sandwich: 160 kcal/100 g (from name 'avocado')\nF3) Avocado dressing: 427 kcal/100 g (from name 'avocado')\nDensity-chart candidates:\nD1) avocado [kind pieces]: bulk 0.63 g/mL, solid material 1.00 g/mL (from name 'avocado')"
+  },
+  {
+   "key": "Avocado__avocado_4",
+   "model": "gpt-6.1-terra",
+   "status": "completed",
+   "usage": {
+    "in": 1676,
+    "out": 166
+   },
+   "cost": 0.0234,
+   "crops": [
+    "/private/tmp/claude-501/-Users-natejly-Desktop-Thesis/d0c3d2ec-ebeb-4e13-a777-0c365a89204b/scratchpad/crops/Avocado__avocado_4_0.jpg",
+    "/private/tmp/claude-501/-Users-natejly-Desktop-Thesis/d0c3d2ec-ebeb-4e13-a777-0c365a89204b/scratchpad/crops/Avocado__avocado_4_1.jpg",
+    "/private/tmp/claude-501/-Users-natejly-Desktop-Thesis/d0c3d2ec-ebeb-4e13-a777-0c365a89204b/scratchpad/crops/Avocado__avocado_4_2.jpg"
+   ],
+   "vlm_name": "avocado",
+   "oracle": "Avocado",
+   "names_offered": [
+    "avocado"
+   ],
+   "answer": {
+    "name": "Avocado half",
+    "differs_from_vlm": false,
+    "is_composite": false,
+    "components": [],
+    "fndds_id": "F1",
+    "density_id": "D1",
+    "adjusted_density_g_ml": 1.0,
+    "density_reason": "The avocado is an intact half, not loose pieces with air gaps.",
+    "kind": "solid",
+    "confidence": 0.99,
+    "questions": []
+   },
+   "p0": {
+    "used": "P0",
+    "kind": "single",
+    "mass_g": 82.07438191563287,
+    "kcal": 131.3190110650126,
+    "mass_ape": 0.0907096532108076,
+    "kcal_ape": 0.0907096532108298,
+    "dens_ape_V": 3.4634146341463445,
+    "kcal100": 160.0
+   },
+   "c1": {
+    "used": "C1",
+    "kind": "solid",
+    "mass_g": 71.4047122666006,
+    "kcal": 114.24753962656095,
+    "mass_ape": 12.92108260170659,
+    "kcal_ape": 12.92108260170659,
+    "dens_ape_V": 9.986829268292697,
+    "kcal100": 160.0
+   },
+   "w": 82.0,
+   "kcal_gt": 131.2,
+   "cands": {
+    "fn": [
+     {
+      "code": "63105010",
+      "desc": "Avocado, raw",
+      "kcal100": 160.0,
+      "via": "avocado",
+      "id": "F1"
+     },
+     {
+      "code": "89902000",
+      "desc": "Avocado, for use on a sandwich",
+      "kcal100": 160.0,
+      "via": "avocado",
+      "id": "F2"
+     },
+     {
+      "code": "83112000",
+      "desc": "Avocado dressing",
+      "kcal100": 427.0,
+      "via": "avocado",
+      "id": "F3"
+     }
+    ],
+    "dn": [
+     {
+      "food": "avocado",
+      "kind": "pieces",
+      "bulk": 0.634,
+      "material": 1.0,
+      "via": "avocado",
+      "id": "D1"
+     }
+    ]
+   },
+   "user_text": "Crops: 3 views of the item (cropped around it).\nMeasured by the scan: volume 82 mL, height 3.5 cm, footprint 56 cm2, fill ratio volume/(footprint x height) 0.41, container guess from the VLM: other.\nVLM name (top-1): \"avocado\". Other names the VLM sampled: (none).\nFNDDS candidates (listed best-first for the VLM name):\nF1) Avocado, raw: 160 kcal/100 g (from name 'avocado')\nF2) Avocado, for use on a sandwich: 160 kcal/100 g (from name 'avocado')\nF3) Avocado dressing: 427 kcal/100 g (from name 'avocado')\nDensity-chart candidates:\nD1) avocado [kind pieces]: bulk 0.63 g/mL, solid material 1.00 g/mL (from name 'avocado')"
+  }
+ ],
+ "total_cost": {
+  "gpt-6.2-sol": 0.14665,
+  "gpt-6.1-terra": 0.15863000000000002
+ },
+ "price_assumed": {
+  "in": 10.0,
+  "out": 40.0
+ }
+}
