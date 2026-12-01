@@ -46,3 +46,7 @@ Adoption means: matching level `L2s` set as `SETTINGS["matching"]` default; the 
 ## Not claimed in advance
 
 MF3D kcal truth is the dataset's own FNDDS code (retrieval, not calories); the descriptive-only arms (S-b alone) are expected to lose on exact names like "apple"; MiniLM was trained on general sentence pairs, not food ontology, so "chicken" vs "chicken breast" behaviour is empirical; the model is a single fixed choice (no bge-small comparison); no plated or real-photo names are tested; the VLM names are the ones stored for the Qwen3-VL-8B naming run.
+
+## TUNE pick (written before any TEST number; `semantic_tune.md`)
+
+Pure embedding S-b is excluded by both guards (TUNE oracle kcal/100 g APE median +13.0, N5k TUNE +7.9 points vs S-a). S-c and S-d pass (oracle +0.4, +0.4; N5k +0.4, +0.4). Lowest TUNE VLM-name kcal/100 g APE median: S-d 15.9 (S-c 18.4, S-a 16.7; difference over 0.5). **Pick = S-d.** TEST is now scored once for all arms (S-b..S-d descriptively); adoption is tested for S-d only.
