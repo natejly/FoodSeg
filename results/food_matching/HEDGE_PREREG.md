@@ -50,3 +50,7 @@ If adopted: `SETTINGS["name_hedge"]` default True, runtime sampling option with 
 ## Not claimed in advance
 
 Runtime needs N sampled answers (about 8x naming-call cost; the per-view answers are free in the production path); only MF3D single items; the dataset's kcal truth is its own FNDDS code (retrieval error, not measured calories); the sampling temperature and N are those of the stored run; the stored top-1 names are not reproducible in today's environment (`NAMING_RESULTS.md`, Amendment 1), so hedge candidates (this run's samples) and H0 (stored name) come from two different executions; per-object candidate sets may therefore not contain the stored name's neighbours in the same proportion.
+
+## TUNE pick (written before any TEST number; `hedge_tune.md`, sensitivity `hedge_tune_all32.md`)
+
+H0 reproduces the published L1 TUNE VLM rows (kcal/100 g 16.7 / 57.7, density 20.1 / 28.6, top-1 23.5, e2e kcal 30.3 / 61.7). With the primary 12-candidate sets no hedge arm beats H0 on TUNE end-to-end kcal APE median (H1 32.4, H2 34.4, H3 32.2, H4 32.4 vs 30.3); H1, H3, H4 tie within 0.5 and the rule's mean tie-break (lower mean; H1 63.6, H3 63.9, H4 63.4) gives **Pick = H4**. TEST is now scored once (all arms; adoption tested for H4 only; the all-32-sample sensitivity is scored descriptively, its TUNE-best arm H2 is not used for adoption).
