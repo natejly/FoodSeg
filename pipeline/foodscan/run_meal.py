@@ -127,7 +127,7 @@ def _run(scan_dir: Path, container: Path | None = None, masks_dir: Path | None =
         partition: str = "columns", merge: str = "name", merge_co_min: float | None = None,
         sam_replay: Path | None = None, mask_split: dict | None = None,
         dish_subtract: bool = False, dish_hint: dict | None = None, dish_fn=None,
-        generic_prompt: str | None = None) -> dict:
+        generic_prompt: str | None = None, plated_gate=None) -> dict:
     # Carve stack default (results/error_budget/VERIFY.md): every view + derived shell model + hidden-volume 'frac'. carve_legacy=True is the
     # old default (stride 2, constant CARVE_SHELL_MM shell, no hidden model); an explicitly passed value always overrides either default
     # (carve_hidden_model="none" = no hidden model on the new stack).
@@ -255,6 +255,9 @@ def _run(scan_dir: Path, container: Path | None = None, masks_dir: Path | None =
             from .naming import NamingFailed, specific_names
             if not specific_names(names):
                 raise NamingFailed(f"the VLM gave no specific food names ({names})")
+        if plated_gate is not None:   # foodscan.main's gate: names -> overrides of the later stages ({} = keep the arguments); plated_gate.overrides is read back by run() / the miss fallback
+            ov = plated_gate(names) or {}
+            merge, generic_prompt = ov.get("merge", merge), ov.get("generic_prompt", generic_prompt)
 
     vertex_labels = None      # set once labels exist; None -> bbox crop (no labels available)
 
@@ -604,13 +607,15 @@ def run(scan_dir: Path, *args, learned_correction=None, **kw) -> dict:
     first time. Still failing: the result stays, status says why, and no item carries a 0 g answer."""
     res = _run(scan_dir, *args, **kw)
     res = _run_miss_fallback(res, scan_dir, args, kw)
+    learned_correction = getattr(kw.get("plated_gate"), "overrides", {}).get("learned_correction", learned_correction)   # set by the gate once the names are known
     return apply_learned(res, learned_correction, Path(scan_dir)) if learned_correction else res
 
 
 def _run_miss_fallback(res: dict, scan_dir: Path, args: tuple, kw: dict) -> dict:
     if kw.get("segment") and sam_miss(res):
         print(f"[run_meal] SAM 3 gave no usable food ({sam_miss(res)}); retrying with relaxed thresholds {RELAX_THRESH}")
-        kw2 = {**kw, "relax_sam": True, "names": res["prompt_names"] or None, "vlm_names": False}
+        ov = {k: v for k, v in getattr(kw.get("plated_gate"), "overrides", {}).items() if k != "learned_correction"}   # the first pass's gate decision carries over
+        kw2 = {**kw, **ov, "relax_sam": True, "names": res["prompt_names"] or None, "vlm_names": False, "plated_gate": None}
         res2 = _run(scan_dir, *args, **kw2)
         res2["first_pass_status"] = res["status"]
         if not sam_miss(res2) or res["items"] == []:

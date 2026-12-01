@@ -67,19 +67,92 @@ PLATED_STACK_SHA256 = "3c4b7ecd96396b9d09ac527d1ca7c2b3107bf2a5d823d584d32235fc1
 PLATED_STACK = {"merge": "none", "generic_prompt": "single food item", "learned_correction": PLATED_STACK_CKPT}
 
 
+# Gate (SETTINGS["plated_stack"] == "auto"). First rule that applies wins:
+#   1. --plated-stack / --no-plated-stack (or SETTINGS True / False): forced.
+#   2. meta.json "scanMode" present: "plated" | "meal" = stack on, any other value = off (the capture app does not write it today).
+#   3. otherwise the NAMES decide: >= GATE_MIN_ITEMS distinct food items = a plated meal = stack on, fewer = the unchanged single-item path.
+#      Oracle --names: known up front. Live VLM naming: decided right after the naming stage (before SAM 3 / segmentation) through run_meal's plated_gate hook.
+#      Oracle masks without names: no names to count, stays off.
+# "Distinct food item" = a specific (non-GENERIC) name, de-duplicated after plural/case normalisation and when one name's words are a subset of another's ("chicken" / "grilled chicken
+# breast"), minus names whose last word is a sauce / garnish ("gravy", "soy sauce", "parsley"): a steak with gravy and parsley counts 1. A VLM that lists a sauce under another word still
+# triggers the stack on a one-item scan (unmeasured; the name-based rule has no validation on real scans). The decision and its reason are written to result.json "plated_gate".
+GATE_MIN_ITEMS = 2
+GARNISH_HEADS = frozenset({"sauce", "gravy", "dressing", "garnish", "glaze", "syrup", "ketchup", "mustard", "mayo", "mayonnaise", "salsa", "dip", "parsley", "cilantro", "chive",
+                           "scallion", "herb", "seed", "seasoning", "salt", "drizzle"})     # last word of a name (normalised): "soy sauce" yes, "sesame chicken" no
+GARNISH_NAMES = frozenset({"green onion", "spring onion", "lemon wedge", "lime wedge"})
+
+
 def is_plated_scan(meta: dict | None) -> bool:
-    """The capture's own declaration (meta.json "scanMode": "plated" | "meal"). Absent = not plated: the stack was validated on plated multi-item scenes only and
-    the "single food item" prompt with merge none was never validated on single-item scans."""
+    """The capture's own declaration (meta.json "scanMode": "plated" | "meal")."""
     return str((meta or {}).get("scanMode", "")).lower() in ("plated", "meal")
 
 
-def effective_settings(plated_stack: bool | None = None, meta: dict | None = None) -> dict:
-    """SETTINGS with PLATED_STACK laid over them when the switch is on (argument, else SETTINGS["plated_stack"]; "auto" = is_plated_scan(meta)).
-    The returned "plated_stack" is the resolved bool, so result.json of a non-plated scan is identical to before the switch existed."""
+def distinct_food_items(names) -> list[str]:
+    """The distinct food items among VLM / oracle names (rule above): normalised names, sauce / garnish words and generic category words removed, subset names merged."""
+    from .naming import _norm, specific_names
+    out: list[tuple[frozenset, str]] = []
+    for n in specific_names([str(x).strip().lower() for x in names or []]):
+        w = _norm(n).split()
+        if not w or w[-1] in GARNISH_HEADS or " ".join(w) in GARNISH_NAMES:
+            continue
+        ws = frozenset(w)
+        if not any(ws <= o for o, _ in out):            # a repeat or a subset of a known item adds nothing; a superset replaces the shorter name
+            out = [(o, lab) for o, lab in out if not o <= ws] + [(ws, " ".join(w))]
+    return [lab for _, lab in out]
+
+
+def gate_decision(plated_stack=None, meta: dict | None = None, names=None, defer: bool = False) -> dict:
+    """{"plated": True | False | None, "source": ..., "reason": ...}. None = undecided until the VLM has named the scan (defer=True, auto mode, no names yet)."""
     on = SETTINGS["plated_stack"] if plated_stack is None else plated_stack
-    if on == "auto":
-        on = is_plated_scan(meta)
-    return {**SETTINGS, **(PLATED_STACK if on else {}), "plated_stack": bool(on)}
+    if on != "auto":
+        return {"plated": bool(on), "source": "flag" if plated_stack is not None else "settings", "reason": f"plated stack forced {'on' if on else 'off'}"}
+    mode = str((meta or {}).get("scanMode", "")).strip()
+    if mode:
+        return {"plated": is_plated_scan(meta), "source": "scanMode", "scanMode": mode, "reason": f"meta.json scanMode {mode!r}"}
+    if names:
+        return names_decision(names, "names")
+    if defer:
+        return {"plated": None, "source": "vlm_names", "reason": "decided after the VLM naming stage"}
+    return {"plated": False, "source": "default", "reason": "no scanMode, no names to count: unchanged single-item path"}
+
+
+def names_decision(names, source: str) -> dict:
+    items = distinct_food_items(names)
+    on = len(items) >= GATE_MIN_ITEMS
+    return {"plated": on, "source": source, "names": list(names), "distinct_items": items, "min_items": GATE_MIN_ITEMS,
+            "reason": f"{len(items)} distinct food item(s) named, {'>=' if on else '<'} {GATE_MIN_ITEMS}: {'plated stack' if on else 'unchanged single-item path'}"}
+
+
+def effective_settings(plated_stack: bool | None = None, meta: dict | None = None, names=None) -> dict:
+    """SETTINGS with PLATED_STACK laid over them when the gate is on (gate_decision; an undecided gate counts as off).
+    The returned "plated_stack" is the resolved bool, so result.json of a single-item scan has the same settings as before the switch existed."""
+    on = bool(gate_decision(plated_stack, meta, names)["plated"])
+    return {**SETTINGS, **(PLATED_STACK if on else {}), "plated_stack": on}
+
+
+def _check_checkpoint(ckpt) -> None:
+    if not Path(ckpt).is_file():
+        raise FileNotFoundError(f"plated stack: learned-correction checkpoint not found: {ckpt}")
+    if Path(ckpt) == PLATED_STACK_CKPT:
+        import hashlib
+        got = hashlib.sha256(PLATED_STACK_CKPT.read_bytes()).hexdigest()
+        if got != PLATED_STACK_SHA256:
+            raise RuntimeError(f"plated stack: checkpoint sha256 {got[:12]} != frozen {PLATED_STACK_SHA256[:12]} ({PLATED_STACK_CKPT})")
+
+
+class _NamingGate:
+    """run_meal's plated_gate hook for live VLM naming: called with the names right after the naming stage, returns the PLATED_STACK overrides (or {}); keeps the decision."""
+    def __init__(self):
+        self.overrides: dict = {}
+        self.decision: dict | None = None
+
+    def __call__(self, names) -> dict:
+        self.decision = names_decision(names, "vlm_names")
+        if self.decision["plated"]:
+            _check_checkpoint(PLATED_STACK["learned_correction"])
+            self.overrides = dict(PLATED_STACK)
+        print("[plated gate]", self.decision["reason"])
+        return self.overrides
 
 
 # ponytail: run_meal.run is one monolith, so timings_s has the whole pipeline as one stage, not per stage; split it if run_meal grows hooks.
@@ -287,15 +360,14 @@ def run(scan_dir: Path, out_dir: Path, *, names: list[str] | None = None, masks_
     from . import run_meal                      # lazy: pulls in open3d; the GPU stages import torch / sam3 themselves
     from . import matching
     matching.set_level(SETTINGS["matching"])
-    eff = effective_settings(plated_stack, meta)
+    gate = None
+    decision = gate_decision(plated_stack, meta, names, defer=not oracle)
+    if decision["plated"] is None:              # live VLM naming: the gate fires inside run_meal once the names exist
+        gate = _NamingGate()
+    eff = {**SETTINGS, **(PLATED_STACK if decision["plated"] else {}), "plated_stack": bool(decision["plated"])}
     kw = {k: v for k, v in eff.items() if k not in ("seg_mode", "linker", "simplify_names", "rename_fusion", "matching", "plated_stack")}
-    if kw.get("learned_correction") is not None and not Path(kw["learned_correction"]).is_file():
-        raise FileNotFoundError(f"plated stack: learned-correction checkpoint not found: {kw['learned_correction']}")
-    if kw.get("learned_correction") == PLATED_STACK_CKPT:
-        import hashlib
-        got = hashlib.sha256(PLATED_STACK_CKPT.read_bytes()).hexdigest()
-        if got != PLATED_STACK_SHA256:
-            raise RuntimeError(f"plated stack: checkpoint sha256 {got[:12]} != frozen {PLATED_STACK_SHA256[:12]} ({PLATED_STACK_CKPT})")
+    if kw.get("learned_correction") is not None:
+        _check_checkpoint(kw["learned_correction"])
     if oracle:
         if masks_dir is not None:
             masks_dir = _oracle_masks(Path(masks_dir), names, out_dir)
@@ -306,11 +378,14 @@ def run(scan_dir: Path, out_dir: Path, *, names: list[str] | None = None, masks_
         from .naming import NamingFailed
         try:
             res = run_meal.run(scan_dir, masks_dir=masks_dir, segment=True, vlm_names=True, require_names=True,
-                               seg_mode=SETTINGS["seg_mode"], linker=SETTINGS["linker"], poses=poses, **kw)
+                               seg_mode=SETTINGS["seg_mode"], linker=SETTINGS["linker"], poses=poses, plated_gate=gate, **kw)
         except NamingFailed as e:      # raised before SAM 3 runs; a result is still written, loudly
             res, naming_err = {"status": "naming_failed", "items": []}, str(e)
         src = "vlm"
     t1 = time.time()
+    if gate is not None:                        # record what the naming stage decided (naming failed: the hook never ran, off)
+        decision = gate.decision or {"plated": False, "source": "vlm_names", "reason": "naming failed before the gate: unchanged path"}
+        eff = {**SETTINGS, **(PLATED_STACK if decision["plated"] else {}), "plated_stack": bool(decision["plated"])}
     warnings = [TRUEDEPTH_WARNING] if capture_mode == "truedepth" else []
     base = res["status"]
     if naming_err:
@@ -331,7 +406,7 @@ def run(scan_dir: Path, out_dir: Path, *, names: list[str] | None = None, masks_
     warnings += tw
     status = "naming_failed" if base == "naming_failed" else _status(items, base)
     result = {"schema_version": SCHEMA_VERSION, "scan": scan_dir.name, "status": status, "capture_mode": capture_mode, "pose_source": res.get("pose_source"),
-              "warnings": warnings, "config": {"settings": eff, "git_commit": _git_commit()},
+              "warnings": warnings, "plated_gate": decision, "config": {"settings": eff, "git_commit": _git_commit()},
               "timings_s": {}, "totals": totals, "items": items}
     mdir = Path(masks_dir) if masks_dir else scan_dir / "masks"
     render_overlay(scan_dir, result, mdir, out_dir / "overlay.png")

@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import hashlib
 import math
+import re
 from pathlib import Path
 
 import numpy as np
@@ -23,6 +24,13 @@ FLOOR_ML = 1.0                                   # pipeline volume floor for the
 SKIP_PREFIX = ("density", "mass_g", "mass_rule", "mass_conf", "kcal", "protein", "carb", "fat_g", "nutrition", "fdc", "volume_ml_before")
 NAME_DEP = {"envelope_ratio", "volume_solid_est_ml", "mass_volume_ml"}       # computed from the kind of the name
 RESERVED = {"id", "name", "scene", "item_id"}
+# Wall-clock columns (pose-refinement runtime: s_rf_timing_fit_solve_s / _check_s / _final_solve_s, s_rf_total_s). They differ between any two runs of the same scan (2x slower node), so a
+# model must never see them: feature_columns drops them (training and agg_cols alike). The tables still carry them (the first checkpoint stack_sam.pkl was trained on them).
+WALLCLOCK_RE = re.compile(r"timing|elapsed|seconds|wall_?clock|(^|_)total_s$|_solve_s$|_check_s$", re.I)
+
+
+def is_wallclock(col: str) -> bool:
+    return bool(WALLCLOCK_RE.search(col))
 
 
 def _num(v):
@@ -211,7 +219,7 @@ NAME_COLS = {"kind", "name", "envelope_ratio", "volume_solid_est_ml", "mass_volu
 def feature_columns(cols, use_name: bool = True) -> list[str]:
     """Numeric feature columns of an item table: everything except identifiers / targets / strings, minus NAME_COLS when use_name is False."""
     drop = RESERVED | {"v_pipe", "kind", "name", "scene", "item_id", "target_ml", "n_gt", "orphan", "asset", "gt_source", "stacked", "container", "set", "cond", "size", "touch"}
-    out = [c for c in cols if c not in drop and not c.startswith(("gt_", "lbl_"))]
+    out = [c for c in cols if c not in drop and not c.startswith(("gt_", "lbl_")) and not is_wallclock(c)]
     if not use_name:
         out = [c for c in out if c not in NAME_COLS]
     return out

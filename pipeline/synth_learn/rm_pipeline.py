@@ -59,6 +59,10 @@ def cmd_table(a):
     out = Path(a.out)
     for cond in a.conds.split(","):
         res, bad = D.load_results(a.runs, cond)
+        if getattr(a, "pipeline_version", None):     # stamp the training runs with the fingerprint of the tree the checkpoint will be used on (provenance: results/plated_volume/ADOPTED_STACK.md)
+            log(cond, "pipeline_version of the runs", sorted({str(r.get("pipeline_version"))[:12] for r in res}), "->", a.pipeline_version[:12])
+            for r in res:
+                r["pipeline_version"] = a.pipeline_version
         log(cond, "scenes ok", len(res), "errored", len(bad), bad[:5])
         (out / cond).mkdir(parents=True, exist_ok=True)
         groups = {"train": TRAIN_SETS, **EVAL_GROUPS}
@@ -110,7 +114,7 @@ def item_cols(df, use_name=True):
 
 def agg_cols(df, level):
     ban = {"scene", "name", "kind", "set", "cond", "container", "gt_ml", "gt_total_ml", "n_gt", "n_gt_scored", "status", "seconds", "pipeline_version", "v_item_sum", "target_ml", "touch", "stacked"}
-    return usable(df, [c for c in df.columns if c not in ban and pd.api.types.is_numeric_dtype(df[c])])
+    return usable(df, [c for c in df.columns if c not in ban and not F.is_wallclock(c) and pd.api.types.is_numeric_dtype(df[c])])
 
 
 def fit_folds(folds, has_y):
@@ -526,7 +530,7 @@ def cmd_transfer(a):
 
 
 def cmd_retrain(a):
-    ns = argparse.Namespace(runs=a.runs, out=str(Path(a.out) / "tables"), conds=a.conds)
+    ns = argparse.Namespace(runs=a.runs, out=str(Path(a.out) / "tables"), conds=a.conds, pipeline_version=a.pipeline_version)
     cmd_table(ns)
     for c in a.conds.split(","):
         cmd_select(argparse.Namespace(tables=str(Path(a.out) / "tables"), cond=c, out=str(Path(a.out) / "sel" / f"sel_{c}")))
@@ -540,6 +544,7 @@ def main(argv=None):
     t.add_argument("--runs", required=True)
     t.add_argument("--out", required=True)
     t.add_argument("--conds", default="sam,gt")
+    t.add_argument("--pipeline-version", default=None)
     s = sp.add_parser("select")
     s.add_argument("--tables", required=True)
     s.add_argument("--cond", required=True)
@@ -570,6 +575,7 @@ def main(argv=None):
     r.add_argument("--commit", default="unknown")
     r.add_argument("--conds", default="sam,gt")
     r.add_argument("--n-train-lists", type=int, default=820)
+    r.add_argument("--pipeline-version", default=None, help="stamp the training runs with this foodscan fingerprint (see cmd_table)")
     a = ap.parse_args(argv)
     {"table": cmd_table, "select": cmd_select, "freeze": cmd_freeze, "score": cmd_score, "retrain": cmd_retrain, "transfer": cmd_transfer}[a.cmd](a)
 
