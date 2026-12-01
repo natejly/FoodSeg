@@ -63,3 +63,10 @@ OpenAI: gpt-6.2-sol only (never astra or healthcare, `gpt_assist.check_model`), 
 ## What this will not show (stated in advance)
 
 One overhead RGB-D frame from a fixed rig, not the iPhone orbit scan the product uses; the N5k cafeteria domain (trays, bowls on a scale, three-ish items); volume is an envelope (hidden undersides and bowl interiors are guesses); intrinsics derived from the paper; ground-truth kcal is table-derived; no ground-truth masks exist so mask error is not separated from volume error; the pipeline's bowl handling (container templates) is orbit-side and absent here.
+
+## Amendments (before TEST was run)
+
+1. TUNE run showed the GPT assist costs about $0.020 per item (assumed prices; 132 items, $2.69) and a dish has about 4.5 items, which would put B2 on TEST-G near $23 on top of $7.7 already spent on names. B2 on TEST-G therefore prices only the 3 largest items per dish (the rest use L1). TUNE B2 was run on the first 30 TUNE dishes with 5 items per dish.
+2. GPT names (B1) were produced for TUNE and TEST-G only ($4.54 assumed); B1/B2 are not run on the other 257 TEST dishes.
+3. Adapter fix (no constant changed): the harness imported open3d at module top, which the vLLM env lacks; made lazy. First TUNE GPU job (35278829) died on it after 1:28.
+TUNE sanity check: B0 dish mass MAE/mean 37.5 %, median kcal APE 52.5 % on 100 dishes: inside the believable range (not below 10 %, not above 80 %; earlier plane-volume numbers on N5k were 43-50 % mass). No bug found, so no other change.

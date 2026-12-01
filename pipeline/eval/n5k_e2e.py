@@ -27,8 +27,12 @@ from pathlib import Path
 import cv2
 import numpy as np
 
-from eval.nutrition5k import (F_PX, UP, backproject, dish_volume, is_bowl, load_depth_m, read_metadata, read_split, ring_plane,
-                              BOWL_RIM, ON_SCALE_RIM)
+try:        # the vLLM env (qwen stage) has no open3d; only the geometry / scoring stages need these
+    from eval.nutrition5k import (F_PX, UP, backproject, dish_volume, is_bowl, load_depth_m, read_metadata, read_split, ring_plane,
+                                  BOWL_RIM, ON_SCALE_RIM)
+except ModuleNotFoundError as _e:
+    if _e.name != "open3d":
+        raise
 
 SEED = 20261130
 GENERIC_PROMPT = "single food item"
@@ -220,6 +224,8 @@ def cmd_seg(a):
         cache = {"_state": be.set_image(pil)}
         z = {}
         for arm, nm in names.items():
+            if d not in nm:                                          # e.g. B1 names exist for TUNE + TEST-G only
+                continue
             lab, inst = segment_dish(be, pil, nm.get(d, {}).get("names") or [], cache)
             z[f"lab_{arm}"] = lab
             z[f"meta_{arm}"] = np.array(json.dumps({str(g): n for g, n in inst.items()}))
