@@ -1,0 +1,215 @@
+{
+ "cond": "gt",
+ "protocol": "GATE: scans with >= 2 kept items.  Primary condition: SAM 3 masks when >= 85 % of the training scenes have a clean SAM run, else GT masks.  Selection: min out-of-fold median APE (strict scene+asset folds, seed 0, 5 folds); ties within 0.2 pp -> fewer trees x depth.  Intervals: CQR at 80 % on the out-of-fold predictions.  Flag: calibrated width above the 80 %-keep quantile of the out-of-fold widths.",
+ "n_rows": 2555,
+ "n_target": 2537,
+ "n_scenes": 664,
+ "n_features": 137,
+ "n_features_noname": 126,
+ "fold_train_frac": [
+  0.6320939334637965,
+  0.5718199608610568,
+  0.5608610567514677,
+  0.5628180039138944,
+  0.5604696673189824
+ ],
+ "spec_item": {
+  "loss": "absolute_error",
+  "lr": 0.05,
+  "n_iter": 200,
+  "depth": 4,
+  "leaf": 10,
+  "l2": 1.0,
+  "use_name": true
+ },
+ "spec_item_noname": {
+  "loss": "absolute_error",
+  "lr": 0.05,
+  "n_iter": 200,
+  "depth": 4,
+  "leaf": 10,
+  "l2": 1.0,
+  "use_name": false
+ },
+ "cqr_Q": 0.09028414412632435,
+ "cqr_Q_noname": 0.10522731243915712,
+ "width_thr": {
+  "0.9": 1.7084867409513032,
+  "0.8": 1.3664879854461363,
+  "0.7": 1.1496701738644106,
+  "0.5": 0.9019876025890381
+ },
+ "coverage_oof": {
+  "raw_q10_q90": {
+   "n": 2537,
+   "cover": 0.6945210878990934,
+   "below_lo": 0.13046905794245173,
+   "above_hi": 0.17500985415845488,
+   "median_width_log": 0.7193977188357921
+  },
+  "calibrated_oof(in-sample Q)": {
+   "n": 2537,
+   "cover": 0.795821836815136,
+   "below_lo": 0.08553409538825384,
+   "above_hi": 0.11864406779661017,
+   "median_width_log": 0.8999660070884404
+  },
+  "calibrate_on_half_the_scenes_test_on_the_other(20 splits)": {
+   "mean": 0.7962961400247204,
+   "min": 0.7629276054097056,
+   "max": 0.843000773395205
+  },
+  "subsets_calibrated": {
+   "kind=leaf": {
+    "n": 146,
+    "cover": 0.6712328767123288,
+    "below_lo": 0.3287671232876712,
+    "above_hi": 0.0,
+    "median_width_log": 1.6698327736325835
+   },
+   "kind=liquid": {
+    "n": 469,
+    "cover": 0.8784648187633263,
+    "below_lo": 0.07036247334754797,
+    "above_hi": 0.0511727078891258,
+    "median_width_log": 0.96511679787381
+   },
+   "kind=pieces": {
+    "n": 102,
+    "cover": 0.7549019607843137,
+    "below_lo": 0.00980392156862745,
+    "above_hi": 0.23529411764705882,
+    "median_width_log": 0.8070774760417856
+   },
+   "kind=pile": {
+    "n": 1110,
+    "cover": 0.8207207207207208,
+    "below_lo": 0.055855855855855854,
+    "above_hi": 0.12342342342342343,
+    "median_width_log": 0.8066616865682659
+   },
+   "kind=puree": {
+    "n": 275,
+    "cover": 0.730909090909091,
+    "below_lo": 0.10181818181818182,
+    "above_hi": 0.16727272727272727,
+    "median_width_log": 1.0683084768869142
+   },
+   "kind=single": {
+    "n": 25,
+    "cover": 0.48,
+    "below_lo": 0.0,
+    "above_hi": 0.52,
+    "median_width_log": 0.6981230638488205
+   },
+   "kind=solid": {
+    "n": 281,
+    "cover": 0.7651245551601423,
+    "below_lo": 0.08540925266903915,
+    "above_hi": 0.1494661921708185,
+    "median_width_log": 0.8174117987424873
+   },
+   "kind=topping": {
+    "n": 129,
+    "cover": 0.7209302325581395,
+    "below_lo": 0.16279069767441862,
+    "above_hi": 0.11627906976744186,
+    "median_width_log": 0.9485177146091306
+   },
+   "isolated": {
+    "n": 519,
+    "cover": 0.7726396917148363,
+    "below_lo": 0.1599229287090559,
+    "above_hi": 0.0674373795761079,
+    "median_width_log": 0.8819947826169031
+   },
+   "stacked": {
+    "n": 2018,
+    "cover": 0.8017839444995044,
+    "below_lo": 0.06640237859266601,
+    "above_hi": 0.13181367690782952,
+    "median_width_log": 0.9029154196527784
+   },
+   "bowl": {
+    "n": 876,
+    "cover": 0.769406392694064,
+    "below_lo": 0.12214611872146118,
+    "above_hi": 0.10844748858447488,
+    "median_width_log": 1.060670070581294
+   },
+   "plate": {
+    "n": 1661,
+    "cover": 0.8097531607465382,
+    "below_lo": 0.06622516556291391,
+    "above_hi": 0.12402167369054787,
+    "median_width_log": 0.8337409183565362
+   }
+  }
+ },
+ "spec_scene": {
+  "loss": "absolute_error",
+  "lr": 0.05,
+  "n_iter": 120,
+  "depth": 3,
+  "leaf": 25,
+  "l2": 1.0,
+  "use_name": true
+ },
+ "cqr_Q_scene": 0.05171002482635456,
+ "width_thr_scene": {
+  "0.9": 0.9271213671003233,
+  "0.8": 0.7618439753885609,
+  "0.7": 0.6808689378429503,
+  "0.5": 0.5614729190609277
+ },
+ "coverage_oof_scene": {
+  "n": 664,
+  "cover": 0.802710843373494,
+  "below_lo": 0.09036144578313253,
+  "above_hi": 0.10692771084337349,
+  "median_width_log": 0.5614729190609276
+ },
+ "spec_class": {
+  "loss": "absolute_error",
+  "lr": 0.05,
+  "n_iter": 120,
+  "depth": 3,
+  "leaf": 10,
+  "l2": 1.0,
+  "use_name": true
+ },
+ "cqr_Q_class": 0.040993027092482315,
+ "width_thr_class": {
+  "0.9": 1.7550557312696082,
+  "0.8": 1.4784754878235962,
+  "0.7": 1.2997786072657684,
+  "0.5": 1.0383145397054734
+ },
+ "coverage_oof_class": {
+  "n": 2014,
+  "cover": 0.7964250248262165,
+  "below_lo": 0.0958291956305859,
+  "above_hi": 0.10774577954319761,
+  "median_width_log": 1.0383145397054738
+ },
+ "spec_scene_noname": {
+  "loss": "absolute_error",
+  "lr": 0.05,
+  "n_iter": 120,
+  "depth": 3,
+  "leaf": 25,
+  "l2": 1.0,
+  "use_name": false
+ },
+ "spec_class_noname": {
+  "loss": "absolute_error",
+  "lr": 0.05,
+  "n_iter": 120,
+  "depth": 3,
+  "leaf": 10,
+  "l2": 1.0,
+  "use_name": false
+ },
+ "cqr_Q_scene_noname": 0.06434315647744601,
+ "cqr_Q_class_noname": 0.05062596827162649
+}

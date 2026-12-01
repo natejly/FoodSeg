@@ -62,8 +62,8 @@ SETTINGS = {
 
 # Plated-meal stack (opt-in, SETTINGS["plated_stack"] / `--plated-stack`): overrides of the SETTINGS above. generic_prompt acts in live SAM 3 mode only (oracle masks ignore it).
 # learned_correction = the frozen run_meal-trained checkpoint (results/plated_volume/FROZEN_STACK.md); a missing file is an error, never a silent skip.
-PLATED_STACK_CKPT = Path(__file__).resolve().parents[2] / "results" / "plated_volume" / "frozen" / "stack_sam.pkl"
-PLATED_STACK_SHA256 = "3c4b7ecd96396b9d09ac527d1ca7c2b3107bf2a5d823d584d32235fc171e25f4"   # FROZEN_STACK.md; checked on every plated run (a retrained pickle must be adopted on purpose)
+PLATED_STACK_CKPT = Path(__file__).resolve().parents[2] / "results" / "plated_volume" / "frozen" / "stack_sam_v2.pkl"
+PLATED_STACK_SHA256 = "f190d385eb2d7a910e44f2646dc2f73f6639d343d760c18bd8e0f76a6c6906dc"   # ADOPTED_STACK.md (timing-free retrain v2; v1 stack_sam.pkl 3c4b7ecd... is kept, not used); checked on every plated run (a retrained pickle must be adopted on purpose)
 PLATED_STACK = {"merge": "none", "generic_prompt": "single food item", "learned_correction": PLATED_STACK_CKPT}
 
 

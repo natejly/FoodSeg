@@ -1,3 +1,5 @@
+> 2026-11-30 update: the adopted checkpoint is now the timing-free `stack_sam_v2.pkl` (see ADOPTED_STACK.md). This file documents the v1 freeze that v7 was run on.
+
 # Frozen plated-volume stack (candidate for the ONE v7h look) 2026-11-30
 
 Protocol: `STACK_PREREG.md` (committed before any run, 8764833e). Nothing was tuned after a TEST number. v7 was not opened; only metadata checks ran. Synthetic only.

@@ -338,3 +338,15 @@ def test_head_fingerprint_is_accepted_by_the_configured_checkpoint():
     ckpt_fp = "ab7f57618149e1c5e6cdc796c086734dd60e01ce404fd2e6d925c2ae37f72698"      # fingerprint stamped in results/plated_volume/frozen/stack_sam.pkl
     have = F.pipeline_fingerprint()
     assert have == ckpt_fp or have in F.FINGERPRINT_ALIASES[ckpt_fp], f"foodscan fingerprint {have} not accepted by the plated checkpoint: verify the diff is geometry-neutral and alias it, or retrain"
+
+
+def test_adopted_checkpoint_is_timing_free_and_carries_head_fingerprint():
+    pytest.importorskip("pandas")
+    from synth_learn import rm_features as F
+    from synth_learn import rm_model as M
+    try:
+        models, meta = M.load_ckpt(fm.PLATED_STACK_CKPT)
+    except Exception as e:                       # noqa: BLE001  numpy 2 needed to unpickle
+        pytest.skip(f"checkpoint not loadable here: {e}")
+    assert not any(F.is_wallclock(c) for b in models.values() for c in b.cols)
+    assert meta["pipeline_version"] == F.pipeline_fingerprint()        # native, no alias
