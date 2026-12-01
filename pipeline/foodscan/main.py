@@ -54,7 +54,7 @@ SETTINGS = {
     "voxel": 0.0015,                 # run_meal default TSDF voxel (m)
     "matching": "L1",                # NOT a run_meal kwarg: foodscan/matching.py level of the name -> density row / FNDDS entry lookup. "L0" = the lookup as
                                      # before results/food_matching/RESULTS.md; "L1" (table-mapping bug fixes) is the default since results/food_matching/ADOPTED_L1.md (a correctness fix, not a significant benchmark win).
-    "plated_stack": False,           # NOT a run_meal kwarg: the plated-meal switch (default off = everything above unchanged). True applies PLATED_STACK below:
+    "plated_stack": "auto",          # NOT a run_meal kwarg: the plated-meal switch. "auto" (default) = on for scans whose meta.json says scanMode "plated" / "meal", off otherwise (single-item scans and every scan without the field are unchanged); True / False force it. On applies PLATED_STACK below:
                                      # SAM 3 asked for "single food item" with merge "none" (seg-upgrade arm C1) + the learned volume correction. See results/plated_volume/FROZEN_STACK.md.
     "rename_fusion": True,           # NOT a run_meal kwarg: recompute() only. E1b rule F1 (results/user_hints/ADOPTED_F1.md): a generic or
                                      # unresolvable rename keeps the VLM name for the density + nutrition lookup; the display name is always the user's.
@@ -63,13 +63,23 @@ SETTINGS = {
 # Plated-meal stack (opt-in, SETTINGS["plated_stack"] / `--plated-stack`): overrides of the SETTINGS above. generic_prompt acts in live SAM 3 mode only (oracle masks ignore it).
 # learned_correction = the frozen run_meal-trained checkpoint (results/plated_volume/FROZEN_STACK.md); a missing file is an error, never a silent skip.
 PLATED_STACK_CKPT = Path(__file__).resolve().parents[2] / "results" / "plated_volume" / "frozen" / "stack_sam.pkl"
+PLATED_STACK_SHA256 = "3c4b7ecd96396b9d09ac527d1ca7c2b3107bf2a5d823d584d32235fc171e25f4"   # FROZEN_STACK.md; checked on every plated run (a retrained pickle must be adopted on purpose)
 PLATED_STACK = {"merge": "none", "generic_prompt": "single food item", "learned_correction": PLATED_STACK_CKPT}
 
 
-def effective_settings(plated_stack: bool | None = None) -> dict:
-    """SETTINGS with PLATED_STACK laid over them when the switch is on (argument, else SETTINGS["plated_stack"])."""
+def is_plated_scan(meta: dict | None) -> bool:
+    """The capture's own declaration (meta.json "scanMode": "plated" | "meal"). Absent = not plated: the stack was validated on plated multi-item scenes only and
+    the "single food item" prompt with merge none was never validated on single-item scans."""
+    return str((meta or {}).get("scanMode", "")).lower() in ("plated", "meal")
+
+
+def effective_settings(plated_stack: bool | None = None, meta: dict | None = None) -> dict:
+    """SETTINGS with PLATED_STACK laid over them when the switch is on (argument, else SETTINGS["plated_stack"]; "auto" = is_plated_scan(meta)).
+    The returned "plated_stack" is the resolved bool, so result.json of a non-plated scan is identical to before the switch existed."""
     on = SETTINGS["plated_stack"] if plated_stack is None else plated_stack
-    return {**SETTINGS, **(PLATED_STACK if on else {})}
+    if on == "auto":
+        on = is_plated_scan(meta)
+    return {**SETTINGS, **(PLATED_STACK if on else {}), "plated_stack": bool(on)}
 
 
 # ponytail: run_meal.run is one monolith, so timings_s has the whole pipeline as one stage, not per stage; split it if run_meal grows hooks.
@@ -277,10 +287,15 @@ def run(scan_dir: Path, out_dir: Path, *, names: list[str] | None = None, masks_
     from . import run_meal                      # lazy: pulls in open3d; the GPU stages import torch / sam3 themselves
     from . import matching
     matching.set_level(SETTINGS["matching"])
-    eff = effective_settings(plated_stack)
+    eff = effective_settings(plated_stack, meta)
     kw = {k: v for k, v in eff.items() if k not in ("seg_mode", "linker", "simplify_names", "rename_fusion", "matching", "plated_stack")}
     if kw.get("learned_correction") is not None and not Path(kw["learned_correction"]).is_file():
         raise FileNotFoundError(f"plated stack: learned-correction checkpoint not found: {kw['learned_correction']}")
+    if kw.get("learned_correction") == PLATED_STACK_CKPT:
+        import hashlib
+        got = hashlib.sha256(PLATED_STACK_CKPT.read_bytes()).hexdigest()
+        if got != PLATED_STACK_SHA256:
+            raise RuntimeError(f"plated stack: checkpoint sha256 {got[:12]} != frozen {PLATED_STACK_SHA256[:12]} ({PLATED_STACK_CKPT})")
     if oracle:
         if masks_dir is not None:
             masks_dir = _oracle_masks(Path(masks_dir), names, out_dir)
@@ -333,10 +348,12 @@ def main(argv: list[str] | None = None) -> None:
     ap.add_argument("--names", default=None, help="oracle mode: comma-separated item names, skips VLM naming")
     ap.add_argument("--poses", default="auto", choices=["auto", "arkit", "odometry", "refined", "anchor"], help="Scan pose mode (default auto)")
     ap.add_argument("--masks", default=None, help="oracle mode: masks dir, skips SAM 3")
-    ap.add_argument("--plated-stack", action="store_true", help="opt-in plated-meal stack: SAM 3 'single food item' + merge none + learned volume correction (PLATED_STACK)")
+    g = ap.add_mutually_exclusive_group()
+    g.add_argument("--plated-stack", action="store_true", help="force the plated-meal stack: SAM 3 'single food item' + merge none + learned volume correction (PLATED_STACK); default auto = scans with meta.json scanMode plated/meal")
+    g.add_argument("--no-plated-stack", action="store_true", help="force the plated stack off, whatever the scan says")
     a = ap.parse_args(argv)
     res = run(Path(a.scan), Path(a.out), names=[s.strip() for s in a.names.split(",")] if a.names else None,
-              masks_dir=Path(a.masks) if a.masks else None, poses=a.poses, plated_stack=True if a.plated_stack else None)
+              masks_dir=Path(a.masks) if a.masks else None, poses=a.poses, plated_stack=True if a.plated_stack else False if a.no_plated_stack else None)
     print(json.dumps({k: res[k] for k in ("status", "warnings", "totals")}, indent=1))
     if res["status"] in ("failed", "naming_failed"):
         sys.exit(1)

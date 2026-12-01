@@ -97,7 +97,7 @@ def test_result_schema_v1(lidar):
     assert res["status"] in ("ok", "partial") and len(res["items"]) == 2
     assert SCHEMA_ITEM <= set(res["items"][0])
     assert set(res["totals"]) == {"kcal", "protein_g", "carb_g", "fat_g", "mass_g"}
-    assert res["config"]["settings"] == fm.SETTINGS and "git_commit" in res["config"] and res["timings_s"]["total"] > 0
+    assert res["config"]["settings"] == {**fm.SETTINGS, "plated_stack": False} and "git_commit" in res["config"] and res["timings_s"]["total"] > 0
     assert json.loads((out / "result.json").read_text()) == res
     assert (out / "overlay.png").stat().st_size > 0 and Image.open(out / "overlay.png").size[0] > 0
 
@@ -224,7 +224,7 @@ def test_settings_match_best_results():
     EXPECTED = {"seg_mode": "image", "linker": "covote", "merge": "name", "simplify_names": False, "partition": "columns",
                 "volume": "auto", "carve_legacy": False, "carve_view_stride": 1, "carve_shell_model": True,
                 "carve_hidden_model": "frac", "pose_refine": True, "pose_refine_kw": rm.POSE_REFINE_DEFAULT_KW,
-                "support_local": True, "dish_surface": "flat", "mass_rule": "envelope", "voxel": 0.0015, "rename_fusion": True, "matching": "L1", "plated_stack": False}
+                "support_local": True, "dish_surface": "flat", "mass_rule": "envelope", "voxel": 0.0015, "rename_fusion": True, "matching": "L1", "plated_stack": "auto"}
     assert fm.SETTINGS == EXPECTED
     assert rm._resolve_defaults(False, None, None, None) == (fm.SETTINGS["pose_refine"], fm.SETTINGS["support_local"], fm.SETTINGS["pose_refine_kw"])
     assert rm.resolve_dish_surface(False, None) == fm.SETTINGS["dish_surface"]

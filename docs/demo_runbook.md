@@ -26,6 +26,8 @@ Settings (gear) lets you choose the depth source. Settings lock while recording.
 - **LiDAR mode** (iPhone Pro / iPad Pro with LiDAR): the main, validated mode. Result shows a blue "LiDAR" badge.
 - **TrueDepth mode** (front camera, any Face ID phone): countdown first, then the same recording. Results carry a "TrueDepth" badge and an orange warning that **accuracy is not yet measured** for this mode. Say so out loud during the demo; do not quote TrueDepth numbers as validated. Mode comparison numbers are pending in `results/main_path/MODES.md`.
 
+- **Plated scans (the plated stack):** a scan whose `meta.json` has `"scanMode": "plated"` (or `"meal"`) runs the frozen plated stack (SAM 3 "single food item", no same-name merge, learned volume correction; `results/plated_volume/ADOPTED_STACK.md`). Scans without the field, and every single-item scan, run the unchanged default path. The capture app does not write `scanMode` yet, so for a demo set it by hand in the scan's `meta.json`, or run `python -m foodscan.main SCAN --out OUT --plated-stack` (`--no-plated-stack` forces it off). Synthetic validation only: do not quote real-scan numbers for it.
+
 Recording tips: plate on a plain table, move slowly in an arc around it, keep the food in view, 200+ frames (about 20-30 s). Speed warnings mean slow down. Stop; the scan appears in the scan list.
 
 ## 2. Upload and wait

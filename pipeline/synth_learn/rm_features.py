@@ -49,7 +49,14 @@ def flat_num(d, prefix: str = "", depth: int = 2) -> dict:
 
 # Files that cannot change the geometry/volume features a checkpoint was trained on (naming, name->density/nutrition lookup, the opt-in dish model, the CLI wrapper):
 # an edit there (other agents work on them) must not void a frozen checkpoint. dish_subtract is opt-in: a checkpoint trained without it must not be run with it.
-FINGERPRINT_SKIP = frozenset({"main.py", "matching.py", "nutrition.py", "naming.py", "naming_variants.py", "naming_signals.py", "name_fusion.py", "test_specific_beats_vague.py", "dish_subtract.py"})
+FINGERPRINT_SKIP = frozenset({"main.py", "matching.py", "nutrition.py", "naming.py", "naming_variants.py", "naming_signals.py", "name_fusion.py", "test_specific_beats_vague.py", "dish_subtract.py",
+                              "multisource.py", "name_hedge.py", "semantic_match.py"})
+# multisource.py (opt-in extra density sources, mass only), name_hedge.py / semantic_match.py (eval-only name arms; imported by nothing in foodscan) are new files the frozen plated checkpoint
+# never saw: skipping them restores the tree they were absent from. Checked bit-identical, results/plated_volume/ADOPTED_STACK.md.
+# density_table.py cannot be skipped (the checkpoint's hash includes its old bytes); its one edit (a branch gated on matching.ext_sources(), empty at the default level, mass only) is
+# accepted instead through FINGERPRINT_ALIASES: checkpoint fingerprint -> {fingerprint of a later tree whose geometry code is verified identical: why}. A new edit to any other file refuses again.
+FINGERPRINT_ALIASES = {"ab7f57618149e1c5e6cdc796c086734dd60e01ce404fd2e6d925c2ae37f72698": {
+    "e1e47703432cb2ab00ba362e4da1ccee090b9a506571ce7a42a4961684e2aefa": "density_table.lookup multisource branch (mass only); feature vectors bit-identical on 22 pool scenes, results/plated_volume/ADOPTED_STACK.md"}}
 
 
 def pipeline_fingerprint(foodscan_dir: str | Path | None = None) -> str:

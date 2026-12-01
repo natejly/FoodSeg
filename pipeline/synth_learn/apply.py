@@ -33,7 +33,7 @@ class VersionMismatch(RuntimeError):
 def check_version(result: dict, meta: dict, force: bool = False) -> str:
     want = meta.get("pipeline_version")
     have = result.get("pipeline_version") or F.pipeline_fingerprint()
-    if want and have != want and not force:
+    if want and have != want and have not in F.FINGERPRINT_ALIASES.get(want, {}) and not force:
         raise VersionMismatch(f"checkpoint trained against foodscan {want[:12]} (commit {meta.get('git_commit_of_snapshot')}), result is from {str(have)[:12]}; retrain or pass --force")
     return have
 

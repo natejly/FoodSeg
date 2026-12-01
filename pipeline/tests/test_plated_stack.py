@@ -14,11 +14,65 @@ from foodscan import segment
 
 
 def test_default_settings_unchanged_and_switch_overlays():
-    assert fm.SETTINGS["plated_stack"] is False and fm.effective_settings() == fm.SETTINGS
+    assert fm.SETTINGS["plated_stack"] == "auto"
+    base = {**fm.SETTINGS, "plated_stack": False}
+    assert fm.effective_settings() == base and fm.effective_settings(meta={"scanMode": "single"}) == base
     on = fm.effective_settings(True)
-    assert on["merge"] == "none" and on["generic_prompt"] == "single food item" and on["learned_correction"] == fm.PLATED_STACK_CKPT
-    assert all(on[k] == fm.SETTINGS[k] for k in fm.SETTINGS if k not in fm.PLATED_STACK)
+    assert on["merge"] == "none" and on["generic_prompt"] == "single food item" and on["learned_correction"] == fm.PLATED_STACK_CKPT and on["plated_stack"] is True
+    assert all(on[k] == fm.SETTINGS[k] for k in fm.SETTINGS if k not in fm.PLATED_STACK | {"plated_stack": 0})
     assert fm.SETTINGS["merge"] == "name" and "learned_correction" not in fm.SETTINGS and "generic_prompt" not in fm.SETTINGS
+
+
+def test_auto_gate_follows_the_scan_declaration_and_explicit_flags_win():
+    for mode in ("plated", "meal", "Plated"):
+        assert fm.effective_settings(meta={"scanMode": mode}) == fm.effective_settings(True)
+    plated = {"scanMode": "plated"}
+    assert fm.effective_settings(False, plated) == {**fm.SETTINGS, "plated_stack": False}
+    assert fm.effective_settings(True, {}) == fm.effective_settings(True)
+    assert fm.is_plated_scan(None) is False and fm.is_plated_scan({"depthSource": "lidar"}) is False
+
+
+def _spy_run_meal(monkeypatch):
+    from foodscan import run_meal
+    seen = []
+    monkeypatch.setattr(run_meal, "run", lambda *a, **k: seen.append(k) or (_ for _ in ()).throw(RuntimeError("stop")))
+    return seen
+
+
+def test_single_item_scan_keeps_the_default_path(tmp_path, monkeypatch):
+    seen = _spy_run_meal(monkeypatch)
+    for meta in ({}, {"scanMode": "single"}):
+        (tmp_path / "meta.json").write_text(json.dumps(meta))
+        with pytest.raises(RuntimeError):
+            fm.run(tmp_path, tmp_path / "out", names=["rice"])
+        k = seen[-1]
+        assert k["merge"] == "name" and "learned_correction" not in k and "generic_prompt" not in k and "plated_stack" not in k
+
+
+def test_plated_scan_routes_through_the_stack(tmp_path, monkeypatch):
+    seen = _spy_run_meal(monkeypatch)
+    (tmp_path / "meta.json").write_text(json.dumps({"scanMode": "plated"}))
+    with pytest.raises(RuntimeError):
+        fm.run(tmp_path, tmp_path / "out", names=["rice"])
+    k = seen[-1]
+    assert k["merge"] == "none" and k["generic_prompt"] == "single food item" and k["learned_correction"] == fm.PLATED_STACK_CKPT
+
+
+def test_checkpoint_is_the_frozen_one_by_sha256():
+    import hashlib
+    assert hashlib.sha256(fm.PLATED_STACK_CKPT.read_bytes()).hexdigest() == fm.PLATED_STACK_SHA256
+
+
+def test_tampered_checkpoint_is_refused(tmp_path, monkeypatch):
+    seen = _spy_run_meal(monkeypatch)
+    (tmp_path / "meta.json").write_text(json.dumps({"scanMode": "plated"}))
+    bad = tmp_path / "bad.pkl"
+    bad.write_bytes(b"not the frozen checkpoint")
+    monkeypatch.setattr(fm, "PLATED_STACK_CKPT", bad)
+    monkeypatch.setitem(fm.PLATED_STACK, "learned_correction", bad)
+    with pytest.raises(RuntimeError, match="sha256"):
+        fm.run(tmp_path, tmp_path / "out", names=["rice"])
+    assert not seen
 
 
 def test_run_meal_exposes_the_flags():
@@ -156,3 +210,29 @@ def test_rule_adopts_only_with_ci_below_zero_and_dish_not_worse(tmp_path):
     assert S.cmd_rule(A)["adopt_learned_correction"] is False         # CI includes 0
     write(-0.03, 0.14)
     assert S.cmd_rule(A)["adopt_learned_correction"] is False         # dish total worse by 2 pp
+
+
+def test_fingerprint_skips_the_opt_in_and_eval_only_files(tmp_path):
+    pytest.importorskip("pandas")
+    from synth_learn import rm_features as F
+    d = tmp_path / "foodscan"
+    d.mkdir()
+    (d / "run_meal.py").write_text("a")
+    f0 = F.pipeline_fingerprint(d)
+    for n in ("multisource.py", "name_hedge.py", "semantic_match.py"):
+        (d / n).write_text("new opt-in file")
+    assert F.pipeline_fingerprint(d) == f0
+
+
+def test_frozen_checkpoint_is_accepted_on_this_tree_and_a_geometry_edit_is_not():
+    pytest.importorskip("pandas")
+    from synth_learn import rm_features as F
+    from synth_learn import rm_model as M
+    from synth_learn.apply import VersionMismatch, check_version
+    try:
+        _, meta = M.load_ckpt(fm.PLATED_STACK_CKPT)
+    except Exception as e:                       # noqa: BLE001  numpy 2 / sklearn of the training env needed to unpickle
+        pytest.skip(f"checkpoint not loadable here: {e}")
+    assert check_version({}, meta) == F.pipeline_fingerprint()          # no --force: skip list + the verified alias
+    with pytest.raises(VersionMismatch):
+        check_version({"pipeline_version": "0" * 64}, meta)
