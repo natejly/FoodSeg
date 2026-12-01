@@ -15,23 +15,16 @@ from eval import food_matching as fm                      # noqa: E402
 from eval.mass_budget import mass_for                     # noqa: E402
 from eval.user_hints import e1                            # noqa: E402
 from foodscan import nutrition as N                       # noqa: E402
+from foodscan.gpt_assist import pick_per100               # noqa: E402
 
 MODELS = ["gpt-6.1-terra", "gpt-6.2-sol"]                 # terra first: ties go to terra
 GRID = [0.5, 0.6, 0.7, 0.8, 0.9, 0.95, 1.01]
 
 
 def gpt_k100(ans, cj):
-    """kcal/100 g of GPT's pick (composite: fraction-weighted, as agentic_food.price), or None."""
-    if not ans:
-        return None
-    fn = {x["id"]: x for x in cj["fn"]}
-    if ans["is_composite"] and ans["components"]:
-        s = sum(max(c["mass_fraction"], 0) for c in ans["components"]) or 1.0
-        ks = [(max(c["mass_fraction"], 0) / s, fn[c["fndds_id"]]["kcal100"]) for c in ans["components"] if c["fndds_id"] in fn]
-        w = sum(x for x, _ in ks)
-        if w > 0.5:
-            return sum(x * k for x, k in ks) / w
-    return fn[ans["fndds_id"]]["kcal100"] if ans["fndds_id"] in fn else None
+    """kcal/100 g of GPT's pick (composite: fraction-weighted), or None: the production logic (foodscan.gpt_assist.pick_per100)."""
+    per = pick_per100(ans, cj["fn"])
+    return per["kcal"] if per else None
 
 
 def agrees(rec, ans):

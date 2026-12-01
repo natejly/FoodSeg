@@ -30,6 +30,8 @@ Settings (gear) lets you choose the depth source. Settings lock while recording.
 
 Recording tips: plate on a plain table, move slowly in an arc around it, keep the food in view, 200+ frames (about 20-30 s). Speed warnings mean slow down. Stop; the scan appears in the scan list.
 
+- **GPT calorie-density assist (opt-in, off by default):** GPT picks the FNDDS entry for each item and only kcal/g changes; mass stays ours (`results/agentic_food/GPT_ASSIST.md`; not confirmed on a fresh split). It sends item crops to OpenAI, so it needs consent. Enable: put `OPENAI_API_KEY` in `.env` on the machine that runs `foodscan.main` (on Bouchet, in the job environment), start the server with `python -m server --allow-gpt-assist`, and upload with `PUT /meals?gpt_assist=true&consent_gpt=true` (without `consent_gpt=true` the server answers 400). Standalone: `python -m foodscan.main SCAN --out OUT --gpt-assist --consent-gpt`. Check `kcal_source` per item in result.json (`gpt` or `l1`; L1 means a fallback). There is no app UI for it yet.
+
 ## 2. Upload and wait
 
 Scan list > the scan > **Upload & analyze**. After the progress bar the meal screen shows stages moving. Timeline for the real scan (207 frames, 211 MB), from `results/main_path/SERVER_E2E.md`:

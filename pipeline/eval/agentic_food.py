@@ -20,13 +20,13 @@ from eval.mass_budget import carved_mass_volume           # noqa: E402
 from eval.user_hints import e1                            # noqa: E402
 from foodscan import density_table as dt                  # noqa: E402
 from foodscan import matching as M                        # noqa: E402
+from foodscan.gpt_assist import (K_DN, K_FN, KINDS, MAX_DN, MAX_FN, N_VIEWS, SCHEMA1, SCHEMA2, SYSTEM1, SYSTEM2, _img_content,   # noqa: E402,F401  (shared with the main path)
+                                 candidates, geom_text, payload_s1, payload_s2, s2_text)
 from foodscan import nutrition as N                       # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 UH = ROOT / "results" / "user_hints" / "naming"
 PRICE = {"in": 10.0, "out": 40.0}        # $/MTok: UNKNOWN for the gpt-6.x models, deliberately conservative; batch = half
-N_VIEWS, K_FN, K_DN, MAX_FN, MAX_DN = 3, 3, 3, 10, 8
-KINDS = ["solid", "pile", "piece", "single", "topping", "leaf"]          # "single" added (whole item, pipeline's solid-material rule)
 KIND_MAP = {"piece": "pieces"}
 PILOT_N = 6
 
@@ -70,24 +70,6 @@ def alt_names(rec: dict, sig: dict) -> tuple[list[str], str]:
             out.append(n)
     container = (sig["h0"]["items"] or [{}])[0].get("container", "unknown")
     return out[:4], container
-
-
-def candidates(names: list[str], mf: int = MAX_FN, md: int = MAX_DN) -> dict:
-    M.set_level("L1")
-    fn, dn = {}, {}
-    for n in names:
-        if e1.eff(n) == "food":
-            continue
-        for r in N.fndds_ranked(n, K_FN):
-            fn.setdefault(r["code"], dict(code=r["code"], desc=r["desc"], kcal100=r["nutr"]["kcal"], via=n))
-        for r, _ in dt.default_table().rank(n, K_DN):
-            dn.setdefault(r.food, dict(food=r.food, kind=r.kind, bulk=r.bulk, material=r.material, via=n))
-    fn, dn = list(fn.values())[:mf], list(dn.values())[:md]
-    for i, c in enumerate(fn):
-        c["id"] = f"F{i + 1}"
-    for i, c in enumerate(dn):
-        c["id"] = f"D{i + 1}"
-    return {"fn": fn, "dn": dn}
 
 
 def user_text(rec: dict, names: list[str], container: str, c: dict) -> str:
@@ -175,64 +157,13 @@ def name_only(rec: dict, name: str) -> dict:
     return dict(mass_ape=100 * abs(m / rec["w"] - 1), kcal_ape=100 * abs(m * per["kcal"] / 100 / rec["kcal"] - 1), dens_ape_V=100 * abs(mv / rec["w"] - 1), kcal100=per["kcal"])
 
 
-# ---------------------------------------------------------------- variant 2: two calls per item (name from images, then chart pick from the union)
-SYSTEM1 = ("You identify one food item from crops of a 3D scan. Name it with a short, specific, generic food name as in a nutrition table "
-           "(e.g. 'avocado', 'applesauce', 'chicken breast, grilled'), from the images and the measured size only. Name the food, not its portion or shape: no words like half, slice, piece, bowl. confidence is 0 to 1.")
-SCHEMA1 = {"type": "object", "additionalProperties": False, "required": ["name", "confidence"],
-           "properties": {"name": {"type": "string"}, "confidence": {"type": "number"}}}
-SCHEMA2 = {"type": "object", "additionalProperties": False, "required": [
-    "name", "differs_from_vlm", "is_composite", "components", "fndds_id", "density_id", "adjusted_bulk_g_ml", "density_reason", "kind_override",
-    "kind_override_reason", "confidence", "questions"], "properties": {
-        "name": {"type": "string"}, "differs_from_vlm": {"type": "boolean"}, "is_composite": {"type": "boolean"},
-        "components": SCHEMA["properties"]["components"], "fndds_id": {"type": "string"}, "density_id": {"type": "string"},
-        "adjusted_bulk_g_ml": {"type": ["number", "null"]}, "density_reason": {"type": "string"},
-        "kind_override": {"type": ["string", "null"], "enum": KINDS + [None]}, "kind_override_reason": {"type": "string"},
-        "confidence": {"type": "number"}, "questions": SCHEMA["properties"]["questions"]}}
-SYSTEM2 = (
-    "You ground one food item's nutrition and density in a reference chart. You see crops of the item, scan measurements, your own earlier name, "
-    "and the names a small vision model (the 'VLM') considered; chart candidates were retrieved for ALL of those names. Rules: "
-    "(1) Anchor on the chart. Choose the FNDDS entry (kcal per 100 g) and the density row that best describe the item; the chart's BULK g/mL is the density. "
-    "Pick the row's bulk value as it is, or give adjusted_bulk_g_ml (a BULK g/mL value) ONLY with a visual or physical reason in density_reason "
-    "(cooking state, packing, raw vs cooked, whole vs cut-up, air gaps); otherwise adjusted_bulk_g_ml is null. Never give a material density. "
-    "(2) name is your final name, short and generic, without portion or shape words such as half, slice, piece (it may keep your earlier name, take one of the VLM's, or be new); differs_from_vlm is true when it differs from the VLM top-1. "
-    "(3) fndds_id and density_id must be ids from the lists (F1.., D1..) or \"none\". "
-    "(4) Do not choose a kind. Our code assigns it from your name (whole items and halves such as an avocado half or an apple are 'single', cut-up or loose food is 'pile', "
-    "sauces 'topping'). Set kind_override (solid / pile / piece / single / topping / leaf) only if that rule would clearly be wrong, and give kind_override_reason; else null and an empty reason. "
-    "Our code computes mass from volume; do not compute mass. "
-    "(5) If the item is a visibly mixed dish, set is_composite true and list components with mass_fraction summing to 1 and a fndds_id each (else empty list). "
-    "(6) questions: at most 2 short questions you would ask the user if uncertain (confidence below 0.6), else empty. confidence is 0 to 1 for the name.")
-
-
-def _img_content(images):
-    return [{"type": "input_image", "image_url": "data:image/jpeg;base64," + base64.b64encode(Path(p).read_bytes()).decode(), "detail": "low"} for p in images]
-
-
-def geom_text(rec: dict, container: str | None = None) -> str:
-    fill = rec["carved"] / max(rec["fp"] * rec["hh"] / 10.0, 1e-6)
-    return (f"Crops: {N_VIEWS} views of the item (cropped around it).\nMeasured by the scan: volume {rec['carved']:.0f} mL, height {rec['hh'] / 10:.1f} cm, "
-            f"footprint {rec['fp']:.0f} cm2, fill ratio volume/(footprint x height) {fill:.2f}." + (f" Container guess from the VLM: {container}." if container else ""))
-
-
-def payload_s1(model: str, rec: dict, images: list, effort: str = "medium") -> dict:
-    return dict(model=model, instructions=SYSTEM1, input=[{"role": "user", "content": _img_content(images) + [{"type": "input_text", "text": geom_text(rec)}]}],
-                max_output_tokens=4000, reasoning={"effort": effort}, text={"format": {"type": "json_schema", "name": "food_name", "strict": True, "schema": SCHEMA1}})
-
-
 def build2(rec: dict, split: str, cdir: Path, own_name: str) -> dict:
     sig = signals(rec["key"], split)
     vn, container = alt_names(rec, sig)
     names = [own_name] + [n for n in vn if n.lower() != own_name.lower()]
     c = candidates(names, 12, 9)
-    txt = (geom_text(rec, container) + f"\nYour earlier name: \"{own_name}\". VLM name (top-1): \"{vn[0]}\". Other names the VLM sampled: {', '.join(vn[1:]) or '(none)'}.\n"
-           f"Name the pipeline's rules would give '{own_name}': kind '{dt.infer_kind(e1.eff(own_name), None)[0]}'.\n"
-           + "FNDDS candidates (listed first for your earlier name):\n" + ("\n".join(f"{x['id']}) {x['desc']}: {x['kcal100']:.0f} kcal/100 g (from name '{x['via']}')" for x in c["fn"]) or "(none)")
-           + "\nDensity-chart candidates (bulk density as served):\n" + ("\n".join(f"{x['id']}) {x['food']}: bulk {x['bulk']:.2f} g/mL (from name '{x['via']}')" for x in c["dn"]) or "(none)"))
+    txt = s2_text(rec, container, own_name, vn, c)
     return dict(key=rec["key"], names=names, vlm_names=vn, container=container, cands=c, text=txt, images=[str(p) for p in crops(cdir, rec["key"])])
-
-
-def payload_s2(model: str, b: dict, effort: str = "medium") -> dict:
-    return dict(model=model, instructions=SYSTEM2, input=[{"role": "user", "content": _img_content(b["images"]) + [{"type": "input_text", "text": b["text"]}]}],
-                max_output_tokens=6000, reasoning={"effort": effort}, text={"format": {"type": "json_schema", "name": "food_step", "strict": True, "schema": SCHEMA2}})
 
 
 def cost(u, scale: float = 1.0) -> float:

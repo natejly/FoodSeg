@@ -58,6 +58,9 @@ SETTINGS = {
                                      # SAM 3 asked for "single food item" with merge "none" (seg-upgrade arm C1) + the learned volume correction. See results/plated_volume/FROZEN_STACK.md.
     "rename_fusion": True,           # NOT a run_meal kwarg: recompute() only. E1b rule F1 (results/user_hints/ADOPTED_F1.md): a generic or
                                      # unresolvable rename keeps the VLM name for the density + nutrition lookup; the display name is always the user's.
+    "gpt_assist": False,             # NOT a run_meal kwarg. OPT-IN, OFF by default, and inert without per-request consent (consent_gpt / meta.json consentGpt): replaces ONLY kcal/g (+ macros) with
+                                     # GPT's chosen FNDDS entry; mass, volume, density and kind stay the pipeline's. Falls back to L1 on any failure. results/agentic_food/GPT_ASSIST.md.
+    "gpt_model": "gpt-6.2-sol",      # the TUNE pick of results/agentic_food/HYBRID.md; astra / -healthcare models are refused (gpt_assist.check_model)
 }
 
 # Plated-meal stack (opt-in, SETTINGS["plated_stack"] / `--plated-stack`): overrides of the SETTINGS above. generic_prompt acts in live SAM 3 mode only (oracle masks ignore it).
@@ -177,14 +180,53 @@ def _num(x):
     return None if x is None else float(x)
 
 
-def _price(it: dict) -> None:
-    """Mass + nutrition of an item from its name and stored volume (the same calls run_meal makes). In place."""
+GPT_FIELDS = ("gpt_name", "gpt_code", "gpt_model", "gpt_confidence")
+
+
+def _gpt_pick(it: dict, name: str, consent_gpt: bool, crops, enabled: bool | None = None) -> dict | None:
+    """GPT's FNDDS pick for the item, or None (assist off, no consent, no crops, or any failure: the caller keeps L1). Nothing is constructed or sent unless
+    SETTINGS["gpt_assist"] AND consent_gpt. Sends only the item crops, its size and chart rows."""
+    if not ((SETTINGS["gpt_assist"] if enabled is None else enabled) and consent_gpt and crops):
+        return None
+    from . import gpt_assist
+    geom = {"carved": it["mass_volume_ml"], "fp": it["footprint_cm2"] or 0.0, "hh": it["height_mm"] or 0.0}
+    return gpt_assist.assist(crops, [name], geom, model=SETTINGS["gpt_model"])
+
+
+def _apply_gpt(it: dict, g: dict) -> None:
+    """kcal/g and macros from GPT's entry at the item's own mass (mass_g is not touched)."""
+    f, p = it["mass_g"] / 100.0, g["per100"]
+    it.update(kcal=p["kcal"] * f, protein_g=p["protein_g"] * f, carb_g=p["carb_g"] * f, fat_g=p["fat_g"] * f, nutrition_source=f"gpt_fndds:{g['code']}",
+              kcal_source="gpt", gpt_name=g["name"], gpt_code=g["code"], gpt_model=g["model"], gpt_confidence=g["confidence"])
+
+
+def _gpt_items(items: list[dict], scan_dir: Path, masks_dir: Path, consent_gpt: bool, enabled: bool) -> None:
+    """main.run: GPT kcal/g for every priced item when assist is on and consented; each such item gets kcal_source "gpt" | "l1". Sequential (ponytail: 2 calls per item; thread it if meals get big)."""
+    if not (enabled and consent_gpt):
+        return
+    from .gpt_assist import item_crops
+    for it in items:
+        it["kcal_source"] = "l1"
+        if it.get("mass_g") is None:
+            continue
+        g = _gpt_pick(it, it["name"], True, item_crops(scan_dir, masks_dir, it["mask_ids"]), True)
+        if g:
+            _apply_gpt(it, g)
+
+
+def _price(it: dict, consent_gpt: bool = False, crops=None) -> None:
+    """Mass + nutrition of an item from its name and stored volume (the same calls run_meal makes). In place.
+    With SETTINGS["gpt_assist"] and consent_gpt and crops, kcal/g (only) comes from GPT's FNDDS pick, else from L1 as always (kcal_source says which)."""
     from . import matching
     matching.set_level(SETTINGS["matching"])
     from .density_table import estimate_mass
     from .nutrition import generic_per100g, local_per100g
     it["warnings"] = [w for w in it.get("warnings", []) if not w.startswith(NUTRITION_PREFIX)]
     it["nutrition_per_100g"] = None
+    for k in GPT_FIELDS:                    # a re-price (rename) drops a pick made for the old name; L1 until asked again
+        it.pop(k, None)
+    if "kcal_source" in it or (SETTINGS["gpt_assist"] and consent_gpt):
+        it["kcal_source"] = "l1"
     if it["volume_envelope_ml"] <= 0:       # the mask missed the object top: a detection failure, never a 0 g answer
         it.update(mass_g=None, density_g_per_ml=None, mass_confidence=0.0, kcal=None, protein_g=None, carb_g=None, fat_g=None,
                   nutrition_source=None)
@@ -193,7 +235,10 @@ def _price(it: dict) -> None:
     m = estimate_mass(name, None, it["mass_volume_ml"], it["footprint_cm2"], it["height_mm"])   # kind from the name (a rename changes it)
     it.update(kind=m["kind"], mass_g=float(m["mass_g"]), density_g_per_ml=float(m["density_used_g_ml"]),
               mass_confidence=_num(m.get("mass_confidence")))
+    gpt = _gpt_pick(it, name, consent_gpt, crops)
     per100 = local_per100g(name) if name != "food" else generic_per100g()
+    if gpt:
+        return _apply_gpt(it, gpt)
     if per100 is None:
         it.update(kcal=None, protein_g=None, carb_g=None, fat_g=None, nutrition_source=None)
         it["warnings"].append(f"{NUTRITION_PREFIX}no nutrition data for '{name}'")
@@ -345,11 +390,12 @@ def render_overlay(scan_dir: Path, result: dict, masks_dir: Path, out_png: Path)
     Image.fromarray(img).save(out_png)
 
 
-def run(scan_dir: Path, out_dir: Path, *, names: list[str] | None = None, masks_dir: Path | None = None, poses: str = "auto", plated_stack: bool | None = None) -> dict:
+def run(scan_dir: Path, out_dir: Path, *, names: list[str] | None = None, masks_dir: Path | None = None, poses: str = "auto", plated_stack: bool | None = None, consent_gpt: bool | None = None) -> dict:
     """Run the main path on one scan; writes out_dir/result.json and out_dir/overlay.png and returns the result dict.
     names / masks_dir given: oracle mode, no VLM naming and no SAM 3 (names label masks that have no instances.json; without masks
     they are the run_meal no-mask item names). poses: Scan pose mode (loader: auto | arkit | odometry | refined | anchor); auto picks depth
-    odometry for TrueDepth scans and ARKit runaways, so simulated scans with fast synthetic timestamps need poses="arkit". Otherwise VLM naming (naming.py openai backend, vLLM) + SAM 3 on the GPU."""
+    odometry for TrueDepth scans and ARKit runaways, so simulated scans with fast synthetic timestamps need poses="arkit". Otherwise VLM naming (naming.py openai backend, vLLM) + SAM 3 on the GPU.
+    consent_gpt: the user agreed to send item crops to OpenAI (default: meta.json "consentGpt" is true). Only matters when SETTINGS["gpt_assist"] or meta.json "gptAssist" (the server sets both flags from one explicit request) is on."""
     scan_dir, out_dir = Path(scan_dir), Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     t0 = time.time()
@@ -365,7 +411,7 @@ def run(scan_dir: Path, out_dir: Path, *, names: list[str] | None = None, masks_
     if decision["plated"] is None:              # live VLM naming: the gate fires inside run_meal once the names exist
         gate = _NamingGate()
     eff = {**SETTINGS, **(PLATED_STACK if decision["plated"] else {}), "plated_stack": bool(decision["plated"])}
-    kw = {k: v for k, v in eff.items() if k not in ("seg_mode", "linker", "simplify_names", "rename_fusion", "matching", "plated_stack")}
+    kw = {k: v for k, v in eff.items() if k not in ("seg_mode", "linker", "simplify_names", "rename_fusion", "matching", "plated_stack", "gpt_assist", "gpt_model")}
     if kw.get("learned_correction") is not None:
         _check_checkpoint(kw["learned_correction"])
     if oracle:
@@ -402,6 +448,9 @@ def run(scan_dir: Path, out_dir: Path, *, names: list[str] | None = None, masks_
             warnings.append(f"no usable food item ({base})")
         if res.get("dropped_items"):
             warnings.append("dropped small item(s): " + ", ".join(d["name"] for d in res["dropped_items"]))
+    if items:
+        _gpt_items(items, scan_dir, Path(masks_dir or scan_dir / "masks"), meta.get("consentGpt") is True if consent_gpt is None else consent_gpt,
+                   SETTINGS["gpt_assist"] or meta.get("gptAssist") is True)
     totals, tw = _totals(items)
     warnings += tw
     status = "naming_failed" if base == "naming_failed" else _status(items, base)
@@ -423,12 +472,16 @@ def main(argv: list[str] | None = None) -> None:
     ap.add_argument("--names", default=None, help="oracle mode: comma-separated item names, skips VLM naming")
     ap.add_argument("--poses", default="auto", choices=["auto", "arkit", "odometry", "refined", "anchor"], help="Scan pose mode (default auto)")
     ap.add_argument("--masks", default=None, help="oracle mode: masks dir, skips SAM 3")
+    ap.add_argument("--gpt-assist", action="store_true", help="OPT-IN: GPT picks the FNDDS entry (kcal/g only; mass stays ours). Also needs --consent-gpt or meta.json consentGpt, and OPENAI_API_KEY in the environment / .env")
+    ap.add_argument("--consent-gpt", action="store_true", help="the user consents to sending item crops to OpenAI for --gpt-assist")
     g = ap.add_mutually_exclusive_group()
     g.add_argument("--plated-stack", action="store_true", help="force the plated-meal stack: SAM 3 'single food item' + merge none + learned volume correction (PLATED_STACK); default auto = scans with meta.json scanMode plated/meal")
     g.add_argument("--no-plated-stack", action="store_true", help="force the plated stack off, whatever the scan says")
     a = ap.parse_args(argv)
+    SETTINGS["gpt_assist"] = SETTINGS["gpt_assist"] or a.gpt_assist
     res = run(Path(a.scan), Path(a.out), names=[s.strip() for s in a.names.split(",")] if a.names else None,
-              masks_dir=Path(a.masks) if a.masks else None, poses=a.poses, plated_stack=True if a.plated_stack else False if a.no_plated_stack else None)
+              masks_dir=Path(a.masks) if a.masks else None, poses=a.poses, plated_stack=True if a.plated_stack else False if a.no_plated_stack else None,
+              consent_gpt=True if a.consent_gpt else None)
     print(json.dumps({k: res[k] for k in ("status", "warnings", "totals")}, indent=1))
     if res["status"] in ("failed", "naming_failed"):
         sys.exit(1)

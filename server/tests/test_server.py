@@ -340,3 +340,18 @@ def test_bouchet_submit_missing_scan_dir(monkeypatch, tmp_path):
     with pytest.raises(FileNotFoundError, match="scan files are gone"):
         BouchetRunner().submit("m", tmp_path / "nope")
     assert not calls
+
+
+def test_gpt_assist_needs_server_allow_and_explicit_consent(make_client, runner, tmp_path):
+    saved = lambda mid: json.loads((tmp_path / "scans" / mid / "meta.json").read_text())      # noqa: E731
+    z = make_zip()
+    off = make_client(runner)                                              # server default: assist not allowed
+    assert off.put("/meals?gpt_assist=true&consent_gpt=true", content=z).status_code == 400
+    plain = off.put("/meals", content=z).json()["meal_id"]
+    assert "gptAssist" not in saved(plain) and "consentGpt" not in saved(plain)
+    on = make_client(runner, gpt_assist_allowed=True)
+    r = on.put("/meals?gpt_assist=true", content=z)                        # allowed, but no explicit consent: refused, nothing stored
+    assert r.status_code == 400 and "consent" in r.json()["detail"]
+    assert "gptAssist" not in saved(on.put("/meals", content=z).json()["meal_id"])
+    mid = on.put("/meals?gpt_assist=true&consent_gpt=true", content=z).json()["meal_id"]
+    assert saved(mid)["gptAssist"] is True and saved(mid)["consentGpt"] is True and saved(mid)["savedFrames"] == 3

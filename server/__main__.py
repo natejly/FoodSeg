@@ -28,4 +28,4 @@ if __name__ == "__main__":
     else:
         runner, kind = BouchetRunner(), "BOUCHET"
     print(f"FoodScan server ({kind} cluster runner). In the app, set the server address to {lan_ip()}:{PORT}")
-    uvicorn.run(create_app(here / "data", runner), host="0.0.0.0", port=PORT)
+    uvicorn.run(create_app(here / "data", runner, gpt_assist_allowed="--allow-gpt-assist" in sys.argv), host="0.0.0.0", port=PORT)

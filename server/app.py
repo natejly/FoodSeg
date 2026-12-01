@@ -77,7 +77,7 @@ def _extract(zpath: Path, dest: Path) -> None:
                 shutil.copyfileobj(src, dst)
 
 
-def create_app(data_dir, runner, poll_interval: float = 15.0) -> FastAPI:
+def create_app(data_dir, runner, poll_interval: float = 15.0, gpt_assist_allowed: bool = False) -> FastAPI:
     data = Path(data_dir)
     (data / "scans").mkdir(parents=True, exist_ok=True)
     (data / "results").mkdir(exist_ok=True)
@@ -165,7 +165,12 @@ def create_app(data_dir, runner, poll_interval: float = 15.0) -> FastAPI:
                 "thumb_url": f"/meals/{r['id']}/thumb.jpg"}
 
     @app.put("/meals")
-    async def upload(request: Request):
+    async def upload(request: Request, gpt_assist: bool = False, consent_gpt: bool = False):
+        # GPT calorie-density assist: off unless the server allows it AND this request explicitly asks for it AND consents to sending item crops to OpenAI.
+        if gpt_assist and not gpt_assist_allowed:
+            raise _bad("GPT assist is not enabled on this server.")
+        if gpt_assist and not consent_gpt:
+            raise _bad("GPT assist needs explicit consent: item photos are sent to OpenAI. Resend with consent_gpt=true, or without gpt_assist.")
         mid = uuid.uuid4().hex[:12]
         with tempfile.NamedTemporaryFile(dir=data, suffix=".zip") as tmp:
             async for chunk in request.stream():
@@ -177,6 +182,9 @@ def create_app(data_dir, runner, poll_interval: float = 15.0) -> FastAPI:
             except Exception:
                 shutil.rmtree(dest, ignore_errors=True)
                 raise
+        if gpt_assist:                       # travels with the scan to the job (foodscan.main reads meta.json)
+            mp = dest / "meta.json"
+            mp.write_text(json.dumps({**json.loads(mp.read_text()), "gptAssist": True, "consentGpt": True}))
         db.add_meal(mid)
         jobs.put(mid)
         return {"meal_id": mid}
