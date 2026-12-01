@@ -139,6 +139,68 @@ def cmd_decomp(root, itemsf, outf, level="L1"):
     print(json.dumps({k: out[k] for k in ("ladder", "terms", "by_cov", "db", "spread")}, indent=1))
 
 
+P0, LAM, PRIOR = 500, 0.5, 1.4
+
+
+def kcalg_arm(items, arm, p0=P0, lam=LAM, prior=PRIOR):
+    """Dish kcal/g of one arm (KCAL_PREREG.md) from priced items [{name, px, mass, k100}]."""
+    k0 = _wm(items)
+    if arm == "K0" or not items:
+        return k0
+    named = [i for i in items if i["name"] != "food"]
+    if not named:
+        return k0
+    if arm == "K1":
+        return _wm(named)
+    if arm == "K2":
+        w = [i["mass"] * i["px"] / (i["px"] + p0) for i in named]
+        return sum(a * i["k100"] / 100 for a, i in zip(w, named)) / sum(w)
+    if arm == "K3":
+        return float(np.exp(lam * np.log(_wm(named)) + (1 - lam) * np.log(prior)))
+    raise KeyError(arm)
+
+
+ARM_SPECS = {"K0": ("K0", {}), "K1": ("K1", {}), "K2": ("K2", {}), "K3": ("K3", {}),
+             "K2_250": ("K2", {"p0": 250}), "K2_1000": ("K2", {"p0": 1000}), "K3_.25": ("K3", {"lam": 0.25}), "K3_.75": ("K3", {"lam": 0.75})}
+
+
+def cmd_arms(root, itemsf, outf):
+    from eval.n5k_mass_report import paired
+    from foodscan.nutrition import generic_per100g
+    matching.set_level("L1")
+    assert abs(generic_per100g()["kcal"] / 100 - PRIOR) < 1e-9
+    meta = read_ingredients(Path(root))
+    it = json.load(open(itemsf))
+    ids = sorted(it)
+    gk, gm = np.array([meta[d]["kcal"] for d in ids]), np.array([meta[d]["mass"] for d in ids])
+    st, out = {}, {}
+    for fl in ("S0", "S1"):
+        M = np.array([sum(i["mass"] for i in it[d]["B0"][fl]) for d in ids])
+        for name, (arm, kw) in ARM_SPECS.items():
+            kg = np.array([kcalg_arm(it[d]["B0"][fl], arm, **kw) for d in ids])
+            kg = np.nan_to_num(kg, nan=0.0)      # a dish with no priced item predicts 0 (n5k_e2e convention)
+            e2e = M * kg
+            om = gm * kg
+            ape = 100 * np.abs(e2e - gk) / gk
+            apeo = 100 * np.abs(om - gk) / gk
+            apem = 100 * np.abs(M - gm) / gm
+            st[(fl, name)] = {"ape": ape, "apeo": apeo}
+            out[f"{fl}_{name}"] = {"e2e_med": float(np.median(ape)), "e2e_mean": float(ape.mean()), "e2e_w10": float(100 * (ape <= 10).mean()),
+                                   "e2e_bias": float(100 * (e2e.sum() / gk.sum() - 1)), "om_med": float(np.median(apeo)), "om_mean": float(apeo.mean()),
+                                   "om_w10": float(100 * (apeo <= 10).mean()), "om_bias": float(100 * (om.sum() / gk.sum() - 1)), "mass_med": float(np.median(apem))}
+    for fl in ("S0", "S1"):
+        for name in ARM_SPECS:
+            if name != "K0":
+                out[f"{fl}_{name}"]["paired_e2e"] = paired(st[(fl, name)], st[(fl, "K0")], "ape")
+                out[f"{fl}_{name}"]["paired_om"] = paired(st[(fl, name)], st[(fl, "K0")], "apeo")
+    # K3-without-juice-cup etc. not computed; worst dish
+    Path(outf).write_text(json.dumps(out, indent=1))
+    for k, v in out.items():
+        pe = v.get("paired_e2e"); po = v.get("paired_om")
+        print(f"{k:10s} e2e med {v['e2e_med']:5.1f} mean {v['e2e_mean']:5.1f} w10 {v['e2e_w10']:4.0f} bias {v['e2e_bias']:+6.1f} | Omass med {v['om_med']:5.1f} mean {v['om_mean']:5.1f} w10 {v['om_w10']:3.0f} bias {v['om_bias']:+6.1f}"
+              + (f" | d_e2e mean {pe['mean']:+5.1f} {np.round(pe['mean_ci'],1).tolist()} med {pe['median']:+5.1f} | d_om mean {po['mean']:+5.1f} {np.round(po['mean_ci'],1).tolist()} med {po['median']:+5.1f}" if pe else ""))
+
+
 def local_per100g_matched(n):
     from foodscan.nutrition import local_per100g
     p = local_per100g(n)
@@ -157,6 +219,8 @@ def main():
             res = dict(p.imap_unordered(items_one, [(x.a, x.b, x.c, d) for d in ids], chunksize=2))
         Path(x.e).write_text(json.dumps(res))
         print("done", len(res))
+    elif x.cmd == "arms":
+        cmd_arms(x.a, x.b, x.c)
     elif x.cmd == "decomp":
         cmd_decomp(x.a, x.b, x.c, *( [x.d] if x.d else []))
 
