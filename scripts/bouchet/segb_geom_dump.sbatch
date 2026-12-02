@@ -1,6 +1,7 @@
 #!/bin/bash
 #SBATCH --account=cpsc4900
 #SBATCH --cpus-per-task=6
+#SBATCH --gpus=1
 #SBATCH --mem=32G
 #SBATCH --time=01:30:00
 #SBATCH --output=/nfs/roberts/project/cpsc4900/cpsc4900_njl36/segbench/methods/geom/logs/%x-%j.out
