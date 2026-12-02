@@ -33,7 +33,7 @@ SCALE_RANGE = (0.95, 1.05)              # real size +- 5 %
 
 # rest check: the last REST_WINDOW_S of the simulation
 REST_WINDOW_S = 0.2
-REST_SPEED_MPS = 0.06                   # max centroid speed (grid-velocity noise of a resting rigid body measured ~0.03 m/s with 0.00 mm drift; drift and rotation below are the real rest tests)
+REST_SPEED_MPS = 0.02                   # max window-mean centroid speed (the instantaneous max is grid-velocity jitter, 0.03-0.15 m/s at 0.00 mm drift)
 REST_ANG_RAD_S = 0.5                    # max angular speed
 REST_DRIFT_MM = 1.5                     # max centroid displacement over the window
 REST_ROT_DEG = 2.0                      # max rotation over the window
@@ -334,7 +334,8 @@ def rest_report(times: np.ndarray, pos: np.ndarray, vel: np.ndarray, ang: np.nda
     t = np.asarray(times, float)
     sel = t >= t[-1] - window_s
     pos, vel = np.asarray(pos, float)[sel], np.asarray(vel, float)[sel]
-    speed = np.linalg.norm(vel, axis=2).max(0)                       # per body
+    speed = np.linalg.norm(vel, axis=2).max(0)                       # per body, instantaneous max (noisy: grid velocity jitter)
+    mean_speed = np.linalg.norm(vel.mean(0), axis=1)                 # per body, window-mean velocity vector: jitter averages out
     drift = np.linalg.norm(pos - pos[0], axis=2).max(0) * 1e3        # mm, from the window's start
     if ang_vel is not None:
         av = np.linalg.norm(np.asarray(ang_vel, float)[sel], axis=2)
@@ -343,8 +344,8 @@ def rest_report(times: np.ndarray, pos: np.ndarray, vel: np.ndarray, ang: np.nda
     else:
         w_max = np.zeros(pos.shape[1])
         rot = np.zeros(pos.shape[1])
-    ok = (speed <= speed_mps) & (w_max <= ang_rad_s) & (drift <= drift_mm) & (rot <= rot_deg)
-    return {"settle_at_rest": bool(ok.all()), "settle_max_speed_mps": float(speed.max()),
+    ok = (mean_speed <= speed_mps) & (w_max <= ang_rad_s) & (drift <= drift_mm) & (rot <= rot_deg)
+    return {"settle_at_rest": bool(ok.all()), "settle_max_speed_mps": float(speed.max()), "settle_mean_speed_mps": float(mean_speed.max()),
             "settle_max_ang_speed_rad_s": float(w_max.max()), "settle_max_drift_mm": float(drift.max()),
             "settle_max_rot_deg": float(rot.max()), "settle_window_s": float(min(window_s, t[-1] - t[0])),
             "per_body": [{"speed_mps": float(a), "ang_rad_s": float(b), "drift_mm": float(c), "rot_deg": float(d), "at_rest": bool(e)}
