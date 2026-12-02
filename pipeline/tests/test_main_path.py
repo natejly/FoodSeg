@@ -184,6 +184,7 @@ def test_recompute_kind_change_warns():
 def test_recompute_unknown_food(monkeypatch):
     r = _meal()
     monkeypatch.setitem(fm.SETTINGS, "rename_fusion", False)     # fusion off: the typed name is priced as before
+    monkeypatch.setitem(fm.SETTINGS, "kcal_fallback", False)     # fallback off: the pre-fallback contract (a miss is kcal None, status partial)
     new = fm.recompute(r, {1: "zzz unknown"}, set())
     it = new["items"][0]
     assert it["kcal"] is None and it["mass_g"] is not None and any("no nutrition data" in w for w in it["warnings"])
@@ -233,7 +234,7 @@ def test_settings_match_best_results():
                 "volume": "auto", "carve_legacy": False, "carve_view_stride": 1, "carve_shell_model": True,
                 "carve_hidden_model": "frac", "pose_refine": True, "pose_refine_kw": rm.POSE_REFINE_DEFAULT_KW,
                 "support_local": True, "dish_surface": "flat", "mass_rule": "envelope", "voxel": 0.0015, "rename_fusion": True, "matching": "L1b", "plated_stack": "auto",
-                "gpt_assist": False, "gpt_model": "gpt-6.2-sol"}
+                "gpt_assist": False, "gpt_model": "gpt-6.2-sol", "kcal_fallback": "auto"}
     assert fm.SETTINGS == EXPECTED
     assert rm._resolve_defaults(False, None, None, None) == (fm.SETTINGS["pose_refine"], fm.SETTINGS["support_local"], fm.SETTINGS["pose_refine_kw"])
     assert rm.resolve_dish_surface(False, None) == fm.SETTINGS["dish_surface"]

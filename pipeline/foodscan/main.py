@@ -61,6 +61,9 @@ SETTINGS = {
     "gpt_assist": False,             # NOT a run_meal kwarg. OPT-IN, OFF by default, and inert without per-request consent (consent_gpt / meta.json consentGpt): replaces ONLY kcal/g (+ macros) with
                                      # GPT's chosen FNDDS entry; mass, volume, density and kind stay the pipeline's. Falls back to L1 on any failure. results/agentic_food/GPT_ASSIST.md.
     "gpt_model": "gpt-6.2-sol",      # the TUNE pick of results/agentic_food/HYBRID.md; astra / -healthcare models are refused (gpt_assist.check_model)
+    "kcal_fallback": "auto",         # NOT a run_meal kwarg; touches only items the table could not price (kcal None), never a name that matches. "auto" / True: LLM ingredient breakdown
+                                     # (foodscan/kcal_fallback.py: shipped cache, else the naming stage's OpenAI-compatible endpoint if OPENAI_BASE_URL is set, else skipped), then the flagged
+                                     # generic median; False: off (a miss stays kcal None and the run "partial", as before).
 }
 
 # Plated-meal stack (opt-in, SETTINGS["plated_stack"] / `--plated-stack`): overrides of the SETTINGS above. generic_prompt acts in live SAM 3 mode only (oracle masks ignore it).
@@ -232,7 +235,50 @@ def _apply_gpt(it: dict, g: dict) -> None:
     """kcal/g and macros from GPT's entry at the item's own mass (mass_g is not touched)."""
     f, p = it["mass_g"] / 100.0, g["per100"]
     it.update(kcal=p["kcal"] * f, protein_g=p["protein_g"] * f, carb_g=p["carb_g"] * f, fat_g=p["fat_g"] * f, nutrition_source=f"gpt_fndds:{g['code']}",
-              kcal_source="gpt", gpt_name=g["name"], gpt_code=g["code"], gpt_model=g["model"], gpt_confidence=g["confidence"])
+              kcal_source="gpt", gpt_name=g["name"], gpt_code=g["code"], gpt_model=g["model"], gpt_confidence=g["confidence"],
+              nutrition_provenance={"kind": "gpt"})
+
+
+def _kcal_fallback_on() -> bool:
+    return SETTINGS["kcal_fallback"] not in (False, "off", "false", "False", 0, None)
+
+
+def _set_fallback_nutrition(it: dict, per100: dict, prov: dict, warn: str | None) -> None:
+    """Nutrients of an item the table could not price, from kcal_fallback.price_per100's answer, at the item's own mass. Additive fields:
+    nutrition_provenance {"kind": "table" | "llm_ingredients" | "generic" | "gpt" | "none", ...} (for llm_ingredients the ingredients with fractions and matched rows) and nutrition_per_100g."""
+    f = it["mass_g"] / 100.0
+    it.update(kcal=per100["kcal"] * f, protein_g=per100["protein_g"] * f, carb_g=per100["carb_g"] * f, fat_g=per100["fat_g"] * f, nutrition_source=per100["source"],
+              nutrition_per_100g={k: per100[k] for k in ("kcal", "protein_g", "carb_g", "fat_g")}, nutrition_provenance=prov)
+    if warn:
+        it["warnings"].append(NUTRITION_PREFIX + warn)
+
+
+def _nutrition_fallback(items: list[dict]) -> None:
+    """main.run: every item with a mass but no kcal (the table matched nothing) goes down the chain LLM ingredient breakdown -> flagged generic median
+    (kcal_fallback.price_per100). Items the table priced, and items without a mass (detection failures), are not touched. Every item gets nutrition_provenance."""
+    from . import kcal_fallback, matching
+    matching.set_level(SETTINGS["matching"])
+    for it in items:
+        if it.get("kcal") is None and it.get("mass_g") is not None and _kcal_fallback_on():
+            name = it.get("lookup_name") or it["name"]
+            per100, prov, warn = kcal_fallback.price_per100(name)
+            if per100 is not None:
+                it["warnings"] = [w for w in it["warnings"] if not w.startswith(NUTRITION_PREFIX + "no nutrition data")]
+                _set_fallback_nutrition(it, per100, prov, warn)
+            else:
+                it["warnings"].append(NUTRITION_PREFIX + (warn or "no nutrition data"))
+        it.setdefault("nutrition_provenance", {"kind": "none" if it.get("kcal") is None else "generic" if it.get("nutrition_source") == "generic_fallback"
+                                               else "gpt" if str(it.get("nutrition_source")).startswith("gpt_fndds") else "table"})
+
+
+def _nutrition_summary(items: list[dict]) -> dict:
+    """result.json "nutrition_summary" (additive): items per provenance kind, and whether the dish totals are complete / exact. totals_incomplete: some item has no kcal
+    at all (no mass or nothing priced it); totals_approximate: some item was priced by the LLM breakdown or the generic median rather than a table row."""
+    kinds: dict[str, int] = {}
+    for it in items:
+        k = (it.get("nutrition_provenance") or {}).get("kind", "none")
+        kinds[k] = kinds.get(k, 0) + 1
+    return {"items_by_kind": kinds, "totals_incomplete": bool(kinds.get("none")), "totals_approximate": bool(kinds.get("llm_ingredients") or kinds.get("generic"))}
 
 
 def _gpt_items(items: list[dict], scan_dir: Path, masks_dir: Path, consent_gpt: bool, enabled: bool) -> None:
@@ -264,7 +310,7 @@ def _price(it: dict, consent_gpt: bool = False, crops=None) -> None:
         it["kcal_source"] = "l1"
     if it["volume_envelope_ml"] <= 0:       # the mask missed the object top: a detection failure, never a 0 g answer
         it.update(mass_g=None, density_g_per_ml=None, mass_confidence=0.0, kcal=None, protein_g=None, carb_g=None, fat_g=None,
-                  nutrition_source=None)
+                  nutrition_source=None, nutrition_provenance={"kind": "none"})
         return
     name = it.get("lookup_name") or it["name"]          # absent on results from before the rename fusion: the shown name
     m = estimate_mass(name, None, it["mass_volume_ml"], it["footprint_cm2"], it["height_mm"])   # kind from the name (a rename changes it)
@@ -274,10 +320,20 @@ def _price(it: dict, consent_gpt: bool = False, crops=None) -> None:
     per100 = local_per100g(name) if name != "food" else generic_per100g()
     if gpt:
         return _apply_gpt(it, gpt)
-    if per100 is None:
-        it.update(kcal=None, protein_g=None, carb_g=None, fat_g=None, nutrition_source=None)
+    it.pop("nutrition_provenance", None)
+    if per100 is None and _kcal_fallback_on():          # LLM ingredient breakdown, then the flagged generic median (kcal_fallback.price_per100)
+        from . import kcal_fallback
+        per100, prov, warn = kcal_fallback.price_per100(name)
+        if per100 is not None:
+            return _set_fallback_nutrition(it, per100, prov, warn)
+        it.update(kcal=None, protein_g=None, carb_g=None, fat_g=None, nutrition_source=None, nutrition_provenance=prov)
         it["warnings"].append(f"{NUTRITION_PREFIX}no nutrition data for '{name}'")
         return
+    if per100 is None:
+        it.update(kcal=None, protein_g=None, carb_g=None, fat_g=None, nutrition_source=None, nutrition_provenance={"kind": "none"})
+        it["warnings"].append(f"{NUTRITION_PREFIX}no nutrition data for '{name}'")
+        return
+    it["nutrition_provenance"] = {"kind": "generic" if per100["source"] == "generic_fallback" else "table"}
     f = it["mass_g"] / 100.0
     it.update(kcal=per100["kcal"] * f, protein_g=per100["protein_g"] * f, carb_g=per100["carb_g"] * f, fat_g=per100["fat_g"] * f,
               nutrition_source=per100["source"])
@@ -327,6 +383,7 @@ def recompute(result: dict, renames: dict[int, str], deletes: set[int]) -> dict:
             it["warnings"].append(KIND_WARNING)
     out["items"] = items
     out["totals"], _ = _totals(items)
+    out["nutrition_summary"] = _nutrition_summary(items)
     out["warnings"] = _meal_warnings(out, items)
     if out["status"] in ("ok", "partial", "failed") and result["status"] != "naming_failed":
         out["status"] = _status(items)
@@ -446,7 +503,7 @@ def run(scan_dir: Path, out_dir: Path, *, names: list[str] | None = None, masks_
     if decision["plated"] is None:              # live VLM naming: the gate fires inside run_meal once the names exist
         gate = _NamingGate()
     eff = {**SETTINGS, **(PLATED_STACK if decision["plated"] else {}), "plated_stack": bool(decision["plated"])}
-    kw = {k: v for k, v in eff.items() if k not in ("seg_mode", "linker", "simplify_names", "rename_fusion", "matching", "plated_stack", "gpt_assist", "gpt_model")}
+    kw = {k: v for k, v in eff.items() if k not in ("seg_mode", "linker", "simplify_names", "rename_fusion", "matching", "plated_stack", "gpt_assist", "gpt_model", "kcal_fallback")}
     if kw.get("learned_correction") is not None:
         _preflight_checkpoint(kw["learned_correction"])                 # before any segmentation / lifting / volume work
     if oracle:
@@ -486,13 +543,14 @@ def run(scan_dir: Path, out_dir: Path, *, names: list[str] | None = None, masks_
     if items:
         _gpt_items(items, scan_dir, Path(masks_dir or scan_dir / "masks"), meta.get("consentGpt") is True if consent_gpt is None else consent_gpt,
                    SETTINGS["gpt_assist"] or meta.get("gptAssist") is True)
+    _nutrition_fallback(items)
     totals, tw = _totals(items)
     warnings += tw
     status = "naming_failed" if base == "naming_failed" else _status(items, base)
     result = {"schema_version": SCHEMA_VERSION, "scan": scan_dir.name, "status": status, "capture_mode": capture_mode, "pose_source": res.get("pose_source"),
               "warnings": warnings, "plated_gate": decision, "learned": _learned_record(res, decision, eff.get("learned_correction") or PLATED_STACK_CKPT),
               "config": {"settings": eff, "git_commit": _git_commit()},
-              "timings_s": {}, "totals": totals, "items": items}
+              "timings_s": {}, "totals": totals, "nutrition_summary": _nutrition_summary(items), "items": items}
     mdir = Path(masks_dir) if masks_dir else scan_dir / "masks"
     render_overlay(scan_dir, result, mdir, out_dir / "overlay.png")
     t2 = time.time()
@@ -510,11 +568,14 @@ def main(argv: list[str] | None = None) -> None:
     ap.add_argument("--masks", default=None, help="oracle mode: masks dir, skips SAM 3")
     ap.add_argument("--gpt-assist", action="store_true", help="OPT-IN: GPT picks the FNDDS entry (kcal/g only; mass stays ours). Also needs --consent-gpt or meta.json consentGpt, and OPENAI_API_KEY in the environment / .env")
     ap.add_argument("--consent-gpt", action="store_true", help="the user consents to sending item crops to OpenAI for --gpt-assist")
+    ap.add_argument("--no-kcal-fallback", action="store_true", help="turn the calorie fallback off: an item the nutrition table cannot price stays kcal None (status partial) instead of an LLM ingredient breakdown / generic median")
     g = ap.add_mutually_exclusive_group()
     g.add_argument("--plated-stack", action="store_true", help="force the plated-meal stack: SAM 3 'single food item' + merge none + learned volume correction (PLATED_STACK); default auto = scans with meta.json scanMode plated/meal")
     g.add_argument("--no-plated-stack", action="store_true", help="force the plated stack off, whatever the scan says")
     a = ap.parse_args(argv)
     SETTINGS["gpt_assist"] = SETTINGS["gpt_assist"] or a.gpt_assist
+    if a.no_kcal_fallback:
+        SETTINGS["kcal_fallback"] = False
     res = run(Path(a.scan), Path(a.out), names=[s.strip() for s in a.names.split(",")] if a.names else None,
               masks_dir=Path(a.masks) if a.masks else None, poses=a.poses, plated_stack=True if a.plated_stack else False if a.no_plated_stack else None,
               consent_gpt=True if a.consent_gpt else None)

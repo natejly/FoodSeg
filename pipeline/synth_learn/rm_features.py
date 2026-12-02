@@ -59,7 +59,8 @@ def flat_num(d, prefix: str = "", depth: int = 2) -> dict:
 # an edit there (other agents work on them) must not void a frozen checkpoint. dish_subtract is opt-in: a checkpoint trained without it must not be run with it.
 FINGERPRINT_SKIP = frozenset({"main.py", "matching.py", "nutrition.py", "naming.py", "naming_variants.py", "naming_signals.py", "name_fusion.py", "test_specific_beats_vague.py", "dish_subtract.py",
                               "multisource.py", "name_hedge.py", "semantic_match.py",
-                              "gpt_assist.py"})   # gpt_assist.py: opt-in kcal/g helper, imported lazily by main.py / eval scripts only, not on the geometry path (never by run_meal or the geometry modules)
+                              "gpt_assist.py", "kcal_fallback.py"})   # gpt_assist.py: opt-in kcal/g helper, imported lazily by main.py / eval scripts only, not on the geometry path (never by run_meal or the geometry modules)
+# kcal_fallback.py: name -> per-100 g nutrition only (LLM ingredient breakdown for names the table cannot price); imported lazily by main.py and eval scripts, by no geometry or mass module
 # multisource.py (opt-in extra density sources, mass only), name_hedge.py / semantic_match.py (eval-only name arms; imported by nothing in foodscan) are new files the frozen plated checkpoint
 # never saw: skipping them restores the tree they were absent from. Checked bit-identical, results/plated_volume/ADOPTED_STACK.md.
 # density_table.py cannot be skipped (the checkpoint's hash includes its old bytes); its one edit (a branch gated on matching.ext_sources(), empty at the default level, mass only) is
