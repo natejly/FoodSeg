@@ -17,6 +17,22 @@ from pathlib import Path
 from synth.assets import index_mesh_dir, load_metafood3d_meta
 
 
+def weld_volume(path: str, to_m: float) -> tuple[bool, float]:
+    """The e2e (eval.mf3d_to_scan.mesh_volume) rule: weld vertices on a 1 um grid (OBJ duplicates every UV-seam vertex; trimesh's
+    default 1e-8 tolerance leaves 25 of these 56 'open'), closed iff every edge has exactly two faces; volume = |signed tetrahedra|."""
+    import numpy as np
+    import trimesh
+    m = trimesh.load(path, force="mesh", process=False)
+    v, f0 = np.asarray(m.vertices, float) * to_m, np.asarray(m.faces)
+    _, inv = np.unique(np.round(v * 1e6).astype(np.int64), axis=0, return_inverse=True)
+    f = inv.reshape(-1)[f0]
+    f = f[(f[:, 0] != f[:, 1]) & (f[:, 1] != f[:, 2]) & (f[:, 0] != f[:, 2])]
+    e = np.sort(np.concatenate([f[:, [0, 1]], f[:, [1, 2]], f[:, [2, 0]]]), axis=1)
+    wt = bool((np.unique(e, axis=0, return_counts=True)[1] == 2).all())
+    tri = v[f0]
+    return wt, float(abs(np.einsum("ij,ij->i", tri[:, 0], np.cross(tri[:, 1], tri[:, 2])).sum()) / 6 * 1e6)
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--meshes", required=True, help="dir that holds 3D_Mesh/")
@@ -33,6 +49,11 @@ def main() -> None:
     for r in recs:
         if (r["category"], r["object"]) not in sel:
             continue
+        wt, vol = weld_volume(r["path"], r["to_m"])
+        r.update(watertight_trimesh=r["watertight"], watertight=wt, volume_source="mesh_weld" if wt else r["volume_source"],
+                 volume_trimesh_ml=r["volume_ml"], volume_ok=wt or r["volume_ok"])
+        if wt:
+            r["volume_ml"] = vol
         r["up_axis"] = a.up_axis
         r["serve"] = "plated"
         r["kind"] = "mesh"
