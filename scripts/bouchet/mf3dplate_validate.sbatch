@@ -10,7 +10,7 @@
 set -euo pipefail
 P=/nfs/roberts/project/cpsc4900/cpsc4900_njl36
 CODE=${CODE:?}; ROOT=${ROOT:?}; OUT=${OUT:?}
-module load miniconda; source activate $P/envs/synth
+module load miniconda; source activate $P/envs/thesis
 export PYTHONPATH=$CODE/pipeline
 cd $CODE/pipeline
 python $CODE/scripts/bouchet/mf3dplate_validate.py --root $ROOT --assets $P/mf3dplate/assets_mf3d.jsonl --out $OUT

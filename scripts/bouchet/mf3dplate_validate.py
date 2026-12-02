@@ -16,20 +16,67 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
+from synth.collision import to_blender
 from synth.geometry import container_from_json, mesh_volume
-from synth.presettle import _samples, item_world_mesh
 
 MIN_PX = 100          # mask pixels for "item visible in this frame" (the 960 x 720 RGB frame)
 VOX = 0.003
 
 
-def voxel_set(V, F, pitch=VOX):
+def item_world_mesh(it: dict, sdir: Path):
+    """Settled world-space mesh of a dropped scan (as synth.presettle.item_world_mesh; no taichi import)."""
     import trimesh
-    m = trimesh.Trimesh(V, F, process=False)
-    m.merge_vertices()
-    vg = m.voxelized(pitch).fill()
-    pts = vg.points
-    return {tuple(i) for i in np.round(pts / pitch).astype(np.int64)}
+    if it["fmt"] == "npz":
+        z = np.load(str(sdir / it["mesh"]))
+        V, F = z["V"].astype(np.float64), z["F"].astype(np.int64)
+    else:
+        m = trimesh.load(it["mesh"], force="mesh", process=False)
+        V, F = to_blender(np.asarray(m.vertices, np.float64), it["fmt"], it.get("up_axis", "Z")), np.asarray(m.faces, np.int64)
+    if "matrix_world" in it:
+        M = np.asarray(it["matrix_world"], float)
+        V = V @ M[:3, :3].T + M[:3, 3]
+    return V, F
+
+
+def _samples(V, F, rng, spacing):
+    a, b, c = V[F[:, 0]], V[F[:, 1]], V[F[:, 2]]
+    area = 0.5 * np.linalg.norm(np.cross(b - a, c - a), axis=1)
+    n = np.maximum(1, np.round(area / spacing ** 2)).astype(int)
+    tri = np.repeat(np.arange(len(F)), n)
+    u, v = rng.random((2, len(tri)))
+    f = u + v > 1
+    u[f], v[f] = 1 - u[f], 1 - v[f]
+    return a[tri] + u[:, None] * (b - a)[tri] + v[:, None] * (c - a)[tri]
+
+
+def occupancy_scene(V, F):
+    """open3d raycasting scene of the mesh welded on a 1 um grid (OBJ seam duplicates), for inside tests."""
+    import open3d as o3d
+    _, inv = np.unique(np.round(V * 1e6).astype(np.int64), axis=0, return_inverse=True)
+    inv = inv.reshape(-1)
+    Vw = np.zeros((inv.max() + 1, 3))
+    Vw[inv] = V
+    Fw = inv[F]
+    Fw = Fw[(Fw[:, 0] != Fw[:, 1]) & (Fw[:, 1] != Fw[:, 2]) & (Fw[:, 0] != Fw[:, 2])]
+    sc = o3d.t.geometry.RaycastingScene()
+    sc.add_triangles(o3d.core.Tensor(Vw.astype(np.float32)), o3d.core.Tensor(Fw.astype(np.uint32)))
+    return sc
+
+
+def overlap_ml(wa, wb, sa, sb, pitch=VOX):
+    """Interior overlap (mL) of two closed meshes: grid points of the AABB intersection inside both."""
+    import open3d as o3d
+    lo = np.maximum(wa[0].min(0), wb[0].min(0))
+    hi = np.minimum(wa[0].max(0), wb[0].max(0))
+    if (hi <= lo).any():
+        return 0.0
+    g = [np.arange(l + pitch / 2, h, pitch) for l, h in zip(lo, hi)]
+    if any(len(x) == 0 for x in g):
+        return 0.0
+    P = np.stack(np.meshgrid(*g, indexing="ij"), -1).reshape(-1, 3).astype(np.float32)
+    ia = sa.compute_occupancy(o3d.core.Tensor(P)).numpy() > 0.5
+    ib = sb.compute_occupancy(o3d.core.Tensor(P)).numpy() > 0.5
+    return float((ia & ib).sum() * pitch ** 3 * 1e6)
 
 
 def validate_scene(sdir: Path, odir: Path, assets: dict) -> dict:
@@ -53,7 +100,10 @@ def validate_scene(sdir: Path, odir: Path, assets: dict) -> dict:
         d = dict(zip(ids.tolist(), n.tolist()))
         for k in counts:
             counts[k].append(d.get(k, 0))
-    vox = {k: voxel_set(*w) for k, w in worlds.items()}
+    occ = {k: occupancy_scene(*w) for k, w in worlds.items()}
+    samp = {k: _samples(*w, rng, 0.002) for k, w in worlds.items()}
+    from scipy.spatial import cKDTree
+    trees = {k: cKDTree(p) for k, p in samp.items()}
     gitems = {g["id"]: g for g in gt["items"]}
     for it in spec["items"]:
         k = it["id"]
@@ -65,22 +115,16 @@ def validate_scene(sdir: Path, odir: Path, assets: dict) -> dict:
         r = np.hypot(V[:, 0], V[:, 1])
         dish_z = c.z_in(np.minimum(r, c.R))
         # surface samples of this item vs the dish and vs the other items
-        P = _samples(V, F, rng, 0.002)
+        P = samp[k]
         rp = np.hypot(P[:, 0], P[:, 1])
         gap_dish = float((P[:, 2] - np.where(rp <= c.R, c.z_in(np.minimum(rp, c.R)), 0.0)).min())
-        gap_item = np.inf
-        for k2, (V2, F2) in worlds.items():
-            if k2 == k:
-                continue
-            from scipy.spatial import cKDTree
-            P2 = _samples(V2, F2, rng, 0.002)
-            gap_item = min(gap_item, float(cKDTree(P2).query(P)[0].min()))
+        gap_item = min([float(trees[k2].query(P)[0].min()) for k2 in worlds if k2 != k] or [np.inf])
         ov = []
-        for k2 in vox:
-            if k2 != k and k2 > k:
-                n = len(vox[k] & vox[k2])
-                small = min(len(vox[k]), len(vox[k2]))
-                ov.append({"with": k2, "ml": n * VOX ** 3 * 1e6, "frac_of_smaller": n / max(small, 1)})
+        for k2 in worlds:
+            if k2 > k:
+                mlv = overlap_ml(worlds[k], worlds[k2], occ[k], occ[k2])
+                small = min(wv, mesh_volume(*worlds[k2]) * 1e6)
+                ov.append({"with": k2, "ml": mlv, "frac_of_smaller": mlv / max(small, 1e-9)})
         cnt = np.array(counts[k])
         row = {"id": k, "name": it["name"], "asset": it["asset_id"], "scale": it["scale"], "gt_volume_ml": g["volume_ml"],
                "asset_volume_x_scale3_ml": exp, "gt_over_expected": g["volume_ml"] / exp, "world_mesh_ml": wv,
