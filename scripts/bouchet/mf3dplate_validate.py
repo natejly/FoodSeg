@@ -126,7 +126,7 @@ def main() -> None:
     ap.add_argument("--scenes", nargs="*", default=None)
     a = ap.parse_args()
     root = Path(a.root)
-    assets = {r["id"]: r for r in map(json.loads, Path(a.assets).read_text().splitlines()) if r.strip()}
+    assets = {r["id"]: r for r in map(json.loads, [l for l in Path(a.assets).read_text().splitlines() if l.strip()])}
     sids = a.scenes or sorted(p.name for p in (root / "scans").iterdir() if (p / "gt.json").exists())
     res = []
     for sid in sids:

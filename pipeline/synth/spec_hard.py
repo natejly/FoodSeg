@@ -779,7 +779,10 @@ def enable_mesh_only(dish: str = "alternate", n_items: tuple[int, int] = (2, 4),
     """dish: 'plate' | 'bowl' | 'alternate' (plate for an even scene index, bowl for an odd one)."""
     global MESH_ONLY
     MESH_ONLY = {"dish": dish, "n_items": tuple(n_items), "scale": tuple(scale),
-                 "max_extent_m": max_extent_m or {"plate": 0.20, "bowl": 0.09}}
+                 "max_extent_m": max_extent_m or {"plate": 0.20, "bowl": 0.09},
+                 # a scan-only plate is served less crowded than the v7 recipe: dish sized for ~60 % of the usual footprint
+                 # coverage, items placed at free spots (not the compact, leaning-on-each-other placement)
+                 "plate_cover": 0.6}
 
 
 def mesh_only_meal(scene_id: str) -> dict:
@@ -1039,7 +1042,7 @@ def _sample_scene_hard(rng: np.random.Generator, assets: list[dict], out: Path, 
         W = serve_r(c)
         k = 1.0
         if n_foods == 0 and greens is None and A_s > 0:
-            k = float(np.sqrt(A_s / (np.pi * rng.uniform(0.75, 1.1))) / W)     # real plates are 50-85 % covered (scan footprints overestimate irregular items)
+            k = float(np.sqrt(A_s / (np.pi * rng.uniform(0.75, 1.1) * (MESH_ONLY["plate_cover"] if MESH_ONLY else 1.0))) / W)     # real plates are 50-85 % covered (scan footprints overestimate irregular items)
         elif A_s > 0.35 * np.pi * W * W:
             k = float(np.sqrt(A_s / (0.35 * np.pi)) / W)
         if gm.get("heap") or gm.get("scans") or gm.get("toppings"):
@@ -1376,7 +1379,7 @@ def _sample_scene_hard(rng: np.random.Generator, assets: list[dict], out: Path, 
             for a_ in g["assets"]:
                 r_a = 0.5 * max(a_["extent_m"][:2]) * s
                 if prev is None:
-                    xy = heap_spot() if on_heap else spot(r_a, lim, compact=True)
+                    xy = heap_spot() if on_heap else spot(r_a, lim, compact=MESH_ONLY is None)
                     if xy is None:
                         unfulfilled.append({"name": g["cat"], "reason": "no_fit"})
                         return
