@@ -946,6 +946,20 @@ SCAN_BAKED = ("bread", "toast", "bun", "roll", "waffle", "pancake", "cake", "muf
               "tortilla", "bagel", "croissant", "cracker", "cupcake", "brownie", "donut", "doughnut", "pie", "sandwich", "burger")
 
 
+# Faithful-albedo mode (mesh-only scenes, or spec["faithful_albedo"]): a scanned mesh keeps its (already colour-
+# calibrated) texture: no hue / saturation jitter, no warm-bake tint, no tex_grade colour grade (the atlas is still
+# repaired), at most a 3 % value jitter, a milder grain, subsurface capped.  Off for every other scene: the
+# presets and the v5-v8 recipes render exactly as before.
+FAITHFUL_ALBEDO = False
+
+
+def faithful_from_spec(spec: dict) -> bool:
+    """spec["faithful_albedo"] if set, else True for mesh-only scenes (meal source "mesh_only")."""
+    if spec.get("faithful_albedo") is not None:
+        return bool(spec["faithful_albedo"])
+    return (spec.get("meal") or {}).get("source") == "mesh_only"
+
+
 _GRADED: set = set()
 _GRADE_DIR = None
 _GRADE_CACHE: dict = {}
@@ -979,7 +993,7 @@ def grade_scan_textures(obj, name: str) -> None:
                 im.pixels.foreach_get(px)
                 px = px.reshape(h, w, 4)
                 rgb = np.clip(px[..., :3] * 255 + 0.5, 0, 255).astype(np.uint8)
-                out, info = tex_grade.prepare(rgb, name)
+                out, info = tex_grade.prepare(rgb, name, grade=not FAITHFUL_ALBEDO)
                 px[..., :3] = out.astype(np.float32) / 255.0
                 im.pixels.foreach_set(px.reshape(-1))
                 # persist: Cycles may re-read a FILE image from disk, so point it at the graded copy
@@ -1019,9 +1033,14 @@ def scan_material(obj, it: dict) -> None:
     sat = float(np.clip(np.random.normal(0.92 if (red or green) else 0.95, 0.03), 0.8, 1.0))   # linear-space saturation: 0.8 already reads pastel
     val = float(rnd(0.9, 1.0)) * (0.92 if red else 1.0) * (0.8 if green else 1.0)
     hue = 0.5 + float(np.random.normal(0.0, 0.008)) + (0.02 if green else 0.0)      # +: yellow-green -> green
+    if FAITHFUL_ALBEDO:                                 # keep the calibrated texture: identity hue / saturation
+        sat, hue, val = 1.0, 0.5, float(rnd(0.97, 1.0))
     r0 = float(rnd(0.5, 0.6) if (red or has(("grape", "apple", "tomato", "pepper", "cherry", "olive"))) else
                rnd(0.72, 0.86) if baked else rnd(0.6, 0.74))
     sss_w = float(rnd(0.12, 0.3)) if juicy else (0.05 if not baked else 0.0)
+    if FAITHFUL_ALBEDO:                                 # SSS blurs / washes the texture: keep it a hint
+        sss_w = min(sss_w, 0.08)
+        r0 = max(0.4, r0 - 0.12)                        # a little glossier: items read as food next to a glazed dish
     sss_w *= float(os.environ.get("SCAN_SSS", "1"))        # debug knob
     done = set()
     for m in obj.blender_obj.data.materials:
@@ -1088,7 +1107,7 @@ def scan_material(obj, it: dict) -> None:
         hs = nd("ShaderNodeHueSaturation", Hue=hue, Saturation=sat, Value=val)
         link(base_src, hs.inputs["Color"])
         col = hs.outputs["Color"]
-        if baked:                                           # pale bake -> golden-brown crust
+        if baked and not FAITHFUL_ALBEDO:                   # pale bake -> golden-brown crust
             mw = nd("ShaderNodeMixRGB", Fac=1.0)
             mw.blend_type = "MULTIPLY"
             mw.inputs["Color2"].default_value = (1.0, float(rnd(0.86, 0.93)), float(rnd(0.68, 0.8)), 1.0)
@@ -1096,8 +1115,9 @@ def scan_material(obj, it: dict) -> None:
             col = mw.outputs["Color"]
         var = nd("ShaderNodeMath")
         var.operation = "ADD"
-        link(remap(noise(450.0, 6.0), -0.07, 0.07), var.inputs[0])             # fine grain, ~2 mm
-        link(remap(noise(38.0, 3.0), -0.08, 0.08), var.inputs[1])              # blotches, ~3 cm
+        amp = 0.4 if FAITHFUL_ALBEDO else 1.0
+        link(remap(noise(450.0, 6.0), -0.07 * amp, 0.07 * amp), var.inputs[0])             # fine grain, ~2 mm
+        link(remap(noise(38.0, 3.0), -0.08 * amp, 0.08 * amp), var.inputs[1])              # blotches, ~3 cm
         one = nd("ShaderNodeMath")
         one.operation = "ADD"
         link(var.outputs[0], one.inputs[0])
@@ -1132,7 +1152,7 @@ def scan_material(obj, it: dict) -> None:
         h.operation = "ADD"
         link(lum.outputs["Val"], h.inputs[0])
         link(remap(noise(700.0, 5.0), 0.0, 0.5), h.inputs[1])
-        bump = nd("ShaderNodeBump", Strength=float(rnd(0.25, 0.5)), Distance=0.0006)
+        bump = nd("ShaderNodeBump", Strength=float(rnd(0.25, 0.5)) * (0.6 if FAITHFUL_ALBEDO else 1.0), Distance=0.0006)
         link(h.outputs[0], bump.inputs["Height"])
         nrm = bsdf.inputs["Normal"]
         if nrm.is_linked:
@@ -1226,6 +1246,16 @@ def build_rig(rig: dict) -> object:
         sl.enable_rigidbody(False, collision_shape="BOX", collision_margin=0.0005)
         sl.blender_obj.visible_shadow = False         # light reaches the floor below the glass as it does in the room (the pane's aperture is small)
     return pane
+
+
+def _scratch_col(col, k: float, add: float) -> list:
+    """Colour of a scratch / metal mark on the glaze: grey-lightened body colour.  The +add is the same for every body
+    colour, so on a dark plate it is a bright grey line (the s900010 'horizontal streaks'); in faithful mode the offset
+    is proportional to the body luminance."""
+    col = np.asarray(col, float)
+    if FAITHFUL_ALBEDO:
+        add = add * float(np.clip(col.mean() * 3.0, 0.15, 1.0))
+    return (col * k + add).tolist()
 
 
 def ceramic_material(obj, c: dict) -> None:
@@ -1344,7 +1374,7 @@ def ceramic_material(obj, c: dict) -> None:
             lines2 = N.ramp(vo2.outputs["Distance"], 0.0, 0.025, 1.0, 0.0)
             patch2 = N.ramp(noise(float(np.random.uniform(9, 20)), 2.0, float(np.random.uniform(0, 50))), 0.5, 0.7)
             sc2 = N.math("MULTIPLY", N.math("MULTIPLY", lines2, patch2), float(np.random.uniform(0.3, 0.8)))
-            out = N.mix(N.math("MULTIPLY", sc2, 0.22), out, (col * 0.6 + 0.12).tolist())
+            out = N.mix(N.math("MULTIPLY", sc2, 0.22 * (0.4 if FAITHFUL_ALBEDO else 1.0)), out, _scratch_col(col, 0.6, 0.12))
             rough = N.math("ADD", rough, N.math("MULTIPLY", sc2, 0.3), clamp=True)
 
     # greasy smudges and thumb prints: the clear coat gets rough where fingers have been
@@ -1401,7 +1431,7 @@ def ceramic_material(obj, c: dict) -> None:
         lines = N.ramp(vo.outputs["Distance"], 0.0, 0.03, 1.0, 0.0)
         patch = N.ramp(noise(14.0, 2.0, 3.0), 0.45, 0.65)
         sc = N.math("MULTIPLY", N.math("MULTIPLY", lines, patch), wear)
-        out = N.mix(N.math("MULTIPLY", sc, 0.3), out, (col * 0.8 + 0.12).tolist())
+        out = N.mix(N.math("MULTIPLY", sc, 0.3 * (0.4 if FAITHFUL_ALBEDO else 1.0)), out, _scratch_col(col, 0.8, 0.12))
         rough = N.math("ADD", rough, N.math("MULTIPLY", sc, 0.4), clamp=True)
         hz = N.math("MULTIPLY", noise(260.0, 2.0), 0.18 * wear)            # fine haze in the glaze
         rough = N.math("ADD", rough, hz, clamp=True)
@@ -2119,6 +2149,8 @@ def main() -> None:
     (out / "render_meta.json").unlink(missing_ok=True)     # never leave a stale completion marker
 
     bproc.init()
+    global FAITHFUL_ALBEDO
+    FAITHFUL_ALBEDO = faithful_from_spec(spec)
     np.random.seed(zlib.crc32(scene_dir.name.encode()))       # per-item colour / roughness jitter: reproducible renders
     # BlenderProc defaults to 0 glossy / transmission bounces: no reflections of the room or of
     # neighbouring food in glossy sauces and glazes, and no light through leaves
