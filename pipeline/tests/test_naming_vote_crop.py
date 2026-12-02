@@ -7,6 +7,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from foodscan import naming  # noqa: E402
+from _data_gate import needs_fndds  # noqa: E402
 
 
 def it(*names):
@@ -41,6 +42,7 @@ def test_project_box_and_crop():
     assert naming.crop_view(rgb, None) is rgb
 
 
+@needs_fndds
 def test_fndds_vocab_maps_and_excludes():
     v = naming.fndds_vocab()
     assert len(v) > 1000 and "steak" in v and "sweet potato" in v          # 'tea' must not eat 'steak'

@@ -5,6 +5,7 @@ from eval.fndds_cup_density import parse_portion
 from foodscan import density_table as dt
 from foodscan import matching as M
 from foodscan import multisource as ms
+from _data_gate import needs_fndds  # noqa: E402
 
 
 @pytest.fixture(autouse=True)
@@ -20,6 +21,7 @@ def test_default_level_unchanged():
     assert "replaced proxy" not in src and "multi-source" not in src
 
 
+@needs_fndds
 def test_z3_replaces_proxy_and_keeps_provenance():
     M.set_level("L1z")
     d, src, _ = dt.default_table().lookup("apple", "pieces")

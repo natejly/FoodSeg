@@ -4,6 +4,7 @@ import pytest
 from foodscan import density_table as dt
 from foodscan import matching as M
 from foodscan import nutrition as N
+from _data_gate import needs_fndds  # noqa: E402
 
 
 @pytest.fixture(autouse=True)
@@ -17,6 +18,7 @@ def desc(name):
     return f["matched"] if f else None
 
 
+@needs_fndds
 def test_l0_keeps_the_known_bugs():
     M.set_level("L0")
     assert desc("french fries") == "French toast, NFS"        # alias output not re-singularised
@@ -24,6 +26,7 @@ def test_l0_keeps_the_known_bugs():
     assert dt.default_table().match("onion rings")[0].food == "burrito"
 
 
+@needs_fndds
 def test_l1_fixes():
     M.set_level("L1")
     assert desc("french fries") == "Potato, french fries, NFS"
@@ -38,6 +41,7 @@ def test_l1_fixes():
     assert t.match("lobster tail")[0].food == "crab meat"                          # part word stripped
 
 
+@needs_fndds
 def test_l1_onion_rings_corn_stick_doughnut():
     M.set_level("L1")
     assert desc("onion rings") == "Fried onion rings" and desc("onion ring") == "Fried onion rings"      # was raw onion (38 kcal) after the part-word strip
@@ -48,6 +52,7 @@ def test_l1_onion_rings_corn_stick_doughnut():
     assert desc("doughnut") is None or not desc("doughnut").startswith("Doughnut")
 
 
+@needs_fndds
 def test_l1_does_not_move_good_matches():
     for L in ("L0", "L1"):
         M.set_level(L)
@@ -60,6 +65,7 @@ def test_l3_containment_beats_proxy_synonym():
     assert dt.default_table().match("asparagus")[0].food == "asparagus cooked"      # was the green beans proxy (0.53 vs 0.76 g/mL)
 
 
+@needs_fndds
 def test_l4_composite_only_when_no_entry_explains_the_name():
     M.set_level("L4")
     assert N.composite_per100g("macaroni and cheese") is None                       # FNDDS has it
@@ -73,6 +79,7 @@ def test_density_rank_lists_the_matched_row_first():
     assert rows and rows[0][0].food == "french fries"
 
 
+@needs_fndds
 def test_settings_switch_reaches_price(monkeypatch):
     from foodscan import main as fm
     it = dict(name="french fries", volume_envelope_ml=100.0, mass_volume_ml=100.0, footprint_cm2=30.0, height_mm=30.0, warnings=[])
@@ -84,6 +91,7 @@ def test_settings_switch_reaches_price(monkeypatch):
     assert "French toast" in out["L0"] and "french fries" in out["L1"]
 
 
+@needs_fndds
 def test_l1d_measured_rows_take_precedence_and_keep_fallbacks():
     M.set_level("L1")
     t1 = dt.default_table()
@@ -99,6 +107,7 @@ def test_l1d_measured_rows_take_precedence_and_keep_fallbacks():
     assert desc("donut").startswith("Doughnut")                                       # L1d keeps every L1 fix
 
 
+@needs_fndds
 def test_generic_food_fallback_follows_the_level():
     M.set_level("L0"); a = N.generic_per100g()["kcal"]
     M.set_level("L1"); b = N.generic_per100g()["kcal"]
@@ -107,6 +116,7 @@ def test_generic_food_fallback_follows_the_level():
     assert dt.default_table().base_rows is not dt.default_table().rows
 
 
+@needs_fndds
 def test_l1b_r1_substitute_entries_filtered():
     M.set_level("L1")
     assert "meatless" in desc("chicken").lower()                                    # the bug at L1
@@ -117,6 +127,7 @@ def test_l1b_r1_substitute_entries_filtered():
     assert desc("meatless lasagna") and "meatless" in desc("meatless lasagna").lower()
 
 
+@needs_fndds
 def test_l1b_r2_dish_entries_for_single_ingredient():
     M.set_level("L1b")
     assert desc("squash") == "Winter squash, raw"                                   # L1: "Squash, winter, souffle"
@@ -129,6 +140,7 @@ def test_l1b_r2_dish_entries_for_single_ingredient():
     assert M.single_ingredient("corn on the cob", ["corn", "on", "the", "cob"], set())
 
 
+@needs_fndds
 def test_l1b_r3_function_words_are_not_head_nouns():
     M.set_level("L1")
     assert desc("corn on the cob") == "Ham sandwich on white"                       # the bug at L1
@@ -137,6 +149,7 @@ def test_l1b_r3_function_words_are_not_head_nouns():
     assert desc("apple on the")[:5] == "Apple"                                        # a trailing function word never becomes the head
 
 
+@needs_fndds
 def test_l1b_r4_common_food_synonyms():
     M.set_level("L1")
     assert desc("bok choy") is None and desc("aubergine") is None

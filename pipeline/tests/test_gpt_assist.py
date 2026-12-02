@@ -15,6 +15,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from foodscan import gpt_assist as ga  # noqa: E402
 from foodscan import main as fm  # noqa: E402
 from foodscan import nutrition as N  # noqa: E402
+from _data_gate import needs_fndds  # noqa: E402
 
 JPG = io.BytesIO()
 Image.new("RGB", (8, 8), (200, 180, 60)).save(JPG, "JPEG")
@@ -90,6 +91,7 @@ def test_on_without_consent_is_l1(monkeypatch):
     assert json.dumps(_price(False), sort_keys=True) == json.dumps(base, sort_keys=True) and not made
 
 
+@needs_fndds
 def test_on_with_consent_uses_gpt_kcal_per_g_mass_unchanged(monkeypatch):
     base = _item("rice")
     fm._price(base)
@@ -130,6 +132,7 @@ def test_error_log_has_no_message(monkeypatch, capsys):
     assert "RuntimeError" in out and "sk-secret" not in out
 
 
+@needs_fndds
 def test_assist_never_returns_density_or_kind(monkeypatch):
     _wire(monkeypatch, FakeClient("F1"))
     a = ga.assist(CROPS, ["rice"], GEOM)
@@ -138,6 +141,7 @@ def test_assist_never_returns_density_or_kind(monkeypatch):
         ga.assist(CROPS, ["rice"], GEOM, model="gpt-astra-1")
 
 
+@needs_fndds
 def test_rename_drops_gpt_pick(monkeypatch):
     _on(monkeypatch)
     _wire(monkeypatch, FakeClient("F1"))
@@ -155,6 +159,7 @@ def test_eval_imports_shared_logic():
     assert ah.pick_per100 is ga.pick_per100
 
 
+@needs_fndds
 def test_run_path_item_crops_and_gpt_items(monkeypatch, tmp_path):
     (tmp_path / "rgb").mkdir()
     (tmp_path / "masks").mkdir()

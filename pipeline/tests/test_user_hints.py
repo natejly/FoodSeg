@@ -4,7 +4,10 @@ import itertools
 
 import numpy as np
 
+from _data_gate import E2E_GT, require_or_skip_module
 from eval.user_hints import e1
+
+require_or_skip_module(E2E_GT)   # RECS below reads results/metafood3d/e2e/gt at import time
 
 RECS = e1.load()
 ROWS = {r["key"]: r for r in csv.DictReader(open(e1.MB / "rows_after.csv"))}

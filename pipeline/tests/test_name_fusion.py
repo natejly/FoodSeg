@@ -7,13 +7,16 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from foodscan.name_fusion import USER, VLM_KEPT, cset, lookup_name  # noqa: E402
+from _data_gate import needs_e2e_gt, needs_fndds  # noqa: E402
 
 
+@needs_fndds
 def test_generic_and_unresolvable_keep_vlm_name():
     for u in ("vegetable", "fruit", "food", "zzz unknown", "don't know"):
         assert lookup_name("broccoli", u) == ("broccoli", VLM_KEPT)
 
 
+@needs_fndds
 def test_specific_or_conflicting_user_name_wins():
     assert lookup_name("salmon", "steak") == ("steak", USER)                 # specific conflict
     assert lookup_name("rice", "kiwi") == ("kiwi", USER)
@@ -25,6 +28,7 @@ def test_empty_user_name_is_generic():
     assert cset("") == frozenset() and lookup_name("broccoli", "") == ("broccoli", VLM_KEPT)
 
 
+@needs_e2e_gt
 def test_e1b_f1_is_the_shared_rule():
     """e1b.fuse('F1') must equal the shared function on every (VLM name, typed name) pair the simulator can produce."""
     from eval.user_hints import e1, e1b

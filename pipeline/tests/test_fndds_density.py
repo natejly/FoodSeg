@@ -9,8 +9,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from foodscan import density_table as dt  # noqa: E402
 from foodscan.nutrition import fndds_by_code, fndds_per100g, local_per100g  # noqa: E402
+from _data_gate import needs_fndds  # noqa: E402
 
 
+@needs_fndds
 def test_fndds_by_code_known_kcal():
     assert fndds_by_code(11000000)["kcal"] == 70.0                      # Milk, human
     assert fndds_by_code(63101000)["kcal"] == 61.0                      # Apple, raw
@@ -19,6 +21,7 @@ def test_fndds_by_code_known_kcal():
     assert fndds_by_code(1) is None
 
 
+@needs_fndds
 def test_fndds_name_lookup_offline():
     m = fndds_per100g("apple")
     assert m["food_code"] == "63101000" and m["kcal"] == 61.0

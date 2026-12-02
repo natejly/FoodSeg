@@ -10,6 +10,7 @@ import numpy as np                                    # noqa: E402
 
 from foodscan import segment as S                     # noqa: E402
 from foodscan.labels import merge_contiguous          # noqa: E402
+from _data_gate import needs_fndds  # noqa: E402
 
 
 def blob(x0, n=10, y0=0.0):
@@ -81,6 +82,7 @@ if __name__ == "__main__":
             print("ok", k)
 
 
+@needs_fndds
 def test_generic_nutrition_fallback_is_flagged():
     from foodscan.nutrition import generic_per100g
     g = generic_per100g()
