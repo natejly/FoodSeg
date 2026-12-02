@@ -144,7 +144,7 @@ def vote_points(A, node_cluster, frame, vis_w, n_clusters: int, min_nvotes: floa
             continue
         G = sparse.csr_matrix((np.ones(len(rows), np.float32), (node_cluster[rows], np.arange(len(rows)))), shape=(n_clusters, len(rows)))
         cov = (G @ A[rows]).tocsr()
-        cov.data[:] = 1.0
+        cov.data = np.minimum(cov.data, 1.0)               # node weights (1 or SAM score) summed per cluster-frame, capped at 1
         votes += cov.T.toarray() * w[:, None]
     best = votes.argmax(1)
     top = votes[np.arange(P), best]
