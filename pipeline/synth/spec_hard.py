@@ -21,6 +21,7 @@ from pathlib import Path
 
 import numpy as np
 
+from . import mesh_place
 from .geometry import (Container, Mound, box_mesh, ellipsoid_mesh, lathe_solid, mesh_volume, salad_sheets, sample_container,
                        split_angles, topping_mesh)
 from .looks import PIECES, kind_of, look, physics, shape
@@ -772,17 +773,22 @@ CUBE_PRIMS = {"squash", "cheese cube", "roasted potato"}
 # --- mesh-only mode (batch --mesh-only): scenes made only of scanned mesh assets, 2-4 pieces on a forced
 # dish kind. None = the normal hard preset (nothing below is reached: v5-v8 reproduce bit for bit).
 MESH_ONLY: dict | None = None
+MESH_DROP_GAP_M = 0.003      # a dropped scan starts this far above the dish surface / what is under it (synth.mpm.compact_drops)
 
 
-def enable_mesh_only(dish: str = "alternate", n_items: tuple[int, int] = (2, 4), scale: tuple[float, float] = (0.9, 1.15),
-                     max_extent_m: dict | None = None) -> None:
-    """dish: 'plate' | 'bowl' | 'alternate' (plate for an even scene index, bowl for an odd one)."""
+def enable_mesh_only(dish: str = "alternate", n_items: tuple[int, int] = (2, 4), scale: tuple[float, float] = mesh_place.SCALE_RANGE,
+                     max_extent_m: dict | None = None, rejects: set | frozenset = frozenset(),
+                     margin_m: float = mesh_place.MARGIN_M) -> None:
+    """dish: 'plate' | 'bowl' | 'alternate' (plate for an even scene index, bowl for an odd one).
+    n_items: kinds of food per scene (a small scan is served as several copies, see synth.mesh_place);
+    scale: serving scale, real size +-5 %; rejects: asset ids / names never served; margin_m: clearance between footprints.
+    Scans are set down in their capture pose (random yaw only) at free spots, see mesh_place.place_items."""
     global MESH_ONLY
     MESH_ONLY = {"dish": dish, "n_items": tuple(n_items), "scale": tuple(scale),
-                 "max_extent_m": max_extent_m or {"plate": 0.20, "bowl": 0.09},
-                 # a scan-only plate is served less crowded than the v7 recipe: dish sized for ~60 % of the usual footprint
-                 # coverage, items placed at free spots (not the compact, leaning-on-each-other placement)
-                 "plate_cover": 0.6}
+                 "max_extent_m": max_extent_m or {"plate": 0.20, "bowl": 0.09},    # unused since mesh_place (size / volume caps); kept for callers
+                 # plate sized so the footprints cover u * plate_cover of the serving disc (u ~ U(0.75, 1.1)): 0.30-0.44,
+                 # below mesh_place.USABLE_FRAC["plate"] (0.45), the cap items are trimmed to
+                 "plate_cover": 0.40, "rejects": set(rejects), "margin_m": float(margin_m)}
 
 
 def mesh_only_meal(scene_id: str) -> dict:
@@ -802,8 +808,8 @@ def sample_scene_hard(rng: np.random.Generator, assets: list[dict], out: Path, s
     in-scene top-up of extra scans / piles) is redrawn, up to 3 times (`redraws` in the meal log)."""
     for attempt in range(4):
         spec = _sample_scene_hard(rng, assets, out, scene_id, n_views, res_scale, max_items, hdris, surfaces, n5k, bowl_frac, max_repeat)
-        if spec["fill_fraction"] >= MIN_FILL or attempt == 3:
-            break
+        if spec["fill_fraction"] >= MIN_FILL or attempt == 3 or (MESH_ONLY is not None and spec["items"]):
+            break           # (mesh-only: sparse by design, redrawn only when nothing could be served)
     spec["meal"]["redraws"] = attempt
     (out / "spec.json").write_text(json.dumps(spec, indent=1, default=lambda o: o.tolist()))
     return spec
@@ -915,6 +921,8 @@ def _sample_scene_hard(rng: np.random.Generator, assets: list[dict], out: Path, 
     groups: list[dict] = []
     requested: list[str] = []
     unresolved: list[str] = []
+    mesh_pieces: list[dict] = []                     # --mesh-only: what is served (mesh_place.pick_items)
+    mesh_log: dict = {}
     unfulfilled: list[dict] = []                     # requested by the meal, not in the scene: {name, reason}
 
     used: dict = {}                                  # copies of each mesh so far in this scene (<= max_repeat)
@@ -991,22 +999,24 @@ def _sample_scene_hard(rng: np.random.Generator, assets: list[dict], out: Path, 
             src = real if real and rng.random() < 0.8 else ([a_ for a_ in pool if a_["procedural"]] or pool)
             a_ = src[rng.integers(len(src))]
             add_group(a_["category"], 1 if max(a_["extent_m"]) > 0.06 else None, [a_])
-    elif meal["source"] == "mesh_only":            # 2-4 distinct scanned items, one copy each, a modest serving scale
-        cap_ = MESH_ONLY["max_extent_m"][c.kind]
-        mcat: dict[str, list[dict]] = {}
-        for a_ in real:
-            if max(a_["extent_m"]) <= cap_:
-                mcat.setdefault(a_["category"], []).append(a_)
-        n_want = int(rng.integers(MESH_ONLY["n_items"][0], MESH_ONLY["n_items"][1] + 1))
-        for k_ in rng.permutation(sorted(mcat))[:n_want]:
-            a_ = mcat[k_][rng.integers(len(mcat[k_]))]
-            add_group(str(k_), 1, [a_], scale=float(rng.uniform(*MESH_ONLY["scale"])))
+    elif meal["source"] == "mesh_only":            # n kinds of scan at real size (+-5 %), small ones as several copies
+        mesh_rejected: list[dict] = []
+        if c.kind == "plate":
+            fit_max = c.fit_r * 0.128 / (c.R + c.rim_w)                  # serving radius of the largest plate (outline 0.128 m)
+            mesh_pieces = mesh_place.pick_items(
+                rng, real, "plate", MESH_ONLY["n_items"], mesh_place.USABLE_FRAC["plate"] * np.pi * fit_max ** 2,
+                MESH_ONLY["rejects"], None, fit_max, MESH_ONLY["scale"], mesh_rejected)
+        else:
+            use_r = c.r_at_height(c.floor + 0.3 * (c.H - c.floor))
+            mesh_pieces = mesh_place.pick_items(
+                rng, real, "bowl", MESH_ONLY["n_items"], mesh_place.USABLE_FRAC["bowl"] * np.pi * use_r ** 2,
+                MESH_ONLY["rejects"], {"floor": c.floor, "H": c.H, "z_in": c.z_in}, c.R, MESH_ONLY["scale"], mesh_rejected)
     else:
         if meal["pile"]:
             add_group(meal["pile"])
         for k_ in meal["scans"]:
             add_group(k_)
-    if not groups and not foods and greens is None:        # nothing of the meal exists: a few random items
+    if not groups and not foods and greens is None and meal["source"] != "mesh_only":   # nothing of the meal exists: a few random items
         for _ in range(2):
             a_ = (real or pool)[rng.integers(len(real or pool))]
             add_group(a_["category"], 1 if max(a_["extent_m"]) > 0.06 else None, [a_])
@@ -1035,6 +1045,9 @@ def _sample_scene_hard(rng: np.random.Generator, assets: list[dict], out: Path, 
     # footprint of the scans on the dish; a small-item pile is poured in a heap, it covers ~half its items' sum
     A_s = sum(foot(a_) * g.get("scale", 1.0) ** 2 * (0.5 if g["pile"] else 1.0)
               for g in groups for a_ in g["assets"])
+    if meal["source"] == "mesh_only":                       # the scans' true footprints (+ clearance), not 0.7 x box
+        A_s = sum(mesh_place.inflated_area(mesh_place.footprint_poly(p_["asset"]), p_["scale"], MESH_ONLY["margin_m"])
+                  for p_ in mesh_pieces)
 
     # size a procedural plate to the meal: a snack gets a smaller plate, a big spread a larger one
     n_foods = len(foods)
@@ -1052,6 +1065,9 @@ def _sample_scene_hard(rng: np.random.Generator, assets: list[dict], out: Path, 
                 + sum(g_ / density_for(n_, "leaves") for n_, g_ in (gm.get("greens") or {}).items()) \
                 + sum(a_["volume_ml"] * g.get("scale", 1.0) ** 3 for g in groups for a_ in g["assets"])
             k = max(k, float(np.clip((v_ml / 350.0) ** 0.4, 0.75, 1.45)))
+        if meal["source"] == "mesh_only" and mesh_pieces:     # the widest scan must fit the serving disc
+            k = max(k, 1.05 * max(float(np.linalg.norm(mesh_place.footprint_poly(p_["asset"]), axis=1).max()) * p_["scale"]
+                                  for p_ in mesh_pieces) / W)
         k = float(np.clip((c.R + c.rim_w) * np.clip(k, 0.6, 1.45), 0.090, 0.128) / (c.R + c.rim_w))   # outline radius 0.09-0.128 m (hull eq. dia median ~240 mm)
         if abs(k - 1) > 0.02:
             c = replace(c, R=c.R * k, well_r=c.well_r * k, foot_r=c.foot_r * k, rim_w=c.rim_w * k)
@@ -1394,10 +1410,34 @@ def _sample_scene_hard(rng: np.random.Generator, assets: list[dict], out: Path, 
                 placed.append((xy, r_a, z + 0.8 * rad))
                 prev = (xy, r_a)
 
+    def place_mesh_pieces() -> None:
+        """--mesh-only: the pieces at free spots of the dish (mesh_place.place_items), capture pose, yaw only; each is
+        dropped from just above the dish surface (synth.mpm lowers it to MESH_DROP_GAP_M above what is under it)."""
+        pcs = list(mesh_pieces)
+        cap_ = mesh_place.USABLE_FRAC[c.kind] * np.pi * (fit_r if c.kind == "plate" else 0.9 * c.R) ** 2
+        while len(pcs) > 1 and sum(mesh_place.inflated_area(mesh_place.footprint_poly(p_["asset"]), p_["scale"], MESH_ONLY["margin_m"])
+                                   for p_ in pcs) > cap_:       # the dish came out smaller than asked: drop the smallest piece
+            pcs.remove(min(pcs, key=lambda p_: mesh_place.poly_area(mesh_place.footprint_poly(p_["asset"])) * p_["scale"] ** 2))
+            mesh_log["trimmed"] = mesh_log.get("trimmed", 0) + 1
+        placed_, unplaced_ = mesh_place.place_items(rng, pcs, c.z_in, fit_r if c.kind == "plate" else 0.9 * c.R,
+                                                    c.H if c.kind == "bowl" else None, MESH_ONLY["margin_m"])
+        for j_ in unplaced_:
+            unfulfilled.append({"name": pcs[j_]["asset"]["category"], "reason": "no_fit"})
+        for pl in sorted(placed_, key=lambda q: q["index"]):
+            a_, s_ = pcs[pl["index"]]["asset"], pcs[pl["index"]]["scale"]
+            add(a_, pl["xy"], pl["z_start"], "single", s_, {"mesh_only": True})
+            items[-1]["init_euler"] = [0.0, 0.0, pl["yaw"]]       # capture pose: original up axis, flat side down; no tumble
+            items[-1]["footprint_xy"] = pl["poly"].tolist()
+            items[-1]["damping"] = 0.7
+        mesh_log.update({"placed": len(placed_), "unplaced": len(unplaced_), "rejected": mesh_rejected[:40],
+                         "min_gap_mm": float(min(mesh_place.max_overlap_margin(placed_), 1.0) * 1e3)})
+
     # requested scans first, biggest item first, then the small-item piles / garnish
     key_ = lambda g: -g["ext"] * len(g["assets"]) ** 0.5
     for g in sorted([g for g in groups if not g["pile"]], key=key_) + sorted([g for g in groups if g["pile"]], key=key_):
         place_group(g)
+    if meal["source"] == "mesh_only":
+        place_mesh_pieces()
     # minimum fill: a sparse dish gets another scan / pile from the meal (templates: its own slots, else a side)
     topups = 0
     while fill_frac() < MIN_FILL and topups < 3 and meal["source"] not in ("random", "mesh_only") and real_dish is None:
@@ -1457,6 +1497,8 @@ def _sample_scene_hard(rng: np.random.Generator, assets: list[dict], out: Path, 
             if a_ is not None:
                 r_ = 0.5 * max(a_["extent_m"][:2]) * it["scale"] * (0.8 if it["shape"]["kind"] == "pile" else 1.0)
                 cov |= np.hypot(GX - it["init_location"][0], GY - it["init_location"][1]) < r_
+    if mesh_log:
+        spec["mesh_only"] = {"gap_m": MESH_DROP_GAP_M, "margin_m": MESH_ONLY["margin_m"], **mesh_log}
     spec_meal_log = {"requested": len(requested), "dropped": unresolved, "meal_unfulfilled": unfulfilled,
                      "trimmed_copies": trimmed, "topups": topups, "dish_puddle": puddle,
                      "n_groups": len(groups), "scan_portions": portions,
