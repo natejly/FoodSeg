@@ -36,14 +36,15 @@ def contacts(sd: SceneData, ids: list[int]) -> list[dict]:
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--plan", required=True)
+    ap.add_argument("--plan", default=None, help="plan.json (segbench); omit for non-planned scenes (pilot)")
+    ap.add_argument("--stratum", default="sparse", help="stratum for scenes not in the plan")
     ap.add_argument("--scenes", required=True, help="dir holding the scene dirs")
     ap.add_argument("--qa", required=True)
     ap.add_argument("--out", required=True)
     ap.add_argument("--ids", nargs="*", default=None)
     ap.add_argument("--attempts", default=None, help="json {scene: {seed, round, ...}} written by the driver")
     a = ap.parse_args()
-    plan = json.load(open(a.plan))
+    plan = json.load(open(a.plan)) if a.plan else {"strata": {}, "scenes": {}}
     strata = {sid: name for name, ids in plan["strata"].items() for sid in ids}
     att = json.load(open(a.attempts)) if a.attempts else {}
     root = Path(a.scenes)
@@ -60,7 +61,7 @@ def main() -> None:
         prov = gt.get("provenance", {})
         planned = plan["scenes"].get(sid)
         kind = gt["container"]["kind"]
-        man[sid] = {"stratum": strata.get(sid) or "sparse", "kind": kind, "dish": kind, "scan_dir": str(d.resolve()),
+        man[sid] = {"stratum": strata.get(sid) or a.stratum, "kind": kind, "dish": kind, "scan_dir": str(d.resolve()),
                     "contacts": [[p["a"], p["b"]] for p in pairs if p["touch"]], "n_items": len(items),
                     "n_kinds": len({it["category"] for it in items}), "items": items,
                     "total_volume_ml": round(float(gt["total_volume_ml"]), 2),
