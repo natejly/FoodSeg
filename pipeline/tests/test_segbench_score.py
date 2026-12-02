@@ -148,3 +148,40 @@ def test_cli_end_to_end(tmp_path):
     (good / "s2.seg.npz").unlink()
     res = S.run_arm(good, ["s0", "s2"], S.load_manifest(tmp_path / "m.json"), str(scans), 6, 10)
     assert [r["outcome"] for r in res["items"] if r["scene"] == "s2"] == ["missed", "missed"]
+
+
+def test_frame_check(tmp_path):
+    from eval import segbench_frame_check as F
+    sd = make_scan(tmp_path, "s0")
+    gt = S.load_gt(sd)
+    p = pred_from(sd, oracle)
+    r = F.frame_stats(gt, p, np.where(p["label"] > 0, p["label"], 0))
+    assert r["gtfood2pred_med_mm"] < 3 and r["inst2gt_med_mm"] < 1 and abs(r["inst_median_residual_mm"][0]) < 1
+    q = {**p, "xyz": p["xyz"] + np.array([0.3, 0, 0], np.float32)}      # rigid 300 mm shift must show up
+    r2 = F.frame_stats(gt, q, p["label"])
+    assert r2["gtfood2pred_med_mm"] > 100 and r2["inst_median_residual_mm"][0] > 20
+
+
+def test_gt_visible(tmp_path):
+    sd = make_scan(tmp_path, "s0")
+    z = np.load(sd / "gt" / "points.npz")
+    W = np.eye(4); W[:3, 3] = [0.5, -0.2, 0.1]                           # world -> arkit
+    A = np.linalg.inv(W)
+    gj = json.loads((sd / "gt.json").read_text()); gj["world_to_arkit"] = W.tolist(); (sd / "gt.json").write_text(json.dumps(gj))
+    a = z["xyz"][z["label"] == 1][:2000].astype(float)                     # pretend the first 2000 points of item 1 are hidden (stored in world frame)
+    np.savez(sd / "gt" / "underside.npz", hidden_1=a @ A[:3, :3].T + A[:3, 3], contact_1=a[:10])
+    g = S.load_gt(sd, visible_only=True)
+    assert (g["label"] == 1).sum() == 4000 and (g["label"] == 2).sum() == 6000
+    assert len(S.load_gt(sd)["label"]) == len(z["label"])
+    assert len(S.load_gt(make_scan(tmp_path, "s1"), visible_only=True)["label"]) == len(z["label"])    # no underside file -> unchanged
+
+
+def test_best_iou_metric(tmp_path):
+    scans, good = tmp_path / "scans", tmp_path / "good"
+    good.mkdir()
+    sd = make_scan(scans, "s0")
+    S.save_seg(good / "s0", pred_from(sd, oracle))
+    (tmp_path / "scenes.txt").write_text("s0\n")
+    out = tmp_path / "out"
+    assert S.main(["--pred", str(good), "--scenes", str(tmp_path / "scenes.txt"), "--out", str(out), "--scan-root", str(scans), "--boot", "50"]) == 0
+    assert json.loads((out / "summary.json").read_text())["arm"]["groups"]["overall"]["best_iou"]["est"] > 0.8

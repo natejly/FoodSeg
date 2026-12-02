@@ -41,7 +41,7 @@ PER-ITEM OUTCOME (first rule that fires; thresholds are module constants)
 
 MANIFEST: {"scenes": {scene: {"stratum","kind","contacts":[[a,b],..],"scan_dir"}}} or a list of records with "scene" key.
 CLI: python -m eval.segbench_score --pred DIR --scenes LIST --manifest M.json --out OUT [--baseline DIR] [--scan-root DIR]
-     [--tol-mm 6] [--contact-mm 10] [--boot 2000] [--pred-subdir S] [--min-pred-pts 30]
+     [--tol-mm 6] [--contact-mm 10] [--boot 2000] [--pred-subdir S] [--min-pred-pts 30] [--gt-visible]
 """
 from __future__ import annotations
 
@@ -140,10 +140,39 @@ def load_pred(pred_dir, scene, subdir=None):
     return pred
 
 
-def load_gt(scan_dir) -> dict:
+def hidden_mask(sd: Path, xyz, lab) -> np.ndarray:
+    """True for GT item points that no frame of the scan sees (gt/underside.npz hidden_<id>, stored in the WORLD frame; points.npz is ARKit frame:
+    p_arkit = world_to_arkit @ p_world, verified bit-exact on the pilot scenes).  All-False when the files are missing."""
+    hid = np.zeros(len(lab), bool)
+    up, gj = sd / "gt" / "underside.npz", sd / "gt.json"
+    if not (up.exists() and gj.exists()):
+        return hid
+    w2a = json.loads(gj.read_text()).get("world_to_arkit")
+    if w2a is None:
+        return hid
+    W = np.asarray(w2a, float)
+    u = np.load(up)
+    for k in u.files:
+        if not k.startswith("hidden_"):
+            continue
+        i = int(k.split("_")[1])
+        idx = np.flatnonzero(lab == i)
+        if not len(idx) or not len(u[k]):
+            continue
+        h = (u[k].astype(float) @ W[:3, :3].T + W[:3, 3])
+        d, nn = cKDTree(xyz[idx].astype(float)).query(h)    # each hidden sample is one of the item's GT samples (distance ~0)
+        hid[idx[nn[d < 1e-4]]] = True
+    return hid
+
+
+def load_gt(scan_dir, visible_only=False) -> dict:
+    """visible_only: drop item GT points that no camera frame sees (undersides, hidden contact), so recall is not capped by unobservable surface."""
     sd = Path(scan_dir)
     z = np.load(sd / "gt" / "points.npz")
     xyz, lab = np.asarray(z["xyz"], np.float32), np.asarray(z["label"]).astype(np.int32)
+    if visible_only:
+        keep = ~hidden_mask(sd, xyz, lab)
+        xyz, lab = xyz[keep], lab[keep]
     items = []
     if (sd / "gt.json").exists():
         items = [dict(it) for it in json.loads((sd / "gt.json").read_text()).get("items", [])]
@@ -352,7 +381,7 @@ def parse_scenes(arg) -> list[str]:
     return [s.strip() for s in arg.split(",") if s.strip()]
 
 
-def run_arm(pred_dir, scenes, manifest, scan_root, tol_mm, contact_mm, subdir=None, min_pred_pts=MIN_PRED_PTS) -> dict:
+def run_arm(pred_dir, scenes, manifest, scan_root, tol_mm, contact_mm, subdir=None, min_pred_pts=MIN_PRED_PTS, gt_visible=False) -> dict:
     items, scs, pairs = [], [], []
     for s in scenes:
         mrec = manifest.get(s, {})
@@ -360,7 +389,7 @@ def run_arm(pred_dir, scenes, manifest, scan_root, tol_mm, contact_mm, subdir=No
         if sd is None or not (Path(sd) / "gt" / "points.npz").exists():
             print("WARN: no GT for %s, skipped" % s, file=sys.stderr)
             continue
-        gt = load_gt(sd)
+        gt = load_gt(sd, gt_visible)
         pred = load_pred(pred_dir, s, subdir) if pred_dir else None
         if pred is None:
             print("WARN: missing pred for %s -> all items missed" % s, file=sys.stderr)
@@ -537,11 +566,12 @@ def main(argv=None):
     ap.add_argument("--tol-mm", type=float, default=6.0)
     ap.add_argument("--contact-mm", type=float, default=10.0)
     ap.add_argument("--min-pred-pts", type=int, default=MIN_PRED_PTS)
+    ap.add_argument("--gt-visible", action="store_true", help="score against GT item points seen by at least one frame (drops undersides/hidden surface); default scores the full GT surface")
     ap.add_argument("--boot", type=int, default=2000)
     a = ap.parse_args(argv)
     scenes = parse_scenes(a.scenes)
     man = load_manifest(a.manifest)
-    kw = dict(scan_root=a.scan_root, tol_mm=a.tol_mm, contact_mm=a.contact_mm, subdir=a.pred_subdir, min_pred_pts=a.min_pred_pts)
+    kw = dict(scan_root=a.scan_root, tol_mm=a.tol_mm, contact_mm=a.contact_mm, subdir=a.pred_subdir, min_pred_pts=a.min_pred_pts, gt_visible=a.gt_visible)
     res = run_arm(a.pred, scenes, man, **kw)
     summ = summarize(res, a.boot)
     pair = base_summ = None
