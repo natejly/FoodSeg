@@ -15,6 +15,7 @@ module load miniconda >/dev/null 2>&1; source activate $P/envs/thesis
 export PYTHONPATH=$CODE:$CODE/pipeline OMP_NUM_THREADS=2
 cd $CODE/pipeline; mkdir -p $OUT
 al() {  # $1 = runs dir, $2 = tag
+  mkdir -p $OUT/aligned_$2
   python -m eval.segbench_anatomy --runs $1 --scenes $SCENES --manifest $MANIFEST --out $OUT/anat_$2 --align --write-aligned $OUT/aligned_$2 --no-evidence > $OUT/anat_$2.log 2>&1
 }
 al $BASEVAR base
