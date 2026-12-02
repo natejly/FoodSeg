@@ -7,7 +7,7 @@
 #SBATCH --output=/nfs/roberts/project/cpsc4900/cpsc4900_njl36/segbench/logs/%x-%A_%a.out
 # Segmentation stress benchmark generation = the mf3dplate v2 recipe (hard preset, MPM 2.0 s, 24 views, 128 spp, iphone_v2 noise,
 # --mesh-only, asset rejects) + the crowded layout for the planned strata.
-#   env: CODE (deployed dir), IDS ("902000 902001 ..." numeric scene ids; array index k -> k-th id), SEED, OUT, LAYOUT=crowded|sparse
+#   env: GAP="lo hi" (mm, crowded hull gap), CODE (deployed dir), IDS ("902000 902001 ..." numeric scene ids; array index k -> k-th id), SEED, OUT, LAYOUT=crowded|sparse
 #   submit: sbatch --partition=gpu_rtx6000 --gpus=1 --array=0-2%3 --export=ALL,CODE=...,IDS="902000 902001 902002",SEED=902,LAYOUT=crowded
 set -euo pipefail
 PROJ=/nfs/roberts/project/cpsc4900/cpsc4900_njl36
@@ -24,7 +24,7 @@ source activate $PROJ/envs/synth
 cd $CODE/pipeline
 nvidia-smi --query-gpu=name,memory.total --format=csv,noheader || true
 if [ "${LAYOUT:-crowded}" = crowded ]; then
-  LAY="--mesh-layout crowded --mesh-gap-mm 0.3 2.0 --mesh-plan $CODE/scripts/bouchet/segbench/plan.json"
+  LAY="--mesh-layout crowded --mesh-gap-mm ${GAP:-0.3 2.0} --mesh-plan $CODE/scripts/bouchet/segbench/plan.json"
 else
   LAY="--mesh-margin-mm 7 --mesh-items 2 4"
 fi
