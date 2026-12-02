@@ -30,11 +30,11 @@ from pathlib import Path
 import numpy as np
 
 try:
-    from . import qa_geom, qa_image
+    from . import qa_colour, qa_geom, qa_image
     from .qa_common import STATUS_ORDER, SceneData
 except ImportError as e:      # pragma: no cover - loud on purpose
     try:
-        from synth import qa_geom, qa_image                     # noqa: F811  (run as a script / other package root)
+        from synth import qa_colour, qa_geom, qa_image          # noqa: F811  (run as a script / other package root)
         from synth.qa_common import STATUS_ORDER, SceneData     # noqa: F811
     except ImportError:
         raise ImportError(f"synth.qa_gate needs the sibling modules synth.qa_geom and synth.qa_image "
@@ -44,7 +44,7 @@ __all__ = ["run_scene", "run_set", "merge_summaries", "load_assets", "THRESHOLDS
            "thresholds_markdown", "expand_scene_dirs", "main"]
 
 # The single documented threshold dict: every entry is commented with its rationale in qa_geom / qa_image.
-THRESHOLDS: dict = {**qa_geom.GEOM_THRESH, **qa_image.IMAGE_THRESH}
+THRESHOLDS: dict = {**qa_geom.GEOM_THRESH, **qa_image.IMAGE_THRESH, **qa_colour.COLOUR_THRESH}
 
 GATE_POLICY: dict = {
     "fail_statuses": ("fail",),     # the gate fails a scene iff some check is "fail"; warns are recorded only, because
@@ -90,7 +90,7 @@ def load_assets(path) -> dict | None:
 
 
 def _all_checks() -> list:
-    return list(qa_image.CHECKS) + list(qa_geom.CHECKS)
+    return list(qa_image.CHECKS) + list(qa_geom.CHECKS) + list(qa_colour.CHECKS)
 
 
 def _volume_summary(scene: SceneData) -> dict:
