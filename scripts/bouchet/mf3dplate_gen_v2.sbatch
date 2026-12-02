@@ -24,7 +24,7 @@ cd $CODE/pipeline
 nvidia-smi --query-gpu=name,memory.total --format=csv,noheader || true
 echo "code $(cat $CODE/COMMIT) start $START n $N seed $SEED out $OUT host $(hostname)"
 python -m synth.batch --assets $PROJ/mf3dplate/assets_mf3d.jsonl --root $OUT \
-  --n $N --start $START --seed $SEED --spp ${SPP:-128} --views 24 --preset hard --physics mpm --mpm-time 1.0 \
+  --n $N --start $START --seed $SEED --spp ${SPP:-128} --views 24 --preset hard --physics mpm --mpm-time ${MPMT:-2.0} \
   --collision-cache $SCR/mf3dplate/collision --online-dir $PROJ/data/datasets/online \
   --noise-profile ${NOISE:-iphone_v2} --mesh-only --mesh-dish alternate --mesh-items ${ITEMS:-2 4} --mesh-scale 0.95 1.05 --asset-rejects $PROJ/mf3dplate/asset_rejects.json \
   --blender $PROJ/blender/blender-4.2.1-linux-x64 ${EXTRA:-}
