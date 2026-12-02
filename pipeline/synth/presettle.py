@@ -4,6 +4,7 @@ from __future__ import annotations
 import numpy as np
 
 from .geometry import mesh_volume
+from .mesh_place import PEN_MM, penetration_mm
 from .mpm import load_local
 
 LOW_W = 160            # width of the visibility z-buffer (px)
@@ -35,20 +36,23 @@ def _samples(V: np.ndarray, F: np.ndarray, rng, spacing: float) -> np.ndarray:
     return a[tri] + u[:, None] * (b - a)[tri] + v[:, None] * (c - a)[tri]
 
 
-def settled_problems(spec: dict, scene_dir) -> list[str]:
+def settled_problems(spec: dict, scene_dir, check_penetration: bool = False) -> list[str]:
     """Flags (manifest names) that the settled spec already shows: off_container, volume_mismatch,
-    barely_visible (estimated from a low-res depth test over the camera poses)."""
+    barely_visible (estimated from a low-res depth test over the camera poses), and with
+    check_penetration (--mesh-only) interpenetrating (items of the scene deeper than PEN_MM in each other)."""
     from .manifest import VOLUME_TOL
     cj = spec["container"]
     reach = cj["R"] + cj.get("rim_w", 0.0)
     rng = np.random.default_rng(0)
     bad: set[str] = set()
     pts, lab = [], []
+    world = {}
     for it in spec["items"]:
         m = item_world_mesh(it, scene_dir)
         if m is None:
             continue
         V, F = m
+        world[int(it["id"])] = (V, F)
         c = 0.5 * (V.min(0) + V.max(0))
         if np.hypot(c[0], c[1]) > reach:
             bad.add("off_container")
@@ -57,6 +61,11 @@ def settled_problems(spec: dict, scene_dir) -> list[str]:
             bad.add("volume_mismatch")
         p = _samples(V, F, rng, SAMPLE_MM * 1e-3)
         pts.append(p), lab.append(np.full(len(p), int(it["id"])))
+    if check_penetration and len(world) > 1:
+        depth, pair = penetration_mm(world)
+        settled_problems.last_penetration = (depth, pair)
+        if depth > PEN_MM:
+            bad.add("interpenetrating")
     if not pts:
         return sorted(bad)
     P, L = np.concatenate(pts), np.concatenate(lab)

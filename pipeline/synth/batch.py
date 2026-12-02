@@ -30,6 +30,7 @@ import numpy as np
 from .assets import load_index
 from .collision import ensure as ensure_collision
 from .fetch_assets import HDRIS, SURFACES
+from .mesh_place import REST_META_KEYS
 from .finalize import finalize
 from .spec import sample_scene
 from .spec_hard import sample_scene_hard
@@ -84,8 +85,12 @@ def main() -> None:
                          "heaps, toppings, greens, piles, meal templates); see spec_hard.enable_mesh_only")
     ap.add_argument("--mesh-dish", choices=["plate", "bowl", "alternate"], default="alternate",
                     help="--mesh-only: dish kind (alternate: plate for an even scene index, bowl for an odd one)")
-    ap.add_argument("--mesh-items", type=int, nargs=2, default=(2, 4), metavar=("LO", "HI"), help="--mesh-only: items per scene")
-    ap.add_argument("--mesh-scale", type=float, nargs=2, default=(0.9, 1.15), metavar=("LO", "HI"), help="--mesh-only: serving scale range")
+    ap.add_argument("--mesh-items", type=int, nargs=2, default=(2, 4), metavar=("LO", "HI"), help="--mesh-only: kinds of food per scene (small scans come as 2-5 copies)")
+    ap.add_argument("--mesh-scale", type=float, nargs=2, default=(0.95, 1.05), metavar=("LO", "HI"),
+                    help="--mesh-only: serving scale range (default: real size +-5 %%)")
+    ap.add_argument("--mesh-margin-mm", type=float, default=7.0, help="--mesh-only: clearance kept between footprints")
+    ap.add_argument("--asset-rejects", default=None, metavar="PATH",
+                    help='--mesh-only: json {"rejects": [{"id": "...", "reason": "..."}]}; those assets (index id, or name) are never served')
     ap.add_argument("--render-timeout", type=float, default=1800.0, help="seconds per Blender subprocess")
     args = ap.parse_args()
     if args.v5_foods:
@@ -96,7 +101,9 @@ def main() -> None:
         if args.preset != "hard":
             ap.error("--mesh-only needs --preset hard")
         from . import spec_hard
-        spec_hard.enable_mesh_only(args.mesh_dish, tuple(args.mesh_items), tuple(args.mesh_scale))
+        from .mesh_place import load_rejects
+        spec_hard.enable_mesh_only(args.mesh_dish, tuple(args.mesh_items), tuple(args.mesh_scale),
+                                   rejects=load_rejects(args.asset_rejects), margin_m=args.mesh_margin_mm * 1e-3)
 
     root = Path(args.root)
     assets = load_index(args.assets)
@@ -148,6 +155,9 @@ def main() -> None:
                 if not bad or attempt + 1 >= args.max_attempts:
                     break
                 print(f"{sid}: attempt {attempt + 1} fails QC ({', '.join(bad)}); resampling", flush=True)
+                if args.mesh_only:              # bounded, logged re-placement of --mesh-only scenes
+                    with open(root / "mesh_only_retries.jsonl", "a") as f_:
+                        f_.write(json.dumps({"scene": sid, "attempt": attempt + 1, "max_attempts": args.max_attempts, "problems": bad}) + "\n")
                 shutil.rmtree(odir, ignore_errors=True)
                 shutil.rmtree(rdir, ignore_errors=True)
                 shutil.rmtree(sdir, ignore_errors=True)
@@ -264,7 +274,9 @@ def run_scene(i, sid, args, assets, cache, hdris, surfaces, n5k, bproc, sdir, rd
         return {}
     if args.preset == "hard" and physics == "mpm" and attempt + 1 < args.max_attempts:
         from .presettle import settled_problems          # off the dish / volume mismatch / unseen item, pre-render
-        bad = settled_problems(spec, sdir)
+        bad = settled_problems(spec, sdir, check_penetration=bool(args.mesh_only))
+        if args.mesh_only and not ((spec.get("physics") or {}).get("rest") or {}).get("settle_at_rest", True):
+            bad = sorted(set(bad) | {"not_at_rest"})
         if bad:
             raise Resample(bad)
     shutil.rmtree(rdir, ignore_errors=True)    # never finalize a previous attempt's frames
@@ -291,9 +303,18 @@ def run_scene(i, sid, args, assets, cache, hdris, surfaces, n5k, bproc, sdir, rd
     if args.v5_foods:
         prov["foods"] = "v5"
     if args.mesh_only:
-        prov["mesh_only"] = {"dish": args.mesh_dish, "items": list(args.mesh_items), "scale": list(args.mesh_scale)}
+        prov["mesh_only"] = {"dish": args.mesh_dish, "items": list(args.mesh_items), "scale": list(args.mesh_scale),
+                             "margin_mm": args.mesh_margin_mm, "asset_rejects": args.asset_rejects, "attempt": attempt}
+        rest = (spec.get("physics") or {}).get("rest")
+        if rest:                          # read by qa_geom C4 (keys contain "settle"): gt.provenance and meta.json
+            prov.update({k: rest[k] for k in REST_META_KEYS if k in rest})
     gt = finalize(sdir, rdir, odir, seed=args.seed, keep_hr=args.keep_hr, provenance=prov, noise_profile=args.noise_profile)
     gt["_wall_s"] = time.time() - t0
+    if args.mesh_only and (odir / "meta.json").exists() and (spec.get("physics") or {}).get("rest"):
+        meta = json.loads((odir / "meta.json").read_text())
+        meta.update({k: v for k, v in prov.items() if k.startswith("settle_")})
+        meta["settle_per_body"] = spec["physics"]["rest"].get("per_body")
+        (odir / "meta.json").write_text(json.dumps(meta, indent=2))
     return gt
 
 

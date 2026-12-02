@@ -30,6 +30,7 @@ import taichi as ti
 from .collision import to_blender
 from .geometry import mesh_volume, topping_mesh
 from .looks import ITEM_PHYSICS
+from .mesh_place import REST_WINDOW_S, rest_report, separate_bodies
 from .surface_detail import displace
 
 MODELS = {"elastic": 0, "sand": 1, "plastic": 2, "fluid": 3, "rigid": 4}
@@ -379,7 +380,9 @@ class Solver:
 
     def run(self, X: np.ndarray, mat: np.ndarray, body: np.ndarray, params: list[dict], H: np.ndarray,
             origin: np.ndarray, dims: tuple[int, int, int], dx: float, pvol: float, sim_time: float,
-            log=print) -> np.ndarray:
+            log=print, rest_window: float = REST_WINDOW_S) -> np.ndarray:
+        """Returns the final particle positions; self.rest_samples = (t, centroid, velocity, angular velocity) of the
+        rigid bodies sampled over the last `rest_window` seconds (None without bodies), for mesh_place.rest_report."""
         n, nb = len(X), int(body.max()) + 1
         assert n <= self.max_particles and nb <= MAX_BODIES and len(params) <= MAX_MATERIALS and all(d <= m for d, m in zip(dims, self.max_grid))
         prm = np.zeros((64, 8), np.float32)
@@ -422,6 +425,10 @@ class Solver:
         self.reset(n)
         o = ti.Vector(origin.astype(np.float32).tolist())
         t0, vmax = time.time(), 0.0
+        self.rest_samples = None
+        win0 = steps - int(np.ceil(min(rest_window, sim_time) / dt))
+        every = max(1, int(np.ceil(rest_window / dt / 40)))             # ~40 samples in the window
+        rs: list = []
         for s in range(steps):
             frac = s / steps
             # light air damping while things fall, then settle (kills jiggle without freezing flow early)
@@ -435,8 +442,12 @@ class Solver:
                 self.body_momenta(n, nb)
                 vmax = max(vmax, self.rigidify(n, nb, dt))
                 self.lift_bodies(n, nb, dx, o)
+                if (s >= win0 and (s - win0) % every == 0) or s == steps - 1:
+                    rs.append((s * dt, self.bx.to_numpy()[:nb].copy(), self.bv.to_numpy()[:nb].copy(), self.bw.to_numpy()[:nb].copy()))
             if s % 2000 == 0 or s == steps - 1:
                 log(f"[mpm] step {s}/{steps} t={s * dt:.3f}s vmax={vmax:.3f} m/s ({time.time() - t0:.0f}s)")
+        if rs:
+            self.rest_samples = tuple(np.array(c) for c in zip(*rs))
         return self.x.to_numpy()[:n].astype(np.float64)
 
 
@@ -541,16 +552,24 @@ def relayout(X: np.ndarray, owner: np.ndarray, heap: dict, h: float) -> np.ndarr
 
 
 def compact_drops(X: np.ndarray, body: np.ndarray, floor_z: float, static: np.ndarray, cell: float,
-                  gap: float = 0.01) -> tuple[np.ndarray, np.ndarray]:
+                  gap: float = 0.01, dish_nodes=None) -> tuple[np.ndarray, np.ndarray]:
     """Dropped bodies start high and staggered; most of that is empty air (and a huge grid). Lower each
     body, lowest first, until it is `gap` above the highest thing in each of its columns (the dish rim
-    height, the soft food, the bodies already lowered). Returns new positions and per-body shifts."""
+    height, the soft food, the bodies already lowered). Returns new positions and per-body shifts.
+    dish_nodes(lo_xy, cell, nx, ny) -> (nx, ny) heights of the dish at the lattice nodes lo + (i, j) cell (--mesh-only):
+    the floor under each column is then the dish surface there, not its rim height, so a scan starts `gap` above
+    the dish instead of falling from the rim."""
     nb = int(body.max()) + 1
     lo = X[:, :2].min(0)
     ij = np.floor((X[:, :2] - lo) / cell).astype(np.int64)
     ny = ij[:, 1].max() + 1
     key = ij[:, 0] * ny + ij[:, 1]
     hm = np.full(int(key.max()) + 1, floor_z)
+    if dish_nodes is not None:
+        nx_ = int(ij[:, 0].max()) + 1
+        Dn = np.asarray(dish_nodes(lo, cell, nx_ + 1, ny + 1), float)
+        D = np.maximum.reduce([Dn[:-1, :-1], Dn[1:, :-1], Dn[:-1, 1:], Dn[1:, 1:]]).ravel()    # highest corner of each cell
+        hm = np.maximum(D, 0.0)[:int(key.max()) + 1]
     if static.any():
         np.maximum.at(hm, key[static], X[static, 2])
     X = X.copy()
@@ -622,6 +641,7 @@ def settle(spec: dict, scene_dir: Path, sim_time: float = 1.0, dx: float = 0.002
     soft_mesh = {it["id"]: np.load(scene_dir / it["mesh"]) for it in soft}
     soft_mesh = {k: (z["V"].astype(np.float64), z["F"].astype(np.int64)) for k, z in soft_mesh.items()}
 
+    loc0 = {it["id"]: list(it["init_location"]) for it in drop}     # spawn centres as the spec has them
     while True:                                          # coarsen the lattice until particles and grid fit
         hp = dx / 2                                      # particle spacing: 8 per cell
         X, mat, owner, body, params = [], [], [], [], []
@@ -651,15 +671,27 @@ def settle(spec: dict, scene_dir: Path, sim_time: float = 1.0, dx: float = 0.002
             n_full = len(P)
             Q = shell_points(P, hp) if n_full > 64 else P    # skin only; mass kept by scaling density
             R0 = euler_xyz(it["init_euler"])
-            L0 = np.asarray(it["init_location"], float)
+            L0 = np.asarray(loc0[it["id"]], float)
             frames[it["id"]] = (s, c, R0)
             params.append({**ITEM_PHYSICS, "rho": ITEM_PHYSICS["rho"] * n_full / len(Q)})
             X.append((Q - c) @ R0.T + L0), mat.append(np.full(len(Q), len(params) - 1))
             owner.append(np.full(len(Q), it["id"])), body.append(np.full(len(Q), len(frames) - 1))
         X, mat, owner, body = np.concatenate(X), np.concatenate(mat), np.concatenate(owner), np.concatenate(body)
         dz_body = np.zeros(len(drop))
+        mo = spec.get("mesh_only")
+        if len(drop) and mo:   # --mesh-only: overlapping spawns are pushed apart first (nothing else ever separates rigid bodies)
+            X, sh = separate_bodies(X, body, gap=max(mo.get("margin_m", 0.007) * 0.5, 2 * dx))
+            if np.abs(sh).max() > 0:
+                log(f"[mpm] spawn overlap resolved: shifts (mm) {np.round(np.linalg.norm(sh, axis=1) * 1e3, 1).tolist()}")
+            mo["spawn_shift_mm"] = (np.linalg.norm(sh, axis=1) * 1e3).round(2).tolist()
+            for b_, it_ in enumerate(drop):                # the items' spawn centres moved with their particles
+                it_["init_location"] = [float(v) for v in np.asarray(loc0[it_["id"]], float) + [sh[b_, 0], sh[b_, 1], 0.0]]
         if len(drop):          # skip the empty fall: lower each drop (lowest first) to 1 cm above what is under it
-            X, dz_body = compact_drops(X, body, float(cj.get("H") or 0.0), body < 0, 3 * dx)
+            if mo:             # --mesh-only: just above the dish surface under it (mo["gap_m"]), not the rim height
+                dn = lambda lo_, cell_, nx_, ny_: dish_heightfield(spec, scene_dir, lo_[0], lo_[1], cell_, nx_, ny_)
+                X, dz_body = compact_drops(X, body, 0.0, body < 0, 3 * dx, gap=float(mo.get("gap_m", 0.003)), dish_nodes=dn)
+            else:
+                X, dz_body = compact_drops(X, body, float(cj.get("H") or 0.0), body < 0, 3 * dx)
         if spec.get("heap") and spec["heap"]["layout"] != "wedges":
             owner = relayout(X, owner, spec["heap"], hp)
             mat_of = {it["id"]: k for k, it in enumerate(soft)}
@@ -736,6 +768,14 @@ def settle(spec: dict, scene_dir: Path, sim_time: float = 1.0, dx: float = 0.002
         it.update(matrix_world=M.tolist(), dynamic=False, mpm=True, mpm_fit_rms_m=rms)
     spec["physics"] = {"engine": "mpm", "dx_m": dx, "sim_time_s": sim_time, "particles": int(len(X)),
                        "wall_s": time.time() - t0}
+    if drop and S.rest_samples is not None:          # rest check of the rigid bodies over the last REST_WINDOW_S
+        tt, pp, vv, ww = S.rest_samples
+        rest = rest_report(tt, pp, vv, None, ww)
+        for b, it in enumerate(drop):
+            it["rest"] = rest["per_body"][b]
+        spec["physics"]["rest"] = rest
+        log(f"[mpm] rest check: at_rest={rest['settle_at_rest']} max speed {rest['settle_max_speed_mps'] * 1e3:.1f} mm/s, "
+            f"drift {rest['settle_max_drift_mm']:.2f} mm, rot {rest['settle_max_rot_deg']:.2f} deg")
     log(f"[mpm] settled in {time.time() - t0:.0f}s")
     return spec
 
