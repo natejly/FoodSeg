@@ -769,6 +769,28 @@ CROWD_N = 20                # pieces (scans + piles + foods) on a plate with a 0
 CUBE_PRIMS = {"squash", "cheese cube", "roasted potato"}
 
 
+# --- mesh-only mode (batch --mesh-only): scenes made only of scanned mesh assets, 2-4 pieces on a forced
+# dish kind. None = the normal hard preset (nothing below is reached: v5-v8 reproduce bit for bit).
+MESH_ONLY: dict | None = None
+
+
+def enable_mesh_only(dish: str = "alternate", n_items: tuple[int, int] = (2, 4), scale: tuple[float, float] = (0.9, 1.15),
+                     max_extent_m: dict | None = None) -> None:
+    """dish: 'plate' | 'bowl' | 'alternate' (plate for an even scene index, bowl for an odd one)."""
+    global MESH_ONLY
+    MESH_ONLY = {"dish": dish, "n_items": tuple(n_items), "scale": tuple(scale),
+                 "max_extent_m": max_extent_m or {"plate": 0.20, "bowl": 0.09}}
+
+
+def mesh_only_meal(scene_id: str) -> dict:
+    """The meal record of a mesh-only scene: nothing procedural is asked for (no heap, toppings, greens, piles)."""
+    dish = MESH_ONLY["dish"]
+    if dish == "alternate":
+        dish = "plate" if int(scene_id.lstrip("s")) % 2 == 0 else "bowl"
+    return {"source": "mesh_only", "name": "mesh only", "cuisine": None, "dish": dish, "heap": [],
+            "toppings": [], "greens": None, "pile": None, "scans": [], "layout": None}
+
+
 def sample_scene_hard(rng: np.random.Generator, assets: list[dict], out: Path, scene_id: str,
                       n_views: int = 24, res_scale: float = 1.0, max_items: int = 14,
                       hdris: list[str] | None = None, surfaces: list[dict] | None = None,
@@ -790,7 +812,7 @@ def _sample_scene_hard(rng: np.random.Generator, assets: list[dict], out: Path, 
                        n5k: dict | None = None, bowl_frac: float = 0.3, max_repeat: int = 2) -> dict:
     out.mkdir(parents=True, exist_ok=True)
     # what is served (synth.meals): a cuisine template, a real Nutrition5k dish, or random
-    meal = sample_meal(rng, n5k)
+    meal = sample_meal(rng, n5k) if MESH_ONLY is None else mesh_only_meal(scene_id)
     style = "cafeteria" if rng.random() < 0.25 else "home"       # Nutrition5k-like: white plate on a tan board under ceiling light
     want = meal["dish"]
     if want == "any":
@@ -812,7 +834,7 @@ def _sample_scene_hard(rng: np.random.Generator, assets: list[dict], out: Path, 
               and not any(g_ in a["id"].lower() for g_ in GARISH_DISHES)]
     # a meal with a heap needs the procedural dish (heaps follow its analytic surface)
     p_real = 0.2 if meal["source"] == "random" else (0.0 if meal["heap"] else 0.5)
-    if style == "cafeteria":
+    if style == "cafeteria" or MESH_ONLY is not None:
         p_real = 0.0
     real_dish = dishes[rng.integers(len(dishes))] if dishes and rng.random() < p_real else None
     if real_dish:
@@ -966,6 +988,16 @@ def _sample_scene_hard(rng: np.random.Generator, assets: list[dict], out: Path, 
             src = real if real and rng.random() < 0.8 else ([a_ for a_ in pool if a_["procedural"]] or pool)
             a_ = src[rng.integers(len(src))]
             add_group(a_["category"], 1 if max(a_["extent_m"]) > 0.06 else None, [a_])
+    elif meal["source"] == "mesh_only":            # 2-4 distinct scanned items, one copy each, a modest serving scale
+        cap_ = MESH_ONLY["max_extent_m"][c.kind]
+        mcat: dict[str, list[dict]] = {}
+        for a_ in real:
+            if max(a_["extent_m"]) <= cap_:
+                mcat.setdefault(a_["category"], []).append(a_)
+        n_want = int(rng.integers(MESH_ONLY["n_items"][0], MESH_ONLY["n_items"][1] + 1))
+        for k_ in rng.permutation(sorted(mcat))[:n_want]:
+            a_ = mcat[k_][rng.integers(len(mcat[k_]))]
+            add_group(str(k_), 1, [a_], scale=float(rng.uniform(*MESH_ONLY["scale"])))
     else:
         if meal["pile"]:
             add_group(meal["pile"])
@@ -1365,7 +1397,7 @@ def _sample_scene_hard(rng: np.random.Generator, assets: list[dict], out: Path, 
         place_group(g)
     # minimum fill: a sparse dish gets another scan / pile from the meal (templates: its own slots, else a side)
     topups = 0
-    while fill_frac() < MIN_FILL and topups < 3 and meal["source"] != "random" and real_dish is None:
+    while fill_frac() < MIN_FILL and topups < 3 and meal["source"] not in ("random", "mesh_only") and real_dish is None:
         topups += 1
         pool_ = [k_ for k_ in list(meal["scans"]) + ([meal["pile"]] if meal["pile"] else []) + SIDES
                  if resolve_cat(k_)]

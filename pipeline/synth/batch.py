@@ -79,11 +79,24 @@ def main() -> None:
                     help="LiDAR noise model (synth.lidar): legacy = the original 2 mm-white model (reproduces old sets); iphone_v1 = fitted on real iPad scans; iphone_v2 = v1 with edge bleed, confidence-0 share and per-frame tilt closer to real")
     ap.add_argument("--v5-foods", action="store_true",
                     help="draw procedural foods / toppings / greens / meal templates only from synth.foods_v5 (never used in the 820 training scenes); no Nutrition5k dishes")
+    ap.add_argument("--mesh-only", action="store_true",
+                    help="hard preset: scenes of scanned mesh assets only (2-4 distinct items, one copy each; no procedural foods, "
+                         "heaps, toppings, greens, piles, meal templates); see spec_hard.enable_mesh_only")
+    ap.add_argument("--mesh-dish", choices=["plate", "bowl", "alternate"], default="alternate",
+                    help="--mesh-only: dish kind (alternate: plate for an even scene index, bowl for an odd one)")
+    ap.add_argument("--mesh-items", type=int, nargs=2, default=(2, 4), metavar=("LO", "HI"), help="--mesh-only: items per scene")
+    ap.add_argument("--mesh-scale", type=float, nargs=2, default=(0.9, 1.15), metavar=("LO", "HI"), help="--mesh-only: serving scale range")
     ap.add_argument("--render-timeout", type=float, default=1800.0, help="seconds per Blender subprocess")
     args = ap.parse_args()
     if args.v5_foods:
         from . import foods_v5
         foods_v5.enable()
+
+    if args.mesh_only:
+        if args.preset != "hard":
+            ap.error("--mesh-only needs --preset hard")
+        from . import spec_hard
+        spec_hard.enable_mesh_only(args.mesh_dish, tuple(args.mesh_items), tuple(args.mesh_scale))
 
     root = Path(args.root)
     assets = load_index(args.assets)
@@ -277,6 +290,8 @@ def run_scene(i, sid, args, assets, cache, hdris, surfaces, n5k, bproc, sdir, rd
         prov["noise_profile"] = args.noise_profile
     if args.v5_foods:
         prov["foods"] = "v5"
+    if args.mesh_only:
+        prov["mesh_only"] = {"dish": args.mesh_dish, "items": list(args.mesh_items), "scale": list(args.mesh_scale)}
     gt = finalize(sdir, rdir, odir, seed=args.seed, keep_hr=args.keep_hr, provenance=prov, noise_profile=args.noise_profile)
     gt["_wall_s"] = time.time() - t0
     return gt
