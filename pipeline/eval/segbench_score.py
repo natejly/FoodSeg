@@ -381,7 +381,64 @@ def parse_scenes(arg) -> list[str]:
     return [s.strip() for s in arg.split(",") if s.strip()]
 
 
-def run_arm(pred_dir, scenes, manifest, scan_root, tol_mm, contact_mm, subdir=None, min_pred_pts=MIN_PRED_PTS, gt_visible=False) -> dict:
+def _kabsch(A, B, w):
+    """Weighted rigid R, t with B ~ A @ R.T + t."""
+    ma, mb = (A * w[:, None]).sum(0) / w.sum(), (B * w[:, None]).sum(0) / w.sum()
+    U, _, Vt = np.linalg.svd(((A - ma) * w[:, None]).T @ (B - mb))
+    R = Vt.T @ np.diag([1, 1, np.sign(np.linalg.det(Vt.T @ U.T))]) @ U.T
+    return R, mb - R @ ma
+
+
+def estimate_alignment(gxyz, pxyz, mode="translation", glab=None, gates=(0.03, 0.02, 0.012, 0.008), iters=15, trim=0.8, per_class=3000, seed=0) -> dict:
+    """ONE transform per scene mapping the predicted/lifted cloud onto the whole GT cloud (all GT labels incl. container 254 / table 252).
+    Uses the cloud's xyz only: never predicted labels, never per-item fits.  The GT side is subsampled with equal total weight per GT class
+    (item / container / table; `glab`, evaluation-side only) so the big table plane cannot dominate the lateral components.  Trimmed ICP (closest
+    `trim` fraction inside the gate, gate 30 -> 8 mm).  mode 'translation' | 'rigid'.
+    -> {'R','t','res_med_mm','n_inl','shift_mm','rot_deg'};  x_aligned = x @ R.T + t."""
+    rng = np.random.default_rng(seed)
+    G = np.asarray(gxyz, np.float64)
+    glab = np.zeros(len(G), np.int64) if glab is None else np.asarray(glab)
+    sel = np.concatenate([rng.choice(np.flatnonzero(glab == c), min(int((glab == c).sum()), per_class), replace=False) for c in np.unique(glab)])
+    Gs, cl = G[sel], glab[sel]
+    w = np.zeros(len(sel))
+    for c in np.unique(cl):
+        w[cl == c] = 1.0 / (cl == c).sum()
+    P = np.asarray(pxyz, np.float64)
+    tree = cKDTree(P)
+    R, t = np.eye(3), np.zeros(3)                      # GT -> cloud:  g @ R.T + t
+    for gate in gates:
+        for _ in range(iters):
+            Q = Gs @ R.T + t
+            d, nn = tree.query(Q, distance_upper_bound=gate)
+            m = np.isfinite(d)
+            if m.sum() < 200:
+                break
+            m &= d <= np.quantile(d[m], trim)
+            if mode == "translation":
+                step = (w[m, None] * (P[nn[m]] - Q[m])).sum(0) / w[m].sum()
+                t = t + step
+                if np.linalg.norm(step) < 1e-5:
+                    break
+            else:
+                R2, t2 = _kabsch(Q[m], P[nn[m]], w[m])
+                R, t = R2 @ R, R2 @ t + t2
+    d, _ = tree.query(Gs @ R.T + t, distance_upper_bound=0.03)
+    ok = np.isfinite(d)
+    Ri = R.T                                           # cloud -> GT:  x @ Ri.T + ti
+    ti = -R.T @ t
+    rot = float(np.degrees(np.arccos(np.clip((np.trace(R) - 1) / 2, -1, 1))))
+    return {"R": Ri, "t": ti, "res_med_mm": float(np.median(d[ok]) * 1000) if ok.any() else NAN, "n_inl": int(ok.sum()),
+            "shift_mm": float(np.linalg.norm(ti) * 1000), "rot_deg": rot}
+
+
+def apply_alignment(pred: dict, al: dict) -> dict:
+    return {**pred, "xyz": (np.asarray(pred["xyz"], np.float64) @ al["R"].T + al["t"]).astype(np.float32)}
+
+
+def run_arm(pred_dir, scenes, manifest, scan_root, tol_mm, contact_mm, subdir=None, min_pred_pts=MIN_PRED_PTS, gt_visible=False,
+            align="none", align_ref=None) -> dict:
+    """align: 'none' | 'translation' | 'rigid' (see estimate_alignment).  align_ref: dir of reference preds (e.g. the baseline lift runs) whose
+    whole cloud defines the transform for every method, so it cannot depend on the method's labelling; default = the method's own cloud."""
     items, scs, pairs = [], [], []
     for s in scenes:
         mrec = manifest.get(s, {})
@@ -393,10 +450,21 @@ def run_arm(pred_dir, scenes, manifest, scan_root, tol_mm, contact_mm, subdir=No
         pred = load_pred(pred_dir, s, subdir) if pred_dir else None
         if pred is None:
             print("WARN: missing pred for %s -> all items missed" % s, file=sys.stderr)
+        ainfo = {"align": align}
+        if align != "none" and pred is not None and len(pred["xyz"]):
+            ref = load_pred(align_ref, s, subdir) if align_ref else pred
+            if ref is None or not len(ref["xyz"]):
+                print("WARN: no align reference for %s, left unaligned" % s, file=sys.stderr)
+            else:
+                gfull = load_gt(sd, False)
+                al = estimate_alignment(gfull["xyz"], ref["xyz"], align, glab=gfull["label"])
+                pred = apply_alignment(pred, al)
+                ainfo.update(align_shift_mm=al["shift_mm"], align_rot_deg=al["rot_deg"], align_res_med_mm=al["res_med_mm"], align_n_inl=al["n_inl"],
+                             align_t_m=json.dumps([float(x) for x in al["t"]]), align_R=json.dumps(np.asarray(al["R"]).round(6).tolist()))
         r = score_scene(gt, pred, tol_mm, contact_mm, mrec.get("contacts"), None, min_pred_pts)
         meta = {"scene": s, "stratum": mrec.get("stratum", "unknown"), "kind": mrec.get("kind", "unknown")}
         items += [{**meta, **x} for x in r["items"]]
-        scs.append({**meta, **r["scene"]})
+        scs.append({**meta, **ainfo, **r["scene"]})
         pairs += [{**meta, **x} for x in r["pairs"]]
     return {"items": items, "scenes": scs, "pairs": pairs}
 
@@ -567,11 +635,16 @@ def main(argv=None):
     ap.add_argument("--contact-mm", type=float, default=10.0)
     ap.add_argument("--min-pred-pts", type=int, default=MIN_PRED_PTS)
     ap.add_argument("--gt-visible", action="store_true", help="score against GT item points seen by at least one frame (drops undersides/hidden surface); default scores the full GT surface")
+    ap.add_argument("--align", choices=("none", "translation", "rigid"), default="none",
+                    help="estimate ONE GT<->lifted-cloud transform per scene (whole cloud vs whole GT, all labels, trimmed ICP, no predicted labels) and apply it to the "
+                         "prediction before scoring; default none = old behaviour.  Recorded per scene in scenes.csv (align_*).")
+    ap.add_argument("--align-ref", default=None, help="dir with reference preds (e.g. baseline C0 lift runs) whose cloud defines the transform for all methods (recommended)")
     ap.add_argument("--boot", type=int, default=2000)
     a = ap.parse_args(argv)
     scenes = parse_scenes(a.scenes)
     man = load_manifest(a.manifest)
-    kw = dict(scan_root=a.scan_root, tol_mm=a.tol_mm, contact_mm=a.contact_mm, subdir=a.pred_subdir, min_pred_pts=a.min_pred_pts, gt_visible=a.gt_visible)
+    kw = dict(scan_root=a.scan_root, tol_mm=a.tol_mm, contact_mm=a.contact_mm, subdir=a.pred_subdir, min_pred_pts=a.min_pred_pts, gt_visible=a.gt_visible,
+              align=a.align, align_ref=a.align_ref)
     res = run_arm(a.pred, scenes, man, **kw)
     summ = summarize(res, a.boot)
     pair = base_summ = None

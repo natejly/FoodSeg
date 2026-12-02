@@ -22,6 +22,30 @@ def test_fit_shift_recovers_translation():
     assert np.allclose(sh, (0.003, -0.002, 0.002), atol=5e-4)
 
 
+def _scene(shift, mode):
+    from eval import segbench_score as SB
+    gx, gl, _ = _toy(shift=(0, 0, 0))
+    lab = np.where(gl == 1, 1, 0).astype(np.int32)
+    gt = {"xyz": gx, "label": gl, "items": [{"id": 1, "name": "x"}]}
+    px = (gx + np.asarray(shift, np.float32)).astype(np.float32)
+    pred = {"xyz": px, "label": lab, "instances": {}}
+    al = None
+    if mode != "none":
+        al = SB.estimate_alignment(gx, px, mode, glab=gl)
+        pred = SB.apply_alignment(pred, al)
+    return SB.score_scene(gt, pred, 6.0, auto_contacts=False)["scene"]["miou"], al
+
+
+def test_align_makes_shifted_cloud_score_like_unshifted():
+    base, _ = _scene((0, 0, 0), "none")
+    shifted, _ = _scene((0.009, -0.006, 0.004), "none")
+    assert shifted < base - 0.2                      # the offset really hurts the unaligned score
+    for mode in ("translation", "rigid"):
+        fixed, al = _scene((0.009, -0.006, 0.004), mode)
+        assert abs(fixed - base) < 0.02, (mode, fixed, base)
+        assert al["res_med_mm"] < 1.0
+
+
 def test_decompose_sums_to_loss():
     gx, gl, px = _toy(shift=(0, 0, 0))
     raw = np.where(gl == 1, 0, 0).astype(np.int32)
