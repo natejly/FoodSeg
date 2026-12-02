@@ -365,6 +365,106 @@ def place_best(rng: np.random.Generator, pieces: list[dict], z_in, lim_r: float,
     return best[1], best[2]
 
 
+# ---- crowded placement (segmentation stress benchmark) ---------------------------------------------------
+
+CROWD_GAP_M = (0.0003, 0.002)          # crowded layout: hull-to-hull gap between neighbours (0 = touching; kept >= 0.3 mm so the hulls never intersect)
+
+
+def _fits(P, xy, s, a, h, z_in, lim_r, rim_h, z0):
+    """The dish rules of place_items for a footprint P: inside lim_r, slope / rim tolerances. Returns z_bottom or None."""
+    rho = np.linalg.norm(P, axis=1)
+    if rho.max() > lim_r:
+        return None
+    zb = float(np.asarray(z_in(rho), float).max())
+    if rim_h is None:
+        if zb - z0 > SLOPE_TOL_M:
+            return None
+    elif zb - z0 > BOWL_EDGE_TOL_M or float(np.asarray(z_in(np.array([np.linalg.norm(xy)])), float)[0]) - z0 > BOWL_SLOPE_TOL_M:
+        return None
+    if rim_h is not None and zb + h > rim_h + RIM_TOL_M:
+        return None
+    return zb
+
+
+def place_crowded(rng: np.random.Generator, pieces: list[dict], z_in, lim_r: float, rim_h: float | None = None,
+                  gap: tuple[float, float] = CROWD_GAP_M, tries: int = 60, cands: int = 3) -> tuple[list[dict], list[int]]:
+    """Like place_items, but a cluster grown outward from the dish centre: the largest piece sits near the centre,
+    every further piece is slid in from outside along a ray aimed at the cluster until its footprint is `gap` (drawn from
+    the range, metres) from the nearest placed one, so neighbours touch side by side. Of `cands` valid candidates the
+    one nearest the centre wins (compact cluster). Same return value as place_items."""
+    order = sorted(range(len(pieces)), key=lambda i: -poly_area(footprint_poly(pieces[i]["asset"])) * pieces[i]["scale"] ** 2)
+    placed: list[dict] = []
+    unplaced: list[int] = []
+    z0 = float(np.asarray(z_in(np.zeros(1)), float)[0])
+    for i in order:
+        a, s = pieces[i]["asset"], pieces[i]["scale"]
+        base = footprint_poly(a)
+        h = asset_dims(a, s)[2]
+        rad = float(np.linalg.norm(base, axis=1).max()) * s
+        good = []
+        for _ in range(tries):
+            yaw = float(rng.uniform(0, 2 * np.pi))
+            if not placed:
+                xy = rng.normal(0, 0.006, 2)
+                P = place_poly(base, xy, yaw, s)
+                zb = _fits(P, xy, s, a, h, z_in, lim_r, rim_h, z0)
+                if zb is not None:
+                    good = [(0.0, xy, yaw, zb, P)]
+                    break
+                continue
+            g = float(rng.uniform(gap[0], gap[1] - 2.5e-4))
+            cl_r = max(float(np.linalg.norm(q["poly"], axis=1).max()) for q in placed)
+            aim = rng.normal(0, 0.25 * cl_r, 2)
+            th = rng.uniform(0, 2 * np.pi)
+            u = np.array([np.cos(th), np.sin(th)])
+            far = cl_r + 2 * rad + 0.01                        # start clear of the cluster, aimed at its centre
+            f = lambda t: place_poly(base, aim + u * t, yaw, s)
+            dmin = lambda P: min(poly_distance(P, q["poly"]) for q in placed)
+            t = far                                            # t = distance of the piece centre from the aim point
+            d = dmin(f(t))
+            if d <= g:
+                continue
+            for _ in range(60):                                # sphere tracing: moving by (d - g) never reaches the gap early
+                if d - g < 2e-4:
+                    break
+                t -= (d - g) * 0.95
+                if t <= 0:
+                    break
+                d = dmin(f(t))
+            if t <= 0 or d > gap[1]:
+                continue
+            xy = aim + u * t
+            P = f(t)
+            if d < gap[0] * 0.5:
+                continue
+            zb = _fits(P, xy, s, a, h, z_in, lim_r, rim_h, z0)
+            if zb is None:
+                continue
+            good.append((float(np.linalg.norm(xy)), xy, yaw, zb, P))
+            if len(good) >= cands:
+                break
+        if not good:
+            unplaced.append(i)
+            continue
+        _, xy, yaw, zb, P = min(good, key=lambda c: c[0])
+        placed.append({"index": i, "xy": xy, "yaw": yaw, "z_bottom": zb, "z_start": zb + h + 0.002, "poly": P})
+    return placed, unplaced
+
+
+def place_best_crowded(rng: np.random.Generator, pieces: list[dict], z_in, lim_r: float, rim_h: float | None = None,
+                       gap: tuple[float, float] = CROWD_GAP_M, attempts: int = 6) -> tuple[list[dict], list[int]]:
+    """place_crowded repeated; the attempt placing most pieces (then the most area) wins, stops at the first that places all."""
+    best = None
+    for _ in range(attempts):
+        pl, un = place_crowded(rng, pieces, z_in, lim_r, rim_h, gap)
+        key = (len(pl), sum(poly_area(q["poly"]) for q in pl))
+        if best is None or key > best[0]:
+            best = (key, pl, un)
+        if not un:
+            break
+    return best[1], best[2]
+
+
 def serving_ok(kind: str, n_kinds: int, n_pieces: int) -> bool:
     """A mesh-only scene is a serving when it holds 2+ kinds of food; a bowl may hold one kind in 3+ copies
     (several small pieces). One scan alone (a 232 mL apple on a plate) is never a serving."""

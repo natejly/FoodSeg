@@ -680,7 +680,7 @@ def settle(spec: dict, scene_dir: Path, sim_time: float = 1.0, dx: float = 0.002
         dz_body = np.zeros(len(drop))
         mo = spec.get("mesh_only")
         if len(drop) and mo:   # --mesh-only: overlapping spawns are pushed apart first (nothing else ever separates rigid bodies)
-            X, sh = separate_bodies(X, body, gap=max(mo.get("margin_m", 0.007) * 0.5, 2 * dx))
+            X, sh = separate_bodies(X, body, gap=float(mo["spawn_gap_m"]) if "spawn_gap_m" in mo else max(mo.get("margin_m", 0.007) * 0.5, 2 * dx))
             if np.abs(sh).max() > 0:
                 log(f"[mpm] spawn overlap resolved: shifts (mm) {np.round(np.linalg.norm(sh, axis=1) * 1e3, 1).tolist()}")
             mo["spawn_shift_mm"] = (np.linalg.norm(sh, axis=1) * 1e3).round(2).tolist()

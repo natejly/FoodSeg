@@ -1,0 +1,2017 @@
+{
+ "seed": 902,
+ "start": 902000,
+ "budget_cm2": {
+  "plate": 120.0,
+  "bowl": 80.0
+ },
+ "scenes": {
+  "s902000": {
+   "stratum": "mixed",
+   "dish": "plate",
+   "items": [
+    {
+     "id": "metafood3d_Falafel_new_falafel_3",
+     "name": "falafel",
+     "category": "Falafel"
+    },
+    {
+     "id": "metafood3d_Chicken_Nugget_nugget_1",
+     "name": "chicken nugget",
+     "category": "Chicken_Nugget"
+    },
+    {
+     "id": "metafood3d_Avocado_avocado_3",
+     "name": "avocado",
+     "category": "Avocado"
+    },
+    {
+     "id": "metafood3d_Tomato_slice_new_tomato_slice_1",
+     "name": "tomato slice",
+     "category": "Tomato_slice"
+    },
+    {
+     "id": "metafood3d_Muffin_last_muffin_2",
+     "name": "muffin",
+     "category": "Muffin"
+    }
+   ],
+   "hull_area_cm2": 116.7,
+   "lab": {
+    "metafood3d_Falafel_new_falafel_3": [
+     13.8,
+     5.5,
+     6.6
+    ],
+    "metafood3d_Chicken_Nugget_nugget_1": [
+     46.5,
+     -2.6,
+     46.2
+    ],
+    "metafood3d_Avocado_avocado_3": [
+     32.5,
+     -4.7,
+     17.5
+    ],
+    "metafood3d_Tomato_slice_new_tomato_slice_1": [
+     35.4,
+     27.2,
+     37.5
+    ],
+    "metafood3d_Muffin_last_muffin_2": [
+     29.6,
+     1.5,
+     29.3
+    ]
+   },
+   "colour_spread_dE": 52.0
+  },
+  "s902001": {
+   "stratum": "mixed",
+   "dish": "bowl",
+   "items": [
+    {
+     "id": "metafood3d_Chicken_Nugget_nugget_2",
+     "name": "chicken nugget",
+     "category": "Chicken_Nugget"
+    },
+    {
+     "id": "metafood3d_Egg_new_egg_1",
+     "name": "egg",
+     "category": "Egg"
+    },
+    {
+     "id": "metafood3d_Tomato_slice_new_tomato_slice_1",
+     "name": "tomato slice",
+     "category": "Tomato_slice"
+    }
+   ],
+   "hull_area_cm2": 56.6,
+   "lab": {
+    "metafood3d_Chicken_Nugget_nugget_2": [
+     46.5,
+     -2.6,
+     46.2
+    ],
+    "metafood3d_Egg_new_egg_1": [
+     48.7,
+     -4.1,
+     16.8
+    ],
+    "metafood3d_Tomato_slice_new_tomato_slice_1": [
+     35.4,
+     27.2,
+     37.5
+    ]
+   },
+   "colour_spread_dE": 39.8
+  },
+  "s902002": {
+   "stratum": "mixed",
+   "dish": "plate",
+   "items": [
+    {
+     "id": "metafood3d_Gyoza_new_gyoza_4",
+     "name": "gyoza",
+     "category": "Gyoza"
+    },
+    {
+     "id": "metafood3d_Crab cake_new_crab_cake_3",
+     "name": "crab cake",
+     "category": "Crab cake"
+    },
+    {
+     "id": "metafood3d_Tofu_new_tofu_3",
+     "name": "tofu",
+     "category": "Tofu"
+    },
+    {
+     "id": "metafood3d_Broccoli_broccoli_3",
+     "name": "broccoli",
+     "category": "Broccoli"
+    },
+    {
+     "id": "metafood3d_Egg_new_egg_1",
+     "name": "egg",
+     "category": "Egg"
+    }
+   ],
+   "hull_area_cm2": 112.0,
+   "lab": {
+    "metafood3d_Gyoza_new_gyoza_4": [
+     30.5,
+     1.9,
+     28.5
+    ],
+    "metafood3d_Crab cake_new_crab_cake_3": [
+     27.3,
+     9.5,
+     28.7
+    ],
+    "metafood3d_Tofu_new_tofu_3": [
+     33.4,
+     3.4,
+     35.0
+    ],
+    "metafood3d_Broccoli_broccoli_3": [
+     41.5,
+     -10.1,
+     26.8
+    ],
+    "metafood3d_Egg_new_egg_1": [
+     48.7,
+     -4.1,
+     16.8
+    ]
+   },
+   "colour_spread_dE": 28.0
+  },
+  "s902003": {
+   "stratum": "mixed",
+   "dish": "bowl",
+   "items": [
+    {
+     "id": "metafood3d_Strawberry_strawberry_2",
+     "name": "strawberry",
+     "category": "Strawberry"
+    },
+    {
+     "id": "metafood3d_Gyoza_new_gyoza_3",
+     "name": "gyoza",
+     "category": "Gyoza"
+    },
+    {
+     "id": "metafood3d_Chicken_Nugget_nugget_1",
+     "name": "chicken nugget",
+     "category": "Chicken_Nugget"
+    },
+    {
+     "id": "metafood3d_Falafel_new_falafel_3",
+     "name": "falafel",
+     "category": "Falafel"
+    }
+   ],
+   "hull_area_cm2": 75.6,
+   "lab": {
+    "metafood3d_Strawberry_strawberry_2": [
+     18.5,
+     12.1,
+     14.4
+    ],
+    "metafood3d_Gyoza_new_gyoza_3": [
+     28.4,
+     3.5,
+     24.9
+    ],
+    "metafood3d_Chicken_Nugget_nugget_1": [
+     46.5,
+     -2.6,
+     46.2
+    ],
+    "metafood3d_Falafel_new_falafel_3": [
+     13.8,
+     5.5,
+     6.6
+    ]
+   },
+   "colour_spread_dE": 52.0
+  },
+  "s902004": {
+   "stratum": "mixed",
+   "dish": "plate",
+   "items": [
+    {
+     "id": "metafood3d_Cookies_cookies_3",
+     "name": "cookies",
+     "category": "Cookies"
+    },
+    {
+     "id": "metafood3d_Chicken_wings_wings_1",
+     "name": "chicken wings",
+     "category": "Chicken_wings"
+    },
+    {
+     "id": "metafood3d_Crab cake_new_crab_cake_3",
+     "name": "crab cake",
+     "category": "Crab cake"
+    }
+   ],
+   "hull_area_cm2": 112.1,
+   "lab": {
+    "metafood3d_Cookies_cookies_3": [
+     38.8,
+     1.3,
+     30.0
+    ],
+    "metafood3d_Chicken_wings_wings_1": [
+     34.6,
+     4.1,
+     20.8
+    ],
+    "metafood3d_Crab cake_new_crab_cake_3": [
+     27.3,
+     9.5,
+     28.7
+    ]
+   },
+   "colour_spread_dE": 14.2
+  },
+  "s902005": {
+   "stratum": "mixed",
+   "dish": "bowl",
+   "items": [
+    {
+     "id": "metafood3d_Gyoza_new_gyoza_4",
+     "name": "gyoza",
+     "category": "Gyoza"
+    },
+    {
+     "id": "metafood3d_Chicken_Nugget_nugget_2",
+     "name": "chicken nugget",
+     "category": "Chicken_Nugget"
+    },
+    {
+     "id": "metafood3d_Strawberry_strawberry_2",
+     "name": "strawberry",
+     "category": "Strawberry"
+    },
+    {
+     "id": "metafood3d_Muffin_last_muffin_2",
+     "name": "muffin",
+     "category": "Muffin"
+    }
+   ],
+   "hull_area_cm2": 74.6,
+   "lab": {
+    "metafood3d_Gyoza_new_gyoza_4": [
+     30.5,
+     1.9,
+     28.5
+    ],
+    "metafood3d_Chicken_Nugget_nugget_2": [
+     46.5,
+     -2.6,
+     46.2
+    ],
+    "metafood3d_Strawberry_strawberry_2": [
+     18.5,
+     12.1,
+     14.4
+    ],
+    "metafood3d_Muffin_last_muffin_2": [
+     29.6,
+     1.5,
+     29.3
+    ]
+   },
+   "colour_spread_dE": 44.8
+  },
+  "s902006": {
+   "stratum": "mixed",
+   "dish": "plate",
+   "items": [
+    {
+     "id": "metafood3d_Quickbread_quickbread_2",
+     "name": "quickbread",
+     "category": "Quickbread"
+    },
+    {
+     "id": "metafood3d_Sausages_new_sausage_1",
+     "name": "sausages",
+     "category": "Sausages"
+    },
+    {
+     "id": "metafood3d_Tofu_new_tofu_3",
+     "name": "tofu",
+     "category": "Tofu"
+    }
+   ],
+   "hull_area_cm2": 110.6,
+   "lab": {
+    "metafood3d_Quickbread_quickbread_2": [
+     34.2,
+     -1.5,
+     33.6
+    ],
+    "metafood3d_Sausages_new_sausage_1": [
+     17.5,
+     10.8,
+     10.5
+    ],
+    "metafood3d_Tofu_new_tofu_3": [
+     33.4,
+     3.4,
+     35.0
+    ]
+   },
+   "colour_spread_dE": 31.0
+  },
+  "s902007": {
+   "stratum": "mixed",
+   "dish": "bowl",
+   "items": [
+    {
+     "id": "metafood3d_Chicken_Nugget_nugget_1",
+     "name": "chicken nugget",
+     "category": "Chicken_Nugget"
+    },
+    {
+     "id": "metafood3d_Tomato_slice_new_tomato_slice_1",
+     "name": "tomato slice",
+     "category": "Tomato_slice"
+    },
+    {
+     "id": "metafood3d_Tofu_new_tofu_3",
+     "name": "tofu",
+     "category": "Tofu"
+    },
+    {
+     "id": "metafood3d_Muffin_last_muffin_2",
+     "name": "muffin",
+     "category": "Muffin"
+    }
+   ],
+   "hull_area_cm2": 76.5,
+   "lab": {
+    "metafood3d_Chicken_Nugget_nugget_1": [
+     46.5,
+     -2.6,
+     46.2
+    ],
+    "metafood3d_Tomato_slice_new_tomato_slice_1": [
+     35.4,
+     27.2,
+     37.5
+    ],
+    "metafood3d_Tofu_new_tofu_3": [
+     33.4,
+     3.4,
+     35.0
+    ],
+    "metafood3d_Muffin_last_muffin_2": [
+     29.6,
+     1.5,
+     29.3
+    ]
+   },
+   "colour_spread_dE": 33.0
+  },
+  "s902008": {
+   "stratum": "mixed",
+   "dish": "plate",
+   "items": [
+    {
+     "id": "metafood3d_Broccoli_broccoli_3",
+     "name": "broccoli",
+     "category": "Broccoli"
+    },
+    {
+     "id": "metafood3d_Tomato_new_tomato_1",
+     "name": "tomato",
+     "category": "Tomato"
+    },
+    {
+     "id": "metafood3d_Gyoza_new_gyoza_3",
+     "name": "gyoza",
+     "category": "Gyoza"
+    },
+    {
+     "id": "metafood3d_Chicken_Nugget_nugget_1",
+     "name": "chicken nugget",
+     "category": "Chicken_Nugget"
+    },
+    {
+     "id": "metafood3d_Tofu_new_tofu_3",
+     "name": "tofu",
+     "category": "Tofu"
+    }
+   ],
+   "hull_area_cm2": 116.9,
+   "lab": {
+    "metafood3d_Broccoli_broccoli_3": [
+     41.5,
+     -10.1,
+     26.8
+    ],
+    "metafood3d_Tomato_new_tomato_1": [
+     26.4,
+     25.6,
+     30.2
+    ],
+    "metafood3d_Gyoza_new_gyoza_3": [
+     28.4,
+     3.5,
+     24.9
+    ],
+    "metafood3d_Chicken_Nugget_nugget_1": [
+     46.5,
+     -2.6,
+     46.2
+    ],
+    "metafood3d_Tofu_new_tofu_3": [
+     33.4,
+     3.4,
+     35.0
+    ]
+   },
+   "colour_spread_dE": 38.9
+  },
+  "s902009": {
+   "stratum": "mixed",
+   "dish": "bowl",
+   "items": [
+    {
+     "id": "metafood3d_Strawberry_strawberry_2",
+     "name": "strawberry",
+     "category": "Strawberry"
+    },
+    {
+     "id": "metafood3d_Broccoli_broccoli_3",
+     "name": "broccoli",
+     "category": "Broccoli"
+    },
+    {
+     "id": "metafood3d_Chicken_Nugget_nugget_1",
+     "name": "chicken nugget",
+     "category": "Chicken_Nugget"
+    }
+   ],
+   "hull_area_cm2": 60.6,
+   "lab": {
+    "metafood3d_Strawberry_strawberry_2": [
+     18.5,
+     12.1,
+     14.4
+    ],
+    "metafood3d_Broccoli_broccoli_3": [
+     41.5,
+     -10.1,
+     26.8
+    ],
+    "metafood3d_Chicken_Nugget_nugget_1": [
+     46.5,
+     -2.6,
+     46.2
+    ]
+   },
+   "colour_spread_dE": 44.8
+  },
+  "s902010": {
+   "stratum": "mixed",
+   "dish": "plate",
+   "items": [
+    {
+     "id": "metafood3d_Chicken_tender_tender_2",
+     "name": "chicken tender",
+     "category": "Chicken_tender"
+    },
+    {
+     "id": "metafood3d_Chicken_Nugget_nugget_2",
+     "name": "chicken nugget",
+     "category": "Chicken_Nugget"
+    },
+    {
+     "id": "metafood3d_Gyoza_new_gyoza_3",
+     "name": "gyoza",
+     "category": "Gyoza"
+    },
+    {
+     "id": "metafood3d_Muffin_last_muffin_2",
+     "name": "muffin",
+     "category": "Muffin"
+    }
+   ],
+   "hull_area_cm2": 93.3,
+   "lab": {
+    "metafood3d_Chicken_tender_tender_2": [
+     30.6,
+     8.6,
+     23.5
+    ],
+    "metafood3d_Chicken_Nugget_nugget_2": [
+     46.5,
+     -2.6,
+     46.2
+    ],
+    "metafood3d_Gyoza_new_gyoza_3": [
+     28.4,
+     3.5,
+     24.9
+    ],
+    "metafood3d_Muffin_last_muffin_2": [
+     29.6,
+     1.5,
+     29.3
+    ]
+   },
+   "colour_spread_dE": 29.9
+  },
+  "s902011": {
+   "stratum": "mixed",
+   "dish": "bowl",
+   "items": [
+    {
+     "id": "metafood3d_Falafel_new_falafel_3",
+     "name": "falafel",
+     "category": "Falafel"
+    },
+    {
+     "id": "metafood3d_Crab cake_new_crab_cake_3",
+     "name": "crab cake",
+     "category": "Crab cake"
+    },
+    {
+     "id": "metafood3d_Gyoza_new_gyoza_4",
+     "name": "gyoza",
+     "category": "Gyoza"
+    },
+    {
+     "id": "metafood3d_Strawberry_strawberry_2",
+     "name": "strawberry",
+     "category": "Strawberry"
+    }
+   ],
+   "hull_area_cm2": 78.9,
+   "lab": {
+    "metafood3d_Falafel_new_falafel_3": [
+     13.8,
+     5.5,
+     6.6
+    ],
+    "metafood3d_Crab cake_new_crab_cake_3": [
+     27.3,
+     9.5,
+     28.7
+    ],
+    "metafood3d_Gyoza_new_gyoza_4": [
+     30.5,
+     1.9,
+     28.5
+    ],
+    "metafood3d_Strawberry_strawberry_2": [
+     18.5,
+     12.1,
+     14.4
+    ]
+   },
+   "colour_spread_dE": 27.8
+  },
+  "s902012": {
+   "stratum": "mixed",
+   "dish": "plate",
+   "items": [
+    {
+     "id": "metafood3d_Cauliflower_new_cauliflower_3",
+     "name": "cauliflower",
+     "category": "Cauliflower"
+    },
+    {
+     "id": "metafood3d_Avocado_avocado_3",
+     "name": "avocado",
+     "category": "Avocado"
+    },
+    {
+     "id": "metafood3d_Egg_new_egg_1",
+     "name": "egg",
+     "category": "Egg"
+    }
+   ],
+   "hull_area_cm2": 108.3,
+   "lab": {
+    "metafood3d_Cauliflower_new_cauliflower_3": [
+     40.8,
+     -5.8,
+     35.4
+    ],
+    "metafood3d_Avocado_avocado_3": [
+     32.5,
+     -4.7,
+     17.5
+    ],
+    "metafood3d_Egg_new_egg_1": [
+     48.7,
+     -4.1,
+     16.8
+    ]
+   },
+   "colour_spread_dE": 20.3
+  },
+  "s902013": {
+   "stratum": "mixed",
+   "dish": "bowl",
+   "items": [
+    {
+     "id": "metafood3d_Gyoza_new_gyoza_4",
+     "name": "gyoza",
+     "category": "Gyoza"
+    },
+    {
+     "id": "metafood3d_Egg_new_egg_1",
+     "name": "egg",
+     "category": "Egg"
+    },
+    {
+     "id": "metafood3d_Crab cake_new_crab_cake_3",
+     "name": "crab cake",
+     "category": "Crab cake"
+    }
+   ],
+   "hull_area_cm2": 64.2,
+   "lab": {
+    "metafood3d_Gyoza_new_gyoza_4": [
+     30.5,
+     1.9,
+     28.5
+    ],
+    "metafood3d_Egg_new_egg_1": [
+     48.7,
+     -4.1,
+     16.8
+    ],
+    "metafood3d_Crab cake_new_crab_cake_3": [
+     27.3,
+     9.5,
+     28.7
+    ]
+   },
+   "colour_spread_dE": 28.0
+  },
+  "s902014": {
+   "stratum": "mixed",
+   "dish": "plate",
+   "items": [
+    {
+     "id": "metafood3d_Cauliflower_new_cauliflower_3",
+     "name": "cauliflower",
+     "category": "Cauliflower"
+    },
+    {
+     "id": "metafood3d_Broccoli_broccoli_3",
+     "name": "broccoli",
+     "category": "Broccoli"
+    },
+    {
+     "id": "metafood3d_Egg_new_egg_1",
+     "name": "egg",
+     "category": "Egg"
+    },
+    {
+     "id": "metafood3d_Chicken_Nugget_nugget_2",
+     "name": "chicken nugget",
+     "category": "Chicken_Nugget"
+    },
+    {
+     "id": "metafood3d_Tomato_slice_new_tomato_slice_1",
+     "name": "tomato slice",
+     "category": "Tomato_slice"
+    }
+   ],
+   "hull_area_cm2": 118.2,
+   "lab": {
+    "metafood3d_Cauliflower_new_cauliflower_3": [
+     40.8,
+     -5.8,
+     35.4
+    ],
+    "metafood3d_Broccoli_broccoli_3": [
+     41.5,
+     -10.1,
+     26.8
+    ],
+    "metafood3d_Egg_new_egg_1": [
+     48.7,
+     -4.1,
+     16.8
+    ],
+    "metafood3d_Chicken_Nugget_nugget_2": [
+     46.5,
+     -2.6,
+     46.2
+    ],
+    "metafood3d_Tomato_slice_new_tomato_slice_1": [
+     35.4,
+     27.2,
+     37.5
+    ]
+   },
+   "colour_spread_dE": 39.8
+  },
+  "s902015": {
+   "stratum": "duplicates",
+   "dish": "bowl",
+   "items": [
+    {
+     "id": "metafood3d_Tomato_slice_new_tomato_slice_1",
+     "name": "tomato slice",
+     "category": "Tomato_slice"
+    },
+    {
+     "id": "metafood3d_Tomato_slice_new_tomato_slice_1",
+     "name": "tomato slice",
+     "category": "Tomato_slice"
+    },
+    {
+     "id": "metafood3d_Gyoza_new_gyoza_3",
+     "name": "gyoza",
+     "category": "Gyoza"
+    }
+   ],
+   "hull_area_cm2": 61.8,
+   "lab": {
+    "metafood3d_Tomato_slice_new_tomato_slice_1": [
+     35.4,
+     27.2,
+     37.5
+    ],
+    "metafood3d_Gyoza_new_gyoza_3": [
+     28.4,
+     3.5,
+     24.9
+    ]
+   },
+   "colour_spread_dE": 27.7
+  },
+  "s902016": {
+   "stratum": "duplicates",
+   "dish": "plate",
+   "items": [
+    {
+     "id": "metafood3d_Gyoza_new_gyoza_4",
+     "name": "gyoza",
+     "category": "Gyoza"
+    },
+    {
+     "id": "metafood3d_Gyoza_new_gyoza_4",
+     "name": "gyoza",
+     "category": "Gyoza"
+    },
+    {
+     "id": "metafood3d_Gyoza_new_gyoza_4",
+     "name": "gyoza",
+     "category": "Gyoza"
+    },
+    {
+     "id": "metafood3d_Falafel_new_falafel_3",
+     "name": "falafel",
+     "category": "Falafel"
+    },
+    {
+     "id": "metafood3d_Cauliflower_new_cauliflower_3",
+     "name": "cauliflower",
+     "category": "Cauliflower"
+    }
+   ],
+   "hull_area_cm2": 118.9,
+   "lab": {
+    "metafood3d_Gyoza_new_gyoza_4": [
+     30.5,
+     1.9,
+     28.5
+    ],
+    "metafood3d_Falafel_new_falafel_3": [
+     13.8,
+     5.5,
+     6.6
+    ],
+    "metafood3d_Cauliflower_new_cauliflower_3": [
+     40.8,
+     -5.8,
+     35.4
+    ]
+   },
+   "colour_spread_dE": 41.1
+  },
+  "s902017": {
+   "stratum": "duplicates",
+   "dish": "bowl",
+   "items": [
+    {
+     "id": "metafood3d_Broccoli_broccoli_3",
+     "name": "broccoli",
+     "category": "Broccoli"
+    },
+    {
+     "id": "metafood3d_Broccoli_broccoli_3",
+     "name": "broccoli",
+     "category": "Broccoli"
+    },
+    {
+     "id": "metafood3d_Chicken_Nugget_nugget_1",
+     "name": "chicken nugget",
+     "category": "Chicken_Nugget"
+    }
+   ],
+   "hull_area_cm2": 63.9,
+   "lab": {
+    "metafood3d_Broccoli_broccoli_3": [
+     41.5,
+     -10.1,
+     26.8
+    ],
+    "metafood3d_Chicken_Nugget_nugget_1": [
+     46.5,
+     -2.6,
+     46.2
+    ]
+   },
+   "colour_spread_dE": 21.4
+  },
+  "s902018": {
+   "stratum": "duplicates",
+   "dish": "plate",
+   "items": [
+    {
+     "id": "metafood3d_Tomato_new_tomato_1",
+     "name": "tomato",
+     "category": "Tomato"
+    },
+    {
+     "id": "metafood3d_Tomato_new_tomato_1",
+     "name": "tomato",
+     "category": "Tomato"
+    },
+    {
+     "id": "metafood3d_Cookies_cookies_5",
+     "name": "cookies",
+     "category": "Cookies"
+    }
+   ],
+   "hull_area_cm2": 116.6,
+   "lab": {
+    "metafood3d_Tomato_new_tomato_1": [
+     26.4,
+     25.6,
+     30.2
+    ],
+    "metafood3d_Cookies_cookies_5": [
+     57.0,
+     22.4,
+     39.3
+    ]
+   },
+   "colour_spread_dE": 32.1
+  },
+  "s902019": {
+   "stratum": "duplicates",
+   "dish": "bowl",
+   "items": [
+    {
+     "id": "metafood3d_Chicken_Nugget_nugget_2",
+     "name": "chicken nugget",
+     "category": "Chicken_Nugget"
+    },
+    {
+     "id": "metafood3d_Chicken_Nugget_nugget_2",
+     "name": "chicken nugget",
+     "category": "Chicken_Nugget"
+    },
+    {
+     "id": "metafood3d_Gyoza_new_gyoza_3",
+     "name": "gyoza",
+     "category": "Gyoza"
+    }
+   ],
+   "hull_area_cm2": 58.6,
+   "lab": {
+    "metafood3d_Chicken_Nugget_nugget_2": [
+     46.5,
+     -2.6,
+     46.2
+    ],
+    "metafood3d_Gyoza_new_gyoza_3": [
+     28.4,
+     3.5,
+     24.9
+    ]
+   },
+   "colour_spread_dE": 28.6
+  },
+  "s902020": {
+   "stratum": "duplicates",
+   "dish": "plate",
+   "items": [
+    {
+     "id": "metafood3d_Tomato_slice_new_tomato_slice_1",
+     "name": "tomato slice",
+     "category": "Tomato_slice"
+    },
+    {
+     "id": "metafood3d_Tomato_slice_new_tomato_slice_1",
+     "name": "tomato slice",
+     "category": "Tomato_slice"
+    },
+    {
+     "id": "metafood3d_Tomato_slice_new_tomato_slice_1",
+     "name": "tomato slice",
+     "category": "Tomato_slice"
+    },
+    {
+     "id": "metafood3d_Quickbread_quickbread_2",
+     "name": "quickbread",
+     "category": "Quickbread"
+    }
+   ],
+   "hull_area_cm2": 90.4,
+   "lab": {
+    "metafood3d_Tomato_slice_new_tomato_slice_1": [
+     35.4,
+     27.2,
+     37.5
+    ],
+    "metafood3d_Quickbread_quickbread_2": [
+     34.2,
+     -1.5,
+     33.6
+    ]
+   },
+   "colour_spread_dE": 29.0
+  },
+  "s902021": {
+   "stratum": "duplicates",
+   "dish": "bowl",
+   "items": [
+    {
+     "id": "metafood3d_Muffin_last_muffin_2",
+     "name": "muffin",
+     "category": "Muffin"
+    },
+    {
+     "id": "metafood3d_Muffin_last_muffin_2",
+     "name": "muffin",
+     "category": "Muffin"
+    },
+    {
+     "id": "metafood3d_Muffin_last_muffin_2",
+     "name": "muffin",
+     "category": "Muffin"
+    },
+    {
+     "id": "metafood3d_Falafel_new_falafel_3",
+     "name": "falafel",
+     "category": "Falafel"
+    },
+    {
+     "id": "metafood3d_Chicken_Nugget_nugget_2",
+     "name": "chicken nugget",
+     "category": "Chicken_Nugget"
+    }
+   ],
+   "hull_area_cm2": 78.0,
+   "lab": {
+    "metafood3d_Muffin_last_muffin_2": [
+     29.6,
+     1.5,
+     29.3
+    ],
+    "metafood3d_Falafel_new_falafel_3": [
+     13.8,
+     5.5,
+     6.6
+    ],
+    "metafood3d_Chicken_Nugget_nugget_2": [
+     46.5,
+     -2.6,
+     46.2
+    ]
+   },
+   "colour_spread_dE": 52.0
+  },
+  "s902022": {
+   "stratum": "duplicates",
+   "dish": "plate",
+   "items": [
+    {
+     "id": "metafood3d_Tomato_new_tomato_1",
+     "name": "tomato",
+     "category": "Tomato"
+    },
+    {
+     "id": "metafood3d_Tomato_new_tomato_1",
+     "name": "tomato",
+     "category": "Tomato"
+    },
+    {
+     "id": "metafood3d_Meatloaf_meatloaf_2",
+     "name": "meatloaf",
+     "category": "Meatloaf"
+    }
+   ],
+   "hull_area_cm2": 111.0,
+   "lab": {
+    "metafood3d_Tomato_new_tomato_1": [
+     26.4,
+     25.6,
+     30.2
+    ],
+    "metafood3d_Meatloaf_meatloaf_2": [
+     50.1,
+     19.3,
+     28.1
+    ]
+   },
+   "colour_spread_dE": 24.6
+  },
+  "s902023": {
+   "stratum": "duplicates",
+   "dish": "bowl",
+   "items": [
+    {
+     "id": "metafood3d_Egg_new_egg_1",
+     "name": "egg",
+     "category": "Egg"
+    },
+    {
+     "id": "metafood3d_Egg_new_egg_1",
+     "name": "egg",
+     "category": "Egg"
+    },
+    {
+     "id": "metafood3d_Tofu_new_tofu_3",
+     "name": "tofu",
+     "category": "Tofu"
+    }
+   ],
+   "hull_area_cm2": 64.3,
+   "lab": {
+    "metafood3d_Egg_new_egg_1": [
+     48.7,
+     -4.1,
+     16.8
+    ],
+    "metafood3d_Tofu_new_tofu_3": [
+     33.4,
+     3.4,
+     35.0
+    ]
+   },
+   "colour_spread_dE": 24.9
+  },
+  "s902024": {
+   "stratum": "duplicates",
+   "dish": "plate",
+   "items": [
+    {
+     "id": "metafood3d_Tofu_new_tofu_3",
+     "name": "tofu",
+     "category": "Tofu"
+    },
+    {
+     "id": "metafood3d_Tofu_new_tofu_3",
+     "name": "tofu",
+     "category": "Tofu"
+    },
+    {
+     "id": "metafood3d_Meatloaf_meatloaf_2",
+     "name": "meatloaf",
+     "category": "Meatloaf"
+    }
+   ],
+   "hull_area_cm2": 103.8,
+   "lab": {
+    "metafood3d_Tofu_new_tofu_3": [
+     33.4,
+     3.4,
+     35.0
+    ],
+    "metafood3d_Meatloaf_meatloaf_2": [
+     50.1,
+     19.3,
+     28.1
+    ]
+   },
+   "colour_spread_dE": 24.1
+  },
+  "s902025": {
+   "stratum": "duplicates",
+   "dish": "bowl",
+   "items": [
+    {
+     "id": "metafood3d_Crab cake_new_crab_cake_3",
+     "name": "crab cake",
+     "category": "Crab cake"
+    },
+    {
+     "id": "metafood3d_Crab cake_new_crab_cake_3",
+     "name": "crab cake",
+     "category": "Crab cake"
+    },
+    {
+     "id": "metafood3d_Muffin_last_muffin_2",
+     "name": "muffin",
+     "category": "Muffin"
+    }
+   ],
+   "hull_area_cm2": 60.1,
+   "lab": {
+    "metafood3d_Crab cake_new_crab_cake_3": [
+     27.3,
+     9.5,
+     28.7
+    ],
+    "metafood3d_Muffin_last_muffin_2": [
+     29.6,
+     1.5,
+     29.3
+    ]
+   },
+   "colour_spread_dE": 8.3
+  },
+  "s902026": {
+   "stratum": "duplicates",
+   "dish": "plate",
+   "items": [
+    {
+     "id": "metafood3d_Muffin_last_muffin_2",
+     "name": "muffin",
+     "category": "Muffin"
+    },
+    {
+     "id": "metafood3d_Muffin_last_muffin_2",
+     "name": "muffin",
+     "category": "Muffin"
+    },
+    {
+     "id": "metafood3d_Muffin_last_muffin_2",
+     "name": "muffin",
+     "category": "Muffin"
+    },
+    {
+     "id": "metafood3d_Chicken_tender_tender_2",
+     "name": "chicken tender",
+     "category": "Chicken_tender"
+    },
+    {
+     "id": "metafood3d_Tomato_slice_new_tomato_slice_1",
+     "name": "tomato slice",
+     "category": "Tomato_slice"
+    }
+   ],
+   "hull_area_cm2": 101.9,
+   "lab": {
+    "metafood3d_Muffin_last_muffin_2": [
+     29.6,
+     1.5,
+     29.3
+    ],
+    "metafood3d_Chicken_tender_tender_2": [
+     30.6,
+     8.6,
+     23.5
+    ],
+    "metafood3d_Tomato_slice_new_tomato_slice_1": [
+     35.4,
+     27.2,
+     37.5
+    ]
+   },
+   "colour_spread_dE": 27.6
+  },
+  "s902027": {
+   "stratum": "duplicates",
+   "dish": "bowl",
+   "items": [
+    {
+     "id": "metafood3d_Crab cake_new_crab_cake_3",
+     "name": "crab cake",
+     "category": "Crab cake"
+    },
+    {
+     "id": "metafood3d_Crab cake_new_crab_cake_3",
+     "name": "crab cake",
+     "category": "Crab cake"
+    },
+    {
+     "id": "metafood3d_Chicken_Nugget_nugget_2",
+     "name": "chicken nugget",
+     "category": "Chicken_Nugget"
+    },
+    {
+     "id": "metafood3d_Muffin_last_muffin_2",
+     "name": "muffin",
+     "category": "Muffin"
+    }
+   ],
+   "hull_area_cm2": 77.6,
+   "lab": {
+    "metafood3d_Crab cake_new_crab_cake_3": [
+     27.3,
+     9.5,
+     28.7
+    ],
+    "metafood3d_Chicken_Nugget_nugget_2": [
+     46.5,
+     -2.6,
+     46.2
+    ],
+    "metafood3d_Muffin_last_muffin_2": [
+     29.6,
+     1.5,
+     29.3
+    ]
+   },
+   "colour_spread_dE": 28.7
+  },
+  "s902028": {
+   "stratum": "duplicates",
+   "dish": "plate",
+   "items": [
+    {
+     "id": "metafood3d_Egg_new_egg_1",
+     "name": "egg",
+     "category": "Egg"
+    },
+    {
+     "id": "metafood3d_Egg_new_egg_1",
+     "name": "egg",
+     "category": "Egg"
+    },
+    {
+     "id": "metafood3d_Cinnamon_Roll_cinnamon_bun_3",
+     "name": "cinnamon roll",
+     "category": "Cinnamon_Roll"
+    }
+   ],
+   "hull_area_cm2": 100.7,
+   "lab": {
+    "metafood3d_Egg_new_egg_1": [
+     48.7,
+     -4.1,
+     16.8
+    ],
+    "metafood3d_Cinnamon_Roll_cinnamon_bun_3": [
+     38.1,
+     2.6,
+     9.9
+    ]
+   },
+   "colour_spread_dE": 14.3
+  },
+  "s902029": {
+   "stratum": "duplicates",
+   "dish": "bowl",
+   "items": [
+    {
+     "id": "metafood3d_Gyoza_new_gyoza_3",
+     "name": "gyoza",
+     "category": "Gyoza"
+    },
+    {
+     "id": "metafood3d_Gyoza_new_gyoza_4",
+     "name": "gyoza",
+     "category": "Gyoza"
+    },
+    {
+     "id": "metafood3d_Broccoli_broccoli_3",
+     "name": "broccoli",
+     "category": "Broccoli"
+    }
+   ],
+   "hull_area_cm2": 68.7,
+   "lab": {
+    "metafood3d_Gyoza_new_gyoza_3": [
+     28.4,
+     3.5,
+     24.9
+    ],
+    "metafood3d_Gyoza_new_gyoza_4": [
+     30.5,
+     1.9,
+     28.5
+    ],
+    "metafood3d_Broccoli_broccoli_3": [
+     41.5,
+     -10.1,
+     26.8
+    ]
+   },
+   "colour_spread_dE": 19.0
+  },
+  "s902030": {
+   "stratum": "lookalike",
+   "dish": "plate",
+   "items": [
+    {
+     "id": "metafood3d_Sausages_new_sausage_1",
+     "name": "sausages",
+     "category": "Sausages"
+    },
+    {
+     "id": "metafood3d_Strawberry_strawberry_2",
+     "name": "strawberry",
+     "category": "Strawberry"
+    },
+    {
+     "id": "metafood3d_Falafel_new_falafel_3",
+     "name": "falafel",
+     "category": "Falafel"
+    }
+   ],
+   "hull_area_cm2": 87.7,
+   "lab": {
+    "metafood3d_Sausages_new_sausage_1": [
+     17.5,
+     10.8,
+     10.5
+    ],
+    "metafood3d_Strawberry_strawberry_2": [
+     18.5,
+     12.1,
+     14.4
+    ],
+    "metafood3d_Falafel_new_falafel_3": [
+     13.8,
+     5.5,
+     6.6
+    ]
+   },
+   "colour_spread_dE": 11.2
+  },
+  "s902031": {
+   "stratum": "lookalike",
+   "dish": "bowl",
+   "items": [
+    {
+     "id": "metafood3d_Tofu_new_tofu_3",
+     "name": "tofu",
+     "category": "Tofu"
+    },
+    {
+     "id": "metafood3d_Muffin_last_muffin_2",
+     "name": "muffin",
+     "category": "Muffin"
+    },
+    {
+     "id": "metafood3d_Gyoza_new_gyoza_4",
+     "name": "gyoza",
+     "category": "Gyoza"
+    }
+   ],
+   "hull_area_cm2": 61.7,
+   "lab": {
+    "metafood3d_Tofu_new_tofu_3": [
+     33.4,
+     3.4,
+     35.0
+    ],
+    "metafood3d_Muffin_last_muffin_2": [
+     29.6,
+     1.5,
+     29.3
+    ],
+    "metafood3d_Gyoza_new_gyoza_4": [
+     30.5,
+     1.9,
+     28.5
+    ]
+   },
+   "colour_spread_dE": 7.3
+  },
+  "s902032": {
+   "stratum": "lookalike",
+   "dish": "plate",
+   "items": [
+    {
+     "id": "metafood3d_Broccoli_broccoli_3",
+     "name": "broccoli",
+     "category": "Broccoli"
+    },
+    {
+     "id": "metafood3d_Cauliflower_new_cauliflower_3",
+     "name": "cauliflower",
+     "category": "Cauliflower"
+    },
+    {
+     "id": "metafood3d_Cookies_cookies_3",
+     "name": "cookies",
+     "category": "Cookies"
+    }
+   ],
+   "hull_area_cm2": 106.6,
+   "lab": {
+    "metafood3d_Broccoli_broccoli_3": [
+     41.5,
+     -10.1,
+     26.8
+    ],
+    "metafood3d_Cauliflower_new_cauliflower_3": [
+     40.8,
+     -5.8,
+     35.4
+    ],
+    "metafood3d_Cookies_cookies_3": [
+     38.8,
+     1.3,
+     30.0
+    ]
+   },
+   "colour_spread_dE": 12.1
+  },
+  "s902033": {
+   "stratum": "lookalike",
+   "dish": "bowl",
+   "items": [
+    {
+     "id": "metafood3d_Falafel_new_falafel_3",
+     "name": "falafel",
+     "category": "Falafel"
+    },
+    {
+     "id": "metafood3d_Strawberry_strawberry_2",
+     "name": "strawberry",
+     "category": "Strawberry"
+    },
+    {
+     "id": "metafood3d_Gyoza_new_gyoza_3",
+     "name": "gyoza",
+     "category": "Gyoza"
+    }
+   ],
+   "hull_area_cm2": 58.1,
+   "lab": {
+    "metafood3d_Falafel_new_falafel_3": [
+     13.8,
+     5.5,
+     6.6
+    ],
+    "metafood3d_Strawberry_strawberry_2": [
+     18.5,
+     12.1,
+     14.4
+    ],
+    "metafood3d_Gyoza_new_gyoza_3": [
+     28.4,
+     3.5,
+     24.9
+    ]
+   },
+   "colour_spread_dE": 23.5
+  },
+  "s902034": {
+   "stratum": "lookalike",
+   "dish": "plate",
+   "items": [
+    {
+     "id": "metafood3d_Quickbread_quickbread_2",
+     "name": "quickbread",
+     "category": "Quickbread"
+    },
+    {
+     "id": "metafood3d_Tofu_new_tofu_3",
+     "name": "tofu",
+     "category": "Tofu"
+    },
+    {
+     "id": "metafood3d_Cookies_cookies_3",
+     "name": "cookies",
+     "category": "Cookies"
+    }
+   ],
+   "hull_area_cm2": 102.5,
+   "lab": {
+    "metafood3d_Quickbread_quickbread_2": [
+     34.2,
+     -1.5,
+     33.6
+    ],
+    "metafood3d_Tofu_new_tofu_3": [
+     33.4,
+     3.4,
+     35.0
+    ],
+    "metafood3d_Cookies_cookies_3": [
+     38.8,
+     1.3,
+     30.0
+    ]
+   },
+   "colour_spread_dE": 7.7
+  },
+  "s902035": {
+   "stratum": "lookalike",
+   "dish": "bowl",
+   "items": [
+    {
+     "id": "metafood3d_Gyoza_new_gyoza_4",
+     "name": "gyoza",
+     "category": "Gyoza"
+    },
+    {
+     "id": "metafood3d_Muffin_last_muffin_2",
+     "name": "muffin",
+     "category": "Muffin"
+    },
+    {
+     "id": "metafood3d_Tofu_new_tofu_3",
+     "name": "tofu",
+     "category": "Tofu"
+    }
+   ],
+   "hull_area_cm2": 61.7,
+   "lab": {
+    "metafood3d_Gyoza_new_gyoza_4": [
+     30.5,
+     1.9,
+     28.5
+    ],
+    "metafood3d_Muffin_last_muffin_2": [
+     29.6,
+     1.5,
+     29.3
+    ],
+    "metafood3d_Tofu_new_tofu_3": [
+     33.4,
+     3.4,
+     35.0
+    ]
+   },
+   "colour_spread_dE": 7.3
+  },
+  "s902036": {
+   "stratum": "lookalike",
+   "dish": "plate",
+   "items": [
+    {
+     "id": "metafood3d_Falafel_new_falafel_3",
+     "name": "falafel",
+     "category": "Falafel"
+    },
+    {
+     "id": "metafood3d_Sausages_new_sausage_1",
+     "name": "sausages",
+     "category": "Sausages"
+    },
+    {
+     "id": "metafood3d_Strawberry_strawberry_2",
+     "name": "strawberry",
+     "category": "Strawberry"
+    }
+   ],
+   "hull_area_cm2": 87.7,
+   "lab": {
+    "metafood3d_Falafel_new_falafel_3": [
+     13.8,
+     5.5,
+     6.6
+    ],
+    "metafood3d_Sausages_new_sausage_1": [
+     17.5,
+     10.8,
+     10.5
+    ],
+    "metafood3d_Strawberry_strawberry_2": [
+     18.5,
+     12.1,
+     14.4
+    ]
+   },
+   "colour_spread_dE": 11.2
+  },
+  "s902037": {
+   "stratum": "lookalike",
+   "dish": "bowl",
+   "items": [
+    {
+     "id": "metafood3d_Gyoza_new_gyoza_3",
+     "name": "gyoza",
+     "category": "Gyoza"
+    },
+    {
+     "id": "metafood3d_Muffin_last_muffin_2",
+     "name": "muffin",
+     "category": "Muffin"
+    },
+    {
+     "id": "metafood3d_Chicken_tender_tender_2",
+     "name": "chicken tender",
+     "category": "Chicken_tender"
+    }
+   ],
+   "hull_area_cm2": 75.8,
+   "lab": {
+    "metafood3d_Gyoza_new_gyoza_3": [
+     28.4,
+     3.5,
+     24.9
+    ],
+    "metafood3d_Muffin_last_muffin_2": [
+     29.6,
+     1.5,
+     29.3
+    ],
+    "metafood3d_Chicken_tender_tender_2": [
+     30.6,
+     8.6,
+     23.5
+    ]
+   },
+   "colour_spread_dE": 9.2
+  },
+  "s902038": {
+   "stratum": "lookalike",
+   "dish": "plate",
+   "items": [
+    {
+     "id": "metafood3d_Broccoli_broccoli_3",
+     "name": "broccoli",
+     "category": "Broccoli"
+    },
+    {
+     "id": "metafood3d_Cauliflower_new_cauliflower_3",
+     "name": "cauliflower",
+     "category": "Cauliflower"
+    },
+    {
+     "id": "metafood3d_Cookies_cookies_3",
+     "name": "cookies",
+     "category": "Cookies"
+    }
+   ],
+   "hull_area_cm2": 106.6,
+   "lab": {
+    "metafood3d_Broccoli_broccoli_3": [
+     41.5,
+     -10.1,
+     26.8
+    ],
+    "metafood3d_Cauliflower_new_cauliflower_3": [
+     40.8,
+     -5.8,
+     35.4
+    ],
+    "metafood3d_Cookies_cookies_3": [
+     38.8,
+     1.3,
+     30.0
+    ]
+   },
+   "colour_spread_dE": 12.1
+  },
+  "s902039": {
+   "stratum": "lookalike",
+   "dish": "bowl",
+   "items": [
+    {
+     "id": "metafood3d_Gyoza_new_gyoza_3",
+     "name": "gyoza",
+     "category": "Gyoza"
+    },
+    {
+     "id": "metafood3d_Muffin_last_muffin_2",
+     "name": "muffin",
+     "category": "Muffin"
+    },
+    {
+     "id": "metafood3d_Chicken_tender_tender_2",
+     "name": "chicken tender",
+     "category": "Chicken_tender"
+    }
+   ],
+   "hull_area_cm2": 75.8,
+   "lab": {
+    "metafood3d_Gyoza_new_gyoza_3": [
+     28.4,
+     3.5,
+     24.9
+    ],
+    "metafood3d_Muffin_last_muffin_2": [
+     29.6,
+     1.5,
+     29.3
+    ],
+    "metafood3d_Chicken_tender_tender_2": [
+     30.6,
+     8.6,
+     23.5
+    ]
+   },
+   "colour_spread_dE": 9.2
+  },
+  "s902040": {
+   "stratum": "lookalike",
+   "dish": "plate",
+   "items": [
+    {
+     "id": "metafood3d_Sausages_new_sausage_1",
+     "name": "sausages",
+     "category": "Sausages"
+    },
+    {
+     "id": "metafood3d_Strawberry_strawberry_2",
+     "name": "strawberry",
+     "category": "Strawberry"
+    },
+    {
+     "id": "metafood3d_Falafel_new_falafel_3",
+     "name": "falafel",
+     "category": "Falafel"
+    }
+   ],
+   "hull_area_cm2": 87.7,
+   "lab": {
+    "metafood3d_Sausages_new_sausage_1": [
+     17.5,
+     10.8,
+     10.5
+    ],
+    "metafood3d_Strawberry_strawberry_2": [
+     18.5,
+     12.1,
+     14.4
+    ],
+    "metafood3d_Falafel_new_falafel_3": [
+     13.8,
+     5.5,
+     6.6
+    ]
+   },
+   "colour_spread_dE": 11.2
+  },
+  "s902041": {
+   "stratum": "lookalike",
+   "dish": "bowl",
+   "items": [
+    {
+     "id": "metafood3d_Falafel_new_falafel_3",
+     "name": "falafel",
+     "category": "Falafel"
+    },
+    {
+     "id": "metafood3d_Strawberry_strawberry_2",
+     "name": "strawberry",
+     "category": "Strawberry"
+    },
+    {
+     "id": "metafood3d_Gyoza_new_gyoza_3",
+     "name": "gyoza",
+     "category": "Gyoza"
+    }
+   ],
+   "hull_area_cm2": 58.1,
+   "lab": {
+    "metafood3d_Falafel_new_falafel_3": [
+     13.8,
+     5.5,
+     6.6
+    ],
+    "metafood3d_Strawberry_strawberry_2": [
+     18.5,
+     12.1,
+     14.4
+    ],
+    "metafood3d_Gyoza_new_gyoza_3": [
+     28.4,
+     3.5,
+     24.9
+    ]
+   },
+   "colour_spread_dE": 23.5
+  },
+  "s902042": {
+   "stratum": "lookalike",
+   "dish": "plate",
+   "items": [
+    {
+     "id": "metafood3d_Gyoza_new_gyoza_4",
+     "name": "gyoza",
+     "category": "Gyoza"
+    },
+    {
+     "id": "metafood3d_Muffin_last_muffin_2",
+     "name": "muffin",
+     "category": "Muffin"
+    },
+    {
+     "id": "metafood3d_Salmon_Grill_new_salmon_1",
+     "name": "salmon grill",
+     "category": "Salmon_Grill"
+    }
+   ],
+   "hull_area_cm2": 111.2,
+   "lab": {
+    "metafood3d_Gyoza_new_gyoza_4": [
+     30.5,
+     1.9,
+     28.5
+    ],
+    "metafood3d_Muffin_last_muffin_2": [
+     29.6,
+     1.5,
+     29.3
+    ],
+    "metafood3d_Salmon_Grill_new_salmon_1": [
+     33.5,
+     6.5,
+     29.6
+    ]
+   },
+   "colour_spread_dE": 6.3
+  },
+  "s902043": {
+   "stratum": "lookalike",
+   "dish": "bowl",
+   "items": [
+    {
+     "id": "metafood3d_Strawberry_strawberry_2",
+     "name": "strawberry",
+     "category": "Strawberry"
+    },
+    {
+     "id": "metafood3d_Falafel_new_falafel_3",
+     "name": "falafel",
+     "category": "Falafel"
+    },
+    {
+     "id": "metafood3d_Chicken_tender_tender_2",
+     "name": "chicken tender",
+     "category": "Chicken_tender"
+    }
+   ],
+   "hull_area_cm2": 71.5,
+   "lab": {
+    "metafood3d_Strawberry_strawberry_2": [
+     18.5,
+     12.1,
+     14.4
+    ],
+    "metafood3d_Falafel_new_falafel_3": [
+     13.8,
+     5.5,
+     6.6
+    ],
+    "metafood3d_Chicken_tender_tender_2": [
+     30.6,
+     8.6,
+     23.5
+    ]
+   },
+   "colour_spread_dE": 24.0
+  },
+  "s902044": {
+   "stratum": "lookalike",
+   "dish": "plate",
+   "items": [
+    {
+     "id": "metafood3d_Gyoza_new_gyoza_3",
+     "name": "gyoza",
+     "category": "Gyoza"
+    },
+    {
+     "id": "metafood3d_Muffin_last_muffin_2",
+     "name": "muffin",
+     "category": "Muffin"
+    },
+    {
+     "id": "metafood3d_Chicken_tender_tender_2",
+     "name": "chicken tender",
+     "category": "Chicken_tender"
+    }
+   ],
+   "hull_area_cm2": 75.8,
+   "lab": {
+    "metafood3d_Gyoza_new_gyoza_3": [
+     28.4,
+     3.5,
+     24.9
+    ],
+    "metafood3d_Muffin_last_muffin_2": [
+     29.6,
+     1.5,
+     29.3
+    ],
+    "metafood3d_Chicken_tender_tender_2": [
+     30.6,
+     8.6,
+     23.5
+    ]
+   },
+   "colour_spread_dE": 9.2
+  }
+ },
+ "control": [
+  "s902045",
+  "s902046",
+  "s902047",
+  "s902048",
+  "s902049",
+  "s902050",
+  "s902051",
+  "s902052",
+  "s902053",
+  "s902054",
+  "s902055",
+  "s902056",
+  "s902057",
+  "s902058",
+  "s902059"
+ ],
+ "strata": {
+  "mixed": [
+   "s902000",
+   "s902001",
+   "s902002",
+   "s902003",
+   "s902004",
+   "s902005",
+   "s902006",
+   "s902007",
+   "s902008",
+   "s902009",
+   "s902010",
+   "s902011",
+   "s902012",
+   "s902013",
+   "s902014"
+  ],
+  "duplicates": [
+   "s902015",
+   "s902016",
+   "s902017",
+   "s902018",
+   "s902019",
+   "s902020",
+   "s902021",
+   "s902022",
+   "s902023",
+   "s902024",
+   "s902025",
+   "s902026",
+   "s902027",
+   "s902028",
+   "s902029"
+  ],
+  "lookalike": [
+   "s902030",
+   "s902031",
+   "s902032",
+   "s902033",
+   "s902034",
+   "s902035",
+   "s902036",
+   "s902037",
+   "s902038",
+   "s902039",
+   "s902040",
+   "s902041",
+   "s902042",
+   "s902043",
+   "s902044"
+  ],
+  "sparse": [
+   "s902045",
+   "s902046",
+   "s902047",
+   "s902048",
+   "s902049",
+   "s902050",
+   "s902051",
+   "s902052",
+   "s902053",
+   "s902054",
+   "s902055",
+   "s902056",
+   "s902057",
+   "s902058",
+   "s902059"
+  ]
+ }
+}

@@ -89,6 +89,12 @@ def main() -> None:
     ap.add_argument("--mesh-scale", type=float, nargs=2, default=(0.95, 1.05), metavar=("LO", "HI"),
                     help="--mesh-only: serving scale range (default: real size +-5 %%)")
     ap.add_argument("--mesh-margin-mm", type=float, default=7.0, help="--mesh-only: clearance kept between footprints")
+    ap.add_argument("--mesh-layout", choices=("sparse", "crowded"), default="sparse",
+                    help="--mesh-only: sparse (clearance --mesh-margin-mm, default) or crowded (neighbours in contact, cluster grown from the dish centre)")
+    ap.add_argument("--mesh-gap-mm", type=float, nargs=2, default=(0.3, 2.0), metavar=("LO", "HI"),
+                    help="--mesh-only --mesh-layout crowded: footprint gap between neighbours (LO >= 0.3 keeps hulls from intersecting)")
+    ap.add_argument("--mesh-plan", default=None, metavar="PATH",
+                    help='--mesh-only: json {"scenes": {scene_id: {"dish": "plate|bowl", "items": [{"id": asset id}]}}}; planned scenes serve exactly those scans')
     ap.add_argument("--asset-rejects", default=None, metavar="PATH",
                     help='--mesh-only: json {"rejects": [{"id": "...", "reason": "..."}]}; those assets (index id, or name) are never served')
     ap.add_argument("--render-timeout", type=float, default=1800.0, help="seconds per Blender subprocess")
@@ -103,7 +109,9 @@ def main() -> None:
         from . import spec_hard
         from .mesh_place import load_rejects
         spec_hard.enable_mesh_only(args.mesh_dish, tuple(args.mesh_items), tuple(args.mesh_scale),
-                                   rejects=load_rejects(args.asset_rejects), margin_m=args.mesh_margin_mm * 1e-3)
+                                   rejects=load_rejects(args.asset_rejects), margin_m=args.mesh_margin_mm * 1e-3,
+                                   layout=args.mesh_layout, gap_m=tuple(g * 1e-3 for g in args.mesh_gap_mm),
+                                   plan=(json.load(open(args.mesh_plan))["scenes"] if args.mesh_plan else None))
 
     root = Path(args.root)
     assets = load_index(args.assets)
@@ -256,7 +264,11 @@ def run_scene(i, sid, args, assets, cache, hdris, surfaces, n5k, bproc, sdir, rd
             if it["dynamic"] and it["fmt"] != "npz" and it["asset_id"] in by_id:
                 it["collision"] = str(ensure_collision(by_id[it["asset_id"]], cache).resolve())
         (sdir / "spec.json").write_text(json.dumps(spec, indent=1, default=lambda o: o.tolist()))
-    if args.mesh_only and attempt + 1 < args.max_attempts:        # still no serving after the in-scene redraws: resample
+    from . import spec_hard
+    if args.mesh_only and attempt + 1 < args.max_attempts and sid in spec_hard.MESH_ONLY["plan"]:
+        if (spec.get("mesh_only") or {}).get("unplaced"):          # a planned scene must hold every planned scan
+            raise Resample(["plan_unplaced"])
+    elif args.mesh_only and attempt + 1 < args.max_attempts:        # still no serving after the in-scene redraws: resample
         from .mesh_place import serving_ok
         if not serving_ok(spec["container"]["kind"], len({it["category"] for it in spec["items"]}), len(spec["items"])):
             raise Resample(["single_kind"])
