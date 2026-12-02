@@ -131,7 +131,7 @@ def build_nodes(scan, pts, nrm, dump: Dump, sd: Path, names: list[str], kw: dict
 
 def segment_scene(sd: Path, dump_path: Path, items: list[dict], out_dir: Path, scene: str, kw: dict):
     t0 = time.time()
-    scan, pts, nrm = load_cloud(sd, out_dir.parent / "cloud" / f"{scene}.npz", bool(kw["pose_refine"]))
+    scan, pts, nrm = load_cloud(sd, out_dir.parent / "cloud" / f"{scene}{'' if kw['pose_refine'] else '_nr'}.npz", bool(kw["pose_refine"]))
     names_all = [str(i["name"]) for i in items]
     uniq = sorted(set(names_all))
     counts = [names_all.count(n) for n in uniq]
