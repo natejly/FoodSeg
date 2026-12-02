@@ -71,7 +71,7 @@ IMAGE_THRESH: dict = {
     "tex_top_frames": 3,                    # median over the item's N largest frames
     "noise_central_crop": 0.5,              # central share (per side) of the frame used
     "noise_frames": 6,                      # frames measured at full resolution
-    "noise_mad_levels": {"warn": 10.0, "fail": 25.0},  # robust residual sigma (levels); phone model adds 1-8 + JPEG
+    "noise_sigma_levels": {"warn": 4.0, "fail": 10.0},  # Immerkaer sigma (levels), real scenes 0.4-0.5; phone model max noise_sigma ~8 before its own denoise
     "firefly_levels": 70,                   # isolated bright px above 3x3 median by this many levels
     "firefly_frac": {"warn": 2.0e-5, "fail": 2.0e-4},  # share of crop pixels that are fireflies
     "jpeg_median_ratio": (0.3, 3.0),        # per-frame size vs scene median (warn outside)
@@ -813,7 +813,7 @@ def f6_noise_fireflies(scene, assets=None, thresh=None):
     cc = T(thresh, "noise_central_crop")
     fl_lv = T(thresh, "firefly_levels")
     mads, flies, bad_noise, bad_fly = [], [], [], []
-    tn, tf = T(thresh, "noise_mad_levels"), T(thresh, "firefly_frac")
+    tn, tf = T(thresh, "noise_sigma_levels"), T(thresh, "firefly_frac")
     for i in idx:
         p = scene.dir / "rgb" / f"{_stem(i)}.jpg"
         if not p.is_file():
@@ -825,7 +825,11 @@ def f6_noise_fireflies(scene, assets=None, thresh=None):
         g = g[dy:h - dy, dx:w - dx]
         med = ndimage.median_filter(g, size=3)
         r_ = g - med
-        mad = 1.4826 * float(np.median(np.abs(r_ - np.median(r_))))
+        # Immerkaer fast noise estimate: the kernel kills smooth shading, its response has std 6*sigma on white noise.
+        # Median (not mean) of |response| = 0.6745 * std for Gaussian noise and ignores edges / texture (a minority of
+        # pixels), unlike the 3x3-median MAD which reads exactly 0 on the phone model's denoised images.
+        conv = ndimage.convolve(g, np.array([[1, -2, 1], [-2, 4, -2], [1, -2, 1]], np.float32), mode="nearest")[1:-1, 1:-1]
+        mad = float(np.median(np.abs(conv))) / (0.6745 * 6.0)
         nb = ndimage.maximum_filter(g, footprint=np.array([[1, 1, 1], [1, 0, 1], [1, 1, 1]], bool))
         ff = float(((r_ > fl_lv) & (g > nb)).mean())
         mads.append(mad)
@@ -838,8 +842,8 @@ def f6_noise_fireflies(scene, assets=None, thresh=None):
         return {"F6_noise_fireflies": res("fail", None, None, "could not evaluate: no readable rgb frames")}
     rs = [_g(max(mads), tn), _g(max(flies), tf)]
     worst = max(rs, key=lambda r: STATUS_ORDER[r["status"]])
-    msg = f"robust noise max {max(mads):.2f} levels (median {np.median(mads):.2f}); firefly frac max {max(flies):.2g}"
-    r = res(worst["status"], worst["value"], worst["threshold"], msg, noise_mad=max(mads), firefly_frac=max(flies))
+    msg = f"Immerkaer noise sigma max {max(mads):.2f} levels (median {np.median(mads):.2f}); firefly frac max {max(flies):.2g}"
+    r = res(worst["status"], worst["value"], worst["threshold"], msg, noise_sigma=max(mads), firefly_frac=max(flies))
     if r["status"] != "pass":
         r["frames"] = sorted(set(bad_noise + bad_fly))
     return {"F6_noise_fireflies": r}

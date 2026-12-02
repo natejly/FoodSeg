@@ -165,3 +165,14 @@ def test_sheets(tmp_path):
     q = tmp_path / "set.jpg"
     Q.make_set_sheet(entries, q, thumb=(160, 120), cols=2)
     assert Image.open(q).size[0] == 320
+
+
+def test_f6_noise(tmp_path):
+    d = build(tmp_path)
+    assert Q.CHECKS[-2](SceneData(d))["F6_noise_fireflies"]["status"] == "pass"
+    p = d / "rgb" / "000000.jpg"
+    a = np.asarray(Image.open(p).convert("RGB")).astype(float)
+    a += np.random.default_rng(1).normal(0, 15, a.shape)
+    Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)).save(p, quality=95)
+    r = Q.CHECKS[-2](SceneData(d))["F6_noise_fireflies"]
+    assert r["status"] == "fail" and 0 in r["frames"], r

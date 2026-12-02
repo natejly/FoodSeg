@@ -188,13 +188,26 @@ def test_e_orbit_and_near(mk):
     assert r["status"] == "pass" and r["value"] > 250
     half = _rewrite_frames(sc, sweep=np.pi)
     assert run(half, "E4_orbit_azimuth")["status"] == "fail"
-    near = _rewrite_frames(sc, dist=0.10)
-    assert run(near, "E2_near_plane")["status"] == "fail"
+    near = _rewrite_frames(sc, dist=0.10)       # camera close to GT samples: warn at most (graded on depth_clean)
+    assert run(near, "E2_near_plane")["status"] == "warn"
     assert run(sc, "E2_near_plane")["status"] == "pass"
     # camera so close that the plate leaves the frame
     far_in = _rewrite_frames(sc, dist=0.12, elev_deg=60)
     assert run(far_in, "E1_container_in_frame")["status"] in ("warn", "fail")
     assert run(sc, "E1_container_in_frame")["status"] == "pass"
+
+
+def test_e2_graded_on_clean_depth(mk, tmp_path):
+    import shutil
+    sc = mk("clean")
+    for val, want in ((0.04, "fail"), (0.08, "warn")):
+        d = tmp_path / f"e2_{want}"
+        shutil.copytree(sc.dir, d)
+        f = d / "gt" / "depth_clean" / "000002.f32"
+        a = np.fromfile(f, "<f4")
+        a[100] = val
+        a.astype("<f4").tofile(f)
+        assert run(SceneData(d), "E2_near_plane")["status"] == want
 
 
 def test_e3_cut_by_border(mk):

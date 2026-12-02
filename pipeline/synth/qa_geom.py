@@ -33,8 +33,8 @@ GEOM_THRESH: dict = {
     "B1_open_ratio": 0.6,             # solid-voxel volume / gt volume below this -> surface is open, interior unusable (skipped)
     # --- B2 / B3 -------------------------------------------------------------------------------------------------
     "B2_depth_mm": {"warn": 3.0, "fail": 5.0},      # normal depth below the container top surface; 2 mm height-field cell + 1-2 mm normal soft contact
-    "B3_table_mm": {"warn": 2.0, "fail": 4.0},      # below the table plane z=0: nothing should be sub-surface; 2 mm sample spacing slack
-    "B3_base_mm": {"warn": 2.0, "fail": 4.0},       # below the container underside (item through the dish base)
+    "B3_table_mm": {"warn": 3.0, "fail": 6.0},      # below the table plane z=0; same as B2 (contact tolerance: 2 mm sample spacing + 1-2 mm soft contact)
+    "B3_base_mm": {"warn": 3.0, "fail": 6.0},       # below the container underside (item through the dish base); same as B2
     "hf_cell_mm": 2.0,                # height-field cell of the container: = sample spacing
     # --- C1 floating / C4 stability --------------------------------------------------------------------------------
     "C1_gap_mm": {"warn": 6.0, "fail": 12.0},       # unsupported gap: 1.5x contact tol warns; > 12 mm is visibly airborne (validator: floating > 5 mm to dish and > 3 to items)
@@ -47,8 +47,8 @@ GEOM_THRESH: dict = {
     "C2_table_z_mm": 4.0,             # 'resting on the table': sample z below this (dish floor >= 4 mm, so inside-the-dish items never qualify)
     "C2_table_off_margin_mm": 3.0,    # ... and farther than this beyond the outer rim edge
     "C2_table_min_samples": 50,       # >= this many such samples (~ 2 cm^2 of table contact at 2 mm spacing)
-    "C3_excess_mm": {"warn": 3.0, "fail": 10.0},    # k-th largest radial excess beyond the rim: food slightly over the lip is plausible
-    "C3_share": {"warn": 0.05, "fail": 0.25},       # share of samples (volume proxy) beyond the rim
+    "C3_excess_mm": {"warn": 15.0, "fail": 30.0},   # radial excess beyond the rim; plates may carry a stable overhang (real data: p90 14 mm, p99 32 mm)
+    "C3_share": {"warn": 0.25, "fail": 0.40},       # share of samples (volume proxy) beyond the rim (real data p99 0.37)
     "C3_rim_margin_mm": 2.0,          # CoM above the bowl rim height + this and outside the inner rim edge
     # --- D volume ---------------------------------------------------------------------------------------------------
     "D1_rel_err": {"warn": 0.02, "fail": 0.05},     # |gt / (asset x |det pose|) - 1|; validator flagged 2 %
@@ -59,7 +59,8 @@ GEOM_THRESH: dict = {
     "E1_margin": 0.02,                # fraction of the image size a container point may exceed the border and still count 'inside'
     "E1_inside_frac": 0.8,            # a frame is 'mostly in view' when this share of container samples projects inside
     "E1_frac_mostly": {"warn": 0.5, "fail": 0.25},  # fraction of frames mostly in view; plate touches the border in ~1/4 of frames by design
-    "E2_near_m": {"warn": 0.15, "fail": 0.12},      # min depth / cam-to-point distance; LiDAR min range 0.18 m, orbit >= 0.235 m to the plate centre but the near rim/food is ~0.06-0.1 m closer; real scenes sit at 0.15-0.18 so 0.20 would warn on all
+    "E2_near_m": {"warn": 0.10, "fail": 0.06},      # min of noise-free gt depth_clean: camera within a few cm of visible geometry = near-plane clipping risk (real data p10 0.127, p50 0.154); LiDAR 0.18 m min range is the sensor model's dropouts, not a render defect
+    "E2_cam_warn_m": 0.05,            # camera-to-nearest-GT-sample distance below this warns at most (info otherwise)
     "E3_outside_frac": 0.005,         # an item is 'cut' in a frame when more than this share of its samples is outside the image
     "E3_cut_frame_frac": {"warn": 0.25, "fail": 0.50},  # fraction of frames with any cut item
     "E4_range_deg": {"warn": 250.0, "fail": 180.0},     # covered azimuth range (generator sweeps 1.6-2.0 pi on 85 % of the frames)
@@ -829,13 +830,12 @@ def check_e2(scene, assets, t):
         pos = np.array([scene.cam_to_world(i)[:3, 3] for i in range(len(fr))])
         cam_min = float(tree.query(pos, k=1)[0].min())
     vals = {"depth_clean_min_m": clean_min, "depth_noisy_min_m": noisy_min, "cam_to_gt_min_m": cam_min}
-    geo = [v for k_, v in vals.items() if k_ != "depth_noisy_min_m" and v is not None]
-    if not geo and noisy_min is None:
-        return _na(("E2_near_plane",), "no depth files and no points")
-    worst = min(geo) if geo else noisy_min
-    r = _grade(t, "E2_near_m", worst, "closest approach " + ", ".join(f"{k_} {v:.3f}" for k_, v in vals.items() if v is not None), **vals)
-    if r["status"] == "pass" and noisy_min is not None and noisy_min < _wf(t, "E2_near_m")[1] and not geo:
-        r["status"] = "fail"
+    if clean_min is None:
+        r = res("na", None, None, "no gt/depth_clean files; " + ", ".join(f"{k_} {v:.3f}" for k_, v in vals.items() if v is not None), **vals)
+    else:
+        r = _grade(t, "E2_near_m", clean_min, "closest visible geometry " + ", ".join(f"{k_} {v:.3f}" for k_, v in vals.items() if v is not None), **vals)
+    if cam_min is not None and cam_min < t["E2_cam_warn_m"] and r["status"] in ("pass", "na"):
+        r = dict(r, status="warn", msg=r["msg"] + f"; camera only {cam_min:.3f} m from a GT sample")
     return {"E2_near_plane": r}
 
 
