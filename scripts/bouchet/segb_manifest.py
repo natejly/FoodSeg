@@ -54,12 +54,14 @@ def main() -> None:
         gt = json.load(open(d / "gt.json"))
         qa_f = Path(a.qa) / f"{sid}.json"
         qa = json.load(open(qa_f)) if qa_f.exists() else {}
-        items = [{"id": it["id"], "name": it["name"], "category": it.get("category"), "asset_id": it.get("asset_id"),
+        items = [{"id": it["id"], "name": it["name"], "category": it.get("category"), "asset": it.get("asset_id"), "asset_id": it.get("asset_id"),
                   "volume_ml": round(float(it["volume_ml"]), 2), "mass_g": it.get("mass_g")} for it in gt["items"]]
         pairs = contacts(SceneData(d), [it["id"] for it in items])
         prov = gt.get("provenance", {})
         planned = plan["scenes"].get(sid)
-        man[sid] = {"stratum": strata.get(sid), "dish": gt["container"]["kind"], "n_items": len(items),
+        kind = gt["container"]["kind"]
+        man[sid] = {"stratum": strata.get(sid) or "sparse", "kind": kind, "dish": kind, "scan_dir": str(d.resolve()),
+                    "contacts": [[p["a"], p["b"]] for p in pairs if p["touch"]], "n_items": len(items),
                     "n_kinds": len({it["category"] for it in items}), "items": items,
                     "total_volume_ml": round(float(gt["total_volume_ml"]), 2),
                     "contact_pairs": [[p["a"], p["b"]] for p in pairs if p["touch"]], "pair_distances_mm": pairs,
@@ -68,7 +70,8 @@ def main() -> None:
                     "colour_spread_dE": planned["colour_spread_dE"] if planned else None,
                     "layout": (prov.get("mesh_only") or {}).get("layout"), "seed": prov.get("seed"),
                     "scene_index": prov.get("scene_index"), "generation": att.get(sid),
-                    "qa": {"status": qa.get("status"), "failed": qa.get("failed"), "warned": qa.get("warned")}}
+                    "qa": "pass" if qa.get("status") == "pass" else str(qa.get("status")),
+                    "qa_detail": {"failed": qa.get("failed"), "warned": qa.get("warned")}}
     Path(a.out).write_text(json.dumps({"contact_mm": CONTACT_MM, "scenes": man}, indent=1))
     print(len(man), "scenes ->", a.out)
 
