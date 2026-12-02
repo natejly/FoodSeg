@@ -33,7 +33,7 @@ SCALE_RANGE = (0.95, 1.05)              # real size +- 5 %
 
 # rest check: the last REST_WINDOW_S of the simulation
 REST_WINDOW_S = 0.2
-REST_SPEED_MPS = 0.02                   # max centroid speed
+REST_SPEED_MPS = 0.06                   # max centroid speed (grid-velocity noise of a resting rigid body measured ~0.03 m/s with 0.00 mm drift; drift and rotation below are the real rest tests)
 REST_ANG_RAD_S = 0.5                    # max angular speed
 REST_DRIFT_MM = 1.5                     # max centroid displacement over the window
 REST_ROT_DEG = 2.0                      # max rotation over the window
