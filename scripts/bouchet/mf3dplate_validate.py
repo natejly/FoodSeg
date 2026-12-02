@@ -30,7 +30,7 @@ def item_world_mesh(it: dict, sdir: Path):
         z = np.load(str(sdir / it["mesh"]))
         V, F = z["V"].astype(np.float64), z["F"].astype(np.int64)
     else:
-        m = trimesh.load(it["mesh"], force="mesh", process=False)
+        m = trimesh.load(it["mesh"], force="mesh", process=False, skip_materials=True)
         V, F = to_blender(np.asarray(m.vertices, np.float64), it["fmt"], it.get("up_axis", "Z")), np.asarray(m.faces, np.int64)
     if "matrix_world" in it:
         M = np.asarray(it["matrix_world"], float)
@@ -124,7 +124,12 @@ def validate_scene(sdir: Path, odir: Path, assets: dict) -> dict:
             if k2 > k:
                 mlv = overlap_ml(worlds[k], worlds[k2], occ[k], occ[k2])
                 small = min(wv, mesh_volume(*worlds[k2]) * 1e6)
-                ov.append({"with": k2, "ml": mlv, "frac_of_smaller": mlv / max(small, 1e-9)})
+                import open3d as o3d
+                # penetration depth: how far the surface samples of either item lie inside the other (signed distance < 0)
+                d_ab = occ[k2].compute_signed_distance(o3d.core.Tensor(samp[k].astype(np.float32))).numpy()
+                d_ba = occ[k].compute_signed_distance(o3d.core.Tensor(samp[k2].astype(np.float32))).numpy()
+                ov.append({"with": k2, "ml": mlv, "frac_of_smaller": mlv / max(small, 1e-9),
+                           "max_depth_mm": float(max(-d_ab.min(), -d_ba.min(), 0) * 1e3)})
         cnt = np.array(counts[k])
         row = {"id": k, "name": it["name"], "asset": it["asset_id"], "scale": it["scale"], "gt_volume_ml": g["volume_ml"],
                "asset_volume_x_scale3_ml": exp, "gt_over_expected": g["volume_ml"] / exp, "world_mesh_ml": wv,
@@ -134,7 +139,7 @@ def validate_scene(sdir: Path, odir: Path, assets: dict) -> dict:
                "max_radius_mm": float(r.max() * 1e3), "dish_R_mm": c.R * 1e3, "dish_H_mm": c.H * 1e3,
                "top_z_mm": float(V[:, 2].max() * 1e3), "overlaps": ov,
                "frames_visible_gt": g["frames_visible"], "frames_ge_minpx": int((cnt >= MIN_PX).sum()),
-               "median_px": float(np.median(cnt)), "max_px": int(cnt.max()), "off_container": g["off_container"],
+               "median_px": float(np.median(cnt)), "max_px": int(cnt.max()), "occ_selfcheck": overlap_ml(worlds[k], worlds[k], occ[k], occ[k]) / wv, "off_container": g["off_container"],
                "mass_g": g.get("mass_g"), "kcal": g.get("kcal"), "extent_cm": [round(float(e) * 100, 1) for e in (V.max(0) - V.min(0))]}
         out["items"].append(row)
         # flags
@@ -153,8 +158,8 @@ def validate_scene(sdir: Path, odir: Path, assets: dict) -> dict:
         if c.kind == "bowl" and row["top_z_mm"] > c.H * 1e3 + 1:
             out["notes_above_rim"] = out.get("notes_above_rim", []) + [f"item {k} {it['name']} top {row['top_z_mm']:.0f} mm vs rim {c.H * 1e3:.0f}"]
         for o in ov:
-            if o["frac_of_smaller"] > 0.05:
-                out["problems"].append(f"items {k}/{o['with']}: overlap {o['ml']:.1f} mL = {o['frac_of_smaller'] * 100:.0f} % of the smaller")
+            if o["frac_of_smaller"] > 0.05 or o["max_depth_mm"] > 5:
+                out["problems"].append(f"items {k}/{o['with']}: overlap {o['ml']:.1f} mL = {o['frac_of_smaller'] * 100:.0f} % of the smaller, max penetration {o['max_depth_mm']:.1f} mm")
     if out["n_rgb"] != 24 or out["n_depth"] != 24 or out["n_masks"] != 24:
         out["problems"].append(f"frames rgb {out['n_rgb']} depth {out['n_depth']} masks {out['n_masks']} (expected 24)")
     if not 2 <= len(spec["items"]) <= 4:
@@ -185,7 +190,7 @@ def main() -> None:
             ovm = max([o["frac_of_smaller"] for o in it["overlaps"]] or [0])
             print(f"   {it['id']} {it['name'][:18]:18s} s {it['scale']:.2f} gt {it['gt_volume_ml']:6.1f} mL ratio {it['gt_over_expected']:.4f} "
                   f"world/gt {it['world_over_gt']:.3f} gap_dish {it['gap_to_dish_mm']:5.1f} mm gap_item {it['gap_to_nearest_item_mm'] if it['gap_to_nearest_item_mm'] is None else round(it['gap_to_nearest_item_mm'], 1)} "
-                  f"rmax {it['max_radius_mm']:.0f}/{it['dish_R_mm']:.0f} frames {it['frames_ge_minpx']}/{it['frames_visible_gt']} ovl {ovm * 100:.1f}%")
+                  f"rmax {it['max_radius_mm']:.0f}/{it['dish_R_mm']:.0f} frames {it['frames_ge_minpx']}/{it['frames_visible_gt']} ovl {ovm * 100:.1f}% depth {max([o['max_depth_mm'] for o in it['overlaps']] or [0]):.1f}mm")
         for p in r["problems"]:
             print("   PROBLEM:", p)
 
