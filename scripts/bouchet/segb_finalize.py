@@ -107,7 +107,7 @@ Missing dumps at the time of writing: {a.missing.strip() or 'none'}.
 def main():
     ap = argparse.ArgumentParser()
     sp = ap.add_subparsers(dest="c", required=True)
-    for name, fn, args in [("failing", cmd_failing, "scans qa n id0 out"), ("list", cmd_list, "scans qa out"), ("attempts", cmd_attempts, "state out"),
+    for name, fn, args in [("failing", cmd_failing, "scans qa n id0 out"), ("list", cmd_list, "scans qa n id0 out"), ("attempts", cmd_attempts, "state out"),
                            ("summary", cmd_summary, "scans qa manifest scenes plan n id0 out pics"), ("readme", cmd_readme, "out code gap missing scenes")]:
         p = sp.add_parser(name)
         for x in args.split():

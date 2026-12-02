@@ -49,12 +49,12 @@ qa)
   st "round $R: $(wc -l < $SB/state/failing_$R.txt) not passing";;
 finalize)
   cd $CODE/pipeline; source activate $P/envs/thesis
-  $FIN list --scans $SC/scans --qa $SC/qa --out $SB/scenes.txt
+  $FIN list --scans $SC/scans --qa $SC/qa --n $NIDS --id0 $ID0 --out $SB/scenes.txt
   if [ -s $SB/scenes.txt ]; then
     $FIN attempts --state $SB/state --out $SB/state/attempts.json
     python $CODE/scripts/bouchet/segb_manifest.py --plan $PLAN --scenes $SC/scans --qa $SC/qa --out $SB/manifest.json --attempts $SB/state/attempts.json --ids $(cat $SB/scenes.txt)
   fi
-  $FIN summary --scans $SC/scans --qa $SC/qa --manifest $SB/manifest.json --scenes $SB/scenes.txt --plan $PLAN --out $SB/qa_summary.md --pics $SB/pics
+  $FIN summary --scans $SC/scans --qa $SC/qa --manifest $SB/manifest.json --scenes $SB/scenes.txt --plan $PLAN --n $NIDS --id0 $ID0 --out $SB/qa_summary.md --pics $SB/pics
   st "finalized: $(wc -l < $SB/scenes.txt) scenes in scenes.txt";;
 dump)
   [ -s $SB/scenes.txt ] || { st "no scenes.txt"; exit 1; }
