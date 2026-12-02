@@ -69,6 +69,8 @@ def _oracle_names(sd: Path) -> list[str]:
 
 
 def run_scene(sd: Path, base: Path, out: Path, backend, mode: str, ground: dict | None, convention: str, use_text: bool) -> dict:
+    import torch
+
     from eval.segmethods.vlmprompt_ground import load_frame_image
     from foodscan.sam_replay import ReplayBackend, save_dump
     rb = ReplayBackend(base)
@@ -87,9 +89,10 @@ def run_scene(sd: Path, base: Path, out: Path, backend, mode: str, ground: dict 
         for name, box in boxes_for_frame(mode, sd, fi, hw, ground, labels, convention):
             stats["boxes"] += 1
             backend.proc.reset_all_prompts(st)
-            if use_text:
-                backend.proc.set_text_prompt(name, st)
-            o = backend.proc.add_geometric_prompt(xyxy_to_cxcywh(box), True, st)
+            with torch.no_grad(), torch.autocast("cuda", dtype=torch.float16):     # as Sam3ImageBackend.detect
+                if use_text:
+                    backend.proc.set_text_prompt(name, st)
+                o = backend.proc.add_geometric_prompt(xyxy_to_cxcywh(box), True, st)
             sc = o["scores"].float().cpu().numpy()
             i = pick_candidate(o["boxes"].float().cpu().numpy(), sc, box, hw) if len(sc) else None
             if i is None:
