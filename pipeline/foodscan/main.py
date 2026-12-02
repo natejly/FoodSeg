@@ -267,8 +267,11 @@ def _nutrition_fallback(items: list[dict]) -> None:
                 _set_fallback_nutrition(it, per100, prov, warn)
             else:
                 it["warnings"].append(NUTRITION_PREFIX + (warn or "no nutrition data"))
-        it.setdefault("nutrition_provenance", {"kind": "none" if it.get("kcal") is None else "generic" if it.get("nutrition_source") == "generic_fallback"
-                                               else "gpt" if str(it.get("nutrition_source")).startswith("gpt_fndds") else "table"})
+        it.setdefault("nutrition_provenance", {"kind": _kind_from_source(it)})
+
+
+def _kind_from_source(it: dict) -> str:
+    return "none" if it.get("kcal") is None else "generic" if it.get("nutrition_source") == "generic_fallback" else "gpt" if str(it.get("nutrition_source")).startswith("gpt_fndds") else "table"
 
 
 def _nutrition_summary(items: list[dict]) -> dict:
@@ -276,7 +279,7 @@ def _nutrition_summary(items: list[dict]) -> dict:
     at all (no mass or nothing priced it); totals_approximate: some item was priced by the LLM breakdown or the generic median rather than a table row."""
     kinds: dict[str, int] = {}
     for it in items:
-        k = (it.get("nutrition_provenance") or {}).get("kind", "none")
+        k = (it.get("nutrition_provenance") or {}).get("kind") or _kind_from_source(it)     # results stored before the fallback carry no provenance: derive it, never call a priced item "none"
         kinds[k] = kinds.get(k, 0) + 1
     return {"items_by_kind": kinds, "totals_incomplete": bool(kinds.get("none")), "totals_approximate": bool(kinds.get("llm_ingredients") or kinds.get("generic"))}
 

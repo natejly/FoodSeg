@@ -13,9 +13,9 @@ No endpoint / unreachable / slow (TIMEOUT_S) / bad answer -> next fallback, neve
 not tried again in the process (no per-item timeouts).
 
 The LLM answers are cached on disk keyed by (model, PROMPT_VERSION, normalised name); the cache stores the raw answer text, not the matched values,
-so a cache hit re-validates and re-matches against the current table. data/density/kcal_fallback_cache.json ships with the repo (the names of the
-benchmark sets), so offline runs are deterministic; new answers are written to $KCAL_FALLBACK_CACHE (default ~/.cache/foodseg/kcal_fallback_cache.json); the shipped file is read-only at run time.
-results/kcal_fallback/README.md has the measurements.
+so a cache hit re-validates and re-matches against the current table. New answers are written to $KCAL_FALLBACK_CACHE (default
+~/.cache/foodseg/kcal_fallback_cache.json). SHIPPED_CACHE (data/density/kcal_fallback_cache.json) is an optional read-only seed; it is NOT in the repo today, so a
+run with no endpoint and an empty cache prices an unknown name with the flagged generic median. docs/KCAL_FALLBACK.md has the measurements.
 """
 from __future__ import annotations
 
@@ -34,6 +34,7 @@ MAX_INGREDIENTS = 8
 SUM_RANGE = (0.8, 1.2)               # raw fractions summing outside this are rejected, inside it are renormalised
 MIN_MATCHED = 0.8                    # share of the (renormalised) mass that must match a table row
 KCAL_RANGE = (5.0, 900.0)            # plausible kcal per 100 g of food as served
+STATE_WORDS = frozenset({"cooked", "raw", "boiled", "fried", "grilled", "baked", "steamed", "roasted", "dried", "fresh", "canned", "sauteed", "toasted"})
 KEYS = ("kcal", "protein_g", "carb_g", "fat_g")
 SHIPPED_CACHE = Path(__file__).resolve().parents[2] / "data" / "density" / "kcal_fallback_cache.json"
 
@@ -212,6 +213,8 @@ def head_ok(ingredient: str, row: dict) -> bool:
     """A table row counts as the ingredient's match only if it names the ingredient's head noun (its last word): the matcher alone also accepts a row that shares
     just a state or modifier word ('cooked farro' -> 'Cereal, cooked, NFS', 'dried oregano' -> 'Sun-dried tomatoes')."""
     words = re.findall(r"[a-z]+", _clean(ingredient).lower())
+    while len(words) > 1 and words[-1] in STATE_WORDS:         # "pasta, cooked": the head is "pasta", not "cooked"
+        words.pop()
     desc = row.get("matched")
     if not words or not desc:
         return True
@@ -226,6 +229,10 @@ def _assess(raw: str, per100_fn):
     except ValueError as e:
         return "invalid", {"why": f"invalid answer: {e}"}
     total = sum(x["fraction"] for x in ings)
+    if 100 * SUM_RANGE[0] <= total <= 100 * SUM_RANGE[1]:      # percentages (45, 30, 25) instead of fractions: same breakdown
+        for x in ings:
+            x["fraction"] /= 100.0
+        total /= 100.0
     if not SUM_RANGE[0] <= total <= SUM_RANGE[1]:
         return "sum", {"why": f"fractions sum to {total:.2f}, outside {SUM_RANGE}"}
     for x in ings:

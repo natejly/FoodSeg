@@ -286,3 +286,27 @@ def test_price_recompute_path_uses_the_fallback(patched_main, monkeypatch):
     fm._price(it)
     assert it["kcal"] == pytest.approx(1.2 * 130.0) and it["nutrition_provenance"]["kind"] == "llm_ingredients" and it["mass_g"] == 120.0
     assert it["nutrition_per_100g"]["kcal"] == 130.0
+
+
+# ---- review fixes ----------------------------------------------------------------------------------------
+def test_percentages_instead_of_fractions_are_accepted():
+    per, prov, _ = price("fajita", Chat({"fajita": ing(("grilled chicken", 50), ("tomato", 30), ("olive oil", 20))}))
+    assert prov["kind"] == "llm_ingredients" and per["kcal"] == pytest.approx(0.5 * 165 + 0.3 * 18 + 0.2 * 884)
+    _, prov, _ = price("fajita2", Chat({"fajita2": ing(("tomato", 30), ("rice", 20))}))       # 50: neither fractions nor percentages
+    assert prov["kind"] == "generic"
+
+
+def test_head_noun_ignores_trailing_state_word():
+    assert K.head_ok("pasta, cooked", {"matched": "pasta"})
+    assert K.head_ok("rice (cooked)", {"matched": "Rice, white"})
+    assert not K.head_ok("cooked farro", {"matched": "Cereal, cooked, NFS"})      # still rejected: head is farro
+    assert not K.head_ok("tomato sauce", {"matched": "tomato"})
+
+
+def test_summary_derives_kind_for_results_without_provenance():
+    old = {"name": "x", "kcal": 50.0, "nutrition_source": "offline FNDDS"}
+    gen = {"name": "y", "kcal": 50.0, "nutrition_source": "generic_fallback"}
+    none = {"name": "z", "kcal": None}
+    s = fm._nutrition_summary([old, gen, none])
+    assert s["items_by_kind"] == {"table": 1, "generic": 1, "none": 1} and s["totals_incomplete"] and s["totals_approximate"]
+    assert fm._nutrition_summary([old])["totals_incomplete"] is False
