@@ -406,6 +406,7 @@ def _isn(x):
 # metric -> (level, numerator fn, denominator fn) on item rows / scene rec / pair rows
 ITEM_METRICS = {
     "mIoU": lambda r: (r["iou"], 1),
+    "best_iou": lambda r: (r["best_iou"], 1),
     **{o + "_rate": (lambda o: lambda r: (float(r["outcome"] == o), 1))(o) for o in OUTCOMES},
     "name_acc": lambda r: (r["name_ok"], 1) if _isn(r["name_ok"]) else (0, 0),
     "name_acc_substr": lambda r: (r["name_sub"], 1) if _isn(r["name_sub"]) else (0, 0),
@@ -449,7 +450,7 @@ def groups(res):
     return g
 
 
-ALL_METRICS = HEADLINE + ["name_acc", "name_acc_substr", "contact_frac", "pair_separated"]
+ALL_METRICS = HEADLINE + ["best_iou", "name_acc", "name_acc_substr", "contact_frac", "pair_separated"]
 
 
 def summarize(res, B=2000, seed=0) -> dict:
