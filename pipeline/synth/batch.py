@@ -256,6 +256,10 @@ def run_scene(i, sid, args, assets, cache, hdris, surfaces, n5k, bproc, sdir, rd
             if it["dynamic"] and it["fmt"] != "npz" and it["asset_id"] in by_id:
                 it["collision"] = str(ensure_collision(by_id[it["asset_id"]], cache).resolve())
         (sdir / "spec.json").write_text(json.dumps(spec, indent=1, default=lambda o: o.tolist()))
+    if args.mesh_only and attempt + 1 < args.max_attempts:        # still no serving after the in-scene redraws: resample
+        from .mesh_place import serving_ok
+        if not serving_ok(spec["container"]["kind"], len({it["category"] for it in spec["items"]}), len(spec["items"])):
+            raise Resample(["single_kind"])
     physics = "none"
     if args.preset == "hard" and args.physics == "mpm":
         physics = "mpm"

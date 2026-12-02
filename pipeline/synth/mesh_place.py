@@ -27,7 +27,7 @@ RIM_TOL_M = 0.010                       # a bowl's item may stand this far above
 BOWL_SCALE = (1.2, 1.5)                 # mesh-only bowls are enlarged by this factor (R, H): scans keep their real size
 BOWL_SLOPE_TOL_M = 0.018                # a bowl is curved everywhere: an item's centre may sit this far up the floor curve
 BOWL_EDGE_TOL_M = 0.035                 # ... and its corners this far (it settles a little tilted, as a real one would)
-SLOPE_TOL_M = 0.010                     # the dish surface may rise this much under an item (else it would slide / tilt)
+SLOPE_TOL_M = 0.018                     # the dish surface may rise this much under an item (else it would slide / tilt)
 SMALL_ITEM_MAX_M = 0.045                # scans smaller than this (longest side) are served as several copies
 SMALL_ITEM_MAX_ML = 25.0
 MAX_COPIES = 5
@@ -348,6 +348,27 @@ def place_items(rng: np.random.Generator, pieces: list[dict], z_in, lim_r: float
         else:
             placed.append(found)
     return placed, unplaced
+
+
+def place_best(rng: np.random.Generator, pieces: list[dict], z_in, lim_r: float, rim_h: float | None = None,
+               margin: float = MARGIN_M, attempts: int = 8) -> tuple[list[dict], list[int]]:
+    """place_items repeated (a greedy random packing can block itself): the attempt that places most pieces
+    (then the most footprint area) wins; stops at the first that places all."""
+    best = None
+    for _ in range(attempts):
+        pl, un = place_items(rng, pieces, z_in, lim_r, rim_h, margin)
+        key = (len(pl), sum(poly_area(q["poly"]) for q in pl))
+        if best is None or key > best[0]:
+            best = (key, pl, un)
+        if not un:
+            break
+    return best[1], best[2]
+
+
+def serving_ok(kind: str, n_kinds: int, n_pieces: int) -> bool:
+    """A mesh-only scene is a serving when it holds 2+ kinds of food; a bowl may hold one kind in 3+ copies
+    (several small pieces). One scan alone (a 232 mL apple on a plate) is never a serving."""
+    return n_kinds >= 2 or (kind == "bowl" and n_pieces >= 3)
 
 
 def max_overlap_margin(placed: list[dict]) -> float:

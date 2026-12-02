@@ -808,8 +808,17 @@ def sample_scene_hard(rng: np.random.Generator, assets: list[dict], out: Path, s
     in-scene top-up of extra scans / piles) is redrawn, up to 3 times (`redraws` in the meal log)."""
     for attempt in range(4):
         spec = _sample_scene_hard(rng, assets, out, scene_id, n_views, res_scale, max_items, hdris, surfaces, n5k, bowl_frac, max_repeat)
-        if spec["fill_fraction"] >= MIN_FILL or attempt == 3 or (MESH_ONLY is not None and spec["items"]):
-            break           # (mesh-only: sparse by design, redrawn only when nothing could be served)
+        if MESH_ONLY is not None:          # sparse by design: redrawn only when no serving (2+ kinds / a bowl of copies) came out
+            n_k = len({it["category"] for it in spec["items"]})
+            ok_ = mesh_place.serving_ok(spec["container"]["kind"], n_k, len(spec["items"]))
+            mo_ = spec.get("mesh_only") or {}
+            print(f"[mesh-only] {scene_id} try {attempt}: {mo_.get('dish', spec['container']['kind'])} | picked {mo_.get('picked')} | "
+                  f"placed {mo_.get('placed_list')} | dropped {mo_.get('dropped_list')} | kinds {n_k} -> {'ok' if ok_ else 'redraw'}", flush=True)
+            if ok_ or attempt == 3:
+                break
+            continue
+        if spec["fill_fraction"] >= MIN_FILL or attempt == 3:
+            break
     spec["meal"]["redraws"] = attempt
     (out / "spec.json").write_text(json.dumps(spec, indent=1, default=lambda o: o.tolist()))
     return spec
@@ -1425,7 +1434,7 @@ def _sample_scene_hard(rng: np.random.Generator, assets: list[dict], out: Path, 
                                    for p_ in pcs) > cap_:       # the dish came out smaller than asked: drop the smallest piece
             pcs.remove(min(pcs, key=lambda p_: mesh_place.poly_area(mesh_place.footprint_poly(p_["asset"])) * p_["scale"] ** 2))
             mesh_log["trimmed"] = mesh_log.get("trimmed", 0) + 1
-        placed_, unplaced_ = mesh_place.place_items(rng, pcs, c.z_in, fit_r if c.kind == "plate" else 0.9 * c.R,
+        placed_, unplaced_ = mesh_place.place_best(rng, pcs, c.z_in, fit_r if c.kind == "plate" else 0.9 * c.R,
                                                     c.H if c.kind == "bowl" else None, MESH_ONLY["margin_m"])
         for j_ in unplaced_:
             unfulfilled.append({"name": pcs[j_]["asset"]["category"], "reason": "no_fit"})
@@ -1435,7 +1444,14 @@ def _sample_scene_hard(rng: np.random.Generator, assets: list[dict], out: Path, 
             items[-1]["init_euler"] = [0.0, 0.0, pl["yaw"]]       # capture pose: original up axis, flat side down; no tumble
             items[-1]["footprint_xy"] = pl["poly"].tolist()
             items[-1]["damping"] = 0.7
-        mesh_log.update({"placed": len(placed_), "unplaced": len(unplaced_), "rejected": mesh_rejected[:40],
+        ar_ = lambda p_: mesh_place.poly_area(mesh_place.footprint_poly(p_["asset"])) * p_["scale"] ** 2 * 1e4
+        mesh_log.update({"picked": [f'{p_["asset"]["category"]}#{p_["group"]}' for p_ in mesh_pieces],
+                         "placed_list": [f'{pcs[q_["index"]]["asset"]["category"]} {ar_(pcs[q_["index"]]):.0f}cm2 {pcs[q_["index"]]["asset"]["volume_ml"] * pcs[q_["index"]]["scale"] ** 3:.0f}mL'
+                                         for q_ in sorted(placed_, key=lambda q: q["index"])],
+                         "dropped_list": [f'{pcs[j_]["asset"]["category"]}:no_fit' for j_ in unplaced_]
+                         + [f'{r_["id"]}:{r_["reason"]}' for r_ in mesh_rejected if r_["reason"] == "area_cap"],
+                         "dish": f"{c.kind} R={c.R * 1e3:.0f}mm fit_r={fit_r * 1e3:.0f}mm H={c.H * 1e3:.0f}mm",
+                         "placed": len(placed_), "unplaced": len(unplaced_), "rejected": mesh_rejected[:40],
                          "min_gap_mm": float(min(mesh_place.max_overlap_margin(placed_), 1.0) * 1e3)})
 
     # requested scans first, biggest item first, then the small-item piles / garnish

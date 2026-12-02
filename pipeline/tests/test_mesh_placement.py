@@ -268,3 +268,27 @@ def test_real_index_plates_get_a_mix_and_bowls_several_pieces():
     assert min(kinds_plate) >= 2 and np.mean(kinds_plate) >= 2.3         # never one scan alone on a plate
     assert max(big_share) <= mp.GROUP_SHARE + 1e-9                       # no kind takes more than its share
     assert np.mean(np.array(pieces_bowl) >= 2) >= 0.5 and min(pieces_bowl) >= 1
+
+
+def test_serving_ok_rules():
+    assert not mp.serving_ok("plate", 1, 1)                 # a lone 232 mL apple is not a serving
+    assert not mp.serving_ok("plate", 1, 4)                 # nor four copies on a plate
+    assert mp.serving_ok("plate", 2, 2)
+    assert mp.serving_ok("bowl", 1, 3) and not mp.serving_ok("bowl", 1, 1)
+
+
+@pytest.mark.skipif(not INDEX.exists(), reason="real asset index not available")
+def test_mesh_only_scenes_are_servings_and_log_one_line(tmp_path, capsys):
+    from synth import spec_hard
+    from synth.spec_hard import sample_scene_hard
+    spec_hard.enable_mesh_only("alternate", (2, 4))
+    try:
+        assets = _real_assets()
+        for i in range(901000, 901016):
+            sp = sample_scene_hard(np.random.default_rng([901, i]), assets, tmp_path / f"s{i}", f"s{i:06d}", n_views=4, res_scale=0.25)
+            assert mp.serving_ok(sp["container"]["kind"], len({it["category"] for it in sp["items"]}), len(sp["items"])), i
+            assert sp["mesh_only"]["placed_list"] and sp["mesh_only"]["dish"]
+        out = capsys.readouterr().out
+        assert out.count("[mesh-only] s901000") >= 1 and "picked" in out and "placed" in out and "dropped" in out
+    finally:
+        spec_hard.MESH_ONLY = None
