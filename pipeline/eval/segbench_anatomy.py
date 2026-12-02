@@ -65,6 +65,30 @@ def item_heights(gxyz, glab, ids):
     return out
 
 
+def fit_shift(gxyz, glab, px, tree=None, iters=15, gate=0.02, per_class=2000, seed=0):
+    """Translation-only ICP of the GT cloud onto the lifted cloud (GT used only for evaluation).  Every GT class (item / container / table)
+    is weighted equally so the table plane does not dominate the lateral components.  -> shift (3,) m to ADD to the GT points."""
+    rng = np.random.default_rng(seed)
+    tree = tree if tree is not None else cKDTree(px)
+    sel = np.concatenate([rng.choice(np.flatnonzero(glab == c), min(int((glab == c).sum()), per_class), replace=False) for c in np.unique(glab)])
+    G = np.asarray(gxyz[sel], np.float64)
+    cls = glab[sel]
+    wc = np.zeros(len(sel))
+    for c in np.unique(cls):
+        wc[cls == c] = 1.0 / (cls == c).sum()
+    sh = np.zeros(3)
+    for _ in range(iters):
+        dd, nn = tree.query(G + sh)
+        m = dd < gate
+        if m.sum() < 50:
+            break
+        step = ((px[nn[m]] - (G[m] + sh)) * wc[m, None]).sum(0) / wc[m].sum()
+        sh = sh + step
+        if np.linalg.norm(step) < 1e-5:
+            break
+    return sh
+
+
 def decompose(gl, d, nn, plab, raw, tol, i, j, ev=None):
     """IoU-loss pieces (fractions of the union) for GT item id i vs pred id j (0 = none).  ev: per-lifted-point evidence array (NaN = no view) or None.
     Returns dict with iou, union, n_g, n_a and BASE_CATS (+EV_CATS when ev is given)."""
@@ -197,7 +221,7 @@ def evidence(sd, dump_npz, pts, items, thresh, min_gt_px=100):
 
 
 # ---------------------------------------------------------------- per scene
-def analyse_scene(scene, mrec, runs, dump_dir, tol_mm=6.0, oracle_tol_mm=6.0, gt_visible=True, sam_thresh=0.3, use_evidence=True, seed=0):
+def analyse_scene(scene, mrec, runs, dump_dir, tol_mm=6.0, oracle_tol_mm=6.0, gt_visible=True, sam_thresh=0.3, use_evidence=True, seed=0, align=False, write_aligned=None):
     sd = Path(mrec["scan_dir"])
     gt = SB.load_gt(sd, gt_visible)
     gfull = SB.load_gt(sd, False)
@@ -210,6 +234,13 @@ def analyse_scene(scene, mrec, runs, dump_dir, tol_mm=6.0, oracle_tol_mm=6.0, gt
         raise SystemExit("anatomy needs <scene>.lift.npz runs (raw 253/254 labels)")
     plab = seg_label(raw)
     pred = {"xyz": px, "label": plab, "instances": {}}
+    shift = np.zeros(3)
+    if align:                                   # move GT into the lifted frame (removes the scene's rigid GT<->lift registration offset)
+        shift = fit_shift(gfull["xyz"], gfull["label"], px)
+        gt = {**gt, "xyz": gt["xyz"] + shift.astype(np.float32)}
+        gfull = {**gfull, "xyz": gfull["xyz"] + shift.astype(np.float32)}
+    if align and write_aligned:                 # lifted cloud moved by -shift = back into the (unshifted) GT frame, scorer-ready
+        SB.save_seg(Path(write_aligned) / scene, {"xyz": (px - shift.astype(np.float32)), "label": plab, "instances": {}})
     tol = tol_mm / 1000
     gx, gl = gt["xyz"], gt["label"]
     ids = [int(it["id"]) for it in gt["items"]]
@@ -243,7 +274,7 @@ def analyse_scene(scene, mrec, runs, dump_dir, tol_mm=6.0, oracle_tol_mm=6.0, gt
 
     hts = item_heights(gx, gl, ids)
     rng = np.random.default_rng(seed)
-    sens = {"scene": scene, "kind": mrec.get("kind"), "stratum": mrec.get("stratum")}
+    sens = {"scene": scene, "kind": mrec.get("kind"), "stratum": mrec.get("stratum"), "shift_mm": float(np.linalg.norm(shift) * 1000)}
     for t in (4, 6, 10):
         sens["miou_t%d" % t] = SB.score_scene(gt, pred, t, auto_contacts=False)["scene"]["miou"]
         dt_, nt_ = cKDTree(gfull["xyz"]).query(px)
@@ -444,12 +475,14 @@ def main(argv=None):
     ap.add_argument("--gt-full", action="store_true", help="use full GT instead of visible-only")
     ap.add_argument("--sam-thresh", type=float, default=0.3)
     ap.add_argument("--no-evidence", action="store_true")
+    ap.add_argument("--write-aligned", default=None, help="with --align: dir for <scene>.seg.npz of the lifted cloud shifted into the GT frame (for eval.segbench_score)")
+    ap.add_argument("--align", action="store_true", help="diagnostic: translate GT by a per-scene ICP shift onto the lifted cloud first")
     ap.add_argument("--boot", type=int, default=2000)
     a = ap.parse_args(argv)
     man = SB.load_manifest(a.manifest)
     rows, sens, rows2d = [], [], []
     for s in SB.parse_scenes(a.scenes):
-        r, se, r2 = analyse_scene(s, man[s], a.runs, a.dump, a.tol_mm, a.oracle_tol_mm, not a.gt_full, a.sam_thresh, not a.no_evidence)
+        r, se, r2 = analyse_scene(s, man[s], a.runs, a.dump, a.tol_mm, a.oracle_tol_mm, not a.gt_full, a.sam_thresh, not a.no_evidence, align=a.align, write_aligned=a.write_aligned)
         rows += r; rows2d += r2
         if se:
             sens.append(se)
