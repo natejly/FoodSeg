@@ -58,14 +58,23 @@ def flat_num(d, prefix: str = "", depth: int = 2) -> dict:
 # Files that cannot change the geometry/volume features a checkpoint was trained on (naming, name->density/nutrition lookup, the opt-in dish model, the CLI wrapper):
 # an edit there (other agents work on them) must not void a frozen checkpoint. dish_subtract is opt-in: a checkpoint trained without it must not be run with it.
 FINGERPRINT_SKIP = frozenset({"main.py", "matching.py", "nutrition.py", "naming.py", "naming_variants.py", "naming_signals.py", "name_fusion.py", "test_specific_beats_vague.py", "dish_subtract.py",
-                              "multisource.py", "name_hedge.py", "semantic_match.py"})
+                              "multisource.py", "name_hedge.py", "semantic_match.py",
+                              "gpt_assist.py"})   # gpt_assist.py: opt-in kcal/g helper, imported lazily by main.py / eval scripts only, not on the geometry path (never by run_meal or the geometry modules)
 # multisource.py (opt-in extra density sources, mass only), name_hedge.py / semantic_match.py (eval-only name arms; imported by nothing in foodscan) are new files the frozen plated checkpoint
 # never saw: skipping them restores the tree they were absent from. Checked bit-identical, results/plated_volume/ADOPTED_STACK.md.
 # density_table.py cannot be skipped (the checkpoint's hash includes its old bytes); its one edit (a branch gated on matching.ext_sources(), empty at the default level, mass only) is
 # accepted instead through FINGERPRINT_ALIASES: checkpoint fingerprint -> {fingerprint of a later tree whose geometry code is verified identical: why}. A new edit to any other file refuses again.
+HEAD_C1A97DAB_FP = "ff8cacd5195d8d8f68f8b6895e1df376b73291b1c6601a23a4d19969acb3dbdb"
+HEAD_C1A97DAB_WHY = ("c1a97dab: foodscan/gpt_assist.py added (a8b737cf, a4c78edd; now skipped) and calibrate.py, depth_upsample.py, underside.py deleted by 28a5d322 (imported by no remaining foodscan module). "
+                     "Replay of the stored SAM 3 dumps of the 120 v7h scenes with a git-archive of c1a97dab (Bouchet, 2026-12-02, headrun_c1a97dab): predicted volumes identical to the stored 8764833e run "
+                     "for all items (A0 246/246, A1 464/464, max abs diff 0, all 120 dish totals identical); strict per-item scores of both checkpoints reproduced (v1 31.96, v2 31.84); results/plated_volume/ADOPTED_STACK.md")
+PLATED_STACK_V2_FP = "3987048bfb2fcfe8ba0f42550d6e99b1eb8b83f335fea6cc43edf82365e6d6a2"   # meta["pipeline_version"] of results/plated_volume/frozen/stack_sam_v2.pkl (the adopted checkpoint); a numpy-2 test checks it against the pickle
 FINGERPRINT_ALIASES = {"ab7f57618149e1c5e6cdc796c086734dd60e01ce404fd2e6d925c2ae37f72698": {
     "e1e47703432cb2ab00ba362e4da1ccee090b9a506571ce7a42a4961684e2aefa": "density_table.lookup multisource branch (mass only); feature vectors bit-identical on 22 pool scenes, results/plated_volume/ADOPTED_STACK.md",
-    "3987048bfb2fcfe8ba0f42550d6e99b1eb8b83f335fea6cc43edf82365e6d6a2": "7124680a run_meal.py plated_gate hook: default None; when set, only picks merge/generic_prompt/learned_correction from the names before segmentation, no change to geometry, carve or feature code (git diff 7124680a~1 7124680a -- pipeline/foodscan; main.py is skipped)"}}
+    "3987048bfb2fcfe8ba0f42550d6e99b1eb8b83f335fea6cc43edf82365e6d6a2": "7124680a run_meal.py plated_gate hook: default None; when set, only picks merge/generic_prompt/learned_correction from the names before segmentation, no change to geometry, carve or feature code (git diff 7124680a~1 7124680a -- pipeline/foodscan; main.py is skipped)",
+    HEAD_C1A97DAB_FP: HEAD_C1A97DAB_WHY},
+    # stack_sam_v2.pkl (the checkpoint main.PLATED_STACK_CKPT points at; its own fingerprint is PLATED_STACK_V2_FP)
+    PLATED_STACK_V2_FP: {HEAD_C1A97DAB_FP: HEAD_C1A97DAB_WHY}}
 
 
 def pipeline_fingerprint(foodscan_dir: str | Path | None = None) -> str:

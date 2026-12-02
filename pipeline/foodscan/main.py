@@ -143,6 +143,41 @@ def _check_checkpoint(ckpt) -> None:
             raise RuntimeError(f"plated stack: checkpoint sha256 {got[:12]} != frozen {PLATED_STACK_SHA256[:12]} ({PLATED_STACK_CKPT})")
 
 
+def _check_version(ckpt) -> None:
+    """Refuse a checkpoint trained against another run_meal geometry (synth_learn.apply.check_version + FINGERPRINT_ALIASES) BEFORE any SAM 3 / lifting / volume work:
+    run_meal's apply_learned raises the same VersionMismatch only after the whole pipeline ran, which leaves a plated scan with no result at all."""
+    from synth_learn import rm_model
+    from synth_learn.apply import VersionMismatch, check_version
+    _, meta = rm_model.load_ckpt(ckpt)
+    try:
+        check_version({}, meta)
+    except VersionMismatch as e:
+        raise VersionMismatch(f"plated stack: {str(e).rsplit(';', 1)[0]}. To fix: verify the foodscan diff is geometry-neutral and add the current fingerprint to synth_learn.rm_features.FINGERPRINT_ALIASES "
+                              "(or the file to FINGERPRINT_SKIP if it is not on the geometry path), or retrain the checkpoint; to run without the learned correction pass --no-plated-stack") from None
+
+
+def _preflight_checkpoint(ckpt) -> None:
+    """Everything that can refuse the learned-correction checkpoint, before the expensive stages: exists, frozen sha256, pipeline fingerprint accepted."""
+    _check_checkpoint(ckpt)
+    _check_version(ckpt)
+
+
+def _learned_record(res: dict, decision: dict, ckpt) -> dict:
+    """result.json "learned" (additive): whether the learned volume correction changed this scan's volumes, and if not why. The corrected volumes are items[].volume_ml."""
+    if not decision.get("plated"):
+        return {"applied": False, "reason": f"plated stack off ({decision.get('reason')})"}
+    if res.get("status") == "naming_failed":
+        return {"applied": False, "reason": "naming failed before the correction ran"}
+    import hashlib
+    raw = res.get("items", [])
+    n = sum(1 for it in raw if it.get("learned_applied"))
+    min_items = (res.get("learned") or {}).get("gate_min_items") or GATE_MIN_ITEMS
+    out = {"applied": n > 0, "checkpoint_sha256": hashlib.sha256(Path(ckpt).read_bytes()).hexdigest()[:12], "n_items": len(raw), "n_items_corrected": n}
+    if not n:
+        out["reason"] = f"fewer than {min_items} kept items ({len(raw)})" if len(raw) < min_items else "no item passed the correction's own gate"
+    return out
+
+
 class _NamingGate:
     """run_meal's plated_gate hook for live VLM naming: called with the names right after the naming stage, returns the PLATED_STACK overrides (or {}); keeps the decision."""
     def __init__(self):
@@ -152,7 +187,7 @@ class _NamingGate:
     def __call__(self, names) -> dict:
         self.decision = names_decision(names, "vlm_names")
         if self.decision["plated"]:
-            _check_checkpoint(PLATED_STACK["learned_correction"])
+            _preflight_checkpoint(PLATED_STACK["learned_correction"])       # before SAM 3 / segmentation
             self.overrides = dict(PLATED_STACK)
         print("[plated gate]", self.decision["reason"])
         return self.overrides
@@ -413,7 +448,7 @@ def run(scan_dir: Path, out_dir: Path, *, names: list[str] | None = None, masks_
     eff = {**SETTINGS, **(PLATED_STACK if decision["plated"] else {}), "plated_stack": bool(decision["plated"])}
     kw = {k: v for k, v in eff.items() if k not in ("seg_mode", "linker", "simplify_names", "rename_fusion", "matching", "plated_stack", "gpt_assist", "gpt_model")}
     if kw.get("learned_correction") is not None:
-        _check_checkpoint(kw["learned_correction"])
+        _preflight_checkpoint(kw["learned_correction"])                 # before any segmentation / lifting / volume work
     if oracle:
         if masks_dir is not None:
             masks_dir = _oracle_masks(Path(masks_dir), names, out_dir)
@@ -455,7 +490,8 @@ def run(scan_dir: Path, out_dir: Path, *, names: list[str] | None = None, masks_
     warnings += tw
     status = "naming_failed" if base == "naming_failed" else _status(items, base)
     result = {"schema_version": SCHEMA_VERSION, "scan": scan_dir.name, "status": status, "capture_mode": capture_mode, "pose_source": res.get("pose_source"),
-              "warnings": warnings, "plated_gate": decision, "config": {"settings": eff, "git_commit": _git_commit()},
+              "warnings": warnings, "plated_gate": decision, "learned": _learned_record(res, decision, eff.get("learned_correction") or PLATED_STACK_CKPT),
+              "config": {"settings": eff, "git_commit": _git_commit()},
               "timings_s": {}, "totals": totals, "items": items}
     mdir = Path(masks_dir) if masks_dir else scan_dir / "masks"
     render_overlay(scan_dir, result, mdir, out_dir / "overlay.png")

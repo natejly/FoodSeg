@@ -64,3 +64,11 @@ The conclusion is unchanged (removing the timing inputs did not move v7). Raw: `
 
 ## Superseded statements above
 The "Gate" paragraph (scanMode only, "every app scan stays on the default path"), the checkpoint sha `3c4b7ecd...`, and the "Wall-clock features in the checkpoint" limit are replaced by this section. Fingerprint: the new checkpoint carries HEAD's fingerprint natively; the aliases for the old checkpoint remain in `FINGERPRINT_ALIASES`.
+
+## The fingerprint at c1a97dab (2026-12-02)
+At c1a97dab the fingerprint was `b97b13ca...`, accepted by neither checkpoint, so a plated scan ran the whole pipeline and then died in `apply_learned` with `VersionMismatch` (no result). Two bookkeeping causes, no geometry change:
+- `foodscan/gpt_assist.py` was added (a8b737cf, a4c78edd): the opt-in kcal/g helper, imported lazily by `main.py` and eval scripts, never by `run_meal` or a geometry module. It is now in `FINGERPRINT_SKIP`.
+- Cleanup 28a5d322 deleted `calibrate.py`, `depth_upsample.py`, `underside.py`; no remaining foodscan module imports them.
+With `gpt_assist.py` skipped, HEAD's fingerprint is `ff8cacd5...`; it is aliased in `FINGERPRINT_ALIASES` under both the v1 key (`ab7f5761...`) and the v2 key (`3987048b...`, `PLATED_STACK_V2_FP`).
+Replay evidence (Bouchet, 2026-12-02, outputs `headrun_c1a97dab`): the stored SAM 3 dumps of the 120 v7h scenes replayed with a git-archive of c1a97dab give volumes identical to the stored 8764833e run for every item (A0 246/246, A1 464/464, max abs diff 0, all 120 dish totals identical); the strict per-item scores of both checkpoints reproduce (v1 31.96, v2 31.84).
+Also: `main.py` now checks the checkpoint's fingerprint (`_check_version`) before SAM 3 / lifting / volume, so a mismatch fails at once with instructions (not after the pipeline), and `result.json` has a `learned` block (applied, checkpoint sha prefix, items corrected, reason if not). `eval/v7_score.py` honours aliases.

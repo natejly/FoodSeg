@@ -58,9 +58,13 @@ def test_gate_decision_records_source_and_reason():
     assert fm.gate_decision(None, {})["plated"] is False                           # oracle masks, no names: off
 
 
+_REAL_CHECK_VERSION = fm._check_version
+
+
 def _spy_run_meal(monkeypatch):
     from foodscan import run_meal
     seen = []
+    monkeypatch.setattr(fm, "_check_version", lambda ckpt: None)      # the pickle needs numpy 2 to load; the fingerprint pre-check has its own tests below
     monkeypatch.setattr(run_meal, "run", lambda *a, **k: seen.append(k) or (_ for _ in ()).throw(RuntimeError("stop")))
     return seen
 
@@ -96,6 +100,7 @@ def _spy_naming(monkeypatch, vlm_names):
     """run_meal.run stand-in for live VLM mode: calls the plated_gate hook with the VLM names like _run does after naming, then stops."""
     from foodscan import run_meal
     seen = []
+    monkeypatch.setattr(fm, "_check_version", lambda ckpt: None)
 
     def fake(scan, *a, **k):
         seen.append(k)
@@ -335,9 +340,23 @@ def test_head_fingerprint_is_accepted_by_the_configured_checkpoint():
     """Needs no unpickling (never skips): any foodscan edit that moves the fingerprint off the adopted checkpoint's accepted set breaks plated scans, so fail here."""
     pytest.importorskip("pandas")
     from synth_learn import rm_features as F
-    ckpt_fp = "ab7f57618149e1c5e6cdc796c086734dd60e01ce404fd2e6d925c2ae37f72698"      # fingerprint stamped in results/plated_volume/frozen/stack_sam.pkl
+    assert fm.PLATED_STACK_CKPT.name == "stack_sam_v2.pkl"             # F.PLATED_STACK_V2_FP is that checkpoint's fingerprint (checked against the pickle below, numpy 2)
+    ckpt_fp = F.PLATED_STACK_V2_FP
     have = F.pipeline_fingerprint()
-    assert have == ckpt_fp or have in F.FINGERPRINT_ALIASES[ckpt_fp], f"foodscan fingerprint {have} not accepted by the plated checkpoint: verify the diff is geometry-neutral and alias it, or retrain"
+    assert have == ckpt_fp or have in F.FINGERPRINT_ALIASES.get(ckpt_fp, {}), f"foodscan fingerprint {have} not accepted by the plated checkpoint: verify the diff is geometry-neutral and alias it, or retrain"
+    v1 = "ab7f57618149e1c5e6cdc796c086734dd60e01ce404fd2e6d925c2ae37f72698"     # old v1 checkpoint (kept, not used)
+    assert have == v1 or have in F.FINGERPRINT_ALIASES[v1]
+
+
+def test_expected_v2_fingerprint_matches_the_pickle():
+    pytest.importorskip("pandas")
+    from synth_learn import rm_features as F
+    from synth_learn import rm_model as M
+    try:
+        _, meta = M.load_ckpt(fm.PLATED_STACK_CKPT)
+    except Exception as e:                       # noqa: BLE001  numpy 2 needed to unpickle
+        pytest.skip(f"checkpoint not loadable here: {e}")
+    assert meta["pipeline_version"] == F.PLATED_STACK_V2_FP
 
 
 def test_adopted_checkpoint_is_timing_free_and_carries_head_fingerprint():
@@ -349,4 +368,89 @@ def test_adopted_checkpoint_is_timing_free_and_carries_head_fingerprint():
     except Exception as e:                       # noqa: BLE001  numpy 2 needed to unpickle
         pytest.skip(f"checkpoint not loadable here: {e}")
     assert not any(F.is_wallclock(c) for b in models.values() for c in b.cols)
-    assert meta["pipeline_version"] == F.pipeline_fingerprint()        # native, no alias
+    have = F.pipeline_fingerprint()
+    assert meta["pipeline_version"] == have or have in F.FINGERPRINT_ALIASES[meta["pipeline_version"]]       # native or verified alias
+
+
+def _fake_ckpt_version(monkeypatch, version):
+    """A checkpoint stand-in expecting `version`: sha check passes, load_ckpt returns its meta without unpickling."""
+    from synth_learn import rm_model
+    monkeypatch.setattr(fm, "_check_checkpoint", lambda ckpt: None)
+    monkeypatch.setattr(fm, "_check_version", _REAL_CHECK_VERSION)         # the spies stub it out
+    monkeypatch.setattr(rm_model, "load_ckpt", lambda path: ({}, {"pipeline_version": version, "git_commit_of_snapshot": "deadbeef"}))
+
+
+def test_fingerprint_mismatch_fails_before_any_pipeline_work(tmp_path, monkeypatch):
+    """A plated scan whose checkpoint does not accept the live fingerprint raises at once, with the fix, before run_meal / SAM 3 / lifting; an explicit --no-plated-stack still runs."""
+    pytest.importorskip("pandas")
+    from foodscan import run_meal
+    from synth_learn.apply import VersionMismatch
+    _fake_ckpt_version(monkeypatch, "0" * 64)
+    calls = []
+    monkeypatch.setattr(run_meal, "run", lambda *a, **k: calls.append(k) or (_ for _ in ()).throw(RuntimeError("stop")))
+    (tmp_path / "meta.json").write_text(json.dumps({"scanMode": "plated"}))
+    with pytest.raises(VersionMismatch, match="--no-plated-stack") as ei:                        # scanMode / oracle names: known at startup
+        fm.run(tmp_path, tmp_path / "out", names=["rice", "chicken"])
+    assert "000000000000" in str(ei.value) and "FINGERPRINT_ALIASES" in str(ei.value) and not calls
+    with pytest.raises(VersionMismatch):                                                         # --plated-stack flag
+        fm.run(tmp_path, tmp_path / "out", names=["rice"], plated_stack=True)
+    assert not calls
+    with pytest.raises(RuntimeError, match="stop"):                                              # explicitly disabled: no check, the old path runs
+        fm.run(tmp_path, tmp_path / "out", names=["rice", "chicken"], plated_stack=False)
+    assert len(calls) == 1 and "learned_correction" not in calls[0]
+
+
+def test_fingerprint_mismatch_in_vlm_mode_fails_in_the_naming_gate_before_sam(tmp_path, monkeypatch):
+    pytest.importorskip("pandas")
+    from foodscan import segment
+    from synth_learn.apply import VersionMismatch
+    sam = []
+    monkeypatch.setattr(segment, "segment_scan", lambda *a, **k: sam.append(1))
+    (tmp_path / "meta.json").write_text("{}")
+    seen = _spy_naming(monkeypatch, ["rice", "grilled chicken", "broccoli"])      # the hook is the first thing run_meal does after naming
+    _fake_ckpt_version(monkeypatch, "0" * 64)
+    with pytest.raises(VersionMismatch, match="--no-plated-stack"):
+        fm.run(tmp_path, tmp_path / "out")
+    assert seen and seen[-1]["plated_gate"].overrides == {} and not sam
+    seen = _spy_naming(monkeypatch, ["steak", "gravy"])                           # steak + gravy count as one food: single-item path, no check needed
+    with pytest.raises(RuntimeError, match="stop"):
+        fm.run(tmp_path, tmp_path / "out")
+
+
+def test_aliased_fingerprint_passes_the_preflight(monkeypatch):
+    pytest.importorskip("pandas")
+    from synth_learn import rm_features as F
+    _fake_ckpt_version(monkeypatch, F.PLATED_STACK_V2_FP)
+    fm._preflight_checkpoint(fm.PLATED_STACK_CKPT)                  # HEAD fingerprint is aliased under the v2 key
+
+
+def test_result_records_whether_the_learned_correction_was_applied():
+    on = {"plated": True, "reason": "x"}
+    ck = fm.PLATED_STACK_CKPT
+    sha = fm.PLATED_STACK_SHA256[:12]
+    ok = fm._learned_record({"status": "ok", "items": [{"learned_applied": True}, {"learned_applied": True}, {"learned_applied": False}], "learned": {"gate_min_items": 2}}, on, ck)
+    assert ok == {"applied": True, "checkpoint_sha256": sha, "n_items": 3, "n_items_corrected": 2}
+    one = fm._learned_record({"status": "ok", "items": [{"learned_applied": False}], "learned": {"gate_min_items": 2, "applied": False}}, on, ck)
+    assert one["applied"] is False and one["n_items_corrected"] == 0 and "fewer than 2 kept items" in one["reason"] and one["checkpoint_sha256"] == sha
+    off = fm._learned_record({"status": "ok", "items": [{"id": 1}]}, {"plated": False, "reason": "single item"}, ck)
+    assert off["applied"] is False and "plated stack off" in off["reason"] and "checkpoint_sha256" not in off
+    nf = fm._learned_record({"status": "naming_failed", "items": []}, on, ck)
+    assert nf["applied"] is False and "naming failed" in nf["reason"]
+
+
+def test_result_json_carries_the_learned_block_applied_and_not(tmp_path, monkeypatch):
+    """End to end through fm.run with a stubbed run_meal: result.json has `learned`, applied true after a corrected 2-item run, false (with reason) for the unchanged path."""
+    from foodscan import run_meal
+    monkeypatch.setattr(fm, "_preflight_checkpoint", lambda ckpt: None)
+    monkeypatch.setattr(fm, "render_overlay", lambda *a, **k: None)
+    items = lambda flag: [{"id": i + 1, "name": n, "volume_envelope_ml": 100.0, "volume_ml": 100.0, "learned_applied": flag} for i, n in enumerate(("rice", "chicken"))]    # noqa: E731
+    state = {}
+    monkeypatch.setattr(run_meal, "run", lambda *a, **k: {"status": "ok", "items": items(state["flag"]), "learned": {"gate_min_items": 2}})
+    (tmp_path / "meta.json").write_text(json.dumps({"scanMode": "plated"}))
+    for flag in (True, False):
+        state["flag"] = flag
+        res = fm.run(tmp_path, tmp_path / "out", names=["rice", "chicken"])
+        assert res["learned"]["applied"] is flag and res["learned"]["n_items_corrected"] == (2 if flag else 0)
+        assert json.loads((tmp_path / "out" / "result.json").read_text())["learned"] == res["learned"]
+    res = fm.run(tmp_path, tmp_path / "out", names=["rice", "chicken"], plated_stack=False)
+    assert res["learned"]["applied"] is False and "plated stack off" in res["learned"]["reason"]

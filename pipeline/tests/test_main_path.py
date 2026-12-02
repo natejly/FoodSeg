@@ -16,6 +16,7 @@ sys.path.insert(0, str(HERE.parent))
 sys.path.insert(0, str(HERE))
 import make_truedepth_scan as mtd  # noqa: E402
 from foodscan import main as fm  # noqa: E402
+from _data_gate import needs_fndds  # noqa: E402
 
 REPO = HERE.parents[1]
 SCHEMA_ITEM = {"id", "name", "name_source", "kind", "footprint_cm2", "volume_ml", "volume_envelope_ml", "mass_g", "density_g_per_ml",
@@ -98,6 +99,7 @@ def test_result_schema_v1(lidar):
     assert SCHEMA_ITEM <= set(res["items"][0])
     assert set(res["totals"]) == {"kcal", "protein_g", "carb_g", "fat_g", "mass_g"}
     assert res["config"]["settings"] == {**fm.SETTINGS, "plated_stack": False} and "git_commit" in res["config"] and res["timings_s"]["total"] > 0
+    assert res["learned"]["applied"] is False and "plated stack off" in res["learned"]["reason"]      # additive block: the learned correction did not run
     assert json.loads((out / "result.json").read_text()) == res
     assert (out / "overlay.png").stat().st_size > 0 and Image.open(out / "overlay.png").size[0] > 0
 
@@ -126,6 +128,7 @@ def test_volume_close_to_gt(lidar):
     assert abs(vols["rice"] - 72.0) / 72.0 < 0.10 and abs(vols["kiwi"] - 84.8) / 84.8 < 0.10, vols
 
 
+@needs_fndds
 def test_recompute_same_name_matches_pipeline(truedepth):
     res = truedepth[3]
     again = fm.recompute(res, {it["id"]: it["name"] for it in res["items"]}, set())
@@ -157,6 +160,7 @@ def _meal():
             "totals": totals, "items": items}
 
 
+@needs_fndds
 def test_recompute_rename_changes_mass():
     r = _meal()
     new = fm.recompute(r, {1: "broccoli"}, set())
@@ -167,6 +171,7 @@ def test_recompute_rename_changes_mass():
     assert r["items"][0]["name"] == "rice"                       # the input is not mutated
 
 
+@needs_fndds
 def test_recompute_kind_change_warns():
     r = _meal()
     new = fm.recompute(r, {1: "ketchup"}, set())
@@ -175,6 +180,7 @@ def test_recompute_kind_change_warns():
     assert same["items"][0]["kind"] == r["items"][0]["kind"] and fm.KIND_WARNING not in same["items"][0]["warnings"]
 
 
+@needs_fndds
 def test_recompute_unknown_food(monkeypatch):
     r = _meal()
     monkeypatch.setitem(fm.SETTINGS, "rename_fusion", False)     # fusion off: the typed name is priced as before
@@ -185,6 +191,7 @@ def test_recompute_unknown_food(monkeypatch):
     assert new["status"] == "partial"
 
 
+@needs_fndds
 def test_recompute_generic_rename_keeps_vlm_lookup(monkeypatch):
     r = _meal()
     a = r["items"][1]                                            # kiwi
@@ -205,6 +212,7 @@ def test_recompute_empty_rename_and_old_result():
     assert "lookup_name" not in old["items"][0] and fm.recompute(old, {}, set())["totals"] == old["totals"]
 
 
+@needs_fndds
 def test_recompute_delete():
     r = _meal()
     new = fm.recompute(r, {}, {1})
@@ -277,6 +285,7 @@ def test_generic_names_is_naming_failed(tmp_path, monkeypatch, no_sam):
 def test_poses_kwarg_passed_through(tmp_path, monkeypatch):
     from foodscan import run_meal
     seen = []
+    monkeypatch.setattr(fm, "_check_version", lambda ckpt: None)      # two foods = plated stack: the checkpoint pre-check would unpickle it (numpy 2); tested in test_plated_stack.py
     monkeypatch.setattr(run_meal, "run", lambda *a, **k: seen.append(k.get("poses")) or (_ for _ in ()).throw(RuntimeError("stop")))
     scan, masks = _lidar_scan(tmp_path, frames=8)
     for kw, want in (({}, "auto"), ({"poses": "arkit"}, "arkit")):

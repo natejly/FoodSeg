@@ -85,7 +85,7 @@ def main(argv=None):
         tab[arm] = (items, scenes, gts)
         ver = {str(v) for v in scenes["pipeline_version"].dropna().unique()}
         print(arm, var, "scenes ok", len(res), "errored", bad[arm], "pipeline versions", [v[:12] for v in ver])
-        if arm == "A1" and ver != {meta["pipeline_version"]} and not a.restamped_ckpt:
+        if arm == "A1" and (not ver or not ver <= {meta["pipeline_version"], *F.FINGERPRINT_ALIASES.get(meta["pipeline_version"], {})}) and not a.restamped_ckpt:   # same acceptance rule as synth_learn.apply.check_version
             raise SystemExit(f"pipeline fingerprint of the A1 results {ver} != checkpoint {meta['pipeline_version']}: refusing (no --force)")
         missing = sorted(set(want) - set(scenes["scene"]))
         print(arm, "scenes expected", len(want), "missing", len(missing), missing[:10])
