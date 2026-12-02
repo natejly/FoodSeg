@@ -1007,10 +1007,16 @@ def _sample_scene_hard(rng: np.random.Generator, assets: list[dict], out: Path, 
                 rng, real, "plate", MESH_ONLY["n_items"], mesh_place.USABLE_FRAC["plate"] * np.pi * fit_max ** 2,
                 MESH_ONLY["rejects"], None, fit_max, MESH_ONLY["scale"], mesh_rejected)
         else:
-            use_r = c.r_at_height(c.floor + 0.3 * (c.H - c.floor))
+            k_b = float(rng.uniform(*mesh_place.BOWL_SCALE))     # real scans are big: a bowl for them is a larger one
+            c = replace(c, R=c.R * k_b, H=c.H * k_b, rim_w=c.rim_w * k_b, foot_r=c.foot_r * k_b)
+            V, F = c.mesh()
+            np.savez_compressed(out / "container.npz", V=V.astype(np.float32), F=F.astype(np.int32))
+            spec["container"].update(c.to_json())
+            spec["container"]["capacity_ml"] = c.capacity_ml()
+            use_r = mesh_place.bowl_use_r(c)
             mesh_pieces = mesh_place.pick_items(
                 rng, real, "bowl", MESH_ONLY["n_items"], mesh_place.USABLE_FRAC["bowl"] * np.pi * use_r ** 2,
-                MESH_ONLY["rejects"], {"floor": c.floor, "H": c.H, "z_in": c.z_in}, c.R, MESH_ONLY["scale"], mesh_rejected)
+                MESH_ONLY["rejects"], {"floor": c.floor, "H": c.H, "z_in": c.z_in, "R": c.R}, c.R, MESH_ONLY["scale"], mesh_rejected)
     else:
         if meal["pile"]:
             add_group(meal["pile"])
@@ -1414,7 +1420,7 @@ def _sample_scene_hard(rng: np.random.Generator, assets: list[dict], out: Path, 
         """--mesh-only: the pieces at free spots of the dish (mesh_place.place_items), capture pose, yaw only; each is
         dropped from just above the dish surface (synth.mpm lowers it to MESH_DROP_GAP_M above what is under it)."""
         pcs = list(mesh_pieces)
-        cap_ = mesh_place.USABLE_FRAC[c.kind] * np.pi * (fit_r if c.kind == "plate" else 0.9 * c.R) ** 2
+        cap_ = mesh_place.USABLE_FRAC[c.kind] * np.pi * (fit_r if c.kind == "plate" else mesh_place.bowl_use_r(c)) ** 2
         while len(pcs) > 1 and sum(mesh_place.inflated_area(mesh_place.footprint_poly(p_["asset"]), p_["scale"], MESH_ONLY["margin_m"])
                                    for p_ in pcs) > cap_:       # the dish came out smaller than asked: drop the smallest piece
             pcs.remove(min(pcs, key=lambda p_: mesh_place.poly_area(mesh_place.footprint_poly(p_["asset"])) * p_["scale"] ** 2))

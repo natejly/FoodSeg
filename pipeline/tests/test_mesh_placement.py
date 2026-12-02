@@ -51,9 +51,11 @@ def test_plate_footprints_never_overlap_with_margin(seed):
 
 def test_placed_polygon_uses_yaw_and_scale_only():
     a = asset(0, 0.08, 0.04, 0.02)
-    P = mp.place_poly(mp.footprint_poly(a), (0.01, -0.02), np.pi / 2, 1.05)
+    P0 = mp.box_poly(0.08, 0.04)
+    P = mp.place_poly(P0, (0.01, -0.02), np.pi / 2, 1.05)
     assert np.allclose(P.mean(0), [0.01, -0.02], atol=1e-9)
     assert np.isclose(mp.poly_area(P), 0.08 * 0.04 * 1.05 ** 2)
+    assert np.isclose(np.ptp(P[:, 0]), 0.04 * 1.05) and np.isclose(np.ptp(P[:, 1]), 0.08 * 1.05)       # yawed 90 deg
     rng = np.random.default_rng(1)
     placed, _ = mp.place_items(rng, [{"asset": a, "scale": 1.0, "group": 0}], plate().z_in, plate().fit_r)
     assert placed[0]["z_start"] > placed[0]["z_bottom"]                                # dropped from just above the surface
@@ -104,7 +106,7 @@ def test_bowl_placement_stays_below_rim_tolerance(seed):
     for pl in placed:
         h = mp.asset_dims(pieces[pl["index"]]["asset"], pieces[pl["index"]]["scale"])[2]
         assert pl["z_bottom"] + h <= c.H + mp.RIM_TOL_M + 1e-9
-        assert pl["z_bottom"] - c.floor <= mp.SLOPE_TOL_M + 1e-9                      # sits on the floor, not on the wall
+        assert pl["z_bottom"] - c.floor <= mp.BOWL_EDGE_TOL_M + 1e-9                  # sits in the floor region, not up the wall
     assert mp.max_overlap_margin(placed) >= mp.MARGIN_M - 1e-9
 
 
@@ -230,3 +232,39 @@ def test_penetration_depth():
     assert deep > 8 and pair is not None                                              # 1 cm overlap
     assert mp.penetration_mm({1: (V, F), 2: (V + [0.0405, 0, 0], F)})[0] < 1.0       # apart
     assert mp.penetration_mm({1: (V, F), 2: (V + [0.0395, 0, 0], F)})[0] < mp.PEN_MM  # touching within the slack
+
+
+INDEX = Path("/tmp/foodseg-pics/work/assets_mf3d.jsonl")
+
+
+def _real_assets():
+    return [json.loads(line) for line in INDEX.read_text().splitlines() if line.strip()]
+
+
+@pytest.mark.skipif(not INDEX.exists(), reason="real asset index not available")
+def test_real_index_plates_get_a_mix_and_bowls_several_pieces():
+    from dataclasses import replace
+    from synth.geometry import sample_container
+    A = [a for a in _real_assets() if a.get("role", "food") == "food"]
+    kinds_plate, pieces_bowl, big_share = [], [], []
+    for sd in range(60):
+        rng = np.random.default_rng(sd)
+        c = sample_container(rng, "plate", p_square=0.5)
+        fm = c.fit_r * 0.128 / (c.R + c.rim_w)
+        cap = mp.USABLE_FRAC["plate"] * np.pi * fm ** 2
+        pcs = mp.pick_items(rng, A, "plate", (2, 4), cap, max_plate_r=fm)
+        kinds_plate.append(len({p["group"] for p in pcs}))
+        areas = {}
+        for p in pcs:
+            areas[p["group"]] = areas.get(p["group"], 0) + mp.inflated_area(mp.footprint_poly(p["asset"]), p["scale"])
+        big_share.append(max(areas.values()) / cap)
+        c = sample_container(rng, "bowl", p_square=0.5)
+        k = rng.uniform(*mp.BOWL_SCALE)
+        c = replace(c, R=c.R * k, H=c.H * k, rim_w=c.rim_w * k)
+        b = {"floor": c.floor, "H": c.H, "z_in": c.z_in, "R": c.R}
+        pcs = mp.pick_items(rng, A, "bowl", (2, 4), mp.USABLE_FRAC["bowl"] * np.pi * mp.bowl_use_r(c) ** 2, bowl=b, max_plate_r=c.R)
+        pl, _ = mp.place_items(rng, pcs, c.z_in, 0.9 * c.R, c.H) if pcs else ([], [])
+        pieces_bowl.append(len(pl))
+    assert min(kinds_plate) >= 2 and np.mean(kinds_plate) >= 2.3         # never one scan alone on a plate
+    assert max(big_share) <= mp.GROUP_SHARE + 1e-9                       # no kind takes more than its share
+    assert np.mean(np.array(pieces_bowl) >= 2) >= 0.5 and min(pieces_bowl) >= 1

@@ -21,13 +21,17 @@ import numpy as np
 # ---- constants (all lengths in metres) ----------------------------------------------------------
 MARGIN_M = 0.007                        # clearance kept between footprints (grid reaches 1.5 dx = 3 mm round a body)
 MAX_VOL_ML = {"plate": 250.0, "bowl": 120.0}          # larger scans dwarf the dish
-USABLE_FRAC = {"plate": 0.45, "bowl": 0.40}           # footprints (+ margin) may cover this share of the usable area
+USABLE_FRAC = {"plate": 0.45, "bowl": 0.5}           # footprints (+ margin) may cover this share of the usable area (bowl: its floor region, see bowl_use_r)
 MAX_ITEM_H_BOWL_M = 0.075               # tallest scan a bowl is offered (also bounded by the rim rule below)
 RIM_TOL_M = 0.010                       # a bowl's item may stand this far above the rim, not more
-SLOPE_TOL_M = 0.008                     # the dish surface may rise this much under an item (else it would slide / tilt)
+BOWL_SCALE = (1.2, 1.5)                 # mesh-only bowls are enlarged by this factor (R, H): scans keep their real size
+BOWL_SLOPE_TOL_M = 0.018                # a bowl is curved everywhere: an item's centre may sit this far up the floor curve
+BOWL_EDGE_TOL_M = 0.035                 # ... and its corners this far (it settles a little tilted, as a real one would)
+SLOPE_TOL_M = 0.010                     # the dish surface may rise this much under an item (else it would slide / tilt)
 SMALL_ITEM_MAX_M = 0.045                # scans smaller than this (longest side) are served as several copies
 SMALL_ITEM_MAX_ML = 25.0
 MAX_COPIES = 5
+GROUP_SHARE = 0.55                      # one kind of food may take at most this share of a plate (when 2+ kinds)
 MAX_PIECES = 8                          # pieces in one scene
 SCALE_RANGE = (0.95, 1.05)              # real size +- 5 %
 
@@ -74,6 +78,13 @@ def _hull2d(P: np.ndarray) -> np.ndarray:
     return np.array(lo[:-1] + up[:-1], float)
 
 
+def rounded_poly(sx: float, sy: float, n: int = 16, p: float = 2.5) -> np.ndarray:
+    """Superellipse footprint of a sx x sy item (area ~0.84 of its box): food is rounder than its bounding box."""
+    t = np.linspace(0, 2 * np.pi, n, endpoint=False)
+    c, s = np.cos(t), np.sin(t)
+    return np.stack([0.5 * sx * np.sign(c) * np.abs(c) ** (2 / p), 0.5 * sy * np.sign(s) * np.abs(s) ** (2 / p)], 1)
+
+
 def box_poly(sx: float, sy: float) -> np.ndarray:
     return np.array([[-sx / 2, -sy / 2], [sx / 2, -sy / 2], [sx / 2, sy / 2], [-sx / 2, sy / 2]])
 
@@ -87,7 +98,7 @@ def footprint_poly(a: dict, cache: dict | None = None) -> np.ndarray:
     if key in cache:
         return cache[key]
     sx, sy, _ = capture_dims(a["extent_m"], a.get("fmt", "obj"), a.get("up_axis", "Z"))
-    poly = box_poly(sx, sy)
+    poly = rounded_poly(sx, sy)                     # fallback when the mesh cannot be read
     p = a.get("path")
     if p and Path(p).is_file() and a.get("fmt") != "npz":
         try:
@@ -204,7 +215,7 @@ def eligible(a: dict, kind: str, rejects: set[str] = frozenset(), bowl: dict | N
     if h > MAX_ITEM_H_BOWL_M or h > bowl["H"] - bowl["floor"] + RIM_TOL_M:
         return "too_tall_for_bowl"
     zb = float(bowl["z_in"](circ))                  # centred in the bowl, its corners reach radius circ
-    if zb - bowl["floor"] > SLOPE_TOL_M:
+    if zb - bowl["floor"] > BOWL_EDGE_TOL_M:
         return "too_wide_for_bowl"
     if zb + h > bowl["H"] + RIM_TOL_M:
         return "above_rim"
@@ -239,13 +250,23 @@ def pick_items(rng: np.random.Generator, assets: list[dict], kind: str, n_groups
     keys = sorted(cats)
     if not keys:
         return []
-    w = np.array([1.0 / np.sqrt(10.0 + np.median([float(a.get("volume_ml") or 50.0) for a in cats[k]])) if kind == "bowl" else 1.0
-                  for k in keys])
+    # small things are favoured: strongly in a bowl, mildly on a plate (a mix, not the one biggest scan)
+    ex = 0.5 if kind == "bowl" else 0.25
+    w = np.array([1.0 / (10.0 + np.median([float(a.get("volume_ml") or 50.0) for a in cats[k]])) ** ex for k in keys])
     n_want = int(rng.integers(n_groups[0], n_groups[1] + 1))
     order = [keys[i] for i in rng.choice(len(keys), size=len(keys), replace=False, p=w / w.sum())]
     out: list[dict] = []
     area = 0.0
     g = 0
+    r_eff = np.inf                                   # bowl: radius of the region every chosen piece can stand in
+
+    def region_r(a: dict, s_: float) -> float:
+        """Largest radius at which a piece sits in the bowl: floor + BOWL_EDGE_TOL_M and no more than RIM_TOL_M over the rim."""
+        zlim = min(bowl["floor"] + BOWL_EDGE_TOL_M, bowl["H"] + RIM_TOL_M - asset_dims(a, s_)[2])
+        rs = np.linspace(0.0, bowl["R"], 300)
+        ok = np.asarray(bowl["z_in"](rs), float) <= zlim
+        return float(rs[ok].max()) if ok.any() else 0.0
+
     for k in order:
         if g >= n_want or len(out) >= MAX_PIECES:
             break
@@ -255,11 +276,20 @@ def pick_items(rng: np.random.Generator, assets: list[dict], kind: str, n_groups
         if kind == "bowl" and n > 1:
             n = min(MAX_COPIES + 1, n + 1)
         n = min(n, MAX_PIECES - len(out))
-        while n >= 1:
+        n_min = 2 if is_small(first) and MAX_PIECES - len(out) >= 2 else 1       # a small scan alone is not a serving
+        room = min(usable_area - area, GROUP_SHARE * usable_area if (n_want > 1 and kind == "plate") else usable_area)   # no kind eats the dish
+        while n >= n_min:
             copies = [first] + [pool[int(rng.integers(len(pool)))] for _ in range(n - 1)]
             sc = [float(rng.uniform(*scale_range)) for _ in copies]
             a_tot = sum(inflated_area(footprint_poly(a), s) for a, s in zip(copies, sc))
-            if area + a_tot <= usable_area:
+            r_new = r_eff
+            if kind == "bowl" and bowl is not None and "R" in bowl:       # the tallest / widest piece sets how much of the bowl is usable
+                r_new = min(r_eff, min(region_r(a, s) for a, s in zip(copies, sc)))
+                room = USABLE_FRAC["bowl"] * np.pi * r_new ** 2 - area
+                if not out:
+                    room = max(room, a_tot if n == n_min else 0.0)        # the first serving is always tried
+            if a_tot <= room:
+                r_eff = r_new
                 out += [{"asset": a, "scale": s, "group": g} for a, s in zip(copies, sc)]
                 area += a_tot
                 g += 1
@@ -302,7 +332,10 @@ def place_items(rng: np.random.Generator, pieces: list[dict], z_in, lim_r: float
             if rho.max() > lim_r:
                 continue
             zb = float(np.asarray(z_in(rho), float).max())
-            if zb - z0 > SLOPE_TOL_M:                      # keep to the flat part: on a wall it would slide to the middle
+            if rim_h is None:
+                if zb - z0 > SLOPE_TOL_M:
+                    continue
+            elif zb - z0 > BOWL_EDGE_TOL_M or float(np.asarray(z_in(np.array([np.linalg.norm(xy)])), float)[0]) - z0 > BOWL_SLOPE_TOL_M:
                 continue
             if rim_h is not None and zb + h > rim_h + RIM_TOL_M:
                 continue
@@ -451,3 +484,8 @@ def penetration_mm(meshes: dict, spacing: float = 3e-3, rng=None) -> tuple[float
     return worst, pair
 
 
+
+
+def bowl_use_r(c) -> float:
+    """Radius of a bowl's floor region: where its inner surface is within BOWL_EDGE_TOL_M of the floor."""
+    return float(c.r_at_height(c.floor + BOWL_EDGE_TOL_M))
