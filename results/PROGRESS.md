@@ -105,8 +105,8 @@ The gain is mainly that F1 removes F0's harm; F1 vs never asking is not signific
 |---|---|---|
 | **v6 confirmatory segmentation test** | Done. Adopt C0; Test A failed on extras (+1.02 vs +0.25) while per-item error and dish total improved. See 3g. | [PREREG.md](seg_upgrade/PREREG.md), [verdict.txt](seg_upgrade/v6/verdict.txt) |
 | **Plated naming improvement** | Null. None of the 5 variants (dish, sv, desc, top3, gcrop) beat base on TUNE (judge-yes recall 0.204; best eligible top3 0.199, paired -0.004 [-0.038, +0.026]); desc and gcrop collapsed. Nothing adopted, TEST never run. top3 alternatives give top-3 recall 0.252, a lead for the clarification layer, not tested there. | [NAMING_IMPROVE.md](user_hints/NAMING_IMPROVE.md) |
-| **Settings grid** | Only the seg arm C1 beat the default by more than 1 SE across datasets (TUNE, not fresh; TEST CI includes 0), and v6 now covers it. Flat knobs: shell model, view stride, seg post rule, density fallback, F1 vs F2/F3. Defaults hold (carve AC-f, pose_refine on, mass M, rename F1). GPU knobs were not explored. | [GRID_RESULTS.md](grid/GRID_RESULTS.md) |
-| **In progress: dish-subtraction volume experiment** | Running. No results yet and no write-up (`results/dish/` holds only the TUNE/TEST key lists). | `results/dish/` |
+| **Settings grid** | Only the seg arm C1 beat the default by more than 1 SE across datasets (TUNE, not fresh; TEST CI includes 0), and v6 now covers it. Flat knobs: shell model, view stride, seg post rule, density fallback, F1 vs F2/F3. Defaults hold (carve AC-f, pose_refine on, mass M, rename F1). GPU knobs were not explored. | [RESEARCH_HISTORY.md](../RESEARCH_HISTORY.md) (grid) |
+| **Dish-subtraction volume experiment** | Finished, not adopted: TEST strict median APE 28.1 -> 27.1 (-1.0 [-2.7, +1.4]); stays opt-in. | [RESEARCH_HISTORY.md](../RESEARCH_HISTORY.md) (dish) |
 
 ## 6. Honest caveats
 
@@ -137,6 +137,6 @@ The gain is mainly that F1 removes F0's harm; F1 vs never asking is not signific
 | Wrong-name detector | [user_hints/NAMING_RESULTS.md](user_hints/NAMING_RESULTS.md) |
 | Plated naming | [PLATED_NAMING_RESULTS.md](user_hints/PLATED_NAMING_RESULTS.md), [PLATED_NAMING_VALIDATE.md](user_hints/PLATED_NAMING_VALIDATE.md) |
 | Plated naming improvement | [NAMING_IMPROVE.md](user_hints/NAMING_IMPROVE.md), [NAMING_IMPROVE_PREREG.md](user_hints/NAMING_IMPROVE_PREREG.md) |
-| Settings grid | [grid/GRID_RESULTS.md](grid/GRID_RESULTS.md), [grid/GRID_PREREG.md](grid/GRID_PREREG.md) |
+| Settings grid | [RESEARCH_HISTORY.md](../RESEARCH_HISTORY.md) (files in git tag `archive/pre-cleanup-2026-12-01`, `results/grid/`) |
 
 Regenerate figures: `python results/progress_figs/make_figs.py`.

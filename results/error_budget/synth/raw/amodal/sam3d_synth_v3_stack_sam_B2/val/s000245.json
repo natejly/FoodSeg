@@ -1,1 +1,0 @@
-[{"scene": "s000245", "split": "val", "id": 1, "name": "yogurt", "gt_ml": 319.28986906159275, "off_container": false, "used": true, "res_auto_ml": 397.752, "env_ml": 358.9339664087144, "n_vis": 3774, "n_S": 0, "n_hull": 3852, "sf": 0.0, "base": 397.752, "p10": 397.752, "A": 397.752, "B": 397.752, "n_sam_cells": 0}]

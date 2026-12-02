@@ -84,9 +84,7 @@ On Bouchet use `--device CUDA:0` after installing the CUDA Open3D wheel.
 | `foodscan/container.py` | Empty-container template (scan each plate/bowl once) → occlusion-aware ICP under the food → height field → food volume relative to the container surface | synthetic bowl, 12 mm of food below the rim (40.7 cm³): template method **−1.4 %**, naive above-plane **0** (−100 %) |
 | `foodscan/view.py` | Open3D viewer | — |
 | `foodscan/nutrition.py` | FNDDS lookup via FoodData Central (cached, ranked), density table, volume→mass→kcal/macros | live on 2 queries with DEMO_KEY; needs a real key (`FDC_API_KEY`) |
-| `foodscan/calibrate.py` | Calibration report: every estimator + single-frame baseline vs true volumes, MAPE/bias | synthetic |
 | `foodscan/segment.py` | SAM 3 / 3.1 text-prompted video masks → `masks/*.png` + `instances.json` | **untested** (needs GPU + gated weights); written to the verified request API |
-| `foodscan/depth_upsample.py` | PromptDA LiDAR→RGB-res metric depth, KNN hole fill → `depth_hr/` | **untested** (needs GPU) |
 | `foodscan/refine_poses.py` | pycolmap: SIFT + sequential match, triangulate with poses fixed, BA poses only, re-align → `poses_refined.json` | **untested** (synthetic scan has no texture); written for 3.12, cluster has 4.2 |
 | `foodscan/naming.py` | VLM item naming from 2 views (Gemini, or any OpenAI-compatible endpoint e.g. vLLM Qwen3-VL); strict JSON | **untested** (needs API key) |
 | `foodscan/run_meal.py` | End to end: fuse → plane or container template → masks/clusters → per-item volume → nutrition → JSON | synthetic box 76.0 (+5.5 %, stride 2), synthetic bowl 40.1 (−1.5 %) |
@@ -129,6 +127,7 @@ Never run conda/pip/python work on the login node; it gets killed. Use `salloc`/
 
 ## Docs
 
+- `RESEARCH_HISTORY.md` — every thread tried (adopted, rejected, parked), with decisive numbers and how to recover the removed code from git tags
 - `docs/model_survey.md` — SOTA per stage, test matrix, SFT plans, compute budget
 - `docs/segmentation_robustness.md` — corruption/prompt/video robustness chapter plan
 - `docs/synthetic_data.md` — BlenderProc + MetaFood3D rendering recipe, LiDAR noise model

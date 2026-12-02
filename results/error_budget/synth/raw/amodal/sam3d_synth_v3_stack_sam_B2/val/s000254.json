@@ -1,1 +1,0 @@
-[{"scene": "s000254", "split": "val", "id": 1, "name": "risotto", "gt_ml": 141.8319128271115, "off_container": false, "used": true, "res_auto_ml": 139.352, "env_ml": 122.88533323794324, "n_vis": 3678, "n_S": 0, "n_hull": 4137, "sf": 0.0, "base": 139.352, "p10": 139.352, "A": 139.352, "B": 139.352, "n_sam_cells": 0}]

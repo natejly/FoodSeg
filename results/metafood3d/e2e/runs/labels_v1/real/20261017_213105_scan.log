@@ -1,131 +1,0 @@
-integrate:   0%|          | 0/104 [00:00<?, ?it/s]integrate:   2%|▏         | 2/104 [00:00<00:06, 15.83it/s]integrate:   4%|▍         | 4/104 [00:00<00:05, 16.73it/s]integrate:   6%|▌         | 6/104 [00:00<00:05, 16.88it/s]integrate:   8%|▊         | 8/104 [00:00<00:05, 17.02it/s]integrate:  10%|▉         | 10/104 [00:00<00:05, 17.08it/s]integrate:  12%|█▏        | 12/104 [00:00<00:05, 16.84it/s]integrate:  13%|█▎        | 14/104 [00:00<00:05, 16.62it/s]integrate:  15%|█▌        | 16/104 [00:00<00:05, 16.51it/s]integrate:  17%|█▋        | 18/104 [00:01<00:05, 16.58it/s]integrate:  19%|█▉        | 20/104 [00:01<00:05, 15.51it/s]integrate:  21%|██        | 22/104 [00:01<00:05, 16.05it/s]integrate:  23%|██▎       | 24/104 [00:01<00:04, 16.47it/s]integrate:  25%|██▌       | 26/104 [00:01<00:04, 16.84it/s]integrate:  27%|██▋       | 28/104 [00:01<00:04, 17.11it/s]integrate:  29%|██▉       | 30/104 [00:01<00:04, 17.21it/s]integrate:  31%|███       | 32/104 [00:01<00:04, 17.07it/s]integrate:  33%|███▎      | 34/104 [00:02<00:04, 17.00it/s]integrate:  35%|███▍      | 36/104 [00:02<00:03, 17.02it/s]integrate:  37%|███▋      | 38/104 [00:02<00:03, 17.10it/s]integrate:  38%|███▊      | 40/104 [00:02<00:03, 17.24it/s]integrate:  40%|████      | 42/104 [00:02<00:03, 17.13it/s]integrate:  42%|████▏     | 44/104 [00:02<00:03, 17.18it/s]integrate:  44%|████▍     | 46/104 [00:02<00:03, 17.28it/s]integrate:  46%|████▌     | 48/104 [00:02<00:03, 17.31it/s]integrate:  48%|████▊     | 50/104 [00:02<00:03, 17.42it/s]integrate:  50%|█████     | 52/104 [00:03<00:02, 17.53it/s]integrate:  52%|█████▏    | 54/104 [00:03<00:02, 17.61it/s]integrate:  54%|█████▍    | 56/104 [00:03<00:02, 17.59it/s]integrate:  56%|█████▌    | 58/104 [00:03<00:02, 17.57it/s]integrate:  58%|█████▊    | 60/104 [00:03<00:02, 17.59it/s]integrate:  60%|█████▉    | 62/104 [00:03<00:02, 17.50it/s]integrate:  62%|██████▏   | 64/104 [00:03<00:02, 17.60it/s]integrate:  63%|██████▎   | 66/104 [00:03<00:02, 17.61it/s]integrate:  65%|██████▌   | 68/104 [00:03<00:02, 17.55it/s]integrate:  67%|██████▋   | 70/104 [00:04<00:01, 17.59it/s]integrate:  69%|██████▉   | 72/104 [00:04<00:01, 17.57it/s]integrate:  71%|███████   | 74/104 [00:04<00:01, 17.57it/s]integrate:  73%|███████▎  | 76/104 [00:04<00:01, 17.60it/s]integrate:  75%|███████▌  | 78/104 [00:04<00:01, 17.72it/s]integrate:  77%|███████▋  | 80/104 [00:04<00:01, 17.91it/s]integrate:  79%|███████▉  | 82/104 [00:04<00:01, 18.26it/s]integrate:  81%|████████  | 84/104 [00:04<00:01, 18.56it/s]integrate:  83%|████████▎ | 86/104 [00:04<00:00, 18.74it/s]integrate:  85%|████████▍ | 88/104 [00:05<00:00, 18.77it/s]integrate:  87%|████████▋ | 90/104 [00:05<00:00, 18.71it/s]integrate:  88%|████████▊ | 92/104 [00:05<00:00, 18.62it/s]integrate:  90%|█████████ | 94/104 [00:05<00:00, 18.51it/s]integrate:  92%|█████████▏| 96/104 [00:05<00:00, 18.64it/s]integrate:  94%|█████████▍| 98/104 [00:05<00:00, 18.73it/s]integrate:  96%|█████████▌| 100/104 [00:05<00:00, 18.82it/s]integrate:  98%|█████████▊| 102/104 [00:05<00:00, 18.94it/s]integrate: 100%|██████████| 104/104 [00:05<00:00, 19.04it/s]integrate: 100%|██████████| 104/104 [00:05<00:00, 17.56it/s]
-/nfs/roberts/project/cpsc4900/cpsc4900_njl36/envs/thesis/lib/python3.12/site-packages/torch/jit/_script.py:1491: FutureWarning: `torch.jit.script` is deprecated. Please switch to `torch.compile` or `torch.export`.
-  warnings.warn(
-image: 2 food instances (2 named), prompts ['kiwi', 'sweet potato']
-{
- "scan": "20261017_213105_scan",
- "mass_rule": "envelope",
- "frames": 207,
- "support": {
-  "container": "plane",
-  "plane": {
-   "robust": true,
-   "gravity_fallback": false,
-   "tilt_deg": 0.345752956523373,
-   "n_inliers": 82455
-  },
-  "lift": {
-   "weighting": "cos+qual",
-   "merged_ids": {},
-   "frames": 207,
-   "agree_fraction": 0.9930202865654703
-  },
-  "merge": {
-   "merged": {},
-   "items": 2
-  }
- },
- "plane_normal": [
-  0.0028854659460515373,
-  0.9999817922942409,
-  0.0052999213458065015
- ],
- "container_fit_ok": null,
- "dropped_items": [],
- "items": [
-  {
-   "id": 1,
-   "name": "kiwi",
-   "mask_score": 0.958628189160628,
-   "label_margin": 0.9510907530784607,
-   "agree_fraction": 0.9775592536560767,
-   "n_points": 7932,
-   "crop": "label",
-   "crop_faces": 19044,
-   "crop_label_faces": 19044,
-   "kind": "single",
-   "kind_source": "name",
-   "volume_envelope_ml": 267.12633569504646,
-   "volume_ml": 267.12633569504646,
-   "envelope_ratio": 1.28,
-   "volume_solid_est_ml": 208.69244976175506,
-   "footprint_cm2": 63.64,
-   "height_mm": 55.79492167778856,
-   "height_max_mm": 58.09606799797634,
-   "mass_g": 208.69244976175506,
-   "mass_rule": "solid_material",
-   "density_used_g_ml": 1.0,
-   "density_kind": "material",
-   "density_source": "USDA FoodData Central SR Legacy (2018-04 CSV, food_portion.csv) https://fdc.nal.usda.gov/",
-   "density_conf": 0.9,
-   "mass_confidence": 0.54,
-   "density_g_per_ml": 1.0,
-   "kcal": 127.30239435467058,
-   "protein_g": 2.3790939272840075,
-   "carb_g": 30.59431313507329,
-   "fat_g": 1.0852007387611262,
-   "nutrition_source": "local:nutrition_local.csv - USDA FDC SR Legacy 168153 Kiwifruit green raw",
-   "nutrition_per_100g": {
-    "kcal": 61.0,
-    "protein_g": 1.14,
-    "carb_g": 14.66,
-    "fat_g": 0.52
-   }
-  },
-  {
-   "id": 2,
-   "name": "kiwi",
-   "mask_score": 0.9503887379227053,
-   "label_margin": 0.9293879866600037,
-   "agree_fraction": 0.9711815561959655,
-   "n_points": 4164,
-   "crop": "label",
-   "crop_faces": 10344,
-   "crop_label_faces": 10344,
-   "kind": "single",
-   "kind_source": "name",
-   "volume_envelope_ml": 102.12710704499165,
-   "volume_ml": 102.12710704499165,
-   "envelope_ratio": 1.28,
-   "volume_solid_est_ml": 79.78680237889972,
-   "footprint_cm2": 30.92,
-   "height_mm": 43.48890749717977,
-   "height_max_mm": 44.64793338634665,
-   "mass_g": 79.78680237889972,
-   "mass_rule": "solid_material",
-   "density_used_g_ml": 1.0,
-   "density_kind": "material",
-   "density_source": "USDA FoodData Central SR Legacy (2018-04 CSV, food_portion.csv) https://fdc.nal.usda.gov/",
-   "density_conf": 0.9,
-   "mass_confidence": 0.54,
-   "density_g_per_ml": 1.0,
-   "kcal": 48.66994945112883,
-   "protein_g": 0.9095695471194568,
-   "carb_g": 11.6967452287467,
-   "fat_g": 0.41489137237027857,
-   "nutrition_source": "local:nutrition_local.csv - USDA FDC SR Legacy 168153 Kiwifruit green raw",
-   "nutrition_per_100g": {
-    "kcal": 61.0,
-    "protein_g": 1.14,
-    "carb_g": 14.66,
-    "fat_g": 0.52
-   }
-  }
- ],
- "totals": {
-  "volume_ml": 369.2534427400381,
-  "volume_envelope_ml": 369.2534427400381,
-  "volume_solid_est_ml": 288.4792521406548,
-  "mass_g": 288.4792521406548,
-  "kcal": 175.97234380579943,
-  "protein_g": 3.288663474403464,
-  "carb_g": 42.291058363819985,
-  "fat_g": 1.5000921111314047
- },
- "prompt_names": [
-  "kiwi",
-  "sweet potato"
- ],
- "status": "ok",
- "relaxed_sam": false
-}

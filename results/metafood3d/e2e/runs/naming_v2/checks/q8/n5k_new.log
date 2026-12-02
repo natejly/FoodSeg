@@ -1,2 +1,0 @@
-old {'n': 150, 'empty': 0, 'generic_names': 1, 'items_per_dish': 2.7333333333333334, 'ingredient_recall_ge10pct': 0.6105919003115264, 'n_ingredients': 321}
-new {'n': 150, 'empty': 0, 'generic_names': 3, 'items_per_dish': 2.7, 'ingredient_recall_ge10pct': 0.5763239875389408, 'n_ingredients': 321}

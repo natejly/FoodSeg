@@ -1,1 +1,0 @@
-[{"scene": "s000252", "split": "val", "id": 1, "name": "white rice", "gt_ml": 183.54515621188582, "off_container": false, "used": true, "res_auto_ml": 187.152, "env_ml": 174.25815833234165, "n_vis": 2289, "n_S": 0, "n_hull": 2314, "sf": 0.0, "base": 187.152, "p10": 187.152, "A": 187.152, "B": 187.152, "n_sam_cells": 0}]
