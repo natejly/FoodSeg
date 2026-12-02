@@ -41,7 +41,7 @@ def select(orbit: Path) -> tuple[list[dict], dict]:
             continue
         if not 0.25 <= dens <= 1.3 or max(g["extent_cm"]) > 22 or mv > 700:
             continue
-        cand.append({"key": g["key"], "category": g["category"], "food_type": g["food_type"], "mesh_vol_ml": mv,
+        cand.append({"key": g["key"], "category": g["category"], "food_type": g["food_type"], "inst": g["inst"], "mesh_vol_ml": mv,
                      "vol_gt_ml": vg, "weight_g": g["weight_g"], "density": dens, "extent_cm": g["extent_cm"],
                      "agree": abs(mv / vg - 1)})
     stats["after_filters"] = len(cand)
@@ -82,7 +82,7 @@ def fix_case(d: Path) -> list[str]:
 
 
 def extract(tar_path: Path, sel: list[dict], out: Path) -> dict:
-    want = {(c["category"], c["food_type"]) for c in sel}
+    want = {(c["category"], c["inst"]) for c in sel}
     got: dict = {}
     out.mkdir(parents=True, exist_ok=True)
     with tarfile.open(tar_path, "r|gz") as t:

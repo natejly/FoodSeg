@@ -26,7 +26,7 @@ def main() -> None:
     ap.add_argument("--up-axis", default="Z")
     ap.add_argument("--workers", type=int, default=2)
     a = ap.parse_args()
-    sel = {(c["category"], c["food_type"]) for c in json.loads(Path(a.selection).read_text())["selected"]}
+    sel = {(c["category"], c["inst"]) for c in json.loads(Path(a.selection).read_text())["selected"]}
     meta = load_metafood3d_meta(Path(a.xlsx))
     recs = index_mesh_dir(Path(a.meshes) / "3D_Mesh", "metafood3d", meta, workers=a.workers)
     out = []
