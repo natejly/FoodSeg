@@ -218,7 +218,8 @@ def inflated_area(poly: np.ndarray, scale: float = 1.0, margin: float = MARGIN_M
 
 def is_small(a: dict) -> bool:
     sx, sy, h = asset_dims(a)
-    return max(sx, sy, h) <= SMALL_ITEM_MAX_M or float(a.get("volume_ml") or 1e9) <= SMALL_ITEM_MAX_ML
+    d = max(sx, sy, h)
+    return d <= SMALL_ITEM_MAX_M or (d <= 0.07 and float(a.get("volume_ml") or 1e9) <= SMALL_ITEM_MAX_ML)
 
 
 def pick_items(rng: np.random.Generator, assets: list[dict], kind: str, n_groups: tuple[int, int], usable_area: float,
