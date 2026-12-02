@@ -19,8 +19,12 @@ one() {
   name="$1"; kw="$2"
   python -m eval.segmethods.geom_refine --runs $RUNS --manifest $MANIFEST --scenes $SCENES --out $OUT/$name/seg --kw "$kw" > $OUT/$name.log 2>&1
   python -m eval.segbench_score --pred $OUT/$name/seg --scenes $SCENES --manifest $MANIFEST --out $OUT/$name/score --gt-visible --baseline $RUNS >> $OUT/$name.log 2>&1
+  if [ -n "${ALIGNED:-}" ]; then   # offset-free headline: shift into GT frame (per-scene shift from anatomy --align on the baseline), score in $OUT/<name>/aligned/score
+    python -m eval.segmethods.geom_align --lift $RUNS --aligned $ALIGNED --seg $OUT/$name/seg --out $OUT/$name/aligned/seg >> $OUT/$name.log 2>&1
+    python -m eval.segbench_score --pred $OUT/$name/aligned/seg --scenes $SCENES --manifest $MANIFEST --out $OUT/$name/aligned/score --gt-visible --baseline $ALIGNED >> $OUT/$name.log 2>&1
+  fi
   echo "$(date -Is) $name done" >> $OUT/progress.txt
 }
-export -f one; export RUNS SCENES MANIFEST OUT
+export -f one; export RUNS SCENES MANIFEST OUT ALIGNED
 while IFS=$'\t' read -r name kw; do [ -n "$name" ] && printf '%s\0%s\0' "$name" "$kw"; done < $CFGS | xargs -0 -n 2 -P 4 bash -c 'one "$0" "$1"'
 echo "$(date -Is) batch $CFGS done" >> $OUT/progress.txt

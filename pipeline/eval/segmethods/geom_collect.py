@@ -19,21 +19,22 @@ def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("root")
     ap.add_argument("--groups", default="overall")
+    ap.add_argument("--sub", default="score", help="score dir under each config, e.g. aligned/score")
     a = ap.parse_args(argv)
     root = Path(a.root)
-    cfgs = sorted(p.parent.parent.name for p in root.glob("*/score/summary.json"))
+    cfgs = sorted(p.parts[len(root.parts)] for p in root.glob(f"*/{a.sub}/summary.json"))
     for g in a.groups.split(","):
         print(f"\n### group = {g}\n")
         print("| config | " + " | ".join(ABS) + " | " + " | ".join("d" + k for k in DIF) + " |")
         print("|" + "---|" * (1 + len(ABS) + len(DIF)))
         for c in cfgs:
-            s = json.loads((root / c / "score" / "summary.json").read_text())
+            s = json.loads((root / c / a.sub / "summary.json").read_text())
             gr = s["arm"]["groups"].get(g, {})
             pd = s.get("paired_vs_baseline", {}).get("diff", {}) if g == "overall" else {}
             print(f"| {c} | " + " | ".join(f(gr, k) for k in ABS) + " | " + " | ".join(f(pd, k) for k in DIF) + " |")
         if g == "overall":
             c = cfgs[0]
-            s = json.loads((root / c / "score" / "summary.json").read_text())
+            s = json.loads((root / c / a.sub / "summary.json").read_text())
             print("| baseline | " + " | ".join(f(s["baseline"]["groups"].get("overall", {}), k) for k in ABS) + " |" + " |" * len(DIF))
 
 
