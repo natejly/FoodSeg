@@ -66,13 +66,18 @@ def _stats(ape: list[float], seed: int) -> dict:
             "frac_within_20pct": float((a <= 0.2).mean()), "frac_within_20pct_ci95": _ci(a, lambda z: (z <= 0.2).mean(), rng)}
 
 
-def accuracy(names_json: Path, data: Path, out: Path, level: str, n: int, seed: int) -> None:
+def accuracy(names_json: Path, data: Path, out: Path, level: str, n: int, seed: int, holdout_of: int | None = None) -> None:
     K, N, table = _setup(data, level)
     d = json.loads(names_json.read_text())
     names = _all_names(d)
     direct = {nm: table(nm) for nm in sorted(names)}
     pool = sorted(nm for nm, p in direct.items() if p is not None and not K.is_generic(nm))
-    pick = sorted(random.Random(seed).sample(pool, min(n, len(pool))))
+    if holdout_of is None:
+        pick = sorted(random.Random(seed).sample(pool, min(n, len(pool))))
+    else:       # the names the seed-`holdout_of` run did not see (the prompt was revised after that run: this is the uncontaminated sample)
+        seen = set(random.Random(holdout_of).sample(pool, min(n, len(pool))))
+        rest = [x for x in pool if x not in seen]
+        pick = sorted(random.Random(seed).sample(rest, min(n, len(rest))))
     gen = N.generic_per100g(data)
     n5k_truth = {nm: v["kcal_per_100g"] for nm, v in d["n5k"]["vocab"].items()}
     rows, t0 = [], time.time()
@@ -83,7 +88,12 @@ def accuracy(names_json: Path, data: Path, out: Path, level: str, n: int, seed: 
             p = table(ing)
             return None if p is not None and (p["matched"], p["source"]) == hid else p      # the whole-name row is the one thing an ingredient may not match
         per, prov, _ = K.price_per100(nm, table_fn=lambda _n: None, generic_fn=lambda: gen, per100_fn=hidden)
-        r = {"name": nm, "origin": [k for k in ("synthetic", "n5k") if k in names[nm]], "direct_kcal": direct[nm]["kcal"], "direct_row": direct[nm]["matched"],
+        raw = K.cache_get(K.model_name(), nm)
+        try:        # does an ingredient of the first answer land on the hidden row itself? (then a rejection is an artifact of the test: such a name has a table row in deployment)
+            self_hit = bool(raw) and any((p["matched"], p["source"]) == hid for p in (table(K._clean(x["name"])) for x in K.parse_answer(raw)) if p)
+        except ValueError:
+            self_hit = False
+        r = {"self_hit": self_hit, "repair_used": "repair" in prov, "name": nm, "origin": [k for k in ("synthetic", "n5k") if k in names[nm]], "direct_kcal": direct[nm]["kcal"], "direct_row": direct[nm]["matched"],
              "kind": prov["kind"], "fb_kcal": per["kcal"], "generic_kcal": gen["kcal"], "n_ingredients": len(prov.get("ingredients", [])),
              "reject_reason": prov.get("fallback_reason"), "ingredients": [(i["name"], i["fraction"], i["matched"]) for i in prov.get("ingredients", [])],
              "d_prot": per["protein_g"] - direct[nm]["protein_g"], "d_carb": per["carb_g"] - direct[nm]["carb_g"], "d_fat": per["fat_g"] - direct[nm]["fat_g"]}
@@ -93,11 +103,14 @@ def accuracy(names_json: Path, data: Path, out: Path, level: str, n: int, seed: 
         print(f"{nm:28s} direct {r['direct_kcal']:6.1f}  {r['kind']:14s} {r['fb_kcal']:6.1f}  {r['ingredients'] or r['reject_reason']}", flush=True)
     ape = lambda rs, key: [abs(r[key] - r["direct_kcal"]) / r["direct_kcal"] for r in rs if r["direct_kcal"] > 0]   # noqa: E731
     acc = [r for r in rows if r["kind"] == "llm_ingredients"]
-    res = {"model": K.model_name(), "prompt_version": K.PROMPT_VERSION, "level": level, "seed": seed, "n_names": len(rows), "n_pool": len(pool), "seconds": round(time.time() - t0, 1),
-           "n_accepted": len(acc), "n_rejected_to_generic": len(rows) - len(acc), "rejection_rate": (len(rows) - len(acc)) / max(len(rows), 1),
+    art = [r for r in rows if r["kind"] != "llm_ingredients" and r["self_hit"]]
+    notart = [r for r in rows if not (r["kind"] != "llm_ingredients" and r["self_hit"])]
+    res = {"model": K.model_name(), "prompt_version": K.PROMPT_VERSION, "level": level, "seed": seed, "holdout_of": holdout_of, "n_names": len(rows), "n_pool": len(pool), "seconds": round(time.time() - t0, 1),
+           "n_accepted": len(acc), "n_rejected_self_hit_artifact": len(art), "n_repair_used": sum(r["repair_used"] for r in rows), "n_accepted_after_repair": sum(r["repair_used"] for r in acc), "n_rejected_to_generic": len(rows) - len(acc), "rejection_rate": (len(rows) - len(acc)) / max(len(rows), 1),
            "rejection_reasons": {k: sum(1 for r in rows if r["kind"] != "llm_ingredients" and (r["reject_reason"] or "").split(":")[0].split("(")[0][:40] == k)
                                  for k in sorted({(r["reject_reason"] or "").split(":")[0].split("(")[0][:40] for r in rows if r["kind"] != "llm_ingredients"})},
            "arms": {"llm_accepted_only": _stats(ape(acc, "fb_kcal"), seed), "chain_all_names (rejected -> generic)": _stats(ape(rows, "fb_kcal"), seed),
+                    "chain_excluding_self_hit_rejections": _stats(ape(notart, "fb_kcal"), seed), "generic_on_same_names_excluding_self_hit": _stats(ape(notart, "generic_kcal"), seed + 1),
                     "baseline_generic_median": _stats(ape(rows, "generic_kcal"), seed + 1)},
            "split_accepted": {"single_ingredient": _stats(ape([r for r in acc if r["n_ingredients"] == 1], "fb_kcal"), seed),
                               "composite_2plus": _stats(ape([r for r in acc if r["n_ingredients"] > 1], "fb_kcal"), seed)},
@@ -122,5 +135,6 @@ if __name__ == "__main__":
     ap.add_argument("--level", default="L1b")
     ap.add_argument("--n", type=int, default=300)
     ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--holdout-of", type=int, default=None)
     a = ap.parse_args()
-    fill(a.names, a.data, a.out, a.level) if a.cmd == "fill" else accuracy(a.names, a.data, a.out, a.level, a.n, a.seed)
+    fill(a.names, a.data, a.out, a.level) if a.cmd == "fill" else accuracy(a.names, a.data, a.out, a.level, a.n, a.seed, a.holdout_of)

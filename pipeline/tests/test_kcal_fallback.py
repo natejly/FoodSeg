@@ -42,9 +42,12 @@ class Chat:
         self.answers, self.calls = answers, []
 
     def __call__(self, messages, model):
-        name = messages[-1]["content"]
-        self.calls.append(name)
-        a = self.answers[name]
+        n_fs = len(K.FEWSHOT)
+        name = messages[1 + 2 * n_fs]["content"]
+        repair = len(messages) > 2 + 2 * n_fs + 1
+        key = name + "|repair" if repair else name
+        self.calls.append(key)
+        a = self.answers[key]
         if isinstance(a, Exception):
             raise a
         return a if isinstance(a, str) else json.dumps(a)
@@ -112,10 +115,39 @@ def test_mostly_unmatched_rejected_but_small_remainder_dropped():
     assert prov["dropped"] == [{"name": "unobtainium", "fraction": 0.1}] and prov["matched_mass"] == pytest.approx(0.9)
 
 
+def test_repair_round_rescues_an_unmatched_ingredient_and_is_cached():
+    chat = Chat({"zork": ing(("zorkium", 1.0)), "zork|repair": ing(("cooked pasta", 1.0))})
+    per, prov, _ = price("zork", chat)
+    assert prov["kind"] == "llm_ingredients" and per["kcal"] == 158.0 and chat.calls == ["zork", "zork|repair"]
+    assert prov["repair"]["unmatched_first_answer"] == [{"name": "zorkium", "fraction": 1.0}]
+    K.reset()
+    per, prov, _ = K.price_per100("zork", table_fn=table, generic_fn=lambda: GENERIC, model="fake")      # both answers from the cache
+    assert prov["kind"] == "llm_ingredients" and prov["cache_hit"] is True and prov["repair"]["cache_hit"] is True
+
+
+def test_repair_round_failure_and_only_one_round():
+    chat = Chat({"zork": ing(("zorkium", 1.0)), "zork|repair": ing(("zorkon", 1.0))})
+    per, prov, _ = price("zork", chat)
+    assert per is GENERIC and prov["kind"] == "generic" and "repair round" in prov["fallback_reason"] and len(chat.calls) == 2
+    chat = Chat({"zork2": ing(("zorkium", 1.0)), "zork2|repair": ConnectionError("x")})
+    per, prov, _ = price("zork2", chat)
+    assert prov["kind"] == "generic" and "repair round: LLM call failed" in prov["fallback_reason"]
+
+
+def test_head_noun_guard_rejects_a_state_word_match():
+    rows = {"cooked farro": {"kcal": 64.0, "protein_g": 2, "carb_g": 12, "fat_g": 0.5, "source": "s", "matched": "Cereal, cooked, NFS"},
+            "cooked pasta": {"kcal": 158.0, "protein_g": 6, "carb_g": 31, "fat_g": 1, "source": "s", "matched": "pasta"}}
+    fn = lambda n: rows.get(n)          # noqa: E731
+    assert not K.head_ok("cooked farro", rows["cooked farro"]) and K.head_ok("cooked pasta", rows["cooked pasta"])
+    assert K.head_ok("grilled chicken breasts", {"matched": "Chicken breast, grilled"}) and K.head_ok("tomatoes", {"matched": "Tomato, raw"})
+    per, prov, _ = K.price_per100("farro", table_fn=lambda n: None, generic_fn=lambda: GENERIC, per100_fn=fn, chat=Chat({"farro": ing(("cooked farro", 1.0)), "farro|repair": ing(("cooked pasta", 1.0))}), model="fake")
+    assert prov["kind"] == "llm_ingredients" and per["kcal"] == 158.0       # the 64 kcal state-word row was refused, the repair round named a real row
+
+
 def test_implausible_kcal_rejected():
     per, prov, _ = price("zzz", Chat({"zzz": ing(("olive oil", 1.0))}))      # 884 is inside; push it out with a made-up table row
     assert prov["kind"] == "llm_ingredients"
-    T = lambda n: {"kcal": 1500.0, "protein_g": 0, "carb_g": 0, "fat_g": 0, "source": "s", "matched": "m"} if "lard" in n else None
+    T = lambda n: {"kcal": 1500.0, "protein_g": 0, "carb_g": 0, "fat_g": 0, "source": "s", "matched": "lard"} if "lard" in n else None
     per, prov, _ = K.price_per100("zzzfat", table_fn=T, generic_fn=lambda: GENERIC, chat=Chat({"zzzfat": ing(("lard", 1.0))}), model="fake")
     assert prov["kind"] == "generic" and "plausible" in prov["fallback_reason"]
 
@@ -152,7 +184,7 @@ def test_cache_hit_avoids_a_call_and_survives_a_new_process(tmp_path):
     K.reset()                                                    # new process: read from disk, no chat at all
     per, prov, _ = K.price_per100("orzo", table_fn=table, generic_fn=lambda: GENERIC, model="fake")
     assert prov["kind"] == "llm_ingredients" and prov["cache_hit"] is True
-    assert json.loads((tmp_path / "cache.json").read_text())["entries"]["fake|v1|orzo"]["raw"]
+    assert json.loads((tmp_path / "cache.json").read_text())["entries"][f"fake|{K.PROMPT_VERSION}|orzo"]["raw"]
 
 
 def test_cache_keyed_by_model_and_prompt_version(monkeypatch):
@@ -160,7 +192,7 @@ def test_cache_keyed_by_model_and_prompt_version(monkeypatch):
     price("orzo", chat)
     K.price_per100("orzo", table_fn=table, generic_fn=lambda: GENERIC, chat=chat, model="other-model")
     assert chat.calls == ["orzo", "orzo"]
-    monkeypatch.setattr(K, "PROMPT_VERSION", "v2")
+    monkeypatch.setattr(K, "PROMPT_VERSION", "v-next")
     price("orzo", chat)
     assert len(chat.calls) == 3
 

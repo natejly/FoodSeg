@@ -4,7 +4,8 @@ Chain for an item's per-100 g nutrition (foodscan.main applies it; `price_per100
   1. the existing table match (nutrition.local_per100g; unchanged, tried first, never overridden);
   2. LLM ingredient decomposition (this module): the LLM names the food's typical ingredients with mass fractions as served (cooked
      weights), each ingredient is matched to the table with the SAME matcher as step 1, the mass-weighted mean is the item's per-100 g.
-     A single-ingredient food ("orzo") is the 1-ingredient case: the LLM returns the canonical synonym ("pasta");
+     A single-ingredient food ("orzo") is the 1-ingredient case: the LLM returns the canonical synonym ("pasta"). An ingredient counts as matched
+     only if the row names its head noun (head_ok); if too little mass matches, ONE follow-up round asks for table-style names of the unmatched ingredients (cached as variant "repair");
   3. nutrition.generic_per100g (median of common foods), flagged low confidence.
 Only name text is sent to the LLM, and only to the OpenAI-compatible endpoint the naming stage already uses (OPENAI_BASE_URL /
 OPENAI_API_KEY / NAMING_MODEL: the local vLLM Qwen3-VL server). With OPENAI_BASE_URL unset nothing is sent anywhere (no default to api.openai.com).
@@ -25,7 +26,7 @@ import re
 import tempfile
 from pathlib import Path
 
-PROMPT_VERSION = "v1"
+PROMPT_VERSION = "v2"
 DEFAULT_MODEL = "Qwen/Qwen3-VL-8B-Instruct"       # naming.name_foods' default; NAMING_MODEL overrides
 TIMEOUT_S = 20.0
 MAX_TOKENS = 400
@@ -40,13 +41,16 @@ SYSTEM = (
     "You are a nutrition database assistant. Given the name of a food as served on a plate, list its typical ingredients with each ingredient's "
     "share of the food's total weight as served: cooked weights, including water absorbed in cooking, not dry weights. Name each ingredient as a short "
     "common English food name, in the state it is eaten ('cooked pasta', 'white rice', 'grilled chicken breast', 'olive oil'). If the food is a single "
-    "ingredient, return one ingredient with fraction 1.0 whose name is the closest common food name. Use at most 8 ingredients; fractions are positive "
-    "numbers that sum to 1. Do not explain. Answer with JSON only: {\"ingredients\": [{\"name\": str, \"fraction\": number}]}")
+    "ingredient, return one ingredient with fraction 1.0; if it is not a very common food, name the closest very common food instead (a synonym or the "
+    "same kind of food). Use at most 8 ingredients; fractions are positive numbers that sum to 1. Do not explain. "
+    "Answer with JSON only: {\"ingredients\": [{\"name\": str, \"fraction\": number}]}")
 FEWSHOT = (
-    ("couscous", {"ingredients": [{"name": "couscous", "fraction": 1.0}]}),
+    ("vermicelli", {"ingredients": [{"name": "cooked pasta", "fraction": 1.0}]}),
     ("chicken fajita", {"ingredients": [{"name": "grilled chicken breast", "fraction": 0.45}, {"name": "cooked bell pepper", "fraction": 0.25},
                                          {"name": "cooked onion", "fraction": 0.2}, {"name": "flour tortilla", "fraction": 0.1}]}),
 )
+REPAIR = ("The nutrient table has no entry for: {names}. Replace each of those ingredients by the closest common food that a standard nutrient table "
+          "(USDA FNDDS) lists, or by two or three such foods that together make it up; keep the other ingredients; fractions sum to 1. Same JSON format, JSON only.")
 
 _DOWN = [False]          # set after the first connection failure: the endpoint is not retried in this process
 _CACHE: dict = {}        # path -> entries dict (loaded once per process)
@@ -61,8 +65,9 @@ def model_name() -> str:
     return os.environ.get("NAMING_MODEL") or DEFAULT_MODEL
 
 
-def cache_key(model: str, name: str) -> str:
-    return f"{model}|{PROMPT_VERSION}|{norm_name(name)}"
+def cache_key(model: str, name: str, variant: str = "") -> str:
+    """variant "" = the first answer, "repair" = the answer to the one follow-up round (REPAIR) for the same name."""
+    return f"{model}|{PROMPT_VERSION}|{norm_name(name)}" + (f"|{variant}" if variant else "")
 
 
 def _write_path() -> Path:
@@ -80,8 +85,8 @@ def _load(path: Path) -> dict:
     return _CACHE[p]
 
 
-def cache_get(model: str, name: str) -> str | None:
-    key = cache_key(model, name)
+def cache_get(model: str, name: str, variant: str = "") -> str | None:
+    key = cache_key(model, name, variant)
     for p in (_write_path(), SHIPPED_CACHE):
         hit = _load(p).get(key)
         if hit is not None:
@@ -89,9 +94,9 @@ def cache_get(model: str, name: str) -> str | None:
     return None
 
 
-def cache_put(model: str, name: str, raw: str) -> None:
+def cache_put(model: str, name: str, raw: str, variant: str = "") -> None:
     """Add an answer to the writable cache (atomic rename; re-reads the file first so parallel runs merge). Any I/O error is ignored: a cache is never a reason to fail."""
-    path, key = _write_path(), cache_key(model, name)
+    path, key = _write_path(), cache_key(model, name, variant)
     ent = _load(path)
     ent[key] = {"raw": raw}
     try:
@@ -136,10 +141,14 @@ def default_chat(messages: list[dict], model: str) -> str:
     return resp.choices[0].message.content or ""
 
 
-def ask(name: str, chat=None, model: str | None = None) -> tuple[str | None, str, bool, str | None]:
+def repair_messages(name: str, first_raw: str, unmatched: list[str]) -> list[dict]:
+    return messages_for(name) + [{"role": "assistant", "content": first_raw}, {"role": "user", "content": REPAIR.format(names=", ".join(unmatched))}]
+
+
+def ask(name: str, chat=None, model: str | None = None, variant: str = "", messages: list[dict] | None = None) -> tuple[str | None, str, bool, str | None]:
     """(raw answer or None, model, cache_hit, error). Cache first; then `chat` (default: the endpoint, only if configured and not already found down)."""
     model = model or model_name()
-    raw = cache_get(model, name)
+    raw = cache_get(model, name, variant)
     if raw is not None:
         return raw, model, True, None
     if chat is None:
@@ -149,14 +158,14 @@ def ask(name: str, chat=None, model: str | None = None) -> tuple[str | None, str
             return None, model, False, "LLM endpoint unreachable earlier in this process"
         chat = default_chat
     try:
-        raw = chat(messages_for(name), model)
+        raw = chat(messages or messages_for(name), model)
     except Exception as e:      # noqa: BLE001  (connection refused, timeout, HTTP error, missing openai package: all mean "no answer")
         if chat is default_chat:
             _DOWN[0] = True
         return None, model, False, f"LLM call failed: {type(e).__name__}"
     if not isinstance(raw, str) or not raw.strip():
         return None, model, False, "empty LLM answer"
-    cache_put(model, name, raw)
+    cache_put(model, name, raw, variant)
     return raw, model, False, None
 
 
@@ -192,28 +201,33 @@ def parse_answer(raw: str) -> list[dict]:
 
 
 def _clean(ingredient: str) -> str:
-    return " ".join(ingredient.replace(",", " ").split())
+    return " ".join(re.sub(r"\([^)]*\)", " ", ingredient).replace(",", " ").split())
 
 
-def decompose(name: str, per100_fn=None, chat=None, model: str | None = None) -> dict:
-    """LLM ingredient decomposition of one food name, priced with `per100_fn` (default nutrition.local_per100g: the table matcher the main path uses).
-    {"ok": True, "per100": {kcal, protein_g, carb_g, fat_g, source: "llm_ingredients", matched}, "provenance": {...}} or {"ok": False, "reason": str, "provenance": {...}}."""
-    if per100_fn is None:
-        from .nutrition import local_per100g as per100_fn
-    raw, model, hit, err = ask(name, chat, model)
-    prov = {"kind": "llm_ingredients", "model": model, "prompt_version": PROMPT_VERSION, "cache_hit": hit}
-    if raw is None:
-        return {"ok": False, "reason": err, "provenance": {**prov, "error": err}}
+def _forms(w: str) -> set[str]:
+    return {w, w.rstrip("s"), w[:-2] if w.endswith("es") else w}
 
-    def reject(why):
-        return {"ok": False, "reason": why, "provenance": {**prov, "rejected": why, "raw": raw[:500]}}
+
+def head_ok(ingredient: str, row: dict) -> bool:
+    """A table row counts as the ingredient's match only if it names the ingredient's head noun (its last word): the matcher alone also accepts a row that shares
+    just a state or modifier word ('cooked farro' -> 'Cereal, cooked, NFS', 'dried oregano' -> 'Sun-dried tomatoes')."""
+    words = re.findall(r"[a-z]+", _clean(ingredient).lower())
+    desc = row.get("matched")
+    if not words or not desc:
+        return True
+    have = set().union(*(_forms(w) for w in re.findall(r"[a-z]+", str(desc).lower())))
+    return bool(_forms(words[-1]) & have)
+
+
+def _assess(raw: str, per100_fn):
+    """One answer -> ("ok", info) | ("invalid" | "sum" | "unmatched" | "range", {"why": str, ...}). info of "ok": rows [(ingredient, per100)], dropped, per, total, matched."""
     try:
         ings = parse_answer(raw)
     except ValueError as e:
-        return reject(f"invalid answer: {e}")
+        return "invalid", {"why": f"invalid answer: {e}"}
     total = sum(x["fraction"] for x in ings)
     if not SUM_RANGE[0] <= total <= SUM_RANGE[1]:
-        return reject(f"fractions sum to {total:.2f}, outside {SUM_RANGE}")
+        return "sum", {"why": f"fractions sum to {total:.2f}, outside {SUM_RANGE}"}
     for x in ings:
         x["fraction"] /= total
     rows, dropped = [], []
@@ -222,17 +236,46 @@ def decompose(name: str, per100_fn=None, chat=None, model: str | None = None) ->
             p = per100_fn(_clean(x["name"]))
         except Exception:       # noqa: BLE001  (a matcher fault on one odd ingredient is a miss, not a crash)
             p = None
-        if p is None or any(p.get(k) is None for k in KEYS):
+        if p is None or any(p.get(k) is None for k in KEYS) or not head_ok(x["name"], p):
             dropped.append({"name": x["name"], "fraction": round(x["fraction"], 4)})
         else:
             rows.append((x, p))
     matched = sum(x["fraction"] for x, _ in rows)
     if matched < MIN_MATCHED:
-        return reject(f"only {matched:.0%} of the mass matched a table row (need {MIN_MATCHED:.0%}); unmatched: {', '.join(d['name'] for d in dropped)}")
+        return "unmatched", {"why": f"only {matched:.0%} of the mass matched a table row (need {MIN_MATCHED:.0%}); unmatched: {', '.join(d['name'] for d in dropped)}",
+                             "dropped": dropped}
     per = {k: sum(x["fraction"] * p[k] for x, p in rows) / matched for k in KEYS}
     if not KCAL_RANGE[0] <= per["kcal"] <= KCAL_RANGE[1]:
-        return reject(f"{per['kcal']:.0f} kcal/100 g outside the plausible range {KCAL_RANGE}")
-    prov.update(fraction_sum_raw=round(total, 4), matched_mass=round(matched, 4), dropped=dropped, per_100g={k: round(v, 3) for k, v in per.items()},
+        return "range", {"why": f"{per['kcal']:.0f} kcal/100 g outside the plausible range {KCAL_RANGE}"}
+    return "ok", {"rows": rows, "dropped": dropped, "per": per, "total": total, "matched": matched}
+
+
+def decompose(name: str, per100_fn=None, chat=None, model: str | None = None, repair: bool = True) -> dict:
+    """LLM ingredient decomposition of one food name, priced with `per100_fn` (default nutrition.local_per100g: the table matcher the main path uses).
+    When too little of the mass matches a table row, ONE follow-up round tells the LLM which ingredients have no entry and asks for the closest common foods (`repair`).
+    {"ok": True, "per100": {kcal, protein_g, carb_g, fat_g, source: "llm_ingredients", matched}, "provenance": {...}} or {"ok": False, "reason": str, "provenance": {...}}."""
+    if per100_fn is None:
+        from .nutrition import local_per100g as per100_fn
+    raw, model, hit, err = ask(name, chat, model)
+    prov = {"kind": "llm_ingredients", "model": model, "prompt_version": PROMPT_VERSION, "cache_hit": hit}
+    if raw is None:
+        return {"ok": False, "reason": err, "provenance": {**prov, "error": err}}
+    status, info = _assess(raw, per100_fn)
+    if status == "unmatched" and repair:
+        raw2, _, hit2, err2 = ask(name, chat, model, "repair", repair_messages(name, raw, [d["name"] for d in info["dropped"]]))
+        if raw2 is None:
+            info["why"] += f"; repair round: {err2}"
+        else:
+            status2, info2 = _assess(raw2, per100_fn)
+            prov["repair"] = {"unmatched_first_answer": info["dropped"], "cache_hit": hit2}
+            if status2 == "ok":
+                status, info, raw = status2, info2, raw2
+            else:
+                info["why"] += f"; repair round: {info2['why']}"
+    if status != "ok":
+        return {"ok": False, "reason": info["why"], "provenance": {**prov, "rejected": info["why"], "raw": raw[:500]}}
+    rows, per, matched = info["rows"], info["per"], info["matched"]
+    prov.update(fraction_sum_raw=round(info["total"], 4), matched_mass=round(matched, 4), dropped=info["dropped"], per_100g={k: round(v, 3) for k, v in per.items()},
                 ingredients=[{"name": x["name"], "fraction": round(x["fraction"] / matched, 4), "matched": p.get("matched"), "source": p.get("source"),
                               "kcal_per_100g": p["kcal"]} for x, p in rows])
     return {"ok": True, "per100": {**per, "source": "llm_ingredients", "matched": f"{len(rows)} ingredient(s) by LLM ({model})"}, "provenance": prov}
@@ -242,6 +285,10 @@ def decompose(name: str, per100_fn=None, chat=None, model: str | None = None) ->
 def is_generic(name: str) -> bool:
     from .name_fusion import eff
     return eff(name) == "food"
+
+
+def llm_repair(llm: dict) -> dict:
+    return {"repair": llm["repair"]} if "repair" in llm else {}
 
 
 def price_per100(name: str, table_fn=None, generic_fn=None, enabled=True, chat=None, per100_fn=None, model: str | None = None):
@@ -258,15 +305,15 @@ def price_per100(name: str, table_fn=None, generic_fn=None, enabled=True, chat=N
     if is_generic(name):                    # a category word ("meat") says nothing a breakdown could use
         g = generic_fn()
         return (g, {"kind": "generic"}, "unnamed item, generic nutrition (low confidence)") if g else (None, {"kind": "none"}, f"no nutrition data for '{name}'")
-    trail = None
+    trail, llm = None, {}
     if enabled:
         r = decompose(name, per100_fn or table_fn, chat, model)
         if r["ok"]:
             n = len(r["provenance"]["ingredients"])
             return r["per100"], r["provenance"], f"no table row for '{name}': priced from an LLM ingredient breakdown ({n} ingredient(s), {r['provenance']['model']})"
-        trail = r["reason"]
+        trail, llm = r["reason"], {k: v for k, v in r["provenance"].items() if k in ("model", "prompt_version", "cache_hit", "repair", "raw")}
     g = generic_fn()
     why = f"no table row for '{name}'" + (f" and no valid LLM breakdown ({trail})" if trail else "")
     if g:
-        return g, {"kind": "generic", "fallback_reason": trail}, f"{why}: generic nutrition (low confidence)"
-    return None, {"kind": "none", "fallback_reason": trail}, f"{why}, no generic fallback available"
+        return g, {"kind": "generic", "fallback_reason": trail, **({"llm": llm} if llm else {}), **llm_repair(llm)}, f"{why}: generic nutrition (low confidence)"
+    return None, {"kind": "none", "fallback_reason": trail, **({"llm": llm} if llm else {}), **llm_repair(llm)}, f"{why}, no generic fallback available"
