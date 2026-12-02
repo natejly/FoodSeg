@@ -50,6 +50,11 @@ fi
 module load miniconda CUDA/12.8.0; source activate $P/envs/thesis
 export SAM3_LORA_COMMIT=$(cat $CODE/COMMIT)
 cd $CODE/pipeline
+if [[ ",$STAGES," == *,basedump,* ]]; then   # own copy of the baseline SAM 3 dump (generic prompt "food" = C0 config) when the shared one is not there yet
+  export SAM3_WEIGHTS_SHA256=9999e2341ceef5e136daa386eecb55cb414446a00ac2b55eb2dfd2f7c3cf8c9e
+  python -u -m eval.sam3_lora.dump --arm stock --generic food --out $BASE --list $LIST --deadline-min 100
+  st "job $SLURM_JOB_ID basedump done -> $BASE"
+fi
 if [[ ",$STAGES," == *,sam3vlm,* ]]; then
   python -u -m eval.segmethods.vlmprompt_sam3 --mode vlm --base-dump $BASE --list $LIST --ground $GROUND --text $TEXT --out $W/dump_vlm_${GTAG}_t$TEXT
   st "job $SLURM_JOB_ID sam3vlm done -> $W/dump_vlm_${GTAG}_t$TEXT"
