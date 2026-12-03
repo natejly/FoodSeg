@@ -177,6 +177,19 @@ def main(argv=None) -> None:
             md.append(f"| {nm} | " + " | ".join(f"{rho[i, j]:.2f}" for j in range(len(names))) + " |")
         js[r]["cancellation"] = cancellation(R[r])
         md.append(f"\nvariance ratio var(total) / sum var(components) = {js[r]['cancellation']['ratio']:.2f} (< 1: components cancel)\n")
+    if R.get("B"):    # rung B mixes two estimators (carve / plane closing when the auto gate is off): the same items at every rung, per path
+        for path in ("carve", "plane"):
+            keys = {(r["scene"], r["id"]) for r in R["B"] if r.get("path", "carve") == path}
+            md.append(f"\n#### B items that took the {path} path ({len(keys)} items, {len({k[0] for k in keys})} scenes): the same items at every rung\n")
+            md.append("| rung | n | signed % | APE % | top | side | support | hidden | hidden_model | shell | far |\n|---|---|---|---|---|---|---|---|---|---|---|")
+            js[f"B_path_{path}"] = {}
+            for r in rungs:
+                sub = [x for x in R[r] if (x["scene"], x["id"]) in keys]
+                if len(sub) < 3:
+                    continue
+                t = table(sub, max(a.boot // 2, 200))
+                js[f"B_path_{path}"][r] = t
+                md.append(f"| {r} | {t['n_items']} | {fmt(t['signed_pct'])} | {fmt(t['ape_pct'])} | " + " | ".join(f"{t[c]['pct'][0]:.1f}" for c in ("top", "side", "support", "hidden", "hidden_model", "shell", "far")) + " |")
     for ra, rb in zip(rungs[:-1], rungs[1:]):
         if R.get(ra) and R.get(rb):
             p = paired(R[ra], R[rb], a.boot)

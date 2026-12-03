@@ -286,7 +286,7 @@ def run_scene(sd: Path, sset: str, rung: str, out_root: Path, tag: str, kw: dict
         p = out_root / tag / rung / sset / f"{sd.name}.caps.npz"
         p.parent.mkdir(parents=True, exist_ok=True)
         save_caps(p, rec["caps"])
-    return {"scene": sd.name, "set": sset, "rung": rung, "tag": tag, "kw": kw, **sc, "run": summary}
+    return {"scene": sd.name, "set": sset, "rung": rung, "tag": tag, "arm": arm, "kw": {k: v for k, v in kw.items() if k != "dish_fn"}, **sc, "run": summary}
 
 
 def main(argv=None) -> None:

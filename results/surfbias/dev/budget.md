@@ -163,6 +163,22 @@ Spearman correlation of the components (% of V_true) and the total, rung NP
 variance ratio var(total) / sum var(components) = 1.36 (< 1: components cancel)
 
 
+#### B items that took the carve path (83 items, 28 scenes): the same items at every rung
+
+| rung | n | signed % | APE % | top | side | support | hidden | hidden_model | shell | far |
+|---|---|---|---|---|---|---|---|---|---|---|
+| B | 83 | 18.8 [12.0, 24.6] | 18.8 [12.1, 24.6] | -1.5 | 1.2 | 0.0 | 8.5 | -6.3 | 4.4 | 5.8 |
+| P | 83 | 12.7 [7.2, 19.2] | 14.2 [9.0, 19.8] | -2.2 | -1.8 | 0.2 | 9.9 | -6.1 | 3.9 | 4.0 |
+| NP | 83 | 5.8 [2.2, 12.2] | 8.1 [5.2, 12.2] | -0.8 | -1.8 | 0.2 | 8.7 | -5.9 | 0.7 | 1.6 |
+
+#### B items that took the plane path (38 items, 12 scenes): the same items at every rung
+
+| rung | n | signed % | APE % | top | side | support | hidden | hidden_model | shell | far |
+|---|---|---|---|---|---|---|---|---|---|---|
+| B | 38 | -8.4 [-16.0, -2.5] | 14.1 [9.4, 19.2] | 1.0 | 10.8 | -1.7 | 5.7 | -19.0 | 0.0 | 4.2 |
+| P | 38 | 2.4 [-7.0, 13.7] | 10.0 [7.4, 15.3] | -4.5 | -3.6 | 0.0 | 7.2 | -5.7 | 4.1 | 1.9 |
+| NP | 38 | -2.5 [-6.3, 2.9] | 6.8 [4.5, 8.6] | -1.0 | -2.0 | 0.0 | 4.9 | -5.2 | 0.7 | 0.4 |
+
 #### paired component change B -> P (121 items; median % of V_true [CI])
 
 | component | median mL [CI] | median % [CI] | mean % |
