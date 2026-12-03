@@ -76,7 +76,27 @@ def survivor_cells(cap: dict):
     return X, sub
 
 
-def unseen_x(cap: dict, inside, P_obs: np.ndarray, eps: float = EPS_LAYERS_M, dobs: float = DOBS_M) -> dict:
+def snap_inside(cap: dict, inside, Vr_pts: np.ndarray, P_obs: np.ndarray):
+    """inside() of the vertically stretched shape (about the 99th-percentile height of the observed points) whose 2nd-percentile height reaches the median support floor under the item; None when the shape already
+    reaches the floor within 1 mm (or is degenerate)."""
+    n, d = cap["n"], cap["d"]
+    fl = _floor_at(cap["floor_big"], cap["m"], cap["ii"].astype(int), cap["jj"].astype(int))
+    hf = float(np.median(fl))
+    hm = float(np.percentile(Vr_pts @ n + d, 2))
+    ht = float(np.percentile(P_obs @ n + d, 99))
+    if hm - hf <= 0.001 or ht - hm <= 0.005:
+        return None
+    sv = (ht - hf) / (ht - hm)
+
+    def inside_snap(Q):
+        Q = np.asarray(Q, float)
+        h = Q @ n + d
+        z = ht - (ht - h) / sv
+        return inside(Q + np.outer(z - h, n))
+    return inside_snap
+
+
+def unseen_x(cap: dict, inside, P_obs: np.ndarray, eps: float = EPS_LAYERS_M, dobs: float = DOBS_M, inside_snap=None) -> dict:
     """The completion X (mL) and the voxel-wise variant for one item, one shape, one rung (see the module docstring)."""
     X, S = survivor_cells(cap)
     ncol, nh = S.shape
@@ -86,10 +106,16 @@ def unseen_x(cap: dict, inside, P_obs: np.ndarray, eps: float = EPS_LAYERS_M, do
     zlow = np.where(has, ins.argmax(1), nh)
     kk = np.arange(nh)[None, :]
     under = S & has[:, None] & (kk < (zlow - int(round(eps / vox)))[:, None])
+    if inside_snap is not None:        # SENSITIVITY ONLY (amendment A3): the shape stretched vertically about the observed top so that its lowest points reach the support floor
+        ins2 = inside_snap(X.reshape(-1, 3)).reshape(ncol, nh)
+        has2 = ins2.any(1)
+        zl2 = np.where(has2, ins2.argmax(1), nh)
+        under_snap = S & has2[:, None] & (kk < (zl2 - int(round(eps / vox)))[:, None])
     tree = cKDTree(P_obs)
     out = {"surv_ml": float(S.sum() * vox ** 3 * 1e6), "shape_cols": int(has.sum()), "cols": int(ncol)}
     cell = vox ** 3 * 1e6
-    for name, cand in (("x", under), ("x_vox", S & (~ins))):
+    cands = [("x", under), ("x_vox", S & (~ins))] + ([("x_snap", under_snap)] if inside_snap is not None else [])
+    for name, cand in cands:
         idx = np.nonzero(cand)
         if len(idx[0]) == 0:
             out[name + "_ml"] = 0.0
@@ -190,7 +216,8 @@ def align_one(vf: Path, sam_dir: Path, rungs: dict, name: str, scene: str, iid: 
         cap = next((c for c in R["caps"] if c["id"] == iid), None)
         if cap is not None:
             Pall = R["xyz"][R["lab"] == iid].astype(float)
-            rec.update(unseen_x(cap, inside, Pall))
+            Vr = first["Va"] if rung == "B" else first["Va"] @ Rm.T + tm
+            rec.update(unseen_x(cap, inside, Pall, inside_snap=snap_inside(cap, inside, Vr, Pall)))
         out[rung] = rec
     return out or None
 

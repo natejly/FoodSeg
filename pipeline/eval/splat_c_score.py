@@ -94,7 +94,8 @@ def agg_x(views: list[dict]) -> dict | None:
     x = np.array([v["x_ml"] for v in views])
     surv = float(np.median([v["surv_ml"] for v in views]))
     med = float(np.median(x))
-    return {"x": med, "xv": float(np.median([v["x_vox_ml"] for v in views])), "resid": float(np.median([v["resid_mm"] for v in views])), "n": len(x), "surv": surv,
+    xs = [v["x_snap_ml"] if v.get("x_snap_ml") is not None else v["x_ml"] for v in views]       # no snap needed (the shape already reaches the floor) = the plain completion
+    return {"x": med, "xv": float(np.median([v["x_vox_ml"] for v in views])), "xs": float(np.median(xs)), "resid": float(np.median([v["resid_mm"] for v in views])), "n": len(x), "surv": surv,
             "spread": float((x.max() - x.min()) / max(med, 0.02 * surv))}
 
 
@@ -144,12 +145,17 @@ def arm_x(rec: dict, arm: str, s: float, fb: tuple | None) -> tuple[float, float
         return rec["U1"], surv
     if arm == "oracleT2":
         return (None if rec["U2"] is None else (rec["U2"], surv))
+    key = "x"
+    if arm.endswith("~snap"):                  # SENSITIVITY: the shape stretched down to the support floor (amendment A3); not selectable
+        arm, key = arm[:-5], "xs"
+    elif arm.endswith("~vox"):                 # SENSITIVITY: voxel-wise removal outside the dilated shape
+        arm, key = arm[:-4], "xv"
     a = rec.get(arm)
     if a is None:
         return None
     if fb is not None and fallback(a, *fb):
         return rec["frac"], surv
-    return a["x"], a["surv"] if a["surv"] else surv
+    return a[key], a["surv"] if a["surv"] else surv
 
 
 def summarise(recs: list[dict], arm: str, s: float, fb, boot: int) -> dict | None:
@@ -260,7 +266,7 @@ def main(argv=None) -> None:
     res["frozen"] = fz
     if a.write_freeze:
         a.write_freeze.write_text(json.dumps(fz, indent=1))
-    arms = ["stock", "off", "scale", "oracleT1", "oracleT2"] + [c for c in conds] + [c + "+fb" for c in conds]
+    arms = ["stock", "off", "scale", "oracleT1", "oracleT2"] + [c for c in conds] + [c + "+fb" for c in conds] + [c + "~snap" for c in conds] + [c + "~vox" for c in conds]
 
     def run(arm, recs):
         fb = None

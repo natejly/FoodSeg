@@ -76,3 +76,15 @@ def test_fallback_rule_and_vprime():
     assert SC.fallback({**a, "n": 1}, 9, 9)
     r = {"vfinal": 40.0, "frac": 5.0, "surv": 50.0}
     assert SC.vprime(r, 5.0, 50.0) == 40.0 and SC.vprime(r, 0.0, 50.0) == 45.0 and SC.vprime(r, 100.0, 50.0) == 20.0
+
+
+def test_snap_variant_stretches_the_shape_to_the_floor():
+    cap = _box_cap()
+    inside = lambda Q: (Q[:, 1] >= 0.010) & (Q[:, 1] <= 0.040) & (Q[:, 0] >= 0) & (Q[:, 0] <= 0.04) & (Q[:, 2] >= 0) & (Q[:, 2] <= 0.04)     # noqa: E731
+    P_top = np.stack(np.meshgrid(np.linspace(0, 0.04, 20), [0.04], np.linspace(0, 0.04, 20)), -1).reshape(-1, 3)
+    verts = np.array([[0.0, 0.010, 0.0], [0.04, 0.010, 0.04], [0.02, 0.04, 0.02]])            # lowest points at 10 mm, floor at 0
+    snap = F.snap_inside(cap, inside, verts, P_top)
+    assert snap is not None
+    out = F.unseen_x(cap, inside, P_top, inside_snap=snap)
+    assert out["x_ml"] > 10.0 and out["x_snap_ml"] == 0.0         # the plain shape leaves a 10 mm cavity, the stretched shape reaches the floor
+    assert F.snap_inside(cap, inside, np.stack([np.zeros(100), np.linspace(0.0, 0.04, 100), np.zeros(100)], 1), P_top) is None      # already within 1 mm of the floor
