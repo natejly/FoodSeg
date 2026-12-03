@@ -1,0 +1,9 @@
+frozen_old reproduction check, DEV-40 GT masks, rung B (stored volseg run JSONs: $S/volseg/out/gt/B/segbench)
+121 geom match mean/max 3.837150982630086e-15 3.752553823233029e-14 | mine vs stored corr mean/med/max 0.00755332089124276 9.992007221626409e-16 0.9139518278399092 applied 1.0
+raw median APE 16.6 mean 24.3
+stored corr median APE 13.4 mean 20.4
+mine corr median APE 13.4 mean 20.5
+
+stored SAM-mask run, 25 DEV scenes ($S/volseg/out/sam/B/segbench), matched items, raw=volume_pipeline_ml vs corr=volume_ml:
+gt masks: scenes 40 matched items 121 median APE raw 16.6 corr 13.4 | mean raw 24.3 corr 20.4
+sam masks: scenes 25 matched items 78 median APE raw 14.8 corr 17.9 | mean raw 22.9 corr 22.0
