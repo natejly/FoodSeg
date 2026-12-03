@@ -114,17 +114,23 @@ class Median3:
 
 
 class PromptDA:
-    def __init__(self, ckpt: str, name: str, size: tuple[int, int] = (1008, 756)):
+    def __init__(self, ckpt: str, name: str, size: tuple[int, int] = (1008, 756), fill: bool = False):
         import torch
         from promptda.promptda import PromptDA as M
-        self.torch, self.name, self.size = torch, name, size
+        self.torch, self.name, self.size, self.fill = torch, name, size, fill
         self.m = M.from_pretrained(ckpt).cuda().eval()
 
     def __call__(self, rgb, lid, valid, K, **_):
         t = self.torch
         img = cv2.resize(rgb, self.size, interpolation=cv2.INTER_AREA)
         x = t.from_numpy(img).permute(2, 0, 1)[None].float().cuda() / 255.0
-        p = t.from_numpy(np.where(valid, lid, 0).astype(np.float32))[None, None].cuda()
+        if self.fill and valid.any():     # PromptDA min-max normalises the prompt: zeros (invalid pixels) would set min = 0 -> fill them with the nearest valid value
+            from scipy.ndimage import distance_transform_edt
+            idx = distance_transform_edt(~valid, return_distances=False, return_indices=True)
+            pd = lid[idx[0], idx[1]]
+        else:
+            pd = np.where(valid, lid, 0)
+        p = t.from_numpy(pd.astype(np.float32))[None, None].cuda()
         with t.no_grad():
             d = self.m.predict(x, p)
         return valid_mean_down(d[0, 0].float().cpu().numpy())
@@ -178,6 +184,10 @@ def build(name: str):
         return Median3()
     if name == "promptda_l":
         return PromptDA("depth-anything/prompt-depth-anything-vitl", name)
+    if name == "promptda_lf":        # same as promptda_l with the invalid prompt pixels filled by the nearest valid value (found after promptda_l scored 16 mm: min-max normalisation bug-class)
+        return PromptDA("depth-anything/prompt-depth-anything-vitl", name, fill=True)
+    if name == "promptda_lf_hr":
+        return PromptDA("depth-anything/prompt-depth-anything-vitl", name, (1904, 1428), fill=True)
     if name == "promptda_l_hr":      # 1904x1428 input (multiples of 14, ~RGB resolution; the default 1008x756 is the first choice)
         return PromptDA("depth-anything/prompt-depth-anything-vitl", name, (1904, 1428))
     if name == "promptda_s":
