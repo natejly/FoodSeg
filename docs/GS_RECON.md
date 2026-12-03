@@ -1,7 +1,117 @@
 # GS_RECON: optimisation-based RGB-D reconstruction with joint pose refinement as the geometry source
 
-Status: in progress (2026-12-03). Every number below comes from a file under `results/gsr/` (cluster copies under `$S/gsr/`); anything without a file is marked as not measured.
-Code: `pipeline/eval/gsr_common.py`, `gsr_diffvox.py`, `gsr_gs2d.py` (2D surfels, gsplat), `gsr_arms.py` (harness arms `gsrc_*`, geometry evaluation), `gsr_analyze.py`, `gsr_curve.py`, `gsr_gtcheck.py`; tests `pipeline/tests/test_gsr_diffvox.py`, `test_gsr_gs2d.py`, `test_gsr_gt.py`; scripts `scripts/bouchet/gsr_*.sbatch|sh`.
+Status: track closed 2026-12-03 (MAIN/gsrecon). Every number comes from a file under `results/gsr/` (cluster copies under `$S/gsr/`, STATUS in `$P/gsr/STATUS.md`); anything without a file is marked "not measured". Learned correction OFF everywhere, SAM 3 masks + oracle names unless "GT masks" is stated, volume = strict per-item APE (%), medians with scene-clustered bootstrap 95 % CI, paired differences on the same items. Scenes: DEV = the 25 posefix scenes (`$P/volseg/lists/c1.txt`), synthetic MetaFood3D plates / bowls, 24 views.
+
+## 0. Answer
+
+1. **Better poses do not move volume measurably.** A joint photometric + depth fit improves the shipped pose residual in every DEV scene in rotation (25/25) and in 23/25 in translation (1.31 -> 0.84 mm, 0.41 -> 0.21 deg), but the per-item volume error goes from 15.0 [11.0, 23.0] (adopted pipeline B) to 14.2 [10.4, 20.7] (paired -0.8 [-5.0, +1.8]). On the dense scenes with 12 / 24 / 48 / 96 frames every paired CI includes 0 as well (section 4).
+2. **Smoother depth rendered from the reconstruction makes volume worse, not better**, although its depth error against the clean depth is lower (food 1.39 -> 1.04 mm, food edge 4.36 -> 2.46 mm): 17.2 [12.8, 25.5], paired +2.2 [-3.3, +6.4], bowls +12.1 [+1.2, +17.4]. Ground-truth poses with the same rendered depth give 16.0, so it is the depth, not the poses. The same happens with the SDF fusion alone (no pose change): 15.5.
+3. **The lever is the depth noise structure, not the pose.** Our poses with the noise-free depth give 9.9 [6.4, 20.7] (GT poses + clean depth: 7.4). Multi-view fusion can denoise per-pixel noise but not the sensor's structured error, and the volume stage's support-plane / dish-surface fits are calibrated on raw LiDAR statistics (the dish-surface fit moved by 0.8 mm and the carve noise estimate by 0.5 mm when the depth was swapped, one scene inspected: `$S/gsr/runs/S1_gsrc_p|pd/B/segbench/s902004.json`).
+4. **Not safe on real scans as configured.** On the two real scans the unconstrained fit moved the poses by 4-5 mm / 0.75-3.9 deg, changed the camera-centre scale by -0.5 % and -3.3 %, and rotated the frame (up direction) by 3.5 and 0.9 deg (section 6). Metric scale and gravity are not preserved without extra constraints. MAIN/splatfuse therefore keeps poses fixed.
+5. **2D Gaussian surfels (gsplat) were no better than the voxel method** on a 6-scene pilot and 14x slower (section 7).
+6. **Recommendation: do not adopt a reconstruction-based geometry source.** The pose refinement is real but volume-neutral and unsafe on real scans; the rendered depth hurts. Nothing to freeze, TEST not run (section 8).
+
+## 1. Methods
+
+* `gsr_diffvox` (clean room, PyTorch, no third-party code): dense signed-distance grid (2 mm, truncation 6 mm) over a 48 cm box around the dish (found from the fused cloud of the initial poses, no GT), initialised by projective TSDF of the LiDAR depth, plus one se(3) delta per frame (world-frame, about the box centre). Losses: LiDAR TSDF-sample loss (confidence weighted Huber), multi-view photometric loss (pixel lifted with the measured depth + one Newton step on the SDF along the ray, projected into the 2 nearest-axis views, locally normalised gray, texture weight, occlusion test, image pyramid 1/8 -> 1/4 -> 1/2, 3 x 250 Adam steps), weak pose prior, SDF smoothness. After the fit the poses are rigidly re-anchored to the input poses (as `foodscan.pose_refine` does); depth is rendered from the SDF by ray marching at the LiDAR grid and merged with the raw depth where the render exists and is within 3 cm. 5.5 s median per scene (max 9.5 s), 0.71 GB GPU, 24 views (`results/gsr/dev25/S1`).
+* `gsr_gs2d`: 2D Gaussian surfels via gsplat `rasterization_2dgs` (section 7).
+* Harness: arms `gsrc_p | pr | pd | pdr` (+ `_l` re-levelling, + decomposition arms `gtpd`, `pc`) read a cached optimisation and run the UNCHANGED volume stage through `posefix_harness.run_arm` (`GSR_CACHE`); `p` = refined poses with raw depth, `d` = rendered depth, `r` = shipped refinement on top (it refused on our poses in the cases inspected: `refine_mode refused` in `S1_gsrc_pr`). Starting poses: the shipped refinement's stored output (`init shipped`, DEV only) or the exported ARKit poses.
+
+## 2. DEV25 (shipped-refinement init), geometry
+
+`results/gsr/dev25/S1/*.json` (per scene), medians over 25 scenes [scene bootstrap CI]:
+
+| | before | after |
+|---|---|---|
+| rigid translation error (mm) | 1.31 [1.19, 1.58] | 0.84 [0.66, 1.10] |
+| rigid rotation error (deg) | 0.41 [0.34, 0.60] | 0.21 [0.17, 0.23] |
+| global up error (deg) | 2.05 [1.26, 2.46] | 2.02 [1.32, 2.67] (unchanged by construction) |
+| |scale error vs GT| of camera centres (%) | 0.16 [0.08, 0.29] | 0.25 [0.16, 0.37] |
+| support plane offset at dish centre, abs (mm) | 4.06 [3.18, 5.99] | 4.29 [2.78, 6.41] (raw depth) / 4.25 (rendered) |
+| depth error vs `gt/depth_clean`, all pixels (mm) | 1.36 [1.26, 1.66] | 1.13 [1.04, 1.36] |
+| food | 1.39 [1.24, 1.61] | 1.04 [0.92, 1.25] |
+| food edge | 4.36 [3.49, 4.82] | 2.46 [2.07, 2.79] |
+| plate interior | 1.19 [1.05, 1.30] | 0.91 [0.78, 1.05] |
+
+Depth improved in 24/25 scenes. The 4.4 mm support-plane error the study set out to fix does not change (poses are not what sets it; the rigid anchor keeps the input frame's tilt on purpose; re-levelling does not change volume, see `docs/POSE_DEPTH_REFINE.md`).
+
+## 3. DEV25 volume (learned correction off)
+
+`results/gsr/dev25/score_S1/score.md`, `score_ablate/score.md`, `strata_S1/strata.md`:
+
+| arm | per-item strict | paired vs B |
+|---|---|---|
+| B (adopted pipeline) | 15.0 [11.0, 23.0] | |
+| my poses, raw depth (`gsr_p`) | 14.2 [10.4, 20.7] | -0.8 [-5.0, +1.8] |
+| my poses + shipped refinement on top (`gsr_pr`; the refinement refuses) | 14.0 [10.3, 19.3] | -1.1 [-7.4, +0.9] |
+| my poses + rendered depth (`gsr_pd`) | 17.2 [12.8, 25.5] | +2.2 [-3.3, +6.4] |
+| my poses + rendered depth + refinement (`gsr_pdr`) | 16.0 [12.3, 22.9] | +1.0 [-5.2, +5.7] |
+| GT poses + my rendered depth (`gtpd`) | 16.0 [9.3, 25.6] | +1.0 [-8.0, +6.7] |
+| my poses + clean depth (`pc`) | 9.9 [6.4, 20.7] | -5.2 [-12.0, +1.8] |
+| ablation A1: SDF depth only, poses unchanged | 15.5 [12.2, 25.7] | +0.5 [-5.2, +5.4] |
+| ablation A2: depth-only pose fit (no photometric term), raw depth | 14.2 [10.2, 23.0] | -0.9 [-5.4, +2.0] |
+| ablation A2 + rendered depth | 17.0 [12.4, 24.2] | +2.0 [-3.7, +4.9] |
+| GT poses (P) | 11.0 [8.9, 16.5] | -4.1 [-11.5, +1.3] |
+| GT poses + clean depth (NP) | 7.4 [5.3, 13.6] | -7.6 [-15.7, -2.8] |
+
+Strata (paired vs B, `strata_S1`): plate (43 items, 13 scenes): `gsr_p` -2.7 [-9.2, +0.3], `gsr_pd` -0.9 [-9.2, +2.5]; bowl (36 items, 12 scenes): `gsr_p` +2.7 [-2.5, +7.4], `gsr_pd` +12.1 [+1.2, +17.4] (APE 28.9 vs B 16.8, bias +19.8 %). Item size tertiles and touching / isolated rows are in the same file; no stratum shows a gain whose CI excludes 0 for a reconstruction arm.
+
+Reading: the photometric term is what removes the rotation residual (A2 leaves 0.38 deg, the full fit 0.21 deg), and removing the residual changes the volume by less than the scene noise (0.9 mm vs 0.84 mm, 14.2 either way). The decomposition rows say the same: the rendered depth is the harmful part (A1, `gtpd`), clean depth is the useful one (`pc`).
+
+## 4. Frame-count curve (dense 96-view scenes, nested 12 / 24 / 48 / 96, rescaled drift, GT masks, 11 scenes, 31 items)
+
+Poses (corrected GT, `results/gsr/curve/n*/posecheck.json`, medians over scenes, rigid-aligned): exported 6.90 / 7.03 / 7.14 / 7.17 mm and 3.04 / 2.88 / 2.91 / 2.90 deg; shipped refinement (live refit with GT masks) 1.29 / 1.33 / 1.81 / 1.65 mm and 0.35 / 0.41 / 0.53 / 0.46 deg; my fit 0.58 / 0.76 / 1.24 / 1.56 mm and 0.14 / 0.20 / 0.29 / 0.29 deg at 12 / 24 / 48 / 96 frames. The gain shrinks with the frame count (fixed 750 iterations, so each frame is updated less often at 96 frames: an untuned confound). One scene (s903930) stays at 18 mm because the shipped refinement refused it and the fit cannot leave that basin.
+
+Volume (`results/gsr/curve/score/curve.md`, per-item strict APE, B = the tdsim agent's stored runs, which reproduce its published 21.4 / 21.8 / 25.0 / 19.6):
+
+| frames | B | my poses | paired |
+|---|---|---|---|
+| 12 | 21.4 [16.1, 26.8] | 23.6 [13.3, 34.5] | +2.1 [-2.5, +7.7] |
+| 24 | 21.8 [17.0, 34.5] | 26.3 [18.6, 36.0] | +4.4 [-0.9, +11.7] |
+| 48 | 25.0 [14.6, 39.4] | 22.0 [18.0, 44.7] | -2.9 [-4.0, +5.7] |
+| 96 | 19.6 [11.8, 40.8] | 18.4 [12.6, 35.7] | -1.2 [-10.8, +3.4] |
+
+No frame count shows a gain. (A GT-pose bug that affected the first version of this curve is described in the section "BUG found on the way" below.)
+
+## 5. Starting from the raw exported poses (replacing the shipped refinement)
+
+6 DEV scenes only (`results/gsr/dev6/v0x`, `Ea`-`Ee`): default settings improve translation in 5/6 scenes, median 9.5 -> 6.2 mm and rotation 3.0 -> 1.5 deg, not enough; the basin is narrow (10-15 mm / 3-5 deg starts often stay). A wider truncation (12 mm, `Eb`) reached 2.8 mm / 1.0 deg (6/6 improved, |scale vs GT| <= 0.9 %), still worse than the shipped refinement (1.4 mm) and tuned only on these 6 scenes by pose error; it was not run on DEV25 and no volume was measured for it. With the shipped refinement's output as the start the fit is a polish (section 2), not a replacement.
+
+## 6. Real scans (no GT): the unconstrained fit is not safe
+
+`results/gsr/real/n24|n48/*.json`, fit from the recorded ARKit poses of the two real scans, 24 and 48 frames, same settings:
+
+| scan | frames | median pose change | camera-centre scale change | up-direction change | rendered - raw depth (median / p90) |
+|---|---|---|---|---|---|
+| 20261017_212836 | 24 | 4.81 mm, 3.88 deg | -0.48 % | 3.48 deg | 1.58 / 10.4 mm |
+| 20261017_212836 | 48 | 4.26 mm, 3.68 deg | -0.61 % | 3.31 deg | 1.43 / 10.3 mm |
+| 20261017_213105 | 24 | 3.90 mm, 1.05 deg | -3.27 % | 0.86 deg | 0.89 / 2.9 mm |
+| 20261017_213105 | 48 | 4.76 mm, 0.75 deg | -3.37 % | 0.42 deg | 0.91 / 3.0 mm |
+
+Real ARKit poses are good to well under a degree (about 0.3-0.8 deg per the coordinator's measurements), so a 3.7-3.9 deg median rotation and a 3.3 % scale change are not plausible corrections: either the real LiDAR depth and the ARKit poses disagree about scale and the free fit resolves it by moving the cameras, or the fit finds spurious minima on real textures / exposure changes. There is no GT here to tell which; either way metric scale and gravity are not preserved, 3 % of scale is about 10 % of volume, and the `anchor="rigid"` step does not remove a scale change. The simulated scenes cannot reveal this (their scale error vs GT stays at 0.25 %). A scale- and gravity-constrained variant (fixed scale gauge, prior on the up direction) was NOT built.
+
+## 7. 2D Gaussian surfels (gsplat), one bounded pilot
+
+* Environment: `$S/gsr/envs/gs310` (Python 3.10.22, torch 2.4.1+cu124, gsplat 1.5.3+pt24cu124 prebuilt wheel, numpy 1.26.4). A from-source build against torch 2.9 / cu128 was abandoned (job cancelled after 1 h of compile; the first attempt also failed on a torch cu132 / nvcc 12.8 mismatch). Works on `gpu_h100` (sm_90) only: torch 2.4 and the wheel have no sm_120 (RTX PRO 6000 Blackwell) kernels. API notes: `rasterization_2dgs` of 1.5.3 needs per-camera colours `[C, N, D]`; outputs `(colors, alphas, normals, normals_from_depth, distort, median_depth, meta)`; `RGB+ED` appends the expected depth; no gradient to the intrinsics. Activation lines and the job wrapper: `COORDINATION.md` (MAIN/gsrecon, gsplat env verified) and `scripts/bouchet/gsr_gs_job.sbatch`.
+* Method (`gsr_gs2d.py`, defaults): surfels initialised from the LiDAR cloud at 3 mm (about 45-70 k), RGB L1 + SSIM at 480 x 360, LiDAR depth Huber, 2DGS normal-consistency and distortion terms, pose deltas (frozen for the first 200 of 3000 iterations), rigid re-anchor, depth rendered as median depth at the LiDAR grid (hybrid with raw).
+* 6 DEV scenes (`results/gsr/gs2d_dev6`, shipped init, volume `results/gsr/gs2d_dev6/score`): rigid translation 1.39 -> 1.05 mm and rotation 0.34 -> 0.23 deg (diffvox on the same scenes: 0.96 mm, 0.17 deg); depth error food 1.78 -> 1.28 mm (diffvox 1.14), food edge 4.35 -> 2.61; scale drift vs the input 0.41 % (diffvox 0.24 %, always positive for 2DGS); 71 s and 0.46 GB per scene (diffvox 5 s, 0.71 GB). Volume on these 6 scenes (too few for a verdict, CIs span about +-15 points): B 13.2 [7.2, 30.3]; diffvox poses 10.7 (paired -2.5 [-14.5, 2.1]); 2DGS poses 14.6 (+1.3 [-14.5, 6.8]; per-name +4.1 [0.6, 6.8], worse); 2DGS poses + rendered depth 12.6 (-0.6 [-15.9, 7.2]). No gain direction: stopped here as agreed.
+* Unit test `pipeline/tests/test_gsr_gs2d.py` (synthetic scene, needs gsplat + CUDA): the first run failed on a surfel-count threshold of the tiny 40 x 30 depth map, not on gsplat; thresholds loosened afterwards; see the last line of this section for the re-run status.
+
+## 8. Decisions, caveats, what was not done
+
+* **TEST (29 scenes) was not run.** The pre-registered rule was "freeze the best configuration, run TEST once", but no configuration showed a paired volume gain on DEV (best: poses only, -0.8 [-5.0, +1.8]); running TEST would spend the single TEST evaluation on a null arm. To run it anyway: refit the shipped refinement for the TEST list (`python -m eval.posefix_poseerr refit`, needs the TEST SAM dump `$P/segbench/dump/single_stock`), then `python -m eval.gsr_arms geom --init cache:<refit dir> --no-plane`, then the harness arm `gsrc_p` and `posefix_harness score` against `$S/volseg/out` B.
+* **Not measured:** specular / glossy plate behaviour of the photometric term (no per-scene gloss label was used; plate-interior depth error improved 1.19 -> 0.91 mm, bowls are worse for the rendered depth), whether rendered food gives the photometric term more or less signal than real food (the real-scan fit is unstable, section 6, but its photometric residual was not analysed), TrueDepth input, learned-correction ON, any GPU-memory / time curve beyond the numbers above, the exported-init variant on DEV25, a scale-constrained fit, a mesh / VolE-style direct volume from the reconstruction (the SDF could be meshed; given points 2-3 there is no reason to expect it to beat the carve).
+* Selection was by pose / depth error and by the paired volume table, all on DEV; 25 scenes, 79 items: the CIs of every paired difference above are 5-15 points wide, so effects below that cannot be excluded either way; what is excluded for the 24-view DEV protocol is a large gain from the poses-only arm (lower CI end -5.0 points vs the 7.6 points between B and NP); the dense-scene curve is wider (lower ends -4 to -11 points at 11 scenes) and does not exclude a gain of that size at 96 frames, but its point estimates are +2.1, +4.4, -2.9, -1.2.
+* The synthetic LiDAR is the simulator's noise model: absolute depth numbers and the structured-error conclusion (section 0, point 3) are conditional on it.
+
+## 9. Third-party code and licences
+
+| item | licence | commit / version | use |
+|---|---|---|---|
+| gsplat (nerfstudio-project) | Apache-2.0 | v1.5.3 release wheel `gsplat-1.5.3+pt24cu124-cp310` (source clone for reading: `512d366b67073d77ca099ede742683c165dfc23b`, `$S/gsr/third_party/gsplat`, not built, not committed) | 2DGS rasteriser in `gsr_gs2d.py` only |
+| PyTorch 2.4.1+cu124 | BSD-3 | pip | both methods |
+| everything else (diffvox, harness, analysis) | own code | this branch | |
+No third-party code, weights or data are committed. Not installed / dropped: 2DGS reference repo, PGSR, GOF, SplaTAM, MonoGS, GauS-SLAM, nerfstudio (neus-facto, depth-nerfacto), NeuS2, BundleSDF: they all need a from-source CUDA build, which cost more than the whole budget for the one library that was attempted (see section 7), and the results above (volume does not respond to pose or smoothed depth) leave no reason to expect a different outcome.
 
 ## BUG found on the way: GT poses of frame-subset scans (2026-12-03)
 

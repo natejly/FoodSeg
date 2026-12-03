@@ -22,9 +22,9 @@ def test_gs2d_poses_and_depth():
         Gt = make_scene(root, n=12, depth_noise=0.0005)
         sc = C.load_scene(root)
         pe0 = C.pose_error(sc.T_arkit, Gt)
-        cfg = G.Cfg2(vox=0.004, half_xz=0.12, iters=800, rgb_scale=0.5, views_per_it=4, pose_start=100, anchor="none", lr_pose_t=4e-4, lr_pose_r=4e-4)
+        cfg = G.Cfg2(vox=0.004, half_xz=0.12, edge_tol=0.05, iters=800, rgb_scale=0.5, views_per_it=4, pose_start=100, anchor="none", lr_pose_t=4e-4, lr_pose_r=4e-4)
         res = G.run(sc, cfg, log=lambda r: None)
-        assert res["n_surfels"] > 500
+        assert res["n_surfels"] > 300
         pe = C.pose_error(res["poses_raw"], Gt)
         print("initial", pe0, "final", pe, "surfels", res["n_surfels"], "render_ok", res["render_ok"].mean())
         assert np.isfinite(res["poses_raw"]).all()

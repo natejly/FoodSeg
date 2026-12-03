@@ -193,7 +193,7 @@ class GS2D:
         K = (self.Kr if rgb else self.Kd)[views]
         w, h = (self.rw, self.rh) if rgb else (self.dw, self.dh)
         scales = torch.cat([self.log_scales.exp(), torch.full_like(self.log_scales[:, :1], 1e-4)], 1)
-        cols = self.colors if mode == "RGB" else self.colors
+        cols = self.colors[None].expand(len(views), -1, -1)                              # gsplat 1.5.3 wants per-camera colours [C, N, D]
         return rasterization_2dgs(self.means, F.normalize(self.quats, dim=1), scales, torch.sigmoid(self.opac), cols, V, K, w, h, near_plane=0.05, far_plane=2.0,
                                   render_mode=mode, distloss=(mode != "RGB"))
 
