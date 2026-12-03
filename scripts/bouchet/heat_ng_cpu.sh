@@ -21,7 +21,7 @@ J3=$(sub --dependency=afterok:$J0 --job-name=heat_ng_gti)
 # H6 sample pickles per split (eval.heat_h6_data build; scenes without a field are skipped with a FAIL line)
 J4=""
 for SPL in val test train; do
-  export SHARDED=0 MOD=eval.heat_h6_data ARGS="build --field $N/field --runs $N/out/sam/B/ngen --gtinfo $N/gtinfo.json --manifest $L/manifest.json --list $L/$SPL.txt --out $N/h6/$SPL.pkl --frozen $CODE/results/heat/names/frozen.json"
+  export SHARDED=0 MOD=eval.heat_h6_data ARGS="build --field $N/field --runs $N/out/sam/B/ngen --gtinfo $N/gtinfo.json --manifest $L/manifest.json --list $L/$SPL.txt --out $N/h6/$SPL.pkl --frozen $P/heat/ng/frozen.json"
   J4="$J4 $(sub --dependency=afterok:$J2:$J3 --job-name=heat_ng_h6_$SPL --mem=16G)"
 done
 echo "$(date -Is) heat ng CPU chain submitted: lists $J0, lift $J1, field $J2, gtinfo $J3, h6 samples $J4 (code $CODE)" >> $P/heat/STATUS.md
