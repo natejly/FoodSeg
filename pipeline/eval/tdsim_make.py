@@ -21,6 +21,7 @@ VARIANTS: dict[str, dict] = {
     "tdclean": dict(kind="td_clean"),                        # noise-free 640x480 (resolution effect alone)
     "lidclean": dict(kind="lidar_clean"),                    # noise-free 256x192 (the LiDAR grid, clean)
     "td_nopose": dict(kind="td", nopose=True),               # poseSource none (real front scans): depth odometry
+    "tdclean_nopose": dict(kind="td_clean", nopose=True),   # noise-free depth, no poses: separates scene effects from sensor degradation in the odometry study
     "td_filtered": dict(kind="td", filtered_as_depth=True),  # Apple-style spatially filtered depth as depth/
 }
 for p in (1.0, 2.0):                                         # sensitivity grid (CPU only, same noise draws): exponent x sigma0, shadows + edges on
