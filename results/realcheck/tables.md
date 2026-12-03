@@ -160,22 +160,65 @@ Support height under each item at its centre, mm above the fused ungated table p
 
 ### T8. COLMAP SfM on real food frames (N = 48 frames per scan, 1 subset per scan; CPU SIFT, exhaustive matching)
 
-| scan | arm | registered | pairs verified / possible | mean reprojection px | variant | centre residual to ARKit mm: median / p90 | rotation diff to ARKit deg: median / p90 | kiwi mL | sweet potato mL | gravity gate fired |
+| scan / phase | arm | registered | pairs verified / possible | mean reprojection px | variant | centre residual to ARKit mm: median / p90 | rotation diff to ARKit deg: median / p90 | kiwi mL | sweet potato mL | gravity gate fired |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 212836 | free | 48 | 928 / 1128 | 1.15 | centres | 3.2 / 7.4 | 3.20 / 3.78 | 107.4 | 290.7 | not logged |
-| 212836 | free | 48 | 928 / 1128 | 1.15 | ls | 3.2 / 7.3 | 3.20 / 3.78 | 108.9 | 289.8 | not logged |
-| 212836 | free | 48 | 928 / 1128 | 1.15 | lsl | 16.9 / 19.4 | 0.81 / 1.14 | 96.2 | 257.1 | not logged |
-| 212836 | free | 48 | 928 / 1128 | 1.15 | rotations | 5.1 / 11.0 | 0.76 / 1.15 | 96.0 | 255.6 | not logged |
-| 212836 | prior | 48 | 928 / 1128 | 0.83 | centres | 2.2 / 5.5 | 2.30 / 2.72 | 100.8 | 262.2 | not logged |
-| 212836 | prior | 48 | 928 / 1128 | 0.83 | ls | 2.2 / 5.5 | 2.30 / 2.72 | 101.0 | 262.3 | not logged |
-| 212836 | prior | 48 | 928 / 1128 | 0.83 | lsl | 11.3 / 12.8 | 1.01 / 1.36 | 99.8 | 267.4 | not logged |
-| 212836 | prior | 48 | 928 / 1128 | 0.83 | rotations | 3.5 / 7.4 | 0.65 / 1.04 | 99.0 | 266.0 | not logged |
-| 213105 | free | 48 | 1086 / 1128 | 0.96 | centres | 1.5 / 2.3 | 0.66 / 0.86 | 86.1 | 242.1 | not logged |
-| 213105 | free | 48 | 1086 / 1128 | 0.96 | ls | 2.3 / 3.6 | 0.66 / 0.86 | 92.2 | 252.6 | not logged |
-| 213105 | free | 48 | 1086 / 1128 | 0.96 | lsl | 3.7 / 4.9 | 0.42 / 1.10 | 92.1 | 252.5 | not logged |
-| 213105 | free | 48 | 1086 / 1128 | 0.96 | rotations | 1.6 / 2.5 | 0.40 / 0.92 | 86.4 | 241.9 | not logged |
-| 213105 | prior | 48 | 1086 / 1128 | degenerate | centres | 0.9 / 2.2 | 0.65 / 1.36 | 86.6 | 241.7 | not logged |
-| 213105 | prior | 48 | 1086 / 1128 | degenerate | ls | 1.6 / 3.7 | 0.65 / 1.36 | 92.5 | 249.0 | not logged |
-| 213105 | prior | 48 | 1086 / 1128 | degenerate | lsl | 13.0 / 14.9 | 1.63 / 1.90 | 92.1 | 246.6 | not logged |
-| 213105 | prior | 48 | 1086 / 1128 | degenerate | rotations | 0.9 / 2.0 | 0.34 / 0.67 | 86.4 | 236.3 | not logged |
+| 212836 / p0 | free | 48 | 928 / 1128 | 1.15 | centres | 3.2 / 7.4 | 3.21 / 3.78 | 107.3 | 292.1 | True |
+| 212836 / p0 | free | 48 | 928 / 1128 | 1.15 | ls | 3.2 / 7.3 | 3.21 / 3.78 | 107.7 | 294.0 | True |
+| 212836 / p0 | free | 48 | 928 / 1128 | 1.15 | lsl | 16.9 / 19.4 | 0.80 / 1.14 | 95.7 | 257.0 | False |
+| 212836 / p0 | free | 48 | 928 / 1128 | 1.15 | rotations | 5.1 / 11.0 | 0.75 / 1.15 | 96.1 | 249.9 | False |
+| 212836 / p0 | prior | 48 | 928 / 1128 | 0.83 | centres | 2.2 / 5.5 | 2.30 / 2.72 | 100.8 | 262.2 | False |
+| 212836 / p0 | prior | 48 | 928 / 1128 | 0.83 | ls | 2.2 / 5.5 | 2.30 / 2.72 | 101.0 | 262.3 | False |
+| 212836 / p0 | prior | 48 | 928 / 1128 | 0.83 | lsl | 11.3 / 12.8 | 1.01 / 1.36 | 99.8 | 267.4 | False |
+| 212836 / p0 | prior | 48 | 928 / 1128 | 0.83 | rotations | 3.5 / 7.4 | 0.65 / 1.04 | 99.0 | 266.0 | False |
+| 212836 / p1 | free | 48 | 939 / 1128 | 1.15 | centres | 3.3 / 7.1 | 3.21 / 3.83 | 109.0 | 291.5 | True |
+| 212836 / p1 | free | 48 | 939 / 1128 | 1.15 | ls | 3.4 / 7.2 | 3.21 / 3.83 | 110.2 | 295.0 | True |
+| 212836 / p1 | free | 48 | 939 / 1128 | 1.15 | lsl | 16.9 / 19.1 | 0.84 / 1.15 | 97.7 | 261.6 | False |
+| 212836 / p1 | free | 48 | 939 / 1128 | 1.15 | rotations | 5.1 / 11.0 | 0.77 / 1.17 | 96.6 | 255.2 | False |
+| 212836 / p1 | prior | 48 | 939 / 1128 | 0.87 | centres | 2.3 / 5.3 | 2.20 / 2.60 | 99.9 | 266.1 | False |
+| 212836 / p1 | prior | 48 | 939 / 1128 | 0.87 | ls | 2.3 / 5.2 | 2.20 / 2.60 | 100.1 | 264.1 | False |
+| 212836 / p1 | prior | 48 | 939 / 1128 | 0.87 | lsl | 9.5 / 11.1 | 1.19 / 1.61 | 100.0 | 266.6 | False |
+| 212836 / p1 | prior | 48 | 939 / 1128 | 0.87 | rotations | 3.1 / 8.3 | 0.63 / 1.02 | 101.7 | 263.3 | False |
+| 213105 / p0 | free | 48 | 1086 / 1128 | 0.96 | centres | 1.5 / 2.3 | 0.66 / 0.87 | 86.4 | 242.3 | False |
+| 213105 / p0 | free | 48 | 1086 / 1128 | 0.96 | ls | 2.3 / 3.6 | 0.66 / 0.87 | 92.2 | 252.8 | False |
+| 213105 / p0 | free | 48 | 1086 / 1128 | 0.96 | lsl | 3.7 / 5.0 | 0.42 / 1.11 | 91.9 | 252.6 | False |
+| 213105 / p0 | free | 48 | 1086 / 1128 | 0.96 | rotations | 1.5 / 2.5 | 0.40 / 0.93 | 86.5 | 242.5 | False |
+| 213105 / p0 | prior | 48 | 1086 / 1128 | degenerate | centres | 0.9 / 2.2 | 0.65 / 1.36 | 86.6 | 241.8 | False |
+| 213105 / p0 | prior | 48 | 1086 / 1128 | degenerate | ls | 1.6 / 3.7 | 0.65 / 1.36 | 92.5 | 249.0 | False |
+| 213105 / p0 | prior | 48 | 1086 / 1128 | degenerate | lsl | 13.0 / 14.9 | 1.63 / 1.90 | 92.2 | 246.7 | False |
+| 213105 / p0 | prior | 48 | 1086 / 1128 | degenerate | rotations | 0.9 / 2.0 | 0.34 / 0.67 | 86.4 | 236.3 | False |
+| 213105 / p1 | free | 48 | 1108 / 1128 | 0.97 | centres | 1.4 / 2.3 | 0.55 / 0.78 | 86.7 | 237.7 | False |
+| 213105 / p1 | free | 48 | 1108 / 1128 | 0.97 | ls | 2.5 / 3.3 | 0.55 / 0.78 | 92.0 | 247.0 | False |
+| 213105 / p1 | free | 48 | 1108 / 1128 | 0.97 | lsl | 3.0 / 3.7 | 0.43 / 0.91 | 92.2 | 250.6 | False |
+| 213105 / p1 | free | 48 | 1108 / 1128 | 0.97 | rotations | 1.5 / 2.4 | 0.40 / 0.72 | 86.8 | 239.5 | False |
+| 213105 / p1 | prior | 48 | 1108 / 1128 | 0.74 | centres | 1.0 / 1.6 | 0.35 / 0.88 | 87.8 | 240.5 | False |
+| 213105 / p1 | prior | 48 | 1108 / 1128 | 0.74 | ls | 1.5 / 3.1 | 0.35 / 0.88 | 91.6 | 248.2 | False |
+| 213105 / p1 | prior | 48 | 1108 / 1128 | 0.74 | lsl | 6.4 / 8.0 | 0.87 / 1.08 | 91.7 | 246.8 | False |
+| 213105 / p1 | prior | 48 | 1108 / 1128 | 0.74 | rotations | 1.0 / 1.7 | 0.33 / 0.59 | 87.7 | 239.3 | False |
+
+### T9. Name prompts on the real frames (48 evenly spaced frames per scan, N = 2 scans x 2 items; coverage = share of the item's pixels inside the union of the prompt's detections with score >= t, mean over frames)
+
+| scan | t | item | covered by 'kiwi' | covered by 'sweet potato' | covered by 'potato' | covered by 'kiwi fruit' | frames 'kiwi' / 'sweet potato' / 'potato' prompt fired (of 48) | argmax name | optimal assignment |
+|---|---|---|---|---|---|---|---|---|---|
+| 212836 | 0.3 | kiwi | 0.75 | 0.00 | 0.85 | 0.29 | 36 / 45 / 46 | kiwi | kiwi |
+| 212836 | 0.3 | sweet potato | 0.42 | 0.94 | 0.96 | 0.12 | 36 / 45 / 46 | sweet potato | sweet potato |
+| 212836 | 0.5 | kiwi | 0.58 | 0.00 | 0.40 | 0.19 | 28 / 34 / 39 | kiwi | kiwi |
+| 212836 | 0.5 | sweet potato | 0.02 | 0.71 | 0.81 | 0.02 | 28 / 34 / 39 | sweet potato | sweet potato |
+| 213105 | 0.3 | kiwi | 0.83 | 0.00 | 0.96 | 0.37 | 40 / 42 / 47 | kiwi | kiwi |
+| 213105 | 0.3 | sweet potato | 0.46 | 0.87 | 0.98 | 0.25 | 40 / 42 / 47 | sweet potato | sweet potato |
+| 213105 | 0.5 | kiwi | 0.60 | 0.00 | 0.62 | 0.27 | 29 / 37 / 45 | kiwi | kiwi |
+| 213105 | 0.5 | sweet potato | 0.15 | 0.77 | 0.94 | 0.12 | 29 / 37 / 45 | sweet potato | sweet potato |
+
+### T10. VLM naming of the two real foods (Qwen3-VL-8B, temperature 0; items scored = kiwi and sweet potato in each of 2 scans, N = 4 unless stated)
+
+| arm | what | N scored | right (strict exact) | accuracy % |
+|---|---|---|---|---|
+| N0 | adopted scan-level namer, 2 full frames, list of names (item right if its name is in the list); 2 runs | 4 | 4 | 100 |
+| RM | run_meal path: crops of the 3D footprint, 3 frames, majority vote, 6 frame-set repeats x 2 scans = 12 runs | 24 | 24 | 100 |
+| crops_dim:O-dim-j | per-instance crops, 4 views, 896 px | 4 | 4 | 100 |
+| crops_dim:O-dim-sc | per-instance crops, 4 views, 896 px | 4 | 4 | 100 |
+| crops_dim:C-dim-a10 | per-instance crops, 4 views, 896 px | 4 | 2 | 50 |
+| crops_dim:C-dim-a30 | per-instance crops, 4 views, 896 px | 4 | 2 | 50 |
+| crops_dim:C-dim-b | per-instance crops, 4 views, 896 px | 4 | 4 | 100 |
+| crops_plain:O-plain-j | per-instance crops, 4 views, 896 px | 4 | 4 | 100 |
+| crops_plain:C-plain-a30 | per-instance crops, 4 views, 896 px | 4 | 2 | 50 |
 

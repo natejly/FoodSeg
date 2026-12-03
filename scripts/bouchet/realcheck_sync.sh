@@ -9,7 +9,7 @@ COMMIT=$(git rev-parse --short=8 HEAD)
 CODE=$S/realcheck/code/$COMMIT-$(date +%H%M%S)
 $SSH bouchet "mkdir -p $CODE $S/realcheck/logs $S/realcheck/out $P/realcheck"
 git archive HEAD pipeline scripts | $SSH bouchet "tar -x -C $CODE"
-tar -c pipeline/eval/realcheck_*.py pipeline/eval/posefix_arm_*.py pipeline/eval/posefix_harness.py scripts/bouchet/realcheck_* | $SSH bouchet "tar -x -C $CODE"
+tar -c pipeline/eval/realcheck_*.py pipeline/eval/posefix_arm_*.py pipeline/eval/posefix_harness.py pipeline/eval/cropname_*.py scripts/bouchet/realcheck_* | $SSH bouchet "tar -x -C $CODE"
 $SSH bouchet "mkdir -p $CODE/data && ln -sfn $P/data/density $CODE/data/density && ln -sfn $P/data/fndds $CODE/data/fndds && ln -sfn $P/data/nutrition_local.csv $CODE/data/nutrition_local.csv \
   && echo $(git rev-parse HEAD) > $CODE/COMMIT && echo $CODE > $S/realcheck/code/CODE_DIR"
 echo $CODE

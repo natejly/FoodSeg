@@ -1,0 +1,13 @@
+{
+ "ply": "/tmp/rc/fused.ply",
+ "n_points": 96609,
+ "coarse": {
+  "tilt_deg": 0.7437411978875959,
+  "n_inliers": 25105
+ },
+ "low_band": {
+  "tilt_deg": 0.6881520610635714,
+  "n_inliers": 25292,
+  "n_points": 56977
+ }
+}

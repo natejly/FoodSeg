@@ -6,3 +6,10 @@ a59deda266e7baeecba77eb3be90ae5a  pipeline/eval/posefix_arm_dn.py
 d0302d17d5b62f31341ecd1bb6f87f9e  pipeline/eval/posefix_arm_level.py
 9645537067725c8dd9e2ed61083cdd39  pipeline/eval/posefix_arm_pg.py
 a603525caf0b678bcf155511ceb4ac59  pipeline/eval/posefix_harness.py
+3b803f1ea73136d7de2134f65f7c8140  pipeline/eval/cropname_arms.py
+ca3dc1c6d4213fc34f09344316c2d260  pipeline/eval/cropname_core.py
+6baa13c1cbe382b03d8a3e64f3623ae7  pipeline/eval/cropname_cpu.py
+8be6245589c3d4ba41c15d44aaf5f27f  pipeline/eval/cropname_crops.py
+05a0805f909c1d3e087b3a4dd227945d  pipeline/eval/cropname_run.py
+246e2e950c7f2b7434a5e02091d968a2  pipeline/eval/cropname_score.py
+7c9429693d0bec6c9d4e1cd38c2f9a11  pipeline/eval/cropname_vocab.py

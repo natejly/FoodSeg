@@ -1,0 +1,226 @@
+[
+ {
+  "scan": "20261017_212836_scan",
+  "n_frames": 48,
+  "items": [
+   "kiwi",
+   "sweet potato"
+  ],
+  "per_thresh": {
+   "0.3": {
+    "coverage_item_by_prompt": {
+     "kiwi": {
+      "food": 0.9992897195094823,
+      "kiwi": 0.7482979438737053,
+      "sweet potato": 0.0,
+      "kiwi fruit": 0.29128067895214876,
+      "potato": 0.8532223086383478,
+      "fruit": 0.957048773916252,
+      "vegetable": 0.0
+     },
+     "sweet potato": {
+      "food": 0.9994160568531402,
+      "kiwi": 0.416407212969455,
+      "sweet potato": 0.9360500293369789,
+      "kiwi fruit": 0.12492880473853607,
+      "potato": 0.9568447218348252,
+      "fruit": 0.9569701842229698,
+      "vegetable": 0.041604927220100195
+     }
+    },
+    "frames_with_item": {
+     "kiwi": 48,
+     "sweet potato": 48
+    },
+    "frames_prompt_fired": {
+     "food": 48,
+     "kiwi": 36,
+     "sweet potato": 45,
+     "kiwi fruit": 14,
+     "potato": 46,
+     "fruit": 46,
+     "vegetable": 2
+    },
+    "argmax_name": {
+     "kiwi": "kiwi",
+     "sweet potato": "sweet potato"
+    },
+    "hungarian": {
+     "kiwi": "kiwi",
+     "sweet potato": "sweet potato"
+    },
+    "cross_fire": {
+     "kiwi": {
+      "sweet potato": 0.0
+     },
+     "sweet potato": {
+      "kiwi": 0.416407212969455
+     }
+    }
+   },
+   "0.5": {
+    "coverage_item_by_prompt": {
+     "kiwi": {
+      "food": 0.9992897195094823,
+      "kiwi": 0.5820395250004299,
+      "sweet potato": 0.0,
+      "kiwi fruit": 0.18723625214676973,
+      "potato": 0.3952812221123451,
+      "fruit": 0.8946565840731489,
+      "vegetable": 0.0
+     },
+     "sweet potato": {
+      "food": 0.9994160568531402,
+      "kiwi": 0.02081644885692095,
+      "sweet potato": 0.7072823974788521,
+      "kiwi fruit": 0.020816026745010638,
+      "potato": 0.8112980366244318,
+      "fruit": 0.8737536225155669,
+      "vegetable": 0.0
+     }
+    },
+    "frames_with_item": {
+     "kiwi": 48,
+     "sweet potato": 48
+    },
+    "frames_prompt_fired": {
+     "food": 48,
+     "kiwi": 28,
+     "sweet potato": 34,
+     "kiwi fruit": 9,
+     "potato": 39,
+     "fruit": 43,
+     "vegetable": 0
+    },
+    "argmax_name": {
+     "kiwi": "kiwi",
+     "sweet potato": "sweet potato"
+    },
+    "hungarian": {
+     "kiwi": "kiwi",
+     "sweet potato": "sweet potato"
+    },
+    "cross_fire": {
+     "kiwi": {
+      "sweet potato": 0.0
+     },
+     "sweet potato": {
+      "kiwi": 0.02081644885692095
+     }
+    }
+   }
+  }
+ },
+ {
+  "scan": "20261017_213105_scan",
+  "n_frames": 48,
+  "items": [
+   "kiwi",
+   "sweet potato"
+  ],
+  "per_thresh": {
+   "0.3": {
+    "coverage_item_by_prompt": {
+     "kiwi": {
+      "food": 0.9991971004949535,
+      "kiwi": 0.8311038431837708,
+      "sweet potato": 0.0,
+      "kiwi fruit": 0.3742114962959062,
+      "potato": 0.956972692842064,
+      "fruit": 0.9778180535677802,
+      "vegetable": 0.020792355100970366
+     },
+     "sweet potato": {
+      "food": 0.9994939094226778,
+      "kiwi": 0.4580538740451822,
+      "sweet potato": 0.8736661061600062,
+      "kiwi fruit": 0.24985021893318607,
+      "potato": 0.9779554121246546,
+      "fruit": 0.9782321479088263,
+      "vegetable": 0.020804442994262717
+     }
+    },
+    "frames_with_item": {
+     "kiwi": 48,
+     "sweet potato": 48
+    },
+    "frames_prompt_fired": {
+     "food": 48,
+     "kiwi": 40,
+     "sweet potato": 42,
+     "kiwi fruit": 18,
+     "potato": 47,
+     "fruit": 47,
+     "vegetable": 1
+    },
+    "argmax_name": {
+     "kiwi": "kiwi",
+     "sweet potato": "sweet potato"
+    },
+    "hungarian": {
+     "kiwi": "kiwi",
+     "sweet potato": "sweet potato"
+    },
+    "cross_fire": {
+     "kiwi": {
+      "sweet potato": 0.0
+     },
+     "sweet potato": {
+      "kiwi": 0.4580538740451822
+     }
+    }
+   },
+   "0.5": {
+    "coverage_item_by_prompt": {
+     "kiwi": {
+      "food": 0.9991971004949535,
+      "kiwi": 0.6023475893782515,
+      "sweet potato": 0.0,
+      "kiwi fruit": 0.2701320700640508,
+      "potato": 0.623898735539019,
+      "fruit": 0.8322184486659842,
+      "vegetable": 0.0
+     },
+     "sweet potato": {
+      "food": 0.9994939094226778,
+      "kiwi": 0.14569890908125138,
+      "sweet potato": 0.7697003989339501,
+      "kiwi fruit": 0.12493648792411827,
+      "potato": 0.9363464475393712,
+      "fruit": 0.8325270944552958,
+      "vegetable": 0.0
+     }
+    },
+    "frames_with_item": {
+     "kiwi": 48,
+     "sweet potato": 48
+    },
+    "frames_prompt_fired": {
+     "food": 48,
+     "kiwi": 29,
+     "sweet potato": 37,
+     "kiwi fruit": 13,
+     "potato": 45,
+     "fruit": 40,
+     "vegetable": 0
+    },
+    "argmax_name": {
+     "kiwi": "kiwi",
+     "sweet potato": "sweet potato"
+    },
+    "hungarian": {
+     "kiwi": "kiwi",
+     "sweet potato": "sweet potato"
+    },
+    "cross_fire": {
+     "kiwi": {
+      "sweet potato": 0.0
+     },
+     "sweet potato": {
+      "kiwi": 0.14569890908125138
+     }
+    }
+   }
+  }
+ }
+]

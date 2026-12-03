@@ -33,6 +33,7 @@ def main(argv=None):
     ap.add_argument("--truth", type=Path, required=True)
     ap.add_argument("--naming", type=Path)
     ap.add_argument("--heat", type=Path)
+    ap.add_argument("--naming-summary", type=Path)
     ap.add_argument("--out", type=Path, required=True)
     a = ap.parse_args(argv)
     truth = json.loads(a.truth.read_text())
@@ -163,7 +164,7 @@ def main(argv=None):
         L.append("")
     if a.sfm:
         L += ["### T8. COLMAP SfM on real food frames (N = 48 frames per scan, 1 subset per scan; CPU SIFT, exhaustive matching)", "",
-              "| scan | arm | registered | pairs verified / possible | mean reprojection px | variant | centre residual to ARKit mm: median / p90 | rotation diff to ARKit deg: median / p90 | kiwi mL | sweet potato mL | gravity gate fired |", "|---|---|---|---|---|---|---|---|---|---|---|"]
+              "| scan / phase | arm | registered | pairs verified / possible | mean reprojection px | variant | centre residual to ARKit mm: median / p90 | rotation diff to ARKit deg: median / p90 | kiwi mL | sweet potato mL | gravity gate fired |", "|---|---|---|---|---|---|---|---|---|---|---|"]
         for f in sorted(a.sfm.glob("*.json")):
             d = json.loads(f.read_text())
             if "error" in d and not d.get("variants"):
@@ -174,7 +175,27 @@ def main(argv=None):
                 arm = k.split("_")[0]
                 it = {i["name"]: i["volume_pipeline_ml"] for i in v.get("items", [])}
                 pl = v.get("plane") or {}
-                L.append(f"| {d['scan'][9:15]} | {arm} | {mod[arm].get('n_registered')} | {db['pairs_verified']} / {db['pairs_possible']} | {f1(mod[arm].get('mean_reproj_px'), 2) if (mod[arm].get('mean_reproj_px') or 0) < 100 else 'degenerate'} | {k.split('_', 1)[1]} | {v['vs_arkit']['centre_mm']['median']:.1f} / {v['vs_arkit']['centre_mm']['p90']:.1f} | {v['vs_arkit']['rot_deg']['median']:.2f} / {v['vs_arkit']['rot_deg']['p90']:.2f} | {f1(it.get('kiwi'))} | {f1(it.get('sweet potato'))} | {pl.get('gravity_fallback', 'not logged')} |")
+                L.append(f"| {d['scan'][9:15]} / p{d['phase']} | {arm} | {mod[arm].get('n_registered')} | {db['pairs_verified']} / {db['pairs_possible']} | {f1(mod[arm].get('mean_reproj_px'), 2) if (mod[arm].get('mean_reproj_px') or 0) < 100 else 'degenerate'} | {k.split('_', 1)[1]} | {v['vs_arkit']['centre_mm']['median']:.1f} / {v['vs_arkit']['centre_mm']['p90']:.1f} | {v['vs_arkit']['rot_deg']['median']:.2f} / {v['vs_arkit']['rot_deg']['p90']:.2f} | {f1(it.get('kiwi'))} | {f1(it.get('sweet potato'))} | {pl.get('gravity_fallback', 'not logged')} |")
+        L.append("")
+    if a.heat and a.heat.exists():
+        L += ["### T9. Name prompts on the real frames (48 evenly spaced frames per scan, N = 2 scans x 2 items; coverage = share of the item's pixels inside the union of the prompt's detections with score >= t, mean over frames)", "",
+              "| scan | t | item | covered by 'kiwi' | covered by 'sweet potato' | covered by 'potato' | covered by 'kiwi fruit' | frames 'kiwi' / 'sweet potato' / 'potato' prompt fired (of 48) | argmax name | optimal assignment |", "|---|---|---|---|---|---|---|---|---|---|"]
+        for r in json.loads(a.heat.read_text()):
+            for t, v in r["per_thresh"].items():
+                for it, c in v["coverage_item_by_prompt"].items():
+                    fi = v["frames_prompt_fired"]
+                    L.append(f"| {r['scan'][9:15]} | {t} | {it} | {c['kiwi']:.2f} | {c['sweet potato']:.2f} | {c['potato']:.2f} | {c['kiwi fruit']:.2f} | {fi['kiwi']} / {fi['sweet potato']} / {fi['potato']} | {v['argmax_name'][it]} | {v['hungarian'][it]} |")
+        L.append("")
+    if a.naming_summary and a.naming_summary.exists():
+        ns = json.loads(a.naming_summary.read_text())
+        L += ["### T10. VLM naming of the two real foods (Qwen3-VL-8B, temperature 0; items scored = kiwi and sweet potato in each of 2 scans, N = 4 unless stated)", "",
+              "| arm | what | N scored | right (strict exact) | accuracy % |", "|---|---|---|---|---|"]
+        desc = {"N0": "adopted scan-level namer, 2 full frames, list of names (item right if its name is in the list); 2 runs", "RM": "run_meal path: crops of the 3D footprint, 3 frames, majority vote, 6 frame-set repeats x 2 scans = 12 runs"}
+        for k, v in ns["scan_level"].items():
+            L.append(f"| {k} | {desc[k]} | {v['items_scored']} | {v['right']} | {v['accuracy_pct']:.0f} |")
+        for k, v in ns["instance"].items():
+            if k.split(":")[1] in ("O-dim-j", "O-dim-sc", "C-dim-a30", "C-dim-a10", "C-dim-b", "O-plain-j", "C-plain-a30"):
+                L.append(f"| {k} | per-instance crops, 4 views, 896 px | {v['N']} | {v['right']} | {v['accuracy_pct']:.0f} |")
         L.append("")
     for name, path in (("naming", a.naming), ("heat", a.heat)):
         if path and path.exists():

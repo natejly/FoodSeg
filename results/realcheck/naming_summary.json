@@ -1,0 +1,572 @@
+{
+ "scan_level": {
+  "N0": {
+   "items_scored": 4,
+   "right": 4,
+   "accuracy_pct": 100.0,
+   "extra_wrong_names": 0,
+   "runs": 2
+  },
+  "RM": {
+   "items_scored": 24,
+   "right": 24,
+   "accuracy_pct": 100.0,
+   "extra_wrong_names": 0,
+   "runs": 12
+  }
+ },
+ "instance": {
+  "crops_dim:O-dim-j": {
+   "N": 4,
+   "right": 4,
+   "accuracy_pct": 100.0,
+   "rows": [
+    {
+     "scene": "r212836",
+     "key": "1",
+     "name": "kiwi",
+     "truth": "kiwi",
+     "exact": true
+    },
+    {
+     "scene": "r212836",
+     "key": "2",
+     "name": "sweet potato",
+     "truth": "sweet potato",
+     "exact": true
+    },
+    {
+     "scene": "r213105",
+     "key": "1",
+     "name": "kiwi",
+     "truth": "kiwi",
+     "exact": true
+    },
+    {
+     "scene": "r213105",
+     "key": "2",
+     "name": "sweet potato",
+     "truth": "sweet potato",
+     "exact": true
+    }
+   ]
+  },
+  "crops_dim:O-dim-sc": {
+   "N": 4,
+   "right": 4,
+   "accuracy_pct": 100.0,
+   "rows": [
+    {
+     "scene": "r212836",
+     "key": "1",
+     "name": "kiwi",
+     "truth": "kiwi",
+     "exact": true
+    },
+    {
+     "scene": "r212836",
+     "key": "2",
+     "name": "sweet potato",
+     "truth": "sweet potato",
+     "exact": true
+    },
+    {
+     "scene": "r213105",
+     "key": "1",
+     "name": "kiwi",
+     "truth": "kiwi",
+     "exact": true
+    },
+    {
+     "scene": "r213105",
+     "key": "2",
+     "name": "sweet potato",
+     "truth": "sweet potato",
+     "exact": true
+    }
+   ]
+  },
+  "crops_dim:C-dim-a10": {
+   "N": 4,
+   "right": 2,
+   "accuracy_pct": 50.0,
+   "rows": [
+    {
+     "scene": "r212836",
+     "key": "1",
+     "name": "kiwifruit",
+     "truth": "kiwi",
+     "exact": false
+    },
+    {
+     "scene": "r212836",
+     "key": "2",
+     "name": "sweet potato",
+     "truth": "sweet potato",
+     "exact": true
+    },
+    {
+     "scene": "r213105",
+     "key": "1",
+     "name": "kiwifruit",
+     "truth": "kiwi",
+     "exact": false
+    },
+    {
+     "scene": "r213105",
+     "key": "2",
+     "name": "sweet potato",
+     "truth": "sweet potato",
+     "exact": true
+    }
+   ]
+  },
+  "crops_dim:C-dim-a30": {
+   "N": 4,
+   "right": 2,
+   "accuracy_pct": 50.0,
+   "rows": [
+    {
+     "scene": "r212836",
+     "key": "1",
+     "name": "kiwifruit",
+     "truth": "kiwi",
+     "exact": false
+    },
+    {
+     "scene": "r212836",
+     "key": "2",
+     "name": "sweet potato",
+     "truth": "sweet potato",
+     "exact": true
+    },
+    {
+     "scene": "r213105",
+     "key": "1",
+     "name": "kiwifruit",
+     "truth": "kiwi",
+     "exact": false
+    },
+    {
+     "scene": "r213105",
+     "key": "2",
+     "name": "sweet potato",
+     "truth": "sweet potato",
+     "exact": true
+    }
+   ]
+  },
+  "crops_dim:C-dim-b": {
+   "N": 4,
+   "right": 4,
+   "accuracy_pct": 100.0,
+   "rows": [
+    {
+     "scene": "r212836",
+     "key": "1",
+     "name": "kiwi",
+     "truth": "kiwi",
+     "exact": true
+    },
+    {
+     "scene": "r212836",
+     "key": "2",
+     "name": "sweet potato",
+     "truth": "sweet potato",
+     "exact": true
+    },
+    {
+     "scene": "r213105",
+     "key": "1",
+     "name": "kiwi",
+     "truth": "kiwi",
+     "exact": true
+    },
+    {
+     "scene": "r213105",
+     "key": "2",
+     "name": "sweet potato",
+     "truth": "sweet potato",
+     "exact": true
+    }
+   ]
+  },
+  "crops_dim:C-dim-c": {
+   "N": 4,
+   "right": 2,
+   "accuracy_pct": 50.0,
+   "rows": [
+    {
+     "scene": "r212836",
+     "key": "1",
+     "name": "kiwifruit",
+     "truth": "kiwi",
+     "exact": false
+    },
+    {
+     "scene": "r212836",
+     "key": "2",
+     "name": "sweet potato",
+     "truth": "sweet potato",
+     "exact": true
+    },
+    {
+     "scene": "r213105",
+     "key": "1",
+     "name": "kiwifruit",
+     "truth": "kiwi",
+     "exact": false
+    },
+    {
+     "scene": "r213105",
+     "key": "2",
+     "name": "sweet potato",
+     "truth": "sweet potato",
+     "exact": true
+    }
+   ]
+  },
+  "crops_plain:O-plain-j": {
+   "N": 4,
+   "right": 4,
+   "accuracy_pct": 100.0,
+   "rows": [
+    {
+     "scene": "r212836",
+     "key": "1",
+     "name": "kiwi",
+     "truth": "kiwi",
+     "exact": true
+    },
+    {
+     "scene": "r212836",
+     "key": "2",
+     "name": "sweet potato",
+     "truth": "sweet potato",
+     "exact": true
+    },
+    {
+     "scene": "r213105",
+     "key": "1",
+     "name": "kiwi",
+     "truth": "kiwi",
+     "exact": true
+    },
+    {
+     "scene": "r213105",
+     "key": "2",
+     "name": "sweet potato",
+     "truth": "sweet potato",
+     "exact": true
+    }
+   ]
+  },
+  "crops_plain:O-plain-sc": {
+   "N": 4,
+   "right": 4,
+   "accuracy_pct": 100.0,
+   "rows": [
+    {
+     "scene": "r212836",
+     "key": "1",
+     "name": "kiwi",
+     "truth": "kiwi",
+     "exact": true
+    },
+    {
+     "scene": "r212836",
+     "key": "2",
+     "name": "sweet potato",
+     "truth": "sweet potato",
+     "exact": true
+    },
+    {
+     "scene": "r213105",
+     "key": "1",
+     "name": "kiwi",
+     "truth": "kiwi",
+     "exact": true
+    },
+    {
+     "scene": "r213105",
+     "key": "2",
+     "name": "sweet potato",
+     "truth": "sweet potato",
+     "exact": true
+    }
+   ]
+  },
+  "crops_plain:C-plain-a10": {
+   "N": 4,
+   "right": 2,
+   "accuracy_pct": 50.0,
+   "rows": [
+    {
+     "scene": "r212836",
+     "key": "1",
+     "name": "kiwifruit",
+     "truth": "kiwi",
+     "exact": false
+    },
+    {
+     "scene": "r212836",
+     "key": "2",
+     "name": "sweet potato",
+     "truth": "sweet potato",
+     "exact": true
+    },
+    {
+     "scene": "r213105",
+     "key": "1",
+     "name": "kiwifruit",
+     "truth": "kiwi",
+     "exact": false
+    },
+    {
+     "scene": "r213105",
+     "key": "2",
+     "name": "sweet potato",
+     "truth": "sweet potato",
+     "exact": true
+    }
+   ]
+  },
+  "crops_plain:C-plain-a30": {
+   "N": 4,
+   "right": 2,
+   "accuracy_pct": 50.0,
+   "rows": [
+    {
+     "scene": "r212836",
+     "key": "1",
+     "name": "kiwifruit",
+     "truth": "kiwi",
+     "exact": false
+    },
+    {
+     "scene": "r212836",
+     "key": "2",
+     "name": "sweet potato",
+     "truth": "sweet potato",
+     "exact": true
+    },
+    {
+     "scene": "r213105",
+     "key": "1",
+     "name": "kiwifruit",
+     "truth": "kiwi",
+     "exact": false
+    },
+    {
+     "scene": "r213105",
+     "key": "2",
+     "name": "sweet potato",
+     "truth": "sweet potato",
+     "exact": true
+    }
+   ]
+  },
+  "crops_plain:C-plain-b": {
+   "N": 4,
+   "right": 4,
+   "accuracy_pct": 100.0,
+   "rows": [
+    {
+     "scene": "r212836",
+     "key": "1",
+     "name": "kiwi",
+     "truth": "kiwi",
+     "exact": true
+    },
+    {
+     "scene": "r212836",
+     "key": "2",
+     "name": "sweet potato",
+     "truth": "sweet potato",
+     "exact": true
+    },
+    {
+     "scene": "r213105",
+     "key": "1",
+     "name": "kiwi",
+     "truth": "kiwi",
+     "exact": true
+    },
+    {
+     "scene": "r213105",
+     "key": "2",
+     "name": "sweet potato",
+     "truth": "sweet potato",
+     "exact": true
+    }
+   ]
+  },
+  "crops_plain:C-plain-c": {
+   "N": 4,
+   "right": 2,
+   "accuracy_pct": 50.0,
+   "rows": [
+    {
+     "scene": "r212836",
+     "key": "1",
+     "name": "kiwifruit",
+     "truth": "kiwi",
+     "exact": false
+    },
+    {
+     "scene": "r212836",
+     "key": "2",
+     "name": "sweet potato",
+     "truth": "sweet potato",
+     "exact": true
+    },
+    {
+     "scene": "r213105",
+     "key": "1",
+     "name": "kiwifruit",
+     "truth": "kiwi",
+     "exact": false
+    },
+    {
+     "scene": "r213105",
+     "key": "2",
+     "name": "sweet potato",
+     "truth": "sweet potato",
+     "exact": true
+    }
+   ]
+  }
+ },
+ "shortlist_contains_truth": {
+  "crops_dim:C-dim-a10": {
+   "N": 4,
+   "contains": 4,
+   "list_sizes": [
+    10,
+    10,
+    10,
+    10
+   ]
+  },
+  "crops_dim:C-dim-a30": {
+   "N": 4,
+   "contains": 4,
+   "list_sizes": [
+    30,
+    30,
+    30,
+    30
+   ]
+  },
+  "crops_dim:C-dim-b": {
+   "N": 4,
+   "contains": 4,
+   "list_sizes": [
+    2,
+    2,
+    2,
+    2
+   ]
+  },
+  "crops_dim:C-dim-c": {
+   "N": 4,
+   "contains": 4,
+   "list_sizes": [
+    31,
+    30,
+    31,
+    30
+   ]
+  },
+  "crops_dim:C-dim-o": {
+   "N": 4,
+   "contains": 0,
+   "list_sizes": [
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  "crops_plain:C-plain-a10": {
+   "N": 4,
+   "contains": 4,
+   "list_sizes": [
+    10,
+    10,
+    10,
+    10
+   ]
+  },
+  "crops_plain:C-plain-a30": {
+   "N": 4,
+   "contains": 4,
+   "list_sizes": [
+    30,
+    30,
+    30,
+    30
+   ]
+  },
+  "crops_plain:C-plain-b": {
+   "N": 4,
+   "contains": 4,
+   "list_sizes": [
+    2,
+    2,
+    2,
+    2
+   ]
+  },
+  "crops_plain:C-plain-c": {
+   "N": 4,
+   "contains": 4,
+   "list_sizes": [
+    31,
+    30,
+    31,
+    30
+   ]
+  },
+  "crops_plain:C-plain-o": {
+   "N": 4,
+   "contains": 0,
+   "list_sizes": [
+    0,
+    0,
+    0,
+    0
+   ]
+  }
+ },
+ "scene_list": {
+  "crops_dim": {
+   "r212836": {
+    "list": [
+     "sweet potato",
+     "kiwi"
+    ]
+   },
+   "r213105": {
+    "list": [
+     "kiwi",
+     "sweet potato"
+    ]
+   }
+  },
+  "crops_plain": {
+   "r212836": {
+    "list": [
+     "sweet potato",
+     "kiwi"
+    ]
+   },
+   "r213105": {
+    "list": [
+     "kiwi",
+     "sweet potato"
+    ]
+   }
+  }
+ }
+}
