@@ -23,7 +23,9 @@ sbatch --job-name=tdsim_lists --export=ALL,CODE=$CODE,STAGE=lists,VARIANTS="td t
 ```
 ## 3. Variants (CPU, ~20 s per scene per noisy variant)
 ```
-sbatch --array=0-7 --job-name=tdsim_make --export=ALL,CODE=$CODE,STAGE=make,NSHARD=8,VARIANTS=td,tdclean,lidclean,td_nopose $CODE/scripts/bouchet/tdsim_stage.sbatch
+# NEVER put a comma list in --export=...: export in the shell, then --export=ALL (a comma list silently truncates to its first item)
+export CODE STAGE=make NSHARD=8 VARIANTS=td,tdclean,lidclean,td_nopose
+sbatch --array=0-7 --job-name=tdsim_make --export=ALL $CODE/scripts/bouchet/tdsim_stage.sbatch
 # sensitivity (list variants: python -m eval.tdsim_make --list-variants): VARIANTS=sens_p1_s0.3,sens_p1_s1,sens_p1_s1.5,sens_p2_s0.3,sens_p2_s1,sens_p2_s1.5,sens_noshadow,sens_noedge
 ```
 ## 4. SAM 3 dump once on the shared RGB (GPU)
@@ -41,7 +43,8 @@ sbatch --array=0-3 --job-name=tdsim_run_nopose --export=ALL,CODE=$CODE,STAGE=run
 Runs land in `$S/tdsim/runs/<variant>_<cond>/tdsim/<scene>.json` (`pose_eval` inside for poses=auto).
 ## 6. Score
 ```
-sbatch --job-name=tdsim_score --export=ALL,CODE=$CODE,STAGE=score,ARMS=lidar_sam,td_sam,tdclean_sam,lidclean_sam,BASE=lidar_sam,OUTN=main_sam $CODE/scripts/bouchet/tdsim_stage.sbatch
+export STAGE=score ARMS=lidar_sam,td_sam,tdclean_sam,lidclean_sam BASE=lidar_sam OUTN=main_sam
+sbatch --job-name=tdsim_score --export=ALL $CODE/scripts/bouchet/tdsim_stage.sbatch
 # GT-mask condition: ARMS=lidar_gt,td_gt,tdclean_gt,lidclean_gt BASE=lidar_gt OUTN=main_gt ; sensitivity: ARMS=td_sam,sens_*_sam BASE=lidar_sam OUTN=sens
 ```
 Outputs `$P/tdsim/results/<OUTN>/summary.{md,json}`; copy to `results/tdsim/` in the repo and cite those paths in docs/TRUEDEPTH_SIM.md.

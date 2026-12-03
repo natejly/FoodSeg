@@ -1,0 +1,5 @@
+SMOKE lidar: est [(1, 56.844566667130486)] true 72.0 mL pose_eval None
+SMOKE td: est [(1, 70.46556555690255)] true 72.0 mL pose_eval None
+SMOKE tdclean: est [(1, 63.15804825299877)] true 72.0 mL pose_eval None
+SMOKE lidclean: est [(1, 60.84356129334705)] true 72.0 mL pose_eval None
+SMOKE td_nopose: est [(1, 53.2217592940293)] true 72.0 mL pose_eval {'n_frames': 12, 'n_bad': 11, 'trans_rmse_mm': 258.16323963680225, 'trans_max_mm': 362.1840353487363, 'rot_mean_deg': 71.59339127915247, 'rot_max_deg': 177.24356735896265, 'path_len_m': 1.7082056976766367}
