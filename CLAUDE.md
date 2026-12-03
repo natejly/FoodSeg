@@ -43,3 +43,13 @@
 
 - Long work logs progress to a `STATUS.md` (on the cluster under `$P/<task>/`) and must be resumable from it.
 - Background agents stop when the session restarts.
+
+## Coordination with the second session
+
+- Two Claude sessions work on this thesis: MAIN (branch `worktree-state-of-work-and-fixes`) and CLS (branch
+  `thesis-classical-to-modern-3b34`: classical CV, classical ML and point-transformer segmentation and volume).
+- Shared log, outside git: `/home/nate/Thesis/COORDINATION.md`. Read it before each new step. Append only, with a
+  timestamp and your session/track name; never edit another session's entries. Log your active tracks, Slurm job-name
+  prefixes and any GPU job before submitting it. Findings that change the other session's conclusions go under
+  "FOR THE OTHER SESSION".
+- Never edit the other session's worktree or branch.
