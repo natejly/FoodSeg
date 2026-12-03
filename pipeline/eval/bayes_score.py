@@ -278,6 +278,22 @@ def part_b(a) -> str:
                 d = S.boot(sc[ok], {"pv": pv, "pc": pc, "y": worst[ok]}, lambda pv, pc, y: S.auroc(pc, y) - S.auroc(pv, y), a.boot)
                 res[f"{lab}|{rung}|incremental"] = {"auroc_view": S.auroc(pv, worst[ok]), "auroc_combined": S.auroc(pc, worst[ok]), "delta": d}
                 L.append(f"| {lab} | {rung} | {int(ok.sum())} | combined (view + s1 + s2 + s3) vs view only, cross-fit by scene | | | AUROC {S.auroc(pc, worst[ok]):.2f} vs {S.auroc(pv, worst[ok]):.2f} (delta {S.fmt(d, 2)}) | | |")
+    L += ["", "## B2 absolute unseen volume (mL): Spearman rho of the predicted unseen volume with the true U = hidden + far (mL) [scene-clustered CI]", "",
+          "| arm | rung | n | predictor (mL) | rho with U (mL) | median predicted / median true (mL) |", "|---|---|---|---|---|---|"]
+    for lab, rows in rows_all.items():
+        for rung in a.rungs.split(","):
+            rr = by_rung(rows, rung)
+            if len(rr) < 20:
+                continue
+            sc = np.array([r["scene"] for r in rr])
+            Ut = np.array([r["sb"]["hidden"] + r["sb"]["far"] for r in rr])
+            preds = {"belief unseen empty U_hat": np.array([r["unseen_empty_ml"] for r in rr]), "belief zone-B hull volume": np.array([r["zoneB_hull_ml"] for r in rr]),
+                     "frozen view model (footprint, min elevation, margin)": np.array([view_pred_unseen(r, theta) for r in rr]), "stock frac term": np.array([-r["sb"]["hidden_model"] for r in rr]),
+                     "expected volume V_E (size only)": np.array([r["v_exp_ml"] for r in rr])}
+            for name, x in preds.items():
+                r1 = S.boot(sc, {"x": x, "y": Ut}, lambda x, y: S.spearman(x, y), a.boot)
+                res[f"{lab}|{rung}|U_ml|{name}"] = {"rho": r1, "median_pred": float(np.median(x)), "median_true": float(np.median(Ut))}
+                L.append(f"| {lab} | {rung} | {len(rr)} | {name} | {S.fmt(r1, 2)} | {np.median(x):.2f} / {np.median(Ut):.2f} |")
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
     (out / "part_b.json").write_text(json.dumps(res, indent=1, default=float))
