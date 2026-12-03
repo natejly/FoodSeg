@@ -62,3 +62,6 @@ iamges/
 !/results/lift_replay/**/*.md
 
 REVISION
+
+# graphify knowledge graph output (never commit)
+graphify-out/
