@@ -50,17 +50,23 @@ def load_conf(sd: Path, i: int, shape):
     return np.fromfile(p, dtype=np.uint8).reshape(shape) if p.exists() else None
 
 
-def build_scene3d(data: Path, scans: Path, out: Path, scene: str, src: str, k: int = 5, side: int = 896, save_crops: bool = True) -> dict:
+def build_scene3d(data: Path, scans: Path, out: Path, scene: str, src: str, k: int = 5, side: int = 896, save_crops: bool = True,
+                  override: tuple[Path, dict, Path] | None = None) -> dict:
+    """override = (scan dir, {key: [mask ids]}, label-mask dir) for scans outside the study's layout (the real scans); data / scans are then unused."""
     from foodscan.loader import Scan
-    _, nfr, inst, mdir = CC.build_instances(data, scene, src)
-    scan = Scan(scans / scene, poses="arkit")
+    if override:
+        scan_dir, inst, mdir = override
+    else:
+        _, nfr, inst, mdir = CC.build_instances(data, scene, src)
+        scan_dir = scans / scene
+    scan = Scan(scan_dir, poses="arkit")
     fr = scan.frames
     size = (fr[0].rgb_size[0], fr[0].rgb_size[1])
     dsz = fr[0].depth_size
     od = out / src / scene
     od.mkdir(parents=True, exist_ok=True)
     depth = {f.index: f.depth() for f in fr}
-    conf = {f.index: load_conf(scans / scene, f.index, (dsz[1], dsz[0])) for f in fr}
+    conf = {f.index: load_conf(scan_dir, f.index, (dsz[1], dsz[0])) for f in fr}
     labs = {f.index: np.array(Image.open(mdir / f"{f.index:06d}.png")) for f in fr if (mdir / f"{f.index:06d}.png").exists()}
     byi = {f.index: f for f in fr}
     # ---- per-frame masks of every instance (rgb resolution) and their depth-grid versions (GM0 plain, GM eroded one depth pixel)
@@ -147,18 +153,40 @@ def build_scene3d(data: Path, scans: Path, out: Path, scene: str, src: str, k: i
     return meta
 
 
+# the two real iPad scans (docs/REAL_CHECK.md): stored SAM 3 mask ids -> food, the same map as eval.realcheck_run.NAMES (mask ids 2 and 3 of the first scan are one sweet potato)
+REAL = {"20261017_212836_scan": ("r212836", {"1": ["kiwi", [1]], "2": ["sweet potato", [2, 3]]}),
+        "20261017_213105_scan": ("r213105", {"1": ["kiwi", [2]], "2": ["sweet potato", [1]]})}
+
+
+def real_main(a) -> None:
+    out_names = {}
+    for sc in a.real_scans:
+        scene, inst = REAL[sc.name]
+        mdir = a.masks_from / sc.name
+        mdir = mdir / "masks" if (mdir / "masks").is_dir() else mdir
+        build_scene3d(Path("."), Path("."), a.out, scene, "sam", a.k, a.side, not a.no_crops,
+                      override=(sc, {int(k): v[1] for k, v in inst.items()}, mdir))
+        out_names[scene] = {k: v[0] for k, v in inst.items()}
+        print(scene, "done", flush=True)
+    (a.out / "truth_real.json").write_text(json.dumps({"sam": out_names}))
+
+
 def main(argv=None) -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["build"])
-    ap.add_argument("--data", type=Path, required=True)
-    ap.add_argument("--scans", type=Path, required=True)
+    ap.add_argument("cmd", choices=["build", "real"])
+    ap.add_argument("--data", type=Path, default=None)
+    ap.add_argument("--scans", type=Path, default=None)
     ap.add_argument("--out", type=Path, required=True)
-    ap.add_argument("--scenes", required=True, help="comma list or @file")
+    ap.add_argument("--scenes", default=None, help="comma list or @file")
+    ap.add_argument("--real-scans", type=Path, nargs="*", default=[])
+    ap.add_argument("--masks-from", type=Path, default=None)
     ap.add_argument("--mask-src", default="gt", choices=["sam", "gt"])
     ap.add_argument("--k", type=int, default=5)
     ap.add_argument("--side", type=int, default=896)
     ap.add_argument("--no-crops", action="store_true")
     a = ap.parse_args(argv)
+    if a.cmd == "real":
+        return real_main(a)
     scenes = Path(a.scenes[1:]).read_text().split() if a.scenes.startswith("@") else a.scenes.split(",")
     for s in scenes:
         if (a.out / a.mask_src / s / "meta.json").exists():
