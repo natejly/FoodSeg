@@ -96,6 +96,37 @@ def table_gate(g: pd.DataFrame, ref_note: str = "") -> str:
     return "\n".join(L) + ("\n\n" + ref_note if ref_note else "")
 
 
+def twin_tables(real: pd.DataFrame, twin: pd.DataFrame) -> str:
+    """Estimators on the clean GT range and on the simulated sensors vs the real sensor, per item (seeds averaged), same items, same adapter."""
+    keys = ["meal", "dist", "item"]
+    tw = twin.groupby(keys + ["preset"], as_index=False).agg(env_ml=("env_ml", "mean"), pc_ml=("pc_ml", "mean"), truth_ml=("truth_ml", "first"), group=("group", "first"), half=("half", "first"), ambiguous_truth=("ambiguous_truth", "first"))
+    base = real[keys + ["env_ml", "pc_ml", "truth_ml", "group", "half", "ambiguous_truth"]].rename(columns={"env_ml": "env_real", "pc_ml": "pc_real"})
+    L = ["| stratum | source | estimator | n items / meals | median signed % [95 % CI] | median APE % [95 % CI] | median real-minus-source signed difference (points) [CI] |", "|---|---|---|---|---|---|---|"]
+    strata_sel = [("all 20 meals", lambda d: d), ("plastic", lambda d: d[d.group == "plastic"]), ("real food", lambda d: d[d.group == "real"]), ("confirmation half", lambda d: d[d.half == "confirm"])]
+    for sname, fsel in strata_sel:
+        for preset in ["real sensor"] + sorted(tw["preset"].unique(), key=lambda x: ["clean", "iphone_v2", "v3b_low", "v3b_nom", "v3b_high"].index(x)):
+            if preset == "real sensor":
+                sub = fsel(base)
+                for lab, col in (("ENV", "env_real"), ("PC", "pc_real")):
+                    x = sub.copy()
+                    x["err"] = 100 * (x[col] / x["truth_ml"] - 1)
+                    x["ape"] = x["err"].abs()
+                    x = x[np.isfinite(x["err"])]
+                    L.append(f"| {sname} | real sensor (fixed gain) | {lab} | {len(x)} / {x['meal'].nunique()} | {fmt_ci(boot_ci(x, lambda d: d['err'].median()))} | {fmt_pos(boot_ci(x, lambda d: d['ape'].median()))} | - |")
+                continue
+            sub = fsel(tw[tw.preset == preset]).merge(base[keys + ["env_real", "pc_real"]], on=keys)
+            for lab, col, rc in (("ENV", "env_ml", "env_real"), ("PC", "pc_ml", "pc_real")):
+                x = sub.copy()
+                x["err"] = 100 * (x[col] / x["truth_ml"] - 1)
+                x["ape"] = x["err"].abs()
+                x["dreal"] = 100 * (x[rc] / x["truth_ml"] - 1) - x["err"]
+                x = x[np.isfinite(x["err"]) & np.isfinite(x["dreal"])]
+                if not len(x):
+                    continue
+                L.append(f"| {sname} | {preset} | {lab} | {len(x)} / {x['meal'].nunique()} | {fmt_ci(boot_ci(x, lambda d: d['err'].median()))} | {fmt_pos(boot_ci(x, lambda d: d['ape'].median()))} | {fmt_ci(boot_ci(x, lambda d: d['dreal'].median()))} |")
+    return "\n".join(L)
+
+
 def load(path) -> pd.DataFrame:
     df = pd.read_csv(path)
     for c in ("env_ml", "pc_ml", "env_og_ml", "pc_og_ml", "truth_ml"):
@@ -110,6 +141,7 @@ def main(argv=None):
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--gate", type=Path, default=None)
     ap.add_argument("--title", default="Madima23 single-view volume (GT masks)")
+    ap.add_argument("--twin-private", type=Path, default=None)
     a = ap.parse_args(argv)
     df = load(a.items_private)
     out = [f"# {a.title}", "", f"{len(df)} items, {df['meal'].nunique()} meals; ENV = visible-surface envelope above the ring support, PC = plane closing with the shipped underside correction (STOCK == PC on one view). "
@@ -121,6 +153,11 @@ def main(argv=None):
     if a.gate and a.gate.exists():
         g = pd.read_csv(a.gate)
         out += ["## Gate statistic (shipped depth_noise_sigma on one view)", "", table_gate(g), ""]
+    if a.twin_private and a.twin_private.exists():
+        tw = pd.read_csv(a.twin_private)
+        for c in ("env_ml", "pc_ml", "truth_ml"):
+            tw[c] = pd.to_numeric(tw[c], errors="coerce")
+        out += ["## Twins: the same estimators on the clean GT range and on the simulated sensors (amendment A1)", "", twin_tables(df, tw), ""]
     a.out.parent.mkdir(parents=True, exist_ok=True)
     a.out.write_text("\n".join(out))
     print("\n".join(out))

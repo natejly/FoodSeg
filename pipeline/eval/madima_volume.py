@@ -85,8 +85,11 @@ def fit_ring_plane(pts: np.ndarray, iters: int = 4, trim: float = 3.0, min_pts: 
     return Plane(n, float(d))
 
 
-def estimate_items(real: np.ndarray, masks: dict, dist: str, adapter: Adapter, gain: float | None = None, exclude: np.ndarray | None = None, extra_union: np.ndarray | None = None) -> dict:
+def estimate_items(real: np.ndarray, masks: dict, dist: str, adapter: Adapter, gain: float | None = None, exclude: np.ndarray | None = None, extra_union: np.ndarray | None = None,
+                   support_drop_mm: dict | None = None) -> dict:
     """ENV and PC volumes (mL) of every mask, plus diagnostics.  masks: {name: bool (768, 576)}.  `gain` overrides the adapter's fixed gain (the oracle-gain variant passes the view's GT-fitted one).
+    `support_drop_mm` ({name: mm}, DIAGNOSTIC ONLY, uses ground truth, not deployable): lowers the ring plane of that item by the given amount (the GT height difference between the plate surface of the ring and
+    the item's base), to separate the support-plane error from the sensing error.
     Returns {name: {...}} with NaN volumes when the ring is too small or fewer than 50 item points rise 3 mm above the support."""
     from foodscan.volume import height_map_volume, item_volume_result, points_above_plane
     K = intrinsics(adapter)
@@ -108,13 +111,15 @@ def estimate_items(real: np.ndarray, masks: dict, dist: str, adapter: Adapter, g
     if plane is None:
         return {n: {"volume_envelope_ml": float("nan"), "volume_pc_ml": float("nan"), "why": "ring plane"} for n in masks}
     tilt = float(np.degrees(np.arccos(np.clip(abs(plane.normal @ np.array([0, 0, 1.0])), 0, 1))))
+    from foodscan.volume import Plane
     for name, m in masks.items():
-        pts = points_above_plane(backproject(z_m, m, K), plane)
+        pl = plane if not support_drop_mm or name not in support_drop_mm else Plane(plane.normal, plane.d + support_drop_mm[name] / 1000.0)
+        pts = points_above_plane(backproject(z_m, m, K), pl)
         if len(pts) < 50:
             out[name] = {"volume_envelope_ml": float("nan"), "volume_pc_ml": float("nan"), "why": f"{len(pts)} points above the plane", "n_px": int(m.sum())}
             continue
-        env = height_map_volume(pts, plane)
-        res = item_volume_result(env, pts, plane, name)
+        env = height_map_volume(pts, pl)
+        res = item_volume_result(env, pts, pl, name)
         pc = float(res["volume_ml"])
         out[name] = {"volume_envelope_ml": float(env), "volume_pc_ml": pc, "footprint_cm2": float(res["footprint_cm2"]), "height_mm": float(res["height_mm"]),
                      "height_max_mm": float(res["height_max_mm"]), "kind": res["kind"], "n_pts": int(len(pts)), "n_px": int(m.sum()), "ring_px": int(ring.sum()), "ring_tilt_deg": tilt,
