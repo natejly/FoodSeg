@@ -94,10 +94,13 @@ def _replace(link: Path, target: Path) -> None:
     link.symlink_to(Path(target).resolve())
 
 
-def make_variant(scan_dir, out_dir, poses=None, depth_dir=None, exported_poses=None, meta: dict | None = None, rot_scale: float | None = None) -> Path:
+def make_variant(scan_dir, out_dir, poses=None, depth_dir=None, exported_poses=None, meta: dict | None = None, rot_scale: float | None = None, sync_frames: bool = True) -> Path:
     """Copy of scan_dir at out_dir.  poses: None | {index: 4x4} | array (n,4,4) aligned with frames.jsonl, ARKit camera-to-world -> poses_refined.json.  exported_poses: array (n,4,4) written
     into frames.jsonl `transform`.  depth_dir: a directory holding any of depth/, conf/, smooth_depth/ (standard layout, each *.f32 / *.u8 per frame) or directly *.f32 files (then depth and
-    smooth_depth both use them, conf is the scan's).  Missing parts fall back to the scan's own."""
+    smooth_depth both use them, conf is the scan's).  Missing parts fall back to the scan's own.
+    sync_frames (default True): `poses` are ALSO written into frames.jsonl.  Needed because foodscan.segment.make_linker (the instance linker of the SAM replay) builds its own Scan(dir) with the default
+    poses = the frames.jsonl transforms: without the sync the linker sees the exported poses while fusion sees the new ones (this is the shipped B convention, kept by sync_frames=False so that
+    `shipped_poses` reproduces B; the stored rung P rewrote frames.jsonl, so `oracle_pose` needs the sync to reproduce it)."""
     scan_dir, out_dir = Path(scan_dir), Path(out_dir)
     if out_dir.exists() or out_dir.is_symlink():
         shutil.rmtree(out_dir)
@@ -109,6 +112,8 @@ def make_variant(scan_dir, out_dir, poses=None, depth_dir=None, exported_poses=N
         if (scan_dir / f).exists():
             (out_dir / f).write_bytes((scan_dir / f).read_bytes())
     rows = [json.loads(ln) for ln in (scan_dir / "frames.jsonl").read_text().splitlines() if ln.strip()]
+    if exported_poses is None and poses is not None and sync_frames:
+        exported_poses = [np.asarray(poses[int(r["index"])] if isinstance(poses, dict) else poses[k], float) for k, r in enumerate(rows)]
     if exported_poses is not None:
         assert len(exported_poses) == len(rows)
         for r, T in zip(rows, exported_poses):
@@ -128,7 +133,7 @@ def make_variant(scan_dir, out_dir, poses=None, depth_dir=None, exported_poses=N
             if (dd / sub).is_dir():
                 _replace(out_dir / sub, dd / sub)
     (out_dir / "variant_meta.json").write_text(json.dumps({"source": str(source_of(scan_dir)), "parent": str(scan_dir), "poses": poses is not None, "depth_dir": str(depth_dir) if depth_dir else None,
-                                                           "exported_poses": exported_poses is not None, "rot_scale": rot_scale, **(meta or {})}))
+                                                           "exported_poses": exported_poses is not None, "sync_frames": bool(sync_frames), "rot_scale": rot_scale, **(meta or {})}))
     return out_dir
 
 
@@ -137,6 +142,26 @@ def scene_poses(scan_dir) -> dict:
     from eval import posefix_poseerr as PE
     sc = PE.load_scene(source_of(scan_dir))
     return {"rows": sc["rows"], "E": sc["E"], "G": sc["G"]}
+
+
+REFIT_DIR = os.environ.get("POSEFIX_REFIT", "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/posefix/refit")
+
+
+def shipped_refined_poses(scan_dir, refit_dir=None) -> np.ndarray:
+    """R0: the poses the shipped pipeline fuses for this scan, from the stored step-1 refit (eval.posefix_poseerr refit npz: the pose_refine output, ARKit c2w in frames.jsonl order) when the gate
+    accepted, else the exported poses E.  Starting point of the pose arms and of the depth arms (their input is the shipped result, the study targets its residual)."""
+    d = Path(refit_dir or REFIT_DIR)
+    sd = Path(scan_dir)
+    if (sd / "variant_meta.json").exists() and json.loads((sd / "variant_meta.json").read_text()).get("rot_scale") not in (None, 1.0):
+        raise ValueError("the stored refit belongs to the unscaled scan; re-run the refinement for rotation-scaled scans")
+    E = scene_poses(sd)["E"]
+    f = d / f"{source_of(sd).name}.npz"
+    if not f.exists():
+        raise FileNotFoundError(f)
+    z = np.load(f, allow_pickle=False)
+    if json.loads(str(z["info"])).get("mode") == "refine" and len(z["refined"]) == len(E):
+        return np.asarray(z["refined"], float)
+    return np.asarray(E, float)
 
 
 def variant_input_poses(variant_dir) -> np.ndarray:
@@ -266,6 +291,19 @@ def arm_ident(scan_dir: Path, work: Path, ctx: dict) -> ArmOut:
 def arm_oracle_pose(scan_dir: Path, work: Path, ctx: dict) -> ArmOut:
     """GT camera poses (poses_refined.json), shipped refinement off = the stored rung P of volseg_run (validation arm / pose ceiling)."""
     return ArmOut(make_variant(scan_dir, work, poses=scene_poses(scan_dir)["G"]), pose_refine=False)
+
+
+@register("shipped_poses")
+def arm_shipped_poses(scan_dir: Path, work: Path, ctx: dict) -> ArmOut:
+    """The poses the shipped refinement produced (stored refit), handed over as poses_refined.json with the in-run refinement OFF and frames.jsonl left exported (the linker keeps the exported
+    poses, as in B): must reproduce B (validation of the refined-poses path)."""
+    return ArmOut(make_variant(scan_dir, work, poses=shipped_refined_poses(scan_dir), sync_frames=False), pose_refine=False)
+
+
+@register("shipped_poses_sync")
+def arm_shipped_poses_sync(scan_dir: Path, work: Path, ctx: dict) -> ArmOut:
+    """As shipped_poses but the shipped-refined poses also reach the instance linker (frames.jsonl synced): isolates the effect of linking with refined poses."""
+    return ArmOut(make_variant(scan_dir, work, poses=shipped_refined_poses(scan_dir)), pose_refine=False)
 
 
 # ------------------------------------------------------------------ CLI: run

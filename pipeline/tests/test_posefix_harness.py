@@ -80,6 +80,10 @@ def test_variant_loads_through_scan_with_poses_and_depth(scan, tmp_path):
         assert np.abs(f.T_cw - T @ cv).max() < 1e-12
     assert np.all(s.frames[0].depth() == 0.4) and np.all(s.frames[0].depth(smoothed=True) == 0.4)
     assert s.frames[0].confidence() is not None and (s.frames[0].confidence() == 2).all()      # conf falls back to the scan's
+    # poses are synced into frames.jsonl by default (the instance linker reads them from there), not with sync_frames=False
+    assert np.abs(Scan(v, poses="arkit").frames[2].T_cw - G[2] @ cv).max() < 1e-12
+    vn = H.make_variant(d, tmp_path / "vn" / "s900001", poses=G, sync_frames=False)
+    assert np.abs(Scan(vn, poses="arkit").frames[2].T_cw - E[2] @ cv).max() < 1e-12 and np.abs(Scan(vn, poses="refined").frames[2].T_cw - G[2] @ cv).max() < 1e-12
     # untouched parts are symlinks, small files are copies; the original scan is not modified
     assert (v / "rgb").is_symlink() and (v / "gt").is_symlink() and not (v / "frames.jsonl").is_symlink()
     assert H.source_of(v) == d
@@ -140,7 +144,7 @@ def test_rot_scale_identity_and_halving(scan):
 
 
 def test_registry_and_builtin_arms(scan, tmp_path):
-    assert {"ident", "oracle_pose"} <= set(H.ARMS)
+    assert {"ident", "oracle_pose", "shipped_poses", "shipped_poses_sync"} <= set(H.ARMS)
     d, G, E = scan
     o = H.ARMS["oracle_pose"](d, tmp_path / "w1" / "s900001", {})
     assert o.pose_refine is False and np.abs(H.variant_input_poses(o.variant_dir) - G).max() < 1e-12
@@ -151,6 +155,20 @@ def test_registry_and_builtin_arms(scan, tmp_path):
     H.register("zz_test")(H.ARMS["ident"])
     assert "zz_test" in H.ARMS
     del H.ARMS["zz_test"]
+
+
+def test_shipped_refined_poses_accepts_or_falls_back(scan, tmp_path):
+    d, G, E = scan
+    ref = tmp_path / "refit"
+    ref.mkdir()
+    P = G.copy()
+    np.savez(ref / "s900001.npz", refined=P, idx=np.arange(len(G)), info=np.array(json.dumps({"mode": "refine"})))
+    assert np.abs(H.shipped_refined_poses(d, ref) - G).max() < 1e-12
+    np.savez(ref / "s900001.npz", refined=P, idx=np.arange(len(G)), info=np.array(json.dumps({"mode": "refused"})))
+    assert np.abs(H.shipped_refined_poses(d, ref) - E).max() < 1e-12              # refused scenes keep the exported poses
+    half = H.make_rot_scaled_scan(d, tmp_path / "h" / "s900001", 0.5)
+    with pytest.raises(ValueError):
+        H.shipped_refined_poses(half, ref)
 
 
 STORED = Path("/tmp/volseg")
