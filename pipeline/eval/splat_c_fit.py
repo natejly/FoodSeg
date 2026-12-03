@@ -99,7 +99,39 @@ def unseen_x(cap: dict, inside, P_obs: np.ndarray, eps: float = EPS_LAYERS_M, do
     return out
 
 
-def align_one(vf: Path, sam_dir: Path, rungs: dict, name: str, scene: str, iid: int, T_cw: np.ndarray | None = None) -> dict | None:
+def gt_underside(sd: Path, rung: str, stock: Path) -> dict:
+    """DIAGNOSTIC ONLY (synthetic GT, never an input of X): per GT item the true hidden-underside samples and the visible samples of the item in the PIPELINE frame of the rung (B: rigid trimmed ICP of the
+    run's fused cloud onto the GT samples, eval.dishfit_gt.register; NP: identity, the cloud is built from GT poses).  {item id: (hidden (m,3), visible (k,3))}."""
+    from eval import dishfit_gt as G
+    from eval import surfbias_truth as T
+    z = np.load(sd / "gt/points.npz")
+    lab = z["label"]
+    und = np.load(sd / "gt/underside.npz")
+    A = np.array(json.loads((sd / "gt.json").read_text())["world_to_arkit"])
+    if rung == "B":
+        c = np.load(stock / "stock" / rung / "segbench" / f"{sd.name}.cloud.npz")
+
+        class _P:
+            normal, d = c["n"], float(c["d"])
+
+            def height(self, P):
+                return np.asarray(P) @ self.normal + self.d
+        R, t, _ = G.register(c["xyz"].astype(float), _P(), sd)
+        to_pipe = lambda X: (np.asarray(X, float) - t) @ R                    # noqa: E731
+    else:
+        to_pipe = lambda X: np.asarray(X, float)                              # noqa: E731
+    out = {}
+    for i in np.unique(lab):
+        if i <= 0 or i >= 252:
+            continue
+        pts = z["xyz"][lab == i].astype(float)
+        hid = T.world_to_arkit(und[f"hidden_{i}"], A) if f"hidden_{i}" in und.files else np.zeros((0, 3))
+        con = T.world_to_arkit(und[f"contact_{i}"], A) if f"contact_{i}" in und.files else np.zeros((0, 3))
+        out[int(i)] = (to_pipe(np.vstack([hid, con]) if len(hid) + len(con) else np.zeros((0, 3))), to_pipe(pts))
+    return out
+
+
+def align_one(vf: Path, sam_dir: Path, rungs: dict, name: str, scene: str, iid: int, T_cw: np.ndarray | None = None, gtu: dict | None = None) -> dict | None:
     """rungs: {'B': dict(xyz, lab, caps, row), 'NP': ...}.  -> {'B': {...}, 'NP': {...}} or None when SAM 3D produced no mesh."""
     f = Frame(vf.stem.split("__f")[-1], vf, sam_dir)
     if T_cw is not None:
@@ -144,6 +176,17 @@ def align_one(vf: Path, sam_dir: Path, rungs: dict, name: str, scene: str, iid: 
             vox, mat = first["vox"], first["mat"]
             inside0 = grid_inside(vox, mat)
             inside = (lambda Q, Rm=Rm, tm=tm, inside0=inside0: inside0((np.asarray(Q) - tm) @ Rm))
+        if gtu is not None and rung in gtu and iid in gtu[rung]:
+            hid, vis = gtu[rung][iid]
+            Vr = first["Va"] if rung == "B" else first["Va"] @ Rm.T + tm
+            surf = trimesh.Trimesh(Vr, s.mesh.faces, process=False)
+            smp = np.asarray(trimesh.sample.sample_surface(surf, 40000, seed=0)[0])
+            tr_ = cKDTree(smp)
+            if len(hid):
+                dh = tr_.query(hid[:: max(len(hid) // 3000, 1)])[0]
+                rec["hid_med_mm"], rec["hid_p90_mm"], rec["n_hid"] = float(1e3 * np.median(dh)), float(1e3 * np.percentile(dh, 90)), int(len(hid))
+            dv = tr_.query(vis[:: max(len(vis) // 3000, 1)])[0]
+            rec["vis_med_mm"], rec["vis_p90_mm"] = float(1e3 * np.median(dv)), float(1e3 * np.percentile(dv, 90))
         cap = next((c for c in R["caps"] if c["id"] == iid), None)
         if cap is not None:
             Pall = R["xyz"][R["lab"] == iid].astype(float)
@@ -192,6 +235,13 @@ def main(argv=None) -> None:
         poses = S.shipped_poses(Path(d), a.refit_dir)
         rows = [json.loads(ln) for ln in (Path(d) / "frames.jsonl").read_text().splitlines() if ln.strip()]
         pos_of = {int(r["index"]): k for k, r in enumerate(rows)}
+        gtu = None
+        if (Path(d) / "gt/underside.npz").exists():
+            try:
+                gtu = {r: gt_underside(Path(d), r, a.stock) for r, v in rungs.items() if v}
+            except Exception:                                                                    # noqa: BLE001
+                print("gt diagnostic unavailable for", sc, flush=True)
+                traceback.print_exc()
         res: dict = {}
         for vf in sorted(list(a.views.glob(f"*__{sc}__i*__f*.npz")) + list(a.views.glob(f"R__R_{sc}__i*__f*.npz"))):      # the first raw build named its files R__R_<scene>__...
             cond = vf.stem.split("__")[0]
@@ -207,7 +257,7 @@ def main(argv=None) -> None:
             for cname, T in variants:
                 try:
                     name = str(np.load(vf, allow_pickle=True)["name"])
-                    r = align_one(vf, a.sam3d, rg, name, sc, iid, T)
+                    r = align_one(vf, a.sam3d, rg, name, sc, iid, T, gtu)
                 except Exception:                                                          # noqa: BLE001
                     print("view fail", vf.stem, flush=True)
                     traceback.print_exc()

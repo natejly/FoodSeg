@@ -196,6 +196,36 @@ def fit_fallback(recs: list[dict], arm: str) -> tuple:
     return best
 
 
+def volume_use1(rows_b: list[dict], fits: dict, conds: list[str], viewset: str, boot: int) -> dict:
+    """Volume use 1 (the old study's frozen recipe, S1 = table clip, consensus = median over the item's views): per-item APE of the SAM 3D volume against GT for every input condition, on the items
+    that have a value in ALL conditions shown (carve and plane-closing items alike: the recipe does not use the carve), paired against the stock volume S0 (run_meal rung B) and against R."""
+    def s1(r, c):
+        recs = ((fits.get(r["scene"]) or {}).get(str(r["id"])) or {}).get(c) or {}
+        vals = [x["B"]["table_ml"] for f, x in recs.items() if (f != "canon" if viewset == "cap3" else (f == "canon" if viewset == "canon" else True)) and x.get("B") and x["B"].get("table_ml") is not None]
+        return float(np.median(vals)) if vals else None
+    use = [c for c in conds if c in ("R", "Rref", "Idish", "Iitem", "Isam")]
+    items = [r for r in rows_b if all(s1(r, c) is not None for c in use)]
+    out = {"n": len(items), "n_scenes": len({r["scene"] for r in items}), "conds": use, "arms": {}}
+    if len(items) < 3:
+        return out
+    sc = [r["scene"] for r in items]
+    gt = np.array([r["gt"] for r in items])
+    v0 = np.array([r["vfinal"] for r in items])
+    a0 = 100 * np.abs(v0 - gt) / gt
+    out["arms"]["S0 stock (run_meal B)"] = {"ape": boot_stat(a0, sc, np.median, boot), "signed": boot_stat(100 * (v0 - gt) / gt, sc, np.median, boot)}
+    vR = None
+    for c in use:
+        v = np.array([s1(r, c) for r in items])
+        a = 100 * np.abs(v - gt) / gt
+        e = {"ape": boot_stat(a, sc, np.median, boot), "signed": boot_stat(100 * (v - gt) / gt, sc, np.median, boot), "d_vs_S0": boot_stat(a - a0, sc, np.median, boot)}
+        if c == "R":
+            vR = a
+        elif vR is not None:
+            e["d_vs_R"] = boot_stat(a - vR, sc, np.median, boot)
+        out["arms"]["S1 " + c] = e
+    return out
+
+
 def main(argv=None) -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--stock", type=Path, required=True)
@@ -251,6 +281,8 @@ def main(argv=None) -> None:
         recs = [r for r in allrecs[rung] if all(r.get(c) is not None for c in ("R", "Idish", "Iitem"))]
         common[rung] = {"n": len(recs), "arms": {arm: summarise(recs, arm if not arm.endswith("+fb") else arm[:-3], fz["scale_s"], None if not arm.endswith("+fb") else tuple(1e9 if (x is None or x == float("inf")) else x for x in fz["fallback"].get(arm[:-3], [1e9, 1e9])), a.boot) for arm in ["stock", "off", "scale", "R", "Rref", "Idish", "Iitem", "R+fb", "Idish+fb", "Iitem+fb"] if arm.split("+")[0] in conds or arm in ("stock", "off", "scale")}}
     res["common_RIdishIitem"] = common
+    rows_B_all = load_rows(a.stock, "B", scenes)
+    res["volume_use1"] = {"B": volume_use1(rows_B_all, fits, conds, a.viewset, a.boot)}
     # ---- strata and heavy tail for the main arms at the check half
     far_items = sorted([r for r in allrecs["B"]], key=lambda r: -r["far"])[:10]
     top = {(r["scene"], r["id"]) for r in far_items}
@@ -260,7 +292,7 @@ def main(argv=None) -> None:
                           ("rest", lambda r: (r["scene"], r["id"]) not in top), ("convex", lambda r: (r["conv"] or 0) >= np.median([x["conv"] or 0 for x in allrecs[rung]])),
                           ("concave", lambda r: (r["conv"] or 0) < np.median([x["conv"] or 0 for x in allrecs[rung]]))):
             recs = [r for r in allrecs[rung] if sel(r)]
-            strata[f"{rung}/{name}"] = {"n_items": len(recs), "arms": {arm: run(arm, recs) for arm in ["stock", "off", "scale", "Idish", "Idish+fb", "R", "R+fb"] if arm.split("+")[0] in conds or arm in ("stock", "off", "scale")}}
+            strata[f"{rung}/{name}"] = {"n_items": len(recs), "arms": {arm: run(arm, recs) for arm in ["stock", "off", "scale", "oracleT1", "oracleT2"] + list(conds) + [c + "+fb" for c in conds]}}
     res["strata"] = strata
     res["heavy_tail"] = [{"scene": r["scene"], "id": r["id"], "name": r["name"], "dish": r["dish"], "far_B": r["far"], "gt": r["gt"]} for r in far_items]
     # ---- decision rule at the check half
@@ -279,8 +311,9 @@ def main(argv=None) -> None:
             if any(v is None for v in good.values()):
                 dec[arm] = {"rungs": good, "verdict": "not scored"}
                 continue
+            guard = all((strata.get(f"{r}/{d}", {}).get("arms", {}).get(arm) or {}).get("d_ape_vs_stock", [0.0])[0] <= 1.0 for r in ("B", "NP") for d in ("plate", "bowl"))
             if good["B"] == "improves" and good["NP"] == "improves":
-                v = "ADOPT (subject to the plate / bowl +1.0 guard, see strata)"
+                v = "ADOPT" if guard else "IMPROVES at both rungs but violates the plate / bowl +1.0 guard"
             elif good["B"] == "improves":
                 v = "COMPENSATION (helps B, not NP)"
             elif "worse" in good.values():
@@ -300,6 +333,11 @@ def main(argv=None) -> None:
             L.append(f"| {arm} | {s['n']} | {fmt(s['ape'])} | {s['ape_mean'][0]:.1f} | {fmt(s['signed'])} | {fmt(s['d_ape_vs_stock'])} | {fmt(s['d_ape_mean_vs_stock'])} | "
                      + (f"{fmt(s['U2_abs_err_pct'])} (n={s['U2_n']}) | {fmt(s['U2_signed_pct'])} | {fmt(s['U2_d_abs_vs_stock'])} |" if "U2_abs_err_pct" in s else "| | |"))
         L.append("")
+    vu = res["volume_use1"]["B"]
+    L += [f"## Volume use 1 (old recipe: S1 table clip, consensus over the item's views) at rung B, {vu['n']} items in {vu.get('n_scenes')} scenes with every shown condition", "| volume | APE median [CI] | signed median [CI] | paired vs S0 [CI] | paired vs R [CI] |", "|---|---|---|---|---|"]
+    for k, e in vu["arms"].items():
+        L.append(f"| {k} | {fmt(e['ape'])} | {fmt(e['signed'])} | {fmt(e['d_vs_S0']) if 'd_vs_S0' in e else ''} | {fmt(e['d_vs_R']) if 'd_vs_R' in e else ''} |")
+    L += [""]
     L += ["## decision rule on the odd (check) half, thresholds frozen on the even half", "| arm | rung B | rung NP | verdict |", "|---|---|---|---|"]
     for arm, d in dec.items():
         L.append(f"| {arm} | {d['rungs'].get('B')} | {d['rungs'].get('NP')} | {d['verdict']} |")
