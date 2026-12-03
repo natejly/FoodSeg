@@ -1,0 +1,98 @@
+{
+ "q8_896": {
+  "C-dim-a10": {
+   "recall_exact": 0.44554455445544555,
+   "recall_price": 0.5445544554455446,
+   "n": 101,
+   "mean_list_size": 10.0
+  },
+  "C-dim-a30": {
+   "recall_exact": 0.45544554455445546,
+   "recall_price": 0.6336633663366337,
+   "n": 101,
+   "mean_list_size": 30.0
+  },
+  "C-dim-b": {
+   "recall_exact": 0.2079207920792079,
+   "recall_price": 0.297029702970297,
+   "n": 101,
+   "mean_list_size": 2.8316831683168315
+  },
+  "C-dim-c": {
+   "recall_exact": 0.48514851485148514,
+   "recall_price": 0.6435643564356436,
+   "n": 101,
+   "mean_list_size": 28.99009900990099
+  },
+  "C-dim-o": {
+   "recall_exact": 1.0,
+   "recall_price": 1.0,
+   "n": 101,
+   "mean_list_size": 52.0
+  }
+ },
+ "q32_896": {
+  "C-dim-a10": {
+   "recall_exact": 0.504950495049505,
+   "recall_price": 0.5742574257425742,
+   "n": 101,
+   "mean_list_size": 10.0
+  },
+  "C-dim-a30": {
+   "recall_exact": 0.5247524752475248,
+   "recall_price": 0.7128712871287128,
+   "n": 101,
+   "mean_list_size": 30.0
+  },
+  "C-dim-b": {
+   "recall_exact": 0.1485148514851485,
+   "recall_price": 0.27722772277227725,
+   "n": 101,
+   "mean_list_size": 2.881188118811881
+  },
+  "C-dim-c": {
+   "recall_exact": 0.5445544554455446,
+   "recall_price": 0.7227722772277227,
+   "n": 101,
+   "mean_list_size": 29.554455445544555
+  },
+  "C-dim-o": {
+   "recall_exact": 1.0,
+   "recall_price": 1.0,
+   "n": 101,
+   "mean_list_size": 52.0
+  }
+ },
+ "q8_448": {
+  "C-dim-a10": {
+   "recall_exact": 0.40594059405940597,
+   "recall_price": 0.504950495049505,
+   "n": 101,
+   "mean_list_size": 10.0
+  },
+  "C-dim-a30": {
+   "recall_exact": 0.42574257425742573,
+   "recall_price": 0.6138613861386139,
+   "n": 101,
+   "mean_list_size": 30.0
+  },
+  "C-dim-b": {
+   "recall_exact": 0.19801980198019803,
+   "recall_price": 0.2871287128712871,
+   "n": 101,
+   "mean_list_size": 2.881188118811881
+  },
+  "C-dim-c": {
+   "recall_exact": 0.44554455445544555,
+   "recall_price": 0.6237623762376238,
+   "n": 101,
+   "mean_list_size": 28.88118811881188
+  },
+  "C-dim-o": {
+   "recall_exact": 1.0,
+   "recall_price": 1.0,
+   "n": 101,
+   "mean_list_size": 52.0
+  }
+ }
+}

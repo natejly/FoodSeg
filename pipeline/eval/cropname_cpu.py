@@ -69,6 +69,25 @@ def recall_block(queries: dict, rows, scenes, vocab, ks=(10, 30), emb=None, vemb
     return out
 
 
+def cands_recall(cands: dict, rows, scenes) -> dict:
+    """Recall of the true name in the candidate lists the runs actually used (cands.json[mask_src][arm]), per arm: exact and price-equivalent, over scored GT rows."""
+    out = {}
+    for arm, per in cands.items():
+        ex = pr = n = 0
+        sizes = []
+        for s in scenes:
+            for g, r in rows[s]["rows"].items():
+                n += 1
+                cl = per.get(s, {}).get(str(r["item"])) if r["item"] is not None else None
+                if not cl:
+                    continue
+                sizes.append(len(cl))
+                ex += any(C.norm_name(c) == C.norm_name(r["name"]) for c in cl)
+                pr += any(C.match_level(c, r["name"])["price"] for c in cl)
+        out[arm] = {"recall_exact": ex / n, "recall_price": pr / n, "n": n, "mean_list_size": float(np.mean(sizes)) if sizes else 0.0}
+    return out
+
+
 def crops_block(bundle: Path, scenes, src):
     area, nv, border, spread = [], [], [], []
     for s in scenes:
@@ -87,6 +106,29 @@ def crops_block(bundle: Path, scenes, src):
     return {"instances": len(nv), "views_per_instance_mean": float(np.mean(nv)), "instances_lt4_views": int(sum(x < 4 for x in nv)),
             "median_area_px": float(np.median(area)), "p10_area_px": float(np.percentile(area, 10)), "border_share": float(np.mean(border)),
             "median_azimuth_range_deg": float(np.median(spread)) if spread else None}
+
+
+def recall_main(argv=None) -> None:
+    """python -m eval.cropname_cpu recall --data DATA --split dev|test --cands tag=PATH ... --out FILE"""
+    ap = argparse.ArgumentParser()
+    ap.add_argument("cmd")
+    ap.add_argument("--data", type=Path, required=True)
+    ap.add_argument("--split", required=True)
+    ap.add_argument("--cands", nargs="+", required=True)
+    ap.add_argument("--out", type=Path, required=True)
+    a = ap.parse_args(argv)
+    C.setup_pricing(a.data / "kcal_merged.json")
+    sd = C.read_list(a.data)
+    sc = [s for s in sorted(sd) if C.is_dev(s) == (a.split == "dev")]
+    rows = {s: C.scene_rows(a.data, s, sd[s]) for s in sc}
+    res = {}
+    for sp in a.cands:
+        tag, path = sp.split("=", 1)
+        res[tag] = cands_recall(json.loads(Path(path).read_text())["sam"], rows, sc)
+    a.out.write_text(json.dumps(res, indent=1))
+    for tag, r in res.items():
+        for arm, v in r.items():
+            print(tag, arm, {k: round(x, 3) for k, x in v.items()})
 
 
 def main(argv=None) -> None:
@@ -122,4 +164,5 @@ def main(argv=None) -> None:
 
 
 if __name__ == "__main__":
-    main()
+    import sys
+    recall_main() if len(sys.argv) > 1 and sys.argv[1] == "recall" else main()
