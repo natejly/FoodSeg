@@ -25,7 +25,7 @@ CAP_MARGIN = 20
 JITTER = {"lat_mm": 1.3, "rot_deg": 0.4, "vert_mm": 0.2}
 
 
-def _capture(item_pts, plane, floor, info, item_id, v_ml) -> dict | None:
+def _capture(item_pts, plane, floor, info, item_id, v_ml, views=None) -> dict | None:
     """Plain-array capture of one carve call (see eval.surfbias_budget.item_budget)."""
     g = info.get("grid")
     if g is None:
@@ -38,7 +38,14 @@ def _capture(item_pts, plane, floor, info, item_id, v_ml) -> dict | None:
         I, J = np.meshgrid(np.arange(-CAP_MARGIN, nu + CAP_MARGIN), np.arange(-CAP_MARGIN, nv + CAP_MARGIN), indexing="ij")
         q = np.stack([uv0[0] + (I.ravel() + 0.5) * vox, uv0[1] + (J.ravel() + 0.5) * vox], 1)
         fb = np.asarray(floor(q), float).reshape(I.shape)
-    return {"id": int(item_id), "ii": ii.astype(np.int32), "jj": jj.astype(np.int32), "nh": int(nh), "uv0": np.asarray(uv0, float), "vox": float(vox),
+    cam = {}
+    if views:      # camera azimuth / elevation (deg) about the item's footprint centre: inference-time view-coverage features
+        cams = np.array([T[:3, 3] for _, T, _ in views])
+        c0 = plane.project_2d(item_pts).mean(0)
+        cu, cv = cams @ u - c0[0], cams @ v - c0[1]
+        hh = plane.height(cams) - float(plane.height(item_pts).mean())
+        cam = {"cam_az": np.degrees(np.arctan2(cv, cu)), "cam_el": np.degrees(np.arctan2(hh, np.hypot(cu, cv)))}
+    return {**cam, "id": int(item_id), "ii": ii.astype(np.int32), "jj": jj.astype(np.int32), "nh": int(nh), "uv0": np.asarray(uv0, float), "vox": float(vox),
             "keep": keep.astype(bool), "cand": cand.astype(bool), "u": u, "v": v, "n": np.asarray(plane.normal, float), "d": float(plane.d),
             "floor_big": fb, "m": CAP_MARGIN, "shape": (int(nu), int(nv)), "v_ml": float(v_ml), "n_pts": int(len(item_pts)),
             "carve_min_votes": int(info.get("min_votes", 0))}
@@ -108,7 +115,7 @@ def install_capture(rec: dict):
 
     def carve(item_pts, plane, views, owner=None, item_id=None, **kw):
         v, info = orig_c(item_pts, plane, views, owner, item_id, **kw)
-        c = _capture(item_pts, plane, kw.get("floor"), info, item_id if item_id is not None else -1, v)
+        c = _capture(item_pts, plane, kw.get("floor"), info, item_id if item_id is not None else -1, v, views)
         if c is not None:
             rec["caps"].append(c)
         return v, info

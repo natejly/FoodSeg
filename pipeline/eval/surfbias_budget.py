@@ -189,13 +189,18 @@ def item_budget(cap: dict, truth: T.ItemTruth, others: list[tuple[int, np.ndarra
     top_h = (K[last] + 1) * vox + fl
     prism_true = float(np.clip(top_h - sT, 0, None)[has].sum() * vox * vox * 1e6)
     row["true_prism_waste_ml"] = max(prism_true - vt_ml, 0.0)
-    row.update(survivor_features(S[:, :, -kmin:-kmin + cap["nh"]], vox))
+    Cd = np.zeros_like(S)
+    csub = np.zeros(cap["cand"].shape, bool)
+    csub[cap["cand"]] = True
+    Cd[cap["ii"] - i0, cap["jj"] - j0, -kmin:-kmin + cap["nh"]] = csub
+    row.update(survivor_features(S[:, :, -kmin:-kmin + cap["nh"]], vox, Cd[:, :, -kmin:-kmin + cap["nh"]]))
+    row.update(view_features(cap))
     row["removed_by_carve_ml"] = float((cap["cand"].sum() - cap["keep"].sum()) * cell_ml)
     row["window"] = [int(ni), int(nj), int(nk)]
     return row
 
 
-def survivor_features(S: np.ndarray, vox: float) -> dict:
+def survivor_features(S: np.ndarray, vox: float, C: np.ndarray | None = None) -> dict:
     """Inference-time shape features of the carve survivors (no truth): S bool (ni, nj, nh), layer 0 = first layer above the support.
 
     ft_a0_cm2 mean area of layers 0-1 (the contact footprint), ft_amax_cm2 / ft_kw_mm area and height of the widest layer, ft_h_mm survivor height, ft_wedge_ml the taper volume under the
@@ -211,6 +216,25 @@ def survivor_features(S: np.ndarray, vox: float) -> dict:
     out = {"ft_a0_cm2": float(A[:2].mean() * 1e4), "ft_amax_cm2": float(A.max() * 1e4), "ft_kw_mm": float((kw + 0.5) * vox * 1e3), "ft_h_mm": float((nz.max() + 1) * vox * 1e3),
            "ft_wedge_ml": float(np.clip(A.max() - A[:kw], 0, None).sum() * vox * 1e6), "ft_slope0": float((r[k4] - r[0]) / max(k4 * vox, 1e-9)),
            "ft_v_ml": float(S.sum() * vox ** 3 * 1e6)}
+    out["ft_wfrac"] = float((kw + 0.5) / (nz.max() + 1))
+    if C is not None:      # overhang cues from the lowest VISIBLE layer = the lowest layer whose lateral boundary was cut by the carve (>= 4 cut faces)
+        cut = C & ~S
+        ncut = np.zeros(S.shape[2])
+        for ax in (0, 1):
+            for sg in (1, -1):
+                ncut += (S & np.roll(cut, sg, axis=ax)).sum((0, 1))
+        kv = np.nonzero(ncut >= 4)[0]
+        if len(kv):
+            k0 = int(kv[0])
+            out["ft_kv_mm"] = float((k0 + 0.5) * vox * 1e3)
+            out["ft_ov_ratio"] = float(A.max() / max(A[k0], 1e-12))
+            k1 = min(k0 + 3, len(A) - 1)
+            slope = float((r[k1] - r[k0]) / max((k1 - k0) * vox, 1e-9)) if k1 > k0 else 0.0
+            rex = np.clip(r[k0] - slope * (k0 - np.arange(k0)) * vox, 0.0, None) if k0 > 0 else np.zeros(0)
+            out["ft_slope_kv"] = slope
+            out["ft_extrap_ml"] = float(np.clip(A[:k0] - np.pi * rex ** 2, 0, None).sum() * vox * 1e6)
+        else:
+            out.update(ft_kv_mm=None, ft_ov_ratio=1.0, ft_slope_kv=0.0, ft_extrap_ml=0.0)
     try:
         from scipy import ndimage
         from scipy.spatial import ConvexHull
@@ -221,3 +245,17 @@ def survivor_features(S: np.ndarray, vox: float) -> dict:
     except Exception:                                                                # noqa: BLE001
         out["ft_conv"] = None
     return out
+
+
+def view_features(cap: dict) -> dict:
+    """Camera coverage of the item's sides (inference time): lowest camera elevation, 5th percentile, and the share of 12 azimuth sectors whose side is seen from a camera below 40 deg
+    (a sector's side is seen by the cameras within 60 deg of its azimuth)."""
+    if "cam_el" not in cap:
+        return {}
+    el, az = np.asarray(cap["cam_el"], float), np.asarray(cap["cam_az"], float)
+    seen = []
+    for j in range(12):
+        d = np.abs((az - (-180.0 + 30.0 * j + 15.0) + 180.0) % 360.0 - 180.0)
+        m = d <= 60.0
+        seen.append(bool(m.any() and el[m].min() < 40.0))
+    return {"v_minel": float(el.min()), "v_el5": float(np.percentile(el, 5)), "v_frac40": float(np.mean(seen)), "v_n": int(len(el))}
