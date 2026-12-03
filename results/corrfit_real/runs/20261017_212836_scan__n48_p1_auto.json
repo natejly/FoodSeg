@@ -1,0 +1,44 @@
+{
+ "scan": "20261017_212836_scan",
+ "n": 48,
+ "phase": 1,
+ "mode": "auto",
+ "n_frames": 48,
+ "seconds": 120.6,
+ "gate": {
+  "used": true,
+  "why": "48 views, azimuth gap 28 deg, sigma 2.3 mm",
+  "sigma_mm": 2.2625105402086563,
+  "margin_mm": 2.2625105402086563,
+  "mode": "auto"
+ },
+ "items": [
+  {
+   "name": "kiwi",
+   "volume_ml": 100.80880083977871,
+   "volume_plane_ml": 95.6726567417297,
+   "volume_envelope_ml": 114.47050749019715,
+   "volume_carved_ml": 100.80880083977871,
+   "carve_raw_ml": 100.672,
+   "carve_model_ml": 104.43344111533045,
+   "hidden_ml": 3.624640275551745,
+   "footprint_cm2": 33.28,
+   "height_mm": 45.252903493639025,
+   "kind": "single"
+  },
+  {
+   "name": "sweet potato",
+   "volume_ml": 261.3716157837848,
+   "volume_plane_ml": 247.3478776771372,
+   "volume_envelope_ml": 292.78652124091064,
+   "volume_carved_ml": 261.3716157837848,
+   "carve_raw_ml": 260.88,
+   "carve_model_ml": 268.810555562566,
+   "hidden_ml": 7.4389397787811795,
+   "footprint_cm2": 67.92,
+   "height_mm": 58.197870760036686,
+   "kind": "single"
+  }
+ ],
+ "pipeline_version": null
+}
