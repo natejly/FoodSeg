@@ -21,12 +21,47 @@ def norm(s) -> str:
     return re.sub(r"[^a-z0-9]", "", str(s).lower())
 
 
+def _read_xlsx(xlsx: Path) -> list[list]:
+    """First worksheet of an .xlsx as a list of rows (stdlib only: the thesis env has no openpyxl)."""
+    import zipfile
+    import xml.etree.ElementTree as ET
+    ns = {"m": "http://schemas.openxmlformats.org/spreadsheetml/2006/main"}
+    z = zipfile.ZipFile(xlsx)
+    sst = []
+    if "xl/sharedStrings.xml" in z.namelist():
+        for si in ET.fromstring(z.read("xl/sharedStrings.xml")).findall("m:si", ns):
+            sst.append("".join(t.text or "" for t in si.iter("{%s}t" % ns["m"])))
+    sheet = sorted(n for n in z.namelist() if n.startswith("xl/worksheets/sheet"))[0]
+    rows = []
+    for r in ET.fromstring(z.read(sheet)).iter("{%s}row" % ns["m"]):
+        row = {}
+        for c in r.findall("m:c", ns):
+            col = 0
+            for ch in re.match(r"[A-Z]+", c.get("r")).group(0):
+                col = col * 26 + ord(ch) - 64
+            v = c.find("m:v", ns)
+            if c.get("t") == "inlineStr":
+                val = "".join(t.text or "" for t in c.iter("{%s}t" % ns["m"]))
+            elif v is None:
+                val = None
+            elif c.get("t") == "s":
+                val = sst[int(v.text)]
+            elif c.get("t") in ("str", "b", "e"):
+                val = v.text
+            else:
+                val = float(v.text)
+            row[col - 1] = val
+        rows.append([row.get(i) for i in range(max(row) + 1)] if row else [])
+    return rows
+
+
 def load_sheet(xlsx: Path) -> dict:
-    import openpyxl
-    rows = openpyxl.load_workbook(xlsx, read_only=True).worksheets[0].iter_rows(values_only=True)
-    col = {str(h).strip(): i for i, h in enumerate(next(rows)) if h}
+    rows = iter(_read_xlsx(xlsx))
+    head = next(rows)
+    col = {str(h).strip(): i for i, h in enumerate(head) if h}
     out = {}
     for r in rows:
+        r = list(r) + [None] * (len(head) - len(r))
         if not r or r[col["Object_name"]] is None:
             continue
         g = {k: r[i] for k, i in col.items()}
