@@ -21,7 +21,7 @@ a["scenes"].update(b["scenes"]); json.dump(a,open("$P/volseg/manifest.json","w")
 print(len(a["scenes"]))
 PY
 cut -f2 $P/volseg/lists/c1.txt | xargs -n1 basename > $P/volseg/lists/c1_scenes.txt
-RUNS=$O/sam/B/segbench
+RUNS=${RUNS:-$O/sam/B/segbench}; OUTSEG=${OUTSEG:-$O/segs}; VARS=${VARS:-"G0 G1 G2 G3 G4"}   # NP cloud: RUNS=$O/samL/NP/segbench OUTSEG=$O/segsNP VARS=G0
 G0='{"stages":["count","complete","boundary"],"split":"watershed","count_mode":"total","complete":{"radius_mm":6,"above_mm":3}}'
 declare -A V
 V[G0]="$G0"
@@ -29,7 +29,7 @@ V[G1]='{"stages":["count","complete","boundary"],"split":"concave","count_mode":
 V[G2]='{"stages":["complete"],"complete":{"radius_mm":6,"above_mm":3}}'
 V[G3]='{"stages":["count"],"split":"watershed","count_mode":"total"}'
 V[G4]='{"stages":["count","complete"],"split":"watershed","count_mode":"total","complete":{"radius_mm":6,"above_mm":3}}'
-for n in G0 G1 G2 G3 G4; do
-  python -m eval.segmethods.geom_refine --runs $RUNS --manifest $P/volseg/manifest.json --scenes $P/volseg/lists/c1_scenes.txt --out $O/segs/$n --kw "${V[$n]}" > $O/segs_$n.log 2>&1
-  echo "$(date -Is) geom variant $n done: $(ls $O/segs/$n/*.seg.npz 2>/dev/null | wc -l) scenes" >> $P/volseg/STATUS.md
+for n in $VARS; do
+  python -m eval.segmethods.geom_refine --runs $RUNS --manifest $P/volseg/manifest.json --scenes $P/volseg/lists/c1_scenes.txt --out $OUTSEG/$n --kw "${V[$n]}" > $OUTSEG-$n.log 2>&1
+  echo "$(date -Is) geom variant $n done: $(ls $OUTSEG/$n/*.seg.npz 2>/dev/null | wc -l) scenes" >> $P/volseg/STATUS.md
 done
