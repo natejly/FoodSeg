@@ -50,6 +50,7 @@ def levels_gray(scn: C.Scn, gray, i):
 
 def constrain(T, src, mpts, mnrm, tree, md, frac):
     """Project the correction T onto the data-constrained directions of the point-to-plane Hessian at T (about the cloud centroid)."""
+    T = np.array(T, float)
     p = src @ T[:3, :3].T + T[:3, 3]
     d, j = tree.query(p, k=1, distance_upper_bound=md)
     ok = np.isfinite(d)

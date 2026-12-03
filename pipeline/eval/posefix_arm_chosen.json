@@ -6,6 +6,13 @@
  "b_pg": {
   "angle": 30
  },
+ "e_bias": {
+  "grid": [
+   32,
+   24
+  ],
+  "smooth": 1.0
+ },
  "e_dn": {
   "method": "tsdf"
  }
