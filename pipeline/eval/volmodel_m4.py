@@ -63,7 +63,8 @@ def run(a):
     res = a.mode == "residual"
     P, v, t, nk, kind = z["pool_sam_P"], z["pool_sam_v"], z["pool_sam_t"], z["pool_sam_nk"], z["pool_sam_kind"]
     y = np.log(t) - (np.log(np.maximum(v, 1.0)) if res else 0.0)
-    y = np.clip(y, -3, 3)
+    if res:
+        y = np.clip(y, -3, 3)                                       # (clip the residual only; the direct log-volume target is not clipped)
     S = _side(v, nk, kind, res)
     if a.fold >= 0:
         tr, te = z[f"fold_{a.key}_{a.fold}_train"], z[f"fold_{a.key}_{a.fold}_test"]
