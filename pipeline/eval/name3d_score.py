@@ -120,7 +120,7 @@ def main(argv=None) -> None:
             for st in sets:
                 for vname in ("V1", "V2"):
                     lists = {s: {k: v.get(st, {}).get(vname) for k, v in d.items()} for s, d in data[src].items()}
-                    for K in (1, 5, 10):
+                    for K in ((1, 5, 10, 30) if vname == "V1" else (1, 5, 10)):
                         lab = f"R.{name}.{st}.{vname}.top{K}" if K == 1 else f"R.{name}.{st}.{vname}.hit{K}"
                         reg.setdefault(src, {}).setdefault("retrieval", {})[lab] = retrieval_records(lists, rows, src, scenes, K)
     for spec in a.cands:                              # shortlist recall of the lists a run built (recipes: <vs>.<T>.L30; C2 / F3 lists)
