@@ -16,5 +16,13 @@ export SHARDED=1 MOD=eval.volseg_run ARGS="--list $L/todo_field.txt --out $N/out
 J1=$(sub --array=0-7 --dependency=afterok:$J0 --job-name=heat_ng_lift)
 export MOD=eval.heat_field ARGS="--dump $N/dump --list $L/todo_field.txt --manifest $L/manifest.json --lift-root $N/out/sam/B/ngen --out $N/field --cache $N/cloud --validate --gtlab"
 J2=$(sub --array=0-7 --dependency=afterok:$J1 --job-name=heat_ng_field)
-echo "$(date -Is) heat ng CPU chain submitted: lists $J0, lift $J1, field $J2 (code $CODE)" >> $P/heat/STATUS.md
-echo $J0 $J1 $J2
+export SHARDED=0 MOD=eval.volseg_gtinfo ARGS="--list $L/all.txt --out $N/gtinfo.json"
+J3=$(sub --dependency=afterok:$J0 --job-name=heat_ng_gti)
+# H6 sample pickles per split (eval.heat_h6_data build; scenes without a field are skipped with a FAIL line)
+J4=""
+for SPL in val test train; do
+  export SHARDED=0 MOD=eval.heat_h6_data ARGS="build --field $N/field --runs $N/out/sam/B/ngen --gtinfo $N/gtinfo.json --manifest $L/manifest.json --list $L/$SPL.txt --out $N/h6/$SPL.pkl --frozen $CODE/results/heat/names/frozen.json"
+  J4="$J4 $(sub --dependency=afterok:$J2:$J3 --job-name=heat_ng_h6_$SPL --mem=16G)"
+done
+echo "$(date -Is) heat ng CPU chain submitted: lists $J0, lift $J1, field $J2, gtinfo $J3, h6 samples $J4 (code $CODE)" >> $P/heat/STATUS.md
+echo $J0 $J1 $J2 $J3 $J4

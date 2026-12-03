@@ -157,7 +157,8 @@ def build_scene(sd: N.SceneData, V: dict, a1: dict, rng: np.random.Generator) ->
                       hm, hs, hp, contact, float((w * ent).sum() / max(n_eff, 1e-9)), float((w * pbg).sum() / max(n_eff, 1e-9)), np.log(max(pip_by_name.get(nm, 0.0), 1e-3)), n_by_name.get(nm, 0),
                       np.log(max(sum(it["vol"] for it in sd.items.values() if it["name_own"] == nm), 1e-3)), plane_mode, bowl],
                "FH": [np.log(max(sum(it["vol"] for it in sd.items.values() if it["name_own"] == nm), 1e-3)), float(wh.sum() / nf), hmh, hsh, hph, float(wh.sum() / nf)],
-               "pipe_A1": pip_by_name.get(nm, 0.0), "h2": h2[nm], "count": sd.counts[k]}
+               "pipe_A1": pip_by_name.get(nm, 0.0), "h2": h2[nm], "count": sd.counts[k],
+               "pipe_oracle": float(sum(it["vol"] for it in sd.items.values() if (it["own_name"] or (it["name_own"] if it["name_own"] in sd.names else None)) == nm))}
         name_rows.append(row)
     # cloud sample (channels documented in the module doc)
     foodidx = np.nonzero(fgm | ((lab > 0) & (lab < 252)))[0]
