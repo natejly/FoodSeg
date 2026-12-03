@@ -74,3 +74,24 @@ def test_frame_stats_merged_and_name_fire():
     m2 = box_mask(h, w, 20, 5, 35, 20)
     S = M.frame_stats(np.stack([m1, m2]), np.array([0.9, 0.8]), gt, gname, {"a": (m2[None], np.array([0.9]))}, 0.3, 0.2)
     assert S["clean"] == 2 and S["n_wrong"] > 0 and S["n_right"] == 0 and S["top1_wrong"] == 1
+
+
+def test_render_and_lift_toy():
+    from eval import sp2_p5 as P
+    rng = np.random.default_rng(0)
+    a = rng.normal([0.0, 0.0, 0.0], 0.004, (3000, 3)) + [-0.03, 0.01, 0]
+    b = rng.normal([0.0, 0.0, 0.0], 0.004, (3000, 3)) + [0.03, 0.01, 0]
+    pts = np.concatenate([a, b])
+    rgb = np.zeros((len(pts), 3), np.uint8)
+    rgb[:3000] = [255, 0, 0]
+    img, idm = P.render(pts, rgb, np.array([0, 0.01, 0.0]), 0.1, 90, 0)
+    assert img.shape == (1008, 1008, 3) and (idm >= 0).sum() > 100
+    ids = idm[idm >= 0]
+    assert (ids < 3000).any() and (ids >= 3000).any()
+    s1 = np.zeros(6000, bool); s1[:3000] = True
+    s2 = np.zeros(6000, bool); s2[:2900] = True
+    s3 = np.zeros(6000, bool); s3[3000:] = True
+    cl = P.cluster_masks([s1, s2, s3], [0.9, 0.8, 0.7], [0, 1, 0])
+    assert sorted(len(c) for c in cl) == [1, 2]
+    lab, keep = P.lift_labels(6000, [s1, s2, s3], [0.9, 0.8, 0.7], cl)
+    assert len(keep) == 2 and set(np.unique(lab)) == {1, 2}
