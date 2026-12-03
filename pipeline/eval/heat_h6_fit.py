@@ -185,11 +185,11 @@ def samples_nn(recs: list[dict], variant: str, grid: bool = False):
     return S
 
 
-def train_nn(train_S, test_S, variant: str, seed: int, grid: bool, epochs: int = 120):
+def train_nn(train_S, test_S, variant: str, seed: int, grid: bool, epochs: int = 150, bs: int = 16):
     import torch
     import torch.nn as nn
     torch.manual_seed(seed)
-    np.random.seed(seed)
+    rng = np.random.default_rng(seed)
     C = train_S[0][2].shape[0 if grid else 1]
     GD = 5
 
@@ -201,13 +201,11 @@ def train_nn(train_S, test_S, variant: str, seed: int, grid: bool, epochs: int =
             self.a = nn.Linear(48 + 48, 1)
             self.s = nn.Linear(48, 1)
 
-        def forward(self, x, wv, g):
+        def forward(self, x, wv, g):                                   # x (B, N, C), wv (B, N), g (B, GD)
             h = self.f(x)
-            ctx = torch.cat([h.max(0)[0], h.mean(0), g])
-            z = self.g(ctx)
-            a = 2 * torch.sigmoid(self.a(torch.cat([h, z.expand(h.shape[0], -1)], 1))).squeeze(1)
-            v = (wv * a).sum()
-            return torch.log(v + 1e-3), self.s(z).squeeze()
+            z = self.g(torch.cat([h.max(1)[0], h.mean(1), g], 1))
+            a = 2 * torch.sigmoid(self.a(torch.cat([h, z[:, None, :].expand(-1, h.shape[1], -1)], 2))).squeeze(2)
+            return torch.log((wv * a).sum(1) + 1e-3), self.s(z).squeeze(1)
 
     class Cn(nn.Module):
         def __init__(self):
@@ -216,32 +214,38 @@ def train_nn(train_S, test_S, variant: str, seed: int, grid: bool, epochs: int =
                                    nn.AdaptiveAvgPool2d(1))
             self.h = nn.Sequential(nn.Linear(32 + GD, 32), nn.ReLU(), nn.Linear(32, 2))
 
-        def forward(self, x, wv, g):
-            z = self.c(x[None]).flatten()
-            o = self.h(torch.cat([z, g]))
-            return o[0] + g[2], o[1]                  # ln V = ln(measured total) + learned log-fraction
+        def forward(self, x, wv, g):                                   # x (B, C, G, G)
+            o = self.h(torch.cat([self.c(x).flatten(1), g], 1))
+            return o[:, 0] + g[:, 2], o[:, 1]                          # ln V = ln(measured total) + learned log-fraction
 
     net = Cn() if grid else Pt()
     opt = torch.optim.Adam(net.parameters(), lr=3e-3, weight_decay=1e-4)
-    T = [(torch.tensor(x), None if wv is None else torch.tensor(wv), torch.tensor(g), float(np.log(max(gt, 1e-3))), gt > 0) for _, _, x, wv, g, gt, _ in train_S]
-    T = [t for t in T if t[4]]
+    keep = [i for i, t in enumerate(train_S) if t[5] > 0]
+    X = torch.tensor(np.stack([train_S[i][2] for i in keep]))
+    W = None if grid else torch.tensor(np.stack([train_S[i][3] for i in keep]))
+    G = torch.tensor(np.stack([train_S[i][4] for i in keep]))
+    Y = torch.tensor(np.log(np.array([max(train_S[i][5], 1e-3) for i in keep], np.float32)))
+    n = len(keep)
     for ep in range(epochs):
-        perm = np.random.permutation(len(T))
-        for i in perm:
-            x, wv, g, y, _ = T[i]
-            mu, ls = net(x, wv, g)
+        perm = rng.permutation(n)
+        for j in range(0, n, bs):
+            ix = torch.tensor(perm[j:j + bs])
+            mu, ls = net(X[ix], None if grid else W[ix], G[ix])
             ls = torch.clamp(ls, -3, 2)
-            loss = 0.5 * ((mu - y) / torch.exp(ls)) ** 2 + ls + 0.5 * nn.functional.smooth_l1_loss(mu, torch.tensor(y))
+            loss = (0.5 * ((mu - Y[ix]) / torch.exp(ls)) ** 2 + ls + 0.5 * nn.functional.smooth_l1_loss(mu, Y[ix], reduction="none")).mean()
             opt.zero_grad()
             loss.backward()
             opt.step()
     out = {}
     net.eval()
     with torch.no_grad():
-        for u, nm, x, wv, g, gt, corr in test_S:
-            mu, ls = net(torch.tensor(x), None if wv is None else torch.tensor(wv), torch.tensor(g))
-            sd = float(np.exp(np.clip(float(ls), -3, 2)))
-            out.setdefault(u, {})[nm] = {"v": float(np.exp(float(mu))), "lo": float(np.exp(float(mu) - 1.2816 * sd)), "hi": float(np.exp(float(mu) + 1.2816 * sd))}
+        Xt = torch.tensor(np.stack([t[2] for t in test_S]))
+        Wt = None if grid else torch.tensor(np.stack([t[3] for t in test_S]))
+        Gt = torch.tensor(np.stack([t[4] for t in test_S]))
+        mu, ls = net(Xt, Wt, Gt)
+        for (u, nm, *_), m, l in zip(test_S, mu.tolist(), ls.tolist()):
+            sd = float(np.exp(np.clip(l, -3, 2)))
+            out.setdefault(u, {})[nm] = {"v": float(np.exp(m)), "lo": float(np.exp(m - 1.2816 * sd)), "hi": float(np.exp(m + 1.2816 * sd))}
     return out
 
 
@@ -274,8 +278,15 @@ def merge(dst: dict, src: dict) -> None:
 
 
 # ----------------------------------------------------------------------------- protocols
-def run_dev(recs: list[dict], feats, hfeats, nn: bool, seeds: int, log) -> dict:
+def run_dev(recs: list[dict], feats, hfeats, nn: bool, seeds: int, log, fold: int | None = None) -> dict:
     out: dict = {"loso": {}, "loco": {}}
+    if fold is not None:                                                     # neural cross-validation fold only (array job)
+        groups = sorted({r["group"] for r in recs})
+        folds = np.array_split(np.random.default_rng(0).permutation(groups), 8)
+        fg = set(folds[fold])
+        res = fit_predict_nn([r for r in recs if r["group"] not in fg], [r for r in recs if r["group"] in fg], seeds)
+        log(f"nn fold {fold} done")
+        return {"cv_nn": res}
     groups = sorted({r["group"] for r in recs})
     t0 = time.time()
     for gi_, g in enumerate(groups):
@@ -323,12 +334,13 @@ def main(argv=None) -> None:
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--nn", action="store_true")
     ap.add_argument("--seeds", type=int, default=SEEDS)
+    ap.add_argument("--fold", type=int, default=None)
     a = ap.parse_args(argv)
     log = lambda s: print(s, flush=True)                 # noqa: E731
     d0 = pickle.load(open((a.pkl or a.train)[0].split("=", 1)[1], "rb"))
     feats, hfeats = d0["name_feats"], d0["hard_feats"]
     if a.cmd == "dev":
-        res = run_dev(load(a.pkl), feats, hfeats, a.nn, a.seeds, log)
+        res = run_dev(load(a.pkl), feats, hfeats, a.nn, a.seeds, log, a.fold)
     else:
         tr, te = load(a.train), load(a.eval)
         res = {"xfer": fit_predict_gbm(tr, te, feats, hfeats)}
