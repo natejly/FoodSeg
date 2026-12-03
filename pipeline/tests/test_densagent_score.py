@@ -72,7 +72,7 @@ def test_packet_ids_opaque_and_task_template():
     assert len(ids) == 2 and all(i.startswith("it_") and "pple" not in i for i in ids)
     assert pk.item_id("Apple__apple_1", "a") != pk.item_id("Apple__apple_1", "b")
     t = pk.render_task("geometry.json", False, False)
-    assert "NO tool" in t and "NOT provided" in t and "bulk_density_g_ml" in t
+    assert "No reference tables and no shell" in t and "NOT provided" in t and "bulk_density_g_ml" in t
     json.loads(json.dumps(pk.ANSWER_SCHEMA))
     pg = pk.pipeline_geometry(dict(volume_carved_ml=100.0, volume_envelope_ml=120.0, footprint_cm2=50.0, height_mm=40.0))
     assert set(pg) == {"volume_condition", "measured_volume_ml", "envelope_volume_ml", "footprint_cm2", "height_cm", "footprint_equiv_diameter_cm", "fill_ratio", "envelope_over_measured"}

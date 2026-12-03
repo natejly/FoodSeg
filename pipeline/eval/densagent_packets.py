@@ -42,13 +42,7 @@ You are given one food item that was scanned on a table. Estimate its bulk densi
 ## What you have
 - `view_1.jpg` ... (crops of the item from different camera positions){geometry_images_note}
 - `{geometry_file}`: measurements from the 3D scan (see "Geometry" below).
-- Reference tables, searched with the CLI (run from any directory):
-  - `python3 /tmp/densagent/food_ref.py --data /tmp/densagent/data search-nutrition "<query>" [-k 15]`
-  - `python3 /tmp/densagent/food_ref.py --data /tmp/densagent/data nutrition <food_code>`
-  - `python3 /tmp/densagent/food_ref.py --data /tmp/densagent/data search-density "<query>" [-k 15]`
-  - `python3 /tmp/densagent/food_ref.py --data /tmp/densagent/data density-stats "<query>"`
-  - `python3 /tmp/densagent/food_ref.py --data /tmp/densagent/data kinds`
-{tools_note}
+{tools_block}
 ## Geometry
 `measured_volume_ml` is the scanned volume of the item as it lies (air between pieces and internal voids inside it are included).
 `bulk_density_g_ml` in your answer means mass / `measured_volume_ml`: the density to multiply this volume by to get mass.
@@ -170,12 +164,12 @@ def gt_geometry(g: dict, pg: dict) -> dict:
 def cmd_stage(a):
     D = WORK / "data"
     for rel in ("fndds/fndds_2019_2020_per100g.csv", "nutrition_local.csv", "density/bulk_density.csv", "density/bulk_density_fao.csv", "density/fndds_cup_density.csv",
-                "density/ausnut_density.csv", "density/fao/fao_infoods_density_v2_values.csv", "density/sources.md"):
+                "density/ausnut_density.csv", "density/fao/fao_infoods_density_v2_values.csv"):      # sources.md is withheld: it names MF3D and its dev categories
         s = DATA_ROOT / "data" / rel
         (D / rel).parent.mkdir(parents=True, exist_ok=True)
         shutil.copy(s, D / rel)
     shutil.copy(Path(__file__).resolve().parents[1] / "tools" / "food_ref.py", WORK / "food_ref.py")
-    print("staged", D, "(no metafood3d sheet, no results)")
+    print("staged", D, "(no metafood3d sheet, no results, no sources.md)")
 
 
 def cmd_build(a):
@@ -247,18 +241,51 @@ def cmd_materialize(a):
     print(a.arm, a.volume, n, "run dirs under", WORK / "runs" / f"{a.arm}_{a.volume}")
 
 
+PILOT_QUOTA = {"single": 2, "puree": 2, "pieces": 3, "pile": 2, "solid": 2, "liquid": 1}      # 12 items; kind = the stored pipeline kind (oracle-name run), used only to stratify
+
+
+def cmd_pilot(a):
+    """12 TUNE items stratified over the pipeline kinds, deterministic (sorted by sha256 of the item id); written to /tmp/densagent/pilot_tune.json (outside the packets)."""
+    truth = json.loads((WORK / "truth" / "tune.json").read_text())
+    kind = {r["key"]: max(r["items"], key=lambda i: i.get("volume_envelope_ml") or 0)["kind"]
+            for r in json.loads((Path(__file__).resolve().parents[2] / "results/error_budget/mass/items_F.json").read_text()) if r["set"] == "mf3d" and r["cfg"] == "F" and r["items"]}
+    by = {}
+    for iid, t in sorted(truth.items(), key=lambda x: hashlib.sha256(x[0].encode()).hexdigest()):
+        by.setdefault(kind[t["key"]], []).append(iid)
+    pick, left = [], 0
+    for k, q in PILOT_QUOTA.items():
+        got = by.get(k, [])[:q]
+        pick += [(i, k) for i in got]
+        left += q - len(got)
+    used = {i for i, _ in pick}
+    rest = [(i, kind[truth[i]["key"]]) for kind_items in by.values() for i in kind_items if i not in used]
+    pick += sorted(rest, key=lambda x: hashlib.sha256(x[0].encode()).hexdigest())[:left]
+    (WORK / "pilot_tune.json").write_text(json.dumps([dict(item_id=i, kind=k) for i, k in pick], indent=1))
+    print(json.dumps(pick))
+
+
+TOOLS_ON = """- Reference tables, searched with the CLI (run from any directory):
+  - `python3 /tmp/densagent/food_ref.py --data /tmp/densagent/data search-nutrition "<query>" [-k 15]`
+  - `python3 /tmp/densagent/food_ref.py --data /tmp/densagent/data nutrition <food_code>`
+  - `python3 /tmp/densagent/food_ref.py --data /tmp/densagent/data search-density "<query>" [-k 15]`
+  - `python3 /tmp/densagent/food_ref.py --data /tmp/densagent/data density-stats "<query>"`
+  - `python3 /tmp/densagent/food_ref.py --data /tmp/densagent/data kinds`
+"""
+TOOLS_OFF = "- No reference tables and no shell in this condition: answer from your own knowledge and reply with the JSON object as your final message.\n"
+
+
 def render_task(geometry_file: str, images: bool, tools: bool) -> str:
-    return TASK_TEMPLATE.format(
+    return TASK_TEMPLATE.format(tools_block=(TOOLS_ON if tools else TOOLS_OFF).rstrip("\n"), tools_note="",
         geometry_images_note="" if images else " (NOT provided in this condition: you have no images)", geometry_file=geometry_file,
-        tools_note="" if tools else "\n(In this condition you have NO tool or shell access: answer from your own knowledge.)\n", answer_schema=json.dumps(ANSWER_SCHEMA, indent=1))
+        answer_schema=json.dumps(ANSWER_SCHEMA, indent=1))
 
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["frames", "stage-data", "build", "materialize"])
+    ap.add_argument("cmd", choices=["frames", "stage-data", "build", "materialize", "pilot"])
     ap.add_argument("--no-images", action="store_true", help="build geometry / truth / task.md without views (rgb frames not fetched); rerun after the fetch")
     ap.add_argument("--arm", choices=list(ARMS), default="A1")
     ap.add_argument("--volume", choices=["pipeline", "gt"], default="gt")
     ap.add_argument("--split", choices=["tune", "test", "all"], default="tune")
     a = ap.parse_args()
-    {"frames": cmd_frames, "stage-data": cmd_stage, "build": cmd_build, "materialize": cmd_materialize}[a.cmd](a)
+    {"frames": cmd_frames, "stage-data": cmd_stage, "build": cmd_build, "materialize": cmd_materialize, "pilot": cmd_pilot}[a.cmd](a)
