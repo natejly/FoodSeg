@@ -360,14 +360,58 @@ def cmd_test(a) -> None:
     print("\n".join(L))
 
 
+def cmd_ng(a) -> None:
+    """Part A frozen configurations on the nightgen scenes (val s92xxxx, held-out s93xxxx; fresh data never used for any selection).  Cluster paths."""
+    out = Path(a.out)
+    out.mkdir(parents=True, exist_ok=True)
+    frozen = json.loads(Path(a.frozen).read_text())
+    ng = Path(a.ng)
+    gtinfo = json.loads((ng / "gtinfo.json").read_text())
+    man = json.loads((Path(a.lists) / "manifest.json").read_text())["scenes"]
+    B = a.boot
+    L = ["# Part A (frozen) on nightgen scenes\n", "frozen: " + json.dumps(frozen), ""]
+    res = {}
+    for split in ("val", "test"):
+        lst = read_list(Path(a.lists) / f"{split}.txt")
+        sds = {}
+        for sset, sc in lst:
+            if not (ng / "field" / f"{sc}.heat.npz").exists():
+                continue
+            sd = N.load_scene(ng / "field", ng / "out/sam/B/ngen", sc, sset, gtinfo, man, None)
+            if sd is not None and sd.items:
+                sds[sc] = sd
+        R = Runner(sds)
+        arms = comparators(sds, None)
+        arms["A1 (heatmap evidence, frozen)"] = R.evals(frozen["A1"])
+        arms["A2 (A1 + priors, frozen)"] = R.evals(frozen["A2"])
+        scenes = sorted(sds)
+        name = {"val": "nightgen val (s92xxxx)", "test": "nightgen held-out (s93xxxx)"}[split]
+        L.append(f"\n## {name}: {len(scenes)} scenes\n")
+        L.append(arm_table(arms, scenes, B, "H0 own names", "H0 geometric Hungarian renaming (count stage alone)", kcal=False))
+        key = ["H0 own names", "H0 geometric Hungarian renaming (count stage alone)", "A1 (heatmap evidence, frozen)", "A2 (A1 + priors, frozen)", "H0 oracle identity (CEILING, uses GT)"]
+        L.append("\n### name-to-instance accuracy % by stratum\n")
+        L.append(strata_table({k: arms[k] for k in key}, sds, scenes, B, "acc", np.mean))
+        L.append("\n### per-name volume APE median % by stratum\n")
+        L.append(strata_table({k: arms[k] for k in key}, sds, scenes, B, "name", np.median))
+        U = {k: {w: N.units(arms[k], w) for w in ("name", "acc")} for k in key}
+        hung = "H0 geometric Hungarian renaming (count stage alone)"
+        for k in ("A1 (heatmap evidence, frozen)", "A2 (A1 + priors, frozen)"):
+            L.append(f"\n- {k} vs Hungarian renaming: per-name APE paired delta {VS.fmt(VS.paired(U[k]['name'], U[hung]['name'], scenes, B))}; name accuracy paired delta of means (pp) {VS.fmt(paired_mean(U[k]['acc'], U[hung]['acc'], scenes, B))}")
+    (out / "ng.md").write_text("\n".join(L) + "\n")
+    print("\n".join(L))
+
+
 def main(argv=None) -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["dev", "test"])
+    ap.add_argument("cmd", choices=["dev", "test", "ng"])
+    ap.add_argument("--ng", default=None)
+    ap.add_argument("--lists", default=None)
+    ap.add_argument("--frozen", default=None)
     ap.add_argument("--root", default="/tmp/heat")
     ap.add_argument("--out", required=True)
     ap.add_argument("--boot", type=int, default=B_DEF)
     a = ap.parse_args(argv)
-    {"dev": cmd_dev, "test": cmd_test}[a.cmd](a)
+    {"dev": cmd_dev, "test": cmd_test, "ng": cmd_ng}[a.cmd](a)
 
 
 if __name__ == "__main__":

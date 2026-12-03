@@ -20,11 +20,18 @@ from eval import volseg_score as VS
 B = 2000
 
 
+class _Compat(pickle.Unpickler):
+    """read pickles written under numpy 2 (cluster) with numpy 1.x (laptop): numpy._core -> numpy.core"""
+
+    def find_class(self, module, name):
+        return super().find_class(module.replace("numpy._core", "numpy.core"), name)
+
+
 def load(specs: list[str]) -> dict[str, dict]:
     recs = {}
     for sp in specs:
         tag, path = sp.split("=", 1)
-        for r in pickle.load(open(path, "rb"))["recs"]:
+        for r in _Compat(open(path, "rb")).load()["recs"]:
             r["uid"], r["tag"] = f"{tag}:{r['scene']}", tag
             recs[r["uid"]] = r
     return recs
