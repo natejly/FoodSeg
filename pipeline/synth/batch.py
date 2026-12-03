@@ -100,6 +100,10 @@ def main() -> None:
                     help='--mesh-only: json {"rejects": [{"id": "...", "reason": "..."}]}; those assets (index id, or name) are never served')
     ap.add_argument("--recipe", default=None, metavar="R",
                     help="synth.simv2 realism recipe: none (default; env SYNTH_RECIPE is the fallback), v2, or a flag subset such as v2:fx,traj,rot (docs/SIM_V2.md); recorded in spec['recipe'] and gt.provenance")
+    ap.add_argument("--plating", default=None, metavar="SPEC",
+                    help="--mesh-only: untidy plating (synth.plating, docs/PLATING.md): none (default), natural (all modes), or a subset such as "
+                         "orient,contact,lean,stack,pile,rim / natural:-rim. The tidy layout is sampled as usual (same random draws), then the items are "
+                         "re-plated with rigid-body contact by pybullet and synth.mpm is skipped for the scene")
     ap.add_argument("--mesh-real-dish-p", type=float, default=0.0, metavar="P",
                     help="--mesh-only: share of scenes served on a scanned dish from --dish-pool (default 0 = procedural dishes only)")
     assets_open.add_cli_args(ap)             # opt-in open-asset pools (default off), docs/OPEN_ASSETS.md
@@ -283,7 +287,22 @@ def run_scene(i, sid, args, assets, cache, hdris, surfaces, n5k, bproc, sdir, rd
         if not serving_ok(spec["container"]["kind"], len({it["category"] for it in spec["items"]}), len(spec["items"])):
             raise Resample(["single_kind"])
     physics = "none"
-    if args.preset == "hard" and args.physics == "mpm":
+    plat = None
+    if getattr(args, "plating", None):                  # opt-in: untidy plating replaces the MPM settle of a mesh-only scene
+        from . import plating as plating_mod
+        plat = plating_mod.parse(args.plating)
+        if plat.on and not (args.mesh_only and args.preset == "hard"):
+            raise SystemExit("--plating needs --mesh-only --preset hard")
+        plat = plat if plat.on else None
+    if plat is not None:
+        physics = "bullet_plating"
+        try:
+            spec = plating_mod.settle_scene(spec, sdir, plat, sid, log=lambda m: print(f"{sid} {m}", flush=True))
+        except (RuntimeError, NotImplementedError) as e:
+            print(f"{sid}: plating failed ({e}); resampling", flush=True)
+            raise Resample(["plating_failed"])
+        (sdir / "spec.json").write_text(json.dumps(spec, indent=1, default=lambda o: o.tolist()))
+    elif args.preset == "hard" and args.physics == "mpm":
         physics = "mpm"
         from .mpm import settle               # taichi: only when used
         try:
@@ -298,9 +317,9 @@ def run_scene(i, sid, args, assets, cache, hdris, surfaces, n5k, bproc, sdir, rd
         physics = "bullet"
     if args.settle_only:                    # spec + MPM only (render elsewhere, e.g. A/B of looks)
         return {}
-    if args.preset == "hard" and physics == "mpm" and attempt + 1 < args.max_attempts:
+    if args.preset == "hard" and physics in ("mpm", "bullet_plating") and attempt + 1 < args.max_attempts:
         from .presettle import settled_problems          # off the dish / volume mismatch / unseen item, pre-render
-        bad = settled_problems(spec, sdir, check_penetration=bool(args.mesh_only))
+        bad = settled_problems(spec, sdir, check_penetration=bool(args.mesh_only) and plat is None)   # plated scenes: exact-mesh check in synth.qa_plating
         if args.mesh_only and not ((spec.get("physics") or {}).get("rest") or {}).get("settle_at_rest", True):
             bad = sorted(set(bad) | {"not_at_rest"})
         if bad:
@@ -324,6 +343,8 @@ def run_scene(i, sid, args, assets, cache, hdris, surfaces, n5k, bproc, sdir, rd
     prov = {"seed": args.seed, "scene_index": i, "views": args.views, "res_scale": args.res_scale,
             "spp": args.spp, "physics": physics, "preset_args": {"preset": args.preset, "hull_only": args.hull_only,
             "mpm_time": args.mpm_time, "n5k": bool(n5k), "n_hdris": len(hdris or []), "n_surfaces": len(surfaces)}}
+    if plat is not None:
+        prov["plating"] = {**plat.to_json(), "items": (spec.get("plating") or {}).get("items")}
     if args.noise_profile != "legacy":
         prov["noise_profile"] = args.noise_profile
     if args.v5_foods:

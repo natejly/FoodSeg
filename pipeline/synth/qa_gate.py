@@ -20,6 +20,7 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import os
 import re
 import sys
 import time
@@ -90,7 +91,11 @@ def load_assets(path) -> dict | None:
 
 
 def _all_checks() -> list:
-    return list(qa_image.CHECKS) + list(qa_geom.CHECKS) + list(qa_colour.CHECKS)
+    out = list(qa_image.CHECKS) + list(qa_geom.CHECKS) + list(qa_colour.CHECKS)
+    if os.environ.get("QA_PLATING"):             # opt-in exact-mesh checks for plated scenes (synth.qa_plating)
+        from . import qa_plating
+        out += list(qa_plating.CHECKS)
+    return out
 
 
 def _volume_summary(scene: SceneData) -> dict:
