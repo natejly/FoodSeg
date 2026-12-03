@@ -2,8 +2,8 @@
 #SBATCH --job-name=nightgen_fin
 #SBATCH --account=cpsc4900
 #SBATCH --partition=day
-#SBATCH --cpus-per-task=2
-#SBATCH --mem=12G
+#SBATCH --cpus-per-task=6
+#SBATCH --mem=24G
 #SBATCH --time=04:00:00
 #SBATCH --nice=300
 #SBATCH --output=/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/nightgen/logs/%x-%j.out
@@ -36,22 +36,32 @@ inflight() { local n=0 c base; for c in $ST/claims/*; do [ -d $c ] || continue; 
 row() { python -m eval.nightgen_manifest row --sid $1 --attempt $2 --status $3 --gen $GEN --qa $QA --var $VAR --plan $PLANDIR/plan.json --state $ST --out $ND/manifest.jsonl \
           --variants $VARIANTS --scripts-dir $CODE/scripts/bouchet "${@:4}" 2>> $LOGS/fin_err.log; }
 
-handle_batch() {   # names like s930000.a0
-  local names=("$@") dirs="" n sid att v r f t1 secs
+make_one() {   # sid: finalize the sensor variants of one scene (own scenes file, runs in the background)
+  local f; f=$(mktemp $ST/f_XXXX.txt); echo $1 > $f
+  python -m eval.tdsim_make --gen $GEN --scenes $f --out $VAR --variants $VARIANTS >> $LOGS/fin_make_$1.log 2>&1; rm -f $f
+}
+
+handle_batch() {   # names like s930000.a0; QA once, finalize the passing scenes in parallel (3 variants x ~25 s each), rows written here one by one
+  local names=("$@") dirs="" n sid att r t1 secs miss v c
+  declare -A V; local pass=()
   for n in "${names[@]}"; do dirs="$dirs $GEN/scans/${n%.a*}"; done
   st "qa gate on ${#names[@]} scenes: ${names[*]}"
   python -m synth.qa_gate $dirs --out $QA --assets $P/mf3dplate/assets_mf3d.jsonl >> $LOGS/fin_qa.log 2>&1
+  t1=$(date +%s)
   for n in "${names[@]}"; do
     sid=${n%.a*}; att=${n##*.a}
-    r=$(python -m eval.nightgen_manifest verdict --qa $QA --sid $sid 2>> $LOGS/fin_err.log)
+    V[$n]=$(python -m eval.nightgen_manifest verdict --qa $QA --sid $sid 2>> $LOGS/fin_err.log)
+    if [ "${V[$n]}" = pass ]; then make_one $sid & pass+=($n); fi
+  done
+  wait
+  secs=$(( $(date +%s) - t1 ))
+  for n in "${names[@]}"; do
+    sid=${n%.a*}; att=${n##*.a}; r=${V[$n]}
     if [ "$r" = pass ]; then
-      t1=$(date +%s)
-      f=$(mktemp $ST/f_XXXX.txt); echo $sid > $f
-      python -m eval.tdsim_make --gen $GEN --scenes $f --out $VAR --variants $VARIANTS >> $LOGS/fin_make.log 2>&1; rm -f $f
-      secs=$(( $(date +%s) - t1 ))
       miss=""; for v in ${VARIANTS//,/ }; do [ -f $VAR/$v/$sid/gt.json ] || miss="$miss $v"; done
       if [ -z "$miss" ]; then
-        row $sid $att accepted --fin-secs $secs; st "$sid a$att accepted (qa pass, finalize ${secs}s)"; touch $ST/fin/$n
+        rm -f $LOGS/fin_make_$sid.log
+        row $sid $att accepted --fin-secs $secs; st "$sid a$att accepted (qa pass, batch finalize ${secs}s for ${#pass[@]} scenes)"; touch $ST/fin/$n
       else
         c=$(( $(cat $ST/finfail_$sid 2>/dev/null || echo 0) + 1 )); echo $c > $ST/finfail_$sid
         st "$sid a$att finalize missing:$miss (try $c)"
@@ -83,7 +93,7 @@ while :; do
   for d in $(ls $ST/dead 2>/dev/null); do   # scenes whose generation failed twice: a manifest row, nothing to finalize
     [ -e $ST/fin/dead_$d ] || { row ${d%.a*} ${d##*.a} gen_failed; touch $ST/fin/dead_$d; st "${d%.a*} generation failed twice (manifest row gen_failed)"; }
   done
-  mapfile -t PEND < <(pending | head -6)
+  mapfile -t PEND < <(pending | head -8)
   if [ ${#PEND[@]} -gt 0 ]; then handle_batch "${PEND[@]}"; continue; fi
   if R=$(stop_reason); then
     [ $STOPPED_AT -eq 0 ] && { STOPPED_AT=$(date +%s); st "stop condition: $R; draining"; }
