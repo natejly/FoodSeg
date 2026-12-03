@@ -19,7 +19,8 @@ COMPS = ("top", "side", "shell", "hidden", "hidden_model", "far")
 ARMS = [("B", "", "B"), ("P", "", "P"), ("PJ(a) 1.3 mm / 0.41 deg", "_ja", "PJ"), ("PJ(b) 1.9 mm / 0.64 deg", "_jb", "PJ"), ("PJ(c) 1.9 mm / 0.32 deg", "_jc", "PJ"),
         ("PJ(b) + margin pinned to P (post hoc)", "_jb_pinM", "PJ"), ("PJ(b) + margin and sigma pinned to P (post hoc)", "_jb_pinMS", "PJ"),
         ("PS(full) smooth 1.9 mm / 0.64 deg (post hoc)", "_psfull", "PS"), ("PS(part) smooth 1.06 mm / 0.43 deg (post hoc)", "_pspart", "PS"),
-        ("PSJ smooth 1.06 / 0.43 + jitter 1.54 mm / 0.47 deg (post hoc)", "_psj", "PSJ")]
+        ("PSJ smooth 1.06 / 0.43 + jitter 1.54 mm / 0.47 deg (post hoc)", "_psj", "PSJ"),
+        ("PA shipped residual aligned to GT (post hoc)", "_pa", "PA"), ("PA + margin pinned to P (post hoc)", "_pa_pinM", "PA"), ("PA + margin and sigma pinned to P (post hoc)", "_pa_pinMS", "PA")]
 CORE = {"B", "P", "PJ(a) 1.3 mm / 0.41 deg", "PJ(b) 1.9 mm / 0.64 deg", "PJ(c) 1.9 mm / 0.32 deg"}
 
 
@@ -101,7 +102,7 @@ def sensor_report(root: Path, sensor: str, boot: int) -> tuple[str, dict]:
         md.append(f"| {label} | {len(ks)} | {AG.fmt(js[label]['signed'])} | {AG.fmt(js[label]['ape'])} | " + " | ".join(f"{js[label]['comp'][c]:.1f}" for c in COMPS)
                   + f" | {js[label]['sigma_mm']:.2f} | {js[label]['margin_mm']:.2f} | {nc} / {len(ks) - nc} |")
     md.append("\npaired change vs P (same items; median of per-item differences, % of V_true, scene-clustered 95 % CI; gap closed = median(arm - P) / median(B - P) of the signed bias):\n")
-    md.append("| arm | signed | APE | " + " | ".join(COMPS) + " | gap of B - P closed |\n|---|---|---|" + "---|" * (len(COMPS) + 1))
+    md.append("| arm | signed | APE | " + " | ".join(COMPS) + " | gap of B - P closed | margin vs P, mm (scenes) |\n|---|---|---|" + "---|" * (len(COMPS) + 2))
     dB = vec("B", lambda x: x["total_ml"]) / gt * 100 - vec("P", lambda x: x["total_ml"]) / gt * 100
     js["paired"] = {}
     for label in data:
@@ -117,8 +118,12 @@ def sensor_report(root: Path, sensor: str, boot: int) -> tuple[str, dict]:
             d[c] = (vec(label, lambda x, c=c: x.get(c, 0.0) or 0.0)[ii] - vec("P", lambda x, c=c: x.get(c, 0.0) or 0.0)[ii]) / g * 100
         cis = {k: med_boot(v, s2, boot) for k, v in d.items()}
         gc = gap_closed(d["signed"], dB[ii], s2, boot) if label != "B" else (1.0, 1.0, 1.0)
+        ia, ip = data[label][1], data["P"][1]
+        scn = sorted({k[0] for k in ks if ia.get(k[0], {}).get("margin_mm") is not None and ip.get(k[0], {}).get("margin_mm") is not None})
+        dm = AG.boot_ci(np.array([ia[x]["margin_mm"] - ip[x]["margin_mm"] for x in scn]), scn, np.median, boot) if scn else (float("nan"),) * 3
+        cis["margin_mm"] = dm
         js["paired"][label] = {"ci": cis, "gap_closed": gc, "n": len(ks)}
-        md.append(f"| {label} | {AG.fmt(cis['signed'])} | {AG.fmt(cis['ape'])} | " + " | ".join(f"{cis[c][0]:+.1f} [{cis[c][1]:.1f}, {cis[c][2]:.1f}]" for c in COMPS) + f" | {gc[0]:.2f} [{gc[1]:.2f}, {gc[2]:.2f}] |")
+        md.append(f"| {label} | {AG.fmt(cis['signed'])} | {AG.fmt(cis['ape'])} | " + " | ".join(f"{cis[c][0]:+.1f} [{cis[c][1]:.1f}, {cis[c][2]:.1f}]" for c in COMPS) + f" | {gc[0]:.2f} [{gc[1]:.2f}, {gc[2]:.2f}] | {dm[0]:+.2f} [{dm[1]:.2f}, {dm[2]:.2f}] ({len(scn)}) |")
     return "\n".join(md) + "\n", js
 
 
