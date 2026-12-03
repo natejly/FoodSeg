@@ -1,0 +1,30 @@
+| variant | scenes | median seconds | median peak RSS MB | exported pose RMSE mm | refined pose RMSE mm | no-pose odometry RMSE mm | no-pose frames flagged bad % |
+|---|---|---|---|---|---|---|---|
+| lidar_n12_orig | 11 | 27 | 1076 | 18.0 | 1.4 | nan | nan |
+| lidar_n24_orig | 11 | 91 | 1247 | 18.6 | 1.5 | nan | nan |
+| lidar_n48_orig | 11 | 90 | 1310 | 18.3 | 4.7 | nan | nan |
+| lidar_n96_orig | 11 | 155 | 1424 | 18.3 | 3.4 | nan | nan |
+| lidar_n12_resc | 11 | 26 | 1064 | 8.7 | 1.4 | nan | nan |
+| lidar_n24_resc | 11 | 88 | 1250 | 8.4 | 1.4 | nan | nan |
+| lidar_n48_resc | 11 | 94 | 1280 | 8.4 | 2.7 | nan | nan |
+| lidar_n96_resc | 11 | 142 | 1410 | 8.5 | 2.0 | nan | nan |
+| lidclean_n12_resc | 11 | 14 | 1084 | 8.7 | 0.4 | nan | nan |
+| lidclean_n24_resc | 11 | 45 | 1256 | 8.4 | 0.4 | nan | nan |
+| lidclean_n48_resc | 11 | 45 | 1284 | 8.4 | 2.2 | nan | nan |
+| lidclean_n96_resc | 11 | 148 | 1425 | 8.5 | 1.5 | nan | nan |
+| tdclean_n12_resc | 11 | 78 | 1229 | 8.7 | 0.3 | nan | nan |
+| tdclean_n24_resc | 11 | 341 | 1595 | 8.4 | 0.3 | nan | nan |
+| tdclean_n48_resc | 11 | 376 | 1609 | 8.4 | 2.2 | nan | nan |
+| tdclean_n96_resc | 11 | 1035 | 1915 | 8.5 | 1.5 | nan | nan |
+| tdm_n12_orig | 11 | 137 | 1231 | 18.0 | 1.6 | nan | nan |
+| tdm_n24_orig | 11 | 526 | 1631 | 18.6 | 13.2 | nan | nan |
+| tdm_n48_orig | 11 | 572 | 1658 | 18.3 | 13.2 | nan | nan |
+| tdm_n96_orig | 11 | 899 | 1787 | 18.3 | 13.1 | nan | nan |
+| tdm_n12_resc | 11 | 126 | 1203 | 8.7 | 0.8 | nan | nan |
+| tdm_n24_resc | 11 | 508 | 1512 | 8.4 | 0.8 | nan | nan |
+| tdm_n48_resc | 11 | 533 | 1640 | 8.4 | 2.3 | nan | nan |
+| tdm_n96_resc | 11 | 875 | 1753 | 8.5 | 1.7 | nan | nan |
+| tdmnp_n12 | 11 | 79 | 1288 | nan | nan | 121.6 | 92 |
+| tdmnp_n24 | 11 | 287 | 1576 | nan | nan | 111.4 | 96 |
+| tdmnp_n48 | 11 | 273 | 1577 | nan | nan | 51.5 | 40 |
+| tdmnp_n96 | 11 | 969 | 1745 | nan | nan | 41.5 | 14 |
