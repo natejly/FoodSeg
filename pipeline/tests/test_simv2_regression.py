@@ -27,20 +27,36 @@ def _h(a):
     return hashlib.sha256(np.ascontiguousarray(np.asarray(a, float)).tobytes()).hexdigest()[:16]
 
 
-# golden hashes of the v1 camera, recorded with the pre-v2 code (git 738607df)
-GOLD = {(1, None): ("9e77db4401a0beae", "d48d35fe19a37fd9", "d51792a7184fd5d9", 0.1598007492926613),
-        (1, 0.12): ("8b5193f624285b1a", "c48733b6277400a7", "2455bd6930cdcbea", 0.6667037720610733),
-        (2, 0.12): ("fe53e62c4f3de990", "9da344bfa9943810", "a64a19cb567666f3", 0.5143636287486424),
-        (3, None): ("e1ec24c9fb0b3259", "66483938f2cc27cd", "b094990a7c39322d", 0.9292816444042077)}
+CAM_CHILD = r"""
+import sys, hashlib
+import numpy as np
+sys.path.insert(0, sys.argv[1])
+from synth import spec as S
+def h(a): return hashlib.sha256(np.ascontiguousarray(np.asarray(a, float)).tobytes()).hexdigest()[:16]
+for seed in (1, 2, 3):
+    for dr in (None, 0.12):
+        rng = np.random.default_rng([seed, 5])
+        p, t = S.orbit_poses(rng, 24, np.array([0, 0, 0.02]), dr)
+        K, w, hh = S.intrinsics(rng, 1.0)
+        print(seed, dr, h(p), h(t), h(K), repr(float(rng.random())))
+"""
 
 
-@pytest.mark.parametrize("key", list(GOLD))
-def test_default_camera_bit_identical(key):
-    seed, dr = key
-    rng = np.random.default_rng([seed, 5])
-    p, t = S.orbit_poses(rng, 24, np.array([0, 0, 0.02]), dr)
-    K, _, _ = S.intrinsics(rng, 1.0)
-    assert (_h(p), _h(t), _h(K), float(rng.random())) == GOLD[key]
+@pytest.fixture(scope="module")
+def ref_root(tmp_path_factory):
+    d = tmp_path_factory.mktemp("refsrc")
+    git = subprocess.run(["git", "rev-parse", "--verify", REF_COMMIT + "^{commit}"], capture_output=True, text=True, cwd=str(PIPELINE))
+    if git.returncode != 0:
+        pytest.skip(f"reference commit {REF_COMMIT} not available")
+    tar = subprocess.run(f"git archive {REF_COMMIT} pipeline/synth pipeline/foodscan | tar -x -C {d}", shell=True, cwd=str(PIPELINE.parent))
+    assert tar.returncode == 0
+    return d / "pipeline"
+
+
+def test_default_camera_bit_identical(ref_root):
+    """orbit poses, timestamps, intrinsics and the stream state after them: same output as the pre-v2 code, no flag active"""
+    out = [subprocess.run([sys.executable, "-c", CAM_CHILD, str(r)], capture_output=True, text=True, timeout=300).stdout for r in (ref_root, PIPELINE)]
+    assert out[0].count("\n") == 6 and out[0] == out[1]
 
 
 def test_v2_camera_is_draw_neutral_and_realistic():
@@ -193,14 +209,9 @@ def _run_child(root, out, recipe=None):
 
 
 @pytest.fixture(scope="module")
-def ref_tree(tmp_path_factory):
-    d = tmp_path_factory.mktemp("ref")
-    git = subprocess.run(["git", "rev-parse", "--verify", REF_COMMIT + "^{commit}"], capture_output=True, text=True, cwd=str(PIPELINE))
-    if git.returncode != 0:
-        pytest.skip(f"reference commit {REF_COMMIT} not available")
-    tar = subprocess.run(f"git archive {REF_COMMIT} pipeline/synth pipeline/foodscan | tar -x -C {d}", shell=True, cwd=str(PIPELINE.parent))
-    assert tar.returncode == 0
-    return _run_child(d / "pipeline", d / "out")
+def ref_tree(ref_root, tmp_path_factory):
+    d = tmp_path_factory.mktemp("refout")
+    return _run_child(ref_root, d / "out")
 
 
 def test_finalize_off_is_bit_identical_to_pre_v2_code(ref_tree, tmp_path):
