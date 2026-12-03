@@ -315,6 +315,10 @@ def test_run_from_settled_flow(tmp_path, monkeypatch):
     monkeypatch.setattr(fin, "finalize", fake_finalize)
     args = argparse.Namespace(from_settled=str(root), lowring="T1", blender="/b", spp=128, amodal=False, amodal_every=3, preset="hard", render_timeout=60.0, seed=9, views=24,
                               res_scale=0.25, noise_profile="iphone_v2", keep_hr=False)
+    args.settle_only = True
+    assert LB.run_from_settled(2, sid, args, replay, Path("/bin/blenderproc"), sdir, rdir, odir, [], time.time()) == {} and "cmd" not in seen      # dry run: composed spec only
+    assert json.loads((sdir / "spec.json").read_text())["lowring"]["arm"] == "T1"
+    args.settle_only = False
     gt = LB.run_from_settled(2, sid, args, replay, Path("/bin/blenderproc"), sdir, rdir, odir, [], time.time())
     assert gt["scene_id"] == sid and seen["seed"] == 9
     assert "--amodal" not in seen["cmd"] and seen["cmd"][seen["cmd"].index("--spp") + 1] == "128"

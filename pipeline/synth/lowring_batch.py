@@ -103,6 +103,8 @@ def run_from_settled(i, sid, args, replay, bproc, sdir, rdir, odir, out_log, t0)
     chk = check_same_scene(replay, settled, sdir, root / "specs" / sid)
     spec, cam_rec = compose(settled, replay)
     (sdir / "spec.json").write_text(json.dumps(spec, indent=1, default=lambda o: o.tolist()))
+    if getattr(args, "settle_only", False):          # dry run (--settle-only): the composed spec (arm camera + checks), nothing rendered
+        return {}
     shutil.rmtree(rdir, ignore_errors=True)
     shutil.rmtree(odir.with_name(odir.name + ".tmp"), ignore_errors=True)
     cmd = [str(bproc), "run", "--custom-blender-path", args.blender, str(Path(__file__).with_name("render.py")),
