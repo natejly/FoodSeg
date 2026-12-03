@@ -92,7 +92,7 @@ def solve_scene(Z: dict, kw: dict):
     w = H.edge_weights(pts, Z["normals"][cidx], Z["rgb"][cidx], ii, jj)
     ei, ej, pw = H.patch_graph(sp, ii, jj, w)
     U, size = H.patch_log_unary(p[cidx], sp)
-    plab, sinfo = H.solve_names(U, size, ei, ej, pw, kw["lam"], kw["min_share"], n_names=K)
+    plab, sinfo = H.solve_names(U, size, ei, ej, pw, kw["lam"], kw["min_share"], n_names=K, counts=counts)
     info.update(n_patch=int(sp.max()) + 1, solve=sinfo, area={n: int((plab[sp] == k).sum()) for k, n in enumerate(names)})
     name_lab = plab[sp]
     if kw["count"]:

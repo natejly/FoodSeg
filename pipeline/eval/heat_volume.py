@@ -16,7 +16,7 @@ import numpy as np
 
 from eval import heat_core as H
 
-DEFAULT = dict(beta=1.0, eps=0.02, c_t=0.3, rescale=False, use_generic=True, use_bg=True, method="col", smooth=None, fg="t0.5")
+DEFAULT = dict(beta=1.0, eps=0.02, c_t=0.3, rescale=False, use_generic=True, use_bg=True, method="col", smooth=None, fg="t0.5", resid=False, tau_det=0.3)
 
 
 def load_scene(heat_dir, scene: str) -> tuple[dict, dict]:
@@ -35,7 +35,7 @@ def posterior_cfg(Z: dict, cfg: dict, fg_roi: np.ndarray | None = None) -> np.nd
         sel = fg_roi if fg_roi is not None and fg_roi.any() else np.ones(len(ev), bool)
         pi = {p: i for i, p in enumerate(prompts)}
         resc = np.array([np.percentile(ev[sel, pi[n]], 95) if n in pi else 1.0 for n in names])
-    r = H.class_scores(ev, prompts, names, cfg["c_t"], cfg["use_generic"], cfg["use_bg"], resc)
+    r = H.class_scores(ev, prompts, names, cfg["c_t"], cfg["use_generic"], cfg["use_bg"], resc, cfg.get("resid", False), cfg.get("tau_det", 0.3))
     return H.posterior(r, cfg["beta"], cfg["eps"])[0]
 
 

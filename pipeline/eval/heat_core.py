@@ -47,7 +47,7 @@ class EvidenceAcc:
 
 # ----------------------------------------------------------------------------- classes and posterior
 def class_scores(ev: np.ndarray, prompts: list[str], names: list[str], c_t: float = 0.3, use_generic: bool = True, use_bg: bool = True,
-                 rescale: np.ndarray | None = None) -> np.ndarray:
+                 rescale: np.ndarray | None = None, resid: bool = False, tau_det: float = 0.3) -> np.ndarray:
     """(P, K + 1) raw class evidence r: one column per name (a_k, 0 when the name has no prompt in the dump), last column = background
     b = max(a_plate, a_bowl, clutter prompts, c_t (1 - a_food)).  `rescale` (K,) divides a_k (per-name rescale)."""
     pi = {p: i for i, p in enumerate(prompts)}
@@ -59,6 +59,15 @@ def class_scores(ev: np.ndarray, prompts: list[str], names: list[str], c_t: floa
     if rescale is not None:
         r[:, :-1] = np.minimum(r[:, :-1] / np.maximum(rescale, 1e-6)[None, :], 1.0)
     gen = ev[:, pi[GENERIC]] if (GENERIC in pi) else np.zeros(P, np.float32)
+    if resid and len(names) >= 1 and GENERIC in pi:     # POST-HOC variant: explain-away.  A name whose prompt never fires strongly on the food (95th percentile of a_k over the
+        foodpts = gen > 0.5                              # generic-food points < tau_det) is "undetected"; the food that no detected name explains is what the undetected names
+        if foodpts.sum() >= 50:                          # are (the oracle says they are on the plate), so they take the residual generic evidence.
+            det = np.array([np.percentile(r[foodpts, k], 95) >= tau_det for k in range(len(names))])
+            if (~det).any():
+                explained = r[:, :-1][:, det].max(1) if det.any() else np.zeros(P, np.float32)
+                res = np.clip(gen - explained, 0.0, 1.0)
+                for k in np.nonzero(~det)[0]:
+                    r[:, k] = np.maximum(r[:, k], res)
     b = np.zeros(P, np.float32)
     for q in DISH_PROMPTS + CLUTTER_PROMPTS:
         if q in pi:
@@ -277,30 +286,60 @@ def patch_log_unary(p: np.ndarray, sp: np.ndarray, weights: np.ndarray | None = 
     return U / np.maximum(size, 1e-9)[:, None], size
 
 
-def solve_names(U: np.ndarray, size: np.ndarray, ei, ej, wpair, lam: float, min_share: float = 0.15, rounds: int = 10, n_names: int | None = None):
+def repair_min_share(lab: np.ndarray, base: np.ndarray, size: np.ndarray, ei, ej, K: int, need, max_moves: int = 100000) -> tuple[np.ndarray, list]:
+    """Oracle constraint 'every listed name exists': a name whose labelled area is below `need` takes patches from the other names, one connected region:
+    the seed is the patch where the name loses least (regret = unary(name) - unary(current), area-weighted), then the region grows over adjacent patches by
+    smallest regret until the area reaches `need`; a donor name is never pushed below `need` itself.  Deterministic (no bisection / see-saw)."""
+    lab = lab.copy()
+    L = base.shape[1]
+    n = len(lab)
+    adj = [[] for _ in range(n)]
+    for a, b in zip(ei, ej):
+        adj[a].append(b)
+        adj[b].append(a)
+    log = []
+    need = np.broadcast_to(np.asarray(need, np.float64), (K,)).copy()
+    for _ in range(K):
+        area = np.bincount(lab, size, L)
+        short = [k for k in range(K) if area[k] < need[k]]
+        if not short:
+            break
+        k = min(short, key=lambda t: area[t] / max(need[t], 1e-9))
+        regret = base[:, k] - base[np.arange(n), lab]
+        picked: list[int] = []
+        while area[k] < need[k] and len(picked) < max_moves:
+            donors = np.array([(lab[t] < K) and (lab[t] != k) and (area[lab[t]] - size[t] >= need[lab[t]]) for t in range(n)])
+            if not donors.any():
+                break
+            front = set()
+            for t in picked:
+                front.update(adj[t])
+            fr = np.array(sorted(x for x in front if donors[x]), int)
+            pool = fr if len(fr) else np.nonzero(donors)[0]
+            t = int(pool[np.argmin(regret[pool])])
+            area[lab[t]] -= size[t]
+            area[k] += size[t]
+            lab[t] = k
+            picked.append(t)
+        log.append({"name": int(k), "moved_patches": len(picked), "area_after": float(area[k])})
+    return lab, log
+
+
+def solve_names(U: np.ndarray, size: np.ndarray, ei, ej, wpair, lam: float, min_share: float = 0.15, n_names: int | None = None, counts=None, **_):
     """Patch labelling with the oracle min-volume constraint.  Labels 0..n_names-1 are names, n_names = background.  Unary = size-weighted mean -log p,
-    pairwise lam x wpair (both normalised by the mean patch size so lam is scale free).  A name that ends with less than min_share of its fair share
-    of the food area (non-background labelled area / n_names) has its unary reduced step by step (bonus) and the problem re-solved."""
+    pairwise lam x wpair (normalised by its mean so lam is scale free), alpha-expansion; then names with less than min_share of their fair share of the food
+    area (name-labelled area x count_k / sum counts) are topped up by `repair_min_share`."""
     L = U.shape[1]
     K = L - 1 if n_names is None else n_names
     sz = size / max(size.mean(), 1e-9)
     base = U * sz[:, None]
     pw = lam * np.asarray(wpair) / max(np.mean(wpair), 1e-9) if len(wpair) else np.asarray(wpair)
-    bonus = np.zeros(L)
-    lab = alpha_expansion(base - bonus[None, :], ei, ej, pw)
-    info = {"rounds": 0}
-    for r in range(rounds):
-        area = np.bincount(lab, size, L)
-        food = area[:K].sum()
-        need = min_share * food / max(K, 1)
-        short = [k for k in range(K) if area[k] < need]
-        if not short or food <= 0:
-            break
-        for k in short:
-            bonus[k] += 0.5 * (1 + r)
-        lab = alpha_expansion(base - bonus[None, :], ei, ej, pw, init=lab)
-        info["rounds"] = r + 1
-    info["bonus"] = bonus.tolist()
+    lab = alpha_expansion(base, ei, ej, pw)
+    food = np.bincount(lab, size, L)[:K].sum()
+    info = {"area_before": np.bincount(lab, size, L)[:K].tolist()}
+    if min_share > 0 and food > 0:
+        c = np.ones(K) if counts is None else np.asarray(counts, np.float64)[:K]
+        lab, info["repair"] = repair_min_share(lab, base, size, ei, ej, K, min_share * food * c / c.sum())
     return lab, info
 
 

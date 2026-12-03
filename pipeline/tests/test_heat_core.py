@@ -132,7 +132,7 @@ def test_solve_names_enforces_min_share():
     U = -np.log(p)
     ei, ej = np.arange(n - 1), np.arange(1, n)
     lab, info = H.solve_names(U, np.ones(n), ei, ej, np.ones(n - 1), lam=1.0, min_share=0.5)
-    assert (lab == 1).sum() >= 2 and (lab == 0).sum() >= 2
+    assert (lab == 1).sum() >= 2 and (lab == 0).sum() >= 2 and (lab == 1).sum() < n
     lab0, _ = H.solve_names(U, np.ones(n), ei, ej, np.ones(n - 1), lam=1.0, min_share=0.0)
     assert (lab0 == 1).sum() == 0
     c = H.components_on_graph(np.array([1, 1, 0, 1], bool), np.array([0, 1, 2]), np.array([1, 2, 3]))

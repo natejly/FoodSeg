@@ -161,7 +161,7 @@ def cmd_h2(a) -> None:
         return S.name_units(S.from_alloc(allocs_for(field, scenes, cfg, cache, Zs), gi_scene), scenes, gm)
     steps = []
     base = dict(HV.DEFAULT)
-    grids = [("beta", [{"beta": b} for b in (0.5, 1.0, 2.0, 3.0, 5.0)]), ("fg", [{"fg": f} for f in ("h0", "t0.3", "t0.5", "t0.7")]),
+    grids = [("rescale", [{"rescale": r} for r in (False, True)]), ("beta", [{"beta": b} for b in (0.5, 1.0, 2.0, 3.0, 5.0)]), ("fg", [{"fg": f} for f in ("h0", "t0.3", "t0.5", "t0.7")]),
              ("smooth", [{"smooth": s} for s in (None, {"iters": 5}, {"iters": 15}, {"iters": 40})]), ("method", [{"method": m} for m in ("col", "vox")])]
     chosen = dict(base)
     tune_rows = []
