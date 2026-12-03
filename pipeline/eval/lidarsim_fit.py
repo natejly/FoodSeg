@@ -52,7 +52,10 @@ def run(name, ov, root, work, fps, boot=20):
     env_py = [sys.executable, "-I"]
     sets = []
     for k, v in ov.items():
-        sets += ["--set", f"{k}={json.dumps(v)}"]
+        if k == "_preset":
+            sets += ["--preset", v]
+        else:
+            sets += ["--set", f"{k}={json.dumps(v)}"]
     subprocess.run(env_py + ["-c", f"import sys;sys.path.insert(0,{str(HERE.parent)!r});from eval.lidarsim_sim_on_arkit import main;main(sys.argv[1:])",
                              str(root), str(w / "sim"), "lidar_v3", "--frames-per-scene", str(fps)] + sets, check=True, capture_output=True, env={"OMP_NUM_THREADS": "1", "PATH": "/usr/bin"})
     subprocess.run(env_py + [str(HERE / "lidarsim_arkit_stats.py"), "--root", str(w / "sim"), "--out", str(w / "out"), "--boot", str(boot)],

@@ -89,7 +89,7 @@ def cmd_sim(a):
 
 
 def cmd_report(a):
-    real = _mean_group(sorted(glob.glob(os.path.join(a.real_dir, "real_ipad__*.json"))))
+    real = _mean_group(sorted(glob.glob(os.path.join(a.real_dir, "real__*.json"))))
     lf = Path(a.root) / "lf"
     names = a.names.split(",") if a.names else sorted({Path(f).name.split("__")[0] for f in lf.glob("*__*.json")})
     sims = {n: _mean_group(sorted(glob.glob(str(lf / f"{n}__*.json")))) for n in names}
