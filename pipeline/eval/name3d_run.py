@@ -1,7 +1,7 @@
 """Runs the name3d arms (docs/NAME_3D.md) against an OpenAI-compatible vLLM server (cluster: scripts/bouchet/name3d_gpu.sbatch).
 
     python -m eval.name3d_run --b0 BUNDLE_B0 --n3d BUNDLE_N3D --out OUT --model TAG --split dev --srcs gt,sam
-        [--viewsets c4,n1,n3,n5] [--texts T0,T1] [--retrieval retrieval_<emb>.json --c2] [--scene-arms] [--latency N] [--extra-body JSON] [--limit N]
+        [--viewsets c4,n1,n3,n5] [--texts T0,T1] [--retrieval retrieval_<emb>.json --c2 --q-set n5q0.5 --truth truth.json] [--scene-arms] [--latency N] [--extra-body JSON] [--limit N]
 
 BUNDLE_B0  = the crop-naming bundle (crops/<src>/<scene>/<key>_<r>_dim.jpg of the 4 study views, meta.json, overview_*_marked.jpg, vocab.json, scenes_<split>.txt)
 BUNDLE_N3D = eval.name3d_prep output (<src>/<scene>/<key>_<r>_dim.jpg of the 5 3D-chosen views in selection order, meta.json with geometry and view scores)
@@ -167,28 +167,51 @@ def run_recipes(C: Caller2, inst: dict, vocab: dict, emb, vemb, viewsets: list[s
     return names, cands, L30
 
 
-def run_c2(C: Caller2, inst: dict, retr: dict, src: str, emb_tag: str):
-    """C2: closed joint call over the retrieved top-K labels (retrieval.json: {src: {scene: {key: {'k3': {'V1': [...]}, ...}}}})."""
+def run_c2(C: Caller2, inst: dict, retr: dict, src: str, L30: dict, q_set: str | None, truth: dict | None, seed: int = 0):
+    """Re-rank arms: one closed joint call over a shortlist, k = 5 views of the 3D selection.
+    C2.R = top-K of the pooled image-text retrieval (n5, V1); C2.Q = the same with the size phrase on the query side (set q_set); C2.U = the frozen shortlist (c4.T0 L30 of
+    this model) interleaved with R (eval.name3d_arms.interleave), K = 10 / 30; T0 / T1 = without / with the size text.
+    F3 (diagnostic, not deployable): the true name inserted at a seeded random position of R's top-29 (views c4 or n5, T0 / T1)."""
+    import random
     names: dict[str, dict] = {}
+    cands: dict[str, dict] = {}
     tasks, idx = [], []
     for sk, rec in inst.items():
         r = retr.get(src, {}).get(sk[0], {}).get(sk[1])
-        if not r:
+        v = viewset(rec, "n5")
+        if not r or v is None:
             continue
-        for k in (3, 5):
-            v = viewset(rec, f"n{k}")
-            lst = r.get(f"n{k}", {}).get("V1")
-            if v is None or not lst:
-                continue
-            for K in (10, 30):
+        R = (r.get("n5") or {}).get("V1") or []
+        Qs = (r.get(q_set) or {}).get("V1") or [] if q_set else []
+        frozen = L30.get(("T0", "c4", sk)) or []
+        for K in (10, 30):
+            lists = {"R": R[:K], "Q": Qs[:K], "U": N.interleave(frozen, R, K)}
+            for srcname, cl in lists.items():
+                if not cl:
+                    continue
                 for T in ("T0", "T1"):
                     text = N.size_text(rec["geom"]) if T == "T1" else ""
-                    cl = lst[:K]
                     tasks.append(N.closed_task(v[0], cl, text))
-                    idx.append((sk, f"C2.k{k}.K{K}.{T}", cl))
+                    idx.append((sk, f"C2.{srcname}.k5.K{K}.{T}", cl))
+        if truth and R:
+            tn = truth.get(src, {}).get(sk[0], {}).get(sk[1])
+            if tn:
+                rest = [x for x in R if A._n(x) != A._n(tn)][:29]
+                pos = random.Random(f"{seed}|{sk[0]}|{sk[1]}").randint(0, len(rest))
+                cl = rest[:pos] + [A.clean_name(tn)] + rest[pos:]
+                for vs in ("c4", "n5"):
+                    vv = viewset(rec, vs)
+                    if vv is None:
+                        continue
+                    for T in ("T0", "T1"):
+                        text = N.size_text(rec["geom"]) if T == "T1" else ""
+                        tasks.append(N.closed_task(vv[0], cl, text))
+                        idx.append((sk, f"F3.{vs}.{T}", cl))
     for (sk, arm, cl), rec in zip(idx, C.batch(f"{src}/c2", tasks)):
         names.setdefault(arm, {}).setdefault(sk[0], {})[sk[1]] = snap(get_name(rec), cl)
-    return names
+        if arm.endswith(".T0"):
+            cands.setdefault(arm + ".list", {}).setdefault(sk[0], {})[sk[1]] = cl
+    return names, cands
 
 
 def run_scene_arms(C: Caller2, b0: Path, inst: dict, L30: dict, src: str, scenes: list[str]):
@@ -256,6 +279,8 @@ def main(argv=None) -> None:
     ap.add_argument("--texts", default="T0,T1")
     ap.add_argument("--retrieval", type=Path, default=None)
     ap.add_argument("--c2", action="store_true")
+    ap.add_argument("--q-set", default=None, help="retrieval set name of the size-text query variant (e.g. n5q0.5), chosen on DEV before this run")
+    ap.add_argument("--truth", type=Path, default=None, help="truth.json {src: {scene: {key: true name}}} for the F3 diagnostic arms")
     ap.add_argument("--scene-arms", action="store_true")
     ap.add_argument("--no-recipes", action="store_true")
     ap.add_argument("--latency", type=int, default=0)
@@ -274,6 +299,7 @@ def main(argv=None) -> None:
         vemb = emb.enc(vocab["table"])
     C = Caller2(a.model, False, od / "calls.jsonl", workers=a.workers, extra_body=extra)
     retr = json.loads(a.retrieval.read_text()) if a.retrieval else {}
+    truth = json.loads(a.truth.read_text()) if a.truth else None
     allnames, allc = {}, {}
     t0 = time.time()
     for src in a.srcs.split(","):
@@ -283,7 +309,11 @@ def main(argv=None) -> None:
         if not a.no_recipes:
             names, cands, L30 = run_recipes(C, inst, vocab, emb, vemb, a.viewsets.split(","), a.texts.split(","), src)
         if a.c2 and retr:
-            names.update(run_c2(C, inst, retr, src, a.retrieval.stem))
+            if not L30:
+                _, _, L30 = run_recipes(C, inst, vocab, emb, vemb, ["c4"], ["T0"], src)
+            n2, c2 = run_c2(C, inst, retr, src, L30, a.q_set, truth)
+            names.update(n2)
+            cands.update(c2)
         if a.scene_arms:
             if not L30:
                 _, _, L30 = run_recipes(C, inst, vocab, emb, vemb, ["c4"], ["T0"], src)

@@ -104,5 +104,33 @@ def arm_label(vs: str, t: str, ans: str) -> str:
 # pre-declared arm families (docs/NAME_3D.md section 5); all compared with B0 of the same model and condition
 FAMILY_A = ["n1.T0.Cj", "n3.T0.Cj", "n5.T0.Cj", "n3.T0.Cmaj", "n3.T0.Carea", "n5.T0.Cmaj", "n5.T0.Carea"]
 FAMILY_B = ["c4.T1.Cj"]
-FAMILY_C = [f"C2.k{k}.K{K}.{t}" for k in (3, 5) for K in (10, 30) for t in ("T0", "T1")]
+FAMILY_C = [f"C2.{src}.k5.K{K}.{t}" for src in ("R", "Q", "U") for K in (10, 30) for t in ("T0", "T1")]
+FAMILY_F3 = [f"F3.{vs}.{t}" for vs in ("c4", "n5") for t in ("T0", "T1")]            # diagnostic: the truth is put on the list (not deployable, not in the Holm set)
+Q_LAMBDAS = (0.25, 0.5, 1.0)
 FAMILY_D = ["S0.open", "S1.open", "S0.closed", "S1.closed", "D.uni3d"]
+
+
+def volume_ml(g: dict) -> float:
+    return g["prism_ml"] * VOL_C.get(g["shape"], VOL_C["pile"])
+
+
+def size_phrase(g: dict | None) -> str | None:
+    """Short text of the measured size / shape for the TEXT side of the retrieval query (arm C, query variant Q); tiers by volume: < 25 mL small, < 60 medium,
+    < 120 large, else very large (cut points fixed here, at the DEV GT volume quartiles 28 / 58 mL rounded)."""
+    if not g:
+        return None
+    v = volume_ml(g)
+    tier = "small" if v < 25 else "medium" if v < 60 else "large" if v < 120 else "very large"
+    return {"flat": f"a {tier}, flat, slice-like piece of food", "round": f"a {tier}, round piece of food",
+            "elongated": f"a {tier}, elongated piece of food", "pile": f"a pile of {tier} pieces of food"}.get(g["shape"], f"a {tier} piece of food")
+
+
+def interleave(a: list[str], b: list[str], K: int) -> list[str]:
+    """Alternate the two ranked lists (a first), skip names already taken (normalised), stop at K."""
+    out, seen = [], set()
+    for x, y in zip(a + [None] * max(0, len(b) - len(a)), b + [None] * max(0, len(a) - len(b))):
+        for z in (x, y):
+            if z and A._n(z) not in seen and len(out) < K:
+                seen.add(A._n(z))
+                out.append(z)
+    return out

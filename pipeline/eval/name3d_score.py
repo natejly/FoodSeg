@@ -94,6 +94,7 @@ def main(argv=None) -> None:
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--names", nargs="*", default=[], help="tag=path/names.json (one per model)")
     ap.add_argument("--retrieval", nargs="*", default=[], help="name=path/retrieval_*.json")
+    ap.add_argument("--cands", nargs="*", default=[], help="tag=path/cands.json of a run: recall@5/10/30 of every shortlist (L30 lists of the recipes, C2 / F3 lists)")
     ap.add_argument("--only", default=None, help="comma list of substrings: score only arms whose label contains one")
     ap.add_argument("--boot", type=int, default=2000)
     ap.add_argument("--ref", default=None, help="model tag of the cross-model reference (default: first --names)")
@@ -122,6 +123,14 @@ def main(argv=None) -> None:
                     for K in (1, 5, 10):
                         lab = f"R.{name}.{st}.{vname}.top{K}" if K == 1 else f"R.{name}.{st}.{vname}.hit{K}"
                         reg.setdefault(src, {}).setdefault("retrieval", {})[lab] = retrieval_records(lists, rows, src, scenes, K)
+    for spec in a.cands:                              # shortlist recall of the lists a run built (recipes: <vs>.<T>.L30; C2 / F3 lists)
+        tag, path = spec.split("=", 1)
+        data = json.loads(Path(path).read_text())
+        for src in srcs:
+            for arm, lists in data.get(src, {}).items():
+                lab = arm.replace(".L30", "")
+                for K in (5, 10, 30):
+                    reg.setdefault(src, {}).setdefault("lists:" + tag, {})[f"L.{lab}.hit{K}"] = retrieval_records(lists, rows, src, scenes, K)
     out = {"split": a.split, "n_scenes": len(scenes), "arms": {}, "records": {}}
     boots: dict[str, Boot] = {}
     models = sorted({m for s in reg.values() for m in s})
@@ -155,7 +164,7 @@ def main(argv=None) -> None:
                 out["arms"].setdefault(src, {}).setdefault(model, {})[arm] = res
                 out["records"].setdefault(src, {}).setdefault(model, {})[arm] = [[r["scene"], r["gid"], r["true"], r["pred"], int(r["exact"]), int(r["row"]), int(r["price"])] for r in recs]
     # ---- families + Holm (GT condition, reference model)
-    fam = {"A": N.FAMILY_A, "B": N.FAMILY_B, "C": N.FAMILY_C, "D": N.FAMILY_D}
+    fam = {"A": N.FAMILY_A, "B": N.FAMILY_B, "C": N.FAMILY_C, "D": N.FAMILY_D}      # F3 arms are diagnostic and not tested
     if ref and "gt" in out["arms"] and ref in out["arms"]["gt"]:
         A_ = out["arms"]["gt"][ref]
         fp = {}

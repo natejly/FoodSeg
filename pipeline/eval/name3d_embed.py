@@ -115,29 +115,40 @@ class OpenClipModel:
 
 
 def instance_sets(b0: Path, n3d: Path, src: str, scenes: list[str]):
-    """{(scene, key): {'c4': [paths], 'n5': [paths]}} (the study's instances)."""
+    """{(scene, key): {'c4': [paths], 'n5': [paths], 'geom': dict | None}} (the study's instances)."""
     from eval.name3d_run import load_instances
     inst = load_instances(b0, n3d, src, scenes)
-    return {sk: {"c4": r["c4"][0], "n5": r["n5"][0] if r["n5"] else []} for sk, r in inst.items()}
+    return {sk: {"c4": r["c4"][0], "n5": r["n5"][0] if r["n5"] else [], "geom": r["geom"]} for sk, r in inst.items()}
 
 
 def retrieve(model, inst: dict, v1: list[str], v2: list[str]):
     t1 = model.texts([TEMPLATE.format(x) for x in v1])
     t2 = model.texts([TEMPLATE.format(x) for x in v2])
-    paths = sorted({p for r in inst.values() for vs in r.values() for p in vs}, key=str)
+    paths = sorted({p for r in inst.values() for vs in (r["c4"], r["n5"]) for p in vs}, key=str)
     E = dict(zip(paths, model.images(paths)))
+    from eval import name3d_arms as N
+    phr = {sk: N.size_phrase(r["geom"]) for sk, r in inst.items()}
+    uniq = sorted({v for v in phr.values() if v})
+    PE = dict(zip(uniq, model.texts(uniq))) if uniq else {}
     out: dict = {}
     for (s, k), r in inst.items():
         sets = {"c4": r["c4"], "n1": r["n5"][:1], "n3": r["n5"][:3], "n5": r["n5"][:5]}
         d = {}
+
+        def rank(e, name):
+            s1, s2 = t1 @ e, t2 @ e
+            d[name] = {"V1": [v1[i] for i in np.argsort(-s1)[:30]], "V2": [v2[i] for i in np.argsort(-s2)[:10]], "V1_scores": [float(s1[i]) for i in np.argsort(-s1)[:10]]}
+
         for name, ps in sets.items():
             if not ps:
                 continue
             e = np.mean([E[p] for p in ps], 0)
             e /= np.linalg.norm(e) + 1e-12
-            s1, s2 = t1 @ e, t2 @ e
-            d[name] = {"V1": [v1[i] for i in np.argsort(-s1)[:30]], "V2": [v2[i] for i in np.argsort(-s2)[:10]],
-                       "V1_scores": [float(s1[i]) for i in np.argsort(-s1)[:10]]}
+            rank(e, name)
+            if name == "n5" and phr[(s, k)]:                       # size / shape text on the query side: q = norm(e_img + lambda * e_text(size phrase))
+                for lam in N.Q_LAMBDAS:
+                    q = e + lam * PE[phr[(s, k)]]
+                    rank(q / (np.linalg.norm(q) + 1e-12), f"n5q{lam}")
         out.setdefault(s, {})[k] = d
     return out
 

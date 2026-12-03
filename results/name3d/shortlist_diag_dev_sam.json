@@ -1,0 +1,562 @@
+{
+ "n_items": 122,
+ "recall": {
+  "exact@5": 0.4344262295081967,
+  "exact@10": 0.5245901639344263,
+  "exact@30": 0.5409836065573771,
+  "price@5": 0.6229508196721312,
+  "price@10": 0.6229508196721312,
+  "price@30": 0.7049180327868853
+ },
+ "n_exact_miss": 56,
+ "n_exact_miss_truth_in_table": 55,
+ "causes": {
+  "guess wrong, none on list": 36,
+  "guess price-equivalent": 8,
+  "guess wrong, equivalent on list": 12
+ },
+ "per_truth": {
+  "apple": {
+   "n": 1,
+   "exact_recall@30": 1.0,
+   "price_recall@30": 1.0,
+   "top_guesses": []
+  },
+  "avocado": {
+   "n": 3,
+   "exact_recall@30": 1.0,
+   "price_recall@30": 1.0,
+   "top_guesses": []
+  },
+  "broccoli": {
+   "n": 11,
+   "exact_recall@30": 1.0,
+   "price_recall@30": 1.0,
+   "top_guesses": []
+  },
+  "cauliflower": {
+   "n": 5,
+   "exact_recall@30": 1.0,
+   "price_recall@30": 1.0,
+   "top_guesses": []
+  },
+  "chicken nugget": {
+   "n": 13,
+   "exact_recall@30": 0.9230769230769231,
+   "price_recall@30": 0.9230769230769231,
+   "top_guesses": [
+    [
+     "kiwi",
+     1
+    ]
+   ]
+  },
+  "chicken tender": {
+   "n": 1,
+   "exact_recall@30": 1.0,
+   "price_recall@30": 1.0,
+   "top_guesses": []
+  },
+  "chicken wings": {
+   "n": 3,
+   "exact_recall@30": 1.0,
+   "price_recall@30": 1.0,
+   "top_guesses": []
+  },
+  "cinnamon roll": {
+   "n": 1,
+   "exact_recall@30": 0.0,
+   "price_recall@30": 1.0,
+   "top_guesses": [
+    [
+     "cinnamon roll",
+     1
+    ]
+   ]
+  },
+  "cookies": {
+   "n": 5,
+   "exact_recall@30": 0.6,
+   "price_recall@30": 0.6,
+   "top_guesses": [
+    [
+     "chicken nugget",
+     2
+    ]
+   ]
+  },
+  "crab cake": {
+   "n": 4,
+   "exact_recall@30": 0.0,
+   "price_recall@30": 1.0,
+   "top_guesses": [
+    [
+     "chicken nugget",
+     4
+    ]
+   ]
+  },
+  "doughnut": {
+   "n": 1,
+   "exact_recall@30": 1.0,
+   "price_recall@30": 1.0,
+   "top_guesses": []
+  },
+  "egg": {
+   "n": 7,
+   "exact_recall@30": 0.14285714285714285,
+   "price_recall@30": 0.14285714285714285,
+   "top_guesses": [
+    [
+     "kiwi",
+     4
+    ],
+    [
+     "candy",
+     2
+    ]
+   ]
+  },
+  "falafel": {
+   "n": 7,
+   "exact_recall@30": 0.0,
+   "price_recall@30": 0.0,
+   "top_guesses": [
+    [
+     "chicken nugget",
+     6
+    ],
+    [
+     "black pepper",
+     1
+    ]
+   ]
+  },
+  "gyoza": {
+   "n": 13,
+   "exact_recall@30": 0.0,
+   "price_recall@30": 0.0,
+   "top_guesses": [
+    [
+     "chicken nugget",
+     6
+    ],
+    [
+     "potato chip",
+     2
+    ],
+    [
+     "pistachio",
+     2
+    ]
+   ]
+  },
+  "kiwi": {
+   "n": 1,
+   "exact_recall@30": 1.0,
+   "price_recall@30": 1.0,
+   "top_guesses": []
+  },
+  "meatloaf": {
+   "n": 2,
+   "exact_recall@30": 0.0,
+   "price_recall@30": 0.0,
+   "top_guesses": [
+    [
+     "sweet potato",
+     2
+    ]
+   ]
+  },
+  "melons": {
+   "n": 3,
+   "exact_recall@30": 0.0,
+   "price_recall@30": 1.0,
+   "top_guesses": [
+    [
+     "sweet potato",
+     2
+    ],
+    [
+     "chicken nugget",
+     1
+    ]
+   ]
+  },
+  "muffin": {
+   "n": 11,
+   "exact_recall@30": 1.0,
+   "price_recall@30": 1.0,
+   "top_guesses": []
+  },
+  "peach": {
+   "n": 1,
+   "exact_recall@30": 1.0,
+   "price_recall@30": 1.0,
+   "top_guesses": []
+  },
+  "pizza": {
+   "n": 1,
+   "exact_recall@30": 1.0,
+   "price_recall@30": 1.0,
+   "top_guesses": []
+  },
+  "quickbread": {
+   "n": 3,
+   "exact_recall@30": 0.0,
+   "price_recall@30": 0.0,
+   "top_guesses": [
+    [
+     "sweet potato",
+     2
+    ],
+    [
+     "chicken nugget",
+     1
+    ]
+   ]
+  },
+  "sausages": {
+   "n": 3,
+   "exact_recall@30": 0.3333333333333333,
+   "price_recall@30": 1.0,
+   "top_guesses": [
+    [
+     "chicken nugget",
+     2
+    ]
+   ]
+  },
+  "strawberry": {
+   "n": 7,
+   "exact_recall@30": 1.0,
+   "price_recall@30": 1.0,
+   "top_guesses": []
+  },
+  "tofu": {
+   "n": 5,
+   "exact_recall@30": 0.4,
+   "price_recall@30": 1.0,
+   "top_guesses": [
+    [
+     "chicken nugget",
+     3
+    ]
+   ]
+  },
+  "tomato": {
+   "n": 1,
+   "exact_recall@30": 0.0,
+   "price_recall@30": 0.0,
+   "top_guesses": [
+    [
+     "peach",
+     1
+    ]
+   ]
+  },
+  "tomato slice": {
+   "n": 8,
+   "exact_recall@30": 0.0,
+   "price_recall@30": 0.875,
+   "top_guesses": [
+    [
+     "tomato",
+     7
+    ],
+    [
+     "peach",
+     1
+    ]
+   ]
+  },
+  "waffle": {
+   "n": 1,
+   "exact_recall@30": 1.0,
+   "price_recall@30": 1.0,
+   "top_guesses": []
+  }
+ },
+ "examples": [
+  {
+   "scene": "s902021",
+   "true": "chicken nugget",
+   "item": 5,
+   "open_joint": "kiwi",
+   "open_vote": "kiwi",
+   "b0": "kiwifruit",
+   "exact_rank": null,
+   "price_rank": null,
+   "head": [
+    "kiwi",
+    "kiwifruit",
+    "kiwi fruit",
+    "kiwi sliced",
+    "pecan",
+    "coconut"
+   ],
+   "true_in_table": true,
+   "guess_price_equivalent": false
+  },
+  {
+   "scene": "s902028",
+   "true": "cinnamon roll",
+   "item": 1,
+   "open_joint": "cinnamon roll",
+   "open_vote": "cinnamon roll",
+   "b0": "sweet rolls",
+   "exact_rank": null,
+   "price_rank": 0,
+   "head": [
+    "sweet rolls",
+    "egg roll",
+    "pizza rolls",
+    "sushi roll",
+    "egg rolls",
+    "rolls"
+   ],
+   "true_in_table": false,
+   "guess_price_equivalent": true
+  },
+  {
+   "scene": "s901004",
+   "true": "cookies",
+   "item": 1,
+   "open_joint": "chicken nugget",
+   "open_vote": "chicken nugget",
+   "b0": "sweet potato tots",
+   "exact_rank": null,
+   "price_rank": null,
+   "head": [
+    "sweet potato",
+    "chicken nugget",
+    "chicken nuggets",
+    "potato",
+    "chicken fillet",
+    "potatoes"
+   ],
+   "true_in_table": true,
+   "guess_price_equivalent": false
+  },
+  {
+   "scene": "s901005",
+   "true": "crab cake",
+   "item": 2,
+   "open_joint": "chicken nugget",
+   "open_vote": "chicken nugget",
+   "b0": "chicken patty",
+   "exact_rank": null,
+   "price_rank": 13,
+   "head": [
+    "chicken nugget",
+    "chicken nuggets",
+    "chicken fillet",
+    "chicken",
+    "chicken breast",
+    "chicken wing"
+   ],
+   "true_in_table": true,
+   "guess_price_equivalent": false
+  },
+  {
+   "scene": "s901006",
+   "true": "egg",
+   "item": 2,
+   "open_joint": "kiwi",
+   "open_vote": "kiwi",
+   "b0": "kiwifruit",
+   "exact_rank": null,
+   "price_rank": null,
+   "head": [
+    "kiwi",
+    "kiwifruit",
+    "kiwi fruit",
+    "kiwi sliced",
+    "pecan",
+    "coconut"
+   ],
+   "true_in_table": true,
+   "guess_price_equivalent": false
+  },
+  {
+   "scene": "s902000",
+   "true": "falafel",
+   "item": 4,
+   "open_joint": "black pepper",
+   "open_vote": "black pepper",
+   "b0": "chicken nugget",
+   "exact_rank": null,
+   "price_rank": null,
+   "head": [
+    "chicken nugget",
+    "chicken nuggets",
+    "red pepper",
+    "chili pepper",
+    "hot pepper",
+    "green pepper"
+   ],
+   "true_in_table": true,
+   "guess_price_equivalent": false
+  },
+  {
+   "scene": "s901009",
+   "true": "gyoza",
+   "item": 2,
+   "open_joint": "chicken nugget",
+   "open_vote": "chicken nugget",
+   "b0": "chicken tender",
+   "exact_rank": null,
+   "price_rank": null,
+   "head": [
+    "chicken nugget",
+    "chicken nuggets",
+    "chicken fillet",
+    "chicken",
+    "chicken breast",
+    "chicken wing"
+   ],
+   "true_in_table": true,
+   "guess_price_equivalent": false
+  },
+  {
+   "scene": "s902024",
+   "true": "meatloaf",
+   "item": 1,
+   "open_joint": "sweet potato",
+   "open_vote": "sweet potato",
+   "b0": "sweet potato",
+   "exact_rank": null,
+   "price_rank": null,
+   "head": [
+    "sweet potato",
+    "potato",
+    "potatoes",
+    "sweet potato tots",
+    "sweet potato baked",
+    "mashed potato"
+   ],
+   "true_in_table": true,
+   "guess_price_equivalent": false
+  },
+  {
+   "scene": "s901005",
+   "true": "melons",
+   "item": 1,
+   "open_joint": "chicken nugget",
+   "open_vote": "chicken nugget",
+   "b0": "sweet potato tots",
+   "exact_rank": null,
+   "price_rank": 25,
+   "head": [
+    "sweet potato",
+    "chicken nugget",
+    "chicken nuggets",
+    "potato",
+    "chicken fillet",
+    "potatoes"
+   ],
+   "true_in_table": true,
+   "guess_price_equivalent": false
+  },
+  {
+   "scene": "s901001",
+   "true": "quickbread",
+   "item": 1,
+   "open_joint": "sweet potato",
+   "open_vote": "sweet potato",
+   "b0": "sweet potato",
+   "exact_rank": null,
+   "price_rank": null,
+   "head": [
+    "sweet potato",
+    "potato",
+    "potatoes",
+    "sweet potato tots",
+    "sweet potato baked",
+    "mashed potato"
+   ],
+   "true_in_table": true,
+   "guess_price_equivalent": false
+  },
+  {
+   "scene": "s902036",
+   "true": "sausages",
+   "item": 1,
+   "open_joint": "chicken nugget",
+   "open_vote": "chicken nugget",
+   "b0": "chicken tender",
+   "exact_rank": null,
+   "price_rank": 3,
+   "head": [
+    "chicken nugget",
+    "chicken nuggets",
+    "chicken fillet",
+    "chicken",
+    "chicken breast",
+    "chicken wing"
+   ],
+   "true_in_table": true,
+   "guess_price_equivalent": false
+  },
+  {
+   "scene": "s901010",
+   "true": "tofu",
+   "item": 1,
+   "open_joint": "chicken nugget",
+   "open_vote": "chicken nugget",
+   "b0": "chicken nugget",
+   "exact_rank": null,
+   "price_rank": 27,
+   "head": [
+    "chicken nugget",
+    "chicken nuggets",
+    "chicken fillet",
+    "chicken",
+    "chicken breast",
+    "chicken wing"
+   ],
+   "true_in_table": true,
+   "guess_price_equivalent": false
+  },
+  {
+   "scene": "s902008",
+   "true": "tomato",
+   "item": 1,
+   "open_joint": "peach",
+   "open_vote": "peach",
+   "b0": "apricot",
+   "exact_rank": null,
+   "price_rank": null,
+   "head": [
+    "apricot",
+    "peach",
+    "peaches",
+    "plum",
+    "apricot nectar",
+    "peach nectar"
+   ],
+   "true_in_table": true,
+   "guess_price_equivalent": false
+  },
+  {
+   "scene": "s901001",
+   "true": "tomato slice",
+   "item": 2,
+   "open_joint": "tomato",
+   "open_vote": "tomato",
+   "b0": "cherry tomato",
+   "exact_rank": null,
+   "price_rank": 0,
+   "head": [
+    "tomato",
+    "tomatoes",
+    "cherry tomato",
+    "cherry tomatoes",
+    "pineapple",
+    "potato"
+   ],
+   "true_in_table": true,
+   "guess_price_equivalent": true
+  }
+ ]
+}
