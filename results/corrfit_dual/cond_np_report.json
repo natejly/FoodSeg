@@ -1,0 +1,13 @@
+{
+ "tag": "dual_pgt_dclean_adopted",
+ "n_files": 127,
+ "n_ok": 127,
+ "n_error": 0,
+ "errors": {},
+ "missing": [],
+ "n_items": 383,
+ "n_scored": 383,
+ "verify": {
+  "n_items": 0
+ }
+}
