@@ -48,8 +48,12 @@ DENSITY_SOURCES = {
 
 
 def _sing(w: str) -> str:
+    """canonical stem: cookies / cookie / cooky -> cooky, brownies / brownie -> browny, berries / berry -> berry, fries / fry -> fry
+    (both the -ies plural and the singular -ie map to -y, so every spelling of a word compares equal)."""
     if len(w) > 4 and w.endswith("ies"):
         return w[:-3] + "y"
+    if len(w) > 4 and w.endswith("ie"):
+        return w[:-2] + "y"
     if len(w) > 4 and w.endswith(("oes", "ches", "shes", "sses")):
         return w[:-2]
     if len(w) > 3 and w.endswith("s") and not w.endswith(("ss", "us")):
@@ -67,6 +71,7 @@ def head_toks(s: str) -> list[str]:
     return toks(s.split(",")[0])
 
 
+_DISH = {"sauce", "soup", "pie", "salad", "sandwich", "cake", "dressing", "bar", "gravy", "dip", "pudding", "casserole", "stew"}
 _STOP = {"a", "an", "the", "of", "with", "and", "or", "in", "on", "to", "for", "nfs", "ns", "as", "from"}
 
 # ---------------------------------------------------------------------------------------------- generic ranked index
@@ -115,6 +120,10 @@ class Index:
                 s += 1.5                                     # head noun (last query word) present
             extra = [t for t in allw if t not in qset and t not in _STOP]
             s -= 0.35 * sum(min(self.w(t), 3.0) for t in extra)
+            if hw & _DISH - qset:
+                s -= 3                                       # a different dish that merely contains the word ("Fry sauce" for "fries")
+            if "nfs" in allw or "ns" in allw:
+                s += 0.8                                     # the not-further-specified row is the generic average
             if is_alt:
                 s -= 0.5
             if best is None or s > best:
@@ -306,16 +315,16 @@ pieces  several distinct pieces laid out (nuggets, slices, cookies,   envelope x
 puree   mashed / smooth / semi-liquid food that fills its container   envelope x bulk density                            1.00 (flat fill)
         (mashed potato, hummus, pudding, applesauce, yogurt)
 liquid  pourable (soup, juice, milk, broth)                           envelope x bulk density                            1.00 (flat fill)
-solid   one compact body measured as a bulk volume (steak, cheese     envelope x bulk density x 0.87                     1.08
-        block, cooked / breaded / bone-in piece); the table row is
-        intact-muscle density 1.05-1.07, the x0.87 lowers it for
+solid   one compact body measured as a bulk volume (steak, cheese     envelope x bulk density x a down-scale factor      1.08
+        block, cooked / breaded / bone-in piece); some table rows are
+        intact-muscle density, and the pipeline scales them down for
         breading, cooking loss and bone
 leaf    loose leafy greens (spinach, lettuce)                         envelope x bulk density (cup weight of loose       15 (not used by the bulk rule)
                                                                       leaves; a plated heap is 1-2x denser than a cup)
 single  (a pipeline label, not a table kind) ONE whole item: apple,   envelope / 1.28 x MATERIAL (whole-item) density      1.28
         egg, potato, kiwi; chosen by head noun (WHOLE_HEADS) and no
         cut-up word. Bakery (bagel, roll, muffin) is deliberately NOT
-        'single' because its material density (void-free dough) is 2-3x too high for a porous baked item.
+        'single' because its material density (void-free dough) is far too high for a porous baked item.
 topping sauce / thin layer (head noun sauce, gravy, dressing ...);    envelope / 3.5 x material density; below 4 mm      3.5
         thin-layer rule when the item is under 4 mm high:
         footprint x 1.5 mm x material density
@@ -325,9 +334,9 @@ Pipeline density lookup order: exact name -> synonym -> contained-words -> fuzzy
 
 Cautions for estimating from a table row:
 - USDA cup weights are for foods spooned into a measuring cup (not tamped). A heaped plate can be 10-25 % denser (packing) or looser (tossed salad).
-- Compact whole pieces (pineapple, melon, strawberry, tomato slices laid out) were measured at 0.85-1.0 g/mL against table cup-of-chunk values 0.60-0.70
-  (results/error_budget/MASS_BUDGET.md section 2a): packing, not name, is the cue. Fill ratio = volume / (footprint x height) from the scan is the packing cue.
-- 'pieces' and 'pile' rows for the same food differ a lot (chopped chicken 0.59 vs chicken piece 1.05); choose by what the image shows.
+- Compact whole pieces laid out neatly are usually denser than a table value for a cup of chunks of the same food (a cup packs loosely); a heaped or tossed
+  pile is looser. Packing, not the food name, is the cue: use fill ratio = volume / (footprint x height) and the envelope/measured ratio from the scan geometry.
+- 'pieces' and 'pile' rows for the same food can differ a lot (a cup of chopped meat versus an intact piece); choose by what the image shows.
 - Rows flagged is_estimate=1 are author estimates, not measurements; so are all fao_infoods / fndds_cup / ausnut rows measurements of OTHER samples
   (cup portions, lab specific gravity), not of the item in front of you.
 - The measured volume you are given is a scan volume of the item as it lies; define your density against THAT volume (mass = density x measured volume).

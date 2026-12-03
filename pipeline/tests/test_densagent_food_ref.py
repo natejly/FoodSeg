@@ -74,6 +74,34 @@ def test_kinds_constants_match_pipeline():
     from foodscan import density_table as dt
     for k, v in fr.KIND_CONSTANTS.items():
         assert dt.ENVELOPE_RATIO[k] == v, k
-    assert dt.BULK_KIND_SCALE["solid"] == 0.87 and "x 0.87" in fr.KINDS_TEXT
+    assert dt.BULK_KIND_SCALE["solid"] == 0.87 and "0.87" not in fr.KINDS_TEXT      # the fitted factor is dataset-derived: never shown to the agent
     assert dt.THIN_HEIGHT_MM == 4.0 and dt.THIN_THICKNESS_MM["topping"] == 1.5
     assert dt.RULE_BY_KIND["single"] == "solid" and dt.RULE_BY_KIND["pile"] == "bulk"
+
+
+def test_kinds_text_has_no_dataset_derived_numbers():
+    import re
+    txt = fr.KINDS_TEXT
+    for banned in ("MASS_BUDGET", "MF3D", "MetaFood", "0.85-1.0", "0.59", "2-3x", "0.87", "pineapple", "strawberry", "orbit"):
+        assert banned not in txt, banned
+    nums = set(re.findall(r"\d+\.\d+|\d+", txt))
+    assert nums <= {"1.18", "1.08", "1.28", "1.00", "3.5", "15", "4", "1.5", "0.35", "0.2", "1", "2", "3", "10", "25", "1.2"}, nums
+
+
+def test_stemming_plural_and_singular_agree():
+    for a, b in (("cookies", "cookie"), ("brownies", "brownie"), ("berries", "berry"), ("fries", "fry"), ("potatoes", "potato")):
+        assert fr.toks(a) == fr.toks(b), (a, b)
+
+
+def test_plural_queries_find_singular_rows_and_fries_beat_fry_sauce(tmp_path):
+    _w(tmp_path / "fndds/fndds_2019_2020_per100g.csv",
+       "food_code,description,kcal,protein_g,carb_g,fat_g\n1,\"Cookie, NFS\",490,5,65,25\n2,\"Cookie, brownie\",405,5,64,16\n3,\"Berries, NFS\",42,0.7,9.7,0.2\n"
+       "4,Fry sauce,535,1,7,56\n5,\"Potato, french fries, NFS\",225,2.5,23,14\n6,Yuca fries,269,1,35,14\n")
+    _w(tmp_path / "nutrition_local.csv", "name,kcal,protein_g,carb_g,fat_g,source\n")
+    t = fr.Tables(tmp_path)
+    codes = lambda q: [h["code"] for h in fr.search_nutrition(t, q)["fndds"]]   # noqa: E731
+    assert codes("cookies")[0] == "1" and "2" in codes("cookies")
+    assert codes("brownies")[0] == "2"
+    assert codes("berries")[0] == "3"
+    f = codes("fries")
+    assert f.index("4") > f.index("5") and f.index("4") > f.index("6")

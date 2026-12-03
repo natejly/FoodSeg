@@ -5,7 +5,7 @@
     python -m eval.densagent_score --split tune --answers DIR [--volume gt|pipeline] [--label A1] [--out report.md]
 
 DIR holds one answer per item: `<item_id>.json` or `<item_id>/answer.json` (schema in eval/densagent_packets.py ANSWER_SCHEMA); item_id -> key
-comes from /tmp/densagent/truth/<split>.json (outside the packet tree). Truth never comes from a packet.
+comes from /tmp/densagent_private/truth/<split>.json (outside the packet tree). Truth never comes from a packet.
 
 Definitions (fixed before any run, see the pre-registration):
   density truth   w / V_gt  (sheet weight over sheet volume), 'noise' items (w/V outside 0.2-1.6, MASS_BUDGET filter) are dropped from density / mass APE only
@@ -31,7 +31,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 WT_ROOT = Path(__file__).resolve().parents[2]
 DATA_ROOT = Path("/home/nate/Thesis")                 # gitignored data (results/metafood3d/e2e/gt)
-WORK = Path("/tmp/densagent")
+WORK = Path("/tmp/densagent_private")
 GPT_MODEL = "gpt-6.1-terra"                           # the TUNE pick of results/agentic_food/RESULTS.md
 ND_LO, ND_HI = 0.2, 1.6
 

@@ -1,9 +1,9 @@
 """Item packets for the density-agent experiment (docs/DENSITY_AGENT.md). CPU only, no API.
 
     cd pipeline
-    python -m eval.densagent_packets frames                 # pick 5 frames per item from the GT masks -> /tmp/densagent/rgb_list.txt
+    python -m eval.densagent_packets frames                 # pick 5 frames per item from the GT masks -> /tmp/densagent_private/rgb_list.txt
     # fetch those rgb frames (read-only ssh tar, command printed by `frames`), then:
-    python -m eval.densagent_packets stage-data             # sanitized copy of the reference tables -> /tmp/densagent/data
+    python -m eval.densagent_packets stage-data             # sanitized copy of the reference tables -> /tmp/densagent_run/data
     python -m eval.densagent_packets build                  # packets/<split>/<item_id>/ + truth/<split>.json
 
 Images: crops of the item from the simulated-scan RGB frames of the stored MF3D end-to-end scans (results/metafood3d/e2e/README.md;
@@ -26,7 +26,8 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-WORK = Path("/tmp/densagent")
+WORK = Path("/tmp/densagent_private")      # truth, salt, scans, naming, key lists, master packets: NEVER visible to an agent
+RUN = Path("/tmp/densagent_run")            # the only tree an agent sees: food_ref.py, data/, runs/<arm>_<vol>/<split>/<item_id>/
 DATA_ROOT = Path("/home/nate/Thesis")
 SCANS = WORK / "scans"                       # <key>/gt/masks/*.png (+ <key>/rgb/*.jpg after the fetch)
 CLUSTER_SCANS = "/nfs/roberts/project/cpsc4900/cpsc4900_njl36/data/metafood3d/e2e_scans/orbit"
@@ -48,7 +49,7 @@ You are given one food item that was scanned on a table. Estimate its bulk densi
 `bulk_density_g_ml` in your answer means mass / `measured_volume_ml`: the density to multiply this volume by to get mass.
 A whole compact item (an apple) is close to its material density; a heap of pieces, a hollow or porous item is lower.
 `fill_ratio` = measured volume / (footprint x height): near 1 is a compact block, low is a hollow, pointed or irregular shape.
-`envelope_over_measured` = envelope volume (surface closed over gaps) / measured volume: above about 1.2 means visible voids / loose packing.
+`envelope_over_measured` = envelope volume (surface closed over gaps) / measured volume: clearly above 1 means visible voids / loose packing.
 
 ## Rules
 - Only use the files in this packet and the reference tables. Do not read other files on this machine, do not look for the dataset or any answer key.
@@ -162,13 +163,13 @@ def gt_geometry(g: dict, pg: dict) -> dict:
 
 
 def cmd_stage(a):
-    D = WORK / "data"
+    D = RUN / "data"
     for rel in ("fndds/fndds_2019_2020_per100g.csv", "nutrition_local.csv", "density/bulk_density.csv", "density/bulk_density_fao.csv", "density/fndds_cup_density.csv",
                 "density/ausnut_density.csv", "density/fao/fao_infoods_density_v2_values.csv"):      # sources.md is withheld: it names MF3D and its dev categories
         s = DATA_ROOT / "data" / rel
         (D / rel).parent.mkdir(parents=True, exist_ok=True)
         shutil.copy(s, D / rel)
-    shutil.copy(Path(__file__).resolve().parents[1] / "tools" / "food_ref.py", WORK / "food_ref.py")
+    shutil.copy(Path(__file__).resolve().parents[1] / "tools" / "food_ref.py", RUN / "food_ref.py")
     print("staged", D, "(no metafood3d sheet, no results, no sources.md)")
 
 
@@ -207,7 +208,7 @@ def cmd_build(a):
             truth[iid] = dict(key=k, category=r["cat"], weight_g=r["w"], vol_gt_ml=r["V"], kcal=r["kcal"], fndds=r["fndds"], vlm_name=r["name_v"], oracle_name=r["name_o"],
                               carved_ml=r["carved"], fp_cm2=r["fp"], hh_mm=r["hh"], noise=bool(r["noise"]), n_views=len(frames), frames=frames)
             ok += 1
-        (WORK / "truth").mkdir(exist_ok=True)
+        (WORK / "truth").mkdir(parents=True, exist_ok=True)
         (WORK / "truth" / f"{split}.json").write_text(json.dumps(truth, indent=1))
         report[split] = dict(items=len(ks), packets_written=ok, with_images=ok - len(missing) if a.no_images else ok, missing_images=len(missing))
     print(json.dumps(report, indent=1))
@@ -226,7 +227,7 @@ def cmd_materialize(a):
             continue
         truth = json.loads((WORK / "truth" / f"{split}.json").read_text())
         for iid, t in truth.items():
-            src, dst = WORK / "packets" / split / iid, WORK / "runs" / f"{a.arm}_{a.volume}" / split / iid
+            src, dst = WORK / "packets" / split / iid, RUN / "runs" / f"{a.arm}_{a.volume}" / split / iid
             dst.mkdir(parents=True, exist_ok=True)
             shutil.copy(src / gf, dst / gf)
             if arm["images"]:
@@ -238,14 +239,14 @@ def cmd_materialize(a):
                 txt = txt.replace("## Geometry", f"## Name\nA small vision model looked at the item and said: \"{nm}\" (it is wrong about one time in three; judge it yourself).\n\n## Geometry", 1)
             (dst / "task.md").write_text(txt)
             n += 1
-    print(a.arm, a.volume, n, "run dirs under", WORK / "runs" / f"{a.arm}_{a.volume}")
+    print(a.arm, a.volume, n, "run dirs under", RUN / "runs" / f"{a.arm}_{a.volume}")
 
 
 PILOT_QUOTA = {"single": 2, "puree": 2, "pieces": 3, "pile": 2, "solid": 2, "liquid": 1}      # 12 items; kind = the stored pipeline kind (oracle-name run), used only to stratify
 
 
 def cmd_pilot(a):
-    """12 TUNE items stratified over the pipeline kinds, deterministic (sorted by sha256 of the item id); written to /tmp/densagent/pilot_tune.json (outside the packets)."""
+    """12 TUNE items stratified over the pipeline kinds, deterministic (sorted by sha256 of the item id); written to /tmp/densagent_private/pilot_tune.json (outside the packets)."""
     truth = json.loads((WORK / "truth" / "tune.json").read_text())
     kind = {r["key"]: max(r["items"], key=lambda i: i.get("volume_envelope_ml") or 0)["kind"]
             for r in json.loads((Path(__file__).resolve().parents[2] / "results/error_budget/mass/items_F.json").read_text()) if r["set"] == "mf3d" and r["cfg"] == "F" and r["items"]}
@@ -265,11 +266,11 @@ def cmd_pilot(a):
 
 
 TOOLS_ON = """- Reference tables, searched with the CLI (run from any directory):
-  - `python3 /tmp/densagent/food_ref.py --data /tmp/densagent/data search-nutrition "<query>" [-k 15]`
-  - `python3 /tmp/densagent/food_ref.py --data /tmp/densagent/data nutrition <food_code>`
-  - `python3 /tmp/densagent/food_ref.py --data /tmp/densagent/data search-density "<query>" [-k 15]`
-  - `python3 /tmp/densagent/food_ref.py --data /tmp/densagent/data density-stats "<query>"`
-  - `python3 /tmp/densagent/food_ref.py --data /tmp/densagent/data kinds`
+  - `python3 /tmp/densagent_run/food_ref.py --data /tmp/densagent_run/data search-nutrition "<query>" [-k 15]`
+  - `python3 /tmp/densagent_run/food_ref.py --data /tmp/densagent_run/data nutrition <food_code>`
+  - `python3 /tmp/densagent_run/food_ref.py --data /tmp/densagent_run/data search-density "<query>" [-k 15]`
+  - `python3 /tmp/densagent_run/food_ref.py --data /tmp/densagent_run/data density-stats "<query>"`
+  - `python3 /tmp/densagent_run/food_ref.py --data /tmp/densagent_run/data kinds`
 """
 TOOLS_OFF = "- No reference tables and no shell in this condition: answer from your own knowledge and reply with the JSON object as your final message.\n"
 
