@@ -355,6 +355,16 @@ def main(argv=None) -> None:
                 v = "NULL"
             dec[arm] = {"rungs": good, "verdict": v}
     res["decision_rule_odd_half"] = dec
+    # ---- fallback rate under the frozen thresholds (share of carve-path items that use the stock frac), per condition / rung / half
+    fbr = {}
+    for c in conds:
+        th = tuple(1e9 if (x is None or x == float("inf")) else x for x in fz["fallback"].get(c, [1e9, 1e9]))
+        for rung in ("B", "NP"):
+            for half in ("even", "odd", "all"):
+                rs = [r for r in allrecs[rung] if half == "all" or r["half"] == half]
+                if rs:
+                    fbr[f"{c}/{rung}/{half}"] = {"n": len(rs), "no_mesh_or_x": float(np.mean([r.get(c) is None for r in rs])), "fallback_share": float(np.mean([fallback(r.get(c), *th) for r in rs])), "thresholds": list(th)}
+    res["fallback_rate"] = fbr
     a.out.mkdir(parents=True, exist_ok=True)
     (a.out / "C_scores.json").write_text(json.dumps(res, indent=1, default=float))
     L = [f"# Stage C scores (viewset {a.viewset}); frozen s = {fz['scale_s']:.2f}; fallback (r_max mm, s_max) per condition: " + ", ".join(f"{k} {v}" for k, v in fz["fallback"].items()), ""]
@@ -375,6 +385,10 @@ def main(argv=None) -> None:
     L += [f"## Volume use 1 (old recipe: S1 table clip, consensus over the item's views) at rung B, {vu['n']} items in {vu.get('n_scenes')} scenes with every shown condition", "| volume | APE median [CI] | signed median [CI] | paired vs S0 [CI] | paired vs R [CI] |", "|---|---|---|---|---|"]
     for k, e in vu["arms"].items():
         L.append(f"| {k} | {fmt(e['ape'])} | {fmt(e['signed'])} | {fmt(e['d_vs_S0']) if 'd_vs_S0' in e else ''} | {fmt(e['d_vs_R']) if 'd_vs_R' in e else ''} |")
+    L += [""]
+    L += ["## Fallback rate under the frozen thresholds (share of the carve-path items that use the stock frac)", "| condition / rung / half | n | no value | falls back | (r_max mm, s_max) |", "|---|---|---|---|---|"]
+    for k, e in res.get("fallback_rate", {}).items():
+        L.append(f"| {k} | {e['n']} | {100 * e['no_mesh_or_x']:.0f} % | {100 * e['fallback_share']:.0f} % | {e['thresholds'][0]:.3g}, {e['thresholds'][1]:.3g} |")
     L += [""]
     L += ["## decision rule on the odd (check) half, thresholds frozen on the even half", "| arm | rung B | rung NP | verdict |", "|---|---|---|---|"]
     for arm, d in dec.items():
