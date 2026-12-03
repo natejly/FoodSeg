@@ -15,6 +15,7 @@
 #   labelfree  CPU        VARIANTS="lidar v3p v3a": eval.lidarsim_labelfree on the scans -> $S/lidarsim/labelfree/<variant>/ (real scans: $REAL)
 #   calib      CPU        NAME=<config name> CFG=<configs json> [NSC=12]: eval.lidarsim_calib sim (DEV scenes only, label-free stats; v3b calibration) -> $S/lidarsim/calib
 #   calibrep   CPU        NAMES=a,b,...: eval.lidarsim_calib report (+ earlier groups) -> $S/lidarsim/calib/report_$OUTN.md
+#   sbrun      CPU array  VARIANT=lidar|v3b_nom|lidclean|... RUNGS=B,P NSHARD=8 [LIMIT=n]: surfbias budget (eval.surfbias_run, used as is) on the DEV tdsim scenes -> $S/lidarsim/sb/<VARIANT>/<rung>
 #   maps       CPU        SCENE=s903000 FRAMES=3,12 VARIANTS="lidar v3p v3a" : eval.lidarsim_maps -> $S/lidarsim/maps/
 # Reads (never writes) $S/tdsim/{gen/{scans,raw,specs}, dump} and $P/tdsim/{scenes.txt,stack_sam_v2.pkl}.
 set -euo pipefail
@@ -60,6 +61,10 @@ case $STAGE in
  lfclean)     # content ceiling: label-free stats of the noise-free LiDAR grid (tdsim var/lidclean) on the first NSC DEV scenes
   mkdir -p $S/lidarsim/calib/lf
   python -u -m eval.lidarsim_labelfree run --group clean --out-dir $S/lidarsim/calib/lf --max-frames 24 --jobs ${SLURM_CPUS_PER_TASK:-4} $(head -${NSC:-12} $LISTS/scenes_dev.txt | sed "s#^#$S/tdsim/var/lidclean/#");;
+ sbrun)
+  V=${VARIANT:?}; d=$VAR/$V; [ $V = lidar ] && d=$GEN/scans; [ $V = lidclean ] && d=$S/tdsim/var/lidclean
+  while read -r s; do printf 'tdsim\t%s/%s\n' $d $s; done < $LISTS/scenes_dev.txt > $LISTS/sb_$V.txt
+  python -u -m eval.surfbias_run --list $LISTS/sb_$V.txt --out $S/lidarsim/sb --tag $V --rungs ${RUNGS:-B,P} --shard $T --nshards $N ${LIMIT:+--limit $LIMIT};;
  maps)
   SPEC=""; for v in ${VARIANTS:-lidar v3p v3a}; do d=$VAR/$v; [ $v = lidar ] && d=$GEN/scans; SPEC="$SPEC,$v=$d"; done
   python -u -m eval.lidarsim_maps --scans ${SPEC#,} --scene ${SCENE:?} --frames ${FRAMES:-3} --out $S/lidarsim/maps/${SCENE}.png --json $S/lidarsim/maps/${SCENE}.json;;
