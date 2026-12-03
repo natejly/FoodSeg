@@ -1,0 +1,46 @@
+{
+ "build_plans_cpu_s": 0.607061865,
+ "frames": 32,
+ "items": [
+  {
+   "gid": 1,
+   "hull_voxels": 4646,
+   "env_voxels": 21105,
+   "reach_metric_192cams_s": 0.72,
+   "coverage_per_frame_ms": 1.57,
+   "green_ms": 0.42
+  },
+  {
+   "gid": 2,
+   "hull_voxels": 4811,
+   "env_voxels": 21194,
+   "reach_metric_192cams_s": 0.74,
+   "coverage_per_frame_ms": 1.5,
+   "green_ms": 0.38
+  },
+  {
+   "gid": 3,
+   "hull_voxels": 19498,
+   "env_voxels": 20087,
+   "reach_metric_192cams_s": 1.05,
+   "coverage_per_frame_ms": 1.23,
+   "green_ms": 0.2
+  },
+  {
+   "gid": 4,
+   "hull_voxels": 6517,
+   "env_voxels": 20942,
+   "reach_metric_192cams_s": 0.65,
+   "coverage_per_frame_ms": 1.16,
+   "green_ms": 0.24
+  },
+  {
+   "gid": 5,
+   "hull_voxels": 7813,
+   "env_voxels": 20806,
+   "reach_metric_192cams_s": 0.68,
+   "coverage_per_frame_ms": 1.2,
+   "green_ms": 0.29
+  }
+ ]
+}

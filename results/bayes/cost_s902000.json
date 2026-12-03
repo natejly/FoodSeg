@@ -1,0 +1,47 @@
+{
+ "scene": "s902000",
+ "n_views": 24,
+ "per_frame_sigma_and_world_points_s": 0.011840110166666666,
+ "items": [
+  {
+   "gid": 1,
+   "n_voxels": 4771,
+   "evidence_per_frame_s": 0.0004905940833333325,
+   "belief_assembly_s": 0.0011238479999999829,
+   "gain_one_camera_s": 0.0014887929999999993,
+   "map_192_cameras_s_est": 0.28584825599999986
+  },
+  {
+   "gid": 2,
+   "n_voxels": 3904,
+   "evidence_per_frame_s": 0.000568014291666664,
+   "belief_assembly_s": 0.001039750000000006,
+   "gain_one_camera_s": 0.0009571918000000013,
+   "map_192_cameras_s_est": 0.18378082560000025
+  },
+  {
+   "gid": 3,
+   "n_voxels": 19364,
+   "evidence_per_frame_s": 0.0020853703749999972,
+   "belief_assembly_s": 0.0033110309999999643,
+   "gain_one_camera_s": 0.0052291735999999926,
+   "map_192_cameras_s_est": 1.0040013311999987
+  },
+  {
+   "gid": 4,
+   "n_voxels": 6064,
+   "evidence_per_frame_s": 0.0008584337083333329,
+   "belief_assembly_s": 0.0018792549999999686,
+   "gain_one_camera_s": 0.001341155999999999,
+   "map_192_cameras_s_est": 0.2575019519999998
+  },
+  {
+   "gid": 5,
+   "n_voxels": 8252,
+   "evidence_per_frame_s": 0.001120119624999999,
+   "belief_assembly_s": 0.0024374630000000286,
+   "gain_one_camera_s": 0.0026900783999999956,
+   "map_192_cameras_s_est": 0.5164950527999992
+  }
+ ]
+}
