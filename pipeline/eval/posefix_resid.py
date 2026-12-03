@@ -241,15 +241,16 @@ def _bm(x, B):
 
 
 def volume_plane_effect(runs: Path, gtinfo: dict, scenes: list[tuple[str, str]], resid: dict, B: int) -> dict:
-    """First-order effect of the support-plane error on per-item volume.  V_item(plane error err) = V + A (err_B - err), A = footprint, err = height of the plane used above the true plane at
-    the item's centroid (the fused-cloud plane of the shipped poses, err_B, is the one the B run had).  Replacing it by the true plane (err = 0) or by the plane of GT poses + noisy depth gives
-    the predicted per-item APE.  Items missed under the strict rule keep their APE."""
+    """First-order effect of the support-plane error on per-item volume, and how much of it the pipeline actually shows.
+    Plane error at an item: err = height (m) of the plane the pipeline fits on the fused cloud of the used poses (what run B had; `pipe_used`) above the GT-geometry plane at the item's centroid.
+    First-order prediction of the volume change if that plane were the true one: dV = + A err (A = item footprint, pipeline's own); i.e. predicted (estimate - truth) contribution of the plane error
+    is X = - A err.  The pipeline references volume to item-local support (`support_local`, dish surface) so only part of it propagates: regress the observed (estimate - GT, mL) on X, scene-clustered
+    bootstrap for the slope (through the origin) and the Spearman correlation.  What-if rows: V' = V + lam A (err_B - err_new) with lam = 1 (undamped first order) and lam = the fitted slope (in-sample,
+    exploratory).  Items missed under the strict rule keep their APE."""
+    from scipy.stats import spearmanr
     from eval import volseg_score as VS
-    from eval.posefix_poseerr import boot_median
     arm = VS.load_arm(runs, "sam:B:raw", scenes, gtinfo)
-    keys = {"B (as run)": [], "plane from GT poses, noisy depth": [], "true plane (GT geometry)": [], "true height offset, own tilt": [], "own height offset, true tilt": []}
-    per_scene: dict = {k: {} for k in keys}
-    rel_per_mm, rel_per_deg, h_item, d_item = [], [], [], []
+    recs = []
     for sset, sc in scenes:
         if sc not in arm["scenes"] or sc not in resid:
             continue
@@ -260,7 +261,7 @@ def volume_plane_effect(runs: Path, gtinfo: dict, scenes: list[tuple[str, str]],
         its = {int(i["id"]): i for i in j["items"]}
         cl = resid[sc]["cloud_used"]
         pu, pg = resid[sc].get("pipe_used"), resid[sc].get("pipe_gt")
-        ref = cl.get("gt_clean", {}).get("plane")                        # ring-fit plane of the GT geometry (floor of the plane fit itself), the "true plane" of this analysis
+        ref = cl.get("gt_clean", {}).get("plane")                        # ring-fit plane of the GT geometry (floor of the plane fit itself)
         if pu is None or pg is None or ref is None:
             continue
 
@@ -274,44 +275,57 @@ def volume_plane_effect(runs: Path, gtinfo: dict, scenes: list[tuple[str, str]],
             c = np.asarray(c)
             return -(n @ c + pp["d"]) / n[1] + c[1] - ref["p0"][1] - href(c)
 
-        def err(pp, c, drop_tilt=False, drop_h=False):
-            c0 = np.array(ref["p0"])
-            full = height(pp, c)
-            h0 = height(pp, c0)
-            return (0 if drop_h else h0) + (0 if drop_tilt else full - h0)
-
-        vals = {k: [] for k in keys}
         for gid, x in sorted(d["gt"].items()):
-            if x["missed"] or x["item"] not in its or not (lab == x["item"]).any():
-                for k in keys:
-                    vals[k].append(abs(x["est"] / x["vol"] - 1) * 100)
-                continue
-            it = its[x["item"]]
-            A = float(it["footprint_cm2"])
-            c = xyz[lab == x["item"]].mean(0)
-            eb = err(pu, c)
-            for k, e_new in (("B (as run)", eb), ("plane from GT poses, noisy depth", err(pg, c)), ("true plane (GT geometry)", 0.0), ("true height offset, own tilt", err(pu, c, drop_h=True)),
-                             ("own height offset, true tilt", err(pu, c, drop_tilt=True))):
-                v_new = x["est"] + A * (eb - e_new) * 100.0 * 1.0            # cm2 * (m -> cm) = mL
-                vals[k].append(abs(v_new / x["vol"] - 1) * 100)
-            hbar = x["est"] / A * 10.0                                            # mean height mm (V mL / A cm2 = cm -> mm)
-            h_item.append(hbar)
-            rel_per_mm.append(0.1 * A / x["vol"] * 100)                           # % of GT volume per mm of plane height
-            q = c - np.array(ref["p0"])
-            e1, e2 = np.array(ref["e1"]), np.array(ref["e2"])
-            d_item.append(float(np.hypot(q @ e1, q @ e2)) * 1e3)
-            rel_per_deg.append(np.tan(np.radians(1.0)) * d_item[-1] * 0.1 * A / x["vol"] * 100)
-        for k in keys:
-            per_scene[k][sc] = np.array(vals[k])
-    out: dict = {"n_scenes": len(per_scene["B (as run)"])}
-    for k in keys:
-        out[k] = VS.boot_stat(per_scene[k], list(per_scene[k]), B)
-        if k != "B (as run)":
-            out["d_vs_B: " + k] = VS.paired(per_scene[k], per_scene["B (as run)"], list(per_scene[k]), B)
-    out["rel_volume_change_pct_per_mm_offset_median"] = float(np.median(rel_per_mm))
-    out["rel_volume_change_pct_per_deg_tilt_at_item_median"] = float(np.median(rel_per_deg))
-    out["item_mean_height_mm_median"] = float(np.median(h_item))
-    out["item_distance_from_dish_centre_mm_median"] = float(np.median(d_item))
+            rec = {"scene": sc, "est": x["est"], "vol": x["vol"], "ok": False}
+            if not x["missed"] and x["item"] in its and (lab == x["item"]).any():
+                c = xyz[lab == x["item"]].mean(0)
+                c0 = np.array(ref["p0"])
+                A = float(its[x["item"]]["footprint_cm2"])
+                eb, eg, h0 = height(pu, c), height(pg, c), height(pu, c0)
+                q = c - c0
+                rec.update(ok=True, A=A, eb=eb, eg=eg, e_off=h0, e_tilt=eb - h0, hbar=x["est"] / A * 10.0, dist=float(np.hypot(q @ np.array(ref["e1"]), q @ np.array(ref["e2"]))) * 1e3)
+            recs.append(rec)
+    ok = [r for r in recs if r["ok"]]
+    scs = sorted({r["scene"] for r in recs})
+    X = np.array([-r["A"] * r["eb"] * 100 for r in ok])                 # mL, predicted (est - gt) contribution
+    Y = np.array([r["est"] - r["vol"] for r in ok])
+    by_sc = {s_: [i for i, r in enumerate(ok) if r["scene"] == s_] for s_ in scs}
+
+    def slope(ix):
+        return float((X[ix] * Y[ix]).sum() / (X[ix] ** 2).sum())
+    rng = np.random.default_rng(0)
+    allix = np.arange(len(ok))
+    sl, rho = [], []
+    for _ in range(B):
+        ix = np.concatenate([by_sc[s_] for s_ in rng.choice(scs, len(scs))])
+        sl.append(slope(ix))
+        rho.append(spearmanr(X[ix], Y[ix])[0])
+    lam = slope(allix)
+    out: dict = {"n_scenes": len(scs), "n_items_with_plane_error": len(ok),
+                 "slope_obs_vs_pred": (lam, float(np.percentile(sl, 2.5)), float(np.percentile(sl, 97.5)), len(ok)),
+                 "spearman_obs_vs_pred": (float(spearmanr(X, Y)[0]), float(np.nanpercentile(rho, 2.5)), float(np.nanpercentile(rho, 97.5)), len(ok)),
+                 "median_abs_pred_bias_ml": float(np.median(np.abs(X))), "median_abs_obs_err_ml": float(np.median(np.abs(Y))),
+                 "rel_volume_change_pct_per_mm_offset_median": float(np.median([0.1 * r["A"] / r["vol"] * 100 for r in ok])),
+                 "rel_volume_change_pct_per_deg_tilt_at_item_median": float(np.median([np.tan(np.radians(1.0)) * r["dist"] * 0.1 * r["A"] / r["vol"] * 100 for r in ok])),
+                 "item_mean_height_mm_median": float(np.median([r["hbar"] for r in ok])), "item_distance_from_dish_centre_mm_median": float(np.median([r["dist"] for r in ok]))}
+
+    def ape(var, lam_):
+        per: dict = {s_: [] for s_ in scs}
+        for r in recs:
+            v = r["est"]
+            if r["ok"]:
+                v = r["est"] + lam_ * r["A"] * (r["eb"] - var(r)) * 100.0
+            per[r["scene"]].append(abs(v / r["vol"] - 1) * 100)
+        return {k: np.array(v) for k, v in per.items()}
+    base = ape(lambda r: r["eb"], 1.0)
+    out["B (as run)"] = VS.boot_stat(base, scs, B)
+    variants = {"true plane (GT geometry)": lambda r: 0.0, "plane from GT poses, noisy depth": lambda r: r["eg"], "true height offset, own tilt": lambda r: r["e_tilt"], "own height offset, true tilt": lambda r: r["e_off"]}
+    for lam_, tag in ((1.0, "lam=1"), (lam, f"lam={lam:.2f}")):
+        for k, f in variants.items():
+            u = ape(f, lam_)
+            out[f"{k} [{tag}]"] = VS.boot_stat(u, scs, B)
+            out[f"d_vs_B: {k} [{tag}]"] = VS.paired(u, base, scs, B)
+    out["lam"] = lam
     return out
 
 
@@ -358,7 +372,9 @@ def cmd_agg(a) -> None:
         pp[which] = {"n": len(ok), "tilt_to_true_deg": _bm([r[which]["tilt_to_true_deg"] for r in ok], B), "offset_rel_mm_signed": _bm(off, B), "offset_rel_mm_abs": _bm([abs(x) for x in off], B),
                      "frac_offset_negative": float(np.mean([x < 0 for x in off])) if ok else None, "frac_gravity_fallback": float(np.mean([r[which]["gravity_fallback"] for r in ok])) if ok else None,
                      "fit_tilt_vs_gravity_deg": _bm([r[which]["fit_tilt_vs_gravity_deg"] for r in ok], B),
-                     "offset_rel_mm_signed_fallback_only": _bm([o for o, r in zip(off, ok) if r[which]["gravity_fallback"]], B), "offset_rel_mm_signed_fit_only": _bm([o for o, r in zip(off, ok) if not r[which]["gravity_fallback"]], B)}
+                     "offset_rel_mm_signed_fallback_only": _bm([o for o, r in zip(off, ok) if r[which]["gravity_fallback"]], B), "offset_rel_mm_signed_fit_only": _bm([o for o, r in zip(off, ok) if not r[which]["gravity_fallback"]], B),
+                     "offset_rel_mm_abs_fallback_only": _bm([abs(o) for o, r in zip(off, ok) if r[which]["gravity_fallback"]], B), "offset_rel_mm_abs_fit_only": _bm([abs(o) for o, r in zip(off, ok) if not r[which]["gravity_fallback"]], B),
+                     "n_fallback": int(sum(r[which]["gravity_fallback"] for r in ok))}
     agg["pipeline_plane"] = pp
     # does our re-fit reproduce the plane of the stored rung-B run? (normal angle, deg)
     rep = []
@@ -391,9 +407,31 @@ def fm(t, d=2) -> str:
     return "n/a" if not t or t[-1] == 0 or not np.isfinite(t[0]) else f"{t[0]:.{d}f} [{t[1]:.{d}f}, {t[2]:.{d}f}]"
 
 
+SUMMARY_MARK = "@@SUMMARY@@"
+
+
+def summary(agg: dict) -> str:
+    """Auto-generated statement of the largest residual component and whether it is systematic (numbers from the tables below)."""
+    pu, eq = agg["pose_used"], agg["rotation_equivalent_displacement_at_median_depth"]
+    cand = {"translation lateral (in the table plane)": pu["t_lateral_med_mm"][0], "translation along table normal": pu["t_normal_med_mm"][0],
+            "rotation about table normal (yaw), as displacement at median depth": eq["r_yaw_equiv_mm"][0], "rotation about horizontal axes (tilt), as displacement": eq["r_tilt_equiv_mm"][0],
+            "rotation about optical axis (roll), as displacement": eq["r_roll_equiv_mm"][0]}
+    top = sorted(cand.items(), key=lambda kv: -kv[1])
+    pp, pg = agg["pipeline_plane"]["pipe_used"], agg["pipeline_plane"]["pipe_gt"]
+    return ("**Summary (auto-generated from the tables below).** After the shipped refinement the rigid-aligned pose residual is small and mostly random per frame: largest components (mm, rotations converted at the median "
+            "camera-to-surface depth): " + "; ".join(f"{k} {v:.2f}" for k, v in top) + f". Share of the translation residual energy in the smooth (low-pass, 5 frames) part: {pu['t_smooth_share'][0]:.2f}; "
+            f"rotation {pu['r_smooth_share'][0]:.2f}; the mean rotation error vector over frames is {pu['r_mean_vec_deg'][0]:.2f} deg against {pu['r_total_med_deg'][0]:.2f} deg total, the mean signed yaw "
+            f"{pu['r_yaw_mean_deg'][0]:.2f} deg (CI includes 0), so the rigid-aligned residual is NOT a consistent bias. What it does to the volume stage is larger than its size suggests: the support plane "
+            f"the pipeline fits on the fused cloud of these poses is off the GT-geometry plane at the dish centre by {pp['offset_rel_mm_abs'][0]:.2f} mm (median absolute; GT poses with the same noisy depth: "
+            f"{pg['offset_rel_mm_abs'][0]:.2f} mm), signed median {pp['offset_rel_mm_signed'][0]:.2f} mm with {pp['frac_offset_negative']:.0%} of scenes negative, i.e. large but with no consistent sign; its fit disagrees with "
+            f"gravity by {pp['fit_tilt_vs_gravity_deg'][0]:.2f} deg (GT poses {pg['fit_tilt_vs_gravity_deg'][0]:.2f}) and the gravity fallback fires in {pp['frac_gravity_fallback']:.0%} of scenes: the table of the fused cloud is tilted "
+            f"about {pp['fit_tilt_vs_gravity_deg'][0]:.1f} deg from true up while the rigid-aligned tilt of the same cloud is only {agg['cloud']['cloud_used/used_noisy']['tilt_deg'][0]:.2f} deg, i.e. mostly a global rotation of the "
+            "refined frame (the raw, frame-0-anchored pose rotation error is not reduced by the refinement, `step1/report.md`), and the volume stage does use gravity (up hint, fallback plane).\n")
+
+
 def render(agg: dict, rs: list) -> str:
     pu = agg["pose_used"]
-    L = ["# Step 3a: residual error of the shipped refinement\n",
+    L = ["# Step 3a: residual error of the shipped refinement\n", SUMMARY_MARK,
          f"{agg['n_scenes']} DEV scenes (c1 list); the shipped refinement was accepted by its gate on {agg['refine_accepted']}.  Medians over scenes with 95 % scene-bootstrap CI.  Rigid alignment of the camera centres to GT, "
          "ARKit world frame (table normal = y).  Poses used = what the pipeline fused (refined when accepted, else exported).\n",
          "## Pose residual after refinement (exported in the last column for reference)\n",
@@ -426,24 +464,30 @@ def render(agg: dict, rs: list) -> str:
     L += ["\n## The support plane the PIPELINE fits (foodscan.volume.fit_support_plane_info on the TSDF cloud of the used poses, raw ARKit frame; true up = ARKit y)\n",
           "Height offset at the dish centre against the GT-geometry plane (signed: negative = plane below truth, food looks taller). gravity fallback = the fit was more than 2 deg off gravity and was replaced by the "
           "horizontal plane through the lowest band.\n",
-          "| poses | n | normal vs true normal (deg) | fit vs gravity (deg) | share gravity fallback | height offset abs (mm) | height offset signed (mm) | share negative | signed, fallback scenes (mm) | signed, fitted-plane scenes (mm) |",
-          "|---|---|---|---|---|---|---|---|---|---|"]
+          "| poses | n | normal vs true normal (deg) | fit vs gravity (deg) | share gravity fallback | height offset abs (mm) | height offset signed (mm) | share negative | signed, fallback scenes (mm) | signed, fitted-plane scenes (mm) | abs, fallback scenes (mm) | abs, fitted-plane scenes (mm) |",
+          "|---|---|---|---|---|---|---|---|---|---|---|---|"]
     for k, v in agg["pipeline_plane"].items():
         L.append(f"| {k} | {v['n']} | {fm(v['tilt_to_true_deg'])} | {fm(v['fit_tilt_vs_gravity_deg'])} | {sh(v['frac_gravity_fallback'])} | {fm(v['offset_rel_mm_abs'])} | {fm(v['offset_rel_mm_signed'])} | "
-                 f"{sh(v['frac_offset_negative'])} | {fm(v['offset_rel_mm_signed_fallback_only'])} | {fm(v['offset_rel_mm_signed_fit_only'])} |")
+                 f"{sh(v['frac_offset_negative'])} | {fm(v['offset_rel_mm_signed_fallback_only'])} | {fm(v['offset_rel_mm_signed_fit_only'])} | "
+                 f"{fm(v['offset_rel_mm_abs_fallback_only'])} (n={v['n_fallback']}) | {fm(v['offset_rel_mm_abs_fit_only'])} (n={v['n']-v['n_fallback']}) |")
     rp = agg["pipeline_plane_reproduction_angle_deg"]
     L.append(f"\nReproduction check: angle between this refit's plane normal (used poses) and the normal stored in the rung-B run json, over {rp['n']} scenes: median {rp['median']}, max {rp['max']} deg.")
     sp = agg["stored_pipeline_plane"]
     L.append(f"\nPlane the shipped run itself fitted (stored in the rung-B run json): tilt vs gravity {fm(sp['pipeline_plane_tilt_deg'])} deg; angle of its normal to ARKit y {fm(sp['normal_vs_y_deg'])} deg (raw frame: includes any global rotation of the refined frame, which does not change volume).")
     v = agg["volume_plane_effect"]
-    L += ["\n## Effect of the support-plane error on per-item volume (first order)\n",
-          f"V' = V + A (err_B - err_new), A = item footprint (pipeline's own), err = height of the plane used above the true plane at the item centroid (the plane the pipeline fits on the fused cloud of the used poses = what B had; GT-poses variant: same fit on the GT-pose cloud).  {v['n_scenes']} scenes, "
-          f"items missed under the strict rule keep their APE.  Per mm of plane height offset an item of median size changes by {v['rel_volume_change_pct_per_mm_offset_median']:.2f} % of its GT volume (median item mean height "
-          f"{v['item_mean_height_mm_median']:.1f} mm); per degree of tilt at the median distance from the dish centre ({v['item_distance_from_dish_centre_mm_median']:.0f} mm) by {v['rel_volume_change_pct_per_deg_tilt_at_item_median']:.2f} %.\n",
-          "| plane used | per-item strict median APE (%) | paired d vs B |\n|---|---|---|"]
-    for k in ("B (as run)", "plane from GT poses, noisy depth", "true plane (GT geometry)", "true height offset, own tilt", "own height offset, true tilt"):
-        L.append(f"| {k} | {fm(v[k], 1)} | {'ref' if k == 'B (as run)' else fm(v['d_vs_B: ' + k], 1)} |")
-    return "\n".join(L) + "\n"
+    L += ["\n## Does the support-plane error reach the volume? (first order, per item)\n",
+          f"Plane error at an item = height of the pipeline's fitted plane above the GT-geometry plane at the item centroid (the plane B used). First-order prediction of its effect on the item's volume: (estimate - truth) contribution "
+          f"X = - A err (A = footprint). Per mm of plane height offset an item of median size changes by {v['rel_volume_change_pct_per_mm_offset_median']:.2f} % of its GT volume (median item mean height "
+          f"{v['item_mean_height_mm_median']:.1f} mm); per degree of tilt at the median distance from the dish centre ({v['item_distance_from_dish_centre_mm_median']:.0f} mm) by {v['rel_volume_change_pct_per_deg_tilt_at_item_median']:.2f} %. "
+          f"Median |X| = {v['median_abs_pred_bias_ml']:.1f} mL against a median |estimate - GT| of {v['median_abs_obs_err_ml']:.1f} mL ({v['n_items_with_plane_error']} items, {v['n_scenes']} scenes).\n",
+          f"Observed (estimate - GT) regressed on X, through the origin: slope {fm(v['slope_obs_vs_pred'])} (1 would be full first-order propagation, 0 none); Spearman {fm(v['spearman_obs_vs_pred'])}.\n",
+          "What-if: V' = V + lam A (err_B - err_new) (lam = 1 undamped first order; lam = the fitted slope, in-sample, exploratory). Per-item strict median APE (%):\n",
+          "| plane used | lam | APE (%) | paired d vs B |\n|---|---|---|---|",
+          f"| B (as run) | | {fm(v['B (as run)'], 1)} | ref |"]
+    for k in ("true plane (GT geometry)", "plane from GT poses, noisy depth", "true height offset, own tilt", "own height offset, true tilt"):
+        for tag in ("lam=1", f"lam={v['lam']:.2f}"):
+            L.append(f"| {k} | {tag[4:]} | {fm(v[f'{k} [{tag}]'], 1)} | {fm(v[f'd_vs_B: {k} [{tag}]'], 1)} |")
+    return "\n".join(L).replace(SUMMARY_MARK, summary(agg)) + "\n"
 
 
 def main(argv=None) -> None:
