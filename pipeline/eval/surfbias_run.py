@@ -173,7 +173,7 @@ def smooth_pose_noise(n: int, rng, lat_mm: float, vert_mm: float, rot_deg: float
     return dt, rv
 
 
-def install_rungs(jit: dict, smooth: dict | None = None):
+def install_rungs(jit: dict, smooth: dict | None = None, refit_dir: Path | None = None):
     """volseg_run.setup / rung_spec understand N and P only: strip the S (smooth pose error) and J (i.i.d. jitter) flags and apply them to the GT poses written by setup (S first, then J)."""
     from scipy.spatial.transform import Rotation as Rot
 
@@ -183,10 +183,21 @@ def install_rungs(jit: dict, smooth: dict | None = None):
     o_setup, o_spec = V.setup, V.rung_spec
 
     def setup(sd, cl, rung):
-        o_setup(sd, cl, rung.replace("J", "").replace("S", ""))
-        if "J" not in rung and "S" not in rung:
+        o_setup(sd, cl, rung.replace("J", "").replace("S", "").replace("A", ""))
+        if "J" not in rung and "S" not in rung and "A" not in rung:
             return
         rows = [json.loads(ln) for ln in (cl / "frames.jsonl").read_text().splitlines() if ln.strip()]
+        if "A" in rung:      # PA: the shipped-refinement poses R0 (stored refit of the SAME sensor) rigidly aligned to the GT frame: the per-frame residual of the shipped pipeline without its global frame error
+            from eval import posefix_poseerr as PE
+            z = np.load(Path(refit_dir) / f"{sd.name}.npz", allow_pickle=False)
+            Gp = np.array([r["transform"] for r in rows], float)
+            E = np.array([json.loads(ln)["transform"] for ln in (sd / "frames.jsonl").read_text().splitlines() if ln.strip()], float)
+            P0 = np.asarray(z["refined"], float) if json.loads(str(z["info"])).get("mode") == "refine" and len(z["refined"]) == len(rows) else E
+            Rr, tt = PE.umeyama(P0[:, :3, 3], Gp[:, :3, 3])
+            M = np.eye(4)
+            M[:3, :3], M[:3, 3] = Rr, tt
+            for r, T in zip(rows, P0):
+                r["transform"] = (M @ T).tolist()
         seed = int(json.loads((sd / "gt.json").read_text())["scene_id"].lstrip("s") or 0)
         if "S" in rung:
             sm = smooth or {"lat_mm": 1.9, "vert_mm": 0.285, "rot_deg": 0.64, "win": 5}
@@ -213,7 +224,7 @@ def install_rungs(jit: dict, smooth: dict | None = None):
             for r in out:
                 f.write(json.dumps(r) + "\n")
 
-    V.setup, V.rung_spec = setup, (lambda name: o_spec(name.replace("J", "").replace("S", "")))
+    V.setup, V.rung_spec = setup, (lambda name: o_spec(name.replace("J", "").replace("S", "").replace("A", "")))
     V._surfbias_patched = True
 
 
@@ -302,9 +313,9 @@ def score_scene(sd: Path, rung: str, res: dict, rec: dict) -> dict:
 
 
 def run_scene(sd: Path, sset: str, rung: str, out_root: Path, tag: str, kw: dict, keep_caps: bool, jit: dict, arm: str = "stock", pin: str | None = None, pin_root: Path | None = None,
-              smooth: dict | None = None) -> dict:
+              smooth: dict | None = None, refit_dir: Path | None = None) -> dict:
     from eval import volseg_run as V
-    install_rungs(jit, smooth)
+    install_rungs(jit, smooth, refit_dir)
     rec: dict = {}
     restore = install_capture(rec)
     restore_arm = None
@@ -360,6 +371,7 @@ def main(argv=None) -> None:
     ap.add_argument("--smooth-vert-mm", type=float, default=0.285)
     ap.add_argument("--smooth-rot-deg", type=float, default=0.64)
     ap.add_argument("--smooth-win", type=int, default=5)
+    ap.add_argument("--refit-dir", type=Path, default=None, help="rungs with an A (PA): directory of the stored shipped-refinement poses of this sensor (<scene>.npz, eval.posefix_poseerr refit format)")
     ap.add_argument("--shard", type=int, default=0)
     ap.add_argument("--nshards", type=int, default=1)
     ap.add_argument("--limit", type=int)
@@ -376,7 +388,7 @@ def main(argv=None) -> None:
                 continue
             f.parent.mkdir(parents=True, exist_ok=True)
             try:
-                res = run_scene(sd, sset, rung, a.out, a.tag, kw, a.caps, jit, a.arm, a.pin, a.pin_root, smooth)
+                res = run_scene(sd, sset, rung, a.out, a.tag, kw, a.caps, jit, a.arm, a.pin, a.pin_root, smooth, a.refit_dir)
             except Exception as e:                                                             # noqa: BLE001
                 res = {"scene": sd.name, "set": sset, "rung": rung, "tag": a.tag, "error": repr(e), "tb": traceback.format_exc()[-2000:]}
             tmp = f.with_suffix(".tmp")
