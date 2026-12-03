@@ -302,6 +302,7 @@ def main(argv=None):
     ap.add_argument("--key", default="group_asset")
     ap.add_argument("--lc", action="store_true")
     ap.add_argument("--m4dir", default=None)
+    ap.add_argument("--trainarm", default="gt", choices=["gt", "sam"], help="oodgt: which pool arm the models are fitted on (the stack's checkpoint was fitted on the SAM arm)")
     a = ap.parse_args(argv)
     a.out.mkdir(parents=True, exist_ok=True)
     if a.cmd == "cvgt":
@@ -310,13 +311,13 @@ def main(argv=None):
         print(json.dumps(r["table"], default=float)[:2000])
         return
     if a.cmd == "oodgt":                                              # GT-mask arm: models fitted on the pool's GT-mask runs, scored on the held-out sets' GT-mask runs
-        gt = D.load_pool(a.runs, "gt")
+        gt = D.load_pool(a.runs, a.trainarm)
         for nm in ("pilot", "segbench", "v8"):
             d = Path(a.gtruns) / nm
             if not d.exists():
                 continue
             t = D.load_flat_dir(d, nm)
-            r = run_ood(gt, t, a.out, a.ckpt, f"gt_{nm}")
+            r = run_ood(gt, t, a.out, a.ckpt, f"gt_{nm}" if a.trainarm == "gt" else f"gt_{nm}_samtrain")
             print(nm, r["n_items"], r["n_scenes"], json.dumps(r["table"], default=float)[:1500])
         return
     pool, ood = _tables(a)
