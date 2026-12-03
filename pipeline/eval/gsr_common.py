@@ -197,3 +197,40 @@ def global_up_error_deg(P, G) -> float:
     from eval import posefix_poseerr as PE
     Rm = PE.chordal_rotation(np.asarray(P)[:, :3, :3], np.asarray(G)[:, :3, :3])
     return float(np.degrees(np.arccos(np.clip(Rm @ UP @ UP, -1, 1))))
+
+
+def spec_gt_poses(scan_dir) -> np.ndarray | None:
+    """True camera-to-world poses (ARKit frame and axes) of the frames of a scan from the generator's spec: world_to_arkit @ spec camera c2w, picked with gt.json `gt_frame_map` (frame-subset
+    variants of eval.tdsim_views) or all frames.  The exported pose of the same frame is world_to_arkit @ drift_i @ true_i (see synth.lidar.perturb_poses), so this is exact for ANY subset or
+    rescaled-drift variant.  None when the spec cannot be found (spec dir = <generator root>/specs/<scene>/spec.json; generator root from gt.json depth_sensor.source_scan / views_subset.from, the
+    scan dir's own grand-parent, or $GSR_GEN)."""
+    import os
+    sd = Path(scan_dir)
+    gt = json.loads((sd / "gt.json").read_text())
+    sid = gt["scene_id"]
+    roots = [Path(os.environ["GSR_GEN"])] if os.environ.get("GSR_GEN") else []
+    for key in (("depth_sensor", "source_scan"), ("views_subset", "from")):
+        v = (gt.get(key[0]) or {}).get(key[1])
+        if v:
+            roots += [Path(v).parent.parent, Path(v).parent.parent.parent]
+    roots.append(sd.parent.parent)
+    spec = next((r / "specs" / sid / "spec.json" for r in roots if (r / "specs" / sid / "spec.json").exists()), None)
+    if spec is None:
+        return None
+    true = json.loads(spec.read_text())["camera"]["c2w"]
+    idx = gt.get("gt_frame_map") or list(range(len(true)))
+    W2A = np.array(gt["world_to_arkit"])
+    return np.array([W2A @ np.array(true[i]) for i in idx], float)
+
+
+def gt_poses(scan_dir) -> np.ndarray:
+    """GT camera-to-world (ARKit) poses in frames.jsonl order: from the generator spec when found (exact for every variant), else the harness reconstruction (posefix_harness.scene_poses =
+    eval.sam3d_synth_drift.gt_poses, exact only when the rows are ALL frames of the generator's scan with the exported noise parameters).  Frame-subset variants without a spec raise."""
+    from eval import posefix_harness as H
+    G = spec_gt_poses(scan_dir)
+    if G is not None:
+        return G
+    gt = json.loads((Path(scan_dir) / "gt.json").read_text())
+    if gt.get("gt_frame_map") or gt.get("views_subset"):
+        raise FileNotFoundError(f"{scan_dir}: frame-subset scan but the generator spec was not found (set GSR_GEN)")
+    return np.array(H.scene_poses(scan_dir)["G"], float)
