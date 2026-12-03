@@ -170,7 +170,18 @@ Downstream: scene `gt.json` items carry `asset_id`; `SPLIT_v2.json` maps `id` to
 
 ## 7. Smoke test (6 scenes, pool v2)
 
-SMOKE_PLACEHOLDER
+Job `poolwide_smoke` (one GPU on `gpu_rtx6000`, `--nice=300`, about 45 min, `scripts/bouchet/poolwide_smoke.sbatch`): 2 held-out, 2 val and 2 train scenes taken from the front of the pool-v2 queue
+(`s930000/s930001`, `s920000/s920001`, `s910000/s910001`), generated with exactly the nightgen recipe (hard preset, MPM settle 2.0 s, 24 views, 128 spp, `iphone_v2` noise, `--mesh-only`, crowded layout, gap 0.1-0.4 mm,
+`--assets assets_<split>.jsonl` of the v2 plan, `--collision-cache collision_v2`, `--asset-rejects asset_rejects_v2.json`), then `synth.qa_gate --assets pool_v2_index.jsonl`. One GPU job; logged in COORDINATION.md before submission.
+
+* All 6 scenes generated (246-631 s each, 0 failures, 0 retries) and **the QA gate passes 6 of 6 with 0 warnings** (`results/poolwide/smoke/qa_summary.md`, per-scene `qa_*.json`; checks include `D1_volume_vs_asset` max 2.2e-7, `F4_magenta` 0, `B1/B2/B3` overlap / penetration 0 to 0.6 mm,
+  `C1..C4` floating / off-container / stability, `H1_item_colour` median 13.7 dE).
+* Items: 27 items in the 6 scenes, 23 of them from new meshes (11 closed extras, 12 repaired), 8 are `usable_downranked`, categories drawn from the right split only (test: Gyoza, Chicken_Nugget, Bell Pepper, Chicken_wings, Tortilla_Chips, Cereal bars;
+  val: Tomato_slice, Crab cake, Falafel, Kiwi, Tomato, Fried mushrooms; train: Broccoli, Cauliflower, Cinnamon_Roll, Tofu, Melons, Muffin, Green_Bean).
+* For every item `volume_ml` (the asset label) equals `scene_volume_ml` (the volume of the rendered mesh), including the repaired meshes (e.g. `Bell Pepper_new_bell_pepper_4` 25.8 / 25.8 mL, `Cereal bars_new_cereal_bar_3` 61.4 / 61.4): the closed copies satisfy the generator's own volume check, which an open mesh would not.
+* A CPU run (`poolwide_smoke_cpu.sbatch`, no CUDA: the generator fell back from MPM to Bullet, 6 views, 32 spp) of the same scenes was started first as a fallback while the GPU queue was full; 4 scenes were made and it was cancelled when the GPU job finished. It is not part of the evidence.
+* I looked at one frame of a test, a val and a train scene: items sit on the dish, textures are plausible (yellow-green casts of the nugget / chip / pepper textures are visible, as in v1), no black holes or magenta.
+Not covered by the smoke test: SAM 3 / volume pipeline on the new scenes, TrueDepth variants (`tdsim_make`), the finisher / manifest chain, throughput over a long run.
 
 ## 8. Not verified, caveats, reproduction
 
@@ -185,5 +196,5 @@ SMOKE_PLACEHOLDER
   (about 1.5 min per mesh, serial; `poolwide_coacd_par.sbatch` runs extra workers on the same cache). `poolwide_deploy.sh TAG` copies the code. The new `path` fields in `pool_v2_index.jsonl` must be re-pointed if the scratch tree moves.
 * The per-category counts in `SPLIT_v2.json` are small for some held-out categories (Shrimp 2, Nutrition bars 1 usable mesh), so held-out numbers per category are coarse.
 
-Code: `pipeline/eval/poolwide_{inventory,stage,census,add33,repair,repair_run,repair_report,patch,audit,pool,split}.py`, tests `pipeline/tests/test_poolwide_*.py` (18 tests, no cluster data needed), scripts `scripts/bouchet/poolwide_*`.
+Code: `pipeline/eval/poolwide_{inventory,stage,census,add33,repair,repair_run,repair_report,patch,audit,pool,split}.py`, tests `pipeline/tests/test_poolwide_*.py` (22 tests, no cluster data needed), scripts `scripts/bouchet/poolwide_*`.
 Small result files: `results/poolwide/` (`inventory*`, `repair_*`, `audit.*`, `rejects_{extra,rep}.json`, `selection_*.json`, `v2/`, `raw/` = study outputs).

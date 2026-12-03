@@ -1,0 +1,1296 @@
+{
+ "scene": "s910000",
+ "path": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/poolwide/smoke/gen/scans/s910000",
+ "status": "pass",
+ "failed": [],
+ "warned": [],
+ "checks": {
+  "A1_files": {
+   "status": "pass",
+   "value": 0,
+   "threshold": 0,
+   "msg": "24 frames x 6 file kinds complete"
+  },
+  "A2_frames_jsonl": {
+   "status": "pass",
+   "value": 6.661338147750939e-16,
+   "threshold": {
+    "warn": 0.0001,
+    "fail": 0.01
+   },
+   "msg": "24 poses, max rotation error 6.7e-16"
+  },
+  "A3_gt_json": {
+   "status": "pass",
+   "value": 6,
+   "threshold": 0,
+   "msg": "6 items valid"
+  },
+  "A4_image_sizes": {
+   "status": "pass",
+   "value": 0,
+   "threshold": 0,
+   "msg": "image / mask / intrinsics / depth sizes consistent"
+  },
+  "D3_visible_in_amodal": {
+   "status": "na",
+   "value": null,
+   "threshold": null,
+   "msg": "no gt/amodal files"
+  },
+  "D4_masks_vs_seg": {
+   "status": "pass",
+   "value": 0.0,
+   "threshold": {
+    "warn": 0.0,
+    "fail": 1e-05
+   },
+   "msg": "masks != seg(253/254 zeroed) on 0.0000% of pixels"
+  },
+  "D5_item_visibility": {
+   "status": "pass",
+   "value": 24.0,
+   "threshold": {
+    "warn": 6,
+    "fail": 3
+   },
+   "msg": "min visible frames per item 24 (>= 400 px each); per item {1: 24, 2: 24, 3: 24, 4: 24, 5: 24, 6: 24}",
+   "per_item": {
+    "1": 24,
+    "2": 24,
+    "3": 24,
+    "4": 24,
+    "5": 24,
+    "6": 24
+   },
+   "gt_frames_visible": {
+    "1": 24,
+    "2": 24,
+    "3": 24,
+    "4": 24,
+    "5": 24,
+    "6": 24
+   }
+  },
+  "D6_item_footprint": {
+   "status": "pass",
+   "value": 36958,
+   "threshold": 400.0,
+   "msg": "smallest max footprint 36958 px",
+   "per_item": {
+    "1": {
+     "max_px": 41827,
+     "median_px": 34668.0
+    },
+    "2": {
+     "max_px": 43246,
+     "median_px": 32221.5
+    },
+    "3": {
+     "max_px": 64312,
+     "median_px": 35647.5
+    },
+    "4": {
+     "max_px": 53460,
+     "median_px": 36642.5
+    },
+    "5": {
+     "max_px": 36958,
+     "median_px": 31947.5
+    },
+    "6": {
+     "max_px": 54773,
+     "median_px": 28758.0
+    }
+   }
+  },
+  "F1_exposure": {
+   "status": "pass",
+   "value": 0.0,
+   "threshold": {
+    "warn": 0.15,
+    "fail": 1.1
+   },
+   "msg": "0/24 frames with > 25% clipped px; mean luminance 129-153"
+  },
+  "F2_depth_valid": {
+   "status": "pass",
+   "value": 1.0,
+   "threshold": {
+    "warn": 0.7,
+    "fail": 0.3
+   },
+   "msg": "min valid frac depth 1.000 / smooth 1.000; max share outside 0.1-3.0 m 0.000"
+  },
+  "F3_depth_vs_clean": {
+   "status": "pass",
+   "value": 0.0019189119338989258,
+   "threshold": {
+    "warn": 0.01,
+    "fail": 0.03
+   },
+   "msg": "max-over-frames median |err| 1.9 mm, share > 50 mm 0.000, min overlap 1.000",
+   "median_err_m": 0.0019189119338989258,
+   "gt5cm_frac": 0.00010172526041666667,
+   "overlap_min": 1.0
+  },
+  "F4_magenta": {
+   "status": "pass",
+   "value": 0.0,
+   "threshold": {
+    "warn": 0,
+    "fail": 2
+   },
+   "msg": "item 1 magenta in 0 frames; worst whole-image magenta 0.00%"
+  },
+  "F5_item_texture": {
+   "status": "pass",
+   "value": 12.770719690527702,
+   "threshold": {
+    "warn": 2.0,
+    "fail": 0.5
+   },
+   "msg": "lowest band-passed colour std 12.77 levels (item 2); per item 1:30.0, 2:12.8, 3:31.6, 4:14.2, 5:13.5, 6:19.8",
+   "per_item": {
+    "1": 30.04053445887912,
+    "2": 12.770719690527702,
+    "3": 31.62789680572769,
+    "4": 14.198088505190864,
+    "5": 13.526047056498413,
+    "6": 19.822753082364827
+   }
+  },
+  "F6_noise_fireflies": {
+   "status": "pass",
+   "value": 0.2470966147763776,
+   "threshold": {
+    "warn": 4.0,
+    "fail": 10.0
+   },
+   "msg": "Immerkaer noise sigma max 0.25 levels (median 0.00); firefly frac max 0",
+   "noise_sigma": 0.2470966147763776,
+   "firefly_frac": 0.0
+  },
+  "F7_jpeg_size": {
+   "status": "pass",
+   "value": 0.06370768229166666,
+   "threshold": [
+    0.02,
+    0.5
+   ],
+   "msg": "median 172 kB (0.064 B/px), range 147-186 kB"
+  },
+  "B1_item_item_depth": {
+   "status": "pass",
+   "value": 0.0,
+   "threshold": {
+    "warn": 4.0,
+    "fail": 6.0
+   },
+   "msg": "worst pair 1 broccoli / 2 cauliflower: 0.0 mm",
+   "pairs": [
+    {
+     "a": 1,
+     "b": 2,
+     "a_name": "broccoli",
+     "b_name": "cauliflower",
+     "depth_mm": 0.0,
+     "depth_a_into_b_mm": 0.0,
+     "depth_b_into_a_mm": 0.0,
+     "overlap_ml": 0.0,
+     "overlap_frac": 0.0
+    },
+    {
+     "a": 1,
+     "b": 3,
+     "a_name": "broccoli",
+     "b_name": "cinnamon roll",
+     "depth_mm": 0.0,
+     "depth_a_into_b_mm": 0.0,
+     "depth_b_into_a_mm": 0.0,
+     "overlap_ml": 0.0,
+     "overlap_frac": 0.0
+    },
+    {
+     "a": 1,
+     "b": 4,
+     "a_name": "broccoli",
+     "b_name": "tofu",
+     "depth_mm": 0.0,
+     "depth_a_into_b_mm": 0.0,
+     "depth_b_into_a_mm": 0.0,
+     "overlap_ml": 0.0,
+     "overlap_frac": 0.0
+    },
+    {
+     "a": 1,
+     "b": 5,
+     "a_name": "broccoli",
+     "b_name": "melons",
+     "depth_mm": 0.0,
+     "depth_a_into_b_mm": 0.0,
+     "depth_b_into_a_mm": 0.0,
+     "overlap_ml": 0.0,
+     "overlap_frac": 0.0
+    },
+    {
+     "a": 1,
+     "b": 6,
+     "a_name": "broccoli",
+     "b_name": "muffin",
+     "depth_mm": 0.0,
+     "depth_a_into_b_mm": 0.0,
+     "depth_b_into_a_mm": 0.0,
+     "overlap_ml": 0.0,
+     "overlap_frac": 0.0
+    },
+    {
+     "a": 2,
+     "b": 3,
+     "a_name": "cauliflower",
+     "b_name": "cinnamon roll",
+     "depth_mm": 0.0,
+     "depth_a_into_b_mm": 0.0,
+     "depth_b_into_a_mm": 0.0,
+     "overlap_ml": 0.0,
+     "overlap_frac": 0.0
+    },
+    {
+     "a": 2,
+     "b": 4,
+     "a_name": "cauliflower",
+     "b_name": "tofu",
+     "depth_mm": 0.0,
+     "depth_a_into_b_mm": 0.0,
+     "depth_b_into_a_mm": 0.0,
+     "overlap_ml": 0.0,
+     "overlap_frac": 0.0
+    },
+    {
+     "a": 2,
+     "b": 5,
+     "a_name": "cauliflower",
+     "b_name": "melons",
+     "depth_mm": 0.0,
+     "depth_a_into_b_mm": 0.0,
+     "depth_b_into_a_mm": 0.0,
+     "overlap_ml": 0.0,
+     "overlap_frac": 0.0
+    },
+    {
+     "a": 2,
+     "b": 6,
+     "a_name": "cauliflower",
+     "b_name": "muffin",
+     "depth_mm": 0.0,
+     "depth_a_into_b_mm": 0.0,
+     "depth_b_into_a_mm": 0.0,
+     "overlap_ml": 0.0,
+     "overlap_frac": 0.0
+    },
+    {
+     "a": 3,
+     "b": 4,
+     "a_name": "cinnamon roll",
+     "b_name": "tofu",
+     "depth_mm": 0.0,
+     "depth_a_into_b_mm": 0.0,
+     "depth_b_into_a_mm": 0.0,
+     "overlap_ml": 0.0,
+     "overlap_frac": 0.0
+    },
+    {
+     "a": 3,
+     "b": 5,
+     "a_name": "cinnamon roll",
+     "b_name": "melons",
+     "depth_mm": 0.0,
+     "depth_a_into_b_mm": 0.0,
+     "depth_b_into_a_mm": 0.0,
+     "overlap_ml": 0.0,
+     "overlap_frac": 0.0
+    },
+    {
+     "a": 3,
+     "b": 6,
+     "a_name": "cinnamon roll",
+     "b_name": "muffin",
+     "depth_mm": 0.0,
+     "depth_a_into_b_mm": 0.0,
+     "depth_b_into_a_mm": 0.0,
+     "overlap_ml": 0.0,
+     "overlap_frac": 0.0
+    },
+    {
+     "a": 4,
+     "b": 5,
+     "a_name": "tofu",
+     "b_name": "melons",
+     "depth_mm": 0.0,
+     "depth_a_into_b_mm": 0.0,
+     "depth_b_into_a_mm": 0.0,
+     "overlap_ml": 0.0,
+     "overlap_frac": 0.0
+    },
+    {
+     "a": 4,
+     "b": 6,
+     "a_name": "tofu",
+     "b_name": "muffin",
+     "depth_mm": 0.0,
+     "depth_a_into_b_mm": 0.0,
+     "depth_b_into_a_mm": 0.0,
+     "overlap_ml": 0.0,
+     "overlap_frac": 0.0
+    },
+    {
+     "a": 5,
+     "b": 6,
+     "a_name": "melons",
+     "b_name": "muffin",
+     "depth_mm": 0.0,
+     "depth_a_into_b_mm": 0.0,
+     "depth_b_into_a_mm": 0.0,
+     "overlap_ml": 0.0,
+     "overlap_frac": 0.0
+    }
+   ],
+   "skipped": {},
+   "worst_pair": [
+    1,
+    2
+   ]
+  },
+  "B1_item_item_overlap": {
+   "status": "pass",
+   "value": 0.0,
+   "threshold": {
+    "warn": 0.03,
+    "fail": 0.05
+   },
+   "msg": "worst pair 1 broccoli / 2 cauliflower: 0.00 mL = 0.0 % of the smaller",
+   "pairs": [
+    {
+     "a": 1,
+     "b": 2,
+     "a_name": "broccoli",
+     "b_name": "cauliflower",
+     "depth_mm": 0.0,
+     "depth_a_into_b_mm": 0.0,
+     "depth_b_into_a_mm": 0.0,
+     "overlap_ml": 0.0,
+     "overlap_frac": 0.0
+    },
+    {
+     "a": 1,
+     "b": 3,
+     "a_name": "broccoli",
+     "b_name": "cinnamon roll",
+     "depth_mm": 0.0,
+     "depth_a_into_b_mm": 0.0,
+     "depth_b_into_a_mm": 0.0,
+     "overlap_ml": 0.0,
+     "overlap_frac": 0.0
+    },
+    {
+     "a": 1,
+     "b": 4,
+     "a_name": "broccoli",
+     "b_name": "tofu",
+     "depth_mm": 0.0,
+     "depth_a_into_b_mm": 0.0,
+     "depth_b_into_a_mm": 0.0,
+     "overlap_ml": 0.0,
+     "overlap_frac": 0.0
+    },
+    {
+     "a": 1,
+     "b": 5,
+     "a_name": "broccoli",
+     "b_name": "melons",
+     "depth_mm": 0.0,
+     "depth_a_into_b_mm": 0.0,
+     "depth_b_into_a_mm": 0.0,
+     "overlap_ml": 0.0,
+     "overlap_frac": 0.0
+    },
+    {
+     "a": 1,
+     "b": 6,
+     "a_name": "broccoli",
+     "b_name": "muffin",
+     "depth_mm": 0.0,
+     "depth_a_into_b_mm": 0.0,
+     "depth_b_into_a_mm": 0.0,
+     "overlap_ml": 0.0,
+     "overlap_frac": 0.0
+    },
+    {
+     "a": 2,
+     "b": 3,
+     "a_name": "cauliflower",
+     "b_name": "cinnamon roll",
+     "depth_mm": 0.0,
+     "depth_a_into_b_mm": 0.0,
+     "depth_b_into_a_mm": 0.0,
+     "overlap_ml": 0.0,
+     "overlap_frac": 0.0
+    },
+    {
+     "a": 2,
+     "b": 4,
+     "a_name": "cauliflower",
+     "b_name": "tofu",
+     "depth_mm": 0.0,
+     "depth_a_into_b_mm": 0.0,
+     "depth_b_into_a_mm": 0.0,
+     "overlap_ml": 0.0,
+     "overlap_frac": 0.0
+    },
+    {
+     "a": 2,
+     "b": 5,
+     "a_name": "cauliflower",
+     "b_name": "melons",
+     "depth_mm": 0.0,
+     "depth_a_into_b_mm": 0.0,
+     "depth_b_into_a_mm": 0.0,
+     "overlap_ml": 0.0,
+     "overlap_frac": 0.0
+    },
+    {
+     "a": 2,
+     "b": 6,
+     "a_name": "cauliflower",
+     "b_name": "muffin",
+     "depth_mm": 0.0,
+     "depth_a_into_b_mm": 0.0,
+     "depth_b_into_a_mm": 0.0,
+     "overlap_ml": 0.0,
+     "overlap_frac": 0.0
+    },
+    {
+     "a": 3,
+     "b": 4,
+     "a_name": "cinnamon roll",
+     "b_name": "tofu",
+     "depth_mm": 0.0,
+     "depth_a_into_b_mm": 0.0,
+     "depth_b_into_a_mm": 0.0,
+     "overlap_ml": 0.0,
+     "overlap_frac": 0.0
+    },
+    {
+     "a": 3,
+     "b": 5,
+     "a_name": "cinnamon roll",
+     "b_name": "melons",
+     "depth_mm": 0.0,
+     "depth_a_into_b_mm": 0.0,
+     "depth_b_into_a_mm": 0.0,
+     "overlap_ml": 0.0,
+     "overlap_frac": 0.0
+    },
+    {
+     "a": 3,
+     "b": 6,
+     "a_name": "cinnamon roll",
+     "b_name": "muffin",
+     "depth_mm": 0.0,
+     "depth_a_into_b_mm": 0.0,
+     "depth_b_into_a_mm": 0.0,
+     "overlap_ml": 0.0,
+     "overlap_frac": 0.0
+    },
+    {
+     "a": 4,
+     "b": 5,
+     "a_name": "tofu",
+     "b_name": "melons",
+     "depth_mm": 0.0,
+     "depth_a_into_b_mm": 0.0,
+     "depth_b_into_a_mm": 0.0,
+     "overlap_ml": 0.0,
+     "overlap_frac": 0.0
+    },
+    {
+     "a": 4,
+     "b": 6,
+     "a_name": "tofu",
+     "b_name": "muffin",
+     "depth_mm": 0.0,
+     "depth_a_into_b_mm": 0.0,
+     "depth_b_into_a_mm": 0.0,
+     "overlap_ml": 0.0,
+     "overlap_frac": 0.0
+    },
+    {
+     "a": 5,
+     "b": 6,
+     "a_name": "melons",
+     "b_name": "muffin",
+     "depth_mm": 0.0,
+     "depth_a_into_b_mm": 0.0,
+     "depth_b_into_a_mm": 0.0,
+     "overlap_ml": 0.0,
+     "overlap_frac": 0.0
+    }
+   ],
+   "skipped": {},
+   "worst_pair": [
+    1,
+    2
+   ]
+  },
+  "B2_item_container": {
+   "status": "pass",
+   "value": 0.0,
+   "threshold": {
+    "warn": 3.0,
+    "fail": 5.0
+   },
+   "msg": "item 1 broccoli 0.0 mm below the container surface",
+   "per_item": [
+    {
+     "id": 1,
+     "name": "broccoli",
+     "depth_mm": 0.0,
+     "n_in_footprint": 9128
+    },
+    {
+     "id": 2,
+     "name": "cauliflower",
+     "depth_mm": 0.0,
+     "n_in_footprint": 6810
+    },
+    {
+     "id": 3,
+     "name": "cinnamon roll",
+     "depth_mm": 0.0,
+     "n_in_footprint": 7296
+    },
+    {
+     "id": 4,
+     "name": "tofu",
+     "depth_mm": 0.0,
+     "n_in_footprint": 6525
+    },
+    {
+     "id": 5,
+     "name": "melons",
+     "depth_mm": 0.0,
+     "n_in_footprint": 6536
+    },
+    {
+     "id": 6,
+     "name": "muffin",
+     "depth_mm": 0.0,
+     "n_in_footprint": 7361
+    }
+   ]
+  },
+  "B3_item_table": {
+   "status": "pass",
+   "value": 0.0,
+   "threshold": {
+    "warn": 3.0,
+    "fail": 6.0
+   },
+   "msg": "item 1 broccoli 0.0 mm below the table",
+   "per_item": [
+    {
+     "id": 1,
+     "name": "broccoli",
+     "below_table_mm": 0.0,
+     "below_container_base_mm": 0.0
+    },
+    {
+     "id": 2,
+     "name": "cauliflower",
+     "below_table_mm": 0.0,
+     "below_container_base_mm": 0.0
+    },
+    {
+     "id": 3,
+     "name": "cinnamon roll",
+     "below_table_mm": 0.0,
+     "below_container_base_mm": 0.0
+    },
+    {
+     "id": 4,
+     "name": "tofu",
+     "below_table_mm": 0.0,
+     "below_container_base_mm": 0.0
+    },
+    {
+     "id": 5,
+     "name": "melons",
+     "below_table_mm": 0.0,
+     "below_container_base_mm": 0.0
+    },
+    {
+     "id": 6,
+     "name": "muffin",
+     "below_table_mm": 0.0,
+     "below_container_base_mm": 0.0
+    }
+   ],
+   "below_table_mm": 0.0,
+   "below_container_base_mm": 0.0
+  },
+  "C1_floating": {
+   "status": "pass",
+   "value": 0.8727744082002514,
+   "threshold": {
+    "warn": 6.0,
+    "fail": 12.0
+   },
+   "msg": "item 1 broccoli floats 0.9 mm above its support",
+   "gaps_mm": [
+    0.8727744082002514,
+    0.2366956135104872,
+    0.40341808434680526,
+    0.21287650192750596,
+    0.28978540841775363,
+    0.3216054378111428
+   ],
+   "per_item": [
+    {
+     "id": 1,
+     "name": "broccoli",
+     "gap_mm": 0.8727744082002514,
+     "supported": true
+    },
+    {
+     "id": 2,
+     "name": "cauliflower",
+     "gap_mm": 0.2366956135104872,
+     "supported": true
+    },
+    {
+     "id": 3,
+     "name": "cinnamon roll",
+     "gap_mm": 0.40341808434680526,
+     "supported": true
+    },
+    {
+     "id": 4,
+     "name": "tofu",
+     "gap_mm": 0.21287650192750596,
+     "supported": true
+    },
+    {
+     "id": 5,
+     "name": "melons",
+     "gap_mm": 0.28978540841775363,
+     "supported": true
+    },
+    {
+     "id": 6,
+     "name": "muffin",
+     "gap_mm": 0.3216054378111428,
+     "supported": true
+    }
+   ],
+   "n_unsupported": 0
+  },
+  "C2_off_container": {
+   "status": "pass",
+   "value": 0.0,
+   "threshold": {
+    "outside_share": {
+     "warn": 0.25,
+     "fail": 0.5
+    },
+    "centroid_margin_mm": 0.0
+   },
+   "msg": "",
+   "per_item": [
+    {
+     "id": 1,
+     "name": "broccoli",
+     "off_container_flag": false,
+     "centroid_excess_mm": -81.40769265739351,
+     "outside_share": 0.0,
+     "table_off_samples": 0
+    },
+    {
+     "id": 2,
+     "name": "cauliflower",
+     "off_container_flag": false,
+     "centroid_excess_mm": -94.64565574413827,
+     "outside_share": 0.0,
+     "table_off_samples": 0
+    },
+    {
+     "id": 3,
+     "name": "cinnamon roll",
+     "off_container_flag": false,
+     "centroid_excess_mm": -96.63606728493055,
+     "outside_share": 0.0,
+     "table_off_samples": 0
+    },
+    {
+     "id": 4,
+     "name": "tofu",
+     "off_container_flag": false,
+     "centroid_excess_mm": -139.34677865595188,
+     "outside_share": 0.0,
+     "table_off_samples": 0
+    },
+    {
+     "id": 5,
+     "name": "melons",
+     "off_container_flag": false,
+     "centroid_excess_mm": -84.72242748659853,
+     "outside_share": 0.0,
+     "table_off_samples": 0
+    },
+    {
+     "id": 6,
+     "name": "muffin",
+     "off_container_flag": false,
+     "centroid_excess_mm": -77.94669396114855,
+     "outside_share": 0.0,
+     "table_off_samples": 0
+    }
+   ],
+   "off_container_flags": []
+  },
+  "C3_over_rim": {
+   "status": "pass",
+   "value": 0.0,
+   "threshold": {
+    "warn": 15.0,
+    "fail": 30.0
+   },
+   "msg": "item 1 broccoli hangs 0.0 mm over the rim",
+   "per_item": [
+    {
+     "id": 1,
+     "name": "broccoli",
+     "excess_mm": 0.0,
+     "share_beyond": 0.0,
+     "com_above_rim_outside": false
+    },
+    {
+     "id": 2,
+     "name": "cauliflower",
+     "excess_mm": 0.0,
+     "share_beyond": 0.0,
+     "com_above_rim_outside": false
+    },
+    {
+     "id": 3,
+     "name": "cinnamon roll",
+     "excess_mm": 0.0,
+     "share_beyond": 0.0,
+     "com_above_rim_outside": false
+    },
+    {
+     "id": 4,
+     "name": "tofu",
+     "excess_mm": 0.0,
+     "share_beyond": 0.0,
+     "com_above_rim_outside": false
+    },
+    {
+     "id": 5,
+     "name": "melons",
+     "excess_mm": 0.0,
+     "share_beyond": 0.0,
+     "com_above_rim_outside": false
+    },
+    {
+     "id": 6,
+     "name": "muffin",
+     "excess_mm": 0.0,
+     "share_beyond": 0.0,
+     "com_above_rim_outside": false
+    }
+   ],
+   "max_excess_mm": 0.0,
+   "max_share": 0.0
+  },
+  "C4_stability": {
+   "status": "pass",
+   "value": 0.0,
+   "threshold": {
+    "tip_mm": {
+     "warn": 5.0,
+     "fail": 15.0
+    },
+    "tip_rel": {
+     "warn": 0.05,
+     "fail": 0.2
+    }
+   },
+   "msg": "worst item 1 broccoli: CoM 0.0 mm outside its support (0 % of width); settle residual keys: meta.settle_at_rest, meta.settle_max_speed_mps, meta.settle_max_ang_speed_rad_s, meta.settle_max_drift_mm, meta.settle_max_rot_deg, meta.settle_window_s, meta.settle_per_body, gt.provenance.settle_at_rest, gt.provenance.settle_max_speed_mps, gt.provenance.settle_max_ang_speed_rad_s, gt.provenance.settle_max_drift_mm, gt.provenance.settle_max_rot_deg, gt.provenance.settle_window_s",
+   "per_item": [
+    {
+     "id": 1,
+     "name": "broccoli",
+     "com_source": "voxels",
+     "tip_mm": 0.0,
+     "tip_rel": 0.0,
+     "width_mm": 65.02855454278902,
+     "n_support": 629
+    },
+    {
+     "id": 2,
+     "name": "cauliflower",
+     "com_source": "voxels",
+     "tip_mm": 0.0,
+     "tip_rel": 0.0,
+     "width_mm": 49.41950064867618,
+     "n_support": 334
+    },
+    {
+     "id": 3,
+     "name": "cinnamon roll",
+     "com_source": "voxels",
+     "tip_mm": 0.0,
+     "tip_rel": 0.0,
+     "width_mm": 52.457812194125346,
+     "n_support": 1243
+    },
+    {
+     "id": 4,
+     "name": "tofu",
+     "com_source": "voxels",
+     "tip_mm": 0.0,
+     "tip_rel": 0.0,
+     "width_mm": 72.59933885687767,
+     "n_support": 3326
+    },
+    {
+     "id": 5,
+     "name": "melons",
+     "com_source": "voxels",
+     "tip_mm": 0.0,
+     "tip_rel": 0.0,
+     "width_mm": 46.83719216672733,
+     "n_support": 1987
+    },
+    {
+     "id": 6,
+     "name": "muffin",
+     "com_source": "voxels",
+     "tip_mm": 0.0,
+     "tip_rel": 0.0,
+     "width_mm": 42.273147619046384,
+     "n_support": 1105
+    }
+   ],
+   "residuals": {
+    "meta.settle_at_rest": true,
+    "meta.settle_max_speed_mps": 0.19115120710215547,
+    "meta.settle_max_ang_speed_rad_s": 0.1885115063378575,
+    "meta.settle_max_drift_mm": 0.09062742482602296,
+    "meta.settle_max_rot_deg": 1.0556872512094817,
+    "meta.settle_window_s": 0.1999200000000001,
+    "meta.settle_per_body": [
+     {
+      "speed_mps": 0.19115120710215547,
+      "ang_rad_s": 0.1885115063378575,
+      "drift_mm": 0.09062742482602296,
+      "rot_deg": 1.0394048548970864,
+      "at_rest": true
+     },
+     {
+      "speed_mps": 0.17976255065982644,
+      "ang_rad_s": 0.11229307056829181,
+      "drift_mm": 0.08193369634376857,
+      "rot_deg": 1.0556872512094817,
+      "at_rest": true
+     },
+     {
+      "speed_mps": 0.11421003733837969,
+      "ang_rad_s": 0.004527218943123766,
+      "drift_mm": 0.008269215237820173,
+      "rot_deg": 0.044380086649262705,
+      "at_rest": true
+     },
+     {
+      "speed_mps": 0.1390227105957398,
+      "ang_rad_s": 0.0026525646163681024,
+      "drift_mm": 0.014340391544282051,
+      "rot_deg": 0.014501660953800042,
+      "at_rest": true
+     },
+     {
+      "speed_mps": 0.12137879810379514,
+      "ang_rad_s": 0.005583133037726734,
+      "drift_mm": 0.01458889866064901,
+      "rot_deg": 0.04940259988641202,
+      "at_rest": true
+     },
+     {
+      "speed_mps": 0.1494491451043265,
+      "ang_rad_s": 0.00885492698892174,
+      "drift_mm": 0.008682220623221876,
+      "rot_deg": 0.0537298286484939,
+      "at_rest": true
+     }
+    ],
+    "gt.provenance.settle_at_rest": true,
+    "gt.provenance.settle_max_speed_mps": 0.19115120710215547,
+    "gt.provenance.settle_max_ang_speed_rad_s": 0.1885115063378575,
+    "gt.provenance.settle_max_drift_mm": 0.09062742482602296,
+    "gt.provenance.settle_max_rot_deg": 1.0556872512094817,
+    "gt.provenance.settle_window_s": 0.1999200000000001
+   }
+  },
+  "D1_volume_vs_asset": {
+   "status": "pass",
+   "value": 1.4459265315811343e-07,
+   "threshold": {
+    "warn": 0.02,
+    "fail": 0.05
+   },
+   "msg": "item 5 melons: gt 35.3 mL vs asset x scale^3 35.3 mL",
+   "per_item": [
+    {
+     "id": 1,
+     "name": "broccoli",
+     "gt_ml": 27.415451626638813,
+     "expected_ml": 27.415449769591554,
+     "rel_err": 6.773725307032245e-08
+    },
+    {
+     "id": 2,
+     "name": "cauliflower",
+     "gt_ml": 31.588547864752364,
+     "expected_ml": 31.588546695723945,
+     "rel_err": 3.7007983628293644e-08
+    },
+    {
+     "id": 3,
+     "name": "cinnamon roll",
+     "gt_ml": 47.51827879849219,
+     "expected_ml": 47.518285643224885,
+     "rel_err": 1.4404418431023696e-07
+    },
+    {
+     "id": 4,
+     "name": "tofu",
+     "gt_ml": 21.44019562170831,
+     "expected_ml": 21.440194186990208,
+     "rel_err": 6.691721577962547e-08
+    },
+    {
+     "id": 5,
+     "name": "melons",
+     "gt_ml": 35.32721371943536,
+     "expected_ml": 35.32720861138054,
+     "rel_err": 1.4459265315811343e-07
+    },
+    {
+     "id": 6,
+     "name": "muffin",
+     "gt_ml": 40.751549528005754,
+     "expected_ml": 40.75155020519075,
+     "rel_err": 1.6617404644031227e-08
+    }
+   ]
+  },
+  "D1b_volume_vs_points": {
+   "status": "pass",
+   "value": 0.10098496319028605,
+   "threshold": {
+    "warn": 0.3,
+    "fail": null
+   },
+   "msg": "item 1 broccoli: voxel 30.2 mL vs gt 27.4 mL",
+   "per_item": [
+    {
+     "id": 1,
+     "name": "broccoli",
+     "points_ml": 30.184,
+     "gt_ml": 27.415451626638813,
+     "rel_err": 0.10098496319028605
+    },
+    {
+     "id": 2,
+     "name": "cauliflower",
+     "points_ml": 33.156,
+     "gt_ml": 31.588547864752364,
+     "rel_err": 0.049620898749722336
+    },
+    {
+     "id": 3,
+     "name": "cinnamon roll",
+     "points_ml": 48.216,
+     "gt_ml": 47.51827879849219,
+     "rel_err": 0.014683217051412864
+    },
+    {
+     "id": 4,
+     "name": "tofu",
+     "points_ml": 23.324,
+     "gt_ml": 21.44019562170831,
+     "rel_err": 0.08786320850469904
+    },
+    {
+     "id": 5,
+     "name": "melons",
+     "points_ml": 36.004000000000005,
+     "gt_ml": 35.32721371943536,
+     "rel_err": 0.019157646734882627
+    },
+    {
+     "id": 6,
+     "name": "muffin",
+     "points_ml": 41.408,
+     "gt_ml": 40.751549528005754,
+     "rel_err": 0.016108601503437656
+    }
+   ]
+  },
+  "D2_volume_internal": {
+   "status": "pass",
+   "value": 0,
+   "threshold": {
+    "scene_vol_tol": 0.1,
+    "hull_slack": 0.02
+   },
+   "msg": "",
+   "per_item": [
+    {
+     "id": 1,
+     "name": "broccoli",
+     "scene_rel_diff": 8.032736331947757e-08
+    },
+    {
+     "id": 2,
+     "name": "cauliflower",
+     "scene_rel_diff": 1.0228696156708566e-07
+    },
+    {
+     "id": 3,
+     "name": "cinnamon roll",
+     "scene_rel_diff": 2.0166238349358416e-07
+    },
+    {
+     "id": 4,
+     "name": "tofu",
+     "scene_rel_diff": 5.59487872802866e-08
+    },
+    {
+     "id": 5,
+     "name": "melons",
+     "scene_rel_diff": 1.4844650548336503e-07
+    },
+    {
+     "id": 6,
+     "name": "muffin",
+     "scene_rel_diff": 1.643235907830975e-08
+    }
+   ],
+   "note": "volume_envelope_ml is not bounded by volume/hull in real data (envelope can be < volume or > hull), only checked finite"
+  },
+  "E1_container_in_frame": {
+   "status": "pass",
+   "value": 1.0,
+   "threshold": {
+    "warn": 0.5,
+    "fail": 0.25
+   },
+   "msg": "100 % of frames show >= 80 % of the container; fully inside in 71 %",
+   "frac_fully_inside": 0.7083333333333334,
+   "frac_mostly_inside": 1.0,
+   "min_share": 0.9104,
+   "per_frame_share": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    0.972,
+    0.98,
+    0.91,
+    0.995,
+    0.976,
+    0.957,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "E2_near_plane": {
+   "status": "pass",
+   "value": 0.2124612033367157,
+   "threshold": {
+    "warn": 0.1,
+    "fail": 0.06
+   },
+   "msg": "closest visible geometry depth_clean_min_m 0.212, depth_noisy_min_m 0.189, cam_to_gt_min_m 0.224",
+   "depth_clean_min_m": 0.2124612033367157,
+   "depth_noisy_min_m": 0.1889382153749466,
+   "cam_to_gt_min_m": 0.22407305033938213
+  },
+  "E3_food_cut_by_border": {
+   "status": "pass",
+   "value": 0.0,
+   "threshold": {
+    "warn": 0.25,
+    "fail": 0.5
+   },
+   "msg": "0/24 frames cut a food item; worst item 1 broccoli in 0 frames",
+   "per_item": [
+    {
+     "id": 1,
+     "name": "broccoli",
+     "frames_cut": 0
+    },
+    {
+     "id": 2,
+     "name": "cauliflower",
+     "frames_cut": 0
+    },
+    {
+     "id": 3,
+     "name": "cinnamon roll",
+     "frames_cut": 0
+    },
+    {
+     "id": 4,
+     "name": "tofu",
+     "frames_cut": 0
+    },
+    {
+     "id": 5,
+     "name": "melons",
+     "frames_cut": 0
+    },
+    {
+     "id": 6,
+     "name": "muffin",
+     "frames_cut": 0
+    }
+   ]
+  },
+  "E4_orbit_azimuth": {
+   "status": "pass",
+   "value": 332.4562734810576,
+   "threshold": {
+    "warn": 250.0,
+    "fail": 180.0
+   },
+   "msg": "azimuth range 332 deg, elevation 54-88 deg, distance 0.28-0.38 m",
+   "elevation_deg": [
+    53.58882469026534,
+    88.19290242091411
+   ],
+   "elevation_range_deg": 34.60407773064877,
+   "distance_m": [
+    0.2827793388015064,
+    0.3815312051573965
+   ],
+   "horizontal_distance_m": [
+    0.010444672455714968,
+    0.21377240979528234
+   ]
+  },
+  "H1_item_colour": {
+   "status": "pass",
+   "value": 18.1,
+   "threshold": 30.0,
+   "msg": "largest hue shift 18 deg (muffin, item 6); per item 1:1, 2:6, 3:2, 4:8, 5:4, 6:18",
+   "per_item": {
+    "1": 1.1,
+    "2": 5.8,
+    "3": 1.9,
+    "4": 7.8,
+    "5": 4.4,
+    "6": 18.1
+   }
+  }
+ },
+ "elapsed_s": 3.831,
+ "n_items": 6,
+ "container_kind": "plate",
+ "volume_summary": {
+  "total_volume_ml": 204.0412371590328,
+  "per_item": [
+   {
+    "id": 1,
+    "name": "broccoli",
+    "volume_ml": 27.415451626638813,
+    "scene_volume_ml": 27.41544942442787,
+    "volume_envelope_ml": 46.8523405790329,
+    "hull_volume_ml": 49.97702506088668,
+    "envelope_ratio_gt": 1.708975697978574,
+    "envelope_ratio": 1.708975697978574
+   },
+   {
+    "id": 2,
+    "name": "cauliflower",
+    "volume_ml": 31.588547864752364,
+    "scene_volume_ml": 31.588544633655783,
+    "volume_envelope_ml": 56.80924910306931,
+    "hull_volume_ml": 43.45550977979275,
+    "envelope_ratio_gt": 1.7984128091706018,
+    "envelope_ratio": 1.7984128091706018
+   },
+   {
+    "id": 3,
+    "name": "cinnamon roll",
+    "volume_ml": 47.51827879849219,
+    "scene_volume_ml": 47.51828838114155,
+    "volume_envelope_ml": 63.155216217041016,
+    "hull_volume_ml": 51.05217407418843,
+    "envelope_ratio_gt": 1.3290720500390893,
+    "envelope_ratio": 1.3290720500390893
+   },
+   {
+    "id": 4,
+    "name": "tofu",
+    "volume_ml": 21.44019562170831,
+    "scene_volume_ml": 21.440194422155365,
+    "volume_envelope_ml": 27.93509048223496,
+    "hull_volume_ml": 28.021799619203783,
+    "envelope_ratio_gt": 1.3029307649576916,
+    "envelope_ratio": 1.3029307649576916
+   },
+   {
+    "id": 5,
+    "name": "melons",
+    "volume_ml": 35.32721371943536,
+    "scene_volume_ml": 35.32720847523394,
+    "volume_envelope_ml": 40.64427638053895,
+    "hull_volume_ml": 40.08566987534048,
+    "envelope_ratio_gt": 1.1505089731483236,
+    "envelope_ratio": 1.1505089731483236
+   },
+   {
+    "id": 6,
+    "name": "muffin",
+    "volume_ml": 40.751549528005754,
+    "scene_volume_ml": 40.75155019764985,
+    "volume_envelope_ml": 49.08135557174683,
+    "hull_volume_ml": 45.08995962620482,
+    "envelope_ratio_gt": 1.204404645718234,
+    "envelope_ratio": 1.204404645718234
+   }
+  ],
+  "envelope_ratios": [
+   1.708975697978574,
+   1.7984128091706018,
+   1.3290720500390893,
+   1.3029307649576916,
+   1.1505089731483236,
+   1.204404645718234
+  ]
+ }
+}

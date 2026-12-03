@@ -1,0 +1,1273 @@
+{
+ "scene": "s930000",
+ "path": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/poolwide/smoke/gen/scans/s930000",
+ "status": "pass",
+ "failed": [],
+ "warned": [],
+ "checks": {
+  "A1_files": {
+   "status": "pass",
+   "value": 0,
+   "threshold": 0,
+   "msg": "24 frames x 6 file kinds complete"
+  },
+  "A2_frames_jsonl": {
+   "status": "pass",
+   "value": 8.881784197001252e-16,
+   "threshold": {
+    "warn": 0.0001,
+    "fail": 0.01
+   },
+   "msg": "24 poses, max rotation error 8.9e-16"
+  },
+  "A3_gt_json": {
+   "status": "pass",
+   "value": 6,
+   "threshold": 0,
+   "msg": "6 items valid"
+  },
+  "A4_image_sizes": {
+   "status": "pass",
+   "value": 0,
+   "threshold": 0,
+   "msg": "image / mask / intrinsics / depth sizes consistent"
+  },
+  "D3_visible_in_amodal": {
+   "status": "na",
+   "value": null,
+   "threshold": null,
+   "msg": "no gt/amodal files"
+  },
+  "D4_masks_vs_seg": {
+   "status": "pass",
+   "value": 0.0,
+   "threshold": {
+    "warn": 0.0,
+    "fail": 1e-05
+   },
+   "msg": "masks != seg(253/254 zeroed) on 0.0000% of pixels"
+  },
+  "D5_item_visibility": {
+   "status": "pass",
+   "value": 24.0,
+   "threshold": {
+    "warn": 6,
+    "fail": 3
+   },
+   "msg": "min visible frames per item 24 (>= 400 px each); per item {1: 24, 2: 24, 3: 24, 4: 24, 5: 24, 6: 24}",
+   "per_item": {
+    "1": 24,
+    "2": 24,
+    "3": 24,
+    "4": 24,
+    "5": 24,
+    "6": 24
+   },
+   "gt_frames_visible": {
+    "1": 24,
+    "2": 24,
+    "3": 24,
+    "4": 24,
+    "5": 24,
+    "6": 24
+   }
+  },
+  "D6_item_footprint": {
+   "status": "pass",
+   "value": 63520,
+   "threshold": 400.0,
+   "msg": "smallest max footprint 63520 px",
+   "per_item": {
+    "1": {
+     "max_px": 80654,
+     "median_px": 43370.0
+    },
+    "2": {
+     "max_px": 63520,
+     "median_px": 43896.5
+    },
+    "3": {
+     "max_px": 97600,
+     "median_px": 53980.0
+    },
+    "4": {
+     "max_px": 116853,
+     "median_px": 69407.0
+    },
+    "5": {
+     "max_px": 67043,
+     "median_px": 40010.5
+    },
+    "6": {
+     "max_px": 109761,
+     "median_px": 86000.0
+    }
+   }
+  },
+  "F1_exposure": {
+   "status": "pass",
+   "value": 0.0,
+   "threshold": {
+    "warn": 0.15,
+    "fail": 1.1
+   },
+   "msg": "0/24 frames with > 25% clipped px; mean luminance 105-115"
+  },
+  "F2_depth_valid": {
+   "status": "pass",
+   "value": 1.0,
+   "threshold": {
+    "warn": 0.7,
+    "fail": 0.3
+   },
+   "msg": "min valid frac depth 1.000 / smooth 1.000; max share outside 0.1-3.0 m 0.000"
+  },
+  "F3_depth_vs_clean": {
+   "status": "pass",
+   "value": 0.002167031168937683,
+   "threshold": {
+    "warn": 0.01,
+    "fail": 0.03
+   },
+   "msg": "max-over-frames median |err| 2.2 mm, share > 50 mm 0.000, min overlap 1.000",
+   "median_err_m": 0.002167031168937683,
+   "gt5cm_frac": 0.0003662109375,
+   "overlap_min": 1.0
+  },
+  "F4_magenta": {
+   "status": "pass",
+   "value": 0.0,
+   "threshold": {
+    "warn": 0,
+    "fail": 2
+   },
+   "msg": "item 1 magenta in 0 frames; worst whole-image magenta 0.00%"
+  },
+  "F5_item_texture": {
+   "status": "pass",
+   "value": 9.671453627002816,
+   "threshold": {
+    "warn": 2.0,
+    "fail": 0.5
+   },
+   "msg": "lowest band-passed colour std 9.67 levels (item 3); per item 1:15.5, 2:13.0, 3:9.7, 4:15.1, 5:13.2, 6:16.1",
+   "per_item": {
+    "1": 15.546917034456563,
+    "2": 12.969863586414288,
+    "3": 9.671453627002816,
+    "4": 15.100660554698672,
+    "5": 13.209290567042043,
+    "6": 16.13262544759051
+   }
+  },
+  "F6_noise_fireflies": {
+   "status": "pass",
+   "value": 0.2470966147763776,
+   "threshold": {
+    "warn": 4.0,
+    "fail": 10.0
+   },
+   "msg": "Immerkaer noise sigma max 0.25 levels (median 0.25); firefly frac max 0",
+   "noise_sigma": 0.2470966147763776,
+   "firefly_frac": 0.0
+  },
+  "F7_jpeg_size": {
+   "status": "pass",
+   "value": 0.05716995804398148,
+   "threshold": [
+    0.02,
+    0.5
+   ],
+   "msg": "median 154 kB (0.057 B/px), range 138-176 kB"
+  },
+  "B1_item_item_depth": {
+   "status": "pass",
+   "value": 0.0,
+   "threshold": {
+    "warn": 4.0,
+    "fail": 6.0
+   },
+   "msg": "worst pair 1 gyoza / 2 chicken nugget: 0.0 mm; item 5 skipped (open surface (solid 4.9 mL vs gt 3.4 mL))",
+   "pairs": [
+    {
+     "a": 1,
+     "b": 2,
+     "a_name": "gyoza",
+     "b_name": "chicken nugget",
+     "depth_mm": 0.0,
+     "depth_a_into_b_mm": 0.0,
+     "depth_b_into_a_mm": 0.0,
+     "overlap_ml": 0.0,
+     "overlap_frac": 0.0
+    },
+    {
+     "a": 1,
+     "b": 3,
+     "a_name": "gyoza",
+     "b_name": "bell pepper",
+     "depth_mm": 0.0,
+     "depth_a_into_b_mm": 0.0,
+     "depth_b_into_a_mm": 0.0,
+     "overlap_ml": 0.0,
+     "overlap_frac": 0.0
+    },
+    {
+     "a": 1,
+     "b": 4,
+     "a_name": "gyoza",
+     "b_name": "chicken wings",
+     "depth_mm": 0.0,
+     "depth_a_into_b_mm": 0.0,
+     "depth_b_into_a_mm": 0.0,
+     "overlap_ml": 0.0,
+     "overlap_frac": 0.0
+    },
+    {
+     "a": 1,
+     "b": 5,
+     "a_name": "gyoza",
+     "b_name": "tortilla chips",
+     "depth_mm": 0.0,
+     "depth_a_into_b_mm": null,
+     "depth_b_into_a_mm": 0.0
+    },
+    {
+     "a": 1,
+     "b": 6,
+     "a_name": "gyoza",
+     "b_name": "cereal bars",
+     "depth_mm": 0.0,
+     "depth_a_into_b_mm": 0.0,
+     "depth_b_into_a_mm": 0.0,
+     "overlap_ml": 0.0,
+     "overlap_frac": 0.0
+    },
+    {
+     "a": 2,
+     "b": 3,
+     "a_name": "chicken nugget",
+     "b_name": "bell pepper",
+     "depth_mm": 0.0,
+     "depth_a_into_b_mm": 0.0,
+     "depth_b_into_a_mm": 0.0,
+     "overlap_ml": 0.0,
+     "overlap_frac": 0.0
+    },
+    {
+     "a": 2,
+     "b": 4,
+     "a_name": "chicken nugget",
+     "b_name": "chicken wings",
+     "depth_mm": 0.0,
+     "depth_a_into_b_mm": 0.0,
+     "depth_b_into_a_mm": 0.0,
+     "overlap_ml": 0.0,
+     "overlap_frac": 0.0
+    },
+    {
+     "a": 2,
+     "b": 5,
+     "a_name": "chicken nugget",
+     "b_name": "tortilla chips",
+     "depth_mm": 0.0,
+     "depth_a_into_b_mm": null,
+     "depth_b_into_a_mm": 0.0
+    },
+    {
+     "a": 2,
+     "b": 6,
+     "a_name": "chicken nugget",
+     "b_name": "cereal bars",
+     "depth_mm": 0.0,
+     "depth_a_into_b_mm": 0.0,
+     "depth_b_into_a_mm": 0.0,
+     "overlap_ml": 0.0,
+     "overlap_frac": 0.0
+    },
+    {
+     "a": 3,
+     "b": 4,
+     "a_name": "bell pepper",
+     "b_name": "chicken wings",
+     "depth_mm": 0.0,
+     "depth_a_into_b_mm": 0.0,
+     "depth_b_into_a_mm": 0.0,
+     "overlap_ml": 0.0,
+     "overlap_frac": 0.0
+    },
+    {
+     "a": 3,
+     "b": 5,
+     "a_name": "bell pepper",
+     "b_name": "tortilla chips",
+     "depth_mm": 0.0,
+     "depth_a_into_b_mm": null,
+     "depth_b_into_a_mm": 0.0
+    },
+    {
+     "a": 3,
+     "b": 6,
+     "a_name": "bell pepper",
+     "b_name": "cereal bars",
+     "depth_mm": 0.0,
+     "depth_a_into_b_mm": 0.0,
+     "depth_b_into_a_mm": 0.0,
+     "overlap_ml": 0.0,
+     "overlap_frac": 0.0
+    },
+    {
+     "a": 4,
+     "b": 5,
+     "a_name": "chicken wings",
+     "b_name": "tortilla chips",
+     "depth_mm": 0.0,
+     "depth_a_into_b_mm": null,
+     "depth_b_into_a_mm": 0.0
+    },
+    {
+     "a": 4,
+     "b": 6,
+     "a_name": "chicken wings",
+     "b_name": "cereal bars",
+     "depth_mm": 0.0,
+     "depth_a_into_b_mm": 0.0,
+     "depth_b_into_a_mm": 0.0,
+     "overlap_ml": 0.0,
+     "overlap_frac": 0.0
+    },
+    {
+     "a": 5,
+     "b": 6,
+     "a_name": "tortilla chips",
+     "b_name": "cereal bars",
+     "depth_mm": 0.0,
+     "depth_a_into_b_mm": 0.0,
+     "depth_b_into_a_mm": null
+    }
+   ],
+   "skipped": {
+    "5": "open surface (solid 4.9 mL vs gt 3.4 mL)"
+   },
+   "worst_pair": [
+    1,
+    2
+   ]
+  },
+  "B1_item_item_overlap": {
+   "status": "pass",
+   "value": 0.0,
+   "threshold": {
+    "warn": 0.03,
+    "fail": 0.05
+   },
+   "msg": "worst pair 1 gyoza / 2 chicken nugget: 0.00 mL = 0.0 % of the smaller",
+   "pairs": [
+    {
+     "a": 1,
+     "b": 2,
+     "a_name": "gyoza",
+     "b_name": "chicken nugget",
+     "depth_mm": 0.0,
+     "depth_a_into_b_mm": 0.0,
+     "depth_b_into_a_mm": 0.0,
+     "overlap_ml": 0.0,
+     "overlap_frac": 0.0
+    },
+    {
+     "a": 1,
+     "b": 3,
+     "a_name": "gyoza",
+     "b_name": "bell pepper",
+     "depth_mm": 0.0,
+     "depth_a_into_b_mm": 0.0,
+     "depth_b_into_a_mm": 0.0,
+     "overlap_ml": 0.0,
+     "overlap_frac": 0.0
+    },
+    {
+     "a": 1,
+     "b": 4,
+     "a_name": "gyoza",
+     "b_name": "chicken wings",
+     "depth_mm": 0.0,
+     "depth_a_into_b_mm": 0.0,
+     "depth_b_into_a_mm": 0.0,
+     "overlap_ml": 0.0,
+     "overlap_frac": 0.0
+    },
+    {
+     "a": 1,
+     "b": 5,
+     "a_name": "gyoza",
+     "b_name": "tortilla chips",
+     "depth_mm": 0.0,
+     "depth_a_into_b_mm": null,
+     "depth_b_into_a_mm": 0.0
+    },
+    {
+     "a": 1,
+     "b": 6,
+     "a_name": "gyoza",
+     "b_name": "cereal bars",
+     "depth_mm": 0.0,
+     "depth_a_into_b_mm": 0.0,
+     "depth_b_into_a_mm": 0.0,
+     "overlap_ml": 0.0,
+     "overlap_frac": 0.0
+    },
+    {
+     "a": 2,
+     "b": 3,
+     "a_name": "chicken nugget",
+     "b_name": "bell pepper",
+     "depth_mm": 0.0,
+     "depth_a_into_b_mm": 0.0,
+     "depth_b_into_a_mm": 0.0,
+     "overlap_ml": 0.0,
+     "overlap_frac": 0.0
+    },
+    {
+     "a": 2,
+     "b": 4,
+     "a_name": "chicken nugget",
+     "b_name": "chicken wings",
+     "depth_mm": 0.0,
+     "depth_a_into_b_mm": 0.0,
+     "depth_b_into_a_mm": 0.0,
+     "overlap_ml": 0.0,
+     "overlap_frac": 0.0
+    },
+    {
+     "a": 2,
+     "b": 5,
+     "a_name": "chicken nugget",
+     "b_name": "tortilla chips",
+     "depth_mm": 0.0,
+     "depth_a_into_b_mm": null,
+     "depth_b_into_a_mm": 0.0
+    },
+    {
+     "a": 2,
+     "b": 6,
+     "a_name": "chicken nugget",
+     "b_name": "cereal bars",
+     "depth_mm": 0.0,
+     "depth_a_into_b_mm": 0.0,
+     "depth_b_into_a_mm": 0.0,
+     "overlap_ml": 0.0,
+     "overlap_frac": 0.0
+    },
+    {
+     "a": 3,
+     "b": 4,
+     "a_name": "bell pepper",
+     "b_name": "chicken wings",
+     "depth_mm": 0.0,
+     "depth_a_into_b_mm": 0.0,
+     "depth_b_into_a_mm": 0.0,
+     "overlap_ml": 0.0,
+     "overlap_frac": 0.0
+    },
+    {
+     "a": 3,
+     "b": 5,
+     "a_name": "bell pepper",
+     "b_name": "tortilla chips",
+     "depth_mm": 0.0,
+     "depth_a_into_b_mm": null,
+     "depth_b_into_a_mm": 0.0
+    },
+    {
+     "a": 3,
+     "b": 6,
+     "a_name": "bell pepper",
+     "b_name": "cereal bars",
+     "depth_mm": 0.0,
+     "depth_a_into_b_mm": 0.0,
+     "depth_b_into_a_mm": 0.0,
+     "overlap_ml": 0.0,
+     "overlap_frac": 0.0
+    },
+    {
+     "a": 4,
+     "b": 5,
+     "a_name": "chicken wings",
+     "b_name": "tortilla chips",
+     "depth_mm": 0.0,
+     "depth_a_into_b_mm": null,
+     "depth_b_into_a_mm": 0.0
+    },
+    {
+     "a": 4,
+     "b": 6,
+     "a_name": "chicken wings",
+     "b_name": "cereal bars",
+     "depth_mm": 0.0,
+     "depth_a_into_b_mm": 0.0,
+     "depth_b_into_a_mm": 0.0,
+     "overlap_ml": 0.0,
+     "overlap_frac": 0.0
+    },
+    {
+     "a": 5,
+     "b": 6,
+     "a_name": "tortilla chips",
+     "b_name": "cereal bars",
+     "depth_mm": 0.0,
+     "depth_a_into_b_mm": 0.0,
+     "depth_b_into_a_mm": null
+    }
+   ],
+   "skipped": {
+    "5": "open surface (solid 4.9 mL vs gt 3.4 mL)"
+   },
+   "worst_pair": [
+    1,
+    2
+   ]
+  },
+  "B2_item_container": {
+   "status": "pass",
+   "value": 0.634047308170567,
+   "threshold": {
+    "warn": 3.0,
+    "fail": 5.0
+   },
+   "msg": "item 5 tortilla chips 0.6 mm below the container surface",
+   "per_item": [
+    {
+     "id": 1,
+     "name": "gyoza",
+     "depth_mm": 0.0,
+     "n_in_footprint": 6514
+    },
+    {
+     "id": 2,
+     "name": "chicken nugget",
+     "depth_mm": 0.0,
+     "n_in_footprint": 5002
+    },
+    {
+     "id": 3,
+     "name": "bell pepper",
+     "depth_mm": 0.0,
+     "n_in_footprint": 7413
+    },
+    {
+     "id": 4,
+     "name": "chicken wings",
+     "depth_mm": 0.0,
+     "n_in_footprint": 8894
+    },
+    {
+     "id": 5,
+     "name": "tortilla chips",
+     "depth_mm": 0.634047308170567,
+     "n_in_footprint": 4402
+    },
+    {
+     "id": 6,
+     "name": "cereal bars",
+     "depth_mm": 0.0,
+     "n_in_footprint": 12577
+    }
+   ]
+  },
+  "B3_item_table": {
+   "status": "pass",
+   "value": 0.0,
+   "threshold": {
+    "warn": 3.0,
+    "fail": 6.0
+   },
+   "msg": "item 1 gyoza 0.0 mm below the table",
+   "per_item": [
+    {
+     "id": 1,
+     "name": "gyoza",
+     "below_table_mm": 0.0,
+     "below_container_base_mm": 0.0
+    },
+    {
+     "id": 2,
+     "name": "chicken nugget",
+     "below_table_mm": 0.0,
+     "below_container_base_mm": 0.0
+    },
+    {
+     "id": 3,
+     "name": "bell pepper",
+     "below_table_mm": 0.0,
+     "below_container_base_mm": 0.0
+    },
+    {
+     "id": 4,
+     "name": "chicken wings",
+     "below_table_mm": 0.0,
+     "below_container_base_mm": 0.0
+    },
+    {
+     "id": 5,
+     "name": "tortilla chips",
+     "below_table_mm": 0.0,
+     "below_container_base_mm": 0.0
+    },
+    {
+     "id": 6,
+     "name": "cereal bars",
+     "below_table_mm": 0.0,
+     "below_container_base_mm": 0.0
+    }
+   ],
+   "below_table_mm": 0.0,
+   "below_container_base_mm": 0.0
+  },
+  "C1_floating": {
+   "status": "pass",
+   "value": 0.55314207775872,
+   "threshold": {
+    "warn": 6.0,
+    "fail": 12.0
+   },
+   "msg": "item 1 gyoza floats 0.6 mm above its support",
+   "gaps_mm": [
+    0.55314207775872,
+    0.3071413858871325,
+    0.3687578016748681,
+    0.3631762388272213,
+    0.08021172888776752,
+    0.08021172888776752
+   ],
+   "per_item": [
+    {
+     "id": 1,
+     "name": "gyoza",
+     "gap_mm": 0.55314207775872,
+     "supported": true
+    },
+    {
+     "id": 2,
+     "name": "chicken nugget",
+     "gap_mm": 0.3071413858871325,
+     "supported": true
+    },
+    {
+     "id": 3,
+     "name": "bell pepper",
+     "gap_mm": 0.3687578016748681,
+     "supported": true
+    },
+    {
+     "id": 4,
+     "name": "chicken wings",
+     "gap_mm": 0.3631762388272213,
+     "supported": true
+    },
+    {
+     "id": 5,
+     "name": "tortilla chips",
+     "gap_mm": 0.08021172888776752,
+     "supported": true
+    },
+    {
+     "id": 6,
+     "name": "cereal bars",
+     "gap_mm": 0.08021172888776752,
+     "supported": true
+    }
+   ],
+   "n_unsupported": 0
+  },
+  "C2_off_container": {
+   "status": "pass",
+   "value": 0.0,
+   "threshold": {
+    "outside_share": {
+     "warn": 0.25,
+     "fail": 0.5
+    },
+    "centroid_margin_mm": 0.0
+   },
+   "msg": "",
+   "per_item": [
+    {
+     "id": 1,
+     "name": "gyoza",
+     "off_container_flag": false,
+     "centroid_excess_mm": -65.88980318508543,
+     "outside_share": 0.0,
+     "table_off_samples": 0
+    },
+    {
+     "id": 2,
+     "name": "chicken nugget",
+     "off_container_flag": false,
+     "centroid_excess_mm": -80.46567982056091,
+     "outside_share": 0.0,
+     "table_off_samples": 0
+    },
+    {
+     "id": 3,
+     "name": "bell pepper",
+     "off_container_flag": false,
+     "centroid_excess_mm": -94.88403827918305,
+     "outside_share": 0.0,
+     "table_off_samples": 0
+    },
+    {
+     "id": 4,
+     "name": "chicken wings",
+     "off_container_flag": false,
+     "centroid_excess_mm": -79.57182896643249,
+     "outside_share": 0.0,
+     "table_off_samples": 0
+    },
+    {
+     "id": 5,
+     "name": "tortilla chips",
+     "off_container_flag": false,
+     "centroid_excess_mm": -92.63424319849697,
+     "outside_share": 0.0,
+     "table_off_samples": 0
+    },
+    {
+     "id": 6,
+     "name": "cereal bars",
+     "off_container_flag": false,
+     "centroid_excess_mm": -124.70167987388913,
+     "outside_share": 0.0,
+     "table_off_samples": 0
+    }
+   ],
+   "off_container_flags": []
+  },
+  "C3_over_rim": {
+   "status": "pass",
+   "value": 0.0,
+   "threshold": {
+    "warn": 15.0,
+    "fail": 30.0
+   },
+   "msg": "item 1 gyoza hangs 0.0 mm over the rim",
+   "per_item": [
+    {
+     "id": 1,
+     "name": "gyoza",
+     "excess_mm": 0.0,
+     "share_beyond": 0.0,
+     "com_above_rim_outside": false
+    },
+    {
+     "id": 2,
+     "name": "chicken nugget",
+     "excess_mm": 0.0,
+     "share_beyond": 0.0,
+     "com_above_rim_outside": false
+    },
+    {
+     "id": 3,
+     "name": "bell pepper",
+     "excess_mm": 0.0,
+     "share_beyond": 0.0,
+     "com_above_rim_outside": false
+    },
+    {
+     "id": 4,
+     "name": "chicken wings",
+     "excess_mm": 0.0,
+     "share_beyond": 0.0,
+     "com_above_rim_outside": false
+    },
+    {
+     "id": 5,
+     "name": "tortilla chips",
+     "excess_mm": 0.0,
+     "share_beyond": 0.0,
+     "com_above_rim_outside": false
+    },
+    {
+     "id": 6,
+     "name": "cereal bars",
+     "excess_mm": 0.0,
+     "share_beyond": 0.0,
+     "com_above_rim_outside": false
+    }
+   ],
+   "max_excess_mm": 0.0,
+   "max_share": 0.0
+  },
+  "C4_stability": {
+   "status": "pass",
+   "value": 0.0,
+   "threshold": {
+    "tip_mm": {
+     "warn": 5.0,
+     "fail": 15.0
+    },
+    "tip_rel": {
+     "warn": 0.05,
+     "fail": 0.2
+    }
+   },
+   "msg": "worst item 1 gyoza: CoM 0.0 mm outside its support (0 % of width); settle residual keys: meta.settle_at_rest, meta.settle_max_speed_mps, meta.settle_max_ang_speed_rad_s, meta.settle_max_drift_mm, meta.settle_max_rot_deg, meta.settle_window_s, meta.settle_per_body, gt.provenance.settle_at_rest, gt.provenance.settle_max_speed_mps, gt.provenance.settle_max_ang_speed_rad_s, gt.provenance.settle_max_drift_mm, gt.provenance.settle_max_rot_deg, gt.provenance.settle_window_s",
+   "per_item": [
+    {
+     "id": 1,
+     "name": "gyoza",
+     "com_source": "voxels",
+     "tip_mm": 0.0,
+     "tip_rel": 0.0,
+     "width_mm": 59.00082768490568,
+     "n_support": 1429
+    },
+    {
+     "id": 2,
+     "name": "chicken nugget",
+     "com_source": "voxels",
+     "tip_mm": 0.0,
+     "tip_rel": 0.0,
+     "width_mm": 56.5637773511421,
+     "n_support": 1385
+    },
+    {
+     "id": 3,
+     "name": "bell pepper",
+     "com_source": "voxels",
+     "tip_mm": 0.0,
+     "tip_rel": 0.0,
+     "width_mm": 71.90250454847164,
+     "n_support": 1110
+    },
+    {
+     "id": 4,
+     "name": "chicken wings",
+     "com_source": "voxels",
+     "tip_mm": 0.0,
+     "tip_rel": 0.0,
+     "width_mm": 73.77333493365829,
+     "n_support": 1005
+    },
+    {
+     "id": 5,
+     "name": "tortilla chips",
+     "com_source": "samples",
+     "tip_mm": 0.0,
+     "tip_rel": 0.0,
+     "width_mm": 53.53133779966676,
+     "n_support": 2476
+    },
+    {
+     "id": 6,
+     "name": "cereal bars",
+     "com_source": "voxels",
+     "tip_mm": 0.0,
+     "tip_rel": 0.0,
+     "width_mm": 79.5727401449805,
+     "n_support": 4562
+    }
+   ],
+   "residuals": {
+    "meta.settle_at_rest": true,
+    "meta.settle_max_speed_mps": 0.10731546584496662,
+    "meta.settle_max_ang_speed_rad_s": 0.012159034568065615,
+    "meta.settle_max_drift_mm": 0.020608405595160542,
+    "meta.settle_max_rot_deg": 0.13497494970699353,
+    "meta.settle_window_s": 0.1999200000000001,
+    "meta.settle_per_body": [
+     {
+      "speed_mps": 0.056179679980012706,
+      "ang_rad_s": 0.0004019733437173302,
+      "drift_mm": 0.00031693031736920827,
+      "rot_deg": 0.0024953151396818725,
+      "at_rest": true
+     },
+     {
+      "speed_mps": 0.038286953133119916,
+      "ang_rad_s": 0.0033435011070941105,
+      "drift_mm": 0.0030088824341050215,
+      "rot_deg": 0.027273316979314167,
+      "at_rest": true
+     },
+     {
+      "speed_mps": 0.04470338602106372,
+      "ang_rad_s": 0.012159034568065615,
+      "drift_mm": 0.020608405595160542,
+      "rot_deg": 0.13497494970699353,
+      "at_rest": true
+     },
+     {
+      "speed_mps": 0.10731546584496662,
+      "ang_rad_s": 0.00033772622692122514,
+      "drift_mm": 0.0004041210300421899,
+      "rot_deg": 0.0016027150370035424,
+      "at_rest": true
+     },
+     {
+      "speed_mps": 0.02654360701795762,
+      "ang_rad_s": 0.006712701580624758,
+      "drift_mm": 0.006172598693601355,
+      "rot_deg": 0.07362637096277917,
+      "at_rest": true
+     },
+     {
+      "speed_mps": 0.017750921993380176,
+      "ang_rad_s": 0.001630764148807824,
+      "drift_mm": 0.0022093086702983256,
+      "rot_deg": 0.017686776159502093,
+      "at_rest": true
+     }
+    ],
+    "gt.provenance.settle_at_rest": true,
+    "gt.provenance.settle_max_speed_mps": 0.10731546584496662,
+    "gt.provenance.settle_max_ang_speed_rad_s": 0.012159034568065615,
+    "gt.provenance.settle_max_drift_mm": 0.020608405595160542,
+    "gt.provenance.settle_max_rot_deg": 0.13497494970699353,
+    "gt.provenance.settle_window_s": 0.1999200000000001
+   }
+  },
+  "D1_volume_vs_asset": {
+   "status": "pass",
+   "value": 2.2256367781975576e-07,
+   "threshold": {
+    "warn": 0.02,
+    "fail": 0.05
+   },
+   "msg": "item 3 bell pepper: gt 25.8 mL vs asset x scale^3 25.8 mL",
+   "per_item": [
+    {
+     "id": 1,
+     "name": "gyoza",
+     "gt_ml": 19.999775690115488,
+     "expected_ml": 19.999775305435254,
+     "rel_err": 1.9234227807984558e-08
+    },
+    {
+     "id": 2,
+     "name": "chicken nugget",
+     "gt_ml": 20.46764561724675,
+     "expected_ml": 20.467643707984358,
+     "rel_err": 9.328198292354635e-08
+    },
+    {
+     "id": 3,
+     "name": "bell pepper",
+     "gt_ml": 25.805186119570703,
+     "expected_ml": 25.80518037627485,
+     "rel_err": 2.2256367781975576e-07
+    },
+    {
+     "id": 4,
+     "name": "chicken wings",
+     "gt_ml": 41.053298818937016,
+     "expected_ml": 41.053300216698105,
+     "rel_err": 3.40474719868246e-08
+    },
+    {
+     "id": 5,
+     "name": "tortilla chips",
+     "gt_ml": 3.4151968556008825,
+     "expected_ml": 3.415197032920039,
+     "rel_err": 5.192062272892024e-08
+    },
+    {
+     "id": 6,
+     "name": "cereal bars",
+     "gt_ml": 61.415656056998614,
+     "expected_ml": 61.41566207291554,
+     "rel_err": 9.795411659955916e-08
+    }
+   ]
+  },
+  "D1b_volume_vs_points": {
+   "status": "pass",
+   "value": 0.06881198725467137,
+   "threshold": {
+    "warn": 0.3,
+    "fail": null
+   },
+   "msg": "item 1 gyoza: voxel 21.4 mL vs gt 20.0 mL",
+   "per_item": [
+    {
+     "id": 1,
+     "name": "gyoza",
+     "points_ml": 21.376,
+     "gt_ml": 19.999775690115488,
+     "rel_err": 0.06881198725467137
+    },
+    {
+     "id": 2,
+     "name": "chicken nugget",
+     "points_ml": 21.42,
+     "gt_ml": 20.46764561724675,
+     "rel_err": 0.04652974751286323
+    },
+    {
+     "id": 3,
+     "name": "bell pepper",
+     "points_ml": 27.344,
+     "gt_ml": 25.805186119570703,
+     "rel_err": 0.05963196209083953
+    },
+    {
+     "id": 4,
+     "name": "chicken wings",
+     "points_ml": 42.32,
+     "gt_ml": 41.053298818937016,
+     "rel_err": 0.0308550400943342
+    },
+    {
+     "id": 6,
+     "name": "cereal bars",
+     "points_ml": 63.66400000000001,
+     "gt_ml": 61.415656056998614,
+     "rel_err": 0.036608644885511805
+    }
+   ]
+  },
+  "D2_volume_internal": {
+   "status": "pass",
+   "value": 0,
+   "threshold": {
+    "scene_vol_tol": 0.1,
+    "hull_slack": 0.02
+   },
+   "msg": "",
+   "per_item": [
+    {
+     "id": 1,
+     "name": "gyoza",
+     "scene_rel_diff": 1.398970295634826e-08
+    },
+    {
+     "id": 2,
+     "name": "chicken nugget",
+     "scene_rel_diff": 8.895830496225817e-08
+    },
+    {
+     "id": 3,
+     "name": "bell pepper",
+     "scene_rel_diff": 2.456481588938921e-07
+    },
+    {
+     "id": 4,
+     "name": "chicken wings",
+     "scene_rel_diff": 5.1006022185608636e-08
+    },
+    {
+     "id": 5,
+     "name": "tortilla chips",
+     "scene_rel_diff": 6.183060931829276e-08
+    },
+    {
+     "id": 6,
+     "name": "cereal bars",
+     "scene_rel_diff": 6.600581839091724e-08
+    }
+   ],
+   "note": "volume_envelope_ml is not bounded by volume/hull in real data (envelope can be < volume or > hull), only checked finite"
+  },
+  "E1_container_in_frame": {
+   "status": "pass",
+   "value": 1.0,
+   "threshold": {
+    "warn": 0.5,
+    "fail": 0.25
+   },
+   "msg": "100 % of frames show >= 80 % of the container; fully inside in 33 %",
+   "frac_fully_inside": 0.3333333333333333,
+   "frac_mostly_inside": 1.0,
+   "min_share": 0.9246,
+   "per_frame_share": [
+    0.973,
+    0.992,
+    1.0,
+    0.961,
+    1.0,
+    0.987,
+    0.992,
+    1.0,
+    0.999,
+    0.992,
+    0.998,
+    0.973,
+    0.999,
+    1.0,
+    0.999,
+    0.98,
+    1.0,
+    1.0,
+    1.0,
+    0.993,
+    1.0,
+    0.958,
+    0.925,
+    0.937
+   ]
+  },
+  "E2_near_plane": {
+   "status": "pass",
+   "value": 0.16768226027488708,
+   "threshold": {
+    "warn": 0.1,
+    "fail": 0.06
+   },
+   "msg": "closest visible geometry depth_clean_min_m 0.168, depth_noisy_min_m 0.139, cam_to_gt_min_m 0.183",
+   "depth_clean_min_m": 0.16768226027488708,
+   "depth_noisy_min_m": 0.13934458792209625,
+   "cam_to_gt_min_m": 0.1827829446382378
+  },
+  "E3_food_cut_by_border": {
+   "status": "pass",
+   "value": 0.0,
+   "threshold": {
+    "warn": 0.25,
+    "fail": 0.5
+   },
+   "msg": "0/24 frames cut a food item; worst item 1 gyoza in 0 frames",
+   "per_item": [
+    {
+     "id": 1,
+     "name": "gyoza",
+     "frames_cut": 0
+    },
+    {
+     "id": 2,
+     "name": "chicken nugget",
+     "frames_cut": 0
+    },
+    {
+     "id": 3,
+     "name": "bell pepper",
+     "frames_cut": 0
+    },
+    {
+     "id": 4,
+     "name": "chicken wings",
+     "frames_cut": 0
+    },
+    {
+     "id": 5,
+     "name": "tortilla chips",
+     "frames_cut": 0
+    },
+    {
+     "id": 6,
+     "name": "cereal bars",
+     "frames_cut": 0
+    }
+   ]
+  },
+  "E4_orbit_azimuth": {
+   "status": "pass",
+   "value": 316.67159020232003,
+   "threshold": {
+    "warn": 250.0,
+    "fail": 180.0
+   },
+   "msg": "azimuth range 317 deg, elevation 47-84 deg, distance 0.27-0.32 m",
+   "elevation_deg": [
+    46.63971768952276,
+    83.64521156183227
+   ],
+   "elevation_range_deg": 37.00549387230951,
+   "distance_m": [
+    0.2665676178942731,
+    0.3220431685428086
+   ],
+   "horizontal_distance_m": [
+    0.029734778310584454,
+    0.21434277330346002
+   ]
+  },
+  "H1_item_colour": {
+   "status": "pass",
+   "value": 16.8,
+   "threshold": 30.0,
+   "msg": "largest hue shift 17 deg (cereal bars, item 6); per item 1:6, 2:9, 3:6, 4:14, 5:3, 6:17",
+   "per_item": {
+    "1": 6.0,
+    "2": 8.6,
+    "3": 5.7,
+    "4": 14.4,
+    "5": 3.3,
+    "6": 16.8
+   }
+  }
+ },
+ "elapsed_s": 4.431,
+ "n_items": 6,
+ "container_kind": "plate",
+ "volume_summary": {
+  "total_volume_ml": 172.15675915846944,
+  "per_item": [
+   {
+    "id": 1,
+    "name": "gyoza",
+    "volume_ml": 19.999775690115488,
+    "scene_volume_ml": 19.999775410324567,
+    "volume_envelope_ml": 31.241737902164463,
+    "hull_volume_ml": 32.54827819264523,
+    "envelope_ratio_gt": 1.562104414881268,
+    "envelope_ratio": 1.562104414881268
+   },
+   {
+    "id": 2,
+    "name": "chicken nugget",
+    "volume_ml": 20.46764561724675,
+    "scene_volume_ml": 20.46764379647969,
+    "volume_envelope_ml": 26.438635468482975,
+    "hull_volume_ml": 24.29204421300857,
+    "envelope_ratio_gt": 1.2917282213546273,
+    "envelope_ratio": 1.2917282213546273
+   },
+   {
+    "id": 3,
+    "name": "bell pepper",
+    "volume_ml": 25.805186119570703,
+    "scene_volume_ml": 25.805179780574242,
+    "volume_envelope_ml": 43.01257133483887,
+    "hull_volume_ml": 38.707852951457966,
+    "envelope_ratio_gt": 1.6668188764667755,
+    "envelope_ratio": 1.6668188764667755
+   },
+   {
+    "id": 4,
+    "name": "chicken wings",
+    "volume_ml": 41.053298818937016,
+    "scene_volume_ml": 41.053300912902486,
+    "volume_envelope_ml": 57.25455409288407,
+    "hull_volume_ml": 58.487818235393405,
+    "envelope_ratio_gt": 1.394639547613498,
+    "envelope_ratio": 1.394639547613498
+   },
+   {
+    "id": 5,
+    "name": "tortilla chips",
+    "volume_ml": 3.4151968556008825,
+    "scene_volume_ml": 3.415197066764585,
+    "volume_envelope_ml": 9.226223528385162,
+    "hull_volume_ml": 22.87329786326944,
+    "envelope_ratio_gt": 2.701520269103746,
+    "envelope_ratio": 2.701520269103746
+   },
+   {
+    "id": 6,
+    "name": "cereal bars",
+    "volume_ml": 61.415656056998614,
+    "scene_volume_ml": 61.415660110789254,
+    "volume_envelope_ml": 72.4636081457138,
+    "hull_volume_ml": 70.18727017611492,
+    "envelope_ratio_gt": 1.1798882043767767,
+    "envelope_ratio": 1.1798882043767767
+   }
+  ],
+  "envelope_ratios": [
+   1.562104414881268,
+   1.2917282213546273,
+   1.6668188764667755,
+   1.394639547613498,
+   2.701520269103746,
+   1.1798882043767767
+  ]
+ }
+}
