@@ -3,7 +3,7 @@
     python -m eval.splat_c_iso --list LIST --splats DIR --stock ROOT --views VIEWS_DIR --refit-dir DIR [--sam-lift-root RUNS] [--limit N] [--only a,b]
 
 For every raw view `R__<scene>__i<id>__f<frame>.npz` of the plated-study recipe (eval.splat_c_raw) the same item is rendered from the SAME captured viewpoint with its neighbours removed:
-  Idish  item + the dish / table Gaussians within 0.16 m of the item (no other food item), GT-mask labels (the lift of the stock rung-B run labels the Gaussians: nearest labelled point <= 4 mm)
+  Idish  item + the dish / table Gaussians within 0.16 m of the item (no other food item), GT-mask labels (the lift of the stock rung-B run labels the Gaussians: nearest labelled point <= 6 mm; the dish context only takes Gaussians on the lifted non-food surface, <= 4 mm)
   Iitem  the item alone (same labels)
   Isam   as Idish but the item and the other food items are selected by the labels of the baseline SAM lift (P0), the SAM instance matched to the GT item by point overlap
 and from one canonical oblique view (45 deg elevation, azimuth = the item's outward direction from the dish centre, 0.30 m): `<cond>__<scene>__i<id>__fcanon.npz`.
@@ -29,7 +29,10 @@ NONFOOD = (0, 253, 254)
 
 
 def parse(stem: str):
+    """`<cond>__<scene>__i<id>__f<frame>`; the raw views built by eval.splat_c_raw (first version) are named `R__R_<scene>__...` (the scratch dir name), accepted here."""
     cond, scene, item, frame = stem.split("__")
+    if scene.startswith(cond + "_s"):
+        scene = scene[len(cond) + 1:]
     return cond, scene, int(item[1:]), frame[1:]
 
 
@@ -75,11 +78,12 @@ def render_item(spl: S.Splat, sel_item: np.ndarray, sel_ctx: np.ndarray | None, 
     return {"rgb": rgb, "mask": mask, "depth": d}
 
 
-def context_mask(means: np.ndarray, labels: np.ndarray, centre: np.ndarray, n: np.ndarray) -> np.ndarray:
-    """Non-food Gaussians (label 0 / clutter / container) within CTX_R of the item centre in the table plane."""
+def context_mask(means: np.ndarray, lab_any: np.ndarray, dist: np.ndarray, centre: np.ndarray, n: np.ndarray) -> np.ndarray:
+    """Dish / table context: Gaussians lying on the lifted non-food surface (the nearest lifted point, within 4 mm, is table / clutter / container) and within CTX_R of the item centre in the table plane.
+    Gaussians whose nearest lifted point is farther than 4 mm (halos and floaters of removed neighbours) are NOT context."""
     q = means - centre
     q = q - np.outer(q @ n, n)
-    return np.isin(labels, NONFOOD) & (np.linalg.norm(q, axis=1) < CTX_R)
+    return np.isin(lab_any, NONFOOD) & (dist <= 0.004) & (np.linalg.norm(q, axis=1) < CTX_R)
 
 
 def run_scene(sd: Path, splat_dir: Path, stock: Path, views: Path, poses: np.ndarray, sam_lift: Path | None, conds: tuple) -> dict:
@@ -87,19 +91,19 @@ def run_scene(sd: Path, splat_dir: Path, stock: Path, views: Path, poses: np.nda
     means = spl.means.detach().cpu().numpy().astype(np.float64)
     z = np.load(stock / "stock/B/segbench" / f"{sd.name}.lift.npz")
     gxyz, glab = z["xyz"].astype(np.float64), z["lift_label"]
-    lab_gt = V.gaussian_labels(means, gxyz, glab)
-    lab_sam, smap = None, {}
+    lab_gt, any_gt, d_gt = V.gaussian_labels(means, gxyz, glab, tol=0.006, return_dist=True)
+    lab_sam, any_sam, d_sam, smap = None, None, None, {}
     if "Isam" in conds and sam_lift is not None and (sam_lift / f"{sd.name}.lift.npz").exists():
         zs = np.load(sam_lift / f"{sd.name}.lift.npz", allow_pickle=True)
         sxyz, slab = zs["xyz"].astype(np.float64), zs["lift_label"]
         smap = sam_to_gt_map(glab, gxyz, slab, sxyz)
-        lab_sam = V.gaussian_labels(means, sxyz, slab)
+        lab_sam, any_sam, d_sam = V.gaussian_labels(means, sxyz, slab, tol=0.006, return_dist=True)
     rows = [json.loads(ln) for ln in (sd / "frames.jsonl").read_text().splitlines() if ln.strip()]
     pos_of = {int(r["index"]): k for k, r in enumerate(rows)}
     food = (glab > 0) & (glab < 252)
     dish_c = gxyz[food].mean(0)
     done = {"n_views": 0, "n_canon": 0, "no_sam_label": []}
-    for vf in sorted(views.glob(f"R__{sd.name}__i*__f*.npz")):
+    for vf in sorted(list(views.glob(f"R__{sd.name}__i*__f*.npz")) + list(views.glob(f"R__R_{sd.name}__i*__f*.npz"))):
         _, scene, iid, frame = parse(vf.stem)
         if frame == "canon":
             continue
@@ -117,13 +121,13 @@ def run_scene(sd: Path, splat_dir: Path, stock: Path, views: Path, poses: np.nda
                 if lab_sam is None or iid not in smap:
                     done["no_sam_label"].append(iid)
                     continue
-                labs, item_id = lab_sam, smap[iid]
+                labs, lany, ldist, item_id = lab_sam, any_sam, d_sam, smap[iid]
             else:
-                labs, item_id = lab_gt, iid
+                labs, lany, ldist, item_id = lab_gt, any_gt, d_gt, iid
             sel = labs == item_id
             if sel.sum() < 20:
                 continue
-            ctx = None if cond == "Iitem" else context_mask(means, labs, centre, n)
+            ctx = None if cond == "Iitem" else context_mask(means, lany, ldist, centre, n)
             for tag, Tv in ((frame, T), ("canon", Tc)):
                 dst = views / f"{cond}__{scene}__i{iid}__f{tag}.npz"
                 if dst.exists():

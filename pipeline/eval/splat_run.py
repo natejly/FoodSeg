@@ -64,7 +64,7 @@ def run_scene(scan_dir: Path, out: Path, refit_dir: Path, cfg: S.Cfg, real: bool
     t_fit = time.time() - t0
     box = info["box"]
     t1 = time.time()
-    ev = S.evaluate_heldout(spl, sd, poses, cfg, box, synthetic=not real, full_res=eval_full, device=device)
+    ev = S.evaluate_heldout(spl, sd, poses, cfg, box, synthetic=not real, full_res=eval_full, device=device) if info["heldout_positions"] else None     # production fits (all frames): nothing held out
     vt = S.load_views(sd, poses, info["train_positions"])
     sc = S.scale_check(spl, vt, box, cfg)
     # rendered / LiDAR depth ratio on TRAIN frames as a second metric-scale check
@@ -73,7 +73,7 @@ def run_scene(scan_dir: Path, out: Path, refit_dir: Path, cfg: S.Cfg, real: bool
            "box": box, "cfg": info["cfg"], "hist": info["hist"], "torch": torch.__version__}
     if save_splat:
         spl.save(out / tag / f"{sd.name}.splat.npz", meta={"cfg": info["cfg"], "box": box, "train_positions": info["train_positions"], "heldout_positions": info["heldout_positions"]})
-    if sheet:
+    if sheet and info["heldout_positions"]:
         contact_sheet(spl, sd, poses, cfg, out / tag / f"{sd.name}.sheet.jpg")
     rec["splat_mb"] = round((out / tag / f"{sd.name}.splat.npz").stat().st_size / 2 ** 20, 2) if save_splat else None
     return rec
@@ -119,6 +119,9 @@ def main(argv=None) -> None:
             print(sd.name, "ERROR", rec["error"], flush=True)
         else:
             h = rec["heldout"]
+            if h is None:
+                print(sd.name, f"production fit {rec['fit_seconds']}s n={rec['n_gaussians']} scale {rec['scale_check']['scale_pct']:+.2f}%", flush=True)
+                continue
             print(sd.name, f"fit {rec['fit_seconds']}s n={rec['n_gaussians']} psnr {h['psnr']:.2f} ssim {h['ssim']:.3f} lpips {h.get('lpips', float('nan')):.3f} depth ratio {h['depth_ratio_median']:.4f} scale {rec['scale_check']['scale_pct']:+.2f}%", flush=True)
 
 

@@ -54,7 +54,7 @@ def build(sd: Path, stock: Path, out: Path, work: Path, nviews: int = 3, cond: s
     for p in sorted(tmp.glob("*.npz")):
         i = int(p.stem.split("__i")[1].split("__f")[0])
         got.setdefault(i, []).append(p.stem.split("__f")[1])
-        shutil.move(str(p), out / f"{cond}__{p.name}")
+        shutil.move(str(p), out / f"{cond}__{p.name.replace(f'{cond}_{sd.name}__', f'{sd.name}__', 1)}")
     shutil.rmtree(cl, ignore_errors=True)
     shutil.rmtree(tmp, ignore_errors=True)
     return {"scene": sd.name, "n_items": len(items), "views": {str(k): v for k, v in got.items()}, "items_without_views": [it["id"] for it in items if it["id"] not in got]}

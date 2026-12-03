@@ -193,7 +193,7 @@ def main(argv=None) -> None:
         rows = [json.loads(ln) for ln in (Path(d) / "frames.jsonl").read_text().splitlines() if ln.strip()]
         pos_of = {int(r["index"]): k for k, r in enumerate(rows)}
         res: dict = {}
-        for vf in sorted(a.views.glob(f"*__{sc}__i*__f*.npz")):
+        for vf in sorted(list(a.views.glob(f"*__{sc}__i*__f*.npz")) + list(a.views.glob(f"R__R_{sc}__i*__f*.npz"))):      # the first raw build named its files R__R_<scene>__...
             cond = vf.stem.split("__")[0]
             if cond not in conds:
                 continue

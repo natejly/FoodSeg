@@ -68,11 +68,15 @@ def render_native(spl: S.Splat, T_cv: np.ndarray, K: np.ndarray, size: tuple, bg
     return {"rgb": np.concatenate(rgbs), "alpha": np.concatenate(als), "depth": np.concatenate(deps)}
 
 
-def gaussian_labels(means: np.ndarray, cloud_xyz: np.ndarray, cloud_label: np.ndarray, tol: float = 0.004) -> np.ndarray:
-    """Per Gaussian: the label of the nearest cloud point when within `tol`, else 0.  (cloud labels: GT item id / SAM lift label, 0 = none.)"""
+def gaussian_labels(means: np.ndarray, cloud_xyz: np.ndarray, cloud_label: np.ndarray, tol: float = 0.004, return_dist: bool = False):
+    """Per Gaussian: the label of the nearest cloud point when within `tol`, else 0.  (cloud labels: GT item id / SAM lift label, 0 = none.)  return_dist=True also returns the label of the nearest
+    point at ANY distance and that distance (used to keep leftover halo Gaussians of neighbours out of the dish context)."""
     from scipy.spatial import cKDTree
     d, j = cKDTree(np.asarray(cloud_xyz, np.float64)).query(np.asarray(means, np.float64))
-    return np.where(d <= tol, np.asarray(cloud_label)[j], 0).astype(np.int32)
+    lab_near = np.where(d <= tol, np.asarray(cloud_label)[j], 0).astype(np.int32)
+    if return_dist:
+        return lab_near, np.asarray(cloud_label)[j].astype(np.int32), d
+    return lab_near
 
 
 def save_jpg(path: Path, rgb: np.ndarray, quality: int = 95) -> None:
