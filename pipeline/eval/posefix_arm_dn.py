@@ -3,7 +3,7 @@
 method "median" (pre-registered): for frame i and its K nearest frames by viewing angle (angle at the orbit's look-at point between the camera directions, `view_center`; not i), the depth of frame j is
   re-projected into frame i with the current poses (z-buffer, nearest surface wins, pixel = round of the projection), samples within 8 mm of frame i's own depth are kept, the per-pixel median over
   {frame i, valid re-projections} is taken where at least 3 samples exist, else frame i's depth stays.  Pixels invalid in frame i stay invalid.
-method "tsdf": the depth rendered from the all-frame TSDF (voxel 2 mm, truncation 8 mm; K does not apply) replaces the measurement where it is within 8 mm of it.
+method "tsdf": the depth of the all-frame TSDF (voxel 2 mm, truncation 8 mm; K does not apply) along each pixel ray (intersection with the local plane of the nearest zero-crossing point; not Open3D ray_cast, which hung intermittently) replaces the measurement where it is within 8 mm of it.
 Output: `depth/`, `smooth_depth/` (same values) in the variant, the scan's `conf/` is kept; the volume stage re-fuses.  Poses = R0 (poses_refined.json, in-run refinement off) unless the arm is a combination.
 Grid (DEV, by depth error vs gt/depth_clean, no volume): K {4, 6, 10} x method {median, tsdf}  (tsdf once), plus the unmodified depth as reference "none".
 """
@@ -74,10 +74,15 @@ def denoise_median(scn: C.Scn, P, K: int, depth=None, gate=GATE, min_samples=MIN
 
 def denoise_tsdf(scn: C.Scn, P, depth=None, gate=GATE):
     dep = scn.depth if depth is None else depth
+    from scipy.spatial import cKDTree
     vbg = C.tsdf_build(scn, P, range(len(scn)), depth=dep)
+    pts, nrm, _ = C.tsdf_points(vbg)
+    good = np.linalg.norm(nrm, axis=1) > 0.5
+    pts, nrm = pts[good], nrm[good]
+    tree = cKDTree(pts)
     out = np.array(dep, np.float32)
     for i in range(len(scn)):
-        r = C.tsdf_render(vbg, scn, P, i)
+        r = C.tsdf_render(pts, nrm, tree, scn, P, i, dep[i])
         own = dep[i]
         okown = C.valid_mask(own, scn.conf[i])
         use = okown & (r > 0) & (np.abs(r - own) < gate)

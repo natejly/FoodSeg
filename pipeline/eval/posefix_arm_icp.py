@@ -217,20 +217,32 @@ def tsdf_points(vbg, weight=1.0):
     return pts, nrm, col
 
 
-def tsdf_render(vbg, scn: Scn, P, i, voxel=TSDF_VOXEL, trunc=TSDF_TRUNC, max_depth=MAX_DEPTH, weight=1.0):
-    """Depth (h, w) float32 m of the TSDF seen from frame i (0 where nothing)."""
-    o3d = _o3d()
+def tsdf_render(pts, nrm, tree, scn: Scn, P, i, depth_i, max_dist=0.004, min_cos=0.2):
+    """Depth (h, w) float32 m of the TSDF surface seen from frame i at the pixels where frame i has a measurement (`depth_i`; 0 elsewhere): the pixel ray through the measured point is intersected
+    with the local plane (zero-crossing point + gradient normal) of the nearest TSDF surface point within max_dist.  Replaces Open3D ray_cast, which hung intermittently in this environment."""
     h, w = scn.hw
-    K = scn.K[i].copy()
-    K[0, 2] += 0.5
-    K[1, 2] += 0.5
-    Kt = o3d.core.Tensor(K, o3d.core.float64)
-    E = o3d.core.Tensor(np.linalg.inv(P[i] @ ARKIT_TO_CV), o3d.core.float64)
-    keys = vbg.hashmap().key_tensor()
-    out = vbg.ray_cast(keys, Kt, E, w, h, ["depth"], 1.0, 0.05, max_depth, weight, trunc / voxel)
-    dt = out["depth"]
-    dt = dt.as_tensor() if hasattr(dt, "as_tensor") else dt
-    return dt.numpy().reshape(h, w).astype(np.float32)
+    out = np.zeros((h, w), np.float32)
+    ok = valid_mask(depth_i, scn.conf[i])
+    v, u = np.nonzero(ok)
+    if len(v) == 0:
+        return out
+    z0 = depth_i[v, u].astype(np.float64)
+    K = scn.K[i]
+    ray_cv = np.stack([(u - K[0, 2]) / K[0, 0], (v - K[1, 2]) / K[1, 1], np.ones(len(u))], 1)
+    R = P[i][:3, :3] @ np.diag([1.0, -1.0, -1.0])
+    c = P[i][:3, 3]
+    rw = ray_cv @ R.T
+    p0 = c + z0[:, None] * rw
+    d, j = tree.query(p0, k=1, distance_upper_bound=max_dist)
+    good = np.isfinite(d)
+    j = np.where(good, j, 0)
+    n, q = nrm[j], pts[j]
+    den = np.einsum("ij,ij->i", n, rw)
+    good &= np.abs(den) * 1.0 > min_cos * np.linalg.norm(rw, axis=1)
+    t = np.einsum("ij,ij->i", n, q - c) / np.where(np.abs(den) < 1e-9, 1e-9, den)
+    good &= np.isfinite(t) & (t > 0.02)
+    out[v[good], u[good]] = t[good].astype(np.float32)
+    return out
 
 
 # ------------------------------------------------------------------ robust ICP

@@ -5,7 +5,10 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-pytest.importorskip("open3d")
+try:
+    import open3d  # noqa: F401
+except ImportError:                                              # pytest.importorskip("open3d") makes Open3D ray_cast hang later in the same process
+    pytest.skip("open3d missing", allow_module_level=True)
 sys.path.insert(0, str(Path(__file__).parent))
 import _posefix_synth as S                                      # noqa: E402
 from eval import posefix_arm_icp as C                           # noqa: E402

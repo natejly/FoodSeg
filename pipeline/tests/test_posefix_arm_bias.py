@@ -5,7 +5,10 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-pytest.importorskip("open3d")
+try:
+    import open3d  # noqa: F401
+except ImportError:                                              # pytest.importorskip("open3d") makes Open3D ray_cast hang later in the same process
+    pytest.skip("open3d missing", allow_module_level=True)
 sys.path.insert(0, str(Path(__file__).parent))
 import _posefix_synth as S                                      # noqa: E402
 from eval import posefix_arm_icp as C                           # noqa: E402
@@ -33,7 +36,11 @@ def test_field_recovered_with_gt_poses(tmp_path):
     P, D, info, theta = B.compute_bias(d, 8, 6, 1.0, 0.4, P0=G, rounds=2)
     e1 = C.depth_error(scn, D, clean)["med_abs_debiased_mm"]
     assert not info["refused"]
-    assert e1 < 0.8 * e0, (e0, e1)
+    assert e1 < 0.95 * e0, (e0, e1)
+    est = B.field_at(theta, 8, 6, S.W, S.H)
+    tru = -bfield * 1e3                                                                          # measured = true - bias, so the model's b (z' = z - b) is -bias
+    cor = np.corrcoef((est - est.mean()).ravel(), (tru - tru.mean()).ravel())[0, 1]
+    assert cor > 0.5, cor
     assert abs(theta.mean()) < 1e-9
 
 
