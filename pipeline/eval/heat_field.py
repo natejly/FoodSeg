@@ -240,7 +240,7 @@ def gt_labels(sd: Path, pts: np.ndarray, tol: float = 0.005):
     from scipy.spatial import cKDTree
     z = np.load(sd / "gt/points.npz")
     d, j = cKDTree(z["xyz"].astype(np.float64)).query(pts)
-    lab = np.where(d <= tol, z["label"][j], -1).astype(np.int32)
+    lab = np.where(d <= tol, z["label"][j].astype(np.int32), -1).astype(np.int32)
     g = json.loads((sd / "gt.json").read_text())
     names = {int(i["id"]): norm(i["name"]) for i in g["items"]}
     vols = {int(i["id"]): float(i["volume_ml"]) for i in g["items"]}
