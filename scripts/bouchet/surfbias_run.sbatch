@@ -14,7 +14,8 @@ set -uo pipefail
 P=/nfs/roberts/project/cpsc4900/cpsc4900_njl36
 CODE=${CODE:?}; ARGS=${ARGS:?}
 module load miniconda >/dev/null 2>&1; source activate $P/envs/thesis
-export OMP_NUM_THREADS=2 MKL_NUM_THREADS=2 OPENBLAS_NUM_THREADS=2 SAM3_LORA_COMMIT=$(cat $CODE/COMMIT)
+# ONE thread: the bit-reproducibility condition of the budget (docs/SURFACE_BIAS.md section 8)
+export OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 SAM3_LORA_COMMIT=$(cat $CODE/COMMIT)
 export PYTHONPATH=$CODE:$CODE/pipeline
 cd $CODE/pipeline
 SH=""

@@ -12,9 +12,13 @@ Output ROOT/<tag>/<rung>/<set>/<scene>.json  {scene, rung, reg, items: [budget r
 """
 from __future__ import annotations
 
+import os
+
+for _v in ("OMP_NUM_THREADS", "MKL_NUM_THREADS", "OPENBLAS_NUM_THREADS"):    # bit-reproducibility condition (docs/SURFACE_BIAS.md section 8): ONE BLAS / OpenMP thread; effective only if set before numpy is imported
+    os.environ.setdefault(_v, "1")
+
 import argparse
 import json
-import os
 import time
 import traceback
 from pathlib import Path
@@ -228,6 +232,14 @@ def install_rungs(jit: dict, smooth: dict | None = None, refit_dir: Path | None 
     V._surfbias_patched = True
 
 
+def pipeline_volume(it: dict) -> tuple[float, str]:
+    """(volume, field name) the budget is scored on for BOTH paths: the geometry stage's own volume, i.e. `volume_pipeline_ml` when a learned correction replaced `volume_ml` (run_meal.apply_learned keeps the
+    uncorrected value there), else `volume_ml`.  Correction-off semantics by construction, whatever `learned_correction` the run was given."""
+    if it.get("volume_pipeline_ml") is not None:
+        return float(it["volume_pipeline_ml"]), "volume_pipeline_ml"
+    return float(it["volume_ml"]), "volume_ml"
+
+
 def score_scene(sd: Path, rung: str, res: dict, rec: dict) -> dict:
     """Budget rows of every kept single-GT item of a finished run."""
     from eval import dishfit_gt as G
@@ -289,13 +301,14 @@ def score_scene(sd: Path, rung: str, res: dict, rec: dict) -> dict:
             dishes[key] = G.GtDish(sd, Plane(cap["n"], cap["d"]), reg)
         dish = dishes[key]
         others = [(g, gxyz[glab == g]) for g in gts if g != gid]
+        v_pipe, v_field = pipeline_volume(it)
         if plane_path:   # no carve: survivors = the cap prism; the mesh prism and the underside correction are separate scalars
             cap_ml = float(cap["keep"].sum() * cap["vox"] ** 3 * 1e6)
-            sc = {"carve_raw_ml": cap_ml, "carve_model_ml": None, "hidden_ml": cap["vol_ml"] - float(it["volume_ml"]), "mesh_minus_cap_ml": cap["vol_ml"] - cap_ml,
-                  "v_final_ml": float(it["volume_ml"]), "gt_ml": float(gts[gid]["volume_ml"])}
+            sc = {"carve_raw_ml": cap_ml, "carve_model_ml": None, "hidden_ml": cap["vol_ml"] - v_pipe, "mesh_minus_cap_ml": cap["vol_ml"] - cap_ml,
+                  "v_final_ml": v_pipe, "gt_ml": float(gts[gid]["volume_ml"])}
         else:
             sc = {"carve_raw_ml": it.get("carve_raw_ml"), "carve_model_ml": it.get("carve_model_ml"), "hidden_ml": it.get("hidden_ml"),
-                  "v_final_ml": it.get("volume_pipeline_ml") if it.get("volume_pipeline_ml") is not None else it["volume_ml"], "gt_ml": float(gts[gid]["volume_ml"])}
+                  "v_final_ml": v_pipe, "gt_ml": float(gts[gid]["volume_ml"])}
         row = B.item_budget(cap, tr, others, gid, to_gt, from_gt, dish, sc)
         P = from_gt(tr.pts)
         hh = P @ cap["n"] + cap["d"] - dish(np.stack([P @ cap["u"], P @ cap["v"]], 1))
@@ -304,7 +317,7 @@ def score_scene(sd: Path, rung: str, res: dict, rec: dict) -> dict:
             hull = float(ConvexHull(tr.pts).volume * 1e6)
         except Exception:                                                                       # noqa: BLE001
             hull = float("nan")
-        row.update(path="plane" if plane_path else "carve", name=it.get("name"), kind=gj["container"].get("kind"), true_height_mm=float(1e3 * hh.max()), true_height_p95_mm=float(1e3 * np.percentile(hh, 95)),
+        row.update(path="plane" if plane_path else "carve", scored_volume_field=v_field, learned_applied=bool(it.get("learned_applied")), name=it.get("name"), kind=gj["container"].get("kind"), true_height_mm=float(1e3 * hh.max()), true_height_p95_mm=float(1e3 * np.percentile(hh, 95)),
                    hf=it.get("hull_feat"), food_kind=it.get("kind"), iface_cm2=it.get("carve_interface_cm2"), sigma_mm=carve_info.get("sigma_mm"), margin_mm=carve_info.get("margin_mm"), hull_ml=hull, convexity=float(gts[gid]["volume_ml"] / hull) if hull == hull and hull > 0 else None, truth_cal=tr.cal,
                    touch=float(gm["items"][str(i)].get("touch", 0.0)), n_cam_votes=cap["carve_min_votes"], mask_support=(it.get("support_local") or {}),
                    shell_hidden_check=None if it.get("carve_raw_ml") is None else float(it["carve_raw_ml"] - row["survivors_ml"]))
