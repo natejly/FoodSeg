@@ -72,6 +72,8 @@ struct ScanMeta: Encodable {
     var pose_source: String?
     /// Only set for the legacy ARKit face-tracking front path; the AVFoundation front mode uses FrontScanWriter.
     var capture_api: String?
+    /// Additive: written only when the coverage guide ran (see Sources/Coverage/CoverageSummary.swift). Absent otherwise.
+    var coverage: CoverageSummary?
     let rgbFormat = "jpeg, sensor (landscape) orientation"
     let depthFormat = "float32 little-endian meters, row-major, ARKit sceneDepth"
     let smoothDepthFormat = "float32 little-endian meters, ARKit smoothedSceneDepth"
@@ -124,8 +126,9 @@ final class FrameWriter {
         jsonlHandle.write(line)
     }
 
-    func finish(savedFrames: Int, failure: TrackingFailure? = nil) {
+    func finish(savedFrames: Int, failure: TrackingFailure? = nil, coverage: CoverageSummary? = nil) {
         meta.trackingFailure = failure
+        meta.coverage = coverage
         meta.finishedAt = ISO8601DateFormatter().string(from: Date())
         meta.savedFrames = savedFrames
         try? writeMeta()

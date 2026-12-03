@@ -65,3 +65,7 @@ REVISION
 
 # graphify knowledge graph output (never commit)
 graphify-out/
+
+# covui: SwiftPM build products of the Linux test package for the coverage core
+capture-app/CoverageCore/.build/
+capture-app/CoverageCore/Package.resolved

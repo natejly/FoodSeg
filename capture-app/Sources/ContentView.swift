@@ -86,7 +86,8 @@ struct ScanView: View {
 
     private var cameraPane: some View {
         ZStack {
-            ARPreview(session: recorder.session)
+            ARPreview(session: recorder.session, coverage: recorder.coverage)
+            CoverageHUD(coverage: recorder.coverage)
             VStack {
                 modePicker
                 statusBar
@@ -314,6 +315,9 @@ struct ScanView: View {
             } else if let name = recorder.currentScanName {
                 Text(name).font(.caption.monospaced()).foregroundStyle(.white)
             }
+            if !recorder.isRecording && depthSource == "lidar" {
+                CoverageToggleRow().disabled(recorder.isArming)
+            }
 
             HStack(spacing: 24) {
                 Button {
@@ -346,6 +350,7 @@ struct ScanView: View {
                     }
                 }
                 .disabled(recorder.trackingState != "normal" && !recorder.isRecording && !recorder.isArming)
+                .overlay(alignment: .bottom) { CoverageStopBadge(coverage: recorder.coverage).offset(y: 24) }
 
                 Button {
                     showSettings = true
@@ -397,16 +402,24 @@ struct FrontCameraPreview: UIViewRepresentable {
 /// Live camera preview backed by the shared ARSession.
 struct ARPreview: UIViewRepresentable {
     let session: ARSession
+    /// Coverage heatmap overlay: a point-cloud node in ARKit world coordinates (the ARSCNView scene shares the session's world).
+    @ObservedObject var coverage: CoverageController
+
+    final class Coordinator { let overlay = SCNNode() }
+    func makeCoordinator() -> Coordinator { Coordinator() }
 
     func makeUIView(context: Context) -> ARSCNView {
         let view = ARSCNView()
         view.session = session
         view.automaticallyUpdatesLighting = false
         view.debugOptions = [.showFeaturePoints]
+        view.scene.rootNode.addChildNode(context.coordinator.overlay)
         return view
     }
 
-    func updateUIView(_ uiView: ARSCNView, context: Context) {}
+    func updateUIView(_ uiView: ARSCNView, context: Context) {
+        context.coordinator.overlay.geometry = coverage.overlayGeometry
+    }
 }
 
 struct SettingsView: View {
@@ -463,6 +476,7 @@ struct SettingsView: View {
                 } footer: {
                     Text("Filtering off (default) records raw depth with holes as 0. Filtering on records Apple's smoothed, hole-filled depth. Stored in meta.json.")
                 }
+                CoverageSettingsSection()
             }
             .navigationTitle("Settings")
             .navigationBarTitleDisplayMode(.inline)

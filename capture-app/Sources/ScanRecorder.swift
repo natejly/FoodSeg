@@ -50,6 +50,8 @@ final class ScanRecorder: NSObject, ObservableObject, ARSessionDelegate {
     var stride = 4
 
     let session = ARSession()
+    /// Live coverage heatmap (rear LiDAR only; off when the "Coverage guide" toggle is off).
+    let coverage = CoverageController()
 
     private var frameCounter = 0
     private var writer: FrameWriter?
@@ -190,6 +192,7 @@ final class ScanRecorder: NSObject, ObservableObject, ARSessionDelegate {
             linearSpeed = 0; angularSpeed = 0  // else the previous scan's last speeds leak into frame 0
             overSince = nil
             isRecording = true
+            if !useTrueDepth && CoverageController.isEnabledInSettings { coverage.begin() }
             outSince = nil; lastSpoke = -.infinity
             if useTrueDepth { cue(1113, .heavy) }  // distinct start sound
         } catch {
@@ -205,8 +208,20 @@ final class ScanRecorder: NSObject, ObservableObject, ARSessionDelegate {
         let w = writer
         writer = nil
         let n = savedFrames
-        writeQueue.async {
-            w?.finish(savedFrames: n, failure: failure)
+        if coverage.isActive {
+            // Coverage on: the final summary (and optional voxel dump) is computed on the coverage queue, then written here.
+            coverage.finish { summary, dump in
+                self.writeQueue.async {
+                    if let dump = dump, let dir = w?.directory {
+                        try? dump.write(to: dir.appendingPathComponent("coverage_voxels.bin"))
+                    }
+                    w?.finish(savedFrames: n, failure: failure, coverage: summary)
+                }
+            }
+        } else {
+            writeQueue.async {
+                w?.finish(savedFrames: n, failure: failure)
+            }
         }
         previewQueue.async {
             let g = self.cloud.geometry()
@@ -231,6 +246,7 @@ final class ScanRecorder: NSObject, ObservableObject, ARSessionDelegate {
             }
         }
         if state != trackingState { trackingState = state }
+        coverage.noteTracking(normal: state == "normal")
         // No world tracking on the front camera: constant identity pose, so no speeds / runaway.
         let cameraT = useTrueDepth ? matrix_identity_float4x4 : frame.camera.transform
 
@@ -318,6 +334,9 @@ final class ScanRecorder: NSObject, ObservableObject, ARSessionDelegate {
         // TrueDepth has no smoothed depth or confidence; the loader reads smooth_depth/ only on request.
         let smoothData = smoothMap.map { PixelBufferCopy.floatPlane($0) } ?? (useTrueDepth ? depthData : nil)
         let ciImage = CIImage(cvPixelBuffer: frame.capturedImage)
+
+        // Coverage guide: same frames, same copied buffers; the work happens on its own queue (no-op when off).
+        if !useTrueDepth { coverage.ingest(record: record, depth: depthData, confidence: confData) }
 
         // Live preview: skip frames while the previous one is still being fused.
         if !previewBusy {
