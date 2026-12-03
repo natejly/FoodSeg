@@ -73,11 +73,9 @@ def run(a):
     grp = z["pool_sam_asset"] if a.key == "group_asset" else z["pool_sam_food"]
     g = np.unique(grp[tr])
     cal_g = set(rng.choice(g, max(2, int(0.15 * len(g))), replace=False).tolist())
-    is_cal = np.array([x in cal_g for x in grp[tr]])
-    # the calibration rows must also be scene-disjoint from the fit rows
-    sc = z["pool_sam_scene"]
-    cal_sc = set(sc[tr][is_cal])
-    fit_idx = np.array([i for i in tr if grp[i] not in cal_g and sc[i] not in cal_sc])
+    # calibration rows = training rows of the held-out calibration GROUPS (group-disjoint from the fit rows; scenes may be shared: removing every scene that holds a
+    # calibration item would delete most of the training rows)
+    fit_idx = np.array([i for i in tr if grp[i] not in cal_g])
     cal_idx = np.array([i for i in tr if grp[i] in cal_g])
     evals = [(P[te], S[te]), (P[cal_idx], S[cal_idx])]
     if a.fold < 0:
