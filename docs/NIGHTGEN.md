@@ -68,3 +68,26 @@ Throughput (measured): with 3 RTX 6000 + 3 H200 slots over the first 31 minutes,
 ## What was verified at launch (2026-12-02 night)
 
 Dry run (`$P/nightgen/dry`, 3 scenes, 2 slots): generation, QA gate, finalization of the 3 variants, manifest row, successor links starting and exiting cleanly, the QA-reject path (a 5-item bowl failed `B1_item_item_depth`, scan moved to `rejected/`, retry with seed + 1000 accepted), and the STOP drain (finisher ended and cancelled its successor). Real chain: first scenes accepted; one scan inspected (24 RGB + 24 LiDAR depth frames, gt.json with per-item volume and mass, `tdm` / `tdclean` / `lidclean` directories present with 640x480 / 640x480 / 256x192 depth; 0.46 GB and about 600 files per scene). NOT verified: a worker link reaching its 3 h limit and handing over to its successor in the real chain (only the dry-run links, which ended early, and the start-time successor submission), the cap / deadline stops (code paths only exercised via STOP), generation failures at scale, whether the planned 6-7 item scenes place (a first 5-item bowl needed two resamples), any use of the data by a model.
+
+## Recipe v2 scene family (added 2026-12-03 01:05 EST, mid-night; docs/SIM_V2.md)
+
+A second scene family with the realism fixes of `docs/SIM_V2.md` (camera fx 1607, real-scan-like orbit elevation, half the pose rotation noise, no crumbs / weaker scratches, capped bowl enlargement, lower low-confidence share, real exposure metadata; colour correction NOT in the bundle) runs in the same chain. Same category split (`eval/simv2_queue.py` asserts that `SPLIT.json`, the meshes' splits and `assets_{train,val,test}.jsonl` are identical), same strata mix, new compositions and new ids / seeds (`eval/simv2_plan.py` = `eval/nightgen_plan.py` with other id bases and seeds; staging files in `$P/simv2/plan_v2/`).
+
+| group | scene ids | seed | queue |
+|---|---|---|---|
+| v2 train | s950000-s950759 (first 400 queued) | 951 | `queue_v2.jsonl` |
+| v2 val | s960000-s960119 | 961 | first 30 of them go first |
+| v2 held-out test | s970000-s970119 | 971 | first 30 of them go first |
+
+**How to tell v1 from v2 scenes** (any one of these):
+* scene id: v1 = s91NNNN / s92NNNN / s93NNNN (train / val / held-out), v2 = s95NNNN / s96NNNN / s97NNNN (same order);
+* `manifest.jsonl` row: `"recipe": "v2"` (v1 rows: `"recipe": "v1"`; rows written before the switch have no key = v1), `recipe_flags` (the flags that were applied: `clutter, conf, fx, meta, rot, traj`), `recipe_requested` (what the worker asked for; `recipe_mismatch: true` would mean a scan came out with another recipe than requested), `generator_commit` (`afca2f27` = v1 code, `ad51fb16` = v2-capable code; v1 scenes of the new code carry `ad51fb16` too, so use `recipe`, not the commit);
+* in the scan: `gt.json` -> `provenance.recipe` = `{"name": "v2", "flags": [...]}` (absent in v1), `specs/<sid>/spec.json` -> `recipe`, `frames.jsonl` exposureDuration 0.016667 (v1: 0.01), fx near 1607 (v1: near 1440, both with +-2 % jitter), per-frame timestamps unchanged.
+Two rows (s960000, s970000) were first written by the old finisher link that was still running when the first v2 scenes arrived; they were rebuilt with the current code (`eval/simv2_fixrows.py`, the row carries `row_rewritten_by`).
+
+Mechanics (least invasive; the v1 chain code under `code_afca2f27/` was not touched):
+* the queue entries of the v2 family live in a separate `$P/nightgen/queue_v2.jsonl` (each line has `"recipe": "v2"`, the value can also be an explicit flag list such as `v2:fx,traj,rot` if a flag has to be dropped without redeploying); `queue.jsonl` is unchanged, so the old code sees only v1 scenes;
+* `$P/nightgen/plan.json` now holds the v1 scenes plus the 1000 v2 scenes (`plan_v1.json` is the original), read per scene by `synth.batch --mesh-plan` and the manifest;
+* deployed copy `$S/nightgen/code_ad51fb16` (git `ad51fb16`): `nightgen_lib.sh` (`next_sid` also draws from `queue_v2.jsonl` when the caller sets `NG_RECIPE_AWARE=1`: the first `V2_FIRST` = 60 scenes of the v2 queue (30 val + 30 held-out), then `V2_RATIO` = 1 v2 scene per v1 TRAIN scene claimed since the switch (`V1T_BASE` = 40 at the switch); a queue falls back to the other when it is empty; retries and the 1000-scene / GB / quota / deadline / STOP rules are unchanged and count both families), `nightgen_worker.sbatch` (passes `--recipe` per scene, records `recipe` in the per-scene generation json), `nightgen_manifest.py` (recipe fields, progress line `accepted N (v1 a v2 b; ...)`);
+* the switch was made at a link boundary with `scripts/bouchet/simv2_switch.sh`: `config.env` `CODE_DIR` repointed, the six pending worker successors (old script body, copied by sbatch at submission) cancelled and re-submitted with the new body and the same `afterany` dependency (the six running links finished their loops on the old code and only ever see `queue.jsonl`), the old finisher link cancelled between batches so that its pending successor (same script, but reads `config.env`) continues with the new code. Slots stay at 6, partition `gpu_rtx6000`, nice values and caps unchanged.
+* revert to v1 only: `bash scripts/bouchet/simv2_switch.sh revert` (moves `queue_v2.jsonl` aside and restores the v1 `config.env`); or `touch $P/nightgen/STOP` as before.

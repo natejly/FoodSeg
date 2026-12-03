@@ -34,6 +34,8 @@ VARIANTS: dict[str, list[str]] = {
     "lidar_col": ["colour"],
     "lidar_meta": ["meta"],
     "lidar_v2post": ["rot", "conf", "colour", "meta"],
+    "lidar_nodrift_scale": ["traj"],              # only the per-unit-time drift rescaling (a no-op at 24 frames up to the capture duration)
+    "lidar_v2_norot": ["traj", "conf", "meta"],   # the bundle's finalize-time effects without the rotation scaling (attribution of the pose statistics)
 }
 
 

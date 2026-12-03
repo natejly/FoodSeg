@@ -236,3 +236,15 @@ def test_finalize_flags_change_only_what_they_claim(ref_tree, tmp_path):
     assert d == ["frames.jsonl", "gt.json"], d
     fr = [json.loads(l) for l in (tmp_path / "meta" / "scan" / "frames.jsonl").read_text().splitlines()]
     assert all(abs(f["exposureDuration"] - 1 / 60) < 1e-12 for f in fr)
+
+
+def test_render_time_texture_correction_is_conservative_and_opt_in():
+    from synth import tex_grade
+    from synth.colour_audit import chroma, srgb_to_lab
+    rng = np.random.default_rng(1)
+    tex = np.clip(np.stack([rng.normal(215, 18, (96, 96)), rng.normal(230, 14, (96, 96)), rng.normal(40, 25, (96, 96))], -1), 0, 255).astype(np.uint8)   # neon yellow-green
+    base, _ = tex_grade.prepare(tex, "nugget", grade=False)
+    out, info = tex_grade.prepare(tex, "nugget", grade=False, conservative=True)
+    assert (base == tex_grade.prepare(tex, "nugget", grade=False, conservative=False)[0]).all()      # off: the same texels as before
+    c0, c1 = chroma(srgb_to_lab(base.reshape(-1, 3))), chroma(srgb_to_lab(out.reshape(-1, 3)))
+    assert info.get("conservative") and np.median(c1) < np.median(c0) and np.median(c1) > 0.6 * np.median(c0)
