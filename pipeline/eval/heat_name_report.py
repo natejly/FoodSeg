@@ -381,22 +381,27 @@ def cmd_ng(a) -> None:
             if sd is not None and sd.items:
                 sds[sc] = sd
         R = Runner(sds)
-        arms = comparators(sds, None)
-        arms["A1 (heatmap evidence, frozen)"] = R.evals(frozen["A1"])
-        arms["A2 (A1 + priors, frozen)"] = R.evals(frozen["A2"])
-        scenes = sorted(sds)
-        name = {"val": "nightgen val (s92xxxx)", "test": "nightgen held-out (s93xxxx)"}[split]
-        L.append(f"\n## {name}: {len(scenes)} scenes\n")
-        L.append(arm_table(arms, scenes, B, "H0 own names", "H0 geometric Hungarian renaming (count stage alone)", kcal=False))
-        key = ["H0 own names", "H0 geometric Hungarian renaming (count stage alone)", "A1 (heatmap evidence, frozen)", "A2 (A1 + priors, frozen)", "H0 oracle identity (CEILING, uses GT)"]
-        L.append("\n### name-to-instance accuracy % by stratum\n")
-        L.append(strata_table({k: arms[k] for k in key}, sds, scenes, B, "acc", np.mean))
-        L.append("\n### per-name volume APE median % by stratum\n")
-        L.append(strata_table({k: arms[k] for k in key}, sds, scenes, B, "name", np.median))
-        U = {k: {w: N.units(arms[k], w) for w in ("name", "acc")} for k in key}
-        hung = "H0 geometric Hungarian renaming (count stage alone)"
-        for k in ("A1 (heatmap evidence, frozen)", "A2 (A1 + priors, frozen)"):
-            L.append(f"\n- {k} vs Hungarian renaming: per-name APE paired delta {VS.fmt(VS.paired(U[k]['name'], U[hung]['name'], scenes, B))}; name accuracy paired delta of means (pp) {VS.fmt(paired_mean(U[k]['acc'], U[hung]['acc'], scenes, B))}")
+        for rec in ("all", "v1", "v2"):
+            sub = {sc: sd for sc, sd in sds.items() if rec == "all" or (sd.meta.get("recipe") or "v1") == rec}
+            if not sub:
+                continue
+            arms = comparators(sub, None)
+            arms["A1 (heatmap evidence, frozen)"] = {s_: e for s_, e in R.evals(frozen["A1"]).items() if s_ in sub}
+            arms["A2 (A1 + priors, frozen)"] = {s_: e for s_, e in R.evals(frozen["A2"]).items() if s_ in sub}
+            scenes = sorted(sub)
+            name = {"val": "nightgen val", "test": "nightgen held-out"}[split] + f", recipe {rec}"
+            L.append(f"\n## {name}: {len(scenes)} scenes\n")
+            L.append(arm_table(arms, scenes, B, "H0 own names", "H0 geometric Hungarian renaming (count stage alone)", kcal=False))
+            key = ["H0 own names", "H0 geometric Hungarian renaming (count stage alone)", "A1 (heatmap evidence, frozen)", "A2 (A1 + priors, frozen)", "H0 oracle identity (CEILING, uses GT)"]
+            if rec == "all":
+                L.append("\n### name-to-instance accuracy % by stratum\n")
+                L.append(strata_table({k: arms[k] for k in key}, sub, scenes, B, "acc", np.mean))
+                L.append("\n### per-name volume APE median % by stratum\n")
+                L.append(strata_table({k: arms[k] for k in key}, sub, scenes, B, "name", np.median))
+            U = {k: {w: N.units(arms[k], w) for w in ("name", "acc")} for k in key}
+            hung = "H0 geometric Hungarian renaming (count stage alone)"
+            for k in ("A1 (heatmap evidence, frozen)", "A2 (A1 + priors, frozen)"):
+                L.append(f"\n- {k} vs Hungarian renaming: per-name APE paired delta {VS.fmt(VS.paired(U[k]['name'], U[hung]['name'], scenes, B))}; name accuracy paired delta of means (pp) {VS.fmt(paired_mean(U[k]['acc'], U[hung]['acc'], scenes, B))}")
     (out / "ng.md").write_text("\n".join(L) + "\n")
     print("\n".join(L))
 

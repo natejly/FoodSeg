@@ -255,16 +255,83 @@ def cmd_xfer(a) -> None:
     print("\n".join(L))
 
 
+def _pooled_median(U: dict, arm: str):
+    if arm not in U or not U[arm]:
+        return float("nan")
+    return float(np.median(np.concatenate(list(U[arm].values()))))
+
+
+def cmd_lcurve(a) -> None:
+    """Learning curve (`heat_h6_fit lcurve` predictions): pooled median APE vs the number of training scenes, per evaluation group (split x recipe); mean and range over the random subset orders."""
+    recs = load(a.pkl)
+    P = merge_preds(a.preds)
+    keys = sorted(P, key=lambda k: (int(k[1:].split("_")[0]), k))
+    sizes = sorted({int(k[1:].split("_")[0]) for k in keys})
+    L = ["# H6 learning curve (training scenes -> median APE %; mean [min, max] over random subset orders)\n"]
+    groups = [(t, rc) for t in sorted({r["tag"] for r in recs.values()}) for rc in ("all", "v1", "v2")]
+    cols = [("A1 + frozen pipeline volume", "per-name", "bar"), ("H6-I corrected (GBM)", "per-name", "H6-I"), ("bias-only correction", "per-name", "bias-only"),
+            ("H6-F gbmf_full", "per-name", "H6-F full"), ("H6-F gbmf_hard", "per-name", "H6-F hard"), ("H6-F gbmf_geom", "per-name", "H6-F geom")]
+    for tag, rc in groups:
+        sub = {u: r for u, r in recs.items() if r["tag"] == tag and (rc == "all" or (r["meta"].get("recipe") or "v1") == rc)}
+        if not sub:
+            continue
+        L.append(f"\n## {tag}, recipe {rc} ({len(sub)} scenes)\n")
+        L.append("| n train scenes | " + " | ".join(c[2] for c in cols) + " | per-item strict: frozen pipeline | per-item strict: H6-I |")
+        L.append("|" + "---|" * (len(cols) + 3))
+        for n in sizes:
+            ks = [k for k in keys if int(k[1:].split("_")[0]) == n]
+            vals = {c[2]: [] for c in cols}
+            vi = {"frozen pipeline": [], "H6-I corrected": []}
+            for k in ks:
+                U, _ = units_name(sub, P, k, None, None, {"rho": ((P[k] or {}).get("rho", {}) or {}).get("full", 1.0)})
+                for arm, _, lab in cols:
+                    vals[lab].append(_pooled_median(U, arm))
+                Ui = units_item(sub, P, k, None)
+                for arm in vi:
+                    vi[arm].append(_pooled_median(Ui, arm))
+            f = lambda v: f"{np.nanmean(v):.1f} [{np.nanmin(v):.1f}, {np.nanmax(v):.1f}]" if len(v) > 1 else f"{v[0]:.1f}"   # noqa: E731
+            L.append(f"| {n} | " + " | ".join(f(vals[c[2]]) for c in cols) + f" | {f(vi['frozen pipeline'])} | {f(vi['H6-I corrected'])} |")
+    Path(a.out).parent.mkdir(parents=True, exist_ok=True)
+    Path(a.out).write_text("\n".join(L) + "\n")
+    print("\n".join(L))
+
+
+def cmd_recipe(a) -> None:
+    """xfer report split by recipe: the tables of cmd_xfer for every (tag, recipe) group."""
+    recs = load(a.pkl)
+    P = merge_preds(a.preds)
+    L = [f"# H6 transfer by recipe ({len(recs)} scenes)\n"]
+    for tag in sorted({r["tag"] for r in recs.values()}):
+        for rc in ("all", "v1", "v2"):
+            sub = {u: r for u, r in recs.items() if r["tag"] == tag and (rc == "all" or (r["meta"].get("recipe") or "v1") == rc)}
+            if not sub:
+                continue
+            U, Sg = units_name(sub, P, a.key, None, a.key_nn, {"rho": ((P.get(a.key, {}) or {}).get("rho", {}) or {}).get("full", 1.0)})
+            L.append(f"\n## `{tag}`, recipe {rc} ({len(sub)} scenes)\n")
+            order = [x for x in U if x.startswith("A1") or x.startswith("oracle") or x.startswith("H2") or x.startswith("bias") or x.startswith("H6-I")] + sorted(x for x in U if x.startswith("H6-F") or x.startswith("H6-nn"))
+            L.append(table(U, "A1 + frozen pipeline volume", None, order))
+            Ui = units_item(sub, P, a.key, None)
+            if Ui:
+                L.append("\nPer scored GT item, strict:\n")
+                L.append(table(Ui, "frozen pipeline"))
+            cv = coverage(sub, P, a.key, None, a.key_nn)
+            if cv:
+                L.append("\n" + cov_table(cv))
+    Path(a.out).parent.mkdir(parents=True, exist_ok=True)
+    Path(a.out).write_text("\n".join(L) + "\n")
+    print("\n".join(L))
+
+
 def main(argv=None) -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["dev", "xfer"])
+    ap.add_argument("cmd", choices=["dev", "xfer", "lcurve", "recipe"])
     ap.add_argument("--pkl", nargs="+", required=True)
     ap.add_argument("--preds", nargs="+", required=True)
     ap.add_argument("--key", default="xfer")
     ap.add_argument("--key-nn", default=None)
     ap.add_argument("--out", required=True)
     a = ap.parse_args(argv)
-    {"dev": cmd_dev, "xfer": cmd_xfer}[a.cmd](a)
+    {"dev": cmd_dev, "xfer": cmd_xfer, "lcurve": cmd_lcurve, "recipe": cmd_recipe}[a.cmd](a)
 
 
 if __name__ == "__main__":

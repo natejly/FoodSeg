@@ -325,9 +325,26 @@ def run_dev(recs: list[dict], feats, hfeats, nn: bool, seeds: int, log, fold: in
     return out
 
 
+def run_lcurve(train: list[dict], evals: list[dict], feats, hfeats, sizes: list[int], reps: int, log) -> dict:
+    """Learning curve of the gradient-boosting models: nested random subsets (by scene) of the training set; `reps` random orders for every size below the full set."""
+    groups = sorted({r["group"] for r in train})
+    out: dict = {}
+    for n in sizes:
+        nr = 1 if n >= len(groups) else reps
+        for rep in range(nr):
+            perm = np.random.default_rng(100 + rep).permutation(groups)
+            sel = set(perm[:n])
+            tr = [r for r in train if r["group"] in sel]
+            out[f"n{min(n, len(groups))}_r{rep}"] = fit_predict_gbm(tr, evals, feats, hfeats, quantiles=False)
+            log(f"lcurve n={n} rep={rep}: {len(tr)} train scenes")
+    return out
+
+
 def main(argv=None) -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["dev", "xfer"])
+    ap.add_argument("cmd", choices=["dev", "xfer", "lcurve"])
+    ap.add_argument("--sizes", default="10,20,39,75,150,298")
+    ap.add_argument("--reps", type=int, default=3)
     ap.add_argument("--pkl", nargs="*")
     ap.add_argument("--train", nargs="*")
     ap.add_argument("--eval", nargs="*")
@@ -341,6 +358,8 @@ def main(argv=None) -> None:
     feats, hfeats = d0["name_feats"], d0["hard_feats"]
     if a.cmd == "dev":
         res = run_dev(load(a.pkl), feats, hfeats, a.nn, a.seeds, log, a.fold)
+    elif a.cmd == "lcurve":
+        res = run_lcurve(load(a.train), load(a.eval), feats, hfeats, [int(x) for x in a.sizes.split(",")], a.reps, log)
     else:
         tr, te = load(a.train), load(a.eval)
         res = {"xfer": fit_predict_gbm(tr, te, feats, hfeats)}
