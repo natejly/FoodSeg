@@ -24,7 +24,7 @@ DEFAULT_KW = {
 }
 
 
-def refine_scene(xyz, lab, names, want, kw, up):
+def refine_scene(xyz, lab, names, want, kw, up, votes=None):
     """xyz world (N,3); lab lift labels (0 none, 253 clutter, 254 container, <252 instance); names {id: name};
     want {name: count}; up: world up vector (unit). Returns (new instance label array (N,) int32, names, diag)."""
     up = np.asarray(up, float)
@@ -44,7 +44,11 @@ def refine_scene(xyz, lab, names, want, kw, up):
         elif st == "complete":
             G.stage_complete(ctx, **a)
         elif st == "count":
-            G.stage_count(ctx, want, split=kw.get("split", "watershed"), **a)
+            if kw.get("count_mode", "total") == "total":
+                from eval.segmethods.geom_count import stage_count_total
+                stage_count_total(ctx, want, votes=votes, split=kw.get("split", "watershed"), **a)
+            else:
+                G.stage_count(ctx, want, split=kw.get("split", "watershed"), **a)
         elif st == "boundary":
             G.stage_boundary(ctx, **a)
         else:
@@ -70,7 +74,8 @@ def run(args):
         names = {int(k): v["name"] for k, v in inst.items()}
         want = dict(Counter(G._norm(i["name"]) for i in man[s]["items"]))
         up = np.asarray(rj.get("plane_normal") or [0, 1, 0], float)
-        lab, nm, diag = refine_scene(z["xyz"].astype(np.float64), z["lift_label"], names, want, cfg, up)
+        votes = {int(k): v.get("name_px") for k, v in inst.items()}
+        lab, nm, diag = refine_scene(z["xyz"].astype(np.float64), z["lift_label"], names, want, cfg, up, votes)
         keep = lab > 0
         ids = sorted(int(i) for i in np.unique(lab[keep]))
         remap = {i: k + 1 for k, i in enumerate(ids)}
