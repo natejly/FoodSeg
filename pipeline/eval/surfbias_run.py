@@ -143,6 +143,25 @@ def install_capture(rec: dict):
     return restore
 
 
+def install_pin(mode: str, pin_json: Path):
+    """Harness-side override (post hoc diagnostic, never an edit of foodscan): the carve margin ('margin') or margin AND the noise estimate sigma ('margin_sigma', the shell term is derived from it) are
+    replaced by the values the gate measured in another run of the same scene (`pin_json`, a surfbias_run output: run.carve.margin_mm / sigma_mm).  The gate decision itself is left as the run made it."""
+    import foodscan.run_meal as RM
+    ref = json.loads(Path(pin_json).read_text())["run"]["carve"]
+    orig = RM.carve_plan
+
+    def carve_plan(*a, **k):
+        use, margin, info = orig(*a, **k)
+        margin = float(ref["margin_mm"]) / 1000.0
+        info = dict(info, margin_mm=margin * 1000.0, pinned=mode, unpinned_sigma_mm=info.get("sigma_mm"))
+        if mode == "margin_sigma":
+            info["sigma_mm"] = float(ref["sigma_mm"])
+        return use, margin, info
+
+    RM.carve_plan = carve_plan
+    return lambda: setattr(RM, "carve_plan", orig)
+
+
 def install_rungs(jit: dict):
     """volseg_run.setup / rung_spec understand N and P only: strip a trailing J and apply the synthetic pose jitter to the GT poses written by setup."""
     from scipy.spatial.transform import Rotation as Rot
@@ -260,12 +279,13 @@ def score_scene(sd: Path, rung: str, res: dict, rec: dict) -> dict:
     return out
 
 
-def run_scene(sd: Path, sset: str, rung: str, out_root: Path, tag: str, kw: dict, keep_caps: bool, jit: dict, arm: str = "stock") -> dict:
+def run_scene(sd: Path, sset: str, rung: str, out_root: Path, tag: str, kw: dict, keep_caps: bool, jit: dict, arm: str = "stock", pin: str | None = None, pin_root: Path | None = None) -> dict:
     from eval import volseg_run as V
     install_rungs(jit)
     rec: dict = {}
     restore = install_capture(rec)
     restore_arm = None
+    restore_pin = install_pin(pin, Path(pin_root) / sset / f"{sd.name}.json") if pin else None
     kw = dict(kw)
     try:
         if arm != "stock":      # dish-surface arm of eval.dishfit_arms through run_meal's python-only dish_fn hook; the wrapper records the fused cloud (dish_surface is not called then)
@@ -283,6 +303,8 @@ def run_scene(sd: Path, sset: str, rung: str, out_root: Path, tag: str, kw: dict
         restore()
         if restore_arm:
             restore_arm()
+        if restore_pin:
+            restore_pin()
     t0 = time.time()
     sc = score_scene(sd, rung, res, rec)
     carve = (res.get("support") or {}).get("carve") or res.get("carve") or {}
@@ -305,6 +327,8 @@ def main(argv=None) -> None:
     ap.add_argument("--tag", default="stock")
     ap.add_argument("--arm", default="stock", help="dish arm of eval.dishfit_arms (stock = shipped; a_p70, oracle_s, oracle, ...)")
     ap.add_argument("--kw", default="{}")
+    ap.add_argument("--pin", default=None, choices=["margin", "margin_sigma"], help="post hoc diagnostic: pin the carve margin (and sigma) to the values of --pin-root")
+    ap.add_argument("--pin-root", type=Path, default=None, help="<out>/<tag>/<rung> directory of the run whose margin is pinned (holds <set>/<scene>.json)")
     ap.add_argument("--caps", action="store_true")
     ap.add_argument("--jitter-lat-mm", type=float, default=JITTER["lat_mm"])
     ap.add_argument("--jitter-rot-deg", type=float, default=JITTER["rot_deg"])
@@ -324,7 +348,7 @@ def main(argv=None) -> None:
                 continue
             f.parent.mkdir(parents=True, exist_ok=True)
             try:
-                res = run_scene(sd, sset, rung, a.out, a.tag, kw, a.caps, jit, a.arm)
+                res = run_scene(sd, sset, rung, a.out, a.tag, kw, a.caps, jit, a.arm, a.pin, a.pin_root)
             except Exception as e:                                                             # noqa: BLE001
                 res = {"scene": sd.name, "set": sset, "rung": rung, "tag": a.tag, "error": repr(e), "tb": traceback.format_exc()[-2000:]}
             tmp = f.with_suffix(".tmp")
