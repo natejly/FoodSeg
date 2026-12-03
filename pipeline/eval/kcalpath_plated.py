@@ -26,6 +26,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from eval import kcalpath_core as K  # noqa: E402
+from eval.kcalpath_run import comp_for  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "results" / "kcalpath"
@@ -91,7 +92,7 @@ def truth_items(items, F):
     return out
 
 
-def price_scene(items, conv, p6, cfg, F, per_name=False, prior=False):
+def price_scene(items, conv, p6, cfg, F, per_name=False, prior=False, variant="l1b"):
     """(total kcal, {name: kcal}); per_name sums volumes (and footprints) of one name before pricing (P3)."""
     kw = dict(alpha=cfg["alpha"], lam=cfg["lam"] if prior else 0.0, tau=cfg["tau"])
     names: dict = {}
@@ -105,10 +106,10 @@ def price_scene(items, conv, p6, cfg, F, per_name=False, prior=False):
             d["has"] = d["has"] or it.fp is not None
         for nm, d in g.items():
             c = F.get(nm, d["fp"] if d["has"] else None, d["hh"] if d["has"] else None)
-            names[nm] = K.price(c, d["v"], conv, comp=p6.get(nm.lower()) if p6 else None, **kw)["kcal"]
+            names[nm] = K.price(c, d["v"], conv, comp=comp_for(c, p6, variant), **kw)["kcal"]
     else:
         for it in items:
-            names[it.name] = names.get(it.name, 0.0) + K.price(it.ctx, it.v, conv, comp=p6.get(it.name.lower()) if p6 else None, **kw)["kcal"]
+            names[it.name] = names.get(it.name, 0.0) + K.price(it.ctx, it.v, conv, comp=comp_for(it.ctx, p6, variant), **kw)["kcal"]
     return sum(names.values()), names
 
 
@@ -194,6 +195,10 @@ def run_rows(a):
                     r[f"{cn}|{conv}|item|{'prior' if prior else 'noprior'}"] = price_scene(items, conv, p6, cfg, F, False, prior)[0]
                 if conv != "P5":                                  # P5 is per instance by definition (count x unit portion); a per-name P5 has no count
                     r[f"{cn}|{conv}|name|noprior"] = price_scene(items, conv, p6, cfg, F, True)[0]
+            if p6:
+                for var in ("p6_nonstrict", "p6_always", "p6_composite"):
+                    r[f"{cn}|P1|item|noprior|{var}"] = price_scene(items, "P1", p6, cfg, F, False, False, var)[0]
+                    r[f"{cn}|P1|name|noprior|{var}"] = price_scene(items, "P1", p6, cfg, F, True, False, var)[0]
             for fr in ("a", "b", "c") + (("d",) if cn != "vlm" else ()):
                 r[f"{cn}|P4{fr}"] = topdown(items, fr, F, tshare)
             if cn in ("gtnames", "gtmasks"):
