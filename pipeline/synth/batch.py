@@ -28,6 +28,7 @@ from pathlib import Path
 import numpy as np
 
 from .assets import load_index
+from . import assets_open
 from .collision import ensure as ensure_collision
 from .fetch_assets import HDRIS, SURFACES
 from .mesh_place import REST_META_KEYS
@@ -99,6 +100,9 @@ def main() -> None:
                     help='--mesh-only: json {"rejects": [{"id": "...", "reason": "..."}]}; those assets (index id, or name) are never served')
     ap.add_argument("--recipe", default=None, metavar="R",
                     help="synth.simv2 realism recipe: none (default; env SYNTH_RECIPE is the fallback), v2, or a flag subset such as v2:fx,traj,rot (docs/SIM_V2.md); recorded in spec['recipe'] and gt.provenance")
+    ap.add_argument("--mesh-real-dish-p", type=float, default=0.0, metavar="P",
+                    help="--mesh-only: share of scenes served on a scanned dish from --dish-pool (default 0 = procedural dishes only)")
+    assets_open.add_cli_args(ap)             # opt-in open-asset pools (default off), docs/OPEN_ASSETS.md
     ap.add_argument("--render-timeout", type=float, default=1800.0, help="seconds per Blender subprocess")
     args = ap.parse_args()
     from . import simv2
@@ -115,7 +119,8 @@ def main() -> None:
         spec_hard.enable_mesh_only(args.mesh_dish, tuple(args.mesh_items), tuple(args.mesh_scale),
                                    rejects=load_rejects(args.asset_rejects), margin_m=args.mesh_margin_mm * 1e-3,
                                    layout=args.mesh_layout, gap_m=tuple(g * 1e-3 for g in args.mesh_gap_mm),
-                                   plan=(json.load(open(args.mesh_plan))["scenes"] if args.mesh_plan else None))
+                                   plan=(json.load(open(args.mesh_plan))["scenes"] if args.mesh_plan else None),
+                                   real_dish_p=args.mesh_real_dish_p)
 
     root = Path(args.root)
     assets = load_index(args.assets)
@@ -135,6 +140,7 @@ def main() -> None:
             if r.get("role") == "surface" and r["id"] in SURFACE_IDS and (d / "diffuse.jpg").exists():
                 dims = r.get("dimensions_mm") or [1000, 1000]
                 surfaces.append({"dir": str(d.resolve()), "kind": r["kind"], "tile_m": max(dims[:2]) / 1000.0})
+    assets, hdris, surfaces = assets_open.apply_cli(args, assets, hdris, surfaces)   # no-op without a pool flag
     n5k = None                                     # real dish compositions for synth.meals
     n5k_dir = Path(args.n5k_dir) if args.n5k_dir else online.parent / "Nutrition5k"
     if args.preset == "hard" and (n5k_dir / "metadata").exists():

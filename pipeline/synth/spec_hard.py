@@ -22,7 +22,7 @@ from pathlib import Path
 import numpy as np
 
 from . import mesh_place
-from .geometry import (Container, Mound, box_mesh, ellipsoid_mesh, lathe_solid, mesh_volume, salad_sheets, sample_container,
+from .geometry import (Container, Mound, container_from_json, box_mesh, ellipsoid_mesh, lathe_solid, mesh_volume, salad_sheets, sample_container,
                        split_angles, topping_mesh)
 from .looks import PIECES, kind_of, look, physics, shape
 from .density import NUTRITION, density_for
@@ -780,7 +780,7 @@ MESH_DROP_GAP_M = 0.003      # a dropped scan starts this far above the dish sur
 def enable_mesh_only(dish: str = "alternate", n_items: tuple[int, int] = (2, 4), scale: tuple[float, float] = mesh_place.SCALE_RANGE,
                      max_extent_m: dict | None = None, rejects: set | frozenset = frozenset(),
                      margin_m: float = mesh_place.MARGIN_M, layout: str = "sparse", gap_m: tuple[float, float] = mesh_place.CROWD_GAP_M,
-                     plan: dict | None = None) -> None:
+                     plan: dict | None = None, real_dish_p: float = 0.0) -> None:
     """dish: 'plate' | 'bowl' | 'alternate' (plate for an even scene index, bowl for an odd one).
     n_items: kinds of food per scene (a small scan is served as several copies, see synth.mesh_place);
     scale: serving scale, real size +-5 %; rejects: asset ids / names never served; margin_m: clearance between footprints.
@@ -794,7 +794,8 @@ def enable_mesh_only(dish: str = "alternate", n_items: tuple[int, int] = (2, 4),
                  # plate sized so the footprints cover u * plate_cover of the serving disc (u ~ U(0.75, 1.1)): 0.30-0.44,
                  # below mesh_place.USABLE_FRAC["plate"] (0.45), the cap items are trimmed to
                  "plate_cover": 0.40, "rejects": set(rejects), "margin_m": float(margin_m),
-                 "layout": layout, "gap_m": tuple(gap_m), "plan": plan or {}}
+                 "layout": layout, "gap_m": tuple(gap_m), "plan": plan or {},
+                 "real_dish_p": float(real_dish_p)}      # share of scenes on a scanned dish (needs role "container" assets; 0 = never)
 
 
 def mesh_only_meal(scene_id: str) -> dict:
@@ -864,12 +865,16 @@ def _sample_scene_hard(rng: np.random.Generator, assets: list[dict], out: Path, 
     p_real = 0.2 if meal["source"] == "random" else (0.0 if meal["heap"] else 0.5)
     if style == "cafeteria" or MESH_ONLY is not None:
         p_real = 0.0
+        if MESH_ONLY is not None and style != "cafeteria":      # opt-in scanned dishes (synth.assets_open): --mesh-real-dish-p, default 0
+            p_real = float(MESH_ONLY.get("real_dish_p", 0.0))
     real_dish = dishes[rng.integers(len(dishes))] if dishes and rng.random() < p_real else None
     if real_dish:
         ext = real_dish["extent_m"]
         w = float(min(ext[:2]))
         kind = "bowl" if ext[2] > 0.25 * w else "plate"
         c = Container(kind, R=0.45 * w, H=float(ext[2]), floor=0.006, q=2.5, well_r=0.15 * w, rim_w=0.05 * w)
+        if real_dish.get("container_fit"):                  # open-asset dishes carry a Container fitted to their measured profile
+            c = container_from_json(real_dish["container_fit"])
         spec["container"] = {**c.to_json(), "mesh": None, "capacity_ml": None,
                              "asset": {"mesh": real_dish["path"], "fmt": real_dish["fmt"], "name": real_dish["id"],
                                        "up_axis": real_dish.get("up_axis", "Z"),
@@ -1021,12 +1026,12 @@ def _sample_scene_hard(rng: np.random.Generator, assets: list[dict], out: Path, 
     elif meal["source"] == "mesh_only":            # n kinds of scan at real size (+-5 %), small ones as several copies
         mesh_rejected: list[dict] = []
         if c.kind == "plate":
-            fit_max = c.fit_r * 0.128 / (c.R + c.rim_w)                  # serving radius of the largest plate (outline 0.128 m)
+            fit_max = c.fit_r if real_dish else c.fit_r * 0.128 / (c.R + c.rim_w)       # serving radius of the largest plate (outline 0.128 m); a real dish is used as it is
             mesh_pieces = mesh_place.pick_items(
                 rng, real, "plate", MESH_ONLY["n_items"], mesh_place.USABLE_FRAC["plate"] * np.pi * fit_max ** 2,
                 MESH_ONLY["rejects"], None, fit_max, MESH_ONLY["scale"], mesh_rejected)
         else:
-            k_b = simv2.bowl_scale(float(rng.uniform(*mesh_place.BOWL_SCALE)), *mesh_place.BOWL_SCALE)     # real scans are big: a bowl for them is a larger one (v2: capped, synth.simv2)
+            k_b = 1.0 if real_dish else simv2.bowl_scale(float(rng.uniform(*mesh_place.BOWL_SCALE)), *mesh_place.BOWL_SCALE)     # real scans are big: a bowl for them is a larger one (v2: capped, synth.simv2)
             c = replace(c, R=c.R * k_b, H=c.H * k_b, rim_w=c.rim_w * k_b, foot_r=c.foot_r * k_b)
             V, F = c.mesh()
             np.savez_compressed(out / "container.npz", V=V.astype(np.float32), F=F.astype(np.int32))
