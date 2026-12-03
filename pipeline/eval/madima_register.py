@@ -231,3 +231,19 @@ class Registration:
             outs.append((best, p))
         outs.sort(key=lambda x: -x[0])
         return outs
+
+
+def effective_names(reg: dict, folder_suffixes: list[str]) -> dict[str, str]:
+    """{label name per details.txt -> name of the item the label's MASK really shows}.  The registration tried every permutation of the item meshes over the labels when the details.txt assignment fitted
+    badly (`label_assignment_changed`); `reg["mesh_folders"][label]` is the mesh group that fitted that label's mask.  The true name of the mask is the name whose own folders are that group
+    (e.g. Meal18/60: the mask called 'croissant' is the apple).  Identity when the assignment was not changed."""
+    names = list(reg["names"])
+    if not reg.get("label_assignment_changed"):
+        return {n: n for n in names}
+    own = {n: sorted(match_label_to_folders(n, folder_suffixes)) for n in names}
+    out = {}
+    for n in names:
+        grp = sorted(reg["mesh_folders"][n])
+        hit = [m for m in names if own[m] == grp]
+        out[n] = hit[0] if len(hit) == 1 else n
+    return out

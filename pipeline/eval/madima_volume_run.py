@@ -20,6 +20,7 @@ import numpy as np
 from PIL import Image
 
 from eval import madima_io as IO
+from eval import madima_register as RG
 from eval import madima_volume as V
 
 DEBUG = {"Meal00", "Meal01", "Meal02", "Meal03", "Meal04", "Meal10", "Meal11", "Meal12", "Meal13", "Meal14"}
@@ -58,6 +59,8 @@ def run(a):
             continue
         v = IO.load_lidar(meals[mid]["dir"], dist)
         masks = IO.item_masks(v)
+        eff = RG.effective_names(reg_json, list(IO.meal_meshes(meals[mid]["dir"])["items"]))      # details.txt label order is wrong in some views: the registered mesh assignment names the masks
+        masks = {eff[n]: m for n, m in masks.items()}
         if a.masks == "sam":
             masks = load_sam_masks(a.sam_dump, mid, dist, masks)
         zc = IO._find_ci(IO.zoe_dir(meals[mid]["dir"], dist), "mask.png")

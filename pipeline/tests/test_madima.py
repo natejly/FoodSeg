@@ -360,3 +360,10 @@ def test_sam_replay_masks_and_matching(tmp_path):
     gt["extra"][0:4, 0:4] = True
     m, miss, orph, ious = S.match_instances(lm, inst, gt)
     assert set(m) == {"rice", "stew"} and miss == ["extra"] and orph == [] and ious["stew"] > 0.99 and ious["rice"] > 0.8
+
+
+def test_effective_names_follow_the_registered_mesh_assignment():
+    reg = {"names": ["croissant", "apple (halved)"], "label_assignment_changed": True, "mesh_folders": {"croissant": ["Apple"], "apple (halved)": ["Croissant"]}}
+    assert RG.effective_names(reg, ["Apple", "Croissant"]) == {"croissant": "apple (halved)", "apple (halved)": "croissant"}
+    reg["label_assignment_changed"] = False
+    assert RG.effective_names(reg, ["Apple", "Croissant"]) == {"croissant": "croissant", "apple (halved)": "apple (halved)"}
