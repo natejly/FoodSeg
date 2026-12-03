@@ -39,6 +39,7 @@ def main(argv=None) -> None:
     acc = accepted(a.manifest)
     a.out.mkdir(parents=True, exist_ok=True)
     by = {"val": [], "test": [], "train": []}
+    acc = {sc: r for sc, r in acc.items() if sc[:3] in SPLIT}          # other scene-id ranges in the manifest (not train / val / held-out) are not ours
     for sc in sorted(acc):
         by[SPLIT[sc[:3]]].append(sc)
     line = lambda sc: f"ngen\t{a.scans / sc}"       # noqa: E731
