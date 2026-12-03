@@ -16,7 +16,7 @@ set -uo pipefail
 P=/nfs/roberts/project/cpsc4900/cpsc4900_njl36; S=/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36
 CODE=${CODE:?}; PLAN=${PLAN:-$S/plating/plan}; NSHARD=${NSHARD:-12}; TASK=${SLURM_ARRAY_TASK_ID:-0}
 module load miniconda CUDA/12.8.0 >/dev/null 2>&1; source activate $P/envs/synth
-export PYTHONPATH=$S/plating/pylibs:${PYTHONPATH:-}                       # pybullet (installed by plating_prep.sbatch)
+export PYTHONPATH=$S/plating/pylibs:${PYTHONPATH:-} PLATING_POSE_CACHE=$S/plating/cache/poses PLATING_FLIP_OK=$S/plating/flip_ok.json                       # pybullet (installed by plating_prep.sbatch)
 cd $CODE/pipeline
 python - <<'PY' || { echo "pybullet missing: run plating_prep first"; exit 3; }
 import pybullet, pybullet_utils.bullet_client
@@ -28,6 +28,7 @@ while IFS=$'\t' read -r sid split layout stratum dish n_items src; do
   id=${sid#s}
   if [ "$layout" = crowded ]; then LAY="--mesh-layout crowded --mesh-gap-mm 0.1 0.4"; else LAY="--mesh-margin-mm 7 --mesh-items 2 4"; fi
   for arm in ${ARMS:-tidy natural}; do
+    if [ $arm = heaped ] && ! grep -qx "$sid" $PLAN/heaped.txt 2>/dev/null; then continue; fi      # heaped only for the scenes listed in $PLAN/heaped.txt (a subset)
     ROOT=$S/plating/gen_$arm; [ -f $ROOT/scans/$sid/gt.json ] && continue
     PL=""; [ $arm != tidy ] && PL="--plating $arm"                  # arms: tidy (default MPM settle), natural, heaped (more stacking / piling)
     export TMPDIR=/tmp/pl_${SLURM_JOB_ID:-0}_${sid}_$arm; mkdir -p $TMPDIR

@@ -359,3 +359,10 @@ def test_rim_mode_puts_the_item_on_the_wall(tmp_path):
         rho = float(np.hypot(*M[:2, 3]))
         assert rho > 0.4 * c["R"]                       # out towards the wall, not in the centre of the well
     assert m["max_penetration_mm"] < 1.5
+
+
+def test_no_item_ends_upside_down_by_default(tmp_path):
+    assert plating.parse("natural").mixture["max_flip_deg"] == 105.0 and plating.parse("heaped").mixture["max_flip_deg"] == 105.0
+    for sid in ("s980021", "s980022", "s980023"):
+        spec = _run(tmp_path, [(0.06, 0.04, 0.02), (0.05, 0.03, 0.015), (0.03, 0.03, 0.03)], sid=sid)
+        assert all(r["tilt_deg"] <= 120.0 for r in spec["plating"]["items"]), [r["tilt_deg"] for r in spec["plating"]["items"]]

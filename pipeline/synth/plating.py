@@ -31,6 +31,7 @@ from __future__ import annotations
 
 import json
 import math
+import os
 import zlib
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -53,11 +54,13 @@ NATURAL = {
     "p_capture": 0.30,                  # P(an item keeps its capture pose, yaw only) when `orient` is on
     "mode_p": {"free": 0.20, "contact": 0.30, "lean": 0.15, "stack": 0.15, "rim": 0.20},
     "pile_p": 0.50,                     # P(a group of >= 2 small copies is poured as a pile)
+    "max_flip_deg": 105.0,              # the scan's up axis may not point further than this from world up (None: any): scan undersides are dark / unseen (docs/PLATING.md)
 }
 HEAPED = {                              # `--plating heaped`: a dose-response arm, piled and stacked much more than NATURAL
     "p_capture": 0.15,
     "mode_p": {"free": 0.05, "contact": 0.20, "lean": 0.15, "stack": 0.45, "rim": 0.15},
     "pile_p": 0.90,
+    "max_flip_deg": 105.0,
 }
 CONTACT_GAP = {"p0": 0.40, "p_sub": 0.30, "exp_mean_mm": 2.0, "max_mm": 6.0}   # 0 / U(0.3, 1) / exponential tail, mm
 LEAN_DEG = (25.0, 60.0)
@@ -188,6 +191,7 @@ class ItemGeom:
     mass_kg: float
     poses: list = field(default_factory=list)   # [(R 3x3, probability)] stable resting poses
     radius: float = 0.0    # max |sample|
+    flip_ok: bool = False  # the scan's underside is as presentable as its top (eval.plating_underside): this item may rest upside down
 
 
 def _hull_vol_centroid(V: np.ndarray) -> tuple[float, np.ndarray]:
@@ -218,6 +222,18 @@ def stable_poses(parts_local: list[np.ndarray], com: np.ndarray, min_prob: float
 
 
 _GEOM_CACHE: dict = {}
+_FLIP_OK: set | None = None
+
+
+def _flip_ok_ids() -> set:
+    """Asset ids whose underside may face up: json list in $PLATING_FLIP_OK (written by eval.plating_underside --flip-ok-dE); none when unset."""
+    global _FLIP_OK
+    if _FLIP_OK is None:
+        p = os.environ.get("PLATING_FLIP_OK")
+        _FLIP_OK = set(json.loads(Path(p).read_text())) if p and Path(p).exists() else set()
+    return _FLIP_OK
+
+
 
 
 def item_geom(it: dict, spacing: float = SAMPLE_MM * 1e-3, rng=None, pose_cache: Path | None = None) -> ItemGeom:
@@ -256,7 +272,8 @@ def item_geom(it: dict, spacing: float = SAMPLE_MM * 1e-3, rng=None, pose_cache:
                 pass
     mass_g = float(it.get("mass_g") or it["volume_ml"])
     g = ItemGeom(parts=[(q - com) * s for q in parts], vols=vols * s ** 3, cents=(cents - com) * s, com_local=com, scale=s,
-                 samples=samples, mass_kg=mass_g / 1000.0, poses=poses, radius=float(np.linalg.norm(samples, axis=1).max()))
+                 samples=samples, mass_kg=mass_g / 1000.0, poses=poses, radius=float(np.linalg.norm(samples, axis=1).max()),
+                 flip_ok=it.get("asset_id") in _flip_ok_ids())
     _GEOM_CACHE[key] = g
     return g
 
@@ -446,6 +463,8 @@ class Placer:
     def __init__(self, world: World, cfg: PlatingConfig, rng: np.random.Generator, container: dict, log=print):
         self.w, self.cfg, self.rng, self.log = world, cfg, rng, log
         self.cont = container
+        mf = cfg.mixture.get("max_flip_deg")
+        self.cos_flip = math.cos(math.radians(mf)) if mf is not None else -2.0       # scan-up z of a pose must be >= this
         self.R_out = float(container["R"]) + float(container.get("rim_w", 0.0))
         self.kind = container["kind"]
         gr, Hd = world.grid, world.H_dish
@@ -464,17 +483,26 @@ class Placer:
         above = np.flatnonzero(prof > thr)
         self.wall_r = float(rs[above[0]]) if len(above) else self.lim_r
 
+    def _cos(self, geom: ItemGeom) -> float:
+        return -2.0 if geom.flip_ok else self.cos_flip
+
     # -- pieces
     def pose_for(self, geom: ItemGeom, capture_p: float, yaw: float | None = None, random3d: bool = False) -> tuple[np.ndarray, int]:
         rng = self.rng
         yaw = float(rng.uniform(0, 2 * np.pi)) if yaw is None else yaw
         if random3d:
             from scipy.spatial.transform import Rotation
-            return Rotation.random(random_state=int(rng.integers(2 ** 31))).as_matrix(), -2
+            for _ in range(50):
+                R = Rotation.random(random_state=int(rng.integers(2 ** 31))).as_matrix()
+                if R[2, 2] >= self._cos(geom):
+                    return R, -2
+            return rot_z(yaw), -1
         if "orient" in self.cfg.flags and rng.random() >= capture_p:
-            ps = np.array([p for _, p in geom.poses])
-            k = int(rng.choice(len(ps), p=ps / ps.sum()))
-            return rot_z(yaw) @ geom.poses[k][0], k
+            ok = [k for k, (R, _) in enumerate(geom.poses) if R[2, 2] >= self._cos(geom)]
+            if ok:
+                ps = np.array([geom.poses[k][1] for k in ok])
+                k = ok[int(rng.choice(len(ok), p=ps / ps.sum()))]
+                return rot_z(yaw) @ geom.poses[k][0], k
         return rot_z(yaw), -1
 
     def dist_to_items(self, pts: np.ndarray, exclude: int | None = None) -> float:
@@ -602,6 +630,8 @@ class Placer:
             a = rng.uniform(0, 2 * np.pi)
             v = np.array([math.cos(a), math.sin(a), 0.0])          # direction the top leans to = towards the neighbour
             R = rot_axis(np.cross([0, 0, 1], v), ang) @ R0
+            if R[2, 2] < self._cos(geom):
+                continue
             # slide along -v... the item approaches from the side opposite to v
             xy_z = self._approach(geom, R, q[:2], -v[:2], 0.0003, 0.035)
             if xy_z is not None:
@@ -725,6 +755,8 @@ def settle_scene(spec: dict, scene_dir: Path, cfg: PlatingConfig, scene_id: str 
     Raises RuntimeError when no attempt gives a valid scene (batch re-draws)."""
     sid = scene_id or spec.get("scene_id", "s0")
     scene_dir = Path(scene_dir)
+    if pose_cache is None and os.environ.get("PLATING_POSE_CACHE"):        # per-asset stable poses cached by eval.plating_prep
+        pose_cache = Path(os.environ["PLATING_POSE_CACHE"])
     items = [it for it in spec["items"] if it["dynamic"]]
     assert items and all(it.get("collision") for it in items), "plating needs the CoACD parts of every item (it['collision'])"
     dish_V, dish_F = _dish_arrays(spec, scene_dir)
@@ -736,7 +768,7 @@ def settle_scene(spec: dict, scene_dir: Path, cfg: PlatingConfig, scene_id: str 
         world = World(dish_V, dish_F, rng, half)
         try:
             rec = _place_all(spec, items, geoms, world, cfg, rng, log)
-            ok, why = _validate(spec, items, world, rec)
+            ok, why = _validate(spec, items, geoms, world, rec, cfg.mixture.get("max_flip_deg"))
             if ok:
                 _write(spec, items, geoms, world, cfg, rec, attempt, log)
                 chk = verify_rest(spec, scene_dir, seconds=RESIM_S)        # fresh world from the written poses, halved time step, no damping
@@ -894,7 +926,7 @@ def _place_all(spec, items, geoms, world: World, cfg: PlatingConfig, rng, log) -
     return rec
 
 
-def _validate(spec, items, world: World, rec: dict) -> tuple[bool, str]:
+def _validate(spec, items, geoms, world: World, rec: dict, flip_deg: float | None = None) -> tuple[bool, str]:
     cj = spec["container"]
     R_out = cj["R"] + cj.get("rim_w", 0.0)
     for i, it in enumerate(items):
@@ -907,6 +939,8 @@ def _validate(spec, items, world: World, rec: dict) -> tuple[bool, str]:
                 return False, f"item {it['name']} {1e3 * (top - cj['H']):.0f} mm over the bowl rim"
         if world.world_samples(rec["body_of"][i])[:, 2].min() < -0.001:
             return False, f"item {it['name']} below the table"
+        if flip_deg is not None and not geoms[i].flip_ok and R[2, 2] < math.cos(math.radians(flip_deg + 45.0)):
+            return False, f"item {it['name']} ended upside down ({math.degrees(math.acos(float(np.clip(R[2, 2], -1, 1)))):.0f} deg)"
     return True, ""
 
 
