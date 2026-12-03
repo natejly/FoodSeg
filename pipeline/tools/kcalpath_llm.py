@@ -46,7 +46,33 @@ PRICES = {
     "claude-opus-5-5": dict(inp=4.00, out=20.00, cache_read=0.20, cache_write=5.00),
     "claude-haiku-5-5": dict(inp=0.10, out=0.50, cache_read=0.01, cache_write=0.125),
     "claude-sonnet-5-5": dict(inp=2.00, out=10.00, cache_read=0.20, cache_write=2.50),
+    # OpenAI standard tier, short context, from https://developers.openai.com/api/docs/pricing (fetched 2026-12-02); reasoning tokens bill as output; no cache-write fee
+    "gpt-6.1-terra": dict(inp=1.00, out=5.00, cache_read=0.05, cache_write=1.00),
+    "gpt-6.2-sol": dict(inp=2.00, out=10.00, cache_read=0.10, cache_write=2.00),
+    "gpt-6-luna": dict(inp=0.10, out=0.50, cache_read=0.01, cache_write=0.10),
+    "gpt-5.4-mini": dict(inp=0.75, out=4.50, cache_read=0.075, cache_write=0.75),
+    "gpt-5.4-nano": dict(inp=0.20, out=1.25, cache_read=0.02, cache_write=0.20),
 }
+OPENAI_ENV_FILES = ("/home/nate/Desktop/openai.env",)
+OPENAI_BASE = "https://api.openai.com/v1"
+SPEND_JSON = Path("/tmp/kcalpath/spend.json")
+
+
+def find_openai_key(env: dict | None = None, env_files: tuple = OPENAI_ENV_FILES) -> str | None:
+    env = os.environ if env is None else env
+    if (env.get("OPENAI_API_KEY") or "").strip():
+        return env["OPENAI_API_KEY"].strip()
+    for f in env_files:
+        v = (_parse_env_file(f).get("OPENAI_API_KEY") or "").strip()
+        if v:
+            return v
+    return None
+
+
+def check_openai_model(model: str) -> None:
+    """same restriction as foodscan.gpt_assist: no astra, no -healthcare models."""
+    if "astra" in model.lower() or "-healthcare" in model.lower():
+        raise SystemExit(f"model {model!r} is not allowed in this study (astra / healthcare models are excluded)")
 
 
 # ------------------------------------------------------------------------------------------------------------------ key handling
@@ -254,18 +280,26 @@ class OpenAICompatBackend:
     name = "openai"
 
     def __init__(self, model: str, base_url: str | None = None, api_key: str | None = None, timeout: float = 600.0, opener=None, structured: bool = True,
-                 extra_body: dict | None = None):
+                 extra_body: dict | None = None, effort: str = "n/a", openai: bool = False):
         self.model = model
-        self.effort = "n/a"
-        self.base_url = (base_url or os.environ.get("OPENAI_BASE_URL") or "").rstrip("/")
-        self.api_key = api_key or os.environ.get("OPENAI_API_KEY", "EMPTY")
+        self.effort = effort
+        self.openai = openai                       # api.openai.com: key from env / openai.env, max_completion_tokens, reasoning_effort, cached-token usage
+        if openai:
+            check_openai_model(model)
+        self.base_url = (base_url or os.environ.get("OPENAI_BASE_URL") or (OPENAI_BASE if openai else "")).rstrip("/")
+        self.api_key = api_key or (find_openai_key() if openai else None) or os.environ.get("OPENAI_API_KEY", "EMPTY")
+        if openai and self.api_key == "EMPTY":
+            raise SystemExit("no OpenAI key: OPENAI_API_KEY is unset in the environment and in " + ", ".join(OPENAI_ENV_FILES) + " (the value is never printed)")
         self.timeout, self.opener, self.structured, self.extra_body = timeout, opener, structured, extra_body or {}
 
     def metadata(self) -> dict:
         return dict(backend=self.name, model=self.model, effort=self.effort, sampling="server default", base_url_set=bool(self.base_url))
 
     def build_request(self, system, tools, messages, schema, max_tokens) -> dict:
-        req = dict(model=self.model, max_tokens=max_tokens, messages=self._to_openai(system, _strip_private(messages)))
+        req = dict(model=self.model, messages=self._to_openai(system, _strip_private(messages)))
+        req["max_completion_tokens" if self.openai else "max_tokens"] = max_tokens
+        if self.openai and self.effort not in ("n/a", "", None):
+            req["reasoning_effort"] = self.effort
         if tools:
             req["tools"] = [{"type": "function", "function": {"name": t["name"], "description": t.get("description", ""), "parameters": t["input_schema"]}} for t in tools]
         if schema is not None and self.structured:
@@ -309,8 +343,18 @@ class OpenAICompatBackend:
             raise SystemExit("OPENAI_BASE_URL is not set")
         r = urllib.request.Request(self.base_url + "/chat/completions", data=json.dumps(req).encode(), method="POST",
                                    headers={"Content-Type": "application/json", "Authorization": f"Bearer {self.api_key}"})
-        with (self.opener or urllib.request.urlopen)(r, timeout=self.timeout) as resp:
-            body = json.loads(resp.read().decode())
+        import urllib.error
+        for attempt in range(6):
+            try:
+                with (self.opener or urllib.request.urlopen)(r, timeout=self.timeout) as resp:
+                    body = json.loads(resp.read().decode())
+                break
+            except urllib.error.HTTPError as e:
+                detail = e.read().decode(errors="replace")[:600]
+                if e.code in (429, 500, 502, 503, 504) and attempt < 5:
+                    time.sleep(2 ** attempt * 2)
+                    continue
+                raise RuntimeError(f"HTTP {e.code} from the API: {detail}") from None
         ch = body["choices"][0]
         m = ch["message"]
         blocks = []
@@ -325,8 +369,110 @@ class OpenAICompatBackend:
         fr = ch.get("finish_reason")
         stop = "tool_use" if blocks and any(b["type"] == "tool_use" for b in blocks) else {"length": "max_tokens"}.get(fr, "end_turn")
         u = body.get("usage") or {}
+        cached = int(((u.get("prompt_tokens_details") or {}).get("cached_tokens")) or 0)
         return dict(content=blocks, stop_reason=stop, model=body.get("model", self.model),
-                    usage=dict(input_tokens=u.get("prompt_tokens", 0), output_tokens=u.get("completion_tokens", 0), cache_read_input_tokens=0, cache_creation_input_tokens=0))
+                    usage=dict(input_tokens=max(int(u.get("prompt_tokens", 0)) - cached, 0), output_tokens=u.get("completion_tokens", 0),
+                               cache_read_input_tokens=cached, cache_creation_input_tokens=0,
+                               reasoning_tokens=int(((u.get("completion_tokens_details") or {}).get("reasoning_tokens")) or 0)))
+
+
+class OpenAIResponsesBackend:
+    """OpenAI /v1/responses (needed for reasoning_effort together with function tools on gpt-6.x). Stateless: the model's raw output items (reasoning with
+    encrypted_content, function_call, message) are kept in an `openai_output` block and replayed verbatim as input on the next turn. Key from env /
+    /home/nate/Desktop/openai.env, in memory only. No temperature is sent (reasoning models fix it); effort is the variance control and is recorded."""
+    name = "openai-responses"
+
+    def __init__(self, model: str, effort: str = "medium", api_key: str | None = None, base_url: str | None = None, timeout: float = 900.0, opener=None,
+                 structured: bool = True):
+        check_openai_model(model)
+        self.model, self.effort, self.timeout, self.opener, self.structured = model, effort, timeout, opener, structured
+        self.base_url = (base_url or OPENAI_BASE).rstrip("/")
+        self.api_key = api_key or find_openai_key()
+        if not self.api_key:
+            raise SystemExit("no OpenAI key: OPENAI_API_KEY is unset in the environment and in " + ", ".join(OPENAI_ENV_FILES) + " (the value is never printed)")
+
+    def metadata(self) -> dict:
+        return dict(backend=self.name, model=self.model, effort=self.effort, sampling="temperature not sent (reasoning model default)", store=False)
+
+    def build_request(self, system, tools, messages, schema, max_tokens) -> dict:
+        items: list[dict] = []
+        for m in _strip_private(messages):
+            c = m["content"]
+            if isinstance(c, str):
+                c = [{"type": "text", "text": c}]
+            if m["role"] == "assistant":
+                raw = [b for b in c if b["type"] == "openai_output"]
+                if raw:
+                    for b in raw:
+                        items.extend(b["items"])
+                    continue
+                text = "".join(b.get("text", "") for b in c if b["type"] == "text")
+                if text:
+                    items.append({"role": "assistant", "content": [{"type": "output_text", "text": text}]})
+                for b in c:
+                    if b["type"] == "tool_use":
+                        items.append({"type": "function_call", "call_id": b["id"], "name": b["name"], "arguments": json.dumps(b["input"])})
+            else:
+                parts = []
+                for b in c:
+                    if b["type"] == "tool_result":
+                        cont = b["content"] if isinstance(b["content"], str) else "".join(x.get("text", "") for x in b["content"])
+                        items.append({"type": "function_call_output", "call_id": b["tool_use_id"], "output": cont})
+                    elif b["type"] == "text":
+                        parts.append({"type": "input_text", "text": b["text"]})
+                    elif b["type"] == "image":
+                        src = b["source"]
+                        parts.append({"type": "input_image", "image_url": f"data:{src['media_type']};base64,{src['data']}"})
+                if parts:
+                    items.append({"role": "user", "content": parts})
+        req = dict(model=self.model, instructions=system, input=items, max_output_tokens=max_tokens, store=False, include=["reasoning.encrypted_content"])
+        if self.effort not in ("n/a", "", None):
+            req["reasoning"] = {"effort": self.effort}
+        if tools:
+            req["tools"] = [{"type": "function", "name": t["name"], "description": t.get("description", ""), "parameters": t["input_schema"]} for t in tools]
+        if schema is not None and self.structured:
+            req["text"] = {"format": {"type": "json_schema", "name": "answer", "schema": schema, "strict": False}}
+        return req
+
+    def complete(self, req: dict) -> dict:
+        import urllib.error
+        import urllib.request
+        r = urllib.request.Request(self.base_url + "/responses", data=json.dumps(req).encode(), method="POST",
+                                   headers={"Content-Type": "application/json", "Authorization": f"Bearer {self.api_key}"})
+        for attempt in range(6):
+            try:
+                with (self.opener or urllib.request.urlopen)(r, timeout=self.timeout) as resp:
+                    body = json.loads(resp.read().decode())
+                break
+            except urllib.error.HTTPError as e:
+                detail = e.read().decode(errors="replace")[:800]
+                if e.code in (429, 500, 502, 503, 504) and attempt < 5:
+                    time.sleep(2 ** attempt * 2)
+                    continue
+                raise RuntimeError(f"HTTP {e.code} from the API: {detail}") from None
+        out_items = body.get("output") or []
+        blocks: list[dict] = [{"type": "openai_output", "items": out_items}]
+        n_calls = 0
+        for it in out_items:
+            if it.get("type") == "message":
+                txt = "".join(p.get("text", "") for p in it.get("content", []) if p.get("type") == "output_text")
+                if txt:
+                    blocks.append({"type": "text", "text": txt})
+            elif it.get("type") == "function_call":
+                n_calls += 1
+                try:
+                    inp = json.loads(it.get("arguments") or "{}")
+                except json.JSONDecodeError:
+                    inp = {"_unparsed": it.get("arguments")}
+                blocks.append({"type": "tool_use", "id": it["call_id"], "name": it["name"], "input": inp})
+        inc = (body.get("incomplete_details") or {}).get("reason")
+        stop = "tool_use" if n_calls else ("max_tokens" if body.get("status") == "incomplete" and inc == "max_output_tokens" else "end_turn")
+        u = body.get("usage") or {}
+        cached = int(((u.get("input_tokens_details") or {}).get("cached_tokens")) or 0)
+        return dict(content=blocks, stop_reason=stop, model=body.get("model", self.model),
+                    usage=dict(input_tokens=max(int(u.get("input_tokens", 0)) - cached, 0), output_tokens=int(u.get("output_tokens", 0)),
+                               cache_read_input_tokens=cached, cache_creation_input_tokens=0,
+                               reasoning_tokens=int(((u.get("output_tokens_details") or {}).get("reasoning_tokens")) or 0)))
 
 
 # ------------------------------------------------------------------------------------------------------------------ client
@@ -377,6 +523,13 @@ class LLMClient:
         tmp.replace(f)
         with open(self.ledger_path, "a") as lf:
             lf.write(json.dumps(dict(ts=rec["timestamp"], key=key[:16], model=resp.get("model"), tag=tag, usd=usd, **resp["usage"])) + "\n")
+        try:
+            if self.cache_dir != DEFAULT_CACHE:
+                raise OSError("spend.json is only kept for the default cache")
+            SPEND_JSON.parent.mkdir(parents=True, exist_ok=True)
+            SPEND_JSON.write_text(json.dumps(dict(total_usd=round(self.spend(), 6), cap_usd=self.max_usd, updated=now_iso(), by_model=ledger_summary(self.ledger_path)["by_model"]), indent=1))
+        except OSError:
+            pass
         return dict(resp, cached=False, cache_key=key)
 
 

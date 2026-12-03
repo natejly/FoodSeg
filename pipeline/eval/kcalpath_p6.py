@@ -395,13 +395,18 @@ def run_items(items: list[dict], client: L.LLMClient, toolbox, out_jsonl: str | 
     return summ
 
 
+def make_backend(a):
+    """--backend openai (primary, key from env / /home/nate/Desktop/openai.env) | anthropic (built, unused: no key). Offline replay never needs a key."""
+    if a.backend == "openai":
+        return L.OpenAIResponsesBackend(model=a.model, effort=a.effort, api_key="offline" if a.offline else None)
+    if a.offline:
+        return L.AnthropicBackend(model=a.model, effort=a.effort)               # never contacted: offline cache misses raise
+    return L.AnthropicBackend(model=a.model, effort=a.effort, key=L.load_key())
+
+
 def cmd_run(a) -> int:
     items = read_names(a.names)
-    if a.offline:
-        backend = L.AnthropicBackend(model=a.model, effort=a.effort)               # never contacted: offline cache misses raise
-    else:
-        key = L.load_key()                                                          # SystemExit with a clear message when empty
-        backend = L.AnthropicBackend(model=a.model, effort=a.effort, key=key)
+    backend = make_backend(a)
     client = L.LLMClient(backend, cache_dir=a.cache, offline=a.offline, max_usd=a.max_usd)
     tb = L.ToolBox(a.data, a.kcalml)
     s = run_items(items, client, tb, a.out, variant=a.variant, limit=a.limit, max_turns=a.max_turns, structured=not a.no_schema, force=a.force)
@@ -416,8 +421,9 @@ def main(argv=None) -> int:
     p = sub.add_parser("run")
     p.add_argument("--names", required=True)
     p.add_argument("--out", required=True)
-    p.add_argument("--model", default=L.DEFAULT_MODEL)
-    p.add_argument("--effort", default=L.DEFAULT_EFFORT, choices=["low", "medium", "high", "xhigh", "max"])
+    p.add_argument("--backend", default="openai", choices=["openai", "anthropic"])
+    p.add_argument("--model", default="gpt-6.1-terra")
+    p.add_argument("--effort", default="medium", help="openai reasoning_effort / anthropic output_config.effort")
     p.add_argument("--variant", default="name_only", choices=VARIANTS)
     p.add_argument("--limit", type=int)
     p.add_argument("--offline", action="store_true")
@@ -427,7 +433,7 @@ def main(argv=None) -> int:
     p.add_argument("--max-usd", type=float, default=L.DEFAULT_MAX_USD)
     p.add_argument("--cache", default=str(L.DEFAULT_CACHE))
     p.add_argument("--data", default="/tmp/densagent_run/data")
-    p.add_argument("--kcalml", default=None)
+    p.add_argument("--kcalml", default="/tmp/kcalpath/kcal_per_ml.csv")
     a = ap.parse_args(argv)
     return cmd_run(a)
 

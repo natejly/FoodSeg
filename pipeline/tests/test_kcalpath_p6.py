@@ -190,8 +190,14 @@ def test_no_key_refuses_and_nothing_leaks(tmp_path, monkeypatch):
     monkeypatch.setattr(L, "find_key", lambda env=None, env_files=(): None)
     (tmp_path / "n.txt").write_text("rice\n")
     with pytest.raises(SystemExit) as e:
-        P.main(["run", "--names", str(tmp_path / "n.txt"), "--out", str(tmp_path / "o.jsonl"), "--cache", str(tmp_path / "c")])
+        P.main(["run", "--names", str(tmp_path / "n.txt"), "--out", str(tmp_path / "o.jsonl"), "--cache", str(tmp_path / "c"),
+                "--backend", "anthropic"])
     assert "no Anthropic API key" in str(e.value)
+    monkeypatch.setattr(L, "find_openai_key", lambda env=None, env_files=(): None)
+    monkeypatch.delenv("OPENAI_API_KEY", raising=False)
+    with pytest.raises(SystemExit) as e2:
+        P.main(["run", "--names", str(tmp_path / "n.txt"), "--out", str(tmp_path / "o.jsonl"), "--cache", str(tmp_path / "c"), "--backend", "openai"])
+    assert "no OpenAI key" in str(e2.value)
     # offline with an empty cache: a miss, not a network call and not a key demand
     with pytest.raises(L.CacheMiss):
         P.main(["run", "--names", str(tmp_path / "n.txt"), "--out", str(tmp_path / "o.jsonl"), "--cache", str(tmp_path / "c"), "--offline",
