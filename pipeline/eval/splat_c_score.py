@@ -66,10 +66,16 @@ def cavity_table(csv_path: Path) -> dict:
     return tab
 
 
-def load_fits(fit_dir: Path) -> dict:
-    out = {}
-    for f in sorted(fit_dir.glob("s*.json")):
-        out[f.stem] = json.loads(f.read_text())
+def load_fits(fit_dir) -> dict:
+    """fit_dir: one directory or a comma-separated list; the per-scene JSONs are merged (item -> condition -> frame) so conditions fitted in separate jobs can be combined."""
+    out: dict = {}
+    for d in str(fit_dir).split(","):
+        for f in sorted(Path(d).glob("s*.json")):
+            z = json.loads(f.read_text())
+            tgt = out.setdefault(f.stem, {})
+            for iid, conds in z.items():
+                for c, fr in conds.items():
+                    tgt.setdefault(iid, {}).setdefault(c, {}).update(fr)
     return out
 
 
@@ -252,7 +258,7 @@ def pair_diff(recs: list[dict], a: str, b: str, s: float, fb_a, fb_b, boot: int)
 def main(argv=None) -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--stock", type=Path, required=True)
-    ap.add_argument("--fit", type=Path, required=True)
+    ap.add_argument("--fit", required=True, help="fit directory or a comma-separated list of directories (merged)")
     ap.add_argument("--far-csv", type=Path, required=True)
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--scenes", default="")
