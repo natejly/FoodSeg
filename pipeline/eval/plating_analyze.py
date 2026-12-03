@@ -20,7 +20,7 @@ from pathlib import Path
 
 import numpy as np
 
-FACTORS = ("touching", "on_item", "tilt_flat", "flipped", "hidden", "occluded", "log_size")
+FACTORS = ("touching", "on_item", "tilt_axis", "flipped", "hidden", "occluded", "log_size")
 
 
 # ---- joins ------------------------------------------------------------------------------------------------
@@ -63,7 +63,7 @@ def item_rows(arm: dict, arm_name: str, metrics: dict, pairs: dict, gtinfo: dict
                 "touching_gt": bool(x.get("touching")), "hid_gt": x.get("hid"),
                 "touching": bool(m.get("touching", False)), "n_contacts": int(m.get("n_contacts", 0)), "support": m.get("support"),
                 "on_item": bool(m.get("support") in ("item", "mixed")), "leaning": bool(m.get("leaning", False)),
-                "tilt_flat": float(m.get("tilt_flat_deg", np.nan)), "tilt_scan": float(m.get("tilt_scan_deg", np.nan)),
+                "tilt_flat": float(m.get("tilt_flat_deg", np.nan)), "tilt_axis": float(m.get("tilt_axis_deg", np.nan)), "tilt_scan": float(m.get("tilt_scan_deg", np.nan)),
                 "flipped": bool(m.get("tilt_scan_deg", 0) > 120), "vis_any": float(m.get("vis_any", np.nan)),
                 "hidden": float(m.get("hidden_frac", np.nan)), "occluded": float(m.get("occ_items", np.nan)),
                 "contact_area": float(m.get("contact_area_mm2", np.nan)), "dish_contact": float(m.get("dish_contact_mm2", np.nan)),
@@ -134,8 +134,8 @@ def paired_item_delta(nat: list[dict], tid: list[dict], key: str = "ape", B: int
 
 def design(rows: list[dict]) -> tuple[np.ndarray, np.ndarray, list[str]]:
     """Standardised factor matrix (n, len(FACTORS)) and y = |ln est/gt| for rows with exact-mesh metrics."""
-    R = [r for r in rows if r["mesh_metrics"] and np.isfinite(r["abs_log"]) and np.isfinite(r["tilt_flat"]) and np.isfinite(r["hidden"])]
-    X = np.array([[float(r["touching"]), float(r["on_item"]), r["tilt_flat"], float(r["flipped"]), r["hidden"], r["occluded"], np.log(max(r["vol"], 1e-3))] for r in R])
+    R = [r for r in rows if r["mesh_metrics"] and np.isfinite(r["abs_log"]) and np.isfinite(r["tilt_axis"]) and np.isfinite(r["hidden"])]
+    X = np.array([[float(r["touching"]), float(r["on_item"]), r["tilt_axis"], float(r["flipped"]), r["hidden"], r["occluded"], np.log(max(r["vol"], 1e-3))] for r in R])
     y = np.array([r["abs_log"] for r in R])
     return X, y, [r["scene"] for r in R]
 
@@ -196,8 +196,8 @@ def name_rows(rows: list[dict]) -> list[dict]:
     return [{"scene": s, "gid": hash(n) % (1 << 30), "ape": abs(v[1] / v[0] - 1) * 100} for (s, n), v in by.items() if v[0] > 0]
 
 
-def report(rows_by_arm: dict[str, list[dict]], B: int = 2000) -> tuple[str, dict]:
-    tid, nat = rows_by_arm["tidy"], rows_by_arm["natural"]
+def report(rows_by_arm: dict[str, list[dict]], B: int = 2000, plated: str = "natural") -> tuple[str, dict]:
+    tid, nat = rows_by_arm["tidy"], rows_by_arm[plated]
     res: dict = {"arms": {}}
     L = []
     scenes = sorted({r["scene"] for r in nat} & {r["scene"] for r in tid})
@@ -223,7 +223,7 @@ def report(rows_by_arm: dict[str, list[dict]], B: int = 2000) -> tuple[str, dict
     L.append("| arm | touching | isolated | touching - isolated | share of items touching |")
     L.append("|---|---|---|---|---|")
     res["touch"] = {}
-    for k, rr in (("tidy", r_t), ("natural", r_n)):
+    for k, rr in (("tidy", r_t), (plated, r_n)):
         rr = [r for r in rr if r["mesh_metrics"]]
         a, b = cluster_boot_median(rr, "ape", B, filt=lambda r: r["touching"]), cluster_boot_median(rr, "ape", B, filt=lambda r: not r["touching"])
         dd = cluster_boot_diff(rr, rr, "ape", B, fa=lambda r: r["touching"], fb=lambda r: not r["touching"])
@@ -238,8 +238,8 @@ def report(rows_by_arm: dict[str, list[dict]], B: int = 2000) -> tuple[str, dict
     cuts = (float(np.percentile(hid, 100 / 3)), float(np.percentile(hid, 200 / 3))) if len(hid) >= 6 else (0.3, 0.5)
     strata = [("all", lambda r: True), ("isolated", lambda r: not r["touching"]), ("touching", lambda r: r["touching"]),
               ("support: dish only", lambda r: r["support"] == "dish"), ("support: on an item", lambda r: r["on_item"]),
-              ("leaning", lambda r: r["leaning"]), ("flat on the dish (tilt_flat < 10 deg)", lambda r: r["tilt_flat"] < 10),
-              ("tilted 10-30 deg", lambda r: 10 <= r["tilt_flat"] < 30), ("tilted >= 30 deg", lambda r: r["tilt_flat"] >= 30),
+              ("leaning", lambda r: r["leaning"]), ("scan axis vertical (tilt < 10 deg, flips folded)", lambda r: r["tilt_axis"] < 10),
+              ("tilted 10-30 deg", lambda r: 10 <= r["tilt_axis"] < 30), ("tilted >= 30 deg", lambda r: r["tilt_axis"] >= 30),
               ("flipped (scan up axis > 120 deg off)", lambda r: r["flipped"]),
               (f"hidden share <= {cuts[0]:.2f}", lambda r: r["hidden"] <= cuts[0]), (f"hidden share {cuts[0]:.2f}-{cuts[1]:.2f}", lambda r: cuts[0] < r["hidden"] <= cuts[1]),
               (f"hidden share > {cuts[1]:.2f}", lambda r: r["hidden"] > cuts[1]),
@@ -253,7 +253,7 @@ def report(rows_by_arm: dict[str, list[dict]], B: int = 2000) -> tuple[str, dict
     L.append("\n## Which factor matters most (|ln est/gt| on standardised factors; scene-clustered bootstrap; both arms pooled and natural alone)\n")
     L.append("| factor | pooled coef per SD [95 % CI] | R^2 lost if dropped | natural-only coef [CI] |")
     L.append("|---|---|---|---|")
-    fm_all = factor_model([r for r in rows_by_arm["tidy"] + rows_by_arm["natural"] if r["scene"] in scenes])
+    fm_all = factor_model([r for r in rows_by_arm["tidy"] + rows_by_arm[plated] if r["scene"] in scenes])
     fm_nat = factor_model(r_n)
     res["factor_model"] = {"pooled": fm_all, "natural": fm_nat}
     if "factors" in fm_all:
@@ -272,8 +272,10 @@ def main(argv=None) -> int:
     ap.add_argument("--pairs", type=Path, required=True)
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--tidy-root", type=Path, default=None, help="gen root of the tidy arm (specs/<sid>/spec.json): pair check on the camera poses")
-    ap.add_argument("--natural-root", type=Path, default=None)
+    ap.add_argument("--natural-root", type=Path, default=None, help="gen root of the plated arm")
+    ap.add_argument("--plated", default="natural", help="name of the plated arm (natural | heaped): run tag, list set and gen root name")
     ap.add_argument("--rung", default="B")
+    ap.add_argument("--tag-prefix", default="", help="volseg_run tag = prefix + arm (sam_ for the SAM 3 mask runs)")
     ap.add_argument("--var", default="raw", help="volume variant of eval.volseg_score.vol_of (raw = uncorrected pipeline volume)")
     ap.add_argument("--boot", type=int, default=2000)
     a = ap.parse_args(argv)
@@ -285,18 +287,18 @@ def main(argv=None) -> int:
             sid, split, layout, stratum, dish, n_items, src = ln.split("\t")
             pairs[sid] = {"split": split, "layout": layout, "stratum": stratum, "dish": dish, "n_items": int(n_items), "source": src}
     rows_by_arm, dropped = {}, {}
-    for arm in ("tidy", "natural"):
+    for arm in ("tidy", a.plated):
         scenes = [(arm, sid) for sid in sorted(pairs)]
-        ld = VS.load_arm(a.runs, f"{arm}:{a.rung}:{a.var}", scenes, gtinfo)
+        ld = VS.load_arm(a.runs, f"{a.tag_prefix}{arm}:{a.rung}:{a.var}", scenes, gtinfo)
         met = load_metrics(a.metrics / f"{arm}.jsonl")
         rows_by_arm[arm] = item_rows(ld, arm, met, pairs, gtinfo, arm)
         dropped[arm] = {"errors": ld["errors"], "missing": ld["missing"]}
-    ok = {sid for sid in pairs if {r["scene"] for r in rows_by_arm["tidy"]} >= {sid} and {r["scene"] for r in rows_by_arm["natural"]} >= {sid}}
+    ok = {sid for sid in pairs if {r["scene"] for r in rows_by_arm["tidy"]} >= {sid} and {r["scene"] for r in rows_by_arm[a.plated]} >= {sid}}
     if a.tidy_root and a.natural_root:
         ok = {sid for sid in ok if cameras_match(a.tidy_root / "specs" / sid / "spec.json", a.natural_root / "specs" / sid / "spec.json")}
     for arm in rows_by_arm:
         rows_by_arm[arm] = [r for r in rows_by_arm[arm] if r["scene"] in ok]
-    txt, res = report(rows_by_arm, a.boot)
+    txt, res = report(rows_by_arm, a.boot, a.plated)
     a.out.mkdir(parents=True, exist_ok=True)
     head = f"# Tidy vs natural plating (docs/PLATING.md)\n\npairs kept {len(ok)} of {len(pairs)}; per-arm errors / missing: " + "; ".join(f"{k}: {len(v['errors'])} / {len(v['missing'])}" for k, v in dropped.items()) + "\n\n"
     (a.out / "report.md").write_text(head + txt)

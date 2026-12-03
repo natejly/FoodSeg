@@ -26,7 +26,9 @@ from scipy.spatial import cKDTree
 
 SPACING_M = 1.0e-3
 CONTACT_MM = 1.5            # surfaces closer than this are "in contact": the 1 mm sample spacing (+-0.5) plus a collision margin
-UP_NZ = 0.3                 # a contact patch carries weight when the supporting surface normal points up this much
+SUPPORT_CELL_M = 0.003      # support is measured per 3 mm column: item i rests on X where i's underside is within SUPPORT_TOL_M above X's top surface
+SUPPORT_TOL_M = 0.0025
+SUPPORT_MIN_MM2 = 30.0      # less than this much item-supported area (a rim of a neighbour touched) does not make a stack
 FLOAT_MM = 3.0              # no surface within this of the item: floating
 MAX_FACES = 40000
 VIS_TOL_M = 0.003           # a sample is visible when within 3 mm of the nearest surface in its pixel
@@ -146,14 +148,15 @@ def pair_metrics(A: Surf, B: Surf) -> dict:
 
 def _tilts(P: np.ndarray, R: np.ndarray) -> dict:
     """tilt_scan_deg: angle of the scan's own up axis from vertical (0 = capture pose, 180 = upside down);
-    tilt_flat_deg: angle of the item's thinnest principal axis from vertical, folded to 0-90 (0 = lying flat)."""
+    tilt_axis_deg: the same axis folded to 0-90 (0 = upright or upside down, 90 = lying on its side);
+    tilt_flat_deg: angle of the item's thinnest principal axis from vertical, folded to 0-90 (0 = lying flat; only meaningful for flat items)."""
     up = R[:, 2]
     scan = math.degrees(math.acos(float(np.clip(up[2], -1, 1))))
     C = np.cov((P - P.mean(0)).T)
     w, E = np.linalg.eigh(C)
     ax = E[:, 0]
     flat = math.degrees(math.acos(float(np.clip(abs(ax[2]), 0, 1))))
-    return {"tilt_scan_deg": scan, "tilt_flat_deg": flat, "aspect": float(math.sqrt(w[0] / max(w[2], 1e-18)))}
+    return {"tilt_scan_deg": scan, "tilt_axis_deg": min(scan, 180.0 - scan), "tilt_flat_deg": flat, "aspect": float(math.sqrt(w[0] / max(w[2], 1e-18)))}
 
 
 def visibility(samples: list[tuple[np.ndarray, np.ndarray]], occluders: list[np.ndarray], cam: dict, w_px: int = VIS_W) -> list[dict]:
@@ -241,10 +244,8 @@ def scene_metrics(spec: dict, scene_dir: Path, mesh_cache: Path | None = None, s
         R = M[:3, :3] / sc
         d, j = dish.query(S.P)
         near = d <= tol
-        dish_up = near & (dish.N[j][:, 2] > UP_NZ)
         row = {"id": i, "name": it.get("name"), "category": it.get("category"), "volume_ml": it.get("volume_ml"),
                "dish_gap_mm": float(d.min() * 1e3), "dish_contact_mm2": float(near.sum()) * spacing ** 2 * 1e6,
-               "dish_up_mm2": float(dish_up.sum()) * spacing ** 2 * 1e6,
                "low_z_mm": float(S.P[:, 2].min() * 1e3), "top_z_mm": float(S.P[:, 2].max() * 1e3),
                **_tilts(S.P, R)}
         out_items[i] = row
@@ -255,7 +256,28 @@ def scene_metrics(spec: dict, scene_dir: Path, mesh_cache: Path | None = None, s
             pm = pair_metrics(surf[ids[a]], surf[ids[b]])
             pm.update(a=ids[a], b=ids[b])
             pairs.append(pm)
-    # item-supported area: patches of i whose supporting item (j) normal points up
+    # support per column: cells (3 mm) of item i whose underside lies within 2.5 mm above the top surface of the dish / of item j (i is resting ON it; side-by-side contact is not support)
+    allp = np.concatenate([surf[i].P for i in ids] + [dish.P]) if ids else np.zeros((0, 3))
+    lo_xy = allp[:, :2].min(0) - SUPPORT_CELL_M if len(allp) else np.zeros(2)
+    shp = (np.ceil((allp[:, :2].max(0) - lo_xy) / SUPPORT_CELL_M).astype(int) + 2) if len(allp) else (1, 1)
+
+    def cells(P, fn):
+        g = np.floor((P[:, :2] - lo_xy) / SUPPORT_CELL_M).astype(int)
+        M = np.full(tuple(shp), np.nan)
+        flat = g[:, 0] * shp[1] + g[:, 1]
+        order = np.argsort(flat)
+        fz, zz = flat[order], P[order, 2]
+        u, st = np.unique(fz, return_index=True)
+        red = fn.reduceat(zz, st)
+        M.ravel()[u] = red
+        return M
+    top = {i: cells(surf[i].P, np.maximum) for i in ids}
+    bot = {i: cells(surf[i].P, np.minimum) for i in ids}
+    dtop = cells(dish.P, np.maximum)
+    cell_mm2 = SUPPORT_CELL_M ** 2 * 1e6
+    for i in ids:
+        on_dish = np.isfinite(bot[i]) & np.isfinite(dtop) & (bot[i] - dtop <= SUPPORT_TOL_M) & (bot[i] - dtop >= -0.004)
+        out_items[i]["dish_support_mm2"] = float(on_dish.sum()) * cell_mm2
     for i in ids:
         up_items = 0.0
         contacts = []
@@ -263,26 +285,26 @@ def scene_metrics(spec: dict, scene_dir: Path, mesh_cache: Path | None = None, s
         for j in ids:
             if j == i:
                 continue
-            d, k = surf[j].query(surf[i].P)
-            near = d <= tol
-            if near.any():
-                up = near & (surf[j].N[k][:, 2] > UP_NZ) & (surf[i].P[:, 2] > surf[j].P[k][:, 2] - 1e-4)
-                up_items += float(up.sum()) * spacing ** 2 * 1e6
+            both = np.isfinite(bot[i]) & np.isfinite(top[j])
+            on = both & (bot[i] - top[j] <= SUPPORT_TOL_M) & (bot[i] - top[j] >= -0.004)
+            up_items += float(on.sum()) * cell_mm2
             pr = next(p for p in pairs if {p["a"], p["b"]} == {i, j})
             if pr["gap_mm"] <= CONTACT_MM:
                 contacts.append({"item": j, "gap_mm": pr["gap_mm"], "depth_mm": pr["depth_mm"], "area_mm2": pr["area_mm2"]})
             floating = floating and pr["gap_mm"] > FLOAT_MM
-        up_dish = out_items[i]["dish_up_mm2"]
+        if up_items < SUPPORT_MIN_MM2:
+            up_items = 0.0
+        up_dish = out_items[i]["dish_support_mm2"]
         tot = up_items + up_dish
         frac = up_items / tot if tot > 0 else 0.0
         sup = "floating" if floating else ("item" if frac >= 0.6 else ("mixed" if frac >= 0.1 else "dish"))
         out_items[i].update(contacts=contacts, n_contacts=len(contacts), touching=bool(contacts), support=sup,
-                            support_item_frac=frac, item_up_mm2=up_items,
+                            support_item_frac=frac, item_support_mm2=up_items,
                             contact_area_mm2=float(sum(c_["area_mm2"] for c_ in contacts)),
                             max_depth_mm=float(max([c_["depth_mm"] for c_ in contacts] + [0.0])),
                             min_gap_to_items_mm=float(min([p["gap_mm"] for p in pairs if i in (p["a"], p["b"])] + [1e9])))
         row = out_items[i]
-        row["leaning"] = bool(row["touching"] and row["tilt_flat_deg"] > 20.0 and row["aspect"] < 0.75)
+        row["leaning"] = bool(row["touching"] and row["tilt_axis_deg"] > 20.0 and row["tilt_flat_deg"] > 20.0)
     vis = []
     if visible and "camera" in spec and ids:
         pts = [(surf[i].P, None) for i in ids]

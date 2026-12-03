@@ -72,7 +72,7 @@ def _row(scene, gid, arm, ape, touching=False, on_item=False, tilt=0.0, hidden=0
     return {"arm": arm, "scene": scene, "gid": gid, "name": f"n{gid % 3}", "vol": vol, "est": est, "missed": False, "ape": ape, "signed": ape,
             "abs_log": abs(np.log(est / vol)), "split": "test", "stratum": "mixed", "dish": "plate", "touching_gt": touching, "hid_gt": None,
             "touching": touching, "n_contacts": int(touching), "support": "item" if on_item else "dish", "on_item": on_item, "leaning": False,
-            "tilt_flat": tilt, "tilt_scan": tilt, "flipped": False, "vis_any": 1 - hidden, "hidden": hidden, "occluded": occ,
+            "tilt_flat": tilt, "tilt_axis": tilt, "tilt_scan": tilt, "flipped": False, "vis_any": 1 - hidden, "hidden": hidden, "occluded": occ,
             "contact_area": 0.0, "dish_contact": 100.0, "mesh_metrics": True}
 
 
@@ -122,7 +122,7 @@ def test_report_runs_and_has_the_sections():
 def test_item_rows_join_metrics():
     arm = {"scenes": {"s980000": {"gt": {1: {"vol": 30.0, "est": 36.0, "missed": False, "name": "a", "touching": True, "hid": 0.2},
                                           2: {"vol": 20.0, "est": 0.0, "missed": True, "name": "b", "touching": False, "hid": None}}}}}
-    metrics = {"s980000": {"items": [{"id": 1, "touching": True, "n_contacts": 2, "support": "item", "leaning": False, "tilt_flat_deg": 40.0, "tilt_scan_deg": 150.0,
+    metrics = {"s980000": {"items": [{"id": 1, "touching": True, "n_contacts": 2, "support": "item", "leaning": False, "tilt_flat_deg": 40.0, "tilt_axis_deg": 30.0, "tilt_scan_deg": 150.0,
                                        "vis_any": 0.7, "hidden_frac": 0.3, "occ_items": 0.1}]}}
     rows = PA.item_rows(arm, "natural", metrics, {"s980000": {"split": "val", "stratum": "mixed", "dish": "bowl"}}, {}, "natural")
     r1, r2 = sorted(rows, key=lambda r: r["gid"])

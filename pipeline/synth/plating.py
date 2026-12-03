@@ -54,11 +54,17 @@ NATURAL = {
     "mode_p": {"free": 0.20, "contact": 0.30, "lean": 0.15, "stack": 0.15, "rim": 0.20},
     "pile_p": 0.50,                     # P(a group of >= 2 small copies is poured as a pile)
 }
+HEAPED = {                              # `--plating heaped`: a dose-response arm, piled and stacked much more than NATURAL
+    "p_capture": 0.15,
+    "mode_p": {"free": 0.05, "contact": 0.20, "lean": 0.15, "stack": 0.45, "rim": 0.15},
+    "pile_p": 0.90,
+}
 CONTACT_GAP = {"p0": 0.40, "p_sub": 0.30, "exp_mean_mm": 2.0, "max_mm": 6.0}   # 0 / U(0.3, 1) / exponential tail, mm
 LEAN_DEG = (25.0, 60.0)
 STACK_OVERLAP = (0.25, 0.80)            # share of the item's footprint that lies over its support
 FREE_MARGIN_MM = (3.0, 10.0)
 MAX_OVER_RIM_MM = 10.0                  # an item may stand this far above a bowl's rim
+PROBE_ROUNDS = 3                        # final rest probes of 2 s (0.5 s measurement window); the scene is flagged not-at-rest when the last one still moves
 MAX_ATTEMPTS = 4                        # whole-scene re-draws when an item leaves the dish / does not rest
 PILE_MAX_SIZE_M = 0.075                 # a food is poured only when its longest side is below this
 
@@ -78,7 +84,7 @@ class PlatingConfig:
 
 
 def parse(spec: str | None) -> PlatingConfig:
-    """'' / 'none' / None -> off; 'natural' -> all modes; 'orient,contact' or 'natural:-rim,-pile' -> a subset; a trailing '@0.5' plates only that
+    """'' / 'none' / None -> off; 'natural' -> all modes; 'heaped' -> all modes with the HEAPED mixture (more stacking and piling); 'orient,contact' or 'natural:-rim,-pile' -> a subset; a trailing '@0.5' plates only that
     share of the scenes (decided from the scene id: `selected`)."""
     if not spec or spec.lower() in ("none", "off", "0"):
         return PlatingConfig(())
@@ -90,14 +96,14 @@ def parse(spec: str | None) -> PlatingConfig:
         if not 0.0 < p <= 1.0:
             raise ValueError(f"plating share must be in (0, 1], got {ps!r}")
     base, _, rest = s.partition(":")
-    if base == "natural":
+    if base in ("natural", "heaped"):
         flags = list(MODES)
         for tok in [t.strip() for t in rest.split(",") if t.strip()]:
             if tok.startswith("-"):
                 if tok[1:] not in MODES:
                     raise ValueError(f"unknown plating mode {tok[1:]!r}; known: {', '.join(MODES)}")
                 flags = [f for f in flags if f != tok[1:]]
-        return PlatingConfig(tuple(flags), p_scene=p)
+        return PlatingConfig(tuple(flags), p_scene=p, mixture=json.loads(json.dumps(HEAPED if base == "heaped" else NATURAL)))
     flags = [t.strip() for t in s.split(",") if t.strip()]
     bad = [f for f in flags if f not in MODES]
     if bad:
@@ -492,14 +498,18 @@ class Placer:
         return z
 
     # -- modes
-    def free(self, geom, R, tries: int = 150, margin: float | None = None) -> tuple[np.ndarray, float] | None:
+    def free(self, geom, R, tries: int = 150, margin: float | None = None, sigma: float | None = None) -> tuple[np.ndarray, float] | None:
+        """A free spot: uniform over the dish, or Gaussian round the dish centre with spread `sigma` (a crowded layout's seed item)."""
         rng = self.rng
         margin = float(rng.uniform(*FREE_MARGIN_MM)) * 1e-3 if margin is None else margin
         rad = float(np.linalg.norm((geom.samples @ R.T)[:, :2], axis=1).max())
         for _ in range(tries):
-            r = max(self.lim_r - rad, 0.0) * math.sqrt(rng.random())
-            a = rng.uniform(0, 2 * np.pi)
-            xy = np.array([r * math.cos(a), r * math.sin(a)])
+            if sigma is not None:
+                xy = rng.normal(0.0, sigma, 2)
+            else:
+                r = max(self.lim_r - rad, 0.0) * math.sqrt(rng.random())
+                a = rng.uniform(0, 2 * np.pi)
+                xy = np.array([r * math.cos(a), r * math.sin(a)])
             z = self._valid_site(geom, R, xy, self.w.H_dish, 0.018 if self.kind == "plate" else 0.035)
             if z is None:
                 continue
@@ -759,6 +769,10 @@ def _place_all(spec, items, geoms, world: World, cfg: PlatingConfig, rng, log) -
                     pile_of[i] = idx[0]
     modes = [m for m in ("free", "contact", "lean", "stack", "rim") if m == "free" or m in cfg.flags]
     pm = np.array([mix["mode_p"][m] for m in modes], float)
+    crowded = ((spec.get("mesh_only") or {}).get("layout") == "crowded")
+    if crowded and "contact" in modes:                  # a crowded stratum is a compact cluster by design: free spots become contacts (and the first item stays near the centre)
+        pm[modes.index("contact")] += pm[modes.index("free")]
+        pm[modes.index("free")] = 0.0
     pm = pm / pm.sum()
     rec: dict = {"items": {}, "order": order}
     body_of: dict[int, int] = {}
@@ -788,13 +802,13 @@ def _place_all(spec, items, geoms, world: World, cfg: PlatingConfig, rng, log) -
         elif n_done == 0:
             for _ in range(10):
                 R, pk = pl.pose_for(g, mix["p_capture"])
-                site = pl.free(g, R, margin=0.0) if not world.ids else None
+                site = pl.free(g, R, margin=0.0, tries=600, sigma=0.012 if crowded else None) if not world.ids else None
                 if site is not None:
                     break
             if site is None:                                  # the capture pose is what the tidy layout fitted
                 R, pk = rot_z(float(rng.uniform(0, 2 * np.pi))), -1
                 for _ in range(10):
-                    site = pl.free(g, R, margin=0.0)
+                    site = pl.free(g, R, margin=0.0, tries=600, sigma=0.012 if crowded else None)
                     if site is not None:
                         break
                     R = rot_z(float(rng.uniform(0, 2 * np.pi)))
@@ -804,8 +818,6 @@ def _place_all(spec, items, geoms, world: World, cfg: PlatingConfig, rng, log) -
             info.update(mode="first", pose=pk, pose_prob=(g.poses[pk][1] if pk >= 0 else None))
         else:
             mode = str(rng.choice(modes, p=pm))
-            if mode == "rim" and spec["container"]["kind"] == "plate" and rng.random() < 0.3:
-                mode = "free"
             for tries in range(3):
                 R, pk = pl.pose_for(g, mix["p_capture"])
                 site = None
@@ -865,7 +877,10 @@ def _place_all(spec, items, geoms, world: World, cfg: PlatingConfig, rng, log) -
         xy, z, R = placed
         k = world.add(g, np.r_[xy, z + 0.0006], R, damping=0.5)
         body_of[i] = k
-        t = world.settle(k)
+        t = world.settle(k)                                              # phase 1: damped (0.5), quiet at 3 mm/s
+        for j in range(len(world.ids)):
+            world.damping(j, 0.1)
+        t += world.settle(k, max_s=1.5, quiet_s=0.2, v_tol=0.0015, w_tol=0.15)   # phase 2: light damping, quiet at 1.5 mm/s: a heavily damped state can be a creeping one
         info["settle_s"] = t
         rec["items"][i] = info
     rec["body_of"] = body_of
@@ -916,19 +931,24 @@ def _write(spec, items, geoms, world: World, cfg, rec, attempt, log) -> None:
     T_probe, win = 2.0, 0.5
     steps = int(T_probe / DT)
     every = 24
-    ts, pos, vel, angv, rots = [], [], [], [], []
-    for s in range(steps):
-        world.step(1)
-        if s * DT >= T_probe - win and s % every == 0:
-            ts.append(s * DT)
-            pp, vv, ww, rr = [], [], [], []
-            for k in ids:
-                c, R_ = world.read(k)
-                v, w = world.velocities(k)
-                pp.append(c), vv.append(v), ww.append(w), rr.append(R_)
-            pos.append(pp), vel.append(vv), angv.append(ww), rots.append(rr)
-    world.sync()
-    rest = rest_from_poses(np.array(ts), np.array(pos), np.array(rots), np.array(vel), np.array(angv))
+    rest, rounds = None, 0
+    for rounds in range(1, PROBE_ROUNDS + 1):                          # keep simulating while something still moves: the recorded pose is the one after the last round
+        ts, pos, vel, angv, rots = [], [], [], [], []
+        for s in range(steps):
+            world.step(1)
+            if s * DT >= T_probe - win and s % every == 0:
+                ts.append(s * DT)
+                pp, vv, ww, rr = [], [], [], []
+                for k in ids:
+                    c, R_ = world.read(k)
+                    v, w = world.velocities(k)
+                    pp.append(c), vv.append(v), ww.append(w), rr.append(R_)
+                pos.append(pp), vel.append(vv), angv.append(ww), rots.append(rr)
+        world.sync()
+        rest = rest_from_poses(np.array(ts), np.array(pos), np.array(rots), np.array(vel), np.array(angv))
+        if rest["settle_at_rest"]:
+            break
+    rest["probe_rounds"] = rounds
     cont = _contacts(world)
     rec_items = []
     for i, it in enumerate(items):
@@ -952,7 +972,7 @@ def _write(spec, items, geoms, world: World, cfg, rec, attempt, log) -> None:
                     bullet_contacts=[{"item": int(items[ids.index(j)]["id"]), "force": e["f"]} for j, e in d["items"].items() if j in ids])
         rec_items.append({"id": int(it["id"]), **{kk: vv for kk, vv in info.items() if kk != "settle_s"}})
     spec["physics"] = {"engine": "bullet_plating", "world_scale": WORLD_SCALE, "dt": DT, "attempt": attempt,
-                       "sim_time_s": T_probe, "rest": rest}
+                       "sim_time_s": T_probe * rest["probe_rounds"], "rest": rest}
     if isinstance(spec.get("mesh_only"), dict):
         spec["mesh_only"]["plated"] = True                 # min_gap_mm / placed_list / footprints below describe the TIDY layout the draws came from
     spec["plating"] = {"cfg": cfg.to_json(), "attempt": attempt, "items": rec_items,

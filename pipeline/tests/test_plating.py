@@ -71,6 +71,7 @@ def test_parse():
     assert plating.parse("natural").flags == plating.MODES
     assert plating.parse("orient,contact").flags == ("orient", "contact")
     assert "rim" not in plating.parse("natural:-rim,-pile").flags
+    assert plating.parse("heaped").mixture["mode_p"]["stack"] > plating.parse("natural").mixture["mode_p"]["stack"] and plating.parse("heaped").flags == plating.MODES
     assert plating.parse("natural@0.5").p_scene == 0.5 and plating.parse("natural").p_scene == 1.0
     sel = [plating.selected(plating.parse("natural@0.3"), f"s98{i:04d}") for i in range(400)]
     assert 0.2 < np.mean(sel) < 0.4 and sel == [plating.selected(plating.parse("natural@0.3"), f"s98{i:04d}") for i in range(400)]
@@ -247,7 +248,7 @@ def test_metrics_tilt_and_visibility(tmp_path):
     spec["items"][0]["matrix_world"], spec["items"][0]["dynamic"] = M.tolist(), False
     m = plating_metrics.scene_metrics(spec, tmp_path)
     r = m["items"][0]
-    assert abs(r["tilt_scan_deg"] - 35) < 0.5 and abs(r["tilt_flat_deg"] - 35) < 3
+    assert abs(r["tilt_scan_deg"] - 35) < 0.5 and abs(r["tilt_axis_deg"] - 35) < 0.5 and abs(r["tilt_flat_deg"] - 35) < 3
     assert 0.2 < r["vis_any"] < 0.8              # a single view sees the top and one side, not the underside
     assert r["occ_items"] == 0
 
@@ -295,6 +296,9 @@ def test_qa_checks_pass_on_settled_and_fail_on_broken(tmp_path):
     assert out["P1_mesh_penetration_mm"]["status"] == "pass", out["P1_mesh_penetration_mm"]
     assert out["P3_floating_mm"]["status"] == "pass", out["P3_floating_mm"]
     assert out["P2_rest_drift_mm"]["status"] == "pass" and out["P4_plating_record"]["status"] == "pass"
+    from synth import qa_gate
+    r = qa_gate.run_scene(d, checks=qa_plating.CHECKS)                # through the gate's own runner: the four checks register under their names
+    assert {"P1_mesh_penetration_mm", "P2_rest_drift_mm", "P2_rest_rot_deg", "P3_floating_mm", "P4_plating_record"} <= set(r["checks"])
     # sink the second item into the first: penetration must fail
     sp = json.loads((d.parent.parent / "specs" / spec["scene_id"] / "spec.json").read_text())
     M = np.array(sp["items"][1]["matrix_world"])
@@ -328,3 +332,28 @@ def test_prep_builds_both_caches(tmp_path):
     z = np.load(tmp_path / "pc" / "box_cube.poses.npz")
     assert abs(float(z["p"].sum()) - 1) < 1e-9
     assert plating_prep.main(args) == 0                                   # second run: caches are read
+
+
+def test_lean_records_the_drawn_tilt_and_rests(tmp_path):
+    mp = {"free": 0, "contact": 0, "lean": 1, "stack": 0, "rim": 0}
+    spec = _run(tmp_path, [(0.04, 0.04, 0.05), (0.05, 0.03, 0.02)], flags="lean", mode_p=mp)
+    r = {x["id"]: x for x in spec["plating"]["items"]}
+    assert r[2]["mode"] == "lean" and plating.LEAN_DEG[0] <= r[2]["lean_deg"] <= plating.LEAN_DEG[1]
+    m = plating_metrics.scene_metrics(spec, tmp_path, visible=False)
+    assert m["max_penetration_mm"] < 1.5 and spec["physics"]["rest"]["settle_at_rest"]
+    assert all(np.isfinite(i["tilt_flat_deg"]) for i in m["items"])           # what it ended up doing is measured, not assumed
+
+
+def test_rim_mode_puts_the_item_on_the_wall(tmp_path):
+    mp = {"free": 0, "contact": 0, "lean": 0, "stack": 0, "rim": 1}
+    spec = _run(tmp_path, [(0.06, 0.05, 0.02), (0.03, 0.03, 0.02)], flags="rim", mode_p=mp, sid="s980011")
+    assert [x["mode"] for x in spec["plating"]["items"]].count("rim") >= 1
+    m = plating_metrics.scene_metrics(spec, tmp_path, visible=False)
+    rim_ids = [x["id"] for x in spec["plating"]["items"] if x["mode"] == "rim"]
+    c = spec["container"]
+    for i in rim_ids:
+        it = spec["items"][i - 1]
+        M = np.array(it["matrix_world"])
+        rho = float(np.hypot(*M[:2, 3]))
+        assert rho > 0.4 * c["R"]                       # out towards the wall, not in the centre of the well
+    assert m["max_penetration_mm"] < 1.5
