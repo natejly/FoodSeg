@@ -20,11 +20,10 @@ from eval import splat_core as S
 
 
 def colour_depth(d: np.ndarray, lo: float, hi: float) -> np.ndarray:
-    import matplotlib
-    matplotlib.use("Agg")
-    from matplotlib import cm
-    x = np.clip((d - lo) / max(hi - lo, 1e-6), 0, 1)
-    img = (cm.viridis(1 - x)[..., :3] * 255).astype(np.uint8)
+    """viridis colouring (near = yellow) of a depth map, black where there is no depth; RGB uint8 (opencv only: the gsplat env has no matplotlib)."""
+    import cv2
+    x = (np.clip((d - lo) / max(hi - lo, 1e-6), 0, 1) * 255).astype(np.uint8)
+    img = cv2.applyColorMap(255 - x, cv2.COLORMAP_VIRIDIS)[..., ::-1].copy()
     img[~(d > 0)] = 0
     return img
 

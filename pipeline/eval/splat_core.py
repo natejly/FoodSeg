@@ -59,6 +59,12 @@ class Cfg:
     grow_grad2d: float = 2e-4
     grow_scale3d: float = 0.01
     prune_opa: float = 0.005
+    prune_scale3d: float = 0.04    # strategy prunes Gaussians larger than this x scene_scale (12 mm)
+    w_scale: float = 0.1           # hinge penalty on the largest surfel scale above scale_max (stops streaks at the ROI border, where no pixel constrains them)
+    scale_max: float = 0.006       # m
+    crop_margin: float = 0.01      # after the fit: drop Gaussians whose centre is outside the ROI box + margin, or whose largest scale > final_scale_max, or opacity < final_opacity_min
+    final_scale_max: float = 0.015
+    final_opacity_min: float = 0.02
     refine_start: int = 300
     refine_stop: int = 2400
     refine_every: int = 100
@@ -230,7 +236,7 @@ class Splat:
 
     def subset(self, mask) -> "Splat":
         import torch
-        m = torch.as_tensor(np.asarray(mask), device=self.device)
+        m = mask.to(self.device) if hasattr(mask, "to") else torch.as_tensor(np.asarray(mask), device=self.device)
         return Splat(self.means[m], self.quats[m], self.log_scales[m], self.logit_opac[m], self.sh0[m], None if self.shn is None else self.shn[m], self.kind, self.sh_degree, self.device)
 
     # ---- rendering
@@ -391,7 +397,7 @@ def fit(scan_dir, poses: np.ndarray, cfg: Cfg, device: str = "cuda", log=print, 
         params["shn"] = torch.nn.Parameter(torch.zeros(m, nk, 3, **f32))
     lrs = {"means": cfg.lr_means, "quats": cfg.lr_quats, "scales": cfg.lr_scales, "opacities": cfg.lr_opac, "sh0": cfg.lr_sh0, "shn": cfg.lr_shn}
     opts = {k: torch.optim.Adam([{"params": params[k], "lr": lrs[k], "name": k}], eps=1e-15) for k in params.keys()}
-    strat = DefaultStrategy(prune_opa=cfg.prune_opa, grow_grad2d=cfg.grow_grad2d, grow_scale3d=cfg.grow_scale3d, refine_start_iter=cfg.refine_start, refine_stop_iter=cfg.refine_stop,
+    strat = DefaultStrategy(prune_opa=cfg.prune_opa, grow_grad2d=cfg.grow_grad2d, grow_scale3d=cfg.grow_scale3d, prune_scale3d=cfg.prune_scale3d, refine_start_iter=cfg.refine_start, refine_stop_iter=cfg.refine_stop,
                             refine_every=cfg.refine_every, reset_every=10 ** 9, key_for_gradient="gradient_2dgs" if cfg.kind == "2dgs" else "means2d", verbose=False)
     strat.check_sanity(params, opts)
     state = strat.initialize_state(scene_scale=cfg.scene_scale)
@@ -458,6 +464,9 @@ def fit(scan_dir, poses: np.ndarray, cfg: Cfg, device: str = "cuda", log=print, 
                     loss = loss + cfg.w_normal * ln
                 if it >= cfg.dist_start and cfg.w_dist > 0:
                     loss = loss + cfg.w_dist * dist.mean()
+        if cfg.w_scale > 0:
+            mx = params["scales"][:, :2].max(1).values if cfg.kind == "2dgs" else params["scales"].max(1).values
+            loss = loss + cfg.w_scale * torch.relu(mx - float(np.log(cfg.scale_max))).mean()
         for o in opts.values():
             o.zero_grad(set_to_none=True)
         loss.backward()
@@ -473,8 +482,13 @@ def fit(scan_dir, poses: np.ndarray, cfg: Cfg, device: str = "cuda", log=print, 
             log(rec)
     spl = Splat(params["means"].detach(), params["quats"].detach(), params["scales"].detach(), params["opacities"].detach(), params["sh0"].detach(),
                 params["shn"].detach() if "shn" in params.keys() else None, cfg.kind, cfg.sh_degree, dev)
+    n_before = len(spl)
+    lo_t, hi_t = torch.tensor(lo - cfg.crop_margin, **f32), torch.tensor(hi + cfg.crop_margin, **f32)
+    smax = (spl.log_scales[:, :2] if cfg.kind == "2dgs" else spl.log_scales).max(1).values
+    keep = ((spl.means >= lo_t) & (spl.means <= hi_t)).all(1) & (smax <= float(np.log(cfg.final_scale_max))) & (spl.opacities() >= cfg.final_opacity_min)
+    spl = spl.subset(keep)
     info = {"n_train": len(tr), "n_heldout": len(ho), "train_positions": tr, "heldout_positions": ho, "box": {"lo": lo.tolist(), "hi": hi.tolist(), **binfo}, "hist": hist, "seconds": time.time() - t0,
-            "n_gaussians": len(spl), "n_init": m, "gpu_mb": float(torch.cuda.max_memory_allocated() / 2 ** 20), "cfg": asdict(cfg), "train_size": [rw, rh]}
+            "n_gaussians": len(spl), "n_before_crop": n_before, "n_init": m, "gpu_mb": float(torch.cuda.max_memory_allocated() / 2 ** 20), "cfg": asdict(cfg), "train_size": [rw, rh]}
     return spl, info
 
 

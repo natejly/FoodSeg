@@ -15,7 +15,7 @@ CODE=${CODE:?}
 module load miniconda >/dev/null 2>&1
 . $(conda info --base)/etc/profile.d/conda.sh
 conda activate $S/gsr/envs/gs310
-export OMP_NUM_THREADS=4 PYTHONPATH=$CODE:$CODE/pipeline TORCH_HOME=${TORCH_HOME:-$S/splat/torch_home}
+export OMP_NUM_THREADS=4 PYTHONPATH=$CODE:$CODE/pipeline:$S/splat/pylibs TORCH_HOME=${TORCH_HOME:-$S/splat/torch_home}
 cd $CODE/pipeline
 nvidia-smi -L | head -1
 S0=$(date +%s)

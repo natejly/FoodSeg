@@ -1,0 +1,306 @@
+"""splatfuse stage C scoring (docs/SPLAT_FUSION.md section 4): volume use 1 (old recipe) and volume use 2 (blind-spot completion), paired, scene-clustered.
+
+    python -m eval.splat_c_score --stock ROOT --fit FITDIR --far-csv far_items.csv --out DIR [--scenes a,b,...] [--boot 2000] [--freeze frozen_C.json | --write-freeze frozen_C.json]
+
+Items: the stock rows (GT masks, learned correction off) of rungs B and NP; carve-path items only for the completion (rung B plane-closing items have no survivors).  Halves: EVEN scene number = tune
+(plates), ODD = check (bowls).  Arms of the unseen volume X (mL; V' = V_final + frac - clip(X, 0, 0.5 survivors), frac = -hidden_model):
+  stock    X = frac            off  X = 0             scale  X = s x frac (s fitted on the even half, pooled B + NP, minimising the mean APE)
+  <cond>   X = median over the item's captured views of the completion of that condition's SAM 3D shapes (cond in R, Rref, Idish, Iitem, Isam); `+canon` adds the canonical view; `canon` = canonical only
+  <cond>+fb  the same with the do-no-harm fallback to stock frac (median alignment residual > r_max, spread > s_max, < 2 views)
+Writes DIR/C_scores.json and DIR/C_scores.md.  Truth (GT) enters ONLY the scoring: V_gt, U* = hidden + far (T1), hidden + farfix cavity (T2).
+"""
+from __future__ import annotations
+
+import argparse
+import csv
+import json
+from pathlib import Path
+
+import numpy as np
+
+CONDS = ("R", "Rref", "Idish", "Iitem", "Isam")
+FB_R = (1.5, 2.0, 3.0, 4.0, np.inf)
+FB_S = (0.25, 0.5, 1.0, np.inf)
+
+
+# ------------------------------------------------------------------------------------------------ stats
+def boot_stat(vals, scenes, stat=np.median, n=2000, seed=0):
+    vals, scenes = np.asarray(vals, float), np.asarray(scenes)
+    ok = np.isfinite(vals)
+    vals, scenes = vals[ok], scenes[ok]
+    if len(vals) == 0:
+        return (float("nan"),) * 3
+    us = np.unique(scenes)
+    groups = [vals[scenes == s] for s in us]
+    rng = np.random.default_rng(seed)
+    est = np.array([stat(np.concatenate([groups[i] for i in rng.integers(0, len(us), len(us))])) for _ in range(n)])
+    return float(stat(vals)), float(np.percentile(est, 2.5)), float(np.percentile(est, 97.5))
+
+
+def fmt(t, d=1):
+    return "n/a" if not np.isfinite(t[0]) else f"{t[0]:.{d}f} [{t[1]:.{d}f}, {t[2]:.{d}f}]"
+
+
+# ------------------------------------------------------------------------------------------------ data
+def load_rows(stock: Path, rung: str, scenes: set | None) -> list[dict]:
+    rows = []
+    for f in sorted((stock / "stock" / rung / "segbench").glob("*.json")):
+        if f.name.endswith(".caps.json"):
+            continue
+        z = json.loads(f.read_text())
+        if "error" in z or (scenes is not None and z["scene"] not in scenes):
+            continue
+        for r in z.get("items", []):
+            rows.append({"rung": rung, "scene": z["scene"], "id": int(r["id"]), "name": r.get("name"), "dish": r.get("kind"), "gt": float(r["gt_ml"]), "vfinal": float(r["v_final_ml"]),
+                         "frac": -float(r.get("hidden_model") or 0.0), "surv": r.get("survivors_ml"), "hidden": float(r.get("hidden") or 0.0), "far": float(r.get("far") or 0.0),
+                         "conv": r.get("convexity"), "path": r.get("path") or "carve", "half": "even" if int(z["scene"][1:]) % 2 == 0 else "odd"})
+    return rows
+
+
+def cavity_table(csv_path: Path) -> dict:
+    tab = {}
+    for r in csv.DictReader(open(csv_path)):
+        if r["masks"] == "gt" and r["path"] == "carve":
+            tab[(r["rung"], r["scene"], int(r["item_id"]))] = float(r["c_cavity_dish"]) + float(r["c_cavity_open"])
+    return tab
+
+
+def load_fits(fit_dir: Path) -> dict:
+    out = {}
+    for f in sorted(fit_dir.glob("s*.json")):
+        out[f.stem] = json.loads(f.read_text())
+    return out
+
+
+def item_view(fits: dict, scene: str, iid: int, cond: str, rung: str, viewset: str):
+    """Per-view records of an item, one condition, one rung: list of dicts with x_ml, resid_mm, table_ml (B only), surv_ml."""
+    recs = ((fits.get(scene) or {}).get(str(iid)) or {}).get(cond) or {}
+    out = []
+    for frame, r in recs.items():
+        if viewset == "cap3" and frame == "canon":
+            continue
+        if viewset == "canon" and frame != "canon":
+            continue
+        q = r.get(rung)
+        if q is not None and (q.get("x_ml") is not None):
+            out.append(q)
+    return out
+
+
+def agg_x(views: list[dict]) -> dict | None:
+    if not views:
+        return None
+    x = np.array([v["x_ml"] for v in views])
+    surv = float(np.median([v["surv_ml"] for v in views]))
+    med = float(np.median(x))
+    return {"x": med, "xv": float(np.median([v["x_vox_ml"] for v in views])), "resid": float(np.median([v["resid_mm"] for v in views])), "n": len(x), "surv": surv,
+            "spread": float((x.max() - x.min()) / max(med, 0.02 * surv))}
+
+
+def fallback(a: dict | None, r_max: float, s_max: float) -> bool:
+    return a is None or a["n"] < 2 or a["resid"] > r_max or a["spread"] > s_max
+
+
+def vprime(r: dict, x: float, surv: float) -> float:
+    return r["vfinal"] + r["frac"] - float(np.clip(x, 0.0, 0.5 * surv))
+
+
+def ape(v, g):
+    return 100.0 * abs(v - g) / g
+
+
+def sgn(v, g):
+    return 100.0 * (v - g) / g
+
+
+# ------------------------------------------------------------------------------------------------ analysis
+def build(rows: list[dict], fits: dict, cav: dict, viewset: str, conds=CONDS) -> list[dict]:
+    """One record per (rung, scene, item) carve-path item with the aggregated X of every condition."""
+    out = []
+    for r in rows:
+        if r["path"] != "carve" or r["surv"] is None:
+            continue
+        rec = dict(r)
+        rec["cav"] = cav.get((r["rung"], r["scene"], r["id"]))
+        rec["U1"] = r["hidden"] + r["far"]
+        rec["U2"] = None if rec["cav"] is None else r["hidden"] + rec["cav"]
+        for c in conds:
+            rec[c] = agg_x(item_view(fits, r["scene"], r["id"], c, r["rung"], viewset))
+        out.append(rec)
+    return out
+
+
+def arm_x(rec: dict, arm: str, s: float, fb: tuple | None) -> tuple[float, float] | None:
+    """(X, survivors) of an arm for a record, or None when the arm has no value for the item."""
+    surv = float(rec["surv"])
+    if arm == "stock":
+        return rec["frac"], surv
+    if arm == "off":
+        return 0.0, surv
+    if arm == "scale":
+        return s * rec["frac"], surv
+    a = rec.get(arm)
+    if a is None:
+        return None
+    if fb is not None and fallback(a, *fb):
+        return rec["frac"], surv
+    return a["x"], a["surv"] if a["surv"] else surv
+
+
+def summarise(recs: list[dict], arm: str, s: float, fb, boot: int) -> dict | None:
+    xs = [(r, arm_x(r, arm, s, fb)) for r in recs]
+    xs = [(r, x) for r, x in xs if x is not None]
+    if len(xs) < 3:
+        return None
+    sc = [r["scene"] for r, _ in xs]
+    gt = np.array([r["gt"] for r, _ in xs])
+    v = np.array([vprime(r, x[0], x[1]) for r, x in xs])
+    v0 = np.array([r["vfinal"] for r, _ in xs])
+    a, a0 = 100 * np.abs(v - gt) / gt, 100 * np.abs(v0 - gt) / gt
+    out = {"n": len(xs), "n_scenes": len(set(sc)), "ape": boot_stat(a, sc, np.median, boot), "ape_mean": boot_stat(a, sc, np.mean, boot), "signed": boot_stat(100 * (v - gt) / gt, sc, np.median, boot),
+           "d_ape_vs_stock": boot_stat(a - a0, sc, np.median, boot), "d_ape_mean_vs_stock": boot_stat(a - a0, sc, np.mean, boot)}
+    u2 = [(r, x) for r, x in xs if r["U2"] is not None]
+    if len(u2) >= 3:
+        scu = [r["scene"] for r, _ in u2]
+        g = np.array([r["gt"] for r, _ in u2])
+        e = np.array([x[0] - r["U2"] for r, x in u2])
+        e0 = np.array([r["frac"] - r["U2"] for r, _ in u2])
+        out["U2_abs_err_pct"] = boot_stat(100 * np.abs(e) / g, scu, np.mean, boot)
+        out["U2_signed_pct"] = boot_stat(100 * e / g, scu, np.mean, boot)
+        out["U2_d_abs_vs_stock"] = boot_stat(100 * (np.abs(e) - np.abs(e0)) / g, scu, np.mean, boot)
+        out["U2_n"] = len(u2)
+    return out
+
+
+def fit_scale(recs: list[dict]) -> float:
+    grid = np.arange(0.0, 3.01, 0.05)
+    best = min(grid, key=lambda s: np.mean([ape(vprime(r, s * r["frac"], r["surv"]), r["gt"]) for r in recs]))
+    return float(best)
+
+
+def fit_fallback(recs: list[dict], arm: str) -> tuple:
+    best, bv = (np.inf, np.inf), np.inf
+    for rm in FB_R:
+        for sm in FB_S:
+            xs = [arm_x(r, arm, 0.0, (rm, sm)) for r in recs]
+            if any(x is None for x in xs):
+                xs = [x if x is not None else (r["frac"], float(r["surv"])) for r, x in zip(recs, xs)]
+            m = np.mean([ape(vprime(r, x[0], x[1]), r["gt"]) for r, x in zip(recs, xs)])
+            if m < bv - 1e-9:
+                bv, best = m, (rm, sm)
+    return best
+
+
+def main(argv=None) -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--stock", type=Path, required=True)
+    ap.add_argument("--fit", type=Path, required=True)
+    ap.add_argument("--far-csv", type=Path, required=True)
+    ap.add_argument("--out", type=Path, required=True)
+    ap.add_argument("--scenes", default="")
+    ap.add_argument("--viewset", default="cap3", choices=["cap3", "cap4", "canon"])
+    ap.add_argument("--boot", type=int, default=2000)
+    ap.add_argument("--freeze", type=Path, default=None, help="read the frozen (s, fallback thresholds) from this file instead of fitting on the even half")
+    ap.add_argument("--write-freeze", type=Path, default=None)
+    a = ap.parse_args(argv)
+    scenes = set(a.scenes.split(",")) if a.scenes else None
+    cav = cavity_table(a.far_csv)
+    fits = load_fits(a.fit)
+    conds = [c for c in CONDS if any(c in (v.get(i) or {}) for v in fits.values() for i in v)] or list(CONDS)
+    res: dict = {"viewset": a.viewset, "conds": conds}
+    allrecs = {}
+    for rung in ("B", "NP"):
+        allrecs[rung] = build(load_rows(a.stock, rung, scenes), fits, cav, a.viewset, conds)
+    # ---- freeze (even half, pooled B + NP)
+    even = [r for rung in allrecs for r in allrecs[rung] if r["half"] == "even"]
+    odd = [r for rung in allrecs for r in allrecs[rung] if r["half"] == "odd"]
+    if a.freeze:
+        fz = json.loads(a.freeze.read_text())
+    else:
+        fz = {"scale_s": fit_scale(even), "fallback": {}}
+        for c in conds:
+            ev = [r for r in even if r.get(c) is not None]
+            fz["fallback"][c] = list(fit_fallback(ev, c)) if len(ev) >= 5 else [float("inf"), float("inf")]
+    fz = json.loads(json.dumps(fz, default=lambda x: None if x is None else float(x)))
+    res["frozen"] = fz
+    if a.write_freeze:
+        a.write_freeze.write_text(json.dumps(fz, indent=1))
+    arms = ["stock", "off", "scale"] + [c for c in conds] + [c + "+fb" for c in conds]
+
+    def run(arm, recs):
+        fb = None
+        base = arm
+        if arm.endswith("+fb"):
+            base = arm[:-3]
+            fb = tuple(1e9 if (x is None or x == float("inf")) else x for x in fz["fallback"].get(base, [1e9, 1e9]))
+        return summarise(recs, base, fz["scale_s"], fb, a.boot)
+    out = {}
+    for rung in ("B", "NP"):
+        for half, sel in (("even", lambda r: r["half"] == "even"), ("odd", lambda r: r["half"] == "odd"), ("all", lambda r: True)):
+            recs = [r for r in allrecs[rung] if sel(r)]
+            out[f"{rung}/{half}"] = {"n_items": len(recs), "arms": {arm: run(arm, recs) for arm in arms}}
+    res["tables"] = out
+    # ---- common items per condition (the paired comparison between inputs)
+    common = {}
+    for rung in ("B", "NP"):
+        recs = [r for r in allrecs[rung] if all(r.get(c) is not None for c in ("R", "Idish", "Iitem"))]
+        common[rung] = {"n": len(recs), "arms": {arm: summarise(recs, arm if not arm.endswith("+fb") else arm[:-3], fz["scale_s"], None if not arm.endswith("+fb") else tuple(1e9 if (x is None or x == float("inf")) else x for x in fz["fallback"].get(arm[:-3], [1e9, 1e9])), a.boot) for arm in ["stock", "off", "scale", "R", "Rref", "Idish", "Iitem", "R+fb", "Idish+fb", "Iitem+fb"] if arm.split("+")[0] in conds or arm in ("stock", "off", "scale")}}
+    res["common_RIdishIitem"] = common
+    # ---- strata and heavy tail for the main arms at the check half
+    far_items = sorted([r for r in allrecs["B"]], key=lambda r: -r["far"])[:10]
+    top = {(r["scene"], r["id"]) for r in far_items}
+    strata = {}
+    for rung in ("B", "NP"):
+        for name, sel in (("plate", lambda r: r["dish"] == "plate"), ("bowl", lambda r: r["dish"] == "bowl"), ("heavy-tail 10", lambda r: (r["scene"], r["id"]) in top),
+                          ("rest", lambda r: (r["scene"], r["id"]) not in top), ("convex", lambda r: (r["conv"] or 0) >= np.median([x["conv"] or 0 for x in allrecs[rung]])),
+                          ("concave", lambda r: (r["conv"] or 0) < np.median([x["conv"] or 0 for x in allrecs[rung]]))):
+            recs = [r for r in allrecs[rung] if sel(r)]
+            strata[f"{rung}/{name}"] = {"n_items": len(recs), "arms": {arm: run(arm, recs) for arm in ["stock", "off", "scale", "Idish", "Idish+fb", "R", "R+fb"] if arm.split("+")[0] in conds or arm in ("stock", "off", "scale")}}
+    res["strata"] = strata
+    res["heavy_tail"] = [{"scene": r["scene"], "id": r["id"], "name": r["name"], "dish": r["dish"], "far_B": r["far"], "gt": r["gt"]} for r in far_items]
+    # ---- decision rule at the check half
+    dec = {}
+    for c in conds:
+        for fbk in ("", "+fb"):
+            arm = c + fbk
+            good = {}
+            for rung in ("B", "NP"):
+                t = out[f"{rung}/odd"]["arms"].get(arm)
+                if t is None:
+                    good[rung] = None
+                    continue
+                lo, hi = t["d_ape_vs_stock"][1], t["d_ape_vs_stock"][2]
+                good[rung] = "improves" if hi < 0 else ("worse" if lo > 0 else "null")
+            if any(v is None for v in good.values()):
+                dec[arm] = {"rungs": good, "verdict": "not scored"}
+                continue
+            if good["B"] == "improves" and good["NP"] == "improves":
+                v = "ADOPT (subject to the plate / bowl +1.0 guard, see strata)"
+            elif good["B"] == "improves":
+                v = "COMPENSATION (helps B, not NP)"
+            elif "worse" in good.values():
+                v = "HARMFUL"
+            else:
+                v = "NULL"
+            dec[arm] = {"rungs": good, "verdict": v}
+    res["decision_rule_odd_half"] = dec
+    a.out.mkdir(parents=True, exist_ok=True)
+    (a.out / "C_scores.json").write_text(json.dumps(res, indent=1, default=float))
+    L = [f"# Stage C scores (viewset {a.viewset}); frozen s = {fz['scale_s']:.2f}; fallback (r_max mm, s_max) per condition: " + ", ".join(f"{k} {v}" for k, v in fz["fallback"].items()), ""]
+    for key, t in out.items():
+        L += [f"## {key}: {t['n_items']} carve-path items", "| arm | n | APE median [CI] | APE mean | signed median [CI] | paired dAPE vs stock (median) [CI] | dAPE mean [CI] | U2 |abs err| % of V (mean) | U2 signed | U2 d|err| vs stock |", "|---|---|---|---|---|---|---|---|---|---|---|"]
+        for arm, s in t["arms"].items():
+            if s is None:
+                continue
+            L.append(f"| {arm} | {s['n']} | {fmt(s['ape'])} | {s['ape_mean'][0]:.1f} | {fmt(s['signed'])} | {fmt(s['d_ape_vs_stock'])} | {fmt(s['d_ape_mean_vs_stock'])} | "
+                     + (f"{fmt(s['U2_abs_err_pct'])} (n={s['U2_n']}) | {fmt(s['U2_signed_pct'])} | {fmt(s['U2_d_abs_vs_stock'])} |" if "U2_abs_err_pct" in s else "| | |"))
+        L.append("")
+    L += ["## decision rule on the odd (check) half, thresholds frozen on the even half", "| arm | rung B | rung NP | verdict |", "|---|---|---|---|"]
+    for arm, d in dec.items():
+        L.append(f"| {arm} | {d['rungs'].get('B')} | {d['rungs'].get('NP')} | {d['verdict']} |")
+    (a.out / "C_scores.md").write_text("\n".join(L) + "\n")
+    print("\n".join(L))
+
+
+if __name__ == "__main__":
+    main()
