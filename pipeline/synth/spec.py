@@ -13,6 +13,8 @@ Camera poses use the Blender/ARKit camera convention (+X right, +Y up, -Z forwar
 """
 from __future__ import annotations
 
+import os
+
 import argparse
 import json
 from pathlib import Path
@@ -74,23 +76,50 @@ def orbit_poses(rng: np.random.Generator, n: int, centre: np.ndarray,
         shift0 = rng.uniform(-0.05, 0.05, 2) * [1.0, 0.8]    # scan-wide framing bias, fraction of W
     poses, times = [], []
     duration = rng.uniform(20, 40)
+    # pass 1: the draws, in the original order (the default path is bit-identical to the single-pass version)
+    el_z, ring_flag, el_top, d_z, tg_z, roll_z, sh_z = [], [], [], [], [], [], []
+    for i in range(n):
+        if i < n_ring:
+            el_z.append(rng.normal(0, 3)); el_top.append(0.0); ring_flag.append(True)
+        else:
+            el_top.append(rng.uniform(72, 86) if dish_r is None else rng.uniform(76, 88)); el_z.append(0.0); ring_flag.append(False)
+        d_z.append(rng.normal(0, 0.05))
+        tg_z.append(rng.normal(0, 0.012, 3))
+        roll_z.append(rng.normal(0, 4))
+        sh_z.append(rng.uniform(-0.04, 0.04, 2) if dish_r is not None else np.zeros(2))
+    corr_s = float(os.environ.get("SYNTH_PATH_SMOOTH_S", "0") or 0)       # hand-held jitter correlation time (s); 0 = independent per frame (the legacy generator)
+    if corr_s > 0 and n > 2:
+        from scipy.ndimage import gaussian_filter1d
+        sig = max(corr_s * n / duration, 1e-3)                           # frames per correlation time
+
+        def _smooth(x):
+            x = np.asarray(x, float)
+            m = x.mean(0)
+            y = gaussian_filter1d(x - m, sig, axis=0, mode="nearest")
+            sd0, sd1 = (x - m).std(0), y.std(0)
+            return m + y * np.where(sd1 > 1e-12, sd0 / np.maximum(sd1, 1e-12), 1.0)
+        ring = np.array(ring_flag)
+        ez = np.array(el_z)
+        ez[ring] = _smooth(ez[ring]) if ring.sum() > 2 else ez[ring]
+        el_z = list(ez)
+        d_z, tg_z, roll_z, sh_z = list(_smooth(d_z)), list(_smooth(tg_z)), list(_smooth(roll_z)), list(_smooth(sh_z))
     for i in range(n):
         if i < n_ring:
             u = i / max(n_ring - 1, 1)
             az = a0 + sweep * u
-            el = el0 + np.deg2rad(rng.normal(0, 3))
+            el = el0 + np.deg2rad(el_z[i])
         else:
             u = (i - n_ring) / max(n_top - 1, 1)
             az = a0 + sweep + np.pi * u
-            el = np.deg2rad(rng.uniform(72, 86) if dish_r is None else rng.uniform(76, 88))
-        d = dist0 * (1 + rng.normal(0, 0.05)) * (0.95 if (dish_r is not None and i >= n_ring) else 1.0)
+            el = np.deg2rad(el_top[i])
+        d = dist0 * (1 + d_z[i]) * (0.95 if (dish_r is not None and i >= n_ring) else 1.0)
         if dish_r is not None:
             d = max(d, 0.235)
         eye = centre + d * np.array([np.cos(el) * np.cos(az), np.cos(el) * np.sin(az), np.sin(el)])
-        tgt = centre + rng.normal(0, 0.012, 3) * [1, 1, 0.3]
-        T = look_at(eye, tgt, roll=np.deg2rad(rng.normal(0, 4)))
+        tgt = centre + tg_z[i] * [1, 1, 0.3]
+        T = look_at(eye, tgt, roll=np.deg2rad(roll_z[i]))
         if dish_r is not None:        # slide the target in the image plane: the plate moves the other way
-            sh = shift0 + rng.uniform(-0.04, 0.04, 2) * [1.0, 0.8]
+            sh = shift0 + np.asarray(sh_z[i]) * [1.0, 0.8]
             wd = RGB_W / FX * d      # metres across the image at the plate
             T[:3, 3] += (T[:3, 0] * sh[0] + T[:3, 1] * sh[1]) * wd
         poses.append(T)
