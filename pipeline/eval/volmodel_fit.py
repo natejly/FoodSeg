@@ -269,7 +269,8 @@ def _tables(a):
 
 def main(argv=None):
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["cv", "ood", "cvgt"])
+    ap.add_argument("cmd", choices=["cv", "ood", "cvgt", "oodgt"])
+    ap.add_argument("--gtruns", default="/tmp/volmodel/gtruns/gt")
     ap.add_argument("--runs", default="/tmp/volmodel/runs")
     ap.add_argument("--pts", default="/tmp/volmodel/pts")
     ap.add_argument("--ckpt", default="/home/nate/Thesis/results/plated_volume/frozen/stack_sam_v2.pkl")
@@ -282,6 +283,16 @@ def main(argv=None):
         gt = D.load_pool(a.runs, "gt")
         r = run_cv(gt, a.out, a.ckpt, f"pool_gt_{a.key}", a.key, lc=a.lc)
         print(json.dumps(r["table"], default=float)[:2000])
+        return
+    if a.cmd == "oodgt":                                              # GT-mask arm: models fitted on the pool's GT-mask runs, scored on the held-out sets' GT-mask runs
+        gt = D.load_pool(a.runs, "gt")
+        for nm in ("pilot", "segbench", "v8"):
+            d = Path(a.gtruns) / nm
+            if not d.exists():
+                continue
+            t = D.load_flat_dir(d, nm)
+            r = run_ood(gt, t, a.out, a.ckpt, f"gt_{nm}")
+            print(nm, r["n_items"], r["n_scenes"], json.dumps(r["table"], default=float)[:1500])
         return
     pool, ood = _tables(a)
     if a.cmd == "cv":
