@@ -1,0 +1,63 @@
+# corraudit cluster checks (read-only ssh to bouchet, 2026-12-03); raw evidence for docs/CORRECTION_REFIT_AUDIT.md Q3 and Q7
+
+## deployed corrfit code snapshots: dir mtime (EST) and md5 of pipeline/eval/corrfit_fit.py
+cccf2239 2026-12-03 01:26:57 EST md5 2a79d0fc19e9e2a9622c2235ba1b319e (files: corrfit_collect.py corrfit_fit.py corrfit_run.py; no corrfit_cond.py / corrfit_extra.py)
+5a635ac3 2026-12-03 01:31:01 EST md5 6eb4690a6521361193eb7ddceb5018ce
+4111c657 2026-12-03 11:22:09 EST md5 acdc9beb8fba5d0795fca1e91ccd2d3e
+8d37ad2a 2026-12-03 11:29:13 EST md5 acdc9beb8fba5d0795fca1e91ccd2d3e
+worktree committed corrfit_fit.py md5: acdc9beb8fba5d0795fca1e91ccd2d3e (bde61a37 identical: acdc9beb8fba5d0795fca1e91ccd2d3e)
+
+## STATUS.md ($P/corrfit/STATUS.md) timeline excerpts
+header: corrfit stage 1 (resumable notes) -- started 2026-12-03 01:29 EST
+2026-12-03T01:32:32-05:00 corrfit_run job 35543261_0 rc=0 wall 138s opts=[--poses gt --depth clean] code=cccf2239 (first nightgen rows)
+2026-12-03T02:02:29-05:00 last task of the first main array (173 scenes) code=cccf2239
+2026-12-03T11:07:59-05:00 last task of the 550-scene main array (16 tasks, walls 1685-1741 s) code=5a635ac3
+2026-12-03T11:22:11-05:00 corrfit stage1 for SAM3D-feature arm submitted; main fit done (results/corrfit/fit)
+
+## diff: pre-data snapshot cccf2239 corrfit_fit.py vs committed corrfit_fit.py
+125c125,126
+<     """Finite-sample split-conformal quantile ceil((n+1)(1-alpha))/n of the non-conformity scores (same as rm_model.cqr_q)."""
+---
+>     """Finite-sample split-conformal quantile: the k-th smallest score, k = ceil((n+1)(1-alpha)) (rm_model.cqr_q uses the level k/n with method=higher, one order statistic more
+>     conservative; the difference vanishes for large n).  inf when n is too small for the level."""
+131c132,133
+<     return float(np.quantile(s, min(1.0, math.ceil((n + 1) * (1 - alpha)) / n), method="higher"))
+---
+>     k = math.ceil((n + 1) * (1 - alpha))
+>     return float("inf") if k > n else float(np.sort(s)[k - 1])
+300c302
+<             Xi = np.column_stack([Xi, K[:, 1:]]) if Xi.shape[1] or K.shape[1] > 1 else Xi   # baseline level absorbed by the intercept
+---
+>             Xi = np.column_stack([Xi, K[:, 1:]])      # baseline level absorbed by the intercept
+816c818
+<     names = [m for m in (out_models or MODEL_NAMES)]
+---
+>     names = list(dict.fromkeys(["none"] + list(out_models or MODEL_NAMES)))
+874a877,878
+>                     if n == "frozen_old" and meth == "cqr":
+>                         continue                       # its stored CQR does not use VAL
+876,877c880
+<                         lo, hi = mv.interval(te, "conformal" if meth == "conformal" else "cqr") if n != "frozen_old" or meth == "conformal" else mv.interval(te, "cqr")
+<                         r[f"{meth}_valcal"] = interval_report(te, lo, hi, bte)
+---
+>                         r[f"{meth}_valcal"] = interval_report(te, *mv.interval(te, meth), bte)
+897,898c900
+<             res["two_param_vs_full"] = {"val": paired_delta(va, two.predict(va), full.predict(va), bv),
+<                                          "val_oof_note": "delta = two_param - full; negative = two_param better"}
+---
+>             res["two_param_vs_full"] = {"val": paired_delta(va, two.predict(va), full.predict(va), bv)}   # two_param - full; negative = two_param better
+998c1000
+<     recipes = sorted(df["recipe"].unique()) if a.recipe == "all" else [a.recipe]
+---
+>     recipes = sorted(df["recipe"].unique()) + ["pooled"] if a.recipe == "all" else [a.recipe]
+1000c1002,1005
+<         d = df[df["recipe"] == rc].reset_index(drop=True)
+---
+>         d = (df if rc == "pooled" else df[df["recipe"] == rc]).reset_index(drop=True)
+>         if not len(split_df(d, "train")) or not len(split_df(d, "val")):
+>             print(f"== recipe {rc}: {len(d)} rows, empty train or val split: skipped")
+>             continue
+
+## nightgen SAM 3 dumps: $S/heat/ng/dump/ngen has 550 .npz (heat STATUS: 'heat ng dump job 35586620: 550 npz total' 2026-12-03T11:43:53-05:00)
+ng_s910000.npz index keys ['adapter', 'adapter_sha256', 'arm', 'frames', 'generic_prompt', 'git_commit', 'image_side', 'lora_modules', 'mask_source', 'min_thresh', 'numerics', 'prompts', 'sam3_version', 'weights_sha256'] | arm stock | generic single food item | weights 9999e2341ceef5e1 | prompts ['food', 'broccoli', 'egg', 'melons', 'muffin', 'strawberry', 'tofu', 'plate', 'bowl', 'cup', 'fork', 'knife', 'spoon', 'napkin', 'phone', 'sauce', 'food item']
+ss_s002000.npz index keys ['adapter', 'adapter_sha256', 'arm', 'frames', 'generic_prompt', 'git_commit', 'image_side', 'lora_modules', 'mask_source', 'min_thresh', 'numerics', 'prompts', 'sam3_version', 'weights_sha256'] | arm stock | generic single food item | weights 9999e2341ceef5e1 | prompts ['food', 'cucumber-piece', 'spaghetti', 'toast-with-strawberry-jam', 'plate', 'bowl', 'cup', 'fork', 'knife', 'spoon', 'napkin', 'phone', 'sauce', 'food item']

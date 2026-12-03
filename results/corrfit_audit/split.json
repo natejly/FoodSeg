@@ -1,0 +1,795 @@
+{
+ "overlap": {
+  "category": {
+   "train&val": [],
+   "train&test": [],
+   "val&test": []
+  },
+  "family": {
+   "train&val": [],
+   "train&test": [],
+   "val&test": []
+  },
+  "mesh": {
+   "train&val": [],
+   "train&test": [],
+   "val&test": []
+  },
+  "name": {
+   "train&val": [],
+   "train&test": [],
+   "val&test": []
+  },
+  "scene": {
+   "train&val": [],
+   "train&test": [],
+   "val&test": []
+  }
+ },
+ "split_eq_mesh_split": 1585,
+ "prefix_by_split": {
+  "test": {
+   "s91": 0,
+   "s92": 0,
+   "s93": 223,
+   "s95": 0,
+   "s96": 0,
+   "s97": 116
+  },
+  "train": {
+   "s91": 537,
+   "s92": 0,
+   "s93": 0,
+   "s95": 326,
+   "s96": 0,
+   "s97": 0
+  },
+  "val": {
+   "s91": 0,
+   "s92": 249,
+   "s93": 0,
+   "s95": 0,
+   "s96": 134,
+   "s97": 0
+  }
+ },
+ "counts": {
+  "test": {
+   "items": 339,
+   "scenes": 125,
+   "categories": 9,
+   "families": 6,
+   "meshes": 11,
+   "names": 9
+  },
+  "train": {
+   "items": 863,
+   "scenes": 298,
+   "categories": 21,
+   "families": 21,
+   "meshes": 22,
+   "names": 21
+  },
+  "val": {
+   "items": 383,
+   "scenes": 127,
+   "categories": 6,
+   "families": 5,
+   "meshes": 6,
+   "names": 6
+  }
+ },
+ "heldout_composition": [
+  {
+   "family": "Avocado",
+   "category": "Avocado",
+   "mesh": "metafood3d_Avocado_avocado_3",
+   "n": 15
+  },
+  {
+   "family": "Chicken_Nugget",
+   "category": "Chicken_Nugget",
+   "mesh": "metafood3d_Chicken_Nugget_nugget_1",
+   "n": 56
+  },
+  {
+   "family": "Chicken_Nugget",
+   "category": "Chicken_Nugget",
+   "mesh": "metafood3d_Chicken_Nugget_nugget_2",
+   "n": 49
+  },
+  {
+   "family": "Chicken_Nugget",
+   "category": "Chicken_breast",
+   "mesh": "metafood3d_Chicken_breast_breast_1",
+   "n": 4
+  },
+  {
+   "family": "Chicken_Nugget",
+   "category": "Chicken_tender",
+   "mesh": "metafood3d_Chicken_tender_tender_2",
+   "n": 25
+  },
+  {
+   "family": "Chicken_Nugget",
+   "category": "Chicken_wings",
+   "mesh": "metafood3d_Chicken_wings_wings_1",
+   "n": 16
+  },
+  {
+   "family": "Gyoza",
+   "category": "Gyoza",
+   "mesh": "metafood3d_Gyoza_new_gyoza_3",
+   "n": 53
+  },
+  {
+   "family": "Gyoza",
+   "category": "Gyoza",
+   "mesh": "metafood3d_Gyoza_new_gyoza_4",
+   "n": 81
+  },
+  {
+   "family": "Peach",
+   "category": "Peach",
+   "mesh": "metafood3d_Peach_new_peach_3",
+   "n": 17
+  },
+  {
+   "family": "Pork_Chop",
+   "category": "Pork_Chop",
+   "mesh": "metafood3d_Pork_Chop_pork_chop_2",
+   "n": 1
+  },
+  {
+   "family": "Quickbread",
+   "category": "Quickbread",
+   "mesh": "metafood3d_Quickbread_quickbread_2",
+   "n": 22
+  }
+ ],
+ "heldout_family_share": {
+  "Avocado": 0.04424778761061947,
+  "Chicken_Nugget": 0.4424778761061947,
+  "Gyoza": 0.3952802359882006,
+  "Peach": 0.05014749262536873,
+  "Pork_Chop": 0.0029498525073746312,
+  "Quickbread": 0.06489675516224189
+ },
+ "n_eff_families": 2.7721867084790732,
+ "true_vol_by_mesh": [
+  {
+   "split": "test",
+   "mesh": "metafood3d_Avocado_avocado_3",
+   "size": 15,
+   "mean": 84.93045312997135,
+   "std": 7.839401580678892,
+   "min": 72.20948868378619,
+   "max": 94.56842444863364,
+   "cv": 0.0923037766992959
+  },
+  {
+   "split": "test",
+   "mesh": "metafood3d_Chicken_Nugget_nugget_1",
+   "size": 56,
+   "mean": 22.837093368072214,
+   "std": 1.9612632245917747,
+   "min": 19.31375397043094,
+   "max": 26.03344320436709,
+   "cv": 0.08588059754284458
+  },
+  {
+   "split": "test",
+   "mesh": "metafood3d_Chicken_Nugget_nugget_2",
+   "size": 49,
+   "mean": 22.77389861525462,
+   "std": 2.0365618453204233,
+   "min": 19.373587408291232,
+   "max": 26.01537800457864,
+   "cv": 0.08942526177561337
+  },
+  {
+   "split": "test",
+   "mesh": "metafood3d_Chicken_breast_breast_1",
+   "size": 4,
+   "mean": 107.19703197877652,
+   "std": 6.681592992935754,
+   "min": 100.83318876779784,
+   "max": 114.86021476191686,
+   "cv": 0.06233001856113529
+  },
+  {
+   "split": "test",
+   "mesh": "metafood3d_Chicken_tender_tender_2",
+   "size": 25,
+   "mean": 46.06170499752656,
+   "std": 4.266192924462657,
+   "min": 39.38579628088812,
+   "max": 53.0160751095858,
+   "cv": 0.09261908400246462
+  },
+  {
+   "split": "test",
+   "mesh": "metafood3d_Chicken_wings_wings_1",
+   "size": 16,
+   "mean": 82.02032332152916,
+   "std": 6.621769092782232,
+   "min": 71.70345707049006,
+   "max": 91.43556190754808,
+   "cv": 0.08073327225039251
+  },
+  {
+   "split": "test",
+   "mesh": "metafood3d_Gyoza_new_gyoza_3",
+   "size": 53,
+   "mean": 31.110074069826005,
+   "std": 2.7775966357468818,
+   "min": 26.807038242806637,
+   "max": 36.00763613194805,
+   "cv": 0.0892828679710828
+  },
+  {
+   "split": "test",
+   "mesh": "metafood3d_Gyoza_new_gyoza_4",
+   "size": 81,
+   "mean": 20.707072945959073,
+   "std": 1.7455150464814575,
+   "min": 17.54482223346474,
+   "max": 23.416347267809048,
+   "cv": 0.08429559556953653
+  },
+  {
+   "split": "test",
+   "mesh": "metafood3d_Peach_new_peach_3",
+   "size": 17,
+   "mean": 187.63815483330654,
+   "std": 15.102498177209164,
+   "min": 168.294693538877,
+   "max": 219.81132428887287,
+   "cv": 0.08048735178954343
+  },
+  {
+   "split": "test",
+   "mesh": "metafood3d_Pork_Chop_pork_chop_2",
+   "size": 1,
+   "mean": 160.48452566313833,
+   "std": null,
+   "min": 160.48452566313833,
+   "max": 160.48452566313833,
+   "cv": null
+  },
+  {
+   "split": "test",
+   "mesh": "metafood3d_Quickbread_quickbread_2",
+   "size": 22,
+   "mean": 106.91273147885049,
+   "std": 8.95301973433119,
+   "min": 91.69799580494252,
+   "max": 120.38099775281609,
+   "cv": 0.08374138056796612
+  },
+  {
+   "split": "train",
+   "mesh": "metafood3d_Apple_apple_2",
+   "size": 9,
+   "mean": 225.21022593922712,
+   "std": 15.323488348281245,
+   "min": 202.14908757077865,
+   "max": 252.60670992673656,
+   "cv": 0.06804081956925119
+  },
+  {
+   "split": "train",
+   "mesh": "metafood3d_Baked_Potato_potato_1",
+   "size": 4,
+   "mean": 235.17533808276175,
+   "std": 21.368177812094874,
+   "min": 218.94873215160976,
+   "max": 266.428633240396,
+   "cv": 0.09086062333872394
+  },
+  {
+   "split": "train",
+   "mesh": "metafood3d_Broccoli_broccoli_3",
+   "size": 133,
+   "mean": 32.388009624427056,
+   "std": 2.660847423474097,
+   "min": 28.166538757366077,
+   "max": 37.67014148220175,
+   "cv": 0.08215532397110578
+  },
+  {
+   "split": "train",
+   "mesh": "metafood3d_Cake_cake_4",
+   "size": 27,
+   "mean": 150.98300875506473,
+   "std": 11.752078699510363,
+   "min": 128.6854324864793,
+   "max": 170.7172889960225,
+   "cv": 0.07783709436189216
+  },
+  {
+   "split": "train",
+   "mesh": "metafood3d_Cauliflower_new_cauliflower_3",
+   "size": 43,
+   "mean": 77.62786869621878,
+   "std": 6.234943262889349,
+   "min": 67.91859905066252,
+   "max": 89.68416718208694,
+   "cv": 0.080318362047122
+  },
+  {
+   "split": "train",
+   "mesh": "metafood3d_Cinnamon_Roll_cinnamon_bun_3",
+   "size": 4,
+   "mean": 183.56233448415898,
+   "std": 3.4117531642255723,
+   "min": 178.80678476035885,
+   "max": 186.8873596189952,
+   "cv": 0.018586346560764615
+  },
+  {
+   "split": "train",
+   "mesh": "metafood3d_Cookies_cookies_3",
+   "size": 29,
+   "mean": 62.33263772677476,
+   "std": 5.667735298857897,
+   "min": 52.28396744214131,
+   "max": 69.41905190802811,
+   "cv": 0.09092724944035765
+  },
+  {
+   "split": "train",
+   "mesh": "metafood3d_Cookies_cookies_5",
+   "size": 12,
+   "mean": 56.70303672522735,
+   "std": 4.327956223590728,
+   "min": 51.13712860151779,
+   "max": 65.0058381445729,
+   "cv": 0.07632670970627588
+  },
+  {
+   "split": "train",
+   "mesh": "metafood3d_Croissant_croissant_3",
+   "size": 3,
+   "mean": 179.94389758121417,
+   "std": 13.77281355900725,
+   "min": 166.67110882489655,
+   "max": 194.167465497905,
+   "cv": 0.07653948671858216
+  },
+  {
+   "split": "train",
+   "mesh": "metafood3d_Doughnut_doughnut1",
+   "size": 2,
+   "mean": 189.1347719134804,
+   "std": 34.858845204813996,
+   "min": 164.48584608482423,
+   "max": 213.78369774213652,
+   "cv": 0.18430690904769303
+  },
+  {
+   "split": "train",
+   "mesh": "metafood3d_Egg_new_egg_1",
+   "size": 112,
+   "mean": 53.067036362952294,
+   "std": 4.806594630035951,
+   "min": 45.69849741850132,
+   "max": 61.56852773731152,
+   "cv": 0.09057590096347608
+  },
+  {
+   "split": "train",
+   "mesh": "metafood3d_Lobster_new_lobster_2",
+   "size": 1,
+   "mean": 169.6149960102551,
+   "std": null,
+   "min": 169.6149960102551,
+   "max": 169.6149960102551,
+   "cv": null
+  },
+  {
+   "split": "train",
+   "mesh": "metafood3d_Meatloaf_meatloaf_2",
+   "size": 10,
+   "mean": 86.3846097194909,
+   "std": 4.84336138048134,
+   "min": 78.45511170665482,
+   "max": 93.66472334353472,
+   "cv": 0.05606741057473963
+  },
+  {
+   "split": "train",
+   "mesh": "metafood3d_Melons_melon_10",
+   "size": 97,
+   "mean": 40.86923085726814,
+   "std": 3.509418726867796,
+   "min": 35.36636732058615,
+   "max": 47.33846044137793,
+   "cv": 0.08586945859402403
+  },
+  {
+   "split": "train",
+   "mesh": "metafood3d_Muffin_last_muffin_2",
+   "size": 119,
+   "mean": 47.24712180055969,
+   "std": 3.793407508587851,
+   "min": 40.0177367763512,
+   "max": 53.85328245832007,
+   "cv": 0.08028864752017369
+  },
+  {
+   "split": "train",
+   "mesh": "metafood3d_Pie_new_pie_1",
+   "size": 1,
+   "mean": 133.56495719259317,
+   "std": null,
+   "min": 133.56495719259317,
+   "max": 133.56495719259317,
+   "cv": null
+  },
+  {
+   "split": "train",
+   "mesh": "metafood3d_Pizza_new_pizza_1",
+   "size": 1,
+   "mean": 101.2908540567221,
+   "std": null,
+   "min": 101.2908540567221,
+   "max": 101.2908540567221,
+   "cv": null
+  },
+  {
+   "split": "train",
+   "mesh": "metafood3d_Salmon_Grill_new_salmon_1",
+   "size": 14,
+   "mean": 152.5298124345367,
+   "std": 13.10293529770746,
+   "min": 129.2835363734565,
+   "max": 170.5852927140889,
+   "cv": 0.0859040936887733
+  },
+  {
+   "split": "train",
+   "mesh": "metafood3d_Sausages_new_sausage_1",
+   "size": 13,
+   "mean": 90.2349797737433,
+   "std": 6.8203704338366755,
+   "min": 80.22926280843396,
+   "max": 101.41816026973954,
+   "cv": 0.07558455103484465
+  },
+  {
+   "split": "train",
+   "mesh": "metafood3d_Strawberry_strawberry_2",
+   "size": 98,
+   "mean": 39.055460866181576,
+   "std": 3.813013511175819,
+   "min": 33.05701129816062,
+   "max": 44.60113603631287,
+   "cv": 0.09763073912354052
+  },
+  {
+   "split": "train",
+   "mesh": "metafood3d_Tofu_new_tofu_3",
+   "size": 119,
+   "mean": 20.64667735755276,
+   "std": 1.8203636543507808,
+   "min": 17.575999907504002,
+   "max": 23.70503448055778,
+   "cv": 0.08816738997884682
+  },
+  {
+   "split": "train",
+   "mesh": "metafood3d_Waffle_new_waffle_4",
+   "size": 12,
+   "mean": 55.01570907548409,
+   "std": 5.026715830188445,
+   "min": 47.9562921488794,
+   "max": 62.792724996043646,
+   "cv": 0.09136873657833909
+  },
+  {
+   "split": "val",
+   "mesh": "metafood3d_Crab cake_new_crab_cake_3",
+   "size": 73,
+   "mean": 29.178508555479198,
+   "std": 2.4718579511271304,
+   "min": 24.67669061340849,
+   "max": 33.05743743905589,
+   "cv": 0.0847150205236573
+  },
+  {
+   "split": "val",
+   "mesh": "metafood3d_Falafel_new_falafel_3",
+   "size": 101,
+   "mean": 31.060391950947782,
+   "std": 2.6691177602615586,
+   "min": 26.468705558318074,
+   "max": 35.5818994142165,
+   "cv": 0.08593316415571223
+  },
+  {
+   "split": "val",
+   "mesh": "metafood3d_Kiwi_new_kiwi_1",
+   "size": 39,
+   "mean": 124.3178223375789,
+   "std": 11.646223115913696,
+   "min": 107.6277764148966,
+   "max": 144.40191622203798,
+   "cv": 0.0936810418403964
+  },
+  {
+   "split": "val",
+   "mesh": "metafood3d_Tomato_new_tomato_1",
+   "size": 56,
+   "mean": 88.11635388832158,
+   "std": 8.14004055063809,
+   "min": 76.03158976727003,
+   "max": 101.13612512087197,
+   "cv": 0.09237831788812727
+  },
+  {
+   "split": "val",
+   "mesh": "metafood3d_Tomato_slice_new_tomato_slice_1",
+   "size": 111,
+   "mean": 36.316365482247335,
+   "std": 3.176775430532519,
+   "min": 30.91827237073467,
+   "max": 41.66459735230182,
+   "cv": 0.08747503744793608
+  },
+  {
+   "split": "val",
+   "mesh": "metafood3d_Yeast_bread_yeast_bread_2",
+   "size": 3,
+   "mean": 88.20820061957652,
+   "std": 6.9163956593502265,
+   "min": 82.2881552768106,
+   "max": 95.81056389364852,
+   "cv": 0.07840989398683226
+  }
+ ],
+ "true_vol_cv_meshes_n_ge_5": {
+  "n_meshes": 29,
+  "min": 0.05606741057473963,
+  "median": 0.08588059754284458,
+  "max": 0.09763073912354052
+ },
+ "true_vol_range_ml": [
+  17.54482223346474,
+  266.428633240396
+ ],
+ "splitjson_category_overlap": {
+  "train&val": [],
+  "train&test": [],
+  "val&test": []
+ },
+ "families_straddling": {},
+ "alt_splitjson_same_meshes": true,
+ "kind_matches_splitjson": 1585,
+ "exact_duplicates": [
+  {
+   "mesh": "metafood3d_Chicken_Nugget_nugget_1",
+   "split": "test",
+   "n_faces": 149328,
+   "volume_ml": 22.52415093890564
+  },
+  {
+   "mesh": "metafood3d_Chicken_Nugget_nugget_2",
+   "split": "test",
+   "n_faces": 149328,
+   "volume_ml": 22.52415166383832
+  }
+ ],
+ "duplicate_paths": [],
+ "nearest_trainval_of_heldout": [
+  {
+   "heldout_mesh": "metafood3d_Peach_new_peach_3",
+   "nearest_trainval_mesh": "metafood3d_Apple_apple_2",
+   "dist": 0.35030664906700454,
+   "vol_ml": 193.09892755438244,
+   "nn_vol_ml": 234.01265982785696,
+   "extent_mm": [
+    78,
+    72,
+    71
+   ],
+   "nn_extent_mm": [
+    78,
+    77,
+    73
+   ]
+  },
+  {
+   "heldout_mesh": "metafood3d_Chicken_wings_wings_1",
+   "nearest_trainval_mesh": "metafood3d_Tomato_new_tomato_1",
+   "dist": 0.663663844523078,
+   "vol_ml": 81.42304068557996,
+   "nn_vol_ml": 87.95684208854128,
+   "extent_mm": [
+    74,
+    73,
+    61
+   ],
+   "nn_extent_mm": [
+    63,
+    54,
+    54
+   ]
+  },
+  {
+   "heldout_mesh": "metafood3d_Chicken_breast_breast_1",
+   "nearest_trainval_mesh": "metafood3d_Pie_new_pie_1",
+   "dist": 0.7371175283806928,
+   "vol_ml": 116.27294943883126,
+   "nn_vol_ml": 130.42301048383558,
+   "extent_mm": [
+    120,
+    100,
+    32
+   ],
+   "nn_extent_mm": [
+    104,
+    104,
+    30
+   ]
+  },
+  {
+   "heldout_mesh": "metafood3d_Avocado_avocado_3",
+   "nearest_trainval_mesh": "metafood3d_Cauliflower_new_cauliflower_3",
+   "dist": 0.8166971589505565,
+   "vol_ml": 83.41915909839835,
+   "nn_vol_ml": 79.1890402633078,
+   "extent_mm": [
+    87,
+    70,
+    37
+   ],
+   "nn_extent_mm": [
+    79,
+    59,
+    50
+   ]
+  },
+  {
+   "heldout_mesh": "metafood3d_Chicken_Nugget_nugget_2",
+   "nearest_trainval_mesh": "metafood3d_Tofu_new_tofu_3",
+   "dist": 0.9999728547450834,
+   "vol_ml": 22.52415166383832,
+   "nn_vol_ml": 20.482643691727016,
+   "extent_mm": [
+    58,
+    37,
+    21
+   ],
+   "nn_extent_mm": [
+    71,
+    42,
+    17
+   ]
+  },
+  {
+   "heldout_mesh": "metafood3d_Chicken_Nugget_nugget_1",
+   "nearest_trainval_mesh": "metafood3d_Tofu_new_tofu_3",
+   "dist": 1.0354273656767143,
+   "vol_ml": 22.52415093890564,
+   "nn_vol_ml": 20.482643691727016,
+   "extent_mm": [
+    58,
+    37,
+    21
+   ],
+   "nn_extent_mm": [
+    71,
+    42,
+    17
+   ]
+  },
+  {
+   "heldout_mesh": "metafood3d_Quickbread_quickbread_2",
+   "nearest_trainval_mesh": "metafood3d_Cake_cake_4",
+   "dist": 1.1033756178137362,
+   "vol_ml": 106.247070612073,
+   "nn_vol_ml": 148.3539628598529,
+   "extent_mm": [
+    88,
+    46,
+    34
+   ],
+   "nn_extent_mm": [
+    116,
+    61,
+    61
+   ]
+  },
+  {
+   "heldout_mesh": "metafood3d_Pork_Chop_pork_chop_2",
+   "nearest_trainval_mesh": "metafood3d_Croissant_croissant_3",
+   "dist": 1.1040427917277493,
+   "vol_ml": 187.0483641407397,
+   "nn_vol_ml": 176.56819958321483,
+   "extent_mm": [
+    133,
+    94,
+    28
+   ],
+   "nn_extent_mm": [
+    136,
+    76,
+    45
+   ]
+  },
+  {
+   "heldout_mesh": "metafood3d_Gyoza_new_gyoza_4",
+   "nearest_trainval_mesh": "metafood3d_Tofu_new_tofu_3",
+   "dist": 1.4433548534475205,
+   "vol_ml": 20.44845494913966,
+   "nn_vol_ml": 20.482643691727016,
+   "extent_mm": [
+    75,
+    36,
+    35
+   ],
+   "nn_extent_mm": [
+    71,
+    42,
+    17
+   ]
+  },
+  {
+   "heldout_mesh": "metafood3d_Chicken_tender_tender_2",
+   "nearest_trainval_mesh": "metafood3d_Sausages_new_sausage_1",
+   "dist": 1.4888558710600235,
+   "vol_ml": 45.847757766057164,
+   "nn_vol_ml": 90.14831783212134,
+   "extent_mm": [
+    110,
+    41,
+    29
+   ],
+   "nn_extent_mm": [
+    148,
+    44,
+    33
+   ]
+  },
+  {
+   "heldout_mesh": "metafood3d_Gyoza_new_gyoza_3",
+   "nearest_trainval_mesh": "metafood3d_Tofu_new_tofu_3",
+   "dist": 1.496967007598331,
+   "vol_ml": 31.126454732473334,
+   "nn_vol_ml": 20.482643691727016,
+   "extent_mm": [
+    82,
+    39,
+    35
+   ],
+   "nn_extent_mm": [
+    71,
+    42,
+    17
+   ]
+  }
+ ],
+ "within_split_nn_dist_median": 1.0041603531591767,
+ "drops": {
+  "n_items_kept": 1585,
+  "n_scored_rows": 1585,
+  "n_gt_items": 1585,
+  "n_gt_scored": 1585,
+  "n_unmatched": 0,
+  "n_orphans": 0,
+  "n_dropped": 0
+ },
+ "scenes_ok": 550,
+ "manifest_sample": {
+  "rows": 192,
+  "accepted": 176,
+  "rejected": 16,
+  "accepted_in_table": 176,
+  "item_count_mismatch": [],
+  "reject_reasons": [
+   "[\"B1_item_item_depth\", \"B1_item_item_overlap\"]",
+   "[\"B1_item_item_depth\"]"
+  ]
+ }
+}
