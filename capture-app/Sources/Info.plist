@@ -28,7 +28,9 @@
 		<true/>
 	</dict>
 	<key>NSCameraUsageDescription</key>
-	<string>FoodScan records color, LiDAR depth and camera poses of your plate.</string>
+	<string>FoodScan records color, depth (LiDAR or TrueDepth) and camera poses of your plate.</string>
+	<key>NSMotionUsageDescription</key>
+	<string>FoodScan records device motion during front-camera scans to help estimate camera poses.</string>
 	<key>NSLocalNetworkUsageDescription</key>
 	<string>FoodScan uploads scans to the laptop server on your local network.</string>
 	<key>UIFileSharingEnabled</key>

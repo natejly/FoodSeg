@@ -67,6 +67,11 @@ struct ScanMeta: Encodable {
     /// "lidar" | "truedepth"; poseSource "arkit" | "none" (front camera: poses are identity). Absent in old scans.
     var depthSource: String?
     var poseSource: String?
+    /// "lidar_rear" | "truedepth_front"; additive. Mirrors depthSource/poseSource in the newer naming.
+    var sensor: String?
+    var pose_source: String?
+    /// Only set for the legacy ARKit face-tracking front path; the AVFoundation front mode uses FrontScanWriter.
+    var capture_api: String?
     let rgbFormat = "jpeg, sensor (landscape) orientation"
     let depthFormat = "float32 little-endian meters, row-major, ARKit sceneDepth"
     let smoothDepthFormat = "float32 little-endian meters, ARKit smoothedSceneDepth"
@@ -96,7 +101,10 @@ final class FrameWriter {
                         systemVersion: UIDevice.current.systemVersion,
                         startedAt: ISO8601DateFormatter().string(from: Date()),
                         depthSource: depthSource,
-                        poseSource: depthSource == "truedepth" ? "none" : "arkit")
+                        poseSource: depthSource == "truedepth" ? "none" : "arkit",
+                        sensor: depthSource == "truedepth" ? "truedepth_front" : "lidar_rear",
+                        pose_source: depthSource == "truedepth" ? "none" : "arkit",
+                        capture_api: depthSource == "truedepth" ? "arkit" : nil)
         try writeMeta()
     }
 

@@ -1,4 +1,5 @@
 import ARKit
+import AVFoundation
 import SceneKit
 import SwiftUI
 
@@ -23,6 +24,9 @@ struct ContentView: View {
 struct ScanView: View {
     @Binding var busy: Bool
     @StateObject private var recorder = ScanRecorder()
+    @StateObject private var frontRecorder = FrontScanRecorder()
+    /// "rear" (ARKit + LiDAR) | "front" (AVFoundation + TrueDepth)
+    @AppStorage("captureMode") private var mode = "rear"
     @State private var scanName = ""
     @State private var showScans = false
     @State private var showSettings = false
@@ -30,23 +34,45 @@ struct ScanView: View {
 
     @State private var recenter = 0
 
+    private var frontSelected: Bool { mode == "front" && FrontScanRecorder.isAvailable }
+    private var anyBusy: Bool { recorder.isRecording || recorder.isArming || frontRecorder.isBusy }
+
+    /// Starts the sensor for the selected mode and releases the other camera.
+    private func activate() {
+        if frontSelected {
+            recorder.pause()
+            frontRecorder.start()
+        } else {
+            if mode == "front" { mode = "rear" }   // saved choice but no TrueDepth on this device
+            frontRecorder.stopSession()
+            recorder.start()
+        }
+    }
+
     var body: some View {
-        HStack(spacing: 2) {
-            cameraPane
-            scanPane
+        Group {
+            if frontSelected {
+                frontLayout
+            } else {
+                HStack(spacing: 2) {
+                    cameraPane
+                    scanPane
+                }
+            }
         }
         .background(.black)
-        .onAppear { recorder.start() }
-        .onDisappear { recorder.pause() }
-        .onChange(of: depthSource) { recorder.start() }
-        .onChange(of: recorder.isRecording || recorder.isArming) { busy = $0 }
+        .onAppear { activate() }
+        .onDisappear { recorder.pause(); frontRecorder.stopSession() }
+        .onChange(of: mode) { activate() }
+        .onChange(of: depthSource) { if !frontSelected { recorder.start() } }
+        .onChange(of: anyBusy) { busy = $0 }
         .sheet(isPresented: $showScans) { ScanListView() }
         .sheet(isPresented: $showSettings) {
             SettingsView(depthSource: $depthSource, locked: recorder.isRecording || recorder.isArming)
                 .presentationDetents([.medium, .large])
         }
         .alert(depthSource == "truedepth" ? "TrueDepth not available" : "LiDAR depth not available",
-               isPresented: .constant(!recorder.depthSupported)) {
+               isPresented: .constant(!recorder.depthSupported && !frontSelected)) {
             Button("OK") {}
         } message: {
             Text(depthSource == "truedepth"
@@ -59,6 +85,7 @@ struct ScanView: View {
         ZStack {
             ARPreview(session: recorder.session)
             VStack {
+                modePicker
                 statusBar
                 banner
                 Spacer()
@@ -67,6 +94,128 @@ struct ScanView: View {
             .padding()
         }
         .clipped()
+    }
+
+    /// Rear LiDAR / Front TrueDepth switch. Disabled while busy; front is disabled with a reason when unsupported.
+    private var modePicker: some View {
+        let frontOK = FrontScanRecorder.isAvailable
+        return VStack(spacing: 4) {
+            HStack(spacing: 0) {
+                modeButton("Rear LiDAR", tag: "rear", enabled: true)
+                modeButton("Front TrueDepth", tag: "front", enabled: frontOK)
+            }
+            .background(.black.opacity(0.5), in: RoundedRectangle(cornerRadius: 8))
+            if !frontOK {
+                Text("Front TrueDepth unavailable: this device has no TrueDepth (Face ID) camera.")
+                    .font(.caption2).foregroundStyle(.orange)
+            }
+        }
+        .disabled(anyBusy)
+        .opacity(anyBusy ? 0.5 : 1)
+    }
+
+    private func modeButton(_ title: String, tag: String, enabled: Bool) -> some View {
+        Button { mode = tag } label: {
+            Text(title).font(.callout.bold())
+                .frame(maxWidth: .infinity).padding(8)
+                .background(mode == tag ? Color.accentColor : .clear, in: RoundedRectangle(cornerRadius: 8))
+                .foregroundStyle(enabled ? .white : .gray)
+        }
+        .disabled(!enabled)
+    }
+
+    // MARK: Front (TrueDepth, AVFoundation) layout
+
+    private var frontLayout: some View {
+        ZStack {
+            FrontCameraPreview(session: frontRecorder.session).ignoresSafeArea()
+            VStack {
+                modePicker
+                frontStatus
+                if let f = frontRecorder.failureMessage { bannerText(f, .red) }
+                Spacer()
+                frontControls
+            }
+            .padding()
+            if frontRecorder.countdown > 0 {
+                Text("\(frontRecorder.countdown)")
+                    .font(.system(size: 220, weight: .heavy, design: .rounded))
+                    .foregroundStyle(.white).shadow(radius: 8)
+            }
+            if frontRecorder.isBusy {
+                // Full-screen tap target: the screen faces away from the user while scanning.
+                ZStack(alignment: .bottom) {
+                    Color.black.opacity(0.01)
+                    Text(frontRecorder.countdown > 0 ? "TAP ANYWHERE TO CANCEL" : "TAP ANYWHERE TO STOP")
+                        .font(.title2.bold()).padding(12)
+                        .background(.black.opacity(0.6), in: RoundedRectangle(cornerRadius: 10))
+                        .foregroundStyle(.white).padding(.bottom, 24)
+                }
+                .ignoresSafeArea()
+                .contentShape(Rectangle())
+                .onTapGesture { frontRecorder.stopOrCancel() }
+            }
+        }
+        .clipped()
+    }
+
+    private var frontStatus: some View {
+        let state = frontRecorder.rangeState
+        let color: Color = state == "ok" ? .green : state == "no depth" ? .yellow : .red
+        let range = FrontScanRecorder.provisionalWorkingRange
+        return VStack(alignment: .leading, spacing: 4) {
+            HStack {
+                Circle().fill(color).frame(width: 12, height: 12)
+                Text(frontRecorder.centreDepth.map { String(format: "%.0f cm  %@", $0 * 100, state) } ?? state)
+                    .font(.caption.monospaced())
+                Text(String(format: "(range %.0f-%.0f cm, provisional)", range.lowerBound * 100, range.upperBound * 100))
+                    .font(.caption2.monospaced()).foregroundStyle(.white.opacity(0.6))
+                Spacer()
+                if frontRecorder.isRecording {
+                    Text(String(format: "● %d frames  %.0f fps  %.0f s", frontRecorder.savedFrames,
+                                frontRecorder.fps, frontRecorder.elapsed))
+                        .foregroundStyle(.red).font(.caption.monospaced())
+                    if frontRecorder.droppedFrames > 0 {
+                        Text("dropped \(frontRecorder.droppedFrames)")
+                            .font(.caption2.monospaced()).foregroundStyle(.orange)
+                    }
+                }
+            }
+            if !frontRecorder.sensorSummary.isEmpty {
+                Text(frontRecorder.sensorSummary).font(.caption2.monospaced()).foregroundStyle(.white.opacity(0.6))
+            }
+        }
+        .padding(8)
+        .background(.black.opacity(0.5), in: RoundedRectangle(cornerRadius: 8))
+        .foregroundStyle(.white)
+    }
+
+    private var frontControls: some View {
+        VStack(spacing: 12) {
+            if !frontRecorder.isBusy {
+                TextField("meal name, e.g. chicken_rice_01", text: $scanName)
+                    .textFieldStyle(.roundedBorder)
+                    .autocorrectionDisabled()
+                    .textInputAutocapitalization(.never)
+                HStack(spacing: 24) {
+                    Button { showScans = true } label: {
+                        Image(systemName: "folder").font(.title2).frame(width: 56, height: 56)
+                            .background(.black.opacity(0.5), in: Circle()).foregroundStyle(.white)
+                    }
+                    Button { frontRecorder.startRecording(name: scanName) } label: {
+                        ZStack {
+                            Circle().stroke(.white, lineWidth: 4).frame(width: 80, height: 80)
+                            Circle().fill(.red).frame(width: 64, height: 64)
+                        }
+                    }
+                    .disabled(!frontRecorder.isRunning)
+                    Button { showSettings = true } label: {
+                        Image(systemName: "gearshape").font(.title2).frame(width: 56, height: 56)
+                            .background(.black.opacity(0.5), in: Circle()).foregroundStyle(.white)
+                    }
+                }
+            }
+        }
     }
 
     /// Live point cloud of what has been saved so far in this scan.
@@ -210,6 +359,38 @@ struct ScanView: View {
     }
 }
 
+/// Live preview of the front AVCaptureSession. The preview is mirrored (front-camera default) while the
+/// saved frames are not; that is intentional (see docs/TRUEDEPTH_CAPTURE.md).
+struct FrontCameraPreview: UIViewRepresentable {
+    let session: AVCaptureSession
+
+    final class PreviewView: UIView {
+        override class var layerClass: AnyClass { AVCaptureVideoPreviewLayer.self }
+        var previewLayer: AVCaptureVideoPreviewLayer { layer as! AVCaptureVideoPreviewLayer }
+
+        override func layoutSubviews() {
+            super.layoutSubviews()
+            // The app is landscape-only; match the preview to the interface orientation.
+            guard let conn = previewLayer.connection, conn.isVideoOrientationSupported,
+                  let io = window?.windowScene?.interfaceOrientation else { return }
+            switch io {
+            case .landscapeLeft: conn.videoOrientation = .landscapeLeft
+            case .landscapeRight: conn.videoOrientation = .landscapeRight
+            default: break
+            }
+        }
+    }
+
+    func makeUIView(context: Context) -> PreviewView {
+        let v = PreviewView()
+        v.previewLayer.session = session
+        v.previewLayer.videoGravity = .resizeAspectFill
+        return v
+    }
+
+    func updateUIView(_ uiView: PreviewView, context: Context) {}
+}
+
 /// Live camera preview backed by the shared ARSession.
 struct ARPreview: UIViewRepresentable {
     let session: ARSession
@@ -231,6 +412,8 @@ struct SettingsView: View {
     @State private var health = ""
     @Binding var depthSource: String
     let locked: Bool
+    @AppStorage(FrontScanRecorder.filterKey) private var frontFilter = false
+    @AppStorage(FrontScanRecorder.maxDurationKey) private var frontDuration = FrontScanRecorder.defaultMaxDuration
 
     var body: some View {
         NavigationStack {
@@ -265,7 +448,17 @@ struct SettingsView: View {
                             Text("TrueDepth is not supported on this device.")
                         }
                         Text("TrueDepth has no world tracking: poses are recomputed from depth on the PC. Range about 15-50 cm.")
+                        Text("This picker applies to the rear (ARKit) mode. The Front TrueDepth mode on the Scan screen uses AVFoundation and has its own options below.")
                     }
+                }
+                Section {
+                    Toggle("Filter TrueDepth depth", isOn: $frontFilter).disabled(locked)
+                    Stepper("Auto-stop after \(Int(frontDuration)) s", value: $frontDuration, in: 5...300, step: 5)
+                        .disabled(locked)
+                } header: {
+                    Text("Front TrueDepth mode")
+                } footer: {
+                    Text("Filtering off (default) records raw depth with holes as 0. Filtering on records Apple's smoothed, hole-filled depth. Stored in meta.json.")
                 }
             }
             .navigationTitle("Settings")
@@ -341,6 +534,10 @@ struct ScanDetailView: View {
                     if let uploadError { Text(uploadError).font(.caption).foregroundStyle(.red) }
                     Text("\(cloud.count.formatted()) points · \(scan.frameCount) frames")
                         .font(.caption.monospaced())
+                    if ScanStore.sensor(of: scan) == "truedepth_front" {
+                        Text("Front TrueDepth scan: no poses on device (estimated offline), so there is no point cloud preview.")
+                            .font(.caption).foregroundStyle(.orange).multilineTextAlignment(.center)
+                    }
                 }
                 .padding(8)
                 .background(.black.opacity(0.5), in: RoundedRectangle(cornerRadius: 8))

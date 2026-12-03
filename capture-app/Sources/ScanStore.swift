@@ -42,6 +42,13 @@ enum ScanStore {
             .sorted { $0.name > $1.name }
     }
 
+    /// meta.json "sensor" ("lidar_rear" | "truedepth_front"); nil for scans written before the field existed.
+    static func sensor(of scan: ScanSummary) -> String? {
+        guard let data = try? Data(contentsOf: scan.url.appendingPathComponent("meta.json")),
+              let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else { return nil }
+        return obj["sensor"] as? String
+    }
+
     static func delete(_ scan: ScanSummary) {
         try? FileManager.default.removeItem(at: scan.url)
     }

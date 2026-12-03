@@ -28,7 +28,8 @@ targets:
       path: Sources/Info.plist
       properties:
         CFBundleDisplayName: FoodScan
-        NSCameraUsageDescription: FoodScan records color, LiDAR depth and camera poses of your plate.
+        NSCameraUsageDescription: FoodScan records color, depth (LiDAR or TrueDepth) and camera poses of your plate.
+        NSMotionUsageDescription: FoodScan records device motion during front-camera scans to help estimate camera poses.
         UIRequiredDeviceCapabilities: [arkit]
         NSLocalNetworkUsageDescription: FoodScan uploads scans to the laptop server on your local network.
         # Plain http:// to the laptop server on the local network.
