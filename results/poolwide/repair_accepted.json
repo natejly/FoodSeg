@@ -1,0 +1,1829 @@
+[
+ {
+  "key": "Edamame__new_edamame_5",
+  "category": "Edamame",
+  "sheet_vol_ml": 306.76,
+  "meshfix_ml": 306.6339980755632,
+  "winding_ml": 290.7498202567207,
+  "ftetwild_ml": 304.44965789500844,
+  "meshfix_added_frac": -0.000426632505496965
+ },
+ {
+  "key": "Taco__taco_1",
+  "category": "Taco",
+  "sheet_vol_ml": 151.49,
+  "meshfix_ml": 151.78598945782937,
+  "winding_ml": 151.21342577490535,
+  "ftetwild_ml": 151.91056286836545,
+  "meshfix_added_frac": 0.005059880864082187
+ },
+ {
+  "key": "Chicken_thighs__thigh_6",
+  "category": "Chicken_thighs",
+  "sheet_vol_ml": 250.97,
+  "meshfix_ml": 251.06477388573649,
+  "winding_ml": 246.10372262216833,
+  "ftetwild_ml": 250.40355850456828,
+  "meshfix_added_frac": 0.00034584063762323756
+ },
+ {
+  "key": "Sushi__sushi_2",
+  "category": "Sushi",
+  "sheet_vol_ml": 28.0,
+  "meshfix_ml": 28.025538372904133,
+  "winding_ml": 27.631272439890154,
+  "ftetwild_ml": 28.021679039464853,
+  "meshfix_added_frac": 0.0007624196873092778
+ },
+ {
+  "key": "Chicken_breast__breast_3",
+  "category": "Chicken_breast",
+  "sheet_vol_ml": 258.31,
+  "meshfix_ml": 258.3669353242676,
+  "winding_ml": 254.37744399230064,
+  "ftetwild_ml": 257.6403274527909,
+  "meshfix_added_frac": 0.00022478686354503307
+ },
+ {
+  "key": "Pasta_mixed_dishes__new_pasta_and_mixed_dishes_1",
+  "category": "Pasta_mixed_dishes",
+  "sheet_vol_ml": 355.66,
+  "meshfix_ml": 358.20983906683904,
+  "winding_ml": 351.01490930709787,
+  "ftetwild_ml": 356.54484114455715,
+  "meshfix_added_frac": 0.00712098409249652
+ },
+ {
+  "key": "Burger__burger_2",
+  "category": "Burger",
+  "sheet_vol_ml": 420.21,
+  "meshfix_ml": 420.1240785697559,
+  "winding_ml": 412.00324930033895,
+  "ftetwild_ml": 419.2924039570121,
+  "meshfix_added_frac": -0.0003061178956678815
+ },
+ {
+  "key": "Hashbrown__new_hashbrown_1",
+  "category": "Hashbrown",
+  "sheet_vol_ml": 669.8,
+  "meshfix_ml": 672.5043852661832,
+  "winding_ml": 661.1045791053666,
+  "ftetwild_ml": 670.2798721086284,
+  "meshfix_added_frac": 0.004034392081079955
+ },
+ {
+  "key": "Corn dog__new_corn_dog_3",
+  "category": "Corn dog",
+  "sheet_vol_ml": 354.86,
+  "meshfix_ml": 354.8367568171385,
+  "winding_ml": 345.53772162913356,
+  "ftetwild_ml": 353.95733586104103,
+  "meshfix_added_frac": -7.81307742106817e-05
+ },
+ {
+  "key": "Waffle__waffle_1",
+  "category": "Waffle",
+  "sheet_vol_ml": 104.78,
+  "meshfix_ml": 104.83642707158856,
+  "winding_ml": 103.43091713093246,
+  "ftetwild_ml": 104.83979173665603,
+  "meshfix_added_frac": 0.0005411266653499837
+ },
+ {
+  "key": "Green_beans__green_beans_1",
+  "category": "Green_beans",
+  "sheet_vol_ml": 212.02,
+  "meshfix_ml": 211.2803171112268,
+  "winding_ml": 204.33048678909205,
+  "ftetwild_ml": 210.3973187702384,
+  "meshfix_added_frac": -0.0026389243365012955
+ },
+ {
+  "key": "Broccoli__broccoli_6",
+  "category": "Broccoli",
+  "sheet_vol_ml": 417.57,
+  "meshfix_ml": 404.54435543106047,
+  "winding_ml": 401.7508900570397,
+  "ftetwild_ml": 407.44528523492045,
+  "meshfix_added_frac": -0.053341506923062415
+ },
+ {
+  "key": "Burrito__new_burrito_4",
+  "category": "Burrito",
+  "sheet_vol_ml": 520.98,
+  "meshfix_ml": 520.9838716551407,
+  "winding_ml": 518.4395658849238,
+  "ftetwild_ml": 520.8777040120231,
+  "meshfix_added_frac": 2.684966971744674e-06
+ },
+ {
+  "key": "Cinnamon_Roll__cinnamon_bun_2",
+  "category": "Cinnamon_Roll",
+  "sheet_vol_ml": 210.7,
+  "meshfix_ml": 210.75994814513814,
+  "winding_ml": 207.17080432391725,
+  "ftetwild_ml": 210.46182922099547,
+  "meshfix_added_frac": 0.00027840018129725877
+ },
+ {
+  "key": "Waffle__waffle_7",
+  "category": "Waffle",
+  "sheet_vol_ml": 579.02,
+  "meshfix_ml": 579.0389835405434,
+  "winding_ml": 578.2264307614718,
+  "ftetwild_ml": 579.0015843239537,
+  "meshfix_added_frac": 2.8486391035878477e-05
+ },
+ {
+  "key": "Chicken_thighs__thigh_5",
+  "category": "Chicken_thighs",
+  "sheet_vol_ml": 178.42,
+  "meshfix_ml": 178.40391517814587,
+  "winding_ml": 174.7058560454095,
+  "ftetwild_ml": 177.81636131806727,
+  "meshfix_added_frac": -8.613047427457933e-05
+ },
+ {
+  "key": "Cinnamon_Roll__cinnamon_bun_6",
+  "category": "Cinnamon_Roll",
+  "sheet_vol_ml": 410.94,
+  "meshfix_ml": 410.9315430821704,
+  "winding_ml": 410.04366208854987,
+  "ftetwild_ml": 410.82631586314363,
+  "meshfix_added_frac": -4.019557995098646e-06
+ },
+ {
+  "key": "Bagel__bagel_5",
+  "category": "Bagel",
+  "sheet_vol_ml": 218.49,
+  "meshfix_ml": 218.50974841541307,
+  "winding_ml": 217.86736264837248,
+  "ftetwild_ml": 218.28031300319762,
+  "meshfix_added_frac": 1.4483128150352897e-05
+ },
+ {
+  "key": "Cereal bars__new_cereal_bar_1",
+  "category": "Cereal bars",
+  "sheet_vol_ml": 26.71,
+  "meshfix_ml": 26.708777549977953,
+  "winding_ml": 26.22874145955206,
+  "ftetwild_ml": 26.66682919312794,
+  "meshfix_added_frac": -2.032318145101166e-05
+ },
+ {
+  "key": "Sandwich__sandwich_1",
+  "category": "Sandwich",
+  "sheet_vol_ml": 356.57,
+  "meshfix_ml": 356.97556817533336,
+  "winding_ml": 348.5953247962138,
+  "ftetwild_ml": 356.06263121115677,
+  "meshfix_added_frac": -0.00044347521880628774
+ },
+ {
+  "key": "Taco__new_taco_4",
+  "category": "Taco",
+  "sheet_vol_ml": 222.05,
+  "meshfix_ml": 222.10236156136418,
+  "winding_ml": 213.68759802276753,
+  "ftetwild_ml": 221.08071406045195,
+  "meshfix_added_frac": 0.00023327569114769405
+ },
+ {
+  "key": "Pizza__pizza1",
+  "category": "Pizza",
+  "sheet_vol_ml": 119.83,
+  "meshfix_ml": 119.90154142622261,
+  "winding_ml": 119.24539024646265,
+  "ftetwild_ml": 119.77493242319554,
+  "meshfix_added_frac": 0.0006264895512841468
+ },
+ {
+  "key": "Muffin__muffin_2",
+  "category": "Muffin",
+  "sheet_vol_ml": 217.7,
+  "meshfix_ml": 217.69731963314197,
+  "winding_ml": 217.0443097347591,
+  "ftetwild_ml": 217.58060012705127,
+  "meshfix_added_frac": -7.539494108855944e-06
+ },
+ {
+  "key": "Breaded_Fish__new_breaded_fish_2",
+  "category": "Breaded_Fish",
+  "sheet_vol_ml": 181.29,
+  "meshfix_ml": 181.26532738214502,
+  "winding_ml": 177.754863214553,
+  "ftetwild_ml": 181.0474437804646,
+  "meshfix_added_frac": -0.0001362650954466915
+ },
+ {
+  "key": "Corn_Stick__corn4",
+  "category": "Corn_Stick",
+  "sheet_vol_ml": 426.77,
+  "meshfix_ml": 426.8362741682637,
+  "winding_ml": 425.9196099533378,
+  "ftetwild_ml": 426.4688238637334,
+  "meshfix_added_frac": 0.00036242812779970927
+ },
+ {
+  "key": "Biscuits__biscuit1",
+  "category": "Biscuits",
+  "sheet_vol_ml": 112.32,
+  "meshfix_ml": 112.36976002220155,
+  "winding_ml": 111.92341138158955,
+  "ftetwild_ml": 112.33219343742269,
+  "meshfix_added_frac": 9.917982062063946e-05
+ },
+ {
+  "key": "Falafel__new_falafel_1",
+  "category": "Falafel",
+  "sheet_vol_ml": 30.9,
+  "meshfix_ml": 30.90329696493899,
+  "winding_ml": 30.72389293803618,
+  "ftetwild_ml": 30.881473002991807,
+  "meshfix_added_frac": 0.00014914485473297993
+ },
+ {
+  "key": "Waffle__waffle_2",
+  "category": "Waffle",
+  "sheet_vol_ml": 108.35,
+  "meshfix_ml": 108.3379859098066,
+  "winding_ml": 105.33497872507158,
+  "ftetwild_ml": 107.99882518221216,
+  "meshfix_added_frac": -8.244846560341424e-05
+ },
+ {
+  "key": "Pasta_mixed_dishes__new_pasta_and_mixed_dishes_2",
+  "category": "Pasta_mixed_dishes",
+  "sheet_vol_ml": 357.05,
+  "meshfix_ml": 357.27613562926774,
+  "winding_ml": 348.3265126769862,
+  "ftetwild_ml": 356.7016352952683,
+  "meshfix_added_frac": 0.0006324849027780566
+ },
+ {
+  "key": "Chicken_thighs__thigh_3",
+  "category": "Chicken_thighs",
+  "sheet_vol_ml": 248.83,
+  "meshfix_ml": 248.840208231172,
+  "winding_ml": 245.29858088948492,
+  "ftetwild_ml": 248.21210042501096,
+  "meshfix_added_frac": 3.2328615564934406e-05
+ },
+ {
+  "key": "Burrito__burrito_3",
+  "category": "Burrito",
+  "sheet_vol_ml": 311.17,
+  "meshfix_ml": 327.5086846941948,
+  "winding_ml": 324.989280823065,
+  "ftetwild_ml": 327.0613564628852,
+  "meshfix_added_frac": -9.370451754264158e-05
+ },
+ {
+  "key": "Cabbage__cabbage_6",
+  "category": "Cabbage",
+  "sheet_vol_ml": 63.12,
+  "meshfix_ml": 63.20565041218711,
+  "winding_ml": 61.34548068201775,
+  "ftetwild_ml": 62.966411264789635,
+  "meshfix_added_frac": 0.0010354748347430971
+ },
+ {
+  "key": "Lasagna__new_lasagna_2",
+  "category": "Lasagna",
+  "sheet_vol_ml": 342.03,
+  "meshfix_ml": 342.52935042935854,
+  "winding_ml": 337.38661772849434,
+  "ftetwild_ml": 341.729402856743,
+  "meshfix_added_frac": 0.0014630547401361825
+ },
+ {
+  "key": "Green_beans__new_green_beans_1",
+  "category": "Green_beans",
+  "sheet_vol_ml": 302.79,
+  "meshfix_ml": 302.7825655210876,
+  "winding_ml": 287.12488366795054,
+  "ftetwild_ml": 301.620298367392,
+  "meshfix_added_frac": -2.76124706124181e-05
+ },
+ {
+  "key": "Peanut butter and jelly sandwiches__new_pbj_1",
+  "category": "Peanut butter and jelly sandwiches",
+  "sheet_vol_ml": 285.25,
+  "meshfix_ml": 285.31483653984685,
+  "winding_ml": 284.46736201231965,
+  "ftetwild_ml": 285.3171439915802,
+  "meshfix_added_frac": 0.0002369033938991408
+ },
+ {
+  "key": "Pork_Chop__pork_chop_1",
+  "category": "Pork_Chop",
+  "sheet_vol_ml": 196.5,
+  "meshfix_ml": 196.6030013894664,
+  "winding_ml": 197.17400708167474,
+  "ftetwild_ml": 196.9740256591255,
+  "meshfix_added_frac": 0.0005171889839203437
+ },
+ {
+  "key": "Chicken_wings__wings_2",
+  "category": "Chicken_wings",
+  "sheet_vol_ml": 85.82,
+  "meshfix_ml": 85.8304543061649,
+  "winding_ml": 84.35037273920561,
+  "ftetwild_ml": 85.65098789614471,
+  "meshfix_added_frac": 0.00012165641440253644
+ },
+ {
+  "key": "Breaded_Fish__breaded_fish_5",
+  "category": "Breaded_Fish",
+  "sheet_vol_ml": 108.97,
+  "meshfix_ml": 108.88466930884776,
+  "winding_ml": 107.54706183180244,
+  "ftetwild_ml": 108.79596737552824,
+  "meshfix_added_frac": -0.0002026877111921582
+ },
+ {
+  "key": "Broccoli__new_broccoli_2",
+  "category": "Broccoli",
+  "sheet_vol_ml": 205.98,
+  "meshfix_ml": 205.95172482743655,
+  "winding_ml": 202.5726177496578,
+  "ftetwild_ml": 205.62600176503216,
+  "meshfix_added_frac": -0.0001198344509724867
+ },
+ {
+  "key": "Biscuits__biscuit2",
+  "category": "Biscuits",
+  "sheet_vol_ml": 116.84,
+  "meshfix_ml": 116.8578013779275,
+  "winding_ml": 116.58766284442851,
+  "ftetwild_ml": 116.81226033385369,
+  "meshfix_added_frac": 0.00017976406313836155
+ },
+ {
+  "key": "Avocado__avocado_2",
+  "category": "Avocado",
+  "sheet_vol_ml": 133.53,
+  "meshfix_ml": 133.52515179551236,
+  "winding_ml": 133.32409216886333,
+  "ftetwild_ml": 133.44825666877728,
+  "meshfix_added_frac": -2.5890537416690167e-05
+ },
+ {
+  "key": "Apple__apple_6",
+  "category": "Apple",
+  "sheet_vol_ml": 261.42,
+  "meshfix_ml": 260.6988425895166,
+  "winding_ml": 260.2919918050446,
+  "ftetwild_ml": 260.60330905021544,
+  "meshfix_added_frac": -0.028097855743252863
+ },
+ {
+  "key": "Chicken_wings__wings_4",
+  "category": "Chicken_wings",
+  "sheet_vol_ml": 58.42,
+  "meshfix_ml": 58.42735030626546,
+  "winding_ml": 57.78446517213872,
+  "ftetwild_ml": 58.36222844582072,
+  "meshfix_added_frac": 4.5761196915228357e-05
+ },
+ {
+  "key": "Breaded_Fish__breaded_fish_7",
+  "category": "Breaded_Fish",
+  "sheet_vol_ml": 85.0,
+  "meshfix_ml": 84.98691361762032,
+  "winding_ml": 84.21108415448712,
+  "ftetwild_ml": 84.92174750027291,
+  "meshfix_added_frac": -0.0005226278148627513
+ },
+ {
+  "key": "Pie__apple_pie_1",
+  "category": "Pie",
+  "sheet_vol_ml": 132.71,
+  "meshfix_ml": 132.6963900100698,
+  "winding_ml": 132.22974648693375,
+  "ftetwild_ml": 132.56218479573454,
+  "meshfix_added_frac": -9.02175203112963e-05
+ },
+ {
+  "key": "French_toast__toast_2",
+  "category": "French_toast",
+  "sheet_vol_ml": 392.58,
+  "meshfix_ml": 392.61195874807305,
+  "winding_ml": 391.8826255654396,
+  "ftetwild_ml": 392.35065845259186,
+  "meshfix_added_frac": 7.278210786654407e-05
+ },
+ {
+  "key": "Burger__new_burger_3",
+  "category": "Burger",
+  "sheet_vol_ml": 408.51,
+  "meshfix_ml": 408.5306091503471,
+  "winding_ml": 405.0892440103293,
+  "ftetwild_ml": 408.14424626777895,
+  "meshfix_added_frac": 7.627426656179138e-05
+ },
+ {
+  "key": "Broccoli__broccoli_1",
+  "category": "Broccoli",
+  "sheet_vol_ml": 30.82,
+  "meshfix_ml": 30.81714175730954,
+  "winding_ml": 30.407937536922645,
+  "ftetwild_ml": 30.774531045031036,
+  "meshfix_added_frac": -4.111784398508629e-05
+ },
+ {
+  "key": "Biscuits__biscuit3",
+  "category": "Biscuits",
+  "sheet_vol_ml": 120.24,
+  "meshfix_ml": 120.22709983726143,
+  "winding_ml": 120.02454625756515,
+  "ftetwild_ml": 120.18557100295317,
+  "meshfix_added_frac": 0.0009109211391972172
+ },
+ {
+  "key": "Doughnut__doughnut3",
+  "category": "Doughnut",
+  "sheet_vol_ml": 157.22,
+  "meshfix_ml": 157.22184766973285,
+  "winding_ml": 156.57611029721036,
+  "ftetwild_ml": 157.1537583071403,
+  "meshfix_added_frac": -9.16741945729084e-06
+ },
+ {
+  "key": "Sweet Potato__new_sweet_potato_5",
+  "category": "Sweet Potato",
+  "sheet_vol_ml": 335.49,
+  "meshfix_ml": 334.53553180995516,
+  "winding_ml": 333.4769088842086,
+  "ftetwild_ml": 334.1548727490558,
+  "meshfix_added_frac": -0.002835209437297893
+ },
+ {
+  "key": "Cucumber__new_cucumber_3",
+  "category": "Cucumber",
+  "sheet_vol_ml": 112.51,
+  "meshfix_ml": 112.5055950136243,
+  "winding_ml": 111.84876896933335,
+  "ftetwild_ml": 112.43586805016199,
+  "meshfix_added_frac": -2.8290279973788844e-05
+ },
+ {
+  "key": "Bell Pepper__new_bell_pepper_1",
+  "category": "Bell Pepper",
+  "sheet_vol_ml": 389.33,
+  "meshfix_ml": 389.3529313375192,
+  "winding_ml": 387.72546718623397,
+  "ftetwild_ml": 389.19920494980687,
+  "meshfix_added_frac": 6.003311375175705e-05
+ },
+ {
+  "key": "Avocado__avocado_5",
+  "category": "Avocado",
+  "sheet_vol_ml": 134.68,
+  "meshfix_ml": 134.67596972655156,
+  "winding_ml": 133.89849144076635,
+  "ftetwild_ml": 134.645238122309,
+  "meshfix_added_frac": 6.853366258339145e-06
+ },
+ {
+  "key": "Taco__new_taco_1",
+  "category": "Taco",
+  "sheet_vol_ml": 140.87,
+  "meshfix_ml": 140.8925505393177,
+  "winding_ml": 138.0134909487985,
+  "ftetwild_ml": 140.6474628668613,
+  "meshfix_added_frac": 0.00013156174056892046
+ },
+ {
+  "key": "Croissant__croissant_2",
+  "category": "Croissant",
+  "sheet_vol_ml": 181.36,
+  "meshfix_ml": 181.3537434462453,
+  "winding_ml": 179.54317086022928,
+  "ftetwild_ml": 181.13831834577374,
+  "meshfix_added_frac": 0.0004982560450296184
+ },
+ {
+  "key": "Carrot__new_carrot_1",
+  "category": "Carrot",
+  "sheet_vol_ml": 220.32,
+  "meshfix_ml": 220.33314476314655,
+  "winding_ml": 221.23421030523045,
+  "ftetwild_ml": 220.2153679258218,
+  "meshfix_added_frac": 4.560303871716551e-05
+ },
+ {
+  "key": "Shrimp__shrimp_7",
+  "category": "Shrimp",
+  "sheet_vol_ml": 415.77,
+  "meshfix_ml": 415.766726998629,
+  "winding_ml": 415.25681593948207,
+  "ftetwild_ml": 415.39370033241767,
+  "meshfix_added_frac": 2.915307866164624e-06
+ },
+ {
+  "key": "Brownies__brownies_4",
+  "category": "Brownies",
+  "sheet_vol_ml": 104.39,
+  "meshfix_ml": 104.39403608494972,
+  "winding_ml": 103.14455786108707,
+  "ftetwild_ml": 104.3512157988751,
+  "meshfix_added_frac": -6.24497792042633e-06
+ },
+ {
+  "key": "Melons__melon_4",
+  "category": "Melons",
+  "sheet_vol_ml": 22.94,
+  "meshfix_ml": 22.941186591172563,
+  "winding_ml": 22.72828938920584,
+  "ftetwild_ml": 22.951916192011897,
+  "meshfix_added_frac": 4.18263425363226e-05
+ },
+ {
+  "key": "Burger__new_burger_4",
+  "category": "Burger",
+  "sheet_vol_ml": 535.82,
+  "meshfix_ml": 535.8088955006585,
+  "winding_ml": 533.4082716976112,
+  "ftetwild_ml": 535.505421191133,
+  "meshfix_added_frac": -1.4803493156206512e-05
+ },
+ {
+  "key": "Waffle__waffle_6",
+  "category": "Waffle",
+  "sheet_vol_ml": 472.1,
+  "meshfix_ml": 472.2072704116769,
+  "winding_ml": 471.5279811012248,
+  "ftetwild_ml": 472.21153570214517,
+  "meshfix_added_frac": 0.00022928556462031556
+ },
+ {
+  "key": "Breaded_Fish__breaded_fish_8",
+  "category": "Breaded_Fish",
+  "sheet_vol_ml": 100.88,
+  "meshfix_ml": 100.87037950129832,
+  "winding_ml": 99.07739465898764,
+  "ftetwild_ml": 100.79845026643419,
+  "meshfix_added_frac": 0.0012733906502730608
+ },
+ {
+  "key": "Burger__burger_1",
+  "category": "Burger",
+  "sheet_vol_ml": 368.77,
+  "meshfix_ml": 368.8356716464822,
+  "winding_ml": 366.0042125507879,
+  "ftetwild_ml": 369.1973574251666,
+  "meshfix_added_frac": 0.00016505810715112477
+ },
+ {
+  "key": "Breaded_Fish__breaded_fish_6",
+  "category": "Breaded_Fish",
+  "sheet_vol_ml": 86.17,
+  "meshfix_ml": 86.16746321891802,
+  "winding_ml": 85.33531452982827,
+  "ftetwild_ml": 86.1065387776556,
+  "meshfix_added_frac": -0.0002598126799239958
+ },
+ {
+  "key": "Sandwich__sandwich_2",
+  "category": "Sandwich",
+  "sheet_vol_ml": 218.44,
+  "meshfix_ml": 218.45044483533988,
+  "winding_ml": 217.39033285752944,
+  "ftetwild_ml": 218.6521434351974,
+  "meshfix_added_frac": -2.0182743998465016e-06
+ },
+ {
+  "key": "Pork_Chop__pork_chop_4",
+  "category": "Pork_Chop",
+  "sheet_vol_ml": 184.73,
+  "meshfix_ml": 184.71607395792898,
+  "winding_ml": 181.66881941286113,
+  "ftetwild_ml": 184.63296092491603,
+  "meshfix_added_frac": -6.641069735304502e-05
+ },
+ {
+  "key": "Cereal bars__new_cereal_bar_2",
+  "category": "Cereal bars",
+  "sheet_vol_ml": 52.4,
+  "meshfix_ml": 52.400176505148515,
+  "winding_ml": 51.95988131148735,
+  "ftetwild_ml": 52.34327232026472,
+  "meshfix_added_frac": 5.735119851866951e-06
+ },
+ {
+  "key": "Chocolate__new_chocolate_3",
+  "category": "Chocolate",
+  "sheet_vol_ml": 223.06,
+  "meshfix_ml": 223.03335630924605,
+  "winding_ml": 214.5121750880511,
+  "ftetwild_ml": 222.33303873599428,
+  "meshfix_added_frac": -0.00014361400651359877
+ },
+ {
+  "key": "Carrot__carrot_4",
+  "category": "Carrot",
+  "sheet_vol_ml": 193.72,
+  "meshfix_ml": 193.72156050997776,
+  "winding_ml": 193.56163169341465,
+  "ftetwild_ml": 193.55209449251544,
+  "meshfix_added_frac": 1.0533067829241295e-05
+ },
+ {
+  "key": "Green_beans__new_green_beans_3",
+  "category": "Green_beans",
+  "sheet_vol_ml": 255.23,
+  "meshfix_ml": 255.1974441290182,
+  "winding_ml": 256.68974595940983,
+  "ftetwild_ml": 254.83170104753162,
+  "meshfix_added_frac": -0.00011324246512860821
+ },
+ {
+  "key": "Sandwich__sandwich_5",
+  "category": "Sandwich",
+  "sheet_vol_ml": 301.89,
+  "meshfix_ml": 301.9044060099844,
+  "winding_ml": 300.1256059622812,
+  "ftetwild_ml": 301.61441478491787,
+  "meshfix_added_frac": 5.0077792877744426e-05
+ },
+ {
+  "key": "Breaded_Fish__breaded_fish_4",
+  "category": "Breaded_Fish",
+  "sheet_vol_ml": 78.53,
+  "meshfix_ml": 78.68259138494925,
+  "winding_ml": 78.09160951019349,
+  "ftetwild_ml": 78.62772515051596,
+  "meshfix_added_frac": -0.0008712812381863937
+ },
+ {
+  "key": "Corn_Stick__corn5",
+  "category": "Corn_Stick",
+  "sheet_vol_ml": 457.39,
+  "meshfix_ml": 457.51601709737366,
+  "winding_ml": 454.5525874164156,
+  "ftetwild_ml": 457.08726302462577,
+  "meshfix_added_frac": -0.0003691756888440151
+ },
+ {
+  "key": "Frankfurter_Sandwich__frank_sandwich_1",
+  "category": "Frankfurter_Sandwich",
+  "sheet_vol_ml": 367.25,
+  "meshfix_ml": 367.2405462011394,
+  "winding_ml": 363.89455023988756,
+  "ftetwild_ml": 366.90830255535906,
+  "meshfix_added_frac": 7.017069949378168e-05
+ },
+ {
+  "key": "Baked_Potato__potato_2",
+  "category": "Baked_Potato",
+  "sheet_vol_ml": 260.39,
+  "meshfix_ml": 260.39588366649144,
+  "winding_ml": 259.6747856167023,
+  "ftetwild_ml": 260.306472186032,
+  "meshfix_added_frac": 9.716500875996728e-06
+ },
+ {
+  "key": "Cereal bars__new_cereal_bar_3",
+  "category": "Cereal bars",
+  "sheet_vol_ml": 56.37,
+  "meshfix_ml": 56.36686356566378,
+  "winding_ml": 55.9976839805509,
+  "ftetwild_ml": 56.309014307460615,
+  "meshfix_added_frac": -1.242867617584639e-05
+ },
+ {
+  "key": "Sushi__sushi_8",
+  "category": "Sushi",
+  "sheet_vol_ml": 32.33,
+  "meshfix_ml": 32.33248157830727,
+  "winding_ml": 31.810659624217276,
+  "ftetwild_ml": 32.25941082110563,
+  "meshfix_added_frac": -1.9413624619781538e-05
+ },
+ {
+  "key": "Croissant__croissant_1",
+  "category": "Croissant",
+  "sheet_vol_ml": 157.34,
+  "meshfix_ml": 157.29892375916023,
+  "winding_ml": 156.48390024894854,
+  "ftetwild_ml": 157.20949437320445,
+  "meshfix_added_frac": -6.958673444478222e-05
+ },
+ {
+  "key": "Corn dog__new_corn_dog_5",
+  "category": "Corn dog",
+  "sheet_vol_ml": 269.12,
+  "meshfix_ml": 269.113555497975,
+  "winding_ml": 265.61970069288793,
+  "ftetwild_ml": 268.8999325777058,
+  "meshfix_added_frac": -2.4347071095969778e-05
+ },
+ {
+  "key": "Cake__last_cake_4",
+  "category": "Cake",
+  "sheet_vol_ml": 413.23,
+  "meshfix_ml": 413.2293958338401,
+  "winding_ml": 413.41588191816265,
+  "ftetwild_ml": 413.02470131781706,
+  "meshfix_added_frac": -6.443358445848057e-07
+ },
+ {
+  "key": "Chicken_breast__breast_4",
+  "category": "Chicken_breast",
+  "sheet_vol_ml": 245.75,
+  "meshfix_ml": 245.75705912508974,
+  "winding_ml": 243.42529094895957,
+  "ftetwild_ml": 245.29904048518034,
+  "meshfix_added_frac": 4.5070900272818425e-06
+ },
+ {
+  "key": "French_toast__toast_4",
+  "category": "French_toast",
+  "sheet_vol_ml": 108.56,
+  "meshfix_ml": 108.56704251738432,
+  "winding_ml": 107.1572599906048,
+  "ftetwild_ml": 108.43223561342545,
+  "meshfix_added_frac": 4.508897481275465e-05
+ },
+ {
+  "key": "Chicken_thighs__thigh_2",
+  "category": "Chicken_thighs",
+  "sheet_vol_ml": 109.59,
+  "meshfix_ml": 109.5929074670439,
+  "winding_ml": 108.57423294453716,
+  "ftetwild_ml": 109.47009113549949,
+  "meshfix_added_frac": 3.625061541330166e-05
+ },
+ {
+  "key": "Melons__melon_9",
+  "category": "Melons",
+  "sheet_vol_ml": 33.84,
+  "meshfix_ml": 33.84137277573089,
+  "winding_ml": 33.82775769275928,
+  "ftetwild_ml": 33.83411140868845,
+  "meshfix_added_frac": 2.244917550653547e-06
+ },
+ {
+  "key": "Omelet__omelet_2",
+  "category": "Omelet",
+  "sheet_vol_ml": 278.83,
+  "meshfix_ml": 278.8174791339704,
+  "winding_ml": 266.88726452950897,
+  "ftetwild_ml": 278.21367240106457,
+  "meshfix_added_frac": -3.666797748855976e-05
+ },
+ {
+  "key": "Peanut butter and jelly sandwiches__new_pbj_3",
+  "category": "Peanut butter and jelly sandwiches",
+  "sheet_vol_ml": 325.13,
+  "meshfix_ml": 325.1258003087901,
+  "winding_ml": 323.47894159562185,
+  "ftetwild_ml": 325.0700832015914,
+  "meshfix_added_frac": -7.421113475399634e-06
+ },
+ {
+  "key": "Broccoli__broccoli_7",
+  "category": "Broccoli",
+  "sheet_vol_ml": 31.37,
+  "meshfix_ml": 31.31044865037501,
+  "winding_ml": 30.450575770734524,
+  "ftetwild_ml": 31.25640744979544,
+  "meshfix_added_frac": -0.00044952370767587776
+ },
+ {
+  "key": "Apple__apple_1",
+  "category": "Apple",
+  "sheet_vol_ml": 243.52,
+  "meshfix_ml": 243.51617566829086,
+  "winding_ml": 243.11548172571767,
+  "ftetwild_ml": 243.14042835261674,
+  "meshfix_added_frac": -3.529211278139215e-06
+ },
+ {
+  "key": "Onion__new_onion_3",
+  "category": "Onion",
+  "sheet_vol_ml": 80.28,
+  "meshfix_ml": 80.29966126779051,
+  "winding_ml": 79.49797989287322,
+  "ftetwild_ml": 80.28081407296473,
+  "meshfix_added_frac": 0.00022014605742443373
+ },
+ {
+  "key": "Baked_Potato__potato_3",
+  "category": "Baked_Potato",
+  "sheet_vol_ml": 284.35,
+  "meshfix_ml": 284.387260897529,
+  "winding_ml": 283.3480154479217,
+  "ftetwild_ml": 284.27854963073594,
+  "meshfix_added_frac": 0.00013139721655099272
+ },
+ {
+  "key": "Peanut butter and jelly sandwiches__new_pbj_4",
+  "category": "Peanut butter and jelly sandwiches",
+  "sheet_vol_ml": 144.59,
+  "meshfix_ml": 144.59453630598418,
+  "winding_ml": 142.921493614709,
+  "ftetwild_ml": 144.55933825302154,
+  "meshfix_added_frac": 4.104325954501007e-05
+ },
+ {
+  "key": "Quesadilla__new_quesedilla_2",
+  "category": "Quesadilla",
+  "sheet_vol_ml": 112.72,
+  "meshfix_ml": 112.72141307759338,
+  "winding_ml": 111.52940654250163,
+  "ftetwild_ml": 112.64473783688106,
+  "meshfix_added_frac": -1.7328948229917807e-05
+ },
+ {
+  "key": "Cake__last_cake_3",
+  "category": "Cake",
+  "sheet_vol_ml": 354.1,
+  "meshfix_ml": 354.140750631855,
+  "winding_ml": 352.9868525616149,
+  "ftetwild_ml": 354.0885283714181,
+  "meshfix_added_frac": 0.00010689255031343603
+ },
+ {
+  "key": "Pancake__new_pancake_2",
+  "category": "Pancake",
+  "sheet_vol_ml": 360.63,
+  "meshfix_ml": 360.61849873494333,
+  "winding_ml": 358.6944373098622,
+  "ftetwild_ml": 360.35146387138286,
+  "meshfix_added_frac": -2.2567817133559123e-05
+ },
+ {
+  "key": "Tomato__new_tomato_4",
+  "category": "Tomato",
+  "sheet_vol_ml": 69.35,
+  "meshfix_ml": 77.48003373315724,
+  "winding_ml": 77.29506571535663,
+  "ftetwild_ml": 77.4386166092599,
+  "meshfix_added_frac": -9.428744051691592e-06
+ },
+ {
+  "key": "Pizza__new_pizza_2",
+  "category": "Pizza",
+  "sheet_vol_ml": 188.58,
+  "meshfix_ml": 188.58373622792897,
+  "winding_ml": 186.40249581013674,
+  "ftetwild_ml": 188.4968083972808,
+  "meshfix_added_frac": -4.352742085513575e-06
+ },
+ {
+  "key": "Pie__apple_pie_2",
+  "category": "Pie",
+  "sheet_vol_ml": 124.62,
+  "meshfix_ml": 124.62705210965278,
+  "winding_ml": 124.20556773962097,
+  "ftetwild_ml": 124.5050742017927,
+  "meshfix_added_frac": 9.147095964094172e-06
+ },
+ {
+  "key": "Lobster__new_lobster_1",
+  "category": "Lobster",
+  "sheet_vol_ml": 92.81,
+  "meshfix_ml": 92.79915599833369,
+  "winding_ml": 90.86400397544547,
+  "ftetwild_ml": 92.564401239196,
+  "meshfix_added_frac": -0.0001333665443435403
+ },
+ {
+  "key": "Sandwich__sandwich_4",
+  "category": "Sandwich",
+  "sheet_vol_ml": 174.78,
+  "meshfix_ml": 174.7688381739521,
+  "winding_ml": 174.25441268408332,
+  "ftetwild_ml": 174.70500901278913,
+  "meshfix_added_frac": -7.455037602835714e-05
+ },
+ {
+  "key": "Mango__new_mango_4",
+  "category": "Mango",
+  "sheet_vol_ml": 298.48,
+  "meshfix_ml": 298.47882080765163,
+  "winding_ml": 297.64830414562897,
+  "ftetwild_ml": 298.31920910976737,
+  "meshfix_added_frac": -1.043562031632267e-05
+ },
+ {
+  "key": "Mango__new_mango_1",
+  "category": "Mango",
+  "sheet_vol_ml": 377.38,
+  "meshfix_ml": 377.3781158603506,
+  "winding_ml": 376.5230618284651,
+  "ftetwild_ml": 377.12391617672887,
+  "meshfix_added_frac": -4.232775623777316e-06
+ },
+ {
+  "key": "Pork_Chop__pork_chop_3",
+  "category": "Pork_Chop",
+  "sheet_vol_ml": 201.85,
+  "meshfix_ml": 201.84670983546502,
+  "winding_ml": 200.21267613182636,
+  "ftetwild_ml": 201.75705813765418,
+  "meshfix_added_frac": -3.274271167781269e-05
+ },
+ {
+  "key": "Tortilla_Chips__tortilla_corn_chip_4",
+  "category": "Tortilla_Chips",
+  "sheet_vol_ml": 4.51,
+  "meshfix_ml": 4.506990258014755,
+  "winding_ml": 4.394569556923007,
+  "ftetwild_ml": 4.498259026784499,
+  "meshfix_added_frac": -3.86780637130186e-05
+ },
+ {
+  "key": "Peach__new_peach_4",
+  "category": "Peach",
+  "sheet_vol_ml": 162.84,
+  "meshfix_ml": 176.57598192715452,
+  "winding_ml": 176.25529282350215,
+  "ftetwild_ml": 176.45800167992547,
+  "meshfix_added_frac": -1.7388229954097218e-06
+ },
+ {
+  "key": "Pasta_mixed_dishes__new_pasta_and_mixed_dishes_3",
+  "category": "Pasta_mixed_dishes",
+  "sheet_vol_ml": 400.36,
+  "meshfix_ml": 400.20201656112914,
+  "winding_ml": 390.0870936346686,
+  "ftetwild_ml": 398.4219118129968,
+  "meshfix_added_frac": -0.00021578944099758733
+ },
+ {
+  "key": "Doughnut__doughnut5",
+  "category": "Doughnut",
+  "sheet_vol_ml": 188.96,
+  "meshfix_ml": 188.80412161571593,
+  "winding_ml": 187.97940593757014,
+  "ftetwild_ml": 188.7429863528325,
+  "meshfix_added_frac": -0.0005263954350422321
+ },
+ {
+  "key": "Banana__banana2",
+  "category": "Banana",
+  "sheet_vol_ml": 163.09,
+  "meshfix_ml": 163.51755658897963,
+  "winding_ml": 163.17852044526379,
+  "ftetwild_ml": 162.97745431676228,
+  "meshfix_added_frac": -0.0003889712139230832
+ },
+ {
+  "key": "Carrot__carrot_8",
+  "category": "Carrot",
+  "sheet_vol_ml": 311.88,
+  "meshfix_ml": 311.96543422801113,
+  "winding_ml": 306.87516974847495,
+  "ftetwild_ml": 311.40284176855295,
+  "meshfix_added_frac": 0.0002624864068443247
+ },
+ {
+  "key": "Corn dog__new_corn_dog_2",
+  "category": "Corn dog",
+  "sheet_vol_ml": 109.99,
+  "meshfix_ml": 109.98939557656044,
+  "winding_ml": 107.99397992850876,
+  "ftetwild_ml": 109.86350582634827,
+  "meshfix_added_frac": -1.861202341594323e-05
+ },
+ {
+  "key": "Chicken_thighs__thigh_1",
+  "category": "Chicken_thighs",
+  "sheet_vol_ml": 133.97,
+  "meshfix_ml": 133.9732916916773,
+  "winding_ml": 133.04515361230278,
+  "ftetwild_ml": 133.9179891859308,
+  "meshfix_added_frac": 4.6811327586177426e-05
+ },
+ {
+  "key": "Sushi__sushi_6",
+  "category": "Sushi",
+  "sheet_vol_ml": 33.08,
+  "meshfix_ml": 33.07836866010091,
+  "winding_ml": 32.95101033355165,
+  "ftetwild_ml": 33.05475763526394,
+  "meshfix_added_frac": -3.907769658257254e-06
+ },
+ {
+  "key": "Muffin__muffin_1",
+  "category": "Muffin",
+  "sheet_vol_ml": 232.74,
+  "meshfix_ml": 232.7354792605779,
+  "winding_ml": 232.62282507790624,
+  "ftetwild_ml": 232.64967487963145,
+  "meshfix_added_frac": -1.3045810385667639e-05
+ },
+ {
+  "key": "Omelet__new_omlet_3",
+  "category": "Omelet",
+  "sheet_vol_ml": 228.71,
+  "meshfix_ml": 228.74387863346232,
+  "winding_ml": 226.6854370109036,
+  "ftetwild_ml": 228.6097189768853,
+  "meshfix_added_frac": 0.00012651510789943673
+ },
+ {
+  "key": "Omelet__new_omlet_1",
+  "category": "Omelet",
+  "sheet_vol_ml": 204.16,
+  "meshfix_ml": 204.12370074577183,
+  "winding_ml": 200.54512420585144,
+  "ftetwild_ml": 203.99246344749918,
+  "meshfix_added_frac": -0.00019791382832276276
+ },
+ {
+  "key": "Sushi__sushi_9",
+  "category": "Sushi",
+  "sheet_vol_ml": 22.15,
+  "meshfix_ml": 22.154359025492518,
+  "winding_ml": 21.770553075373158,
+  "ftetwild_ml": 22.125060930409926,
+  "meshfix_added_frac": -2.3750313406508812e-05
+ },
+ {
+  "key": "Burger__new_burger_2",
+  "category": "Burger",
+  "sheet_vol_ml": 142.25,
+  "meshfix_ml": 142.25932712091662,
+  "winding_ml": 141.83749065632298,
+  "ftetwild_ml": 142.18659756851767,
+  "meshfix_added_frac": 5.89321001096771e-05
+ },
+ {
+  "key": "Quesadilla__new_quesedilla_1",
+  "category": "Quesadilla",
+  "sheet_vol_ml": 91.81,
+  "meshfix_ml": 91.80387720763494,
+  "winding_ml": 91.1164966186385,
+  "ftetwild_ml": 91.68090705064627,
+  "meshfix_added_frac": -2.8533365581586897e-05
+ },
+ {
+  "key": "Cabbage__cabbage_2",
+  "category": "Cabbage",
+  "sheet_vol_ml": 45.93,
+  "meshfix_ml": 45.93241797965093,
+  "winding_ml": 45.10282456018734,
+  "ftetwild_ml": 45.878159238716606,
+  "meshfix_added_frac": 9.657024790444394e-05
+ },
+ {
+  "key": "Biscuits__new_biscuit_1",
+  "category": "Biscuits",
+  "sheet_vol_ml": 227.99,
+  "meshfix_ml": 227.99311248682946,
+  "winding_ml": 227.30593538905728,
+  "ftetwild_ml": 227.9268284190353,
+  "meshfix_added_frac": -1.9701403957988792e-06
+ },
+ {
+  "key": "Omelet__omelet_1",
+  "category": "Omelet",
+  "sheet_vol_ml": 371.88,
+  "meshfix_ml": 371.9431213338547,
+  "winding_ml": 368.3045407294897,
+  "ftetwild_ml": 371.49746792955176,
+  "meshfix_added_frac": 0.00016548559884759336
+ },
+ {
+  "key": "Corn dog__new_corn_dog_1",
+  "category": "Corn dog",
+  "sheet_vol_ml": 105.43,
+  "meshfix_ml": 105.44045787203171,
+  "winding_ml": 103.87181656270613,
+  "ftetwild_ml": 105.31341316728879,
+  "meshfix_added_frac": 5.5500121275116665e-05
+ },
+ {
+  "key": "Quesadilla__new_quesedilla_4",
+  "category": "Quesadilla",
+  "sheet_vol_ml": 148.82,
+  "meshfix_ml": 148.80842019703599,
+  "winding_ml": 147.72072775761018,
+  "ftetwild_ml": 148.69954682785018,
+  "meshfix_added_frac": -9.451040379162559e-05
+ },
+ {
+  "key": "Peanut butter and jelly sandwiches__new_pbj_2",
+  "category": "Peanut butter and jelly sandwiches",
+  "sheet_vol_ml": 116.7,
+  "meshfix_ml": 116.70118584272139,
+  "winding_ml": 115.64635964662082,
+  "ftetwild_ml": 116.67154051126735,
+  "meshfix_added_frac": -1.2747964626458587e-05
+ },
+ {
+  "key": "Onion__new_onion_5",
+  "category": "Onion",
+  "sheet_vol_ml": 223.6,
+  "meshfix_ml": 223.5947956288974,
+  "winding_ml": 223.20543924436546,
+  "ftetwild_ml": 223.5326886248203,
+  "meshfix_added_frac": -1.1932846319909165e-05
+ },
+ {
+  "key": "Cabbage__cabbage_1",
+  "category": "Cabbage",
+  "sheet_vol_ml": 55.73,
+  "meshfix_ml": 55.473058787534555,
+  "winding_ml": 55.41964257875195,
+  "ftetwild_ml": 55.74327316611545,
+  "meshfix_added_frac": -0.004553366364024166
+ },
+ {
+  "key": "Mango__new_mango_5",
+  "category": "Mango",
+  "sheet_vol_ml": 392.5,
+  "meshfix_ml": 392.5034886427865,
+  "winding_ml": 391.7328004387029,
+  "ftetwild_ml": 392.1873687724418,
+  "meshfix_added_frac": 9.455084401599103e-07
+ },
+ {
+  "key": "Yeast_bread__yeast_bread_8",
+  "category": "Yeast_bread",
+  "sheet_vol_ml": 98.95,
+  "meshfix_ml": 99.03110695416962,
+  "winding_ml": 99.29613348685247,
+  "ftetwild_ml": 99.02906758738874,
+  "meshfix_added_frac": 0.001584469010222314
+ },
+ {
+  "key": "Sushi__sushi_7",
+  "category": "Sushi",
+  "sheet_vol_ml": 28.75,
+  "meshfix_ml": 28.777257598424374,
+  "winding_ml": 28.501157000274834,
+  "ftetwild_ml": 28.737942939415507,
+  "meshfix_added_frac": 0.0003593032898990862
+ },
+ {
+  "key": "Apple__apple_3",
+  "category": "Apple",
+  "sheet_vol_ml": 240.84,
+  "meshfix_ml": 240.84075902809695,
+  "winding_ml": 240.40489478779733,
+  "ftetwild_ml": 240.51312935680903,
+  "meshfix_added_frac": 1.616379126535175e-05
+ },
+ {
+  "key": "Quesadilla__new_quesedilla_3",
+  "category": "Quesadilla",
+  "sheet_vol_ml": 136.08,
+  "meshfix_ml": 136.07678520795645,
+  "winding_ml": 135.11056538095374,
+  "ftetwild_ml": 135.9382217167266,
+  "meshfix_added_frac": -2.1192363774034533e-05
+ },
+ {
+  "key": "Doughnut__doughnut4",
+  "category": "Doughnut",
+  "sheet_vol_ml": 143.16,
+  "meshfix_ml": 142.8065729091448,
+  "winding_ml": 142.0360219661269,
+  "ftetwild_ml": 142.38242136121386,
+  "meshfix_added_frac": -0.002332967867247437
+ },
+ {
+  "key": "Crab__new_crab_2",
+  "category": "Crab",
+  "sheet_vol_ml": 168.83,
+  "meshfix_ml": 168.82474943589227,
+  "winding_ml": 168.16791340128725,
+  "ftetwild_ml": 168.58166895870957,
+  "meshfix_added_frac": -1.5713256542375054e-05
+ },
+ {
+  "key": "Sandwich__sandwich_3",
+  "category": "Sandwich",
+  "sheet_vol_ml": 174.44,
+  "meshfix_ml": 174.42613261130606,
+  "winding_ml": 174.9988235500338,
+  "ftetwild_ml": 174.33683516523672,
+  "meshfix_added_frac": -5.383733548533155e-05
+ },
+ {
+  "key": "Banana__banana1",
+  "category": "Banana",
+  "sheet_vol_ml": 197.82,
+  "meshfix_ml": 197.82478212089907,
+  "winding_ml": 197.42267053034016,
+  "ftetwild_ml": 197.18760517681497,
+  "meshfix_added_frac": -0.00012308696758473898
+ },
+ {
+  "key": "Pancake__pancake_1",
+  "category": "Pancake",
+  "sheet_vol_ml": 531.43,
+  "meshfix_ml": 531.2717904274275,
+  "winding_ml": 526.512058231876,
+  "ftetwild_ml": 530.9522471232472,
+  "meshfix_added_frac": -2.5790848217550274e-05
+ },
+ {
+  "key": "Cookies__cookies_6",
+  "category": "Cookies",
+  "sheet_vol_ml": 55.25,
+  "meshfix_ml": 55.28261492496212,
+  "winding_ml": 54.02479750136579,
+  "ftetwild_ml": 55.24881377204984,
+  "meshfix_added_frac": 0.0009739722685145016
+ },
+ {
+  "key": "Peanut butter and jelly sandwiches__new_pbj_5",
+  "category": "Peanut butter and jelly sandwiches",
+  "sheet_vol_ml": 294.46,
+  "meshfix_ml": 294.47550983367006,
+  "winding_ml": 295.4611803569745,
+  "ftetwild_ml": 294.41188334758726,
+  "meshfix_added_frac": 1.240113967406544e-05
+ },
+ {
+  "key": "Muffin__last_muffin_3",
+  "category": "Muffin",
+  "sheet_vol_ml": 109.56,
+  "meshfix_ml": 109.55780804975257,
+  "winding_ml": 109.13744586220777,
+  "ftetwild_ml": 109.53077542019007,
+  "meshfix_added_frac": 5.9159894598050444e-06
+ },
+ {
+  "key": "Tomato_slice__slice_1",
+  "category": "Tomato_slice",
+  "sheet_vol_ml": 66.72,
+  "meshfix_ml": 66.71395963834902,
+  "winding_ml": 66.29477381572269,
+  "ftetwild_ml": 66.65354215273469,
+  "meshfix_added_frac": -0.00014766875481824355
+ },
+ {
+  "key": "Tomato__tomato_4",
+  "category": "Tomato",
+  "sheet_vol_ml": 283.3,
+  "meshfix_ml": 283.46257137493166,
+  "winding_ml": 283.1529106217454,
+  "ftetwild_ml": 283.28057563055586,
+  "meshfix_added_frac": 0.0011985165693535048
+ },
+ {
+  "key": "Corn_Stick__corn3",
+  "category": "Corn_Stick",
+  "sheet_vol_ml": 300.14,
+  "meshfix_ml": 300.140054855733,
+  "winding_ml": 296.4632762022908,
+  "ftetwild_ml": 299.65561396786796,
+  "meshfix_added_frac": 0.0003899579133386057
+ },
+ {
+  "key": "Quesadilla__quesadilla_1",
+  "category": "Quesadilla",
+  "sheet_vol_ml": 147.98,
+  "meshfix_ml": 147.9813760233616,
+  "winding_ml": 145.84664513574185,
+  "ftetwild_ml": 147.82447406877176,
+  "meshfix_added_frac": 2.7639444388670892e-05
+ },
+ {
+  "key": "Frankfurter_Sandwich__frank_sandwich_4",
+  "category": "Frankfurter_Sandwich",
+  "sheet_vol_ml": 275.25,
+  "meshfix_ml": 275.24761467137495,
+  "winding_ml": 272.0171117902984,
+  "ftetwild_ml": 274.9791559314007,
+  "meshfix_added_frac": 2.788134019939358e-06
+ },
+ {
+  "key": "Banana__banana6",
+  "category": "Banana",
+  "sheet_vol_ml": 175.08,
+  "meshfix_ml": 170.10527019669667,
+  "winding_ml": 168.01256469551757,
+  "ftetwild_ml": 169.53007430954855,
+  "meshfix_added_frac": 0.005443344550712085
+ },
+ {
+  "key": "Cucumber__new_cucumber_2",
+  "category": "Cucumber",
+  "sheet_vol_ml": 65.77,
+  "meshfix_ml": 65.77297022336988,
+  "winding_ml": 65.57990988664555,
+  "ftetwild_ml": 65.73792748049298,
+  "meshfix_added_frac": -7.002015751837451e-06
+ },
+ {
+  "key": "Frankfurter_Sandwich__frank_sandwich_3",
+  "category": "Frankfurter_Sandwich",
+  "sheet_vol_ml": 286.26,
+  "meshfix_ml": 286.25293735319946,
+  "winding_ml": 284.2634214801101,
+  "ftetwild_ml": 286.0213774614007,
+  "meshfix_added_frac": -7.854065747513218e-06
+ },
+ {
+  "key": "Pie__new_pie_4",
+  "category": "Pie",
+  "sheet_vol_ml": 121.47,
+  "meshfix_ml": 121.46968715925811,
+  "winding_ml": 121.12845460524359,
+  "ftetwild_ml": 121.39814696772652,
+  "meshfix_added_frac": -3.280652126109616e-06
+ },
+ {
+  "key": "Chicken_Nugget__nugget_5",
+  "category": "Chicken_Nugget",
+  "sheet_vol_ml": 17.82,
+  "meshfix_ml": 17.822854157288848,
+  "winding_ml": 17.55197863747759,
+  "ftetwild_ml": 17.82064352695757,
+  "meshfix_added_frac": 1.5925718712097944e-05
+ },
+ {
+  "key": "Gyoza__new_gyoza_1",
+  "category": "Gyoza",
+  "sheet_vol_ml": 20.89,
+  "meshfix_ml": 20.88607347837847,
+  "winding_ml": 20.595736671791343,
+  "ftetwild_ml": 20.88232399897846,
+  "meshfix_added_frac": -1.2720962169679102e-05
+ },
+ {
+  "key": "French_Fry__new_fries_3",
+  "category": "French_Fry",
+  "sheet_vol_ml": 259.78,
+  "meshfix_ml": 259.78634325294416,
+  "winding_ml": 257.36729398565296,
+  "ftetwild_ml": 259.57631068992674,
+  "meshfix_added_frac": 6.333221703606015e-06
+ },
+ {
+  "key": "Fried mushrooms__new_fried_mushroom_2",
+  "category": "Fried mushrooms",
+  "sheet_vol_ml": 14.95,
+  "meshfix_ml": 14.947416688426822,
+  "winding_ml": 14.903396308569706,
+  "ftetwild_ml": 14.934526589547334,
+  "meshfix_added_frac": 3.891054625286646e-06
+ },
+ {
+  "key": "Tortilla__tortilla_1",
+  "category": "Tortilla",
+  "sheet_vol_ml": 88.74,
+  "meshfix_ml": 88.74206407760059,
+  "winding_ml": 95.4971955542148,
+  "ftetwild_ml": 87.37302406578642,
+  "meshfix_added_frac": 3.861681329679753e-05
+ },
+ {
+  "key": "Taco__new_taco_2",
+  "category": "Taco",
+  "sheet_vol_ml": 136.91,
+  "meshfix_ml": 136.9637755279166,
+  "winding_ml": 135.29167184893555,
+  "ftetwild_ml": 136.80759753766225,
+  "meshfix_added_frac": 0.0004250765008098065
+ },
+ {
+  "key": "Tomato__new_tomato_3",
+  "category": "Tomato",
+  "sheet_vol_ml": 74.23,
+  "meshfix_ml": 74.22619427273165,
+  "winding_ml": 74.08749859704008,
+  "ftetwild_ml": 74.18280739155585,
+  "meshfix_added_frac": 7.374369002074131e-07
+ },
+ {
+  "key": "Sausages__new_sausage_3",
+  "category": "Sausages",
+  "sheet_vol_ml": 64.65,
+  "meshfix_ml": 64.65133144982485,
+  "winding_ml": 64.58335430512965,
+  "ftetwild_ml": 64.61746914712234,
+  "meshfix_added_frac": -1.2840168795885192e-05
+ },
+ {
+  "key": "Cookies__cookies_1",
+  "category": "Cookies",
+  "sheet_vol_ml": 16.03,
+  "meshfix_ml": 16.031162266918276,
+  "winding_ml": 16.00594705004888,
+  "ftetwild_ml": 16.031374079699685,
+  "meshfix_added_frac": -3.596387387668454e-05
+ },
+ {
+  "key": "Chicken_tender__tender_5",
+  "category": "Chicken_tender",
+  "sheet_vol_ml": 43.95,
+  "meshfix_ml": 43.95404611453692,
+  "winding_ml": 43.91347041430866,
+  "ftetwild_ml": 43.952177227278014,
+  "meshfix_added_frac": 2.454787637398632e-05
+ },
+ {
+  "key": "Melons__melon_6",
+  "category": "Melons",
+  "sheet_vol_ml": 31.17,
+  "meshfix_ml": 31.16973996610268,
+  "winding_ml": 30.963184031203195,
+  "ftetwild_ml": 31.146087681147034,
+  "meshfix_added_frac": 4.810800700661189e-06
+ },
+ {
+  "key": "Cake__last_cake_1",
+  "category": "Cake",
+  "sheet_vol_ml": 74.8,
+  "meshfix_ml": 74.79027849506926,
+  "winding_ml": 74.16971877910356,
+  "ftetwild_ml": 74.77739038577145,
+  "meshfix_added_frac": -0.00013317322660857145
+ },
+ {
+  "key": "Sushi__sushi_1",
+  "category": "Sushi",
+  "sheet_vol_ml": 42.87,
+  "meshfix_ml": 42.8696527145148,
+  "winding_ml": 42.67476419044216,
+  "ftetwild_ml": 42.8431861003994,
+  "meshfix_added_frac": -1.0814186383926747e-05
+ },
+ {
+  "key": "Cabbage__cabbage_3",
+  "category": "Cabbage",
+  "sheet_vol_ml": 55.3,
+  "meshfix_ml": 55.30808448257779,
+  "winding_ml": 55.037318795886065,
+  "ftetwild_ml": 55.30496219415675,
+  "meshfix_added_frac": 0.00014723018714605452
+ },
+ {
+  "key": "Nutrition bars__new_nutrition_bar_3",
+  "category": "Nutrition bars",
+  "sheet_vol_ml": 61.44,
+  "meshfix_ml": 61.438994243355644,
+  "winding_ml": 60.91725759992091,
+  "ftetwild_ml": 61.41433969152341,
+  "meshfix_added_frac": 1.2550616084876332e-05
+ },
+ {
+  "key": "Broccoli__broccoli_8",
+  "category": "Broccoli",
+  "sheet_vol_ml": 14.61,
+  "meshfix_ml": 14.61560808855295,
+  "winding_ml": 14.499635076704807,
+  "ftetwild_ml": 14.60891087418859,
+  "meshfix_added_frac": -0.003027213922431631
+ },
+ {
+  "key": "Chicken_tender__tender_3",
+  "category": "Chicken_tender",
+  "sheet_vol_ml": 42.06,
+  "meshfix_ml": 42.048067876270586,
+  "winding_ml": 41.27220885739286,
+  "ftetwild_ml": 42.00528339787712,
+  "meshfix_added_frac": -0.00023341152591555074
+ },
+ {
+  "key": "Meatloaf__new_meatloaf_3",
+  "category": "Meatloaf",
+  "sheet_vol_ml": 99.83,
+  "meshfix_ml": 99.82899997074092,
+  "winding_ml": 99.45294097126036,
+  "ftetwild_ml": 99.80138825746444,
+  "meshfix_added_frac": 3.846320899530926e-05
+ },
+ {
+  "key": "Quesadilla__quesadilla_4",
+  "category": "Quesadilla",
+  "sheet_vol_ml": 96.92,
+  "meshfix_ml": 96.92120468889131,
+  "winding_ml": 95.96802197611946,
+  "ftetwild_ml": 96.81584321885448,
+  "meshfix_added_frac": 3.6291021094691614e-06
+ },
+ {
+  "key": "Salmon_Grill__salmon_grill_3",
+  "category": "Salmon_Grill",
+  "sheet_vol_ml": 211.66,
+  "meshfix_ml": 211.65888225088196,
+  "winding_ml": 211.29518422997685,
+  "ftetwild_ml": 211.5812624453986,
+  "meshfix_added_frac": 6.724648243008589e-06
+ },
+ {
+  "key": "Melons__melon_5",
+  "category": "Melons",
+  "sheet_vol_ml": 52.52,
+  "meshfix_ml": 52.515072329936025,
+  "winding_ml": 52.26276649825099,
+  "ftetwild_ml": 52.49948676129862,
+  "meshfix_added_frac": 1.1460322696677819e-07
+ },
+ {
+  "key": "Onion__new_onion_4",
+  "category": "Onion",
+  "sheet_vol_ml": 37.28,
+  "meshfix_ml": 37.28285709448083,
+  "winding_ml": 36.923136257198436,
+  "ftetwild_ml": 37.248275854948474,
+  "meshfix_added_frac": -7.642225996068656e-06
+ },
+ {
+  "key": "Cucumber__new_cucumber_5",
+  "category": "Cucumber",
+  "sheet_vol_ml": 60.39,
+  "meshfix_ml": 60.421668987841265,
+  "winding_ml": 60.23002998497658,
+  "ftetwild_ml": 60.362937560585834,
+  "meshfix_added_frac": 0.0005548365158608647
+ },
+ {
+  "key": "Fried mushrooms__new_fried_mushroom_5",
+  "category": "Fried mushrooms",
+  "sheet_vol_ml": 13.13,
+  "meshfix_ml": 13.176872264159819,
+  "winding_ml": 13.077781423035312,
+  "ftetwild_ml": 13.170144671149968,
+  "meshfix_added_frac": -2.8446317094360076e-06
+ },
+ {
+  "key": "Nutrition bars__new_nutrition_bar_5",
+  "category": "Nutrition bars",
+  "sheet_vol_ml": 64.07,
+  "meshfix_ml": 64.06984989391393,
+  "winding_ml": 63.74362464682766,
+  "ftetwild_ml": 64.03720879215474,
+  "meshfix_added_frac": 8.945761543021635e-06
+ },
+ {
+  "key": "Fried mushrooms__new_fried_mushroom_4",
+  "category": "Fried mushrooms",
+  "sheet_vol_ml": 17.58,
+  "meshfix_ml": 17.57600606188059,
+  "winding_ml": 17.528947703043855,
+  "ftetwild_ml": 17.571202366334166,
+  "meshfix_added_frac": 1.0189671614686507e-06
+ },
+ {
+  "key": "Quickbread__quickbread_3",
+  "category": "Quickbread",
+  "sheet_vol_ml": 103.19,
+  "meshfix_ml": 103.19565458504485,
+  "winding_ml": 102.76618706585388,
+  "ftetwild_ml": 103.19868414554932,
+  "meshfix_added_frac": 9.507122004241298e-06
+ },
+ {
+  "key": "Cake__last_cake_2",
+  "category": "Cake",
+  "sheet_vol_ml": 99.87,
+  "meshfix_ml": 99.87121164627658,
+  "winding_ml": 98.44930995307654,
+  "ftetwild_ml": 99.82836568330762,
+  "meshfix_added_frac": 4.7510467394091696e-05
+ },
+ {
+  "key": "Bell Pepper__new_bell_pepper_2",
+  "category": "Bell Pepper",
+  "sheet_vol_ml": 21.19,
+  "meshfix_ml": 21.18804677228731,
+  "winding_ml": 20.07998711646944,
+  "ftetwild_ml": 21.047497566075247,
+  "meshfix_added_frac": 5.460974955292252e-05
+ },
+ {
+  "key": "Falafel__new_falafel_2",
+  "category": "Falafel",
+  "sheet_vol_ml": 29.05,
+  "meshfix_ml": 29.052447892855735,
+  "winding_ml": 28.98727907124902,
+  "ftetwild_ml": 29.041829639658612,
+  "meshfix_added_frac": 2.6024968556289654e-06
+ },
+ {
+  "key": "Nutrition bars__new_nutrition_bar_2",
+  "category": "Nutrition bars",
+  "sheet_vol_ml": 60.88,
+  "meshfix_ml": 60.88080316774602,
+  "winding_ml": 60.536779384863806,
+  "ftetwild_ml": 60.85716700917178,
+  "meshfix_added_frac": -4.10619052725865e-06
+ },
+ {
+  "key": "Muffin__last_muffin_1",
+  "category": "Muffin",
+  "sheet_vol_ml": 51.25,
+  "meshfix_ml": 51.248306526312895,
+  "winding_ml": 51.166902562140265,
+  "ftetwild_ml": 51.22563172575185,
+  "meshfix_added_frac": -1.2070037946075008e-06
+ },
+ {
+  "key": "Fried mushrooms__new_fried_mushroom_1",
+  "category": "Fried mushrooms",
+  "sheet_vol_ml": 15.98,
+  "meshfix_ml": 15.982535799556246,
+  "winding_ml": 15.83026430569729,
+  "ftetwild_ml": 15.960214521524001,
+  "meshfix_added_frac": -7.18757694396074e-06
+ },
+ {
+  "key": "Kiwi__new_kiwi_2",
+  "category": "Kiwi",
+  "sheet_vol_ml": 64.01,
+  "meshfix_ml": 64.0094911756369,
+  "winding_ml": 63.875309489657255,
+  "ftetwild_ml": 63.97041729219591,
+  "meshfix_added_frac": 2.8914358271543104e-06
+ },
+ {
+  "key": "Chicken_tender__tender_4",
+  "category": "Chicken_tender",
+  "sheet_vol_ml": 39.37,
+  "meshfix_ml": 39.3694515336381,
+  "winding_ml": 38.587597094748226,
+  "ftetwild_ml": 39.348046293426805,
+  "meshfix_added_frac": 3.5934617613398404e-07
+ },
+ {
+  "key": "French_toast__toast_3",
+  "category": "French_toast",
+  "sheet_vol_ml": 162.18,
+  "meshfix_ml": 162.18438424494786,
+  "winding_ml": 162.0039334667121,
+  "ftetwild_ml": 161.98237079470914,
+  "meshfix_added_frac": -1.0224893527451788e-06
+ },
+ {
+  "key": "Sweet Potato__new_sweet_potato_4",
+  "category": "Sweet Potato",
+  "sheet_vol_ml": 302.57,
+  "meshfix_ml": 302.0306267003898,
+  "winding_ml": 299.80529815966355,
+  "ftetwild_ml": 302.5091797129135,
+  "meshfix_added_frac": -0.0018383583258630674
+ },
+ {
+  "key": "French_toast__toast_5",
+  "category": "French_toast",
+  "sheet_vol_ml": 121.37,
+  "meshfix_ml": 121.36506949950454,
+  "winding_ml": 119.82016596350003,
+  "ftetwild_ml": 121.28464753118814,
+  "meshfix_added_frac": 1.5514178406342373e-06
+ },
+ {
+  "key": "Biscuits__new_biscuit_3",
+  "category": "Biscuits",
+  "sheet_vol_ml": 62.56,
+  "meshfix_ml": 62.5610994330527,
+  "winding_ml": 62.45274864884956,
+  "ftetwild_ml": 62.50091440459862,
+  "meshfix_added_frac": 6.83190849603898e-08
+ },
+ {
+  "key": "Falafel__new_falafel_4",
+  "category": "Falafel",
+  "sheet_vol_ml": 32.87,
+  "meshfix_ml": 32.869090796349845,
+  "winding_ml": 32.78728469028215,
+  "ftetwild_ml": 32.85960085735739,
+  "meshfix_added_frac": 1.398742723625359e-06
+ },
+ {
+  "key": "Chicken_wings__wings_3",
+  "category": "Chicken_wings",
+  "sheet_vol_ml": 111.55,
+  "meshfix_ml": 111.54413567637421,
+  "winding_ml": 110.78215262782602,
+  "ftetwild_ml": 111.42996288407603,
+  "meshfix_added_frac": -6.263542770709966e-05
+ },
+ {
+  "key": "Nutrition bars__new_nutrition_bar_1",
+  "category": "Nutrition bars",
+  "sheet_vol_ml": 58.6,
+  "meshfix_ml": 58.602540488508275,
+  "winding_ml": 58.44435858751647,
+  "ftetwild_ml": 58.5695831609048,
+  "meshfix_added_frac": -1.235548069493434e-06
+ },
+ {
+  "key": "Frankfurter_Sandwich__frank_sandwich_2",
+  "category": "Frankfurter_Sandwich",
+  "sheet_vol_ml": 589.83,
+  "meshfix_ml": 589.8246945289109,
+  "winding_ml": 585.5017637861151,
+  "ftetwild_ml": 589.4890946783287,
+  "meshfix_added_frac": 1.2715748081353995e-05
+ },
+ {
+  "key": "Bell Pepper__new_bell_pepper_3",
+  "category": "Bell Pepper",
+  "sheet_vol_ml": 12.67,
+  "meshfix_ml": 12.669618158473222,
+  "winding_ml": 12.50788644873014,
+  "ftetwild_ml": 12.656351340500553,
+  "meshfix_added_frac": 0.001251607318327827
+ },
+ {
+  "key": "Kiwi__new_kiwi_3",
+  "category": "Kiwi",
+  "sheet_vol_ml": 14.45,
+  "meshfix_ml": 14.45677308369872,
+  "winding_ml": 14.537801517119634,
+  "ftetwild_ml": 14.468517383375113,
+  "meshfix_added_frac": 0.0002894581761570558
+ },
+ {
+  "key": "Bell Pepper__new_bell_pepper_4",
+  "category": "Bell Pepper",
+  "sheet_vol_ml": 23.67,
+  "meshfix_ml": 23.668179051322625,
+  "winding_ml": 23.483679542516477,
+  "ftetwild_ml": 23.6392916980345,
+  "meshfix_added_frac": -2.7457975508658784e-05
+ },
+ {
+  "key": "Bell Pepper__new_bell_pepper_5",
+  "category": "Bell Pepper",
+  "sheet_vol_ml": 13.12,
+  "meshfix_ml": 13.124795307477635,
+  "winding_ml": 12.968679770768532,
+  "ftetwild_ml": 13.103743893472743,
+  "meshfix_added_frac": -1.8176295606928096e-05
+ },
+ {
+  "key": "Kiwi__new_kiwi_4",
+  "category": "Kiwi",
+  "sheet_vol_ml": 38.03,
+  "meshfix_ml": 38.03104285723612,
+  "winding_ml": 37.83614820798036,
+  "ftetwild_ml": 37.989079645444725,
+  "meshfix_added_frac": 6.364627249510707e-07
+ },
+ {
+  "key": "Fried mushrooms__new_fried_mushroom_3",
+  "category": "Fried mushrooms",
+  "sheet_vol_ml": 11.66,
+  "meshfix_ml": 11.659061957015133,
+  "winding_ml": 11.574690599079657,
+  "ftetwild_ml": 11.653554456699661,
+  "meshfix_added_frac": 4.329028449070329e-06
+ },
+ {
+  "key": "Chicken_Nugget__nugget_4",
+  "category": "Chicken_Nugget",
+  "sheet_vol_ml": 9.09,
+  "meshfix_ml": 9.088404407813599,
+  "winding_ml": 9.015527202689006,
+  "ftetwild_ml": 9.085749679172928,
+  "meshfix_added_frac": -1.4631132707272098e-06
+ },
+ {
+  "key": "Chicken_Nugget__nugget_6",
+  "category": "Chicken_Nugget",
+  "sheet_vol_ml": 11.06,
+  "meshfix_ml": 11.062782035566821,
+  "winding_ml": 11.036089945172755,
+  "ftetwild_ml": 11.060461433349674,
+  "meshfix_added_frac": 1.5911230730241158e-05
+ },
+ {
+  "key": "Crab cake__new_crab_cake_4",
+  "category": "Crab cake",
+  "sheet_vol_ml": 35.31,
+  "meshfix_ml": 35.30826403608958,
+  "winding_ml": 35.27639616126941,
+  "ftetwild_ml": 35.30162722729783,
+  "meshfix_added_frac": 1.6022744524449704e-05
+ },
+ {
+  "key": "Salmon_Grill__new_salmon_4",
+  "category": "Salmon_Grill",
+  "sheet_vol_ml": 100.59,
+  "meshfix_ml": 100.59229996649655,
+  "winding_ml": 100.35977450370635,
+  "ftetwild_ml": 100.56560115533883,
+  "meshfix_added_frac": -6.435162486814799e-07
+ },
+ {
+  "key": "Tomato_slice__new_tomato_slice_3",
+  "category": "Tomato_slice",
+  "sheet_vol_ml": 13.86,
+  "meshfix_ml": 13.777403913509776,
+  "winding_ml": 13.774249863495772,
+  "ftetwild_ml": 13.750135573957118,
+  "meshfix_added_frac": -0.0057446385437631845
+ },
+ {
+  "key": "Salmon_Grill__new_salmon_3",
+  "category": "Salmon_Grill",
+  "sheet_vol_ml": 54.05,
+  "meshfix_ml": 56.10684277826375,
+  "winding_ml": 55.93853151531948,
+  "ftetwild_ml": 56.08593630213654,
+  "meshfix_added_frac": 0.01896073621257023
+ }
+]

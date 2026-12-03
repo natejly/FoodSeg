@@ -30,3 +30,12 @@ def test_kind_stratification_each_kind_reaches_test():
     for k in ("flat", "bulky"):
         assert any(out[u] == "test" for u in uk if uk[u] == k)
         assert any(out[u] == "val" for u in uk if uk[u] == k)
+
+
+def test_new_families_follow_the_existing_member():
+    rows = [row("Chicken_breast"), row("Chicken_thighs"), row("Green_Bean"), row("Green_beans"), row("Apple")]
+    uk = S.unit_kinds(rows)
+    assert len(uk) == 3
+    ex = {S.unit_of("Chicken_breast"): "test"}
+    out = S.assign_new(ex, uk, seed=2)
+    assert out[S.unit_of("Chicken_thighs")] == "test"

@@ -1,0 +1,262 @@
+{
+ "metafood3d_Breaded_Fish_new_breaded_fish_2": {
+  "textures": [
+   "breaded_fish_2.jpg"
+  ],
+  "tex_res": [
+   4096,
+   4096
+  ],
+  "mean_lab": [
+   48.7,
+   8.3,
+   39.7
+  ],
+  "mean_chroma": 41.5,
+  "frac_grey": 0.175,
+  "frac_bluegreen": 0.003,
+  "hf_std": 4.24,
+  "lum_std": 25.1,
+  "uv_cov": 0.802
+ },
+ "metafood3d_Burger_new_burger_4": {
+  "textures": [
+   "burger_4.jpg"
+  ],
+  "tex_res": [
+   4096,
+   4096
+  ],
+  "mean_lab": [
+   26.1,
+   8.2,
+   16.5
+  ],
+  "mean_chroma": 20.4,
+  "frac_grey": 0.452,
+  "frac_bluegreen": 0.009,
+  "hf_std": 3.37,
+  "lum_std": 25.8,
+  "uv_cov": 0.536
+ },
+ "metafood3d_Cabbage_cabbage_2": {
+  "textures": [
+   "cabbage_2.jpg"
+  ],
+  "tex_res": [
+   2048,
+   2048
+  ],
+  "mean_lab": [
+   53.4,
+   -8.7,
+   31.2
+  ],
+  "mean_chroma": 33.1,
+  "frac_grey": 0.277,
+  "frac_bluegreen": 0.015,
+  "hf_std": 4.1,
+  "lum_std": 36.2,
+  "uv_cov": 0.662
+ },
+ "metafood3d_Cereal bars_new_cereal_bar_1": {
+  "textures": [
+   "new_cereal_bar_1.jpg"
+  ],
+  "tex_res": [
+   4096,
+   4096
+  ],
+  "mean_lab": [
+   34.8,
+   3.6,
+   28.9
+  ],
+  "mean_chroma": 32.0,
+  "frac_grey": 0.388,
+  "frac_bluegreen": 0.037,
+  "hf_std": 3.23,
+  "lum_std": 32.2,
+  "uv_cov": 0.632
+ },
+ "metafood3d_Cereal bars_new_cereal_bar_2": {
+  "textures": [
+   "new_cereal_bar_2.jpg"
+  ],
+  "tex_res": [
+   4096,
+   4096
+  ],
+  "mean_lab": [
+   16.7,
+   4.3,
+   -2.1
+  ],
+  "mean_chroma": 7.2,
+  "frac_grey": 0.588,
+  "frac_bluegreen": 0.102,
+  "hf_std": 1.9,
+  "lum_std": 14.4,
+  "uv_cov": 0.695
+ },
+ "metafood3d_Chicken_breast_breast_3": {
+  "textures": [
+   "breast_3.jpg"
+  ],
+  "tex_res": [
+   4096,
+   4096
+  ],
+  "mean_lab": [
+   34.5,
+   9.4,
+   31.4
+  ],
+  "mean_chroma": 35.3,
+  "frac_grey": 0.288,
+  "frac_bluegreen": 0.009,
+  "hf_std": 3.96,
+  "lum_std": 28.7,
+  "uv_cov": 0.653
+ },
+ "metafood3d_Chicken_thighs_thigh_5": {
+  "textures": [
+   "chicken_thigh_5.jpg"
+  ],
+  "tex_res": [
+   4096,
+   4096
+  ],
+  "mean_lab": [
+   35.7,
+   10.0,
+   34.8
+  ],
+  "mean_chroma": 37.4,
+  "frac_grey": 0.214,
+  "frac_bluegreen": 0.001,
+  "hf_std": 4.18,
+  "lum_std": 24.1,
+  "uv_cov": 0.825
+ },
+ "metafood3d_Cinnamon_Roll_cinnamon_bun_2": {
+  "textures": [
+   "cinnamon_bun_2.jpg"
+  ],
+  "tex_res": [
+   4096,
+   4096
+  ],
+  "mean_lab": [
+   57.1,
+   -0.4,
+   13.8
+  ],
+  "mean_chroma": 16.4,
+  "frac_grey": 0.382,
+  "frac_bluegreen": 0.01,
+  "hf_std": 5.14,
+  "lum_std": 35.5,
+  "uv_cov": 0.796
+ },
+ "metafood3d_Frankfurter_Sandwich_frank_sandwich_1": {
+  "textures": [
+   "Frank_Sandwich_1.jpg"
+  ],
+  "tex_res": [
+   3072,
+   3072
+  ],
+  "mean_lab": [
+   35.5,
+   4.1,
+   20.6
+  ],
+  "mean_chroma": 25.7,
+  "frac_grey": 0.31,
+  "frac_bluegreen": 0.044,
+  "hf_std": 4.0,
+  "lum_std": 29.2,
+  "uv_cov": 0.778
+ },
+ "metafood3d_Frankfurter_Sandwich_frank_sandwich_4": {
+  "textures": [
+   "frank_sandwich_4.jpg"
+  ],
+  "tex_res": [
+   2048,
+   2048
+  ],
+  "mean_lab": [
+   47.1,
+   4.6,
+   30.3
+  ],
+  "mean_chroma": 31.9,
+  "frac_grey": 0.309,
+  "frac_bluegreen": 0.006,
+  "hf_std": 3.84,
+  "lum_std": 32.0,
+  "uv_cov": 0.663
+ },
+ "metafood3d_Melons_melon_4": {
+  "textures": [
+   "melons_4.jpg"
+  ],
+  "tex_res": [
+   4096,
+   4096
+  ],
+  "mean_lab": [
+   35.6,
+   36.1,
+   40.6
+  ],
+  "mean_chroma": 55.3,
+  "frac_grey": 0.226,
+  "frac_bluegreen": 0.0,
+  "hf_std": 2.77,
+  "lum_std": 23.3,
+  "uv_cov": 0.886
+ },
+ "metafood3d_Onion_new_onion_3": {
+  "textures": [
+   "onion_3.jpg"
+  ],
+  "tex_res": [
+   4096,
+   4096
+  ],
+  "mean_lab": [
+   46.4,
+   0.7,
+   13.9
+  ],
+  "mean_chroma": 16.5,
+  "frac_grey": 0.31,
+  "frac_bluegreen": 0.0,
+  "hf_std": 3.94,
+  "lum_std": 34.4,
+  "uv_cov": 0.731
+ },
+ "metafood3d_Waffle_waffle_6": {
+  "textures": [
+   "waffle_6.jpg"
+  ],
+  "tex_res": [
+   4096,
+   4096
+  ],
+  "mean_lab": [
+   25.7,
+   7.1,
+   22.9
+  ],
+  "mean_chroma": 25.8,
+  "frac_grey": 0.379,
+  "frac_bluegreen": 0.001,
+  "hf_std": 2.65,
+  "lum_std": 24.4,
+  "uv_cov": 0.651
+ }
+}

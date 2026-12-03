@@ -12,7 +12,7 @@ Checks per object (flags are independent evidence, none uses the generator):
   vol_ratio    closed mesh: mesh volume vs sheet volume differs > 15 %; and `circular` = they agree to < 1e-3 (sheet derived from the mesh)
   typo         the sheet row only matched the object folder by fuzzy name
 `closure`: for each closed mesh, how much volume the underside contributes if it were an unscanned patch: remove the faces facing down by more
-than 45 deg, close with a centroid fan, compare. Also the area fraction of the flat bottom.
+than 45 deg, close with pymeshfix, compare. Also the area fraction of the flat bottom.
 """
 from __future__ import annotations
 
@@ -47,8 +47,8 @@ def closure_one(args) -> dict:
     out = {"category": rec["category"], "inst": rec["inst"], "closed_ml": true, "flat_bottom_area_frac": float(area[flat].sum() / area.sum()),
            "down45_area_frac": float(area[down45].sum() / area.sum()), "height_cm": h * 100}
     if len(Fp) > 100 and len(Fp) < len(F):
-        _, _, info = R.fan_cap(Vp, Fp)
-        out["fan_closed"] = info["closed"]
+        _, _, info = R.meshfix(Vp, Fp)
+        out["fan_closed"] = info["closed"]      # (key name kept) closed by meshfix
         if info["closed"]:
             out["volume_without_underside_ml"] = info["volume_ml"]
             out["underside_volume_frac"] = 1 - info["volume_ml"] / true

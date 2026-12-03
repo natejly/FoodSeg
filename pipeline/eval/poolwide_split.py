@@ -18,7 +18,19 @@ from pathlib import Path
 
 import numpy as np
 
-from .nightgen_plan import shape_kind, unit_of
+from .nightgen_plan import FAMILIES, shape_kind
+
+# v1 families plus the foods added by pool v2 that are near-identical to a family member (so they never straddle the split)
+FAMILIES_V2 = [set(f) for f in FAMILIES]
+FAMILIES_V2[0] = FAMILIES_V2[0] | {"Chicken_thighs"}
+FAMILIES_V2 += [{"Green_Bean", "Green_beans"}, {"Sandwich", "Peanut butter and jelly sandwiches"}, {"Cereal bars", "Nutrition bars"}]
+
+
+def unit_of(cat: str) -> str:
+    for f in FAMILIES_V2:
+        if cat in f:
+            return "+".join(sorted(f))
+    return cat
 
 TARGET = {"train": 0.65, "val": 0.15, "test": 0.20}
 
@@ -84,14 +96,14 @@ def cmd_assign(a) -> None:
     v1_counts = v1["counts"]
     out = {"seed": a.seed, "rule": "SPLIT.json assignments kept; new category units to the split with the largest shape-kind-stratified deficit "
            f"(target {TARGET}); families merged as in v1", "base": "SPLIT.json (nightgen v1)",
-           "counts": summarize(rows, cat_split), "counts_v1": v1_counts, "categories": cats, "families": v1["families"], "meshes": meshes}
+           "counts": summarize(rows, cat_split), "counts_v1": v1_counts, "categories": cats, "families": [sorted(f) for f in FAMILIES_V2], "meshes": meshes}
     Path(a.out).write_text(json.dumps(out, indent=1))
     print(json.dumps({"v2": out["counts"], "v1": {k: {"meshes": v["meshes"], "categories": v["categories"]} for k, v in v1_counts.items()}}, indent=1))
 
 
 def cmd_plan(a) -> None:
     from synth import segbench_plan as sp
-    from .nightgen_plan import (BUDGET, FALLBACK, SEEDBASE, build_split, queue_order)  # noqa: F401
+    from .nightgen_plan import FALLBACK, SEEDBASE, build_split, queue_order
     split = json.loads(Path(a.split_v2).read_text())
     cat_split = {c: s for s, cs in split["categories"].items() for c in cs}
     usable = sp.prep(a.pool, a.texstats, a.rejects, use_downrank=True)

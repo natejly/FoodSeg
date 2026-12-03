@@ -1,0 +1,602 @@
+{
+ "rejects": [
+  {
+   "id": "metafood3d_Burrito_burrito_2",
+   "reason": "uv_cov 0.99 with frac_grey 0.63, chroma 7.8, lum_std 13.8, hf_std 8.16 (highest): a grey smeared atlas; thumbnail reads as a wood/stone block, not a burrito"
+  },
+  {
+   "id": "metafood3d_Brownies_brownies_2",
+   "reason": "frac_bluegreen 0.405 (next highest 0.129), mean b* -7.4 (blue cast) on a dark L 16.5 texture: renders lavender/pink; sheet shows a purple-blue slab"
+  },
+  {
+   "id": "metafood3d_Chocolate_new_chocolate_1",
+   "reason": "frac_grey 0.60 and frac_bluegreen 0.103, mean a* -3.4: green-shifted chocolate; sheet shows a pale yellow-white bar with dark edge"
+  },
+  {
+   "id": "metafood3d_Sushi_sushi_3",
+   "reason": "frac_bluegreen 0.105, a* -5.9, chroma 11.6: cyan-tinted rice, thumbnail strongly blue-white"
+  },
+  {
+   "id": "metafood3d_Strawberry_strawberry_3",
+   "reason": "frac_bluegreen 0.129 (highest after brownies): teal-blue calyx, not a plausible leaf colour"
+  },
+  {
+   "id": "metafood3d_Brownies_brownies_1",
+   "reason": "frac_bluegreen 0.411, thumbnail purple-blue slab (same defect as rejected brownies_2)"
+  },
+  {
+   "id": "metafood3d_Melons_melon_1",
+   "reason": "black region on the top of the mesh in the preview (texture hole / open surface)"
+  },
+  {
+   "id": "metafood3d_Almonds_almond_1",
+   "reason": "three separate fragments 3 mL, not one item"
+  },
+  {
+   "id": "metafood3d_Almonds_almond_2",
+   "reason": "1 mL; blank thumbnail (geometry unverifiable)"
+  },
+  {
+   "id": "metafood3d_Almonds_almond_3",
+   "reason": "1 mL; blank thumbnail"
+  },
+  {
+   "id": "metafood3d_Almonds_almond_5",
+   "reason": "1 mL; blank thumbnail"
+  },
+  {
+   "id": "metafood3d_Almonds_new_almonds_2",
+   "reason": "two components, one black fragment"
+  },
+  {
+   "id": "metafood3d_Almonds_new_almonds_3",
+   "reason": "4 mL, blank thumbnail"
+  },
+  {
+   "id": "metafood3d_Biscuits_new_biscuit_2",
+   "reason": "teal-blue patches on the top face"
+  },
+  {
+   "id": "metafood3d_Blueberries_new_blueberry_2",
+   "reason": "1.6 cm / 2 mL, blank thumbnail, chroma 5.9 grey 0.62 frac_bluegreen 0.31"
+  },
+  {
+   "id": "metafood3d_Blueberries_new_blueberry_3",
+   "reason": "1 mL, blank thumbnail, chroma 5.9"
+  },
+  {
+   "id": "metafood3d_Blueberries_new_blueberry_4",
+   "reason": "1 mL, blank thumbnail, chroma 5.9"
+  },
+  {
+   "id": "metafood3d_Burrito_new_burrito_3",
+   "reason": "black patches (holes) on the wrap"
+  },
+  {
+   "id": "metafood3d_Carrot_carrot_9",
+   "reason": "large black hole in the preview"
+  },
+  {
+   "id": "metafood3d_Cucumber_new_cucumber_4",
+   "reason": "black hole across the slice, frac_bluegreen 0.227"
+  },
+  {
+   "id": "metafood3d_Green_beans_new_green_beans_4",
+   "reason": "scan of a bowl of beans (container-shaped, 427 mL, 15.8 cm)"
+  },
+  {
+   "id": "metafood3d_Hashbrown_new_hashbrown_4",
+   "reason": "preview shows a paper cup of fried chicken pieces: content does not match the label"
+  },
+  {
+   "id": "metafood3d_Melons_melon_3",
+   "reason": "black hole in the top face"
+  },
+  {
+   "id": "metafood3d_Nutrition bars_new_nutrition_bar_4",
+   "reason": "chroma 8.2, grey 0.51, frac_bluegreen 0.245: blue-grey dark bar"
+  },
+  {
+   "id": "metafood3d_Sausages_new_sausage_4",
+   "reason": "black open end in the preview"
+  },
+  {
+   "id": "metafood3d_Shrimp_shrimp_6",
+   "reason": "3 mL, blank thumbnail"
+  },
+  {
+   "id": "metafood3d_Sushi_sushi_5",
+   "reason": "blue-green tinted rice (same defect as rejected sushi_3)"
+  },
+  {
+   "id": "metafood3d_Tofu_new_tofu_2",
+   "reason": "large black patches"
+  },
+  {
+   "id": "metafood3d_Tomato_tomato_3",
+   "reason": "scan of a bowl of cherry tomatoes (container)"
+  },
+  {
+   "id": "metafood3d_Tomato_slice_new_tomato_slice_4",
+   "reason": "large black patch on the slice"
+  },
+  {
+   "id": "metafood3d_Tortilla_Chips_new_chips_3",
+   "reason": "texture file missing: magenta fallback in the preview, no texture stats"
+  },
+  {
+   "id": "metafood3d_Waffle_new_waffle_5",
+   "reason": "grey-blue speckled texture, chroma 24.6 (waffle_4 was down-ranked for the same speckle)"
+  },
+  {
+   "id": "metafood3d_Biscuits_new_biscuit_3",
+   "reason": "teal-tinted left half (chroma 22.3); same defect as rejected new_biscuit_2"
+  },
+  {
+   "id": "metafood3d_Broccoli_new_broccoli_2",
+   "reason": "scan of a bowl of broccoli (container)"
+  },
+  {
+   "id": "metafood3d_Cake_last_cake_1",
+   "reason": "silver foil-like texture: chroma 8.3, grey 0.61, frac_bluegreen 0.108"
+  },
+  {
+   "id": "metafood3d_Carrot_carrot_4",
+   "reason": "scan of a bowl of carrot pieces (container)"
+  },
+  {
+   "id": "metafood3d_Carrot_new_carrot_1",
+   "reason": "scan of a bowl of carrot pieces (container)"
+  },
+  {
+   "id": "metafood3d_Cereal bars_new_cereal_bar_2",
+   "reason": "dark purple bar: chroma 7.2, grey 0.59, frac_bluegreen 0.10"
+  },
+  {
+   "id": "metafood3d_Chicken_Nugget_nugget_6",
+   "reason": "large black hole in the preview"
+  },
+  {
+   "id": "metafood3d_Chocolate_new_chocolate_3",
+   "reason": "bowl of dark chips (container)"
+  },
+  {
+   "id": "metafood3d_Crab_new_crab_2",
+   "reason": "round pale disc with a rim, 169 mL: container-shaped scan"
+  },
+  {
+   "id": "metafood3d_Edamame_new_edamame_5",
+   "reason": "scan of a bowl of edamame (container)"
+  },
+  {
+   "id": "metafood3d_French_Fry_new_fries_3",
+   "reason": "paper cone of fries (container), 14.5 cm"
+  },
+  {
+   "id": "metafood3d_Fried mushrooms_new_fried_mushroom_2",
+   "reason": "black hole in the preview"
+  },
+  {
+   "id": "metafood3d_Green_beans_green_beans_1",
+   "reason": "scan of a bowl of green beans (container)"
+  },
+  {
+   "id": "metafood3d_Green_beans_new_green_beans_1",
+   "reason": "scan of a bowl of green beans (container)"
+  },
+  {
+   "id": "metafood3d_Green_beans_new_green_beans_3",
+   "reason": "scan of a bowl of green beans (container)"
+  },
+  {
+   "id": "metafood3d_Hashbrown_new_hashbrown_1",
+   "reason": "foil packaging bag (blue / silver), 671 mL: not a food surface"
+  },
+  {
+   "id": "metafood3d_Melons_melon_4",
+   "reason": "large black triangular hole in the preview"
+  },
+  {
+   "id": "metafood3d_Nutrition bars_new_nutrition_bar_2",
+   "reason": "purple cast"
+  },
+  {
+   "id": "metafood3d_Nutrition bars_new_nutrition_bar_3",
+   "reason": "dark purple cast"
+  },
+  {
+   "id": "metafood3d_Nutrition bars_new_nutrition_bar_5",
+   "reason": "chroma 8.9, grey 0.50, frac_bluegreen 0.247"
+  },
+  {
+   "id": "metafood3d_Pasta_mixed_dishes_new_pasta_and_mixed_dishes_3",
+   "reason": "scan of a bowl with sauce (container), 400 mL"
+  },
+  {
+   "id": "metafood3d_Pork_Chop_pork_chop_4",
+   "reason": "purple / dark blue patches"
+  },
+  {
+   "id": "metafood3d_Quesadilla_quesadilla_1",
+   "reason": "iridescent blue-purple patches"
+  },
+  {
+   "id": "metafood3d_Sandwich_sandwich_1",
+   "reason": "teal-green and purple patches (frac_bluegreen 0.177)"
+  },
+  {
+   "id": "metafood3d_Shrimp_shrimp_7",
+   "reason": "scan of a bowl of shrimp (container)"
+  },
+  {
+   "id": "metafood3d_Sweet Potato_new_sweet_potato_4",
+   "reason": "dull purple-blue speckle: chroma 10.3, grey 0.47, frac_bluegreen 0.157"
+  },
+  {
+   "id": "metafood3d_Sweet Potato_new_sweet_potato_5",
+   "reason": "bowl of yellow content (container), 335 mL"
+  },
+  {
+   "id": "metafood3d_Breaded_Fish_new_breaded_fish_2",
+   "reason": "closure not accepted: after 3 patch rounds 3 edges still have inconsistent orientation (pymeshfix + fan cap)"
+  },
+  {
+   "id": "metafood3d_Frankfurter_Sandwich_frank_sandwich_1",
+   "reason": "closure not accepted: after 3 patch rounds 3 edges still have inconsistent orientation"
+  }
+ ],
+ "downrank": [
+  {
+   "id": "metafood3d_Waffle_new_waffle_4",
+   "reason": "frac_bluegreen 0.026, blue speckle visible on the grid in the sheet"
+  },
+  {
+   "id": "metafood3d_Peach_new_peach_3",
+   "reason": "lowest hf_std 1.89 (mush at 64 spp) and purple-brown blotches; pilot peach rendered purple blotchy"
+  },
+  {
+   "id": "metafood3d_Sweet Potato_new_sweet_potato_3",
+   "reason": "dark purple blotchy skin, L 24.9, hf_std 2.21"
+  },
+  {
+   "id": "metafood3d_Kiwi_new_kiwi_1",
+   "reason": "hf_std 2.04, L 22.5, frac_bluegreen 0.058, frac_grey 0.51: dull low-detail texture; pilot kiwi rendered yellow"
+  },
+  {
+   "id": "metafood3d_Falafel_new_falafel_3",
+   "reason": "very dark and low chroma: L 13.8, chroma 10.4"
+  },
+  {
+   "id": "metafood3d_Onion_new_onion_1",
+   "reason": "L 16.8, chroma 11.8: dark purple, reads as under-exposed"
+  },
+  {
+   "id": "metafood3d_Apple_apple_2",
+   "reason": "purple-red blotch cast in sheet, L 27.2"
+  },
+  {
+   "id": "metafood3d_Cake_cake_4",
+   "reason": "uv_cov 0.99 with frac_grey 0.53 and chroma 9.3: largely grey atlas"
+  },
+  {
+   "id": "metafood3d_Melons_melon_10",
+   "reason": "chroma 65.1 (max), lum_std 9.9 (near-flat): over-saturated flat texture"
+  },
+  {
+   "id": "metafood3d_Chicken_Nugget_nugget_2",
+   "reason": "identical texture stats to nugget_1 (duplicate)"
+  },
+  {
+   "id": "metafood3d_Banana_banana3",
+   "reason": "oversized: 21.0 cm extent"
+  },
+  {
+   "id": "metafood3d_Omelet_new_omlet_2",
+   "reason": "oversized: 20.2 cm extent, 294 mL"
+  },
+  {
+   "id": "metafood3d_Tortilla_new_tortilla_4",
+   "reason": "oversized: 19.1 cm extent"
+  },
+  {
+   "id": "metafood3d_Corn_Stick_corn1",
+   "reason": "oversized: 18.8 cm extent, 263 mL"
+  },
+  {
+   "id": "metafood3d_Carrot_carrot_3",
+   "reason": "oversized: 18.1 cm extent"
+  },
+  {
+   "id": "metafood3d_Burger_new_burger_1",
+   "reason": "446 mL: larger than most items (kept, but dominates a plate)"
+  },
+  {
+   "id": "metafood3d_Chocolate_new_chocolate_4",
+   "reason": "branded Snickers wrapper, chroma 8.3 grey 0.59"
+  },
+  {
+   "id": "metafood3d_Cinnamon_Roll_cinnamon_bun_1",
+   "reason": "washed out: chroma 15, grey 0.54"
+  },
+  {
+   "id": "metafood3d_Peach_new_peach_1",
+   "reason": "purple-brown blotches (peach_3 was down-ranked for it)"
+  },
+  {
+   "id": "metafood3d_Corn_Stick_corn2",
+   "reason": "oversized: 20.5 cm"
+  },
+  {
+   "id": "metafood3d_Carrot_carrot_1",
+   "reason": "oversized: 21.1 cm"
+  },
+  {
+   "id": "metafood3d_Breaded_Fish_breaded_fish_1",
+   "reason": "oversized: 18.6 cm"
+  },
+  {
+   "id": "metafood3d_Bagel_new_bagel_1",
+   "reason": "dark dull texture, chroma 18 grey 0.44"
+  },
+  {
+   "id": "metafood3d_Banana_banana4",
+   "reason": "oversized: 20.2 cm"
+  },
+  {
+   "id": "metafood3d_Banana_banana5",
+   "reason": "oversized: 20.5 cm"
+  },
+  {
+   "id": "metafood3d_Broccoli_new_broccoli_1",
+   "reason": "458 mL: dominates a plate"
+  },
+  {
+   "id": "metafood3d_Carrot_carrot_6",
+   "reason": "oversized: 21.6 cm"
+  },
+  {
+   "id": "metafood3d_Cereal bars_new_cereal_bar_4",
+   "reason": "frac_bluegreen 0.108, whitish with blue edge"
+  },
+  {
+   "id": "metafood3d_Chocolate_new_chocolate_2",
+   "reason": "branded KitKat wrapper, grey 0.50 chroma 11.5"
+  },
+  {
+   "id": "metafood3d_Cinnamon_Roll_cinnamon_bun_4",
+   "reason": "416 mL, 12.5 cm: large, chroma 13.5"
+  },
+  {
+   "id": "metafood3d_Cinnamon_Roll_cinnamon_bun_5",
+   "reason": "364 mL: large"
+  },
+  {
+   "id": "metafood3d_Cinnamon_Roll_new_cinnamon_roll_1",
+   "reason": "green tint on the top, chroma 15.5"
+  },
+  {
+   "id": "metafood3d_Corn dog_new_corn_dog_4",
+   "reason": "oversized: 21.7 cm"
+  },
+  {
+   "id": "metafood3d_Corn_Stick_corn6",
+   "reason": "oversized: 18.9 cm, 307 mL"
+  },
+  {
+   "id": "metafood3d_Edamame_new_edamame_4",
+   "reason": "a pile of pods, 19.2 cm, 170 mL"
+  },
+  {
+   "id": "metafood3d_Edamame_new_edamame_1",
+   "reason": "4 mL: tiny"
+  },
+  {
+   "id": "metafood3d_Green_Bean_green_bean_1",
+   "reason": "teal-green cast, frac_bluegreen 0.22"
+  },
+  {
+   "id": "metafood3d_Green_Bean_green_bean_2",
+   "reason": "3 mL tiny, frac_bluegreen 0.208"
+  },
+  {
+   "id": "metafood3d_Green_Bean_new_green_bean_3",
+   "reason": "4 mL: tiny"
+  },
+  {
+   "id": "metafood3d_Kiwi_new_kiwi_5",
+   "reason": "dull yellow, grey 0.53 (kiwi_1 down-ranked for the same)"
+  },
+  {
+   "id": "metafood3d_Melons_melon_2",
+   "reason": "dark rectangular notch visible in the preview"
+  },
+  {
+   "id": "metafood3d_Omelet_omelet_3",
+   "reason": "oversized: 20.6 cm, 350 mL"
+  },
+  {
+   "id": "metafood3d_Tortilla_Chips_new_chips_2",
+   "reason": "3 mL tiny"
+  },
+  {
+   "id": "metafood3d_Tortilla_Chips_new_chips_4",
+   "reason": "3 mL tiny"
+  },
+  {
+   "id": "metafood3d_Tortilla_Chips_tortilla_corn_chip_1",
+   "reason": "4 mL tiny"
+  },
+  {
+   "id": "metafood3d_Baked_Potato_potato_2",
+   "reason": "pale grey-white texture, chroma 14.2"
+  },
+  {
+   "id": "metafood3d_Banana_banana1",
+   "reason": "oversized: 21.4 cm"
+  },
+  {
+   "id": "metafood3d_Banana_banana2",
+   "reason": "oversized: 18.5 cm"
+  },
+  {
+   "id": "metafood3d_Banana_banana6",
+   "reason": "oversized: 19.7 cm"
+  },
+  {
+   "id": "metafood3d_Bell Pepper_new_bell_pepper_4",
+   "reason": "dark blue-green cast"
+  },
+  {
+   "id": "metafood3d_Biscuits_biscuit1",
+   "reason": "mottled orange / white, grey 0.58"
+  },
+  {
+   "id": "metafood3d_Biscuits_biscuit2",
+   "reason": "mottled, grey 0.58"
+  },
+  {
+   "id": "metafood3d_Biscuits_biscuit3",
+   "reason": "mottled, grey 0.57"
+  },
+  {
+   "id": "metafood3d_Broccoli_broccoli_6",
+   "reason": "oversized: 19.9 cm, 403 mL"
+  },
+  {
+   "id": "metafood3d_Burger_burger_2",
+   "reason": "420 mL with a cyan fringe"
+  },
+  {
+   "id": "metafood3d_Burger_new_burger_3",
+   "reason": "408 mL"
+  },
+  {
+   "id": "metafood3d_Burrito_new_burrito_4",
+   "reason": "521 mL, olive-green"
+  },
+  {
+   "id": "metafood3d_Cabbage_cabbage_6",
+   "reason": "pile of shredded cabbage"
+  },
+  {
+   "id": "metafood3d_Cake_last_cake_4",
+   "reason": "413 mL, grey 0.57"
+  },
+  {
+   "id": "metafood3d_Carrot_carrot_8",
+   "reason": "pile of shredded carrot, 17 cm, 312 mL"
+  },
+  {
+   "id": "metafood3d_Cinnamon_Roll_cinnamon_bun_2",
+   "reason": "blue-tinted top, chroma 16.4"
+  },
+  {
+   "id": "metafood3d_Cinnamon_Roll_cinnamon_bun_6",
+   "reason": "411 mL"
+  },
+  {
+   "id": "metafood3d_Cookies_cookies_1",
+   "reason": "Oreo-like: chroma 7.0, grey 0.55, frac_bluegreen 0.21"
+  },
+  {
+   "id": "metafood3d_Corn dog_new_corn_dog_1",
+   "reason": "oversized: 18.0 cm"
+  },
+  {
+   "id": "metafood3d_Corn dog_new_corn_dog_2",
+   "reason": "oversized: 18.0 cm"
+  },
+  {
+   "id": "metafood3d_Corn dog_new_corn_dog_3",
+   "reason": "oversized: 20.9 cm"
+  },
+  {
+   "id": "metafood3d_Corn dog_new_corn_dog_5",
+   "reason": "oversized: 20.2 cm"
+  },
+  {
+   "id": "metafood3d_Corn_Stick_corn3",
+   "reason": "oversized: 19.3 cm"
+  },
+  {
+   "id": "metafood3d_Corn_Stick_corn4",
+   "reason": "oversized: 19.9 cm"
+  },
+  {
+   "id": "metafood3d_Corn_Stick_corn5",
+   "reason": "oversized: 21.0 cm"
+  },
+  {
+   "id": "metafood3d_Cucumber_new_cucumber_3",
+   "reason": "dark: chroma 12.3, frac_bluegreen 0.26"
+  },
+  {
+   "id": "metafood3d_Falafel_new_falafel_2",
+   "reason": "dark: chroma 11.4, grey 0.52"
+  },
+  {
+   "id": "metafood3d_Frankfurter_Sandwich_frank_sandwich_2",
+   "reason": "oversized: 21.9 cm, 590 mL"
+  },
+  {
+   "id": "metafood3d_French_toast_toast_2",
+   "reason": "393 mL"
+  },
+  {
+   "id": "metafood3d_Lasagna_new_lasagna_2",
+   "reason": "oversized: 18.2 cm, 342 mL"
+  },
+  {
+   "id": "metafood3d_Lobster_new_lobster_1",
+   "reason": "oversized: 18.6 cm"
+  },
+  {
+   "id": "metafood3d_Omelet_new_omlet_3",
+   "reason": "oversized: 21.7 cm"
+  },
+  {
+   "id": "metafood3d_Omelet_omelet_1",
+   "reason": "oversized: 20.6 cm, 372 mL"
+  },
+  {
+   "id": "metafood3d_Omelet_omelet_2",
+   "reason": "oversized: 19.7 cm"
+  },
+  {
+   "id": "metafood3d_Pancake_pancake_1",
+   "reason": "531 mL, 16.2 cm"
+  },
+  {
+   "id": "metafood3d_Pasta_mixed_dishes_new_pasta_and_mixed_dishes_1",
+   "reason": "pile of noodles, 17.5 cm, 357 mL"
+  },
+  {
+   "id": "metafood3d_Pasta_mixed_dishes_new_pasta_and_mixed_dishes_2",
+   "reason": "pile, 21.1 cm"
+  },
+  {
+   "id": "metafood3d_Pie_apple_pie_1",
+   "reason": "dull: chroma 19.5, grey 0.54"
+  },
+  {
+   "id": "metafood3d_Pizza_pizza1",
+   "reason": "teal patches on the toppings (frac_bluegreen 0.035)"
+  },
+  {
+   "id": "metafood3d_Sandwich_sandwich_2",
+   "reason": "dark brown with a purple top edge"
+  },
+  {
+   "id": "metafood3d_Tortilla_tortilla_1",
+   "reason": "oversized: 20.7 cm"
+  },
+  {
+   "id": "metafood3d_Waffle_waffle_6",
+   "reason": "472 mL"
+  },
+  {
+   "id": "metafood3d_Waffle_waffle_7",
+   "reason": "579 mL"
+  }
+ ]
+}

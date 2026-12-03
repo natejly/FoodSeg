@@ -40,6 +40,23 @@ def merge_rejects(files: list[dict]) -> dict:
     return out
 
 
+def fill_from_sheet(rows: list[dict], sheet: list[dict]) -> int:
+    """Rows whose (category, object) did not match the sheet exactly (typos: 'carrrot_8', 'new_edammame_4') have no mass / nutrition: take them
+    from the fuzzy-matched sheet row and record it in `sheet_match`."""
+    from .poolwide_inventory import sheet_lookup
+    get = sheet_lookup(sheet)
+    n = 0
+    for r in rows:
+        if r.get("mass_g") is None:
+            sh, how = get(r["category"], r["object"])
+            if sh:
+                r.update(mass_g=sh["weight_g"], kcal=sh["kcal"], protein_g=sh["protein_g"], fat_g=sh["fat_g"], carb_g=sh["carb_g"],
+                         fndds_code=sh["fndds"], ref_volume_ml=sh["volume_ml"], sheet_match=how)
+                r["density_g_ml"] = sh["weight_g"] / r["volume_ml"] if r["volume_ml"] else None
+                n += 1
+    return n
+
+
 def build(base: list[dict], extra: list[dict], rejects: dict, audit: dict[str, dict]) -> tuple[list[dict], list[dict]]:
     rej = {r["id"]: r["reason"] for r in rejects["rejects"]}
     down = {r["id"]: r["reason"] for r in rejects["downrank"]}
@@ -80,10 +97,19 @@ def main() -> None:
     b.add_argument("--extra-rejects", action="append", default=[])
     b.add_argument("--extra-texstats", action="append", default=[])
     b.add_argument("--audit", default=None)
+    b.add_argument("--sheet", default=None, help="sheet.json: fills mass for rows that matched the sheet only by fuzzy name")
+    b.add_argument("--drop-id", action="append", default=[], help="ids to drop from --extra (superseded rows)")
+    b.add_argument("--drop-ids-file", default=None, help="jsonl whose rows' ids are dropped from the earlier --extra files (later files win)")
     b.add_argument("--out-dir", required=True)
     a = ap.parse_args()
     base = read_jsonl(a.base)
-    extra = [r for p in a.extra for r in read_jsonl(p)]
+    extra: list[dict] = []
+    for p in a.extra:                                               # a later file replaces rows of the same id
+        new = read_jsonl(p)
+        ids = {r["id"] for r in new}
+        extra = [r for r in extra if r["id"] not in ids] + new
+    if a.sheet:
+        print("mass filled from fuzzy sheet match:", fill_from_sheet(extra, json.loads(Path(a.sheet).read_text())))
     rejects = merge_rejects([json.loads(Path(p).read_text()) for p in [a.base_rejects, *a.extra_rejects]])
     audit = {}
     if a.audit:

@@ -19,14 +19,19 @@ def prep(selection: Path, out: Path) -> int:
     return len(ex)
 
 
-def post_rows(rows: list[dict]) -> list[dict]:
+def post_rows(rows: list[dict], tag: str = "v2_extra33", report: dict | None = None) -> list[dict]:
     """Same fields as $P/mf3dplate/assets_mf3d.jsonl; the split is left to the pool builder (`split: null`) and the
     provenance is recorded."""
     out = []
     for r in rows:
         r = dict(r)
         r["split"] = None
-        r["pool"] = "v2_extra33"
+        r["pool"] = tag
+        if report is not None:                                  # repaired meshes: the OBJ is a closed copy (poolwide_patch), say so
+            rp = report.get((r["category"], r["object"]))
+            r["volume_source"] = "mesh_repaired_meshfix"
+            r["repair"] = {k: rp.get(k) for k in ("meshfix_volume_ml", "open_div_ml", "open_boundary_edges", "n_new_faces", "n_removed_faces",
+                                                 "n_new_vertices")} if rp else None
         r["leakage_note"] = "object also used to tune single-item (MF3D e2e) constants"
         out.append(r)
     return out
@@ -59,13 +64,17 @@ def main() -> None:
     sub = ap.add_subparsers(dest="cmd", required=True)
     s = sub.add_parser("prep"); s.add_argument("--selection", required=True); s.add_argument("--out", required=True)
     s = sub.add_parser("post"); s.add_argument("--index", required=True); s.add_argument("--out", required=True)
+    s.add_argument("--tag", default="v2_extra33"); s.add_argument("--report", default=None)
     s = sub.add_parser("collision"); s.add_argument("--index", required=True); s.add_argument("--cache", required=True); s.add_argument("--out", required=True)
     a = ap.parse_args()
     if a.cmd == "prep":
         print(prep(Path(a.selection), Path(a.out)), "selected")
     elif a.cmd == "post":
         rows = [json.loads(l) for l in open(a.index) if l.strip()]
-        Path(a.out).write_text("".join(json.dumps(r) + "\n" for r in post_rows(rows)))
+        rep = None
+        if a.report:
+            rep = {(r["category"], r["inst"]): r for r in map(json.loads, open(a.report))}
+        Path(a.out).write_text("".join(json.dumps(r) + "\n" for r in post_rows(rows, a.tag, rep)))
         print(len(rows), "rows")
     else:
         rows = [json.loads(l) for l in open(a.index) if l.strip()]

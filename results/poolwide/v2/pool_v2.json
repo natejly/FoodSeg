@@ -1,0 +1,8277 @@
+{
+ "version": "pool_v2",
+ "n_entries": 406,
+ "n_usable": 345,
+ "categories_usable": 75,
+ "by_origin_status": {
+  "v1/excluded_reject": 5,
+  "v1/usable": 35,
+  "v1/usable_downranked": 16,
+  "v2_extra33/excluded_reject": 27,
+  "v2_extra33/usable": 91,
+  "v2_extra33/usable_downranked": 29,
+  "v2_repaired/excluded_reject": 29,
+  "v2_repaired/usable": 131,
+  "v2_repaired/usable_downranked": 43
+ },
+ "meshes": [
+  {
+   "id": "metafood3d_Apple_apple_2",
+   "category": "Apple",
+   "name": "apple",
+   "origin": "v1",
+   "status": "usable_downranked",
+   "reason": "purple-red blotch cast in sheet, L 27.2",
+   "volume_ml": 234.01265982785696,
+   "volume_source": "mesh_weld",
+   "mass_g": 195.0,
+   "density_g_ml": 0.8332882509153341,
+   "extent_m": [
+    0.076736,
+    0.073353,
+    0.078458
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Avocado_avocado_3",
+   "category": "Avocado",
+   "name": "avocado",
+   "origin": "v1",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 83.41915909839835,
+   "volume_source": "mesh_weld",
+   "mass_g": 82.0,
+   "density_g_ml": 0.9829876120337732,
+   "extent_m": [
+    0.069709,
+    0.087165,
+    0.036670999999999995
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Bagel_bagel_2",
+   "category": "Bagel",
+   "name": "bagel",
+   "origin": "v1",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 281.0901441926581,
+   "volume_source": "mesh_weld",
+   "mass_g": 92.0,
+   "density_g_ml": 0.32729713901652685,
+   "extent_m": [
+    0.114783,
+    0.10899500000000001,
+    0.041881999999999996
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Baked_Potato_potato_1",
+   "category": "Baked_Potato",
+   "name": "baked potato",
+   "origin": "v1",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 234.7913435900901,
+   "volume_source": "mesh_weld",
+   "mass_g": 230.0,
+   "density_g_ml": 0.9795931846684474,
+   "extent_m": [
+    0.06980700000000001,
+    0.11940999999999999,
+    0.052717
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Banana_banana3",
+   "category": "Banana",
+   "name": "banana",
+   "origin": "v1",
+   "status": "usable_downranked",
+   "reason": "oversized: 21.0 cm extent",
+   "volume_ml": 201.58306073403395,
+   "volume_source": "mesh_weld",
+   "mass_g": 187.0,
+   "density_g_ml": 0.9276573106840825,
+   "extent_m": [
+    0.08413,
+    0.20954099999999998,
+    0.044859
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Breaded_Fish_breaded_fish_3",
+   "category": "Breaded_Fish",
+   "name": "breaded fish",
+   "origin": "v1",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 162.4099175290522,
+   "volume_source": "mesh_weld",
+   "mass_g": 109.0,
+   "density_g_ml": 0.6711412803993443,
+   "extent_m": [
+    0.08204,
+    0.153103,
+    0.06673100000000001
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Broccoli_broccoli_3",
+   "category": "Broccoli",
+   "name": "broccoli",
+   "origin": "v1",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 32.69864456844015,
+   "volume_source": "mesh_weld",
+   "mass_g": 20.0,
+   "density_g_ml": 0.6116461481496227,
+   "extent_m": [
+    0.052240999999999996,
+    0.053873000000000004,
+    0.044558
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Brownies_brownies_2",
+   "category": "Brownies",
+   "name": "brownies",
+   "origin": "v1",
+   "status": "excluded_reject",
+   "reason": "frac_bluegreen 0.405 (next highest 0.129), mean b* -7.4 (blue cast) on a dark L 16.5 texture: renders lavender/pink; sheet shows a purple-blue slab",
+   "volume_ml": 84.10163275022083,
+   "volume_source": "mesh_weld",
+   "mass_g": 97.0,
+   "density_g_ml": 1.1533664309239622,
+   "extent_m": [
+    0.06547700000000001,
+    0.06600700000000001,
+    0.025190999999999998
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Burger_new_burger_1",
+   "category": "Burger",
+   "name": "burger",
+   "origin": "v1",
+   "status": "usable_downranked",
+   "reason": "446 mL: larger than most items (kept, but dominates a plate)",
+   "volume_ml": 445.7622401957296,
+   "volume_source": "mesh_weld",
+   "mass_g": 200.0,
+   "density_g_ml": 0.4486696762654954,
+   "extent_m": [
+    0.13910699999999998,
+    0.125655,
+    0.07228399999999999
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Burrito_burrito_2",
+   "category": "Burrito",
+   "name": "burrito",
+   "origin": "v1",
+   "status": "excluded_reject",
+   "reason": "uv_cov 0.99 with frac_grey 0.63, chroma 7.8, lum_std 13.8, hf_std 8.16 (highest): a grey smeared atlas; thumbnail reads as a wood/stone block, not a burrito",
+   "volume_ml": 542.8741332431698,
+   "volume_source": "mesh_weld",
+   "mass_g": 535.0,
+   "density_g_ml": 0.9854954716738313,
+   "extent_m": [
+    0.086657,
+    0.182535,
+    0.055135
+   ],
+   "audit_flags": [
+    "atwater"
+   ],
+   "mass_suspect": true,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Cake_cake_4",
+   "category": "Cake",
+   "name": "cake",
+   "origin": "v1",
+   "status": "usable_downranked",
+   "reason": "uv_cov 0.99 with frac_grey 0.53 and chroma 9.3: largely grey atlas",
+   "volume_ml": 148.3539628598529,
+   "volume_source": "mesh_weld",
+   "mass_g": 121.0,
+   "density_g_ml": 0.8156169047826942,
+   "extent_m": [
+    0.061195,
+    0.116236,
+    0.061348
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Carrot_carrot_3",
+   "category": "Carrot",
+   "name": "carrot",
+   "origin": "v1",
+   "status": "usable_downranked",
+   "reason": "oversized: 18.1 cm extent",
+   "volume_ml": 164.39346212933958,
+   "volume_source": "mesh_weld",
+   "mass_g": 134.0,
+   "density_g_ml": 0.8151175738033489,
+   "extent_m": [
+    0.141696,
+    0.181469,
+    0.042436
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Cauliflower_new_cauliflower_3",
+   "category": "Cauliflower",
+   "name": "cauliflower",
+   "origin": "v1",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 79.1890402633078,
+   "volume_source": "mesh_weld",
+   "mass_g": 66.0,
+   "density_g_ml": 0.833448666388006,
+   "extent_m": [
+    0.059322,
+    0.078624,
+    0.049741
+   ],
+   "audit_flags": [
+    "atwater",
+    "cat_density"
+   ],
+   "mass_suspect": true,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Chicken_Nugget_nugget_1",
+   "category": "Chicken_Nugget",
+   "name": "chicken nugget",
+   "origin": "v1",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 22.52415093890564,
+   "volume_source": "mesh_weld",
+   "mass_g": 14.0,
+   "density_g_ml": 0.621555060520306,
+   "extent_m": [
+    0.036780999999999994,
+    0.057885,
+    0.021460999999999997
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Chicken_Nugget_nugget_2",
+   "category": "Chicken_Nugget",
+   "name": "chicken nugget",
+   "origin": "v1",
+   "status": "usable_downranked",
+   "reason": "identical texture stats to nugget_1 (duplicate)",
+   "volume_ml": 22.52415166383832,
+   "volume_source": "mesh_weld",
+   "mass_g": 15.0,
+   "density_g_ml": 0.6659518291240214,
+   "extent_m": [
+    0.036831,
+    0.057819,
+    0.020848000000000002
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Chicken_breast_breast_1",
+   "category": "Chicken_breast",
+   "name": "chicken breast",
+   "origin": "v1",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 116.27294943883126,
+   "volume_source": "mesh_weld",
+   "mass_g": 78.0,
+   "density_g_ml": 0.6708353092998139,
+   "extent_m": [
+    0.100333,
+    0.12026200000000001,
+    0.032375999999999995
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Chicken_tender_tender_2",
+   "category": "Chicken_tender",
+   "name": "chicken tender",
+   "origin": "v1",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 45.847757766057164,
+   "volume_source": "mesh_weld",
+   "mass_g": 44.0,
+   "density_g_ml": 0.9596979687537712,
+   "extent_m": [
+    0.040671,
+    0.110462,
+    0.028808999999999998
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Chicken_wings_wings_1",
+   "category": "Chicken_wings",
+   "name": "chicken wings",
+   "origin": "v1",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 81.42304068557996,
+   "volume_source": "mesh_weld",
+   "mass_g": 59.0,
+   "density_g_ml": 0.7246106200802804,
+   "extent_m": [
+    0.07402,
+    0.073306,
+    0.060786
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Chocolate_new_chocolate_1",
+   "category": "Chocolate",
+   "name": "chocolate",
+   "origin": "v1",
+   "status": "excluded_reject",
+   "reason": "frac_grey 0.60 and frac_bluegreen 0.103, mean a* -3.4: green-shifted chocolate; sheet shows a pale yellow-white bar with dark edge",
+   "volume_ml": 55.55691767669455,
+   "volume_source": "mesh_weld",
+   "mass_g": 59.0,
+   "density_g_ml": 1.0619739623307032,
+   "extent_m": [
+    0.093414,
+    0.096197,
+    0.014060000000000001
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Cinnamon_Roll_cinnamon_bun_3",
+   "category": "Cinnamon_Roll",
+   "name": "cinnamon roll",
+   "origin": "v1",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 181.6506703977981,
+   "volume_source": "mesh_weld",
+   "mass_g": 73.0,
+   "density_g_ml": 0.40187024820848044,
+   "extent_m": [
+    0.080704,
+    0.091643,
+    0.042195
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Cookies_cookies_3",
+   "category": "Cookies",
+   "name": "cookies",
+   "origin": "v1",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 60.33061847880085,
+   "volume_source": "mesh_weld",
+   "mass_g": 50.0,
+   "density_g_ml": 0.8287665742655886,
+   "extent_m": [
+    0.061533,
+    0.08879200000000001,
+    0.017638
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Cookies_cookies_5",
+   "category": "Cookies",
+   "name": "cookies",
+   "origin": "v1",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 57.82061506975399,
+   "volume_source": "mesh_weld",
+   "mass_g": 43.0,
+   "density_g_ml": 0.7436793944188486,
+   "extent_m": [
+    0.086508,
+    0.08463499999999999,
+    0.017816
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Corn_Stick_corn1",
+   "category": "Corn_Stick",
+   "name": "corn stick",
+   "origin": "v1",
+   "status": "usable_downranked",
+   "reason": "oversized: 18.8 cm extent, 263 mL",
+   "volume_ml": 263.1001283116903,
+   "volume_source": "mesh_weld",
+   "mass_g": 242.0,
+   "density_g_ml": 0.9198019079386638,
+   "extent_m": [
+    0.051054,
+    0.18787700000000002,
+    0.050364
+   ],
+   "audit_flags": [
+    "atwater"
+   ],
+   "mass_suspect": true,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Crab cake_new_crab_cake_3",
+   "category": "Crab cake",
+   "name": "crab cake",
+   "origin": "v1",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 28.68568475705718,
+   "volume_source": "mesh_weld",
+   "mass_g": 25.0,
+   "density_g_ml": 0.8715148413478107,
+   "extent_m": [
+    0.049454,
+    0.055011000000000004,
+    0.025713
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Croissant_croissant_3",
+   "category": "Croissant",
+   "name": "croissant",
+   "origin": "v1",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 176.56819958321483,
+   "volume_source": "mesh_weld",
+   "mass_g": 46.0,
+   "density_g_ml": 0.26052256356796943,
+   "extent_m": [
+    0.076353,
+    0.136407,
+    0.045072999999999995
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Doughnut_doughnut1",
+   "category": "Doughnut",
+   "name": "doughnut",
+   "origin": "v1",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 188.1507595328094,
+   "volume_source": "mesh_weld",
+   "mass_g": 66.0,
+   "density_g_ml": 0.35078253292137807,
+   "extent_m": [
+    0.09093599999999999,
+    0.097658,
+    0.035575
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Egg_new_egg_1",
+   "category": "Egg",
+   "name": "egg",
+   "origin": "v1",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 53.23861886059248,
+   "volume_source": "mesh_weld",
+   "mass_g": 52.0,
+   "density_g_ml": 0.9767345793880218,
+   "extent_m": [
+    0.041616,
+    0.05801,
+    0.041408
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Falafel_new_falafel_3",
+   "category": "Falafel",
+   "name": "falafel",
+   "origin": "v1",
+   "status": "usable_downranked",
+   "reason": "very dark and low chroma: L 13.8, chroma 10.4",
+   "volume_ml": 30.749394160666828,
+   "volume_source": "mesh_weld",
+   "mass_g": 27.0,
+   "density_g_ml": 0.8780660802266187,
+   "extent_m": [
+    0.042572,
+    0.041873999999999995,
+    0.035218
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Gyoza_new_gyoza_3",
+   "category": "Gyoza",
+   "name": "gyoza",
+   "origin": "v1",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 31.126454732473334,
+   "volume_source": "mesh_weld",
+   "mass_g": 15.0,
+   "density_g_ml": 0.4819051873694736,
+   "extent_m": [
+    0.035052,
+    0.08151800000000001,
+    0.03886
+   ],
+   "audit_flags": [
+    "cat_density"
+   ],
+   "mass_suspect": true,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Gyoza_new_gyoza_4",
+   "category": "Gyoza",
+   "name": "gyoza",
+   "origin": "v1",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 20.44845494913966,
+   "volume_source": "mesh_weld",
+   "mass_g": 15.0,
+   "density_g_ml": 0.7335517542674345,
+   "extent_m": [
+    0.035625000000000004,
+    0.07480300000000001,
+    0.034672999999999995
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Kiwi_new_kiwi_1",
+   "category": "Kiwi",
+   "name": "kiwi",
+   "origin": "v1",
+   "status": "usable_downranked",
+   "reason": "hf_std 2.04, L 22.5, frac_bluegreen 0.058, frac_grey 0.51: dull low-detail texture; pilot kiwi rendered yellow",
+   "volume_ml": 125.18800270784624,
+   "volume_source": "mesh_weld",
+   "mass_g": 126.0,
+   "density_g_ml": 1.0064862229174527,
+   "extent_m": [
+    0.054483000000000004,
+    0.07950199999999999,
+    0.054703
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Lobster_new_lobster_2",
+   "category": "Lobster",
+   "name": "lobster",
+   "origin": "v1",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 169.23458422894925,
+   "volume_source": "mesh_weld",
+   "mass_g": 93.0,
+   "density_g_ml": 0.5495330663275352,
+   "extent_m": [
+    0.0879,
+    0.140081,
+    0.093136
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Mango_new_mango_2",
+   "category": "Mango",
+   "name": "mango",
+   "origin": "v1",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 411.41945849969034,
+   "volume_source": "mesh_weld",
+   "mass_g": 408.0,
+   "density_g_ml": 0.9916886320541086,
+   "extent_m": [
+    0.08402000000000001,
+    0.106581,
+    0.086648
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Meatloaf_meatloaf_2",
+   "category": "Meatloaf",
+   "name": "meatloaf",
+   "origin": "v1",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 91.49283263322255,
+   "volume_source": "mesh_weld",
+   "mass_g": 105.0,
+   "density_g_ml": 1.1476308796878671,
+   "extent_m": [
+    0.067017,
+    0.09907099999999999,
+    0.023753
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Melons_melon_10",
+   "category": "Melons",
+   "name": "melons",
+   "origin": "v1",
+   "status": "usable_downranked",
+   "reason": "chroma 65.1 (max), lum_std 9.9 (near-flat): over-saturated flat texture",
+   "volume_ml": 41.15057225026112,
+   "volume_source": "mesh_weld",
+   "mass_g": 40.0,
+   "density_g_ml": 0.9720399453192581,
+   "extent_m": [
+    0.047876,
+    0.062449,
+    0.039696999999999996
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Muffin_last_muffin_2",
+   "category": "Muffin",
+   "name": "muffin",
+   "origin": "v1",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 46.65181626018152,
+   "volume_source": "mesh_weld",
+   "mass_g": 30.0,
+   "density_g_ml": 0.6430617799034277,
+   "extent_m": [
+    0.042899,
+    0.043148,
+    0.042719
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Omelet_new_omlet_2",
+   "category": "Omelet",
+   "name": "omelet",
+   "origin": "v1",
+   "status": "usable_downranked",
+   "reason": "oversized: 20.2 cm extent, 294 mL",
+   "volume_ml": 151.86405380822995,
+   "volume_source": "mesh_weld",
+   "mass_g": 124.0,
+   "density_g_ml": 0.8165197549420354,
+   "extent_m": [
+    0.078262,
+    0.202208,
+    0.028114
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Onion_new_onion_1",
+   "category": "Onion",
+   "name": "onion",
+   "origin": "v1",
+   "status": "usable_downranked",
+   "reason": "L 16.8, chroma 11.8: dark purple, reads as under-exposed",
+   "volume_ml": 293.5433185426064,
+   "volume_source": "mesh_weld",
+   "mass_g": 275.0,
+   "density_g_ml": 0.936829362580382,
+   "extent_m": [
+    0.08225,
+    0.082038,
+    0.100023
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Pancake_new_pancake_1",
+   "category": "Pancake",
+   "name": "pancake",
+   "origin": "v1",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 198.1689157927938,
+   "volume_source": "mesh_weld",
+   "mass_g": 90.0,
+   "density_g_ml": 0.4541580077780935,
+   "extent_m": [
+    0.146169,
+    0.144892,
+    0.016741000000000002
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Peach_new_peach_3",
+   "category": "Peach",
+   "name": "peach",
+   "origin": "v1",
+   "status": "usable_downranked",
+   "reason": "lowest hf_std 1.89 (mush at 64 spp) and purple-brown blotches; pilot peach rendered purple blotchy",
+   "volume_ml": 193.09892755438244,
+   "volume_source": "mesh_weld",
+   "mass_g": 183.0,
+   "density_g_ml": 0.9477007579364298,
+   "extent_m": [
+    0.07085215,
+    0.07150195000000001,
+    0.07823592
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Pie_new_pie_1",
+   "category": "Pie",
+   "name": "pie",
+   "origin": "v1",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 130.42301048383558,
+   "volume_source": "mesh_weld",
+   "mass_g": 110.0,
+   "density_g_ml": 0.843409453530696,
+   "extent_m": [
+    0.103989,
+    0.10449900000000001,
+    0.029733
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Pizza_new_pizza_1",
+   "category": "Pizza",
+   "name": "pizza",
+   "origin": "v1",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 91.5784031190531,
+   "volume_source": "mesh_weld",
+   "mass_g": 66.0,
+   "density_g_ml": 0.7206939382225211,
+   "extent_m": [
+    0.123935,
+    0.12304899999999999,
+    0.023289999999999998
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Pork_Chop_pork_chop_2",
+   "category": "Pork_Chop",
+   "name": "pork chop",
+   "origin": "v1",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 187.0483641407397,
+   "volume_source": "mesh_weld",
+   "mass_g": 201.0,
+   "density_g_ml": 1.0745883874651947,
+   "extent_m": [
+    0.09379499999999999,
+    0.133208,
+    0.028265
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Quickbread_quickbread_2",
+   "category": "Quickbread",
+   "name": "quickbread",
+   "origin": "v1",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 106.247070612073,
+   "volume_source": "mesh_weld",
+   "mass_g": 58.0,
+   "density_g_ml": 0.5458974037201302,
+   "extent_m": [
+    0.045731,
+    0.08751500000000001,
+    0.033537
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Salmon_Grill_new_salmon_1",
+   "category": "Salmon_Grill",
+   "name": "salmon grill",
+   "origin": "v1",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 147.88818633320537,
+   "volume_source": "mesh_weld",
+   "mass_g": 165.0,
+   "density_g_ml": 1.1157077795804473,
+   "extent_m": [
+    0.063521,
+    0.141375,
+    0.028586
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Sausages_new_sausage_1",
+   "category": "Sausages",
+   "name": "sausages",
+   "origin": "v1",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 90.14831783212134,
+   "volume_source": "mesh_weld",
+   "mass_g": 94.0,
+   "density_g_ml": 1.0427260570191832,
+   "extent_m": [
+    0.043533,
+    0.14815299999999998,
+    0.033242
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Strawberry_strawberry_2",
+   "category": "Strawberry",
+   "name": "strawberry",
+   "origin": "v1",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 38.52949724549635,
+   "volume_source": "mesh_weld",
+   "mass_g": 34.0,
+   "density_g_ml": 0.8824407903213479,
+   "extent_m": [
+    0.045546,
+    0.052908,
+    0.048265999999999996
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Strawberry_strawberry_3",
+   "category": "Strawberry",
+   "name": "strawberry",
+   "origin": "v1",
+   "status": "excluded_reject",
+   "reason": "frac_bluegreen 0.129 (highest after brownies): teal-blue calyx, not a plausible leaf colour",
+   "volume_ml": 49.65217573602003,
+   "volume_source": "mesh_weld",
+   "mass_g": 41.0,
+   "density_g_ml": 0.8257442779140224,
+   "extent_m": [
+    0.051199,
+    0.06347,
+    0.047367
+   ],
+   "audit_flags": [
+    "cat_density"
+   ],
+   "mass_suspect": true,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Sushi_sushi_3",
+   "category": "Sushi",
+   "name": "sushi",
+   "origin": "v1",
+   "status": "excluded_reject",
+   "reason": "frac_bluegreen 0.105, a* -5.9, chroma 11.6: cyan-tinted rice, thumbnail strongly blue-white",
+   "volume_ml": 30.66087116339218,
+   "volume_source": "mesh_weld",
+   "mass_g": 26.0,
+   "density_g_ml": 0.8479863426399616,
+   "extent_m": [
+    0.043589,
+    0.056197,
+    0.034432000000000004
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Sweet Potato_new_sweet_potato_3",
+   "category": "Sweet Potato",
+   "name": "sweet potato",
+   "origin": "v1",
+   "status": "usable_downranked",
+   "reason": "dark purple blotchy skin, L 24.9, hf_std 2.21",
+   "volume_ml": 259.3081273392215,
+   "volume_source": "mesh_weld",
+   "mass_g": 278.0,
+   "density_g_ml": 1.072083635991579,
+   "extent_m": [
+    0.068261,
+    0.13360899999999998,
+    0.062259
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Tofu_new_tofu_3",
+   "category": "Tofu",
+   "name": "tofu",
+   "origin": "v1",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 20.482643691727016,
+   "volume_source": "mesh_weld",
+   "mass_g": 19.0,
+   "density_g_ml": 0.9276146324643698,
+   "extent_m": [
+    0.042186,
+    0.070645,
+    0.016555
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Tomato_new_tomato_1",
+   "category": "Tomato",
+   "name": "tomato",
+   "origin": "v1",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 87.95684208854128,
+   "volume_source": "mesh_weld",
+   "mass_g": 95.0,
+   "density_g_ml": 1.0800751566816003,
+   "extent_m": [
+    0.05447457,
+    0.06272309000000001,
+    0.05397063
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Tomato_slice_new_tomato_slice_1",
+   "category": "Tomato_slice",
+   "name": "tomato slice",
+   "origin": "v1",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 36.05434375655582,
+   "volume_source": "mesh_weld",
+   "mass_g": 33.0,
+   "density_g_ml": 0.9152849993005229,
+   "extent_m": [
+    0.048483,
+    0.047975000000000004,
+    0.042021
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Tortilla_new_tortilla_4",
+   "category": "Tortilla",
+   "name": "tortilla",
+   "origin": "v1",
+   "status": "usable_downranked",
+   "reason": "oversized: 19.1 cm extent",
+   "volume_ml": 101.740601560014,
+   "volume_source": "mesh_weld",
+   "mass_g": 40.0,
+   "density_g_ml": 0.3931567082037066,
+   "extent_m": [
+    0.071137,
+    0.191137,
+    0.016485
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Waffle_new_waffle_4",
+   "category": "Waffle",
+   "name": "waffle",
+   "origin": "v1",
+   "status": "usable_downranked",
+   "reason": "frac_bluegreen 0.026, blue speckle visible on the grid in the sheet",
+   "volume_ml": 55.20521070656517,
+   "volume_source": "mesh_weld",
+   "mass_g": 29.0,
+   "density_g_ml": 0.5253127309692749,
+   "extent_m": [
+    0.101143,
+    0.10403599999999999,
+    0.018435
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Yeast_bread_yeast_bread_2",
+   "category": "Yeast_bread",
+   "name": "yeast bread",
+   "origin": "v1",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 84.15976691809753,
+   "volume_source": "mesh_weld",
+   "mass_g": 26.0,
+   "density_g_ml": 0.3089362168184548,
+   "extent_m": [
+    0.096259,
+    0.111688,
+    0.017753
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Avocado_avocado_4",
+   "category": "Avocado",
+   "name": "avocado",
+   "origin": "v2_extra33",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 84.83550999427725,
+   "volume_source": "mesh_weld",
+   "mass_g": 82.0,
+   "density_g_ml": 0.9665763782822957,
+   "extent_m": [
+    0.066761,
+    0.098564,
+    0.036736
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Bagel_bagel_1",
+   "category": "Bagel",
+   "name": "bagel",
+   "origin": "v2_extra33",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 283.0915931636498,
+   "volume_source": "mesh_weld",
+   "mass_g": 102.0,
+   "density_g_ml": 0.36030741450183496,
+   "extent_m": [
+    0.114217,
+    0.10675699999999999,
+    0.043219
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Bagel_bagel_3",
+   "category": "Bagel",
+   "name": "bagel",
+   "origin": "v2_extra33",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 262.14950913795826,
+   "volume_source": "mesh_weld",
+   "mass_g": 94.0,
+   "density_g_ml": 0.35857400728731387,
+   "extent_m": [
+    0.10339999999999999,
+    0.098826,
+    0.048696
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Breaded_Fish_breaded_fish_1",
+   "category": "Breaded_Fish",
+   "name": "breaded fish",
+   "origin": "v2_extra33",
+   "status": "usable_downranked",
+   "reason": "oversized: 18.6 cm",
+   "volume_ml": 183.60169064522168,
+   "volume_source": "mesh_weld",
+   "mass_g": 119.0,
+   "density_g_ml": 0.648142179855777,
+   "extent_m": [
+    0.082814,
+    0.185886,
+    0.05368
+   ],
+   "audit_flags": [
+    "cat_density"
+   ],
+   "mass_suspect": true,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Breaded_Fish_breaded_fish_2",
+   "category": "Breaded_Fish",
+   "name": "breaded fish",
+   "origin": "v2_extra33",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 133.61669018127296,
+   "volume_source": "mesh_weld",
+   "mass_g": 101.0,
+   "density_g_ml": 0.755893592806235,
+   "extent_m": [
+    0.086012,
+    0.153305,
+    0.06379499999999999
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Broccoli_broccoli_2",
+   "category": "Broccoli",
+   "name": "broccoli",
+   "origin": "v2_extra33",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 23.723149084617155,
+   "volume_source": "mesh_weld",
+   "mass_g": 15.0,
+   "density_g_ml": 0.6322937965148344,
+   "extent_m": [
+    0.052364,
+    0.052743,
+    0.040339
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Brownies_brownies_1",
+   "category": "Brownies",
+   "name": "brownies",
+   "origin": "v2_extra33",
+   "status": "excluded_reject",
+   "reason": "frac_bluegreen 0.411, thumbnail purple-blue slab (same defect as rejected brownies_2)",
+   "volume_ml": 80.29195094743756,
+   "volume_source": "mesh_weld",
+   "mass_g": 94.0,
+   "density_g_ml": 1.170727562237668,
+   "extent_m": [
+    0.06502,
+    0.06551699999999999,
+    0.024932
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Brownies_brownies_3",
+   "category": "Brownies",
+   "name": "brownies",
+   "origin": "v2_extra33",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 112.52355580142994,
+   "volume_source": "mesh_weld",
+   "mass_g": 104.0,
+   "density_g_ml": 0.9242509202564534,
+   "extent_m": [
+    0.072545,
+    0.08180899999999999,
+    0.026574
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Carrot_carrot_1",
+   "category": "Carrot",
+   "name": "carrot",
+   "origin": "v2_extra33",
+   "status": "usable_downranked",
+   "reason": "oversized: 21.1 cm",
+   "volume_ml": 79.22759138617954,
+   "volume_source": "mesh_weld",
+   "mass_g": 88.0,
+   "density_g_ml": 1.1107241613727856,
+   "extent_m": [
+    0.031396,
+    0.210582,
+    0.028113
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Cauliflower_new_cauliflower_2",
+   "category": "Cauliflower",
+   "name": "cauliflower",
+   "origin": "v2_extra33",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 30.969419942402656,
+   "volume_source": "mesh_weld",
+   "mass_g": 25.0,
+   "density_g_ml": 0.8072479254211198,
+   "extent_m": [
+    0.049597,
+    0.045362,
+    0.040496
+   ],
+   "audit_flags": [
+    "atwater"
+   ],
+   "mass_suspect": true,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Chicken_Nugget_new_chicken_nugget_2",
+   "category": "Chicken_Nugget",
+   "name": "chicken nugget",
+   "origin": "v2_extra33",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 22.605665801646666,
+   "volume_source": "mesh_weld",
+   "mass_g": 19.0,
+   "density_g_ml": 0.8404972526231005,
+   "extent_m": [
+    0.051396000000000004,
+    0.055529999999999996,
+    0.016714
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Chicken_breast_breast_2",
+   "category": "Chicken_breast",
+   "name": "chicken breast",
+   "origin": "v2_extra33",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 149.534856726792,
+   "volume_source": "mesh_weld",
+   "mass_g": 128.0,
+   "density_g_ml": 0.8559877128438536,
+   "extent_m": [
+    0.09930900000000001,
+    0.13382,
+    0.041969
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Chicken_tender_tender_1",
+   "category": "Chicken_tender",
+   "name": "chicken tender",
+   "origin": "v2_extra33",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 63.2756318926715,
+   "volume_source": "mesh_weld",
+   "mass_g": 57.0,
+   "density_g_ml": 0.9008207155747372,
+   "extent_m": [
+    0.049059,
+    0.12310600000000001,
+    0.035834000000000005
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Chocolate_new_chocolate_4",
+   "category": "Chocolate",
+   "name": "chocolate",
+   "origin": "v2_extra33",
+   "status": "usable_downranked",
+   "reason": "branded Snickers wrapper, chroma 8.3 grey 0.59",
+   "volume_ml": 27.932809757154963,
+   "volume_source": "mesh_weld",
+   "mass_g": 17.0,
+   "density_g_ml": 0.6086032929660957,
+   "extent_m": [
+    0.031361,
+    0.083941,
+    0.023404
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Cinnamon_Roll_cinnamon_bun_1",
+   "category": "Cinnamon_Roll",
+   "name": "cinnamon roll",
+   "origin": "v2_extra33",
+   "status": "usable_downranked",
+   "reason": "washed out: chroma 15, grey 0.54",
+   "volume_ml": 280.3568225050659,
+   "volume_source": "mesh_weld",
+   "mass_g": 107.0,
+   "density_g_ml": 0.3816564870579048,
+   "extent_m": [
+    0.11416899999999999,
+    0.093207,
+    0.049429999999999995
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Cookies_cookies_4",
+   "category": "Cookies",
+   "name": "cookies",
+   "origin": "v2_extra33",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 44.24298917331064,
+   "volume_source": "mesh_weld",
+   "mass_g": 36.0,
+   "density_g_ml": 0.8136882401634115,
+   "extent_m": [
+    0.076819,
+    0.08108599999999999,
+    0.016512000000000002
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Corn_Stick_corn2",
+   "category": "Corn_Stick",
+   "name": "corn stick",
+   "origin": "v2_extra33",
+   "status": "usable_downranked",
+   "reason": "oversized: 20.5 cm",
+   "volume_ml": 295.1269545447865,
+   "volume_source": "mesh_weld",
+   "mass_g": 272.0,
+   "density_g_ml": 0.9216372676617821,
+   "extent_m": [
+    0.053419999999999995,
+    0.205245,
+    0.053711999999999996
+   ],
+   "audit_flags": [
+    "atwater"
+   ],
+   "mass_suspect": true,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Crab cake_new_crab_cake_1",
+   "category": "Crab cake",
+   "name": "crab cake",
+   "origin": "v2_extra33",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 32.91037355302848,
+   "volume_source": "mesh_weld",
+   "mass_g": 26.0,
+   "density_g_ml": 0.7900244571246269,
+   "extent_m": [
+    0.049067,
+    0.058452,
+    0.020857
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Mango_new_mango_3",
+   "category": "Mango",
+   "name": "mango",
+   "origin": "v2_extra33",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 113.1574208099795,
+   "volume_source": "mesh_weld",
+   "mass_g": 107.0,
+   "density_g_ml": 0.9455853556407989,
+   "extent_m": [
+    0.086039,
+    0.10316800000000001,
+    0.039366
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Meatloaf_meatloaf_3",
+   "category": "Meatloaf",
+   "name": "meatloaf",
+   "origin": "v2_extra33",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 78.35407548293294,
+   "volume_source": "mesh_weld",
+   "mass_g": 89.0,
+   "density_g_ml": 1.1358694420354172,
+   "extent_m": [
+    0.06609,
+    0.103128,
+    0.022964
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Melons_melon_1",
+   "category": "Melons",
+   "name": "melons",
+   "origin": "v2_extra33",
+   "status": "excluded_reject",
+   "reason": "black region on the top of the mesh in the preview (texture hole / open surface)",
+   "volume_ml": 24.532811725134337,
+   "volume_source": "mesh_weld",
+   "mass_g": 17.0,
+   "density_g_ml": 0.6929495155495435,
+   "extent_m": [
+    0.035788,
+    0.04105,
+    0.024725
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Melons_melon_12",
+   "category": "Melons",
+   "name": "melons",
+   "origin": "v2_extra33",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 23.022779342081847,
+   "volume_source": "mesh_weld",
+   "mass_g": 24.0,
+   "density_g_ml": 1.0424458160936267,
+   "extent_m": [
+    0.04179,
+    0.04646,
+    0.028302
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Onion_new_onion_2",
+   "category": "Onion",
+   "name": "onion",
+   "origin": "v2_extra33",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 108.4680147226971,
+   "volume_source": "mesh_weld",
+   "mass_g": 97.0,
+   "density_g_ml": 0.8942728439161023,
+   "extent_m": [
+    0.069849,
+    0.08920800000000001,
+    0.051165999999999996
+   ],
+   "audit_flags": [
+    "fill"
+   ],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Pancake_new_pancake_4",
+   "category": "Pancake",
+   "name": "pancake",
+   "origin": "v2_extra33",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 54.72872853858713,
+   "volume_source": "mesh_weld",
+   "mass_g": 36.0,
+   "density_g_ml": 0.6577898109695309,
+   "extent_m": [
+    0.0993,
+    0.098628,
+    0.011734999999999999
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Peach_new_peach_1",
+   "category": "Peach",
+   "name": "peach",
+   "origin": "v2_extra33",
+   "status": "usable_downranked",
+   "reason": "purple-brown blotches (peach_3 was down-ranked for it)",
+   "volume_ml": 182.54636206076736,
+   "volume_source": "mesh_weld",
+   "mass_g": 171.0,
+   "density_g_ml": 0.936748331051792,
+   "extent_m": [
+    0.070073,
+    0.070982,
+    0.076497
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Quickbread_quickbread_1",
+   "category": "Quickbread",
+   "name": "quickbread",
+   "origin": "v2_extra33",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 105.16317074424671,
+   "volume_source": "mesh_weld",
+   "mass_g": 58.0,
+   "density_g_ml": 0.5515238803616339,
+   "extent_m": [
+    0.044872999999999996,
+    0.08250099999999999,
+    0.034665
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Salmon_Grill_new_salmon_2",
+   "category": "Salmon_Grill",
+   "name": "salmon grill",
+   "origin": "v2_extra33",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 183.22538167719676,
+   "volume_source": "mesh_weld",
+   "mass_g": 201.0,
+   "density_g_ml": 1.0970095854629913,
+   "extent_m": [
+    0.07980699999999999,
+    0.14324900000000002,
+    0.032639999999999995
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Strawberry_new_strawberry_1",
+   "category": "Strawberry",
+   "name": "strawberry",
+   "origin": "v2_extra33",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 57.716214133867275,
+   "volume_source": "mesh_weld",
+   "mass_g": 50.0,
+   "density_g_ml": 0.8663076875421827,
+   "extent_m": [
+    0.046554,
+    0.075184,
+    0.048907
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Sweet Potato_new_sweet_potato_1",
+   "category": "Sweet Potato",
+   "name": "sweet potato",
+   "origin": "v2_extra33",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 195.04776545867531,
+   "volume_source": "mesh_weld",
+   "mass_g": 201.0,
+   "density_g_ml": 1.0305168045751634,
+   "extent_m": [
+    0.059648,
+    0.134186,
+    0.061713
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Sweet Potato_new_sweet_potato_2",
+   "category": "Sweet Potato",
+   "name": "sweet potato",
+   "origin": "v2_extra33",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 217.14509744679657,
+   "volume_source": "mesh_weld",
+   "mass_g": 234.0,
+   "density_g_ml": 1.077620460933193,
+   "extent_m": [
+    0.05956499999999999,
+    0.13908399999999999,
+    0.054852000000000005
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Tofu_new_tofu_1",
+   "category": "Tofu",
+   "name": "tofu",
+   "origin": "v2_extra33",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 24.474797713214176,
+   "volume_source": "mesh_weld",
+   "mass_g": 24.0,
+   "density_g_ml": 0.9806005459666035,
+   "extent_m": [
+    0.038479,
+    0.063221,
+    0.027729
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Tomato_new_tomato_2",
+   "category": "Tomato",
+   "name": "tomato",
+   "origin": "v2_extra33",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 92.29472663613971,
+   "volume_source": "mesh_weld",
+   "mass_g": 103.0,
+   "density_g_ml": 1.1159900869099972,
+   "extent_m": [
+    0.053439,
+    0.070387,
+    0.043372999999999995
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Yeast_bread_yeast_bread_1",
+   "category": "Yeast_bread",
+   "name": "yeast bread",
+   "origin": "v2_extra33",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 116.13397421216268,
+   "volume_source": "mesh_weld",
+   "mass_g": 33.0,
+   "density_g_ml": 0.28415457426534807,
+   "extent_m": [
+    0.104609,
+    0.11788399999999999,
+    0.018544
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Almonds_almond_1",
+   "category": "Almonds",
+   "name": "almonds",
+   "origin": "v2_extra33",
+   "status": "excluded_reject",
+   "reason": "three separate fragments 3 mL, not one item",
+   "volume_ml": 3.3959803607940016,
+   "volume_source": "mesh_weld",
+   "mass_g": 3.0,
+   "density_g_ml": 0.8833973348710948,
+   "extent_m": [
+    0.063189,
+    0.042892,
+    0.018633999999999998
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Almonds_almond_2",
+   "category": "Almonds",
+   "name": "almonds",
+   "origin": "v2_extra33",
+   "status": "excluded_reject",
+   "reason": "1 mL; blank thumbnail (geometry unverifiable)",
+   "volume_ml": 0.8766526872386669,
+   "volume_source": "mesh_weld",
+   "mass_g": 1.0,
+   "density_g_ml": 1.140702600421907,
+   "extent_m": [
+    0.015564999999999999,
+    0.019612,
+    0.006888
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Almonds_almond_3",
+   "category": "Almonds",
+   "name": "almonds",
+   "origin": "v2_extra33",
+   "status": "excluded_reject",
+   "reason": "1 mL; blank thumbnail",
+   "volume_ml": 0.8878808523491668,
+   "volume_source": "mesh_weld",
+   "mass_g": 1.0,
+   "density_g_ml": 1.1262772446935723,
+   "extent_m": [
+    0.01003,
+    0.020797,
+    0.008924
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Almonds_almond_5",
+   "category": "Almonds",
+   "name": "almonds",
+   "origin": "v2_extra33",
+   "status": "excluded_reject",
+   "reason": "1 mL; blank thumbnail",
+   "volume_ml": 0.7715821272976667,
+   "volume_source": "mesh_weld",
+   "mass_g": 1.0,
+   "density_g_ml": 1.2960383148095038,
+   "extent_m": [
+    0.012542,
+    0.021662,
+    0.005997
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Almonds_new_almonds_2",
+   "category": "Almonds",
+   "name": "almonds",
+   "origin": "v2_extra33",
+   "status": "excluded_reject",
+   "reason": "two components, one black fragment",
+   "volume_ml": 1.7165651800668318,
+   "volume_source": "mesh_weld",
+   "mass_g": 2.0,
+   "density_g_ml": 1.1651174235761517,
+   "extent_m": [
+    0.011739,
+    0.051779000000000006,
+    0.007782999999999999
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Almonds_new_almonds_3",
+   "category": "Almonds",
+   "name": "almonds",
+   "origin": "v2_extra33",
+   "status": "excluded_reject",
+   "reason": "4 mL, blank thumbnail",
+   "volume_ml": 3.694848324363166,
+   "volume_source": "mesh_weld",
+   "mass_g": 4.0,
+   "density_g_ml": 1.082588417398549,
+   "extent_m": [
+    0.027738,
+    0.017983,
+    0.016363
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Apple_apple_4",
+   "category": "Apple",
+   "name": "apple",
+   "origin": "v2_extra33",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 280.55175241411143,
+   "volume_source": "mesh_weld",
+   "mass_g": 234.0,
+   "density_g_ml": 0.8340707123960566,
+   "extent_m": [
+    0.07887,
+    0.080311,
+    0.079331
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Apple_apple_5",
+   "category": "Apple",
+   "name": "apple",
+   "origin": "v2_extra33",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 198.50678432539186,
+   "volume_source": "mesh_weld",
+   "mass_g": 176.0,
+   "density_g_ml": 0.8866195712056935,
+   "extent_m": [
+    0.07062099999999999,
+    0.069613,
+    0.073723
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Apple_apple_7",
+   "category": "Apple",
+   "name": "apple",
+   "origin": "v2_extra33",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 221.72927635121974,
+   "volume_source": "mesh_weld",
+   "mass_g": 186.0,
+   "density_g_ml": 0.8388608083732503,
+   "extent_m": [
+    0.06890399999999999,
+    0.074281,
+    0.081766
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Asparagus_new_asparagus_1",
+   "category": "Asparagus",
+   "name": "asparagus",
+   "origin": "v2_extra33",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 5.109522446813463,
+   "volume_source": "mesh_weld",
+   "mass_g": 4.0,
+   "density_g_ml": 0.7828520261212645,
+   "extent_m": [
+    0.026262999999999998,
+    0.149199,
+    0.049174
+   ],
+   "audit_flags": [
+    "fill"
+   ],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Asparagus_new_asparagus_2",
+   "category": "Asparagus",
+   "name": "asparagus",
+   "origin": "v2_extra33",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 7.3223973612685045,
+   "volume_source": "mesh_weld",
+   "mass_g": 8.0,
+   "density_g_ml": 1.0925383594061209,
+   "extent_m": [
+    0.015294,
+    0.150535,
+    0.016971
+   ],
+   "audit_flags": [
+    "atwater"
+   ],
+   "mass_suspect": true,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Avocado_avocado_7",
+   "category": "Avocado",
+   "name": "avocado",
+   "origin": "v2_extra33",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 209.09777537978218,
+   "volume_source": "mesh_weld",
+   "mass_g": 210.0,
+   "density_g_ml": 1.0043148456198498,
+   "extent_m": [
+    0.070246,
+    0.083999,
+    0.068217
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Avocado_avocado_8",
+   "category": "Avocado",
+   "name": "avocado",
+   "origin": "v2_extra33",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 201.80559948203248,
+   "volume_source": "mesh_weld",
+   "mass_g": 199.0,
+   "density_g_ml": 0.9860975141956739,
+   "extent_m": [
+    0.067584,
+    0.096009,
+    0.067371
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Avocado_avocado_9",
+   "category": "Avocado",
+   "name": "avocado",
+   "origin": "v2_extra33",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 189.43987733429992,
+   "volume_source": "mesh_weld",
+   "mass_g": 188.0,
+   "density_g_ml": 0.9923992912444775,
+   "extent_m": [
+    0.063874,
+    0.094805,
+    0.065195
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Bagel_bagel_6",
+   "category": "Bagel",
+   "name": "bagel",
+   "origin": "v2_extra33",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 255.2055730083615,
+   "volume_source": "mesh_weld",
+   "mass_g": 84.0,
+   "density_g_ml": 0.3291464171797214,
+   "extent_m": [
+    0.109871,
+    0.108382,
+    0.03818
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Bagel_bagel_7",
+   "category": "Bagel",
+   "name": "bagel",
+   "origin": "v2_extra33",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 273.31823788777683,
+   "volume_source": "mesh_weld",
+   "mass_g": 109.0,
+   "density_g_ml": 0.3988025125668887,
+   "extent_m": [
+    0.111303,
+    0.111918,
+    0.039614
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Bagel_bagel_8",
+   "category": "Bagel",
+   "name": "bagel",
+   "origin": "v2_extra33",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 258.4222861741029,
+   "volume_source": "mesh_weld",
+   "mass_g": 114.0,
+   "density_g_ml": 0.4411384238091467,
+   "extent_m": [
+    0.10509399999999999,
+    0.108908,
+    0.041093
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Bagel_new_bagel_1",
+   "category": "Bagel",
+   "name": "bagel",
+   "origin": "v2_extra33",
+   "status": "usable_downranked",
+   "reason": "dark dull texture, chroma 18 grey 0.44",
+   "volume_ml": 293.28680215761676,
+   "volume_source": "mesh_weld",
+   "mass_g": 104.0,
+   "density_g_ml": 0.3546017046621444,
+   "extent_m": [
+    0.11507300000000001,
+    0.108544,
+    0.048452999999999996
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Baked_Potato_potato_4",
+   "category": "Baked_Potato",
+   "name": "baked potato",
+   "origin": "v2_extra33",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 178.07135359419038,
+   "volume_source": "mesh_weld",
+   "mass_g": 195.0,
+   "density_g_ml": 1.095066646398323,
+   "extent_m": [
+    0.064359,
+    0.095204,
+    0.053394
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Baked_Potato_potato_5",
+   "category": "Baked_Potato",
+   "name": "baked potato",
+   "origin": "v2_extra33",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 174.48189400626083,
+   "volume_source": "mesh_weld",
+   "mass_g": 189.0,
+   "density_g_ml": 1.083206948643154,
+   "extent_m": [
+    0.064774,
+    0.090695,
+    0.056266
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Baked_Potato_potato_6",
+   "category": "Baked_Potato",
+   "name": "baked potato",
+   "origin": "v2_extra33",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 183.4661729561302,
+   "volume_source": "mesh_weld",
+   "mass_g": 204.0,
+   "density_g_ml": 1.1119215968427039,
+   "extent_m": [
+    0.066085,
+    0.10369300000000001,
+    0.080214
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Banana_banana4",
+   "category": "Banana",
+   "name": "banana",
+   "origin": "v2_extra33",
+   "status": "usable_downranked",
+   "reason": "oversized: 20.2 cm",
+   "volume_ml": 200.55135911272674,
+   "volume_source": "mesh_weld",
+   "mass_g": 196.0,
+   "density_g_ml": 0.977305767795029,
+   "extent_m": [
+    0.133745,
+    0.201868,
+    0.04061
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Banana_banana5",
+   "category": "Banana",
+   "name": "banana",
+   "origin": "v2_extra33",
+   "status": "usable_downranked",
+   "reason": "oversized: 20.5 cm",
+   "volume_ml": 199.8346296015945,
+   "volume_source": "mesh_weld",
+   "mass_g": 194.0,
+   "density_g_ml": 0.9708027101547573,
+   "extent_m": [
+    0.120241,
+    0.20541700000000002,
+    0.042011
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Banana_new_banana_1",
+   "category": "Banana",
+   "name": "banana",
+   "origin": "v2_extra33",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 184.10058952701647,
+   "volume_source": "mesh_weld",
+   "mass_g": 178.0,
+   "density_g_ml": 0.9668627376876422,
+   "extent_m": [
+    0.11046700000000001,
+    0.173093,
+    0.044667
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Biscuits_biscuit_5",
+   "category": "Biscuits",
+   "name": "biscuits",
+   "origin": "v2_extra33",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 86.66489127101653,
+   "volume_source": "mesh_weld",
+   "mass_g": 42.0,
+   "density_g_ml": 0.4846253123269783,
+   "extent_m": [
+    0.064646,
+    0.06436700000000001,
+    0.035511
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Biscuits_biscuit_6",
+   "category": "Biscuits",
+   "name": "biscuits",
+   "origin": "v2_extra33",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 88.59222832444352,
+   "volume_source": "mesh_weld",
+   "mass_g": 43.0,
+   "density_g_ml": 0.48536988868284114,
+   "extent_m": [
+    0.066972,
+    0.06840399999999999,
+    0.040278
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Biscuits_new_biscuit_2",
+   "category": "Biscuits",
+   "name": "biscuits",
+   "origin": "v2_extra33",
+   "status": "excluded_reject",
+   "reason": "teal-blue patches on the top face",
+   "volume_ml": 131.64923174759622,
+   "volume_source": "mesh_weld",
+   "mass_g": 66.0,
+   "density_g_ml": 0.5013322077453376,
+   "extent_m": [
+    0.077814,
+    0.09095,
+    0.045139
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Biscuits_new_biscuit_4",
+   "category": "Biscuits",
+   "name": "biscuits",
+   "origin": "v2_extra33",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 88.41888653200394,
+   "volume_source": "mesh_weld",
+   "mass_g": 39.0,
+   "density_g_ml": 0.44108223400759106,
+   "extent_m": [
+    0.07414899999999999,
+    0.086742,
+    0.03488
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Blueberries_new_blueberry_2",
+   "category": "Blueberries",
+   "name": "blueberries",
+   "origin": "v2_extra33",
+   "status": "excluded_reject",
+   "reason": "1.6 cm / 2 mL, blank thumbnail, chroma 5.9 grey 0.62 frac_bluegreen 0.31",
+   "volume_ml": 1.5351295048303448,
+   "volume_source": "mesh_weld",
+   "mass_g": 1.0,
+   "density_g_ml": 0.6514108398369395,
+   "extent_m": [
+    0.01564606,
+    0.015391140000000001,
+    0.01331599
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Blueberries_new_blueberry_3",
+   "category": "Blueberries",
+   "name": "blueberries",
+   "origin": "v2_extra33",
+   "status": "excluded_reject",
+   "reason": "1 mL, blank thumbnail, chroma 5.9",
+   "volume_ml": 1.0429318282763325,
+   "volume_source": "mesh_weld",
+   "mass_g": 1.0,
+   "density_g_ml": 0.9588354414810731,
+   "extent_m": [
+    0.01333146,
+    0.012797860000000001,
+    0.01252927
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Blueberries_new_blueberry_4",
+   "category": "Blueberries",
+   "name": "blueberries",
+   "origin": "v2_extra33",
+   "status": "excluded_reject",
+   "reason": "1 mL, blank thumbnail, chroma 5.9",
+   "volume_ml": 1.1148002909795,
+   "volume_source": "mesh_weld",
+   "mass_g": 1.0,
+   "density_g_ml": 0.8970216531979618,
+   "extent_m": [
+    0.013559,
+    0.013572,
+    0.011634
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Breaded_Fish_new_breaded_fish_1",
+   "category": "Breaded_Fish",
+   "name": "breaded fish",
+   "origin": "v2_extra33",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 66.83235136698374,
+   "volume_source": "mesh_weld",
+   "mass_g": 61.0,
+   "density_g_ml": 0.9127316150383866,
+   "extent_m": [
+    0.084728,
+    0.07180600000000001,
+    0.017599
+   ],
+   "audit_flags": [
+    "cat_density"
+   ],
+   "mass_suspect": true,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Broccoli_new_broccoli_1",
+   "category": "Broccoli",
+   "name": "broccoli",
+   "origin": "v2_extra33",
+   "status": "usable_downranked",
+   "reason": "458 mL: dominates a plate",
+   "volume_ml": 457.570573368084,
+   "volume_source": "mesh_weld",
+   "mass_g": 237.0,
+   "density_g_ml": 0.5179528881315316,
+   "extent_m": [
+    0.11919199999999999,
+    0.13402,
+    0.11499000000000001
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Brownies_brownies_5",
+   "category": "Brownies",
+   "name": "brownies",
+   "origin": "v2_extra33",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 114.80400181176302,
+   "volume_source": "mesh_weld",
+   "mass_g": 101.0,
+   "density_g_ml": 0.8797602732141988,
+   "extent_m": [
+    0.07705000000000001,
+    0.07891000000000001,
+    0.030316
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Burrito_new_burrito_2",
+   "category": "Burrito",
+   "name": "burrito",
+   "origin": "v2_extra33",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 155.62147263710648,
+   "volume_source": "mesh_weld",
+   "mass_g": 144.0,
+   "density_g_ml": 0.9253221779734306,
+   "extent_m": [
+    0.067691,
+    0.120372,
+    0.030628000000000002
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Burrito_new_burrito_3",
+   "category": "Burrito",
+   "name": "burrito",
+   "origin": "v2_extra33",
+   "status": "excluded_reject",
+   "reason": "black patches (holes) on the wrap",
+   "volume_ml": 133.9752853466088,
+   "volume_source": "mesh_weld",
+   "mass_g": 115.0,
+   "density_g_ml": 0.8583672705192031,
+   "extent_m": [
+    0.066094,
+    0.110137,
+    0.044314
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Carrot_carrot_6",
+   "category": "Carrot",
+   "name": "carrot",
+   "origin": "v2_extra33",
+   "status": "usable_downranked",
+   "reason": "oversized: 21.6 cm",
+   "volume_ml": 96.84928057899427,
+   "volume_source": "mesh_weld",
+   "mass_g": 102.0,
+   "density_g_ml": 1.0531828361575137,
+   "extent_m": [
+    0.033644,
+    0.215947,
+    0.033943999999999995
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Carrot_carrot_7",
+   "category": "Carrot",
+   "name": "carrot",
+   "origin": "v2_extra33",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 85.80915242406421,
+   "volume_source": "mesh_weld",
+   "mass_g": 93.0,
+   "density_g_ml": 1.0838004731756237,
+   "extent_m": [
+    0.032780000000000004,
+    0.166655,
+    0.033306
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Carrot_carrot_9",
+   "category": "Carrot",
+   "name": "carrot",
+   "origin": "v2_extra33",
+   "status": "excluded_reject",
+   "reason": "large black hole in the preview",
+   "volume_ml": 7.434226501256499,
+   "volume_source": "mesh_weld",
+   "mass_g": 9.0,
+   "density_g_ml": 1.2106168676026834,
+   "extent_m": [
+    0.049507999999999996,
+    0.017387,
+    0.015107
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Carrot_new_carrot_3",
+   "category": "Carrot",
+   "name": "carrot",
+   "origin": "v2_extra33",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 22.607737798221706,
+   "volume_source": "mesh_weld",
+   "mass_g": 9.0,
+   "density_g_ml": 0.3980937889640567,
+   "extent_m": [
+    0.024352,
+    0.131704,
+    0.022609999999999998
+   ],
+   "audit_flags": [
+    "cat_density"
+   ],
+   "mass_suspect": true,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Cauliflower_new_cauliflower_4",
+   "category": "Cauliflower",
+   "name": "cauliflower",
+   "origin": "v2_extra33",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 69.37414725489982,
+   "volume_source": "mesh_weld",
+   "mass_g": 56.0,
+   "density_g_ml": 0.8072171293758825,
+   "extent_m": [
+    0.053542000000000006,
+    0.065887,
+    0.048098999999999996
+   ],
+   "audit_flags": [
+    "atwater"
+   ],
+   "mass_suspect": true,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Cauliflower_new_cauliflower_5",
+   "category": "Cauliflower",
+   "name": "cauliflower",
+   "origin": "v2_extra33",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 39.68870401728835,
+   "volume_source": "mesh_weld",
+   "mass_g": 32.0,
+   "density_g_ml": 0.8062747522836936,
+   "extent_m": [
+    0.047616000000000006,
+    0.056215,
+    0.041846
+   ],
+   "audit_flags": [
+    "atwater"
+   ],
+   "mass_suspect": true,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Cereal bars_new_cereal_bar_4",
+   "category": "Cereal bars",
+   "name": "cereal bars",
+   "origin": "v2_extra33",
+   "status": "usable_downranked",
+   "reason": "frac_bluegreen 0.108, whitish with blue edge",
+   "volume_ml": 44.63095454712598,
+   "volume_source": "mesh_weld",
+   "mass_g": 34.0,
+   "density_g_ml": 0.7618031105317113,
+   "extent_m": [
+    0.038404,
+    0.097712,
+    0.02207
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Chicken_Nugget_new_chicken_nugget_1",
+   "category": "Chicken_Nugget",
+   "name": "chicken nugget",
+   "origin": "v2_extra33",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 19.35197878826383,
+   "volume_source": "mesh_weld",
+   "mass_g": 14.0,
+   "density_g_ml": 0.7234402307473806,
+   "extent_m": [
+    0.041146,
+    0.06551,
+    0.019294
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Chicken_Nugget_nugget_3",
+   "category": "Chicken_Nugget",
+   "name": "chicken nugget",
+   "origin": "v2_extra33",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 20.47188003947099,
+   "volume_source": "mesh_weld",
+   "mass_g": 15.0,
+   "density_g_ml": 0.732712382598917,
+   "extent_m": [
+    0.040525000000000005,
+    0.062344,
+    0.020556
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Chicken_thighs_thigh_7",
+   "category": "Chicken_thighs",
+   "name": "chicken thighs",
+   "origin": "v2_extra33",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 208.71227213679586,
+   "volume_source": "mesh_weld",
+   "mass_g": 180.0,
+   "density_g_ml": 0.8624313182792767,
+   "extent_m": [
+    0.11095,
+    0.11921799999999999,
+    0.065585
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Chicken_wings_wings_5",
+   "category": "Chicken_wings",
+   "name": "chicken wings",
+   "origin": "v2_extra33",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 38.41510119297197,
+   "volume_source": "mesh_weld",
+   "mass_g": 38.0,
+   "density_g_ml": 0.9891943225429298,
+   "extent_m": [
+    0.062789,
+    0.061958,
+    0.051546
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Chicken_wings_wings_6",
+   "category": "Chicken_wings",
+   "name": "chicken wings",
+   "origin": "v2_extra33",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 42.382011329510014,
+   "volume_source": "mesh_weld",
+   "mass_g": 35.0,
+   "density_g_ml": 0.8258220622868359,
+   "extent_m": [
+    0.070526,
+    0.068167,
+    0.037142
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Chocolate_new_chocolate_2",
+   "category": "Chocolate",
+   "name": "chocolate",
+   "origin": "v2_extra33",
+   "status": "usable_downranked",
+   "reason": "branded KitKat wrapper, grey 0.50 chroma 11.5",
+   "volume_ml": 17.261369991910357,
+   "volume_source": "mesh_weld",
+   "mass_g": 14.0,
+   "density_g_ml": 0.8110596092060586,
+   "extent_m": [
+    0.033388,
+    0.074806,
+    0.010953
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Cinnamon_Roll_cinnamon_bun_4",
+   "category": "Cinnamon_Roll",
+   "name": "cinnamon roll",
+   "origin": "v2_extra33",
+   "status": "usable_downranked",
+   "reason": "416 mL, 12.5 cm: large, chroma 13.5",
+   "volume_ml": 415.77842750109386,
+   "volume_source": "mesh_weld",
+   "mass_g": 152.0,
+   "density_g_ml": 0.36557933251503316,
+   "extent_m": [
+    0.115836,
+    0.124577,
+    0.057417
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Cinnamon_Roll_cinnamon_bun_5",
+   "category": "Cinnamon_Roll",
+   "name": "cinnamon roll",
+   "origin": "v2_extra33",
+   "status": "usable_downranked",
+   "reason": "364 mL: large",
+   "volume_ml": 364.0800944219689,
+   "volume_source": "mesh_weld",
+   "mass_g": 156.0,
+   "density_g_ml": 0.428477146622567,
+   "extent_m": [
+    0.112407,
+    0.110457,
+    0.05625
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Cinnamon_Roll_new_cinnamon_roll_1",
+   "category": "Cinnamon_Roll",
+   "name": "cinnamon roll",
+   "origin": "v2_extra33",
+   "status": "usable_downranked",
+   "reason": "green tint on the top, chroma 15.5",
+   "volume_ml": 43.837339389948006,
+   "volume_source": "mesh_weld",
+   "mass_g": 36.0,
+   "density_g_ml": 0.8212177221744181,
+   "extent_m": [
+    0.052324999999999997,
+    0.047003,
+    0.035998
+   ],
+   "audit_flags": [
+    "cat_density"
+   ],
+   "mass_suspect": true,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Corn dog_new_corn_dog_4",
+   "category": "Corn dog",
+   "name": "corn dog",
+   "origin": "v2_extra33",
+   "status": "usable_downranked",
+   "reason": "oversized: 21.7 cm",
+   "volume_ml": 208.00715635252612,
+   "volume_source": "mesh_weld",
+   "mass_g": 139.0,
+   "density_g_ml": 0.6682462393958492,
+   "extent_m": [
+    0.053373,
+    0.217235,
+    0.052926999999999995
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Corn_Stick_corn6",
+   "category": "Corn_Stick",
+   "name": "corn stick",
+   "origin": "v2_extra33",
+   "status": "usable_downranked",
+   "reason": "oversized: 18.9 cm, 307 mL",
+   "volume_ml": 306.9628363928157,
+   "volume_source": "mesh_weld",
+   "mass_g": 291.0,
+   "density_g_ml": 0.9479974951352473,
+   "extent_m": [
+    0.053318000000000004,
+    0.188973,
+    0.052834
+   ],
+   "audit_flags": [
+    "atwater"
+   ],
+   "mass_suspect": true,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Crab cake_new_crab_cake_5",
+   "category": "Crab cake",
+   "name": "crab cake",
+   "origin": "v2_extra33",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 74.36101172087332,
+   "volume_source": "mesh_weld",
+   "mass_g": 57.0,
+   "density_g_ml": 0.7665307219589639,
+   "extent_m": [
+    0.085421,
+    0.082759,
+    0.022882
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Croissant_new_croissant_1",
+   "category": "Croissant",
+   "name": "croissant",
+   "origin": "v2_extra33",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 143.3174363212415,
+   "volume_source": "mesh_weld",
+   "mass_g": 77.0,
+   "density_g_ml": 0.5372688904887116,
+   "extent_m": [
+    0.074408,
+    0.093575,
+    0.037196
+   ],
+   "audit_flags": [
+    "cat_density"
+   ],
+   "mass_suspect": true,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Croissant_new_croissant_2",
+   "category": "Croissant",
+   "name": "croissant",
+   "origin": "v2_extra33",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 232.79667925082262,
+   "volume_source": "mesh_weld",
+   "mass_g": 59.0,
+   "density_g_ml": 0.25344004128354214,
+   "extent_m": [
+    0.075661,
+    0.171032,
+    0.041417999999999996
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Cucumber_new_cucumber_4",
+   "category": "Cucumber",
+   "name": "cucumber",
+   "origin": "v2_extra33",
+   "status": "excluded_reject",
+   "reason": "black hole across the slice, frac_bluegreen 0.227",
+   "volume_ml": 13.08712088572883,
+   "volume_source": "mesh_weld",
+   "mass_g": 14.0,
+   "density_g_ml": 1.0697540064191384,
+   "extent_m": [
+    0.041628,
+    0.042675000000000005,
+    0.012391
+   ],
+   "audit_flags": [
+    "atwater"
+   ],
+   "mass_suspect": true,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Doughnut_doughnut6",
+   "category": "Doughnut",
+   "name": "doughnut",
+   "origin": "v2_extra33",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 210.52560664624932,
+   "volume_source": "mesh_weld",
+   "mass_g": 84.0,
+   "density_g_ml": 0.3990013440082232,
+   "extent_m": [
+    0.090642,
+    0.094559,
+    0.042606000000000005
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Doughnut_doughnut7",
+   "category": "Doughnut",
+   "name": "doughnut",
+   "origin": "v2_extra33",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 114.34555525329348,
+   "volume_source": "mesh_weld",
+   "mass_g": 68.0,
+   "density_g_ml": 0.5946886160058364,
+   "extent_m": [
+    0.09412599999999999,
+    0.089229,
+    0.034991
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Edamame_new_edamame_1",
+   "category": "Edamame",
+   "name": "edamame",
+   "origin": "v2_extra33",
+   "status": "usable_downranked",
+   "reason": "4 mL: tiny",
+   "volume_ml": 3.550942059360167,
+   "volume_source": "mesh_weld",
+   "mass_g": 3.0,
+   "density_g_ml": 0.8448462266772555,
+   "extent_m": [
+    0.026121,
+    0.07633200000000001,
+    0.009318
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Edamame_new_edamame_2",
+   "category": "Edamame",
+   "name": "edamame",
+   "origin": "v2_extra33",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 4.924694714825499,
+   "volume_source": "mesh_weld",
+   "mass_g": 4.0,
+   "density_g_ml": 0.8122330888772129,
+   "extent_m": [
+    0.016508000000000002,
+    0.064549,
+    0.01375
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Edamame_new_edamame_4",
+   "category": "Edamame",
+   "name": "edamame",
+   "origin": "v2_extra33",
+   "status": "usable_downranked",
+   "reason": "a pile of pods, 19.2 cm, 170 mL",
+   "volume_ml": 169.74433241333838,
+   "volume_source": "mesh_weld",
+   "mass_g": 137.0,
+   "density_g_ml": 0.8070961666419364,
+   "extent_m": [
+    0.17263099999999998,
+    0.192244,
+    0.033321
+   ],
+   "audit_flags": [
+    "typo"
+   ],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Egg_new_egg_3",
+   "category": "Egg",
+   "name": "egg",
+   "origin": "v2_extra33",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 52.16106549396032,
+   "volume_source": "mesh_weld",
+   "mass_g": 58.0,
+   "density_g_ml": 1.1119404761146177,
+   "extent_m": [
+    0.043282,
+    0.053229,
+    0.043433
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Egg_new_egg_4",
+   "category": "Egg",
+   "name": "egg",
+   "origin": "v2_extra33",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 56.351193576472,
+   "volume_source": "mesh_weld",
+   "mass_g": 58.0,
+   "density_g_ml": 1.029259476488115,
+   "extent_m": [
+    0.046592999999999996,
+    0.056059,
+    0.043308
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Falafel_new_falafel_5",
+   "category": "Falafel",
+   "name": "falafel",
+   "origin": "v2_extra33",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 31.815831717228846,
+   "volume_source": "mesh_weld",
+   "mass_g": 28.0,
+   "density_g_ml": 0.8800650018788443,
+   "extent_m": [
+    0.042884,
+    0.042726,
+    0.037656
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Frankfurter_Sandwich_frank_sandwich_5",
+   "category": "Frankfurter_Sandwich",
+   "name": "frankfurter sandwich",
+   "origin": "v2_extra33",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 180.38323563435134,
+   "volume_source": "mesh_weld",
+   "mass_g": 100.0,
+   "density_g_ml": 0.5543752425125945,
+   "extent_m": [
+    0.049982,
+    0.154424,
+    0.040291
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_French_Fry_new_waffle_fry_1",
+   "category": "French_Fry",
+   "name": "french fry",
+   "origin": "v2_extra33",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 16.433814447849663,
+   "volume_source": "mesh_weld",
+   "mass_g": 10.0,
+   "density_g_ml": 0.6085014548346981,
+   "extent_m": [
+    0.06375800000000001,
+    0.069389,
+    0.029886
+   ],
+   "audit_flags": [
+    "cat_density"
+   ],
+   "mass_suspect": true,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Green_Bean_green_bean_1",
+   "category": "Green_Bean",
+   "name": "green bean",
+   "origin": "v2_extra33",
+   "status": "usable_downranked",
+   "reason": "teal-green cast, frac_bluegreen 0.22",
+   "volume_ml": 9.942347746537829,
+   "volume_source": "mesh_weld",
+   "mass_g": 7.0,
+   "density_g_ml": 0.7040590591329471,
+   "extent_m": [
+    0.0147,
+    0.13039,
+    0.015449000000000001
+   ],
+   "audit_flags": [
+    "atwater"
+   ],
+   "mass_suspect": true,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Green_Bean_green_bean_2",
+   "category": "Green_Bean",
+   "name": "green bean",
+   "origin": "v2_extra33",
+   "status": "usable_downranked",
+   "reason": "3 mL tiny, frac_bluegreen 0.208",
+   "volume_ml": 3.2991069693808313,
+   "volume_source": "mesh_weld",
+   "mass_g": 4.0,
+   "density_g_ml": 1.2124493195050026,
+   "extent_m": [
+    0.013397,
+    0.090756,
+    0.010751
+   ],
+   "audit_flags": [
+    "atwater"
+   ],
+   "mass_suspect": true,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Green_Bean_new_green_bean_1",
+   "category": "Green_Bean",
+   "name": "green bean",
+   "origin": "v2_extra33",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 6.558518418285672,
+   "volume_source": "mesh_weld",
+   "mass_g": 6.0,
+   "density_g_ml": 0.9148407639249013,
+   "extent_m": [
+    0.036201,
+    0.09720200000000001,
+    0.009150000000000002
+   ],
+   "audit_flags": [
+    "atwater"
+   ],
+   "mass_suspect": true,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Green_Bean_new_green_bean_2",
+   "category": "Green_Bean",
+   "name": "green bean",
+   "origin": "v2_extra33",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 6.896544139991325,
+   "volume_source": "mesh_weld",
+   "mass_g": 7.0,
+   "density_g_ml": 1.0150011161980044,
+   "extent_m": [
+    0.027336,
+    0.122087,
+    0.011373
+   ],
+   "audit_flags": [
+    "atwater"
+   ],
+   "mass_suspect": true,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Green_Bean_new_green_bean_3",
+   "category": "Green_Bean",
+   "name": "green bean",
+   "origin": "v2_extra33",
+   "status": "usable_downranked",
+   "reason": "4 mL: tiny",
+   "volume_ml": 4.378072836466997,
+   "volume_source": "mesh_weld",
+   "mass_g": 4.0,
+   "density_g_ml": 0.9136440048877548,
+   "extent_m": [
+    0.015828,
+    0.102082,
+    0.011844
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Green_Bean_new_green_bean_4",
+   "category": "Green_Bean",
+   "name": "green bean",
+   "origin": "v2_extra33",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 6.626837941892663,
+   "volume_source": "mesh_weld",
+   "mass_g": 7.0,
+   "density_g_ml": 1.0563107263795197,
+   "extent_m": [
+    0.024117,
+    0.11641699999999999,
+    0.011532
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Green_beans_new_green_beans_4",
+   "category": "Green_beans",
+   "name": "green beans",
+   "origin": "v2_extra33",
+   "status": "excluded_reject",
+   "reason": "scan of a bowl of beans (container-shaped, 427 mL, 15.8 cm)",
+   "volume_ml": 427.4332520556913,
+   "volume_source": "mesh_weld",
+   "mass_g": 197.0,
+   "density_g_ml": 0.4608906748657271,
+   "extent_m": [
+    0.15737299999999999,
+    0.157889,
+    0.074622
+   ],
+   "audit_flags": [
+    "atwater"
+   ],
+   "mass_suspect": true,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Gyoza_new_gyoza_5",
+   "category": "Gyoza",
+   "name": "gyoza",
+   "origin": "v2_extra33",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 21.671350198721502,
+   "volume_source": "mesh_weld",
+   "mass_g": 14.0,
+   "density_g_ml": 0.6460142017743744,
+   "extent_m": [
+    0.037107,
+    0.075639,
+    0.026956
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Hashbrown_new_hashbrown_4",
+   "category": "Hashbrown",
+   "name": "hashbrown",
+   "origin": "v2_extra33",
+   "status": "excluded_reject",
+   "reason": "preview shows a paper cup of fried chicken pieces: content does not match the label",
+   "volume_ml": 192.48110647671166,
+   "volume_source": "mesh_weld",
+   "mass_g": 81.0,
+   "density_g_ml": 0.42082052354473665,
+   "extent_m": [
+    0.089529,
+    0.090647,
+    0.062574
+   ],
+   "audit_flags": [
+    "cat_density"
+   ],
+   "mass_suspect": true,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Kiwi_new_kiwi_5",
+   "category": "Kiwi",
+   "name": "kiwi",
+   "origin": "v2_extra33",
+   "status": "usable_downranked",
+   "reason": "dull yellow, grey 0.53 (kiwi_1 down-ranked for the same)",
+   "volume_ml": 124.08183060889138,
+   "volume_source": "mesh_weld",
+   "mass_g": 125.0,
+   "density_g_ml": 1.0073997086165074,
+   "extent_m": [
+    0.056522,
+    0.07869100000000001,
+    0.052021
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Meatloaf_new_meatloaf_1",
+   "category": "Meatloaf",
+   "name": "meatloaf",
+   "origin": "v2_extra33",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 94.99681108225661,
+   "volume_source": "mesh_weld",
+   "mass_g": 98.0,
+   "density_g_ml": 1.0316135761140757,
+   "extent_m": [
+    0.053017,
+    0.074165,
+    0.048270999999999994
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Meatloaf_new_meatloaf_2",
+   "category": "Meatloaf",
+   "name": "meatloaf",
+   "origin": "v2_extra33",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 100.48606426751779,
+   "volume_source": "mesh_weld",
+   "mass_g": 103.0,
+   "density_g_ml": 1.0250177549574389,
+   "extent_m": [
+    0.048279,
+    0.07336100000000001,
+    0.045049
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Melons_melon_2",
+   "category": "Melons",
+   "name": "melons",
+   "origin": "v2_extra33",
+   "status": "usable_downranked",
+   "reason": "dark rectangular notch visible in the preview",
+   "volume_ml": 31.037411818768515,
+   "volume_source": "mesh_weld",
+   "mass_g": 23.0,
+   "density_g_ml": 0.7410411710325587,
+   "extent_m": [
+    0.034163,
+    0.045704999999999996,
+    0.033657
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Melons_melon_3",
+   "category": "Melons",
+   "name": "melons",
+   "origin": "v2_extra33",
+   "status": "excluded_reject",
+   "reason": "black hole in the top face",
+   "volume_ml": 25.604360960179154,
+   "volume_source": "mesh_weld",
+   "mass_g": 18.0,
+   "density_g_ml": 0.7030052430519264,
+   "extent_m": [
+    0.031494,
+    0.040367,
+    0.037236000000000005
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Nutrition bars_new_nutrition_bar_4",
+   "category": "Nutrition bars",
+   "name": "nutrition bars",
+   "origin": "v2_extra33",
+   "status": "excluded_reject",
+   "reason": "chroma 8.2, grey 0.51, frac_bluegreen 0.245: blue-grey dark bar",
+   "volume_ml": 62.35514032219972,
+   "volume_source": "mesh_weld",
+   "mass_g": 67.0,
+   "density_g_ml": 1.074490405342679,
+   "extent_m": [
+    0.058679999999999996,
+    0.08715999999999999,
+    0.024688
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Omelet_new_omlet_4",
+   "category": "Omelet",
+   "name": "omelet",
+   "origin": "v2_extra33",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 282.8793731575765,
+   "volume_source": "mesh_weld",
+   "mass_g": 257.0,
+   "density_g_ml": 0.90851445664382,
+   "extent_m": [
+    0.091616,
+    0.170995,
+    0.055444
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Omelet_omelet_3",
+   "category": "Omelet",
+   "name": "omelet",
+   "origin": "v2_extra33",
+   "status": "usable_downranked",
+   "reason": "oversized: 20.6 cm, 350 mL",
+   "volume_ml": 350.40351074056,
+   "volume_source": "mesh_weld",
+   "mass_g": 317.0,
+   "density_g_ml": 0.9046713011808489,
+   "extent_m": [
+    0.117302,
+    0.205993,
+    0.042224000000000005
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Pancake_new_pancake_5",
+   "category": "Pancake",
+   "name": "pancake",
+   "origin": "v2_extra33",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 70.12824735512682,
+   "volume_source": "mesh_weld",
+   "mass_g": 40.0,
+   "density_g_ml": 0.5703835687984828,
+   "extent_m": [
+    0.10313800000000001,
+    0.100451,
+    0.012197999999999999
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Peach_new_peach_5",
+   "category": "Peach",
+   "name": "peach",
+   "origin": "v2_extra33",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 20.085640883169162,
+   "volume_source": "mesh_weld",
+   "mass_g": 9.0,
+   "density_g_ml": 0.44808129610350567,
+   "extent_m": [
+    0.032158,
+    0.045879,
+    0.046830000000000004
+   ],
+   "audit_flags": [
+    "cat_density"
+   ],
+   "mass_suspect": true,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Pie_new_pie_2",
+   "category": "Pie",
+   "name": "pie",
+   "origin": "v2_extra33",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 91.66822786015477,
+   "volume_source": "mesh_weld",
+   "mass_g": 94.0,
+   "density_g_ml": 1.0254370810287996,
+   "extent_m": [
+    0.089475,
+    0.09264900000000001,
+    0.054654
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Pie_new_pie_3",
+   "category": "Pie",
+   "name": "pie",
+   "origin": "v2_extra33",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 138.6015646955582,
+   "volume_source": "mesh_weld",
+   "mass_g": 108.0,
+   "density_g_ml": 0.7792119824709388,
+   "extent_m": [
+    0.106809,
+    0.105272,
+    0.030521000000000003
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Quickbread_quickbread_5",
+   "category": "Quickbread",
+   "name": "quickbread",
+   "origin": "v2_extra33",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 146.55017818173047,
+   "volume_source": "mesh_weld",
+   "mass_g": 67.0,
+   "density_g_ml": 0.4571812933377415,
+   "extent_m": [
+    0.080434,
+    0.100689,
+    0.030835
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Salmon_Grill_salmon_grill_1",
+   "category": "Salmon_Grill",
+   "name": "salmon grill",
+   "origin": "v2_extra33",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 85.17605298025096,
+   "volume_source": "mesh_weld",
+   "mass_g": 88.0,
+   "density_g_ml": 1.0331542366773419,
+   "extent_m": [
+    0.053623000000000004,
+    0.082665,
+    0.029835
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Salmon_Grill_salmon_grill_2",
+   "category": "Salmon_Grill",
+   "name": "salmon grill",
+   "origin": "v2_extra33",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 49.20600788206018,
+   "volume_source": "mesh_weld",
+   "mass_g": 51.0,
+   "density_g_ml": 1.036458802393394,
+   "extent_m": [
+    0.050328,
+    0.061948,
+    0.030492000000000002
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Salmon_Grill_salmon_grill_4",
+   "category": "Salmon_Grill",
+   "name": "salmon grill",
+   "origin": "v2_extra33",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 162.19353095092933,
+   "volume_source": "mesh_weld",
+   "mass_g": 163.0,
+   "density_g_ml": 1.004972263963565,
+   "extent_m": [
+    0.094105,
+    0.097581,
+    0.033376
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Sausages_new_sausage_4",
+   "category": "Sausages",
+   "name": "sausages",
+   "origin": "v2_extra33",
+   "status": "excluded_reject",
+   "reason": "black open end in the preview",
+   "volume_ml": 14.406992550851834,
+   "volume_source": "mesh_weld",
+   "mass_g": 14.0,
+   "density_g_ml": 0.9717503462700291,
+   "extent_m": [
+    0.050076999999999997,
+    0.030307,
+    0.016581000000000002
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Sausages_new_sausage_5",
+   "category": "Sausages",
+   "name": "sausages",
+   "origin": "v2_extra33",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 20.429186097194993,
+   "volume_source": "mesh_weld",
+   "mass_g": 23.0,
+   "density_g_ml": 1.1258402508339767,
+   "extent_m": [
+    0.025984,
+    0.094066,
+    0.020844
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Shrimp_shrimp_1",
+   "category": "Shrimp",
+   "name": "shrimp",
+   "origin": "v2_extra33",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 13.460690772652834,
+   "volume_source": "mesh_weld",
+   "mass_g": 9.0,
+   "density_g_ml": 0.6686135319507291,
+   "extent_m": [
+    0.034318,
+    0.082078,
+    0.017917
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Shrimp_shrimp_3",
+   "category": "Shrimp",
+   "name": "shrimp",
+   "origin": "v2_extra33",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 16.23222520741066,
+   "volume_source": "mesh_weld",
+   "mass_g": 13.0,
+   "density_g_ml": 0.8008760249374177,
+   "extent_m": [
+    0.047305,
+    0.07652300000000001,
+    0.024681
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Shrimp_shrimp_6",
+   "category": "Shrimp",
+   "name": "shrimp",
+   "origin": "v2_extra33",
+   "status": "excluded_reject",
+   "reason": "3 mL, blank thumbnail",
+   "volume_ml": 2.763514869671167,
+   "volume_source": "mesh_weld",
+   "mass_g": 3.0,
+   "density_g_ml": 1.0855740393960582,
+   "extent_m": [
+    0.028573,
+    0.024103,
+    0.010608000000000001
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Strawberry_strawberry_1",
+   "category": "Strawberry",
+   "name": "strawberry",
+   "origin": "v2_extra33",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 13.576094323905675,
+   "volume_source": "mesh_weld",
+   "mass_g": 12.0,
+   "density_g_ml": 0.8839066460277618,
+   "extent_m": [
+    0.030746,
+    0.039018,
+    0.034515
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Sushi_sushi_5",
+   "category": "Sushi",
+   "name": "sushi",
+   "origin": "v2_extra33",
+   "status": "excluded_reject",
+   "reason": "blue-green tinted rice (same defect as rejected sushi_3)",
+   "volume_ml": 28.69742366455018,
+   "volume_source": "mesh_weld",
+   "mass_g": 26.0,
+   "density_g_ml": 0.9060046749812494,
+   "extent_m": [
+    0.043117,
+    0.041588,
+    0.035047
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Tofu_new_tofu_2",
+   "category": "Tofu",
+   "name": "tofu",
+   "origin": "v2_extra33",
+   "status": "excluded_reject",
+   "reason": "large black patches",
+   "volume_ml": 15.841128156626166,
+   "volume_source": "mesh_weld",
+   "mass_g": 15.0,
+   "density_g_ml": 0.9469022566884334,
+   "extent_m": [
+    0.033401,
+    0.030081,
+    0.031222999999999997
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Tofu_new_tofu_4",
+   "category": "Tofu",
+   "name": "tofu",
+   "origin": "v2_extra33",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 8.917817124275999,
+   "volume_source": "mesh_weld",
+   "mass_g": 7.0,
+   "density_g_ml": 0.7849454527324479,
+   "extent_m": [
+    0.02138,
+    0.060744000000000006,
+    0.015159
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Tofu_new_tofu_5",
+   "category": "Tofu",
+   "name": "tofu",
+   "origin": "v2_extra33",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 14.668107014821667,
+   "volume_source": "mesh_weld",
+   "mass_g": 13.0,
+   "density_g_ml": 0.8862765990774341,
+   "extent_m": [
+    0.044555,
+    0.089257,
+    0.020057000000000002
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Tomato_tomato_3",
+   "category": "Tomato",
+   "name": "tomato",
+   "origin": "v2_extra33",
+   "status": "excluded_reject",
+   "reason": "scan of a bowl of cherry tomatoes (container)",
+   "volume_ml": 247.16210182491594,
+   "volume_source": "mesh_weld",
+   "mass_g": 145.0,
+   "density_g_ml": 0.5866595199239515,
+   "extent_m": [
+    0.09559899999999999,
+    0.09578400000000001,
+    0.06669499999999999
+   ],
+   "audit_flags": [
+    "cat_density"
+   ],
+   "mass_suspect": true,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Tomato_slice_new_tomato_slice_2",
+   "category": "Tomato_slice",
+   "name": "tomato slice",
+   "origin": "v2_extra33",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 18.504963900427843,
+   "volume_source": "mesh_weld",
+   "mass_g": 20.0,
+   "density_g_ml": 1.080791084360753,
+   "extent_m": [
+    0.050722,
+    0.04958,
+    0.019359
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Tomato_slice_new_tomato_slice_4",
+   "category": "Tomato_slice",
+   "name": "tomato slice",
+   "origin": "v2_extra33",
+   "status": "excluded_reject",
+   "reason": "large black patch on the slice",
+   "volume_ml": 5.659530197493665,
+   "volume_source": "mesh_weld",
+   "mass_g": 6.0,
+   "density_g_ml": 1.0601586687631974,
+   "extent_m": [
+    0.040773000000000004,
+    0.039689,
+    0.009693
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Tortilla_Chips_new_chips_2",
+   "category": "Tortilla_Chips",
+   "name": "tortilla chips",
+   "origin": "v2_extra33",
+   "status": "usable_downranked",
+   "reason": "3 mL tiny",
+   "volume_ml": 3.372253510465093,
+   "volume_source": "mesh_weld",
+   "mass_g": 3.0,
+   "density_g_ml": 0.8896128332849589,
+   "extent_m": [
+    0.06900347,
+    0.06497489000000001,
+    0.03342973
+   ],
+   "audit_flags": [
+    "fill"
+   ],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Tortilla_Chips_new_chips_3",
+   "category": "Tortilla_Chips",
+   "name": "tortilla chips",
+   "origin": "v2_extra33",
+   "status": "excluded_reject",
+   "reason": "texture file missing: magenta fallback in the preview, no texture stats",
+   "volume_ml": 5.796034226039455,
+   "volume_source": "mesh_weld",
+   "mass_g": 3.0,
+   "density_g_ml": 0.5175952872262384,
+   "extent_m": [
+    0.055754,
+    0.058882000000000004,
+    0.023095
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Tortilla_Chips_new_chips_4",
+   "category": "Tortilla_Chips",
+   "name": "tortilla chips",
+   "origin": "v2_extra33",
+   "status": "usable_downranked",
+   "reason": "3 mL tiny",
+   "volume_ml": 3.460284389205685,
+   "volume_source": "mesh_weld",
+   "mass_g": 3.0,
+   "density_g_ml": 0.8669807630142954,
+   "extent_m": [
+    0.039275,
+    0.065482,
+    0.045312
+   ],
+   "audit_flags": [
+    "fill"
+   ],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Tortilla_Chips_tortilla_corn_chip_1",
+   "category": "Tortilla_Chips",
+   "name": "tortilla chips",
+   "origin": "v2_extra33",
+   "status": "usable_downranked",
+   "reason": "4 mL tiny",
+   "volume_ml": 3.945772123655994,
+   "volume_source": "mesh_weld",
+   "mass_g": 2.0,
+   "density_g_ml": 0.5068716431973979,
+   "extent_m": [
+    0.059475,
+    0.038666000000000006,
+    0.038451
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Waffle_new_waffle_5",
+   "category": "Waffle",
+   "name": "waffle",
+   "origin": "v2_extra33",
+   "status": "excluded_reject",
+   "reason": "grey-blue speckled texture, chroma 24.6 (waffle_4 was down-ranked for the same speckle)",
+   "volume_ml": 59.2191302312967,
+   "volume_source": "mesh_weld",
+   "mass_g": 31.0,
+   "density_g_ml": 0.5234794884511292,
+   "extent_m": [
+    0.104275,
+    0.10464399999999999,
+    0.014717
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Waffle_waffle_4",
+   "category": "Waffle",
+   "name": "waffle",
+   "origin": "v2_extra33",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 94.9092340059527,
+   "volume_source": "mesh_weld",
+   "mass_g": 69.0,
+   "density_g_ml": 0.7270103981207174,
+   "extent_m": [
+    0.081949,
+    0.11227899999999999,
+    0.031218
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Yeast_bread_yeast_bread_7",
+   "category": "Yeast_bread",
+   "name": "yeast bread",
+   "origin": "v2_extra33",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 127.01672256952435,
+   "volume_source": "mesh_weld",
+   "mass_g": 43.0,
+   "density_g_ml": 0.3385381005754054,
+   "extent_m": [
+    0.072771,
+    0.10611100000000001,
+    0.030432
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Yeast_bread_yeast_bread_9",
+   "category": "Yeast_bread",
+   "name": "yeast bread",
+   "origin": "v2_extra33",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 72.82068158681487,
+   "volume_source": "mesh_weld",
+   "mass_g": 27.0,
+   "density_g_ml": 0.3707737885948145,
+   "extent_m": [
+    0.056065000000000004,
+    0.08673800000000001,
+    0.032209
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Apple_apple_1",
+   "category": "Apple",
+   "name": "apple",
+   "origin": "v2_repaired",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 243.5175167330134,
+   "volume_source": "mesh_repaired_meshfix",
+   "mass_g": 190.0,
+   "density_g_ml": 0.7802313465947146,
+   "extent_m": [
+    0.079676,
+    0.079081,
+    0.070357
+   ],
+   "audit_flags": [
+    "cat_density"
+   ],
+   "mass_suspect": true,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Apple_apple_3",
+   "category": "Apple",
+   "name": "apple",
+   "origin": "v2_repaired",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 240.8420130472395,
+   "volume_source": "mesh_repaired_meshfix",
+   "mass_g": 205.0,
+   "density_g_ml": 0.8511803958381242,
+   "extent_m": [
+    0.076602,
+    0.079097,
+    0.07568
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Apple_apple_6",
+   "category": "Apple",
+   "name": "apple",
+   "origin": "v2_repaired",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 260.6601597759549,
+   "volume_source": "mesh_repaired_meshfix",
+   "mass_g": 222.0,
+   "density_g_ml": 0.8516836642424203,
+   "extent_m": [
+    0.078606,
+    0.07721900000000001,
+    0.079512
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Avocado_avocado_2",
+   "category": "Avocado",
+   "name": "avocado",
+   "origin": "v2_repaired",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 133.5264727205871,
+   "volume_source": "mesh_repaired_meshfix",
+   "mass_g": 135.0,
+   "density_g_ml": 1.0110354692173766,
+   "extent_m": [
+    0.07109499999999999,
+    0.087965,
+    0.055335
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Avocado_avocado_5",
+   "category": "Avocado",
+   "name": "avocado",
+   "origin": "v2_repaired",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 134.6750764007541,
+   "volume_source": "mesh_repaired_meshfix",
+   "mass_g": 137.0,
+   "density_g_ml": 1.0172632060911373,
+   "extent_m": [
+    0.066441,
+    0.09994700000000001,
+    0.054591
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Bagel_bagel_5",
+   "category": "Bagel",
+   "name": "bagel",
+   "origin": "v2_repaired",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 218.51341643937334,
+   "volume_source": "mesh_repaired_meshfix",
+   "mass_g": 74.0,
+   "density_g_ml": 0.3386519748114933,
+   "extent_m": [
+    0.105736,
+    0.11373,
+    0.037711
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Baked_Potato_potato_2",
+   "category": "Baked_Potato",
+   "name": "baked potato",
+   "origin": "v2_repaired",
+   "status": "usable_downranked",
+   "reason": "pale grey-white texture, chroma 14.2",
+   "volume_ml": 260.39514982824096,
+   "volume_source": "mesh_repaired_meshfix",
+   "mass_g": 237.0,
+   "density_g_ml": 0.9101552012636464,
+   "extent_m": [
+    0.078685,
+    0.11630200000000002,
+    0.054885
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Baked_Potato_potato_3",
+   "category": "Baked_Potato",
+   "name": "baked potato",
+   "origin": "v2_repaired",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 284.38991167019606,
+   "volume_source": "mesh_repaired_meshfix",
+   "mass_g": 273.0,
+   "density_g_ml": 0.9599496634627293,
+   "extent_m": [
+    0.07406,
+    0.12950899999999999,
+    0.054596
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Banana_banana1",
+   "category": "Banana",
+   "name": "banana",
+   "origin": "v2_repaired",
+   "status": "usable_downranked",
+   "reason": "oversized: 21.4 cm",
+   "volume_ml": 197.82638150260195,
+   "volume_source": "mesh_repaired_meshfix",
+   "mass_g": 182.0,
+   "density_g_ml": 0.9199986302009281,
+   "extent_m": [
+    0.08225400000000001,
+    0.214139,
+    0.036884
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Banana_banana2",
+   "category": "Banana",
+   "name": "banana",
+   "origin": "v2_repaired",
+   "status": "usable_downranked",
+   "reason": "oversized: 18.5 cm",
+   "volume_ml": 163.51970871121407,
+   "volume_source": "mesh_repaired_meshfix",
+   "mass_g": 153.0,
+   "density_g_ml": 0.9356670287996138,
+   "extent_m": [
+    0.11033899999999999,
+    0.184837,
+    0.03208
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Banana_banana6",
+   "category": "Banana",
+   "name": "banana",
+   "origin": "v2_repaired",
+   "status": "usable_downranked",
+   "reason": "oversized: 19.7 cm",
+   "volume_ml": 170.10527013146643,
+   "volume_source": "mesh_repaired_meshfix",
+   "mass_g": 167.0,
+   "density_g_ml": 0.9817450092576996,
+   "extent_m": [
+    0.144768,
+    0.196566,
+    0.036018
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Bell Pepper_new_bell_pepper_1",
+   "category": "Bell Pepper",
+   "name": "bell pepper",
+   "origin": "v2_repaired",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 389.32552757700665,
+   "volume_source": "mesh_repaired_meshfix",
+   "mass_g": 242.0,
+   "density_g_ml": 0.62158780469933,
+   "extent_m": [
+    0.089197,
+    0.102906,
+    0.08279399999999999
+   ],
+   "audit_flags": [
+    "atwater"
+   ],
+   "mass_suspect": true,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Bell Pepper_new_bell_pepper_2",
+   "category": "Bell Pepper",
+   "name": "bell pepper",
+   "origin": "v2_repaired",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 21.188046786687302,
+   "volume_source": "mesh_repaired_meshfix",
+   "mass_g": 13.0,
+   "density_g_ml": 0.6135534875337377,
+   "extent_m": [
+    0.052943000000000004,
+    0.07700699999999999,
+    0.026210999999999998
+   ],
+   "audit_flags": [
+    "atwater"
+   ],
+   "mass_suspect": true,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Bell Pepper_new_bell_pepper_3",
+   "category": "Bell Pepper",
+   "name": "bell pepper",
+   "origin": "v2_repaired",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 12.669618127966176,
+   "volume_source": "mesh_repaired_meshfix",
+   "mass_g": 12.0,
+   "density_g_ml": 0.9471477260638108,
+   "extent_m": [
+    0.033512,
+    0.08221300000000001,
+    0.035474
+   ],
+   "audit_flags": [
+    "atwater"
+   ],
+   "mass_suspect": true,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Bell Pepper_new_bell_pepper_4",
+   "category": "Bell Pepper",
+   "name": "bell pepper",
+   "origin": "v2_repaired",
+   "status": "usable_downranked",
+   "reason": "dark blue-green cast",
+   "volume_ml": 23.668179077565657,
+   "volume_source": "mesh_repaired_meshfix",
+   "mass_g": 12.0,
+   "density_g_ml": 0.5070098532157226,
+   "extent_m": [
+    0.045771,
+    0.07241500000000001,
+    0.026224
+   ],
+   "audit_flags": [
+    "atwater"
+   ],
+   "mass_suspect": true,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Bell Pepper_new_bell_pepper_5",
+   "category": "Bell Pepper",
+   "name": "bell pepper",
+   "origin": "v2_repaired",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 13.124795291554502,
+   "volume_source": "mesh_repaired_meshfix",
+   "mass_g": 14.0,
+   "density_g_ml": 1.0666833035490215,
+   "extent_m": [
+    0.039268,
+    0.07638,
+    0.019115
+   ],
+   "audit_flags": [
+    "atwater"
+   ],
+   "mass_suspect": true,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Biscuits_biscuit1",
+   "category": "Biscuits",
+   "name": "biscuits",
+   "origin": "v2_repaired",
+   "status": "usable_downranked",
+   "reason": "mottled orange / white, grey 0.58",
+   "volume_ml": 112.36950137384703,
+   "volume_source": "mesh_repaired_meshfix",
+   "mass_g": 49.0,
+   "density_g_ml": 0.43606138143284756,
+   "extent_m": [
+    0.080483,
+    0.063105,
+    0.042938
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Biscuits_biscuit2",
+   "category": "Biscuits",
+   "name": "biscuits",
+   "origin": "v2_repaired",
+   "status": "usable_downranked",
+   "reason": "mottled, grey 0.58",
+   "volume_ml": 116.85818716253189,
+   "volume_source": "mesh_repaired_meshfix",
+   "mass_g": 48.0,
+   "density_g_ml": 0.41075427546415155,
+   "extent_m": [
+    0.07625599999999999,
+    0.06735,
+    0.045002
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Biscuits_biscuit3",
+   "category": "Biscuits",
+   "name": "biscuits",
+   "origin": "v2_repaired",
+   "status": "usable_downranked",
+   "reason": "mottled, grey 0.57",
+   "volume_ml": 120.22728454446137,
+   "volume_source": "mesh_repaired_meshfix",
+   "mass_g": 48.0,
+   "density_g_ml": 0.3992438170908624,
+   "extent_m": [
+    0.07150100000000001,
+    0.069851,
+    0.042867
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Biscuits_new_biscuit_1",
+   "category": "Biscuits",
+   "name": "biscuits",
+   "origin": "v2_repaired",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 227.9948419749735,
+   "volume_source": "mesh_repaired_meshfix",
+   "mass_g": 112.0,
+   "density_g_ml": 0.491239183438606,
+   "extent_m": [
+    0.08699499999999999,
+    0.08940600000000001,
+    0.063051
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Biscuits_new_biscuit_3",
+   "category": "Biscuits",
+   "name": "biscuits",
+   "origin": "v2_repaired",
+   "status": "excluded_reject",
+   "reason": "teal-tinted left half (chroma 22.3); same defect as rejected new_biscuit_2",
+   "volume_ml": 62.561099417811036,
+   "volume_source": "mesh_repaired_meshfix",
+   "mass_g": 35.0,
+   "density_g_ml": 0.5594530838765209,
+   "extent_m": [
+    0.054470000000000005,
+    0.056591,
+    0.042813
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Breaded_Fish_breaded_fish_4",
+   "category": "Breaded_Fish",
+   "name": "breaded fish",
+   "origin": "v2_repaired",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 78.68210542474449,
+   "volume_source": "mesh_repaired_meshfix",
+   "mass_g": 61.0,
+   "density_g_ml": 0.7752715775805397,
+   "extent_m": [
+    0.066191,
+    0.114689,
+    0.026217
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Breaded_Fish_breaded_fish_5",
+   "category": "Breaded_Fish",
+   "name": "breaded fish",
+   "origin": "v2_repaired",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 108.88860377625119,
+   "volume_source": "mesh_repaired_meshfix",
+   "mass_g": 85.0,
+   "density_g_ml": 0.7806142888438676,
+   "extent_m": [
+    0.067955,
+    0.127869,
+    0.029897
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Breaded_Fish_breaded_fish_6",
+   "category": "Breaded_Fish",
+   "name": "breaded fish",
+   "origin": "v2_repaired",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 86.16841229302347,
+   "volume_source": "mesh_repaired_meshfix",
+   "mass_g": 67.0,
+   "density_g_ml": 0.7775471105601952,
+   "extent_m": [
+    0.068121,
+    0.130486,
+    0.024449000000000002
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Breaded_Fish_breaded_fish_7",
+   "category": "Breaded_Fish",
+   "name": "breaded fish",
+   "origin": "v2_repaired",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 84.98849050029749,
+   "volume_source": "mesh_repaired_meshfix",
+   "mass_g": 68.0,
+   "density_g_ml": 0.8001083393728705,
+   "extent_m": [
+    0.06124400000000001,
+    0.125142,
+    0.024468999999999998
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Breaded_Fish_breaded_fish_8",
+   "category": "Breaded_Fish",
+   "name": "breaded fish",
+   "origin": "v2_repaired",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 100.87155216611984,
+   "volume_source": "mesh_repaired_meshfix",
+   "mass_g": 76.0,
+   "density_g_ml": 0.7534334345806413,
+   "extent_m": [
+    0.06522700000000001,
+    0.143675,
+    0.025876
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Broccoli_broccoli_1",
+   "category": "Broccoli",
+   "name": "broccoli",
+   "origin": "v2_repaired",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 30.81826399209452,
+   "volume_source": "mesh_repaired_meshfix",
+   "mass_g": 19.0,
+   "density_g_ml": 0.6165175301526999,
+   "extent_m": [
+    0.047645999999999994,
+    0.065544,
+    0.051648
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Broccoli_broccoli_6",
+   "category": "Broccoli",
+   "name": "broccoli",
+   "origin": "v2_repaired",
+   "status": "usable_downranked",
+   "reason": "oversized: 19.9 cm, 403 mL",
+   "volume_ml": 403.19045822178435,
+   "volume_source": "mesh_repaired_meshfix",
+   "mass_g": 251.0,
+   "density_g_ml": 0.6225345736280583,
+   "extent_m": [
+    0.11538699999999999,
+    0.198881,
+    0.115605
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Broccoli_broccoli_7",
+   "category": "Broccoli",
+   "name": "broccoli",
+   "origin": "v2_repaired",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 31.311014034080678,
+   "volume_source": "mesh_repaired_meshfix",
+   "mass_g": 17.0,
+   "density_g_ml": 0.5429399374129575,
+   "extent_m": [
+    0.052496,
+    0.080053,
+    0.053042
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Broccoli_broccoli_8",
+   "category": "Broccoli",
+   "name": "broccoli",
+   "origin": "v2_repaired",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 14.615606907720833,
+   "volume_source": "mesh_repaired_meshfix",
+   "mass_g": 9.0,
+   "density_g_ml": 0.6157801079916609,
+   "extent_m": [
+    0.037458,
+    0.059709,
+    0.03801
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Broccoli_new_broccoli_2",
+   "category": "Broccoli",
+   "name": "broccoli",
+   "origin": "v2_repaired",
+   "status": "excluded_reject",
+   "reason": "scan of a bowl of broccoli (container)",
+   "volume_ml": 205.97058005032125,
+   "volume_source": "mesh_repaired_meshfix",
+   "mass_g": 78.0,
+   "density_g_ml": 0.3786948601151854,
+   "extent_m": [
+    0.09712100000000001,
+    0.097804,
+    0.056781
+   ],
+   "audit_flags": [
+    "atwater",
+    "cat_density"
+   ],
+   "mass_suspect": true,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Brownies_brownies_4",
+   "category": "Brownies",
+   "name": "brownies",
+   "origin": "v2_repaired",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 104.39474048721641,
+   "volume_source": "mesh_repaired_meshfix",
+   "mass_g": 103.0,
+   "density_g_ml": 0.9866397437197787,
+   "extent_m": [
+    0.076478,
+    0.084792,
+    0.021482
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Burger_burger_1",
+   "category": "Burger",
+   "name": "burger",
+   "origin": "v2_repaired",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 368.77500254584913,
+   "volume_source": "mesh_repaired_meshfix",
+   "mass_g": 191.0,
+   "density_g_ml": 0.5179309841540936,
+   "extent_m": [
+    0.13325599999999999,
+    0.112453,
+    0.057581
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Burger_burger_2",
+   "category": "Burger",
+   "name": "burger",
+   "origin": "v2_repaired",
+   "status": "usable_downranked",
+   "reason": "420 mL with a cyan fringe",
+   "volume_ml": 420.27573084494355,
+   "volume_source": "mesh_repaired_meshfix",
+   "mass_g": 235.0,
+   "density_g_ml": 0.5591567220109145,
+   "extent_m": [
+    0.130791,
+    0.131052,
+    0.057136
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Burger_new_burger_2",
+   "category": "Burger",
+   "name": "burger",
+   "origin": "v2_repaired",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 142.25093884296766,
+   "volume_source": "mesh_repaired_meshfix",
+   "mass_g": 49.0,
+   "density_g_ml": 0.3444616984503113,
+   "extent_m": [
+    0.077246,
+    0.072496,
+    0.042307000000000004
+   ],
+   "audit_flags": [
+    "cat_density"
+   ],
+   "mass_suspect": true,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Burger_new_burger_3",
+   "category": "Burger",
+   "name": "burger",
+   "origin": "v2_repaired",
+   "status": "usable_downranked",
+   "reason": "408 mL",
+   "volume_ml": 408.497484559292,
+   "volume_source": "mesh_repaired_meshfix",
+   "mass_g": 214.0,
+   "density_g_ml": 0.5238710349241786,
+   "extent_m": [
+    0.11273,
+    0.134109,
+    0.06062200000000001
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Burrito_burrito_3",
+   "category": "Burrito",
+   "name": "burrito",
+   "origin": "v2_repaired",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 326.72603290849656,
+   "volume_source": "mesh_repaired_meshfix",
+   "mass_g": 291.0,
+   "density_g_ml": 0.8906544648724026,
+   "extent_m": [
+    0.091555,
+    0.105605,
+    0.058752
+   ],
+   "audit_flags": [
+    "atwater"
+   ],
+   "mass_suspect": true,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Burrito_new_burrito_4",
+   "category": "Burrito",
+   "name": "burrito",
+   "origin": "v2_repaired",
+   "status": "usable_downranked",
+   "reason": "521 mL, olive-green",
+   "volume_ml": 520.9823464875476,
+   "volume_source": "mesh_repaired_meshfix",
+   "mass_g": 441.0,
+   "density_g_ml": 0.8464778182470347,
+   "extent_m": [
+    0.091226,
+    0.15892,
+    0.069453
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Cabbage_cabbage_1",
+   "category": "Cabbage",
+   "name": "cabbage",
+   "origin": "v2_repaired",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 55.47068331324101,
+   "volume_source": "mesh_repaired_meshfix",
+   "mass_g": 33.0,
+   "density_g_ml": 0.5949088424537724,
+   "extent_m": [
+    0.048692,
+    0.09474199999999999,
+    0.051668
+   ],
+   "audit_flags": [
+    "atwater"
+   ],
+   "mass_suspect": true,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Cabbage_cabbage_3",
+   "category": "Cabbage",
+   "name": "cabbage",
+   "origin": "v2_repaired",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 55.3080844710083,
+   "volume_source": "mesh_repaired_meshfix",
+   "mass_g": 33.0,
+   "density_g_ml": 0.5966577999514361,
+   "extent_m": [
+    0.056159,
+    0.08931800000000001,
+    0.034820000000000004
+   ],
+   "audit_flags": [
+    "atwater"
+   ],
+   "mass_suspect": true,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Cabbage_cabbage_6",
+   "category": "Cabbage",
+   "name": "cabbage",
+   "origin": "v2_repaired",
+   "status": "usable_downranked",
+   "reason": "pile of shredded cabbage",
+   "volume_ml": 63.168308061788686,
+   "volume_source": "mesh_repaired_meshfix",
+   "mass_g": 34.0,
+   "density_g_ml": 0.5382445888330992,
+   "extent_m": [
+    0.110188,
+    0.13286399999999998,
+    0.03154
+   ],
+   "audit_flags": [
+    "atwater"
+   ],
+   "mass_suspect": true,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Cake_last_cake_1",
+   "category": "Cake",
+   "name": "cake",
+   "origin": "v2_repaired",
+   "status": "excluded_reject",
+   "reason": "silver foil-like texture: chroma 8.3, grey 0.61, frac_bluegreen 0.108",
+   "volume_ml": 74.79027847981928,
+   "volume_source": "mesh_repaired_meshfix",
+   "mass_g": 77.0,
+   "density_g_ml": 1.0295455714979986,
+   "extent_m": [
+    0.050385,
+    0.103359,
+    0.034057
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Cake_last_cake_2",
+   "category": "Cake",
+   "name": "cake",
+   "origin": "v2_repaired",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 99.87121165945685,
+   "volume_source": "mesh_repaired_meshfix",
+   "mass_g": 93.0,
+   "density_g_ml": 0.9311992760948324,
+   "extent_m": [
+    0.051857,
+    0.113098,
+    0.039984
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Cake_last_cake_3",
+   "category": "Cake",
+   "name": "cake",
+   "origin": "v2_repaired",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 354.0803833401427,
+   "volume_source": "mesh_repaired_meshfix",
+   "mass_g": 206.0,
+   "density_g_ml": 0.5817887962522589,
+   "extent_m": [
+    0.107974,
+    0.108636,
+    0.052482
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Cake_last_cake_4",
+   "category": "Cake",
+   "name": "cake",
+   "origin": "v2_repaired",
+   "status": "usable_downranked",
+   "reason": "413 mL, grey 0.57",
+   "volume_ml": 413.23492967307004,
+   "volume_source": "mesh_repaired_meshfix",
+   "mass_g": 195.0,
+   "density_g_ml": 0.4718865371673054,
+   "extent_m": [
+    0.110159,
+    0.105529,
+    0.057867999999999996
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Carrot_carrot_4",
+   "category": "Carrot",
+   "name": "carrot",
+   "origin": "v2_repaired",
+   "status": "excluded_reject",
+   "reason": "scan of a bowl of carrot pieces (container)",
+   "volume_ml": 193.72193689398347,
+   "volume_source": "mesh_repaired_meshfix",
+   "mass_g": 122.0,
+   "density_g_ml": 0.629768636201309,
+   "extent_m": [
+    0.09581200000000001,
+    0.095858,
+    0.05579
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Carrot_carrot_8",
+   "category": "Carrot",
+   "name": "carrot",
+   "origin": "v2_repaired",
+   "status": "usable_downranked",
+   "reason": "pile of shredded carrot, 17 cm, 312 mL",
+   "volume_ml": 311.97676816171537,
+   "volume_source": "mesh_repaired_meshfix",
+   "mass_g": 121.0,
+   "density_g_ml": 0.3878493924819389,
+   "extent_m": [
+    0.16952,
+    0.15853699999999998,
+    0.051634
+   ],
+   "audit_flags": [
+    "typo",
+    "cat_density"
+   ],
+   "mass_suspect": true,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Carrot_new_carrot_1",
+   "category": "Carrot",
+   "name": "carrot",
+   "origin": "v2_repaired",
+   "status": "excluded_reject",
+   "reason": "scan of a bowl of carrot pieces (container)",
+   "volume_ml": 220.3250343528213,
+   "volume_source": "mesh_repaired_meshfix",
+   "mass_g": 106.0,
+   "density_g_ml": 0.48110737988246527,
+   "extent_m": [
+    0.096295,
+    0.09567300000000001,
+    0.059579
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Cereal bars_new_cereal_bar_3",
+   "category": "Cereal bars",
+   "name": "cereal bars",
+   "origin": "v2_repaired",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 56.36757383734081,
+   "volume_source": "mesh_repaired_meshfix",
+   "mass_g": 23.0,
+   "density_g_ml": 0.4080360113843255,
+   "extent_m": [
+    0.0688,
+    0.045155,
+    0.025246
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Chicken_Nugget_nugget_4",
+   "category": "Chicken_Nugget",
+   "name": "chicken nugget",
+   "origin": "v2_repaired",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 9.088404414576168,
+   "volume_source": "mesh_repaired_meshfix",
+   "mass_g": 9.0,
+   "density_g_ml": 0.9902728344224666,
+   "extent_m": [
+    0.031258,
+    0.054291000000000006,
+    0.018994
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Chicken_Nugget_nugget_5",
+   "category": "Chicken_Nugget",
+   "name": "chicken nugget",
+   "origin": "v2_repaired",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 17.822854154736497,
+   "volume_source": "mesh_repaired_meshfix",
+   "mass_g": 11.0,
+   "density_g_ml": 0.6171850986659566,
+   "extent_m": [
+    0.044972,
+    0.052914,
+    0.036627
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Chicken_Nugget_nugget_6",
+   "category": "Chicken_Nugget",
+   "name": "chicken nugget",
+   "origin": "v2_repaired",
+   "status": "excluded_reject",
+   "reason": "large black hole in the preview",
+   "volume_ml": 11.06278203280616,
+   "volume_source": "mesh_repaired_meshfix",
+   "mass_g": 14.0,
+   "density_g_ml": 1.2655044597718421,
+   "extent_m": [
+    0.036697,
+    0.041114,
+    0.023605
+   ],
+   "audit_flags": [
+    "cat_density"
+   ],
+   "mass_suspect": true,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Chicken_breast_breast_4",
+   "category": "Chicken_breast",
+   "name": "chicken breast",
+   "origin": "v2_repaired",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 245.75376448479582,
+   "volume_source": "mesh_repaired_meshfix",
+   "mass_g": 127.0,
+   "density_g_ml": 0.5167774347882154,
+   "extent_m": [
+    0.104189,
+    0.12976200000000002,
+    0.05904
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Chicken_tender_tender_3",
+   "category": "Chicken_tender",
+   "name": "chicken tender",
+   "origin": "v2_repaired",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 42.04806786101614,
+   "volume_source": "mesh_repaired_meshfix",
+   "mass_g": 37.0,
+   "density_g_ml": 0.8799453074109895,
+   "extent_m": [
+    0.053015,
+    0.10895,
+    0.032203
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Chicken_tender_tender_4",
+   "category": "Chicken_tender",
+   "name": "chicken tender",
+   "origin": "v2_repaired",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 39.36945151522483,
+   "volume_source": "mesh_repaired_meshfix",
+   "mass_g": 38.0,
+   "density_g_ml": 0.9652153773416111,
+   "extent_m": [
+    0.039268,
+    0.113904,
+    0.025016
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Chicken_tender_tender_5",
+   "category": "Chicken_tender",
+   "name": "chicken tender",
+   "origin": "v2_repaired",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 43.954046117354586,
+   "volume_source": "mesh_repaired_meshfix",
+   "mass_g": 32.0,
+   "density_g_ml": 0.728033089708328,
+   "extent_m": [
+    0.035934,
+    0.122346,
+    0.031553
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Chicken_thighs_thigh_1",
+   "category": "Chicken_thighs",
+   "name": "chicken thighs",
+   "origin": "v2_repaired",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 133.97000292794104,
+   "volume_source": "mesh_repaired_meshfix",
+   "mass_g": 109.0,
+   "density_g_ml": 0.8136149706485283,
+   "extent_m": [
+    0.075326,
+    0.093644,
+    0.051027
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Chicken_thighs_thigh_2",
+   "category": "Chicken_thighs",
+   "name": "chicken thighs",
+   "origin": "v2_repaired",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 109.59242509222189,
+   "volume_source": "mesh_repaired_meshfix",
+   "mass_g": 94.0,
+   "density_g_ml": 0.8577235143843118,
+   "extent_m": [
+    0.077113,
+    0.089586,
+    0.039868
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Chicken_thighs_thigh_3",
+   "category": "Chicken_thighs",
+   "name": "chicken thighs",
+   "origin": "v2_repaired",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 248.83225440503767,
+   "volume_source": "mesh_repaired_meshfix",
+   "mass_g": 207.0,
+   "density_g_ml": 0.8318857235567819,
+   "extent_m": [
+    0.100432,
+    0.11774000000000001,
+    0.06622499999999999
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Chicken_thighs_thigh_6",
+   "category": "Chicken_thighs",
+   "name": "chicken thighs",
+   "origin": "v2_repaired",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 250.9817091475052,
+   "volume_source": "mesh_repaired_meshfix",
+   "mass_g": 181.0,
+   "density_g_ml": 0.721168090753673,
+   "extent_m": [
+    0.117139,
+    0.10103699999999999,
+    0.07043100000000001
+   ],
+   "audit_flags": [
+    "cat_density"
+   ],
+   "mass_suspect": true,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Chicken_wings_wings_2",
+   "category": "Chicken_wings",
+   "name": "chicken wings",
+   "origin": "v2_repaired",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 85.82004578451199,
+   "volume_source": "mesh_repaired_meshfix",
+   "mass_g": 56.0,
+   "density_g_ml": 0.6525282000036682,
+   "extent_m": [
+    0.08585899999999999,
+    0.07406399999999999,
+    0.075203
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Chicken_wings_wings_3",
+   "category": "Chicken_wings",
+   "name": "chicken wings",
+   "origin": "v2_repaired",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 111.54413575829375,
+   "volume_source": "mesh_repaired_meshfix",
+   "mass_g": 80.0,
+   "density_g_ml": 0.7172048934365578,
+   "extent_m": [
+    0.10154099999999999,
+    0.076943,
+    0.052736000000000005
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Chicken_wings_wings_4",
+   "category": "Chicken_wings",
+   "name": "chicken wings",
+   "origin": "v2_repaired",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 58.42551916379183,
+   "volume_source": "mesh_repaired_meshfix",
+   "mass_g": 58.0,
+   "density_g_ml": 0.9927168954614007,
+   "extent_m": [
+    0.062162,
+    0.084895,
+    0.045119
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Chocolate_new_chocolate_3",
+   "category": "Chocolate",
+   "name": "chocolate",
+   "origin": "v2_repaired",
+   "status": "excluded_reject",
+   "reason": "bowl of dark chips (container)",
+   "volume_ml": 223.06609585651648,
+   "volume_source": "mesh_repaired_meshfix",
+   "mass_g": 149.0,
+   "density_g_ml": 0.6679634546338308,
+   "extent_m": [
+    0.152811,
+    0.150228,
+    0.046418
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Cinnamon_Roll_cinnamon_bun_6",
+   "category": "Cinnamon_Roll",
+   "name": "cinnamon roll",
+   "origin": "v2_repaired",
+   "status": "usable_downranked",
+   "reason": "411 mL",
+   "volume_ml": 410.93521980630305,
+   "volume_source": "mesh_repaired_meshfix",
+   "mass_g": 152.0,
+   "density_g_ml": 0.36988798397870637,
+   "extent_m": [
+    0.117683,
+    0.125463,
+    0.056719000000000006
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Cookies_cookies_1",
+   "category": "Cookies",
+   "name": "cookies",
+   "origin": "v2_repaired",
+   "status": "usable_downranked",
+   "reason": "Oreo-like: chroma 7.0, grey 0.55, frac_bluegreen 0.21",
+   "volume_ml": 16.031250513813823,
+   "volume_source": "mesh_repaired_meshfix",
+   "mass_g": 11.0,
+   "density_g_ml": 0.6861598220626338,
+   "extent_m": [
+    0.046708,
+    0.046884,
+    0.011591
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Cookies_cookies_6",
+   "category": "Cookies",
+   "name": "cookies",
+   "origin": "v2_repaired",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 55.28261489262984,
+   "volume_source": "mesh_repaired_meshfix",
+   "mass_g": 42.0,
+   "density_g_ml": 0.7597325141289464,
+   "extent_m": [
+    0.088391,
+    0.080675,
+    0.015656999999999997
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Corn dog_new_corn_dog_1",
+   "category": "Corn dog",
+   "name": "corn dog",
+   "origin": "v2_repaired",
+   "status": "usable_downranked",
+   "reason": "oversized: 18.0 cm",
+   "volume_ml": 105.43908623959774,
+   "volume_source": "mesh_repaired_meshfix",
+   "mass_g": 77.0,
+   "density_g_ml": 0.7302794698450505,
+   "extent_m": [
+    0.041391,
+    0.17993599999999998,
+    0.042026
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Corn dog_new_corn_dog_2",
+   "category": "Corn dog",
+   "name": "corn dog",
+   "origin": "v2_repaired",
+   "status": "usable_downranked",
+   "reason": "oversized: 18.0 cm",
+   "volume_ml": 109.99265496232972,
+   "volume_source": "mesh_repaired_meshfix",
+   "mass_g": 80.0,
+   "density_g_ml": 0.7273212927481238,
+   "extent_m": [
+    0.042276999999999995,
+    0.180417,
+    0.040757999999999996
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Corn dog_new_corn_dog_3",
+   "category": "Corn dog",
+   "name": "corn dog",
+   "origin": "v2_repaired",
+   "status": "usable_downranked",
+   "reason": "oversized: 20.9 cm",
+   "volume_ml": 354.86543275120533,
+   "volume_source": "mesh_repaired_meshfix",
+   "mass_g": 219.0,
+   "density_g_ml": 0.6171353414226175,
+   "extent_m": [
+    0.07232999999999999,
+    0.20915,
+    0.07046200000000001
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Corn dog_new_corn_dog_5",
+   "category": "Corn dog",
+   "name": "corn dog",
+   "origin": "v2_repaired",
+   "status": "usable_downranked",
+   "reason": "oversized: 20.2 cm",
+   "volume_ml": 269.12166150228063,
+   "volume_source": "mesh_repaired_meshfix",
+   "mass_g": 188.0,
+   "density_g_ml": 0.6985688143813976,
+   "extent_m": [
+    0.065076,
+    0.202191,
+    0.061409
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Corn_Stick_corn3",
+   "category": "Corn_Stick",
+   "name": "corn stick",
+   "origin": "v2_repaired",
+   "status": "usable_downranked",
+   "reason": "oversized: 19.3 cm",
+   "volume_ml": 300.14267512630147,
+   "volume_source": "mesh_repaired_meshfix",
+   "mass_g": 275.0,
+   "density_g_ml": 0.9162309221248818,
+   "extent_m": [
+    0.057145,
+    0.193413,
+    0.054375
+   ],
+   "audit_flags": [
+    "atwater"
+   ],
+   "mass_suspect": true,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Corn_Stick_corn4",
+   "category": "Corn_Stick",
+   "name": "corn stick",
+   "origin": "v2_repaired",
+   "status": "usable_downranked",
+   "reason": "oversized: 19.9 cm",
+   "volume_ml": 426.9719225581593,
+   "volume_source": "mesh_repaired_meshfix",
+   "mass_g": 316.0,
+   "density_g_ml": 0.7400955034858447,
+   "extent_m": [
+    0.064766,
+    0.19859100000000002,
+    0.059095
+   ],
+   "audit_flags": [
+    "atwater",
+    "cat_density"
+   ],
+   "mass_suspect": true,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Corn_Stick_corn5",
+   "category": "Corn_Stick",
+   "name": "corn stick",
+   "origin": "v2_repaired",
+   "status": "usable_downranked",
+   "reason": "oversized: 21.0 cm",
+   "volume_ml": 457.51951567470155,
+   "volume_source": "mesh_repaired_meshfix",
+   "mass_g": 341.0,
+   "density_g_ml": 0.7453233978382958,
+   "extent_m": [
+    0.066725,
+    0.209804,
+    0.060208
+   ],
+   "audit_flags": [
+    "atwater",
+    "cat_density"
+   ],
+   "mass_suspect": true,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Crab_new_crab_2",
+   "category": "Crab",
+   "name": "crab",
+   "origin": "v2_repaired",
+   "status": "excluded_reject",
+   "reason": "round pale disc with a rim, 169 mL: container-shaped scan",
+   "volume_ml": 168.8271201359091,
+   "volume_source": "mesh_repaired_meshfix",
+   "mass_g": 141.0,
+   "density_g_ml": 0.8351738742359182,
+   "extent_m": [
+    0.096019,
+    0.094973,
+    0.05361
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Crab cake_new_crab_cake_4",
+   "category": "Crab cake",
+   "name": "crab cake",
+   "origin": "v2_repaired",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 35.30826405524886,
+   "volume_source": "mesh_repaired_meshfix",
+   "mass_g": 27.0,
+   "density_g_ml": 0.7646934994524668,
+   "extent_m": [
+    0.046318,
+    0.054133,
+    0.026779
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Croissant_croissant_1",
+   "category": "Croissant",
+   "name": "croissant",
+   "origin": "v2_repaired",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 157.30050739438545,
+   "volume_source": "mesh_repaired_meshfix",
+   "mass_g": 45.0,
+   "density_g_ml": 0.2860766360223845,
+   "extent_m": [
+    0.073994,
+    0.130931,
+    0.041496
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Croissant_croissant_2",
+   "category": "Croissant",
+   "name": "croissant",
+   "origin": "v2_repaired",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 181.3564297179531,
+   "volume_source": "mesh_repaired_meshfix",
+   "mass_g": 49.0,
+   "density_g_ml": 0.27018617468487427,
+   "extent_m": [
+    0.07333300000000001,
+    0.146421,
+    0.044603
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Cucumber_new_cucumber_2",
+   "category": "Cucumber",
+   "name": "cucumber",
+   "origin": "v2_repaired",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 65.77361590928552,
+   "volume_source": "mesh_repaired_meshfix",
+   "mass_g": 68.0,
+   "density_g_ml": 1.0338491971276915,
+   "extent_m": [
+    0.039792999999999995,
+    0.118305,
+    0.040367
+   ],
+   "audit_flags": [
+    "atwater"
+   ],
+   "mass_suspect": true,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Cucumber_new_cucumber_3",
+   "category": "Cucumber",
+   "name": "cucumber",
+   "origin": "v2_repaired",
+   "status": "usable_downranked",
+   "reason": "dark: chroma 12.3, frac_bluegreen 0.26",
+   "volume_ml": 112.50916773091254,
+   "volume_source": "mesh_repaired_meshfix",
+   "mass_g": 115.0,
+   "density_g_ml": 1.0221389271587606,
+   "extent_m": [
+    0.043829,
+    0.10871700000000001,
+    0.044930000000000005
+   ],
+   "audit_flags": [
+    "atwater"
+   ],
+   "mass_suspect": true,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Cucumber_new_cucumber_5",
+   "category": "Cucumber",
+   "name": "cucumber",
+   "origin": "v2_repaired",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 60.4216690013667,
+   "volume_source": "mesh_repaired_meshfix",
+   "mass_g": 45.0,
+   "density_g_ml": 0.744765921626265,
+   "extent_m": [
+    0.075046,
+    0.081171,
+    0.024728
+   ],
+   "audit_flags": [
+    "atwater",
+    "cat_density"
+   ],
+   "mass_suspect": true,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Doughnut_doughnut3",
+   "category": "Doughnut",
+   "name": "doughnut",
+   "origin": "v2_repaired",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 157.22363278144715,
+   "volume_source": "mesh_repaired_meshfix",
+   "mass_g": 59.0,
+   "density_g_ml": 0.3752616509123314,
+   "extent_m": [
+    0.084314,
+    0.087029,
+    0.039119
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Doughnut_doughnut4",
+   "category": "Doughnut",
+   "name": "doughnut",
+   "origin": "v2_repaired",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 142.8065723567397,
+   "volume_source": "mesh_repaired_meshfix",
+   "mass_g": 71.0,
+   "density_g_ml": 0.4971759970727228,
+   "extent_m": [
+    0.08496999999999999,
+    0.08144399999999999,
+    0.038462
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Doughnut_doughnut5",
+   "category": "Doughnut",
+   "name": "doughnut",
+   "origin": "v2_repaired",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 188.80433784068066,
+   "volume_source": "mesh_repaired_meshfix",
+   "mass_g": 81.0,
+   "density_g_ml": 0.42901556673104874,
+   "extent_m": [
+    0.092264,
+    0.101606,
+    0.045805
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Edamame_new_edamame_5",
+   "category": "Edamame",
+   "name": "edamame",
+   "origin": "v2_repaired",
+   "status": "excluded_reject",
+   "reason": "scan of a bowl of edamame (container)",
+   "volume_ml": 306.7653934097058,
+   "volume_source": "mesh_repaired_meshfix",
+   "mass_g": 108.0,
+   "density_g_ml": 0.3520605724119564,
+   "extent_m": [
+    0.151459,
+    0.153988,
+    0.075697
+   ],
+   "audit_flags": [
+    "cat_density"
+   ],
+   "mass_suspect": true,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Falafel_new_falafel_1",
+   "category": "Falafel",
+   "name": "falafel",
+   "origin": "v2_repaired",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 30.90064783147208,
+   "volume_source": "mesh_repaired_meshfix",
+   "mass_g": 28.0,
+   "density_g_ml": 0.906129869920792,
+   "extent_m": [
+    0.04403,
+    0.043831999999999996,
+    0.036653000000000005
+   ],
+   "audit_flags": [
+    "cat_density"
+   ],
+   "mass_suspect": true,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Falafel_new_falafel_2",
+   "category": "Falafel",
+   "name": "falafel",
+   "origin": "v2_repaired",
+   "status": "usable_downranked",
+   "reason": "dark: chroma 11.4, grey 0.52",
+   "volume_ml": 29.052447889300648,
+   "volume_source": "mesh_repaired_meshfix",
+   "mass_g": 26.0,
+   "density_g_ml": 0.8949331945820375,
+   "extent_m": [
+    0.040861999999999996,
+    0.043007000000000004,
+    0.037647
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Falafel_new_falafel_4",
+   "category": "Falafel",
+   "name": "falafel",
+   "origin": "v2_repaired",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 32.869090780897835,
+   "volume_source": "mesh_repaired_meshfix",
+   "mass_g": 29.0,
+   "density_g_ml": 0.8822878671427568,
+   "extent_m": [
+    0.044527,
+    0.042841000000000004,
+    0.038753
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Frankfurter_Sandwich_frank_sandwich_2",
+   "category": "Frankfurter_Sandwich",
+   "name": "frankfurter sandwich",
+   "origin": "v2_repaired",
+   "status": "usable_downranked",
+   "reason": "oversized: 21.9 cm, 590 mL",
+   "volume_ml": 589.8246948905229,
+   "volume_source": "mesh_repaired_meshfix",
+   "mass_g": 191.0,
+   "density_g_ml": 0.32382503081776093,
+   "extent_m": [
+    0.087236,
+    0.219273,
+    0.06451699999999999
+   ],
+   "audit_flags": [
+    "cat_density"
+   ],
+   "mass_suspect": true,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Frankfurter_Sandwich_frank_sandwich_3",
+   "category": "Frankfurter_Sandwich",
+   "name": "frankfurter sandwich",
+   "origin": "v2_repaired",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 286.256331987437,
+   "volume_source": "mesh_repaired_meshfix",
+   "mass_g": 159.0,
+   "density_g_ml": 0.5554462285465813,
+   "extent_m": [
+    0.072846,
+    0.145812,
+    0.050714
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_French_Fry_new_fries_3",
+   "category": "French_Fry",
+   "name": "french fry",
+   "origin": "v2_repaired",
+   "status": "excluded_reject",
+   "reason": "paper cone of fries (container), 14.5 cm",
+   "volume_ml": 259.7854808208746,
+   "volume_source": "mesh_repaired_meshfix",
+   "mass_g": 71.0,
+   "density_g_ml": 0.2733024177319417,
+   "extent_m": [
+    0.11662,
+    0.144957,
+    0.08648800000000001
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_French_toast_toast_2",
+   "category": "French_toast",
+   "name": "french toast",
+   "origin": "v2_repaired",
+   "status": "usable_downranked",
+   "reason": "393 mL",
+   "volume_ml": 392.5833323908249,
+   "volume_source": "mesh_repaired_meshfix",
+   "mass_g": 141.0,
+   "density_g_ml": 0.35915941499939064,
+   "extent_m": [
+    0.13203700000000002,
+    0.139702,
+    0.038185000000000004
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_French_toast_toast_3",
+   "category": "French_toast",
+   "name": "french toast",
+   "origin": "v2_repaired",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 162.18438424230266,
+   "volume_source": "mesh_repaired_meshfix",
+   "mass_g": 90.0,
+   "density_g_ml": 0.5549239553515858,
+   "extent_m": [
+    0.077585,
+    0.152286,
+    0.043922
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_French_toast_toast_4",
+   "category": "French_toast",
+   "name": "french toast",
+   "origin": "v2_repaired",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 108.56132363613743,
+   "volume_source": "mesh_repaired_meshfix",
+   "mass_g": 51.0,
+   "density_g_ml": 0.4697805654151341,
+   "extent_m": [
+    0.133285,
+    0.08280599999999999,
+    0.034808
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_French_toast_toast_5",
+   "category": "French_toast",
+   "name": "french toast",
+   "origin": "v2_repaired",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 121.36506952710627,
+   "volume_source": "mesh_repaired_meshfix",
+   "mass_g": 54.0,
+   "density_g_ml": 0.44493856601746,
+   "extent_m": [
+    0.137227,
+    0.079276,
+    0.03365
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Fried mushrooms_new_fried_mushroom_1",
+   "category": "Fried mushrooms",
+   "name": "fried mushrooms",
+   "origin": "v2_repaired",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 15.982535790316005,
+   "volume_source": "mesh_repaired_meshfix",
+   "mass_g": 13.0,
+   "density_g_ml": 0.8133878234689669,
+   "extent_m": [
+    0.039193,
+    0.039907,
+    0.033705
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Fried mushrooms_new_fried_mushroom_2",
+   "category": "Fried mushrooms",
+   "name": "fried mushrooms",
+   "origin": "v2_repaired",
+   "status": "excluded_reject",
+   "reason": "black hole in the preview",
+   "volume_ml": 14.947477741476986,
+   "volume_source": "mesh_repaired_meshfix",
+   "mass_g": 11.0,
+   "density_g_ml": 0.7359101107390624,
+   "extent_m": [
+    0.037163,
+    0.036017999999999994,
+    0.028800000000000003
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Fried mushrooms_new_fried_mushroom_3",
+   "category": "Fried mushrooms",
+   "name": "fried mushrooms",
+   "origin": "v2_repaired",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 11.659061957913666,
+   "volume_source": "mesh_repaired_meshfix",
+   "mass_g": 10.0,
+   "density_g_ml": 0.8577019348638449,
+   "extent_m": [
+    0.041958,
+    0.031404,
+    0.028414000000000002
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Fried mushrooms_new_fried_mushroom_4",
+   "category": "Fried mushrooms",
+   "name": "fried mushrooms",
+   "origin": "v2_repaired",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 17.576006060981985,
+   "volume_source": "mesh_repaired_meshfix",
+   "mass_g": 16.0,
+   "density_g_ml": 0.9103319573563043,
+   "extent_m": [
+    0.037754,
+    0.033715999999999996,
+    0.039746000000000004
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Fried mushrooms_new_fried_mushroom_5",
+   "category": "Fried mushrooms",
+   "name": "fried mushrooms",
+   "origin": "v2_repaired",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 13.176872319737845,
+   "volume_source": "mesh_repaired_meshfix",
+   "mass_g": 10.0,
+   "density_g_ml": 0.7589054335011536,
+   "extent_m": [
+    0.032904,
+    0.044751,
+    0.034025
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Green_beans_green_beans_1",
+   "category": "Green_beans",
+   "name": "green beans",
+   "origin": "v2_repaired",
+   "status": "excluded_reject",
+   "reason": "scan of a bowl of green beans (container)",
+   "volume_ml": 211.23146638710966,
+   "volume_source": "mesh_repaired_meshfix",
+   "mass_g": 104.0,
+   "density_g_ml": 0.49235088776691166,
+   "extent_m": [
+    0.152078,
+    0.151446,
+    0.049552
+   ],
+   "audit_flags": [
+    "atwater"
+   ],
+   "mass_suspect": true,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Green_beans_new_green_beans_1",
+   "category": "Green_beans",
+   "name": "green beans",
+   "origin": "v2_repaired",
+   "status": "excluded_reject",
+   "reason": "scan of a bowl of green beans (container)",
+   "volume_ml": 302.7930277401927,
+   "volume_source": "mesh_repaired_meshfix",
+   "mass_g": 134.0,
+   "density_g_ml": 0.4425465176661096,
+   "extent_m": [
+    0.155566,
+    0.153914,
+    0.07116700000000001
+   ],
+   "audit_flags": [
+    "atwater"
+   ],
+   "mass_suspect": true,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Green_beans_new_green_beans_3",
+   "category": "Green_beans",
+   "name": "green beans",
+   "origin": "v2_repaired",
+   "status": "excluded_reject",
+   "reason": "scan of a bowl of green beans (container)",
+   "volume_ml": 255.21370319486655,
+   "volume_source": "mesh_repaired_meshfix",
+   "mass_g": 82.0,
+   "density_g_ml": 0.32129936196015896,
+   "extent_m": [
+    0.124863,
+    0.126367,
+    0.071548
+   ],
+   "audit_flags": [
+    "atwater"
+   ],
+   "mass_suspect": true,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Gyoza_new_gyoza_1",
+   "category": "Gyoza",
+   "name": "gyoza",
+   "origin": "v2_repaired",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 20.886291526522438,
+   "volume_source": "mesh_repaired_meshfix",
+   "mass_g": 15.0,
+   "density_g_ml": 0.7181744054923423,
+   "extent_m": [
+    0.032822000000000004,
+    0.075405,
+    0.031851000000000004
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Hashbrown_new_hashbrown_1",
+   "category": "Hashbrown",
+   "name": "hashbrown",
+   "origin": "v2_repaired",
+   "status": "excluded_reject",
+   "reason": "foil packaging bag (blue / silver), 671 mL: not a food surface",
+   "volume_ml": 671.4400554036016,
+   "volume_source": "mesh_repaired_meshfix",
+   "mass_g": 310.0,
+   "density_g_ml": 0.46169423093720474,
+   "extent_m": [
+    0.095024,
+    0.110474,
+    0.137858
+   ],
+   "audit_flags": [
+    "cat_density"
+   ],
+   "mass_suspect": true,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Kiwi_new_kiwi_2",
+   "category": "Kiwi",
+   "name": "kiwi",
+   "origin": "v2_repaired",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 64.0094911703265,
+   "volume_source": "mesh_repaired_meshfix",
+   "mass_g": 64.0,
+   "density_g_ml": 0.9998517224531399,
+   "extent_m": [
+    0.052508,
+    0.054899,
+    0.047745
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Kiwi_new_kiwi_3",
+   "category": "Kiwi",
+   "name": "kiwi",
+   "origin": "v2_repaired",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 14.456773089611676,
+   "volume_source": "mesh_repaired_meshfix",
+   "mass_g": 16.0,
+   "density_g_ml": 1.1067476746589633,
+   "extent_m": [
+    0.044497,
+    0.053593,
+    0.010636
+   ],
+   "audit_flags": [
+    "cat_density"
+   ],
+   "mass_suspect": true,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Kiwi_new_kiwi_4",
+   "category": "Kiwi",
+   "name": "kiwi",
+   "origin": "v2_repaired",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 38.03104283562533,
+   "volume_source": "mesh_repaired_meshfix",
+   "mass_g": 39.0,
+   "density_g_ml": 1.0254780592938937,
+   "extent_m": [
+    0.045438,
+    0.055598999999999996,
+    0.036152000000000004
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Lasagna_new_lasagna_2",
+   "category": "Lasagna",
+   "name": "lasagna",
+   "origin": "v2_repaired",
+   "status": "usable_downranked",
+   "reason": "oversized: 18.2 cm, 342 mL",
+   "volume_ml": 342.1549609772655,
+   "volume_source": "mesh_repaired_meshfix",
+   "mass_g": 292.0,
+   "density_g_ml": 0.8534144855476813,
+   "extent_m": [
+    0.12832,
+    0.182261,
+    0.043566
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Lobster_new_lobster_1",
+   "category": "Lobster",
+   "name": "lobster",
+   "origin": "v2_repaired",
+   "status": "usable_downranked",
+   "reason": "oversized: 18.6 cm",
+   "volume_ml": 92.80142631052288,
+   "volume_source": "mesh_repaired_meshfix",
+   "mass_g": 63.0,
+   "density_g_ml": 0.6788688763165738,
+   "extent_m": [
+    0.055679,
+    0.186311,
+    0.048812
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Mango_new_mango_1",
+   "category": "Mango",
+   "name": "mango",
+   "origin": "v2_repaired",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 377.38039234736806,
+   "volume_source": "mesh_repaired_meshfix",
+   "mass_g": 376.0,
+   "density_g_ml": 0.9963421725787559,
+   "extent_m": [
+    0.084782,
+    0.111674,
+    0.079532
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Mango_new_mango_4",
+   "category": "Mango",
+   "name": "mango",
+   "origin": "v2_repaired",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 298.482494092848,
+   "volume_source": "mesh_repaired_meshfix",
+   "mass_g": 300.0,
+   "density_g_ml": 1.005084070044925,
+   "extent_m": [
+    0.09605,
+    0.101864,
+    0.07695199999999999
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Mango_new_mango_5",
+   "category": "Mango",
+   "name": "mango",
+   "origin": "v2_repaired",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 392.50531906682914,
+   "volume_source": "mesh_repaired_meshfix",
+   "mass_g": 380.0,
+   "density_g_ml": 0.9681397462420122,
+   "extent_m": [
+    0.085952,
+    0.119946,
+    0.082825
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Meatloaf_new_meatloaf_3",
+   "category": "Meatloaf",
+   "name": "meatloaf",
+   "origin": "v2_repaired",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 99.82899995173572,
+   "volume_source": "mesh_repaired_meshfix",
+   "mass_g": 109.0,
+   "density_g_ml": 1.0918670932564503,
+   "extent_m": [
+    0.075639,
+    0.108435,
+    0.033678
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Melons_melon_5",
+   "category": "Melons",
+   "name": "melons",
+   "origin": "v2_repaired",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 52.515072327224516,
+   "volume_source": "mesh_repaired_meshfix",
+   "mass_g": 36.0,
+   "density_g_ml": 0.6855174791663977,
+   "extent_m": [
+    0.03736,
+    0.053344,
+    0.045475999999999996
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Melons_melon_6",
+   "category": "Melons",
+   "name": "melons",
+   "origin": "v2_repaired",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 31.169739961538962,
+   "volume_source": "mesh_repaired_meshfix",
+   "mass_g": 28.0,
+   "density_g_ml": 0.898307141302745,
+   "extent_m": [
+    0.041609,
+    0.041510000000000005,
+    0.052451
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Melons_melon_9",
+   "category": "Melons",
+   "name": "melons",
+   "origin": "v2_repaired",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 33.84139983801331,
+   "volume_source": "mesh_repaired_meshfix",
+   "mass_g": 35.0,
+   "density_g_ml": 1.0342361772128958,
+   "extent_m": [
+    0.037885,
+    0.042626,
+    0.044438
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Muffin_last_muffin_1",
+   "category": "Muffin",
+   "name": "muffin",
+   "origin": "v2_repaired",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 51.24830654422204,
+   "volume_source": "mesh_repaired_meshfix",
+   "mass_g": 30.0,
+   "density_g_ml": 0.5853851965647503,
+   "extent_m": [
+    0.048206,
+    0.048022999999999996,
+    0.043195
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Muffin_last_muffin_3",
+   "category": "Muffin",
+   "name": "muffin",
+   "origin": "v2_repaired",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 109.55728723781895,
+   "volume_source": "mesh_repaired_meshfix",
+   "mass_g": 68.0,
+   "density_g_ml": 0.6206798444396544,
+   "extent_m": [
+    0.062995,
+    0.062401,
+    0.050857
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Muffin_muffin_1",
+   "category": "Muffin",
+   "name": "muffin",
+   "origin": "v2_repaired",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 232.7373617587849,
+   "volume_source": "mesh_repaired_meshfix",
+   "mass_g": 101.0,
+   "density_g_ml": 0.4339655620255722,
+   "extent_m": [
+    0.09035699999999999,
+    0.084407,
+    0.07449599999999999
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Muffin_muffin_2",
+   "category": "Muffin",
+   "name": "muffin",
+   "origin": "v2_repaired",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 217.70064116233834,
+   "volume_source": "mesh_repaired_meshfix",
+   "mass_g": 98.0,
+   "density_g_ml": 0.45015944591050544,
+   "extent_m": [
+    0.081588,
+    0.082041,
+    0.07957
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Nutrition bars_new_nutrition_bar_1",
+   "category": "Nutrition bars",
+   "name": "nutrition bars",
+   "origin": "v2_repaired",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 58.60254048418048,
+   "volume_source": "mesh_repaired_meshfix",
+   "mass_g": 69.0,
+   "density_g_ml": 1.1774233579280795,
+   "extent_m": [
+    0.058913999999999994,
+    0.09023300000000001,
+    0.020917
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Nutrition bars_new_nutrition_bar_2",
+   "category": "Nutrition bars",
+   "name": "nutrition bars",
+   "origin": "v2_repaired",
+   "status": "excluded_reject",
+   "reason": "purple cast",
+   "volume_ml": 60.88080312869026,
+   "volume_source": "mesh_repaired_meshfix",
+   "mass_g": 71.0,
+   "density_g_ml": 1.1662132618375567,
+   "extent_m": [
+    0.059143,
+    0.089098,
+    0.020931
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Nutrition bars_new_nutrition_bar_3",
+   "category": "Nutrition bars",
+   "name": "nutrition bars",
+   "origin": "v2_repaired",
+   "status": "excluded_reject",
+   "reason": "dark purple cast",
+   "volume_ml": 61.438994222327814,
+   "volume_source": "mesh_repaired_meshfix",
+   "mass_g": 71.0,
+   "density_g_ml": 1.155617875889602,
+   "extent_m": [
+    0.059811,
+    0.094144,
+    0.020701999999999998
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Nutrition bars_new_nutrition_bar_5",
+   "category": "Nutrition bars",
+   "name": "nutrition bars",
+   "origin": "v2_repaired",
+   "status": "excluded_reject",
+   "reason": "chroma 8.9, grey 0.50, frac_bluegreen 0.247",
+   "volume_ml": 64.06984988031408,
+   "volume_source": "mesh_repaired_meshfix",
+   "mass_g": 70.0,
+   "density_g_ml": 1.092557577874207,
+   "extent_m": [
+    0.058696,
+    0.088952,
+    0.023302999999999997
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Omelet_new_omlet_1",
+   "category": "Omelet",
+   "name": "omelet",
+   "origin": "v2_repaired",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 204.2452848616469,
+   "volume_source": "mesh_repaired_meshfix",
+   "mass_g": 165.0,
+   "density_g_ml": 0.8078521867066301,
+   "extent_m": [
+    0.11362,
+    0.178557,
+    0.044855000000000006
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Omelet_new_omlet_3",
+   "category": "Omelet",
+   "name": "omelet",
+   "origin": "v2_repaired",
+   "status": "usable_downranked",
+   "reason": "oversized: 21.7 cm",
+   "volume_ml": 228.77201346404556,
+   "volume_source": "mesh_repaired_meshfix",
+   "mass_g": 203.0,
+   "density_g_ml": 0.8873463013512536,
+   "extent_m": [
+    0.089341,
+    0.21688200000000002,
+    0.032124
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Omelet_omelet_1",
+   "category": "Omelet",
+   "name": "omelet",
+   "origin": "v2_repaired",
+   "status": "usable_downranked",
+   "reason": "oversized: 20.6 cm, 372 mL",
+   "volume_ml": 371.9423707041529,
+   "volume_source": "mesh_repaired_meshfix",
+   "mass_g": 402.0,
+   "density_g_ml": 1.0808125980348586,
+   "extent_m": [
+    0.105252,
+    0.206428,
+    0.039377999999999996
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Omelet_omelet_2",
+   "category": "Omelet",
+   "name": "omelet",
+   "origin": "v2_repaired",
+   "status": "usable_downranked",
+   "reason": "oversized: 19.7 cm",
+   "volume_ml": 278.83291817528226,
+   "volume_source": "mesh_repaired_meshfix",
+   "mass_g": 264.0,
+   "density_g_ml": 0.946803561529425,
+   "extent_m": [
+    0.144539,
+    0.197107,
+    0.036601999999999996
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Onion_new_onion_4",
+   "category": "Onion",
+   "name": "onion",
+   "origin": "v2_repaired",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 37.282857108865805,
+   "volume_source": "mesh_repaired_meshfix",
+   "mass_g": 26.0,
+   "density_g_ml": 0.6973714467236268,
+   "extent_m": [
+    0.051031,
+    0.063539,
+    0.046557
+   ],
+   "audit_flags": [
+    "cat_density"
+   ],
+   "mass_suspect": true,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Onion_new_onion_5",
+   "category": "Onion",
+   "name": "onion",
+   "origin": "v2_repaired",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 223.59583297099596,
+   "volume_source": "mesh_repaired_meshfix",
+   "mass_g": 207.0,
+   "density_g_ml": 0.9257775390959602,
+   "extent_m": [
+    0.082611,
+    0.086529,
+    0.068215
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Pancake_new_pancake_2",
+   "category": "Pancake",
+   "name": "pancake",
+   "origin": "v2_repaired",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 360.6286474966039,
+   "volume_source": "mesh_repaired_meshfix",
+   "mass_g": 160.0,
+   "density_g_ml": 0.4436696893346687,
+   "extent_m": [
+    0.126325,
+    0.12920199999999998,
+    0.054921000000000005
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Pancake_pancake_1",
+   "category": "Pancake",
+   "name": "pancake",
+   "origin": "v2_repaired",
+   "status": "usable_downranked",
+   "reason": "531 mL, 16.2 cm",
+   "volume_ml": 531.2693861899261,
+   "volume_source": "mesh_repaired_meshfix",
+   "mass_g": 270.0,
+   "density_g_ml": 0.5082167484491124,
+   "extent_m": [
+    0.161883,
+    0.160351,
+    0.036830999999999996
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Pasta_mixed_dishes_new_pasta_and_mixed_dishes_1",
+   "category": "Pasta_mixed_dishes",
+   "name": "pasta mixed dishes",
+   "origin": "v2_repaired",
+   "status": "usable_downranked",
+   "reason": "pile of noodles, 17.5 cm, 357 mL",
+   "volume_ml": 357.47578227948895,
+   "volume_source": "mesh_repaired_meshfix",
+   "mass_g": 308.0,
+   "density_g_ml": 0.8615968277235441,
+   "extent_m": [
+    0.16428700000000002,
+    0.175488,
+    0.054331
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Pasta_mixed_dishes_new_pasta_and_mixed_dishes_2",
+   "category": "Pasta_mixed_dishes",
+   "name": "pasta mixed dishes",
+   "origin": "v2_repaired",
+   "status": "usable_downranked",
+   "reason": "pile, 21.1 cm",
+   "volume_ml": 356.85440688840345,
+   "volume_source": "mesh_repaired_meshfix",
+   "mass_g": 265.0,
+   "density_g_ml": 0.7425997686582348,
+   "extent_m": [
+    0.210631,
+    0.205028,
+    0.051085000000000005
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Pasta_mixed_dishes_new_pasta_and_mixed_dishes_3",
+   "category": "Pasta_mixed_dishes",
+   "name": "pasta mixed dishes",
+   "origin": "v2_repaired",
+   "status": "excluded_reject",
+   "reason": "scan of a bowl with sauce (container), 400 mL",
+   "volume_ml": 400.25385504187165,
+   "volume_source": "mesh_repaired_meshfix",
+   "mass_g": 325.0,
+   "density_g_ml": 0.8119846839851196,
+   "extent_m": [
+    0.148241,
+    0.18811499999999998,
+    0.035976999999999995
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Peach_new_peach_4",
+   "category": "Peach",
+   "name": "peach",
+   "origin": "v2_repaired",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 176.57628976933643,
+   "volume_source": "mesh_repaired_meshfix",
+   "mass_g": 167.0,
+   "density_g_ml": 0.9457668422988951,
+   "extent_m": [
+    0.068679,
+    0.07464,
+    0.068777
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Peanut butter and jelly sandwiches_new_pbj_1",
+   "category": "Peanut butter and jelly sandwiches",
+   "name": "peanut butter and jelly sandwiches",
+   "origin": "v2_repaired",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 285.2474210289898,
+   "volume_source": "mesh_repaired_meshfix",
+   "mass_g": 93.0,
+   "density_g_ml": 0.3260327461139373,
+   "extent_m": [
+    0.10675899999999999,
+    0.124403,
+    0.033662
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Peanut butter and jelly sandwiches_new_pbj_2",
+   "category": "Peanut butter and jelly sandwiches",
+   "name": "peanut butter and jelly sandwiches",
+   "origin": "v2_repaired",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 116.70209539155988,
+   "volume_source": "mesh_repaired_meshfix",
+   "mass_g": 44.0,
+   "density_g_ml": 0.3770283631358188,
+   "extent_m": [
+    0.059981999999999994,
+    0.11388200000000001,
+    0.035130999999999996
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Peanut butter and jelly sandwiches_new_pbj_3",
+   "category": "Peanut butter and jelly sandwiches",
+   "name": "peanut butter and jelly sandwiches",
+   "origin": "v2_repaired",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 325.12763171571413,
+   "volume_source": "mesh_repaired_meshfix",
+   "mass_g": 117.0,
+   "density_g_ml": 0.3598586788289429,
+   "extent_m": [
+    0.111239,
+    0.117543,
+    0.056635000000000005
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Peanut butter and jelly sandwiches_new_pbj_4",
+   "category": "Peanut butter and jelly sandwiches",
+   "name": "peanut butter and jelly sandwiches",
+   "origin": "v2_repaired",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 144.5899963666295,
+   "volume_source": "mesh_repaired_meshfix",
+   "mass_g": 57.0,
+   "density_g_ml": 0.3942181439403871,
+   "extent_m": [
+    0.082938,
+    0.12604300000000002,
+    0.045983
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Peanut butter and jelly sandwiches_new_pbj_5",
+   "category": "Peanut butter and jelly sandwiches",
+   "name": "peanut butter and jelly sandwiches",
+   "origin": "v2_repaired",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 294.47706211067583,
+   "volume_source": "mesh_repaired_meshfix",
+   "mass_g": 114.0,
+   "density_g_ml": 0.38712692656908676,
+   "extent_m": [
+    0.105096,
+    0.121516,
+    0.038528999999999994
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Pie_apple_pie_1",
+   "category": "Pie",
+   "name": "pie",
+   "origin": "v2_repaired",
+   "status": "usable_downranked",
+   "reason": "dull: chroma 19.5, grey 0.54",
+   "volume_ml": 132.700188540365,
+   "volume_source": "mesh_repaired_meshfix",
+   "mass_g": 96.0,
+   "density_g_ml": 0.7234352946740429,
+   "extent_m": [
+    0.098853,
+    0.10494400000000001,
+    0.034668
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Pie_apple_pie_2",
+   "category": "Pie",
+   "name": "pie",
+   "origin": "v2_repaired",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 124.63134475154585,
+   "volume_source": "mesh_repaired_meshfix",
+   "mass_g": 80.0,
+   "density_g_ml": 0.6418930980764189,
+   "extent_m": [
+    0.105797,
+    0.10422000000000001,
+    0.030848
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Pie_new_pie_4",
+   "category": "Pie",
+   "name": "pie",
+   "origin": "v2_repaired",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 121.47013598262424,
+   "volume_source": "mesh_repaired_meshfix",
+   "mass_g": 110.0,
+   "density_g_ml": 0.9055723788416192,
+   "extent_m": [
+    0.105428,
+    0.104214,
+    0.026988
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Pizza_new_pizza_2",
+   "category": "Pizza",
+   "name": "pizza",
+   "origin": "v2_repaired",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 188.58627068502747,
+   "volume_source": "mesh_repaired_meshfix",
+   "mass_g": 76.0,
+   "density_g_ml": 0.40299858374596886,
+   "extent_m": [
+    0.12706800000000001,
+    0.157819,
+    0.037464
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Pizza_pizza1",
+   "category": "Pizza",
+   "name": "pizza",
+   "origin": "v2_repaired",
+   "status": "usable_downranked",
+   "reason": "teal patches on the toppings (frac_bluegreen 0.035)",
+   "volume_ml": 119.84213377657213,
+   "volume_source": "mesh_repaired_meshfix",
+   "mass_g": 59.0,
+   "density_g_ml": 0.49231433170237726,
+   "extent_m": [
+    0.09864300000000001,
+    0.139941,
+    0.032943
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Pork_Chop_pork_chop_1",
+   "category": "Pork_Chop",
+   "name": "pork chop",
+   "origin": "v2_repaired",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 196.56499755600422,
+   "volume_source": "mesh_repaired_meshfix",
+   "mass_g": 201.0,
+   "density_g_ml": 1.0225625238426908,
+   "extent_m": [
+    0.097379,
+    0.128026,
+    0.031355
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Pork_Chop_pork_chop_3",
+   "category": "Pork_Chop",
+   "name": "pork chop",
+   "origin": "v2_repaired",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 201.85261392907185,
+   "volume_source": "mesh_repaired_meshfix",
+   "mass_g": 210.0,
+   "density_g_ml": 1.0403630446608485,
+   "extent_m": [
+    0.10190099999999999,
+    0.166281,
+    0.032247
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Pork_Chop_pork_chop_4",
+   "category": "Pork_Chop",
+   "name": "pork chop",
+   "origin": "v2_repaired",
+   "status": "excluded_reject",
+   "reason": "purple / dark blue patches",
+   "volume_ml": 184.72498685184303,
+   "volume_source": "mesh_repaired_meshfix",
+   "mass_g": 210.0,
+   "density_g_ml": 1.1368250910659345,
+   "extent_m": [
+    0.10392,
+    0.15565,
+    0.027006
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Quesadilla_new_quesedilla_1",
+   "category": "Quesadilla",
+   "name": "quesadilla",
+   "origin": "v2_repaired",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 91.80650887012608,
+   "volume_source": "mesh_repaired_meshfix",
+   "mass_g": 72.0,
+   "density_g_ml": 0.7842581194526705,
+   "extent_m": [
+    0.092047,
+    0.14555200000000001,
+    0.028468999999999998
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Quesadilla_new_quesedilla_2",
+   "category": "Quesadilla",
+   "name": "quesadilla",
+   "origin": "v2_repaired",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 112.72353382419516,
+   "volume_source": "mesh_repaired_meshfix",
+   "mass_g": 88.0,
+   "density_g_ml": 0.7806710543447454,
+   "extent_m": [
+    0.10982600000000001,
+    0.140996,
+    0.034539999999999994
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Quesadilla_new_quesedilla_3",
+   "category": "Quesadilla",
+   "name": "quesadilla",
+   "origin": "v2_repaired",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 136.07930227739246,
+   "volume_source": "mesh_repaired_meshfix",
+   "mass_g": 103.0,
+   "density_g_ml": 0.7569115822628075,
+   "extent_m": [
+    0.080561,
+    0.142067,
+    0.041568
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Quesadilla_new_quesedilla_4",
+   "category": "Quesadilla",
+   "name": "quesadilla",
+   "origin": "v2_repaired",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 148.8094488843072,
+   "volume_source": "mesh_repaired_meshfix",
+   "mass_g": 121.0,
+   "density_g_ml": 0.8131204094040573,
+   "extent_m": [
+    0.099573,
+    0.131137,
+    0.037548
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Quesadilla_quesadilla_1",
+   "category": "Quesadilla",
+   "name": "quesadilla",
+   "origin": "v2_repaired",
+   "status": "excluded_reject",
+   "reason": "iridescent blue-purple patches",
+   "volume_ml": 147.98476502925286,
+   "volume_source": "mesh_repaired_meshfix",
+   "mass_g": 54.0,
+   "density_g_ml": 0.36490242755276575,
+   "extent_m": [
+    0.128104,
+    0.14377600000000001,
+    0.030472
+   ],
+   "audit_flags": [
+    "cat_density"
+   ],
+   "mass_suspect": true,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Quesadilla_quesadilla_4",
+   "category": "Quesadilla",
+   "name": "quesadilla",
+   "origin": "v2_repaired",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 96.92120466989932,
+   "volume_source": "mesh_repaired_meshfix",
+   "mass_g": 87.0,
+   "density_g_ml": 0.8976363871694577,
+   "extent_m": [
+    0.09898799999999999,
+    0.1357,
+    0.026543999999999998
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Quickbread_quickbread_3",
+   "category": "Quickbread",
+   "name": "quickbread",
+   "origin": "v2_repaired",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 103.19565457034324,
+   "volume_source": "mesh_repaired_meshfix",
+   "mass_g": 60.0,
+   "density_g_ml": 0.5814198306102225,
+   "extent_m": [
+    0.048027,
+    0.087467,
+    0.034641
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Salmon_Grill_new_salmon_3",
+   "category": "Salmon_Grill",
+   "name": "salmon grill",
+   "origin": "v2_repaired",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 56.10684278484034,
+   "volume_source": "mesh_repaired_meshfix",
+   "mass_g": 59.0,
+   "density_g_ml": 1.0515651402139021,
+   "extent_m": [
+    0.055652,
+    0.056957999999999995,
+    0.031030000000000002
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Salmon_Grill_new_salmon_4",
+   "category": "Salmon_Grill",
+   "name": "salmon grill",
+   "origin": "v2_repaired",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 100.59230010061293,
+   "volume_source": "mesh_repaired_meshfix",
+   "mass_g": 110.0,
+   "density_g_ml": 1.0935230618047052,
+   "extent_m": [
+    0.078571,
+    0.071793,
+    0.034483
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Salmon_Grill_salmon_grill_3",
+   "category": "Salmon_Grill",
+   "name": "salmon grill",
+   "origin": "v2_repaired",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 211.6588822108435,
+   "volume_source": "mesh_repaired_meshfix",
+   "mass_g": 226.0,
+   "density_g_ml": 1.0677558042419908,
+   "extent_m": [
+    0.08966299999999999,
+    0.120844,
+    0.038036
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Sandwich_sandwich_1",
+   "category": "Sandwich",
+   "name": "sandwich",
+   "origin": "v2_repaired",
+   "status": "excluded_reject",
+   "reason": "teal-green and purple patches (frac_bluegreen 0.177)",
+   "volume_ml": 357.07936011955985,
+   "volume_source": "mesh_repaired_meshfix",
+   "mass_g": 156.0,
+   "density_g_ml": 0.4368776732090227,
+   "extent_m": [
+    0.10966799999999999,
+    0.127812,
+    0.075052
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Sandwich_sandwich_2",
+   "category": "Sandwich",
+   "name": "sandwich",
+   "origin": "v2_repaired",
+   "status": "usable_downranked",
+   "reason": "dark brown with a purple top edge",
+   "volume_ml": 218.4529053034725,
+   "volume_source": "mesh_repaired_meshfix",
+   "mass_g": 115.0,
+   "density_g_ml": 0.5264292541234148,
+   "extent_m": [
+    0.083523,
+    0.11818,
+    0.053165
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Sandwich_sandwich_3",
+   "category": "Sandwich",
+   "name": "sandwich",
+   "origin": "v2_repaired",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 174.42510497532342,
+   "volume_source": "mesh_repaired_meshfix",
+   "mass_g": 50.0,
+   "density_g_ml": 0.28665598342092835,
+   "extent_m": [
+    0.06811400000000001,
+    0.135471,
+    0.040846
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Sandwich_sandwich_4",
+   "category": "Sandwich",
+   "name": "sandwich",
+   "origin": "v2_repaired",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 174.7694766018881,
+   "volume_source": "mesh_repaired_meshfix",
+   "mass_g": 53.0,
+   "density_g_ml": 0.3032566156888486,
+   "extent_m": [
+    0.072997,
+    0.1357,
+    0.042914
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Sandwich_sandwich_5",
+   "category": "Sandwich",
+   "name": "sandwich",
+   "origin": "v2_repaired",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 301.8907623007895,
+   "volume_source": "mesh_repaired_meshfix",
+   "mass_g": 176.0,
+   "density_g_ml": 0.5829923335800584,
+   "extent_m": [
+    0.11411099999999999,
+    0.114591,
+    0.051385999999999994
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Sausages_new_sausage_3",
+   "category": "Sausages",
+   "name": "sausages",
+   "origin": "v2_repaired",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 64.65160123252492,
+   "volume_source": "mesh_repaired_meshfix",
+   "mass_g": 68.0,
+   "density_g_ml": 1.0517914282653615,
+   "extent_m": [
+    0.026091,
+    0.13756000000000002,
+    0.028897
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Shrimp_shrimp_7",
+   "category": "Shrimp",
+   "name": "shrimp",
+   "origin": "v2_repaired",
+   "status": "excluded_reject",
+   "reason": "scan of a bowl of shrimp (container)",
+   "volume_ml": 415.7652586066284,
+   "volume_source": "mesh_repaired_meshfix",
+   "mass_g": 165.0,
+   "density_g_ml": 0.3968585556017149,
+   "extent_m": [
+    0.126074,
+    0.126382,
+    0.073301
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Sushi_sushi_1",
+   "category": "Sushi",
+   "name": "sushi",
+   "origin": "v2_repaired",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 42.86965272643567,
+   "volume_source": "mesh_repaired_meshfix",
+   "mass_g": 37.0,
+   "density_g_ml": 0.8630814025041977,
+   "extent_m": [
+    0.04961,
+    0.051875000000000004,
+    0.04263
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Sushi_sushi_2",
+   "category": "Sushi",
+   "name": "sushi",
+   "origin": "v2_repaired",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 28.008600520694145,
+   "volume_source": "mesh_repaired_meshfix",
+   "mass_g": 24.0,
+   "density_g_ml": 0.8568796567421356,
+   "extent_m": [
+    0.044773,
+    0.059593999999999994,
+    0.023119
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Sushi_sushi_6",
+   "category": "Sushi",
+   "name": "sushi",
+   "origin": "v2_repaired",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 33.07846651228216,
+   "volume_source": "mesh_repaired_meshfix",
+   "mass_g": 30.0,
+   "density_g_ml": 0.9069344248126159,
+   "extent_m": [
+    0.038593,
+    0.039900000000000005,
+    0.03674
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Sushi_sushi_7",
+   "category": "Sushi",
+   "name": "sushi",
+   "origin": "v2_repaired",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 28.77739593933915,
+   "volume_source": "mesh_repaired_meshfix",
+   "mass_g": 27.0,
+   "density_g_ml": 0.9382363872295539,
+   "extent_m": [
+    0.04186,
+    0.044867000000000004,
+    0.030846
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Sushi_sushi_8",
+   "category": "Sushi",
+   "name": "sushi",
+   "origin": "v2_repaired",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 32.333160800274854,
+   "volume_source": "mesh_repaired_meshfix",
+   "mass_g": 29.0,
+   "density_g_ml": 0.8969120024836384,
+   "extent_m": [
+    0.040399000000000004,
+    0.050963999999999995,
+    0.027239
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Sushi_sushi_9",
+   "category": "Sushi",
+   "name": "sushi",
+   "origin": "v2_repaired",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 22.15509090609416,
+   "volume_source": "mesh_repaired_meshfix",
+   "mass_g": 17.0,
+   "density_g_ml": 0.7673179980193104,
+   "extent_m": [
+    0.036646,
+    0.052091,
+    0.044496
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Sweet Potato_new_sweet_potato_4",
+   "category": "Sweet Potato",
+   "name": "sweet potato",
+   "origin": "v2_repaired",
+   "status": "excluded_reject",
+   "reason": "dull purple-blue speckle: chroma 10.3, grey 0.47, frac_bluegreen 0.157",
+   "volume_ml": 302.0306266995331,
+   "volume_source": "mesh_repaired_meshfix",
+   "mass_g": 260.0,
+   "density_g_ml": 0.8608398520414086,
+   "extent_m": [
+    0.09673699999999999,
+    0.15093800000000002,
+    0.057422
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Sweet Potato_new_sweet_potato_5",
+   "category": "Sweet Potato",
+   "name": "sweet potato",
+   "origin": "v2_repaired",
+   "status": "excluded_reject",
+   "reason": "bowl of yellow content (container), 335 mL",
+   "volume_ml": 334.6785583942381,
+   "volume_source": "mesh_repaired_meshfix",
+   "mass_g": 290.0,
+   "density_g_ml": 0.866503075044298,
+   "extent_m": [
+    0.126221,
+    0.126554,
+    0.06012
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Taco_new_taco_1",
+   "category": "Taco",
+   "name": "taco",
+   "origin": "v2_repaired",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 140.96163947121752,
+   "volume_source": "mesh_repaired_meshfix",
+   "mass_g": 97.0,
+   "density_g_ml": 0.6881304755242017,
+   "extent_m": [
+    0.10073499999999999,
+    0.118956,
+    0.040007
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Taco_new_taco_2",
+   "category": "Taco",
+   "name": "taco",
+   "origin": "v2_repaired",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 137.1372678055491,
+   "volume_source": "mesh_repaired_meshfix",
+   "mass_g": 117.0,
+   "density_g_ml": 0.8531597710251723,
+   "extent_m": [
+    0.07402600000000001,
+    0.128022,
+    0.04405
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Taco_new_taco_4",
+   "category": "Taco",
+   "name": "taco",
+   "origin": "v2_repaired",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 222.11893782854796,
+   "volume_source": "mesh_repaired_meshfix",
+   "mass_g": 194.0,
+   "density_g_ml": 0.8734059414139069,
+   "extent_m": [
+    0.148295,
+    0.156834,
+    0.041305
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Taco_taco_1",
+   "category": "Taco",
+   "name": "taco",
+   "origin": "v2_repaired",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 151.77547601000742,
+   "volume_source": "mesh_repaired_meshfix",
+   "mass_g": 89.0,
+   "density_g_ml": 0.586392494622331,
+   "extent_m": [
+    0.070478,
+    0.164066,
+    0.032091
+   ],
+   "audit_flags": [
+    "atwater"
+   ],
+   "mass_suspect": true,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Tomato_new_tomato_3",
+   "category": "Tomato",
+   "name": "tomato",
+   "origin": "v2_repaired",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 74.22628595282923,
+   "volume_source": "mesh_repaired_meshfix",
+   "mass_g": 81.0,
+   "density_g_ml": 1.0912576179747895,
+   "extent_m": [
+    0.051305,
+    0.060887,
+    0.046123000000000004
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Tomato_new_tomato_4",
+   "category": "Tomato",
+   "name": "tomato",
+   "origin": "v2_repaired",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 77.48075345998026,
+   "volume_source": "mesh_repaired_meshfix",
+   "mass_g": 80.0,
+   "density_g_ml": 1.0325144816941016,
+   "extent_m": [
+    0.047589,
+    0.048154,
+    0.061435000000000003
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Tomato_tomato_4",
+   "category": "Tomato",
+   "name": "tomato",
+   "origin": "v2_repaired",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 283.4625714211701,
+   "volume_source": "mesh_repaired_meshfix",
+   "mass_g": 332.0,
+   "density_g_ml": 1.1712304673434744,
+   "extent_m": [
+    0.090699,
+    0.107727,
+    0.052379999999999996
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Tomato_slice_new_tomato_slice_3",
+   "category": "Tomato_slice",
+   "name": "tomato slice",
+   "origin": "v2_repaired",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 13.777403907764668,
+   "volume_source": "mesh_repaired_meshfix",
+   "mass_g": 14.0,
+   "density_g_ml": 1.0161566064060792,
+   "extent_m": [
+    0.044904,
+    0.048544000000000004,
+    0.014575000000000001
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Tomato_slice_slice_1",
+   "category": "Tomato_slice",
+   "name": "tomato slice",
+   "origin": "v2_repaired",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 66.7249048132176,
+   "volume_source": "mesh_repaired_meshfix",
+   "mass_g": 70.0,
+   "density_g_ml": 1.0490835497772584,
+   "extent_m": [
+    0.071712,
+    0.082189,
+    0.025893
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Tortilla_tortilla_1",
+   "category": "Tortilla",
+   "name": "tortilla",
+   "origin": "v2_repaired",
+   "status": "usable_downranked",
+   "reason": "oversized: 20.7 cm",
+   "volume_ml": 88.74206406809549,
+   "volume_source": "mesh_repaired_meshfix",
+   "mass_g": 44.0,
+   "density_g_ml": 0.49581898350073267,
+   "extent_m": [
+    0.207368,
+    0.201088,
+    0.005945
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Tortilla_Chips_tortilla_corn_chip_4",
+   "category": "Tortilla_Chips",
+   "name": "tortilla chips",
+   "origin": "v2_repaired",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 4.507267835582519,
+   "volume_source": "mesh_repaired_meshfix",
+   "mass_g": 2.0,
+   "density_g_ml": 0.44372779097151654,
+   "extent_m": [
+    0.060576000000000005,
+    0.052629,
+    0.025522
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Waffle_waffle_1",
+   "category": "Waffle",
+   "name": "waffle",
+   "origin": "v2_repaired",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 104.78140571691911,
+   "volume_source": "mesh_repaired_meshfix",
+   "mass_g": 38.0,
+   "density_g_ml": 0.3626597652513085,
+   "extent_m": [
+    0.089075,
+    0.118334,
+    0.037397
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Waffle_waffle_2",
+   "category": "Waffle",
+   "name": "waffle",
+   "origin": "v2_repaired",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 108.34730471961983,
+   "volume_source": "mesh_repaired_meshfix",
+   "mass_g": 46.0,
+   "density_g_ml": 0.4245606304562756,
+   "extent_m": [
+    0.087873,
+    0.134595,
+    0.032687999999999995
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Waffle_waffle_7",
+   "category": "Waffle",
+   "name": "waffle",
+   "origin": "v2_repaired",
+   "status": "usable_downranked",
+   "reason": "579 mL",
+   "volume_ml": 579.031819433802,
+   "volume_source": "mesh_repaired_meshfix",
+   "mass_g": 243.0,
+   "density_g_ml": 0.41966605606858376,
+   "extent_m": [
+    0.12713,
+    0.124247,
+    0.072183
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Yeast_bread_yeast_bread_8",
+   "category": "Yeast_bread",
+   "name": "yeast bread",
+   "origin": "v2_repaired",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 99.03110691172785,
+   "volume_source": "mesh_repaired_meshfix",
+   "mass_g": 32.0,
+   "density_g_ml": 0.3231307919088843,
+   "extent_m": [
+    0.06525700000000001,
+    0.094437,
+    0.03019
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Breaded_Fish_new_breaded_fish_2",
+   "category": "Breaded_Fish",
+   "name": "breaded fish",
+   "origin": "v2_repaired",
+   "status": "excluded_reject",
+   "reason": "closure not accepted: after 3 patch rounds 3 edges still have inconsistent orientation (pymeshfix + fan cap)",
+   "volume_ml": 181.28915199907203,
+   "volume_source": "mesh_repaired_meshfix",
+   "mass_g": 133.0,
+   "density_g_ml": 0.7336346302766135,
+   "extent_m": [
+    0.102904,
+    0.15664,
+    0.041014
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Burger_new_burger_4",
+   "category": "Burger",
+   "name": "burger",
+   "origin": "v2_repaired",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 535.8124395456236,
+   "volume_source": "mesh_repaired_meshfix",
+   "mass_g": 296.0,
+   "density_g_ml": 0.5524321164529366,
+   "extent_m": [
+    0.128282,
+    0.12917900000000002,
+    0.070511
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Cabbage_cabbage_2",
+   "category": "Cabbage",
+   "name": "cabbage",
+   "origin": "v2_repaired",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 45.93212261939949,
+   "volume_source": "mesh_repaired_meshfix",
+   "mass_g": 34.0,
+   "density_g_ml": 0.7402227038739128,
+   "extent_m": [
+    0.054263,
+    0.08568400000000001,
+    0.060351
+   ],
+   "audit_flags": [
+    "atwater"
+   ],
+   "mass_suspect": true,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Cereal bars_new_cereal_bar_1",
+   "category": "Cereal bars",
+   "name": "cereal bars",
+   "origin": "v2_repaired",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 26.709535615059416,
+   "volume_source": "mesh_repaired_meshfix",
+   "mass_g": 21.0,
+   "density_g_ml": 0.7862360582622688,
+   "extent_m": [
+    0.040396,
+    0.091667,
+    0.012629
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Cereal bars_new_cereal_bar_2",
+   "category": "Cereal bars",
+   "name": "cereal bars",
+   "origin": "v2_repaired",
+   "status": "excluded_reject",
+   "reason": "dark purple bar: chroma 7.2, grey 0.59, frac_bluegreen 0.10",
+   "volume_ml": 52.403372473035326,
+   "volume_source": "mesh_repaired_meshfix",
+   "mass_g": 48.0,
+   "density_g_ml": 0.9159715822621698,
+   "extent_m": [
+    0.110656,
+    0.044248,
+    0.019761
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Chicken_breast_breast_3",
+   "category": "Chicken_breast",
+   "name": "chicken breast",
+   "origin": "v2_repaired",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 258.3140127561436,
+   "volume_source": "mesh_repaired_meshfix",
+   "mass_g": 122.0,
+   "density_g_ml": 0.4722933870226071,
+   "extent_m": [
+    0.126668,
+    0.11868200000000001,
+    0.061742
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Chicken_thighs_thigh_5",
+   "category": "Chicken_thighs",
+   "name": "chicken thighs",
+   "origin": "v2_repaired",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 178.41992578245305,
+   "volume_source": "mesh_repaired_meshfix",
+   "mass_g": 161.0,
+   "density_g_ml": 0.9023655810523478,
+   "extent_m": [
+    0.096958,
+    0.107305,
+    0.049672
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Cinnamon_Roll_cinnamon_bun_2",
+   "category": "Cinnamon_Roll",
+   "name": "cinnamon roll",
+   "origin": "v2_repaired",
+   "status": "usable_downranked",
+   "reason": "blue-tinted top, chroma 16.4",
+   "volume_ml": 210.735139128012,
+   "volume_source": "mesh_repaired_meshfix",
+   "mass_g": 85.0,
+   "density_g_ml": 0.4033499128418558,
+   "extent_m": [
+    0.078818,
+    0.103329,
+    0.047631
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Frankfurter_Sandwich_frank_sandwich_1",
+   "category": "Frankfurter_Sandwich",
+   "name": "frankfurter sandwich",
+   "origin": "v2_repaired",
+   "status": "excluded_reject",
+   "reason": "closure not accepted: after 3 patch rounds 3 edges still have inconsistent orientation",
+   "volume_ml": 367.24079526704907,
+   "volume_source": "mesh_repaired_meshfix",
+   "mass_g": 205.0,
+   "density_g_ml": 0.558216850202954,
+   "extent_m": [
+    0.099575,
+    0.152891,
+    0.05397
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Frankfurter_Sandwich_frank_sandwich_4",
+   "category": "Frankfurter_Sandwich",
+   "name": "frankfurter sandwich",
+   "origin": "v2_repaired",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 275.2478939333524,
+   "volume_source": "mesh_repaired_meshfix",
+   "mass_g": 140.0,
+   "density_g_ml": 0.50863241131247,
+   "extent_m": [
+    0.072918,
+    0.152414,
+    0.049094
+   ],
+   "audit_flags": [
+    "cat_density"
+   ],
+   "mass_suspect": true,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Melons_melon_4",
+   "category": "Melons",
+   "name": "melons",
+   "origin": "v2_repaired",
+   "status": "excluded_reject",
+   "reason": "large black triangular hole in the preview",
+   "volume_ml": 22.9396804561545,
+   "volume_source": "mesh_repaired_meshfix",
+   "mass_g": 23.0,
+   "density_g_ml": 1.002629484920716,
+   "extent_m": [
+    0.037454,
+    0.038054000000000004,
+    0.026421
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Onion_new_onion_3",
+   "category": "Onion",
+   "name": "onion",
+   "origin": "v2_repaired",
+   "status": "usable",
+   "reason": "",
+   "volume_ml": 80.3194168635341,
+   "volume_source": "mesh_repaired_meshfix",
+   "mass_g": 49.0,
+   "density_g_ml": 0.6100641901229557,
+   "extent_m": [
+    0.10887,
+    0.123181,
+    0.031259
+   ],
+   "audit_flags": [
+    "cat_density"
+   ],
+   "mass_suspect": true,
+   "split": null
+  },
+  {
+   "id": "metafood3d_Waffle_waffle_6",
+   "category": "Waffle",
+   "name": "waffle",
+   "origin": "v2_repaired",
+   "status": "usable_downranked",
+   "reason": "472 mL",
+   "volume_ml": 472.1007066211209,
+   "volume_source": "mesh_repaired_meshfix",
+   "mass_g": 191.0,
+   "density_g_ml": 0.4045746962909863,
+   "extent_m": [
+    0.121127,
+    0.121627,
+    0.056319999999999995
+   ],
+   "audit_flags": [],
+   "mass_suspect": false,
+   "split": null
+  }
+ ]
+}
