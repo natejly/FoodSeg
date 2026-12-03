@@ -1,0 +1,606 @@
+{
+ "n0": {
+  "dev": {
+   "n_items": 122,
+   "exact": [
+    0.3524590163934426,
+    0.2462686567164179,
+    0.4706046478773751
+   ],
+   "row": [
+    0.4180327868852459,
+    0.3086229674796748,
+    0.5282051282051281
+   ],
+   "price": [
+    0.45081967213114754,
+    0.34022651305028095,
+    0.5638811188811188
+   ],
+   "in_set": [
+    0.4098360655737705,
+    0.2980887546997835,
+    0.5208434613514827
+   ],
+   "not_exact_breakdown": {
+    "recognition_failure": 67,
+    "vocab_near_miss_row": 8,
+    "vocab_near_miss_price": 4
+   },
+   "top_confusions": [
+    [
+     [
+      "chicken nugget",
+      "fried tofu"
+     ],
+     4
+    ],
+    [
+     [
+      "gyoza",
+      "truffle"
+     ],
+     4
+    ],
+    [
+     [
+      "chicken nugget",
+      "tofu"
+     ],
+     3
+    ],
+    [
+     [
+      "gyoza",
+      "potsticker"
+     ],
+     3
+    ],
+    [
+     [
+      "quickbread",
+      "tomato"
+     ],
+     2
+    ],
+    [
+     [
+      "melons",
+      "food"
+     ],
+     2
+    ],
+    [
+     [
+      "gyoza",
+      "food"
+     ],
+     2
+    ],
+    [
+     [
+      "falafel",
+      "truffle"
+     ],
+     2
+    ],
+    [
+     [
+      "tofu",
+      "food"
+     ],
+     2
+    ],
+    [
+     [
+      "meatloaf",
+      "food"
+     ],
+     2
+    ],
+    [
+     [
+      "avocado",
+      "peach"
+     ],
+     1
+    ],
+    [
+     [
+      "peach",
+      "avocado"
+     ],
+     1
+    ]
+   ]
+  },
+  "test": {
+   "n_items": 101,
+   "exact": [
+    0.10891089108910891,
+    0.05319148936170213,
+    0.17
+   ],
+   "row": [
+    0.1782178217821782,
+    0.10831796116504855,
+    0.25122663551401864
+   ],
+   "price": [
+    0.24752475247524752,
+    0.17408113730929264,
+    0.32523809523809516
+   ],
+   "in_set": [
+    0.16831683168316833,
+    0.07964033539276258,
+    0.2525952203136669
+   ],
+   "not_exact_breakdown": {
+    "recognition_failure": 76,
+    "vocab_near_miss_row": 7,
+    "vocab_near_miss_price": 7
+   },
+   "top_confusions": [
+    [
+     [
+      "tomato",
+      "apple"
+     ],
+     5
+    ],
+    [
+     [
+      "falafel",
+      "chocolate truffle"
+     ],
+     4
+    ],
+    [
+     [
+      "gyoza",
+      "fried tofu"
+     ],
+     3
+    ],
+    [
+     [
+      "gyoza",
+      "cupcake"
+     ],
+     3
+    ],
+    [
+     [
+      "muffin",
+      "truffle"
+     ],
+     3
+    ],
+    [
+     [
+      "falafel",
+      "black sesame seed ball"
+     ],
+     3
+    ],
+    [
+     [
+      "falafel",
+      "meatballs"
+     ],
+     3
+    ],
+    [
+     [
+      "tofu",
+      "fried tofu"
+     ],
+     2
+    ],
+    [
+     [
+      "chicken nugget",
+      "cupcake"
+     ],
+     2
+    ],
+    [
+     [
+      "muffin",
+      "fried chicken"
+     ],
+     2
+    ],
+    [
+     [
+      "crab cake",
+      "food"
+     ],
+     2
+    ],
+    [
+     [
+      "cauliflower",
+      "broccoli"
+     ],
+     2
+    ]
+   ]
+  },
+  "all": {
+   "n_items": 223,
+   "exact": [
+    0.242152466367713,
+    0.17343801652892563,
+    0.310268204974528
+   ],
+   "row": [
+    0.3094170403587444,
+    0.2404139059469942,
+    0.37557676374992033
+   ],
+   "price": [
+    0.35874439461883406,
+    0.2821264543784446,
+    0.4334874944501998
+   ],
+   "in_set": [
+    0.3004484304932735,
+    0.2226752503576538,
+    0.37351059135039716
+   ],
+   "not_exact_breakdown": {
+    "recognition_failure": 143,
+    "vocab_near_miss_row": 15,
+    "vocab_near_miss_price": 11
+   },
+   "top_confusions": [
+    [
+     [
+      "chicken nugget",
+      "fried tofu"
+     ],
+     6
+    ],
+    [
+     [
+      "tomato",
+      "apple"
+     ],
+     6
+    ],
+    [
+     [
+      "gyoza",
+      "truffle"
+     ],
+     4
+    ],
+    [
+     [
+      "falafel",
+      "truffle"
+     ],
+     4
+    ],
+    [
+     [
+      "falafel",
+      "chocolate truffle"
+     ],
+     4
+    ],
+    [
+     [
+      "crab cake",
+      "food"
+     ],
+     3
+    ],
+    [
+     [
+      "chicken nugget",
+      "tofu"
+     ],
+     3
+    ],
+    [
+     [
+      "gyoza",
+      "fried tofu"
+     ],
+     3
+    ],
+    [
+     [
+      "chicken nugget",
+      "cupcake"
+     ],
+     3
+    ],
+    [
+     [
+      "cauliflower",
+      "broccoli"
+     ],
+     3
+    ],
+    [
+     [
+      "broccoli",
+      "cauliflower"
+     ],
+     3
+    ],
+    [
+     [
+      "gyoza",
+      "potsticker"
+     ],
+     3
+    ]
+   ]
+  }
+ },
+ "recall": {
+  "dev": {
+   "from_N0_names_lexical": {
+    "10": {
+     "exact": 0.36065573770491804,
+     "price": 0.5491803278688525,
+     "n": 122
+    },
+    "30": {
+     "exact": 0.4098360655737705,
+     "price": 0.6311475409836066,
+     "n": 122
+    }
+   },
+   "from_true_name_lexical": {
+    "10": {
+     "exact": 0.9918032786885246,
+     "price": 1.0,
+     "n": 122
+    },
+    "30": {
+     "exact": 0.9918032786885246,
+     "price": 1.0,
+     "n": 122
+    }
+   }
+  },
+  "test": {
+   "from_N0_names_lexical": {
+    "10": {
+     "exact": 0.16831683168316833,
+     "price": 0.3564356435643564,
+     "n": 101
+    },
+    "30": {
+     "exact": 0.21782178217821782,
+     "price": 0.4752475247524752,
+     "n": 101
+    }
+   },
+   "from_true_name_lexical": {
+    "10": {
+     "exact": 1.0,
+     "price": 1.0,
+     "n": 101
+    },
+    "30": {
+     "exact": 1.0,
+     "price": 1.0,
+     "n": 101
+    }
+   }
+  },
+  "all": {
+   "from_N0_names_lexical": {
+    "10": {
+     "exact": 0.273542600896861,
+     "price": 0.4618834080717489,
+     "n": 223
+    },
+    "30": {
+     "exact": 0.32286995515695066,
+     "price": 0.5605381165919282,
+     "n": 223
+    }
+   },
+   "from_true_name_lexical": {
+    "10": {
+     "exact": 0.9955156950672646,
+     "price": 1.0,
+     "n": 223
+    },
+    "30": {
+     "exact": 0.9955156950672646,
+     "price": 1.0,
+     "n": 223
+    }
+   }
+  }
+ },
+ "crops": {
+  "sam_dev": {
+   "instances": 129,
+   "views_per_instance_mean": 4.0,
+   "instances_lt4_views": 0,
+   "median_area_px": 58146.0,
+   "p10_area_px": 31266.0,
+   "border_share": 0.0,
+   "median_azimuth_range_deg": 92.40805224474786
+  },
+  "sam_test": {
+   "instances": 111,
+   "views_per_instance_mean": 3.990990990990991,
+   "instances_lt4_views": 1,
+   "median_area_px": 50756.0,
+   "p10_area_px": 27220.8,
+   "border_share": 0.0,
+   "median_azimuth_range_deg": 102.3177003334614
+  },
+  "gt_dev": {
+   "instances": 122,
+   "views_per_instance_mean": 4.0,
+   "instances_lt4_views": 0,
+   "median_area_px": 58961.5,
+   "p10_area_px": 34972.8,
+   "border_share": 0.0,
+   "median_azimuth_range_deg": 93.53614453520629
+  },
+  "gt_test": {
+   "instances": 101,
+   "views_per_instance_mean": 4.0,
+   "instances_lt4_views": 0,
+   "median_area_px": 53328.0,
+   "p10_area_px": 28704.2,
+   "border_share": 0.0,
+   "median_azimuth_range_deg": 112.81408795482872
+  }
+ },
+ "vocab": {
+  "apple": {
+   "exact_in_vocab": true,
+   "n_row_equiv": 8,
+   "n_price_equiv": 21
+  },
+  "avocado": {
+   "exact_in_vocab": true,
+   "n_row_equiv": 2,
+   "n_price_equiv": 149
+  },
+  "broccoli": {
+   "exact_in_vocab": true,
+   "n_row_equiv": 12,
+   "n_price_equiv": 47
+  },
+  "cauliflower": {
+   "exact_in_vocab": true,
+   "n_row_equiv": 0,
+   "n_price_equiv": 4
+  },
+  "chicken nugget": {
+   "exact_in_vocab": true,
+   "n_row_equiv": 0,
+   "n_price_equiv": 38
+  },
+  "chicken tender": {
+   "exact_in_vocab": true,
+   "n_row_equiv": 1,
+   "n_price_equiv": 40
+  },
+  "chicken wings": {
+   "exact_in_vocab": true,
+   "n_row_equiv": 0,
+   "n_price_equiv": 37
+  },
+  "cinnamon roll": {
+   "exact_in_vocab": false,
+   "n_row_equiv": 0,
+   "n_price_equiv": 15
+  },
+  "cookies": {
+   "exact_in_vocab": true,
+   "n_row_equiv": 0,
+   "n_price_equiv": 38
+  },
+  "crab cake": {
+   "exact_in_vocab": true,
+   "n_row_equiv": 0,
+   "n_price_equiv": 107
+  },
+  "doughnut": {
+   "exact_in_vocab": true,
+   "n_row_equiv": 2,
+   "n_price_equiv": 31
+  },
+  "egg": {
+   "exact_in_vocab": true,
+   "n_row_equiv": 41,
+   "n_price_equiv": 169
+  },
+  "falafel": {
+   "exact_in_vocab": true,
+   "n_row_equiv": 0,
+   "n_price_equiv": 11
+  },
+  "gyoza": {
+   "exact_in_vocab": true,
+   "n_row_equiv": 0,
+   "n_price_equiv": 1
+  },
+  "kiwi": {
+   "exact_in_vocab": true,
+   "n_row_equiv": 2,
+   "n_price_equiv": 66
+  },
+  "meatloaf": {
+   "exact_in_vocab": true,
+   "n_row_equiv": 1,
+   "n_price_equiv": 113
+  },
+  "melons": {
+   "exact_in_vocab": true,
+   "n_row_equiv": 3,
+   "n_price_equiv": 46
+  },
+  "muffin": {
+   "exact_in_vocab": true,
+   "n_row_equiv": 1,
+   "n_price_equiv": 40
+  },
+  "peach": {
+   "exact_in_vocab": true,
+   "n_row_equiv": 1,
+   "n_price_equiv": 52
+  },
+  "pizza": {
+   "exact_in_vocab": true,
+   "n_row_equiv": 2,
+   "n_price_equiv": 180
+  },
+  "quickbread": {
+   "exact_in_vocab": true,
+   "n_row_equiv": 0,
+   "n_price_equiv": 1
+  },
+  "salmon grill": {
+   "exact_in_vocab": true,
+   "n_row_equiv": 12,
+   "n_price_equiv": 114
+  },
+  "sausages": {
+   "exact_in_vocab": true,
+   "n_row_equiv": 4,
+   "n_price_equiv": 58
+  },
+  "strawberry": {
+   "exact_in_vocab": true,
+   "n_row_equiv": 0,
+   "n_price_equiv": 38
+  },
+  "tofu": {
+   "exact_in_vocab": true,
+   "n_row_equiv": 2,
+   "n_price_equiv": 65
+  },
+  "tomato": {
+   "exact_in_vocab": true,
+   "n_row_equiv": 27,
+   "n_price_equiv": 31
+  },
+  "tomato slice": {
+   "exact_in_vocab": true,
+   "n_row_equiv": 26,
+   "n_price_equiv": 32
+  },
+  "waffle": {
+   "exact_in_vocab": true,
+   "n_row_equiv": 0,
+   "n_price_equiv": 34
+  }
+ }
+}
