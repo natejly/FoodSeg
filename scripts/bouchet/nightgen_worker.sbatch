@@ -1,7 +1,7 @@
 #!/bin/bash
 #SBATCH --job-name=nightgen_w
 #SBATCH --account=cpsc4900
-#SBATCH --partition=gpu_rtx6000,gpu_h100,gpu_h200
+#SBATCH --partition=gpu_rtx6000
 #SBATCH --gpus=1
 #SBATCH --cpus-per-task=6
 #SBATCH --mem=32G

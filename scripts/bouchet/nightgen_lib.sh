@@ -64,7 +64,7 @@ reap_claims() {  # claims whose job is gone and that never reached a terminal st
     [ -e $ST/ready/$sid.a$att ] && continue
     [ -e $ST/dead/$sid.a$att ] && continue
     j=$(awk '{print $1}' $c/job 2>/dev/null); age=$(( $(date +%s) - $(awk '{print $2}' $c/job 2>/dev/null || echo 0) ))
-    if [ -n "$j" ] && ! echo " $live" | grep -q " $j " && [ "$age" -gt 600 ]; then
+    if [ -n "$j" ] && ! echo " $live" | grep -q " $j " && [ "$age" -gt 120 ]; then
       st "reap stale claim $base (job $j gone)"
       [ -e $GEN/scans/$sid/gt.json ] || rm -rf $GEN/scans/$sid $GEN/scans/$sid.tmp $GEN/specs/$sid $GEN/raw/$sid
       rm -rf $c
