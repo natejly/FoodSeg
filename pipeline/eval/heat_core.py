@@ -186,13 +186,14 @@ def allocate_voxels(q: np.ndarray, pts_h: np.ndarray, vox_uvh: np.ndarray, vox_m
     d, j = (d[:, None], j[:, None]) if k == 1 else (d, j)
     w = 1.0 / (d + 2e-3)
     w /= w.sum(1, keepdims=True)
-    return (np.einsum("nk,nkc->nc", w, q[j])).sum(0) * vox_ml
+    return (np.einsum("nk,nkc->nc", w, q[j]) * np.reshape(vox_ml, (-1, 1))).sum(0)      # vox_ml: scalar or one weight (mL) per voxel / triangle
 
 
 def allocate_hard(labels: np.ndarray, pts_h: np.ndarray, vox_uvh: np.ndarray, vox_ml: float, n_lab: int) -> np.ndarray:
     """Owner rule: each voxel goes to the label of its nearest labelled point -> (n_lab,) mL (label ids 0..n_lab - 1)."""
     d, j = cKDTree(np.asarray(pts_h, np.float64)).query(np.asarray(vox_uvh, np.float64))
-    return np.bincount(labels[j], minlength=n_lab).astype(np.float64) * vox_ml
+    w = np.broadcast_to(np.asarray(vox_ml, np.float64), (len(j),))
+    return np.bincount(labels[j], weights=w, minlength=n_lab).astype(np.float64)
 
 
 # ----------------------------------------------------------------------------- global labelling: alpha-expansion on a patch graph

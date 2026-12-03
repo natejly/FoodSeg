@@ -69,14 +69,39 @@ def scene_alloc(Z: dict, V: dict, key: str, cfg: dict | None = None) -> dict | N
         p = smoothed(Z, p, fg, key, c["smooth"])
     names = Z["names"]
     q = H.food_names(p)
-    ij, hv = V[f"{key}__ij"], V[f"{key}__h"]
-    uv0, vox, shape = V[f"{key}__uv0"], float(V[f"{key}__vox"]), tuple(int(s) for s in V[f"{key}__shape"])
-    n_vox = int(V[f"{key}__n_vox"])
     corr = float(V[f"{key}__corr_ml"])
-    vox_ml = corr / max(n_vox, 1)
     uv = Z["uv"].astype(np.float64)
     hr = V[f"{key}__h_rel"].astype(np.float64)
-    if c["method"] == "col":
+    plane_mode = str(V.get(f"{key}__mode", "carve")) == "plane"
+    if plane_mode:           # the adopted stage fell back to plane closing (noisy depth): allocate the mesh-prism triangles, scaled to the underside-corrected total
+        tuv, tml = V[f"{key}__tri_uvh"].astype(np.float64), V[f"{key}__tri_ml"].astype(np.float64)
+        scale = corr / tml.sum() if tml.sum() > 0 else 0.0
+        if c["method"] == "hard":
+            lab, h0n = Z["h0_label"], json.loads(str(Z["h0_names"]))
+            vl = V[f"{key}__tri_vlab"]
+            maj = np.zeros(len(vl), np.int64)
+            for t in range(3):
+                for u in range(t + 1, 3):
+                    pick = (vl[:, t] == vl[:, u]) & (vl[:, t] > 0)
+                    maj = np.where(pick & (maj == 0), vl[:, t], maj)
+            cls = np.full(len(maj), len(names), np.int64)
+            for i in np.unique(maj[maj > 0]):
+                if h0n.get(str(i)) in names:
+                    cls[maj == i] = names.index(h0n[str(i)])
+            alloc = np.bincount(cls, weights=tml * scale, minlength=len(names) + 1)
+            v, un = alloc[:-1], float(alloc[-1])
+        else:
+            v = H.allocate_voxels(q[fg], np.c_[uv[fg], hr[fg]], tuv, tml * scale)
+            un = 0.0
+        ij = hv = None
+    else:
+        ij, hv = V[f"{key}__ij"], V[f"{key}__h"]
+        uv0, vox, shape = V[f"{key}__uv0"], float(V[f"{key}__vox"]), tuple(int(s) for s in V[f"{key}__shape"])
+        n_vox = int(V[f"{key}__n_vox"])
+        vox_ml = corr / max(n_vox, 1)
+    if plane_mode:
+        pass
+    elif c["method"] == "col":
         v = H.allocate_columns(q[fg], uv[fg], ij, uv0, vox, shape, vox_ml)
         un = 0.0
     elif c["method"] == "vox":

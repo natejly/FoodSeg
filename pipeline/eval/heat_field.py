@@ -139,6 +139,38 @@ class VolCtx:
         self.gate_info = {"used": bool(use), "why": why}
         return self.carve_all if use else None
 
+    def mesh(self):
+        """The fused TSDF mesh (plane-closing path); poses are already refined on the scan."""
+        if getattr(self, "_mesh", None) is None:
+            from foodscan.fuse import fuse
+            self._mesh, pcd = fuse(self.scan, voxel=0.0015, stride=self.vp["stride"], min_conf=self.vp["min_conf"])
+            assert len(np.asarray(pcd.points)) == len(self.pts), "re-fused cloud differs from the cached cloud"
+        return self._mesh
+
+    def plane_triangles(self, vertex_labels, item_id, ipts, iplane, isup):
+        """run_meal's plane-closing item volume split into triangles: (envelope mL, corrected mL, tri centroid (uv, height above the support), tri mL, tri vertex labels).
+        Triangles = faces with >= 2 vertices labelled item_id (crop_mesh_by_label), prism contribution = signed projected area x mean vertex height."""
+        from foodscan.volume import M3_TO_CM3, crop_mesh_by_label, underside_corrected_ml
+        mesh = self.mesh()
+        sub, crop = crop_mesh_by_label(mesh, vertex_labels, item_id, ipts, min_faces=CFG["min_item_points"])
+        v = np.asarray(sub.vertices)
+        t = np.asarray(sub.triangles)
+        if len(t) == 0:
+            return 0.0, 0.0, np.zeros((0, 3)), np.zeros(0), np.zeros((0, 3), int)
+        sup = isup
+        h = sup.relative_height(v) if sup is not None else iplane.height(v)
+        nrm = (sup.plane if sup is not None else iplane).normal
+        tri_h = h[t]
+        keep = tri_h.mean(1) > 0.001
+        a, b, c = v[t[keep, 0]], v[t[keep, 1]], v[t[keep, 2]]
+        n = np.cross(b - a, c - a)
+        tv = 0.5 * (n @ nrm) * tri_h[keep].mean(1) * M3_TO_CM3
+        cen = (a + b + c) / 3.0
+        uvc = self.plane.project_2d(cen)
+        env = float(tv.sum())
+        corr = underside_corrected_ml(env, ipts, sup if sup is not None else iplane) if env > 0 else env
+        return env, float(corr), np.c_[uvc, tri_h[keep].mean(1)], tv, t[keep]
+
     def support(self, labels):
         """dish surface fitted from the non-food points around the food (labels > 0)."""
         from foodscan.dish_surface import dish_surface, surface_support
@@ -184,7 +216,7 @@ def survivors(cinfo: dict):
     return np.stack([ii[r], jj[r]], 1).astype(np.int32), ((hh + 0.5) * vox).astype(np.float32), np.asarray(uv0, np.float64), float(vox), tuple(int(s) for s in occ.shape)
 
 
-def region_variant(ctx: VolCtx, fg: np.ndarray, roi_idx: np.ndarray, uv_roi: np.ndarray):
+def region_variant(ctx: VolCtx, fg: np.ndarray, roi_idx: np.ndarray, uv_roi: np.ndarray, lab0: np.ndarray):
     """Carve the whole foreground region as one body.  fg: bool over the FULL cloud.  -> dict of arrays (see survivors) or {'used': False, 'why': ...}."""
     pts = ctx.pts
     if fg.sum() < CFG["min_item_points"]:
@@ -192,12 +224,22 @@ def region_variant(ctx: VolCtx, fg: np.ndarray, roi_idx: np.ndarray, uv_roi: np.
     labels = fg.astype(np.int32)
     from foodscan.volume import points_above_plane
     views = ctx.gate(points_above_plane(pts[fg], ctx.plane, 0.001))
-    if views is None:
-        return {"used": np.array(0), "why": np.array("carve gate: " + str(getattr(ctx, "gate_info", {})))}
     dsf, dsup, dcurved, dinfo = ctx.support(labels)
     ipts, iplane, isup, ifloor = ctx.item_frame(pts[fg], dsf, dsup, dcurved)
     if len(ipts) < CFG["min_item_points"]:
         return {"used": np.array(0), "why": np.array("region below min points above the support")}
+    if views is None:        # the adopted stage falls back to plane closing (mesh prism + underside correction): same region, per-triangle contributions
+        from foodscan.volume import label_mesh_vertices
+        vl = label_mesh_vertices(ctx.mesh(), pts, labels, radius=0.003)
+        env, corr, tri_uvh, tri_ml, tri_v = ctx.plane_triangles(vl, 1, ipts, iplane, isup)
+        pr = pts[roi_idx]
+        hp = (isup.relative_height(pr) if isup is not None else iplane.height(pr))
+        out = {"used": np.array(1), "mode": np.array("plane"), "corr_ml": np.array(corr), "carved_ml": np.array(env), "n_vox": np.array(len(tri_ml)), "h_rel": hp.astype(np.float32),
+               "tri_uvh": tri_uvh.astype(np.float32), "tri_ml": tri_ml.astype(np.float32), "dish_curved": np.array(int(dcurved)),
+               "dish_info": np.array(json.dumps(dinfo, default=float)), "gate": np.array(json.dumps(getattr(ctx, "gate_info", {}), default=float))}
+        vl0 = label_mesh_vertices(ctx.mesh(), pts, np.where((lab0 > 0) & (lab0 < 252), lab0, 0).astype(np.int32), radius=0.003)
+        out["tri_vlab"] = vl0[tri_v].astype(np.int32)                        # BASELINE vertex labels of each triangle (H2-hard: the owner rule of the adopted stage)
+        return out
     corr, raw, cinfo = ctx.carved(views, ipts, iplane, ifloor)
     ij, h, uv0, vox, shape = survivors(cinfo)
     # per ROI point: plan coordinates are the plane's; height in the carve's frame (above iplane / the curved floor)
@@ -205,7 +247,7 @@ def region_variant(ctx: VolCtx, fg: np.ndarray, roi_idx: np.ndarray, uv_roi: np.
     hp = iplane.height(pr)
     if ifloor is not None:
         hp = hp - ifloor(ctx.plane.project_2d(pr))
-    return {"used": np.array(1), "ij": ij, "h": h, "uv0": uv0, "vox": np.array(vox), "shape": np.array(shape), "carved_ml": np.array(raw), "corr_ml": np.array(corr),
+    return {"used": np.array(1), "mode": np.array("carve"), "ij": ij, "h": h, "uv0": uv0, "vox": np.array(vox), "shape": np.array(shape), "carved_ml": np.array(raw), "corr_ml": np.array(corr),
             "n_vox": np.array(len(h)), "h_rel": hp.astype(np.float32), "dish_curved": np.array(int(dcurved)), "dish_info": np.array(json.dumps(dinfo, default=float)),
             "gate": np.array(json.dumps(getattr(ctx, "gate_info", {}), default=float))}
 
@@ -220,10 +262,20 @@ def baseline_items_check(ctx: VolCtx, lab0: np.ndarray, base_json: dict) -> dict
     fp = [points_above_plane(p, ctx.plane, 0.001) for p in split.values()]
     fp = [p for p in fp if len(p) >= CFG["min_item_points"]]
     views = ctx.gate(np.concatenate(fp) if fp else np.zeros((0, 3)))
-    if views is None:
-        return {"used": False}
-    owner = make_owner(pts, labels)
     dsf, dsup, dcurved, dinfo = ctx.support(labels)
+    if views is None:        # plane closing: the adopted per-item mesh-prism volume with the underside correction
+        from foodscan.volume import label_mesh_vertices
+        vl = label_mesh_vertices(ctx.mesh(), pts, labels, radius=0.003)
+        mine = {}
+        for lid, ipts in split.items():
+            ip, iplane, isup, ifloor = ctx.item_frame(ipts, dsf, dsup, dcurved)
+            if len(ip) < CFG["min_item_points"]:
+                continue
+            env, corr, _, _, _ = ctx.plane_triangles(vl, lid, ip, iplane, isup)
+            mine[int(lid)] = corr
+        ref = {int(i["id"]): float(i.get("volume_pipeline_ml") if i.get("volume_pipeline_ml") is not None else i["volume_ml"]) for i in base_json["items"]}
+        return {"used": True, "mode": "plane", "mine": mine, "ref": ref}
+    owner = make_owner(pts, labels)
     mine = {}
     for lid, ipts in split.items():
         ip, iplane, isup, ifloor = ctx.item_frame(ipts, dsf, dsup, dcurved)
@@ -297,7 +349,7 @@ def run_scene(sset: str, sd: Path, dump_path: Path, items: list[dict], lift_root
         variants[f"t{tau}"] = m
     for key, fg in variants.items():
         try:
-            res = region_variant(ctx, fg, roi_idx, uv_all[roi_idx])
+            res = region_variant(ctx, fg, roi_idx, uv_all[roi_idx], lab0)
         except Exception:                                                        # noqa: BLE001
             res = {"used": np.array(0), "why": np.array("error: " + traceback.format_exc()[-400:])}
         res["fg_roi"] = fg[roi_idx]

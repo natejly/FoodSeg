@@ -63,3 +63,22 @@ def test_smoothing_keeps_sum_and_moves_toward_neighbours():
     Z, V = _toy()
     a = HV.scene_alloc(Z, V, None, {"method": "col", "fg": "t0.5", "smooth": {"iters": 10}})
     assert np.isclose(sum(a["est"].values()), 100.0)
+
+
+def test_plane_closing_region_allocates_triangles():
+    Z, V = _toy()
+    uv = Z["uv"]
+    # 20 triangles, 10 on each side (x < 10 mm / x >= 10 mm), 5 mL each, scaled to a corrected 80 mL by the underside correction (envelope 100 mL)
+    tx = np.r_[np.linspace(0.001, 0.009, 10), np.linspace(0.011, 0.019, 10)]
+    tuvh = np.c_[tx, np.full(20, 0.004), np.full(20, 0.004)]
+    for key in ("h0", "t0.5"):
+        V[f"{key}__mode"] = np.array("plane")
+        V[f"{key}__tri_uvh"] = tuvh.astype(np.float32)
+        V[f"{key}__tri_ml"] = np.full(20, 5.0, np.float32)
+        V[f"{key}__corr_ml"] = np.array(80.0)
+        V[f"{key}__tri_vlab"] = np.tile(np.r_[np.ones(10), np.full(10, 2)][:, None], (1, 3)).astype(np.int32)
+        V[f"{key}__h_rel"] = np.full(len(uv), 0.004, np.float32)
+    a = HV.scene_alloc(Z, V, None, {"fg": "t0.5", "method": "col"})
+    assert np.isclose(sum(a["est"].values()), 80.0) and a["est"]["a"] > 30 and a["est"]["b"] > 30
+    h = HV.scene_alloc(Z, V, None, {"fg": "h0", "method": "hard"})
+    assert np.isclose(h["est"]["a"], 40.0) and np.isclose(h["est"]["b"], 40.0)
