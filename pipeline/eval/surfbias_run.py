@@ -1,0 +1,278 @@
+"""Run the shipped geometry stage (foodscan.run_meal, GT masks, oracle names, learned correction OFF) and score every item's carved volume against exact truth, component by component.
+
+    python -m eval.surfbias_run --list LIST --out ROOT --rungs B,P,NP[,PJ,NPJ] [--tag T] [--arm stock|a_p70|oracle_s|oracle] [--kw JSON] [--caps] [--shard i --nshards n] [--limit N]
+
+Nothing in foodscan is edited.  `foodscan.run_meal.carve_item_volume` is wrapped (a module-level name looked up at call time) to capture, per item, the carve grid
+(survivors, candidates, support height field, plane basis); `foodscan.dish_surface.dish_surface` is wrapped (as in eval.dishfit_run) to capture the fused cloud for the frame
+registration.  Rungs as eval.volseg_run: B shipped sensing, P GT poses, NP GT poses + noise-free depth; a trailing J adds synthetic per-frame pose jitter on top of the GT poses
+(PJ, NPJ; `--jitter-lat-mm`, `--jitter-rot-deg`, `--jitter-vert-mm`: the measured residual of the shipped refinement, docs/POSE_DEPTH_REFINE.md section 2).
+Frame of the truth: B uses the rigid trimmed ICP of the fused food + dish cloud onto the GT surface samples (eval.dishfit_gt.register: 1-2 mm residual, which the B budget inherits);
+P / NP / PJ / NPJ use the identity (the cloud is built from GT poses, so it is in the GT frame; the ICP is run too and its offset is logged as `reg_icp_*`).
+Output ROOT/<tag>/<rung>/<set>/<scene>.json  {scene, rung, reg, items: [budget rows + descriptors], run: <run_meal summary>}  (+ .caps.npz with --caps).
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import time
+import traceback
+from pathlib import Path
+
+import numpy as np
+
+CAP_MARGIN = 20
+JITTER = {"lat_mm": 1.3, "rot_deg": 0.4, "vert_mm": 0.2}
+
+
+def _capture(item_pts, plane, floor, info, item_id, v_ml) -> dict | None:
+    """Plain-array capture of one carve call (see eval.surfbias_budget.item_budget)."""
+    g = info.get("grid")
+    if g is None:
+        return None
+    keep, cand, occ, ii, jj, nh, uv0, vox = g
+    nu, nv = occ.shape
+    u, v = plane.basis()
+    fb = None
+    if floor is not None:
+        I, J = np.meshgrid(np.arange(-CAP_MARGIN, nu + CAP_MARGIN), np.arange(-CAP_MARGIN, nv + CAP_MARGIN), indexing="ij")
+        q = np.stack([uv0[0] + (I.ravel() + 0.5) * vox, uv0[1] + (J.ravel() + 0.5) * vox], 1)
+        fb = np.asarray(floor(q), float).reshape(I.shape)
+    return {"id": int(item_id), "ii": ii.astype(np.int32), "jj": jj.astype(np.int32), "nh": int(nh), "uv0": np.asarray(uv0, float), "vox": float(vox),
+            "keep": keep.astype(bool), "cand": cand.astype(bool), "u": u, "v": v, "n": np.asarray(plane.normal, float), "d": float(plane.d),
+            "floor_big": fb, "m": CAP_MARGIN, "shape": (int(nu), int(nv)), "v_ml": float(v_ml), "n_pts": int(len(item_pts)),
+            "carve_min_votes": int(info.get("min_votes", 0))}
+
+
+def save_caps(path: Path, caps: list[dict]) -> None:
+    flat = {}
+    for c in caps:
+        for k, val in c.items():
+            if val is None:
+                continue
+            flat[f"{c['id']}__{k}"] = np.asarray(val)
+    np.savez_compressed(path, **flat)
+
+
+def load_caps(path: Path) -> list[dict]:
+    z = np.load(path)
+    ids = sorted({int(k.split("__")[0]) for k in z.files})
+    out = []
+    for i in ids:
+        c = {k.split("__", 1)[1]: z[k] for k in z.files if k.startswith(f"{i}__")}
+        c["floor_big"] = c.get("floor_big")
+        for k in ("nh", "m", "id", "carve_min_votes", "n_pts"):
+            c[k] = int(c[k])
+        c["shape"] = tuple(int(x) for x in c["shape"])
+        c["vox"], c["d"], c["v_ml"] = float(c["vox"]), float(c["d"]), float(c["v_ml"])
+        out.append(c)
+    return out
+
+
+def install_capture(rec: dict):
+    """Wrap carve_item_volume and dish_surface; returns the restore function."""
+    import foodscan.dish_surface as DSU
+    import foodscan.run_meal as RM
+    orig_c, orig_d = RM.carve_item_volume, DSU.dish_surface
+    rec["caps"] = []
+
+    def carve(item_pts, plane, views, owner=None, item_id=None, **kw):
+        v, info = orig_c(item_pts, plane, views, owner, item_id, **kw)
+        c = _capture(item_pts, plane, kw.get("floor"), info, item_id if item_id is not None else -1, v)
+        if c is not None:
+            rec["caps"].append(c)
+        return v, info
+
+    def dish(pts, labels, plane, *a, **k):
+        rec.setdefault("cloud", (np.asarray(pts, np.float32), np.asarray(labels), plane))
+        return orig_d(pts, labels, plane, *a, **k)
+
+    RM.carve_item_volume, DSU.dish_surface = carve, dish
+
+    def restore():
+        RM.carve_item_volume, DSU.dish_surface = orig_c, orig_d
+    return restore
+
+
+def install_rungs(jit: dict):
+    """volseg_run.setup / rung_spec understand N and P only: strip a trailing J and apply the synthetic pose jitter to the GT poses written by setup."""
+    from scipy.spatial.transform import Rotation as Rot
+
+    from eval import volseg_run as V
+    if getattr(V, "_surfbias_patched", False):
+        return
+    o_setup, o_spec = V.setup, V.rung_spec
+
+    def setup(sd, cl, rung):
+        o_setup(sd, cl, rung.replace("J", ""))
+        if "J" not in rung:
+            return
+        rows = [json.loads(ln) for ln in (cl / "frames.jsonl").read_text().splitlines() if ln.strip()]
+        seed = int(json.loads((sd / "gt.json").read_text())["scene_id"].lstrip("s") or 0)
+        rng = np.random.default_rng([seed, 4242])
+        out = []
+        for r in rows:
+            T = np.array(r["transform"], float)
+            rv = np.radians(jit["rot_deg"] / np.sqrt(3)) * rng.standard_normal(3)
+            T[:3, :3] = Rot.from_rotvec(rv).as_matrix() @ T[:3, :3]
+            s_lat = jit["lat_mm"] * 1e-3 / np.sqrt(2)
+            T[:3, 3] += np.array([s_lat * rng.standard_normal(), jit["vert_mm"] * 1e-3 * rng.standard_normal(), s_lat * rng.standard_normal()])   # ARKit: y up
+            r["transform"] = T.tolist()
+            out.append(r)
+        with open(cl / "frames.jsonl", "w") as f:
+            for r in out:
+                f.write(json.dumps(r) + "\n")
+
+    V.setup, V.rung_spec = setup, (lambda name: o_spec(name.replace("J", "")))
+    V._surfbias_patched = True
+
+
+def score_scene(sd: Path, rung: str, res: dict, rec: dict) -> dict:
+    """Budget rows of every kept single-GT item of a finished run."""
+    from eval import dishfit_gt as G
+    from eval import surfbias_budget as B
+    from eval import surfbias_truth as T
+    out: dict = {"items": [], "skipped": []}
+    z = np.load(sd / "gt/points.npz")
+    gj = json.loads((sd / "gt.json").read_text())
+    A = np.array(gj["world_to_arkit"])
+    gxyz, glab = z["xyz"].astype(float), z["label"].astype(int)
+    und = np.load(sd / "gt/underside.npz") if (sd / "gt/underside.npz").exists() else {}
+    cloud = rec.get("cloud")
+    ident = (np.eye(3), np.zeros(3))
+    reg, mode = ident, "identity"
+    if cloud is not None:
+        pts, labels, plane0 = cloud
+        try:
+            R, t, resid = G.register(pts.astype(float), plane0, sd)
+            out["reg_icp_t_mm"] = float(1e3 * np.linalg.norm(t))
+            out["reg_icp_rot_deg"] = float(np.degrees(np.arccos(np.clip((np.trace(R) - 1) / 2, -1, 1))))
+            out["reg_icp_resid_mm"] = float(resid)
+            if "P" not in rung:
+                reg, mode = (R, t), "icp"
+        except Exception as e:                                                                 # noqa: BLE001
+            out["reg_error"] = repr(e)
+    out["reg_mode"] = mode
+    to_gt = lambda X: np.asarray(X, float) @ reg[0].T + reg[1]                                  # noqa: E731
+    from_gt = lambda X: (np.asarray(X, float) - reg[1]) @ reg[0]                                # noqa: E731
+    gm = res["gt_match"]
+    gts = {int(g["id"]): g for g in gm["gt_items"] if g["scored"]}
+    gitems = {int(it["id"]): it for it in gj["items"]}
+    truths: dict = {}
+
+    def truth_of(i):
+        if i not in truths:
+            p = gxyz[glab == i]
+            truths[i] = T.ItemTruth(p, float(gitems[i]["volume_ml"]), T.world_to_arkit(und[f"hidden_{i}"], A) if f"hidden_{i}" in und else None,
+                                    T.world_to_arkit(und[f"contact_{i}"], A) if f"contact_{i}" in und else None)
+        return truths[i]
+    dishes: dict = {}
+    caps = {c["id"]: c for c in rec.get("caps", [])}
+    for it in res["items"]:
+        i = int(it["id"])
+        own = [g for g in gm["items"].get(str(i), {}).get("gt_ids", []) if g in gts]
+        if len(own) != 1 or i not in caps:
+            out["skipped"].append({"id": i, "why": f"n_gt={len(own)}" if len(own) != 1 else "no carve capture"})
+            continue
+        gid = own[0]
+        cap = caps[i]
+        tr = truth_of(gid)
+        key = round(cap["d"], 7)
+        if key not in dishes:
+            from foodscan.volume import Plane
+            dishes[key] = G.GtDish(sd, Plane(cap["n"], cap["d"]), reg)
+        dish = dishes[key]
+        others = [(g, gxyz[glab == g]) for g in gts if g != gid]
+        sc = {"carve_raw_ml": it.get("carve_raw_ml"), "carve_model_ml": it.get("carve_model_ml"), "hidden_ml": it.get("hidden_ml"),
+              "v_final_ml": it.get("volume_pipeline_ml") if it.get("volume_pipeline_ml") is not None else it["volume_ml"], "gt_ml": float(gts[gid]["volume_ml"])}
+        row = B.item_budget(cap, tr, others, gid, to_gt, from_gt, dish, sc)
+        P = from_gt(tr.pts)
+        hh = P @ cap["n"] + cap["d"] - dish(np.stack([P @ cap["u"], P @ cap["v"]], 1))
+        from scipy.spatial import ConvexHull
+        try:
+            hull = float(ConvexHull(tr.pts).volume * 1e6)
+        except Exception:                                                                       # noqa: BLE001
+            hull = float("nan")
+        row.update(name=it.get("name"), kind=gj["container"].get("kind"), true_height_mm=float(1e3 * hh.max()), true_height_p95_mm=float(1e3 * np.percentile(hh, 95)),
+                   hull_ml=hull, convexity=float(gts[gid]["volume_ml"] / hull) if hull == hull and hull > 0 else None, truth_cal=tr.cal,
+                   touch=float(gm["items"][str(i)].get("touch", 0.0)), n_cam_votes=cap["carve_min_votes"], mask_support=(it.get("support_local") or {}),
+                   shell_hidden_check=None if it.get("carve_raw_ml") is None else float(it["carve_raw_ml"] - row["survivors_ml"]))
+        out["items"].append(row)
+    return out
+
+
+def run_scene(sd: Path, sset: str, rung: str, out_root: Path, tag: str, kw: dict, keep_caps: bool, jit: dict, arm: str = "stock") -> dict:
+    from eval import volseg_run as V
+    install_rungs(jit)
+    rec: dict = {}
+    restore = install_capture(rec)
+    restore_arm = None
+    kw = dict(kw)
+    try:
+        if arm != "stock":      # dish-surface arm of eval.dishfit_arms through run_meal's python-only dish_fn hook; the wrapper records the fused cloud (dish_surface is not called then)
+            import tempfile
+
+            from eval.dishfit_run import make_hook
+            fn, restore_arm = make_hook(arm, sd, Path(tempfile.mkdtemp()) / "d.npz", {})
+            if fn is not None:
+                def fn2(pts, labels, plane, _fn=fn):
+                    rec.setdefault("cloud", (np.asarray(pts, np.float32), np.asarray(labels), plane))
+                    return _fn(pts, labels, plane)
+                kw["dish_fn"] = fn2
+        res = V.run_one(sd, sset, rung, "gt", None, out_root, tag, kw, None, None, "sam", 3.0)
+    finally:
+        restore()
+        if restore_arm:
+            restore_arm()
+    t0 = time.time()
+    sc = score_scene(sd, rung, res, rec)
+    carve = (res.get("support") or {}).get("carve") or res.get("carve") or {}
+    summary = {"seconds": res.get("seconds"), "score_seconds": round(time.time() - t0, 1), "pipeline_version": res.get("pipeline_version"),
+               "items_run": [{k: it.get(k) for k in ("id", "name", "volume_ml", "volume_pipeline_ml", "carve_raw_ml", "carve_model_ml", "hidden_ml", "footprint_cm2",
+                                                      "height_mm", "n_points")} for it in res["items"]],
+               "carve": carve, "support": {k: v for k, v in (res.get("support") or {}).items() if k in ("mode", "tilt_deg", "gravity_fallback", "dish_surface")}}
+    if keep_caps and rec.get("caps"):
+        p = out_root / tag / rung / sset / f"{sd.name}.caps.npz"
+        p.parent.mkdir(parents=True, exist_ok=True)
+        save_caps(p, rec["caps"])
+    return {"scene": sd.name, "set": sset, "rung": rung, "tag": tag, "kw": kw, **sc, "run": summary}
+
+
+def main(argv=None) -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--list", type=Path, required=True)
+    ap.add_argument("--out", type=Path, required=True)
+    ap.add_argument("--rungs", default="B,P,NP")
+    ap.add_argument("--tag", default="stock")
+    ap.add_argument("--arm", default="stock", help="dish arm of eval.dishfit_arms (stock = shipped; a_p70, oracle_s, oracle, ...)")
+    ap.add_argument("--kw", default="{}")
+    ap.add_argument("--caps", action="store_true")
+    ap.add_argument("--jitter-lat-mm", type=float, default=JITTER["lat_mm"])
+    ap.add_argument("--jitter-rot-deg", type=float, default=JITTER["rot_deg"])
+    ap.add_argument("--jitter-vert-mm", type=float, default=JITTER["vert_mm"])
+    ap.add_argument("--shard", type=int, default=0)
+    ap.add_argument("--nshards", type=int, default=1)
+    ap.add_argument("--limit", type=int)
+    a = ap.parse_args(argv)
+    kw = json.loads(a.kw)
+    jit = {"lat_mm": a.jitter_lat_mm, "rot_deg": a.jitter_rot_deg, "vert_mm": a.jitter_vert_mm}
+    lines = [ln.split("\t") for ln in a.list.read_text().splitlines() if ln.strip()][a.shard::a.nshards][:a.limit]
+    for sset, d in lines:
+        sd = Path(d)
+        for rung in a.rungs.split(","):
+            f = a.out / a.tag / rung / sset / f"{sd.name}.json"
+            if f.exists() and "error" not in json.loads(f.read_text()):
+                continue
+            f.parent.mkdir(parents=True, exist_ok=True)
+            try:
+                res = run_scene(sd, sset, rung, a.out, a.tag, kw, a.caps, jit, a.arm)
+            except Exception as e:                                                             # noqa: BLE001
+                res = {"scene": sd.name, "set": sset, "rung": rung, "tag": a.tag, "error": repr(e), "tb": traceback.format_exc()[-2000:]}
+            tmp = f.with_suffix(".tmp")
+            tmp.write_text(json.dumps(res, default=float))
+            os.replace(tmp, f)
+            print(sset, sd.name, a.tag, rung, "ERROR " + res["error"] if "error" in res else f"ok items={len(res['items'])} skipped={len(res['skipped'])}", flush=True)
+
+
+if __name__ == "__main__":
+    main()
