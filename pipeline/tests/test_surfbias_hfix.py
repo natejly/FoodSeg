@@ -41,3 +41,22 @@ def test_folds_are_name_grouped():
     rows = _rows(60)
     for tr, te, _ in H.group_folds(rows, 5):
         assert not ({r["name"] for r in tr} & {r["name"] for r in te})
+
+
+def test_fitrun_end_to_end(tmp_path):
+    import json
+
+    from eval import surfbias_fitrun as FR
+    for tag, seed in (("ng", 0), ("f1", 1)):
+        for rg in ("B", "P", "NP"):
+            rows = _rows(60, seed)
+            d = tmp_path / "out" / tag / rg / "set"
+            d.mkdir(parents=True, exist_ok=True)
+            by = {}
+            for r in rows:
+                by.setdefault(r["scene"], []).append(dict(r, convexity=0.9, true_height_p95_mm=20))
+            for sc, items in by.items():
+                (d / f"{sc}.json").write_text(json.dumps({"scene": sc, "set": "set", "items": items}))
+    FR.main(["--runs", str(tmp_path / "out"), "--out", str(tmp_path / "fix"), "--boot", "50"])
+    fz = json.loads((tmp_path / "fix/frozen.json").read_text())
+    assert fz["H_model"] in H.H_MODELS and (tmp_path / "fix/dev_check.md").exists()
