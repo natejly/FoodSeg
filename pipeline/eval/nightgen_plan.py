@@ -32,10 +32,11 @@ FAMILIES = [{"Chicken_Nugget", "Chicken_breast", "Chicken_tender", "Chicken_wing
 FLORET = ("broccoli", "cauliflower")
 IDBASE = {"train": 910000, "val": 920000, "test": 930000}
 SEEDBASE = {"train": 911, "val": 921, "test": 931}
-BUDGET = {"crowded": {"plate": 120.0, "bowl": 80.0}, "sparse": {"plate": 80.0, "bowl": 50.0}}
+BUDGET = {"crowded": {"plate": 150.0, "bowl": 90.0}, "sparse": {"plate": 80.0, "bowl": 50.0}}
 CYCLE = [("mixed", "plate"), ("duplicates", "bowl"), ("lookalike", "plate"), ("sparse", "bowl"),
          ("mixed", "bowl"), ("duplicates", "plate"), ("lookalike", "bowl"), ("sparse", "plate")]
 MAX_ITEMS = 8
+FALLBACK: Counter = Counter()
 
 
 def shape_kind(a: dict) -> str:
@@ -106,14 +107,14 @@ def scene_items(rng, pool, use, used_sets, stratum, dish, layout):
     want = stratum
     for _ in range(3):
         if want == "duplicates":
-            sm = [a for a in pl if sp.small(a) and a["_area"] * 2 <= 0.6 * budget]
+            sm = [a for a in pl if sp.small(a) and a["_area"] * 2 <= 0.75 * budget]
             if not sm:
                 want = "mixed"
                 continue
             w = np.array([1 / (1 + use.get(a["id"], 0)) ** 2 for a in sm])
             a0 = sm[int(rng.choice(len(sm), p=w / w.sum()))]
             ncp = int(rng.integers(2, 6))
-            while ncp > 2 and a0["_area"] * ncp > 0.6 * budget:
+            while ncp > 2 and a0["_area"] * ncp > 0.75 * budget:
                 ncp -= 1
             rest = [a for a in pl if a["category"] != a0["category"] and (dish == "plate" or sp.small(a) or a["_area"] < 20)]
             n_other = int(rng.integers(1, 4))
@@ -126,12 +127,13 @@ def scene_items(rng, pool, use, used_sets, stratum, dish, layout):
             want = "mixed"
         elif want == "lookalike":
             grp, spread = None, None
-            for k_try, max_de in itertools.product((4, 3), (14, 18, 22, 28, 36, 50)):
+            for k_try, max_de in itertools.product((4, 3, 2) if dish == "bowl" else (4, 3), (14, 18, 22, 28, 36, 50)):
                 try:
                     grp, spread = sp.lookalike_set(rng, pl, use, k_try, budget, max_de, used_sets)
                     used_sets.add(frozenset(g["id"] for g in grp))
                     break
-                except ValueError:
+                except ValueError as e:
+                    FALLBACK[("lookalike_err", dish, k_try, str(e)[:50])] += 1
                     continue
             if grp is None:
                 used_sets.clear()
@@ -143,9 +145,9 @@ def scene_items(rng, pool, use, used_sets, stratum, dish, layout):
             items = [(a, 1) for a in grp]
             break
         elif want == "sparse":
-            kmax = 5 if dish == "plate" else 3
+            kmax = 6 if dish == "plate" else 4
             k = int(rng.integers(2, kmax + 1))
-            got = sp.pick_weighted(rng, [a for a in pl if a["_area"] <= 0.5 * budget], use, k, budget)
+            got = sp.pick_weighted(rng, [a for a in pl if a["_area"] <= (0.5 if k < 5 else max(1.3 / k, 0.2)) * budget], use, k, budget)
             items = [(a, 1) for a in got]
             for i, (a, _) in enumerate(items):          # some small foods served as 2 copies
                 if sp.small(a) and rng.random() < 0.3 and sum(c for _, c in items) < 6 and a["_area"] * 2 + sum(x["_area"] * c for x, c in items) - a["_area"] <= budget:
@@ -154,15 +156,23 @@ def scene_items(rng, pool, use, used_sets, stratum, dish, layout):
                 break
             want = "mixed"
         else:
-            kmax = 6 if dish == "plate" else 4
+            kmax = 7 if dish == "plate" else 5
             k = int(rng.integers(3 if dish == "plate" else 2, kmax + 1))
-            got = []
-            for _ in range(60):
-                got = sp.pick_weighted(rng, [a for a in pl if a["_area"] <= 0.45 * budget], use, k, budget)
-                if len(got) >= min(k, 2):
+            items = []
+            for cap in ((0.45 if k < 5 else max(1.3 / k, 0.2)), 0.45, 0.6, 1.0):                   # small pools: allow bigger single foods before giving up on a mix
+                for _ in range(40):
+                    got = sp.pick_weighted(rng, [a for a in pl if a["_area"] <= cap * budget], use, k, budget)
+                    if len(got) >= 2:
+                        break
+                if len(got) >= 2:
+                    items = [(a, 1) for a in got]
                     break
-            items = [(a, 1) for a in got]
-            if len(items) >= 2:
+            if len(items) < 2:                             # one food served as 2-3 copies
+                one = [a for a in pl if a["_area"] * 2 <= budget]
+                if one:
+                    a0 = one[int(rng.integers(len(one)))]
+                    items = [(a0, 2 if a0["_area"] * 3 > budget else int(rng.integers(2, 4)))]
+            if len(items) >= 1 and sum(c for _, c in items) >= 2:
                 break
     else:
         raise RuntimeError(f"no scene for {stratum}/{dish}")
@@ -173,6 +183,8 @@ def scene_items(rng, pool, use, used_sets, stratum, dish, layout):
         items[i] = (items[i][0], items[i][1] - 1)
         tot -= 1
     items = [(a, c) for a, c in items if c > 0]
+    if want != stratum:
+        FALLBACK[(stratum, dish, "->", want)] += 1
     return want, items, spread
 
 
@@ -185,7 +197,11 @@ def build_split(pool: list[dict], split: str, n: int, seed: int) -> tuple[dict, 
         planned, dish = CYCLE[i % len(CYCLE)]
         layout = "sparse" if planned == "sparse" else "crowded"
         sid = f"s{IDBASE[split] + i}"
-        got, items, spread = scene_items(rng, pool, use, used_sets, planned, dish, layout)
+        try:
+            got, items, spread = scene_items(rng, pool, use, used_sets, planned, dish, layout)
+        except RuntimeError:                               # this pool cannot fill that dish: serve the other one
+            dish = "bowl" if dish == "plate" else "plate"
+            got, items, spread = scene_items(rng, pool, use, used_sets, planned, dish, layout)
         if got == "sparse":
             layout = "sparse"
         pieces = [{"id": a["id"], "name": a["name"], "category": a["category"]} for a, c in items for _ in range(c)]
@@ -239,22 +255,31 @@ def main() -> None:
     a = ap.parse_args()
     out = Path(a.out_dir)
     out.mkdir(parents=True, exist_ok=True)
-    usable = sp.prep(a.index, a.texstats, a.rejects)
+    usable = sp.prep(a.index, a.texstats, a.rejects, use_downrank=True)     # rejects stay out; down-ranked (dull / dark / oversized) meshes are served, flagged in SPLIT.json
     ok_ids = {x["id"] for x in usable}
     rj = json.load(open(a.rejects))
     rej_ids = {r["id"] for r in rj.get("rejects", [])}
     down_ids = {r["id"] for r in rj.get("downrank", [])}
     rows = [json.loads(l) for l in open(a.index)]
-    for s in range(a.seed, a.seed + 200):               # first seed whose three groups can all build the strata
+    best = None
+    for s in range(a.seed, a.seed + 60):                # deterministic seed search: feasible groups, then the best-supplied smallest group
         us = split_units(usable, s)
-        cat_split = {x["category"]: us[unit_of(x["category"])] for x in usable}
-        pools = {k: [x for x in usable if cat_split[x["category"]] == k] for k in ("train", "val", "test")}
-        if all(feasible(p) for p in pools.values()):
-            break
-    else:
+        cs = {x["category"]: us[unit_of(x["category"])] for x in usable}
+        ps = {k: [x for x in usable if cs[x["category"]] == k] for k in ("train", "val", "test")}
+        if not all(feasible(p) for p in ps.values()):
+            continue
+        score = tuple(min(f(ps[k]) for k in ("val", "test")) for f in (lambda p: len({x["category"] for x in p}), lambda p: len({x["category"] for x in p if sp.ok_for(x, "bowl")}),
+                                                                       lambda p: sum(sp.small(x) for x in p), lambda p: len(p)))
+        if best is None or score > best[0]:
+            best = (score, s, cs, ps)
+    if best is None:
         raise RuntimeError("no feasible split")
+    _, s, cat_split, pools = best
     n_val = n_test = max(a.n_total * 12 // 100, 60)
     n_train = a.n_total - n_val - n_test
+    for k_, p_ in pools.items():
+        print(k_, "pool", len(p_), "meshes", len({x["category"] for x in p_}), "categories; bowl-eligible", len({x["category"] for x in p_ if sp.ok_for(x, "bowl")}),
+              "plate-eligible", len({x["category"] for x in p_ if sp.ok_for(x, "plate")}), "small", sum(sp.small(x) for x in p_), flush=True)
     sizes = {"train": n_train, "val": n_val, "test": n_test}
     scenes, orders = {}, {}
     for k in ("train", "val", "test"):
@@ -264,9 +289,9 @@ def main() -> None:
     queue = queue_order(orders)
     asset_split, meshes = {}, []
     for r in rows:
-        st = "usable" if r["id"] in ok_ids else ("excluded_reject" if r["id"] in rej_ids else "excluded_downrank" if r["id"] in down_ids else "excluded_other")
+        st = ("usable_downranked" if r["id"] in down_ids else "usable") if r["id"] in ok_ids else ("excluded_reject" if r["id"] in rej_ids else "excluded_downrank" if r["id"] in down_ids else "excluded_other")
         spl = cat_split.get(r["category"], "none")
-        asset_split[r["id"]] = spl if st == "usable" else f"{spl}(excluded)"
+        asset_split[r["id"]] = spl if st.startswith("usable") else f"{spl}(excluded)"
         meshes.append({"id": r["id"], "category": r["category"], "name": r["name"], "split": spl, "status": st, "shape_kind": shape_kind(r),
                        "volume_ml": round(float(r["volume_ml"]), 1)})
     for k in ("train", "val", "test"):
@@ -274,7 +299,7 @@ def main() -> None:
             for r in rows:
                 if r["id"] in ok_ids and cat_split[r["category"]] == k:
                     f.write(json.dumps(r) + "\n")
-    ov = eval_overlap(a.eval_dirs, {r["id"]: r["split"] if r["status"] == "usable" else f"{r['split']}(excluded)" for r in meshes})
+    ov = eval_overlap(a.eval_dirs, {r["id"]: r["split"] if r["status"].startswith("usable") else f"{r['split']}(excluded)" for r in meshes})
     ov_sum = Counter(",".join(v["splits"]) for v in ov.values())
     cats = {k: sorted({x["category"] for x in pools[k]}) for k in pools}
     split = {"seed": s, "rule": "category (families merged) stratified by shape kind, ~70/15/15; held-out = 'test'",
@@ -292,6 +317,7 @@ def main() -> None:
             s_ = scenes[sid]
             f.write(json.dumps({"n": n_, "sid": sid, "split": s_["split"], "stratum": s_["stratum"], "dish": s_["dish"], "layout": s_["layout"],
                                 "seed": s_["seed"], "n_items": len(s_["items"])}) + "\n")
+    print("fallbacks", dict(FALLBACK))
     print("split seed", s, json.dumps(split["counts"]))
     print("eval overlap", dict(ov_sum), "heldout-only eval scenes:", len(split["eval_scenes_heldout_only"]))
     for k in pools:
