@@ -1,0 +1,2 @@
+Bg: share of the B->P (15.0->11.0) per-item gap closed, N scenes 25: 0.36 [-1.94, 2.31]
+Gg: share of the B->P (15.0->11.0) per-item gap closed, N scenes 25: -0.15 [-3.24, 2.46]
