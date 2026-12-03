@@ -225,7 +225,163 @@ def frac_study(R: dict, arms, rung: str, scenes: set, base: str = "T0", n: int =
 
 
 # ------------------------------------------------------------------------------------------------------------- the study
-def study(root: Path, arms, rungs, out: Path, boot: int = 2000, base: str = "T0") -> dict:
+CONTRASTS = (("T6", "T2"), ("T6s", "T6"), ("T6x", "T6"), ("T5", "T4"), ("T4", "T0"))      # extra pairings (a vs b) next to every arm vs T0
+
+
+def contrast_block(R: dict, a: str, b: str, scenes: set, rungs, boot: int) -> dict:
+    blk = {g: {"ape": paired_delta(R, a, g, b, scenes, ape, n=boot), "signed": paired_delta(R, a, g, b, scenes, signed, n=boot)} for g in rungs}
+    if "NP" in rungs:
+        blk["NP"]["mech"] = paired_delta(R, a, "NP", b, scenes, mech, n=boot)
+        blk["NP"]["mech_with_bottom_vis"] = paired_delta(R, a, "NP", b, scenes, lambda r: mech(r, True), n=boot)
+    return blk
+
+
+def runtime_table(root: Path, arms, rungs, scenes: set) -> dict:
+    """Median pipeline seconds per scan (volseg_run `run.seconds`, one scan = one scene JSON) per arm and rung, and per frame."""
+    out: dict = {}
+    for a in arms:
+        out[a] = {}
+        for g in rungs:
+            sec = []
+            for f in sorted((root / a / g).glob("*/*.json")):
+                if f.name.endswith(".caps.json"):
+                    continue
+                z = json.loads(f.read_text())
+                if "error" in z or z.get("scene") not in scenes:
+                    continue
+                v = (z.get("run") or {}).get("seconds")
+                if v is not None:
+                    sec.append(float(v))
+            out[a][g] = {"n": len(sec), "median_s": float(np.median(sec)) if sec else None}
+    return out
+
+
+def pose_error_table(gtcheck_dir: Path, arms) -> dict:
+    """Exported-pose error per arm from the GT-pose gate files (gtcheck/<arm>.json: per scan drift_t_mm_med / max, drift_rot_deg_med / max, n_frames): median over scans of the per-scan median and max."""
+    out = {}
+    for a in arms:
+        f = Path(gtcheck_dir) / f"{a}.json"
+        if not f.exists():
+            continue
+        g = json.loads(f.read_text())
+        out[a] = {"n_scans": len(g), "n_frames": sorted({x["n_frames"] for x in g}), "trans_mm_median_of_median": float(np.median([x["drift_t_mm_med"] for x in g])),
+                  "trans_mm_median_of_max": float(np.median([x["drift_t_mm_max"] for x in g])), "trans_mm_max": float(max(x["drift_t_mm_max"] for x in g)),
+                  "rot_deg_median_of_median": float(np.median([x["drift_rot_deg_med"] for x in g])), "rot_deg_median_of_max": float(np.median([x["drift_rot_deg_max"] for x in g])),
+                  "rot_deg_max": float(max(x["drift_rot_deg_max"] for x in g)), "gate_ok": bool(all(x["ok"] for x in g))}
+    return out
+
+
+def oracle_tables(R: dict, oracle_dir: Path, scenes: set, base: str = "T0", boot: int = 2000) -> dict:
+    """Unseeable residual (O_env, O_env15) as % of V_true per item (eval.lowring_oracle), by stratum, with scene-clustered CIs; matched to the T0 rows by (scene, item id)."""
+    rows = {}
+    for f in sorted(Path(oracle_dir).glob("*.json")):
+        z = json.loads(f.read_text())
+        if z["scene"] not in scenes:
+            continue
+        for it in z["items"]:
+            rows[(z["scene"], int(it["id"]))] = {**it, "scene": z["scene"], "kind": z["kind"]}
+    ref = R[base]["B"]
+    far = sorted(((r.get("far") or 0.0, k) for k, r in ref.items() if k[0] in scenes), reverse=True)
+    heavy = {k for _, k in far[:10]}
+    keys = [k for k in rows if k in R[base]["NP"] or k in R[base]["B"]]
+    strata = {"all": set(keys), "plate": {k for k in keys if rows[k]["kind"] == "plate"}, "bowl": {k for k in keys if rows[k]["kind"] == "bowl"},
+              "isolated": {k for k in keys if rows[k]["cls"] == "isolated"}, "touching": {k for k in keys if rows[k]["cls"] == "touching"}, "stacked": {k for k in keys if rows[k]["cls"] == "stacked"},
+              "10 heaviest far (T0, B)": {k for k in keys if k in heavy}}
+    out = {"n_items": len(keys), "strata": {}}
+    for name, ks in strata.items():
+        ks = sorted(ks)
+        if len(ks) < 3:
+            continue
+        r0 = np.array([rows[k]["residual_el0_pct"] for k in ks])
+        r15 = np.array([rows[k]["residual_el15_pct"] for k in ks])
+        gt = np.array([rows[k]["gt_ml"] for k in ks])
+        v0 = np.array([rows[k]["env_el0_ml"] - rows[k]["gt_ml"] for k in ks])
+        v15 = np.array([rows[k]["env_el15_ml"] - rows[k]["gt_ml"] for k in ks])
+        g = by_scene(ks, r0, r15, gt, v0, v15)
+        out["strata"][name] = {"n": len(ks), "median_el0": boot_stat(g, lambda x: float(np.median(x[0])), boot), "median_el15": boot_stat(g, lambda x: float(np.median(x[1])), boot),
+                               "pooled_el0": boot_stat(g, lambda x: float(100 * x[3].sum() / x[2].sum()), boot), "pooled_el15": boot_stat(g, lambda x: float(100 * x[4].sum() / x[2].sum()), boot),
+                               "seeable15_frac_mean": float(np.mean([rows[k]["seeable15_frac"] for k in ks])), "seeable0_frac_mean": float(np.mean([rows[k]["seeable0_frac"] for k in ks]))}
+    # gap to the ceiling at NP: hidden + far of every arm minus the item's own residual
+    out["gap_to_ceiling_np"] = {}
+    for a in R:
+        if "NP" not in R[a]:
+            continue
+        ks = sorted(k for k in keys if k in R[a]["NP"] and k[0] in scenes)
+        if len(ks) < 3:
+            continue
+        m = np.array([mech(R[a]["NP"][k]) for k in ks])
+        r15 = np.array([rows[k]["residual_el15_pct"] for k in ks])
+        r0 = np.array([rows[k]["residual_el0_pct"] for k in ks])
+        g = by_scene(ks, m, r15, r0)
+        out["gap_to_ceiling_np"][a] = {"n": len(ks), "hidden_far_median": boot_stat(g, lambda x: float(np.median(x[0])), boot), "ceiling_el15_median": boot_stat(g, lambda x: float(np.median(x[1])), boot),
+                                       "ceiling_el0_median": boot_stat(g, lambda x: float(np.median(x[2])), boot), "excess_over_el15_median": boot_stat(g, lambda x: float(np.median(x[0] - x[1])), boot)}
+    return out
+
+
+def coverage_tables(R: dict, cov_dir: Path, arms, scenes: set, boot: int = 2000) -> dict:
+    """Coverage (observed share of the seeable samples; eval.lowring_oracle.coverage JSONs cov/<arm>/<scene>.json) per arm, and its relation to the unseen volume (hidden + far at NP) and the error."""
+    from scipy.stats import spearmanr
+    out: dict = {}
+    for a in arms:
+        d = Path(cov_dir) / a
+        if not d.is_dir():
+            continue
+        items = {}
+        pooled = []
+        for f in sorted(d.glob("*.json")):
+            z = json.loads(f.read_text())
+            if z["scan"] not in scenes:
+                continue
+            pooled.append((z["scan"], z["pooled"]["see15"], z["pooled"]["see0"], z["pooled"]["all"]))
+            for i, v in z["items"].items():
+                items[(z["scan"], int(i))] = v
+        if not items:
+            continue
+        ks = sorted(items)
+        c15 = np.array([np.nan if items[k]["cov15"] is None else items[k]["cov15"] for k in ks])
+        c0 = np.array([np.nan if items[k]["cov0"] is None else items[k]["cov0"] for k in ks])
+        g = by_scene(ks, c15, c0)
+        blk = {"n_items": len(ks), "n_scans": len(pooled), "cov15_median": boot_stat([(x[0][np.isfinite(x[0])], x[1][np.isfinite(x[1])]) for x in g], lambda x: float(np.median(x[0])), boot),
+               "cov0_median": boot_stat([(x[0][np.isfinite(x[0])], x[1][np.isfinite(x[1])]) for x in g], lambda x: float(np.median(x[1])), boot),
+               "scan_pooled_cov15_median": float(np.median([p[1] for p in pooled if p[1] is not None])), "scan_pooled_cov0_median": float(np.median([p[2] for p in pooled if p[2] is not None]))}
+        if a in R and "NP" in R[a]:
+            kk = [k for k in ks if k in R[a]["NP"] and np.isfinite(items[k]["cov15"] if items[k]["cov15"] is not None else np.nan)]
+            if len(kk) >= 8:
+                cv = np.array([items[k]["cov15"] for k in kk])
+                hf = np.array([mech(R[a]["NP"][k]) for k in kk])
+                ap = np.array([ape(R[a]["NP"][k]) for k in kk])
+                blk["spearman_cov15_vs_hidden_far_NP"] = float(spearmanr(cv, hf).correlation)
+                blk["spearman_cov15_vs_ape_NP"] = float(spearmanr(cv, ap).correlation)
+                if "B" in R[a]:
+                    kb = [k for k in kk if k in R[a]["B"]]
+                    if len(kb) >= 8:
+                        blk["spearman_cov15_vs_ape_B"] = float(spearmanr([items[k]["cov15"] for k in kb], [ape(R[a]["B"][k]) for k in kb]).correlation)
+        out[a] = blk
+    # pooled over arms: item-level binned curve (coverage bin -> median hidden + far at NP, median APE at NP and B)
+    xs, hs, aN, aB, ar = [], [], [], [], []
+    for a in out:
+        d = Path(cov_dir) / a
+        for f in sorted(d.glob("*.json")):
+            z = json.loads(f.read_text())
+            if z["scan"] not in scenes:
+                continue
+            for i, v in z["items"].items():
+                k = (z["scan"], int(i))
+                if v["cov15"] is None or k not in R[a]["NP"]:
+                    continue
+                xs.append(v["cov15"]); hs.append(mech(R[a]["NP"][k])); aN.append(ape(R[a]["NP"][k])); ar.append(a)
+                aB.append(ape(R[a]["B"][k]) if k in R[a]["B"] else np.nan)
+    if xs:
+        xs, hs, aN, aB = map(np.array, (xs, hs, aN, aB))
+        edges = [0.0, 0.5, 0.7, 0.8, 0.9, 0.95, 0.98, 1.0001]
+        out["_binned"] = [{"cov15_bin": [edges[i], edges[i + 1]], "n": int(((xs >= edges[i]) & (xs < edges[i + 1])).sum()),
+                           "median_hidden_far_NP": float(np.median(hs[(xs >= edges[i]) & (xs < edges[i + 1])])) if ((xs >= edges[i]) & (xs < edges[i + 1])).any() else None,
+                           "median_ape_NP": float(np.median(aN[(xs >= edges[i]) & (xs < edges[i + 1])])) if ((xs >= edges[i]) & (xs < edges[i + 1])).any() else None,
+                           "median_ape_B": float(np.nanmedian(aB[(xs >= edges[i]) & (xs < edges[i + 1])])) if ((xs >= edges[i]) & (xs < edges[i + 1])).any() else None} for i in range(len(edges) - 1)]
+    return out
+
+
+def study(root: Path, arms, rungs, out: Path, boot: int = 2000, base: str = "T0", oracle_dir: Path | None = None, cov_dir: Path | None = None, gtcheck_dir: Path | None = None) -> dict:
     R = load_all(root, arms, rungs)
     scenes, seen = complete_scenes(R, arms, rungs)
     res: dict = {"arms": list(arms), "rungs": list(rungs), "scenes_complete": sorted(scenes), "scenes_excluded": sorted(seen - scenes), "n_boot": boot}
@@ -257,6 +413,14 @@ def study(root: Path, arms, rungs, out: Path, boot: int = 2000, base: str = "T0"
     res["frac"] = {g: frac_study(R, arms, g, scenes, base, boot) for g in rungs}
     res["frac_ext"] = {g: frac_study(R, arms, g, scenes, base, boot, K_GRID_EXT) for g in rungs}
     res["decision"] = {a: decide(res, a) for a in arms if a != base}
+    res["contrasts"] = {f"{a}_vs_{b}": contrast_block(R, a, b, scenes, rungs, boot) for a, b in CONTRASTS if a in arms and b in arms and not (b == base and a != base and False)}
+    res["runtime"] = runtime_table(root, arms, rungs, scenes)
+    if gtcheck_dir:
+        res["pose_error"] = pose_error_table(gtcheck_dir, arms)
+    if oracle_dir and Path(oracle_dir).is_dir():
+        res["oracle"] = oracle_tables(R, Path(oracle_dir), scenes, base, boot)
+    if cov_dir and Path(cov_dir).is_dir():
+        res["coverage"] = coverage_tables(R, Path(cov_dir), arms, scenes, boot)
     out.mkdir(parents=True, exist_ok=True)
     (out / "summary.json").write_text(json.dumps(res, default=float, indent=1))
     (out / "summary.md").write_text(render_md(res))
@@ -344,12 +508,59 @@ def render_md(res: dict) -> str:
                         ("frac_ext", "## frac interaction, extended grid 0..4 (labelled extension: T0's optimum at B sits on the k = 2 bound of the declared grid)")):
         L += ["", title, ""]
         L += _frac_md(res[key_])
+    L += _extra_md(res)
     L += ["## Decision rule (docs/LOW_RING.md section 0.9; uses the pre-declared grid)", "", "| arm | label | two-of-three rule | rung verdicts (B, P, NP; - better, + worse, 0 n.s.) | Delta B [CI] | mechanism CI < 0 | bias move (pts) |", "|---|---|---|---|---|---|---|"]
     for a, d in res["decision"].items():
         verd = ", ".join(k + ":" + v for k, v in d["rung_verdicts"].items())
         L.append(f"| {a} | **{d['label']}** | {d['rule_two_of_three']} | {verd} | {fmt(d['delta_B'])} | {d['mech_ci_below_0']} | "
                  + ("n/a" if d["bias_move_pts"] is None else "%.1f" % d["bias_move_pts"]) + " |")
     return "\n".join(L) + "\n"
+
+
+def _extra_md(res: dict) -> list[str]:
+    L: list[str] = []
+    if res.get("contrasts"):
+        L += ["", "## Extra contrasts (a vs b, paired, points; negative = a better)", "", "| contrast | rung | n | APE a | APE b | Delta APE [CI] | Delta signed [CI] | Delta (hidden+far)@NP [CI] |", "|---|---|---|---|---|---|---|---|"]
+        for name, blk in res["contrasts"].items():
+            for g in res["rungs"]:
+                x, sg = blk[g]["ape"], blk[g]["signed"]
+                if not x.get("n"):
+                    continue
+                mm = blk[g].get("mech")
+                L.append(f"| {name} | {g} | {x['n']} | {fmt(x['arm'])} | {fmt(x['base'])} | **{fmt(x['delta'])}** | {fmt(sg['delta'])} | {fmt(mm['delta']) if mm else ''} |")
+    if res.get("pose_error"):
+        L += ["", "## Exported-pose error per arm (simulated drift random walk, per FRAME: longer scans drift further; GT-pose gate files)", "",
+              "| arm | scans | frames | trans mm (median of scan medians / of scan maxima / max) | rot deg (median of medians / of maxima / max) | gate ok |", "|---|---|---|---|---|---|"]
+        for a, v in res["pose_error"].items():
+            L.append(f"| {a} | {v['n_scans']} | {v['n_frames']} | {v['trans_mm_median_of_median']:.1f} / {v['trans_mm_median_of_max']:.1f} / {v['trans_mm_max']:.1f} | {v['rot_deg_median_of_median']:.2f} / {v['rot_deg_median_of_max']:.2f} / {v['rot_deg_max']:.2f} | {v['gate_ok']} |")
+    if res.get("runtime"):
+        L += ["", "## Runtime of the volume stage (median seconds per scan, this machine class)", "", "| arm | " + " | ".join(res["rungs"]) + " |", "|---|" + "---|" * len(res["rungs"])]
+        for a, v in res["runtime"].items():
+            L.append(f"| {a} | " + " | ".join("n/a" if not v[g]["n"] else f"{v[g]['median_s']:.0f} (n={v[g]['n']})" for g in res["rungs"]) + " |")
+    if res.get("oracle"):
+        o = res["oracle"]
+        L += ["", f"## Oracle ceiling: unseeable residual = (O_env - V_true) / V_true, per item ({o['n_items']} items; scene-clustered CI)", "",
+              "| stratum | n | median el>=0 | median el>=15 | pooled el>=0 | pooled el>=15 | seeable surface share el>=15 / el>=0 |", "|---|---|---|---|---|---|---|"]
+        for name, v in o["strata"].items():
+            L.append(f"| {name} | {v['n']} | {fmt(v['median_el0'])} | {fmt(v['median_el15'])} | {fmt(v['pooled_el0'])} | {fmt(v['pooled_el15'])} | {v['seeable15_frac_mean']:.2f} / {v['seeable0_frac_mean']:.2f} |")
+        L += ["", "Gap of every arm to the ceiling at rung NP (median % of V_true; hidden + far of the arm, the item's residual at el >= 15 / >= 0, and their per-item difference)", "",
+              "| arm | n | hidden + far | ceiling el>=15 | ceiling el>=0 | excess over el>=15 |", "|---|---|---|---|---|---|"]
+        for a, v in o["gap_to_ceiling_np"].items():
+            L.append(f"| {a} | {v['n']} | {fmt(v['hidden_far_median'])} | {fmt(v['ceiling_el15_median'])} | {fmt(v['ceiling_el0_median'])} | {fmt(v['excess_over_el15_median'])} |")
+    if res.get("coverage"):
+        L += ["", "## Coverage (observed share of the seeable surface samples; clean depth, GT poses, 3 mm)", "",
+              "| arm | items | scans | item median cov (el>=15) | item median cov (el>=0) | scan pooled cov15 / cov0 (median) | Spearman cov15 vs hidden+far NP | vs APE NP | vs APE B |", "|---|---|---|---|---|---|---|---|---|"]
+        for a, v in res["coverage"].items():
+            if a.startswith("_"):
+                continue
+            L.append(f"| {a} | {v['n_items']} | {v['n_scans']} | {fmt(v['cov15_median'], 3)} | {fmt(v['cov0_median'], 3)} | {v['scan_pooled_cov15_median']:.3f} / {v['scan_pooled_cov0_median']:.3f} | "
+                     f"{v.get('spearman_cov15_vs_hidden_far_NP', float('nan')):.2f} | {v.get('spearman_cov15_vs_ape_NP', float('nan')):.2f} | {v.get('spearman_cov15_vs_ape_B', float('nan')):.2f} |")
+        if res["coverage"].get("_binned"):
+            L += ["", "Pooled over arms: item coverage (el>=15) bin -> unseen volume and error", "", "| cov15 bin | n | median hidden+far NP % | median APE NP % | median APE B % |", "|---|---|---|---|---|"]
+            for b in res["coverage"]["_binned"]:
+                if b["n"]:
+                    L.append(f"| [{b['cov15_bin'][0]:.2f}, {min(b['cov15_bin'][1], 1.0):.2f}) | {b['n']} | {b['median_hidden_far_NP']:.1f} | {b['median_ape_NP']:.1f} | {b['median_ape_B']:.1f} |")
+    return L
 
 
 def _frac_md(FR: dict) -> list[str]:
@@ -374,8 +585,11 @@ def main(argv=None) -> None:
     ap.add_argument("--rungs", default=",".join(RUNGS))
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--boot", type=int, default=2000)
+    ap.add_argument("--oracle-dir", type=Path, default=None)
+    ap.add_argument("--cov-dir", type=Path, default=None)
+    ap.add_argument("--gtcheck-dir", type=Path, default=None)
     a = ap.parse_args(argv)
-    res = study(a.runs, tuple(a.arms.split(",")), tuple(a.rungs.split(",")), a.out, a.boot)
+    res = study(a.runs, tuple(a.arms.split(",")), tuple(a.rungs.split(",")), a.out, a.boot, oracle_dir=a.oracle_dir, cov_dir=a.cov_dir, gtcheck_dir=a.gtcheck_dir)
     print((a.out / "summary.md").read_text()[:6000])
 
 

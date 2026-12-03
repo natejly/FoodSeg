@@ -94,3 +94,42 @@ def test_frac_study_recovers_scale_out_of_fold(tmp_path):
     assert t["c_fitted"]["ape"][0] < t["a_stock"]["ape"][0]
     assert "fit A -> check B" in F["T2"] and "fit B -> check A" in F["T2"]
     assert "delta_c_vs_T0a" in t
+
+
+def test_extended_tables(tmp_path):
+    """contrasts, pose-error, runtime, oracle and coverage tables of the complete-coverage study on synthetic rows."""
+    rng = np.random.default_rng(0)
+    for arm, eff in (("T0", 0.0), ("T2", 0.4), ("T6", 0.8)):
+        _write(tmp_path / "runs", arm, _rows(rng, arm, effect=eff))
+    for arm in ("T0", "T2", "T6"):                                   # add run.seconds to the scene JSONs
+        for f in (tmp_path / "runs" / arm).glob("*/*/*.json"):
+            z = json.loads(f.read_text())
+            z["run"] = {"seconds": 50.0 + {"T0": 0, "T2": 10, "T6": 40}[arm]}
+            f.write_text(json.dumps(z))
+    od = tmp_path / "oracle"
+    od.mkdir()
+    for s in SCENES:
+        kind = "plate" if L.scene_num(s) % 2 == 0 else "bowl"
+        (od / f"{s}.json").write_text(json.dumps({"scene": s, "kind": kind, "items": [{"id": i, "name": "x", "gt_ml": 50.0, "env_el0_ml": 52.0, "env_el15_ml": 53.0, "residual_el0_pct": 4.0, "residual_el15_pct": 6.0,
+                                                                                         "seeable0_frac": 0.9, "seeable15_frac": 0.85, "cls": ("isolated", "touching", "stacked")[i - 1]} for i in (1, 2, 3)]}))
+    cd = tmp_path / "cov"
+    for arm, c in (("T0", 0.6), ("T2", 0.8), ("T6", 0.97)):
+        (cd / arm).mkdir(parents=True)
+        for s in SCENES:
+            (cd / arm / f"{s}.json").write_text(json.dumps({"scan": s, "n_frames": 24, "pooled": {"see15": c, "see0": c - 0.02, "all": c - 0.1},
+                                                              "items": {str(i): {"cov15": c + 0.01 * i, "cov0": c, "observed_all": c} for i in (1, 2, 3)}}))
+    gd = tmp_path / "gtcheck"
+    gd.mkdir()
+    for arm, n in (("T0", 24), ("T2", 32), ("T6", 64)):
+        (gd / f"{arm}.json").write_text(json.dumps([{"scan": s, "n_frames": n, "drift_t_mm_med": 10.0 * n / 24, "drift_t_mm_max": 30.0 * n / 24, "drift_rot_deg_med": 2.0, "drift_rot_deg_max": 5.0, "ok": True} for s in SCENES]))
+    res = L.study(tmp_path / "runs", ("T0", "T2", "T6"), L.RUNGS, tmp_path / "out", boot=100, oracle_dir=od, cov_dir=cd, gtcheck_dir=gd)
+    assert "T6_vs_T2" in res["contrasts"] and res["contrasts"]["T6_vs_T2"]["NP"]["mech"]["delta"][2] < 0
+    assert res["pose_error"]["T6"]["n_frames"] == [64] and res["pose_error"]["T6"]["trans_mm_median_of_median"] > res["pose_error"]["T0"]["trans_mm_median_of_median"]
+    assert res["runtime"]["T6"]["B"]["median_s"] == 90.0
+    o = res["oracle"]
+    assert o["strata"]["all"]["median_el15"][0] == 6.0 and o["strata"]["isolated"]["n"] == len(SCENES) and o["strata"]["plate"]["n"] + o["strata"]["bowl"]["n"] == o["strata"]["all"]["n"]
+    assert o["gap_to_ceiling_np"]["T6"]["hidden_far_median"][0] < o["gap_to_ceiling_np"]["T0"]["hidden_far_median"][0]
+    c = res["coverage"]
+    assert c["T6"]["cov15_median"][0] > c["T2"]["cov15_median"][0] > c["T0"]["cov15_median"][0] and c["_binned"]
+    md = (tmp_path / "out" / "summary.md").read_text()
+    assert "Extra contrasts" in md and "Oracle ceiling" in md and "Coverage (observed" in md and "Exported-pose error" in md and "Runtime of the volume" in md

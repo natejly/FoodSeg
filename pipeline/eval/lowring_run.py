@@ -34,7 +34,21 @@ def check_scan(sd: Path) -> dict:
     G = spec_gt_poses(sd)
     if G is None:
         raise FileNotFoundError(f"{sd}: generator spec not found (<root>/specs/<scene>/spec.json next to scans/)")
-    H = np.array(getattr(D, "gt_poses_harness", D.gt_poses)(sd, rows), float)       # the harness reconstruction (the original, also after install_spec_gt)
+    hfn = getattr(D, "gt_poses_harness", D.gt_poses)                                   # the harness reconstruction (the original, also after install_spec_gt)
+    gtj = json.loads((sd / "gt.json").read_text())
+    vs = gtj.get("views_subset")
+    if vs and vs.get("from") and gtj.get("gt_frame_map"):
+        # a frame subset of a parent scan (T6s): the harness reconstruction is only exact for the PARENT's full frame list (the known gt_poses bug); check the subset against the parent's
+        # reconstruction at the kept frames, and the subset's own exported poses against the parent's rows
+        par = Path(vs["from"])
+        prow = D.load_rows(par)
+        Hp = np.array(hfn(par, prow), float)
+        H = Hp[np.array(vs["indices"])]
+        Ep = np.array([r["transform"] for r in prow], float)[np.array(vs["indices"])]
+        if np.abs(Ep - np.array([r["transform"] for r in rows], float)).max() > 1e-12:
+            raise RuntimeError(f"{sd}: exported poses of the subset differ from the parent's")
+    else:
+        H = np.array(hfn(sd, rows), float)
     E = np.array([r["transform"] for r in rows], float)
     if len(G) != len(rows) or len(H) != len(rows):
         raise RuntimeError(f"{sd}: {len(rows)} frames but spec GT has {len(G)}")
