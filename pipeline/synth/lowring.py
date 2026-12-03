@@ -13,6 +13,9 @@ Arms (exact parameters; pre-declared in docs/LOW_RING.md):
   T3  add at EL 30 deg (32 frames; sensitivity)
   T4  recipe-v2 steep orbit (simv2 flag "traj" only, everything else v1; 24 frames)
   T5  T4 + 8 low-ring frames at EL 20 deg (32 frames)
+  T6  complete coverage (project-owner direction, docs/LOW_RING.md amendment 2026-12-03 evening): the whole upper hemisphere, rings at EL 15, 30, 50, 70 deg + a near-overhead pass, full 360 deg azimuth,
+      64 frames (14 + 14 + 14 + 12 + 10); the stock frames are NOT included.  T6x: the same rings with 96 frames (21 + 21 + 20 + 18 + 16).  T6s: not a camera arm, the 48-frame subset of a
+      T6 scan with the fixed rule `index % 4 != 3` (eval.lowring_subset).
 
 How it reaches the generator.  `configure(arm)` (synth.batch --lowring ARM, or env SYNTH_LOWRING) sets the process state.  `spec.orbit_poses` is called as before with the SAME
 draws from the scene's main random stream (it only reports its orbit parameters through an optional `info` dict); `spec_hard._sample_scene_hard` then calls `apply(spec, info, out)`
@@ -49,6 +52,11 @@ CLUTTER_SIGHT_MARGIN_M = 0.02       # sight line keeps this far from a clutter c
 AZ_STEP_DEG, AZ_MAX_DEG = 4.0, 40.0
 FALLBACK_CYL = (0.12, 0.30)         # radius, height of a clutter piece whose mesh cannot be read
 
+HEMI_EL = (15.0, 30.0, 50.0, 70.0)                     # ring elevations (deg); the last ring is the near-overhead pass (stock: U(76, 88) deg, distance x 0.95)
+HEMI_RINGS_64 = (14, 14, 14, 12, 10)                   # frames per ring (15, 30, 50, 70, overhead)
+HEMI_RINGS_96 = (21, 21, 20, 18, 16)
+HEMI_TAG = 20261205                                    # side-stream key of the hemisphere arms (distinct from the low ring's)
+
 ARMS: dict[str, dict] = {
     "T0": {"mode": None, "el": None, "recipe": None},
     "T1": {"mode": "swap", "el": EL_LOW, "recipe": None},
@@ -56,7 +64,10 @@ ARMS: dict[str, dict] = {
     "T3": {"mode": "add", "el": EL_LOW_30, "recipe": None},
     "T4": {"mode": None, "el": None, "recipe": "v2:traj"},
     "T5": {"mode": "add", "el": EL_LOW, "recipe": "v2:traj"},
+    "T6": {"mode": "hemi", "el": None, "recipe": None, "rings": HEMI_RINGS_64},
+    "T6x": {"mode": "hemi", "el": None, "recipe": None, "rings": HEMI_RINGS_96},
 }
+T6S_RULE = "index % 4 != 3"        # T6s = these frames of a T6 scan (48 of 64)
 
 _CFG: dict | None = None
 
@@ -68,9 +79,14 @@ def parse(arm) -> dict | None:
     s = str(arm).strip()
     if s.lower() in ("", "none", "0"):
         return None
-    if s.upper() in ARMS:
-        a = ARMS[s.upper()]
-        return None if a["mode"] is None else {"arm": s.upper(), "mode": a["mode"], "el": float(a["el"]), "n": N_LOW}
+    key = s if s in ARMS else s.upper()
+    if key in ARMS:
+        a = ARMS[key]
+        if a["mode"] is None:
+            return None
+        if a["mode"] == "hemi":
+            return {"arm": key, "mode": "hemi", "el": None, "n": int(sum(a["rings"])), "rings": list(a["rings"])}
+        return {"arm": key, "mode": a["mode"], "el": float(a["el"]), "n": N_LOW}
     mode, _, el = s.partition(":")
     if mode in ("swap", "add") and el:
         return {"arm": s, "mode": mode, "el": float(el), "n": N_LOW}
@@ -79,7 +95,8 @@ def parse(arm) -> dict | None:
 
 def arm_recipe(arm) -> str | None:
     """simv2 recipe string of an arm (T4 / T5: 'v2:traj'), else None."""
-    s = str(arm).strip().upper() if arm is not None else ""
+    s = str(arm).strip() if arm is not None else ""
+    s = s if s in ARMS else s.upper()
     return ARMS[s]["recipe"] if s in ARMS else None
 
 
@@ -212,6 +229,69 @@ def sample_low_frames(cfg: dict, info: dict, scene_id: str, cont: dict, cyls: li
     return frames
 
 
+def sample_hemisphere_frames(cfg: dict, info: dict, scene_id: str, cont: dict, cyls: list[dict]) -> list[dict]:
+    """Complete-coverage camera path (T6 / T6x): rings at HEMI_EL deg + the near-overhead pass, each over the full 360 deg, ring by ring from low to high (each ring starts where the previous one ended, the
+    sweep direction alternates, the first ring starts at the scan's own start azimuth).  Per frame: elevation ring + clip(N(0, 2 deg), +-4) (overhead: U(76, 88)), azimuth + N(0, 2 deg), distance
+    dist0 (1 + N(0, 0.05)) (overhead x 0.95) with the stock floor and the rim clearance of the low ring, aimed at the dish centre with the stock hand-held jitter; clutter handled as for the low ring.
+    Side-stream draws only (key HEMI_TAG); the draw order is fixed per frame."""
+    from .spec import FX
+    side = np.random.default_rng([zlib.crc32(scene_id.encode()), HEMI_TAG])
+    rings = list(cfg["rings"])
+    centre = np.asarray(info["centre"], float)
+    a0, sweep, dist0, shift0, r_out = info["a0"], info["sweep"], info["dist0"], np.asarray(info["shift0"], float), float(info["dish_r"])
+    dmin = (simv2.DIST_MIN_V2 - 0.02) if info.get("v2t") else 0.235
+    H, zc = float(cont["H"]), float(centre[2])
+    fx = simv2.fx_value(FX)
+    sgn = 1.0 if sweep >= 0 else -1.0
+    frames, a_start, k_global = [], float(a0), 0
+    for ri, n_r in enumerate(rings):
+        top = ri == len(HEMI_EL)
+        direction = sgn * (1.0 if ri % 2 == 0 else -1.0)
+        last_az = a_start
+        for k in range(n_r):
+            az_z = np.deg2rad(side.normal(0, AZ_JITTER_SD))
+            el_z = float(np.clip(side.normal(0, EL_JITTER_SD), -EL_JITTER_MAX, EL_JITTER_MAX))
+            el_top = float(side.uniform(76, 88))
+            d_z = side.normal(0, 0.05)
+            tg_z = side.normal(0, 0.012, 3)
+            roll_z = side.normal(0, 4)
+            sh_z = side.uniform(-0.04, 0.04, 2)
+            el = np.deg2rad(el_top if top else HEMI_EL[ri] + el_z)
+            d = max(dist0 * (1 + d_z) * (0.95 if top else 1.0), dmin)
+            raised = False
+            while _rim_slant(d, el, r_out, H, zc) < RIM_CLEAR_M and d < DIST_MAX_M:
+                d, raised = d + 0.005, True
+            sh = shift0 + sh_z * [1.0, 0.8]
+            u = k / n_r
+            rec = {"j": k_global, "ring": ri, "ring_el_deg": None if top else HEMI_EL[ri], "el_deg": float(np.degrees(el)), "dist_m": float(d), "raised_for_rim": raised, "az_shift_deg": 0.0, "blocked_by": None}
+            found = None
+            steps = [0.0] + [s_ * k_ for k_ in range(1, int(AZ_MAX_DEG / AZ_STEP_DEG) + 1) for s_ in (1, -1)]
+            for kk, stp in enumerate(steps):
+                az = a_start + direction * 2 * np.pi * u + az_z + np.deg2rad(stp * AZ_STEP_DEG)
+                T, eye, tgt = _pose(centre, az, el, d, tg_z, roll_z, sh, fx)
+                by = blocked(eye, centre, cyls)
+                if kk == 0:
+                    rec["blocked_by"] = by
+                if by is None and eye[2] >= CAM_Z_MIN_M:
+                    found = (T, eye, az, stp * AZ_STEP_DEG)
+                    break
+            if found is None:
+                rec.update(pose=None, az_deg=None, dropped=True)
+            else:
+                T, eye, az, shift = found
+                last_az = float(az)
+                rec.update(pose=T, az_deg=float(np.degrees(az) % 360.0), az_shift_deg=float(shift), dropped=False, eye=[float(v) for v in eye])
+            frames.append(rec)
+            k_global += 1
+        a_start = last_az + direction * 2 * np.pi / max(n_r, 1)       # the next ring starts one step further (continuous path)
+    return frames
+
+
+def t6s_indices(n: int) -> list[int]:
+    """T6s = the frames of a T6 scan with index % 4 != 3 (48 of 64): fixed rule, chosen before any T6 data existed."""
+    return [i for i in range(n) if i % 4 != 3]
+
+
 def apply(spec: dict, info: dict | None, out_dir: Path | None = None) -> dict:
     """Rewrite spec['camera'] (c2w, timestamps) for the active arm and record spec['lowring'].  `info` is what spec.orbit_poses reported.  Returns the spec."""
     cfg = _CFG
@@ -224,10 +304,19 @@ def apply(spec: dict, info: dict | None, out_dir: Path | None = None) -> dict:
     times = [float(t) for t in cam["timestamps"]]
     n_stock = len(stock)
     cyls = clutter_cylinders(spec, out_dir)
-    low = sample_low_frames(cfg, info, spec["scene_id"], spec["container"], cyls)
+    if cfg["mode"] == "hemi":
+        low = sample_hemisphere_frames(cfg, info, spec["scene_id"], spec["container"], cyls)
+    else:
+        low = sample_low_frames(cfg, info, spec["scene_id"], spec["container"], cyls)
     keep = [f for f in low if not f["dropped"]]
     rep: list[int] = []
-    if cfg["mode"] == "add":
+    if cfg["mode"] == "hemi":
+        poses = [f["pose"] for f in keep]
+        dt = times[1] - times[0] if n_stock > 1 else 1.0
+        times = [dt * i for i in range(len(poses))]
+        for k, f in enumerate(keep):
+            f["slot"] = k
+    elif cfg["mode"] == "add":
         poses = stock + [f["pose"] for f in keep]
         dt = times[1] - times[0] if n_stock > 1 else 1.0
         times = times + [times[-1] + dt * (k + 1) for k in range(len(keep))]
@@ -247,6 +336,7 @@ def apply(spec: dict, info: dict | None, out_dir: Path | None = None) -> dict:
     cam["c2w"] = [np.asarray(p).tolist() for p in poses]
     cam["timestamps"] = times
     spec["lowring"] = {"arm": cfg["arm"], "mode": cfg["mode"], "el_deg": cfg["el"], "n_low": int(cfg["n"]), "n_stock": n_stock, "n_frames": len(poses), "replaced_slots": rep,
+                       **({"rings": cfg["rings"], "ring_el_deg": list(HEMI_EL) + ["overhead"]} if cfg["mode"] == "hemi" else {}),
                        "n_dropped": int(sum(f["dropped"] for f in low)), "n_blocked_first_choice": int(sum(f["blocked_by"] is not None for f in low)),
                        "n_raised_for_rim": int(sum(f["raised_for_rim"] for f in low)), "rim_clear_m": RIM_CLEAR_M,
                        "clutter": [{"name": c["name"], "r": c["r"], "h": c["h"], "src": c["src"]} for c in cyls],

@@ -327,3 +327,49 @@ def test_run_from_settled_flow(tmp_path, monkeypatch):
     pl = seen["prov"]["lowring"]
     assert pl["arm"] == "T1" and pl["stock_attempt"] == 1 and pl["stock_frames_equal"] and pl["n_frames"] == 24 and seen["prov"]["physics"] == "reused_settled"
     assert seen["prov"]["mesh_only"]["attempt"] == 1
+
+
+@pytest.mark.parametrize("seed,i", [(9, 0), (9, 1), (5, 3)])
+def test_hemisphere_arms_t6_t6x(seed, i, tmp_path):
+    """T6 / T6x (complete coverage): 64 / 96 frames on rings at 15, 30, 50, 70 deg + an overhead pass over the full 360 deg, the stock frames not included, scene content bit-identical."""
+    base, _, _ = _spec(seed, i, tmp_path)
+    c = base["container"]
+    r_out = c["R"] + c["rim_w"]
+    zc = c["H"] * 0.5
+    for arm, n_exp, rings in (("T6", 64, lowring.HEMI_RINGS_64), ("T6x", 96, lowring.HEMI_RINGS_96)):
+        sp, _, _ = _spec(seed, i, tmp_path, arm)
+        assert _content(sp) == _content(base), arm                                        # same scene, only the camera path changed
+        lr = sp["lowring"]
+        assert lr["mode"] == "hemi" and lr["arm"] == arm and lr["rings"] == list(rings)
+        P = np.array(sp["camera"]["c2w"])
+        assert len(P) == n_exp - lr["n_dropped"] and lr["n_dropped"] <= 2, (arm, len(P))
+        ts = np.array(sp["camera"]["timestamps"])
+        assert len(ts) == len(P) and np.allclose(np.diff(ts), np.diff(ts)[0]) and abs(np.diff(ts)[0] - (base["camera"]["timestamps"][1] - base["camera"]["timestamps"][0])) < 1e-12
+        el = lowring.elevations_deg(P, [0, 0, zc])
+        fr = lr["frames"]
+        ring = np.array([f["ring"] for f in fr if not f["dropped"]])
+        for r_, target in enumerate(lowring.HEMI_EL):
+            e = el[ring == r_]
+            assert len(e) >= rings[r_] - 2 and np.all(np.abs(e - target) < 9.0), (arm, r_, e)      # ring elevation +- jitter (+ framing shift)
+        assert np.all(el[ring == 4] > 70.0)                                               # the overhead pass
+        for r_ in range(5):                                                                # full 360 deg azimuth: no gap larger than ~3 steps
+            az = np.sort(np.array([f["az_deg"] for f in fr if not f["dropped"] and f["ring"] == r_]))
+            gaps = np.diff(np.r_[az, az[0] + 360.0])
+            assert gaps.max() < 3.2 * 360.0 / rings[r_] + 10.0, (arm, r_, gaps.max())
+        for T in P:
+            eye = T[:3, 3]
+            assert eye[2] >= lowring.CAM_Z_MIN_M
+            ctr = np.array([0, 0, zc])
+            dd = np.linalg.norm(eye - ctr)
+            assert 0.23 <= dd <= 0.52 and lowring._rim_slant(dd, np.arcsin((eye[2] - zc) / dd), r_out, c["H"], zc) >= lowring.RIM_CLEAR_M - 0.02
+            v = ctr - eye
+            assert (v / np.linalg.norm(v)) @ (-T[:3, 2]) > np.cos(np.deg2rad(14))
+    sp2, _, _ = _spec(seed, i, tmp_path, "T6")
+    assert np.array_equal(np.array(sp2["camera"]["c2w"]), np.array(_spec(seed, i, tmp_path, "T6")[0]["camera"]["c2w"]))   # deterministic
+
+
+def test_t6s_rule_and_arm_table():
+    idx = lowring.t6s_indices(64)
+    assert len(idx) == 48 and all(i % 4 != 3 for i in idx) and idx[:5] == [0, 1, 2, 4, 5]
+    assert lowring.parse("T6")["n"] == 64 and lowring.parse("T6x")["n"] == 96 and lowring.parse("T6")["mode"] == "hemi"
+    assert lowring.arm_recipe("T6") is None and lowring.arm_recipe("T6x") is None
