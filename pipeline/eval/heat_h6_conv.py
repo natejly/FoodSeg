@@ -1,4 +1,4 @@
-"""Per scored GT item convexity (V_true / convex-hull volume of the item's GT surface samples + underside samples) for the surfbias strata of the H6 report.  GT: scoring only.
+"""Per scored GT item convexity (V_true / convex-hull volume of the item's GT surface samples, whole surface incl. the underside, as surfbias_run) for the surfbias strata of the H6 report.  GT: scoring only.
 
     python -m eval.heat_h6_conv --list LIST [--list LIST2 ..] --out conv.json         ({scene: {gid: {"conv": c, "vol": V}}})
 """
@@ -16,16 +16,10 @@ def scene_conv(sd: Path) -> dict:
     g = json.loads((sd / "gt.json").read_text())
     z = np.load(sd / "gt/points.npz")
     X, L = z["xyz"].astype(float), z["label"].astype(int)
-    try:
-        u = np.load(sd / "gt/underside.npz")
-    except Exception:                                                                       # noqa: BLE001
-        u = None
     out = {}
     for it in g["items"]:
         i, v = int(it["id"]), float(it["volume_ml"])
         P = X[L == i]
-        if u is not None and f"hidden_{i}" in u.files:
-            P = np.concatenate([P, np.asarray(u[f"hidden_{i}"], float).reshape(-1, 3)])
         try:
             hull = float(ConvexHull(P).volume * 1e6)
         except Exception:                                                                   # noqa: BLE001
