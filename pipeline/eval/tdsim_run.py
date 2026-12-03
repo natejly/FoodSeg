@@ -62,6 +62,56 @@ def pose_eval(cl: Path, sd: Path) -> tuple[dict, np.ndarray, np.ndarray]:
             "path_len_m": float(np.linalg.norm(np.diff(cg, axis=0), axis=1).sum())}, R, t
 
 
+class _PoseCapture:
+    """Read-only hooks on foodscan.pose_correct / pose_refine (no foodscan edit): remember the poses the pipeline finally uses ({frame index: T_cw OpenCV})."""
+    def __init__(self):
+        self.P = None
+        self._orig = []
+
+    def __enter__(self):
+        import foodscan.pose_correct as pc
+        import foodscan.pose_refine as pr
+        for mod, name in ((pc, "pose_correct"), (pr, "pose_refine")):
+            f = getattr(mod, name)
+
+            def w(*a, _f=f, **k):
+                out = _f(*a, **k)
+                if isinstance(out, tuple) and isinstance(out[0], dict) and out[0]:
+                    self.P = out[0]
+                return out
+            setattr(mod, name, w)
+            self._orig.append((mod, name, f))
+        return self
+
+    def __exit__(self, *e):
+        for mod, name, f in self._orig:
+            setattr(mod, name, f)
+
+
+def _centre_err(ce: np.ndarray, cg: np.ndarray, Rg=None, Rest=None) -> dict:
+    R, t = umeyama(ce, cg)
+    err = np.linalg.norm(ce @ R.T + t - cg, axis=1)
+    out = {"trans_rmse_mm": float(1e3 * np.sqrt((err ** 2).mean())), "trans_max_mm": float(1e3 * err.max())}
+    if Rg is not None:
+        Rr = np.einsum("ij,njk->nik", R, Rest)
+        cosang = np.clip((np.einsum("nij,nij->n", Rr, Rg) - 1) / 2, -1, 1)
+        out["rot_mean_deg"] = float(np.degrees(np.arccos(cosang)).mean())
+    return out
+
+
+def arkit_pose_eval(cap: _PoseCapture, cl: Path, sd: Path) -> dict:
+    """Exported (drifting ARKit) and final (after the pipeline's own correction / refinement) camera poses vs GT, after a rigid alignment of each."""
+    G, _ = gt_cameras(sd)
+    rows = [json.loads(l) for l in (cl / "frames.jsonl").read_text().splitlines() if l.strip()]
+    T = np.stack([np.array(r["transform"]) for r in rows])
+    out = {"exported": _centre_err(T[:, :3, 3], G[:, :3, 3], G[:, :3, :3], T[:, :3, :3])}
+    if cap.P:
+        A = np.diag([1.0, -1.0, -1.0, 1.0])
+        Tf = np.stack([cap.P[k] @ A for k in sorted(cap.P)])         # OpenCV T_cw -> ARKit axes
+        out["refined"] = _centre_err(Tf[:, :3, 3], G[:, :3, 3], G[:, :3, :3], Tf[:, :3, :3])
+    return out
+
+
 def run_one(sd: Path, dump: Path | None, root: Path, variant: str, sset: str, cond: str, poses: str, kw: dict) -> dict:
     from foodscan.run_meal import run
     from synth_learn.rm_features import contact_extras, pipeline_fingerprint
@@ -70,6 +120,8 @@ def run_one(sd: Path, dump: Path | None, root: Path, variant: str, sset: str, co
     shutil.rmtree(cl, ignore_errors=True)
     setup(sd, cl)
     t = time.time()
+    cap = _PoseCapture()
+    cap.__enter__()
     try:
         inst = json.loads((sd / "gt/masks/instances.json").read_text())
         names = sorted({v["name"] for k, v in inst.items() if int(k) < 252})
@@ -81,6 +133,14 @@ def run_one(sd: Path, dump: Path | None, root: Path, variant: str, sset: str, co
         else:
             res = run(cl, masks_dir=cl / "masks", nutrition=False, poses=poses, volume="auto", **kw)
         res["pipeline_version"] = pipeline_fingerprint()
+        import resource
+        res["max_rss_mb"] = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024.0        # process peak (use one scene per process for a per-scene number)
+        res["n_frames"] = sum(1 for _ in open(cl / "frames.jsonl"))
+        if poses == "arkit":
+            try:
+                res["pose_eval_arkit"] = arkit_pose_eval(cap, cl, sd)
+            except Exception as e:      # noqa: BLE001
+                res["pose_eval_arkit"] = {"error": repr(e)}
         res.update(cond=cond, variant=variant, kw=kw, set=sset, scene_dir=str(sd), seconds=round(time.time() - t, 1), scene=sd.name, poses=poses)
         lp = cl / "lift.npz"
         if lp.exists():
@@ -100,6 +160,8 @@ def run_one(sd: Path, dump: Path | None, root: Path, variant: str, sset: str, co
             res["extras"], res["gt_match"] = {}, None
     except Exception as e:                                                                       # noqa: BLE001
         res = {"scene": sd.name, "set": sset, "cond": cond, "variant": variant, "error": repr(e), "tb": traceback.format_exc()[-1500:]}
+    finally:
+        cap.__exit__()
     for sub in ("rgb", "depth", "conf", "smooth_depth", "gt"):
         try:
             (cl / sub).unlink()

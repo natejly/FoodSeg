@@ -14,6 +14,7 @@
 #            sbatch --partition=gpu_rtx6000,gpu_h100 --gpus=1 --cpus-per-task=6 --mem=48G --time=02:00:00
 #   run      CPU array  VARIANT=td COND=sam|gt [POSES=arkit|auto] NSHARD=8: eval.tdsim_run -> $RUNS/<VARIANT>_<COND>/tdsim/<scene>.json   (work stealing, any array size)
 #   (dense 96-view pose scenes: override GEN=$S/tdsim/gen96 VAR=$S/tdsim/var96 RUNS=$S/tdsim/runs96 LISTS=$P/tdsim/lists96 SCENES=$P/tdsim/scenes96.txt)
+#   vmake / vrun  number-of-views study (eval.tdsim_views): see tdsim_README.md
 #   score    CPU      ARMS=lidar_sam,td_sam,... BASE=lidar_sam OUTN=main: eval.tdsim_score -> $P/tdsim/results/$OUTN
 set -euo pipefail
 P=/nfs/roberts/project/cpsc4900/cpsc4900_njl36; S=/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36
@@ -55,5 +56,16 @@ case $STAGE in
  score)
   source activate $P/envs/thesis
   python -u -m eval.tdsim_score --runs $RUNS --set tdsim --arms ${ARMS:?} --base ${BASE:?} --unpaired "${UNPAIRED:-}" --ckpt $CKPT --out $P/tdsim/results/${OUTN:-main};;
+ vmake)       # number-of-views study: subsets of dense scenes (override GEN/VAR/SCENES to the dense set), NSHARD array
+  source activate $P/envs/thesis
+  python -u -m eval.tdsim_views --gen $GEN --scenes $SCENES --out $VAR --shard $T/$N;;
+ vrun)        # one process PER SCENE (so max_rss_mb in the result is per scene); VARIANT, COND=gt, POSES
+  source activate $P/envs/thesis
+  V=${VARIANT:?}; mkdir -p $LISTS
+  while read -r s; do printf 'tdsim\t%s/%s/%s\n' $VAR $V $s; done < $SCENES > $LISTS/$V.txt
+  for i in $(seq 1 200); do
+    out=$(python -u -m eval.tdsim_run --list $LISTS/$V.txt --out $RUNS --variant ${V}_${COND:-gt} --cond ${COND:-gt} --poses ${POSES:-arkit} --seed $T --limit 1 2>&1 | grep -E "^tdsim .* (ok|ERROR)" || true)
+    [ -z "$out" ] && break; echo "$out"
+  done;;
  *) echo bad STAGE; exit 2;;
 esac

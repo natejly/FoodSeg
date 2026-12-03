@@ -38,8 +38,10 @@ def rows_from_runs(runs: Path, arm: str, sset: str, ckpt: str | None = None, mod
             continue
         g, gr = H.scene_rows(j, sc, override=ov.get(sc) if mode == "corr" else None, pick="largest")
         kind = j["gt_match"].get("container")
+        nm = {int(x["id"]): x.get("name") for x in j["gt_match"].get("gt_items", [])}
         for r in g:
             r["container"] = kind
+            r["name"] = nm.get(int(r["gid"]))
             r["scene_n"] = int("".join(c for c in sc.split(":")[1] if c.isdigit()) or 0)
         rows += g
         dish.append({"scene": sc, "container": kind, "scene_n": g[0]["scene_n"] if g else 0, "gt": float(sum(r["vol"] for r in g)),
@@ -68,7 +70,14 @@ def arm_stats(rows: list[dict], dish: list[dict], B: int = 10000) -> dict:
     sgn = [100.0 * (r["est"] / r["vol"] - 1) for r in pred]
     d_ape = [100.0 * abs(d["est"] / d["gt"] - 1) for d in dish if d["gt"] > 0]
     d_sgn = [100.0 * (d["est"] / d["gt"] - 1) for d in dish if d["gt"] > 0]
-    out = {"n_items": len(rows), "n_scenes": len(set(sc)), "missed_pct": 100.0 * sum(r["missed"] for r in rows) / max(len(rows), 1),
+    byname: dict = {}
+    for r in rows:
+        e = byname.setdefault((r["scene"], r.get("name")), [0.0, 0.0])
+        e[0] += 0.0 if r["missed"] else r["est"]
+        e[1] += r["vol"]
+    n_ape = [100.0 * abs(e / v - 1) for (sc_, nm_), (e, v) in byname.items()]
+    n_sc = [sc_ for (sc_, nm_) in byname]
+    out = {"name_median_ape": _med_ci(n_ape, n_sc, B) if n_ape else (float("nan"),) * 3, "n_items": len(rows), "n_scenes": len(set(sc)), "missed_pct": 100.0 * sum(r["missed"] for r in rows) / max(len(rows), 1),
            "strict_median_ape": _med_ci(ape, sc, B) if rows else (float("nan"),) * 3,
            "signed_bias_median": _med_ci(sgn, [r["scene"] for r in pred], B) if pred else (float("nan"),) * 3,
            "dish_median_ape": _med_ci(d_ape, [d["scene"] for d in dish if d["gt"] > 0], B) if d_ape else (float("nan"),) * 3,
@@ -141,11 +150,11 @@ def main(argv=None) -> None:
           f"GT volume tertile cut points: {tert[0]:.1f} / {tert[1]:.1f} mL; crowded = scene number >= {a.crowded_from}. APE %, median [95 % scene-clustered bootstrap CI].", ""]
     for m in modes:
         md += [f"## {m}: " + ("uncorrected pipeline volume" if m == "raw" else "frozen learned correction (trained on LiDAR-simulated scans; off-distribution for TrueDepth)"), "",
-               "| arm | n items / scenes | strict item median APE | signed bias median % | dish median APE | dish signed median % | missed % |", "|---|---|---|---|---|---|---|"]
+               "| arm | n items / scenes | strict item median APE | per-name median APE | signed bias median % | dish median APE | dish signed median % | missed % |", "|---|---|---|---|---|---|---|---|"]
         for v in arms:
             s = arm_stats(*R[(m, v)], B=a.boot)
             res["arms"].setdefault(m, {})[v] = s
-            md.append(f"| {v} | {s['n_items']} / {s['n_scenes']} | {fmt(s['strict_median_ape'])} | {fmt(s['signed_bias_median'])} | {fmt(s['dish_median_ape'])} | {fmt(s['dish_signed_median'])} | {s['missed_pct']:.1f} |")
+            md.append(f"| {v} | {s['n_items']} / {s['n_scenes']} | {fmt(s['strict_median_ape'])} | {fmt(s['name_median_ape'])} | {fmt(s['signed_bias_median'])} | {fmt(s['dish_median_ape'])} | {fmt(s['dish_signed_median'])} | {s['missed_pct']:.1f} |")
         md += ["", f"Paired difference vs {a.base} (arm - base; negative = arm better), strict item APE, by split:", "",
                "| arm | split | n | median base -> arm | delta of medians | mean per-item delta |", "|---|---|---|---|---|---|"]
         sb = split_rows(R[(m, a.base)][0], a.crowded_from, tert)
