@@ -35,6 +35,7 @@ PORTION_SCALE = {"fried rice": (0.72, 0.88), "stew beef": (0.75, 0.92), "pasta m
                  "lasagna": (0.85, 1.0), "mashed potato": (0.9, 1.15), "mac": (0.9, 1.1), "rice": (0.9, 1.15),
                  "omelet": (0.85, 1.0), "beans": (0.8, 1.0), "yogurt": (0.9, 1.1)}
 from . import simv2
+from . import lowring
 from .spec import FILLS as V0_FILLS, intrinsics, orbit_poses, world_to_arkit
 
 # v0's fills plus Nutrition5k staples that render as amorphous heaps (synth/composition.py)
@@ -1560,7 +1561,8 @@ def _sample_scene_hard(rng: np.random.Generator, assets: list[dict], out: Path, 
 
     K, w, h = intrinsics(rng, res_scale)
     r_out = (c.R + c.rim_w) * (2 ** (0.5 - 1 / c.square) if c.square > 0 else 1.0)    # dish outline (corners of a square plate)
-    poses, times = orbit_poses(rng, n_views, centre=np.array([0, 0, c.H * 0.5]), dish_r=r_out)
+    orbit_info: dict | None = {} if lowring.active() else None      # opt-in low ring (synth.lowring): the orbit parameters; no draws
+    poses, times = orbit_poses(rng, n_views, centre=np.array([0, 0, c.H * 0.5]), dish_r=r_out, info=orbit_info)
     meal.update(spec_meal_log)
     spec.update({
         "meal": meal,
@@ -1585,5 +1587,7 @@ def _sample_scene_hard(rng: np.random.Generator, assets: list[dict], out: Path, 
         spec["rig"] = rig_look(side, surfaces, c, r_out)
         spec["mat"] = None
         push_outside_rig(spec["rig"], spec["distractors"], r_out)
+    if orbit_info is not None:             # low ring: camera path only (side-stream draws, the clutter is final here)
+        lowring.apply(spec, orbit_info, out)
     (out / "spec.json").write_text(json.dumps(spec, indent=1, default=lambda o: o.tolist()))
     return spec

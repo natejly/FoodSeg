@@ -59,11 +59,12 @@ def look_at(eye: np.ndarray, target: np.ndarray, roll: float = 0.0) -> np.ndarra
 
 
 def orbit_poses(rng: np.random.Generator, n: int, centre: np.ndarray,
-                dish_r: float | None = None) -> tuple[list[np.ndarray], list[float]]:
+                dish_r: float | None = None, info: dict | None = None) -> tuple[list[np.ndarray], list[float]]:
     """~85 % of frames on an elevation 35-65 deg ring, the rest a near-overhead pass, with hand-held jitter.
     With `dish_r` (outline radius, m) the orbit distance is set so the plate's major axis spans U(0.62, 0.90) of
     the image width (measured on Nutrition5k: 0.6-0.83), and the plate centre wanders +-0.12 W / +-0.10 H in the
-    image (a phone held by hand, not a turntable): the plate touches the image border in a quarter of the frames."""
+    image (a phone held by hand, not a turntable): the plate touches the image border in a quarter of the frames.
+    `info` (optional dict, filled in place, no random draws): the orbit parameters synth.lowring needs to add frames on the same arc."""
     v2t = dish_r is not None and simv2.active("traj")      # recipe v2 orbit (synth.simv2): same draws, real-scan-like elevation / arc
     n_top = int(round((simv2.TOP_SHARE if v2t else 0.15) * n)) if dish_r is not None else n - max(int(round(0.75 * n)), 1)
     n_ring = n - n_top
@@ -129,6 +130,9 @@ def orbit_poses(rng: np.random.Generator, n: int, centre: np.ndarray,
             T[:3, 3] += (T[:3, 0] * sh[0] + T[:3, 1] * sh[1]) * wd
         poses.append(T)
         times.append(duration * i / max(n - 1, 1))
+    if info is not None:
+        info.update(a0=float(a0), sweep=float(sweep), dist0=float(dist0), shift0=[float(v) for v in shift0], n_ring=int(n_ring), n_top=int(n_top),
+                    duration=float(duration), dish_r=None if dish_r is None else float(dish_r), centre=[float(v) for v in centre], v2t=bool(v2t))
     return poses, times
 
 

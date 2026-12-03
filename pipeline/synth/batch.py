@@ -106,11 +106,21 @@ def main() -> None:
                          "re-plated with rigid-body contact by pybullet and synth.mpm is skipped for the scene")
     ap.add_argument("--mesh-real-dish-p", type=float, default=0.0, metavar="P",
                     help="--mesh-only: share of scenes served on a scanned dish from --dish-pool (default 0 = procedural dishes only)")
+    ap.add_argument("--lowring", default=None, metavar="ARM",
+                    help="synth.lowring (docs/LOW_RING.md): opt-in camera arm T0..T5 (T1 swap / T2 add at 20 deg, T3 add at 30 deg, T4 recipe-v2 orbit, T5 T4 + low ring) or swap:EL / add:EL; "
+                         "the scene is the same, only the camera path changes (side-stream draws); env SYNTH_LOWRING is the fallback")
+    ap.add_argument("--from-settled", default=None, metavar="ROOT",
+                    help="with --lowring: re-render the ALREADY SETTLED scene of ROOT/specs/<sid>/spec.json (stock generator root, scans/<sid>/gt.json gives its attempt) with the camera path of the arm: "
+                         "the sampler is replayed (cheap, no physics) only to draw the camera, the settled items / lighting / clutter are the stock ones (checked), the physics is not re-run")
     assets_open.add_cli_args(ap)             # opt-in open-asset pools (default off), docs/OPEN_ASSETS.md
     ap.add_argument("--render-timeout", type=float, default=1800.0, help="seconds per Blender subprocess")
     args = ap.parse_args()
     from . import simv2
+    from . import lowring
+    if args.lowring is not None and args.recipe is None and lowring.arm_recipe(args.lowring):
+        args.recipe = lowring.arm_recipe(args.lowring)         # T4 / T5 carry the recipe-v2 orbit flag
     simv2.configure(args.recipe)
+    lowring.configure(args.lowring)
     if args.v5_foods:
         from . import foods_v5
         foods_v5.enable()
@@ -270,8 +280,14 @@ def run_scene(i, sid, args, assets, cache, hdris, surfaces, n5k, bproc, sdir, rd
     t0 = time.time()
     sampler = sample_scene_hard if args.preset == "hard" else sample_scene
     extra = {"surfaces": surfaces, "n5k": n5k, "bowl_frac": args.bowl_frac, "max_repeat": args.max_repeat} if args.preset == "hard" else {}
+    if getattr(args, "from_settled", None):          # lowring re-render of a settled stock scene: replay its own sampler attempt
+        from .lowring_batch import stock_attempt
+        attempt = stock_attempt(args.from_settled, sid)
     spec = sampler(np.random.default_rng([args.seed, i] + ([attempt] if attempt else [])), assets, sdir, sid, n_views=args.views,
                    res_scale=args.res_scale, hdris=hdris, **extra)
+    if getattr(args, "from_settled", None):
+        from .lowring_batch import run_from_settled
+        return run_from_settled(i, sid, args, spec, bproc, sdir, rdir, odir, out_log, t0)
     if args.preset == "hard" and not args.hull_only:   # true-shape compound colliders for dropped scans
         by_id = {a["id"]: a for a in assets}
         for it in spec["items"]:
