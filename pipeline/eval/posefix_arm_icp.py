@@ -61,6 +61,7 @@ def register(name):
 
 def chosen(arm: str) -> dict:
     """Hyper-parameters of an arm: the frozen tuning result (posefix_arm_chosen.json, written by `select --write-chosen` from the DEV grid) over the pre-registered defaults."""
+    arm = "a_icp" if arm == "a_icp_E" else arm            # a_icp_E reuses the a_icp setting (no separate tuning)
     cfg = dict(DEFAULTS.get(arm, {}))
     if CHOSEN_FILE.exists():
         cfg.update(json.loads(CHOSEN_FILE.read_text()).get(arm, {}))
@@ -457,7 +458,6 @@ def grid_icp(start):
 
 
 GRIDS["a_icp"] = grid_icp("R0")
-GRIDS["a_icp_E"] = grid_icp("E")
 
 
 def canonical():
