@@ -232,6 +232,23 @@ def volume_use1(rows_b: list[dict], fits: dict, conds: list[str], viewset: str, 
     return out
 
 
+def pair_diff(recs: list[dict], a: str, b: str, s: float, fb_a, fb_b, boot: int) -> dict | None:
+    """Paired b - a on the items where both arms have a value: change of the per-item APE (points) and of the unseen-volume error |X - U2| (% of V_true); scene-clustered CI."""
+    xa = [(r, arm_x(r, a, s, fb_a), arm_x(r, b, s, fb_b)) for r in recs]
+    xa = [(r, x, y) for r, x, y in xa if x is not None and y is not None]
+    if len(xa) < 3:
+        return None
+    sc = [r["scene"] for r, _, _ in xa]
+    gt = np.array([r["gt"] for r, _, _ in xa])
+    d_ape = np.array([ape(vprime(r, y[0], y[1]), r["gt"]) - ape(vprime(r, x[0], x[1]), r["gt"]) for r, x, y in xa])
+    out = {"n": len(xa), "d_ape": boot_stat(d_ape, sc, np.median, boot), "d_ape_mean": boot_stat(d_ape, sc, np.mean, boot)}
+    u = [(r, x, y) for r, x, y in xa if r["U2"] is not None]
+    if len(u) >= 3:
+        out["d_abs_U2_pct"] = boot_stat([100 * (abs(y[0] - r["U2"]) - abs(x[0] - r["U2"])) / r["gt"] for r, x, y in u], [r["scene"] for r, _, _ in u], np.mean, boot)
+        out["n_U2"] = len(u)
+    return out
+
+
 def main(argv=None) -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--stock", type=Path, required=True)
@@ -243,6 +260,7 @@ def main(argv=None) -> None:
     ap.add_argument("--boot", type=int, default=2000)
     ap.add_argument("--freeze", type=Path, default=None, help="read the frozen (s, fallback thresholds) from this file instead of fitting on the even half")
     ap.add_argument("--write-freeze", type=Path, default=None)
+    ap.add_argument("--only-half", default="all", choices=["all", "even", "odd"], help="restrict every table to this half (the freeze run uses `even`: the odd half is not touched before the thresholds are committed)")
     a = ap.parse_args(argv)
     scenes = set(a.scenes.split(",")) if a.scenes else None
     cav = cavity_table(a.far_csv)
@@ -251,7 +269,7 @@ def main(argv=None) -> None:
     res: dict = {"viewset": a.viewset, "conds": conds}
     allrecs = {}
     for rung in ("B", "NP"):
-        allrecs[rung] = build(load_rows(a.stock, rung, scenes), fits, cav, a.viewset, conds)
+        allrecs[rung] = [r for r in build(load_rows(a.stock, rung, scenes), fits, cav, a.viewset, conds) if a.only_half == "all" or r["half"] == a.only_half]
     # ---- freeze (even half, pooled B + NP)
     even = [r for rung in allrecs for r in allrecs[rung] if r["half"] == "even"]
     odd = [r for rung in allrecs for r in allrecs[rung] if r["half"] == "odd"]
@@ -287,7 +305,16 @@ def main(argv=None) -> None:
         recs = [r for r in allrecs[rung] if all(r.get(c) is not None for c in ("R", "Idish", "Iitem"))]
         common[rung] = {"n": len(recs), "arms": {arm: summarise(recs, arm if not arm.endswith("+fb") else arm[:-3], fz["scale_s"], None if not arm.endswith("+fb") else tuple(1e9 if (x is None or x == float("inf")) else x for x in fz["fallback"].get(arm[:-3], [1e9, 1e9])), a.boot) for arm in ["stock", "off", "scale", "R", "Rref", "Idish", "Iitem", "R+fb", "Idish+fb", "Iitem+fb"] if arm.split("+")[0] in conds or arm in ("stock", "off", "scale")}}
     res["common_RIdishIitem"] = common
-    rows_B_all = load_rows(a.stock, "B", scenes)
+    fbf = lambda c: tuple(1e9 if (x is None or x == float("inf")) else x for x in fz["fallback"].get(c, [1e9, 1e9]))        # noqa: E731
+    res["paired_inputs"] = {}
+    for rung in ("B", "NP"):
+        for half in ("all", "even", "odd"):
+            recs = [r for r in allrecs[rung] if half == "all" or r["half"] == half]
+            for aa, bb in (("R", "Idish"), ("R", "Iitem"), ("Iitem", "Idish"), ("Idish", "Isam"), ("R", "Rref")):
+                if aa in conds and bb in conds:
+                    for fbm in ("", "+fb"):
+                        res["paired_inputs"][f"{rung}/{half}/{bb}{fbm} - {aa}{fbm}"] = pair_diff(recs, aa, bb, fz["scale_s"], fbf(aa) if fbm else None, fbf(bb) if fbm else None, a.boot)
+    rows_B_all = [r for r in load_rows(a.stock, "B", scenes) if a.only_half == "all" or r["half"] == a.only_half]
     res["volume_use1"] = {"B": volume_use1(rows_B_all, fits, conds, a.viewset, a.boot)}
     # ---- strata and heavy tail for the main arms at the check half
     far_items = sorted([r for r in allrecs["B"]], key=lambda r: -r["far"])[:10]
@@ -339,6 +366,11 @@ def main(argv=None) -> None:
             L.append(f"| {arm} | {s['n']} | {fmt(s['ape'])} | {s['ape_mean'][0]:.1f} | {fmt(s['signed'])} | {fmt(s['d_ape_vs_stock'])} | {fmt(s['d_ape_mean_vs_stock'])} | "
                      + (f"{fmt(s['U2_abs_err_pct'])} (n={s['U2_n']}) | {fmt(s['U2_signed_pct'])} | {fmt(s['U2_d_abs_vs_stock'])} |" if "U2_abs_err_pct" in s else "| | |"))
         L.append("")
+    L += ["## Paired input comparison (b - a on the items where both have a value; negative = b better)", "| rung / half / comparison | n | d APE median [CI] | d APE mean [CI] | d |X - U2| % of V (mean) [CI] |", "|---|---|---|---|---|"]
+    for k, e in res["paired_inputs"].items():
+        if e:
+            L.append(f"| {k} | {e['n']} | {fmt(e['d_ape'])} | {fmt(e['d_ape_mean'])} | " + (f"{fmt(e['d_abs_U2_pct'])} (n={e['n_U2']})" if "d_abs_U2_pct" in e else "") + " |")
+    L += [""]
     vu = res["volume_use1"]["B"]
     L += [f"## Volume use 1 (old recipe: S1 table clip, consensus over the item's views) at rung B, {vu['n']} items in {vu.get('n_scenes')} scenes with every shown condition", "| volume | APE median [CI] | signed median [CI] | paired vs S0 [CI] | paired vs R [CI] |", "|---|---|---|---|---|"]
     for k, e in vu["arms"].items():
