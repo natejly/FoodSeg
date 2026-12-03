@@ -89,8 +89,16 @@ def main(argv=None) -> None:
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--methods", default="vggt")
     a = ap.parse_args(argv)
-    from eval.sam3d_synth_drift import gt_poses
+    import sys
+    import types
     import torch
+    try:
+        import pipeline.synth.lidar  # noqa: F401
+    except ImportError:                       # another `pipeline` package shadows the namespace on this env: alias pipeline/synth (on sys.path as `synth`)
+        import synth.lidar as _lidar
+        pk = types.ModuleType("pipeline"); pk.__path__ = []
+        sys.modules["pipeline"], sys.modules["pipeline.synth"], sys.modules["pipeline.synth.lidar"] = pk, types.ModuleType("pipeline.synth"), _lidar
+    from eval.sam3d_synth_drift import gt_poses
     lines = [ln.split("\t") for ln in a.list.read_text().splitlines() if ln.strip()]
     for name in a.methods.split(","):
         try:
