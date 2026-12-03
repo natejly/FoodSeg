@@ -1,0 +1,677 @@
+{
+ "scan": "20261017_213105_scan",
+ "n": 48,
+ "phase": 0,
+ "frame_indices": [
+  0,
+  4,
+  8,
+  12,
+  17,
+  21,
+  25,
+  30,
+  34,
+  38,
+  43,
+  47,
+  51,
+  56,
+  60,
+  64,
+  69,
+  73,
+  77,
+  81,
+  86,
+  90,
+  94,
+  99,
+  103,
+  107,
+  112,
+  116,
+  120,
+  125,
+  129,
+  133,
+  138,
+  142,
+  146,
+  150,
+  155,
+  159,
+  163,
+  168,
+  172,
+  176,
+  181,
+  185,
+  189,
+  194,
+  198,
+  202
+ ],
+ "arms": {
+  "E": {
+   "consist": {
+    "summary": {
+     "n_sub": 24,
+     "icp_t_mm_median": 2.578710132151107,
+     "icp_t_mm_p90": 6.342333996689586,
+     "icp_r_deg_median": 0.15470667891970413,
+     "icp_r_deg_p90": 0.8023374177391973,
+     "icp_t_vert_mm_median": 0.5109702361455633,
+     "icp_t_lat_mm_median": 2.5336812429627305,
+     "growth_slope_mm_per_orbit": -0.941900209208548,
+     "growth_spearman": -0.08,
+     "gap_first_last_t_mm": 4.14372943161073,
+     "gap_first_last_r_deg": 1.1448679534324868,
+     "resid_before_mm_median": 0.4515020967264899,
+     "resid_after_mm_median": 0.404210324828539,
+     "fitness_median": 0.9814600096057526
+    },
+    "plane": {
+     "n_planes": 24,
+     "n_frames": 24,
+     "normal_rms_deg": 0.8201848326349812,
+     "normal_p90_deg": 1.135282343751562,
+     "height_std_mm": 1.0665342303753134,
+     "height_mad_mm": 0.926855437249746
+    },
+    "steps": {
+     "n": 48,
+     "step_t_mm_median": 13.852237823436369,
+     "step_t_mm_p90": 21.34657366119582,
+     "step_r_deg_median": 4.28748627648322,
+     "step_r_deg_p90": 6.353846217898765,
+     "acc_t_mm_median": 10.61749216297379,
+     "acc_t_mm_p90": 19.712193878004836,
+     "acc_r_deg_median": 1.8533760058673612,
+     "acc_r_deg_p90": 4.086257223759563,
+     "jump_share": 1.0,
+     "jump_mm": 4.0
+    }
+   },
+   "items": [
+    {
+     "name": "sweet potato",
+     "volume_ml": 169.68899199495843,
+     "volume_pipeline_ml": 226.91328847573234,
+     "volume_envelope_ml": 238.51215432971412,
+     "mass_g": 186.6578911944543,
+     "height_mm": 50.88810491815124,
+     "footprint_cm2": 62.96,
+     "learned_applied": true
+    },
+    {
+     "name": "kiwi",
+     "volume_ml": 62.92570303350342,
+     "volume_pipeline_ml": 79.87781203365957,
+     "volume_envelope_ml": 89.47105091771152,
+     "mass_g": 62.92570303350342,
+     "height_mm": 38.825190910545146,
+     "footprint_cm2": 30.88,
+     "learned_applied": true
+    }
+   ],
+   "support": {
+    "plane": {
+     "robust": true,
+     "gravity_fallback": false,
+     "tilt_deg": 0.42316409086160034,
+     "level_w": 1.0,
+     "n_inliers": 61905
+    },
+    "dish_surface": {
+     "mode": "flat",
+     "deg": 2,
+     "scale_mm": 0.5,
+     "n_kept": 3083,
+     "n_band": 10118,
+     "h_med_mm": 5.250317363404783,
+     "coef_mm": [
+      5.56,
+      0.18,
+      0.31,
+      -0.32,
+      0.43,
+      -0.34
+     ],
+     "status": "ok"
+    }
+   },
+   "seconds": 16.8
+  },
+  "R0": {
+   "consist": {
+    "summary": {
+     "n_sub": 24,
+     "icp_t_mm_median": 0.9449096598302311,
+     "icp_t_mm_p90": 1.639407378860206,
+     "icp_r_deg_median": 0.07216005935047975,
+     "icp_r_deg_p90": 0.1743244997510379,
+     "icp_t_vert_mm_median": 0.19688653127293504,
+     "icp_t_lat_mm_median": 0.7817614256040164,
+     "growth_slope_mm_per_orbit": 0.18021434370356176,
+     "growth_spearman": 0.025217391304347827,
+     "gap_first_last_t_mm": 1.335603544881908,
+     "gap_first_last_r_deg": 0.32032276446065744,
+     "resid_before_mm_median": 0.41689797691206,
+     "resid_after_mm_median": 0.38628689550296436,
+     "fitness_median": 0.9791506998438855
+    },
+    "plane": {
+     "n_planes": 24,
+     "n_frames": 24,
+     "normal_rms_deg": 0.8437426593188765,
+     "normal_p90_deg": 1.1250478590293789,
+     "height_std_mm": 0.789387922975012,
+     "height_mad_mm": 0.6442012918375865
+    },
+    "steps": {
+     "n": 48,
+     "step_t_mm_median": 13.666704761530784,
+     "step_t_mm_p90": 22.71101507625174,
+     "step_r_deg_median": 3.9995103010950492,
+     "step_r_deg_p90": 6.6117638435057815,
+     "acc_t_mm_median": 10.727196855079866,
+     "acc_t_mm_p90": 21.083173744740222,
+     "acc_r_deg_median": 2.0382109476264203,
+     "acc_r_deg_p90": 4.464834972639933,
+     "jump_share": 1.0,
+     "jump_mm": 4.0
+    }
+   },
+   "items": [
+    {
+     "name": "sweet potato",
+     "volume_ml": 189.80347988706853,
+     "volume_pipeline_ml": 249.94777406643917,
+     "volume_envelope_ml": 258.7463718326073,
+     "mass_g": 208.7838278757754,
+     "height_mm": 51.69289690302137,
+     "footprint_cm2": 67.32000000000001,
+     "learned_applied": true
+    },
+    {
+     "name": "kiwi",
+     "volume_ml": 71.65193991760458,
+     "volume_pipeline_ml": 91.40135273247765,
+     "volume_envelope_ml": 97.23054409856864,
+     "mass_g": 71.65193991760458,
+     "height_mm": 39.3855317930171,
+     "footprint_cm2": 33.8,
+     "learned_applied": true
+    }
+   ],
+   "support": {
+    "plane": {
+     "robust": true,
+     "gravity_fallback": false,
+     "tilt_deg": 0.35490862852627564,
+     "level_w": 1.0,
+     "n_inliers": 61262
+    },
+    "dish_surface": {
+     "mode": "flat",
+     "deg": 2,
+     "scale_mm": 0.5,
+     "n_kept": 3850,
+     "n_band": 9655,
+     "h_med_mm": 5.6375410527413905,
+     "coef_mm": [
+      3.9,
+      0.06,
+      0.34,
+      -0.07,
+      0.68,
+      -0.1
+     ],
+     "status": "ok"
+    }
+   },
+   "seconds": 14.2
+  },
+  "a_icp": {
+   "arm_info": {
+    "updates_kept": 143,
+    "rejected_fitness": 0,
+    "rejected_residual": 1,
+    "updates_total": 144,
+    "move_t_mm_med": 1.1380105409128696,
+    "move_t_mm_max": 4.375390920136622,
+    "move_r_deg_med": 0.07602651489958137,
+    "move_r_deg_max": 0.5666004638188376,
+    "refused": false,
+    "start": "R0",
+    "passes": 3,
+    "frac": 0.4,
+    "seconds": 59.6
+   },
+   "consist": {
+    "summary": {
+     "n_sub": 24,
+     "icp_t_mm_median": 1.1845639959591545,
+     "icp_t_mm_p90": 1.8054860377562552,
+     "icp_r_deg_median": 0.0398838997579518,
+     "icp_r_deg_p90": 0.0865565624273026,
+     "icp_t_vert_mm_median": 0.11942694952057814,
+     "icp_t_lat_mm_median": 1.1731100845723923,
+     "growth_slope_mm_per_orbit": -0.09409357958963155,
+     "growth_spearman": -0.05217391304347826,
+     "gap_first_last_t_mm": 4.050787458479508,
+     "gap_first_last_r_deg": 0.09968440999794546,
+     "resid_before_mm_median": 0.4016391907950447,
+     "resid_after_mm_median": 0.3928446321238135,
+     "fitness_median": 0.9798743567619977
+    },
+    "plane": {
+     "n_planes": 24,
+     "n_frames": 24,
+     "normal_rms_deg": 0.8598099183465021,
+     "normal_p90_deg": 1.0465372626827176,
+     "height_std_mm": 0.5996970602549445,
+     "height_mad_mm": 0.6414342037461187
+    },
+    "steps": {
+     "n": 48,
+     "step_t_mm_median": 13.17059048776023,
+     "step_t_mm_p90": 22.874923772796706,
+     "step_r_deg_median": 3.990725608187552,
+     "step_r_deg_p90": 6.607660825351601,
+     "acc_t_mm_median": 12.06396997723114,
+     "acc_t_mm_p90": 19.745485086747873,
+     "acc_r_deg_median": 2.0150159726433396,
+     "acc_r_deg_p90": 4.4269187906075995,
+     "jump_share": 1.0,
+     "jump_mm": 4.0
+    }
+   },
+   "items": [
+    {
+     "name": "sweet potato",
+     "volume_ml": 189.34967149513096,
+     "volume_pipeline_ml": 251.35468296382783,
+     "volume_envelope_ml": 257.0993537504018,
+     "mass_g": 208.28463864464405,
+     "height_mm": 51.72545272741032,
+     "footprint_cm2": 66.68,
+     "learned_applied": true
+    },
+    {
+     "name": "kiwi",
+     "volume_ml": 69.70461946930504,
+     "volume_pipeline_ml": 90.69163444438385,
+     "volume_envelope_ml": 96.61668877142775,
+     "mass_g": 69.70461946930504,
+     "height_mm": 39.293473024987456,
+     "footprint_cm2": 32.96,
+     "learned_applied": true
+    }
+   ],
+   "support": {
+    "plane": {
+     "robust": true,
+     "gravity_fallback": false,
+     "tilt_deg": 0.3621087174416229,
+     "level_w": 1.0,
+     "n_inliers": 62125
+    },
+    "dish_surface": {
+     "mode": "flat",
+     "deg": 2,
+     "scale_mm": 0.5,
+     "n_kept": 3754,
+     "n_band": 9740,
+     "h_med_mm": 5.581941641903093,
+     "coef_mm": [
+      3.72,
+      0.07,
+      0.34,
+      -0.06,
+      0.67,
+      -0.08
+     ],
+     "status": "ok"
+    }
+   },
+   "seconds": 74.5
+  },
+  "e_dn": {
+   "arm_info": {
+    "dn": {
+     "K": 6,
+     "method": "median",
+     "seconds": 1.6
+    }
+   },
+   "consist": {
+    "summary": {
+     "n_sub": 24,
+     "icp_t_mm_median": 0.4265900418452333,
+     "icp_t_mm_p90": 1.0045418866155251,
+     "icp_r_deg_median": 0.02511713266095406,
+     "icp_r_deg_p90": 0.07384795790310412,
+     "icp_t_vert_mm_median": 0.0984722493184022,
+     "icp_t_lat_mm_median": 0.38187568275737427,
+     "growth_slope_mm_per_orbit": -0.11867575069032998,
+     "growth_spearman": -0.2252173913043478,
+     "gap_first_last_t_mm": 0.9038483134736557,
+     "gap_first_last_r_deg": 0.06448502560335802,
+     "resid_before_mm_median": 0.3084112243139958,
+     "resid_after_mm_median": 0.30423714943867836,
+     "fitness_median": 0.9846365657843125
+    },
+    "plane": {
+     "n_planes": 24,
+     "n_frames": 24,
+     "normal_rms_deg": 0.7643962772752173,
+     "normal_p90_deg": 1.0751069252855683,
+     "height_std_mm": 0.6706755366604232,
+     "height_mad_mm": 0.6315766328295
+    },
+    "steps": {
+     "n": 48,
+     "step_t_mm_median": 13.666704761530784,
+     "step_t_mm_p90": 22.71101507625174,
+     "step_r_deg_median": 3.9995103010950492,
+     "step_r_deg_p90": 6.6117638435057815,
+     "acc_t_mm_median": 10.727196855079866,
+     "acc_t_mm_p90": 21.083173744740222,
+     "acc_r_deg_median": 2.0382109476264203,
+     "acc_r_deg_p90": 4.464834972639933,
+     "jump_share": 1.0,
+     "jump_mm": 4.0
+    }
+   },
+   "items": [
+    {
+     "name": "sweet potato",
+     "volume_ml": 188.46648070005128,
+     "volume_pipeline_ml": 250.48047477312292,
+     "volume_envelope_ml": 258.1631468726493,
+     "mass_g": 207.31312877005647,
+     "height_mm": 51.723255570803815,
+     "footprint_cm2": 66.64,
+     "learned_applied": true
+    },
+    {
+     "name": "kiwi",
+     "volume_ml": 72.26654366158344,
+     "volume_pipeline_ml": 92.1579512120847,
+     "volume_envelope_ml": 97.16164037476229,
+     "mass_g": 72.26654366158344,
+     "height_mm": 39.313183993314624,
+     "footprint_cm2": 33.68,
+     "learned_applied": true
+    }
+   ],
+   "support": {
+    "plane": {
+     "robust": true,
+     "gravity_fallback": false,
+     "tilt_deg": 0.36128911071751996,
+     "level_w": 1.0,
+     "n_inliers": 61293
+    },
+    "dish_surface": {
+     "mode": "flat",
+     "deg": 2,
+     "scale_mm": 0.5,
+     "n_kept": 3441,
+     "n_band": 9465,
+     "h_med_mm": 5.580013575411602,
+     "coef_mm": [
+      3.52,
+      0.1,
+      0.34,
+      -0.06,
+      0.69,
+      -0.06
+     ],
+     "status": "ok"
+    }
+   },
+   "seconds": 12.9
+  },
+  "b_pg": {
+   "arm_info": {
+    "edges_odometry": 47,
+    "edges_extra": 1081,
+    "move_t_mm_med": 0.8607388971375265,
+    "move_t_mm_max": 7.694498751345829,
+    "move_r_deg_med": 0.20028794861026267,
+    "move_r_deg_max": 1.1570625994111825,
+    "refused": false,
+    "angle": 45.0,
+    "edges_pruned": 0,
+    "seconds": 22.7
+   },
+   "consist": {
+    "summary": {
+     "n_sub": 24,
+     "icp_t_mm_median": 0.8148700243990741,
+     "icp_t_mm_p90": 1.2250081589947488,
+     "icp_r_deg_median": 0.057474832001086565,
+     "icp_r_deg_p90": 0.11146114958075601,
+     "icp_t_vert_mm_median": 0.10849477049981529,
+     "icp_t_lat_mm_median": 0.7988859896516396,
+     "growth_slope_mm_per_orbit": 0.10701169461119088,
+     "growth_spearman": 0.02869565217391304,
+     "gap_first_last_t_mm": 2.169352992879307,
+     "gap_first_last_r_deg": 0.13059469837119675,
+     "resid_before_mm_median": 0.3988178886540972,
+     "resid_after_mm_median": 0.3832887877171631,
+     "fitness_median": 0.9804509089124721
+    },
+    "plane": {
+     "n_planes": 24,
+     "n_frames": 24,
+     "normal_rms_deg": 0.8796879350254275,
+     "normal_p90_deg": 1.1590421771421755,
+     "height_std_mm": 0.7567964775891378,
+     "height_mad_mm": 0.8906538085193688
+    },
+    "steps": {
+     "n": 48,
+     "step_t_mm_median": 13.461779859753435,
+     "step_t_mm_p90": 22.33122361967374,
+     "step_r_deg_median": 4.331552003964975,
+     "step_r_deg_p90": 6.808222950421771,
+     "acc_t_mm_median": 11.972793684556816,
+     "acc_t_mm_p90": 20.513707047464322,
+     "acc_r_deg_median": 1.9530303312275203,
+     "acc_r_deg_p90": 4.006756881460978,
+     "jump_share": 1.0,
+     "jump_mm": 4.0
+    }
+   },
+   "items": [
+    {
+     "name": "sweet potato",
+     "volume_ml": 192.6261437217916,
+     "volume_pipeline_ml": 253.6648742104758,
+     "volume_envelope_ml": 261.1590955930599,
+     "mass_g": 211.8887580939708,
+     "height_mm": 51.63355617578969,
+     "footprint_cm2": 67.72,
+     "learned_applied": true
+    },
+    {
+     "name": "kiwi",
+     "volume_ml": 72.9338370405519,
+     "volume_pipeline_ml": 93.00891747596336,
+     "volume_envelope_ml": 97.5059486010646,
+     "mass_g": 72.9338370405519,
+     "height_mm": 39.337195341001525,
+     "footprint_cm2": 34.08,
+     "learned_applied": true
+    }
+   ],
+   "support": {
+    "plane": {
+     "robust": true,
+     "gravity_fallback": false,
+     "tilt_deg": 0.3530569990065585,
+     "level_w": 1.0,
+     "n_inliers": 61918
+    },
+    "dish_surface": {
+     "mode": "flat",
+     "deg": 2,
+     "scale_mm": 0.5,
+     "n_kept": 3817,
+     "n_band": 9617,
+     "h_med_mm": 5.598589284835476,
+     "coef_mm": [
+      3.79,
+      0.07,
+      0.33,
+      -0.06,
+      0.67,
+      -0.08
+     ],
+     "status": "ok"
+    }
+   },
+   "seconds": 36.3
+  },
+  "g1": {
+   "arm_info": {
+    "refused": false,
+    "why": null,
+    "max_move_mm": 2.3034042181696446,
+    "max_move_deg": 0.3599802904127341,
+    "rot_deg": 0.35998020651437607,
+    "source": "g1",
+    "variant": "g1",
+    "coarse_tilt_deg": 0.3549086285231948,
+    "rim_note": "no GT on real scans"
+   },
+   "consist": {
+    "summary": {
+     "n_sub": 24,
+     "icp_t_mm_median": 1.0497849610025467,
+     "icp_t_mm_p90": 1.6710140036476524,
+     "icp_r_deg_median": 0.07525256921237873,
+     "icp_r_deg_p90": 0.1628552479612508,
+     "icp_t_vert_mm_median": 0.20739303449449464,
+     "icp_t_lat_mm_median": 0.7524994385974031,
+     "growth_slope_mm_per_orbit": 0.29861702929664846,
+     "growth_spearman": 0.17217391304347823,
+     "gap_first_last_t_mm": 1.2071645624626575,
+     "gap_first_last_r_deg": 0.25674143943436145,
+     "resid_before_mm_median": 0.4159842904457437,
+     "resid_after_mm_median": 0.39019719977940615,
+     "fitness_median": 0.9798315772271222
+    },
+    "plane": {
+     "n_planes": 24,
+     "n_frames": 24,
+     "normal_rms_deg": 0.828091698326119,
+     "normal_p90_deg": 1.1263468381469968,
+     "height_std_mm": 0.5204859526610214,
+     "height_mad_mm": 0.40803069935703185
+    },
+    "steps": {
+     "n": 48,
+     "step_t_mm_median": 13.666704761530792,
+     "step_t_mm_p90": 22.711015076251748,
+     "step_r_deg_median": 3.9995103010950492,
+     "step_r_deg_p90": 6.6117638435057815,
+     "acc_t_mm_median": 10.727196821551836,
+     "acc_t_mm_p90": 21.083173818710712,
+     "acc_r_deg_median": 2.0382109476264203,
+     "acc_r_deg_p90": 4.464834972640013,
+     "jump_share": 1.0,
+     "jump_mm": 4.0
+    }
+   },
+   "items": [
+    {
+     "name": "sweet potato",
+     "volume_ml": 190.04645300076479,
+     "volume_pipeline_ml": 250.26773969068645,
+     "volume_envelope_ml": 258.2471851170891,
+     "mass_g": 209.0510983008413,
+     "height_mm": 51.61847196940409,
+     "footprint_cm2": 67.48,
+     "learned_applied": true
+    },
+    {
+     "name": "kiwi",
+     "volume_ml": 71.45704931899711,
+     "volume_pipeline_ml": 91.26427037332134,
+     "volume_envelope_ml": 96.68544482093296,
+     "mass_g": 71.45704931899711,
+     "height_mm": 39.12122270447101,
+     "footprint_cm2": 33.56,
+     "learned_applied": true
+    }
+   ],
+   "support": {
+    "plane": {
+     "robust": true,
+     "gravity_fallback": false,
+     "tilt_deg": 0.04999176895765338,
+     "level_w": 1.0,
+     "n_inliers": 59823
+    },
+    "dish_surface": {
+     "mode": "flat",
+     "deg": 2,
+     "scale_mm": 0.5,
+     "n_kept": 3650,
+     "n_band": 9598,
+     "h_med_mm": 5.516117880731891,
+     "coef_mm": [
+      3.89,
+      0.05,
+      0.36,
+      -0.08,
+      0.68,
+      -0.1
+     ],
+     "status": "ok"
+    }
+   },
+   "seconds": 15.6
+  }
+ },
+ "r0_info": {
+  "n_views": 24,
+  "n_pairs": 276,
+  "n_hold": 53,
+  "rho": 1.0,
+  "hold_rms0_mm": 2.4216350901828405,
+  "hold_rms1_mm": 1.800488963225081,
+  "hold_obj_rms0_mm": 2.672060016881896,
+  "hold_obj_rms1_mm": 1.7421163036714997,
+  "gain_all": 0.25649864815547463,
+  "gain_obj": 0.34802500966859806,
+  "n_obj_hold": 177595,
+  "hold_food_rms0_mm": 2.6307391968494707,
+  "hold_food_rms1_mm": 1.8900488880728323,
+  "n_food_hold": 95374,
+  "gain_food": 0.2815521620933298,
+  "hold_sil_rms0_mm": 0.19824207407893576,
+  "hold_sil_rms1_mm": 0.11747018832401498,
+  "sil_viol0": 0.008612420451146432,
+  "sil_viol1": 0.008003878167772014,
+  "gain_sil": 0.4074406814506951,
+  "move_mm_med": 7.05458003442461,
+  "move_mm_max": 14.577076685677442,
+  "rot_deg_max": 2.1005839562982405,
+  "mode": "refine",
+  "gauge_rot_deg": 1.0383088898923898,
+  "gauge_shift_mm": 5.077293649598774,
+  "move_rel_mm_med": 4.510367439136154,
+  "move_rel_mm_max": 10.255518725853733,
+  "rot_rel_deg_max": 1.8019853680068643,
+  "sigma_hat_mm": 3.281060553583897,
+  "view_step": 2,
+  "total_s": 45.068408250808716
+ },
+ "r0_refine_seconds": 47.1
+}
