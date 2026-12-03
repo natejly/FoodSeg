@@ -146,6 +146,9 @@ def run_one(sd: Path, sset: str, rung: str, masks: str, dump: Path | None, root:
     t = time.time()
     info: dict = {}
     kw = {**rung_spec(rung), **kw_extra}
+    if kw.pop("pose_refine_noise_adapt", False):      # run_meal REPLACES its built-in pose-refine kwargs by a given dict: merge (as eval.runmeal_learned_run --pose-refine-kw)
+        from foodscan.run_meal import POSE_REFINE_DEFAULT_KW
+        kw["pose_refine_kw"] = {**POSE_REFINE_DEFAULT_KW, "noise_adapt": True}
     base = joint_base if masks == "joint" else masks
     if masks == "seg":
         install_hook(seg_labels_fn(seg_dir, sd.name, info))
