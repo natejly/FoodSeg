@@ -160,8 +160,9 @@ def boot_stat(per: dict[str, np.ndarray], scenes: list[str], B: int, seed: int =
     rng = np.random.default_rng(seed)
     d = np.empty(B)
     for b in range(B):
-        d[b] = fn(np.concatenate([arr[i] for i in rng.integers(0, len(scenes), len(scenes))]))
-    return float(fn(np.concatenate(arr))), float(np.percentile(d, 2.5)), float(np.percentile(d, 97.5)), n
+        x = np.concatenate([arr[i] for i in rng.integers(0, len(scenes), len(scenes))])
+        d[b] = fn(x) if len(x) else np.nan                      # a resample with no unit (stratum absent in the drawn scenes) is skipped
+    return float(fn(np.concatenate(arr))), float(np.nanpercentile(d, 2.5)), float(np.nanpercentile(d, 97.5)), n
 
 
 def paired(a: dict[str, np.ndarray], b: dict[str, np.ndarray], scenes: list[str], B: int, seed: int = 0) -> tuple[float, float, float, int]:
@@ -176,8 +177,9 @@ def paired(a: dict[str, np.ndarray], b: dict[str, np.ndarray], scenes: list[str]
     d = np.empty(B)
     for k in range(B):
         ix = rng.integers(0, len(sc), len(sc))
-        d[k] = np.median(np.concatenate([A[i] for i in ix])) - np.median(np.concatenate([Bv[i] for i in ix]))
-    return float(np.median(np.concatenate(A)) - np.median(np.concatenate(Bv))), float(np.percentile(d, 2.5)), float(np.percentile(d, 97.5)), n
+        xa, xb = np.concatenate([A[i] for i in ix]), np.concatenate([Bv[i] for i in ix])
+        d[k] = np.median(xa) - np.median(xb) if len(xa) else np.nan
+    return float(np.median(np.concatenate(A)) - np.median(np.concatenate(Bv))), float(np.nanpercentile(d, 2.5)), float(np.nanpercentile(d, 97.5)), n
 
 
 def fmt(t, d=1) -> str:

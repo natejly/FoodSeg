@@ -1,7 +1,7 @@
 """Compact markdown tables from the report.json files of eval.volseg_score (used to write docs/VOLUME_ORACLE_LABELS.md).
 
     python -m eval.volseg_tables REPORT_DIR ARM[=label] ...      e.g. rep/R1_ladder_sam sam_B_raw=B gt_B_raw="GT masks"
-Columns: n items, per-item strict median APE [CI], delta vs the report's reference arm [CI], per-NAME (owner-named) and delta, per-scan, signed item bias.
+A label may contain ~ for a space. Columns: n items, per-item strict median APE [CI], delta vs the report's reference arm [CI], per-NAME (owner-named) and delta, per-scan, signed item bias.
 """
 from __future__ import annotations
 
@@ -24,7 +24,7 @@ def table(rep: Path, arms: list[str], nameP: bool = False) -> str:
     for a in arms:
         k, _, lab = a.partition("=")
         x = r[k]
-        row = f"| {lab or k} | {x['item'][3]} | {f(x['item'])} | {f(x['d_item'])} | {f(x['name'])} | {f(x['d_name'])} | {f(x['scan'])} | {f(x['d_scan'])} | {f(x['bias_item'])} |"
+        row = f"| {(lab or k).replace(chr(126), chr(32))} | {x['item'][3]} | {f(x['item'])} | {f(x['d_item'])} | {f(x['name'])} | {f(x['d_name'])} | {f(x['scan'])} | {f(x['d_scan'])} | {f(x['bias_item'])} |"
         if nameP:
             row += f" {f(x['nameP'])} |"
         out.append(row)
