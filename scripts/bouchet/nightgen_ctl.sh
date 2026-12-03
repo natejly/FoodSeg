@@ -13,7 +13,8 @@ init)
   CODE=${1:?code dir}; DL=${2:-2026-12-03T09:00:00-05:00}
   mkdir -p $ND $SD/state
   if [ -n "$NG_TAG" ]; then
-    grep -m1 '"layout": "crowded"' $P/nightgen/queue.jsonl > $ND/queue.jsonl; grep -m1 '"layout": "sparse"' $P/nightgen/queue.jsonl >> $ND/queue.jsonl
+    Q0=$P/nightgen/queue.jsonl   # dry run: the first crowded scene with 5+ items (hardest placement) and the first sparse one
+    { grep '"layout": "crowded"' $Q0 | grep -m1 -E '"n_items": [5-8]\}' || grep -m1 '"layout": "crowded"' $Q0; grep -m1 '"layout": "sparse"' $Q0; } > $ND/queue.jsonl
     EXTRA="NSLOTS=2
 WALL_MIN=45
 TMAX_MIN=30

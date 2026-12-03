@@ -42,7 +42,7 @@ next_sid() {   # claims (mkdir, atomic) and prints "sid attempt split layout see
     fi
   done
   for k in 1 2 3 4 5 6 7 8; do
-    sid=$(awk 'NR==FNR{c[$0]=1;next} {match($0,/"sid": "s[0-9]+"/); s=substr($0,RSTART+8,RLENGTH-9); if(!((s ".a0") in c)) {print $0; exit}}' <(ls $ST/claims) $QUEUE)
+    sid=$(awk -v claimed="$(ls $ST/claims)" 'BEGIN{n=split(claimed,a,"\n"); for(i=1;i<=n;i++) c[a[i]]=1} {match($0,/"sid": "s[0-9]+"/); s=substr($0,RSTART+8,RLENGTH-9); if(!((s ".a0") in c)) {print $0; exit}}' $QUEUE)
     [ -z "$sid" ] && return 1
     local id; id=$(echo "$sid" | sed -E 's/.*"sid": "(s[0-9]+)".*/\1/')
     if mkdir $ST/claims/$id.a0 2>/dev/null; then
