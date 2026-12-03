@@ -17,8 +17,14 @@ import numpy as np
 
 from eval.surfbias_budget import COMPONENTS
 
-ORDER = list(COMPONENTS) + ["shell", "hidden_model", "residual"]
+ORDER = list(COMPONENTS) + ["shell", "mesh_closing", "hidden_model", "residual"]
 THIN_MM = 15.0
+GROUPS = {"surface (top+side+bottom_vis+shell)": ("top", "side", "bottom_vis", "shell"), "hidden (hidden+hidden_model)": ("hidden", "hidden_model"),
+          "contamination (far+neighbour+deep)": ("far", "neighbour", "deep"), "support": ("support",), "mesh_closing+residual": ("mesh_closing", "residual")}
+
+
+def group_vals(rows: list[dict], comps) -> np.ndarray:
+    return np.array([100 * sum(r.get(c, 0.0) or 0.0 for c in comps) / r["gt_ml"] for r in rows])
 
 
 def load_rows(root: Path, tag: str, rung: str, scenes: set[str] | None = None) -> list[dict]:
@@ -61,8 +67,9 @@ def strata(rows: list[dict]) -> dict[str, np.ndarray]:
     conv = np.array([np.nan if r.get("convexity") is None else r["convexity"] for r in rows])
     cm = np.nanmedian(conv) if np.isfinite(conv).any() else np.nan
     thin = np.array([r.get("true_height_p95_mm", 99) <= THIN_MM for r in rows])
+    path = np.array([r.get("path", "carve") for r in rows])
     kind = np.array([r.get("kind") for r in rows])
-    return {"all": np.ones(len(rows), bool), "plate": kind == "plate", "bowl": kind == "bowl", "other container": ~np.isin(kind, ["plate", "bowl"]),
+    return {"all": np.ones(len(rows), bool), "plate": kind == "plate", "bowl": kind == "bowl", "other container": ~np.isin(kind, ["plate", "bowl"]), "carve path": path == "carve", "plane-closing path (carve gate off)": path == "plane",
             f"small (<= {q1:.0f} mL)": g <= q1, f"mid ({q1:.0f}-{q2:.0f} mL)": (g > q1) & (g <= q2), f"large (> {q2:.0f} mL)": g > q2,
             f"thin (p95 height <= {THIN_MM:.0f} mm)": thin, "thick": ~thin,
             f"convex (convexity >= {cm:.2f})": conv >= cm, "concave / irregular": conv < cm}
@@ -80,6 +87,7 @@ def table(rows: list[dict], boot: int) -> dict:
         v = np.array([r.get(c, 0.0) or 0.0 for r in rows])
         out[c] = {"ml": boot_ci(v, sc, np.median, boot), "pct": boot_ci(100 * v / gt, sc, np.median, boot), "mean_pct": float(np.mean(100 * v / gt)),
                   "frac_pos": float(np.mean(v > 0))}
+    out["groups"] = {g: boot_ci(group_vals(rows, c), sc, np.median, boot) for g, c in GROUPS.items()}
     for k in ("offset_top_mm", "offset_side_mm", "offset_hidden_mm", "support_err_mm"):
         v = np.array([np.nan if r.get(k) is None else r[k] for r in rows])
         out[k] = boot_ci(v, sc, np.median, boot)
@@ -112,7 +120,7 @@ def paired(rows_a: list[dict], rows_b: list[dict], boot: int) -> dict:
     pairs = [(ka[(r["scene"], r["id"])], r) for r in rows_b if (r["scene"], r["id"]) in ka]
     sc = [b["scene"] for a, b in pairs]
     gt = np.array([b["gt_ml"] for a, b in pairs])
-    out = {"n_items": len(pairs)}
+    out = {"n_items": len(pairs), "groups": {g: boot_ci(np.array([group_vals([b], c)[0] - group_vals([a], c)[0] for a, b in pairs]), sc, np.median, boot) for g, c in GROUPS.items()}}
     for c in ORDER + ["total_ml"]:
         d = np.array([(b.get(c, 0.0) or 0.0) - (a.get(c, 0.0) or 0.0) for a, b in pairs])
         out[c] = {"ml": boot_ci(d, sc, np.median, boot), "pct": boot_ci(100 * d / gt, sc, np.median, boot), "mean_pct": float(np.mean(100 * d / gt))}
@@ -126,6 +134,7 @@ def md_budget(rung: str, t: dict) -> str:
         x = t[c]
         L.append(f"| {c} | {fmt(x['ml'], 2)} | {fmt(x['pct'])} | {x['mean_pct']:.1f} | {x['frac_pos']:.2f} |")
     L.append(f"| TOTAL | {fmt(t['total_ml'], 2)} | {fmt(t['signed_pct'])} | | |")
+    L.append("\ncomponent groups (median % of V_true [CI]): " + "; ".join(f"{g} {fmt(v)}" for g, v in t["groups"].items()))
     L.append("")
     L.append("surface offsets (mm, median [CI]): top " + fmt(t["offset_top_mm"], 2) + ", side " + fmt(t["offset_side_mm"], 2) + ", hidden " + fmt(t["offset_hidden_mm"], 2)
              + ", support (pipeline floor minus true dish, > 0 = too high) " + fmt(t["support_err_mm"], 2))
@@ -174,6 +183,7 @@ def main(argv=None) -> None:
             js[f"{ra}->{rb}"] = p
             md.append(f"\n#### paired component change {ra} -> {rb} ({p['n_items']} items; median % of V_true [CI])\n")
             md.append("| component | median mL [CI] | median % [CI] | mean % |\n|---|---|---|---|")
+            md.append("groups: " + "; ".join(f"{g} {fmt(v)}" for g, v in p["groups"].items()) + "\n")
             for c in ORDER + ["total_ml"]:
                 md.append(f"| {c} | {fmt(p[c]['ml'], 2)} | {fmt(p[c]['pct'])} | {p[c]['mean_pct']:.1f} |")
     (a.out / "budget.md").write_text("\n".join(md) + "\n")

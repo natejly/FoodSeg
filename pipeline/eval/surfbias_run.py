@@ -44,6 +44,35 @@ def _capture(item_pts, plane, floor, info, item_id, v_ml) -> dict | None:
             "carve_min_votes": int(info.get("min_votes", 0))}
 
 
+def _plane_capture(ipts, ref, vol_ml, v_ml, vox: float = 0.002) -> dict | None:
+    """Capture of a plane-closing item (the carve gate said no): the cell-max cap prism on the carve grid with every candidate kept."""
+    from foodscan.volume import _fill_nan_inside_footprint, _plan_occupancy
+    plane = getattr(ref, "plane", ref)
+    occ, uv0 = _plan_occupancy(ipts, plane, vox)
+    ii, jj = np.nonzero(occ)
+    h = ref.relative_height(ipts) if hasattr(ref, "relative_height") else plane.height(ipts)
+    c = np.floor((plane.project_2d(ipts) - uv0) / vox).astype(int)
+    top = np.full(occ.shape, np.nan)
+    np.fmax.at(top, (c[:, 0], c[:, 1]), h)
+    top = _fill_nan_inside_footprint(top)
+    top = np.where(np.isnan(top), np.nanmedian(top), top)
+    hs = (np.arange(int(np.ceil(float(h.max()) / vox))) + 0.5) * vox
+    cand = hs[None, :] <= top[ii, jj][:, None]
+    if not cand.any():
+        return None
+    u, v = plane.basis()
+    nu, nv = occ.shape
+    fb = None
+    if hasattr(ref, "height_at"):
+        I, J = np.meshgrid(np.arange(-CAP_MARGIN, nu + CAP_MARGIN), np.arange(-CAP_MARGIN, nv + CAP_MARGIN), indexing="ij")
+        a, b = uv0[0] + (I.ravel() + 0.5) * vox, uv0[1] + (J.ravel() + 0.5) * vox
+        fb = np.asarray(ref.height_at(a[:, None] * u + b[:, None] * v), float).reshape(I.shape)
+    return {"id": -1, "ii": ii.astype(np.int32), "jj": jj.astype(np.int32), "nh": int(len(hs)), "uv0": np.asarray(uv0, float), "vox": float(vox),
+            "keep": np.ones(int(cand.sum()), bool), "cand": cand, "u": u, "v": v, "n": np.asarray(plane.normal, float), "d": float(plane.d),
+            "floor_big": fb, "m": CAP_MARGIN, "shape": (int(nu), int(nv)), "v_ml": float(v_ml), "n_pts": int(len(ipts)), "carve_min_votes": 0,
+            "vol_ml": float(vol_ml)}
+
+
 def save_caps(path: Path, caps: list[dict]) -> None:
     flat = {}
     for c in caps:
@@ -73,8 +102,9 @@ def install_capture(rec: dict):
     """Wrap carve_item_volume and dish_surface; returns the restore function."""
     import foodscan.dish_surface as DSU
     import foodscan.run_meal as RM
-    orig_c, orig_d = RM.carve_item_volume, DSU.dish_surface
+    orig_c, orig_d, orig_r = RM.carve_item_volume, DSU.dish_surface, RM.item_volume_result
     rec["caps"] = []
+    rec["plane_caps"] = []
 
     def carve(item_pts, plane, views, owner=None, item_id=None, **kw):
         v, info = orig_c(item_pts, plane, views, owner, item_id, **kw)
@@ -87,10 +117,22 @@ def install_capture(rec: dict):
         rec.setdefault("cloud", (np.asarray(pts, np.float32), np.asarray(labels), plane))
         return orig_d(pts, labels, plane, *a, **k)
 
-    RM.carve_item_volume, DSU.dish_surface = carve, dish
+    def ivr(volume_envelope_ml, item_pts, ref, name, kind=None, carved_ml=None):
+        out = orig_r(volume_envelope_ml, item_pts, ref, name, kind, carved_ml)
+        if carved_ml is None and volume_envelope_ml > 0:
+            try:
+                c = _plane_capture(item_pts, ref, volume_envelope_ml, out["volume_ml"])
+            except Exception:                                                                   # noqa: BLE001
+                c = None
+            if c is not None:
+                c["key"] = (round(float(volume_envelope_ml), 6), int(len(item_pts)))
+                rec["plane_caps"].append(c)
+        return out
+
+    RM.carve_item_volume, DSU.dish_surface, RM.item_volume_result = carve, dish, ivr
 
     def restore():
-        RM.carve_item_volume, DSU.dish_surface = orig_c, orig_d
+        RM.carve_item_volume, DSU.dish_surface, RM.item_volume_result = orig_c, orig_d, orig_r
     return restore
 
 
@@ -171,11 +213,15 @@ def score_scene(sd: Path, rung: str, res: dict, rec: dict) -> dict:
     for it in res["items"]:
         i = int(it["id"])
         own = [g for g in gm["items"].get(str(i), {}).get("gt_ids", []) if g in gts]
-        if len(own) != 1 or i not in caps:
-            out["skipped"].append({"id": i, "why": f"n_gt={len(own)}" if len(own) != 1 else "no carve capture"})
+        plane_path = i not in caps
+        cap = caps.get(i)
+        if plane_path:
+            key = (round(float(it.get("volume_envelope_ml") or 0.0), 6), int(it.get("n_points") or 0))
+            cap = next((c for c in rec.get("plane_caps", []) if c["key"] == key), None)
+        if len(own) != 1 or cap is None:
+            out["skipped"].append({"id": i, "why": f"n_gt={len(own)}" if len(own) != 1 else "no capture"})
             continue
         gid = own[0]
-        cap = caps[i]
         tr = truth_of(gid)
         key = round(cap["d"], 7)
         if key not in dishes:
@@ -183,8 +229,13 @@ def score_scene(sd: Path, rung: str, res: dict, rec: dict) -> dict:
             dishes[key] = G.GtDish(sd, Plane(cap["n"], cap["d"]), reg)
         dish = dishes[key]
         others = [(g, gxyz[glab == g]) for g in gts if g != gid]
-        sc = {"carve_raw_ml": it.get("carve_raw_ml"), "carve_model_ml": it.get("carve_model_ml"), "hidden_ml": it.get("hidden_ml"),
-              "v_final_ml": it.get("volume_pipeline_ml") if it.get("volume_pipeline_ml") is not None else it["volume_ml"], "gt_ml": float(gts[gid]["volume_ml"])}
+        if plane_path:   # no carve: survivors = the cap prism; the mesh prism and the underside correction are separate scalars
+            cap_ml = float(cap["keep"].sum() * cap["vox"] ** 3 * 1e6)
+            sc = {"carve_raw_ml": cap_ml, "carve_model_ml": None, "hidden_ml": cap["vol_ml"] - float(it["volume_ml"]), "mesh_minus_cap_ml": cap["vol_ml"] - cap_ml,
+                  "v_final_ml": float(it["volume_ml"]), "gt_ml": float(gts[gid]["volume_ml"])}
+        else:
+            sc = {"carve_raw_ml": it.get("carve_raw_ml"), "carve_model_ml": it.get("carve_model_ml"), "hidden_ml": it.get("hidden_ml"),
+                  "v_final_ml": it.get("volume_pipeline_ml") if it.get("volume_pipeline_ml") is not None else it["volume_ml"], "gt_ml": float(gts[gid]["volume_ml"])}
         row = B.item_budget(cap, tr, others, gid, to_gt, from_gt, dish, sc)
         P = from_gt(tr.pts)
         hh = P @ cap["n"] + cap["d"] - dish(np.stack([P @ cap["u"], P @ cap["v"]], 1))
@@ -193,7 +244,7 @@ def score_scene(sd: Path, rung: str, res: dict, rec: dict) -> dict:
             hull = float(ConvexHull(tr.pts).volume * 1e6)
         except Exception:                                                                       # noqa: BLE001
             hull = float("nan")
-        row.update(name=it.get("name"), kind=gj["container"].get("kind"), true_height_mm=float(1e3 * hh.max()), true_height_p95_mm=float(1e3 * np.percentile(hh, 95)),
+        row.update(path="plane" if plane_path else "carve", name=it.get("name"), kind=gj["container"].get("kind"), true_height_mm=float(1e3 * hh.max()), true_height_p95_mm=float(1e3 * np.percentile(hh, 95)),
                    hull_ml=hull, convexity=float(gts[gid]["volume_ml"] / hull) if hull == hull and hull > 0 else None, truth_cal=tr.cal,
                    touch=float(gm["items"][str(i)].get("touch", 0.0)), n_cam_votes=cap["carve_min_votes"], mask_support=(it.get("support_local") or {}),
                    shell_hidden_check=None if it.get("carve_raw_ml") is None else float(it["carve_raw_ml"] - row["survivors_ml"]))

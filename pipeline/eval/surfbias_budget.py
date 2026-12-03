@@ -19,6 +19,7 @@ and each component is split into its positive part (pipeline volume the truth do
 
     V_final - V_gt  =  support + top + side + bottom_vis + hidden + neighbour + far + deep      (voxel part, exact)
                      + shell  (carve_model_ml - carve_raw_ml: the derived margin-shell correction)
+                     + mesh_closing  (plane-closing path only, no carve: TSDF-mesh prism minus the cell-max cap prism)
                      + hidden_model  (- hidden_ml: the 'frac' hidden-volume subtraction)
                      + residual  ((V_true on grid - V_gt) + clamps).
 
@@ -148,13 +149,14 @@ def item_budget(cap: dict, truth: T.ItemTruth, others: list[tuple[int, np.ndarra
     carve_raw = sc.get("carve_raw_ml")
     shell = 0.0 if sc.get("carve_model_ml") is None or carve_raw is None else float(sc["carve_model_ml"] - carve_raw)
     hid_m = 0.0 if sc.get("hidden_ml") is None else -float(sc["hidden_ml"])
+    mesh = float(sc.get("mesh_minus_cap_ml") or 0.0)      # plane-closing path only: TSDF-mesh prism minus the cell-max cap prism the grid holds
     vfin = float(sc["v_final_ml"])
     gt = float(sc["gt_ml"])
-    resid = (vt_ml - gt) + (vfin - (vs_ml + shell + hid_m))
+    resid = (vt_ml - gt) + (vfin - (vs_ml + shell + hid_m + mesh))
     total = vfin - gt
-    row = {"id": own_id, "total_ml": total, "gt_ml": gt, "v_final_ml": vfin, "survivors_ml": vs_ml, "true_grid_ml": vt_ml, "shell": shell, "hidden_model": hid_m, "residual": resid,
+    row = {"id": own_id, "total_ml": total, "gt_ml": gt, "v_final_ml": vfin, "survivors_ml": vs_ml, "true_grid_ml": vt_ml, "shell": shell, "mesh_closing": mesh, "hidden_model": hid_m, "residual": resid,
            "carve_raw_ml": carve_raw, "n_vox": ncnt, "fp": comp_fp, "fn": comp_fn, **{c: comp[c] for c in COMPONENTS}}
-    row["check_sum"] = float(sum(comp.values()) + shell + hid_m + resid - total)         # 0 by construction
+    row["check_sum"] = float(sum(comp.values()) + shell + mesh + hid_m + resid - total)         # 0 by construction
     # geometry diagnostics ------------------------------------------------------------------------------------------------------------------------------------------
     A = truth.area_per_pt_cm2
     nzp = truth.normals @ (to_gt(n[None]) - to_gt(np.zeros((1, 3))))[0]
