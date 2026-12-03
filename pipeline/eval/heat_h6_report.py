@@ -225,6 +225,9 @@ def cmd_dev(a) -> None:
                 if Ui:
                     L.append("\nPer scored GT item, strict (matched instance, missed = 100 %):\n")
                     L.append(table(Ui, "frozen pipeline"))
+                    if _conv(a) and proto == "loso":
+                        L.append("\nPer-item strict APE by surfbias strata:\n")
+                        L.append(item_strata(recs, P, proto, _conv(a), tag))
             cv = coverage(recs, P, "loso" if proto == "cv_nn" else proto, tag, "cv_nn" if proto == "cv_nn" else None)
             if cv:
                 L.append("\nInterval calibration:\n")
@@ -250,9 +253,54 @@ def cmd_xfer(a) -> None:
         cv = coverage(recs, P, a.key, tag, a.key_nn)
         if cv:
             L.append("\n" + cov_table(cv))
+        if _conv(a):
+            L.append("\nPer-item strict APE by surfbias strata:\n")
+            L.append(item_strata(recs, P, a.key, _conv(a), tag))
     Path(a.out).parent.mkdir(parents=True, exist_ok=True)
     Path(a.out).write_text("\n".join(L) + "\n")
     print("\n".join(L))
+
+
+def item_strata(recs: dict, P: dict, proto: str, conv: dict, tag: str | None = None) -> str:
+    """surfbias strata of the per-item strict APE: convex vs concave / irregular (median split of the evaluated items) and plate vs bowl; arms = frozen pipeline, bias-only, H6-I."""
+    rows = []
+    for uid, r in recs.items():
+        if tag and r["tag"] != tag:
+            continue
+        ip = (P.get(proto, {}).get("inst", {}) or {}).get(uid)
+        if ip is None:
+            continue
+        inst = {str(x["id"]): x for x in r["inst"]}
+        for g, d in sorted(r["gt_rows"].items(), key=lambda kv: int(kv[0])):
+            c = ((conv.get(r["scene"]) or {}).get(g) or {}).get("conv")
+            it = d["item"]
+            x = inst.get(str(it)) if it is not None else None
+            vals = {}
+            for arm, key in (("frozen pipeline", None), ("bias-only", "bias"), ("H6-I corrected", "gbmi")):
+                vals[arm] = 100.0 if x is None else abs(x["pipe"] * (1.0 if key is None else float(np.exp(ip[str(it)][key]))) / d["vol"] - 1) * 100
+            rows.append((r["scene"], c, r["meta"].get("container"), vals))
+    cs = np.array([c for _, c, _, _ in rows if c is not None])
+    if not len(cs):
+        return "(no convexity available)"
+    med = float(np.median(cs))
+    G = {"all": lambda c, k: True, f"convex (>= {med:.2f})": lambda c, k: c is not None and c >= med, "concave / irregular": lambda c, k: c is not None and c < med,
+         "plate": lambda c, k: k == "plate", "bowl": lambda c, k: k != "plate"}
+    L = ["| arm | " + " | ".join(G) + " |", "|" + "---|" * (len(G) + 1)]
+    for arm in ("frozen pipeline", "bias-only", "H6-I corrected"):
+        cells = []
+        for gname, f in G.items():
+            U: dict = {}
+            for sc, c, k, v in rows:
+                if f(c, k):
+                    U.setdefault(sc, []).append(v[arm])
+            U = {a: np.array(b) for a, b in U.items()}
+            cells.append(f"{VS.fmt(VS.boot_stat(U, list(U), B))} (n={sum(len(b) for b in U.values())})" if U else "n/a")
+        L.append(f"| {arm} | " + " | ".join(cells) + " |")
+    return "\n".join(L)
+
+
+def _conv(a):
+    return json.loads(Path(a.conv).read_text()) if getattr(a, "conv", None) else None
 
 
 def _pooled_median(U: dict, arm: str):
@@ -317,6 +365,9 @@ def cmd_recipe(a) -> None:
             cv = coverage(sub, P, a.key, None, a.key_nn)
             if cv:
                 L.append("\n" + cov_table(cv))
+            if _conv(a):
+                L.append("\nPer-item strict APE by surfbias strata:\n")
+                L.append(item_strata(sub, P, a.key, _conv(a), None))
     Path(a.out).parent.mkdir(parents=True, exist_ok=True)
     Path(a.out).write_text("\n".join(L) + "\n")
     print("\n".join(L))
@@ -329,6 +380,7 @@ def main(argv=None) -> None:
     ap.add_argument("--preds", nargs="+", required=True)
     ap.add_argument("--key", default="xfer")
     ap.add_argument("--key-nn", default=None)
+    ap.add_argument("--conv", default=None, help="heat_h6_conv json (convexity per GT item) for the surfbias strata")
     ap.add_argument("--out", required=True)
     a = ap.parse_args(argv)
     {"dev": cmd_dev, "xfer": cmd_xfer, "lcurve": cmd_lcurve, "recipe": cmd_recipe}[a.cmd](a)
