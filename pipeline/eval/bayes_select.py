@@ -66,6 +66,8 @@ def belief_metrics(plan: IG.ItemPlan, sel: list[int]) -> dict:
     s = BB.summarize(b)
     out = {k: s[k] for k in ("v_exp_ml", "unobs_hull_ml", "unseen_empty_ml", "unseen_empty_all_ml", "frac_observed", "entropy_bits", "zoneB_hull_ml", "hull_ml", "w")}
     out.update(R.voxel_scores(b.p(), plan.cap["f"]))
+    from eval import bayes_complete as BC
+    out.update(BC.truth_proxies(plan, sel))               # U_surv, U_empty_unobs (true, on the pool grid), V_gt_grid
     return out
 
 

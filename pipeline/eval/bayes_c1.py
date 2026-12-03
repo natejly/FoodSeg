@@ -62,9 +62,9 @@ def main(argv=None) -> None:
     rows_b = []
     for f in sorted(a.sel_dir.glob("*.sel.json")):
         rows_b += json.loads(f.read_text())["rows"]
-    L += ["## Remaining unobserved volume (belief on the pool grid, mean over items; fraction of the hull volume)", "", "| k | arm | unobserved hull share | unseen empty (% of expected volume) | per-voxel log-loss | mean elevation of chosen frames (deg) | frames below 30 deg |", "|---|---|---|---|---|---|---|"]
+    L += ["## Remaining unobserved volume (belief on the pool grid, mean over items; fraction of the hull volume)", "", "| k | arm | unobserved hull share | unseen empty (% of expected volume) | per-voxel log-loss | true unseen-empty U_empty_unobs (% of V_gt grid) | mean elevation of chosen frames (deg) | frames below 30 deg |", "|---|---|---|---|---|---|---|---|"]
     for k in ks:
-        for arm in ("ig", "uniform", "random"):
+        for arm in ("ig", "ig2", "ig3", "uniform", "random"):
             rr = [r for r in rows_b if r["arm"] == arm and r["k"] == k]
             if not rr:
                 continue
@@ -73,8 +73,9 @@ def main(argv=None) -> None:
             ll = np.mean([r["logloss"] for r in rr])
             el = np.mean([r["el_mean"] for r in rr])
             nl = np.mean([r["n_low30"] for r in rr])
-            res[f"belief|{arm}|{k}"] = {"unobs_hull_share": float(unobs), "unseen_empty_pct": float(une), "logloss": float(ll), "el_mean": float(el), "n_low30": float(nl), "n": len(rr)}
-            L.append(f"| {k} | {arm} | {unobs:.3f} | {une:.2f} | {ll:.4f} | {el:.1f} | {nl:.2f} |")
+            ueu = np.mean([100 * r["U_empty_unobs_ml"] / max(r["V_gt_grid_ml"], 1e-9) for r in rr]) if "U_empty_unobs_ml" in rr[0] else float("nan")
+            res[f"belief|{arm}|{k}"] = {"unobs_hull_share": float(unobs), "unseen_empty_pct": float(une), "logloss": float(ll), "U_empty_unobs_pct": float(ueu), "el_mean": float(el), "n_low30": float(nl), "n": len(rr)}
+            L.append(f"| {k} | {arm} | {unobs:.3f} | {une:.2f} | {ll:.4f} | {ueu:.2f} | {el:.1f} | {nl:.2f} |")
     # permutation test for 'IG picks more low frames than random' (per scene-item rows, k)
     L += ["", "IG vs random: share of random draws with at least as many chosen frames below 30 deg as IG (per item, averaged over items; small = IG picks low views more than chance)", ""]
     for k in ks:
@@ -106,29 +107,30 @@ def main(argv=None) -> None:
         common = sorted(common)
         sc = np.array([c[0] for c in common])
         for k in ks:
-            tab = {arm: table_by(runs, arm, k, "ape") for arm in ("ig", "uniform", "rand")}
-            sg = {arm: table_by(runs, arm, k, "sg") for arm in ("ig", "uniform", "rand")}
-            Ut = {arm: table_by(runs, arm, k, "U") for arm in ("ig", "uniform", "rand")}
+            ARMS = ("ig", "ig2", "ig3", "uniform", "rand")
+            tab = {arm: table_by(runs, arm, k, "ape") for arm in ARMS}
+            sg = {arm: table_by(runs, arm, k, "sg") for arm in ARMS}
+            Ut = {arm: table_by(runs, arm, k, "U") for arm in ARMS}
             if not tab["ig"] or not tab["uniform"]:
                 continue
             ape = {arm: np.array([np.mean(tab[arm][c]) for c in common]) for arm in tab if all(c in tab[arm] for c in common)}
             sgn = {arm: np.array([np.mean(sg[arm][c]) for c in common]) for arm in sg if all(c in sg[arm] for c in common)}
             U = {arm: np.array([np.mean(Ut[arm][c]) for c in common]) for arm in Ut if all(c in Ut[arm] for c in common)}
-            for arm in ("ig", "uniform", "rand"):
+            for arm in ARMS:
                 if arm not in ape:
                     continue
                 m = S.boot(sc, {"x": ape[arm]}, lambda x: np.median(x), a.boot)
                 g = S.boot(sc, {"x": sgn[arm]}, lambda x: np.median(x), a.boot)
-                dv = "-"
-                if arm == "ig" and "uniform" in ape:
-                    d1 = S.boot(sc, {"a": ape["ig"], "b": ape["uniform"]}, lambda a, b: np.median(a) - np.median(b), a.boot)
-                    d2 = S.boot(sc, {"a": ape["ig"], "b": ape["rand"]}, lambda a, b: np.median(a) - np.median(b), a.boot) if "rand" in ape else None
-                    res[f"{rung}|ig_vs_uniform|{k}"] = d1
+                dv = "- | -"
+                if arm.startswith("ig") and "uniform" in ape:
+                    d1 = S.boot(sc, {"a": ape[arm], "b": ape["uniform"]}, lambda a, b: np.median(a) - np.median(b), a.boot)
+                    d2 = S.boot(sc, {"a": ape[arm], "b": ape["rand"]}, lambda a, b: np.median(a) - np.median(b), a.boot) if "rand" in ape else None
+                    res[f"{rung}|{arm}_vs_uniform|{k}"] = d1
                     if d2:
-                        res[f"{rung}|ig_vs_rand|{k}"] = d2
+                        res[f"{rung}|{arm}_vs_rand|{k}"] = d2
                     dv = f"{S.fmt(d1)} | {S.fmt(d2) if d2 else '-'}"
                 res[f"{rung}|{arm}|{k}"] = {"ape": m, "signed": g, "U_median": float(np.median(U[arm])), "n": len(common)}
-                L.append(f"| {k} | {arm} | {len(common)} / {len(set(sc))} | {S.fmt(m)} | {S.fmt(g)} | {np.median(U[arm]):.1f} | " + (dv if arm == "ig" else "- | -") + " |")
+                L.append(f"| {k} | {arm} | {len(common)} / {len(set(sc))} | {S.fmt(m)} | {S.fmt(g)} | {np.median(U[arm]):.1f} | " + dv + " |")
         # non-inferiority of IG at k < reference against uniform at the reference
         ref = table_by(runs, "uniform", a.ref_k, "ape")
         if ref and common and all(c in ref for c in common):
