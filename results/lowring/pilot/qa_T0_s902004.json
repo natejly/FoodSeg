@@ -1,0 +1,92 @@
+{
+ "scan": "s902004",
+ "kind": "plate",
+ "n_frames": 24,
+ "n_low_frames": 0,
+ "lowring": {},
+ "elev_stock": {
+  "min": 45.45474983566313,
+  "p50": 54.3606835724553,
+  "max": 86.4809000234417
+ },
+ "elev_low": null,
+ "dist_stock": {
+  "min": 0.23476410426809324,
+  "p50": 0.24557218048074242,
+  "max": 0.26959465990152726
+ },
+ "dist_low": null,
+ "cam_z_min_m": 0.18214169597508487,
+ "rim_clear_min_low_m": null,
+ "conf2_share_stock": {
+  "min": 0.95892333984375,
+  "p50": 0.9651387532552083,
+  "max": 0.9735514322916666
+ },
+ "conf2_share_low": null,
+ "depth_valid_share_low": null,
+ "items": [
+  {
+   "id": 1,
+   "name": "cookies",
+   "frames_visible": 24,
+   "visible_surface_frac": 0.6111111111111112,
+   "contact_surface_frac": 0.37300260126347085,
+   "volume_ml": 56.17806027071754
+  },
+  {
+   "id": 2,
+   "name": "chicken wings",
+   "frames_visible": 24,
+   "visible_surface_frac": 0.6525475751995089,
+   "contact_surface_frac": 0.02940454266421117,
+   "volume_ml": 82.80153837743694
+  },
+  {
+   "id": 3,
+   "name": "crab cake",
+   "frames_visible": 24,
+   "visible_surface_frac": 0.5968884567301014,
+   "contact_surface_frac": 0.013057369079038756,
+   "volume_ml": 31.426920305514297
+  }
+ ],
+ "min_frames_visible": 24,
+ "mean_visible_surface_frac": 0.6201823810135738,
+ "mean_contact_surface_frac": 0.13848817100224026,
+ "noise_profile": "iphone_v2",
+ "frames_per_arm_provenance": {
+  "arm": "T0",
+  "from_settled": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/segbench",
+  "stock_attempt": 0,
+  "n_items": 3,
+  "checked": [
+   "container",
+   "distractors",
+   "table",
+   "mat",
+   "rig",
+   "lighting",
+   "look",
+   "style",
+   "world_to_arkit",
+   "K",
+   "dof",
+   "items",
+   "meshes"
+  ],
+  "camera_replay_equals_stock": true,
+  "n_frames": 24,
+  "spec": {}
+ },
+ "vs_stock": {
+  "frames_compared": 24,
+  "depth_clean_max_abs_diff_m": 4.9814581871032715e-05,
+  "depth_clean_median_abs_diff_m": 0.0,
+  "frames_with_mask_diff": 0,
+  "mask_diff_pixels": 0,
+  "exported_pose_max_abs_diff": 0.0,
+  "item_volume_max_abs_diff_ml": 0.0,
+  "reproduces": true
+ }
+}

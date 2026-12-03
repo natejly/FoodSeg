@@ -1,0 +1,108 @@
+{
+ "scan": "s902000",
+ "kind": "plate",
+ "n_frames": 24,
+ "n_low_frames": 0,
+ "lowring": {},
+ "elev_stock": {
+  "min": 29.53116710759363,
+  "p50": 36.91860396506197,
+  "max": 84.61930735331853
+ },
+ "elev_low": null,
+ "dist_stock": {
+  "min": 0.33409090815030545,
+  "p50": 0.3701346296628262,
+  "max": 0.40326373861402487
+ },
+ "dist_low": null,
+ "cam_z_min_m": 0.19384082478224254,
+ "rim_clear_min_low_m": null,
+ "conf2_share_stock": {
+  "min": 0.9492390950520834,
+  "p50": 0.9663289388020833,
+  "max": 0.9754638671875
+ },
+ "conf2_share_low": null,
+ "depth_valid_share_low": null,
+ "items": [
+  {
+   "id": 1,
+   "name": "falafel",
+   "frames_visible": 24,
+   "visible_surface_frac": 0.7843905915894511,
+   "contact_surface_frac": 0.1856735566642908,
+   "volume_ml": 32.98671531421341
+  },
+  {
+   "id": 2,
+   "name": "chicken nugget",
+   "frames_visible": 24,
+   "visible_surface_frac": 0.7221926556679085,
+   "contact_surface_frac": 0.15841759801312755,
+   "volume_ml": 24.48586745047944
+  },
+  {
+   "id": 3,
+   "name": "avocado",
+   "frames_visible": 24,
+   "visible_surface_frac": 0.8473665852807813,
+   "contact_surface_frac": 0.04318102546215556,
+   "volume_ml": 86.41602531652727
+  },
+  {
+   "id": 4,
+   "name": "tomato slice",
+   "frames_visible": 24,
+   "visible_surface_frac": 0.8631707689955664,
+   "contact_surface_frac": 0.11099220302706009,
+   "volume_ml": 35.11891121444977
+  },
+  {
+   "id": 5,
+   "name": "muffin",
+   "frames_visible": 24,
+   "visible_surface_frac": 0.8621134020618557,
+   "contact_surface_frac": 0.1534676663542643,
+   "volume_ml": 50.88569587865053
+  }
+ ],
+ "min_frames_visible": 24,
+ "mean_visible_surface_frac": 0.8158468007191125,
+ "mean_contact_surface_frac": 0.13034640990417964,
+ "noise_profile": "iphone_v2",
+ "frames_per_arm_provenance": {
+  "arm": "T0",
+  "from_settled": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/segbench",
+  "stock_attempt": 0,
+  "n_items": 5,
+  "checked": [
+   "container",
+   "distractors",
+   "table",
+   "mat",
+   "rig",
+   "lighting",
+   "look",
+   "style",
+   "world_to_arkit",
+   "K",
+   "dof",
+   "items",
+   "meshes"
+  ],
+  "camera_replay_equals_stock": true,
+  "n_frames": 24,
+  "spec": {}
+ },
+ "vs_stock": {
+  "frames_compared": 24,
+  "depth_clean_max_abs_diff_m": 8.0108642578125e-05,
+  "depth_clean_median_abs_diff_m": 0.0,
+  "frames_with_mask_diff": 0,
+  "mask_diff_pixels": 0,
+  "exported_pose_max_abs_diff": 0.0,
+  "item_volume_max_abs_diff_ml": 0.0,
+  "reproduces": true
+ }
+}
