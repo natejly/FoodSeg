@@ -113,7 +113,7 @@ def load_scene(field: Path, run_root: Path, scene: str, sset: str, gtinfo: dict,
     sd.scene, sd.key, sd.Z = scene, f"{sset}:{scene}", Z
     sd.names = [norm(n) for n in Z["names"]]
     sd.counts = [int(c) for c in Z["counts"]]
-    sd.meta = {"stratum": manifest[scene].get("stratum"), "container": gtinfo[sd.key]["container"], "sparse": scene.startswith("s9010"), "n_items": manifest[scene].get("n_items")}
+    sd.meta = {"stratum": manifest[scene].get("stratum"), "container": gtinfo[sd.key]["container"], "sparse": scene.startswith("s9010"), "n_items": manifest[scene].get("n_items"), "recipe": manifest[scene].get("recipe")}
     gi = gtinfo[sd.key]
     arm = VS.scene_arm(j, sd.key, "raw", "none", gi)
     sd.gt = {int(g): {"name": d["name"], "vol": d["vol"], "item": (None if d["missed"] else d["item"]), "missed": d["missed"]} for g, d in arm["gt"].items()}
