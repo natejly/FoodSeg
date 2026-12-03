@@ -198,3 +198,64 @@ Not covered by the smoke test: SAM 3 / volume pipeline on the new scenes, TrueDe
 
 Code: `pipeline/eval/poolwide_{inventory,stage,census,add33,repair,repair_run,repair_report,patch,audit,pool,split}.py`, tests `pipeline/tests/test_poolwide_*.py` (22 tests, no cluster data needed), scripts `scripts/bouchet/poolwide_*`.
 Small result files: `results/poolwide/` (`inventory*`, `repair_*`, `audit.*`, `rejects_{extra,rep}.json`, `selection_*.json`, `v2/`, `raw/` = study outputs).
+
+
+## 9. nightgen2: overnight generation on pool v2 (started 2026-12-03 17:10 EST)
+
+Purpose (docs/CORRECTION_REFIT_AUDIT.md): the old held-out set is about 3 effective families and has been viewed with many models, and learned models are limited by the number of categories, so the most useful data now is a SEALED
+CONFIRM set of scenes built only from held-out v2 meshes, balanced across families, with as many FRESH families as possible (a family is fresh when no mesh of it was in the old 51-mesh pool, in any split), plus train / val scenes on the widened pool.
+**The CONFIRM set is sealed: this chain generates and quality-checks it only (QA gate incl. label volume vs rendered-mesh volume); no segmentation, volume, naming or correction method is run on it, no error is computed on it.**
+
+**Split revision (before any scene was generated).** SPLIT_v2 as first written (section 6) held out 7 fresh families (Bell Pepper, Burrito, Cereal bars + Nutrition bars, PBJ + Sandwich, Quesadilla, Shrimp, Tortilla_Chips), far below the 20 needed.
+Rule applied: the smallest move that reaches 20, i.e. every fresh family that the mesh-only placement rules can serve (at least one mesh eligible for a plate or a bowl: `placeable.json`) moves from train / val to held-out. That is 14 families:
+Asparagus, Biscuits, Brownies, Cabbage, Chocolate, Cucumber, Edamame, French_toast, Green_Bean + Green_beans, Sushi (from train), Frankfurter_Sandwich, French_Fry, Fried mushrooms, Taco (from val). Whole families move, so the split stays category- and family-disjoint.
+Result: held-out v2 = 135 meshes / 33 categories / 27 families, **21 fresh families** (23 categories; 3 other fresh families cannot be placed (Corn dog, Lasagna, Pasta_mixed_dishes are too large for the plate / bowl rules; they stay in train, unused));
+train = 176 meshes / 35 categories / 34 families, val = 34 / 7 / 6 (only 5 of them placeable: Kiwi, Falafel, Crab cake, Yeast_bread, Tomato). Consequences, stated plainly: val is narrow, and train gets almost no fresh category (1 family in the plan), so these 21 fresh families
+only enter training after the CONFIRM scoring has been done. `SPLIT_v2.json` was revised in place (field `revision`, `moved`); the earlier version is `SPLIT_v2_pre_ng2.json` (`results/poolwide/v2/`, also on the cluster). Nothing else (v1 `SPLIT.json`, nightgen outputs) changed.
+
+**Plan** (`eval/poolwide_ng2_plan.py`, `results/poolwide/ng2/{plan.json,queue.jsonl,families.json,plan_stats.json}`): scene composition is `eval.nightgen_plan.scene_items` unchanged (strata mixed / duplicates / lookalike / sparse x plate / bowl, crowded gap 0.1-0.4 mm, same flags as nightgen);
+what changes is who is drawn: the usage term of the draw weight makes FAMILIES equally likely (a family with 28 meshes is not drawn 28 times as often), and a family whose share of the planned items exceeds the cap (10 % CONFIRM, 12 % others; only when the pool has enough families for the cap to be feasible) is left out of the next scene.
+Planned CONFIRM (115 scenes per recipe, v1 and v2 compositions drawn separately): 230 scenes, 868 items, 26 families (21 fresh = 657 items = 76 %), maximum family share 8.9 %; family table of the plan (accepted scenes will differ by the QA rejects, the achieved table is written by `eval.poolwide_ng2_manifest report` to `$S/nightgen2/report/family_report.json` at the end):
+
+| family | fresh | meshes | planned CONFIRM items | share |
+|---|---|---|---|---|
+| Fried mushrooms | yes | 4 | 77 | 8.9 % |
+| Tortilla_Chips | yes | 4 | 73 | 8.4 % |
+| Gyoza | no | 4 | 72 | 8.3 % |
+| Sushi | yes | 6 | 64 | 7.4 % |
+| Shrimp | yes | 2 | 61 | 7.0 % |
+| Edamame | yes | 3 | 60 | 6.9 % |
+| Chicken (nugget, breast, tender, thighs, wings) | no | 28 | 60 | 6.9 % |
+| Green_Bean+Green_beans | yes | 6 | 58 | 6.7 % |
+| Peach | no | 4 | 49 | 5.6 % |
+| Asparagus | yes | 2 | 44 | 5.1 % |
+| Chocolate | yes | 2 | 43 | 5.0 % |
+| Bell Pepper | yes | 5 | 38 | 4.4 % |
+| Cereal bars+Nutrition bars | yes | 4 | 31 | 3.6 % |
+| Cabbage | yes | 4 | 25 | 2.9 % |
+| French_Fry | yes | 1 | 19 | 2.2 % |
+| Biscuits | yes | 7 | 17 | 2.0 % |
+| Cucumber | yes | 3 | 15 | 1.7 % |
+| Quickbread | no | 4 | 15 | 1.7 % |
+| Avocado | no | 7 | 15 | 1.7 % |
+| Brownies | yes | 3 | 9 | 1.0 % |
+| Peanut butter and jelly sandwiches+Sandwich | yes | 9 | 7 | 0.8 % |
+| French_toast | yes | 4 | 6 | 0.7 % |
+| Quesadilla | yes | 5 | 4 | 0.5 % |
+| Taco | yes | 4 | 3 | 0.3 % |
+| Frankfurter_Sandwich | yes | 4 | 2 | 0.2 % |
+| Burrito | yes | 3 | 1 | 0.1 % |
+
+Pork_Chop (held-out, old) is never placed (too large). The large fresh foods are rare because they rarely fit a plate next to others (Burrito 1 item, Frankfurter_Sandwich 2, Taco 3, Quesadilla 4, French_toast 6, PBJ + Sandwich 7): after QA rejects the CONFIRM set may cover fewer than 21 fresh families
+(`family_report.json` will say). Val plan: 5 families, max share 27 %; train plan: 28 families, max share 9.6 %.
+
+**Ids and sets** (also in `$S/nightgen2/README.md`, `results/poolwide/ng2/README.md`, and in every manifest row as `set`, `split`, `recipe`):
+s990000-s990114 CONFIRM recipe v1 (seed 991), s991000-s991114 CONFIRM recipe v2 (seed 992), s992000-s992057 val v1, s993000-s993057 val v2, s994000-s994169 train v1, s995000-s995169 train v2; `set: confirm` has `split: test`.
+s99 was unused (s91-s97 nightgen, s98 plating, s90 DEV / TEST). Targets: CONFIRM 200 accepted (about 100 per recipe), val 100, train 300; queue order CONFIRM first (v1 / v2 alternating), then 3 train : 1 val; a set stops being claimed when its target is reached.
+
+**Chain** (`scripts/bouchet/ng2_{lib.sh,worker.sbatch,fin.sbatch,ctl.sh}`, same design as nightgen with the three path edits built in: plan dir, collision cache `$S/poolwide/collision_v2`, `asset_rejects_v2.json`, `pool_v2_index.jsonl` for the QA gate):
+ONE job array `ng2_gen` (`--array=0-29%6`, `-p gpu_rtx6000,gpu_h100`, `--nice=300`, 3 h tasks; every task loops over atomic scene claims), CPU finisher `ng2_fin` (4 h self-resubmitting links, also the watchdog that submits a new array when none is queued and work remains):
+QA gate -> pass: `iphone_v2` scan (the batch output) plus the `lidar_v3b` nominal variant `v3b_nom` by `eval.lidarsim_make` from the same render (about 45 s CPU, 15 MB per scene; docs/LIDAR_SIM_V3.md) -> manifest row; fail: scan to `rejected/`, one retry with seed + 1000.
+Manifest `$S/nightgen2/manifest.jsonl` rows add `set`, `recipe`, `sensor_variants`, per item `family`, `family_fresh`, `mesh_in_old_pool`, `mass_suspect` (47 meshes), `pool_status`, `volume_source`, `volume_check`; per scene `families`, `n_fresh_items`, `fresh_item_share`.
+Guards: STOP file (`bash ng2_ctl.sh stop`), all three targets reached, scratch group quota >= 70 %, kept data >= 350 GB (and a projection: when kept + remaining x 0.4 GB would exceed it, train scenes are finalized without v3b), a generation failure rate above one third; no 09:00 deadline.
+Check: `ssh bouchet 'bash $S/poolwide/code_pw7/scripts/bouchet/ng2_ctl.sh status'`; log lines also in `$P/poolwide/STATUS.md` (prefix `ng2`).

@@ -1,106 +1,177 @@
 {
- "seed": 20261203,
- "rule": "SPLIT.json assignments kept; new category units to the split with the largest shape-kind-stratified deficit (target {'train': 0.65, 'val': 0.15, 'test': 0.2}); families merged as in v1",
- "base": "SPLIT.json (nightgen v1)",
+ "rule": "SPLIT_v2 with every fresh family that can be placed (>= 1 mesh eligible for a plate or a bowl) moved from train / val to held-out; fresh = no category of the family had a usable mesh in the old 51-mesh pool (SPLIT.json)",
+ "base": "SPLIT_v2.json (not modified)",
+ "moved": [
+  {
+   "family": "Asparagus",
+   "from": "train",
+   "categories": [
+    "Asparagus"
+   ],
+   "n_meshes": 2
+  },
+  {
+   "family": "Biscuits",
+   "from": "train",
+   "categories": [
+    "Biscuits"
+   ],
+   "n_meshes": 7
+  },
+  {
+   "family": "Brownies",
+   "from": "train",
+   "categories": [
+    "Brownies"
+   ],
+   "n_meshes": 3
+  },
+  {
+   "family": "Cabbage",
+   "from": "train",
+   "categories": [
+    "Cabbage"
+   ],
+   "n_meshes": 4
+  },
+  {
+   "family": "Chocolate",
+   "from": "train",
+   "categories": [
+    "Chocolate"
+   ],
+   "n_meshes": 2
+  },
+  {
+   "family": "Cucumber",
+   "from": "train",
+   "categories": [
+    "Cucumber"
+   ],
+   "n_meshes": 3
+  },
+  {
+   "family": "Edamame",
+   "from": "train",
+   "categories": [
+    "Edamame"
+   ],
+   "n_meshes": 3
+  },
+  {
+   "family": "Frankfurter_Sandwich",
+   "from": "val",
+   "categories": [
+    "Frankfurter_Sandwich"
+   ],
+   "n_meshes": 4
+  },
+  {
+   "family": "French_Fry",
+   "from": "val",
+   "categories": [
+    "French_Fry"
+   ],
+   "n_meshes": 1
+  },
+  {
+   "family": "French_toast",
+   "from": "train",
+   "categories": [
+    "French_toast"
+   ],
+   "n_meshes": 4
+  },
+  {
+   "family": "Fried mushrooms",
+   "from": "val",
+   "categories": [
+    "Fried mushrooms"
+   ],
+   "n_meshes": 4
+  },
+  {
+   "family": "Green_Bean+Green_beans",
+   "from": "train",
+   "categories": [
+    "Green_Bean"
+   ],
+   "n_meshes": 6
+  },
+  {
+   "family": "Sushi",
+   "from": "train",
+   "categories": [
+    "Sushi"
+   ],
+   "n_meshes": 6
+  },
+  {
+   "family": "Taco",
+   "from": "val",
+   "categories": [
+    "Taco"
+   ],
+   "n_meshes": 4
+  }
+ ],
  "counts": {
   "train": {
-   "meshes": 216,
-   "categories": 45,
-   "units": 44,
+   "meshes": 176,
+   "categories": 35,
+   "units": 34,
    "kinds": {
-    "bulky": 93,
-    "elongated": 37,
+    "bulky": 82,
+    "elongated": 32,
     "floret": 11,
-    "flat": 51,
-    "piece": 24
+    "flat": 34,
+    "piece": 17
    },
    "chicken_categories": 0
   },
   "val": {
-   "meshes": 47,
-   "categories": 11,
-   "units": 10,
+   "meshes": 34,
+   "categories": 7,
+   "units": 6,
    "kinds": {
-    "elongated": 12,
-    "flat": 12,
-    "piece": 10,
-    "bulky": 13
+    "elongated": 6,
+    "flat": 10,
+    "piece": 7,
+    "bulky": 11
    },
    "chicken_categories": 0
   },
   "test": {
-   "meshes": 82,
-   "categories": 19,
-   "units": 13,
+   "meshes": 135,
+   "categories": 33,
+   "units": 27,
    "kinds": {
-    "bulky": 35,
-    "flat": 22,
-    "piece": 14,
-    "elongated": 11
+    "bulky": 48,
+    "flat": 41,
+    "piece": 24,
+    "elongated": 22
    },
    "chicken_categories": 5
-  }
- },
- "counts_v1": {
-  "train": {
-   "meshes": 33,
-   "categories": 32,
-   "kinds": {
-    "bulky": 9,
-    "elongated": 7,
-    "floret": 2,
-    "flat": 11,
-    "piece": 4
-   }
-  },
-  "val": {
-   "meshes": 7,
-   "categories": 7,
-   "kinds": {
-    "elongated": 1,
-    "flat": 2,
-    "piece": 2,
-    "bulky": 2
-   }
-  },
-  "test": {
-   "meshes": 11,
-   "categories": 9,
-   "kinds": {
-    "bulky": 4,
-    "flat": 4,
-    "piece": 2,
-    "elongated": 1
-   }
   }
  },
  "categories": {
   "train": [
    "Apple",
-   "Asparagus",
    "Bagel",
    "Baked_Potato",
    "Banana",
-   "Biscuits",
    "Breaded_Fish",
    "Broccoli",
-   "Brownies",
    "Burger",
-   "Cabbage",
    "Cake",
    "Carrot",
    "Cauliflower",
-   "Chocolate",
    "Cinnamon_Roll",
    "Cookies",
    "Corn dog",
    "Croissant",
-   "Cucumber",
    "Doughnut",
-   "Edamame",
    "Egg",
-   "French_toast",
-   "Green_Bean",
    "Lasagna",
    "Lobster",
    "Mango",
@@ -116,7 +187,6 @@
    "Salmon_Grill",
    "Sausages",
    "Strawberry",
-   "Sushi",
    "Sweet Potato",
    "Tofu",
    "Tortilla",
@@ -126,25 +196,33 @@
    "Corn_Stick",
    "Crab cake",
    "Falafel",
-   "Frankfurter_Sandwich",
-   "French_Fry",
-   "Fried mushrooms",
    "Kiwi",
-   "Taco",
    "Tomato",
    "Tomato_slice",
    "Yeast_bread"
   ],
   "test": [
+   "Asparagus",
    "Avocado",
    "Bell Pepper",
+   "Biscuits",
+   "Brownies",
    "Burrito",
+   "Cabbage",
    "Cereal bars",
    "Chicken_Nugget",
    "Chicken_breast",
    "Chicken_tender",
    "Chicken_thighs",
    "Chicken_wings",
+   "Chocolate",
+   "Cucumber",
+   "Edamame",
+   "Frankfurter_Sandwich",
+   "French_Fry",
+   "French_toast",
+   "Fried mushrooms",
+   "Green_Bean",
    "Gyoza",
    "Nutrition bars",
    "Peach",
@@ -154,6 +232,8 @@
    "Quickbread",
    "Sandwich",
    "Shrimp",
+   "Sushi",
+   "Taco",
    "Tortilla_Chips"
   ]
  },
@@ -186,6 +266,55 @@
    "Nutrition bars"
   ]
  ],
+ "fresh_families_heldout": [
+  "Asparagus",
+  "Bell Pepper",
+  "Biscuits",
+  "Brownies",
+  "Burrito",
+  "Cabbage",
+  "Cereal bars+Nutrition bars",
+  "Chocolate",
+  "Cucumber",
+  "Edamame",
+  "Frankfurter_Sandwich",
+  "French_Fry",
+  "French_toast",
+  "Fried mushrooms",
+  "Green_Bean+Green_beans",
+  "Peanut butter and jelly sandwiches+Sandwich",
+  "Quesadilla",
+  "Shrimp",
+  "Sushi",
+  "Taco",
+  "Tortilla_Chips"
+ ],
+ "fresh_families_heldout_placeable": [
+  "Asparagus",
+  "Bell Pepper",
+  "Biscuits",
+  "Brownies",
+  "Burrito",
+  "Cabbage",
+  "Cereal bars+Nutrition bars",
+  "Chocolate",
+  "Cucumber",
+  "Edamame",
+  "Frankfurter_Sandwich",
+  "French_Fry",
+  "French_toast",
+  "Fried mushrooms",
+  "Green_Bean+Green_beans",
+  "Peanut butter and jelly sandwiches+Sandwich",
+  "Quesadilla",
+  "Shrimp",
+  "Sushi",
+  "Taco",
+  "Tortilla_Chips"
+ ],
+ "n_fresh_heldout": 21,
+ "n_fresh_heldout_placeable": 21,
+ "n_fresh_categories_heldout_placeable": 23,
  "meshes": [
   {
    "id": "metafood3d_Apple_apple_2",
@@ -818,7 +947,7 @@
    "id": "metafood3d_Brownies_brownies_3",
    "category": "Brownies",
    "name": "brownies",
-   "split": "train",
+   "split": "test",
    "status": "usable",
    "shape_kind": "flat",
    "volume_ml": 112.5,
@@ -884,7 +1013,7 @@
    "id": "metafood3d_Chocolate_new_chocolate_4",
    "category": "Chocolate",
    "name": "chocolate",
-   "split": "train",
+   "split": "test",
    "status": "usable_downranked",
    "shape_kind": "flat",
    "volume_ml": 27.9,
@@ -1126,7 +1255,7 @@
    "id": "metafood3d_Asparagus_new_asparagus_1",
    "category": "Asparagus",
    "name": "asparagus",
-   "split": "train",
+   "split": "test",
    "status": "usable",
    "shape_kind": "flat",
    "volume_ml": 5.1,
@@ -1137,7 +1266,7 @@
    "id": "metafood3d_Asparagus_new_asparagus_2",
    "category": "Asparagus",
    "name": "asparagus",
-   "split": "train",
+   "split": "test",
    "status": "usable",
    "shape_kind": "flat",
    "volume_ml": 7.3,
@@ -1291,7 +1420,7 @@
    "id": "metafood3d_Biscuits_biscuit_5",
    "category": "Biscuits",
    "name": "biscuits",
-   "split": "train",
+   "split": "test",
    "status": "usable",
    "shape_kind": "bulky",
    "volume_ml": 86.7,
@@ -1302,7 +1431,7 @@
    "id": "metafood3d_Biscuits_biscuit_6",
    "category": "Biscuits",
    "name": "biscuits",
-   "split": "train",
+   "split": "test",
    "status": "usable",
    "shape_kind": "bulky",
    "volume_ml": 88.6,
@@ -1313,7 +1442,7 @@
    "id": "metafood3d_Biscuits_new_biscuit_4",
    "category": "Biscuits",
    "name": "biscuits",
-   "split": "train",
+   "split": "test",
    "status": "usable",
    "shape_kind": "bulky",
    "volume_ml": 88.4,
@@ -1346,7 +1475,7 @@
    "id": "metafood3d_Brownies_brownies_5",
    "category": "Brownies",
    "name": "brownies",
-   "split": "train",
+   "split": "test",
    "status": "usable",
    "shape_kind": "bulky",
    "volume_ml": 114.8,
@@ -1489,7 +1618,7 @@
    "id": "metafood3d_Chocolate_new_chocolate_2",
    "category": "Chocolate",
    "name": "chocolate",
-   "split": "train",
+   "split": "test",
    "status": "usable_downranked",
    "shape_kind": "flat",
    "volume_ml": 17.3,
@@ -1610,7 +1739,7 @@
    "id": "metafood3d_Edamame_new_edamame_1",
    "category": "Edamame",
    "name": "edamame",
-   "split": "train",
+   "split": "test",
    "status": "usable_downranked",
    "shape_kind": "flat",
    "volume_ml": 3.6,
@@ -1621,7 +1750,7 @@
    "id": "metafood3d_Edamame_new_edamame_2",
    "category": "Edamame",
    "name": "edamame",
-   "split": "train",
+   "split": "test",
    "status": "usable",
    "shape_kind": "flat",
    "volume_ml": 4.9,
@@ -1632,7 +1761,7 @@
    "id": "metafood3d_Edamame_new_edamame_4",
    "category": "Edamame",
    "name": "edamame",
-   "split": "train",
+   "split": "test",
    "status": "usable_downranked",
    "shape_kind": "bulky",
    "volume_ml": 169.7,
@@ -1676,7 +1805,7 @@
    "id": "metafood3d_Frankfurter_Sandwich_frank_sandwich_5",
    "category": "Frankfurter_Sandwich",
    "name": "frankfurter sandwich",
-   "split": "val",
+   "split": "test",
    "status": "usable",
    "shape_kind": "elongated",
    "volume_ml": 180.4,
@@ -1687,7 +1816,7 @@
    "id": "metafood3d_French_Fry_new_waffle_fry_1",
    "category": "French_Fry",
    "name": "french fry",
-   "split": "val",
+   "split": "test",
    "status": "usable",
    "shape_kind": "flat",
    "volume_ml": 16.4,
@@ -1698,7 +1827,7 @@
    "id": "metafood3d_Green_Bean_green_bean_1",
    "category": "Green_Bean",
    "name": "green bean",
-   "split": "train",
+   "split": "test",
    "status": "usable_downranked",
    "shape_kind": "flat",
    "volume_ml": 9.9,
@@ -1709,7 +1838,7 @@
    "id": "metafood3d_Green_Bean_green_bean_2",
    "category": "Green_Bean",
    "name": "green bean",
-   "split": "train",
+   "split": "test",
    "status": "usable_downranked",
    "shape_kind": "flat",
    "volume_ml": 3.3,
@@ -1720,7 +1849,7 @@
    "id": "metafood3d_Green_Bean_new_green_bean_1",
    "category": "Green_Bean",
    "name": "green bean",
-   "split": "train",
+   "split": "test",
    "status": "usable",
    "shape_kind": "flat",
    "volume_ml": 6.6,
@@ -1731,7 +1860,7 @@
    "id": "metafood3d_Green_Bean_new_green_bean_2",
    "category": "Green_Bean",
    "name": "green bean",
-   "split": "train",
+   "split": "test",
    "status": "usable",
    "shape_kind": "flat",
    "volume_ml": 6.9,
@@ -1742,7 +1871,7 @@
    "id": "metafood3d_Green_Bean_new_green_bean_3",
    "category": "Green_Bean",
    "name": "green bean",
-   "split": "train",
+   "split": "test",
    "status": "usable_downranked",
    "shape_kind": "flat",
    "volume_ml": 4.4,
@@ -1753,7 +1882,7 @@
    "id": "metafood3d_Green_Bean_new_green_bean_4",
    "category": "Green_Bean",
    "name": "green bean",
-   "split": "train",
+   "split": "test",
    "status": "usable",
    "shape_kind": "flat",
    "volume_ml": 6.6,
@@ -2248,7 +2377,7 @@
    "id": "metafood3d_Biscuits_biscuit1",
    "category": "Biscuits",
    "name": "biscuits",
-   "split": "train",
+   "split": "test",
    "status": "usable_downranked",
    "shape_kind": "bulky",
    "volume_ml": 112.4,
@@ -2259,7 +2388,7 @@
    "id": "metafood3d_Biscuits_biscuit2",
    "category": "Biscuits",
    "name": "biscuits",
-   "split": "train",
+   "split": "test",
    "status": "usable_downranked",
    "shape_kind": "bulky",
    "volume_ml": 116.9,
@@ -2270,7 +2399,7 @@
    "id": "metafood3d_Biscuits_biscuit3",
    "category": "Biscuits",
    "name": "biscuits",
-   "split": "train",
+   "split": "test",
    "status": "usable_downranked",
    "shape_kind": "bulky",
    "volume_ml": 120.2,
@@ -2281,7 +2410,7 @@
    "id": "metafood3d_Biscuits_new_biscuit_1",
    "category": "Biscuits",
    "name": "biscuits",
-   "split": "train",
+   "split": "test",
    "status": "usable",
    "shape_kind": "bulky",
    "volume_ml": 228.0,
@@ -2391,7 +2520,7 @@
    "id": "metafood3d_Brownies_brownies_4",
    "category": "Brownies",
    "name": "brownies",
-   "split": "train",
+   "split": "test",
    "status": "usable",
    "shape_kind": "flat",
    "volume_ml": 104.4,
@@ -2468,7 +2597,7 @@
    "id": "metafood3d_Cabbage_cabbage_1",
    "category": "Cabbage",
    "name": "cabbage",
-   "split": "train",
+   "split": "test",
    "status": "usable",
    "shape_kind": "piece",
    "volume_ml": 55.5,
@@ -2479,7 +2608,7 @@
    "id": "metafood3d_Cabbage_cabbage_3",
    "category": "Cabbage",
    "name": "cabbage",
-   "split": "train",
+   "split": "test",
    "status": "usable",
    "shape_kind": "piece",
    "volume_ml": 55.3,
@@ -2490,7 +2619,7 @@
    "id": "metafood3d_Cabbage_cabbage_6",
    "category": "Cabbage",
    "name": "cabbage",
-   "split": "train",
+   "split": "test",
    "status": "usable_downranked",
    "shape_kind": "bulky",
    "volume_ml": 63.2,
@@ -2842,7 +2971,7 @@
    "id": "metafood3d_Cucumber_new_cucumber_2",
    "category": "Cucumber",
    "name": "cucumber",
-   "split": "train",
+   "split": "test",
    "status": "usable",
    "shape_kind": "elongated",
    "volume_ml": 65.8,
@@ -2853,7 +2982,7 @@
    "id": "metafood3d_Cucumber_new_cucumber_3",
    "category": "Cucumber",
    "name": "cucumber",
-   "split": "train",
+   "split": "test",
    "status": "usable_downranked",
    "shape_kind": "elongated",
    "volume_ml": 112.5,
@@ -2864,7 +2993,7 @@
    "id": "metafood3d_Cucumber_new_cucumber_5",
    "category": "Cucumber",
    "name": "cucumber",
-   "split": "train",
+   "split": "test",
    "status": "usable",
    "shape_kind": "flat",
    "volume_ml": 60.4,
@@ -2941,7 +3070,7 @@
    "id": "metafood3d_Frankfurter_Sandwich_frank_sandwich_2",
    "category": "Frankfurter_Sandwich",
    "name": "frankfurter sandwich",
-   "split": "val",
+   "split": "test",
    "status": "usable_downranked",
    "shape_kind": "elongated",
    "volume_ml": 589.8,
@@ -2952,7 +3081,7 @@
    "id": "metafood3d_Frankfurter_Sandwich_frank_sandwich_3",
    "category": "Frankfurter_Sandwich",
    "name": "frankfurter sandwich",
-   "split": "val",
+   "split": "test",
    "status": "usable",
    "shape_kind": "elongated",
    "volume_ml": 286.3,
@@ -2963,7 +3092,7 @@
    "id": "metafood3d_French_toast_toast_2",
    "category": "French_toast",
    "name": "french toast",
-   "split": "train",
+   "split": "test",
    "status": "usable_downranked",
    "shape_kind": "bulky",
    "volume_ml": 392.6,
@@ -2974,7 +3103,7 @@
    "id": "metafood3d_French_toast_toast_3",
    "category": "French_toast",
    "name": "french toast",
-   "split": "train",
+   "split": "test",
    "status": "usable",
    "shape_kind": "elongated",
    "volume_ml": 162.2,
@@ -2985,7 +3114,7 @@
    "id": "metafood3d_French_toast_toast_4",
    "category": "French_toast",
    "name": "french toast",
-   "split": "train",
+   "split": "test",
    "status": "usable",
    "shape_kind": "elongated",
    "volume_ml": 108.6,
@@ -2996,7 +3125,7 @@
    "id": "metafood3d_French_toast_toast_5",
    "category": "French_toast",
    "name": "french toast",
-   "split": "train",
+   "split": "test",
    "status": "usable",
    "shape_kind": "elongated",
    "volume_ml": 121.4,
@@ -3007,7 +3136,7 @@
    "id": "metafood3d_Fried mushrooms_new_fried_mushroom_1",
    "category": "Fried mushrooms",
    "name": "fried mushrooms",
-   "split": "val",
+   "split": "test",
    "status": "usable",
    "shape_kind": "piece",
    "volume_ml": 16.0,
@@ -3018,7 +3147,7 @@
    "id": "metafood3d_Fried mushrooms_new_fried_mushroom_3",
    "category": "Fried mushrooms",
    "name": "fried mushrooms",
-   "split": "val",
+   "split": "test",
    "status": "usable",
    "shape_kind": "flat",
    "volume_ml": 11.7,
@@ -3029,7 +3158,7 @@
    "id": "metafood3d_Fried mushrooms_new_fried_mushroom_4",
    "category": "Fried mushrooms",
    "name": "fried mushrooms",
-   "split": "val",
+   "split": "test",
    "status": "usable",
    "shape_kind": "piece",
    "volume_ml": 17.6,
@@ -3040,7 +3169,7 @@
    "id": "metafood3d_Fried mushrooms_new_fried_mushroom_5",
    "category": "Fried mushrooms",
    "name": "fried mushrooms",
-   "split": "val",
+   "split": "test",
    "status": "usable",
    "shape_kind": "piece",
    "volume_ml": 13.2,
@@ -3656,7 +3785,7 @@
    "id": "metafood3d_Sushi_sushi_1",
    "category": "Sushi",
    "name": "sushi",
-   "split": "train",
+   "split": "test",
    "status": "usable",
    "shape_kind": "piece",
    "volume_ml": 42.9,
@@ -3667,7 +3796,7 @@
    "id": "metafood3d_Sushi_sushi_2",
    "category": "Sushi",
    "name": "sushi",
-   "split": "train",
+   "split": "test",
    "status": "usable",
    "shape_kind": "flat",
    "volume_ml": 28.0,
@@ -3678,7 +3807,7 @@
    "id": "metafood3d_Sushi_sushi_6",
    "category": "Sushi",
    "name": "sushi",
-   "split": "train",
+   "split": "test",
    "status": "usable",
    "shape_kind": "piece",
    "volume_ml": 33.1,
@@ -3689,7 +3818,7 @@
    "id": "metafood3d_Sushi_sushi_7",
    "category": "Sushi",
    "name": "sushi",
-   "split": "train",
+   "split": "test",
    "status": "usable",
    "shape_kind": "piece",
    "volume_ml": 28.8,
@@ -3700,7 +3829,7 @@
    "id": "metafood3d_Sushi_sushi_8",
    "category": "Sushi",
    "name": "sushi",
-   "split": "train",
+   "split": "test",
    "status": "usable",
    "shape_kind": "flat",
    "volume_ml": 32.3,
@@ -3711,7 +3840,7 @@
    "id": "metafood3d_Sushi_sushi_9",
    "category": "Sushi",
    "name": "sushi",
-   "split": "train",
+   "split": "test",
    "status": "usable",
    "shape_kind": "piece",
    "volume_ml": 22.2,
@@ -3722,7 +3851,7 @@
    "id": "metafood3d_Taco_new_taco_1",
    "category": "Taco",
    "name": "taco",
-   "split": "val",
+   "split": "test",
    "status": "usable",
    "shape_kind": "bulky",
    "volume_ml": 141.0,
@@ -3733,7 +3862,7 @@
    "id": "metafood3d_Taco_new_taco_2",
    "category": "Taco",
    "name": "taco",
-   "split": "val",
+   "split": "test",
    "status": "usable",
    "shape_kind": "elongated",
    "volume_ml": 137.1,
@@ -3744,7 +3873,7 @@
    "id": "metafood3d_Taco_new_taco_4",
    "category": "Taco",
    "name": "taco",
-   "split": "val",
+   "split": "test",
    "status": "usable",
    "shape_kind": "bulky",
    "volume_ml": 222.1,
@@ -3755,7 +3884,7 @@
    "id": "metafood3d_Taco_taco_1",
    "category": "Taco",
    "name": "taco",
-   "split": "val",
+   "split": "test",
    "status": "usable",
    "shape_kind": "elongated",
    "volume_ml": 151.8,
@@ -3898,7 +4027,7 @@
    "id": "metafood3d_Cabbage_cabbage_2",
    "category": "Cabbage",
    "name": "cabbage",
-   "split": "train",
+   "split": "test",
    "status": "usable",
    "shape_kind": "piece",
    "volume_ml": 45.9,
@@ -3953,7 +4082,7 @@
    "id": "metafood3d_Frankfurter_Sandwich_frank_sandwich_4",
    "category": "Frankfurter_Sandwich",
    "name": "frankfurter sandwich",
-   "split": "val",
+   "split": "test",
    "status": "usable",
    "shape_kind": "elongated",
    "volume_ml": 275.2,
@@ -3982,5 +4111,123 @@
    "origin": "v2_repaired",
    "new_category": false
   }
- ]
+ ],
+ "revision": {
+  "date": "2026-12-03",
+  "reason": "nightgen2 CONFIRM set needs >= 20 fresh families; SPLIT_v2 held out 7. The 14 fresh families that the mesh-only placement rules can serve were moved from train / val to held-out before any scene was generated. Original: SPLIT_v2_pre_ng2.json",
+  "moved": [
+   {
+    "family": "Asparagus",
+    "from": "train",
+    "categories": [
+     "Asparagus"
+    ],
+    "n_meshes": 2
+   },
+   {
+    "family": "Biscuits",
+    "from": "train",
+    "categories": [
+     "Biscuits"
+    ],
+    "n_meshes": 7
+   },
+   {
+    "family": "Brownies",
+    "from": "train",
+    "categories": [
+     "Brownies"
+    ],
+    "n_meshes": 3
+   },
+   {
+    "family": "Cabbage",
+    "from": "train",
+    "categories": [
+     "Cabbage"
+    ],
+    "n_meshes": 4
+   },
+   {
+    "family": "Chocolate",
+    "from": "train",
+    "categories": [
+     "Chocolate"
+    ],
+    "n_meshes": 2
+   },
+   {
+    "family": "Cucumber",
+    "from": "train",
+    "categories": [
+     "Cucumber"
+    ],
+    "n_meshes": 3
+   },
+   {
+    "family": "Edamame",
+    "from": "train",
+    "categories": [
+     "Edamame"
+    ],
+    "n_meshes": 3
+   },
+   {
+    "family": "Frankfurter_Sandwich",
+    "from": "val",
+    "categories": [
+     "Frankfurter_Sandwich"
+    ],
+    "n_meshes": 4
+   },
+   {
+    "family": "French_Fry",
+    "from": "val",
+    "categories": [
+     "French_Fry"
+    ],
+    "n_meshes": 1
+   },
+   {
+    "family": "French_toast",
+    "from": "train",
+    "categories": [
+     "French_toast"
+    ],
+    "n_meshes": 4
+   },
+   {
+    "family": "Fried mushrooms",
+    "from": "val",
+    "categories": [
+     "Fried mushrooms"
+    ],
+    "n_meshes": 4
+   },
+   {
+    "family": "Green_Bean+Green_beans",
+    "from": "train",
+    "categories": [
+     "Green_Bean"
+    ],
+    "n_meshes": 6
+   },
+   {
+    "family": "Sushi",
+    "from": "train",
+    "categories": [
+     "Sushi"
+    ],
+    "n_meshes": 6
+   },
+   {
+    "family": "Taco",
+    "from": "val",
+    "categories": [
+     "Taco"
+    ],
+    "n_meshes": 4
+   }
+  ]
+ }
 }

@@ -1,0 +1,377 @@
+{
+ "Apple": {
+  "plate": 5,
+  "bowl": 0,
+  "n": 7
+ },
+ "Avocado": {
+  "plate": 7,
+  "bowl": 2,
+  "n": 7
+ },
+ "Bagel": {
+  "plate": 1,
+  "bowl": 0,
+  "n": 8
+ },
+ "Baked_Potato": {
+  "plate": 4,
+  "bowl": 0,
+  "n": 6
+ },
+ "Banana": {
+  "plate": 0,
+  "bowl": 0,
+  "n": 7
+ },
+ "Breaded_Fish": {
+  "plate": 8,
+  "bowl": 1,
+  "n": 9
+ },
+ "Broccoli": {
+  "plate": 5,
+  "bowl": 3,
+  "n": 7
+ },
+ "Burger": {
+  "plate": 1,
+  "bowl": 0,
+  "n": 6
+ },
+ "Cake": {
+  "plate": 2,
+  "bowl": 0,
+  "n": 4
+ },
+ "Carrot": {
+  "plate": 1,
+  "bowl": 0,
+  "n": 6
+ },
+ "Cauliflower": {
+  "plate": 4,
+  "bowl": 4,
+  "n": 4
+ },
+ "Chicken_Nugget": {
+  "plate": 7,
+  "bowl": 7,
+  "n": 7
+ },
+ "Chicken_breast": {
+  "plate": 3,
+  "bowl": 0,
+  "n": 4
+ },
+ "Chicken_tender": {
+  "plate": 5,
+  "bowl": 2,
+  "n": 5
+ },
+ "Chicken_wings": {
+  "plate": 6,
+  "bowl": 2,
+  "n": 6
+ },
+ "Cinnamon_Roll": {
+  "plate": 3,
+  "bowl": 1,
+  "n": 7
+ },
+ "Cookies": {
+  "plate": 5,
+  "bowl": 5,
+  "n": 5
+ },
+ "Corn_Stick": {
+  "plate": 0,
+  "bowl": 0,
+  "n": 6
+ },
+ "Crab cake": {
+  "plate": 4,
+  "bowl": 4,
+  "n": 4
+ },
+ "Croissant": {
+  "plate": 5,
+  "bowl": 0,
+  "n": 5
+ },
+ "Doughnut": {
+  "plate": 6,
+  "bowl": 0,
+  "n": 6
+ },
+ "Egg": {
+  "plate": 3,
+  "bowl": 3,
+  "n": 3
+ },
+ "Falafel": {
+  "plate": 5,
+  "bowl": 5,
+  "n": 5
+ },
+ "Gyoza": {
+  "plate": 4,
+  "bowl": 4,
+  "n": 4
+ },
+ "Kiwi": {
+  "plate": 5,
+  "bowl": 3,
+  "n": 5
+ },
+ "Lobster": {
+  "plate": 1,
+  "bowl": 0,
+  "n": 2
+ },
+ "Mango": {
+  "plate": 1,
+  "bowl": 0,
+  "n": 5
+ },
+ "Meatloaf": {
+  "plate": 5,
+  "bowl": 4,
+  "n": 5
+ },
+ "Melons": {
+  "plate": 6,
+  "bowl": 5,
+  "n": 6
+ },
+ "Muffin": {
+  "plate": 5,
+  "bowl": 2,
+  "n": 5
+ },
+ "Omelet": {
+  "plate": 1,
+  "bowl": 0,
+  "n": 7
+ },
+ "Onion": {
+  "plate": 4,
+  "bowl": 1,
+  "n": 5
+ },
+ "Pancake": {
+  "plate": 3,
+  "bowl": 2,
+  "n": 5
+ },
+ "Peach": {
+  "plate": 4,
+  "bowl": 1,
+  "n": 4
+ },
+ "Pie": {
+  "plate": 6,
+  "bowl": 0,
+  "n": 6
+ },
+ "Pizza": {
+  "plate": 2,
+  "bowl": 0,
+  "n": 3
+ },
+ "Pork_Chop": {
+  "plate": 3,
+  "bowl": 0,
+  "n": 3
+ },
+ "Quickbread": {
+  "plate": 4,
+  "bowl": 0,
+  "n": 4
+ },
+ "Salmon_Grill": {
+  "plate": 8,
+  "bowl": 3,
+  "n": 8
+ },
+ "Sausages": {
+  "plate": 3,
+  "bowl": 1,
+  "n": 3
+ },
+ "Strawberry": {
+  "plate": 3,
+  "bowl": 3,
+  "n": 3
+ },
+ "Sweet Potato": {
+  "plate": 2,
+  "bowl": 0,
+  "n": 3
+ },
+ "Tofu": {
+  "plate": 4,
+  "bowl": 4,
+  "n": 4
+ },
+ "Tomato": {
+  "plate": 4,
+  "bowl": 2,
+  "n": 5
+ },
+ "Tomato_slice": {
+  "plate": 4,
+  "bowl": 4,
+  "n": 4
+ },
+ "Tortilla": {
+  "plate": 0,
+  "bowl": 0,
+  "n": 2
+ },
+ "Waffle": {
+  "plate": 4,
+  "bowl": 2,
+  "n": 6
+ },
+ "Yeast_bread": {
+  "plate": 5,
+  "bowl": 2,
+  "n": 5
+ },
+ "Brownies": {
+  "plate": 3,
+  "bowl": 0,
+  "n": 3
+ },
+ "Chocolate": {
+  "plate": 2,
+  "bowl": 2,
+  "n": 2
+ },
+ "Asparagus": {
+  "plate": 2,
+  "bowl": 0,
+  "n": 2
+ },
+ "Biscuits": {
+  "plate": 7,
+  "bowl": 3,
+  "n": 7
+ },
+ "Burrito": {
+  "plate": 1,
+  "bowl": 0,
+  "n": 3
+ },
+ "Cereal bars": {
+  "plate": 3,
+  "bowl": 3,
+  "n": 3
+ },
+ "Chicken_thighs": {
+  "plate": 5,
+  "bowl": 0,
+  "n": 6
+ },
+ "Corn dog": {
+  "plate": 0,
+  "bowl": 0,
+  "n": 5
+ },
+ "Edamame": {
+  "plate": 2,
+  "bowl": 2,
+  "n": 3
+ },
+ "Frankfurter_Sandwich": {
+  "plate": 1,
+  "bowl": 0,
+  "n": 4
+ },
+ "French_Fry": {
+  "plate": 1,
+  "bowl": 1,
+  "n": 1
+ },
+ "Green_Bean": {
+  "plate": 6,
+  "bowl": 3,
+  "n": 6
+ },
+ "Shrimp": {
+  "plate": 2,
+  "bowl": 2,
+  "n": 2
+ },
+ "Tortilla_Chips": {
+  "plate": 4,
+  "bowl": 4,
+  "n": 4
+ },
+ "Bell Pepper": {
+  "plate": 4,
+  "bowl": 4,
+  "n": 5
+ },
+ "Cabbage": {
+  "plate": 4,
+  "bowl": 1,
+  "n": 4
+ },
+ "Cucumber": {
+  "plate": 3,
+  "bowl": 1,
+  "n": 3
+ },
+ "French_toast": {
+  "plate": 3,
+  "bowl": 0,
+  "n": 4
+ },
+ "Fried mushrooms": {
+  "plate": 4,
+  "bowl": 4,
+  "n": 4
+ },
+ "Lasagna": {
+  "plate": 0,
+  "bowl": 0,
+  "n": 1
+ },
+ "Nutrition bars": {
+  "plate": 1,
+  "bowl": 1,
+  "n": 1
+ },
+ "Pasta_mixed_dishes": {
+  "plate": 0,
+  "bowl": 0,
+  "n": 2
+ },
+ "Peanut butter and jelly sandwiches": {
+  "plate": 2,
+  "bowl": 0,
+  "n": 5
+ },
+ "Quesadilla": {
+  "plate": 5,
+  "bowl": 0,
+  "n": 5
+ },
+ "Sandwich": {
+  "plate": 3,
+  "bowl": 0,
+  "n": 4
+ },
+ "Sushi": {
+  "plate": 6,
+  "bowl": 6,
+  "n": 6
+ },
+ "Taco": {
+  "plate": 4,
+  "bowl": 0,
+  "n": 4
+ }
+}

@@ -1,0 +1,546 @@
+{
+ "Apple": {
+  "split": "train",
+  "fresh": false,
+  "categories": [
+   "Apple"
+  ],
+  "n_meshes": 7
+ },
+ "Avocado": {
+  "split": "test",
+  "fresh": false,
+  "categories": [
+   "Avocado"
+  ],
+  "n_meshes": 7
+ },
+ "Bagel": {
+  "split": "train",
+  "fresh": false,
+  "categories": [
+   "Bagel"
+  ],
+  "n_meshes": 8
+ },
+ "Baked_Potato+Sweet Potato": {
+  "split": "train",
+  "fresh": false,
+  "categories": [
+   "Baked_Potato",
+   "Sweet Potato"
+  ],
+  "n_meshes": 9
+ },
+ "Banana": {
+  "split": "train",
+  "fresh": false,
+  "categories": [
+   "Banana"
+  ],
+  "n_meshes": 7
+ },
+ "Breaded_Fish": {
+  "split": "train",
+  "fresh": false,
+  "categories": [
+   "Breaded_Fish"
+  ],
+  "n_meshes": 9
+ },
+ "Broccoli": {
+  "split": "train",
+  "fresh": false,
+  "categories": [
+   "Broccoli"
+  ],
+  "n_meshes": 7
+ },
+ "Burger": {
+  "split": "train",
+  "fresh": false,
+  "categories": [
+   "Burger"
+  ],
+  "n_meshes": 6
+ },
+ "Cake": {
+  "split": "train",
+  "fresh": false,
+  "categories": [
+   "Cake"
+  ],
+  "n_meshes": 4
+ },
+ "Carrot": {
+  "split": "train",
+  "fresh": false,
+  "categories": [
+   "Carrot"
+  ],
+  "n_meshes": 6
+ },
+ "Cauliflower": {
+  "split": "train",
+  "fresh": false,
+  "categories": [
+   "Cauliflower"
+  ],
+  "n_meshes": 4
+ },
+ "Chicken_Nugget+Chicken_breast+Chicken_tender+Chicken_thighs+Chicken_wings": {
+  "split": "test",
+  "fresh": false,
+  "categories": [
+   "Chicken_Nugget",
+   "Chicken_breast",
+   "Chicken_tender",
+   "Chicken_thighs",
+   "Chicken_wings"
+  ],
+  "n_meshes": 28
+ },
+ "Cinnamon_Roll": {
+  "split": "train",
+  "fresh": false,
+  "categories": [
+   "Cinnamon_Roll"
+  ],
+  "n_meshes": 7
+ },
+ "Cookies": {
+  "split": "train",
+  "fresh": false,
+  "categories": [
+   "Cookies"
+  ],
+  "n_meshes": 5
+ },
+ "Corn_Stick": {
+  "split": "val",
+  "fresh": false,
+  "categories": [
+   "Corn_Stick"
+  ],
+  "n_meshes": 6
+ },
+ "Crab cake": {
+  "split": "val",
+  "fresh": false,
+  "categories": [
+   "Crab cake"
+  ],
+  "n_meshes": 4
+ },
+ "Croissant": {
+  "split": "train",
+  "fresh": false,
+  "categories": [
+   "Croissant"
+  ],
+  "n_meshes": 5
+ },
+ "Doughnut": {
+  "split": "train",
+  "fresh": false,
+  "categories": [
+   "Doughnut"
+  ],
+  "n_meshes": 6
+ },
+ "Egg": {
+  "split": "train",
+  "fresh": false,
+  "categories": [
+   "Egg"
+  ],
+  "n_meshes": 3
+ },
+ "Falafel": {
+  "split": "val",
+  "fresh": false,
+  "categories": [
+   "Falafel"
+  ],
+  "n_meshes": 5
+ },
+ "Gyoza": {
+  "split": "test",
+  "fresh": false,
+  "categories": [
+   "Gyoza"
+  ],
+  "n_meshes": 4
+ },
+ "Kiwi": {
+  "split": "val",
+  "fresh": false,
+  "categories": [
+   "Kiwi"
+  ],
+  "n_meshes": 5
+ },
+ "Lobster": {
+  "split": "train",
+  "fresh": false,
+  "categories": [
+   "Lobster"
+  ],
+  "n_meshes": 2
+ },
+ "Mango": {
+  "split": "train",
+  "fresh": false,
+  "categories": [
+   "Mango"
+  ],
+  "n_meshes": 5
+ },
+ "Meatloaf": {
+  "split": "train",
+  "fresh": false,
+  "categories": [
+   "Meatloaf"
+  ],
+  "n_meshes": 5
+ },
+ "Melons": {
+  "split": "train",
+  "fresh": false,
+  "categories": [
+   "Melons"
+  ],
+  "n_meshes": 6
+ },
+ "Muffin": {
+  "split": "train",
+  "fresh": false,
+  "categories": [
+   "Muffin"
+  ],
+  "n_meshes": 5
+ },
+ "Omelet": {
+  "split": "train",
+  "fresh": false,
+  "categories": [
+   "Omelet"
+  ],
+  "n_meshes": 7
+ },
+ "Onion": {
+  "split": "train",
+  "fresh": false,
+  "categories": [
+   "Onion"
+  ],
+  "n_meshes": 5
+ },
+ "Pancake": {
+  "split": "train",
+  "fresh": false,
+  "categories": [
+   "Pancake"
+  ],
+  "n_meshes": 5
+ },
+ "Peach": {
+  "split": "test",
+  "fresh": false,
+  "categories": [
+   "Peach"
+  ],
+  "n_meshes": 4
+ },
+ "Pie": {
+  "split": "train",
+  "fresh": false,
+  "categories": [
+   "Pie"
+  ],
+  "n_meshes": 6
+ },
+ "Pizza": {
+  "split": "train",
+  "fresh": false,
+  "categories": [
+   "Pizza"
+  ],
+  "n_meshes": 3
+ },
+ "Pork_Chop": {
+  "split": "test",
+  "fresh": false,
+  "categories": [
+   "Pork_Chop"
+  ],
+  "n_meshes": 3
+ },
+ "Quickbread": {
+  "split": "test",
+  "fresh": false,
+  "categories": [
+   "Quickbread"
+  ],
+  "n_meshes": 4
+ },
+ "Salmon_Grill": {
+  "split": "train",
+  "fresh": false,
+  "categories": [
+   "Salmon_Grill"
+  ],
+  "n_meshes": 8
+ },
+ "Sausages": {
+  "split": "train",
+  "fresh": false,
+  "categories": [
+   "Sausages"
+  ],
+  "n_meshes": 3
+ },
+ "Strawberry": {
+  "split": "train",
+  "fresh": false,
+  "categories": [
+   "Strawberry"
+  ],
+  "n_meshes": 3
+ },
+ "Tofu": {
+  "split": "train",
+  "fresh": false,
+  "categories": [
+   "Tofu"
+  ],
+  "n_meshes": 4
+ },
+ "Tomato+Tomato_slice": {
+  "split": "val",
+  "fresh": false,
+  "categories": [
+   "Tomato",
+   "Tomato_slice"
+  ],
+  "n_meshes": 9
+ },
+ "Tortilla": {
+  "split": "train",
+  "fresh": false,
+  "categories": [
+   "Tortilla"
+  ],
+  "n_meshes": 2
+ },
+ "Waffle": {
+  "split": "train",
+  "fresh": false,
+  "categories": [
+   "Waffle"
+  ],
+  "n_meshes": 6
+ },
+ "Yeast_bread": {
+  "split": "val",
+  "fresh": false,
+  "categories": [
+   "Yeast_bread"
+  ],
+  "n_meshes": 5
+ },
+ "Brownies": {
+  "split": "test",
+  "fresh": true,
+  "categories": [
+   "Brownies"
+  ],
+  "n_meshes": 3
+ },
+ "Chocolate": {
+  "split": "test",
+  "fresh": true,
+  "categories": [
+   "Chocolate"
+  ],
+  "n_meshes": 2
+ },
+ "Asparagus": {
+  "split": "test",
+  "fresh": true,
+  "categories": [
+   "Asparagus"
+  ],
+  "n_meshes": 2
+ },
+ "Biscuits": {
+  "split": "test",
+  "fresh": true,
+  "categories": [
+   "Biscuits"
+  ],
+  "n_meshes": 7
+ },
+ "Burrito": {
+  "split": "test",
+  "fresh": true,
+  "categories": [
+   "Burrito"
+  ],
+  "n_meshes": 3
+ },
+ "Cereal bars+Nutrition bars": {
+  "split": "test",
+  "fresh": true,
+  "categories": [
+   "Cereal bars",
+   "Nutrition bars"
+  ],
+  "n_meshes": 4
+ },
+ "Corn dog": {
+  "split": "train",
+  "fresh": true,
+  "categories": [
+   "Corn dog"
+  ],
+  "n_meshes": 5
+ },
+ "Edamame": {
+  "split": "test",
+  "fresh": true,
+  "categories": [
+   "Edamame"
+  ],
+  "n_meshes": 3
+ },
+ "Frankfurter_Sandwich": {
+  "split": "test",
+  "fresh": true,
+  "categories": [
+   "Frankfurter_Sandwich"
+  ],
+  "n_meshes": 4
+ },
+ "French_Fry": {
+  "split": "test",
+  "fresh": true,
+  "categories": [
+   "French_Fry"
+  ],
+  "n_meshes": 1
+ },
+ "Green_Bean+Green_beans": {
+  "split": "test",
+  "fresh": true,
+  "categories": [
+   "Green_Bean"
+  ],
+  "n_meshes": 6
+ },
+ "Shrimp": {
+  "split": "test",
+  "fresh": true,
+  "categories": [
+   "Shrimp"
+  ],
+  "n_meshes": 2
+ },
+ "Tortilla_Chips": {
+  "split": "test",
+  "fresh": true,
+  "categories": [
+   "Tortilla_Chips"
+  ],
+  "n_meshes": 4
+ },
+ "Bell Pepper": {
+  "split": "test",
+  "fresh": true,
+  "categories": [
+   "Bell Pepper"
+  ],
+  "n_meshes": 5
+ },
+ "Cabbage": {
+  "split": "test",
+  "fresh": true,
+  "categories": [
+   "Cabbage"
+  ],
+  "n_meshes": 4
+ },
+ "Cucumber": {
+  "split": "test",
+  "fresh": true,
+  "categories": [
+   "Cucumber"
+  ],
+  "n_meshes": 3
+ },
+ "French_toast": {
+  "split": "test",
+  "fresh": true,
+  "categories": [
+   "French_toast"
+  ],
+  "n_meshes": 4
+ },
+ "Fried mushrooms": {
+  "split": "test",
+  "fresh": true,
+  "categories": [
+   "Fried mushrooms"
+  ],
+  "n_meshes": 4
+ },
+ "Lasagna": {
+  "split": "train",
+  "fresh": true,
+  "categories": [
+   "Lasagna"
+  ],
+  "n_meshes": 1
+ },
+ "Pasta_mixed_dishes": {
+  "split": "train",
+  "fresh": true,
+  "categories": [
+   "Pasta_mixed_dishes"
+  ],
+  "n_meshes": 2
+ },
+ "Peanut butter and jelly sandwiches+Sandwich": {
+  "split": "test",
+  "fresh": true,
+  "categories": [
+   "Peanut butter and jelly sandwiches",
+   "Sandwich"
+  ],
+  "n_meshes": 9
+ },
+ "Quesadilla": {
+  "split": "test",
+  "fresh": true,
+  "categories": [
+   "Quesadilla"
+  ],
+  "n_meshes": 5
+ },
+ "Sushi": {
+  "split": "test",
+  "fresh": true,
+  "categories": [
+   "Sushi"
+  ],
+  "n_meshes": 6
+ },
+ "Taco": {
+  "split": "test",
+  "fresh": true,
+  "categories": [
+   "Taco"
+  ],
+  "n_meshes": 4
+ }
+}

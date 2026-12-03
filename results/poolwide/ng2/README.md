@@ -1,0 +1,30 @@
+# nightgen2 (pool v2) - manifest README
+
+**THE CONFIRM SET IS SEALED.** It is generated and quality-checked only (generation, QA gate, label-volume vs rendered-mesh-volume, sensor-variant post-processing).
+No segmentation, volume, naming, correction or any other method has been run on it, no error has been computed on it, and nobody should look at method outputs on it.
+It is for ONE scoring of frozen configurations under a pre-registration logged in COORDINATION.md. Viewing a scene image to check it renders is not a method output, but please do not.
+
+`manifest.jsonl`: one line per scene attempt that ended (status accepted / rejected by the QA gate / gen_failed / finalize_failed). Location on the cluster: `$S/nightgen2/manifest.jsonl`
+(scratch, 30-day purge; a copy of the manifest, plan and family report is committed under `results/poolwide/ng2/`).
+
+## Scene ids
+| ids | set | recipe | plan seed |
+|---|---|---|---|
+| s990000-s990114 | CONFIRM (held-out v2 meshes only), `set: "confirm"`, `split: "test"` | v1 | 991 |
+| s991000-s991114 | CONFIRM | v2 (`--recipe v2`, docs/SIM_V2.md) | 992 |
+| s992000-s992057 | val | v1 | 993 |
+| s993000-s993057 | val | v2 | 994 |
+| s994000-s994169 | train | v1 | 995 |
+| s995000-s995169 | train | v2 | 996 |
+(planned scenes per recipe: 115 / 58 / 170; accepted targets: CONFIRM 200 (about 100 per recipe), val 100, train 300; a rejected scene gets ONE retry with seed + 1000, so the accepted scene may be attempt 1.)
+
+## Fields (beyond docs/NIGHTGEN.md rows)
+`set`, `recipe` (what the generator applied: `provenance.recipe`), `recipe_requested`, `sensor_variants` (`iphone_v2` = the batch scan in `gen/scans/<sid>`, `v3b_nom` = lidar_v3b nominal preset made by
+`eval.lidarsim_make` from the same render, `var/v3b_nom/<sid>`; train scenes may lack it if the storage guard fired: `variants_present`), `families`, `n_fresh_items`, `fresh_item_share`, `any_mass_suspect`, and per item:
+`family` (split unit: category with near-identical foods merged), `family_fresh` (no mesh of that family was in the old 51-mesh pool, any split), `mesh_in_old_pool` (that mesh itself was), `mass_suspect` (weight out of line with
+its category: use for segmentation / volume, NOT for calorie truth), `pool_status` (usable / usable_downranked), `pool_origin`, `volume_source` (`mesh_weld` or `mesh_repaired_meshfix`, see docs/POOL_WIDENING.md),
+`volume_check` (|rendered mesh volume - label volume| / label volume; the QA gate fails a scene above its threshold).
+
+## Split
+`SPLIT_v2.json` (revised 2026-12-03 before any scene: fresh families moved from train / val to held-out, original kept as `SPLIT_v2_pre_ng2.json`; reasons in docs/POOL_WIDENING.md section 9).
+A scene only contains meshes of its own split (`assets_<set>.jsonl`). CONFIRM sampling is balanced across FAMILIES (one family never exceeds ~10 % of the planned items).
