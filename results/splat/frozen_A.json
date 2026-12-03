@@ -1,0 +1,152 @@
+{
+ "selected": "dep1",
+ "cfg": {
+  "iters": 1500,
+  "refine_stop": 1200,
+  "w_depth": 1.0,
+  "sh_degree": 0,
+  "grow_grad2d": 0.0002
+ },
+ "table": {
+  "base": {
+   "n": 4,
+   "psnr": 25.493774563074112,
+   "ssim": 0.887543685734272,
+   "lpips": NaN,
+   "depth_splat_mm": 1.2402581050992012,
+   "depth_lidar_mm": 1.6248952746391296,
+   "depth_ok": true,
+   "fit_s": 47.275000000000006,
+   "n_gauss": 191039.5,
+   "scale_pct_max": 0.03430758798281808,
+   "ratio_dev_max": 0.0010444819927215576
+  },
+  "it3000": {
+   "n": 4,
+   "psnr": 25.42408913373947,
+   "ssim": 0.8819280117750168,
+   "lpips": NaN,
+   "depth_splat_mm": 1.2947767823934555,
+   "depth_lidar_mm": 1.624986544251442,
+   "depth_ok": true,
+   "fit_s": 99.19999999999999,
+   "n_gauss": 226117.5,
+   "scale_pct_max": 0.046241048438189214,
+   "ratio_dev_max": 0.0010460913181304932
+  },
+  "it300": {
+   "n": 4,
+   "psnr": 25.332880467176437,
+   "ssim": 0.8928560242056847,
+   "lpips": NaN,
+   "depth_splat_mm": 1.147824339568615,
+   "depth_lidar_mm": 1.6259364932775497,
+   "depth_ok": true,
+   "fit_s": 8.850000000000001,
+   "n_gauss": 156221.5,
+   "scale_pct_max": 0.01674728991253316,
+   "ratio_dev_max": 0.0011294782161712646
+  },
+  "it800": {
+   "n": 4,
+   "psnr": 25.446704775094986,
+   "ssim": 0.891751129180193,
+   "lpips": NaN,
+   "depth_splat_mm": 1.1952202767133713,
+   "depth_lidar_mm": 1.6251830458641052,
+   "depth_ok": true,
+   "fit_s": 22.950000000000003,
+   "n_gauss": 171813.25,
+   "scale_pct_max": 0.02409331481370014,
+   "ratio_dev_max": 0.0010490119457244873
+  },
+  "dep1": {
+   "n": 4,
+   "psnr": 25.93674674630165,
+   "ssim": 0.9019248969852924,
+   "lpips": NaN,
+   "depth_splat_mm": 1.1865748092532158,
+   "depth_lidar_mm": 1.6250675469636917,
+   "depth_ok": true,
+   "fit_s": 44.550000000000004,
+   "n_gauss": 184376.25,
+   "scale_pct_max": 0.03256476927213647,
+   "ratio_dev_max": 0.001047581434249878
+  },
+  "dep16": {
+   "n": 4,
+   "psnr": 24.508539587259293,
+   "ssim": 0.8530924990773201,
+   "lpips": NaN,
+   "depth_splat_mm": 1.2745996937155724,
+   "depth_lidar_mm": 1.625277116894722,
+   "depth_ok": true,
+   "fit_s": 45.625,
+   "n_gauss": 220014.5,
+   "scale_pct_max": 0.037043364786060184,
+   "ratio_dev_max": 0.0010512173175811768
+  },
+  "sh1": {
+   "n": 4,
+   "psnr": 25.69074034690857,
+   "ssim": 0.8911375217139721,
+   "lpips": NaN,
+   "depth_splat_mm": 1.2451009899377823,
+   "depth_lidar_mm": 1.6251355111598969,
+   "depth_ok": true,
+   "fit_s": 43.875,
+   "n_gauss": 190720.5,
+   "scale_pct_max": 0.034137967852443385,
+   "ratio_dev_max": 0.0010384023189544678
+  },
+  "grow1e-4": {
+   "n": 4,
+   "psnr": 25.562303960323334,
+   "ssim": 0.888685118407011,
+   "lpips": NaN,
+   "depth_splat_mm": 1.2450134456157684,
+   "depth_lidar_mm": 1.6251551061868668,
+   "depth_ok": true,
+   "fit_s": 47.275000000000006,
+   "n_gauss": 253257.0,
+   "scale_pct_max": 0.04692430185820884,
+   "ratio_dev_max": 0.001047372817993164
+  },
+  "grow4e-4": {
+   "n": 4,
+   "psnr": 25.472002923488617,
+   "ssim": 0.8866083398461342,
+   "lpips": NaN,
+   "depth_splat_mm": 1.2445552349090576,
+   "depth_lidar_mm": 1.624994933605194,
+   "depth_ok": true,
+   "fit_s": 42.0,
+   "n_gauss": 162371.75,
+   "scale_pct_max": 0.02601761653917567,
+   "ratio_dev_max": 0.0010080337524414062
+  }
+ },
+ "scenes": [
+  "s901000",
+  "s901002",
+  "s902004",
+  "s902000"
+ ],
+ "rule": "highest mean held-out PSNR among configs with splat depth error (plate+food, paired) <= raw LiDAR; ties within 0.05 dB -> cheaper",
+ "selected_on": "cluster H100 job splat_tune (35613361), 36 fits, 4 even-numbered DEV scenes s901000 s901002 s902004 s902000; LPIPS was unavailable in that job (tqdm missing from the env overlay, fixed afterwards) and is not part of the selection rule",
+ "production_cfg": {
+  "iters": 1500,
+  "refine_stop": 1200,
+  "w_depth": 1.0,
+  "sh_degree": 0,
+  "grow_grad2d": 0.0002,
+  "holdout": []
+ },
+ "eval_cfg": {
+  "iters": 1500,
+  "refine_stop": 1200,
+  "w_depth": 1.0,
+  "sh_degree": 0,
+  "grow_grad2d": 0.0002
+ }
+}
