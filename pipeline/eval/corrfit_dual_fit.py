@@ -196,6 +196,29 @@ class Guard(C.CorrModel):
         return self.b + self.lam(df) * (self.inner.predict(df) - self.b)
 
 
+class Policy(C.CorrModel):
+    """Zero- or one-parameter geometric policies: report the plane-closing (`plane`) or the forced-carve (`carve`) volume of every item instead of the stock choice, optionally with the global
+    bias of that estimator (median of log(true / v_est) on the training rows).  An estimator that could not be computed falls back to the stock volume."""
+    name = "policy"
+
+    def __init__(self, est: str = "plane", bias: bool = False, **kw):
+        super().__init__(with_q=False, **kw)
+        self.est, self.bias = est, bias
+
+    def _lv(self, df):
+        stock = np.log(np.maximum(df["geom_vol_ml"].to_numpy(float), 1.0))
+        v = df["f_dual_log_vp"].to_numpy(float) if self.est == "plane" else df["f_dual_log_vc"].to_numpy(float)
+        return np.where(np.isfinite(v), v, stock), stock
+
+    def _fit(self, df):
+        lv, stock = self._lv(df)
+        self.b = float(np.median(stock + _yc(df) - lv)) if self.bias else 0.0
+
+    def _predict(self, df):
+        lv, stock = self._lv(df)
+        return lv + self.b - stock
+
+
 class DropDual(C.CorrModel):
     """Wrap a model so that it never sees the f_dual_* columns (the stock-only comparator of a dual model)."""
     name = "dropdual"
@@ -224,6 +247,9 @@ def make(name: str):
         "bias_global": lambda: C.make_model("bias_global", with_q=False),
         "two_param": lambda: C.make_model("two_param", with_q=False),
         "bias_kind": lambda: C.make_model("bias_kind", with_q=False),
+        "plane_only": lambda: Policy("plane", False),
+        "plane_bias": lambda: Policy("plane", True),
+        "carve_bias": lambda: Policy("carve", True),
         "blend_stock": lambda: Blend(cols=("log_stock",), with_q=False),
         "blend_dual": lambda: Blend(with_q=False),
         "blend_path": lambda: Blend(by_path=True, with_q=False),

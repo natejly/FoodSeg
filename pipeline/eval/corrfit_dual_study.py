@@ -19,15 +19,16 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import corrfit_dual_fit as D  # noqa: E402
 import corrfit_fit as C  # noqa: E402
 
-BASE = ["none", "bias_global", "two_param", "blend_stock", "bias_kind:gt", "bias_kind:pred", "small_gbm:gt", "small_gbm:pred", "small_gbm:none", "refit"]
+BASE = ["none", "bias_global", "plane_only", "plane_bias", "carve_bias", "two_param", "blend_stock", "bias_kind:gt", "bias_kind:pred", "small_gbm:gt", "small_gbm:pred", "small_gbm:none", "refit"]
 DUAL = ["blend_dual", "blend_path", "small_gbm_dual:gt", "small_gbm_dual:pred", "small_gbm_dual:none", "refit_dual"]
 GUARDED = ["small_gbm:pred+guard", "small_gbm_dual:pred+guard", "refit+guard", "refit_dual+guard"]
 PERM_BASE = ["blend_dual", "small_gbm:pred", "small_gbm_dual:pred", "refit", "refit_dual"]
 PAIRS = [("blend_dual", "blend_stock"), ("blend_path", "blend_stock"), ("small_gbm_dual:pred", "small_gbm:pred"), ("small_gbm_dual:gt", "small_gbm:gt"), ("small_gbm_dual:none", "small_gbm:none"),
          ("refit_dual", "refit"), ("small_gbm_dual:pred+guard", "small_gbm:pred+guard"), ("refit_dual+guard", "refit+guard"), ("small_gbm:pred+guard", "small_gbm:pred"),
          ("refit+guard", "refit"), ("small_gbm_dual:pred+guard", "small_gbm_dual:pred"), ("refit_dual+guard", "refit_dual"), ("small_gbm:gt", "small_gbm:pred"), ("small_gbm:pred", "small_gbm:none"),
-         ("blend_dual", "small_gbm:pred"), ("refit_dual", "small_gbm_dual:pred")]
-SELECT_ORDER = ["none", "bias_global", "two_param", "blend_stock", "blend_dual", "blend_path", "small_gbm:pred", "small_gbm_dual:pred", "refit", "refit_dual"]
+         ("blend_dual", "small_gbm:pred"), ("refit_dual", "small_gbm_dual:pred"), ("blend_dual", "plane_bias"), ("small_gbm_dual:pred", "plane_bias"),
+         ("refit_dual", "plane_bias"), ("plane_bias", "bias_global"), ("plane_only", "none"), ("blend_dual", "bias_global")]
+SELECT_ORDER = ["none", "bias_global", "plane_bias", "two_param", "blend_stock", "blend_dual", "blend_path", "small_gbm:pred", "small_gbm_dual:pred", "refit", "refit_dual"]
 SEEDS = D.PERM_SEEDS
 
 
@@ -64,7 +65,7 @@ def family_table(df, oof, names):
     return pd.DataFrame(rows)
 
 
-def strata(df, oof, B, names=("none", "bias_global", "blend_stock", "blend_dual", "small_gbm:pred", "small_gbm_dual:pred", "refit", "refit_dual")):
+def strata(df, oof, B, names=("none", "bias_global", "plane_bias", "blend_stock", "blend_dual", "small_gbm:pred", "small_gbm_dual:pred", "refit", "refit_dual")):
     conv = df["f_dual_hf_convexity"].to_numpy(float)
     med = np.nanmedian(conv)
     lab = {"path": np.where(df["dual_path_plane"] > 0.5, "plane", "carve"), "dish(GT, stratum only)": df["dish"].to_numpy(), "recipe": df["recipe"].to_numpy(),
