@@ -51,7 +51,7 @@ def build_plans(root: Path, tag: str, sset: str, scene: str, par: BB.Params, nm:
     sig0 = R.sigma0_of(meta, nm)
     plans, cents = {}, {}
     for gid, cap in items.items():
-        Ec, Eb, geo = BB.item_evidence(cap, vs, max(3e-3, 2 * sig0))
+        Ec, Eb, geo = BB.item_evidence(cap, vs, max(3e-3, 2 * sig0), nm.kappa)
         env = None
         if "env_xyz" in meta:
             env = meta["env_xyz"][meta["env_lab"] != gid].astype(float)
@@ -80,10 +80,13 @@ def plan_cmd(a) -> None:
     cams = vs.T
     subsets: dict[str, list[int]] = {}
     arms: dict[str, tuple] = {}
-    order, gains = IG.greedy_select(list(plans.values()), cams, max(ks), K=vs.K[0])
+    order, gains = IG.greedy_select(list(plans.values()), cams, max(ks), K=vs.K[0], mode="v1")
+    order2, gains2 = IG.greedy_select(list(plans.values()), cams, max(ks), K=vs.K[0], mode="v2")
     for k in ks:
         subsets[f"ig_k{k}"] = sorted(order[:k])
         arms[f"ig_k{k}"] = ("ig", k, -1)
+        subsets[f"ig2_k{k}"] = sorted(order2[:k])
+        arms[f"ig2_k{k}"] = ("ig2", k, -1)
         subsets[f"uniform_k{k}"] = subset_indices(n, k)
         arms[f"uniform_k{k}"] = ("uniform", k, -1)
         for d in range(a.draws):
@@ -101,7 +104,7 @@ def plan_cmd(a) -> None:
     # elevations of every pool frame about each item (for the 'picks low views' analysis)
     el_all = {str(g): cam_elevation(cams, cents[g], np.asarray(plans[g].cap["n"])).tolist() for g in plans}
     Path(a.out).mkdir(parents=True, exist_ok=True)
-    (Path(a.out) / f"{a.scene}.sel.json").write_text(json.dumps({"scene": a.scene, "pool_n": n, "view_idx": meta["view_idx"].tolist(), "subsets": subsets, "ig_order": order, "ig_gains": gains,
+    (Path(a.out) / f"{a.scene}.sel.json").write_text(json.dumps({"scene": a.scene, "pool_n": n, "view_idx": meta["view_idx"].tolist(), "subsets": subsets, "ig_order": order, "ig_gains": gains, "ig2_order": order2, "ig2_gains": gains2,
                                                                    "rows": out_rows, "el_all": el_all, "seconds": round(time.time() - t0, 1)}, default=float))
     print(a.scene, "items", len(plans), "subsets", len(subsets), f"{time.time() - t0:.0f}s", flush=True)
 

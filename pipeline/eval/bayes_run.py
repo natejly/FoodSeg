@@ -58,7 +58,7 @@ def item_belief(cap: dict, vs: BB.ViewSet, meta: dict, nm: BB.NoiseModel, par: B
     """-> (Belief, Ec, Eb, geo).  vs must be prepared for the same views as meta['times'] (or the subset view_idx of them)."""
     sig0 = sigma0_of(meta, nm)
     tol = max(3e-3, 2 * sig0)
-    Ec, Eb, geo = BB.item_evidence(cap, vs, tol)
+    Ec, Eb, geo = BB.item_evidence(cap, vs, tol, nm.kappa)
     times = vs.times
     w = BB.temper_weight(times, corr)
     b = BB.build_belief(cap, Ec, Eb, geo, w, par, cap.get("owner_ok"))
@@ -132,7 +132,7 @@ def run(argv=None) -> None:
             for gid, cap in items.items():
                 if gid not in evid:
                     sig0 = sigma0_of(meta, nm)
-                    evid[gid] = BB.item_evidence(cap, vs, max(3e-3, 2 * sig0))
+                    evid[gid] = BB.item_evidence(cap, vs, max(3e-3, 2 * sig0), nm.kappa)
                 Ec, Eb, geo = evid[gid]
                 w = BB.temper_weight(vs.times, c["corr"])
                 b = BB.build_belief(cap, Ec, Eb, geo, w, c["par"], cap.get("owner_ok"))

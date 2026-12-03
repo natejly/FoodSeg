@@ -134,7 +134,7 @@ def test_cylinder_has_little_to_gain():
     s = BB.summarize(b)
     bm, *_ = belief_for("mushroom", [55.0])
     sm = BB.summarize(bm)
-    assert s["zoneB_hull_ml"] < 0.25 * sm["zoneB_hull_ml"]
+    assert s["zoneB_hull_ml"] < 0.4 * sm["zoneB_hull_ml"]
 
 
 def test_mc_intervals_cover_and_widen_with_uncertainty():

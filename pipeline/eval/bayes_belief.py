@@ -29,7 +29,8 @@ NU, NE, NA = len(U_EDGES) - 1, len(E_EDGES) - 1, len(A_E_EDGES) - 1
 N_ZONES = NA + NU * NE                                         # codes 0..NA-1 = zone A by outline distance, NA + bu * NE + be = zone B bins
 RIM_E_M = 0.006                                                # outline voxels (distance to footprint edge <= 6 mm) define the visible rim
 RIM_PCT = 10.0
-RIM_NB_MIN = 1.0                                               # soft surface-hit count (views) for a voxel to count as observed surface
+RIM_NB_REL = 0.25                                              # outline voxels with surface evidence nB >= RIM_NB_REL x (90th percentile of nB over the outline) count as observed surface (scale free: frame count, noise)
+RIM_NB_REF_MIN = 0.2                                           # the 90th percentile of the outline's nB must reach this (views) for a rim to be found at all
 OBS_MIN = 1.0                                                  # soft evidence count (views) for a voxel to count as directly observed
 PHI_MM = 1.19                                                  # stock hidden model `frac` clearance (foodscan.hull_excess)
 
@@ -48,13 +49,15 @@ class NoiseModel:
     edge_jump_m: float = 0.01             # depth jump between 4-neighbours that marks a discontinuity (1 cm, as the generator)
     conf_gain: float = 3.1                # confidence < 2 pixels: 3.1 x (iphone_v2)
     range_exp: float = 0.5                # sigma ~ sqrt(z / z_median) (v3b dense_z_exp 0.5; real patch RMS nearly range-flat)
+    kappa: float = 0.0                    # free-space margin in units of the per-pixel sigma: c = Phi((d - z - delta0 - kappa s) / s) (kappa = 0: the exact posterior of the surface behind the voxel; the stock carve uses a margin of one sigma_hat)
 
 
 NOISE_PRESETS = {
-    "scan": NoiseModel("scan", None),                                                                    # primary: sigma0 from the scan itself
-    "doc_v2": NoiseModel("doc_v2", 0.0018),                                                              # iphone_v2 documented axial amplitude 1.8 mm
-    "doc_v3b": NoiseModel("doc_v3b", 0.00268, edge_gain=5.3, conf_gain=4.4),                             # lidar_v3b: P8 multi-view residual 2.68 mm; v3p edge band / flat 6.01 / 1.13; low-conf 4.4 x
-    "doc_real": NoiseModel("doc_real", 0.00188, edge_gain=8.3, conf_gain=4.4),                          # real ARKit plate scans: P8 target 1.88 mm; room-scale edge ratio 111 / 13.3
+    "scan": NoiseModel("scan", None, kappa=1.0),                                                         # primary: sigma0 from the scan itself, free-space margin one sigma (Amendment 2)
+    "scan_k00": NoiseModel("scan_k00", None, kappa=0.0), "scan_k05": NoiseModel("scan_k05", None, kappa=0.5), "scan_k10": NoiseModel("scan_k10", None, kappa=1.0), "scan_k15": NoiseModel("scan_k15", None, kappa=1.5),
+    "doc_v2": NoiseModel("doc_v2", 0.0018, kappa=1.0),                                                   # iphone_v2 documented axial amplitude 1.8 mm
+    "doc_v3b": NoiseModel("doc_v3b", 0.00268, edge_gain=5.3, conf_gain=4.4, kappa=1.0),                  # lidar_v3b: P8 multi-view residual 2.68 mm; v3p edge band / flat 6.01 / 1.13; low-conf 4.4 x
+    "doc_real": NoiseModel("doc_real", 0.00188, edge_gain=8.3, conf_gain=4.4, kappa=1.0),               # real ARKit plate scans: P8 target 1.88 mm; room-scale edge ratio 111 / 13.3
 }
 
 
@@ -211,7 +214,7 @@ def prepare_views(vs: ViewSet, nm: NoiseModel, sigma0: float) -> ViewSet:
 
 
 # ------------------------------------------------------------------------------------------------ evidence
-def view_evidence(X: np.ndarray, K: np.ndarray, T: np.ndarray, depth: np.ndarray, sigma: np.ndarray, sup: np.ndarray | None, delta0: float, pix_off: float = 0.5):
+def view_evidence(X: np.ndarray, K: np.ndarray, T: np.ndarray, depth: np.ndarray, sigma: np.ndarray, sup: np.ndarray | None, delta0: float, pix_off: float = 0.5, kappa: float = 0.0):
     """Free-space (c) and surface (b) evidence of ONE view for the voxel centres X (N, 3): float32 arrays (N,).
 
     c = P(true surface behind the voxel by more than delta0) = Phi((d - z - delta0) / s);  b = P(|true surface - z| <= delta0) on non-support pixels.  0 outside the frustum / without a return."""
@@ -229,14 +232,14 @@ def view_evidence(X: np.ndarray, K: np.ndarray, T: np.ndarray, depth: np.ndarray
     a = (d - z) / s
     dz = delta0 / s
     hi, lo = ndtr(a + dz), ndtr(a - dz)
-    cf = np.where(ok, lo, 0.0)
+    cf = np.where(ok, ndtr(a - dz - kappa), 0.0)
     bb = np.where(ok, hi - lo, 0.0)
     if sup is not None:
         bb = np.where(sup[vc, uc], 0.0, bb)
     return cf.astype(np.float32), bb.astype(np.float32)
 
 
-def item_evidence(cap: dict, vs: ViewSet, tol_sup: float) -> tuple[np.ndarray, np.ndarray, dict]:
+def item_evidence(cap: dict, vs: ViewSet, tol_sup: float, kappa: float = 0.0) -> tuple[np.ndarray, np.ndarray, dict]:
     """Per-view evidence matrices Ec, Eb (V, N) float16 for the candidate voxels of `cap` (N = cap['cand'].sum())."""
     X, h, cell, lay = voxels_from_cap(cap)
     delta0 = 0.5 * float(cap["vox"])
@@ -245,7 +248,7 @@ def item_evidence(cap: dict, vs: ViewSet, tol_sup: float) -> tuple[np.ndarray, n
     Eb = np.zeros((V, len(X)), np.float16)
     for i in range(V):
         sup = support_pixel_mask(vs.Pw[i], cap, tol_sup)
-        cf, bb = view_evidence(X, vs.K[i], vs.T[i], vs.depth[i], vs.sigma[i], sup, delta0)
+        cf, bb = view_evidence(X, vs.K[i], vs.T[i], vs.depth[i], vs.sigma[i], sup, delta0, kappa=kappa)
         Ec[i], Eb[i] = cf, bb
     return Ec, Eb, {"X": X, "h": h, "cell": cell, "lay": lay}
 
@@ -266,7 +269,12 @@ def zone_features(cap: dict, geo: dict, nF: np.ndarray, nB: np.ndarray) -> ZoneI
     e_cell = footprint_edge_distance(cap)
     e = e_cell[geo["cell"]]
     h = geo["h"]
-    outline = (nB >= RIM_NB_MIN) & (e <= RIM_E_M)
+    on_edge = e <= RIM_E_M
+    outline = np.zeros(len(h), bool)
+    if on_edge.any():
+        ref = float(np.percentile(nB[on_edge], 90))
+        if ref >= RIM_NB_REF_MIN:
+            outline = on_edge & (nB >= RIM_NB_REL * ref)
     if outline.any():
         h_rim, found = float(np.percentile(h[outline], RIM_PCT)), True
     else:

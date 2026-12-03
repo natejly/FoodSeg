@@ -16,7 +16,7 @@ import numpy as np
 
 from eval import bayes_stats as S
 
-SUB = re.compile(r"^(?P<scene>s\d+)__(?P<arm>ig|uniform|rand)(?:_d(?P<d>\d+))?_k(?P<k>\d+)$")
+SUB = re.compile(r"^(?P<scene>s\d+)__(?P<arm>ig2|ig|uniform|rand)(?:_d(?P<d>\d+))?_k(?P<k>\d+)$")
 
 
 def load_runs(root: Path, tag: str, rung: str) -> list[dict]:

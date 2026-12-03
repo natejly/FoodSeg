@@ -89,11 +89,12 @@ class ItemPlan:
             return BB.Belief(self.cap, self.geo, zi, Lp, nF, nB, w, self.par, self.owner_ok)
         return BB.build_belief(self.cap, self.Ec, self.Eb, self.geo, w, self.par, self.owner_ok, view_idx=s)
 
-    def gain(self, T_cw: np.ndarray, K: np.ndarray | None = None, b: BB.Belief | None = None) -> float:
-        """Information gain (bits per mL of the item's candidate hull) of one candidate camera pose."""
+    def gain(self, T_cw: np.ndarray, K: np.ndarray | None = None, b: BB.Belief | None = None, w_eff: float | None = None) -> float:
+        """Information gain (bits per mL of the item's candidate hull) of one candidate camera pose.  w_eff: the evidence deflation applied to the candidate's own evidence (default: the belief's current w;
+        the v2 selection passes the weight of the set including the candidate, so a frame correlated in time with the chosen ones counts for less)."""
         b = self.belief() if b is None else b
         p = b.p()
-        w = b.w
+        w = b.w if w_eff is None else w_eff
         keep = self.owner_ok
         X = np.concatenate([self.geo["X"][keep], self.env]) if len(self.env) else self.geo["X"][keep]
         pp = np.concatenate([p[keep], np.full(len(self.env), P_ENV)])
@@ -106,7 +107,7 @@ class ItemPlan:
         self.sel.append(int(i))
 
 
-def greedy_select(plans: list[ItemPlan], cams: np.ndarray, k: int, first: list[int] | None = None, K: np.ndarray | None = None) -> tuple[list[int], list[float]]:
+def greedy_select(plans: list[ItemPlan], cams: np.ndarray, k: int, first: list[int] | None = None, K: np.ndarray | None = None, mode: str = "v1") -> tuple[list[int], list[float]]:
     """Greedy information gain over the pool of recorded cameras `cams` (V, 4, 4): at every step the camera with the largest summed (per-item normalised) gain given the belief built from the frames chosen so
     far (with their recorded evidence) is added; every plan's belief is updated with that frame's recorded evidence.  Returns (chosen indices in selection order, gain at each step)."""
     chosen: list[int] = list(first or [])
@@ -120,7 +121,8 @@ def greedy_select(plans: list[ItemPlan], cams: np.ndarray, k: int, first: list[i
         for c in range(V):
             if c in chosen:
                 continue
-            g = float(np.mean([p.gain(cams[c], None if K is None else K, b) for p, b in zip(plans, bs)]))
+            w_c = BB.temper_weight(plans[0].times[chosen + [c]], plans[0].corr) if mode == "v2" else None
+            g = float(np.mean([p.gain(cams[c], None if K is None else K, b, w_c) for p, b in zip(plans, bs)]))
             if g > bg:
                 best, bg = c, g
         chosen.append(best)

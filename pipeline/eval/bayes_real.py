@@ -57,7 +57,7 @@ def run_scan(scan: Path, masks_from: Path, work: Path, par: BB.Params, noises: l
             vs = BB.ViewSet(np.stack([v[0] for v in views]), np.stack([v[1] for v in views]), np.stack([v[2] for v in views]).astype(np.float32),
                             np.stack([c if c is not None else np.full(views[0][2].shape, 2, np.uint8) for c in rec["view_conf"]]), rec["view_t"])
             vs = BB.prepare_views(vs, nm, sig0)
-            Ec, Eb, geo = BB.item_evidence(cap, vs, max(3e-3, 2 * sig0))
+            Ec, Eb, geo = BB.item_evidence(cap, vs, max(3e-3, 2 * sig0), nm.kappa)
             for corr in corrs:
                 w = BB.temper_weight(vs.times, corr)
                 b = BB.build_belief(cap, Ec, Eb, geo, w, par, cap.get("owner_ok"))

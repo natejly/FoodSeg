@@ -38,7 +38,7 @@ def collect(root: Path, tag: str, scenes: list[str], rungs: list[str], noise: st
             times.append(meta["times"])
             names.append(f"{sc}/{rung}")
             for gid, cap in items.items():
-                Ec, Eb, geo = BB.item_evidence(cap, vs, max(3e-3, 2 * R.sigma0_of(meta, nm)))
+                Ec, Eb, geo = BB.item_evidence(cap, vs, max(3e-3, 2 * R.sigma0_of(meta, nm)), nm.kappa)
                 nF, nB = Ec.astype(np.float32).sum(0), Eb.astype(np.float32).sum(0)
                 zi = BB.zone_features(cap, geo, nF, nB)
                 vox = float(cap["vox"])
