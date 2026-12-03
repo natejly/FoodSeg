@@ -32,7 +32,7 @@ FAMILIES = [{"Chicken_Nugget", "Chicken_breast", "Chicken_tender", "Chicken_wing
 FLORET = ("broccoli", "cauliflower")
 IDBASE = {"train": 910000, "val": 920000, "test": 930000}
 SEEDBASE = {"train": 911, "val": 921, "test": 931}
-BUDGET = {"crowded": {"plate": 150.0, "bowl": 90.0}, "sparse": {"plate": 80.0, "bowl": 50.0}}
+BUDGET = {"crowded": {"plate": 140.0, "bowl": 70.0}, "sparse": {"plate": 80.0, "bowl": 40.0}}
 CYCLE = [("mixed", "plate"), ("duplicates", "bowl"), ("lookalike", "plate"), ("sparse", "bowl"),
          ("mixed", "bowl"), ("duplicates", "plate"), ("lookalike", "bowl"), ("sparse", "plate")]
 MAX_ITEMS = 8
