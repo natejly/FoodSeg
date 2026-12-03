@@ -169,7 +169,7 @@ def run_one(sd: Path, sset: str, rung: str, masks: str, dump: Path | None, root:
         r["extras"] = {str(k): v for k, v in contact_extras(r, lp).items()}
         r["gt_match"] = match_scene(r, lp, sd, identity=(base == "gt"))
         r["gt_match"]["items"] = {str(k): v for k, v in r["gt_match"]["items"].items()}
-        if base in ("sam", "seg") and masks != "joint" and rung == "B":
+        if base in ("sam", "seg") and masks != "joint":
             z = np.load(lp)
             out = root / tag / rung / sset / f"{sd.name}.lift.npz"
             np.savez_compressed(out, lift_label=z["lift_label"], xyz=z["xyz"], instances=np.array((cl / "masks_sam/instances.json").read_text()),
