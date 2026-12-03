@@ -131,7 +131,7 @@ def load_items(path: Path) -> tuple[dict, dict]:
     return meta, items
 
 
-def run_scene_bayes(sd: Path, sset: str, rung: str, out_root: Path, tag: str, kw: dict, jit: dict) -> dict:
+def run_scene_bayes(sd: Path, sset: str, rung: str, out_root: Path, tag: str, kw: dict, jit: dict, lite: bool = False) -> dict:
     from eval import surfbias_run as SR
     from eval import volseg_run as V
     SR.install_rungs(jit)
@@ -155,7 +155,7 @@ def run_scene_bayes(sd: Path, sset: str, rung: str, out_root: Path, tag: str, kw
     views = rec.get("views_all")
     p = out_root / tag / rung / sset
     p.mkdir(parents=True, exist_ok=True)
-    if views:
+    if views and not lite:
         kind = "clean" if "N" in rung else "noisy"
         dp = out_root / tag / "depth" / f"{sd.name}_{kind}.npz"
         dp.parent.mkdir(parents=True, exist_ok=True)
@@ -193,6 +193,7 @@ def main(argv=None) -> None:
     ap.add_argument("--tag", default="bay")
     ap.add_argument("--kw", default="{}")
     ap.add_argument("--spec-gt", action="store_true")
+    ap.add_argument("--lite", action="store_true", help="stock rows only: no .bay.npz / depth stacks (frame-subset runs of the selection experiments)")
     ap.add_argument("--shard", type=int, default=0)
     ap.add_argument("--nshards", type=int, default=1)
     ap.add_argument("--limit", type=int)
@@ -206,11 +207,11 @@ def main(argv=None) -> None:
         sd = Path(d)
         for rung in a.rungs.split(","):
             f = a.out / a.tag / rung / sset / f"{sd.name}.json"
-            if f.exists() and "error" not in json.loads(f.read_text()) and f.with_suffix(".bay.npz").exists():
+            if f.exists() and "error" not in json.loads(f.read_text()) and (a.lite or f.with_suffix(".bay.npz").exists()):
                 continue
             f.parent.mkdir(parents=True, exist_ok=True)
             try:
-                res = run_scene_bayes(sd, sset, rung, a.out, a.tag, kw, jit)
+                res = run_scene_bayes(sd, sset, rung, a.out, a.tag, kw, jit, a.lite)
             except Exception as e:                                                             # noqa: BLE001
                 res = {"scene": sd.name, "set": sset, "rung": rung, "tag": a.tag, "error": repr(e), "tb": traceback.format_exc()[-2000:]}
             tmp = f.with_suffix(".tmp")
