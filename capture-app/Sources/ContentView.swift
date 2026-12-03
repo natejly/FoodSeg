@@ -433,9 +433,9 @@ struct SettingsView: View {
                     if !health.isEmpty { Text(health).font(.caption) }
                 }
                 Section {
-                    Picker("Depth source", selection: $depthSource) {
+                    Picker("Rear-mode depth source", selection: $depthSource) {
                         Text("LiDAR (rear)").tag("lidar")
-                        Text("TrueDepth (front)").tag("truedepth")
+                        Text("TrueDepth (front, ARKit face tracking, legacy)").tag("truedepth")
                     }
                     .pickerStyle(.inline)
                     .disabled(locked)
@@ -535,7 +535,7 @@ struct ScanDetailView: View {
                     Text("\(cloud.count.formatted()) points · \(scan.frameCount) frames")
                         .font(.caption.monospaced())
                     if ScanStore.sensor(of: scan) == "truedepth_front" {
-                        Text("Front TrueDepth scan: no poses on device (estimated offline), so there is no point cloud preview.")
+                        Text("Front TrueDepth scan: no poses on device (placeholder identity transforms, estimated offline), so there is no point cloud preview.")
                             .font(.caption).foregroundStyle(.orange).multilineTextAlignment(.center)
                     }
                 }

@@ -114,6 +114,14 @@ final class PointCloud {
     // ponytail: uses every 2nd frame (voxels dedupe the overlap); drop frameStep to 1 if sparse.
     static func load(scanDirectory dir: URL, frameStep: Int = 2) -> PointCloud {
         let cloud = PointCloud()
+        // Front-camera scans have no poses (identity placeholder transforms): fusing them would stack every
+        // frame at the origin and show a misleading cloud, so return an empty one.
+        if let data = try? Data(contentsOf: dir.appendingPathComponent("meta.json")),
+           let meta = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+           (meta["transform_is_placeholder"] as? Bool) == true || (meta["poseSource"] as? String) == "none"
+            || (meta["pose_source"] as? String) == "none" {
+            return cloud
+        }
         let context = CIContext()
         guard let text = try? String(contentsOf: dir.appendingPathComponent("frames.jsonl"), encoding: .utf8) else {
             return cloud

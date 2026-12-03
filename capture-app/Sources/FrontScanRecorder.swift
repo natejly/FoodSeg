@@ -42,8 +42,9 @@ final class FrontScanRecorder: NSObject, ObservableObject, AVCaptureDataOutputSy
     // MARK: Published UI state (main thread only)
 
     @Published var isRunning = false           // camera session running
-    @Published var isRecording = false
-    @Published var countdown = 0               // > 0 while counting down
+    enum Phase { case idle, countdown, recording, finalising }
+    @Published private(set) var phase = Phase.idle
+    @Published var countdown = 0               // seconds left while phase == .countdown
     @Published var savedFrames = 0
     @Published var droppedFrames = 0
     @Published var fps = 0.0
@@ -54,7 +55,8 @@ final class FrontScanRecorder: NSObject, ObservableObject, AVCaptureDataOutputSy
     @Published var failureMessage: String?
     @Published var sensorSummary = ""
 
-    var isBusy: Bool { isRecording || countdown > 0 }
+    var isRecording: Bool { phase == .recording }
+    var isBusy: Bool { phase != .idle }
 
     // MARK: Capture objects
 
@@ -97,6 +99,7 @@ final class FrontScanRecorder: NSObject, ObservableObject, AVCaptureDataOutputSy
         var pending = 0
         var backpressureDrops = 0
         var sensorDrops = 0
+        var noCalibrationDrops = 0
         var firstT: Double?
         var lastT: Double?
         var tableKey: Data?
@@ -156,8 +159,7 @@ final class FrontScanRecorder: NSObject, ObservableObject, AVCaptureDataOutputSy
 
     func stopSession() {
         DispatchQueue.main.async {
-            self.cancelCountdown()
-            self.stopRecording(reason: "session_stopped")
+            self.abort(reason: "session_stopped")
         }
         sessionQueue.async {
             if self.session.isRunning { self.session.stopRunning() }
@@ -273,23 +275,26 @@ final class FrontScanRecorder: NSObject, ObservableObject, AVCaptureDataOutputSy
     @objc private func sessionRuntimeError(_ n: Notification) {
         DispatchQueue.main.async {
             self.failureMessage = "Camera error: scan stopped"
-            self.cancelCountdown()
-            self.stopRecording(reason: "session_runtime_error")
+            self.abort(reason: "session_runtime_error")
         }
     }
 
     @objc private func sessionInterrupted(_ n: Notification) {
         DispatchQueue.main.async {
-            self.cancelCountdown()
-            self.stopRecording(reason: "session_interrupted")
+            self.abort(reason: "session_interrupted")
         }
     }
 
-    // MARK: Record / countdown / stop (main thread)
+    // MARK: State machine (main thread only)
+    //
+    // idle -> countdown -> recording -> finalising -> idle. `phase` is the single source of truth; every
+    // transition happens on the main thread, and `isRecording` / `countdown` / `isBusy` are derived from it.
+    // The recording hand-off to dataQueue is a single FIFO block, and stop enqueues behind it, so a stop
+    // cannot overtake a start. Stop during countdown just cancels (nothing was created yet).
 
     /// Record button: countdown (screen faces away), then recording starts automatically.
     func startRecording(name: String) {
-        guard isRunning, !isBusy else { return }
+        guard isRunning, phase == .idle else { return }
         armedName = name
         failureMessage = nil
         // Playback category so cues are audible; mix with others so nothing else is interrupted.
@@ -300,15 +305,16 @@ final class FrontScanRecorder: NSObject, ObservableObject, AVCaptureDataOutputSy
         sessionQueue.async { self.depthOutput.isFilteringEnabled = filter }
         dataQueue.async { self.cueMode = true; self.outSince = nil; self.lastCueAt = -.infinity }
         countdown = Self.countdownSeconds
+        phase = .countdown
         cue(sound: 1057, haptic: .light)
         scheduleTick()
     }
 
     private func scheduleTick() {
         let task = DispatchWorkItem { [weak self] in
-            guard let self, self.countdown > 0 else { return }
+            guard let self, self.phase == .countdown else { return }
             self.countdown -= 1
-            if self.countdown == 0 {
+            if self.countdown <= 0 {
                 self.beginRecording(name: self.armedName)
             } else {
                 self.cue(sound: 1057, haptic: .light)
@@ -319,46 +325,51 @@ final class FrontScanRecorder: NSObject, ObservableObject, AVCaptureDataOutputSy
         DispatchQueue.main.asyncAfter(deadline: .now() + 1, execute: task)
     }
 
-    func cancelCountdown() {
-        countdownTask?.cancel()
-        countdownTask = nil
-        if countdown > 0 {
-            countdown = 0
-            if !isRecording { dataQueue.async { self.cueMode = false } }
+    /// Full-screen tap target: stops a recording or cancels a countdown. Ignored while finalising.
+    func stopOrCancel() {
+        switch phase {
+        case .countdown: cancelCountdown()
+        case .recording: stopRecording(reason: "user_stop")
+        case .idle, .finalising: break
         }
     }
 
-    /// Full-screen tap target: stops a recording or cancels a countdown.
-    func stopOrCancel() {
-        if countdown > 0 { cancelCountdown() } else { stopRecording(reason: "user_stop") }
+    func cancelCountdown() {
+        guard phase == .countdown else { return }
+        countdownTask?.cancel()
+        countdownTask = nil
+        countdown = 0
+        phase = .idle
+        dataQueue.async { self.cueMode = false }
     }
 
+    /// countdown -> recording. Creates the writer synchronously on main (a few small file creations) so the
+    /// phase flips only when recording really exists.
     private func beginRecording(name: String) {
+        countdownTask = nil
+        countdown = 0
         let maxDuration = (UserDefaults.standard.object(forKey: Self.maxDurationKey) as? Double)
             ?? Self.defaultMaxDuration
         let filter = UserDefaults.standard.bool(forKey: Self.filterKey)
+        let writer: FrontScanWriter, dir: URL
+        do {
+            dir = try ScanStore.newScanDirectory(named: name)
+            writer = try FrontScanWriter(directory: dir, meta: initialMeta(maxDuration: maxDuration, filtering: filter))
+        } catch {
+            failureMessage = "Could not start recording: \(error.localizedDescription)"
+            phase = .idle
+            dataQueue.async { self.cueMode = false }
+            return
+        }
+        savedFrames = 0; droppedFrames = 0; fps = 0; elapsed = 0
+        currentScanName = dir.lastPathComponent
+        phase = .recording
+        cue(sound: 1113, haptic: .heavy)
+        startTimers(maxDuration: maxDuration)
         dataQueue.async {
-            do {
-                let dir = try ScanStore.newScanDirectory(named: name)
-                let writer = try FrontScanWriter(directory: dir, meta: self.initialMeta(maxDuration: maxDuration,
-                                                                                         filtering: filter))
-                let r = Recording(writer: writer, maxDuration: maxDuration, filtering: filter)
-                self.fpsWindow = []
-                self.startIMU(writer)
-                self.rec = r
-                DispatchQueue.main.async {
-                    self.savedFrames = 0; self.droppedFrames = 0; self.fps = 0; self.elapsed = 0
-                    self.currentScanName = dir.lastPathComponent
-                    self.isRecording = true
-                    self.cue(sound: 1113, haptic: .heavy)
-                    self.startTimers(maxDuration: maxDuration)
-                }
-            } catch {
-                DispatchQueue.main.async {
-                    self.failureMessage = "Could not start recording: \(error.localizedDescription)"
-                }
-                self.cueMode = false
-            }
+            self.fpsWindow = []
+            self.startIMU(writer)
+            self.rec = Recording(writer: writer, maxDuration: maxDuration, filtering: filter)
         }
     }
 
@@ -373,17 +384,29 @@ final class FrontScanRecorder: NSObject, ObservableObject, AVCaptureDataOutputSy
         DispatchQueue.main.asyncAfter(deadline: .now() + maxDuration, execute: task)
     }
 
-    /// Main thread. Safe to call when not recording.
+    /// Cancels a countdown or stops a recording (recording -> finalising -> idle). Safe in any phase.
+    func abort(reason: String) {
+        switch phase {
+        case .countdown: cancelCountdown()
+        case .recording: stopRecording(reason: reason)
+        case .idle, .finalising: break
+        }
+    }
+
+    /// recording -> finalising -> idle (idle is reached once meta.json and the files are closed).
     func stopRecording(reason: String = "user_stop") {
+        guard phase == .recording else { return }
+        phase = .finalising
         autoStopTask?.cancel(); autoStopTask = nil
         tickTimer?.invalidate(); tickTimer = nil
         speech.stopSpeaking(at: .immediate)
-        let wasRecording = isRecording
-        isRecording = false
-        if wasRecording { cue(sound: 1114, haptic: .heavy) }
+        cue(sound: 1114, haptic: .heavy)
         dataQueue.async {
             self.cueMode = false
-            guard let r = self.rec else { return }
+            guard let r = self.rec else {
+                DispatchQueue.main.async { self.phase = .idle }
+                return
+            }
             self.rec = nil
             self.motion.stopDeviceMotionUpdates()
             let now = ProcessInfo.processInfo.systemUptime
@@ -392,7 +415,9 @@ final class FrontScanRecorder: NSObject, ObservableObject, AVCaptureDataOutputSy
                 "savedFrames": saved,
                 "stop_reason": reason,
                 "duration_s": now - r.startedUptime,
-                "dropped_frames": ["backpressure": r.backpressureDrops, "sensor_or_unsynchronised": r.sensorDrops],
+                "dropped_frames": ["backpressure": r.backpressureDrops,
+                                   "sensor_or_unsynchronised": r.sensorDrops,
+                                   "no_calibration": r.noCalibrationDrops],
                 "distortion_tables_constant": !r.tablesVaried,
             ]
             if let f = r.firstT, let l = r.lastT, saved > 1, l > f {
@@ -404,6 +429,7 @@ final class FrontScanRecorder: NSObject, ObservableObject, AVCaptureDataOutputSy
             self.writeQueue.async {
                 self.motionQueue.waitUntilAllOperationsAreFinished()
                 r.writer.finish(extra: extra)
+                DispatchQueue.main.async { self.phase = .idle }
             }
         }
     }
@@ -469,6 +495,22 @@ final class FrontScanRecorder: NSObject, ObservableObject, AVCaptureDataOutputSy
         }
         guard let rec = recording else { return }
 
+        // The loader needs non-null intrinsics. No calibration -> skip and count; do not write a record that
+        // would crash it. (A field-of-view guess from the format was deliberately not used.)
+        guard let cal = depthData.cameraCalibrationData else {
+            rec.noCalibrationDrops += 1; publish(rec, t: t); return
+        }
+        let ref0 = cal.intrinsicMatrixReferenceDimensions
+        let k0 = cal.intrinsicMatrix
+        let e0 = cal.extrinsicMatrix
+        let extrinsicsFinite = (0..<4).allSatisfy { c in (0..<3).allSatisfy { r in e0[c][r].isFinite } }
+        guard ref0.width > 0, ref0.height > 0, k0[0][0].isFinite, k0[1][1].isFinite,
+              k0[2][0].isFinite, k0[2][1].isFinite, k0[0][0] > 0, k0[1][1] > 0,
+              cal.pixelSize.isFinite, cal.lensDistortionCenter.x.isFinite, cal.lensDistortionCenter.y.isFinite,
+              extrinsicsFinite else {
+            rec.noCalibrationDrops += 1; publish(rec, t: t); return
+        }
+
         // Back-pressure: if the writer is behind, drop this frame rather than block the capture queue.
         guard rec.pending < maxPendingWrites else { rec.backpressureDrops += 1; publish(rec, t: t); return }
 
@@ -486,7 +528,10 @@ final class FrontScanRecorder: NSObject, ObservableObject, AVCaptureDataOutputSy
             "depthTimestamp": ds.timestamp.seconds,                      // depth PTS, same clock, s
             "systemUptimeAtReceipt": ProcessInfo.processInfo.systemUptime,
             "trackingState": "none",
-            "transform": NSNull(),                                       // no poses in this mode
+            // Placeholder 4x4 identity (row-major nesting as the rear mode) so pipeline/foodscan/loader.py can
+            // parse the record. NOT a pose; see transform_is_placeholder.
+            "transform": [[1, 0, 0, 0], [0, 1, 0, 0], [0, 0, 1, 0], [0, 0, 0, 1]] as [[Float]],
+            "transform_is_placeholder": true,
             "imageWidth": iw, "imageHeight": ih,
             "depthWidth": dw, "depthHeight": dh,
             "validDepthPixels": valid,
@@ -501,7 +546,7 @@ final class FrontScanRecorder: NSObject, ObservableObject, AVCaptureDataOutputSy
             frame["iso"] = Self.finite(Double(dev.iso))
         }
         var calibrationMeta: [String: Any]?
-        if let cal = depthData.cameraCalibrationData {
+        do {
             let k = cal.intrinsicMatrix                                  // column-major simd
             let ref = cal.intrinsicMatrixReferenceDimensions
             let sx = Float(iw) / Float(ref.width), sy = Float(ih) / Float(ref.height)
@@ -540,8 +585,6 @@ final class FrontScanRecorder: NSObject, ObservableObject, AVCaptureDataOutputSy
                 frame["lensDistortionLookupTable"] = floats(lut)
                 frame["inverseLensDistortionLookupTable"] = floats(inv)
             }
-        } else {
-            frame["intrinsics"] = NSNull()
         }
         let tablesVariedNow = rec.tablesVaried
 
@@ -570,7 +613,7 @@ final class FrontScanRecorder: NSObject, ObservableObject, AVCaptureDataOutputSy
         while let f = fpsWindow.first, t - f > 1 { fpsWindow.removeFirst() }
         guard t - lastPublish >= 0.2 else { return }
         lastPublish = t
-        let saved = rec.index, dropped = rec.backpressureDrops + rec.sensorDrops
+        let saved = rec.index, dropped = rec.backpressureDrops + rec.sensorDrops + rec.noCalibrationDrops
         let rate = fpsWindow.count > 1 ? Double(fpsWindow.count - 1) / max(t - fpsWindow[0], 0.001) : 0
         DispatchQueue.main.async { self.savedFrames = saved; self.droppedFrames = dropped; self.fps = rate }
     }
@@ -629,6 +672,8 @@ final class FrontScanRecorder: NSObject, ObservableObject, AVCaptureDataOutputSy
             // New-style keys required for this mode:
             "sensor": "truedepth_front",
             "pose_source": "none",
+            "transform_is_placeholder": true,
+            "transform_note": "frames.jsonl transform is the 4x4 identity placeholder (loader compatibility), NOT a pose",
             "capture_api": "avfoundation",
             // Legacy camelCase keys: the Python loader already treats poseSource "none" as "estimate poses".
             "depthSource": "truedepth",
@@ -672,7 +717,7 @@ final class FrontScanRecorder: NSObject, ObservableObject, AVCaptureDataOutputSy
                 "host_time_at_start_s": hostNow,
                 "system_uptime_at_start_s": ProcessInfo.processInfo.systemUptime,
             ] as [String: Any],
-            "dropped_frames": ["backpressure": 0, "sensor_or_unsynchronised": 0],
+            "dropped_frames": ["backpressure": 0, "sensor_or_unsynchronised": 0, "no_calibration": 0],
         ]
     }
 }

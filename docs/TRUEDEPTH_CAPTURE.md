@@ -14,9 +14,11 @@ The capture app (`capture-app/`) has two scan modes, chosen with the picker at t
 | Code | `ScanRecorder.swift`, `FrameWriter.swift` | `FrontScanRecorder.swift`, `FrontScanWriter.swift` |
 
 ARKit has no world tracking with the front camera (face tracking needs a face), hence AVFoundation.
-The older Settings option "Depth source: TrueDepth (front)" is a different, ARKit face-tracking path
-with identity poses. It still exists for the rear/ARKit recorder and is unchanged; it now also writes
-`sensor: "truedepth_front"`, `pose_source: "none"`, `capture_api: "arkit"` in meta.json.
+**The AVFoundation mode (mode picker, "Front TrueDepth") is the supported front-camera mode.** The older Settings
+option "TrueDepth (front, ARKit face tracking, legacy)" is a different path (ARKit face tracking, identity poses,
+RGB from the ARKit video format, a copy of depth in `smooth_depth/`, trackingState forced to `normal`). It is kept,
+labelled legacy in the UI, and only applies in rear mode; it now also writes `sensor: "truedepth_front"`,
+`pose_source: "none"`, `capture_api: "arkit"` in meta.json. Prefer the new mode for new data.
 
 ## Scan folder (front mode)
 
@@ -64,6 +66,8 @@ Top level (all in one JSON object, keys sorted):
 | `formatVersion`, `app`, `device`, `systemVersion`, `startedAt`, `finishedAt`, `savedFrames` | as the rear format |
 | `sensor` | `"truedepth_front"` (rear writes `"lidar_rear"`) |
 | `pose_source` | `"none"` (rear: `"arkit"`) |
+| `transform_is_placeholder` | `true`: frames.jsonl `transform` is an identity placeholder, not a pose |
+| `transform_note` | text explaining the above |
 | `capture_api` | `"avfoundation"` |
 | `depthSource`, `poseSource` | legacy keys kept for the Python loader: `"truedepth"`, `"none"` |
 | `rgbFormat`, `depthFormat` | human-readable descriptions |
@@ -71,7 +75,7 @@ Top level (all in one JSON object, keys sorted):
 | `depth` | `width, height, delivered_pixel_format, saved_pixel_format, unit, invalid_value (0), orientation, mirrored, filtering_enabled, filtering_note` |
 | `requested_fps`, `actual_fps`, `first_frame_timestamp`, `last_frame_timestamp`, `duration_s` | rate and span (`actual_fps` only if >= 2 frames) |
 | `requested_max_duration_s`, `stop_reason` | `user_stop`, `auto_stop_duration`, `session_interrupted`, `session_runtime_error`, `session_stopped` |
-| `dropped_frames` | `{backpressure, sensor_or_unsynchronised}`. `backpressure`: writer was behind, frame discarded. `sensor_or_unsynchronised`: the synchronizer reported a dropped buffer or one stream had no data for that timestamp. Frames skipped before recording starts are not counted. |
+| `dropped_frames` | `{backpressure, sensor_or_unsynchronised, no_calibration}`. `no_calibration`: the frame had no usable `AVCameraCalibrationData` (nil or non-finite), so it was skipped instead of writing intrinsics the loader cannot use. `backpressure`: writer was behind, frame discarded. `sensor_or_unsynchronised`: the synchronizer reported a dropped buffer or one stream had no data for that timestamp. Frames skipped before recording starts are not counted. |
 | `working_range_m` | `[lo, hi]`, PROVISIONAL, only drives cues |
 | `countdown_s` | countdown length |
 | `calibration` | constant calibration, written from the first frame, see below |
@@ -94,7 +98,8 @@ Field names are camelCase to match the rear format and the Python loader.
 | `depthTimestamp` | synchronized depth timestamp, seconds, same clock (equal to or very close to `timestamp`) |
 | `systemUptimeAtReceipt` | `ProcessInfo.systemUptime` when the callback ran (diagnostic, includes pipeline latency) |
 | `trackingState` | always `"none"` |
-| `transform` | always `null` (no poses; estimated offline) |
+| `transform` | 4x4 identity, nested as 4 rows of 4 (same convention as the rear mode). A PLACEHOLDER, not a pose; poses are estimated offline |
+| `transform_is_placeholder` | always `true` |
 | `imageWidth`, `imageHeight`, `depthWidth`, `depthHeight` | sizes of the saved files |
 | `validDepthPixels` | count of depth samples > 0 |
 | `depthAccuracy` | `"absolute"` or `"relative"` (`AVDepthData.depthDataAccuracy`) |
@@ -102,7 +107,7 @@ Field names are camelCase to match the rear format and the Python loader.
 | `depthFiltered` | `AVDepthData.isDepthDataFiltered` |
 | `depthDeliveredType` | FourCC of the delivered depth type before conversion |
 | `exposureDuration` (s), `exposureOffset` (EV), `iso` | read from the device at callback time |
-| `intrinsics` | 3x3 row-major, intrinsic matrix scaled to the saved colour image (`K` scaled by `imageWidth/refWidth`, `imageHeight/refHeight`). Same meaning as the rear field, so the loader's `diag(dw/rw, dh/rh) @ K` gives depth intrinsics when colour and depth share a field of view. `null` if the device delivered no calibration. |
+| `intrinsics` | 3x3 row-major, intrinsic matrix scaled to the saved colour image (`K` scaled by `imageWidth/refWidth`, `imageHeight/refHeight`). Same meaning as the rear field, so the loader's `diag(dw/rw, dh/rh) @ K` gives depth intrinsics when colour and depth share a field of view. Never null: frames without calibration are not written (see `no_calibration`). A field-of-view guess from the device format was deliberately not used as a fallback. |
 | `intrinsicMatrix` | raw 3x3 row-major, in `intrinsicMatrixReferenceDimensions` pixels |
 | `intrinsicMatrixReferenceDimensions` | `[w, h]` |
 | `pixelSize` | millimetres |
@@ -140,20 +145,38 @@ part of offline pose estimation (the front camera looks along the device's +Z sc
 
 ## Differences from the rear format
 
-- `transform` is `null` and `trackingState` is `"none"`; `meta.sensor/pose_source/capture_api` identify the mode.
+- `transform` is an identity placeholder (`transform_is_placeholder: true`) and `trackingState` is `"none"`; `meta.sensor/pose_source/capture_api` identify the mode.
 - No `smooth_depth/`, no `conf/`; adds `imu.jsonl`.
 - Depth size is device-dependent (not 256x192) and invalid depth is 0 (rear LiDAR also uses 0 for no return).
 - Per-frame calibration extras (reference dimensions, pixel size, distortion, extrinsics, accuracy, quality).
 - Rear scans now additionally carry `sensor: "lidar_rear"` and `pose_source: "arkit"` in meta.json; nothing else
   in the rear output changed.
 
-Consumers that will break on front scans as they are today:
+### Loader compatibility (`pipeline/foodscan/loader.py`, read-only review)
 
-- `pipeline/foodscan/loader.py` reads `r["transform"]` unconditionally (lines around 99, 164, 170);
-  `null` fails there. The existing `poseSource == "none"` branch assumes identity matrices, not null.
-  The loader needs a `None` -> identity (or skip) handling for this mode. Not changed here (pipeline is off limits for this task).
-- The on-device `PointCloud.load` decodes `FrameRecord` (non-optional `transform`), so front scans decode to zero
-  frames and show an empty cloud; the detail screen shows a note instead. Zip export and upload still work.
+For `poseSource == "none"` the loader (`Scan.__init__`) reads meta.json `poseSource` only (and `trackingFailure`
+only on the non-"none" path), then for each frames.jsonl line requires `index`, `timestamp`, `trackingState`,
+`intrinsics` (3x3), `transform` (4x4), `imageWidth`, `imageHeight`, `depthWidth`, `depthHeight`; it reads
+`depth/NNNNNN.f32` as `<f4` reshaped to `(depthHeight, depthWidth)`. `conf/` is optional (`confidence()` returns
+None when absent); `smooth_depth/` is read only when `smoothed=True` is requested. It then calls depth odometry
+(`_use_odometry`) to produce poses.
+
+The front output satisfies all of the above: every key present with the right shape, `transform` the identity,
+`intrinsics` non-null, no `conf/`, no `smooth_depth/`.
+
+Requirements the front scan still cannot meet:
+
+- `Scan.good_frames()` keeps only frames with `trackingState == "normal"`, and `fuse.py`, `volume.py`, `run_meal.py`,
+  `naming.py` and `refine_poses.py` all go through it. Front frames use `"none"` (by instruction), so those paths get
+  zero frames. Either the loader must treat `"none"` as usable when `poseSource == "none"`, or this app would have to write
+  `"normal"` (as the legacy ARKit face path does). Decision for Nate; not changed here.
+- Odometry (`depth_odometry.refine_scan`) is untested against these scans: depth size, sparse/invalid depth as 0, and intrinsics
+  derived with `diag(dw/rw, dh/rh) @ K` assume colour and depth cover the same field of view.
+- Loader-side, unmodelled: `smooth_depth/` requests fail (no such files); the legacy path copied depth there.
+
+On-device: `PointCloud.load` returns an empty cloud for scans whose meta has `transform_is_placeholder`, `poseSource == "none"`
+or `pose_source == "none"`, and the detail screen shows a "no poses in front mode" note, so no misleading identity-stacked cloud.
+Zip export and upload still work.
 
 ## Usability
 
@@ -207,8 +230,7 @@ Nothing was compiled. Highest risk first:
    `depthDataWasDropped`, `timestamp`.
 2. Runtime: whether setting `connection.isVideoMirrored = false` on the `.depthData` connection (`depthOutput.connection(with: .depthData)`)
    is honoured, and whether `AVCameraCalibrationData` intrinsics are for the unmirrored image as assumed. Check by overlaying depth on colour.
-3. Runtime: whether `AVDepthData.cameraCalibrationData` is non-nil on streamed `AVCaptureDepthDataOutput` data (if nil, `intrinsics` is `null` and
-   no calibration is saved; a fallback would be `AVCaptureConnection.isCameraIntrinsicMatrixDeliveryEnabled` on the video connection).
+3. Runtime: whether `AVDepthData.cameraCalibrationData` is non-nil on streamed `AVCaptureDepthDataOutput` data (if nil, every frame is skipped and counted as `no_calibration`, so the scan would be empty; a fallback would be `AVCaptureConnection.isCameraIntrinsicMatrixDeliveryEnabled` on the video connection).
 4. Format selection: `AVCaptureDevice.Format.supportedDepthDataFormats`, `activeDepthDataFormat` assigned after `activeFormat` inside one
    `lockForConfiguration` within `beginConfiguration/commitConfiguration`, and `videoSupportedFrameRateRanges` on a depth format. The order of
    these assignments may need changing if the session resets the depth format.
@@ -227,6 +249,8 @@ Nothing was compiled. Highest risk first:
 11. SwiftUI: `.onChange(of:) { }` zero-parameter form (iOS 17, matches existing code), `@AppStorage` with `Double`.
 12. The hand-edited `project.pbxproj` entries for `FrontScanRecorder.swift` / `FrontScanWriter.swift` (made-up object IDs); `xcodegen generate` replaces them.
 
-Known rough edges: a stop tapped in the few milliseconds between the countdown ending and the recording actually starting can leave the UI in
-a recording state with the files already finalised; the Python loader and in-app cloud need updates for `transform: null` (above);
-the Settings "Depth source" picker (ARKit path) and the new mode picker overlap conceptually.
+Recorder state machine: `idle -> countdown -> recording -> finalising -> idle`, single `phase` published on the main thread; recording/
+countdown/busy are derived from it. Stop during countdown cancels (nothing created). The writer is created on main when the countdown ends,
+and the hand-off and the stop both go through the serial data queue, so a stop cannot overtake the start. Not exercised on device.
+
+Also unverified: the loader-compatibility claims above come from reading loader.py, not from running it on a front scan.
