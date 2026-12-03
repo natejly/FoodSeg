@@ -23,12 +23,12 @@ export LD_LIBRARY_PATH=$P/envs/thesis/lib:${LD_LIBRARY_PATH:-} PYTHONPATH=$CODE/
 cd $CODE/pipeline
 if [[ " $STEPS " == *" embed "* ]]; then
   python -u -m eval.name3d_embed --b0 $B0 --n3d $N3D --out $OUT --split $SPLIT --emb siglip2_so400m=$M/siglip2_so400m --emb siglip2_b16=$M/siglip2_b16
-  echo "$(date -Is) name3d_embed siglip2 $SPLIT rc=$?" | tee -a $S/name3d/STATUS.md
+  rc=$?; echo "$(date -Is) name3d_embed siglip2 $SPLIT rc=$rc" | tee -a $S/name3d/STATUS.md
   python -u -m eval.name3d_embed --b0 $B0 --n3d $N3D --out $OUT --split $SPLIT --openclip mobileclip2_s0=$M/mobileclip2_s0
-  echo "$(date -Is) name3d_embed mobileclip2 $SPLIT rc=$?" | tee -a $S/name3d/STATUS.md
+  rc=$?; echo "$(date -Is) name3d_embed mobileclip2 $SPLIT rc=$rc" | tee -a $S/name3d/STATUS.md
 fi
 if [[ " $STEPS " == *" uni3d "* ]]; then
   python -u -m eval.name3d_uni3d --b0 $B0 --n3d $N3D --out $OUT --split $SPLIT --uni3d $M/uni3d --clip $M/eva02e_clip --templates $S/name3d/repos/uni3d_src/data/templates.json --sizes ti,s,b,l --variants uni3d-b-no-lvis:b
-  echo "$(date -Is) name3d_uni3d $SPLIT rc=$?" | tee -a $S/name3d/STATUS.md
+  rc=$?; echo "$(date -Is) name3d_uni3d $SPLIT rc=$rc" | tee -a $S/name3d/STATUS.md
 fi
 echo "NAME3D_EMBED_DONE $(date -Is)" | tee -a $S/name3d/STATUS.md

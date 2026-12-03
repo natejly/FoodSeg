@@ -14,4 +14,4 @@ source $P/envs/vlm/bin/activate
 export PYTHONPATH=$CODE/pipeline OMP_NUM_THREADS=2
 cd $CODE/pipeline
 python -u -m eval.name3d_prep real --real-scans $P/geom_real/scans/20261017_212836_scan $P/geom_real/scans/20261017_213105_scan --masks-from $P/geom_real/masks --out $S/name3d/bundle_real
-echo "$(date -Is) name3d_realprep rc=$?" | tee -a $S/name3d/STATUS.md
+rc=$?; echo "$(date -Is) name3d_realprep rc=$rc" | tee -a $S/name3d/STATUS.md

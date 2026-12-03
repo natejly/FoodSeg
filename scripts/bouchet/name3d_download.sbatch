@@ -12,7 +12,7 @@ P=/nfs/roberts/project/cpsc4900/cpsc4900_njl36; S=/nfs/roberts/scratch/cpsc4900/
 CODE=${CODE:?}; M=$S/name3d/models
 source $P/envs/vlm/bin/activate
 export PYTHONPATH=$CODE/pipeline HF_HOME=$S/name3d/hf_home
-dl() { (cd $CODE/pipeline && python -m eval.name3d_download --repo "$1" --out "$M/$2" "${@:3}"); echo "$(date -Is) dl $1 rc=$?" | tee -a $S/name3d/STATUS.md; }
+dl() { (cd $CODE/pipeline && python -m eval.name3d_download --repo "$1" --out "$M/$2" "${@:3}"); rc=$?; echo "$(date -Is) dl $1 rc=$rc" | tee -a $S/name3d/STATUS.md; }
 dl Qwen/Qwen3-VL-4B-Instruct qwen3vl_4b
 dl Qwen/Qwen3-VL-2B-Instruct qwen3vl_2b
 dl Qwen/Qwen3.5-2B qwen35_2b

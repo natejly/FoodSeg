@@ -38,7 +38,7 @@ for spec in $MODELS; do
     (nvidia-smi --query-gpu=memory.used --format=csv,noheader,nounits -l 5 > $S/name3d/logs/gpumem-$SLURM_JOB_ID-$TAG.csv 2>/dev/null) & MPID=$!
     EB=""; [ -n "$EXTRA" ] && EB="--extra-body $EXTRA"
     (cd $CODE/pipeline && python -u -m eval.name3d_run --b0 $B0 --n3d $N3D --out $OUT/$TAG --model $TAG --split $SPLIT $EB $ARGS)
-    echo "$(date -Is) name3d $TAG $SPLIT rc=$?" | tee -a $S/name3d/STATUS.md
+    rc=$?; echo "$(date -Is) name3d $TAG $SPLIT rc=$rc" | tee -a $S/name3d/STATUS.md
     kill $MPID 2>/dev/null
     grep -E "Model loading took|Available KV cache memory|GPU KV cache size" $S/name3d/logs/vllm-$SLURM_JOB_ID-$TAG.log | head -5 > $OUT/$TAG/$SPLIT/vllm_mem.txt
     sort -n $S/name3d/logs/gpumem-$SLURM_JOB_ID-$TAG.csv | tail -1 > $OUT/$TAG/$SPLIT/gpumem_peak_mib.txt
