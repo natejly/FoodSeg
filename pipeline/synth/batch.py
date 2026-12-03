@@ -77,7 +77,7 @@ def main() -> None:
                     help="draw food meshes only from this split's pool in --splits-json (object-disjoint scenes)")
     ap.add_argument("--splits-json", default=None, help="splits.json from manifest --write-splits (required with --split)")
     ap.add_argument("--shard", default=None, metavar="I/N", help="process only scenes with index %% N == I")
-    ap.add_argument("--noise-profile", choices=["legacy", "iphone_v1", "iphone_v2"], default="legacy",
+    ap.add_argument("--noise-profile", choices=["legacy", "iphone_v1", "iphone_v2", "lidar_v3"], default="legacy",
                     help="LiDAR noise model (synth.lidar): legacy = the original 2 mm-white model (reproduces old sets); iphone_v1 = fitted on real iPad scans; iphone_v2 = v1 with edge bleed, confidence-0 share and per-frame tilt closer to real")
     ap.add_argument("--v5-foods", action="store_true",
                     help="draw procedural foods / toppings / greens / meal templates only from synth.foods_v5 (never used in the 820 training scenes); no Nutrition5k dishes")
