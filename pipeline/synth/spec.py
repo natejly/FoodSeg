@@ -74,7 +74,7 @@ def orbit_poses(rng: np.random.Generator, n: int, centre: np.ndarray,
     if dish_r is not None:
         el0 = np.deg2rad(rng.uniform(36, 62))
         frac = rng.uniform(0.60, 0.90)                       # plate outline vs image width (N5k 0.6-0.83 of W; U(0.62, 0.90) target)
-        dist0 = float(np.clip(2 * dish_r * simv2.fx_value(FX) / (RGB_W * frac), 0.25, 0.45))   # the LiDAR is unusable below ~0.25 m (min_range 0.18 + bias): small plates frame looser
+        dist0 = float(np.clip(2 * dish_r * simv2.fx_value(FX) / (RGB_W * frac), simv2.DIST_MIN_V2 if v2t else 0.25, 0.45))   # the LiDAR is unusable below ~0.25 m (min_range 0.18 + bias): small plates frame looser
         shift0 = rng.uniform(-0.05, 0.05, 2) * [1.0, 0.8]    # scan-wide framing bias, fraction of W
     if v2t:
         tp = simv2.traj_params((a0, dist0, el0), n, 0.0)
@@ -119,7 +119,7 @@ def orbit_poses(rng: np.random.Generator, n: int, centre: np.ndarray,
             el = np.deg2rad(el_top[i])
         d = dist0 * (1 + d_z[i]) * (0.95 if (dish_r is not None and i >= n_ring) else 1.0)
         if dish_r is not None:
-            d = max(d, 0.235)
+            d = max(d, simv2.DIST_MIN_V2 - 0.02 if v2t else 0.235)
         eye = centre + d * np.array([np.cos(el) * np.cos(az), np.cos(el) * np.sin(az), np.sin(el)])
         tgt = centre + tg_z[i] * [1, 1, 0.3]
         T = look_at(eye, tgt, roll=np.deg2rad(roll_z[i]))

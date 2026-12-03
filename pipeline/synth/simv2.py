@@ -31,6 +31,7 @@ FX_V2 = 1607.0                      # real scans: 1606.0 and 1609.2 px
 ELEV_MU, ELEV_SD, ELEV_LO, ELEV_HI = 68.0, 8.0, 52.0, 82.0     # per-scan orbit elevation centre (deg); real scans: median 62 and 77
 ELEV_SLOPE_DEG = 12.0               # linear elevation change along the arc, U(-s, s)
 LOW_VIEW_P, LOW_DIP_DEG = 0.35, (8.0, 18.0)   # a scan has a low-view dip in the ring with this probability; its depth
+DIST_MIN_V2 = 0.28                  # orbit distance floor (v1 0.25: most plates sit on it, median centre depth 0.26 m vs 0.29 and 0.33 m in the 2 real scans)
 TOP_SHARE = 0.08                    # share of near-overhead frames (v1 0.15)
 SWEEP_DEG = (200.0, 370.0)          # arc of the ring pass, deg (the 2 real scans: 228 and 370; v1 288-360)
 ROT_SCALE = 0.5                     # rotation step scale (real ICP rotation correction 0.22 deg vs 0.46 simulated)
@@ -150,7 +151,7 @@ def frame_meta(flags: frozenset, seed: int, sid_n: int, n: int) -> list[tuple[fl
     r = np.random.default_rng([seed, sid_n, 99])
     off, x = np.zeros(n), r.uniform(-EXPOSURE_OFFSET_EV, EXPOSURE_OFFSET_EV)
     for i in range(n):
-        x = 0.97 * x + 0.03 * r.uniform(-EXPOSURE_OFFSET_EV, EXPOSURE_OFFSET_EV) * 3
+        x = 0.92 * x + r.normal(0, 0.03)                                 # stationary sd 0.077 EV (real scans 0.076 and 0.081)
         off[i] = np.clip(x, -EXPOSURE_OFFSET_EV, EXPOSURE_OFFSET_EV)
     return [(EXPOSURE_S, float(o)) for o in off]
 
