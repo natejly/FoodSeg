@@ -85,7 +85,7 @@ def run(argv=None) -> None:
     a = ap.parse_args(argv)
     cfgs = []
     for c in a.config:
-        f = c.split("|")
+        f = c.split("|") if "|" in c else c.split(",")        # "," keeps the spec shell-safe inside sbatch ARGS strings
         par = BB.Params.from_json(json.loads(Path(f[1]).read_text()))
         if len(f) > 4 and f[4]:
             par.prior = f[4]
