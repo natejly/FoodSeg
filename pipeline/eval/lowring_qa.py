@@ -107,7 +107,9 @@ def contact_sheet(sd: Path, out: Path, cols: int = 8, thumb=(320, 240)) -> None:
         im = Image.open(sd / "rgb" / f"{int(r['index']):06d}.jpg").convert("RGB").resize(thumb)
         x, y = (k % cols) * thumb[0], (k // cols) * thumb[1]
         sheet.paste(im, (x, y))
-        tag = f"{k} {'LOW' if g['low'][k] else 'stock'} el {g['el'][k]:.0f} d {g['dist'][k]:.2f}"
+        kind = (spec.get("lowring") or {}).get("mode")
+        lab = f"ring{(spec['lowring']['frames'][k]['ring'] if k < len(spec['lowring']['frames']) else '?')}" if kind == "hemi" else ("LOW" if g["low"][k] else "stock")
+        tag = f"{k} {lab} el {g['el'][k]:.0f} d {g['dist'][k]:.2f}"
         dr.rectangle([x, y, x + thumb[0], y + 14], fill=(0, 0, 0))
         dr.text((x + 3, y + 1), tag, fill=(255, 220, 80) if g["low"][k] else (200, 200, 200))
     out.parent.mkdir(parents=True, exist_ok=True)
