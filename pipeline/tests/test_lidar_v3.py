@@ -371,3 +371,26 @@ def test_score_helpers_and_maps_regions():
     clean[80:110, 100:140] = 0.38                         # 20 mm bump -> edge band around it, interior flat-ish, small-object proxy
     reg = M.regions(clean)
     assert reg["edge_band"].any() and reg["flat"].sum() > 0.8 * clean.size
+
+
+def test_inverse_depth_bilinear_densifier_reproduces_oblique_planes():
+    """v3b densifier options: bilinear sub-pixel data rows + inverse-depth interpolation make a tilted plane exact (the plain disc / depth interpolation leaves a ~0.4 mm bump pattern)."""
+    import numpy as np
+    from dataclasses import replace
+    from synth.lidar_v3 import LidarV3Params, simulate_v3
+    H, W = 480, 640
+    K = np.array([[714.0, 0, W / 2], [0, 714.0, H / 2], [0, 0, 1.0]])
+    v = (np.arange(H)[:, None] - H / 2) / K[1, 1]
+    u = (np.arange(W)[None, :] - W / 2) / K[0, 0]
+    n = np.array([0, np.sin(np.radians(45)), np.cos(np.radians(45))])
+    z = (0.4 * n[2] / (n[0] * u + n[1] * v + n[2])).astype(np.float32)
+    rgb = np.full((H, W, 3), 128, np.uint8)
+    base = replace(LidarV3Params(), anchor_sigma_a_m=0.0, anchor_sigma_b=0.0, dense_sigma_m=0.0, bias_amp_m=0.0, blend_prob=0.0, edge_blur_px=0.0, anchor_weight=200.0)
+    err = {}
+    for name, kw in (("plain", {}), ("v3b", dict(densify_inverse=True, data_bilinear=True))):
+        o = simulate_v3(z, rgb, K, np.random.default_rng(0), replace(base, **kw), c2w=np.eye(4))
+        e = (o["depth"] - o["clean"])[30:-30, 30:-30]
+        err[name] = float(np.median(np.abs(e)))
+    assert err["plain"] > 3e-4 and err["v3b"] < 0.5 * err["plain"] and err["v3b"] < 2e-4, err      # residual v3b offset = 1/z^2 return-strength weighting of the footprint
+    p = LidarV3Params()
+    assert p.densify_inverse is False and p.data_bilinear is False        # defaults unchanged

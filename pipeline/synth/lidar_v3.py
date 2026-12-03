@@ -88,6 +88,8 @@ class LidarV3Params:
     min_range_m: float = _f(0.12, "ASSUMPTION", "returns closer than this drop (iphone_v2 value)")
     max_range_m: float = _f(5.0, "ASSUMPTION", "returns farther than this drop")
     # ---- 2. densifier
+    densify_inverse: bool = _f(False, "ASSUMPTION", "interpolate the anchors in inverse depth (planes are linear in 1/z, so oblique planes are reproduced exactly; plain depth interpolation leaves ~0.3-0.5 mm bumps at the anchor pitch on 60-degree tilted planes at 0.4 m)")
+    data_bilinear: bool = _f(False, "ASSUMPTION", "anchors enter the densifier as sub-pixel bilinear data rows (False: a disc around the floored pixel, which puts the anchor depth up to 0.5 px off its true position: 0.4 mm of bump on a 30-degree plane at 0.4 m)")
     guide_sigma: float = _f(0.10, "FIT-FROM-real_edge_profile", "range sigma of the RGB edge weights (sRGB units, euclidean over channels)")
     w_floor: float = _f(1e-3, "FIT-FROM-real_edge_profile", "minimum neighbour weight (how much depth leaks across a strong RGB edge)")
     anchor_weight: float = _f(20.0, "ASSUMPTION", "data weight per anchor pixel against smoothness weights <= 1 (higher = anchors are followed exactly)")
@@ -299,16 +301,30 @@ def densify(ax, ay, z, guide: np.ndarray, p: LidarV3Params, fallback: float = 0.
     c = np.concatenate([idx[:, 1:].ravel(), idx[1:].ravel()])
     w = np.concatenate([wh.ravel(), wv.ravel()])
     deg = np.bincount(r, w, n) + np.bincount(c, w, n)
-    # data term: each anchor constrains the pixels of its (discretised) footprint
-    off = _disc_offsets(p.data_radius_px)
-    cxp, cyp = np.floor(ax[ok]).astype(int), np.floor(ay[ok]).astype(int)
-    py = np.clip(cyp[:, None] + off[None, :, 0], 0, H - 1)
-    pxx = np.clip(cxp[:, None] + off[None, :, 1], 0, W - 1)
-    pix = (py * W + pxx).ravel()
-    zz = np.repeat(z[ok], off.shape[0])
-    cs = np.bincount(pix, minlength=n) * p.anchor_weight
-    rhs = np.bincount(pix, zz, n) * p.anchor_weight
-    A = sparse.coo_matrix((np.concatenate([-w, -w, deg + cs]), (np.concatenate([r, c, np.arange(n)]), np.concatenate([c, r, np.arange(n)]))), shape=(n, n)).tocsc()
+    if p.data_bilinear:
+        # sub-pixel data: each anchor constrains the bilinear interpolation of its 4 neighbouring unknowns (pixel centres at i + 0.5)
+        gx, gy = ax[ok] - 0.5, ay[ok] - 0.5
+        x0, y0 = np.clip(np.floor(gx).astype(int), 0, W - 2), np.clip(np.floor(gy).astype(int), 0, H - 2)
+        fx, fy = np.clip(gx - x0, 0.0, 1.0), np.clip(gy - y0, 0.0, 1.0)
+        cols = np.stack([y0 * W + x0, y0 * W + x0 + 1, (y0 + 1) * W + x0, (y0 + 1) * W + x0 + 1], 1)
+        bw = np.stack([(1 - fx) * (1 - fy), fx * (1 - fy), (1 - fx) * fy, fx * fy], 1)
+        na = int(ok.sum())
+        B = sparse.coo_matrix((bw.ravel(), (np.repeat(np.arange(na), 4), cols.ravel())), shape=(na, n)).tocsr()
+        zz = z[ok].astype(np.float64)
+        Dm = (B.T @ B) * p.anchor_weight
+        rhs = (B.T @ zz) * p.anchor_weight
+        A = (sparse.coo_matrix((np.concatenate([-w, -w, deg]), (np.concatenate([r, c, np.arange(n)]), np.concatenate([c, r, np.arange(n)]))), shape=(n, n)).tocsr() + Dm).tocsc()
+    else:
+        # data term: each anchor constrains the pixels of its (discretised) footprint
+        off = _disc_offsets(p.data_radius_px)
+        cxp, cyp = np.floor(ax[ok]).astype(int), np.floor(ay[ok]).astype(int)
+        py = np.clip(cyp[:, None] + off[None, :, 0], 0, H - 1)
+        pxx = np.clip(cxp[:, None] + off[None, :, 1], 0, W - 1)
+        pix = (py * W + pxx).ravel()
+        zz = np.repeat(z[ok], off.shape[0])
+        cs = np.bincount(pix, minlength=n) * p.anchor_weight
+        rhs = np.bincount(pix, zz, n) * p.anchor_weight
+        A = sparse.coo_matrix((np.concatenate([-w, -w, deg + cs]), (np.concatenate([r, c, np.arange(n)]), np.concatenate([c, r, np.arange(n)]))), shape=(n, n)).tocsc()
     d = splu(A).solve(rhs).reshape(H, W)
     return d.astype(np.float32)
 
@@ -374,7 +390,12 @@ def simulate_v3(depth_hr: np.ndarray, rgb: np.ndarray, K_hr: np.ndarray, rng: np
     ax, ay, zm, ok = sample_anchors(depth_hr, rgb, K, inc, rng, p, seg=seg, translucent=translucent, c2w=c2w)
     guide = guide_image(rgb)
     fallback = float(np.median(clean[valid])) if valid.any() else 0.4
-    d_up = densify(ax, ay, zm, guide, p, fallback)
+    if p.densify_inverse:
+        with np.errstate(divide="ignore", invalid="ignore"):
+            w_up = densify(ax, ay, np.where(np.isfinite(zm) & (zm > 0), 1.0 / zm, np.nan), guide, p, 1.0 / max(fallback, 1e-3))
+        d_up = (1.0 / np.maximum(w_up.astype(np.float64), 1e-3)).astype(np.float32)
+    else:
+        d_up = densify(ax, ay, zm, guide, p, fallback)
     if p.edge_blur_px > 0:
         d_up = ndimage.gaussian_filter(d_up, p.edge_blur_px).astype(np.float32)
 
