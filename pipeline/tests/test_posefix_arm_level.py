@@ -128,6 +128,17 @@ def test_refusal_rule():
 
 
 @needs_o3d
+def test_cap8_variant_applies_large_tilt():
+    G = _orbit()
+    big = {"valid": True, "u_hat": _rot((1, 0, 0), 5.0) @ Y, "pivot": np.array([0.0, Y0, 0.0]), "reason": None}
+    assert L.level_poses(G, big)[2]["refused"]
+    P1, M, info = L.level_poses(G, big, *L.CAP8)
+    assert not info["refused"] and abs(info["rot_deg"] - 5.0) < 1e-6
+    assert L.level_poses(G, {"valid": True, "u_hat": _rot((1, 0, 0), 9.0) @ Y, "pivot": big["pivot"], "reason": None}, *L.CAP8)[2]["refused"]
+    assert "g_level_g1_cap8" in H.ARMS
+
+
+@needs_o3d
 def test_g4_falls_back_to_g3_without_dish():
     pts = _cloud(plate=False)                                             # bare table: no dish estimate, g1 cannot run
     G = _orbit(24)

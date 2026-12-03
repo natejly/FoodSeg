@@ -38,6 +38,7 @@ RIM_WIN = (-0.003, 0.001)   # g2: heights relative to the sector's 97th percenti
 G3_NOISE_DEG = 0.2          # simulated IMU noise per frame
 G4_MAX_DEG = 5.0            # g1 is trusted if within this of +Y
 MAX_MOVE_MM, MAX_MOVE_DEG = 15.0, 3.0   # section 3.0 refusal rule
+CAP8 = (float("inf"), 8.0)  # post hoc variant g1_cap8 (docs section 6.3): refusal only if the rotation exceeds 8 deg, no centre-displacement cap
 SELECTED = "g1"             # variant behind the arm id `g_level`; fixed after the estimator stage (docs section 6.2)
 VARIANTS = ("g1", "g2", "g3", "g4")
 
@@ -193,11 +194,11 @@ def estimate_up(pts, variant, P_used=None, P_gt=None, seed=0) -> dict:
         out["reason"] = "no dish estimate"
         pivot = -d0 * n0
         dish = {"p0": pivot, "Rd": MIN_RD, "rho_ex": RHO_K * MIN_RD + RHO_C}
-        if variant in ("g1", "g2", "g4"):
+        if variant in ("g1", "g2"):
             return out
     res, src = None, variant
     if variant in ("g1", "g4"):
-        res = up_g1(pts, n0, d0, dish)
+        res = up_g1(pts, n0, d0, dish) if out["dish"] is not None else None
         src = "g1"
         if variant == "g4" and (res is None or angle_deg(res[0], Y) > G4_MAX_DEG):
             res, src = None, "g3"
@@ -215,7 +216,7 @@ def estimate_up(pts, variant, P_used=None, P_gt=None, seed=0) -> dict:
     return out
 
 
-def level_poses(P0, est) -> tuple[np.ndarray, np.ndarray, dict]:
+def level_poses(P0, est, max_mm=MAX_MOVE_MM, max_deg=MAX_MOVE_DEG) -> tuple[np.ndarray, np.ndarray, dict]:
     """(poses, M, info): R0 leveled by the estimate, or R0 with M = I when the estimate is invalid or the section 3.0 refusal rule trips."""
     P0 = np.asarray(P0, float)
     if not est["valid"]:
@@ -224,8 +225,8 @@ def level_poses(P0, est) -> tuple[np.ndarray, np.ndarray, dict]:
     P1 = apply_motion(P0, M)
     mt, mr = motion_size(P0, P1)
     info = {"refused": False, "why": None, "max_move_mm": mt, "max_move_deg": mr, "rot_deg": angle_deg(est["u_hat"], Y), "source": est.get("source")}
-    if not (np.all(np.isfinite(P1)) and mt <= MAX_MOVE_MM and mr <= MAX_MOVE_DEG):
-        return P0, np.eye(4), dict(info, refused=True, why=f"moves {mt:.1f} mm / {mr:.2f} deg (> {MAX_MOVE_MM} mm / {MAX_MOVE_DEG} deg)")
+    if not (np.all(np.isfinite(P1)) and mt <= max_mm and mr <= max_deg):
+        return P0, np.eye(4), dict(info, refused=True, why=f"moves {mt:.1f} mm / {mr:.2f} deg (> {max_mm} mm / {max_deg} deg)")
     return P1, M, info
 
 
@@ -247,7 +248,7 @@ def _seed(scene: str) -> int:
     return zlib.crc32(scene.encode()) & 0x7FFFFFFF
 
 
-def arm_variant(variant: str):
+def arm_variant(variant: str, cap=(MAX_MOVE_MM, MAX_MOVE_DEG)):
     def arm(scan_dir, work, ctx):
         t0 = time.time()
         sd = Path(scan_dir)
@@ -255,7 +256,7 @@ def arm_variant(variant: str):
         G = H.scene_poses(sd)["G"]
         pts = fused_cloud(sd, P0)
         est = estimate_up(pts, variant, P0, G, _seed(ctx["scene"]))
-        P1, M, info = level_poses(P0, est)
+        P1, M, info = level_poses(P0, est, *cap)
         info.update(variant=variant, estimator_s=round(time.time() - t0, 1), coarse_tilt_deg=est["coarse_tilt_deg"], dish=est["dish"])
         return H.ArmOut(H.make_variant(sd, work, poses=P1, sync_frames=False, meta={"g_level": variant}), pose_refine=False, info=info)
     return arm
@@ -264,6 +265,7 @@ def arm_variant(variant: str):
 for _v in VARIANTS:
     H.register(f"g_level_{_v}")(arm_variant(_v))
 H.register("g_level")(arm_variant(SELECTED))
+H.register("g_level_g1_cap8")(arm_variant("g1", CAP8))        # post hoc, not eligible for selection
 
 
 # ------------------------------------------------------------------ estimator stage (cluster CPU)
@@ -313,6 +315,12 @@ def scene_eval(sd: Path) -> dict:
             r["estimator_err_deg"] = angle_deg(est["u_hat"], tf0["n"])           # u_hat is in the R0 frame
             r["est_vs_y_deg"] = angle_deg(est["u_hat"], Y)
         out[v] = r
+    est = estimate_up(pts0, "g1", P0, G, _seed(sd.name))                       # post hoc g1_cap8: same estimate, wider refusal rule
+    P1, M, info = level_poses(P0, est, *CAP8)
+    tf1 = gt_frame(P1, G, gt)
+    pts1 = apply_motion_pts(pts0, M)
+    out["g1_cap8"] = {"info": info, "valid": bool(est["valid"]), "up_err_deg": angle_deg(Y, tf1["n"]), "plane": {g: plane_vs_truth(pts1, tf1, g) for g in ("hard", "fit")},
+                      "estimator_err_deg": angle_deg(est["u_hat"], tf0["n"]) if est["valid"] else None, "est_vs_y_deg": angle_deg(est["u_hat"], Y) if est["valid"] else None}
     return out
 
 
@@ -363,7 +371,7 @@ def aggregate(rs: list[dict], B: int = 5000) -> dict:
 
     agg["R0"] = {"up_err": _ci([r["R0"]["up_err_deg"] for r in rs], B), "plane": plane_rows(lambda r, g: r["R0"]["plane"].get(g), "R0")}
     sel = {}
-    for v in VARIANTS:
+    for v in VARIANTS + (("g1_cap8",) if all("g1_cap8" in r for r in rs) else ()):
         refused = sum(1 for r in rs if r[v]["info"]["refused"])
         agg[v] = {"refused": refused, "up_err": _ci([r[v]["up_err_deg"] for r in rs], B), "estimator_err": _ci([r[v].get("estimator_err_deg") for r in rs], B),
                   "est_vs_y": _ci([r[v].get("est_vs_y_deg") for r in rs], B), "rot_applied": _ci([r[v]["info"].get("rot_deg") for r in rs], B),
@@ -372,6 +380,7 @@ def aggregate(rs: list[dict], B: int = 5000) -> dict:
         agg[v]["paired_h_vs_R0"] = PE.paired_median_diff({r["scene"]: np.array([abs(r[v]["plane"]["hard"]["height_mm"])]) for r in rs},
                                                          {r["scene"]: np.array([abs(r["R0"]["plane"]["hard"]["height_mm"])]) for r in rs}, B)
         sel[v] = (agg[v]["up_err"][0], agg[v]["plane"]["hard"]["height_abs"][0])
+    sel = {v: sel[v] for v in VARIANTS}
     elig = [v for v in VARIANTS if v != "g3"]
     r_up = {v: sorted(sel[x][0] for x in elig).index(sel[v][0]) for v in elig}
     r_h = {v: sorted(sel[x][1] for x in elig).index(sel[v][1]) for v in elig}
@@ -397,10 +406,10 @@ def render(agg: dict) -> str:
     L += ["\n## Variants (R0 leveled by one global rotation)\n", "| variant | refused | rotation applied (deg) | estimator error vs true up, R0 frame (deg) | frame up error after (deg) | paired up vs R0 | plane (hard gate): fallback fires | normal vs true (deg) | height abs (mm) | height signed (mm) | paired height abs vs R0 (mm) | height abs, gate off (mm) |",
           "|---|---|---|---|---|---|---|---|---|---|---|---|"]
     L.append(f"| R0 (none) | 0 | 0 | | {_f(agg['R0']['up_err'])} | | {agg['R0']['plane']['hard']['fallback_n']} / {n} | {_f(agg['R0']['plane']['hard']['normal_vs_true'])} | {_f(agg['R0']['plane']['hard']['height_abs'])} | {_f(agg['R0']['plane']['hard']['height_signed'])} | | {_f(agg['R0']['plane']['fit']['height_abs'])} |")
-    for v in VARIANTS:
+    for v in [v for v in VARIANTS + ("g1_cap8",) if v in agg]:
         a = agg[v]
         ph, pf = a["plane"]["hard"], a["plane"]["fit"]
-        L.append(f"| {v}{' (oracle IMU)' if v == 'g3' else ''} | {a['refused']} | {_f(a['rot_applied'])} | {_f(a['estimator_err'])} | {_f(a['up_err'])} | {_f(a['paired_up_vs_R0'])} | {ph['fallback_n']} / {n} | {_f(ph['normal_vs_true'])} | "
+        L.append(f"| {v}{' (oracle IMU)' if v == 'g3' else ' (post hoc: rotation cap 8 deg, no centre cap)' if v == 'g1_cap8' else ''} | {a['refused']} | {_f(a['rot_applied'])} | {_f(a['estimator_err'])} | {_f(a['up_err'])} | {_f(a['paired_up_vs_R0'])} | {ph['fallback_n']} / {n} | {_f(ph['normal_vs_true'])} | "
                  f"{_f(ph['height_abs'])} | {_f(ph['height_signed'])} | {_f(a['paired_h_vs_R0'])} | {_f(pf['height_abs'])} |")
     s = agg["selection"]
     L.append(f"\nSelection (lowest rank sum of median up error and median absolute dish-centre height error among {', '.join(s['eligible'])}; g3 is an oracle reference, not eligible): rank sums {s['rank_sum']} -> **{s['selected']}**.\n")
