@@ -1,0 +1,387 @@
+"""Step 3 residual analysis of the SHIPPED pose refinement against GT: what is left, is it smooth or jitter, does it tilt / shift / rescale the fused cloud, and what does that do to volume.
+
+    python -m eval.posefix_resid run  --list LIST --refit DIR --out DIR [--shard i --nshards n]      (cluster CPU: needs the scans' depth; refit = posefix_poseerr refit npz of the shipped refinement)
+    python -m eval.posefix_resid agg  --resid DIR --runs VOLSEG_OUT --gtinfo F --list LIST --out DIR [--boot N]        (local, numpy; writes residual.md / residual.json)
+
+Poses used = what the shipped pipeline fused: the refined poses when the gate accepted, else the exported ones (posefix_poseerr convention).  All errors are after the rigid alignment of the camera
+centres to GT (Umeyama, no scale; the same rigid motion on the rotations), because volume is invariant to a rigid motion of everything.  World frame = ARKit frame of the scan, in which the true table
+plane is y = const with normal (0, 1, 0) (gt.json table_plane_arkit).
+Per scene
+  pose      rotation error vector (world frame): about the table normal (yaw), about horizontal axes (tilt); camera frame: about the optical axis (roll), about the image axes (pan / tilt); translation
+            error: along the table normal, lateral, along the optical axis, in the image plane; each split into smooth (moving average over `win` frames) and jitter (the remainder).
+  cloud     12 frames, every 2nd pixel, valid in both the noisy and the clean depth (conf >= 1, depth < 0.8 m), fused with {used, GT} poses x {noisy, clean} depth: robust table plane (trimmed least
+            squares on the table ring outside the dish, |height| < 2 cm) against the true plane: tilt (deg), height offset at the dish centre (mm); Sim(3) fit of the cloud to the GT-pose clean-depth
+            cloud on the same pixels (cloud scale error, %, > 0 = cloud too large).
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import sys
+import time
+import traceback
+from pathlib import Path
+
+import numpy as np
+from scipy.ndimage import uniform_filter1d
+from scipy.spatial.transform import Rotation as Rot
+
+from eval import posefix_poseerr as PE
+
+WIN = 5
+NSUB = 12
+PIX_STRIDE = 2
+MAX_DEPTH = 0.8
+MIN_CONF = 1
+ROUT = 0.40            # m, outer radius of the table ring around the dish centre
+
+
+# ------------------------------------------------------------------ pose residual
+def _comp(v: np.ndarray, n: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    a = v @ n
+    return a, np.linalg.norm(v - a[:, None] * n, axis=1)
+
+
+def _rms(x: np.ndarray) -> float:
+    return float(np.sqrt(np.mean(np.square(x)))) if len(x) else float("nan")
+
+
+def pose_residual(P: np.ndarray, G: np.ndarray, normal=(0.0, 1.0, 0.0), win: int = WIN) -> dict:
+    """Residual of P against G after rigid alignment of the camera centres.  Units mm / deg.  Signed components are medians / means over frames of the signed value."""
+    P, G = np.asarray(P, float), np.asarray(G, float)
+    n = np.asarray(normal, float) / np.linalg.norm(normal)
+    R, t = PE.umeyama(P[:, :3, 3], G[:, :3, 3])
+    res = (P[:, :3, 3] @ R.T + t - G[:, :3, 3]) * 1e3                                 # mm, world frame
+    RP = np.einsum("ij,njk->nik", R, P[:, :3, :3])
+    RG = G[:, :3, :3]
+    rw = np.degrees(Rot.from_matrix(np.einsum("nij,nkj->nik", RP, RG)).as_rotvec())    # RP = dR RG, world-frame error rotation vector
+    rc = np.degrees(Rot.from_matrix(np.einsum("nji,njk->nik", RG, RP)).as_rotvec())    # camera-frame
+    yaw, tilt = _comp(rw, n)
+    rc_z = rc[:, 2]
+    rc_xy = np.linalg.norm(rc[:, :2], axis=1)
+    zc = RG[:, :, 2]                                                                    # optical axis in the world (sign irrelevant)
+    t_n, t_lat = _comp(res, n)
+    t_opt = np.einsum("ni,ni->n", res, zc)
+    t_img = np.linalg.norm(res - t_opt[:, None] * zc, axis=1)
+    out: dict = {"n_frames": len(P),
+                 "t_total_med_mm": float(np.median(np.linalg.norm(res, axis=1))), "r_total_med_deg": float(np.median(np.linalg.norm(rw, axis=1))),
+                 "r_yaw_med_deg": float(np.median(np.abs(yaw))), "r_tilt_med_deg": float(np.median(tilt)),
+                 "r_roll_med_deg": float(np.median(np.abs(rc_z))), "r_pan_med_deg": float(np.median(rc_xy)),
+                 "t_normal_med_mm": float(np.median(np.abs(t_n))), "t_lateral_med_mm": float(np.median(t_lat)),
+                 "t_optical_med_mm": float(np.median(np.abs(t_opt))), "t_image_med_mm": float(np.median(t_img)),
+                 "t_normal_mean_mm": float(np.mean(t_n)), "r_yaw_mean_deg": float(np.mean(yaw)), "r_tilt_vec_mean_deg": float(np.linalg.norm(np.mean(rw - yaw[:, None] * n, axis=0))),
+                 "r_mean_vec_deg": float(np.linalg.norm(rw.mean(0)))}
+    for name, v in (("t", res), ("r", rw)):
+        sm = uniform_filter1d(v, win, axis=0, mode="nearest")
+        jit = v - sm
+        s, j = _rms(np.linalg.norm(sm, axis=1)), _rms(np.linalg.norm(jit, axis=1))
+        out[f"{name}_rms_smooth"], out[f"{name}_rms_jitter"] = s, j
+        out[f"{name}_smooth_share"] = s * s / (s * s + j * j) if s + j > 0 else float("nan")
+    # smooth vs jitter of the table-normal translation and of the tilt separately (the two components that move the support plane)
+    for name, v in (("t_normal", t_n), ("r_tilt_xy", rw - yaw[:, None] * n)):
+        v = v.reshape(len(v), -1)
+        sm = uniform_filter1d(v, win, axis=0, mode="nearest")
+        s, j = _rms(np.linalg.norm(sm, axis=1)), _rms(np.linalg.norm(v - sm, axis=1))
+        out[f"{name}_smooth_share"] = s * s / (s * s + j * j) if s + j > 0 else float("nan")
+    return out
+
+
+# ------------------------------------------------------------------ cloud / plane / scale
+def umeyama_sim3(a: np.ndarray, b: np.ndarray) -> tuple[float, np.ndarray, np.ndarray]:
+    """b ~ s R a + t (Umeyama 1991)."""
+    ma, mb = a.mean(0), b.mean(0)
+    A, B = a - ma, b - mb
+    U, S, Vt = np.linalg.svd(B.T @ A / len(a))
+    d = np.sign(np.linalg.det(U) * np.linalg.det(Vt))
+    D = np.diag([1, 1, d])
+    R = U @ D @ Vt
+    s = float((S * np.array([1, 1, d])).sum() / ((A ** 2).sum() / len(a)))
+    return s, R, mb - s * R @ ma
+
+
+def fit_table_plane(pts: np.ndarray, p0: np.ndarray, n: np.ndarray, rin: float, rout: float = ROUT, hwin: float = 0.02, iters: int = 5) -> dict | None:
+    """Trimmed least-squares plane h = a + b u + c v over the table ring (rin < rho < rout, |h| < hwin), h = height above the TRUE plane through p0 with normal n, (u, v) the horizontal
+    coordinates from p0.  -> a (m: height of the fitted plane above the true one at p0), slope (b, c), tilt_deg, n_fit."""
+    n = n / np.linalg.norm(n)
+    e1 = np.cross(n, [1.0, 0, 0]); e1 = e1 / np.linalg.norm(e1) if np.linalg.norm(e1) > 1e-6 else np.cross(n, [0, 0, 1.0])
+    e1 /= np.linalg.norm(e1)
+    e2 = np.cross(n, e1)
+    q = pts - p0
+    h, u, v = q @ n, q @ e1, q @ e2
+    rho = np.hypot(u, v)
+    keep = (rho > rin) & (rho < rout) & (np.abs(h) < hwin)
+    if keep.sum() < 500:
+        return None
+    M = np.stack([np.ones_like(u), u, v], 1)
+    sel = keep
+    for _ in range(iters):
+        coef, *_ = np.linalg.lstsq(M[sel], h[sel], rcond=None)
+        r = h - M @ coef
+        mad = 1.4826 * np.median(np.abs(r[sel] - np.median(r[sel])))
+        sel = keep & (np.abs(r) < max(3 * mad, 7e-4))
+        if sel.sum() < 300:
+            return None
+    coef, *_ = np.linalg.lstsq(M[sel], h[sel], rcond=None)
+    return {"a_mm": float(coef[0] * 1e3), "b": float(coef[1]), "c": float(coef[2]), "tilt_deg": float(np.degrees(np.arctan(np.hypot(coef[1], coef[2])))), "n_fit": int(sel.sum()),
+            "p0": p0.tolist(), "e1": e1.tolist(), "e2": e2.tolist(), "coef_m": [float(x) for x in coef]}
+
+
+def _pixels(sd: Path, row: dict):
+    from eval.posefix_consist import read_frame
+    dep, conf, K = read_frame(sd, row)
+    h, w = dep.shape
+    clean = np.fromfile(sd / "gt/depth_clean" / f"{int(row['index']):06d}.f32", dtype="<f4").reshape(h, w)
+    ok = np.isfinite(dep) & (dep > 0.02) & (dep < MAX_DEPTH) & (conf >= MIN_CONF) & np.isfinite(clean) & (clean > 0.02) & (clean < MAX_DEPTH)
+    sub = np.zeros_like(ok)
+    sub[::PIX_STRIDE, ::PIX_STRIDE] = True
+    ok &= sub
+    v, u = np.nonzero(ok)
+    return dep[v, u].astype(np.float64), clean[v, u].astype(np.float64), u, v, K
+
+
+def _unproject(z, u, v, K):
+    return np.stack([(u - K[0, 2]) * z / K[0, 0], (v - K[1, 2]) * z / K[1, 1], z], 1)
+
+
+def cloud_bias(sd: Path, rows: list, P_used: np.ndarray, G: np.ndarray, gt: dict) -> dict:
+    """Plane tilt / height offset and Sim(3) scale of the fused cloud for {used, GT} poses x {noisy, clean} depth."""
+    from eval.posefix_consist import to_world
+    idx = np.unique(np.linspace(0, len(rows) - 1, NSUB).round().astype(int))
+    tp = gt["table_plane_arkit"]
+    n, p0 = np.array(tp["normal"], float), np.array(tp["point"], float)
+    cont = gt.get("container", {})
+    rin = 1.15 * float(cont.get("R", 0.13)) + 0.01
+    R, t = PE.umeyama(P_used[:, :3, 3], G[:, :3, 3])
+    Pal = P_used.copy()                                                                  # used poses rigidly aligned to GT (same motion as the pose metric)
+    Pal[:, :3, :3] = np.einsum("ij,njk->nik", R, P_used[:, :3, :3])
+    Pal[:, :3, 3] = P_used[:, :3, 3] @ R.T + t
+    X = {k: [] for k in ("used_noisy", "used_clean", "gt_noisy", "gt_clean")}
+    dmed = []
+    for i in idx:
+        zn, zc, u, v, K = _pixels(sd, rows[i])
+        if len(zn) < 50:
+            continue
+        dmed.append(np.median(zn))
+        for k, (z, T) in {"used_noisy": (zn, Pal[i]), "used_clean": (zc, Pal[i]), "gt_noisy": (zn, G[i]), "gt_clean": (zc, G[i])}.items():
+            X[k].append(to_world(_unproject(z, u, v, K), T))
+    X = {k: np.concatenate(v) for k, v in X.items() if v}
+    ref = X["gt_clean"]
+    out: dict = {"median_depth_m": float(np.median(dmed)) if dmed else float("nan"), "n_points": int(len(ref)), "rin_m": rin}
+    sub = np.random.default_rng(0).choice(len(ref), min(len(ref), 200000), replace=False)
+    for k, pts in X.items():
+        pl = fit_table_plane(pts, p0, n, rin)
+        s, _, _ = umeyama_sim3(pts[sub], ref[sub])
+        out[k] = {"plane": pl, "scale_err_pct": (1.0 / s - 1) * 100}      # s maps the cloud onto GT: > 0 here = the cloud is too large
+    return out
+
+
+def scene_resid(sd: Path, refit: Path) -> dict:
+    sc = PE.load_scene(sd)
+    E, G, rows = sc["E"], sc["G"], sc["rows"]
+    z = np.load(refit / f"{sd.name}.npz", allow_pickle=False)
+    info = json.loads(str(z["info"]))
+    accepted = info.get("mode") == "refine"
+    P = z["refined"] if accepted and len(z["refined"]) == len(E) else E
+    gt = json.loads((sd / "gt.json").read_text())
+    nrm = gt["table_plane_arkit"]["normal"]
+    out = {"scene": sd.name, "refine_accepted": bool(accepted), "pose_used": pose_residual(P, G, nrm), "pose_exported": pose_residual(E, G, nrm)}
+    out["cloud_used"] = cloud_bias(sd, rows, P, G, gt)
+    out["cloud_exported"] = cloud_bias(sd, rows, E, G, gt)
+    return out
+
+
+def cmd_run(a) -> None:
+    a.out.mkdir(parents=True, exist_ok=True)
+    for sset, sd in [(x, Path(y)) for x, y in (ln.split("\t") for ln in a.list.read_text().splitlines() if ln.strip())][a.shard::a.nshards]:
+        f = a.out / f"{sd.name}.json"
+        if f.exists():
+            continue
+        t = time.time()
+        try:
+            r = scene_resid(sd, a.refit)
+            tmp = f.with_suffix(".tmp")
+            tmp.write_text(json.dumps(r, default=float))
+            os.replace(tmp, f)
+            print(sd.name, f"ok {time.time() - t:.0f}s", flush=True)
+        except Exception as e:                                                               # noqa: BLE001
+            print(sd.name, "ERROR", repr(e), traceback.format_exc()[-800:], flush=True)
+
+
+# ------------------------------------------------------------------ aggregation (local)
+def _bm(x, B):
+    return PE.boot_median(np.array([v for v in x if v is not None and np.isfinite(v)], float), B)
+
+
+def volume_plane_effect(runs: Path, gtinfo: dict, scenes: list[tuple[str, str]], resid: dict, B: int) -> dict:
+    """First-order effect of the support-plane error on per-item volume.  V_item(plane error err) = V + A (err_B - err), A = footprint, err = height of the plane used above the true plane at
+    the item's centroid (the fused-cloud plane of the shipped poses, err_B, is the one the B run had).  Replacing it by the true plane (err = 0) or by the plane of GT poses + noisy depth gives
+    the predicted per-item APE.  Items missed under the strict rule keep their APE."""
+    from eval import volseg_score as VS
+    from eval.posefix_poseerr import boot_median
+    arm = VS.load_arm(runs, "sam:B:raw", scenes, gtinfo)
+    keys = {"B (as run)": [], "plane from GT poses, noisy depth": [], "true plane": [], "true height offset, own tilt": [], "own height offset, true tilt": []}
+    per_scene: dict = {k: {} for k in keys}
+    rel_per_mm, rel_per_deg, h_item, d_item = [], [], [], []
+    for sset, sc in scenes:
+        if sc not in arm["scenes"] or sc not in resid:
+            continue
+        d = arm["scenes"][sc]
+        j = json.loads((runs / "sam" / "B" / sset / f"{sc}.json").read_text())
+        z = np.load(runs / "sam" / "B" / sset / f"{sc}.lift.npz")
+        xyz, lab = z["xyz"], z["lift_label"]
+        its = {int(i["id"]): i for i in j["items"]}
+        cl = resid[sc]["cloud_used"]
+        pu, pg = (cl.get("used_noisy") or {}).get("plane"), (cl.get("gt_noisy") or {}).get("plane")
+        if pu is None or pg is None:
+            continue
+
+        def err(pl, c, drop_tilt=False, drop_h=False):
+            q = np.asarray(c) - np.array(pl["p0"])
+            u, v = q @ np.array(pl["e1"]), q @ np.array(pl["e2"])
+            a, b, cc = pl["coef_m"]
+            return (0 if drop_h else a) + (0 if drop_tilt else b * u + cc * v)           # m
+
+        vals = {k: [] for k in keys}
+        for gid, x in sorted(d["gt"].items()):
+            if x["missed"] or x["item"] not in its or not (lab == x["item"]).any():
+                for k in keys:
+                    vals[k].append(abs(x["est"] / x["vol"] - 1) * 100)
+                continue
+            it = its[x["item"]]
+            A = float(it["footprint_cm2"])
+            c = xyz[lab == x["item"]].mean(0)
+            eb = err(pu, c)
+            for k, e_new in (("B (as run)", eb), ("plane from GT poses, noisy depth", err(pg, c)), ("true plane", 0.0), ("true height offset, own tilt", err(pu, c, drop_h=True)),
+                             ("own height offset, true tilt", err(pu, c, drop_tilt=True))):
+                v_new = x["est"] + A * (eb - e_new) * 100.0 * 1.0            # cm2 * (m -> cm) = mL
+                vals[k].append(abs(v_new / x["vol"] - 1) * 100)
+            hbar = x["est"] / A * 10.0                                            # mean height mm (V mL / A cm2 = cm -> mm)
+            h_item.append(hbar)
+            rel_per_mm.append(0.1 * A / x["vol"] * 100)                           # % of GT volume per mm of plane height
+            q = c - np.array(pu["p0"])
+            e1, e2 = np.array(pu["e1"]), np.array(pu["e2"])
+            d_item.append(float(np.hypot(q @ e1, q @ e2)) * 1e3)
+            rel_per_deg.append(np.tan(np.radians(1.0)) * d_item[-1] * 0.1 * A / x["vol"] * 100)
+        for k in keys:
+            per_scene[k][sc] = np.array(vals[k])
+    out: dict = {"n_scenes": len(per_scene["B (as run)"])}
+    for k in keys:
+        out[k] = VS.boot_stat(per_scene[k], list(per_scene[k]), B)
+        if k != "B (as run)":
+            out["d_vs_B: " + k] = VS.paired(per_scene[k], per_scene["B (as run)"], list(per_scene[k]), B)
+    out["rel_volume_change_pct_per_mm_offset_median"] = float(np.median(rel_per_mm))
+    out["rel_volume_change_pct_per_deg_tilt_at_item_median"] = float(np.median(rel_per_deg))
+    out["item_mean_height_mm_median"] = float(np.median(h_item))
+    out["item_distance_from_dish_centre_mm_median"] = float(np.median(d_item))
+    return out
+
+
+def stored_plane(runs: Path, scenes) -> dict:
+    tilt = []
+    for sset, sc in scenes:
+        f = runs / "sam" / "B" / sset / f"{sc}.json"
+        if f.exists():
+            j = json.loads(f.read_text())
+            n = np.array(j["plane_normal"], float)
+            tilt.append((j["support"]["plane"]["tilt_deg"], float(np.degrees(np.arccos(abs(n[1]) / np.linalg.norm(n))))))
+    t = np.array(tilt)
+    return {"pipeline_plane_tilt_deg": t[:, 0].tolist(), "normal_vs_y_deg": t[:, 1].tolist()}
+
+
+def cmd_agg(a) -> None:
+    scenes = [(s, Path(d).name) for s, d in (ln.split("\t") for ln in a.list.read_text().splitlines() if ln.strip())]
+    resid = {p.stem: json.loads(p.read_text()) for p in sorted(a.resid.glob("*.json"))}
+    rs = [resid[sc] for _, sc in scenes if sc in resid]
+    B = a.boot
+    agg: dict = {"n_scenes": len(rs), "refine_accepted": int(sum(r["refine_accepted"] for r in rs))}
+    for which in ("pose_used", "pose_exported"):
+        agg[which] = {k: _bm([r[which][k] for r in rs], B) for k in rs[0][which] if k != "n_frames"}
+    cl: dict = {}
+    for which in ("cloud_used", "cloud_exported"):
+        for cond in ("used_noisy", "used_clean", "gt_noisy", "gt_clean"):
+            ok = [r[which][cond] for r in rs if r[which].get(cond) and r[which][cond].get("plane")]
+            cl[f"{which}/{cond}"] = {"n": len(ok), "tilt_deg": _bm([o["plane"]["tilt_deg"] for o in ok], B), "offset_mm_signed": _bm([o["plane"]["a_mm"] for o in ok], B),
+                                     "offset_mm_abs": _bm([abs(o["plane"]["a_mm"]) for o in ok], B), "scale_err_pct_signed": _bm([o["scale_err_pct"] for o in ok], B),
+                                     "scale_err_pct_abs": _bm([abs(o["scale_err_pct"]) for o in ok], B), "frac_offset_negative": float(np.mean([o["plane"]["a_mm"] < 0 for o in ok])) if ok else None,
+                                     "frac_scale_negative": float(np.mean([o["scale_err_pct"] < 0 for o in ok])) if ok else None}
+    agg["cloud"] = cl
+    agg["median_depth_m"] = _bm([r["cloud_used"]["median_depth_m"] for r in rs], B)
+    # equivalent displacement of the rotation components at the median camera-to-surface depth (small angle): rad * depth
+    d = np.array([r["cloud_used"]["median_depth_m"] for r in rs])
+    eq = {}
+    for k in ("r_yaw_med_deg", "r_tilt_med_deg", "r_roll_med_deg", "r_pan_med_deg"):
+        eq[k.replace("_med_deg", "") + "_equiv_mm"] = _bm(np.radians([r["pose_used"][k] for r in rs]) * d * 1e3, B)
+    agg["rotation_equivalent_displacement_at_median_depth"] = eq
+    agg["volume_plane_effect"] = volume_plane_effect(a.runs, json.loads(a.gtinfo.read_text()), scenes, resid, B)
+    agg["stored_pipeline_plane"] = {k: _bm(v, B) for k, v in stored_plane(a.runs, scenes).items()}
+    a.out.mkdir(parents=True, exist_ok=True)
+    (a.out / "residual.json").write_text(json.dumps({"aggregate": agg, "scenes": rs}, default=float))
+    (a.out / "residual.md").write_text(render(agg, rs))
+    print((a.out / "residual.md").read_text())
+
+
+def fm(t, d=2) -> str:
+    return "n/a" if not t or t[-1] == 0 or not np.isfinite(t[0]) else f"{t[0]:.{d}f} [{t[1]:.{d}f}, {t[2]:.{d}f}]"
+
+
+def render(agg: dict, rs: list) -> str:
+    pu = agg["pose_used"]
+    L = ["# Step 3a: residual error of the shipped refinement\n",
+         f"{agg['n_scenes']} DEV scenes (c1 list); the shipped refinement was accepted by its gate on {agg['refine_accepted']}.  Medians over scenes with 95 % scene-bootstrap CI.  Rigid alignment of the camera centres to GT, "
+         "ARKit world frame (table normal = y).  Poses used = what the pipeline fused (refined when accepted, else exported).\n",
+         "## Pose residual after refinement (exported in the last column for reference)\n",
+         "| component | refined (used) | exported |\n|---|---|---|"]
+    pe = agg["pose_exported"]
+    names = [("t_total_med_mm", "translation, total, median (mm)"), ("t_normal_med_mm", "translation along table normal |.| (mm)"), ("t_lateral_med_mm", "translation lateral (mm)"),
+             ("t_optical_med_mm", "translation along optical axis |.| (mm)"), ("t_image_med_mm", "translation in image plane (mm)"),
+             ("r_total_med_deg", "rotation, total (deg)"), ("r_yaw_med_deg", "rotation about table normal |.| (deg)"), ("r_tilt_med_deg", "rotation about horizontal axes (tilt) (deg)"),
+             ("r_roll_med_deg", "rotation about optical axis |.| (deg)"), ("r_pan_med_deg", "rotation about image axes (deg)"),
+             ("t_rms_smooth", "translation RMS, smooth part (mm)"), ("t_rms_jitter", "translation RMS, jitter part (mm)"), ("t_smooth_share", "translation: share of energy in the smooth part"),
+             ("r_rms_smooth", "rotation RMS, smooth part (deg)"), ("r_rms_jitter", "rotation RMS, jitter part (deg)"), ("r_smooth_share", "rotation: share of energy in the smooth part"),
+             ("t_normal_smooth_share", "table-normal translation: smooth share"), ("r_tilt_xy_smooth_share", "tilt vector: smooth share"),
+             ("r_mean_vec_deg", "mean rotation error vector over frames, norm (deg) (systematic global rotation)"), ("r_tilt_vec_mean_deg", "mean tilt vector over frames, norm (deg)"),
+             ("t_normal_mean_mm", "mean table-normal translation, signed (mm)"), ("r_yaw_mean_deg", "mean yaw, signed (deg)")]
+    for k, lab in names:
+        L.append(f"| {lab} | {fm(pu[k])} | {fm(pe[k])} |")
+    eq = agg["rotation_equivalent_displacement_at_median_depth"]
+    L += [f"\nEquivalent displacement of the rotation residual at the median camera-to-surface depth ({fm(agg['median_depth_m'])} m), after refinement:",
+          "", "| rotation component | displacement (mm) |\n|---|---|"] + [f"| {k} | {fm(v)} |" for k, v in eq.items()]
+    L += ["\n## Fused-cloud support plane and scale vs the true table plane / GT geometry\n",
+          "Poses = shipped-refinement output (used) or exported; depth = noisy (as scanned) or clean (gt/depth_clean).  Height offset at the dish centre, signed: negative = fitted plane BELOW the true plane (food looks taller).\n",
+          "| cloud | n | plane tilt (deg) | height offset, abs (mm) | height offset, signed (mm) | share of scenes with negative offset | scale error abs (%) | scale error signed (%) | share negative |",
+          "|---|---|---|---|---|---|---|---|---|"]
+    def sh(x):
+        return "n/a" if x is None else f"{x:.2f}"
+
+    for k, v in agg["cloud"].items():
+        L.append(f"| {k} | {v['n']} | {fm(v['tilt_deg'])} | {fm(v['offset_mm_abs'])} | {fm(v['offset_mm_signed'])} | {sh(v['frac_offset_negative'])} | "
+                 f"{fm(v['scale_err_pct_abs'], 3)} | {fm(v['scale_err_pct_signed'], 3)} | {sh(v['frac_scale_negative'])} |")
+    sp = agg["stored_pipeline_plane"]
+    L.append(f"\nPlane the shipped run itself fitted (stored in the rung-B run json): tilt vs gravity {fm(sp['pipeline_plane_tilt_deg'])} deg; angle of its normal to ARKit y {fm(sp['normal_vs_y_deg'])} deg (raw frame: includes any global rotation of the refined frame, which does not change volume).")
+    v = agg["volume_plane_effect"]
+    L += ["\n## Effect of the support-plane error on per-item volume (first order)\n",
+          f"V' = V + A (err_B - err_new), A = item footprint (pipeline's own), err = height of the plane used above the true plane at the item centroid (fused cloud, shipped poses = what B had).  {v['n_scenes']} scenes, "
+          f"items missed under the strict rule keep their APE.  Per mm of plane height offset an item of median size changes by {v['rel_volume_change_pct_per_mm_offset_median']:.2f} % of its GT volume (median item mean height "
+          f"{v['item_mean_height_mm_median']:.1f} mm); per degree of tilt at the median distance from the dish centre ({v['item_distance_from_dish_centre_mm_median']:.0f} mm) by {v['rel_volume_change_pct_per_deg_tilt_at_item_median']:.2f} %.\n",
+          "| plane used | per-item strict median APE (%) | paired d vs B |\n|---|---|---|"]
+    for k in ("B (as run)", "plane from GT poses, noisy depth", "true plane", "true height offset, own tilt", "own height offset, true tilt"):
+        L.append(f"| {k} | {fm(v[k], 1)} | {'ref' if k == 'B (as run)' else fm(v['d_vs_B: ' + k], 1)} |")
+    return "\n".join(L) + "\n"
+
+
+def main(argv=None) -> None:
+    ap = argparse.ArgumentParser()
+    sp = ap.add_subparsers(dest="cmd", required=True)
+    p = sp.add_parser("run")
+    p.add_argument("--list", type=Path, required=True); p.add_argument("--refit", type=Path, required=True); p.add_argument("--out", type=Path, required=True)
+    p.add_argument("--shard", type=int, default=0); p.add_argument("--nshards", type=int, default=1)
+    p = sp.add_parser("agg")
+    p.add_argument("--resid", type=Path, required=True); p.add_argument("--runs", type=Path, required=True); p.add_argument("--gtinfo", type=Path, required=True)
+    p.add_argument("--list", type=Path, required=True); p.add_argument("--out", type=Path, required=True); p.add_argument("--boot", type=int, default=5000)
+    a = ap.parse_args(argv)
+    {"run": cmd_run, "agg": cmd_agg}[a.cmd](a)
+
+
+if __name__ == "__main__":
+    main()
