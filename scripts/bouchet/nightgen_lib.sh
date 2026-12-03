@@ -9,10 +9,11 @@ PFX=nightgen${NG_TAG:+_$NG_TAG}           # job name prefix: ${PFX}_w<slot>, ${P
 GEN=$SD/gen; VAR=$SD/var; QA=$SD/qa; REJ=$SD/rejected; ST=$SD/state; LOGS=$S/nightgen/logs
 QUEUE=${QUEUE:-$ND/queue.jsonl}
 [ -f $QUEUE ] || QUEUE=$PLANDIR/queue.jsonl
+QUEUE_V2=${QUEUE_V2:-$PLANDIR/queue_v2.jsonl}   # recipe-v2 scene family (docs/SIM_V2.md): entries carry "recipe": "v2"; only used when the caller sets NG_RECIPE_AWARE=1 (the worker of this code dir)
 mkdir -p $ND $GEN $VAR $QA $REJ $ST/claims $ST/gen $ST/ready $ST/retry $ST/dead $ST/fin $LOGS
 [ -f $ND/config.env ] && source $ND/config.env
 : "${DEADLINE_EPOCH:=$(date -d '2026-12-03T09:00:00-05:00' +%s)}" "${CAP_SCENES:=1000}" "${CAP_GB:=500}" "${EST_GB:=0.5}" "${NSLOTS:=6}"
-: "${GAP:=0.1 0.4}" "${WALL_MIN:=180}" "${TMAX_MIN:=40}" "${NEED_MIN:=22}" "${QUOTA_STOP_PCT:=70}"
+: "${V2_FIRST:=60}" "${V2_RATIO:=1}" "${V1T_BASE:=0}" "${GAP:=0.1 0.4}" "${WALL_MIN:=180}" "${TMAX_MIN:=40}" "${NEED_MIN:=22}" "${QUOTA_STOP_PCT:=70}"
 st() { echo "$(date -Is) [${ROLE:-?}${SLOT:-} j${SLURM_JOB_ID:-}] $*" >> $ND/STATUS.md; echo "$*"; }
 
 n_claims() { ls $ST/claims 2>/dev/null | grep -c '\.a0$' || true; }
@@ -32,25 +33,45 @@ stop_reason() {  # prints a reason and returns 0 when the chain must not start n
   return 1
 }
 
-next_sid() {   # claims (mkdir, atomic) and prints "sid attempt split layout seed" of the next scene; retries (attempt 1) first; returns 1 when nothing is left
-  local sid line k
-  for f in $(ls $ST/retry 2>/dev/null | sed 's/\.todo$//' | head -20); do
-    if mkdir $ST/claims/$f.a1 2>/dev/null; then
-      echo "$SLURM_JOB_ID $(date +%s)" > $ST/claims/$f.a1/job; rm -f $ST/retry/$f.todo
-      line=$(grep "\"sid\": \"$f\"" $QUEUE | head -1)
-      echo "$f 1 $(echo "$line" | sed -E 's/.*"split": "([a-z]+)".*"layout": "([a-z]+)".*"seed": ([0-9]+).*/\1 \2 \3/')"; return 0
-    fi
-  done
+queue_line() { grep -h "\"sid\": \"$1\"" $QUEUE $QUEUE_V2 2>/dev/null | head -1; }    # a scene's queue line (v1 queue first)
+recipe_of() {   # sid -> "v2" for scenes of the recipe-v2 queue when the caller is recipe-aware (NG_RECIPE_AWARE=1), else nothing
+  [ "${NG_RECIPE_AWARE:-0}" = 1 ] && [ -f $QUEUE_V2 ] && grep -h "\"sid\": \"$1\"" $QUEUE_V2 2>/dev/null | sed -nE 's/.*"recipe": "([a-z0-9]+)".*/\1/p' | head -1
+  return 0
+}
+
+claim_from() {   # queue file: claims (mkdir, atomic) its first unclaimed scene and prints "sid attempt split layout seed"; returns 1 when the file has none left
+  local q=$1 k sid id
   for k in 1 2 3 4 5 6 7 8; do
-    sid=$(awk -v claimed="$(ls $ST/claims)" 'BEGIN{n=split(claimed,a,"\n"); for(i=1;i<=n;i++) c[a[i]]=1} {match($0,/"sid": "s[0-9]+"/); s=substr($0,RSTART+8,RLENGTH-9); if(!((s ".a0") in c)) {print $0; exit}}' $QUEUE)
+    sid=$(awk -v claimed="$(ls $ST/claims)" 'BEGIN{n=split(claimed,a,"\n"); for(i=1;i<=n;i++) c[a[i]]=1} {match($0,/"sid": "s[0-9]+"/); s=substr($0,RSTART+8,RLENGTH-9); if(!((s ".a0") in c)) {print $0; exit}}' $q)
     [ -z "$sid" ] && return 1
-    local id; id=$(echo "$sid" | sed -E 's/.*"sid": "(s[0-9]+)".*/\1/')
+    id=$(echo "$sid" | sed -E 's/.*"sid": "(s[0-9]+)".*/\1/')
     if mkdir $ST/claims/$id.a0 2>/dev/null; then
       echo "$SLURM_JOB_ID $(date +%s)" > $ST/claims/$id.a0/job
       echo "$id 0 $(echo "$sid" | sed -E 's/.*"split": "([a-z]+)".*"layout": "([a-z]+)".*"seed": ([0-9]+).*/\1 \2 \3/')"; return 0
     fi
   done
   return 1
+}
+
+next_sid() {   # claims and prints "sid attempt split layout seed" of the next scene; retries (attempt 1) first; returns 1 when nothing is left.
+  # Recipe-aware callers (NG_RECIPE_AWARE=1, docs/SIM_V2.md) also draw from $QUEUE_V2: its first V2_FIRST scenes (v2 val / held-out) before anything else, then V2_RATIO v2 scenes per
+  # v1 TRAIN scene claimed since the switch (V1T_BASE = s91* claims at the switch); each queue falls back to the other when empty.  Old callers see the v1 queue only.
+  local f line c2 t1
+  for f in $(ls $ST/retry 2>/dev/null | sed 's/\.todo$//' | head -20); do
+    if mkdir $ST/claims/$f.a1 2>/dev/null; then
+      echo "$SLURM_JOB_ID $(date +%s)" > $ST/claims/$f.a1/job; rm -f $ST/retry/$f.todo
+      line=$(queue_line $f)
+      echo "$f 1 $(echo "$line" | sed -E 's/.*"split": "([a-z]+)".*"layout": "([a-z]+)".*"seed": ([0-9]+).*/\1 \2 \3/')"; return 0
+    fi
+  done
+  if [ "${NG_RECIPE_AWARE:-0}" = 1 ] && [ -f $QUEUE_V2 ]; then
+    c2=$(ls $ST/claims | grep -c '^s9[567][0-9]*\.a0$' || true); t1=$(( $(ls $ST/claims | grep -c '^s91[0-9]*\.a0$' || true) - V1T_BASE )); [ $t1 -lt 0 ] && t1=0
+    if [ "$c2" -lt $((V2_FIRST + t1 * V2_RATIO)) ]; then claim_from $QUEUE_V2 && return 0; fi
+    claim_from $QUEUE && return 0
+    claim_from $QUEUE_V2 && return 0
+    return 1
+  fi
+  claim_from $QUEUE
 }
 
 in_queue() { squeue -h -u "$USER" -n "$1" -t PD,R,CF -o %i 2>/dev/null | head -1; }

@@ -951,6 +951,7 @@ SCAN_BAKED = ("bread", "toast", "bun", "roll", "waffle", "pancake", "cake", "muf
 # repaired), at most a 3 % value jitter, a milder grain, subsurface capped.  Off for every other scene: the
 # presets and the v5-v8 recipes render exactly as before.
 FAITHFUL_ALBEDO = False
+V2_COLOUR_TEX = False          # recipe v2 flag "colour_tex" (spec["recipe"]): conservative per-texture chroma / hue correction (synth.simv2.correct_texture_lab)
 
 
 def faithful_from_spec(spec: dict) -> bool:
@@ -993,7 +994,7 @@ def grade_scan_textures(obj, name: str) -> None:
                 im.pixels.foreach_get(px)
                 px = px.reshape(h, w, 4)
                 rgb = np.clip(px[..., :3] * 255 + 0.5, 0, 255).astype(np.uint8)
-                out, info = tex_grade.prepare(rgb, name, grade=not FAITHFUL_ALBEDO)
+                out, info = tex_grade.prepare(rgb, name, grade=not FAITHFUL_ALBEDO, conservative=V2_COLOUR_TEX)
                 px[..., :3] = out.astype(np.float32) / 255.0
                 im.pixels.foreach_set(px.reshape(-1))
                 # persist: Cycles may re-read a FILE image from disk, so point it at the graded copy
@@ -2151,6 +2152,8 @@ def main() -> None:
     bproc.init()
     global FAITHFUL_ALBEDO
     FAITHFUL_ALBEDO = faithful_from_spec(spec)
+    global V2_COLOUR_TEX
+    V2_COLOUR_TEX = "colour_tex" in (((spec.get("recipe") or {}).get("flags")) or [])
     np.random.seed(zlib.crc32(scene_dir.name.encode()))       # per-item colour / roughness jitter: reproducible renders
     # BlenderProc defaults to 0 glossy / transmission bounces: no reflections of the room or of
     # neighbouring food in glossy sauces and glazes, and no light through leaves

@@ -185,7 +185,7 @@ def grade_lab(lab: np.ndarray, p: dict, stats: dict) -> np.ndarray:
     return out
 
 
-def prepare(rgb: np.ndarray, name: str, grade: bool = True, chunk: int = 1 << 20) -> tuple[np.ndarray, dict]:
+def prepare(rgb: np.ndarray, name: str, grade: bool = True, chunk: int = 1 << 20, conservative: bool = False) -> tuple[np.ndarray, dict]:
     """uint8 (H, W, 3) texture -> repaired + graded uint8 (H, W, 3) and an info dict for the log."""
     info: dict = {"name": name}
     h, w = rgb.shape[:2]
@@ -202,6 +202,10 @@ def prepare(rgb: np.ndarray, name: str, grade: bool = True, chunk: int = 1 << 20
         lab[i:i + chunk] = srgb_to_lab(flat[i:i + chunk])
     lab, gshare = fill_grey(lab, vflat)
     info["grey_share"] = round(gshare, 3)
+    if conservative and not grade:       # recipe v2 (synth.simv2): bounded de-saturation of the texture's own outliers, hue pulled toward its own median
+        from synth import simv2
+        lab = simv2.correct_texture_lab(lab, vflat)
+        info["conservative"] = True
     target = n5k_target(name) if grade else None
     info["target"] = target["n5k"] if target else None
     stats = texture_stats(lab[vflat][::5])

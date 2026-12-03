@@ -34,6 +34,7 @@ FRUIT_PLATE_OK = {"apple", "orange", "banana", "peach", "pear", "plum", "kiwi", 
 PORTION_SCALE = {"fried rice": (0.72, 0.88), "stew beef": (0.75, 0.92), "pasta mixed dishes": (0.8, 0.98),
                  "lasagna": (0.85, 1.0), "mashed potato": (0.9, 1.15), "mac": (0.9, 1.1), "rice": (0.9, 1.15),
                  "omelet": (0.85, 1.0), "beans": (0.8, 1.0), "yogurt": (0.9, 1.1)}
+from . import simv2
 from .spec import FILLS as V0_FILLS, intrinsics, orbit_poses, world_to_arkit
 
 # v0's fills plus Nutrition5k staples that render as amorphous heaps (synth/composition.py)
@@ -828,6 +829,7 @@ def sample_scene_hard(rng: np.random.Generator, assets: list[dict], out: Path, s
         if spec["fill_fraction"] >= MIN_FILL or attempt == 3:
             break
     spec["meal"]["redraws"] = attempt
+    simv2.apply_spec(spec)             # recipe v2 (opt-in, draw-neutral): clutter weakening + spec["recipe"]; no-op when no flag is active
     (out / "spec.json").write_text(json.dumps(spec, indent=1, default=lambda o: o.tolist()))
     return spec
 
@@ -1024,7 +1026,7 @@ def _sample_scene_hard(rng: np.random.Generator, assets: list[dict], out: Path, 
                 rng, real, "plate", MESH_ONLY["n_items"], mesh_place.USABLE_FRAC["plate"] * np.pi * fit_max ** 2,
                 MESH_ONLY["rejects"], None, fit_max, MESH_ONLY["scale"], mesh_rejected)
         else:
-            k_b = float(rng.uniform(*mesh_place.BOWL_SCALE))     # real scans are big: a bowl for them is a larger one
+            k_b = simv2.bowl_scale(float(rng.uniform(*mesh_place.BOWL_SCALE)), *mesh_place.BOWL_SCALE)     # real scans are big: a bowl for them is a larger one (v2: capped, synth.simv2)
             c = replace(c, R=c.R * k_b, H=c.H * k_b, rim_w=c.rim_w * k_b, foot_r=c.foot_r * k_b)
             V, F = c.mesh()
             np.savez_compressed(out / "container.npz", V=V.astype(np.float32), F=F.astype(np.int32))

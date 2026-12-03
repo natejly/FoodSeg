@@ -52,7 +52,7 @@ def cmd_row(a) -> None:
     row = {"scene": a.sid, "attempt": a.attempt, "status": a.status, "split": plan.get("split"), "stratum": plan.get("stratum"),
            "planned_stratum": plan.get("planned_stratum"), "layout": plan.get("layout"), "dish_planned": plan.get("dish"),
            "planned_items": [i["id"] for i in plan.get("items", [])], "seed_arg": ginfo.get("seed"), "gap_mm": ginfo.get("gap") if plan.get("layout") == "crowded" else None,
-           "generator_commit": ginfo.get("commit"), "gen": {k: ginfo.get(k) for k in ("secs", "t_start", "t_end", "job", "partition", "host", "gpu", "rc")},
+           "generator_commit": ginfo.get("commit"), "recipe_requested": ginfo.get("recipe"), "gen": {k: ginfo.get(k) for k in ("secs", "t_start", "t_end", "job", "partition", "host", "gpu", "rc")},
            "fin_secs": a.fin_secs, "t_row": int(time.time()), "qa": qa_result(qa, a.sid)}
     scan = Path(a.rejected) / "scan" if a.status == "rejected" and a.rejected else gen / "scans" / a.sid
     g = scan / "gt.json"
@@ -66,6 +66,10 @@ def cmd_row(a) -> None:
         row["n_items"] = len(gt["items"])
         row["total_volume_ml"] = round(float(gt["total_volume_ml"]), 3) if "total_volume_ml" in gt else round(sum(i["volume_ml"] for i in row["items"]), 3)
         row["seed_provenance"] = prov.get("seed")
+        rc = prov.get("recipe")                                 # what the generator actually applied (synth.simv2): absent for v1 scenes
+        row["recipe"] = rc["name"] if rc else "v1"
+        row["recipe_flags"] = rc["flags"] if rc else []
+        row["recipe_mismatch"] = bool(ginfo.get("recipe") and ginfo.get("recipe") != row["recipe"])   # requested v2 but a v1 scan came out (or the reverse)
         row["scene_index"] = prov.get("scene_index")
         row["mesh_only"] = prov.get("mesh_only")
         try:                                                    # contact graph as in the segbench manifest
@@ -100,7 +104,8 @@ def cmd_progress(a) -> None:
     last_h = sum(1 for r in acc if now - r["t_row"] < 3600)
     gb = sum(r.get("bytes_total", 0) for r in acc) / 1e9
     claims = len([p for p in (Path(a.state) / "claims").iterdir() if p.name.endswith(".a0")]) if (Path(a.state) / "claims").exists() else 0
-    print(f"accepted {len(acc)} (train {cnt.get('train', 0)} val {cnt.get('val', 0)} test {cnt.get('test', 0)}); rejected "
+    n_v2 = sum(r.get("recipe") == "v2" for r in acc)
+    print(f"accepted {len(acc)} (v1 {len(acc) - n_v2} v2 {n_v2}; train {cnt.get('train', 0)} val {cnt.get('val', 0)} test {cnt.get('test', 0)}); rejected "
           f"{sum(r['status'] == 'rejected' for r in rows)}; gen_failed {sum(r['status'] == 'gen_failed' for r in rows)}; finalize_failed "
           f"{sum(r['status'] == 'finalize_failed' for r in rows)}; {gb:.1f} GB kept; claimed scenes {claims}; accepted in last hour {last_h}")
 

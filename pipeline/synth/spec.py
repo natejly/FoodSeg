@@ -21,6 +21,7 @@ from pathlib import Path
 
 import numpy as np
 
+from . import simv2
 from .assets import load_index
 from .geometry import fill_mesh, mesh_volume, sample_container
 
@@ -63,7 +64,8 @@ def orbit_poses(rng: np.random.Generator, n: int, centre: np.ndarray,
     With `dish_r` (outline radius, m) the orbit distance is set so the plate's major axis spans U(0.62, 0.90) of
     the image width (measured on Nutrition5k: 0.6-0.83), and the plate centre wanders +-0.12 W / +-0.10 H in the
     image (a phone held by hand, not a turntable): the plate touches the image border in a quarter of the frames."""
-    n_top = int(round(0.15 * n)) if dish_r is not None else n - max(int(round(0.75 * n)), 1)
+    v2t = dish_r is not None and simv2.active("traj")      # recipe v2 orbit (synth.simv2): same draws, real-scan-like elevation / arc
+    n_top = int(round((simv2.TOP_SHARE if v2t else 0.15) * n)) if dish_r is not None else n - max(int(round(0.75 * n)), 1)
     n_ring = n - n_top
     a0 = rng.uniform(0, 2 * np.pi)
     sweep = rng.uniform(1.6, 2.0) * np.pi * rng.choice([-1, 1])
@@ -72,8 +74,11 @@ def orbit_poses(rng: np.random.Generator, n: int, centre: np.ndarray,
     if dish_r is not None:
         el0 = np.deg2rad(rng.uniform(36, 62))
         frac = rng.uniform(0.60, 0.90)                       # plate outline vs image width (N5k 0.6-0.83 of W; U(0.62, 0.90) target)
-        dist0 = float(np.clip(2 * dish_r * FX / (RGB_W * frac), 0.25, 0.45))   # the LiDAR is unusable below ~0.25 m (min_range 0.18 + bias): small plates frame looser
+        dist0 = float(np.clip(2 * dish_r * simv2.fx_value(FX) / (RGB_W * frac), 0.25, 0.45))   # the LiDAR is unusable below ~0.25 m (min_range 0.18 + bias): small plates frame looser
         shift0 = rng.uniform(-0.05, 0.05, 2) * [1.0, 0.8]    # scan-wide framing bias, fraction of W
+    if v2t:
+        tp = simv2.traj_params((a0, dist0, el0), n, 0.0)
+        sweep = float(np.sign(sweep)) * np.deg2rad(tp["sweep_deg"])
     poses, times = [], []
     duration = rng.uniform(20, 40)
     # pass 1: the draws, in the original order (the default path is bit-identical to the single-pass version)
@@ -107,7 +112,7 @@ def orbit_poses(rng: np.random.Generator, n: int, centre: np.ndarray,
         if i < n_ring:
             u = i / max(n_ring - 1, 1)
             az = a0 + sweep * u
-            el = el0 + np.deg2rad(el_z[i])
+            el = np.deg2rad(simv2.v2_elevation_deg(tp, u, el_z[i])) if v2t else el0 + np.deg2rad(el_z[i])
         else:
             u = (i - n_ring) / max(n_top - 1, 1)
             az = a0 + sweep + np.pi * u
@@ -120,7 +125,7 @@ def orbit_poses(rng: np.random.Generator, n: int, centre: np.ndarray,
         T = look_at(eye, tgt, roll=np.deg2rad(roll_z[i]))
         if dish_r is not None:        # slide the target in the image plane: the plate moves the other way
             sh = shift0 + np.asarray(sh_z[i]) * [1.0, 0.8]
-            wd = RGB_W / FX * d      # metres across the image at the plate
+            wd = RGB_W / simv2.fx_value(FX) * d      # metres across the image at the plate
             T[:3, 3] += (T[:3, 0] * sh[0] + T[:3, 1] * sh[1]) * wd
         poses.append(T)
         times.append(duration * i / max(n - 1, 1))
@@ -138,7 +143,7 @@ def world_to_arkit(rng: np.random.Generator) -> np.ndarray:
 
 
 def intrinsics(rng: np.random.Generator, scale: float) -> tuple[np.ndarray, int, int]:
-    fx = FX * (1 + rng.normal(0, 0.02))
+    fx = simv2.fx_value(FX) * (1 + rng.normal(0, 0.02))
     K = np.array([[fx, 0, RGB_W / 2 + rng.normal(0, 4)], [0, fx, RGB_H / 2 + rng.normal(0, 4)], [0, 0, 1]])
     S = np.diag([scale, scale, 1.0])
     return S @ K, int(round(RGB_W * scale)), int(round(RGB_H * scale))

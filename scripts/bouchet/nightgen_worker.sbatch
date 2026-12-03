@@ -19,6 +19,7 @@ export NG_TAG=${NG_TAG:-}
 ND0=$P/nightgen${NG_TAG:+/$NG_TAG}
 source $ND0/config.env                       # CODE_DIR (+ caps); dry/real are separate dirs
 CODE=$CODE_DIR
+export NG_RECIPE_AWARE=1                     # this code dir understands per-scene recipes (queue_v2.jsonl, docs/SIM_V2.md); older deployed copies never see v2 scenes
 source $CODE/scripts/bouchet/nightgen_lib.sh
 ROLE=w; SLOT=${SLOT:?}
 T0=$(date +%s); END=$((T0 + WALL_MIN*60 - 120)); MADE=0; CLEAN=0; FAILS=0
@@ -54,21 +55,21 @@ cd $CODE/pipeline
 GPU=$(nvidia-smi --query-gpu=name --format=csv,noheader | head -1); st "gpu $GPU"
 
 gen_one() {   # sid attempt split layout seed0
-  local sid=$1 att=$2 split=$3 layout=$4 seed=$(( $5 + 1000*$2 )) id=${1#s} t1 t2 rc LAY
+  local sid=$1 att=$2 split=$3 layout=$4 seed=$(( $5 + 1000*$2 )) id=${1#s} t1 t2 rc LAY RECIPE; RECIPE=$(recipe_of $1)
   if [ "$layout" = crowded ]; then LAY="--mesh-layout crowded --mesh-gap-mm $GAP"; else LAY="--mesh-margin-mm 7 --mesh-items 2 4"; fi
   export TMPDIR=/tmp/ng_${SLURM_JOB_ID}_$sid; mkdir -p $TMPDIR
   rm -rf $GEN/scans/$sid $GEN/scans/$sid.tmp $GEN/specs/$sid $GEN/raw/$sid
   local rem=$(( (END - $(date +%s)) / 60 + 1 )); local tmax=$(( rem < TMAX_MIN ? rem : TMAX_MIN ))
-  st "gen $sid a$att split $split layout $layout seed $seed (timeout ${tmax}m)"
+  st "gen $sid a$att split $split layout $layout seed $seed recipe ${RECIPE:-v1} (timeout ${tmax}m)"
   t1=$(date +%s)
   timeout ${tmax}m python -m synth.batch --assets $PLANDIR/assets_$split.jsonl --root $GEN \
     --n 1 --start $id --seed $seed --spp 128 --views 24 --preset hard --physics mpm --mpm-time 2.0 \
     --collision-cache $S/nightgen/collision --online-dir $P/data/datasets/online \
     --noise-profile iphone_v2 --mesh-only --mesh-dish alternate --mesh-scale 0.95 1.05 --asset-rejects $P/mf3dplate/asset_rejects.json \
-    --mesh-plan $PLANDIR/plan.json $LAY --keep-raw --no-amodal --blender $P/blender/blender-4.2.1-linux-x64 > $LOGS/gen_${NG_TAG:+${NG_TAG}_}$sid.a$att.log 2>&1
+    --mesh-plan $PLANDIR/plan.json $LAY --keep-raw --no-amodal --blender $P/blender/blender-4.2.1-linux-x64 ${RECIPE:+--recipe $RECIPE} > $LOGS/gen_${NG_TAG:+${NG_TAG}_}$sid.a$att.log 2>&1
   rc=$?; t2=$(date +%s); rm -rf $TMPDIR
   local ok=false; [ -f $GEN/scans/$sid/gt.json ] && ok=true
-  echo "{\"sid\": \"$sid\", \"attempt\": $att, \"seed\": $seed, \"ok\": $ok, \"rc\": $rc, \"t_start\": $t1, \"t_end\": $t2, \"secs\": $((t2-t1)), \"job\": \"$SLURM_JOB_ID\", \"slot\": $SLOT, \"partition\": \"$PART\", \"host\": \"$HOST\", \"gpu\": \"$GPU\", \"layout\": \"$layout\", \"gap\": \"$GAP\", \"commit\": \"$(cut -c1-8 $CODE/COMMIT)\"}" > $ST/gen/$sid.a$att.json
+  echo "{\"sid\": \"$sid\", \"attempt\": $att, \"seed\": $seed, \"ok\": $ok, \"rc\": $rc, \"t_start\": $t1, \"t_end\": $t2, \"secs\": $((t2-t1)), \"job\": \"$SLURM_JOB_ID\", \"slot\": $SLOT, \"partition\": \"$PART\", \"host\": \"$HOST\", \"gpu\": \"$GPU\", \"layout\": \"$layout\", \"recipe\": \"${RECIPE:-v1}\", \"gap\": \"$GAP\", \"commit\": \"$(cut -c1-8 $CODE/COMMIT)\"}" > $ST/gen/$sid.a$att.json
   if $ok; then touch $ST/ready/$sid.a$att; MADE=$((MADE+1)); FAILS=0; st "$sid a$att generated in $((t2-t1))s"
   else
     FAILS=$((FAILS+1)); st "$sid a$att FAILED rc=$rc after $((t2-t1))s (log $LOGS/gen_${NG_TAG:+${NG_TAG}_}$sid.a$att.log)"

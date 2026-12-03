@@ -40,6 +40,7 @@ from scipy.spatial import cKDTree
 
 from .density import NUTRITION, mass_from_volume
 from .itemstats import item_gt_stats, with_table
+from . import simv2
 from .lidar import D_H, D_W, LidarParams, PoseNoiseParams, perturb_poses, simulate, translucent_ids
 
 GENERATOR_VERSION = "synth-2.2"     # 2.2: + envelope/hull volume, bulk density; 2.1: atomic scans, full gt/seg_ids, table label 252, mass/volume stats
@@ -76,14 +77,15 @@ def mark_visible(vis: np.ndarray, P: np.ndarray, c2w: np.ndarray, K: np.ndarray,
 
 def finalize(scene_dir: Path, raw_dir: Path, out: Path, seed: int = 0, keep_hr: bool = False,
              params: LidarParams | None = None, provenance: dict | None = None,
-             pose_noise: bool = True, noise_profile: str = "legacy", overrides: dict | None = None) -> dict:
-    """Write the scan to `<out>.tmp`, gt.json last, then rename to `out` (gt.json = complete marker)."""
+             pose_noise: bool = True, noise_profile: str = "legacy", overrides: dict | None = None, recipe=None) -> dict:
+    """Write the scan to `<out>.tmp`, gt.json last, then rename to `out` (gt.json = complete marker).
+    recipe: synth.simv2 flags (None = the ones recorded in spec['recipe'], i.e. none for every v1 scene; a flag list / 'v2' / 'rot,conf' re-finalizes with exactly those)."""
     out = Path(out)
     tmp = out.with_name(out.name + ".tmp")
     if tmp.exists():
         shutil.rmtree(tmp)
     try:
-        gt = _finalize(scene_dir, raw_dir, tmp, seed, keep_hr, params, provenance, pose_noise, noise_profile, overrides)
+        gt = _finalize(scene_dir, raw_dir, tmp, seed, keep_hr, params, provenance, pose_noise, noise_profile, overrides, recipe)
         if out.exists():
             shutil.rmtree(out)
         os.replace(tmp, out)
@@ -94,8 +96,9 @@ def finalize(scene_dir: Path, raw_dir: Path, out: Path, seed: int = 0, keep_hr: 
 
 
 def _finalize(scene_dir: Path, raw_dir: Path, out: Path, seed: int, keep_hr: bool,
-              params: LidarParams | None, provenance: dict | None, pose_noise: bool, noise_profile: str = "legacy", overrides: dict | None = None) -> dict:
+              params: LidarParams | None, provenance: dict | None, pose_noise: bool, noise_profile: str = "legacy", overrides: dict | None = None, recipe=None) -> dict:
     spec = json.loads((scene_dir / "spec.json").read_text())
+    flags = simv2.parse(recipe) if recipe is not None else simv2.flags_of_spec(spec)
     rmeta = json.loads((raw_dir / "render_meta.json").read_text())
     W2A = np.array(spec["world_to_arkit"])
     cam = spec["camera"]
@@ -111,6 +114,8 @@ def _finalize(scene_dir: Path, raw_dir: Path, out: Path, seed: int, keep_hr: boo
         from dataclasses import replace
         params = replace(params, **overrides.get("lidar", {}))
         pn = replace(pn, **overrides.get("pose", {})) if pn else pn
+    pn = simv2.scale_pose_noise(pn, flags, cam["timestamps"])        # recipe v2: rotation step x 0.5, drift per unit time (no draws: the stream is untouched)
+    params = simv2.tune_lidar(params, flags)                         # recipe v2: low-confidence share
     # exported (ARKit-like drifting) poses; GT stays in the true frame
     c2w_exp = perturb_poses(true_c2w, np.random.default_rng([seed, int(spec["scene_id"].lstrip("s") or 0), 7]), pn) if pn else true_c2w
     transl = translucent_ids(spec["items"])
@@ -133,14 +138,24 @@ def _finalize(scene_dir: Path, raw_dir: Path, out: Path, seed: int, keep_hr: boo
     key = None
     if frames and "rgb_linear" in np.load(frames[0]).files:     # HDR render: meter the whole scan once
         key = scene_key([np.load(p)["rgb_linear"] for p in frames[::4]])
+    fcol = None
+    if "colour" in flags and key is not None:      # recipe v2: per-item chroma statistics over a few frames, applied to the linear frames before the phone chain
+        fcol = simv2.FrameColour(key)
+        item_ids = [int(it["id"]) for it in spec["items"]]
+        for p in frames[::4]:
+            zz = np.load(p)
+            fcol.observe(zz["rgb_linear"], np.asarray(zz["seg"]), item_ids)
+        fcol.finish()
+    emeta = simv2.frame_meta(flags, seed, int(spec["scene_id"].lstrip("s") or 0), len(frames))
     with open(out / "frames.jsonl", "w") as f:
         for i, p in enumerate(frames):
             z = np.load(p)
             depth, seg = z["depth"], z["seg"]
             rgb = develop(z["rgb_linear"], key, phone.ev_bias if phone else 0.0) if key is not None else z["rgb"]
+            lin = fcol.apply(z["rgb_linear"], np.asarray(seg)) if fcol is not None else (z["rgb_linear"] if key is not None else None)
             name = f"{i:06d}"
             if phone and key is not None:      # full sensor + ISP chain on the linear render
-                save_jpeg(phone.process(z["rgb_linear"], key, rng, i), out / "rgb" / f"{name}.jpg",
+                save_jpeg(phone.process(lin, key, rng, i), out / "rgb" / f"{name}.jpg",
                           phone.jpeg_quality)
             elif phone:
                 save_jpeg(phone.apply(rgb, rng), out / "rgb" / f"{name}.jpg", phone.jpeg_quality)
@@ -170,7 +185,7 @@ def _finalize(scene_dir: Path, raw_dir: Path, out: Path, seed: int, keep_hr: boo
             rec = {"index": i, "timestamp": cam["timestamps"][i], "trackingState": "normal",
                    "intrinsics": K.tolist(), "transform": T.tolist(),
                    "imageWidth": w, "imageHeight": h, "depthWidth": D_W, "depthHeight": D_H,
-                   "exposureDuration": 0.01, "exposureOffset": 0.0}
+                   "exposureDuration": emeta[i][0], "exposureOffset": emeta[i][1]}
             f.write(json.dumps(rec) + "\n")
 
     inst = {it["id"]: {"name": it["name"], "concept_index": k, "mean_score": 1.0, "gt": True}
@@ -247,7 +262,8 @@ def _finalize(scene_dir: Path, raw_dir: Path, out: Path, seed: int, keep_hr: boo
           "lidar_params": params.record(), "pose_noise": asdict(pn) if pn else None, "render": {"spp": rmeta["spp"], "timing_s": rmeta["timing_s"]},
           "provenance": {"seed": seed, "n_views": len(frames), "views": len(cam["c2w"]),
                          "preset": spec.get("preset", "v0"), "git_commit": git_commit(),
-                         "generator_version": GENERATOR_VERSION, **(provenance or {})}}
+                         "generator_version": GENERATOR_VERSION, **({"recipe": {"name": "v2" if flags == frozenset(simv2.BUNDLE) else "custom", "flags": sorted(flags)}} if flags else {}),
+                         **(provenance or {})}}
     meta = {"formatVersion": 1, "app": "synth/blenderproc", "device": "synthetic", "synthetic": True,
             "savedFrames": len(frames), "scene": spec["scene_id"], "name": spec["scene_id"]}
     (out / "meta.json").write_text(json.dumps(meta, indent=2))

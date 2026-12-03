@@ -97,8 +97,12 @@ def main() -> None:
                     help='--mesh-only: json {"scenes": {scene_id: {"dish": "plate|bowl", "items": [{"id": asset id}]}}}; planned scenes serve exactly those scans')
     ap.add_argument("--asset-rejects", default=None, metavar="PATH",
                     help='--mesh-only: json {"rejects": [{"id": "...", "reason": "..."}]}; those assets (index id, or name) are never served')
+    ap.add_argument("--recipe", default=None, metavar="R",
+                    help="synth.simv2 realism recipe: none (default; env SYNTH_RECIPE is the fallback), v2, or a flag subset such as v2:fx,traj,rot (docs/SIM_V2.md); recorded in spec['recipe'] and gt.provenance")
     ap.add_argument("--render-timeout", type=float, default=1800.0, help="seconds per Blender subprocess")
     args = ap.parse_args()
+    from . import simv2
+    simv2.configure(args.recipe)
     if args.v5_foods:
         from . import foods_v5
         foods_v5.enable()
