@@ -13,12 +13,13 @@
 #   dump     GPU      SAM 3 "single food item" dump on the LiDAR scan RGB (shared by every variant): $S/tdsim/dump/single_stock/tdsim/<scene>.npz
 #            sbatch --partition=gpu_rtx6000,gpu_h100 --gpus=1 --cpus-per-task=6 --mem=48G --time=02:00:00
 #   run      CPU array  VARIANT=td COND=sam|gt [POSES=arkit|auto] NSHARD=8: eval.tdsim_run -> $RUNS/<VARIANT>_<COND>/tdsim/<scene>.json   (work stealing, any array size)
+#   (dense 96-view pose scenes: override GEN=$S/tdsim/gen96 VAR=$S/tdsim/var96 RUNS=$S/tdsim/runs96 LISTS=$P/tdsim/lists96 SCENES=$P/tdsim/scenes96.txt)
 #   score    CPU      ARMS=lidar_sam,td_sam,... BASE=lidar_sam OUTN=main: eval.tdsim_score -> $P/tdsim/results/$OUTN
 set -euo pipefail
 P=/nfs/roberts/project/cpsc4900/cpsc4900_njl36; S=/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36
 CODE=${CODE:?}; STAGE=${STAGE:?}
 GEN=${GEN:-$S/tdsim/gen}; VAR=${VAR:-$S/tdsim/var}; RUNS=${RUNS:-$S/tdsim/runs}; DUMP=$S/tdsim/dump/single_stock
-SCENES=$P/tdsim/scenes.txt; LISTS=$P/tdsim/lists; CKPT=$P/tdsim/stack_sam_v2.pkl
+SCENES=${SCENES:-$P/tdsim/scenes.txt}; LISTS=${LISTS:-$P/tdsim/lists}; CKPT=$P/tdsim/stack_sam_v2.pkl
 mkdir -p $P/tdsim/logs $LISTS $VAR $RUNS $P/tdsim/results
 export OMP_NUM_THREADS=4 MKL_NUM_THREADS=4 OPENBLAS_NUM_THREADS=4 PYTHONPATH=$CODE:$CODE/pipeline HF_HOME=$P/checkpoints/hf_cache HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1
 module load miniconda CUDA/12.8.0
