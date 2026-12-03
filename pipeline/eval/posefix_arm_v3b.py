@@ -5,7 +5,7 @@
 
 `run`: for every `tdsim<TAB>scan dir` line the registered posefix arm (harness ARMS; hyper-parameters = the DEV-frozen ones) builds its scan variant, then eval.tdsim_run.run_one runs the shipped
 geometry stage on it with GT masks, oracle names, learned correction not applied (raw `volume_ml`), `pose_refine` off for pose / depth arms (their output is final), on for `ident` (= the shipped B);
-poses come from the variant's poses_refined.json ('refined') when the arm wrote one.  Output ROOT/TAG/tdsim/<scene>.json (tdsim_run layout, scored by eval.tdsim_score) and ROOT/TAG/metrics/<scene>.json
+poses come from the variant's frames.jsonl (the arms write their poses there too).  Output ROOT/TAG/tdsim/<scene>.json (tdsim_run layout, scored by eval.tdsim_score) and ROOT/TAG/metrics/<scene>.json
 (pose error against GT before / after, depth error against gt/depth_clean).  `ident` also writes the shipped-refinement poses R0 to --refit-out/<scene>.npz (the file the pose arms read through
 POSEFIX_REFIT, same format as eval.posefix_poseerr refit).  Arms: ident (B), oracle_pose (P), a_icp, b_pg, c_col, e_dn, e_bias, f1-f4.
 `score`: per sensor the strict per-item median APE and SIGNED bias, paired deltas vs B (scene-clustered bootstrap), fraction of the B -> P gap closed in volume (per-item medians, scene bootstrap) and
@@ -71,7 +71,7 @@ def run_scene(arm: str, sset: str, sd: Path, out: Path, tag: str, grav_root: Pat
     t_arm = time.time() - t0
     vd = ao.variant_dir
     kw = {**TR.C1_KW, "pose_refine": bool(ao.pose_refine), **ao.kw}
-    poses = "refined" if (vd / "poses_refined.json").exists() else "arkit"
+    poses = "arkit"          # tdsim_run treats any other value as depth odometry; the arms' poses are ALSO in the variant's frames.jsonl (make_variant sync_frames), which Scan(poses="arkit") reads
     box: dict = {}
     with _patched(box):
         res = TR.run_one(vd, None, Path(out), tag, sset, "gt", poses, kw)
