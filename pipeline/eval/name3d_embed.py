@@ -85,7 +85,10 @@ class OpenClipModel:
         self.torch, self.device = torch, device
         cfg = json.loads((Path(path) / "open_clip_config.json").read_text())
         name = "local-" + Path(path).name
-        open_clip.factory._MODEL_CONFIGS[name] = cfg["model_cfg"]
+        mc = json.loads(json.dumps(cfg["model_cfg"]))
+        if "hf_tokenizer_name" in mc.get("text_cfg", {}):                 # offline: the tokenizer files sit in the model directory
+            mc["text_cfg"]["hf_tokenizer_name"] = str(path)
+        open_clip.factory._MODEL_CONFIGS[name] = mc
         pc = cfg.get("preprocess_cfg", {})
         kw = {k: pc[k] for k in ("mean", "std") if k in pc}
         self.model, _, self.pre = open_clip.create_model_and_transforms(
