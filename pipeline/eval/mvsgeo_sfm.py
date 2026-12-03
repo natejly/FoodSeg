@@ -1,6 +1,6 @@
 """SfM pose refinement and MVS depth with COLMAP for the synthetic plated scans (docs/VOLE_MVS.md, section 3).
 
-    python -m eval.mvsgeo_sfm --list LIST --out OUT [--shard I --nshards N] [--mvs-from prior|gt|none] [--arms prior,free] [--mvs-size 960]
+    python -m eval.mvsgeo_sfm --list LIST --out OUT [--shard I --nshards N] [--mvs-from free,gt,prior,none] [--arms prior,free] [--mvs-size 960]
 
 LIST lines `<set>\t<scan dir>` (scan dirs from eval.tdsim_views: <sensor>_n<N>_resc/<scene>, frames = a stride subset of the 96 renders; RGB 1920x1440, exported = drifting ARKit poses,
 gt.json = truth).  Per scan, under OUT/<variant>/<scene>/ (variant = parent directory name):
@@ -77,7 +77,8 @@ def convert_txt(model: Path, out: Path, log: Path) -> None:
     run(["model_converter", "--input_path", model, "--output_path", out, "--output_type", "TXT"], log)
 
 
-def largest_model(sparse: Path, tmp: Path) -> Path | None:
+def largest_model(sparse: Path, tmp: Path) -> tuple[Path, Path] | None:
+    """(txt dir, binary model dir) of the registered-image-wise largest model under `sparse`."""
     best, bn = None, -1
     for m in sorted(sparse.iterdir()) if sparse.exists() else []:
         if not m.is_dir():
@@ -86,7 +87,7 @@ def largest_model(sparse: Path, tmp: Path) -> Path | None:
         convert_txt(m, out, tmp / f"conv_{m.name}.log")
         n = len(G.read_images_txt(out / "images.txt"))
         if n > bn:
-            best, bn = out, n
+            best, bn = (out, m), n
     return best
 
 
@@ -150,12 +151,35 @@ def depth_to_hr(mv: Path, names: list[str], out: Path, scale: float, size: tuple
     return {"valid_frac_mean": float(np.mean(frac)), "valid_frac_by_frame": frac}
 
 
+def table_point_mask(X: np.ndarray, P_c2w_arkit: np.ndarray, K: np.ndarray, size: tuple[int, int], sd: Path, idx: list[int], down: int = 4) -> np.ndarray:
+    """True for model points that never project into an item (gt/masks > 0) or container (gt/container > 0) pixel of any registered view (conservative: occluded table points next to
+    an item may be dropped too)."""
+    from PIL import Image
+    w, h = size[0] // down, size[1] // down
+    bad = np.zeros(len(X), bool)
+    for T, i in zip(P_c2w_arkit, idx):
+        m = np.array(Image.open(sd / "gt" / "masks" / f"{i:06d}.png").resize((w, h), Image.NEAREST)) > 0
+        cp = sd / "gt" / "container" / f"{i:06d}.png"
+        if cp.exists():
+            m |= np.array(Image.open(cp).resize((w, h), Image.NEAREST)) > 0
+        w2c = np.linalg.inv(T @ G.A2C)
+        Xc = X @ w2c[:3, :3].T + w2c[:3, 3]
+        z = Xc[:, 2]
+        ok = z > 1e-6
+        u = np.round((K[0, 0] * Xc[:, 0] / np.where(ok, z, 1) + K[0, 2]) / down - 0.5).astype(int)
+        v = np.round((K[1, 1] * Xc[:, 1] / np.where(ok, z, 1) + K[1, 2]) / down - 0.5).astype(int)
+        ok &= (u >= 0) & (u < w) & (v >= 0) & (v < h)
+        bad |= ok & m[np.clip(v, 0, h - 1), np.clip(u, 0, w - 1)]
+    return ~bad
+
+
 def pose_variants(tag: str, imgs: dict, X: np.ndarray, names: list[str], E: np.ndarray, rows: list[dict], sd: Path, ws: Path, align: dict) -> float | None:
     """Aligned pose sets of one SfM model -> ws/poses_<tag>_<variant>.npy (NaN rows = unregistered); variants (declared in docs/VOLE_MVS.md):
     centres   Umeyama similarity of the camera centres onto the exported (ARKit) centres (requested primary: scale, gravity and frame from the priors)
     rotations same with the rotation = chordal mean of the per-frame prior rotations
     ls        scale from LiDAR (median lidar depth / model depth of the sparse points), rotation and translation as `centres`
-    lsl       ls + level-table prior: the dominant near-horizontal plane of the sparse points is rotated to horizontal (+y)
+    lsl       ls + level-table prior: sparse points that project into an item or container mask in any view are dropped (masks are what the pipeline has from SAM; here the GT masks of the
+              synthetic scan), the dominant near-horizontal plane of the rest (the table) is rotated to horizontal (+y)
     Returns the `centres` scale (model units -> metres)."""
     from eval.mvsgeo_run import lidar_valid
     Pb = to_array(imgs, names)
@@ -183,11 +207,12 @@ def pose_variants(tag: str, imgs: dict, X: np.ndarray, names: list[str], E: np.n
         Pl, il = G.align_to_prior(Pb[ok], E[ok], "centres", scale=ratio)
         save("ls", Pl)
         Xa = ratio * X @ np.array(il["R"]).T + np.array(il["t"])
-        pl = G.fit_level_plane(Xa)
+        keep = table_point_mask(X, Pb[ok], K, size, sd, [int(r["index"]) for r, k in zip(rows, ok) if k])
+        pl = G.fit_level_plane(Xa[keep], thr_m=0.002)
         if pl is not None:
             Pv, _ = G.level_poses(Pl, pl["normal"], pl["point"])
             save("lsl", Pv)
-            align[f"{tag}_level"] = {"n_inliers": pl["n_inliers"], "n_points": int(len(X)), "tilt_before_deg": float(np.degrees(np.arccos(np.clip(pl["normal"][1], -1, 1))))}
+            align[f"{tag}_level"] = {"n_inliers": pl["n_inliers"], "n_points": int(len(X)), "n_table_points": int(keep.sum()), "tilt_before_deg": float(np.degrees(np.arccos(np.clip(pl["normal"][1], -1, 1))))}
     return ic["scale"]
 
 
@@ -217,11 +242,12 @@ def process(sd: Path, out: Path, arms: list[str], mvs_from: str, mvs_size: int) 
     ids = [res["db"]["id_of"][n_] for n_ in names]
     assert len(ids) == n and len(set(ids)) == n, "database image names differ from the scan's rgb files"
     res["db"]["id_of"] = None
-    res.update(scene=sd.name, variant=sd.parent.name, n_frames=n, mvs_size=mvs_size)
+    res.update(scene=sd.name, variant=sd.parent.name, n_frames=n, mvs_size=mvs_size, mvs_from=mvs_from)
     models: dict = res.get("models", {})
     align: dict = res.get("align", {})
     scale_for: dict[str, float] = {}
-    if "prior" in arms or mvs_from == "prior":
+    free_model = prior_model = None
+    if "prior" in arms or "prior" in mvs_from.split(","):
         src, st = stage_model(ws, rows, E, names, "prior", True, times, ids)
         imgs, _, X = read_model_txt(ws / "prior_txt")
         models["prior"] = st
@@ -229,7 +255,7 @@ def process(sd: Path, out: Path, arms: list[str], mvs_from: str, mvs_size: int) 
         if sc is not None:
             scale_for["prior"] = sc
         prior_model = src
-    if "free" in arms:
+    if "free" in arms or "free" in mvs_from.split(","):
         sp = ws / "free_sparse"
         shutil.rmtree(sp, ignore_errors=True)
         sp.mkdir()
@@ -238,23 +264,30 @@ def process(sd: Path, out: Path, arms: list[str], mvs_from: str, mvs_size: int) 
                                         "--Mapper.ba_refine_principal_point", 0, "--Mapper.ba_refine_extra_params", 0], ws / "free_mapper.log")
             best = largest_model(sp, ws)
             if best is not None:
-                imgs, st, X = read_model_txt(best)
+                imgs, st, X = read_model_txt(best[0])
                 models["free"] = st
-                pose_variants("free", imgs, X, names, E, rows, sd, ws, align)
+                sc = pose_variants("free", imgs, X, names, E, rows, sd, ws, align)
+                if sc is not None and st["n_registered"] == n:
+                    scale_for["free"], free_model = sc, best[1]
             else:
                 models["free"] = {"n_registered": 0}
         except Exception as e:                                                                  # noqa: BLE001
             models["free"] = {"error": repr(e)}
-    if mvs_from != "none":
-        if mvs_from == "gt":
+    for mf in [x for x in mvs_from.split(",") if x and x != "none"]:
+        if mf == "gt":
             Gp = gt_poses(sd)
             src, st = stage_model(ws, rows, Gp, names, "gt", False, times, ids)
             models["gt"] = st
             scale = 1.0
+        elif mf == "free":
+            if "free" not in scale_for:
+                res.setdefault("mvs", {})["free"] = {"error": "free model did not register every frame"}
+                continue
+            src, scale = free_model, scale_for["free"]
         else:
             src, scale = prior_model, scale_for.get("prior", 1.0)
-        mv = run_mvs(ws, src, mvs_from, mvs_size, times)
-        res["mvs"] = {"from": mvs_from, "scale_applied": scale, **depth_to_hr(mv, names, ws / f"depth_mvs_{mvs_from}", scale, size)}
+        mv = run_mvs(ws, src, mf, mvs_size, times)
+        res.setdefault("mvs", {})[mf] = {"scale_applied": scale, **depth_to_hr(mv, names, ws / f"depth_mvs_{mf}", scale, size)}
         shutil.rmtree(mv / "images", ignore_errors=True)                  # undistorted copies of the RGB are bulky and not needed afterwards
         shutil.rmtree(mv / "stereo" / "normal_maps", ignore_errors=True)
     res.update(models=models, align=align, times=times)
@@ -262,20 +295,44 @@ def process(sd: Path, out: Path, arms: list[str], mvs_from: str, mvs_size: int) 
     return res
 
 
+def redo_variants(sd: Path, out: Path) -> dict:
+    """Recompute the aligned pose sets (centres / rotations / ls / lsl) of the free model from the stored text model, without running COLMAP; updates result.json."""
+    res = json.loads((out / "result.json").read_text())
+    rows = scan_rows(sd)
+    names = [f"{int(r['index']):06d}.jpg" for r in rows]
+    E = np.array([r["transform"] for r in rows], float)
+    best, bn = None, -1
+    for d in sorted(out.glob("txt_*")):
+        n_ = len(G.read_images_txt(d / "images.txt"))
+        if n_ > bn:
+            best, bn = d, n_
+    imgs, st, X = read_model_txt(best)
+    align = {k: v for k, v in res.get("align", {}).items() if not k.startswith("free_")}
+    pose_variants("free", imgs, X, names, E, rows, sd, out, align)
+    res["align"] = align
+    (out / "result.json").write_text(json.dumps(res, default=float))
+    return align
+
+
 def main(argv=None) -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--list", type=Path, required=True)
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--arms", default="prior")
-    ap.add_argument("--mvs-from", default="prior", choices=["prior", "gt", "none"])
+    ap.add_argument("--mvs-from", default="free", help="comma list of prior | free | gt | none: the model(s) PatchMatch runs on")
     ap.add_argument("--mvs-size", type=int, default=960)
     ap.add_argument("--shard", type=int, default=0)
     ap.add_argument("--nshards", type=int, default=1)
+    ap.add_argument("--redo-variants", action="store_true", help="only recompute the aligned pose sets from the stored free model")
     a = ap.parse_args(argv)
     lines = [ln.split("\t") for ln in a.list.read_text().splitlines() if ln.strip()][a.shard::a.nshards]
     for sset, d in lines:
         sd = Path(d)
         out = a.out / sd.parent.name / sd.name
+        if a.redo_variants:
+            if (out / "done").exists():
+                print(sd.parent.name, sd.name, json.dumps(redo_variants(sd, out).get("free_lidar_ratio")), flush=True)
+            continue
         if (out / "done").exists():
             continue
         t = time.time()

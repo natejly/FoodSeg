@@ -7,7 +7,7 @@ pose : per scan and pose set (exported, prior_centres, prior_rotations, free_cen
        rigid / raw translation (mm) and rotation (deg) medians against GT, the global up-direction error of the pose set (angle between the true table normal expressed in the pose frame
        and the frame's own +y: the best chordal rotation of the poses onto GT applied to y), and the pipeline's own support plane on the TSDF fused with those poses
        (eval.posefix_resid.pipeline_plane: tilt to the true plane, height offset at the dish centre, whether the gravity fallback fired).
-depth: per scan and depth source (lidar_hr = LiDAR nearest-resampled to the RGB grid, mvs_prior, mvs_gt, mvs_fill, mvs_ivw), error against the render-resolution truth depth
+depth: per scan and depth source (lidar_hr = LiDAR nearest-resampled to the RGB grid, mvs_<model>, mvs_<model>_fill, mvs_<model>_ivw for model in free / prior / gt), error against the render-resolution truth depth
        (raw/frame_NNNNNN.npz of the generator): over pixels valid in both, median |err| and signed median (mm), p90, and completeness = valid fraction of the truth-valid pixels,
        split by region (food items / container / table) and at depth edges.  Frames: up to --max-frames evenly spaced.
 """
@@ -120,9 +120,8 @@ def depth_eval(sd: Path, sfm: Path, max_frames: int = 12) -> dict:
     raw = src.parent.parent / "raw" / sd.name
     fmap = gt["gt_frame_map"]
     sel = np.unique(np.linspace(0, len(rows) - 1, min(max_frames, len(rows))).round().astype(int))
-    kinds = ["lidar_hr", "mvs_prior", "mvs_gt", "mvs_fill", "mvs_ivw"]
-    acc: dict = {k: {} for k in kinds}
-    cover: dict = {}
+    tags = [t for t in ("free", "prior", "gt") if (sfm / f"depth_mvs_{t}").exists()]
+    acc: dict = {k: {} for k in ["lidar_hr"] + [f"mvs_{t}" for t in tags] + [f"mvs_{t}_{r}" for t in tags for r in ("fill", "ivw")]}
     for k in sel:
         i = int(rows[k]["index"])
         gtd = np.load(raw / f"frame_{int(fmap[k]):06d}.npz")["depth"].astype(np.float32)
@@ -134,13 +133,10 @@ def depth_eval(sd: Path, sfm: Path, max_frames: int = 12) -> dict:
         regions = {"all": np.ones_like(item), "item": item, "container": cont, "table": ~item & ~cont, "edge": edge_mask(gtd)}
         lid = G.lidar_to_hr(lidar_valid(sd, i, lh, lw), size)
         est = {"lidar_hr": lid}
-        for tag in ("prior", "gt"):
-            p = sfm / f"depth_mvs_{tag}" / f"{i:06d}.f32"
-            if p.exists():
-                est[f"mvs_{tag}"] = G.read_depth_f32(p, size)
-        if "mvs_prior" in est:
-            est["mvs_fill"] = G.fuse_mvs_lidar(est["mvs_prior"], lid, "mvs_fill")
-            est["mvs_ivw"] = G.fuse_mvs_lidar(est["mvs_prior"], lid, "ivw")
+        for tag in tags:
+            est[f"mvs_{tag}"] = G.read_depth_f32(sfm / f"depth_mvs_{tag}" / f"{i:06d}.f32", size)
+            est[f"mvs_{tag}_fill"] = G.fuse_mvs_lidar(est[f"mvs_{tag}"], lid, "mvs_fill")
+            est[f"mvs_{tag}_ivw"] = G.fuse_mvs_lidar(est[f"mvs_{tag}"], lid, "ivw")
         for kname, d in est.items():
             for reg, st in depth_stats(d, gtd, regions).items():
                 acc[kname].setdefault(reg, []).append(st)

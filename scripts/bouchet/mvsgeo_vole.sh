@@ -3,7 +3,7 @@
 #   STAGE=gpu : feature extraction + exhaustive matching (needs a GPU)
 #   STAGE=sfm : mapper (CPU), model_aligner to the ARKit positions (locations.txt), image_undistorter, model_converter
 #   STAGE=mvs : OpenMVS InterfaceCOLMAP, DensifyPointCloud (mask-path, max-resolution 512), ReconstructMesh (close-holes 50, smooth 5)
-# env: SCENE (dataset directory name), DATA (dir holding the Foodkit scenes), W (work root; per-scene dir W/SCENE), SIF (dir with colmap.sif and openmvs.sif).
+# env: GPU=0 runs feature extraction / matching on the CPU (default 1); SCENE (dataset directory name), DATA (dir holding the Foodkit scenes), W (work root; per-scene dir W/SCENE), SIF (dir with colmap.sif and openmvs.sif).
 # Nothing here writes into DATA.  Every stage skips itself when its output exists (resumable).
 set -uo pipefail
 : "${SCENE:?}" "${DATA:?}" "${W:?}" "${SIF:?}"
@@ -23,9 +23,9 @@ gpu)
     rm -f $D/database.db
     $CM feature_extractor --database_path $D/database.db --image_path $D/images \
         --ImageReader.single_camera 1 --ImageReader.default_focal_length_factor 4.3 \
-        --FeatureExtraction.use_gpu 1 --FeatureExtraction.max_image_size 1000 --SiftExtraction.max_num_features 4048 > $D/log_features.txt 2>&1 || { log "feature_extractor FAILED"; exit 1; }
+        --FeatureExtraction.use_gpu ${GPU:-1} --FeatureExtraction.max_image_size 1000 --SiftExtraction.max_num_features 4048 > $D/log_features.txt 2>&1 || { log "feature_extractor FAILED"; exit 1; }
     t1=$(date +%s); log "features $((t1-t0)) s"
-    $CM exhaustive_matcher --database_path $D/database.db --FeatureMatching.use_gpu 1 > $D/log_match.txt 2>&1 || { log "matcher FAILED"; exit 1; }
+    $CM exhaustive_matcher --database_path $D/database.db --FeatureMatching.use_gpu ${GPU:-1} > $D/log_match.txt 2>&1 || { log "matcher FAILED"; exit 1; }
     log "matching $(( $(date +%s)-t1 )) s"; touch $D/matches.done
   fi ;;
 sfm)

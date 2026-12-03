@@ -93,3 +93,6 @@ def test_scale_override_level_and_lidar_scale():
     d = np.full((192, 256), 0.3, np.float32)
     s, n = G.lidar_scale_ratio(Xp, np.array([T]), K, [d], (1920, 1440))
     assert abs(s - 1.7) < 1e-6 and n == 50
+    Xq = Xp * 40.0                                       # model in arbitrary units: ratio is relative to the median, not to an assumed metric range
+    s2, _ = G.lidar_scale_ratio(Xq, np.array([T]), K, [d], (1920, 1440))
+    assert abs(s2 - 1.7 / 40) < 1e-7

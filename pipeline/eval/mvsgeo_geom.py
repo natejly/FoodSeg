@@ -124,9 +124,10 @@ def level_poses(P: np.ndarray, normal, point) -> tuple[np.ndarray, np.ndarray]:
     return out, R
 
 
-def lidar_scale_ratio(X: np.ndarray, P_c2w_arkit: np.ndarray, K: np.ndarray, lidar: list[np.ndarray], size: tuple[int, int], lo: float = 0.5, hi: float = 2.0) -> tuple[float, int]:
-    """Metric scale of an SfM model from LiDAR: median over (image, visible sparse point) of lidar depth / model depth.  X (n,3) model points, poses ARKit c2w in the model frame, `lidar` per
-    image depth maps (metres, 0 = hole) on their native grid, K the RGB intrinsics for `size` = (w, h) of the RGB grid."""
+def lidar_scale_ratio(X: np.ndarray, P_c2w_arkit: np.ndarray, K: np.ndarray, lidar: list[np.ndarray], size: tuple[int, int], tol: float = 0.25) -> tuple[float, int]:
+    """Metric scale of an SfM model (arbitrary units) from LiDAR: ratio lidar depth / model depth over (image, visible sparse point) pairs; the global median, then the median of the pairs within
+    +-`tol` of it (occluded points and LiDAR holes give outliers).  X (n,3) model points, poses ARKit c2w in the model frame, `lidar` per-image depth maps (metres, 0 = hole) on their native grid,
+    K the RGB intrinsics for `size` = (w, h)."""
     ratios = []
     for T, d in zip(P_c2w_arkit, lidar):
         if d is None:
@@ -135,17 +136,20 @@ def lidar_scale_ratio(X: np.ndarray, P_c2w_arkit: np.ndarray, K: np.ndarray, lid
         w2c = np.linalg.inv(T @ A2C)
         Xc = X @ w2c[:3, :3].T + w2c[:3, 3]
         z = Xc[:, 2]
-        ok = z > 1e-6
+        ok = z > 1e-9
         u = (K[0, 0] * Xc[:, 0] / np.where(ok, z, 1) + K[0, 2]) * w / size[0] - 0.5
         v = (K[1, 1] * Xc[:, 1] / np.where(ok, z, 1) + K[1, 2]) * h / size[1] - 0.5
         ui, vi = np.round(u).astype(int), np.round(v).astype(int)
         ok &= (ui >= 0) & (ui < w) & (vi >= 0) & (vi < h)
         dd = np.where(ok, d[np.clip(vi, 0, h - 1), np.clip(ui, 0, w - 1)], 0.0)
         ok &= dd > 0
-        r = dd[ok] / z[ok]
-        ratios.append(r[(r > lo) & (r < hi)])
+        ratios.append(dd[ok] / z[ok])
     r = np.concatenate(ratios) if ratios else np.zeros(0)
-    return (float(np.median(r)) if len(r) >= 30 else float("nan")), int(len(r))
+    if len(r) < 30:
+        return float("nan"), int(len(r))
+    m0 = np.median(r)
+    inl = r[np.abs(r / m0 - 1) < tol]
+    return (float(np.median(inl)) if len(inl) >= 30 else float("nan")), int(len(inl))
 
 
 # ------------------------------------------------------------------ COLMAP files
