@@ -1,13 +1,105 @@
 {
-  "_doc": "lidar_v3 parameter presets (overrides on LidarV3Params). arkit_room: fitted to ARKitScenes upsampling-validation (12 scenes, room scale 0.3-5 m, Faro-derived reference; eval.lidarsim_fit, results/lidarsim/fit/). plate: pixel-space structure from the same fit (edge sharpness / RGB snapping / anchor fidelity: guide_sigma, w_floor, anchor_weight, blend_prob, edge_blur_px, jitter_frac), close-range noise + dropout constants unchanged from the class defaults (inverse-square signal), low-confidence share set to the 1.0 % of the 2 real iPad14,3 plate scans (conf-1 / conf-0 split is an assumption).",
+  "_doc": "lidar_v3 parameter presets (overrides on LidarV3Params). arkit_room: fitted to ARKitScenes upsampling-validation (12 scenes, room scale 0.3-5 m, Faro-derived reference; eval.lidarsim_fit, results/lidarsim/fit/). plate: pixel-space structure from the same fit (edge sharpness / RGB snapping / anchor fidelity: guide_sigma, w_floor, anchor_weight, blend_prob, edge_blur_px, jitter_frac), close-range noise + dropout constants unchanged from the class defaults (inverse-square signal), low-confidence share set to the 1.0 % of the 2 real iPad14,3 plate scans (conf-1 / conf-0 split is an assumption). v3b_low / v3b_nom / v3b_high (lidar_v3b, docs/LIDAR_SIM_V3.md sections 8-9): plate-range calibration FROZEN before any volume run (eval/lidarsim_calib.py sweeps r1-r6 on 12 DEV scenes, results/lidarsim/calib/); only bias_amp_m (persistent world-frame bias rms 0.5 / 1.5 / 4.8 mm, pre-declared levels, 30 mm scale) differs between the three.",
   "arkit_room": {
-    "conf_mode": "quantile", "target_conf1_frac": 0.05, "target_conf0_frac": 0.0165,
-    "signal_z_exp": 1.0, "anchor_sigma_b": 0.0005, "dense_sigma_m": 0.0001,
-    "guide_sigma": 0.03, "w_floor": 0.0001, "anchor_weight": 200, "blend_prob": 0.2, "edge_blur_px": 0.0, "jitter_frac": 0.3,
-    "bias_amp_m": 0.005, "bias_amp_per_m": 0.008
+    "conf_mode": "quantile",
+    "target_conf1_frac": 0.05,
+    "target_conf0_frac": 0.0165,
+    "signal_z_exp": 1.0,
+    "anchor_sigma_b": 0.0005,
+    "dense_sigma_m": 0.0001,
+    "guide_sigma": 0.03,
+    "w_floor": 0.0001,
+    "anchor_weight": 200,
+    "blend_prob": 0.2,
+    "edge_blur_px": 0.0,
+    "jitter_frac": 0.3,
+    "bias_amp_m": 0.005,
+    "bias_amp_per_m": 0.008
   },
   "plate": {
-    "conf_mode": "quantile", "target_conf1_frac": 0.007, "target_conf0_frac": 0.003,
-    "guide_sigma": 0.03, "w_floor": 0.0001, "anchor_weight": 200, "blend_prob": 0.2, "edge_blur_px": 0.0, "jitter_frac": 0.3
+    "conf_mode": "quantile",
+    "target_conf1_frac": 0.007,
+    "target_conf0_frac": 0.003,
+    "guide_sigma": 0.03,
+    "w_floor": 0.0001,
+    "anchor_weight": 200,
+    "blend_prob": 0.2,
+    "edge_blur_px": 0.0,
+    "jitter_frac": 0.3
+  },
+  "v3b_low": {
+    "conf_mode": "quantile",
+    "target_conf1_frac": 0.007,
+    "target_conf0_frac": 0.003,
+    "guide_sigma": 0.03,
+    "w_floor": 0.0001,
+    "anchor_weight": 200,
+    "blend_prob": 0.2,
+    "edge_blur_px": 1.0,
+    "jitter_frac": 0.3,
+    "profile": "lidar_v3b",
+    "densify_inverse": true,
+    "data_bilinear": true,
+    "anchor_sigma_a_m": 0.0001,
+    "anchor_sigma_b": 0.0,
+    "dense_sigma_m": 4e-05,
+    "dense_blur_px": 0.7,
+    "dense_z_exp": 0.5,
+    "bias_mix": [
+      0.0,
+      1.0
+    ],
+    "lowconf_mult": 6.0,
+    "bias_amp_m": 0.0005
+  },
+  "v3b_nom": {
+    "conf_mode": "quantile",
+    "target_conf1_frac": 0.007,
+    "target_conf0_frac": 0.003,
+    "guide_sigma": 0.03,
+    "w_floor": 0.0001,
+    "anchor_weight": 200,
+    "blend_prob": 0.2,
+    "edge_blur_px": 1.0,
+    "jitter_frac": 0.3,
+    "profile": "lidar_v3b",
+    "densify_inverse": true,
+    "data_bilinear": true,
+    "anchor_sigma_a_m": 0.0001,
+    "anchor_sigma_b": 0.0,
+    "dense_sigma_m": 4e-05,
+    "dense_blur_px": 0.7,
+    "dense_z_exp": 0.5,
+    "bias_mix": [
+      0.0,
+      1.0
+    ],
+    "lowconf_mult": 6.0,
+    "bias_amp_m": 0.0015
+  },
+  "v3b_high": {
+    "conf_mode": "quantile",
+    "target_conf1_frac": 0.007,
+    "target_conf0_frac": 0.003,
+    "guide_sigma": 0.03,
+    "w_floor": 0.0001,
+    "anchor_weight": 200,
+    "blend_prob": 0.2,
+    "edge_blur_px": 1.0,
+    "jitter_frac": 0.3,
+    "profile": "lidar_v3b",
+    "densify_inverse": true,
+    "data_bilinear": true,
+    "anchor_sigma_a_m": 0.0001,
+    "anchor_sigma_b": 0.0,
+    "dense_sigma_m": 4e-05,
+    "dense_blur_px": 0.7,
+    "dense_z_exp": 0.5,
+    "bias_mix": [
+      0.0,
+      1.0
+    ],
+    "lowconf_mult": 6.0,
+    "bias_amp_m": 0.0048
   }
 }

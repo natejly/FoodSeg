@@ -394,3 +394,14 @@ def test_inverse_depth_bilinear_densifier_reproduces_oblique_planes():
     assert err["plain"] > 3e-4 and err["v3b"] < 0.5 * err["plain"] and err["v3b"] < 2e-4, err      # residual v3b offset = 1/z^2 return-strength weighting of the footprint
     p = LidarV3Params()
     assert p.densify_inverse is False and p.data_bilinear is False        # defaults unchanged
+
+
+def test_v3b_presets_frozen_levels():
+    from synth.lidar_v3 import LidarV3Params
+    lv = {n: LidarV3Params.preset(n) for n in ("v3b_low", "v3b_nom", "v3b_high")}
+    assert [lv[n].bias_amp_m for n in lv] == [0.0005, 0.0015, 0.0048]
+    for n, p in lv.items():
+        assert p.profile == "lidar_v3b" and p.densify_inverse and p.data_bilinear and p.bias_mix == (0.0, 1.0)
+    a = lv["v3b_low"].record()
+    b = lv["v3b_high"].record()
+    assert {k for k in a if a[k] != b[k]} == {"bias_amp_m"}

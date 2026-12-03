@@ -26,6 +26,11 @@ VARIANTS: dict[str, tuple[str | None, list[str]]] = {
     "v3p_g36": ("plate", ["grid_nx=36", "grid_ny=36"]),      # 1296 dots
     "v3p_noleak": ("plate", ["leak_strength_m=0.0"]),
     "v3p_noanchornoise": ("plate", ["anchor_sigma_a_m=0.0", "anchor_sigma_b=0.0", "bias_amp_m=0.0"]),   # structure only (blur, edges, dropout), no random error
+    # lidar_v3b: plate-range calibration (docs/LIDAR_SIM_V3.md sections 8-9); three persistent-bias levels 0.5 / 1.5 / 4.8 mm
+    "v3b_low": ("v3b_low", []),
+    "v3b_nom": ("v3b_nom", []),
+    "v3b_high": ("v3b_high", []),
+    "v3b_nom_g36": ("v3b_nom", ["grid_nx=36", "grid_ny=36"]),    # sensitivity: 1296 dots (v3b passes P8 temporal consistency only with this density)
 }
 
 
