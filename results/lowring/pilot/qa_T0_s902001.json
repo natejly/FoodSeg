@@ -1,0 +1,92 @@
+{
+ "scan": "s902001",
+ "kind": "bowl",
+ "n_frames": 24,
+ "n_low_frames": 0,
+ "lowring": {},
+ "elev_stock": {
+  "min": 55.66233556671365,
+  "p50": 61.64624533803264,
+  "max": 85.99085480228659
+ },
+ "elev_low": null,
+ "dist_stock": {
+  "min": 0.23531825286463817,
+  "p50": 0.24777831132863026,
+  "max": 0.27929749501104706
+ },
+ "dist_low": null,
+ "cam_z_min_m": 0.233285484726762,
+ "rim_clear_min_low_m": null,
+ "conf2_share_stock": {
+  "min": 0.96356201171875,
+  "p50": 0.9686991373697916,
+  "max": 0.9734700520833334
+ },
+ "conf2_share_low": null,
+ "depth_valid_share_low": null,
+ "items": [
+  {
+   "id": 1,
+   "name": "chicken nugget",
+   "frames_visible": 24,
+   "visible_surface_frac": 0.6138056312443233,
+   "contact_surface_frac": 0.25104450499545866,
+   "volume_ml": 23.630868680031863
+  },
+  {
+   "id": 2,
+   "name": "egg",
+   "frames_visible": 24,
+   "visible_surface_frac": 0.6958647666946074,
+   "contact_surface_frac": 0.12307907236658285,
+   "volume_ml": 55.131477486008954
+  },
+  {
+   "id": 3,
+   "name": "tomato slice",
+   "frames_visible": 24,
+   "visible_surface_frac": 0.7941784634961031,
+   "contact_surface_frac": 0.09543502465404803,
+   "volume_ml": 33.09327679954315
+  }
+ ],
+ "min_frames_visible": 24,
+ "mean_visible_surface_frac": 0.7012829538116779,
+ "mean_contact_surface_frac": 0.15651953400536317,
+ "noise_profile": "iphone_v2",
+ "frames_per_arm_provenance": {
+  "arm": "T0",
+  "from_settled": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/segbench",
+  "stock_attempt": 2,
+  "n_items": 3,
+  "checked": [
+   "container",
+   "distractors",
+   "table",
+   "mat",
+   "rig",
+   "lighting",
+   "look",
+   "style",
+   "world_to_arkit",
+   "K",
+   "dof",
+   "items",
+   "meshes"
+  ],
+  "camera_replay_equals_stock": true,
+  "n_frames": 24,
+  "spec": {}
+ },
+ "vs_stock": {
+  "frames_compared": 24,
+  "depth_clean_max_abs_diff_m": 9.953975677490234e-06,
+  "depth_clean_median_abs_diff_m": 0.0,
+  "frames_with_mask_diff": 0,
+  "mask_diff_pixels": 0,
+  "exported_pose_max_abs_diff": 0.0,
+  "item_volume_max_abs_diff_ml": 0.0,
+  "reproduces": true
+ }
+}

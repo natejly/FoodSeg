@@ -1,0 +1,132 @@
+{
+ "scan": "s902001",
+ "kind": "bowl",
+ "n_frames": 32,
+ "n_low_frames": 8,
+ "lowring": {
+  "arm": "T2",
+  "mode": "add",
+  "el_deg": 20.0,
+  "n_low": 8,
+  "n_stock": 24,
+  "n_frames": 32,
+  "replaced_slots": [],
+  "n_dropped": 0,
+  "n_blocked_first_choice": 0,
+  "n_raised_for_rim": 8,
+  "rim_clear_m": 0.2
+ },
+ "elev_stock": {
+  "min": 55.66233556671365,
+  "p50": 61.64624533803264,
+  "max": 85.99085480228659
+ },
+ "elev_low": {
+  "min": 18.7393997129336,
+  "p50": 21.071472781039915,
+  "max": 22.8230741432837
+ },
+ "dist_stock": {
+  "min": 0.23531825286463817,
+  "p50": 0.24777831132863026,
+  "max": 0.27929749501104706
+ },
+ "dist_low": {
+  "min": 0.31283467811544297,
+  "p50": 0.3146015620839011,
+  "max": 0.31640477443073844
+ },
+ "cam_z_min_m": 0.13863496086793908,
+ "rim_clear_min_low_m": 0.2010695775545366,
+ "conf2_share_stock": {
+  "min": 0.96356201171875,
+  "p50": 0.9686991373697916,
+  "max": 0.9734700520833334
+ },
+ "conf2_share_low": {
+  "min": 0.7186075846354166,
+  "p50": 0.7474466959635416,
+  "max": 0.83740234375
+ },
+ "depth_valid_share_low": {
+  "min": 0.7573445638020834,
+  "p50": 0.7882893880208334,
+  "max": 0.8805338541666666
+ },
+ "items": [
+  {
+   "id": 1,
+   "name": "chicken nugget",
+   "frames_visible": 29,
+   "visible_surface_frac": 0.6147138964577656,
+   "contact_surface_frac": 0.25104450499545866,
+   "volume_ml": 23.630868680031863
+  },
+  {
+   "id": 2,
+   "name": "egg",
+   "frames_visible": 32,
+   "visible_surface_frac": 0.6958647666946074,
+   "contact_surface_frac": 0.12307907236658285,
+   "volume_ml": 55.131477486008954
+  },
+  {
+   "id": 3,
+   "name": "tomato slice",
+   "frames_visible": 32,
+   "visible_surface_frac": 0.8003817400986162,
+   "contact_surface_frac": 0.09543502465404803,
+   "volume_ml": 33.09327679954315
+  }
+ ],
+ "min_frames_visible": 29,
+ "mean_visible_surface_frac": 0.7036534677503298,
+ "mean_contact_surface_frac": 0.15651953400536317,
+ "noise_profile": "iphone_v2",
+ "frames_per_arm_provenance": {
+  "arm": "T2",
+  "from_settled": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/segbench",
+  "stock_attempt": 2,
+  "n_items": 3,
+  "checked": [
+   "container",
+   "distractors",
+   "table",
+   "mat",
+   "rig",
+   "lighting",
+   "look",
+   "style",
+   "world_to_arkit",
+   "K",
+   "dof",
+   "items",
+   "meshes"
+  ],
+  "stock_frames_equal": true,
+  "n_frames": 32,
+  "spec": {
+   "arm": "T2",
+   "mode": "add",
+   "el_deg": 20.0,
+   "n_low": 8,
+   "n_stock": 24,
+   "n_frames": 32,
+   "replaced_slots": [],
+   "n_dropped": 0,
+   "n_blocked_first_choice": 0,
+   "n_raised_for_rim": 8,
+   "rim_clear_m": 0.2
+  }
+ },
+ "vs_stock": {
+  "frames_compared": 24,
+  "depth_clean_max_abs_diff_m": 0.0018223226070404053,
+  "depth_clean_median_abs_diff_m": 0.0,
+  "frames_with_mask_diff": 1,
+  "mask_diff_pixels": 1,
+  "exported_pose_max_abs_diff": 0.0,
+  "item_volume_max_abs_diff_ml": 0.0,
+  "reproduces": false
+ }
+}

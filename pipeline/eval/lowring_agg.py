@@ -25,7 +25,8 @@ from eval.surfbias_agg import load_rows
 ARMS = ("T0", "T1", "T2", "T3", "T4", "T5")
 RUNGS = ("B", "P", "NP")
 COMPS = ("support", "top", "side", "bottom_vis", "hidden", "neighbour", "far", "deep", "shell", "mesh_closing", "hidden_model", "residual")
-K_GRID = np.round(np.arange(0.0, 2.0001, 0.05), 2)
+K_GRID = np.round(np.arange(0.0, 2.0001, 0.05), 2)           # pre-declared (docs/LOW_RING.md 0.7)
+K_GRID_EXT = np.round(np.arange(0.0, 4.0001, 0.05), 2)       # labelled extension: the pre-declared grid is truncated at k = 2 and T0's optimum at rung B sits on that bound
 ADOPT_DELTA_PTS, ADOPT_BIAS_PTS, NULL_DELTA_PTS = 2.0, 3.0, 1.0
 
 
@@ -166,16 +167,17 @@ def v_prime_err(r: dict, k: float) -> float:
     return r["total_ml"] + (1.0 - k) * frac_ml(r)
 
 
-def fit_k(rows: list[dict]) -> float:
-    """k in K_GRID minimising the median strict APE of `rows`; ties -> the k closest to 1."""
+def fit_k(rows: list[dict], grid=None) -> float:
+    """k in the grid (default K_GRID) minimising the median strict APE of `rows`; ties -> the k closest to 1."""
+    grid = K_GRID if grid is None else grid
     if not rows:
         return 1.0
-    sc = np.array([np.median([100 * abs(v_prime_err(r, k)) / r["gt_ml"] for r in rows]) for k in K_GRID])
+    sc = np.array([np.median([100 * abs(v_prime_err(r, k)) / r["gt_ml"] for r in rows]) for k in grid])
     best = np.flatnonzero(sc <= sc.min() + 1e-12)
-    return float(K_GRID[best[np.argmin(np.abs(K_GRID[best] - 1.0))]])
+    return float(grid[best[np.argmin(np.abs(grid[best] - 1.0))]])
 
 
-def frac_study(R: dict, arms, rung: str, scenes: set, base: str = "T0", n: int = 2000) -> dict:
+def frac_study(R: dict, arms, rung: str, scenes: set, base: str = "T0", n: int = 2000, grid=None) -> dict:
     """Per arm: fit k on half A -> check on half B and on B -> A; pooled out-of-fold variant (c) vs stock (a) and off (b).  Also the T0-fitted k applied to the arm."""
     out = {}
     halves = {s: half_of(s) for s in scenes}
@@ -185,9 +187,9 @@ def frac_study(R: dict, arms, rung: str, scenes: set, base: str = "T0", n: int =
         if not ks:
             continue
         rows = {k: R[a][rung][k] for k in ks}
-        kfit = {h: fit_k([rows[k] for k in ks if halves[k[0]] == h]) for h in ("A", "B")}      # k fitted on half h
+        kfit = {h: fit_k([rows[k] for k in ks if halves[k[0]] == h], grid) for h in ("A", "B")}      # k fitted on half h
         k_oof = {k: kfit["B" if halves[k[0]] == "A" else "A"] for k in ks}                          # item checked in half X uses k fitted on the other half
-        k0 = {h: fit_k([R[base][rung][k] for k in keys_all[base] if halves[k[0]] == h]) for h in ("A", "B")} if keys_all.get(base) else {}
+        k0 = {h: fit_k([R[base][rung][k] for k in keys_all[base] if halves[k[0]] == h], grid) for h in ("A", "B")} if keys_all.get(base) else {}
         res = {"k_fit_on_A": kfit["A"], "k_fit_on_B": kfit["B"], "k_T0_fit_on_A": k0.get("A"), "k_T0_fit_on_B": k0.get("B")}
 
         def stats(sel: list, kfun):
@@ -253,6 +255,7 @@ def study(root: Path, arms, rungs, out: Path, boot: int = 2000, base: str = "T0"
             ch = sum(R[a]["B"][k].get("path", "carve") != R[base]["B"][k].get("path", "carve") for k in kk)
             res["paired"][a]["path_changes_B"] = {"n_items": len(kk), "n_changed": int(ch)}
     res["frac"] = {g: frac_study(R, arms, g, scenes, base, boot) for g in rungs}
+    res["frac_ext"] = {g: frac_study(R, arms, g, scenes, base, boot, K_GRID_EXT) for g in rungs}
     res["decision"] = {a: decide(res, a) for a in arms if a != base}
     out.mkdir(parents=True, exist_ok=True)
     (out / "summary.json").write_text(json.dumps(res, default=float, indent=1))
@@ -337,8 +340,21 @@ def render_md(res: dict) -> str:
             L.append(f"| {s} | {n} | " + " | ".join(fmt((d.get(c) or {}).get("delta")) for c in ("ape@B", "ape@NP", "mech@NP")) + " |")
         if P.get("path_changes_B"):
             L.append(f"\nB path changes vs T0: {P['path_changes_B']['n_changed']} of {P['path_changes_B']['n_items']} items.\n")
-    L += ["", "## frac interaction (post-hoc k on carve-path items; grid 0..2 step 0.05; split A = (N // 4) even, B = odd)", ""]
-    for g, F in res["frac"].items():
+    for key_, title in (("frac", "## frac interaction (post-hoc k on carve-path items; PRE-DECLARED grid 0..2 step 0.05; split A = (N // 4) even, B = odd)"),
+                        ("frac_ext", "## frac interaction, extended grid 0..4 (labelled extension: T0's optimum at B sits on the k = 2 bound of the declared grid)")):
+        L += ["", title, ""]
+        L += _frac_md(res[key_])
+    L += ["## Decision rule (docs/LOW_RING.md section 0.9; uses the pre-declared grid)", "", "| arm | label | two-of-three rule | rung verdicts (B, P, NP; - better, + worse, 0 n.s.) | Delta B [CI] | mechanism CI < 0 | bias move (pts) |", "|---|---|---|---|---|---|---|"]
+    for a, d in res["decision"].items():
+        verd = ", ".join(k + ":" + v for k, v in d["rung_verdicts"].items())
+        L.append(f"| {a} | **{d['label']}** | {d['rule_two_of_three']} | {verd} | {fmt(d['delta_B'])} | {d['mech_ci_below_0']} | "
+                 + ("n/a" if d["bias_move_pts"] is None else "%.1f" % d["bias_move_pts"]) + " |")
+    return "\n".join(L) + "\n"
+
+
+def _frac_md(FR: dict) -> list[str]:
+    L: list[str] = []
+    for g, F in FR.items():
         L += [f"### rung {g}", "", "| arm | k fit A / B | check | n | (a) stock APE / signed | (b) off APE / signed | (c) fitted APE / signed | Delta (b-a) [CI] | Delta (c-a) [CI] | T0-k transfer APE |", "|---|---|---|---|---|---|---|---|---|---|"]
         for a, r in F.items():
             for tag in ("pooled out-of-fold", "fit A -> check B", "fit B -> check A"):
@@ -348,12 +364,7 @@ def render_md(res: dict) -> str:
                 L.append(f"| {a} | {r['k_fit_on_A']:.2f} / {r['k_fit_on_B']:.2f} | {tag} | {t['a_stock']['n']} | {fmt(t['a_stock']['ape'])} / {t['a_stock']['signed'][0]:.1f} | {fmt(t['b_off']['ape'])} / {t['b_off']['signed'][0]:.1f} | "
                          f"{fmt(t['c_fitted']['ape'])} / {t['c_fitted']['signed'][0]:.1f} | {fmt(t['delta_b_vs_a'])} | {fmt(t['delta_c_vs_a'])} | {fmt(t['c_T0_k_transfer']['ape']) if 'c_T0_k_transfer' in t else 'n/a'} |")
         L.append("")
-    L += ["## Decision rule (docs/LOW_RING.md section 0.9)", "", "| arm | label | two-of-three rule | rung verdicts (B, P, NP; - better, + worse, 0 n.s.) | Delta B [CI] | mechanism CI < 0 | bias move (pts) |", "|---|---|---|---|---|---|---|"]
-    for a, d in res["decision"].items():
-        verd = ", ".join(k + ":" + v for k, v in d["rung_verdicts"].items())
-        L.append(f"| {a} | **{d['label']}** | {d['rule_two_of_three']} | {verd} | {fmt(d['delta_B'])} | {d['mech_ci_below_0']} | "
-                 + ("n/a" if d["bias_move_pts"] is None else "%.1f" % d["bias_move_pts"]) + " |")
-    return "\n".join(L) + "\n"
+    return L
 
 
 def main(argv=None) -> None:
