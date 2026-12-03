@@ -11,9 +11,14 @@
 set -euo pipefail
 P=/nfs/roberts/project/cpsc4900/cpsc4900_njl36
 module load miniconda; source activate $P/envs/thesis
-CFG=(pointnet:residual pn2h:residual dgcnn:residual dgcnn:direct pn2h:direct)
-i=$SLURM_ARRAY_TASK_ID; c=${CFG[$((i / 5))]}; fold=$((i % 5)); arch=${c%%:*}; mode=${c##*:}
-KEY=${KEY:-group_asset}; SEED=${SEED:-0}; EPOCHS=${EPOCHS:-30}
+CFG=(${CFGS:-pointnet:residual pn2h:residual dgcnn:residual dgcnn:direct pn2h:direct})   # CFGS overrides, e.g. CFGS="pointnet:direct pn2h:direct dgcnn:direct" with --array=0-14
+i=$SLURM_ARRAY_TASK_ID; KEY=${KEY:-group_asset}; SEED=${SEED:-0}; EPOCHS=${EPOCHS:-30}
+if [ -n "${FINAL_SEEDS:-}" ]; then   # final fits on the whole pool (fold -1) for the frozen OOD scoring: task = (config, seed), FINAL_SEEDS seeds per config
+  c=${CFG[$((i / FINAL_SEEDS))]}; fold=-1; SEED=$((i % FINAL_SEEDS))
+else
+  c=${CFG[$((i / 5))]}; fold=$((i % 5))
+fi
+arch=${c%%:*}; mode=${c##*:}
 mkdir -p $OUT
 cd $CODE/pipeline
 PYTHONPATH=. python -m eval.volmodel_m4 run --data $DATA --arch $arch --mode $mode --fold $fold --seed $SEED --key $KEY --epochs $EPOCHS --threads 8 --out $OUT/${arch}_${mode}_${KEY}_s${SEED}_f${fold}.npz

@@ -180,7 +180,7 @@ def side_features(df, kinds, residual: bool = True):
     return np.concatenate([S, K], 1).astype(np.float32)
 
 
-def fit_predict(arch: str, Ptr, Str, ytr, Pte_list, Ste_list, seed=0, epochs=40, bs=32, lr=2e-3, wd=1e-4, threads=None, sub=(256, 128, 128), verbose=False):
+def fit_predict(arch: str, Ptr, Str, ytr, Pte_list, Ste_list, seed=0, epochs=40, bs=32, lr=2e-3, wd=1e-4, threads=None, sub=(256, 128, 128), verbose=False, center=False):
     """Train one network on (Ptr, Str, ytr), return the (q10, q50, q90) predictions for every (P, S) pair in the lists."""
     if threads:
         torch.set_num_threads(threads)
@@ -191,7 +191,8 @@ def fit_predict(arch: str, Ptr, Str, ytr, Pte_list, Ste_list, seed=0, epochs=40,
     n = len(Ptr)
     steps = epochs * int(np.ceil(n / bs))
     sch = torch.optim.lr_scheduler.OneCycleLR(opt, max_lr=lr, total_steps=steps)
-    yt = torch.tensor(ytr, dtype=torch.float32)
+    ymu = float(np.mean(ytr)) if center else 0.0       # centre the target: a direct log-volume head otherwise starts about 3.5 away from the data
+    yt = torch.tensor(ytr - ymu, dtype=torch.float32)
     St = torch.tensor(Str)
     for ep in range(epochs):
         m.train()
@@ -219,5 +220,5 @@ def fit_predict(arch: str, Ptr, Str, ytr, Pte_list, Ste_list, seed=0, epochs=40,
             for i in range(0, len(P), 64):
                 X = torch.tensor(subsample(P[i:i + 64].astype(np.float32), rng, *sub, train=False))
                 o.append(m(X, torch.tensor(S[i:i + 64])).numpy())
-            outs.append(np.concatenate(o) if o else np.zeros((0, 3)))
+            outs.append((np.concatenate(o) if o else np.zeros((0, 3))) + ymu)
     return outs, n_params(m)

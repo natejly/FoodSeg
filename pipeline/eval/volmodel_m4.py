@@ -82,8 +82,8 @@ def run(a):
         for nm in ("v7h", "pilot"):
             evals.append((z[f"{nm}_P"], _side(z[f"{nm}_v"], z[f"{nm}_nk"], z[f"{nm}_kind"], res)))
     t0 = time.time()
-    outs, npar = N.fit_predict(a.arch, P[fit_idx], S[fit_idx], y[fit_idx], [e[0] for e in evals], [e[1] for e in evals], seed=a.seed, epochs=a.epochs, threads=a.threads, verbose=True)
-    ycal = y[cal_idx]
+    outs, npar = N.fit_predict(a.arch, P[fit_idx], S[fit_idx], y[fit_idx], [e[0] for e in evals], [e[1] for e in evals], seed=a.seed, epochs=a.epochs, threads=a.threads, verbose=True, center=(a.mode == "direct"))
+    ycal = y[cal_idx]                                              # (predictions are already shifted back by the training mean)
     lo, hi = outs[1][:, 0], outs[1][:, 2]
     s = np.maximum(lo - ycal, ycal - hi)
     n = len(s)
