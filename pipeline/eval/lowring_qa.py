@@ -114,13 +114,46 @@ def contact_sheet(sd: Path, out: Path, cols: int = 8, thumb=(320, 240)) -> None:
     sheet.save(out, quality=88)
 
 
+def dry_summary(root: Path, arms=("T0", "T1", "T2", "T3", "T4", "T5")) -> dict:
+    """Camera-path summary of the composed specs of a dry run (ROOT/<arm>/specs/<sid>/spec.json): frames, low-ring elevations / distances, dropped / moved / raised counts, stock vs arm elevation."""
+    out = {}
+    for a in arms:
+        rows = []
+        for f in sorted((Path(root) / a / "specs").glob("*/spec.json")):
+            sp = json.loads(f.read_text())
+            g = frame_geometry(sp)
+            lr = sp.get("lowring") or {}
+            low = np.array(g["low"])
+            rows.append({"scene": sp["scene_id"], "kind": sp["container"]["kind"], "n_frames": len(g["el"]), "n_low": int(low.sum()), "dropped": lr.get("n_dropped", 0), "blocked_first": lr.get("n_blocked_first_choice", 0),
+                         "raised": lr.get("n_raised_for_rim", 0), "el_min": float(g["el"].min()), "el_med": float(np.median(g["el"])), "el_low_med": float(np.median(g["el"][low])) if low.any() else None,
+                         "dist_low_med": float(np.median(g["dist"][low])) if low.any() else None, "dist_med": float(np.median(g["dist"])), "dist_max": float(g["dist"].max()), "cam_z_min": float(g["cam_z"].min()),
+                         "rim_clear_min_low": float(g["rim_clear"][low].min()) if low.any() else None, "clutter": [c["name"] for c in lr.get("clutter", [])]})
+        out[a] = rows
+    return out
+
+
 def main(argv=None) -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--scan", type=Path, required=True)
+    ap.add_argument("--dry", type=Path, default=None, help="dry-run root: print the camera-path summary of every arm and exit")
+    ap.add_argument("--scan", type=Path, required=False)
     ap.add_argument("--stock", type=Path, default=None)
     ap.add_argument("--sheet", type=Path, default=None)
     ap.add_argument("--json", type=Path, default=None)
     a = ap.parse_args(argv)
+    if a.dry:
+        d = dry_summary(a.dry)
+        if a.json:
+            a.json.parent.mkdir(parents=True, exist_ok=True)
+            a.json.write_text(json.dumps(d, indent=1, default=float))
+        for arm, rows in d.items():
+            if not rows:
+                continue
+            n = len(rows)
+            low = [r for r in rows if r["n_low"]]
+            print(f"{arm}: {n} scenes, frames {sorted({r['n_frames'] for r in rows})}, dropped {sum(r['dropped'] for r in rows)}, blocked-first-choice {sum(r['blocked_first'] for r in rows)}, raised {sum(r['raised'] for r in rows)}, "
+                  f"scene el_min {min(r['el_min'] for r in rows):.1f} med {np.median([r['el_med'] for r in rows]):.1f}, cam_z_min {min(r['cam_z_min'] for r in rows):.3f}"
+                  + (f", low el med {np.median([r['el_low_med'] for r in low]):.1f}, low dist med {np.median([r['dist_low_med'] for r in low]):.2f}, rim clear min {min(r['rim_clear_min_low'] for r in low):.3f}" if low else ""))
+        return
     res = scan_qa(a.scan)
     if a.stock:
         res["vs_stock"] = compare_stock(a.scan, a.stock)

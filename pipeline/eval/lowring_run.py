@@ -34,7 +34,7 @@ def check_scan(sd: Path) -> dict:
     G = spec_gt_poses(sd)
     if G is None:
         raise FileNotFoundError(f"{sd}: generator spec not found (<root>/specs/<scene>/spec.json next to scans/)")
-    H = np.array(D.gt_poses(sd, rows), float)
+    H = np.array(getattr(D, "gt_poses_harness", D.gt_poses)(sd, rows), float)       # the harness reconstruction (the original, also after install_spec_gt)
     E = np.array([r["transform"] for r in rows], float)
     if len(G) != len(rows) or len(H) != len(rows):
         raise RuntimeError(f"{sd}: {len(rows)} frames but spec GT has {len(G)}")
