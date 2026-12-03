@@ -17,13 +17,13 @@ python -c "import pybullet" 2>/dev/null || PYTHONPATH=$S/plating/pylibs python -
   pip install --no-index --find-links $S/plating/wheels --target $S/plating/pylibs pybullet || pip install --target $S/plating/pylibs pybullet
 export PYTHONPATH=$S/plating/pylibs:$CODE:$CODE/pipeline:${PYTHONPATH:-}
 cd $CODE/pipeline
-python -c "
+python -u -c "
 import pybullet, trimesh, scipy
 print('pybullet', pybullet.getAPIVersion(), 'trimesh', trimesh.__version__, 'scipy', scipy.__version__)
 for m in ('rtree', 'fast_simplification', 'coacd'):
-    try: __import__(m); print(m, 'ok')
+    try: __import__(m); print(m, 'ok', flush=True)
     except Exception as e: print(m, 'MISSING', e)
 "
-[ -f $S/plating/plan/plan.json ] || python -m eval.plating_plan --plan $P/nightgen/plan.json --split-json $P/nightgen/SPLIT.json --assets-dir $P/nightgen --out-dir $S/plating/plan --n-val ${N_VAL:-28} --n-test ${N_TEST:-28}
-python -m eval.plating_prep --assets $S/plating/plan/assets_all.jsonl --collision-cache $S/nightgen/collision --pose-cache $S/plating/cache/poses --mesh-cache $S/plating/cache/meshes
+[ -f $S/plating/plan/plan.json ] || python -u -m eval.plating_plan --plan $P/nightgen/plan.json --split-json $P/nightgen/SPLIT.json --assets-dir $P/nightgen --out-dir $S/plating/plan --n-val ${N_VAL:-28} --n-test ${N_TEST:-28}
+python -u -m eval.plating_prep --assets $S/plating/plan/assets_all.jsonl --collision-cache $S/nightgen/collision --pose-cache $S/plating/cache/poses --mesh-cache $S/plating/cache/meshes
 echo "$(date -Is) plating_prep done code=$(cat $CODE/COMMIT 2>/dev/null | cut -c1-8)" >> $P/plating/STATUS.md

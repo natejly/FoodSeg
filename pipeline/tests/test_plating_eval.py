@@ -113,7 +113,7 @@ def test_factor_model_ranks_touching_first():
 def test_report_runs_and_has_the_sections():
     rows = _synthetic()
     txt, res = PA.report(rows, B=100)
-    for h in ("Headline", "Touching penalty", "Natural arm by factor", "Which factor matters most"):
+    for h in ("Headline", "Touching penalty", "arm by factor", "Which factor matters most"):
         assert h in txt
     assert res["touch"]["natural"]["diff"][0] > 15 and abs(res["touch"]["tidy"]["diff"][0]) < 10
     assert res["delta"]["item_paired"][0] >= 0

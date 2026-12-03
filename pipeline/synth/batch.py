@@ -104,6 +104,8 @@ def main() -> None:
                     help="--mesh-only: untidy plating (synth.plating, docs/PLATING.md): none (default), natural (all modes), or a subset such as "
                          "orient,contact,lean,stack,pile,rim / natural:-rim; a suffix @0.5 plates that share of the scenes. The tidy layout is sampled as usual (same random draws), then the items are "
                          "re-plated with rigid-body contact by pybullet and synth.mpm is skipped for the scene")
+    ap.add_argument("--attempt0", type=int, default=0, metavar="K",
+                    help="first placement attempt (default 0): a plated arm of a matched pair starts at the attempt its tidy twin ended on, so both share dish, cameras and sensor draws (docs/PLATING.md)")
     ap.add_argument("--mesh-real-dish-p", type=float, default=0.0, metavar="P",
                     help="--mesh-only: share of scenes served on a scanned dish from --dish-pool (default 0 = procedural dishes only)")
     ap.add_argument("--lowring", default=None, metavar="ARM",
@@ -177,7 +179,7 @@ def main() -> None:
             continue
         out_log: list[str] = []         # subprocess stdout/stderr for the failure log
         try:
-            for attempt in range(max(1, args.max_attempts)):
+            for attempt in range(getattr(args, "attempt0", 0), max(1, args.max_attempts)):
                 try:
                     gt = run_scene(i, sid, args, assets, cache, hdris, surfaces, n5k, bproc, sdir, rdir, odir,
                                    out_log, attempt=attempt)

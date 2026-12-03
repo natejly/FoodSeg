@@ -217,7 +217,7 @@ def report(rows_by_arm: dict[str, list[dict]], B: int = 2000, plated: str = "nat
     d_pair = paired_item_delta(r_n, r_t, "ape", B)
     d_name = cluster_boot_diff(name_rows(r_n), name_rows(r_t), "ape", B)
     d_scan = cluster_boot_diff(scan_rows(r_n), scan_rows(r_t), "ape", B)
-    L.append(f"\nNatural - tidy (points): per-item {fmt(d_item[:3] + (1,))}; per-item paired on the same item {fmt(d_pair)} (n={d_pair[3]}); per-name {fmt(d_name[:3] + (1,))}; per-scan {fmt(d_scan[:3] + (1,))}.\n")
+    L.append(f"\n{plated} - tidy (points): per-item {fmt(d_item[:3] + (1,))}; per-item paired on the same item {fmt(d_pair)} (n={d_pair[3]}); per-name {fmt(d_name[:3] + (1,))}; per-scan {fmt(d_scan[:3] + (1,))}.\n")
     res["delta"] = {"item": d_item, "item_paired": d_pair, "name": d_name, "scan": d_scan}
     L.append("## Touching penalty inside each arm (exact-mesh contact: any other item within 1.5 mm)\n")
     L.append("| arm | touching | isolated | touching - isolated | share of items touching |")
@@ -230,7 +230,7 @@ def report(rows_by_arm: dict[str, list[dict]], B: int = 2000, plated: str = "nat
         share = float(np.mean([r["touching"] for r in rr])) if rr else float("nan")
         L.append(f"| {k} | {fmt(a)} (n={a[3]}) | {fmt(b)} (n={b[3]}) | {fmt(dd[:3] + (1,))} | {100 * share:.0f} % |")
         res["touch"][k] = {"touching": a, "isolated": b, "diff": dd[:3], "share": share}
-    L.append("\n## Natural arm by factor (median APE %, paired delta vs the same item in the tidy arm)\n")
+    L.append(f"\n## {plated} arm by factor (median APE %, paired delta vs the same item in the tidy arm)\n")
     L.append("| stratum | n | natural APE | paired natural - tidy |")
     L.append("|---|---|---|---|")
     nm = [r for r in r_n if r["mesh_metrics"]]
@@ -241,6 +241,8 @@ def report(rows_by_arm: dict[str, list[dict]], B: int = 2000, plated: str = "nat
               ("leaning", lambda r: r["leaning"]), ("scan axis vertical (tilt < 10 deg, flips folded)", lambda r: r["tilt_axis"] < 10),
               ("tilted 10-30 deg", lambda r: 10 <= r["tilt_axis"] < 30), ("tilted >= 30 deg", lambda r: r["tilt_axis"] >= 30),
               ("flipped (scan up axis > 120 deg off)", lambda r: r["flipped"]),
+              ("underside not turned up (scan up axis <= 105 deg off)", lambda r: r["tilt_scan"] <= 105),
+              ("underside partly up (> 105 deg off)", lambda r: r["tilt_scan"] > 105),
               (f"hidden share <= {cuts[0]:.2f}", lambda r: r["hidden"] <= cuts[0]), (f"hidden share {cuts[0]:.2f}-{cuts[1]:.2f}", lambda r: cuts[0] < r["hidden"] <= cuts[1]),
               (f"hidden share > {cuts[1]:.2f}", lambda r: r["hidden"] > cuts[1]),
               ("occluded by neighbours > 10 %", lambda r: r["occluded"] > 0.10)]
@@ -250,8 +252,8 @@ def report(rows_by_arm: dict[str, list[dict]], B: int = 2000, plated: str = "nat
         d = paired_item_delta(nm, r_t, "ape", B, filt=f)
         L.append(f"| {name} | {a[3]} | {fmt(a)} | {fmt(d)} |")
         res["strata"][name] = {"n": a[3], "ape": a, "delta": d}
-    L.append("\n## Which factor matters most (|ln est/gt| on standardised factors; scene-clustered bootstrap; both arms pooled and natural alone)\n")
-    L.append("| factor | pooled coef per SD [95 % CI] | R^2 lost if dropped | natural-only coef [CI] |")
+    L.append("\n## Which factor matters most (|ln est/gt| on standardised factors; scene-clustered bootstrap; both arms pooled and the plated arm alone)\n")
+    L.append("| factor | pooled coef per SD [95 % CI] | R^2 lost if dropped | plated-arm-only coef [CI] |")
     L.append("|---|---|---|---|")
     fm_all = factor_model([r for r in rows_by_arm["tidy"] + rows_by_arm[plated] if r["scene"] in scenes])
     fm_nat = factor_model(r_n)

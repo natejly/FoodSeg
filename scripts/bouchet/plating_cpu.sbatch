@@ -63,7 +63,7 @@ PY
   analyze)
     source activate $P/envs/thesis; export PYTHONPATH=$CODE:$CODE/pipeline
     python -u -m eval.plating_analyze --runs $W/vol --gtinfo $W/gtinfo_${SET:-all}.json --metrics $W/metrics --pairs $W/lists/pairs_${SET:-all}.tsv \
-      --tidy-root $W/gen_tidy --natural-root $W/gen_${PLATED:-natural} --plated ${PLATED:-natural} --tag-prefix ${TAG:-} --out $W/report_${TAG:-}${SET:-all} ;;
+      --tidy-root $W/gen_tidy --natural-root $W/gen_${PLATED:-natural} --plated ${PLATED:-natural} ${TAG:+--tag-prefix $TAG} --out $W/report_${TAG:-}${SET:-all}_${PLATED:-natural} ;;
   *) echo "unknown STAGE $STAGE"; exit 2 ;;
 esac
 RC=$?

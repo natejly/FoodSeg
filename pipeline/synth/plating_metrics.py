@@ -335,8 +335,15 @@ def main(argv=None) -> int:
     with open(a.out, "a") as f:
         for d in a.scenes:
             d = Path(d)
+            if not (d / "spec.json").exists():
+                print(d.name, "no spec.json, skipped", flush=True)
+                continue
             spec = json.loads((d / "spec.json").read_text())
-            r = scene_metrics(spec, d, Path(a.mesh_cache) if a.mesh_cache else None, visible=not a.no_visible)
+            try:
+                r = scene_metrics(spec, d, Path(a.mesh_cache) if a.mesh_cache else None, visible=not a.no_visible)
+            except Exception as e:  # noqa: BLE001  one broken scene must not stop the set
+                print(d.name, "FAILED", repr(e), flush=True)
+                continue
             f.write(json.dumps(r) + "\n")
             f.flush()
             print(d.name, "pen", round(r["max_penetration_mm"], 2), "touch", r["n_touching_pairs"], "stack", r["n_stacked"], flush=True)
