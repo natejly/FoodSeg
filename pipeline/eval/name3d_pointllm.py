@@ -252,10 +252,12 @@ def main(argv=None) -> None:
     ap.add_argument("--prompts", default="P1,P2")
     ap.add_argument("--limit", type=int, default=None)
     ap.add_argument("--device", default="cuda")
+    ap.add_argument("--dtype", default="fp16", choices=["fp16", "bf16", "fp32"])
+    ap.add_argument("--max-new", type=int, default=40)
     a = ap.parse_args(argv)
     scenes = (a.b0 / f"scenes_{a.split}.txt").read_text().split()[: a.limit]
     t0 = time.time()
-    llm, parts, tok, ids, npar = load_model(a.model, a.device)
+    llm, parts, tok, ids, npar = load_model(a.model, a.device, {"fp16": torch.float16, "bf16": torch.bfloat16, "fp32": torch.float32}[a.dtype])
     print("loaded", npar, "params", round(time.time() - t0, 1), "s", flush=True)
     od = a.out / a.split
     od.mkdir(parents=True, exist_ok=True)
@@ -275,7 +277,7 @@ def main(argv=None) -> None:
                     seed = zlib.crc32(f"{s}|{key}".encode())
                     pc = load_point_cloud(p, orient, seed)
                     for pr in a.prompts.split(","):
-                        txt = answer(llm, parts, tok, ids, pc, PROMPTS[pr], a.device, seed)
+                        txt = answer(llm, parts, tok, ids, pc, PROMPTS[pr], a.device, seed, a.max_new)
                         arm = f"D.pointllm.{pr}.{orient}"
                         names.setdefault(src, {}).setdefault(arm, {}).setdefault(s, {})[key] = clean_answer(txt)
                         raw.setdefault(src, {}).setdefault(arm, {}).setdefault(s, {})[key] = txt
