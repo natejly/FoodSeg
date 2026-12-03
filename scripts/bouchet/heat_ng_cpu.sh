@@ -11,7 +11,7 @@ mkdir -p $N $L
 export CODE
 sub() { sbatch --parsable --export=ALL "$@" $CODE/scripts/bouchet/heat_run.sbatch; }
 export SHARDED=0 MOD=eval.heat_ng ARGS="lists --manifest $P/nightgen/manifest.jsonl --scans $S/nightgen/gen/scans --out $L --dump-root $N/dump --field-root $N/field"
-J0=$(sub --job-name=heat_ng_lists --cpus-per-task=1 --mem=4G --time=00:10:00)
+J0=$(sub ${DEP:+--dependency=afterany:$DEP} --job-name=heat_ng_lists --cpus-per-task=1 --mem=4G --time=00:10:00)
 export SHARDED=1 MOD=eval.volseg_run ARGS="--list $L/todo_field.txt --out $N/out --rungs B --masks sam --dump $N/dump --tag sam"
 J1=$(sub --array=0-7 --dependency=afterok:$J0 --job-name=heat_ng_lift)
 export MOD=eval.heat_field ARGS="--dump $N/dump --list $L/todo_field.txt --manifest $L/manifest.json --lift-root $N/out/sam/B/ngen --out $N/field --cache $N/cloud --validate --gtlab"
