@@ -9,7 +9,8 @@ Status: track closed 2026-12-03 (MAIN/gsrecon). Every number comes from a file u
 3. **The lever is the depth noise structure, not the pose.** Our poses with the noise-free depth give 9.9 [6.4, 20.7] (GT poses + clean depth: 7.4). Multi-view fusion can denoise per-pixel noise but not the sensor's structured error, and the volume stage's support-plane / dish-surface fits are calibrated on raw LiDAR statistics (the dish-surface fit moved by 0.8 mm and the carve noise estimate by 0.5 mm when the depth was swapped, one scene inspected: `$S/gsr/runs/S1_gsrc_p|pd/B/segbench/s902004.json`).
 4. **Not safe on real scans as configured.** On the two real scans the unconstrained fit moved the poses by 4-5 mm / 0.75-3.9 deg, changed the camera-centre scale by -0.5 % and -3.3 %, and rotated the frame (up direction) by 3.5 and 0.9 deg (section 6). Metric scale and gravity are not preserved without extra constraints. MAIN/splatfuse therefore keeps poses fixed.
 5. **2D Gaussian surfels (gsplat) were no better than the voxel method** on a 6-scene pilot and 14x slower (section 7).
-6. **Recommendation: do not adopt a reconstruction-based geometry source.** The pose refinement is real but volume-neutral and unsafe on real scans; the rendered depth hurts. Nothing to freeze, TEST not run (section 8).
+6. **Sensor shift (lidar_v3b, pre-declared, section 10): the null holds.** Under the plate-calibrated sensor the same fit still improves the rigid pose residual (1.9 -> 1.1 mm, 0.64 -> 0.35 deg) but leaves the signed over-estimate at +13.4 % (B +13.5 %, GT poses +2.8 %); paired APE vs B +1.1 [-2.2, +9.6], gap closed -0.46 [-12.8, +15.5]. What GT poses fix is the global frame error (13.6 mm / 2.3 deg unaligned), not the per-frame residual.
+7. **Recommendation: do not adopt a reconstruction-based geometry source.** The pose refinement is real but volume-neutral and unsafe on real scans; the rendered depth hurts. Nothing to freeze, TEST not run (section 8).
 
 ## 1. Methods
 
@@ -124,6 +125,68 @@ Design (nothing re-tuned):
 * Sensors in priority order, one GPU job capped at 20 GPU-minutes (results are written scene by scene; whatever does not finish is reported as not run): iphone_v2, v3b_nom, then v3b_low / v3b_high (G_phot only) if time remains.
 * Reported per sensor: pose error vs GT (rigid mm / deg), median per-item strict APE and SIGNED bias (median of est/gt - 1), paired differences vs B (difference of medians, same items, scene-clustered 95 % bootstrap, 4000 draws), and the fraction of the B -> P volume gap that the arm closes ((B - arm) / (B - P) on the per-item median APE, same bootstrap). Posefix's re-scoring of the shipped-refinement variants is not duplicated beyond B and P.
 * Decision rule, fixed now: the iphone_v2 null "holds under v3b" if, on v3b_nom, the paired difference of G_phot vs B has a CI that includes 0 AND the gap-closed CI includes 0; "the pose gain moves volume under v3b" only if the paired CI lies entirely below 0 (volume error down); a point estimate of gap closed >= 0.25 with a CI including 0 is reported as suggestive, nothing more. If G_phot closes part of the gap, no scale- and gravity-constrained variant is built here: only the requirements are written down (section 10 results below).
+
+### 10.1 Results (scored after the declaration; `results/gsr/shift/shift.md|json`, per-scene geometry in `results/gsr/shift/geom/`, volume runs `$S/gsr/runs/shift_*`)
+
+GT-pose check on the four lists (29 scenes each): spec truth equals the harness G to 0.000 mm / 0.0000 deg (`results/gsr/shift_gtcheck/gtcheck.json`). The GPU job (`gsr_shift_geom`, 35608362) took 17.5 min of its 20-minute cap and finished all 6 geometry sets (iphone_v2 and v3b_nom with both fits, v3b_low and v3b_high with the photometric fit); `G_depth` was not run for low / high. 93 items in 29 scenes for every arm. GT masks, correction off, raw pipeline volume. The B and P numbers reproduce lidarsim's (B +17.6 / +13.5, P +13.0 / +2.8 signed under iphone_v2 / v3b nominal).
+
+### iphone_v2
+93 items in 29 scenes (common to all arms).
+
+| arm | per-item APE | signed bias | paired vs B (APE) | paired vs B (signed) | share of B -> P gap closed |
+|---|---|---|---|---|---|
+| B | 20.2 [13.0, 30.1] | 17.6 [6.7, 30.1] |  |  |  |
+| G_phot | 18.5 [13.6, 31.0] | 17.8 [7.6, 31.0] | -1.7 [-4.3, 2.6] | 0.2 [-4.5, 3.7] | 0.30 [-2.07, 1.20] |
+| G_depth | 19.6 [14.4, 28.8] | 19.0 [7.5, 28.8] | -0.6 [-3.1, 2.1] | 1.5 [-3.2, 2.9] | 0.11 [-2.19, 1.08] |
+| P | 14.6 [10.6, 20.9] | 13.0 [8.2, 20.3] | -5.5 [-12.2, 0.5] | -4.6 [-13.0, 2.9] |  |
+
+pose (photometric + depth fit, 29 scenes, rigid vs GT, median [CI]): shipped (B) 1.0 [0.8, 1.3] mm / 0.32 deg -> fit 0.8 [0.7, 0.9] mm / 0.20 deg; |scale error vs GT| 0.16 %; up error 1.83 -> 1.82 deg
+
+pose (depth-only fit, 29 scenes, rigid vs GT, median [CI]): shipped (B) 1.0 [0.8, 1.3] mm / 0.32 deg -> fit 1.0 [0.8, 1.3] mm / 0.29 deg; |scale error vs GT| 0.24 %; up error 1.83 -> 1.82 deg
+
+### v3b nominal
+93 items in 29 scenes (common to all arms).
+
+| arm | per-item APE | signed bias | paired vs B (APE) | paired vs B (signed) | share of B -> P gap closed |
+|---|---|---|---|---|---|
+| B | 17.1 [11.5, 26.5] | 13.5 [6.4, 19.8] |  |  |  |
+| G_phot | 18.1 [13.4, 27.8] | 13.4 [4.6, 23.2] | 1.1 [-2.2, 9.6] | -0.0 [-4.0, 5.7] | -0.46 [-12.84, 15.53] |
+| G_depth | 18.6 [13.8, 29.6] | 16.3 [7.9, 27.5] | 1.5 [-1.4, 9.7] | 2.8 [-2.4, 10.0] | -0.65 [-15.14, 19.68] |
+| P | 14.7 [10.6, 19.0] | 2.8 [-1.2, 9.4] | -2.3 [-9.2, 3.3] | -10.7 [-16.4, -3.0] |  |
+
+pose (photometric + depth fit, 29 scenes, rigid vs GT, median [CI]): shipped (B) 1.9 [1.7, 2.5] mm / 0.64 deg -> fit 1.1 [0.9, 1.3] mm / 0.35 deg; |scale error vs GT| 0.26 %; up error 1.83 -> 1.78 deg
+
+pose (depth-only fit, 29 scenes, rigid vs GT, median [CI]): shipped (B) 1.9 [1.7, 2.5] mm / 0.64 deg -> fit 2.1 [1.7, 2.3] mm / 0.59 deg; |scale error vs GT| 0.65 %; up error 1.83 -> 1.80 deg
+
+### v3b low
+93 items in 29 scenes (common to all arms).
+
+| arm | per-item APE | signed bias | paired vs B (APE) | paired vs B (signed) | share of B -> P gap closed |
+|---|---|---|---|---|---|
+| B | 18.3 [11.5, 23.3] | 11.3 [4.4, 20.1] |  |  |  |
+| G_phot | 17.0 [10.6, 27.4] | 9.7 [1.1, 22.5] | -1.3 [-4.7, 5.4] | -1.6 [-6.9, 3.2] | 0.24 [-4.49, 4.02] |
+| P | 12.7 [10.8, 19.5] | 0.9 [-5.1, 8.4] | -5.6 [-9.1, 2.5] | -10.4 [-20.0, -3.1] |  |
+
+pose (photometric + depth fit, 29 scenes, rigid vs GT, median [CI]): shipped (B) 1.8 [1.5, 2.6] mm / 0.58 deg -> fit 1.0 [0.8, 1.3] mm / 0.36 deg; |scale error vs GT| 0.29 %; up error 1.83 -> 1.77 deg
+
+### v3b high
+93 items in 29 scenes (common to all arms).
+
+| arm | per-item APE | signed bias | paired vs B (APE) | paired vs B (signed) | share of B -> P gap closed |
+|---|---|---|---|---|---|
+| B | 20.9 [15.1, 31.0] | 13.9 [7.9, 24.3] |  |  |  |
+| G_phot | 20.5 [14.3, 29.4] | 12.8 [4.1, 22.4] | -0.4 [-4.5, 3.8] | -1.1 [-7.3, 1.7] | 0.62 [-9.36, 7.08] |
+| P | 20.2 [14.6, 27.8] | 13.4 [2.8, 24.1] | -0.6 [-7.0, 7.2] | -0.5 [-11.4, 6.4] |  |
+
+pose (photometric + depth fit, 29 scenes, rigid vs GT, median [CI]): shipped (B) 1.8 [1.7, 2.5] mm / 0.74 deg -> fit 1.4 [1.2, 1.6] mm / 0.37 deg; |scale error vs GT| 0.42 %; up error 1.83 -> 1.80 deg
+
+
+Reading, against the rule fixed in 10:
+* **The iphone_v2 null holds under v3b.** On v3b nominal (the primary sensor) G_phot is at +1.1 [-2.2, +9.6] points of APE vs B, its signed bias is +13.4 % vs B +13.5 % (paired -0.0 [-4.0, +5.7]) while P is at +2.8 % (paired -10.7 [-16.4, -3.0]), and the gap-closed estimate is -0.46 [-12.8, +15.5]: both pre-declared conditions for "holds" are met (paired CI includes 0, gap CI includes 0). G_depth is no better (+1.5 [-1.4, +9.7]).
+* The pose fit itself works as before under v3b: rigid error 1.9 [1.7, 2.5] -> 1.1 [0.9, 1.3] mm and 0.64 -> 0.35 deg (translation improved in 27 / 29 scenes, rotation in 28 / 29; iphone_v2: 1.0 -> 0.8 mm, 0.32 -> 0.20 deg, 24 / 29 and 28 / 29). The photometric term is again what does it: the depth-only fit leaves 2.1 mm / 0.59 deg under v3b (translation improved in only 17 / 29).
+* Suggestive points by the rule (gap closed >= 0.25 with a CI that includes 0): iphone_v2 0.30 [-2.1, +1.2] and v3b_high 0.62 [-9.4, +7.1]; v3b_low is 0.24 [-4.5, +4.0] (below the 0.25 line). They rest on small denominators (B - P is 5.6 points on iphone_v2, 0.6 on v3b_high), their APE differences vs B are -1.7 [-4.3, +2.6] and -0.4 [-4.5, +3.8], i.e. nothing beyond noise; the primary sensor (v3b nominal) is negative.
+* **Why the pose-driven over-estimate is untouched** (mechanism, consistent with the numbers but NOT tested separately here, no support-plane metrics were computed in these runs): the part of the pose error the fit removes is the rigid-aligned residual (about 1-2 mm / 0.3-0.6 deg). The error of the shipped frame itself, the frame-0-anchored error that a rigid alignment hides, is 13.6 mm / 2.30 deg under v3b nominal and the fit leaves it at 13.5 mm / 2.16 deg (iphone_v2: 13.1 -> 13.4 mm, 2.13 -> 2.09 deg); the up error stays 1.83 -> 1.78 deg. GT poses (P) have none of it, and section 2 showed the support-plane height offset at the dish centre (4.1 mm) does not move either. So the B -> P difference lidarsim sees under v3b is carried by the global frame of the poses, which a relative-pose refinement with a rigid re-anchor cannot change, not by the per-frame residual.
+* What a scale- and gravity-constrained variant would need (not built; the real-scan failure of section 6 is the blocker): the fit must keep the camera-centre scale and the gravity direction of the recorded poses (a hard gauge: remove the Sim(3) scale and the rotation of the map frame about the horizontal axes after every update, with the up direction taken from the recorded ARKit orientations), and, because the loss of volume sits in the absolute frame, it would additionally need an absolute reference for the support plane (table height and tilt from a flat-table prior on the fused cloud) that the data terms of this fit do not provide; whether that closes the +10.7-point bias gap is untested.
 
 ## BUG found on the way: GT poses of frame-subset scans (2026-12-03)
 
