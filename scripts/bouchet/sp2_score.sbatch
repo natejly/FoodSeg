@@ -12,7 +12,7 @@ P=/nfs/roberts/project/cpsc4900/cpsc4900_njl36; S=/nfs/roberts/scratch/cpsc4900/
 CODE=${CODE:?}; TAG=${TAG:?}; DUMP=${DUMP:?}; LIST=${LIST:?}; SET=${SET:-A}; REF=${REF:-P0}
 module load miniconda >/dev/null 2>&1; source activate $P/envs/thesis
 export OMP_NUM_THREADS=2 PYTHONPATH=$CODE:$CODE/pipeline; cd $CODE/pipeline
-if [ "$SET" = A ]; then GT=$P/volseg/gtinfo.json; MAN=$P/heat/manifest.json; TRUTH="--truth $P/kcalgoal/truth.json"; else GT=$S/heat/ng/gtinfo.json; MAN=$P/heat/ng/lists/manifest.json; TRUTH=""; fi
+if [ "$SET" = A ]; then GT=$P/volseg/gtinfo.json; MAN=$P/heat/manifest.json; TRUTH="--truth $P/kcalgoal/truth.json"; elif [ "$SET" = T ]; then GT=$P/heat/test_gtinfo.json; MAN=$P/heat/manifest.json; TRUTH="--truth $P/kcalgoal/truth.json"; else GT=$S/heat/ng/gtinfo.json; MAN=$P/heat/ng/lists/manifest.json; TRUTH=""; fi
 R=$S/sp2/res; mkdir -p $R
 python -u -m eval.sp2_metrics2d score --dump $DUMP --list $LIST --out $R/$TAG.m2d.json > $R/$TAG.m2d.txt 2>&1
 python -u -m eval.sp2_names eval --field $S/sp2/field/$TAG --runs $S/sp2/out/$TAG/B/segbench --list $LIST --gtinfo $GT --manifest $MAN --frozen $P/sp2/frozen.json $TRUTH --out $R/$TAG.names.json > $R/$TAG.names.txt 2>&1

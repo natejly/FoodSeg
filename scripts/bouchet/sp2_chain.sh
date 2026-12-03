@@ -4,7 +4,7 @@
 set -euo pipefail
 CODE=$1; TAG=$2; DUMP=$3; LIST=$4; SET=${5:-A}; REF=${6:-P0}
 P=/nfs/roberts/project/cpsc4900/cpsc4900_njl36; S=/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36
-if [ "$SET" = A ]; then MAN=$P/heat/manifest.json; CLOUD=$S/heat/cloud; else MAN=$P/heat/ng/lists/manifest.json; CLOUD=$S/heat/ng/cloud; fi
+if [ "$SET" = A ]; then MAN=$P/heat/manifest.json; CLOUD=$S/heat/cloud; elif [ "$SET" = T ]; then MAN=$P/heat/manifest.json; CLOUD=$S/heat/cloud_test; else MAN=$P/heat/ng/lists/manifest.json; CLOUD=$S/heat/ng/cloud; fi
 export CODE SHARDED=1
 export MOD=eval.volseg_run ARGS="--list $LIST --out $S/sp2/out --rungs B --masks sam --dump $DUMP --tag $TAG"
 J1=$(sbatch --parsable --job-name=sp2_vol_$TAG --array=0-7 --export=ALL $CODE/scripts/bouchet/sp2_cpu.sbatch)
