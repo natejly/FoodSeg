@@ -228,7 +228,27 @@ def fit_all(df, cols_all, cols_pipe, cols_free):
     return {"M1cv": M1cv(cols_pipe).fit(_usable(df)), "M2": QGB(cols_all).fit(_usable(df)), "M3_volume_free": QGB(cols_free, base_log=False).fit(_usable(df))}
 
 
-def run_ood(pool: pd.DataFrame, test: pd.DataFrame, out: Path, ckpt: str, tag: str) -> dict:
+def m4_final_pred(test: pd.DataFrame, m4dir, arch: str, tag: str, seeds=(0, 1, 2), mode: str = "residual"):
+    """Ensemble (mean over seeds) of the whole-pool point-network fits on a held-out set (`tag` = v7h | pilot), aligned with `test`; None if files are missing."""
+    u = _usable(test)
+    zs = []
+    for sd in seeds:
+        f = Path(m4dir) / f"{arch}_{mode}_group_asset_s{sd}_f-1.npz"
+        if not f.exists():
+            return None
+        zs.append(np.load(f))
+    q = np.mean([z[f"pred_{tag}"] for z in zs], 0)
+    Q = float(np.mean([z["Q"] for z in zs]))
+    if len(q) != len(u):
+        return None
+    b = np.log(np.maximum(u["v_pipe"].to_numpy(float), FLOOR))
+    out = {n: np.full(len(test), np.nan) for n in ("vol", "lo", "hi", "width")}
+    ix = u.index.to_numpy()
+    out["vol"][ix], out["lo"][ix], out["hi"][ix], out["width"][ix] = np.exp(b + q[:, 1]), np.exp(b + q[:, 0] - Q), np.exp(b + q[:, 2] + Q), q[:, 2] - q[:, 0] + 2 * Q
+    return out
+
+
+def run_ood(pool: pd.DataFrame, test: pd.DataFrame, out: Path, ckpt: str, tag: str, m4dir=None) -> dict:
     cols_all, cols_pipe, cols_free = build_models(pool, use_extra="p_n_pts" in pool.columns)
     models = fit_all(pool, cols_all, cols_pipe, cols_free)
     preds = {"M0": {"vol": test["v_pipe"].to_numpy(float)}, "M1_frozen": {"vol": m1_predict(test, ckpt)}}
@@ -236,13 +256,17 @@ def run_ood(pool: pd.DataFrame, test: pd.DataFrame, out: Path, ckpt: str, tag: s
         pr = m.predict(test)
         full = {k: np.where(((test["gate"]) & (test["scored"])).to_numpy(), v, np.nan) for k, v in pr.items()}
         preds[n] = full
-    # predictions for non-scored gated rows are not needed; scan totals use geometric there
+    if m4dir:
+        for arch in ("pointnet", "pn2h", "dgcnn"):
+            p4 = m4_final_pred(test, m4dir, arch, tag)
+            if p4 is not None:
+                preds[f"M4_{arch}_ens3"] = p4
     rows = {n: D.strict_rows(test, fill_geo(test, p["vol"]), n) for n, p in preds.items()}
     res = {"tag": tag, "n_items": int(len(rows["M0"])), "n_scenes": int(rows["M0"]["scene"].nunique())}
     res["table"] = [table_row(n, r, rows["M1_frozen"] if n != "M1_frozen" else None) for n, r in rows.items()]
     res["table_vs_M0"] = [table_row(n, r, rows["M0"]) for n, r in rows.items() if n != "M0"]
     res["breakdown"] = breakdowns(rows, test)
-    res["calibration"] = [calibration(test, preds[n], n) for n in ("M1cv", "M2", "M3_volume_free")]
+    res["calibration"] = [calibration(test, preds[n], n) for n in preds if "lo" in preds[n]]
     res["scan_total"] = {}
     for n, p in preds.items():
         s = D.scan_total_ape(test, fill_geo(test, p["vol"]))
@@ -277,6 +301,7 @@ def main(argv=None):
     ap.add_argument("--out", type=Path, default=Path("/tmp/volmodel/out"))
     ap.add_argument("--key", default="group_asset")
     ap.add_argument("--lc", action="store_true")
+    ap.add_argument("--m4dir", default=None)
     a = ap.parse_args(argv)
     a.out.mkdir(parents=True, exist_ok=True)
     if a.cmd == "cvgt":
@@ -300,7 +325,7 @@ def main(argv=None):
         print(json.dumps(r["table"], default=float)[:2000])
     else:
         for nm, t in ood.items():
-            r = run_ood(pool, t, a.out, a.ckpt, nm)
+            r = run_ood(pool, t, a.out, a.ckpt, nm, a.m4dir)
             print(nm, json.dumps(r["table"], default=float)[:1800])
 
 
