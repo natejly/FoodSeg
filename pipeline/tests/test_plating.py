@@ -71,6 +71,12 @@ def test_parse():
     assert plating.parse("natural").flags == plating.MODES
     assert plating.parse("orient,contact").flags == ("orient", "contact")
     assert "rim" not in plating.parse("natural:-rim,-pile").flags
+    assert plating.parse("natural@0.5").p_scene == 0.5 and plating.parse("natural").p_scene == 1.0
+    sel = [plating.selected(plating.parse("natural@0.3"), f"s98{i:04d}") for i in range(400)]
+    assert 0.2 < np.mean(sel) < 0.4 and sel == [plating.selected(plating.parse("natural@0.3"), f"s98{i:04d}") for i in range(400)]
+    assert all(plating.selected(plating.parse("natural"), f"s98{i:04d}") for i in range(20)) and not plating.selected(plating.parse("none"), "s980000")
+    with pytest.raises(ValueError):
+        plating.parse("natural@2")
     with pytest.raises(ValueError):
         plating.parse("sideways")
     with pytest.raises(ValueError):
@@ -87,6 +93,12 @@ def test_gap_draw_includes_true_contact():
 def test_defaults_off_in_batch_source():
     src = (Path(__file__).resolve().parents[1] / "synth" / "batch.py").read_text()
     assert '"--plating", default=None' in src          # opt-in: the default scene path never reaches synth.plating
+
+
+def test_batch_documents_the_flag():
+    import subprocess
+    out = subprocess.run([sys.executable, "-m", "synth.batch", "--help"], capture_output=True, text=True, cwd=str(Path(__file__).resolve().parents[1])).stdout
+    assert "--plating" in out and "natural" in out
 
 
 # ---- geometry helpers -------------------------------------------------------------------------------
@@ -300,3 +312,19 @@ def test_qa_gate_registers_checks_only_when_enabled(monkeypatch):
     base = len(qa_gate._all_checks())
     monkeypatch.setenv("QA_PLATING", "1")
     assert len(qa_gate._all_checks()) == base + len(qa_plating.CHECKS)
+
+
+def test_prep_builds_both_caches(tmp_path):
+    from eval import plating_prep
+    it = _box_item(tmp_path, "cube", (0.04, 0.04, 0.03), 1)
+    cache = tmp_path / "coll"
+    cache.mkdir()
+    (cache / "box_cube.v2.npz").write_bytes(Path(it["collision"]).read_bytes())
+    assets = tmp_path / "assets.jsonl"
+    assets.write_text(json.dumps({"id": "box_cube", "path": it["mesh"], "fmt": "npz", "up_axis": "Z", "to_m": 1.0, "volume_ml": it["volume_ml"], "mass_g": 40.0}) + "\n")
+    args = ["--assets", str(assets), "--collision-cache", str(cache), "--pose-cache", str(tmp_path / "pc"), "--mesh-cache", str(tmp_path / "mc")]
+    assert plating_prep.main(args) == 0
+    assert (tmp_path / "pc" / "box_cube.poses.npz").exists() and list((tmp_path / "mc").glob("box_cube.*.npz"))
+    z = np.load(tmp_path / "pc" / "box_cube.poses.npz")
+    assert abs(float(z["p"].sum()) - 1) < 1e-9
+    assert plating_prep.main(args) == 0                                   # second run: caches are read

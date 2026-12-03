@@ -102,7 +102,7 @@ def main() -> None:
                     help="synth.simv2 realism recipe: none (default; env SYNTH_RECIPE is the fallback), v2, or a flag subset such as v2:fx,traj,rot (docs/SIM_V2.md); recorded in spec['recipe'] and gt.provenance")
     ap.add_argument("--plating", default=None, metavar="SPEC",
                     help="--mesh-only: untidy plating (synth.plating, docs/PLATING.md): none (default), natural (all modes), or a subset such as "
-                         "orient,contact,lean,stack,pile,rim / natural:-rim. The tidy layout is sampled as usual (same random draws), then the items are "
+                         "orient,contact,lean,stack,pile,rim / natural:-rim; a suffix @0.5 plates that share of the scenes. The tidy layout is sampled as usual (same random draws), then the items are "
                          "re-plated with rigid-body contact by pybullet and synth.mpm is skipped for the scene")
     ap.add_argument("--mesh-real-dish-p", type=float, default=0.0, metavar="P",
                     help="--mesh-only: share of scenes served on a scanned dish from --dish-pool (default 0 = procedural dishes only)")
@@ -293,7 +293,7 @@ def run_scene(i, sid, args, assets, cache, hdris, surfaces, n5k, bproc, sdir, rd
         plat = plating_mod.parse(args.plating)
         if plat.on and not (args.mesh_only and args.preset == "hard"):
             raise SystemExit("--plating needs --mesh-only --preset hard")
-        plat = plat if plat.on else None
+        plat = plat if plat.on and plating_mod.selected(plat, sid) else None
     if plat is not None:
         physics = "bullet_plating"
         try:

@@ -66,6 +66,7 @@ PILE_MAX_SIZE_M = 0.075                 # a food is poured only when its longest
 @dataclass
 class PlatingConfig:
     flags: tuple = ()                   # subset of MODES
+    p_scene: float = 1.0                # share of scenes that are plated (the rest stay tidy / MPM): decided per scene id
     mixture: dict = field(default_factory=lambda: json.loads(json.dumps(NATURAL)))
 
     @property
@@ -73,14 +74,21 @@ class PlatingConfig:
         return bool(self.flags)
 
     def to_json(self) -> dict:
-        return {"flags": list(self.flags), "mixture": self.mixture}
+        return {"flags": list(self.flags), "p_scene": self.p_scene, "mixture": self.mixture}
 
 
 def parse(spec: str | None) -> PlatingConfig:
-    """'' / 'none' / None -> off; 'natural' -> all modes; 'orient,contact' or 'natural:-rim,-pile' -> a subset."""
+    """'' / 'none' / None -> off; 'natural' -> all modes; 'orient,contact' or 'natural:-rim,-pile' -> a subset; a trailing '@0.5' plates only that
+    share of the scenes (decided from the scene id: `selected`)."""
     if not spec or spec.lower() in ("none", "off", "0"):
         return PlatingConfig(())
     s = spec.lower().strip()
+    p = 1.0
+    if "@" in s:
+        s, _, ps = s.rpartition("@")
+        p = float(ps)
+        if not 0.0 < p <= 1.0:
+            raise ValueError(f"plating share must be in (0, 1], got {ps!r}")
     base, _, rest = s.partition(":")
     if base == "natural":
         flags = list(MODES)
@@ -89,12 +97,17 @@ def parse(spec: str | None) -> PlatingConfig:
                 if tok[1:] not in MODES:
                     raise ValueError(f"unknown plating mode {tok[1:]!r}; known: {', '.join(MODES)}")
                 flags = [f for f in flags if f != tok[1:]]
-        return PlatingConfig(tuple(flags))
+        return PlatingConfig(tuple(flags), p_scene=p)
     flags = [t.strip() for t in s.split(",") if t.strip()]
     bad = [f for f in flags if f not in MODES]
     if bad:
         raise ValueError(f"unknown plating mode {bad[0]!r}; known: {', '.join(MODES)} (or 'natural')")
-    return PlatingConfig(tuple(f for f in MODES if f in flags))
+    return PlatingConfig(tuple(f for f in MODES if f in flags), p_scene=p)
+
+
+def selected(cfg: PlatingConfig, scene_id: str) -> bool:
+    """Is this scene plated? Always when p_scene = 1; else a fixed coin per scene id (so a re-run or the second arm of a pair agrees)."""
+    return cfg.on and (cfg.p_scene >= 1.0 or float(np.random.default_rng([zlib.crc32(scene_id.encode()), 17]).random()) < cfg.p_scene)
 
 
 # ---- small geometry helpers ---------------------------------------------------------------------------
@@ -928,6 +941,7 @@ def _write(spec, items, geoms, world: World, cfg, rec, attempt, log) -> None:
         it.update(matrix_world=M.tolist(), dynamic=False, plating=True, init_location=[float(v) for v in c],
                   init_euler=[0.0, 0.0, 0.0])
         it["rest"] = rest["per_body"][i]
+        it.pop("footprint_xy", None)                       # the tidy layout's footprint no longer describes the item
         info = rec["items"][i]
         tilt = math.degrees(math.acos(float(np.clip(R[2, 2], -1, 1))))
         d = cont[k]
@@ -939,7 +953,50 @@ def _write(spec, items, geoms, world: World, cfg, rec, attempt, log) -> None:
         rec_items.append({"id": int(it["id"]), **{kk: vv for kk, vv in info.items() if kk != "settle_s"}})
     spec["physics"] = {"engine": "bullet_plating", "world_scale": WORLD_SCALE, "dt": DT, "attempt": attempt,
                        "sim_time_s": T_probe, "rest": rest}
+    if isinstance(spec.get("mesh_only"), dict):
+        spec["mesh_only"]["plated"] = True                 # min_gap_mm / placed_list / footprints below describe the TIDY layout the draws came from
     spec["plating"] = {"cfg": cfg.to_json(), "attempt": attempt, "items": rec_items,
                        "order": [int(items[i]["id"]) for i in rec["order"]]}
     log(f"[plating] {spec.get('scene_id')}: modes {[r['mode'] for r in rec_items]}, tilts "
         f"{[round(r['tilt_deg']) for r in rec_items]}, at_rest={rest['settle_at_rest']} drift {rest['settle_max_drift_mm']:.2f} mm")
+
+
+def verify_rest(spec: dict, scene_dir: Path, seconds: float = 4.0, dt: float = 1.0 / 960.0, damping: float = 0.0, window_s: float = 1.0) -> dict:
+    """Independent stability probe of a settled plated spec: rebuild the world from the stored poses, simulate `seconds` more with a halved time step and
+    NO damping, and report the net displacement / rotation of every item over the last `window_s` (rest_from_poses form) plus the displacement from the stored pose.
+    A scene that only looked quiet because of the settle's damping would drift here."""
+    scene_dir = Path(scene_dir)
+    items = [it for it in spec["items"] if it.get("plating")]
+    dish_V, dish_F = _dish_arrays(spec, scene_dir)
+    half = float(spec["container"]["R"] + spec["container"].get("rim_w", 0.0)) + 0.05
+    world = World(dish_V, dish_F, np.random.default_rng(0), half)
+    try:
+        world.b.setPhysicsEngineParameter(fixedTimeStep=dt)
+        start = []
+        for it in items:
+            g = item_geom(it)
+            M = np.asarray(it["matrix_world"], float)
+            R = M[:3, :3] / g.scale
+            c = M[:3, 3] + R @ (g.com_local * g.scale)
+            k = world.add(g, c, R, damping=damping)
+            start.append((c, R))
+        steps = int(seconds / dt)
+        every = max(1, int(0.02 / dt))
+        ts, pos, vel, ang, rots = [], [], [], [], []
+        for s in range(steps):
+            world.step(1)
+            if s * dt >= seconds - window_s and s % every == 0:
+                ts.append(s * dt)
+                pp, vv, ww, rr = [], [], [], []
+                for k in range(len(items)):
+                    c_, R_ = world.read(k)
+                    v_, w_ = world.velocities(k)
+                    pp.append(c_), vv.append(v_), ww.append(w_), rr.append(R_)
+                pos.append(pp), vel.append(vv), ang.append(ww), rots.append(rr)
+        rep = rest_from_poses(np.array(ts), np.array(pos), np.array(rots), np.array(vel), np.array(ang))
+        end = [world.read(k) for k in range(len(items))]
+        rep["from_stored_mm"] = [float(np.linalg.norm(e[0] - s_[0]) * 1e3) for e, s_ in zip(end, start)]
+        rep["from_stored_deg"] = [float(np.degrees(np.arccos(np.clip((np.trace(e[1] @ s_[1].T) - 1) / 2, -1, 1)))) for e, s_ in zip(end, start)]
+        return rep
+    finally:
+        world.close()
