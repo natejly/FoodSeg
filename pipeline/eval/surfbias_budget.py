@@ -189,6 +189,35 @@ def item_budget(cap: dict, truth: T.ItemTruth, others: list[tuple[int, np.ndarra
     top_h = (K[last] + 1) * vox + fl
     prism_true = float(np.clip(top_h - sT, 0, None)[has].sum() * vox * vox * 1e6)
     row["true_prism_waste_ml"] = max(prism_true - vt_ml, 0.0)
+    row.update(survivor_features(S[:, :, -kmin:-kmin + cap["nh"]], vox))
     row["removed_by_carve_ml"] = float((cap["cand"].sum() - cap["keep"].sum()) * cell_ml)
     row["window"] = [int(ni), int(nj), int(nk)]
     return row
+
+
+def survivor_features(S: np.ndarray, vox: float) -> dict:
+    """Inference-time shape features of the carve survivors (no truth): S bool (ni, nj, nh), layer 0 = first layer above the support.
+
+    ft_a0_cm2 mean area of layers 0-1 (the contact footprint), ft_amax_cm2 / ft_kw_mm area and height of the widest layer, ft_h_mm survivor height, ft_wedge_ml the taper volume under the
+    widest layer sum_{k < kw} (A_max - A_k) (what a vertical drop from the widest part would add: the overhang / undercut cue), ft_slope0 flare of the radius over the lowest 4 layers
+    (m / m, > 0: the item widens upwards), ft_conv survivors volume over the volume of the convex hull of the survivors (voxel-corner hull, Steiner-corrected), ft_v_ml survivors volume."""
+    A = S.sum((0, 1)).astype(float) * vox * vox                       # m2 per layer
+    nz = np.nonzero(A > 0)[0]
+    if len(nz) == 0:
+        return {}
+    kw = int(np.argmax(A))
+    r = np.sqrt(A / np.pi)
+    k4 = min(4, len(A) - 1)
+    out = {"ft_a0_cm2": float(A[:2].mean() * 1e4), "ft_amax_cm2": float(A.max() * 1e4), "ft_kw_mm": float((kw + 0.5) * vox * 1e3), "ft_h_mm": float((nz.max() + 1) * vox * 1e3),
+           "ft_wedge_ml": float(np.clip(A.max() - A[:kw], 0, None).sum() * vox * 1e6), "ft_slope0": float((r[k4] - r[0]) / max(k4 * vox, 1e-9)),
+           "ft_v_ml": float(S.sum() * vox ** 3 * 1e6)}
+    try:
+        from scipy import ndimage
+        from scipy.spatial import ConvexHull
+        edge = S & ~ndimage.binary_erosion(S)
+        pts = np.argwhere(edge).astype(float) + 0.5
+        h = ConvexHull(pts)
+        out["ft_conv"] = float(S.sum() / ((h.volume + 0.5 * h.area + 1.0)))        # voxel units: Steiner offset 0.5 voxel around the centre hull
+    except Exception:                                                                # noqa: BLE001
+        out["ft_conv"] = None
+    return out

@@ -208,6 +208,7 @@ def score_scene(sd: Path, rung: str, res: dict, rec: dict) -> dict:
             truths[i] = T.ItemTruth(p, float(gitems[i]["volume_ml"]), T.world_to_arkit(und[f"hidden_{i}"], A) if f"hidden_{i}" in und else None,
                                     T.world_to_arkit(und[f"contact_{i}"], A) if f"contact_{i}" in und else None)
         return truths[i]
+    carve_info = (res.get("support") or {}).get("carve") or res.get("carve") or {}
     dishes: dict = {}
     caps = {c["id"]: c for c in rec.get("caps", [])}
     for it in res["items"]:
@@ -245,7 +246,7 @@ def score_scene(sd: Path, rung: str, res: dict, rec: dict) -> dict:
         except Exception:                                                                       # noqa: BLE001
             hull = float("nan")
         row.update(path="plane" if plane_path else "carve", name=it.get("name"), kind=gj["container"].get("kind"), true_height_mm=float(1e3 * hh.max()), true_height_p95_mm=float(1e3 * np.percentile(hh, 95)),
-                   hull_ml=hull, convexity=float(gts[gid]["volume_ml"] / hull) if hull == hull and hull > 0 else None, truth_cal=tr.cal,
+                   hf=it.get("hull_feat"), food_kind=it.get("kind"), iface_cm2=it.get("carve_interface_cm2"), sigma_mm=carve_info.get("sigma_mm"), margin_mm=carve_info.get("margin_mm"), hull_ml=hull, convexity=float(gts[gid]["volume_ml"] / hull) if hull == hull and hull > 0 else None, truth_cal=tr.cal,
                    touch=float(gm["items"][str(i)].get("touch", 0.0)), n_cam_votes=cap["carve_min_votes"], mask_support=(it.get("support_local") or {}),
                    shell_hidden_check=None if it.get("carve_raw_ml") is None else float(it["carve_raw_ml"] - row["survivors_ml"]))
         out["items"].append(row)
