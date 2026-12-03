@@ -162,8 +162,19 @@ def install_pin(mode: str, pin_json: Path):
     return lambda: setattr(RM, "carve_plan", orig)
 
 
-def install_rungs(jit: dict):
-    """volseg_run.setup / rung_spec understand N and P only: strip a trailing J and apply the synthetic pose jitter to the GT poses written by setup."""
+def smooth_pose_noise(n: int, rng, lat_mm: float, vert_mm: float, rot_deg: float, win: int = 5):
+    """Temporally smooth per-frame pose error (ARKit axes, y up): white noise moving-averaged over `win` frames, then rescaled so that the rms of the lateral (x, z) translation norm is `lat_mm`,
+    of the vertical translation `vert_mm`, and of the rotation-vector norm `rot_deg`.  Returns (dt (n, 3) m, rotvec (n, 3) rad)."""
+    from scipy.ndimage import uniform_filter1d
+    w = uniform_filter1d(rng.standard_normal((n, 6)), win, axis=0, mode="nearest")
+    lat = np.sqrt(np.mean(w[:, 0] ** 2 + w[:, 2] ** 2))
+    dt = np.stack([w[:, 0] / lat * lat_mm * 1e-3, w[:, 1] / np.sqrt(np.mean(w[:, 1] ** 2)) * vert_mm * 1e-3, w[:, 2] / lat * lat_mm * 1e-3], 1)
+    rv = w[:, 3:6] / np.sqrt(np.mean(np.sum(w[:, 3:6] ** 2, 1))) * np.radians(rot_deg)
+    return dt, rv
+
+
+def install_rungs(jit: dict, smooth: dict | None = None):
+    """volseg_run.setup / rung_spec understand N and P only: strip the S (smooth pose error) and J (i.i.d. jitter) flags and apply them to the GT poses written by setup (S first, then J)."""
     from scipy.spatial.transform import Rotation as Rot
 
     from eval import volseg_run as V
@@ -172,14 +183,25 @@ def install_rungs(jit: dict):
     o_setup, o_spec = V.setup, V.rung_spec
 
     def setup(sd, cl, rung):
-        o_setup(sd, cl, rung.replace("J", ""))
-        if "J" not in rung:
+        o_setup(sd, cl, rung.replace("J", "").replace("S", ""))
+        if "J" not in rung and "S" not in rung:
             return
         rows = [json.loads(ln) for ln in (cl / "frames.jsonl").read_text().splitlines() if ln.strip()]
         seed = int(json.loads((sd / "gt.json").read_text())["scene_id"].lstrip("s") or 0)
+        if "S" in rung:
+            sm = smooth or {"lat_mm": 1.9, "vert_mm": 0.285, "rot_deg": 0.64, "win": 5}
+            dt, rv = smooth_pose_noise(len(rows), np.random.default_rng([seed, 777]), sm["lat_mm"], sm["vert_mm"], sm["rot_deg"], int(sm.get("win", 5)))
+            for r, d, v in zip(rows, dt, rv):
+                T = np.array(r["transform"], float)
+                T[:3, :3] = Rot.from_rotvec(v).as_matrix() @ T[:3, :3]
+                T[:3, 3] += d
+                r["transform"] = T.tolist()
         rng = np.random.default_rng([seed, 4242])
         out = []
         for r in rows:
+            if "J" not in rung:
+                out.append(r)
+                continue
             T = np.array(r["transform"], float)
             rv = np.radians(jit["rot_deg"] / np.sqrt(3)) * rng.standard_normal(3)
             T[:3, :3] = Rot.from_rotvec(rv).as_matrix() @ T[:3, :3]
@@ -191,7 +213,7 @@ def install_rungs(jit: dict):
             for r in out:
                 f.write(json.dumps(r) + "\n")
 
-    V.setup, V.rung_spec = setup, (lambda name: o_spec(name.replace("J", "")))
+    V.setup, V.rung_spec = setup, (lambda name: o_spec(name.replace("J", "").replace("S", "")))
     V._surfbias_patched = True
 
 
@@ -279,9 +301,10 @@ def score_scene(sd: Path, rung: str, res: dict, rec: dict) -> dict:
     return out
 
 
-def run_scene(sd: Path, sset: str, rung: str, out_root: Path, tag: str, kw: dict, keep_caps: bool, jit: dict, arm: str = "stock", pin: str | None = None, pin_root: Path | None = None) -> dict:
+def run_scene(sd: Path, sset: str, rung: str, out_root: Path, tag: str, kw: dict, keep_caps: bool, jit: dict, arm: str = "stock", pin: str | None = None, pin_root: Path | None = None,
+              smooth: dict | None = None) -> dict:
     from eval import volseg_run as V
-    install_rungs(jit)
+    install_rungs(jit, smooth)
     rec: dict = {}
     restore = install_capture(rec)
     restore_arm = None
@@ -333,12 +356,17 @@ def main(argv=None) -> None:
     ap.add_argument("--jitter-lat-mm", type=float, default=JITTER["lat_mm"])
     ap.add_argument("--jitter-rot-deg", type=float, default=JITTER["rot_deg"])
     ap.add_argument("--jitter-vert-mm", type=float, default=JITTER["vert_mm"])
+    ap.add_argument("--smooth-lat-mm", type=float, default=1.9, help="rungs with an S: rms lateral translation of the temporally smooth pose error")
+    ap.add_argument("--smooth-vert-mm", type=float, default=0.285)
+    ap.add_argument("--smooth-rot-deg", type=float, default=0.64)
+    ap.add_argument("--smooth-win", type=int, default=5)
     ap.add_argument("--shard", type=int, default=0)
     ap.add_argument("--nshards", type=int, default=1)
     ap.add_argument("--limit", type=int)
     a = ap.parse_args(argv)
     kw = json.loads(a.kw)
     jit = {"lat_mm": a.jitter_lat_mm, "rot_deg": a.jitter_rot_deg, "vert_mm": a.jitter_vert_mm}
+    smooth = {"lat_mm": a.smooth_lat_mm, "vert_mm": a.smooth_vert_mm, "rot_deg": a.smooth_rot_deg, "win": a.smooth_win}
     lines = [ln.split("\t") for ln in a.list.read_text().splitlines() if ln.strip()][a.shard::a.nshards][:a.limit]
     for sset, d in lines:
         sd = Path(d)
@@ -348,7 +376,7 @@ def main(argv=None) -> None:
                 continue
             f.parent.mkdir(parents=True, exist_ok=True)
             try:
-                res = run_scene(sd, sset, rung, a.out, a.tag, kw, a.caps, jit, a.arm, a.pin, a.pin_root)
+                res = run_scene(sd, sset, rung, a.out, a.tag, kw, a.caps, jit, a.arm, a.pin, a.pin_root, smooth)
             except Exception as e:                                                             # noqa: BLE001
                 res = {"scene": sd.name, "set": sset, "rung": rung, "tag": a.tag, "error": repr(e), "tb": traceback.format_exc()[-2000:]}
             tmp = f.with_suffix(".tmp")

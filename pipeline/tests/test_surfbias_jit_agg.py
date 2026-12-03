@@ -30,3 +30,14 @@ def test_sensor_report_gap_closed(tmp_path):
     assert 0.4 < gc[0] < 0.75
     assert js["P"]["margin_mm"] == 2.0 and js["B"]["margin_mm"] == 5.0
     assert "gap of B - P closed" in t
+
+
+def test_smooth_pose_noise_rms_and_smoothness():
+    from eval import surfbias_run as R
+    rng = np.random.default_rng(0)
+    dt, rv = R.smooth_pose_noise(200, rng, 1.9, 0.285, 0.64, 5)
+    assert abs(np.sqrt(np.mean(dt[:, 0] ** 2 + dt[:, 2] ** 2)) * 1e3 - 1.9) < 1e-6
+    assert abs(np.sqrt(np.mean(dt[:, 1] ** 2)) * 1e3 - 0.285) < 1e-6
+    assert abs(np.degrees(np.sqrt(np.mean(np.sum(rv ** 2, 1)))) - 0.64) < 1e-6
+    x = dt[:, 0]
+    assert np.corrcoef(x[:-1], x[1:])[0, 1] > 0.6          # temporally smooth, unlike i.i.d. jitter

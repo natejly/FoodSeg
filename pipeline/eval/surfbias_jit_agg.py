@@ -17,7 +17,10 @@ from eval import surfbias_agg as AG
 
 COMPS = ("top", "side", "shell", "hidden", "hidden_model", "far")
 ARMS = [("B", "", "B"), ("P", "", "P"), ("PJ(a) 1.3 mm / 0.41 deg", "_ja", "PJ"), ("PJ(b) 1.9 mm / 0.64 deg", "_jb", "PJ"), ("PJ(c) 1.9 mm / 0.32 deg", "_jc", "PJ"),
-        ("PJ(b) + margin pinned to P (post hoc)", "_jb_pinM", "PJ"), ("PJ(b) + margin and sigma pinned to P (post hoc)", "_jb_pinMS", "PJ")]
+        ("PJ(b) + margin pinned to P (post hoc)", "_jb_pinM", "PJ"), ("PJ(b) + margin and sigma pinned to P (post hoc)", "_jb_pinMS", "PJ"),
+        ("PS(full) smooth 1.9 mm / 0.64 deg (post hoc)", "_psfull", "PS"), ("PS(part) smooth 1.06 mm / 0.43 deg (post hoc)", "_pspart", "PS"),
+        ("PSJ smooth 1.06 / 0.43 + jitter 1.54 mm / 0.47 deg (post hoc)", "_psj", "PSJ")]
+CORE = {"B", "P", "PJ(a) 1.3 mm / 0.41 deg", "PJ(b) 1.9 mm / 0.64 deg", "PJ(c) 1.9 mm / 0.32 deg"}
 
 
 def load(root: Path, tag: str, rung: str):
@@ -63,7 +66,7 @@ def sensor_report(root: Path, sensor: str, boot: int) -> tuple[str, dict]:
         return f"### {sensor}: B / P missing\n", {}
     keys = None
     for label, (r, _) in data.items():
-        if "pin" in label:
+        if label not in CORE:
             continue
         k = {(x["scene"], x["id"]) for x in r}
         keys = k if keys is None else keys & k
