@@ -45,6 +45,11 @@ only look at the folder and work unchanged.
 - If the device offers only disparity or Float16 formats, depth is converted with
   `AVDepthData.converting(toDepthDataType: kCVPixelFormatType_DepthFloat32)`; the delivered type is in
   `depth.delivered_pixel_format` and per-frame `depthDeliveredType`. The saved type is always float32 metres.
+- Mirroring enforcement: after configuration the mirrored state of both connections is read back. If they differ (for
+  example the depth connection ignored `isVideoMirrored = false`), depth is flipped horizontally in software before writing so colour and
+  depth share one orientation, and `depth_flipped_in_software: true` is recorded in meta.json (top level and in `depth`). Nothing else is adjusted:
+  the intrinsics refer to the colour image as saved. If both connections ended up mirrored, the saved images are mirrored and
+  `image.mirrored` says so. This path has never run.
 - Orientation: both data connections are set to `isVideoMirrored = false` (with automatic mirroring
   adjustment off) and no rotation is applied. Colour and depth are therefore both in the sensor's native,
   unmirrored orientation, which is what the intrinsics describe. The on-screen preview IS mirrored (the
@@ -77,6 +82,8 @@ Top level (all in one JSON object, keys sorted):
 | `depth` | `width, height, delivered_pixel_format, saved_pixel_format, unit, invalid_value (0), orientation, mirrored, filtering_enabled, filtering_note` |
 | `requested_fps`, `actual_fps`, `first_frame_timestamp`, `last_frame_timestamp`, `duration_s` | rate and span (`actual_fps` only if >= 2 frames) |
 | `requested_max_duration_s`, `stop_reason` | `user_stop`, `auto_stop_duration`, `session_interrupted`, `session_runtime_error`, `session_stopped` |
+| `error`, `stop_reason: "no_calibration"` | set when 15 consecutive frames had no usable calibration: the recording stops with a visible error and a spoken "Scan failed. No calibration data." |
+| `depth_flipped_in_software` | see "Mirroring enforcement" |
 | `dropped_frames` | `{backpressure, sensor_or_unsynchronised, no_calibration}`. `no_calibration`: the frame had no usable `AVCameraCalibrationData` (nil or non-finite), so it was skipped instead of writing intrinsics the loader cannot use. `backpressure`: writer was behind, frame discarded. `sensor_or_unsynchronised`: the synchronizer reported a dropped buffer or one stream had no data for that timestamp. Frames skipped before recording starts are not counted. |
 | `working_range_m` | `[lo, hi]`, PROVISIONAL, only drives cues |
 | `countdown_s` | countdown length |
@@ -181,7 +188,7 @@ Accepted as written:
 - Missing `conf/`: `confidence()` returns None and `masked_depth` skips the confidence mask (all valid depth is used). The "high-confidence" wording in the code is then moot.
 - Missing `smooth_depth/`: never read on this path.
 - Identity transforms and `trackingState: "normal"`: this is the intended `no_prior` case; seeds become constant velocity / identity.
-- Depth and colour sharing one field of view: `K_depth = diag(dw/rw, dh/rh) @ K` is then correct. If the saved sizes have different aspects, the app writes depth-map-based intrinsics pre-scaled so the loader's scaling cancels (`intrinsicsNote` in the frame), but `K_rgb`, used by the feature (SIFT/PnP) method, is then only nominal for colour.
+- Depth and colour sharing one field of view: `K_depth = diag(dw/rw, dh/rh) @ K` is then correct. The app writes the calibration scaled from its reference dimensions to the saved colour size. If depth covers a cropped FOV relative to colour, the loader's `K_depth` (and `Frame.K_depth` consumers) will be wrong; the app cannot correct this because the crop relation is unknown (an earlier pre-scaling branch was algebraically identical to the normal one and was removed). Check a depth-on-colour overlay on the first device captures.
 - Native rate: no code depends on the rate except the comments ("15 fps") and `MAX_STEP_T/R` (5 cm, 10 deg per frame), which are looser at 30 fps; `KEY_GAP = 4` becomes about 0.13 s instead of 0.27 s.
 
 Things that could trip it:
@@ -213,6 +220,14 @@ The screen faces away from the user while the front camera looks at the plate.
    `frontMaxDuration`, recorded as `requested_max_duration_s`).
 4. A full-screen tap target (any tap, with a "TAP ANYWHERE TO STOP" label) stops a recording or cancels the countdown.
    Stop plays a distinct end sound and haptic. Sounds are system sounds 1057 (tick), 1113 (start), 1114 (stop).
+
+Numeric safety: every value written to frames.jsonl, imu.jsonl and meta.json passes through one sanitiser
+(`JSONSanitizer`, non-finite numbers become `null`) because `JSONSerialization` raises an uncatchable exception on NaN/inf.
+Consumers can therefore see `null` in timing/exposure fields, never in `intrinsics`/`transform` (frames with non-finite calibration are skipped).
+
+Mode switching: the two modes never hold the camera together. Front to rear waits for the front `AVCaptureSession.stopRunning()`
+to return (completion handler) before starting ARKit; rear to front calls ARKit's synchronous `pause()` first, then starts the front session.
+If the mode changes again before the front session stops, the stale start is skipped.
 
 Device handling: the front option is disabled, with a reason, when `AVCaptureDevice.default(.builtInTrueDepthCamera, ...)`
 is nil. A saved "front" choice on such a device falls back to rear. Devices without LiDAR can use front mode;

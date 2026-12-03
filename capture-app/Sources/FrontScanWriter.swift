@@ -2,6 +2,28 @@ import AVFoundation
 import Foundation
 import UIKit
 
+/// JSONSerialization raises an uncatchable Objective-C exception on NaN/inf. Every value goes through this
+/// first: non-finite floating-point numbers become null, recursively.
+enum JSONSanitizer {
+    static func clean(_ v: Any) -> Any {
+        switch v {
+        case let d as Double: return d.isFinite ? d : NSNull()
+        case let f as Float: return f.isFinite ? f : NSNull()
+        case let c as CGFloat: return c.isFinite ? c : NSNull()
+        case let d as [String: Any]: return d.mapValues { clean($0) }
+        case let a as [Any]: return a.map { clean($0) }
+        default: return v
+        }
+    }
+
+    /// Serialises a sanitised object; nil if it is still not valid JSON.
+    static func data(_ obj: Any, options: JSONSerialization.WritingOptions = []) -> Data? {
+        let c = clean(obj)
+        guard JSONSerialization.isValidJSONObject(c) else { return nil }
+        return try? JSONSerialization.data(withJSONObject: c, options: options)
+    }
+}
+
 /// Writes one front-camera (TrueDepth, AVFoundation) scan. See docs/TRUEDEPTH_CAPTURE.md for the format.
 ///
 /// Thread model: `write(...)` and `finish(...)` are called from one serial queue (the recorder's write
@@ -42,7 +64,9 @@ final class FrontScanWriter {
         let name = String(format: "%06d", index)
         try jpeg.write(to: directory.appendingPathComponent("rgb/\(name).jpg"))
         try depth.write(to: directory.appendingPathComponent("depth/\(name).f32"))
-        var line = try JSONSerialization.data(withJSONObject: record, options: [.sortedKeys])
+        guard var line = JSONSanitizer.data(record, options: [.sortedKeys]) else {
+            throw CocoaError(.coderInvalidValue)
+        }
         line.append(0x0A)
         framesHandle.write(line)
     }
@@ -73,7 +97,7 @@ final class FrontScanWriter {
             "userAcceleration": userAcceleration,  // g, gravity removed
             "gravity": gravity,               // g
         ]
-        guard var line = try? JSONSerialization.data(withJSONObject: obj, options: [.sortedKeys]) else { return }
+        guard var line = JSONSanitizer.data(obj, options: [.sortedKeys]) else { return }
         line.append(0x0A)
         imuLock.lock()
         defer { imuLock.unlock() }
@@ -105,7 +129,9 @@ final class FrontScanWriter {
     }
 
     private func writeMeta() throws {
-        let data = try JSONSerialization.data(withJSONObject: meta, options: [.prettyPrinted, .sortedKeys])
+        guard let data = JSONSanitizer.data(meta, options: [.prettyPrinted, .sortedKeys]) else {
+            throw CocoaError(.coderInvalidValue)
+        }
         try data.write(to: directory.appendingPathComponent("meta.json"))
     }
 }
@@ -114,8 +140,9 @@ final class FrontScanWriter {
 enum TrueDepthPlane {
     /// Copies a float32 depth map into tightly packed little-endian metres, writing 0 for every
     /// invalid sample (NaN, +/-inf, <= 0). Returns the data and the number of valid samples.
+    /// `flipHorizontally` mirrors each row (used when depth and colour came out in different orientations).
     /// The buffer must already be DepthFloat32 (use AVDepthData.converting first).
-    static func metres(_ buffer: CVPixelBuffer) -> (data: Data, valid: Int) {
+    static func metres(_ buffer: CVPixelBuffer, flipHorizontally: Bool = false) -> (data: Data, valid: Int) {
         CVPixelBufferLockBaseAddress(buffer, .readOnly)
         defer { CVPixelBufferUnlockBaseAddress(buffer, .readOnly) }
         let w = CVPixelBufferGetWidth(buffer), h = CVPixelBufferGetHeight(buffer)
@@ -127,7 +154,7 @@ enum TrueDepthPlane {
             let row = base.advanced(by: y * stride).assumingMemoryBound(to: Float.self)
             for x in 0..<w {
                 let v = row[x]
-                if v.isFinite && v > 0 { out[y * w + x] = v; valid += 1 }
+                if v.isFinite && v > 0 { out[y * w + (flipHorizontally ? w - 1 - x : x)] = v; valid += 1 }
             }
         }
         return (out.withUnsafeBufferPointer { Data(buffer: $0) }, valid)

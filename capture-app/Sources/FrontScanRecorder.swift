@@ -4,6 +4,7 @@ import Combine
 import CoreImage
 import CoreMotion
 import Foundation
+import ImageIO
 import UIKit
 
 /// Front-camera scanning: colour from the front camera, depth from the TrueDepth structured-light sensor.
@@ -85,6 +86,8 @@ final class FrontScanRecorder: NSObject, ObservableObject, AVCaptureDataOutputSy
         var depthDeliveredType = ""
         var fps = 0.0
         var videoMirrored = false, depthMirrored = false
+        /// Depth connection could not be unmirrored like colour: depth is flipped horizontally before writing.
+        var depthFlippedInSoftware: Bool { videoMirrored != depthMirrored }
     }
     private var sensor = SensorInfo()
 
@@ -100,6 +103,8 @@ final class FrontScanRecorder: NSObject, ObservableObject, AVCaptureDataOutputSy
         var backpressureDrops = 0
         var sensorDrops = 0
         var noCalibrationDrops = 0
+        var consecutiveNoCal = 0
+        var stopRequested = false
         var firstT: Double?
         var lastT: Double?
         var tableKey: Data?
@@ -157,13 +162,18 @@ final class FrontScanRecorder: NSObject, ObservableObject, AVCaptureDataOutputSy
         }
     }
 
-    func stopSession() {
+    /// Stops any recording/countdown and the capture session. `completion` runs on the main thread after
+    /// `stopRunning()` has returned (the camera is released), so the other mode can start safely.
+    func stopSession(completion: (() -> Void)? = nil) {
         DispatchQueue.main.async {
             self.abort(reason: "session_stopped")
         }
         sessionQueue.async {
             if self.session.isRunning { self.session.stopRunning() }
-            DispatchQueue.main.async { self.isRunning = false }
+            DispatchQueue.main.async {
+                self.isRunning = false
+                completion?()
+            }
         }
     }
 
@@ -420,6 +430,7 @@ final class FrontScanRecorder: NSObject, ObservableObject, AVCaptureDataOutputSy
                                    "no_calibration": r.noCalibrationDrops],
                 "distortion_tables_constant": !r.tablesVaried,
             ]
+            if reason == "no_calibration" { extra["error"] = Self.noCalibrationMessage }
             if let f = r.firstT, let l = r.lastT, saved > 1, l > f {
                 extra["actual_fps"] = Double(saved - 1) / (l - f)
                 extra["first_frame_timestamp"] = f
@@ -487,7 +498,8 @@ final class FrontScanRecorder: NSObject, ObservableObject, AVCaptureDataOutputSy
             ? depthData : depthData.converting(toDepthDataType: kCVPixelFormatType_DepthFloat32)
         let map = f32.depthDataMap
         let dw = CVPixelBufferGetWidth(map), dh = CVPixelBufferGetHeight(map)
-        let (plane, valid) = TrueDepthPlane.metres(map)
+        // Colour and depth must share one orientation; if the depth connection ignored our mirroring request, flip it.
+        let (plane, valid) = TrueDepthPlane.metres(map, flipHorizontally: sensor.depthFlippedInSoftware)
 
         if t - lastAnalysis >= 0.1 {
             lastAnalysis = t
@@ -498,7 +510,7 @@ final class FrontScanRecorder: NSObject, ObservableObject, AVCaptureDataOutputSy
         // The loader needs non-null intrinsics. No calibration -> skip and count; do not write a record that
         // would crash it. (A field-of-view guess from the format was deliberately not used.)
         guard let cal = depthData.cameraCalibrationData else {
-            rec.noCalibrationDrops += 1; publish(rec, t: t); return
+            noCalibration(rec, t: t); return
         }
         let ref0 = cal.intrinsicMatrixReferenceDimensions
         let k0 = cal.intrinsicMatrix
@@ -508,8 +520,9 @@ final class FrontScanRecorder: NSObject, ObservableObject, AVCaptureDataOutputSy
               k0[2][0].isFinite, k0[2][1].isFinite, k0[0][0] > 0, k0[1][1] > 0,
               cal.pixelSize.isFinite, cal.lensDistortionCenter.x.isFinite, cal.lensDistortionCenter.y.isFinite,
               extrinsicsFinite else {
-            rec.noCalibrationDrops += 1; publish(rec, t: t); return
+            noCalibration(rec, t: t); return
         }
+        rec.consecutiveNoCal = 0
 
         // Back-pressure: if the writer is behind, drop this frame rather than block the capture queue.
         guard rec.pending < maxPendingWrites else { rec.backpressureDrops += 1; publish(rec, t: t); return }
@@ -525,7 +538,7 @@ final class FrontScanRecorder: NSObject, ObservableObject, AVCaptureDataOutputSy
         var frame: [String: Any] = [
             "index": index,
             "timestamp": t,                                              // colour PTS, host-time clock, s
-            "depthTimestamp": ds.timestamp.seconds,                      // depth PTS, same clock, s
+            "depthTimestamp": Self.finite(ds.timestamp.seconds),                      // depth PTS, same clock, s
             "systemUptimeAtReceipt": ProcessInfo.processInfo.systemUptime,
             // PLACEHOLDER: pipeline/foodscan/loader.py good_frames() keeps only "normal". Real state: no tracking,
             // poses estimated offline (poseSource none). See tracking_state_is_placeholder.
@@ -558,18 +571,11 @@ final class FrontScanRecorder: NSObject, ObservableObject, AVCaptureDataOutputSy
                  [k[0][1] * sy, k[1][1] * sy, k[2][1] * sy],
                  [k[0][2], k[1][2], k[2][2]]]
             }
-            // The loader derives depth intrinsics as diag(dw/rw, dh/rh) @ K, right only if colour and depth have
-            // the same aspect (same field of view). If not, pre-multiply the depth map's own calibration by
-            // diag(rw/dw, rh/dh) so that scaling cancels out (same trick as the legacy ARKit path). The raw
-            // matrix stays in `intrinsicMatrix`.
-            if abs(Float(iw) / Float(ih) - Float(dw) / Float(dh)) > 0.01 {
-                let kd = (0..<3).map { r in (0..<3).map { c in rows(Float(dw) / Float(ref.width), Float(dh) / Float(ref.height))[r][c] } }
-                let a = Float(iw) / Float(dw), b = Float(ih) / Float(dh)
-                frame["intrinsics"] = [kd[0].map { $0 * a }, kd[1].map { $0 * b }, kd[2]]
-                frame["intrinsicsNote"] = "depth-map calibration pre-scaled for the loader (colour and depth aspect differ)"
-            } else {
-                frame["intrinsics"] = rows(sx, sy)                       // for the full-res colour image
-            }
+            // K scaled from the calibration's reference dimensions to the saved colour image. The loader derives
+            // depth intrinsics as diag(dw/rw, dh/rh) @ K, which is only right when colour and depth cover the same
+            // field of view. A cropped depth FOV cannot be corrected here (the relation between the reference
+            // dimensions and the depth crop is not known), so it is NOT handled; check the depth/colour overlay.
+            frame["intrinsics"] = rows(sx, sy)                           // for the full-res colour image
             frame["intrinsicMatrix"] = rows(1, 1)                        // raw, in reference-dimension pixels
             frame["intrinsicMatrixReferenceDimensions"] = [Double(ref.width), Double(ref.height)]
             frame["pixelSize"] = Double(cal.pixelSize)                   // mm
@@ -618,6 +624,25 @@ final class FrontScanRecorder: NSObject, ObservableObject, AVCaptureDataOutputSy
             } catch {
                 print("front write failed for frame \(index): \(error)")
             }
+        }
+    }
+
+    /// Counts a frame skipped for missing calibration; after `maxConsecutiveNoCalibration` in a row the
+    /// recording is stopped with a visible error and a spoken cue (otherwise the scan would be silently empty).
+    private static let maxConsecutiveNoCalibration = 15
+    private static let noCalibrationMessage =
+        "No camera calibration data from the TrueDepth sensor: scan stopped, nothing usable was recorded."
+
+    private func noCalibration(_ rec: Recording, t: Double) {
+        rec.noCalibrationDrops += 1
+        rec.consecutiveNoCal += 1
+        publish(rec, t: t)
+        guard rec.consecutiveNoCal >= Self.maxConsecutiveNoCalibration, !rec.stopRequested else { return }
+        rec.stopRequested = true
+        DispatchQueue.main.async {
+            self.failureMessage = Self.noCalibrationMessage
+            self.speech.speak(AVSpeechUtterance(string: "Scan failed. No calibration data."))
+            self.stopRecording(reason: "no_calibration")
         }
     }
 
@@ -686,6 +711,7 @@ final class FrontScanRecorder: NSObject, ObservableObject, AVCaptureDataOutputSy
             // New-style keys required for this mode:
             "sensor": "truedepth_front",
             "pose_source": "none",
+            "depth_flipped_in_software": s.depthFlippedInSoftware,
             "transform_is_placeholder": true,
             "transform_note": "frames.jsonl transform is the 4x4 identity placeholder (loader compatibility), NOT a pose",
             "tracking_state_is_placeholder": true,
@@ -709,6 +735,7 @@ final class FrontScanRecorder: NSObject, ObservableObject, AVCaptureDataOutputSy
                 "invalid_value": 0,
                 "orientation": "sensor_native_unmirrored",
                 "mirrored": s.depthMirrored,
+                "flipped_in_software": s.depthFlippedInSoftware,
                 "filtering_enabled": filtering,
                 "filtering_note": "user toggle (one depth output cannot deliver filtered and unfiltered streams); default off = raw",
             ] as [String: Any],
