@@ -1,0 +1,22 @@
+scene_dir,item,gt_ml,paper_est_ml,paper_abs_err_pct
+apple,Apple,175,176.68,0.96
+orange,Orange,200,201.06,1.35
+aguacate,Avocado,85,83.11,2.23
+lemon,Lemon,135,134.74,1.76
+donut,Donut,245,242.24,1.13
+durum,Durum Wrap,200,200.79,0.40
+pear,Pear,170,168.13,1.10
+chocolate_cake,Choc. Cake,195,195.38,0.38
+chocolate_croissant,Choc. Croissant,275,274.99,0.95
+samosa,Samosa,145,144.10,1.53
+apple_pie,Apple Pie,135,135.52,0.51
+chocolate_bomb,Choc. Bomb,200,197.65,2.08
+empanadilla,Empanadilla,95,94.86,0.89
+falafel,Falafel,48,47.58,3.96
+french_bread,French Bread,163,162.49,0.78
+paxoco_mini,Paxoco Mini,150,148.08,1.40
+napolitanas,Napolitanas,233,232.79,0.41
+capsicum,Pepper,320,318.64,0.76
+mini_chocolate_panettone,Mini Choc. Panettone,293,290.79,0.75
+banana,Banana,150,153.03,2.02
+yellow_cane,Yellow Can,350,350.07,0.30
