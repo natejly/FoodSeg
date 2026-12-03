@@ -131,3 +131,31 @@ def scene_alloc(Z: dict, V: dict, key: str, cfg: dict | None = None) -> dict | N
     feats = {n: {"ent": float((wq[:, k] * ent[fg]).sum() / max(tot_w[k], 1e-9)), "amb": float((wq[:, k] * amb[fg]).sum() / max(tot_w[k], 1e-9)),
                  "n_eff": float(tot_w[k])} for k, n in enumerate(names)}
     return {"est": {n: float(v[k]) for k, n in enumerate(names)}, "tot": corr, "unassigned": un, "feats": feats, "carved_ml": float(V[f"{key}__carved_ml"])}
+
+
+def alloc_labels(Z: dict, V: dict, key: str, lab_roi: np.ndarray, lab_names: list[str]) -> dict | None:
+    """Hard labels (one per ROI point, 0 = none, k > 0 -> lab_names[k - 1]) -> per-name volume by the owner rule on the region carve `key` (the adopted stage's rule:
+    every survivor voxel / mesh triangle belongs to the label of its nearest labelled point in (u, v, height)).  A fast stand-in for running run_meal on the labels
+    (eval.heat_field verified that the per-item volumes of the baseline labels are reproduced exactly, and H2-hard checks the region proportional rule)."""
+    if int(V[f"{key}__used"]) == 0:
+        return None
+    names = Z["names"]
+    m = lab_roi > 0
+    if not m.any():
+        return None
+    corr = float(V[f"{key}__corr_ml"])
+    uv = Z["uv"].astype(np.float64)
+    hr = V[f"{key}__h_rel"].astype(np.float64)
+    ids = sorted(set(int(i) for i in lab_roi[m]))
+    cls = {i: (names.index(lab_names[i - 1]) if lab_names[i - 1] in names else len(names)) for i in ids}
+    pl = np.array([cls[int(i)] for i in lab_roi[m]])
+    if str(V.get(f"{key}__mode", "carve")) == "plane":
+        tuv, tml = V[f"{key}__tri_uvh"].astype(np.float64), V[f"{key}__tri_ml"].astype(np.float64)
+        w = tml * (corr / tml.sum() if tml.sum() > 0 else 0.0)
+        alloc = H.allocate_hard(pl, np.c_[uv[m], hr[m]], tuv, w, len(names) + 1)
+    else:
+        ij, hv = V[f"{key}__ij"], V[f"{key}__h"]
+        uv0, vox = V[f"{key}__uv0"], float(V[f"{key}__vox"])
+        vuv = uv0[None, :] + (ij + 0.5) * vox
+        alloc = H.allocate_hard(pl, np.c_[uv[m], hr[m]], np.c_[vuv, hv], corr / max(int(V[f"{key}__n_vox"]), 1), len(names) + 1)
+    return {"est": {n: float(alloc[k]) for k, n in enumerate(names)}, "tot": corr, "unassigned": float(alloc[-1]), "feats": {}, "carved_ml": float(V[f"{key}__carved_ml"])}
