@@ -13,9 +13,9 @@ sub() { sbatch --parsable --export=ALL "$@" $CODE/scripts/bouchet/heat_run.sbatc
 export SHARDED=0 MOD=eval.heat_ng ARGS="lists --manifest $P/nightgen/manifest.jsonl --scans $S/nightgen/gen/scans --out $L --dump-root $N/dump --field-root $N/field"
 J0=$(sub ${DEP:+--dependency=afterany:$DEP} --job-name=heat_ng_lists --cpus-per-task=1 --mem=4G --time=00:10:00)
 export SHARDED=1 MOD=eval.volseg_run ARGS="--list $L/todo_field.txt --out $N/out --rungs B --masks sam --dump $N/dump --tag sam"
-J1=$(sub --array=0-7 --dependency=afterok:$J0 --job-name=heat_ng_lift)
+J1=$(sub --array=0-$((${NSH:-8}-1)) --dependency=afterok:$J0 --job-name=heat_ng_lift)
 export MOD=eval.heat_field ARGS="--dump $N/dump --list $L/todo_field.txt --manifest $L/manifest.json --lift-root $N/out/sam/B/ngen --out $N/field --cache $N/cloud --validate --gtlab"
-J2=$(sub --array=0-7 --dependency=afterok:$J1 --job-name=heat_ng_field)
+J2=$(sub --array=0-$((${NSH:-8}-1)) --dependency=afterok:$J1 --job-name=heat_ng_field)
 export SHARDED=0 MOD=eval.volseg_gtinfo ARGS="--list $L/all.txt --out $N/gtinfo.json"
 J3=$(sub --dependency=afterok:$J0 --job-name=heat_ng_gti)
 # H6 sample pickles per split (eval.heat_h6_data build; scenes without a field are skipped with a FAIL line)

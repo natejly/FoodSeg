@@ -18,9 +18,13 @@ $SCP $T/lists/todo_dump.txt bouchet:$P/heat/ng/lists/todo_dump.txt
 N=$(wc -l < $T/lists/todo_dump.txt)
 JD=""
 if [ "$N" -gt 0 ] && [ -z "$($SSH 'squeue -u $USER -h -n heat_ng_dump -o %i')" ]; then
-  JD=$($SSH "export CODE=$CODE LIST=$P/heat/ng/lists/todo_dump.txt; sbatch --parsable --partition=gpu_rtx6000,gpu_h100 --job-name=heat_ng_dump --export=ALL $CODE/scripts/bouchet/heat_ng_dump.sbatch")
+  # NDUMP parallel work-stealing dump jobs (default 1; the dump skips claimed / finished scenes)
+  for k in $(seq 1 ${NDUMP:-1}); do
+    J=$($SSH "export CODE=$CODE LIST=$P/heat/ng/lists/todo_dump.txt; sbatch --parsable --partition=gpu_rtx6000,gpu_h100 --job-name=heat_ng_dump --export=ALL $CODE/scripts/bouchet/heat_ng_dump.sbatch")
+    JD="${JD:+$JD:}$J"
+  done
 fi
-if [ -z "$JD" ]; then JD=$($SSH 'squeue -u $USER -h -n heat_ng_dump -o %i' | head -1); fi
-$SSH "export CODE=$CODE DEP=$JD; bash $CODE/scripts/bouchet/heat_ng_cpu.sh"
+if [ -z "$JD" ]; then JD=$($SSH 'squeue -u $USER -h -n heat_ng_dump -o %i' | paste -sd:); fi
+$SSH "export CODE=$CODE DEP=$JD NSH=${NSH:-8}; bash $CODE/scripts/bouchet/heat_ng_cpu.sh"
 echo "$(date -Is) round: $N scenes to dump, dump job '${JD}', code $CODE" | $SSH "cat >> $P/heat/STATUS.md"
 echo "round submitted: $N scenes to dump (job '$JD'), code $CODE"
