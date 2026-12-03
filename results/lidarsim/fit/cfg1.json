@@ -1,0 +1,8 @@
+{"base": {},
+ "q": {"conf_mode":"quantile","target_conf1_frac":0.033,"target_conf0_frac":0.0107},
+ "q_exp1": {"conf_mode":"quantile","target_conf1_frac":0.033,"target_conf0_frac":0.0107,"signal_z_exp":1.0},
+ "q_blur0": {"conf_mode":"quantile","target_conf1_frac":0.033,"target_conf0_frac":0.0107,"edge_blur_px":0.0,"blend_prob":0.2},
+ "q_aw": {"conf_mode":"quantile","target_conf1_frac":0.033,"target_conf0_frac":0.0107,"anchor_weight":200,"blend_prob":0.2},
+ "q_lowsig": {"conf_mode":"quantile","target_conf1_frac":0.033,"target_conf0_frac":0.0107,"anchor_sigma_b":0.0005,"dense_sigma_m":0.0001},
+ "q_leak": {"conf_mode":"quantile","target_conf1_frac":0.033,"target_conf0_frac":0.0107,"leak_strength_m":0.0015},
+ "q_gs": {"conf_mode":"quantile","target_conf1_frac":0.033,"target_conf0_frac":0.0107,"guide_sigma":0.2,"w_floor":0.01}}

@@ -1,0 +1,8 @@
+{"P": {"conf_mode":"quantile","target_conf1_frac":0.05,"target_conf0_frac":0.0165,"signal_z_exp":1.0,"anchor_sigma_b":0.0005,"dense_sigma_m":0.0001},
+ "P_gs03": {"conf_mode":"quantile","target_conf1_frac":0.05,"target_conf0_frac":0.0165,"signal_z_exp":1.0,"anchor_sigma_b":0.0005,"dense_sigma_m":0.0001,"guide_sigma":0.03,"w_floor":0.0001},
+ "P_gs03_aw": {"conf_mode":"quantile","target_conf1_frac":0.05,"target_conf0_frac":0.0165,"signal_z_exp":1.0,"anchor_sigma_b":0.0005,"dense_sigma_m":0.0001,"guide_sigma":0.03,"w_floor":0.0001,"anchor_weight":200,"blend_prob":0.2,"edge_blur_px":0.0},
+ "P_noDrop": {"conf_mode":"quantile","target_conf1_frac":0.05,"target_conf0_frac":0.0165,"signal_z_exp":0.0,"anchor_sigma_b":0.0005,"dense_sigma_m":0.0001},
+ "P_grid36": {"conf_mode":"quantile","target_conf1_frac":0.05,"target_conf0_frac":0.0165,"signal_z_exp":1.0,"anchor_sigma_b":0.0005,"dense_sigma_m":0.0001,"grid_nx":36,"grid_ny":27},
+ "P_grid36_gs03": {"conf_mode":"quantile","target_conf1_frac":0.05,"target_conf0_frac":0.0165,"signal_z_exp":1.0,"anchor_sigma_b":0.0005,"dense_sigma_m":0.0001,"grid_nx":36,"grid_ny":27,"guide_sigma":0.03,"w_floor":0.0001,"anchor_weight":200,"blend_prob":0.2,"edge_blur_px":0.0},
+ "P_gs03_bias": {"conf_mode":"quantile","target_conf1_frac":0.05,"target_conf0_frac":0.0165,"signal_z_exp":1.0,"anchor_sigma_b":0.0005,"dense_sigma_m":0.0001,"guide_sigma":0.03,"w_floor":0.0001,"bias_amp_m":0.004,"bias_amp_per_m":0.006},
+ "P_footprint": {"conf_mode":"quantile","target_conf1_frac":0.05,"target_conf0_frac":0.0165,"signal_z_exp":1.0,"anchor_sigma_b":0.0005,"dense_sigma_m":0.0001,"guide_sigma":0.03,"w_floor":0.0001,"footprint_px":1.0,"data_radius_px":1.0}}

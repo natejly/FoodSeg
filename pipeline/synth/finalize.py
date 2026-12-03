@@ -279,7 +279,7 @@ def main() -> None:
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--keep-hr", action="store_true")
     ap.add_argument("--no-pose-noise", action="store_true", help="export the true camera poses (debugging)")
-    ap.add_argument("--noise-profile", choices=["legacy", "iphone_v1", "iphone_v2"], default="legacy")
+    ap.add_argument("--noise-profile", choices=["legacy", "iphone_v1", "iphone_v2", "lidar_v3"], default="legacy")
     args = ap.parse_args()
     gt = finalize(Path(args.scene_dir), Path(args.raw_dir), Path(args.out), args.seed, args.keep_hr,
                   pose_noise=not args.no_pose_noise, noise_profile=args.noise_profile)
