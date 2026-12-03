@@ -1,0 +1,206 @@
+{
+ "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/tdsim/var/lidclean/s903000": {
+  "1": {
+   "n": 883341,
+   "r": NaN,
+   "std_mm": 0.0
+  },
+  "2": {
+   "n": 774229,
+   "r": NaN,
+   "std_mm": 0.0
+  },
+  "3": {
+   "n": 692757,
+   "r": NaN,
+   "std_mm": 0.0
+  }
+ },
+ "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/tdsim/var/lidclean/s903001": {
+  "1": {
+   "n": 854015,
+   "r": NaN,
+   "std_mm": 0.0
+  },
+  "2": {
+   "n": 719446,
+   "r": NaN,
+   "std_mm": 0.0
+  },
+  "3": {
+   "n": 626072,
+   "r": NaN,
+   "std_mm": 0.0
+  }
+ },
+ "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/tdsim/var/lidclean/s903004": {
+  "1": {
+   "n": 882085,
+   "r": NaN,
+   "std_mm": 0.0
+  },
+  "2": {
+   "n": 787169,
+   "r": NaN,
+   "std_mm": 0.0
+  },
+  "3": {
+   "n": 693698,
+   "r": NaN,
+   "std_mm": 0.0
+  }
+ },
+ "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/tdsim/var/lidclean/s903005": {
+  "1": {
+   "n": 875345,
+   "r": NaN,
+   "std_mm": 0.0
+  },
+  "2": {
+   "n": 743819,
+   "r": NaN,
+   "std_mm": 0.0
+  },
+  "3": {
+   "n": 657606,
+   "r": NaN,
+   "std_mm": 0.0
+  }
+ },
+ "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/tdsim/var/lidclean/s903008": {
+  "1": {
+   "n": 865103,
+   "r": NaN,
+   "std_mm": 0.0
+  },
+  "2": {
+   "n": 748643,
+   "r": NaN,
+   "std_mm": 0.0
+  },
+  "3": {
+   "n": 647892,
+   "r": NaN,
+   "std_mm": 0.0
+  }
+ },
+ "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/tdsim/var/lidclean/s903009": {
+  "1": {
+   "n": 845895,
+   "r": NaN,
+   "std_mm": 0.0
+  },
+  "2": {
+   "n": 712264,
+   "r": NaN,
+   "std_mm": 0.0
+  },
+  "3": {
+   "n": 586362,
+   "r": NaN,
+   "std_mm": 0.0
+  }
+ },
+ "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/tdsim/var/lidclean/s903012": {
+  "1": {
+   "n": 887641,
+   "r": NaN,
+   "std_mm": 0.0
+  },
+  "2": {
+   "n": 779434,
+   "r": NaN,
+   "std_mm": 0.0
+  },
+  "3": {
+   "n": 699176,
+   "r": NaN,
+   "std_mm": 0.0
+  }
+ },
+ "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/tdsim/var/lidclean/s903013": {
+  "1": {
+   "n": 873732,
+   "r": NaN,
+   "std_mm": 0.0
+  },
+  "2": {
+   "n": 749518,
+   "r": NaN,
+   "std_mm": 0.0
+  },
+  "3": {
+   "n": 651130,
+   "r": NaN,
+   "std_mm": 0.0
+  }
+ },
+ "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/tdsim/var/lidclean/s903016": {
+  "1": {
+   "n": 887194,
+   "r": NaN,
+   "std_mm": 0.0
+  },
+  "2": {
+   "n": 782233,
+   "r": NaN,
+   "std_mm": 0.0
+  },
+  "3": {
+   "n": 701801,
+   "r": NaN,
+   "std_mm": 0.0
+  }
+ },
+ "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/tdsim/var/lidclean/s903017": {
+  "1": {
+   "n": 847694,
+   "r": NaN,
+   "std_mm": 0.0
+  },
+  "2": {
+   "n": 701652,
+   "r": NaN,
+   "std_mm": 0.0
+  },
+  "3": {
+   "n": 593586,
+   "r": NaN,
+   "std_mm": 0.0
+  }
+ },
+ "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/tdsim/var/lidclean/s903020": {
+  "1": {
+   "n": 873123,
+   "r": NaN,
+   "std_mm": 0.0
+  },
+  "2": {
+   "n": 759495,
+   "r": NaN,
+   "std_mm": 0.0
+  },
+  "3": {
+   "n": 683216,
+   "r": NaN,
+   "std_mm": 0.0
+  }
+ },
+ "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/tdsim/var/lidclean/s903021": {
+  "1": {
+   "n": 894342,
+   "r": NaN,
+   "std_mm": 0.0
+  },
+  "2": {
+   "n": 775360,
+   "r": NaN,
+   "std_mm": 0.0
+  },
+  "3": {
+   "n": 690409,
+   "r": NaN,
+   "std_mm": 0.0
+  }
+ }
+}

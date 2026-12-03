@@ -1,0 +1,32 @@
+{
+ "e_b0.0_g0.03": {
+  "_preset": "plate",
+  "edge_blur_px": 0.0,
+  "guide_sigma": 0.03
+ },
+ "e_b0.3_g0.03": {
+  "_preset": "plate",
+  "edge_blur_px": 0.3,
+  "guide_sigma": 0.03
+ },
+ "e_b0.6_g0.03": {
+  "_preset": "plate",
+  "edge_blur_px": 0.6,
+  "guide_sigma": 0.03
+ },
+ "e_b0.3_g0.06": {
+  "_preset": "plate",
+  "edge_blur_px": 0.3,
+  "guide_sigma": 0.06
+ },
+ "e_b0.6_g0.06": {
+  "_preset": "plate",
+  "edge_blur_px": 0.6,
+  "guide_sigma": 0.06
+ },
+ "e_b0.3_g0.015": {
+  "_preset": "plate",
+  "edge_blur_px": 0.3,
+  "guide_sigma": 0.015
+ }
+}

@@ -174,3 +174,37 @@ Temporal error correlation (reported, not fitted): real, ARKit room scale, pose-
 
 ### 8.3 Persistent bias (no plate ground truth: sensitivity, not a fitted value)
 There is no real plate ground-truth depth, so the amplitude of the persistent smooth world-frame bias (`bias_amp_m`, rms; scales 6 / 30 mm as in iphone_v1) is an assumption. It is run at three fixed levels, chosen now from the published bounds and not tuned: low = 0.5 mm (the v3 default; Aalto's repeatability std 0.54 mm at 0.5 m is the only close-range sensor figure), nominal = 1.5 mm (geometric mean of the bounds), high = 4.8 mm (the ARKit error MAD at 0.3-0.5 m range against the Faro reference, `results/lidarsim/arkit/err_by_range.csv`, an UPPER bound because it contains the reference's own error). Everything else is identical across the three levels. All volume results are reported per level; no level is selected by its volume outcome.
+
+## 9. lidar_v3b: what was calibrated, what matched (frozen at commit c9dc2713, before any v3b volume run)
+
+Sweep log (label-free tool, 12 DEV tdsim scenes x 24 frames, `results/lidarsim/calib/report_r1..r6.md`, configs `configs_r*.json`; ARKit edge sweeps `arkit_e*.json`). What each round showed, in order:
+- r1 (dense noise level / blur): lowering the dense noise 3-5x barely moved flat-patch RMS (0.62 -> 0.50 mm): the floor was not the noise.
+- r2/r3 (guide sigma, w_floor, anchor_weight, edge blur): no effect on the floor either (0.39 mm for every solver setting). Sharp edges (edge_blur 0) fail P4 (30-39 % of edges <= 1.5 px, the noise-free grid itself has 30 %); edge_blur 0.8-1.2 passes it.
+- r4 (switch-off ablation: bias, albedo weighting, anchor noise, dense noise, blend all off): patch RMS stayed 0.37 mm (noise-free grid 0.036 mm), temporal sigma 2.7 mm (noise-free 1.88 mm). So the floor came from the densifier. Diagnosis on synthetic tilted planes (tests/test_lidar_v3.py::test_inverse_depth_bilinear...): the disc data term put each anchor's depth up to 0.5 px away from its true position (0.4 mm of bump on a 30-degree plane at 0.4 m, 1.2 mm at 60 degrees) and depth interpolation of an oblique plane is not exact (1/z is linear in the image, z is not).
+- r5: the two opt-in densifier options `data_bilinear` (sub-pixel bilinear data rows) and `densify_inverse` (interpolate 1/z) remove the floor: noise-free patch RMS 0.18 mm vs 0.37 (plane error on synthetic planes 0.001-0.004 mm at 1280x960 render resolution). Anchor noise 0.1 mm + small dense noise then give the declared flat-patch range.
+- r6: edge blur 1.0 px, low-confidence noise multiplier 6 (real low-confidence pixels are 4.4x noisier than confidence-2 pixels: 0.54 vs 0.12 mm), persistent bias moved to the 30 mm scale only (`bias_mix` (0, 1): a 6 mm-scale bias field is incompatible with the 0.15 mm flat-patch RMS) and range exponent of the dense noise 0.5 (real patch RMS is nearly range-flat). The quantile confidence targets of the plate preset (0.7 % + 0.3 %) were kept: they already pass P6.
+Frozen presets `v3b_low` / `v3b_nom` / `v3b_high` in `synth/lidar_v3_presets.json` (identical except the persistent bias amplitude 0.5 / 1.5 / 4.8 mm); profile name `lidar_v3b`; unit tests in `tests/test_lidar_v3.py`; bit-identity of iphone_v2 / v1 / legacy and of v3 defaults / plate preset against the earlier commits: `pipeline/tools/lidarsim_bitident_check.py` (committed; ALL BIT-IDENTICAL).
+
+Match table, plate range (2 real plate scans; simulated = same 12 DEV scenes; `results/lidarsim/calib/report_final.md`; sim_lidar = iphone_v2, sim_v3 = v3 class defaults, sim_v3p = v3 plate preset; nominal bias level shown, low / high differ by <= 0.03 mm on these rows):
+
+| id | statistic | real | noise-free grid | iphone_v2 | v3 defaults | v3 plate | v3b nominal |
+|---|---|---|---|---|---|---|---|
+| P1 | flat 9x9 patch RMS (mm); pass 0.105-0.21 | 0.150 | 0.036 | 0.526 | 0.564 | 0.620 | 0.186 PASS |
+| P2 | 3 px high-pass sigma (mm); 0.16-0.32 | 0.227 | 0.068 | 0.355 | 0.642 | 0.677 | 0.263 PASS |
+| P3a | PSD slope 0.2-0.5 c/px; +-0.5 | -2.38 | -3.14 | -0.41 | -3.87 | -3.26 | -8.15 FAIL |
+| P3b | PSD at 0.3 c/px (mm^2); factor 2 | 0.039 | 0.335 | 0.49 | 0.46 | 0.85 | 0.055 PASS |
+| P4a | edge width median (px); +-0.5 | 3.38 | 1.80 | 3.84 | 3.47 | 2.19 | 3.68 PASS |
+| P4b | share of edges <= 1.5 px; <= 0.01 | 0.0024 | 0.298 | 0.0011 | 0.059 | 0.365 | 0 PASS |
+| P5a | edge RGB-gradient rank; >= 0.90 | 0.945 | 0.842 | 0.759 | 0.722 | 0.763 | 0.828 FAIL |
+| P5b | corr(log depth grad, RGB grad); +-0.08 | 0.427 | 0.399 | 0.325 | 0.382 | 0.476 | 0.468 PASS |
+| P6 | conf 2 / 1 / 0 share; x1.5 | 0.9895 / 0.0081 / 0.0024 | 1 / 0 / 0 | 0.966 / 0.027 / 0.0074 | 0.993 / 0.003 / 0.004 | 0.990 / 0.0070 / 0.0030 | 0.990 / 0.0070 / 0.0030 PASS |
+| P7a | low-conf px touching low-conf px; >= 0.97 | 0.995 | n/a | 0.204 | 0.973 | 0.969 | 0.972 PASS |
+| P7b | residual vs 7x7 median, low-conf (mm); 0.35-0.8 | 0.537 | n/a | 3.02 | 1.11 | 0.91 | 0.440 PASS |
+| P8 | temporal sigma 3-6 cm (mm); 1.3-2.6 | 1.88 | 1.88 | 2.84 | 2.88 | 2.83 | 2.68 FAIL |
+| | targets passed (of 14) | | 3 | 3 | 4 | 4 | 11 |
+
+(P6 counts as three rules; the 14 counts the rules of `eval/lidarsim_calib.py::TARGETS` that are not informational.) Unmatched: P3a (the simulated residual spectrum is far steeper than real; the power sits at the anchor-lattice harmonics 0.1-0.2 cycles/px, the interpolator is smoother than the real upsampler at 0.5 c/px), P5a (content-limited: even the noise-free grid reaches 0.842 < 0.90 on these renders, so the declared rule was unattainable; v3b sits at 0.828), P8 (multi-view residual 2.68 mm vs 1.88 = the noise-free value: v3b is worse than the noise-free grid because the 24x24 anchor interpolation does not reconstruct curved items as well as the real sensor; it passes with 36x36 dots, 2.26 mm, variant `v3b_nom_g36`, at the price of fitting the anchor count, which was declared not fitted, so the main v3b keeps 24x24).
+
+ARKit room scale (12 scenes, 120 frames, real vs simulated with the same estimator; `results/lidarsim/arkit_sim_v3b_nom`): A1 edge profile width real 2.07 px, iphone_v2 3.15, v3 plate 2.05, v3b 4.08 FAIL (plate range wins, as declared; bleed fg / bg 1.6 / 3.9 px vs real 1.1 / 3.4, PASS); A2 RGB-edge following slope real 0.50, v2 0.01, v3 plate 0.48, v3b 0.52 PASS; A3 band-pass survival (0.75 / 1.5 / 3 px, bumps < 2 mm) real 0.53 / 0.77 / 0.92, v2 0.85 / 0.995 / 1.0, v3b 0.21 / 0.54 / 0.92 (small scales over-smoothed: FAIL at 0.75 and 1.5 px, PASS at 3 px); A4 Spearman(conf, abs error) real -0.13, v2 -0.11, v3b -0.10 PASS; (conf, edge distance) real 0.19, v2 0.01, v3b 0.16 PASS. This is calibration, not validation (no held-out scene for either data set).
+
+Persistent-error persistence, indicative and not lag-matched (simulated frames are ~26 degrees apart, real ARKit frames 0.1 s; error vs `gt/depth_clean`, pose-warped with true poses; `results/lidarsim/terr/`; correlation at frame lag 1 / 2 / 3, pixel-weighted over 12 scenes): iphone_v2 0.47 / 0.40 / 0.36, v3 plate 0.34 / 0.29 / 0.26, v3b low / nominal / high 0.56 / 0.49 / 0.45, 0.60 / 0.53 / 0.49, 0.77 / 0.72 / 0.69; real ARKit (0.1 / 0.3 / 0.9 s, room scale, upper bound because the reference error is static) 0.55 / 0.39 / 0.22. The simulated number is dominated by the deterministic edge / item error structure plus the persistent bias, so a low or nominal level of v3b is at least as persistent as the real upper bound; no level is excluded by this.

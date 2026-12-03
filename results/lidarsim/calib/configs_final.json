@@ -1,0 +1,1 @@
+{"f_low": {"preset": "v3b_low", "set": {}}, "f_nom": {"preset": "v3b_nom", "set": {}}, "f_high": {"preset": "v3b_high", "set": {}}, "f_nom_g36": {"preset": "v3b_nom", "set": {"grid_nx": 36, "grid_ny": 36}}}

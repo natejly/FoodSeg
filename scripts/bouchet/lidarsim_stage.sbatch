@@ -65,6 +65,9 @@ case $STAGE in
   V=${VARIANT:?}; d=$VAR/$V; [ $V = lidar ] && d=$GEN/scans; [ $V = lidclean ] && d=$S/tdsim/var/lidclean
   while read -r s; do printf 'tdsim\t%s/%s\n' $d $s; done < $LISTS/scenes_dev.txt > $LISTS/sb_$V.txt
   python -u -m eval.surfbias_run --list $LISTS/sb_$V.txt --out $S/lidarsim/sb --tag $V --rungs ${RUNGS:-B,P} --shard $T --nshards $N ${LIMIT:+--limit $LIMIT};;
+ terr)         # indicative temporal error correlation (simulated frames ~26 deg apart): TDIR=<dir with scene dirs> TNAME=<label>
+  mkdir -p $S/lidarsim/terr
+  python -u -m eval.lidarsim_calib terr --json $S/lidarsim/terr/${TNAME:?}.json $(head -${NSC:-12} $LISTS/scenes_dev.txt | sed "s#^#${TDIR:?}/#");;
  maps)
   SPEC=""; for v in ${VARIANTS:-lidar v3p v3a}; do d=$VAR/$v; [ $v = lidar ] && d=$GEN/scans; SPEC="$SPEC,$v=$d"; done
   python -u -m eval.lidarsim_maps --scans ${SPEC#,} --scene ${SCENE:?} --frames ${FRAMES:-3} --out $S/lidarsim/maps/${SCENE}.png --json $S/lidarsim/maps/${SCENE}.json;;
