@@ -144,7 +144,7 @@ def nbv_cmd(a) -> None:
                    "gt_ml": rows[gid].get("gt_ml"), "min_el_stock": float(cam_elevation(vs.T, cents[gid], n).min()),
                    "belief_now": belief_metrics(plan, list(range(len(vs))))}
             if a.low_root:                                  # predicted gain of the extra frames of a larger pool capture of the same scene
-                ld = R.load_scene(Path(a.low_root), a.low_tag, sset, scene, a.rung)
+                ld = R.load_scene(Path(a.low_root), a.low_tag, a.low_set, scene, a.rung)
                 if ld is not None:
                     mt = ld[0]
                     extra = mt["T"][len(vs):]
@@ -222,6 +222,7 @@ def main(argv=None) -> None:
             p.add_argument("--scenes", default=None)
             p.add_argument("--low-root", default=None)
             p.add_argument("--low-tag", default=None)
+            p.add_argument("--low-set", default="lowring")
     a = ap.parse_args(argv)
     {"plan": plan_cmd, "nbv": nbv_cmd, "cost": cost_cmd}[a.cmd](a)
 
