@@ -217,6 +217,8 @@ If H_anchor fails (fraction < 0.5 or CI includes 0): the finding is "no detectab
 
 The frozen DEV arms of section 7 (ident, a_icp, b_pg, e_dn, e_bias, c_col, f1-f4 and their gravity-anchored variants where run) with their iphone_v2 settings unchanged, on iphone_v2, v3b_low, v3b_nom, v3b_high and noise-free (`lidclean`), same statistics plus paired deltas against B and the fraction of the B -> P gap closed in pose error and in volume. If an arm that was null under iphone_v2 closes a real part of the gap under v3b_nom this is said plainly and ONE confirmatory experiment is proposed, not run.
 
+Frozen at the commit that contains this line: `pipeline/eval/posefix_arm_chosen.json` (a_icp passes 2 / Tukey fraction 0.3; b_pg angle 30 deg; e_dn TSDF method; e_bias grid 32 x 24, smoothness 1; c_col lambda_geometric 0.968, 3 passes, a single grid point because the gate rejects almost every update; f3 pose arm = b_pg by the selection rule; f1 = a_icp + e_dn, f2 = b_pg + e_dn, f4 = a_icp + e_bias + e_dn). Arms run: ident, oracle_pose, a_icp, b_pg, e_dn, c_col, e_bias, f1, f2, f3, f4; gravity-anchored variants of ident, a_icp, b_pg, e_dn, f1 (all sensors); d_dish and the rot-scale / TEST stages are not part of this check.
+
 ### 8.3 Step 3 (report only)
 
 What the simulator's drift model produces against what is known for real ARKit (`docs/REAL_CHECK.md`: table tilt 0.3-0.8 deg; the gsrecon real-scan fit moved poses 4-5 mm): one paragraph, from files only. Written with the results (below).

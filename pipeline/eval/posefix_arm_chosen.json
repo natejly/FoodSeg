@@ -15,5 +15,8 @@
  },
  "e_dn": {
   "method": "tsdf"
+ },
+ "f3": {
+  "pose_arm": "b_pg"
  }
 }
