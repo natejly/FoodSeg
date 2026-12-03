@@ -101,6 +101,9 @@ class LidarParams:
         if profile == "lidar_v3":       # opt-in sparse-dToF + RGB-guided upsampler sensor (synth/lidar_v3.py); returns a LidarV3Params
             from .lidar_v3 import LidarV3Params
             return LidarV3Params.for_scan(rng)
+        if profile == "lidar_v3b":      # opt-in plate-range-calibrated variant of lidar_v3 (docs/LIDAR_SIM_V3.md section 8); nominal persistent-bias level
+            from .lidar_v3 import LidarV3Params
+            return LidarV3Params.preset("v3b_nom", base=LidarV3Params.for_scan(rng))
         raise ValueError(f"unknown noise profile {profile!r}")
 
     @classmethod
@@ -184,7 +187,7 @@ class PoseNoiseParams:
     @classmethod
     def sample(cls, rng: np.random.Generator, profile: str = "legacy") -> "PoseNoiseParams":
         """Same draws for every profile; iphone_v2 only widens the rotation-step range (real per-frame tilt is ~2x v1's)."""
-        rot = V2_ROT_STEP_DEG if profile in ("iphone_v2", "lidar_v3") else (0.05, 0.2)
+        rot = V2_ROT_STEP_DEG if profile in ("iphone_v2", "lidar_v3", "lidar_v3b") else (0.05, 0.2)
         return cls(trans_step_m=float(rng.uniform(0.0005, 0.003)), rot_step_deg=float(rng.uniform(*rot)),
                    momentum=float(rng.uniform(0.3, 0.8)))
 
@@ -286,7 +289,7 @@ def simulate(depth_hr: np.ndarray, rgb: np.ndarray, K_hr: np.ndarray, rng: np.ra
 
     Returns depth, smooth_depth (256x192 float32), conf (uint8) and clean (256x192, no noise).
     """
-    if getattr(p, "profile", None) == "lidar_v3":       # opt-in hook: params from LidarParams.for_profile("lidar_v3") -> synth.lidar_v3
+    if getattr(p, "profile", None) in ("lidar_v3", "lidar_v3b"):       # opt-in hook: params from LidarParams.for_profile("lidar_v3") -> synth.lidar_v3
         from .lidar_v3 import simulate_v3
         return simulate_v3(depth_hr, rgb, K_hr, rng, p, c2w=c2w, seg=seg, translucent=translucent)
     H, W = depth_hr.shape

@@ -13,6 +13,8 @@
 #   run        CPU array  VARIANT=v3p COND=sam|gt NSHARD=8 : eval.tdsim_run (work stealing) -> $RUNS/<VARIANT>_<COND>/tdsim/<scene>.json  (VARIANT=lidar = iphone_v2 baseline)
 #   score      CPU        ARMS=lidar_sam,v3p_sam,... BASE=lidar_sam SPLIT=dev|test|all OUTN=name [PAIRS=a:b,...]: eval.lidarsim_score -> $S/lidarsim/results/$OUTN
 #   labelfree  CPU        VARIANTS="lidar v3p v3a": eval.lidarsim_labelfree on the scans -> $S/lidarsim/labelfree/<variant>/ (real scans: $REAL)
+#   calib      CPU        NAME=<config name> CFG=<configs json> [NSC=12]: eval.lidarsim_calib sim (DEV scenes only, label-free stats; v3b calibration) -> $S/lidarsim/calib
+#   calibrep   CPU        NAMES=a,b,...: eval.lidarsim_calib report (+ earlier groups) -> $S/lidarsim/calib/report_$OUTN.md
 #   maps       CPU        SCENE=s903000 FRAMES=3,12 VARIANTS="lidar v3p v3a" : eval.lidarsim_maps -> $S/lidarsim/maps/
 # Reads (never writes) $S/tdsim/{gen/{scans,raw,specs}, dump} and $P/tdsim/{scenes.txt,stack_sam_v2.pkl}.
 set -euo pipefail
@@ -51,6 +53,13 @@ case $STAGE in
     python -u -m eval.lidarsim_labelfree run --group sim_$v --out-dir $OUT --max-frames 24 $(head -${NSCN:-24} $LISTS/scenes_dev.txt | sed "s#^#$d/#")
   done
   python -u -m eval.lidarsim_labelfree table --dir $OUT --md summary.md;;
+ calib)
+  python -u -m eval.lidarsim_calib sim --gen $GEN --scenes $LISTS/scenes_dev.txt --out $S/lidarsim/calib --name ${NAME:?} --cfg ${CFG:?} --n-scenes ${NSC:-12} --jobs ${SLURM_CPUS_PER_TASK:-4};;
+ calibrep)
+  python -u -m eval.lidarsim_calib report --root $S/lidarsim/calib --real-dir $S/lidarsim/labelfree --names "${NAMES:-}" --md $S/lidarsim/calib/report_${OUTN:-all}.md --scene-filter $LISTS/scenes_dev.txt --n-scenes ${NSC:-12} --extra ${EXTRA:-};;
+ lfclean)     # content ceiling: label-free stats of the noise-free LiDAR grid (tdsim var/lidclean) on the first NSC DEV scenes
+  mkdir -p $S/lidarsim/calib/lf
+  python -u -m eval.lidarsim_labelfree run --group clean --out-dir $S/lidarsim/calib/lf --max-frames 24 --jobs ${SLURM_CPUS_PER_TASK:-4} $(head -${NSC:-12} $LISTS/scenes_dev.txt | sed "s#^#$S/tdsim/var/lidclean/#");;
  maps)
   SPEC=""; for v in ${VARIANTS:-lidar v3p v3a}; do d=$VAR/$v; [ $v = lidar ] && d=$GEN/scans; SPEC="$SPEC,$v=$d"; done
   python -u -m eval.lidarsim_maps --scans ${SPEC#,} --scene ${SCENE:?} --frames ${FRAMES:-3} --out $S/lidarsim/maps/${SCENE}.png --json $S/lidarsim/maps/${SCENE}.json;;
