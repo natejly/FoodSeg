@@ -294,6 +294,95 @@ def report(a) -> str:
         els = np.array(els)
         if len(els):
             L.append(f"| {ch_name} | {len(els)} | {els.mean():.1f} | {np.mean(els < 30):.2f} | {np.mean((els >= 30) & (els < 55)):.2f} | {np.mean(els >= 55):.2f} |")
+    # ---- validation against the low-ring track's oracle (visibility from any direction)
+    if getattr(a, "oracle", None):
+        orc = {}
+        for f in sorted(Path(a.oracle).glob("s*.json")):
+            j = json.loads(f.read_text())
+            for it in j["items"]:
+                orc[(j["scene"], int(it["id"]))] = it
+        rows_o = []
+        for sc, ch in chains.items():
+            st24 = next(x for x in ch["chains"]["U"]["steps"] if x["k"] == 24)
+            stf = ch["chains"]["U"]["steps"][-1]
+            for g in stf["items"]:
+                o = orc.get((sc, int(g)))
+                if not o:
+                    continue
+                gt = ch["items"][g]["gt_ml"]
+                rows_o.append({"scene": sc, "gid": g, "cls": o["cls"], "kind": ch["items"][g]["kind"], "oracle15": o["residual_el15_pct"], "oracle0": o["residual_el0_pct"], "floor_full": 100 * stf["items"][g]["U_empty_unobs_ml"] / gt,
+                               "floor_24": 100 * st24["items"][g]["U_empty_unobs_ml"] / gt, "Rfloor_full": 100 * stf["items"][g]["R_floor_ml"] / max(stf["items"][g]["v_exp_fit"], 1e-9), "C_full": 100 * stf["items"][g]["C"]})
+        L += ["", "## 10. Against the oracle floor of the low-ring track (envelope of the item seen from every direction at elevation >= 15 deg; residual = overcount of that envelope, % of V_true)", "",
+              "| stratum | items | oracle residual el15 (median %) | true unseen-empty of the 32-frame pool (median %) | of the 24 stock frames (median %) | rho (pool floor, oracle) | rho (R_floor, oracle) | rho (C, oracle) |", "|---|---|---|---|---|---|---|---|"]
+        for name, f in (("all", lambda r: True), ("plate", lambda r: r["kind"] == "plate"), ("bowl", lambda r: r["kind"] == "bowl")) + tuple((c_, (lambda r, c_=c_: r["cls"] == c_)) for c_ in sorted({r["cls"] for r in rows_o})):
+            rr = [r for r in rows_o if f(r)]
+            if len(rr) < 5:
+                continue
+            o15 = np.array([r["oracle15"] for r in rr]); ff = np.array([r["floor_full"] for r in rr])
+            res[f"oracle|{name}"] = {"n": len(rr), "oracle_med": float(np.median(o15)), "floor_full_med": float(np.median(ff)), "floor_24_med": float(np.median([r["floor_24"] for r in rr])),
+                                    "rho_floor": S.spearman(ff, o15), "rho_Rfloor": S.spearman([r["Rfloor_full"] for r in rr], o15), "rho_C": S.spearman([r["C_full"] for r in rr], o15)}
+            L.append(f"| {name} | {len(rr)} | {np.median(o15):.1f} | {np.median(ff):.1f} | {np.median([r['floor_24'] for r in rr]):.1f} | {S.spearman(ff, o15):.2f} | {S.spearman([r['Rfloor_full'] for r in rr], o15):.2f} | {S.spearman([r['C_full'] for r in rr], o15):.2f} |")
+        gap = np.array([r["floor_full"] - r["oracle15"] for r in rows_o])
+        L += ["", f"Pool floor minus oracle residual (percentage points of V_true) over {len(rows_o)} items: median {np.median(gap):.1f}, 25-75 % [{np.percentile(gap, 25):.1f}, {np.percentile(gap, 75):.1f}], 90th percentile {np.percentile(gap, 90):.1f}; items within 2 points of the oracle: {np.mean(np.abs(gap) <= 2):.2f}; "
+              f"items where the 32-frame pool still leaves > 5 points more than the oracle floor: {int(np.sum(gap > 5))}."]
+        res["oracle|gap"] = {"median": float(np.median(gap)), "q": [float(np.percentile(gap, 25)), float(np.percentile(gap, 75))], "n": len(rows_o), "n_over5": int(np.sum(gap > 5)), "within2": float(np.mean(np.abs(gap) <= 2))}
+    # ---- the low frames chosen by the greedy capture from scratch
+    L += ["", "## 7b. Does the greedy capture from scratch (G) pick the low frames? Share of the first k picks that are the 8 appended low-ring frames (random expectation 8 / 32 = 0.25)", "", "| k | mean share of low-ring frames among the picks | scenes |", "|---|---|---|"]
+    for k in (8, 12, 16, 24):
+        sh = [np.mean([i >= ch["start"] for i in ch["chains"]["G"]["order"][:k]]) for ch in chains.values()]
+        res[f"lowpick|{k}"] = float(np.mean(sh))
+        L.append(f"| {k} | {np.mean(sh):.2f} | {len(sh)} |")
+    # ---- stock volume stage at the stop sets
+    if getattr(a, "stop", None):
+        stp = {r: rows_of(a.stop, "stop", r) for r in ("B", "P", "NP")}
+        L += ["", "## 9. The stock volume stage at the stop sets (odd scenes; per-item APE / signed bias, medians, paired against the 24 stock frames T0 and the full 32-frame pool T2; scene-clustered CI)", "",
+              "| sequence | rule | rung | n items | frames median | APE stop | APE T0 | APE T2 | d APE stop - T0 | d APE stop - T2 | signed stop | signed T0 | signed T2 |", "|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
+        for ch_name in ("U", "G24"):
+            for fam, rule in sel["selected"].items():
+                for rung in ("B", "P", "NP"):
+                    keys, frs = [], []
+                    for sc in odd:
+                        for g in chains[sc]["items"]:
+                            k_ = (f"{sc}__stop_{fam}_{ch_name}", int(g))
+                            r_stop = None
+                            # stop rows are keyed by the subset scene name
+                            r_stop = stp[rung].get(k_)
+                            r0, r2 = t0[rung].get((sc, int(g))), t2[rung].get((sc, int(g)))
+                            if r_stop and r0 and r2:
+                                keys.append((sc, g, r_stop, r0, r2))
+                        frs.append(len(stop_frames_one(chains[sc], rule, ch_name)[2]))
+                    if len(keys) < 8:
+                        continue
+                    scs = np.array([x[0] for x in keys])
+                    gt = np.array([x[2]["gt_ml"] for x in keys])
+                    est = {n: np.array([x[i]["v_final_ml"] for x in keys]) for n, i in (("stop", 2), ("T0", 3), ("T2", 4))}
+                    ap = {n: S.ape(v, gt) for n, v in est.items()}
+                    sg = {n: S.signed(v, gt) for n, v in est.items()}
+                    cells = {n: S.boot(scs, {"x": ap[n]}, lambda x: np.median(x), a.boot) for n in ap}
+                    sgc = {n: S.boot(scs, {"x": sg[n]}, lambda x: np.median(x), a.boot) for n in sg}
+                    d0 = S.boot(scs, {"a": ap["stop"], "b": ap["T0"]}, lambda a, b: np.median(a) - np.median(b), a.boot)
+                    d2 = S.boot(scs, {"a": ap["stop"], "b": ap["T2"]}, lambda a, b: np.median(a) - np.median(b), a.boot)
+                    res[f"stock_stop|{ch_name}|{fam}|{rung}"] = {"ape": cells, "signed": sgc, "d_vs_T0": d0, "d_vs_T2": d2, "n": len(keys), "frames_median": float(np.median(frs))}
+                    L.append(f"| {ch_name} | {fam} | {rung} | {len(keys)} | {np.median(frs):.0f} | {S.fmt(cells['stop'])} | {S.fmt(cells['T0'])} | {S.fmt(cells['T2'])} | {S.fmt(d0)} | {S.fmt(d2)} | {S.fmt(sgc['stop'])} | {S.fmt(sgc['T0'])} | {S.fmt(sgc['T2'])} |")
+    # ---- trajectories along the three sequences (rule independent)
+    L += ["", "## 8. Trajectories along the sequences (median over all items; the true unseen-empty volume U_empty_unobs as % of V_gt, belief C as %, surface blocks with >= 10 points (%), V_E error)", "",
+          "| sequence | k | U_empty_unobs % V_gt (median) | p90 | belief C % (median) | blocks >= 10 pts % | belief V_E APE % (median) | belief V_E signed % |", "|---|---|---|---|---|---|---|---|"]
+    for ch_name, ks_ in (("U", (6, 12, 18, 24, 28, 32)), ("G", (6, 12, 18, 24, 28, 32)), ("G24", (24, 26, 28, 30, 32))):
+        for k in ks_:
+            ue, cc, g10, ve = [], [], [], []
+            for sc, ch in chains.items():
+                steps = ch["chains"][ch_name]["steps"]
+                st = next((x for x in steps if x["k"] == k), None)
+                if st is None:
+                    continue
+                for g, it in st["items"].items():
+                    gt = ch["items"][g]["gt_ml"]
+                    ue.append(100 * it["U_empty_unobs_ml"] / gt); cc.append(100 * it["C"]); g10.append(100 * it["green"]["10_1"]); ve.append(100 * (it["v_exp_fit"] - gt) / gt)
+            if ue:
+                res[f"traj|{ch_name}|{k}"] = {"Ueu_med": float(np.median(ue)), "Ueu_p90": float(np.percentile(ue, 90)), "C_med": float(np.median(cc)), "g10_med": float(np.median(g10)), "ve_ape_med": float(np.median(np.abs(ve))), "ve_signed_med": float(np.median(ve)), "n": len(ue)}
+                L.append(f"| {ch_name} | {k} | {np.median(ue):.1f} | {np.percentile(ue, 90):.1f} | {np.median(cc):.1f} | {np.median(g10):.0f} | {np.median(np.abs(ve)):.1f} | {np.median(ve):+.1f} |")
+    # oracle stop: smallest prefix with true gap <= 1 % of V_gt, for items of each scene (scene-level: all items), vs the rules
+    L += ["", "Oracle stop (smallest recorded-order prefix at which every item of the scene is within 1 % of V_gt of its full-pool unseen-empty volume): median frames " + str(int(np.median([next((st["k"] for st in ch["chains"]["U"]["steps"] if all(100 * (st["items"][g]["U_empty_unobs_ml"] - ch["chains"]["U"]["steps"][-1]["items"][g]["U_empty_unobs_ml"]) / ch["items"][g]["gt_ml"] <= 1.0 for g in st["items"])), 32) for ch in chains.values()]))) + " (scenes: " + str(len(chains)) + ")"]
     a.out.mkdir(parents=True, exist_ok=True)
     (a.out / "c3_report.json").write_text(json.dumps(res, indent=1, default=float))
     (a.out / "c3_report.md").write_text("\n".join(L))
@@ -315,6 +404,8 @@ def main(argv=None) -> None:
     s2.add_argument("--t2", type=Path, required=True)
     s2.add_argument("--tag2", default="lr_T2")
     s2.add_argument("--boot", type=int, default=S.B_DEFAULT)
+    s2.add_argument("--stop", type=Path, default=None, help="root of the stock runs at the stop sets (tag 'stop')")
+    s2.add_argument("--oracle", type=Path, default=None, help="the low-ring oracle directory (per-scene json: items with residual_el15_pct)")
     s2.add_argument("--out", type=Path, required=True)
     s3 = sub.add_parser("stopsets")
     s3.add_argument("--chains", type=Path, required=True)
