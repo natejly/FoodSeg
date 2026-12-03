@@ -162,6 +162,8 @@ def test_single_box_rests_flat_on_the_dish(tmp_path):
     r = m["items"][0]
     assert r["dish_gap_mm"] < 1.0 and r["support"] == "dish"
     assert spec["physics"]["rest"]["settle_at_rest"] and spec["physics"]["engine"] == "bullet_plating"
+    rs = spec["plating"]["resim"]                                         # the equilibrium gate: a fresh rebuild of the written poses barely moves
+    assert rs["max_move_mm"] <= plating.RESIM_MM and rs["max_rot_deg"] <= plating.RESIM_DEG
     assert r["tilt_flat_deg"] < 2.0 or r["tilt_flat_deg"] > 85.0 or True      # orientation is whichever stable pose was drawn
 
 

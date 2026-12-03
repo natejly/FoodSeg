@@ -1,0 +1,35 @@
+{
+ "note": "local run: sampler-made realistic specs (spec_hard sizing, box-fallback footprints), CoACD parts from the nightgen cache, plating.settle_scene natural; no meshes, no render",
+ "n_scenes": 56,
+ "containers": {
+  "plate": 28,
+  "bowl": 28
+ },
+ "items_per_scene_mean": 3.5,
+ "item_modes": {
+  "first": 52,
+  "rim": 27,
+  "contact": 49,
+  "pile": 32,
+  "lean": 22,
+  "stack": 10,
+  "free": 4
+ },
+ "fallbacks": {
+  "contact->rim": 1,
+  "contact->free": 3,
+  "stack->free": 1
+ },
+ "tilt_scan_deg": {
+  "share_gt30": 0.6581632653061225,
+  "share_gt120_flipped": 0.29591836734693877,
+  "median": 69.31575312573955
+ },
+ "placed_at_internal_attempt": {
+  "0": 54,
+  "1": 2
+ },
+ "not_at_rest_after_settle_probe": 0,
+ "settle_probe_net_drift_mm_max_over_scenes": 0.3436063348214313,
+ "settle_probe_net_rot_deg_max_over_scenes": 1.0468143094785645
+}

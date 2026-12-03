@@ -64,6 +64,8 @@ LEAN_DEG = (25.0, 60.0)
 STACK_OVERLAP = (0.25, 0.80)            # share of the item's footprint that lies over its support
 FREE_MARGIN_MM = (3.0, 10.0)
 MAX_OVER_RIM_MM = 10.0                  # an item may stand this far above a bowl's rim
+PROBE_DRIFT_MM, PROBE_ROT_DEG = 0.5, 1.0     # the final probe's rest thresholds over its 0.5 s window (net): a creeping item (a few mm over seconds) must not pass
+RESIM_S, RESIM_MM, RESIM_DEG = 3.0, 2.0, 5.0     # gate: a fresh rebuild of the written poses (dt/2, no damping) may not move any item more than this in RESIM_S seconds
 PROBE_ROUNDS = 3                        # final rest probes of 2 s (0.5 s measurement window); the scene is flagged not-at-rest when the last one still moves
 MAX_ATTEMPTS = 4                        # whole-scene re-draws when an item leaves the dish / does not rest
 PILE_MAX_SIZE_M = 0.075                 # a food is poured only when its longest side is below this
@@ -737,7 +739,12 @@ def settle_scene(spec: dict, scene_dir: Path, cfg: PlatingConfig, scene_id: str 
             ok, why = _validate(spec, items, world, rec)
             if ok:
                 _write(spec, items, geoms, world, cfg, rec, attempt, log)
-                return spec
+                chk = verify_rest(spec, scene_dir, seconds=RESIM_S)        # fresh world from the written poses, halved time step, no damping
+                moved_mm, moved_deg = max(chk["from_stored_mm"]), max(chk["from_stored_deg"])
+                spec["plating"]["resim"] = {"seconds": RESIM_S, "max_move_mm": moved_mm, "max_rot_deg": moved_deg}
+                if moved_mm <= RESIM_MM and moved_deg <= RESIM_DEG:
+                    return spec
+                why = f"pose not an equilibrium: an item moved {moved_mm:.1f} mm / {moved_deg:.1f} deg in a fresh {RESIM_S:.0f} s re-simulation"
             last_err = why
             log(f"[plating] {sid} attempt {attempt}: {why}")
         except _Unplaced as e:
@@ -945,7 +952,7 @@ def _write(spec, items, geoms, world: World, cfg, rec, attempt, log) -> None:
                     pp.append(c), vv.append(v), ww.append(w), rr.append(R_)
                 pos.append(pp), vel.append(vv), angv.append(ww), rots.append(rr)
         world.sync()
-        rest = rest_from_poses(np.array(ts), np.array(pos), np.array(rots), np.array(vel), np.array(angv))
+        rest = rest_from_poses(np.array(ts), np.array(pos), np.array(rots), np.array(vel), np.array(angv), drift_mm=PROBE_DRIFT_MM, rot_deg=PROBE_ROT_DEG)
         if rest["settle_at_rest"]:
             break
     rest["probe_rounds"] = rounds
