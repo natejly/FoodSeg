@@ -527,7 +527,10 @@ final class FrontScanRecorder: NSObject, ObservableObject, AVCaptureDataOutputSy
             "timestamp": t,                                              // colour PTS, host-time clock, s
             "depthTimestamp": ds.timestamp.seconds,                      // depth PTS, same clock, s
             "systemUptimeAtReceipt": ProcessInfo.processInfo.systemUptime,
-            "trackingState": "none",
+            // PLACEHOLDER: pipeline/foodscan/loader.py good_frames() keeps only "normal". Real state: no tracking,
+            // poses estimated offline (poseSource none). See tracking_state_is_placeholder.
+            "trackingState": "normal",
+            "tracking_state_is_placeholder": true,
             // Placeholder 4x4 identity (row-major nesting as the rear mode) so pipeline/foodscan/loader.py can
             // parse the record. NOT a pose; see transform_is_placeholder.
             "transform": [[1, 0, 0, 0], [0, 1, 0, 0], [0, 0, 1, 0], [0, 0, 0, 1]] as [[Float]],
@@ -555,7 +558,18 @@ final class FrontScanRecorder: NSObject, ObservableObject, AVCaptureDataOutputSy
                  [k[0][1] * sy, k[1][1] * sy, k[2][1] * sy],
                  [k[0][2], k[1][2], k[2][2]]]
             }
-            frame["intrinsics"] = rows(sx, sy)                           // for the full-res colour image
+            // The loader derives depth intrinsics as diag(dw/rw, dh/rh) @ K, right only if colour and depth have
+            // the same aspect (same field of view). If not, pre-multiply the depth map's own calibration by
+            // diag(rw/dw, rh/dh) so that scaling cancels out (same trick as the legacy ARKit path). The raw
+            // matrix stays in `intrinsicMatrix`.
+            if abs(Float(iw) / Float(ih) - Float(dw) / Float(dh)) > 0.01 {
+                let kd = (0..<3).map { r in (0..<3).map { c in rows(Float(dw) / Float(ref.width), Float(dh) / Float(ref.height))[r][c] } }
+                let a = Float(iw) / Float(dw), b = Float(ih) / Float(dh)
+                frame["intrinsics"] = [kd[0].map { $0 * a }, kd[1].map { $0 * b }, kd[2]]
+                frame["intrinsicsNote"] = "depth-map calibration pre-scaled for the loader (colour and depth aspect differ)"
+            } else {
+                frame["intrinsics"] = rows(sx, sy)                       // for the full-res colour image
+            }
             frame["intrinsicMatrix"] = rows(1, 1)                        // raw, in reference-dimension pixels
             frame["intrinsicMatrixReferenceDimensions"] = [Double(ref.width), Double(ref.height)]
             frame["pixelSize"] = Double(cal.pixelSize)                   // mm
@@ -674,6 +688,8 @@ final class FrontScanRecorder: NSObject, ObservableObject, AVCaptureDataOutputSy
             "pose_source": "none",
             "transform_is_placeholder": true,
             "transform_note": "frames.jsonl transform is the 4x4 identity placeholder (loader compatibility), NOT a pose",
+            "tracking_state_is_placeholder": true,
+            "tracking_state_note": "frames.jsonl trackingState is always \"normal\" only because the loader's good_frames() requires it; the real state is: no tracking, poses estimated offline (poseSource none)",
             "capture_api": "avfoundation",
             // Legacy camelCase keys: the Python loader already treats poseSource "none" as "estimate poses".
             "depthSource": "truedepth",

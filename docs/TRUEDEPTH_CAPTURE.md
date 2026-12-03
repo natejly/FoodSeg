@@ -68,6 +68,8 @@ Top level (all in one JSON object, keys sorted):
 | `pose_source` | `"none"` (rear: `"arkit"`) |
 | `transform_is_placeholder` | `true`: frames.jsonl `transform` is an identity placeholder, not a pose |
 | `transform_note` | text explaining the above |
+| `tracking_state_is_placeholder` | `true`: frames.jsonl `trackingState` is `"normal"` only because the loader requires it |
+| `tracking_state_note` | the real state is "no tracking; poses estimated offline (poseSource none)" |
 | `capture_api` | `"avfoundation"` |
 | `depthSource`, `poseSource` | legacy keys kept for the Python loader: `"truedepth"`, `"none"` |
 | `rgbFormat`, `depthFormat` | human-readable descriptions |
@@ -97,7 +99,8 @@ Field names are camelCase to match the rear format and the Python loader.
 | `timestamp` | colour `CMSampleBuffer` presentation time, seconds, host-time clock |
 | `depthTimestamp` | synchronized depth timestamp, seconds, same clock (equal to or very close to `timestamp`) |
 | `systemUptimeAtReceipt` | `ProcessInfo.systemUptime` when the callback ran (diagnostic, includes pipeline latency) |
-| `trackingState` | always `"none"` |
+| `trackingState` | always `"normal"`, a PLACEHOLDER (as the legacy ARKit face path writes); real state: no tracking, poses estimated offline |
+| `tracking_state_is_placeholder` | always `true` |
 | `transform` | 4x4 identity, nested as 4 rows of 4 (same convention as the rear mode). A PLACEHOLDER, not a pose; poses are estimated offline |
 | `transform_is_placeholder` | always `true` |
 | `imageWidth`, `imageHeight`, `depthWidth`, `depthHeight` | sizes of the saved files |
@@ -145,7 +148,7 @@ part of offline pose estimation (the front camera looks along the device's +Z sc
 
 ## Differences from the rear format
 
-- `transform` is an identity placeholder (`transform_is_placeholder: true`) and `trackingState` is `"none"`; `meta.sensor/pose_source/capture_api` identify the mode.
+- `transform` is an identity placeholder (`transform_is_placeholder: true`) and `trackingState` is a `"normal"` placeholder (`tracking_state_is_placeholder: true`); `meta.sensor/pose_source/capture_api` identify the mode.
 - No `smooth_depth/`, no `conf/`; adds `imu.jsonl`.
 - Depth size is device-dependent (not 256x192) and invalid depth is 0 (rear LiDAR also uses 0 for no return).
 - Per-frame calibration extras (reference dimensions, pixel size, distortion, extrinsics, accuracy, quality).
@@ -162,17 +165,34 @@ None when absent); `smooth_depth/` is read only when `smoothed=True` is requeste
 (`_use_odometry`) to produce poses.
 
 The front output satisfies all of the above: every key present with the right shape, `transform` the identity,
-`intrinsics` non-null, no `conf/`, no `smooth_depth/`.
+`trackingState` `"normal"` (so `good_frames()` keeps every frame), `intrinsics` non-null, no `conf/`, no `smooth_depth/`.
+`poseSource`/`pose_source` stay `"none"`, so `Scan(poses="auto")` routes to depth odometry (`_use_odometry` ->
+`refine_scan`). `smoothed=True` is unsupported for front scans (`smooth_depth/` is absent and not faked); no code in
+`pipeline/foodscan/` calls it on the odometry path.
 
-Requirements the front scan still cannot meet:
+#### Would the odometry path accept a front scan? (from reading `depth_odometry.py` and `loader.py`; nothing was run)
 
-- `Scan.good_frames()` keeps only frames with `trackingState == "normal"`, and `fuse.py`, `volume.py`, `run_meal.py`,
-  `naming.py` and `refine_poses.py` all go through it. Front frames use `"none"` (by instruction), so those paths get
-  zero frames. Either the loader must treat `"none"` as usable when `poseSource == "none"`, or this app would have to write
-  `"normal"` (as the legacy ARKit face path does). Decision for Nate; not changed here.
-- Odometry (`depth_odometry.refine_scan`) is untested against these scans: depth size, sparse/invalid depth as 0, and intrinsics
-  derived with `diag(dw/rw, dh/rh) @ K` assume colour and depth cover the same field of view.
-- Loader-side, unmodelled: `smooth_depth/` requests fail (no such files); the legacy path copied depth there.
+Walk-through of `refine_scan`: it opens the scan with `poses="arkit"` (no runaway check), sets `no_prior = poseSource == "none"`,
+computes `_level_pose(frame 0)` (RANSAC table plane in frame 0, camera placed above it, +Y up), builds a depth cloud per frame with
+`masked_depth(max_depth=1.5)`, then registers frame to frame with ICP (default method used by the loader cache is features + table drop).
+
+Accepted as written:
+- Depth 0 = invalid: `masked_depth` zeroes non-finite and over-range values and the clouds use `np.nonzero(d)`, so 0 is simply skipped.
+- Missing `conf/`: `confidence()` returns None and `masked_depth` skips the confidence mask (all valid depth is used). The "high-confidence" wording in the code is then moot.
+- Missing `smooth_depth/`: never read on this path.
+- Identity transforms and `trackingState: "normal"`: this is the intended `no_prior` case; seeds become constant velocity / identity.
+- Depth and colour sharing one field of view: `K_depth = diag(dw/rw, dh/rh) @ K` is then correct. If the saved sizes have different aspects, the app writes depth-map-based intrinsics pre-scaled so the loader's scaling cancels (`intrinsicsNote` in the frame), but `K_rgb`, used by the feature (SIFT/PnP) method, is then only nominal for colour.
+- Native rate: no code depends on the rate except the comments ("15 fps") and `MAX_STEP_T/R` (5 cm, 10 deg per frame), which are looser at 30 fps; `KEY_GAP = 4` becomes about 0.13 s instead of 0.27 s.
+
+Things that could trip it:
+- Empty scan: `_level_pose(fr[0])` and `ark[0]` raise on zero frames (e.g. every frame skipped as `no_calibration`).
+- `_level_pose` needs >= 500 valid depth points in frame 0 and a plane holding >= 30% of them within 6 mm; otherwise it silently returns identity (camera at origin, no up direction), and everything downstream that assumes +Y up (table-plane step, `run_meal` support fit with `up_hint=+Y`) is then wrong. Start the scan looking at the table.
+- Raw (unfiltered) TrueDepth depth has holes and flying pixels at edges; the odometry was tuned on filtered ARKit data. Voxel size 1.5 cm hides most of it, but this is untested.
+- Lens distortion is not corrected anywhere in the loader/odometry (`distCoeffs=None` in PnP); the saved calibration tables are not used.
+- Cost: `pcs` holds a cloud per frame per scale, and the 'features' method runs SIFT on every full-res RGB. At 30 fps x 30 s = 900 frames this is roughly twice the data of a 15 fps rear scan (memory and run time).
+- The cache `frames_refined_features_drop.jsonl` is written into the scan directory (it must be writable) and `_use_odometry` asserts its indices match `frames.jsonl`, so do not edit or subsample frames.jsonl after the first run.
+- IMU data and `depthTimestamp` are not read by the loader or odometry. There is no gravity prior beyond the frame-0 table plane.
+- Depth range: the working range (0.15-0.50 m) is inside `MAX_DEPTH = 1.5 m`; fine. Everything else on the odometry path was not exercised on real TrueDepth AVFoundation data.
 
 On-device: `PointCloud.load` returns an empty cloud for scans whose meta has `transform_is_placeholder`, `poseSource == "none"`
 or `pose_source == "none"`, and the detail screen shows a "no poses in front mode" note, so no misleading identity-stacked cloud.
