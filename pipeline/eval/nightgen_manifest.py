@@ -69,7 +69,7 @@ def cmd_row(a) -> None:
         rc = prov.get("recipe")                                 # what the generator actually applied (synth.simv2): absent for v1 scenes
         row["recipe"] = rc["name"] if rc else "v1"
         row["recipe_flags"] = rc["flags"] if rc else []
-        row["recipe_mismatch"] = bool(ginfo.get("recipe") and ginfo.get("recipe") != row["recipe"])   # requested v2 but a v1 scan came out (or the reverse)
+        row["recipe_mismatch"] = (ginfo.get("recipe") not in (None, "v1")) != bool(rc)   # requested v2 but a v1 scan came out (or the reverse)
         row["scene_index"] = prov.get("scene_index")
         row["mesh_only"] = prov.get("mesh_only")
         try:                                                    # contact graph as in the segbench manifest

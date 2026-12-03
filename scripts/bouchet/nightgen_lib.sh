@@ -35,7 +35,7 @@ stop_reason() {  # prints a reason and returns 0 when the chain must not start n
 
 queue_line() { grep -h "\"sid\": \"$1\"" $QUEUE $QUEUE_V2 2>/dev/null | head -1; }    # a scene's queue line (v1 queue first)
 recipe_of() {   # sid -> "v2" for scenes of the recipe-v2 queue when the caller is recipe-aware (NG_RECIPE_AWARE=1), else nothing
-  [ "${NG_RECIPE_AWARE:-0}" = 1 ] && [ -f $QUEUE_V2 ] && grep -h "\"sid\": \"$1\"" $QUEUE_V2 2>/dev/null | sed -nE 's/.*"recipe": "([a-z0-9]+)".*/\1/p' | head -1
+  [ "${NG_RECIPE_AWARE:-0}" = 1 ] && [ -f $QUEUE_V2 ] && grep -h "\"sid\": \"$1\"" $QUEUE_V2 2>/dev/null | sed -nE 's/.*"recipe": "([a-z0-9:,_]+)".*/\1/p' | head -1
   return 0
 }
 
