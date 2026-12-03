@@ -152,9 +152,12 @@ def shipped_refined_poses(scan_dir, refit_dir=None) -> np.ndarray:
     accepted, else the exported poses E.  Starting point of the pose arms and of the depth arms (their input is the shipped result, the study targets its residual)."""
     d = Path(refit_dir or REFIT_DIR)
     sd = Path(scan_dir)
-    if (sd / "variant_meta.json").exists() and json.loads((sd / "variant_meta.json").read_text()).get("rot_scale") not in (None, 1.0):
+    vm = json.loads((sd / "variant_meta.json").read_text()) if (sd / "variant_meta.json").exists() else {}
+    if vm.get("rot_scale") not in (None, 1.0):
         raise ValueError("the stored refit belongs to the unscaled scan; re-run the refinement for rotation-scaled scans")
     E = scene_poses(sd)["E"]
+    if vm.get("gravity_anchor"):
+        E = variant_input_poses(sd)           # the re-levelled exported poses; point POSEFIX_REFIT at a refit made on the gravity-anchored scans
     f = d / f"{source_of(sd).name}.npz"
     if not f.exists():
         raise FileNotFoundError(f)
@@ -184,6 +187,39 @@ def rot_scaled_exported(scan_dir, x: float) -> np.ndarray:
     comp, A = PE.scene_drift(src, len(sc["E"]))
     R = Rot.from_rotvec(Rot.from_matrix(comp["R"]).as_rotvec() * x).as_matrix()
     return PE.exported_from_drift(sc["G"], dict(comp, R=R), A)
+
+
+def gravity_anchored_exported(scan_dir) -> np.ndarray:
+    """Exported poses re-levelled by the TRUE up: ONE global rotation M about the dish-centre point on the true table (taking the exported frame's true up to +Y, the direction ARKit gravity
+    would give), E'_i = M E_i; nothing else changes (the relative poses, drift and jumps are kept).  The true up in the exported frame comes from the rigid alignment (camera centres, no scale,
+    posefix_resid convention) of the exported poses to GT.  Needs the GT of the source scan (a simulation-only condition: real ARKit takes gravity from the IMU)."""
+    from eval import posefix_poseerr as PE
+    src = source_of(scan_dir)
+    sc = PE.load_scene(src)
+    E, G = sc["E"], sc["G"]
+    gt = json.loads((src / "gt.json").read_text())
+    n_t = np.array(gt["table_plane_arkit"]["normal"], float)
+    p_t = np.array(gt["table_plane_arkit"]["point"], float)
+    R, t = PE.umeyama(E[:, :3, 3], G[:, :3, 3])               # exported -> GT
+    u = R.T @ n_t                                             # true up in the exported frame
+    p = R.T @ (p_t - t)                                       # dish-centre point on the true table, exported frame
+    u = u / np.linalg.norm(u)
+    y = np.array([0.0, 1.0, 0.0])
+    v = np.cross(u, y)
+    s_, c_ = np.linalg.norm(v), float(u @ y)
+    if s_ < 1e-12:
+        Rm = np.eye(3)
+    else:
+        K = np.array([[0, -v[2], v[1]], [v[2], 0, -v[0]], [-v[1], v[0], 0]])
+        Rm = np.eye(3) + K + K @ K * ((1 - c_) / s_ ** 2)
+    M = np.eye(4)
+    M[:3, :3], M[:3, 3] = Rm, p - Rm @ p
+    return np.einsum("ij,njk->nik", M, E)
+
+
+def make_gravity_anchored_scan(scan_dir, out_dir) -> Path:
+    """Scan copy whose exported poses are gravity-anchored (see gravity_anchored_exported); frames.jsonl carries them, the pipeline runs on it unchanged."""
+    return make_variant(scan_dir, out_dir, exported_poses=gravity_anchored_exported(scan_dir), meta={"gravity_anchor": True})
 
 
 def make_rot_scaled_scan(scan_dir, out_dir, x: float) -> Path:
@@ -308,7 +344,7 @@ def arm_shipped_poses_sync(scan_dir: Path, work: Path, ctx: dict) -> ArmOut:
 
 # ------------------------------------------------------------------ CLI: run
 def run_arm(arm: str, sset: str, scan_dir: Path, out: Path, dump: Path, tag: str, ckpt: str | None, rot_scale: float | None, half_root: Path | None, keep: bool = False,
-            learned_correction: bool = True) -> dict:
+            learned_correction: bool = True, gravity_anchor: bool = False) -> dict:
     fn = ARMS[arm]
     t0 = time.time()
     sd = Path(scan_dir)
@@ -318,9 +354,14 @@ def run_arm(arm: str, sset: str, scan_dir: Path, out: Path, dump: Path, tag: str
         if not (hd / "variant_meta.json").exists():
             make_rot_scaled_scan(sd, hd, rot_scale)
         sd = hd
+    if gravity_anchor:
+        hd = Path(half_root) / scene
+        if not (hd / "variant_meta.json").exists():
+            make_gravity_anchored_scan(sd, hd)
+        sd = hd
     work = Path(out) / tag / "variants" / f"{sset}_{scene}" / scene          # directory name = scene name (the SAM dump is looked up by it)
     work.parent.mkdir(parents=True, exist_ok=True)
-    ctx = {"set": sset, "scene": scene, "source": source_of(sd), "arm": arm, "rot_scale": rot_scale}
+    ctx = {"set": sset, "scene": scene, "source": source_of(sd), "arm": arm, "rot_scale": rot_scale, "gravity_anchor": gravity_anchor}
     ao = fn(sd, work, ctx)
     t_arm = time.time() - t0
     res = run_volume(ao.variant_dir, sset, out, tag, dump, ao.pose_refine, learned_correction, ckpt, ao.kw)
@@ -342,15 +383,19 @@ def cmd_run(a) -> None:
     load_arm_modules()
     if a.arm not in ARMS:
         raise SystemExit(f"unknown arm {a.arm!r}; registered: {sorted(ARMS)}")
+    if a.gravity_anchor and a.rot_scale:
+        raise SystemExit("--gravity-anchor and --rot-scale are exclusive")
     tag = a.tag or (a.arm if not a.rot_scale else f"{a.arm}_rot{a.rot_scale:g}")
-    half_root = a.half_root or (a.out / "half" if a.rot_scale else None)
+    if a.gravity_anchor and not a.tag:
+        tag = f"{a.arm}_grav"
+    half_root = a.half_root or (a.out / "half" if a.rot_scale else a.out / "grav" if a.gravity_anchor else None)
     for sset, sd in read_list(a.list, a.shard, a.nshards):
         f = a.out / tag / RUNG / sset / f"{sd.name}.json"
         if f.exists() and "error" not in json.loads(f.read_text()):
             continue
         f.parent.mkdir(parents=True, exist_ok=True)
         try:
-            res = run_arm(a.arm, sset, sd, a.out, a.dump, tag, a.ckpt, a.rot_scale, half_root, a.keep, not a.no_learned)
+            res = run_arm(a.arm, sset, sd, a.out, a.dump, tag, a.ckpt, a.rot_scale, half_root, a.keep, not a.no_learned, a.gravity_anchor)
         except Exception as e:                                                                  # noqa: BLE001
             res = {"scene": sd.name, "set": sset, "rung": RUNG, "tag": tag, "arm": a.arm, "error": repr(e), "tb": traceback.format_exc()[-2000:]}
         tmp = f.with_suffix(".tmp")
@@ -364,8 +409,11 @@ def cmd_half(a) -> None:
         d = a.out / sd.name
         if (d / "variant_meta.json").exists():
             continue
-        make_rot_scaled_scan(sd, d, a.rot_scale)
-        print("half", sd.name, flush=True)
+        if a.gravity_anchor:
+            make_gravity_anchored_scan(sd, d)
+        else:
+            make_rot_scaled_scan(sd, d, a.rot_scale)
+        print("grav" if a.gravity_anchor else "half", sd.name, flush=True)
 
 
 # ------------------------------------------------------------------ scoring
@@ -494,9 +542,11 @@ def main(argv=None) -> None:
     p.add_argument("--arm", required=True); p.add_argument("--list", type=Path, required=True); p.add_argument("--out", type=Path, required=True); p.add_argument("--dump", type=Path, required=True)
     p.add_argument("--ckpt", default=None); p.add_argument("--no-learned", action="store_true"); p.add_argument("--tag", default=None)
     p.add_argument("--rot-scale", type=float, default=None); p.add_argument("--half-root", type=Path, default=None)
+    p.add_argument("--gravity-anchor", action="store_true", help="run on scan copies whose exported poses are re-levelled by the true up (root: --half-root, default OUT/grav; tag ARM_grav)")
     p.add_argument("--shard", type=int, default=0); p.add_argument("--nshards", type=int, default=1); p.add_argument("--keep", action="store_true")
     p = sp.add_parser("half")
     p.add_argument("--list", type=Path, required=True); p.add_argument("--out", type=Path, required=True); p.add_argument("--rot-scale", type=float, default=0.5)
+    p.add_argument("--gravity-anchor", action="store_true", help="make gravity-anchored scan copies instead of rotation-scaled ones")
     p.add_argument("--shard", type=int, default=0); p.add_argument("--nshards", type=int, default=1)
     p = sp.add_parser("score")
     p.add_argument("--arm", action="append", default=[], help="LABEL=DIR[:RUNG[:VAR]]  (DIR = ROOT/TAG)"); p.add_argument("--gtinfo", type=Path, required=True)
