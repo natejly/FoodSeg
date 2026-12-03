@@ -1,6 +1,8 @@
 """splatfuse stage B: SAM 3 on NOVEL-view splat renders, masks lifted to the baseline lift cloud (the P5 arm redone with a real splat; docs/SPLAT_FUSION.md section 3).
 
-    python -m eval.splat_b_novel --splats DIR --lift-root RUNS --list LIST --refit-dir DIR --out SEGDIR --views n3|n13 [--save-renders DIR] [--limit N]
+    python -m eval.splat_b_novel render --splats DIR --lift-root RUNS --list LIST --refit-dir DIR --renders DIR --views n3|n13      (gsplat env, GPU)
+    python -m eval.splat_b_novel s24    --splats DIR --lift-root RUNS --list LIST --refit-dir DIR --renders DIR                              (gsplat env: arm S24 scan dirs under DIR/s24/<scene>)
+    python -m eval.splat_b_novel lift   --lift-root RUNS --list LIST --renders DIR --out SEGDIR                                       (SAM 3 env, GPU)
 
 Per scene: the production splat is rendered at native 1920 x 1440 (the scan's intrinsics) from the declared novel views around the dish; each render is resized to 1008 x 756 exactly like the baseline dump
 frames; SAM 3 runs the generic prompt "single food item", plate, bowl and every oracle name (as eval.sp2_p5); a generic mask (score >= 0.3, not a plate / bowl detection) is lifted through the SPLAT depth
@@ -19,12 +21,11 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
-from eval import sp2_dump as D
-from eval import sp2_p5 as P5
 from eval import splat_core as S
 from eval import splat_views as V
 
 W_S, H_S = 1008, 756
+D = P5 = None          # sp2_dump / sp2_p5 are imported lazily by the lift stage (SAM 3 env); the render stage needs only gsplat
 TOL = 0.004
 
 
@@ -46,10 +47,8 @@ def lift_mask(mask: np.ndarray, depth: np.ndarray, K: np.ndarray, T_cv: np.ndarr
     return s
 
 
-def run_scene(sd: Path, splat_dir: Path, lift_path: Path, poses: np.ndarray, out: Path, sam: D.Sam, which: str, save_renders: Path | None) -> dict:
-    from scipy.spatial import cKDTree
-
-    from foodscan import segment
+def render_scene(sd: Path, splat_dir: Path, lift_path: Path, poses: np.ndarray, rdir: Path, which: str) -> dict:
+    """Render the novel views of one scene into rdir/<scene>/<view>.jpg (native 1920 x 1440, over white) + <view>.depth.npz (float16 depth, 0 = none) + meta.json (cameras)."""
     spl, meta = V.load_production(splat_dir, sd.name)
     lz = np.load(lift_path, allow_pickle=True)
     lab0, xyz = lz["lift_label"], lz["xyz"].astype(np.float32)
@@ -61,14 +60,35 @@ def run_scene(sd: Path, splat_dir: Path, lift_path: Path, poses: np.ndarray, out
     size = (int(rows[0]["imageWidth"]), int(rows[0]["imageHeight"]))
     T = np.stack([v["T_cv"] for v in views])
     r = V.render_native(spl, T, np.repeat(K0[None], len(views), 0), size)
+    out = rdir / sd.name
+    for vi, v in enumerate(views):
+        V.save_jpg(out / f"{v['name']}.jpg", r["rgb"][vi], 95)
+        np.savez_compressed(out / f"{v['name']}.depth.npz", depth=r["depth"][vi].astype(np.float16), alpha=(r["alpha"][vi] * 255).astype(np.uint8))
+    (out / "meta.json").write_text(json.dumps({"K": K0.tolist(), "size": list(size), "centre": centre.tolist(), "views": [{"name": v["name"], "elev": v["elev"], "az": v["az"], "dist": v["dist"], "T_cv": v["T_cv"].tolist()} for v in views]}))
+    return {"n_views": len(views), "alpha_mean": float(r["alpha"].mean())}
+
+
+def lift_scene(sd: Path, lift_path: Path, rdir: Path, out: Path, sam, use_views: list | None = None) -> dict:
+    from scipy.spatial import cKDTree
+
+    from foodscan import segment
+    global D, P5
+    from eval import sp2_dump as D
+    from eval import sp2_p5 as P5
+    lz = np.load(lift_path, allow_pickle=True)
+    xyz = lz["xyz"].astype(np.float32)
+    rd = rdir / sd.name
+    meta = json.loads((rd / "meta.json").read_text())
+    K0, size = np.array(meta["K"], float), tuple(meta["size"])
+    views = [v for v in meta["views"] if use_views is None or v["name"] in use_views]
     tree = cKDTree(xyz.astype(np.float64))
     names = sorted({v["name"] for k, v in json.loads((sd / "gt/masks/instances.json").read_text()).items() if int(k) < 252})
     names_p = segment.prompt_names(names, 0, False)
     sets, scores, vws, mdets = [], [], [], []
     for vi, v in enumerate(views):
-        img = Image.fromarray(r["rgb"][vi]).resize((W_S, H_S), Image.BILINEAR)
-        if save_renders is not None:
-            V.save_jpg(save_renders / sd.name / f"{v['name']}.jpg", np.asarray(img), 90)
+        img = Image.open(rd / f"{v['name']}.jpg").convert("RGB").resize((W_S, H_S), Image.BILINEAR)
+        depth = np.load(rd / f"{v['name']}.depth.npz")["depth"].astype(np.float32)
+        T_cv = np.array(v["T_cv"], float)
         st = sam.set_image(img)
         hw = (H_S, W_S)
         gm, gs = sam.text(st, D.GENERIC, hw)
@@ -87,7 +107,7 @@ def run_scene(sd: Path, splat_dir: Path, lift_path: Path, poses: np.ndarray, out
             m = gm[k]
             if any(D.iou(m, c) > 0.5 for c in cont):
                 continue
-            s = lift_mask(m, r["depth"][vi], K0, v["T_cv"], tree, len(xyz), size)
+            s = lift_mask(m, depth, K0, T_cv, tree, len(xyz), size)
             if s.sum() < 5:
                 continue
             a = float(m.sum())
@@ -106,33 +126,55 @@ def run_scene(sd: Path, splat_dir: Path, lift_path: Path, poses: np.ndarray, out
     out.mkdir(parents=True, exist_ok=True)
     np.savez_compressed(out / f"{sd.name}.seg.tmp.npz", xyz=xyz, label=lab)
     (out / f"{sd.name}.seg.tmp.npz").replace(out / f"{sd.name}.seg.npz")
-    (out / f"{sd.name}.seg.json").write_text(json.dumps({"instances": inst, "views": [{k: x[k] for k in ("name", "elev", "az", "dist")} for x in views], "centre": centre.tolist()}))
-    return {"n_inst": len(keep), "n_masks": len(sets), "alpha_mean": float(r["alpha"].mean())}
+    (out / f"{sd.name}.seg.json").write_text(json.dumps({"instances": inst, "views": [{k: x[k] for k in ("name", "elev", "az", "dist")} for x in views], "centre": meta["centre"]}))
+    return {"n_inst": len(keep), "n_masks": len(sets)}
 
 
 def main(argv=None) -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--splats", type=Path, required=True)
+    ap.add_argument("stage", choices=["render", "lift", "s24"])
+    ap.add_argument("--splats", type=Path)
     ap.add_argument("--lift-root", type=Path, required=True)
     ap.add_argument("--list", type=Path, required=True)
-    ap.add_argument("--refit-dir", type=Path, required=True)
-    ap.add_argument("--out", type=Path, required=True)
+    ap.add_argument("--refit-dir", type=Path)
+    ap.add_argument("--renders", type=Path, required=True)
+    ap.add_argument("--out", type=Path)
     ap.add_argument("--views", default="n13")
-    ap.add_argument("--save-renders", type=Path, default=None)
+    ap.add_argument("--use-views", default="", help="lift stage: comma list of rendered view names to use (N3 = top,o45_0,o45_180)")
     ap.add_argument("--limit", type=int, default=None)
+    ap.add_argument("--only", default="")
     a = ap.parse_args(argv)
-    scenes = [Path(ln.split("\t")[1].strip()) for ln in a.list.read_text().splitlines() if ln.strip()][:a.limit]
+    lines = [ln.split("\t") for ln in a.list.read_text().splitlines() if ln.strip()]
+    if a.only:
+        keep = set(a.only.split(","))
+        lines = [x for x in lines if Path(x[1]).name in keep]
+    scenes = [Path(x[1].strip()) for x in lines][:a.limit]
     sam = None
     for sd in scenes:
         lift = a.lift_root / f"{sd.name}.lift.npz"
-        if (a.out / f"{sd.name}.seg.npz").exists() or not lift.exists() or not (a.splats / f"{sd.name}.splat.npz").exists():
+        if not lift.exists():
             continue
         try:
-            if sam is None:
-                sam = D.Sam()
             t = time.time()
-            poses = S.shipped_poses(sd, a.refit_dir)
-            print("ok", sd.name, run_scene(sd, a.splats, lift, poses, a.out, sam, a.views, a.save_renders), f"{time.time() - t:.0f}s", flush=True)
+            if a.stage == "s24":          # arm S24: the original 24 viewpoints re-rendered from the splat as a scan-like dir (rgb/, gt -> the scan's gt, frames.jsonl) for eval.samlift_dump
+                dst = a.renders / "s24" / sd.name
+                if (dst / "rgb").exists() and len(list((dst / "rgb").glob("*.jpg"))) == 24 or not (a.splats / f"{sd.name}.splat.npz").exists():
+                    continue
+                spl, _ = V.load_production(a.splats, sd.name)
+                print("ok", sd.name, V.write_s24_scan(spl, sd, S.shipped_poses(sd, a.refit_dir), dst), f"{time.time() - t:.0f}s", flush=True)
+                continue
+            if a.stage == "render":
+                if (a.renders / sd.name / "meta.json").exists() or not (a.splats / f"{sd.name}.splat.npz").exists():
+                    continue
+                poses = S.shipped_poses(sd, a.refit_dir)
+                print("ok", sd.name, render_scene(sd, a.splats, lift, poses, a.renders, a.views), f"{time.time() - t:.0f}s", flush=True)
+            else:
+                if (a.out / f"{sd.name}.seg.npz").exists() or not (a.renders / sd.name / "meta.json").exists():
+                    continue
+                if sam is None:
+                    from eval import sp2_dump as _D
+                    sam = _D.Sam()
+                print("ok", sd.name, lift_scene(sd, lift, a.renders, a.out, sam, a.use_views.split(",") if a.use_views else None), f"{time.time() - t:.0f}s", flush=True)
         except Exception:                                                                    # noqa: BLE001
             print("FAIL", sd.name, flush=True)
             traceback.print_exc()
