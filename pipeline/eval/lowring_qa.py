@@ -132,14 +132,44 @@ def dry_summary(root: Path, arms=("T0", "T1", "T2", "T3", "T4", "T5")) -> dict:
     return out
 
 
+def repro_summary(arm_root: Path, stock_list: Path, noisy: bool = True) -> list[dict]:
+    """T0 reproduction gate for every scene of an arm that shares the stock frames (T1 outside the replaced slots, T2 / T3 the first 24 frames): clean depth and mask difference of the shared frames
+    against the stock scan (`stock_list` lines `<set><TAB><stock scan dir>`), plus the share of pixels whose NOISY depth differs (the per-frame noise stream shifts when frames are added: not expected to be 0)."""
+    out = []
+    for ln in Path(stock_list).read_text().splitlines():
+        if not ln.strip():
+            continue
+        stock = Path(ln.split("\t")[1])
+        sd = Path(arm_root) / "scans" / stock.name
+        if not (sd / "gt.json").exists():
+            continue
+        r = compare_stock(sd, stock)
+        r["scene"] = stock.name
+        if noisy:
+            n = r["frames_compared"]
+            diff = [float((np.abs(np.fromfile(sd / "depth" / f"{i:06d}.f32", "<f4") - np.fromfile(stock / "depth" / f"{i:06d}.f32", "<f4")) > 1e-4).mean()) for i in range(n)]
+            r["noisy_depth_px_diff_share_mean"], r["noisy_depth_px_diff_share_first4"] = float(np.mean(diff)), float(np.mean(diff[:4]))
+        out.append(r)
+    return out
+
+
 def main(argv=None) -> None:
     ap = argparse.ArgumentParser()
+    ap.add_argument("--repro", nargs=2, metavar=("ARM_ROOT", "STOCK_LIST"), default=None, help="reproduction gate of all scenes of an arm root against the stock scans; prints / writes (--json) the per-scene records")
     ap.add_argument("--dry", type=Path, default=None, help="dry-run root: print the camera-path summary of every arm and exit")
     ap.add_argument("--scan", type=Path, required=False)
     ap.add_argument("--stock", type=Path, default=None)
     ap.add_argument("--sheet", type=Path, default=None)
     ap.add_argument("--json", type=Path, default=None)
     a = ap.parse_args(argv)
+    if a.repro:
+        res = repro_summary(Path(a.repro[0]), Path(a.repro[1]))
+        if a.json:
+            a.json.parent.mkdir(parents=True, exist_ok=True)
+            a.json.write_text(json.dumps(res, indent=1, default=float))
+        print(len(res), "scenes; max clean-depth diff", max(r["depth_clean_max_abs_diff_m"] for r in res), "m; scenes with mask diff pixels", sum(r["mask_diff_pixels"] > 0 for r in res),
+              "(max", max(r["mask_diff_pixels"] for r in res), "px); exported pose diff", max(r["exported_pose_max_abs_diff"] for r in res), "; item volume diff", max(r["item_volume_max_abs_diff_ml"] for r in res))
+        return
     if a.dry:
         d = dry_summary(a.dry)
         if a.json:
