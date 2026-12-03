@@ -5,6 +5,7 @@
 Items: the stock rows (GT masks, learned correction off) of rungs B and NP; carve-path items only for the completion (rung B plane-closing items have no survivors).  Halves: EVEN scene number = tune
 (plates), ODD = check (bowls).  Arms of the unseen volume X (mL; V' = V_final + frac - clip(X, 0, 0.5 survivors), frac = -hidden_model):
   stock    X = frac            off  X = 0             scale  X = s x frac (s fitted on the even half, pooled B + NP, minimising the mean APE)
+  oracleT1 / oracleT2  X = the true hidden + far / hidden + farfix cavity (CEILING, uses the truth: what a perfect unseen-volume estimate would give)
   <cond>   X = median over the item's captured views of the completion of that condition's SAM 3D shapes (cond in R, Rref, Idish, Iitem, Isam); `+canon` adds the canonical view; `canon` = canonical only
   <cond>+fb  the same with the do-no-harm fallback to stock frac (median alignment residual > r_max, spread > s_max, < 2 views)
 Writes DIR/C_scores.json and DIR/C_scores.md.  Truth (GT) enters ONLY the scoring: V_gt, U* = hidden + far (T1), hidden + farfix cavity (T2).
@@ -139,6 +140,10 @@ def arm_x(rec: dict, arm: str, s: float, fb: tuple | None) -> tuple[float, float
         return 0.0, surv
     if arm == "scale":
         return s * rec["frac"], surv
+    if arm == "oracleT1":                      # CEILING (uses the truth): the true hidden + far of the budget as the unseen volume
+        return rec["U1"], surv
+    if arm == "oracleT2":
+        return (None if rec["U2"] is None else (rec["U2"], surv))
     a = rec.get(arm)
     if a is None:
         return None
@@ -225,7 +230,7 @@ def main(argv=None) -> None:
     res["frozen"] = fz
     if a.write_freeze:
         a.write_freeze.write_text(json.dumps(fz, indent=1))
-    arms = ["stock", "off", "scale"] + [c for c in conds] + [c + "+fb" for c in conds]
+    arms = ["stock", "off", "scale", "oracleT1", "oracleT2"] + [c for c in conds] + [c + "+fb" for c in conds]
 
     def run(arm, recs):
         fb = None
