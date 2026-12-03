@@ -92,6 +92,11 @@ def run_scene(arm: str, sset: str, sd: Path, out: Path, tag: str, grav_root: Pat
             np.savez_compressed(Path(refit_out) / f"{sd.name}.npz", refined=refined, idx=np.array(box["idx"]), info=np.array(json.dumps(box["info"], default=float)), secs=box["secs"])
     met = {"scene": sd.name, "arm": arm, "tag": tag, "pose_in": h.pose_metrics(inp, G), "pose_final": h.pose_metrics(final, G), "depth": h.depth_metrics(vd), "refine_mode": rmode,
            "arm_seconds": t_arm, "info": ao.info}
+    try:                    # the support plane the pipeline fits on the poses the fusion used: tilt to the true up, height error at the dish centre, gravity fallback
+        from eval import posefix_resid as RS
+        met["plane"] = RS.pipeline_plane(vd, final, json.loads((vd / "gt.json").read_text()))
+    except Exception as e:                                                                       # noqa: BLE001
+        met["plane"] = {"error": repr(e)}
     res.update(arm=arm, arm_seconds=round(t_arm, 1), arm_info=ao.info, total_seconds=round(time.time() - t0, 1), refine_mode=rmode)
     res["pose_err"] = {k: met["pose_final"][k] for k in ("rigid_t_med", "rigid_r_med", "raw_t_med", "raw_r_med")}
     mp = Path(out) / tag / "metrics" / f"{sd.name}.json"
@@ -191,6 +196,91 @@ def score_sensor(runs: Path, sensor: str, arms: list[str], scene_filter, boot: i
     return out
 
 
+def _clustered_boot(vals_by_arm: dict, scenes, fn, B: int, seed: int = 0):
+    """fn(dict arm -> resampled value array) -> float; scene-clustered bootstrap; returns (point, lo, hi)."""
+    us = sorted(set(scenes))
+    sc = np.asarray(scenes, object)
+    by = [np.flatnonzero(sc == u) for u in us]
+    full = fn({k: v for k, v in vals_by_arm.items()})
+    rng = np.random.default_rng(seed)
+    d = []
+    for _ in range(B):
+        ix = np.concatenate([by[i] for i in rng.integers(0, len(us), len(us))])
+        x = fn({k: v[ix] for k, v in vals_by_arm.items()})
+        if np.isfinite(x):
+            d.append(x)
+    return float(full), float(np.percentile(d, 2.5)), float(np.percentile(d, 97.5))
+
+
+def anchor_sensor(runs: Path, sensor: str, scene_filter, boot: int, grav_suffix: str = "_grav") -> dict:
+    """Headline of the gravity-anchor check: B (ident), B_grav (ident on gravity-anchored scans), P (oracle_pose) per sensor."""
+    from eval import tdsim_score as T
+    from eval import posefix_poseerr as PE
+    tags = {"B": f"{sensor}_ident", "B_grav": f"{sensor}_ident{grav_suffix}", "P": f"{sensor}_oracle_pose"}
+    R, M = {}, {}
+    for k, t in tags.items():
+        rows, _ = T.rows_from_runs(runs, t, "tdsim")
+        R[k] = {(r["scene"], r["gid"]): r for r in rows if scene_filter(r["scene"])}
+        M[k] = [json.loads(p.read_text()) for p in sorted((Path(runs) / t / "metrics").glob("*.json")) if scene_filter(f"tdsim:{p.stem}")]
+    keys = sorted(set.intersection(*[set(v) for v in R.values()]))
+    keys_pred = [k for k in keys if not any(R[a][k]["missed"] for a in R)]
+    out = {"sensor": sensor, "n_items": len(keys), "n_items_all_predicted": len(keys_pred), "n_scenes": len({k[0] for k in keys}), "arms": {}}
+    ape = {a: np.array([T._ape(R[a][k]) for k in keys]) for a in R}
+    sgn = {a: np.array([100.0 * (R[a][k]["est"] / R[a][k]["vol"] - 1) for k in keys_pred]) for a in R}
+    sc_all, sc_pred = [k[0] for k in keys], [k[0] for k in keys_pred]
+    med = lambda x: float(np.median(x))                                                         # noqa: E731
+    for a in R:
+        o = {"ape": _clustered_boot({"x": ape[a]}, sc_all, lambda d: med(d["x"]), boot),
+             "signed": _clustered_boot({"x": sgn[a]}, sc_pred, lambda d: med(d["x"]), boot)}
+        for kk in ("rigid_t_med", "rigid_r_med", "raw_t_med", "raw_r_med"):
+            o[f"pose_{kk}"] = PE.boot_median(np.array([m["pose_final"][kk] for m in M[a]]), boot)
+        pl = [m["plane"] for m in M[a] if "error" not in m.get("plane", {"error": 1})]
+        if pl:
+            o["plane_tilt_deg"] = PE.boot_median(np.array([x["tilt_to_true_deg"] for x in pl]), boot)
+            o["plane_offset_mm_signed"] = PE.boot_median(np.array([x["offset_mm"] for x in pl]), boot)
+            o["plane_offset_mm_abs"] = PE.boot_median(np.abs(np.array([x["offset_mm"] for x in pl])), boot)
+            o["gravity_fallback_share"] = float(np.mean([bool(x["gravity_fallback"]) for x in pl]))
+        out["arms"][a] = o
+    pair = lambda x, y, sc, v: _clustered_boot({"x": v[x], "y": v[y]}, sc, lambda d: med(d["x"]) - med(d["y"]), boot)       # noqa: E731
+    out["paired"] = {"APE B_grav - B": pair("B_grav", "B", sc_all, ape), "APE B_grav - P": pair("B_grav", "P", sc_all, ape), "APE B - P": pair("B", "P", sc_all, ape),
+                     "signed B_grav - B": pair("B_grav", "B", sc_pred, sgn), "signed B_grav - P": pair("B_grav", "P", sc_pred, sgn), "signed B - P": pair("B", "P", sc_pred, sgn)}
+
+    def gap(d, key):
+        den = med(d["B"]) - med(d["P"])
+        return (med(d["B"]) - med(d["G"])) / den if abs(den) > 1e-9 else float("nan")
+    out["gap_closed_signed_bias"] = _clustered_boot({"B": sgn["B"], "G": sgn["B_grav"], "P": sgn["P"]}, sc_pred, lambda d: gap(d, "s"), boot)
+    out["gap_closed_ape"] = _clustered_boot({"B": ape["B"], "G": ape["B_grav"], "P": ape["P"]}, sc_all, lambda d: gap(d, "a"), boot)
+    return out
+
+
+def render_anchor(res: dict) -> str:
+    f = lambda t, d=1: "n/a" if t is None or not np.all(np.isfinite(t)) else f"{t[0]:.{d}f} [{t[1]:.{d}f}, {t[2]:.{d}f}]"            # noqa: E731
+    L = [f"### {res['sensor']}: {res['n_scenes']} scenes, {res['n_items']} items ({res['n_items_all_predicted']} predicted in all three arms, used for signed)\n",
+         "| arm | median strict APE % | median signed bias % | raw (frame) pose err mm | raw deg | rigid mm | rigid deg | plane tilt vs true up deg | plane offset mm (signed) | plane |offset| mm | gravity fallback |", "|---|---|---|---|---|---|---|---|---|---|---|"]
+    for a, o in res["arms"].items():
+        L.append(f"| {a} | {f(o['ape'])} | {f(o['signed'])} | {f(o['pose_raw_t_med'], 1)} | {f(o['pose_raw_r_med'], 2)} | {f(o['pose_rigid_t_med'], 2)} | {f(o['pose_rigid_r_med'], 2)} | {f(o.get('plane_tilt_deg'), 2)} | "
+                 f"{f(o.get('plane_offset_mm_signed'), 2)} | {f(o.get('plane_offset_mm_abs'), 2)} | {'' if 'gravity_fallback_share' not in o else format(o['gravity_fallback_share'], '.2f')} |")
+    L += ["", "| paired (scene-clustered 95 % CI) | difference of medians |", "|---|---|"] + [f"| {k} | {f(v)} |" for k, v in res["paired"].items()]
+    L += ["", f"Fraction of the B -> P gap closed by the anchor alone: signed bias {f(res['gap_closed_signed_bias'], 2)}; strict APE {f(res['gap_closed_ape'], 2)}.", ""]
+    return "\n".join(L)
+
+
+def cmd_anchor(a) -> None:
+    keep = None
+    if a.scenes:
+        keep = {Path(ln.split("\t")[-1]).name for ln in a.scenes.read_text().splitlines() if ln.strip()}
+    flt = (lambda sc: True) if keep is None else (lambda sc: sc.split(":")[-1] in keep)
+    a.out.mkdir(parents=True, exist_ok=True)
+    md, js = [], {}
+    for s in a.sensors.split(","):
+        r = anchor_sensor(a.runs, s, flt, a.boot)
+        js[s] = r
+        md.append(render_anchor(r))
+    (a.out / "anchor.json").write_text(json.dumps(js, default=float, indent=1))
+    (a.out / "anchor.md").write_text("\n".join(md))
+    print("\n".join(md))
+
+
 def render(res: dict, title: str) -> str:
     f = lambda t, d=1: "n/a" if t is None or not np.all(np.isfinite(t)) else f"{t[0]:.{d}f} [{t[1]:.{d}f}, {t[2]:.{d}f}]"            # noqa: E731
     L = [f"### {title}: {res['sensor']} ({res['n_scenes']} scenes, {res['n_items']} items present in every arm)\n",
@@ -229,8 +319,11 @@ def main(argv=None):
     p = sp.add_parser("score")
     p.add_argument("--out", type=Path, required=True); p.add_argument("--runs", type=Path, required=True); p.add_argument("--sensors", required=True); p.add_argument("--arms", required=True)
     p.add_argument("--suffix", default=""); p.add_argument("--scenes", type=Path, default=None); p.add_argument("--boot", type=int, default=2000); p.add_argument("--title", default="sensor shift")
+    p = sp.add_parser("anchor")
+    p.add_argument("--out", type=Path, required=True); p.add_argument("--runs", type=Path, required=True); p.add_argument("--sensors", required=True)
+    p.add_argument("--scenes", type=Path, default=None); p.add_argument("--boot", type=int, default=2000)
     a = ap.parse_args(argv)
-    {"run": cmd_run, "score": cmd_score}[a.cmd](a)
+    {"run": cmd_run, "score": cmd_score, "anchor": cmd_anchor}[a.cmd](a)
 
 
 if __name__ == "__main__":
