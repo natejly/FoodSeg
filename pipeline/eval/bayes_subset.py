@@ -87,11 +87,14 @@ def main(argv=None) -> None:
     ap.add_argument("--list", type=Path, required=True, help="append '<set>\\t<subset dir>' lines")
     ap.add_argument("--set", default="pool")
     ap.add_argument("--check", action="store_true")
+    ap.add_argument("--only", default=None, help="regex: build only the subsets whose name matches")
     a = ap.parse_args(argv)
     sel = json.loads(a.sel.read_text())
     scene = a.pool.name
     lines = []
-    for i, (name, idx) in enumerate(sorted(sel["subsets"].items())):
+    import re
+    items = [(n, ix) for n, ix in sorted(sel["subsets"].items()) if a.only is None or re.search(a.only, n)]
+    for i, (name, idx) in enumerate(items):
         d = a.out / f"{scene}__{name}"
         make_subset(a.pool, d, idx)
         if a.check and i == 0:
