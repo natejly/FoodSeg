@@ -41,6 +41,22 @@ class TruedepthParams:
     bias_m: float = 0.0005          # A: amplitude of the persistent smooth error at z0 (sourced: form errors 0.16-1.2 mm at 300 mm), same z law
     bias_mix: tuple = (0.3, 0.7)    # A: variance share of the ~6 mm and ~30 mm scale parts of the world bias field
     field_seed: int = 0
+    # --- error STRUCTURE. "independent": white + small persistent bias (v1 default). "matched": the LiDAR iphone_v1/v2 error structure (smooth error split
+    # sensor-fixed / world-persistent / per-frame, incidence growth, low-confidence-style boosted pixels, per-scan drawn magnitude and shares), magnitude
+    # sigma0_m (z law applied) and grid 640x480 (spatial scales scaled x2.5 from the 256x192 depth px so the physical correlation lengths match).
+    structure: str = "independent"
+    lo_mix: tuple = (0.3, 0.4, 0.3)        # matched: fixed / persistent / per-frame variance shares (LiDAR fit medians; drawn per scan when an rng is given)
+    scan_scale: float = 1.0                # matched: per-scan magnitude factor (LiDAR: lognormal sd 0.28, clipped)
+    fixed_scale_px: float = 30.0           # matched: LiDAR 12 px at 256 wide x 2.5
+    frame_scale_px: float = 20.0           # matched: LiDAR 8 px x 2.5
+    hp_sigma_m: float = 0.0001
+    lo_thr_deg: float = 45.0
+    lo_kth_deg: float = 15.7
+    lowconf_mult: float = 3.1
+    conf_logit: tuple = (0.594, -0.216, -3.92)
+    # --- sampling of the clean depth onto the output grid: "median" = median of the valid render pixels in each output footprint (no mixing of depths across
+    # a discontinuity: structured light does not average across edges), "area" = area mean (mixed pixels), "nearest" = centre sample
+    downsample: str = "median"
     sat_gain: float = 0.3           # A: "saturated colours slightly worse": sigma x (1 + sat_gain * saturation)
     translucent_bias_m: float = 0.0015   # A: structured light also reads deep on translucent food (parity with the LiDAR model, 1-3 mm there)
     # --- structured-light geometry
@@ -76,7 +92,34 @@ class TruedepthParams:
         if profile != "truedepth_v1":
             raise ValueError(f"unknown profile {profile!r}")
         p = cls(field_seed=int(rng.integers(1 << 30)) if rng is not None else 0)
-        return replace(p, **over) if over else p
+        p = replace(p, **over) if over else p
+        if p.structure == "matched" and rng is not None:       # per-scan draws, same distributions as LiDAR iphone_v1
+            a, b = float(rng.uniform(0.2, 0.4)), float(rng.uniform(0.3, 0.5))
+            p = replace(p, lo_mix=(a, b, 1 - a - b), scan_scale=float(np.clip(np.exp(rng.normal(0, 0.28)), 0.6, 1.9)))
+        return p
+
+
+def sample_depth(depth_hr: np.ndarray, w: int, h: int, mode: str) -> np.ndarray:
+    """Render-resolution clean depth -> (h, w) grid. 'area': area mean of valid pixels; 'median': median of the valid pixels in the footprint (needs an integer
+    factor, else falls back to nearest of the footprint centre); 'nearest': centre pixel. 0 = no depth."""
+    H, W = depth_hr.shape
+    if mode == "area":
+        return downsample_depth(depth_hr, w, h)
+    if mode == "median" and H % h == 0 and W % w == 0:
+        fy, fx = H // h, W // w
+        blk = depth_hr.reshape(h, fy, w, fx).transpose(0, 2, 1, 3).reshape(h, w, fy * fx).astype(np.float32)
+        blk = np.where(blk > 0, blk, np.nan)
+        import warnings
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore", RuntimeWarning)
+            med = np.nanmedian(blk, axis=2)
+            n = np.isfinite(blk).sum(2)
+        return np.where(n * 2 > fy * fx, med, 0.0).astype(np.float32)
+    if mode in ("nearest", "median"):
+        ys = ((np.arange(h) + 0.5) * H / h).astype(int)
+        xs = ((np.arange(w) + 0.5) * W / w).astype(int)
+        return depth_hr[np.ix_(ys, xs)].astype(np.float32)
+    raise ValueError(mode)
 
 
 def projector_shadow(depth: np.ndarray, K: np.ndarray, baseline_m: float, tol_m: float = 0.003) -> np.ndarray:
@@ -133,6 +176,28 @@ def _bias_shim(p: TruedepthParams) -> SimpleNamespace:
     return SimpleNamespace(field_seed=p.field_seed, bias_mix=p.bias_mix)
 
 
+def _matched_noise(d, valid, inc, zlaw, K, xx, yy, rng, p, c2w):
+    """LiDAR iphone_v1/v2 error structure (synth.lidar.simulate, v1 branch) at TrueDepth magnitude and grid."""
+    from scipy.special import expit
+    a_, b_, c_ = p.conf_logit
+    p_low = expit(a_ * np.maximum(inc - 45, 0) / 10 + b_ * np.maximum(d - 0.4, 0) / 0.1 + c_)
+    low = (rng.random(d.shape) < p_low) & valid
+    amp = (p.sigma0_m * p.scan_scale * zlaw * np.sqrt(1 + (np.maximum(inc - p.lo_thr_deg, 0) / p.lo_kth_deg) ** 2)
+           * np.where(low, p.lowconf_mult, 1.0))
+    fa, fw, ff = p.lo_mix
+    f_fix = _unit(ndimage.gaussian_filter(np.random.default_rng([p.field_seed, 77]).normal(size=d.shape), p.fixed_scale_px))
+    f_frm = _unit(ndimage.gaussian_filter(rng.normal(0, 1, d.shape), p.frame_scale_px))
+    if c2w is not None:
+        fx, fy, cx, cy = K[0, 0], K[1, 1], K[0, 2], K[1, 2]
+        cam = np.stack([(xx + 0.5 - cx) / fx * d, -(yy + 0.5 - cy) / fy * d, -d], -1)
+        c2w = np.asarray(c2w, float)
+        f_wld = _unit(world_bias(cam @ c2w[:3, :3].T + c2w[:3, 3], _bias_shim(p)))
+    else:
+        f_wld = _unit(ndimage.gaussian_filter(rng.normal(0, 1, d.shape), p.fixed_scale_px))
+    hp = ndimage.gaussian_filter(rng.normal(0, 1, d.shape), 1.0)
+    return amp * (np.sqrt(fa) * f_fix + np.sqrt(fw) * f_wld + np.sqrt(ff) * f_frm) + p.hp_sigma_m * hp / (hp.std() + 1e-12)
+
+
 def simulate_truedepth(depth_hr: np.ndarray, rgb: np.ndarray, K_hr: np.ndarray, rng: np.random.Generator, p: TruedepthParams = TruedepthParams(),
                        c2w: np.ndarray | None = None, seg: np.ndarray | None = None, translucent: tuple | list = (),
                        clean: np.ndarray | None = None) -> dict[str, np.ndarray]:
@@ -142,7 +207,7 @@ def simulate_truedepth(depth_hr: np.ndarray, rgb: np.ndarray, K_hr: np.ndarray, 
     H, W = depth_hr.shape
     ow, oh = p.width, p.height
     if clean is None:
-        clean = downsample_depth(depth_hr, ow, oh)
+        clean = sample_depth(depth_hr, ow, oh, p.downsample)
     K = np.diag([ow / W, oh / H, 1.0]) @ K_hr
     valid = clean > 0
     inc = incidence_deg(clean, K)
@@ -160,7 +225,11 @@ def simulate_truedepth(depth_hr: np.ndarray, rgb: np.ndarray, K_hr: np.ndarray, 
         wn = ndimage.gaussian_filter(wn, p.white_blur_px)
         wn /= wn.std() + 1e-12
     noise = wn * p.sigma0_m * zlaw * (1 + p.sat_gain * sat)
-    if p.bias_m > 0:
+    if p.structure == "matched":
+        noise = _matched_noise(d, valid, inc, zlaw, K, xx, yy, rng, p, c2w)
+    elif p.structure != "independent":
+        raise ValueError(p.structure)
+    if p.bias_m > 0 and p.structure == "independent":
         if c2w is not None:
             fx, fy, cx, cy = K[0, 0], K[1, 1], K[0, 2], K[1, 2]
             cam = np.stack([(xx + 0.5 - cx) / fx * d, -(yy + 0.5 - cy) / fy * d, -d], -1)

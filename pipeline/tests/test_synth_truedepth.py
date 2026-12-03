@@ -145,3 +145,90 @@ def test_iphone_v2_lidar_bit_identical():
     assert got == IPHONE_V2_GOLDEN
     assert (lidar.D_W, lidar.D_H) == (256, 192)
     assert s["depth"].shape == (192, 256)
+
+
+# ---- matched structure, sampling, textured LiDAR identity ------------------------------------------
+def _resid(p, seed, depth=None, c2w=None):
+    z = plane(0.35) if depth is None else depth
+    s = simulate_truedepth(z, RGB, K, np.random.default_rng(seed), p, c2w=np.eye(4) if c2w is None else c2w)
+    return s["depth"] - s["clean"]
+
+
+def test_matched_structure_shares_and_incidence():
+    base = dict(width=W, height=H, translucent_bias_m=0.0, shadows=False, edge_blend=False, p_drop_dark=0.0, p_drop_spec=0.0, p_drop_grazing=0.0, p_speckle=0.0,
+                sat_gain=0.0, sigma0_m=0.0018, hp_sigma_m=0.0)
+    pm = TruedepthParams.for_profile(rng=np.random.default_rng(1), structure="matched", **base)
+    a, b = _resid(pm, 10), _resid(pm, 11)                 # same scan (field seed), different frame noise: fixed + persistent parts repeat
+    share = pm.lo_mix[0] + pm.lo_mix[1]
+    assert np.corrcoef(a.ravel(), b.ravel())[0, 1] == pytest.approx(share, abs=0.2)
+    pi = TruedepthParams.for_profile(rng=np.random.default_rng(1), **base)
+    assert np.corrcoef(_resid(pi, 10).ravel(), _resid(pi, 11).ravel())[0, 1] < 0.3     # independent mode: noise mostly fresh per frame
+    # incidence growth: a plane tilted ~70 deg from the view direction is noisier than a fronto-parallel one
+    tilted = (0.35 + 1.0 * (np.arange(W)[None, :] - 320) * 0.35 / 500.0 * 2.75 * np.ones((H, 1))).astype(np.float32)
+    tilted = np.clip(tilted, 0.2, 0.9)
+    r_t = _resid(pm, 12, depth=tilted)
+    assert r_t.std() > 1.4 * a.std()
+
+
+def test_matched_per_scan_draws_and_validation():
+    a = TruedepthParams.for_profile(rng=np.random.default_rng(1), structure="matched")
+    b = TruedepthParams.for_profile(rng=np.random.default_rng(2), structure="matched")
+    assert a.lo_mix != b.lo_mix and a.scan_scale != b.scan_scale and abs(sum(a.lo_mix) - 1) < 1e-9
+    with pytest.raises(ValueError):
+        simulate_truedepth(plane(0.4), RGB, K, np.random.default_rng(0), clean_params(structure="nope"))
+
+
+def test_median_sampling_does_not_mix_depths_at_edges():
+    from synth.truedepth import sample_depth
+    hr = np.full((1440, 1920), 0.5, np.float32)
+    hr[:, 901:] = 0.3                     # edge falls inside an output footprint (3x3 blocks: 900-902)
+    med = sample_depth(hr, 640, 480, "median")[10]
+    area = sample_depth(hr, 640, 480, "area")[10]
+    assert (np.isclose(med, 0.3, atol=1e-5) | np.isclose(med, 0.5, atol=1e-5)).all()
+    assert ((area > 0.31) & (area < 0.49)).any()
+
+
+def _ref_lidar_module():
+    """lidar.py as it was before the TrueDepth work (git), loaded as a standalone module; None if git history is unavailable."""
+    import importlib.util
+    import subprocess
+    import sys
+    from pathlib import Path
+    try:
+        src = subprocess.run(["git", "show", "0c88be30^:pipeline/synth/lidar.py"], cwd=Path(__file__).parent, capture_output=True, text=True, check=True, timeout=20).stdout
+    except Exception:       # noqa: BLE001
+        return None
+    pkg = sys.modules["synth"]
+    spec = importlib.util.spec_from_loader("synth._lidar_ref", loader=None)
+    mod = importlib.util.module_from_spec(spec)
+    mod.__package__ = "synth"
+    mod.__path__ = pkg.__path__
+    sys.modules["synth._lidar_ref"] = mod
+    exec(compile(src, "lidar_ref.py", "exec"), mod.__dict__)
+    return mod
+
+
+def _textured_rgb(h, w):
+    rng = np.random.default_rng(3)
+    g = rng.random((h // 8, w // 8)).astype(np.float32)
+    g = np.kron(g, np.ones((8, 8), np.float32))
+    lum = np.where(g < 0.15, 0.01, np.where(g > 0.85, 0.99, g))        # dark and specular patches so every dropout branch runs
+    return (np.repeat(lum[..., None], 3, -1) * 255).astype(np.uint8)
+
+
+def test_iphone_v2_identical_textured_vs_pre_change_code():
+    from eval.lidar_validate import H as LH, K_HR, W as LW, lookat, render
+    ref = _ref_lidar_module()
+    if ref is None:
+        pytest.skip("git history for the pre-change lidar.py unavailable")
+    c2w = lookat(0.45 * np.array([np.cos(0.8), 0, np.sin(0.8)]))
+    dep, seg = render(c2w)
+    rgb = _textured_rgb(LH, LW)
+    outs = []
+    for mod in (ref, lidar):
+        rng = np.random.default_rng(5)
+        p = mod.LidarParams.for_profile("iphone_v2", rng)
+        outs.append(mod.simulate(dep, rgb, K_HR, rng, p, c2w=c2w, seg=seg, translucent=[1]))
+    for k in ("depth", "smooth_depth", "conf", "clean"):
+        assert np.array_equal(outs[0][k], outs[1][k]), k
+    assert (outs[1]["conf"] == 0).any()           # dropout branches really ran

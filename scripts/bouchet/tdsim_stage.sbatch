@@ -53,6 +53,6 @@ case $STAGE in
   python -u -m eval.tdsim_run --list $LISTS/$V.txt --out $RUNS --variant ${V}_${C} --cond $C --dump $DUMP --poses ${POSES:-arkit} --seed $T --deadline-min ${DEADLINE:-330};;
  score)
   source activate $P/envs/thesis
-  python -u -m eval.tdsim_score --runs $RUNS --set tdsim --arms ${ARMS:?} --base ${BASE:?} --ckpt $CKPT --out $P/tdsim/results/${OUTN:-main};;
+  python -u -m eval.tdsim_score --runs $RUNS --set tdsim --arms ${ARMS:?} --base ${BASE:?} --unpaired "${UNPAIRED:-}" --ckpt $CKPT --out $P/tdsim/results/${OUTN:-main};;
  *) echo bad STAGE; exit 2;;
 esac

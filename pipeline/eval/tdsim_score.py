@@ -119,6 +119,7 @@ def main(argv=None) -> None:
     ap.add_argument("--set", default="tdsim")
     ap.add_argument("--arms", required=True, help="comma list of variant names under RUNS")
     ap.add_argument("--base", required=True, help="paired baseline arm (the LiDAR one)")
+    ap.add_argument("--unpaired", default="", help="comma list of arms with a different pose source (e.g. td_nopose_gt): shown, never in paired sensor deltas")
     ap.add_argument("--ckpt", default=None)
     ap.add_argument("--crowded-from", type=int, default=903030)
     ap.add_argument("--out", type=Path, required=True)
@@ -127,10 +128,17 @@ def main(argv=None) -> None:
     arms = a.arms.split(",")
     modes = ["raw"] + (["corr"] if a.ckpt else [])
     R = {(m, v): rows_from_runs(a.runs, v, a.set, a.ckpt, m) for m in modes for v in arms}
+    common = None                       # every arm is summarised on the scenes ALL arms have (no arm gets a different scene set)
+    for (m, v), (rr, dd) in R.items():
+        sc = {r["scene"] for r in rr}
+        common = sc if common is None else common & sc
+    R = {k: ([r for r in rr if r["scene"] in common], [d for d in dd if d["scene"] in common]) for k, (rr, dd) in R.items()}
+    unpaired = set(filter(None, a.unpaired.split(",")))
     pooled = [r["vol"] for m, v in R for r in R[(m, v)][0]]
     tert = tuple(np.percentile(pooled, [100 / 3, 200 / 3])) if pooled else (0.0, 0.0)
-    res: dict = {"tertiles_ml": tert, "crowded_from": a.crowded_from, "arms": {}, "paired": {}}
-    md = [f"GT volume tertile cut points: {tert[0]:.1f} / {tert[1]:.1f} mL; crowded = scene number >= {a.crowded_from}. APE %, median [95 % scene-clustered bootstrap CI].", ""]
+    res: dict = {"common_scenes": sorted(common or []), "unpaired_arms": sorted(unpaired), "tertiles_ml": tert, "crowded_from": a.crowded_from, "arms": {}, "paired": {}}
+    md = [f"All arms are summarised on the {len(common or [])} scenes every arm has. Arms in --unpaired ({', '.join(sorted(unpaired)) or 'none'}) use another pose source and are not sensor comparisons.", "",
+          f"GT volume tertile cut points: {tert[0]:.1f} / {tert[1]:.1f} mL; crowded = scene number >= {a.crowded_from}. APE %, median [95 % scene-clustered bootstrap CI].", ""]
     for m in modes:
         md += [f"## {m}: " + ("uncorrected pipeline volume" if m == "raw" else "frozen learned correction (trained on LiDAR-simulated scans; off-distribution for TrueDepth)"), "",
                "| arm | n items / scenes | strict item median APE | signed bias median % | dish median APE | dish signed median % | missed % |", "|---|---|---|---|---|---|---|"]
@@ -142,7 +150,7 @@ def main(argv=None) -> None:
                "| arm | split | n | median base -> arm | delta of medians | mean per-item delta |", "|---|---|---|---|---|---|"]
         sb = split_rows(R[(m, a.base)][0], a.crowded_from, tert)
         for v in arms:
-            if v == a.base:
+            if v == a.base or v in unpaired:
                 continue
             sv = split_rows(R[(m, v)][0], a.crowded_from, tert)
             for k in sb:

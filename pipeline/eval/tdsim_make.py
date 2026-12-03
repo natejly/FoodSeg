@@ -28,7 +28,14 @@ for p in (1.0, 2.0):                                         # sensitivity grid 
         VARIANTS[f"sens_p{p:g}_s{s:g}"] = dict(kind="td", sets=[f"sigma_exp={p}", f"sigma0_m={s / 1000}"])
 VARIANTS["sens_p1.5_s1"] = dict(kind="td", sets=["sigma_exp=1.5", "sigma0_m=0.001"])      # = td (alias, kept so the grid is complete in one place)
 VARIANTS["sens_noshadow"] = dict(kind="td", sets=["shadows=false"])
-VARIANTS["sens_noedge"] = dict(kind="td", sets=["edge_blend=false"])
+VARIANTS["sens_noedge"] = dict(kind="td", sets=["edge_blend=false"])        # median sampling, no blend band (the sharp-edge model)
+# error STRUCTURE (matched = LiDAR iphone_v1/v2 structure at TrueDepth magnitude) and edge handling, review items 1 and 3
+VARIANTS["tdm"] = dict(kind="td", sets=['structure="matched"'])                                                       # matched structure, sigma0 1.0 mm
+for s_ in (0.3, 1.8):
+    VARIANTS[f"tdm_s{s_:g}"] = dict(kind="td", sets=['structure="matched"', f"sigma0_m={s_ / 1000}"])               # 1.8 mm = LiDAR's own smooth-error magnitude
+for p_ in (1.0, 2.0):
+    VARIANTS[f"tdm_p{p_:g}"] = dict(kind="td", sets=['structure="matched"', f"sigma_exp={p_}"])
+VARIANTS["sens_area_edge"] = dict(kind="td", sets=['downsample="area"'])                                              # area mix + ramp (the doubled-edge model)
 VARIANTS["sens_baseline50"] = dict(kind="td", sets=["baseline_m=0.05"])
 
 

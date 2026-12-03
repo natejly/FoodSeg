@@ -28,16 +28,37 @@ from .lidar import downsample_depth, translucent_ids
 from .truedepth import TruedepthParams, simulate_truedepth
 
 
-def _set_fields(p: TruedepthParams, sets: list[str]) -> TruedepthParams:
-    from dataclasses import fields, replace
-    ty = {f.name: f.type for f in fields(p)}
+def _parse_sets(sets: list[str] | None) -> dict:
+    from dataclasses import fields
+    names = {f.name for f in fields(TruedepthParams)}
     kw = {}
     for s in sets or []:
         k, v = s.split("=", 1)
-        if k not in ty:
+        if k not in names:
             raise KeyError(k)
         kw[k] = json.loads(v)
-    return replace(p, **kw)
+    return kw
+
+
+def _dropout_rgb_source(gt: dict, frames: list[Path], sidn: int):
+    """The RGB the LiDAR simulate() saw for its dropout luminance: finalize's `develop(rgb_linear, scene key, phone ev bias)` (pre-ISP, pre-JPEG), reproduced by replaying
+    finalize's rng draws (params, pose noise, phone camera). Returns f(frame_npz) -> uint8 RGB; falls back to the raw `rgb` array, then None (caller reads the saved JPEG)."""
+    from .camera import PhoneCamera, develop, scene_key
+    from .lidar import LidarParams, PoseNoiseParams
+    prov = gt.get("provenance") or {}
+    z0 = np.load(frames[0])
+    if "rgb_linear" not in z0.files:
+        return (lambda z: z["rgb"]) if "rgb" in z0.files else None
+    if "seed" not in prov:
+        return None
+    prof = prov.get("noise_profile", "legacy")
+    rng = np.random.default_rng([int(prov["seed"]), sidn])
+    LidarParams.for_profile(prof, rng)
+    if gt.get("pose_noise"):
+        PoseNoiseParams.sample(rng, prof)
+    phone = PhoneCamera.sample(rng) if gt.get("preset") == "hard" else None
+    key = scene_key([np.load(p)["rgb_linear"] for p in frames[::4]])
+    return lambda z: develop(z["rgb_linear"], key, phone.ev_bias if phone else 0.0)
 
 
 def build(scan_dir: Path, raw_dir: Path | None, out: Path, kind: str = "td", seed: int = 0, nopose: bool = False,
@@ -80,18 +101,18 @@ def build(scan_dir: Path, raw_dir: Path | None, out: Path, kind: str = "td", see
         K_hr = np.array(spec["camera"]["K"])
         sidn = int(sid.lstrip("s") or 0)
         rng = np.random.default_rng([seed, sidn, 4242])
-        p = params or TruedepthParams.for_profile("truedepth_v1", rng)
-        p = _set_fields(p, sets or [])
+        p = params or TruedepthParams.for_profile("truedepth_v1", rng, **_parse_sets(sets))
         frames = sorted(Path(raw_dir).glob("frame_*.npz"))
         if len(frames) != len(rows):
             raise RuntimeError(f"{raw_dir}: {len(frames)} frames, scan has {len(rows)}")
         W, H = p.width, p.height
+        rgb_src = _dropout_rgb_source(gt, frames, sidn)
         for k, i in enumerate(idx):
             z = np.load(frames[i])
             depth, seg = z["depth"], z["seg"]
-            rgb = np.asarray(Image.open(scan_dir / "rgb" / f"{i:06d}.jpg").convert("RGB"))
+            rgb = rgb_src(z) if rgb_src is not None else np.asarray(Image.open(scan_dir / "rgb" / f"{i:06d}.jpg").convert("RGB"))
             if kind == "td_clean":
-                clean = downsample_depth(depth, W, H)
+                clean = downsample_depth(depth, W, H)      # noise-free reference: area mean, same as the LiDAR clean (gt/depth_clean)
                 d = sm = clean
             else:
                 sim = simulate_truedepth(depth, rgb, K_hr, rng, p, c2w=true_c2w[i], seg=seg, translucent=transl)
