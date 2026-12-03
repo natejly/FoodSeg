@@ -257,6 +257,7 @@ class Splat:
             sc = torch.exp(p["scales"])
             op = torch.sigmoid(p["opacities"])
             if self.kind == "2dgs":
+                cols = cols[None].expand(V.shape[0], *cols.shape)                          # gsplat 1.5.3 2DGS wants per-camera colours [C, N, ...]
                 rc, alpha, rn, sn, dist, med, meta = rasterization_2dgs(p["means"], q, sc, op, cols, V, Kt, w, h, near_plane=near, far_plane=far, sh_degree=self.sh_degree, render_mode=mode, absgrad=absgrad, distloss=distloss)
                 out = {"normal": rn, "surf_normal": sn, "dist": dist, "median": med}
             else:
@@ -419,10 +420,11 @@ def fit(scan_dir, poses: np.ndarray, cfg: Cfg, device: str = "cuda", log=print, 
         sc = torch.exp(p["scales"])
         op = torch.sigmoid(p["opacities"])
         if cfg.kind == "2dgs":
+            cols = cols[None].expand(len(sel), *cols.shape)
             rc, alpha, rn, sn, dist, med, info = rasterization_2dgs(p["means"], q, sc, op, cols, V_all[sel], Kr[sel], rw, rh, near_plane=0.03, far_plane=3.0, sh_degree=cfg.sh_degree, render_mode="RGB",
                                                                     distloss=False)
         else:
-            rc, alpha, info = rasterization(p["means"], q, sc, op, cols, V_all[sel], Kr[sel], rw, rh, near_plane=0.03, far_plane=3.0, sh_degree=cfg.sh_degree, render_mode="RGB", rasterize_mode="classic")
+            rc, alpha, info = rasterization(p["means"], q, sc, op, cols, V_all[sel], Kr[sel], rw, rh, near_plane=0.03, far_plane=3.0, sh_degree=cfg.sh_degree, render_mode="RGB", rasterize_mode="classic", packed=False)
         if it < cfg.refine_stop:
             strat.step_pre_backward(params, opts, state, it, info)
         img = rc.clamp(0, 1)
@@ -441,7 +443,7 @@ def fit(scan_dir, poses: np.ndarray, cfg: Cfg, device: str = "cuda", log=print, 
                 col_d, alpha_d, rnorm, snorm, dist, _, _ = od
             else:
                 col_d, alpha_d, _ = rasterization(p["means"], q, sc, op, cols, V_all[sel], Kd[sel], vt.depth_size[0], vt.depth_size[1], near_plane=0.03, far_plane=3.0, sh_degree=cfg.sh_degree,
-                                                  render_mode="RGB+ED", rasterize_mode="classic")
+                                                  render_mode="RGB+ED", rasterize_mode="classic", packed=False)
             dep = col_d[..., 3]
             a = (alpha_d[..., 0] > 0.3).float()
             r = (dep - depth_t[sel]) / cfg.depth_sigma
