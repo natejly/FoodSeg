@@ -90,6 +90,32 @@ def cmd_diag(a) -> None:
         out_md.append("Entropy calibration on GT food points (names-only argmax correct vs per-point entropy tercile; every 7th point):\n")
         out_md.append(md(rows, ["entropy (nats)", "top-1 accuracy", "n"]))
         out_md.append(f"\nSpearman(entropy, correct) = {S.spearman(e, c):.3f}\n")
+        # ablations of the posterior (point-weighted over labelled points): names-only top-1 on food points, 'all' accuracy incl. background, NLL
+        abl = [("default (beta 1, eps .02, c_t .3)", {}), ("per-name rescale", {"rescale": True}), ("no generic-food evidence (c_t term off)", {"use_generic": False}),
+               ("no background evidence (b = 0)", {"use_bg": False}), ("beta 0.5", {"beta": 0.5}), ("beta 2", {"beta": 2.0}), ("beta 3 + rescale", {"beta": 3.0, "rescale": True}),
+               ("beta 5 + rescale", {"beta": 5.0, "rescale": True}), ("rescale + explain-away (POST-HOC)", {"rescale": True, "resid": True})]
+        rows = []
+        Zc = {sc: HV.load_scene(field, sc) for sc in scenes}
+        for lab, o in abl:
+            nf = ncf = na = nca = 0
+            nll = 0.0
+            for sc in scenes:
+                Z, V = Zc[sc]
+                G = dict(np.load(field / f"{sc}.gtlab.npz"))
+                y, nm = D.gt_classes(Z, G)
+                K = len(nm)
+                fg = V["t0.5__fg_roi"].astype(bool) if "t0.5__fg_roi" in V else None
+                p = HV.posterior_cfg(Z, {**HV.DEFAULT, **o}, fg)
+                ok = y >= 0
+                f = (y >= 0) & (y < K)
+                nf += f.sum()
+                ncf += (H.food_names(p).argmax(1)[f] == y[f]).sum()
+                na += ok.sum()
+                nca += (p.argmax(1)[ok] == y[ok]).sum()
+                nll += -np.log(np.clip(p[ok][np.arange(ok.sum()), y[ok]], 1e-6, 1)).sum()
+            rows.append([lab, f"{100 * ncf / nf:.1f}", f"{100 * nca / na:.1f}", f"{nll / na:.3f}"])
+        out_md.append("\nH1 ablations (point-weighted over all labelled points of all scenes):\n")
+        out_md.append(md(rows, ["posterior variant", "names-only top-1 on GT food points %", "top-1 over names + background, all labelled points %", "NLL (nats / point)"]))
     a.out.mkdir(parents=True, exist_ok=True)
     (a.out / "diag.md").write_text("\n".join(out_md))
     (a.out / "diag.json").write_text(json.dumps(res, default=float))
@@ -121,6 +147,24 @@ def oracle_allocs(field: Path, scenes: list[str], Zs: dict, cfg: dict) -> dict:
         p[m] = np.eye(K + 1)[y[m]]
         Z2 = {**Z, "p_override": p}
         out[sc] = HV.scene_alloc(Z2, V, None, {**cfg, "fg": "h0", "smooth": None, "method": "col"})
+    return out
+
+
+def oracle_hard_allocs(field: Path, scenes: list[str], Zs: dict, key: str = "h0") -> dict:
+    """GT point labels (nearest GT point within 5 mm; unlabelled foreground points take the label of the nearest labelled point within 20 mm) as HARD labels and the
+    adopted owner rule on the region carve: what the volume stage's allocation gives with perfect surface labels (a floor of every labelling method; uses GT, diagnostic only)."""
+    from scipy.spatial import cKDTree
+    out = {}
+    for sc in scenes:
+        Z, V = Zs[sc]
+        y, names = D.gt_classes(Z, dict(np.load(field / f"{sc}.gtlab.npz")))
+        K = len(names)
+        L = y >= 0
+        if L.any():
+            d, j = cKDTree(Z["xyz"][L].astype(float)).query(Z["xyz"].astype(float))
+            y = np.where(~L & (d < 0.02), y[L][j], y)
+        lab = np.where((y >= 0) & (y < K), y + 1, 0).astype(np.int32)
+        out[sc] = HV.alloc_labels(Z, V, key, lab, names)
     return out
 
 
@@ -208,6 +252,7 @@ def cmd_h2(a) -> None:
              "H2-best, H0 foreground": S.from_alloc(allocs_for(field, scenes, {**chosen, "fg": "h0"}, cache, Zs), gi_scene)}
     named["H2-best + explain-away (POST-HOC)"] = S.from_alloc(allocs_for(field, scenes, {**chosen, "resid": True}, cache, Zs), gi_scene)
     named["H2-oracle: GT point labels as p (DIAGNOSTIC, uses GT)"] = S.from_alloc(oracle_allocs(field, scenes, Zs, chosen), gi_scene)
+    named["H2-oracle-hard: GT labels + owner rule on the H0 region (DIAGNOSTIC, uses GT)"] = S.from_alloc(oracle_hard_allocs(field, scenes, Zs), gi_scene)
     arms.update(named)
     ref = "H0 (owner-named items)"
     L.append("## Per-name volume APE, all scenes\n")
@@ -290,7 +335,7 @@ def cmd_h3(a) -> None:
     for t in tags:
         arms[f"{t} (owner-named items)"] = S.from_runs(hroot, t, "B", "raw", ok, gi, "names")
         arms[f"{t} (pipeline item names = H3 names)"] = S.from_runs(hroot, t, "B", "raw", ok, gi, "namesP")
-    L = [f"# H3 report: {field}\n", f"{len(scenes)} scenes with every arm (of {len(lst)} listed); H3 labels fed to the real run_meal volume stage (volseg_run --masks seg); DEV only; bootstrap {B} scene-clustered draws.\n"]
+    L = [f"# H3 report: {field}\n", f"{len(scenes)} scenes with every arm (of {len(lst)} listed); H3 labels fed to the real run_meal volume stage (volseg_run --masks seg); split: {a.split}; bootstrap {B} scene-clustered draws.\n"]
     refs = ["H0 (owner-named items)"] + ([k for k in ("G0 (pipeline names)",) if k in arms]) + ["H0 (pipeline item names)"]
     L.append(arm_table(arms, refs[0], scenes, gm, B, refs[1:]))
     # calibration for the first H3 tag: per-name mean entropy of the points H3 gave that name vs the real-run APE
@@ -299,7 +344,7 @@ def cmd_h3(a) -> None:
     for sc in scenes:
         Z, V = HV.load_scene(field, sc)
         kwf = hroot.parent.parent / "segs" / field.name / t / "kw.json"
-        kw = {**H3.DEFAULTS, **(json.loads(kwf.read_text()) if kwf.exists() else {})}
+        kw = {**H3.DEFAULTS, **(json.loads(a.h3kw) if a.h3kw else json.loads(kwf.read_text()) if kwf.exists() else {})}
         lab, inst_names, info = H3.solve_scene(Z, kw)
         gv, _ = S.gt_names(gi_scene[sc])
         am = arms[f"{t} (pipeline item names = H3 names)"][sc]["names"]
@@ -329,6 +374,54 @@ def cmd_h3(a) -> None:
     print("\n".join(L))
 
 
+def cmd_extras(a) -> None:
+    """(a) instance-level fidelity of the region emulation (owner rule on the baseline labels vs the baseline's own item volumes);
+    (b) the H3 lambda / min_share grid with the fast owner-rule stand-in (name level, volumes by heat_volume.alloc_labels)."""
+    from eval import heat_h3 as H3
+    field = Path(a.field)
+    gi = json.loads(Path(a.gtinfo).read_text())
+    lst = read_list(Path(a.list))
+    gi_scene = {sc: gi[f"{sset}:{sc}"] for sset, sc in lst}
+    scenes = [sc for _, sc in lst]
+    Zs = {sc: HV.load_scene(field, sc) for sc in scenes}
+    gm = {sc: S.gt_names(gi_scene[sc])[1] for sc in scenes}
+    L = ["# Extras\n"]
+    dev = {"carve": [], "plane": []}
+    for sset, sc in lst:
+        Z, V = Zs[sc]
+        key = "h0"
+        b = json.loads((Path(a.runs) / a.h0 / "B" / sset / f"{sc}.json").read_text())
+        ref = {int(i["id"]): float(i.get("volume_pipeline_ml") if i.get("volume_pipeline_ml") is not None else i["volume_ml"]) for i in b["items"]}
+        lab = Z["h0_label"]
+        ids = sorted(set(int(i) for i in lab[(lab > 0) & (lab < 252)]))
+        # every baseline instance is its own class (names = instance ids)
+        names = [str(i) for i in ids]
+        Z2 = {**Z, "names": names}
+        r = HV.alloc_labels(Z2, V, key, np.array([ids.index(int(i)) + 1 if (0 < i < 252) else 0 for i in lab], np.int32), names)
+        for i in ids:
+            if i in ref and ref[i] > 5:
+                dev[str(V[f"{key}__mode"])].append(abs(r["est"][str(i)] / ref[i] - 1) * 100)
+    allv = np.array(dev["carve"] + dev["plane"])
+    L.append(f"## Region emulation vs the baseline's own per-item volumes ({a.h0}, items > 5 mL)\n\nn = {len(allv)} items; median |deviation| {np.median(allv):.1f} %, p90 {np.percentile(allv, 90):.1f} %; "
+             f"carved scenes n = {len(dev['carve'])} median {np.median(dev['carve']):.1f} %, plane-closing scenes n = {len(dev['plane'])} median {np.median(dev['plane']):.1f} %.\n")
+    rows = []
+    for lam in (0.5, 1, 2, 4):
+        for ms in (0.0, 0.15):
+            kw = {**H3.DEFAULTS, **json.loads(a.h3kw), "lam": lam, "min_share": ms}
+            al = {}
+            for sc in scenes:
+                Z, V = Zs[sc]
+                lab, nm, info = H3.solve_scene(Z, kw)
+                al[sc] = HV.alloc_labels(Z, V, "h0", lab, nm)
+            U = S.name_units(S.from_alloc(al, gi_scene), scenes, gm)
+            rows.append([str(lam), str(ms), f"{S.pooled_median(U, scenes):.1f}", f"{np.mean(np.concatenate(list(U.values()))):.1f}"])
+    L.append("## H3 grid with the fast stand-in (pooled per-name APE %, DEV, in-sample)\n")
+    L.append(md(rows, ["lambda", "min_share", "median", "mean"]))
+    a.out.mkdir(parents=True, exist_ok=True)
+    (a.out / "extras.md").write_text("\n".join(L))
+    print("\n".join(L))
+
+
 def main(argv=None) -> None:
     ap = argparse.ArgumentParser()
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -353,12 +446,22 @@ def main(argv=None) -> None:
     t.add_argument("--h0", required=True)
     t.add_argument("--g0")
     t.add_argument("--h3", required=True)
+    t.add_argument("--split", default="DEV", help="label printed in the report (DEV | TEST)")
     t.add_argument("--h2cfg")
+    t.add_argument("--h3kw", help="JSON kw of the first H3 tag (default: kw.json next to the segs, else the module defaults)")
     t.add_argument("--gtinfo", required=True)
     t.add_argument("--out", type=Path, required=True)
     t.add_argument("--boot", type=int, default=2000)
+    x = sub.add_parser("extras")
+    x.add_argument("--field", required=True)
+    x.add_argument("--runs", required=True)
+    x.add_argument("--list", required=True)
+    x.add_argument("--h0", required=True)
+    x.add_argument("--h3kw", default='{"rescale":true,"beta":3.0,"count":true}')
+    x.add_argument("--gtinfo", required=True)
+    x.add_argument("--out", type=Path, required=True)
     a = ap.parse_args(argv)
-    {"diag": cmd_diag, "h2": cmd_h2, "h3": cmd_h3}[a.cmd](a)
+    {"diag": cmd_diag, "h2": cmd_h2, "h3": cmd_h3, "extras": cmd_extras}[a.cmd](a)
 
 
 if __name__ == "__main__":
