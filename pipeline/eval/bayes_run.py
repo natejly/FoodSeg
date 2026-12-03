@@ -1,8 +1,8 @@
 """bayesfuse: belief on the captured items of eval.bayes_capture (docs/BAYES_FUSION.md): loading, per-item evidence, belief summaries, and the per-item output table.
 
-    python -m eval.bayes_run --root ROOT --tag bay --rungs B,P,NP --params PARAMS.json --noise scan --corr doc --out OUT.jsonl [--mc] [--scenes LIST] [--shard i --nshards n]
+    python -m eval.bayes_run --root ROOT --tag bay --rungs B,P,NP --config "LABEL|PARAMS.json|doc|scan" [--config ...] --out-dir DIR [--mc LABEL,...] [--mc-control LABEL] [--scenes LIST] [--shard i --nshards n]
 
-One JSON line per (scene, rung, item): the belief summary (expected volume, observed / unobserved split, unseen volume, entropy), the stock outputs and truth quantities of the capture's budget row
+The evidence of an item is computed once per noise model and shared by every config.  One JSON line per (scene, rung, item) in DIR/LABEL.jsonl: the belief summary (expected volume, observed / unobserved split, unseen volume, entropy), the stock outputs and truth quantities of the capture's budget row
 (v_final_ml, gt_ml, hidden, far, hull features), the per-voxel calibration scores (Brier / log-loss against the true occupancy fraction f), and with --mc the predictive-interval draws summary.
 """
 from __future__ import annotations
@@ -70,12 +70,11 @@ def run(argv=None) -> None:
     ap.add_argument("--root", type=Path, required=True)
     ap.add_argument("--tag", default="bay")
     ap.add_argument("--rungs", default="B,P,NP")
-    ap.add_argument("--params", type=Path, required=True)
-    ap.add_argument("--noise", default="scan")
-    ap.add_argument("--corr", default="doc")
-    ap.add_argument("--prior", default=None, help="override the prior option of the params file")
-    ap.add_argument("--out", type=Path, required=True)
-    ap.add_argument("--mc", action="store_true")
+    ap.add_argument("--config", action="append", required=True,
+                    help="LABEL|PARAMS.json|corr|noise  (corr in indep, doc, sim; noise in scan, doc_v2, doc_v3b, doc_real); optional 5th field: prior override (fit, half, frac)")
+    ap.add_argument("--out-dir", type=Path, required=True, help="one LABEL.jsonl per config")
+    ap.add_argument("--mc", default="", help="comma list of config labels that also get the Monte Carlo interval")
+    ap.add_argument("--mc-control", default="", help="comma list of labels that also get the independent-voxel control interval (label + '_indepvox' column set)")
     ap.add_argument("--ell-mm", type=float, default=8.0)
     ap.add_argument("--tau", type=float, default=1.0)
     ap.add_argument("--draws", type=int, default=300)
@@ -84,20 +83,28 @@ def run(argv=None) -> None:
     ap.add_argument("--shard", type=int, default=0)
     ap.add_argument("--nshards", type=int, default=1)
     a = ap.parse_args(argv)
-    par = BB.Params.from_json(json.loads(a.params.read_text()))
-    if a.prior:
-        par.prior = a.prior
-    nm = BB.NOISE_PRESETS[a.noise]
+    cfgs = []
+    for c in a.config:
+        f = c.split("|")
+        par = BB.Params.from_json(json.loads(Path(f[1]).read_text()))
+        if len(f) > 4 and f[4]:
+            par.prior = f[4]
+        cfgs.append({"label": f[0], "par": par, "corr": f[2], "noise": f[3]})
+    mc_labels = {x for x in a.mc.split(",") if x}
+    ctl_labels = {x for x in a.mc_control.split(",") if x}
     want = None if a.scenes is None else {s.strip() for s in a.scenes.read_text().splitlines() if s.strip()}
-    a.out.parent.mkdir(parents=True, exist_ok=True)
-    seen = set()
-    if a.out.exists():
-        for ln in a.out.read_text().splitlines():
-            try:
-                r = json.loads(ln)
-                seen.add((r["scene"], r["rung"]))
-            except Exception:                                                                    # noqa: BLE001
-                pass
+    a.out_dir.mkdir(parents=True, exist_ok=True)
+    seen = {}
+    for c in cfgs:
+        fp = a.out_dir / f"{c['label']}{'' if a.nshards == 1 else f'.{a.shard}'}.jsonl"
+        seen[c["label"]] = set()
+        if fp.exists():
+            for ln in fp.read_text().splitlines():
+                try:
+                    r = json.loads(ln)
+                    seen[c["label"]].add((r["scene"], r["rung"]))
+                except Exception:                                                                # noqa: BLE001
+                    pass
     todo = []
     for rung in a.rungs.split(","):
         for sdir in sorted((a.root / a.tag / rung).glob("*")):
@@ -107,35 +114,49 @@ def run(argv=None) -> None:
                 if want is None or jf.stem in want:
                     todo.append((sdir.name, jf.stem, rung))
     todo = todo[a.shard::a.nshards]
-    with open(a.out, "a") as fo:
-        for sset, scene, rung in todo:
-            if (scene, rung) in seen:
+    files = {c["label"]: open(a.out_dir / f"{c['label']}{'' if a.nshards == 1 else f'.{a.shard}'}.jsonl", "a") for c in cfgs}
+    for sset, scene, rung in todo:
+        t0 = time.time()
+        ld = load_scene(a.root, a.tag, sset, scene, rung)
+        if ld is None:
+            continue
+        meta, items, rows, _ = ld
+        vs_by_noise: dict = {}
+        for c in cfgs:
+            if (scene, rung) in seen[c["label"]]:
                 continue
-            t0 = time.time()
-            ld = load_scene(a.root, a.tag, sset, scene, rung)
-            if ld is None:
-                continue
-            meta, items, rows, _ = ld
-            vs = scene_viewset(meta, a.root, a.tag, nm)
+            nm = BB.NOISE_PRESETS[c["noise"]]
+            if c["noise"] not in vs_by_noise:
+                vs_by_noise[c["noise"]] = (scene_viewset(meta, a.root, a.tag, nm), {})
+            vs, evid = vs_by_noise[c["noise"]]
             for gid, cap in items.items():
-                b, Ec, Eb, geo = item_belief(cap, vs, meta, nm, par, a.corr)
+                if gid not in evid:
+                    sig0 = sigma0_of(meta, nm)
+                    evid[gid] = BB.item_evidence(cap, vs, max(3e-3, 2 * sig0))
+                Ec, Eb, geo = evid[gid]
+                w = BB.temper_weight(vs.times, c["corr"])
+                b = BB.build_belief(cap, Ec, Eb, geo, w, c["par"], cap.get("owner_ok"))
                 s = BB.summarize(b)
                 row = rows.get(gid, {})
                 p = b.p()
-                out = {"scene": scene, "set": sset, "rung": rung, "gid": gid, "path": cap["path"], "noise": a.noise, "corr": a.corr, "prior": par.prior,
-                       **s, **voxel_scores(p, cap["f"]),
+                out = {"scene": scene, "set": sset, "rung": rung, "gid": gid, "path": cap["path"], "label": c["label"], "noise": c["noise"], "corr": c["corr"], "prior": c["par"].prior,
+                       "n_views": len(vs), **s, **voxel_scores(p, cap["f"]),
                        "gt_ml": row.get("gt_ml"), "v_final_ml": row.get("v_final_ml"), "total_ml": row.get("total_ml"), "hidden": row.get("hidden"), "far": row.get("far"),
                        "survivors_ml": row.get("survivors_ml"), "carve_raw_ml": row.get("carve_raw_ml"), "shell": row.get("shell"), "hidden_model": row.get("hidden_model"),
                        "true_grid_ml": row.get("true_grid_ml"), "sigma_mm": meta.get("sigma_mm"), "margin_mm": meta.get("margin_mm"),
                        "f_sum_ml": float(cap["f"].astype(float).sum() * cap["vox"] ** 3 * 1e6)}
-                if a.mc:
+                if c["label"] in mc_labels:
                     d = BB.mc_volumes(b, a.ell_mm * 1e-3, a.tau, a.draws, seed=gid)
                     out.update({"mc_mean_ml": float(d.mean()), "mc_sd_ml": float(d.std())})
                     if row.get("gt_ml") is not None:
                         out.update(BB.interval_coverage(d, float(row["gt_ml"])))
-                fo.write(json.dumps(out, default=float) + "\n")
-            fo.flush()
-            print(scene, rung, f"{len(items)} items {time.time() - t0:.1f}s", flush=True)
+                    if c["label"] in ctl_labels:
+                        d0 = BB.mc_volumes(b, 0.3e-3, 0.0, a.draws, seed=gid)
+                        cv0 = BB.interval_coverage(d0, float(row["gt_ml"]))
+                        out.update({f"indepvox_{k}": v for k, v in cv0.items()})
+                files[c["label"]].write(json.dumps(out, default=float) + "\n")
+            files[c["label"]].flush()
+        print(scene, rung, f"{len(items)} items {time.time() - t0:.1f}s", flush=True)
 
 
 if __name__ == "__main__":

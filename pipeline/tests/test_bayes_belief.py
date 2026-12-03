@@ -79,7 +79,7 @@ def belief_for(kind, els, par=None, corr="indep"):
     vs = BB.prepare_views(views(kind, els), nm, 0.001)
     cap = make_cap()
     Ec, Eb, geo = BB.item_evidence(cap, vs, 0.003)
-    par = par or BB.Params(lam_f=1.5, lam_o=1.0, theta_A=3.0, prior="half")
+    par = par or BB.Params.simple(1.5, 1.0, 3.0, "half")
     b = BB.build_belief(cap, Ec, Eb, geo, BB.temper_weight(vs.times, corr), par)
     return b, vs, cap, Ec, Eb, geo
 
@@ -169,11 +169,11 @@ def test_sequential_equals_batch():
     L = b_all.L_prior.copy()
     rng = np.random.default_rng(0)
     for i in rng.permutation(len(vs)):
-        L = L - b_all.w * par.lam_f * Ec[i].astype(np.float32) + b_all.w * par.lam_o * Eb[i].astype(np.float32)
+        L = L - b_all.w * par.lam_f_A * Ec[i].astype(np.float32) + b_all.w * par.lam_o_A * Eb[i].astype(np.float32)
     assert np.allclose(L, L_batch, atol=1e-3)
     # the sub-belief of a view subset is the same object the greedy selection uses
     sub = BB.build_belief(cap, Ec, Eb, geo, b_all.w, par, view_idx=[0, 3, 9])
-    L2 = sub.L_prior - b_all.w * par.lam_f * sum(Ec[i].astype(np.float32) for i in (0, 3, 9)) + b_all.w * par.lam_o * sum(Eb[i].astype(np.float32) for i in (0, 3, 9))
+    L2 = sub.L_prior - b_all.w * par.lam_f_A * sum(Ec[i].astype(np.float32) for i in (0, 3, 9)) + b_all.w * par.lam_o_A * sum(Eb[i].astype(np.float32) for i in (0, 3, 9))
     # the zone (rim) depends on the subset, so only the evidence part is compared
     ev = lambda b: b.logodds() - b.L_prior
     assert np.allclose(ev(sub), L2 - sub.L_prior, atol=1e-3)

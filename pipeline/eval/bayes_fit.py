@@ -5,7 +5,7 @@
     python -m eval.bayes_fit mcfit --root ROOT --tag bay --params PARAMS.json --noise scan --corr doc --out MC.json
 
 collect: for every item of every (scene, rung) capture, a random sample of at most `ns` candidate voxels with (zone code, nF, nB, true occupancy fraction f, scene index) and the scene time stamps.
-fit: minimise the soft-label cross-entropy of  expit(theta_zone - w lam_f nF + w lam_o nB)  against f over lam_f, lam_o >= 0, theta_A and (prior == fit) the 25 theta_B bins; ridge 1e-3 per parameter.
+fit: minimise the soft-label cross-entropy of  expit(theta_zone - w lam_f nF + w lam_o nB)  against f over lam_f, lam_o >= 0 (per zone A / B), theta_A (5 outline-distance bins) and (prior == fit) the 25 theta_B bins; ridge 1e-3 per parameter.
 mcfit: grid search of the predictive-interval constants (length ell, shared offset sd tau) on TRAIN coverage of the nominal 50 / 80 / 95 % intervals.
 """
 from __future__ import annotations
@@ -76,61 +76,104 @@ def row_weights(Rw: dict, corr: str) -> np.ndarray:
 
 
 def fit_params(Rw: dict, corr: str, prior: str, ridge: float = 1e-3) -> tuple[BB.Params, dict]:
+    """Soft-label cross-entropy fit of  L = theta_zone + w (- lam_f(zone) nF + lam_o(zone) nB);  lam_{f,o}^{A,B} >= 0 (log-parametrised), theta_A (NA outline-distance bins), theta_B (NU x NE table when prior == fit)."""
     w = row_weights(Rw, corr).astype(np.float64)
     code, nF, nB, f = Rw["code"], Rw["nF"].astype(np.float64), Rw["nB"].astype(np.float64), Rw["f"].astype(np.float64)
-    nbins = BB.NU * BB.NE
-    # parameter vector: [log lam_f, log lam_o, theta_A, theta_B...]
-    nB_par = nbins if prior == "fit" else 0
-    fixed = np.zeros(len(code))
-    if prior == "frac":
-        fixed = np.where(code > 0, Rw["frac_off"].astype(np.float64), 0.0)
-    elif prior == "half":
-        fixed = np.zeros(len(code))
-    isA = code == 0
-    # sample weights: every item counts equally per voxel sampled (rows are already capped per item)
+    nA, nbins = BB.NA, BB.NU * BB.NE
+    nBp = nbins if prior == "fit" else 0
+    isB = code >= nA
+    cA = np.clip(code, 0, nA - 1)
+    cB = np.clip(code - nA, 0, nbins - 1)
+    fixed = np.where(isB, Rw["frac_off"].astype(np.float64), 0.0) if prior == "frac" else np.zeros(len(code))
+    n_pen = nA + nBp
+
     def unpack(x):
-        return np.exp(x[0]), np.exp(x[1]), x[2], x[3:3 + nB_par]
+        return np.exp(x[0]), np.exp(x[1]), np.exp(x[2]), np.exp(x[3]), x[4:4 + nA], x[4 + nA:4 + nA + nBp]
 
     def lossgrad(x):
-        lf, lo, tA, tB = unpack(x)
-        z = np.where(isA, tA, fixed)
-        if nB_par:
-            z = np.where(isA, tA, tB[np.clip(code - 1, 0, nbins - 1)])
-        z = z + w * (-lf * nF + lo * nB)
-        p = expit(z)
+        lfA, lfB, loA, loB, tA, tB = unpack(x)
+        lf = np.where(isB, lfB, lfA)
+        lo = np.where(isB, loB, loA)
+        base = np.where(isB, (tB[cB] if nBp else fixed), tA[cA])
+        p = expit(base + w * (-lf * nF + lo * nB))
         ll = -(f * np.log(np.clip(p, 1e-9, 1)) + (1 - f) * np.log(np.clip(1 - p, 1e-9, 1)))
-        L = ll.mean() + ridge * (np.sum(x[3:] ** 2) / max(len(x[3:]), 1))
+        L = ll.mean() + ridge * np.sum(x[4:] ** 2) / max(n_pen, 1)
         r = (p - f) / len(f)
         g = np.zeros_like(x)
-        g[0] = np.sum(r * w * (-nF)) * lf
-        g[1] = np.sum(r * w * nB) * lo
-        g[2] = np.sum(r[isA])
-        if nB_par:
-            g[3:] = np.bincount(np.clip(code - 1, 0, nbins - 1)[~isA], weights=r[~isA], minlength=nbins)
-        g[3:] += 2 * ridge * x[3:] / max(len(x[3:]), 1)
+        g[0] = np.sum(r[~isB] * w[~isB] * (-nF[~isB])) * lfA
+        g[1] = np.sum(r[isB] * w[isB] * (-nF[isB])) * lfB
+        g[2] = np.sum(r[~isB] * w[~isB] * nB[~isB]) * loA
+        g[3] = np.sum(r[isB] * w[isB] * nB[isB]) * loB
+        g[4:4 + nA] = np.bincount(cA[~isB], weights=r[~isB], minlength=nA)
+        if nBp:
+            g[4 + nA:] = np.bincount(cB[isB], weights=r[isB], minlength=nbins)
+        g[4:] += 2 * ridge * x[4:] / max(n_pen, 1)
         return L, g
 
-    x0 = np.zeros(3 + nB_par)
-    x0[0], x0[1], x0[2] = np.log(1.0), np.log(1.0), 3.0
-    if nB_par:
-        x0[3:] = 0.5
-    res = minimize(lossgrad, x0, jac=True, method="L-BFGS-B", options={"maxiter": 500})
-    lf, lo, tA, tB = unpack(res.x)
-    par = BB.Params(float(lf), float(lo), float(tA), np.asarray(tB if nB_par else np.zeros(nbins), float), prior)
-    # report: loss, mean predicted vs mean f by zone
-    z = np.where(isA, tA, fixed)
-    if nB_par:
-        z = np.where(isA, tA, tB[np.clip(code - 1, 0, nbins - 1)])
-    p = expit(z + w * (-lf * nF + lo * nB))
+    x0 = np.zeros(4 + nA + nBp)
+    x0[:4] = np.log([1.0, 1.0, 0.2, 0.2])
+    x0[4:4 + nA] = 3.0
+    if nBp:
+        x0[4 + nA:] = 0.5
+    res = minimize(lossgrad, x0, jac=True, method="L-BFGS-B", options={"maxiter": 800})
+    lfA, lfB, loA, loB, tA, tB = unpack(res.x)
+    par = BB.Params(float(lfA), float(lfB), float(loA), float(loB), np.asarray(tA, float), np.asarray(tB if nBp else np.zeros(nbins), float), prior)
+    lf = np.where(isB, lfB, lfA)
+    lo = np.where(isB, loB, loA)
+    base = np.where(isB, (tB[cB] if nBp else fixed), tA[cA])
+    p = expit(base + w * (-lf * nF + lo * nB))
     info = {"loss": float(res.fun), "n_rows": int(len(f)), "corr": corr, "prior": prior, "mean_p": float(p.mean()), "mean_f": float(f.mean()),
-            "mean_p_A": float(p[isA].mean()), "mean_f_A": float(f[isA].mean()), "mean_p_B": float(p[~isA].mean()) if (~isA).any() else None, "mean_f_B": float(f[~isA].mean()) if (~isA).any() else None,
+            "mean_p_A": float(p[~isB].mean()), "mean_f_A": float(f[~isB].mean()), "mean_p_B": float(p[isB].mean()) if isB.any() else None, "mean_f_B": float(f[isB].mean()) if isB.any() else None,
             "w_mean": float(w.mean()), "converged": bool(res.success), "const_loss": float(-(f * np.log(f.mean()) + (1 - f) * np.log(1 - f.mean())).mean())}
     return par, info
+
+
+def mcfit(root: Path, tag: str, scenes: list[str], par: BB.Params, noise: str, corr: str, rungs: list[str], every: int = 2, draws: int = 100, ells=(4.0, 8.0, 16.0), taus=(0.0, 0.5, 1.0, 2.0),
+          sset: str = "ng") -> dict:
+    """Grid search of the interval constants (ell mm, tau) on TRAIN coverage of the 50 / 80 / 95 % intervals (docs/BAYES_FUSION.md 0.2): the pair with the smallest mean |empirical - nominal| coverage."""
+    nm = BB.NOISE_PRESETS[noise]
+    cnt = {(e, t): {q: [] for q in (50, 80, 95)} for e in ells for t in taus}
+    wid = {(e, t): [] for e in ells for t in taus}
+    for sc in scenes:
+        for rung in rungs:
+            ld = R.load_scene(root, tag, sset, sc, rung)
+            if ld is None:
+                continue
+            meta, items, rows, _ = ld
+            vs = R.scene_viewset(meta, root, tag, nm)
+            for gid in sorted(items)[::every]:
+                b, _, _, _ = R.item_belief(items[gid], vs, meta, nm, par, corr)
+                gt = float(rows[gid]["gt_ml"])
+                for (e, t) in cnt:
+                    d = BB.mc_volumes(b, e * 1e-3, t, draws, seed=gid)
+                    c = BB.interval_coverage(d, gt)
+                    for q in (50, 80, 95):
+                        cnt[(e, t)][q].append(c[f"cover_{q}"])
+                    wid[(e, t)].append(c["width_80_ml"] / gt)
+            print(sc, rung, "mcfit", flush=True)
+    table = []
+    for (e, t), v in cnt.items():
+        cov = {q: float(np.mean(v[q])) for q in v}
+        err = float(np.mean([abs(cov[q] - q / 100) for q in cov]))
+        table.append({"ell_mm": e, "tau": t, "cover": cov, "mean_abs_err": err, "median_rel_width_80": float(np.median(wid[(e, t)])), "n": len(wid[(e, t)])})
+    best = min(table, key=lambda r: (round(r["mean_abs_err"], 3), r["ell_mm"], r["tau"]))
+    return {"best": best, "table": table}
 
 
 def main(argv=None) -> None:
     ap = argparse.ArgumentParser()
     sub = ap.add_subparsers(dest="cmd", required=True)
+    m = sub.add_parser("mcfit")
+    m.add_argument("--root", type=Path, required=True)
+    m.add_argument("--tag", default="bay")
+    m.add_argument("--list", type=Path, required=True)
+    m.add_argument("--params", type=Path, required=True)
+    m.add_argument("--rungs", default="B,P,NP")
+    m.add_argument("--noise", default="scan")
+    m.add_argument("--corr", default="doc")
+    m.add_argument("--every", type=int, default=2)
+    m.add_argument("--draws", type=int, default=100)
+    m.add_argument("--out", type=Path, required=True)
     c = sub.add_parser("collect")
     c.add_argument("--root", type=Path, required=True)
     c.add_argument("--tag", default="bay")
@@ -146,6 +189,13 @@ def main(argv=None) -> None:
     f.add_argument("--prior", default="fit")
     f.add_argument("--out", type=Path, required=True)
     a = ap.parse_args(argv)
+    if a.cmd == "mcfit":
+        scenes = [Path(ln.split("\t")[1]).name for ln in a.list.read_text().splitlines() if ln.strip()]
+        par = BB.Params.from_json(json.loads(a.params.read_text()))
+        res = mcfit(a.root, a.tag, scenes, par, a.noise, a.corr, a.rungs.split(","), a.every, a.draws)
+        a.out.write_text(json.dumps(res, indent=1))
+        print(json.dumps(res["best"], indent=1))
+        return
     if a.cmd == "collect":
         scenes = [Path(ln.split("\t")[1]).name for ln in a.list.read_text().splitlines() if ln.strip()]
         Rw = collect(a.root, a.tag, scenes, a.rungs.split(","), a.noise, a.ns, sset=a.set)
@@ -155,7 +205,7 @@ def main(argv=None) -> None:
         par, info = fit_params(Rw, a.corr, a.prior)
         a.out.write_text(json.dumps({**par.to_json(), "fit": info}, indent=1))
         print(json.dumps(info, indent=1))
-        print("lam_f", par.lam_f, "lam_o", par.lam_o, "theta_A", par.theta_A)
+        print("lam_f A/B", par.lam_f_A, par.lam_f_B, "lam_o A/B", par.lam_o_A, par.lam_o_B, "theta_A", par.theta_A)
 
 
 if __name__ == "__main__":

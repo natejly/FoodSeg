@@ -23,9 +23,10 @@ from scipy import ndimage
 from scipy.special import expit, ndtr, ndtri
 
 U_EDGES = np.array([0.0, 2.0, 4.0, 8.0, 16.0, np.inf])      # mm below the rim
-E_EDGES = np.array([0.0, 2.0, 4.0, 8.0, 16.0, np.inf])      # mm from the footprint outline
-NU, NE = len(U_EDGES) - 1, len(E_EDGES) - 1
-N_ZONES = 1 + NU * NE                                          # zone 0 = A, 1 + bu * NE + be = B bins
+E_EDGES = np.array([0.0, 2.0, 4.0, 8.0, 16.0, np.inf])      # mm from the footprint outline (zone B bins)
+A_E_EDGES = np.array([0.0, 3.0, 5.0, 8.0, 16.0, np.inf])    # mm from the footprint outline (zone A bins; boundary cells sit at 2 mm)
+NU, NE, NA = len(U_EDGES) - 1, len(E_EDGES) - 1, len(A_E_EDGES) - 1
+N_ZONES = NA + NU * NE                                         # codes 0..NA-1 = zone A by outline distance, NA + bu * NE + be = zone B bins
 RIM_E_M = 0.006                                                # outline voxels (distance to footprint edge <= 6 mm) define the visible rim
 RIM_PCT = 10.0
 RIM_NB_MIN = 1.0                                               # soft surface-hit count (views) for a voxel to count as observed surface
@@ -252,7 +253,8 @@ def item_evidence(cap: dict, vs: ViewSet, tol_sup: float) -> tuple[np.ndarray, n
 # ------------------------------------------------------------------------------------------------ zones and prior
 @dataclass
 class ZoneInfo:
-    code: np.ndarray        # (N,) int: 0 = A, 1 + bu * NE + be = B
+    code: np.ndarray        # (N,) int: 0..NA-1 = zone A (outline-distance bin), NA + bu * NE + be = zone B
+    below: np.ndarray       # (N,) bool: zone B (below the visible rim)
     u_mm: np.ndarray        # (N,) mm below the rim (0 where not below)
     e_mm: np.ndarray        # (N,) mm from the footprint outline
     h_rim_mm: float
@@ -274,34 +276,45 @@ def zone_features(cap: dict, geo: dict, nF: np.ndarray, nB: np.ndarray) -> ZoneI
     below = u_mm > 0
     bu = np.clip(np.searchsorted(U_EDGES, u_mm, side="left") - 1, 0, NU - 1)
     be = np.clip(np.searchsorted(E_EDGES, e_mm, side="right") - 1, 0, NE - 1)
-    code = np.where(below, 1 + bu * NE + be, 0)
-    return ZoneInfo(code.astype(np.int32), u_mm.astype(np.float32), e_mm.astype(np.float32), h_rim * 1e3, found)
+    ba = np.clip(np.searchsorted(A_E_EDGES, e_mm, side="right") - 1, 0, NA - 1)
+    code = np.where(below, NA + bu * NE + be, ba)
+    return ZoneInfo(code.astype(np.int32), below, u_mm.astype(np.float32), e_mm.astype(np.float32), h_rim * 1e3, found)
 
 
 @dataclass
 class Params:
-    """Fitted constants (eval.bayes_fit): lam_f, lam_o, theta_A, theta_B (NU*NE logits; used when prior == 'fit'), and the prior option."""
-    lam_f: float = 1.2
-    lam_o: float = 1.0
-    theta_A: float = 3.5
+    """Fitted constants (eval.bayes_fit): evidence strengths per zone (lam_f_A, lam_f_B, lam_o_A, lam_o_B), the zone-A prior logits by outline distance (theta_A, NA values) and the zone-B table
+    (theta_B, NU * NE logits; used when prior == 'fit'), and the prior option for zone B."""
+    lam_f_A: float = 1.0
+    lam_f_B: float = 1.0
+    lam_o_A: float = 0.1
+    lam_o_B: float = 0.1
+    theta_A: np.ndarray = field(default_factory=lambda: np.full(NA, 3.0))
     theta_B: np.ndarray = field(default_factory=lambda: np.zeros(NU * NE))
     prior: str = "fit"                 # fit | half | frac
-    pi_floor: float = 1e-3
+
+    @staticmethod
+    def simple(lam_f: float, lam_o: float, theta_A: float, prior: str = "half") -> "Params":
+        return Params(lam_f, lam_f, lam_o, lam_o, np.full(NA, theta_A), np.zeros(NU * NE), prior)
+
+    def lams(self, below: np.ndarray):
+        return np.where(below, self.lam_f_B, self.lam_f_A), np.where(below, self.lam_o_B, self.lam_o_A)
 
     def to_json(self) -> dict:
-        return {"lam_f": self.lam_f, "lam_o": self.lam_o, "theta_A": self.theta_A, "theta_B": self.theta_B.tolist(), "prior": self.prior}
+        return {"lam_f_A": self.lam_f_A, "lam_f_B": self.lam_f_B, "lam_o_A": self.lam_o_A, "lam_o_B": self.lam_o_B, "theta_A": np.asarray(self.theta_A).tolist(),
+                "theta_B": np.asarray(self.theta_B).tolist(), "prior": self.prior}
 
     @staticmethod
     def from_json(d: dict) -> "Params":
-        return Params(float(d["lam_f"]), float(d["lam_o"]), float(d["theta_A"]), np.array(d["theta_B"], float), d.get("prior", "fit"))
+        return Params(float(d["lam_f_A"]), float(d["lam_f_B"]), float(d["lam_o_A"]), float(d["lam_o_B"]), np.array(d["theta_A"], float), np.array(d["theta_B"], float), d.get("prior", "fit"))
 
 
 def prior_logit(par: Params, zi: ZoneInfo, vox: float, footprint_m2: float) -> np.ndarray:
     """L_prior per voxel for the chosen prior option."""
-    L = np.full(len(zi.code), par.theta_A, float)
-    below = zi.code > 0
+    L = np.asarray(par.theta_A, float)[np.clip(zi.code, 0, NA - 1)].copy()
+    below = zi.below
     if par.prior == "fit":
-        L[below] = par.theta_B[zi.code[below] - 1]
+        L[below] = par.theta_B[zi.code[below] - NA]
     elif par.prior == "half":
         L[below] = 0.0
     elif par.prior == "frac":
@@ -332,7 +345,8 @@ class Belief:
         return float(self.cap["vox"])
 
     def logodds(self) -> np.ndarray:
-        return self.L_prior + self.w * (-self.par.lam_f * self.nF + self.par.lam_o * self.nB)
+        lf, lo = self.par.lams(self.zone.below)
+        return self.L_prior + self.w * (-lf * self.nF + lo * self.nB)
 
     def p(self) -> np.ndarray:
         return np.where(self.owner_ok, expit(self.logodds()), 0.0)
@@ -366,7 +380,7 @@ def summarize(b: Belief) -> dict:
     p = b.p()
     vm = b.vox ** 3 * 1e6
     obs = b.observed()
-    zb = b.zone.code > 0
+    zb = b.zone.below
     ent = bernoulli_entropy(p)
     keep = b.owner_ok
     out = {
@@ -411,7 +425,7 @@ def mc_volumes(b: Belief, ell_m: float, tau: float, n_draw: int = 300, seed: int
     probe = np.zeros(shape, np.float64)
     c0 = tuple(x // 2 for x in shape)
     probe[c0] = 1.0
-    norm = float(np.sqrt((ndimage.gaussian_filter(probe, s, mode="constant") ** 2).sum()))
+    norm = float(np.sqrt((ndimage.gaussian_filter(probe, s, mode="wrap") ** 2).sum()))
     out = np.empty(n_draw)
     for k in range(n_draw):
         kappa = tau * rng.standard_normal()

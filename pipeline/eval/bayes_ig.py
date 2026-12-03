@@ -3,7 +3,7 @@
 Information gain of a view v given the belief p (declared approximation, no measurement of v is used):
 
     IG(v) = sum_j  T_j(v) x g(p_j),        T_j = prod_{k before j on the same pixel ray} (1 - p_k)   (probability that voxel j is the first surface the ray meets),
-    g(p)  = H_b(p) - [ (1 - p) H_b(expit(L - w lam_f)) + p H_b(expit(L + w lam_o)) ],    L = logit p,
+    g(p)  = H_b(p) - [ (1 - p) H_b(expit(L - w lam_f)) + p H_b(expit(L + w lam_o)) ],    L = logit p (lam of the voxel's zone),
 
 i.e. the entropy the voxel would lose if the view observed it once with the fitted evidence strength (free-space outcome with probability 1 - p, surface outcome with probability p).  The ray
 travels through the belief voxels (p) and through the fused dish / clutter voxels (opaque, p = 0.98) of the scene; space outside the candidate hull is free.  Voxels outside the frustum or outside
@@ -33,11 +33,12 @@ def lookat(centre: np.ndarray, n: np.ndarray, u: np.ndarray, v: np.ndarray, az_d
     return T
 
 
-def gain_per_voxel(p: np.ndarray, w: float, par: BB.Params) -> np.ndarray:
+def gain_per_voxel(p: np.ndarray, w: float, par: BB.Params, below: np.ndarray) -> np.ndarray:
     q = np.clip(p, 1e-4, 1 - 1e-4)
     L = np.log(q / (1 - q))
+    lf, lo = par.lams(below)
     h0 = BB.bernoulli_entropy(q)
-    hp = (1 - q) * BB.bernoulli_entropy(expit(L - w * par.lam_f)) + q * BB.bernoulli_entropy(expit(L + w * par.lam_o))
+    hp = (1 - q) * BB.bernoulli_entropy(expit(L - w * lf)) + q * BB.bernoulli_entropy(expit(L + w * lo))
     return np.maximum(h0 - hp, 0.0)
 
 
@@ -97,7 +98,7 @@ class ItemPlan:
         X = np.concatenate([self.geo["X"][keep], self.env]) if len(self.env) else self.geo["X"][keep]
         pp = np.concatenate([p[keep], np.full(len(self.env), P_ENV)])
         Tv = visibility(X, pp, self.K if K is None else K, T_cw, self.shape_px, self.pix_group)
-        g = gain_per_voxel(p[keep], w, self.par)
+        g = gain_per_voxel(p[keep], w, self.par, b.zone.below[keep])
         n = int(keep.sum())
         return float((Tv[:n] * g).sum() / max(self.n_hull * self.vm, 1e-9))
 
