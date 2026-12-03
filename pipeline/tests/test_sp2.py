@@ -95,3 +95,16 @@ def test_render_and_lift_toy():
     assert sorted(len(c) for c in cl) == [1, 2]
     lab, keep = P.lift_labels(6000, [s1, s2, s3], [0.9, 0.8, 0.7], cl)
     assert len(keep) == 2 and set(np.unique(lab)) == {1, 2}
+
+
+def test_topk_names():
+    from eval import sp2_filter as F
+    h = w = 20
+    ms = np.stack([box_mask(h, w, 0, 0, 5, 5), box_mask(h, w, 6, 6, 10, 10), box_mask(h, w, 12, 12, 18, 18)])
+    d = {"food": (ms, np.array([0.9, 0.8, 0.7])), "a": (ms, np.array([0.9, 0.5, 0.2]))}
+    o = F.filter_dets(d, ["a"], {"topk": "count"}, {"a": 2})
+    assert len(o["a"][1]) == 2 and len(o["food"][1]) == 3
+    o = F.filter_dets(d, ["a"], {"topk": 1})
+    assert len(o["a"][1]) == 1
+    o = F.filter_dets(d, ["a"], {"topk": "count", "rel": 0.7}, {"a": 3})
+    assert len(o["a"][1]) == 1

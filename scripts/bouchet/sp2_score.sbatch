@@ -16,6 +16,7 @@ if [ "$SET" = A ]; then GT=$P/volseg/gtinfo.json; MAN=$P/heat/manifest.json; TRU
 R=$S/sp2/res; mkdir -p $R
 python -u -m eval.sp2_metrics2d score --dump $DUMP --list $LIST --out $R/$TAG.m2d.json > $R/$TAG.m2d.txt 2>&1
 python -u -m eval.sp2_names eval --field $S/sp2/field/$TAG --runs $S/sp2/out/$TAG/B/segbench --list $LIST --gtinfo $GT --manifest $MAN --frozen $P/sp2/frozen.json $TRUTH --out $R/$TAG.names.json > $R/$TAG.names.txt 2>&1
-python -u -m eval.segbench_score --pred $S/sp2/out/$TAG/B/segbench --scenes $LIST --manifest $MAN --out $R/$TAG.segb --gt-visible --align translation --align-ref $S/sp2/out/$REF/B/segbench --baseline $S/sp2/out/$REF/B/segbench > $R/$TAG.segb.txt 2>&1
+cut -f2 $LIST | xargs -n1 basename > $R/$TAG.ids.txt
+python -u -m eval.segbench_score --pred $S/sp2/out/$TAG/B/segbench --scenes $R/$TAG.ids.txt --manifest $MAN --out $R/$TAG.segb --gt-visible --align translation --align-ref $S/sp2/out/$REF/B/segbench --baseline $S/sp2/out/$REF/B/segbench > $R/$TAG.segb.txt 2>&1
 python -u -m eval.volseg_score --runs $S/sp2/out --gtinfo $GT --scenes $LIST --arm "$REF=$REF:B:raw" --arm "$TAG=$TAG:B:raw" --ref $REF --out $R/$TAG.vol.md > $R/$TAG.vol.txt 2>&1
 echo "$(date -Is) sp2 score $TAG done" >> $P/sp2/STATUS.md

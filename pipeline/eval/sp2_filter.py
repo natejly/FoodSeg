@@ -62,7 +62,17 @@ def suppress(m, s, dets):
     return m[~drop], s[~drop]
 
 
-def filter_dets(dets: dict, names: list, cfg: dict) -> dict:
+def topk_names(m, s, k: int, rel: float | None):
+    """P8: keep the k best detections (and, with rel, only those scoring >= rel x the best)."""
+    if not len(s):
+        return m, s
+    o = np.argsort(-s)[:max(1, int(k))]
+    if rel is not None:
+        o = o[s[o] >= rel * s[o[0]]]
+    return m[o], s[o]
+
+
+def filter_dets(dets: dict, names: list, cfg: dict, counts: dict | None = None) -> dict:
     out = dict(dets)
     gmin, nmin, thr, sup = cfg.get("gmin", 0.05), cfg.get("nmin", 0.05), cfg.get("nms"), cfg.get("supp", False)
     for p, lo in [("food", gmin)] + [(n, nmin) for n in names]:
@@ -75,6 +85,9 @@ def filter_dets(dets: dict, names: list, cfg: dict) -> dict:
             m, s = nms(m, s, thr)
         if p == "food" and sup and len(s):
             m, s = suppress(m, s, dets)
+        tk = cfg.get("topk")                       # P8: "count" = the oracle count of the name, an int = that many
+        if p != "food" and tk is not None and len(s):
+            m, s = topk_names(m, s, (counts or {}).get(p, 1) if tk == "count" else tk, cfg.get("rel"))
         out[p] = (m, s)
     return out
 
@@ -87,6 +100,16 @@ def scene_names(sd: Path):
     inst = json.loads((sd / "gt/masks/instances.json").read_text())
     gname = {int(k): M.clean_name(v["name"]) for k, v in inst.items() if int(k) < 252}
     return gname, sorted(set(gname.values()))
+
+
+def scene_counts(sd: Path) -> dict:
+    inst = json.loads((sd / "gt/masks/instances.json").read_text())
+    c: dict = {}
+    for k, v in inst.items():
+        if int(k) < 252:
+            n = M.clean_name(v["name"])
+            c[n] = c.get(n, 0) + 1
+    return c
 
 
 def configs():
@@ -134,7 +157,8 @@ def write(a):
         rb = ReplayBackend(f)
         _, names = scene_names(sd)
         names = [n for n in names if n in set(rb.idx["prompts"])]
-        frames = [filter_dets({p: rb.detect(fi, p) for p in rb.idx["prompts"]}, names, cfg) for fi in range(len(rb.idx["frames"]))]
+        cnt = scene_counts(sd)
+        frames = [filter_dets({p: rb.detect(fi, p) for p in rb.idx["prompts"]}, names, cfg, cnt) for fi in range(len(rb.idx["frames"]))]
         o.parent.mkdir(parents=True, exist_ok=True)
         meta = {k: v for k, v in rb.idx.items() if k not in ("prompts", "frames")}
         tmp = o.with_name(o.name + ".tmp.npz")
