@@ -16,7 +16,7 @@ from pathlib import Path
 
 import numpy as np
 
-from eval.surfbias_agg import boot_ci, fmt, load_rows
+from eval.surfbias_agg import GROUPS, boot_ci, fmt, group_vals, load_rows
 
 COMPS = ["support", "top", "side", "bottom_vis", "hidden", "hidden_model", "far", "shell", "neighbour", "deep", "mesh_closing", "residual"]
 
@@ -26,7 +26,7 @@ def pct(rows, c):
 
 
 def block(R: dict, tags: list[str], boot: int, title: str, md: list, js: dict, base: str):
-    md += [f"#### {title}", "", "| component | " + " | ".join(tags) + " |", "|---|" + "---|" * len(tags)]
+    md += [f"#### {title}", "", "| component | " + " | ".join(f"{t} (n={len(R[t])})" for t in tags) + " |", "|---|" + "---|" * len(tags)]
     sc = {t: [r["scene"] for r in R[t]] for t in tags}
     for c in COMPS + ["TOTAL (signed %)", "strict APE %"]:
         cells = []
@@ -44,6 +44,13 @@ def block(R: dict, tags: list[str], boot: int, title: str, md: list, js: dict, b
             js.setdefault(title, {}).setdefault(c, {})[t] = {"median": ci[0], "lo": ci[1], "hi": ci[2], "n": len(rows)}
             cells.append(fmt(ci))
         md.append(f"| {c} | " + " | ".join(cells) + " |")
+    for g, comps in GROUPS.items():
+        cells = []
+        for t in tags:
+            ci = boot_ci(group_vals(R[t], comps), sc[t], np.median, boot) if R[t] else (float("nan"),) * 3
+            js.setdefault(title, {}).setdefault("group: " + g, {})[t] = {"median": ci[0], "lo": ci[1], "hi": ci[2], "n": len(R[t])}
+            cells.append(fmt(ci))
+        md.append(f"| *group: {g}* | " + " | ".join(cells) + " |")
     md.append("")
 
 
@@ -88,12 +95,15 @@ def main(argv=None):
         common = set.intersection(*[{(r["scene"], r["id"]) for r in R[t]} for t in tags])
         R = {t: [r for r in R[t] if (r["scene"], r["id"]) in common] for t in tags}
         n_sc = len({k[0] for k in common})
-        md += [f"### rung {rung}: {len(common)} items / {n_sc} scenes common to all sensors", ""]
+        md += [f"### rung {rung}: {len(common)} items / {n_sc} scenes common to all sensors", "",
+               "pipeline path of the same items (`path`: carve = volume carved from the fused surface, plane = carve gate off, items closed against the support plane): " + "; ".join(
+                   f"{t}: {sum(r.get('path', 'carve') == 'carve' for r in R[t])} carve / {sum(r.get('path', 'carve') == 'plane' for r in R[t])} plane" for t in tags), ""]
+        js.setdefault("path_counts", {})[rung] = {t: {"carve": sum(r.get("path", "carve") == "carve" for r in R[t]), "plane": sum(r.get("path", "carve") == "plane" for r in R[t])} for t in tags}
         block(R, tags, a.boot, f"rung {rung}, all items", md, js, a.base)
         for path in ("carve", "plane"):
             Rp = {t: [r for r in R[t] if r.get("path", "carve") == path] for t in tags}
-            if all(len(Rp[t]) for t in tags):
-                block(Rp, tags, a.boot, f"rung {rung}, path = {path} ({len(Rp[tags[0]])} items)", md, js, a.base)
+            if all(len(Rp[t]) >= 5 for t in tags):
+                block(Rp, tags, a.boot, f"rung {rung}, path = {path} (each sensor's own items on that path; n differs)", md, js, a.base)
         if a.base in tags:
             paired_block(R, tags, a.base, a.boot, f"rung {rung}", md, js)
     a.out.mkdir(parents=True, exist_ok=True)
