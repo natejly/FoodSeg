@@ -121,4 +121,11 @@ and pixels.
 ### 0.7 Not in scope
 Naming (the sibling track gets the sequential-Bayes naming arm); pose filtering (ARKit already runs a visual-inertial filter, two tracks covered pose refinement); replacing the depth fed to the stock volume stage by a smoothed depth (shown to hurt). TEST is not run. The belief is never used to change the shipped volume.
 
-*Amendments to section 0 (dated, appended only):* none yet.
+*Amendments to section 0 (dated, appended only):*
+
+* **Amendment 1, 2026-12-03 (clock 16:00 EST), after the TRAIN capture and BEFORE any DEV item was scored with the belief (code 89a397ab).** Model-form refinements made on TRAIN only (a first fit on the 15 TRAIN scenes then captured, soft-label cross-entropy
+  0.497, showed a mis-calibrated outline band and a different value of the evidence in zone B): (i) the zone-A prior is a logit per outline-distance bin (e in [0, 3, 5, 8, 16, inf) mm, 5 values) instead of one scalar; (ii) the evidence strengths are per zone
+  (lam_f^A, lam_f^B, lam_o^A, lam_o^B) instead of two scalars. Everything else of 0.2 / 0.3 stands (zone-B table 5 x 5, rim rule, noise model, deflation forms, observed threshold). Fits on ALL 35 TRAIN scenes, rungs B / P / NP pooled (captured on the cluster, reproducing the local captures to 1e-7 mL),
+  993,848 sampled voxels, soft-label cross-entropy (const-occupancy baseline 0.632): primary (corr `doc`, prior `fit`) **0.4734**, `half` 0.5109, `frac` 0.5614; the corr variants have the same loss at N = 24 (0.4734 / 0.4736 / 0.4736 for `doc` / `indep` / `sim`; the refit absorbs
+  w, e.g. lam_f^A 0.839 (w = 0.283) vs 0.237 (w = 1) vs 2.69 (w = 0.088): 0.839 x 0.283 = 0.237), so the variants are separated only by their behaviour at other frame counts (test 4), as declared. Primary constants: lam_f^A 0.839, lam_f^B 0.113, lam_o^A 0.022, lam_o^B 3.54, theta_A =
+  [0.86, 1.78, 2.25, 2.65, 2.73]; mean predicted vs mean true occupancy on TRAIN: zone A 0.789 / 0.790, zone B 0.524 / 0.524. Frozen files: `results/bayes/params_<corr>_<prior>.json` (9 files, each with its TRAIN loss and zone calibration). The interval constants (ell, tau) follow in Amendment 2 (TRAIN grid search running).
