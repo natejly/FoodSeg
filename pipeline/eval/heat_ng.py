@@ -52,7 +52,8 @@ def main(argv=None) -> None:
         if a.field_root is not None:
             tf = [s for s in order if (a.dump_root / "ngen" / f"{s}.npz").exists() and not (a.field_root / f"{s}.heat.json").exists()]
             (a.out / "todo_field.txt").write_text("".join(line(s) + "\n" for s in tf))
-    man = {"scenes": {sc: {"split": SPLIT[sc[:3]], "items": [{"name": it["name"]} for it in r["items"]]} for sc, r in acc.items()}}
+    man = {"scenes": {sc: {"split": SPLIT[sc[:3]], "stratum": r.get("stratum"), "kind": (r.get("container") or {}).get("kind"), "n_items": r.get("n_items"),
+                           "items": [{"name": it["name"]} for it in r["items"]]} for sc, r in acc.items()}}
     (a.out / "manifest.json").write_text(json.dumps(man))
     print({k: len(v) for k, v in by.items()})
 

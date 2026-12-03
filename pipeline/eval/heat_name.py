@@ -92,6 +92,8 @@ class SceneData:
         self.meta: dict = {}
         self.truth: dict | None = None            # truth.json scene entry (kcal)
         self.fg: np.ndarray | None = None
+        self.lab_roi: np.ndarray | None = None
+        self.h0_names: dict = {}
 
 
 def load_scene(field: Path, run_root: Path, scene: str, sset: str, gtinfo: dict, manifest: dict, truth: dict | None = None) -> SceneData | None:
@@ -126,12 +128,16 @@ def load_scene(field: Path, run_root: Path, scene: str, sset: str, gtinfo: dict,
         if v is None:
             continue
         mem = [g for g in own.get(i, []) if g in gvol]
-        sd.items[i] = {"vol": float(v), "env": float(it.get("mass_volume_ml", it.get("volume_envelope_ml") or 0.0)), "foot": it.get("footprint_cm2"), "height": it.get("height_mm"),
+        gm = j["gt_match"]["items"].get(str(i)) or {}
+        sd.items[i] = {"n_gt": int(gm.get("n_gt", 0)), "target_ml": float(gm.get("target_ml") or 0.0), "vol": float(v), "env": float(it.get("mass_volume_ml", it.get("volume_envelope_ml") or 0.0)), "foot": it.get("footprint_cm2"), "height": it.get("height_mm"),
                        "name_own": norm(lab_names.get(str(i)) or it.get("name")), "own_name": gname[max(mem, key=lambda g: gvol[g])] if mem else None,
                        "idx": np.nonzero(lab_roi == i)[0], "mass_pipeline": it.get("mass_g"), "ratio": (float(it["volume_ml"]) / float(it["volume_pipeline_ml"])
                                                                                                         if it.get("volume_pipeline_ml") else 1.0)}
         sd.votes[i] = (inst.get(str(i)) or {}).get("name_px") or {}
     sd.fg = (lab_roi > 0) & (lab_roi < 252)
+    sd.meta["container_pred"] = (j.get("support") or {}).get("container")
+    sd.lab_roi = lab_roi
+    sd.h0_names = json.loads(str(Z["h0_names"])) if "h0_names" in Z else {}
     if truth is not None:
         sd.truth = truth
     return sd
@@ -143,12 +149,13 @@ _POST_CACHE: dict = {}
 
 def posterior(sd: SceneData, beta: float, rescale: bool = True) -> tuple[np.ndarray, np.ndarray]:
     """(names-only p (n, K), p_background (n,)) of the H1 posterior (frozen phase-1 settings: eps .02, c_t .3) with the per-name rescale computed over the BASELINE foreground points."""
-    k = (id(sd), beta, rescale)
-    if k not in _POST_CACHE:
+    cache = sd.__dict__.setdefault("_post", {})                 # per-object cache (an id()-keyed global would return a stale posterior after garbage collection)
+    k = (beta, rescale)
+    if k not in cache:
         cfg = {**HV.DEFAULT, "beta": beta, "rescale": rescale}
         p = HV.posterior_cfg(sd.Z, cfg, sd.fg)
-        _POST_CACHE[k] = (H.food_names(p), p[:, -1].astype(np.float64))
-    return _POST_CACHE[k]
+        cache[k] = (H.food_names(p), p[:, -1].astype(np.float64))
+    return cache[k]
 
 
 def border_dist(sd: SceneData, ids: list[int]) -> dict[int, np.ndarray]:
