@@ -28,6 +28,8 @@ def load_scene(heat_dir, scene: str) -> tuple[dict, dict]:
 
 
 def posterior_cfg(Z: dict, cfg: dict, fg_roi: np.ndarray | None = None) -> np.ndarray:
+    if "p_override" in Z:                                  # diagnostics only (GT-label oracle arm in eval.heat_report)
+        return Z["p_override"]
     names, prompts = Z["names"], Z["prompts"]
     ev = Z["ev"].astype(np.float32)
     resc = None

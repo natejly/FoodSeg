@@ -45,7 +45,7 @@ def scene_fig(field: Path, scene: str, out: Path) -> Path:
         c = np.where((lab >= 0) & (lab < len(nm)), lab, len(nm))
         ax.scatter(uv[:, 0], uv[:, 1], c=c, cmap=cm, vmin=0, vmax=len(nm), s=1.2, linewidths=0, rasterized=True)
         ax.set_title(title, fontsize=9)
-        ax.legend(handles=[plt.Line2D([], [], marker="o", ls="", color=CAT[i], label=n) for i, n in enumerate(nm)], fontsize=6, loc="lower left", frameon=False)
+        ax.legend(handles=[plt.Line2D([], [], marker="o", ls="", color=CAT[i], label=n) for i, n in enumerate(nm)], fontsize=6, loc="upper center", bbox_to_anchor=(0.5, 0.0), ncol=3, frameon=False)
 
     if G is not None:
         gn = {int(k): v for k, v in json.loads(str(G["names"])).items()}

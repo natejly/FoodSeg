@@ -108,6 +108,22 @@ def allocs_for(field: Path, scenes: list[str], cfg: dict, cache: dict, Zs: dict)
     return cache[key]
 
 
+def oracle_allocs(field: Path, scenes: list[str], Zs: dict, cfg: dict) -> dict:
+    """H2 with the GT point labels as the heatmap (one-hot on GT food points of the oracle names, the default p elsewhere): the floor of the allocation approach."""
+    out = {}
+    for sc in scenes:
+        Z, V = Zs[sc]
+        G = dict(np.load(field / f"{sc}.gtlab.npz"))
+        y, names = D.gt_classes(Z, G)
+        p = HV.posterior_cfg(Z, cfg).copy()
+        K = len(names)
+        m = (y >= 0) & (y < K)
+        p[m] = np.eye(K + 1)[y[m]]
+        Z2 = {**Z, "p_override": p}
+        out[sc] = HV.scene_alloc(Z2, V, None, {**cfg, "fg": "h0", "smooth": None, "method": "col"})
+    return out
+
+
 def strata(scenes, gm, gi_scene):
     cont = {s: gi_scene[s]["container"] for s in scenes}
     sparse = lambda s: s.startswith("s9010")           # noqa: E731
@@ -118,18 +134,18 @@ def strata(scenes, gm, gi_scene):
             ("name has >= 2 instances", lambda s: True, lambda m: m["dup"]), ("single-instance name", lambda s: True, lambda m: not m["dup"])]
 
 
-def arm_table(arms: dict, ref: str, scenes: list[str], gm: dict, B: int, ref2: str | None = None) -> str:
+def arm_table(arms: dict, ref: str, scenes: list[str], gm: dict, B: int, ref2=None) -> str:
+    """ref = primary reference arm label, ref2 = one more label or a list of labels (paired deltas of the per-name APE, same scenes, scene-clustered bootstrap)."""
+    refs = [ref] + ([ref2] if isinstance(ref2, str) else list(ref2 or []))
     rows = []
     U = {k: S.name_units(v, scenes, gm) for k, v in arms.items()}
     for k, v in arms.items():
-        r = [k, str(sum(len(x) for x in U[k].values())), S.summarize(U[k], scenes, B), "ref" if k == ref else S.delta(U[k], U[ref], scenes, B),
-             S.summarize(U[k], scenes, B, fn=np.mean)]
-        if ref2:
-            r.append("ref" if k == ref2 else S.delta(U[k], U[ref2], scenes, B))
+        r = [k, str(sum(len(x) for x in U[k].values())), S.summarize(U[k], scenes, B), S.summarize(U[k], scenes, B, fn=np.mean)]
+        r += ["ref" if k == rf else S.delta(U[k], U[rf], scenes, B) for rf in refs]
         r += [S.summarize(S.scan_units(v, scenes), scenes, B), S.summarize(S.name_units(v, scenes, gm, signed=True), scenes, B),
               S.summarize(S.misalloc(v, scenes), scenes, B), S.summarize(S.misalloc(v, scenes, True), scenes, B)]
         rows.append(r)
-    hdr = ["arm", "n names", "per-name median APE %", f"paired delta vs {ref}", "per-name mean APE %"] + ([f"paired delta vs {ref2}"] if ref2 else []) + \
+    hdr = ["arm", "n names", "per-name median APE %", "per-name mean APE %"] + [f"paired delta vs {rf}" for rf in refs] + \
           ["per-scan total median APE %", "name bias (median signed %)", "mis-allocated % of plate vol", "of which pure allocation (total rescaled)"]
     return md(rows, hdr)
 
@@ -190,10 +206,14 @@ def cmd_h2(a) -> None:
              "H2-smooth (iters 15, beta 1)": S.from_alloc(allocs_for(field, scenes, {**base, "smooth": {"iters": 15}}, cache, Zs), gi_scene),
              "H2-best (chosen path)": S.from_alloc(allocs_for(field, scenes, chosen, cache, Zs), gi_scene),
              "H2-best, H0 foreground": S.from_alloc(allocs_for(field, scenes, {**chosen, "fg": "h0"}, cache, Zs), gi_scene)}
+    named["H2-best + explain-away (POST-HOC)"] = S.from_alloc(allocs_for(field, scenes, {**chosen, "resid": True}, cache, Zs), gi_scene)
+    named["H2-oracle: GT point labels as p (DIAGNOSTIC, uses GT)"] = S.from_alloc(oracle_allocs(field, scenes, Zs, chosen), gi_scene)
     arms.update(named)
     ref = "H0 (owner-named items)"
     L.append("## Per-name volume APE, all scenes\n")
-    L.append(arm_table(arms, ref, scenes, gm, B, "H0 (pipeline item names)"))
+    L.append("Reference arms: **H0 (owner-named items)** credits every kept baseline item with the name of the GT item it overlaps most (an oracle on item identity: an upper bound for the baseline); "
+             "**H0 / G0 (pipeline item names)** credit items by the name the pipeline itself gave them (names missing -> volume unassigned).  H2 never uses GT for naming.\n")
+    L.append(arm_table(arms, ref, scenes, gm, B, [k for k in ("G0 (pipeline names)", "H0 (pipeline item names)") if k in arms]))
     L.append("\nLOSO estimate of the chosen path is in the tuning table above; the arm rows are in-sample on the same DEV scenes (no TEST exists).\n")
     # --- strata for a few arms
     sel = {k: arms[k] for k in ("H0 (owner-named items)", "H0 (pipeline item names)", "H2-hard (owner rule on H0 labels; emulation check)", "H2-raw (beta 1, column, tau 0.5)", "H2-best (chosen path)")}
@@ -235,6 +255,80 @@ def cmd_h2(a) -> None:
     print("\n".join(L))
 
 
+def cmd_h3(a) -> None:
+    from eval import heat_h3 as H3
+    field = Path(a.field)
+    gi = json.loads(Path(a.gtinfo).read_text())
+    lst = read_list(Path(a.list))
+    gi_scene = {sc: gi[f"{sset}:{sc}"] for sset, sc in lst}
+    tags = a.h3.split(",")
+    root, hroot = Path(a.runs), Path(a.heat_runs)
+    B = a.boot
+    # scenes where every arm has a result
+    ok = []
+    for sset, sc in lst:
+        fs = [root / a.h0 / "B" / sset / f"{sc}.json"] + [hroot / t / "B" / sset / f"{sc}.json" for t in tags]
+        if a.g0:
+            fs.append(root / a.g0 / "B" / sset / f"{sc}.json")
+        if all(f.exists() and "error" not in json.loads(f.read_text()) and json.loads(f.read_text()).get("gt_match") for f in fs) and (field / f"{sc}.heat.npz").exists():
+            ok.append((sset, sc))
+    scenes = [sc for _, sc in ok]
+    gm = {sc: S.gt_names(gi_scene[sc])[1] for sc in scenes}
+    arms = {}
+    for nk, lab in (("names", "H0 (owner-named items)"), ("namesP", "H0 (pipeline item names)")):
+        arms[lab] = S.from_runs(root, a.h0, "B", "raw", ok, gi, nk)
+    if a.g0:
+        for nk, lab in (("names", "G0 (owner-named)"), ("namesP", "G0 (pipeline names)")):
+            arms[lab] = S.from_runs(root, a.g0, "B", "raw", ok, gi, nk)
+    if a.h2cfg:
+        cfg = {**HV.DEFAULT, **json.loads(a.h2cfg)}
+        al = {}
+        for sc in scenes:
+            Z, V = HV.load_scene(field, sc)
+            al[sc] = HV.scene_alloc(Z, V, None, cfg)
+        arms["H2-best (region allocation, soft)"] = S.from_alloc(al, gi_scene)
+    for t in tags:
+        arms[f"{t} (owner-named items)"] = S.from_runs(hroot, t, "B", "raw", ok, gi, "names")
+        arms[f"{t} (pipeline item names = H3 names)"] = S.from_runs(hroot, t, "B", "raw", ok, gi, "namesP")
+    L = [f"# H3 report: {field}\n", f"{len(scenes)} scenes with every arm (of {len(lst)} listed); H3 labels fed to the real run_meal volume stage (volseg_run --masks seg); DEV only; bootstrap {B} scene-clustered draws.\n"]
+    refs = ["H0 (owner-named items)"] + ([k for k in ("G0 (pipeline names)",) if k in arms]) + ["H0 (pipeline item names)"]
+    L.append(arm_table(arms, refs[0], scenes, gm, B, refs[1:]))
+    # calibration for the first H3 tag: per-name mean entropy of the points H3 gave that name vs the real-run APE
+    ent, err = [], []
+    t = tags[0]
+    for sc in scenes:
+        Z, V = HV.load_scene(field, sc)
+        kwf = hroot.parent.parent / "segs" / field.name / t / "kw.json"
+        kw = {**H3.DEFAULTS, **(json.loads(kwf.read_text()) if kwf.exists() else {})}
+        lab, inst_names, info = H3.solve_scene(Z, kw)
+        gv, _ = S.gt_names(gi_scene[sc])
+        am = arms[f"{t} (pipeline item names = H3 names)"][sc]["names"]
+        for n, g in gv.items():
+            idx = [i + 1 for i, nm in enumerate(inst_names) if nm == n]
+            m = np.isin(lab, idx)
+            if g > 0 and m.sum() > 20:
+                ent.append(float(Z["entropy"][m].mean()))
+                err.append(abs(am[n][1] / g - 1) * 100)
+    ent, err = np.array(ent), np.array(err)
+    if len(err) > 5:
+        L.append(f"\nCalibration ({t}): Spearman(mean entropy of the points labelled with the name, per-name APE) = {S.spearman(ent, err):.3f} over {len(err)} (scene, name) units; "
+                 f"median APE of the lowest-entropy half {np.median(err[ent <= np.median(ent)]):.1f} % vs the highest {np.median(err[ent > np.median(ent)]):.1f} %.\n")
+    rows = []
+    sel = {k: arms[k] for k in arms if k.startswith(("H0 (owner", "G0 (pipeline", "H2-best", tags[0]))}
+    for sname, scf, itf in strata(scenes, gm, gi_scene):
+        scs = [s for s in scenes if scf(s)]
+        row = [sname]
+        for k, v in sel.items():
+            u = S.name_units(v, scs, gm, itf)
+            row.append(S.summarize(u, scs, B) + f" (n={sum(len(x) for x in u.values())})" if scs else "n/a")
+        rows.append(row)
+    L.append("\n## Per-name median APE by stratum\n")
+    L.append(md(rows, ["stratum"] + list(sel)))
+    a.out.mkdir(parents=True, exist_ok=True)
+    (a.out / "h3.md").write_text("\n".join(L))
+    print("\n".join(L))
+
+
 def main(argv=None) -> None:
     ap = argparse.ArgumentParser()
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -251,8 +345,20 @@ def main(argv=None) -> None:
     h.add_argument("--gtinfo", required=True)
     h.add_argument("--out", type=Path, required=True)
     h.add_argument("--boot", type=int, default=2000)
+    t = sub.add_parser("h3")
+    t.add_argument("--field", required=True)
+    t.add_argument("--runs", required=True)
+    t.add_argument("--heat-runs", required=True)
+    t.add_argument("--list", required=True)
+    t.add_argument("--h0", required=True)
+    t.add_argument("--g0")
+    t.add_argument("--h3", required=True)
+    t.add_argument("--h2cfg")
+    t.add_argument("--gtinfo", required=True)
+    t.add_argument("--out", type=Path, required=True)
+    t.add_argument("--boot", type=int, default=2000)
     a = ap.parse_args(argv)
-    {"diag": cmd_diag, "h2": cmd_h2}[a.cmd](a)
+    {"diag": cmd_diag, "h2": cmd_h2, "h3": cmd_h3}[a.cmd](a)
 
 
 if __name__ == "__main__":
