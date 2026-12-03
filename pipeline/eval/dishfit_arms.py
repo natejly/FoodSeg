@@ -33,7 +33,7 @@ class P:
     pct = 40.0                    # percentile of heights per radial bin
     min_rim_h = 0.012             # below this the dish is a flat plate (rim not usable)
     tilt = False
-    axis_dx = 0.0                 # perturbation tests (realism section): axis offset (m) and tilt (deg)
+    axis_dx = 0.0                 # perturbation tests (realism section): axis offset (m) and tilt (deg; first-order: a ramp of slope tan(tilt) along +u through the centre)
     axis_tilt = 0.0
 
 
@@ -228,25 +228,101 @@ def build(arm: str, pts, labels, plane, pr=P):
             g = g2
             info["model"] = "sym+" + info["model"]
 
+    sl = float(np.tan(np.radians(pr.axis_tilt)))
+
     def f(u, g=g, c=c):
-        return g(np.linalg.norm(np.asarray(u) - c, axis=1))
+        u = np.asarray(u)
+        return g(np.linalg.norm(u - c, axis=1)) + (sl * (u[:, 0] - c[0]) if sl else 0.0)
+    info["c"] = [float(c[0]), float(c[1])]
     return f, info
 
 
+# ---------------------------------------------------------------------------------------------------------------- arm e: thin foods, local offset
+THIN_N0, THIN_CLIP = 300.0, 0.004
+RING_IN, RING_OUT, OTHER_GAP = 0.003, 0.012, 0.004
+
+
+def with_item_offsets(f, pts, labels, plane, T: float):
+    """f + a vertical offset delta_i under every thin item i (median height above f below T): the shrunk median of (ring height - f) over the non-food points 3-12 mm outside the
+    item, >= 4 mm from other food.  The ring shares the item's sensor offset (same depth bias, same registration), the dish prior stabilises it where the ring is thin."""
+    from eval.dishfit_gt import CELL, footprint
+    uv, h = plane.project_2d(pts), plane.height(pts)
+    food = (labels > 0) & (labels < 252)
+    ids = [int(i) for i in np.unique(labels[food]) if (labels == i).sum() >= 50]
+    nf = np.nonzero((~food) & (h > H_LO) & (h < H_HI))[0]
+    trees = {i: cKDTree(uv[labels == i][::3]) for i in ids}
+    keys_all, delta_all, info = [], [], {}
+    lo = uv.min(0) - 0.05
+    for i in ids:
+        m = labels == i
+        ht = float(np.median(h[m] - f(uv[m])))
+        info[i] = {"h_above_mm": 1e3 * ht}
+        if ht >= T:
+            continue
+        d, _ = trees[i].query(uv[nf], distance_upper_bound=RING_OUT)
+        ring = nf[(d >= RING_IN) & (d <= RING_OUT)]
+        if len(ring) == 0:
+            continue
+        for j in ids:
+            if j != i:
+                ring = ring[trees[j].query(uv[ring], distance_upper_bound=OTHER_GAP)[0] > OTHER_GAP]
+        e = h[ring] - f(uv[ring])
+        e = e[np.abs(e) < 0.008]
+        if len(e) < 30:
+            continue
+        dl = float(np.clip(np.median(e) * len(e) / (len(e) + THIN_N0), -THIN_CLIP, THIN_CLIP))
+        cells, _ = footprint(uv[m][h[m] > 0.001])
+        k = np.floor((cells - lo) / CELL).astype(np.int64)
+        keys_all.append(k[:, 0] * 1000003 + k[:, 1])
+        delta_all.append(np.full(len(k), dl))
+        info[i].update(delta_mm=1e3 * dl, n_ring=int(len(e)))
+    if not keys_all:
+        return f, info
+    keys, dl = np.concatenate(keys_all), np.concatenate(delta_all)
+    o = np.argsort(keys)
+    keys, dl = keys[o], dl[o]
+
+    def f2(q):
+        q = np.asarray(q)
+        k = np.floor((q - lo) / CELL).astype(np.int64)
+        kk = k[:, 0] * 1000003 + k[:, 1]
+        j = np.clip(np.searchsorted(keys, kk), 0, len(keys) - 1)
+        return f(q) + np.where(keys[j] == kk, dl[j], 0.0)
+    return f2, info
+
+
+def _stock_base(pts, labels, plane):
+    return fallback_stock(pts, labels, plane, "stock base")
+
+
 def make_arm(name: str, rec: dict):
-    """name: a | b | c  + optional suffixes: _pXX (percentile), _dxN (axis offset N mm), _tilt (axis tilt test is not modelled in uv; offset only)."""
+    """name = base[_pXX][_dxN][_rimN][_thinT]; base: a | b | c | s (the stock fit as base, curved).  pXX percentile, dxN axis offset (mm), tlN axis tilt (deg, first order), rimN min rim height (mm), offN / offmN a global vertical offset of +N / -N mm (sensitivity arm), thinT arm e threshold (mm)."""
     parts = name.split("_")
     pr = type("PP", (P,), {})
+    thin, off = None, 0.0
     for s in parts[1:]:
-        if s.startswith("p") and s[1:].isdigit():
+        if s.startswith("thin"):
+            thin = float(s[4:]) / 1000.0
+        elif s.startswith("p") and s[1:].isdigit():
             pr.pct = float(s[1:])
         elif s.startswith("dx"):
             pr.axis_dx = float(s[2:]) / 1000.0
         elif s.startswith("rim"):
             pr.min_rim_h = float(s[3:]) / 1000.0
+        elif s.startswith("tl"):
+            pr.axis_tilt = float(s[2:])
+        elif s.startswith("off"):
+            off = float(s[3:].replace("m", "-")) / 1000.0
 
     def fn(pts, labels, plane):
-        f, info = build(parts[0], pts, labels, plane, pr)
+        f, info = _stock_base(pts, labels, plane) if parts[0] == "s" else build(parts[0], pts, labels, plane, pr)
+        if thin is not None:
+            f, ti = with_item_offsets(f, pts, labels, plane, thin)
+            info = {**info, "thin": {str(k): v for k, v in ti.items()}}
+        if off:
+            f0 = f
+            f = lambda q, f0=f0, off=off: f0(q) + off                # noqa: E731
+            info = {**info, "offset_mm": 1e3 * off}
         rec["arm_info"] = {k: v for k, v in info.items() if k != "f"}
         return f, info
     return fn
