@@ -1,0 +1,317 @@
+{
+ "polyhaven_carrot_cake": {
+  "verdict": "ok",
+  "lab_render": [
+   49.86,
+   2.83,
+   11.02
+  ],
+  "lab_texture": [
+   40.27,
+   11.65,
+   22.56
+  ],
+  "hue_render_deg": 75.6,
+  "hue_texture_deg": 62.7,
+  "hue_shift_deg": 12.9,
+  "chroma_render": 11.38,
+  "chroma_texture": 25.39,
+  "dL": 9.59,
+  "dE76": 17.4,
+  "dE_chroma_norm": 20.56
+ },
+ "polyhaven_croissant": {
+  "verdict": "ok",
+  "lab_render": [
+   47.13,
+   13.35,
+   23.78
+  ],
+  "lab_texture": [
+   52.8,
+   19.28,
+   41.14
+  ],
+  "hue_render_deg": 60.7,
+  "hue_texture_deg": 64.9,
+  "hue_shift_deg": 4.2,
+  "chroma_render": 27.27,
+  "chroma_texture": 45.43,
+  "dL": -5.67,
+  "dE76": 19.2,
+  "dE_chroma_norm": 14.33
+ },
+ "polyhaven_food_apple_01": {
+  "verdict": "ok",
+  "lab_render": [
+   28.42,
+   30.78,
+   19.61
+  ],
+  "lab_texture": [
+   34.0,
+   34.48,
+   39.68
+  ],
+  "hue_render_deg": 32.5,
+  "hue_texture_deg": 49.0,
+  "hue_shift_deg": 16.5,
+  "chroma_render": 36.5,
+  "chroma_texture": 52.57,
+  "dL": -5.58,
+  "dE76": 21.15,
+  "dE_chroma_norm": 24.09
+ },
+ "polyhaven_food_avocado_01": {
+  "verdict": "low_chroma_texture",
+  "lab_render": [
+   16.76,
+   -0.33,
+   -1.48
+  ],
+  "lab_texture": [
+   6.87,
+   3.08,
+   1.12
+  ],
+  "hue_render_deg": -102.5,
+  "hue_texture_deg": 20.0,
+  "hue_shift_deg": 122.5,
+  "chroma_render": 1.51,
+  "chroma_texture": 3.28,
+  "dL": 9.89,
+  "dE76": 10.77,
+  "dE_chroma_norm": 19.19
+ },
+ "polyhaven_food_ginger_01": {
+  "verdict": "ok",
+  "lab_render": [
+   55.17,
+   -0.84,
+   4.2
+  ],
+  "lab_texture": [
+   58.09,
+   2.17,
+   9.6
+  ],
+  "hue_render_deg": 101.3,
+  "hue_texture_deg": 77.3,
+  "hue_shift_deg": 24.0,
+  "chroma_render": 4.29,
+  "chroma_texture": 9.84,
+  "dL": -2.92,
+  "dE76": 6.83,
+  "dE_chroma_norm": 5.17
+ },
+ "polyhaven_food_kiwi_01": {
+  "verdict": "ok",
+  "lab_render": [
+   40.79,
+   6.29,
+   18.76
+  ],
+  "lab_texture": [
+   41.64,
+   11.6,
+   26.91
+  ],
+  "hue_render_deg": 71.5,
+  "hue_texture_deg": 66.7,
+  "hue_shift_deg": 4.8,
+  "chroma_render": 19.78,
+  "chroma_texture": 29.3,
+  "dL": -0.85,
+  "dE76": 9.77,
+  "dE_chroma_norm": 11.2
+ },
+ "polyhaven_food_lime_01": {
+  "verdict": "ok",
+  "lab_render": [
+   43.45,
+   -14.83,
+   26.26
+  ],
+  "lab_texture": [
+   49.24,
+   -14.59,
+   38.86
+  ],
+  "hue_render_deg": 119.5,
+  "hue_texture_deg": 110.6,
+  "hue_shift_deg": 8.9,
+  "chroma_render": 30.16,
+  "chroma_texture": 41.51,
+  "dL": -5.79,
+  "dE76": 13.87,
+  "dE_chroma_norm": 9.51
+ },
+ "polyhaven_food_lychee_01": {
+  "verdict": "ok",
+  "lab_render": [
+   41.45,
+   21.87,
+   6.37
+  ],
+  "lab_texture": [
+   43.32,
+   32.31,
+   15.42
+  ],
+  "hue_render_deg": 16.2,
+  "hue_texture_deg": 25.5,
+  "hue_shift_deg": 9.3,
+  "chroma_render": 22.78,
+  "chroma_texture": 35.8,
+  "dL": -1.87,
+  "dE76": 13.94,
+  "dE_chroma_norm": 14.87
+ },
+ "polyhaven_food_pears_asian_01": {
+  "verdict": "ok",
+  "lab_render": [
+   49.05,
+   -7.67,
+   29.81
+  ],
+  "lab_texture": [
+   53.02,
+   -4.95,
+   38.46
+  ],
+  "hue_render_deg": 104.4,
+  "hue_texture_deg": 97.3,
+  "hue_shift_deg": 7.1,
+  "chroma_render": 30.78,
+  "chroma_texture": 38.78,
+  "dL": -3.97,
+  "dE76": 9.9,
+  "dE_chroma_norm": 6.67
+ },
+ "polyhaven_food_pomegranate_01": {
+  "verdict": "ok",
+  "lab_render": [
+   33.71,
+   28.84,
+   17.69
+  ],
+  "lab_texture": [
+   34.13,
+   37.25,
+   26.91
+  ],
+  "hue_render_deg": 31.5,
+  "hue_texture_deg": 35.8,
+  "hue_shift_deg": 4.3,
+  "chroma_render": 33.84,
+  "chroma_texture": 45.95,
+  "dL": -0.42,
+  "dE76": 12.48,
+  "dE_chroma_norm": 17.69
+ },
+ "polyhaven_hamburger_buns": {
+  "verdict": "ok",
+  "lab_render": [
+   63.16,
+   0.53,
+   26.73
+  ],
+  "lab_texture": [
+   62.7,
+   4.5,
+   33.48
+  ],
+  "hue_render_deg": 88.9,
+  "hue_texture_deg": 82.3,
+  "hue_shift_deg": 6.5,
+  "chroma_render": 26.74,
+  "chroma_texture": 33.78,
+  "dL": 0.46,
+  "dE76": 7.84,
+  "dE_chroma_norm": 6.38
+ },
+ "polyhaven_lemon": {
+  "verdict": "ok",
+  "lab_render": [
+   52.82,
+   -1.36,
+   44.8
+  ],
+  "lab_texture": [
+   58.88,
+   3.38,
+   58.32
+  ],
+  "hue_render_deg": 91.7,
+  "hue_texture_deg": 86.7,
+  "hue_shift_deg": 5.1,
+  "chroma_render": 44.82,
+  "chroma_texture": 58.42,
+  "dL": -6.06,
+  "dE76": 15.55,
+  "dE_chroma_norm": 8.24
+ },
+ "polyhaven_strawberry_chocolate_cake": {
+  "verdict": "ok",
+  "lab_render": [
+   42.26,
+   23.92,
+   20.07
+  ],
+  "lab_texture": [
+   34.36,
+   26.02,
+   27.68
+  ],
+  "hue_render_deg": 40.0,
+  "hue_texture_deg": 46.8,
+  "hue_shift_deg": 6.8,
+  "chroma_render": 31.23,
+  "chroma_texture": 37.99,
+  "dL": 7.9,
+  "dE76": 11.17,
+  "dE_chroma_norm": 19.09
+ },
+ "polyhaven_sweet_potato": {
+  "verdict": "ok",
+  "lab_render": [
+   36.39,
+   8.18,
+   6.36
+  ],
+  "lab_texture": [
+   36.2,
+   13.22,
+   11.79
+  ],
+  "hue_render_deg": 37.9,
+  "hue_texture_deg": 41.7,
+  "hue_shift_deg": 3.9,
+  "chroma_render": 10.36,
+  "chroma_texture": 17.71,
+  "dL": 0.19,
+  "dE76": 7.41,
+  "dE_chroma_norm": 10.31
+ },
+ "polyhaven_yellow_onion": {
+  "verdict": "ok",
+  "lab_render": [
+   36.1,
+   16.11,
+   20.8
+  ],
+  "lab_texture": [
+   35.6,
+   24.33,
+   32.77
+  ],
+  "hue_render_deg": 52.2,
+  "hue_texture_deg": 53.4,
+  "hue_shift_deg": 1.2,
+  "chroma_render": 26.31,
+  "chroma_texture": 40.81,
+  "dL": 0.5,
+  "dE76": 14.53,
+  "dE_chroma_norm": 20.9
+ }
+}

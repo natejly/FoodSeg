@@ -1,0 +1,35 @@
+{
+ "n_items": 21,
+ "n_plausible_measured": 16,
+ "excluded": [
+  "aguacate",
+  "lemon",
+  "pear",
+  "falafel",
+  "banana"
+ ],
+ "median_ratio_synth_over_measured": [
+  0.999,
+  [
+   0.774,
+   1.468
+  ]
+ ],
+ "median_ratio_foodscan_any_over_measured": [
+  0.581,
+  [
+   0.5,
+   0.807
+  ]
+ ],
+ "median_ratio_foodscan_solid_over_measured": [
+  0.581,
+  [
+   0.5,
+   0.807
+  ]
+ ],
+ "median_abs_pct_err_foodscan_any": 43.0,
+ "median_abs_pct_err_synth": 27.4,
+ "note": "items are the units (21 whole items = 21 scenes); bootstrap over items (4000 resamples, seed 0), percentile 95 % interval of the median ratio"
+}

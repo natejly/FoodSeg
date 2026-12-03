@@ -1,0 +1,15 @@
+{
+ "entries": 41232,
+ "uncompressed_gb": 9.431,
+ "compressed_gb": 9.391,
+ "ratio_total": 1.004,
+ "worst_entry_ratio": [
+  20.2,
+  "FoodKit_dataset/pear/masks_omvs/837.mask.png"
+ ],
+ "shared_header_offsets": 0,
+ "overlapping_spans": 0,
+ "overlap_examples": [],
+ "shared_examples": [],
+ "bad_names": []
+}

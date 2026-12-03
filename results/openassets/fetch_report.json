@@ -1,0 +1,27 @@
+{
+ "polyhaven": {
+  "items": 32,
+  "files": 175,
+  "bytes": 187551008
+ },
+ "polyhaven_hdri": {
+  "items": 31,
+  "files": 31,
+  "bytes": 196656593
+ },
+ "polyhaven_surface": {
+  "items": 38,
+  "files": 114,
+  "bytes": 282869080
+ },
+ "gso": {
+  "items": 11,
+  "files": 132,
+  "bytes": 200434001
+ },
+ "ambientcg": {
+  "items": 8,
+  "files": 65,
+  "bytes": 143440107
+ }
+}
