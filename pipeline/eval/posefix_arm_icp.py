@@ -43,7 +43,7 @@ MAX_MOVE_DEG = 3.0
 CHOSEN_FILE = Path(__file__).with_name("posefix_arm_chosen.json")
 DEFAULTS = {"a_icp": {"passes": 3, "frac": 0.4}, "a_icp_E": {"passes": 3, "frac": 0.4},
             "b_pg": {"angle": 45}, "c_col": {"lam": 0.968, "passes": 3}, "e_dn": {"K": 6, "method": "median"},
-            "e_bias": {"grid": [16, 12], "smooth": 1.0}}
+            "e_bias": {"grid": [16, 12], "smooth": 1.0}, "f3": {"pose_arm": "a_icp"}}
 
 
 # ------------------------------------------------------------------ harness access (the CLI runs the harness as __main__: register in THAT module's ARMS, not in a second import of it)
