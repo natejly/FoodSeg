@@ -526,13 +526,24 @@ def region_masks(src: Path, index: int, dsize: tuple) -> dict:
     cont = (cont > 0) if cont is not None else np.zeros((h, w), bool)
     edge = binary_dilation(food, iterations=2) & ~binary_erosion(food, iterations=2)
     plate = binary_erosion(cont & ~binary_dilation(food, iterations=3), iterations=2)
-    return {"food": food, "edge": edge, "plate": plate, "all": np.ones((h, w), bool)}
+    return {"food": food, "edge": edge, "plate": plate, "dish": cont, "all": np.ones((h, w), bool)}
 
 
 @np.errstate(invalid="ignore")
 def _stats(e: np.ndarray) -> dict:
     return {"med_abs_mm": float(np.median(np.abs(e))) if len(e) else float("nan"), "mean_abs_mm": float(np.mean(np.abs(e))) if len(e) else float("nan"), "bias_mm": float(np.median(e)) if len(e) else float("nan"),
             "p90_abs_mm": float(np.percentile(np.abs(e), 90)) if len(e) else float("nan"), "n": int(len(e))}
+
+
+def src_of(sd: Path) -> Path:
+    """The unperturbed source scan of a (possibly nested) variant: its gt/ holds the GT masks and the clean depth (DEV scans are their own source)."""
+    d = Path(sd)
+    for _ in range(8):
+        m = d / "variant_meta.json"
+        if not m.exists():
+            return d
+        d = Path(json.loads(m.read_text())["source"])
+    return d
 
 
 def evaluate_heldout(spl: Splat, scan_dir, poses: np.ndarray, cfg: Cfg, box: dict, synthetic: bool, full_res: bool = True, device: str = "cuda") -> dict:
@@ -549,7 +560,7 @@ def evaluate_heldout(spl: Splat, scan_dir, poses: np.ndarray, cfg: Cfg, box: dic
     roi = upsample_mask(roi_d, (rw, rh))
     lp = lpips_fn(device)
     out = {"frames": [], "n": len(ho)}
-    acc = {"psnr": [], "ssim": [], "lpips": [], "psnr_full": []}
+    acc = {"psnr": [], "ssim": [], "lpips": [], "psnr_full": [], "psnr_obj": [], "psnr_food": []}
     for k, idx in enumerate(v.index):
         Kr = scaled_K(v.K[k:k + 1], v.rgb_size, (rw, rh))
         r = spl.render(v.T_cv[k:k + 1], Kr, (rw, rh), mode="RGB")
@@ -557,6 +568,13 @@ def evaluate_heldout(spl: Splat, scan_dir, poses: np.ndarray, cfg: Cfg, box: dic
         gt = read_rgb(sd, idx, (rw, rh))
         m = roi[k]
         rec = {"index": idx, "psnr": psnr_masked(img, gt, m), "roi_frac": float(m.mean())}
+        if synthetic:       # object-only quality: food + dish pixels of the GT masks (the table of some scenes is glass / reflective and dominates the ROI error)
+            reg = region_masks(src_of(sd), idx, (rw, rh))
+            mo, mf = m & (reg["food"] | reg["dish"]), m & reg["food"]
+            if mo.sum() > 100:
+                rec["psnr_obj"] = psnr_masked(img, gt, mo)
+            if mf.sum() > 100:
+                rec["psnr_food"] = psnr_masked(img, gt, mf)
         mk = torch.as_tensor(m, device=device)[None, None].float()
         a = torch.as_tensor(img, device=device).permute(2, 0, 1)[None]
         b = torch.as_tensor(gt, device=device).permute(2, 0, 1)[None]

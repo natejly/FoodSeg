@@ -51,12 +51,12 @@ def depth(z, grp, reg, k="med_abs_mm"):
 
 
 def table_quality(R: dict, n: int) -> list[str]:
-    L = ["| set | n | PSNR dB | SSIM | LPIPS | PSNR dB native 1920x1440 |", "|---|---|---|---|---|---|"]
+    L = ["| set | n | PSNR dB | SSIM | LPIPS | PSNR dB native 1920x1440 | PSNR dB food + dish pixels | PSNR dB food pixels |", "|---|---|---|---|---|---|---|---|"]
     sets = {"all": list(R), "even (plates, tune half)": [s for s in R if int(s[1:]) % 2 == 0], "odd (bowls, check half)": [s for s in R if int(s[1:]) % 2 == 1]}
     for name, sc in sets.items():
         if not sc:
             continue
-        row = [fmt(boot([metric(R[s], k) for s in sc], n), 2 if k == "psnr" else 3) for k in ("psnr", "ssim", "lpips")] + [fmt(boot([metric(R[s], "psnr_full") for s in sc], n))]
+        row = [fmt(boot([metric(R[s], k) for s in sc], n), 2 if k == "psnr" else 3) for k in ("psnr", "ssim", "lpips")] + [fmt(boot([metric(R[s], "psnr_full") for s in sc], n)), fmt(boot([metric(R[s], "psnr_obj") for s in sc], n)), fmt(boot([metric(R[s], "psnr_food") for s in sc], n))]
         L.append(f"| {name} | {len(sc)} | " + " | ".join(row) + " |")
     return L
 
