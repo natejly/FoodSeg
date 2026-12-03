@@ -64,3 +64,24 @@ Per-name total / per-scan total at B: stock 16.1 / 12.9, true dish 20.5 / 18.3, 
 Is the remaining error mostly dish surface? No. Ladder at B: 16.7 (stock) -> 14.5 (perfect dish shape) ; GT poses + clean depth 7.1. The sensing terms (poses + depth) are worth 9.6 points, perfect dish shape 2.2 [-5.5, +1.4].
 ### 1d. Worst foods (B, per GT name, dev items only; the full table is `$P/dishfit/rep/D1_names_B.md`; N small)
 pizza and waffle are not in the 40 DEV scenes with GT masks (pizza: s901007 only, 1 item; waffle none): the single pizza item reads +116 % with the support 5.8 mm too LOW (bowl, stock band fit): dV is +58 %, i.e. about half of its error is the dish. Gyoza (13 items) 38.6 % median: true dish 42.7 / oracle_s 38.2, no support effect (bias +31 % comes from elsewhere). Chicken nugget (13) 24.0 -> oracle_s 15.4 [8.6, 25.6] (paired -8.6 [-16.7, +7.6]); tofu (5) 11.1 -> 9.8; cauliflower 27.7 -> 22.2; chicken wings 27.4 -> 16.6 (paired -10.8 [-10.8, -0.2], n = 3); broccoli 22.6 -> 19.3; muffin 17.3 -> 13.5. With the true dish (not sensor matched) nugget, tofu, crab cake and melons get 7-37 points WORSE. Thin items (observed height <= 15 mm, n = 5 only): oracle_s -2.1 [-11.6, +4.6]. The "1-2 mm of hidden dish dominates thin foods" premise is true for the analytic dV (3-4 mm over a 24 mL tofu = -34 % volume) but the pipeline's own offsets cancel against it, which the oracle runs show.
+
+## 2. DEV arms (rung B, GT masks, 40 scenes, 122 items, strict per-item median APE, learned correction off; change vs stock paired, scene-clustered 95 % CI)
+
+| arm | per-item | change vs stock | plate | bowl | item bias |
+|---|---|---|---|---|---|
+| stock | 16.7 [12.6, 22.6] | ref | 13.6 | 20.2 | +12.0 |
+| a_p30 / a_p40 / a_p50 / a_p60 / a_p70 | 16.7 / 16.0 / 14.8 / 14.0 / **13.8** [11.1, 19.6] | -0.1 / -0.7 / -1.9 / -2.7 / **-2.9 [-5.2, +0.1]** | 13.2 (all, stock plate fit) | 18.2 / 17.4 / 17.1 / 16.5 / 16.5 | 12.0 ... 9.6 |
+| b_p30 / ... / b_p70 | 17.4 / 17.1 / 16.6 / 15.1 / 14.8 | +0.6 / +0.3 / -0.2 / -1.7 / -1.9 [-4.7, +0.9] | 13.2 | 22.9 ... 17.4 | 12.1 ... 10.2 |
+| c_p30 | 16.7 | -0.1 [-2.8, +2.2] | | | |
+| e: a_p70 + thin offsets, T = 8 / 12 / 16 / 20 mm | 13.8 / 14.4 / 14.1 / 13.8 | -2.9 / -2.3 / -2.7 / -2.9 | 13.2 / 13.5 / 12.8 / 12.6 | 16.5 / 16.5 / 16.7 / 17.0 | 9.6 / 9.6 / 9.8 / 8.7 |
+| stockc (stock through the hook) | 16.5 | -0.2 [-2.3, +1.1] | | | |
+| oracle_s (true shape, sensor matched) | 14.5 | -2.2 [-5.5, +1.4] | 12.7 | 18.0 | +10.2 |
+| POST HOC global support offset on the stock fit: -2 / -1 / +1 / +2 mm | 24.4 / 18.8 / 15.2 / **12.5** [9.8, 17.0] | +7.6 / +2.0 / -1.5 / **-4.2 [-8.6, -0.8]** | 11.2 (+2) | 13.7 (+2) | +21.6 / +16.0 / +5.1 / -0.2 |
+(full tables with per-name, per-scan and strata: `$P/dishfit/rep/A*`; the +3, +4 mm, p80 / p90, axis perturbation and NP runs are post hoc / robustness and reported in section 4.)
+
+Reading. (i) The best PRE-DECLARED arm on DEV is `a_p70` (surface of revolution, isotonic profile, percentile 70): -2.9 [-5.2, +0.1], upper bound above 0, so by the pre-declared rule NOTHING is adopted; it is the arm that is run once on TEST. The percentile trend is monotone (30 ... 70) and ends at the grid boundary; a higher percentile raises the support, i.e. it works by shifting the support up, not by a better shape (the plate arm is identical for all a / b / c rows because plates fall back to the stock band fit: no clean circular rim, and the plate rim is superelliptic in the simulator). (ii) The family selection (b) and the symmetry completion (c) do not beat the non-parametric isotonic profile (a): c with p30 is stock; b is 1.0 point behind a at p70. (iii) The thin-food offset (e) changes nothing significant over a_p70 (plates 13.2 -> 12.6 at T = 20 mm; bowls 16.5 -> 17.0), so it is not adopted. (iv) A GLOBAL +2 mm on the stock support is the only DEV change with a CI excluding 0 (-4.2 [-8.6, -0.8]) and removes the item bias (+12.0 -> -0.2): it is a bias calibration of the carve stack through the support height (the pipeline over-estimates by 12 % on these renders, the true dish exposes it), post hoc, not a better dish. It would be wrong on data where the pipeline does not over-estimate: the SAM replay of the end-to-end baseline has a signed item median of -2.0 % (docs/KCAL_E2E_BASELINE.md) and the learned correction is trained to remove this bias.
+
+## 3. FROZEN before TEST (written 2026-12-03, before any TEST scene was run)
+* Pre-declared candidate: `a_p70` (exact name for `eval.dishfit_arms.make_arm`; code at the commit that introduces this section).
+* Post hoc candidate, labelled as such: `s_off2` (stock band / revolution fit raised by 2 mm).
+* Controls on TEST: `stock`, `oracle_s` (ceiling). TEST scenes: N % 4 in (2, 3), 29 scenes (`$P/heat/lists/test_single.txt`), GT masks with oracle names (rung B, raw), and SAM 3 masks with the TEST dump `$P/segbench/dump/single_stock` (rung B, raw). Each arm is run once; no re-tuning afterwards.
