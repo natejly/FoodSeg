@@ -82,11 +82,14 @@ def plan_cmd(a) -> None:
     arms: dict[str, tuple] = {}
     order, gains = IG.greedy_select(list(plans.values()), cams, max(ks), K=vs.K[0], mode="v1")
     order2, gains2 = IG.greedy_select(list(plans.values()), cams, max(ks), K=vs.K[0], mode="v2")
+    order3, gains3 = IG.greedy_select(list(plans.values()), cams, max(ks), K=vs.K[0], mode="v3")
     for k in ks:
         subsets[f"ig_k{k}"] = sorted(order[:k])
         arms[f"ig_k{k}"] = ("ig", k, -1)
         subsets[f"ig2_k{k}"] = sorted(order2[:k])
         arms[f"ig2_k{k}"] = ("ig2", k, -1)
+        subsets[f"ig3_k{k}"] = sorted(order3[:k])
+        arms[f"ig3_k{k}"] = ("ig3", k, -1)
         subsets[f"uniform_k{k}"] = subset_indices(n, k)
         arms[f"uniform_k{k}"] = ("uniform", k, -1)
         for d in range(a.draws):
@@ -104,7 +107,7 @@ def plan_cmd(a) -> None:
     # elevations of every pool frame about each item (for the 'picks low views' analysis)
     el_all = {str(g): cam_elevation(cams, cents[g], np.asarray(plans[g].cap["n"])).tolist() for g in plans}
     Path(a.out).mkdir(parents=True, exist_ok=True)
-    (Path(a.out) / f"{a.scene}.sel.json").write_text(json.dumps({"scene": a.scene, "pool_n": n, "view_idx": meta["view_idx"].tolist(), "subsets": subsets, "ig_order": order, "ig_gains": gains, "ig2_order": order2, "ig2_gains": gains2,
+    (Path(a.out) / f"{a.scene}.sel.json").write_text(json.dumps({"scene": a.scene, "pool_n": n, "view_idx": meta["view_idx"].tolist(), "subsets": subsets, "ig_order": order, "ig_gains": gains, "ig2_order": order2, "ig2_gains": gains2, "ig3_order": order3, "ig3_gains": gains3,
                                                                    "rows": out_rows, "el_all": el_all, "seconds": round(time.time() - t0, 1)}, default=float))
     print(a.scene, "items", len(plans), "subsets", len(subsets), f"{time.time() - t0:.0f}s", flush=True)
 
@@ -135,7 +138,8 @@ def nbv_cmd(a) -> None:
             n, u, v = np.asarray(cap["n"]), np.asarray(cap["u"]), np.asarray(cap["v"])
             dist = stock_distance(meta, cents[gid])
             G = IG.hemisphere_map(plan, cents[gid], n, u, v, dist, AZ_GRID, EL_GRID, vs.K[0])
-            row = {"scene": scene, "gid": gid, "rung": a.rung, "dist": dist, "map": G.tolist(), "el_gain": G.mean(1).tolist(),
+            G3 = IG.hemisphere_map(plan, cents[gid], n, u, v, dist, AZ_GRID, EL_GRID, vs.K[0], only_unobs=True)
+            row = {"scene": scene, "gid": gid, "rung": a.rung, "dist": dist, "map": G.tolist(), "el_gain": G.mean(1).tolist(), "map_unseen": G3.tolist(), "el_gain_unseen": G3.mean(1).tolist(),
                    "path": cap["path"], "kind": rows[gid].get("kind"), "convexity": rows[gid].get("convexity"), "far": rows[gid].get("far"), "hidden": rows[gid].get("hidden"),
                    "gt_ml": rows[gid].get("gt_ml"), "min_el_stock": float(cam_elevation(vs.T, cents[gid], n).min()),
                    "belief_now": belief_metrics(plan, list(range(len(vs))))}
@@ -145,8 +149,11 @@ def nbv_cmd(a) -> None:
                     mt = ld[0]
                     extra = mt["T"][len(vs):]
                     gains = [plan.gain(T, vs.K[0]) for T in extra]
+                    gains3 = [plan.gain(T, vs.K[0], only_unobs=True) for T in extra]
                     row["low_gain_each"] = gains
                     row["low_gain_sum"] = float(np.sum(gains))
+                    row["low_gain_each_unseen"] = gains3
+                    row["low_gain_sum_unseen"] = float(np.sum(gains3))
                     row["low_el"] = cam_elevation(extra, cents[gid], n).tolist()
             sc_rows.append(row)
         Path(a.out).mkdir(parents=True, exist_ok=True)

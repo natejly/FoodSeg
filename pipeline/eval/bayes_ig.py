@@ -89,7 +89,7 @@ class ItemPlan:
             return BB.Belief(self.cap, self.geo, zi, Lp, nF, nB, w, self.par, self.owner_ok)
         return BB.build_belief(self.cap, self.Ec, self.Eb, self.geo, w, self.par, self.owner_ok, view_idx=s)
 
-    def gain(self, T_cw: np.ndarray, K: np.ndarray | None = None, b: BB.Belief | None = None, w_eff: float | None = None) -> float:
+    def gain(self, T_cw: np.ndarray, K: np.ndarray | None = None, b: BB.Belief | None = None, w_eff: float | None = None, only_unobs: bool = False) -> float:
         """Information gain (bits per mL of the item's candidate hull) of one candidate camera pose.  w_eff: the evidence deflation applied to the candidate's own evidence (default: the belief's current w;
         the v2 selection passes the weight of the set including the candidate, so a frame correlated in time with the chosen ones counts for less)."""
         b = self.belief() if b is None else b
@@ -100,6 +100,8 @@ class ItemPlan:
         pp = np.concatenate([p[keep], np.full(len(self.env), P_ENV)])
         Tv = visibility(X, pp, self.K if K is None else K, T_cw, self.shape_px, self.pix_group)
         g = gain_per_voxel(p[keep], w, self.par, b.zone.below[keep])
+        if only_unobs:                    # post hoc variant (Amendment 3): count only voxels no view has constrained yet (nF + nB < 1); the ray still passes through every belief voxel
+            g = g * (~b.observed()[keep])
         n = int(keep.sum())
         return float((Tv[:n] * g).sum() / max(self.n_hull * self.vm, 1e-9))
 
@@ -108,6 +110,7 @@ class ItemPlan:
 
 
 def greedy_select(plans: list[ItemPlan], cams: np.ndarray, k: int, first: list[int] | None = None, K: np.ndarray | None = None, mode: str = "v1") -> tuple[list[int], list[float]]:
+    # mode: v1 (current w), v2 (deflation of the set including the candidate), v3 (= v2 and only voxels not yet observed count)
     """Greedy information gain over the pool of recorded cameras `cams` (V, 4, 4): at every step the camera with the largest summed (per-item normalised) gain given the belief built from the frames chosen so
     far (with their recorded evidence) is added; every plan's belief is updated with that frame's recorded evidence.  Returns (chosen indices in selection order, gain at each step)."""
     chosen: list[int] = list(first or [])
@@ -121,8 +124,8 @@ def greedy_select(plans: list[ItemPlan], cams: np.ndarray, k: int, first: list[i
         for c in range(V):
             if c in chosen:
                 continue
-            w_c = BB.temper_weight(plans[0].times[chosen + [c]], plans[0].corr) if mode == "v2" else None
-            g = float(np.mean([p.gain(cams[c], None if K is None else K, b, w_c) for p, b in zip(plans, bs)]))
+            w_c = BB.temper_weight(plans[0].times[chosen + [c]], plans[0].corr) if mode in ("v2", "v3") else None
+            g = float(np.mean([p.gain(cams[c], None if K is None else K, b, w_c, only_unobs=(mode == "v3")) for p, b in zip(plans, bs)]))
             if g > bg:
                 best, bg = c, g
         chosen.append(best)
@@ -132,11 +135,11 @@ def greedy_select(plans: list[ItemPlan], cams: np.ndarray, k: int, first: list[i
     return chosen, gains
 
 
-def hemisphere_map(plan: ItemPlan, centre: np.ndarray, n: np.ndarray, u: np.ndarray, v: np.ndarray, dist: float, az_deg: np.ndarray, el_deg: np.ndarray, K: np.ndarray | None = None) -> np.ndarray:
+def hemisphere_map(plan: ItemPlan, centre: np.ndarray, n: np.ndarray, u: np.ndarray, v: np.ndarray, dist: float, az_deg: np.ndarray, el_deg: np.ndarray, K: np.ndarray | None = None, only_unobs: bool = False) -> np.ndarray:
     """Gain map (len(el), len(az)) of cameras on a hemisphere grid about `centre` at distance `dist` (all views already added to the plan)."""
     b = plan.belief()
     out = np.zeros((len(el_deg), len(az_deg)))
     for i, el in enumerate(el_deg):
         for j, az in enumerate(az_deg):
-            out[i, j] = plan.gain(lookat(centre, n, u, v, float(az), float(el), dist), K, b)
+            out[i, j] = plan.gain(lookat(centre, n, u, v, float(az), float(el), dist), K, b, only_unobs=only_unobs)
     return out
