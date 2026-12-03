@@ -56,7 +56,13 @@ def H():
 
 
 def register(name):
-    return H().register(name)
+    """Harness @register, tolerant of this module being imported twice (as __main__ by `python -m eval.posefix_arm_icp` and as eval.posefix_arm_icp): the later definition replaces the earlier."""
+    h = H()
+
+    def deco(fn):
+        h.ARMS[name] = fn
+        return fn
+    return deco
 
 
 def chosen(arm: str) -> dict:
@@ -132,10 +138,10 @@ def to_cam(p_w, c2w):
 
 
 def voxel_down(p, voxel):
-    """Voxel-grid centroids of points (numpy, deterministic)."""
+    """Voxel-grid centroids of points (numpy, deterministic); extra columns beyond the first 3 are averaged along."""
     if len(p) == 0:
         return p
-    key = np.floor(p / voxel).astype(np.int64)
+    key = np.floor(p[:, :3] / voxel).astype(np.int64)
     key -= key.min(0)
     dims = key.max(0) + 1
     lin = (key[:, 0] * dims[1] + key[:, 1]) * dims[2] + key[:, 2]
@@ -222,7 +228,9 @@ def tsdf_render(vbg, scn: Scn, P, i, voxel=TSDF_VOXEL, trunc=TSDF_TRUNC, max_dep
     E = o3d.core.Tensor(np.linalg.inv(P[i] @ ARKIT_TO_CV), o3d.core.float64)
     keys = vbg.hashmap().key_tensor()
     out = vbg.ray_cast(keys, Kt, E, w, h, ["depth"], 1.0, 0.05, max_depth, weight, trunc / voxel)
-    return out["depth"].as_tensor().numpy().reshape(h, w).astype(np.float32)
+    dt = out["depth"]
+    dt = dt.as_tensor() if hasattr(dt, "as_tensor") else dt
+    return dt.numpy().reshape(h, w).astype(np.float32)
 
 
 # ------------------------------------------------------------------ robust ICP
@@ -283,7 +291,7 @@ def robust_eval(p, mpts, mnrm, tree, dmax=0.006, frac=0.4):
 
 def frame_levels(scn: Scn, i, depth=None, voxels=ICP_VOXELS):
     """Camera-frame (OpenCV) voxel-downsampled clouds of frame i, one per ICP level (pose independent, computed once)."""
-    p, _, _ = cam_points(scn, i, depth)
+    p, _, _ = cam_points(scn, i, None if depth is None else depth[i])
     return [voxel_down(p, v) for v in voxels]
 
 
@@ -418,6 +426,37 @@ def pose_out(scan_dir, work, poses, info):
     return h.ArmOut(h.make_variant(scan_dir, work, poses=poses), pose_refine=False, info=info)
 
 
+# ------------------------------------------------------------------ depth error vs gt/depth_clean (tuning of the depth arms; same definition as posefix_harness.depth_metrics plus a bias-removed variant)
+def load_clean(scan_dir, scn: Scn) -> np.ndarray:
+    from eval import posefix_harness as _h
+    src = _h.source_of(scan_dir)
+    h, w = scn.hw
+    return np.array([np.fromfile(src / "gt/depth_clean" / f"{int(r['index']):06d}.f32", dtype="<f4").reshape(h, w) for r in scn.rows])
+
+
+def depth_error(scn: Scn, depth, clean) -> dict:
+    """Per frame over pixels valid in both (depth > 0, finite, clean > 0, conf >= 1): median |err| (mm), median signed err (mm), median |err - median err| (bias removed); then the median over frames."""
+    ab, bi, de = [], [], []
+    for i in range(len(scn)):
+        d, c = depth[i], clean[i]
+        ok = np.isfinite(d) & (d > 0) & np.isfinite(c) & (c > 0) & (scn.conf[i] >= MIN_CONF)
+        e = (d[ok].astype(np.float64) - c[ok]) * 1e3
+        ab.append(np.median(np.abs(e)) if len(e) else np.nan)
+        bi.append(np.median(e) if len(e) else np.nan)
+        de.append(np.median(np.abs(e - np.median(e))) if len(e) else np.nan)
+    return {"med_abs_mm": float(np.nanmedian(ab)), "bias_mm": float(np.nanmedian(bi)), "med_abs_debiased_mm": float(np.nanmedian(de))}
+
+
+def write_depth_dir(scn: Scn, depth, dd) -> Path:
+    """dd/depth/*.f32 and dd/smooth_depth/*.f32 (same values; the layout posefix_harness.make_variant reads); the scan's conf/ stays."""
+    dd = Path(dd)
+    for sub in ("depth", "smooth_depth"):
+        (dd / sub).mkdir(parents=True, exist_ok=True)
+        for i, r in enumerate(scn.rows):
+            np.asarray(depth[i], "<f4").tofile(dd / sub / f"{int(r['index']):06d}.f32")
+    return dd
+
+
 # ------------------------------------------------------------------ the arms
 def compute_icp(scan_dir, start: str, passes: int, frac: float, snapshots=()):
     scn = load_scn(scan_dir)
@@ -441,6 +480,7 @@ register("a_icp_E")(_icp_arm("a_icp_E", "E"))
 
 
 # ------------------------------------------------------------------ tuning grids
+DEPTH_ARMS = ("e_dn", "e_bias")
 GRIDS: dict = {}          # arm -> fn(scan_dir, ctx) -> {config_label: {"poses": array | None, "depth_dir": Path | None, "refused": bool, "seconds": float, "info": dict}}
 
 
@@ -491,8 +531,8 @@ def cmd_grid(a):
                 if r.get("poses") is not None:
                     pm = h.pose_metrics(r["poses"], G)
                     m.update({k: pm[k] for k in ("rigid_t_med", "rigid_r_med", "raw_t_med", "raw_r_med")})
-                if r.get("depth_dir") is not None:
-                    m["depth"] = {k: v for k, v in h.depth_metrics(r["depth_dir"], which=("depth",))["depth"].items() if not k.endswith("_by_frame")}
+                if r.get("depth_m") is not None:
+                    m["depth"] = r["depth_m"]
                 m.update(refused=r.get("refused"), seconds=r.get("seconds"), info=r.get("info"))
                 rec["configs"][lab] = m
             rec["seconds_total"] = time.time() - t0
@@ -519,12 +559,13 @@ def cmd_select(a):
     for lab in labs:
         c = [r["configs"][lab] for r in recs]
         row = {"config": lab, "n": len(c), "refused": int(sum(bool(x.get("refused")) for x in c)), "seconds": float(np.median([x.get("seconds") or np.nan for x in c]))}
-        if c[0].get("rigid_t_med") is not None:
+        if c[0].get("rigid_t_med") is not None and a.arm not in DEPTH_ARMS:
             row["t"] = _bootmed([x["rigid_t_med"] for x in c])
             row["r"] = _bootmed([x["rigid_r_med"] for x in c])
         if c[0].get("depth"):
             row["dabs"] = _bootmed([x["depth"]["med_abs_mm"] for x in c])
             row["dbias"] = _bootmed([x["depth"]["bias_mm"] for x in c])
+            row["ddeb"] = _bootmed([x["depth"]["med_abs_debiased_mm"] for x in c])
         rows.append(row)
     if "t" in rows[0]:
         rt = np.argsort(np.argsort([r["t"][0] for r in rows]))
@@ -533,8 +574,9 @@ def cmd_select(a):
             r["ranksum"] = int(x + y)
         key = lambda r: (r["ranksum"], r["t"][0] + r["r"][0])                                    # noqa: E731
     else:
-        key = lambda r: r["dabs"][0]                                                              # noqa: E731
-    best = min(rows, key=key)
+        dk = "ddeb" if a.arm == "e_bias" else "dabs"             # e_bias: bias-removed error (pre-registered); e_dn: median |error|
+        key = lambda r: r[dk][0]                                                                  # noqa: E731
+    best = min([r for r in rows if r["config"] != "none"], key=key)
     L = [f"# Tuning grid {a.arm} (DEV, n = {rows[0]['n']} scenes, errors vs GT; volume not used){'  ERRORED: ' + ', '.join(bad) if bad else ''}\n"]
     f = lambda t, d=2: f"{t[0]:.{d}f} [{t[1]:.{d}f}, {t[2]:.{d}f}]"                           # noqa: E731
     if "t" in rows[0]:
@@ -542,9 +584,9 @@ def cmd_select(a):
         for r in rows:
             L.append(f"| {r['config']}{' **chosen**' if r is best else ''} | {f(r['t'])} | {f(r['r'], 3)} | {r['ranksum']} | {r['refused']} | {r['seconds']:.0f} |")
     else:
-        L += ["| config | depth med abs mm | depth bias mm | refused | s/scene |", "|---|---|---|---|---|"]
+        L += ["| config | depth med abs mm | depth bias mm | bias-removed med abs mm | refused | s/scene |", "|---|---|---|---|---|---|"]
         for r in rows:
-            L.append(f"| {r['config']}{' **chosen**' if r is best else ''} | {f(r['dabs'])} | {f(r['dbias'])} | {r['refused']} | {r['seconds']:.0f} |")
+            L.append(f"| {r['config']}{' **chosen**' if r is best else ''} | {f(r['dabs'])} | {f(r['dbias'])} | {f(r['ddeb'])} | {r['refused']} | {r['seconds']:.0f} |")
     (Path(a.out) / a.arm / "grid.md").write_text("\n".join(L) + "\n")
     (Path(a.out) / a.arm / "grid.json").write_text(json.dumps({"rows": rows, "best": best["config"]}, default=float, indent=1))
     print("\n".join(L), "\nBEST", best["config"])
