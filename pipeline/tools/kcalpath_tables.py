@@ -36,7 +36,7 @@ BAD_UNIT = {"yields", "yield", "guideline", "nfs", "package", "pouch", "packet",
 def classify(desc: str) -> tuple[str, float | None]:
     """(class, amount) of a portion description: unit | volume | other. amount is the leading number (fractions allowed), None when absent."""
     d = (desc or "").strip().lower()
-    m = re.match(r"^(\d+(?:\.\d+)?(?:\s+\d+/\d+)?|\d+/\d+)\s*(.*)$", d)
+    m = re.match(r"^(\d+\s+\d+/\d+|\d+/\d+|\d+(?:\.\d+)?)\s*(.*)$", d)
     if not m:
         return "other", None
     num = m.group(1)

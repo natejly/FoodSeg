@@ -174,13 +174,25 @@ def evaluate_all(recs, e1, N, M, dt, p6, cfg: dict | None, n_boot: int, select: 
                                  ("ENS2", [f"{nm}|{vol}|P1|l1b|noprior", f"{nm}|{vol}|P2|l1b|noprior"])):
                 arms[f"{nm}|{vol}|{tag}|l1b|-"] = ensemble([arms[m] for m in members], recs)
             res["arms"].update(arms)
+    # ---- stored GPT agent answers (agentic_food v2, pick policy: kind overrides ignored), priced at both volumes: comparator, VLM-name condition ----
+    try:
+        from eval import agentic_food as af
+        from eval import densagent_score as ds
+        from eval import food_matching as fm
+        split = "test" if recs[0]["key"] in set((ROOT / "results/food_matching/test_keys.txt").read_text().splitlines()) else "tune"
+        g = ds.gpt_rows(split, recs, fm, e1, N, af)
+        for vol, kk, mk in (("pipe", "kcal_ape_pipe", "mass_ape_pipe"), ("gt", "kcal_ape_gt", "mass_ape_gt")):
+            res["arms"][f"gpt|{vol}|GPTstored|l1b|-"] = [dict(key=r["key"], kcal=float("nan"), mass=float("nan"), k100=g[r["key"]]["k100"], used="gpt", kcal_ape=g[r["key"]][kk],
+                                                           mass_ape=g[r["key"]][mk]) for r in recs]
+    except Exception as ex:      # noqa: BLE001
+        res["grid"]["gpt_stored_error"] = repr(ex)
     # ---- summaries, paired deltas vs P1 (adopted chain) ----
     summ, paired = [], []
     for key, rows in res["arms"].items():
         nm, vol = key.split("|")[:2]
         s = summarize(key, rows, recs, vol, n_boot)
         summ.append(s)
-        ref = res["arms"][f"{nm}|{vol}|P1|l1b|noprior"]
+        ref = res["arms"][f"{'vlm' if nm == 'gpt' else nm}|{vol}|P1|l1b|noprior"]
         d = K.paired_diff(vec(rows, recs, "kcal_ape", vol), vec(ref, recs, "kcal_ape", vol), cats, n=n_boot)
         dm = K.paired_diff(vec(rows, recs, "mass_ape", vol), vec(ref, recs, "mass_ape", vol), cats, n=n_boot)
         paired.append(dict(arm=key, d_kcal=d, d_mass=dm))
@@ -257,11 +269,21 @@ def main():
     ap.add_argument("--p6", nargs="*", default=[])
     ap.add_argument("--boot", type=int, default=2000)
     ap.add_argument("--force", action="store_true")
+    ap.add_argument("--tag", default="", help="suffix of the output files (TUNE only; the TEST outputs and the lock are untagged)")
     a = ap.parse_args()
     OUT.mkdir(parents=True, exist_ok=True)
     if a.cmd == "freeze":
         t = json.loads((OUT / "tune.json").read_text())
-        fr = dict(t["selected"], tune_json_sha256=hashlib.sha256((OUT / "tune.json").read_bytes()).hexdigest())
+        sc = {x["arm"]: (x["kcal"][0] + x["kcal_mean"]) / 2 for x in t["summary"] if x["arm"].startswith("vlm|pipe|")}
+        single = {k: v for k, v in sc.items() if k.split("|")[3] == "l1b" and k.split("|")[4] == "noprior" and k.split("|")[2] in ("P1", "P2", "P5", "P2alt")}
+        comb = {k: v for k, v in sc.items() if k not in single and not k.startswith("gpt|")}
+        from eval import kcalpath_p6 as P6
+        pj = [json.loads(l) for f in a.p6 for l in open(f) if l.strip()]
+        fr = dict(t["selected"], tune_json_sha256=hashlib.sha256((OUT / "tune.json").read_bytes()).hexdigest(),
+                  best_single_on_tune=min(single, key=single.get), best_combination_on_tune=min(comb, key=comb.get), tune_scores={k: round(v, 3) for k, v in sorted(sc.items(), key=lambda kv: kv[1])[:15]},
+                  p6=dict(files=a.p6, models=sorted({j.get("model") for j in pj}), efforts=sorted({str(j.get("effort")) for j in pj}),
+                          prompt_sha256_16=hashlib.sha256((P6.SYSTEM + str(P6.ANSWER_SCHEMA)).encode()).hexdigest()[:16], n_names=len(pj),
+                          n_invalid=sum(not j.get("valid") for j in pj), tune_cost_usd=round(sum(j.get("cost_usd", 0) for j in pj), 4)))
         (OUT / "FROZEN.json").write_text(json.dumps(fr, indent=1))
         print(fr)
         return
@@ -278,9 +300,9 @@ def main():
         cfg = json.loads((OUT / "FROZEN.json").read_text())
     res = evaluate_all(recs, e1, N, M, dt, p6, cfg, a.boot, select=(split == "tune"))
     keep = {k: v for k, v in res.items() if k != "arms"}
-    (OUT / f"{split}.json").write_text(json.dumps(dict(keep, items=res["arms"]), indent=1, default=float))
+    (OUT / f"{split}{a.tag}.json").write_text(json.dumps(dict(keep, items=res["arms"]), indent=1, default=float))
     L = report(res, recs, split, "(reused held-out, scored once)" if split == "test" else "(development split)")
-    (OUT / f"{split.upper()}.md").write_text("\n".join(L) + "\n")
+    (OUT / f"{split.upper()}{a.tag}.md").write_text("\n".join(L) + "\n")
     if split == "test":
         (OUT / "test_lock.json").write_text(json.dumps(dict(frozen=cfg, p6=a.p6)))
     print("\n".join(L[:60]))
