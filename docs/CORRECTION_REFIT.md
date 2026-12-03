@@ -248,3 +248,74 @@ Motivation: section E found that the right volume policy depends on the sensor r
 * **Policies** (all fitted, if at all, on the nightgen iphone_v2 stock-sensing TRAIN+VAL GT-mask table `dual_gt_items.csv`): (1) stock gate; (2) always carve (forced-carve volume); (3) always plane closing (underside-corrected); (4) global bias (median of y over nightgen TRAIN+VAL, applied to the stock volume); (5) label-free `small_gbm` (`small_gbm:none`: the 18 physical features, no kind / dish); (6) **gate-threshold variant, value declared now from iphone_v2 TRAIN data only**: carve iff the stock gate is on AND the scene's depth-noise estimate sigma <= tau, else plane closing, tau = 2 mm = the argmin of the mean per-item APE over the grid {1, ..., 12} mm on nightgen TRAIN (863 items): 14.91 / 14.90 / 15.36 / 16.32 / ... / 20.67 (tau = 1, 2, 3, 4, ..., 12; tau = 12 is the stock gate; median APE 10.95 / 10.89 / 10.95 / 11.64 ... 15.06). Computed in this section before any tdsim item was scored; the grid and the rule are fixed.
 * **Metrics**: mean and median per-item APE (matched items), signed mean and median, paired delta versus stock on the same items (mean of per-item differences and difference of medians), scene-clustered bootstrap (2000 draws, seed 0), N items / scenes per cell. DEV rows are decisive, TEST rows are report-only.
 * **Decision rule (one, declared now):** the recommended policy is the one with the smallest WORST-CASE DEV median per-item APE across the six sensors (minimax); policies within 0.3 pp of the minimax value are ranked by fewer fitted parameters (stock, carve, plane: 0; gate tau and global bias: 1; small_gbm: many). Separately, the best policy (smallest DEV median APE) under the sensor selected by the match rule of F.1 is reported. Neither rule uses TEST rows or the real scans' truth.
+
+
+### F.3 Results: the three estimators on the real weighed scans (N = 4 item-scan cells, anecdote; `results/corrfit_real/`)
+Truth is mass / handbook density, not a measured volume. All-frame runs, then the n = 48 subsets; the stock cells reproduce realcheck's T2 raw volumes (98.8 / 258.0 / 90.0 / 248.7 mL). Shell column: carve_raw minus carve_model (negative = the derived shell model ADDS volume back); frac = the hidden-volume subtraction.
+
+| scan | item | truth mL | stock mL (err %) | carve forced mL (err %) | plane closing mL (err %) | stock gate | sigma mm (limit 12) | carve: shell / frac(hidden) mL | plane: underside mL |
+|---|---|---|---|---|---|---|---|---|---|
+| 20261017_212836 | kiwi | 90.5 | 98.8 (+9.2) | 98.8 (+9.2) | 95.3 (+5.3) | carve | 2.30 | -4.1 / 3.7 | 19.0 |
+| 20261017_212836 | sweet potato | 252.0 | 258.0 (+2.4) | 258.0 (+2.4) | 247.7 (-1.7) | carve | 2.30 | -7.9 / 7.3 | 45.6 |
+| 20261017_213105 | sweet potato | 252.0 | 248.7 (-1.3) | 248.7 (-1.3) | 221.3 (-12.2) | carve | 4.49 | -7.1 / 7.9 | 37.3 |
+| 20261017_213105 | kiwi | 90.5 | 90.0 (-0.5) | 90.0 (-0.5) | 80.2 (-11.3) | carve | 4.49 | -4.1 / 3.8 | 15.3 |
+
+Frame subsets (n = 48, 4 phases): per scan-item cell, mean / range of the three volumes and of the gate's sigma:
+
+| scan | item | n runs | stock mL mean [min, max] | carve mL | plane mL | sigma mm [min, max] | runs on carve branch |
+|---|---|---|---|---|---|---|---|
+| 20261017_212836 | kiwi | 4 | 100.2 [98.1, 101.1] | 100.2 [98.1, 101.1] | 95.6 [94.8, 97.0] | 2.3 [2.2, 2.4] | 4 / 4 |
+| 20261017_212836 | sweet potato | 4 | 260.7 [259.0, 261.7] | 260.7 [259.0, 261.7] | 247.0 [245.6, 248.1] | 2.3 [2.2, 2.4] | 4 / 4 |
+| 20261017_213105 | kiwi | 4 | 90.5 [88.9, 91.4] | 90.5 [88.9, 91.4] | 81.6 [80.4, 82.9] | 4.6 [4.5, 4.7] | 4 / 4 |
+| 20261017_213105 | sweet potato | 4 | 248.8 [246.8, 250.0] | 248.8 [246.8, 250.0] | 223.4 [221.6, 226.5] | 4.6 [4.5, 4.7] | 4 / 4 |
+
+Median absolute error over the four all-frame cells (N = 4, anecdote): stock 1.8 %, carve 1.8 %, plane 8.3 %
+
+Policies on the real cells (`real_policies.md`; global bias = median y of nightgen TRAIN+VAL = -0.0957, volume x 0.909; gate tau = 2 mm declared in F.2; `small_gbm_nolabel` not applied because the real runs did not store the 119 features):
+
+global bias b = -0.0957 (volume x 0.909); small_gbm_nolabel not applied (the real runs did not store the 119 features).
+
+| cell | stock gate | always carve | always plane | global bias (nightgen iphone_v2) | gate tau=2 mm |
+|---|---|---|---|---|---|
+| 20261017_212836 kiwi | +9.2 | +9.2 | +5.3 | -0.8 | +5.3 |
+| 20261017_212836 sweet potato | +2.4 | +2.4 | -1.7 | -7.0 | -1.7 |
+| 20261017_213105 sweet potato | -1.3 | -1.3 | -12.2 | -10.3 | -12.2 |
+| 20261017_213105 kiwi | -0.5 | -0.5 | -11.3 | -9.6 | -11.3 |
+| median abs error % (N = 4) | 1.8 | 1.8 | 8.3 | 8.3 | 8.3 |
+| mean signed % (N = 4) | +2.4 | +2.4 | -5.0 | -6.9 | -5.0 |
+
+* On both real scans the stock gate chose carve (sigma 2.30 mm plate scan, 4.49 mm towel scan, against the 12 mm limit; the n = 48 subsets give 2.2-2.4 and 4.5-4.7 mm, 8 of 8 on carve), so stock = forced carve. Stock error +9.2 / +2.4 / -1.3 / -0.5 % (median absolute 1.8 %); plane closing +5.3 / -1.7 / -12.2 / -11.3 %, 8.3 % median absolute. On these four cells the stock estimator is the better one, the opposite of the simulated sensors (below), and every policy that the simulation prefers (plane, global bias, tau = 2 mm: 8.3 % median absolute error, mean signed -5.0 to -6.9 %) makes the real cells worse.
+* Real gate statistic against the simulated regimes (per-scene sigma, `gate_stat_reference.md`):
+
+| scenes | N | sigma p10 / p50 / p90 (mm) | share > 12 mm (gate off) | share <= 2 mm | share <= 4.6 mm |
+|---|---|---|---|---|---|
+| nightgen iphone_v2 TRAIN+VAL (GT masks) | 425 | 2.23 / 4.72 / 13.07 | 0.16 | 0.05 | 0.49 |
+| nightgen iphone_v2 TRAIN | 298 | 2.23 / 4.45 / 12.95 | 0.14 | 0.05 | 0.52 |
+| DEV-40 (iphone-like MetaFood3D renders) | 40 | 2.92 / 8.27 / 13.65 | 0.30 | 0.03 | 0.30 |
+| real scan 20261017_212836 (plate), all frames | 1 | 2.30 | 0 | 0 | 1 |
+| real scan 20261017_213105 (paper towel), all frames | 1 | 4.49 | 0 | 0 | 1 |
+
+The real sigma values (2.30 and 4.49 mm) sit at about the 12th and 48th percentile of the nightgen iphone_v2 scenes; the real phone's depth-noise estimate is in the lower half of the simulated range and never near the 12 mm limit that sends 14-16 % of simulated scenes to plane closing.
+
+### F.4 Results: policy x sensor (GT masks, oracle names, tdsim s903xxx; policies fitted on nightgen iphone_v2 TRAIN+VAL; DEV = 29 scenes / 93 items, decisive; TEST = 28 scenes / 79 items, report-only; `results/corrfit_policy/policy.md|json`)
+Check on the runs: stock = the lidarsim arms exactly where comparable (DEV, GT masks: iphone_v2 20.2 [13.0, 30.1] vs lidarsim 20.2 [13.0, 30.0]; v3 plate 17.6 [12.3, 23.3] vs 17.6 [12.3, 23.3]; noise-free 13.5 [9.2, 21.7] vs 13.5 [9.2, 21.1]; signed medians +17.6 / +7.2 as theirs), 172 items per sensor, the plane capture equals the stock volume on every gate-off item. Median per-item APE %, DEV [scene CI]:
+
+| policy | iphone_v2 | lidar_v3 plate | v3b_low | v3b_nom | v3b_high | noise-free |
+|---|---|---|---|---|---|---|
+| stock gate | 20.2 [13.0, 30.1] | 17.6 [12.3, 23.3] | 18.3 [11.9, 23.3] | 17.1 [11.5, 26.4] | 20.9 [15.1, 30.9] | 13.5 [9.2, 21.7] |
+| always carve | 23.5 | 21.5 | 20.3 | 19.8 | 24.4 | 16.2 |
+| always plane closing | 10.1 [8.2, 13.9] | 12.2 [8.1, 18.1] | 12.3 [8.4, 18.1] | 11.8 [7.8, 17.6] | 17.5 [11.4, 22.9] | 10.6 [8.1, 13.5] |
+| global bias | 13.4 | 16.4 | 12.6 | 15.3 | 17.2 | 14.8 |
+| small_gbm, no labels | 8.5 [6.9, 13.9] | 15.0 [10.4, 20.2] | 12.1 [9.7, 15.0] | 12.7 [9.2, 17.1] | 15.3 [9.1, 20.7] | 9.8 [7.3, 15.2] |
+| gate tau = 2 mm | 10.5 | 12.7 | 12.3 | 11.8 | 17.5 | 9.4 |
+
+Signed median %, DEV: stock +17.6 / +7.2 / +11.3 / +13.5 / +13.9 / +9.2; plane +1.4 / +0.2 / +5.3 / +3.8 / +3.1 / -0.3; small_gbm +3.8 / -3.4 / -1.6 / -1.5 / +2.1 / +6.3; global bias +6.8 / -2.6 / +1.1 / +3.1 / +3.5 / -0.8; tau = 2 mm +2.4 / -0.9 / +3.5 / +3.8 / +3.1 / +2.7. Mean APE, TEST rows and every CI are in `policy.md`; TEST is report-only and ranks the policies the same way (worst-case TEST median: stock 17.8, carve 18.5, global bias 15.4, plane and tau 14.8, small_gbm 12.3).
+Paired delta versus the stock gate, DEV mean per-item APE [scene CI] (iphone_v2 / v3 plate / v3b_low / v3b_nom / v3b_high / noise-free): plane -8.56 [-13.11, -4.18] / -5.20 [-8.81, -2.13] / -4.65 [-8.04, -1.72] / -5.95 [-9.66, -2.60] / -6.65 [-10.37, -3.16] / -4.35 [-8.33, -1.28]; small_gbm -11.87 [-16.93, -7.16] / -6.01 [-11.49, -1.46] / -7.75 [-13.36, -2.66] / -8.78 [-14.40, -3.89] / -9.86 [-15.18, -5.52] / -5.30 [-9.66, -1.54]; forced carve +3.0 to +4.1 worse in five of six sensors (CIs exclude 0 except noise-free). The differences of medians are smaller with wide CIs (plane vs stock -10.05 [-19.13, -2.38] under iphone_v2, -2.9 to -6.0 elsewhere with CIs reaching +1.6). Gate statistic per sensor (DEV sigma p10 / p50 / p90 mm): iphone_v2 2.6 / 5.3 / 13.5, v3 plate 1.7 / 4.2 / 13.6, v3b_low 1.9 / 5.5 / 12.8, v3b_nom 2.6 / 6.1 / 12.6, v3b_high 5.0 / 8.2 / 13.4, noise-free 0.1 / 0.6 / 12.4 (the gate does not open on noise-free depth, 66 % of scenes below 2 mm).
+
+**Decision rule (declared in F.2).** Worst-case DEV median across the six sensors: stock 20.9, carve 24.4, global bias 17.2, plane 17.5, gate tau = 2 mm 17.5, small_gbm (no labels) 15.3 (all worst under v3b_high). Only small_gbm lies within 0.3 pp of the best, so the minimax policy is **small_gbm without labels (15.3)**, ahead of the 0-parameter plane closing (17.5). Sensor match rule: real sigma = 3.21 mm (geometric mean of 2.30 and 4.49); |log(sigma_sim / sigma_real)| = 0.28 (lidar_v3 plate), 0.50 (iphone_v2), 0.53 (v3b_low), 0.64 (v3b_nom), 0.94 (v3b_high), 1.63 (noise-free); the best-matching sensor is **lidar_v3 plate**, where the best policy is **always plane closing (12.2)**, then tau = 2 mm (12.7), small_gbm (15.0), global bias (16.4), stock (17.6), carve (21.5). The v3 plate preset is the one lidarsim later found mis-calibrated (its flat-patch RMS 0.62 mm vs 0.15 real); among the calibrated v3b levels the nearest is v3b_low, where small_gbm 12.1, plane 12.3, tau 12.3, global bias 12.6, stock 18.3.
+
+### F.5 What the two follow-ups say together, and caveats
+1. In every simulated sensor, including the calibrated v3b levels and the noise-free grid, the stock volume carries a signed median over-estimate of +7 to +18 % and plane closing, small_gbm and the global bias reduce APE by 3 to 10 pp (mean APE CIs exclude 0; median CIs often include 0). The policy ranking is stable across the six sensors (carve < stock < global bias < plane / tau < small_gbm in worst-case median); no sensor reverses it, not even noise-free depth. The earlier NP result (carve best with clean depth) came from GT poses plus clean depth together; with noise-free LiDAR depth and shipped poses (this table) plane closing still wins, so the pose error, not the depth noise alone, is what the plane policy compensates.
+2. On the only real data (N = 4 cells, two scans, two items, handbook-density truth) the ranking is reversed: stock = carve has +2.4 % mean signed error and 1.8 % median absolute error, plane closing -5.0 % and 8.3 %, the global bias -6.9 % and 8.3 %. The simulation's +7 to +18 % stock over-estimate is not seen on the real cells. Possible reasons, none tested: two compact solid items on a plate or towel versus 150+ varied MetaFood3D objects; real support surfaces (the towel is not a dish; the plane-closing underside correction removed 37 and 15 mL there); real depth noise and pose drift smaller than simulated; handbook-density truth. N = 4 cannot decide between them.
+3. Therefore: do NOT ship any of plane closing, the gate-threshold variant, the global bias or small_gbm on simulated evidence alone. The minimax policy by the pre-declared rule is small_gbm without labels, and the best policy under the sensor that best matches the real depth-noise statistic is plane closing, but the real cells contradict both for the policies that move volumes down. The decisive evidence needed is more real weighed scans (several items, different dishes) run through stock, carve and plane closing, which this pipeline can now do in minutes (`corrfit_dual_real.py`).
+4. Limits: GT masks and oracle names only in the sensor table (SAM masks not run); one scene set (57 tdsim scenes, 93 DEV items; the minimax CIs are wide, DEV worst-case medians have CIs of +-5 to 10 pp); policies fitted on nightgen (iphone_v2 stock sensing), none tuned on tdsim; small_gbm without labels is not applied to the real cells; the real sigma comes from 2 scans. A plumbing smoke test of `corrfit_dual_policy.py` was run on nightgen HELD-OUT rows used as a stand-in sensor (outputs in /tmp, not saved or used); it printed the policy medians on those rows (stock 22.2, plane 13.5, small_gbm 12.9 on half of them), so the held-out rows have now also been seen under the plane / tau policies; no decision depends on them.

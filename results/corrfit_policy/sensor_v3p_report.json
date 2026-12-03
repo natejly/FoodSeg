@@ -1,0 +1,24 @@
+{
+ "tag": "dual_ppipeline_dpipeline_adopted",
+ "n_files": 57,
+ "n_ok": 57,
+ "n_error": 0,
+ "errors": {},
+ "missing": [],
+ "n_items": 172,
+ "n_scored": 172,
+ "verify": {
+  "n_items": 26,
+  "gate_off_plane_vs_stock": {
+   "n": 26,
+   "median_rel": 0.0,
+   "max_rel": 0.0,
+   "frac_le_1e-6": 1.0
+  },
+  "plane_capture_stock_run_vs_carve_run": {
+   "n": 26,
+   "median_rel": 0.0,
+   "max_rel": 0.0
+  }
+ }
+}
