@@ -77,6 +77,8 @@ Reason (FARFIX phase 1, `docs/FAR_FIX.md`, `results/farfix/dev/far_split.md`): 9
 * The negative verdict of section 5 is overturned only if the frozen joint model (a) lowers the DEV mean AND p90 error of T1 vs stock with the paired CI excluding 0 at >= 2 of 3 rungs and (b) passes the 0.4 rule on APE.
 * Left out (not tested): per-kind phi on the joint target (the kind model was the worst in section 5), anything needing the truth at inference.
 
+**FROZEN 2026-12-03 ~13:25 CST (written before `joint_dev.md` was produced or read; `results/surfbias/joint/joint_cv.json`).** Nightgen train re-run `ng2`: 319 carve items, 35 scenes, B / P / NP pooled. Out-of-fold error of U = hidden + far, % of V_true (mean / median / p90): stock 10.2 / 6.5 / 22.3, scale 9.2 / 5.5 / 21.7, fp 9.5 / 5.7 / 22.7, hc 8.8 / 5.5 / 18.5, ov 9.7 / 6.1 / 22.7, ext 9.5 / 5.9 / 22.5, view 8.3 / 5.5 / 16.0, hull 8.6 / 6.0 / 16.7, all 8.3 / 5.2 / 16.5, two 9.3 / 5.6 / 22.2. Selected by the rule (lowest mean, ties within 0.3 to fewer parameters): **view**, theta {"fp": 0.2154, "noview": 0.0, "minel": 0.2347, "marg": 0.0288} (fp = footprint x 0.1 mL per mm, minel = V x lowest camera elevation / 90, marg = perimeter x height x carve margin, noview fitted to 0).
+
 ### 0.5 Step 2 mechanism test
 Fuse with GT poses + the jitter above (rungs PJ, NPJ) and compare the component budgets with P / NP (paired, same items). The prediction H5 is stated above; the budget difference P - PJ answers which component pose jitter moves, NP - NPJ separates it from sensor noise.
 
