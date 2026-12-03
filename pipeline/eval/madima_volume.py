@@ -85,7 +85,7 @@ def fit_ring_plane(pts: np.ndarray, iters: int = 4, trim: float = 3.0, min_pts: 
     return Plane(n, float(d))
 
 
-def estimate_items(real: np.ndarray, masks: dict, dist: str, adapter: Adapter, gain: float | None = None, exclude: np.ndarray | None = None) -> dict:
+def estimate_items(real: np.ndarray, masks: dict, dist: str, adapter: Adapter, gain: float | None = None, exclude: np.ndarray | None = None, extra_union: np.ndarray | None = None) -> dict:
     """ENV and PC volumes (mL) of every mask, plus diagnostics.  masks: {name: bool (768, 576)}.  `gain` overrides the adapter's fixed gain (the oracle-gain variant passes the view's GT-fitted one).
     Returns {name: {...}} with NaN volumes when the ring is too small or fewer than 50 item points rise 3 mm above the support."""
     from foodscan.volume import height_map_volume, item_volume_result, points_above_plane
@@ -93,6 +93,8 @@ def estimate_items(real: np.ndarray, masks: dict, dist: str, adapter: Adapter, g
     b = adapter.gain[dist] if gain is None else gain
     valid = real > 0
     union = np.any(list(masks.values()), 0) if masks else np.zeros(real.shape, bool)
+    if extra_union is not None:                      # food the segmenter found that is not one of the scored items (orphans): never part of the ring
+        union = union | extra_union
     ring = ring_mask(union, valid, exclude=exclude)
     if ring.sum() < 400:
         ring = ring_mask(union, valid, lo=6, hi=70, exclude=exclude)

@@ -88,6 +88,27 @@ def cmd_masks(a):
             segment.segment_scan(sd, names[key], mode="image", predictor=ReplayBackend(f), linker=identity_linker, out_dir=a.out / key, simplify_names=False)
 
 
+def merge_by_name(label_map: np.ndarray, instances: dict, generic: str = "food"):
+    """Merge instances that carry the same item NAME into one (what run_meal's merge="name" does with the stored instances); unnamed `food` fragments stay separate.
+    Returns (map with one id per name + one per generic fragment, {new id: {"name", "members"}})."""
+    out = np.zeros_like(label_map)
+    meta, nxt, by = {}, 1, {}
+    for k, v in instances.items():
+        nm = v["name"]
+        if nm == generic:
+            out[label_map == int(k)] = nxt
+            meta[nxt] = {"name": nm, "members": [int(k)]}
+            nxt += 1
+        else:
+            if nm not in by:
+                by[nm] = nxt
+                meta[nxt] = {"name": nm, "members": []}
+                nxt += 1
+            out[label_map == int(k)] = by[nm]
+            meta[by[nm]]["members"].append(int(k))
+    return out, meta
+
+
 def match_instances(label_map: np.ndarray, instances: dict, gt_masks: dict, min_iou: float = 0.3):
     """One-to-one assignment of SAM food instances to GT items by IoU (Hungarian).  Returns ({gt name: bool mask}, misses [gt names], orphans [instance ids], ious {gt name: iou})."""
     from scipy.optimize import linear_sum_assignment
@@ -110,6 +131,24 @@ def match_instances(label_map: np.ndarray, instances: dict, gt_masks: dict, min_
     return out, [n for n in gn if n not in out], [i for i in ids if i not in used], ious
 
 
+def sam_masks_for_view(masks_dir: Path, key: str, gt_masks: dict, merge: bool = True, min_iou: float = 0.3, size_hw=None):
+    """The deployment mask condition of one view: SAM instances (merged by name when `merge`), matched to the GT items.  Returns (matched {gt name: bool}, misses, orphan union mask, ious, n_instances).
+    The label map is resized (nearest) to `size_hw` (the depth grid) when given."""
+    d = Path(masks_dir) / key
+    lm = np.asarray(Image.open(d / "000000.png"))
+    if size_hw is not None and lm.shape != tuple(size_hw):
+        lm = np.asarray(Image.fromarray(lm).resize((size_hw[1], size_hw[0]), Image.NEAREST))
+    inst = json.loads((d / "instances.json").read_text())
+    if merge:
+        lm, meta = merge_by_name(lm, inst)
+        inst = {str(k): v for k, v in meta.items()}
+    matched, misses, orphans, ious = match_instances(lm, inst, gt_masks, min_iou)
+    orph = np.zeros(lm.shape, bool)
+    for i in orphans:
+        orph |= lm == i
+    return matched, misses, orph, ious, len(inst)
+
+
 def cmd_match(a):
     from eval import madima_io as IO
     meals = {m["meal"]: m for m in IO.list_meals(a.root)}
@@ -119,16 +158,18 @@ def cmd_match(a):
             continue
         meal, dist = d.name.split("_")
         v = IO.load_lidar(meals[meal]["dir"], dist)
-        lm = np.asarray(Image.open(d / "000000.png"))
-        H, W = v["depth"].shape
-        lm = np.asarray(Image.fromarray(lm).resize((W, H), Image.NEAREST))
-        inst = json.loads((d / "instances.json").read_text())
         gt = IO.item_masks(v)
-        m, miss, orph, ious = match_instances(lm, inst, gt)
-        res[d.name] = {"misses": miss, "orphans": orph, "iou": ious, "n_instances": len(inst), "instance_names": {k: v_["name"] for k, v_ in inst.items()}}
+        r = {}
+        for tag, merge in (("merged_by_name", True), ("strict_1to1", False)):
+            m, miss, orph, ious, n_inst = sam_masks_for_view(a.masks, d.name, gt, merge=merge, size_hw=v["depth"].shape)
+            r[tag] = {"misses": miss, "iou": ious, "n_instances": n_inst, "orphan_px": int(orph.sum())}
+        res[d.name] = r
     Path(a.out).write_text(json.dumps(res, indent=1))
-    n_gt = sum(len(r["iou"]) + len(r["misses"]) for r in res.values())
-    print("views", len(res), "gt items", n_gt, "misses", sum(len(r["misses"]) for r in res.values()), "orphans", sum(len(r["orphans"]) for r in res.values()))
+    for tag in ("merged_by_name", "strict_1to1"):
+        n_gt = sum(len(r[tag]["iou"]) + len(r[tag]["misses"]) for r in res.values())
+        ious = [x for r in res.values() for x in r[tag]["iou"].values()]
+        print(tag, "views", len(res), "gt items", n_gt, "misses", sum(len(r[tag]["misses"]) for r in res.values()), "median matched IoU", round(float(np.median(ious)), 3) if ious else None,
+              "instances/view median", int(np.median([r[tag]["n_instances"] for r in res.values()])))
 
 
 def main(argv=None):

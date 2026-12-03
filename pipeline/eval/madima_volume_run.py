@@ -61,27 +61,33 @@ def run(a):
         masks = IO.item_masks(v)
         eff = RG.effective_names(reg_json, list(IO.meal_meshes(meals[mid]["dir"])["items"]))      # details.txt label order is wrong in some views: the registered mesh assignment names the masks
         masks = {eff[n]: m for n, m in masks.items()}
-        if a.masks == "sam":
-            masks = load_sam_masks(a.sam_dump, mid, dist, masks)
+        gt_masks = masks
+        misses, orphans = [], None
+        if a.masks in ("sam", "sam_merged"):
+            sm = load_sam_masks(a.sam_dump, mid, dist, gt_masks, a.masks == "sam_merged", v["depth"].shape)
+            masks, misses, orphans = {"items": sm["items"]}, sm["misses"], sm["orphans"]
         zc = IO._find_ci(IO.zoe_dir(meals[mid]["dir"], dist), "mask.png")
         card = None
         if zc:
             zm = np.asarray(Image.open(zc))
             card = IO._resize_label((zm[..., 0] if zm.ndim == 3 else zm).astype(np.uint8), v["depth"].shape) == 255
         real = v["depth"]
-        est = V.estimate_items(real, masks["items"] if a.masks == "sam" else masks, dist, adapter, exclude=card)
+        sam_cond = a.masks in ("sam", "sam_merged")
+        item_masks_ = masks["items"] if sam_cond else masks
+        extra = orphans if sam_cond else None
+        est = V.estimate_items(real, item_masks_, dist, adapter, exclude=card, extra_union=extra)
         g_view = gain_quality(depth_json, reg_json)
-        est_og = V.estimate_items(real, masks["items"] if a.masks == "sam" else masks, dist, adapter, gain=g_view, exclude=card) if g_view is not None else None
-        union = np.any(list((masks["items"] if a.masks == "sam" else masks).values()), 0)
+        est_og = V.estimate_items(real, item_masks_, dist, adapter, gain=g_view, exclude=card, extra_union=extra) if g_view is not None else None
+        union = np.any(list(item_masks_.values()), 0) if item_masks_ else np.zeros(real.shape, bool)
         gate = V.gate_statistic(real, v["rgb"], union, dist, adapter, card)
         gate.update(meal=mid, dist=dist, group=meals[mid]["group"], half="debug" if mid in DEBUG else "confirm")
         gates.append(gate)
-        for name in (masks["items"] if a.masks == "sam" else masks):
+        for name in list(gt_masks):
             key = (mid, IO.norm_name(name))
             t = tru.get(key)
             if t is None:
                 raise KeyError(f"no xlsx row for {key}")
-            e = est[name]
+            e = est.get(name, {"volume_envelope_ml": float("nan"), "volume_pc_ml": float("nan"), "why": "SAM miss (no instance with IoU >= 0.3)"})
             r = {"meal": mid, "group": meals[mid]["group"], "half": "debug" if mid in DEBUG else "confirm", "dist": dist, "item": name, "mask_cond": a.masks,
                  "ambiguous_truth": int(key in AMBIGUOUS), "truth_ml": t, "env_ml": e["volume_envelope_ml"], "pc_ml": e["volume_pc_ml"], "kind": e.get("kind"), "footprint_cm2": e.get("footprint_cm2"),
                  "height_mm": e.get("height_mm"), "ring_px": e.get("ring_px"), "ring_tilt_deg": e.get("ring_tilt_deg"), "n_pts": e.get("n_pts"), "underside_ml": e.get("underside_ml"), "why": e.get("why", ""),
@@ -94,7 +100,7 @@ def run(a):
             else:
                 r["env_og_ml"] = r["pc_og_ml"] = r["env_og_err_pct"] = r["pc_og_err_pct"] = float("nan")
             rows.append(r)
-        print(mid, dist, a.masks, {n: (round(e["volume_envelope_ml"], 1), round(e["volume_pc_ml"], 1)) for n, e in est.items()}, "sigma", gate.get("sigma_mm"), flush=True)
+        print(mid, dist, a.masks, {n: (round(e["volume_envelope_ml"], 1), round(e["volume_pc_ml"], 1)) for n, e in est.items()}, "misses", misses, "sigma", gate.get("sigma_mm"), flush=True)
     a.out_private.mkdir(parents=True, exist_ok=True)
     a.out_public.mkdir(parents=True, exist_ok=True)
     cols = list(rows[0].keys())
@@ -115,12 +121,12 @@ def run(a):
         w.writerows(gates)
 
 
-def load_sam_masks(dump: Path, meal: str, dist: str, gt_masks: dict) -> dict:
-    """SAM 3 instances of a view matched one-to-one to the GT items by IoU (min 0.3); returns {"items": {gt name: bool mask}, "orphans": [...], "misses": [...]} (see eval.madima_sam)."""
-    f = Path(dump) / f"{meal}_{dist}.npz"
-    z = np.load(f, allow_pickle=False)
-    inst = {int(k): z[k] for k in z.files if k.startswith("inst_")}
-    raise NotImplementedError("SAM masks are matched in eval.madima_sam.match_instances")
+def load_sam_masks(dump: Path, meal: str, dist: str, gt_masks: dict, merge: bool, size_hw) -> dict:
+    """SAM 3 instances of a view matched one-to-one to the GT items by IoU (min 0.3).  `merge` = merge instances of the same name first (run_meal's merge="name"; the secondary variant).
+    Returns {"items": {gt name: bool mask} (matched items only), "orphans": union mask of the unmatched food instances, "misses": [gt names]}."""
+    from eval import madima_sam as S
+    matched, misses, orph, ious, n_inst = S.sam_masks_for_view(dump, f"{meal}_{dist}", gt_masks, merge=merge, size_hw=size_hw)
+    return {"items": matched, "orphans": orph, "misses": misses, "ious": ious}
 
 
 def main(argv=None):
@@ -131,7 +137,7 @@ def main(argv=None):
     ap.add_argument("--reg", type=Path, required=True)
     ap.add_argument("--out-private", type=Path, required=True)
     ap.add_argument("--out-public", type=Path, required=True)
-    ap.add_argument("--masks", choices=["gt", "sam"], default="gt")
+    ap.add_argument("--masks", choices=["gt", "sam", "sam_merged"], default="gt")
     ap.add_argument("--sam-dump", type=Path, default=None)
     ap.add_argument("--views", nargs="*", default=None)
     a = ap.parse_args(argv)
