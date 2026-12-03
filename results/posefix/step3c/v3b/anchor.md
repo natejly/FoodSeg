@@ -73,3 +73,22 @@ Fraction of the B -> P gap closed by the anchor alone: signed bias 0.48 [-0.45, 
 | signed B - P | 0.5 [-6.5, 11.5] |
 
 Fraction of the B -> P gap closed by the anchor alone: signed bias 3.69 [-8.83, 9.79]; strict APE 1.50 [-11.69, 8.15].
+
+### lidclean: 29 scenes, 93 items (93 predicted in all three arms, used for signed)
+
+| arm | median strict APE % | median signed bias % | raw (frame) pose err mm | raw deg | rigid mm | rigid deg | plane tilt vs true up deg | plane offset mm (signed) | plane |offset| mm | gravity fallback |
+|---|---|---|---|---|---|---|---|---|---|---|
+| B | 13.5 [9.2, 20.9] | 9.2 [-1.0, 18.6] | 13.4 [11.1, 18.3] | 2.09 [1.99, 2.52] | 0.21 [0.17, 0.30] | 0.07 [0.05, 0.10] | 1.00 [0.00, 1.44] | 0.94 [-2.06, 3.62] | 4.39 [2.98, 7.26] | 0.34 |
+| B_grav | 10.8 [7.9, 14.5] | 7.1 [-3.2, 14.4] | 10.8 [9.3, 15.3] | 1.71 [1.41, 2.21] | 0.21 [0.17, 0.30] | 0.07 [0.05, 0.10] | 0.89 [0.31, 1.14] | 1.45 [-1.71, 3.80] | 4.43 [2.87, 6.64] | 0.17 |
+| P | 10.6 [7.3, 13.7] | 2.5 [-2.9, 10.4] | 0.0 [0.0, 0.0] | 0.00 [0.00, 0.00] | 0.00 [0.00, 0.00] | 0.00 [0.00, 0.00] | 0.00 [0.00, 0.01] | 0.14 [0.07, 0.21] | 0.14 [0.07, 0.21] | 0.00 |
+
+| paired (scene-clustered 95 % CI) | difference of medians |
+|---|---|
+| APE B_grav - B | -2.7 [-9.3, 1.2] |
+| APE B_grav - P | 0.2 [-3.1, 3.8] |
+| APE B - P | 2.9 [-2.7, 10.7] |
+| signed B_grav - B | -2.1 [-13.9, 3.6] |
+| signed B_grav - P | 4.6 [-2.4, 7.7] |
+| signed B - P | 6.7 [-0.7, 16.1] |
+
+Fraction of the B -> P gap closed by the anchor alone: signed bias 0.31 [-2.17, 2.57]; strict APE 0.95 [-4.48, 5.13].

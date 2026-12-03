@@ -80,3 +80,19 @@ C.register("f4")(combo("f4", "a_icp", True))
 def arm_f3(scan_dir, work, ctx):
     """f3: best stand-alone pose arm (posefix_arm_chosen.json f3.pose_arm, default a_icp) + e_bias + e_dn."""
     return combo("f3", C.chosen("f3").get("pose_arm", "a_icp"), True)(scan_dir, work, ctx)
+
+
+@C.register("b_aligned")
+def arm_b_aligned(scan_dir, work, ctx):
+    """POST HOC diagnostic (not one of the pre-registered arms; section 8): the shipped-refinement poses R0 rigidly aligned (Umeyama on the camera centres, rotations transformed by the same rigid motion) to
+    the GT frame, in-run refinement off.  Relative poses are unchanged (rigid residual of R0), only the global frame error (translation / tilt / yaw) is removed: it isolates the frame error from the
+    per-frame residual.  Uses the GT of the scan (simulation only)."""
+    from eval import posefix_poseerr as PE
+    h = C.H()
+    P0 = C.start_poses(scan_dir, "R0")
+    G = np.asarray(h.scene_poses(scan_dir)["G"], float)
+    R, t = PE.umeyama(P0[:, :3, 3], G[:, :3, 3])
+    M = np.eye(4)
+    M[:3, :3], M[:3, 3] = R, t
+    P = np.array([M @ T for T in P0])
+    return C.pose_out(scan_dir, work, P, {"posthoc": "R0 rigidly aligned to GT", "frame_rot_deg": float(np.degrees(np.arccos(np.clip((np.trace(R) - 1) / 2, -1, 1)))), "frame_t_mm": float(np.linalg.norm(t) * 1e3)})

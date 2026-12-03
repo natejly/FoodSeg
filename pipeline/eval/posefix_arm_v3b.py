@@ -169,6 +169,11 @@ def score_sensor(runs: Path, sensor: str, arms: list[str], scene_filter, boot: i
     ape = {a: {(r["scene"], r["gid"]): T._ape(r) for r in rows} for a, rows in R.items()}
     sub = {a: [r for r in rows if (r["scene"], r["gid"]) in set(keys)] for a, rows in R.items()}
     out = {"sensor": sensor, "n_items": len(keys), "n_scenes": len({k[0] for k in keys}), "arms": {}}
+    miss = {a: {(r["scene"], r["gid"]) for r in rows if r["missed"]} for a, rows in R.items()}
+    keys_pred = [k for k in keys if not any(k in m for m in miss.values())]
+    sgn = {a: np.array([100.0 * (r["est"] / r["vol"] - 1) for r in sorted(R[a], key=lambda r: (r["scene"], r["gid"])) if (r["scene"], r["gid"]) in set(keys_pred)]) for a in R}
+    sc_pred = [k[0] for k in keys_pred]
+    out["n_items_signed"] = len(keys_pred)
     for a in sub:
         st = T.arm_stats(sub[a], [], boot)
         r = {"strict_median_ape": st["strict_median_ape"], "signed_bias_median": st["signed_bias_median"], "missed_pct": st["missed_pct"]}
@@ -176,6 +181,10 @@ def score_sensor(runs: Path, sensor: str, arms: list[str], scene_filter, boot: i
             r["delta_vs_B"] = T.paired(sub[a], sub["ident"], boot)["delta_median"]
         if "ident" in sub and "oracle_pose" in sub and a not in ("ident", "oracle_pose"):
             r["gap_closed_volume"] = _boot_gap(ape, a, "ident", "oracle_pose", keys, scene_of, boot)
+            if len(keys_pred) > 5:
+                med = lambda x: float(np.median(x))                                                    # noqa: E731
+                r["gap_closed_signed"] = _clustered_boot({"B": sgn["ident"], "G": sgn[a], "P": sgn["oracle_pose"]}, sc_pred,
+                                                         lambda d: (med(d["B"]) - med(d["G"])) / (med(d["B"]) - med(d["P"])) if abs(med(d["B"]) - med(d["P"])) > 1e-9 else float("nan"), boot)
         ms = P.get(a, [])
         if ms:
             from eval import posefix_poseerr as PE
@@ -284,10 +293,11 @@ def cmd_anchor(a) -> None:
 def render(res: dict, title: str) -> str:
     f = lambda t, d=1: "n/a" if t is None or not np.all(np.isfinite(t)) else f"{t[0]:.{d}f} [{t[1]:.{d}f}, {t[2]:.{d}f}]"            # noqa: E731
     L = [f"### {title}: {res['sensor']} ({res['n_scenes']} scenes, {res['n_items']} items present in every arm)\n",
-         "| arm | strict APE % | signed bias % | delta vs B | volume gap closed (B->P) | pose t mm (final) | pose r deg (final) | pose t gap closed | depth med abs mm | refused | arm s |", "|---|---|---|---|---|---|---|---|---|---|---|"]
+         "| arm | strict APE % | signed bias % | delta vs B | APE gap closed (B->P) | signed-bias gap closed (B->P) | pose t mm (final) | pose r deg (final) | pose t gap closed | depth med abs mm | refused | arm s |", "|---|---|---|---|---|---|---|---|---|---|---|---|"]
     for a, r in res["arms"].items():
         gc = r.get("gap_closed_volume")
-        L.append(f"| {a} | {f(r['strict_median_ape'])} | {f(r['signed_bias_median'])} | {f(r.get('delta_vs_B'))} | {'' if gc is None else f(gc, 2)} | {f(r.get('pose_final_rigid_t_med'), 2)} | "
+        gs = r.get("gap_closed_signed")
+        L.append(f"| {a} | {f(r['strict_median_ape'])} | {f(r['signed_bias_median'])} | {f(r.get('delta_vs_B'))} | {'' if gc is None else f(gc, 2)} | {'' if gs is None else f(gs, 2)} | {f(r.get('pose_final_rigid_t_med'), 2)} | "
                  f"{f(r.get('pose_final_rigid_r_med'), 2)} | {'' if 'gap_closed_pose_t' not in r else format(r['gap_closed_pose_t'], '.2f')} | {f(r.get('depth_med_abs_mm'), 2)} | {r.get('refused', '')} | {r.get('arm_seconds', float('nan')):.0f} |")
     return "\n".join(L) + "\n"
 
