@@ -22,7 +22,13 @@ from pathlib import Path
 
 import numpy as np
 
-from eval import posefix_harness as H
+import sys
+
+from eval import posefix_harness as _H
+
+# `python -m eval.posefix_harness run` executes the harness as __main__: the registry the CLI reads is THAT module's ARMS, not the one `import eval.posefix_harness` creates.
+_main = sys.modules.get("__main__")
+H = _main if (_main is not None and hasattr(_main, "ARMS") and hasattr(_main, "register")) else _H
 from eval import posefix_poseerr as PE
 from eval.posefix_resid import fit_table_plane
 
