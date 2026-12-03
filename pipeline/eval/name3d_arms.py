@@ -108,6 +108,7 @@ FAMILY_C = [f"C2.{src}.k5.K{K}.{t}" for src in ("R", "Q", "U") for K in (10, 30)
 FAMILY_F3 = [f"F3.{vs}.{t}" for vs in ("c4", "n5") for t in ("T0", "T1")]            # diagnostic: the truth is put on the list (not deployable, not in the Holm set)
 Q_LAMBDAS = (0.25, 0.5, 1.0)
 FAMILY_D = ["S0.open", "S1.open", "S0.closed", "S1.closed", "D.uni3d"]
+FAMILY_G = ["G1.img", "G1.vlm", "G1.both"]          # sequential Bayesian view fusion (docs/NAME_3D.md A4)
 
 
 def volume_ml(g: dict) -> float:

@@ -179,7 +179,7 @@ def main(argv=None) -> None:
                 out["arms"].setdefault(src, {}).setdefault(model, {})[arm] = res
                 out["records"].setdefault(src, {}).setdefault(model, {})[arm] = [[r["scene"], r["gid"], r["true"], r["pred"], int(r["exact"]), int(r["row"]), int(r["price"])] for r in recs]
     # ---- families + Holm (GT condition, reference model)
-    fam = {"A": N.FAMILY_A, "B": N.FAMILY_B, "C": N.FAMILY_C, "D": N.FAMILY_D}      # F3 arms are diagnostic and not tested
+    fam = {"A": N.FAMILY_A, "B": N.FAMILY_B, "C": N.FAMILY_C, "D": N.FAMILY_D, "G": N.FAMILY_G}      # F3 arms are diagnostic and not tested
     if ref and "gt" in out["arms"] and ref in out["arms"]["gt"]:
         A_ = out["arms"]["gt"][ref]
         fp = {}

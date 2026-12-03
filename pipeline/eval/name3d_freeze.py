@@ -31,6 +31,8 @@ def calls(arm: str) -> int:
         return 0
     if arm.startswith("D."):
         return 0
+    if arm.startswith("G1."):
+        return 0 if arm == "G1.img" else 5
     vs, _, ans = arm.split(".")
     k = {"c4": 4, "n1": 1, "n3": 3, "n5": 5}[vs]
     return (k + 2) if ans in ("Cj", "Oj", "Osc") else (2 * k + 1)
@@ -49,7 +51,7 @@ def main(argv=None) -> None:
     gt, sam, rec = S["arms"]["gt"], S["arms"].get("sam", {}), S["records"]["gt"]
     fam_holm, fam_p = S["family_holm"], S["family_p"]
     ref = a.ref
-    fams = {"A": N.FAMILY_A, "B": N.FAMILY_B, "C": N.FAMILY_C, "D": N.FAMILY_D, "AB": [S["AB_arm"]] if S.get("AB_arm") else []}
+    fams = {"A": N.FAMILY_A, "B": N.FAMILY_B, "C": N.FAMILY_C, "D": N.FAMILY_D, "G": N.FAMILY_G, "AB": [S["AB_arm"]] if S.get("AB_arm") else []}
     # best arm per family (positive difference) for the SUPPORTED clause
     rows = []
     for fam, arms in fams.items():
