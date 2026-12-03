@@ -1,0 +1,12 @@
+{
+ "a_icp": {
+  "frac": 0.3,
+  "passes": 2
+ },
+ "b_pg": {
+  "angle": 30
+ },
+ "e_dn": {
+  "method": "tsdf"
+ }
+}

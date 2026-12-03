@@ -9,6 +9,7 @@ Passes fixed at 3.  Grid (DEV, by pose error): lambda_geometric {0.9, 0.968}.
 """
 from __future__ import annotations
 
+import os
 import time
 
 import numpy as np
@@ -144,7 +145,7 @@ def arm_c_col(scan_dir, work, ctx):
 def grid_col(scan_dir, ctx):
     frac = float(C.chosen("a_icp")["frac"])
     out = {}
-    for lam in (0.9, 0.968):
+    for lam in ((0.9, 0.968) if os.environ.get("POSEFIX_COL_FULLGRID") else (0.968,)):     # one grid point (0.968) unless POSEFIX_COL_FULLGRID: the gate rejects almost every update
         t0 = time.time()
         P0, P, info = compute_col(scan_dir, lam, 3, frac)
         out[f"lam{lam:g}"] = {"poses": P, "refused": bool(info["refused"]), "seconds": time.time() - t0, "info": info}
