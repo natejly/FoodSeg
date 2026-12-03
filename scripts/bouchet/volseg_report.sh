@@ -25,6 +25,8 @@ sc R2_ladder_gt all.txt gt_B_raw "R2 ladder with GT masks (40 DEV scenes: 12 pil
 sc R3_geom c1.txt sam_B_raw "R3 frozen geometric refinement (G0) and ablations into the volume stage" \
   sam_B_raw=sam:B:raw sam_B_corr=sam:B:corr seg_G0_raw=seg_G0:B:raw seg_G0_corr=seg_G0:B:corr seg_G1_concave_raw=seg_G1:B:raw seg_G2_completeonly_raw=seg_G2:B:raw \
   seg_G3_countonly_raw=seg_G3:B:raw seg_G4_nobound_raw=seg_G4:B:raw sam_NP_raw=sam:NP:raw seg_G0_NP_raw=seg_G0np:NP:raw gt_B_raw=gt:B:raw
+sc R3b_geom_NP c1.txt sam_NP_raw "R3b frozen geometric refinement with oracle sensing (noise-free depth + GT poses; geom recomputed on that cloud)" \
+  sam_NP_raw=sam:NP:raw seg_G0_NP_raw=seg_G0np:NP:raw seg_G0_NP_corr=seg_G0np:NP:corr sam_NP_corr=sam:NP:corr gt_NP_raw=gt:NP:raw
 # R4 cheap arms (25 scenes, SAM) and joint carve on GT masks (40 scenes)
 sc R4_arms_sam c1.txt sam_B_raw "R4 arms on SAM C1 masks: merge by name, joint carve of touching groups" \
   sam_B_raw=sam:B:raw sam_B_corr=sam:B:corr mname_raw=sam_mname:B:raw mname_corr=sam_mname:B:corr joint3_raw=joint3_sam:B:raw:joint=sam joint3_corr=joint3_sam:B:corr:joint=sam \
