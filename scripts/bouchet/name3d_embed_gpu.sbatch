@@ -22,7 +22,7 @@ source $P/envs/vlm/bin/activate
 export LD_LIBRARY_PATH=$P/envs/thesis/lib:${LD_LIBRARY_PATH:-} PYTHONPATH=$CODE/pipeline:$OC
 cd $CODE/pipeline
 if [[ " $STEPS " == *" embed "* ]]; then
-  python -u -m eval.name3d_embed --b0 $B0 --n3d $N3D --out $OUT --split $SPLIT --srcs ${SRCS:-gt,sam} --emb siglip2_so400m=$M/siglip2_so400m --emb siglip2_b16=$M/siglip2_b16
+  python -u -m eval.name3d_embed --b0 $B0 --n3d $N3D --out $OUT --split $SPLIT --srcs ${SRCS:-gt,sam} ${EXTRA:-} --emb siglip2_so400m=$M/siglip2_so400m --emb siglip2_b16=$M/siglip2_b16
   rc=$?; echo "$(date -Is) name3d_embed siglip2 $SPLIT rc=$rc" | tee -a $S/name3d/STATUS.md
   fi
 if [[ " $STEPS " == *" uni3d "* ]]; then

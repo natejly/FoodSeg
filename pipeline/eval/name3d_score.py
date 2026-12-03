@@ -79,6 +79,16 @@ def load_ctx(data: Path, split: str):
     return sd, scenes, rows
 
 
+def load_ctx_truth(path: Path):
+    """Scoring context from a truth file {src: {scene: {key: true name}}} (nightgen val: src gt; the real scans: src sam) instead of the stored crop-naming runs."""
+    tj = json.loads(Path(path).read_text())
+    src = next(iter(tj))
+    T = tj[src]
+    scenes = sorted(T)
+    rows = {s: {"rows": {int(g): {"item": int(g), "name": n} for g, n in T[s].items()}, "items": [int(g) for g in T[s]], "run": {"items": []}} for s in scenes}
+    return None, scenes, rows, src
+
+
 def arm_records(arm_names: dict, rows: dict, src: str, scenes: list[str]) -> list[dict]:
     return CS.acc_records(arm_names, rows, src, scenes)
 
@@ -89,8 +99,8 @@ def vec(recs: list[dict], f: str) -> np.ndarray:
 
 def main(argv=None) -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--data", type=Path, required=True)
-    ap.add_argument("--split", default="dev", choices=["dev", "test", "all"])
+    ap.add_argument("--data", type=Path, default=None)
+    ap.add_argument("--split", default="dev", choices=["dev", "test", "all", "real", "ng"])
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--names", nargs="*", default=[], help="tag=path/names.json (one per model)")
     ap.add_argument("--retrieval", nargs="*", default=[], help="name=path/retrieval_*.json")
@@ -98,9 +108,14 @@ def main(argv=None) -> None:
     ap.add_argument("--only", default=None, help="comma list of substrings: score only arms whose label contains one")
     ap.add_argument("--boot", type=int, default=2000)
     ap.add_argument("--ref", default=None, help="model tag of the cross-model reference (default: first --names)")
+    ap.add_argument("--truth", type=Path, default=None, help="truth.json {src: {scene: {key: name}}}: score against it (nightgen val, real scans) instead of --data")
     a = ap.parse_args(argv)
-    sd, scenes, rows = load_ctx(a.data, a.split)
-    srcs = ("gt", "sam")
+    if a.truth:
+        sd, scenes, rows, tsrc = load_ctx_truth(a.truth)
+        srcs = (tsrc,)
+    else:
+        sd, scenes, rows = load_ctx(a.data, a.split)
+        srcs = ("gt", "sam")
     reg: dict = {}                                    # reg[src][model][arm] = records
     for tagpath in a.names:
         tag, path = tagpath.split("=", 1)

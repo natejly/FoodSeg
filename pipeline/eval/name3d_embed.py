@@ -124,7 +124,7 @@ def instance_sets(b0: Path, n3d: Path, src: str, scenes: list[str]):
     return {sk: {"c4": r["c4"][0], "n5": r["n5"][0] if r["n5"] else [], "geom": r["geom"]} for sk, r in inst.items()}
 
 
-def retrieve(model, inst: dict, v1: list[str], v2: list[str]):
+def retrieve(model, inst: dict, v1: list[str], v2: list[str], dump: dict | None = None, src: str = ""):
     t1 = model.texts([TEMPLATE.format(x) for x in v1])
     t2 = model.texts([TEMPLATE.format(x) for x in v2])
     paths = sorted({p for r in inst.values() for vs in (r["c4"], r["n5"]) for p in vs}, key=str)
@@ -137,6 +137,12 @@ def retrieve(model, inst: dict, v1: list[str], v2: list[str]):
     for (s, k), r in inst.items():
         sets = {"c4": r["c4"], "n1": r["n5"][:1], "n3": r["n5"][:3], "n5": r["n5"][:5]}
         d = {}
+        if dump is not None:                                       # per-view evidence for the sequential Bayes arm G (docs/NAME_3D.md A4)
+            for name in ("c4", "n5"):
+                if sets[name]:
+                    E_ = np.stack([E[p] for p in sets[name]])
+                    dump[f"{src}|{s}|{k}|{name}|sim"] = (E_ @ t1.T).astype(np.float16)
+                    dump[f"{src}|{s}|{k}|{name}|emb"] = E_.astype(np.float16)
 
         def rank(e, name):
             s1, s2 = t1 @ e, t2 @ e
@@ -166,6 +172,7 @@ def main(argv=None) -> None:
     ap.add_argument("--split", default="dev")
     ap.add_argument("--srcs", default="gt,sam")
     ap.add_argument("--device", default="cuda")
+    ap.add_argument("--dump-views", action="store_true", help="also write views_<name>.npz: per-view image embeddings and cosine similarities to the V1 labels")
     a = ap.parse_args(argv)
     scenes = (a.b0 / f"scenes_{a.split}.txt").read_text().split()
     v1 = json.loads((a.b0 / "vocab.json").read_text())["table"]
@@ -177,11 +184,14 @@ def main(argv=None) -> None:
         t0 = time.time()
         m = cls(path, a.device)
         res = {"_meta": {"name": name, "path": path, "n_params": m.n_params, "templates": TEMPLATE}}
+        dump: dict | None = {} if a.dump_views else None
         for src in a.srcs.split(","):
             inst = instance_sets(a.b0, a.n3d, src, scenes)
             if inst:
-                res[src] = retrieve(m, inst, v1, v2)
+                res[src] = retrieve(m, inst, v1, v2, dump, src)
         (a.out / f"retrieval_{name}.json").write_text(json.dumps(res))
+        if dump is not None:
+            np.savez_compressed(a.out / f"views_{name}.npz", **dump)
         res["_meta"]["seconds"] = round(time.time() - t0, 1)
         print(name, "params", m.n_params, "s", res["_meta"]["seconds"], flush=True)
         del m
