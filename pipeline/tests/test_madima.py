@@ -367,3 +367,44 @@ def test_effective_names_follow_the_registered_mesh_assignment():
     assert RG.effective_names(reg, ["Apple", "Croissant"]) == {"croissant": "apple (halved)", "apple (halved)": "croissant"}
     reg["label_assignment_changed"] = False
     assert RG.effective_names(reg, ["Apple", "Croissant"]) == {"croissant": "croissant", "apple (halved)": "apple (halved)"}
+
+
+# ----------------------------------------------------------------------------------------------- converter
+def _fake_meal(tmp_path, H=96, W=72):
+    meal = tmp_path / "Meal97"
+    ld = meal / "MEAL97_LIDAR" / "40"
+    ld.mkdir(parents=True)
+    rng = np.random.default_rng(0)
+    real = np.full((H, W), 700.0)
+    real[30:60, 20:50] += 90.0                                   # an item nearer the camera (higher file value)
+    real[:6] = 0.0                                               # invalid rows
+    np.save(ld / "real_depth.npy", np.repeat(real[..., None], 3, axis=2))
+    mk = np.zeros((H, W), np.uint8)
+    mk[30:60, 20:50] = 1
+    Image.fromarray(mk).save(ld / "mask.png")
+    Image.fromarray((rng.random((H, W, 3)) * 255).astype(np.uint8)).save(ld / "image_1_original.png")
+    (ld / "details.txt").write_text("0: everything else\n1: Rice\n")
+    return {"meal": "Meal97", "group": "real", "dir": meal}
+
+
+def test_convert_view_writes_a_loadable_one_frame_scan(tmp_path):
+    from eval import madima_convert as C
+    from eval import madima_volume as V
+    from foodscan.loader import Scan
+    ad = V.Adapter(535.3, {"40": 392.4, "60": 598.7}, {"40": -2.55, "60": -2.4}, 19.6)
+    meal = _fake_meal(tmp_path)
+    sd = C.convert_view(meal, "40", tmp_path / "out", ad, None, {("Meal97", "rice"): 123.0})
+    s = Scan(sd, poses="arkit")
+    f = s.frames[0]
+    d = f.depth()
+    assert len(s) == 1 and f.depth_size == (72, 96) and d.shape == (96, 72) and d.dtype == np.float32
+    assert np.allclose(f.K_depth, [[535.3, 0, 35.5], [0, 535.3, 47.5], [0, 0, 1]])
+    assert np.allclose(f.T_cw[:3, 3], [0, 0.3924, 0])
+    assert np.allclose(f.T_cw[:3, 2], [0, -1, 0])                           # optical axis looks down (-Y world)
+    assert d[:6].max() == 0 and d[40, 30] < d[70, 5] and d[70, 5] > 0         # invalid rows stay 0, the nearer item has a smaller range
+    assert np.isclose((d[70, 5] - d[40, 30]) * 1000, 90.0 / 2.55, atol=0.5)  # 90 file units / 2.55 per mm
+    inst = json.loads((sd / "masks" / "instances.json").read_text())
+    assert inst == {"1": {"name": "rice", "concept_index": 0, "mean_score": 1.0, "kind": "food"}}
+    assert (np.asarray(Image.open(sd / "masks" / "000000.png")) == 1).sum() == 30 * 30
+    assert json.loads((sd / "gt" / "volumes.json").read_text()) == {"rice": 123.0}
+    assert json.loads((sd / "meta.json").read_text())["confidence"] == "none in the dataset"

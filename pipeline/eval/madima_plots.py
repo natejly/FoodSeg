@@ -35,15 +35,17 @@ def main(argv=None):
     views = [("Meal03", "40"), ("Meal05", "60"), ("Meal12", "40"), ("Meal13", "60")]
     fig, axs = plt.subplots(1, 4, figsize=(11, 4.4))
     for ax, (m, d) in zip(axs, views):
-        e = np.load(a.depth / "maps" / f"{m}_{d}.npz")["err"].astype(np.float32)
+        z = np.load(a.depth / "maps" / f"{m}_{d}.npz")
+        e = z["err"].astype(np.float32)
         e[e < -900] = np.nan
+        e[z["regions"] == 0] = np.nan                    # only the evaluated regions (food, plate, RGB-detected table surface); the floor beside the 60 cm table has no valid GT
         im = ax.imshow(e, cmap=cm, vmin=-15, vmax=15)
         ax.set_xticks([])
         ax.set_yticks([])
         g = json.loads((a.depth / f"{m}_{d}.json").read_text())["group"]
         ax.set_title(f"{m} ({g}), {d} cm", fontsize=9)
     cb = fig.colorbar(im, ax=axs, shrink=0.8, pad=0.01)
-    cb.set_label("real-depth range minus GT range (mm); orange = reads farther, blue = reads nearer")
+    cb.set_label("range error (mm)\norange: farther than GT\nblue: nearer than GT", fontsize=8)
     fig.savefig(a.out / "fig_residual_maps.png", dpi=110, bbox_inches="tight")
     plt.close(fig)
 
@@ -68,11 +70,11 @@ def main(argv=None):
         ax.text(np.median(v), i + 0.36, f"median {np.median(v):.1f} mm", ha="center", fontsize=8.5)
     for lvl, lab in ((0.5, "v3b low 0.5"), (1.5, "v3b nominal 1.5"), (4.8, "v3b high 4.8")):
         ax.axvline(lvl, color=GRAY, lw=1, zorder=1)
-        ax.text(lvl, 1.62, lab, rotation=90, ha="right", va="top", fontsize=8, color="#52514e")
+        ax.text(lvl + 0.15, 1.66, lab, rotation=90, ha="left", va="top", fontsize=8, color="#52514e")
     ax.set_yticks([0, 1])
     ax.set_yticklabels(["white plate (food ring)", "black table"])
     ax.set_ylim(-0.6, 1.7)
-    ax.set_xlabel("persistent low-frequency range error, equivalent simulator amplitude (mm rms), one dot per view")
+    ax.set_xlabel("low-frequency range error as simulator amplitude (mm rms)\none dot per view; gray lines: simulated levels")
     ax.grid(axis="x", color=GRID, lw=0.6, zorder=0)
     for s in ("top", "right"):
         ax.spines[s].set_visible(False)

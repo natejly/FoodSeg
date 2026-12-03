@@ -16,19 +16,23 @@ import pandas as pd
 N_BOOT, SEED = 2000, 0
 
 
-def boot_ci(df: pd.DataFrame, fn, n_boot: int = N_BOOT, seed: int = SEED):
-    """(point estimate, lo, hi) of fn(df) with meal-clustered resampling."""
+def boot_ci(df: pd.DataFrame, fn, n_boot: int = N_BOOT, seed: int = SEED, cols=None):
+    """(point estimate, lo, hi) of fn(df) with meal-clustered resampling.  Fast path: `cols` = list of column names; fn then receives one numpy array per column (concatenated over the
+    resampled meals) instead of a DataFrame."""
     meals = df["meal"].unique()
+    if cols is not None:
+        parts = {m: [g[c].to_numpy(float) for c in cols] for m, g in df.groupby("meal")}
+        stat = lambda picks: fn(*[np.concatenate([parts[m][j] for m in picks]) for j in range(len(cols))])      # noqa: E731
+        point = fn(*[np.concatenate([parts[m][j] for m in meals]) for j in range(len(cols))])
+    else:
+        groups = {m: df[df["meal"] == m] for m in meals}
+        stat = lambda picks: fn(pd.concat([groups[m] for m in picks]))                                          # noqa: E731
+        point = fn(df)
     if len(meals) < 2:
-        return fn(df), float("nan"), float("nan")
+        return point, float("nan"), float("nan")
     rng = np.random.default_rng(seed)
-    groups = {m: df[df["meal"] == m] for m in meals}
-    vals = []
-    for _ in range(n_boot):
-        pick = rng.choice(meals, len(meals), replace=True)
-        vals.append(fn(pd.concat([groups[m] for m in pick])))
-    v = np.array(vals, float)
-    return fn(df), float(np.nanpercentile(v, 2.5)), float(np.nanpercentile(v, 97.5))
+    v = np.array([stat(rng.choice(meals, len(meals), replace=True)) for _ in range(n_boot)], float)
+    return point, float(np.nanpercentile(v, 2.5)), float(np.nanpercentile(v, 97.5))
 
 
 def fmt_ci(t, nd=1):
@@ -58,8 +62,8 @@ def table_estimators(df: pd.DataFrame, cols: dict[str, str]) -> str:
             ok = s[np.isfinite(s["err"])]
             if not len(ok):
                 continue
-            L.append(f"| {name} | {lab} | {len(ok)} ({len(s) - len(ok)}) / {ok['meal'].nunique()} | {fmt_ci(boot_ci(ok, lambda d: d['err'].median()))} | {ok['err'].mean():+.1f} | "
-                     f"{fmt_pos(boot_ci(ok, lambda d: d['ape'].median()))} | {ok['ape'].mean():.1f} |")
+            L.append(f"| {name} | {lab} | {len(ok)} ({len(s) - len(ok)}) / {ok['meal'].nunique()} | {fmt_ci(boot_ci(ok, np.median, cols=['err']))} | {ok['err'].mean():+.1f} | "
+                     f"{fmt_pos(boot_ci(ok, np.median, cols=['ape']))} | {ok['ape'].mean():.1f} |")
     return "\n".join(L)
 
 
@@ -74,8 +78,8 @@ def table_paired(df: pd.DataFrame, a: str = "pc_ml", b: str = "env_ml") -> str:
             continue
         s["dape"] = s["ea"].abs() - s["eb"].abs()
         s["dsig"] = s["ea"] - s["eb"]
-        L.append(f"| {name} | {len(s)} / {s['meal'].nunique()} | {fmt_ci(boot_ci(s, lambda d: d['dape'].median()))} | {s['dape'].mean():+.1f} | "
-                 f"{fmt_ci(boot_ci(s, lambda d: d['ea'].abs().median() - d['eb'].abs().median()))} | {s['dsig'].median():+.1f} | {(s['dape'] < 0).mean():.2f} |")
+        L.append(f"| {name} | {len(s)} / {s['meal'].nunique()} | {fmt_ci(boot_ci(s, np.median, cols=['dape']))} | {s['dape'].mean():+.1f} | "
+                 f"{fmt_ci(boot_ci(s, lambda ea, eb: np.median(np.abs(ea)) - np.median(np.abs(eb)), cols=['ea', 'eb']))} | {s['dsig'].median():+.1f} | {(s['dape'] < 0).mean():.2f} |")
     return "\n".join(L)
 
 
@@ -112,7 +116,7 @@ def twin_tables(real: pd.DataFrame, twin: pd.DataFrame) -> str:
                     x["err"] = 100 * (x[col] / x["truth_ml"] - 1)
                     x["ape"] = x["err"].abs()
                     x = x[np.isfinite(x["err"])]
-                    L.append(f"| {sname} | real sensor (fixed gain) | {lab} | {len(x)} / {x['meal'].nunique()} | {fmt_ci(boot_ci(x, lambda d: d['err'].median()))} | {fmt_pos(boot_ci(x, lambda d: d['ape'].median()))} | - |")
+                    L.append(f"| {sname} | real sensor (fixed gain) | {lab} | {len(x)} / {x['meal'].nunique()} | {fmt_ci(boot_ci(x, np.median, cols=['err']))} | {fmt_pos(boot_ci(x, np.median, cols=['ape']))} | - |")
                 continue
             sub = fsel(tw[tw.preset == preset]).merge(base[keys + ["env_real", "pc_real"]], on=keys)
             for lab, col, rc in (("ENV", "env_ml", "env_real"), ("PC", "pc_ml", "pc_real")):
@@ -123,7 +127,61 @@ def twin_tables(real: pd.DataFrame, twin: pd.DataFrame) -> str:
                 x = x[np.isfinite(x["err"]) & np.isfinite(x["dreal"])]
                 if not len(x):
                     continue
-                L.append(f"| {sname} | {preset} | {lab} | {len(x)} / {x['meal'].nunique()} | {fmt_ci(boot_ci(x, lambda d: d['err'].median()))} | {fmt_pos(boot_ci(x, lambda d: d['ape'].median()))} | {fmt_ci(boot_ci(x, lambda d: d['dreal'].median()))} |")
+                L.append(f"| {sname} | {preset} | {lab} | {len(x)} / {x['meal'].nunique()} | {fmt_ci(boot_ci(x, np.median, cols=['err']))} | {fmt_pos(boot_ci(x, np.median, cols=['ape']))} | {fmt_ci(boot_ci(x, np.median, cols=['dreal']))} |")
+    return "\n".join(L)
+
+
+def supdiag_tables(sd: pd.DataFrame) -> str:
+    """A3 diagnostic: ring support vs oracle support offset, per source (real sensor, clean GT, simulated twins), ENV and PC (seeds averaged per item)."""
+    keys = ["meal", "dist", "item", "source", "support"]
+    g = sd.groupby(keys, as_index=False).agg(env_ml=("env_ml", "mean"), pc_ml=("pc_ml", "mean"), truth_ml=("truth_ml", "first"), group=("group", "first"), half=("half", "first"),
+                                              drop_mm=("drop_mm", "first"), ambiguous_truth=("ambiguous_truth", "first"))
+    order = ["real", "clean", "iphone_v2", "v3b_low", "v3b_nom", "v3b_high"]
+    L = ["| stratum | source | support | estimator | n items / meals | median signed % [95 % CI] | median APE % [95 % CI] | mean signed % |", "|---|---|---|---|---|---|---|---|"]
+    for sname, fsel in (("all 20 meals", lambda d: d), ("plastic", lambda d: d[d.group == "plastic"]), ("real food", lambda d: d[d.group == "real"]), ("confirmation half", lambda d: d[d.half == "confirm"])):
+        for src in order:
+            for sup in ("ring", "oracle"):
+                sub = fsel(g[(g.source == src) & (g.support == sup)])
+                for lab, col in (("ENV", "env_ml"), ("PC", "pc_ml")):
+                    x = sub.copy()
+                    x["err"] = 100 * (x[col] / x["truth_ml"] - 1)
+                    x["ape"] = x["err"].abs()
+                    x = x[np.isfinite(x["err"])]
+                    if not len(x):
+                        continue
+                    L.append(f"| {sname} | {src} | {sup} | {lab} | {len(x)} / {x['meal'].nunique()} | {fmt_ci(boot_ci(x, np.median, cols=['err']))} | {fmt_pos(boot_ci(x, np.median, cols=['ape']))} | {x['err'].mean():+.1f} |")
+    d0 = g[(g.source == "clean") & (g.support == "ring")].drop_duplicates(["meal", "dist", "item"])["drop_mm"]
+    L += ["", f"Oracle support offset (GT ring height minus the item's lowest mesh point): median {d0.median():.1f} mm, IQR [{d0.quantile(.25):.1f}, {d0.quantile(.75):.1f}] over {len(d0)} items (positive = the ring plane sits above the item base)."]
+    return "\n".join(L)
+
+
+def meshtruth_tables(sd: pd.DataFrame, mt: pd.DataFrame) -> str:
+    """Secondary truth (pre-declared 6.4 c): errors against the released mesh closed at the item's lowest point, oracle support only, and the ratio of the two truths."""
+    keys = ["meal", "dist", "item", "source", "support"]
+    g = sd.groupby(keys, as_index=False).agg(env_ml=("env_ml", "mean"), pc_ml=("pc_ml", "mean"), truth_ml=("truth_ml", "first"), group=("group", "first"), half=("half", "first"), ambiguous_truth=("ambiguous_truth", "first"))
+    g = g[g.support == "oracle"].merge(mt[["meal", "item", "v_cap_ml"]], on=["meal", "item"], how="left")
+    L = ["| stratum | source (oracle support) | estimator | n items / meals | median signed % vs mesh-closed volume [95 % CI] | median APE % [95 % CI] | median signed % vs xlsx |", "|---|---|---|---|---|---|---|"]
+    order = ["real", "clean", "iphone_v2", "v3b_low", "v3b_nom", "v3b_high"]
+    for sname, fsel in (("all 20 meals", lambda d: d), ("plastic", lambda d: d[d.group == "plastic"]), ("real food", lambda d: d[d.group == "real"]), ("confirmation half", lambda d: d[d.half == "confirm"]),
+                        ("without the 2 ambiguous items", lambda d: d[d.ambiguous_truth == 0])):
+        for src in order:
+            sub = fsel(g[g.source == src])
+            for lab, col in (("ENV", "env_ml"), ("PC", "pc_ml")):
+                x = sub.copy()
+                x["err"] = 100 * (x[col] / x["v_cap_ml"] - 1)
+                x["ape"] = x["err"].abs()
+                x["errx"] = 100 * (x[col] / x["truth_ml"] - 1)
+                x = x[np.isfinite(x["err"])]
+                if not len(x):
+                    continue
+                L.append(f"| {sname} | {src} | {lab} | {len(x)} / {x['meal'].nunique()} | {fmt_ci(boot_ci(x, np.median, cols=['err']))} | {fmt_pos(boot_ci(x, np.median, cols=['ape']))} | {x['errx'].median():+.1f} |")
+    r = mt.merge(g[g.source == "clean"].drop_duplicates(["meal", "item"])[["meal", "item", "truth_ml", "env_ml"]], on=["meal", "item"])
+    r = r[(r.v_cap_ml > 0)]
+    xr = r["truth_ml"] / r["v_cap_ml"]
+    hid = r["env_ml"] / r["v_cap_ml"] - 1
+    L += ["", f"xlsx volume / mesh-closed volume: median {xr.median():.2f}, IQR [{xr.quantile(.25):.2f}, {xr.quantile(.75):.2f}] over {len(r)} items (the xlsx is NOT reproducible from the released meshes).",
+          f"Hidden / undercut share measured on the GT: (clean envelope with oracle support) / (mesh-closed volume) - 1: median {100 * hid.median():+.1f} %, IQR [{100 * hid.quantile(.25):+.1f}, {100 * hid.quantile(.75):+.1f}] % over {len(r)} items "
+          "(the simulation's `hidden` term is +5 to +10 % of the true volume)."]
     return "\n".join(L)
 
 
@@ -142,6 +200,8 @@ def main(argv=None):
     ap.add_argument("--gate", type=Path, default=None)
     ap.add_argument("--title", default="Madima23 single-view volume (GT masks)")
     ap.add_argument("--twin-private", type=Path, default=None)
+    ap.add_argument("--supdiag-private", type=Path, default=None)
+    ap.add_argument("--mesh-truth", type=Path, default=None)
     a = ap.parse_args(argv)
     df = load(a.items_private)
     out = [f"# {a.title}", "", f"{len(df)} items, {df['meal'].nunique()} meals; ENV = visible-surface envelope above the ring support, PC = plane closing with the shipped underside correction (STOCK == PC on one view). "
@@ -158,6 +218,14 @@ def main(argv=None):
         for c in ("env_ml", "pc_ml", "truth_ml"):
             tw[c] = pd.to_numeric(tw[c], errors="coerce")
         out += ["## Twins: the same estimators on the clean GT range and on the simulated sensors (amendment A1)", "", twin_tables(df, tw), ""]
+    if a.supdiag_private and a.supdiag_private.exists():
+        sd = pd.read_csv(a.supdiag_private)
+        for c in ("env_ml", "pc_ml", "truth_ml", "drop_mm"):
+            sd[c] = pd.to_numeric(sd[c], errors="coerce")
+        out += ["## Support diagnostic (amendment A3, uses ground truth, NOT deployable)", "", supdiag_tables(sd), ""]
+        if a.mesh_truth and a.mesh_truth.exists():
+            mt = pd.read_csv(a.mesh_truth)
+            out += ["## Secondary truth: the released mesh closed at the item's lowest point (6.4 c), oracle support", "", meshtruth_tables(sd, mt), ""]
     a.out.parent.mkdir(parents=True, exist_ok=True)
     a.out.write_text("\n".join(out))
     print("\n".join(out))
