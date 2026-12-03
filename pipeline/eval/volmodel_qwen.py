@@ -157,9 +157,12 @@ def cmd_embed(a):
     with torch.no_grad():
         for i, n in enumerate(names):
             ids = tok(a.prompt.format(name=n), return_tensors="pt")
-            h = model(**ids, output_hidden_states=True).hidden_states[-1][0].float()
-            pre = tok(a.prompt.format(name="").split("{")[0], return_tensors="pt")["input_ids"].shape[1]
-            E.append(h[pre:].mean(0).numpy())
+            hs = model(**ids, output_hidden_states=True).hidden_states[-1][0].float()
+            h = hs[1:] if hs.shape[0] > 1 else hs              # drop the first token (attention-sink outlier)
+            v = h.mean(0).numpy()
+            if not np.isfinite(v).all():
+                print("NONFINITE", n, ids["input_ids"].shape, float(hs.abs().max()), flush=True)
+            E.append(v)
             if i % 20 == 0:
                 print(i, len(names), flush=True)
     np.savez(a.out, names=np.array(names), emb=np.array(E, np.float32), prompt=a.prompt, model=MODEL)
