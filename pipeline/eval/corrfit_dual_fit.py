@@ -196,6 +196,21 @@ class Guard(C.CorrModel):
         return self.b + self.lam(df) * (self.inner.predict(df) - self.b)
 
 
+class DropDual(C.CorrModel):
+    """Wrap a model so that it never sees the f_dual_* columns (the stock-only comparator of a dual model)."""
+    name = "dropdual"
+
+    def __init__(self, inner: C.CorrModel, **kw):
+        super().__init__(with_q=False, **kw)
+        self.inner = inner
+
+    def _fit(self, df):
+        self.inner.fit(df.drop(columns=dual_cols(df)))
+
+    def _predict(self, df):
+        return self.inner.predict(df.drop(columns=dual_cols(df)))
+
+
 def make(name: str):
     """name -> (model factory, label mode, base name).  Syntax: base[_dual][:gt|pred|none][+guard]; `perm` handled by the caller."""
     guard = name.endswith("+guard")
@@ -214,7 +229,7 @@ def make(name: str):
         "blend_path": lambda: Blend(by_path=True, with_q=False),
         "small_gbm": lambda: C.make_model("small_gbm", with_q=False, features=small),
         "small_gbm_dual": lambda: C.make_model("small_gbm", with_q=False, features=small + DUAL_SMALL),
-        "refit": lambda: C.make_model("frozen_recipe_refit", with_q=False),
+        "refit": lambda: DropDual(C.make_model("frozen_recipe_refit", with_q=False)),
         "refit_dual": lambda: C.make_model("frozen_recipe_refit", with_q=False),
     }
     f = table[base]
@@ -224,12 +239,19 @@ def make(name: str):
     return f, mode, base
 
 
-def fit_predict(name: str, train: pd.DataFrame, test: pd.DataFrame, perm_seed: int | None = None) -> np.ndarray:
+def fit_predict(name: str, train: pd.DataFrame, test: pd.DataFrame, perm_seed: int | None = None, cache: dict | None = None) -> np.ndarray:
+    """Fit `name` on train, predict test.  `perm<seed>:<name>` = the same model on globally permuted training targets.  `cache` shares the (expensive, y-independent) label predictions."""
+    if name.startswith("perm"):
+        head, name = name.split(":", 1)
+        perm_seed = int(head[4:])
     f, mode, base = make(name)
-    tr, te = (train, test) if mode == "gt" else with_labels(train, test, mode)
-    if base == "refit":                                    # the stock refit never sees dual columns
-        drop = dual_cols(tr)
-        tr, te = tr.drop(columns=drop), te.drop(columns=drop)
+    if mode == "gt":
+        tr, te = train, test
+    else:
+        cache = {} if cache is None else cache
+        if mode not in cache:
+            cache[mode] = with_labels(train, test, mode)
+        tr, te = cache[mode]
     if perm_seed is not None:
         tr = tr.copy()
         tr["y"] = np.random.default_rng(perm_seed).permutation(tr["y"].to_numpy())
@@ -249,9 +271,9 @@ def _fold(args):
     train, test, names = _G["train"], _G["test"], _G["names"]
     te = test[test["family"] == fam]
     tr = train[(train["family"] != fam) & (~train["scene"].isin(te["scene"].unique()))]
-    out = {}
+    out, cache = {}, {}
     for n in names:
-        out[n] = fit_predict(n, tr, te, perm_seed)
+        out[n] = fit_predict(n, tr, te, perm_seed, cache)
     return fam, te.index.to_numpy(), out
 
 
@@ -288,7 +310,7 @@ def _ci(v):
     return [float(np.nanpercentile(v, 2.5)), float(np.nanpercentile(v, 97.5))]
 
 
-def cluster_stats(df: pd.DataFrame, yhats: dict, cluster: str = "family", refs=("none", "bias_global"), pairs=(), B: int = 2000, seed: int = 0) -> dict:
+def cluster_stats(df: pd.DataFrame, yhats: dict, cluster: str = "family", refs=("none", "bias_global"), pairs=(), B: int = 2000, seed: int = 0, extra_ape: dict | None = None) -> dict:
     """Mean / median APE and signed bias with cluster-bootstrap CIs (clusters resampled with replacement, draws shared by all models), paired deltas vs refs and explicit pairs
     [(a, b)] (a - b), share of clusters where a is worse than b."""
     cl = df[cluster].astype(str).to_numpy()
@@ -298,6 +320,8 @@ def cluster_stats(df: pd.DataFrame, yhats: dict, cluster: str = "family", refs=(
     picks = rng.integers(0, len(ids), (B, len(ids)))
     A = {m: ape(df, y) for m, y in yhats.items()}
     S = {m: signed(df, y) for m, y in yhats.items()}
+    for m, a in (extra_ape or {}).items():                  # precomputed per-item APE (e.g. the seed-average of the permuted-label controls)
+        A[m], S[m] = np.asarray(a, float), np.full(len(df), np.nan)
     dist = {m: {"mean": np.empty(B), "median": np.empty(B)} for m in A}
     for b in range(B):
         rows = np.concatenate([idx[i] for i in picks[b]])
