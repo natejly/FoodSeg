@@ -54,4 +54,55 @@ Pre-stated combination recipe (applied literally): generic key from the best ins
 ## Addendum 3: FREEZE (2026-12-03, before any TEST scoring)
 DEV (40 scenes) own-name accuracy: Ca 84.4 % [76.8, 91.2] vs Cb 80.3 % [73.4, 86.8] (P8a alone 83.6 %, P3fg alone 73.8 %, P0 66.4 %). By the pre-stated rule **Ca = P8a o P3fg is the FROZEN configuration**: SAM 3 full-frame exemplar refinement (P3fg, hyper-parameters as in the arm list, code `eval.sp2_dump --arms p3fg`) followed by `eval.sp2_filter write --cfg {"topk":"count"}` (top-k per frame and name, k = oracle count of the name); generic = P0's "single food item" key refined by P3fg's union rule, everything else as the P0 dump, pipeline thresholds unchanged. DEV note: Ca is not significantly better than P8a alone (+0.8 pp), which needs no GPU pass; P8a alone is therefore ALSO run once on TEST as a pre-declared single arm (not a new selection), together with the P0 reference. P5 not yet scored at the time of the freeze (DEV pipeline of P5 is a negative on naming: own-name acc 45 %).
 
-## What was NOT done / limits (filled in with the results)
+## Results (2026-12-03; DEV = 40 scenes, TEST = 29 scenes, scene-clustered bootstrap 95 % CI; tables `results/sp2/dev/report.md`, `results/sp2/test/report.md`, sweep `results/sp2/dev/sweep.md`)
+Learned correction off, raw volume, oracle names (counts only where an arm says so), unchanged lift / volume stage.
+
+**Premise check (P0, DEV / nightgen-val).** GT-merged share of frame-items 0.1 % [0.0, 0.3] / 0.0 %, mean best mask IoU 0.973 / 0.978, FP masks 0.001 per item. The 44 % figure is from other scene sets (procedural physics scenes); on the MetaFood3D plated scenes mask merging is not a problem, so P1, P2, P5, P6 could only be tested for harm here. Name fire: 34.8 % [26.1, 42.6] of the area of name-prompt detections (>= 0.2) lies on a food of another name (TEST 44.4 % [34.6, 52.5]) although the top-scoring detection per (frame, name) is on the right food in 98.7 % of cases on DEV (TEST 91.8 %): the wrong-name mass is in the LOWER-scoring detections.
+
+**Single arms on DEV (paired vs P0).**
+| arm | 2D name wrong-area (pp) | own-name acc (pp) | A1 acc (pp) | 3D aligned mIoU | per-item volume (pts) | verdict |
+|---|---|---|---|---|---|---|
+| P1 native dish crop | -0.2 [-1.4, +1.2] | -0.8 [-2.6, +0.0] | -2.5 [-6.5, +0.0] | +0.007 [0.000, +0.016] | -0.6 [-2.8, +2.1] | no effect; 2x runtime |
+| P2 tiles + merge | +10.5 [+7.7, +14.2] | +5.7 [+0.8, +11.6] | +0.8 [-2.7, +5.3] | -0.044 [-0.067, -0.023] | +1.2 [-0.8, +4.3] | harms (fragments, FP) |
+| P3 exemplar refinement (crop, 2 rounds) | -9.4 [-13.9, -5.8] | +3.3 [-3.4, +9.8] | +2.5 [0.0, +6.5] | +0.017 [+0.008, +0.028] | -1.2 [-3.2, +1.9] | adopted |
+| P3p positives only | -5.7 [-8.2, -3.4] | -0.8 [-8.0, +5.9] | 0.0 | +0.017 [+0.008, +0.028] | -1.2 | negatives needed for naming |
+| P3g / P3fg (+ generic union; fg = full frame) | -9.4 / -9.8 | +7.4 [+0.8, +14.8] / +7.4 [0.0, +14.9] | +2.5 / +2.5 | +0.018 / +0.019 [+0.009, +0.030] | -1.1 / -1.5 | adopted (P3fg cheaper) |
+| P4 negative boxes, generic, full frame / crop | 0.0 / -0.2 | +3.3 / -3.3 | -3.3 / -8.2 [-14.8, -3.1] | -0.053 [-0.095, -0.021] / -0.044 | +0.6 / -0.1 | harms (drops items) |
+| P4b suppression | 0.0 | 0.0 | 0.0 | 0.000 | 0.0 | no-op (no FP to remove) |
+| P5 rendered views (3 views, lifted) | n/a | -21.3 [-33.8, -9.2] | -10.7 [-18.1, -3.9] (A1 on P0 dump evidence) | 0.697 vs 0.846 (-0.154 [-0.197, -0.119], seg.npz scored directly) | +26.0 [+9.3, +37.2] | rejected |
+| P6 / P6p 3D-consistent box prompts | 0.0 | +7.4 [+0.8, +14.3] / +5.7 | -3.3 / -0.8 | -0.076 [-0.098, -0.059] / -0.063 | -1.3 / -0.9 | harms 3D (generic masks lose items: clean 0.86 / 0.89 in 2D) |
+| P7 floors / NMS (sweep, 64 configs; criterion saturated 0.998-0.999) | name floor 0.5: -15.0 [-20.4, -10.5] | +3.3..+4.9 (n.s.) | -1.6 (n.s.) | P7b +0.019 [+0.010, +0.030] | -1.6 | floor helps mIoU, naming gain not significant; NMS irrelevant |
+| **P8a / P8b / P8c** top-k name detections as evidence (k = oracle count / 1 / count and >= 0.5 x best) | **-32.7 [-38.0, -25.6]** | **+17.2 [+9.6, +25.9] / +15.6 / +17.2** | +3.3 [0.0, +7.4] (A1 97.5 %) | +0.019 [+0.010, +0.030] | -1.6 [-3.7, +0.4] | **adopted** (P8b needs no counts) |
+Per-name volume with the pipeline's OWN names (median APE, DEV): P0 64.9 -> P8a 15.2 (paired -49.7 [-84.6, -16.6]) - equal to the heatmap-assigned A1 volume (14.4-14.9) and to oracle identity (14.7). Per-item strict volume is not moved by any arm (-1.6 .. +1.2, every CI contains 0), as the oracle ladder predicted.
+
+**Combination (pre-stated recipe, DEV).** Ca = P8a o P3fg: own-name acc 84.4 % [76.8, 91.2] (P0 66.4), A1 acc 98.4 %, aligned mIoU 0.866 (+0.020 [+0.010, +0.032]), clean items 1.000, pair-separated 0.944 (P0 0.861), per-name own-names APE 15.8; Cb (with the P7b floor) 80.3 %, not selected. Ca vs P8a alone: +0.8 pp, not significant.
+
+**TEST, frozen, run once (29 scenes, 101 scored items; P0T = reference).**
+| | P0T | Ca (frozen) | P8a alone |
+|---|---|---|---|
+| own-name accuracy % | 60.4 [51.5, 69.1] | 79.2 [71.3, 86.1] (+18.8 [+9.1, +28.3]) | 79.2 [71.6, 85.9] (+18.8 [+9.7, +27.8]) |
+| accuracy with frozen A1 heatmap assignment % | 89.1 [79.1, 97.7] | 94.1 [86.8, 100.0] (+5.0 [-2.3, +13.3]) | 95.0 [87.0, 100.0] (+5.9 [-2.0, +14.6]) |
+| per-name volume APE, own names (median %) | 88.9 [37.6, 100.0] | 16.3 [12.5, 29.7] (-72.6 [-85.1, -20.8]) | 16.0 [12.5, 25.5] (-72.9 [-84.8, -21.4]) |
+| per-name volume APE, A1 names | 13.9 [10.0, 18.3] | 14.6 (+0.7 [-3.2, +3.9]) | 14.3 (+0.3) |
+| per-item strict volume APE % | 11.3 [7.0, 15.7] | 11.7 (+0.4 [-1.4, +3.5]) | 11.3 (+0.0 [-1.8, +2.5]) |
+| per-scan total APE % | 9.4 | 9.5 | 9.6 |
+| aligned 3D mIoU | 0.831 [0.809, 0.851] | 0.849 (+0.018 [+0.004, +0.032]) | 0.838 (+0.006 [-0.021, +0.026]) |
+| pair-separated (touching, different names) | 0.750 [0.606, 0.882] | 0.875 [0.750, 0.973] | 0.850 |
+| name wrong-area share of name-prompt detections % | 44.4 [34.6, 52.5] | 7.5 [1.6, 15.2] | 7.3 [1.5, 15.0] |
+Runtime: P3fg (all prompts of the full frame again + exemplar sessions) 17 s per scene on TEST (DEV 60 s per scene for all 11 arms; crop pass +4 s, tiles +23 s, P3 on crop +9 s, full-frame +4.6 s); P6 12 s, P5 5 s (GPU) + CPU render; P8 is a CPU dump filter (seconds). All GPU numbers: one RTX PRO 6000 Blackwell.
+
+## Recommended dump configuration
+1. **P8b/P8a (top-k name detections), CPU only**: for every oracle-name prompt keep only the best k detections per frame (k = the name's count, or simply 1: DEV 82.0 % vs 83.6 %, no oracle count needed), then run the unchanged lift and the frozen A1 assignment. This is the main finding: own-name accuracy 66 % -> 83 % DEV, 60 % -> 79 % TEST, per-name volume with the pipeline's own names 65-89 % -> 15-16 % (same as with the heatmap assignment or oracle identity), at no GPU cost.
+2. Optional, weaker: P3fg exemplar refinement before P8 (+0.020 mIoU, pair-separated 0.86 -> 0.94 DEV / 0.75 -> 0.875 TEST, clean items 0.94 -> 1.00; +17 s per scene); its naming gain on top of P8a is not significant (+0.8 pp DEV, 0 on TEST), its mIoU gain is (TEST +0.018 [+0.004, +0.032] vs +0.006 n.s. for P8a alone).
+3. Not recommended: native-resolution crop, tiles, negative boxes for the generic prompt, rendered views, 3D-consistent box prompts, name floors above the pipeline's 0.2 as a replacement for P8, mask NMS.
+Naming with the frozen A1 heatmap assignment stays the stronger/safer layer when names must be right (DEV 94.3 -> 98.4 %); P8 raises the pipeline's OWN names to near that level and also raises A1's evidence quality.
+
+## What was NOT done / limits
+* The merge-targeted arms (P1, P2, P5, P6) were never tested where 2D merging occurs: DEV and nightgen-val have 0-0.1 % merged items. The untidy-plating benchmark (`docs/PLATING.md`) was still being generated (3 scans in `$S/plating/gen_*` when last checked), so P0 and the merge arms were NOT run on it; this is open. The overnight v1/v2 scenes were not used.
+* Nightgen-val DEV-B dumps were produced for all 11 arms (`$S/sp2/dumpB`) but NOT scored (no 3D / volume chain, only the P0 2D metrics); TEST-B not used.
+* P3 round 2 changes almost nothing relative to round 1 (identical to 3 decimals in the tables).
+* P8 uses the oracle count for k in P8a/c (like the A1 assignment) and nothing from GT masks; P8b uses names only. The A1 numbers have little headroom (oracle 99-100 %), so the gain of P8 on top of A1 is small and not significant on TEST (+5.0 / +5.9 pp, CIs include 0).
+* TEST sets are the same 29 scenes already scored once by heat phase 1 / Part A / dishfit (reuse noted); synthetic MetaFood3D scenes only, no real scans; DEV/TEST sizes (122 / 101 items) give wide CIs for volume.
+* P5 renderer is one design (3 views, 1 px splat, point-IoU merging); a better renderer or mesh render was not tried. P6 used the baseline lift's names for nothing (names copied from P0) and 2-98 % point boxes; a mask-based prompt could differ. SAM 3 point prompts were not tested (not exposed by the processor); negative TEXT prompts do not exist in SAM 3.
+* Two orchestration slips (no effect on numbers): a duplicated P7 chain was cancelled; the p7a DEV run was completed by a rerun (all 40 scenes, 122 items in the final table).
+* Reproduce: `scripts/bouchet/sp2_deploy.sh`, `sp2_gpu.sbatch` (`eval.sp2_dump --arms ...`, `eval.sp2_p6`, `eval.sp2_p5`), `eval.sp2_filter write/sweep`, `sp2_chain.sh TAG DUMP LIST SET REF` (replay -> heat field -> `sp2_score.sbatch`), `eval.sp2_report`.

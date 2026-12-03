@@ -1,0 +1,5 @@
+own: n_scenes 29 acc 60.4% (n=101) per-name APE median 88.9% (n=84)
+A1: n_scenes 29 acc 89.1% (n=101) per-name APE median 13.9% (n=84)
+hung: n_scenes 29 acc 71.3% (n=101) per-name APE median 19.5% (n=84)
+oracle: n_scenes 29 acc 100.0% (n=101) per-name APE median 12.9% (n=84)
+missing []
