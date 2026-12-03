@@ -192,7 +192,7 @@ def paired(a, b, cats, n=2000):
 
 METRICS = [("k100_ape", "kcal/100 g APE"), ("d_ape", "density APE (@GT vol)"), ("mass_ape_gt", "mass APE @GT vol"), ("mass_ape_pipe", "mass APE @pipeline vol"),
            ("kcal_ape_gt", "kcal APE @GT vol"), ("kcal_ape_pipe", "kcal APE @pipeline vol")]
-NOISE_FREE = {"d_ape", "mass_ape_gt", "mass_ape_pipe", "kcal_ape_gt", "kcal_ape_pipe"}      # w/V outside 0.2-1.6 is GT noise (MASS_BUDGET); k100 does not use the weight
+NOISE_FREE = {"d_ape", "mass_ape_gt", "kcal_ape_gt"}      # w/V outside 0.2-1.6 means the sheet weight or volume is noise (MASS_BUDGET); GT-volume metrics drop those items, pipeline-volume and k100 metrics keep all (published convention)
 
 
 def vec(rows: dict, recs, key: str, noise_free: bool):

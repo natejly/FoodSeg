@@ -64,7 +64,7 @@ def test_table_runs_and_noise_filter():
     mk = lambda f: {r["key"]: dict(k100_ape=f, d_ape=f, mass_ape_gt=f, mass_ape_pipe=f, kcal_ape_gt=f, kcal_ape_pipe=f, name_ok=1.0, code_ok=1.0) for r in R}   # noqa: E731
     L = sc.table({"ref": mk(10.0), "better": mk(5.0)}, R, "ref", 100)
     txt = "\n".join(L)
-    assert "-5.0 [-5.0, -5.0] (9)" in txt and "(n=8)" in txt                  # density-type metrics drop the noise item, k100 keeps all 9
+    assert "-5.0 [-5.0, -5.0] (9)" in txt and "(n=8)" in txt                  # GT-volume metrics drop the noise item, k100 keeps all 9
 
 
 def test_packet_ids_opaque_and_task_template():
