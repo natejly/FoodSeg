@@ -107,4 +107,6 @@ Applied per arm against T0 with the criteria of `docs/SURFACE_BIAS.md` section 0
 Simulated LiDAR only (no TrueDepth, no real scan); the simulated drift model, the ~2 deg simulator tilt and the stock scenes are held fixed; one dish set, 40 scenes (121 items) on a single generator; TEST not run; the number of low frames and the
 elevation grid are the declared arms (no search); the SAM replay uses one prompt arm.
 
-*Amendments to section 0 (dated, appended only):* none yet.
+*Amendments to section 0 (dated, appended only):*
+* 2026-12-03, before any arm was rendered or scored (found when testing the analysis code on synthetic rows): the label ADOPT WITH FRAC REFIT additionally requires that the arm's out-of-fold fitted variant (c) beats T0's OWN out-of-fold fitted variant (c, same procedure) at rung B with the CI
+  excluding 0 on the improving side; otherwise a gain that the refit alone gives to T0 as well would be credited to the low views. HARMFUL's bias clause is read as: |median signed bias| of the arm exceeds T0's by more than 3 points AND the paired change of the signed bias has a CI excluding 0.

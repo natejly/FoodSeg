@@ -1,0 +1,136 @@
+"""Frame-level QA of low-ring scans (docs/LOW_RING.md section 0.6): elevations / distances, per-item visibility, depth validity, T0 reproduction, contact sheet.  No volume numbers.
+
+    python -m eval.lowring_qa --scan SCAN_DIR [--stock STOCK_SCAN_DIR] [--sheet OUT.jpg] [--json OUT.json]
+
+SCAN_DIR = <arm root>/scans/<sid> with <arm root>/specs/<sid>/spec.json next to it.  --stock: the original scan of the same scene (T0 reproduction gate: depth_clean and mask equality of the
+shared frames).  The contact sheet shows every frame (rgb, thumbnail) with its index, kind (stock / low) and elevation about the dish centre.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+from pathlib import Path
+
+import numpy as np
+from PIL import Image, ImageDraw
+
+
+def spec_of(sd: Path) -> dict:
+    return json.loads((sd.parent.parent / "specs" / sd.name / "spec.json").read_text())
+
+
+def frame_geometry(spec: dict) -> dict:
+    c = spec["container"]
+    ctr = np.array([0.0, 0.0, c["H"] * 0.5])
+    P = np.array([np.asarray(T)[:3, 3] for T in spec["camera"]["c2w"]])
+    v = P - ctr
+    d = np.linalg.norm(v, axis=1)
+    el = np.degrees(np.arcsin(v[:, 2] / d))
+    az = np.degrees(np.arctan2(v[:, 1], v[:, 0])) % 360.0
+    lr = spec.get("lowring") or {}
+    low_slots = set()
+    if lr:
+        n_stock = lr["n_stock"]
+        if lr["mode"] == "add":
+            low_slots = set(range(n_stock, lr["n_frames"]))
+        else:
+            low_slots = set(lr.get("replaced_slots") or [])
+    r_out = c["R"] + c["rim_w"]
+    rim = np.hypot(np.maximum(d * np.cos(np.radians(el)) - r_out, 0.0), (ctr[2] + d * np.sin(np.radians(el))) - c["H"])
+    return {"el": el, "az": az, "dist": d, "cam_z": P[:, 2], "low": [i in low_slots for i in range(len(P))], "rim_clear": rim}
+
+
+def scan_qa(sd: Path) -> dict:
+    sd = Path(sd)
+    spec = spec_of(sd)
+    gt = json.loads((sd / "gt.json").read_text())
+    g = frame_geometry(spec)
+    rows = [json.loads(ln) for ln in (sd / "frames.jsonl").read_text().splitlines() if ln.strip()]
+    n = len(rows)
+    low = np.array(g["low"])
+    conf_hi, valid = [], []
+    for r in rows:
+        i = int(r["index"])
+        c = np.fromfile(sd / "conf" / f"{i:06d}.u8", dtype=np.uint8)
+        d = np.fromfile(sd / "gt" / "depth_clean" / f"{i:06d}.f32", dtype="<f4")
+        conf_hi.append(float((c == 2).mean()))
+        valid.append(float((d > 0).mean()))
+    items = [{"id": it["id"], "name": it["name"], "frames_visible": it["frames_visible"], "visible_surface_frac": it.get("visible_surface_frac"), "contact_surface_frac": it.get("contact_surface_frac"),
+              "volume_ml": it["volume_ml"]} for it in gt["items"]]
+    stats = lambda x: {"min": float(np.min(x)), "p50": float(np.median(x)), "max": float(np.max(x))}     # noqa: E731
+    return {"scan": sd.name, "kind": gt["container"].get("kind"), "n_frames": n, "n_low_frames": int(low.sum()), "lowring": {k: v for k, v in (spec.get("lowring") or {}).items() if k not in ("frames", "clutter")},
+            "elev_stock": stats(g["el"][~low]), "elev_low": stats(g["el"][low]) if low.any() else None, "dist_stock": stats(g["dist"][~low]), "dist_low": stats(g["dist"][low]) if low.any() else None,
+            "cam_z_min_m": float(g["cam_z"].min()), "rim_clear_min_low_m": float(g["rim_clear"][low].min()) if low.any() else None,
+            "conf2_share_stock": stats(np.array(conf_hi)[~low]), "conf2_share_low": stats(np.array(conf_hi)[low]) if low.any() else None,
+            "depth_valid_share_low": stats(np.array(valid)[low]) if low.any() else None,
+            "items": items, "min_frames_visible": min(it["frames_visible"] for it in items),
+            "mean_visible_surface_frac": float(np.mean([it["visible_surface_frac"] for it in items if it["visible_surface_frac"] is not None])),
+            "mean_contact_surface_frac": float(np.mean([it["contact_surface_frac"] for it in items if it["contact_surface_frac"] is not None])),
+            "noise_profile": (gt.get("provenance") or {}).get("noise_profile"), "frames_per_arm_provenance": (gt.get("provenance") or {}).get("lowring")}
+
+
+def compare_stock(sd: Path, stock: Path) -> dict:
+    """T0 reproduction gate: shared frames' depth_clean and food masks of the re-render vs the stock scan."""
+    sd, stock = Path(sd), Path(stock)
+    n = min(len(list((sd / "rgb").glob("*.jpg"))), len(list((stock / "rgb").glob("*.jpg"))))
+    dmax, dmed, mism, mpix = 0.0, [], 0, 0
+    for i in range(n):
+        a = np.fromfile(sd / "gt" / "depth_clean" / f"{i:06d}.f32", dtype="<f4")
+        b = np.fromfile(stock / "gt" / "depth_clean" / f"{i:06d}.f32", dtype="<f4")
+        diff = np.abs(a - b)
+        dmax = max(dmax, float(diff.max()))
+        dmed.append(float(np.median(diff)))
+        ma = np.array(Image.open(sd / "gt" / "masks" / f"{i:06d}.png"))
+        mb = np.array(Image.open(stock / "gt" / "masks" / f"{i:06d}.png"))
+        k = int((ma != mb).sum())
+        mism += int(k > 0)
+        mpix += k
+    ra = [json.loads(ln) for ln in (sd / "frames.jsonl").read_text().splitlines() if ln.strip()][:n]
+    rb = [json.loads(ln) for ln in (stock / "frames.jsonl").read_text().splitlines() if ln.strip()][:n]
+    texp = max(float(np.abs(np.array(x["transform"]) - np.array(y["transform"])).max()) for x, y in zip(ra, rb))
+    ga, gb = json.loads((sd / "gt.json").read_text()), json.loads((stock / "gt.json").read_text())
+    vol = max(abs(x["volume_ml"] - y["volume_ml"]) for x, y in zip(ga["items"], gb["items"]))
+    return {"frames_compared": n, "depth_clean_max_abs_diff_m": dmax, "depth_clean_median_abs_diff_m": float(np.median(dmed)), "frames_with_mask_diff": mism, "mask_diff_pixels": mpix,
+            "exported_pose_max_abs_diff": texp, "item_volume_max_abs_diff_ml": float(vol), "reproduces": bool(dmax <= 1e-4 and mpix == 0)}
+
+
+def contact_sheet(sd: Path, out: Path, cols: int = 8, thumb=(320, 240)) -> None:
+    sd = Path(sd)
+    spec = spec_of(sd)
+    g = frame_geometry(spec)
+    rows = [json.loads(ln) for ln in (sd / "frames.jsonl").read_text().splitlines() if ln.strip()]
+    n = len(rows)
+    nr = (n + cols - 1) // cols
+    sheet = Image.new("RGB", (cols * thumb[0], nr * thumb[1]), (20, 20, 20))
+    dr = ImageDraw.Draw(sheet)
+    for k, r in enumerate(rows):
+        im = Image.open(sd / "rgb" / f"{int(r['index']):06d}.jpg").convert("RGB").resize(thumb)
+        x, y = (k % cols) * thumb[0], (k // cols) * thumb[1]
+        sheet.paste(im, (x, y))
+        tag = f"{k} {'LOW' if g['low'][k] else 'stock'} el {g['el'][k]:.0f} d {g['dist'][k]:.2f}"
+        dr.rectangle([x, y, x + thumb[0], y + 14], fill=(0, 0, 0))
+        dr.text((x + 3, y + 1), tag, fill=(255, 220, 80) if g["low"][k] else (200, 200, 200))
+    out.parent.mkdir(parents=True, exist_ok=True)
+    sheet.save(out, quality=88)
+
+
+def main(argv=None) -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--scan", type=Path, required=True)
+    ap.add_argument("--stock", type=Path, default=None)
+    ap.add_argument("--sheet", type=Path, default=None)
+    ap.add_argument("--json", type=Path, default=None)
+    a = ap.parse_args(argv)
+    res = scan_qa(a.scan)
+    if a.stock:
+        res["vs_stock"] = compare_stock(a.scan, a.stock)
+    if a.sheet:
+        contact_sheet(a.scan, a.sheet)
+    if a.json:
+        a.json.parent.mkdir(parents=True, exist_ok=True)
+        a.json.write_text(json.dumps(res, indent=1, default=float))
+    print(json.dumps(res, indent=1, default=float)[:3000])
+
+
+if __name__ == "__main__":
+    main()
