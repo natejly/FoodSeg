@@ -44,14 +44,18 @@ def stratum(oracle_name: str, dt) -> str:
 
 
 def load_p6(paths):
-    """name -> composite dict; later files override earlier. Entries: {strict_match, table_row_unchanged, d, k100, e, d_lo, d_hi, ...}."""
+    """name -> composite dict {d, k100, e, d_lo, d_hi, k_lo, k_hi, strict_model, source}; later files override earlier. Files: eval.kcalpath_p6 run output
+    (one JSON line per unique name: valid, resolved = table-resolved composite). Invalid answers are skipped (the item keeps the L1b path) and counted by the caller."""
     out = {}
     for p in paths or []:
         for line in open(p):
-            if line.strip():
-                j = json.loads(line)
-                if j.get("ok", True) and j.get("composite"):
-                    out[j["name"].lower()] = j["composite"]
+            if not line.strip():
+                continue
+            j = json.loads(line)
+            r = j.get("resolved")
+            if j.get("valid") and r and r.get("density") and r.get("kcal100") is not None:
+                out[j["name"].lower()] = dict(d=r["density"], k100=r["kcal100"], e=r["kcal_ml"], d_lo=r.get("density_lo"), d_hi=r.get("density_hi"),
+                                              k_lo=r.get("kcal100_lo"), k_hi=r.get("kcal100_hi"), strict_model=r.get("strict_match"), source=r.get("source"))
     return out
 
 

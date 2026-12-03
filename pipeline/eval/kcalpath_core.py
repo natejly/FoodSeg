@@ -105,6 +105,19 @@ def is_strict(name: str, code: str | None, N, M) -> bool:
     return True
 
 
+class CtxFactory:
+    """caches the per-name resolution (matching, density kind, strictness) so a scene with many items resolves each name once."""
+
+    def __init__(self, e1, N, M, dt):
+        self.args, self.cache = (e1, N, M, dt), {}
+
+    def get(self, name, fp=None, hh=None):
+        c = self.cache.get(name)
+        if c is None:
+            c = self.cache[name] = Ctx(name, None, None, *self.args)
+        return c.geom(fp, hh)
+
+
 class Ctx:
     """everything the paths need for one (name, geometry): resolved name, kcal/100 g, FNDDS code, strictness flags, density kind / rule."""
 
@@ -128,6 +141,13 @@ class Ctx:
         self.strict = bool(self.kstrict and self.dstrict)
         self.unit_g, self.unit_desc = unit_portion(self.code) if self.kstrict else (None, None)
         self.unit_ok = bool(self.unit_g) and self.kind in UNIT_KINDS
+
+    def geom(self, fp, hh):
+        """shallow copy with another footprint / height (the name-level resolution is kept)."""
+        import copy
+        c = copy.copy(self)
+        c.fp, c.hh = fp, hh
+        return c
 
     # --- volumes ---------------------------------------------------------------------------------
     def vol_eff(self, v: float) -> float:
@@ -155,6 +175,11 @@ def price(ctx: Ctx, v: float, conv: str, *, alpha: float = 1.0, lam: float = 0.0
     Returns dict(kcal, mass, k100, used) with used = the path actually applied (fallbacks are reported, never silent)."""
     k100 = comp["k100"] if comp else ctx.k100
     used = conv
+    if comp and ctx.rule == "solid":
+        # solid-rule kinds (one whole item, topping): the P6 density is a heap (cup) density, the wrong quantity for a solid body measured by its volume;
+        # keep the table's material-density mass and take only kcal/100 g from the composite (Amendment 1, docs/KCAL_PATHS.md)
+        mass = ctx.p1_mass(v)
+        return dict(kcal=mass * k100 / 100, mass=mass, k100=k100, used="P1+P6k")
     if comp:
         ve = ctx.vol_eff(v)
         mass = comp["d"] * ve

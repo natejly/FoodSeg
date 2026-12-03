@@ -143,7 +143,7 @@ _SECRET_KEYS = {"api_key", "x-api-key", "authorization", "anthropic_api_key", "o
 def redact(obj):
     """drop anything that looks like credentials from a structure destined for disk."""
     if isinstance(obj, dict):
-        return {k: ("[REDACTED]" if str(k).lower() in _SECRET_KEYS else redact(v)) for k, v in obj.items()}
+        return {k: ("[REDACTED]" if str(k).lower() in _SECRET_KEYS else (v if k == "encrypted_content" else redact(v))) for k, v in obj.items()}   # opaque reasoning blobs must round-trip byte-exact
     if isinstance(obj, list):
         return [redact(v) for v in obj]
     if isinstance(obj, str):
