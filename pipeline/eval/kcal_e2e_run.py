@@ -43,6 +43,9 @@ def blind_workdir(sd: Path, cl: Path) -> None:
         (cl / f).write_bytes((sd / f).read_bytes())
 
 
+from foodscan.segment import Sam3ImageBackend as _REAL_SAM   # captured before run_arm patches the module attribute
+
+
 class _SharedSam:
     """Proxy over one Sam3ImageBackend reused for every scene of the process (shutdown is a no-op)."""
     _cache: dict = {}
@@ -50,8 +53,7 @@ class _SharedSam:
     def __init__(self, min_thresh: float = 0.15, **kw):
         k = (round(float(min_thresh), 6), json.dumps(kw, sort_keys=True, default=str))
         if k not in self._cache:
-            from foodscan.segment import Sam3ImageBackend
-            self._cache[k] = Sam3ImageBackend(min_thresh=min_thresh, **kw)
+            self._cache[k] = _REAL_SAM(min_thresh=min_thresh, **kw)
         self.inner = self._cache[k]
 
     def set_image(self, img):
