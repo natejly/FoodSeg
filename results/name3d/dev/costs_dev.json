@@ -1,0 +1,37 @@
+{
+ "q8": {
+  "b0_seq_s_per_instance": 0.7933333333333333,
+  "b0_prompt_tokens_per_instance": 10420.0,
+  "c2_prompt_tokens_per_call": 4063.8821721311474,
+  "c2_wall_s_per_call_saturated": 0.027766393442622953,
+  "n_latency_instances": 6
+ },
+ "q4": {
+  "b0_seq_s_per_instance": 0.6266666666666667,
+  "b0_prompt_tokens_per_instance": 10420.0,
+  "c2_prompt_tokens_per_call": 4063.8586065573772,
+  "c2_wall_s_per_call_saturated": 0.023924180327868853,
+  "n_latency_instances": 6
+ },
+ "q2": {
+  "b0_seq_s_per_instance": 0.5299999999999999,
+  "b0_prompt_tokens_per_instance": 10420.0,
+  "c2_prompt_tokens_per_call": 4063.877049180328,
+  "c2_wall_s_per_call_saturated": 0.016649590163934427,
+  "n_latency_instances": 6
+ },
+ "q35": {
+  "b0_seq_s_per_instance": 0.7733333333333333,
+  "b0_prompt_tokens_per_instance": 10444.0,
+  "c2_prompt_tokens_per_call": 4066.6731557377047,
+  "c2_wall_s_per_call_saturated": 0.0211577868852459,
+  "n_latency_instances": 6
+ },
+ "mcpm": {
+  "b0_seq_s_per_instance": 0.8049999999999998,
+  "b0_prompt_tokens_per_instance": 5032.0,
+  "c2_prompt_tokens_per_call": 1867.90368852459,
+  "c2_wall_s_per_call_saturated": 0.025922131147540984,
+  "n_latency_instances": 6
+ }
+}
