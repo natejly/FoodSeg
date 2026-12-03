@@ -1,0 +1,217 @@
+{
+ "f_px": 535.3399999999999,
+ "h_mm": {
+  "40": 392.421875,
+  "60": 598.671875
+ },
+ "gain_units_per_mm": {
+  "40": -2.356404466334139,
+  "60": -2.4134315166677314
+ },
+ "c_ring_mm": 19.940686245298593,
+ "source": "debug half (Meal00-04, Meal10-14) GT geometry only: silhouette registration + depth-guided pose refinement + per-view affine fit; no volume or xlsx value used",
+ "n": {
+  "f_views": 20,
+  "gain_views_passing": {
+   "40": 9,
+   "60": 9
+  },
+  "gain_views_total": {
+   "40": 10,
+   "60": 10
+  },
+  "ring_items": 20
+ },
+ "spread": {
+  "f_iqr": [
+   530.435,
+   540.8974999999999
+  ],
+  "gain_iqr": {
+   "40": [
+    -3.020861345337839,
+    -1.9067264008935225
+   ],
+   "60": [
+    -2.8119943107306824,
+    -2.078993097791596
+   ]
+  },
+  "h_iqr": {
+   "40": [
+    390.0,
+    394.6484375
+   ],
+   "60": [
+    596.015625,
+    608.75
+   ]
+  },
+  "ring_iqr": [
+   17.999917780545715,
+   21.92721509453137
+  ]
+ },
+ "views": [
+  {
+   "meal": "Meal00",
+   "dist": "40",
+   "b": -3.020861345337839,
+   "fit_rms_mm": 2.4235406823936567,
+   "item_iou": 0.9407021734213354,
+   "gain_quality_pass": true
+  },
+  {
+   "meal": "Meal00",
+   "dist": "60",
+   "b": -2.0279166217254447,
+   "fit_rms_mm": 8.367091905141796,
+   "item_iou": 0.9511707988980717,
+   "gain_quality_pass": true
+  },
+  {
+   "meal": "Meal01",
+   "dist": "40",
+   "b": -3.011423014280488,
+   "fit_rms_mm": 3.3732104358603747,
+   "item_iou": 0.774340589713046,
+   "gain_quality_pass": false
+  },
+  {
+   "meal": "Meal01",
+   "dist": "60",
+   "b": -2.778576743549803,
+   "fit_rms_mm": 7.22360988209161,
+   "item_iou": 0.7259053552910641,
+   "gain_quality_pass": false
+  },
+  {
+   "meal": "Meal02",
+   "dist": "40",
+   "b": -1.9067264008935225,
+   "fit_rms_mm": 5.941449245595617,
+   "item_iou": 0.8903539803949229,
+   "gain_quality_pass": true
+  },
+  {
+   "meal": "Meal02",
+   "dist": "60",
+   "b": -2.190082755538774,
+   "fit_rms_mm": 7.564614365231869,
+   "item_iou": 0.8517965231058211,
+   "gain_quality_pass": true
+  },
+  {
+   "meal": "Meal03",
+   "dist": "40",
+   "b": -1.5241525668707934,
+   "fit_rms_mm": 5.987592474330222,
+   "item_iou": 0.891746571761542,
+   "gain_quality_pass": true
+  },
+  {
+   "meal": "Meal03",
+   "dist": "60",
+   "b": -2.5004368949135323,
+   "fit_rms_mm": 6.2722715471341015,
+   "item_iou": 0.8415959239739498,
+   "gain_quality_pass": true
+  },
+  {
+   "meal": "Meal04",
+   "dist": "40",
+   "b": -3.1894526441461455,
+   "fit_rms_mm": 2.4712445712084814,
+   "item_iou": 0.8584764401765587,
+   "gain_quality_pass": true
+  },
+  {
+   "meal": "Meal04",
+   "dist": "60",
+   "b": -2.4134315166677314,
+   "fit_rms_mm": 6.658364973900008,
+   "item_iou": 0.8330850338427643,
+   "gain_quality_pass": true
+  },
+  {
+   "meal": "Meal10",
+   "dist": "40",
+   "b": -1.8935987145640134,
+   "fit_rms_mm": 7.6178145667312265,
+   "item_iou": 0.8942916432578945,
+   "gain_quality_pass": true
+  },
+  {
+   "meal": "Meal10",
+   "dist": "60",
+   "b": -3.3378827126662425,
+   "fit_rms_mm": 7.5760150613614785,
+   "item_iou": 0.8326691095341946,
+   "gain_quality_pass": true
+  },
+  {
+   "meal": "Meal11",
+   "dist": "40",
+   "b": -2.356404466334139,
+   "fit_rms_mm": 4.992794159447273,
+   "item_iou": 0.8918178033076084,
+   "gain_quality_pass": true
+  },
+  {
+   "meal": "Meal11",
+   "dist": "60",
+   "b": -3.6263903449980486,
+   "fit_rms_mm": 7.551316651449883,
+   "item_iou": 0.878277550547365,
+   "gain_quality_pass": true
+  },
+  {
+   "meal": "Meal12",
+   "dist": "40",
+   "b": -2.2192993542581254,
+   "fit_rms_mm": 8.244542705700969,
+   "item_iou": 0.9178626699364301,
+   "gain_quality_pass": true
+  },
+  {
+   "meal": "Meal12",
+   "dist": "60",
+   "b": -2.0258133907581333,
+   "fit_rms_mm": 6.179157498268153,
+   "item_iou": 0.9284438368648895,
+   "gain_quality_pass": true
+  },
+  {
+   "meal": "Meal13",
+   "dist": "40",
+   "b": -3.2685365538677296,
+   "fit_rms_mm": 4.186291373008254,
+   "item_iou": 0.9401641298531653,
+   "gain_quality_pass": true
+  },
+  {
+   "meal": "Meal13",
+   "dist": "60",
+   "b": -2.078993097791596,
+   "fit_rms_mm": 9.156276019709152,
+   "item_iou": 0.9423052757080814,
+   "gain_quality_pass": true
+  },
+  {
+   "meal": "Meal14",
+   "dist": "40",
+   "b": -2.51990996497875,
+   "fit_rms_mm": 6.957291764566357,
+   "item_iou": 0.8918754445991074,
+   "gain_quality_pass": true
+  },
+  {
+   "meal": "Meal14",
+   "dist": "60",
+   "b": -2.8119943107306824,
+   "fit_rms_mm": 6.906530695485147,
+   "item_iou": 0.8442469624884177,
+   "gain_quality_pass": true
+  }
+ ]
+}

@@ -1,0 +1,4883 @@
+{
+ "n_files": 1026,
+ "bytes": 2716634008,
+ "extensions": {
+  ".md": 1,
+  "": 1,
+  ".xlsx": 1,
+  ".jpg": 204,
+  ".png": 360,
+  ".txt": 197,
+  ".json": 80,
+  ".npy": 40,
+  ".mtl": 68,
+  ".obj": 67,
+  ".rcm": 7
+ },
+ "meals": {
+  "Meal00": {
+   "group": "plastic",
+   "xlsx": [
+    {
+     "food": "Mashed Potato",
+     "group": "plastic"
+    },
+    {
+     "food": "Tenderloin",
+     "group": "plastic"
+    }
+   ],
+   "meshes": {
+    "scaled": {
+     "file": "MADMEAL00.obj",
+     "bytes": 36149075,
+     "n_vertices": 174007,
+     "n_faces": 346278,
+     "bbox_lo": [
+      -27.153,
+      -28.941,
+      -0.295
+     ],
+     "bbox_hi": [
+      27.245,
+      27.12,
+      4.67
+     ],
+     "area_cm2": 1913.5926967291812,
+     "open_edges": 1734,
+     "nonmanifold_edges": 0,
+     "has_uv": true
+    },
+    "MashedPotato": {
+     "file": "MADMEAL00.obj",
+     "n_vertices": 13091,
+     "n_faces": 25742,
+     "bbox_lo": [
+      -12.168,
+      -9.348,
+      1.373
+     ],
+     "bbox_hi": [
+      -2.866,
+      1.233,
+      4.67
+     ],
+     "area_cm2": 103.5420936068611,
+     "open_edges": 438,
+     "nonmanifold_edges": 0
+    },
+    "Tenderloin": {
+     "file": "MADMEAL00.obj",
+     "n_vertices": 12166,
+     "n_faces": 23687,
+     "bbox_lo": [
+      -5.522,
+      -6.406,
+      1.389
+     ],
+     "bbox_hi": [
+      6.205,
+      6.711,
+      3.184
+     ],
+     "area_cm2": 125.48470916720264,
+     "open_edges": 643,
+     "nonmanifold_edges": 0
+    }
+   },
+   "lidar": {
+    "40": {
+     "dist_cm": 40,
+     "files": [
+      "details.txt",
+      "image_1_original.png",
+      "image_1_original_depth.png",
+      "mask.png",
+      "real_depth.npy"
+     ],
+     "depth_shape": [
+      768,
+      576
+     ],
+     "depth_dtype": "float64",
+     "channels_equal": true,
+     "depth_max": 827.0,
+     "depth_min_nonzero": 382.0,
+     "zero_frac": 0.050202546296296294,
+     "n_levels": 97,
+     "all_integer": true,
+     "scale_max_over_255": 3.243137254901961,
+     "mask_native_shape_hw": [
+      768,
+      576
+     ],
+     "mask_labels_present": [
+      0,
+      1,
+      2
+     ],
+     "details_labels": {
+      "0": "everything else",
+      "1": "tenderloin",
+      "2": "mashed potato"
+     },
+     "labels_consistent": true,
+     "rgb_file": "MEAL00_LIDAR/40/image_1_original.png",
+     "rgb_size_wh": [
+      576,
+      768
+     ],
+     "rgb_identical_to_zoe": true,
+     "png_gray_present": true,
+     "real_over_png_median": 3.240740740740741,
+     "real_zero_where_png_nonzero_frac": 0.050200285734953706,
+     "png_levels": 150,
+     "real_is_function_of_png": true,
+     "zoe_mask_iou_by_item": {
+      "tenderloin": 1.0,
+      "mashed potato": 1.0
+     },
+     "card_px_in_zoe_mask": 10353,
+     "item_pixels": {
+      "tenderloin": 22218,
+      "mashed potato": 14703
+     }
+    },
+    "60": {
+     "dist_cm": 60,
+     "files": [
+      "details.txt",
+      "image_1_original.png",
+      "image_1_original_depth.png",
+      "mask.png",
+      "real_depth.npy"
+     ],
+     "depth_shape": [
+      768,
+      576
+     ],
+     "depth_dtype": "float64",
+     "channels_equal": true,
+     "depth_max": 1034.0,
+     "depth_min_nonzero": 587.0,
+     "zero_frac": 0.3915111400462963,
+     "n_levels": 103,
+     "all_integer": true,
+     "scale_max_over_255": 4.0549019607843135,
+     "mask_native_shape_hw": [
+      768,
+      576
+     ],
+     "mask_labels_present": [
+      0,
+      1,
+      2
+     ],
+     "details_labels": {
+      "0": "everything else",
+      "1": "tenderloin",
+      "2": "mashed potato"
+     },
+     "labels_consistent": true,
+     "rgb_file": "MEAL00_LIDAR/60/image_1_original.png",
+     "rgb_size_wh": [
+      576,
+      768
+     ],
+     "rgb_identical_to_zoe": true,
+     "png_gray_present": true,
+     "real_over_png_median": 4.052863436123348,
+     "real_zero_where_png_nonzero_frac": 0.3914930555555556,
+     "png_levels": 241,
+     "real_is_function_of_png": true,
+     "zoe_mask_iou_by_item": {
+      "tenderloin": 1.0,
+      "mashed potato": 1.0
+     },
+     "card_px_in_zoe_mask": 4148,
+     "item_pixels": {
+      "tenderloin": 9747,
+      "mashed potato": 6444
+     }
+    }
+   },
+   "other": {
+    "INTELRS/40": [
+     "details.txt",
+     "image_1_original.jpg",
+     "image_1_original_depth.png",
+     "mask.png"
+    ],
+    "INTELRS/60": [
+     "details.txt",
+     "image_1_original.jpg",
+     "image_1_original_depth.png",
+     "mask.png"
+    ],
+    "ZOE/40": [
+     "details.txt",
+     "image_1_original.png",
+     "mask.png"
+    ],
+    "ZOE/60": [
+     "details.txt",
+     "image_1_original.png",
+     "mask.png"
+    ],
+    "STEREO/40": [
+     "Gravity_image_1.json",
+     "Gravity_image_2.json",
+     "details.txt",
+     "image_1_original.jpg",
+     "image_2_original.jpg",
+     "mask.png",
+     "mask2.png"
+    ],
+    "STEREO/60": [
+     "Gravity_image_1.json",
+     "Gravity_image_2.json",
+     "details.txt",
+     "image_1_original.jpg",
+     "image_2_original.jpg",
+     "mask.png",
+     "mask2.png"
+    ]
+   },
+   "rcm": {}
+  },
+  "Meal01": {
+   "group": "plastic",
+   "xlsx": [
+    {
+     "food": "Cheese",
+     "group": "plastic"
+    },
+    {
+     "food": "Mashed Potato",
+     "group": "plastic"
+    },
+    {
+     "food": "Scrambled Eggs",
+     "group": "plastic"
+    }
+   ],
+   "meshes": {
+    "scaled": {
+     "file": "ScaledMeal01.obj",
+     "bytes": 29701871,
+     "n_vertices": 144346,
+     "n_faces": 287327,
+     "bbox_lo": [
+      -26.259,
+      -26.979,
+      -0.507
+     ],
+     "bbox_hi": [
+      22.834,
+      22.087,
+      4.776
+     ],
+     "area_cm2": 1715.8409678042922,
+     "open_edges": 1363,
+     "nonmanifold_edges": 0,
+     "has_uv": true
+    },
+    "Cheese": {
+     "file": "Cheese.obj",
+     "n_vertices": 7884,
+     "n_faces": 15341,
+     "bbox_lo": [
+      -8.546,
+      -10.513,
+      1.2
+     ],
+     "bbox_hi": [
+      0.067,
+      -0.466,
+      4.028
+     ],
+     "area_cm2": 94.37799012910205,
+     "open_edges": 423,
+     "nonmanifold_edges": 0
+    },
+    "MashedPotato": {
+     "file": "MashedPotatoes.obj",
+     "n_vertices": 11111,
+     "n_faces": 21744,
+     "bbox_lo": [
+      -0.354,
+      -6.532,
+      1.461
+     ],
+     "bbox_hi": [
+      10.403,
+      3.619,
+      4.609
+     ],
+     "area_cm2": 97.92200929797416,
+     "open_edges": 480,
+     "nonmanifold_edges": 0
+    },
+    "ScrambledEgg": {
+     "file": "ScrambledEggs.obj",
+     "n_vertices": 8211,
+     "n_faces": 15900,
+     "bbox_lo": [
+      -1.988,
+      -13.289,
+      1.295
+     ],
+     "bbox_hi": [
+      5.557,
+      -5.875,
+      4.776
+     ],
+     "area_cm2": 61.40542416536249,
+     "open_edges": 550,
+     "nonmanifold_edges": 0
+    }
+   },
+   "lidar": {
+    "40": {
+     "dist_cm": 40,
+     "files": [
+      "MEAL01_IMG_7141.png",
+      "details.txt",
+      "image_1_original_depth.png",
+      "mask.png",
+      "real_depth.npy"
+     ],
+     "depth_shape": [
+      768,
+      576
+     ],
+     "depth_dtype": "float64",
+     "channels_equal": true,
+     "depth_max": 827.0,
+     "depth_min_nonzero": 379.0,
+     "zero_frac": 0.0650928638599537,
+     "n_levels": 124,
+     "all_integer": true,
+     "scale_max_over_255": 3.243137254901961,
+     "mask_native_shape_hw": [
+      768,
+      576
+     ],
+     "mask_labels_present": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "details_labels": {
+      "0": "everything else",
+      "1": "scrambled eggs",
+      "2": "mashed potato",
+      "3": "cheese"
+     },
+     "labels_consistent": true,
+     "rgb_file": "MEAL01_LIDAR/40/MEAL01_IMG_7141.png",
+     "rgb_size_wh": [
+      576,
+      768
+     ],
+     "rgb_identical_to_zoe": false,
+     "png_gray_present": true,
+     "real_over_png_median": 3.2409638554216866,
+     "real_zero_where_png_nonzero_frac": 0.06489845558449074,
+     "png_levels": 202,
+     "real_is_function_of_png": true,
+     "zoe_mask_iou_by_item": {
+      "scrambled eggs": 0.608005807321373,
+      "mashed potato": 0.7386473705201982,
+      "cheese": 0.5486974675501498
+     },
+     "card_px_in_zoe_mask": 10313,
+     "item_pixels": {
+      "scrambled eggs": 7803,
+      "mashed potato": 15292,
+      "cheese": 8757
+     }
+    },
+    "60": {
+     "dist_cm": 60,
+     "files": [
+      "details.txt",
+      "image_1_original.png",
+      "image_1_original_depth.png",
+      "mask.png",
+      "real_depth.npy"
+     ],
+     "depth_shape": [
+      768,
+      576
+     ],
+     "depth_dtype": "float64",
+     "channels_equal": true,
+     "depth_max": 1038.0,
+     "depth_min_nonzero": 586.0,
+     "zero_frac": 0.34916630497685186,
+     "n_levels": 113,
+     "all_integer": true,
+     "scale_max_over_255": 4.070588235294117,
+     "mask_native_shape_hw": [
+      768,
+      576
+     ],
+     "mask_labels_present": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "details_labels": {
+      "0": "everything else",
+      "1": "scrambled eggs",
+      "2": "mashed potato",
+      "3": "cheese"
+     },
+     "labels_consistent": true,
+     "rgb_file": "MEAL01_LIDAR/60/image_1_original.png",
+     "rgb_size_wh": [
+      576,
+      768
+     ],
+     "rgb_identical_to_zoe": true,
+     "png_gray_present": true,
+     "real_over_png_median": 4.068493150684931,
+     "real_zero_where_png_nonzero_frac": 0.34916630497685186,
+     "png_levels": 255,
+     "real_is_function_of_png": true,
+     "zoe_mask_iou_by_item": {
+      "scrambled eggs": 0.0,
+      "mashed potato": 0.0,
+      "cheese": 0.0
+     },
+     "card_px_in_zoe_mask": 4158,
+     "item_pixels": {
+      "scrambled eggs": 6107,
+      "mashed potato": 4015,
+      "cheese": 3058
+     }
+    }
+   },
+   "other": {
+    "INTELRS/40": [
+     "details.txt",
+     "image_1_original.jpg",
+     "image_1_original_depth.png",
+     "mask.png"
+    ],
+    "INTELRS/60": [
+     "details.txt",
+     "image_1_original.jpg",
+     "image_1_original_depth.png",
+     "mask.png"
+    ],
+    "ZOE/40": [
+     "details.txt",
+     "image_1_original.png",
+     "mask.png"
+    ],
+    "ZOE/60": [
+     "details.txt",
+     "image_1_original.png",
+     "mask.png"
+    ],
+    "STEREO/40": [
+     "Gravity_image_1.json",
+     "Gravity_image_2.json",
+     "details.txt",
+     "image_1_original.jpg",
+     "image_2_original.jpg",
+     "mask.png",
+     "mask2.png"
+    ],
+    "STEREO/60": [
+     "Gravity_image_1.json",
+     "Gravity_image_2.json",
+     "details.txt",
+     "image_1_original.jpg",
+     "image_2_original.jpg",
+     "mask.png",
+     "mask2.png"
+    ]
+   },
+   "rcm": {}
+  },
+  "Meal02": {
+   "group": "plastic",
+   "xlsx": [
+    {
+     "food": "Steak",
+     "group": "plastic"
+    },
+    {
+     "food": "Beans",
+     "group": "plastic"
+    },
+    {
+     "food": "Bun",
+     "group": "plastic"
+    }
+   ],
+   "meshes": {
+    "scaled": {
+     "file": "ScaledMeal03.obj",
+     "bytes": 47119772,
+     "n_vertices": 223688,
+     "n_faces": 445403,
+     "bbox_lo": [
+      -23.817,
+      -20.411,
+      -0.546
+     ],
+     "bbox_hi": [
+      24.532,
+      22.922,
+      5.955
+     ],
+     "area_cm2": 1970.6008093923347,
+     "open_edges": 1971,
+     "nonmanifold_edges": 0,
+     "has_uv": true
+    },
+    "Beans": {
+     "file": "Beans.obj",
+     "n_vertices": 14157,
+     "n_faces": 27852,
+     "bbox_lo": [
+      -13.026,
+      -10.262,
+      1.505
+     ],
+     "bbox_hi": [
+      -3.84,
+      -1.125,
+      3.811
+     ],
+     "area_cm2": 89.43364807677847,
+     "open_edges": 462,
+     "nonmanifold_edges": 0
+    },
+    "Bun": {
+     "file": "Bun.obj",
+     "n_vertices": 7134,
+     "n_faces": 13926,
+     "bbox_lo": [
+      -11.973,
+      0.544,
+      1.886
+     ],
+     "bbox_hi": [
+      -4.301,
+      7.857,
+      5.955
+     ],
+     "area_cm2": 79.3226473984516,
+     "open_edges": 340,
+     "nonmanifold_edges": 0
+    },
+    "Steak": {
+     "file": "Steak.obj",
+     "n_vertices": 11958,
+     "n_faces": 23377,
+     "bbox_lo": [
+      -3.782,
+      -8.442,
+      1.517
+     ],
+     "bbox_hi": [
+      3.673,
+      5.992,
+      3.407
+     ],
+     "area_cm2": 99.62598741505712,
+     "open_edges": 537,
+     "nonmanifold_edges": 0
+    }
+   },
+   "lidar": {
+    "40": {
+     "dist_cm": 40,
+     "files": [
+      "details.txt",
+      "image_1_original.png",
+      "image_1_original_depth.png",
+      "mask.png",
+      "real_depth.npy"
+     ],
+     "depth_shape": [
+      768,
+      576
+     ],
+     "depth_dtype": "float64",
+     "channels_equal": true,
+     "depth_max": 827.0,
+     "depth_min_nonzero": 385.0,
+     "zero_frac": 0.051534016927083336,
+     "n_levels": 105,
+     "all_integer": true,
+     "scale_max_over_255": 3.243137254901961,
+     "mask_native_shape_hw": [
+      768,
+      576
+     ],
+     "mask_labels_present": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "details_labels": {
+      "0": "everything else",
+      "1": "bun",
+      "2": "steak",
+      "3": "beans"
+     },
+     "labels_consistent": true,
+     "rgb_file": "MEAL02_LIDAR/40/image_1_original.png",
+     "rgb_size_wh": [
+      576,
+      768
+     ],
+     "rgb_identical_to_zoe": true,
+     "png_gray_present": true,
+     "real_over_png_median": 3.240740740740741,
+     "real_zero_where_png_nonzero_frac": 0.050801595052083336,
+     "png_levels": 164,
+     "real_is_function_of_png": true,
+     "zoe_mask_iou_by_item": {
+      "bun": 1.0,
+      "steak": 1.0,
+      "beans": 1.0
+     },
+     "card_px_in_zoe_mask": 10406,
+     "item_pixels": {
+      "bun": 9356,
+      "steak": 17042,
+      "beans": 12948
+     }
+    },
+    "60": {
+     "dist_cm": 60,
+     "files": [
+      "details.txt",
+      "image_1_original.png",
+      "image_1_original_depth.png",
+      "mask.png",
+      "real_depth.npy"
+     ],
+     "depth_shape": [
+      768,
+      576
+     ],
+     "depth_dtype": "float64",
+     "channels_equal": true,
+     "depth_max": 1038.0,
+     "depth_min_nonzero": 586.0,
+     "zero_frac": 0.3688942238136574,
+     "n_levels": 111,
+     "all_integer": true,
+     "scale_max_over_255": 4.070588235294117,
+     "mask_native_shape_hw": [
+      768,
+      576
+     ],
+     "mask_labels_present": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "details_labels": {
+      "0": "everything else",
+      "1": "beans",
+      "2": "bun",
+      "3": "steak"
+     },
+     "labels_consistent": true,
+     "rgb_file": "MEAL02_LIDAR/60/image_1_original.png",
+     "rgb_size_wh": [
+      576,
+      768
+     ],
+     "rgb_identical_to_zoe": true,
+     "png_gray_present": true,
+     "real_over_png_median": 4.068965517241379,
+     "real_zero_where_png_nonzero_frac": 0.3688942238136574,
+     "png_levels": 251,
+     "real_is_function_of_png": true,
+     "zoe_mask_iou_by_item": {
+      "beans": 1.0,
+      "bun": 1.0,
+      "steak": 1.0
+     },
+     "card_px_in_zoe_mask": 4283,
+     "item_pixels": {
+      "beans": 4933,
+      "bun": 3772,
+      "steak": 7013
+     }
+    }
+   },
+   "other": {
+    "INTELRS/40": [
+     "details.txt",
+     "image_1_original.jpg",
+     "image_1_original_depth.png",
+     "mask.png"
+    ],
+    "INTELRS/60": [
+     "details.txt",
+     "image_1_original.jpg",
+     "image_1_original_depth.png",
+     "mask.png"
+    ],
+    "ZOE/40": [
+     "details.txt",
+     "image_1_original.png",
+     "mask.png"
+    ],
+    "ZOE/60": [
+     "details.txt",
+     "image_1_original.png",
+     "mask.png"
+    ],
+    "STEREO/40": [
+     "Gravity_image_1.json",
+     "Gravity_image_2.json",
+     "details.txt",
+     "image_1_original.jpg",
+     "image_2_original.jpg",
+     "mask.png",
+     "mask2.png"
+    ],
+    "STEREO/60": [
+     "Gravity_image_1.json",
+     "Gravity_image_2.json",
+     "details.txt",
+     "image_1_original.jpg",
+     "image_2_original.jpg",
+     "mask.png",
+     "mask2.png"
+    ]
+   },
+   "rcm": {}
+  },
+  "Meal03": {
+   "group": "plastic",
+   "xlsx": [
+    {
+     "food": "Scrambled Eggs",
+     "group": "plastic"
+    },
+    {
+     "food": "Pita",
+     "group": "plastic"
+    },
+    {
+     "food": "Burger",
+     "group": "plastic"
+    }
+   ],
+   "meshes": {
+    "scaled": {
+     "file": "ScaledMeal04.obj",
+     "bytes": 40215525,
+     "n_vertices": 192435,
+     "n_faces": 383116,
+     "bbox_lo": [
+      -26.674,
+      -26.071,
+      -0.144
+     ],
+     "bbox_hi": [
+      30.122,
+      28.317,
+      4.704
+     ],
+     "area_cm2": 2126.1540695546246,
+     "open_edges": 1752,
+     "nonmanifold_edges": 0,
+     "has_uv": true
+    },
+    "Bread": {
+     "file": "Bread.obj",
+     "n_vertices": 12499,
+     "n_faces": 24535,
+     "bbox_lo": [
+      -0.433,
+      -11.201,
+      1.315
+     ],
+     "bbox_hi": [
+      10.625,
+      -0.729,
+      3.249
+     ],
+     "area_cm2": 105.01932217490699,
+     "open_edges": 461,
+     "nonmanifold_edges": 0
+    },
+    "Burger": {
+     "file": "Burger.obj",
+     "n_vertices": 10433,
+     "n_faces": 20411,
+     "bbox_lo": [
+      -8.62,
+      -6.699,
+      1.301
+     ],
+     "bbox_hi": [
+      0.053,
+      2.017,
+      2.95
+     ],
+     "area_cm2": 73.85771983890115,
+     "open_edges": 453,
+     "nonmanifold_edges": 0
+    },
+    "ScrambledEgg": {
+     "file": "Scrambled.obj",
+     "n_vertices": 9871,
+     "n_faces": 19367,
+     "bbox_lo": [
+      -1.614,
+      -0.953,
+      1.271
+     ],
+     "bbox_hi": [
+      5.92,
+      6.486,
+      4.704
+     ],
+     "area_cm2": 70.96656992921514,
+     "open_edges": 373,
+     "nonmanifold_edges": 0
+    }
+   },
+   "lidar": {
+    "40": {
+     "dist_cm": 40,
+     "files": [
+      "details.txt",
+      "image_1_original.png",
+      "image_1_original_depth.png",
+      "mask.png",
+      "real_depth.npy"
+     ],
+     "depth_shape": [
+      768,
+      576
+     ],
+     "depth_dtype": "float64",
+     "channels_equal": true,
+     "depth_max": 830.0,
+     "depth_min_nonzero": 410.0,
+     "zero_frac": 0.07950620298032407,
+     "n_levels": 88,
+     "all_integer": true,
+     "scale_max_over_255": 3.2549019607843137,
+     "mask_native_shape_hw": [
+      768,
+      576
+     ],
+     "mask_labels_present": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "details_labels": {
+      "0": "everything else",
+      "1": "pita",
+      "2": "burger",
+      "3": "scrambled eggs"
+     },
+     "labels_consistent": true,
+     "rgb_file": "MEAL03_LIDAR/40/image_1_original.png",
+     "rgb_size_wh": [
+      576,
+      768
+     ],
+     "rgb_identical_to_zoe": true,
+     "png_gray_present": true,
+     "real_over_png_median": 3.2536585365853656,
+     "real_zero_where_png_nonzero_frac": 0.07950620298032407,
+     "png_levels": 141,
+     "real_is_function_of_png": true,
+     "zoe_mask_iou_by_item": {
+      "pita": 1.0,
+      "burger": 1.0,
+      "scrambled eggs": 1.0
+     },
+     "card_px_in_zoe_mask": 10437,
+     "item_pixels": {
+      "pita": 19514,
+      "burger": 11629,
+      "scrambled eggs": 7749
+     }
+    },
+    "60": {
+     "dist_cm": 60,
+     "files": [
+      "details.txt",
+      "image_1_original.png",
+      "image_1_original_depth.png",
+      "mask.png",
+      "real_depth.npy"
+     ],
+     "depth_shape": [
+      768,
+      576
+     ],
+     "depth_dtype": "float64",
+     "channels_equal": true,
+     "depth_max": 1034.0,
+     "depth_min_nonzero": 587.0,
+     "zero_frac": 0.35825828269675924,
+     "n_levels": 112,
+     "all_integer": true,
+     "scale_max_over_255": 4.0549019607843135,
+     "mask_native_shape_hw": [
+      768,
+      576
+     ],
+     "mask_labels_present": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "details_labels": {
+      "0": "everything else",
+      "1": "pita",
+      "2": "scrambled eggs",
+      "3": "burger"
+     },
+     "labels_consistent": true,
+     "rgb_file": "MEAL03_LIDAR/60/image_1_original.png",
+     "rgb_size_wh": [
+      576,
+      768
+     ],
+     "rgb_identical_to_zoe": true,
+     "png_gray_present": true,
+     "real_over_png_median": 4.052380952380952,
+     "real_zero_where_png_nonzero_frac": 0.3582560221354167,
+     "png_levels": 254,
+     "real_is_function_of_png": true,
+     "zoe_mask_iou_by_item": {
+      "pita": 1.0,
+      "scrambled eggs": 1.0,
+      "burger": 1.0
+     },
+     "card_px_in_zoe_mask": 4224,
+     "item_pixels": {
+      "pita": 7912,
+      "scrambled eggs": 3125,
+      "burger": 4987
+     }
+    }
+   },
+   "other": {
+    "INTELRS/40": [
+     "details.txt",
+     "image_1_original.jpg",
+     "image_1_original_depth.png",
+     "mask.png"
+    ],
+    "INTELRS/60": [
+     "details.txt",
+     "image_1_original.jpg",
+     "image_1_original_depth.png",
+     "mask.png"
+    ],
+    "ZOE/40": [
+     "details.txt",
+     "image_1_original.png",
+     "mask.png"
+    ],
+    "ZOE/60": [
+     "details.txt",
+     "image_1_original.png",
+     "mask.png"
+    ],
+    "STEREO/40": [
+     "Gravity_image_1.json",
+     "Gravity_image_2.json",
+     "details.txt",
+     "image_1_original.jpg",
+     "image_2_original.jpg",
+     "mask.png",
+     "mask2.png"
+    ],
+    "STEREO/60": [
+     "Gravity_image_1.json",
+     "Gravity_image_2.json",
+     "details.txt",
+     "image_1_original.jpg",
+     "image_2_original.jpg",
+     "mask.png",
+     "mask2.png"
+    ]
+   },
+   "rcm": {}
+  },
+  "Meal04": {
+   "group": "plastic",
+   "xlsx": [
+    {
+     "food": "Muffin",
+     "group": "plastic"
+    },
+    {
+     "food": "Grape",
+     "group": "plastic"
+    },
+    {
+     "food": "Chicken Fillet",
+     "group": "plastic"
+    }
+   ],
+   "meshes": {
+    "scaled": {
+     "file": "MadNewM04.obj",
+     "bytes": 43234250,
+     "n_vertices": 206181,
+     "n_faces": 410797,
+     "bbox_lo": [
+      -24.365,
+      -25.79,
+      -0.442
+     ],
+     "bbox_hi": [
+      32.121,
+      28.783,
+      6.441
+     ],
+     "area_cm2": 1868.8396738203644,
+     "open_edges": 1563,
+     "nonmanifold_edges": 0,
+     "has_uv": true
+    },
+    "Filet": {
+     "file": "MadNewM04.obj",
+     "n_vertices": 14828,
+     "n_faces": 29242,
+     "bbox_lo": [
+      -3.278,
+      -0.848,
+      1.272
+     ],
+     "bbox_hi": [
+      3.877,
+      10.132,
+      3.698
+     ],
+     "area_cm2": 83.88860199813314,
+     "open_edges": 412,
+     "nonmanifold_edges": 0
+    },
+    "Grape": {
+     "file": "MadNewM04.obj",
+     "n_vertices": 13595,
+     "n_faces": 26758,
+     "bbox_lo": [
+      2.845,
+      -5.084,
+      1.281
+     ],
+     "bbox_hi": [
+      10.723,
+      3.872,
+      4.286
+     ],
+     "area_cm2": 90.37720357649303,
+     "open_edges": 430,
+     "nonmanifold_edges": 0
+    },
+    "Muffin": {
+     "file": "MadNewM04.obj",
+     "n_vertices": 11724,
+     "n_faces": 23207,
+     "bbox_lo": [
+      5.215,
+      3.749,
+      1.33
+     ],
+     "bbox_hi": [
+      12.208,
+      10.563,
+      6.441
+     ],
+     "area_cm2": 90.29494091541397,
+     "open_edges": 239,
+     "nonmanifold_edges": 0
+    }
+   },
+   "lidar": {
+    "40": {
+     "dist_cm": 40,
+     "files": [
+      "details.txt",
+      "image_1_original.png",
+      "image_1_original_depth.png",
+      "mask.png",
+      "real_depth.npy"
+     ],
+     "depth_shape": [
+      768,
+      576
+     ],
+     "depth_dtype": "float64",
+     "channels_equal": true,
+     "depth_max": 827.0,
+     "depth_min_nonzero": 382.0,
+     "zero_frac": 0.046886302806712965,
+     "n_levels": 119,
+     "all_integer": true,
+     "scale_max_over_255": 3.243137254901961,
+     "mask_native_shape_hw": [
+      768,
+      576
+     ],
+     "mask_labels_present": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "details_labels": {
+      "0": "everything else",
+      "1": "grape",
+      "2": "chicken fillet",
+      "3": "muffin"
+     },
+     "labels_consistent": true,
+     "rgb_file": "MEAL04_LIDAR/40/image_1_original.png",
+     "rgb_size_wh": [
+      576,
+      768
+     ],
+     "rgb_identical_to_zoe": false,
+     "png_gray_present": true,
+     "real_over_png_median": 3.2410714285714284,
+     "real_zero_where_png_nonzero_frac": 0.046881781684027776,
+     "png_levels": 170,
+     "real_is_function_of_png": true,
+     "zoe_mask_iou_by_item": {
+      "grape": 1.0,
+      "chicken fillet": 1.0,
+      "muffin": 1.0
+     },
+     "card_px_in_zoe_mask": 10544,
+     "item_pixels": {
+      "grape": 10366,
+      "chicken fillet": 11833,
+      "muffin": 8040
+     }
+    },
+    "60": {
+     "dist_cm": 60,
+     "files": [
+      "details.txt",
+      "image_1_original.png",
+      "image_1_original_depth.png",
+      "mask.png",
+      "real_depth.npy"
+     ],
+     "depth_shape": [
+      768,
+      576
+     ],
+     "depth_dtype": "float64",
+     "channels_equal": true,
+     "depth_max": 1038.0,
+     "depth_min_nonzero": 586.0,
+     "zero_frac": 0.36854835792824076,
+     "n_levels": 113,
+     "all_integer": true,
+     "scale_max_over_255": 4.070588235294117,
+     "mask_native_shape_hw": [
+      768,
+      576
+     ],
+     "mask_labels_present": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "details_labels": {
+      "0": "everything else",
+      "1": "grape",
+      "2": "muffin",
+      "3": "chicken fillet"
+     },
+     "labels_consistent": true,
+     "rgb_file": "MEAL04_LIDAR/60/image_1_original.png",
+     "rgb_size_wh": [
+      576,
+      768
+     ],
+     "rgb_identical_to_zoe": true,
+     "png_gray_present": true,
+     "real_over_png_median": 4.06926406926407,
+     "real_zero_where_png_nonzero_frac": 0.36854835792824076,
+     "png_levels": 255,
+     "real_is_function_of_png": true,
+     "zoe_mask_iou_by_item": {
+      "grape": 1.0,
+      "muffin": 1.0,
+      "chicken fillet": 1.0
+     },
+     "card_px_in_zoe_mask": 4278,
+     "item_pixels": {
+      "grape": 4184,
+      "muffin": 3074,
+      "chicken fillet": 4839
+     }
+    }
+   },
+   "other": {
+    "INTELRS/40": [
+     "details.txt",
+     "image_1_original.jpg",
+     "image_1_original_depth.png",
+     "mask.png"
+    ],
+    "INTELRS/60": [
+     "details.txt",
+     "image_1_original.jpg",
+     "image_1_original_depth.png",
+     "mask.png"
+    ],
+    "ZOE/40": [
+     "details.txt",
+     "image_1_original.png",
+     "mask.png"
+    ],
+    "ZOE/60": [
+     "details.txt",
+     "image_1_original.png",
+     "mask.png"
+    ],
+    "STEREO/40": [
+     "Gravity_image_1.json",
+     "Gravity_image_2.json",
+     "details.txt",
+     "image_1_original.jpg",
+     "image_2_original.jpg",
+     "mask.png",
+     "mask2.png"
+    ],
+    "STEREO/60": [
+     "Gravity_image_1.json",
+     "Gravity_image_2.json",
+     "details.txt",
+     "image_1_original.jpg",
+     "image_2_original.jpg",
+     "mask.png",
+     "mask2.png"
+    ]
+   },
+   "rcm": {}
+  },
+  "Meal05": {
+   "group": "plastic",
+   "xlsx": [
+    {
+     "food": "Green Beans",
+     "group": "plastic"
+    },
+    {
+     "food": "Tofu",
+     "group": "plastic"
+    }
+   ],
+   "meshes": {
+    "scaled": {
+     "file": "newm05mad.obj",
+     "bytes": 38695390,
+     "n_vertices": 185522,
+     "n_faces": 369454,
+     "bbox_lo": [
+      -27.827,
+      -23.181,
+      -0.475
+     ],
+     "bbox_hi": [
+      31.25,
+      34.925,
+      5.065
+     ],
+     "area_cm2": 2030.254482471234,
+     "open_edges": 1588,
+     "nonmanifold_edges": 0,
+     "has_uv": true
+    },
+    "GreenBeans": {
+     "file": "newm05mad.obj",
+     "n_vertices": 27392,
+     "n_faces": 54107,
+     "bbox_lo": [
+      -5.047,
+      4.303,
+      1.191
+     ],
+     "bbox_hi": [
+      7.12,
+      16.075,
+      5.065
+     ],
+     "area_cm2": 166.19661009077385,
+     "open_edges": 675,
+     "nonmanifold_edges": 0
+    },
+    "Tofu": {
+     "file": "newm05mad.obj",
+     "n_vertices": 11046,
+     "n_faces": 21556,
+     "bbox_lo": [
+      -8.669,
+      -2.452,
+      1.146
+     ],
+     "bbox_hi": [
+      1.373,
+      7.371,
+      2.897
+     ],
+     "area_cm2": 79.94426052815568,
+     "open_edges": 534,
+     "nonmanifold_edges": 0
+    }
+   },
+   "lidar": {
+    "40": {
+     "dist_cm": 40,
+     "files": [
+      "details.txt",
+      "image_1_original.png",
+      "image_1_original_depth.png",
+      "mask.png",
+      "real_depth.npy"
+     ],
+     "depth_shape": [
+      768,
+      576
+     ],
+     "depth_dtype": "float64",
+     "channels_equal": true,
+     "depth_max": 827.0,
+     "depth_min_nonzero": 379.0,
+     "zero_frac": 0.051604094328703706,
+     "n_levels": 113,
+     "all_integer": true,
+     "scale_max_over_255": 3.243137254901961,
+     "mask_native_shape_hw": [
+      768,
+      576
+     ],
+     "mask_labels_present": [
+      0,
+      1,
+      2
+     ],
+     "details_labels": {
+      "0": "everything else",
+      "1": "tofu",
+      "2": "green beans"
+     },
+     "labels_consistent": true,
+     "rgb_file": "MEAL05_LIDAR/40/image_1_original.png",
+     "rgb_size_wh": [
+      576,
+      768
+     ],
+     "rgb_identical_to_zoe": true,
+     "png_gray_present": true,
+     "real_over_png_median": 3.2409090909090907,
+     "real_zero_where_png_nonzero_frac": 0.05112485532407408,
+     "png_levels": 180,
+     "real_is_function_of_png": true,
+     "zoe_mask_iou_by_item": {
+      "tofu": 1.0,
+      "green beans": 1.0
+     },
+     "card_px_in_zoe_mask": 10208,
+     "item_pixels": {
+      "tofu": 13650,
+      "green beans": 21224
+     }
+    },
+    "60": {
+     "dist_cm": 60,
+     "files": [
+      "details.txt",
+      "image_1_original.png",
+      "image_1_original_depth.png",
+      "mask.png",
+      "real_depth.npy"
+     ],
+     "depth_shape": [
+      768,
+      576
+     ],
+     "depth_dtype": "float64",
+     "channels_equal": true,
+     "depth_max": 1034.0,
+     "depth_min_nonzero": 587.0,
+     "zero_frac": 0.36250587745949076,
+     "n_levels": 112,
+     "all_integer": true,
+     "scale_max_over_255": 4.0549019607843135,
+     "mask_native_shape_hw": [
+      768,
+      576
+     ],
+     "mask_labels_present": [
+      0,
+      1,
+      2
+     ],
+     "details_labels": {
+      "0": "everything else",
+      "1": "green beans",
+      "2": "tofu"
+     },
+     "labels_consistent": true,
+     "rgb_file": "MEAL05_LIDAR/60/image_1_original.png",
+     "rgb_size_wh": [
+      576,
+      768
+     ],
+     "rgb_identical_to_zoe": true,
+     "png_gray_present": true,
+     "real_over_png_median": 4.0524017467248905,
+     "real_zero_where_png_nonzero_frac": 0.36192717375578703,
+     "png_levels": 253,
+     "real_is_function_of_png": true,
+     "zoe_mask_iou_by_item": {
+      "green beans": 1.0,
+      "tofu": 1.0
+     },
+     "card_px_in_zoe_mask": 4201,
+     "item_pixels": {
+      "green beans": 8719,
+      "tofu": 5489
+     }
+    }
+   },
+   "other": {
+    "INTELRS/40": [
+     "details.txt",
+     "image_1_original.jpg",
+     "image_1_original_depth.png",
+     "mask.png"
+    ],
+    "INTELRS/60": [
+     "details.txt",
+     "image_1_original.jpg",
+     "image_1_original_depth.png",
+     "mask.png"
+    ],
+    "ZOE/40": [
+     "details.txt",
+     "image_1_original.png",
+     "mask.png"
+    ],
+    "ZOE/60": [
+     "details.txt",
+     "image_1_original.png",
+     "mask.png"
+    ],
+    "STEREO/40": [
+     "Gravity_image_1.json",
+     "Gravity_image_2.json",
+     "details.txt",
+     "image_1_original.jpg",
+     "image_2_original.jpg",
+     "mask.png",
+     "mask2.png"
+    ],
+    "STEREO/60": [
+     "Gravity_image_1.json",
+     "Gravity_image_2.json",
+     "details.txt",
+     "image_1_original.jpg",
+     "image_2_original.jpg",
+     "mask.png",
+     "mask2.png"
+    ]
+   },
+   "rcm": {}
+  },
+  "Meal06": {
+   "group": "plastic",
+   "xlsx": [
+    {
+     "food": "Apple",
+     "group": "plastic"
+    },
+    {
+     "food": "Bun",
+     "group": "plastic"
+    },
+    {
+     "food": "Tuna",
+     "group": "plastic"
+    }
+   ],
+   "meshes": {
+    "scaled": {
+     "file": "MadMeal06.obj",
+     "bytes": 63956885,
+     "n_vertices": 300601,
+     "n_faces": 598754,
+     "bbox_lo": [
+      -22.365,
+      -18.755,
+      -0.302
+     ],
+     "bbox_hi": [
+      19.056,
+      29.767,
+      5.124
+     ],
+     "area_cm2": 1983.627190055353,
+     "open_edges": 2446,
+     "nonmanifold_edges": 0,
+     "has_uv": true
+    },
+    "Apple": {
+     "file": "MadMeal06.obj",
+     "n_vertices": 9769,
+     "n_faces": 19032,
+     "bbox_lo": [
+      -8.324,
+      6.11,
+      1.212
+     ],
+     "bbox_hi": [
+      0.57,
+      15.075,
+      3.442
+     ],
+     "area_cm2": 73.14808271560526,
+     "open_edges": 504,
+     "nonmanifold_edges": 0
+    },
+    "Bun": {
+     "file": "MadMeal06.obj",
+     "n_vertices": 10411,
+     "n_faces": 20401,
+     "bbox_lo": [
+      -6.811,
+      -0.822,
+      1.255
+     ],
+     "bbox_hi": [
+      1.858,
+      6.019,
+      5.124
+     ],
+     "area_cm2": 78.38212921689876,
+     "open_edges": 419,
+     "nonmanifold_edges": 0
+    },
+    "Tuna": {
+     "file": "MadMeal06.obj",
+     "n_vertices": 18249,
+     "n_faces": 35946,
+     "bbox_lo": [
+      -0.562,
+      3.119,
+      1.11
+     ],
+     "bbox_hi": [
+      8.031,
+      11.707,
+      3.203
+     ],
+     "area_cm2": 78.86176117660685,
+     "open_edges": 548,
+     "nonmanifold_edges": 0
+    }
+   },
+   "lidar": {
+    "40": {
+     "dist_cm": 40,
+     "files": [
+      "details.txt",
+      "image_1_original.png",
+      "image_1_original_depth.png",
+      "mask.png",
+      "real_depth.npy"
+     ],
+     "depth_shape": [
+      768,
+      576
+     ],
+     "depth_dtype": "float64",
+     "channels_equal": true,
+     "depth_max": 827.0,
+     "depth_min_nonzero": 382.0,
+     "zero_frac": 0.05287226924189815,
+     "n_levels": 113,
+     "all_integer": true,
+     "scale_max_over_255": 3.243137254901961,
+     "mask_native_shape_hw": [
+      768,
+      576
+     ],
+     "mask_labels_present": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "details_labels": {
+      "0": "everything else",
+      "1": "bun",
+      "2": "tuna",
+      "3": "apple"
+     },
+     "labels_consistent": true,
+     "rgb_file": "MEAL06_LIDAR/40/image_1_original.png",
+     "rgb_size_wh": [
+      576,
+      768
+     ],
+     "rgb_identical_to_zoe": true,
+     "png_gray_present": true,
+     "real_over_png_median": 3.2409090909090907,
+     "real_zero_where_png_nonzero_frac": 0.05093948929398148,
+     "png_levels": 180,
+     "real_is_function_of_png": true,
+     "zoe_mask_iou_by_item": {
+      "bun": 1.0,
+      "tuna": 1.0,
+      "apple": 1.0
+     },
+     "card_px_in_zoe_mask": 10343,
+     "item_pixels": {
+      "bun": 9211,
+      "tuna": 11400,
+      "apple": 9640
+     }
+    },
+    "60": {
+     "dist_cm": 60,
+     "files": [
+      "details.txt",
+      "image_1_original.png",
+      "image_1_original_depth.png",
+      "mask.png",
+      "real_depth.npy"
+     ],
+     "depth_shape": [
+      768,
+      576
+     ],
+     "depth_dtype": "float64",
+     "channels_equal": true,
+     "depth_max": 1034.0,
+     "depth_min_nonzero": 587.0,
+     "zero_frac": 0.34693287037037035,
+     "n_levels": 112,
+     "all_integer": true,
+     "scale_max_over_255": 4.0549019607843135,
+     "mask_native_shape_hw": [
+      768,
+      576
+     ],
+     "mask_labels_present": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "details_labels": {
+      "0": "everything else",
+      "1": "bun",
+      "2": "tuna",
+      "3": "apple"
+     },
+     "labels_consistent": true,
+     "rgb_file": "MEAL06_LIDAR/60/image_1_original.png",
+     "rgb_size_wh": [
+      576,
+      768
+     ],
+     "rgb_identical_to_zoe": true,
+     "png_gray_present": true,
+     "real_over_png_median": 4.0524017467248905,
+     "real_zero_where_png_nonzero_frac": 0.3469306098090278,
+     "png_levels": 256,
+     "real_is_function_of_png": true,
+     "zoe_mask_iou_by_item": {
+      "bun": 1.0,
+      "tuna": 1.0,
+      "apple": 1.0
+     },
+     "card_px_in_zoe_mask": 4237,
+     "item_pixels": {
+      "bun": 3701,
+      "tuna": 4694,
+      "apple": 4085
+     }
+    }
+   },
+   "other": {
+    "INTELRS/40": [
+     "details.txt",
+     "image_1_original.jpg",
+     "image_1_original_depth.png",
+     "mask.png"
+    ],
+    "INTELRS/60": [
+     "details.txt",
+     "image_1_original.jpg",
+     "image_1_original_depth.png",
+     "mask.png"
+    ],
+    "ZOE/40": [
+     "details.txt",
+     "image_1_original.png",
+     "mask.png"
+    ],
+    "ZOE/60": [
+     "details.txt",
+     "image_1_original.png",
+     "mask.png"
+    ],
+    "STEREO/40": [
+     "Gravity_image_1.json",
+     "Gravity_image_2.json",
+     "details.txt",
+     "image_1_original.jpg",
+     "image_2_original.jpg",
+     "mask.png",
+     "mask2.png"
+    ],
+    "STEREO/60": [
+     "Gravity_image_1.json",
+     "Gravity_image_2.json",
+     "details.txt",
+     "image_1_original.jpg",
+     "image_2_original.jpg",
+     "mask.png",
+     "mask2.png"
+    ]
+   },
+   "rcm": {}
+  },
+  "Meal07": {
+   "group": "plastic",
+   "xlsx": [
+    {
+     "food": "Beans",
+     "group": "plastic"
+    },
+    {
+     "food": "Tenderloin",
+     "group": "plastic"
+    },
+    {
+     "food": "White Cheese",
+     "group": "plastic"
+    }
+   ],
+   "meshes": {
+    "scaled": {
+     "file": "Meal07Mad.obj",
+     "bytes": 43085171,
+     "n_vertices": 205365,
+     "n_faces": 408466,
+     "bbox_lo": [
+      -18.324,
+      -25.278,
+      -0.216
+     ],
+     "bbox_hi": [
+      20.899,
+      19.376,
+      3.358
+     ],
+     "area_cm2": 1972.531561321018,
+     "open_edges": 2262,
+     "nonmanifold_edges": 0,
+     "has_uv": true
+    },
+    "Beans": {
+     "file": "Meal07Mad.obj",
+     "n_vertices": 14350,
+     "n_faces": 28181,
+     "bbox_lo": [
+      -8.681,
+      -11.051,
+      1.173
+     ],
+     "bbox_hi": [
+      -0.335,
+      -2.475,
+      3.358
+     ],
+     "area_cm2": 83.08109583024059,
+     "open_edges": 517,
+     "nonmanifold_edges": 0
+    },
+    "Tenderloin": {
+     "file": "Meal07Mad.obj",
+     "n_vertices": 13962,
+     "n_faces": 27240,
+     "bbox_lo": [
+      -1.603,
+      -11.181,
+      1.192
+     ],
+     "bbox_hi": [
+      10.057,
+      2.299,
+      3.051
+     ],
+     "area_cm2": 122.39145299278778,
+     "open_edges": 682,
+     "nonmanifold_edges": 0
+    },
+    "WhiteCheese": {
+     "file": "Meal07Mad.obj",
+     "n_vertices": 6664,
+     "n_faces": 12941,
+     "bbox_lo": [
+      -2.142,
+      -16.242,
+      1.248
+     ],
+     "bbox_hi": [
+      4.953,
+      -9.812,
+      2.92
+     ],
+     "area_cm2": 45.41132955417655,
+     "open_edges": 385,
+     "nonmanifold_edges": 0
+    }
+   },
+   "lidar": {
+    "40": {
+     "dist_cm": 40,
+     "files": [
+      "details.txt",
+      "image_1_original.png",
+      "image_1_original_depth.png",
+      "mask.png",
+      "real_depth.npy"
+     ],
+     "depth_shape": [
+      768,
+      576
+     ],
+     "depth_dtype": "float64",
+     "channels_equal": true,
+     "depth_max": 827.0,
+     "depth_min_nonzero": 389.0,
+     "zero_frac": 0.035407172309027776,
+     "n_levels": 106,
+     "all_integer": true,
+     "scale_max_over_255": 3.243137254901961,
+     "mask_native_shape_hw": [
+      768,
+      576
+     ],
+     "mask_labels_present": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "details_labels": {
+      "0": "everything else",
+      "1": "white cheese",
+      "2": "tenderloin",
+      "3": "beans"
+     },
+     "labels_consistent": true,
+     "rgb_file": "MEAL07_LIDAR/40/image_1_original.png",
+     "rgb_size_wh": [
+      576,
+      768
+     ],
+     "rgb_identical_to_zoe": true,
+     "png_gray_present": true,
+     "real_over_png_median": 3.2409090909090907,
+     "real_zero_where_png_nonzero_frac": 0.035359700520833336,
+     "png_levels": 186,
+     "real_is_function_of_png": true,
+     "zoe_mask_iou_by_item": {
+      "white cheese": 1.0,
+      "tenderloin": 1.0,
+      "beans": 1.0
+     },
+     "card_px_in_zoe_mask": 10416,
+     "item_pixels": {
+      "white cheese": 6515,
+      "tenderloin": 22857,
+      "beans": 12016
+     }
+    },
+    "60": {
+     "dist_cm": 60,
+     "files": [
+      "details.txt",
+      "image_1_original.png",
+      "image_1_original_depth.png",
+      "mask.png",
+      "real_depth.npy"
+     ],
+     "depth_shape": [
+      768,
+      576
+     ],
+     "depth_dtype": "float64",
+     "channels_equal": true,
+     "depth_max": 1038.0,
+     "depth_min_nonzero": 586.0,
+     "zero_frac": 0.3423755787037037,
+     "n_levels": 113,
+     "all_integer": true,
+     "scale_max_over_255": 4.070588235294117,
+     "mask_native_shape_hw": [
+      768,
+      576
+     ],
+     "mask_labels_present": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "details_labels": {
+      "0": "everything else",
+      "1": "beans",
+      "2": "tenderloin",
+      "3": "white cheese"
+     },
+     "labels_consistent": true,
+     "rgb_file": "MEAL07_LIDAR/60/image_1_original.png",
+     "rgb_size_wh": [
+      576,
+      768
+     ],
+     "rgb_identical_to_zoe": true,
+     "png_gray_present": true,
+     "real_over_png_median": 4.0691244239631335,
+     "real_zero_where_png_nonzero_frac": 0.3423755787037037,
+     "png_levels": 255,
+     "real_is_function_of_png": true,
+     "zoe_mask_iou_by_item": {
+      "beans": 1.0,
+      "tenderloin": 1.0,
+      "white cheese": 1.0
+     },
+     "card_px_in_zoe_mask": 4223,
+     "item_pixels": {
+      "beans": 4906,
+      "tenderloin": 9297,
+      "white cheese": 2878
+     }
+    }
+   },
+   "other": {
+    "INTELRS/40": [
+     "details.txt",
+     "image_1_original.jpg",
+     "image_1_original_depth.png",
+     "mask.png"
+    ],
+    "INTELRS/60": [
+     "details.txt",
+     "image_1_original.jpg",
+     "image_1_original_depth.png",
+     "mask.png"
+    ],
+    "ZOE/40": [
+     "details.txt",
+     "image_1_original.png",
+     "mask.png"
+    ],
+    "ZOE/60": [
+     "details.txt",
+     "image_1_original.png",
+     "mask.png"
+    ],
+    "STEREO/40": [
+     "Gravity_image_1.json",
+     "Gravity_image_2.json",
+     "details.txt",
+     "image_1_original.jpg",
+     "image_2_original.jpg",
+     "mask.png",
+     "mask2.png"
+    ],
+    "STEREO/60": [
+     "Gravity_image_1.json",
+     "Gravity_image_2.json",
+     "details.txt",
+     "image_1_original.jpg",
+     "image_2_original.jpg",
+     "mask.png",
+     "mask2.png"
+    ]
+   },
+   "rcm": {
+    "MEAL07_GT_RECAP/MEAL07_Beans/Meal07Mad.rcm": {
+     "bytes": 29444142,
+     "members": [
+      "autodesk-design-package.xml",
+      "[Content_Types].xml",
+      "core.xml",
+      "cnx.xml",
+      "mesh/core.xml",
+      "mesh/15/core.xml",
+      "mesh/15/cnx.xml",
+      "mesh/15/15_8c4e812a-ecbb-4dbf-b72c-7153efc4764d.mesh",
+      "xml/core.xml",
+      "xml/cnx.xml",
+      "xml/header.xml",
+      "xml/materials.xml"
+     ]
+    }
+   }
+  },
+  "Meal08": {
+   "group": "plastic",
+   "xlsx": [
+    {
+     "food": "Apple",
+     "group": "plastic"
+    },
+    {
+     "food": "Peanut Butter",
+     "group": "plastic"
+    },
+    {
+     "food": "Pancake",
+     "group": "plastic"
+    }
+   ],
+   "meshes": {
+    "scaled": {
+     "file": "Meal08Mad.obj",
+     "bytes": 34842923,
+     "n_vertices": 168147,
+     "n_faces": 334645,
+     "bbox_lo": [
+      -24.522,
+      -28.343,
+      -0.384
+     ],
+     "bbox_hi": [
+      28.233,
+      24.794,
+      3.978
+     ],
+     "area_cm2": 1921.417576318716,
+     "open_edges": 1647,
+     "nonmanifold_edges": 0,
+     "has_uv": true
+    },
+    "Apples": {
+     "file": "Meal08Mad.obj",
+     "n_vertices": 6801,
+     "n_faces": 13168,
+     "bbox_lo": [
+      -6.979,
+      -4.376,
+      1.566
+     ],
+     "bbox_hi": [
+      0.718,
+      4.801,
+      3.706
+     ],
+     "area_cm2": 71.59243112517687,
+     "open_edges": 432,
+     "nonmanifold_edges": 0
+    },
+    "Pancake": {
+     "file": "Meal08Mad.obj",
+     "n_vertices": 7540,
+     "n_faces": 14619,
+     "bbox_lo": [
+      0.52,
+      -7.798,
+      1.432
+     ],
+     "bbox_hi": [
+      11.087,
+      3.073,
+      2.379
+     ],
+     "area_cm2": 91.48385178127518,
+     "open_edges": 459,
+     "nonmanifold_edges": 0
+    },
+    "PeanutButter": {
+     "file": "Meal08Mad.obj",
+     "n_vertices": 5249,
+     "n_faces": 10176,
+     "bbox_lo": [
+      -0.96,
+      3.573,
+      1.625
+     ],
+     "bbox_hi": [
+      7.244,
+      8.127,
+      3.978
+     ],
+     "area_cm2": 40.91744123395246,
+     "open_edges": 320,
+     "nonmanifold_edges": 0
+    }
+   },
+   "lidar": {
+    "40": {
+     "dist_cm": 40,
+     "files": [
+      "details.txt",
+      "image_1_original.png",
+      "image_1_original_depth.png",
+      "mask.png",
+      "real_depth.npy"
+     ],
+     "depth_shape": [
+      768,
+      576
+     ],
+     "depth_dtype": "float64",
+     "channels_equal": true,
+     "depth_max": 827.0,
+     "depth_min_nonzero": 415.0,
+     "zero_frac": 0.051115813078703706,
+     "n_levels": 107,
+     "all_integer": true,
+     "scale_max_over_255": 3.243137254901961,
+     "mask_native_shape_hw": [
+      768,
+      576
+     ],
+     "mask_labels_present": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "details_labels": {
+      "0": "everything else",
+      "1": "peanut butter",
+      "2": "pancake",
+      "3": "apple"
+     },
+     "labels_consistent": true,
+     "rgb_file": "MEAL08_LIDAR/40/image_1_original.png",
+     "rgb_size_wh": [
+      576,
+      768
+     ],
+     "rgb_identical_to_zoe": true,
+     "png_gray_present": true,
+     "real_over_png_median": 3.241025641025641,
+     "real_zero_where_png_nonzero_frac": 0.050971137152777776,
+     "png_levels": 171,
+     "real_is_function_of_png": true,
+     "zoe_mask_iou_by_item": {
+      "peanut butter": 1.0,
+      "pancake": 1.0,
+      "apple": 1.0
+     },
+     "card_px_in_zoe_mask": 10395,
+     "item_pixels": {
+      "peanut butter": 5317,
+      "pancake": 18347,
+      "apple": 9702
+     }
+    },
+    "60": {
+     "dist_cm": 60,
+     "files": [
+      "details.txt",
+      "image_1_original.png",
+      "image_1_original_depth.png",
+      "mask.png",
+      "real_depth.npy"
+     ],
+     "depth_shape": [
+      768,
+      576
+     ],
+     "depth_dtype": "float64",
+     "channels_equal": true,
+     "depth_max": 1034.0,
+     "depth_min_nonzero": 587.0,
+     "zero_frac": 0.35695845992476855,
+     "n_levels": 112,
+     "all_integer": true,
+     "scale_max_over_255": 4.0549019607843135,
+     "mask_native_shape_hw": [
+      768,
+      576
+     ],
+     "mask_labels_present": [
+      0,
+      1,
+      2,
+      3
+     ],
+     "details_labels": {
+      "0": "everything else",
+      "1": "apple",
+      "2": "peanut butter",
+      "3": "pancake"
+     },
+     "labels_consistent": true,
+     "rgb_file": "MEAL08_LIDAR/60/image_1_original.png",
+     "rgb_size_wh": [
+      576,
+      768
+     ],
+     "rgb_identical_to_zoe": true,
+     "png_gray_present": true,
+     "real_over_png_median": 4.052631578947368,
+     "real_zero_where_png_nonzero_frac": 0.35694941767939814,
+     "png_levels": 252,
+     "real_is_function_of_png": true,
+     "zoe_mask_iou_by_item": {
+      "apple": 1.0,
+      "peanut butter": 1.0,
+      "pancake": 1.0
+     },
+     "card_px_in_zoe_mask": 4221,
+     "item_pixels": {
+      "apple": 4142,
+      "peanut butter": 2140,
+      "pancake": 7464
+     }
+    }
+   },
+   "other": {
+    "INTELRS/40": [
+     "details.txt",
+     "image_1_original.jpg",
+     "image_1_original_depth.png",
+     "mask.png"
+    ],
+    "INTELRS/60": [
+     "details.txt",
+     "image_1_original.jpg",
+     "image_1_original_depth.png",
+     "mask.png"
+    ],
+    "ZOE/40": [
+     "details.txt",
+     "image_1_original.png",
+     "mask.png"
+    ],
+    "ZOE/60": [
+     "details.txt",
+     "image_1_original.png",
+     "mask.png"
+    ],
+    "STEREO/40": [
+     "Gravity_image_1.json",
+     "Gravity_image_2.json",
+     "details.txt",
+     "image_1_original.jpg",
+     "image_2_original.jpg",
+     "mask.png",
+     "mask2.png"
+    ],
+    "STEREO/60": [
+     "Gravity_image_1.json",
+     "Gravity_image_2.json",
+     "details.txt",
+     "image_1_original.jpg",
+     "image_2_original.jpg",
+     "mask.png",
+     "mask2.png"
+    ]
+   },
+   "rcm": {}
+  },
+  "Meal09": {
+   "group": "plastic",
+   "xlsx": [
+    {
+     "food": "Green Beans",
+     "group": "plastic"
+    },
+    {
+     "food": "Burger",
+     "group": "plastic"
+    }
+   ],
+   "meshes": {
+    "scaled": {
+     "file": "MEAL09MAD.obj",
+     "bytes": 28812062,
+     "n_vertices": 140520,
+     "n_faces": 279547,
+     "bbox_lo": [
+      -18.739,
+      -18.506,
+      -0.142
+     ],
+     "bbox_hi": [
+      23.632,
+      18.699,
+      5.566
+     ],
+     "area_cm2": 1671.0081773781585,
+     "open_edges": 1491,
+     "nonmanifold_edges": 0,
+     "has_uv": true
+    },
+    "Burger": {
+     "file": "MEAL09MAD.obj",
+     "n_vertices": 9491,
+     "n_faces": 18585,
+     "bbox_lo": [
+      -4.599,
+      -5.673,
+      1.808
+     ],
+     "bbox_hi": [
+      3.607,
+      3.323,
+      3.358
+     ],
+     "area_cm2": 70.80813150197505,
+     "open_edges": 395,
+     "nonmanifold_edges": 0
+    },
+    "GreenBeans": {
+     "file": "MEAL09MAD.obj",
+     "n_vertices": 24827,
+     "n_faces": 48991,
+     "bbox_lo": [
+      1.938,
+      -3.138,
+      1.726
+     ],
+     "bbox_hi": [
+      14.02,
+      8.947,
+      5.566
+     ],
+     "area_cm2": 167.64885117515385,
+     "open_edges": 661,
+     "nonmanifold_edges": 0
+    }
+   },
+   "lidar": {
+    "40": {
+     "dist_cm": 40,
+     "files": [
+      "details.txt",
+      "image_1_original.png",
+      "image_1_original_depth.png",
+      "mask.png",
+      "real_depth.npy"
+     ],
+     "depth_shape": [
+      768,
+      576
+     ],
+     "depth_dtype": "float64",
+     "channels_equal": true,
+     "depth_max": 827.0,
+     "depth_min_nonzero": 385.0,
+     "zero_frac": 0.023708767361111112,
+     "n_levels": 108,
+     "all_integer": true,
+     "scale_max_over_255": 3.243137254901961,
+     "mask_native_shape_hw": [
+      768,
+      576
+     ],
+     "mask_labels_present": [
+      0,
+      1,
+      2
+     ],
+     "details_labels": {
+      "0": "everything else",
+      "1": "green beans",
+      "2": "burger"
+     },
+     "labels_consistent": true,
+     "rgb_file": "MEAL09_LIDAR/40/image_1_original.png",
+     "rgb_size_wh": [
+      576,
+      768
+     ],
+     "rgb_identical_to_zoe": false,
+     "png_gray_present": true,
+     "real_over_png_median": 3.241106719367589,
+     "real_zero_where_png_nonzero_frac": 0.023697464554398147,
+     "png_levels": 181,
+     "real_is_function_of_png": true,
+     "zoe_mask_iou_by_item": {
+      "green beans": 0.9515936437953523,
+      "burger": 0.9507105156313439
+     },
+     "card_px_in_zoe_mask": 10356,
+     "item_pixels": {
+      "green beans": 20950,
+      "burger": 11881
+     }
+    },
+    "60": {
+     "dist_cm": 60,
+     "files": [
+      "details.txt",
+      "image_1_original.png",
+      "image_1_original_depth.png",
+      "mask.png",
+      "real_depth.npy"
+     ],
+     "depth_shape": [
+      768,
+      576
+     ],
+     "depth_dtype": "float64",
+     "channels_equal": true,
+     "depth_max": 1034.0,
+     "depth_min_nonzero": 587.0,
+     "zero_frac": 0.3682205765335648,
+     "n_levels": 112,
+     "all_integer": true,
+     "scale_max_over_255": 4.0549019607843135,
+     "mask_native_shape_hw": [
+      768,
+      576
+     ],
+     "mask_labels_present": [
+      0,
+      1,
+      2
+     ],
+     "details_labels": {
+      "0": "everything else",
+      "1": "green beans",
+      "2": "burger"
+     },
+     "labels_consistent": true,
+     "rgb_file": "MEAL09_LIDAR/60/image_1_original.png",
+     "rgb_size_wh": [
+      576,
+      768
+     ],
+     "rgb_identical_to_zoe": true,
+     "png_gray_present": true,
+     "real_over_png_median": 4.052631578947368,
+     "real_zero_where_png_nonzero_frac": 0.36820701316550924,
+     "png_levels": 256,
+     "real_is_function_of_png": true,
+     "zoe_mask_iou_by_item": {
+      "green beans": 1.0,
+      "burger": 1.0
+     },
+     "card_px_in_zoe_mask": 4167,
+     "item_pixels": {
+      "green beans": 8738,
+      "burger": 4836
+     }
+    }
+   },
+   "other": {
+    "INTELRS/40": [
+     "details.txt",
+     "image_1_original.jpg",
+     "image_1_original_depth.png",
+     "mask.png"
+    ],
+    "INTELRS/60": [
+     "details.txt",
+     "image_1_original.jpg",
+     "image_1_original_depth.png",
+     "mask.png"
+    ],
+    "ZOE/40": [
+     "details.txt",
+     "image_1_original.png",
+     "mask.png"
+    ],
+    "ZOE/60": [
+     "details.txt",
+     "image_1_original.png",
+     "mask.png"
+    ],
+    "STEREO/40": [
+     "Gravity_image_1.json",
+     "Gravity_image_2.json",
+     "details.txt",
+     "image_1_original.jpg",
+     "image_2_original.jpg",
+     "mask.png",
+     "mask2.png"
+    ],
+    "STEREO/60": [
+     "Gravity_image_1.json",
+     "Gravity_image_2.json",
+     "details.txt",
+     "image_1_original.jpg",
+     "image_2_original.jpg",
+     "mask.png",
+     "mask2.png"
+    ]
+   },
+   "rcm": {
+    "MEAL09_GT_RECAP/MEAL09_Burger/MEAL09MAD.rcm": {
+     "bytes": 17357649,
+     "members": [
+      "autodesk-design-package.xml",
+      "[Content_Types].xml",
+      "core.xml",
+      "cnx.xml",
+      "mesh/core.xml",
+      "mesh/15/core.xml",
+      "mesh/15/cnx.xml",
+      "mesh/15/15_d52f4754-dbc8-464c-928d-ec4c3eacc803.mesh",
+      "xml/core.xml",
+      "xml/cnx.xml",
+      "xml/header.xml",
+      "xml/materials.xml"
+     ]
+    },
+    "MEAL09_GT_RECAP/MEAL09_GreenBeans/MEAL09MAD.rcm": {
+     "bytes": 25754606,
+     "members": [
+      "autodesk-design-package.xml",
+      "[Content_Types].xml",
+      "core.xml",
+      "cnx.xml",
+      "mesh/core.xml",
+      "mesh/15/core.xml",
+      "mesh/15/cnx.xml",
+      "mesh/15/15_d5da78b3-99fd-42a9-8b1d-16b54162addf.mesh",
+      "xml/core.xml",
+      "xml/cnx.xml",
+      "xml/header.xml",
+      "xml/materials.xml"
+     ]
+    }
+   }
+  },
+  "Meal10": {
+   "group": "real",
+   "xlsx": [
+    {
+     "food": "Thai Chicken",
+     "group": "real"
+    },
+    {
+     "food": "Rice",
+     "group": "real"
+    }
+   ],
+   "meshes": {
+    "scaled": {
+     "file": "Meal10.obj",
+     "bytes": 27675882,
+     "n_vertices": 134529,
+     "n_faces": 268396,
+     "bbox_lo": [
+      -29.858,
+      -26.061,
+      -0.262
+     ],
+     "bbox_hi": [
+      27.594,
+      31.757,
+      4.579
+     ],
+     "area_cm2": 1958.2617143909802,
+     "open_edges": 660,
+     "nonmanifold_edges": 0,
+     "has_uv": true
+    },
+    "Rice": {
+     "file": "Meal10.obj",
+     "n_vertices": 41281,
+     "n_faces": 81644,
+     "bbox_lo": [
+      -8.451,
+      -10.043,
+      1.015
+     ],
+     "bbox_hi": [
+      10.379,
+      2.478,
+      4.579
+     ],
+     "area_cm2": 257.3171502915793,
+     "open_edges": 916,
+     "nonmanifold_edges": 0
+    },
+    "ThaiChicken": {
+     "file": "Meal10.obj",
+     "n_vertices": 30934,
+     "n_faces": 61152,
+     "bbox_lo": [
+      -6.642,
+      -0.987,
+      0.935
+     ],
+     "bbox_hi": [
+      10.393,
+      9.19,
+      4.007
+     ],
+     "area_cm2": 154.89986705761316,
+     "open_edges": 714,
+     "nonmanifold_edges": 0
+    }
+   },
+   "lidar": {
+    "40": {
+     "dist_cm": 40,
+     "files": [
+      "Details.txt",
+      "image_1_original.png",
+      "image_1_original_depth.png",
+      "mask.png",
+      "real_depth.npy"
+     ],
+     "depth_shape": [
+      768,
+      576
+     ],
+     "depth_dtype": "float64",
+     "channels_equal": true,
+     "depth_max": 824.0,
+     "depth_min_nonzero": 374.83921568627454,
+     "zero_frac": 0.07867657696759259,
+     "n_levels": 88,
+     "all_integer": false,
+     "scale_max_over_255": 3.231372549019608,
+     "mask_native_shape_hw": [
+      768,
+      576
+     ],
+     "mask_labels_present": [
+      0,
+      1,
+      2
+     ],
+     "details_labels": {
+      "0": "everything else",
+      "1": "rice",
+      "2": "thai chicken"
+     },
+     "labels_consistent": true,
+     "rgb_file": "MEAL10_LIDAR/40/image_1_original.png",
+     "rgb_size_wh": [
+      576,
+      768
+     ],
+     "rgb_identical_to_zoe": true,
+     "png_gray_present": true,
+     "real_over_png_median": 3.231372549019608,
+     "real_zero_where_png_nonzero_frac": 0.0785816333912037,
+     "png_levels": 128,
+     "real_is_function_of_png": true,
+     "zoe_mask_iou_by_item": {
+      "rice": 1.0,
+      "thai chicken": 1.0
+     },
+     "card_px_in_zoe_mask": 10313,
+     "item_pixels": {
+      "rice": 33341,
+      "thai chicken": 19736
+     }
+    },
+    "60": {
+     "dist_cm": 60,
+     "files": [
+      "Details.txt",
+      "image_1_original_depth.png",
+      "mask.png",
+      "real_depth.npy"
+     ],
+     "depth_shape": [
+      768,
+      576
+     ],
+     "depth_dtype": "float64",
+     "channels_equal": true,
+     "depth_max": 1027.0,
+     "depth_min_nonzero": 579.9529411764706,
+     "zero_frac": 0.3952591507523148,
+     "n_levels": 113,
+     "all_integer": false,
+     "scale_max_over_255": 4.027450980392157,
+     "mask_native_shape_hw": [
+      4032,
+      3024
+     ],
+     "mask_labels_present": [
+      0,
+      1,
+      2
+     ],
+     "details_labels": {
+      "0": "everything else",
+      "1": "rice",
+      "2": "thai chicken"
+     },
+     "labels_consistent": true,
+     "rgb_file": "MEAL10_ZOE/60/image_1_original.png",
+     "rgb_size_wh": [
+      576,
+      768
+     ],
+     "rgb_identical_to_zoe": true,
+     "png_gray_present": true,
+     "real_over_png_median": 4.027450980392157,
+     "real_zero_where_png_nonzero_frac": 0.3952568901909722,
+     "png_levels": 249,
+     "real_is_function_of_png": true,
+     "zoe_mask_iou_by_item": {
+      "rice": 0.9013715624784616,
+      "thai chicken": 0.7112852664576802
+     },
+     "card_px_in_zoe_mask": 4510,
+     "item_pixels": {
+      "rice": 13880,
+      "thai chicken": 6824
+     }
+    }
+   },
+   "other": {
+    "INTELRS/40": [
+     "details.txt",
+     "image_1_original.jpg",
+     "image_1_original_depth.png",
+     "mask.png"
+    ],
+    "INTELRS/60": [
+     "details.txt",
+     "image_1_original.jpg",
+     "image_1_original_depth.png",
+     "mask.png"
+    ],
+    "ZOE/40": [
+     "Details.txt",
+     "image_1_original.png",
+     "mask.png"
+    ],
+    "ZOE/60": [
+     "Details.txt",
+     "image_1_original.png",
+     "mask.png"
+    ],
+    "STEREO/40": [
+     "Gravity_image_1.json",
+     "Gravity_image_2.json",
+     "details.txt",
+     "image_1_original.jpg",
+     "image_2_original.jpg",
+     "mask.png",
+     "mask2.png"
+    ],
+    "STEREO/60": [
+     "Gravity_image_1.json",
+     "Gravity_image_2.json",
+     "details.txt",
+     "image_1_original.jpg",
+     "image_2_original.jpg",
+     "mask.png",
+     "mask2.png"
+    ]
+   },
+   "rcm": {}
+  },
+  "Meal11": {
+   "group": "real",
+   "xlsx": [
+    {
+     "food": "Pasta",
+     "group": "real"
+    },
+    {
+     "food": "Bolognese",
+     "group": "real"
+    }
+   ],
+   "meshes": {
+    "scaled": {
+     "file": "Meal11.obj",
+     "bytes": 34690467,
+     "n_vertices": 166680,
+     "n_faces": 331856,
+     "bbox_lo": [
+      -29.407,
+      -25.529,
+      -0.306
+     ],
+     "bbox_hi": [
+      27.724,
+      31.271,
+      4.612
+     ],
+     "area_cm2": 1903.048520556976,
+     "open_edges": 1502,
+     "nonmanifold_edges": 0,
+     "has_uv": true
+    },
+    "Bolognese": {
+     "file": "Meal11.obj",
+     "n_vertices": 15724,
+     "n_faces": 30769,
+     "bbox_lo": [
+      -13.802,
+      1.682,
+      1.159
+     ],
+     "bbox_hi": [
+      1.021,
+      16.62,
+      2.822
+     ],
+     "area_cm2": 134.26405595544014,
+     "open_edges": 677,
+     "nonmanifold_edges": 0
+    },
+    "Pasta": {
+     "file": "Meal11.obj",
+     "n_vertices": 35533,
+     "n_faces": 70181,
+     "bbox_lo": [
+      -10.899,
+      -2.847,
+      1.24
+     ],
+     "bbox_hi": [
+      5.992,
+      14.405,
+      4.612
+     ],
+     "area_cm2": 263.43935098271595,
+     "open_edges": 883,
+     "nonmanifold_edges": 0
+    }
+   },
+   "lidar": {
+    "40": {
+     "dist_cm": 40,
+     "files": [
+      "details.txt",
+      "image_1_original.png",
+      "image_1_original_depth.png",
+      "mask.png",
+      "real_depth.npy"
+     ],
+     "depth_shape": [
+      768,
+      576
+     ],
+     "depth_dtype": "float64",
+     "channels_equal": true,
+     "depth_max": 827.0,
+     "depth_min_nonzero": 389.1764705882353,
+     "zero_frac": 0.09888825593171297,
+     "n_levels": 99,
+     "all_integer": false,
+     "scale_max_over_255": 3.243137254901961,
+     "mask_native_shape_hw": [
+      768,
+      576
+     ],
+     "mask_labels_present": [
+      0,
+      1,
+      2
+     ],
+     "details_labels": {
+      "0": "everything else",
+      "1": "pasta",
+      "2": "bolognese"
+     },
+     "labels_consistent": true,
+     "rgb_file": "MEAL11_LIDAR/40/image_1_original.png",
+     "rgb_size_wh": [
+      576,
+      768
+     ],
+     "rgb_identical_to_zoe": true,
+     "png_gray_present": true,
+     "real_over_png_median": 3.243137254901961,
+     "real_zero_where_png_nonzero_frac": 0.09883174189814815,
+     "png_levels": 142,
+     "real_is_function_of_png": true,
+     "zoe_mask_iou_by_item": {
+      "pasta": 0.9884432159030759,
+      "bolognese": 0.9909451999461425
+     },
+     "card_px_in_zoe_mask": 10067,
+     "item_pixels": {
+      "pasta": 33786,
+      "bolognese": 29582
+     }
+    },
+    "60": {
+     "dist_cm": 60,
+     "files": [
+      "details.txt",
+      "image_1_original.png",
+      "image_1_original_depth.png",
+      "mask.png",
+      "real_depth.npy"
+     ],
+     "depth_shape": [
+      768,
+      576
+     ],
+     "depth_dtype": "float64",
+     "channels_equal": true,
+     "depth_max": 1038.0708661417323,
+     "depth_min_nonzero": 586.2047244094488,
+     "zero_frac": 0.36970576533564814,
+     "n_levels": 111,
+     "all_integer": false,
+     "scale_max_over_255": 4.070866141732283,
+     "mask_native_shape_hw": [
+      768,
+      576
+     ],
+     "mask_labels_present": [
+      0,
+      1,
+      2
+     ],
+     "details_labels": {
+      "0": "everything else",
+      "1": "pasta",
+      "2": "bolognese"
+     },
+     "labels_consistent": true,
+     "rgb_file": "MEAL11_LIDAR/60/image_1_original.png",
+     "rgb_size_wh": [
+      576,
+      768
+     ],
+     "rgb_identical_to_zoe": true,
+     "png_gray_present": true,
+     "real_over_png_median": 4.070866141732283,
+     "real_zero_where_png_nonzero_frac": 0.36970576533564814,
+     "png_levels": 247,
+     "real_is_function_of_png": true,
+     "zoe_mask_iou_by_item": {
+      "pasta": 0.9838467586305482,
+      "bolognese": 0.9851946940522037
+     },
+     "card_px_in_zoe_mask": 4227,
+     "item_pixels": {
+      "pasta": 13863,
+      "bolognese": 11604
+     }
+    }
+   },
+   "other": {
+    "INTELRS/40": [
+     "details.txt",
+     "image_1_original.jpg",
+     "image_1_original_depth.png",
+     "mask.png"
+    ],
+    "INTELRS/60": [
+     "details.txt",
+     "image_1_original.jpg",
+     "image_1_original_depth.png",
+     "mask.png"
+    ],
+    "ZOE/40": [
+     "Details.txt",
+     "image_1_original.png",
+     "mask.png"
+    ],
+    "ZOE/60": [
+     "Details.txt",
+     "image_1_original.png",
+     "mask.png"
+    ],
+    "STEREO/40": [
+     "Gravity_image_1.json",
+     "Gravity_image_2.json",
+     "details.txt",
+     "image_1_original.jpg",
+     "image_2_original.jpg",
+     "mask.png",
+     "mask2.png"
+    ],
+    "STEREO/60": [
+     "Gravity_image_1.json",
+     "Gravity_image_2.json",
+     "details.txt",
+     "image_1_original.jpg",
+     "image_2_original.jpg",
+     "mask.png",
+     "mask2.png"
+    ]
+   },
+   "rcm": {}
+  },
+  "Meal12": {
+   "group": "real",
+   "xlsx": [
+    {
+     "food": "Couscous",
+     "group": "real"
+    },
+    {
+     "food": "Falafel",
+     "group": "real"
+    }
+   ],
+   "meshes": {
+    "scaled": {
+     "file": "Meal13.obj",
+     "bytes": 48400367,
+     "n_vertices": 229212,
+     "n_faces": 456881,
+     "bbox_lo": [
+      -24.902,
+      -27.341,
+      -0.512
+     ],
+     "bbox_hi": [
+      28.247,
+      30.227,
+      5.068
+     ],
+     "area_cm2": 2116.267559546299,
+     "open_edges": 1541,
+     "nonmanifold_edges": 0,
+     "has_uv": true
+    },
+    "Couscous": {
+     "file": "Meal13.obj",
+     "n_vertices": 39816,
+     "n_faces": 78678,
+     "bbox_lo": [
+      -11.452,
+      -6.632,
+      1.18
+     ],
+     "bbox_hi": [
+      6.396,
+      4.768,
+      3.973
+     ],
+     "area_cm2": 230.9500786437166,
+     "open_edges": 952,
+     "nonmanifold_edges": 0
+    },
+    "Falafel": {
+     "file": "Meal13.obj",
+     "n_vertices": 24625,
+     "n_faces": 48617,
+     "bbox_lo": [
+      -9.448,
+      -14.965,
+      1.322
+     ],
+     "bbox_hi": [
+      2.95,
+      -5.344,
+      5.068
+     ],
+     "area_cm2": 139.81724267140348,
+     "open_edges": 631,
+     "nonmanifold_edges": 0
+    }
+   },
+   "lidar": {
+    "40": {
+     "dist_cm": 40,
+     "files": [
+      "details.txt",
+      "image_1_original.png",
+      "image_1_original_depth.png",
+      "mask.png",
+      "real_depth.npy"
+     ],
+     "depth_shape": [
+      768,
+      576
+     ],
+     "depth_dtype": "float64",
+     "channels_equal": true,
+     "depth_max": 827.0,
+     "depth_min_nonzero": 405.3921568627451,
+     "zero_frac": 0.07696985315393519,
+     "n_levels": 79,
+     "all_integer": false,
+     "scale_max_over_255": 3.243137254901961,
+     "mask_native_shape_hw": [
+      768,
+      576
+     ],
+     "mask_labels_present": [
+      0,
+      1,
+      2
+     ],
+     "details_labels": {
+      "0": "everything else",
+      "1": "couscous",
+      "2": "falafel",
+      "255": "ref card"
+     },
+     "labels_consistent": true,
+     "rgb_file": "MEAL12_LIDAR/40/image_1_original.png",
+     "rgb_size_wh": [
+      576,
+      768
+     ],
+     "rgb_identical_to_zoe": true,
+     "png_gray_present": true,
+     "real_over_png_median": 3.243137254901961,
+     "real_zero_where_png_nonzero_frac": 0.07688847294560185,
+     "png_levels": 94,
+     "real_is_function_of_png": true,
+     "zoe_mask_iou_by_item": {
+      "couscous": 0.9894071196995474,
+      "falafel": 0.9871181030551756
+     },
+     "card_px_in_zoe_mask": 10066,
+     "item_pixels": {
+      "couscous": 30967,
+      "falafel": 17453
+     }
+    },
+    "60": {
+     "dist_cm": 60,
+     "files": [
+      "details.txt",
+      "image_1_original.png",
+      "image_1_original_depth.png",
+      "mask.png",
+      "real_depth.npy"
+     ],
+     "depth_shape": [
+      768,
+      576
+     ],
+     "depth_dtype": "float64",
+     "channels_equal": true,
+     "depth_max": 1034.0,
+     "depth_min_nonzero": 587.9607843137254,
+     "zero_frac": 0.3717312282986111,
+     "n_levels": 112,
+     "all_integer": false,
+     "scale_max_over_255": 4.0549019607843135,
+     "mask_native_shape_hw": [
+      768,
+      576
+     ],
+     "mask_labels_present": [
+      0,
+      1,
+      2
+     ],
+     "details_labels": {
+      "0": "everything else",
+      "1": "couscous",
+      "2": "falafel"
+     },
+     "labels_consistent": true,
+     "rgb_file": "MEAL12_LIDAR/60/image_1_original.png",
+     "rgb_size_wh": [
+      576,
+      768
+     ],
+     "rgb_identical_to_zoe": true,
+     "png_gray_present": true,
+     "real_over_png_median": 4.0549019607843135,
+     "real_zero_where_png_nonzero_frac": 0.37172896773726855,
+     "png_levels": 254,
+     "real_is_function_of_png": true,
+     "zoe_mask_iou_by_item": {
+      "couscous": 1.0,
+      "falafel": 1.0
+     },
+     "card_px_in_zoe_mask": 4308,
+     "item_pixels": {
+      "couscous": 12696,
+      "falafel": 6850
+     }
+    }
+   },
+   "other": {
+    "INTELRS/40": [
+     "details.txt",
+     "image_1_original.jpg",
+     "image_1_original_depth.png",
+     "mask.png"
+    ],
+    "INTELRS/60": [
+     "details.txt",
+     "image_1_original.jpg",
+     "image_1_original_depth.png",
+     "mask.png"
+    ],
+    "ZOE/40": [
+     "details.txt",
+     "image_1_original.png",
+     "image_1_original_depth.png",
+     "mask.png"
+    ],
+    "ZOE/60": [
+     "details.txt",
+     "image_1_original.png",
+     "image_1_original_depth.png",
+     "mask.png"
+    ],
+    "STEREO/40": [
+     "Gravity_image_1.json",
+     "Gravity_image_2.json",
+     "details.txt",
+     "image_1_original.jpg",
+     "image_2_original.jpg",
+     "mask.png",
+     "mask2.png"
+    ],
+    "STEREO/60": [
+     "Gravity_image_1.json",
+     "Gravity_image_2.json",
+     "details.txt",
+     "image_1_original.jpg",
+     "image_2_original.jpg",
+     "mask.png",
+     "mask2.png"
+    ]
+   },
+   "rcm": {
+    "MEAL12_GT_RECAP/MEAL12_Couscous/Meal13.rcm": {
+     "bytes": 42274014,
+     "members": [
+      "autodesk-design-package.xml",
+      "[Content_Types].xml",
+      "core.xml",
+      "cnx.xml",
+      "mesh/core.xml",
+      "mesh/15/core.xml",
+      "mesh/15/cnx.xml",
+      "mesh/15/15_e9230a0b-d3c6-4a4a-9614-53b357bfc174.mesh",
+      "xml/core.xml",
+      "xml/cnx.xml",
+      "xml/header.xml",
+      "xml/materials.xml"
+     ]
+    },
+    "MEAL12_GT_RECAP/MEAL12_Falafel/Meal13.rcm": {
+     "bytes": 29666695,
+     "members": [
+      "autodesk-design-package.xml",
+      "[Content_Types].xml",
+      "core.xml",
+      "cnx.xml",
+      "mesh/core.xml",
+      "mesh/15/core.xml",
+      "mesh/15/cnx.xml",
+      "mesh/15/15_da06ac5e-8c58-4891-be2e-a4d5d4c88cd9.mesh",
+      "xml/core.xml",
+      "xml/cnx.xml",
+      "xml/header.xml",
+      "xml/materials.xml"
+     ]
+    }
+   }
+  },
+  "Meal13": {
+   "group": "real",
+   "xlsx": [
+    {
+     "food": "Chicken Curry",
+     "group": "real"
+    },
+    {
+     "food": "Mashed Potato",
+     "group": "real"
+    }
+   ],
+   "meshes": {
+    "scaled": {
+     "file": "Meal133.obj",
+     "bytes": 26909790,
+     "n_vertices": 132118,
+     "n_faces": 262696,
+     "bbox_lo": [
+      -25.407,
+      -17.065,
+      -0.154
+     ],
+     "bbox_hi": [
+      21.282,
+      19.391,
+      3.023
+     ],
+     "area_cm2": 1625.9909113369283,
+     "open_edges": 1538,
+     "nonmanifold_edges": 0,
+     "has_uv": true
+    },
+    "Chicken": {
+     "file": "Meal133.obj",
+     "n_vertices": 9227,
+     "n_faces": 18021,
+     "bbox_lo": [
+      -11.533,
+      -8.651,
+      1.08
+     ],
+     "bbox_hi": [
+      0.949,
+      -0.926,
+      3.023
+     ],
+     "area_cm2": 81.98443169415762,
+     "open_edges": 431,
+     "nonmanifold_edges": 0
+    },
+    "Potato": {
+     "file": "Meal133.obj",
+     "n_vertices": 13830,
+     "n_faces": 27031,
+     "bbox_lo": [
+      -14.943,
+      -1.646,
+      1.082
+     ],
+     "bbox_hi": [
+      -0.297,
+      10.275,
+      3.007
+     ],
+     "area_cm2": 130.60328142711927,
+     "open_edges": 627,
+     "nonmanifold_edges": 0
+    }
+   },
+   "lidar": {
+    "40": {
+     "dist_cm": 40,
+     "files": [
+      "details.txt",
+      "image_1_original.png",
+      "image_1_original_depth.png",
+      "mask.png",
+      "real_depth.npy"
+     ],
+     "depth_shape": [
+      768,
+      576
+     ],
+     "depth_dtype": "float64",
+     "channels_equal": true,
+     "depth_max": 827.0,
+     "depth_min_nonzero": 437.0,
+     "zero_frac": 0.07877604166666667,
+     "n_levels": 92,
+     "all_integer": true,
+     "scale_max_over_255": 3.243137254901961,
+     "mask_native_shape_hw": [
+      768,
+      576
+     ],
+     "mask_labels_present": [
+      0,
+      1,
+      2
+     ],
+     "details_labels": {
+      "0": "everything else",
+      "1": "mashed potato",
+      "2": "chicken curry"
+     },
+     "labels_consistent": true,
+     "rgb_file": "MEAL13_LIDAR/40/image_1_original.png",
+     "rgb_size_wh": [
+      576,
+      768
+     ],
+     "rgb_identical_to_zoe": true,
+     "png_gray_present": true,
+     "real_over_png_median": 3.2409638554216866,
+     "real_zero_where_png_nonzero_frac": 0.07864945023148148,
+     "png_levels": 135,
+     "real_is_function_of_png": true,
+     "zoe_mask_iou_by_item": {
+      "mashed potato": 0.9853440086850319,
+      "chicken curry": 0.9858081655480985
+     },
+     "card_px_in_zoe_mask": 10147,
+     "item_pixels": {
+      "mashed potato": 21931,
+      "chicken curry": 14229
+     }
+    },
+    "60": {
+     "dist_cm": 60,
+     "files": [
+      "details.txt",
+      "image_1_original.png",
+      "image_1_original_depth.png",
+      "mask.png",
+      "real_depth.npy"
+     ],
+     "depth_shape": [
+      768,
+      576
+     ],
+     "depth_dtype": "float64",
+     "channels_equal": true,
+     "depth_max": 1034.0,
+     "depth_min_nonzero": 587.0,
+     "zero_frac": 0.3618141456886574,
+     "n_levels": 103,
+     "all_integer": true,
+     "scale_max_over_255": 4.0549019607843135,
+     "mask_native_shape_hw": [
+      768,
+      576
+     ],
+     "mask_labels_present": [
+      0,
+      1,
+      2
+     ],
+     "details_labels": {
+      "0": "everything else",
+      "1": "mashed potato",
+      "2": "chicken curry"
+     },
+     "labels_consistent": true,
+     "rgb_file": "MEAL13_LIDAR/60/image_1_original.png",
+     "rgb_size_wh": [
+      576,
+      768
+     ],
+     "rgb_identical_to_zoe": true,
+     "png_gray_present": true,
+     "real_over_png_median": 4.053061224489796,
+     "real_zero_where_png_nonzero_frac": 0.3618118851273148,
+     "png_levels": 234,
+     "real_is_function_of_png": true,
+     "zoe_mask_iou_by_item": {
+      "mashed potato": 0.9752845528455285,
+      "chicken curry": 0.9774952757258203
+     },
+     "card_px_in_zoe_mask": 4255,
+     "item_pixels": {
+      "mashed potato": 9104,
+      "chicken curry": 5766
+     }
+    }
+   },
+   "other": {
+    "INTELRS/40": [
+     "details.txt",
+     "image_1_original.jpg",
+     "image_1_original_depth.png",
+     "mask.png"
+    ],
+    "INTELRS/60": [
+     "details.txt",
+     "image_1_original.jpg",
+     "image_1_original_depth.png",
+     "mask.png"
+    ],
+    "ZOE/40": [
+     "details.txt",
+     "image_1_original.png",
+     "mask.png"
+    ],
+    "ZOE/60": [
+     "details.txt",
+     "image_1_original.png",
+     "mask.png"
+    ],
+    "STEREO/40": [
+     "Gravity_image_1.json",
+     "Gravity_image_2.json",
+     "details.txt",
+     "image_1_original.jpg",
+     "image_2_original.jpg",
+     "mask.png",
+     "mask2.png"
+    ],
+    "STEREO/60": [
+     "Gravity_image_1.json",
+     "Gravity_image_2.json",
+     "details.txt",
+     "image_1_original.jpg",
+     "image_2_original.jpg",
+     "mask.png",
+     "mask2.png"
+    ]
+   },
+   "rcm": {}
+  },
+  "Meal14": {
+   "group": "real",
+   "xlsx": [
+    {
+     "food": "Donut",
+     "group": "real"
+    },
+    {
+     "food": "Banana",
+     "group": "real"
+    }
+   ],
+   "meshes": {
+    "scaled": {
+     "file": "repeatMeal14new.obj",
+     "bytes": 23777620,
+     "n_vertices": 117615,
+     "n_faces": 233677,
+     "bbox_lo": [
+      -29.22,
+      -28.5,
+      -0.391
+     ],
+     "bbox_hi": [
+      28.149,
+      29.902,
+      4.823
+     ],
+     "area_cm2": 1936.7843863139558,
+     "open_edges": 1551,
+     "nonmanifold_edges": 0,
+     "has_uv": true
+    },
+    "Banana": {
+     "file": "repeatMeal14new.obj",
+     "n_vertices": 8199,
+     "n_faces": 15786,
+     "bbox_lo": [
+      -13.862,
+      -1.177,
+      1.71
+     ],
+     "bbox_hi": [
+      4.237,
+      14.038,
+      4.656
+     ],
+     "area_cm2": 127.32956081754483,
+     "open_edges": 610,
+     "nonmanifold_edges": 0
+    },
+    "Donut": {
+     "file": "repeatMeal14new.obj",
+     "n_vertices": 11315,
+     "n_faces": 22274,
+     "bbox_lo": [
+      -9.155,
+      -2.701,
+      2.253
+     ],
+     "bbox_hi": [
+      1.426,
+      7.825,
+      4.823
+     ],
+     "area_cm2": 112.2983855027388,
+     "open_edges": 354,
+     "nonmanifold_edges": 0
+    }
+   },
+   "lidar": {
+    "40": {
+     "dist_cm": 40,
+     "files": [
+      "details.txt",
+      "image_1_original.png",
+      "image_1_original_depth.png",
+      "mask.png",
+      "real_depth.npy"
+     ],
+     "depth_shape": [
+      768,
+      576
+     ],
+     "depth_dtype": "float64",
+     "channels_equal": true,
+     "depth_max": 827.0,
+     "depth_min_nonzero": 379.0,
+     "zero_frac": 0.07988597728587964,
+     "n_levels": 97,
+     "all_integer": true,
+     "scale_max_over_255": 3.243137254901961,
+     "mask_native_shape_hw": [
+      768,
+      576
+     ],
+     "mask_labels_present": [
+      0,
+      1,
+      2
+     ],
+     "details_labels": {
+      "0": "everything else",
+      "1": "banana",
+      "2": "donut"
+     },
+     "labels_consistent": true,
+     "rgb_file": "MEAL14_LIDAR/40/image_1_original.png",
+     "rgb_size_wh": [
+      576,
+      768
+     ],
+     "rgb_identical_to_zoe": true,
+     "png_gray_present": true,
+     "real_over_png_median": 3.240816326530612,
+     "real_zero_where_png_nonzero_frac": 0.07988371672453703,
+     "png_levels": 143,
+     "real_is_function_of_png": true,
+     "zoe_mask_iou_by_item": {
+      "banana": 1.0,
+      "donut": 1.0
+     },
+     "card_px_in_zoe_mask": 10025,
+     "item_pixels": {
+      "banana": 20493,
+      "donut": 18180
+     }
+    },
+    "60": {
+     "dist_cm": 60,
+     "files": [
+      "details.txt",
+      "image_1_original.png",
+      "image_1_original_depth.png",
+      "mask.png",
+      "real_depth.npy"
+     ],
+     "depth_shape": [
+      768,
+      576
+     ],
+     "depth_dtype": "float64",
+     "channels_equal": true,
+     "depth_max": 1042.0,
+     "depth_min_nonzero": 584.0,
+     "zero_frac": 0.36891908998842593,
+     "n_levels": 114,
+     "all_integer": true,
+     "scale_max_over_255": 4.086274509803921,
+     "mask_native_shape_hw": [
+      768,
+      576
+     ],
+     "mask_labels_present": [
+      0,
+      1,
+      2
+     ],
+     "details_labels": {
+      "0": "everything else",
+      "1": "donut",
+      "2": "banana"
+     },
+     "labels_consistent": true,
+     "rgb_file": "MEAL14_LIDAR/60/image_1_original.png",
+     "rgb_size_wh": [
+      576,
+      768
+     ],
+     "rgb_identical_to_zoe": true,
+     "png_gray_present": true,
+     "real_over_png_median": 4.085106382978723,
+     "real_zero_where_png_nonzero_frac": 0.36891908998842593,
+     "png_levels": 253,
+     "real_is_function_of_png": true,
+     "zoe_mask_iou_by_item": {
+      "donut": 1.0,
+      "banana": 1.0
+     },
+     "card_px_in_zoe_mask": 4215,
+     "item_pixels": {
+      "donut": 6422,
+      "banana": 7037
+     }
+    }
+   },
+   "other": {
+    "INTELRS/40": [
+     "details.txt",
+     "image_1_original.jpg",
+     "image_1_original_depth.png",
+     "mask.png"
+    ],
+    "INTELRS/60": [
+     "details.txt",
+     "image_1_original.jpg",
+     "image_1_original_depth.png",
+     "mask.png"
+    ],
+    "ZOE/40": [
+     "details.txt",
+     "image_1_original.png",
+     "mask.png"
+    ],
+    "ZOE/60": [
+     "details.txt",
+     "image_1_original.png",
+     "mask.png"
+    ],
+    "STEREO/40": [
+     "Gravity_image_1.json",
+     "Gravity_image_2.json",
+     "details.txt",
+     "image_1_original.jpg",
+     "image_2_original.jpg",
+     "mask.png",
+     "mask2.png"
+    ],
+    "STEREO/60": [
+     "Gravity_image_1.json",
+     "Gravity_image_2.json",
+     "details.txt",
+     "image_1_original.jpg",
+     "image_2_original.jpg",
+     "mask.png",
+     "mask2.png"
+    ]
+   },
+   "rcm": {}
+  },
+  "Meal15": {
+   "group": "real",
+   "xlsx": [
+    {
+     "food": "Samosa",
+     "group": "real"
+    }
+   ],
+   "meshes": {
+    "Samosa1": {
+     "file": "repeatedmeal15.obj",
+     "n_vertices": 6393,
+     "n_faces": 12410,
+     "bbox_lo": [
+      -1.373,
+      -1.352,
+      1.591
+     ],
+     "bbox_hi": [
+      6.901,
+      5.744,
+      3.729
+     ],
+     "area_cm2": 44.0450204704874,
+     "open_edges": 374,
+     "nonmanifold_edges": 0
+    },
+    "Samosa5": {
+     "file": "repeatedmeal15.obj",
+     "n_vertices": 31254,
+     "n_faces": 60887,
+     "bbox_lo": [
+      -4.727,
+      -1.352,
+      1.472
+     ],
+     "bbox_hi": [
+      12.165,
+      13.71,
+      3.729
+     ],
+     "area_cm2": 213.3553055651369,
+     "open_edges": 1619,
+     "nonmanifold_edges": 0
+    }
+   },
+   "lidar": {
+    "40": {
+     "dist_cm": 40,
+     "files": [
+      "details.txt",
+      "image_1_original.png",
+      "image_1_original_depth.png",
+      "mask.png",
+      "real_depth.npy"
+     ],
+     "depth_shape": [
+      768,
+      576
+     ],
+     "depth_dtype": "float64",
+     "channels_equal": true,
+     "depth_max": 827.0,
+     "depth_min_nonzero": 392.0,
+     "zero_frac": 0.07874213324652778,
+     "n_levels": 80,
+     "all_integer": true,
+     "scale_max_over_255": 3.243137254901961,
+     "mask_native_shape_hw": [
+      768,
+      576
+     ],
+     "mask_labels_present": [
+      0,
+      1
+     ],
+     "details_labels": {
+      "0": "everything else",
+      "1": "samosa"
+     },
+     "labels_consistent": true,
+     "rgb_file": "MEAL15_LIDAR/40/image_1_original.png",
+     "rgb_size_wh": [
+      576,
+      768
+     ],
+     "rgb_identical_to_zoe": true,
+     "png_gray_present": true,
+     "real_over_png_median": 3.2409090909090907,
+     "real_zero_where_png_nonzero_frac": 0.07873987268518519,
+     "png_levels": 145,
+     "real_is_function_of_png": true,
+     "zoe_mask_iou_by_item": {
+      "samosa": 0.8071949561132402
+     },
+     "card_px_in_zoe_mask": 10085,
+     "item_pixels": {
+      "samosa": 40146
+     }
+    },
+    "60": {
+     "dist_cm": 60,
+     "files": [
+      "details.txt",
+      "image_1_original.png",
+      "image_1_original_depth.png",
+      "mask.png",
+      "real_depth.npy"
+     ],
+     "depth_shape": [
+      768,
+      576
+     ],
+     "depth_dtype": "float64",
+     "channels_equal": true,
+     "depth_max": 1034.0,
+     "depth_min_nonzero": 587.0,
+     "zero_frac": 0.37122712311921297,
+     "n_levels": 112,
+     "all_integer": true,
+     "scale_max_over_255": 4.0549019607843135,
+     "mask_native_shape_hw": [
+      768,
+      576
+     ],
+     "mask_labels_present": [
+      0,
+      1
+     ],
+     "details_labels": {
+      "0": "everything else",
+      "1": "samosa"
+     },
+     "labels_consistent": true,
+     "rgb_file": "MEAL15_LIDAR/60/image_1_original.png",
+     "rgb_size_wh": [
+      576,
+      768
+     ],
+     "rgb_identical_to_zoe": true,
+     "png_gray_present": true,
+     "real_over_png_median": 4.052863436123348,
+     "real_zero_where_png_nonzero_frac": 0.37122486255787035,
+     "png_levels": 255,
+     "real_is_function_of_png": true,
+     "zoe_mask_iou_by_item": {
+      "samosa": 1.0
+     },
+     "card_px_in_zoe_mask": 4180,
+     "item_pixels": {
+      "samosa": 16279
+     }
+    }
+   },
+   "other": {
+    "INTELRS/40": [
+     "details.txt",
+     "image_1_original.jpg",
+     "image_1_original_depth.png",
+     "mask.png"
+    ],
+    "INTELRS/60": [
+     "details.txt",
+     "image_1_original.jpg",
+     "image_1_original_depth.png",
+     "mask.png"
+    ],
+    "ZOE/40": [
+     "details.txt",
+     "image_1_original.png",
+     "mask.png"
+    ],
+    "ZOE/60": [
+     "details.txt",
+     "image_1_original.png",
+     "mask.png"
+    ],
+    "STEREO/40": [
+     "Gravity_image_1.json",
+     "Gravity_image_2.json",
+     "details.txt",
+     "image_1_original.jpg",
+     "image_2_original.jpg",
+     "mask.png",
+     "mask2.png"
+    ],
+    "STEREO/60": [
+     "Gravity_image_1.json",
+     "Gravity_image_2.json",
+     "details.txt",
+     "image_1_original.jpg",
+     "image_2_original.jpg",
+     "mask.png",
+     "mask2.png"
+    ]
+   },
+   "rcm": {}
+  },
+  "Meal16": {
+   "group": "real",
+   "xlsx": [
+    {
+     "food": "Lasagna",
+     "group": "real"
+    }
+   ],
+   "meshes": {
+    "scaled": {
+     "file": "meal16.obj",
+     "bytes": 34490487,
+     "n_vertices": 166315,
+     "n_faces": 331097,
+     "bbox_lo": [
+      -27.946,
+      -28.324,
+      -0.246
+     ],
+     "bbox_hi": [
+      28.087,
+      23.571,
+      4.028
+     ],
+     "area_cm2": 1873.6343015638722,
+     "open_edges": 1531,
+     "nonmanifold_edges": 0,
+     "has_uv": true
+    },
+    "lasagna": {
+     "file": "meal16.obj",
+     "n_vertices": 32034,
+     "n_faces": 63131,
+     "bbox_lo": [
+      -3.649,
+      -8.489,
+      1.142
+     ],
+     "bbox_hi": [
+      14.959,
+      7.954,
+      4.028
+     ],
+     "area_cm2": 270.7138573010692,
+     "open_edges": 933,
+     "nonmanifold_edges": 0
+    }
+   },
+   "lidar": {
+    "40": {
+     "dist_cm": 40,
+     "files": [
+      "details.txt",
+      "image_1_original.png",
+      "image_1_original_depth.png",
+      "mask.png",
+      "real_depth.npy"
+     ],
+     "depth_shape": [
+      768,
+      576
+     ],
+     "depth_dtype": "float64",
+     "channels_equal": true,
+     "depth_max": 830.0,
+     "depth_min_nonzero": 377.0,
+     "zero_frac": 0.09873905888310185,
+     "n_levels": 103,
+     "all_integer": true,
+     "scale_max_over_255": 3.2549019607843137,
+     "mask_native_shape_hw": [
+      768,
+      576
+     ],
+     "mask_labels_present": [
+      0,
+      1
+     ],
+     "details_labels": {
+      "0": "everything else",
+      "1": "lasagna"
+     },
+     "labels_consistent": true,
+     "rgb_file": "MEAL16_LIDAR/40/image_1_original.png",
+     "rgb_size_wh": [
+      576,
+      768
+     ],
+     "rgb_identical_to_zoe": true,
+     "png_gray_present": true,
+     "real_over_png_median": 3.2535211267605635,
+     "real_zero_where_png_nonzero_frac": 0.09873905888310185,
+     "png_levels": 148,
+     "real_is_function_of_png": true,
+     "zoe_mask_iou_by_item": {
+      "lasagna": 1.0
+     },
+     "card_px_in_zoe_mask": 10236,
+     "item_pixels": {
+      "lasagna": 53429
+     }
+    },
+    "60": {
+     "dist_cm": 60,
+     "files": [
+      "details.txt",
+      "image_1_original.png",
+      "mask.png",
+      "real_depth.npy"
+     ],
+     "depth_shape": [
+      768,
+      576
+     ],
+     "depth_dtype": "float64",
+     "channels_equal": true,
+     "depth_max": 1034.0,
+     "depth_min_nonzero": 587.0,
+     "zero_frac": 0.3708021375868056,
+     "n_levels": 110,
+     "all_integer": true,
+     "scale_max_over_255": 4.0549019607843135,
+     "mask_native_shape_hw": [
+      768,
+      576
+     ],
+     "mask_labels_present": [
+      0,
+      1
+     ],
+     "details_labels": {
+      "0": "everything else",
+      "1": "lasagna"
+     },
+     "labels_consistent": true,
+     "rgb_file": "MEAL16_LIDAR/60/image_1_original.png",
+     "rgb_size_wh": [
+      576,
+      768
+     ],
+     "rgb_identical_to_zoe": true,
+     "png_gray_present": false,
+     "zoe_mask_iou_by_item": {
+      "lasagna": 1.0
+     },
+     "card_px_in_zoe_mask": 4295,
+     "item_pixels": {
+      "lasagna": 22245
+     }
+    }
+   },
+   "other": {
+    "INTELRS/40": [
+     "details.txt",
+     "image_1_original.jpg",
+     "image_1_original_depth.png",
+     "mask.png"
+    ],
+    "INTELRS/60": [
+     "details.txt",
+     "image_1_original.jpg",
+     "image_1_original_depth.png",
+     "mask.png"
+    ],
+    "ZOE/40": [
+     "details.txt",
+     "image_1_original.png",
+     "mask.png"
+    ],
+    "ZOE/60": [
+     "details.txt",
+     "image_1_original.png",
+     "mask.png"
+    ],
+    "STEREO/40": [
+     "Gravity_image_1.json",
+     "Gravity_image_2.json",
+     "details.txt",
+     "image_1_original.jpg",
+     "image_2_original.jpg",
+     "mask.png",
+     "mask2.png"
+    ],
+    "STEREO/60": [
+     "Gravity_image_1.json",
+     "Gravity_image_2.json",
+     "details.txt",
+     "image_1_original.jpg",
+     "image_2_original.jpg",
+     "mask.png",
+     "mask2.png"
+    ]
+   },
+   "rcm": {}
+  },
+  "Meal17": {
+   "group": "real",
+   "xlsx": [
+    {
+     "food": "Tarte",
+     "group": "real"
+    }
+   ],
+   "meshes": {
+    "scaled": {
+     "file": "meal17.obj",
+     "bytes": 22832034,
+     "n_vertices": 113574,
+     "n_faces": 225714,
+     "bbox_lo": [
+      -23.954,
+      -31.058,
+      -0.137
+     ],
+     "bbox_hi": [
+      34.112,
+      26.439,
+      4.231
+     ],
+     "area_cm2": 1911.7009110838721,
+     "open_edges": 1432,
+     "nonmanifold_edges": 0,
+     "has_uv": true
+    },
+    "tarte": {
+     "file": "meal17.obj",
+     "n_vertices": 19645,
+     "n_faces": 38801,
+     "bbox_lo": [
+      2.622,
+      -8.262,
+      1.546
+     ],
+     "bbox_hi": [
+      15.539,
+      8.336,
+      4.231
+     ],
+     "area_cm2": 157.0999888976233,
+     "open_edges": 487,
+     "nonmanifold_edges": 0
+    }
+   },
+   "lidar": {
+    "40": {
+     "dist_cm": 40,
+     "files": [
+      "details.txt",
+      "image_1_original.png",
+      "image_1_original_depth.png",
+      "mask.png",
+      "real_depth.npy"
+     ],
+     "depth_shape": [
+      768,
+      576
+     ],
+     "depth_dtype": "float64",
+     "channels_equal": true,
+     "depth_max": 827.0,
+     "depth_min_nonzero": 385.0,
+     "zero_frac": 0.08296034071180555,
+     "n_levels": 100,
+     "all_integer": true,
+     "scale_max_over_255": 3.243137254901961,
+     "mask_native_shape_hw": [
+      768,
+      576
+     ],
+     "mask_labels_present": [
+      0,
+      1
+     ],
+     "details_labels": {
+      "0": "everything else",
+      "1": "tarte"
+     },
+     "labels_consistent": true,
+     "rgb_file": "MEAL17_LIDAR/40/image_1_original.png",
+     "rgb_size_wh": [
+      576,
+      768
+     ],
+     "rgb_identical_to_zoe": true,
+     "png_gray_present": true,
+     "real_over_png_median": 3.2409090909090907,
+     "real_zero_where_png_nonzero_frac": 0.08274558738425926,
+     "png_levels": 144,
+     "real_is_function_of_png": true,
+     "zoe_mask_iou_by_item": {
+      "tarte": 1.0
+     },
+     "card_px_in_zoe_mask": 10126,
+     "item_pixels": {
+      "tarte": 27460
+     }
+    },
+    "60": {
+     "dist_cm": 60,
+     "files": [
+      "details.txt",
+      "image_1_original.png",
+      "image_1_original_depth.png",
+      "mask.png",
+      "real_depth.npy"
+     ],
+     "depth_shape": [
+      768,
+      576
+     ],
+     "depth_dtype": "float64",
+     "channels_equal": true,
+     "depth_max": 1042.0,
+     "depth_min_nonzero": 592.0,
+     "zero_frac": 0.3725269458912037,
+     "n_levels": 108,
+     "all_integer": true,
+     "scale_max_over_255": 4.086274509803921,
+     "mask_native_shape_hw": [
+      768,
+      576
+     ],
+     "mask_labels_present": [
+      0,
+      1
+     ],
+     "details_labels": {
+      "0": "everything else",
+      "1": "tarte"
+     },
+     "labels_consistent": true,
+     "rgb_file": "MEAL17_LIDAR/60/image_1_original.png",
+     "rgb_size_wh": [
+      576,
+      768
+     ],
+     "rgb_identical_to_zoe": true,
+     "png_gray_present": true,
+     "real_over_png_median": 4.085106382978723,
+     "real_zero_where_png_nonzero_frac": 0.3725269458912037,
+     "png_levels": 234,
+     "real_is_function_of_png": true,
+     "zoe_mask_iou_by_item": {
+      "tarte": 1.0
+     },
+     "card_px_in_zoe_mask": 4334,
+     "item_pixels": {
+      "tarte": 10949
+     }
+    }
+   },
+   "other": {
+    "INTELRS/40": [
+     "details.txt",
+     "image_1_original.jpg",
+     "image_1_original_depth.png",
+     "mask.png"
+    ],
+    "INTELRS/60": [
+     "details.txt",
+     "image_1_original.jpg",
+     "image_1_original_depth.png",
+     "mask.png"
+    ],
+    "ZOE/40": [
+     "details.txt",
+     "image_1_original.png",
+     "mask.png"
+    ],
+    "ZOE/60": [
+     "details.txt",
+     "image_1_original.png",
+     "mask.png"
+    ],
+    "STEREO/40": [
+     "Gravity_image_1.json",
+     "Gravity_image_2.json",
+     "details.txt",
+     "image_1_original.jpg",
+     "image_2_original.jpg",
+     "mask.png",
+     "mask2.png"
+    ],
+    "STEREO/60": [
+     "Gravity_image_1.json",
+     "Gravity_image_2.json",
+     "details.txt",
+     "image_1_original.jpg",
+     "image_2_original.jpg",
+     "mask.png",
+     "mask2.png"
+    ]
+   },
+   "rcm": {}
+  },
+  "Meal18": {
+   "group": "real",
+   "xlsx": [
+    {
+     "food": "Croissant",
+     "group": "real"
+    },
+    {
+     "food": "Apple (Halved)",
+     "group": "real"
+    }
+   ],
+   "meshes": {
+    "scaled": {
+     "file": "meal18.obj",
+     "bytes": 40298203,
+     "n_vertices": 192587,
+     "n_faces": 382496,
+     "bbox_lo": [
+      -26.684,
+      -39.079,
+      -47.628
+     ],
+     "bbox_hi": [
+      45.534,
+      35.811,
+      8.16
+     ],
+     "area_cm2": 7044.1872470795,
+     "open_edges": 2668,
+     "nonmanifold_edges": 0,
+     "has_uv": true
+    },
+    "Croissant": {
+     "file": "nm18.obj",
+     "n_vertices": 26264,
+     "n_faces": 51793,
+     "bbox_lo": [
+      -3.15,
+      -5.757,
+      1.767
+     ],
+     "bbox_hi": [
+      14.976,
+      7.574,
+      8.16
+     ],
+     "area_cm2": 254.43634842203903,
+     "open_edges": 731,
+     "nonmanifold_edges": 0
+    },
+    "Apple": {
+     "file": "meal18.obj",
+     "n_vertices": 5268,
+     "n_faces": 10240,
+     "bbox_lo": [
+      2.056,
+      -9.23,
+      1.795
+     ],
+     "bbox_hi": [
+      9.736,
+      -1.86,
+      5.476
+     ],
+     "area_cm2": 80.13204720782173,
+     "open_edges": 294,
+     "nonmanifold_edges": 0
+    }
+   },
+   "lidar": {
+    "40": {
+     "dist_cm": 40,
+     "files": [
+      "details.txt",
+      "image_1_original.png",
+      "image_1_original_depth.png",
+      "mask.png",
+      "real_depth.npy"
+     ],
+     "depth_shape": [
+      768,
+      576
+     ],
+     "depth_dtype": "float64",
+     "channels_equal": true,
+     "depth_max": 827.0,
+     "depth_min_nonzero": 395.0,
+     "zero_frac": 0.08617033781828703,
+     "n_levels": 117,
+     "all_integer": true,
+     "scale_max_over_255": 3.243137254901961,
+     "mask_native_shape_hw": [
+      768,
+      576
+     ],
+     "mask_labels_present": [
+      0,
+      1,
+      2
+     ],
+     "details_labels": {
+      "0": "everything else",
+      "1": "croissant",
+      "2": "apple (halved)"
+     },
+     "labels_consistent": true,
+     "rgb_file": "MEAL18_LIDAR/40/image_1_original.png",
+     "rgb_size_wh": [
+      576,
+      768
+     ],
+     "rgb_identical_to_zoe": true,
+     "png_gray_present": true,
+     "real_over_png_median": 3.240566037735849,
+     "real_zero_where_png_nonzero_frac": 0.08616129557291667,
+     "png_levels": 163,
+     "real_is_function_of_png": true,
+     "zoe_mask_iou_by_item": {
+      "croissant": 1.0,
+      "apple (halved)": 1.0
+     },
+     "card_px_in_zoe_mask": 10107,
+     "item_pixels": {
+      "croissant": 36527,
+      "apple (halved)": 10019
+     }
+    },
+    "60": {
+     "dist_cm": 60,
+     "files": [
+      "details.txt",
+      "image_1_original.png",
+      "image_1_original_depth.png",
+      "mask.png",
+      "real_depth.npy"
+     ],
+     "depth_shape": [
+      768,
+      576
+     ],
+     "depth_dtype": "float64",
+     "channels_equal": true,
+     "depth_max": 1034.0,
+     "depth_min_nonzero": 587.0,
+     "zero_frac": 0.36884449146412035,
+     "n_levels": 112,
+     "all_integer": true,
+     "scale_max_over_255": 4.0549019607843135,
+     "mask_native_shape_hw": [
+      768,
+      576
+     ],
+     "mask_labels_present": [
+      0,
+      1,
+      2
+     ],
+     "details_labels": {
+      "0": "everything else",
+      "1": "croissant",
+      "2": "apple (halved)"
+     },
+     "labels_consistent": true,
+     "rgb_file": "MEAL18_LIDAR/60/image_1_original.png",
+     "rgb_size_wh": [
+      576,
+      768
+     ],
+     "rgb_identical_to_zoe": true,
+     "png_gray_present": true,
+     "real_over_png_median": 4.052631578947368,
+     "real_zero_where_png_nonzero_frac": 0.3686998155381944,
+     "png_levels": 252,
+     "real_is_function_of_png": true,
+     "zoe_mask_iou_by_item": {
+      "croissant": 1.0,
+      "apple (halved)": 1.0
+     },
+     "card_px_in_zoe_mask": 4284,
+     "item_pixels": {
+      "croissant": 4053,
+      "apple (halved)": 14451
+     }
+    }
+   },
+   "other": {
+    "INTELRS/40": [
+     "details.txt",
+     "image_1_original.jpg",
+     "image_1_original_depth.png",
+     "mask.png"
+    ],
+    "INTELRS/60": [
+     "details.txt",
+     "image_1_original.jpg",
+     "image_1_original_depth.png",
+     "mask.png"
+    ],
+    "ZOE/40": [
+     "details.txt",
+     "image_1_original.png",
+     "mask.png"
+    ],
+    "ZOE/60": [
+     "details.txt",
+     "image_1_original.png",
+     "mask.png"
+    ],
+    "STEREO/40": [
+     "Gravity_image_1.json",
+     "Gravity_image_2.json",
+     "details.txt",
+     "image_1_original.jpg",
+     "image_2_original.jpg",
+     "mask.png",
+     "mask2.png"
+    ],
+    "STEREO/60": [
+     "Gravity_image_1.json",
+     "Gravity_image_2.json",
+     "details.txt",
+     "image_1_original.jpg",
+     "image_2_original.jpg",
+     "mask.png",
+     "mask2.png"
+    ]
+   },
+   "rcm": {
+    "MEAL18_GT_RECAP/MEAL18_Croissant/meal18.rcm": {
+     "bytes": 25181635,
+     "members": [
+      "autodesk-design-package.xml",
+      "[Content_Types].xml",
+      "core.xml",
+      "cnx.xml",
+      "mesh/core.xml",
+      "mesh/15/core.xml",
+      "mesh/15/cnx.xml",
+      "xml/core.xml",
+      "xml/cnx.xml",
+      "xml/header.xml",
+      "xml/materials.xml",
+      "xml/borderinfo.borders"
+     ]
+    },
+    "MEAL18_GT_RECAP/MEAL18_Croissant/nm18.rcm": {
+     "bytes": 25752372,
+     "members": [
+      "autodesk-design-package.xml",
+      "[Content_Types].xml",
+      "core.xml",
+      "cnx.xml",
+      "mesh/core.xml",
+      "mesh/15/core.xml",
+      "mesh/15/cnx.xml",
+      "mesh/15/15_430add42-c187-4418-a219-6571ae62522b.mesh",
+      "xml/core.xml",
+      "xml/cnx.xml",
+      "xml/header.xml",
+      "xml/materials.xml"
+     ]
+    }
+   }
+  },
+  "Meal19": {
+   "group": "real",
+   "xlsx": [
+    {
+     "food": "Sushi",
+     "group": "real"
+    },
+    {
+     "food": "Apple",
+     "group": "real"
+    }
+   ],
+   "meshes": {
+    "scaled": {
+     "file": "repeatedmeal19.obj",
+     "bytes": 24415061,
+     "n_vertices": 120658,
+     "n_faces": 239886,
+     "bbox_lo": [
+      -23.821,
+      -24.092,
+      -0.059
+     ],
+     "bbox_hi": [
+      28.648,
+      31.377,
+      5.21
+     ],
+     "area_cm2": 1962.167042460379,
+     "open_edges": 1428,
+     "nonmanifold_edges": 0,
+     "has_uv": true
+    },
+    "Apple1": {
+     "file": "repeatedmeal19.obj",
+     "n_vertices": 3358,
+     "n_faces": 6442,
+     "bbox_lo": [
+      2.315,
+      0.684,
+      2.141
+     ],
+     "bbox_hi": [
+      7.994,
+      8.754,
+      5.21
+     ],
+     "area_cm2": 49.44534012735167,
+     "open_edges": 272,
+     "nonmanifold_edges": 0
+    },
+    "Apple2": {
+     "file": "repeatedmeal19.obj",
+     "n_vertices": 3783,
+     "n_faces": 7282,
+     "bbox_lo": [
+      -3.653,
+      0.153,
+      2.137
+     ],
+     "bbox_hi": [
+      2.028,
+      7.798,
+      5.202
+     ],
+     "area_cm2": 50.84304748602136,
+     "open_edges": 282,
+     "nonmanifold_edges": 0
+    },
+    "Sushi": {
+     "file": "repeatedmeal19.obj",
+     "n_vertices": 14140,
+     "n_faces": 27791,
+     "bbox_lo": [
+      -6.506,
+      8.368,
+      1.23
+     ],
+     "bbox_hi": [
+      6.51,
+      16.563,
+      4.481
+     ],
+     "area_cm2": 120.75489025121296,
+     "open_edges": 491,
+     "nonmanifold_edges": 0
+    }
+   },
+   "lidar": {
+    "40": {
+     "dist_cm": 40,
+     "files": [
+      "details.txt",
+      "image_1_original.png",
+      "image_1_original_depth.png",
+      "mask.png",
+      "real_depth.npy"
+     ],
+     "depth_shape": [
+      768,
+      576
+     ],
+     "depth_dtype": "float64",
+     "channels_equal": true,
+     "depth_max": 830.0,
+     "depth_min_nonzero": 390.0,
+     "zero_frac": 0.0799266673900463,
+     "n_levels": 102,
+     "all_integer": true,
+     "scale_max_over_255": 3.2549019607843137,
+     "mask_native_shape_hw": [
+      768,
+      576
+     ],
+     "mask_labels_present": [
+      0,
+      1,
+      2
+     ],
+     "details_labels": {
+      "0": "everything else",
+      "1": "apple",
+      "2": "sushi"
+     },
+     "labels_consistent": true,
+     "rgb_file": "MEAL19_LIDAR/40/image_1_original.png",
+     "rgb_size_wh": [
+      576,
+      768
+     ],
+     "rgb_identical_to_zoe": true,
+     "png_gray_present": true,
+     "real_over_png_median": 3.2535211267605635,
+     "real_zero_where_png_nonzero_frac": 0.0799266673900463,
+     "png_levels": 150,
+     "real_is_function_of_png": true,
+     "zoe_mask_iou_by_item": {
+      "apple": 0.0,
+      "sushi": 0.0
+     },
+     "card_px_in_zoe_mask": 10128,
+     "item_pixels": {
+      "apple": 16034,
+      "sushi": 16726
+     }
+    },
+    "60": {
+     "dist_cm": 60,
+     "files": [
+      "details.txt",
+      "image_1_original.png",
+      "image_1_original_depth.png",
+      "mask.png",
+      "real_depth.npy"
+     ],
+     "depth_shape": [
+      768,
+      576
+     ],
+     "depth_dtype": "float64",
+     "channels_equal": true,
+     "depth_max": 1034.0,
+     "depth_min_nonzero": 587.0,
+     "zero_frac": 0.37469482421875,
+     "n_levels": 111,
+     "all_integer": true,
+     "scale_max_over_255": 4.0549019607843135,
+     "mask_native_shape_hw": [
+      768,
+      576
+     ],
+     "mask_labels_present": [
+      0,
+      1,
+      2
+     ],
+     "details_labels": {
+      "0": "everything else",
+      "1": "apple",
+      "2": "sushi"
+     },
+     "labels_consistent": true,
+     "rgb_file": "MEAL19_LIDAR/60/image_1_original.png",
+     "rgb_size_wh": [
+      576,
+      768
+     ],
+     "rgb_identical_to_zoe": true,
+     "png_gray_present": true,
+     "real_over_png_median": 4.052631578947368,
+     "real_zero_where_png_nonzero_frac": 0.3746880425347222,
+     "png_levels": 246,
+     "real_is_function_of_png": true,
+     "zoe_mask_iou_by_item": {
+      "apple": 1.0,
+      "sushi": 1.0
+     },
+     "card_px_in_zoe_mask": 4243,
+     "item_pixels": {
+      "apple": 6220,
+      "sushi": 5993
+     }
+    }
+   },
+   "other": {
+    "INTELRS/40": [
+     "details.txt",
+     "image_1_original.jpg",
+     "image_1_original_depth.png",
+     "mask.png"
+    ],
+    "INTELRS/60": [
+     "details.txt",
+     "image_1_original.jpg",
+     "image_1_original_depth.png",
+     "mask.png"
+    ],
+    "ZOE/40": [
+     "details.txt",
+     "image_1_original.png",
+     "mask.png"
+    ],
+    "ZOE/60": [
+     "details.txt",
+     "image_1_original.png",
+     "mask.png"
+    ],
+    "STEREO/40": [
+     "Gravity_image_1.json",
+     "Gravity_image_2.json",
+     "details.txt",
+     "image_1_original.jpg",
+     "image_2_original.jpg",
+     "mask.png",
+     "mask2.png"
+    ],
+    "STEREO/60": [
+     "Gravity_image_1.json",
+     "Gravity_image_2.json",
+     "details.txt",
+     "image_1_original.jpg",
+     "image_2_original.jpg",
+     "mask.png",
+     "mask2.png"
+    ]
+   },
+   "rcm": {}
+  }
+ },
+ "readme_licence_line": "Licence: https://creativecommons.org/licenses/by-nc/4.0/",
+ "gocarb": {
+  "size_wh": [
+   650,
+   1004
+  ],
+  "mode": "RGB"
+ }
+}
