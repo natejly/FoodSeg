@@ -114,15 +114,15 @@ class Median3:
 
 
 class PromptDA:
-    def __init__(self, ckpt: str, name: str):
+    def __init__(self, ckpt: str, name: str, size: tuple[int, int] = (1008, 756)):
         import torch
         from promptda.promptda import PromptDA as M
-        self.torch, self.name = torch, name
+        self.torch, self.name, self.size = torch, name, size
         self.m = M.from_pretrained(ckpt).cuda().eval()
 
     def __call__(self, rgb, lid, valid, K, **_):
         t = self.torch
-        img = cv2.resize(rgb, (1008, 756), interpolation=cv2.INTER_AREA)
+        img = cv2.resize(rgb, self.size, interpolation=cv2.INTER_AREA)
         x = t.from_numpy(img).permute(2, 0, 1)[None].float().cuda() / 255.0
         p = t.from_numpy(np.where(valid, lid, 0).astype(np.float32))[None, None].cuda()
         with t.no_grad():
@@ -178,6 +178,8 @@ def build(name: str):
         return Median3()
     if name == "promptda_l":
         return PromptDA("depth-anything/prompt-depth-anything-vitl", name)
+    if name == "promptda_l_hr":      # 1904x1428 input (multiples of 14, ~RGB resolution; the default 1008x756 is the first choice)
+        return PromptDA("depth-anything/prompt-depth-anything-vitl", name, (1904, 1428))
     if name == "promptda_s":
         return PromptDA("depth-anything/prompt-depth-anything-vits", name)
     base, how = name.rsplit("_", 1)
