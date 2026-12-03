@@ -10,7 +10,6 @@ kinds
   td_clean    noise-free 640x480 (area-downsampled render depth, no noise / holes except where nothing was rendered)
   lidar_clean noise-free 256x192 (SCAN_DIR/gt/depth_clean; no raw needed), conf/ = 2 everywhere
 --nopose: poseSource "none" (what a real front-camera scan carries): identity transforms in frames.jsonl, so Scan(poses="auto") runs depth odometry.
---stride N keeps every Nth frame (pose study).
 
 rgb/ and every gt/ entry except depth_clean are symlinks into SCAN_DIR; gt.json is copied with the sensor recorded under "depth_sensor".
 """
@@ -41,7 +40,7 @@ def _set_fields(p: TruedepthParams, sets: list[str]) -> TruedepthParams:
     return replace(p, **kw)
 
 
-def build(scan_dir: Path, raw_dir: Path | None, out: Path, kind: str = "td", seed: int = 0, nopose: bool = False, stride: int = 1,
+def build(scan_dir: Path, raw_dir: Path | None, out: Path, kind: str = "td", seed: int = 0, nopose: bool = False,
           params: TruedepthParams | None = None, sets: list[str] | None = None, filtered_as_depth: bool = False) -> dict:
     scan_dir, out = Path(scan_dir), Path(out)
     tmp = out.with_name(out.name + ".tmp")
@@ -51,7 +50,7 @@ def build(scan_dir: Path, raw_dir: Path | None, out: Path, kind: str = "td", see
     sid = gt["scene_id"]
     rows = [json.loads(l) for l in (scan_dir / "frames.jsonl").read_text().splitlines() if l.strip()]
     meta = json.loads((scan_dir / "meta.json").read_text())
-    idx = list(range(0, len(rows), max(1, stride)))
+    idx = list(range(len(rows)))
     (tmp / "depth").mkdir()
     (tmp / "smooth_depth").mkdir()
     (tmp / "rgb").mkdir()
@@ -117,8 +116,8 @@ def build(scan_dir: Path, raw_dir: Path | None, out: Path, kind: str = "td", see
     if nopose:
         meta["poseSource"] = "none"
     (tmp / "meta.json").write_text(json.dumps(meta, indent=2))
-    gt = dict(gt, depth_sensor=dict(sensor, nopose=nopose, stride=stride, params=params_rec, source_scan=str(scan_dir)))
-    gt["gt_frame_map"] = idx            # output frame k = source frame idx[k] (GT poses for the pose study)
+    gt = dict(gt, depth_sensor=dict(sensor, nopose=nopose, params=params_rec, source_scan=str(scan_dir)))
+    gt["gt_frame_map"] = idx
     (tmp / "gt.json").write_text(json.dumps(gt, indent=1))
     if out.exists():
         shutil.rmtree(out)
@@ -134,11 +133,10 @@ def main() -> None:
     ap.add_argument("--kind", choices=["td", "td_clean", "lidar_clean"], default="td")
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--nopose", action="store_true")
-    ap.add_argument("--stride", type=int, default=1)
     ap.add_argument("--filtered-as-depth", action="store_true")
     ap.add_argument("--set", action="append", default=[], help="TruedepthParams override key=jsonvalue (repeatable)")
     a = ap.parse_args()
-    build(Path(a.scan_dir), Path(a.raw_dir), Path(a.out), a.kind, a.seed, a.nopose, a.stride, sets=a.set, filtered_as_depth=a.filtered_as_depth)
+    build(Path(a.scan_dir), Path(a.raw_dir), Path(a.out), a.kind, a.seed, a.nopose, sets=a.set, filtered_as_depth=a.filtered_as_depth)
     print("wrote", a.out)
 
 
