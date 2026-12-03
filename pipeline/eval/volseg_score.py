@@ -58,9 +58,14 @@ def scene_arm(j: dict, key: str, var: str, post: str, gi: dict, base: dict | Non
         ov = {int(i["id"]): vol_of(i, var) for i in j["items"] if vol_of(i, var) is not None}
     rows, _ = H.scene_rows(src, key, override=ov, pick="largest")
     lab = (src.get("label_names") or {})
+    csize: dict = defaultdict(int)
+    for x in gi["items"].values():
+        if x["scored"]:
+            csize[x["comp"]] += 1
     gt = {}
     for r in rows:
         info = gi["items"][str(r["gid"])]
+        info = {**info, "touching": csize[info["comp"]] >= 2}          # touching = member of a GT contact component (4 mm) with >= 2 scored items
         gt[r["gid"]] = {"vol": r["vol"], "est": 0.0 if r["missed"] else float(r["est"]), "missed": r["missed"], "item": r["item"], "name": norm(info["name"]),
                         "touching": info["touching"], "comp": info["comp"], "hid": info.get("hidden_frac")}
     if post in ("compPart", "compTot", "scenePart", "sceneTot"):
@@ -77,14 +82,20 @@ def scene_arm(j: dict, key: str, var: str, post: str, gi: dict, base: dict | Non
                     gt[g]["est"] = V * Ep[g] / E if E > 0 else gt[g]["est"]
                 gt[g]["missed"] = False
     names: dict[str, list] = defaultdict(lambda: [0.0, 0.0])
+    namesP: dict[str, list] = defaultdict(lambda: [0.0, 0.0])        # same, but kept items credited by the pipeline's own item name (end to end)
     for d in gt.values():
         names[d["name"]][0] += d["vol"]
+        namesP[d["name"]][0] += d["vol"]
     gtnames = set(names)
+    gname = {int(g["id"]): norm(gi["items"][str(g["id"])]["name"]) for g in src["gt_match"]["gt_items"] if g["scored"]}
+    gvol = {int(g["id"]): float(g["volume_ml"]) for g in src["gt_match"]["gt_items"] if g["scored"]}
+    own = {int(k): v.get("gt_ids", []) for k, v in src["gt_match"]["items"].items()}
     un = 0.0
     tot_est = 0.0
     if post in ("compPart", "compTot", "scenePart", "sceneTot"):
         for d in gt.values():
             names[d["name"]][1] += d["est"]
+            namesP[d["name"]][1] += d["est"]
         tot_est = sum(d["est"] for d in gt.values())
     else:
         for it in src["items"]:
@@ -94,6 +105,11 @@ def scene_arm(j: dict, key: str, var: str, post: str, gi: dict, base: dict | Non
             tot_est += v
             nm = norm(lab.get(str(it["id"])) or it.get("name"))
             if nm in gtnames:
+                namesP[nm][1] += v
+            mem = [g for g in own.get(int(it["id"]), []) if g in gvol]
+            if mem:                                   # perfect item naming: the kept item carries the name of the (largest) GT item it owns
+                names[gname[max(mem, key=lambda g: gvol[g])]][1] += v
+            elif nm in gtnames:                       # orphan fragment: its own name
                 names[nm][1] += v
             else:
                 un += v
@@ -105,7 +121,7 @@ def scene_arm(j: dict, key: str, var: str, post: str, gi: dict, base: dict | Non
             A, B = gt[gl[a]], gt[gl[b]]
             if A["comp"] == B["comp"] and A["touching"] and B["touching"]:
                 sep.append({"same_name": A["name"] == B["name"], "sep": (not A["missed"]) and (not B["missed"]) and A["item"] != B["item"]})
-    return {"gt": gt, "names": dict(names), "tot": [sum(d["vol"] for d in gt.values()), tot_est], "unassigned": un, "sep": sep}
+    return {"gt": gt, "names": dict(names), "namesP": dict(namesP), "tot": [sum(d["vol"] for d in gt.values()), tot_est], "unassigned": un, "sep": sep}
 
 
 def load_arm(runs: Path, spec: str, scenes: list[tuple[str, str]], gtinfo: dict) -> dict:
@@ -175,11 +191,11 @@ def units(arm: dict, kind: str, filt=None, signed: bool = False) -> dict[str, np
         if kind == "item":
             v = [(g, x) for g, x in sorted(d["gt"].items()) if filt is None or filt(x)]
             e = np.array([(x["est"] / x["vol"] - 1) * 100 for g, x in v])
-        elif kind == "name":
+        elif kind in ("name", "nameP"):
             cnt = defaultdict(int)
             for x in d["gt"].values():
                 cnt[x["name"]] += 1
-            v = [(n, t) for n, t in sorted(d["names"].items()) if t[0] > 0 and (filt is None or filt({"name": n, "dup": cnt[n] >= 2}))]
+            v = [(n, t) for n, t in sorted(d["names" if kind == "name" else "namesP"].items()) if t[0] > 0 and (filt is None or filt({"name": n, "dup": cnt[n] >= 2}))]
             e = np.array([(t[1] / t[0] - 1) * 100 for n, t in v])
         else:
             e = np.array([(d["tot"][1] / d["tot"][0] - 1) * 100]) if d["tot"][0] > 0 else np.zeros(0)
@@ -221,29 +237,26 @@ def main(argv=None) -> None:
          f"Item-size tertile cuts (GT mL, pooled): {t1:.1f}, {t2:.1f}.\n"]
     res: dict = {"common": common, "arms": {}}
     L.append("## Headline (median APE %, [95 % CI]; signed bias = median of est/gt - 1, %)\n")
-    L.append("| arm | n items | per-item strict | d item vs ref | n names | per-name total | d name vs ref | n scans | per-scan total | d scan vs ref | item bias | name bias | unassigned vol % |")
-    L.append("|---|---|---|---|---|---|---|---|---|---|---|---|---|")
+    L.append("| arm | n items | per-item strict | d item vs ref | n names | per-name total (owner-named) | d name vs ref | per-name total (pipeline item names) | d nameP vs ref | n scans | per-scan total | d scan vs ref | item bias | name bias | unassigned vol % |")
+    L.append("|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|")
     sub = {k: {"scenes": {s: v for s, v in x["scenes"].items() if s in common}} for k, x in arms.items()}
-    U = {(k, kind): units(sub[k], kind) for k in arms for kind in ("item", "name", "scan")}
+    U = {(k, kind): units(sub[k], kind) for k in arms for kind in ("item", "name", "nameP", "scan")}
     for k in arms:
         r = {}
-        for kind in ("item", "name", "scan"):
+        for kind in ("item", "name", "nameP", "scan"):
             r[kind] = boot_stat(U[(k, kind)], common, B)
             r["d_" + kind] = None if k == a.ref else paired(U[(k, kind)], U[(a.ref, kind)], common, B)
         cells = [k]
-        for kind in ("item", "name", "scan"):
+        for kind in ("item", "name", "nameP", "scan"):
             st, dd = r[kind], r["d_" + kind]
-            cells += [str(st[3]), fmt(st), "ref" if dd is None else fmt(dd)]
+            cells += ([str(st[3])] if kind != "nameP" else []) + [fmt(st), "ref" if dd is None else fmt(dd)]
         bi = boot_stat(units(sub[k], "item", signed=True), common, B)
         bn = boot_stat(units(sub[k], "name", signed=True), common, B)
         un = sum(d["unassigned"] for d in sub[k]["scenes"].values()) / max(sum(d["tot"][1] for d in sub[k]["scenes"].values()), 1e-9) * 100
         cells += [fmt(bi), fmt(bn), f"{un:.1f}"]
         L.append("| " + " | ".join(cells) + " |")
-        res["arms"][k] = {"item": r["item"], "name": r["name"], "scan": r["scan"], "bias_item": bi, "bias_name": bn, "unassigned_pct": un,
-                          "d_item": r["d_item"], "d_name": r["d_name"], "d_scan": r["d_scan"]}
-    strata = {
-        "sparse": (lambda x: True, lambda sc: sparse(sc)), "crowded": (lambda x: True, lambda sc: not sparse(sc)),
-    }
+        res["arms"][k] = {"item": r["item"], "name": r["name"], "nameP": r["nameP"], "scan": r["scan"], "bias_item": bi, "bias_name": bn, "unassigned_pct": un,
+                          "d_item": r["d_item"], "d_name": r["d_name"], "d_nameP": r["d_nameP"], "d_scan": r["d_scan"]}
     cont = {s: gtinfo[f"{sset}:{c}"]["container"] for sset, c in scenes for s in [c]}
 
     def table(title, kind, defs):
@@ -266,6 +279,9 @@ def main(argv=None) -> None:
     table("Per-NAME total median APE by stratum", "name", [
         ("all", allsc, None), ("sparse", sparse, None), ("crowded", lambda s: not sparse(s), None),
         ("plate", lambda s: cont[s] == "plate", None), ("bowl", lambda s: cont[s] != "plate", None),
+        ("name has >=2 instances", allsc, lambda x: x["dup"]), ("single-instance name", allsc, lambda x: not x["dup"])])
+    table("Per-NAME total median APE, pipeline's own item names, by stratum", "nameP", [
+        ("all", allsc, None), ("sparse", sparse, None), ("crowded", lambda s: not sparse(s), None),
         ("name has >=2 instances", allsc, lambda x: x["dup"]), ("single-instance name", allsc, lambda x: not x["dup"])])
     L.append("\n## Touching GT pairs kept as two separate items (pair-separated rate, %)\n")
     L.append("| arm | different-name touching pairs | same-name touching pairs |\n|---|---|---|")

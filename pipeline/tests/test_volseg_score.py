@@ -11,7 +11,7 @@ def toy_json(vols, owners=None):
     return {"items": [{"id": i, "name": "a" if i == 1 else "b", "volume_ml": v, "volume_pipeline_ml": v} for i, v in vols.items()], "gt_match": {"gt_items": gt_items, "items": items}}
 
 
-GI = {"items": {"1": {"name": "a", "touching": True, "comp": 1, "hidden_frac": 0.1}, "2": {"name": "b", "touching": True, "comp": 1, "hidden_frac": 0.1}}}
+GI = {"items": {"1": {"name": "a", "scored": True, "touching": True, "comp": 1, "hidden_frac": 0.1}, "2": {"name": "b", "scored": True, "touching": True, "comp": 1, "hidden_frac": 0.1}}}
 
 
 def test_plain_and_oracles():
