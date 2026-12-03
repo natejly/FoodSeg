@@ -250,3 +250,47 @@ def run_ood(pool: pd.DataFrame, test: pd.DataFrame, out: Path, ckpt: str, tag: s
     (out / f"ood_{tag}.json").write_text(json.dumps(res, indent=1, default=float))
     pd.concat(rows.values()).to_csv(out / f"ood_rows_{tag}.csv", index=False)
     return res
+
+
+def _tables(a):
+    import glob
+    pool = D.load_pool(a.runs, "sam")
+    pool, _ = D.attach_pts(pool, sorted(sum([glob.glob(f"{a.pts}/{s}_*.npz") for s in ("v3train", "v3val", "gtrain", "gval")], [])))
+    pool.attrs.update(D.load_pool(a.runs, "sam").attrs)
+    ood = {}
+    for nm in ("v7h", "pilot"):
+        d = D.load_flat_dir(Path(a.runs) / "ood" / nm, nm)
+        t, _ = D.attach_pts(d, sorted(glob.glob(f"{a.pts}/{nm}_*.npz")))
+        t.attrs.update(d.attrs)
+        ood[nm] = t
+    return pool, ood
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser()
+    ap.add_argument("cmd", choices=["cv", "ood", "cvgt"])
+    ap.add_argument("--runs", default="/tmp/volmodel/runs")
+    ap.add_argument("--pts", default="/tmp/volmodel/pts")
+    ap.add_argument("--ckpt", default="/home/nate/Thesis/results/plated_volume/frozen/stack_sam_v2.pkl")
+    ap.add_argument("--out", type=Path, default=Path("/tmp/volmodel/out"))
+    ap.add_argument("--key", default="group_asset")
+    ap.add_argument("--lc", action="store_true")
+    a = ap.parse_args(argv)
+    a.out.mkdir(parents=True, exist_ok=True)
+    if a.cmd == "cvgt":
+        gt = D.load_pool(a.runs, "gt")
+        r = run_cv(gt, a.out, a.ckpt, f"pool_gt_{a.key}", a.key, lc=a.lc)
+        print(json.dumps(r["table"], default=float)[:2000])
+        return
+    pool, ood = _tables(a)
+    if a.cmd == "cv":
+        r = run_cv(pool, a.out, a.ckpt, f"pool_sam_{a.key}", a.key, lc=a.lc)
+        print(json.dumps(r["table"], default=float)[:2000])
+    else:
+        for nm, t in ood.items():
+            r = run_ood(pool, t, a.out, a.ckpt, nm)
+            print(nm, json.dumps(r["table"], default=float)[:1800])
+
+
+if __name__ == "__main__":
+    main()

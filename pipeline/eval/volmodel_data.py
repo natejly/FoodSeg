@@ -19,11 +19,19 @@ GATE_MIN_ITEMS = 2
 BOOT, SEED = 10000, 0
 
 
-def load_dir_tree(root, label_from_dir: bool = True) -> pd.DataFrame:
-    """root/<set>/<scene>.json run_meal results (as eval.runmeal_learned_run / eval.samlift_run write) -> item table with group keys.  scene = '<set>:<scene>'."""
-    res, _ = rm_data.load_results(root, "")
-    for r in res:                                                   # the JSON's own set label can differ from the directory it sits in
-        pass
+def load_flat_dir(d, label: str) -> pd.DataFrame:
+    """d/<scene>.json run_meal results (as eval.samlift_run writes) -> item table with group keys; `label` replaces the JSON's own set name.  scene = '<label>:<scene>'."""
+    rs = [json.loads(f.read_text()) for f in sorted(Path(d).glob("*.json"))]
+    rs = [r for r in rs if "error" not in r]
+    for r in rs:
+        r["set"] = label
+    items, scenes, _, gts = rm_data.build(rs)
+    return _decorate(items, scenes, gts)
+
+
+def load_pool(root, cond: str) -> pd.DataFrame:
+    """root/<cond>/<set>/<scene>.json (the stack's 820-scene training pool, cond sam | gt)."""
+    res, _ = rm_data.load_results(root, cond)
     items, scenes, _, gts = rm_data.build(res)
     return _decorate(items, scenes, gts)
 
