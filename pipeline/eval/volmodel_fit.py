@@ -219,6 +219,7 @@ def run_cv(df: pd.DataFrame, out: Path, ckpt: str, tag: str, key: str = "group_a
             curve.append({"train_group_frac": frac, "approx_train_groups": int(round(0.64 * grp * frac)), "M2_strict_med_ape_mean_over_reps": float(np.mean(vals)), "reps": [float(v) for v in vals]})
         res["learning_curve_M2"] = curve
     (out / f"cv_{tag}.json").write_text(json.dumps(res, indent=1, default=float))
+    np.savez(out / f"cv_preds_{tag}.npz", **{f"{n}__{k}": np.asarray(v, float) for n, p in preds.items() for k, v in p.items()})
     pd.concat(rows.values()).to_csv(out / f"cv_rows_{tag}.csv", index=False)
     return res
 
@@ -294,3 +295,77 @@ def main(argv=None):
 
 if __name__ == "__main__":
     main()
+
+
+# ------------------------------------------------------------------ M4 aggregation (outputs of eval.volmodel_m4 run)
+def m4_oof(df: pd.DataFrame, outdir, arch: str, mode: str, key: str, seeds=(0,), k: int = 5) -> dict | None:
+    """Assemble the CV predictions of the point network (mean over seeds of the quantile heads, per-fold CQR offset averaged) into arrays aligned with df."""
+    u = _usable(df)
+    ui = u.index.to_numpy()
+    res = mode == "residual"
+    out = {n: np.full(len(df), np.nan) for n in ("vol", "lo", "hi", "width")}
+    for f in range(k):
+        zs = []
+        for s in seeds:
+            p = Path(outdir) / f"{arch}_{mode}_{key}_s{s}_f{f}.npz"
+            if not p.exists():
+                return None
+            zs.append(np.load(p))
+        te = zs[0]["te"]
+        q = np.mean([z["pred_te"] for z in zs], 0)
+        Q = float(np.mean([z["Q"] for z in zs]))
+        b = np.log(np.maximum(u["v_pipe"].to_numpy(float)[te], FLOOR)) if res else 0.0
+        out["vol"][ui[te]] = np.exp(b + q[:, 1])
+        out["lo"][ui[te]] = np.exp(b + q[:, 0] - Q)
+        out["hi"][ui[te]] = np.exp(b + q[:, 2] + Q)
+        out["width"][ui[te]] = q[:, 2] - q[:, 0] + 2 * Q
+    return out
+
+
+def m4_table(df: pd.DataFrame, outdir, key: str, seeds=(0,), base_preds=None) -> dict:
+    """base_preds: {name: pred dict} of M0 / M1cv / M2 on the same folds (from cv_predict)."""
+    preds = dict(base_preds or {})
+    npar = {}
+    for arch in ("pointnet", "pn2", "pn2h", "dgcnn"):
+        for mode in ("residual", "direct"):
+            p = m4_oof(df, outdir, arch, mode, key, seeds)
+            if p is not None:
+                preds[f"M4_{arch}_{mode}"] = p
+    rows = {n: D.strict_rows(df, fill_geo(df, p["vol"]), n) for n, p in preds.items()}
+    out = {"key": key, "table_vs_M1cv": [table_row(n, r, rows["M1cv"] if n != "M1cv" else None) for n, r in rows.items()],
+           "table_vs_M2": [table_row(n, r, rows["M2"]) for n, r in rows.items() if n != "M2"],
+           "calibration": [calibration(df, preds[n], n) for n in preds if "lo" in preds[n]],
+           "scan_total": {}}
+    for n, p in preds.items():
+        s = D.scan_total_ape(df, fill_geo(df, p["vol"]))
+        pt, lo, hi, nn = D.boot_median(s)
+        out["scan_total"][n] = {"med": pt, "ci": (lo, hi), "n": nn}
+    out["breakdown"] = breakdowns({n: r for n, r in rows.items() if n in ("M0", "M1cv", "M2") or "dgcnn_residual" in n}, df)
+    return out
+
+
+# ------------------------------------------------------------------ allocation arm: fractions of the group (scene) total, total kept from the geometric pipeline
+def run_fraction_arm(df: pd.DataFrame, key: str = "group_asset", k: int = 5, seed: int = 0, extra: bool = True) -> dict:
+    """For each scene with >= 2 scored items: predict every item's share of the scene's (scored-item) volume, keep the geometric scene total.
+    y_i = log[(t_i / sum t) / (v_i / sum v)]; share_hat_i proportional to (v_i / sum v) exp(yhat_i), renormalised in the scene; est_i = share_hat_i * sum v.
+    This reallocates volume between items and cannot change the scene total (it isolates the allocation term of LADDER.md)."""
+    cols = D.model_columns(df, True, False, extra=extra and "p_n_pts" in df.columns)
+    u = _usable(df).copy()
+    cnt = u.groupby("scene")["item_id"].transform("size")
+    u = u[cnt >= 2]
+    ui = u.index.to_numpy()
+    uu = u.reset_index(drop=True)
+    sv = uu.groupby("scene")["v_pipe"].transform("sum").to_numpy(float)
+    st = uu.groupby("scene")["target_ml"].transform("sum").to_numpy(float)
+    y = np.clip(np.log((uu["target_ml"].to_numpy(float) / st) / (uu["v_pipe"].to_numpy(float) / sv)), -CLIP, CLIP)
+    folds = D.group_folds(uu, key, k, seed)
+    yhat = np.full(len(uu), np.nan)
+    for tr, te in folds:
+        c = [c for c in cols if uu.iloc[tr][c].nunique(dropna=True) > 1]
+        m = HGB(loss="absolute_error", random_state=seed, **HP).fit(uu.iloc[tr][c].to_numpy(np.float32), y[tr])
+        yhat[te] = m.predict(uu.iloc[te][c].to_numpy(np.float32))
+    w = (uu["v_pipe"].to_numpy(float) / sv) * np.exp(yhat)
+    wsum = pd.Series(w).groupby(uu["scene"].to_numpy()).transform("sum").to_numpy()
+    est = np.full(len(df), np.nan)
+    est[ui] = (w / wsum) * sv
+    return {"vol": est}
