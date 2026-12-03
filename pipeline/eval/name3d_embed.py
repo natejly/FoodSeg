@@ -178,7 +178,9 @@ def main(argv=None) -> None:
         m = cls(path, a.device)
         res = {"_meta": {"name": name, "path": path, "n_params": m.n_params, "templates": TEMPLATE}}
         for src in a.srcs.split(","):
-            res[src] = retrieve(m, instance_sets(a.b0, a.n3d, src, scenes), v1, v2)
+            inst = instance_sets(a.b0, a.n3d, src, scenes)
+            if inst:
+                res[src] = retrieve(m, inst, v1, v2)
         (a.out / f"retrieval_{name}.json").write_text(json.dumps(res))
         res["_meta"]["seconds"] = round(time.time() - t0, 1)
         print(name, "params", m.n_params, "s", res["_meta"]["seconds"], flush=True)
