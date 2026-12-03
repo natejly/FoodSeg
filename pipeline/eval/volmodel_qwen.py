@@ -151,7 +151,7 @@ def cmd_embed(a):
     from transformers import AutoModelForImageTextToText, AutoTokenizer
     names = json.loads(Path(a.names).read_text())
     tok = AutoTokenizer.from_pretrained(MODEL)
-    model = AutoModelForImageTextToText.from_pretrained(MODEL, torch_dtype=torch.bfloat16)
+    model = AutoModelForImageTextToText.from_pretrained(MODEL, dtype=torch.float32)       # bf16 on CPU gave NaN hidden states for 23 of 127 names
     model.eval()
     E = []
     with torch.no_grad():
