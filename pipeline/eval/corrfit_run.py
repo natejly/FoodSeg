@@ -93,8 +93,8 @@ def rung_of(poses: str, depth: str) -> str:
     return r or "B"
 
 
-def tag_of(poses: str, depth: str, dish: str) -> str:
-    return f"p{poses}_d{depth}_{dish}"
+def tag_of(poses: str, depth: str, dish: str, masks: str = "gt") -> str:
+    return f"p{poses}_d{depth}_{dish}" + ("" if masks == "gt" else f"_m{masks}")
 
 
 def _nan_none(v):
@@ -175,10 +175,10 @@ def fingerprint_ok(pv) -> bool:
     return bool(pv) and (pv == F.PLATED_STACK_V2_FP or pv in F.FINGERPRINT_ALIASES.get(F.PLATED_STACK_V2_FP, {}))
 
 
-def run_scene(scene: str, out_dir, manifest: dict, split_tab: dict, scans_root, poses: str = "pipeline", depth: str = "pipeline", dish: str = "adopted", scan_dir=None) -> dict:
+def run_scene(scene: str, out_dir, manifest: dict, split_tab: dict, scans_root, poses: str = "pipeline", depth: str = "pipeline", dish: str = "adopted", scan_dir=None, masks: str = "gt", dump=None, sset=None) -> dict:
     """Run one scene, write OUT/<tag>/<scene>.json (also on failure: {'error': ...}); returns the written dict."""
     out_dir = Path(out_dir)
-    tag = tag_of(poses, depth, dish)
+    tag = tag_of(poses, depth, dish, masks)
     f = out_dir / tag / f"{scene}.json"
     f.parent.mkdir(parents=True, exist_ok=True)
     mrow = manifest.get(scene)
@@ -188,7 +188,7 @@ def run_scene(scene: str, out_dir, manifest: dict, split_tab: dict, scans_root, 
     sd = Path(scan_dir) if scan_dir else resolve_scan(scene, mrow, scans_root)
     res: dict
     try:
-        if not (sd / "gt/masks/instances.json").exists() or not any((sd / "gt/masks").glob("*.png")):
+        if masks == "gt" and (not (sd / "gt/masks/instances.json").exists() or not any((sd / "gt/masks").glob("*.png"))):
             raise FileNotFoundError(f"no GT masks under {sd}/gt/masks")
         from eval.volseg_run import run_one
         rec: dict = {}
@@ -196,7 +196,8 @@ def run_scene(scene: str, out_dir, manifest: dict, split_tab: dict, scans_root, 
         if dish != "adopted":
             from eval.dishfit_arms import make_arm
             kw["dish_fn"] = make_arm(dish, rec)
-        r = run_one(sd, meta["split"] or "nightgen", rung_of(poses, depth), "gt", None, out_dir / "_work", tag, kw, None, None, "sam", 3.0)
+        (out_dir / "_work" / tag / rung_of(poses, depth) / (sset or meta["split"] or "nightgen")).mkdir(parents=True, exist_ok=True)
+        r = run_one(sd, sset or meta["split"] or "nightgen", rung_of(poses, depth), masks, Path(dump) if dump else None, out_dir / "_work", tag, kw, None, None, "sam", 3.0)
         r.pop("kw", None)
         rows, srow = build_rows(r, scene, meta, split_tab)
         srow.update(poses=poses, depth=depth, dish_arm=dish, rung=rung_of(poses, depth), scan_dir=str(sd), fingerprint_ok=fingerprint_ok(r.get("pipeline_version")),
@@ -238,6 +239,8 @@ def main(argv=None) -> None:
     ap.add_argument("--depth", default="pipeline", choices=["pipeline", "clean"])
     ap.add_argument("--dish", default="adopted")
     ap.add_argument("--paths", action="store_true", help="--list is '<set>\\t<scan dir>' (external scenes, e.g. segbench DEV/TEST): not required to be in the manifest, split='ext'")
+    ap.add_argument("--masks", default="gt", choices=["gt", "sam"], help="sam: replay SAM dump (needs --dump <root>/<set>/<scene>.npz and --paths with '<set>\\t<scan dir>' lines); tag gets _msam")
+    ap.add_argument("--dump", default=None)
     ap.add_argument("--claim", action="store_true", help="work stealing between array tasks (mkdir claim per scene)")
     ap.add_argument("--retry-errors", action="store_true", help="re-run scenes whose existing output is an error")
     ap.add_argument("--deadline-min", type=float, default=None)
@@ -245,18 +248,20 @@ def main(argv=None) -> None:
     a = ap.parse_args(argv)
     scenes = list(a.scenes)
     ext: dict = {}
+    ssets: dict = {}
     if a.list and a.paths:
         for ln in a.list.read_text().splitlines():
             if ln.strip():
                 p = ln.split("\t")[-1].strip()
                 ext[Path(p).name] = p
+                ssets[Path(p).name] = ln.split("\t")[0].strip()
         scenes += list(ext)
     elif a.list:
         scenes += [ln.split("\t")[0].strip() for ln in a.list.read_text().splitlines() if ln.strip()]
     if a.shuffle_seed is not None:
         np.random.default_rng(a.shuffle_seed).shuffle(scenes)
     manifest, split_tab = load_manifest(a.manifest), load_split(a.split_json)
-    tag, t0 = tag_of(a.poses, a.depth, a.dish), time.time()
+    tag, t0 = tag_of(a.poses, a.depth, a.dish, a.masks), time.time()
     for sc in scenes:
         if a.deadline_min and (time.time() - t0) / 60 > a.deadline_min:
             print("deadline reached, stopping", flush=True)
@@ -269,7 +274,7 @@ def main(argv=None) -> None:
         if a.claim and not claim(a.out, tag, sc):
             continue
         t = time.time()
-        res = run_scene(sc, a.out, manifest, split_tab, a.scans_root, a.poses, a.depth, a.dish, ext.get(sc))
+        res = run_scene(sc, a.out, manifest, split_tab, a.scans_root, a.poses, a.depth, a.dish, ext.get(sc), a.masks, a.dump, ssets.get(sc))
         print(sc, tag, "ERROR " + res["error"] if "error" in res else f"ok {time.time() - t:.0f}s rows={len(res['rows'])} scored={res['scene_row']['n_scored_rows']}", flush=True)
 
 
