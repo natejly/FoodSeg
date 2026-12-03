@@ -1,0 +1,252 @@
+"""M0 - M3 of the learned volume model study (models pre-declared in docs/VOLUME_MODEL.md section 3), group-held-out cross-validation and frozen out-of-distribution scoring.
+
+    python -m eval.volmodel_fit cv    --pool DIR... --out OUT     asset-grouped CV on the pool (M0, M1cv, M2, M3, + ablations), learning curve, calibration
+    python -m eval.volmodel_fit ood   ...                         models fitted on the whole pool, frozen, scored on v7h / pilot (MetaFood3D plated)
+
+Models (all predict per item; the geometric estimate is the run_meal `volume_ml` = `v_pipe`):
+  M0   geometric, uncorrected.
+  M1   frozen results/plated_volume/frozen/stack_sam_v2.pkl (trained on the whole pool: IN-SAMPLE on pool rows, honest only on out-of-pool sets).
+  M1cv the same recipe as the stack (synth_learn.rm_model default Spec, squared-error point head, every pipeline column, name-aware, NO new features) refit inside each CV fold.
+  M2   gradient-boosted quantile regression of y = log(true / geometric), q10 / q50 / q90, all pipeline columns + height-field columns (eval.volmodel_pts), CQR-calibrated.
+  M3   the same learner, target log(true volume) directly, every volume-valued input removed (volume_free), so the geometric estimate is not an input.
+Fixed hyper-parameters (declared before fitting, no tuning on any test fold): HistGradientBoosting depth 3, 200 iterations, lr 0.05, min leaf 20, l2 1.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+from sklearn.ensemble import HistGradientBoostingRegressor as HGB
+
+from eval import volmodel_data as D
+from synth_learn import rm_apply as A
+from synth_learn import rm_model as M
+
+HP = dict(learning_rate=0.05, max_iter=200, max_depth=3, min_samples_leaf=20, l2_regularization=1.0, early_stopping=False)
+QS = (0.1, 0.5, 0.9)
+CLIP = 3.0
+FLOOR = 1.0
+
+
+class QGB:
+    """Quantile gradient boosting with split-conformal (CQR) calibration from group-OOF predictions on the training rows."""
+
+    def __init__(self, cols, base_log: bool = True, seed: int = 0, inner_key: str = "group_asset"):
+        self.cols, self.base_log, self.seed, self.inner_key = cols, base_log, seed, inner_key
+
+    def _y(self, d):
+        t = np.log(np.maximum(d["target_ml"].to_numpy(float), 1e-3))
+        return np.clip(t - self._b(d), -CLIP, CLIP) if self.base_log else t
+
+    def _b(self, d):
+        return np.log(np.maximum(np.nan_to_num(d["v_pipe"].to_numpy(float), nan=FLOOR), FLOOR)) if self.base_log else np.zeros(len(d))
+
+    def _fit_heads(self, X, y):
+        return {q: HGB(loss="quantile", quantile=q, random_state=self.seed, **HP).fit(X, y) for q in QS}
+
+    def fit(self, d: pd.DataFrame):
+        self.cols = [c for c in self.cols if d[c].nunique(dropna=True) > 1]
+        X, y = d[self.cols].to_numpy(np.float32), self._y(d)
+        self.heads = self._fit_heads(X, y)
+        folds = D.group_folds(d.reset_index(drop=True), self.inner_key, 4, self.seed)
+        lo, hi = np.full(len(d), np.nan), np.full(len(d), np.nan)
+        for tr, te in folds:
+            h = self._fit_heads(X[tr], y[tr])
+            a, b = h[0.1].predict(X[te]), h[0.9].predict(X[te])
+            lo[te], hi[te] = np.minimum(a, b), np.maximum(a, b)
+        ok = np.isfinite(lo)
+        s = np.maximum(lo[ok] - y[ok], y[ok] - hi[ok])
+        n = len(s)
+        self.Q = float(np.quantile(s, min(1.0, np.ceil((n + 1) * 0.8) / n), method="higher")) if n else 0.0
+        return self
+
+    def predict(self, d: pd.DataFrame) -> dict:
+        X = d.reindex(columns=self.cols).to_numpy(np.float32)
+        b = self._b(d)
+        q10, q50, q90 = (self.heads[q].predict(X) for q in QS)
+        lo, hi = np.minimum(q10, q90) - self.Q, np.maximum(q10, q90) + self.Q
+        return {"vol": np.exp(b + q50), "lo": np.exp(b + lo), "hi": np.exp(b + hi), "width": hi - lo, "lr": q50}
+
+
+def _usable(df):
+    return df[(df["gate"]) & (df["scored"])]
+
+
+def m1_predict(df: pd.DataFrame, ckpt: str) -> np.ndarray:
+    """Frozen stack_sam_v2 on an item table (scene-wise gate inside predict_tables); returns the corrected volume per row (v_pipe where the gate is closed)."""
+    models, meta = M.load_ckpt(ckpt)
+    io, _, _ = A.predict_tables(models, meta, df)
+    return io["v_learned"].to_numpy(float)
+
+
+def cv_predict(df: pd.DataFrame, make, key: str = "group_asset", k: int = 5, seed: int = 0, train_frac_groups: float | None = None, rng=None) -> dict:
+    """Group-held-out CV over the usable rows; returns arrays aligned with df (NaN outside usable rows)."""
+    u = _usable(df)
+    ui = u.index.to_numpy()
+    folds = D.group_folds(u.reset_index(drop=True), key, k, seed)
+    out = {n: np.full(len(df), np.nan) for n in ("vol", "lo", "hi", "width")}
+    for tr, te in folds:
+        dtr = u.iloc[tr]
+        if train_frac_groups is not None:
+            g = dtr[key].unique()
+            keep = (rng or np.random.default_rng(seed)).choice(g, max(2, int(round(len(g) * train_frac_groups))) if train_frac_groups < 1 else len(g), replace=False)
+            dtr = dtr[dtr[key].isin(keep)]
+        mdl = make().fit(dtr)
+        p = mdl.predict(u.iloc[te])
+        for n in out:
+            out[n][ui[te]] = p[n]
+    return out
+
+
+def fill_geo(df, est):
+    """Geometric volume wherever the model gave no prediction (ungated scenes, orphans)."""
+    e = np.asarray(est, float).copy()
+    m = ~np.isfinite(e)
+    e[m] = df["v_pipe"].to_numpy(float)[m]
+    return e
+
+
+def table_row(name, rows, base_rows=None):
+    pt, lo, hi, n = D.boot_median(rows)
+    mo = ~rows["unmatched"].to_numpy()
+    mpt, mlo, mhi, mn = D.boot_median(rows, mask=mo)
+    d = {"model": name, "n": n, "strict_med_ape": pt, "ci": (lo, hi), "matched_med_ape": mpt, "matched_ci": (mlo, mhi),
+         "bias_med_signed": float(np.nanmedian(rows.loc[mo, "signed"]))}
+    if base_rows is not None:
+        d["paired_vs_base"] = D.paired_delta(rows, base_rows)
+    return d
+
+
+def calibration(df, p, name):
+    """Coverage of the 80 % interval, sharpness (median hi/lo), and whether the width ranks the error (Spearman, top-20 % width flag lift)."""
+    u = df[(df["gate"]) & (df["scored"])]
+    idx = u.index.to_numpy()
+    t = u["target_ml"].to_numpy(float)
+    lo, hi, w, v = p["lo"][idx], p["hi"][idx], p["width"][idx], p["vol"][idx]
+    ok = np.isfinite(lo) & np.isfinite(hi)
+    cov = float(np.mean((t[ok] >= lo[ok]) & (t[ok] <= hi[ok])))
+    err = np.abs(np.log(v[ok] / t[ok]))
+    from scipy.stats import spearmanr
+    rho = float(spearmanr(w[ok], err).statistic)
+    thr = np.quantile(w[ok], 0.8)
+    flag = w[ok] >= thr
+    ape = np.abs(v[ok] / t[ok] - 1)
+    return {"model": name, "coverage80": cov, "median_hi_over_lo": float(np.median(hi[ok] / lo[ok])), "spearman_width_vs_abs_logerr": rho,
+            "median_ape_flagged_top20pct_width": float(np.median(ape[flag])), "median_ape_rest": float(np.median(ape[~flag])), "n": int(ok.sum())}
+
+
+def breakdowns(rows_by_model: dict, df) -> list[dict]:
+    out = []
+    for name, rows in rows_by_model.items():
+        m = ~rows["unmatched"].to_numpy()
+        r = rows[m]
+        tert = D.tertile_labels(r["target"].to_numpy())
+        subsets = {"all_matched": np.ones(len(r), bool), "touching(GT touch>0.02)": (r["touch"] > 0.02).to_numpy(), "isolated": (r["touch"] <= 0.02).to_numpy(),
+                   "sparse(<=3 kept)": (r["n_kept"] <= 3).to_numpy(), "crowded(>=5 kept)": (r["n_kept"] >= 5).to_numpy(),
+                   "size small": tert == "small", "size mid": tert == "mid", "size large": tert == "large", "bowl": (r["container"] == "bowl").to_numpy(), "plate": (r["container"] == "plate").to_numpy()}
+        for s, mk in subsets.items():
+            if mk.sum() >= 5:
+                pt, lo, hi, n = D.boot_median(r, mask=mk)
+                out.append({"model": name, "subset": s, "n": n, "med_ape": pt, "ci": (lo, hi), "bias": float(np.median(r["signed"].to_numpy()[mk]))})
+    return out
+
+
+def build_models(df, use_extra=True):
+    cols_all = D.model_columns(df, True, False, extra=use_extra)
+    cols_pipe = D.model_columns(df, True, False, extra=False)
+    cols_free = D.model_columns(df, True, True, extra=use_extra)
+    return cols_all, cols_pipe, cols_free
+
+
+class M1cv:
+    """The stack's recipe (rm_model.Spec defaults, squared-error point head, quantile heads, CQR from group-OOF) on the pipeline columns only."""
+
+    def __init__(self, cols, seed=0):
+        self.cols, self.seed = cols, seed
+
+    def fit(self, d):
+        d = d.reset_index(drop=True)
+        y = M.target_of(d)
+        self.b = M.fit(M.Spec(), d, self.cols, y, "v_pipe", self.seed)
+        folds = D.group_folds(d, "group_asset", 4, self.seed)
+        o = M.oof(d, folds, M.Spec(), self.cols, y, "v_pipe", self.seed)
+        Q, _ = M.calibrated(o, y)
+        M.with_cqr(self.b, Q)
+        return self
+
+    def predict(self, d):
+        p = self.b.predict(d.reset_index(drop=True))
+        return {"vol": p["vol"], "lo": p["q10"], "hi": p["q90"], "width": p["width"]}
+
+
+def run_cv(df: pd.DataFrame, out: Path, ckpt: str, tag: str, key: str = "group_asset", reps: int = 1, lc: bool = True) -> dict:
+    out.mkdir(parents=True, exist_ok=True)
+    cols_all, cols_pipe, cols_free = build_models(df, use_extra="p_n_pts" in df.columns)
+    res: dict = {"tag": tag, "key": key, "n_rows_usable": int(len(_usable(df))), "n_groups": int(_usable(df)[key].nunique()), "n_scenes": int(_usable(df)["scene"].nunique()),
+                 "ncols": {"all": len(cols_all), "pipe": len(cols_pipe), "free": len(cols_free)}}
+    preds = {}
+    preds["M0"] = {"vol": df["v_pipe"].to_numpy(float)}
+    preds["M1_frozen_INSAMPLE"] = {"vol": m1_predict(df, ckpt)}
+    preds["M1cv"] = cv_predict(df, lambda: M1cv(cols_pipe), key)
+    preds["M2"] = cv_predict(df, lambda: QGB(cols_all), key)
+    preds["M2_pipecols"] = cv_predict(df, lambda: QGB(cols_pipe), key)
+    preds["M3_volume_free"] = cv_predict(df, lambda: QGB(cols_free, base_log=False), key)
+    rows = {n: D.strict_rows(df, fill_geo(df, p["vol"]), n) for n, p in preds.items()}
+    base = rows["M1cv"]
+    base0 = rows["M0"]
+    res["table"] = [table_row(n, r, base if n not in ("M1cv",) else None) for n, r in rows.items()]
+    res["table_vs_M0"] = [table_row(n, r, base0) for n, r in rows.items() if n != "M0"]
+    res["breakdown"] = breakdowns(rows, df)
+    res["calibration"] = [calibration(df, preds[n], n) for n in ("M1cv", "M2", "M2_pipecols", "M3_volume_free")]
+    tot = {}
+    for n, p in preds.items():
+        s = D.scan_total_ape(df, fill_geo(df, p["vol"]))
+        pt, lo, hi, nn = D.boot_median(s)
+        tot[n] = {"scan_total_med_ape": pt, "ci": (lo, hi), "n_scenes": nn, "bias": float(np.median(s["signed"]))}
+    res["scan_total"] = tot
+    if lc:
+        grp = _usable(df)[key].nunique()
+        curve = []
+        for frac in (0.1, 0.2, 0.4, 0.7, 1.0):
+            vals = []
+            for rep in range(3 if frac < 1 else 1):
+                p = cv_predict(df, lambda: QGB(cols_all), key, seed=0, train_frac_groups=frac, rng=np.random.default_rng(100 + rep))
+                r = D.strict_rows(df, fill_geo(df, p["vol"]), "lc")
+                vals.append(D.boot_median(r, B=500)[0])
+            curve.append({"train_group_frac": frac, "approx_train_groups": int(round(0.64 * grp * frac)), "M2_strict_med_ape_mean_over_reps": float(np.mean(vals)), "reps": [float(v) for v in vals]})
+        res["learning_curve_M2"] = curve
+    (out / f"cv_{tag}.json").write_text(json.dumps(res, indent=1, default=float))
+    pd.concat(rows.values()).to_csv(out / f"cv_rows_{tag}.csv", index=False)
+    return res
+
+
+def fit_all(df, cols_all, cols_pipe, cols_free):
+    return {"M1cv": M1cv(cols_pipe).fit(_usable(df)), "M2": QGB(cols_all).fit(_usable(df)), "M3_volume_free": QGB(cols_free, base_log=False).fit(_usable(df))}
+
+
+def run_ood(pool: pd.DataFrame, test: pd.DataFrame, out: Path, ckpt: str, tag: str) -> dict:
+    cols_all, cols_pipe, cols_free = build_models(pool, use_extra="p_n_pts" in pool.columns)
+    models = fit_all(pool, cols_all, cols_pipe, cols_free)
+    preds = {"M0": {"vol": test["v_pipe"].to_numpy(float)}, "M1_frozen": {"vol": m1_predict(test, ckpt)}}
+    for n, m in models.items():
+        pr = m.predict(test)
+        full = {k: np.where(((test["gate"]) & (test["scored"])).to_numpy(), v, np.nan) for k, v in pr.items()}
+        preds[n] = full
+    # predictions for non-scored gated rows are not needed; scan totals use geometric there
+    rows = {n: D.strict_rows(test, fill_geo(test, p["vol"]), n) for n, p in preds.items()}
+    res = {"tag": tag, "n_items": int(len(rows["M0"])), "n_scenes": int(rows["M0"]["scene"].nunique())}
+    res["table"] = [table_row(n, r, rows["M1_frozen"] if n != "M1_frozen" else None) for n, r in rows.items()]
+    res["table_vs_M0"] = [table_row(n, r, rows["M0"]) for n, r in rows.items() if n != "M0"]
+    res["breakdown"] = breakdowns(rows, test)
+    res["calibration"] = [calibration(test, preds[n], n) for n in ("M1cv", "M2", "M3_volume_free")]
+    res["scan_total"] = {}
+    for n, p in preds.items():
+        s = D.scan_total_ape(test, fill_geo(test, p["vol"]))
+        pt, lo, hi, nn = D.boot_median(s)
+        res["scan_total"][n] = {"scan_total_med_ape": pt, "ci": (lo, hi), "n_scenes": nn, "bias": float(np.median(s["signed"]))}
+    (out / f"ood_{tag}.json").write_text(json.dumps(res, indent=1, default=float))
+    pd.concat(rows.values()).to_csv(out / f"ood_rows_{tag}.csv", index=False)
+    return res
