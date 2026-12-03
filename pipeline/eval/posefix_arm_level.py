@@ -348,6 +348,41 @@ def cmd_eval(a) -> None:
             print(sd.name, "ERROR", repr(e), traceback.format_exc()[-800:], flush=True)
 
 
+# ------------------------------------------------------------------ real scans (cluster CPU): table normal vs the ARKit +Y axis, no GT
+def real_scan(sd: Path) -> dict:
+    """Angle between the table-plane normal and +Y (the frame's gravity) per frame (largest RANSAC plane of each frame's cloud, 3-D world points from the exported poses) and for the fused cloud
+    (g1 ring estimate and the coarse plane).  Real scans have no GT: the table is assumed horizontal, so the angle is the frame's up error plus the table's own tilt / fit error."""
+    from eval import posefix_consist as C
+    sd = Path(sd)
+    rows = C.load_rows(sd)
+    P = np.array([r["transform"] for r in rows], float)
+    per = []
+    for r, T in zip(rows, P):
+        dep, conf, K = C.read_frame(sd, r)
+        pw = C.to_world(C.cam_points(dep, conf, K), T)
+        if len(pw) < 1000:
+            continue
+        pc = C.frame_cloud(pw, T[:3, 3])
+        if len(np.asarray(pc.points)) < 500:
+            continue
+        n, d, inl = C.fit_plane(pc)
+        if len(inl) < 300:
+            continue
+        n = n if n @ Y >= 0 else -n
+        per.append(angle_deg(n, Y))
+    pts = fused_cloud(sd, P)
+    est = estimate_up(pts, "g1")
+    return {"scan": sd.name, "n_frames": len(rows), "per_frame_deg": per, "per_frame_median": float(np.median(per)) if per else None,
+            "per_frame_p90": float(np.percentile(per, 90)) if per else None, "fused_coarse_deg": est["coarse_tilt_deg"], "fused_g1_deg": angle_deg(est["u_hat"], Y) if est["valid"] else None}
+
+
+def cmd_real(a) -> None:
+    a.out.mkdir(parents=True, exist_ok=True)
+    out = [real_scan(Path(d)) for d in a.scans]
+    (a.out / "real_up.json").write_text(json.dumps(out, indent=1, default=float))
+    print(json.dumps(out, indent=1, default=float))
+
+
 # ------------------------------------------------------------------ aggregation (local)
 def _ci(x, B):
     return PE.boot_median(np.array([v for v in x if v is not None and np.isfinite(v)], float), B)
@@ -437,10 +472,12 @@ def main(argv=None) -> None:
     p = sp.add_parser("eval")
     p.add_argument("--list", type=Path, required=True); p.add_argument("--out", type=Path, required=True)
     p.add_argument("--shard", type=int, default=0); p.add_argument("--nshards", type=int, default=1)
+    p = sp.add_parser("real")
+    p.add_argument("--scans", type=Path, nargs="+", required=True); p.add_argument("--out", type=Path, required=True)
     p = sp.add_parser("agg")
     p.add_argument("--eval", type=Path, required=True); p.add_argument("--out", type=Path, required=True); p.add_argument("--boot", type=int, default=5000)
     a = ap.parse_args(argv)
-    {"eval": cmd_eval, "agg": cmd_agg}[a.cmd](a)
+    {"eval": cmd_eval, "agg": cmd_agg, "real": cmd_real}[a.cmd](a)
 
 
 if __name__ == "__main__":
