@@ -1,0 +1,27 @@
+{
+ "A1": {
+  "agg": "p",
+  "beta": 3.0,
+  "d0": 0.0,
+  "f_bi": null,
+  "tau_bg": null
+ },
+ "A2": {
+  "agg": "p",
+  "beta": 3.0,
+  "d0": 0.0,
+  "f_bi": null,
+  "lam_c": 0.5,
+  "lam_o": 0.25,
+  "lam_s": 0.0,
+  "lam_v": 0.0,
+  "tau_bg": null
+ },
+ "A3": {
+  "agg": "p",
+  "beta": 3.0,
+  "d0": 0.0,
+  "f_bi": null,
+  "tau_bg": null
+ }
+}

@@ -217,10 +217,12 @@ def name_colour(sd: SceneData, cfg: dict) -> np.ndarray:
 def item_mass(sd: SceneData, i: int, name: str) -> float:
     from foodscan.density_table import estimate_mass
     it = sd.items[i]
-    try:
-        return float(estimate_mass(name, None, it["env"], it["foot"], it["height"])["mass_g"])
-    except Exception:                                                                       # noqa: BLE001
-        return float(it["mass_pipeline"] or 0.0)
+    if name not in it.setdefault("_mass", {}):
+        try:
+            it["_mass"][name] = float(estimate_mass(name, None, it["env"], it["foot"], it["height"])["mass_g"])
+        except Exception:                                                                   # noqa: BLE001
+            it["_mass"][name] = float(it["mass_pipeline"] or 0.0)
+    return it["_mass"][name]
 
 
 def evidence_matrix(sd: SceneData, cfg: dict, st: dict | None = None) -> tuple[np.ndarray, dict]:
@@ -279,8 +281,9 @@ def solve(sd: SceneData, S: np.ndarray, st: dict, cfg: dict) -> tuple[dict, dict
     cost = np.full((n, T + n), 1e9)
     for s, k in enumerate(slots):
         cost[:, s] = -S[:, k] - M
-    for i in range(n):
-        cost[i, T + i] = -S[i, best[i]]
+    flag = (st["bg"] > cfg["tau_bg"]) if cfg.get("tau_bg") is not None else np.zeros(n, bool)
+    for i in range(n):                                    # an instance that looks like background is the first candidate for "extra" (-> non-food) when instances outnumber slots
+        cost[i, T + i] = -S[i, best[i]] - (M / 2 if flag[i] else 0.0)
     r, c = linear_sum_assignment(cost)
     col = {int(a): int(b) for a, b in zip(r, c)}
 
