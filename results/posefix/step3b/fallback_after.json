@@ -1,0 +1,32 @@
+{
+ "B (stored)": {
+  "n": 25,
+  "fallback": 12,
+  "fit_tilt_median": 1.9540639198433942
+ },
+ "g_level_g1": {
+  "n": 25,
+  "fallback": 5,
+  "fit_tilt_median": 0.04805341488607313
+ },
+ "g1_cap8": {
+  "n": 25,
+  "fallback": 1,
+  "fit_tilt_median": 0.030159793264359618
+ },
+ "g2": {
+  "n": 25,
+  "fallback": 5,
+  "fit_tilt_median": 0.34426846993144944
+ },
+ "g3": {
+  "n": 25,
+  "fallback": 6,
+  "fit_tilt_median": 0.10907107709029479
+ },
+ "g4": {
+  "n": 25,
+  "fallback": 5,
+  "fit_tilt_median": 0.04805341488607313
+ }
+}
