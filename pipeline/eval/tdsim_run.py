@@ -89,7 +89,7 @@ def run_one(sd: Path, dump: Path | None, root: Path, variant: str, sset: str, co
                 res["pose_eval"] = pe
                 z = np.load(lp)
                 lp2 = cl / "lift_aligned.npz"
-                np.savez_compressed(lp2, lift_label=z["lift_label"], xyz=(z["xyz"].astype(float) @ R.T + tt).astype(np.float32))
+                np.savez_compressed(lp2, **{**{k: z[k] for k in z.files}, "xyz": (z["xyz"].astype(float) @ R.T + tt).astype(np.float32)})
                 lp_use = lp2
             else:
                 lp_use = lp
