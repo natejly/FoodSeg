@@ -46,7 +46,7 @@ def load(runs, arms, sset, split):
     return {v: ([r for r in rr if r["scene"] in common], [d for d in dd if d["scene"] in common]) for v, (rr, dd) in R.items()}, common
 
 
-def splits(rows, H, tert):
+def splits(rows, H, tert, htert=None):
     s = {"all": rows}
     for k in ("plate", "bowl"):
         s[k] = [r for r in rows if r.get("container") == k]
@@ -55,6 +55,11 @@ def splits(rows, H, tert):
     s["large (tertile 3)"] = [r for r in rows if r["vol"] > tert[1]]
     s[f"thin (< {THIN_MM:g} mm tall)"] = [r for r in rows if H.get((r["scene"], r["gid"]), 1e9) < THIN_MM]
     s[f"thick (>= {THIN_MM:g} mm)"] = [r for r in rows if H.get((r["scene"], r["gid"]), -1) >= THIN_MM]
+    if htert:       # POST-HOC (the 15 mm threshold selected no item on DEV): height tertiles over the pooled scored items
+        hh = lambda r: H.get((r["scene"], r["gid"]), np.nan)      # noqa: E731
+        s[f"flat (height tertile 1, <= {htert[0]:.0f} mm)"] = [r for r in rows if hh(r) <= htert[0]]
+        s[f"mid height (tertile 2)"] = [r for r in rows if htert[0] < hh(r) <= htert[1]]
+        s[f"tall (height tertile 3, > {htert[1]:.0f} mm)"] = [r for r in rows if hh(r) > htert[1]]
     return s
 
 
@@ -75,9 +80,11 @@ def main(argv=None):
     H = heights(a.gen, common)
     pooled = [r["vol"] for v in arms for r in R[v][0]]
     tert = tuple(np.percentile(pooled, [100 / 3, 200 / 3])) if pooled else (0.0, 0.0)
+    hv = [H[(r["scene"], r["gid"])] for v in arms for r in R[v][0] if (r["scene"], r["gid"]) in H]
+    htert = tuple(np.percentile(hv, [100 / 3, 200 / 3])) if hv else None
     md = [f"split={a.split} (DEV = scene number % 4 in 0,1), {len(common)} scenes common to all arms; GT-volume tertile cuts {tert[0]:.1f} / {tert[1]:.1f} mL; thin = vertical extent < {THIN_MM:g} mm. APE %, median [95 % scene-clustered bootstrap CI].", "",
           "| arm | n items / scenes | strict item median APE | per-name median APE | signed bias median % | dish median APE | dish signed median % | missed % |", "|---|---|---|---|---|---|---|---|"]
-    res = {"split": a.split, "scenes": sorted(common), "tertiles_ml": tert, "arms": {}, "paired": {}}
+    res = {"split": a.split, "scenes": sorted(common), "tertiles_ml": tert, "height_tertiles_mm": htert, "arms": {}, "paired": {}}
     for v in arms:
         s = T.arm_stats(*R[v], B=a.boot)
         res["arms"][v] = s
@@ -86,7 +93,7 @@ def main(argv=None):
     md += ["", "Paired differences (A - B; negative = A better), strict item APE, same (scene, GT item) rows:", "",
            "| A | B | split | n items / scenes | median B -> A | delta of medians | mean per-item delta |", "|---|---|---|---|---|---|---|"]
     for A_, B_ in contrasts:
-        sa, sb = splits(R[A_][0], H, tert), splits(R[B_][0], H, tert)
+        sa, sb = splits(R[A_][0], H, tert, htert), splits(R[B_][0], H, tert, htert)
         for k in sb:
             pr = T.paired(sa[k], sb[k], B=a.boot)
             res["paired"].setdefault(f"{A_} - {B_}", {})[k] = pr

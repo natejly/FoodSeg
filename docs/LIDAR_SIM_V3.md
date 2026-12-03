@@ -1,6 +1,6 @@
 # lidar_v3: sparse-dToF + RGB-guided upsampling LiDAR model (opt-in)
 
-Status 2026-12-03: model, tests, evidence base and the ARKitScenes validation are done; the plate-scale re-finalization and the volume comparison (steps 3b, 4) are **not run**: the Bouchet ssh control master was lost at ~01:54 EST (see COORDINATION.md) and the kept raw renders live on the cluster. Everything needed is staged (section 6). Nothing in the "effect on conclusions" section below is a result.
+Status 2026-12-03 (updated after the cluster came back): model, tests, evidence base, ARKitScenes validation (incl. temporal statistics), plate-range label-free validation, error maps and the paired volume comparison (57 tdsim scenes, 172 scored items) are done. Cluster code `$S/lidarsim/code_d5c943af` = commit d5c943af; all outputs on scratch `$S/lidarsim/` (runs, var, results, maps, labelfree), small result files in `results/lidarsim/`.
 
 ## 1. Evidence base
 
@@ -37,7 +37,7 @@ Real ARKit statistics (294 frames, 12 scenes; `results/lidarsim/arkit/`, scene-c
 | confidence level shares 0 / 1 / 2 | 1.07 / 3.32 / 95.6 % |
 | Spearman of confidence with abs error / edge distance | -0.13 / +0.19 (confidence is weakly informative) |
 
-Temporal correlation of error and the dense-sequence statistics: job `lidarsim_arkit_stats` (35544804) on the cluster has the raw sequences; output not retrieved (ssh blocked).
+Full rerun with real intrinsics and the dense raw sequences (3 scenes, 10 Hz bursts; `results/lidarsim/arkit_full/`, job 35585560; the first run 35544804 failed because the zips extracted nested, 0 frames): the far-from-edge error stats are unchanged by the real intrinsics (MAD 13.6 mm). Temporal: correlation of the pose-warped error (lowres minus Faro reference) between frames separated by 0.1 / 0.2 / 0.3 / 0.6 / 0.9 s is 0.55 / 0.47 / 0.39 / 0.30 / 0.22 (frame-mean removed 0.55 / 0.45 / 0.37 / 0.29 / 0.22; same-pixel unwarped 0.35 / 0.22 / 0.15 / 0.08 / 0.02), so the error is largely persistent in the world frame (bias-like, partly reference error), not white per frame. lidar_v3 has a world-frame persistent bias plus independent per-frame anchor/dense noise; its temporal correlation was not measured against this (the ARKit simulation used c2w = identity), unverified.
 
 ### The two real plate scans (iPad14,3)
 Label-free statistics `results/lidarsim/labelfree/summary.md` (tool `pipeline/eval/lidarsim_labelfree.py`, 2 scans / 160 frames vs 18 sim scans / 432 frames; scenes differ, only 2 real scans). Selected: conf-2 share real 0.990 vs sim iphone_v2 recipe v1 / v2 0.963 / 0.987; flat 9x9-patch RMS 0.15 mm real vs 0.62 / 0.29; power at 0.3 cycles/px 0.04 vs 0.66 / 0.40 mm^2; PSD slope 0.2-0.5 cycles/px -2.4 vs -0.43 / -1.2; real low-confidence pixels touch another low-confidence pixel in 99.5 % of cases (sim 21 / 13 %): real low confidence comes in patches, sim in speckle; blobs > 3 mm per 10k px 1.2 vs 123 / 48. (The "0.44 mm real vs 0.48 sim" quoted in the audit uses a different patch definition and was not reproduced.)
@@ -80,20 +80,68 @@ The simulator is run on the ARKit highres depth + wide RGB of 120 of the 294 fra
 
 Reading: iphone_v2 keeps edges at 3.2 px but never follows RGB edges (slope 0.01 vs 0.50), over-preserves small bumps (0.85 vs 0.53) and has a fifth of the real error spread and a fifth of the real fine-scale residual at room scale. v3 with the fitted structure reproduces edge width, bleed, RGB following and bump survival within ~0.1 on the survival slopes, and its confidence is as weakly informative as the real one. The fine-scale residual is now ~1.5x too large, and the room-scale error magnitude needs the large `arkit_room` bias, which is not a sensor-precision claim.
 
-## 4. Validation 2 (plate range): NOT RUN
-v2 vs v3 vs real label-free statistics on plate-range scenes and depth error maps vs `gt/depth_clean` (edges of food items, small items, plate rim) need the kept raw renders (cluster). Staged: `scripts/bouchet/lidarsim_stage.sbatch` stages `labelfree`, `maps` (`eval/lidarsim_maps.py`).
+## 4. Validation 2 (plate range)
+### 4a. Label-free statistics, 2 real plate scans vs 24 simulated scans (576 frames) per variant
+`results/lidarsim/labelfree_plate/summary.md` (cluster job lidarsim_labelfree/2; scenes differ from the real ones; only 2 real scans; sim variants = tdsim s903xxx DEV scenes re-finalized). Selected rows (mean over scans):
 
-## 5. Effect on volume conclusions: NOT RUN
-Plan (all staged; scenes = the 60 tdsim scenes s903xxx with kept raw, GT masks and the shared SAM dump; DEV = scene number % 4 in 0,1 is primary, TEST reported separately; parameters were fitted on ARKit only, so frozen before any volume run): variants `lidar` (iphone_v2 baseline, GEN/scans), `v3p` (primary), `v3a`, `v3` (defaults), `v3p_g16`/`v3p_g36` (dot-density), `v3p_noleak`, `v3p_noanchornoise`; arms `<variant>_sam`, `<variant>_gt` through `eval.tdsim_run` (adopted C1 volume arm, learned correction OFF: `eval.lidarsim_score` reads uncorrected volumes only), poses = shared exported ARKit poses, plus a GT-pose/clean-depth reference (`lidclean`, from the tdsim variants). Scoring `eval/lidarsim_score.py`: strict per-item APE, per-name, per-scan (dish) with scene-clustered bootstrap CIs and N, splits by GT-volume tertile and thin (< 15 mm) vs thick, paired v3 - v2 differences, GT-mask - SAM-mask contrast per sensor (PAIRS), TrueDepth-vs-LiDAR contrast if the tdsim `td` arm is available. Thin/thick threshold 15 mm and the DEV-primary rule are fixed here before any result.
+| statistic | real | iphone_v2 | v3 default | v3p (primary) | v3a |
+|---|---|---|---|---|---|
+| conf 2 share | 0.9895 | 0.9636 | 0.9824 | 0.9897 | 0.9333 |
+| low-conf pixels touching another low-conf pixel | 0.995 | 0.217 | 0.977 | 0.971 | 0.985 |
+| mean abs residual vs 7x7 median on low-conf non-edge px (mm) | 0.54 | 3.12 | 1.19 | 0.92 | 0.51 |
+| flat 9x9 patch RMS median (mm) | 0.150 | 0.571 | 0.576 | 0.643 | 0.677 |
+| 3 px high-pass sigma (mm) | 0.227 | 0.381 | 0.658 | 0.700 | 0.622 |
+| PSD slope 0.2-0.5 cycles/px | -2.38 | -0.48 | -3.89 | -3.25 | -3.17 |
+| PSD at 0.3 cycles/px (mm^2) | 0.039 | 0.571 | 0.513 | 0.974 | 0.725 |
+| edge width median (px) / share <= 1.5 px | 3.38 / 0.002 | 4.02 / 0.001 | 3.59 / 0.060 | 2.59 / 0.330 | 2.52 / 0.337 |
+| edge RGB-gradient rank | 0.945 | 0.730 | 0.698 | 0.728 | 0.742 |
+| corr(log depth grad, RGB grad) | 0.427 | 0.318 | 0.375 | 0.458 | 0.445 |
+| temporal sigma 3-6 cm baseline (mm) | 1.88 | 2.76 | 2.60 | 2.60 | 2.88 |
 
-## 6. Run (when ssh is back)
-```
-SHA=$(git rev-parse --short=8 HEAD); git archive HEAD pipeline scripts | ssh ... "mkdir -p $S/lidarsim/code_$SHA && tar -x -C $S/lidarsim/code_$SHA"; copy data/density from $P/tdsim/code_*/data
-export CODE=$S/lidarsim/code_$SHA NSHARD=8 VARIANTS=v3p,v3a,v3,v3p_g16,v3p_g36,v3p_noleak,v3p_noanchornoise
-sbatch --array=0-7 --job-name=lidarsim_make --export=ALL STAGE=make ...     # (export STAGE first; --export=ALL only)
-STAGE=lists; STAGE=run VARIANT=lidar|v3p|... COND=sam|gt; STAGE=score ARMS=... BASE=lidar_sam SPLIT=dev OUTN=dev_sam; STAGE=labelfree; STAGE=maps SCENE=s903000
-```
-Also needed: retrieve `$S/lidarsim/out/` (job 35544804: temporal and dense-sequence ARKit statistics, with real intrinsics) to `results/lidarsim/arkit_full/`; run `pytest tests/test_lidar_profiles.py tests/test_simv2_regression.py` on the cluster env (the two iphone_v2 bit-identity tests need open3d, absent locally; the lidar_v3 agent verified bit-identity against the pre-change `lidar.py` locally).
+Reading. What v3 fixes at plate range: the spatial structure of low confidence (contiguous patches, as real; v2 was speckle, 0.22) and the conf-2 share. What it does NOT fix, and what is worse than v2: the fine-scale noise level is 4x the real one in the flat-patch definition (0.64 vs 0.15 mm, v2 0.57) and the power at 0.3 cycles/px is 25x real (v2 15x); its spectrum slope is steeper than real (-3.3 vs -2.4; v2 -0.5 is flatter). Edges are too sharp at plate range (33 % of edges <= 1.5 px wide vs 0.2 % real; the ARKit-fitted edge sharpness does not transfer to plates, where real edges are 3.4 px wide) and the edge-RGB rank (0.73) is far below real (0.945). Ablations (v3p_noleak, v3p_noanchornoise: same patch RMS 0.643 / 0.633, same PSD) show the excess fine-scale power comes from the dense noise and the sharp-guide solver, not from texture leakage or anchor noise. The "plate" preset therefore matches ARKit structure but is mis-calibrated for plate-range noise and edge width; it was frozen before the volume runs and not retuned afterwards (see 7).
 
-## 7. Unverified
-Plate-range behaviour of every fitted number; the 24x24 regular grid; anchor-vs-network split of the real pipeline; texture leakage (no data constraint); 4:3 anisotropic dot pitch; confidence spatial structure; temporal error correlation; the Faro reference's own error (the -16 mm offset may be reference or sensor); that effects on volume transfer from ARKit-tuned structure to a 0.3 m plate; all of sections 4 and 5.
+### 4b. Error maps vs gt/depth_clean (scenes s903000, s903004, s903008, s903029, s903033, frames 3 and 12)
+Figures and per-region numbers: `results/lidarsim/maps/*.png|json` (median over 10 frame-panels; error = depth - clean, clean-depth-derived regions; MAD-sigma / RMS in mm):
+
+| region | iphone_v2 | v3p | v3a |
+|---|---|---|---|
+| flat | 1.98 / 2.13 | 1.13 / 2.58 | 5.96 / 6.84 |
+| plate rim | 2.31 / 2.73 | 2.33 / 5.74 | 6.60 / 8.18 |
+| small-object proxy | 1.86 / 2.23 | 2.02 / 4.53 | 6.54 / 7.74 |
+| edge band | 6.70 / 8.70 | 6.01 / 10.95 | 10.45 / 12.92 |
+
+By eye (s903000): v2 errors are smooth low-frequency blobs plus thin lines on the plate rim and item outlines; v3p errors are quieter on flat areas but have item-sized +-10 mm lobes (food items partly pulled toward the plate level, dark halos around them) and speckle in the table region; v3a has large +-10 mm patches (the room-scale bias terms).
+
+## 5. Effect on volume conclusions (paired, tdsim s903xxx, 57 scenes / 172 scored items; DEV = scene number % 4 in 0,1 = 29 scenes / 93 items, TEST 28 / 79)
+Setup actually run: adopted C1 volume arm via `eval.tdsim_run` (SAM 3 masks from the shared dump = `sam`; GT instance masks = `gt`; oracle names; shared exported ARKit poses; learned correction OFF, raw volumes), arms re-run from scratch under one code version (d5c943af) for iphone_v2 (`lidar`), `lidar_v3` plate preset (`v3p`, primary), room-scale preset (`v3a`), class defaults (`v3`), TrueDepth (`td`), noise-free LiDAR grid (`lidclean`), plus ablations. Scoring `eval/lidarsim_score.py`: strict item APE (missed = 100 %; none missed), per-name, per-scan (dish), scene-clustered bootstrap CIs (10000), same rows paired. Raw tables: `results/lidarsim/volume/{main_dev,main_test,main_all,abl_dev,abl_all,gt4_*}/summary.{md,json}`. The pre-registered thin threshold (vertical extent < 15 mm) selected NO item (all items are taller), so the thin/thick split is reported post hoc as height tertiles (<= 34 / 34-41 / > 41 mm; flat = tertile 1). The earlier "25 DEV scenes, 15 % / 18 % with and without correction" figures were on other scenes and are not directly comparable; the iphone_v2 baseline here is 17.1 % [12.9, 22.2] over 57 scenes.
+
+Median strict item APE % [95 % CI], all 57 scenes (172 items):
+
+| sensor arm | SAM masks | GT masks | signed bias, SAM masks (median %) | dish APE, SAM masks |
+|---|---|---|---|---|
+| iphone_v2 | 17.1 [12.9, 22.2] | 18.0 [13.2, 23.5] | +15.9 [10.2, 21.9] | 16.7 [8.4, 23.3] |
+| lidar_v3 plate (primary) | 16.6 [12.0, 22.5] | 15.7 [12.7, 21.0] | +7.3 [1.4, 15.5] | 15.8 [9.8, 22.3] |
+| lidar_v3 class defaults | 14.5 [10.9, 17.8] | 13.1 [10.5, 18.1] | +8.0 [1.8, 13.5] | 13.1 [10.3, 18.1] |
+| lidar_v3 arkit_room | 23.6 [20.4, 27.5] | 22.1 [18.2, 24.7] | +16.2 [7.0, 22.0] | 20.8 [16.9, 25.6] |
+| TrueDepth (td) | 16.3 [12.2, 22.7] | 17.3 [12.2, 24.6] | +14.1 [7.9, 21.9] | 15.6 [8.8, 21.8] |
+| noise-free LiDAR grid | 13.0 [10.8, 17.0] | 13.2 [10.2, 17.7] | +8.3 [-1.4, 15.5] | 9.3 [7.7, 13.7] |
+
+Paired differences (A - B, negative = A better; delta of medians [CI]; "mean" = mean per-item difference), all 57 scenes:
+- v3 plate - iphone_v2, SAM masks: -0.5 [-5.1, 6.4] (mean -2.0 [-6.1, 2.1]); GT masks: -1.5 [-5.9, 4.3]. No detectable change in APE. By split: bowl -8.1 [-15.7, 6.2], plate -1.4 [-4.6, 4.4], small +3.2 [-10.3, 14.6], large -4.5 [-11.9, 3.6], flat +0.3 [-13.0, 8.9], tall +1.3 [-3.5, 5.7] (all CIs include 0).
+- v3 class defaults - iphone_v2 (SAM): -2.6 [-7.1, 2.3], mean -4.4 [-7.6, -1.2] (small improvement in the mean); bowl -14.2 [-18.7, -1.5].
+- v3 arkit_room - iphone_v2 (SAM): +6.5 [1.5, 11.2], mean +7.0 [2.6, 11.2]; plate items +9.7 [6.3, 16.2], tall +11.9 [4.2, 19.0]: the large room-scale bias terms hurt, significantly.
+- Signed error: iphone_v2 over-estimates volume (+15.9 %); v3 plate +7.3 %, noise-free grid +8.3 %: the sensor model sets the bias, not the APE (v3 defaults +8.0 %; arkit_room stays at +16.2 %). Dish signed median 16.7 -> 9.0 %.
+- Dot density (v3p_g16 / v3p / v3p_g36 = 256 / 576 / 1296 dots, SAM, all scenes): 17.5 / 16.6 / 14.7 %; g16 - v3p +0.9 [-4.4, 7.1] (plate items +5.0 [-1.1, 12.0], mean +7.2 [3.0, 11.9]); g36 - v3p -1.9 [-6.0, 1.5]. Sparser dots hurt plate items, denser help slightly.
+- Ablations: no texture leak 16.7 % (= v3p), no anchor noise/bias 17.7 % (+1.1 [-1.7, 3.0] vs v3p): neither random-error source moves volume.
+
+Do the earlier conclusions hold under v3?
+1. GT masks do not help: yes. GT - SAM, all 57 scenes: iphone_v2 +0.9 [-1.3, 3.8]; v3 plate -0.9 [-4.2, 1.5]; v3 defaults -1.5 [-3.2, 0.8]; v3 arkit_room -1.5 [-5.0, 1.5]; TrueDepth not tested separately here beyond the table (17.3 vs 16.3). No sensor shows an effect larger than ~2-4 points; the CIs exclude benefits above ~5 points.
+2. Depth matters (poses were NOT varied here: all arms share the exported poses, so "poses matter" is neither supported nor contradicted by this run): replacing the sensor by noise-free depth lowers APE: iphone_v2 - clean +4.1 [-0.1, 7.9] (mean +4.0 [1.1, 6.9]); v3 plate - clean +3.6 [-0.8, 9.1] (mean +1.9 [-1.6, 5.5]). Direction holds under v3, but v3 plate is closer to clean than v2 and the CI touches 0 in both.
+3. TrueDepth vs LiDAR indistinguishable: yes, under both: td - iphone_v2 -0.8 [-3.9, 4.0] (GT masks -0.7 [-4.8, 4.4]); td - v3 plate -0.3 [-5.7, 5.5] (GT +1.7 [-3.3, 7.1]); the CIs resolve differences of about 4-6 points only.
+New under v3: (a) the +16 % systematic over-estimate of iphone_v2 halves under v3 plate (7 %), i.e. part of it was sensor-model-specific; (b) results are sensitive to the persistent low-frequency bias of the sensor model (arkit_room +6.5 points), which is the least-constrained quantity at plate range (no real plate ground truth for depth).
+
+## 6. Reproduce
+Deploy `git archive HEAD pipeline scripts` + `data/density` to `$S/lidarsim/code_<sha>`; stages of `scripts/bouchet/lidarsim_stage.sbatch` (export variables, `--export=ALL`): `make` (array 0-7, VARIANTS=v3p,v3a,v3,v3p_g16,v3p_g36,v3p_noleak,v3p_noanchornoise), `lists`, `run` (VARIANT, COND), `score` (ARMS, BASE, PAIRS, SPLIT, OUTN), `labelfree`, `maps`. The ARKit tools: `eval/lidarsim_arkit_stats.py`, `eval/lidarsim_sim_on_arkit.py`, `eval/lidarsim_fit.py`. Cluster pytest of the iphone_v2 bit-identity tests did not run: they skip because the archive has no git history (6 skipped, 31 passed). Independent local check instead (script in this session, not committed): `lidar.simulate` at HEAD vs `git show 0c88be30^:pipeline/synth/lidar.py` for iphone_v2 / iphone_v1 / legacy, 3 seeds each, depth, smooth_depth, conf, clean and RNG state all bit-identical.
+
+## 7. Unverified / open
+Plate-range noise and edge-width calibration of lidar_v3 (4a: 4x flat-patch noise, edges too sharp) was NOT corrected and the volume runs use that uncorrected preset; real plate error structure (bias, correlation in time) has no ground-truth depth, so the persistent-bias amplitude is an assumption that demonstrably matters (arkit_room); the thin-structure claim is untested (no item < 15 mm; flat items are 34 mm or less); poses were not varied; temporal correlation of v3 error not compared with the ARKit numbers; texture leakage unconstrained; 24x24 regular grid, dot pitch; the Faro reference's own error; only 57 scenes, CIs of +-4-6 points; ARKit tuning had no held-out scenes; TrueDepth arms use the tdsim variants as they were.
