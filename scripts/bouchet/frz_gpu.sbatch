@@ -11,6 +11,7 @@
 #   a    shipped 8B namer (vLLM Qwen3-VL-8B) on the prep crops, then the SAM 3 dumps (generic + 8B names + oracle names for the diagnostic arms + aux)
 #   b    A5: SigLIP 2 retrieval over the bundle crops, MiniCPM-V 4.6 closed-list choice (vLLM), then the SAM 3 dump of the A5 names (pass B)
 #   kfb  kcal fallback (shipped LLM ingredient breakdown, vLLM Qwen3-VL-8B) for the items the nutrition table cannot price: eval.frozen_run price
+#   real the whole chain for the real scans (ROOT/lists/R.txt; prep, names8b, dump, lift-a, bundle, A5, pass-B dump, run BASE + FROZEN1, price); use --time=06:00:00
 #   env: CODE  ROOT  MODE  [CAPS (default T0,T2)]  [ARMS (kfb)]  [CAPARG]  [NODRACLE=1: dump without the oracle-name prompts (real scans have no GT)]
 set -uo pipefail
 P=/nfs/roberts/project/cpsc4900/cpsc4900_njl36; S=/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36
@@ -52,6 +53,25 @@ case $MODE in
     export NAMING_MODEL=Qwen/Qwen3-VL-8B-Instruct
     serve Qwen/Qwen3-VL-8B-Instruct Qwen/Qwen3-VL-8B-Instruct 0.45 16384 5
     ( thesis; python -u -m eval.frozen_run price --root $ROOT --arms "${ARMS:-BASE,CAP,SEG,FROZEN1,ORN_T0,ORN_T2,GTM_T0,GTM_T2}" ${CAPARG:-} ) || rc=$?
+    unserve
+    ;;
+  real)   # the whole chain for the real scans (list ROOT/lists/R.txt, cap R): BASE and FROZEN1 only, no GT anywhere
+    export NAMING_MODEL=Qwen/Qwen3-VL-8B-Instruct
+    ( thesis; export CODE ROOT; python -u -m eval.frozen_run prep --root $ROOT --caps R ) || rc=$?
+    serve Qwen/Qwen3-VL-8B-Instruct Qwen/Qwen3-VL-8B-Instruct 0.45 16384 5
+    ( thesis; python -u -m eval.frozen_gpu names8b --root $ROOT --caps R ) || rc=$?
+    unserve
+    ( thesis; python -u -m eval.frozen_gpu dump --root $ROOT --caps R --no-oracle ) || rc=$?
+    ( thesis; python -u -m eval.frozen_run lift-a --root $ROOT --caps R; python -u -m eval.frozen_run bundle --root $ROOT --caps R ) || rc=$?
+    ( vlmenv; python -u -m eval.frozen_gpu a5-embed --root $ROOT --caps R --siglip $S/name3d/models/siglip2_so400m --vocab $S/name3d/b0/vocab.json ) || rc=$?
+    serve $S/name3d/models/minicpmv46 mcpm 0.45 20000 6
+    ( vlmenv; python -u -m eval.frozen_gpu a5-vlm --root $ROOT --caps R ) || rc=$?
+    unserve
+    ( thesis; python -u -m eval.frozen_gpu dumpb --root $ROOT --caps R ) || rc=$?
+    ( thesis; python -u -m eval.frozen_run run --root $ROOT --arms BASE,FROZEN1 --cap R ) || rc=$?
+    export NAMING_MODEL=Qwen/Qwen3-VL-8B-Instruct
+    serve Qwen/Qwen3-VL-8B-Instruct Qwen/Qwen3-VL-8B-Instruct 0.45 16384 5
+    ( thesis; python -u -m eval.frozen_run price --root $ROOT --arms BASE,FROZEN1 --cap R ) || rc=$?
     unserve
     ;;
   *) echo "unknown MODE $MODE"; exit 2;;
