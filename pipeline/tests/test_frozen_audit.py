@@ -538,3 +538,36 @@ def test_price_stage_clears_the_down_flag_per_name_and_reports_server_failures(t
     assert [x[2] for x in failed] == ["pear tart"] and failed[0][3].startswith("LLM call failed")
     done = {i["name"]: i["nutrition_provenance"]["kind"] for i in json.loads(f.read_text())["items"]}
     assert done == {"apple pie": "llm_ingredients", "pear tart": "generic", "plum cake": "llm_ingredients"}
+
+
+def test_keep_masks_saves_the_masks_the_run_used_without_the_raw_detections(tmp_path):
+    from eval import frozen_run as R
+    out = tmp_path / "out" / "masks"
+    (out / "raw").mkdir(parents=True)
+    (out / "raw" / "big.npz").write_bytes(b"x" * 100)
+    for i in range(3):
+        (out / f"{i:06d}.png").write_bytes(b"png%d" % i)
+        (out / f"{i:06d}.json").write_text("{}")
+    (out / "instances.json").write_text('{"1": {"name": "apple"}}')
+    sd = tmp_path / "scan" / "s1"
+    sd.mkdir(parents=True)
+    d = R.keep_masks(tmp_path, "FROZEN1", "confirm", sd, out)
+    assert d == tmp_path / "runs" / "FROZEN1" / "confirm" / "s1.masks"
+    assert sorted(p.name for p in d.iterdir()) == ["000000.json", "000000.png", "000001.json", "000001.png", "000002.json", "000002.png", "instances.json"]
+    (out / "000000.png").write_bytes(b"changed")
+    R.keep_masks(tmp_path, "FROZEN1", "confirm", sd, out)                              # idempotent, replaces
+    assert (d / "000000.png").read_bytes() == b"changed" and not (d.parent / "s1.masks.tmp").exists()
+    assert R.keep_masks(tmp_path, "BASE", "confirm", sd, tmp_path / "absent") is None
+
+
+def test_scene_rows_carry_the_refinement_and_carve_decisions(tmp_path, monkeypatch):
+    root, sds = make_root(tmp_path)
+    monkeypatch.setattr(FS, "convexity_by_gid", lambda sd: {1: 0.9, 2: 0.7})
+    f = root / "runs" / "BASE" / "confirm" / "s1.json"
+    j = json.loads(f.read_text())
+    j["support"] = {"pose_correct": {"mode": "off", "refine": {"mode": "refused", "gain_all": 0.268, "gain_obj": 0.371, "mask_note": "no masks"}}, "carve": {"mode": "auto", "used": False, "why": "gap"}}
+    f.write_text(json.dumps(j))
+    _, scenes, _ = FS.build_rows(root, ["BASE"], _lists(root), {}, tmp_path / "w", log=lambda *a: None)
+    r = {x["scene"]: x for x in scenes}
+    assert (r["s1"]["refine_mode"], r["s1"]["refine_gain_all"], r["s1"]["refine_gain_obj"], r["s1"]["carve_used"]) == ("refused", 0.268, 0.371, False)
+    assert r["s2"]["refine_mode"] is None                                            # a run without the record leaves the fields empty

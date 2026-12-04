@@ -96,6 +96,21 @@ def patched_shipped(names_fn=None, dump: Path | None = None):
         run_meal.run, naming.name_scan, segment.Sam3ImageBackend, M.PLATED_STACK, M._learned_record, nutrition.Nutrition.lookup = saved
 
 
+def keep_masks(root: Path, arm: str, sset: str, sd: Path, masks: Path) -> Path | None:
+    """SAVE (not compute) the per-frame label masks and instances.json the run actually used, next to its result file: runs/<arm>/<set>/<scene>.masks/ (the raw detections `raw/` are left out; they are in
+    the dump).  Sensitivity family M of docs/CONFIRM_PREREG.md (appendix B) gives these masks to run_meal FIRST (the supplied-mask entry point) so that the pose refinement sees them; keeping them means
+    it can be computed later on CPU without re-running SAM 3 or a namer (about 0.3 MB per cell)."""
+    if not Path(masks).is_dir():
+        return None
+    dst = root / "runs" / arm / sset / f"{sd.name}.masks"
+    tmp = dst.with_name(dst.name + ".tmp")
+    shutil.rmtree(tmp, ignore_errors=True)
+    shutil.copytree(masks, tmp, ignore=shutil.ignore_patterns("raw"))
+    shutil.rmtree(dst, ignore_errors=True)
+    os.replace(tmp, dst)
+    return dst
+
+
 def _items_pipeline_volume(items: list[dict]) -> None:
     for it in items:
         if it.get("volume_ml") is not None:
@@ -310,6 +325,7 @@ def run_shipped(arm: str, cap: str, sset: str, sd: Path, root: Path, poses: str)
     res, raw = _run_main(sd, cl, out, poses, _names_fn(names_rec["items"]), root / "dump" / cap / f"{sd.name}.npz")
     res.update(arm=arm, cap=cap, set=sset, scene=sd.name, scene_dir=str(sd), chain="shipped", names_source="qwen3-vl-8b name_scan", vlm_names=names_rec["names"], seconds=round(time.time() - t, 1))
     _save_run(root, arm, sset, sd, res, cl / "lift.npz", {"instances": np.array((out / "masks" / "instances.json").read_text()) if (out / "masks" / "instances.json").exists() else np.array("{}")})
+    keep_masks(root, arm, sset, sd, out / "masks")
     shutil.rmtree(cl, ignore_errors=True)
     shutil.rmtree(out, ignore_errors=True)
     return res
@@ -388,6 +404,7 @@ def run_frozen(arm: str, cap: str, sset: str, sd: Path, root: Path, poses: str, 
                a1={k: v for k, v in info.items()}, a1_assign={str(k): v for k, v in assign.items()}, seconds=round(time.time() - t, 1))
     inst_p = out / "masks" / "instances.json"
     _save_run(root, arm, sset, sd, res, cl / "lift.npz", {"instances": np.array(inst_p.read_text() if inst_p.exists() else "{}")})
+    keep_masks(root, arm, sset, sd, out / "masks")
     shutil.rmtree(work, ignore_errors=True)
     return res
 

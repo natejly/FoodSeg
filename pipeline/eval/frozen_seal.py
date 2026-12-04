@@ -415,14 +415,14 @@ def verify(a) -> int:
     return 1 if bad else 0
 
 
-def coordination_entry(seal: dict, check: dict | None = None) -> str:
+def coordination_entry(seal: dict, check: dict | None = None, seal_sha: str | None = None) -> str:
     """The text of the 'CONFIRM SEALED' entry for COORDINATION.md (docs/CONFIRM_PREREG.md 8.2 step 1 and appendix A)."""
     L = [f"## {time.strftime('%Y-%m-%d %H:%M')} (local) MAIN/seal - CONFIRM SEALED (docs/CONFIRM_PREREG.md 8.2; SEAL.json below)",
          f"- commit {seal['commit']}; N plate scenes in the frozen list = {seal['n_scenes']}" + (" (UNDERPOWERED: N < 100)" if seal["underpowered"] else "") + f"; by recipe {seal.get('by_recipe')}; by family status {seal.get('by_family_status')}.",
          f"- scene list sha256 {seal['scene_list_sha256']}; metadata (META.json) sha256 {seal['meta_sha256']}; confirmcap summary sha256 {seal.get('summary_sha256')} (inputs digest {seal.get('summary_inputs_digest')}); QA digest {seal.get('qa_digest')}.",
          "- variant roots (scenes with both variants): " + ", ".join(f"{k} {v['n']}" for k, v in seal["lists"].items()) + ".",
          "- scan-tree digests: " + "; ".join(f"{k} {v['sha256'][:16]}... ({v['n_files']} files)" for k, v in seal.get("trees", {}).items()) + ".",
-         f"- {len(seal['files'])} files hashed (whole pipeline/ tree, frz_ scripts, data/ tree of the deployment, frozen A1 config, the two documents); SEAL.json sha256 over the file: see below.",
+         f"- {len(seal['files'])} files hashed (whole pipeline/ tree, frz_ scripts, data/ tree of the deployment, frozen A1 config, the two documents); SEAL.json sha256 {seal_sha or '(compute it: sha256sum SEAL.json)'}.",
          f"- S9 (selection check, > 5 % absent for a T2 failure): {seal.get('s9')}",
          f"- E2-only scenes (S10; fail ONLY the near-plane gate; scored with the offending low frames removed): {len(seal.get('e2only_ids', []))} scenes, dropped frames {seal.get('e2only_dropped_frames')}.",
          "- attestations C1 (no image of a CONFIRM scan opened) and C2 (no method run / no error computed on CONFIRM) by MAIN/poolwide and MAIN/confirmcap: TO BE ENTERED BY THEM BEFORE THE RUN (the run may not start before they exist).",

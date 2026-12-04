@@ -50,7 +50,7 @@ MISMATCHES = [
 ITEM_FIELDS = ["arm", "scene", "gid", "true_name", "V_g", "convexity", "convex", "family", "family_fresh", "mesh_in_old_pool", "recipe", "variant", "found", "row_item", "V_hat", "ape", "signed",
                "pred_name", "exact", "price", "true_kcal", "pred_kcal", "k_ape", "mass_suspect", "volume_source"]
 SCENE_FIELDS = ["arm", "scene", "status", "failure_reason", "n_items", "extras", "absorbed", "extra_vol_share", "tot_v_ape", "tot_v_sgn", "tot_k_ape", "tot_k_sgn", "kcal_ok", "any_mass_suspect", "kcal_pop",
-                "missed_share", "runtime_s", "n_scored", "recipe", "hm_strict_diff_items"]
+                "missed_share", "runtime_s", "n_scored", "recipe", "hm_strict_diff_items", "refine_mode", "refine_gain_all", "refine_gain_obj", "carve_used"]
 
 
 # ------------------------------------------------------------------------------------------------------------------------------ truth, meta
@@ -244,6 +244,8 @@ def build_rows(root: Path, arms: list[str], lists: dict[str, dict], meta: dict, 
                     "pred_name": pname, "exact": int(lv["exact"]), "price": int(lv["price"]), "true_kcal": r["true"]["k"], "pred_kcal": ((r["pred"]["k"] or 0.0) if found else 0.0),
                     "k_ape": ai.get("k_ape"), "mass_suspect": int(bool(im.get("mass_suspect", False))), "volume_source": m.get("volume_source", "")})
             n_scored = len(rec["rows"])
+            sup = (j or {}).get("support") or {}                                                    # what the run recorded about the pose refinement and the carve gate (sensitivity family M, REAL_MASKS.md)
+            rf = ((sup.get("pose_correct") or {}).get("refine")) or {}
             kept_v = (sum((r["pred"]["v"] or 0.0) for r in rec["rows"] if r["pred"]) + sum((f["v"] or 0.0) for r in rec["rows"] for f in r["frags"]) + sum((e["v"] or 0.0) for e in rec["extras"]))
             extra_share = (sum((e["v"] or 0.0) for e in rec["extras"]) / kept_v) if kept_v > 0 else None       # M2: the share of the predicted volume that belongs to extras (not defined without a kept item)
             status = "ok" if reason is None else "pipeline_failure"
@@ -255,7 +257,8 @@ def build_rows(root: Path, arms: list[str], lists: dict[str, dict], meta: dict, 
                 "tot_v_ape": (float(av["tot_v_ape"][0]) if len(av["tot_v_ape"]) else 100.0), "tot_v_sgn": (float(av["tot_v_sgn"][0]) if len(av["tot_v_sgn"]) else -100.0),
                 "tot_k_ape": (float(av["tot_ape"][0]) if len(av["tot_ape"]) else None), "tot_k_sgn": (float(av["tot_sgn"][0]) if len(av["tot_sgn"]) else None),
                 "kcal_ok": int(kcal_ok), "any_mass_suspect": int(mass_susp), "kcal_pop": int(kcal_pop), "missed_share": (n_scored - n_found) / max(n_scored, 1),
-                "runtime_s": (j or {}).get("seconds"), "n_scored": n_scored, "recipe": m.get("recipe", ""), "hm_strict_diff_items": hm_diff})
+                "runtime_s": (j or {}).get("seconds"), "n_scored": n_scored, "recipe": m.get("recipe", ""), "hm_strict_diff_items": hm_diff,
+                "refine_mode": rf.get("mode"), "refine_gain_all": rf.get("gain_all"), "refine_gain_obj": rf.get("gain_obj"), "carve_used": (sup.get("carve") or {}).get("used")})
             if reason is not None:
                 crash.append({"arm": arm, "scene": sc, "status": "pipeline_failure", "failure_reason": reason, "log": str(f)})
         log(f"rows {arm}: {len(scenes)} scenes, {sum(1 for c in crash if c['arm'] == arm)} crash rows")
