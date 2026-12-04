@@ -1,0 +1,617 @@
+{
+ "N_plates": 21,
+ "N_items": 66,
+ "cumulative": {
+  "FROZEN1 (as built, T2)": {
+   "ape_median": [
+    21.797052696434992,
+    5.700853381695883,
+    31.5335725300142
+   ],
+   "signed_median": [
+    -2.9417821267464865,
+    -21.797052696434992,
+    1.4969970287524286
+   ],
+   "mean_ape": 20.15207432840478,
+   "p90": 43.32001556951265,
+   "ape_after_loo_global_factor": 20.206657999111364,
+   "n_plates": 21,
+   "signed_mean": -6.542005810239534,
+   "signed_sd": 25.702343494820003,
+   "bias_share_of_mean_square": 0.06084352423965558
+  },
+  "+ oracle names and counts (ORN_T2: same masks, A1 assignment)": {
+   "ape_median": [
+    9.447770214089884,
+    5.700853381695883,
+    16.664685563722013
+   ],
+   "signed_median": [
+    0.3348536050637805,
+    -7.966578580115147,
+    5.700853381695883
+   ],
+   "mean_ape": 13.39760984187086,
+   "p90": 30.073640460565134,
+   "ape_after_loo_global_factor": 11.791731978307629,
+   "n_plates": 21,
+   "signed_mean": 0.38210482571705656,
+   "signed_sd": 17.227140225193995,
+   "bias_share_of_mean_square": 0.0004917281376554719
+  },
+  "+ true volume (V swap on ORN_T2)": {
+   "ape_median": [
+    4.531358207083732,
+    3.3684651737177163,
+    10.006138613729627
+   ],
+   "signed_median": [
+    0.3155844939331893,
+    -4.089199136324015,
+    3.94675047203709
+   ],
+   "mean_ape": 8.871892397648958,
+   "p90": 18.878429674028187,
+   "ape_after_loo_global_factor": 5.906986065649821,
+   "n_plates": 21,
+   "signed_mean": 0.9005880168864729,
+   "signed_sd": 12.330227694629517,
+   "bias_share_of_mean_square": 0.005306393610977707
+  },
+  "+ true kcal per mL = density x kcal/g (E swap): matched items exact, extras left": {
+   "ape_median": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "signed_median": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "mean_ape": 0.3173894713229015,
+   "p90": 2.057110769560936e-14,
+   "ape_after_loo_global_factor": 0.0,
+   "n_plates": 21,
+   "signed_mean": 0.31738947132289835,
+   "signed_sd": 1.2973258964583698,
+   "bias_share_of_mean_square": 0.056473040541451476
+  }
+ },
+ "singles": {
+  "single: oracle names only (= ORN_T2)": {
+   "ape_median": [
+    9.447770214089884,
+    5.700853381695883,
+    16.664685563722013
+   ],
+   "signed_median": [
+    0.3348536050637805,
+    -7.966578580115147,
+    5.700853381695883
+   ],
+   "mean_ape": 13.39760984187086,
+   "p90": 30.073640460565134,
+   "ape_after_loo_global_factor": 11.791731978307629,
+   "n_plates": 21,
+   "signed_mean": 0.38210482571705656,
+   "signed_sd": 17.227140225193995,
+   "bias_share_of_mean_square": 0.0004917281376554719
+  },
+  "single: true volume only (V swap on FROZEN1)": {
+   "ape_median": [
+    11.303804816304138,
+    4.202678914000698,
+    21.37514204503695
+   ],
+   "signed_median": [
+    -1.3196292486357386,
+    -16.23616588466525,
+    3.0853002874644315
+   ],
+   "mean_ape": 18.555912351179597,
+   "p90": 49.2266869371639,
+   "ape_after_loo_global_factor": 13.792177362085845,
+   "n_plates": 21,
+   "signed_mean": -5.814561894850476,
+   "signed_sd": 26.149322141848724,
+   "bias_share_of_mean_square": 0.047114423183493376
+  },
+  "single: true kcal per mL only (E swap on FROZEN1, predicted volume kept)": {
+   "ape_median": [
+    10.07952319009504,
+    5.687073827926979,
+    15.694511533369845
+   ],
+   "signed_median": [
+    -1.4472163281373296,
+    -7.860046752967377,
+    6.940962670331816
+   ],
+   "mean_ape": 10.940635659909276,
+   "p90": 20.86030856486382,
+   "ape_after_loo_global_factor": 10.391366514529299,
+   "n_plates": 21,
+   "signed_mean": 0.26253777358804276,
+   "signed_sd": 13.509766470092817,
+   "bias_share_of_mean_square": 0.00037750606415856556
+  }
+ },
+ "after_names": {
+  "oracle names, then true volume only": {
+   "ape_median": [
+    4.531358207083732,
+    3.3684651737177163,
+    10.006138613729627
+   ],
+   "signed_median": [
+    0.3155844939331893,
+    -4.089199136324015,
+    3.94675047203709
+   ],
+   "mean_ape": 8.871892397648958,
+   "p90": 18.878429674028187,
+   "ape_after_loo_global_factor": 5.906986065649821,
+   "n_plates": 21,
+   "signed_mean": 0.9005880168864729,
+   "signed_sd": 12.330227694629517,
+   "bias_share_of_mean_square": 0.005306393610977707
+  },
+  "oracle names, then true kcal per mL only (volume error left)": {
+   "ape_median": [
+    10.07952319009504,
+    5.687073827926979,
+    13.683394656690865
+   ],
+   "signed_median": [
+    -1.4472163281373296,
+    -7.860046752967398,
+    6.940962670331816
+   ],
+   "mean_ape": 10.356158340497585,
+   "p90": 19.808907132202865,
+   "ape_after_loo_global_factor": 10.391366514529299,
+   "n_plates": 21,
+   "signed_mean": -0.321939545823651,
+   "signed_sd": 12.68104730851624,
+   "bias_share_of_mean_square": 0.0006441078408849164
+  }
+ },
+ "other": {
+  "BASE (shipped chain, stock capture)": {
+   "ape_median": [
+    32.02833018359692,
+    18.59684971467273,
+    66.70648540222801
+   ],
+   "signed_median": [
+    -31.928470914993596,
+    -43.8706882783037,
+    4.875709224278664
+   ],
+   "mean_ape": 39.017481855355086,
+   "p90": 77.09045541929227,
+   "ape_after_loo_global_factor": 55.94306061374017,
+   "n_plates": 21,
+   "signed_mean": -22.94076907499972,
+   "signed_sd": 42.62423804411973,
+   "bias_share_of_mean_square": 0.22460751259288075
+  },
+  "CAP (shipped chain, T2 capture)": {
+   "ape_median": [
+    40.836537089991424,
+    23.25195058769153,
+    48.61928862406393
+   ],
+   "signed_median": [
+    -29.108389833835627,
+    -45.37598954144219,
+    -8.24633409241103
+   ],
+   "mean_ape": 40.26344600035377,
+   "p90": 71.98324747864571,
+   "ape_after_loo_global_factor": 41.09971066464906,
+   "n_plates": 21,
+   "signed_mean": -23.43738735216036,
+   "signed_sd": 43.688697208557585,
+   "bias_share_of_mean_square": 0.22347767843834287
+  },
+  "NAM8 (T2, shipped 8B namer inside the frozen chain)": {
+   "ape_median": [
+    29.778926390369865,
+    20.369101694768972,
+    49.32429392393337
+   ],
+   "signed_median": [
+    -26.466339429512953,
+    -49.32429392393337,
+    -7.027606363878846
+   ],
+   "mean_ape": 36.63784071199108,
+   "p90": 71.98324747864571,
+   "ape_after_loo_global_factor": 52.62187919282202,
+   "n_plates": 21,
+   "signed_mean": -29.247084005698163,
+   "signed_sd": 33.83043573530657,
+   "bias_share_of_mean_square": 0.4277194207854032
+  },
+  "GTM_T2 (GT masks and GT names, masks-first stage order)": {
+   "ape_median": [
+    9.635876749888492,
+    5.1908097567187355,
+    13.704131677510336
+   ],
+   "signed_median": [
+    -0.041446505937834235,
+    -5.055299917333993,
+    8.48378434414443
+   ],
+   "mean_ape": 12.796079076457726,
+   "p90": 27.165150845112898,
+   "ape_after_loo_global_factor": 11.140567601156558,
+   "n_plates": 21,
+   "signed_mean": 1.8611953189260484,
+   "signed_sd": 16.78391090705662,
+   "bias_share_of_mean_square": 0.012147576472767868
+  }
+ },
+ "naming_set_vs_assignment": {
+  "FROZEN1": {
+   "items": 66,
+   "exact": 39,
+   "price": 47,
+   "true_name_in_plate_set_exact": 40,
+   "assignment_errors_exact": 1,
+   "name_set_misses_exact": 26,
+   "true_name_in_plate_set_price": 48,
+   "assignment_errors_price": 1,
+   "name_set_misses_price": 18
+  },
+  "NAM8": {
+   "items": 66,
+   "exact": 28,
+   "price": 37,
+   "true_name_in_plate_set_exact": 29,
+   "assignment_errors_exact": 1,
+   "name_set_misses_exact": 37,
+   "true_name_in_plate_set_price": 37,
+   "assignment_errors_price": 0,
+   "name_set_misses_price": 29
+  },
+  "BASE": {
+   "items": 66,
+   "exact": 23,
+   "price": 31,
+   "true_name_in_plate_set_exact": 27,
+   "assignment_errors_exact": 4,
+   "name_set_misses_exact": 39,
+   "true_name_in_plate_set_price": 35,
+   "assignment_errors_price": 4,
+   "name_set_misses_price": 31
+  },
+  "SEG": {
+   "items": 66,
+   "exact": 40,
+   "price": 47,
+   "true_name_in_plate_set_exact": 40,
+   "assignment_errors_exact": 0,
+   "name_set_misses_exact": 26,
+   "true_name_in_plate_set_price": 47,
+   "assignment_errors_price": 0,
+   "name_set_misses_price": 19
+  }
+ },
+ "wrong_name_cost": {
+  "n_wrong": 19,
+  "n_right": 47,
+  "item_kcal_ape_median_wrong": 57.742175884436556,
+  "item_kcal_ape_median_right": 20.118513809187235,
+  "extra_ape_vs_oracle_name_median_wrong": 35.95815638994762,
+  "extra_ape_vs_oracle_name_mean_wrong": 77.69720983833929,
+  "extra_ape_vs_oracle_name_median_right": 0.0,
+  "wrong_by_true_name": {
+   "falafel": 4,
+   "cookies": 1,
+   "chicken wings": 1,
+   "crab cake": 1,
+   "tomato": 1,
+   "gyoza": 5,
+   "tofu": 1,
+   "quickbread": 1,
+   "cinnamon roll": 1,
+   "sausages": 2,
+   "melons": 1
+  }
+ },
+ "ladder_true_names_complete_plates": {
+  "results": {
+   "true names (reference)": {
+    "ape": [
+     11.536278166976729,
+     5.700853381695883,
+     21.85865858533762
+    ],
+    "signed": [
+     -1.8085104067377435,
+     -9.447770214089884,
+     9.134579101490923
+    ],
+    "mean_ape": 15.146520522560465,
+    "n_plates": 16
+   },
+   "+ true volume": {
+    "ape": [
+     4.074714693018902,
+     2.9381926300464616,
+     10.00613861372964
+    ],
+    "signed": [
+     1.4619872411844232,
+     -3.267995271657278,
+     3.94675047203709
+    ],
+    "mean_ape": 7.333839717836346,
+    "n_plates": 16
+   },
+   "+ true volume, true density": {
+    "ape": [
+     2.9127802271222176,
+     1.6512416599255664,
+     11.625680836274586
+    ],
+    "signed": [
+     1.4972715023756207,
+     -1.5363141597245418,
+     6.699435409443089
+    ],
+    "mean_ape": 5.636880530213326,
+    "n_plates": 16
+   },
+   "+ true volume, density and kcal per gram": {
+    "ape": [
+     0.001776112569957432,
+     0.0008787239762206654,
+     0.002165224253924127
+    ],
+    "signed": [
+     0.0007466704050742538,
+     -0.001568096919065553,
+     0.0016694676492876176
+    ],
+    "mean_ape": 0.04797797700957836,
+    "n_plates": 16
+   },
+   "all true except volume": {
+    "ape": [
+     9.36630231412515,
+     2.688027271824838,
+     13.6828877340262
+    ],
+    "signed": [
+     -1.5749389674341558,
+     -10.080981021573171,
+     3.601870886218204
+    ],
+    "mean_ape": 9.94145538708742,
+    "n_plates": 16
+   },
+   "all true except density": {
+    "ape": [
+     3.2745459759968885,
+     2.31186409891608,
+     10.987048221834186
+    ],
+    "signed": [
+     -0.7605492804974509,
+     -3.71383172183955,
+     2.31186409891608
+    ],
+    "mean_ape": 6.941030400658926,
+    "n_plates": 16
+   },
+   "all true except kcal per gram": {
+    "ape": [
+     2.9127802271222176,
+     1.6512416599255664,
+     11.625680836274586
+    ],
+    "signed": [
+     1.4972715023756207,
+     -1.5363141597245418,
+     6.699435409443089
+    ],
+    "mean_ape": 5.636880530213326,
+    "n_plates": 16
+   }
+  },
+  "plates": [
+   "s901000",
+   "s901002",
+   "s901004",
+   "s901006",
+   "s901008",
+   "s901010",
+   "s902000",
+   "s902004",
+   "s902012",
+   "s902024",
+   "s902028",
+   "s902032",
+   "s902036",
+   "s902040",
+   "s902052",
+   "s902056"
+  ]
+ },
+ "mass": {
+  "ORN_T2|mass as built: m_hat vs true mass": {
+   "n": 59,
+   "ape_median": [
+    18.234766586209673,
+    11.460729951700738,
+    28.060677062712752
+   ],
+   "signed_median": [
+    -5.060571261358993,
+    -10.250147506024309,
+    10.578126871115645
+   ]
+  },
+  "ORN_T2|volume error alone (V_hat vs V_true)": {
+   "n": 59,
+   "ape_median": [
+    9.67639290734079,
+    5.766145078784801,
+    14.864423680519838
+   ],
+   "signed_median": [
+    -0.5209790607787257,
+    -5.766145078784801,
+    3.383544959275575
+   ]
+  },
+  "ORN_T2|density error alone (rho_hat = m_hat / V_hat vs rho_true)": {
+   "n": 59,
+   "ape_median": [
+    11.023599999999977,
+    7.61541357106863,
+    16.866515151515138
+   ],
+   "signed_median": [
+    1.7317073170731723,
+    -7.61541357106863,
+    5.456153846153877
+   ]
+  },
+  "ORN_T2|kcal per gram error alone (c_hat vs c_true)": {
+   "n": 59,
+   "ape_median": [
+    5.063291139240511,
+    2.220446049250313e-14,
+    8.571428571428575
+   ],
+   "signed_median": [
+    0.0,
+    -2.4024024024023927,
+    0.0
+   ]
+  },
+  "FROZEN1|mass as built: m_hat vs true mass": {
+   "n": 63,
+   "ape_median": [
+    26.628911955199808,
+    15.668791936581151,
+    31.57527800078579
+   ],
+   "signed_median": [
+    -9.799674534815539,
+    -24.038684745199802,
+    3.1395608179712653
+   ]
+  },
+  "FROZEN1|volume error alone (V_hat vs V_true)": {
+   "n": 63,
+   "ape_median": [
+    9.64303467328721,
+    5.776534647478348,
+    14.02880068592166
+   ],
+   "signed_median": [
+    -0.2370130504975143,
+    -5.643055648017958,
+    3.6807098591203458
+   ]
+  },
+  "FROZEN1|density error alone (rho_hat = m_hat / V_hat vs rho_true)": {
+   "n": 63,
+   "ape_median": [
+    17.122222906056315,
+    11.75603366425756,
+    26.519579050971572
+   ],
+   "signed_median": [
+    -7.61541357106863,
+    -17.122222906056315,
+    2.0509999999999806
+   ]
+  },
+  "FROZEN1|kcal per gram error alone (c_hat vs c_true)": {
+   "n": 63,
+   "ape_median": [
+    8.978328173374617,
+    7.380073800738018,
+    11.392131431041935
+   ],
+   "signed_median": [
+    0.0,
+    -8.571428571428575,
+    0.0
+   ]
+  },
+  "anova_density_oracle_names": {
+   "between_share": 0.9058267135780607,
+   "within_share": 0.09417328642193937,
+   "n_items": 59,
+   "n_names": 23,
+   "note": "in-sample, small groups: the between share is inflated by the group means being fitted on 1-5 items"
+  },
+  "wrong_name_channels_FROZEN1": {
+   "name right (price level)": {
+    "n": 46,
+    "mass_ape_median": 20.758319175602274,
+    "density_ape_median": 12.359701042655097,
+    "kcal_per_g_ape_median": 8.391608391608397
+   },
+   "name wrong (price level)": {
+    "n": 17,
+    "mass_ape_median": 29.800575609779866,
+    "density_ape_median": 37.79109589041095,
+    "kcal_per_g_ape_median": 52.32198142414861
+   }
+  }
+ },
+ "per_plate_mass_scored_rows_complete_plates": {
+  "ORN_T2": {
+   "n_plates": 16,
+   "ape": [
+    12.507195267052072,
+    7.492813493171968,
+    21.08983132108569
+   ],
+   "signed": [
+    -9.560027621038842,
+    -14.469557339678307,
+    2.1259337518265253
+   ]
+  },
+  "FROZEN1": {
+   "n_plates": 19,
+   "ape": [
+    16.77505130891257,
+    12.278970828876211,
+    29.444242936943443
+   ],
+   "signed": [
+    -15.317632247577773,
+    -18.51989065861045,
+    0.2968109658566309
+   ]
+  }
+ },
+ "power_paired_mean_ape": {
+  "sd_paired": 17.107368710992176,
+  "halfwidth_by_n": {
+   "21": 7.316942458899804,
+   "50": 4.741920678130044,
+   "100": 3.3530442673544663,
+   "150": 2.7377491799942337,
+   "200": 2.370960339065022
+  },
+  "n_for_80pct_power": {
+   "3": 255,
+   "5": 92,
+   "8": 36
+  }
+ }
+}

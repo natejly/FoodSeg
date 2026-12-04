@@ -1,0 +1,321 @@
+{
+ "pipeline table at the oracle name (hand table, kind rules)": {
+  "n": 290,
+  "median_ape": [
+   14.584190322580643,
+   12.02692307692308,
+   18.658734177215198
+  ],
+  "mean_ape": 24.665246220856595,
+  "median_ape_plausible": 14.232799846919242,
+  "median_ape_heldout": 14.180343283582086
+ },
+ "LOO category mean true density (a perfect per-name row, 1-2 other objects)": {
+  "n": 287,
+  "median_ape": [
+   10.430706377410747,
+   7.786657243407569,
+   15.153035650086288
+  ],
+  "mean_ape": 26.729199869978856,
+  "median_ape_plausible": 10.057283744488888,
+  "median_ape_heldout": 9.952570967895591
+ },
+ "oracle kind per item (best of 7 kinds, optimistic)": {
+  "n": 290,
+  "median_ape": [
+   8.174422943764359,
+   6.5445794392523515,
+   10.002843986188473
+  ],
+  "mean_ape": 16.686621721585038,
+  "median_ape_plausible": 7.4007074760765565,
+  "median_ape_heldout": 7.46938775510203
+ },
+ "LOO category kind (best kind of the other objects of the category)": {
+  "n": 287,
+  "median_ape": [
+   12.588888888888883,
+   10.249217391304356,
+   16.41125498281788
+  ],
+  "mean_ape": 23.10238619115806,
+  "median_ape_plausible": 12.268409090909094,
+  "median_ape_heldout": 11.570211038961038
+ },
+ "median over the sources' top rows (no choice made)": {
+  "n": 290,
+  "median_ape": [
+   21.86224960484719,
+   19.036825652173906,
+   26.742222222222225
+  ],
+  "mean_ape": 32.918739007452864,
+  "median_ape_plausible": 21.048411692307695,
+  "median_ape_heldout": 20.277777777777782
+ },
+ "oracle best SOURCE per item (optimistic)": {
+  "n": 290,
+  "median_ape": [
+   8.916023391812855,
+   7.069151515151506,
+   10.503709090909098
+  ],
+  "mean_ape": 16.186255414580568,
+  "median_ape_plausible": 8.632632160170651,
+  "median_ape_heldout": 9.24242424242423
+ },
+ "oracle best ROW among every returned row (very optimistic)": {
+  "n": 290,
+  "median_ape": [
+   7.445779616724735,
+   5.03361344537816,
+   9.241424731182802
+  ],
+  "mean_ape": 14.246281189312516,
+  "median_ape_plausible": 7.059165873854822,
+  "median_ape_heldout": 7.462987804878041
+ },
+ "one fixed source for every item: hand_table": {
+  "n": 290,
+  "median_ape": [
+   23.047239406779674,
+   19.00522708291907,
+   26.649999999999995
+  ],
+  "mean_ape": 31.42996092327062,
+  "median_ape_plausible": 22.307567138689258,
+  "median_ape_heldout": 22.20077257525085
+ },
+ "one fixed source for every item: hand_fao15": {
+  "n": 39,
+  "median_ape": [
+   33.56502283105023,
+   19.780169811320757,
+   55.29538275584207
+  ],
+  "mean_ape": 62.127183689511426,
+  "median_ape_plausible": 32.06133494493688,
+  "median_ape_heldout": 30.557647058823534
+ },
+ "one fixed source for every item: fndds_cup": {
+  "n": 266,
+  "median_ape": [
+   26.760019565217398,
+   23.554820851267344,
+   29.841043307067533
+  ],
+  "mean_ape": 35.63587555775465,
+  "median_ape_plausible": 26.34319433863358,
+  "median_ape_heldout": 26.708
+ },
+ "one fixed source for every item: ausnut": {
+  "n": 263,
+  "median_ape": [
+   29.413235294117655,
+   24.36224,
+   32.57000000000001
+  ],
+  "mean_ape": 37.504606696156124,
+  "median_ape_plausible": 28.09549297658863,
+  "median_ape_heldout": 27.9660696517413
+ },
+ "one fixed source for every item: fao_infoods": {
+  "n": 146,
+  "median_ape": [
+   27.173073921028468,
+   21.258315270935956,
+   38.482019230769225
+  ],
+  "mean_ape": 43.34861191957184,
+  "median_ape_plausible": 26.61722902097902,
+  "median_ape_heldout": 32.86995433789954
+ },
+ "one fixed source for every item: hand_material": {
+  "n": 245,
+  "median_ape": [
+   32.02096774193548,
+   21.6663929939792,
+   53.61111111111112
+  ],
+  "mean_ape": 70.76278455377049,
+  "median_ape_plausible": 30.333610841030634,
+  "median_ape_heldout": 27.445333333333323
+ },
+ "n_objects": 290,
+ "sources_available_per_object_median": 5.0,
+ "plates_at_oracle_names": {
+  "oracle names, pipeline table density and kind rules (reference)": {
+   "ape": [
+    11.536278166976729,
+    5.700853381695883,
+    21.85865858533762
+   ],
+   "signed": [
+    -1.8085104067377435,
+    -9.447770214089884,
+    9.134579101490923
+   ],
+   "mean_ape": 15.146520522560465,
+   "n_plates": 16
+  },
+  "true density of the object (D swap: m = rho_true V_hat)": {
+   "ape": [
+    13.17741458966599,
+    7.00992584488376,
+    16.211404329138887
+   ],
+   "signed": [
+    -0.5705581780838815,
+    -7.240437823641407,
+    15.191416239225834
+   ],
+   "mean_ape": 11.507417324109701,
+   "n_plates": 16
+  },
+  "LOO category mean true density (a perfect per-name row from 1-2 other objects)": {
+   "ape": [
+    9.639705042483913,
+    7.2419160342517985,
+    17.56103772801585
+   ],
+   "signed": [
+    -5.106489801558073,
+    -10.323768790530787,
+    8.144730323656338
+   ],
+   "mean_ape": 15.786316022162673,
+   "n_plates": 16
+  },
+  "median over the sources' top rows (no choice made)": {
+   "ape": [
+    14.577163690361598,
+    12.753108004025771,
+    32.61539220115337
+   ],
+   "signed": [
+    -11.135871350863473,
+    -16.058083179436746,
+    12.566567322931547
+   ],
+   "mean_ape": 23.356634638604785,
+   "n_plates": 16
+  },
+  "oracle best SOURCE per item (optimistic)": {
+   "ape": [
+    11.722886716948528,
+    7.40870001526684,
+    25.617251344988127
+   ],
+   "signed": [
+    5.702246416567069,
+    -7.40870001526684,
+    16.169864993972006
+   ],
+   "mean_ape": 16.854801593917234,
+   "n_plates": 16
+  },
+  "oracle best ROW among every returned row (very optimistic)": {
+   "ape": [
+    12.387364724800669,
+    8.26664319357135,
+    20.65215865556206
+   ],
+   "signed": [
+    5.543632417909045,
+    -8.26664319357135,
+    13.577855109847809
+   ],
+   "mean_ape": 15.459901521208325,
+   "n_plates": 16
+  },
+  "oracle kind per item (best of 7 kinds, optimistic)": {
+   "ape": [
+    10.064143328283524,
+    4.647195141387008,
+    21.616113893889924
+   ],
+   "signed": [
+    1.5642262702291885,
+    -8.407999083547656,
+    8.518755022436942
+   ],
+   "mean_ape": 12.624342719370562,
+   "n_plates": 16
+  },
+  "LOO category kind (best kind of the other objects of the category)": {
+   "ape": [
+    7.818598047419641,
+    3.767528174246521,
+    21.26828849419149
+   ],
+   "signed": [
+    -0.8889045892386416,
+    -12.057596467068775,
+    4.647195141387008
+   ],
+   "mean_ape": 12.292161248994013,
+   "n_plates": 16
+  },
+  "count x kcal per piece (median of the other objects of the category; true count; replaces volume x density x kcal/g)": {
+   "ape": [
+    20.324010082670185,
+    7.136947368228067,
+    36.77322270676521
+   ],
+   "signed": [
+    11.51007594236851,
+    -1.8724611049869082,
+    29.17219780643078
+   ],
+   "mean_ape": 27.329660006839724,
+   "n_plates": 16
+  },
+  "per-item scale reading (m = true mass, table kcal per gram)": {
+   "ape": [
+    2.9127802271222176,
+    1.6512416599255664,
+    11.625680836274586
+   ],
+   "signed": [
+    1.4972715023756145,
+    -1.5363141597245296,
+    6.699435409443089
+   ],
+   "mean_ape": 5.636880530213322,
+   "n_plates": 16
+  },
+  "one total mass reading": {
+   "ape": [
+    6.0070897718886,
+    3.7504875684291052,
+    10.920628550508232
+   ],
+   "signed": [
+    3.0359862413868077,
+    -3.7504875684291052,
+    10.838506393849705
+   ],
+   "mean_ape": 9.47379727945519,
+   "n_plates": 16
+  }
+ },
+ "plates_used": [
+  "s901000",
+  "s901002",
+  "s901004",
+  "s901006",
+  "s901008",
+  "s901010",
+  "s902000",
+  "s902004",
+  "s902012",
+  "s902024",
+  "s902028",
+  "s902032",
+  "s902036",
+  "s902040",
+  "s902052",
+  "s902056"
+ ]
+}
