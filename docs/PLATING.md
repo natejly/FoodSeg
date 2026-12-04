@@ -110,7 +110,7 @@ same scene ids but not restricted to the matched pairs here.
 23 of 23. qa_geom B1 / C1 / C4 did not misfire on tilted, leaning or stacked items (0 failures in 76 plated scenes; C1 floating max 1.56 mm). The new real-mesh checks over the 53 natural scenes: worst item-item penetration 0.51 mm (median 0), floating
 median 0.40 mm / max 1.37 mm, rest drift max 0.27 mm / 0.53 deg: the provisional thresholds (1.5 / 3 mm penetration, 2 / 5 mm floating, 1 / 3 mm drift) are 1.5-3x the observed worst values (penetration 0.51, floating 1.37, drift 0.27 mm); about 1 mm / 2 mm / 0.5 mm would still pass every scene.
 
-**What it looks like** (frame 10 of the orbit, 6 matched scenes x tidy | natural | heaped; `/tmp` montages not committed; the same dish and camera in all three): natural and heaped are believable arrangements of the scanned pieces (pieces on their side,
+**What it looks like** (frame 10 of the orbit, 6 matched scenes x tidy | natural | heaped; `results/plating/matched/render_tidy_natural_heaped_6scenes.jpg`: left three columns scenes s980001, s980005, s980006, right s985000, s985002, s985007; the same dish and camera in all three): natural and heaped are believable arrangements of the scanned pieces (pieces on their side,
 leaning on a neighbour or the dish wall, a few overlapping), with the same lighting and sensor as tidy. The two real iPad scans (`$P/geom_real/scans`: a sweet potato and a kiwi on a plate, and on a paper towel) are simpler than either arm: two
 items, one lightly overlapping the other, lying in their natural pose. So the plated arms look plausible but messier than the real scans available; they are not evidence of what real plating looks like in volume. Dark falafels in natural / heaped
 renders are the scan underside (below).
