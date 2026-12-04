@@ -1,0 +1,1869 @@
+{
+ "B_draws": 5000,
+ "seed": 0,
+ "scene_counts": {
+  "all": 25,
+  "plate": 13,
+  "bowl": 12
+ },
+ "dish_by_scene": {
+  "s901000": "plate",
+  "s901001": "bowl",
+  "s901002": "plate",
+  "s901003": "bowl",
+  "s901004": "plate",
+  "s901005": "bowl",
+  "s901006": "plate",
+  "s901007": "bowl",
+  "s901008": "plate",
+  "s901009": "bowl",
+  "s901010": "plate",
+  "s901011": "bowl",
+  "s902000": "plate",
+  "s902001": "bowl",
+  "s902004": "plate",
+  "s902005": "bowl",
+  "s902008": "plate",
+  "s902009": "bowl",
+  "s902012": "plate",
+  "s902013": "bowl",
+  "s902016": "plate",
+  "s902017": "bowl",
+  "s902020": "plate",
+  "s902021": "bowl",
+  "s902024": "plate"
+ },
+ "dish_agrees_with_gtinfo_container": true,
+ "A_volume_step1": {
+  "n_items_total": 79,
+  "all": {
+   "n_items": 79,
+   "n_scenes": 25,
+   "B": [
+    15.029,
+    11.013,
+    23.278
+   ],
+   "noref_exported_refinement_off": [
+    19.723,
+    13.941,
+    28.926
+   ],
+   "GT_poses": [
+    10.967,
+    8.815,
+    16.542
+   ],
+   "noref_minus_B": [
+    4.695,
+    -1.269,
+    12.324
+   ],
+   "GT_minus_B": [
+    -4.062,
+    -11.518,
+    1.292
+   ],
+   "share_items_B_better_than_GT": 0.46835443037974683
+  },
+  "plate": {
+   "n_items": 43,
+   "n_scenes": 13,
+   "B": [
+    13.673,
+    10.161,
+    22.914
+   ],
+   "noref_exported_refinement_off": [
+    19.379,
+    12.388,
+    30.744
+   ],
+   "GT_poses": [
+    10.967,
+    8.525,
+    16.728
+   ],
+   "noref_minus_B": [
+    5.706,
+    -2.633,
+    14.852
+   ],
+   "GT_minus_B": [
+    -2.707,
+    -11.552,
+    2.153
+   ],
+   "share_items_B_better_than_GT": 0.4186046511627907
+  },
+  "bowl": {
+   "n_items": 36,
+   "n_scenes": 12,
+   "B": [
+    16.776,
+    8.524,
+    34.839
+   ],
+   "noref_exported_refinement_off": [
+    20.751,
+    13.294,
+    44.74
+   ],
+   "GT_poses": [
+    11.189,
+    6.323,
+    22.697
+   ],
+   "noref_minus_B": [
+    3.975,
+    -6.94,
+    15.814
+   ],
+   "GT_minus_B": [
+    -5.587,
+    -22.823,
+    3.882
+   ],
+   "share_items_B_better_than_GT": 0.5277777777777778
+  }
+ },
+ "B_pose_step1": {
+  "all": {
+   "exp_rigid_t_med": [
+    7.819,
+    6.461,
+    10.159,
+    25
+   ],
+   "ref_rigid_t_med": [
+    1.305,
+    1.191,
+    1.576,
+    25
+   ],
+   "exp_rigid_t_p90": [
+    13.339,
+    10.285,
+    19.251,
+    25
+   ],
+   "ref_rigid_t_p90": [
+    2.243,
+    2.09,
+    3.054,
+    25
+   ],
+   "exp_rigid_r_med": [
+    2.301,
+    1.672,
+    2.618,
+    25
+   ],
+   "ref_rigid_r_med": [
+    0.41,
+    0.336,
+    0.596,
+    25
+   ],
+   "exp_rigid_r_p90": [
+    3.48,
+    2.644,
+    4.157,
+    25
+   ],
+   "ref_rigid_r_p90": [
+    0.828,
+    0.761,
+    1.066,
+    25
+   ],
+   "exp_raw_t_med": [
+    12.756,
+    10.968,
+    14.855,
+    25
+   ],
+   "ref_raw_t_med": [
+    13.55,
+    8.895,
+    16.119,
+    25
+   ],
+   "exp_raw_r_med": [
+    2.674,
+    1.806,
+    3.624,
+    25
+   ],
+   "ref_raw_r_med": [
+    2.451,
+    1.7,
+    3.375,
+    25
+   ],
+   "rigid_t_change_ref_minus_exp": [
+    -5.608,
+    -8.439,
+    -4.808,
+    25
+   ],
+   "share_scenes_improved_rigid_t": 0.92,
+   "refine_accepted": 23,
+   "n_scenes": 25
+  },
+  "plate": {
+   "exp_rigid_t_med": [
+    8.335,
+    5.356,
+    10.159,
+    13
+   ],
+   "ref_rigid_t_med": [
+    1.35,
+    1.075,
+    1.584,
+    13
+   ],
+   "exp_rigid_t_p90": [
+    12.212,
+    8.719,
+    19.587,
+    13
+   ],
+   "ref_rigid_t_p90": [
+    2.69,
+    2.09,
+    3.137,
+    13
+   ],
+   "exp_rigid_r_med": [
+    2.138,
+    1.467,
+    2.94,
+    13
+   ],
+   "ref_rigid_r_med": [
+    0.336,
+    0.322,
+    0.401,
+    13
+   ],
+   "exp_rigid_r_p90": [
+    3.246,
+    2.123,
+    4.659,
+    13
+   ],
+   "ref_rigid_r_p90": [
+    0.824,
+    0.665,
+    0.994,
+    13
+   ],
+   "exp_raw_t_med": [
+    12.286,
+    9.139,
+    14.855,
+    13
+   ],
+   "ref_raw_t_med": [
+    13.026,
+    7.147,
+    15.702,
+    13
+   ],
+   "exp_raw_r_med": [
+    1.995,
+    1.723,
+    4.271,
+    13
+   ],
+   "ref_raw_r_med": [
+    1.995,
+    1.424,
+    3.545,
+    13
+   ],
+   "rigid_t_change_ref_minus_exp": [
+    -7.015,
+    -9.132,
+    -3.78,
+    13
+   ],
+   "share_scenes_improved_rigid_t": 0.9230769230769231,
+   "refine_accepted": 12,
+   "n_scenes": 13
+  },
+  "bowl": {
+   "exp_rigid_t_med": [
+    7.366,
+    6.474,
+    10.614,
+    12
+   ],
+   "ref_rigid_t_med": [
+    1.301,
+    1.032,
+    1.553,
+    12
+   ],
+   "exp_rigid_t_p90": [
+    15.207,
+    11.127,
+    19.772,
+    12
+   ],
+   "ref_rigid_t_p90": [
+    2.195,
+    1.939,
+    3.087,
+    12
+   ],
+   "exp_rigid_r_med": [
+    2.353,
+    1.89,
+    2.63,
+    12
+   ],
+   "ref_rigid_r_med": [
+    0.48,
+    0.421,
+    0.657,
+    12
+   ],
+   "exp_rigid_r_p90": [
+    3.631,
+    2.736,
+    4.363,
+    12
+   ],
+   "ref_rigid_r_p90": [
+    0.873,
+    0.743,
+    1.374,
+    12
+   ],
+   "exp_raw_t_med": [
+    14.057,
+    11.684,
+    17.609,
+    12
+   ],
+   "ref_raw_t_med": [
+    14.432,
+    11.192,
+    17.426,
+    12
+   ],
+   "exp_raw_r_med": [
+    3.097,
+    2.165,
+    3.896,
+    12
+   ],
+   "ref_raw_r_med": [
+    2.715,
+    1.825,
+    3.372,
+    12
+   ],
+   "rigid_t_change_ref_minus_exp": [
+    -5.515,
+    -8.744,
+    -5.261,
+    12
+   ],
+   "share_scenes_improved_rigid_t": 0.9166666666666666,
+   "refine_accepted": 11,
+   "n_scenes": 12
+  }
+ },
+ "C_spearman_step1": {
+  "all": {
+   "noref_vs_exported_rigid_rot_med": [
+    0.405,
+    0.117,
+    0.629,
+    79,
+    25
+   ],
+   "noref_vs_exported_rigid_t_med": [
+    0.29,
+    -0.03,
+    0.533,
+    79,
+    25
+   ],
+   "B_vs_ref_n_jumps": [
+    0.333,
+    0.086,
+    0.51,
+    79,
+    25
+   ],
+   "B_vs_ref_jump_total_mm": [
+    0.36,
+    0.035,
+    0.62,
+    79,
+    25
+   ],
+   "B_vs_used_n_jumps": [
+    0.333,
+    0.086,
+    0.51,
+    79,
+    25
+   ],
+   "B_vs_used_jump_total_mm": [
+    0.36,
+    0.035,
+    0.62,
+    79,
+    25
+   ],
+   "B_vs_exp_n_jumps": [
+    -0.027,
+    -0.322,
+    0.257,
+    79,
+    25
+   ],
+   "B_vs_exp_jump_total_mm": [
+    0.106,
+    -0.197,
+    0.381,
+    79,
+    25
+   ],
+   "B_vs_used_rigid_t_med": [
+    0.21,
+    -0.176,
+    0.549,
+    79,
+    25
+   ],
+   "B_vs_used_rigid_r_med": [
+    0.186,
+    -0.168,
+    0.522,
+    79,
+    25
+   ]
+  },
+  "plate": {
+   "noref_vs_exported_rigid_rot_med": [
+    0.401,
+    0.073,
+    0.664,
+    43,
+    13
+   ],
+   "noref_vs_exported_rigid_t_med": [
+    0.291,
+    -0.112,
+    0.629,
+    43,
+    13
+   ],
+   "B_vs_ref_n_jumps": [
+    0.303,
+    -0.018,
+    0.497,
+    43,
+    13
+   ],
+   "B_vs_ref_jump_total_mm": [
+    -0.029,
+    -0.329,
+    0.323,
+    43,
+    13
+   ],
+   "B_vs_used_n_jumps": [
+    0.303,
+    -0.018,
+    0.497,
+    43,
+    13
+   ],
+   "B_vs_used_jump_total_mm": [
+    -0.029,
+    -0.329,
+    0.323,
+    43,
+    13
+   ],
+   "B_vs_exp_n_jumps": [
+    0.114,
+    -0.181,
+    0.335,
+    43,
+    13
+   ],
+   "B_vs_exp_jump_total_mm": [
+    0.07,
+    -0.25,
+    0.351,
+    43,
+    13
+   ],
+   "B_vs_used_rigid_t_med": [
+    -0.015,
+    -0.382,
+    0.51,
+    43,
+    13
+   ],
+   "B_vs_used_rigid_r_med": [
+    0.111,
+    -0.301,
+    0.528,
+    43,
+    13
+   ]
+  },
+  "bowl": {
+   "noref_vs_exported_rigid_rot_med": [
+    0.41,
+    -0.162,
+    0.782,
+    36,
+    12
+   ],
+   "noref_vs_exported_rigid_t_med": [
+    0.195,
+    -0.396,
+    0.622,
+    36,
+    12
+   ],
+   "B_vs_ref_n_jumps": [
+    0.402,
+    -0.031,
+    0.687,
+    36,
+    12
+   ],
+   "B_vs_ref_jump_total_mm": [
+    0.556,
+    0.063,
+    0.849,
+    36,
+    12
+   ],
+   "B_vs_used_n_jumps": [
+    0.402,
+    -0.031,
+    0.687,
+    36,
+    12
+   ],
+   "B_vs_used_jump_total_mm": [
+    0.556,
+    0.063,
+    0.849,
+    36,
+    12
+   ],
+   "B_vs_exp_n_jumps": [
+    -0.213,
+    -0.613,
+    0.291,
+    36,
+    12
+   ],
+   "B_vs_exp_jump_total_mm": [
+    0.097,
+    -0.529,
+    0.542,
+    36,
+    12
+   ],
+   "B_vs_used_rigid_t_med": [
+    0.388,
+    -0.211,
+    0.783,
+    36,
+    12
+   ],
+   "B_vs_used_rigid_r_med": [
+    0.257,
+    -0.408,
+    0.716,
+    36,
+    12
+   ]
+  }
+ },
+ "D_residual_step3a": {
+  "all": {
+   "t_total_med_mm": [
+    1.305,
+    1.191,
+    1.576,
+    25
+   ],
+   "r_total_med_deg": [
+    0.41,
+    0.336,
+    0.596,
+    25
+   ],
+   "t_lateral_med_mm": [
+    1.261,
+    1.128,
+    1.521,
+    25
+   ],
+   "t_normal_med_mm": [
+    0.197,
+    0.161,
+    0.256,
+    25
+   ],
+   "t_optical_med_mm": [
+    0.365,
+    0.287,
+    0.428,
+    25
+   ],
+   "t_image_med_mm": [
+    1.195,
+    1.111,
+    1.403,
+    25
+   ],
+   "r_yaw_med_deg": [
+    0.358,
+    0.3,
+    0.484,
+    25
+   ],
+   "r_tilt_med_deg": [
+    0.162,
+    0.135,
+    0.213,
+    25
+   ],
+   "r_roll_med_deg": [
+    0.321,
+    0.209,
+    0.345,
+    25
+   ],
+   "r_pan_med_deg": [
+    0.285,
+    0.26,
+    0.332,
+    25
+   ],
+   "t_smooth_share": [
+    0.335,
+    0.264,
+    0.381,
+    25
+   ],
+   "r_smooth_share": [
+    0.481,
+    0.389,
+    0.598,
+    25
+   ],
+   "r_tilt_xy_smooth_share": [
+    0.64,
+    0.552,
+    0.77,
+    25
+   ],
+   "r_mean_vec_deg": [
+    0.122,
+    0.103,
+    0.159,
+    25
+   ],
+   "r_yaw_mean_deg": [
+    -0.031,
+    -0.087,
+    0.096,
+    25
+   ],
+   "equiv_mm_yaw": [
+    1.769,
+    1.453,
+    2.24,
+    25
+   ],
+   "equiv_mm_tilt": [
+    0.754,
+    0.687,
+    0.995,
+    25
+   ],
+   "equiv_mm_roll": [
+    1.427,
+    0.957,
+    1.73,
+    25
+   ],
+   "equiv_mm_image_axes": [
+    1.439,
+    1.197,
+    1.613,
+    25
+   ],
+   "median_depth_m": [
+    0.27,
+    0.256,
+    0.278,
+    25
+   ],
+   "pipe_used_raw_frame_height_offset_abs_mm": [
+    4.389,
+    2.587,
+    5.57,
+    25
+   ],
+   "pipe_used_raw_frame_height_offset_signed_mm": [
+    0.203,
+    -2.576,
+    2.767,
+    25
+   ],
+   "pipe_used_raw_frame_height_offset_abs_mm_fallback_scenes": [
+    4.836,
+    2.677,
+    6.356,
+    12
+   ],
+   "pipe_used_raw_frame_height_offset_abs_mm_fit_kept_scenes": [
+    2.744,
+    1.285,
+    6.449,
+    13
+   ],
+   "pipe_exported_raw_frame_height_offset_abs_mm": [
+    2.924,
+    1.796,
+    7.281,
+    25
+   ],
+   "pipe_gt_raw_frame_height_offset_abs_mm": [
+    0.542,
+    0.431,
+    0.682,
+    25
+   ],
+   "pipe_used_fit_tilt_vs_gravity_deg": [
+    1.954,
+    1.184,
+    2.426,
+    25
+   ],
+   "pipe_used_gravity_fallback": [
+    12,
+    25
+   ],
+   "pipe_exported_gravity_fallback": [
+    8,
+    25
+   ],
+   "pipe_gt_gravity_fallback": [
+    0,
+    25
+   ],
+   "cloud_scale_err_abs_pct": [
+    0.145,
+    0.079,
+    0.199,
+    25
+   ],
+   "cloud_scale_err_signed_pct": [
+    0.04,
+    -0.079,
+    0.155,
+    25
+   ]
+  },
+  "plate": {
+   "t_total_med_mm": [
+    1.35,
+    1.075,
+    1.584,
+    13
+   ],
+   "r_total_med_deg": [
+    0.336,
+    0.322,
+    0.401,
+    13
+   ],
+   "t_lateral_med_mm": [
+    1.261,
+    1.046,
+    1.546,
+    13
+   ],
+   "t_normal_med_mm": [
+    0.165,
+    0.142,
+    0.256,
+    13
+   ],
+   "t_optical_med_mm": [
+    0.38,
+    0.297,
+    0.623,
+    13
+   ],
+   "t_image_med_mm": [
+    1.175,
+    0.982,
+    1.51,
+    13
+   ],
+   "r_yaw_med_deg": [
+    0.312,
+    0.276,
+    0.351,
+    13
+   ],
+   "r_tilt_med_deg": [
+    0.154,
+    0.113,
+    0.213,
+    13
+   ],
+   "r_roll_med_deg": [
+    0.21,
+    0.179,
+    0.335,
+    13
+   ],
+   "r_pan_med_deg": [
+    0.268,
+    0.222,
+    0.285,
+    13
+   ],
+   "t_smooth_share": [
+    0.341,
+    0.264,
+    0.442,
+    13
+   ],
+   "r_smooth_share": [
+    0.483,
+    0.336,
+    0.598,
+    13
+   ],
+   "r_tilt_xy_smooth_share": [
+    0.677,
+    0.415,
+    0.77,
+    13
+   ],
+   "r_mean_vec_deg": [
+    0.121,
+    0.082,
+    0.236,
+    13
+   ],
+   "r_yaw_mean_deg": [
+    0.016,
+    -0.053,
+    0.104,
+    13
+   ],
+   "equiv_mm_yaw": [
+    1.492,
+    1.408,
+    1.987,
+    13
+   ],
+   "equiv_mm_tilt": [
+    0.786,
+    0.622,
+    0.995,
+    13
+   ],
+   "equiv_mm_roll": [
+    1.084,
+    0.847,
+    1.443,
+    13
+   ],
+   "equiv_mm_image_axes": [
+    1.267,
+    1.148,
+    1.537,
+    13
+   ],
+   "median_depth_m": [
+    0.276,
+    0.267,
+    0.297,
+    13
+   ],
+   "pipe_used_raw_frame_height_offset_abs_mm": [
+    3.862,
+    1.331,
+    5.403,
+    13
+   ],
+   "pipe_used_raw_frame_height_offset_signed_mm": [
+    0.203,
+    -1.331,
+    4.389,
+    13
+   ],
+   "pipe_used_raw_frame_height_offset_abs_mm_fallback_scenes": [
+    5.396,
+    1.331,
+    7.142,
+    5
+   ],
+   "pipe_used_raw_frame_height_offset_abs_mm_fit_kept_scenes": [
+    2.074,
+    0.841,
+    5.403,
+    8
+   ],
+   "pipe_exported_raw_frame_height_offset_abs_mm": [
+    2.924,
+    1.431,
+    5.735,
+    13
+   ],
+   "pipe_gt_raw_frame_height_offset_abs_mm": [
+    0.64,
+    0.48,
+    0.879,
+    13
+   ],
+   "pipe_used_fit_tilt_vs_gravity_deg": [
+    1.416,
+    0.849,
+    3.224,
+    13
+   ],
+   "pipe_used_gravity_fallback": [
+    5,
+    13
+   ],
+   "pipe_exported_gravity_fallback": [
+    5,
+    13
+   ],
+   "pipe_gt_gravity_fallback": [
+    0,
+    13
+   ],
+   "cloud_scale_err_abs_pct": [
+    0.145,
+    0.079,
+    0.199,
+    13
+   ],
+   "cloud_scale_err_signed_pct": [
+    0.06,
+    -0.079,
+    0.199,
+    13
+   ]
+  },
+  "bowl": {
+   "t_total_med_mm": [
+    1.301,
+    1.032,
+    1.553,
+    12
+   ],
+   "r_total_med_deg": [
+    0.48,
+    0.421,
+    0.657,
+    12
+   ],
+   "t_lateral_med_mm": [
+    1.259,
+    0.986,
+    1.515,
+    12
+   ],
+   "t_normal_med_mm": [
+    0.212,
+    0.173,
+    0.274,
+    12
+   ],
+   "t_optical_med_mm": [
+    0.321,
+    0.206,
+    0.374,
+    12
+   ],
+   "t_image_med_mm": [
+    1.241,
+    0.97,
+    1.484,
+    12
+   ],
+   "r_yaw_med_deg": [
+    0.406,
+    0.374,
+    0.636,
+    12
+   ],
+   "r_tilt_med_deg": [
+    0.166,
+    0.147,
+    0.253,
+    12
+   ],
+   "r_roll_med_deg": [
+    0.344,
+    0.269,
+    0.462,
+    12
+   ],
+   "r_pan_med_deg": [
+    0.308,
+    0.289,
+    0.406,
+    12
+   ],
+   "t_smooth_share": [
+    0.309,
+    0.253,
+    0.371,
+    12
+   ],
+   "r_smooth_share": [
+    0.478,
+    0.395,
+    0.639,
+    12
+   ],
+   "r_tilt_xy_smooth_share": [
+    0.635,
+    0.564,
+    0.855,
+    12
+   ],
+   "r_mean_vec_deg": [
+    0.126,
+    0.101,
+    0.149,
+    12
+   ],
+   "r_yaw_mean_deg": [
+    -0.075,
+    -0.089,
+    0.078,
+    12
+   ],
+   "equiv_mm_yaw": [
+    1.96,
+    1.639,
+    2.992,
+    12
+   ],
+   "equiv_mm_tilt": [
+    0.749,
+    0.691,
+    1.193,
+    12
+   ],
+   "equiv_mm_roll": [
+    1.648,
+    1.172,
+    2.17,
+    12
+   ],
+   "equiv_mm_image_axes": [
+    1.548,
+    1.226,
+    1.977,
+    12
+   ],
+   "median_depth_m": [
+    0.258,
+    0.249,
+    0.27,
+    12
+   ],
+   "pipe_used_raw_frame_height_offset_abs_mm": [
+    4.836,
+    2.666,
+    11.709,
+    12
+   ],
+   "pipe_used_raw_frame_height_offset_signed_mm": [
+    1.125,
+    -5.757,
+    3.687,
+    12
+   ],
+   "pipe_used_raw_frame_height_offset_abs_mm_fallback_scenes": [
+    4.608,
+    2.587,
+    15.613,
+    7
+   ],
+   "pipe_used_raw_frame_height_offset_abs_mm_fit_kept_scenes": [
+    6.449,
+    0.338,
+    12.632,
+    5
+   ],
+   "pipe_exported_raw_frame_height_offset_abs_mm": [
+    2.981,
+    1.881,
+    9.359,
+    12
+   ],
+   "pipe_gt_raw_frame_height_offset_abs_mm": [
+    0.457,
+    0.241,
+    0.611,
+    12
+   ],
+   "pipe_used_fit_tilt_vs_gravity_deg": [
+    2.109,
+    1.552,
+    2.529,
+    12
+   ],
+   "pipe_used_gravity_fallback": [
+    7,
+    12
+   ],
+   "pipe_exported_gravity_fallback": [
+    3,
+    12
+   ],
+   "pipe_gt_gravity_fallback": [
+    0,
+    12
+   ],
+   "cloud_scale_err_abs_pct": [
+    0.139,
+    0.054,
+    0.214,
+    12
+   ],
+   "cloud_scale_err_signed_pct": [
+    -0.015,
+    -0.167,
+    0.13,
+    12
+   ]
+  }
+ },
+ "E_step2_ratios": {
+  "columns": "real median, synthetic median, ratio, ci lo, ci hi",
+  "real_scans": [
+   "20261017_212836_scan",
+   "20261017_213105_scan"
+  ],
+  "all": {
+   "n_scans_D": 25,
+   "real/D t_mm": [
+    3.406,
+    3.015,
+    1.13,
+    0.933,
+    1.408
+   ],
+   "real/D r_deg": [
+    0.224,
+    0.462,
+    0.485,
+    0.263,
+    0.942
+   ],
+   "real/D resid_before_mm": [
+    0.541,
+    0.759,
+    0.714,
+    0.571,
+    0.973
+   ],
+   "real/D resid_after_mm": [
+    0.468,
+    0.645,
+    0.725,
+    0.622,
+    0.94
+   ],
+   "real/D t_vert_mm": [
+    0.546,
+    1.144,
+    0.477,
+    0.337,
+    0.771
+   ],
+   "real/D t_lat_mm": [
+    3.381,
+    2.399,
+    1.409,
+    1.08,
+    1.756
+   ],
+   "real/D plane.normal_rms_deg": [
+    0.789,
+    1.893,
+    0.417,
+    0.329,
+    0.514
+   ],
+   "real/D plane.height_std_mm": [
+    4.119,
+    4.316,
+    0.954,
+    0.185,
+    2.673
+   ],
+   "real/D plane.height_mad_mm": [
+    2.722,
+    3.659,
+    0.744,
+    0.162,
+    1.733
+   ],
+   "real/D summary.gap_first_last_t_mm": [
+    4.911,
+    7.24,
+    0.678,
+    0.514,
+    0.978
+   ],
+   "real/D summary.gap_first_last_r_deg": [
+    0.847,
+    0.702,
+    1.208,
+    0.724,
+    1.66
+   ],
+   "n_scans_G": 25,
+   "real/G t_mm": [
+    3.406,
+    1.191,
+    2.86,
+    2.346,
+    3.504
+   ],
+   "real/G r_deg": [
+    0.224,
+    0.089,
+    2.521,
+    1.295,
+    4.797
+   ],
+   "real/G resid_before_mm": [
+    0.541,
+    0.511,
+    1.06,
+    0.871,
+    1.438
+   ],
+   "real/G resid_after_mm": [
+    0.468,
+    0.495,
+    0.946,
+    0.814,
+    1.216
+   ],
+   "real/G t_vert_mm": [
+    0.546,
+    0.15,
+    3.64,
+    2.556,
+    5.833
+   ],
+   "real/G t_lat_mm": [
+    3.381,
+    1.165,
+    2.903,
+    2.251,
+    3.544
+   ],
+   "real/G plane.normal_rms_deg": [
+    0.789,
+    0.516,
+    1.528,
+    0.541,
+    2.872
+   ],
+   "real/G plane.height_std_mm": [
+    4.119,
+    1.379,
+    2.988,
+    0.384,
+    12.395
+   ],
+   "real/G plane.height_mad_mm": [
+    2.722,
+    0.499,
+    5.458,
+    1.166,
+    11.015
+   ],
+   "real/G summary.gap_first_last_t_mm": [
+    4.911,
+    2.454,
+    2.001,
+    1.39,
+    2.618
+   ],
+   "real/G summary.gap_first_last_r_deg": [
+    0.847,
+    0.114,
+    7.455,
+    4.457,
+    15.043
+   ]
+  },
+  "plate": {
+   "n_scans_D": 13,
+   "real/D t_mm": [
+    3.406,
+    2.881,
+    1.182,
+    0.944,
+    1.515
+   ],
+   "real/D r_deg": [
+    0.224,
+    0.47,
+    0.477,
+    0.244,
+    0.904
+   ],
+   "real/D resid_before_mm": [
+    0.541,
+    0.721,
+    0.751,
+    0.599,
+    1.026
+   ],
+   "real/D resid_after_mm": [
+    0.468,
+    0.619,
+    0.755,
+    0.641,
+    0.974
+   ],
+   "real/D t_vert_mm": [
+    0.546,
+    1.163,
+    0.47,
+    0.329,
+    0.793
+   ],
+   "real/D t_lat_mm": [
+    3.381,
+    2.359,
+    1.433,
+    1.075,
+    1.873
+   ],
+   "real/D plane.normal_rms_deg": [
+    0.789,
+    1.893,
+    0.417,
+    0.34,
+    0.581
+   ],
+   "real/D plane.height_std_mm": [
+    4.119,
+    2.926,
+    1.407,
+    0.204,
+    2.723
+   ],
+   "real/D plane.height_mad_mm": [
+    2.722,
+    3.659,
+    0.744,
+    0.179,
+    1.807
+   ],
+   "real/D summary.gap_first_last_t_mm": [
+    4.911,
+    6.169,
+    0.796,
+    0.53,
+    1.107
+   ],
+   "real/D summary.gap_first_last_r_deg": [
+    0.847,
+    0.94,
+    0.902,
+    0.633,
+    1.987
+   ],
+   "n_scans_G": 13,
+   "real/G t_mm": [
+    3.406,
+    1.284,
+    2.652,
+    2.179,
+    3.213
+   ],
+   "real/G r_deg": [
+    0.224,
+    0.097,
+    2.311,
+    1.131,
+    4.419
+   ],
+   "real/G resid_before_mm": [
+    0.541,
+    0.498,
+    1.086,
+    0.88,
+    1.469
+   ],
+   "real/G resid_after_mm": [
+    0.468,
+    0.482,
+    0.97,
+    0.822,
+    1.25
+   ],
+   "real/G t_vert_mm": [
+    0.546,
+    0.151,
+    3.618,
+    2.394,
+    5.997
+   ],
+   "real/G t_lat_mm": [
+    3.381,
+    1.269,
+    2.665,
+    2.105,
+    3.224
+   ],
+   "real/G plane.normal_rms_deg": [
+    0.789,
+    0.516,
+    1.528,
+    0.541,
+    3.775
+   ],
+   "real/G plane.height_std_mm": [
+    4.119,
+    1.379,
+    2.988,
+    0.386,
+    10.886
+   ],
+   "real/G plane.height_mad_mm": [
+    2.722,
+    0.641,
+    4.246,
+    0.791,
+    7.878
+   ],
+   "real/G summary.gap_first_last_t_mm": [
+    4.911,
+    2.603,
+    1.887,
+    1.361,
+    2.526
+   ],
+   "real/G summary.gap_first_last_r_deg": [
+    0.847,
+    0.151,
+    5.623,
+    3.58,
+    8.921
+   ]
+  },
+  "bowl": {
+   "n_scans_D": 12,
+   "real/D t_mm": [
+    3.406,
+    3.083,
+    1.105,
+    0.89,
+    1.39
+   ],
+   "real/D r_deg": [
+    0.224,
+    0.433,
+    0.517,
+    0.264,
+    1.003
+   ],
+   "real/D resid_before_mm": [
+    0.541,
+    0.812,
+    0.666,
+    0.514,
+    0.915
+   ],
+   "real/D resid_after_mm": [
+    0.468,
+    0.673,
+    0.695,
+    0.593,
+    0.905
+   ],
+   "real/D t_vert_mm": [
+    0.546,
+    1.101,
+    0.496,
+    0.337,
+    0.813
+   ],
+   "real/D t_lat_mm": [
+    3.381,
+    2.481,
+    1.363,
+    1.014,
+    1.755
+   ],
+   "real/D plane.normal_rms_deg": [
+    0.789,
+    1.84,
+    0.429,
+    0.204,
+    0.533
+   ],
+   "real/D plane.height_std_mm": [
+    4.119,
+    5.797,
+    0.71,
+    0.122,
+    2.094
+   ],
+   "real/D plane.height_mad_mm": [
+    2.722,
+    3.893,
+    0.699,
+    0.127,
+    1.933
+   ],
+   "real/D summary.gap_first_last_t_mm": [
+    4.911,
+    8.287,
+    0.593,
+    0.412,
+    0.892
+   ],
+   "real/D summary.gap_first_last_r_deg": [
+    0.847,
+    0.656,
+    1.291,
+    0.807,
+    3.242
+   ],
+   "n_scans_G": 12,
+   "real/G t_mm": [
+    3.406,
+    1.078,
+    3.16,
+    2.446,
+    3.944
+   ],
+   "real/G r_deg": [
+    0.224,
+    0.082,
+    2.733,
+    1.378,
+    5.444
+   ],
+   "real/G resid_before_mm": [
+    0.541,
+    0.521,
+    1.039,
+    0.83,
+    1.408
+   ],
+   "real/G resid_after_mm": [
+    0.468,
+    0.504,
+    0.928,
+    0.785,
+    1.197
+   ],
+   "real/G t_vert_mm": [
+    0.546,
+    0.149,
+    3.656,
+    2.521,
+    5.948
+   ],
+   "real/G t_lat_mm": [
+    3.381,
+    1.044,
+    3.238,
+    2.357,
+    3.996
+   ],
+   "real/G plane.normal_rms_deg": [
+    0.789,
+    0.869,
+    0.907,
+    0.504,
+    3.677
+   ],
+   "real/G plane.height_std_mm": [
+    4.119,
+    1.958,
+    2.104,
+    0.221,
+    20.132
+   ],
+   "real/G plane.height_mad_mm": [
+    2.722,
+    0.445,
+    6.111,
+    1.512,
+    14.202
+   ],
+   "real/G summary.gap_first_last_t_mm": [
+    4.911,
+    2.315,
+    2.122,
+    1.373,
+    3.059
+   ],
+   "real/G summary.gap_first_last_r_deg": [
+    0.847,
+    0.067,
+    12.628,
+    4.844,
+    21.232
+   ]
+  }
+ },
+ "F_section8_rungB_by_dish": {
+  "dev_scene_count": 29,
+  "iphone_v2": {
+   "all": {
+    "n_items": 93,
+    "n_scenes": 29,
+    "B_signed_median": [
+     17.562,
+     6.742,
+     30.093
+    ],
+    "B_strict_ape_median": [
+     20.165,
+     13.002,
+     30.093
+    ]
+   },
+   "plate": {
+    "n_items": 50,
+    "n_scenes": 15,
+    "B_signed_median": [
+     13.157,
+     5.955,
+     22.783
+    ],
+    "B_strict_ape_median": [
+     13.484,
+     6.55,
+     22.783
+    ]
+   },
+   "bowl": {
+    "n_items": 43,
+    "n_scenes": 14,
+    "B_signed_median": [
+     34.152,
+     4.654,
+     41.986
+    ],
+    "B_strict_ape_median": [
+     34.152,
+     19.186,
+     41.986
+    ]
+   }
+  },
+  "v3b_low": {
+   "all": {
+    "n_items": 93,
+    "n_scenes": 29,
+    "B_signed_median": [
+     11.269,
+     4.35,
+     20.335
+    ],
+    "B_strict_ape_median": [
+     18.304,
+     11.475,
+     23.336
+    ]
+   },
+   "plate": {
+    "n_items": 50,
+    "n_scenes": 15,
+    "B_signed_median": [
+     6.497,
+     0.557,
+     17.138
+    ],
+    "B_strict_ape_median": [
+     10.404,
+     6.583,
+     18.304
+    ]
+   },
+   "bowl": {
+    "n_items": 43,
+    "n_scenes": 14,
+    "B_signed_median": [
+     20.335,
+     8.637,
+     33.012
+    ],
+    "B_strict_ape_median": [
+     28.72,
+     18.811,
+     45.128
+    ]
+   }
+  },
+  "v3b_nom": {
+   "all": {
+    "n_items": 93,
+    "n_scenes": 29,
+    "B_signed_median": [
+     13.456,
+     6.36,
+     19.812
+    ],
+    "B_strict_ape_median": [
+     17.06,
+     11.471,
+     26.527
+    ]
+   },
+   "plate": {
+    "n_items": 50,
+    "n_scenes": 15,
+    "B_signed_median": [
+     9.159,
+     5.201,
+     18.568
+    ],
+    "B_strict_ape_median": [
+     11.544,
+     7.787,
+     18.568
+    ]
+   },
+   "bowl": {
+    "n_items": 43,
+    "n_scenes": 14,
+    "B_signed_median": [
+     14.479,
+     3.742,
+     43.073
+    ],
+    "B_strict_ape_median": [
+     26.695,
+     14.022,
+     44.037
+    ]
+   }
+  },
+  "v3b_high": {
+   "all": {
+    "n_items": 93,
+    "n_scenes": 29,
+    "B_signed_median": [
+     13.896,
+     7.874,
+     24.323
+    ],
+    "B_strict_ape_median": [
+     20.851,
+     15.097,
+     31.026
+    ]
+   },
+   "plate": {
+    "n_items": 50,
+    "n_scenes": 15,
+    "B_signed_median": [
+     13.384,
+     7.799,
+     21.975
+    ],
+    "B_strict_ape_median": [
+     16.116,
+     12.527,
+     25.649
+    ]
+   },
+   "bowl": {
+    "n_items": 43,
+    "n_scenes": 14,
+    "B_signed_median": [
+     18.97,
+     0.787,
+     38.664
+    ],
+    "B_strict_ape_median": [
+     23.755,
+     15.097,
+     40.158
+    ]
+   }
+  },
+  "noise_free": {
+   "all": {
+    "n_items": 93,
+    "n_scenes": 29,
+    "B_signed_median": [
+     9.207,
+     -1.031,
+     18.607
+    ],
+    "B_strict_ape_median": [
+     13.502,
+     9.225,
+     20.904
+    ]
+   },
+   "plate": {
+    "n_items": 50,
+    "n_scenes": 15,
+    "B_signed_median": [
+     0.362,
+     -5.213,
+     7.84
+    ],
+    "B_strict_ape_median": [
+     7.861,
+     6.858,
+     9.446
+    ]
+   },
+   "bowl": {
+    "n_items": 43,
+    "n_scenes": 14,
+    "B_signed_median": [
+     25.672,
+     12.158,
+     40.315
+    ],
+    "B_strict_ape_median": [
+     26.34,
+     15.289,
+     40.315
+    ]
+   }
+  }
+ }
+}

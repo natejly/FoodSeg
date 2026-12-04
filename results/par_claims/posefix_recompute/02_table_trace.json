@@ -1,0 +1,859 @@
+{
+ "section7_vs_report_dev": [
+  {
+   "arm": "ident",
+   "tokens": 29,
+   "matched": 29,
+   "unmatched": []
+  },
+  {
+   "arm": "a_icp",
+   "tokens": 29,
+   "matched": 29,
+   "unmatched": []
+  },
+  {
+   "arm": "a_icp_E",
+   "tokens": 29,
+   "matched": 29,
+   "unmatched": []
+  },
+  {
+   "arm": "b_pg",
+   "tokens": 29,
+   "matched": 29,
+   "unmatched": []
+  },
+  {
+   "arm": "c_col",
+   "tokens": 29,
+   "matched": 29,
+   "unmatched": []
+  },
+  {
+   "arm": "e_dn",
+   "tokens": 29,
+   "matched": 29,
+   "unmatched": []
+  },
+  {
+   "arm": "e_bias",
+   "tokens": 29,
+   "matched": 29,
+   "unmatched": []
+  },
+  {
+   "arm": "f1",
+   "tokens": 29,
+   "matched": 29,
+   "unmatched": []
+  },
+  {
+   "arm": "f2",
+   "tokens": 29,
+   "matched": 29,
+   "unmatched": []
+  },
+  {
+   "arm": "f3",
+   "tokens": 29,
+   "matched": 29,
+   "unmatched": []
+  },
+  {
+   "arm": "f4",
+   "tokens": 29,
+   "matched": 29,
+   "unmatched": []
+  },
+  {
+   "arm": "P",
+   "tokens": 19,
+   "matched": 19,
+   "unmatched": []
+  },
+  {
+   "arm": "NP",
+   "tokens": 16,
+   "matched": 16,
+   "unmatched": []
+  }
+ ],
+ "section6_4_vs_score_raw": [
+  {
+   "arm": "B",
+   "tokens": 9,
+   "matched": 9,
+   "unmatched": []
+  },
+  {
+   "arm": "g_level (g1)",
+   "tokens": 18,
+   "matched": 18,
+   "unmatched": []
+  },
+  {
+   "arm": "g1_cap8 (post hoc)",
+   "tokens": 18,
+   "matched": 18,
+   "unmatched": []
+  },
+  {
+   "arm": "g2",
+   "tokens": 14,
+   "matched": 14,
+   "unmatched": []
+  },
+  {
+   "arm": "g3 (oracle IMU)",
+   "tokens": 14,
+   "matched": 14,
+   "unmatched": []
+  },
+  {
+   "arm": "g4",
+   "tokens": 14,
+   "matched": 14,
+   "unmatched": []
+  }
+ ],
+ "section6_5_vs_grav_raw": [
+  {
+   "arm": "standard B",
+   "tokens": 9,
+   "matched": 9,
+   "unmatched": []
+  },
+  {
+   "arm": "B anchored",
+   "tokens": 18,
+   "matched": 18,
+   "unmatched": []
+  },
+  {
+   "arm": "g_level anchored",
+   "tokens": 18,
+   "matched": 18,
+   "unmatched": []
+  },
+  {
+   "arm": "GT poses (P)",
+   "tokens": 14,
+   "matched": 14,
+   "unmatched": []
+  }
+ ],
+ "section6_4_fallbacks": {
+  "B (stored)": [
+   12,
+   25
+  ],
+  "g_level_g1": [
+   5,
+   25
+  ],
+  "g1_cap8": [
+   1,
+   25
+  ],
+  "g2": [
+   5,
+   25
+  ],
+  "g3": [
+   6,
+   25
+  ],
+  "g4": [
+   5,
+   25
+  ]
+ },
+ "section8_2_vs_json": [
+  {
+   "arm": "B (ident)",
+   "sensor": "iphone_v2",
+   "tokens": 1,
+   "matched": 1,
+   "unmatched": []
+  },
+  {
+   "arm": "B (ident)",
+   "sensor": "v3b_nom",
+   "tokens": 2,
+   "matched": 2,
+   "unmatched": []
+  },
+  {
+   "arm": "B (ident)",
+   "sensor": "v3b_low",
+   "tokens": 1,
+   "matched": 1,
+   "unmatched": []
+  },
+  {
+   "arm": "B (ident)",
+   "sensor": "v3b_high",
+   "tokens": 1,
+   "matched": 1,
+   "unmatched": []
+  },
+  {
+   "arm": "B (ident)",
+   "sensor": "noise-free",
+   "tokens": 1,
+   "matched": 1,
+   "unmatched": []
+  },
+  {
+   "arm": "P (GT poses)",
+   "sensor": "iphone_v2",
+   "tokens": 4,
+   "matched": 4,
+   "unmatched": []
+  },
+  {
+   "arm": "P (GT poses)",
+   "sensor": "v3b_nom",
+   "tokens": 5,
+   "matched": 5,
+   "unmatched": []
+  },
+  {
+   "arm": "P (GT poses)",
+   "sensor": "v3b_low",
+   "tokens": 4,
+   "matched": 4,
+   "unmatched": []
+  },
+  {
+   "arm": "P (GT poses)",
+   "sensor": "v3b_high",
+   "tokens": 4,
+   "matched": 4,
+   "unmatched": []
+  },
+  {
+   "arm": "P (GT poses)",
+   "sensor": "noise-free",
+   "tokens": 4,
+   "matched": 4,
+   "unmatched": []
+  },
+  {
+   "arm": "a_icp",
+   "sensor": "iphone_v2",
+   "tokens": 4,
+   "matched": 4,
+   "unmatched": []
+  },
+  {
+   "arm": "a_icp",
+   "sensor": "v3b_nom",
+   "tokens": 8,
+   "matched": 8,
+   "unmatched": []
+  },
+  {
+   "arm": "a_icp",
+   "sensor": "v3b_low",
+   "tokens": 4,
+   "matched": 4,
+   "unmatched": []
+  },
+  {
+   "arm": "a_icp",
+   "sensor": "v3b_high",
+   "tokens": 4,
+   "matched": 4,
+   "unmatched": []
+  },
+  {
+   "arm": "a_icp",
+   "sensor": "noise-free",
+   "tokens": 4,
+   "matched": 4,
+   "unmatched": []
+  },
+  {
+   "arm": "b_pg",
+   "sensor": "iphone_v2",
+   "tokens": 4,
+   "matched": 4,
+   "unmatched": []
+  },
+  {
+   "arm": "b_pg",
+   "sensor": "v3b_nom",
+   "tokens": 8,
+   "matched": 8,
+   "unmatched": []
+  },
+  {
+   "arm": "b_pg",
+   "sensor": "v3b_low",
+   "tokens": 4,
+   "matched": 4,
+   "unmatched": []
+  },
+  {
+   "arm": "b_pg",
+   "sensor": "v3b_high",
+   "tokens": 4,
+   "matched": 4,
+   "unmatched": []
+  },
+  {
+   "arm": "b_pg",
+   "sensor": "noise-free",
+   "tokens": 4,
+   "matched": 4,
+   "unmatched": []
+  },
+  {
+   "arm": "e_dn",
+   "sensor": "iphone_v2",
+   "tokens": 4,
+   "matched": 4,
+   "unmatched": []
+  },
+  {
+   "arm": "e_dn",
+   "sensor": "v3b_nom",
+   "tokens": 8,
+   "matched": 8,
+   "unmatched": []
+  },
+  {
+   "arm": "e_dn",
+   "sensor": "v3b_low",
+   "tokens": 4,
+   "matched": 4,
+   "unmatched": []
+  },
+  {
+   "arm": "e_dn",
+   "sensor": "v3b_high",
+   "tokens": 4,
+   "matched": 4,
+   "unmatched": []
+  },
+  {
+   "arm": "e_dn",
+   "sensor": "noise-free",
+   "tokens": 4,
+   "matched": 4,
+   "unmatched": []
+  },
+  {
+   "arm": "c_col",
+   "sensor": "iphone_v2",
+   "tokens": 4,
+   "matched": 4,
+   "unmatched": []
+  },
+  {
+   "arm": "c_col",
+   "sensor": "v3b_nom",
+   "tokens": 8,
+   "matched": 8,
+   "unmatched": []
+  },
+  {
+   "arm": "c_col",
+   "sensor": "v3b_low",
+   "tokens": 4,
+   "matched": 4,
+   "unmatched": []
+  },
+  {
+   "arm": "c_col",
+   "sensor": "v3b_high",
+   "tokens": 4,
+   "matched": 4,
+   "unmatched": []
+  },
+  {
+   "arm": "c_col",
+   "sensor": "noise-free",
+   "tokens": 4,
+   "matched": 4,
+   "unmatched": []
+  },
+  {
+   "arm": "e_bias",
+   "sensor": "iphone_v2",
+   "tokens": 4,
+   "matched": 4,
+   "unmatched": []
+  },
+  {
+   "arm": "e_bias",
+   "sensor": "v3b_nom",
+   "tokens": 8,
+   "matched": 8,
+   "unmatched": []
+  },
+  {
+   "arm": "e_bias",
+   "sensor": "v3b_low",
+   "tokens": 4,
+   "matched": 4,
+   "unmatched": []
+  },
+  {
+   "arm": "e_bias",
+   "sensor": "v3b_high",
+   "tokens": 4,
+   "matched": 4,
+   "unmatched": []
+  },
+  {
+   "arm": "e_bias",
+   "sensor": "noise-free",
+   "tokens": 4,
+   "matched": 4,
+   "unmatched": []
+  },
+  {
+   "arm": "f1",
+   "sensor": "iphone_v2",
+   "tokens": 4,
+   "matched": 4,
+   "unmatched": []
+  },
+  {
+   "arm": "f1",
+   "sensor": "v3b_nom",
+   "tokens": 8,
+   "matched": 8,
+   "unmatched": []
+  },
+  {
+   "arm": "f1",
+   "sensor": "v3b_low",
+   "tokens": 4,
+   "matched": 4,
+   "unmatched": []
+  },
+  {
+   "arm": "f1",
+   "sensor": "v3b_high",
+   "tokens": 4,
+   "matched": 4,
+   "unmatched": []
+  },
+  {
+   "arm": "f1",
+   "sensor": "noise-free",
+   "tokens": 4,
+   "matched": 4,
+   "unmatched": []
+  },
+  {
+   "arm": "f2",
+   "sensor": "iphone_v2",
+   "tokens": 4,
+   "matched": 4,
+   "unmatched": []
+  },
+  {
+   "arm": "f2",
+   "sensor": "v3b_nom",
+   "tokens": 8,
+   "matched": 8,
+   "unmatched": []
+  },
+  {
+   "arm": "f2",
+   "sensor": "v3b_low",
+   "tokens": 4,
+   "matched": 4,
+   "unmatched": []
+  },
+  {
+   "arm": "f2",
+   "sensor": "v3b_high",
+   "tokens": 4,
+   "matched": 4,
+   "unmatched": []
+  },
+  {
+   "arm": "f2",
+   "sensor": "noise-free",
+   "tokens": 4,
+   "matched": 4,
+   "unmatched": []
+  },
+  {
+   "arm": "f3",
+   "sensor": "iphone_v2",
+   "tokens": 4,
+   "matched": 4,
+   "unmatched": []
+  },
+  {
+   "arm": "f3",
+   "sensor": "v3b_nom",
+   "tokens": 8,
+   "matched": 8,
+   "unmatched": []
+  },
+  {
+   "arm": "f3",
+   "sensor": "v3b_low",
+   "tokens": 4,
+   "matched": 4,
+   "unmatched": []
+  },
+  {
+   "arm": "f3",
+   "sensor": "v3b_high",
+   "tokens": 4,
+   "matched": 4,
+   "unmatched": []
+  },
+  {
+   "arm": "f3",
+   "sensor": "noise-free",
+   "tokens": 4,
+   "matched": 4,
+   "unmatched": []
+  },
+  {
+   "arm": "f4",
+   "sensor": "iphone_v2",
+   "tokens": 4,
+   "matched": 4,
+   "unmatched": []
+  },
+  {
+   "arm": "f4",
+   "sensor": "v3b_nom",
+   "tokens": 8,
+   "matched": 8,
+   "unmatched": []
+  },
+  {
+   "arm": "f4",
+   "sensor": "v3b_low",
+   "tokens": 4,
+   "matched": 4,
+   "unmatched": []
+  },
+  {
+   "arm": "f4",
+   "sensor": "v3b_high",
+   "tokens": 4,
+   "matched": 4,
+   "unmatched": []
+  },
+  {
+   "arm": "f4",
+   "sensor": "noise-free",
+   "tokens": 4,
+   "matched": 4,
+   "unmatched": []
+  }
+ ],
+ "section8_2_paired_APE_CIs_excluding_0": [
+  {
+   "sensor": "lidar",
+   "arm": "f4",
+   "delta": [
+    -3.98,
+    -6.85,
+    -0.18
+   ],
+   "side": "good"
+  }
+ ],
+ "section8_2_n_paired_comparisons_arm_x_sensor": 45,
+ "section8_2_gap_closed_signed_CIs_excluding_0": [],
+ "section8_2_depth_med_abs_mm_ident_vs_e_dn": {
+  "lidar": [
+   1.4,
+   1.1
+  ],
+  "v3b_low": [
+   1.18,
+   1.41
+  ],
+  "v3b_nom": [
+   1.64,
+   1.71
+  ],
+  "v3b_high": [
+   3.53,
+   3.25
+  ],
+  "lidclean": [
+   0.0,
+   0.09
+  ]
+ },
+ "section8_2_refused": {
+  "lidar": {
+   "b_pg": 21
+  },
+  "v3b_low": {
+   "b_pg": 26
+  },
+  "v3b_nom": {
+   "b_pg": 26,
+   "c_col": 1
+  },
+  "v3b_high": {
+   "b_pg": 23
+  },
+  "lidclean": {
+   "b_pg": 13
+  }
+ },
+ "section8_2_rigid_pose_final_B_vs_arms_v3b_nom": {
+  "ident": [
+   1.87,
+   0.64
+  ],
+  "oracle_pose": [
+   0.0,
+   0.0
+  ],
+  "a_icp": [
+   1.87,
+   0.61
+  ],
+  "b_pg": [
+   1.87,
+   0.66
+  ],
+  "e_dn": [
+   1.87,
+   0.64
+  ],
+  "c_col": [
+   1.87,
+   0.61
+  ],
+  "e_bias": [
+   2.03,
+   0.64
+  ],
+  "f1": [
+   1.87,
+   0.61
+  ],
+  "f2": [
+   1.87,
+   0.66
+  ],
+  "f3": [
+   2.03,
+   0.64
+  ],
+  "f4": [
+   2.03,
+   0.63
+  ]
+ },
+ "section8_2_noise_free_ident_pose": [
+  0.21,
+  0.07
+ ],
+ "section8_1_v3b_nom": {
+  "signed B/B_grav/P": [
+   13.5,
+   8.3,
+   2.8
+  ],
+  "gap_closed_signed": [
+   0.48,
+   -0.45,
+   1.0
+  ],
+  "paired signed B_grav-B": [
+   -5.2,
+   -9.9,
+   2.2
+  ],
+  "plane_tilt B/B_grav/P": [
+   0.97,
+   0.97,
+   0.05
+  ],
+  "plane_offset_abs_mm B/B_grav/P (RAW frame, posefix_resid.pipeline_plane)": [
+   4.46,
+   4.64,
+   0.5
+  ],
+  "gravity_fallback_share B/B_grav/P": [
+   0.38,
+   0.17,
+   0.0
+  ],
+  "frame_err raw_t mm B/B_grav": [
+   13.6,
+   10.7
+  ],
+  "frame_err raw_r deg B/B_grav": [
+   2.3,
+   1.77
+  ],
+  "rigid t mm B/B_grav": [
+   1.87,
+   1.88
+  ]
+ },
+ "section8_1_h_anchor_rule": {
+  "fraction >= 0.5": false,
+  "CI of paired signed diff excludes 0": false,
+  "tilt B_grav <= half of B": false,
+  "abs plane height error B_grav < B": false
+ },
+ "section8_2b_b_aligned": {
+  "lidar": {
+   "signed": 15.7,
+   "gap_closed_signed": [
+    0.4,
+    -4.97,
+    3.64
+   ],
+   "gap_closed_APE": [
+    0.58,
+    -2.22,
+    1.77
+   ]
+  },
+  "v3b_nom": {
+   "signed": 11.4,
+   "gap_closed_signed": [
+    0.19,
+    -1.27,
+    0.51
+   ],
+   "gap_closed_APE": [
+    0.57,
+    -6.1,
+    7.68
+   ]
+  },
+  "lidclean": {
+   "signed": 5.8,
+   "gap_closed_signed": [
+    0.51,
+    -1.95,
+    2.44
+   ],
+   "gap_closed_APE": [
+    0.98,
+    -3.93,
+    5.35
+   ]
+  }
+ },
+ "learned_correction_on_vs_raw": {
+  "score_raw/P": {
+   "raw_item_median": 10.967,
+   "corrected_item_median": 13.686,
+   "identical_item_name_scan_bias": false
+  },
+  "score_raw/g_level_g1": {
+   "raw_item_median": 15.802,
+   "corrected_item_median": 15.802,
+   "identical_item_name_scan_bias": true
+  },
+  "score_raw/g_level_g1_cap8": {
+   "raw_item_median": 15.04,
+   "corrected_item_median": 15.04,
+   "identical_item_name_scan_bias": true
+  },
+  "score_raw/g_level_g2": {
+   "raw_item_median": 17.309,
+   "corrected_item_median": 17.309,
+   "identical_item_name_scan_bias": true
+  },
+  "score_raw/g_level_g3": {
+   "raw_item_median": 14.622,
+   "corrected_item_median": 14.622,
+   "identical_item_name_scan_bias": true
+  },
+  "score_raw/g_level_g4": {
+   "raw_item_median": 15.802,
+   "corrected_item_median": 15.802,
+   "identical_item_name_scan_bias": true
+  },
+  "score_raw/B": {
+   "raw_item_median": 15.029,
+   "corrected_item_median": 18.031,
+   "identical_item_name_scan_bias": false
+  },
+  "score_raw/NP": {
+   "raw_item_median": 7.405,
+   "corrected_item_median": 14.889,
+   "identical_item_name_scan_bias": false
+  },
+  "grav_raw/P": {
+   "raw_item_median": 10.967,
+   "corrected_item_median": 13.686,
+   "identical_item_name_scan_bias": false
+  },
+  "grav_raw/B_grav": {
+   "raw_item_median": 13.585,
+   "corrected_item_median": 13.585,
+   "identical_item_name_scan_bias": true
+  },
+  "grav_raw/g_level_grav": {
+   "raw_item_median": 15.642,
+   "corrected_item_median": 15.642,
+   "identical_item_name_scan_bias": true
+  },
+  "grav_raw/B": {
+   "raw_item_median": 15.029,
+   "corrected_item_median": 18.031,
+   "identical_item_name_scan_bias": false
+  },
+  "grav_raw/NP": {
+   "raw_item_median": 7.405,
+   "corrected_item_median": 14.889,
+   "identical_item_name_scan_bias": false
+  }
+ },
+ "real_up_json": [
+  {
+   "scan": "20261017_212836_scan",
+   "n_frames": 292,
+   "per_frame_median_deg": 0.74,
+   "per_frame_p90_deg": 1.048,
+   "fused_coarse_deg": 0.787,
+   "fused_g1_deg": 1.569
+  },
+  {
+   "scan": "20261017_213105_scan",
+   "n_frames": 207,
+   "per_frame_median_deg": 0.7,
+   "per_frame_p90_deg": 1.24,
+   "fused_coarse_deg": 0.351,
+   "fused_g1_deg": 0.365
+  }
+ ],
+ "step2_per_real_scan": {
+  "20261017_212836_scan": {
+   "icp_t_mm": 3.749,
+   "icp_r_deg": 0.306,
+   "normal_rms_deg": 0.796,
+   "height_std_mm": 7.355,
+   "gap_first_last_r_deg": 1.014
+  },
+  "20261017_213105_scan": {
+   "icp_t_mm": 3.217,
+   "icp_r_deg": 0.138,
+   "normal_rms_deg": 0.781,
+   "height_std_mm": 0.883,
+   "gap_first_last_r_deg": 0.681
+  }
+ },
+ "token_totals": {
+  "doc_numeric_tokens_compared": 743,
+  "matched": 743
+ }
+}
