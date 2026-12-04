@@ -183,3 +183,22 @@ def test_verify_detects_a_changed_file(tmp_path):
     h["pipeline/eval/frozen_config.py"] = "0" * 64
     seal.write_text(json.dumps({"files": h}))
     assert C.verify(str(seal)) == 1
+
+
+def test_reprice_renames_and_reprices_with_the_kind_of_the_new_name():
+    from foodscan.density_table import default_table
+    try:
+        default_table()
+    except Exception:                                                                           # noqa: BLE001
+        pytest.skip("density tables (gitignored data/) not present")
+    res = {"status": "ok", "items": [{"id": 1, "name": "pile of stuff", "kind": "pile", "volume_ml": 100.0, "volume_envelope_ml": 130.0, "mass_volume_ml": 100.0, "footprint_cm2": 40.0,
+                                      "height_mm": 30.0, "mass_g": 50.0, "kcal": 1.0, "warnings": []}]}
+    raw = {"items": [{"id": 1, "volume_carved_ml": 100.0}]}
+    R._reprice(res, raw, {1: [("kiwi", 1.0)]})
+    it = res["items"][0]
+    assert it["name"] == "kiwi" and it["name_shipped"] == "pile of stuff" and it["name_source"] == "A1"
+    assert it["kind"] == "single" and it["mass_volume_ml"] == pytest.approx(128.0)      # carved x ENVELOPE_RATIO['single'] (volume.carved_mass_volume)
+    assert it["volume_ml"] == 100.0 and it["mass_g"] > 0 and it["kcal"] > 0               # the volume is untouched, mass and kcal follow the new name
+    assert res["totals"]["kcal"] == pytest.approx(it["kcal"])
+    R._reprice(res, raw, {})                                                              # no assignment: the item keeps its name
+    assert res["items"][0]["name"] == "kiwi"

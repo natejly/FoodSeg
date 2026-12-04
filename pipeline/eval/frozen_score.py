@@ -5,6 +5,7 @@
     python -m eval.frozen_score stats --rows OUT --out OUT             only the statistics, from the three CSVs (no GT, no scan data)
     python -m eval.frozen_score gates --root ROOT --out OUT            regression gates g1 / g2 / g3 of the runner (docs/FROZEN_CONFIG.md section 7)
     python -m eval.frozen_score hash-rows --root ROOT                  sha256 of the run JSON tree (sealing, 8.2 step 4)
+    python -m eval.frozen_score real-table --root ROOT --truth data/demo_truth.json --out OUT   the two real scans next to the weighed truth (report only)
     python -m eval.frozen_score dev-meta --lowring-items results/lowring/dev/items.csv --out META.json   scene / item metadata of the DEV scenes from the existing item tables
 
 Inputs: ROOT/lists/{T0,T2}.txt (lines `set<TAB>scan dir`; T0 = stock scans, T2 = low-ring scans; the same scenes), ROOT/runs/<arm>/<set>/<scene>.json (+ .lift.npz) written by eval.frozen_run.
@@ -624,9 +625,46 @@ def gate_gt(items: list[dict], arm: str, lowring_out: Path | None) -> dict:
     return out
 
 
+def real_table(root: Path, truth_json: Path, arms=("BASE", "FROZEN1")) -> tuple[str, dict]:
+    """Real scans (report only; no GT points exist): the predicted items of each arm next to data/demo_truth.json.  Items are paired with the truth items by VOLUME RANK (smallest predicted volume
+    with the smallest true volume, ...), never by name; surplus predicted items are listed as extras.  Kcal reference = the nutrition table's kcal per 100 g of the TRUE name x the weighed mass
+    (docs/REAL_CHECK.md 3(g)); names are compared by `cropname_core.match_level` (exact / price)."""
+    from foodscan.nutrition import local_per100g
+    truth = json.loads(Path(truth_json).read_text())
+    out_rows, md = [], ["| scan | arm | pred name | true name | name exact / price | volume mL (true) | err % | mass g (true) | err % | kcal (ref) | err % | kind | status |", "|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
+    for scan in sorted(k for k in truth if k != "note"):
+        tr = sorted(truth[scan].items(), key=lambda kv: kv[1]["volume_ml"])
+        tkcal = {n: (local_per100g(n) or {}).get("kcal", float("nan")) * t["mass_g"] / 100.0 for n, t in tr}
+        for arm in arms:
+            fs = list((Path(root) / "runs" / arm).rglob(f"{scan}.json"))
+            if not fs:
+                md.append(f"| {scan} | {arm} | (no run) | | | | | | | | | | missing |")
+                continue
+            j = json.loads(fs[0].read_text())
+            its = sorted([i for i in j.get("items", [])], key=lambda i: float(i.get("volume_pipeline_ml", i.get("volume_ml")) or 0.0))
+            for k, it in enumerate(its):
+                v, m, kc = float(it.get("volume_pipeline_ml", it.get("volume_ml")) or 0.0), it.get("mass_g"), it.get("kcal")
+                if k < len(tr):
+                    tn, t = tr[k]
+                    lv = CC.match_level(it.get("name"), tn)
+                    row = {"scan": scan, "arm": arm, "pred": it.get("name"), "true": tn, "exact": lv["exact"], "price": lv["price"], "vol": v, "vol_true": t["volume_ml"], "mass": m, "mass_true": t["mass_g"],
+                           "kcal": kc, "kcal_ref": tkcal[tn]}
+                    pe = lambda a, b: "n/a" if a is None or b != b else f"{100 * (a / b - 1):+.1f}"      # noqa: E731
+                    md.append(f"| {scan[:15]} | {arm} | {it.get('name')} | {tn} | {int(lv['exact'])} / {int(lv['price'])} | {v:.1f} ({t['volume_ml']}) | {pe(v, t['volume_ml'])} | "
+                              f"{(m or 0):.1f} ({t['mass_g']}) | {pe(m, t['mass_g'])} | {(kc or 0):.1f} ({tkcal[tn]:.1f}) | {pe(kc, tkcal[tn])} | {it.get('kind')} | {j.get('status')} |")
+                else:
+                    row = {"scan": scan, "arm": arm, "pred": it.get("name"), "true": None, "vol": v, "mass": m, "kcal": kc}
+                    md.append(f"| {scan[:15]} | {arm} | {it.get('name')} (extra) | - | | {v:.1f} | | {(m or 0):.1f} | | {(kc or 0):.1f} | | {it.get('kind')} | {j.get('status')} |")
+                out_rows.append(row)
+            tot = (j.get("totals") or {}).get("kcal")
+            md.append(f"| {scan[:15]} | {arm} | TOTAL kcal | | | | | | | {(tot or 0):.1f} ({sum(tkcal.values()):.1f}) | {('%+.1f' % (100 * (tot / sum(tkcal.values()) - 1))) if tot else 'n/a'} | | |")
+    return "\n".join(md) + "\n", {"rows": out_rows}
+
+
 def main(argv=None) -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["all", "rows", "stats", "gates", "hash-rows", "dev-meta"])
+    ap.add_argument("cmd", choices=["all", "rows", "stats", "gates", "hash-rows", "dev-meta", "real-table"])
+    ap.add_argument("--truth", type=Path, default=None, help="real-table: data/demo_truth.json")
     ap.add_argument("--root", type=Path)
     ap.add_argument("--out", type=Path)
     ap.add_argument("--rows", type=Path, help="stats: directory with rows_items.csv and rows_scenes.csv")
@@ -640,6 +678,13 @@ def main(argv=None) -> None:
     a = ap.parse_args(argv)
     if a.cmd == "dev-meta":
         a.out.write_text(json.dumps(dev_meta(a.lowring_items), indent=1))
+        return
+    if a.cmd == "real-table":
+        md, js = real_table(a.root, a.truth, tuple((a.arms or "BASE,FROZEN1").split(",")))
+        a.out.mkdir(parents=True, exist_ok=True)
+        (a.out / "real_table.md").write_text(md)
+        (a.out / "real_table.json").write_text(json.dumps(js, indent=1, default=float))
+        print(md)
         return
     if a.cmd == "hash-rows":
         print(hash_run_tree(a.root))
