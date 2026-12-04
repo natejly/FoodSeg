@@ -1,0 +1,494 @@
+{
+ "source": "../results/lowring/dev/items.csv",
+ "n_rows": 791,
+ "recomputation": {
+  "B": {
+   "n": 66,
+   "n_scenes": 21,
+   "ape_T2": [
+    11.335993777579283,
+    6.817595009011942,
+    16.249700249296453
+   ],
+   "ape_T0": [
+    13.617357280692577,
+    9.646558115224948,
+    19.246703703402446
+   ],
+   "dape": [
+    -2.281363503113294,
+    -9.922562356398215,
+    2.4628478215407643
+   ],
+   "sg_T2": [
+    2.0459671364780765,
+    -3.9736015464514063,
+    8.60990417583357
+   ],
+   "sg_T0": [
+    10.566831842001953,
+    5.40854707786427,
+    17.159309324462445
+   ],
+   "dsg": [
+    -8.520864705523877,
+    -16.365118494522367,
+    -2.1752846178914584
+   ],
+   "item_median_diff": [
+    -2.5875722974859388,
+    -6.57031436958588,
+    1.1816868016395787
+   ],
+   "share_improved": 0.5909090909090909,
+   "share_worse": 0.4090909090909091
+  },
+  "P": {
+   "n": 66,
+   "n_scenes": 21,
+   "ape_T2": [
+    7.661528377056819,
+    5.910276231304096,
+    10.127592891287048
+   ],
+   "ape_T0": [
+    10.279621794371732,
+    8.846056236002235,
+    16.226381088235957
+   ],
+   "dape": [
+    -2.6180934173149124,
+    -6.215017706655607,
+    -0.6361324965461378
+   ],
+   "sg_T2": [
+    3.47167129198574,
+    -1.1912486820950177,
+    7.553352191839312
+   ],
+   "sg_T0": [
+    9.29059108066905,
+    3.5673548156217327,
+    13.816128284366021
+   ],
+   "dsg": [
+    -5.818919788683309,
+    -9.657576286479781,
+    -3.0671765398647297
+   ],
+   "item_median_diff": [
+    -3.208067459352015,
+    -4.268549955080889,
+    -0.4592286945564696
+   ],
+   "share_improved": 0.696969696969697,
+   "share_worse": 0.30303030303030304
+  },
+  "NP": {
+   "n": 66,
+   "n_scenes": 21,
+   "ape_T2": [
+    4.413888490263372,
+    3.2568688976296927,
+    5.80886066866135
+   ],
+   "ape_T0": [
+    5.5745801182914345,
+    3.683718652125616,
+    8.172378352006717
+   ],
+   "dape": [
+    -1.1606916280280624,
+    -4.430784580312552,
+    1.1665764417450273
+   ],
+   "sg_T2": [
+    -2.763171940948695,
+    -5.108263850767919,
+    -0.5867629788934894
+   ],
+   "sg_T0": [
+    2.3173659291571624,
+    -2.1689726827466465,
+    5.851095418056233
+   ],
+   "dsg": [
+    -5.080537870105857,
+    -7.556130130840668,
+    -2.4975567392338767
+   ],
+   "item_median_diff": [
+    -0.7436245044941541,
+    -3.425632474741516,
+    1.1895040380091197
+   ],
+   "share_improved": 0.5303030303030303,
+   "share_worse": 0.4696969696969697
+  }
+ },
+ "comparison": [
+  {
+   "rung": "B",
+   "quantity": "n items",
+   "recomputed": 66,
+   "documented": 66,
+   "agree": true
+  },
+  {
+   "rung": "B",
+   "quantity": "median APE T2",
+   "recomputed": 11.3,
+   "documented": 11.3,
+   "agree": true
+  },
+  {
+   "rung": "B",
+   "quantity": "median APE T0",
+   "recomputed": 13.6,
+   "documented": 13.6,
+   "agree": true
+  },
+  {
+   "rung": "B",
+   "quantity": "delta APE point",
+   "recomputed": -2.3,
+   "documented": -2.3,
+   "agree": true
+  },
+  {
+   "rung": "B",
+   "quantity": "delta APE lo",
+   "recomputed": -9.9,
+   "documented": -9.9,
+   "agree": true
+  },
+  {
+   "rung": "B",
+   "quantity": "delta APE hi",
+   "recomputed": 2.5,
+   "documented": 2.5,
+   "agree": true
+  },
+  {
+   "rung": "B",
+   "quantity": "median signed T2",
+   "recomputed": 2.0,
+   "documented": 2.0,
+   "agree": true
+  },
+  {
+   "rung": "B",
+   "quantity": "median signed T0",
+   "recomputed": 10.6,
+   "documented": 10.6,
+   "agree": true
+  },
+  {
+   "rung": "B",
+   "quantity": "delta signed point",
+   "recomputed": -8.5,
+   "documented": -8.5,
+   "agree": true
+  },
+  {
+   "rung": "B",
+   "quantity": "delta signed lo",
+   "recomputed": -16.4,
+   "documented": -16.4,
+   "agree": true
+  },
+  {
+   "rung": "B",
+   "quantity": "delta signed hi",
+   "recomputed": -2.2,
+   "documented": -2.2,
+   "agree": true
+  },
+  {
+   "rung": "P",
+   "quantity": "n items",
+   "recomputed": 66,
+   "documented": 66,
+   "agree": true
+  },
+  {
+   "rung": "P",
+   "quantity": "median APE T2",
+   "recomputed": 7.7,
+   "documented": 7.7,
+   "agree": true
+  },
+  {
+   "rung": "P",
+   "quantity": "median APE T0",
+   "recomputed": 10.3,
+   "documented": 10.3,
+   "agree": true
+  },
+  {
+   "rung": "P",
+   "quantity": "delta APE point",
+   "recomputed": -2.6,
+   "documented": -2.6,
+   "agree": true
+  },
+  {
+   "rung": "P",
+   "quantity": "delta APE lo",
+   "recomputed": -6.2,
+   "documented": -6.2,
+   "agree": true
+  },
+  {
+   "rung": "P",
+   "quantity": "delta APE hi",
+   "recomputed": -0.6,
+   "documented": -0.6,
+   "agree": true
+  },
+  {
+   "rung": "P",
+   "quantity": "median signed T2",
+   "recomputed": 3.5,
+   "documented": 3.5,
+   "agree": true
+  },
+  {
+   "rung": "P",
+   "quantity": "median signed T0",
+   "recomputed": 9.3,
+   "documented": 9.3,
+   "agree": true
+  },
+  {
+   "rung": "P",
+   "quantity": "delta signed point",
+   "recomputed": -5.8,
+   "documented": -5.8,
+   "agree": true
+  },
+  {
+   "rung": "P",
+   "quantity": "delta signed lo",
+   "recomputed": -9.7,
+   "documented": -9.7,
+   "agree": true
+  },
+  {
+   "rung": "P",
+   "quantity": "delta signed hi",
+   "recomputed": -3.1,
+   "documented": -3.1,
+   "agree": true
+  },
+  {
+   "rung": "NP",
+   "quantity": "n items",
+   "recomputed": 66,
+   "documented": 66,
+   "agree": true
+  },
+  {
+   "rung": "NP",
+   "quantity": "median APE T2",
+   "recomputed": 4.4,
+   "documented": 4.4,
+   "agree": true
+  },
+  {
+   "rung": "NP",
+   "quantity": "median APE T0",
+   "recomputed": 5.6,
+   "documented": 5.6,
+   "agree": true
+  },
+  {
+   "rung": "NP",
+   "quantity": "delta APE point",
+   "recomputed": -1.2,
+   "documented": -1.2,
+   "agree": true
+  },
+  {
+   "rung": "NP",
+   "quantity": "delta APE lo",
+   "recomputed": -4.4,
+   "documented": -4.4,
+   "agree": true
+  },
+  {
+   "rung": "NP",
+   "quantity": "delta APE hi",
+   "recomputed": 1.2,
+   "documented": 1.2,
+   "agree": true
+  },
+  {
+   "rung": "NP",
+   "quantity": "median signed T2",
+   "recomputed": -2.8,
+   "documented": -2.8,
+   "agree": true
+  },
+  {
+   "rung": "NP",
+   "quantity": "median signed T0",
+   "recomputed": 2.3,
+   "documented": 2.3,
+   "agree": true
+  },
+  {
+   "rung": "NP",
+   "quantity": "delta signed point",
+   "recomputed": -5.1,
+   "documented": -5.1,
+   "agree": true
+  },
+  {
+   "rung": "NP",
+   "quantity": "delta signed lo",
+   "recomputed": -7.6,
+   "documented": -7.6,
+   "agree": true
+  },
+  {
+   "rung": "NP",
+   "quantity": "delta signed hi",
+   "recomputed": -2.5,
+   "documented": -2.5,
+   "agree": true
+  }
+ ],
+ "n_disagree": 0,
+ "convexity_median_T0_plates": 0.8410993853151566,
+ "convexity_n_items": 66,
+ "power": {
+  "B": {
+   "rung": "B",
+   "n_items": 66,
+   "n_scenes": 21,
+   "delta_dev": -2.281363503113294,
+   "grid": {
+    "21": {
+     "hw_mean": 6.2077120777264145,
+     "hw_p10": 4.4970873883840055,
+     "hw_p90": 8.175996167256432,
+     "power_dev_effect": 0.2,
+     "power_half_effect": 0.08
+    },
+    "50": {
+     "hw_mean": 4.102164958008937,
+     "hw_p10": 2.9280458578370516,
+     "hw_p90": 5.307512679168938,
+     "power_dev_effect": 0.35,
+     "power_half_effect": 0.16
+    },
+    "100": {
+     "hw_mean": 2.889800991089885,
+     "hw_p10": 2.0750981732467784,
+     "hw_p90": 3.803475723977503,
+     "power_dev_effect": 0.675,
+     "power_half_effect": 0.23
+    },
+    "150": {
+     "hw_mean": 2.2604736050526957,
+     "hw_p10": 1.6054470131089225,
+     "hw_p90": 3.0628865303520736,
+     "power_dev_effect": 0.88,
+     "power_half_effect": 0.255
+    },
+    "200": {
+     "hw_mean": 2.012323982105703,
+     "hw_p10": 1.4360025559654637,
+     "hw_p90": 2.7248983489351484,
+     "power_dev_effect": 0.92,
+     "power_half_effect": 0.425
+    }
+   }
+  },
+  "P": {
+   "rung": "P",
+   "n_items": 66,
+   "n_scenes": 21,
+   "delta_dev": -2.6180934173149124,
+   "grid": {
+    "21": {
+     "hw_mean": 2.95385424464051,
+     "hw_p10": 1.76700623983926,
+     "hw_p90": 4.152331531296225,
+     "power_dev_effect": 0.56,
+     "power_half_effect": 0.195
+    },
+    "50": {
+     "hw_mean": 1.7903887725658258,
+     "hw_p10": 1.0887666805638108,
+     "hw_p90": 2.7446322545993285,
+     "power_dev_effect": 0.895,
+     "power_half_effect": 0.4
+    },
+    "100": {
+     "hw_mean": 1.148278203392074,
+     "hw_p10": 0.7430689558968738,
+     "hw_p90": 1.6377539867984223,
+     "power_dev_effect": 0.99,
+     "power_half_effect": 0.735
+    },
+    "150": {
+     "hw_mean": 0.903823861654759,
+     "hw_p10": 0.6066124963970029,
+     "hw_p90": 1.3929164396146712,
+     "power_dev_effect": 1.0,
+     "power_half_effect": 0.885
+    },
+    "200": {
+     "hw_mean": 0.7440448650345985,
+     "hw_p10": 0.4676326765544423,
+     "hw_p90": 1.2821128758913394,
+     "power_dev_effect": 1.0,
+     "power_half_effect": 0.975
+    }
+   }
+  }
+ },
+ "projection_H1": {
+  "100": {
+   "hw_cap": 2.889800991089885,
+   "hw_seg": 1.2965338406690357,
+   "hw_total": 3.1673253334799827,
+   "mde80": 4.5247504763999755,
+   "power": {
+    "-1.0": 0.08993079067793058,
+    "-2.0": 0.23503575913120228,
+    "-3.0": 0.45876560014926854,
+    "-3.9": 0.6748670223330041,
+    "-5.0": 0.8716222869439296
+   }
+  },
+  "150": {
+   "hw_cap": 2.2604736050526957,
+   "hw_seg": 1.0586154479633607,
+   "hw_total": 2.4960784414370067,
+   "mde80": 3.5658263449100094,
+   "power": {
+    "-1.0": 0.12004371945022141,
+    "-2.0": 0.3484396450750823,
+    "-3.0": 0.6538350510339856,
+    "-3.9": 0.8648569108139859,
+    "-5.0": 0.9753598571947771
+   }
+  },
+  "200": {
+   "hw_cap": 2.012323982105703,
+   "hw_seg": 0.9167878707749139,
+   "hw_total": 2.2113226379155426,
+   "mde80": 3.1590323398793463,
+   "power": {
+    "-1.0": 0.14148919941222482,
+    "-2.0": 0.4257106480068493,
+    "-3.0": 0.7577371407628202,
+    "-3.9": 0.9327714559002623,
+    "-5.0": 0.9932770773079163
+   }
+  }
+ }
+}
