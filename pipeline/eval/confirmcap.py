@@ -14,6 +14,7 @@ the nightgen2 manifest (`rows`), for the validation on non-sealed scenes from a 
   qa        (--manifest M | --rows F) --out OUT --arm T2 [--qa-dir D] [--workers N]  automatic QA of both captures of every scene with a T2 scan (per-scene JSON in QA-DIR)
   variants  --gen ROOT --label T2|stock --scenes F --out VAR --variants v3b_nom,v3b_high [--shard I/N] [--delete-raw]     lidar_v3b variants (CPU; eval.lidarsim_refinalize.build)
   lists     --manifest M --out OUT --qa-dir D --dest DIR                   confirm_plates_both.txt + confirmcap_summary.json (a pure function of the manifest and the QA JSONs)
+  e2only    --manifest M --out OUT --qa-dir D [--gate-dir G] --dest DIR   confirm_plates_e2only.txt + .json: stock passes, T2 fails ONLY E2_near_plane; offending frames + per-frame minimum depth (numbers only)
   retry-dead --out OUT [--arm T2]                                          clear the dead markers (a deterministic failure is retried only on request)
   validate  --rows F --out OUT --json J [--ref-t2 ROOT]                      validation of the adapted path on NON-sealed scenes (T0 reproduction, T2 QA, comparison with an existing T2)
 """
@@ -23,6 +24,7 @@ import argparse
 import hashlib
 import json
 import os
+import re
 import shutil
 import sys
 import time
@@ -41,6 +43,8 @@ CONFIRM_SID_RANGE = (990000, 992000)        # s990000-s991999: CONFIRM v1 (s9900
 GAP_DEFAULT = "0.1 0.4"                     # nightgen2 config.env GAP (the manifest has gap_mm null for sparse scenes)
 STALE_S = 75 * 60                           # a claim older than this without a result is reclaimed (render cap 45 min + slack)
 MAX_FAILS = 2
+E2_GATE = "E2_near_plane"
+E2_FAIL_M = 0.06                            # synth.qa_geom.GEOM_THRESH["E2_near_m"]["fail"] (a unit test pins the equality): a frame whose smallest noise-free depth is below this is "too close"
 
 NG2_CFG = {"pool": "ng2", "stock_root": f"{NG2}/gen", "plan": f"{NG2}/plan/plan.json", "assets": f"{NG2}/plan/assets_{{set}}.jsonl",
            "collision": f"{S}/poolwide/collision_v2", "rejects": f"{S}/poolwide/v2/asset_rejects_v2.json"}
@@ -793,6 +797,109 @@ def join_check(acc: list[dict], pool_index: dict | None = None, families: dict |
     return out
 
 
+def failed_gates(q: dict) -> list[str]:
+    """Names of the failed synth.qa_gate checks recorded in a QA record (`checks.qa_gate_t2.problems`: "synth.qa_gate on the T2 scan: ['E2_near_plane', ...]"); sorted, empty when none."""
+    out: list[str] = []
+    for p in (((q.get("checks") or {}).get("qa_gate_t2") or {}).get("problems") or []):
+        if "synth.qa_gate" in p and "[" in p:
+            out += re.findall(r"'([^']+)'", p[p.index("["):])
+    return sorted(set(out))
+
+
+def failure_class(q: dict | None, dead: bool = False) -> str:
+    """pass | e2_only (stock capture passes, the T2 capture fails ONLY the synth.qa_gate check E2_near_plane) | e2_plus_other (E2 and another reason) | no_t2_scan | render_failed (dead, no QA record) | other |
+    pending (no QA record, not dead).  A function of the QA record only."""
+    if q is None:
+        return "render_failed" if dead else "pending"
+    if q.get("ok"):
+        return "pass"
+    if ((q.get("checks") or {}).get("t2_scan_present") or {}).get("ok") is False:
+        return "no_t2_scan"
+    gates, reasons = failed_gates(q), q.get("reasons") or []
+    if E2_GATE in gates and q.get("stock_ok"):
+        return "e2_only" if gates == [E2_GATE] and len(reasons) == 1 else "e2_plus_other"
+    return "other"
+
+
+LOW_CAMERA_NOTE = ("The QA output (synth.qa_gate E2: depth_clean_min_m, depth_noisy_min_m, cam_to_gt_min_m) and the nightgen2 manifest / plan record neither WHICH object the low camera came close to (food item, distractor, "
+                   "table object, plate) nor any object height, so the failure rate is reported by recipe, layout, stratum and item count only; the scene itself was not opened to find out.")
+PRIMARY_STATEMENT = ("The primary list (confirm_plates_both.txt) is CONDITIONAL ON A CLEAR LOW-RING PATH: a scene is in it only when its T2 capture passes every synth.qa_gate check, including E2_near_plane (no frame whose "
+                     "nearest visible geometry is closer than 0.06 m to the camera), and its stock capture passes too.  Scenes with something close to the low camera path are under-represented in it.  The rule "
+                     "concerns camera geometry only, was fixed before any CONFIRM scene was rendered and uses no outcome.")
+
+
+def failure_breakdown(acc: list[dict], qa_by_sid: dict, dead_sids: set) -> dict:
+    """Failure rate of the accepted plate CONFIRM scenes that have a verdict (QA record or dead marker), overall and by recipe / layout / stratum / item count (manifest metadata of the accepted attempt)."""
+    cls = {r["scene"]: failure_class(qa_by_sid.get(r["scene"]), r["scene"] in dead_sids) for r in acc}
+    judged = {s: c for s, c in cls.items() if c != "pending"}
+
+    def group(keyfn) -> dict:
+        g: dict = {}
+        for r in acc:
+            c = cls[r["scene"]]
+            if c == "pending":
+                continue
+            d = g.setdefault(str(keyfn(r)), {"n": 0, "fail": 0, "e2_only": 0})
+            d["n"] += 1
+            d["fail"] += c != "pass"
+            d["e2_only"] += c == "e2_only"
+        for d in g.values():
+            d["fail_rate"] = round(d["fail"] / d["n"], 4) if d["n"] else None
+        return {k: g[k] for k in sorted(g, key=lambda k: (len(k), k))}
+    n, nf = len(judged), sum(c != "pass" for c in judged.values())
+    return {"definition": "scenes with a verdict = accepted plate CONFIRM scenes with a QA record or a dead marker; fail = anything but pass (both captures must pass every gate)",
+            "n_with_verdict": n, "n_pass": n - nf, "n_fail": nf, "fail_rate": round(nf / n, 4) if n else None, "classes": dict(sorted(Counter(judged.values()).items())),
+            "e2_only_scenes": sorted(s for s, c in cls.items() if c == "e2_only"),
+            "by_recipe": group(lambda r: r.get("recipe_requested") or r.get("recipe") or "v1"), "by_layout": group(lambda r: r.get("layout")),
+            "by_stratum": group(lambda r: r.get("stratum")), "by_n_items": group(lambda r: r.get("n_items", len(r.get("items") or []))),
+            "low_camera_object_identity_recorded": False, "low_camera_note": LOW_CAMERA_NOTE, "primary_list_statement": PRIMARY_STATEMENT}
+
+
+def per_frame_clean_min(scan) -> list:
+    """Smallest finite positive noise-free depth (m) of every frame of a scan (gt/depth_clean/*.f32, frame order): the quantity synth.qa_gate E2 grades, one number per frame.  Numbers only."""
+    import numpy as np
+    out = []
+    for f in sorted((Path(scan) / "gt" / "depth_clean").glob("*.f32")):
+        a = np.fromfile(f, dtype="<f4")
+        a = a[np.isfinite(a) & (a > 0)]
+        out.append(float(a.min()) if a.size else None)
+    return out
+
+
+def e2only_scenes(acc: list[dict], qa_dir, out_root, arm: str = ARM, gate_dir=None, n_stock: int = N_STOCK) -> tuple[list[str], dict]:
+    """The scenes whose stock capture passes and whose T2 capture fails ONLY synth.qa_gate E2_near_plane (a pre-registered sensitivity analysis later removes the offending low frames; the scenes stay sealed
+    like the rest), with the frames below the E2 fail threshold and each frame's minimum noise-free depth.  Inputs: the QA records, the per-frame depth minima of the T2 scan; deterministic."""
+    qa_dir = Path(qa_dir)
+    scenes: dict = {}
+    digest_in: list[str] = []
+    for r in acc:
+        sid = r["scene"]
+        f = qa_dir / f"{sid}.json"
+        if not f.exists():
+            continue
+        q = json.loads(f.read_text())
+        if failure_class(q) != "e2_only":
+            continue
+        mins = per_frame_clean_min(Path(out_root) / arm / "scans" / sid)
+        off = [{"frame": i, "file": f"{i:06d}", "kind": "shared_stock_frame" if i < n_stock else "low_frame", "min_clean_depth_m": m} for i, m in enumerate(mins) if m is not None and m < E2_FAIL_M]
+        gate_min = None
+        if gate_dir and (Path(gate_dir) / f"{sid}.json").exists():
+            g = json.loads((Path(gate_dir) / f"{sid}.json").read_text())
+            gate_min = (((g.get("checks") or {}).get(E2_GATE)) or {}).get("depth_clean_min_m")
+        valid = [m for m in mins if m is not None]
+        scenes[sid] = {"recipe": r.get("recipe_requested") or r.get("recipe") or "v1", "layout": r.get("layout"), "n_items": r.get("n_items", len(r.get("items") or [])), "stratum": r.get("stratum"),
+                       "n_frames": len(mins), "scene_min_clean_depth_m": min(valid) if valid else None, "gate_depth_clean_min_m": gate_min,
+                       "gate_min_matches_frames": (gate_min is not None and bool(valid) and abs(gate_min - min(valid)) < 1e-6), "n_offending_frames": len(off),
+                       "n_offending_low_frames": sum(o["kind"] == "low_frame" for o in off), "offending_frames": off}
+        digest_in.append(sha256_text(f.read_text()) + ":" + ",".join(f"{o['frame']}={o['min_clean_depth_m']!r}" for o in off))
+    ids = sorted(scenes)
+    summary = {"definition": f"stock capture passes (stock_ok) and the T2 capture fails ONLY synth.qa_gate {E2_GATE} (its only QA reason); offending frame = a frame of the T2 scan whose smallest noise-free depth "
+                             f"(gt/depth_clean, finite, > 0) is below {E2_FAIL_M} m, the gate's fail threshold; the frame index is the position in the 32-frame T2 scan (0-23 shared stock frames, 24-31 the low frames)",
+               "threshold_m": E2_FAIL_M, "n_scenes": len(ids), "scenes_without_offending_frame": [s for s in ids if not scenes[s]["n_offending_frames"]],
+               "gate_min_mismatch": [s for s in ids if not scenes[s]["gate_min_matches_frames"]], "inputs_digest": sha256_text("\n".join(sorted(digest_in))), "scenes": {s: scenes[s] for s in ids}}
+    return ids, summary
+
+
 def build_lists(manifest_rows: list[dict], qa_dir, out_root, var_root=None, arm: str = ARM, ng2_list: list[str] | None = None, pool_index: dict | None = None, families: dict | None = None) -> tuple[list[str], dict]:
     """The scene list (accepted PLATE CONFIRM scenes whose stock and T2 captures both pass QA, sorted) and the summary.  A pure function of the manifest and the QA JSONs: no clock, no randomness."""
     acc = accepted_plate_confirm(manifest_rows)
@@ -850,6 +957,7 @@ def build_lists(manifest_rows: list[dict], qa_dir, out_root, var_root=None, arm:
     summary["join"] = {"manifest_items.mesh": "pool_v2_index.jsonl id", "manifest_items.family": "eval.poolwide_split.unit_of(category) (families.json key)", "manifest_items.family_fresh": "families.json[family].fresh",
                        "manifest_items.mesh_in_old_pool": "mesh id in the old 51-mesh pool (poolwide_ng2_manifest)", "manifest_items.mass_suspect": "pool_v2_index.jsonl mass_suspect"}
     summary["join_check"] = join_check(acc, pool_index, families)
+    summary["failure_breakdown"] = failure_breakdown(acc, {q["sid"]: q for q in qa_recs}, {r["scene"] for r in acc if dead_path(out_root, arm, r["scene"]).exists()})
     if ng2_list is not None:       # the generation chain's own list of accepted plate CONFIRM scenes (lists/confirm_plate_accepted.txt): same definition, so the sets must agree (it is refreshed every ~15 min: small lags are normal)
         mine, theirs = {r["scene"] for r in acc}, set(ng2_list)
         summary["cross_check_ng2_list"] = {"n_chain_list": len(theirs), "only_in_manifest_rule": sorted(mine - theirs), "only_in_chain_list": sorted(theirs - mine)}
@@ -880,6 +988,12 @@ def summary_markdown(sm: dict) -> str:
         L += ["", f"## Capture pair (stock vs T2, shared 24 frames; {cp['n_scenes']} scenes)", "", f"* luminance ratio T2 / stock, scene mean: {f(cp['luminance_ratio_t2_over_stock_scene_mean'])}",
               f"* noisy-depth pixels differing by > 0.1 mm: {f(cp['noisy_depth_px_diff_share'])}; confidence pixels differing: {f(cp['conf_px_diff_share'])}; RGB mean abs difference (grey levels): {f(cp['rgb_mean_abs_diff'])}",
               f"* simulated pose drift, median per scan: stock {f(cp['drift_t_mm_median_stock'])} mm, T2 {f(cp['drift_t_mm_median_t2'])} mm; rotation stock {f(cp['drift_rot_deg_median_stock'])} deg, T2 {f(cp['drift_rot_deg_median_t2'])} deg"]
+    fb = sm.get("failure_breakdown")
+    if fb:
+        L += ["", "## Failure rate (scenes with a verdict)", "", f"* overall: {fb['n_fail']} of {fb['n_with_verdict']} fail ({100 * (fb['fail_rate'] or 0):.1f} %); classes {fb['classes']}"]
+        for name in ("by_recipe", "by_layout", "by_stratum", "by_n_items"):
+            L.append(f"* {name.replace('_', ' ')}: " + "; ".join(f"{k}: {v['fail']} of {v['n']} ({100 * (v['fail_rate'] or 0):.1f} %, E2 only {v['e2_only']})" for k, v in fb[name].items()))
+        L += ["* " + fb["low_camera_note"], "", "**" + fb["primary_list_statement"] + "**"]
     if sm["failures"]:
         L += ["", "## Failures (scene: reasons)", ""] + [f"* {k}: {'; '.join(v)[:400]}" for k, v in sm["failures"].items()]
     if sm["pending"]:
@@ -925,6 +1039,8 @@ def main(argv=None) -> int:
     p = sp.add_parser("lists"); p.add_argument("--manifest", default=f"{NG2}/manifest.jsonl"); p.add_argument("--out", required=True); p.add_argument("--qa-dir", default=None); p.add_argument("--dest", required=True)
     p.add_argument("--var", default=None); p.add_argument("--arm", default=ARM); p.add_argument("--ng2-list", default=None, help="the chain's lists/confirm_plate_accepted.txt (cross-check)")
     p.add_argument("--pool-index", default=None, help="pool_v2_index.jsonl (join check)"); p.add_argument("--families", default=None, help="plan/families.json (join check)")
+    p = sp.add_parser("e2only"); p.add_argument("--manifest", default=f"{NG2}/manifest.jsonl"); p.add_argument("--out", required=True); p.add_argument("--qa-dir", default=None); p.add_argument("--gate-dir", default=None)
+    p.add_argument("--dest", required=True); p.add_argument("--arm", default=ARM)
     p = sp.add_parser("retry-dead"); p.add_argument("--out", required=True); p.add_argument("--arm", default=None)
     p = sp.add_parser("validate"); p.add_argument("--rows", required=True); p.add_argument("--out", required=True); p.add_argument("--json", required=True)
     p.add_argument("--ref-t2", default=None, help="root of existing low-ring T2 scans (DEV: $S/lowring/arms/T2)"); p.add_argument("--var", default=None, help="variant root (var/<variant>/<stock|T2>/<sid>)")
@@ -995,6 +1111,14 @@ def main(argv=None) -> int:
         r = make_variants(a.gen, a.label, ids, a.out, a.variants.split(","), delete_raw=a.delete_raw, log=lambda *x: print(*x, flush=True))
         print(f"made {len(r['made'])}, skipped {len(r['skipped'])}, failed {len(r['failed'])}")
         return 0 if not r["failed"] else 2
+    if a.cmd == "e2only":
+        ids, sm = e2only_scenes(accepted_plate_confirm(read_jsonl(a.manifest)), a.qa_dir or f"{a.out}/qa", a.out, a.arm, a.gate_dir)
+        d = Path(a.dest)
+        d.mkdir(parents=True, exist_ok=True)
+        (d / "confirm_plates_e2only.txt").write_text("".join(s + "\n" for s in ids))
+        (d / "confirm_plates_e2only.json").write_text(json.dumps(sm, indent=1, sort_keys=True) + "\n")
+        print(f"{len(ids)} scenes fail only {E2_GATE} (stock passes); without an offending frame: {len(sm['scenes_without_offending_frame'])}, gate minimum differs from the frame minima: {len(sm['gate_min_mismatch'])}")
+        return 0
     if a.cmd == "lists":
         ng2 = [x.strip() for x in open(a.ng2_list) if x.strip()] if a.ng2_list and Path(a.ng2_list).exists() else None
         pidx = {r["id"]: r for r in read_jsonl(a.pool_index)} if a.pool_index and Path(a.pool_index).exists() else None

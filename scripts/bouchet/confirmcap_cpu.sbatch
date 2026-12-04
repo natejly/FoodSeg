@@ -11,6 +11,8 @@
 #                   high from the chain's raw frames); deletes the T2 raw frames once both T2 variants of a scene exist.  Array: --array=0-N shards scenes (SHARDS=N+1).
 #   STAGE=qa        QA of both captures of every scene with a T2 scan (+ synth.qa_gate on the T2 scans, no sheets) -> $OUT/qa/<sid>.json
 #   STAGE=lists     $OUT/lists/confirm_plates_both.txt + confirmcap_summary.json (deterministic function of the manifest and the QA JSONs)
+#   STAGE=e2only    $OUT/lists/confirm_plates_e2only.{txt,json}: scenes whose stock capture passes and whose T2 capture fails ONLY synth.qa_gate E2_near_plane, with the offending frames and their minimum depth (numbers only;
+#                   run after the last `lists`; the sensitivity list of the planner's decision of 2026-12-03 23:45 CST, a pure function of the QA JSONs + the depth minima of those T2 scans)
 #   STAGE=dry       CPU replay check of every scene of the source (manifest: the accepted plate CONFIRM scenes; or rows): the sampler is replayed with the stock arguments and every equality check of
 #                   synth.lowring_batch runs (`synth.batch --settle-only`, nothing rendered) -> $OUT/dry/summary_<shard>.tsv (sid, ok / FAIL + reason); shard it with --array=0-N and SHARDS=N+1.  Run it before the GPU array: a scene whose replay diverges would waste a render.
 #   STAGE=valvariants / validate   (VALIDATION on NON-sealed scenes only, SRC=rows:<file>): variants of the validation scenes (stock and T2 from the raw frames), then the validation record
@@ -43,6 +45,8 @@ case "$STAGE" in
     python -m eval.confirmcap qa $SRCARGS --out $OUT --arm $ARM --qa-dir $OUT/qa --gate-dir $OUT/qa_gate --workers 4;;
   lists)
     python -m eval.confirmcap lists --manifest $MANIFEST --out $OUT --qa-dir $OUT/qa --var $OUT/var --dest $OUT/lists --arm $ARM --ng2-list $S/nightgen2/lists/confirm_plate_accepted.txt --pool-index $S/poolwide/v2/pool_v2_index.jsonl --families $S/nightgen2/plan/families.json;;
+  e2only)
+    python -m eval.confirmcap e2only --manifest $MANIFEST --out $OUT --qa-dir $OUT/qa --gate-dir $OUT/qa_gate --dest $OUT/lists --arm $ARM;;
   dry)
     source activate $P/envs/synth
     N=${SHARDS:-1}; K=${SLURM_ARRAY_TASK_ID:-0}

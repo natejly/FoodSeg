@@ -470,3 +470,83 @@ def test_capture_pair_stats_quantiles():
     r = C.capture_pair_stats(recs)
     assert r["n_scenes"] == 5 and abs(r["luminance_ratio_t2_over_stock_scene_mean"]["median"] - 1.02) < 1e-12 and r["mask_worst_diff_px"]["max"] == 4
     assert r["drift_t_mm_median_t2"]["min"] == 14.0 and C.capture_pair_stats([])["luminance_ratio_t2_over_stock_scene_mean"] is None
+
+
+# ------------------------------------------------------------------------------------------------------------------------ E2-only list and failure breakdown
+def _qa_rec(sid, *, ok=False, stock_ok=True, gates=None, extra_reasons=(), recipe="v1", t2_present=True):
+    reasons = ([f"qa_gate_t2: synth.qa_gate on the T2 scan: {gates!r}"] if gates else []) + list(extra_reasons)
+    return {"sid": sid, "ok": ok, "stock_ok": stock_ok, "t2_ok": ok, "recipe": recipe, "reasons": reasons,
+            "checks": {"t2_scan_present": {"ok": t2_present, "problems": []}, "qa_gate_t2": {"ok": not gates, "status": "fail" if gates else "pass",
+                                                                                       "problems": [f"synth.qa_gate on the T2 scan: {gates!r}"] if gates else []}}}
+
+
+def _depth_clean(out, sid, per_frame_min, n=32, arm="T2"):
+    d = out / arm / "scans" / sid / "gt" / "depth_clean"
+    d.mkdir(parents=True, exist_ok=True)
+    for i in range(n):
+        a = np.full(12, 0.30, dtype="<f4")
+        a[3] = per_frame_min.get(i, 0.25)
+        a[5] = np.nan                      # non-finite and non-positive samples are ignored, as in the gate
+        a[6] = 0.0
+        a.tofile(d / f"{i:06d}.f32")
+
+
+def test_failed_gates_and_failure_class():
+    assert C.failed_gates(_qa_rec("s990001", gates=["E2_near_plane", "F3_depth_vs_clean"])) == ["E2_near_plane", "F3_depth_vs_clean"]
+    assert C.failed_gates(_qa_rec("s990001", ok=True)) == []
+    assert C.failure_class(_qa_rec("s990001", ok=True)) == "pass"
+    assert C.failure_class(_qa_rec("s990001", gates=["E2_near_plane"])) == "e2_only"
+    assert C.failure_class(_qa_rec("s990001", gates=["E2_near_plane", "F3_depth_vs_clean"])) == "e2_plus_other"
+    assert C.failure_class(_qa_rec("s990001", gates=["E2_near_plane"], extra_reasons=["pose_identity: x"])) == "e2_plus_other"
+    assert C.failure_class(_qa_rec("s990001", gates=["E2_near_plane"], stock_ok=False)) == "other"        # the stock capture must pass for the sensitivity list
+    assert C.failure_class(_qa_rec("s990001", gates=["F3_depth_vs_clean"])) == "other"
+    assert C.failure_class(_qa_rec("s990001", extra_reasons=["t2 scan missing"], t2_present=False)) == "no_t2_scan"
+    assert C.failure_class(None, dead=True) == "render_failed" and C.failure_class(None) == "pending"
+
+
+def test_e2_threshold_is_the_gates_own():
+    pytest.importorskip("scipy")
+    from synth.qa_geom import GEOM_THRESH
+    assert C.E2_FAIL_M == GEOM_THRESH["E2_near_m"]["fail"]
+
+
+def test_e2only_list_and_failure_breakdown(tmp_path):
+    mrows = [_mrow("s990001"), _mrow("s990002", recipe="v2", seed=992, layout="sparse"), _mrow("s990003"), _mrow("s990004"), _mrow("s990005"), _mrow("s990006"), _mrow("s990007")]
+    out, qa, gate = tmp_path / "out", tmp_path / "qa", tmp_path / "gate"
+    qa.mkdir()
+    gate.mkdir()
+    recs = {"s990001": _qa_rec("s990001", ok=True), "s990002": _qa_rec("s990002", gates=["E2_near_plane"], recipe="v2"), "s990003": _qa_rec("s990003", gates=["E2_near_plane"]),
+            "s990004": _qa_rec("s990004", gates=["E2_near_plane", "F3_depth_vs_clean"]), "s990005": _qa_rec("s990005", gates=["E2_near_plane"], stock_ok=False)}
+    for s, q in recs.items():
+        (qa / f"{s}.json").write_text(json.dumps(q))
+    C.write_dead(out, "T2", "s990006", rc=124, reason="timeout")          # dead, no QA record; s990007 is pending
+    _depth_clean(out, "s990002", {26: 0.035, 30: 0.0599, 7: 0.05})
+    _depth_clean(out, "s990003", {31: 0.0451})
+    for s, m in (("s990002", 0.035), ("s990003", 0.0451)):
+        (gate / f"{s}.json").write_text(json.dumps({"checks": {"E2_near_plane": {"depth_clean_min_m": m}}}))
+    acc = C.accepted_plate_confirm(mrows)
+    ids, sm = C.e2only_scenes(acc, qa, out, "T2", gate)
+    assert ids == ["s990002", "s990003"] and sm["n_scenes"] == 2 and sm["threshold_m"] == 0.06
+    a = sm["scenes"]["s990002"]
+    assert [(o["frame"], o["kind"]) for o in a["offending_frames"]] == [(7, "shared_stock_frame"), (26, "low_frame"), (30, "low_frame")]
+    assert [o["min_clean_depth_m"] for o in a["offending_frames"]] == pytest.approx([0.05, 0.035, 0.0599], abs=1e-6)
+    assert a["n_offending_frames"] == 3 and a["n_offending_low_frames"] == 2 and a["recipe"] == "v2" and a["layout"] == "sparse" and a["gate_min_matches_frames"] and a["n_frames"] == 32
+    assert sm["scenes"]["s990003"]["offending_frames"][0]["file"] == "000031" and sm["gate_min_mismatch"] == [] and sm["scenes_without_offending_frame"] == []
+    ids2, sm2 = C.e2only_scenes(list(reversed(acc)), qa, out, "T2", gate)
+    assert ids2 == ids and json.dumps(sm, sort_keys=True) == json.dumps(sm2, sort_keys=True)
+    # the primary list and the breakdown
+    both, s1 = C.build_lists(mrows, qa, out)
+    assert both == ["s990001"]
+    fb = s1["failure_breakdown"]
+    assert fb["n_with_verdict"] == 6 and fb["n_pass"] == 1 and fb["n_fail"] == 5 and fb["fail_rate"] == round(5 / 6, 4)
+    assert fb["classes"] == {"e2_only": 2, "e2_plus_other": 1, "other": 1, "pass": 1, "render_failed": 1} and fb["e2_only_scenes"] == ["s990002", "s990003"]
+    assert fb["by_recipe"]["v2"] == {"n": 1, "fail": 1, "e2_only": 1, "fail_rate": 1.0} and fb["by_layout"]["sparse"]["n"] == 1 and fb["by_layout"]["crowded"]["n"] == 5
+    assert fb["low_camera_object_identity_recorded"] is False and "CONDITIONAL ON A CLEAR LOW-RING PATH" in fb["primary_list_statement"]
+    md = C.summary_markdown(s1)
+    assert "## Failure rate" in md and "CONDITIONAL ON A CLEAR LOW-RING PATH" in md and "by recipe" in md and "E2 only 1" in md
+    # an E2-only scene never enters the primary list, and the CLI writes both files
+    dest = tmp_path / "dest"
+    assert C.main(["e2only", "--manifest", str(_write_manifest(tmp_path, mrows)), "--out", str(out), "--qa-dir", str(qa), "--gate-dir", str(gate), "--dest", str(dest)]) == 0
+    assert (dest / "confirm_plates_e2only.txt").read_text() == "s990002\ns990003\n"
+    assert json.loads((dest / "confirm_plates_e2only.json").read_text())["n_scenes"] == 2
+    assert not set(ids) & set(both)
