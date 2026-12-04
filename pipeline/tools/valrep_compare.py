@@ -407,7 +407,7 @@ def main(argv=None) -> int:
         return 0
     if a.cmd == "report":
         d = Path(a.dir)
-        res = [json.loads(f.read_text()) for f in sorted(d.glob("s*_rep[23].json"))]
+        res = [json.loads(f.read_text()) for f in sorted(d.glob("s*_rep[23].json")) if "_vs_" not in f.name]       # (the glob also matches s..._rep2_vs_rep3.json)
         pairs = {f.name.split("_")[0]: json.loads(f.read_text()) for f in sorted(d.glob("s*_rep2_vs_rep3.json"))}
         o = Path(a.out)
         o.mkdir(parents=True, exist_ok=True)

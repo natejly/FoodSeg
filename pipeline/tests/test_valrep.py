@@ -589,7 +589,9 @@ def test_compare_tool_control_and_analysis_on_the_synthetic_triple(triple, tmp_p
     out = tmp_path / "res"
     out.mkdir()
     (out / f"{t['sid']}_rep2.json").write_text(json.dumps(res, default=float))
+    (out / f"{t['sid']}_rep2_vs_rep3.json").write_text(json.dumps({"az_offset_deg": [10.0, -20.0], "az_offset_difference_deg": 30.0, "nearest_centre_distance_mm": {"median": 25.0}, "drift_rep2_vs_rep3": {"trans_diff_mm_median": 12.0, "rot_diff_deg_median": 2.0}}))
     assert VCmp.main(["report", "--dir", str(out), "--out", str(tmp_path / "rep")]) == 0 and (tmp_path / "rep" / "validation.md").exists()
+    assert "rep2 versus rep3" in (tmp_path / "rep" / "validation.md").read_text() and json.loads((tmp_path / "rep" / "validation.json").read_text())["results"][0]["rep"] == 2
 
 
 def test_gt_label_agreement_on_points_made_from_the_scan_itself(tmp_path):
