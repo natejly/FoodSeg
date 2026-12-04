@@ -76,14 +76,23 @@
 - **Compact by handoff.** A subagent cannot be compacted on demand from outside. At each milestone (a stage scored, a
   result committed), an agent with a long history writes its state to the doc and `STATUS.md` and ENDS; the next stage
   goes to a fresh agent. Do not keep one agent alive across unrelated stages.
+- **Never carry a large context across a long wait.** Every wake-up after a wait re-reads the agent's whole history at
+  full price (the prompt cache expires after an hour). So: an agent that has done substantial work (many files read, more
+  than about 40 tool calls) and whose jobs will run longer than about 30 minutes does NOT wait. It submits the chain,
+  checks that the first stage started cleanly, writes to `STATUS.md` exactly what is running (job ids, the last job or the
+  done marker, where outputs will be) and the exact steps to take afterwards (commands, expected files, known pitfalls),
+  and ENDS. The planner starts a FRESH agent whose brief is "read only that `STATUS.md`, wait with `cluster_wait.sh`, then
+  do the listed steps": it reads nothing else before the wait, so its wake-ups cost a few thousand tokens.
 - **Keep tool output out of the context.** Redirect long command output to a file and read only the tail or the table
   needed; never print whole logs, JSON dumps or directory trees; fetch result tables, not raw runs.
 - When briefing subagents, state these rules.
 
-## Coordination with the second session
+## Coordination with the other sessions
 
-- Two Claude sessions work on this thesis: MAIN (branch `worktree-state-of-work-and-fixes`) and CLS (branch
-  `thesis-classical-to-modern-3b34`: classical CV, classical ML and point-transformer segmentation and volume).
+- Sessions on this thesis: MAIN (branch `worktree-state-of-work-and-fixes`), PAR (branch `par-tracks`, since 2026-12-04:
+  blind re-scoring, test triage, realistic-pose rerun, claims audit) and FARFIX (branch `fix/far-flying-pixels`). CLS
+  (branch `thesis-classical-to-modern-3b34`: classical CV, classical ML, point-transformer segmentation and volume) is
+  closed; the owner said to leave it as it is.
 - Shared log, outside git: `/home/nate/Thesis/COORDINATION.md`. Read it before each new step. Append only, with a
   timestamp and your session/track name; never edit another session's entries. Log your active tracks, Slurm job-name
   prefixes and any GPU job before submitting it. Findings that change the other session's conclusions go under
