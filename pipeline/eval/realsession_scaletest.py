@@ -86,6 +86,17 @@ def run(root: Path, arm: str, cap: str) -> dict:
     return {"seconds_wall": round(sec, 1), "peak_rss_mb": round(rss, 0), "rc": p.returncode, "line": line, "stderr_tail": p.stderr[-300:] if p.returncode else ""}
 
 
+def timed(args: list[str]) -> dict:
+    """Run `python -u -m <args>` in a child process: wall seconds and the peak RSS of the child (the whole stage, not one cell)."""
+    before = resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss
+    t0 = time.time()
+    p = subprocess.run([sys.executable, "-u", "-m", *args], capture_output=True, text=True)
+    sec = time.time() - t0
+    rss = resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss
+    return {"args": " ".join(args)[:160], "seconds_wall": round(sec, 1), "peak_rss_mb": round(rss / 1024.0, 0), "rss_is_new_max": rss > before, "rc": p.returncode,
+            "tail": (p.stdout.strip().splitlines() or [""])[-1][:200], "stderr_tail": p.stderr[-300:] if p.returncode else ""}
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -98,6 +109,8 @@ def main(argv=None) -> int:
     b.add_argument("--cap", default="RS")
     b.add_argument("--dumpb", type=Path, help="the pass-B dump of the scan (needed for the arm FROZEN1)")
     b.add_argument("--a5", type=Path, help="a5/<cap>/names.json of the source root (needed for the arm FROZEN1)")
+    t = sub.add_parser("time", help="time one module call in a child process: time -- eval.frozen_run prep --root R --caps RS")
+    t.add_argument("args", nargs=argparse.REMAINDER)
     r = sub.add_parser("run")
     r.add_argument("--root", type=Path, required=True)
     r.add_argument("--arm", default="CAP")
@@ -107,6 +120,10 @@ def main(argv=None) -> int:
         sd = build(a.scan, a.dump, a.names, a.out, a.k, a.cap, a.dumpb, a.a5)
         print(f"built {sd} with {a.k * len(list((a.scan / 'rgb').glob('*.jpg')))} frames")
         return 0
+    if a.cmd == "time":
+        res = timed([x for x in a.args if x != "--"])
+        print(json.dumps(res))
+        return 0 if res["rc"] == 0 else 1
     res = run(a.root, a.arm, a.cap)
     print(json.dumps(res))
     return 0 if res["rc"] == 0 else 1

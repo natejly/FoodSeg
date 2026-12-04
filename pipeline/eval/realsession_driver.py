@@ -531,8 +531,9 @@ def scan_log_md(rows: list[dict], primary_family: str = "frozen") -> str:
     f1 = lambda x, d=0: "" if x is None else (f"{x:.{d}f}" if isinstance(x, (int, float)) and not isinstance(x, bool) else str(x))   # noqa: E731
     p, q = ("fz", "sh") if primary_family == "frozen" else ("sh", "fz")
     pn, qn = ("frozen", "shipped") if primary_family == "frozen" else ("shipped", "frozen")
-    L = [f"Columns after `valid`: for the {pn} pipeline (arm FROZEN1 / CAP on guided scans, SEG / BASE on free scans) the pose-refinement decision and the estimator of the automatic order / the masks-first order, "
-         f"then the items (name: volume, mass, kcal) of both orders; then the items of the {qn} pipeline.", "",
+    arms = lambda fam: f"{FAMILIES[fam]['guided']} on guided scans, {FAMILIES[fam]['free']} on free scans"      # noqa: E731
+    L = [f"Columns after `valid`: for the {pn} pipeline ({arms(pn)}) the pose-refinement decision and the estimator of the automatic order / the masks-first order, "
+         f"then the items (name: volume, mass, kcal) of both orders; then the items of the {qn} pipeline ({arms(qn)}).", "",
          f"| scan | plate | mode (sheet / meta) | stop | frames | covered % (end) | valid | refinement auto / M | estimator auto / M | status auto / M | {pn}: items, automatic | {pn}: items, masks-first | {qn}: items, automatic | {qn}: items, masks-first | flags |",
          "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
     for r in rows:

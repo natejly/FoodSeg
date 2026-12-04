@@ -23,7 +23,7 @@ About 30 minutes once. The coverage guide and the free-scan switch have **never 
 6. **Mac to the Linux machine (the one path):**
    `rsync -av --progress ~/Desktop/Thesis/data/scans/ nate@sliger-ubuntu:/home/nate/Thesis/data/scans/`
    Check there: `ls /home/nate/Thesis/data/scans | wc -l`. **Storage (decided 2026-12-04): the scans live on the Linux disk in `/home/nate/Thesis/data/scans`; no NAS.** The full session is about 25-35 GB (`docs/REAL_SESSION.md` section 6). That disk is 95 % full (46 GB free on 2026-12-04, `df -h /`), so before the session `mkdir -p /home/nate/Thesis/data/scans; df -h /home/nate/Thesis/data/scans | tail -1` must show **at least 40 GB** available (the same check is in `docs/REAL_SESSION.md` section 0). If the Mac cannot reach the Linux machine, pull instead from Linux: `rsync -av mac:Desktop/Thesis/data/scans/ /home/nate/Thesis/data/scans/`.
-   Then on the Linux machine: `cd pipeline && python3 -m eval.realsession_sheet validate --items ../data/real_session/<items>.csv --scans ../data/real_session/<scans>.csv --scans-root /home/nate/Thesis/data/scans`.
+   Then on the Linux machine: `cd pipeline && python3 -m eval.realsession_sheet validate --items ../data/real_session/<items>.csv --scans ../data/real_session/<scans>.csv --scans-root /home/nate/Thesis/data/scans`. **The whole analysis is one command now** (`bash scripts/real_session/run_session.sh <session folder>`, which validates first; during the session `--stage early-upload` copies finished scans to the cluster, whose link is slow: `docs/REAL_SESSION_DAY.md`).
 
 | step fails | send back |
 |---|---|
