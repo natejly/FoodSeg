@@ -22,6 +22,7 @@ Commands (all CPU except the render itself, which `batch` runs through synth.bat
   lists   --manifest M --ids L --out OUT --dest DIR                          val_plates_rep{2,3}_ok.txt, val_plates_3valid.txt, val_plates_ge2valid.txt, val_plates_rep_failed.tsv, valrep_summary.{json,md},
                                                                              val_plates_rep{2,3}_e2only.{txt,json} (scenes whose repeat fails only E2: offending low frames)
   drycheck --manifest M --ids L --dry DRY --dest DIR                         the camera-path gates of the composed specs of the CPU replays (nothing rendered) -> DIR/drycheck.json
+  readiness --manifest M --ids L --out OUT --dest DIR                        can the unchanged frozen runner / scorer read the repeat scans (layout, counts, scored GT items equal the stock's) -> DIR/readiness.json
 """
 from __future__ import annotations
 
@@ -752,6 +753,38 @@ def scene_table(ids: list[str], mrows: dict, qa_root, gate_root=None, reps=REPS)
     return "\n".join(L) + "\n"
 
 
+def readiness(rows: list[dict], out_root, reps=REPS) -> dict:
+    """Can the UNCHANGED frozen runner / scorer read the repeat scans?  The checks of `eval.valdev_prep.check` applied to (stock capture, repeat) of every listed scene and every repeat that has a scan: the scan layout and frame
+    counts (`eval.frozen_seal.check_scan`, 32 frames), the per-frame GT masks and `instances.json`, `gt/points.npz`, and the scored ground-truth items identical to the stock capture's (`eval.frozen_score.check_truth_equal`, the
+    scorer's M0).  Existence, counts and small json comparisons only; nothing is run on the scans."""
+    from eval import frozen_score as FS
+    from eval import frozen_seal as FSEAL
+    probs: dict = {}
+    n = 0
+    for r in rows:
+        sid = r["sid"]
+        st = Path(r["stock_root"]) / "scans" / sid
+        for k in reps:
+            d = Path(out_root) / rep_arm(k) / "scans" / sid
+            if not (d / "gt.json").exists():
+                continue
+            n += 1
+            pr = [f"repeat: {p}" for p in FSEAL.check_scan(d, N_FRAMES)]
+            if FSEAL.n_files(d / "gt" / "masks", ".png") != N_FRAMES:
+                pr.append(f"gt/masks holds {FSEAL.n_files(d / 'gt' / 'masks', '.png')} png files, expected {N_FRAMES}")
+            for f in ("gt/masks/instances.json", "gt/points.npz"):
+                if not (d / f).is_file():
+                    pr.append(f"{f} missing")
+            if not pr:
+                try:
+                    FS.check_truth_equal(FS.load_gt(st), FS.load_gt(d), sid)
+                except Exception as e:      # noqa: BLE001
+                    pr.append("gt check: " + repr(e)[:200])
+            if pr:
+                probs[f"{rep_arm(k)}/{sid}"] = pr
+    return {"n_scans_checked": n, "n_with_problems": len(probs), "ok": not probs, "problems": probs}
+
+
 def drycheck(rows: list[dict], dry_root, reps=REPS, t2_root=T2_ROOT, row_check: bool = False) -> dict:
     """What the CPU replay (`batch --settle-only`, nothing rendered) says about every (scene, repeat): the composed spec exists, equals the existing T2 spec beyond the camera path, and passes the camera-path gates
     (the low frames' elevation / rim clearance / distance / height; 32 frames, none dropped).  Numbers about the planned camera path only; E2 (a frame too close to an object) needs the render."""
@@ -812,7 +845,7 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sp = ap.add_subparsers(dest="cmd", required=True)
     sp.add_parser("batch")
-    for name in ("rows", "claim", "qa", "lists", "drycheck"):
+    for name in ("rows", "claim", "qa", "lists", "drycheck", "readiness"):
         p = sp.add_parser(name)
         p.add_argument("--manifest", default=f"{S}/valcap/manifest_val.jsonl")
         p.add_argument("--ids", default=LIST_DEFAULT)
@@ -844,6 +877,9 @@ def main(argv=None) -> int:
     p.add_argument("--no-gt-pose", action="store_true")
     p.add_argument("--no-pair", action="store_true")
     p.add_argument("--sid", action="append", default=[])
+    p = sp.choices["readiness"]
+    p.add_argument("--out", default=OUT_DEFAULT)
+    p.add_argument("--dest", required=True)
     p = sp.choices["drycheck"]
     p.add_argument("--dry", required=True, help="root of the CPU replays: DRY/repK/specs/<sid>/spec.json")
     p.add_argument("--dest", required=True)
@@ -888,6 +924,13 @@ def main(argv=None) -> int:
         (d / "drycheck.json").write_text(json.dumps(res, indent=1, sort_keys=True, default=float) + "\n")
         print(f"{res['composed']} of {res['n']} (scene, repeat) composed; camera gates ok {res['camera_ok']}; spec equal beyond the camera {res['spec_equal_beyond_camera']}; camera problems {len(res['problems'])}; claim-time row problems {len(res['row_check_problems'])}; |az offset| {res['az_offset_abs_deg']}")
         return 0
+    if a.cmd == "readiness":
+        res = readiness(rows, a.out)
+        d = Path(a.dest)
+        d.mkdir(parents=True, exist_ok=True)
+        (d / "readiness.json").write_text(json.dumps(res, indent=1, sort_keys=True) + "\n")
+        print(f"{res['n_scans_checked']} repeat scans checked against the frozen runner's layout and truth checks; with problems {res['n_with_problems']}")
+        return 0 if res["ok"] else 1
     itol = cc.make_tol(a.identity_tol_rel, a.identity_tol_abs)
     qa_root = Path(a.qa_dir or f"{a.out}/qa")
     if a.cmd == "qa":

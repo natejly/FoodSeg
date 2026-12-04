@@ -624,6 +624,61 @@ def test_gt_label_agreement_on_points_made_from_the_scan_itself(tmp_path):
     assert VCmp.gt_label_agreement(sc)["agreement"] < 0.05
 
 
+
+def test_cli_rows_claim_cmd_finish_roundtrip(tmp_path, monkeypatch, capsys):
+    """The command line the render worker uses (`claim` -> `cmd` -> `batch` arguments -> `finish`), through main(): argparse wiring, the NUL-separated arguments, the arm of the claim."""
+    m = _manifest(tmp_path)
+    ids = tmp_path / "ids.txt"
+    ids.write_text("s992200\ns993200\n")
+    out = tmp_path / "out"
+    monkeypatch.setattr(R, "check_row_for_repeat", lambda row: None)
+    assert R.main(["rows", "--manifest", str(m), "--ids", str(ids)]) == 0
+    lines = capsys.readouterr().out.splitlines()
+    assert [ln.split("\t")[0] for ln in lines] == ["s992200", "s993200"]
+    seen = []
+    for _ in range(4):
+        rc = R.main(["claim", "--manifest", str(m), "--ids", str(ids), "--out", str(out), "--arms", "rep2 rep3", "--job", "j1"])
+        text = capsys.readouterr().out
+        if rc == 1:
+            break
+        row = text.rstrip("\n")
+        sid, arm = row.split("\t")[0], row.split("\t")[-1]
+        seen.append((sid, arm))
+        assert R.main(["cmd", "--row", row.rsplit("\t", 1)[0], "--arm", arm, "--out", str(out), "--code", "/code"]) == 0
+        args = capsys.readouterr().out.split("\0")[:-1]
+        assert args[args.index("--root") + 1] == f"{out}/{arm}" and args[args.index("--start") + 1] == str(int(sid[1:])) and args[args.index("--lowring") + 1] == "T2" and "--keep-raw" in args
+        assert "--recipe" in args if sid.startswith("s993") else "--recipe" not in args
+        (out / arm / "scans" / sid).mkdir(parents=True)
+        (out / arm / "scans" / sid / "gt.json").write_text("{}")
+        assert R.main(["finish", "--sid", sid, "--arm", arm, "--out", str(out), "--rc", "0"]) == 0 and capsys.readouterr().out.strip() == "done"
+    assert seen == [("s992200", "rep2"), ("s993200", "rep2"), ("s992200", "rep3"), ("s993200", "rep3")]
+    assert R.main(["claim", "--manifest", str(m), "--ids", str(ids), "--out", str(out), "--arms", "rep2 rep3"]) == 1           # nothing left
+    with pytest.raises(ValueError):
+        R.main(["claim", "--manifest", str(m), "--ids", str(ids), "--out", str(out), "--arms", "T2"])
+    assert R.main(["cmd", "--row", lines[0], "--arm", "rep2", "--out", str(out), "--code", "/code", "--no-keep-raw"]) == 0 and "--keep-raw" not in capsys.readouterr().out.split("\0")
+
+
+
+def test_readiness_runs_the_frozen_runner_layout_and_truth_checks(triple, tmp_path, monkeypatch):
+    """The layout / count / GT-item checks of the frozen runner's own preparation, applied to the repeat scans (the heavy truth comparison is replaced by a stub: it needs real gt.json items)."""
+    FS = pytest.importorskip("eval.frozen_score")
+    import shutil
+    t = triple
+    root = tmp_path / "out"
+    shutil.copytree(t["tmp"] / "rep2", root / "rep2")
+    monkeypatch.setattr(FS, "load_gt", lambda d: json.loads((Path(d) / "gt.json").read_text()))
+    seen = []
+    monkeypatch.setattr(FS, "check_truth_equal", lambda g0, g2, s: seen.append(s))
+    row = {"sid": t["sid"], "stock_root": str(t["tmp"] / "stock")}
+    r = R.readiness([row], root)
+    assert r["n_scans_checked"] == 1 and not r["ok"] and r["problems"][f"rep2/{t['sid']}"] == ["gt/points.npz missing"] and not seen          # the fake scene has no labelled GT points: reported
+    np.savez(root / "rep2" / "scans" / t["sid"] / "gt" / "points.npz", xyz=np.zeros((3, 3), np.float32), label=np.zeros(3, np.uint8))
+    r = R.readiness([row], root)
+    assert r["ok"] and seen == [t["sid"]] and r["n_with_problems"] == 0
+    (root / "rep2" / "scans" / t["sid"] / "depth" / "000003.f32").unlink()
+    assert any("depth: 31 files" in p for p in R.readiness([row], root)["problems"][f"rep2/{t['sid']}"])
+
+
 def test_no_picture_is_written_and_no_sealed_file_is_touched():
     src = Path(R.__file__).read_text()
     assert "savefig" not in src and ".save(" not in src and "imsave" not in src

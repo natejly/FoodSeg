@@ -16,6 +16,7 @@
 #   STAGE=valreport  tools.valrep_compare report -> $OUT/valdir/report/validation.{json,md}
 #   STAGE=qa         eval.valrep qa of every repeat scan (or dead marker) -> $OUT/qa/repK/<sid>.json
 #   STAGE=lists      lists + summary + failure table + E2-only frame lists -> $LISTDIR
+#   STAGE=readiness  eval.valrep readiness: the frozen runner's layout / truth checks on the repeat scans -> $LISTDIR/readiness.json
 #   STAGE=finalize   consistency checks of the final files; writes $LISTDIR/FINAL_OK (the controller's completion marker)
 set -uo pipefail
 P=/nfs/roberts/project/cpsc4900/cpsc4900_njl36; S=/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36
@@ -71,6 +72,8 @@ case "$STAGE" in
     python -m eval.valrep qa --manifest $MANIFEST --ids $IDS --out $OUT --qa-dir $QADIR --gate-dir $GATEDIR --workers ${QA_WORKERS:-4} $IDARGS;;
   lists)
     python -m eval.valrep lists --manifest $MANIFEST --ids $IDS --out $OUT --qa-dir $QADIR --gate-dir $GATEDIR --dest $LISTDIR $IDARGS;;
+  readiness)
+    python -m eval.valrep readiness --manifest $MANIFEST --ids $IDS --out $OUT --dest $LISTDIR;;
   finalize)
     python -m tools.valrep_finalize --out $OUT --lists $LISTDIR --manifest $MANIFEST --ids $IDS;;
   *) echo "unknown STAGE $STAGE"; exit 2;;
