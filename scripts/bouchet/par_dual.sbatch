@@ -7,8 +7,9 @@
 #SBATCH --nice=2000
 #SBATCH --job-name=par_dual
 #SBATCH --output=/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/par/logs/%x-%A_%a.out
-# Posereal dual-estimator job (docs/POSE_REALISTIC.md amendment A2 item 3, gate G5): `eval.corrfit_dual_run` (UNCHANGED) on the ORIGINAL scans of T2, T6s and T6 ($S/lowring/arms/<arm>/scans/<scene>, read-only,
-# 21 plates) with `--paths --poses pipeline --depth pipeline --masks gt`: per item the shipped volume (volume=auto), the forced-carve volume and the plane-closing volume.  One (arm, scene) pair per array task:
+# Posereal dual-estimator job (docs/POSE_REALISTIC.md amendment A2 item 3, gate G5): `eval.corrfit_dual_run` (UNCHANGED) on the ORIGINAL scans of T2, T6s and T6 ($ORIG/<arm>/scans/<scene>, read-only,
+# 21 plates; $ORIG is the link farm of amendment A5, whose T2 / T6s / T6 entries are links to $S/lowring/arms/<arm>/scans/<scene>; the first run of this job, on its own, was submitted from the first deploy with
+# ORIG=$S/lowring/arms, the same directories) with `--paths --poses pipeline --depth pipeline --masks gt`: per item the shipped volume (volume=auto), the forced-carve volume and the plane-closing volume.  One (arm, scene) pair per array task:
 # task K -> arm ARMS[K / N], scene line K % N + 1 of SCENES (N = number of scenes); 3 arms x 21 scenes = 63 tasks (--array=0-62%16).  Output $OUT/dual/<arm>/dual_ppipeline_dpipeline_adopted/<scene>.json
 # (T0 is the committed results/corrfit_dual/dual_dev_items.csv: not run).  Same account / partition / CPUs / memory / nice / 2 BLAS threads as par_vol.sbatch; no GPU.
 # --time: planned task time (stored rung-B seconds of the shipped runs, 2 x on a scene the gate sends to plane closing: the second, volume=carve run keeps the refinement ON) at most 350 s (T6), x 1.25 margin,
@@ -19,11 +20,11 @@
 # failed for it, and par_gen starts when the dual job has ended whatever its outcome (A4 item 2: afterany); `eval.par_dual_agg agg` withholds the rows of an arm whose G5 stopped.
 # `corrfit_dual_run` records a failure in the scene json and goes on: an errored or missing json, or a json without rows for the pair, is a failed task (exit 6; exit 7 if the gate itself crashed or printed no
 # grade).  A finished json is kept by a resubmitted task (--retry-errors redoes errored ones).
-#   env (export, then --export=ALL): CODE; optional ARMS (T2,T6s,T6), SCENES (default $S/lowring/lists/plates21.txt), ORIG (default $S/lowring/arms), OUT (default $S/par)
-#   submit: sbatch --array=0-62%16 --export=ALL scripts/bouchet/par_dual.sbatch      (scripts/bouchet/par_chain.sh submits it after par_pre)
+#   env (export, then --export=ALL): CODE; optional ARMS (T2,T6s,T6), SCENES (default $S/lowring/lists/plates21.txt), ORIG (default $S/par/orig, the link farm built by par_pre), OUT (default $S/par)
+#   submit: sbatch --array=0-62%16 --export=ALL scripts/bouchet/par_dual.sbatch      (scripts/bouchet/par_chain.sh submits it after par_pre, or with --dual-job leaves it out)
 set -uo pipefail
 P=/nfs/roberts/project/cpsc4900/cpsc4900_njl36; S=/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36
-CODE=${CODE:?}; ARMS=${ARMS:-T2,T6s,T6}; SCENES=${SCENES:-$S/lowring/lists/plates21.txt}; ORIG=${ORIG:-$S/lowring/arms}; OUT=${OUT:-$S/par}; K=${SLURM_ARRAY_TASK_ID:-0}
+CODE=${CODE:?}; ARMS=${ARMS:-T2,T6s,T6}; SCENES=${SCENES:-$S/lowring/lists/plates21.txt}; ORIG=${ORIG:-$S/par/orig}; OUT=${OUT:-$S/par}; K=${SLURM_ARRAY_TASK_ID:-0}
 JID=${SLURM_ARRAY_JOB_ID:-${SLURM_JOB_ID:-}}
 NSC=$(awk 'END { print NR }' "$SCENES"); [ "${NSC:-0}" -gt 0 ] || { echo "no scenes in $SCENES"; exit 2; }
 case ",$ARMS," in *,T0,*) echo "T0 is not run by the dual job (its dual run is the committed results/corrfit_dual/dual_dev_items.csv): ARMS=$ARMS"; exit 2 ;; esac

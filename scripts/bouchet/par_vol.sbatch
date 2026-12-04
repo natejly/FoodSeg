@@ -9,7 +9,7 @@
 #SBATCH --output=/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/par/logs/%x-%A_%a.out
 # Posereal volume stage (docs/POSE_REALISTIC.md sections 3 and 7): eval.par_posereal_run (= eval.lowring_run = eval.surfbias_run, GT masks, oracle names, learned correction OFF, rung B, shipped refinement
 # ON or OFF per condition; plus a sidecar <scene>.pose.json per run) on ONE scene per array task, for every arm and every condition of the wave TIER, as listed by `eval.par_posereal plan`.
-# Used under the job names par_smoke (TIER=smoke), par_vol_t1, par_vol_t1b, par_vol_t2, par_vol_t3 (sbatch --job-name overrides the header).  Inputs read-only under $S/lowring; results $OUT/out/<arm>__<cond>/B/...
+# Used under the job names par_smoke (TIER=smoke), par_vol_t1, par_vol_t1b, par_vol_t2, par_vol_t3 (sbatch --job-name overrides the header).  Inputs read-only (through the link farm $ORIG, amendment A5); results $OUT/out/<arm>__<cond>/B/...
 # TIER: smoke = C0 (rungs B and P: the published P re-run on the original) and G for the arms in ARMS; 1 = C0 G RF + the off twins C0off RFoff; 1b = the forced-carve twins C0c Gc RFc of tier 1 (amendment A2 item 4:
 # `--kw '{"volume": "carve"}'`, refinement on, with the gate-sigma hook `--sigma-hook` of A2 item 5, armed in this tier only: A3 item 15); 2 = R1 R2 RT K25 K50 + R1off R2off; 3 = RFk1 RFk2 RFlo RFhi.
 # The per-run `--kw` and the hook flag come from the plan (`eval.par_posereal plan`: columns 6 and 7), which takes them from the condition.
@@ -18,12 +18,12 @@
 # For TIER smoke and 1 the task then grades gates G2 / G3 of ITS scene against the published rows (graded, amendment A1.7 and A3.1; strict: a missing run or sidecar is a STOP) and exits 3 on STOP; for TIER 1b it
 # grades gate G4 of ITS scene (the twins against the untwinned tier-1 runs, graded like G2); it also exits non-zero when a run json holds an error or a run has no sidecar (with the hook: no sigma record).
 # A run json without its sidecar (or, with the hook, without a sigma record) is removed before the run, so that a resubmitted task redoes it (surfbias_run skips finished runs).
-#   env (export, then --export=ALL): CODE, TIER; optional ARMS (T0,T2,T6s,T6), CONDS (comma list overriding the tier), SCENES (default $S/lowring/lists/plates21.txt), ORIG (default $S/lowring/arms),
-#        OUT (default $S/par), VAR (default $OUT/arms)
+#   env (export, then --export=ALL): CODE, TIER; optional ARMS (T0,T2,T6s,T6), CONDS (comma list overriding the tier), SCENES (default $S/lowring/lists/plates21.txt), ORIG (default $S/par/orig: the link
+#        farm of amendment A5, built by par_pre: T0 = the stock scans, T2 / T6s / T6 = the lowring arms), OUT (default $S/par), VAR (default $OUT/arms)
 #   submit: sbatch --job-name=par_vol_t1 --array=0-20%16 --export=ALL scripts/bouchet/par_vol.sbatch      (scripts/bouchet/par_chain.sh submits the whole tier-1 chain)
 set -uo pipefail
 P=/nfs/roberts/project/cpsc4900/cpsc4900_njl36; S=/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36
-CODE=${CODE:?}; TIER=${TIER:?}; ARMS=${ARMS:-T0,T2,T6s,T6}; SCENES=${SCENES:-$S/lowring/lists/plates21.txt}; ORIG=${ORIG:-$S/lowring/arms}; OUT=${OUT:-$S/par}; VAR=${VAR:-$OUT/arms}; K=${SLURM_ARRAY_TASK_ID:-0}
+CODE=${CODE:?}; TIER=${TIER:?}; ARMS=${ARMS:-T0,T2,T6s,T6}; SCENES=${SCENES:-$S/lowring/lists/plates21.txt}; ORIG=${ORIG:-$S/par/orig}; OUT=${OUT:-$S/par}; VAR=${VAR:-$OUT/arms}; K=${SLURM_ARRAY_TASK_ID:-0}
 JID=${SLURM_ARRAY_JOB_ID:-${SLURM_JOB_ID:-}}
 SID=$(awk -v k=$((K + 1)) 'NR == k { print $1 }' "$SCENES"); [ -n "$SID" ] || { echo "no scene at index $K of $SCENES"; exit 2; }
 grep -qE "/${SID}\$" $P/volseg/lists/all.txt || { echo "REFUSED: $SID is not in the DEV-40 list"; exit 3; }

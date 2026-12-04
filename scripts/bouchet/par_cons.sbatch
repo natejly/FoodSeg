@@ -11,11 +11,12 @@
 # condition D only: condition G would call the harness gt_poses) on the T0 scans under C0, R1, RF and the T6 scans under C0, RF = 5 scans per scene, about 48 s each (measured with 4 threads).  Results
 # $OUT/cons/<arm>__<cond>/<scene>.D.n24.json; the table is made by `python -m eval.par_posereal_agg cons --cons-root $OUT/cons` (reported next to the real statistics, never used to tune).
 # --time = 3 x (5 scans x 48 s x 1.25), rounded up, with room for 2 threads instead of 4.  posefix_consist records a failure as an error json and exits 0: such a result counts as failed here and is removed.
-#   env (export, then --export=ALL): CODE; optional SCENES (default $S/lowring/lists/plates21.txt), ORIG (default $S/lowring/arms), OUT (default $S/par), VAR (default $OUT/arms), ARMS (T0,T2,T6s,T6)
+#   env (export, then --export=ALL): CODE; optional SCENES (default $S/lowring/lists/plates21.txt), ORIG (default $S/par/orig: the link farm of amendment A5, built by par_pre), OUT (default $S/par),
+#        VAR (default $OUT/arms), ARMS (T0,T2,T6s,T6)
 #   submit: sbatch --array=0-20%16 --export=ALL scripts/bouchet/par_cons.sbatch
 set -uo pipefail
 P=/nfs/roberts/project/cpsc4900/cpsc4900_njl36; S=/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36
-CODE=${CODE:?}; ARMS=${ARMS:-T0,T2,T6s,T6}; SCENES=${SCENES:-$S/lowring/lists/plates21.txt}; ORIG=${ORIG:-$S/lowring/arms}; OUT=${OUT:-$S/par}; VAR=${VAR:-$OUT/arms}; K=${SLURM_ARRAY_TASK_ID:-0}
+CODE=${CODE:?}; ARMS=${ARMS:-T0,T2,T6s,T6}; SCENES=${SCENES:-$S/lowring/lists/plates21.txt}; ORIG=${ORIG:-$S/par/orig}; OUT=${OUT:-$S/par}; VAR=${VAR:-$OUT/arms}; K=${SLURM_ARRAY_TASK_ID:-0}
 JID=${SLURM_ARRAY_JOB_ID:-${SLURM_JOB_ID:-}}
 SID=$(awk -v k=$((K + 1)) 'NR == k { print $1 }' "$SCENES"); [ -n "$SID" ] || { echo "no scene at index $K of $SCENES"; exit 2; }
 grep -qE "/${SID}\$" $P/volseg/lists/all.txt || { echo "REFUSED: $SID is not in the DEV-40 list"; exit 3; }

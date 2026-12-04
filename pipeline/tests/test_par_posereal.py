@@ -90,7 +90,7 @@ def make_subset(root, parent_arm="T6", arm="T6s", sid="s999001"):
     idx = [i for i in range(len(rows)) if i % 4 != 3]
     sd = root / arm / "scans" / sid
     sd.mkdir(parents=True)
-    (root / arm / "specs").mkdir()
+    (root / arm / "specs").mkdir(exist_ok=True)
     (root / arm / "specs" / sid).symlink_to((root / parent_arm / "specs" / sid).resolve())
     gt = json.loads((par / "gt.json").read_text())
     ds = dict(gt.get("depth_sensor") or {})
@@ -860,6 +860,163 @@ def test_wrapper_arms_the_sigma_hook_only_when_asked_and_does_not_hand_the_flag_
     assert FV.depth_noise_sigma is orig                                                                  # restored after main()
 
 
+# ------------------------------------------------------------------------------------------------------------- the link farm of amendment A5
+def make_world(tmp_path, scenes=("s999001", "s999002")):
+    """A miniature of the cluster as A5 describes it: the STOCK T0 scans in two roots (<segbench>/{scans,specs}/<scene>, <mf3dplate>/pilot_v2/{scans,specs}/<scene>), the lowring arms T2 / T6 / T6s under
+    lowring/arms (T6s specs a link to T6's, as eval.lowring_subset leaves them), the lowring lists (`<arm><TAB><scan dir>`, one extra scene that is not a plate) and the plate list (one id per line).
+    Returns the paths; the farm itself is not made."""
+    root = Path(tmp_path)
+    arms = root / "lowring" / "arms"
+    stock_dirs = {scenes[0]: root / "segbench" / "scans" / scenes[0], scenes[1]: root / "mf3dplate" / "pilot_v2" / "scans" / scenes[1], "s999003": root / "segbench" / "scans" / "s999003"}
+    make_arm(root, "segbench", sid=scenes[0], n=24)
+    make_arm(root / "mf3dplate", "pilot_v2", sid=scenes[1], n=24, seed=9)
+    make_arm(root, "segbench", sid="s999003", n=24, seed=11)
+    for sid in list(scenes) + ["s999003"]:
+        make_arm(arms, "T2", sid=sid, n=32)
+        make_arm(arms, "T6", sid=sid, n=64)
+        make_subset(arms, sid=sid)
+    lists = root / "lowring" / "lists"
+    lists.mkdir(parents=True)
+    for arm in ("T0", "T2", "T6s", "T6"):
+        rows = [(stock_dirs[sid] if arm == "T0" else arms / arm / "scans" / sid) for sid in list(scenes) + ["s999003"]]
+        (lists / f"{arm}.txt").write_text("".join(f"{arm}\t{d}\n" for d in rows))
+    plates = lists / "plates21.txt"
+    plates.write_text("".join(f"{s}\n" for s in scenes))
+    return {"root": root, "arms": arms, "lists": lists, "plates": plates, "farm": root / "par" / "orig", "stock": stock_dirs, "scenes": list(scenes)}
+
+
+def _farm_args(w, out=None, report=None, arms="T0,T2,T6s,T6"):
+    a = ["farm", "--lists", str(w["lists"]), "--arms", arms, "--scenes", str(w["plates"]), "--out", str(out or w["farm"])]
+    return a + (["--report", str(report)] if report else [])
+
+
+def test_farm_links_every_arm_to_its_true_scans_and_specs_and_the_whole_path_reads_through_it(tmp_path):
+    """A5: T0 = the stock scans of T0.txt (two different roots), T2 / T6s / T6 = the lowring arms; scans and specs of all four arms are symbolic links `<farm>/<arm>/{scans,specs}/<scene>` to the directories
+    the lists name; the plate list selects (the extra scene gets no link); G1, variant generation and the run plan all work through the farm; a second call changes nothing."""
+    from eval.gsr_common import spec_gt_poses
+    w = make_world(tmp_path)
+    assert PP.main(_farm_args(w, report=tmp_path / "farm.json")) == 0
+    rep = json.loads((tmp_path / "farm.json").read_text())
+    assert rep["ok"] and rep["n_expected"] == 16 and len(rep["links"]) == 16 and {x["status"] for x in rep["links"]} == {"created"} and rep["problems"] == []
+    for arm in PP.ARMS:
+        assert sorted(p.name for p in (w["farm"] / arm / "scans").iterdir()) == w["scenes"] and sorted(p.name for p in (w["farm"] / arm / "specs").iterdir()) == w["scenes"]      # plates only
+        for sid in w["scenes"]:
+            scan_dir = w["stock"][sid] if arm == "T0" else w["arms"] / arm / "scans" / sid
+            assert (w["farm"] / arm / "scans" / sid).is_symlink() and os.readlink(w["farm"] / arm / "scans" / sid) == str(scan_dir)
+            assert (w["farm"] / arm / "specs" / sid).is_symlink() and os.readlink(w["farm"] / arm / "specs" / sid) == str(scan_dir.parent.parent / "specs" / sid)      # <root>/specs/<scene>
+            assert (w["farm"] / arm / "scans" / sid / "gt.json").is_file() and (w["farm"] / arm / "specs" / sid / "spec.json").is_file()
+    assert os.readlink(w["farm"] / "T0" / "scans" / "s999002").startswith(str(w["root"] / "mf3dplate" / "pilot_v2" / "scans"))                               # the stock scenes come from two roots
+    # gate G1 on all (arm, scene) pairs through the farm: the stock T0 specs are found next to the farm's scans, T6s finds its parent
+    assert PP.main(["check", "--orig-root", str(w["farm"]), "--scenes", str(w["plates"]), "--out", str(tmp_path / "g1.json")]) == 0
+    g1 = json.loads((tmp_path / "g1.json").read_text())
+    assert g1["ok"] and g1["n_scans"] == 8 and g1["n_expected"] == 8 and g1["missing_scans"] == [] and g1["frames_per_arm"] == {"T0": [24], "T2": [32], "T6s": [48], "T6": [64]}
+    assert all(r["scan"].startswith(str(w["farm"])) for r in g1["scans"]) and all(r["spec"].startswith(str(w["farm"])) for r in g1["scans"] if r["arm"] != "T6s")      # read through the farm, not around it
+    #                                                                                                    (a T6s scan names its parent's arm directory in gt.json: find_spec reaches the same spec file there first)
+    # variants are built through the farm and their own spec link resolves
+    assert PP.main(["gen", "--scene", "s999002", "--orig-root", str(w["farm"]), "--out", str(tmp_path / "var")]) == 0
+    v = tmp_path / "var" / "T0__RF" / "scans" / "s999002"
+    assert (v / "par_pose.json").exists() and np.array_equal(spec_gt_poses(v), PP.load_inputs(w["farm"] / "T0" / "scans" / "s999002").G)
+    assert PP.scan_dir_for("T0", "C0", "s999002", w["farm"], tmp_path / "var") == w["farm"] / "T0" / "scans" / "s999002"
+    assert PP.main(["plan", "--tier", "1", "--arms", "T0,T2,T6s,T6", "--scene", "s999002", "--orig-root", str(w["farm"]), "--var-root", str(tmp_path / "var"), "--lists", str(tmp_path / "pl")]) == 0
+    assert (tmp_path / "pl" / "T0__C0.s999002.txt").read_text() == f"T0__C0\t{w['farm'] / 'T0' / 'scans' / 's999002'}\n"
+    # idempotent: nothing is created the second time, every link is the same
+    before = {str(p): os.readlink(p) for p in w["farm"].rglob("*") if p.is_symlink()}
+    assert PP.main(_farm_args(w, report=tmp_path / "farm2.json")) == 0
+    rep2 = json.loads((tmp_path / "farm2.json").read_text())
+    assert rep2["ok"] and {x["status"] for x in rep2["links"]} == {"exists"} and before == {str(p): os.readlink(p) for p in w["farm"].rglob("*") if p.is_symlink()} and len(before) == 16
+
+
+def _break_missing_scan(w):
+    import shutil
+    shutil.rmtree(w["stock"]["s999002"])
+
+
+def _break_missing_spec_json(w):
+    (w["stock"]["s999001"].parent.parent / "specs" / "s999001" / "spec.json").unlink()
+
+
+def _break_scan_without_frames(w):
+    (w["arms"] / "T6" / "scans" / "s999001" / "frames.jsonl").unlink()
+
+
+def _break_scene_not_listed(w):
+    ln = (w["lists"] / "T2.txt").read_text().splitlines(keepends=True)
+    (w["lists"] / "T2.txt").write_text("".join(x for x in ln if "s999002" not in x))
+
+
+def _break_scene_listed_twice(w):
+    t = (w["lists"] / "T6.txt").read_text()
+    (w["lists"] / "T6.txt").write_text(t + t.splitlines()[0] + "\n")
+
+
+def _break_list_missing(w):
+    (w["lists"] / "T0.txt").unlink()
+
+
+def _break_wrong_tag(w):
+    (w["lists"] / "T6s.txt").write_text((w["lists"] / "T6s.txt").read_text().replace("T6s\t", "T6\t"))
+
+
+def _break_malformed_line(w):
+    (w["lists"] / "T2.txt").write_text((w["lists"] / "T2.txt").read_text() + "this line has no tab\n")
+
+
+def _break_scan_not_under_scans(w):
+    (w["lists"] / "T0.txt").write_text(f"T0\t{w['root'] / 'segbench'}/s999001\nT0\t{w['stock']['s999002']}\n")
+
+
+@pytest.mark.parametrize("breaker,needle", [
+    (_break_missing_scan, "s999002: target scan"), (_break_missing_spec_json, "target spec"), (_break_scan_without_frames, "T6 s999001: target scan"), (_break_scene_not_listed, "T2 s999002: not listed"),
+    (_break_scene_listed_twice, "listed 2 times"), (_break_list_missing, "T0: the list"), (_break_wrong_tag, "is tagged 'T6'"), (_break_malformed_line, "are not '<arm><TAB><scan dir>'"),
+    (_break_scan_not_under_scans, "is not a <root>/scans/<scene> directory"),
+])
+def test_farm_fails_loudly_and_makes_no_link_at_all_when_anything_is_wrong(tmp_path, capsys, breaker, needle):
+    """A5: 'it must fail loudly if a target is missing': exit 1, a FARM FAIL line with every problem, the report written, and NOT ONE link made (no half farm for G1 to read)."""
+    w = make_world(tmp_path)
+    breaker(w)
+    rc = PP.main(_farm_args(w, report=tmp_path / "farm.json"))
+    out = capsys.readouterr().out
+    rep = json.loads((tmp_path / "farm.json").read_text())
+    assert rc == 1 and not rep["ok"] and rep["links"] == [] and any(needle in p for p in rep["problems"]), rep["problems"]
+    assert "FARM FAIL" in out and needle in out and "no link was made" in out
+    assert not w["farm"].exists()
+
+
+def test_farm_refuses_to_replace_an_existing_entry_that_is_not_its_link(tmp_path):
+    """Idempotent means 'the same link again', never an overwrite: a link with another target, or a real directory in the place of a link, fails the whole call (and leaves everything as it was)."""
+    w = make_world(tmp_path)
+    assert PP.main(_farm_args(w)) == 0
+    link = w["farm"] / "T2" / "scans" / "s999001"
+    link.unlink()
+    link.symlink_to(w["arms"] / "T6" / "scans" / "s999001")                                              # a stale link to the wrong arm
+    assert PP.main(_farm_args(w, report=tmp_path / "f.json")) == 1
+    assert any("already points to" in p for p in json.loads((tmp_path / "f.json").read_text())["problems"]) and os.readlink(link) == str(w["arms"] / "T6" / "scans" / "s999001")
+    link.unlink()
+    link.mkdir()                                                                                         # a real directory
+    assert PP.main(_farm_args(w, report=tmp_path / "f2.json")) == 1
+    assert any("exists and is not a symbolic link" in p for p in json.loads((tmp_path / "f2.json").read_text())["problems"]) and link.is_dir() and not link.is_symlink()
+
+
+def test_farm_resumes_after_a_partial_earlier_run_and_a_dangling_link_is_a_failure(tmp_path, monkeypatch):
+    w = make_world(tmp_path)
+    (w["farm"] / "T0" / "scans").mkdir(parents=True)
+    (w["farm"] / "T0" / "scans" / "s999001").symlink_to(w["stock"]["s999001"])                         # one link of an interrupted run, the right one
+    assert PP.main(_farm_args(w, report=tmp_path / "f.json")) == 0
+    st = {(x["arm"], x["scene"], x["kind"]): x["status"] for x in json.loads((tmp_path / "f.json").read_text())["links"]}
+    assert st[("T0", "s999001", "scans")] == "exists" and sum(v == "created" for v in st.values()) == 15
+    # a target that disappears after the links are planned is caught by the resolution check of build_farm
+    w2 = make_world(tmp_path / "second")
+    real_plan = PP.farm_plan
+
+    def plan_then_break(*a, **k):
+        links, problems = real_plan(*a, **k)
+        (w2["arms"] / "T2" / "scans" / "s999002" / "gt.json").unlink()
+        return links, problems
+    monkeypatch.setattr(PP, "farm_plan", plan_then_break)
+    rep = PP.build_farm(w2["lists"], ["T2"], ["s999002"], w2["farm"])
+    assert not rep["ok"] and any("does not resolve" in p for p in rep["problems"])
+
+
 # ------------------------------------------------------------------------------------------------------------- the chain and the dual array (shell text, nothing is submitted)
 SCRIPTS = Path(__file__).resolve().parents[2] / "scripts" / "bouchet"
 
@@ -898,8 +1055,143 @@ def test_par_chain_dry_run_prints_the_chain_and_makes_no_ssh_call(tmp_path):
     assert "cluster_wait.sh --chain DRY_par_pre,DRY_par_dual,DRY_par_gen,DRY_par_smoke,DRY_par_vol_t1,DRY_par_vol_t1b --max-minutes 110" in r.stdout          # the whole chain, in the order of the waves
     assert "cluster_wait.sh --jobs DRY_par_dual --ignore-fail --max-minutes 60" in r.stdout and "cluster_wait.sh --chain DRY_par_gen,DRY_par_smoke,DRY_par_vol_t1,DRY_par_vol_t1b --max-minutes 110" in r.stdout      # the fallback when a dual task fails
     assert "cluster_wait.sh --chain DRY_par_pre,DRY_par_dual --max-minutes 110" in r.stdout                                                                       # the dual table needs these two only
+    S_ = "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36"
+    assert all(f" ORIG={S_}/par/orig VAR={S_}/par/arms " in cmds[n] for n in cmds) and not any("lowring/arms" in cmds[n] for n in cmds)                       # A5: every job reads the original scans through the link farm
+    assert f"{S_}/par/pre/farm.json" in r.stdout
     bad = subprocess.run(["bash", str(SCRIPTS / "par_chain.sh"), "--dry-run", "/tmp/not_a_code_dir"], capture_output=True, text=True, env=env, timeout=60)
     assert bad.returncode == 64 and not (tmp_path / "ssh_was_called").exists()
+
+
+CODE_DIR = "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/par/code_0123abcd"
+S_CLUSTER = "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36"
+
+
+def _fake_cluster(tmp_path, sacct_out="par_dual|RUNNING"):
+    """A fake `ssh` on the PATH that answers the remote commands of par_chain.sh and logs every one (nothing leaves this machine): sbatch prints 1001, 1002, ...; `sacct -j` prints `sacct_out`; the
+    pre-check `wc -l` prints 21; everything else succeeds silently.  Returns (env, log path)."""
+    import stat
+    bindir = tmp_path / "fakebin"
+    bindir.mkdir()
+    log = tmp_path / "ssh_log.txt"
+    script = """#!/bin/bash
+cmd="${@: -1}"
+printf '%s\\n' "$cmd" >> @LOG@
+case "$cmd" in
+  *"sbatch --parsable"*) n=$(( $(cat @CNT@ 2>/dev/null || echo 1000) + 1 )); echo $n > @CNT@; echo $n ;;
+  *"sacct -j"*) echo '@SACCT@' ;;
+  *"wc -l <"*) echo 21 ;;
+  *) : ;;
+esac
+exit 0
+""".replace("@LOG@", str(log)).replace("@CNT@", str(tmp_path / "counter")).replace("@SACCT@", sacct_out)
+    (bindir / "ssh").write_text(script)
+    (bindir / "ssh").chmod((bindir / "ssh").stat().st_mode | stat.S_IEXEC)
+    return dict(os.environ, PATH=f"{bindir}:{os.environ['PATH']}", PAR_LOCK=str(tmp_path / "lock"), PAR_JITTER_MS="0"), log
+
+
+def _sbatch_calls(log):
+    """[(job name, dependency or None, command)] of the submissions in an ssh log, in order."""
+    out = []
+    for ln in log.read_text().splitlines():
+        if "sbatch --parsable" in ln:
+            out.append((ln.split("--job-name=")[1].split()[0], ln.split("--dependency=")[1].split()[0] if "--dependency=" in ln else None, ln))
+    return out
+
+
+def test_par_chain_dry_run_with_an_earlier_dual_job_leaves_par_dual_out_and_waits_for_it(tmp_path):
+    """A5 / A4 item 2: `--dual-job ID` = the dual array was submitted on its own: no par_dual here, par_gen is afterok par_pre AND afterany ID, one array at a time, the wait does not list the dual job."""
+    import subprocess
+    env, log = _fake_cluster(tmp_path)
+    r = subprocess.run(["bash", str(SCRIPTS / "par_chain.sh"), "--dry-run", "--dual-job", "35745427", CODE_DIR], capture_output=True, text=True, env=env, timeout=60)
+    assert r.returncode == 0 and not log.exists(), r.stderr[-500:]                                      # a dry run never calls ssh (not even the check of the job id)
+    plans = [[c.strip() for c in ln[len("[plan] "):].split("|")] for ln in r.stderr.splitlines() if ln.startswith("[plan] ")]
+    assert [p[0] for p in plans] == ["par_pre", "par_gen", "par_smoke", "par_vol_t1", "par_vol_t1b"]
+    got = {p[0]: p[1:] for p in plans}
+    assert [got[n][0] for n in got] == ["array none", "array 0-20%16", "array 0-2%16", "array 0-20%16", "array 0-20%16"]
+    assert all(v[1] == "4 CPU / 24G" and v[4] == "nice 2000" for v in got.values())
+    assert {n: v[2] for n, v in got.items()} == {"par_pre": "--time 00:40:00", "par_gen": "--time 00:10:00", "par_smoke": "--time 00:30:00", "par_vol_t1": "--time 01:20:00", "par_vol_t1b": "--time 01:20:00"}
+    assert {n: v[5] for n, v in got.items()} == {"par_pre": "first", "par_gen": "afterok DRY_par_pre, afterany 35745427", "par_smoke": "afterok DRY_par_gen", "par_vol_t1": "afterok DRY_par_smoke", "par_vol_t1b": "afterok DRY_par_vol_t1"}
+    cmds = {ln.split("--job-name=")[1].split()[0]: ln for ln in r.stderr.splitlines() if ln.startswith("[dry-run] ssh bouchet ") and "--job-name=" in ln}
+    assert list(cmds) == ["par_pre", "par_gen", "par_smoke", "par_vol_t1", "par_vol_t1b"] and not any("par_dual" in c for c in cmds.values())
+    assert "--dependency=afterok:DRY_par_pre,afterany:35745427 " in cmds["par_gen"] and "--kill-on-invalid-dep=yes" in cmds["par_gen"] and "--array=0-20%16" in cmds["par_gen"]
+    assert all(f" ORIG={S_CLUSTER}/par/orig " in c and "--export=ALL" in c for c in cmds.values()) and not any("--gres" in c or "gpu" in c.lower() for c in cmds.values())
+    wait_line = r.stdout.split("ONE background wait")[1].splitlines()[1]
+    assert "cluster_wait.sh --chain DRY_par_pre,DRY_par_gen,DRY_par_smoke,DRY_par_vol_t1,DRY_par_vol_t1b --max-minutes 110" in wait_line and "35745427" not in wait_line
+    assert "cluster_wait.sh --jobs 35745427 --ignore-fail" in r.stdout
+    for args in (["--dual-job", "abc", CODE_DIR], ["--dual-job", CODE_DIR], ["--dual-job=", CODE_DIR], ["--dual-job=12x", CODE_DIR], ["--dual-job", "", CODE_DIR]):
+        b = subprocess.run(["bash", str(SCRIPTS / "par_chain.sh"), "--dry-run"] + args, capture_output=True, text=True, env=env, timeout=60)
+        assert b.returncode == 64, (args, b.stderr)                                                      # never a silent fall back to submitting a second dual array
+    missing = subprocess.run(["bash", str(SCRIPTS / "par_chain.sh"), "--dry-run", CODE_DIR, "--dual-job"], capture_output=True, text=True, env=env, timeout=60)
+    assert missing.returncode == 64 and "needs a job id" in missing.stderr and not log.exists()
+
+
+def test_par_chain_submits_the_five_jobs_after_checking_the_earlier_dual_job(tmp_path):
+    """The REAL path of par_chain.sh (not a dry run) against a fake ssh: the id check, the order and dependencies of the submissions, the ids passed on, the STATUS line."""
+    import subprocess
+    env, log = _fake_cluster(tmp_path)
+    r = subprocess.run(["bash", str(SCRIPTS / "par_chain.sh"), "--dual-job", "35745427", CODE_DIR], capture_output=True, text=True, env=env, timeout=120)
+    assert r.returncode == 0, r.stderr[-800:]
+    calls = _sbatch_calls(log)
+    assert [c[0] for c in calls] == ["par_pre", "par_gen", "par_smoke", "par_vol_t1", "par_vol_t1b"]
+    assert [c[1] for c in calls] == [None, "afterok:1001,afterany:35745427", "afterok:1002", "afterok:1003", "afterok:1004"]
+    text = log.read_text()
+    assert text.count("sacct -j 35745427") == 1 and not any("par_dual" in c[2] for c in calls) and "nightgen" not in text and "squeue" not in text         # (the pre-check only tests that the deploy holds the file)
+    assert text.index("sacct -j 35745427") < text.index("sbatch --parsable")                              # the dual job is checked before anything is submitted
+    assert "JOBS par_pre=1001 par_dual=35745427 par_gen=1002 par_smoke=1003 par_vol_t1=1004 par_vol_t1b=1005" in r.stdout and "cluster_wait.sh --chain 1001,1002,1003,1004,1005 --max-minutes 110" in r.stdout
+    assert "CHAIN SUBMITTED par_pre=1001 par_dual=35745427(earlier" in text and "par_gen=1002 par_smoke=1003 par_vol_t1=1004 par_vol_t1b=1005" in text
+    assert all(f" ORIG={S_CLUSTER}/par/orig " in c[2] for c in calls)
+
+
+def test_par_chain_without_dual_job_still_submits_par_dual_after_par_pre(tmp_path):
+    import subprocess
+    env, log = _fake_cluster(tmp_path)
+    r = subprocess.run(["bash", str(SCRIPTS / "par_chain.sh"), CODE_DIR], capture_output=True, text=True, env=env, timeout=120)
+    assert r.returncode == 0, r.stderr[-800:]
+    calls = _sbatch_calls(log)
+    assert [c[0] for c in calls] == ["par_pre", "par_dual", "par_gen", "par_smoke", "par_vol_t1", "par_vol_t1b"]
+    assert [c[1] for c in calls] == [None, "afterok:1001", "afterok:1001,afterany:1002", "afterok:1003", "afterok:1004", "afterok:1005"]
+    text = log.read_text()
+    assert "sacct" not in text and "nightgen/manifest.jsonl" in text and "par_dual.sbatch" in calls[1][2] and "--array=0-62%16" in calls[1][2]
+    assert "cluster_wait.sh --chain 1001,1002,1003,1004,1005,1006 --max-minutes 110" in r.stdout
+
+
+@pytest.mark.parametrize("sacct_out", ["", "other_job|RUNNING", "par_gen|COMPLETED"])
+def test_par_chain_refuses_a_dual_job_id_that_is_not_a_par_dual_job(tmp_path, sacct_out):
+    """An id that does not exist (sacct prints nothing) or is another job would be 'ended' for Slurm at once and par_gen would overlap the dual array: nothing may be submitted."""
+    import subprocess
+    env, log = _fake_cluster(tmp_path, sacct_out=sacct_out)
+    r = subprocess.run(["bash", str(SCRIPTS / "par_chain.sh"), "--dual-job", "35745427", CODE_DIR], capture_output=True, text=True, env=env, timeout=120)
+    assert r.returncode == 1 and "is not a par_dual job" in r.stderr and "nothing was submitted" in r.stderr
+    assert _sbatch_calls(log) == [] and "mkdir" not in log.read_text()
+
+
+def test_every_par_script_reads_the_original_scans_through_the_link_farm():
+    """A5: ORIG defaults to $S/par/orig in every par_ script; none still defaults to the lowring arms directory (where T0 is not)."""
+    for name in ("par_pre.sbatch", "par_gen.sbatch", "par_vol.sbatch", "par_cons.sbatch", "par_dual.sbatch"):
+        text = (SCRIPTS / name).read_text()
+        assert "ORIG=${ORIG:-$S/par/orig}" in text and "ORIG:-$S/lowring/arms" not in text, name
+    chain = (SCRIPTS / "par_chain.sh").read_text()
+    assert "ORIG=$OUT/orig" in chain and "ORIG=$S/lowring/arms" not in chain
+
+
+@pytest.mark.parametrize("farm_rc,check_rc,want_rc,want_check_called,want_text", [
+    (0, 0, 0, True, "farm /nfs"), (0, 1, 1, True, "rc=1"), (1, 0, 4, False, "link farm FAILED rc=1"), (2, 0, 4, False, "link farm FAILED rc=2"),
+])
+def test_par_pre_builds_the_farm_before_g1_and_stops_when_it_fails(tmp_path, farm_rc, check_rc, want_rc, want_check_called, want_text):
+    """The tail of par_pre.sbatch as it is, with a stub in place of python: the farm comes first, a failed farm is exit 4 and G1 is not run, otherwise the exit code is G1's."""
+    import subprocess
+    lines = (SCRIPTS / "par_pre.sbatch").read_text().splitlines()
+    a = next(i for i, ln in enumerate(lines) if ln.startswith("python -u -m eval.par_posereal farm"))
+    assert lines[a - 1].startswith("done < ") and not any("eval.par_posereal check" in ln for ln in lines[:a])           # nothing is checked before the farm exists
+    assert "--lists $LISTS" in lines[a] and "--scenes $SCENES" in lines[a] and "--out $ORIG" in lines[a] and "--report $OUT/pre/farm.json" in lines[a]
+    stub = ("python() { case \"$*\" in *' farm '*) echo FARM_CALLED >> %s; return %d ;; *' check '*) echo CHECK_CALLED >> %s; return %d ;; esac; }\n"
+            % (tmp_path / "calls", farm_rc, tmp_path / "calls", check_rc))
+    snippet = "set -uo pipefail\n" + stub + f"S0=$(date +%s); LISTS=/l; ARMS=T0,T2,T6s,T6; SCENES=/s; ORIG=/nfs/orig; OUT={tmp_path}\n" + "\n".join(lines[a:]) + "\n"
+    r = subprocess.run(["bash", "-c", snippet], capture_output=True, text=True, timeout=30)
+    assert r.returncode == want_rc, (r.returncode, r.stdout, r.stderr)
+    calls = (tmp_path / "calls").read_text().split()
+    assert calls == (["FARM_CALLED", "CHECK_CALLED"] if want_check_called else ["FARM_CALLED"])
+    assert want_text in (tmp_path / "STATUS.md").read_text().splitlines()[-1]
 
 
 def test_par_dual_has_the_resources_and_the_runner_options_of_the_amendment():

@@ -5,6 +5,11 @@ amendment A1; nothing here is tuned on any outcome.
     python -m eval.par_posereal check --arms T0,T2,T6s,T6 --orig-root ARMS --scenes FILE --out REPORT.json            (gate G1 + inputs / specs / recipe pre-flight; exit 1 on failure)
     python -m eval.par_posereal plan  --tier 1|1b|2|3|smoke|cons --arms T0,T2,T6s,T6 --scene SID --orig-root ARMS --var-root VARROOT --lists DIR [--conds C0,G]
                                       one line per run: tag, list file, refinement on|off, rungs, scan dir, --kw (JSON), sigma-hook flag (1 in tier 1b: the forced-carve twins of amendment A2 item 4)
+    python -m eval.par_posereal farm  --lists LISTSDIR --arms T0,T2,T6s,T6 --scenes FILE --out ORIG [--report FARM.json]
+                                      amendment A5: the link farm ORIG/<arm>/{scans,specs}/<scene> (symbolic links to the true scan and spec directories named by the lowring lists
+                                      LISTSDIR/<arm>.txt; idempotent; exit 1 and no link at all when any target is missing)
+
+--orig-root of gen / check / plan is the link farm of amendment A5 ($S/par/orig on the cluster): the T0 arm is the STOCK scans listed in the lowring list T0.txt, which are not under the lowring arms directory.
 
 What it does (section 2.2).  For one scan of one arm (its `frames.jsonl`, `gt.json`, and the generator spec found as `eval.gsr_common.spec_gt_poses` finds it) the exported poses are regenerated from the TRUE
 trajectory of the spec with a copy of the loop of `synth.lidar.perturb_poses` (library draw order, library functions imported, scales applied AFTER the draws):
@@ -526,6 +531,119 @@ def cmd_gen(a) -> int:
     return rc
 
 
+# ------------------------------------------------------------------------------------------------------------- link farm (amendment A5)
+def read_arm_list(path) -> tuple[dict, list]:
+    """One list of the lowring study (`<arm>.txt`, lines `<arm><TAB><scan dir>`): ({scene id: [(tag, scan dir), ...]}, numbers of the malformed lines).  The scene id is the directory's name; a scene
+    listed twice shows up with two entries."""
+    by_scene: dict = {}
+    bad: list = []
+    for k, ln in enumerate(Path(path).read_text().splitlines(), 1):
+        if not ln.strip():
+            continue
+        cols = ln.split("\t")
+        if len(cols) != 2 or not cols[0].strip() or not cols[1].strip():
+            bad.append(k)
+            continue
+        by_scene.setdefault(Path(cols[1].strip()).name, []).append((cols[0].strip(), cols[1].strip()))
+    return by_scene, bad
+
+
+def farm_plan(lists_dir, arms, scenes, farm_root) -> tuple[list, list]:
+    """What the link farm has to hold and everything that is wrong with it, without touching the file system.  For every (arm, scene) the list `<lists_dir>/<arm>.txt` names the TRUE scan directory
+    (T0: the stock scans, 15 plates under segbench/scans and 6 under mf3dplate/pilot_v2/scans; T2, T6s, T6: lowring/arms/<arm>/scans) and the spec directory is `<root>/specs/<scene>` next to the
+    scan's `scans/` directory (where `find_spec` looks for it).  Returns (links, problems); a link is {arm, scene, kind (scans|specs), link, target}.  Problems: a list that is missing or malformed,
+    a scene that is not listed exactly once, a target without `gt.json` + `frames.jsonl` (scan) or `spec.json` (spec), an existing farm entry that is not the link we would make."""
+    farm_root = Path(farm_root)
+    links: list = []
+    problems: list = []
+    for arm in arms:
+        lst = Path(lists_dir) / f"{arm}.txt"
+        if not lst.is_file():
+            problems.append(f"{arm}: the list {lst} does not exist")
+            continue
+        by_scene, bad = read_arm_list(lst)
+        if bad:
+            problems.append(f"{arm}: line(s) {bad[:5]} of {lst} are not '<arm><TAB><scan dir>'")
+        for sc in scenes:
+            ent = by_scene.get(sc, [])
+            if len(ent) != 1:
+                problems.append(f"{arm} {sc}: " + ("not listed in " if not ent else f"listed {len(ent)} times in ") + str(lst))
+                continue
+            tag, scan_s = ent[0]
+            if tag != arm:
+                problems.append(f"{arm} {sc}: the line of {lst} is tagged {tag!r}, not {arm!r} (the wrong list?)")
+                continue
+            scan = Path(scan_s)
+            if scan.parent.name != "scans":
+                problems.append(f"{arm} {sc}: {scan} is not a <root>/scans/<scene> directory, so its spec directory <root>/specs/<scene> cannot be derived")
+                continue
+            spec = scan.parent.parent / "specs" / sc
+            for what, path, need in (("scan", scan, ("gt.json", "frames.jsonl")), ("spec", spec, ("spec.json",))):
+                for f in need:
+                    if not (path / f).is_file():
+                        problems.append(f"{arm} {sc}: target {what} {path} has no {f} (missing target)")
+            for kind, target in (("scans", scan), ("specs", spec)):
+                link = farm_root / arm / kind / sc
+                if link.is_symlink():
+                    if os.readlink(link) != str(target):
+                        problems.append(f"{arm} {sc}: {link} already points to {os.readlink(link)}, not to {target}")
+                        continue
+                elif link.exists():
+                    problems.append(f"{arm} {sc}: {link} exists and is not a symbolic link")
+                    continue
+                links.append({"arm": arm, "scene": sc, "kind": kind, "link": str(link), "target": str(target)})
+    return links, problems
+
+
+def build_farm(lists_dir, arms, scenes, farm_root) -> dict:
+    """Amendment A5: create `<farm_root>/<arm>/{scans,specs}/<scene>` as symbolic links to the true scan and spec directories (`farm_plan`).  All or nothing: when anything is wrong no link is made.
+    Idempotent: a link that already points to its target is left alone.  After the links are made every one is resolved again (a dangling link is a problem).  Returns the report that `farm` writes."""
+    arms, scenes = list(arms), list(scenes)
+    links, problems = farm_plan(lists_dir, arms, scenes, farm_root)
+    rep = {"gate": "farm", "amendment": "A5", "lists": str(lists_dir), "farm_root": str(farm_root), "arms": arms, "n_scenes": len(scenes), "n_expected": 2 * len(arms) * len(scenes), "links": [], "problems": problems}
+    if problems:
+        rep["ok"] = False
+        return rep
+    for ln in links:
+        link = Path(ln["link"])
+        status = "exists"
+        if not link.is_symlink():
+            link.parent.mkdir(parents=True, exist_ok=True)
+            try:
+                os.symlink(ln["target"], link)
+                status = "created"
+            except FileExistsError:                                                         # a concurrent writer: fine only if it made the same link
+                if not (link.is_symlink() and os.readlink(link) == ln["target"]):
+                    problems.append(f"{ln['arm']} {ln['scene']}: {link} appeared with another target")
+        needs = "gt.json" if ln["kind"] == "scans" else "spec.json"
+        if not (link / needs).is_file():
+            problems.append(f"{ln['arm']} {ln['scene']}: the link {link} does not resolve to a directory with {needs}")
+        rep["links"].append({**ln, "status": status})
+    rep["ok"] = not problems
+    return rep
+
+
+def cmd_farm(a) -> int:
+    arms = a.arms.split(",")
+    scenes = [ln.split()[0] for ln in Path(a.scenes).read_text().splitlines() if ln.strip()]
+    rep = build_farm(a.lists, arms, scenes, a.out)
+    if a.report:
+        Path(a.report).parent.mkdir(parents=True, exist_ok=True)
+        Path(a.report).write_text(json.dumps(rep, indent=1))
+    if rep["ok"]:
+        for arm in arms:
+            mine = [x for x in rep["links"] if x["arm"] == arm]
+            print(f"{arm}: {len(mine)} links (scans and specs of {len(scenes)} scenes), {sum(x['status'] == 'created' for x in mine)} created", flush=True)
+        print(f"FARM PASS: {len(rep['links'])} of {rep['n_expected']} links under {a.out}", flush=True)
+        return 0
+    print(f"FARM FAIL: {len(rep['problems'])} problems, no link was made" if not rep["links"] else f"FARM FAIL: {len(rep['problems'])} problems", flush=True)
+    for p in rep["problems"][:60]:
+        print("  " + p, flush=True)
+    if len(rep["problems"]) > 60:
+        print(f"  ... and {len(rep['problems']) - 60} more (all in the report)", flush=True)
+    return 1
+
+
 # ------------------------------------------------------------------------------------------------------------- run plan (what a vol task runs)
 def scan_dir_for(arm: str, cond: str, scene: str, orig_root, var_root) -> Path:
     c = ALL_CONDS[cond]
@@ -575,7 +693,7 @@ def main(argv=None) -> int:
     g = sp.add_parser("gen")
     g.add_argument("--arms", default=",".join(ARMS))
     g.add_argument("--scene", required=True)
-    g.add_argument("--orig-root", required=True, help="<root>/<arm>/{scans,specs}/<scene> (the lowring arms)")
+    g.add_argument("--orig-root", required=True, help="<root>/<arm>/{scans,specs}/<scene>: the link farm of amendment A5 (T0 = the stock scans, T2 / T6s / T6 = the lowring arms)")
     g.add_argument("--out", required=True, help="variant root: <out>/<arm>__<tag>/scans/<scene>")
     g.add_argument("--tags", default="all")
     g.add_argument("--force", action="store_true")
@@ -593,8 +711,14 @@ def main(argv=None) -> int:
     p.add_argument("--var-root", required=True)
     p.add_argument("--lists", required=True)
     p.add_argument("--conds", default=None)
+    f = sp.add_parser("farm", help="amendment A5: build the link farm <out>/<arm>/{scans,specs}/<scene> from the lowring lists")
+    f.add_argument("--lists", required=True, help="directory of the lowring lists <arm>.txt (lines '<arm><TAB><scan dir>')")
+    f.add_argument("--arms", default=",".join(ARMS))
+    f.add_argument("--scenes", required=True, help="file, one scene id per line")
+    f.add_argument("--out", required=True, help="the farm root (ORIG): <out>/<arm>/{scans,specs}/<scene>")
+    f.add_argument("--report", default=None, help="JSON record of every link (written whether or not the farm passes)")
     a = ap.parse_args(argv)
-    return {"gen": cmd_gen, "check": cmd_check, "plan": cmd_plan}[a.cmd](a)
+    return {"gen": cmd_gen, "check": cmd_check, "plan": cmd_plan, "farm": cmd_farm}[a.cmd](a)
 
 
 if __name__ == "__main__":
