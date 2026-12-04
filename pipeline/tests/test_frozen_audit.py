@@ -504,3 +504,37 @@ def test_e2only_list_parser_and_kit_option(tmp_path):
     (tmp_path / "k" / "qa" / f"{e2}.json").write_text(json.dumps({"ok": False, "stock_ok": True, "reasons": ["qa_gate_t2: E2_near_plane", "gt_pose_t2 failed"]}))
     with pytest.raises(SystemExit):
         FSEAL.seal(Args(**{**a.__dict__, "out": tmp_path / "k" / "o2"}))
+
+
+def test_price_stage_clears_the_down_flag_per_name_and_reports_server_failures(tmp_path, monkeypatch):
+    """kcal_fallback.ask sets _DOWN after ONE failed call and then prices every later name with the generic median: the stage must not inherit that, and must say so when the server failed."""
+    from eval import frozen_run as R
+    from foodscan import kcal_fallback as KF
+    (tmp_path / "lists").mkdir()
+    sd = tmp_path / "scan" / "s1"
+    sd.mkdir(parents=True)
+    (tmp_path / "lists" / "T0.txt").write_text(f"confirm\t{sd}\n")
+    f = tmp_path / "runs" / "BASE" / "confirm" / "s1.json"
+    f.parent.mkdir(parents=True)
+    items = [{"id": i, "name": n, "mass_g": 10.0, "kcal": 1.0, "nutrition_provenance": {"kind": "generic"}} for i, n in ((1, "apple pie"), (2, "pear tart"), (3, "plum cake"))]
+    f.write_text(json.dumps({"status": "ok", "items": items, "totals": {}}))
+    calls = []
+
+    def fake_price(name):
+        calls.append((name, KF._DOWN[0]))
+        if name == "pear tart":                                     # a transient failure of one call
+            KF._DOWN[0] = True
+            return None, {"kind": "none", "fallback_reason": "LLM call failed: ConnectionError"}, "x"
+        return {"kcal": 100.0, "source": "llm_ingredients"}, {"kind": "llm_ingredients"}, "ok"
+
+    monkeypatch.setattr(KF, "price_per100", fake_price)
+    import foodscan.main as M
+    monkeypatch.setattr(M, "_set_fallback_nutrition", lambda it, per, p, w: it.update(kcal=per["kcal"], nutrition_provenance={"kind": "llm_ingredients"}))
+    monkeypatch.setattr(M, "_totals", lambda its: ({"kcal": sum(i["kcal"] for i in its)}, None))
+    monkeypatch.setattr(M, "_nutrition_summary", lambda its: {})
+    monkeypatch.setattr(M, "_status", lambda its, s: s)
+    failed = R.stage_price(tmp_path, ["BASE"], "T0")
+    assert [c[1] for c in calls] == [False, False, False]                       # the flag was cleared before every name: plum cake was still asked after the failure
+    assert [x[2] for x in failed] == ["pear tart"] and failed[0][3].startswith("LLM call failed")
+    done = {i["name"]: i["nutrition_provenance"]["kind"] for i in json.loads(f.read_text())["items"]}
+    assert done == {"apple pie": "llm_ingredients", "pear tart": "generic", "plum cake": "llm_ingredients"}

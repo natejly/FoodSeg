@@ -487,11 +487,18 @@ def stage_run(root: Path, arms: list[str], cap_override: str | None, poses: str,
 
 
 # ------------------------------------------------------------------------------------------------------------------------------ price (kcal fallback)
-def stage_price(root: Path, arms: list[str], cap_override: str | None) -> None:
+SERVER_FAILURE = ("LLM call failed", "LLM endpoint unreachable", "no LLM endpoint", "empty LLM answer")
+
+
+def stage_price(root: Path, arms: list[str], cap_override: str | None) -> list:
     """Items the local nutrition table could not price carry the flagged generic median until the LLM ingredient breakdown (foodscan.kcal_fallback, the shipped fallback) is asked; this stage
-    asks it (needs OPENAI_BASE_URL = a vLLM Qwen3-VL-8B server and KCAL_FALLBACK_CACHE) and re-prices those items.  Idempotent (a priced item has provenance llm_ingredients)."""
+    asks it (needs OPENAI_BASE_URL = a vLLM Qwen3-VL-8B server and KCAL_FALLBACK_CACHE) and re-prices those items.  Idempotent (a priced item has provenance llm_ingredients).
+    Quiet-failure guard (audit): kcal_fallback switches itself off for the rest of the process after ONE failed call (`_DOWN`), which would price every later name with the generic median in the
+    arms processed afterwards; the flag is cleared before every name, and every item whose answer failed because of the SERVER (call failed / unreachable / empty) is listed and makes the stage exit 3
+    (the run files are written; a re-run of this stage after the cause is fixed prices exactly those items)."""
     from foodscan import kcal_fallback, main as M, matching
     matching.set_level(M.SETTINGS["matching"])
+    failed: list = []
     for arm in arms:
         cap = cap_override or C.ARM_SPEC[arm][0]
         for _, sset, sd in read_units(root, [cap]):
@@ -503,16 +510,21 @@ def stage_price(root: Path, arms: list[str], cap_override: str | None) -> None:
             for it in res.get("items", []):
                 prov = (it.get("nutrition_provenance") or {}).get("kind")
                 if prov in ("generic", "none") and it.get("mass_g") is not None and it.get("name") != "food":
+                    kcal_fallback._DOWN[0] = False
                     per100, p, warn = kcal_fallback.price_per100(it.get("lookup_name") or it["name"])
                     if per100 is not None and p.get("kind") == "llm_ingredients":
                         M._set_fallback_nutrition(it, per100, p, warn)
                         n += 1
+                    elif str(p.get("fallback_reason") or "").startswith(SERVER_FAILURE):
+                        failed.append((arm, sd.name, it["name"], str(p.get("fallback_reason"))))
             if n:
                 res["totals"], _ = M._totals(res["items"])
                 res["nutrition_summary"] = M._nutrition_summary(res["items"])
                 res["status"] = M._status(res["items"], "ok")
                 _atomic_json(f, res)
             print("price", arm, sd.name, n, "items repriced by the LLM fallback", flush=True)
+    print("stage price:", len(failed), "items whose fallback call failed because of the server", sorted({x[3] for x in failed}), flush=True)
+    return failed
 
 
 def show(root: Path, arm: str, scene: str | None = None) -> str:
@@ -558,7 +570,8 @@ def main(argv=None) -> None:
     elif a.stage == "run":
         stage_run(a.root, a.arms.split(","), a.cap, a.poses, a.shard, a.nshards, a.force, a.masks_from, a.retry_errors)
     else:
-        stage_price(a.root, a.arms.split(","), a.cap)
+        if stage_price(a.root, a.arms.split(","), a.cap):
+            raise SystemExit(3)
 
 
 if __name__ == "__main__":
