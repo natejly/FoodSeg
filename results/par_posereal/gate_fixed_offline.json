@@ -1,0 +1,2385 @@
+{
+ "script": "results/par_posereal/scripts/gate_fixed_offline.py",
+ "scenes": [
+  "s901000",
+  "s901002",
+  "s901004",
+  "s901006",
+  "s901008",
+  "s901010",
+  "s902000",
+  "s902004",
+  "s902008",
+  "s902012",
+  "s902016",
+  "s902020",
+  "s902024",
+  "s902028",
+  "s902032",
+  "s902036",
+  "s902040",
+  "s902044",
+  "s902048",
+  "s902052",
+  "s902056"
+ ],
+ "n_items_per_arm_rung": {
+  "T0/B": 66,
+  "T0/P": 66,
+  "T0/NP": 66,
+  "T2/B": 66,
+  "T2/P": 66,
+  "T2/NP": 66,
+  "T6s/B": 65,
+  "T6s/P": 66,
+  "T6s/NP": 66,
+  "T6/B": 66,
+  "T6/P": 66,
+  "T6/NP": 66
+ },
+ "line_checks": {
+  "pipeline/foodscan/volume.py:553": true,
+  "pipeline/foodscan/volume.py:569": true,
+  "pipeline/foodscan/volume.py:572": true,
+  "pipeline/foodscan/volume.py:585": true,
+  "pipeline/foodscan/volume.py:586": true,
+  "pipeline/foodscan/volume.py:588": true,
+  "pipeline/foodscan/volume.py:594": true,
+  "pipeline/foodscan/volume.py:596": true,
+  "pipeline/foodscan/volume.py:547": true,
+  "pipeline/foodscan/volume.py:548": true,
+  "pipeline/foodscan/volume.py:606": true,
+  "pipeline/foodscan/volume.py:610": true,
+  "pipeline/foodscan/volume.py:497": true,
+  "pipeline/foodscan/volume.py:499": true,
+  "pipeline/foodscan/volume.py:159": true,
+  "pipeline/foodscan/run_meal.py:143": true,
+  "pipeline/foodscan/run_meal.py:161": true,
+  "pipeline/foodscan/run_meal.py:182": true,
+  "pipeline/foodscan/run_meal.py:274": true,
+  "pipeline/foodscan/run_meal.py:279": true,
+  "pipeline/foodscan/run_meal.py:299": true,
+  "pipeline/foodscan/run_meal.py:193": true,
+  "pipeline/foodscan/volume.py:896": true,
+  "pipeline/foodscan/volume.py:915": true,
+  "pipeline/eval/surfbias_run.py:305": true,
+  "pipeline/eval/surfbias_run.py:359": true,
+  "pipeline/foodscan/run_meal.py:277": true,
+  "pipeline/foodscan/run_meal.py:284": true,
+  "pipeline/foodscan/run_meal.py:288": true,
+  "pipeline/foodscan/run_meal.py:291": true,
+  "pipeline/foodscan/run_meal.py:407": true,
+  "pipeline/foodscan/run_meal.py:81": true,
+  "pipeline/foodscan/loader.py:205": true,
+  "pipeline/eval/volseg_run.py:41": true,
+  "pipeline/eval/volseg_run.py:43": true,
+  "pipeline/eval/volseg_run.py:148": true,
+  "pipeline/eval/volseg_run.py:167": true,
+  "pipeline/eval/surfbias_run.py:348": true,
+  "pipeline/eval/surfbias_run.py:376": true,
+  "pipeline/eval/surfbias_run.py:392": true,
+  "pipeline/eval/lowring_run.py:105": true,
+  "pipeline/eval/par_posereal_run.py:157": true,
+  "pipeline/eval/corrfit_dual_run.py:27": true,
+  "pipeline/eval/corrfit_dual_run.py:88": true,
+  "pipeline/eval/corrfit_dual_run.py:102": true,
+  "pipeline/eval/corrfit_dual_run.py:133": true,
+  "scripts/bouchet/par_vol.sbatch:32": true,
+  "docs/POSE_REALISTIC.md:228": true,
+  "docs/POSE_REALISTIC.md:234": true,
+  "docs/LOW_RING.md:236": true
+ },
+ "line_checks_all_ok": true,
+ "task1": {
+  "answer": "NO: one volume per item (the estimator the gate chose); the other estimator's volume is stored nowhere for T2, T6s, T6 at rung B",
+  "inventory": {
+   "n_run_jsons": 252,
+   "run_json_top_keys": [
+    "arm",
+    "items",
+    "kw",
+    "reg_icp_resid_mm",
+    "reg_icp_rot_deg",
+    "reg_icp_t_mm",
+    "reg_mode",
+    "run",
+    "rung",
+    "scene",
+    "set",
+    "skipped",
+    "tag"
+   ],
+   "run_keys": [
+    "carve",
+    "items_run",
+    "pipeline_version",
+    "score_seconds",
+    "seconds",
+    "support"
+   ],
+   "items_run_keys_filled": {
+    "id": 792,
+    "name": 792,
+    "volume_ml": 792,
+    "carve_raw_ml": 639,
+    "carve_model_ml": 639,
+    "hidden_ml": 639,
+    "footprint_cm2": 792,
+    "height_mm": 792,
+    "n_points": 792
+   },
+   "kw_values_over_all_runs": {
+    "{}": 252
+   },
+   "n_item_rows": {
+    "carve": 639,
+    "plane": 152
+   },
+   "n_item_keys": 76,
+   "item_keys": [
+    "area_bottom_vis_cm2",
+    "area_cm2",
+    "area_hidden_cm2",
+    "area_side_vis_cm2",
+    "area_top_vis_cm2",
+    "bottom_vis",
+    "carve_raw_ml",
+    "check_sum",
+    "convexity",
+    "deep",
+    "far",
+    "fn",
+    "food_kind",
+    "footprint_cand_cm2",
+    "footprint_surv_cm2",
+    "footprint_true_cm2",
+    "fp",
+    "ft_a0_cm2",
+    "ft_amax_cm2",
+    "ft_conv",
+    "ft_extrap_ml",
+    "ft_h_mm",
+    "ft_kv_mm",
+    "ft_kw_mm",
+    "ft_ov_ratio",
+    "ft_slope0",
+    "ft_slope_kv",
+    "ft_v_ml",
+    "ft_wedge_ml",
+    "ft_wfrac",
+    "gt_ml",
+    "hf",
+    "hidden",
+    "hidden_model",
+    "hull_ml",
+    "id",
+    "iface_cm2",
+    "kind",
+    "learned_applied",
+    "margin_mm",
+    "mask_support",
+    "mesh_closing",
+    "n_cam_votes",
+    "n_vox",
+    "name",
+    "neighbour",
+    "offset_hidden_mm",
+    "offset_side_mm",
+    "offset_top_mm",
+    "path",
+    "removed_by_carve_ml",
+    "residual",
+    "scored_volume_field",
+    "shell",
+    "shell_hidden_check",
+    "side",
+    "sigma_mm",
+    "support",
+    "support_err_mm",
+    "surv_area_lat_cm2",
+    "surv_area_up_cm2",
+    "survivors_ml",
+    "top",
+    "total_ml",
+    "touch",
+    "true_grid_ml",
+    "true_height_mm",
+    "true_height_p95_mm",
+    "true_prism_waste_ml",
+    "truth_cal",
+    "v_el5",
+    "v_final_ml",
+    "v_frac40",
+    "v_minel",
+    "v_n",
+    "window"
+   ],
+   "ml_keys": [
+    "carve_raw_ml",
+    "ft_extrap_ml",
+    "ft_v_ml",
+    "ft_wedge_ml",
+    "gt_ml",
+    "hull_ml",
+    "removed_by_carve_ml",
+    "survivors_ml",
+    "total_ml",
+    "true_grid_ml",
+    "true_prism_waste_ml",
+    "v_final_ml"
+   ],
+   "never_filled_carve_rows": [],
+   "never_filled_plane_rows": [
+    "ft_kv_mm",
+    "hf",
+    "iface_cm2",
+    "shell_hidden_check",
+    "v_el5",
+    "v_frac40",
+    "v_minel",
+    "v_n"
+   ],
+   "max_abs_diff_vfinal_minus_gt_vs_total_ml": 0.0,
+   "plane_rows_max_abs_removed_by_carve_ml": 0.0,
+   "plane_rows_max_abs_carve_raw_minus_survivors_ml": 5.684341886080802e-14,
+   "scene_runs_with_mixed_paths": 0,
+   "has_plane_volume_on_carve_rows": false,
+   "has_carve_volume_on_plane_rows_other_than_cap_prism": false
+  },
+  "reproduction_1_1": {
+   "rows": {
+    "T2/B": {
+     "n": 66,
+     "ape_arm": [
+      11.3,
+      6.8,
+      16.2
+     ],
+     "ape_T0": [
+      13.6,
+      9.6,
+      19.2
+     ],
+     "delta_ape": [
+      -2.3,
+      -9.9,
+      2.5
+     ],
+     "signed_arm": [
+      2.0,
+      -4.0,
+      8.6
+     ],
+     "signed_T0": [
+      10.6,
+      5.4,
+      17.2
+     ],
+     "delta_signed": [
+      -8.5,
+      -16.4,
+      -2.2
+     ],
+     "share_improved": 0.59,
+     "md_row": [
+      "T2",
+      "B",
+      "66",
+      "11.3 (13.6)",
+      "**-2.3 [-9.9, 2.5]**",
+      "2.0 (10.6)",
+      "-8.5 [-16.4, -2.2]"
+     ]
+    },
+    "T2/P": {
+     "n": 66,
+     "ape_arm": [
+      7.7,
+      5.9,
+      10.1
+     ],
+     "ape_T0": [
+      10.3,
+      8.8,
+      16.2
+     ],
+     "delta_ape": [
+      -2.6,
+      -6.2,
+      -0.6
+     ],
+     "signed_arm": [
+      3.5,
+      -1.2,
+      7.6
+     ],
+     "signed_T0": [
+      9.3,
+      3.6,
+      13.8
+     ],
+     "delta_signed": [
+      -5.8,
+      -9.7,
+      -3.1
+     ],
+     "share_improved": 0.7,
+     "md_row": [
+      "T2",
+      "P",
+      "66",
+      "7.7 (10.3)",
+      "**-2.6 [-6.2, -0.6]**",
+      "3.5 (9.3)",
+      "-5.8 [-9.7, -3.1]"
+     ]
+    },
+    "T2/NP": {
+     "n": 66,
+     "ape_arm": [
+      4.4,
+      3.3,
+      5.8
+     ],
+     "ape_T0": [
+      5.6,
+      3.7,
+      8.2
+     ],
+     "delta_ape": [
+      -1.2,
+      -4.4,
+      1.2
+     ],
+     "signed_arm": [
+      -2.8,
+      -5.1,
+      -0.6
+     ],
+     "signed_T0": [
+      2.3,
+      -2.2,
+      5.9
+     ],
+     "delta_signed": [
+      -5.1,
+      -7.6,
+      -2.5
+     ],
+     "share_improved": 0.53,
+     "md_row": [
+      "T2",
+      "NP",
+      "66",
+      "4.4 (5.6)",
+      "**-1.2 [-4.4, 1.2]**",
+      "-2.8 (2.3)",
+      "-5.1 [-7.6, -2.5]"
+     ]
+    },
+    "T6s/B": {
+     "n": 65,
+     "ape_arm": [
+      19.2,
+      11.7,
+      31.6
+     ],
+     "ape_T0": [
+      13.6,
+      9.6,
+      18.8
+     ],
+     "delta_ape": [
+      5.6,
+      -2.9,
+      18.8
+     ],
+     "signed_arm": [
+      -11.7,
+      -30.0,
+      -5.5
+     ],
+     "signed_T0": [
+      10.0,
+      5.2,
+      17.0
+     ],
+     "delta_signed": [
+      -21.8,
+      -40.7,
+      -14.8
+     ],
+     "share_improved": 0.34,
+     "md_row": [
+      "T6s",
+      "B",
+      "65",
+      "19.2 (13.6)",
+      "**5.6 [-2.9, 18.8]**",
+      "-11.7 (10.0)",
+      "-21.8 [-40.7, -14.8]"
+     ]
+    },
+    "T6s/P": {
+     "n": 66,
+     "ape_arm": [
+      7.2,
+      5.0,
+      10.2
+     ],
+     "ape_T0": [
+      10.3,
+      8.8,
+      16.2
+     ],
+     "delta_ape": [
+      -3.0,
+      -8.2,
+      -0.4
+     ],
+     "signed_arm": [
+      1.0,
+      -2.8,
+      4.9
+     ],
+     "signed_T0": [
+      9.3,
+      3.6,
+      13.8
+     ],
+     "delta_signed": [
+      -8.3,
+      -12.1,
+      -4.6
+     ],
+     "share_improved": 0.76,
+     "md_row": [
+      "T6s",
+      "P",
+      "66",
+      "7.2 (10.3)",
+      "**-3.0 [-8.2, -0.4]**",
+      "1.0 (9.3)",
+      "-8.3 [-12.1, -4.6]"
+     ]
+    },
+    "T6s/NP": {
+     "n": 66,
+     "ape_arm": [
+      4.3,
+      3.2,
+      5.9
+     ],
+     "ape_T0": [
+      5.6,
+      3.7,
+      8.2
+     ],
+     "delta_ape": [
+      -1.2,
+      -4.4,
+      1.2
+     ],
+     "signed_arm": [
+      -3.5,
+      -5.2,
+      -1.8
+     ],
+     "signed_T0": [
+      2.3,
+      -2.2,
+      5.9
+     ],
+     "delta_signed": [
+      -5.8,
+      -8.8,
+      -2.8
+     ],
+     "share_improved": 0.5,
+     "md_row": [
+      "T6s",
+      "NP",
+      "66",
+      "4.3 (5.6)",
+      "**-1.2 [-4.4, 1.2]**",
+      "-3.5 (2.3)",
+      "-5.8 [-8.8, -2.8]"
+     ]
+    },
+    "T6/B": {
+     "n": 66,
+     "ape_arm": [
+      19.7,
+      11.5,
+      31.7
+     ],
+     "ape_T0": [
+      13.6,
+      9.6,
+      19.2
+     ],
+     "delta_ape": [
+      6.1,
+      -3.9,
+      17.8
+     ],
+     "signed_arm": [
+      -13.1,
+      -29.9,
+      -4.7
+     ],
+     "signed_T0": [
+      10.6,
+      5.4,
+      17.2
+     ],
+     "delta_signed": [
+      -23.7,
+      -42.7,
+      -10.8
+     ],
+     "share_improved": 0.36,
+     "md_row": [
+      "T6",
+      "B",
+      "66",
+      "19.7 (13.6)",
+      "**6.1 [-3.9, 17.8]**",
+      "-13.1 (10.6)",
+      "-23.7 [-42.7, -10.8]"
+     ]
+    },
+    "T6/P": {
+     "n": 66,
+     "ape_arm": [
+      7.3,
+      5.4,
+      9.8
+     ],
+     "ape_T0": [
+      10.3,
+      8.8,
+      16.2
+     ],
+     "delta_ape": [
+      -2.9,
+      -7.4,
+      -0.4
+     ],
+     "signed_arm": [
+      1.5,
+      -3.0,
+      5.2
+     ],
+     "signed_T0": [
+      9.3,
+      3.6,
+      13.8
+     ],
+     "delta_signed": [
+      -7.7,
+      -11.7,
+      -4.0
+     ],
+     "share_improved": 0.74,
+     "md_row": [
+      "T6",
+      "P",
+      "66",
+      "7.3 (10.3)",
+      "**-2.9 [-7.4, -0.4]**",
+      "1.5 (9.3)",
+      "-7.7 [-11.7, -4.0]"
+     ]
+    },
+    "T6/NP": {
+     "n": 66,
+     "ape_arm": [
+      4.2,
+      2.7,
+      5.5
+     ],
+     "ape_T0": [
+      5.6,
+      3.7,
+      8.2
+     ],
+     "delta_ape": [
+      -1.4,
+      -4.7,
+      0.8
+     ],
+     "signed_arm": [
+      -3.2,
+      -4.7,
+      -0.9
+     ],
+     "signed_T0": [
+      2.3,
+      -2.2,
+      5.9
+     ],
+     "delta_signed": [
+      -5.6,
+      -7.8,
+      -2.4
+     ],
+     "share_improved": 0.55,
+     "md_row": [
+      "T6",
+      "NP",
+      "66",
+      "4.2 (5.6)",
+      "**-1.4 [-4.7, 0.8]**",
+      "-3.2 (2.3)",
+      "-5.6 [-7.8, -2.4]"
+     ]
+    }
+   },
+   "max_abs_diff_vs_summary_json": 0.0,
+   "docs_rows_checked": 9,
+   "docs_row_mismatches": [],
+   "T0": {
+    "B": {
+     "n": 66,
+     "ape": [
+      13.6,
+      9.6,
+      19.2
+     ],
+     "signed": [
+      10.6,
+      5.4,
+      17.2
+     ]
+    },
+    "P": {
+     "n": 66,
+     "ape": [
+      10.3,
+      8.8,
+      16.2
+     ],
+     "signed": [
+      9.3,
+      3.6,
+      13.8
+     ]
+    },
+    "NP": {
+     "n": 66,
+     "ape": [
+      5.6,
+      3.7,
+      8.2
+     ],
+     "signed": [
+      2.3,
+      -2.2,
+      5.9
+     ]
+    }
+   },
+   "contrasts": {
+    "T6-T2/B": {
+     "n": 66,
+     "delta_ape": [
+      8.4,
+      0.7,
+      19.4
+     ],
+     "delta_signed": [
+      -15.1,
+      -34.7,
+      -3.2
+     ]
+    },
+    "T6-T2/P": {
+     "n": 66,
+     "delta_ape": [
+      -0.3,
+      -2.2,
+      1.2
+     ],
+     "delta_signed": [
+      -1.9,
+      -4.4,
+      1.0
+     ]
+    },
+    "T6-T2/NP": {
+     "n": 66,
+     "delta_ape": [
+      -0.2,
+      -1.0,
+      0.4
+     ],
+     "delta_signed": [
+      -0.5,
+      -1.7,
+      0.7
+     ]
+    },
+    "T6s-T6/B": {
+     "n": 65,
+     "delta_ape": [
+      -0.3,
+      -6.3,
+      7.0
+     ],
+     "delta_signed": [
+      0.7,
+      -9.4,
+      9.7
+     ]
+    },
+    "T6s-T6/P": {
+     "n": 66,
+     "delta_ape": [
+      -0.1,
+      -1.8,
+      1.4
+     ],
+     "delta_signed": [
+      -0.6,
+      -2.3,
+      0.7
+     ]
+    },
+    "T6s-T6/NP": {
+     "n": 66,
+     "delta_ape": [
+      0.1,
+      -0.1,
+      0.8
+     ],
+     "delta_signed": [
+      -0.2,
+      -1.2,
+      0.1
+     ]
+    }
+   }
+  },
+  "paths": {
+   "counts": {
+    "T0/B": {
+     "carve": 47,
+     "plane": 19
+    },
+    "T0/P": {
+     "carve": 66,
+     "plane": 0
+    },
+    "T0/NP": {
+     "carve": 66,
+     "plane": 0
+    },
+    "T2/B": {
+     "carve": 36,
+     "plane": 30
+    },
+    "T2/P": {
+     "carve": 66,
+     "plane": 0
+    },
+    "T2/NP": {
+     "carve": 66,
+     "plane": 0
+    },
+    "T6s/B": {
+     "carve": 15,
+     "plane": 50
+    },
+    "T6s/P": {
+     "carve": 66,
+     "plane": 0
+    },
+    "T6s/NP": {
+     "carve": 66,
+     "plane": 0
+    },
+    "T6/B": {
+     "carve": 13,
+     "plane": 53
+    },
+    "T6/P": {
+     "carve": 66,
+     "plane": 0
+    },
+    "T6/NP": {
+     "carve": 66,
+     "plane": 0
+    }
+   },
+   "flips_vs_T0_B": {
+    "T2": {
+     "n": 66,
+     "carve_to_plane": 11,
+     "plane_to_carve": 0,
+     "audit_01_main_json": {
+      "n": 66,
+      "carve_to_plane": 11,
+      "plane_to_carve": 0
+     },
+     "equal_to_audit": true
+    },
+    "T6s": {
+     "n": 65,
+     "carve_to_plane": 31,
+     "plane_to_carve": 0,
+     "audit_01_main_json": {
+      "n": 65,
+      "carve_to_plane": 31,
+      "plane_to_carve": 0
+     },
+     "equal_to_audit": true
+    },
+    "T6": {
+     "n": 66,
+     "carve_to_plane": 34,
+     "plane_to_carve": 0,
+     "audit_01_main_json": {
+      "n": 66,
+      "carve_to_plane": 34,
+      "plane_to_carve": 0
+     },
+     "equal_to_audit": true
+    }
+   }
+  },
+  "t0_three_policies_B": {
+   "n_items": 66,
+   "unmatched": [],
+   "max_abs_diff_dual_v_stock_vs_T0_B_vfinal_ml": 4.945377440890297e-12,
+   "max_abs_diff_gt_ml": 0.0,
+   "path_mismatches": 0,
+   "name_mismatches": 0,
+   "source": "results/corrfit_dual/dual_dev_items.csv (columns dual_v_stock, dual_v_carve, dual_v_plane, true_vol_ml; rung B, GT masks, oracle names, correction off, pipeline_version ff8cacd5...)",
+   "policies": {
+    "shipped": {
+     "n": 66,
+     "ape": [
+      13.6,
+      9.6,
+      19.2
+     ],
+     "signed": [
+      10.6,
+      5.4,
+      17.2
+     ],
+     "mean_ape": 19.67
+    },
+    "carve": {
+     "n": 66,
+     "ape": [
+      18.8,
+      13.0,
+      24.7
+     ],
+     "signed": [
+      18.7,
+      12.6,
+      24.7
+     ],
+     "mean_ape": 23.19,
+     "delta_ape_vs_shipped": [
+      5.2,
+      0.0,
+      12.1
+     ],
+     "delta_signed_vs_shipped": [
+      8.2,
+      1.3,
+      16.2
+     ],
+     "share_items_improved_vs_shipped": 0.08,
+     "share_items_worse_vs_shipped": 0.21
+    },
+    "plane": {
+     "n": 66,
+     "ape": [
+      9.4,
+      7.1,
+      14.0
+     ],
+     "signed": [
+      -4.7,
+      -7.9,
+      -0.6
+     ],
+     "mean_ape": 12.43,
+     "delta_ape_vs_shipped": [
+      -4.3,
+      -10.5,
+      -0.0
+     ],
+     "delta_signed_vs_shipped": [
+      -15.3,
+      -21.2,
+      -10.4
+     ],
+     "share_items_improved_vs_shipped": 0.48,
+     "share_items_worse_vs_shipped": 0.23
+    },
+    "carve_vs_plane": {
+     "delta_ape_plane_minus_carve": [
+      -9.4,
+      -16.3,
+      -2.9
+     ],
+     "delta_signed_plane_minus_carve": [
+      -23.4,
+      -30.3,
+      -17.1
+     ],
+     "share_items_plane_better": 0.7
+    }
+   },
+   "by_branch": {
+    "T0 gate chose carve": {
+     "n_items": 47,
+     "n_scenes": 15,
+     "shipped": {
+      "median_ape": 17.16,
+      "median_signed": 16.88
+     },
+     "carve": {
+      "median_ape": 17.16,
+      "median_signed": 16.88
+     },
+     "plane": {
+      "median_ape": 9.29,
+      "median_signed": -3.23
+     }
+    },
+    "T0 gate chose plane": {
+     "n_items": 19,
+     "n_scenes": 6,
+     "shipped": {
+      "median_ape": 9.65,
+      "median_signed": -6.96
+     },
+     "carve": {
+      "median_ape": 25.73,
+      "median_signed": 25.73
+     },
+     "plane": {
+      "median_ape": 9.65,
+      "median_signed": -6.96
+     }
+    }
+   }
+  },
+  "stratified_B": {
+   "T2": {
+    "carve -> carve": {
+     "n_items": 36,
+     "n_scenes": 12,
+     "ape_arm": [
+      11.3,
+      4.7,
+      21.7
+     ],
+     "ape_T0": [
+      13.0,
+      8.6,
+      24.7
+     ],
+     "delta_ape": [
+      -1.6,
+      -13.7,
+      7.8
+     ],
+     "signed_arm": [
+      10.1,
+      2.7,
+      21.7
+     ],
+     "signed_T0": [
+      13.0,
+      8.2,
+      24.7
+     ],
+     "item_median_volume_change_pct_of_Vgt": [
+      -6.8,
+      -8.5,
+      -1.7
+     ],
+     "item_median_ape_change": [
+      -4.3,
+      -7.7,
+      -0.6
+     ],
+     "share_items_worse": 0.28,
+     "sum_item_ape_change_over_all_66_share": 0.374,
+     "sum_item_ape_change": -127.3,
+     "mean_item_ape_change": -3.54
+    },
+    "carve -> plane": {
+     "n_items": 11,
+     "n_scenes": 3,
+     "ape_arm": [
+      4.0,
+      1.3,
+      12.7
+     ],
+     "ape_T0": [
+      18.8,
+      17.2,
+      24.0
+     ],
+     "delta_ape": [
+      -14.9,
+      -20.3,
+      -4.4
+     ],
+     "signed_arm": [
+      -4.0,
+      -12.7,
+      -1.3
+     ],
+     "signed_T0": [
+      18.8,
+      16.9,
+      24.0
+     ],
+     "item_median_volume_change_pct_of_Vgt": [
+      -27.8,
+      -32.0,
+      -25.6
+     ],
+     "item_median_ape_change": [
+      -13.7,
+      -20.3,
+      -6.2
+     ],
+     "share_items_worse": 0.09,
+     "sum_item_ape_change_over_all_66_share": 0.812,
+     "sum_item_ape_change": -276.19,
+     "mean_item_ape_change": -25.11
+    },
+    "plane -> plane": {
+     "n_items": 19,
+     "n_scenes": 6,
+     "ape_arm": [
+      13.3,
+      7.2,
+      19.5
+     ],
+     "ape_T0": [
+      9.6,
+      7.0,
+      14.0
+     ],
+     "delta_ape": [
+      3.7,
+      -1.9,
+      9.1
+     ],
+     "signed_arm": [
+      -7.2,
+      -19.5,
+      5.8
+     ],
+     "signed_T0": [
+      -7.0,
+      -9.6,
+      1.5
+     ],
+     "item_median_volume_change_pct_of_Vgt": [
+      -1.4,
+      -3.9,
+      3.9
+     ],
+     "item_median_ape_change": [
+      3.6,
+      1.2,
+      4.3
+     ],
+     "share_items_worse": 0.84,
+     "sum_item_ape_change_over_all_66_share": -0.186,
+     "sum_item_ape_change": 63.16,
+     "mean_item_ape_change": 3.32
+    },
+    "_total_sum_item_ape_change": -340.34
+   },
+   "T6s": {
+    "carve -> carve": {
+     "n_items": 15,
+     "n_scenes": 6,
+     "ape_arm": [
+      11.7,
+      10.4,
+      19.2
+     ],
+     "ape_T0": [
+      7.8,
+      6.1,
+      18.9
+     ],
+     "delta_ape": [
+      3.9,
+      -3.4,
+      11.5
+     ],
+     "signed_arm": [
+      11.7,
+      -3.3,
+      19.2
+     ],
+     "signed_T0": [
+      7.8,
+      6.1,
+      18.9
+     ],
+     "item_median_volume_change_pct_of_Vgt": [
+      -4.7,
+      -15.9,
+      9.6
+     ],
+     "item_median_ape_change": [
+      1.2,
+      -5.2,
+      9.6
+     ],
+     "share_items_worse": 0.53,
+     "sum_item_ape_change_over_all_66_share": -0.032,
+     "sum_item_ape_change": -15.15,
+     "mean_item_ape_change": -1.01
+    },
+    "carve -> plane": {
+     "n_items": 31,
+     "n_scenes": 9,
+     "ape_arm": [
+      16.2,
+      8.6,
+      41.9
+     ],
+     "ape_T0": [
+      18.9,
+      13.6,
+      24.5
+     ],
+     "delta_ape": [
+      -2.7,
+      -15.0,
+      27.4
+     ],
+     "signed_arm": [
+      -15.9,
+      -41.9,
+      -8.6
+     ],
+     "signed_T0": [
+      18.8,
+      13.6,
+      24.5
+     ],
+     "item_median_volume_change_pct_of_Vgt": [
+      -36.4,
+      -76.5,
+      -28.7
+     ],
+     "item_median_ape_change": [
+      3.9,
+      -13.3,
+      24.6
+     ],
+     "share_items_worse": 0.55,
+     "sum_item_ape_change_over_all_66_share": 0.142,
+     "sum_item_ape_change": 67.01,
+     "mean_item_ape_change": 2.16
+    },
+    "plane -> plane": {
+     "n_items": 19,
+     "n_scenes": 6,
+     "ape_arm": [
+      35.6,
+      21.6,
+      38.5
+     ],
+     "ape_T0": [
+      9.6,
+      7.0,
+      14.0
+     ],
+     "delta_ape": [
+      26.0,
+      10.5,
+      31.3
+     ],
+     "signed_arm": [
+      -31.6,
+      -38.5,
+      -1.6
+     ],
+     "signed_T0": [
+      -7.0,
+      -9.6,
+      1.5
+     ],
+     "item_median_volume_change_pct_of_Vgt": [
+      -23.1,
+      -42.1,
+      12.0
+     ],
+     "item_median_ape_change": [
+      23.1,
+      16.0,
+      31.5
+     ],
+     "share_items_worse": 0.95,
+     "sum_item_ape_change_over_all_66_share": 0.89,
+     "sum_item_ape_change": 418.97,
+     "mean_item_ape_change": 22.05
+    },
+    "_total_sum_item_ape_change": 470.83
+   },
+   "T6": {
+    "carve -> carve": {
+     "n_items": 13,
+     "n_scenes": 5,
+     "ape_arm": [
+      10.7,
+      8.0,
+      19.7
+     ],
+     "ape_T0": [
+      7.8,
+      6.1,
+      20.5
+     ],
+     "delta_ape": [
+      2.9,
+      -5.2,
+      10.9
+     ],
+     "signed_arm": [
+      10.7,
+      -4.9,
+      19.7
+     ],
+     "signed_T0": [
+      7.8,
+      6.1,
+      20.5
+     ],
+     "item_median_volume_change_pct_of_Vgt": [
+      -3.7,
+      -19.4,
+      6.3
+     ],
+     "item_median_ape_change": [
+      -0.1,
+      -6.8,
+      6.1
+     ],
+     "share_items_worse": 0.46,
+     "sum_item_ape_change_over_all_66_share": -0.056,
+     "sum_item_ape_change": -33.19,
+     "mean_item_ape_change": -2.55
+    },
+    "carve -> plane": {
+     "n_items": 34,
+     "n_scenes": 10,
+     "ape_arm": [
+      22.3,
+      11.3,
+      64.5
+     ],
+     "ape_T0": [
+      20.8,
+      13.6,
+      24.7
+     ],
+     "delta_ape": [
+      1.6,
+      -12.5,
+      39.3
+     ],
+     "signed_arm": [
+      -22.3,
+      -64.5,
+      -11.3
+     ],
+     "signed_T0": [
+      20.7,
+      13.6,
+      24.7
+     ],
+     "item_median_volume_change_pct_of_Vgt": [
+      -40.8,
+      -81.4,
+      -32.8
+     ],
+     "item_median_ape_change": [
+      4.7,
+      -7.7,
+      37.1
+     ],
+     "share_items_worse": 0.62,
+     "sum_item_ape_change_over_all_66_share": 0.475,
+     "sum_item_ape_change": 283.24,
+     "mean_item_ape_change": 8.33
+    },
+    "plane -> plane": {
+     "n_items": 19,
+     "n_scenes": 6,
+     "ape_arm": [
+      28.1,
+      7.8,
+      39.1
+     ],
+     "ape_T0": [
+      9.6,
+      7.0,
+      14.0
+     ],
+     "delta_ape": [
+      18.5,
+      -3.3,
+      31.0
+     ],
+     "signed_arm": [
+      -22.5,
+      -39.1,
+      7.0
+     ],
+     "signed_T0": [
+      -7.0,
+      -9.6,
+      1.5
+     ],
+     "item_median_volume_change_pct_of_Vgt": [
+      -13.6,
+      -31.7,
+      23.0
+     ],
+     "item_median_ape_change": [
+      15.5,
+      2.1,
+      31.6
+     ],
+     "share_items_worse": 0.79,
+     "sum_item_ape_change_over_all_66_share": 0.58,
+     "sum_item_ape_change": 345.78,
+     "mean_item_ape_change": 18.2
+    },
+    "_total_sum_item_ape_change": 595.83
+   }
+  },
+  "other_files": {
+   "results/lowring/aside_all_dishes/items.csv": {
+    "same_columns_as_dev": true,
+    "n_columns": 22,
+    "columns_with_plane_or_carve_or_env": []
+   },
+   "results/lowring/aside_all_dishes_variants/items.csv": {
+    "same_columns_as_dev": true,
+    "n_columns": 22,
+    "columns_with_plane_or_carve_or_env": []
+   },
+   "results/lowring/dev/items.csv": {
+    "same_columns_as_dev": true,
+    "n_columns": 22,
+    "columns_with_plane_or_carve_or_env": []
+   },
+   "results/lowring/dev_variants/items.csv": {
+    "same_columns_as_dev": true,
+    "n_columns": 22,
+    "columns_with_plane_or_carve_or_env": []
+   }
+  }
+ },
+ "task2": {
+  "gate_facts": [
+   [
+    "decision",
+    "carve is used only if (a) at least 8 views, (b) the largest azimuth gap of the camera positions about the item centre is at most 210 deg, (c) sigma lies in [0.0003, 0.012] m; any failure -> plane closing. The checks run in this order and the reason string says which failed.",
+    "`pipeline/foodscan/volume.py:585-598` (`auto_carve`; 585 min_views = 8, 586 210.0 and (0.0003, 0.012), 588, 594, 596) all lines verified"
+   ],
+   [
+    "scope",
+    "one decision per SCAN: `carve_plan` decides once (`run_meal.py:277`), then `regate` re-evaluates it with the centre moved to the mean of the food points (`carve_gate_centre = food`, default), the sigma unchanged (`run_meal.py:284-294`, called at `:407`); all items of a scan share the path.",
+    "`pipeline/foodscan/run_meal.py:277, 284-294, 407` all lines verified"
+   ],
+   [
+    "sigma",
+    "1.4826 x median |observed - predicted depth| (about ZERO, so pose jitter and tilt inflate it like noise) over table pixels within +-20 mm of the fitted support plane, every 3rd pixel, all views pooled, None below 2001 pixels. Predicted depth = where the ray meets the plane.",
+    "`pipeline/foodscan/volume.py:553-572` all lines verified"
+   ],
+   [
+    "use of sigma",
+    "also the carve margin: max(1 mm, 1.0 x sigma), so a large sigma that still passes the gate widens the margin.",
+    "`pipeline/foodscan/volume.py:547-548, 575-582` all lines verified"
+   ],
+   [
+    "frames that enter",
+    "ALL frames with tracking state normal (stride 1), pixels with confidence >= 2 (kept unless fewer than 25 % of the returns are, `view_policy`), depth <= 0.8 m, with the poses after the in-run refinement (the exported poses where the refinement refuses); no elevation / steepness filter: a low frame counts like any other. The plane is fitted to the fused cloud of all frames.",
+    "`pipeline/foodscan/run_meal.py:143, 274` (stride 1), `loader.py:203-205`, `pipeline/foodscan/volume.py:497-500`, `pipeline/foodscan/run_meal.py:81, 161-182` all lines verified"
+   ],
+   [
+    "plane",
+    "a fit more than 2 deg off gravity is replaced by the gravity-aligned plane through the lowest band (flag `gravity_fallback`); on tilted exported poses this mismatches the table and inflates sigma (section 2.3).",
+    "`pipeline/foodscan/volume.py:157-160` all lines verified"
+   ],
+   [
+    "forcing",
+    "`volume='carve'` -> `carve_plan` returns forced (True); no gate, `regate` is a no-op. `--kw '{\"volume\": \"carve\"}'` reaches it from `eval.lowring_run` / `surfbias_run` / `par_posereal_run`; rung N already sets it (`volseg_run.py:43`).",
+    "`pipeline/foodscan/volume.py:610`, `pipeline/foodscan/run_meal.py:288`, `pipeline/eval/surfbias_run.py:376, 392, 348`, `pipeline/eval/volseg_run.py:43, 148, 167`, `pipeline/eval/lowring_run.py:105`, `pipeline/eval/par_posereal_run.py:157` all lines verified"
+   ],
+   [
+    "dual runner",
+    "`eval.corrfit_dual_run`: run 1 `volume=auto` with the `volume_plane_ml` wrapper, run 2 `volume=carve` on gate-off scenes, flag `--force-all` for every scene.",
+    "`pipeline/eval/corrfit_dual_run.py:27-49, 88, 96-108, 133` all lines verified"
+   ],
+   [
+    "what is stored",
+    "per scene, every arm x rung run JSON: `run.carve` = {mode, used, why, sigma_mm, margin_mm, gate_centre}; per item `sigma_mm`, `margin_mm`, `path`. NOT stored: the azimuth gap (only inside `why` when the gate passes or fails on it), per-view residuals, the plane's tilt and gravity-fallback flag (`run.support` keeps only the dish block; `par_posereal_run` adds them in its sidecar for new runs).",
+    "`pipeline/eval/surfbias_run.py:321, 357-361`"
+   ]
+  ],
+  "sigma": {
+   "per_arm_rung": {
+    "T0/B": {
+     "n_scenes": 21,
+     "median": 7.35,
+     "median_ci": [
+      7.35,
+      5.51,
+      11.76
+     ],
+     "q25": 5.38,
+     "q75": 12.61,
+     "min": 1.92,
+     "max": 16.11,
+     "mean": 8.32,
+     "n_above_12mm": 6,
+     "n_gate_on": 15,
+     "n_gate_off": 6,
+     "margin_mm_median": 7.35
+    },
+    "T0/P": {
+     "n_scenes": 21,
+     "median": 3.97,
+     "median_ci": [
+      3.97,
+      3.55,
+      5.59
+     ],
+     "q25": 3.1,
+     "q75": 5.81,
+     "min": 1.95,
+     "max": 8.17,
+     "mean": 4.54,
+     "n_above_12mm": 0,
+     "n_gate_on": 21,
+     "n_gate_off": 0,
+     "margin_mm_median": 3.97
+    },
+    "T0/NP": {
+     "n_scenes": 21,
+     "median": 0.45,
+     "median_ci": [
+      0.45,
+      0.27,
+      1.43
+     ],
+     "q25": 0.25,
+     "q75": 1.67,
+     "min": 0.09,
+     "max": 6.32,
+     "mean": 1.37,
+     "n_above_12mm": 0,
+     "n_gate_on": 21,
+     "n_gate_off": 0,
+     "margin_mm_median": 1.0
+    },
+    "T2/B": {
+     "n_scenes": 21,
+     "median": 10.08,
+     "median_ci": [
+      10.08,
+      4.97,
+      13.52
+     ],
+     "q25": 4.95,
+     "q75": 13.55,
+     "min": 2.93,
+     "max": 16.75,
+     "mean": 9.55,
+     "n_above_12mm": 9,
+     "n_gate_on": 12,
+     "n_gate_off": 9,
+     "margin_mm_median": 10.08
+    },
+    "T2/P": {
+     "n_scenes": 21,
+     "median": 3.73,
+     "median_ci": [
+      3.73,
+      3.5,
+      4.38
+     ],
+     "q25": 3.18,
+     "q75": 4.74,
+     "min": 1.91,
+     "max": 7.23,
+     "mean": 3.95,
+     "n_above_12mm": 0,
+     "n_gate_on": 21,
+     "n_gate_off": 0,
+     "margin_mm_median": 3.73
+    },
+    "T2/NP": {
+     "n_scenes": 21,
+     "median": 0.41,
+     "median_ci": [
+      0.41,
+      0.29,
+      1.49
+     ],
+     "q25": 0.29,
+     "q75": 1.51,
+     "min": 0.07,
+     "max": 2.34,
+     "mean": 0.82,
+     "n_above_12mm": 0,
+     "n_gate_on": 21,
+     "n_gate_off": 0,
+     "margin_mm_median": 1.0
+    },
+    "T6s/B": {
+     "n_scenes": 21,
+     "median": 13.52,
+     "median_ci": [
+      13.52,
+      12.38,
+      14.48
+     ],
+     "q25": 11.88,
+     "q75": 14.5,
+     "min": 3.67,
+     "max": 15.98,
+     "mean": 12.79,
+     "n_above_12mm": 15,
+     "n_gate_on": 6,
+     "n_gate_off": 15,
+     "margin_mm_median": 13.52
+    },
+    "T6s/P": {
+     "n_scenes": 21,
+     "median": 3.8,
+     "median_ci": [
+      3.8,
+      3.42,
+      4.04
+     ],
+     "q25": 3.27,
+     "q75": 4.2,
+     "min": 1.94,
+     "max": 6.31,
+     "mean": 3.79,
+     "n_above_12mm": 0,
+     "n_gate_on": 21,
+     "n_gate_off": 0,
+     "margin_mm_median": 3.8
+    },
+    "T6s/NP": {
+     "n_scenes": 21,
+     "median": 0.42,
+     "median_ci": [
+      0.42,
+      0.26,
+      1.42
+     ],
+     "q25": 0.24,
+     "q75": 1.59,
+     "min": 0.08,
+     "max": 2.29,
+     "mean": 0.82,
+     "n_above_12mm": 0,
+     "n_gate_on": 21,
+     "n_gate_off": 0,
+     "margin_mm_median": 1.0
+    },
+    "T6/B": {
+     "n_scenes": 21,
+     "median": 13.14,
+     "median_ci": [
+      13.14,
+      12.16,
+      14.26
+     ],
+     "q25": 12.14,
+     "q75": 14.31,
+     "min": 3.57,
+     "max": 15.48,
+     "mean": 12.56,
+     "n_above_12mm": 16,
+     "n_gate_on": 5,
+     "n_gate_off": 16,
+     "margin_mm_median": 13.14
+    },
+    "T6/P": {
+     "n_scenes": 21,
+     "median": 3.8,
+     "median_ci": [
+      3.8,
+      3.4,
+      4.06
+     ],
+     "q25": 3.32,
+     "q75": 4.34,
+     "min": 1.93,
+     "max": 6.28,
+     "mean": 3.82,
+     "n_above_12mm": 0,
+     "n_gate_on": 21,
+     "n_gate_off": 0,
+     "margin_mm_median": 3.8
+    },
+    "T6/NP": {
+     "n_scenes": 21,
+     "median": 0.36,
+     "median_ci": [
+      0.36,
+      0.24,
+      1.48
+     ],
+     "q25": 0.24,
+     "q75": 1.6,
+     "min": 0.08,
+     "max": 2.31,
+     "mean": 0.81,
+     "n_above_12mm": 0,
+     "n_gate_on": 21,
+     "n_gate_off": 0,
+     "margin_mm_median": 1.0
+    }
+   },
+   "paired_vs_T0": {
+    "T2/B": {
+     "median_diff_mm": [
+      0.01,
+      -0.14,
+      1.21
+     ],
+     "n_scenes_arm_higher": 12,
+     "n_scenes": 21
+    },
+    "T2/P": {
+     "median_diff_mm": [
+      -0.23,
+      -0.8,
+      -0.06
+     ],
+     "n_scenes_arm_higher": 2,
+     "n_scenes": 21
+    },
+    "T2/NP": {
+     "median_diff_mm": [
+      0.0,
+      -0.02,
+      0.04
+     ],
+     "n_scenes_arm_higher": 11,
+     "n_scenes": 21
+    },
+    "T6s/B": {
+     "median_diff_mm": [
+      3.37,
+      2.38,
+      7.2
+     ],
+     "n_scenes_arm_higher": 20,
+     "n_scenes": 21
+    },
+    "T6s/P": {
+     "median_diff_mm": [
+      -0.22,
+      -1.03,
+      -0.13
+     ],
+     "n_scenes_arm_higher": 4,
+     "n_scenes": 21
+    },
+    "T6s/NP": {
+     "median_diff_mm": [
+      -0.01,
+      -0.06,
+      0.02
+     ],
+     "n_scenes_arm_higher": 9,
+     "n_scenes": 21
+    },
+    "T6/B": {
+     "median_diff_mm": [
+      3.59,
+      1.99,
+      6.83
+     ],
+     "n_scenes_arm_higher": 17,
+     "n_scenes": 21
+    },
+    "T6/P": {
+     "median_diff_mm": [
+      -0.2,
+      -1.06,
+      -0.13
+     ],
+     "n_scenes_arm_higher": 4,
+     "n_scenes": 21
+    },
+    "T6/NP": {
+     "median_diff_mm": [
+      -0.01,
+      -0.07,
+      0.01
+     ],
+     "n_scenes_arm_higher": 9,
+     "n_scenes": 21
+    }
+   },
+   "B_minus_P": {
+    "T0": {
+     "median_diff_mm": [
+      0.22,
+      -0.03,
+      7.19
+     ],
+     "n_scenes_B_higher": 14
+    },
+    "T2": {
+     "median_diff_mm": [
+      8.01,
+      0.21,
+      9.51
+     ],
+     "n_scenes_B_higher": 17
+    },
+    "T6s": {
+     "median_diff_mm": [
+      9.5,
+      8.8,
+      11.09
+     ],
+     "n_scenes_B_higher": 21
+    },
+    "T6": {
+     "median_diff_mm": [
+      9.37,
+      8.25,
+      10.72
+     ],
+     "n_scenes_B_higher": 21
+    }
+   },
+   "gate_off_reasons": {
+    "T0/B": {
+     "sigma outside range": 6
+    },
+    "T0/P": {},
+    "T2/B": {
+     "sigma outside range": 9
+    },
+    "T2/P": {},
+    "T6s/B": {
+     "sigma outside range": 15
+    },
+    "T6s/P": {},
+    "T6/B": {
+     "sigma outside range": 16
+    },
+    "T6/P": {}
+   },
+   "flipped_scenes": {
+    "T2": [
+     {
+      "scene": "s902008",
+      "sigma_T0_B": 9.55,
+      "sigma_T2_B": 15.17,
+      "sigma_T0_P": 3.1,
+      "sigma_T2_P": 3.18
+     },
+     {
+      "scene": "s902040",
+      "sigma_T0_B": 11.76,
+      "sigma_T2_B": 12.52,
+      "sigma_T0_P": 4.57,
+      "sigma_T2_P": 4.09
+     },
+     {
+      "scene": "s902048",
+      "sigma_T0_B": 7.35,
+      "sigma_T2_B": 13.16,
+      "sigma_T0_P": 7.21,
+      "sigma_T2_P": 3.65
+     }
+    ],
+    "T6s": [
+     {
+      "scene": "s901010",
+      "sigma_T0_B": 7.1,
+      "sigma_T6s_B": 13.52,
+      "sigma_T0_P": 6.58,
+      "sigma_T6s_P": 4.02
+     },
+     {
+      "scene": "s902008",
+      "sigma_T0_B": 9.55,
+      "sigma_T6s_B": 14.48,
+      "sigma_T0_P": 3.1,
+      "sigma_T6s_P": 3.27
+     },
+     {
+      "scene": "s902016",
+      "sigma_T0_B": 6.46,
+      "sigma_T6s_B": 14.19,
+      "sigma_T0_P": 6.36,
+      "sigma_T6s_P": 5.02
+     },
+     {
+      "scene": "s902020",
+      "sigma_T0_B": 5.73,
+      "sigma_T6s_B": 13.27,
+      "sigma_T0_P": 5.51,
+      "sigma_T6s_P": 4.48
+     },
+     {
+      "scene": "s902032",
+      "sigma_T0_B": 3.67,
+      "sigma_T6s_B": 13.1,
+      "sigma_T0_P": 3.88,
+      "sigma_T6s_P": 3.79
+     },
+     {
+      "scene": "s902040",
+      "sigma_T0_B": 11.76,
+      "sigma_T6s_B": 12.38,
+      "sigma_T0_P": 4.57,
+      "sigma_T6s_P": 3.94
+     },
+     {
+      "scene": "s902048",
+      "sigma_T0_B": 7.35,
+      "sigma_T6s_B": 14.55,
+      "sigma_T0_P": 7.21,
+      "sigma_T6s_P": 3.45
+     },
+     {
+      "scene": "s902052",
+      "sigma_T0_B": 10.65,
+      "sigma_T6s_B": 13.13,
+      "sigma_T0_P": 2.49,
+      "sigma_T6s_P": 2.35
+     },
+     {
+      "scene": "s902056",
+      "sigma_T0_B": 1.92,
+      "sigma_T6s_B": 13.89,
+      "sigma_T0_P": 1.95,
+      "sigma_T6s_P": 1.94
+     }
+    ],
+    "T6": [
+     {
+      "scene": "s901002",
+      "sigma_T0_B": 2.94,
+      "sigma_T6_B": 12.14,
+      "sigma_T0_P": 2.89,
+      "sigma_T6_P": 2.71
+     },
+     {
+      "scene": "s901010",
+      "sigma_T0_B": 7.1,
+      "sigma_T6_B": 13.35,
+      "sigma_T0_P": 6.58,
+      "sigma_T6_P": 4.01
+     },
+     {
+      "scene": "s902008",
+      "sigma_T0_B": 9.55,
+      "sigma_T6_B": 14.31,
+      "sigma_T0_P": 3.1,
+      "sigma_T6_P": 3.32
+     },
+     {
+      "scene": "s902016",
+      "sigma_T0_B": 6.46,
+      "sigma_T6_B": 13.68,
+      "sigma_T0_P": 6.36,
+      "sigma_T6_P": 5.14
+     },
+     {
+      "scene": "s902020",
+      "sigma_T0_B": 5.73,
+      "sigma_T6_B": 12.55,
+      "sigma_T0_P": 5.51,
+      "sigma_T6_P": 4.45
+     },
+     {
+      "scene": "s902032",
+      "sigma_T0_B": 3.67,
+      "sigma_T6_B": 13.49,
+      "sigma_T0_P": 3.88,
+      "sigma_T6_P": 3.8
+     },
+     {
+      "scene": "s902040",
+      "sigma_T0_B": 11.76,
+      "sigma_T6_B": 12.31,
+      "sigma_T0_P": 4.57,
+      "sigma_T6_P": 4.06
+     },
+     {
+      "scene": "s902048",
+      "sigma_T0_B": 7.35,
+      "sigma_T6_B": 14.63,
+      "sigma_T0_P": 7.21,
+      "sigma_T6_P": 3.49
+     },
+     {
+      "scene": "s902052",
+      "sigma_T0_B": 10.65,
+      "sigma_T6_B": 13.08,
+      "sigma_T0_P": 2.49,
+      "sigma_T6_P": 2.36
+     },
+     {
+      "scene": "s902056",
+      "sigma_T0_B": 1.92,
+      "sigma_T6_B": 14.26,
+      "sigma_T0_P": 1.95,
+      "sigma_T6_P": 1.93
+     }
+    ]
+   },
+   "sigma_B_vs_pose_drift": {
+    "T0": {
+     "spearman_vs_drift_t_mm_med": 0.59,
+     "spearman_vs_drift_rot_deg_med": 0.68,
+     "median_drift_t_mm": 12.76,
+     "median_drift_rot_deg": 3.22
+    },
+    "T2": {
+     "spearman_vs_drift_t_mm_med": 0.74,
+     "spearman_vs_drift_rot_deg_med": 0.73,
+     "median_drift_t_mm": 16.63,
+     "median_drift_rot_deg": 3.89
+    },
+    "T6s": {
+     "spearman_vs_drift_t_mm_med": 0.59,
+     "spearman_vs_drift_rot_deg_med": 0.72,
+     "median_drift_t_mm": 24.2,
+     "median_drift_rot_deg": 5.25
+    },
+    "T6": {
+     "spearman_vs_drift_t_mm_med": 0.62,
+     "spearman_vs_drift_rot_deg_med": 0.65,
+     "median_drift_t_mm": 24.46,
+     "median_drift_rot_deg": 5.28
+    },
+    "pooled_84_scans": {
+     "spearman_vs_drift_t_mm_med": 0.75,
+     "spearman_vs_drift_rot_deg_med": 0.76
+    }
+   }
+  },
+  "tilt_T0": {
+   "n_scenes": 21,
+   "max_abs_diff_sigma_dual_table_vs_lowring_T0_B_run_mm": 4.2796877153250534e-12,
+   "spearman_sigma_vs_tilt": 0.79,
+   "n_gravity_fallback": 9,
+   "median_sigma_fallback_mm": 12.81,
+   "median_sigma_no_fallback_mm": 5.45,
+   "gate_off_scenes": 6,
+   "gate_off_scenes_with_fallback": 6,
+   "fallback_scenes_with_gate_on": 3,
+   "median_tilt_deg": 1.65,
+   "scenes_fallback": [
+    "s901004",
+    "s901008",
+    "s902000",
+    "s902008",
+    "s902024",
+    "s902036",
+    "s902040",
+    "s902044",
+    "s902052"
+   ],
+   "source": "results/corrfit_dual/dual_dev_items.csv columns f_s_plane_tilt_deg, f_s_plane_gravity_fallback, f_s_carve_sigma_mm, f_s_carve_used"
+  },
+  "pilot_demo": {
+   "rows": [
+    {
+     "arm": "T0",
+     "scene": "s902000",
+     "rung": "B",
+     "n_views": 24,
+     "sigma_local_mm": 13.474,
+     "sigma_stored_cluster_run_mm": 13.474,
+     "diff_mm": 0.0004615907010467879,
+     "gate_on_local": false,
+     "gate_on_stored": false,
+     "subset_sigma_mm": {
+      "all": 13.47,
+      "elev>=35": 14.12,
+      "elev<35": 11.53
+     },
+     "subset_n_frames": {
+      "all": 24,
+      "elev>=35": 17,
+      "elev<35": 7
+     },
+     "plane_tilt_deg": 3.23,
+     "gravity_fallback": true,
+     "pose_refine_mode": "refine",
+     "per_view_sigma_mm_stock24_median": null,
+     "seconds": 46.6
+    },
+    {
+     "arm": "T0",
+     "scene": "s902000",
+     "rung": "P",
+     "n_views": 24,
+     "sigma_local_mm": 2.998,
+     "sigma_stored_cluster_run_mm": 3.0,
+     "diff_mm": -0.0025829071177896346,
+     "gate_on_local": true,
+     "gate_on_stored": true,
+     "subset_sigma_mm": {
+      "all": 3.0,
+      "elev>=35": 2.99,
+      "elev<35": 3.02
+     },
+     "subset_n_frames": {
+      "all": 24,
+      "elev>=35": 20,
+      "elev<35": 4
+     },
+     "plane_tilt_deg": 0.09,
+     "gravity_fallback": false,
+     "pose_refine_mode": null,
+     "per_view_sigma_mm_stock24_median": null,
+     "seconds": 5.6
+    },
+    {
+     "arm": "T0",
+     "scene": "s902004",
+     "rung": "B",
+     "n_views": 24,
+     "sigma_local_mm": 8.087,
+     "sigma_stored_cluster_run_mm": 8.092,
+     "diff_mm": -0.00448837020947046,
+     "gate_on_local": true,
+     "gate_on_stored": true,
+     "subset_sigma_mm": {
+      "all": 8.09,
+      "elev>=35": 8.09
+     },
+     "subset_n_frames": {
+      "all": 24,
+      "elev>=35": 24
+     },
+     "plane_tilt_deg": 0.87,
+     "gravity_fallback": false,
+     "pose_refine_mode": "refine",
+     "per_view_sigma_mm_stock24_median": null,
+     "seconds": 49.5
+    },
+    {
+     "arm": "T0",
+     "scene": "s902004",
+     "rung": "P",
+     "n_views": 24,
+     "sigma_local_mm": 8.173,
+     "sigma_stored_cluster_run_mm": 8.168,
+     "diff_mm": 0.005985338256992989,
+     "gate_on_local": true,
+     "gate_on_stored": true,
+     "subset_sigma_mm": {
+      "all": 8.17,
+      "elev>=35": 8.17
+     },
+     "subset_n_frames": {
+      "all": 24,
+      "elev>=35": 24
+     },
+     "plane_tilt_deg": 0.08,
+     "gravity_fallback": false,
+     "pose_refine_mode": null,
+     "per_view_sigma_mm_stock24_median": null,
+     "seconds": 4.2
+    },
+    {
+     "arm": "T2",
+     "scene": "s902000",
+     "rung": "B",
+     "n_views": 32,
+     "sigma_local_mm": 16.044,
+     "sigma_stored_cluster_run_mm": 16.044,
+     "diff_mm": -4.263256414560601e-14,
+     "gate_on_local": false,
+     "gate_on_stored": false,
+     "subset_sigma_mm": {
+      "all": 16.04,
+      "stock24 (frames 0-23)": 15.75,
+      "low8 (frames 24-31)": 18.32,
+      "elev>=35": 16.33,
+      "elev<35": 15.53
+     },
+     "subset_n_frames": {
+      "all": 32,
+      "stock24 (frames 0-23)": 24,
+      "low8 (frames 24-31)": 8,
+      "elev>=35": 16,
+      "elev<35": 16
+     },
+     "plane_tilt_deg": 4.03,
+     "gravity_fallback": true,
+     "pose_refine_mode": "refine",
+     "per_view_sigma_mm_stock24_median": 15.76,
+     "seconds": 72.0,
+     "per_view_sigma_mm_low8_median": 18.17
+    },
+    {
+     "arm": "T2",
+     "scene": "s902000",
+     "rung": "P",
+     "n_views": 32,
+     "sigma_local_mm": 3.041,
+     "sigma_stored_cluster_run_mm": 3.041,
+     "diff_mm": 0.0,
+     "gate_on_local": true,
+     "gate_on_stored": true,
+     "subset_sigma_mm": {
+      "all": 3.04,
+      "stock24 (frames 0-23)": 3.04,
+      "low8 (frames 24-31)": 3.04,
+      "elev>=35": 3.04,
+      "elev<35": 3.05
+     },
+     "subset_n_frames": {
+      "all": 32,
+      "stock24 (frames 0-23)": 24,
+      "low8 (frames 24-31)": 8,
+      "elev>=35": 21,
+      "elev<35": 11
+     },
+     "plane_tilt_deg": 0.09,
+     "gravity_fallback": false,
+     "pose_refine_mode": null,
+     "per_view_sigma_mm_stock24_median": 3.05,
+     "seconds": 6.7,
+     "per_view_sigma_mm_low8_median": 3.22
+    },
+    {
+     "arm": "T2",
+     "scene": "s902004",
+     "rung": "B",
+     "n_views": 32,
+     "sigma_local_mm": 7.437,
+     "sigma_stored_cluster_run_mm": 7.437,
+     "diff_mm": 3.2951419370874646e-13,
+     "gate_on_local": true,
+     "gate_on_stored": true,
+     "subset_sigma_mm": {
+      "all": 7.44,
+      "stock24 (frames 0-23)": 8.37,
+      "low8 (frames 24-31)": 4.94,
+      "elev>=35": 8.37,
+      "elev<35": 4.94
+     },
+     "subset_n_frames": {
+      "all": 32,
+      "stock24 (frames 0-23)": 24,
+      "low8 (frames 24-31)": 8,
+      "elev>=35": 24,
+      "elev<35": 8
+     },
+     "plane_tilt_deg": 1.2,
+     "gravity_fallback": false,
+     "pose_refine_mode": "refine",
+     "per_view_sigma_mm_stock24_median": 8.4,
+     "seconds": 77.4,
+     "per_view_sigma_mm_low8_median": 4.96
+    },
+    {
+     "arm": "T2",
+     "scene": "s902004",
+     "rung": "P",
+     "n_views": 32,
+     "sigma_local_mm": 7.231,
+     "sigma_stored_cluster_run_mm": 7.231,
+     "diff_mm": 0.0,
+     "gate_on_local": true,
+     "gate_on_stored": true,
+     "subset_sigma_mm": {
+      "all": 7.23,
+      "stock24 (frames 0-23)": 8.29,
+      "low8 (frames 24-31)": 4.5,
+      "elev>=35": 8.29,
+      "elev<35": 4.5
+     },
+     "subset_n_frames": {
+      "all": 32,
+      "stock24 (frames 0-23)": 24,
+      "low8 (frames 24-31)": 8,
+      "elev>=35": 24,
+      "elev<35": 8
+     },
+     "plane_tilt_deg": 0.06,
+     "gravity_fallback": false,
+     "pose_refine_mode": null,
+     "per_view_sigma_mm_stock24_median": 8.47,
+     "seconds": 5.0,
+     "per_view_sigma_mm_low8_median": 4.69
+    }
+   ],
+   "source": "results/par_posereal/gate_sigma_pilot_demo/*.json (made by results/par_posereal/scripts/gate_sigma_pilot_demo.py on the local pilot plate scans)"
+  }
+ },
+ "task3": {
+  "runtime": {
+   "stored_seconds": {
+    "T0/B": {
+     "median": 85.6,
+     "sum": 1578.0,
+     "n_gate_off": 6,
+     "sum_gate_off": 407.0
+    },
+    "T0/P": {
+     "median": 8.1,
+     "sum": 158.0,
+     "n_gate_off": 0,
+     "sum_gate_off": 0.0
+    },
+    "T0/NP": {
+     "median": 7.7,
+     "sum": 169.0,
+     "n_gate_off": 0,
+     "sum_gate_off": 0.0
+    },
+    "T2/B": {
+     "median": 81.0,
+     "sum": 2116.0,
+     "n_gate_off": 9,
+     "sum_gate_off": 932.0
+    },
+    "T2/P": {
+     "median": 7.9,
+     "sum": 173.0,
+     "n_gate_off": 0,
+     "sum_gate_off": 0.0
+    },
+    "T2/NP": {
+     "median": 7.9,
+     "sum": 183.0,
+     "n_gate_off": 0,
+     "sum_gate_off": 0.0
+    },
+    "T6s/B": {
+     "median": 85.8,
+     "sum": 1738.0,
+     "n_gate_off": 15,
+     "sum_gate_off": 1221.0
+    },
+    "T6s/P": {
+     "median": 12.7,
+     "sum": 275.0,
+     "n_gate_off": 0,
+     "sum_gate_off": 0.0
+    },
+    "T6s/NP": {
+     "median": 13.9,
+     "sum": 297.0,
+     "n_gate_off": 0,
+     "sum_gate_off": 0.0
+    },
+    "T6/B": {
+     "median": 143.0,
+     "sum": 3030.0,
+     "n_gate_off": 16,
+     "sum_gate_off": 2371.0
+    },
+    "T6/P": {
+     "median": 17.5,
+     "sum": 379.0,
+     "n_gate_off": 0,
+     "sum_gate_off": 0.0
+    },
+    "T6/NP": {
+     "median": 18.9,
+     "sum": 404.0,
+     "n_gate_off": 0,
+     "sum_gate_off": 0.0
+    }
+   },
+   "twin_cost": {
+    "runs_per_scene": 12,
+    "runs_total": 252,
+    "section7_B_seconds_per_scene_all_arms": 396,
+    "base_task_hours": 6.93,
+    "carve_surcharge_task_hours": 0.5,
+    "carve_surcharge_upper_task_hours": 0.82,
+    "total_task_hours": 7.43,
+    "total_task_hours_upper": 7.75,
+    "total_task_hours_with_margin": 9.29,
+    "total_task_hours_upper_with_margin": 9.69,
+    "gate_off_scenes_C0_B": {
+     "T0": 6,
+     "T2": 9,
+     "T6s": 15,
+     "T6": 16
+    },
+    "tier1_task_hours_section7": 7.5,
+    "measured_sum_B_seconds_per_condition_all_arms": 8462.0,
+    "measured_basis_total_task_hours": 7.05,
+    "option_A2b_single_dual_capture_run_surcharge_task_hours": 0.5,
+    "option_A2b_with_margin": 0.63
+   },
+   "completion_run_cost": {
+    "detail": {
+     "T2": {
+      "auto_runs_s": 2116.0,
+      "forced_carve_runs_on_gate_off_scenes_s": 1004.0
+     },
+     "T6s": {
+      "auto_runs_s": 1738.0,
+      "forced_carve_runs_on_gate_off_scenes_s": 1416.0
+     },
+     "T6": {
+      "auto_runs_s": 3030.0,
+      "forced_carve_runs_on_gate_off_scenes_s": 2659.0
+     }
+    },
+    "task_hours": 3.32,
+    "task_hours_with_margin": 4.15,
+    "basis": "stored run.seconds (plates) of the shipped rung-B runs: sum over scenes of the auto run, plus the gate-off scenes again with the carve time (section 7 P-rung times) added"
+   }
+  },
+  "amendment_A2": [
+   "**A2 (2026-12-04, planner request; written before any twin scan, job or number of this study exists: planner to confirm at commit).** Descriptive supplement; sections 4 and 5 and the labels are unchanged.",
+   "",
+   "1. **Why.** At rung B the plane-closing path holds 19 of 66 items under T0, 30 under T2, 50 of 65 under T6s and 53 of 66 under T6; the flips against T0 (11 for T2, 31 for T6s, 34 for T6) are all carve -> plane (`results/par_claims/lowring_recompute/01_main.json`, `path_flips_B`; claim C08 of `results/par_claims/lowring.md`). The rows do not say whether the estimator switch or the pose error carries the loss: they hold one volume per item (`results/par_posereal/gate_fixed_offline.md` section 1). A2 adds the runs that can.",
+   "2. **Twins.** `C0c`, `Gc`, `RFc` = the conditions C0, G, RF of section 2.3 with the estimator fixed to carve, on T0, T2, T6s, T6, rung B, refinement on, same scans / variants / GT masks / oracle names / correction off / plates (12 runs per scene, 252 in total). Tag `<arm>__<cond>c`; results `$S/par/out/<arm>__<cond>c/B/...`.",
+   "3. **Exact runner option.** `--kw '{\"volume\": \"carve\"}'` on `eval.par_posereal_run` (in `par_vol.sbatch` the line `KW='{}'; [ \"$REFINE\" = off ] && ...` gets `KW='{\"volume\": \"carve\"}'` for a twin; refinement-off twins would be `{\"pose_refine\": false, \"volume\": \"carve\"}`). Path: `par_posereal_run.main` -> `lowring_run.main` -> `surfbias_run.main --kw` (`surfbias_run.py:376, 392`) -> `volseg_run.run_one`, `kw = {**rung_spec(rung), **kw_extra}` (`volseg_run.py:148`) -> `run(..., **{\"volume\": \"auto\", **kw})` (`:167`) -> `carve_plan` returns `(True, \"forced\")` (`volume.py:610`) and `regate()` returns at once (`run_meal.py:288`). The dual-estimator arm of `CORRECTION_REFIT.md` D used the same `volume=carve` (`corrfit_dual_run.py:88`, flag `--force-all`, `:102, :133`); `--force-all` belongs to that runner, not to this one. **Do not use `volume=plane` for a plane twin**: it also switches off pose refinement and support-local (`run_meal.py:161, 193-196`), so it is not the plane path of the shipped run. Code to touch: `eval.par_posereal plan` must emit the twin rows (a `c` suffix of the condition, `KW` chosen from it) and `par_vol.sbatch` read it; nothing in `foodscan/`, `eval.lowring_run`, `eval.surfbias_run` or `eval.volseg_run` changes.",
+   "4. **Gate G4 (graded like G2 / G3, no label).** On every scene whose shipped C0 / G / RF run chose carve, the twin's `total_ml` equals the shipped run's per item to 1e-6 mL (bit for bit on DEV-40, `CORRECTION_REFIT.md` D.3), every twin item has `path` carve, and the twin's `run.carve.sigma_mm` equals the shipped one. A failure stops the twin table (no number is read).",
+   "5. **Reported, descriptive only** (`eval.lowring_agg` by import, 2000 scene resamples, seed 0; no threshold, no label, no flag): per arm and condition the median APE and signed bias of the twin next to the shipped condition, with the paired difference twin - shipped on the same items; the share of items whose shipped path is plane (the only items a twin changes) and, for those items only, the per-item change of volume (mL, % of V_gt) and of APE; the contrasts T2 - T0, T6 - T2 and T6s - T6 within C0c, Gc, RFc next to the same contrasts under the shipped gate. The reading rule of section 5 reads the shipped conditions only.",
+   "6. **Gate noise estimate, steep frames against all frames (new table).** For every run (twins included) a runtime hook on `foodscan.volume.depth_noise_sigma` (module global read at call time inside `carve_plan`; no file of `foodscan/` edited; value returned unchanged; demonstrated in `results/par_posereal/scripts/gate_sigma_pilot_demo.py`) writes into the sidecar the residual histogram per view (|observed - predicted| table depth, 200 bins of 0.1 mm over 0-20 mm, pixel count) of the views and plane the gate used, the camera elevation of every view about the least-squares look-at point, and the plane's tilt against gravity and fallback flag. Per arm and condition the table gives, as median [scene-clustered CI] over the 21 scenes: sigma(all frames) (= the gate's value; checked against `run.carve.sigma_mm` to 0.05 mm), sigma(steep), sigma(low), the number of scenes above 12 mm with all frames and with steep frames only, and the paired difference sigma(all) - sigma(steep). Steep = T0 all 24 frames, T2 the stock 24 (frames 0-23, by construction of the arm), T6 and T6s (no stock frame) the frames at true elevation >= 35 deg (spec GT, `gsr_common.spec_gt_poses`; the 15 and 30 deg rings are below, the floor of the stock ring is `docs/LOW_RING.md:17`); low = the rest (T2: the 8 appended frames). For every arm the elevation split at 35 deg is reported as well (on the pilot plates it does not coincide with the stock 24 in every scene). No render is needed (scans under `$S/lowring/arms/<arm>/scans`, open item O10); the hook adds under 1 s per scan. Already known without any run (column all frames, C0 = stored rung B, `run.carve.sigma_mm`, 21 plate scenes): median sigma T0 7.35 mm (6 scenes above 12 mm), T2 10.08 mm (9 scenes above 12 mm), T6s 13.52 mm (15 scenes above 12 mm), T6 13.14 mm (16 scenes above 12 mm); with GT poses (rung P) T0 3.97, T2 3.73, T6s 3.80, T6 3.80 mm and no scene above 12 mm in any arm.",
+   "7. **Extra task-hours (runtimes of section 7).** Twins: 3 conditions x (86+81+86+143 = 396 s) x 21 scenes = 6.93 task-hours, plus 0.5 h for the carve on scenes the shipped gate sends to plane closing (rung-P times 8 / 8 / 13 / 18 s, C0 gate-off scene counts 6 / 9 / 15 / 16 for T0 / T2 / T6s / T6) = **7.43 task-hours** (7.75 if every scene paid the carve), 9.29 with the 25 % margin of section 7: about the cost of tier 1 again (7.5). Same wall time as tier 1 (21 tasks, 16 concurrent, about 45 minutes), same `par_` job names with a `c` suffix, `--nice=2000`. The sigma table costs nothing extra (the hook rides on these runs; without them the steep / low split of the C0 scans would need its own pass over the original scans).",
+   "8. **What the twins can and cannot say.** Fixing carve is not a repair: on the stock scans at rung B the plane-closing estimator is not the worse one (T0 plates, shipped / always carve / always plane median APE 13.6 / 18.8 / 9.4 %, signed 10.6 / 18.7 / -4.7 %, `results/corrfit_dual/dual_dev_items.csv`), and a forced carve on a scene the shipped gate refuses is a pipeline output that no user gets. The twins say what the carve estimator does on the same drifted frames. How the numbers bear on the question, in words and not as a rule: if the T6 - T2 contrast of C0c keeps the sign and size of the shipped +8.4, the switch is not what carries the loss; if it shrinks toward 0, the gate is. Expected, not a result: G and RF should differ little from Gc and RFc (with GT poses no scan flipped at rung P in any arm, 66 of 66 items carve; on T0 every gate-off scene has the gravity fallback, which the anchor of RF should remove: section 2.3 of the offline note), so the twins matter mostly at C0.",
+   "9. **Option A2b (planner decision, not part of A2).** A forced-carve run that also records `volume_plane_ml` through the `item_volume_result` wrapper (`corrfit_dual_run.py:27-49`) and the gate's would-be decision (`auto_carve` called with the same arguments) gives shipped, always-carve and always-plane for every item from one run per condition; tier 1 could then be replaced by it at only the carve surcharge on top of tier 1 (0.5 task-hours). It needs a hook in `par_posereal_run.py` and its own gate (shipped value reproduced from the recorded decision)."
+  ]
+ },
+ "not_checked": [
+  "Always carve and always plane at rung B for T2, T6s, T6: no file holds them; the run of 1.6 would.",
+  "The steep-only sigma for the 21 plate scenes: demonstrated on 2 local pilot plate scenes (T0, T2; rung B and P), not on the cluster scans (they are not in this checkout); T6 / T6s have no pilot plate scan.",
+  "Nothing was run on the cluster; the scratch runs are local CPU runs of the shipped stage on the pilot scans (same pipeline fingerprint ff8cacd5..., T2 sigma reproduced to the 12th decimal).",
+  "The gate-fixed twins' own numbers, and whether the plane-closing estimator degrades under drift for a reason other than the tilt (section 1.5 is selection-affected).",
+  "Section 2.3's tilt table is T0 only (the committed dual table); tilt / fallback of the T2, T6s, T6 scans at rung B is not stored."
+ ]
+}
