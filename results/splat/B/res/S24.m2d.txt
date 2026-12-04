@@ -1,0 +1,18 @@
+n_scenes 40
+n_items 2928.0
+merged_item_share 0.008 [0.001, 0.021]
+merged_diff_share 0.008 [0.001, 0.021]
+missed_share 0.013 [0.000, 0.033]
+clean_share 0.977 [0.941, 0.998]
+mean_best_iou 0.931 [0.895, 0.955]
+iou50_share 0.980 [0.943, 1.000]
+merged_mask_share 0.102 [0.073, 0.134]
+fp_mask_share 0.006 [0.002, 0.010]
+masks_per_item 1.145 [1.092, 1.197]
+name_wrong_area_share 0.423 [0.348, 0.491]
+name_wrong_area_of_all 0.416 [0.342, 0.483]
+name_right_area_of_all 0.567 [0.500, 0.640]
+det_wrong_major_share 0.441 [0.370, 0.504]
+det_right_major_share 0.551 [0.490, 0.621]
+top1_wrong_major_share 0.032 [0.001, 0.078]
+top1_right_major_share 0.968 [0.922, 0.999]
