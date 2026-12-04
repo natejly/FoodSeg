@@ -39,9 +39,10 @@ CLAIM = {"T0": "A", "T2": "A", "T6s": "B", "T6": "B"}
 GAP_MIN_PTS, MOST, PARTIAL = 5.0, 0.50, 0.25
 PERSISTS, GONE = 0.75, 0.25
 ABSORBED_REL, REFUSAL_SHARE, NONMONO_PTS, TARGET_PCT, MAX_MISSING_SCENES = 0.20, 0.25, 1.0, 10.0, 2
-# section 4 / amendment A1.7: graded gates
+# section 4 / amendment A1.7 and A3.1: graded gates
 GATE_ABS_ML, GATE_REL = 1e-6, 1e-3
-GATE_REL_BASIS = "total_ml"    # "0.1 % of the published value" (A1.7), read literally: of the published `total_ml` (V_final - V_gt, signed).  Alternative reading: "volume", of V_final = gt_ml + total_ml
+GATE_REL_BASIS = "volume"      # A3.1: the 0.1 % is taken of the item's volume V_final (= gt_ml + the published total_ml: total_ml is a signed error and can be close to zero), never tighter than 1e-6 mL.
+#                                The first implementation (A1.7 read literally) took 0.1 % of |total_ml|: still available as the alternative basis "total_ml"
 KAPPA_SEQ = ("G", "K25", "K50", "C0")                    # kappa 0, 0.25, 0.5, 1
 LABELS_PRIMARY = ("MOST", "PARTIAL", "LITTLE", "INCONCLUSIVE", "NOT RESOLVABLE")
 SIM_V2_6SCENE = {   # docs/SIM_V2.md:61-68 (6 scenes s930000-5, 24 views, condition D): real, v1, v1 + rot x 0.5 (lidar_rot05)
@@ -213,12 +214,17 @@ def flag_non_monotone(medians: dict) -> bool:
 
 # ------------------------------------------------------------------------------------------------------------- gates (section 4, graded by amendment A1.7)
 def _gate_ref(row: dict, basis: str) -> float:
-    return abs(float(row["total_ml"])) if basis == "total_ml" else abs(float(row["gt_ml"]) + float(row["total_ml"]))
+    """The size the relative band of a graded gate is a fraction of, from a PUBLISHED row: its volume V_final = gt_ml + total_ml (basis 'volume', A3.1) or |total_ml| (basis 'total_ml', the first reading)."""
+    if basis == "volume":
+        return abs(float(row["gt_ml"]) + float(row["total_ml"]))
+    if basis == "total_ml":
+        return abs(float(row["total_ml"]))
+    raise ValueError(f"unknown gate basis {basis!r} (volume | total_ml)")
 
 
 def grade(pub: dict, new: dict, scenes, basis: str | None = None) -> dict:
-    """Gate G2 / G3 grading of the re-run rows `new` against the published rows `pub` ({(scene, id): row}) on `scenes`.  PASS: same item set, same carve / plane path, every `total_ml` within 1e-6 mL.
-    PASS_ENV_DRIFT: same item set and path, every `total_ml` within 0.1 % of the published value (GATE_REL_BASIS; never tighter than 1e-6 mL).  STOP otherwise.  NA: nothing to compare."""
+    """Gate G2 / G3 (and G4 / G5) grading of the re-run rows `new` against the reference rows `pub` ({(scene, id): row}) on `scenes`.  PASS: same item set, same carve / plane path, every `total_ml` within 1e-6 mL.
+    PASS_ENV_DRIFT: same item set and path, every `total_ml` within 0.1 % of the item's volume V_final of the reference row (GATE_REL_BASIS, A3.1; never tighter than 1e-6 mL).  STOP otherwise.  NA: nothing to compare."""
     basis = basis or GATE_REL_BASIS
     scenes = set(scenes)
     P = {k: r for k, r in pub.items() if k[0] in scenes}
@@ -666,7 +672,7 @@ def render_md(res: dict, title: str = "posereal (track PAR): reading of the runs
              "REFUSAL-DOMINATED": "the refinement did not accept in at least 25 % of the scenes of C0 or RF: those scenes used the injected poses as given",
              "NON-MONOTONE": "the median APE along G, K25, K50, C0 decreases by more than 1.0 point between adjacent kappa values: the labels of the arm are unreliable",
              "FRAGILE": "the label changes when RF is replaced by the replicate-pooled RF, RFlo or RFhi, or (claim B) when read with RT",
-             "ENV-DRIFT": "gates G2 / G3 passed only within 0.1 % of the published values (graded, A1.7); the paired reference is the re-run C0",
+             "ENV-DRIFT": "gates G2 / G3 passed only within 0.1 % of the item's volume V_final (graded, A1.7 and A3.1); the paired reference is the re-run C0",
              "G1": "no g1.json was given: the generator identity (gate G1) is not verified in this report"}
     if present_flags:
         L += ["", "Flags: " + "; ".join(f"{f}: {notes.get(f.split(' ')[0] if f.startswith('G1') else f, '')}" for f in present_flags) + "."]

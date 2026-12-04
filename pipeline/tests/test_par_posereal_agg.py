@@ -92,14 +92,15 @@ def test_grade_pass_when_every_total_agrees_to_1e6():
 
 
 def test_grade_pass_with_env_drift_inside_a_tenth_of_a_percent():
+    """A3.1: the band is 0.1 % of the item's volume V_final (here gt_ml 100 + total_ml: 101.5, 96.75, 120.0 mL)."""
     pub = _rows([1.5, -3.25, 20.0])
-    new = _rows([1.5 + 0.0009 * 1.5, -3.25, 20.0 - 0.0008 * 20.0])           # 0.09 % and 0.08 % of the published values
+    new = _rows([1.5 + 0.0009 * 101.5, -3.25, 20.0 - 0.0008 * 120.0])         # 0.09 % and 0.08 % of the volumes
     g = AG.grade(pub, new, {"s1"})
-    assert g["status"] == "PASS_ENV_DRIFT" and g["item_set_equal"] and g["path_equal"] and g["max_rel_diff"] < 1e-3
+    assert g["status"] == "PASS_ENV_DRIFT" and g["item_set_equal"] and g["path_equal"] and g["max_rel_diff"] < 1e-3 and g["rel_basis"] == "volume"
 
 
 @pytest.mark.parametrize("why,new", [
-    ("0.2 % drift", _rows([1.5, -3.25, 20.0 * 1.002])),
+    ("0.2 % of the volume", _rows([1.5, -3.25, 20.0 + 0.002 * 120.0])),
     ("path flip", {**_rows([1.5, -3.25, 20.0]), ("s1", 1): {"scene": "s1", "id": 1, "total_ml": -3.25, "gt_ml": 100.0, "path": "plane"}}),
     ("item missing", {k: v for k, v in _rows([1.5, -3.25, 20.0]).items() if k[1] != 2}),
     ("extra item", {**_rows([1.5, -3.25, 20.0]), ("s1", 9): {"scene": "s1", "id": 9, "total_ml": 0.0, "gt_ml": 100.0, "path": "carve"}}),
@@ -110,11 +111,20 @@ def test_grade_stop(why, new):
 
 
 def test_grade_tolerance_is_never_tighter_or_looser_than_declared():
-    pub0 = _rows([1.5, 0.0005, 20.0])
-    assert AG.grade(pub0, _rows([1.5, 0.000505, 20.0]), {"s1"})["status"] == "STOP"          # 5e-6 mL on a published 5e-4 mL: 1 %, and above the 1e-6 floor
-    assert AG.grade(pub0, _rows([1.5, 0.0005 + 8e-7, 20.0]), {"s1"})["status"] == "PASS"     # inside 1e-6 mL: PASS whatever the relative size
-    assert AG.grade(pub0, _rows([1.5, 0.0005 + 1.5e-6, 20.0]), {"s1"})["status"] == "STOP"   # between 1e-6 mL and 0.1 % of 5e-4 mL (5e-7): the floor does not widen the graded band
-    assert AG.grade(_rows([1.5, -3.25, 20.0]), _rows([1.5, -3.25 + 5e-6, 20.0]), {"s1"})["status"] == "PASS_ENV_DRIFT"      # 1.5e-6 relative on a published -3.25 mL
+    """A3.1: PASS inside 1e-6 mL; PASS_ENV_DRIFT inside max(1e-6 mL, 0.1 % of the item's volume V_final); STOP beyond."""
+    pub0 = _rows([1.5, 0.0005, 20.0])                                                         # V_final 101.5, 100.0005, 120.0 mL: 0.1 % = 0.1015, 0.1000005, 0.12 mL
+    assert AG.grade(pub0, _rows([1.5, 0.000505, 20.0]), {"s1"})["status"] == "PASS_ENV_DRIFT"   # 5e-6 mL on a 100 mL item: inside the volume band although it is 1 % of the published total_ml 5e-4
+    assert AG.grade(pub0, _rows([1.5, 0.0005 + 8e-7, 20.0]), {"s1"})["status"] == "PASS"       # inside 1e-6 mL: PASS whatever the relative size
+    assert AG.grade(pub0, _rows([1.5, 0.0005 + 0.0999, 20.0]), {"s1"})["status"] == "PASS_ENV_DRIFT"
+    assert AG.grade(pub0, _rows([1.5, 0.0005 + 0.101, 20.0]), {"s1"})["status"] == "STOP"      # 0.101 mL on 100.0005 mL: above 0.1 %
+    assert AG.grade(_rows([1.5, -3.25, 20.0]), _rows([1.5, -3.25 + 5e-6, 20.0]), {"s1"})["status"] == "PASS_ENV_DRIFT"
+    # a published volume so small that 0.1 % of it is below 1e-6 mL: the band is the 1e-6 mL floor, never tighter and never wider than that
+    tiny = {("s1", 0): {"scene": "s1", "id": 0, "total_ml": -0.00049, "gt_ml": 0.0005, "path": "carve"}}     # V_final 1e-5 mL: 0.1 % = 1e-8 mL
+    shifted = lambda d: {("s1", 0): dict(tiny[("s1", 0)], total_ml=-0.00049 + d)}                             # noqa: E731
+    assert AG.grade(tiny, shifted(9e-7), {"s1"})["status"] == "PASS" and AG.grade(tiny, shifted(1.5e-6), {"s1"})["status"] == "STOP"
+    mid = {("s1", 0): {"scene": "s1", "id": 0, "total_ml": -0.0004, "gt_ml": 0.5, "path": "carve"}}            # V_final 0.4996 mL: 0.1 % = 5e-4 mL, above the floor
+    assert AG.grade(mid, {("s1", 0): dict(mid[("s1", 0)], total_ml=-0.0004 + 4e-4)}, {"s1"})["status"] == "PASS_ENV_DRIFT"
+    assert AG.grade(mid, {("s1", 0): dict(mid[("s1", 0)], total_ml=-0.0004 + 6e-4)}, {"s1"})["status"] == "STOP"
 
 
 def test_grade_na_when_there_is_nothing_to_compare():
@@ -420,13 +430,15 @@ def test_below_target_is_descriptive_and_needs_the_upper_bound():
 
 
 # ------------------------------------------------------------------------------------------------------------- loading, report, CLI, match check
-def test_gate_tolerance_basis_is_a_declared_constant_with_the_volume_reading_available():
-    """A1.7 says 'every total_ml agrees to 0.1 % of the published value': read literally, of the published total_ml (the signed error); the reading 'of V_final = gt_ml + total_ml' is one constant away."""
-    assert AG.GATE_REL_BASIS == "total_ml"
+def test_gate_tolerance_basis_is_a_declared_constant_with_the_first_reading_available():
+    """A3.1: the 0.1 % is taken of the item's volume V_final (the published total_ml is a signed error and can be close to zero); the first implementation took it of |total_ml| (basis 'total_ml'), one argument away."""
+    assert AG.GATE_REL_BASIS == "volume" and AG.GATE_ABS_ML == 1e-6 and AG.GATE_REL == 1e-3
     pub = {("s1", 0): {"scene": "s1", "id": 0, "total_ml": 0.5, "gt_ml": 100.0, "path": "carve"}}
     new = {("s1", 0): {"scene": "s1", "id": 0, "total_ml": 0.5 + 5e-3, "gt_ml": 100.0, "path": "carve"}}         # 5e-3 mL: 1 % of the published total_ml, 0.005 % of the volume
-    assert AG.grade(pub, new, {"s1"})["status"] == "STOP" and AG.grade(pub, new, {"s1"}, basis="volume")["status"] == "PASS_ENV_DRIFT"
-    assert AG.grade(pub, new, {"s1"})["rel_basis"] == "total_ml" and AG.grade(pub, new, {"s1"}, basis="volume")["rel_basis"] == "volume"
+    assert AG.grade(pub, new, {"s1"})["status"] == "PASS_ENV_DRIFT" and AG.grade(pub, new, {"s1"}, basis="total_ml")["status"] == "STOP"
+    assert AG.grade(pub, new, {"s1"})["rel_basis"] == "volume" and AG.grade(pub, new, {"s1"}, basis="total_ml")["rel_basis"] == "total_ml"
+    with pytest.raises(ValueError):
+        AG.grade(pub, new, {"s1"}, basis="something else")
 
 
 def test_strict_g3_stops_on_a_g_run_without_sidecar_and_lax_does_not(tmp_path):
