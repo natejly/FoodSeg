@@ -1,0 +1,246 @@
+#!/bin/bash
+# THE ONE COMMAND of a real capture session (track MAIN/realready; docs/REAL_SESSION_DAY.md):
+#   bash scripts/real_session/run_session.sh SESSION_DIR [options]
+# SESSION_DIR holds the filled sheets  items.csv  scans.csv  [plates.csv]  [parts.csv]  and the scan folders (in SESSION_DIR/scans/, or SESSION_DIR itself, or --scans-root).
+# What it does, in order (each step skips what is already done, so the same command can be run again after any failure or interruption):
+#   1 validate   the sheets (realsession_sheet validate); sheet ERRORS stop everything (exit 2), warnings are listed
+#   2 plan       which valid scans to run, GPU shards, Slurm limits (eval.realsession_driver plan)
+#   3 disk       free disk: local output disk, scan disk (information), cluster scratch (exit 3)
+#   4 upload     scans -> the cluster, ONE rsync stream, one scan after the other (no smooth_depth/, no coverage_voxels.bin: the pipeline does not read them)
+#   5 deploy     the committed code to $S/realready/code_<sha8> (scripts/bouchet/rs_deploy.sh)
+#   6 submit     GATES, then the chain of scripts/bouchet/rs_chain.sh: FROZEN-1 on EVERY valid scan in BOTH stage orders (automatic; masks-first = family M) as one dependency chain
+#   7 wait       scripts/tools/cluster_wait.sh (or a once-a-minute check, at most 110 minutes per call, repeated) until the chain's last job has ended
+#   8 fetch      the small result files of both orders, stage status, stage times, accounting: ONE tar stream
+#   9 score      GATES again, then realsession_bands for each order on the REAL runner output (corrected adapter, eval.realsession_driver), tables, per-scan log, list of failed scans, SUMMARY.md
+# GATES (refusals, never silent; both are only READ here, this program never writes the log or the amendment):
+#   * amendment A2: COORDINATION.md must hold a heading containing `REALSESSION-PART2-DECISION: RUN|NO` and BELOW it one containing `REALSESSION-PART1-SCORING-STARTS`
+#     (checked before the first pipeline run on a part-1 scan, step 6, and before scoring, step 9)               -> exit 5
+#   * amendment A3: the stage order that is primary is registered (`### A3` in docs/REAL_SESSION_PREREG.md with a `Primary order:` line) -> exit 6
+#   --rehearsal reports both gates and does not enforce them (the SAMPLE session of the rehearsal; the summary is labelled REHEARSAL).
+# Options:  --scans-root DIR  --out DIR (default SESSION_DIR/out)  --id ID (remote session id, default the folder name)  --stage all|validate|upload|submit|wait|fetch|score
+#           --coordination FILE  --gpu-shards N  --commit SHA (default HEAD)  --retry-errors (infrastructure failures only: redo cells that ended as error rows; logged)
+#           --rehearsal  --no-wait  --force-step STEP  --publish DIR (copy the tables, logs and lists, never scans or raw run files, to DIR when scoring is done)
+# Exit codes: 0 done | 2 sheet errors | 3 disk | 5 A2 marker rule | 6 A3 not registered | 7 cluster not reachable | 8 chain did not finish / output missing | 9 sheets changed after the pipeline was submitted | 64 usage
+# Only the sanctioned ssh form is used (RS_SSH overrides it for tests), one short call at a time; rsync and tar go over the same form, one stream at a time.
+set -uo pipefail
+HERE=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd); REPO=$(cd "$HERE/../.." && pwd)
+S=/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36
+export PYTHONPATH="$REPO/pipeline:${PYTHONPATH:-}"
+read -ra SSH_CMD <<< "${RS_SSH:-ssh -o BatchMode=yes -o ControlMaster=no -o ControlPath=$HOME/.ssh/cm/%r@%h:%p}"
+RSYNC_E="${SSH_CMD[*]}"
+rssh() { timeout "${RS_SSH_TIMEOUT:-180}" "${SSH_CMD[@]}" bouchet "$@"; }
+
+usage() { sed -n '2,36p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; exit 64; }
+[ $# -ge 1 ] || usage
+SESSION=$(readlink -f "$1"); shift
+SCANS_ROOT=""; OUT=""; ID=""; STAGE=all; COORD=/home/nate/Thesis/COORDINATION.md; SHARDS=""; COMMIT=HEAD; RETRY=0; REHEARSAL=0; NOWAIT=0; FORCE=""; PUBLISH=""
+while [ $# -gt 0 ]; do
+  case $1 in
+    --scans-root) SCANS_ROOT=$(readlink -f "$2"); shift 2;;
+    --out) OUT=$(readlink -f -m "$2"); shift 2;;
+    --id) ID=$2; shift 2;;
+    --stage) STAGE=$2; shift 2;;
+    --coordination) COORD=$2; shift 2;;
+    --gpu-shards) SHARDS=$2; shift 2;;
+    --commit) COMMIT=$2; shift 2;;
+    --retry-errors) RETRY=1; shift;;
+    --rehearsal) REHEARSAL=1; shift;;
+    --no-wait) NOWAIT=1; shift;;
+    --force-step) FORCE="$FORCE $2"; shift 2;;
+    --publish) PUBLISH=$(readlink -f -m "$2"); shift 2;;
+    -h|--help) usage;;
+    *) echo "unknown option $1"; usage;;
+  esac
+done
+case $STAGE in all|validate|upload|submit|wait|fetch|score) ;; *) echo "bad --stage $STAGE"; usage;; esac
+[ -d "$SESSION" ] || { echo "no such session folder: $SESSION"; exit 64; }
+[ -n "$OUT" ] || OUT=$SESSION/out
+[ -n "$ID" ] || ID=$(basename "$SESSION")
+if [ -z "$SCANS_ROOT" ]; then if [ -d "$SESSION/scans" ]; then SCANS_ROOT=$SESSION/scans; else SCANS_ROOT=$SESSION; fi; fi
+ITEMS=$SESSION/items.csv; SCANS=$SESSION/scans.csv; PLATES=$SESSION/plates.csv; PARTS=$SESSION/parts.csv
+for f in "$ITEMS" "$SCANS"; do [ -f "$f" ] || { echo "missing sheet: $f (a session folder holds items.csv and scans.csv, optionally plates.csv and parts.csv)"; exit 64; }; done
+mkdir -p "$OUT/steps" "$OUT/chain"
+LOG=$OUT/run_session.log
+log() { printf '%s %s\n' "$(date '+%F %T %Z')" "$*" | tee -a "$LOG"; }
+want() { [ "$STAGE" = all ] || [ "$STAGE" = "$1" ]; }
+forced() { case " $FORCE " in *" $1 "*) return 0;; esac; return 1; }
+PLATES_ARG=(); [ -f "$PLATES" ] && PLATES_ARG=(--plates "$PLATES")
+PARTS_ARG=();  [ -f "$PARTS" ] && PARTS_ARG=(--parts "$PARTS")
+REMOTE=$S/realready/sessions/$ID
+DRV() { python3 -m eval.realsession_driver "$@"; }
+sheets_hash() { cat "$ITEMS" "$SCANS" $([ -f "$PLATES" ] && echo "$PLATES") $([ -f "$PARTS" ] && echo "$PARTS") | sha256sum | cut -c1-16; }
+
+log "run_session: session $SESSION  scans $SCANS_ROOT  out $OUT  id $ID  stage $STAGE  commit $COMMIT  rehearsal $REHEARSAL"
+
+# ---- 1 validate (always: cheap, and the sheets may have been corrected since the last call)
+log "step 1 validate the sheets"
+( cd "$REPO/pipeline" && python3 -m eval.realsession_sheet validate --items "$ITEMS" --scans "$SCANS" "${PLATES_ARG[@]}" --scans-root "$SCANS_ROOT" --out "$OUT/validated.json" ) > "$OUT/validate.txt" 2>&1
+rc=$?
+head -3 "$OUT/validate.txt" | tee -a "$LOG"
+if [ $rc -eq 2 ]; then log "STOP: the sheets have errors; fix every error in $OUT/validate.txt (warnings are not errors) and run the command again"; grep -A12 '^ERRORS' "$OUT/validate.txt" | head -20; exit 2; fi
+[ $rc -eq 1 ] && log "sheet validation: warnings only (listed in $OUT/validate.txt; do not edit a reading to silence one)"
+NOW_HASH=$(sheets_hash)
+if [ -f "$OUT/chain/submitted.sha" ] && [ "$(cat "$OUT/chain/submitted.sha")" != "$NOW_HASH" ] && ! forced sheets; then
+  if want fetch || want score || want wait || [ "$STAGE" = all ]; then
+    log "STOP: the sheets were changed after the pipeline was submitted (pre-registration: truth is fixed before the runner is run). The submitted copies are in $OUT/chain/submitted_sheets/; restore them or ask the planner."; exit 9
+  fi
+fi
+[ "$STAGE" = validate ] && { log "validate done"; exit 0; }
+
+# ---- 2 plan
+log "step 2 plan"
+PLAN_ARGS=(--validated "$OUT/validated.json" --scans-root "$SCANS_ROOT" --out "$OUT/plan" --id "$ID" --remote-session "$REMOTE")
+[ -n "$SHARDS" ] && PLAN_ARGS+=(--gpu-shards "$SHARDS")
+DRV plan "${PLAN_ARGS[@]}" | tee -a "$LOG"
+[ "${PIPESTATUS[0]}" -eq 0 ] || { log "plan failed"; exit 64; }
+# shellcheck disable=SC1091
+. "$OUT/plan/plan.env"
+[ "$N_SCANS" -gt 0 ] || { log "STOP: no valid scan with a folder under $SCANS_ROOT"; exit 2; }
+
+need_cluster() {
+  if ! rssh true 2>"$OUT/ssh_test.txt"; then log "STOP: the cluster does not answer on the sanctioned ssh form ($(head -c 200 "$OUT/ssh_test.txt")). The ssh control master is probably gone: renew it as described in docs/REAL_SESSION_DAY.md, test once, run the command again. Not retried."; exit 7; fi
+}
+
+# ---- 3 disk + 4 upload
+if want upload || want submit || [ "$STAGE" = all ]; then
+  need_cluster
+  log "step 3 free disk"
+  FREE_KB=$(rssh "df -Pk $S | tail -1 | awk '{print \$4}'")
+  DRV disk --out "$OUT" --scans-root "$SCANS_ROOT" --scans-bytes "$TOTAL_BYTES" --remote-free-kb "${FREE_KB:-0}" | tee -a "$LOG"
+  [ "${PIPESTATUS[0]}" -eq 0 ] || { log "STOP: not enough free disk (see above)"; exit 3; }
+fi
+if want upload || [ "$STAGE" = all ] || want submit; then
+  log "step 4 upload: $N_SCANS scans, $((TOTAL_BYTES / 1048576)) MB, one stream"
+  rssh "mkdir -p $REMOTE/scans $REMOTE/root/lists $REMOTE/fetch" || { log "STOP: cannot create $REMOTE"; exit 7; }
+  mkdir -p "$OUT/steps/upload"
+  while read -r folder; do
+    [ -n "$folder" ] || continue
+    marker="$OUT/steps/upload/$folder.ok"
+    if [ -f "$marker" ] && ! forced upload; then continue; fi
+    t0=$(date +%s)
+    if rsync -a --partial --timeout=600 --exclude=smooth_depth --exclude=coverage_voxels.bin -e "$RSYNC_E" "$SCANS_ROOT/$folder/" "bouchet:$REMOTE/scans/$folder/"; then
+      t1=$(date +%s); bytes=$(python3 - "$OUT/plan/plan.json" "$folder" <<'PY'
+import json, sys
+p = json.load(open(sys.argv[1]))
+print(next(u["bytes"] for u in p["units"] if u["folder"] == sys.argv[2]))
+PY
+)
+      echo "$bytes $((t1 - t0))" > "$marker"
+      log "uploaded $folder: $((bytes / 1048576)) MB in $((t1 - t0)) s ($(( bytes / 1048576 / (t1 - t0 + 1) )) MB/s)"
+    else
+      log "STOP: rsync of $folder failed (it is resumed by running the command again)"; exit 7
+    fi
+  done < "$OUT/plan/upload_list.txt"
+  rsync -a --timeout=120 -e "$RSYNC_E" "$OUT/plan/lists/" "bouchet:$REMOTE/root/lists/" || { log "STOP: lists not copied"; exit 7; }
+  log "upload done"
+fi
+[ "$STAGE" = upload ] && exit 0
+
+# ---- 5 deploy + 6 submit
+if want submit || [ "$STAGE" = all ]; then
+  log "step 6 gates (amendments A2 and A3)"
+  GATE_ARGS=(--validated "$OUT/validated.json" --coordination "$COORD" --out "$OUT/gates.json" "${PARTS_ARG[@]}")
+  [ "$REHEARSAL" = 1 ] && GATE_ARGS+=(--rehearsal)
+  DRV gates "${GATE_ARGS[@]}" | tee -a "$LOG"
+  grc=${PIPESTATUS[0]}
+  [ "$grc" -eq 0 ] || { log "STOP: gate refused (exit $grc): the pipeline is not run on part-1 scans until the amendments are in the state the pre-registration requires"; exit "$grc"; }
+  log "step 5 deploy the committed code"
+  DEP_PATHS="pipeline/eval/frozen_run.py pipeline/eval/frozen_gpu.py pipeline/eval/frozen_config.py pipeline/eval/frozen_a1.py pipeline/eval/famm_run.py pipeline/eval/realsession_remote.py pipeline/eval/realsession_driver.py scripts/bouchet/rs_chain.sh scripts/bouchet/rs_cpu.sbatch scripts/bouchet/rs_gpu.sbatch"
+  for dp in $DEP_PATHS; do git -C "$REPO" cat-file -e "$COMMIT:$dp" 2>/dev/null || { log "STOP: $dp is not in commit $COMMIT (commit the session files first, or pass --commit)"; exit 64; }; done
+  if ! git -C "$REPO" diff --quiet "$COMMIT" -- $DEP_PATHS; then log "STOP: files the chain runs differ between the working tree and $COMMIT (commit them, or pass --commit): $(git -C "$REPO" diff --name-only "$COMMIT" -- $DEP_PATHS | tr '\n' ' ')"; exit 64; fi
+  CODE=$(cd "$REPO" && bash scripts/bouchet/rs_deploy.sh "$COMMIT" | tail -1)
+  [ -n "$CODE" ] || { log "STOP: deploy failed"; exit 7; }
+  echo "$CODE" > "$OUT/chain/code_dir"; log "code: $CODE"
+  # already submitted?
+  if [ -f "$OUT/chain/last_job" ] && ! forced submit; then
+    LAST=$(cat "$OUT/chain/last_job")
+    if rssh "test -f $REMOTE/fetch/DONE" 2>/dev/null; then log "the chain finished earlier (DONE marker present): not submitted again"; SKIP_SUBMIT=1
+    elif [ -n "$(rssh "squeue -h -j $LAST -o %T 2>/dev/null" | head -1)" ]; then log "the chain is still queued or running (last job $LAST): not submitted again"; SKIP_SUBMIT=1
+    else log "the previous chain (last job $LAST) ended without a DONE marker: submitting again; every stage skips what exists"; fi
+  fi
+  if [ -z "${SKIP_SUBMIT:-}" ]; then
+    log "submit the chain: caps $CAPS, CPU arrays $NSH"
+    OUTLINE=$(rssh "GPUA_TIME=$GPUA_TIME GPUB_TIME=$GPUB_TIME KFB_TIME=$KFB_TIME CPU_TIME=$CPU_TIME RETRY_ERRORS=$RETRY bash $CODE/scripts/bouchet/rs_chain.sh $CODE $REMOTE $CAPS $NSH" 2>&1) || { log "STOP: chain submission failed: $OUTLINE"; exit 7; }
+    echo "$OUTLINE" | tee -a "$LOG"
+    LAST=$(rssh "cat $REMOTE/LAST_JOB")
+    echo "$LAST" > "$OUT/chain/last_job"; echo "$OUTLINE" > "$OUT/chain/jobs.txt"
+    sheets_hash > "$OUT/chain/submitted.sha"; date '+%F %T %Z' > "$OUT/chain/submitted_at"
+    mkdir -p "$OUT/chain/submitted_sheets"; cp "$ITEMS" "$SCANS" $([ -f "$PLATES" ] && echo "$PLATES") $([ -f "$PARTS" ] && echo "$PARTS") "$OUT/chain/submitted_sheets/"
+    [ "$RETRY" = 1 ] && log "RETRY_ERRORS=1: error cells are redone (infrastructure failure re-run; note the reason in the decision log)"
+  fi
+fi
+[ "$STAGE" = submit ] && exit 0
+[ "$NOWAIT" = 1 ] && { log "--no-wait: submitted; run the command again to wait for the chain, fetch and score"; exit 0; }
+
+# ---- 7 wait (not needed when only scoring and the results were fetched earlier)
+if [ "$STAGE" = score ] && [ -f "$OUT/steps/fetch.done" ] && ! forced fetch; then :
+elif want wait || [ "$STAGE" = all ] || want fetch || want score; then
+  need_cluster
+  LAST=$(cat "$OUT/chain/last_job" 2>/dev/null || true)
+  [ -n "$LAST" ] || { log "STOP: no chain was submitted from this output folder (run without --stage, or --stage submit)"; exit 8; }
+  if rssh "test -f $REMOTE/fetch/DONE" 2>/dev/null; then
+    log "step 7 the chain has finished (DONE marker present)"
+  else
+    log "step 7 wait for job $LAST (and $REMOTE/fetch/DONE)"
+    tries=0
+    while true; do
+      tries=$((tries + 1))
+      if [ -x "$REPO/scripts/tools/cluster_wait.sh" ]; then
+        bash "$REPO/scripts/tools/cluster_wait.sh" --jobs "$LAST" --marker "$REMOTE/fetch/DONE" --ignore-fail --max-minutes 110 --state-file "$OUT/wait.state" 2>&1 | tail -12 | tee -a "$LOG"
+        wrc=${PIPESTATUS[0]}
+      else
+        wrc=4; end=$(( $(date +%s) + 110 * 60 ))
+        while [ "$(date +%s)" -lt "$end" ]; do
+          if rssh "test -f $REMOTE/fetch/DONE" 2>/dev/null; then wrc=0; break; fi
+          [ -z "$(rssh "squeue -h -j $LAST -o %T 2>/dev/null" | head -1)" ] && { sleep 20; rssh "test -f $REMOTE/fetch/DONE" 2>/dev/null && wrc=0 || wrc=2; break; }
+          sleep 60
+        done
+      fi
+      case $wrc in
+        0|2) break;;
+        4) log "wait budget used up: waiting again (call $tries)"; [ $tries -ge 4 ] && { log "STOP: the chain is still running after $tries waits; run the command again later"; exit 8; };;
+        3) log "STOP: the cluster stopped answering while waiting; renew the ssh control master (docs/REAL_SESSION_DAY.md) and run the command again"; exit 7;;
+        *) log "wait ended with exit $wrc"; break;;
+      esac
+    done
+    rssh "test -f $REMOTE/fetch/DONE" 2>/dev/null || { log "STOP: the chain's last job ended without the DONE marker (see $OUT/wait.state and the rs_* logs in $S/realready/logs); run the command again to resubmit what is missing"; exit 8; }
+    log "the chain has finished"
+  fi
+fi
+[ "$STAGE" = wait ] && exit 0
+
+# ---- 8 fetch
+if want fetch || [ "$STAGE" = all ] || want score; then
+  if [ ! -f "$OUT/steps/fetch.done" ] || forced fetch || [ "$STAGE" = fetch ] || [ "$STAGE" = all ]; then
+    need_cluster
+    log "step 8 fetch (one tar stream)"
+    rm -rf "$OUT/fetch"; mkdir -p "$OUT/fetch"
+    if rssh "cd $REMOTE/fetch && tar -c ." | tar -x -C "$OUT/fetch"; then :; else log "STOP: fetch failed"; exit 7; fi
+    rssh "cd $REMOTE && tar -c submissions.log root/STATUS.log 2>/dev/null" | tar -x -C "$OUT/fetch" 2>/dev/null || true
+    [ -f "$OUT/fetch/DONE" ] || { log "STOP: no DONE marker in the fetched files"; exit 8; }
+    date '+%F %T %Z' > "$OUT/steps/fetch.done"
+    log "fetched: $(du -sk "$OUT/fetch" | cut -f1) kB"
+  fi
+fi
+[ "$STAGE" = fetch ] && exit 0
+
+# ---- 9 score
+if want score || [ "$STAGE" = all ]; then
+  log "step 9 gates, then score both orders"
+  GATE_ARGS=(--validated "$OUT/validated.json" --coordination "$COORD" --out "$OUT/gates_score.json" "${PARTS_ARG[@]}")
+  [ "$REHEARSAL" = 1 ] && GATE_ARGS+=(--rehearsal)
+  DRV gates "${GATE_ARGS[@]}" | tee -a "$LOG"
+  grc=${PIPESTATUS[0]}
+  [ "$grc" -eq 0 ] || { log "STOP: gate refused (exit $grc): part 1 is not scored"; exit "$grc"; }
+  SCORE_ARGS=(--items "$ITEMS" --scans "$SCANS" "${PLATES_ARG[@]}" "${PARTS_ARG[@]}" --scans-root "$SCANS_ROOT" --fetch "$OUT/fetch" --out "$OUT/results" --plan "$OUT/plan/plan.json" --coordination "$COORD" --label "$ID")
+  [ "$REHEARSAL" = 1 ] && SCORE_ARGS+=(--rehearsal)
+  DRV score "${SCORE_ARGS[@]}" 2>&1 | tee -a "$LOG"
+  [ "${PIPESTATUS[0]}" -eq 0 ] || { log "STOP: scoring failed"; exit 8; }
+  DRV cost --fetch "$OUT/fetch" --plan "$OUT/plan/plan.json" --out "$OUT/results/cost.json" > "$OUT/results/cost.txt" 2>&1 || true
+  cp "$OUT/plan/plan.json" "$OUT/results/plan.json"; cp "$OUT/validate.txt" "$OUT/results/validate.txt"
+  [ -f "$OUT/fetch/stage_status.json" ] && cp "$OUT/fetch/stage_status.json" "$OUT/results/stage_status.json"
+  if [ "$REHEARSAL" = 1 ]; then DRV reproduce --fetch "$OUT/fetch" --out "$OUT/results" 2>&1 | tail -30 | tee -a "$LOG"; fi
+  if [ -n "$PUBLISH" ]; then mkdir -p "$PUBLISH"; cp -r "$OUT/results/." "$PUBLISH/"; log "tables copied to $PUBLISH (no scans, no raw run files)"; fi
+  log "DONE: $OUT/results/SUMMARY.md  (both orders: tables/automatic, tables/masks-first; per_scan_log.md; failed_scans.md)"
+fi
+exit 0
