@@ -1,0 +1,66 @@
+{
+ "prep": 0.28178,
+ "dump_a": 0.5143,
+ "lift_a": 0.66516,
+ "bundle": 0.11077,
+ "dump_b": 0.1214,
+ "run": 1.15338,
+ "run_m": 0.89713,
+ "run_shipped": 0.71486,
+ "run_shipped_m": 0.58887,
+ "prep_fixed_s": 97.2,
+ "lift_a_fixed_s": 83.8,
+ "bundle_fixed_s": 8.2,
+ "run_fixed_s": 139.6,
+ "run_m_fixed_s": 130.0,
+ "run_shipped_fixed_s": 79.4,
+ "run_shipped_m_fixed_s": 146.8,
+ "cpu_mem_gb_per_frame": 0.0236,
+ "cpu_mem_safety": 1.5,
+ "cpu_mem_base_gb": 4.0,
+ "cpu_mem_base_gb_measured": null,
+ "gpu_a_fixed_s": 168.2,
+ "namer_per_scan_s": 1.53,
+ "gpu_b_fixed_s": 338.0,
+ "a5_per_scan_s": 0.0,
+ "kfb_s": 5.0,
+ "queue_wait_s": 180.0,
+ "source": "measured: 20 scans, 2131 frames, GPU types ['h100', 'h200'], session realsub_m1",
+ "fits": {
+  "prep": {
+   "fixed_s": 97.2,
+   "per_frame_s": 0.28178,
+   "points": 20
+  },
+  "lift_a": {
+   "fixed_s": 83.8,
+   "per_frame_s": 0.66516,
+   "points": 20
+  },
+  "bundle": {
+   "fixed_s": 8.2,
+   "per_frame_s": 0.11077,
+   "points": 20
+  },
+  "run": {
+   "fixed_s": 139.6,
+   "per_frame_s": 1.15338,
+   "points": 20
+  },
+  "run_shipped": {
+   "fixed_s": 79.4,
+   "per_frame_s": 0.71486,
+   "points": 20
+  },
+  "run_m": {
+   "fixed_s": 130.0,
+   "per_frame_s": 0.89713,
+   "points": 20
+  },
+  "run_shipped_m": {
+   "fixed_s": 146.8,
+   "per_frame_s": 0.58887,
+   "points": 20
+  }
+ }
+}

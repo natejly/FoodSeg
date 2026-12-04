@@ -1,0 +1,190 @@
+{
+ "48": {
+  "n": 48,
+  "frames_guided": 48,
+  "frames_free": 48,
+  "total_gb": 2.35,
+  "cluster_hours": 0.77,
+  "gpu_hours": 2.19,
+  "stage_seconds": {
+   "upload": 0.0,
+   "prep": 111.0,
+   "gpu_a": 291.0,
+   "mid": 129.0,
+   "gpu_b": 365.0,
+   "run": 309.0,
+   "run_m": 348.0,
+   "kfb": 5.0,
+   "collect_and_fetch": 120.0
+  },
+  "strategies": [
+   {
+    "strategy": "early upload from the first plate, never idle",
+    "uploaded_during_day_gb": 2.35,
+    "left_gb": 0.17,
+    "upload_hours": 0.06,
+    "hours_to_tables": 0.83
+   },
+   {
+    "strategy": "early upload only after each pull (about a third of the day)",
+    "uploaded_during_day_gb": 2.35,
+    "left_gb": 0.17,
+    "upload_hours": 0.06,
+    "hours_to_tables": 0.83
+   },
+   {
+    "strategy": "no early upload",
+    "uploaded_during_day_gb": 0.0,
+    "left_gb": 2.35,
+    "upload_hours": 0.87,
+    "hours_to_tables": 1.64
+   }
+  ],
+  "plan_rule": {
+   "gpu_jobs": 2,
+   "cluster_hours": 0.97,
+   "gpu_hours": 0.78
+  }
+ },
+ "96": {
+  "n": 96,
+  "frames_guided": 96,
+  "frames_free": 96,
+  "total_gb": 4.71,
+  "cluster_hours": 0.86,
+  "gpu_hours": 2.66,
+  "stage_seconds": {
+   "upload": 0.0,
+   "prep": 124.0,
+   "gpu_a": 406.0,
+   "mid": 166.0,
+   "gpu_b": 392.0,
+   "run": 398.0,
+   "run_m": 419.0,
+   "kfb": 5.0,
+   "collect_and_fetch": 120.0
+  },
+  "strategies": [
+   {
+    "strategy": "early upload from the first plate, never idle",
+    "uploaded_during_day_gb": 4.71,
+    "left_gb": 0.34,
+    "upload_hours": 0.12,
+    "hours_to_tables": 0.98
+   },
+   {
+    "strategy": "early upload only after each pull (about a third of the day)",
+    "uploaded_during_day_gb": 4.71,
+    "left_gb": 0.34,
+    "upload_hours": 0.12,
+    "hours_to_tables": 0.98
+   },
+   {
+    "strategy": "no early upload",
+    "uploaded_during_day_gb": 0.0,
+    "left_gb": 4.71,
+    "upload_hours": 1.74,
+    "hours_to_tables": 2.6
+   }
+  ],
+  "plan_rule": {
+   "gpu_jobs": 2,
+   "cluster_hours": 1.27,
+   "gpu_hours": 1.26
+  }
+ },
+ "128": {
+  "n": 128,
+  "frames_guided": 128,
+  "frames_free": 128,
+  "total_gb": 6.28,
+  "cluster_hours": 0.93,
+  "gpu_hours": 2.98,
+  "stage_seconds": {
+   "upload": 0.0,
+   "prep": 133.0,
+   "gpu_a": 483.0,
+   "mid": 191.0,
+   "gpu_b": 411.0,
+   "run": 458.0,
+   "run_m": 467.0,
+   "kfb": 5.0,
+   "collect_and_fetch": 120.0
+  },
+  "strategies": [
+   {
+    "strategy": "early upload from the first plate, never idle",
+    "uploaded_during_day_gb": 6.28,
+    "left_gb": 0.45,
+    "upload_hours": 0.17,
+    "hours_to_tables": 1.1
+   },
+   {
+    "strategy": "early upload only after each pull (about a third of the day)",
+    "uploaded_during_day_gb": 5.94,
+    "left_gb": 0.45,
+    "upload_hours": 0.17,
+    "hours_to_tables": 1.1
+   },
+   {
+    "strategy": "no early upload",
+    "uploaded_during_day_gb": 0.0,
+    "left_gb": 6.28,
+    "upload_hours": 2.32,
+    "hours_to_tables": 3.25
+   }
+  ],
+  "plan_rule": {
+   "gpu_jobs": 2,
+   "cluster_hours": 1.47,
+   "gpu_hours": 1.57
+  }
+ },
+ "all": {
+  "n": "all",
+  "frames_guided": 1125.0,
+  "frames_free": 450.0,
+  "total_gb": 46.3,
+  "cluster_hours": 2.43,
+  "gpu_hours": 10.66,
+  "stage_seconds": {
+   "upload": 0.0,
+   "prep": 249.0,
+   "gpu_a": 2468.0,
+   "mid": 829.0,
+   "gpu_b": 705.0,
+   "run": 2448.0,
+   "run_m": 1221.0,
+   "kfb": 300.0,
+   "collect_and_fetch": 120.0
+  },
+  "strategies": [
+   {
+    "strategy": "early upload from the first plate, never idle",
+    "uploaded_during_day_gb": 16.47,
+    "left_gb": 29.83,
+    "upload_hours": 11.05,
+    "hours_to_tables": 13.48
+   },
+   {
+    "strategy": "early upload only after each pull (about a third of the day)",
+    "uploaded_during_day_gb": 5.94,
+    "left_gb": 40.36,
+    "upload_hours": 14.95,
+    "hours_to_tables": 17.38
+   },
+   {
+    "strategy": "no early upload",
+    "uploaded_during_day_gb": 0.0,
+    "left_gb": 46.3,
+    "upload_hours": 17.15,
+    "hours_to_tables": 19.58
+   }
+  ],
+  "plan_rule": {
+   "gpu_jobs": 12,
+   "cluster_hours": 2.43,
+   "gpu_hours": 10.66
+  }
+ }
+}

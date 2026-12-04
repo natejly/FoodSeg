@@ -272,3 +272,56 @@ def test_scaling_states_n_as_degrees_per_kept_frame_and_what_the_measurement_cov
     row128 = next(ln for ln in md.splitlines() if ln.startswith("| 128 |") and "deg" not in ln and ("inside" in ln or "finer" in ln or "COARSER" in ln))
     assert "5.67" in row128 and "inside" in row128                                                               # 720 / 127: inside the measured range (376 / 47 = 8.0 ... 376 / 127 = 2.96)
     assert "COARSER" in next(ln for ln in md.splitlines() if ln.startswith("| 48 |") and ("inside" in ln or "COARSER" in ln))     # 15.3 deg is coarser than the 8.0 deg of the plate scan at N = 48
+
+
+# ------------------------------------------------------------------------------------------------------------ corrections made after the first look at the measurement's own tables
+
+def test_a_scan_whose_pass_b_had_nothing_to_do_is_complete_and_says_so(tmp_path):
+    """frozen_gpu.stage_dumpb writes no dump and no timing line when the A5 names are all among pass A's prompts; the first version of scan_costs required the row and flagged 8 of 20 real scans."""
+    w = make_work(tmp_path)
+    fetch = w / "fetch"
+    f_none, f_unknown = f"{S1}__n048_p0", f"{S1}__n048_p1"
+    rows = [r for r in csv.reader((fetch / "stage_times.csv").open()) if not (r[0] == "dumpb" and r[3] in (f_none, f_unknown))]
+    with (fetch / "stage_times.csv").open("w", newline="") as fh:
+        csv.writer(fh).writerows(rows)
+    plan = json.loads((w / "plan" / "plan.json").read_text())
+    (fetch / "stage_status.json").write_text(json.dumps({f_none: {"a5": True, "dumpb": False}}))
+    costs = {c["folder"]: c for c in R.scan_costs(fetch, plan)}
+    assert costs[f_none]["pass_b"] == "not needed" and costs[f_none]["complete"]
+    assert costs[f_unknown]["pass_b"] == "-" and not costs[f_unknown]["complete"]                           # no stage status for it: a missing pass-B row stays a gap
+    assert costs[f"{S1}__n096_p0"]["pass_b"] == "timed" and costs[f"{S1}__n096_p0"]["complete"]
+    (fetch / "stage_status.json").write_text(json.dumps({f_none: {"a5": False, "dumpb": False}}))             # the A5 stage itself is missing: not "nothing to do"
+    assert not {c["folder"]: c for c in R.scan_costs(fetch, plan)}[f_none]["complete"]
+    (fetch / "stage_status.json").write_text(json.dumps({f_none: {"a5": True, "dumpb": False}}))
+    out = run_measure(tmp_path, w)
+    cost = (out / "cost.md").read_text()
+    assert "| pass B |" in cost and "not needed" in cost and "NO" not in [c.strip() for ln in cost.splitlines() if ln.startswith("| 212836 | 48 | 0 |") for c in ln.split("|")]
+
+
+def test_deviation_tables_show_the_all_frame_runs_the_spread_over_phases_and_the_phase_mean(tmp_path):
+    w = make_work(tmp_path, dev=lambda sc, n, p, order, pipe, rank: {0: 0.001, 1: -0.002, 2: 0.004}[p] if n == 96 else 0.001)
+    md = (run_measure(tmp_path, w) / "deviation.md").read_text()
+    row = next(ln for ln in md.splitlines() if ln.startswith("| 96 | automatic |"))
+    assert [c.strip() for c in row.strip("|").split("|")] == ["96", "automatic", "0.10", "0.20", "0.40", "0.30", "12", "0", "0.20"]        # worst per phase, spread, 12 distinct cells, none >= 1.5 %, median
+    assert "in 72 of 72 matched cells (largest difference 0.000000 mL)" in md                                  # the two pipelines give the same volumes in this fixture
+    assert "N = 96: +0.10 %" in md and "the statistic of table T3" in md                                       # the deviation of the phase MEAN, next to the stricter single-phase rule
+    sec4 = md[md.index("## 4. "):]
+    first = [ln for ln in sec4.splitlines() if ln.startswith(f"| {S1.split('_')[1]} |")]
+    assert first[0].startswith(f"| {S1.split('_')[1]} | all | - | automatic | frozen | accepted | 0.53 | carve (2.30) | sweet potato, mango | 2 |")      # the all-frame run is the first row of each scan
+    assert any(" | all | - | masks-first | shipped | " in ln and "sweet potato, kiwi" in ln for ln in first[:4])
+    assert sum(1 for ln in sec4.splitlines() if " | all | - | " in ln) == 2 * 2 * 2                            # 2 scans x 2 orders x 2 pipelines
+
+
+def test_phase_overlap_is_read_from_the_derived_folders(tmp_path):
+    w = make_work(tmp_path)
+    for p, idx in ((0, [0, 10, 20, 30]), (1, [2, 10, 22, 30]), (2, [4, 12, 24, 30])):
+        d = w / "variants" / f"{S1}__n048_p{p}"
+        d.mkdir(parents=True)
+        (d / "subsample.json").write_text(json.dumps({"n_requested": 48, "phase": p / 3, "source_scan": S1, "kept_source_index": idx}))
+    (w / "variants" / S1).mkdir()                                                                           # a folder that is not a variant is ignored
+    rows = R.phase_overlap(w)
+    assert len(rows) == 1 and rows[0]["n"] == 48 and rows[0]["phases"] == 3 and rows[0]["kept"] == 4
+    assert rows[0]["in_every_phase"] == 1 and rows[0]["distinct_frames"] == len({0, 10, 20, 30, 2, 22, 4, 12, 24}) == 9
+    assert rows[0]["jaccard_mean"] == pytest.approx((2 / 6 + 1 / 7 + 1 / 7) / 3)                            # pairs (0,1): 2 shared of 6, (0,2): 1 of 7, (1,2): 1 of 7
+    out = run_measure(tmp_path, w)
+    assert "| 212836 | 48 | 3 | 4 | 0.21 | 1 | 9 |" in (out / "phase_overlap.md").read_text()

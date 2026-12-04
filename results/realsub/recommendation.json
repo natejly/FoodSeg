@@ -1,0 +1,52 @@
+{
+ "rule": "smallest N in [48, 96, 128] whose worst |deviation| from the all-frame run (items x orders x pipelines x scans x phases) is below 1.5 %, else all frames",
+ "threshold_pct": 1.5,
+ "per_n": {
+  "48": {
+   "cells": 48,
+   "worst_abs_dev_pct": 3.510423214883706,
+   "worst_at": {
+    "scan": "20261017_212836_scan",
+    "folder": "20261017_212836_scan__n048_p2",
+    "pipeline": "shipped",
+    "order": "masks-first",
+    "rank": 2,
+    "name": "kiwi",
+    "dev_pct": -3.510423214883706
+   },
+   "qualifies": false,
+   "missing_items": 0
+  },
+  "96": {
+   "cells": 48,
+   "worst_abs_dev_pct": 3.0413110454178063,
+   "worst_at": {
+    "scan": "20261017_212836_scan",
+    "folder": "20261017_212836_scan__n096_p2",
+    "pipeline": "shipped",
+    "order": "masks-first",
+    "rank": 1,
+    "name": "sweet potato",
+    "dev_pct": 3.0413110454178063
+   },
+   "qualifies": false,
+   "missing_items": 0
+  },
+  "128": {
+   "cells": 48,
+   "worst_abs_dev_pct": 6.289446026084568,
+   "worst_at": {
+    "scan": "20261017_213105_scan",
+    "folder": "20261017_213105_scan__n128_p2",
+    "pipeline": "shipped",
+    "order": "automatic",
+    "rank": 2,
+    "name": "kiwi",
+    "dev_pct": 6.289446026084568
+   },
+   "qualifies": false,
+   "missing_items": 0
+  }
+ },
+ "recommended": "all"
+}

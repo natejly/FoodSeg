@@ -753,3 +753,24 @@ def test_rehearsal_report_script_writes_the_cost_tables_and_the_fitted_model(tmp
     cm = json.loads((tmp_path / "cost_model.json").read_text())
     assert cm["prep_fixed_s"] == pytest.approx(150.0, abs=2.0) and cm["prep"] == pytest.approx(0.088, abs=0.004) and cm["queue_wait_s"] == 131.0 and cm["dump_a"] == 2.0
     assert D.project(cm, gpu_jobs=12)["seconds"]["prep"] == pytest.approx(150.0 + 0.088 * 1125, abs=10)         # the fixed part is used by the projection
+
+
+def test_both_draft_texts_hold_the_same_frame_handling_clause_and_the_gate_reads_it(tmp_path):
+    """Track MAIN/realsub: point 8 of A3 fixes the frames per scan; it is identical in Text 1 and Text 2 and, in a registered copy, exposes N to run_session.sh --subsample auto."""
+    text = (REPO / "docs" / "REAL_SESSION_A3_DRAFTS.md").read_text()
+    t1, t2 = text[text.index("# Text 1:"):text.index("# Text 2:")], text[text.index("# Text 2:"):]
+    clause = lambda t: re.search(r"^8\. \*\*Frame handling\.\*\*.*$", t, re.M).group(0)                      # noqa: E731
+    assert clause(t1) == clause(t2)
+    m = re.search(r"Frame handling:?\*{0,2}\s*N\s*=\s*(\d+|all)", clause(t1))
+    assert m and "Frame handling" in clause(t1)
+    for n, order in ((1, "automatic"), (2, "masks-first")):
+        sec = (t1 if n == 1 else t2)
+        sec = sec[sec.index("### A3"):]
+        out = [ln for ln in sec.splitlines() if not (ln.lstrip().startswith("* **P-") and "**P-CAP.**" not in ln)]
+        body = "\n".join(out).replace("2026-12-DD", "2026-12-06")
+        body = re.sub(r"`<<[^`]*>>`", "the verdict", body)
+        body = body[:body.index("\n---")] if "\n---" in body else body
+        p = tmp_path / f"prereg_{n}.md"
+        p.write_text("## 8. Amendments\n\n" + body + "\n\n## 9. Reproduce\n")
+        g = D.a3_gate(p)
+        assert g["registered"] and g["frame_n"] == (m.group(1) if m.group(1) == "all" else int(m.group(1))), g["message"]

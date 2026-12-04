@@ -20,6 +20,7 @@ import csv
 import json
 import math
 import re
+import statistics
 import sys
 from pathlib import Path
 
@@ -100,7 +101,7 @@ def deviation_rows(runs: dict, scans_modes: dict[str, str]) -> list[dict]:
         if not ref_items:                                  # no all-frame reference for this scan, pipeline and order: nothing to compare with, which the rule must not read as agreement
             rows.append({"scan": scan, "n": n, "phase_index": p, "folder": folder, "arm": arm, "pipeline": ARM_PIPELINE[arm], "order": order, "rank": 1, "name": None, "name_all": "(no all-frame reference)",
                          "name_same": None, "volume_ml": None, "volume_all_ml": None, "dev_pct": None, "abs_dev_pct": 100.0, "missing": True, "n_items": len(its), "n_items_all": 0, "refine": ci["refine"],
-                         "refine_all": rc["refine"], "gain": ci["gain"], "estimator": ci["estimator"], "estimator_all": rc["estimator"], "sigma_mm": ci["sigma_mm"], "sigma_all_mm": rc["sigma_mm"],
+                         "refine_all": rc["refine"], "gain": ci["gain"], "gain_all": rc["gain"], "estimator": ci["estimator"], "estimator_all": rc["estimator"], "sigma_mm": ci["sigma_mm"], "sigma_all_mm": rc["sigma_mm"],
                          "status": "no all-frame reference: " + str(rc["status"]), "cell_s": ci["seconds"]})
             continue
         for rank, rit in enumerate(ref_items, 1):
@@ -110,7 +111,7 @@ def deviation_rows(runs: dict, scans_modes: dict[str, str]) -> list[dict]:
             rows.append({"scan": scan, "n": n, "phase_index": p, "folder": folder, "arm": arm, "pipeline": ARM_PIPELINE[arm], "order": order, "rank": rank,
                          "name": None if it is None else it.get("name"), "name_all": rit.get("name"), "name_same": None if it is None else it.get("name") == rit.get("name"),
                          "volume_ml": v, "volume_all_ml": rv, "dev_pct": dev, "abs_dev_pct": 100.0 if dev is None else abs(dev), "missing": it is None,
-                         "n_items": len(its), "n_items_all": len(ref_items), "refine": ci["refine"], "refine_all": rc["refine"], "gain": ci["gain"], "estimator": ci["estimator"],
+                         "n_items": len(its), "n_items_all": len(ref_items), "refine": ci["refine"], "refine_all": rc["refine"], "gain": ci["gain"], "gain_all": rc["gain"], "estimator": ci["estimator"],
                          "estimator_all": rc["estimator"], "sigma_mm": ci["sigma_mm"], "sigma_all_mm": rc["sigma_mm"], "status": ci["status"], "cell_s": ci["seconds"]})
     return rows
 
@@ -142,8 +143,15 @@ def read_csv(p: Path) -> list[dict]:
 
 
 def scan_costs(fetch: Path, plan: dict) -> list[dict]:
-    """Per scan of the plan: frames, upload bytes, CPU seconds (prep, lift-a, bundle, run and run-M cells of both pipelines), GPU seconds (8B namer, SAM 3 pass A, SAM 3 pass B)."""
+    """Per scan of the plan: frames, upload bytes, CPU seconds (prep, lift-a, bundle, run and run-M cells of both pipelines), GPU seconds (8B namer, SAM 3 pass A, SAM 3 pass B).
+
+    Pass B (`frozen_gpu.stage_dumpb`) only runs when the A5 names hold a prompt that pass A did not already dump; otherwise it writes no file and prints no timing line.  `pass_b` says which it was:
+    "timed" (a timing row), "not needed" (stage_status.json says the A5 stage is done and no pass-B dump exists: nothing was left for pass B; a crash would print a FAIL line in the stage-b log, which
+    the chain's reader checks separately) or "-" (not known: no stage status for the scan, so a missing pass-B row keeps the scan incomplete).  The first version of this function required the row and so
+    flagged 8 of 20 scans of the measurement as incomplete for a stage that had nothing to do."""
     times = read_csv(Path(fetch) / "stage_times.csv")
+    sp = Path(fetch) / "stage_status.json"
+    status = json.loads(sp.read_text()) if sp.is_file() else {}
     out = []
     for u in plan["units"]:
         sec: dict[str, float] = {}
@@ -154,9 +162,11 @@ def scan_costs(fetch: Path, plan: dict) -> list[dict]:
         cpu_stages = {k: v for k, v in sec.items() if k.split()[0] in ("prep", "lift-a", "bundle", "run", "run-M")}
         gpu_stages = {k: v for k, v in sec.items() if k.split()[0] in ("names8b", "dump", "dumpb")}
         scan, n, p = parse_folder(u["folder"])
+        st = status.get(u["folder"])
+        pass_b = "timed" if "dumpb" in sec else ("not needed" if isinstance(st, dict) and st.get("a5") and not st.get("dumpb") else "-")
         out.append({"folder": u["folder"], "scan": scan, "n": n if n is not None else "all", "phase_index": p, "mode": u["mode"], "frames": u["frames"], "upload_bytes": u["bytes"],
-                    "cpu_s": round(sum(cpu_stages.values()), 1), "gpu_s": round(sum(gpu_stages.values()), 1), "stages": {k: round(v, 1) for k, v in sorted(sec.items())},
-                    "complete": all(k in sec for k in ("prep", "lift-a", "dump", "dumpb")) and sum(1 for k in sec if k.startswith("run ")) >= 2 and sum(1 for k in sec if k.startswith("run-M ")) >= 2})
+                    "cpu_s": round(sum(cpu_stages.values()), 1), "gpu_s": round(sum(gpu_stages.values()), 1), "stages": {k: round(v, 1) for k, v in sorted(sec.items())}, "pass_b": pass_b,
+                    "complete": all(k in sec for k in ("prep", "lift-a", "dump")) and pass_b != "-" and sum(1 for k in sec if k.startswith("run ")) >= 2 and sum(1 for k in sec if k.startswith("run-M ")) >= 2})
     return out
 
 
@@ -212,6 +222,25 @@ def project_for_n(model: dict, n: int | None, bytes_per_frame: float, n_guided: 
     return {"n": "all" if n is None else n, "frames_guided": fg, "frames_free": ff, "total_gb": round(total_gb, 2), "cluster_hours": pr["total_hours"], "gpu_hours": pr["gpu_hours"], "stage_seconds": pr["seconds"], "strategies": strat}
 
 
+def phase_overlap(work: Path) -> list[dict]:
+    """How much the grid phases of one (scan, N) share: from the `subsample.json` of each derived folder (`kept_source_index`).  Pairwise Jaccard overlap of the kept source frames (mean over the pairs),
+    the frames kept by every phase, and the distinct frames the phases cover together."""
+    sets: dict[tuple[str, int], dict[int, set[int]]] = {}
+    for sp in sorted((Path(work) / "variants").glob("*/subsample.json")):
+        scan, n, p = parse_folder(sp.parent.name)
+        if n is None:
+            continue
+        sets.setdefault((scan, n), {})[p] = {int(i) for i in json.loads(sp.read_text())["kept_source_index"]}
+    out = []
+    for (scan, n), ph in sorted(sets.items()):
+        ks = sorted(ph)
+        pairs = [(a, b) for i, a in enumerate(ks) for b in ks[i + 1:]]
+        jac = [len(ph[a] & ph[b]) / len(ph[a] | ph[b]) for a, b in pairs]
+        out.append({"scan": scan, "n": n, "phases": len(ks), "kept": len(ph[ks[0]]), "jaccard_mean": sum(jac) / len(jac) if jac else None, "in_every_phase": len(set.intersection(*ph.values())),
+                    "distinct_frames": len(set.union(*ph.values()))})
+    return out
+
+
 # ----------------------------------------------------------------------------------------------------------------------------
 # Markdown
 # ----------------------------------------------------------------------------------------------------------------------------
@@ -230,6 +259,15 @@ def f(x, d=1, sign=False):
     if x is None or (isinstance(x, float) and math.isnan(x)):
         return "-"
     return f"{x:+.{d}f}" if sign else f"{x:.{d}f}"
+
+
+def phase_overlap_md(rows: list[dict]) -> str:
+    L = ["# Frame subsampling: how much the three grid phases of one (scan, N) share (from the subsample.json of the derived folders)", "",
+         "Jaccard = frames kept by both phases / frames kept by either, mean over the pairs of phases; 'in every phase' = frames kept by all phases; 'distinct' = frames kept by at least one phase. "
+         "A low overlap means the phases are close to independent draws of N frames from the scan.", ""]
+    L += md_table(["scan", "N", "phases", "kept per phase", "Jaccard (mean over pairs)", "in every phase", "distinct frames over the phases"],
+                  [[short(r["scan"]), r["n"], r["phases"], r["kept"], f(r["jaccard_mean"], 2), r["in_every_phase"], r["distinct_frames"]] for r in rows]) + [""]
+    return "\n".join(L)
 
 
 def parse_t3(path: Path) -> dict[tuple[str, str, int], float]:
@@ -273,6 +311,34 @@ def deviation_md(rows: list[dict], rule: dict, t3: dict, scans_items: dict) -> s
           + "; ".join(f"N = {n}: {f(rule['per_n'][n]['worst_abs_dev_pct'], 2)} % ({short(rule['per_n'][n]['worst_at']['scan'])}, {rule['per_n'][n]['worst_at']['folder'].split('__')[-1]}, {rule['per_n'][n]['worst_at']['pipeline']}, "
                       f"{rule['per_n'][n]['worst_at']['order']}, item {rule['per_n'][n]['worst_at']['rank']} = {rule['per_n'][n]['worst_at']['name']}, {f(rule['per_n'][n]['worst_at']['dev_pct'], 2, True)} %)"
                       for n in CANDIDATES if rule["per_n"][n]["worst_at"]) + ".", ""]
+    L += ["## 1b. Spread over the grid phases (descriptive; the rule reads only the single worst cell of section 1)", "",
+          f"Per N and stage order: the worst absolute deviation within each grid phase (over items, scans and pipelines), the spread of those numbers over the phases, and the distinct cells "
+          f"(scan x item x phase; the two pipelines counted once, the larger of the two) at or above the rule's {THRESHOLD_PCT} % with the median absolute deviation of all of them.", ""]
+    phases = sorted({r["phase_index"] for r in rows})
+    head = ["N", "stage order"] + [f"worst, phase {p}" for p in phases] + ["spread over the phases (max - min)", "distinct cells", f"cells >= {THRESHOLD_PCT} %", "median abs dev %"]
+    body = []
+    for n in CANDIDATES:
+        for o, _ in ORDERS:
+            rs = [r for r in rows if r["n"] == n and r["order"] == o]
+            if not rs:
+                continue
+            wp = [max((r["abs_dev_pct"] for r in rs if r["phase_index"] == p), default=None) for p in phases]
+            cells: dict[tuple, float] = {}
+            for r in rs:
+                k = (r["scan"], r["phase_index"], r["rank"])
+                cells[k] = max(cells.get(k, 0.0), r["abs_dev_pct"])
+            vals = sorted(cells.values())
+            have = [x for x in wp if x is not None]
+            body.append([n, o] + [f(x, 2) for x in wp] + [f(max(have) - min(have), 2) if have else "-", len(vals), sum(1 for x in vals if x >= THRESHOLD_PCT), f(statistics.median(vals), 2)])
+    L += md_table(head, body) + [""]
+    vols: dict[tuple, dict] = {}
+    for r in rows:
+        vols.setdefault((r["scan"], r["n"], r["phase_index"], r["order"], r["rank"]), {})[r["pipeline"]] = r["volume_ml"]
+    pairs = [v for v in vols.values() if v.get("frozen") is not None and v.get("shipped") is not None]
+    if pairs:
+        dd = [abs(v["frozen"] - v["shipped"]) for v in pairs]
+        L += [f"The frozen and the shipped pipeline give the same item volume in {sum(1 for x in dd if x < 1e-9)} of {len(pairs)} matched cells (largest difference {max(dd):.6f} mL); "
+              f"the cells of section 1 therefore hold {len(pairs)} distinct deviations, each counted once per pipeline when the two are equal.", ""]
     L += ["## 2. Per scan and item: deviation from the all-frame run, mean [min, max] over the phases, %", ""]
     head = ["scan", "item (all-frame name)", "N", "phases"] + [f"{o}, {p}" for o, _ in ORDERS for p in PIPELINES]
     body = []
@@ -289,6 +355,18 @@ def deviation_md(rows: list[dict], rule: dict, t3: dict, scans_items: dict) -> s
                         cols.append("missing" if not ds else f"{f(sum(ds) / len(ds), 2, True)} [{f(min(ds), 2, True)}, {f(max(ds), 2, True)}]")
                 body.append([short(scan), f"{rank}: {sub[0]['name_all']}", n, len({r['phase_index'] for r in sub})] + cols)
     L += md_table(head, body) + [""]
+    means: dict[int, tuple[float, str]] = {}                                               # the statistic of table T3: the deviation of the MEAN over the phases, largest per N
+    for n in CANDIDATES:
+        groups: dict[tuple, list[float]] = {}
+        for r in rows:
+            if r["n"] == n and r["dev_pct"] is not None:
+                groups.setdefault((short(r["scan"]), r["rank"], r["name_all"], r["order"], r["pipeline"]), []).append(r["dev_pct"])
+        if groups:
+            k = max(groups, key=lambda g: abs(sum(groups[g]) / len(groups[g])))
+            means[n] = (sum(groups[k]) / len(groups[k]), f"{k[0]}, item {k[1]} = {k[2]}, {k[3]}, {k[4]}")
+    if means:
+        L += ["Largest deviation of the MEAN over the phases (the statistic of table T3, section 3 below; the rule of section 1 reads single phases, which is stricter): "
+              + "; ".join(f"N = {n}: {f(v, 2, True)} % ({w})" for n, (v, w) in means.items()) + ".", ""]
     L += ["## 3. Comparison with table T3 of docs/REAL_CHECK.md (stored masks, oracle names, the adopted base pipeline; mean over 4 grid phases of the deviation from the all-frame run)", "",
           "Here: mean over the phases of this measurement (3 grid phases, fully automatic chain). T3 has no stage orders or pipelines; the frozen pipeline in the automatic order is the nearest counterpart.", ""]
     head = ["scan", "item", "N", "T3 mean dev %", "frozen, automatic (mean over phases) %", "shipped, automatic %", "frozen, masks-first %", "shipped, masks-first %"]
@@ -311,14 +389,24 @@ def deviation_md(rows: list[dict], rule: dict, t3: dict, scans_items: dict) -> s
     L += ["## 4. Pose refinement, estimator and names (per variant; the all-frame run is the first row of each scan)", ""]
     head = ["scan", "N", "phase", "order", "pipeline", "refinement", "gain", "estimator (noise estimate, mm)", "names (largest first)", "items"]
     body = []
-    seen = set()
-    for r in sorted(rows, key=lambda r: (r["scan"], r["n"], r["phase_index"], r["order"], r["pipeline"], r["rank"])):
-        key = (r["scan"], r["n"], r["phase_index"], r["order"], r["pipeline"])
-        if key in seen:
-            continue
-        seen.add(key)
-        names = [x["name"] for x in sorted([q for q in rows if (q["scan"], q["n"], q["phase_index"], q["order"], q["pipeline"]) == key], key=lambda q: q["rank"])]
-        body.append([short(r["scan"]), r["n"], r["phase_index"], r["order"], r["pipeline"], r["refine"] or "-", f(r["gain"], 2), f"{r['estimator'] or '-'} ({f(r['sigma_mm'], 2)})", ", ".join(map(str, names)), r["n_items"]])
+    for scan in sorted({r["scan"] for r in rows}):
+        srows = [r for r in rows if r["scan"] == scan]
+        done = set()
+        for q in sorted(srows, key=lambda q: (q["order"], q["pipeline"], q["rank"])):          # the all-frame run first: its columns are carried in every variant row (`*_all`)
+            if (q["order"], q["pipeline"]) in done:
+                continue
+            done.add((q["order"], q["pipeline"]))
+            same = [x for x in srows if (x["order"], x["pipeline"], x["n"], x["phase_index"]) == (q["order"], q["pipeline"], q["n"], q["phase_index"])]
+            body.append([short(scan), "all", "-", q["order"], q["pipeline"], q["refine_all"] or "-", f(q.get("gain_all"), 2), f"{q['estimator_all'] or '-'} ({f(q['sigma_all_mm'], 2)})",
+                         ", ".join(str(x["name_all"]) for x in sorted(same, key=lambda x: x["rank"])), q["n_items_all"]])
+        seen = set()
+        for r in sorted(srows, key=lambda r: (r["n"], r["phase_index"], r["order"], r["pipeline"], r["rank"])):
+            key = (r["n"], r["phase_index"], r["order"], r["pipeline"])
+            if key in seen:
+                continue
+            seen.add(key)
+            names = [x["name"] for x in sorted((q for q in srows if (q["n"], q["phase_index"], q["order"], q["pipeline"]) == key), key=lambda q: q["rank"])]
+            body.append([short(scan), r["n"], r["phase_index"], r["order"], r["pipeline"], r["refine"] or "-", f(r["gain"], 2), f"{r['estimator'] or '-'} ({f(r['sigma_mm'], 2)})", ", ".join(map(str, names)), r["n_items"]])
     L += md_table(head, body) + [""]
     nsame = sum(1 for r in rows if r["name_same"]) if rows else 0
     L += [f"Names equal to the all-frame run: {nsame} of {len(rows)} item rows. Refinement refused or estimator changed against the all-frame run: "
@@ -329,14 +417,14 @@ def deviation_md(rows: list[dict], rule: dict, t3: dict, scans_items: dict) -> s
 def cost_md(costs: list[dict], model: dict, plan: dict, fetch: Path, variants: list[dict]) -> str:
     L = ["# Frame subsampling: cost per scan (CPU and GPU seconds, upload size), measured on the chain's own logs", "",
          "CPU seconds = prep + lift-a + bundle + the run cells (2 pipelines, automatic order) + the run-M cells (2 pipelines, masks-first order) of the scan, as the runner printed them (one thread, one day-partition node; "
-         "the same code on another node, another time, varies by 1.2-1.9 x, so the replicates over phases are shown). GPU seconds = the 8B namer + SAM 3 pass A + SAM 3 pass B of the scan; the fixed seconds of a GPU job "
+         "the same code on another node, another time, varies by 1.2-1.9 x, so the replicates over phases are shown). GPU seconds = the 8B namer + SAM 3 pass A + SAM 3 pass B of the scan (pass B runs only for a scan whose A5 names hold a prompt that pass A did not dump: column 'pass B'); the fixed seconds of a GPU job "
          "(server and model start-up) are not in them. Upload = bytes of the folder the upload sends (rgb, depth, conf, frames.jsonl, meta.json, subsample.json).", ""]
     traj = {v["folder"]: v.get("trajectory") or {} for v in variants}
-    head = ["scan", "N", "phase", "frames", "upload MB", "CPU s", "GPU s", "complete", "deg per kept frame", "median step deg"]
+    head = ["scan", "N", "phase", "frames", "upload MB", "CPU s", "GPU s", "pass B", "complete", "deg per kept frame", "median step deg"]
     body = []
     for c in sorted(costs, key=lambda c: (c["scan"], 10 ** 6 if c["n"] == "all" else c["n"], c["phase_index"])):
         tr = traj.get(c["folder"], {})
-        body.append([short(c["scan"]), c["n"], c["phase_index"], c["frames"], f(c["upload_bytes"] / 1e6, 1), f(c["cpu_s"], 0), f(c["gpu_s"], 0), "yes" if c["complete"] else "NO",
+        body.append([short(c["scan"]), c["n"], c["phase_index"], c["frames"], f(c["upload_bytes"] / 1e6, 1), f(c["cpu_s"], 0), f(c["gpu_s"], 0), c["pass_b"], "yes" if c["complete"] else "NO",
                      f(tr.get("azimuth_deg_per_kept_frame"), 2), f(tr.get("median_step_deg_kept"), 2)])
     L += md_table(head, body) + [""]
     L += ["## Per scan and N: mean over the phases (min - max)", ""]
@@ -354,6 +442,7 @@ def cost_md(costs: list[dict], model: dict, plan: dict, fetch: Path, variants: l
     acc = D.cost_report(Path(fetch), plan)
     L += [f"GPU jobs of the chain: {len(acc['gpu_jobs'])}, {acc['gpu_seconds']} s = {acc['gpu_seconds'] / 3600:.2f} GPU-h. Types: "
           + ", ".join(sorted({(j['partition'] or '?') for j in acc['gpu_jobs']})) + ".", ""]
+    L += md_table(["job", "name", "partition (GPU type)", "elapsed s", "node"], [[j["job"], j["name"], j["partition"] or "?", j["elapsed_s"], j["node"]] for j in acc["gpu_jobs"]]) + [""]
     L += ["## Fitted cost model (fixed + per-frame seconds, affine fit over the scans of this chain)", ""]
     L += md_table(["stage", "fixed s", "s per frame", "scans"], [[k, v["fixed_s"], v["per_frame_s"], v["points"]] for k, v in model["fits"].items()]) + [""]
     L += [f"GPU: SAM 3 pass A {model['dump_a']} s/frame, pass B {model['dump_b']} s/frame, 8B namer {model['namer_per_scan_s']} s/scan, fixed seconds of a GPU job: stage a {model['gpu_a_fixed_s']}, stage b {model['gpu_b_fixed_s']}.", ""]
@@ -456,6 +545,9 @@ def cmd_measure(a) -> int:
     (out / "recommendation.json").write_text(json.dumps(rule, indent=1))
     t3 = parse_t3(Path(a.real_check))
     (out / "deviation.md").write_text(deviation_md(rows, rule, t3, {}))
+    ov = phase_overlap(work)
+    if ov:
+        (out / "phase_overlap.md").write_text(phase_overlap_md(ov))
     costs = scan_costs(fetch, plan)
     write_csv(out / "cost_rows.csv", [{k: v for k, v in c.items() if k != "stages"} for c in costs])
     base = D.load_cost(Path(a.cost_model))
@@ -471,7 +563,7 @@ def cmd_measure(a) -> int:
     if (fetch / "stage_times.csv").is_file():
         (out / "stage_times.csv").write_text((fetch / "stage_times.csv").read_text())
     rec = ["# Recommendation by the rule fixed before the measurement (docs/REAL_SUBSAMPLE.md section 0)", "", rule["rule"] + ".", ""]
-    rec += md_table(["N", "cells", "worst |dev| %", "missing items", "qualifies"], [[n, v["cells"], f(v["worst_abs_dev_pct"], 3), v["missing_items"], "yes" if v["qualifies"] else "no"] for n, v in rule["per_n"].items()]) + [""]
+    rec += md_table(["N", "cells", "worst abs deviation %", "missing items", "qualifies"], [[n, v["cells"], f(v["worst_abs_dev_pct"], 3), v["missing_items"], "yes" if v["qualifies"] else "no"] for n, v in rule["per_n"].items()]) + [""]
     rec += [f"**Recommended: {'all frames' if rule['recommended'] == 'all' else 'N = ' + str(rule['recommended'])}.**", ""]
     (out / "recommendation.md").write_text("\n".join(rec))
     print("\n".join(rec))
