@@ -456,10 +456,10 @@ def test_claims_cover_both_repeats_once_and_the_check_marks_a_bad_row_dead(tmp_p
 
 
 # ------------------------------------------------------------------------------------------------------------------------ lists
-def _qa(sid, rep, ok=True, gates=(), extra=()):
+def _qa(sid, rep, ok=True, gates=(), extra=(), tol=None):
     reasons = [f"qa_gate: synth.qa_gate on the repeat scan: {list(gates)}"] if gates else []
     reasons += list(extra)
-    return {"sid": sid, "rep": rep, "ok": ok, "reasons": reasons, "identity_tolerance": None, "checks": {"scan_present": {"ok": True}, "qa_gate": {"ok": not gates, "failed": list(gates)}},
+    return {"sid": sid, "rep": rep, "ok": ok, "reasons": reasons, "identity_tolerance": tol, "checks": {"scan_present": {"ok": True}, "qa_gate": {"ok": not gates, "failed": list(gates)}},
             "capture_pair": {"drift": {"trans_diff_mm_median": 10.0, "rot_diff_deg_median": 1.0, "trans_a_mm_median": 8.0, "trans_b_mm_median": 9.0, "rot_a_deg_median": 1.0, "rot_b_deg_median": 1.2}, "luminance_ratio_rep_over_t2": 1.02}}
 
 
@@ -700,6 +700,55 @@ def test_e2_causes_of_failing_repeats(tmp_path):
     assert v["class"] == "e2_only" and v["frames"][0]["frame"] == 1 and v["frames"][0]["min_depth_m"] == pytest.approx(0.05, abs=1e-6) and v["distractors"][0]["name"] == "bottle"
     assert "bottle" in R.e2_causes_markdown(res) and "rep2/s992202" in R.e2_causes_markdown(res)
 
+
+
+def test_lists_cli_and_finalize_checks(tmp_path):
+    """`lists` through main() (files, e2-only lists, scene table) and tools.valrep_finalize on them: FINAL_OK for a consistent run, FINAL_FAILED with the reason for a pending pair / an inconsistent list."""
+    from test_valcap import vrow
+    from tools import valrep_finalize as FIN
+    tol = {"rel": 1e-12, "abs": 1e-12}
+    ids = ["s992200", "s992201", "s992202"]
+    m = tmp_path / "manifest.jsonl"
+    m.write_text("".join(json.dumps(vrow(sd, recipe="v1", seed=993)) + "\n" for sd in ids))
+    idf = tmp_path / "ids.txt"
+    idf.write_text("".join(sd + "\n" for sd in ids))
+    out = tmp_path / "out"
+    qd = out / "qa"
+    for k in (2, 3):
+        (qd / f"rep{k}").mkdir(parents=True)
+    for sd in ids:
+        for k in (2, 3):
+            (qd / f"rep{k}" / f"{sd}.json").write_text(json.dumps(_qa(sd, k, tol=tol)))
+    (qd / "rep3" / "s992201.json").write_text(json.dumps(_qa("s992201", 3, ok=False, gates=("E2_near_plane",), tol=tol)))
+    for sd in ids:
+        for k in (2, 3):
+            if not (sd == "s992201" and k == 3):
+                (out / f"rep{k}" / "scans" / sd).mkdir(parents=True)
+                (out / f"rep{k}" / "scans" / sd / "gt.json").write_text("{}")
+    d3 = out / "rep3" / "scans" / "s992201" / "gt" / "depth_clean"
+    d3.mkdir(parents=True)
+    for i in range(32):
+        a = np.full(256 * 192, 0.3, "<f4")
+        a[4] = 0.05 if i == 26 else 0.3
+        a.tofile(d3 / f"{i:06d}.f32")
+    dest = out / "lists"
+    lists_cmd = ["lists", "--manifest", str(m), "--ids", str(idf), "--out", str(out), "--qa-dir", str(qd), "--dest", str(dest)]
+    assert R.main(lists_cmd) == 0
+    assert (dest / "val_plates_3valid.txt").read_text() == "s992200\ns992202\n" and (dest / "val_plates_ge2valid.txt").read_text() == "s992200\ns992201\ns992202\n"
+    assert (dest / "val_plates_rep3_e2only.txt").read_text() == "s992201\t26\n" and (dest / "val_plates_rep2_e2only.txt").read_text() == ""
+    assert "s992201" in (dest / "val_plates_rep_failed.tsv").read_text() and "e2_only" in (dest / "scene_table.tsv").read_text()
+    assert FIN.main(["--out", str(out), "--lists", str(dest), "--manifest", str(m), "--ids", str(idf)]) == 0 and (dest / "FINAL_OK").exists()
+    ok = json.loads((dest / "FINAL_OK").read_text())
+    assert ok["n_3valid"] == 2 and ok["n_ge2valid"] == 3 and ok["n_failed_repeats"] == 1 and set(ok["sha256"]) >= {"val_plates_3valid.txt", "valrep_summary.json"}
+    (dest / "val_plates_3valid.txt").write_text("s992200\n")                                           # an inconsistent list is caught
+    assert FIN.main(["--out", str(out), "--lists", str(dest), "--manifest", str(m), "--ids", str(idf)]) == 1 and (dest / "FINAL_FAILED.json").exists() and not (dest / "FINAL_OK").exists()
+    assert "3-valid" in " ".join(json.loads((dest / "FINAL_FAILED.json").read_text())["problems"])
+    (qd / "rep3" / "s992202.json").unlink()                                                             # a pending pair is caught
+    assert R.main(lists_cmd) == 0
+    assert FIN.main(["--out", str(out), "--lists", str(dest), "--manifest", str(m), "--ids", str(idf)]) == 1
+    assert any("pending" in p for p in json.loads((dest / "FINAL_FAILED.json").read_text())["problems"])
+    with pytest.raises(ValueError, match="identity tolerance"):                                         # records of another tolerance are refused
+        R.main(lists_cmd + ["--identity-tol-rel", "0", "--identity-tol-abs", "0"])
 
 def test_no_picture_is_written_and_no_sealed_file_is_touched():
     src = Path(R.__file__).read_text()
