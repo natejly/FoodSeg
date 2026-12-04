@@ -161,6 +161,8 @@ COMPACT = [   # (block, label, cell)
     ("from the live configuration, one factor at a time", "generic / name floor 0.2 / 0.2", "O_food02"),
     ("from the live configuration, one factor at a time", "generic floor 0.4", "O_food04"),
     ("from the live configuration, one factor at a time", "generic / name floor 0.5 / 0.5", "O_food05"),
+    ("from the live configuration, one factor at a time", "every 2nd frame given to SAM 3 and the pipeline (146 / 104 frames)", "O_stride2"),
+    ("from the live configuration, one factor at a time", "every 4th frame (73 / 52 frames)", "O_stride4"),
     ("sensitivity (not a difference between the two configurations)", "generic masks eroded 1 px (1008 grid)", "O_erode1"),
     ("sensitivity (not a difference between the two configurations)", "generic masks dilated 1 px (1008 grid)", "O_dilate1"),
 ]
@@ -196,7 +198,7 @@ def main(argv=None) -> None:
     ap.add_argument("--cells", type=Path, required=True)
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--only", default=None)
-    ap.add_argument("--exclude", default="", help="cells left out of the tables (O_stride2 / O_stride4: the replay on subset work dirs is invalid, see docs/REAL_MASKS.md)")
+    ap.add_argument("--exclude", default="", help="cells left out of the tables")
     a = ap.parse_args(argv)
     cells = {k: v for k, v in load(a.cells).items() if k[0] not in set(a.exclude.split(","))}
     rows, names = build(cells, a.only.split(",") if a.only else None)
