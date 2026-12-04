@@ -1,0 +1,34 @@
+# 2026-12-04T05:55:34-05:00
+4616385e4b21f2e5e22c875b65679185cbccfa95de42542b9166f7dc3d57160f  /nfs/roberts/project/cpsc4900/cpsc4900_njl36/checkpoints/hf_cache/hub/models--facebook--sam3/snapshots/3c879f39826c281e95690f02c7821c4de09afae7/config.json
+9999e2341ceef5e136daa386eecb55cb414446a00ac2b55eb2dfd2f7c3cf8c9e  /nfs/roberts/project/cpsc4900/cpsc4900_njl36/checkpoints/hf_cache/hub/models--facebook--sam3/snapshots/3c879f39826c281e95690f02c7821c4de09afae7/sam3.pt
+5c72a170d2a4a1a3bc5adad2e689ae28138a9700e5b8c96c0266331e86c0acce  /nfs/roberts/project/cpsc4900/cpsc4900_njl36/checkpoints/hf_cache/hub/models--Qwen--Qwen3-VL-8B-Instruct/snapshots/0c351dd01ed87e9c1b53cbc748cba10e6187ff3b/chat_template.json
+5cd452860dc1e9c29dd71cc3cef7f39b338b7a40793f7a260655c2d3568f3661  /nfs/roberts/project/cpsc4900/cpsc4900_njl36/checkpoints/hf_cache/hub/models--Qwen--Qwen3-VL-8B-Instruct/snapshots/0c351dd01ed87e9c1b53cbc748cba10e6187ff3b/config.json
+8469742d1fce0de951c8909b26a2c0c0d8490837ce476efb114da9e0cefc4d44  /nfs/roberts/project/cpsc4900/cpsc4900_njl36/checkpoints/hf_cache/hub/models--Qwen--Qwen3-VL-8B-Instruct/snapshots/0c351dd01ed87e9c1b53cbc748cba10e6187ff3b/generation_config.json
+d5d0aef0eb170fc7453a296c43c0849a56f510555d3588e4fd662bb35490aefa  /nfs/roberts/project/cpsc4900/cpsc4900_njl36/checkpoints/hf_cache/hub/models--Qwen--Qwen3-VL-8B-Instruct/snapshots/0c351dd01ed87e9c1b53cbc748cba10e6187ff3b/model-00001-of-00004.safetensors
+8be88fb5501e4d5719a6d4cc212e6a13480330e74f3e8c77daa1a68f199106b5  /nfs/roberts/project/cpsc4900/cpsc4900_njl36/checkpoints/hf_cache/hub/models--Qwen--Qwen3-VL-8B-Instruct/snapshots/0c351dd01ed87e9c1b53cbc748cba10e6187ff3b/model-00002-of-00004.safetensors
+83de00eafe6e0d57ccd009dbcf71c9974d74df2f016c27afb7e95aafd16b2192  /nfs/roberts/project/cpsc4900/cpsc4900_njl36/checkpoints/hf_cache/hub/models--Qwen--Qwen3-VL-8B-Instruct/snapshots/0c351dd01ed87e9c1b53cbc748cba10e6187ff3b/model-00003-of-00004.safetensors
+0a88b98e9f96270973f567e6a2c103ede6ccdf915ca3075e21c755604d0377a5  /nfs/roberts/project/cpsc4900/cpsc4900_njl36/checkpoints/hf_cache/hub/models--Qwen--Qwen3-VL-8B-Instruct/snapshots/0c351dd01ed87e9c1b53cbc748cba10e6187ff3b/model-00004-of-00004.safetensors
+520b2e05079402e9468a8701d03d1154d14b2599593afb6effa7fb60c1bff070  /nfs/roberts/project/cpsc4900/cpsc4900_njl36/checkpoints/hf_cache/hub/models--Qwen--Qwen3-VL-8B-Instruct/snapshots/0c351dd01ed87e9c1b53cbc748cba10e6187ff3b/model.safetensors.index.json
+27225450ac9c6529872ee1924fcb0962ff5634834f817040f444118116f4e516  /nfs/roberts/project/cpsc4900/cpsc4900_njl36/checkpoints/hf_cache/hub/models--Qwen--Qwen3-VL-8B-Instruct/snapshots/0c351dd01ed87e9c1b53cbc748cba10e6187ff3b/preprocessor_config.json
+c2da771801886ad9ae98181793ffd3dfb7f1af30f6f7c6a4e15d7dbba52e2399  /nfs/roberts/project/cpsc4900/cpsc4900_njl36/checkpoints/hf_cache/hub/models--Qwen--Qwen3-VL-8B-Instruct/snapshots/0c351dd01ed87e9c1b53cbc748cba10e6187ff3b/tokenizer_config.json
+a5d85b6dcc535e6b93115a9ef287e6132fdbf30270da6218194ba742261173c7  /nfs/roberts/project/cpsc4900/cpsc4900_njl36/checkpoints/hf_cache/hub/models--Qwen--Qwen3-VL-8B-Instruct/snapshots/0c351dd01ed87e9c1b53cbc748cba10e6187ff3b/tokenizer.json
+7768af27c1fafa9cc9011c1dc20067e03f8915e03b63504550e11d5066986d13  /nfs/roberts/project/cpsc4900/cpsc4900_njl36/checkpoints/hf_cache/hub/models--Qwen--Qwen3-VL-8B-Instruct/snapshots/0c351dd01ed87e9c1b53cbc748cba10e6187ff3b/video_preprocessor_config.json
+ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910  /nfs/roberts/project/cpsc4900/cpsc4900_njl36/checkpoints/hf_cache/hub/models--Qwen--Qwen3-VL-8B-Instruct/snapshots/0c351dd01ed87e9c1b53cbc748cba10e6187ff3b/vocab.json
+2863f3cf1e1b4de262ac109e65a4f80b92824102d18396198101b1db1d827cd7  /nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/name3d/b0/vocab.json
+72d83ac9089bebddf28131b9953908acaf0a5740b868263c8aaac7c40b97991c  /nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/name3d/models/minicpmv46/config.json
+355e944b910ce784e4c561d67b8e7fee9c6c89385cc790e5a6affb7747b1f118  /nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/name3d/models/minicpmv46/generation_config.json
+e965c137dbedce64d7e8616f512fc40f7676733492494ce06586f0e3c74b7bc9  /nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/name3d/models/minicpmv46/MANIFEST.json
+aa67da5820411176d0f9593a00265bc25a73c45f62dc5a605a93b1b5516a0d34  /nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/name3d/models/minicpmv46/model.safetensors
+eb7cd430865c06eeaad22fcd28c6c606ce26b6fd54d3d6d0e99370779b3197a5  /nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/name3d/models/minicpmv46/preprocessor_config.json
+f08d15030f1157ca8826aa92f64408dba6ecf50292f5dd74a6287d6aec0c4660  /nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/name3d/models/minicpmv46/tokenizer_config.json
+33861e37bb955af1e3f3061182b820f347eba2b9c2c1011c82794bf0d6e77b54  /nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/name3d/models/minicpmv46/tokenizer.json
+73477b47ae9a395f008f993ebd8fb5c16ce0b5e8419ffdf2f5b2183b260f9cff  /nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/name3d/models/siglip2_so400m/config.json
+5def81c386fcde953fea0688c1ae9c18e71dd51a2e4352d756c2604a016d9005  /nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/name3d/models/siglip2_so400m/MANIFEST.json
+9f4f4a49f908ef0c979bce8ff5a5c0e88882dc6c5dc4304387cbbd152558e2c2  /nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/name3d/models/siglip2_so400m/model.safetensors
+fb2817d3523ca3b666c859f15320c7138416bc38ffc515e2963f78c868c51c90  /nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/name3d/models/siglip2_so400m/preprocessor_config.json
+baec30ea10906f16adb8c18af7a34023002c1746542612b8b41c9f09e1351351  /nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/name3d/models/siglip2_so400m/special_tokens_map.json
+14afe629fe4959b9e0d51e1852b8d9f7ad074f90a1a7125a4fcdd17f06e78fc8  /nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/name3d/models/siglip2_so400m/tokenizer_config.json
+cb9140fae3ac5122c972d37adf83e1248471a38147ad76f8215c8872c6fd8322  /nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/name3d/models/siglip2_so400m/tokenizer.json
+# versions
+vlm env: vllm 0.31.0 transformers 5.17.0 torch 2.13.0+cu130
+ModuleNotFoundError: No module named 'transformers'
