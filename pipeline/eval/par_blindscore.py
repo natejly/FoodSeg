@@ -60,7 +60,7 @@ HARM_EXTRAS_PER_SCENE = 0.25       # 7.3 (5)
 HARM_CRASH_PP = 2.0                # 7.3 (6)
 SEG_KCAL_TOL_PTS = 3.0             # 7.4  SEG admitted iff C3 kcal U < +3.0
 HOLM_FAMILY = ("H2", "H3a", "H4", "H5")   # 4.2 / B9.3
-FLOAT_TOL = 1e-9                   # tolerance for the "<=" tests on floats
+FLOAT_TOL = 1e-9                   # the value of --tie-tolerance that treats floating point noise as a tie (default 0: strict)
 
 SPEC_ARMS = ["BASE", "CAP", "SEG", "FROZEN1", "NAM8",
              "GTM_T0", "GTM_T2", "ORN_T0", "ORN_T2"]           # 2.1
@@ -159,9 +159,10 @@ AMBIGUITIES = [
          default="(a)", switch="-"),
     dict(id="A16", section="3.6 / 3.5",
          quote="share of items with APE <= 10 %; the shares of items improved / worse",
-         readings=["(a) inclusive '<= 10' and 'tied' = |difference| <= 1e-9 (percent scale), so floating point noise of 10.000000000000009 against 9.999999999999998 is a tie",
-                   "(b) strict floating point comparisons"],
-         default="(a)", switch="-"),
+         readings=["(a) strict floating point comparisons: improved = APE(B) < APE(A), worse = APE(B) > APE(A), '<= 10' inclusive (the literal reading)",
+                   "(b) 'tied' = |difference| <= 1e-9 (percent scale), so floating point noise (10.000000000000009 against 9.999999999999998) is a tie and counts for neither improved nor worse"],
+         default="(a)  [changed after the freeze: the frozen default was (b); the official DEV summary counts a 6.4e-13 difference as 'worse', which is the literal reading]",
+         switch="--tie-tolerance X (1e-9 selects (b))"),
     dict(id="A17", section="7.4",
          quote="Ship the admitted non-BASE candidate with the lower point estimate of median strict APE (exact tie: CAP)",
          readings=["(a) the absolute median strict APE of the two arms", "(b) the C2 / C3 deltas (same order, same tie)"],
@@ -200,6 +201,12 @@ AMBIGUITIES = [
          readings=["(a) items with an empty family form one extra cluster named ''; the extra volume share of a crash cell is undefined",
                    "(b) such items are dropped; a crash cell has share 0"],
          default="(a)", switch="-"),
+    dict(id="A28", section="5 S4 / B9.5",
+         quote="scenes with no item whose manifest mesh_in_old_pool is true",
+         readings=["(a) an unset (empty) flag is not true: a scene qualifies unless one of its items carries the flag true (the literal reading); with no flag in the rows every scene qualifies and S4 equals the primary rows",
+                   "(b) a scene qualifies only if all its items carry the flag false; scenes with an unset flag are left out (S4 is then not computable without a manifest)"],
+         default="(a)  [changed after the freeze: the frozen default was (b); the official DEV summary computes S4 with every scene]",
+         switch="--s4-unknown not_true|exclude"),
     dict(id="A23", section="3.7 (4)",
          quote="Compute statistics only from those CSVs",
          readings=["(a) the per-item values are recomputed from the primitive columns of the CSV with exact (round-trip) float parsing",
@@ -659,6 +666,8 @@ class Cfg:
         self.found_only_clusters = "all"
         self.item_values = "recomputed"
         self.subset_clusters = "scenes_with_items"
+        self.tie_tol = 0.0
+        self.s4_unknown = "not_true"
         self.exploratory = False
         self.family = True
         self.sensitivity = True
@@ -976,7 +985,7 @@ def build_tables(root, cfg, restrict_arms=None):
             found=found, found_f=found.astype(float), miss=(~found).astype(float), V_hat=vh, ape=ape,
             signed=signed, signed_all=signed_all, exact=exact.astype(float), price=price.astype(float),
             exact_rec=exact_rec.astype(float), exact_pub=exact_pub.astype(float),
-            pred_kcal=pk, k_ape=k_ape_m, ape_le10=(ape <= APE_LE_THRESHOLD + FLOAT_TOL).astype(float),
+            pred_kcal=pk, k_ape=k_ape_m, ape_le10=(ape <= APE_LE_THRESHOLD + cfg.tie_tol).astype(float),
             ape_cap=np.minimum(ape, APE_CAP), present=present)
 
         # -- published vs recomputed per-item columns (checks)
@@ -1513,8 +1522,8 @@ def score_root(T, cfg, eng, variants=(), s9=None, extra_notes=None, mroot=None):
         # paired item differences next to the difference of medians (3.5)
         d = T.I[ab]["ape"][V_all.items] - T.I[aa]["ape"][V_all.items]
         PAIR[cname] = dict(median=float(np.median(d)) if d.size else float("nan"),
-                           improved=_share(d, lambda z: z < -FLOAT_TOL), worse=_share(d, lambda z: z > FLOAT_TOL),
-                           tied=_share(d, lambda z: np.abs(z) <= FLOAT_TOL))
+                           improved=_share(d, lambda z: z < -cfg.tie_tol), worse=_share(d, lambda z: z > cfg.tie_tol),
+                           tied=_share(d, lambda z: np.abs(z) <= cfg.tie_tol))
         lab = f"{cname}: {ab} - {aa}"
         rec.add("3.5 " + cname, lab, "all", "vol_ape_paired_item_diff_median", PAIR[cname]["median"], n_scenes=V_all.n, n_items=int(d.size),
                 note="median of the paired item differences (not the difference of medians)")
@@ -1527,8 +1536,8 @@ def score_root(T, cfg, eng, variants=(), s9=None, extra_notes=None, mroot=None):
             ds = T.C[ab]["tot_k_ape"][V_kcal.scene_idx] - T.C[aa]["tot_k_ape"][V_kcal.scene_idx]
             rec.add("3.5 " + cname, lab, "kcal_pop", "kcal_scan_ape_paired_diff_median", float(np.median(ds[np.isfinite(ds)])) if np.isfinite(ds).any() else float("nan"),
                     n_scenes=V_kcal.n, n_items=int(np.isfinite(ds).sum()))
-            rec.add("3.5 " + cname, lab, "kcal_pop", "kcal_scan_share_scenes_improved", _share(ds, lambda z: z < -FLOAT_TOL), n_scenes=V_kcal.n)
-            rec.add("3.5 " + cname, lab, "kcal_pop", "kcal_scan_share_scenes_worse", _share(ds, lambda z: z > FLOAT_TOL), n_scenes=V_kcal.n)
+            rec.add("3.5 " + cname, lab, "kcal_pop", "kcal_scan_share_scenes_improved", _share(ds, lambda z: z < -cfg.tie_tol), n_scenes=V_kcal.n)
+            rec.add("3.5 " + cname, lab, "kcal_pop", "kcal_scan_share_scenes_worse", _share(ds, lambda z: z > cfg.tie_tol), n_scenes=V_kcal.n)
         if fam_all is not None:
             for mname in FAMILY_METRICS:
                 r = contrast(eng, T, fam_all, mname, ab, aa, cfg, MI)
@@ -1732,11 +1741,18 @@ def _sensitivity(rec, eng, T, cfg, M, N, variants, s9, notes, SENS):
                 rec.add("5 S3", "list", "family_status=" + st, "n_scenes", float(k), n_scenes=k, note="counts only")
     else:
         notes.append("S3 not computed: family_fresh is empty in the rows")
-    if T.has_old:
-        sm = (~T.scene_tab["any_old_mesh"]) & (~T.scene_tab["old_unknown"])
-        row("5 S4", "S4_scenes_without_old_pool_mesh", make_view(T, "S4_scenes_without_old_pool_mesh", scene_mask=sm))
+    if cfg.s4_unknown == "exclude":
+        if T.has_old:
+            sm = (~T.scene_tab["any_old_mesh"]) & (~T.scene_tab["old_unknown"])
+            row("5 S4", "S4_scenes_without_old_pool_mesh", make_view(T, "S4_scenes_without_old_pool_mesh", scene_mask=sm))
+        else:
+            notes.append("S4 not computed: mesh_in_old_pool is empty in the rows")
     else:
-        notes.append("S4 not computed: mesh_in_old_pool is empty in the rows")
+        # "scenes with no item whose manifest mesh_in_old_pool is true": an unset flag is not true (A28)
+        sm = ~T.scene_tab["any_old_mesh"]
+        row("5 S4", "S4_scenes_without_old_pool_mesh", make_view(T, "S4_scenes_without_old_pool_mesh", scene_mask=sm))
+        if not T.has_old:
+            notes.append("S4: mesh_in_old_pool is empty in the rows, so no scene has an item with the flag true and the row equals the primary rows")
     cv = master.convexity.to_numpy(float)
     fin = np.isfinite(cv)
     if fin.any():
@@ -1996,6 +2012,11 @@ def build_parser():
                     help="diagnostic: statistics read the published ape / signed / k_ape instead of the recomputed values")
     ap.add_argument("--subset-clusters", choices=["scenes_with_items", "all_scenes"], default="scenes_with_items",
                     help="clusters of an item-level subset row (S3, S5): scenes holding a subset item (default) or every scene of the list")
+    ap.add_argument("--tie-tolerance", type=float, default=0.0, dest="tie_tol",
+                    help="absolute tolerance (percent points) under which two APE values are tied and an APE counts as <= 10 "
+                         "(default 0: strict floating point comparison; 1e-9 treats float noise as a tie)")
+    ap.add_argument("--s4-unknown", choices=["not_true", "exclude"], default="not_true",
+                    help="S4: a scene whose items carry no mesh_in_old_pool flag counts as 'no item with the flag true' (default) or is left out")
     ap.add_argument("--exploratory", action="store_true",
                     help="mark the run as an exploratory root (S10 e2only, family M, S9, a variant): labels are printed as 'no label' (B12)")
     ap.add_argument("--no-family", action="store_true", help="skip the family-clustered intervals (B2)")
@@ -2012,7 +2033,8 @@ def main(argv=None):
               missed_share_basis=a.missed_share_basis, pct_method=a.pct_method, label_precedence=a.label_precedence,
               mass_suspect_source=a.mass_suspect_source, item_kcal_scope=a.item_kcal_scope,
               found_only_clusters=a.found_only_clusters, item_values=a.item_values, subset_clusters=a.subset_clusters,
-              exploratory=a.exploratory, family=not a.no_family, sensitivity=not a.no_sensitivity, force=a.force)
+              tie_tol=a.tie_tol, s4_unknown=a.s4_unknown, exploratory=a.exploratory, family=not a.no_family,
+              sensitivity=not a.no_sensitivity, force=a.force)
     try:
         root = Root(a.rows)
         T = build_tables(root, cfg)

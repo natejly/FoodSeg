@@ -521,7 +521,7 @@ EXP_FROZEN_KCAL = {"kcal_scan_ape_median": 12.5, "kcal_scan_ape_mean": 32.5, "kc
 
 
 def test_single_arm_quantities_by_hand(tmp_path):
-    T, recs, summary = records_of(hand_root(tmp_path))
+    T, recs, summary = records_of(hand_root(tmp_path), tie_tol=1e-9)
     for arm, exp, expk in (("BASE", EXP_BASE, EXP_BASE_KCAL), ("FROZEN1", EXP_FROZEN, EXP_FROZEN_KCAL)):
         for stat, v in exp.items():
             assert val(recs, arm, stat) == pytest.approx(v, rel=1e-9, abs=1e-9), (arm, stat)
@@ -544,7 +544,7 @@ def test_single_arm_quantities_by_hand(tmp_path):
 
 
 def test_contrasts_by_hand(tmp_path):
-    T, recs, summary = records_of(hand_root(tmp_path))
+    T, recs, summary = records_of(hand_root(tmp_path), tie_tol=1e-9)
     c1 = "C1: FROZEN1 - BASE"
     exp = {"vol_ape_median_delta": -7.5,               # 12.5 - 20: a difference of medians ...
            "signed_found_median_delta": -2.5,          # items found in BOTH arms: 5 -> 2.5
@@ -1025,6 +1025,11 @@ def test_sensitivity_rows_by_hand(tmp_path):
     assert got[("FROZEN1", "kcal_scan_ape_median")]["value"] == pytest.approx(20.0)
     assert got[("C1:", "kcal_scan_ape_median_delta")]["value"] == pytest.approx(-5.0)
     assert got[("C1:", "kcal_scan_ape_median_delta")]["n_scenes"] == 5
+    # S4 under the other reading of unset flags: every flag is set here, so the same scenes qualify and the same row results
+    _, recs_x, _ = records_of(manifest_root(tmp_path, name="man_x"), boot=120, s4_unknown="exclude")
+    s4a = [r for r in recs if r["subset"] == "S4_scenes_without_old_pool_mesh"]
+    s4b = [r for r in recs_x if r["subset"] == "S4_scenes_without_old_pool_mesh"]
+    assert len(s4a) == len(s4b) == 3 and [(r["value"], r["n_scenes"]) for r in s4a] == [(r["value"], r["n_scenes"]) for r in s4b]
     # S3 family status, counts only
     cnt = {r["subset"]: r["value"] for r in recs if r["section"] == "5 S3" and r["statistic"] == "n_scenes"}
     assert cnt == {"family_status=fresh_only": 2.0, "family_status=mixed": 2.0, "family_status=seen_only": 2.0}
@@ -1033,10 +1038,39 @@ def test_sensitivity_rows_by_hand(tmp_path):
 def test_sensitivity_rows_skipped_when_the_manifest_is_empty(tmp_path):
     T, recs, s = records_of(hand_root(tmp_path), boot=50)           # DEV-like: family_fresh, mesh_in_old_pool, volume_source empty
     subsets = {r["subset"] for r in recs}
-    assert not any(x.startswith(("S3_", "S4_", "S8_", "S11_")) for x in subsets)
+    assert not any(x.startswith(("S3_", "S8_", "S11_")) for x in subsets)
     assert {"S5_convex_items", "S6_recipe_v1", "S7_kcal_ok_scenes_incl_mass_suspect"} <= subsets
-    for tag in ("S3", "S4", "S8", "S11"):
+    for tag in ("S3", "S8", "S11"):
         assert any(n.startswith(tag + " not computed") for n in s["notes"]), tag
+    # S4 (A28): an unset flag is not true, so every scene qualifies and the row equals the primary contrast
+    s4 = [r for r in recs if r["subset"] == "S4_scenes_without_old_pool_mesh" and r["statistic"] == "vol_ape_median_delta"][0]
+    c1 = pick(recs, "2.2", "C1: FROZEN1 - BASE", "all", "vol_ape_median_delta")
+    assert (s4["value"], s4["ci_low"], s4["ci_high"], s4["n_scenes"], s4["n_items"]) == (c1["value"], c1["ci_low"], c1["ci_high"], 6, 12)
+    assert any(n.startswith("S4: mesh_in_old_pool is empty") for n in s["notes"])
+    # the alternative reading leaves such scenes out (and then S4 cannot be computed without a manifest)
+    _, recs2, s2 = records_of(hand_root(tmp_path, name="h2"), boot=50, s4_unknown="exclude")
+    assert not any(r["subset"].startswith("S4_") for r in recs2)
+    assert any(n.startswith("S4 not computed") for n in s2["notes"])
+
+
+def test_strict_comparisons_by_default_and_the_tie_tolerance_switch(tmp_path):
+    # BASE predicts 110 / 90 (APE 10.000000000000009 / 9.999999999999998: equal as numbers, unequal as floats) and, for
+    # the third item, the same volume as FROZEN1 (an exact tie)
+    spec = {"BASE": dict(v=lambda i, g: 110 if g == 1 else (90 if g == 2 else 120)),
+            "FROZEN1": dict(v=lambda i, g: 90 if g == 1 else (110 if g == 2 else 120))}
+    path = generic_root(str(tmp_path / "t"), 4, spec, per_scene=3)
+    _, recs, _ = records_of(path, boot=30)                                 # strict: g=1 'improved', g=2 'worse', g=3 tied
+    c1 = "C1: FROZEN1 - BASE"
+    assert val(recs, c1, "share_items_improved", section="3.5") == pytest.approx(1 / 3)
+    assert val(recs, c1, "share_items_worse", section="3.5") == pytest.approx(1 / 3)
+    assert val(recs, c1, "share_items_tied", section="3.5") == pytest.approx(1 / 3)
+    assert val(recs, "BASE", "ape_le10_share") == pytest.approx(1 / 3)      # 10.000000000000009 is not <= 10, 9.999999999999998 is
+    _, recs, _ = records_of(path, boot=30, tie_tol=1e-9)                    # tolerant: float noise is a tie, <= 10 holds for both
+    assert val(recs, c1, "share_items_improved", section="3.5") == 0.0
+    assert val(recs, c1, "share_items_worse", section="3.5") == 0.0
+    assert val(recs, c1, "share_items_tied", section="3.5") == 1.0
+    assert val(recs, "BASE", "ape_le10_share") == pytest.approx(2 / 3)
+    assert pb.Cfg().tie_tol == 0.0
 
 
 def test_variant_roots_s1_s2_and_s9(tmp_path):
@@ -1432,7 +1466,7 @@ def test_randomized_cross_check_against_a_naive_recomputation(tmp_path):
     d = boot(ape_b, med)
     check(pick(recs, "3.2", "BASE", "all", "vol_ape_median"), expect(med(ape_b), d), p=False)
     allb = np.concatenate(ape_b)
-    assert val(recs, "BASE", "ape_le10_share") == pytest.approx(np.mean(allb <= 10 + 1e-9))
+    assert val(recs, "BASE", "ape_le10_share") == pytest.approx(np.mean(allb <= 10))
     assert val(recs, "FROZEN1", "ape_p90") == pytest.approx(np.percentile(np.concatenate(ape_f), 90))
     assert val(recs, "FROZEN1", "crashed_scenes") == float(crash_f.sum())
     assert val(recs, "FROZEN1", "n_missed_items") == float((it[it.arm == "FROZEN1"].found == 0).sum())
