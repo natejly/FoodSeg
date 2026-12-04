@@ -7,6 +7,14 @@
   session only briefs agents, checks their results, and reports back to the user. The sole exception is
   trivial bookkeeping needed to brief an agent (e.g. listing a directory to find the right files).
 
+## Scope: plates only (owner's rule, 2026-12-03)
+
+- Bowls are out of scope. Do not generate bowl scenes, tune on them, or spend compute or analysis on bowl-specific
+  behaviour (rim occlusion, bowl dish fits, bowl strata).
+- Headline numbers are for PLATE scenes only. For sets that already mix plates and bowls, report the plate subset as the
+  result and state its size; a bowl number may appear only as a labelled aside when it already exists.
+- A result that holds only on bowls is not a finding; a result that fails only on bowls is not a blocker.
+
 ## Graphify (knowledge graph)
 
 - The CLI is not on PATH in agent shells: always call `/home/nate/.local/bin/graphify` by full path.
