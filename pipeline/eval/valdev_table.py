@@ -80,6 +80,35 @@ def scene_stats(scenes: list[dict], B: int) -> dict:
     return out
 
 
+# ------------------------------------------------------------------------------------------------------------------------------ A5 shortlist recall (from kcal_inputs.csv)
+def shortlist_recall(kcal: list[dict], B: int, label: str = "auto") -> dict:
+    """The SigLIP 2 top-10 shortlist of A5 against the truth, per capture (the shortlist is a property of the instance and the capture, not of the arm; the scored rows of SEG on the stock scans and of FROZEN1 on the
+    T2 scans carry it): share of scored GT items whose true name is in the top 10 (exact level / price level), share where it is the top candidate, and, next to it, the share the arm's final name is right.
+    Scene-clustered intervals."""
+    out: dict = {}
+    for cap, arm in (("T0", "SEG"), ("T2", "FROZEN1")):
+        rows = sorted([r for r in kcal if r["label"] == label and r["role"] == "scored" and r["arm"] == arm and r["cap"] == cap and r.get("a5_shortlist")], key=lambda r: (r["scene"], int(r["gid"])))
+        if not rows:
+            continue
+        sc = np.array([r["scene"] for r in rows], object)
+        f = lambda fld: np.array([float(r[fld]) if r.get(fld) not in ("", None) else 0.0 for r in rows])                 # noqa: E731
+        top1 = lambda fld: np.array([1.0 if r.get(fld) not in ("", None) and float(r[fld]) == 1.0 else 0.0 for r in rows])   # noqa: E731
+        out[cap] = {"arm": arm, "n_items": len(rows), "n_scenes": int(len(set(sc.tolist()))),
+                    "in_top10_exact": FS.boot1(f("a5_in_shortlist_exact"), sc, np.mean, B), "in_top10_price": FS.boot1(f("a5_in_shortlist_price"), sc, np.mean, B),
+                    "top1_exact": FS.boot1(top1("a5_rank_exact"), sc, np.mean, B), "top1_price": FS.boot1(top1("a5_rank_price"), sc, np.mean, B),
+                    "final_exact": FS.boot1(f("exact"), sc, np.mean, B), "final_price": FS.boot1(f("price"), sc, np.mean, B)}
+    return out
+
+
+def shortlist_md(sets: dict[str, dict]) -> str:
+    L = ["| set | capture (arm) | items | true name in the top 10: exact % | price % | true name is the top candidate: exact % | price % | the arm's final name right: exact % | price % |", "|---|---|---|---|---|---|---|---|---|"]
+    for tag, res in sets.items():
+        for cap, x in res.items():
+            L.append(f"| {tag} | {cap} ({x['arm']}) | {x['n_items']} | {_f(x['in_top10_exact'], 1, True)} | {_f(x['in_top10_price'], 1, True)} | {_f(x['top1_exact'], 1, True)} | {_f(x['top1_price'], 1, True)} | "
+                     f"{_f(x['final_exact'], 1, True)} | {_f(x['final_price'], 1, True)} |")
+    return "\n".join(L) + "\n"
+
+
 # ------------------------------------------------------------------------------------------------------------------------------ mass error (per item, from kcal_inputs.csv)
 def mass_rows(kcal: list[dict], label: str = "auto") -> dict[str, list[dict]]:
     """Scored rows of the calorie-input table by arm, sorted by (scene, gid)."""
@@ -301,7 +330,7 @@ def join_scene_fields(items: list[dict], scenes: list[dict], table: Path, fields
 
 
 # ------------------------------------------------------------------------------------------------------------------------------ main
-def build(rows_dir: Path, kcal_csv: Path | None, dev_dir: Path | None, famm_json: Path | None, B: int, scene_table: Path | None = None) -> tuple[dict, str]:
+def build(rows_dir: Path, kcal_csv: Path | None, dev_dir: Path | None, famm_json: Path | None, B: int, scene_table: Path | None = None, dev_kcal_csv: Path | None = None) -> tuple[dict, str]:
     items, scenes = FS.read_csv(rows_dir / "rows_items.csv"), FS.read_csv(rows_dir / "rows_scenes.csv")
     split_fields = ("recipe", "mesh_in_old_pool", "family_fresh", "family")
     if scene_table is not None:
@@ -316,6 +345,9 @@ def build(rows_dir: Path, kcal_csv: Path | None, dev_dir: Path | None, famm_json
         kc = FS.read_csv(kcal_csv)
         mb = mass_rows(kc)
         res["kcal_inputs_vs_scorer_rows"] = cross_check_kcal(kc, items)
+        res["shortlist_recall"] = {"VAL (95 scenes)": shortlist_recall(kc, B)}
+        if dev_kcal_csv is not None and Path(dev_kcal_csv).exists():
+            res["shortlist_recall"]["DEV (21 scenes)"] = shortlist_recall(FS.read_csv(dev_kcal_csv), B)
         mass, mass_all = mass_stats(mb, B, True), mass_stats(mb, B, False)
         res["mass"], res["mass_incl_suspect"] = mass, mass_all
         sf = Path(kcal_csv).with_name("kcal_scenes.csv")
@@ -332,6 +364,8 @@ def build(rows_dir: Path, kcal_csv: Path | None, dev_dir: Path | None, famm_json
     if "kcal_inputs_vs_scorer_rows" in res:
         c = res["kcal_inputs_vs_scorer_rows"]
         md.append(f"Consistency check: the {c['rows_checked']} scored rows of kcal_inputs.csv agree with the scorer's rows_items.csv in every compared column (volume APE and signed error, kcal APE, name levels, found flag, names, true and predicted kcal, true volume): {'OK' if c['ok'] else 'MISMATCH ' + str(c['mismatches'])}.\n")
+    if res.get("shortlist_recall"):
+        md.append("### The SigLIP 2 shortlist of A5 (top 10 of the 2404-name vocabulary) against the truth\n\n" + shortlist_md(res["shortlist_recall"]))
     md.append(splits_md(res["splits"], tuple(a for a in MAIN_ARMS if a in ib)))
     if dev_dir is not None and (Path(dev_dir) / "summary.json").exists():
         D = json.loads((Path(dev_dir) / "summary.json").read_text())
@@ -353,8 +387,9 @@ def main(argv=None) -> None:
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--boot", type=int, default=FS.B_DEFAULT)
     ap.add_argument("--scene-table", type=Path, default=None, help="results/valcap/scene_table.tsv: adds the splits by layout and stratum")
+    ap.add_argument("--dev-kcal", type=Path, default=None, help="results/frozen/dev/kcal_inputs.csv: the DEV line of the shortlist-recall table")
     a = ap.parse_args(argv)
-    res, md = build(a.rows, a.kcal, a.dev, a.famm, a.boot, a.scene_table)
+    res, md = build(a.rows, a.kcal, a.dev, a.famm, a.boot, a.scene_table, a.dev_kcal)
     a.out.mkdir(parents=True, exist_ok=True)
     (a.out / "tables.json").write_text(json.dumps(res, indent=1, default=float))
     (a.out / "tables.md").write_text(md)

@@ -26,7 +26,7 @@ while :; do
   fi
   ssh_fail=0
   dn=$(printf '%s\n' "$out" | sed -n 's/^DONE=//p'); lp=$(printf '%s\n' "$out" | sed -n 's/^LIMITPEND=//p')
-  line="done=$dn limitpend=$lp $(printf '%s\n' "$out" | grep '^SACCT|' | sed 's/^SACCT|//' | tr '\n' ';' | sed 's/vfz_//g')"
+  line="done=$dn limitpend=$lp $(printf '%s\n' "$out" | grep '^SACCT|' | sed 's/^SACCT|//' | awk -F'|' '{n=$2; sub(/^vfz_/,"",n); a=$3; if(a=="RUNNING")a="R"; else if(a=="PENDING")a="P"; else if(a=="COMPLETED")a="C"; else if(a=="FAILED")a="F"; else if(a=="CANCELLED")a="X"; else if(a=="TIMEOUT")a="T"; else if(a=="OUT_OF_MEMORY")a="M"; s[n]=s[n] $1 a; if(!(n in o)){o[n]=++k; nm[k]=n}} END{for(i=1;i<=k;i++){n=nm[i]; if(s[n] !~ /^[0-9]+P$/) printf "%s:%s ", n, s[n]; else p++} printf "| pending-stages:%d", p}')"
   say "$line"
   if [ "$dn" = 1 ]; then done_with 0 DONE; fi
   bad=$(printf '%s\n' "$out" | grep '^SACCT|' | grep -E '\|(FAILED|TIMEOUT|CANCELLED|OUT_OF_MEMORY|NODE_FAIL|BOOT_FAIL|DEADLINE)' | awk -F'|' '{print $2}' | sort -u | while read n; do case ",${ACK:-}," in *",$n,"*) ;; *) echo $n;; esac; done | tr '\n' ' ')

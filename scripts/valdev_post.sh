@@ -8,7 +8,11 @@
 set -euo pipefail
 D=${1:-results/frozen/val}
 export PYTHONPATH=pipeline:.
-python3 -m eval.valdev_kcal merge --inputs $D/kcal_main $D/kcal_m --out $D
+if [ -d $D/kcal_main ]; then          # first run: merge, keep only the two check files of the per-root directories (their tables are in the merged ones), so a second run skips this
+  python3 -m eval.valdev_kcal merge --inputs $D/kcal_main $D/kcal_m --out $D
+  cp $D/kcal_main/collect_check.json $D/collect_check_main.json; cp $D/kcal_m/collect_check.json $D/collect_check_m.json
+  rm -rf $D/kcal_main $D/kcal_m
+fi
 python3 -m eval.famm_table dev --auto $D --m $D/famm/m_rows --out $D/famm --title "Family M (masks first) against the automatic order, 95 validation plate scenes (development set)" > /dev/null
-python3 -m eval.valdev_table tables --rows $D --kcal $D/kcal_inputs.csv --dev results/frozen/dev --famm $D/famm/famm_dev.json --scene-table results/valcap/scene_table.tsv --out $D > /dev/null
+python3 -m eval.valdev_table tables --rows $D --kcal $D/kcal_inputs.csv --dev results/frozen/dev --famm $D/famm/famm_dev.json --scene-table results/valcap/scene_table.tsv --dev-kcal results/frozen/dev/kcal_inputs.csv --out $D > /dev/null
 python3 pipeline/tools/audit_recompute.py --rows $D --summary $D/summary.json --out $D/recompute | tail -5

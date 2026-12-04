@@ -377,3 +377,17 @@ def test_cross_check_kcal_agrees_and_flags_a_difference():
     kc[0]["kcal_ape"] = "6.5"
     out = VT.cross_check_kcal(kc, items)
     assert not out["ok"] and out["mismatches"] == {"kcal_ape": 1}
+
+
+def test_shortlist_recall_per_capture():
+    def kr(arm, cap, scene, gid, inx, inp, rex, rpr, ex, pr, label="auto", role="scored", sl="a:0.2|b:0.1"):
+        return {"label": label, "arm": arm, "cap": cap, "scene": scene, "gid": gid, "role": role, "a5_shortlist": sl, "a5_in_shortlist_exact": inx, "a5_in_shortlist_price": inp, "a5_rank_exact": rex, "a5_rank_price": rpr,
+                "exact": ex, "price": pr}
+    rows = [kr("SEG", "T0", "s1", 1, "1", "1", "1", "1", "1", "1"), kr("SEG", "T0", "s1", 2, "1", "1", "3", "2", "0", "1"), kr("SEG", "T0", "s2", 1, "0", "1", "", "4", "0", "0"), kr("SEG", "T0", "s2", 2, "0", "0", "", "", "0", "0"),
+            kr("FROZEN1", "T2", "s1", 1, "1", "1", "2", "1", "1", "1"), kr("BASE", "T0", "s1", 1, "1", "1", "1", "1", "1", "1"), kr("SEG", "T0", "s3", 1, "", "", "", "", "0", "0", sl=""),
+            kr("SEG", "T0", "s1", 1, "1", "1", "1", "1", "1", "1", label="M")]
+    out = VT.shortlist_recall(rows, 50)
+    assert sorted(out) == ["T0", "T2"] and out["T0"]["arm"] == "SEG" and out["T0"]["n_items"] == 4 and out["T2"]["n_items"] == 1
+    assert out["T0"]["in_top10_exact"][0] == 0.5 and out["T0"]["in_top10_price"][0] == 0.75 and out["T0"]["top1_exact"][0] == 0.25 and out["T0"]["top1_price"][0] == 0.25 and out["T0"]["final_exact"][0] == 0.25 and out["T0"]["final_price"][0] == 0.5
+    md = VT.shortlist_md({"VAL": out})
+    assert "T0 (SEG)" in md and "50.0 [" in md
