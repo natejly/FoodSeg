@@ -35,7 +35,9 @@ Two disclosures. (1) Appendix B6 of the specification quotes DEV numbers of the 
 |---|---|
 | `aa714ed811a77b71ada266b038b0783cec955576` | **freeze**: `par_blindscore.py` and `test_par_blindscore.py` |
 | `b8aa926c6fd723b42a8aa7053ce1247523d8fb94` | after the freeze: A16 and A28 become switches with the literal reading as default (case (b)); tests follow |
-| the commit that adds this file | compare tool, its tests, `results/par_blindscore/`, this document |
+| `b2ddd6970a2f15f94d7e4c9019e244292027544a` | compare tool and its tests, `results/par_blindscore/`, this document |
+| `8d7899a3166f5bb2e4e4fffabe9a77e8e8ad4f76` | this document: what the keys of the official summary say about the readings |
+| the commit that adds this line | this table (a commit cannot name its own hash) |
 
 Git identity: the session has none; commits were made with `-c user.name=natejly -c user.email=141955513+natejly@users.noreply.github.com` (the identity of the other commits of this branch), no attribution line.
 
