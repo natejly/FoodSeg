@@ -50,7 +50,7 @@ UNRELIABLE_BELOW_PLATES = 8
 # The format adapter (the ONE place that knows what a runner writes)
 # ----------------------------------------------------------------------------------------------------------------------------
 
-def read_runner_results(path: str | Path, tag: str = "base", n: str = "all") -> dict[str, dict]:
+def read_runner_results(path: str | Path, tag: str = "base", n: str = "all", arm: str | None = None) -> dict[str, dict]:
     """Per-scan results of the runner, normalised.
 
     Returns {scan_folder: {"items": [item, ...], "error": str | None, "n_frames": int | None, "names_given": bool, "source": str}} with
@@ -59,21 +59,19 @@ def read_runner_results(path: str | Path, tag: str = "base", n: str = "all") -> 
     A scan the runner failed on has "items": [] and "error": the message; a scan missing from the result is absent from the dict
     (the scorer counts it as a failure, never as an exclusion).
 
-    TODO(frozen runner): replace the body by a reader of pipeline/eval/frozen_run.py output (docs/FROZEN_CONFIG.md) once it exists.
-    Today: eval.realcheck_run (per-run JSON files, one per scan x frame subset; `n == "all"` = every frame, phase 0) or the flat CSV
-    results/realcheck/tables_runs.csv (columns tag, scan, n, name, raw, corr, mass_raw, mass_corr, kcal_corr, n_frames).  In both the
-    pipeline ran with oracle item names (`names_given` True) and the learned correction is reported both ways: `raw` / volume_pipeline_ml
-    is OFF, `corr` / volume_ml is ON; kcal is only stored for ON and is linear in mass for a fixed food, so OFF = ON x mass_off / mass_on.
+    TODO(frozen runner): docs/FROZEN_CONFIG.md did not exist when this was written.  The FROZEN-1 branch below (`arm` given, `path` = the runner's
+    ROOT with `runs/<arm>/<set>/<scan folder>.json`) is coded from pipeline/eval/frozen_run.py (`_save_run`, commit fb43438f) and tested on a
+    synthetic file in that layout, never on a real FROZEN-1 output: check it against docs/FROZEN_CONFIG.md and a real result file, and change
+    ONLY this function if the layout differs.  Arms: FROZEN1 = low-ring (T2) capture + the frozen stack, SEG = the same stack on a stock (steep
+    orbit) capture; the session scores guided scans from FROZEN1 and free scans from SEG (`--arm-guided`, `--arm-free`).  The learned
+    correction is OFF in FROZEN-1 (volume_ml == volume_pipeline_ml), so the ON fields are None there.
+    Other formats: eval.realcheck_run (per-run JSON files, one per scan x frame subset; `n == "all"` = every frame, phase 0) or the flat CSV
+    results/realcheck/tables_runs.csv (columns tag, scan, n, name, raw, corr, mass_raw, mass_corr, kcal_corr, n_frames).  In those the pipeline
+    ran with oracle item names (`names_given` True) and the learned correction is reported both ways: `raw` / volume_pipeline_ml is OFF, `corr` /
+    volume_ml is ON; kcal is only stored for ON and is linear in mass for a fixed food, so OFF = ON x mass_off / mass_on.
     """
     path = Path(path)
     out: dict[str, dict] = {}
-
-    def add(scan, name, off, on, mass_off, mass_on, kcal_on, n_frames):
-        rec = out.setdefault(scan, {"items": [], "error": None, "n_frames": n_frames, "names_given": True, "source": "realcheck"})
-        ratio = (mass_off / mass_on) if (mass_off is not None and mass_on) else None
-        rec["items"].append({"name": name, "volume_ml": off, "mass_g": mass_off,
-                             "kcal": (kcal_on * ratio) if (kcal_on is not None and ratio is not None) else None,
-                             "volume_on_ml": on, "mass_on_g": mass_on, "kcal_on": kcal_on})
 
     def num(x):
         try:
@@ -81,6 +79,33 @@ def read_runner_results(path: str | Path, tag: str = "base", n: str = "all") -> 
             return v if math.isfinite(v) else None
         except (TypeError, ValueError):
             return None
+
+    if arm is not None:                                          # FROZEN-1 runner layout
+        oracle = arm.upper().startswith(("ORN", "GTM"))          # diagnostic arms use the oracle names / masks of a synthetic scene
+        for f in sorted(path.glob(f"runs/{arm}/*/*.json")):
+            if ".lift" in f.name:
+                continue
+            r = json.loads(f.read_text())
+            scan = f.stem
+            items = r.get("items") or []
+            status = str(r.get("status", "ok"))
+            if status in ("failed", "naming_failed") and not items:
+                out[scan] = {"items": [], "error": f"status {status}: {'; '.join(map(str, r.get('warnings', [])))[:120]}", "n_frames": None,
+                             "names_given": oracle, "source": f"frozen:{arm}"}
+                continue
+            rec = out.setdefault(scan, {"items": [], "error": None, "n_frames": None, "names_given": oracle, "source": f"frozen:{arm}"})
+            for it in items:
+                vol = num(it.get("volume_pipeline_ml", it.get("volume_ml")))
+                rec["items"].append({"name": str(it.get("name", "")), "volume_ml": vol, "mass_g": num(it.get("mass_g")), "kcal": num(it.get("kcal")),
+                                     "volume_on_ml": None, "mass_on_g": None, "kcal_on": None})
+        return out
+
+    def add(scan, name, off, on, mass_off, mass_on, kcal_on, n_frames):
+        rec = out.setdefault(scan, {"items": [], "error": None, "n_frames": n_frames, "names_given": True, "source": "realcheck"})
+        ratio = (mass_off / mass_on) if (mass_off is not None and mass_on) else None
+        rec["items"].append({"name": name, "volume_ml": off, "mass_g": mass_off,
+                             "kcal": (kcal_on * ratio) if (kcal_on is not None and ratio is not None) else None,
+                             "volume_on_ml": on, "mass_on_g": mass_on, "kcal_on": kcal_on})
 
     if path.is_file():
         for r in csv.DictReader(path.open()):
@@ -106,39 +131,68 @@ def read_runner_results(path: str | Path, tag: str = "base", n: str = "all") -> 
     return out
 
 
+def read_session_results(path: str | Path, session: dict, tag: str = "base", arm_guided: str | None = None, arm_free: str | None = None) -> dict[str, dict]:
+    """Results for every scan of the session: guided scans from `arm_guided`, free scans from `arm_free` (default the same arm); without arms
+    the realcheck formats are read as they are."""
+    if arm_guided is None and arm_free is None:
+        return read_runner_results(path, tag=tag)
+    g = read_runner_results(path, arm=arm_guided or arm_free)
+    f = read_runner_results(path, arm=arm_free or arm_guided)
+    out: dict[str, dict] = {}
+    for sc in session["scans"]:
+        src = g if sc["mode"] == "guided" else f
+        if sc["scan_folder"] in src:
+            out[sc["scan_folder"]] = src[sc["scan_folder"]]
+    return out
+
+
 # ----------------------------------------------------------------------------------------------------------------------------
 # Matching pipeline items to truth items of a plate
 # ----------------------------------------------------------------------------------------------------------------------------
 
-def match_items(truth: list[dict], pred: list[dict], how: str) -> dict[str, dict | None]:
-    """{truth item_id: matched pipeline item or None}.  `how` = "name": normalised name equality (aliases accepted); "assign": the
-    one-to-one assignment minimising the summed |log(V_pred / V_truth)| (used only for the naming study, where names cannot be used)."""
+def _assign(truth: list[dict], pred: list[dict]) -> dict[str, dict | None]:
+    """One-to-one assignment minimising the summed |log(V_pred / V_truth)| (all subsets of the larger side tried: plates hold 2-4 items)."""
     res: dict[str, dict | None] = {t["item_id"]: None for t in truth}
-    if how == "name":
-        free = list(pred)
-        for t in truth:
-            names = {sheet.norm_name(t["food_name"])} | {sheet.norm_name(a) for a in t.get("name_aliases", [])}
-            for p in free:
-                if sheet.norm_name(p["name"]) in names:
-                    res[t["item_id"]] = p
-                    free.remove(p)
-                    break
-        return res
-    if how != "assign":
-        raise ValueError(how)
-    pairs_t, pairs_p = list(truth), [p for p in pred if p.get("volume_ml")]
+    pairs_p = [p for p in pred if p.get("volume_ml")]
+    pairs_t = [t for t in truth if t.get("vol_truth_ml")]
     k = min(len(pairs_t), len(pairs_p))
     if k == 0:
         return res
     best, best_cost = None, math.inf
     for ts in itertools.combinations(range(len(pairs_t)), k):
         for ps in itertools.permutations(range(len(pairs_p)), k):
-            cost = sum(abs(math.log(pairs_p[p]["volume_ml"] / pairs_t[t]["vol_truth_ml"])) for t, p in zip(ts, ps)
-                       if pairs_t[t].get("vol_truth_ml"))
+            cost = sum(abs(math.log(pairs_p[p]["volume_ml"] / pairs_t[t]["vol_truth_ml"])) for t, p in zip(ts, ps))
             if cost < best_cost:
                 best, best_cost = list(zip(ts, ps)), cost
     for t, p in best or []:
         res[pairs_t[t]["item_id"]] = pairs_p[p]
+    return res
+
+
+def match_items(truth: list[dict], pred: list[dict], how: str) -> dict[str, dict | None]:
+    """{truth item_id: matched pipeline item or None}.
+    "name": normalised name equality, aliases accepted (the runner was given the true names).
+    "assign": the one-to-one assignment on volume only.
+    "hybrid": names first (a predicted name equal to the true name or an alias is a match), the items left over (name wrong or missing)
+    by the volume assignment among the leftovers; used for an end-to-end run, where naming errors must not make an item disappear.  A pair
+    matched only by the assignment is not a naming success (S3)."""
+    if how == "assign":
+        return _assign(truth, pred)
+    if how not in ("name", "hybrid"):
+        raise ValueError(how)
+    res: dict[str, dict | None] = {t["item_id"]: None for t in truth}
+    free = list(pred)
+    for t in truth:
+        names = {sheet.norm_name(t["food_name"])} | {sheet.norm_name(a) for a in t.get("name_aliases", [])}
+        for p in free:
+            if sheet.norm_name(p["name"]) in names:
+                res[t["item_id"]] = p
+                free.remove(p)
+                break
+    if how == "hybrid":
+        left_t = [t for t in truth if res[t["item_id"]] is None]
+        if left_t and free:
+            res.update(_assign(left_t, free))
     return res
 
 
@@ -302,6 +356,12 @@ def tables(session: dict, rows: list[dict], B: int = BOOT_B, seed: int = BOOT_SE
                "ci": ci_mean, "ci_bootstrap": cluster_bootstrap(e, plates, np.mean, B, seed), "verdict": verdict_within(ci_mean),
                "n_items": len(ids), "n_plates": len(set(plates)), "margin_pct": PRIMARY_MARGIN_PCT,
                "primary_claim_allowed": T["status"]["primary_claim_allowed"]}
+    # procedure gate: the calibration object's displacement volume must agree with its geometry (LIMITS["calibration_check_pct"])
+    checks = [i["calibration_check_pct"] for i in session["items"] if i["kind"] == "calibration" and i["calibration_check_pct"] is not None]
+    gate = "NOT RUN" if not checks else ("PASS" if all(abs(c) <= sheet.LIMITS["calibration_check_pct"] for c in checks) else "FAIL")
+    T["P1"]["procedure_gate"] = gate
+    if gate == "FAIL" and T["P1"]["verdict"].startswith("CONFIRMED"):
+        T["P1"]["verdict"] = "NOT CONFIRMABLE: the interval is inside the band but the displacement procedure check on the calibration object failed (" + T["P1"]["verdict"] + ")"
     scan_abs = [abs(r["err_vol_pct"]) for r in food if r["mode"] == "guided" and r["scan_valid"] and r["err_vol_pct"] is not None]
     scan_abs_pl = [r["plate_id"] for r in food if r["mode"] == "guided" and r["scan_valid"] and r["err_vol_pct"] is not None]
     item_abs = [abs(x) for x in e]
@@ -398,14 +458,16 @@ def _naming(session: dict, rows: list[dict], results_meta: dict | None) -> dict:
     if meta.get("names_given", True):
         return {"status": "NOT AVAILABLE: the runner was given the true item names (oracle names); naming accuracy needs an end-to-end run without them",
                 "n_items": 0}
-    # end-to-end run: assignment by volume, then exact normalised name or alias
+    # end-to-end run: every item of every valid guided scan is a trial; a missed item or a failed scan is a miss; a hit is a predicted name equal to
+    # the true name or an alias after normalisation (matching by name first, so an item matched only by the volume assignment is a miss)
     hits, n = 0, 0
+    alias = {i["item_id"]: i.get("name_aliases", []) for i in session["items"]}
     for r in rows:
-        if r["kind"] == "food" and r["mode"] == "guided" and r["scan_valid"] and r["pred_name"]:
+        if r["kind"] == "food" and r["mode"] == "guided" and r["scan_valid"]:
             n += 1
-            item = next((i for i in session["items"] if i["item_id"] == r["item_id"]), None)
-            names = {sheet.norm_name(r["food_name"])} | {sheet.norm_name(a) for a in (item or {}).get("name_aliases", [])}
-            hits += sheet.norm_name(r["pred_name"]) in names
+            if r["pred_name"]:
+                names = {sheet.norm_name(r["food_name"])} | {sheet.norm_name(a) for a in alias.get(r["item_id"], [])}
+                hits += sheet.norm_name(r["pred_name"]) in names
     return {"status": "ok", "n_items": n, "accuracy": hits / n if n else None}
 
 
@@ -452,6 +514,7 @@ def write_markdown(T: dict, session: dict, label: str) -> str:
     L += ["", "## P1. PRIMARY: signed volume error of FROZEN-1 against the displacement volume (guided scans)", "",
           f"Mean signed error over {p1['n_items']} items on {p1['n_plates']} plates (item-level = mean of the item's valid guided scans), plate-clustered 95 % CI "
           f"(cluster-robust t, the decision interval): **{fmt_ci(p1['ci'])} %**; plate bootstrap CI (repo standard, under-covers with few plates): {fmt_ci(p1['ci_bootstrap'])} %.  "
+          f"Displacement procedure check (calibration object): {p1['procedure_gate']}.  "
           f"Claim 'within +-{PRIMARY_MARGIN_PCT:g} %': **{p1['verdict']}**."
           + ("" if p1["primary_claim_allowed"] else "  (Below the minimum number of valid items: this is not the pre-registered claim.)"),
           f"Sensitivity: items the pipeline did not find counted as -100 %: {fmt_ci(T['P1_missing_as_minus100'])}; piles excluded: {fmt_ci(T['P1_without_piles'])}.", ""]
@@ -522,7 +585,9 @@ def simulate_power(n_plates: int, items_per_plate: int, sd_pct: float, bias_pct:
         c["boot"][0] += (lo > -margin) and (hi < margin)
         c["boot"][1] += (lo >= margin) or (hi <= -margin)
         c["boot"][2] += lo <= bias_pct <= hi
+    plate_mean_sd = math.sqrt(var_p + var_i / items_per_plate)
     return {"n_plates": n_plates, "items_per_plate": items_per_plate, "sd_pct": sd_pct, "bias_pct": bias_pct, "rho": rho, "sims": sims, "boot": B,
+            "expected_halfwidth_pct": q * plate_mean_sd / math.sqrt(n_plates),
             "p_confirm": c["t"][0] / sims, "p_refute": c["t"][1] / sims, "coverage_of_true_bias": c["t"][2] / sims,
             "p_confirm_bootstrap": c["boot"][0] / sims, "p_refute_bootstrap": c["boot"][1] / sims, "coverage_bootstrap": c["boot"][2] / sims}
 
@@ -562,9 +627,12 @@ def main(argv=None) -> int:
     s.add_argument("--scans-root", type=Path)
     s.add_argument("--results", type=Path, required=True, help="runner results (see read_runner_results)")
     s.add_argument("--tag", default="base")
+    s.add_argument("--arm-guided", help="FROZEN-1 runner ROOT layout: arm read for the guided scans (e.g. FROZEN1)")
+    s.add_argument("--arm-free", help="arm read for the free scans (e.g. SEG: the same stack on a stock steep-orbit capture); default = --arm-guided")
     s.add_argument("--out", type=Path, required=True)
     s.add_argument("--label", default="")
-    s.add_argument("--match", default="name", choices=["name", "assign"])
+    s.add_argument("--match", default="auto", choices=["auto", "name", "hybrid", "assign"],
+                   help="auto: by name when the runner was given the true names (oracle), else hybrid (name first, leftovers by volume assignment)")
     s.add_argument("--boot", type=int, default=BOOT_B)
     s.add_argument("--seed", type=int, default=BOOT_SEED)
     s.add_argument("--compare-realcheck", type=Path, help="results/realcheck/tables.json: check S0 against T2")
@@ -584,9 +652,11 @@ def main(argv=None) -> int:
         for i in session["errors"][:10]:
             print(f"  {i['where']} / {i['field']}: {i['msg']}", file=sys.stderr)
         return 2
-    results = read_runner_results(a.results, tag=a.tag)
-    rows = build_rows(session, results, a.match)
-    meta = {"names_given": all(v.get("names_given", True) for v in results.values()) if results else True}
+    results = read_session_results(a.results, session, tag=a.tag, arm_guided=a.arm_guided, arm_free=a.arm_free)
+    names_given = all(v.get("names_given", True) for v in results.values()) if results else True
+    how = a.match if a.match != "auto" else ("name" if names_given else "hybrid")
+    rows = build_rows(session, results, how)
+    meta = {"names_given": names_given, "match": how}
     T = tables(session, rows, a.boot, a.seed, meta)
     if a.compare_realcheck:
         T["compare_realcheck_T2"] = compare_with_realcheck_t2(rows, a.compare_realcheck)

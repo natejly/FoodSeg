@@ -72,6 +72,9 @@ struct ScanMeta: Encodable {
     var pose_source: String?
     /// Only set for the legacy ARKit face-tracking front path; the AVFoundation front mode uses FrontScanWriter.
     var capture_api: String?
+    /// Additive: "plated" for rear-LiDAR scans of this build (the thesis scope is plated meals). foodscan.main reads it: meta.json scanMode
+    /// "plated" | "meal" switches the plated-meal stack on (pipeline/foodscan/main.py `is_plated_scan`); absent for TrueDepth scans.
+    var scanMode: String?
     /// Additive: "guided" | "free" | "off" for rear-LiDAR scans (see Sources/Coverage/CoverageGuideMode.swift); absent for
     /// TrueDepth scans and scans recorded before the key existed. "free" = the coverage guide was hidden from the user.
     var guideMode: String?
@@ -91,7 +94,7 @@ final class FrameWriter {
     private var meta: ScanMeta
     private let encoder = JSONEncoder()
 
-    init(directory: URL, depthSource: String = "lidar", guideMode: String? = nil) throws {
+    init(directory: URL, depthSource: String = "lidar", guideMode: String? = nil, scanMode: String? = nil) throws {
         self.directory = directory
         let fm = FileManager.default
         for sub in ["rgb", "depth", "smooth_depth", "conf"] {
@@ -110,6 +113,7 @@ final class FrameWriter {
                         sensor: depthSource == "truedepth" ? "truedepth_front" : "lidar_rear",
                         pose_source: depthSource == "truedepth" ? "none" : "arkit",
                         capture_api: depthSource == "truedepth" ? "arkit" : nil,
+                        scanMode: depthSource == "truedepth" ? nil : scanMode,
                         guideMode: depthSource == "truedepth" ? nil : guideMode)
         try writeMeta()
     }

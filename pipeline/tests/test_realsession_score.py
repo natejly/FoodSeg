@@ -264,6 +264,7 @@ def test_controls_and_calibration(tmp_path):
     assert T["controls"]["scans_with_false_items"] == 1 and T["controls"]["false_items"] == 1
     assert T["controls"]["false_volume_ml"][0] == 12.0
     assert T["calibration"]["n_scans"] == 1 and T["calibration"]["signed_err_pct"] == [pytest.approx(2.0, abs=0.01)]
+    assert T["P1"]["procedure_gate"] == "PASS"                              # displacement 180 mL vs geometry 181 mL: -0.55 %
     assert T["P1"]["n_items"] == 24, "calibration object and controls are not part of the primary food items"
 
 
@@ -287,3 +288,99 @@ def test_sample_session_matches_realcheck_T2(tmp_path):
     assert not T["status"]["primary_claim_allowed"] and T["P1"]["ci"]["lo"] is None      # one plate: no interval
     on = sorted(round(r["err_vol_on_pct"], 1) for r in T["S0"])
     assert on == [-30.6, -26.1, -22.4, -20.8]
+
+
+def test_procedure_gate_blocks_a_confirmation(tmp_path):
+    ip, sp, rp = synthetic_session(tmp_path, g_err=0.0)
+    items = list(csv.DictReader(ip.open()))
+    g = round(180 * R.water_density_g_ml(20.0), 4)
+    items.append(dict(plate_id="C01", item_id="C01a", kind="calibration", food_name="ball", shape_class="round", bagged="no", mass_before_g=150, mass_after_g=150,
+                      disp_1_g=g, disp_2_g=g, disp_3_g=g, holder_blank_g=0, water_temp_c=20.0, known_volume_ml=200.0))     # geometry says 200 mL: 10 % off
+    _write(ip, R.ITEM_COLUMNS, items)
+    session = R.validate_session(ip, sp)
+    rows = S.build_rows(session, S.read_runner_results(rp))
+    T = S.tables(session, rows, B=100, seed=1)
+    assert T["P1"]["procedure_gate"] == "FAIL"
+    assert T["P1"]["verdict"].startswith("NOT CONFIRMABLE")
+    sub = tmp_path / "ok"
+    sub.mkdir()
+    ip2, sp2, rp2 = synthetic_session(sub, g_err=0.0)
+    _, _, T2 = score(ip2, sp2, rp2, sub)
+    assert T2["P1"]["procedure_gate"] == "NOT RUN" and T2["P1"]["verdict"].startswith("CONFIRMED")
+
+
+# ------------------------------------------------------------------------------------------------------------ FROZEN-1 layout, per-mode arms, hybrid matching
+
+def write_frozen_layout(root: Path, results_csv: Path, rename=None, failed=None):
+    """The results of `synthetic_session` in the layout of eval.frozen_run (`runs/<arm>/<set>/<scan>.json`): guided scans under FROZEN1, free scans under SEG."""
+    rename = rename or {}
+    by: dict[str, list[dict]] = {}
+    for r in csv.DictReader(results_csv.open()):
+        by.setdefault(r["scan"], []).append(r)
+    for scan, rs in by.items():
+        arm = "SEG" if scan.endswith("_f1") else "FROZEN1"
+        f = root / "runs" / arm / "real" / f"{scan}.json"
+        f.parent.mkdir(parents=True, exist_ok=True)
+        if failed and scan in failed:
+            f.write_text(json.dumps({"scan": scan, "status": "naming_failed", "items": [], "warnings": ["no A5 names"]}))
+            continue
+        items = [{"id": k, "name": rename.get((scan, r["name"]), r["name"]), "volume_ml": float(r["raw"]), "volume_pipeline_ml": float(r["raw"]),
+                  "mass_g": float(r["mass_raw"]), "kcal": float(r["mass_raw"])} for k, r in enumerate(rs)]
+        f.write_text(json.dumps({"scan": scan, "status": "ok", "items": items, "arm": arm}))
+        (root / "runs" / arm / "real" / f"{scan}.lift.npz").write_bytes(b"")          # lift files sit next to the results: must be ignored
+
+
+def test_hybrid_matching_names_first_then_volume_for_the_leftovers():
+    truth = [{"item_id": "a", "food_name": "kiwi", "name_aliases": [], "vol_truth_ml": 100.0},
+             {"item_id": "b", "food_name": "potato", "name_aliases": [], "vol_truth_ml": 300.0},
+             {"item_id": "c", "food_name": "egg", "name_aliases": [], "vol_truth_ml": 55.0}]
+    pred = [{"name": "kiwi", "volume_ml": 98.0}, {"name": "banana", "volume_ml": 290.0}, {"name": "ham", "volume_ml": 60.0}]
+    m = S.match_items(truth, pred, "hybrid")
+    assert m["a"]["name"] == "kiwi" and m["b"]["name"] == "banana" and m["c"]["name"] == "ham"      # kiwi by name, the rest by volume
+    assert S.match_items(truth, pred, "name")["b"] is None
+    only_name = S.match_items(truth, [{"name": "kiwi", "volume_ml": 98.0}], "hybrid")
+    assert only_name["a"]["name"] == "kiwi" and only_name["b"] is None and only_name["c"] is None
+
+
+def test_frozen_layout_arms_per_mode_and_end_to_end_names(tmp_path):
+    ip, sp, rp = synthetic_session(tmp_path, g_err=1.0, f_err=5.0)
+    root = tmp_path / "frozen_root"
+    first_guided = [r["scan"] for r in csv.DictReader(rp.open()) if r["scan"].endswith("_g1")][0]
+    wrong = {(first_guided, "kiwi1"): "apple", (first_guided, "potato1"): "pear"}               # two naming errors in one scan (plate P01 is p % 4 == 1)
+    write_frozen_layout(root, rp, rename=wrong)
+    session = R.validate_session(ip, sp)
+    res = S.read_session_results(root, session, arm_guided="FROZEN1", arm_free="SEG")
+    assert len(res) == 48 and all(v["names_given"] is False for v in res.values())
+    assert res[first_guided]["items"][0]["name"] == "apple" and res[first_guided]["items"][0]["kcal_on"] is None
+    rows = S.build_rows(session, res, "hybrid")
+    T = S.tables(session, rows, B=200, seed=1, results_meta={"names_given": False})
+    p1 = T["P1"]
+    assert p1["n_items"] == 24 and p1["ci"]["est"] == pytest.approx(1.0, abs=1e-3)           # the misnamed pair is still matched, by volume
+    assert T["S1"]["abs_error_free_minus_guided"]["est"] == pytest.approx(4.0, abs=1e-3)
+    s3 = T["S3"]
+    assert s3["status"] == "ok" and s3["n_items"] == 72 and s3["accuracy"] == pytest.approx(70 / 72)
+    assert T["S5"]["n_items"] == 0                                                          # FROZEN-1 reports no learned-ON value
+    # a failed scan and a missing scan are failures, not exclusions
+    write_frozen_layout(root, rp, failed={first_guided})
+    res2 = S.read_session_results(root, session, arm_guided="FROZEN1", arm_free="SEG")
+    assert res2[first_guided]["items"] == [] and "naming_failed" in res2[first_guided]["error"]
+    rows2 = S.build_rows(session, res2, "hybrid")
+    assert sum(1 for r in rows2 if r["status"].startswith("runner error")) == 2
+
+
+def test_cli_end_to_end_with_frozen_layout(tmp_path, capsys):
+    ip, sp, rp = synthetic_session(tmp_path)
+    root = tmp_path / "frozen_root"
+    write_frozen_layout(root, rp)
+    out = tmp_path / "out"
+    rc = S.main(["score", "--items", str(ip), "--scans", str(sp), "--results", str(root), "--arm-guided", "FROZEN1", "--arm-free", "SEG",
+                 "--out", str(out), "--boot", "200"])
+    assert rc == 0
+    T = json.loads((out / "tables.json").read_text())
+    assert T["P1"]["n_items"] == 24 and (out / "tables.md").exists()
+    assert "S3. Naming accuracy" in (out / "tables.md").read_text()
+    # sheet errors stop the scoring before any table is made
+    bad = list(csv.DictReader(ip.open()))
+    bad[0]["mass_before_g"] = "95 g"
+    _write(ip, R.ITEM_COLUMNS, bad)
+    assert S.main(["score", "--items", str(ip), "--scans", str(sp), "--results", str(root), "--arm-guided", "FROZEN1", "--out", str(tmp_path / "o2")]) == 2

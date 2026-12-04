@@ -409,6 +409,8 @@ def validate_scans(rows: list[dict], plate_ids: set[str], issues: Issues, scans_
             if not meta or meta.get("_unreadable"):
                 issues.error(where, "scan_folder", "folder or meta.json not found / unreadable under --scans-root")
             else:
+                if meta.get("scanMode") not in (None, "plated"):
+                    issues.warn(where, "scan_folder", f"meta.json scanMode is {meta.get('scanMode')!r}, expected 'plated'")
                 gm = meta.get("guideMode")
                 s["meta_guide_mode"] = gm
                 if gm is None:

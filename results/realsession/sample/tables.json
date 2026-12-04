@@ -127,7 +127,8 @@
   "n_items": 2,
   "n_plates": 1,
   "margin_pct": 3.0,
-  "primary_claim_allowed": false
+  "primary_claim_allowed": false,
+  "procedure_gate": "NOT RUN"
  },
  "P2": {
   "scan_level_abs_median": {

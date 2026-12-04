@@ -182,7 +182,7 @@ final class ScanRecorder: NSObject, ObservableObject, ARSessionDelegate {
             // Coverage guide mode (guided / free scan / off), latched here and written to meta.json. Rear LiDAR only.
             let guideMode: CoverageGuideMode? = useTrueDepth ? nil : CoverageController.modeInSettings
             writer = try FrameWriter(directory: dir, depthSource: useTrueDepth ? "truedepth" : "lidar",
-                                     guideMode: guideMode?.rawValue)
+                                     guideMode: guideMode?.rawValue, scanMode: "plated")
             frameCounter = 0
             lastDepthTimestamp = -1
             savedFrames = 0

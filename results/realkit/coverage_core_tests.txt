@@ -1,0 +1,76 @@
+# CoverageCore test run, release build, Linux, swift 6.0.3 (language mode 5), 2026-12-04T02:50Z, final code of track MAIN/realkit
+# command: cd capture-app/CoverageCore && swift test -c release -Xswiftc -enable-testing
+Test Case 'CoreUnitTests.testAngleHelpers' passed (0.0 seconds)
+Test Case 'CoreUnitTests.testColorMapRedYellowGreenAndMonotone' passed (0.1 seconds)
+Test Case 'CoreUnitTests.testConfigSanitizeAndCodable' passed (0.001 seconds)
+Test Case 'CoreUnitTests.testDirectionBitFromCameraElevationAndAzimuth' passed (0.053 seconds)
+Test Case 'CoreUnitTests.testFrameFromRecorderTypesScalesIntrinsicsLikePointCloud' passed (0.0 seconds)
+Test Case 'CoreUnitTests.testGuidanceLocatingHoldSteadyRangeHints' passed (0.273 seconds)
+Test Case 'CoreUnitTests.testHandednessAgainstCameraMatrices' passed (0.0 seconds)
+Test Case 'CoreUnitTests.testScoreFormula' passed (0.0 seconds)
+Test Case 'CoreUnitTests.testVoxelTableCapSaturationAndLookup' passed (0.0 seconds)
+Test Suite 'CoreUnitTests' passed at 2026-12-03 20:49:02.422
+	 Executed 9 tests, with 0 failures (0 unexpected) in 0.428 (0.428) seconds
+[covtest] process(): 534 frames of 256x192, pixel step 2 (6445 samples/frame avg): median 0.47 ms, mean 0.46, p95 0.56, max 0.94
+[covtest] process() on a mature map (28701 voxels): median 0.52 ms, mean 0.52, p95 0.55, max 0.73
+[covtest] analyze() at 28701 voxels: median 2.7 ms (max 3.2); with overlay: median 2.8 ms (max 2.8)
+[covtest] analyze() at the cap (400000 voxels): median 184 ms; with overlay (60k drawn): median 188 ms
+[covtest] voxel dump of 400000 voxels: 6.8 MB in 100 ms
+Test Case 'PerformanceTests.testPerFrameAndAnalysisCost' passed (5.429 seconds)
+Test Suite 'PerformanceTests' passed at 2026-12-03 20:49:07.851
+	 Executed 1 test, with 0 failures (0 unexpected) in 5.429 (5.429) seconds
+Test Case 'ReconcileTests.testConfigDefaultsMatchDocumentedConstants' passed (0.0 seconds)
+Test Case 'ReconcileTests.testCoveredWordingNeverSaysComplete' passed (0.0 seconds)
+Test Case 'ReconcileTests.testGuideModeFlagsStorageAndResolve' passed (0.0 seconds)
+Test Case 'ReconcileTests.testItemwiseCompletionUsesWorstItem' passed (0.004 seconds)
+Test Case 'ReconcileTests.testSpecksAreNotItems' passed (0.002 seconds)
+Test Case 'ReconcileTests.testSummaryCarriesGuideModeAndItems' passed (0.003 seconds)
+Test Suite 'ReconcileTests' passed at 2026-12-03 20:49:07.859
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.008 (0.008) seconds
+[covtest]    go-around from camera az -150 deg: "Keep going to the far side" (bin 3, relative 127 deg)
+[covtest]    go-around from camera az -60 deg: "Keep going around to the left" (bin 3, relative 37 deg)
+[covtest]    go-around from camera az 20 deg: "Keep going around the plate" (bin 4, relative 2 deg)
+[covtest]    go-around from camera az 100 deg: "Keep going around to the right" (bin 5, relative -32 deg)
+[covtest]    go-around from camera az 170 deg: "Keep going around to the right" (bin 5, relative -102 deg)
+Test Case 'ScenarioTests.testGoAroundGuidanceNamesNearestUnvisitedBin' passed (2.642 seconds)
+[covtest] noise-free low only vox= 18260 food= 2080 density=100.0% items=1 minItem=100.0% sectorShare=100.0% completion=100.0% lowSeen=8/8 complete=YES lowerGT=1.00 | Surface covered. You can stop.
+Test Case 'ScenarioTests.testLowOnlyScanCompletes' passed (1.457 seconds)
+[covtest] mid only 36-50 deg (2 passes) vox= 26215 food= 2985 density= 96.6% items=1 minItem= 96.6% sectorShare= 57.2% completion= 55.3% lowSeen=0/8 complete=no  lowerGT=  -  | Lower the phone and scan this side
+Test Case 'ScenarioTests.testMidElevationAloneIsNotEnough' passed (2.871 seconds)
+[covtest] low arc 0-200 deg vox= 32650 food= 3244 density= 97.4% items=1 minItem= 97.7% sectorShare= 87.5% completion= 85.3% lowSeen=7/8 complete=no  lowerGT=  -  | Keep the phone low and scan the left side
+[covtest]    lowShare per sector: 0.91 0.70 0.00 0.88 0.95 0.95 0.94 0.96
+[covtest]    low arc 0-200 deg: camera az -162 deg, target sector 2, relative 94 deg, text "Keep the phone low and scan the left side", geometric side left
+[covtest] low arc 0-200 deg + the rest of the ring vox= 33325 food= 3613 density= 99.1% items=1 minItem= 99.3% sectorShare=100.0% completion= 99.1% lowSeen=8/8 complete=YES lowerGT=  -  | Surface covered. You can stop.
+[covtest] low arc 0-110 deg vox= 32035 food= 2932 density= 96.1% items=1 minItem= 96.9% sectorShare= 62.5% completion= 60.1% lowSeen=5/8 complete=no  lowerGT=  -  | Keep the phone low and scan the left side
+[covtest]    lowShare per sector: 0.00 0.00 0.00 0.91 0.95 0.96 0.94 0.77
+[covtest]    low arc 0-110 deg: camera az 110 deg, target sector 0, relative 92 deg, text "Keep the phone low and scan the left side", geometric side left
+[covtest] low arc 0-110 deg + the rest of the ring vox= 33284 food= 3631 density= 99.0% items=1 minItem= 99.2% sectorShare=100.0% completion= 99.0% lowSeen=8/8 complete=YES lowerGT=  -  | Surface covered. You can stop.
+Test Case 'ScenarioTests.testPartialLowArcGuidanceNamesMissingSide' passed (11.095 seconds)
+[covtest] low arc 0-120 deg only (3 passes) vox= 19015 food= 2115 density= 73.2% items=1 minItem= 73.2% sectorShare= 62.9% completion= 17.3% lowSeen=5/8 complete=no  lowerGT=  -  | Keep the phone low and scan the left side
+[covtest]    ringShare 0.375, camera frames per azimuth bin [0, 0, 0, 0, 81, 105, 81, 0], occupied sectors 8, low-seen 5, sector criterion alone satisfied: false
+[covtest] low arc 0-120 + 120-360 deg vox= 21603 food= 3470 density= 99.9% items=1 minItem= 99.9% sectorShare=100.0% completion= 99.9% lowSeen=8/8 complete=YES lowerGT=  -  | Surface covered. You can stop.
+Test Case 'ScenarioTests.testPartialRingCannotComplete' passed (3.952 seconds)
+[covtest] plate+2 items steep only vox= 30957 food= 2966 density= 94.7% items=3 minItem= 82.7% sectorShare=  0.0% completion=  0.0% lowSeen=0/8 complete=no  lowerGT=  -  | Lower the phone and scan this side
+[covtest]    tableY -0.001016777214202107, sector food voxels: 465 151 269 539 407 138 449 548
+[covtest] plate+2 items steep + low vox= 34190 food= 4352 density= 98.5% items=2 minItem= 96.8% sectorShare=100.0% completion= 96.8% lowSeen=8/8 complete=YES lowerGT=  -  | Surface covered. You can stop.
+[covtest]    lowShare: 0.88 0.90 0.77 0.81 0.86 0.88 0.89 0.83
+[covtest]    items: 3799 vox 0.991 | 531 vox 0.968
+Test Case 'ScenarioTests.testPlateWithTwoItems' passed (11.428 seconds)
+[covtest] recentre: centre (0.130, 0.003) -> (0.000, 0.000); voxels 22341 -> 16410
+Test Case 'ScenarioTests.testRecentreMovesRoiAndPurgesOutsideVoxels' passed (0.922 seconds)
+[covtest] ROI: farthest stored voxel 0.203 m from the centre (radius 0.200), max x 0.238 (distractor spans 0.28-0.36)
+Test Case 'ScenarioTests.testRoiIgnoresOutsideAndAboveAndCapIsRespected' passed (7.613 seconds)
+[covtest] steep only (2 passes, 538 frames) vox= 30991 food= 1768 density= 93.0% items=2 minItem= 93.7% sectorShare=  0.0% completion=  0.0% lowSeen=0/8 complete=no  lowerGT=  -  | Lower the phone and scan this side
+[covtest] steep + low ring (+538 frames) vox= 33343 food= 3631 density= 98.9% items=1 minItem= 99.1% sectorShare=100.0% completion= 98.9% lowSeen=8/8 complete=YES lowerGT=  -  | Surface covered. You can stop.
+[covtest] noise-free steep only vox= 17412 food= 1194 density= 97.9% items=2 minItem= 97.4% sectorShare=  0.0% completion=  0.0% lowSeen=0/8 complete=no  lowerGT=0.62 | Lower the phone and scan this side
+[covtest] noise-free steep + low vox= 18284 food= 2078 density=100.0% items=1 minItem=100.0% sectorShare=100.0% completion=100.0% lowSeen=8/8 complete=YES lowerGT=1.00 | Surface covered. You can stop.
+Test Case 'ScenarioTests.testSteepOnlyStaysIncompleteLowRingCompletes' passed (9.697 seconds)
+Test Suite 'ScenarioTests' passed at 2026-12-03 20:49:59.536
+	 Executed 9 tests, with 0 failures (0 unexpected) in 51.677 (51.677) seconds
+Test Case 'SerializationTests.testSummaryRoundTripAndAdditiveMetaKey' passed (0.313 seconds)
+Test Case 'SerializationTests.testVoxelDumpRoundTripAndRestore' passed (0.315 seconds)
+Test Case 'SerializationTests.testWriteFixtureForPythonReaderWhenAsked' passed (0.0 seconds)
+Test Suite 'SerializationTests' passed at 2026-12-03 20:50:00.164
+	 Executed 3 tests, with 0 failures (0 unexpected) in 0.628 (0.628) seconds
+	 Executed 28 tests, with 0 failures (0 unexpected) in 58.17 (58.17) seconds
+	 Executed 28 tests, with 0 failures (0 unexpected) in 58.17 (58.17) seconds

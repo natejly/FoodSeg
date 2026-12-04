@@ -271,3 +271,15 @@ def test_cli_validate_and_order(tmp_path, capsys):
     assert R.main(["validate", "--items", str(bad), "--scans", str(sp)]) == 2
     assert R.main(["order", "--plates", "P01,P02,E01", "--seed", "5"]) == 0
     assert "session_order,plate_id,scan_sequence" in capsys.readouterr().out
+
+
+def test_meta_scan_mode_must_be_plated_when_present(tmp_path):
+    root = tmp_path / "scans"
+    for folder, meta in {"20261204_100000_p01_g1": {"guideMode": "guided", "scanMode": "plated", "savedFrames": 300},
+                         "20261204_100200_p01_g2": {"guideMode": "guided", "scanMode": "single", "savedFrames": 300}}.items():
+        (root / folder).mkdir(parents=True)
+        (root / folder / "meta.json").write_text(json.dumps(meta))
+    res = run(tmp_path, [item()], [scan("20261204_100000_p01_g1"), scan("20261204_100200_p01_g2", repeat=2)], scans_root=root)
+    w = [f"{i['where']}: {i['msg']}" for i in res["warnings"] if "scanMode" in i["msg"]]
+    assert len(w) == 1 and "100200_p01_g2" in w[0] and "expected 'plated'" in w[0]
+    assert not res["errors"]
