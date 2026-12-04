@@ -1,0 +1,473 @@
+[
+ {
+  "sid": "s902000",
+  "pool": "dev",
+  "recipe": "v1",
+  "t0_vs_stock": {
+   "frames_compared": 24,
+   "depth_clean_max_abs_diff_m": 9.298324584960938e-05,
+   "depth_clean_median_abs_diff_m": 0.0,
+   "frames_with_mask_diff": 0,
+   "mask_diff_pixels": 0,
+   "exported_pose_max_abs_diff": 0.0,
+   "item_volume_max_abs_diff_ml": 0.0,
+   "reproduces": true,
+   "noisy": {
+    "ok": true,
+    "problems": [],
+    "clean_depth_worst_px_share_gt_1mm": 0.0,
+    "mask_worst_diff_px": 0,
+    "noisy_depth_px_diff_share_mean": 2.5431315104166665e-06,
+    "conf_px_diff_share_mean": 0.0,
+    "rgb_mean_abs_diff_mean": 0.008703251602128148,
+    "luminance_ratio_t2_over_stock_mean": 1.0000001440445583,
+    "luminance_ratio_min": 0.9999979138374329,
+    "luminance_ratio_max": 1.0000026226043701
+   }
+  },
+  "t0_provenance": {
+   "camera_replay_equals_stock": true,
+   "recipe_equals_settled": null,
+   "n_frames": 24
+  },
+  "t2_qa": {
+   "ok": true,
+   "reasons": [],
+   "checks": {
+    "error_rows_stock": {
+     "ok": true,
+     "problems": [],
+     "note": "no manifest row"
+    },
+    "files_stock": {
+     "ok": true,
+     "n_frames": 24,
+     "problems": []
+    },
+    "gt_pose_stock": {
+     "ok": true,
+     "problems": [],
+     "max_t_err_m": 2.2887833992611187e-16,
+     "max_rot_err_deg": 7.128694124670915e-15,
+     "drift_t_mm_med": 12.286165816493728,
+     "drift_t_mm_max": 41.040754173255465,
+     "drift_rot_deg_med": 3.299649125652061
+    },
+    "t2_scan_present": {
+     "ok": true,
+     "problems": []
+    },
+    "error_rows_t2": {
+     "ok": true,
+     "problems": []
+    },
+    "files_t2": {
+     "ok": true,
+     "n_frames": 32,
+     "problems": []
+    },
+    "pose_identity": {
+     "ok": true,
+     "problems": [],
+     "exported_pose_max_abs_diff": 0.0,
+     "n_dropped": 0,
+     "n_moved": 0,
+     "n_raised_for_rim": 1,
+     "geometry": {
+      "n_low": 8,
+      "el_min": 12.791310993244956,
+      "el_max": 21.175060090171872,
+      "dist_max": 0.389906751325295,
+      "rim_clear_min": 0.2189002457949985,
+      "cam_z_min": 0.09662662233005226,
+      "pose_vs_record_max_deg": 3.95775258445137
+     }
+    },
+    "sensor_identity": {
+     "ok": true,
+     "problems": [],
+     "lidar_params_equal": true,
+     "field_seed": 186871278,
+     "bias_amp_m": 0.0015
+    },
+    "provenance": {
+     "ok": true,
+     "problems": []
+    },
+    "shared_frames": {
+     "ok": true,
+     "problems": [],
+     "clean_depth_worst_px_share_gt_1mm": 0.0,
+     "mask_worst_diff_px": 0,
+     "noisy_depth_px_diff_share_mean": 0.8049901326497396,
+     "conf_px_diff_share_mean": 0.051912943522135414,
+     "rgb_mean_abs_diff_mean": 3.4464410642782846,
+     "luminance_ratio_t2_over_stock_mean": 1.010697290301323,
+     "luminance_ratio_min": 0.9706614017486572,
+     "luminance_ratio_max": 1.0485106706619263
+    },
+    "gt_pose_t2": {
+     "ok": true,
+     "problems": [],
+     "max_t_err_m": 2.2887833992611187e-16,
+     "max_rot_err_deg": 7.128694124670915e-15,
+     "drift_t_mm_med": 17.472569175719407,
+     "drift_t_mm_max": 44.794194107123346,
+     "drift_rot_deg_med": 4.471499492297025
+    }
+   }
+  },
+  "t2_vs_existing_lowring_t2": {
+   "scan": {
+    "n_frames": [
+     32,
+     32
+    ],
+    "n_compared": 32,
+    "records_equal": true,
+    "max_abs_diff_depth": 6.279349327087402e-05,
+    "max_abs_diff_smooth_depth": 6.282329559326172e-05,
+    "max_abs_diff_depth_clean": 0.000484466552734375,
+    "conf_px_diff": 0,
+    "mask_px_diff": 1,
+    "rgb_max_abs_diff": 8.0,
+    "gt_same_keys_equal": true,
+    "lidar_params_equal": true,
+    "items_equal": true
+   },
+   "spec": {
+    "n_frames": [
+     32,
+     32
+    ],
+    "c2w_equal": true,
+    "timestamps_equal": true,
+    "lowring_record_equal": true,
+    "items_equal": true
+   }
+  },
+  "variants": {}
+ },
+ {
+  "sid": "s930000",
+  "pool": "smoke",
+  "recipe": "v1",
+  "t0_vs_stock": {
+   "frames_compared": 24,
+   "depth_clean_max_abs_diff_m": 1.0013580322265625e-05,
+   "depth_clean_median_abs_diff_m": 0.0,
+   "frames_with_mask_diff": 0,
+   "mask_diff_pixels": 0,
+   "exported_pose_max_abs_diff": 0.0,
+   "item_volume_max_abs_diff_ml": 0.0,
+   "reproduces": true,
+   "noisy": {
+    "ok": true,
+    "problems": [],
+    "clean_depth_worst_px_share_gt_1mm": 0.0,
+    "mask_worst_diff_px": 0,
+    "noisy_depth_px_diff_share_mean": 0.0,
+    "conf_px_diff_share_mean": 0.0,
+    "rgb_mean_abs_diff_mean": 0.00602759593554462,
+    "luminance_ratio_t2_over_stock_mean": 1.000000576178233,
+    "luminance_ratio_min": 0.999997615814209,
+    "luminance_ratio_max": 1.0000040531158447
+   }
+  },
+  "t0_provenance": {
+   "camera_replay_equals_stock": true,
+   "recipe_equals_settled": null,
+   "n_frames": 24
+  },
+  "t2_qa": {
+   "ok": true,
+   "reasons": [],
+   "checks": {
+    "error_rows_stock": {
+     "ok": true,
+     "problems": [],
+     "note": "no manifest row"
+    },
+    "files_stock": {
+     "ok": true,
+     "n_frames": 24,
+     "problems": []
+    },
+    "gt_pose_stock": {
+     "ok": true,
+     "problems": [],
+     "max_t_err_m": 2.3551386880256624e-16,
+     "max_rot_err_deg": 7.827151322973389e-15,
+     "drift_t_mm_med": 9.064921552887903,
+     "drift_t_mm_max": 17.304627560820936,
+     "drift_rot_deg_med": 1.6376790165770436
+    },
+    "t2_scan_present": {
+     "ok": true,
+     "problems": []
+    },
+    "error_rows_t2": {
+     "ok": true,
+     "problems": []
+    },
+    "files_t2": {
+     "ok": true,
+     "n_frames": 32,
+     "problems": []
+    },
+    "pose_identity": {
+     "ok": true,
+     "problems": [],
+     "exported_pose_max_abs_diff": 0.0,
+     "n_dropped": 0,
+     "n_moved": 0,
+     "n_raised_for_rim": 8,
+     "geometry": {
+      "n_low": 8,
+      "el_min": 14.632793035178434,
+      "el_max": 18.234356436964383,
+      "dist_max": 0.35118487013578187,
+      "rim_clear_min": 0.2194033775304452,
+      "cam_z_min": 0.09682577968968084,
+      "pose_vs_record_max_deg": 3.703343645196467
+     }
+    },
+    "sensor_identity": {
+     "ok": true,
+     "problems": [],
+     "lidar_params_equal": true,
+     "field_seed": 1036405647,
+     "bias_amp_m": 0.0015
+    },
+    "provenance": {
+     "ok": true,
+     "problems": []
+    },
+    "shared_frames": {
+     "ok": true,
+     "problems": [],
+     "clean_depth_worst_px_share_gt_1mm": 0.0,
+     "mask_worst_diff_px": 1,
+     "noisy_depth_px_diff_share_mean": 7.205539279513889e-05,
+     "conf_px_diff_share_mean": 6.781684027777777e-05,
+     "rgb_mean_abs_diff_mean": 5.44316166639328,
+     "luminance_ratio_t2_over_stock_mean": 1.0500123053789139,
+     "luminance_ratio_min": 1.0481266975402832,
+     "luminance_ratio_max": 1.0520930290222168
+    },
+    "gt_pose_t2": {
+     "ok": true,
+     "problems": [],
+     "max_t_err_m": 2.3551386880256624e-16,
+     "max_rot_err_deg": 8.055250267869414e-15,
+     "drift_t_mm_med": 11.185996269169618,
+     "drift_t_mm_max": 18.615706499413868,
+     "drift_rot_deg_med": 1.8548372471318846
+    }
+   }
+  },
+  "variants": {
+   "v3b_nom": {
+    "shared_24_frames": {
+     "n_frames": [
+      32,
+      24
+     ],
+     "n_compared": 24,
+     "records_equal": true,
+     "max_abs_diff_depth": 0.03290584683418274,
+     "max_abs_diff_smooth_depth": 0.0329059362411499,
+     "max_abs_diff_depth_clean": 0.0005057156085968018,
+     "conf_px_diff": 754,
+     "mask_px_diff": 1,
+     "rgb_max_abs_diff": 17.0,
+     "gt_same_keys_equal": true,
+     "lidar_params_equal": true,
+     "items_equal": false
+    },
+    "n_frames_t2_variant": 32
+   },
+   "v3b_high": {
+    "shared_24_frames": {
+     "n_frames": [
+      32,
+      24
+     ],
+     "n_compared": 24,
+     "records_equal": true,
+     "max_abs_diff_depth": 0.03232136368751526,
+     "max_abs_diff_smooth_depth": 0.03232145309448242,
+     "max_abs_diff_depth_clean": 0.0005057156085968018,
+     "conf_px_diff": 719,
+     "mask_px_diff": 1,
+     "rgb_max_abs_diff": 17.0,
+     "gt_same_keys_equal": true,
+     "lidar_params_equal": true,
+     "items_equal": false
+    },
+    "n_frames_t2_variant": 32
+   }
+  }
+ },
+ {
+  "sid": "s960000",
+  "pool": "ng1",
+  "recipe": "v2",
+  "t0_vs_stock": {
+   "frames_compared": 24,
+   "depth_clean_max_abs_diff_m": 7.62939453125e-06,
+   "depth_clean_median_abs_diff_m": 0.0,
+   "frames_with_mask_diff": 0,
+   "mask_diff_pixels": 0,
+   "exported_pose_max_abs_diff": 0.0,
+   "item_volume_max_abs_diff_ml": 0.0,
+   "reproduces": true,
+   "noisy": {
+    "ok": true,
+    "problems": [],
+    "clean_depth_worst_px_share_gt_1mm": 0.0,
+    "mask_worst_diff_px": 0,
+    "noisy_depth_px_diff_share_mean": 0.0,
+    "conf_px_diff_share_mean": 0.0,
+    "rgb_mean_abs_diff_mean": 0.02963053877465427,
+    "luminance_ratio_t2_over_stock_mean": 0.9999998956918716,
+    "luminance_ratio_min": 0.9999973177909851,
+    "luminance_ratio_max": 1.000004529953003
+   }
+  },
+  "t0_provenance": {
+   "camera_replay_equals_stock": true,
+   "recipe_equals_settled": true,
+   "n_frames": 24
+  },
+  "t2_qa": {
+   "ok": true,
+   "reasons": [],
+   "checks": {
+    "error_rows_stock": {
+     "ok": true,
+     "problems": [],
+     "note": "no manifest row"
+    },
+    "files_stock": {
+     "ok": true,
+     "n_frames": 24,
+     "problems": []
+    },
+    "gt_pose_stock": {
+     "ok": true,
+     "problems": [],
+     "max_t_err_m": 2.220717083251841e-16,
+     "max_rot_err_deg": 8.784692604615522e-15,
+     "drift_t_mm_med": 4.443479393889362,
+     "drift_t_mm_max": 8.82230906192914,
+     "drift_rot_deg_med": 1.9939017114635678
+    },
+    "t2_scan_present": {
+     "ok": true,
+     "problems": []
+    },
+    "error_rows_t2": {
+     "ok": true,
+     "problems": []
+    },
+    "files_t2": {
+     "ok": true,
+     "n_frames": 32,
+     "problems": []
+    },
+    "pose_identity": {
+     "ok": true,
+     "problems": [],
+     "exported_pose_max_abs_diff": 0.0,
+     "n_dropped": 0,
+     "n_moved": 0,
+     "n_raised_for_rim": 8,
+     "geometry": {
+      "n_low": 8,
+      "el_min": 19.151404165328216,
+      "el_max": 22.98276267112711,
+      "dist_max": 0.3273302774387698,
+      "rim_clear_min": 0.20177363015726962,
+      "cam_z_min": 0.11643904494889715,
+      "pose_vs_record_max_deg": 4.454976321972584
+     }
+    },
+    "sensor_identity": {
+     "ok": true,
+     "problems": [],
+     "lidar_params_equal": true,
+     "field_seed": 640278640,
+     "bias_amp_m": 0.0015
+    },
+    "provenance": {
+     "ok": true,
+     "problems": []
+    },
+    "shared_frames": {
+     "ok": true,
+     "problems": [],
+     "clean_depth_worst_px_share_gt_1mm": 0.0,
+     "mask_worst_diff_px": 0,
+     "noisy_depth_px_diff_share_mean": 0.46341281467013884,
+     "conf_px_diff_share_mean": 0.00757598876953125,
+     "rgb_mean_abs_diff_mean": 7.7673016885916395,
+     "luminance_ratio_t2_over_stock_mean": 1.0607407987117767,
+     "luminance_ratio_min": 1.0075875520706177,
+     "luminance_ratio_max": 1.1182345151901245
+    },
+    "gt_pose_t2": {
+     "ok": true,
+     "problems": [],
+     "max_t_err_m": 2.2247786310271853e-16,
+     "max_rot_err_deg": 8.784692604615522e-15,
+     "drift_t_mm_med": 6.121692254489863,
+     "drift_t_mm_max": 34.167919003851516,
+     "drift_rot_deg_med": 2.298655424681302
+    }
+   }
+  },
+  "variants": {
+   "v3b_nom": {
+    "shared_24_frames": {
+     "n_frames": [
+      32,
+      24
+     ],
+     "n_compared": 24,
+     "records_equal": true,
+     "max_abs_diff_depth": 158.22251892089844,
+     "max_abs_diff_smooth_depth": 158.2192840576172,
+     "max_abs_diff_depth_clean": 7.62939453125e-06,
+     "conf_px_diff": 1096,
+     "mask_px_diff": 0,
+     "rgb_max_abs_diff": 131.0,
+     "gt_same_keys_equal": true,
+     "lidar_params_equal": true,
+     "items_equal": false
+    },
+    "n_frames_t2_variant": 32
+   },
+   "v3b_high": {
+    "shared_24_frames": {
+     "n_frames": [
+      32,
+      24
+     ],
+     "n_compared": 24,
+     "records_equal": true,
+     "max_abs_diff_depth": 156.54739379882812,
+     "max_abs_diff_smooth_depth": 156.54432678222656,
+     "max_abs_diff_depth_clean": 7.62939453125e-06,
+     "conf_px_diff": 1123,
+     "mask_px_diff": 0,
+     "rgb_max_abs_diff": 131.0,
+     "gt_same_keys_equal": true,
+     "lidar_params_equal": true,
+     "items_equal": false
+    },
+    "n_frames_t2_variant": 32
+   }
+  }
+ }
+]
