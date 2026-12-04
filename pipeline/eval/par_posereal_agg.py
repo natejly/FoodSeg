@@ -2,12 +2,16 @@
 
     python -m eval.par_posereal_agg agg   --runs ROOT --arms T0,T2,T6s,T6 [--published CSV] [--scenes FILE|ids] [--g1 G1.json] [--out results/par_posereal] [--boot 2000]
     python -m eval.par_posereal_agg gates --runs ROOT --arms ... --scenes FILE|ids [--published CSV] [--strict] [--out FILE]        (exit 0 PASS / PASS_ENV_DRIFT / NA, 3 STOP)
+    python -m eval.par_posereal_agg g4    --runs ROOT --arms ... --scenes FILE|ids [--strict] [--out FILE]                         (gate G4 of the forced-carve twins, A2 item 4; exit 3 on STOP)
     python -m eval.par_posereal_agg lowring-table [--published CSV]                                                                 (the table of docs/LOW_RING.md lines 146-156 from items.csv)
     python -m eval.par_posereal_agg cons  --cons-root DIR [--real results/posefix/step2/agg_n24.json] [--out FILE.md]               (match check, section 2.5)
 
 ROOT/<arm>__<cond>/B/<arm>__<cond>/<scene>.json are `eval.par_posereal_run` (= `eval.lowring_run` = `eval.surfbias_run`) outputs, `<scene>.pose.json` its sidecar.  Statistics are those of
 `eval.lowring_agg` (imported: `paired_delta`, `boot_stat`, `ape`, `signed`): strict per-item APE = 100 |V_final - V_gt| / V_gt, median over matched items, scene-clustered percentile bootstrap (2000
 resamples, seed 0, scenes resampled jointly across the compared conditions), so that the re-run C0 reproduces the published intervals.
+
+Tier 1b (amendment A2, descriptive, never a label): when forced-carve twin runs (C0c, Gc, RFc) are present `agg` also writes twins.{md,json} and sigma.{md,json} (eval.par_posereal_1b: gate G4, the twin
+tables, the contrasts, the gate's sigma by frame subset); the gates of the labels (G2, G3) and the labels themselves do not see them.
 
 Reading rule (section 5, thresholds fixed before any number existed).  Per arm, on matched items: a(c) = median APE of condition c, Delta_c = a(c) - a(C0) with interval [lo_c, hi_c], D_c = -Delta_c.
 Gap_A = D_G; RESOLVABLE iff Gap_A >= 5.0 points and hi_G < 0.  Claim A (T0, T2): MOST D_RF >= 0.50 a(C0) and hi_RF < 0; PARTIAL 0.25 a(C0) <= D_RF < 0.50 a(C0) and hi_RF < 0; LITTLE D_RF < 0.25 a(C0)
@@ -77,8 +81,9 @@ def load_published(path=PUBLISHED) -> dict:
 
 
 def load_runs(root, tags, rungs=("B",)) -> dict:
-    """The runs of `tags` under root: R[tag][rung][(scene, id)] = item row (+ scene, rung); errors[(tag, rung)] = {scene: message}; meta[(tag, rung, scene)] = the sidecar; seconds[(tag, rung, scene)]."""
-    out: dict = {"R": {}, "errors": {}, "meta": {}, "seconds": {}}
+    """The runs of `tags` under root: R[tag][rung][(scene, id)] = item row (+ scene, rung); errors[(tag, rung)] = {scene: message}; meta[(tag, rung, scene)] = the sidecar; seconds[(tag, rung, scene)];
+    carve[(tag, rung, scene)] = the run's `run.carve` block (mode, used, why, sigma_mm, margin_mm: what the gate saw)."""
+    out: dict = {"R": {}, "errors": {}, "meta": {}, "seconds": {}, "carve": {}}
     root = Path(root)
     for t in tags:
         for g in rungs:
@@ -99,6 +104,7 @@ def load_runs(root, tags, rungs=("B",)) -> dict:
                 for r in z.get("items", []):
                     dst[(scene, int(r["id"]))] = {**r, "scene": scene, "rung": g}
                 out["seconds"][(t, g, scene)] = (z.get("run") or {}).get("seconds")
+                out["carve"][(t, g, scene)] = (z.get("run") or {}).get("carve")
                 side = f.with_name(f.stem + ".pose.json")
                 if side.exists():
                     try:
@@ -731,12 +737,34 @@ def cmd_gates(a) -> int:
     return 3 if g["stop"] else 0
 
 
+def _json_default(o):
+    return sorted(o) if isinstance(o, set) else float(o)
+
+
+def cmd_g4(a) -> int:
+    """Gate G4 of the forced-carve twins (amendment A2 item 4; eval.par_posereal_1b): the twin against the untwinned run, per arm and base condition."""
+    from eval import par_posereal_1b as B1
+    arms = a.arms.split(",")
+    scenes = _scenes_arg(a.scenes, load_published(a.published), arms)
+    runs = load_runs(a.runs, [tag(x, c) for x in arms for c in ("C0", "G", "RF", "C0c", "Gc", "RFc")], rungs=("B",))
+    g = B1.run_g4(runs, arms, scenes, strict=a.strict)
+    if a.out:
+        Path(a.out).parent.mkdir(parents=True, exist_ok=True)
+        Path(a.out).write_text(json.dumps(g, indent=1, default=_json_default))
+    for x, per in g["per_arm"].items():
+        print("G4", x, {b: (c["status"], c["totals"].get("max_abs_diff_ml"), c["totals"].get("n_items"), c["sigma_status"]) for b, c in per.items()})
+    print("G4", g["status"], "env_drift", g["env_drift"], "stop", g["stop"])
+    return 3 if g["stop"] else 0
+
+
 def cmd_agg(a) -> int:
+    from eval import par_posereal_1b as B1                  # lazy: par_posereal_1b imports this module
     arms = a.arms.split(",")
     R_pub = load_published(a.published)
     expected = _scenes_arg(a.scenes, R_pub, arms)
     tags = [run_tag(x, c) for x in arms for c in CONDS]
-    runs = load_runs(a.runs, tags, rungs=("B", "P"))
+    twin_t = B1.twin_tags(arms)
+    runs = load_runs(a.runs, tags + twin_t, rungs=("B", "P"))
     R = runs["R"]
     gates = run_gates(runs, R_pub, arms, expected)
     g1_ok = json.loads(Path(a.g1).read_text()).get("ok") if a.g1 else None
@@ -746,11 +774,17 @@ def cmd_agg(a) -> int:
     res["seconds_median"] = {t: float(np.median([v for (tt, g, s), v in runs["seconds"].items() if tt == t and g == "B" and v is not None] or [float("nan")])) for t in tags if t in R}
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
-    (out / "summary.json").write_text(json.dumps(res, indent=1, default=lambda o: sorted(o) if isinstance(o, set) else float(o)))
+    (out / "summary.json").write_text(json.dumps(res, indent=1, default=_json_default))
     (out / "summary.md").write_text(render_md(res))
-    write_items_csv(R, [t for t in tags if t in R], out / "items.csv")
+    write_items_csv(R, [t for t in tags + twin_t if t in R], out / "items.csv")
     if a.cons:
         (out / "match_check.md").write_text(cons_md(cons_table(a.cons)))
+    if B1.has_twins(R, arms):                                # tier 1b (amendment A2): descriptive, separate from the labels and their gates
+        rep = B1.report(runs, arms, expected, a.boot)
+        (out / "twins.json").write_text(json.dumps({k: v for k, v in rep.items() if k not in ("sigma", "sigma_stored", "real_sigma")}, indent=1, default=_json_default))
+        (out / "twins.md").write_text(B1.render_twins_md(rep))
+        (out / "sigma.json").write_text(json.dumps({k: rep[k] for k in ("schema", "amendment", "boot", "scenes", "arms", "g4", "sigma", "sigma_stored", "real_sigma")}, indent=1, default=_json_default))
+        (out / "sigma.md").write_text(B1.render_sigma_md(rep))
     print((out / "summary.md").read_text()[:4000])
     return 0
 
@@ -774,6 +808,13 @@ def main(argv=None) -> int:
     s.add_argument("--scenes", default=None)
     s.add_argument("--strict", action="store_true")
     s.add_argument("--out", type=Path, default=None)
+    f4 = sp.add_parser("g4")
+    f4.add_argument("--runs", type=Path, required=True)
+    f4.add_argument("--arms", default=",".join(ARMS))
+    f4.add_argument("--published", type=Path, default=PUBLISHED)
+    f4.add_argument("--scenes", default=None)
+    f4.add_argument("--strict", action="store_true")
+    f4.add_argument("--out", type=Path, default=None)
     t = sp.add_parser("lowring-table")
     t.add_argument("--published", type=Path, default=PUBLISHED)
     t.add_argument("--boot", type=int, default=BOOT)
@@ -791,7 +832,7 @@ def main(argv=None) -> int:
             Path(a.out).write_text(md)
         print(md)
         return 0
-    return {"agg": cmd_agg, "gates": cmd_gates}[a.cmd](a)
+    return {"agg": cmd_agg, "gates": cmd_gates, "g4": cmd_g4}[a.cmd](a)
 
 
 if __name__ == "__main__":

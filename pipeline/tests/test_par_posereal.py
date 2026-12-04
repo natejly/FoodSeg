@@ -647,6 +647,219 @@ def test_wrapper_arms_the_hooks_per_scan_and_writes_the_sidecar(tmp_path, monkey
     assert SB.run_scene is stub_run_scene                                  # restored after main()
 
 
+# ------------------------------------------------------------------------------------------------------------- amendment A2 item 4: the forced-carve twins (tier 1b)
+def test_carve_twins_are_tier_1b_conditions_outside_the_tables_of_tiers_1_to_3():
+    assert list(PP.CARVE_TWINS) == ["C0c", "Gc", "RFc"] and not set(PP.CARVE_TWINS) & set(PP.CONDS)
+    for tag, base in (("C0c", "C0"), ("Gc", "G"), ("RFc", "RF")):
+        c = PP.CARVE_TWINS[tag]
+        assert (c.kind, c.tier, c.base, c.refine, c.arms) == ("ctwin", "1b", base, True, PP.ARMS) and c.kw() == {"volume": "carve"} and c.sigma_hook
+    assert PP.ALL_CONDS == {**PP.CONDS, **PP.CARVE_TWINS}
+    # tiers 1 to 3 are exactly what they were: no sigma hook, the kw of the refinement-off twins is the one par_vol.sbatch used to derive, nothing overrides the estimator (never volume=plane)
+    assert not any(c.sigma_hook for c in PP.CONDS.values()) and all("volume" not in c.kw() for c in PP.CONDS.values())
+    assert [PP.CONDS[t].kw() for t in ("C0", "G", "RF", "C0off", "RFoff", "R1off", "R2off")] == [{}, {}, {}] + [{"pose_refine": False}] * 4
+    assert all(t not in PP.variants_for(a) for a in PP.ARMS for t in PP.CARVE_TWINS)                  # the twins reuse the variants of their base: no variant of their own
+    assert all(t not in PP.conds_of_tier(i, a) for a in PP.ARMS for i in (1, 2, 3) for t in PP.CARVE_TWINS)
+
+
+def test_plan_tier_1b_runs_the_three_twins_of_every_arm_with_the_kw_and_the_hook(tmp_path):
+    o, v = tmp_path / "o", tmp_path / "v"
+    runs = PP.plan("1b", list(PP.ARMS), "s902000", o, v, tmp_path / "l")
+    assert [r["tag"] for r in runs] == [f"{a}__{c}" for a in PP.ARMS for c in ("C0c", "Gc", "RFc")] and len(runs) == 12
+    assert all(r["refine"] == "on" and r["rungs"] == "B" and r["kw"] == '{"volume": "carve"}' and r["hook"] == "1" for r in runs)
+    by = {r["tag"]: r for r in runs}
+    assert by["T2__C0c"]["scan"] == str(o / "T2" / "scans" / "s902000")                                # the untwinned scans / variants
+    assert by["T2__Gc"]["scan"] == str(v / "T2__G" / "scans" / "s902000") and by["T6s__RFc"]["scan"] == str(v / "T6s__RF" / "scans" / "s902000")
+    assert (tmp_path / "l" / "T6__RFc.s902000.txt").read_text() == f"T6__RFc\t{v / 'T6__RF' / 'scans' / 's902000'}\n"
+    on = {"T0": 86, "T2": 81, "T6s": 86, "T6": 143}                                                   # section 7: 3 conditions x 396 s of refinement-on runs per scene (the carve surcharge is on top)
+    assert sum(on[r["tag"].split("__")[0]] for r in runs) == 3 * 396
+    # tiers 1 to 3 carry the kw and no hook; their tags and counts are unchanged
+    for tier, n in ((1, 20), (2, 25), (3, 16)):
+        rr = PP.plan(str(tier), list(PP.ARMS), "s902000", o, v, tmp_path / "l")
+        assert len(rr) == n and all(r["hook"] == "0" and r["kw"] == ('{"pose_refine": false}' if r["refine"] == "off" else "{}") for r in rr)
+    assert [r["tag"] for r in PP.plan("1b", ["T0"], "s902000", o, v, tmp_path / "l", ["RFc"])] == ["T0__RFc"]       # --conds selects any condition, as for every tier
+
+
+def test_plan_cli_columns_are_what_par_vol_sbatch_reads(tmp_path, capsys):
+    assert PP.main(["plan", "--tier", "1b", "--arms", "T2", "--scene", "s902000", "--orig-root", str(tmp_path / "o"), "--var-root", str(tmp_path / "v"), "--lists", str(tmp_path / "l")]) == 0
+    lines = capsys.readouterr().out.splitlines()
+    assert len(lines) == 3
+    for ln in lines:
+        tag, lst, refine, rungs, scan, kw, hook = ln.split("\t")                                       # tab-separated, the JSON keeps its space: bash `IFS=$'\t' read` splits only on tabs
+        assert tag.startswith("T2__") and refine == "on" and rungs == "B" and json.loads(kw) == {"volume": "carve"} and hook == "1" and Path(lst).exists()
+    sbatch = (Path(__file__).resolve().parents[2] / "scripts" / "bouchet" / "par_vol.sbatch").read_text()
+    assert "read -r TAG LIST REFINE RUNGS SCAN KW HOOK" in sbatch and '--kw "$KW" $HOOKF' in sbatch and "--sigma-hook" in sbatch and "1b = the forced-carve twins" in sbatch and "par_posereal_agg g4" in sbatch
+    assert PP.main(["plan", "--tier", "cons", "--arms", "T0,T6", "--scene", "s902000", "--orig-root", str(tmp_path / "o"), "--var-root", str(tmp_path / "v"), "--lists", str(tmp_path / "l")]) == 0
+    assert all(len(ln.split("\t")) == 2 for ln in capsys.readouterr().out.splitlines())                # the match-check plan keeps its two columns
+
+
+# ------------------------------------------------------------------------------------------------------------- amendment A2 item 5: true camera elevations and the sigma hook
+def test_true_elevations_of_the_spec_cameras(tmp_path):
+    sd, true, exp = make_arm(tmp_path, "T2", n=24)
+    want = np.array([42 + 24 * np.sin(3 * (2 * np.pi * i / 24)) for i in range(24)])                   # _true_poses: elevation el_i about the origin
+    assert np.allclose(PP.true_elevation_rows(sd), want, atol=1e-9)
+    # the same numbers in the ARKit frame with the true table normal (gt.json table_plane_arkit): the quantity is a property of the spec cameras, not of the drift
+    gt = json.loads((sd / "gt.json").read_text())
+    n, p = np.array(gt["table_plane_arkit"]["normal"]), np.array(gt["table_plane_arkit"]["point"])
+    rel = np.array([(A @ T)[:3, 3] - p for T in true])
+    assert np.allclose(np.degrees(np.arcsin(rel @ n / np.linalg.norm(rel, axis=1))), want, atol=1e-9)
+    # the dish centre is the spec's focus (the orbit centre (0, 0, H / 2)) when it has one
+    spec = json.loads((sd.parent.parent / "specs" / "s999001" / "spec.json").read_text())
+    spec["camera"]["dof"] = {"focus": [0.0, 0.0, 0.02]}
+    el = PP.true_elevation_deg(spec)
+    c = np.array([T[:3, 3] for T in true]) - np.array([0.0, 0.0, 0.02])
+    assert np.allclose(el, np.degrees(np.arctan2(c[:, 2], np.hypot(c[:, 0], c[:, 1]))), atol=1e-9) and not np.allclose(el, want)
+    spec["camera"].pop("dof")
+    spec["container"] = {"H": 0.04}                                                                    # no focus: (0, 0, H / 2)
+    assert np.allclose(PP.true_elevation_deg(spec), el, atol=1e-9)
+    # a frame subset (T6s) takes the elevations of the kept generator indices
+    make_arm(tmp_path, "T6", n=64, phase=0.1)
+    sub, idx = make_subset(tmp_path)
+    assert np.allclose(PP.true_elevation_rows(sub), PP.true_elevation_rows(tmp_path / "T6" / "scans" / "s999001")[idx], atol=1e-12) and len(PP.true_elevation_rows(sub)) == 48
+
+
+def _views_on_a_table(n_views=14, sigma_m=0.003, seed=0, size=(48, 64), height=0.30, food=True):
+    """Cameras on a ring looking at the origin, a table plane y = 0 (normal +Y), depth = the true z-depth to the plane + Gaussian noise; a block of pixels is 'food' 5 cm above the table (outside the +-20 mm band)."""
+    from foodscan.volume import Plane
+    rng = np.random.default_rng(seed)
+    h, w = size
+    K = np.array([[60.0, 0, w / 2 - 0.5], [0, 60.0, h / 2 - 0.5], [0, 0, 1.0]])
+    plane = Plane(np.array([0.0, 1.0, 0.0]), 0.0)
+    views = []
+    for i in range(n_views):
+        az = 2 * np.pi * i / n_views
+        c = np.array([0.25 * np.cos(az), height, 0.25 * np.sin(az)])
+        z = -c / np.linalg.norm(c)
+        x = np.cross([0, -1.0, 0], z)
+        x /= np.linalg.norm(x)
+        T = np.eye(4)
+        T[:3, :3] = np.stack([x, np.cross(z, x), z], 1)
+        T[:3, 3] = c
+        v, u = np.mgrid[0:h, 0:w]
+        dc = np.stack([(u - K[0, 2]) / K[0, 0], (v - K[1, 2]) / K[1, 1], np.ones(u.shape)], -1)
+        slope = (dc @ T[:3, :3].T) @ plane.normal
+        ok = slope < -1e-3
+        depth = np.where(ok, -c[1] / np.where(ok, slope, -1.0), 0.0)
+        depth = depth + rng.normal(0, sigma_m, depth.shape) * ok
+        if food:
+            depth[h // 3:2 * h // 3, w // 3:2 * w // 3] -= 0.05
+        views.append((K, T, depth))
+    return views, plane
+
+
+def test_per_view_residuals_are_the_estimators_own_loop_and_the_histogram_gives_its_value():
+    FV = pytest.importorskip("foodscan.volume")
+    views, plane = _views_on_a_table()
+    shipped = FV.depth_noise_sigma(views, plane)
+    res = PR.per_view_abs_residuals(views, plane)
+    assert len(res) == len(views) and shipped is not None and 0.002 < shipped < 0.004
+    assert 1.4826 * np.median(np.concatenate(res)) == shipped                                           # the same arrays, the same reduction: exactly the shipped value
+    h = np.array([PR.hist_counts(r) for r in res])
+    assert h.shape == (len(views), PP.SIGMA_BINS) == (len(views), 200) and PP.SIGMA_BIN_MM == 0.1 and [int(x) for x in h.sum(1)] == [len(r) for r in res]
+    from eval import par_posereal_1b as B1
+    assert abs(B1.sigma_from_counts(h.sum(0)) - 1e3 * shipped) < 0.02                                    # read off the pooled histogram (0.1 mm bins, linear inside the bin) to far better than 0.05 mm
+    assert B1.sigma_from_counts(h[:2].sum(0)) is None                                                    # the estimator's rule: 2000 pixels or fewer give None
+    hc = PR.hist_counts(np.array([0.0, 9.99e-5, 0.0199999, 0.5]))                                        # residuals in m: two in the first bin (0 and 0.0999 mm), one at 19.9999 mm, one overflow
+    assert hc[0] == 2 and hc[199] == 2 and sum(hc) == 4 and len(hc) == 200                               # the last bin takes any overflow
+
+
+class _Frame:
+    def __init__(self, index, view):
+        self.index, (self.K_depth, self.T_cw, self._d) = index, view
+
+    def masked_depth(self, min_conf=2, max_depth=0.8):
+        return self._d
+
+
+class _Scan:
+    def __init__(self, frames):
+        self.frames = frames
+
+    def good_frames(self, stride=1):
+        return self.frames[::stride]
+
+
+def test_sigma_hook_records_without_changing_the_value_and_is_restored():
+    FV = pytest.importorskip("foodscan.volume")
+    RM = pytest.importorskip("foodscan.run_meal")
+    views, plane = _views_on_a_table()
+    shipped = FV.depth_noise_sigma(views, plane)
+    frames = [_Frame(10 + 2 * i, v) for i, v in enumerate(views)]                                        # frame indices 10, 12, ...: the views are attributed to the frames of good_frames
+    orig = (FV.depth_noise_sigma, RM.depth_views)
+    box: dict = {}
+    with PR.install_sigma_hook(box):
+        assert FV.depth_noise_sigma is not orig[0] and RM.depth_views is not orig[1]
+        vs = RM.depth_views(_Scan(frames), stride=1, min_conf=2)
+        use, margin, info = FV.carve_plan("auto", vs, plane, np.zeros(3))                                # the call the pipeline makes (carve_plan reads the module global at call time)
+    assert (FV.depth_noise_sigma, RM.depth_views) == orig                                                # restored
+    assert info["sigma_mm"] == shipped * 1000 and margin == max(0.001, shipped)                           # the gate saw the estimator's own value, to the last bit
+    s = box["sigma"]
+    assert s["calls"] == 1 and s["sigma_hook_m"] == shipped and s["n_views"] == len(views) == len(s["hist"]) and s["view_index"] == [10 + 2 * i for i in range(len(views))] and s["stride"] == 3
+    assert [sum(h) for h in s["hist"]] == s["n_px"] == [len(r) for r in PR.per_view_abs_residuals(views, plane)] and s["band_mm"] == pytest.approx(20.0)
+    # one call per run is recorded, the later ones only counted; a failing recording never reaches the run and never changes the value
+    with PR.install_sigma_hook(box2 := {}):
+        a = FV.depth_noise_sigma(views, plane)
+        b = FV.depth_noise_sigma(views, plane)
+    assert a == b == shipped and box2["sigma"]["calls"] == 2 and "view_index" in box2["sigma"] and box2["sigma"]["view_index"] is None             # depth_views was not called: the frames are unknown
+    real = PR.per_view_abs_residuals
+    PR.per_view_abs_residuals = lambda *a, **k: (_ for _ in ()).throw(RuntimeError("boom"))
+    try:
+        with PR.install_sigma_hook(box3 := {}):
+            c = FV.depth_noise_sigma(views, plane)
+    finally:
+        PR.per_view_abs_residuals = real
+    assert c == shipped and "boom" in box3["sigma"]["error"] and "hist" not in box3["sigma"] and not PR.sigma_block(box3["sigma"], [], None, None)["recorded"]
+
+
+def test_sigma_block_and_sidecar_hold_histograms_true_elevations_and_the_plane(tmp_path):
+    G, Pg, rows = _rows(6)
+    a2c = PE_A2C()
+    cv = np.array([p @ a2c for p in Pg])
+    elev = np.array([20.0, 25.0, 40.0, 50.0, 60.0, 30.0])
+    hist = [[0] * 200 for _ in range(4)]
+    for k in range(4):
+        hist[k][10 + k] = 3000
+    box = {"idx": list(range(6)), "given_cv": cv, "used_cv": cv, "info": {"mode": "refine"}, "support": {"plane": {"tilt_deg": 3.1, "gravity_fallback": True}},
+           "sigma": {"calls": 1, "sigma_hook_m": 0.0123, "n_views": 4, "stride": 3, "band_mm": 20.0, "hist": hist, "n_px": [3000] * 4, "view_index": [5, 3, 1, 0]}}
+    side = PR.build_sidecar(tmp_path / "s999001", "B", {"volume": "carve"}, box, G, rows, 3.0, elev_rows=elev)
+    b = side["sigma"]
+    assert b["recorded"] and b["calls"] == 1 and b["sigma_hook_mm"] == pytest.approx(12.3) and b["bins"] == 200 and b["bin_mm"] == 0.1 and b["view_index"] == [5, 3, 1, 0]
+    assert b["elev_true_deg"] == [30.0, 50.0, 25.0, 20.0] and b["plane_tilt_deg"] == 3.1 and b["gravity_fallback"] is True and b["hist"] == hist and side["kw"] == {"volume": "carve"}
+    json.dumps(side)
+    no_elev = PR.build_sidecar(tmp_path / "s999001", "B", {}, box, G, rows, 1.0)["sigma"]
+    assert no_elev["recorded"] and no_elev["elev_true_deg"] is None
+    assert "sigma" not in PR.build_sidecar(tmp_path / "s999001", "B", {}, {k: v for k, v in box.items() if k != "sigma"}, G, rows)               # without the flag the sidecar is what it was
+    assert PR.build_sidecar(tmp_path / "s999001", "B", {}, {**box, "sigma": {"calls": 0}}, G, rows)["sigma"] == {"schema": 1, "recorded": False, "calls": 0}
+
+
+def test_wrapper_arms_the_sigma_hook_only_when_asked_and_does_not_hand_the_flag_on(tmp_path, monkeypatch):
+    FV = pytest.importorskip("foodscan.volume")
+    pytest.importorskip("foodscan.pose_refine")
+    pytest.importorskip("foodscan.run_meal")
+    sd, true, exp = make_arm(tmp_path / "o", "T2", n=24, sid="s999001")
+    from eval import lowring_run as LR
+    from eval import surfbias_run as SB
+    seen: dict = {}
+    orig = FV.depth_noise_sigma
+
+    def stub_run_scene(sd_, sset, rung, out_root, tag, kw, *a, **k):
+        seen.setdefault("hooked", []).append(FV.depth_noise_sigma is not orig)
+        return {"scene": Path(sd_).name, "items": [], "rung": rung, "tag": tag}
+
+    def stub_lowring_main(argv):
+        seen["argv"] = list(argv)
+        SB.run_scene(Path(argv[0]), "T2__C0c", "B", Path(argv[1]), "T2__C0c", {"volume": "carve"})
+    monkeypatch.setattr(SB, "run_scene", stub_run_scene)
+    monkeypatch.setattr(LR, "main", stub_lowring_main)
+    PR.main([str(sd), str(tmp_path / "out0")])
+    side0 = json.loads((tmp_path / "out0" / "T2__C0c" / "B" / "T2__C0c" / "s999001.pose.json").read_text())
+    assert seen["hooked"] == [False] and "sigma" not in side0 and seen["argv"] == [str(sd), str(tmp_path / "out0")]
+    PR.main([str(sd), str(tmp_path / "out1"), "--sigma-hook"])
+    side1 = json.loads((tmp_path / "out1" / "T2__C0c" / "B" / "T2__C0c" / "s999001.pose.json").read_text())
+    assert seen["hooked"] == [False, True] and seen["argv"] == [str(sd), str(tmp_path / "out1")]       # armed for the scan, the flag is ours: lowring_run never sees it
+    assert side1["sigma"]["recorded"] is False and side1["sigma"]["calls"] == 0 and side1["kw"] == {"volume": "carve"}                     # the stub never reaches the gate
+    assert FV.depth_noise_sigma is orig                                                                  # restored after main()
+
+
 # ------------------------------------------------------------------------------------------------------------- real data (skipped when the local copies are absent)
 STOCK_SCANS = Path(os.environ.get("PAR_TEST_STOCK", "/home/nate/data/foodseg/scans"))
 STOCK_ROOT = Path(os.environ.get("PAR_TEST_STOCK_ROOT", "/home/nate/data/foodseg_main/lowring/stock_root"))

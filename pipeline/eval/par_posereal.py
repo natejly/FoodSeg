@@ -3,7 +3,8 @@ amendment A1; nothing here is tuned on any outcome.
 
     python -m eval.par_posereal gen   --arms T0,T2,T6s,T6 --scene SID --orig-root ARMS --out VARROOT [--tags all|RF,R1,...] [--force]
     python -m eval.par_posereal check --arms T0,T2,T6s,T6 --orig-root ARMS --scenes FILE --out REPORT.json            (gate G1 + inputs / specs / recipe pre-flight; exit 1 on failure)
-    python -m eval.par_posereal plan  --tier 1|2|3|smoke|cons --arms T0,T2,T6s,T6 --scene SID --orig-root ARMS --var-root VARROOT --lists DIR [--conds C0,G]
+    python -m eval.par_posereal plan  --tier 1|1b|2|3|smoke|cons --arms T0,T2,T6s,T6 --scene SID --orig-root ARMS --var-root VARROOT --lists DIR [--conds C0,G]
+                                      one line per run: tag, list file, refinement on|off, rungs, scan dir, --kw (JSON), sigma-hook flag (1 in tier 1b: the forced-carve twins of amendment A2 item 4)
 
 What it does (section 2.2).  For one scan of one arm (its `frames.jsonl`, `gt.json`, and the generator spec found as `eval.gsr_common.spec_gt_poses` finds it) the exported poses are regenerated from the TRUE
 trajectory of the spec with a copy of the loop of `synth.lidar.perturb_poses` (library draw order, library functions imported, scales applied AFTER the draws):
@@ -46,10 +47,11 @@ FRAME_SUBS = (("rgb", "jpg"), ("depth", "f32"), ("conf", "u8"), ("smooth_depth",
 @dataclass(frozen=True)
 class Cond:
     """One row of the condition table (docs/POSE_REALISTIC.md 2.3).  kind: orig (the scan's own poses, C0), gt (spec GT poses), gen (generated), twin (the poses of `base`, run with the
-    refinement OFF).  rho / tau scale the rotation / translation steps, growth G_fix | G_time, anchor the gravity anchor, kappa scales rho, tau and the jump magnitude, rep the replicate."""
+    refinement OFF), ctwin (amendment A2 item 4: the poses of `base`, refinement ON, the estimator forced to carve).  rho / tau scale the rotation / translation steps, growth G_fix | G_time,
+    anchor the gravity anchor, kappa scales rho, tau and the jump magnitude, rep the replicate.  tier: 1, 2, 3 or "1b" (the forced-carve twins)."""
     tag: str
     kind: str
-    tier: int
+    tier: int | str
     arms: tuple = ARMS
     rho: float = 1.0
     tau: float = 1.0
@@ -59,6 +61,21 @@ class Cond:
     rep: int = 0
     refine: bool = True
     base: str | None = None
+
+    def kw(self) -> dict:
+        """The `--kw` of the run (eval.surfbias_run): `pose_refine: false` for a refinement-off twin; `volume: carve` for a forced-carve twin (A2 item 4: never `volume=plane`, which also switches the
+        refinement off); empty for every other condition."""
+        kw: dict = {}
+        if not self.refine:
+            kw["pose_refine"] = False
+        if self.kind == "ctwin":
+            kw["volume"] = "carve"
+        return kw
+
+    @property
+    def sigma_hook(self) -> bool:
+        """The gate-sigma hook of A2 item 5 is armed in the tier-1b runs only (A3 item 15), so that the tier-1 runs are exactly those declared before A2."""
+        return self.tier == "1b"
 
 
 _NOT_T0 = ("T2", "T6s", "T6")
@@ -82,8 +99,21 @@ CONDS: dict[str, Cond] = {c.tag: c for c in (
 )}
 # At N = 24 the two growth laws coincide (lam = 1) and the gravity anchor is the only difference between RF and R1: "T0 = R1" for R2, "T0 = RF" for RT (section 2.3)
 ALIAS = {("T0", "R2"): "R1", ("T0", "RT"): "RF", ("T0", "R2off"): "R1off"}
+# Amendment A2 item 4 (wave "tier 1b", after tier 1): C0, G, RF with the estimator fixed to carve (`--kw '{"volume": "carve"}'`), refinement on, rung B, every arm.  They reuse the scans / variants of their
+# base condition and are NOT in CONDS: tiers 1 to 3, the reading rule and the labels do not see them (A2: "nothing below issues a label").  Tag of a run: <arm>__<cond>c.
+CARVE_TWINS: dict[str, Cond] = {c.tag: c for c in (
+    Cond("C0c", "ctwin", "1b", base="C0"),
+    Cond("Gc", "ctwin", "1b", base="G"),
+    Cond("RFc", "ctwin", "1b", base="RF"),
+)}
+ALL_CONDS: dict[str, Cond] = {**CONDS, **CARVE_TWINS}
 STOCK = Cond("stock", "gen", 0)                    # the simulator's own law: gate G1
 ZERO = Cond("zero", "gen", 0, kappa=0.0)           # kappa = 0: exactly the spec GT (gate G1)
+
+# Amendment A2 item 5 (sigma by frame subset): the histogram of the gate's residuals, the frame subsets
+SIGMA_BINS, SIGMA_BIN_MM = 200, 0.1                # per-view histogram of |observed - predicted table depth|: 200 bins of 0.1 mm over 0-20 mm (the estimator's own +-20 mm band)
+SIGMA_STEEP_DEG = 35.0                             # steep = true camera elevation of at least 35 degrees (T6, T6s; the 35-degree split is reported for every arm)
+SIGMA_GATE_MM = 12.0                               # the gate's upper limit of sigma (foodscan/volume.py auto_carve: sigma_range (0.0003, 0.012) m); T2's steep frames are those with index < STOCK_N
 
 
 def run_tag(arm: str, cond: str) -> str:
@@ -278,6 +308,28 @@ def qa_summary(E: np.ndarray, G: np.ndarray) -> dict:
     """Pose-error QA of a pose set against the spec GT (eval.posefix_poseerr.summarize only: medians / maxima of the raw and rigid-aligned errors, mm and deg)."""
     s = PE.summarize(np.asarray(E, float), np.asarray(G, float))
     return {k: float(s[k]) for k in QA_KEYS}
+
+
+def true_elevation_deg(spec: dict) -> np.ndarray:
+    """Elevation (degrees above the table plane) of every TRUE camera of a generator spec about the dish centre, in the generator frame (z up, table at z = 0): arctan2(height, horizontal distance) of
+    (camera centre - centre) with the centre = the spec's `camera.dof.focus` (= the orbit centre (0, 0, H / 2) of `synth.spec.orbit_poses`, where the generator defines elevation), else (0, 0, container H / 2).
+    Spec GT, not the exported poses: the frames' true elevation does not move with the drift (A2 item 5).  Checked on the local pilot scans: equal to the elevation computed in the ARKit frame from
+    `world_to_arkit` and the true table normal (gt.json `table_plane_arkit`, +Y) to 1e-13 degrees."""
+    cam = spec["camera"]
+    C = np.array([np.asarray(c, float)[:3, 3] for c in cam["c2w"]])
+    focus = (cam.get("dof") or {}).get("focus")
+    centre = np.asarray(focus, float) if focus is not None else np.array([0.0, 0.0, 0.5 * float((spec.get("container") or {}).get("H", 0.0))])
+    rel = C - centre
+    return np.degrees(np.arctan2(rel[:, 2], np.hypot(rel[:, 0], rel[:, 1])))
+
+
+def true_elevation_rows(scan_dir) -> np.ndarray:
+    """The true camera elevations (degrees) of the rows of a scan's frames.jsonl, from its spec: the generator list indexed by gt.json `gt_frame_map` for a frame subset (T6s), else in order."""
+    scan = Path(scan_dir)
+    gt = json.loads((scan / "gt.json").read_text())
+    el = true_elevation_deg(json.loads(find_spec(scan, gt).read_text()))
+    idx = gt.get("gt_frame_map")
+    return el[np.asarray([int(i) for i in idx], int)] if idx else el
 
 
 # ------------------------------------------------------------------------------------------------------------- variant builder
@@ -476,17 +528,18 @@ def cmd_gen(a) -> int:
 
 # ------------------------------------------------------------------------------------------------------------- run plan (what a vol task runs)
 def scan_dir_for(arm: str, cond: str, scene: str, orig_root, var_root) -> Path:
-    c = CONDS[cond]
+    c = ALL_CONDS[cond]
     if c.kind == "orig":
         return Path(orig_root) / arm / "scans" / scene
-    if c.kind == "twin":
+    if c.kind in ("twin", "ctwin"):
         return scan_dir_for(arm, c.base, scene, orig_root, var_root)
     return Path(var_root) / run_tag(arm, cond) / "scans" / scene
 
 
 def plan(tier: str, arms: list[str], scene: str, orig_root, var_root, lists_dir, conds: list[str] | None = None) -> list[dict]:
-    """The runs of one scene for a wave.  tier 1 | 2 | 3: the conditions of that tier (rung B); smoke: C0 (rungs B and P: the published P re-run on the original) and G (rung B); cons: the scans of the
-    match check (section 2.5: T0 under C0, R1, RF and T6 under C0, RF).  Each run gets a one-line list file `<tag>\\t<scan dir>` (tag = set, as the lowring lists)."""
+    """The runs of one scene for a wave.  tier 1 | 2 | 3: the conditions of that tier (rung B); 1b: the forced-carve twins C0c, Gc, RFc of tier 1 (A2 item 4; rung B, refinement on, the gate-sigma hook armed);
+    smoke: C0 (rungs B and P: the published P re-run on the original) and G (rung B); cons: the scans of the match check (section 2.5: T0 under C0, R1, RF and T6 under C0, RF).  Each run gets a one-line
+    list file `<tag>\\t<scan dir>` (tag = set, as the lowring lists) and its `--kw` (JSON, from the condition) and hook flag."""
     lists_dir = Path(lists_dir)
     out: list[dict] = []
     if tier == "cons":
@@ -495,23 +548,24 @@ def plan(tier: str, arms: list[str], scene: str, orig_root, var_root, lists_dir,
                 out += [{"tag": run_tag(arm, c), "scan": str(scan_dir_for(arm, c, scene, orig_root, var_root))} for c in cs]
         return out
     for arm in arms:
-        cs = (conds or (["C0", "G"] if tier == "smoke" else conds_of_tier(int(tier), arm)))
+        cs = (conds or (["C0", "G"] if tier == "smoke" else list(CARVE_TWINS) if tier == "1b" else conds_of_tier(int(tier), arm)))
         for c in cs:
-            if c not in CONDS or arm not in CONDS[c].arms:
+            if c not in ALL_CONDS or arm not in ALL_CONDS[c].arms:
                 continue
-            cond = CONDS[c]
+            cond = ALL_CONDS[c]
             lst = lists_dir / f"{run_tag(arm, c)}.{scene}.txt"
             lst.parent.mkdir(parents=True, exist_ok=True)
             scan = scan_dir_for(arm, c, scene, orig_root, var_root)
             lst.write_text(f"{run_tag(arm, c)}\t{scan}\n")
-            out.append({"tag": run_tag(arm, c), "list": str(lst), "refine": "on" if cond.refine else "off", "rungs": "B,P" if (tier == "smoke" and c == "C0") else "B", "scan": str(scan)})
+            out.append({"tag": run_tag(arm, c), "list": str(lst), "refine": "on" if cond.refine else "off", "rungs": "B,P" if (tier == "smoke" and c == "C0") else "B", "scan": str(scan),
+                        "kw": json.dumps(cond.kw()), "hook": "1" if cond.sigma_hook else "0"})
     return out
 
 
 def cmd_plan(a) -> int:
     runs = plan(a.tier, a.arms.split(","), a.scene, a.orig_root, a.var_root, a.lists, a.conds.split(",") if a.conds else None)
     for r in runs:
-        print("\t".join([r["tag"], r["scan"]] if a.tier == "cons" else [r["tag"], r["list"], r["refine"], r["rungs"], r["scan"]]))
+        print("\t".join([r["tag"], r["scan"]] if a.tier == "cons" else [r["tag"], r["list"], r["refine"], r["rungs"], r["scan"], r["kw"], r["hook"]]))
     return 0 if runs else 1
 
 
@@ -532,7 +586,7 @@ def main(argv=None) -> int:
     c.add_argument("--out", required=True)
     c.add_argument("--no-integrity", action="store_true")
     p = sp.add_parser("plan")
-    p.add_argument("--tier", required=True, choices=["1", "2", "3", "smoke", "cons"])
+    p.add_argument("--tier", required=True, choices=["1", "1b", "2", "3", "smoke", "cons"])
     p.add_argument("--arms", default=",".join(ARMS))
     p.add_argument("--scene", required=True)
     p.add_argument("--orig-root", required=True)
