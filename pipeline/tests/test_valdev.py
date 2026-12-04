@@ -348,3 +348,18 @@ def test_scene_fields_are_joined_and_a_missing_scene_is_an_error(tmp_path):
     assert items[0]["stratum"] == "mixed" and items[1]["layout"] == "sparse" and scenes[1]["stratum"] == "sparse"
     with pytest.raises(SystemExit, match="not in the scene table"):
         VT.join_scene_fields([{"scene": "s992999"}], [], tab)
+
+
+def test_plate_mass_stats_use_the_kcal_population_and_pair_against_base():
+    def sr(arm, scene, true_m, pred_m, pop=1, label="auto"):
+        return {"label": label, "arm": arm, "scene": scene, "kcal_pop": pop, "true_mass_g": true_m, "pred_mass_g_all": pred_m}
+    rows = []
+    for a, f in (("BASE", 1.2), ("CAP", 1.1)):
+        for s in range(5):
+            rows.append(sr(a, f"s99220{s}", 100.0, 100.0 * f))
+        rows.append(sr(a, "s992299", 100.0, 500.0, pop=0))                                       # not in the kcal population
+    rows.append(sr("BASE_M", "s992200", 100.0, 100.0, label="M"))                                # another label: ignored
+    out = VT.plate_mass_stats(rows, 100)
+    assert sorted(out["arms"]) == ["BASE", "CAP"] and out["arms"]["BASE"]["n_scenes"] == 5
+    assert abs(out["arms"]["BASE"]["median_plate_mass_ape"][0] - 20.0) < 1e-9 and abs(out["arms"]["CAP"]["median_plate_mass_signed"][0] - 10.0) < 1e-9
+    assert abs(out["arms"]["CAP"]["paired_vs_BASE_median_plate_mass_ape"]["point"] + 10.0) < 1e-9

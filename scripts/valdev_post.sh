@@ -1,0 +1,14 @@
+#!/bin/bash
+# MAIN/valdev: LOCAL post-processing of the files fetched by scripts/bouchet/vfz_fetch.sh (no cluster, no ground truth; CPU; a few minutes with B = 10 000).
+#   bash scripts/valdev_post.sh [D=results/frozen/val]        (run from the repo root)
+# 1. merge the per-root calorie-input tables (main = automatic arms and diagnostic rows, M = family M) into D/kcal_inputs.csv, kcal_scenes.csv (+ the A5 tables)
+# 2. family M against the automatic order (eval.famm_table dev, the scorer's own statistics)  -> D/famm/famm_dev.{md,json}
+# 3. the tables of docs/VAL_DEV_TABLE.md (eval.valdev_table)                                  -> D/tables.{md,json}
+# 4. the independent recomputation of the scorer's statistics from the rows (pipeline/tools/audit_recompute.py; imports nothing from the scorer) -> D/recompute.{json,compare.tsv}
+set -euo pipefail
+D=${1:-results/frozen/val}
+export PYTHONPATH=pipeline:.
+python3 -m eval.valdev_kcal merge --inputs $D/kcal_main $D/kcal_m --out $D
+python3 -m eval.famm_table dev --auto $D --m $D/famm/m_rows --out $D/famm --title "Family M (masks first) against the automatic order, 95 validation plate scenes (development set)" > /dev/null
+python3 -m eval.valdev_table tables --rows $D --kcal $D/kcal_inputs.csv --dev results/frozen/dev --famm $D/famm/famm_dev.json --scene-table results/valcap/scene_table.tsv --out $D > /dev/null
+python3 pipeline/tools/audit_recompute.py --rows $D --summary $D/summary.json --out $D/recompute | tail -5

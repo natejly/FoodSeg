@@ -109,6 +109,25 @@ def mass_stats(rows_by_arm: dict[str, list[dict]], B: int, exclude_suspect: bool
     return out
 
 
+def plate_mass_stats(scene_rows: list[dict], B: int, label: str = "auto") -> dict:
+    """Per-plate MASS error (the plate analogue of the scorer's per-plate kcal error): |sum of the predicted mass of every kept item - sum of the true mass| / the true mass, on the kcal population (truth complete,
+    no mass-suspect item); from kcal_scenes.csv.  Median APE and median signed error per arm, scene-clustered, and the paired difference of the median APE against BASE."""
+    rows = [r for r in scene_rows if r["label"] == label and int(float(r["kcal_pop"])) == 1 and r.get("true_mass_g") not in ("", None)]
+    arms = sorted({r["arm"] for r in rows})
+    out: dict = {"arms": {}}
+    vec = {}
+    for a in arms:
+        rs = sorted([r for r in rows if r["arm"] == a], key=lambda r: r["scene"])
+        pm, tm = _arr(rs, "pred_mass_g_all"), _arr(rs, "true_mass_g")
+        vec[a] = (100 * np.abs(pm / tm - 1), 100 * (pm / tm - 1), np.array([r["scene"] for r in rs], object))
+        out["arms"][a] = {"n_scenes": len(rs), "median_plate_mass_ape": FS.boot1(vec[a][0], vec[a][2], np.median, B), "median_plate_mass_signed": FS.boot1(vec[a][1], vec[a][2], np.median, B)}
+    if "BASE" in vec:
+        for a in arms:
+            if a != "BASE" and len(vec[a][0]) == len(vec["BASE"][0]):
+                out["arms"][a]["paired_vs_BASE_median_plate_mass_ape"] = FS.boot2(vec[a][0], vec["BASE"][0], vec["BASE"][2], np.median, B)
+    return out
+
+
 # ------------------------------------------------------------------------------------------------------------------------------ splits
 def split_values(rows: list[dict], field: str) -> list[str]:
     return sorted({str(r.get(field)) for r in rows})
@@ -147,27 +166,29 @@ def _d(d, nd=1, pct=False):
     return f"{k * d['point']:+.{nd}f} [{k * d['lo']:+.{nd}f}, {k * d['hi']:+.{nd}f}]"
 
 
-def arms_md(S: dict, mass: dict | None, arms: tuple[str, ...], title: str) -> str:
-    L = [f"### {title}", "", "| arm | scenes | items | median APE % | median signed % (found) | RNRI exact % | RNRI price % | name acc found exact % | name acc found price % | per-plate kcal APE % | per-plate kcal signed % | mass APE % | mass signed % (found) | extras / scene | crashed |",
-         "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
+def arms_md(S: dict, mass: dict | None, arms: tuple[str, ...], title: str, plate: dict | None = None) -> str:
+    L = [f"### {title}", "", "| arm | scenes | items | median APE % | median signed % (found) | RNRI exact % | RNRI price % | name acc found exact % | name acc found price % | per-plate kcal APE % | per-plate kcal signed % | item mass APE % | item mass signed % (found) | per-plate mass APE % | per-plate mass signed % | extras / scene | crashed |",
+         "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
     for a in arms:
         x = S["absolute"].get(a)
         if not x:
             continue
         ma = (mass or {}).get("arms", {}).get(a, {})
+        pa = ((plate or {}).get("arms", {}) or {}).get(a, {})
         L.append(f"| {a} | {x['n_scenes']} | {x['n_items']} | {_f(x['median_ape'])} | {_f(x['median_signed_found'])} | {_f(x['rnri_exact'], 1, True)} | {_f(x['rnri_price'], 1, True)} | {_f(x['name_acc_found_exact'], 1, True)} | "
-                 f"{_f(x['name_acc_found_price'], 1, True)} | {_f(x['per_plate_kcal_ape'])} | {_f(x['per_plate_kcal_signed'])} | {_f(ma.get('median_mass_ape'))} | {_f(ma.get('median_mass_signed_found'))} | {x['extras_per_scene']:.2f} | {x['crashed_scenes']} |")
+                 f"{_f(x['name_acc_found_price'], 1, True)} | {_f(x['per_plate_kcal_ape'])} | {_f(x['per_plate_kcal_signed'])} | {_f(ma.get('median_mass_ape'))} | {_f(ma.get('median_mass_signed_found'))} | {_f(pa.get('median_plate_mass_ape'))} | {_f(pa.get('median_plate_mass_signed'))} | {x['extras_per_scene']:.2f} | {x['crashed_scenes']} |")
     return "\n".join(L) + "\n"
 
 
-def paired_md(S: dict, mass: dict | None, title: str) -> str:
-    L = [f"### {title}", "", "| arm | median APE (points) | median signed (points) | RNRI exact (pp) | RNRI price (pp) | per-plate kcal APE (points) | mass APE (points) |", "|---|---|---|---|---|---|---|"]
+def paired_md(S: dict, mass: dict | None, title: str, plate: dict | None = None) -> str:
+    L = [f"### {title}", "", "| arm | median APE (points) | median signed (points) | RNRI exact (pp) | RNRI price (pp) | per-plate kcal APE (points) | item mass APE (points) | per-plate mass APE (points) |", "|---|---|---|---|---|---|---|---|"]
     for arm, cid in (("CAP", "C2"), ("SEG", "C3"), ("FROZEN1", "C1"), ("NAM8", "C9")):
         c = S["contrasts"].get(cid)
         if not c:
             continue
         ma = ((mass or {}).get("arms", {}).get(arm, {}) or {}).get("paired_vs_BASE_median_mass_ape")
-        L.append(f"| {arm} | {_d(c['median_ape'])} | {_d(c['median_signed_all'])} | {_d(c['rnri_exact'], 1, True)} | {_d(c['rnri_price'], 1, True)} | {_d(c['per_plate_kcal_ape'])} | {_d(ma)} |")
+        pm = (((plate or {}).get("arms", {}) or {}).get(arm, {}) or {}).get("paired_vs_BASE_median_plate_mass_ape")
+        L.append(f"| {arm} | {_d(c['median_ape'])} | {_d(c['median_signed_all'])} | {_d(c['rnri_exact'], 1, True)} | {_d(c['rnri_price'], 1, True)} | {_d(c['per_plate_kcal_ape'])} | {_d(ma)} | {_d(pm)} |")
     return "\n".join(L) + "\n"
 
 
@@ -256,16 +277,20 @@ def build(rows_dir: Path, kcal_csv: Path | None, dev_dir: Path | None, famm_json
     ib = by_arm(items)
     sb = {a: sorted([r for r in scenes if r["arm"] == a], key=lambda r: r["scene"]) for a in ib}
     res: dict = {"B": B}
-    mass = mass_all = None
+    mass = mass_all = plate = None
     if kcal_csv is not None and Path(kcal_csv).exists():
         kc = FS.read_csv(kcal_csv)
         mb = mass_rows(kc)
         mass, mass_all = mass_stats(mb, B, True), mass_stats(mb, B, False)
         res["mass"], res["mass_incl_suspect"] = mass, mass_all
+        sf = Path(kcal_csv).with_name("kcal_scenes.csv")
+        if sf.exists():
+            plate = plate_mass_stats(FS.read_csv(sf), B)
+            res["plate_mass"] = plate
     arms_present = tuple(a for a in (*MAIN_ARMS, *DIAG_ARMS) if a in ib)
     res["splits"] = splits(ib, sb, split_fields, tuple(a for a in MAIN_ARMS if a in ib), B)
-    md = [arms_md(S, mass, tuple(a for a in MAIN_ARMS if a in ib), f"Arms: the five automatic arms (generator sensor iphone_v2; {S['absolute']['BASE']['n_scenes']} scenes, {S['absolute']['BASE']['n_items']} items)"),
-          arms_md(S, mass, tuple(a for a in DIAG_ARMS if a in ib), "Diagnostic rows (GT masks, oracle names): not automatic arms"), paired_md(S, mass, "Paired differences against BASE (scene-clustered 95 % CI)")]
+    md = [arms_md(S, mass, tuple(a for a in MAIN_ARMS if a in ib), plate=plate, title=f"Arms: the five automatic arms (generator sensor iphone_v2; {S['absolute']['BASE']['n_scenes']} scenes, {S['absolute']['BASE']['n_items']} items)"),
+          arms_md(S, mass, tuple(a for a in DIAG_ARMS if a in ib), "Diagnostic rows (GT masks, oracle names): not automatic arms", plate), paired_md(S, mass, "Paired differences against BASE (scene-clustered 95 % CI)", plate)]
     if mass:
         md.append(f"Mass error population: {mass['population']}; {mass['n_items']} items (the same items for every arm; a missed item counts APE 100).  With the mass-suspect items included: " +
                   "; ".join(f"{a} {_f(v['median_mass_ape'])}" for a, v in mass_all["arms"].items() if a in MAIN_ARMS) + f" ({mass_all['n_items']} items).\n")
