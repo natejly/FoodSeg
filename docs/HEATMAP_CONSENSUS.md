@@ -369,3 +369,65 @@ Unverified: H6 on TEST (see status), models on a large nightgen train set, wheth
 ## Part B addendum, pre-declared before any scoring (2026-12-03, requests of the 10:58 EST NATE entry in COORDINATION.md)
 **Arm H6-I+S3D: SAM 3D outputs as extra input columns of the instance estimator.** Columns (`results/sam3d_plated/features/features_{gt,sam}.csv`, one row per kept item): `sam_single_flat_ml`, `sam_single_table_ml`, `sam_cons_flat_ml`, `sam_cons_table_ml`, `ratio_single_flat`, `ratio_cons_flat`, `ratio_cons_table`, `view_spread`, `sam_share`, `icp_resid_mm_med`, `ext_scale_med`, `n_views` (rows of arm `sam` for the baseline-lifted instances). Join key (set, scene, item_id) = the H6-I instance id of the kept SAM instance (same ids as the run JSON). The columns do not exist today for nightgen, DEV-40 or TEST-29 (they cover the older sam3_lora scenes only), and SAM 3D is NOT run by this session. Gate: corrfit's Stage A verdict (docs/CORRECTION_REFIT.md, COORDINATION.md). If Stage A is null the arm is recorded as "not run: no signal in Stage A" with a pointer to corrfit's numbers. If corrfit runs Stage B and writes the features for nightgen items, the arm is: H6-I (GBM, same hyperparameters, same 29 + 12 columns) with vs without the SAM 3D columns, fit on nightgen train, model family selected on val, scored ONCE on held-out (s93 + s97); metric = per-item strict APE (median) with scene-clustered bootstrap CI and the paired delta (with minus without), also per-name; decision rule: the columns are kept only if the paired per-item delta's upper CI bound is below 0 on held-out AND the val delta is not positive; missing columns (items without a row) get NaN-imputation by the training median plus an indicator column, and the share of covered items is reported.
 **Strata added to every H6 table (docs/SURFACE_BIAS.md).** Error split by convex vs concave / irregular items (convexity = V_true / volume of the convex hull of the item's GT surface samples (`gt/points.npz`, whole surface incl. the underside, as `surfbias_run`); convex = convexity >= the median of the evaluated set, as surfbias; `eval.heat_h6_conv` computes it from the scans, scoring only) and by plate vs bowl, for the frozen pipeline, the bias-only constant and the H6 arms. Question answered: does a learned estimator fix the part the geometric path gets wrong (the hidden-underside term: concave 28 % vs convex 9 % in surfbias)?
+
+## Full nightgen set (550 scenes, recipes v1 + v2): Part A by recipe, H6 retrained on 298 train scenes, learning curve, strata (2026-12-03)
+Chain: `heat_ng_round.sh` (NDUMP=3 parallel dump jobs on `gpu_rtx6000,gpu_h100,gpu`, NSH=24 CPU shards): all 550 accepted scenes now have a SAM 3 dump (`$S/heat/ng/dump/ngen`), baseline lift (H0), heat field and H6 sample pickles (`$S/heat/ng/{out,field,h6}`, scratch; only 76 MB of pickles were copied locally). Recipe v1 = s91-s93 (347 scenes), v2 = s95 train / s96 val / s97 held-out (203 scenes), from the manifest `recipe` field; train 298 / val 127 / held-out 125 scenes (val 83 v1 + 44 v2; held-out 82 v1 + 43 v2). 1585 items.
+
+**(a) Part A, frozen A1 (`results/heat/names/ng_full.md`, no refit, never used for selection).**
+
+| set | recipe | n scenes / items | own names acc % | Hungarian renaming acc % | **A1 acc %** | A2 acc % | per-name APE %: own / Hungarian / **A1** / oracle ceiling | A1 vs Hungarian per-name paired |
+|---|---|---|---|---|---|---|---|---|
+| val | all | 127 / 383 | 65.5 | 71.5 | **99.5 [98.3, 100]** | 96.1 | 19.6 / 14.4 / **10.9 [8.5, 12.5]** / 10.9 | -3.5 [-5.8, -1.8] |
+| val | v1 | 83 / 249 | 68.7 | 75.9 | 99.2 [97.5, 100] | 96.8 | 18.1 / 14.4 / 11.4 / 11.5 | -3.0 [-5.2, -1.5] |
+| val | v2 | 44 / 134 | 59.7 | 63.4 | 100 [100, 100] | 94.8 | 20.4 / 14.7 / 8.5 / 8.3 | -6.2 [-10.1, -0.4] |
+| held-out | all | 125 / 339 | 43.1 | 67.3 | **85.5 [80.4, 90.4]** | 86.4 | 100 / 27.8 / **21.4 [19.4, 25.9]** / 20.2 | -6.3 [-11.0, -1.9] |
+| held-out | v1 | 82 / 223 | 45.3 | 69.5 | 88.3 [82.6, 93.5] | 86.5 | 100 / 26.9 / 22.4 / 20.3 | -4.5 [-9.0, 0.6] |
+| held-out | v2 | 43 / 116 | 38.8 | 62.9 | 80.2 [69.7, 89.5] | 86.2 | 100 / 33.1 / 21.2 / 17.4 | -11.9 [-18.6, -2.8] |
+
+Accuracy gain over the Hungarian renaming: +27.9 pp [21.3, 34.9] (val), +18.3 pp [11.5, 24.9] (held-out); per recipe +23.3 / +36.6 (val v1 / v2), +18.8 / +17.2 (held-out v1 / v2), all CIs above 0. A1 reaches the oracle-identity volume on val (10.9 vs 10.9) and is 1.2 points above it on held-out (21.4 vs 20.2). No recipe effect on A1 beyond sampling noise: held-out v2 is somewhat lower in accuracy (80.2 vs 88.3; the CIs overlap) and that is where the lookalike / weakly prompted names sit; A2 is again not better (held-out v2 86.2 is nominally higher than A1, but with a CI of [77.0, 94.6] and lower val accuracy 94.8-96.8), so the Part A verdict is unchanged: adopt A1, not A2. On fresh, much larger data than DEV / TEST the frozen A1 holds (DEV 93.7, TEST 89.1 -> 99.5 val, 85.5 held-out).
+
+**(b) H6 retrained on the full train set (298 scenes, 21 categories; `results/heat/h6/full_gbm_by_recipe.md`, `lcurve.md`).** Same models and hyperparameters as the pilot (nothing was tuned). Per-name APE (A1 names), paired delta vs the bar (A1 + frozen pipeline volumes):
+
+| arm | val (127 sc., 333 names) | held-out (125 sc., 289 names) | held-out v1 | held-out v2 | TEST-29 (84 names, once) |
+|---|---|---|---|---|---|
+| bar: A1 + frozen volume | 10.9 | 21.4 | 22.4 | 21.2 | 13.9 |
+| oracle identity ceiling | 10.9 | 20.2 | 20.3 | 17.4 | 12.9 |
+| H6-I (instance GBM) | 10.2 (-0.7 [-3.0, 2.2]) | **13.3 (-8.1 [-11.8, -5.3])** | 13.7 (-8.6 [-12.5, -5.3]) | 12.3 (-8.9 [-13.7, -2.5]) | 13.5 (-0.5 [-4.2, 4.5]) |
+| bias-only | 10.3 (-0.6 [-2.4, 1.6]) | 15.8 (-5.7 [-8.3, -4.3]) | 16.2 | 14.4 | 13.7 |
+| H6-F full | 19.4 (+8.4 [5.5, 11.7]) | 26.8 (+5.4 [0.6, 7.9]) | 27.9 | 24.4 | 15.8 (+1.8 [-4.3, 6.3]) |
+| H6-F hard-mask / geometry only | 36.5 / 36.0 | 49.5 / 47.4 | 50.2 / 48.0 | 45.6 / 46.9 | 27.6 / 28.7 |
+
+Per-item strict APE (frozen pipeline -> H6-I): val 11.6 -> 10.5 (-1.1 [-3.3, 1.2]; v1 -1.4, v2 +0.5 [-5.8, 5.9]); held-out 20.5 -> 12.3 (-8.2 [-11.1, -5.6]; v1 -8.0, v2 -9.0 [-15.2, -1.5]); TEST 11.3 -> 10.4 (-0.9 [-6.7, 4.8]). The pre-declared rule (per-name upper CI < 0 vs the bar): met on held-out (both recipes), not on val, not on TEST. Selection on val therefore picks no H6 arm; all arms were nevertheless run once on TEST (frozen at `$P/heat/STATUS.md`), and it is null (-0.5 per name). **Same answer at 298 scenes as at 39 (-0.7 vs +2.8 on val, -8.1 vs -10.8 on held-out): the held-out gain is a bias repair that does not transfer to val or TEST.**
+
+**Learning curve (nested random subsets of the train scenes, 3 random orders per size, mean over orders; median per-item / per-name APE, GBM):**
+
+| n train scenes | val per-item: frozen / H6-I | val per-name: bar / H6-I / bias-only / H6-F full | held-out per-item: frozen / H6-I | held-out per-name: bar / H6-I / bias-only / H6-F full |
+|---|---|---|---|---|
+| 10 | 11.6 / 17.4 | 10.9 / 17.2 / 12.9 / 25.5 | 20.5 / 17.9 | 21.4 / 19.1 / 15.5 / 37.1 |
+| 20 | 11.6 / 14.8 | 10.9 / 14.6 / 12.2 / 20.0 | 20.5 / 13.8 | 21.4 / 15.2 / 15.8 / 28.3 |
+| 39 | 11.6 / 10.4 | 10.9 / 10.1 / 10.4 / 18.7 | 20.5 / 14.1 | 21.4 / 15.8 / 16.7 / 27.6 |
+| 75 | 11.6 / 10.2 | 10.9 / 9.8 / 10.1 / 19.7 | 20.5 / 13.4 | 21.4 / 15.5 / 16.8 / 24.4 |
+| 150 | 11.6 / 10.3 | 10.9 / 9.8 / 10.1 / 18.2 | 20.5 / 12.8 | 21.4 / 13.5 / 15.7 / 24.7 |
+| 298 | 11.6 / 10.5 | 10.9 / 10.2 / 10.3 / 19.4 | 20.5 / 12.3 | 21.4 / 13.3 / 15.8 / 26.8 |
+
+(per-order ranges in `results/heat/h6/lcurve.md`; recipe splits there too.) **So the pilot's "training data is the limit" reading was right only for the instance-level correction below about 40 scenes** (at 10-20 scenes it is worse than doing nothing on val; from 39 on it is flat on val at -0.5 to -1 per name and creeps from 15.8 to 13.3 on held-out) **and wrong for the per-food estimator** (H6-F full 18-20 on val and 24-27 on held-out at every size from 39 to 298; hard-mask statistics get worse on held-out as scenes are added, 44 -> 50, i.e. they fit the training categories, and geometry-only statistics are noisy around 47-53). This agrees with the corrfit learning curves (flat beyond ~100 scenes, steep in the number of categories): the limit is categories, not scenes; 298 scenes cover 21 categories.
+
+**Surfbias strata (docs/SURFACE_BIAS.md; convexity = V_true / hull volume of the GT surface samples, convex = >= the median of the evaluated set (0.84 on TEST); `eval.heat_h6_conv`; per-item strict APE).** Does a learned estimator fix the part the geometric path gets wrong?
+
+| set | arm | all | convex | concave / irregular | plate | bowl |
+|---|---|---|---|---|---|---|
+| val (383 items) | frozen pipeline | 11.6 | 8.0 [6.9, 10.8] | 15.3 [13.0, 18.2] | 10.8 | 12.2 |
+| | bias-only | 10.4 | 9.9 | 11.9 | 10.4 | 10.6 |
+| | H6-I | 10.5 | 12.1 [10.5, 12.9] | 8.2 [6.9, 10.5] | 10.5 | 10.4 |
+| held-out (339) | frozen pipeline | 20.5 | 11.9 [10.4, 14.4] | 30.6 [27.1, 36.4] | 20.8 | 20.1 |
+| | bias-only | 15.4 | 9.9 | 20.8 | 16.5 | 14.1 |
+| | H6-I | 12.3 | 8.7 [7.5, 10.5] | 18.4 [15.1, 23.9] | 12.1 | 12.6 |
+| TEST (101) | frozen pipeline | 11.3 | 8.1 [5.4, 13.0] | 16.9 [10.0, 29.2] | 9.4 | 12.7 |
+| | bias-only | 11.9 | 10.0 | 14.2 | 10.0 | 14.5 |
+| | H6-I | 10.4 | 10.2 [6.2, 13.3] | 11.4 [6.7, 16.4] | 8.5 | 13.8 |
+
+Reading: the frozen pipeline's error is concentrated in concave / irregular items (surfbias' hidden-underside finding reproduced on 339-383 nightgen items: 15-31 % vs 8-12 % for convex) and the learned correction does repair part of it (concave 15.3 -> 8.2 val, 30.6 -> 18.4 held-out, 16.9 -> 11.4 TEST) but, like the bias-only constant (20.8 held-out concave), it pays for it on convex items on val (8.0 -> 12.1) and TEST (8.1 -> 10.2): it re-centres a shape-dependent bias, it does not predict the hidden term item by item (consistent with surfbias' negative for shape-aware hidden models). Bowls: no repair beyond the constant (held-out bowl 20.1 -> 12.6 vs bias-only 14.1; val and TEST bowls unchanged). The CIs of the concave cells overlap the frozen-pipeline CIs on TEST (n = 50), so only the direction is supported there.
+
+**SAM 3D columns arm (pre-declared above): not run, no signal in Stage A.** corrfit's Stage A (`docs/CORRECTION_REFIT.md` section C, recipe refit with vs without the 12 SAM 3D columns on 167 sam3_lora scenes, grouped CV x3) is null by its rule (GT arm -0.10 [-1.86, +1.76] pp, SAM arm -1.41 [-4.61, +1.39] pp); Stage B (SAM 3D on nightgen) was not run, so there are no SAM 3D columns for the H6 items and none was computed here.
+
+**Neural H6 on the full train set (`results/heat/h6/full_nn_by_recipe.md`, `test_full_nn.md`; 2 seeds, same architecture).** Here more scenes do help: point network (full) per-name APE on val 28.2 (39 scenes) -> **15.4 [13.9, 18.1]** (298), held-out 29.3 -> 27.8, TEST (once) 17.4 [14.7, 25.0]; height-map CNN val 34.4 -> 19.6, held-out 26.3, TEST 17.9. Ablations keep their order (val: full 15.4 < no-rival/bg 18.0 < hard-mask 22.5 < geometry-only 33.0; TEST 17.4 / 20.5 / 28.5 / 36.4): the heatmap channels are worth 7-18 points. But they stay above the bar everywhere (val +4.5 [2.2, 8.0] for the point network, held-out +6.4 [0.4, 10.3], TEST +3.5 [-2.6, 12.6]) and above the gradient-boosting per-food model on held-out. So for the neural pilots "training data is the limit" was right (the val error nearly halves from 39 to 298 scenes) without reaching the bar; for gradient boosting on 15 statistics it is not.
