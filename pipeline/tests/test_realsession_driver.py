@@ -537,3 +537,67 @@ def test_projection_scales_with_frames_and_concurrency():
     assert p12["inputs"]["frames_total"] == 41 * 1125 + 15 * 450
     assert p12["total_hours"] < p1["total_hours"] and p12["gpu_hours"] == pytest.approx(p1["gpu_hours"], rel=0.5)
     assert D.project(c, gpu_jobs=12, queue_wait_s=1800)["total_hours"] == pytest.approx(p12["total_hours"] + 6 * 0.5, abs=1e-6)
+
+
+def test_scaletest_builds_a_repeated_scan_and_a_matching_dump(tmp_path):
+    import numpy as np
+    from eval import realsession_scaletest as ST
+    from foodscan.sam_replay import ReplayBackend, save_dump
+    scan = tmp_path / "scan"
+    for sub, ext in (("rgb", "jpg"), ("depth", "f32"), ("conf", "u8")):
+        (scan / sub).mkdir(parents=True)
+        for i in range(3):
+            (scan / sub / f"{i:06d}.{ext}").write_bytes(bytes([i]) * 8)
+    (scan / "frames.jsonl").write_text("".join(json.dumps({"timestamp": 100.0 + i / 15.0, "n": i}) + "\n" for i in range(3)))
+    (scan / "meta.json").write_text(json.dumps({"savedFrames": 3}))
+    frames = [{"food": (np.ones((1, 4, 4), bool) * (i % 2 == 0), np.array([0.9 - 0.1 * i], np.float32)), "plate": (np.zeros((0, 4, 4), bool), np.zeros(0, np.float32))} for i in range(3)]
+    save_dump(tmp_path / "d.npz", ["food", "plate"], frames)
+    (tmp_path / "n.json").write_text(json.dumps({"names": ["kiwi"], "items": []}))
+    sd = ST.build(scan, tmp_path / "d.npz", tmp_path / "n.json", tmp_path / "out", 4)
+    assert len(list((sd / "rgb").glob("*.jpg"))) == 12 and (sd / "rgb" / "000007.jpg").read_bytes() == bytes([1]) * 8        # frame 7 = original frame 1
+    fl = [json.loads(x) for x in (sd / "frames.jsonl").read_text().splitlines()]
+    assert len(fl) == 12 and [f["n"] for f in fl[:6]] == [0, 1, 2, 0, 1, 2] and all(fl[i]["timestamp"] < fl[i + 1]["timestamp"] for i in range(11))
+    assert json.loads((sd / "meta.json").read_text())["savedFrames"] == 12
+    rb = ReplayBackend(tmp_path / "out" / "dump" / "RS" / f"{sd.name}.npz")
+    assert len(rb.idx["frames"]) == 12
+    for i in (0, 5, 11):
+        st = rb.set_image(type("I", (), {"height": 4, "width": 4})()) if False else i
+        m, s = rb.detect(st, "food")
+        assert m.shape == (1, 4, 4) and bool(m.all()) == (i % 3 % 2 == 0) and s[0] == pytest.approx(0.9 - 0.1 * (i % 3), abs=1e-6)
+    assert (tmp_path / "out" / "lists" / "RS.txt").read_text().startswith("real\t") and (tmp_path / "out" / "names8b" / "RS" / f"{sd.name}.json").exists()
+
+
+def test_the_kcal_cache_merge_of_rs_gpu_completes_the_masks_first_cache_with_the_automatic_answers(tmp_path):
+    """The inline python of rs_gpu.sbatch (mode kfb): the masks-first root asks only for names the automatic root's cache does not hold; for a name in both the automatic answer stands."""
+    import subprocess
+    text = (REPO / "scripts" / "bouchet" / "rs_gpu.sbatch").read_text()
+    code = text.split("<<'PY'\n", 1)[1].split("\nPY\n", 1)[0]
+    a, m = tmp_path / "auto" / "kcal_cache.json", tmp_path / "m" / "kcal_cache.json"
+    a.parent.mkdir()
+    a.write_text(json.dumps({"prompt_version": "v3", "entries": {"okra": {"kcal": 33}, "kiwi": {"kcal": 61}}}))
+    m.parent.mkdir()
+    m.write_text(json.dumps({"prompt_version": "v3", "entries": {"okra": {"kcal": 99}, "leek": {"kcal": 31}}}))
+    p = subprocess.run([sys.executable, "-c", code, str(a), str(m)], capture_output=True, text=True)
+    assert p.returncode == 0, p.stderr
+    merged = json.loads(m.read_text())
+    assert merged["entries"] == {"kiwi": {"kcal": 61}, "leek": {"kcal": 31}, "okra": {"kcal": 33}} and merged["prompt_version"] == "v3"
+    assert "3 entries" in p.stdout
+    m.unlink()                                                                                          # no masks-first cache yet: it becomes a copy of the automatic one
+    assert subprocess.run([sys.executable, "-c", code, str(a), str(m)], capture_output=True, text=True).returncode == 0 and set(json.loads(m.read_text())["entries"]) == {"okra", "kiwi"}
+
+
+def test_score_combo_with_parts_equals_realsession_bands_main(tmp_path):
+    ip, sp, rp = synthetic_session(tmp_path, g_err=2.0, f_err=5.0, plates=12)
+    fetch = tmp_path / "fetch" / "root"
+    _frozen_all_arm(fetch, rp)
+    plates = sorted(R.validate_session(ip, sp)["summary"]["plate_kinds"])
+    parts = tmp_path / "parts.csv"
+    parts.write_text("plate_id,part\n" + "".join(f"{p},1\n" for p in plates))
+    session = R.validate_session(ip, sp)
+    log = _log(tmp_path, [f"2026-12-05 x {D2} NO", f"2026-12-06 y {D1}"])
+    D.score_combo(session, fetch, "FROZEN1", "SEG", "guided", B.read_parts(parts, session["summary"]["plate_kinds"]), log, "lbl", 200, 3, tmp_path / "mine")
+    assert B.main(["score", "--items", str(ip), "--scans", str(sp), "--results", str(fetch), "--arm-guided", "FROZEN1", "--arm-free", "SEG", "--out", str(tmp_path / "bands"), "--label", "lbl",
+                   "--boot", "200", "--seed", "3", "--parts", str(parts), "--coordination", str(log)]) == 0
+    assert (tmp_path / "mine" / "tables.json").read_text() == (tmp_path / "bands" / "tables.json").read_text()
+    assert (tmp_path / "mine" / "tables.md").read_text() == (tmp_path / "bands" / "tables.md").read_text()
+    assert "Two-part design" in (tmp_path / "mine" / "tables.md").read_text()
