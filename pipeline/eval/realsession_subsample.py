@@ -71,6 +71,10 @@ def _nearest(t: list[float], tau: float) -> int:
     return j - 1 if tau - t[j - 1] <= t[j] - tau else j          # a tie goes to the earlier frame
 
 
+# WHY EVEN IN TIME.  A guided scan is a steep orbit followed by the low ring, in that order, so each phase of the scan is a contiguous stretch of time.  Spacing the N kept frames evenly in TIME gives every
+# stretch its share of the N frames in proportion to its duration: the proportion of low-ring frames of the full scan is therefore kept BY CONSTRUCTION (to within one frame), without looking at poses, coverage
+# or images, so there is no threshold or criterion that could be tuned to a result.  (Spacing by frame index would give the same only for a steady frame rate; spacing by azimuth, elevation or coverage would
+# need a rule someone could adjust.)  tests/test_realsession_subsample.py::test_low_ring_share_is_kept_by_construction builds a scan whose last quarter is the low ring, with and without a dropout of frames.
 def select_positions(times: list[float], n: int, phase: float = 0.0) -> list[int]:
     """Positions (0-based, in frames.jsonl order) of the n frames kept out of len(times): evenly in time, first and last kept (phase 0 = the rule).  `phase` in [0, 1) shifts the grid by that
     fraction of one grid step (clipped at the end of the scan): a measurement device (docs/REAL_SUBSAMPLE.md), not part of the rule.  n >= len(times): every frame."""
