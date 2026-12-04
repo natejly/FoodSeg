@@ -498,6 +498,10 @@ def test_lists_counts_classes_and_determinism(tmp_path):
     lists2, sm2 = R.build_lists(list(reversed(ids)), mrows, qd, tmp_path / "out")
     assert lists2 == lists and sm2["inputs_digest"] == sm["inputs_digest"]
     assert "scenes with 3 valid T2 captures" in R.summary_markdown(sm)
+    tab = R.scene_table(ids, mrows, qd, None).splitlines()
+    assert tab[0].split("\t") == list(R.SCENE_TABLE_COLS) and len(tab) == 1 + 2 * len(ids)
+    row = {(r.split("\t")[0], r.split("\t")[1]): r.split("\t") for r in tab[1:]}
+    assert row[("s992201", "rep3")][6] == "e2_only" and row[("s992201", "rep3")][7] == "0" and row[("s992200", "rep2")][6] == "pass" and row[("s993200", "rep3")][6] == "pending"
     with pytest.raises(ValueError, match="identity tolerance"):
         R.build_lists(ids, mrows, qd, tmp_path / "out", identity_tol=C.make_tol(1e-12, 1e-12))
 
@@ -552,6 +556,72 @@ def test_e2only_list_names_the_offending_low_frames_of_a_repeat(tmp_path):
     assert txt == "s992200\t26\ns992201\t27,29\n"                         # offending LOW frames only; the orbit frame 3 of s992201 and the orbit-only s992202 are in the JSON
     assert sm["n_scenes"] == 3 and sm["scenes_without_offending_low_frame"] == ["s992202"] and sm["scenes_with_offending_orbit_frame"] == ["s992201", "s992202"]
     assert sm["scenes"]["s992201"]["offending_frames"][0] == {"frame": 3, "kind": "orbit_frame", "min_clean_depth_m": pytest.approx(0.04, abs=1e-6)}
+
+
+
+def test_compare_tool_control_and_analysis_on_the_synthetic_triple(triple, tmp_path):
+    """tools.valrep_compare end to end on the fake scene (fake raw frames: constant depth, so the numbers are not physical; what is checked is the plumbing and the invariants): the control re-finalizes the repeat's KEPT raw frames
+    with another realisation / another persistent field, the analysis reads the three captures, the report renders."""
+    from tools import valrep_compare as VCmp
+    t = triple
+    done = VCmp.control(t["tmp"], t["sid"], 2, tmp_path / "check")
+    assert done == {"ctl_real": "made", "ctl_field": "made"} and VCmp.control(t["tmp"], t["sid"], 2, tmp_path / "check") == {"ctl_real": "exists", "ctl_field": "exists"}
+    rep, real, field = t["tmp"] / "rep2" / "scans" / t["sid"], tmp_path / "check" / "rep2" / "ctl_real" / "scans" / t["sid"], tmp_path / "check" / "rep2" / "ctl_field" / "scans" / t["sid"]
+    g_rep, g_real, g_field = (json.loads((d / "gt.json").read_text()) for d in (rep, real, field))
+    assert g_real["lidar_params"] == g_rep["lidar_params"] and g_field["lidar_params"]["field_seed"] == g_rep["lidar_params"]["field_seed"] + 1
+    assert g_real["provenance"]["valrep"]["rep"] == R.CONTROL_REP and g_real["provenance"]["seed"] == R.rep_seed(SEED, R.CONTROL_REP) != g_rep["provenance"]["seed"]
+    res = VCmp.analyze_rep(t["tmp"], t["sid"], 2, tmp_path / "check", t2_root=t["tmp"] / "t2", stock_root=t["tmp"] / "stock", with_gt_agreement=False)
+    p = res["path"]
+    assert p["orbit_frames_vs_stock"] == {"repeat_equals_stock_c2w": False, "t2_equals_stock_c2w": True} and p["after_derotation_vs_t2"]["pos_mm_median"] > 0 and p["nearest_centre_distance_mm_vs_t2"]["median"] > 0
+    assert p["descriptors"]["repeat"]["duration_s"] == p["descriptors"]["existing_t2"]["duration_s"] and p["descriptors"]["repeat"]["n_frames"] == 32
+    d = res["drift"]
+    assert d["repeat_vs_t2"]["trans_diff_mm_median"] > 0 and d["t2_vs_stock_shared_frames"]["trans_diff_mm_median_orbit"] == 0.0 and d["repeat_size"]["trans_diff_mm_median"] == 0.0     # the existing pair shares its drift on the shared frames, the repeat does not
+    c = res["control_same_path_other_realisation"]
+    assert c["clean_depth_max_abs_diff_m"] == 0.0 and c["exported_pose_equal_frames"] == 1 and c["err_std_a_mm"] > 0 and -1.0 <= c["err_corr"] <= 1.0 and c["n_frames"] == 32
+    assert res["reference_stock_vs_t2_shared_frames"]["exported_pose_equal_frames"] == 24 and res["reference_stock_vs_t2_shared_frames"]["clean_depth_max_abs_diff_m"] == 0.0
+    assert res["device"]["lidar_params_equal_existing_t2"] and res["device"]["pose_noise_equal_existing_t2"] and res["device"]["phone_equal_except_ae_phase"] and res["scene"]["identity"]["ok"]
+    assert set(res["persistent"]) >= {"fixed_pattern_corr_repeat_vs_t2", "world_field_corr_repeat_vs_t2", "fixed_pattern_corr_otherfield_vs_t2", "control_field_seeds"}
+    md = VCmp.markdown([res], {})
+    assert "start-azimuth offset" in md and "device held" in md and "persistent bias across the two DIFFERENT paths" in md
+    out = tmp_path / "res"
+    out.mkdir()
+    (out / f"{t['sid']}_rep2.json").write_text(json.dumps(res, default=float))
+    assert VCmp.main(["report", "--dir", str(out), "--out", str(tmp_path / "rep")]) == 0 and (tmp_path / "rep" / "validation.md").exists()
+
+
+def test_gt_label_agreement_on_points_made_from_the_scan_itself(tmp_path):
+    """One-frame synthetic scan: GT points back-projected from the clean depth with the instance mask's labels agree with that mask (the projection / visibility convention of the check is the generator's own)."""
+    from PIL import Image
+
+    from tools import valrep_compare as VCmp
+    sc = tmp_path / "gen" / "scans" / "s992203"
+    (sc / "gt" / "depth_clean").mkdir(parents=True)
+    (sc / "gt" / "seg_ids").mkdir(parents=True)
+    W, H = 480, 360
+    K = np.array([[400.0, 0, W / 2], [0, 400.0, H / 2], [0, 0, 1.0]])
+    Tc = np.eye(4)
+    Tc[:3, 3] = [0.0, 0.0, 0.3]                                               # ARKit-like world: camera looks along -Z of its own axes; GT pose = identity rotation
+    spec_dir = tmp_path / "gen" / "specs" / "s992203"
+    spec_dir.mkdir(parents=True)
+    (spec_dir / "spec.json").write_text(json.dumps({"scene_id": "s992203", "camera": {"c2w": [np.eye(4).tolist()], "timestamps": [0.0]}}))
+    seg = np.zeros((H, W), np.uint8)
+    seg[100:200, 150:300] = 1
+    seg[200:300, 100:380] = 254
+    Image.fromarray(seg).save(sc / "gt" / "seg_ids" / "000000.png")
+    np.full(256 * 192, 0.3, "<f4").tofile(sc / "gt" / "depth_clean" / "000000.f32")
+    uu, vv = np.meshgrid(np.arange(10, W, 7), np.arange(10, H, 7))
+    u, v = uu.ravel() + 0.5, vv.ravel() + 0.5
+    pts = np.stack([(u - K[0, 2]) / K[0, 0] * 0.3, -(v - K[1, 2]) / K[1, 1] * 0.3, -np.full_like(u, 0.3)], 1)
+    lab = seg[vv.ravel(), uu.ravel()]
+    keep = lab > 0
+    np.savez(sc / "gt" / "points.npz", xyz=pts[keep].astype(np.float32), label=lab[keep])
+    (sc / "gt.json").write_text(json.dumps({"scene_id": "s992203", "world_to_arkit": np.eye(4).tolist()}))
+    (sc / "frames.jsonl").write_text(json.dumps({"index": 0, "intrinsics": K.tolist(), "imageWidth": W, "imageHeight": H, "transform": np.eye(4).tolist()}) + "\n")
+    r = VCmp.gt_label_agreement(sc)
+    assert r["n_points_tested"] > 200 and r["agreement"] > 0.97 and set(r["by_label"]) == {1, 254}
+    seg2 = np.zeros((H, W), np.uint8)                                          # masks that do not match the geometry: agreement collapses
+    Image.fromarray(seg2).save(sc / "gt" / "seg_ids" / "000000.png")
+    assert VCmp.gt_label_agreement(sc)["agreement"] < 0.05
 
 
 def test_no_picture_is_written_and_no_sealed_file_is_touched():

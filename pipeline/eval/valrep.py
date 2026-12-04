@@ -724,13 +724,46 @@ def summary_markdown(sm: dict) -> str:
     return "\n".join(L) + "\n"
 
 
-def drycheck(rows: list[dict], dry_root, reps=REPS, t2_root=T2_ROOT) -> dict:
+SCENE_TABLE_COLS = ("scene", "rep", "recipe", "layout", "stratum", "n_items", "class", "ok", "az_offset_deg", "e2_min_clean_depth_m", "n_moved_low", "n_raised_low", "path_pos_diff_mm_median", "path_view_dir_diff_deg_median",
+                    "drift_trans_diff_mm_median", "drift_rot_diff_deg_median", "drift_trans_mm_median", "luminance_ratio_rep_over_t2", "reasons")
+
+
+def scene_table(ids: list[str], mrows: dict, qa_root, gate_root=None, reps=REPS) -> str:
+    """One line per (scene, repeat): class, start azimuth offset, the smallest noise-free depth of the repeat (synth.qa_gate E2, when the gate JSON exists), the numbers of how the repeat differs from the existing T2."""
+    def f(x, nd=4):
+        return "" if x is None else (f"{x:.{nd}f}" if isinstance(x, float) else str(x))
+    L = ["\t".join(SCENE_TABLE_COLS)]
+    for sid in sorted(ids):
+        m = mrows.get(sid) or {}
+        for k in reps:
+            fq = Path(qa_root) / rep_arm(k) / f"{sid}.json"
+            q = json.loads(fq.read_text()) if fq.exists() else None
+            cam = ((q or {}).get("checks") or {}).get("camera_path") or {}
+            cp = (q or {}).get("capture_pair") or {}
+            dr = cp.get("drift") or {}
+            pd = cam.get("path_diff_after_derotation") or {}
+            e2 = None
+            if gate_root and (Path(gate_root) / rep_arm(k) / f"{sid}.json").exists():
+                e2 = (((json.loads((Path(gate_root) / rep_arm(k) / f"{sid}.json").read_text()).get("checks") or {}).get(cc.E2_GATE)) or {}).get("depth_clean_min_m")
+            dead = cc.dead_path(Path(qa_root).parent, rep_arm(k), sid).exists()
+            L.append("\t".join([sid, rep_arm(k), str(m.get("recipe_requested") or m.get("recipe") or "v1"), str(m.get("layout") or ""), str(m.get("stratum") or ""), str(len(m.get("items") or [])), failure_class_rep(q, dead), "1" if q and q.get("ok") else "0",
+                                f(cam.get("az_offset_deg"), 2), f(e2), f(cam.get("n_moved"), 0), f(cam.get("n_raised_for_rim"), 0), f(pd.get("pos_mm_median"), 2), f(pd.get("view_dir_deg_median"), 3), f(dr.get("trans_diff_mm_median"), 2),
+                                f(dr.get("rot_diff_deg_median"), 3), f(dr.get("trans_a_mm_median"), 2), f(cp.get("luminance_ratio_rep_over_t2"), 4), "; ".join((q or {}).get("reasons") or [])[:200]]))
+    return "\n".join(L) + "\n"
+
+
+def drycheck(rows: list[dict], dry_root, reps=REPS, t2_root=T2_ROOT, row_check: bool = False) -> dict:
     """What the CPU replay (`batch --settle-only`, nothing rendered) says about every (scene, repeat): the composed spec exists, equals the existing T2 spec beyond the camera path, and passes the camera-path gates
     (the low frames' elevation / rim clearance / distance / height; 32 frames, none dropped).  Numbers about the planned camera path only; E2 (a frame too close to an object) needs the render."""
     out: dict = {}
+    row_problems: dict = {}
     for r in rows:
         sid = r["sid"]
         t2 = ref_paths(r, t2_root)["t2_spec"]
+        if row_check:                       # the claim-time check (stock scan, existing T2 capture present, sensor replay equals the recorded device): a scene that fails it would be marked dead at claim time
+            why = check_row_for_repeat(r, t2_root)
+            if why:
+                row_problems[sid] = why
         for k in reps:
             f = Path(dry_root) / rep_arm(k) / "specs" / sid / "spec.json"
             e: dict = {"composed": f.exists()}
@@ -742,7 +775,7 @@ def drycheck(rows: list[dict], dry_root, reps=REPS, t2_root=T2_ROOT) -> dict:
             out[f"{rep_arm(k)}/{sid}"] = e
     n = len(out)
     return {"n": n, "composed": sum(v["composed"] for v in out.values()), "camera_ok": sum(bool(v.get("camera_ok")) for v in out.values()), "spec_equal_beyond_camera": sum(bool(v.get("spec_equal_beyond_camera")) for v in out.values()),
-            "problems": {k: v["problems"] for k, v in out.items() if v.get("problems")}, "not_composed": sorted(k for k, v in out.items() if not v["composed"]),
+            "problems": {k: v["problems"] for k, v in out.items() if v.get("problems")}, "not_composed": sorted(k for k, v in out.items() if not v["composed"]), "row_check_run": bool(row_check), "row_check_problems": row_problems,
             "az_offset_abs_deg": _quant([abs(v["az_offset_deg"]) for v in out.values() if v.get("az_offset_deg") is not None]), "scenes": out}
 
 
@@ -817,6 +850,7 @@ def main(argv=None) -> int:
     p = sp.choices["lists"]
     p.add_argument("--out", default=OUT_DEFAULT)
     p.add_argument("--qa-dir", default=None)
+    p.add_argument("--gate-dir", default=None, help="synth.qa_gate output root (repK's JSONs in GATE/repK): the smallest noise-free depth of each repeat goes to scene_table.tsv")
     p.add_argument("--dest", required=True)
     for q in (sp.choices["qa"], sp.choices["lists"]):
         q.add_argument("--identity-tol-rel", type=float, default=ID_TOL_REL)
@@ -848,11 +882,11 @@ def main(argv=None) -> int:
     ids = read_ids(a.ids)
     rows = rows_for(a.manifest, ids)
     if a.cmd == "drycheck":
-        res = drycheck(rows, a.dry)
+        res = drycheck(rows, a.dry, row_check=True)
         d = Path(a.dest)
         d.mkdir(parents=True, exist_ok=True)
         (d / "drycheck.json").write_text(json.dumps(res, indent=1, sort_keys=True, default=float) + "\n")
-        print(f"{res['composed']} of {res['n']} (scene, repeat) composed; camera gates ok {res['camera_ok']}; spec equal beyond the camera {res['spec_equal_beyond_camera']}; problems {len(res['problems'])}; |az offset| {res['az_offset_abs_deg']}")
+        print(f"{res['composed']} of {res['n']} (scene, repeat) composed; camera gates ok {res['camera_ok']}; spec equal beyond the camera {res['spec_equal_beyond_camera']}; camera problems {len(res['problems'])}; claim-time row problems {len(res['row_check_problems'])}; |az offset| {res['az_offset_abs_deg']}")
         return 0
     itol = cc.make_tol(a.identity_tol_rel, a.identity_tol_abs)
     qa_root = Path(a.qa_dir or f"{a.out}/qa")
@@ -885,6 +919,7 @@ def main(argv=None) -> int:
         for name, v in lists.items():
             (d / name).write_text("".join(s + "\n" for s in v))
         (d / "val_plates_rep_failed.tsv").write_text(failed_tsv(summary))
+        (d / "scene_table.tsv").write_text(scene_table(ids, mrows, qa_root, a.gate_dir))
         for k in REPS:
             txt, sm_e = e2only_rep(ids, qa_root, a.out, k)
             (d / f"val_plates_{rep_arm(k)}_e2only.txt").write_text(txt)

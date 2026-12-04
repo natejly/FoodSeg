@@ -12,6 +12,8 @@
 #                    (ok / FAIL + the camera-gate numbers of the composed spec); SHARDS=N, --array=0-N-1
 #   STAGE=drycheck  eval.valrep drycheck: the camera-path gates of the composed specs of the dry run -> $OUT/dry/drycheck.json
 #   STAGE=qagate     synth.qa_gate (no sheets) on the repeat scans of shard K/N -> $OUT/qa_gate/repK/<sid>.json      (SHARDS=N, --array=0-N-1)
+#   STAGE=validate   (validation of section 2; one scene per array task of VSIDS="s992200 s993200") tools.valrep_compare control (the repeat's kept raw frames finalized twice more) + analyze -> $OUT/valcheck, $OUT/valdir
+#   STAGE=valreport  tools.valrep_compare report -> $OUT/valdir/report/validation.{json,md}
 #   STAGE=qa         eval.valrep qa of every repeat scan (or dead marker) -> $OUT/qa/repK/<sid>.json
 #   STAGE=lists      lists + summary + failure table + E2-only frame lists -> $LISTDIR
 #   STAGE=finalize   consistency checks of the final files; writes $LISTDIR/FINAL_OK (the controller's completion marker)
@@ -58,10 +60,17 @@ case "$STAGE" in
       fi
     done
     exit 0;;
+  validate)
+    VSIDS=${VSIDS:-"s992200 s993200"}; set -- $VSIDS; K=${SLURM_ARRAY_TASK_ID:-0}; SID=${@:$((K+1)):1}
+    [ -n "$SID" ] || { echo "no scene for task $K"; exit 0; }
+    python -m tools.valrep_compare control --root $OUT --sid $SID --rep 2 --out $OUT/valcheck && \
+    python -m tools.valrep_compare analyze --root $OUT --sid $SID --rep 2 --rep 3 --check $OUT/valcheck --out $OUT/valdir;;
+  valreport)
+    python -m tools.valrep_compare report --dir $OUT/valdir --out $OUT/valdir/report;;
   qa)
     python -m eval.valrep qa --manifest $MANIFEST --ids $IDS --out $OUT --qa-dir $QADIR --gate-dir $GATEDIR --workers ${QA_WORKERS:-4} $IDARGS;;
   lists)
-    python -m eval.valrep lists --manifest $MANIFEST --ids $IDS --out $OUT --qa-dir $QADIR --dest $LISTDIR $IDARGS;;
+    python -m eval.valrep lists --manifest $MANIFEST --ids $IDS --out $OUT --qa-dir $QADIR --gate-dir $GATEDIR --dest $LISTDIR $IDARGS;;
   finalize)
     python -m tools.valrep_finalize --out $OUT --lists $LISTDIR --manifest $MANIFEST --ids $IDS;;
   *) echo "unknown STAGE $STAGE"; exit 2;;
