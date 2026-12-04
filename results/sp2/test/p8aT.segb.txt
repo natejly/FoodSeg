@@ -1,0 +1,2 @@
+WARN: no align reference for s902051, left unaligned
+scenes 29 items 101 | mIoU 0.838 [0.808, 0.860] | clean 0.950 [0.887, 0.991] | merged 0.020 [0.000, 0.067] | PQ 0.779 [0.696, 0.842]
