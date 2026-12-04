@@ -255,3 +255,96 @@ def test_compare_with_scorer_flags_a_difference(tmp_path):
     bad = VK.compare_with_scorer(items2, scenes, tmp_path)
     assert not bad["identical"] and bad["items"]["field_differences"] == 1 and bad["items"]["examples"][0][1] == "V_hat"
     assert VK.compare_with_scorer([dict(items[0], V_hat=10.5 + 1e-12)], scenes, tmp_path)["identical"]                  # float round-off is not a difference
+
+
+# ------------------------------------------------------------------------------------------------------------------------ valdev_table
+from eval import valdev_table as VT  # noqa: E402
+
+
+def _rows(rng, arms=("BASE", "FROZEN1"), n_scenes=8):
+    """Synthetic scorer item rows: 2-3 items per scene, the same (scene, gid) keys in every arm."""
+    out = []
+    for s in range(n_scenes):
+        for g in range(1, 2 + (s % 3) + 1):
+            for a in arms:
+                found = int(rng.random() > 0.1)
+                out.append({"arm": a, "scene": f"s99220{s}", "gid": g, "found": found, "ape": 100.0 if not found else float(rng.uniform(1, 40)), "signed": -100.0 if not found else float(rng.uniform(-30, 30)),
+                            "exact": int(found and rng.random() > 0.4), "price": int(found and rng.random() > 0.2), "recipe": "v1" if s % 2 == 0 else "v2", "mesh_in_old_pool": str(g == 1), "family_fresh": "False",
+                            "family": "Kiwi" if g == 1 else "Falafel"})
+    return out
+
+
+def test_item_stats_equal_the_frozen_scorers_absolute():
+    rows = _rows(np.random.default_rng(1))
+    sc_rows = [{"arm": a, "scene": f"s99220{s}", "status": "ok", "extras": 0, "missed_share": 0.0, "extra_vol_share": 0.0, "runtime_s": 1.0, "tot_v_ape": 5.0, "tot_k_ape": 10.0, "tot_k_sgn": -3.0, "kcal_pop": 1,
+                "kcal_ok": 1} for a in ("BASE", "FROZEN1") for s in range(8)]
+    R = VT.FS.Rows(rows, sc_rows)
+    ab = VT.FS.absolute(R, "BASE", 200)
+    st = VT.item_stats(VT.by_arm(rows)["BASE"], 200)
+    for k in ("median_ape", "median_signed_found", "rnri_exact", "rnri_price", "name_acc_found_price"):
+        assert np.allclose(st[k], ab[k]), k
+    assert st["n_items"] == ab["n_items"] and st["n_scenes"] == ab["n_scenes"] and abs(st["missed_share"] - ab["missed_share_items"]) < 1e-12
+
+
+def test_by_arm_refuses_arms_with_different_rows():
+    rows = _rows(np.random.default_rng(2))
+    bad = [r for r in rows if not (r["arm"] == "FROZEN1" and r["scene"] == "s992200" and r["gid"] == 1)]
+    with pytest.raises(SystemExit, match="same"):
+        VT.by_arm(bad)
+
+
+def test_splits_use_the_base_rows_for_every_arm_and_pair_against_base():
+    rng = np.random.default_rng(3)
+    rows = _rows(rng, arms=("BASE", "CAP", "FROZEN1"))
+    ib = VT.by_arm(rows)
+    scenes = [{"arm": a, "scene": f"s99220{s}", "kcal_pop": 1, "tot_k_ape": 10.0 + s, "tot_k_sgn": -2.0, "tot_v_ape": 4.0} for a in ib for s in range(8)]
+    sb = {a: sorted([r for r in scenes if r["arm"] == a], key=lambda r: r["scene"]) for a in ib}
+    sp = VT.splits(ib, sb, ("recipe", "mesh_in_old_pool"), ("BASE", "CAP", "FROZEN1"), 100)
+    assert set(sp["recipe"]) == {"v1", "v2"} and set(sp["mesh_in_old_pool"]) == {"True", "False"}
+    n1 = sum(1 for r in ib["BASE"] if r["recipe"] == "v1")
+    assert sp["recipe"]["v1"]["n_items"] == n1 and all(sp["recipe"]["v1"]["arms"][a]["n_items"] == n1 for a in ("BASE", "CAP", "FROZEN1"))
+    assert set(sp["recipe"]["v1"]["paired_vs_BASE"]) == {"CAP", "FROZEN1"} and sp["recipe"]["v1"]["paired_vs_BASE"]["CAP"]["median_ape"]["n"] == n1
+    assert sp["recipe"]["v1"]["scene_level"]["BASE"]["n_scenes"] == 4 and sp["recipe"]["v1"]["scene_level"]["BASE"]["n_scenes_kcal_pop"] == 4 and "scene_level" not in sp["mesh_in_old_pool"]["True"]
+    md = VT.splits_md(sp, ("BASE", "CAP", "FROZEN1"))
+    assert "new mesh (not in the old pool)" in md and "mesh from the old 51-mesh pool" in md and "by recipe" in md and "per-plate kcal APE" in md
+
+
+def test_mass_stats_population_and_pairing():
+    def kr(arm, scene, gid, found, mape, msgn, susp=0, kok=1):
+        return {"label": "auto", "arm": arm, "scene": scene, "gid": gid, "role": "scored", "found": found, "mass_ape": mape, "mass_signed": msgn, "kcal_ape": mape, "mass_suspect": susp, "kcal_ok": kok}
+    rows = []
+    for a, off in (("BASE", 0.0), ("CAP", -2.0)):
+        for s in range(6):
+            for g in (1, 2):
+                rows.append(kr(a, f"s99220{s}", g, 1, 10.0 + s + off, 5.0 + off, susp=int(s == 5 and g == 2)))
+    rows.append({"label": "M", "arm": "BASE_M", "scene": "s992200", "gid": 1, "role": "scored", "found": 1, "mass_ape": 1, "mass_signed": 1, "kcal_ape": 1, "mass_suspect": 0, "kcal_ok": 1})
+    rows.append({"label": "auto", "arm": "BASE", "scene": "s992200", "gid": 1, "role": "extra", "found": 1})                  # not a scored row: ignored
+    mb = VT.mass_rows(rows)
+    assert sorted(mb) == ["BASE", "CAP"]
+    ms = VT.mass_stats(mb, 100, True)
+    assert ms["n_items"] == 11 and ms["arms"]["BASE"]["n_items"] == 11                                                          # the suspect item is out for every arm
+    assert abs(ms["arms"]["CAP"]["paired_vs_BASE_median_mass_ape"]["point"] + 2.0) < 1e-9 and ms["arms"]["BASE"]["median_mass_ape"][0] == 12.0
+    assert VT.mass_stats(mb, 100, False)["n_items"] == 12
+
+
+def test_dev_vs_val_and_famm_markdown_render_from_the_real_dev_summaries():
+    d = REPO / "results" / "frozen" / "dev" / "summary.json"
+    f = REPO / "results" / "famm" / "dev" / "famm_dev.json"
+    if not (d.exists() and f.exists()):
+        pytest.skip("results/frozen/dev or results/famm/dev not present")
+    D, F = json.loads(d.read_text()), json.loads(f.read_text())
+    md = VT.dev_vs_val_md(D, D, ("BASE", "FROZEN1"))
+    assert "DEV (21)" in md and "VAL (95)" in md and "13.3 [9.8, 18.9]" in md and "FROZEN1 - BASE" in md and "-3.3 [-9.3, +1.8]" in md
+    fm = VT.famm_md(F)
+    assert "BASE_M" not in fm and "M (masks first)" in fm and "2 of 21" in fm
+
+
+def test_scene_fields_are_joined_and_a_missing_scene_is_an_error(tmp_path):
+    tab = tmp_path / "t.tsv"
+    tab.write_text("scene\trecipe\tlayout\tstratum\ns992200\tv1\tcrowded\tmixed\ns992201\tv1\tsparse\tsparse\n")
+    items = [{"scene": "s992200", "gid": 1}, {"scene": "s992201", "gid": 1}]
+    scenes = [{"scene": "s992200"}, {"scene": "s992201"}]
+    VT.join_scene_fields(items, scenes, tab)
+    assert items[0]["stratum"] == "mixed" and items[1]["layout"] == "sparse" and scenes[1]["stratum"] == "sparse"
+    with pytest.raises(SystemExit, match="not in the scene table"):
+        VT.join_scene_fields([{"scene": "s992999"}], [], tab)

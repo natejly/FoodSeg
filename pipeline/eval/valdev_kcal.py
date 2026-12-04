@@ -46,7 +46,7 @@ ITEM_COLS = [
     "density_g_per_ml", "density_kind", "density_source", "density_conf", "mass_rule", "mass_confidence", "derive_ok",
     "pred_mass_g", "pred_kcal", "kcal_per_g_used", "nutrition_provenance", "nutrition_source", "nutrition_table_row", "kcal_per_100g_table",
     "vol_ape", "vol_signed", "mass_ape", "mass_signed", "kcal_ape", "kcal_signed", "exact", "price",
-    "name_set_count", "n_pred_same_name", "n_pred_items",
+    "name_set_count", "a1_score", "n_pred_same_name", "n_pred_items",
     "a5_inst", "a5_iou", "a5_n_inst_on_gid", "a5_inst_is_pred_item", "a5_name", "a5_shortlist", "a5_in_shortlist_exact", "a5_in_shortlist_price", "a5_rank_exact", "a5_rank_price", "a5_chosen_rank",
     "namer8b_set", "namer8b_has_true_exact", "namer8b_has_true_price",
 ]
@@ -55,7 +55,7 @@ SCENE_COLS = ["label", "arm", "cap", "scene", "status", "failure_reason", "recip
               "tot_v_ape", "tot_v_sgn", "tot_k_ape", "tot_k_sgn"]
 INST_COLS = ["cap", "scene", "inst", "n_pixels", "gt_best_gid", "gt_best_name", "iou", "purity", "a5_name", "a5_chosen_rank", "a5_shortlist", "true_in_shortlist_exact", "true_in_shortlist_price",
              "rank_exact", "rank_price"]
-CAND_COLS = ["cap", "scene", "inst", "rank", "name", "score", "kcal_per_g_table", "density_g_ml_at_100ml", "kind", "is_true_exact", "is_true_price", "is_a5_choice", "gt_best_gid", "true_name"]
+CAND_COLS = ["cap", "scene", "inst", "rank", "name", "score", "kcal_per_g_table", "density_g_ml_at_100ml", "kind", "carved_factor", "g_per_ml_carved", "is_true_exact", "is_true_price", "is_a5_choice", "gt_best_gid", "true_name"]
 
 
 # ------------------------------------------------------------------------------------------------------------------------------ the scorer's matching, recorded
@@ -146,8 +146,8 @@ def derive_mass(it: dict) -> dict:
         m = estimate_mass(nm, kind, float(it["mass_volume_ml"]), it.get("footprint_cm2"), it.get("height_mm"))
         first = first or m
         if abs(m["mass_g"] - float(it["mass_g"])) <= 1e-9 * max(1.0, abs(float(it["mass_g"]))) and abs(m["density_used_g_ml"] - float(it["density_g_per_ml"])) <= 1e-9:
-            return {"derive_ok": 1, "density_kind": m["density_kind"], "density_source": m["density_source"], "density_conf": m["density_conf"], "mass_rule": m["mass_rule"], "kind_source": m["kind_source"]}
-    return {"derive_ok": 0, "density_kind": first["density_kind"], "density_source": first["density_source"], "density_conf": first["density_conf"], "mass_rule": first["mass_rule"], "kind_source": first["kind_source"]}
+            return {"derive_ok": 1, "density_kind": m["density_kind"], "density_source": str(m["density_source"])[:60], "density_conf": m["density_conf"], "mass_rule": m["mass_rule"], "kind_source": m["kind_source"]}
+    return {"derive_ok": 0, "density_kind": first["density_kind"], "density_source": str(first["density_source"])[:60], "density_conf": first["density_conf"], "mass_rule": first["mass_rule"], "kind_source": first["kind_source"]}
 
 
 @lru_cache(maxsize=None)
@@ -260,19 +260,22 @@ def compact(names: list[str], scores: list[float] | None = None) -> str:
 def _candidate_pricing(name: str) -> tuple:
     from foodscan.density_table import estimate_mass
     from foodscan.nutrition import local_per100g
+    from foodscan.volume import carved_mass_volume
     try:
         per = local_per100g(name)
     except Exception:                                                                           # noqa: BLE001
         per = None
     m = estimate_mass(name, None, 100.0, None, None)
-    return ((per["kcal"] / 100.0) if per else None, m["mass_g"] / 100.0, m["kind"])
+    f = carved_mass_volume(100.0, m["kind"]) / 100.0
+    return ((per["kcal"] / 100.0) if per else None, m["mass_g"] / 100.0, m["kind"], f, m["mass_g"] / 100.0 * f)
 
 
 def candidate_pricing(name: str) -> dict:
-    """What the pipeline would price a candidate name with: kcal per g of the nutrition table row (None when the table has none: the pipeline would then ask its LLM fallback), the density per mL of envelope volume
-    (`estimate_mass` at 100 mL, no footprint / height: the bulk and solid rules are linear in the volume) and the kind."""
-    kg, rho, kind = _candidate_pricing(name)
-    return {"kcal_per_g_table": kg, "density_g_ml_at_100ml": rho, "kind": kind}
+    """What the pipeline would price a candidate name with: kcal per g of the nutrition table row (None when the table has none: the pipeline would then ask its LLM fallback), the mass per mL of the volume the
+    mass rule takes (`mass_volume_ml`; `estimate_mass` at 100 mL, no footprint / height: the bulk and solid rules are linear in the volume), the kind, the factor `carved_mass_volume` applies for that kind
+    (1.28 for 'single', else 1) and so the mass per mL of the carved pipeline volume `volume_pipeline_ml` (`g_per_ml_carved` = density_g_ml_at_100ml x carved_factor; plane-closed items keep their envelope)."""
+    kg, rho, kind, f, gc = _candidate_pricing(name)
+    return {"kcal_per_g_table": kg, "density_g_ml_at_100ml": rho, "kind": kind, "carved_factor": f, "g_per_ml_carved": gc}
 
 
 def a5_scene(a5_root: Path, cap: str, scene: str, sd: Path, gt: dict, truth: dict, retr: dict, lists: dict, names: dict, candidates: bool = True):
@@ -359,6 +362,8 @@ def cell_rows(label: str, arm: str, cap: str, scene: str, gt: dict, meta: dict, 
         d.update(item_fields(it))
         nm = _norm(it.get("name"))
         d["name_set_count"] = counts.get(nm) if nm else None
+        a1 = (j.get("a1_assign") or {}).get(str(it["id"]))
+        d["a1_score"] = a1[0][1] if (a1 and len(a1[0]) > 1) else None                           # A1's weight of the name it assigned to this item (frozen-chain arms)
         d["n_pred_same_name"] = sum(1 for n in pred_names if n == nm) if nm else None
         if d.get("a5_inst") is not None:
             d["a5_inst_is_pred_item"] = int(str(d["a5_inst"]) == str(it["id"]))

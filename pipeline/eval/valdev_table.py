@@ -1,0 +1,302 @@
+"""Tables of the VAL DEV run (track MAIN/valdev; docs/VAL_DEV_TABLE.md): the frozen scorer's own numbers (summary.json, imported statistics only) next to the numbers the scorer does not produce
+(per-item MASS error from the per-item calorie inputs, splits by recipe / mesh origin / family, automatic versus family M per arm, the 21-scene DEV table beside the validation table).  CPU, local, no GT.
+
+    python -m eval.valdev_table tables --rows DIR --kcal kcal_inputs.csv --dev DIR_DEV --out OUT [--famm famm_val.json] [--boot 10000]
+
+Statistics are the frozen scorer's, IMPORTED (eval.frozen_score.boot1 / boot2): scene-clustered percentile bootstrap, B = 10 000, np.random.default_rng(0) afresh per statistic; differences are arm of the claim
+minus comparator; negative APE = better; paired by (scene, item).  Nothing is adjusted and nothing is labelled: this is a DEVELOPMENT set.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+from pathlib import Path
+
+import numpy as np
+
+from eval import frozen_score as FS
+
+MAIN_ARMS = ("BASE", "CAP", "SEG", "FROZEN1", "NAM8")
+DIAG_ARMS = ("GTM_T0", "GTM_T2", "ORN_T0", "ORN_T2")
+NAN3 = (float("nan"),) * 3
+
+
+def _arr(rows: list[dict], field: str) -> np.ndarray:
+    return np.array([float(r[field]) if r.get(field) not in ("", None) else np.nan for r in rows])
+
+
+def _sorted(rows: list[dict]) -> list[dict]:
+    return sorted(rows, key=lambda r: (r["scene"], int(r["gid"])))
+
+
+def by_arm(items: list[dict]) -> dict[str, list[dict]]:
+    arms = sorted({r["arm"] for r in items})
+    out = {a: _sorted([r for r in items if r["arm"] == a]) for a in arms}
+    keys = {a: [(r["scene"], r["gid"]) for r in v] for a, v in out.items()}
+    ref = keys[arms[0]]
+    for a in arms:
+        if keys[a] != ref:
+            raise SystemExit(f"FATAL: arm {a} does not hold the same (scene, item) rows as {arms[0]}")
+    return out
+
+
+def item_stats(rows: list[dict], B: int) -> dict:
+    """Item-level quantities of one arm on a set of item rows (scene-clustered): the same definitions as eval.frozen_score.absolute (missed items count as APE 100, RNRI 0; the signed error over found items)."""
+    ape, sgn, found = _arr(rows, "ape"), _arr(rows, "signed"), _arr(rows, "found")
+    ex, pr = _arr(rows, "exact"), _arr(rows, "price")
+    sc = np.array([r["scene"] for r in rows], object)
+    fm = found > 0
+    out = {"n_items": int(len(rows)), "n_scenes": int(len(set(sc.tolist())))}
+    if not len(rows):
+        return out
+    out["median_ape"] = FS.boot1(ape, sc, np.median, B)
+    out["median_signed_found"] = FS.boot1(sgn[fm], sc[fm], np.median, B) if fm.any() else NAN3
+    out["rnri_exact"] = FS.boot1(ex, sc, np.mean, B)
+    out["rnri_price"] = FS.boot1(pr, sc, np.mean, B)
+    out["name_acc_found_price"] = FS.boot1(pr[fm], sc[fm], np.mean, B) if fm.any() else NAN3
+    out["missed_share"] = float(1 - fm.mean())
+    return out
+
+
+def paired_item(a_rows: list[dict], b_rows: list[dict], B: int) -> dict:
+    """a - b on the same item rows: median APE (points) and RNRI price / exact (rate)."""
+    sc = np.array([r["scene"] for r in a_rows], object)
+    if not len(a_rows):
+        return {}
+    return {"median_ape": FS.boot2(_arr(a_rows, "ape"), _arr(b_rows, "ape"), sc, np.median, B), "rnri_price": FS.boot2(_arr(a_rows, "price"), _arr(b_rows, "price"), sc, np.mean, B),
+            "rnri_exact": FS.boot2(_arr(a_rows, "exact"), _arr(b_rows, "exact"), sc, np.mean, B)}
+
+
+def scene_stats(scenes: list[dict], B: int) -> dict:
+    """Per-plate kcal APE / signed (the kcal population: kcal_ok and no mass-suspect item) and per-scan volume APE of one arm on a set of scene rows."""
+    pop = [r for r in scenes if int(float(r["kcal_pop"])) == 1 and r.get("tot_k_ape") not in ("", None)]
+    out = {"n_scenes": len(scenes), "n_scenes_kcal_pop": len(pop)}
+    if pop:
+        sc = np.array([r["scene"] for r in pop], object)
+        out["per_plate_kcal_ape"] = FS.boot1(_arr(pop, "tot_k_ape"), sc, np.median, B)
+        out["per_plate_kcal_signed"] = FS.boot1(_arr(pop, "tot_k_sgn"), sc, np.median, B)
+    if scenes:
+        out["per_scan_volume_ape"] = FS.boot1(_arr(scenes, "tot_v_ape"), np.array([r["scene"] for r in scenes], object), np.median, B)
+    return out
+
+
+# ------------------------------------------------------------------------------------------------------------------------------ mass error (per item, from kcal_inputs.csv)
+def mass_rows(kcal: list[dict], label: str = "auto") -> dict[str, list[dict]]:
+    """Scored rows of the calorie-input table by arm, sorted by (scene, gid)."""
+    sel = [r for r in kcal if r["label"] == label and r["role"] == "scored"]
+    return by_arm(sel)
+
+
+def mass_stats(rows_by_arm: dict[str, list[dict]], B: int, exclude_suspect: bool = True) -> dict:
+    """Per-item mass error: median APE (missed item = 100) and median signed error over found items, for the items whose scene has a complete truth (kcal_ok) and, by default, whose true mass is not flagged
+    mass_suspect; the population is chosen once from the first arm's rows and applied to every arm (paired).  Plus the paired difference of the median APE against BASE."""
+    arms = list(rows_by_arm)
+    ref = rows_by_arm[arms[0]]
+    keep = np.array([int(float(r["kcal_ok"])) == 1 and (not exclude_suspect or int(float(r["mass_suspect"])) == 0) and r.get("mass_ape") not in ("", None) for r in ref])
+    out = {"population": "kcal_ok scenes" + (", true mass not mass_suspect" if exclude_suspect else ""), "n_items": int(keep.sum()), "arms": {}}
+    sub = {a: [r for r, k in zip(v, keep) if k] for a, v in rows_by_arm.items()}
+    for a, rs in sub.items():
+        ape, sgn, found = _arr(rs, "mass_ape"), _arr(rs, "mass_signed"), _arr(rs, "found")
+        sc = np.array([r["scene"] for r in rs], object)
+        fm = found > 0
+        out["arms"][a] = {"n_items": int(len(rs)), "n_scenes": int(len(set(sc.tolist()))), "median_mass_ape": FS.boot1(ape, sc, np.median, B), "median_mass_signed_found": FS.boot1(sgn[fm], sc[fm], np.median, B) if fm.any() else NAN3,
+                          "median_kcal_ape": FS.boot1(_arr(rs, "kcal_ape"), sc, np.median, B)}
+    if "BASE" in sub:
+        sc = np.array([r["scene"] for r in sub["BASE"]], object)
+        for a in sub:
+            if a != "BASE":
+                out["arms"][a]["paired_vs_BASE_median_mass_ape"] = FS.boot2(_arr(sub[a], "mass_ape"), _arr(sub["BASE"], "mass_ape"), sc, np.median, B)
+    return out
+
+
+# ------------------------------------------------------------------------------------------------------------------------------ splits
+def split_values(rows: list[dict], field: str) -> list[str]:
+    return sorted({str(r.get(field)) for r in rows})
+
+
+def splits(items_by_arm: dict[str, list[dict]], scenes_by_arm: dict[str, list[dict]], fields: tuple[str, ...], arms: tuple[str, ...], B: int) -> dict:
+    """For every split field and value: item-level statistics of every arm and the paired difference against BASE.  The subset is chosen once from BASE's rows (the rows of every arm are aligned).  A split
+    by `recipe` also gets the scene-level statistics (a scene has one recipe)."""
+    base = items_by_arm["BASE"]
+    out: dict = {}
+    for fld in fields:
+        out[fld] = {}
+        for v in split_values(base, fld):
+            mask = [str(r.get(fld)) == v for r in base]
+            sub = {a: [r for r, m in zip(items_by_arm[a], mask) if m] for a in arms if a in items_by_arm}
+            cell = {"n_items": int(sum(mask)), "arms": {a: item_stats(rs, B) for a, rs in sub.items()}, "paired_vs_BASE": {a: paired_item(sub[a], sub["BASE"], B) for a in sub if a != "BASE"}}
+            if fld == "recipe":
+                scs = {r["scene"] for r in sub["BASE"]}
+                cell["scene_level"] = {a: scene_stats([r for r in scenes_by_arm[a] if r["scene"] in scs], B) for a in arms if a in scenes_by_arm}
+            out[fld][v] = cell
+    return out
+
+
+# ------------------------------------------------------------------------------------------------------------------------------ formatting
+def _f(t, nd=1, pct=False):
+    if t is None or any(x != x for x in t):
+        return "n/a"
+    k = 100.0 if pct else 1.0
+    return f"{k * t[0]:.{nd}f} [{k * t[1]:.{nd}f}, {k * t[2]:.{nd}f}]"
+
+
+def _d(d, nd=1, pct=False):
+    if not d or d.get("point") != d.get("point"):
+        return "n/a"
+    k = 100.0 if pct else 1.0
+    return f"{k * d['point']:+.{nd}f} [{k * d['lo']:+.{nd}f}, {k * d['hi']:+.{nd}f}]"
+
+
+def arms_md(S: dict, mass: dict | None, arms: tuple[str, ...], title: str) -> str:
+    L = [f"### {title}", "", "| arm | scenes | items | median APE % | median signed % (found) | RNRI exact % | RNRI price % | name acc found exact % | name acc found price % | per-plate kcal APE % | per-plate kcal signed % | mass APE % | mass signed % (found) | extras / scene | crashed |",
+         "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
+    for a in arms:
+        x = S["absolute"].get(a)
+        if not x:
+            continue
+        ma = (mass or {}).get("arms", {}).get(a, {})
+        L.append(f"| {a} | {x['n_scenes']} | {x['n_items']} | {_f(x['median_ape'])} | {_f(x['median_signed_found'])} | {_f(x['rnri_exact'], 1, True)} | {_f(x['rnri_price'], 1, True)} | {_f(x['name_acc_found_exact'], 1, True)} | "
+                 f"{_f(x['name_acc_found_price'], 1, True)} | {_f(x['per_plate_kcal_ape'])} | {_f(x['per_plate_kcal_signed'])} | {_f(ma.get('median_mass_ape'))} | {_f(ma.get('median_mass_signed_found'))} | {x['extras_per_scene']:.2f} | {x['crashed_scenes']} |")
+    return "\n".join(L) + "\n"
+
+
+def paired_md(S: dict, mass: dict | None, title: str) -> str:
+    L = [f"### {title}", "", "| arm | median APE (points) | median signed (points) | RNRI exact (pp) | RNRI price (pp) | per-plate kcal APE (points) | mass APE (points) |", "|---|---|---|---|---|---|---|"]
+    for arm, cid in (("CAP", "C2"), ("SEG", "C3"), ("FROZEN1", "C1"), ("NAM8", "C9")):
+        c = S["contrasts"].get(cid)
+        if not c:
+            continue
+        ma = ((mass or {}).get("arms", {}).get(arm, {}) or {}).get("paired_vs_BASE_median_mass_ape")
+        L.append(f"| {arm} | {_d(c['median_ape'])} | {_d(c['median_signed_all'])} | {_d(c['rnri_exact'], 1, True)} | {_d(c['rnri_price'], 1, True)} | {_d(c['per_plate_kcal_ape'])} | {_d(ma)} |")
+    return "\n".join(L) + "\n"
+
+
+LABELS = {"family_fresh": {"True": "fresh family", "False": "seen family", "": "(not flagged)", "None": "(not flagged)"},
+          "mesh_in_old_pool": {"True": "mesh from the old 51-mesh pool", "False": "new mesh (not in the old pool)", "": "(not flagged)", "None": "(not flagged)"}}
+
+
+def splits_md(sp: dict, arms: tuple[str, ...]) -> str:
+    L = []
+    for fld, vals0 in sp.items():
+        vals = {LABELS.get(fld, {}).get(v, v or "(none)"): c for v, c in vals0.items()}
+        L += [f"### by {fld}", "", "| " + fld + " | items | arm | median APE % | median signed % (found) | RNRI exact % | RNRI price % | paired vs BASE: APE (points) | paired vs BASE: RNRI price (pp) |", "|---|---|---|---|---|---|---|---|---|"]
+        for v, cell in vals.items():
+            for a in arms:
+                x = cell["arms"].get(a)
+                if not x or not x.get("n_items"):
+                    continue
+                pv = cell["paired_vs_BASE"].get(a, {})
+                L.append(f"| {v} | {x['n_items']} ({x['n_scenes']} scenes) | {a} | {_f(x['median_ape'])} | {_f(x['median_signed_found'])} | {_f(x['rnri_exact'], 1, True)} | {_f(x['rnri_price'], 1, True)} | "
+                         f"{_d(pv.get('median_ape')) if pv else ''} | {_d(pv.get('rnri_price'), 1, True) if pv else ''} |")
+        L.append("")
+        if fld == "recipe":
+            L += ["### by recipe: scene-level (per-plate kcal on the kcal population, per-scan volume)", "", "| recipe | arm | scenes (kcal pop) | per-plate kcal APE % | per-plate kcal signed % | per-scan volume APE % |", "|---|---|---|---|---|---|"]
+            for v, cell in vals.items():
+                for a in arms:
+                    s = cell.get("scene_level", {}).get(a)
+                    if s:
+                        L.append(f"| {v} | {a} | {s['n_scenes']} ({s['n_scenes_kcal_pop']}) | {_f(s.get('per_plate_kcal_ape'))} | {_f(s.get('per_plate_kcal_signed'))} | {_f(s.get('per_scan_volume_ape'))} |")
+            L.append("")
+    return "\n".join(L) + "\n"
+
+
+def dev_vs_val_md(dev: dict, val: dict, arms: tuple[str, ...]) -> str:
+    L = ["| arm | set | scenes | items | median APE % | median signed % | RNRI exact % | RNRI price % | per-plate kcal APE % | per-plate kcal signed % |", "|---|---|---|---|---|---|---|---|---|---|"]
+    for a in arms:
+        for tag, S in (("DEV (21)", dev), ("VAL (95)", val)):
+            x = S["absolute"].get(a)
+            if x:
+                L.append(f"| {a} | {tag} | {x['n_scenes']} | {x['n_items']} | {_f(x['median_ape'])} | {_f(x['median_signed_found'])} | {_f(x['rnri_exact'], 1, True)} | {_f(x['rnri_price'], 1, True)} | {_f(x['per_plate_kcal_ape'])} | {_f(x['per_plate_kcal_signed'])} |")
+    L += ["", "Paired differences against BASE (arm minus BASE; negative APE = better; RNRI in percentage points):", "",
+          "| contrast | set | median APE (points) | median signed (points) | RNRI exact (pp) | RNRI price (pp) | per-plate kcal APE (points) |", "|---|---|---|---|---|---|---|"]
+    for cid, name in (("C2", "CAP - BASE"), ("C3", "SEG - BASE"), ("C1", "FROZEN1 - BASE"), ("C9", "NAM8 - BASE"), ("C5", "FROZEN1 - SEG"), ("C4", "FROZEN1 - CAP"), ("C7", "FROZEN1 - NAM8")):
+        for tag, S in (("DEV (21)", dev), ("VAL (95)", val)):
+            c = S["contrasts"].get(cid)
+            if c:
+                L.append(f"| {name} | {tag} | {_d(c['median_ape'])} | {_d(c['median_signed_all'])} | {_d(c['rnri_exact'], 1, True)} | {_d(c['rnri_price'], 1, True)} | {_d(c['per_plate_kcal_ape'])} |")
+    return "\n".join(L) + "\n"
+
+
+def famm_md(F: dict, arms: tuple[str, ...] = ("BASE", "CAP", "SEG", "FROZEN1")) -> str:
+    L = ["| arm | order | median APE % | median signed % | per-plate kcal APE % | per-plate kcal signed % | RNRI price % | M minus automatic: APE (points) | signed (points) | per-plate kcal APE (points) | refinement decision flips |",
+         "|---|---|---|---|---|---|---|---|---|---|---|"]
+    for a in arms:
+        for tag, key in (("automatic", a), ("M (masks first)", a + "_M")):
+            x = F["absolute"].get(key)
+            if not x:
+                continue
+            p = F["paired_m_minus_auto"].get(a, {}) if key.endswith("_M") else {}
+            fl = F.get("decisions", {}).get(a, {})
+            L.append(f"| {a} | {tag} | {_f(x['median_ape'])} | {_f(x['median_signed_found'])} | {_f(x['per_plate_kcal_ape'])} | {_f(x['per_plate_kcal_signed'])} | {100 * x['rnri_price'][0]:.1f} | "
+                     f"{_d(p.get('median_ape')) if p else ''} | {_d(p.get('median_signed_all')) if p else ''} | {_d(p.get('per_plate_kcal_ape')) if p else ''} | {(str(fl.get('n_flip')) + ' of ' + str(fl.get('n_scenes'))) if (p and fl) else ''} |")
+    return "\n".join(L) + "\n"
+
+
+def join_scene_fields(items: list[dict], scenes: list[dict], table: Path, fields: tuple[str, ...] = ("layout", "stratum")) -> None:
+    """Add scene-level design fields (docs/VAL_CAPTURE.md scene_table.tsv: layout crowded / sparse, stratum mixed / duplicates / lookalike / sparse) to the item and scene rows IN PLACE; a scene missing from the
+    table is an error."""
+    import csv
+    tab = {r["scene"]: r for r in csv.DictReader(open(table), delimiter="\t")}
+    for rows in (items, scenes):
+        for r in rows:
+            if r["scene"] not in tab:
+                raise SystemExit(f"FATAL: scene {r['scene']} is not in the scene table {table}")
+            for f in fields:
+                r[f] = tab[r["scene"]][f]
+
+
+# ------------------------------------------------------------------------------------------------------------------------------ main
+def build(rows_dir: Path, kcal_csv: Path | None, dev_dir: Path | None, famm_json: Path | None, B: int, scene_table: Path | None = None) -> tuple[dict, str]:
+    items, scenes = FS.read_csv(rows_dir / "rows_items.csv"), FS.read_csv(rows_dir / "rows_scenes.csv")
+    split_fields = ("recipe", "mesh_in_old_pool", "family_fresh", "family")
+    if scene_table is not None:
+        join_scene_fields(items, scenes, scene_table)
+        split_fields = ("recipe", "stratum", "layout", "mesh_in_old_pool", "family_fresh", "family")
+    S = json.loads((rows_dir / "summary.json").read_text())
+    ib = by_arm(items)
+    sb = {a: sorted([r for r in scenes if r["arm"] == a], key=lambda r: r["scene"]) for a in ib}
+    res: dict = {"B": B}
+    mass = mass_all = None
+    if kcal_csv is not None and Path(kcal_csv).exists():
+        kc = FS.read_csv(kcal_csv)
+        mb = mass_rows(kc)
+        mass, mass_all = mass_stats(mb, B, True), mass_stats(mb, B, False)
+        res["mass"], res["mass_incl_suspect"] = mass, mass_all
+    arms_present = tuple(a for a in (*MAIN_ARMS, *DIAG_ARMS) if a in ib)
+    res["splits"] = splits(ib, sb, split_fields, tuple(a for a in MAIN_ARMS if a in ib), B)
+    md = [arms_md(S, mass, tuple(a for a in MAIN_ARMS if a in ib), f"Arms: the five automatic arms (generator sensor iphone_v2; {S['absolute']['BASE']['n_scenes']} scenes, {S['absolute']['BASE']['n_items']} items)"),
+          arms_md(S, mass, tuple(a for a in DIAG_ARMS if a in ib), "Diagnostic rows (GT masks, oracle names): not automatic arms"), paired_md(S, mass, "Paired differences against BASE (scene-clustered 95 % CI)")]
+    if mass:
+        md.append(f"Mass error population: {mass['population']}; {mass['n_items']} items (the same items for every arm; a missed item counts APE 100).  With the mass-suspect items included: " +
+                  "; ".join(f"{a} {_f(v['median_mass_ape'])}" for a, v in mass_all["arms"].items() if a in MAIN_ARMS) + f" ({mass_all['n_items']} items).\n")
+    md.append(splits_md(res["splits"], tuple(a for a in MAIN_ARMS if a in ib)))
+    if dev_dir is not None and (Path(dev_dir) / "summary.json").exists():
+        D = json.loads((Path(dev_dir) / "summary.json").read_text())
+        md.append("### The 21-scene DEV table next to the 95-scene validation table (same arms, same scorer)\n\n" + dev_vs_val_md(D, S, arms_present))
+    if famm_json is not None and Path(famm_json).exists():
+        F = json.loads(Path(famm_json).read_text())
+        res["famm"] = {"n_scenes": F.get("n_scenes"), "n_items": F.get("n_items")}
+        md.append("### Automatic order against family M (masks first), same 95 scenes\n\n" + famm_md(F))
+    return res, "\n".join(md)
+
+
+def main(argv=None) -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("cmd", choices=["tables"])
+    ap.add_argument("--rows", type=Path, required=True)
+    ap.add_argument("--kcal", type=Path, default=None)
+    ap.add_argument("--dev", type=Path, default=None)
+    ap.add_argument("--famm", type=Path, default=None)
+    ap.add_argument("--out", type=Path, required=True)
+    ap.add_argument("--boot", type=int, default=FS.B_DEFAULT)
+    ap.add_argument("--scene-table", type=Path, default=None, help="results/valcap/scene_table.tsv: adds the splits by layout and stratum")
+    a = ap.parse_args(argv)
+    res, md = build(a.rows, a.kcal, a.dev, a.famm, a.boot, a.scene_table)
+    a.out.mkdir(parents=True, exist_ok=True)
+    (a.out / "tables.json").write_text(json.dumps(res, indent=1, default=float))
+    (a.out / "tables.md").write_text(md)
+    print(md)
+
+
+if __name__ == "__main__":
+    main()
