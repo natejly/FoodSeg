@@ -1,0 +1,134 @@
+#!/usr/bin/env bash
+# Clean push of the task branch to its own remote branch (see docs/PUSH.md).
+#
+#   scripts/tools/push_clean.sh [--tip REV] [--branch NAME] [--dry-run] [--new-only] [--keep-clone] [--report FILE]
+#
+# 1. safety scan of everything the range origin/main..TIP would publish (secrets, personal data, size, licence-restricted data,
+#    files that must not be in git); any blocker stops the run;
+# 2. in a FRESH clone under /tmp (never in this repository) rewrite ONLY the commit messages of that range (drop every
+#    "Co-Authored-By: Claude" and "Generated with [Claude Code]" line); trees, authors, committers and dates are untouched, so the
+#    rewrite is deterministic and a later run on a longer branch reproduces the same public ids for the old commits;
+# 3. verify the rewrite, write the local-id -> public-id map to results/provenance/commit_map_<YYYYMMDD>.tsv;
+# 4. push <new tip>:refs/heads/<branch> to the remote (no force, no tags, never main), check with git ls-remote.
+#
+# The local branch, the worktree and every local ref are only READ.  --dry-run does everything except the map and the push.
+set -euo pipefail
+unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_OBJECT_DIRECTORY GIT_ALTERNATE_OBJECT_DIRECTORIES GIT_COMMON_DIR
+
+TIP_ARG=""; BRANCH=""; DRY=0; NEW_ONLY=0; KEEP=0; REPORT=""
+ALLOWED_URL_RE='^(https://github\.com/|git@github\.com:)natejly/FoodSeg(\.git)?$'
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --tip) TIP_ARG="$2"; shift 2;;
+    --branch) BRANCH="$2"; shift 2;;
+    --dry-run) DRY=1; shift;;
+    --new-only) NEW_ONLY=1; shift;;        # refuse if the remote branch already exists (first publication)
+    --keep-clone) KEEP=1; shift;;
+    --report) REPORT="$2"; shift 2;;
+    -h|--help) sed -n '2,15p' "$0"; exit 0;;
+    *) echo "unknown argument: $1" >&2; exit 64;;
+  esac
+done
+die() { echo "push_clean: REFUSED: $*" >&2; exit 1; }
+
+HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+LIB="$HERE/push_clean_lib.py"
+SRC="$(git -C "$HERE" rev-parse --show-toplevel)"
+COMMON="$(cd "$SRC" && cd "$(git rev-parse --git-common-dir)" && pwd)"
+[ -f "$LIB" ] || die "missing $LIB"
+
+if [ -z "$BRANCH" ]; then BRANCH="$(git -C "$SRC" symbolic-ref --short HEAD)" || die "detached HEAD: pass --branch"; fi
+if [ "$BRANCH" = "main" ] || [ "$BRANCH" = "master" ]; then die "never push main/master with this script"; fi
+TIP="$(git -C "$SRC" rev-parse --verify "${TIP_ARG:-HEAD}^{commit}")"          # frozen once: everything below uses this id
+URL="$(git -C "$SRC" remote get-url origin)"
+[[ "$URL" =~ $ALLOWED_URL_RE ]] || die "origin URL '$URL' is not the owner's repository (edit ALLOWED_URL_RE if the repo moved)"
+DAY="$(date +%Y%m%d)"
+if [ -z "$REPORT" ]; then REPORT="/tmp/pushclean_scan_${DAY}.md"; fi
+echo "push_clean: branch=$BRANCH tip=$TIP url=$URL dry_run=$DRY"
+
+# ---- remote state (authoritative: ls-remote, nothing is fetched into local refs) -----------------------------------------
+BASE="$(git -C "$SRC" ls-remote "$URL" refs/heads/main | cut -f1)"
+[ -n "$BASE" ] || die "cannot read remote main (network / credentials?)"
+git -C "$SRC" cat-file -e "$BASE^{commit}" 2>/dev/null || die "remote main $BASE is not in the local object store: run 'git fetch origin main' once"
+REMOTE_BR="$(git -C "$SRC" ls-remote "$URL" "refs/heads/$BRANCH" | cut -f1)"
+if [ -n "$REMOTE_BR" ] && [ "$NEW_ONLY" = 1 ]; then die "remote branch $BRANCH already exists ($REMOTE_BR) and --new-only was given"; fi
+MB="$(git -C "$SRC" merge-base "$BASE" "$TIP")" || die "no merge base between remote main and the tip"
+N_OLD="$(git -C "$SRC" rev-list --count "$BASE..$TIP")"
+[ "$N_OLD" -gt 0 ] || die "nothing to publish (range $BASE..$TIP is empty)"
+[ "$(git -C "$SRC" rev-list --merges --count "$BASE..$TIP")" = 0 ] || die "merge commits in the range: the id mapping supports linear history only"
+echo "push_clean: remote main=$BASE merge-base=$MB commits=$N_OLD remote-branch=${REMOTE_BR:-<absent>}"
+
+# ---- 1. safety scan -----------------------------------------------------------------------------------------------------
+echo "push_clean: [1/4] scanning every object of $BASE..$TIP"
+set +e
+python3 -I "$LIB" scan --git-dir "$COMMON" --base "$BASE" --tip "$TIP" --out "$REPORT"
+rc=$?
+set -e
+[ "$rc" = 0 ] || die "blockers found (see $REPORT); nothing was pushed"
+
+# ---- 2. rewrite in a fresh clone (never here) ---------------------------------------------------------------------------
+echo "push_clean: [2/4] rewriting commit messages in a fresh clone"
+CLONE="$(mktemp -d "/tmp/pushclean_${DAY}_XXXXXX")"
+case "$CLONE" in "$SRC"/*|"$COMMON"/*) die "clone path inside the repository";; esac
+cleanup() { if [ "$KEEP" = 1 ]; then echo "push_clean: clone kept at $CLONE"; else rm -rf "$CLONE"; fi; }
+trap cleanup EXIT
+# --shared: borrow the objects (the disk is tight); --no-checkout: no working files at all
+git clone --quiet --shared --no-checkout "$COMMON" "$CLONE/repo"
+CG="$CLONE/repo/.git"
+[ "$(cd "$CLONE/repo" && git rev-parse --absolute-git-dir)" != "$COMMON" ] || die "clone resolves to the main repository"
+[ "$(cd "$CLONE/repo" && git rev-parse --show-toplevel)" != "$SRC" ] || die "rewrite step would run in the main work tree"
+cgit() { git -C "$CLONE/repo" "$@"; }
+# HEAD on an empty-tree commit so the clone has a clean (empty) work tree; the rewritten ref is a separate branch
+ETREE="$(cgit mktree </dev/null)"
+EMPTY="$(cgit -c user.name=pushclean -c user.email=pushclean@localhost commit-tree "$ETREE" -m empty)"
+cgit update-ref refs/heads/pc_empty "$EMPTY"
+cgit symbolic-ref HEAD refs/heads/pc_empty
+cgit update-ref refs/heads/pc_work "$TIP"
+(cd "$CLONE/repo" && FILTER_BRANCH_SQUELCH_WARNING=1 git filter-branch -f --msg-filter "python3 -I '$LIB' msgfilter" -- "$BASE..pc_work") >"$CLONE/filter.log" 2>&1 \
+  || { tail -5 "$CLONE/filter.log" >&2; die "git filter-branch failed"; }
+NEWTIP="$(cgit rev-parse refs/heads/pc_work)"
+echo "push_clean: local tip $TIP -> public tip $NEWTIP"
+
+# ---- 3. verify + map ----------------------------------------------------------------------------------------------------
+echo "push_clean: [3/4] verifying"
+PROV="$SRC/results/provenance"
+MAP="$PROV/commit_map_${DAY}.tsv"
+MAPTMP="$CLONE/commit_map_${DAY}.tsv"
+PREV=()
+if [ -d "$PROV" ]; then
+  for f in "$PROV"/commit_map_*.tsv; do
+    if [ -e "$f" ]; then PREV+=(--prev-map "$f"); fi     # earlier maps (also today's): the rewrite must reproduce them
+  done
+fi
+python3 -I "$LIB" verify --git-dir "$CG" --base "$BASE" --old-tip "$TIP" --new-tip "$NEWTIP" --map "$MAPTMP" ${PREV[@]+"${PREV[@]}"} \
+  || die "verification failed; nothing was pushed"
+if [ -n "$REMOTE_BR" ]; then
+  cgit fetch --quiet "$URL" "refs/heads/$BRANCH:refs/remotes/pc_remote/$BRANCH"
+  cgit merge-base --is-ancestor "$REMOTE_BR" "$NEWTIP" || die "remote branch $BRANCH ($REMOTE_BR) is not an ancestor of the new tip: the push would not be a fast-forward"
+  echo "push_clean: remote branch is an ancestor of the new tip (fast-forward)"
+fi
+
+# ---- 4. push ------------------------------------------------------------------------------------------------------------
+if [ "$DRY" = 1 ]; then
+  echo "push_clean: dry run complete: public tip would be $NEWTIP (map not written to the repository, nothing pushed)"
+  exit 0
+fi
+echo "push_clean: [4/4] pushing $NEWTIP to refs/heads/$BRANCH"
+cgit -c push.followTags=false push --no-follow-tags "$URL" "$NEWTIP:refs/heads/$BRANCH"
+# the push went through: record the map (even if the checks below fail)
+mkdir -p "$PROV"
+cp "$MAPTMP" "$MAP"
+if [ ! -e "$PROV/README.md" ]; then
+  cat >"$PROV/README.md" <<'README'
+commit_map_<YYYYMMDD>.tsv: local commit id (column 1) -> public commit id (column 2), oldest first, written by scripts/tools/push_clean.sh.
+Docs, SEAL.json and the sealed-test record cite the LOCAL ids; the public remote branch carries the mapped ids (same trees, authors, dates; only attribution lines removed from messages).
+The rewrite is deterministic: a later map reproduces the earlier rows (checked on every run); see docs/PUSH.md.
+README
+fi
+GOT="$(git -C "$SRC" ls-remote "$URL" "refs/heads/$BRANCH" | cut -f1)"
+[ "$GOT" = "$NEWTIP" ] || die "remote ref is $GOT, expected $NEWTIP (map was written to $MAP)"
+if [ "$(git -C "$SRC" ls-remote "$URL" refs/heads/main | cut -f1)" != "$BASE" ]; then
+  echo "push_clean: note: remote main differs from the value seen at start (not touched by this script)"
+fi
+echo "push_clean: DONE remote $BRANCH = $NEWTIP; map $MAP"
+echo "push_clean: commit the map with: git commit -m '<msg>' -- results/provenance"
