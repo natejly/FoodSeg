@@ -411,6 +411,8 @@ def test_lists_are_deterministic_and_report_every_scene(tmp_path):
     dest = tmp_path / "dest"
     assert C.main(["lists", "--manifest", str(_write_manifest(tmp_path, mrows)), "--out", str(out), "--qa-dir", str(qa), "--dest", str(dest)]) == 0
     assert (dest / "confirm_plates_both.txt").read_text() == "s990001\ns990002\ns990003\n"
+    md = (dest / "confirmcap_summary.md").read_text()
+    assert "both pass: 3" in md and "s990004" in md and "boom" in md and "v1 2, v2 1" in md
 
 
 def _write_manifest(tmp_path, rows):
