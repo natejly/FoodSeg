@@ -186,6 +186,9 @@ def summarise(recs: list[dict], arm: str, s: float, fb, boot: int) -> dict | Non
         out["U2_signed_pct"] = boot_stat(100 * e / g, scu, np.mean, boot)
         out["U2_d_abs_vs_stock"] = boot_stat(100 * (np.abs(e) - np.abs(e0)) / g, scu, np.mean, boot)
         out["U2_n"] = len(u2)
+        if len({round(x[0], 6) for r, x in u2}) > 2:
+            from scipy.stats import spearmanr
+            out["U2_spearman"] = float(spearmanr([x[0] for r, x in u2], [r["U2"] for r, x in u2]).correlation)
     return out
 
 
@@ -316,8 +319,8 @@ def main(argv=None) -> None:
     for rung in ("B", "NP"):
         for half in ("all", "even", "odd"):
             recs = [r for r in allrecs[rung] if half == "all" or r["half"] == half]
-            for aa, bb in (("R", "Idish"), ("R", "Iitem"), ("Iitem", "Idish"), ("Idish", "Isam"), ("R", "Rref")):
-                if aa in conds and bb in conds:
+            for aa, bb in (("R", "Idish"), ("R", "Iitem"), ("Iitem", "Idish"), ("Idish", "Isam"), ("R", "Rref"), ("scale", "R"), ("scale", "Rref"), ("scale", "Idish"), ("scale", "Isam"), ("stock", "scale")):
+                if (aa in conds or aa in ("stock", "scale")) and bb in conds + ["scale"]:
                     for fbm in ("", "+fb"):
                         res["paired_inputs"][f"{rung}/{half}/{bb}{fbm} - {aa}{fbm}"] = pair_diff(recs, aa, bb, fz["scale_s"], fbf(aa) if fbm else None, fbf(bb) if fbm else None, a.boot)
     rows_B_all = [r for r in load_rows(a.stock, "B", scenes) if a.only_half == "all" or r["half"] == a.only_half]
@@ -375,12 +378,12 @@ def main(argv=None) -> None:
     (a.out / "C_scores.json").write_text(json.dumps(res, indent=1, default=float))
     L = [f"# Stage C scores (viewset {a.viewset}); frozen s = {fz['scale_s']:.2f}; fallback (r_max mm, s_max) per condition: " + ", ".join(f"{k} {v}" for k, v in fz["fallback"].items()), ""]
     for key, t in out.items():
-        L += [f"## {key}: {t['n_items']} carve-path items", "| arm | n | APE median [CI] | APE mean | signed median [CI] | paired dAPE vs stock (median) [CI] | dAPE mean [CI] | U2 |abs err| % of V (mean) | U2 signed | U2 d|err| vs stock |", "|---|---|---|---|---|---|---|---|---|---|---|"]
+        L += [f"## {key}: {t['n_items']} carve-path items", "| arm | n | APE median [CI] | APE mean | signed median [CI] | paired dAPE vs stock (median) [CI] | dAPE mean [CI] | U2 |abs err| % of V (mean) | U2 signed | U2 d|err| vs stock | Spearman(X, U2) |", "|---|---|---|---|---|---|---|---|---|---|---|---|"]
         for arm, s in t["arms"].items():
             if s is None:
                 continue
             L.append(f"| {arm} | {s['n']} | {fmt(s['ape'])} | {s['ape_mean'][0]:.1f} | {fmt(s['signed'])} | {fmt(s['d_ape_vs_stock'])} | {fmt(s['d_ape_mean_vs_stock'])} | "
-                     + (f"{fmt(s['U2_abs_err_pct'])} (n={s['U2_n']}) | {fmt(s['U2_signed_pct'])} | {fmt(s['U2_d_abs_vs_stock'])} |" if "U2_abs_err_pct" in s else "| | |"))
+                     + (f"{fmt(s['U2_abs_err_pct'])} (n={s['U2_n']}) | {fmt(s['U2_signed_pct'])} | {fmt(s['U2_d_abs_vs_stock'])} | {s.get('U2_spearman', float('nan')):.2f} |" if "U2_abs_err_pct" in s else "| | | |"))
         L.append("")
     L += ["## Paired input comparison (b - a on the items where both have a value; negative = b better)", "| rung / half / comparison | n | d APE median [CI] | d APE mean [CI] | d |X - U2| % of V (mean) [CI] |", "|---|---|---|---|---|"]
     for k, e in res["paired_inputs"].items():
