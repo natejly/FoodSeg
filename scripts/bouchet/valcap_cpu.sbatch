@@ -63,7 +63,7 @@ case "$STAGE" in
     tail -n 3 $OUT/logs/qa_gate.log
     python -m eval.valcap qa --manifest $MANIFEST --out $OUT --arm $ARM --qa-dir $QADIR --gate-dir $OUT/qa_gate --workers 4 $IDARGS;;
   e2cause)
-    python -m eval.valcap e2cause --manifest $MANIFEST --out $OUT --qa-dir $QADIR --gate-dir $OUT/qa_gate --dest $LISTDIR --arm $ARM $IDARGS;;
+    python -m eval.valcap e2cause --manifest $MANIFEST --out $OUT --qa-dir $QADIR --gate-dir $OUT/qa_gate --dest $LISTDIR --arm $ARM --overlays $LISTDIR/e2_views $IDARGS;;
   lists)
     EC=""; [ -f $LISTDIR/e2_causes.json ] && EC="--e2cause $LISTDIR/e2_causes.json"
     python -m eval.valcap lists --manifest $MANIFEST --out $OUT --qa-dir $QADIR --var $OUT/var --dest $LISTDIR --arm $ARM --ng2-list $S/nightgen2/lists/val_plate_accepted.txt --pool-index $S/poolwide/v2/pool_v2_index.jsonl --families $S/nightgen2/plan/families.json $EC $IDARGS;;

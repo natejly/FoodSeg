@@ -151,7 +151,8 @@ def _synthetic_scan(tmp_path, sid="s992202", n_frames=3):
     scan = tmp_path / "scans" / sid
     (scan / "gt" / "depth_clean").mkdir(parents=True)
     K = [[500.0, 0, 320.0], [0, 500.0, 240.0], [0, 0, 1.0]]
-    c2w = [_lookat_c2w((0.30, 0.0, 0.12), (0.0, 0.0, 0.02)), _lookat_c2w((0.0, 0.30, 0.12), (0.0, 0.0, 0.02)), _lookat_c2w((-0.30, 0.0, 0.12), (0.0, 0.0, 0.02))]
+    base = [_lookat_c2w((0.30, 0.0, 0.12), (0.0, 0.0, 0.02)), _lookat_c2w((0.0, 0.30, 0.12), (0.0, 0.0, 0.02)), _lookat_c2w((-0.30, 0.0, 0.12), (0.0, 0.0, 0.02))]
+    c2w = [base[i % 3] for i in range(n_frames)]
     frames, blocks = [], []                                           # blocks: (points (n, 3), label)
     for i in range(n_frames):
         frames.append({"index": i, "transform": np.eye(4).tolist(), "intrinsics": K, "imageWidth": W_IMG, "imageHeight": H_IMG, "depthWidth": DW, "depthHeight": DH})
@@ -195,6 +196,24 @@ def test_backproject_and_cause_of_the_closest_pixel(tmp_path):
     assert fr[2]["level"] == "warn" and fr[2]["cause"] == "food_item" and fr[2]["object"]["name"] == "kiwi"
     assert fr[1]["kind"] == "stock_frame"                                                    # (3 frames only: all below the 24-frame stock boundary)
     assert rec["distractors"][0]["name"] == "bottle" and rec["items"][0]["name"] == "kiwi" and rec["dish"]["R_m"] == 0.12
+
+
+def test_low_camera_nearest_gt_and_kind_boundary(tmp_path):
+    pytest.importorskip("scipy")
+    from tools import valcap_e2cause as E
+    scan, spec = _synthetic_scan(tmp_path, n_frames=26)
+    rec = E.scene_record("s992202", scan, spec, thr=0.10)
+    assert [x["frame"] for x in rec["low_camera_nearest_gt"]] == [24, 25] and all(x["dist_m"] > 0.0 and x["what"] for x in rec["low_camera_nearest_gt"])
+    assert rec["min_depth_low_frames_m"] == pytest.approx(0.30, abs=1e-6) and rec["n_frames"] == 26
+    assert {f["frame"]: f["kind"] for f in rec["frames"]} == {1: "stock_frame", 2: "stock_frame"}
+    # a close pixel on a LOW frame is a low_frame record
+    d = np.fromfile(scan / "gt" / "depth_clean" / "000025.f32", "<f4").reshape(DH, DW)
+    d[5, 5] = 0.04
+    d.tofile(scan / "gt" / "depth_clean" / "000025.f32")
+    rec = E.scene_record("s992202", scan, spec, thr=0.10)
+    f25 = [f for f in rec["frames"] if f["frame"] == 25][0]
+    assert f25["kind"] == "low_frame" and f25["level"] == "fail" and f25["min_depth_m"] == pytest.approx(0.04, abs=1e-6) and f25["px_uv_depth_grid"] == [5, 5]
+    assert E.primary(rec)["frame"] == 25 and rec["min_depth_low_frames_m"] == pytest.approx(0.04, abs=1e-6)
 
 
 def test_classify_dish_table_mat_and_unlabelled(tmp_path):

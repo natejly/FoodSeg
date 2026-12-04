@@ -12,7 +12,7 @@ eval.confirmcap (nothing is re-tuned).  Output root: $S/valcap (never $S/confirm
   rows | claim | cmd | finish | qa | variants | retry-dead     as in eval.confirmcap (selection patched; `--manifest` should be the val-only snapshot $S/valcap/manifest_val.jsonl)
   lists     --manifest M --out OUT --qa-dir D --dest DIR [--var V] [--e2cause J]    val_plates_both.txt, val_plates_strict.txt (bit-identical subset), valcap_summary.{json,md}
   e2only    --manifest M --out OUT --qa-dir D [--gate-dir G] --dest DIR            val_plates_e2only.{txt,json} (`scene<TAB>frame,frame`, offending low frames 24-31)
-  e2cause   --manifest M --out OUT --qa-dir D --dest DIR [--gate-dir G]            e2_causes.json / .md: per scene whose T2 fails E2_near_plane, what the camera came close to
+  e2cause   --manifest M --out OUT --qa-dir D --dest DIR [--gate-dir G] [--overlays DIR]   e2_causes.json / .md: per scene whose T2 fails E2_near_plane, what the camera came close to (+ one overlay picture each)
 """
 from __future__ import annotations
 
@@ -124,6 +124,8 @@ def main(argv=None) -> int:
         p.add_argument("--gate-dir", default=None)
         p.add_argument("--identity-tol-rel", type=float, default=ID_TOL_REL)
         p.add_argument("--identity-tol-abs", type=float, default=ID_TOL_ABS)
+        if name == "e2cause":
+            p.add_argument("--overlays", default=None, help="directory for one RGB overlay (ring at the closest pixel) per E2-failing scene's deciding frame; validation scenes only")
         if name == "lists":
             p.add_argument("--var", default=None)
             p.add_argument("--ng2-list", default=None)
@@ -191,6 +193,13 @@ def main(argv=None) -> int:
             res = E.run(acc, qa_dir, a.out, a.arm, identity_tol=itol)
             (d / "e2_causes.json").write_text(json.dumps(res, indent=1, sort_keys=True, default=float) + "\n")
             (d / "e2_causes.md").write_text(E.markdown(res))
+            if a.overlays:
+                od = Path(a.overlays)
+                od.mkdir(parents=True, exist_ok=True)
+                for sid, v in res["scenes"].items():
+                    pf = E.primary(v) if v["e2_failed"] else None
+                    if pf:
+                        E.overlay(Path(a.out) / a.arm / "scans" / sid, pf["frame"], pf["px_uv_depth_grid"], od / f"{sid}_f{pf['frame']:02d}.jpg")
             print(f"{res['n_scenes']} scenes fail {cc.E2_GATE}; scene causes {res['scene_cause_counts']}; frame causes {res['frame_cause_counts']}")
             return 0
     return 2

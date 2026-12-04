@@ -157,10 +157,17 @@ def scene_record(sid: str, scan_dir, spec: dict, thr: float = WARN_M) -> dict:
         rec = frame_record(geo, i, d, geo.sc.K(i), c2w[i], geo.sc.image_size(i), thr=thr)
         if rec:
             frames.append(rec)
+    low_cam = []
+    if len(c2w) > N_STOCK:
+        dd, ix = geo.tree.query(c2w[N_STOCK:, :3, 3])
+        for k, (dist, j) in enumerate(zip(dd, ix)):
+            lab = int(geo.lab[j])
+            low_cam.append({"frame": N_STOCK + k, "dist_m": float(dist), "label": lab, "what": geo.items[lab].get("name") if lab in geo.items else {LABEL_TABLE: "table", LABEL_CLUTTER: "distractor", LABEL_DISH: "dish"}.get(lab, str(lab)),
+                            "height_m": float(c2w[N_STOCK + k, 2, 3])})
     dist_items = [{"name": d.get("name"), "radius_m": float(np.hypot(*d["location"][:2])), "top_m": geo.dis_top[k], "glass": bool(d.get("glass")), "fmt": d.get("fmt")} for k, d in enumerate(geo.dis)]
     low = [mins[i] for i in range(N_STOCK, len(mins)) if mins[i] is not None]
     return {"sid": sid, "n_frames": len(mins), "min_depth_low_frames_m": min(low) if low else None, "min_depth_stock_frames_m": min([m for m in mins[:N_STOCK] if m is not None], default=None),
-            "frames": frames, "n_distractors": len(geo.dis), "distractors": dist_items,
+            "frames": frames, "low_camera_nearest_gt": low_cam, "n_distractors": len(geo.dis), "distractors": dist_items,
             "items": [{"id": i, "name": it.get("name"), "category": it.get("category"), "top_m": geo.item_stats[i]["top_m"], "r_max_m": geo.item_stats[i]["r_max_m"]} for i, it in geo.items.items()],
             "dish": {"kind": geo.cont.get("kind"), "R_m": float(geo.cont["R"]), "H_m": float(geo.cont["H"])}, "mat": bool(geo.mat), "table_kind": ((spec.get("table") or {}).get("pbr") or {}).get("kind")}
 
@@ -204,6 +211,9 @@ def run(acc: list[dict], qa_dir, out_root, arm: str = "T2", identity_tol=None, t
             "e2_only_scene_cause_counts": dict(sorted(Counter(v["primary_cause"] for v in failed.values() if v["failure_class"] == "e2_only").items(), key=lambda kv: (-kv[1], str(kv[0])))),
             "near_miss_low_frames_warn_level": {"n_frames": len(warn_only), "n_scenes": sum(1 for v in scenes.values() if any(x["level"] == "warn" and x["kind"] == "low_frame" for x in v["frames"])),
                                                "cause_counts": dict(sorted(Counter(f["cause"] for f in warn_only).items(), key=lambda kv: (-kv[1], kv[0])))},
+            "low_camera_nearest_gt_kind": {grp: dict(sorted(Counter(("food_item" if x["label"] in range(1, 200) else x["what"]) for v in scenes.values() if v["e2_failed"] == (grp == "e2_failed") for x in v["low_camera_nearest_gt"]
+                                                                       if x["dist_m"] == min(y["dist_m"] for y in v["low_camera_nearest_gt"])).items())) for grp in ("e2_failed", "e2_passed")},
+            "low_camera_min_clearance_m": {grp: [round(min(y["dist_m"] for y in v["low_camera_nearest_gt"]), 4) for v in scenes.values() if v["e2_failed"] == (grp == "e2_failed") and v["low_camera_nearest_gt"]] for grp in ("e2_failed", "e2_passed")},
             "e2_failed_scenes_with_distractor": sum(1 for v in failed.values() if v["n_distractors"]), "n_scenes_with_distractor": sum(1 for v in scenes.values() if v["n_distractors"]),
             "failed_without_distractor": sorted(s for s, v in failed.items() if not v["n_distractors"]),
             "scenes": {s: scenes[s] for s in sorted(scenes)}}
