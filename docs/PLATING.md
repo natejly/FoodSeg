@@ -1,9 +1,8 @@
 # PLATING: untidy plating for the synthetic scan generator (opt-in)
 
-Status 2026-12-03: generator, physics, exact-mesh metrics, QA checks, benchmark scripts and tests are written and committed. **The matched benchmark (renders, QA of the new scenes, the volume pipeline with GT masks, SAM 3)
-has NOT been run**: Nate's ssh control master was gone for the whole session (`ssh ... bouchet` answered "Permission denied (keyboard-interactive)" on every single test; nothing was retried in a loop), and there are no meshes
-or Blender locally. So there are **no volume-error numbers yet** and no honest "does it look like real plating" verdict from renders. Everything under "Results" is local: solver behaviour on sampler-made specs with the
-nightgen collision parts, layout statistics on hull-proxy meshes, and tests. The section "Run it" lists the exact commands that produce the matched-set numbers once the control master is back (about 2-3 h wall, one GPU array).
+Status 2026-12-03 (evening): generator, physics, exact-mesh metrics, QA checks, benchmark scripts, tests AND the matched benchmark are done (cluster, `$S/plating/`, scripts in `scripts/bouchet/plating_*`,
+reports copied to `results/plating/matched/`). Short answer: **untidy plating does not restore a touching or occlusion penalty; it makes the adopted volume pipeline about 5 points (median per-item APE) worse, mostly through
+items resting in non-capture poses**; see "Matched benchmark" below. The first version of this document (written while the cluster login was down) described only local checks; those are kept under "Local checks".
 
 ## Why
 
@@ -69,7 +68,66 @@ contact samples within 4 mm and ignores contact normals, B2 / B3 / C2 / C3 assum
 `P2_rest_drift_mm` / `P2_rest_rot_deg` (warn 1.0 mm / 1.5 deg, fail 3 mm / 5 deg, net), `P3_floating_mm` (warn 2, fail 5 mm to the nearest support), `P4_plating_record` (contact graph / support / record consistency). Thresholds are provisional until the
 real-mesh penetration and floating distributions of the matched set exist. CoACD parts are convex hulls of mesh pieces, so they sit outside the mesh in concave regions: expect floating gaps rather than penetration on real meshes.
 
-## Results so far (all local; none is a measurement on real meshes or renders)
+## Matched benchmark (cluster, 2026-12-03)
+
+Design: 56 scene ids (28 from the nightgen plan's val groups s980000-s980027, 28 from the held-out groups s985000-s985027; compositions copied from existing nightgen plan entries, so only val / held-out meshes appear and no
+training mesh can), the same plan, ids, seed 981, recipe v2, `iphone_v2` sensor and 24 views in every arm: **tidy** (the default MPM settle), **natural**, and **heaped** on a 24-scene subset (the first 12 val and first 12 held-out
+ids). A plated arm starts at the placement attempt its tidy twin ended on (`--attempt0`), so dish, cameras and sensor draws are shared; the analysis still checks the camera poses and drops a scene whose arms differ (the first
+pass, before `--attempt0`, lost 14 of 53 pairs to the tidy arm's QC resamples: 15 of 53 tidy scenes were resampled, mostly MPM interpenetration / not-at-rest, against 5 natural and 2 heaped). Generated: tidy 53, natural 53, heaped 23
+of the planned scenes (s985005 hung the tidy arm three times at the 45 min limit and was dropped; s985013 and s985025 were lost to a deployment slip and not re-run); after matching, **51 pairs** (GT masks, 156 items) and **22** with heaped.
+GPU: one array on `gpu_rtx6000,gpu_h100` (widened while pending, see COORDINATION.md), `--nice=300`, cap %6, about 8 min per render with six running. Volume: `eval.volseg_run --masks gt --rungs B` (shipped sensing, learned
+correction OFF) and `--masks sam` on one SAM 3 dump (stock, "single food item"); scoring `eval.volseg_score` (strict: a missed item counts 100 %), bootstrap = scenes resampled, 2000 draws. Numbers are in
+`results/plating/matched/report_*/report.md`.
+
+| | tidy | natural | natural - tidy, paired on the same item |
+|---|---|---|---|
+| per-item median APE, GT masks (51 pairs, 156 items) | 14.7 [10.5, 16.6] | 18.6 [13.0, 24.3] | **+4.8 [3.2, 7.3]** |
+| per-name total, GT masks | 14.7 [10.7, 17.4] | 16.9 [12.8, 24.5] | +2.2 [-1.3, 8.6] (unpaired difference of medians) |
+| per-scan total, GT masks | 12.7 [10.6, 16.6] | 19.3 [13.1, 24.6] | +6.6 [0.9, 9.6] (unpaired) |
+| per-item median APE, SAM 3 masks (same 51 pairs) | 13.0 [10.3, 16.3] | 16.6 [13.2, 21.0] | **+5.5 [3.3, 7.3]** |
+| per-name total / per-scan total, SAM masks | 13.9 / 11.9 | 15.9 / 14.4 | +2.0 [-1.0, 6.4] / +2.5 [-1.0, 9.0] (unpaired) |
+| heaped, 22 pairs, GT masks (heaped vs tidy 13.2 [7.9, 17.7]) | 13.2 | 15.8 [11.3, 21.3] | +2.5 [0.0, 6.3]; natural on the same 22 scenes: +3.7 [2.0, 6.8] |
+| heaped, 22 pairs, SAM masks | 13.4 | 14.6 [10.4, 19.9] | +2.3 [0.9, 4.8] |
+
+**Touching / occlusion penalty (the question).** Not restored. Median APE of items in contact with another item (exact meshes, within 1.5 mm) minus isolated items: GT masks tidy +3.2 [-5.2, 6.8], natural -1.3 [-13.5, 6.7]; SAM masks
+tidy +2.1 [-7.9, 6.0], natural 0.0 [-13.9, 6.5]; heaped (22 pairs, GT) +1.7 [-7.5, 11.5]. Items occluded > 10 % by neighbours (n = 21): natural APE 13.5 [5.2, 29.1], paired delta vs tidy -1.7 [-5.2, 12.8]. 53 % of the items touch a
+neighbour in the tidy arm already (63 % natural), so contact itself is common in both and carries no penalty with GT masks or with SAM masks. The 51 vs 21 % pattern of the old sets is therefore not an effect of contact; it needs a cause the
+generator does not produce (heaps in which items hide each other: the heaped arm has 19 % items resting on another item vs 18 % natural and 7 % tidy, blocked-by-neighbour share 6.1 % vs 2.9 % natural vs 3.7 % tidy on the same 22 scenes, so it
+is not a stronger dose of it).
+
+**What does make it harder (GT masks, paired natural - tidy per item, median points [CI]):** everything except upright items: all items +4.8; isolated +6.2 [3.2, 10.6]; touching +4.1 [1.7, 6.7]; resting on another item +5.8 [2.1, 16.2];
+leaning +4.6 [0.0, 7.5]; scan axis tilted 10-30 deg +5.7 [1.1, 9.5], >= 30 deg +5.6 [3.0, 7.6], but scan axis vertical (n = 24) +2.2 [-5.2, 19.7]; upside down (> 120 deg, n = 19) +7.6 [1.7, 19.0]. A pooled regression of |ln est/gt| on
+standardised factors (both arms, 312 items) finds only two significant ones: **hidden surface share** (unseen in all 24 views: +0.034 per SD [0.009, 0.060], R^2 lost on dropping it 0.034) and item size (-0.043 [-0.064, -0.021]); touching, on-item,
+tilt, flipped and occluded are not distinguishable from 0 (R^2 0.10 in total, 51 scenes: small data, wide intervals). So the best-supported reading is: **a non-capture resting pose hides a non-planar underside, which the carve / plane closing
+handles worse than the scan's flat base**; neighbours and occlusion do not matter here. Tidy items are not upright either on the real meshes (on the 22 scenes that have all three arms, 32 % of the tidy items have their scan axis > 30 deg off vertical after the MPM settle, against 51 % natural and 60 % heaped; the hull-proxy
+preview, which sets tidy items flat, said 0 %).
+
+**Naming (heat Part A, frozen configuration A1, all scenes of each arm, val 28 scenes / held-out 25; `results/plating/matched/heat_*_ng.md`):** name-to-instance accuracy of the heatmap assignment: val tidy 100 % vs natural 98.9 %, held-out
+tidy 81.2 [67.2, 92.8] vs natural 92.8 [84.8, 98.6]; SAM own names 64.1 vs 60.9 (val), 42.0 vs 44.9 (held-out); per-name APE after A1 val 9.1 vs 12.4, held-out 23.8 vs 24.0. Plating does not hurt name assignment; the arms are the
+same scene ids but not restricted to the matched pairs here.
+
+**QA of the new scenes** (`results/plating/matched/qa_*_summary.md`): tidy 45 of 53 pass (8 fail: qa_geom B1 item-item depth 13-14.5 mm in three scenes, crab cake / falafel interpenetrating after the MPM settle, one C4 stability), natural 53 of 53, heaped
+23 of 23. qa_geom B1 / C1 / C4 did not misfire on tilted, leaning or stacked items (0 failures in 76 plated scenes; C1 floating max 1.56 mm). The new real-mesh checks over the 53 natural scenes: worst item-item penetration 0.51 mm (median 0), floating
+median 0.40 mm / max 1.37 mm, rest drift max 0.27 mm / 0.53 deg: the provisional thresholds (1.5 / 3 mm penetration, 2 / 5 mm floating, 1 / 3 mm drift) are 1.5-3x the observed worst values (penetration 0.51, floating 1.37, drift 0.27 mm); about 1 mm / 2 mm / 0.5 mm would still pass every scene.
+
+**What it looks like** (frame 10 of the orbit, 6 matched scenes x tidy | natural | heaped; `/tmp` montages not committed; the same dish and camera in all three): natural and heaped are believable arrangements of the scanned pieces (pieces on their side,
+leaning on a neighbour or the dish wall, a few overlapping), with the same lighting and sensor as tidy. The two real iPad scans (`$P/geom_real/scans`: a sweet potato and a kiwi on a plate, and on a paper towel) are simpler than either arm: two
+items, one lightly overlapping the other, lying in their natural pose. So the plated arms look plausible but messier than the real scans available; they are not evidence of what real plating looks like in volume. Dark falafels in natural / heaped
+renders are the scan underside (below).
+
+**Flipped-item undersides** (`eval.plating_underside`, `results/plating/underside.json`): for 10 of the 18 val / held-out meshes the bottom of the scan differs strongly from its top (Lab dE bottom vs top: kiwi 85, peach 56, tomato 54, avocado 53,
+quickbread 43, tomato slice 43, falafel 40 with 54 % of the bottom near-black, crab cake 40, gyoza_4 34, chicken tender 26); only 8 meshes (chicken nuggets, breast, wings, corn stick, gyoza_3, pork chop, yeast bread) are safe (`results/plating/flip_ok.json`).
+Renders confirmed it (a falafel turned over is almost black). The first generation, without the guard, was discarded. Now a scan may not rest with its up axis more than 105 deg from vertical unless it is on the safe list (placement), and a scene is
+re-drawn when an unsafe item ends beyond 150 deg. It is not airtight: 29 of 161 natural items (18 %) and 18 of 71 heaped items (25 %) still end > 105 deg (falafel and tomato slices tumbling), so colour is partly confounded for them; with SAM masks the
+"> 105 deg" items are not worse (natural 12.9 vs 19.0 [13.8, 23.2] for the rest).
+
+**Recommended default (Nate decides):** keep tidy MPM scenes as the base but do not switch plating on for everything. If more varied rest poses are wanted for training or evaluation, use **`--plating natural@0.5`** (half the scenes, the flip guard
+on, `PLATING_FLIP_OK=$S/plating/flip_ok.json` for the mesh pool in use). Reasons: it adds the pose diversity the tidy scenes lack at a modest, measurable cost (+5 points median per item, +3 to +7 for the scan total; scenes stay valid: 53 of 53 pass QA
+against 85 % for the MPM tidy arm, exact-mesh penetration <= 0.5 mm; qa_geom B1 depth max 14.6 mm in the tidy arm against 0 in the plated ones); it changes neither naming nor the touching result; the real scans I have are tidier than it. Do not use `heaped`: it is not harder than `natural` and fails more
+(1 of 24 could not be placed). If the old touching / occlusion penalty must be reproduced, this generator does not do it: that needs heaps in which items cover each other (a different generator: poured piles on the dish with soft food).
+The honest limits: 51 pairs / 156 items (22 / 68 for heaped), one scene pool of 18 meshes, synthetic only, uncorrected volume, no kcal / mass step, and the real-plating question is open.
+
+## Local checks (done before the cluster was back; hull proxies and sampler specs, not real meshes)
 
 Files: `results/plating/local_modes.json`, `local_rest_verify.json`, `local_preview_hull_proxy.json`, `local_preview_hull_proxy_heaped.json`, the two geometry sheets. Scripts that made them: `scripts/plating_local/` (`make_proxy.py` hull proxies, `realspec.py` sampler specs, `many2.py` natural / heaped runs, `verify.py`, `preview.py` + `preview_lib.py`, `render_proxy.py`, `sheet.py`, `local_stats.py`); they expect a working dir with `collision/` (the nightgen collision cache), `assets_val.jsonl` / `assets_test.jsonl`, `proxy/` (hull proxy meshes) and `posecache/`, copied from the cluster before the control master died.
 
@@ -96,10 +154,8 @@ Files: `results/plating/local_modes.json`, `local_rest_verify.json`, `local_prev
 
 ## Not done / open
 
-Renders of tidy vs natural beside real frames; the matched benchmark; QA of the new scenes; the volume pipeline and SAM 3 / `heat_*` runs; the touching-penalty answer, the factor ranking, the recommended default mixture. The scripts exist (below).
-Hypotheses the benchmark decides (stated before any volume number exists): (1) tilt and leaning, not contact, drive the error added by the natural bundle, because they make the hidden underside non-planar (plane closing assumes a flat base);
-(2) the touching penalty of the old sets needs stacked or occluding contact, which only the heaped arm produces in quantity; (3) a switch-on default should therefore be a share of scenes (`natural@0.5`), not all of them, unless the
-natural arm is no harder than the tidy one.
+s985005 (hangs the tidy MPM arm), s985013 and s985025 are missing; `heaped` covers 24 scenes only; heat Part A was scored on all scenes of each arm (not restricted to the matched pairs); no render of the real-meshes tidy vs natural beside more than two real scans;
+the kcal path and the learned correction were not run (correction is off by design).
 
 ## Run it (cluster)
 
@@ -121,6 +177,7 @@ same lists (`$S/plating/lists/{tidy,natural}_all.txt`) and the SAM dumps in `$S/
 
 ## Files
 
-`pipeline/synth/plating.py` (modes, physics, `settle_scene`, `verify_rest`), `plating_metrics.py`, `qa_plating.py`; hooks in `synth/batch.py` (`--plating`) and `synth/qa_gate.py` (`QA_PLATING`);
-`pipeline/eval/plating_plan.py` (matched plan from the nightgen plan, val + held-out categories only), `plating_prep.py`, `plating_analyze.py`; `scripts/bouchet/plating_{deploy.sh,prep.sbatch,gen.sbatch,cpu.sbatch,sam.sbatch}`;
-tests `pipeline/tests/test_plating.py`, `test_plating_eval.py`.
+`pipeline/synth/plating.py` (modes, physics, `settle_scene`, `verify_rest`, flip guard), `plating_metrics.py`, `qa_plating.py`; hooks in `synth/batch.py` (`--plating`, `--attempt0`) and `synth/qa_gate.py` (`QA_PLATING`);
+`pipeline/eval/plating_plan.py` (matched plan from the nightgen plan, val + held-out categories only), `plating_prep.py`, `plating_analyze.py`, `plating_underside.py`;
+`scripts/bouchet/plating_{deploy.sh,prep.sbatch,gen.sbatch,cpu.sbatch,sam.sbatch,heat.sbatch,chain.sh,chain_sam.sh,missing.sh}`; tests `pipeline/tests/test_plating.py`, `test_plating_eval.py`; local scripts `scripts/plating_local/`;
+results `results/plating/` (local checks, `matched/` reports, QA summaries, heat reports, `underside.json`, `flip_ok.json`). Cluster outputs: `$S/plating/{gen_tidy,gen_natural,gen_heaped,qa_*,metrics,vol,sam_dump,heat_*,report_*}`.
