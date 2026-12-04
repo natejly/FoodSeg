@@ -1,3 +1,4 @@
+# PLATES ONLY since 2026-12-03 (docs/POOL_WIDENING.md section 10): targets count accepted PLATE scenes; the plan / queue hold plate scenes only (bowl scenes that already ran are kept, not counted).
 # Shared helpers of the nightgen2 chain (docs/POOL_WIDENING.md section 9).  Sourced by ng2_worker.sbatch, ng2_fin.sbatch, ng2_ctl.sh.  Bash only (no python on the login node).
 # NG2_TAG="" is the real chain, NG2_TAG=dry a dry run (own state / scene dirs, same inputs).
 P=/nfs/roberts/project/cpsc4900/cpsc4900_njl36; S=/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36
@@ -14,7 +15,7 @@ QUEUE=${QUEUE:-$ND/queue.jsonl}
 mkdir -p $ND $GEN $VAR $QA $REJ $ST/claims $ST/gen $ST/ready $ST/retry $ST/dead $ST/fin $LOGS
 [ -f $ND/config.env ] && source $ND/config.env
 : "${DEADLINE_EPOCH:=$(date -d '2026-12-07T09:00:00-05:00' +%s)}" "${CAP_GB:=350}" "${EST_GB:=0.4}" "${NARRAY:=30}" "${CAP_RUN:=6}" "${CAP_LOW:=3}"
-: "${TARGET_CONFIRM:=200}" "${TARGET_VAL:=100}" "${TARGET_TRAIN:=300}" "${GAP:=0.1 0.4}" "${WALL_MIN:=180}" "${TMAX_MIN:=40}" "${NEED_MIN:=22}" "${QUOTA_STOP_PCT:=70}" "${VARIANTS:=v3b_nom}"
+: "${TARGET_CONFIRM:=200}" "${TARGET_VAL:=100}" "${TARGET_TRAIN:=300}" "${GAP:=0.1 0.4}" "${WALL_MIN:=180}" "${TMAX_MIN:=40}" "${NEED_MIN:=22}" "${QUOTA_STOP_PCT:=70}" "${VARIANTS:=v3b_nom}" "${VARIANTS_HIGH:=v3b_high}" "${HIGH_SETS:=confirm val}"
 st() { echo "$(date -Is) [${ROLE:-?}${SLOT:-} j${SLURM_JOB_ID:-}${SLURM_ARRAY_TASK_ID:+_$SLURM_ARRAY_TASK_ID}] $*" >> $ND/STATUS.md; [ -z "$NG2_TAG" ] && echo "$(date -Is) ng2 [${ROLE:-?}] $*" >> $STATUS; echo "$*"; }
 
 quota_pct() { timeout 60 getquota 2>/dev/null | awk '$1=="roberts:scratch" && $2=="GRP" {printf "%d", 100*$3/$4; exit}'; }
@@ -30,9 +31,12 @@ stop_reason() {  # prints a reason and returns 0 when no new scene may start
   return 1
 }
 
-in_queue() { squeue -h -u "$USER" -n "$1" -t PD,R,CF -o %i 2>/dev/null | head -1; }
+in_queue() {   # prints the first queued / running job id of that name; returns 2 when squeue itself failed (scheduler outage: an empty answer then means NOTHING, a second array must not be submitted)
+  local out; out=$(timeout 60 squeue -h -u "$USER" -n "$1" -t PD,R,CF -o %i 2>/dev/null) || return 2
+  echo "$out" | head -1; return 0; }
 
 queue_line() { grep -h "\"sid\": \"$1\"" $QUEUE 2>/dev/null | head -1; }
+scene_dish() { queue_line "$1" | grep -o '"dish": "[a-z]*"' | head -1 | cut -d'"' -f4; }       # plate / bowl (planned = rendered: the plan names the dish)
 recipe_of() { queue_line "$1" | sed -nE 's/.*"recipe": "([a-z0-9:,_]+)".*/\1/p' | grep -v '^v1$' | head -1; return 0; }     # v1 scenes: nothing (no flag)
 
 parse_line() { echo "$1" | sed -E 's/.*"split": "([a-z]+)", "set": "([a-z]+)".*"layout": "([a-z]+)", "seed": ([0-9]+).*/\1 \3 \4 \2/'; }   # -> split layout seed set
@@ -69,7 +73,7 @@ next_sid() {   # retries (attempt 1) first, then the queue
 
 reap_claims() {  # claims whose array task is gone and that never reached a terminal state: remove (partial scene too) so a worker can re-claim
   local live c base sid att j age
-  live=$(squeue -h -u "$USER" -r -o %i 2>/dev/null | tr '\n' ' ')
+  live=$(timeout 60 squeue -h -u "$USER" -r -o %i 2>/dev/null | tr '\n' ' '; exit ${PIPESTATUS[0]}) || { st "reap skipped: squeue failed (scheduler outage?)"; return 0; }
   for c in $ST/claims/*; do
     [ -d "$c" ] || continue
     base=$(basename $c); sid=${base%.a*}; att=${base##*.a}
