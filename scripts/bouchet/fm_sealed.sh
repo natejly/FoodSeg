@@ -8,8 +8,9 @@
 set -euo pipefail
 CODE=${1:?CODE (the fm_deploy.sh output)}
 S=/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36
-SRC=$S/frozen/confirm/main; SEALDIR=$S/frozen/confirm/sealed; OUT=${OUT:-$S/famm/sealed/main}
-test -e $S/frozen/confirm/RUN_DONE || { echo "FATAL: the primary sealed run is not over (no $S/frozen/confirm/RUN_DONE): family M runs AFTER it"; exit 1; }
+CONFIRM=${FM_CONFIRM_ROOT:-$S/frozen/confirm}      # FM_CONFIRM_ROOT exists for the REHEARSAL on a copy of the DEV layout (docs/FAMILY_M.md section 7); the real command leaves it unset
+SRC=$CONFIRM/main; SEALDIR=$CONFIRM/sealed; OUT=${OUT:-$S/famm/sealed/main}
+test -e $CONFIRM/RUN_DONE || { echo "FATAL: the primary sealed run is not over (no $CONFIRM/RUN_DONE): family M runs AFTER it"; exit 1; }
 test -f $SRC/score/rows_items.csv -a -f $SRC/score/rows_scenes.csv || { echo "FATAL: the primary root has no scored rows ($SRC/score)"; exit 1; }
 test -f $SEALDIR/META.json || { echo "FATAL: no $SEALDIR/META.json"; exit 1; }
 N=$(ls -d $SRC/runs/BASE/*/*.masks 2>/dev/null | wc -l)
