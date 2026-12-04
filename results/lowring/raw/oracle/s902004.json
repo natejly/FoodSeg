@@ -1,0 +1,72 @@
+{
+ "scene": "s902004",
+ "kind": "plate",
+ "n_dirs": 256,
+ "n_dirs_el15": 190,
+ "pitch_m": 0.0014,
+ "items": [
+  {
+   "id": 1,
+   "name": "cookies",
+   "gt_ml": 56.17806027071754,
+   "env_el0_ml": 59.234876270717535,
+   "env_el15_ml": 59.805628270717534,
+   "residual_el0_pct": 5.441298587508095,
+   "residual_el15_pct": 6.457268162195424,
+   "seeable0_frac": 0.676875,
+   "seeable15_frac": 0.656375,
+   "touching": true,
+   "stacked": false,
+   "cls": "touching",
+   "min_height_p1_mm": 0.8481520414352417,
+   "n_cand_empty": 2540,
+   "cal": {
+    "ratio_before": 0.9905337018018272,
+    "offset_mm": -0.05744348764419556,
+    "n_vox": 163784
+   }
+  },
+  {
+   "id": 2,
+   "name": "chicken wings",
+   "gt_ml": 82.80153837743694,
+   "env_el0_ml": 83.17197837743694,
+   "env_el15_ml": 83.62473837743694,
+   "residual_el0_pct": 0.44738299222341904,
+   "residual_el15_pct": 0.9941844271631534,
+   "seeable0_frac": 0.941,
+   "seeable15_frac": 0.89725,
+   "touching": false,
+   "stacked": false,
+   "cls": "isolated",
+   "min_height_p1_mm": 2.0646554231643677,
+   "n_cand_empty": 17631,
+   "cal": {
+    "ratio_before": 1.037029633538772,
+    "offset_mm": 0.14909466952085493,
+    "n_vox": 241404
+   }
+  },
+  {
+   "id": 3,
+   "name": "crab cake",
+   "gt_ml": 31.426920305514297,
+   "env_el0_ml": 32.219936305514295,
+   "env_el15_ml": 35.5676163055143,
+   "residual_el0_pct": 2.523365294119685,
+   "residual_el15_pct": 13.175634009780643,
+   "seeable0_frac": 0.8223364356160577,
+   "seeable15_frac": 0.7024586748159467,
+   "touching": true,
+   "stacked": false,
+   "cls": "touching",
+   "min_height_p1_mm": 2.6079750061035156,
+   "n_cand_empty": 6622,
+   "cal": {
+    "ratio_before": 1.023174421400684,
+    "offset_mm": 0.0526905208826065,
+    "n_vox": 91624
+   }
+  }
+ ]
+}

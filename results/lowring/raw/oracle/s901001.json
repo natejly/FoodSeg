@@ -1,0 +1,51 @@
+{
+ "scene": "s901001",
+ "kind": "bowl",
+ "n_dirs": 256,
+ "n_dirs_el15": 190,
+ "pitch_m": 0.0014,
+ "items": [
+  {
+   "id": 1,
+   "name": "quickbread",
+   "gt_ml": 114.99689068125205,
+   "env_el0_ml": 131.46089068125207,
+   "env_el15_ml": 131.46089068125207,
+   "residual_el0_pct": 14.316908833330851,
+   "residual_el15_pct": 14.316908833330851,
+   "seeable0_frac": 0.81975,
+   "seeable15_frac": 0.81975,
+   "touching": true,
+   "stacked": false,
+   "cls": "touching",
+   "min_height_p1_mm": 1.560400128364563,
+   "n_cand_empty": 14179,
+   "cal": {
+    "ratio_before": 1.0112897688890263,
+    "offset_mm": 0.0544380784034729,
+    "n_vox": 335268
+   }
+  },
+  {
+   "id": 2,
+   "name": "tomato slice",
+   "gt_ml": 35.38042971972976,
+   "env_el0_ml": 38.892749719729764,
+   "env_el15_ml": 38.892749719729764,
+   "residual_el0_pct": 9.927296044234781,
+   "residual_el15_pct": 9.927296044234781,
+   "seeable0_frac": 0.7382111347733495,
+   "seeable15_frac": 0.7382111347733495,
+   "touching": true,
+   "stacked": false,
+   "cls": "touching",
+   "min_height_p1_mm": 0.6955432891845703,
+   "n_cand_empty": 3395,
+   "cal": {
+    "ratio_before": 1.0203495911715497,
+    "offset_mm": 0.0639097310602665,
+    "n_vox": 103150
+   }
+  }
+ ]
+}

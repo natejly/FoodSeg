@@ -1,0 +1,51 @@
+{
+ "scene": "s902045",
+ "kind": "bowl",
+ "n_dirs": 256,
+ "n_dirs_el15": 190,
+ "pitch_m": 0.0014,
+ "items": [
+  {
+   "id": 1,
+   "name": "chicken wings",
+   "gt_ml": 77.99128477749063,
+   "env_el0_ml": 127.13906877749064,
+   "env_el15_ml": 127.13906877749064,
+   "residual_el0_pct": 63.017020607134214,
+   "residual_el15_pct": 63.017020607134214,
+   "seeable0_frac": 0.221375,
+   "seeable15_frac": 0.22075,
+   "touching": true,
+   "stacked": false,
+   "cls": "touching",
+   "min_height_p1_mm": 2.168118953704834,
+   "n_cand_empty": 31472,
+   "cal": {
+    "ratio_before": 0.10900262797637077,
+    "offset_mm": -2.2353096723556516,
+    "n_vox": 227380
+   }
+  },
+  {
+   "id": 2,
+   "name": "broccoli",
+   "gt_ml": 33.48337775686053,
+   "env_el0_ml": 36.663673756860526,
+   "env_el15_ml": 36.663673756860526,
+   "residual_el0_pct": 9.498133739952141,
+   "residual_el15_pct": 9.498133739952141,
+   "seeable0_frac": 0.727125,
+   "seeable15_frac": 0.727125,
+   "touching": true,
+   "stacked": false,
+   "cls": "touching",
+   "min_height_p1_mm": 1.901443600654602,
+   "n_cand_empty": 8692,
+   "cal": {
+    "ratio_before": 1.0789888123696711,
+    "offset_mm": 0.2456789582967758,
+    "n_vox": 97619
+   }
+  }
+ ]
+}

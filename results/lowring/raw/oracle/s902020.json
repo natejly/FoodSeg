@@ -1,0 +1,93 @@
+{
+ "scene": "s902020",
+ "kind": "plate",
+ "n_dirs": 256,
+ "n_dirs_el15": 190,
+ "pitch_m": 0.0014,
+ "items": [
+  {
+   "id": 1,
+   "name": "tomato slice",
+   "gt_ml": 32.24490882736857,
+   "env_el0_ml": 32.42601282736857,
+   "env_el15_ml": 32.46991682736857,
+   "residual_el0_pct": 0.5616514562642647,
+   "residual_el15_pct": 0.6978093850556015,
+   "seeable0_frac": 0.960511409613206,
+   "seeable15_frac": 0.9404434374494255,
+   "touching": false,
+   "stacked": false,
+   "cls": "isolated",
+   "min_height_p1_mm": 0.6892573833465576,
+   "n_cand_empty": 3764,
+   "cal": {
+    "ratio_before": 1.0229077147212922,
+    "offset_mm": 0.0788321040570736,
+    "n_vox": 94008
+   }
+  },
+  {
+   "id": 2,
+   "name": "tomato slice",
+   "gt_ml": 31.94124482049364,
+   "env_el0_ml": 32.39674882049364,
+   "env_el15_ml": 32.49827682049364,
+   "residual_el0_pct": 1.4260684032819744,
+   "residual_el15_pct": 1.743927023290607,
+   "seeable0_frac": 0.9399022801302932,
+   "seeable15_frac": 0.9123778501628664,
+   "touching": false,
+   "stacked": false,
+   "cls": "isolated",
+   "min_height_p1_mm": 0.592278242111206,
+   "n_cand_empty": 2679,
+   "cal": {
+    "ratio_before": 1.0203369086946035,
+    "offset_mm": 0.06094887182116508,
+    "n_vox": 93123
+   }
+  },
+  {
+   "id": 3,
+   "name": "tomato slice",
+   "gt_ml": 38.2657116014959,
+   "env_el0_ml": 38.4056556014959,
+   "env_el15_ml": 38.498951601495904,
+   "residual_el0_pct": 0.3657164446787114,
+   "residual_el15_pct": 0.6095274077978523,
+   "seeable0_frac": 0.9689575512561363,
+   "seeable15_frac": 0.9262200404273752,
+   "touching": true,
+   "stacked": false,
+   "cls": "touching",
+   "min_height_p1_mm": 0.8200854063034058,
+   "n_cand_empty": 7072,
+   "cal": {
+    "ratio_before": 1.0105068057453392,
+    "offset_mm": 0.015640621818602086,
+    "n_vox": 111562
+   }
+  },
+  {
+   "id": 4,
+   "name": "quickbread",
+   "gt_ml": 93.80411913522963,
+   "env_el0_ml": 96.37799113522962,
+   "env_el15_ml": 97.02557513522963,
+   "residual_el0_pct": 2.7438795052160363,
+   "residual_el15_pct": 3.4342372485326513,
+   "seeable0_frac": 0.788375,
+   "seeable15_frac": 0.765,
+   "touching": true,
+   "stacked": false,
+   "cls": "touching",
+   "min_height_p1_mm": 0.47485291957855225,
+   "n_cand_empty": 2657,
+   "cal": {
+    "ratio_before": 0.9919943479864991,
+    "offset_mm": -0.059158344566822056,
+    "n_vox": 273481
+   }
+  }
+ ]
+}

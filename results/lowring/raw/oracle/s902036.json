@@ -1,0 +1,72 @@
+{
+ "scene": "s902036",
+ "kind": "plate",
+ "n_dirs": 256,
+ "n_dirs_el15": 190,
+ "pitch_m": 0.0014,
+ "items": [
+  {
+   "id": 1,
+   "name": "falafel",
+   "gt_ml": 32.243607269242766,
+   "env_el0_ml": 33.17931126924277,
+   "env_el15_ml": 33.31925526924277,
+   "residual_el0_pct": 2.901982995223272,
+   "residual_el15_pct": 3.336003912397427,
+   "seeable0_frac": 0.8418671973946082,
+   "seeable15_frac": 0.8076714311561426,
+   "touching": true,
+   "stacked": false,
+   "cls": "touching",
+   "min_height_p1_mm": 0.502551794052124,
+   "n_cand_empty": 2040,
+   "cal": {
+    "ratio_before": 1.015555757349634,
+    "offset_mm": 0.044871510565280916,
+    "n_vox": 94005
+   }
+  },
+  {
+   "id": 2,
+   "name": "sausages",
+   "gt_ml": 103.44227267561459,
+   "env_el0_ml": 160.03452867561458,
+   "env_el15_ml": 160.9153526756146,
+   "residual_el0_pct": 54.709022275127396,
+   "residual_el15_pct": 55.56053488908763,
+   "seeable0_frac": 0.31575,
+   "seeable15_frac": 0.292625,
+   "touching": true,
+   "stacked": false,
+   "cls": "touching",
+   "min_height_p1_mm": 1.6391593217849731,
+   "n_cand_empty": 32015,
+   "cal": {
+    "ratio_before": 0.1010673850214485,
+    "offset_mm": -1.8636970281600953,
+    "n_vox": 301581
+   }
+  },
+  {
+   "id": 3,
+   "name": "strawberry",
+   "gt_ml": 37.50825352179738,
+   "env_el0_ml": 38.32047752179738,
+   "env_el15_ml": 38.932389521797376,
+   "residual_el0_pct": 2.165454063404973,
+   "residual_el15_pct": 3.796860334145881,
+   "seeable0_frac": 0.861425630468348,
+   "seeable15_frac": 0.799408131755018,
+   "touching": true,
+   "stacked": false,
+   "cls": "touching",
+   "min_height_p1_mm": 1.2052702903747559,
+   "n_cand_empty": 5227,
+   "cal": {
+    "ratio_before": 1.0387686800015248,
+    "offset_mm": 0.12932559847831726,
+    "n_vox": 109354
+   }
+  }
+ ]
+}

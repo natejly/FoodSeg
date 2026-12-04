@@ -1,0 +1,51 @@
+{
+ "scene": "s901003",
+ "kind": "bowl",
+ "n_dirs": 256,
+ "n_dirs_el15": 190,
+ "pitch_m": 0.0014,
+ "items": [
+  {
+   "id": 1,
+   "name": "broccoli",
+   "gt_ml": 32.31720536213073,
+   "env_el0_ml": 33.70292536213073,
+   "env_el15_ml": 33.727621362130726,
+   "residual_el0_pct": 4.28787076256224,
+   "residual_el15_pct": 4.364288261300974,
+   "seeable0_frac": 0.912625,
+   "seeable15_frac": 0.90325,
+   "touching": true,
+   "stacked": false,
+   "cls": "touching",
+   "min_height_p1_mm": 1.949179768562317,
+   "n_cand_empty": 9095,
+   "cal": {
+    "ratio_before": 1.0799384603006696,
+    "offset_mm": 0.24868399202823638,
+    "n_vox": 94219
+   }
+  },
+  {
+   "id": 2,
+   "name": "tomato slice",
+   "gt_ml": 37.56075076659627,
+   "env_el0_ml": 39.33063076659627,
+   "env_el15_ml": 39.33337476659627,
+   "residual_el0_pct": 4.712046388524265,
+   "residual_el15_pct": 4.719351886801047,
+   "seeable0_frac": 0.9235491887151002,
+   "seeable15_frac": 0.9231106563367929,
+   "touching": true,
+   "stacked": false,
+   "cls": "touching",
+   "min_height_p1_mm": 1.125192642211914,
+   "n_cand_empty": 6416,
+   "cal": {
+    "ratio_before": 1.0198840869301242,
+    "offset_mm": 0.0683274880051613,
+    "n_vox": 109507
+   }
+  }
+ ]
+}

@@ -1,0 +1,72 @@
+{
+ "scene": "s902032",
+ "kind": "plate",
+ "n_dirs": 256,
+ "n_dirs_el15": 190,
+ "pitch_m": 0.0014,
+ "items": [
+  {
+   "id": 1,
+   "name": "broccoli",
+   "gt_ml": 31.74013830931414,
+   "env_el0_ml": 31.81697030931414,
+   "env_el15_ml": 31.92947430931414,
+   "residual_el0_pct": 0.2420657378718909,
+   "residual_el15_pct": 0.5965191397557312,
+   "seeable0_frac": 0.935625,
+   "seeable15_frac": 0.908,
+   "touching": false,
+   "stacked": false,
+   "cls": "isolated",
+   "min_height_p1_mm": 1.6976267099380493,
+   "n_cand_empty": 7010,
+   "cal": {
+    "ratio_before": 1.07607946339595,
+    "offset_mm": 0.23035131692886351,
+    "n_vox": 92537
+   }
+  },
+  {
+   "id": 2,
+   "name": "cauliflower",
+   "gt_ml": 83.53748706544418,
+   "env_el0_ml": 84.29208706544418,
+   "env_el15_ml": 84.95613506544419,
+   "residual_el0_pct": 0.9033070379634932,
+   "residual_el15_pct": 1.698217231371367,
+   "seeable0_frac": 0.910125,
+   "seeable15_frac": 0.865625,
+   "touching": false,
+   "stacked": false,
+   "cls": "isolated",
+   "min_height_p1_mm": 2.1389085054397583,
+   "n_cand_empty": 15662,
+   "cal": {
+    "ratio_before": 1.021636153995629,
+    "offset_mm": 0.09215784817934036,
+    "n_vox": 243550
+   }
+  },
+  {
+   "id": 3,
+   "name": "cookies",
+   "gt_ml": 53.95411763322353,
+   "env_el0_ml": 83.56462163322354,
+   "env_el15_ml": 83.57559763322354,
+   "residual_el0_pct": 54.8808975086762,
+   "residual_el15_pct": 54.90124071968859,
+   "seeable0_frac": 0.27225,
+   "seeable15_frac": 0.269125,
+   "touching": false,
+   "stacked": false,
+   "cls": "isolated",
+   "min_height_p1_mm": 0.9117048978805542,
+   "n_cand_empty": 11505,
+   "cal": {
+    "ratio_before": 0.06120127888008824,
+    "offset_mm": -2.2232723474502563,
+    "n_vox": 157301
+   }
+  }
+ ]
+}

@@ -1,0 +1,72 @@
+{
+ "scene": "s902048",
+ "kind": "plate",
+ "n_dirs": 256,
+ "n_dirs_el15": 190,
+ "pitch_m": 0.0014,
+ "items": [
+  {
+   "id": 1,
+   "name": "gyoza",
+   "gt_ml": 23.31511231987796,
+   "env_el0_ml": 23.73768831987796,
+   "env_el15_ml": 24.14105631987796,
+   "residual_el0_pct": 1.8124553474259735,
+   "residual_el15_pct": 3.542526360878039,
+   "seeable0_frac": 0.9464312660328957,
+   "seeable15_frac": 0.8699260600573412,
+   "touching": true,
+   "stacked": false,
+   "cls": "touching",
+   "min_height_p1_mm": 0.609966516494751,
+   "n_cand_empty": 5467,
+   "cal": {
+    "ratio_before": 1.0307751328956838,
+    "offset_mm": 0.05159538984298706,
+    "n_vox": 67974
+   }
+  },
+  {
+   "id": 2,
+   "name": "meatloaf",
+   "gt_ml": 96.3695550619285,
+   "env_el0_ml": 104.49453906192849,
+   "env_el15_ml": 105.7897070619285,
+   "residual_el0_pct": 8.431069329705597,
+   "residual_el15_pct": 9.775029047240563,
+   "seeable0_frac": 0.67575,
+   "seeable15_frac": 0.669125,
+   "touching": true,
+   "stacked": false,
+   "cls": "touching",
+   "min_height_p1_mm": 1.494976282119751,
+   "n_cand_empty": 5239,
+   "cal": {
+    "ratio_before": 0.9921419574735832,
+    "offset_mm": -0.052101821452379224,
+    "n_vox": 280961
+   }
+  },
+  {
+   "id": 3,
+   "name": "melons",
+   "gt_ml": 38.748114121094645,
+   "env_el0_ml": 40.002122121094644,
+   "env_el15_ml": 40.773186121094646,
+   "residual_el0_pct": 3.2363071815082542,
+   "residual_el15_pct": 5.226246608212454,
+   "seeable0_frac": 0.8525,
+   "seeable15_frac": 0.814625,
+   "touching": false,
+   "stacked": false,
+   "cls": "isolated",
+   "min_height_p1_mm": 0.6851440668106079,
+   "n_cand_empty": 4414,
+   "cal": {
+    "ratio_before": 1.0310683476141096,
+    "offset_mm": 0.06936268880963326,
+    "n_vox": 112968
+   }
+  }
+ ]
+}

@@ -1,0 +1,72 @@
+{
+ "scene": "s902044",
+ "kind": "plate",
+ "n_dirs": 256,
+ "n_dirs_el15": 190,
+ "pitch_m": 0.0014,
+ "items": [
+  {
+   "id": 1,
+   "name": "gyoza",
+   "gt_ml": 30.298145707260808,
+   "env_el0_ml": 31.151529707260806,
+   "env_el15_ml": 31.881433707260808,
+   "residual_el0_pct": 2.8166212158504824,
+   "residual_el15_pct": 5.225692738089158,
+   "seeable0_frac": 0.764125,
+   "seeable15_frac": 0.7235,
+   "touching": false,
+   "stacked": false,
+   "cls": "isolated",
+   "min_height_p1_mm": 1.7197191715240479,
+   "n_cand_empty": 4250,
+   "cal": {
+    "ratio_before": 1.1431316072818258,
+    "offset_mm": 0.3956034302711487,
+    "n_vox": 88333
+   }
+  },
+  {
+   "id": 2,
+   "name": "muffin",
+   "gt_ml": 49.079084791703885,
+   "env_el0_ml": 50.05869279170388,
+   "env_el15_ml": 50.08613279170388,
+   "residual_el0_pct": 1.995978539855716,
+   "residual_el15_pct": 2.051888302876885,
+   "seeable0_frac": 0.876875,
+   "seeable15_frac": 0.871375,
+   "touching": false,
+   "stacked": false,
+   "cls": "isolated",
+   "min_height_p1_mm": 0.38990795612335205,
+   "n_cand_empty": 2643,
+   "cal": {
+    "ratio_before": 1.016886769829013,
+    "offset_mm": 0.05822576731443405,
+    "n_vox": 143088
+   }
+  },
+  {
+   "id": 3,
+   "name": "chicken tender",
+   "gt_ml": 42.70665479697987,
+   "env_el0_ml": 43.85364679697987,
+   "env_el15_ml": 45.19271879697987,
+   "residual_el0_pct": 2.6857453608872057,
+   "residual_el15_pct": 5.821256691300977,
+   "seeable0_frac": 0.879375,
+   "seeable15_frac": 0.80725,
+   "touching": false,
+   "stacked": false,
+   "cls": "isolated",
+   "min_height_p1_mm": 1.9689756631851196,
+   "n_cand_empty": 5539,
+   "cal": {
+    "ratio_before": 1.0325502245406128,
+    "offset_mm": 0.09100617170333862,
+    "n_vox": 124509
+   }
+  }
+ ]
+}

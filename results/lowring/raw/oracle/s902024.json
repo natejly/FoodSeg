@@ -1,0 +1,72 @@
+{
+ "scene": "s902024",
+ "kind": "plate",
+ "n_dirs": 256,
+ "n_dirs_el15": 190,
+ "pitch_m": 0.0014,
+ "items": [
+  {
+   "id": 1,
+   "name": "tofu",
+   "gt_ml": 23.684352826938564,
+   "env_el0_ml": 36.89396882693856,
+   "env_el15_ml": 37.01744882693856,
+   "residual_el0_pct": 55.77359912057801,
+   "residual_el15_pct": 56.29495598813639,
+   "seeable0_frac": 0.45561451312204215,
+   "seeable15_frac": 0.38075433816148,
+   "touching": true,
+   "stacked": false,
+   "cls": "touching",
+   "min_height_p1_mm": 0.9221148490905762,
+   "n_cand_empty": 13390,
+   "cal": {
+    "ratio_before": 0.1267766116279445,
+    "offset_mm": -1.3048544645309448,
+    "n_vox": 69051
+   }
+  },
+  {
+   "id": 2,
+   "name": "tofu",
+   "gt_ml": 20.2345018271468,
+   "env_el0_ml": 24.5617898271468,
+   "env_el15_ml": 24.8060058271468,
+   "residual_el0_pct": 21.385690821379495,
+   "residual_el15_pct": 22.592619472681193,
+   "seeable0_frac": 0.6736221726664543,
+   "seeable15_frac": 0.664702134437719,
+   "touching": true,
+   "stacked": false,
+   "cls": "touching",
+   "min_height_p1_mm": 0.33525526523590093,
+   "n_cand_empty": 2553,
+   "cal": {
+    "ratio_before": 0.9810872128003971,
+    "offset_mm": -0.0696991503238678,
+    "n_vox": 58993
+   }
+  },
+  {
+   "id": 3,
+   "name": "meatloaf",
+   "gt_ml": 86.49115005906162,
+   "env_el0_ml": 135.06818205906163,
+   "env_el15_ml": 135.07915805906163,
+   "residual_el0_pct": 56.164164734575195,
+   "residual_el15_pct": 56.1768550502809,
+   "seeable0_frac": 0.253125,
+   "seeable15_frac": 0.243125,
+   "touching": true,
+   "stacked": false,
+   "cls": "touching",
+   "min_height_p1_mm": 0.7755982875823975,
+   "n_cand_empty": 18483,
+   "cal": {
+    "ratio_before": 0.05574221173736011,
+    "offset_mm": -2.525147581100464,
+    "n_vox": 252161
+   }
+  }
+ ]
+}

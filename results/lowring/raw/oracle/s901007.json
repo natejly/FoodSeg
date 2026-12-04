@@ -1,0 +1,51 @@
+{
+ "scene": "s901007",
+ "kind": "bowl",
+ "n_dirs": 256,
+ "n_dirs_el15": 190,
+ "pitch_m": 0.0014,
+ "items": [
+  {
+   "id": 1,
+   "name": "melons",
+   "gt_ml": 46.300579702978474,
+   "env_el0_ml": 51.785835702978474,
+   "env_el15_ml": 51.785835702978474,
+   "residual_el0_pct": 11.84705685153039,
+   "residual_el15_pct": 11.84705685153039,
+   "seeable0_frac": 0.77275,
+   "seeable15_frac": 0.77075,
+   "touching": true,
+   "stacked": false,
+   "cls": "touching",
+   "min_height_p1_mm": 1.2977498769760132,
+   "n_cand_empty": 6458,
+   "cal": {
+    "ratio_before": 1.033617188100161,
+    "offset_mm": 0.1007851630449295,
+    "n_vox": 134987
+   }
+  },
+  {
+   "id": 2,
+   "name": "pizza",
+   "gt_ml": 92.25625584350168,
+   "env_el0_ml": 147.56706384350167,
+   "env_el15_ml": 147.56706384350167,
+   "residual_el0_pct": 59.95344976261137,
+   "residual_el15_pct": 59.95344976261137,
+   "seeable0_frac": 0.581375,
+   "seeable15_frac": 0.581375,
+   "touching": true,
+   "stacked": false,
+   "cls": "touching",
+   "min_height_p1_mm": 3.812159299850464,
+   "n_cand_empty": 37130,
+   "cal": {
+    "ratio_before": 1.0001424852588927,
+    "offset_mm": -0.027738219872117043,
+    "n_vox": 268969
+   }
+  }
+ ]
+}

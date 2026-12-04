@@ -7,6 +7,7 @@ appended after the runs and never edit section 0 (amendments get their own dated
 Code: `pipeline/synth/lowring.py` (arms, low-frame sampler, clutter rule), `pipeline/synth/lowring_batch.py` (re-render of a settled stock scene), hooks in `synth/spec.py` (`orbit_poses(info=)`),
 `synth/spec_hard.py`, `synth/batch.py` (`--lowring ARM --from-settled ROOT`), tests `pipeline/tests/test_lowring.py`; analysis `pipeline/eval/lowring_*.py`; cluster scripts
 `scripts/bouchet/lowring_*`; results `results/lowring/`. Nothing in `pipeline/foodscan/` is edited or added (fingerprint untouched).
+Raw per-item evidence (oracle ceilings, coverage, GT-pose gate, T0-reproduction check; copies of the scratch files, sha256 manifest): `results/lowring/raw/` (see its README.md).
 
 ## 0. Pre-declaration
 

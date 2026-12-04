@@ -1,0 +1,114 @@
+{
+ "scene": "s902008",
+ "kind": "plate",
+ "n_dirs": 256,
+ "n_dirs_el15": 190,
+ "pitch_m": 0.0014,
+ "items": [
+  {
+   "id": 1,
+   "name": "broccoli",
+   "gt_ml": 30.895607869607577,
+   "env_el0_ml": 30.955975869607578,
+   "env_el15_ml": 31.049271869607576,
+   "residual_el0_pct": 0.1953934690483459,
+   "residual_el15_pct": 0.49736519394124407,
+   "seeable0_frac": 0.93975,
+   "seeable15_frac": 0.899125,
+   "touching": false,
+   "stacked": false,
+   "cls": "isolated",
+   "min_height_p1_mm": 1.631244421005249,
+   "n_cand_empty": 6938,
+   "cal": {
+    "ratio_before": 1.0782721978023064,
+    "offset_mm": 0.2353298395872116,
+    "n_vox": 90075
+   }
+  },
+  {
+   "id": 2,
+   "name": "tomato",
+   "gt_ml": 84.59937508161306,
+   "env_el0_ml": 85.45550308161306,
+   "env_el15_ml": 85.69423108161305,
+   "residual_el0_pct": 1.0119791064344066,
+   "residual_el15_pct": 1.2941655880363085,
+   "seeable0_frac": 0.860625,
+   "seeable15_frac": 0.839,
+   "touching": true,
+   "stacked": false,
+   "cls": "touching",
+   "min_height_p1_mm": 0.418904423713684,
+   "n_cand_empty": 3572,
+   "cal": {
+    "ratio_before": 1.006448900099565,
+    "offset_mm": 0.015521945245563983,
+    "n_vox": 246645
+   }
+  },
+  {
+   "id": 3,
+   "name": "gyoza",
+   "gt_ml": 31.694833034324102,
+   "env_el0_ml": 32.1475930343241,
+   "env_el15_ml": 32.7759690343241,
+   "residual_el0_pct": 1.4284978233192802,
+   "residual_el15_pct": 3.41107965083513,
+   "seeable0_frac": 0.790625,
+   "seeable15_frac": 0.751625,
+   "touching": true,
+   "stacked": false,
+   "cls": "touching",
+   "min_height_p1_mm": 0.9884089231491089,
+   "n_cand_empty": 5207,
+   "cal": {
+    "ratio_before": 1.1437073027248092,
+    "offset_mm": 0.40242151021957395,
+    "n_vox": 92405
+   }
+  },
+  {
+   "id": 4,
+   "name": "chicken nugget",
+   "gt_ml": 22.744119281907548,
+   "env_el0_ml": 23.377983281907547,
+   "env_el15_ml": 23.715495281907547,
+   "residual_el0_pct": 2.7869357882950654,
+   "residual_el15_pct": 4.270888610633996,
+   "seeable0_frac": 0.8596720089452106,
+   "seeable15_frac": 0.7957510249720462,
+   "touching": true,
+   "stacked": false,
+   "cls": "touching",
+   "min_height_p1_mm": 0.38018226623535156,
+   "n_cand_empty": 2323,
+   "cal": {
+    "ratio_before": 1.0193127160761009,
+    "offset_mm": 0.03351303860545158,
+    "n_vox": 66309
+   }
+  },
+  {
+   "id": 5,
+   "name": "tofu",
+   "gt_ml": 18.779579088878542,
+   "env_el0_ml": 20.31896308887854,
+   "env_el15_ml": 20.387563088878544,
+   "residual_el0_pct": 8.197116627132708,
+   "residual_el15_pct": 8.56240702941135,
+   "seeable0_frac": 0.680227691277415,
+   "seeable15_frac": 0.6698476477482003,
+   "touching": true,
+   "stacked": false,
+   "cls": "touching",
+   "min_height_p1_mm": 0.11854648590087889,
+   "n_cand_empty": 947,
+   "cal": {
+    "ratio_before": 0.9675264239953228,
+    "offset_mm": -0.08613144606351852,
+    "n_vox": 54751
+   }
+  }
+ ]
+}

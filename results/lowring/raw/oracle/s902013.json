@@ -1,0 +1,72 @@
+{
+ "scene": "s902013",
+ "kind": "bowl",
+ "n_dirs": 256,
+ "n_dirs_el15": 190,
+ "pitch_m": 0.0014,
+ "items": [
+  {
+   "id": 1,
+   "name": "gyoza",
+   "gt_ml": 22.361594748230278,
+   "env_el0_ml": 24.919002748230277,
+   "env_el15_ml": 24.919002748230277,
+   "residual_el0_pct": 11.436608295579617,
+   "residual_el15_pct": 11.436608295579617,
+   "seeable0_frac": 0.8150504266873545,
+   "seeable15_frac": 0.8150504266873545,
+   "touching": true,
+   "stacked": false,
+   "cls": "touching",
+   "min_height_p1_mm": 0.4587244987487793,
+   "n_cand_empty": 5979,
+   "cal": {
+    "ratio_before": 1.0377924410707158,
+    "offset_mm": 0.07003465741872787,
+    "n_vox": 65194
+   }
+  },
+  {
+   "id": 2,
+   "name": "egg",
+   "gt_ml": 52.29087988127595,
+   "env_el0_ml": 54.29125588127595,
+   "env_el15_ml": 54.29125588127595,
+   "residual_el0_pct": 3.8254777975466516,
+   "residual_el15_pct": 3.8254777975466516,
+   "seeable0_frac": 0.8722141823444284,
+   "seeable15_frac": 0.8722141823444284,
+   "touching": true,
+   "stacked": false,
+   "cls": "touching",
+   "min_height_p1_mm": 0.1700764894485474,
+   "n_cand_empty": 4977,
+   "cal": {
+    "ratio_before": 1.0083794175909622,
+    "offset_mm": 0.02524869255721569,
+    "n_vox": 152452
+   }
+  },
+  {
+   "id": 3,
+   "name": "crab cake",
+   "gt_ml": 27.112980850162604,
+   "env_el0_ml": 32.924772850162604,
+   "env_el15_ml": 32.924772850162604,
+   "residual_el0_pct": 21.435459391640975,
+   "residual_el15_pct": 21.435459391640975,
+   "seeable0_frac": 0.6646229307173513,
+   "seeable15_frac": 0.6646229307173513,
+   "touching": true,
+   "stacked": false,
+   "cls": "touching",
+   "min_height_p1_mm": 1.521715521812439,
+   "n_cand_empty": 4235,
+   "cal": {
+    "ratio_before": 1.024724767576907,
+    "offset_mm": 0.05272426977753639,
+    "n_vox": 79047
+   }
+  }
+ ]
+}

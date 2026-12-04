@@ -1,0 +1,51 @@
+{
+ "scene": "s901006",
+ "kind": "plate",
+ "n_dirs": 256,
+ "n_dirs_el15": 190,
+ "pitch_m": 0.0014,
+ "items": [
+  {
+   "id": 1,
+   "name": "egg",
+   "gt_ml": 59.70182155789381,
+   "env_el0_ml": 60.25336555789381,
+   "env_el15_ml": 60.40428555789381,
+   "residual_el0_pct": 0.9238311086792537,
+   "residual_el15_pct": 1.1766207155317856,
+   "seeable0_frac": 0.9597244303126656,
+   "seeable15_frac": 0.9285903550609433,
+   "touching": true,
+   "stacked": false,
+   "cls": "touching",
+   "min_height_p1_mm": 0.23209929466247559,
+   "n_cand_empty": 4895,
+   "cal": {
+    "ratio_before": 1.008722454835004,
+    "offset_mm": 0.033167989924550056,
+    "n_vox": 174058
+   }
+  },
+  {
+   "id": 2,
+   "name": "kiwi",
+   "gt_ml": 137.56484551825253,
+   "env_el0_ml": 138.62128551825253,
+   "env_el15_ml": 139.05483751825253,
+   "residual_el0_pct": 0.767957828193707,
+   "residual_el15_pct": 1.0831197421017738,
+   "seeable0_frac": 0.962,
+   "seeable15_frac": 0.91225,
+   "touching": true,
+   "stacked": false,
+   "cls": "touching",
+   "min_height_p1_mm": 0.6433546543121338,
+   "n_cand_empty": 11017,
+   "cal": {
+    "ratio_before": 1.007236532545776,
+    "offset_mm": 0.04097188338637352,
+    "n_vox": 401064
+   }
+  }
+ ]
+}

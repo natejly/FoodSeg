@@ -1,0 +1,93 @@
+{
+ "scene": "s902005",
+ "kind": "bowl",
+ "n_dirs": 256,
+ "n_dirs_el15": 190,
+ "pitch_m": 0.0014,
+ "items": [
+  {
+   "id": 1,
+   "name": "gyoza",
+   "gt_ml": 22.65762155946858,
+   "env_el0_ml": 28.57094155946858,
+   "env_el15_ml": 28.57094155946858,
+   "residual_el0_pct": 26.098591083267674,
+   "residual_el15_pct": 26.098591083267674,
+   "seeable0_frac": 0.7030144570901261,
+   "seeable15_frac": 0.7030144570901261,
+   "touching": true,
+   "stacked": false,
+   "cls": "touching",
+   "min_height_p1_mm": 0.49668788909912115,
+   "n_cand_empty": 5567,
+   "cal": {
+    "ratio_before": 1.0297741066404873,
+    "offset_mm": 0.04615450575947761,
+    "n_vox": 66057
+   }
+  },
+  {
+   "id": 2,
+   "name": "chicken nugget",
+   "gt_ml": 20.736649969983297,
+   "env_el0_ml": 25.749937969983296,
+   "env_el15_ml": 25.749937969983296,
+   "residual_el0_pct": 24.175978314997028,
+   "residual_el15_pct": 24.175978314997028,
+   "seeable0_frac": 0.669573835480674,
+   "seeable15_frac": 0.669573835480674,
+   "touching": true,
+   "stacked": false,
+   "cls": "touching",
+   "min_height_p1_mm": 0.28648853302001953,
+   "n_cand_empty": 3264,
+   "cal": {
+    "ratio_before": 1.0266189587428882,
+    "offset_mm": 0.06164551451802253,
+    "n_vox": 60457
+   }
+  },
+  {
+   "id": 3,
+   "name": "strawberry",
+   "gt_ml": 38.36171685644969,
+   "env_el0_ml": 42.50241285644969,
+   "env_el15_ml": 42.50241285644969,
+   "residual_el0_pct": 10.793823476395927,
+   "residual_el15_pct": 10.793823476395927,
+   "seeable0_frac": 0.7118772975028521,
+   "seeable15_frac": 0.7118772975028521,
+   "touching": true,
+   "stacked": false,
+   "cls": "touching",
+   "min_height_p1_mm": 1.025280952453613,
+   "n_cand_empty": 5468,
+   "cal": {
+    "ratio_before": 1.0407026919413747,
+    "offset_mm": 0.1374470293521881,
+    "n_vox": 111842
+   }
+  },
+  {
+   "id": 4,
+   "name": "muffin",
+   "gt_ml": 45.44152906522806,
+   "env_el0_ml": 50.50969706522806,
+   "env_el15_ml": 50.50969706522806,
+   "residual_el0_pct": 11.153163426180065,
+   "residual_el15_pct": 11.153163426180065,
+   "seeable0_frac": 0.8280697321879738,
+   "seeable15_frac": 0.8280697321879738,
+   "touching": true,
+   "stacked": false,
+   "cls": "touching",
+   "min_height_p1_mm": 0.8061349391937256,
+   "n_cand_empty": 6421,
+   "cal": {
+    "ratio_before": 1.0259989476383173,
+    "offset_mm": 0.1139228343963623,
+    "n_vox": 132483
+   }
+  }
+ ]
+}

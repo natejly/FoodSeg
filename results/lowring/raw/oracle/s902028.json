@@ -1,0 +1,72 @@
+{
+ "scene": "s902028",
+ "kind": "plate",
+ "n_dirs": 256,
+ "n_dirs_el15": 190,
+ "pitch_m": 0.0014,
+ "items": [
+  {
+   "id": 1,
+   "name": "egg",
+   "gt_ml": 55.14009765891898,
+   "env_el0_ml": 55.98250565891898,
+   "env_el15_ml": 56.196537658918984,
+   "residual_el0_pct": 1.5277593543828978,
+   "residual_el15_pct": 1.9159197115225266,
+   "seeable0_frac": 0.9086336965632859,
+   "seeable15_frac": 0.8633696563285834,
+   "touching": true,
+   "stacked": false,
+   "cls": "touching",
+   "min_height_p1_mm": 0.2856838703155518,
+   "n_cand_empty": 4272,
+   "cal": {
+    "ratio_before": 1.0072636857402488,
+    "offset_mm": 0.018137424625456335,
+    "n_vox": 160758
+   }
+  },
+  {
+   "id": 2,
+   "name": "egg",
+   "gt_ml": 58.990079568158436,
+   "env_el0_ml": 59.72547156815843,
+   "env_el15_ml": 59.86815956815843,
+   "residual_el0_pct": 1.2466367317750637,
+   "residual_el15_pct": 1.4885214707761956,
+   "seeable0_frac": 0.8948985042735043,
+   "seeable15_frac": 0.8687232905982906,
+   "touching": true,
+   "stacked": false,
+   "cls": "touching",
+   "min_height_p1_mm": 0.05360543727874756,
+   "n_cand_empty": 4251,
+   "cal": {
+    "ratio_before": 1.0078802136773601,
+    "offset_mm": 0.026141632720828055,
+    "n_vox": 171983
+   }
+  },
+  {
+   "id": 3,
+   "name": "cinnamon roll",
+   "gt_ml": 180.83024037025658,
+   "env_el0_ml": 283.4421203702566,
+   "env_el15_ml": 283.52169637025656,
+   "residual_el0_pct": 56.74486733518597,
+   "residual_el15_pct": 56.78887324915095,
+   "seeable0_frac": 0.00025,
+   "seeable15_frac": 0.000125,
+   "touching": true,
+   "stacked": false,
+   "cls": "touching",
+   "min_height_p1_mm": 0.7427746057510376,
+   "n_cand_empty": 45145,
+   "cal": {
+    "ratio_before": 0.052860207343794714,
+    "offset_mm": -3.900441074371338,
+    "n_vox": 527202
+   }
+  }
+ ]
+}

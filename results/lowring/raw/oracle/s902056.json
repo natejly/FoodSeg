@@ -1,0 +1,72 @@
+{
+ "scene": "s902056",
+ "kind": "plate",
+ "n_dirs": 256,
+ "n_dirs_el15": 190,
+ "pitch_m": 0.0014,
+ "items": [
+  {
+   "id": 1,
+   "name": "doughnut",
+   "gt_ml": 179.44474766089144,
+   "env_el0_ml": 190.38233166089142,
+   "env_el15_ml": 191.37291566089144,
+   "residual_el0_pct": 6.095237750100924,
+   "residual_el15_pct": 6.6472650526063015,
+   "seeable0_frac": 0.780625,
+   "seeable15_frac": 0.7665,
+   "touching": false,
+   "stacked": false,
+   "cls": "isolated",
+   "min_height_p1_mm": 1.1149632930755615,
+   "n_cand_empty": 10153,
+   "cal": {
+    "ratio_before": 1.0006221209623785,
+    "offset_mm": -0.01727592684328556,
+    "n_vox": 523163
+   }
+  },
+  {
+   "id": 2,
+   "name": "chicken wings",
+   "gt_ml": 80.06378179374535,
+   "env_el0_ml": 124.28059779374536,
+   "env_el15_ml": 124.50560579374535,
+   "residual_el0_pct": 55.22698904469468,
+   "residual_el15_pct": 55.50802498249193,
+   "seeable0_frac": 0.30225,
+   "seeable15_frac": 0.274,
+   "touching": false,
+   "stacked": false,
+   "cls": "isolated",
+   "min_height_p1_mm": 2.000423669815063,
+   "n_cand_empty": 31225,
+   "cal": {
+    "ratio_before": 0.10493436372570061,
+    "offset_mm": -2.259752321243286,
+    "n_vox": 233422
+   }
+  },
+  {
+   "id": 3,
+   "name": "broccoli",
+   "gt_ml": 37.15928789823668,
+   "env_el0_ml": 37.37606389823668,
+   "env_el15_ml": 37.494055898236674,
+   "residual_el0_pct": 0.5833696291319045,
+   "residual_el15_pct": 0.9008999335961059,
+   "seeable0_frac": 0.953375,
+   "seeable15_frac": 0.916875,
+   "touching": false,
+   "stacked": false,
+   "cls": "isolated",
+   "min_height_p1_mm": 1.6802847385406494,
+   "n_cand_empty": 8470,
+   "cal": {
+    "ratio_before": 1.074960077528706,
+    "offset_mm": 0.23727264106273652,
+    "n_vox": 108336
+   }
+  }
+ ]
+}

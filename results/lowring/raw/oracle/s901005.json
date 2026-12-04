@@ -1,0 +1,51 @@
+{
+ "scene": "s901005",
+ "kind": "bowl",
+ "n_dirs": 256,
+ "n_dirs_el15": 190,
+ "pitch_m": 0.0014,
+ "items": [
+  {
+   "id": 1,
+   "name": "melons",
+   "gt_ml": 40.666358574446335,
+   "env_el0_ml": 43.05089457444633,
+   "env_el15_ml": 43.05089457444633,
+   "residual_el0_pct": 5.863657538047626,
+   "residual_el15_pct": 5.863657538047626,
+   "seeable0_frac": 0.7495,
+   "seeable15_frac": 0.7495,
+   "touching": true,
+   "stacked": false,
+   "cls": "touching",
+   "min_height_p1_mm": 1.2655282020568848,
+   "n_cand_empty": 2637,
+   "cal": {
+    "ratio_before": 1.0289150164109493,
+    "offset_mm": 0.06317010819911957,
+    "n_vox": 118561
+   }
+  },
+  {
+   "id": 2,
+   "name": "crab cake",
+   "gt_ml": 27.843347231585405,
+   "env_el0_ml": 36.742139231585405,
+   "env_el15_ml": 36.742139231585405,
+   "residual_el0_pct": 31.960209115609633,
+   "residual_el15_pct": 31.960209115609633,
+   "seeable0_frac": 0.5849397590361446,
+   "seeable15_frac": 0.5849397590361446,
+   "touching": true,
+   "stacked": false,
+   "cls": "touching",
+   "min_height_p1_mm": 1.3278436660766602,
+   "n_cand_empty": 4897,
+   "cal": {
+    "ratio_before": 1.022741474404927,
+    "offset_mm": 0.04928601831197738,
+    "n_vox": 81176
+   }
+  }
+ ]
+}

@@ -1,0 +1,114 @@
+{
+ "scene": "s902000",
+ "kind": "plate",
+ "n_dirs": 256,
+ "n_dirs_el15": 190,
+ "pitch_m": 0.0014,
+ "items": [
+  {
+   "id": 1,
+   "name": "falafel",
+   "gt_ml": 32.98671531421341,
+   "env_el0_ml": 33.45868331421341,
+   "env_el15_ml": 33.57393131421341,
+   "residual_el0_pct": 1.4307820451484512,
+   "residual_el15_pct": 1.7801590561730727,
+   "seeable0_frac": 0.877583749109052,
+   "seeable15_frac": 0.8414112615823236,
+   "touching": true,
+   "stacked": false,
+   "cls": "touching",
+   "min_height_p1_mm": 0.4743611812591553,
+   "n_cand_empty": 1678,
+   "cal": {
+    "ratio_before": 1.0148986245252138,
+    "offset_mm": 0.04338261373341083,
+    "n_vox": 96171
+   }
+  },
+  {
+   "id": 2,
+   "name": "chicken nugget",
+   "gt_ml": 24.48586745047944,
+   "env_el0_ml": 25.193819450479438,
+   "env_el15_ml": 25.473707450479438,
+   "residual_el0_pct": 2.8912677953181447,
+   "residual_el15_pct": 4.034327156257875,
+   "seeable0_frac": 0.8626929217668973,
+   "seeable15_frac": 0.8149725031044882,
+   "touching": false,
+   "stacked": false,
+   "cls": "isolated",
+   "min_height_p1_mm": 0.5157589912414551,
+   "n_cand_empty": 2227,
+   "cal": {
+    "ratio_before": 1.0130643747936443,
+    "offset_mm": 0.010021269787102938,
+    "n_vox": 71387
+   }
+  },
+  {
+   "id": 3,
+   "name": "avocado",
+   "gt_ml": 86.41602531652727,
+   "env_el0_ml": 86.95659331652726,
+   "env_el15_ml": 87.26117731652727,
+   "residual_el0_pct": 0.6255413831172991,
+   "residual_el15_pct": 0.9780037868026809,
+   "seeable0_frac": 0.9745,
+   "seeable15_frac": 0.946625,
+   "touching": true,
+   "stacked": false,
+   "cls": "touching",
+   "min_height_p1_mm": 1.4028853178024292,
+   "n_cand_empty": 19105,
+   "cal": {
+    "ratio_before": 1.008304439840228,
+    "offset_mm": 0.01682583596557379,
+    "n_vox": 251942
+   }
+  },
+  {
+   "id": 4,
+   "name": "tomato slice",
+   "gt_ml": 35.11891121444977,
+   "env_el0_ml": 35.49483921444977,
+   "env_el15_ml": 35.546975214449766,
+   "residual_el0_pct": 1.0704432085164515,
+   "residual_el15_pct": 1.2188988359749373,
+   "seeable0_frac": 0.930744534474851,
+   "seeable15_frac": 0.9090353157009632,
+   "touching": true,
+   "stacked": false,
+   "cls": "touching",
+   "min_height_p1_mm": 0.6652235984802246,
+   "n_cand_empty": 2769,
+   "cal": {
+    "ratio_before": 1.020212465620465,
+    "offset_mm": 0.06611794978380203,
+    "n_vox": 102387
+   }
+  },
+  {
+   "id": 5,
+   "name": "muffin",
+   "gt_ml": 50.88569587865053,
+   "env_el0_ml": 51.75005587865053,
+   "env_el15_ml": 51.76651987865053,
+   "residual_el0_pct": 1.698630597606996,
+   "residual_el15_pct": 1.7309854661328437,
+   "seeable0_frac": 0.876,
+   "seeable15_frac": 0.870375,
+   "touching": true,
+   "stacked": false,
+   "cls": "touching",
+   "min_height_p1_mm": 0.3434878587722778,
+   "n_cand_empty": 2691,
+   "cal": {
+    "ratio_before": 1.0175269121498576,
+    "offset_mm": 0.06264669522643089,
+    "n_vox": 148355
+   }
+  }
+ ]
+}

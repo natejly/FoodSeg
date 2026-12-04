@@ -1,0 +1,72 @@
+{
+ "scene": "s902029",
+ "kind": "bowl",
+ "n_dirs": 256,
+ "n_dirs_el15": 190,
+ "pitch_m": 0.0014,
+ "items": [
+  {
+   "id": 1,
+   "name": "gyoza",
+   "gt_ml": 32.47217279344729,
+   "env_el0_ml": 35.581124793447295,
+   "env_el15_ml": 35.60582079344729,
+   "residual_el0_pct": 9.574203795279661,
+   "residual_el15_pct": 9.650256605656992,
+   "seeable0_frac": 0.67025,
+   "seeable15_frac": 0.664375,
+   "touching": true,
+   "stacked": false,
+   "cls": "touching",
+   "min_height_p1_mm": 1.1232966184616087,
+   "n_cand_empty": 5860,
+   "cal": {
+    "ratio_before": 1.139989375994883,
+    "offset_mm": 0.39359996318817136,
+    "n_vox": 94671
+   }
+  },
+  {
+   "id": 2,
+   "name": "gyoza",
+   "gt_ml": 21.13750868077242,
+   "env_el0_ml": 23.24764468077242,
+   "env_el15_ml": 23.32447668077242,
+   "residual_el0_pct": 9.982898324812847,
+   "residual_el15_pct": 10.346384869799529,
+   "seeable0_frac": 0.8711340206185567,
+   "seeable15_frac": 0.8603414948453608,
+   "touching": true,
+   "stacked": false,
+   "cls": "touching",
+   "min_height_p1_mm": 0.6776714324951172,
+   "n_cand_empty": 4715,
+   "cal": {
+    "ratio_before": 1.0255675504331871,
+    "offset_mm": 0.030781352147459983,
+    "n_vox": 61625
+   }
+  },
+  {
+   "id": 3,
+   "name": "broccoli",
+   "gt_ml": 30.047238238053907,
+   "env_el0_ml": 31.430214238053907,
+   "env_el15_ml": 31.430214238053907,
+   "residual_el0_pct": 4.602672595208778,
+   "residual_el15_pct": 4.602672595208778,
+   "seeable0_frac": 0.900875,
+   "seeable15_frac": 0.8945,
+   "touching": true,
+   "stacked": false,
+   "cls": "touching",
+   "min_height_p1_mm": 1.6766339540481567,
+   "n_cand_empty": 6057,
+   "cal": {
+    "ratio_before": 1.0800755711018692,
+    "offset_mm": 0.24046086072921755,
+    "n_vox": 87601
+   }
+  }
+ ]
+}

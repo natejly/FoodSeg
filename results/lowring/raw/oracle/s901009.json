@@ -1,0 +1,51 @@
+{
+ "scene": "s901009",
+ "kind": "bowl",
+ "n_dirs": 256,
+ "n_dirs_el15": 190,
+ "pitch_m": 0.0014,
+ "items": [
+  {
+   "id": 1,
+   "name": "sausages",
+   "gt_ml": 83.86390915835422,
+   "env_el0_ml": 91.28917315835422,
+   "env_el15_ml": 91.28917315835422,
+   "residual_el0_pct": 8.853944532897227,
+   "residual_el15_pct": 8.853944532897227,
+   "seeable0_frac": 0.8495,
+   "seeable15_frac": 0.849125,
+   "touching": true,
+   "stacked": false,
+   "cls": "touching",
+   "min_height_p1_mm": 3.299011588096618,
+   "n_cand_empty": 40012,
+   "cal": {
+    "ratio_before": 1.0398926770194865,
+    "offset_mm": 0.12506002187728882,
+    "n_vox": 244501
+   }
+  },
+  {
+   "id": 2,
+   "name": "gyoza",
+   "gt_ml": 20.50091073869056,
+   "env_el0_ml": 22.460126738690562,
+   "env_el15_ml": 22.460126738690562,
+   "residual_el0_pct": 9.556726649721218,
+   "residual_el15_pct": 9.556726649721218,
+   "seeable0_frac": 0.8461032555080565,
+   "seeable15_frac": 0.8461032555080565,
+   "touching": true,
+   "stacked": false,
+   "cls": "touching",
+   "min_height_p1_mm": 0.5588603019714355,
+   "n_cand_empty": 2241,
+   "cal": {
+    "ratio_before": 1.0349607034753237,
+    "offset_mm": 0.05699862912297249,
+    "n_vox": 59769
+   }
+  }
+ ]
+}

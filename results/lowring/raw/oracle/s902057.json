@@ -1,0 +1,114 @@
+{
+ "scene": "s902057",
+ "kind": "bowl",
+ "n_dirs": 256,
+ "n_dirs_el15": 190,
+ "pitch_m": 0.0014,
+ "items": [
+  {
+   "id": 1,
+   "name": "muffin",
+   "gt_ml": 52.34782443922058,
+   "env_el0_ml": 54.80919243922058,
+   "env_el15_ml": 54.81193643922058,
+   "residual_el0_pct": 4.701948985211062,
+   "residual_el15_pct": 4.707190845841174,
+   "seeable0_frac": 0.86025,
+   "seeable15_frac": 0.86,
+   "touching": true,
+   "stacked": false,
+   "cls": "touching",
+   "min_height_p1_mm": 0.38799166679382324,
+   "n_cand_empty": 3525,
+   "cal": {
+    "ratio_before": 1.0158070668579582,
+    "offset_mm": 0.05358024835586548,
+    "n_vox": 152618
+   }
+  },
+  {
+   "id": 2,
+   "name": "muffin",
+   "gt_ml": 42.669633885835594,
+   "env_el0_ml": 45.2133218858356,
+   "env_el15_ml": 45.2133218858356,
+   "residual_el0_pct": 5.961354172397505,
+   "residual_el15_pct": 5.961354172397505,
+   "seeable0_frac": 0.8644268774703557,
+   "seeable15_frac": 0.8644268774703557,
+   "touching": false,
+   "stacked": false,
+   "cls": "isolated",
+   "min_height_p1_mm": 0.5110114812850952,
+   "n_cand_empty": 3359,
+   "cal": {
+    "ratio_before": 1.017931771250055,
+    "offset_mm": 0.05822051018476486,
+    "n_vox": 124401
+   }
+  },
+  {
+   "id": 3,
+   "name": "muffin",
+   "gt_ml": 41.769525122621744,
+   "env_el0_ml": 44.15680512262174,
+   "env_el15_ml": 44.15680512262174,
+   "residual_el0_pct": 5.715363037984565,
+   "residual_el15_pct": 5.715363037984565,
+   "seeable0_frac": 0.8694373914205532,
+   "seeable15_frac": 0.8694373914205532,
+   "touching": false,
+   "stacked": false,
+   "cls": "isolated",
+   "min_height_p1_mm": 0.43248414993286133,
+   "n_cand_empty": 3231,
+   "cal": {
+    "ratio_before": 1.0188948491767942,
+    "offset_mm": 0.06072873473167419,
+    "n_vox": 121777
+   }
+  },
+  {
+   "id": 4,
+   "name": "muffin",
+   "gt_ml": 41.28449527736794,
+   "env_el0_ml": 43.71567927736794,
+   "env_el15_ml": 43.71567927736794,
+   "residual_el0_pct": 5.88885484409148,
+   "residual_el15_pct": 5.88885484409148,
+   "seeable0_frac": 0.8690909090909091,
+   "seeable15_frac": 0.8688215488215488,
+   "touching": false,
+   "stacked": false,
+   "cls": "isolated",
+   "min_height_p1_mm": 0.2303528785705566,
+   "n_cand_empty": 3890,
+   "cal": {
+    "ratio_before": 1.0186107088743617,
+    "offset_mm": 0.06268828809261322,
+    "n_vox": 120363
+   }
+  },
+  {
+   "id": 5,
+   "name": "muffin",
+   "gt_ml": 50.97229666253263,
+   "env_el0_ml": 53.68336866253263,
+   "env_el15_ml": 53.68336866253263,
+   "residual_el0_pct": 5.318716592169532,
+   "residual_el15_pct": 5.318716592169532,
+   "seeable0_frac": 0.8635,
+   "seeable15_frac": 0.862125,
+   "touching": true,
+   "stacked": false,
+   "cls": "touching",
+   "min_height_p1_mm": 0.35628676414489746,
+   "n_cand_empty": 3682,
+   "cal": {
+    "ratio_before": 1.0177226924548486,
+    "offset_mm": 0.06462039798498154,
+    "n_vox": 148607
+   }
+  }
+ ]
+}

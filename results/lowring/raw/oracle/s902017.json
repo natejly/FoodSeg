@@ -1,0 +1,72 @@
+{
+ "scene": "s902017",
+ "kind": "bowl",
+ "n_dirs": 256,
+ "n_dirs_el15": 190,
+ "pitch_m": 0.0014,
+ "items": [
+  {
+   "id": 1,
+   "name": "broccoli",
+   "gt_ml": 32.46868576528086,
+   "env_el0_ml": 33.65409376528086,
+   "env_el15_ml": 33.67878976528086,
+   "residual_el0_pct": 3.6509269533402873,
+   "residual_el15_pct": 3.7269879315348766,
+   "seeable0_frac": 0.88325,
+   "seeable15_frac": 0.8775,
+   "touching": true,
+   "stacked": false,
+   "cls": "touching",
+   "min_height_p1_mm": 1.947331428527832,
+   "n_cand_empty": 7540,
+   "cal": {
+    "ratio_before": 1.07525925910226,
+    "offset_mm": 0.22845261693000793,
+    "n_vox": 94661
+   }
+  },
+  {
+   "id": 2,
+   "name": "broccoli",
+   "gt_ml": 29.465368945800467,
+   "env_el0_ml": 30.628824945800467,
+   "env_el15_ml": 30.637056945800467,
+   "residual_el0_pct": 3.948553986003358,
+   "residual_el15_pct": 3.976491867979797,
+   "seeable0_frac": 0.87125,
+   "seeable15_frac": 0.86625,
+   "touching": true,
+   "stacked": false,
+   "cls": "touching",
+   "min_height_p1_mm": 2.070708870887756,
+   "n_cand_empty": 6416,
+   "cal": {
+    "ratio_before": 1.0834659853987694,
+    "offset_mm": 0.2504945933818817,
+    "n_vox": 85905
+   }
+  },
+  {
+   "id": 3,
+   "name": "chicken nugget",
+   "gt_ml": 22.793905432137823,
+   "env_el0_ml": 25.50223343213782,
+   "env_el15_ml": 25.50223343213782,
+   "residual_el0_pct": 11.881807652766012,
+   "residual_el15_pct": 11.881807652766012,
+   "seeable0_frac": 0.7365091179754373,
+   "seeable15_frac": 0.7365091179754373,
+   "touching": true,
+   "stacked": false,
+   "cls": "touching",
+   "min_height_p1_mm": 0.547066330909729,
+   "n_cand_empty": 2930,
+   "cal": {
+    "ratio_before": 1.0164091918770015,
+    "offset_mm": 0.020576220378279685,
+    "n_vox": 66455
+   }
+  }
+ ]
+}

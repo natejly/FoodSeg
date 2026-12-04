@@ -1,0 +1,51 @@
+{
+ "scene": "s901002",
+ "kind": "plate",
+ "n_dirs": 256,
+ "n_dirs_el15": 190,
+ "pitch_m": 0.0014,
+ "items": [
+  {
+   "id": 1,
+   "name": "avocado",
+   "gt_ml": 79.56072907993615,
+   "env_el0_ml": 122.19974507993615,
+   "env_el15_ml": 122.24090507993614,
+   "residual_el0_pct": 53.593043318092,
+   "residual_el15_pct": 53.644777383975985,
+   "seeable0_frac": 0.26575,
+   "seeable15_frac": 0.23025,
+   "touching": false,
+   "stacked": false,
+   "cls": "isolated",
+   "min_height_p1_mm": 1.268261671066284,
+   "n_cand_empty": 32543,
+   "cal": {
+    "ratio_before": 0.061580783090580654,
+    "offset_mm": -2.5273667573928833,
+    "n_vox": 231955
+   }
+  },
+  {
+   "id": 2,
+   "name": "peach",
+   "gt_ml": 218.64556353013188,
+   "env_el0_ml": 219.7815795301319,
+   "env_el15_ml": 220.03402753013188,
+   "residual_el0_pct": 0.5195696549513771,
+   "residual_el15_pct": 0.6350295782739052,
+   "seeable0_frac": 0.982875,
+   "seeable15_frac": 0.959375,
+   "touching": false,
+   "stacked": false,
+   "cls": "isolated",
+   "min_height_p1_mm": 0.9472972154617308,
+   "n_cand_empty": 16829,
+   "cal": {
+    "ratio_before": 1.0062583317391645,
+    "offset_mm": 0.04628986120223999,
+    "n_vox": 637451
+   }
+  }
+ ]
+}

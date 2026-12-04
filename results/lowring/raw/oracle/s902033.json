@@ -1,0 +1,72 @@
+{
+ "scene": "s902033",
+ "kind": "bowl",
+ "n_dirs": 256,
+ "n_dirs_el15": 190,
+ "pitch_m": 0.0014,
+ "items": [
+  {
+   "id": 1,
+   "name": "falafel",
+   "gt_ml": 28.90322931076662,
+   "env_el0_ml": 32.62134931076662,
+   "env_el15_ml": 32.62134931076662,
+   "residual_el0_pct": 12.864029690325914,
+   "residual_el15_pct": 12.864029690325914,
+   "seeable0_frac": 0.7645456314458066,
+   "seeable15_frac": 0.7645456314458066,
+   "touching": true,
+   "stacked": false,
+   "cls": "touching",
+   "min_height_p1_mm": 0.8748805522918701,
+   "n_cand_empty": 3244,
+   "cal": {
+    "ratio_before": 1.0201626497498777,
+    "offset_mm": 0.06638400331139564,
+    "n_vox": 84266
+   }
+  },
+  {
+   "id": 2,
+   "name": "strawberry",
+   "gt_ml": 42.510535475691064,
+   "env_el0_ml": 48.98637547569106,
+   "env_el15_ml": 48.98637547569106,
+   "residual_el0_pct": 15.233494303319468,
+   "residual_el15_pct": 15.233494303319468,
+   "seeable0_frac": 0.745375,
+   "seeable15_frac": 0.74525,
+   "touching": true,
+   "stacked": false,
+   "cls": "touching",
+   "min_height_p1_mm": 1.8437933921813965,
+   "n_cand_empty": 6241,
+   "cal": {
+    "ratio_before": 1.0336910252548555,
+    "offset_mm": 0.10989512205123901,
+    "n_vox": 123937
+   }
+  },
+  {
+   "id": 3,
+   "name": "gyoza",
+   "gt_ml": 32.62180119238341,
+   "env_el0_ml": 39.00983319238341,
+   "env_el15_ml": 39.00983319238341,
+   "residual_el0_pct": 19.58209469283225,
+   "residual_el15_pct": 19.58209469283225,
+   "seeable0_frac": 0.56525,
+   "seeable15_frac": 0.56525,
+   "touching": true,
+   "stacked": false,
+   "cls": "touching",
+   "min_height_p1_mm": 1.729338765144348,
+   "n_cand_empty": 7027,
+   "cal": {
+    "ratio_before": 1.1391976114634896,
+    "offset_mm": 0.3936214089393616,
+    "n_vox": 95107
+   }
+  }
+ ]
+}

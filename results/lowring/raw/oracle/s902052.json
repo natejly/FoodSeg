@@ -1,0 +1,51 @@
+{
+ "scene": "s902052",
+ "kind": "plate",
+ "n_dirs": 256,
+ "n_dirs_el15": 190,
+ "pitch_m": 0.0014,
+ "items": [
+  {
+   "id": 1,
+   "name": "cauliflower",
+   "gt_ml": 90.98566836976198,
+   "env_el0_ml": 91.57288436976198,
+   "env_el15_ml": 92.41254836976198,
+   "residual_el0_pct": 0.6453939510710396,
+   "residual_el15_pct": 1.5682469839109372,
+   "seeable0_frac": 0.939125,
+   "seeable15_frac": 0.883375,
+   "touching": false,
+   "stacked": false,
+   "cls": "isolated",
+   "min_height_p1_mm": 2.4711090326309204,
+   "n_cand_empty": 16964,
+   "cal": {
+    "ratio_before": 1.0215357282673896,
+    "offset_mm": 0.09606848508119584,
+    "n_vox": 265264
+   }
+  },
+  {
+   "id": 2,
+   "name": "egg",
+   "gt_ml": 53.83609150151895,
+   "env_el0_ml": 54.08579550151895,
+   "env_el15_ml": 54.19006750151895,
+   "residual_el0_pct": 0.46382267552419704,
+   "residual_el15_pct": 0.6575068696991364,
+   "seeable0_frac": 0.9511710432931156,
+   "seeable15_frac": 0.9312987934705464,
+   "touching": false,
+   "stacked": false,
+   "cls": "isolated",
+   "min_height_p1_mm": 0.213167667388916,
+   "n_cand_empty": 3951,
+   "cal": {
+    "ratio_before": 1.0081708290147446,
+    "offset_mm": 0.023469500988721848,
+    "n_vox": 156957
+   }
+  }
+ ]
+}

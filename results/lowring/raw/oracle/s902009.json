@@ -1,0 +1,72 @@
+{
+ "scene": "s902009",
+ "kind": "bowl",
+ "n_dirs": 256,
+ "n_dirs_el15": 190,
+ "pitch_m": 0.0014,
+ "items": [
+  {
+   "id": 1,
+   "name": "strawberry",
+   "gt_ml": 36.082692955955906,
+   "env_el0_ml": 38.044652955955904,
+   "env_el15_ml": 38.044652955955904,
+   "residual_el0_pct": 5.437399038910021,
+   "residual_el15_pct": 5.437399038910021,
+   "seeable0_frac": 0.8527858463163454,
+   "seeable15_frac": 0.8509374174808556,
+   "touching": true,
+   "stacked": false,
+   "cls": "touching",
+   "min_height_p1_mm": 1.1213988065719604,
+   "n_cand_empty": 4160,
+   "cal": {
+    "ratio_before": 1.035216136600313,
+    "offset_mm": 0.10856025964021683,
+    "n_vox": 105197
+   }
+  },
+  {
+   "id": 2,
+   "name": "broccoli",
+   "gt_ml": 31.164033344043357,
+   "env_el0_ml": 32.42901734404336,
+   "env_el15_ml": 32.43999334404336,
+   "residual_el0_pct": 4.059115153789254,
+   "residual_el15_pct": 4.094335241891548,
+   "seeable0_frac": 0.901,
+   "seeable15_frac": 0.89625,
+   "touching": true,
+   "stacked": false,
+   "cls": "touching",
+   "min_height_p1_mm": 1.825355887413025,
+   "n_cand_empty": 7449,
+   "cal": {
+    "ratio_before": 1.0783070223618243,
+    "offset_mm": 0.2357303410768509,
+    "n_vox": 90857
+   }
+  },
+  {
+   "id": 3,
+   "name": "chicken nugget",
+   "gt_ml": 22.357144352613226,
+   "env_el0_ml": 25.098400352613226,
+   "env_el15_ml": 25.098400352613226,
+   "residual_el0_pct": 12.261208125534093,
+   "residual_el15_pct": 12.261208125534093,
+   "seeable0_frac": 0.7664467483506127,
+   "seeable15_frac": 0.7664467483506127,
+   "touching": true,
+   "stacked": false,
+   "cls": "touching",
+   "min_height_p1_mm": 0.21403074264526367,
+   "n_cand_empty": 2929,
+   "cal": {
+    "ratio_before": 1.0191438871009817,
+    "offset_mm": 0.030904886871576307,
+    "n_vox": 65181
+   }
+  }
+ ]
+}

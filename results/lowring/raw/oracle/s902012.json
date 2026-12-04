@@ -1,0 +1,72 @@
+{
+ "scene": "s902012",
+ "kind": "plate",
+ "n_dirs": 256,
+ "n_dirs_el15": 190,
+ "pitch_m": 0.0014,
+ "items": [
+  {
+   "id": 1,
+   "name": "cauliflower",
+   "gt_ml": 78.42739151615822,
+   "env_el0_ml": 78.98991151615823,
+   "env_el15_ml": 80.09299951615823,
+   "residual_el0_pct": 0.717249406266566,
+   "residual_el15_pct": 2.123757998067344,
+   "seeable0_frac": 0.93925,
+   "seeable15_frac": 0.86225,
+   "touching": true,
+   "stacked": false,
+   "cls": "touching",
+   "min_height_p1_mm": 1.7105633020400999,
+   "n_cand_empty": 15269,
+   "cal": {
+    "ratio_before": 1.0219360793542052,
+    "offset_mm": 0.09285224825143813,
+    "n_vox": 228651
+   }
+  },
+  {
+   "id": 2,
+   "name": "avocado",
+   "gt_ml": 79.14455346304226,
+   "env_el0_ml": 79.58633746304226,
+   "env_el15_ml": 80.01440146304226,
+   "residual_el0_pct": 0.5581988660865939,
+   "residual_el15_pct": 1.0990623636611818,
+   "seeable0_frac": 0.989,
+   "seeable15_frac": 0.942875,
+   "touching": true,
+   "stacked": false,
+   "cls": "touching",
+   "min_height_p1_mm": 1.3371765613555908,
+   "n_cand_empty": 20548,
+   "cal": {
+    "ratio_before": 1.0086064107655344,
+    "offset_mm": 0.011894480139017106,
+    "n_vox": 230742
+   }
+  },
+  {
+   "id": 3,
+   "name": "egg",
+   "gt_ml": 52.705376759511886,
+   "env_el0_ml": 53.09502475951189,
+   "env_el15_ml": 53.19929675951189,
+   "residual_el0_pct": 0.7392945918552402,
+   "residual_el15_pct": 0.9371339896756564,
+   "seeable0_frac": 0.9560898358767635,
+   "seeable15_frac": 0.934350705441981,
+   "touching": true,
+   "stacked": false,
+   "cls": "touching",
+   "min_height_p1_mm": 0.2023756504058838,
+   "n_cand_empty": 4102,
+   "cal": {
+    "ratio_before": 1.0063257159133758,
+    "offset_mm": 0.010897915717214346,
+    "n_vox": 153660
+   }
+  }
+ ]
+}

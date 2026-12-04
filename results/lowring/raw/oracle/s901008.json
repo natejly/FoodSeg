@@ -1,0 +1,51 @@
+{
+ "scene": "s901008",
+ "kind": "plate",
+ "n_dirs": 256,
+ "n_dirs_el15": 190,
+ "pitch_m": 0.0014,
+ "items": [
+  {
+   "id": 1,
+   "name": "strawberry",
+   "gt_ml": 43.60272086013544,
+   "env_el0_ml": 44.18170486013544,
+   "env_el15_ml": 44.53568086013544,
+   "residual_el0_pct": 1.3278620888297508,
+   "residual_el15_pct": 2.139682986739883,
+   "seeable0_frac": 0.910875,
+   "seeable15_frac": 0.8745,
+   "touching": false,
+   "stacked": false,
+   "cls": "isolated",
+   "min_height_p1_mm": 0.8409065008163452,
+   "n_cand_empty": 3809,
+   "cal": {
+    "ratio_before": 1.034426593346769,
+    "offset_mm": 0.11467636674642563,
+    "n_vox": 127122
+   }
+  },
+  {
+   "id": 2,
+   "name": "cookies",
+   "gt_ml": 55.95849381113828,
+   "env_el0_ml": 62.774589811138284,
+   "env_el15_ml": 63.726757811138285,
+   "residual_el0_pct": 12.180628061585331,
+   "residual_el15_pct": 13.882189227998417,
+   "seeable0_frac": 0.669875,
+   "seeable15_frac": 0.65775,
+   "touching": false,
+   "stacked": false,
+   "cls": "isolated",
+   "min_height_p1_mm": 1.8509763479232788,
+   "n_cand_empty": 4925,
+   "cal": {
+    "ratio_before": 0.9936541034800404,
+    "offset_mm": -0.046555372327566145,
+    "n_vox": 163144
+   }
+  }
+ ]
+}

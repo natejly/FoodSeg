@@ -1,0 +1,51 @@
+{
+ "scene": "s902053",
+ "kind": "bowl",
+ "n_dirs": 256,
+ "n_dirs_el15": 190,
+ "pitch_m": 0.0014,
+ "items": [
+  {
+   "id": 1,
+   "name": "waffle",
+   "gt_ml": 61.255594474642926,
+   "env_el0_ml": 120.61380247464292,
+   "env_el15_ml": 120.61380247464292,
+   "residual_el0_pct": 96.9025090835934,
+   "residual_el15_pct": 96.9025090835934,
+   "seeable0_frac": 0.592125,
+   "seeable15_frac": 0.592125,
+   "touching": false,
+   "stacked": false,
+   "cls": "isolated",
+   "min_height_p1_mm": 2.835176587104797,
+   "n_cand_empty": 27054,
+   "cal": {
+    "ratio_before": 1.0651459113176838,
+    "offset_mm": 0.12380661368370055,
+    "n_vox": 178588
+   }
+  },
+  {
+   "id": 2,
+   "name": "cookies",
+   "gt_ml": 60.79248448172348,
+   "env_el0_ml": 88.08979648172348,
+   "env_el15_ml": 88.08979648172348,
+   "residual_el0_pct": 44.902445150447186,
+   "residual_el15_pct": 44.902445150447186,
+   "seeable0_frac": 0.62125,
+   "seeable15_frac": 0.62125,
+   "touching": false,
+   "stacked": false,
+   "cls": "isolated",
+   "min_height_p1_mm": 1.6805970668792725,
+   "n_cand_empty": 12456,
+   "cal": {
+    "ratio_before": 1.0070777090613212,
+    "offset_mm": -0.0020390095887705684,
+    "n_vox": 177238
+   }
+  }
+ ]
+}

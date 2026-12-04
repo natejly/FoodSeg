@@ -1,0 +1,51 @@
+{
+ "scene": "s901000",
+ "kind": "plate",
+ "n_dirs": 256,
+ "n_dirs_el15": 190,
+ "pitch_m": 0.0014,
+ "items": [
+  {
+   "id": 1,
+   "name": "cauliflower",
+   "gt_ml": 86.52144052734211,
+   "env_el0_ml": 87.61904052734211,
+   "env_el15_ml": 88.39284852734211,
+   "residual_el0_pct": 1.268587292710576,
+   "residual_el15_pct": 2.1629413340715313,
+   "seeable0_frac": 0.890625,
+   "seeable15_frac": 0.835,
+   "touching": false,
+   "stacked": false,
+   "cls": "isolated",
+   "min_height_p1_mm": 1.9688773155212402,
+   "n_cand_empty": 15761,
+   "cal": {
+    "ratio_before": 1.020951124502892,
+    "offset_mm": 0.09160208404064178,
+    "n_vox": 252249
+   }
+  },
+  {
+   "id": 2,
+   "name": "apple",
+   "gt_ml": 232.16031886213185,
+   "env_el0_ml": 233.67226286213184,
+   "env_el15_ml": 233.69147086213184,
+   "residual_el0_pct": 0.6512499670100239,
+   "residual_el15_pct": 0.6595235600573383,
+   "seeable0_frac": 0.94575,
+   "seeable15_frac": 0.943,
+   "touching": false,
+   "stacked": false,
+   "cls": "isolated",
+   "min_height_p1_mm": 0.6004559993743896,
+   "n_cand_empty": 17756,
+   "cal": {
+    "ratio_before": 1.0057808162240902,
+    "offset_mm": 0.039016591012477876,
+    "n_vox": 676852
+   }
+  }
+ ]
+}

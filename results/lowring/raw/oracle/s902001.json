@@ -1,0 +1,72 @@
+{
+ "scene": "s902001",
+ "kind": "bowl",
+ "n_dirs": 256,
+ "n_dirs_el15": 190,
+ "pitch_m": 0.0014,
+ "items": [
+  {
+   "id": 1,
+   "name": "chicken nugget",
+   "gt_ml": 23.630868680031863,
+   "env_el0_ml": 29.198444680031862,
+   "env_el15_ml": 29.198444680031862,
+   "residual_el0_pct": 23.560606575181108,
+   "residual_el15_pct": 23.560606575181108,
+   "seeable0_frac": 0.6735694822888283,
+   "seeable15_frac": 0.6735694822888283,
+   "touching": true,
+   "stacked": false,
+   "cls": "touching",
+   "min_height_p1_mm": 0.47399044036865234,
+   "n_cand_empty": 3265,
+   "cal": {
+    "ratio_before": 1.0303410902779886,
+    "offset_mm": 0.08081784918904304,
+    "n_vox": 68895
+   }
+  },
+  {
+   "id": 2,
+   "name": "egg",
+   "gt_ml": 55.131477486008954,
+   "env_el0_ml": 58.49836548600896,
+   "env_el15_ml": 58.49836548600896,
+   "residual_el0_pct": 6.107015725915264,
+   "residual_el15_pct": 6.107015725915264,
+   "seeable0_frac": 0.8014808605755798,
+   "seeable15_frac": 0.8014808605755798,
+   "touching": true,
+   "stacked": false,
+   "cls": "touching",
+   "min_height_p1_mm": 0.1792097091674805,
+   "n_cand_empty": 4665,
+   "cal": {
+    "ratio_before": 1.0067990289954802,
+    "offset_mm": 0.015507261268794535,
+    "n_vox": 160733
+   }
+  },
+  {
+   "id": 3,
+   "name": "tomato slice",
+   "gt_ml": 33.09327679954315,
+   "env_el0_ml": 36.32570879954315,
+   "env_el15_ml": 36.32570879954315,
+   "residual_el0_pct": 9.767639570961506,
+   "residual_el15_pct": 9.767639570961506,
+   "seeable0_frac": 0.8535072371560363,
+   "seeable15_frac": 0.8535072371560363,
+   "touching": true,
+   "stacked": false,
+   "cls": "touching",
+   "min_height_p1_mm": 0.5020391941070557,
+   "n_cand_empty": 3373,
+   "cal": {
+    "ratio_before": 1.010044825795596,
+    "offset_mm": 0.00649779923260212,
+    "n_vox": 96482
+   }
+  }
+ ]
+}

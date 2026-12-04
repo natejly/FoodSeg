@@ -1,0 +1,51 @@
+{
+ "scene": "s902049",
+ "kind": "bowl",
+ "n_dirs": 256,
+ "n_dirs_el15": 190,
+ "pitch_m": 0.0014,
+ "items": [
+  {
+   "id": 1,
+   "name": "tofu",
+   "gt_ml": 21.06074984704833,
+   "env_el0_ml": 28.988165847048332,
+   "env_el15_ml": 28.988165847048332,
+   "residual_el0_pct": 37.64071107425944,
+   "residual_el15_pct": 37.64071107425944,
+   "seeable0_frac": 0.6760235732009926,
+   "seeable15_frac": 0.6760235732009926,
+   "touching": true,
+   "stacked": false,
+   "cls": "touching",
+   "min_height_p1_mm": 1.8092906475067139,
+   "n_cand_empty": 11453,
+   "cal": {
+    "ratio_before": 1.0035080020174127,
+    "offset_mm": -0.021010970138013365,
+    "n_vox": 61402
+   }
+  },
+  {
+   "id": 2,
+   "name": "crab cake",
+   "gt_ml": 26.287834282222143,
+   "env_el0_ml": 33.364610282222145,
+   "env_el15_ml": 33.364610282222145,
+   "residual_el0_pct": 26.92034621043644,
+   "residual_el15_pct": 26.92034621043644,
+   "seeable0_frac": 0.5625097793772492,
+   "seeable15_frac": 0.5625097793772492,
+   "touching": true,
+   "stacked": false,
+   "cls": "touching",
+   "min_height_p1_mm": 1.2253642082214355,
+   "n_cand_empty": 3685,
+   "cal": {
+    "ratio_before": 1.0355695607230075,
+    "offset_mm": 0.10391002595424652,
+    "n_vox": 76641
+   }
+  }
+ ]
+}

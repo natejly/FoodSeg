@@ -1,0 +1,72 @@
+{
+ "scene": "s901004",
+ "kind": "plate",
+ "n_dirs": 256,
+ "n_dirs_el15": 190,
+ "pitch_m": 0.0014,
+ "items": [
+  {
+   "id": 1,
+   "name": "cookies",
+   "gt_ml": 59.7679151986101,
+   "env_el0_ml": 65.9803311986101,
+   "env_el15_ml": 66.1916191986101,
+   "residual_el0_pct": 10.394232389327962,
+   "residual_el15_pct": 10.747746476774186,
+   "seeable0_frac": 0.661875,
+   "seeable15_frac": 0.65675,
+   "touching": false,
+   "stacked": false,
+   "cls": "isolated",
+   "min_height_p1_mm": 1.0012871026992798,
+   "n_cand_empty": 3889,
+   "cal": {
+    "ratio_before": 0.9916586650721642,
+    "offset_mm": -0.052337875962257384,
+    "n_vox": 174250
+   }
+  },
+  {
+   "id": 2,
+   "name": "broccoli",
+   "gt_ml": 31.085961048073482,
+   "env_el0_ml": 31.283529048073483,
+   "env_el15_ml": 31.37408104807348,
+   "residual_el0_pct": 0.6355537784225721,
+   "residual_el15_pct": 0.9268492601995844,
+   "seeable0_frac": 0.947125,
+   "seeable15_frac": 0.914,
+   "touching": false,
+   "stacked": false,
+   "cls": "isolated",
+   "min_height_p1_mm": 1.565325856208801,
+   "n_cand_empty": 7196,
+   "cal": {
+    "ratio_before": 1.0792607939035945,
+    "offset_mm": 0.24118697047233584,
+    "n_vox": 90630
+   }
+  },
+  {
+   "id": 3,
+   "name": "tomato slice",
+   "gt_ml": 39.45941239483147,
+   "env_el0_ml": 40.447252394831466,
+   "env_el15_ml": 40.55975639483147,
+   "residual_el0_pct": 2.5034331229154105,
+   "residual_el15_pct": 2.788546339691888,
+   "seeable0_frac": 0.9214992927864215,
+   "seeable15_frac": 0.9118811881188119,
+   "touching": false,
+   "stacked": false,
+   "cls": "isolated",
+   "min_height_p1_mm": 0.7405471801757812,
+   "n_cand_empty": 3991,
+   "cal": {
+    "ratio_before": 1.02416492155604,
+    "offset_mm": 0.09200145900249482,
+    "n_vox": 115042
+   }
+  }
+ ]
+}
