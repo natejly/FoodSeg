@@ -9,10 +9,13 @@
 # CONFIRM capture, CPU stages (docs/CONFIRM_CAPTURE.md; no GPU, no images shown).  env: CODE, STAGE, OUT (default $S/confirmcap), SRC ("manifest" default or "rows:<file>"), ARM (default T2)
 #   STAGE=variants  lidar_v3b nominal + high variants of the T2 scans (raw frames kept by the render); symlinks to the generation chain's own stock variants (MAKE_STOCK_HIGH=1: make a missing stock
 #                   high from the chain's raw frames); deletes the T2 raw frames once both T2 variants of a scene exist.  Array: --array=0-N shards scenes (SHARDS=N+1).
-#   STAGE=qa        QA of both captures of every scene with a T2 scan (+ synth.qa_gate on the T2 scans, no sheets) -> $OUT/qa/<sid>.json
+#   STAGE=qa        QA of both captures of every scene with a T2 scan (+ synth.qa_gate on the T2 scans, no sheets) -> $QADIR/<sid>.json (default $OUT/qa)
+#                   optional env: IDTOL=<rel>:<abs> (identity checks accept float64 round-off, amendment B19: e.g. IDTOL=1e-12:1e-12; default bit for bit), QADIR (output dir of the records), SKIP_GATE=1 (do not re-run
+#                   synth.qa_gate: reuse $OUT/qa_gate); the same IDTOL / QADIR / LISTDIR apply to STAGE=lists and STAGE=e2only (they refuse QA records made with another tolerance)
 #   STAGE=lists     $OUT/lists/confirm_plates_both.txt + confirmcap_summary.json (deterministic function of the manifest and the QA JSONs)
 #   STAGE=e2only    $OUT/lists/confirm_plates_e2only.{txt,json}: scenes whose stock capture passes and whose T2 capture fails ONLY synth.qa_gate E2_near_plane, with the offending frames and their minimum depth (numbers only;
 #                   run after the last `lists`; the sensitivity list of the planner's decision of 2026-12-03 23:45 CST, a pure function of the QA JSONs + the depth minima of those T2 scans)
+#   STAGE=qacompare compare $OUT/qa (production, bit for bit) with $QADIR (tolerant re-run): only the identity verdicts may differ -> $LISTDIR/qa_compare.json (numbers and scene ids only)
 #   STAGE=dry       CPU replay check of every scene of the source (manifest: the accepted plate CONFIRM scenes; or rows): the sampler is replayed with the stock arguments and every equality check of
 #                   synth.lowring_batch runs (`synth.batch --settle-only`, nothing rendered) -> $OUT/dry/summary_<shard>.tsv (sid, ok / FAIL + reason); shard it with --array=0-N and SHARDS=N+1.  Run it before the GPU array: a scene whose replay diverges would waste a render.
 #   STAGE=valvariants / validate   (VALIDATION on NON-sealed scenes only, SRC=rows:<file>): variants of the validation scenes (stock and T2 from the raw frames), then the validation record
@@ -23,7 +26,9 @@ CODE=${CODE:?}; STAGE=${STAGE:?}; OUT=${OUT:-$S/confirmcap}; SRC=${SRC:-manifest
 case "$SRC" in rows:*) SRCARGS="--rows ${SRC#rows:}";; *) SRCARGS="--manifest $MANIFEST";; esac
 GEN=${GEN:-$S/nightgen2/gen}
 module load miniconda >/dev/null 2>&1; source activate $P/envs/thesis
-export PYTHONPATH=$CODE:$CODE/pipeline; cd $CODE/pipeline; mkdir -p $OUT/lists $OUT/qa $OUT/var $OUT/logs
+QADIR=${QADIR:-$OUT/qa}; LISTDIR=${LISTDIR:-$OUT/lists}; IDARGS=""
+[ -n "${IDTOL:-}" ] && IDARGS="--identity-tol-rel ${IDTOL%%:*} --identity-tol-abs ${IDTOL##*:}"
+export PYTHONPATH=$CODE:$CODE/pipeline; cd $CODE/pipeline; mkdir -p $OUT/lists $OUT/qa $OUT/var $OUT/logs $QADIR $LISTDIR
 echo "code $(cat $CODE/COMMIT) stage $STAGE out $OUT src $SRC $(date -Is)"
 list_t2() { for d in $OUT/$ARM/scans/s9*; do [ -f $d/gt.json ] && basename $d; done; }
 case "$STAGE" in
@@ -39,14 +44,18 @@ case "$STAGE" in
     fi
     exit $rc;;
   qa)
-    list_t2 > $OUT/lists/t2_scans.txt
-    python -m synth.qa_gate $(for s in $(cat $OUT/lists/t2_scans.txt); do echo $OUT/$ARM/scans/$s; done) --out $OUT/qa_gate --assets $S/poolwide/v2/pool_v2_index.jsonl --workers 4 > $OUT/logs/qa_gate.log 2>&1
-    tail -n 3 $OUT/logs/qa_gate.log
-    python -m eval.confirmcap qa $SRCARGS --out $OUT --arm $ARM --qa-dir $OUT/qa --gate-dir $OUT/qa_gate --workers 4;;
+    if [ -z "${SKIP_GATE:-}" ]; then
+      list_t2 > $OUT/lists/t2_scans.txt
+      python -m synth.qa_gate $(for s in $(cat $OUT/lists/t2_scans.txt); do echo $OUT/$ARM/scans/$s; done) --out $OUT/qa_gate --assets $S/poolwide/v2/pool_v2_index.jsonl --workers 4 > $OUT/logs/qa_gate.log 2>&1
+      tail -n 3 $OUT/logs/qa_gate.log
+    fi
+    python -m eval.confirmcap qa $SRCARGS --out $OUT --arm $ARM --qa-dir $QADIR --gate-dir $OUT/qa_gate --workers 4 $IDARGS;;
   lists)
-    python -m eval.confirmcap lists --manifest $MANIFEST --out $OUT --qa-dir $OUT/qa --var $OUT/var --dest $OUT/lists --arm $ARM --ng2-list $S/nightgen2/lists/confirm_plate_accepted.txt --pool-index $S/poolwide/v2/pool_v2_index.jsonl --families $S/nightgen2/plan/families.json;;
+    python -m eval.confirmcap lists --manifest $MANIFEST --out $OUT --qa-dir $QADIR --var $OUT/var --dest $LISTDIR --arm $ARM --ng2-list $S/nightgen2/lists/confirm_plate_accepted.txt --pool-index $S/poolwide/v2/pool_v2_index.jsonl --families $S/nightgen2/plan/families.json $IDARGS;;
   e2only)
-    python -m eval.confirmcap e2only --manifest $MANIFEST --out $OUT --qa-dir $OUT/qa --gate-dir $OUT/qa_gate --dest $OUT/lists --arm $ARM;;
+    python -m eval.confirmcap e2only --manifest $MANIFEST --out $OUT --qa-dir $QADIR --gate-dir $OUT/qa_gate --dest $LISTDIR --arm $ARM $IDARGS;;
+  qacompare)
+    python -m tools.confirmcap_qa_compare --old $OUT/qa --new $QADIR --out $LISTDIR/qa_compare.json;;
   dry)
     source activate $P/envs/synth
     N=${SHARDS:-1}; K=${SLURM_ARRAY_TASK_ID:-0}

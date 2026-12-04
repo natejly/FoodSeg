@@ -557,3 +557,100 @@ def test_e2only_list_and_failure_breakdown(tmp_path):
         assert read_e2only(dest / "confirm_plates_e2only.txt") == {"s990002": [26, 30], "s990003": [31]}
     assert json.loads((dest / "confirm_plates_e2only.json").read_text())["n_scenes"] == 2
     assert not set(ids) & set(both)
+
+
+# ------------------------------------------------------------------------------------------------------------------------ identity tolerance (amendment B19 of docs/CONFIRM_PREREG.md)
+TOL = {"rel": 1e-12, "abs": 1e-12}
+
+
+def test_close_comparator_accepts_roundoff_only():
+    ulp = lambda x: float(np.nextafter(x, np.inf))                                                          # noqa: E731
+    assert C._close(0.001, ulp(0.001), None) is False and C._close(0.001, ulp(0.001), TOL)                  # tolerance None = bit for bit (the production rule)
+    assert C._close({"a": [1.0, 2.0], "b": "x"}, {"a": [1.0, ulp(2.0)], "b": "x"}, TOL)
+    assert C._close(1.0e6, 1.0e6 + 1e-7, TOL) and not C._close(1.0e6, 1.0e6 + 1e-5, TOL)                    # the relative term: 1e-13 of 1e6 is 1e-7, the absolute term alone (1e-12) would refuse
+    assert C._close(0.0, 5e-13, TOL) and not C._close(0.0, 5e-9, TOL)                                       # the absolute term near zero
+    assert not C._close(1.0, 1.0 + 1e-9, TOL)                                                                 # anything above round-off is a real difference
+    assert not C._close({"a": 1.0}, {"a": 1.0, "b": 2.0}, TOL) and not C._close([1.0], [1.0, 1.0], TOL)      # key sets and lengths are exact
+    assert not C._close("a", "b", TOL) and not C._close("1", 1, TOL) and not C._close(True, 1, TOL) and not C._close(None, 0.0, TOL)
+    assert C._close(True, True, TOL) and C._close(None, None, TOL) and C._close("s", "s", TOL) and C._close(1, 1.0, TOL)
+    assert not C._close(float("nan"), float("nan"), TOL)                                                     # NaN is never "close" (the exact rule treats the same JSON text as equal)
+    assert C._close(float("inf"), float("inf"), TOL) and not C._close(float("inf"), 1e308, TOL) and not C._close(float("nan"), 1.0, TOL)
+    assert C._close(np.array([1.0, 2.0]), np.array([1.0, ulp(2.0)]), TOL)
+    assert C.make_tol(None, None) is None and C.make_tol(1e-12, 1e-12) == TOL
+    with pytest.raises(ValueError):
+        C.make_tol(1e-12, None)
+    with pytest.raises(ValueError):
+        C.make_tol(-1.0, 1e-12)
+
+
+def test_qa_identity_tolerance_roundoff_passes_and_real_differences_fail(tmp_path):
+    ulp = lambda x: float(np.nextafter(x, np.inf))                                                          # noqa: E731
+    row, out, stock = _fixture(tmp_path)
+    q0 = C.qa_scene(row, out, "T2", _mrow("s990001"), gt_pose=False, identity_tol=TOL)
+    assert q0["ok"] and q0["identity_exact"] is True and q0["identity_tolerance"] == TOL                     # an exact pair stays exact and ok
+    assert C.qa_scene(row, out, "T2", _mrow("s990001"), gt_pose=False)["identity_tolerance"] is None
+    # pose_noise differs in the last bit + one shared exported pose and its record differ at 1 ulp (what the 41 production scenes show)
+    g_path = out / "T2" / "scans" / "s990001" / "gt.json"
+    g = json.loads(g_path.read_text())
+    g["pose_noise"]["trans_step_m"] = ulp(g["pose_noise"]["trans_step_m"])
+    g_path.write_text(json.dumps(g))
+    f_path = out / "T2" / "scans" / "s990001" / "frames.jsonl"
+    lines = f_path.read_text().splitlines()
+    r5 = json.loads(lines[5])
+    r5["transform"][0][3] = ulp(r5["transform"][0][3])
+    lines[5] = json.dumps(r5)
+    f_path.write_text("\n".join(lines) + "\n")
+    qs = C.qa_scene(row, out, "T2", _mrow("s990001"), gt_pose=False)                                         # strict (production rule): fails on exactly these two
+    assert _fails(qs, "sensor_identity", "'pose_noise' differs") and _fails(qs, "pose_identity", "exported poses of the shared frames differ") and qs["identity_exact"] is False
+    qt = C.qa_scene(row, out, "T2", _mrow("s990001"), gt_pose=False, identity_tol=TOL)                       # tolerant: round-off accepted, and the record says it was not exact
+    assert qt["ok"], qt["reasons"]
+    assert qt["identity_exact"] is False and qt["identity_tolerance"] == TOL and not qt["checks"]["pose_identity"]["exact"] and not qt["checks"]["sensor_identity"]["exact"]
+    assert qt["checks"]["pose_identity"]["exported_pose_max_abs_diff"] > 0.0
+    # a real difference (1e-9 in the pose-noise model, 1e-6 in a pose) still fails under the tolerance
+    g["pose_noise"]["trans_step_m"] += 1e-9
+    g_path.write_text(json.dumps(g))
+    assert _fails(C.qa_scene(row, out, "T2", _mrow("s990001"), gt_pose=False, identity_tol=TOL), "sensor_identity", "'pose_noise' differs")
+    g["pose_noise"]["trans_step_m"] = 0.001
+    g["lidar_params"]["profile"] = "iphone_v3"                                                                # a non-numeric difference is never round-off
+    g_path.write_text(json.dumps(g))
+    assert _fails(C.qa_scene(row, out, "T2", _mrow("s990001"), gt_pose=False, identity_tol=TOL), "sensor_identity", "'lidar_params' differs")
+    g["lidar_params"]["profile"] = "iphone_v2"
+    g_path.write_text(json.dumps(g))
+    r5["transform"][0][3] += 1e-6
+    lines[5] = json.dumps(r5)
+    f_path.write_text("\n".join(lines) + "\n")
+    assert _fails(C.qa_scene(row, out, "T2", _mrow("s990001"), gt_pose=False, identity_tol=TOL), "pose_identity", "exported poses of the shared frames differ")
+
+
+def test_lists_and_e2only_refuse_qa_records_of_another_identity_tolerance(tmp_path):
+    mrows = [_mrow("s990001"), _mrow("s990002", recipe="v2", seed=992), _mrow("s990003", seed=993), _mrow("s990004", seed=994)]
+    out, qa = tmp_path / "out", tmp_path / "qa"
+    qa.mkdir()
+    base = {"ok": True, "stock_ok": True, "t2_ok": True, "reasons": [], "identity_tolerance": TOL}
+    (qa / "s990001.json").write_text(json.dumps({"sid": "s990001", **base, "identity_exact": True}))
+    (qa / "s990002.json").write_text(json.dumps({"sid": "s990002", **base, "identity_exact": False}))
+    (qa / "s990003.json").write_text(json.dumps({"sid": "s990003", **base, "identity_exact": True}))
+    (qa / "s990004.json").write_text(json.dumps({"sid": "s990004", **_qa_rec("s990004", gates=["E2_near_plane"]), "identity_tolerance": TOL, "identity_exact": False}))
+    both, sm = C.build_lists(mrows, qa, out, identity_tol=TOL)
+    assert both == ["s990001", "s990002", "s990003"] and sm["identity_tolerance"] == TOL
+    assert sm["identity"] == {"in_list_exact": 2, "in_list_roundoff_only": 1, "in_list_unknown": 0, "roundoff_only_scenes": ["s990002"]}
+    assert [sm["scenes"][s]["identity_exact"] for s in ("s990001", "s990002", "s990003", "s990004")] == [True, False, True, False]
+    assert sm["failure_detail"] == {"s990004": {"class": "e2_only", "stock_ok": True, "t2_ok": False, "dead": False}}
+    assert "round-off accepted (relative 1e-12, absolute 1e-12)" in C.summary_markdown(sm) and "within round-off only 1" in C.summary_markdown(sm)
+    with pytest.raises(ValueError, match="identity tolerance"):
+        C.build_lists(mrows, qa, out)                                                                       # records made with a tolerance, builder asked for bit for bit
+    with pytest.raises(ValueError, match="identity tolerance"):
+        C.build_lists(mrows, qa, out, identity_tol={"rel": 1e-9, "abs": 1e-9})
+    with pytest.raises(ValueError, match="identity tolerance"):
+        C.e2only_scenes(C.accepted_plate_confirm(mrows), qa, out, "T2", None)
+    _depth_clean(out, "s990004", {27: 0.05})
+    ids, e2 = C.e2only_scenes(C.accepted_plate_confirm(mrows), qa, out, "T2", None, identity_tol=TOL)
+    assert ids == ["s990004"] and e2["identity_tolerance"] == TOL and C.e2only_txt(e2) == "s990004\t27\n"
+    dest = tmp_path / "dest"
+    mf = _write_manifest(tmp_path, mrows)
+    assert C.main(["lists", "--manifest", str(mf), "--out", str(out), "--qa-dir", str(qa), "--dest", str(dest), "--identity-tol-rel", "1e-12", "--identity-tol-abs", "1e-12"]) == 0
+    assert (dest / "confirm_plates_both.txt").read_text() == "s990001\ns990002\ns990003\n"
+    with pytest.raises(SystemExit, match="REFUSED"):
+        C.main(["lists", "--manifest", str(mf), "--out", str(out), "--qa-dir", str(qa), "--dest", str(dest), "--identity-tol-rel", "1e-12"])      # one tolerance alone is refused
+    with pytest.raises(ValueError, match="identity tolerance"):
+        C.main(["lists", "--manifest", str(mf), "--out", str(out), "--qa-dir", str(qa), "--dest", str(dest)])                                      # records tolerant, request strict

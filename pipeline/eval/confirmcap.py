@@ -11,9 +11,11 @@ the nightgen2 manifest (`rows`), for the validation on non-sealed scenes from a 
   claim     (--manifest M | --rows F) --out OUT --arms "T2" --job ID      one claimable (arm, scene) as a row + arm column (exit 1: nothing left); atomic claim dirs under OUT/state
   cmd       --row ROW --arm T2 --out OUT --code CODE --blender B          the synth.batch arguments, NUL separated (testable: the sbatch does `mapfile -d ''`)
   finish    --sid S --arm T2 --out OUT --rc N [--max-fails 2]             after a render: done marker, failure count, dead marker with the reason from OUT/<arm>/failed/<sid>.log
-  qa        (--manifest M | --rows F) --out OUT --arm T2 [--qa-dir D] [--workers N]  automatic QA of both captures of every scene with a T2 scan (per-scene JSON in QA-DIR)
+  qa        (--manifest M | --rows F) --out OUT --arm T2 [--qa-dir D] [--workers N] [--identity-tol-rel R --identity-tol-abs A]  automatic QA of both captures of every scene with a T2 scan (per-scene JSON in QA-DIR);
+            with the two tolerances the identity checks accept float64 round-off (amendment B19 of docs/CONFIRM_PREREG.md), recorded in each JSON; without them: bit for bit
   variants  --gen ROOT --label T2|stock --scenes F --out VAR --variants v3b_nom,v3b_high [--shard I/N] [--delete-raw]     lidar_v3b variants (CPU; eval.lidarsim_refinalize.build)
-  lists     --manifest M --out OUT --qa-dir D --dest DIR                   confirm_plates_both.txt + confirmcap_summary.json (a pure function of the manifest and the QA JSONs)
+  lists     --manifest M --out OUT --qa-dir D --dest DIR [--identity-tol-rel R --identity-tol-abs A]   confirm_plates_both.txt + confirmcap_summary.json (a pure function of the manifest and the QA JSONs;
+            refuses QA records made with another identity tolerance than the one given)
   e2only    --manifest M --out OUT --qa-dir D [--gate-dir G] --dest DIR   confirm_plates_e2only.txt (`scene<TAB>frame,frame`, offending low frames 24-31, the audit kit's format) + .json: stock passes, T2 fails ONLY E2_near_plane; offending frames + per-frame minimum depth (numbers only)
   retry-dead --out OUT [--arm T2]                                          clear the dead markers (a deterministic failure is retried only on request)
   validate  --rows F --out OUT --json J [--ref-t2 ROOT]                      validation of the adapted path on NON-sealed scenes (T0 reproduction, T2 QA, comparison with an existing T2)
@@ -84,6 +86,55 @@ def is_confirm_sid(sid: str) -> bool:
 def _same(a, b) -> bool:
     f = lambda o: json.dumps(o, sort_keys=True, default=lambda x: x.tolist() if hasattr(x, "tolist") else str(x))     # noqa: E731
     return f(a) == f(b)
+
+
+# Identity tolerance (docs/CONFIRM_PREREG.md amendment B19, decided 2026-12-04 04:44 CST): the identity checks of the stock / T2 pair compared with EXACT equality in the production QA; with a tolerance they accept float64
+# round-off only.  `tol` = None (exact, the original rule) or {"rel": r, "abs": a}: two numbers are the same when |x - y| <= a + r * max(|x|, |y|) (a is in the quantity's own unit: metres for translations,
+# dimensionless for rotation matrices and for the pose-noise parameters); non-numbers (strings, booleans, None), the key sets and the lengths of containers must still be EXACTLY equal.
+IDENTITY_TOL_REL, IDENTITY_TOL_ABS = 1e-12, 1e-12
+
+
+def make_tol(rel, abs_) -> dict | None:
+    """The tolerance record of the CLI / the QA record: None (exact) when neither is given, an error when only one is."""
+    if rel is None and abs_ is None:
+        return None
+    if rel is None or abs_ is None:
+        raise ValueError("give both the relative and the absolute identity tolerance, or neither")
+    if rel < 0 or abs_ < 0:
+        raise ValueError("identity tolerances must be >= 0")
+    return {"rel": float(rel), "abs": float(abs_)}
+
+
+def _is_num(x) -> bool:
+    return isinstance(x, (int, float)) and not isinstance(x, bool)
+
+
+def _close(a, b, tol: dict | None) -> bool:
+    """tol None: `_same` (exact).  Else the structural comparison described above (numpy arrays and scalars are converted with tolist / item first)."""
+    if tol is None:
+        return _same(a, b)
+    if hasattr(a, "tolist"):
+        a = a.tolist()
+    if hasattr(b, "tolist"):
+        b = b.tolist()
+    if isinstance(a, dict) and isinstance(b, dict):
+        return set(a) == set(b) and all(_close(a[k], b[k], tol) for k in a)
+    if isinstance(a, (list, tuple)) and isinstance(b, (list, tuple)):
+        return len(a) == len(b) and all(_close(x, y, tol) for x, y in zip(a, b))
+    if _is_num(a) and _is_num(b):
+        if a == b:
+            return True
+        fa, fb = float(a), float(b)
+        if fa != fa or fb != fb or fa in (float("inf"), float("-inf")) or fb in (float("inf"), float("-inf")):
+            return False
+        return abs(fa - fb) <= tol["abs"] + tol["rel"] * max(abs(fa), abs(fb))
+    return type(a) is type(b) and a == b if not (_is_num(a) or _is_num(b)) else False
+
+
+def check_qa_tolerance(q: dict, tol: dict | None) -> None:
+    """A list or an E2-only list is built only from QA records made with the SAME identity tolerance as the one the builder is asked for (a record without the key counts as exact)."""
+    if q.get("identity_tolerance") != tol:
+        raise ValueError(f"QA record of {q.get('sid')} was made with identity tolerance {q.get('identity_tolerance')}, the list builder was asked for {tol}")
 
 
 def sha256_text(s: str) -> str:
@@ -361,27 +412,39 @@ def low_frame_geometry(spec: dict) -> dict:
             "pose_vs_record_max_deg": max((abs(a - float(f["el_deg"])) for a, f in zip(el, recs)), default=0.0)}
 
 
-def check_pose_identity(stock_scan, arm_scan, stock_spec: dict, arm_spec: dict, n_stock: int = N_STOCK, n_low: int = N_LOW) -> dict:
-    """Shared-frame identity with the stock capture (spec c2w and timestamps of the first n_stock frames bit for bit; exported poses and per-frame records of the scan files) and the low-ring geometry gates."""
+def check_pose_identity(stock_scan, arm_scan, stock_spec: dict, arm_spec: dict, n_stock: int = N_STOCK, n_low: int = N_LOW, tol: dict | None = None) -> dict:
+    """Shared-frame identity with the stock capture (spec c2w and timestamps of the first n_stock frames; exported poses and per-frame records of the scan files) and the low-ring geometry gates.
+    `tol` None: bit for bit (the original rule); `tol` {"rel", "abs"}: float64 round-off accepted (see `_close`).  The result's `exact` says whether the bit-for-bit rule would have passed too."""
     import numpy as np
     probs: list[str] = []
+    exact = True
     s_c, a_c = np.array(stock_spec["camera"]["c2w"], float), np.array(arm_spec["camera"]["c2w"], float)
     if s_c.shape[0] != n_stock:
         probs.append(f"stock spec has {s_c.shape[0]} frames, expected {n_stock}")
     if a_c.shape[0] != n_stock + n_low:
         probs.append(f"T2 spec has {a_c.shape[0]} frames, expected {n_stock + n_low}")
-    if a_c.shape[0] >= n_stock and s_c.shape[0] >= n_stock and not np.array_equal(a_c[:n_stock], s_c[:n_stock]):
-        probs.append("spec c2w of the shared frames differ from the stock spec")
+    if a_c.shape[0] >= n_stock and s_c.shape[0] >= n_stock:
+        c_exact = np.array_equal(a_c[:n_stock], s_c[:n_stock])
+        exact &= bool(c_exact)
+        if not (c_exact or (tol is not None and _close(a_c[:n_stock], s_c[:n_stock], tol))):
+            probs.append("spec c2w of the shared frames differ from the stock spec")
     st, at = stock_spec["camera"]["timestamps"], arm_spec["camera"]["timestamps"]
-    if list(map(float, at[:n_stock])) != list(map(float, st[:n_stock])):
+    t_exact = list(map(float, at[:n_stock])) == list(map(float, st[:n_stock]))
+    exact &= t_exact
+    if not (t_exact or (tol is not None and _close(list(map(float, at[:n_stock])), list(map(float, st[:n_stock])), tol))):
         probs.append("timestamps of the shared frames differ")
     rs, ra = read_jsonl(Path(stock_scan) / "frames.jsonl"), read_jsonl(Path(arm_scan) / "frames.jsonl")
-    tdiff, rec_bad = 0.0, 0
+    tdiff, rec_bad, pose_bad = 0.0, 0, 0
     for x, y in zip(rs[:n_stock], ra[:n_stock]):
-        tdiff = max(tdiff, float(np.abs(np.array(x["transform"]) - np.array(y["transform"])).max()))
-        if not _same({k: v for k, v in x.items() if k != "index"}, {k: v for k, v in y.items() if k != "index"}):
+        d = float(np.abs(np.array(x["transform"]) - np.array(y["transform"])).max())
+        tdiff = max(tdiff, d)
+        exact &= d == 0.0
+        pose_bad += (d > 0.0) if tol is None else (not _close(x["transform"], y["transform"], tol))
+        xr, yr = ({k: v for k, v in r.items() if k != "index"} for r in (x, y))
+        exact &= _same(xr, yr)
+        if not _close(xr, yr, tol):
             rec_bad += 1
-    if tdiff > 0.0:
+    if pose_bad:
         probs.append(f"exported poses of the shared frames differ (max {tdiff:.3g})")
     if rec_bad:
         probs.append(f"{rec_bad} shared frames have a different frames.jsonl record")
@@ -402,32 +465,40 @@ def check_pose_identity(stock_scan, arm_scan, stock_spec: dict, arm_spec: dict, 
             probs.append(f"low camera distance {geo['dist_max']:.3f} m > {DIST_MAX_M}")
         if geo["cam_z_min"] < CAM_Z_MIN_M:
             probs.append(f"camera height {geo['cam_z_min']:.3f} m < {CAM_Z_MIN_M}")
-    return {"ok": not probs, "problems": probs, "exported_pose_max_abs_diff": tdiff, "n_dropped": lr.get("n_dropped"), "n_moved": sum(1 for f in (lr.get("frames") or []) if f.get("az_shift_deg")),
+    return {"ok": not probs, "problems": probs, "exact": bool(exact), "tolerance": tol, "exported_pose_max_abs_diff": tdiff, "n_dropped": lr.get("n_dropped"), "n_moved": sum(1 for f in (lr.get("frames") or []) if f.get("az_shift_deg")),
             "n_raised_for_rim": lr.get("n_raised_for_rim"), "geometry": {k: v for k, v in geo.items() if k != "records_el"}}
 
 
-def check_sensor_identity(stock_gt: dict, arm_gt: dict) -> dict:
+def check_sensor_identity(stock_gt: dict, arm_gt: dict, tol: dict | None = None) -> dict:
     """Scene, sensor parameters (`lidar_params`: noise levels, persistent-bias amplitude / mix / field seed), pose-noise model, phone camera, table plane, items (apart from the per-item numbers that depend on
-    the frame set) and the generation provenance (seed, recipe, mesh-only record) must equal the stock capture's."""
+    the frame set) and the generation provenance (seed, recipe, mesh-only record) must equal the stock capture's: bit for bit with `tol` None, up to float64 round-off with `tol` {"rel", "abs"} (`_close`).
+    The result's `exact` says whether the bit-for-bit rule would have passed too."""
     probs: list[str] = []
+    exact = True
+
+    def same(x, y) -> bool:
+        nonlocal exact
+        ok_exact = _same(x, y)
+        exact &= ok_exact
+        return ok_exact or (tol is not None and _close(x, y, tol))
     for k in GT_SAME_KEYS:
-        if not _same(stock_gt.get(k), arm_gt.get(k)):
+        if not same(stock_gt.get(k), arm_gt.get(k)):
             probs.append(f"gt.json '{k}' differs from the stock capture")
     si, ai = stock_gt.get("items") or [], arm_gt.get("items") or []
     if len(si) != len(ai):
         probs.append("different number of items")
     for x, y in zip(si, ai):
-        d = sorted(k for k in set(x) | set(y) if k not in ITEM_VOLATILE and not _same(x.get(k), y.get(k)))
+        d = sorted(k for k in set(x) | set(y) if k not in ITEM_VOLATILE and not same(x.get(k), y.get(k)))
         if d:
             probs.append(f"item {x.get('id')}: fields differ from the stock capture: {d}")
     sp, ap = stock_gt.get("provenance") or {}, arm_gt.get("provenance") or {}
     for k in PROV_SAME_KEYS:
-        if not _same(sp.get(k), ap.get(k)):
+        if not same(sp.get(k), ap.get(k)):
             probs.append(f"provenance '{k}' differs from the stock capture")
     for k in sorted(k for k in sp if k.startswith("settle_")):
-        if not _same(sp.get(k), ap.get(k)):
+        if not same(sp.get(k), ap.get(k)):
             probs.append(f"provenance '{k}' differs from the stock capture")
-    return {"ok": not probs, "problems": probs[:14], "lidar_params_equal": _same(stock_gt.get("lidar_params"), arm_gt.get("lidar_params")),
+    return {"ok": not probs, "problems": probs[:14], "exact": bool(exact), "tolerance": tol, "lidar_params_equal": _close(stock_gt.get("lidar_params"), arm_gt.get("lidar_params"), tol),
             "field_seed": (arm_gt.get("lidar_params") or {}).get("field_seed"), "bias_amp_m": (arm_gt.get("lidar_params") or {}).get("bias_amp_m")}
 
 
@@ -510,8 +581,10 @@ def check_error_rows(out_root, arm: str, sid: str, manifest_row: dict | None = N
     return {"ok": not probs, "problems": probs}
 
 
-def qa_scene(row: dict, out_root, arm: str = ARM, manifest_row: dict | None = None, gt_pose: bool = True, qa_gate_dir=None, shared: bool = True) -> dict:
-    """Automatic QA of one scene's two captures.  Returns a record whose `ok` is true iff every gate passed; `reasons` lists the failures (never silently dropped)."""
+def qa_scene(row: dict, out_root, arm: str = ARM, manifest_row: dict | None = None, gt_pose: bool = True, qa_gate_dir=None, shared: bool = True, identity_tol: dict | None = None) -> dict:
+    """Automatic QA of one scene's two captures.  Returns a record whose `ok` is true iff every gate passed; `reasons` lists the failures (never silently dropped).
+    `identity_tol` (None = bit-for-bit, the production rule; {"rel", "abs"} = float64 round-off accepted, amendment B19) applies to the pose_identity and sensor_identity checks only and is recorded in the record
+    (`identity_tolerance`), with `identity_exact` = whether the bit-for-bit rule would have passed as well (None when the T2 scan is absent)."""
     sid = row["sid"]
     stock_scan = Path(row["stock_root"]) / "scans" / sid
     arm_scan = Path(out_root) / arm / "scans" / sid
@@ -538,8 +611,8 @@ def qa_scene(row: dict, out_root, arm: str = ARM, manifest_row: dict | None = No
         run("files_t2", lambda: check_files(arm_scan, N_STOCK + N_LOW))
         sg, ag = read_json(stock_scan / "gt.json"), read_json(arm_scan / "gt.json")
         ss, at = read_json(Path(row["stock_root"]) / "specs" / sid / "spec.json"), read_json(Path(out_root) / arm / "specs" / sid / "spec.json")
-        run("pose_identity", lambda: check_pose_identity(stock_scan, arm_scan, ss, at))
-        run("sensor_identity", lambda: check_sensor_identity(sg, ag))
+        run("pose_identity", lambda: check_pose_identity(stock_scan, arm_scan, ss, at, tol=identity_tol))
+        run("sensor_identity", lambda: check_sensor_identity(sg, ag, tol=identity_tol))
         run("provenance", lambda: check_provenance(ag, sg))
         if shared and ch["files_stock"]["ok"] and ch["files_t2"]["ok"]:
             run("shared_frames", lambda: shared_frame_stats(stock_scan, arm_scan))
@@ -558,6 +631,9 @@ def qa_scene(row: dict, out_root, arm: str = ARM, manifest_row: dict | None = No
     res["stock_ok"] = all(ch[k].get("ok") for k in STOCK_CHECKS if k in ch)
     res["t2_ok"] = all(v.get("ok") for k, v in ch.items() if k not in STOCK_CHECKS)
     res["ok"] = bool(res["stock_ok"] and res["t2_ok"])
+    res["identity_tolerance"] = identity_tol
+    idc = [ch.get(k) for k in ("pose_identity", "sensor_identity")]
+    res["identity_exact"] = bool(all(c.get("exact") for c in idc)) if all(isinstance(c, dict) and "exact" in c for c in idc) else None
     return res
 
 
@@ -877,7 +953,7 @@ def e2only_txt(sm: dict) -> str:
     return "".join(out)
 
 
-def e2only_scenes(acc: list[dict], qa_dir, out_root, arm: str = ARM, gate_dir=None, n_stock: int = N_STOCK) -> tuple[list[str], dict]:
+def e2only_scenes(acc: list[dict], qa_dir, out_root, arm: str = ARM, gate_dir=None, n_stock: int = N_STOCK, identity_tol: dict | None = None) -> tuple[list[str], dict]:
     """The scenes whose stock capture passes and whose T2 capture fails ONLY synth.qa_gate E2_near_plane (a pre-registered sensitivity analysis later removes the offending low frames; the scenes stay sealed
     like the rest), with the frames below the E2 fail threshold and each frame's minimum noise-free depth.  Inputs: the QA records, the per-frame depth minima of the T2 scan; deterministic."""
     qa_dir = Path(qa_dir)
@@ -889,6 +965,7 @@ def e2only_scenes(acc: list[dict], qa_dir, out_root, arm: str = ARM, gate_dir=No
         if not f.exists():
             continue
         q = json.loads(f.read_text())
+        check_qa_tolerance(q, identity_tol)
         if failure_class(q) != "e2_only":
             continue
         mins = per_frame_clean_min(Path(out_root) / arm / "scans" / sid)
@@ -904,7 +981,8 @@ def e2only_scenes(acc: list[dict], qa_dir, out_root, arm: str = ARM, gate_dir=No
                        "n_offending_low_frames": sum(o["kind"] == "low_frame" for o in off), "offending_frames": off}
         digest_in.append(sha256_text(f.read_text()) + ":" + ",".join(f"{o['frame']}={o['min_clean_depth_m']!r}" for o in off))
     ids = sorted(scenes)
-    summary = {"definition": f"stock capture passes (stock_ok) and the T2 capture fails ONLY synth.qa_gate {E2_GATE} (its only QA reason); offending frame = a frame of the T2 scan whose smallest noise-free depth "
+    summary = {"identity_tolerance": identity_tol,
+               "definition": f"stock capture passes (stock_ok) and the T2 capture fails ONLY synth.qa_gate {E2_GATE} (its only QA reason); offending frame = a frame of the T2 scan whose smallest noise-free depth "
                              f"(gt/depth_clean, finite, > 0) is below {E2_FAIL_M} m, the gate's fail threshold; the frame index is the position in the 32-frame T2 scan (0-23 shared stock frames, 24-31 the low frames)",
                "threshold_m": E2_FAIL_M, "n_scenes": len(ids), "scenes_without_offending_frame": [s for s in ids if not scenes[s]["n_offending_frames"]],
                "scenes_without_offending_low_frame": [s for s in ids if not scenes[s]["n_offending_low_frames"]],
@@ -913,8 +991,10 @@ def e2only_scenes(acc: list[dict], qa_dir, out_root, arm: str = ARM, gate_dir=No
     return ids, summary
 
 
-def build_lists(manifest_rows: list[dict], qa_dir, out_root, var_root=None, arm: str = ARM, ng2_list: list[str] | None = None, pool_index: dict | None = None, families: dict | None = None) -> tuple[list[str], dict]:
-    """The scene list (accepted PLATE CONFIRM scenes whose stock and T2 captures both pass QA, sorted) and the summary.  A pure function of the manifest and the QA JSONs: no clock, no randomness."""
+def build_lists(manifest_rows: list[dict], qa_dir, out_root, var_root=None, arm: str = ARM, ng2_list: list[str] | None = None, pool_index: dict | None = None, families: dict | None = None,
+                identity_tol: dict | None = None) -> tuple[list[str], dict]:
+    """The scene list (accepted PLATE CONFIRM scenes whose stock and T2 captures both pass QA, sorted) and the summary.  A pure function of the manifest and the QA JSONs: no clock, no randomness.
+    `identity_tol` is the identity tolerance the list is built with (None = bit for bit); every QA record must have been made with exactly that tolerance (`check_qa_tolerance`), so a list can never mix rules."""
     acc = accepted_plate_confirm(manifest_rows)
     qa_dir = Path(qa_dir)
     both, failures, pending, qa_bytes, qa_recs = [], {}, [], [], []
@@ -926,6 +1006,7 @@ def build_lists(manifest_rows: list[dict], qa_dir, out_root, var_root=None, arm:
             raw = f.read_text()
             qa_bytes.append(sha256_text(raw))
             q = json.loads(raw)
+            check_qa_tolerance(q, identity_tol)
             qa_recs.append(q)
             n_qa += 1
             stock_ok += bool(q.get("stock_ok"))
@@ -966,11 +1047,18 @@ def build_lists(manifest_rows: list[dict], qa_dir, out_root, var_root=None, arm:
                                      "scenes_any_mesh_in_old_pool": sum(1 for r in acc if r["scene"] in bset and scene_meta(r)["any_mesh_in_old_pool"]),
                                      "items_mass_suspect": sum(bool(it.get("mass_suspect")) for r in acc if r["scene"] in bset for it in r.get("items") or []),
                                      "items_mesh_in_old_pool": sum(bool(it.get("mesh_in_old_pool")) for r in acc if r["scene"] in bset for it in r.get("items") or []), "n_items": n_fresh + n_seen}
-    summary["scenes"] = {r["scene"]: {**scene_meta(r), "in_both_list": r["scene"] in bset} for r in acc}
+    qa_by = {q["sid"]: q for q in qa_recs}
+    summary["identity_tolerance"] = identity_tol
+    summary["identity"] = {"in_list_exact": sum(1 for s_ in both if qa_by[s_].get("identity_exact") is True), "in_list_roundoff_only": sum(1 for s_ in both if qa_by[s_].get("identity_exact") is False),
+                           "in_list_unknown": sum(1 for s_ in both if qa_by[s_].get("identity_exact") is None), "roundoff_only_scenes": sorted(s_ for s_ in both if qa_by[s_].get("identity_exact") is False)}
+    summary["scenes"] = {r["scene"]: {**scene_meta(r), "in_both_list": r["scene"] in bset, "identity_exact": (qa_by[r["scene"]].get("identity_exact") if r["scene"] in qa_by else None)} for r in acc}
     summary["join"] = {"manifest_items.mesh": "pool_v2_index.jsonl id", "manifest_items.family": "eval.poolwide_split.unit_of(category) (families.json key)", "manifest_items.family_fresh": "families.json[family].fresh",
                        "manifest_items.mesh_in_old_pool": "mesh id in the old 51-mesh pool (poolwide_ng2_manifest)", "manifest_items.mass_suspect": "pool_v2_index.jsonl mass_suspect"}
     summary["join_check"] = join_check(acc, pool_index, families)
-    summary["failure_breakdown"] = failure_breakdown(acc, {q["sid"]: q for q in qa_recs}, {r["scene"] for r in acc if dead_path(out_root, arm, r["scene"]).exists()})
+    dead_sids = {r["scene"] for r in acc if dead_path(out_root, arm, r["scene"]).exists()}
+    summary["failure_breakdown"] = failure_breakdown(acc, qa_by, dead_sids)
+    summary["failure_detail"] = {sid: {"class": failure_class(qa_by.get(sid), sid in dead_sids), "stock_ok": (qa_by[sid].get("stock_ok") if sid in qa_by else None),
+                                       "t2_ok": (qa_by[sid].get("t2_ok") if sid in qa_by else None), "dead": sid in dead_sids} for sid in sorted(failures)}
     if ng2_list is not None:       # the generation chain's own list of accepted plate CONFIRM scenes (lists/confirm_plate_accepted.txt): same definition, so the sets must agree (it is refreshed every ~15 min: small lags are normal)
         mine, theirs = {r["scene"] for r in acc}, set(ng2_list)
         summary["cross_check_ng2_list"] = {"n_chain_list": len(theirs), "only_in_manifest_rule": sorted(mine - theirs), "only_in_chain_list": sorted(theirs - mine)}
@@ -988,6 +1076,10 @@ def summary_markdown(sm: dict) -> str:
          f"* by recipe (scenes with both captures): v1 {sm['by_recipe']['v1']}, v2 {sm['by_recipe']['v2']}",
          "* by family status (scenes with both captures): " + ", ".join(f"{k} {v}" for k, v in sm["by_family_status"]["scenes"].items()) + "; items in fresh held-out families " + str(sm["by_family_status"]["items"]["fresh_family"]) + ", in seen families " + str(sm["by_family_status"]["items"]["seen_family"]),
          "* sensitivity counts: " + ", ".join(f"{k} {v}" for k, v in sm["sensitivity_counts"].items())]
+    if "identity_tolerance" in sm:
+        t, i = sm["identity_tolerance"], sm.get("identity") or {}
+        L.append("* identity checks (stock vs T2 shared frames): " + (f"float64 round-off accepted (relative {t['rel']:g}, absolute {t['abs']:g})" if t else "bit for bit (tolerance 0)")
+                 + f"; scenes in the list that are bit-identical {i.get('in_list_exact')}, within round-off only {i.get('in_list_roundoff_only')}, unknown {i.get('in_list_unknown')}")
     if "sensor_variants" in sm:
         L.append("* sensor variants present for the scenes in the list: " + ", ".join(f"{k} {v}" for k, v in sorted(sm["sensor_variants"].items())))
     if "cross_check_ng2_list" in sm:
@@ -1046,14 +1138,20 @@ def main(argv=None) -> int:
     p.add_argument("--max-fails", type=int, default=MAX_FAILS)
     p = sp.add_parser("qa"); src(p); p.add_argument("--out", required=True); p.add_argument("--arm", default=ARM); p.add_argument("--qa-dir", default=None); p.add_argument("--workers", type=int, default=1)
     p.add_argument("--no-gt-pose", action="store_true"); p.add_argument("--gate-dir", default=None, help="synth.qa_gate per-scene JSONs of the T2 scans"); p.add_argument("--sid", action="append", default=[])
+    p.add_argument("--identity-tol-rel", type=float, default=None, help="identity checks accept float64 round-off: relative tolerance (amendment B19; give both tolerances or neither = bit for bit)")
+    p.add_argument("--identity-tol-abs", type=float, default=None, help="absolute tolerance in the quantity's own unit (metres / dimensionless)")
     p = sp.add_parser("variants"); p.add_argument("--gen", required=True); p.add_argument("--label", required=True); p.add_argument("--scenes", required=True); p.add_argument("--out", required=True)
     p.add_argument("--variants", default="v3b_nom,v3b_high"); p.add_argument("--shard", default="0/1"); p.add_argument("--delete-raw", action="store_true")
     p.add_argument("--link-stock", action="store_true", help="instead of rendering: link the generation chain's own stock variants into OUT/var/<variant>/stock/<sid> (label must be 'stock')")
     p = sp.add_parser("lists"); p.add_argument("--manifest", default=f"{NG2}/manifest.jsonl"); p.add_argument("--out", required=True); p.add_argument("--qa-dir", default=None); p.add_argument("--dest", required=True)
     p.add_argument("--var", default=None); p.add_argument("--arm", default=ARM); p.add_argument("--ng2-list", default=None, help="the chain's lists/confirm_plate_accepted.txt (cross-check)")
     p.add_argument("--pool-index", default=None, help="pool_v2_index.jsonl (join check)"); p.add_argument("--families", default=None, help="plan/families.json (join check)")
+    p.add_argument("--identity-tol-rel", type=float, default=None, help="the identity tolerance the QA records must have been made with (refuses a mismatch); neither = bit for bit")
+    p.add_argument("--identity-tol-abs", type=float, default=None)
     p = sp.add_parser("e2only"); p.add_argument("--manifest", default=f"{NG2}/manifest.jsonl"); p.add_argument("--out", required=True); p.add_argument("--qa-dir", default=None); p.add_argument("--gate-dir", default=None)
     p.add_argument("--dest", required=True); p.add_argument("--arm", default=ARM)
+    p.add_argument("--identity-tol-rel", type=float, default=None, help="the identity tolerance the QA records must have been made with (refuses a mismatch); neither = bit for bit")
+    p.add_argument("--identity-tol-abs", type=float, default=None)
     p = sp.add_parser("retry-dead"); p.add_argument("--out", required=True); p.add_argument("--arm", default=None)
     p = sp.add_parser("validate"); p.add_argument("--rows", required=True); p.add_argument("--out", required=True); p.add_argument("--json", required=True)
     p.add_argument("--ref-t2", default=None, help="root of existing low-ring T2 scans (DEV: $S/lowring/arms/T2)"); p.add_argument("--var", default=None, help="variant root (var/<variant>/<stock|T2>/<sid>)")
@@ -1090,6 +1188,11 @@ def main(argv=None) -> int:
     if a.cmd == "retry-dead":
         print(retry_dead(a.out, a.arm), "dead markers cleared")
         return 0
+    if a.cmd in ("qa", "lists", "e2only"):
+        try:
+            itol = make_tol(a.identity_tol_rel, a.identity_tol_abs)
+        except ValueError as e:
+            raise SystemExit(f"REFUSED: {e}")
     if a.cmd == "qa":
         rows = _load_rows(a)
         if a.sid:
@@ -1100,7 +1203,7 @@ def main(argv=None) -> int:
         todo = [r for r in rows if (Path(a.out) / a.arm / "scans" / r["sid"] / "gt.json").exists() or dead_path(a.out, a.arm, r["sid"]).exists()]
 
         def one(r):
-            q = qa_scene(r, a.out, a.arm, mrows.get(r["sid"]), gt_pose=not a.no_gt_pose, qa_gate_dir=a.gate_dir)
+            q = qa_scene(r, a.out, a.arm, mrows.get(r["sid"]), gt_pose=not a.no_gt_pose, qa_gate_dir=a.gate_dir, identity_tol=itol)
             (qd / f"{r['sid']}.json").write_text(json.dumps(q, indent=1, sort_keys=True, default=float))
             return r["sid"], q["ok"], q["reasons"][:2]
         if a.workers > 1:
@@ -1125,7 +1228,7 @@ def main(argv=None) -> int:
         print(f"made {len(r['made'])}, skipped {len(r['skipped'])}, failed {len(r['failed'])}")
         return 0 if not r["failed"] else 2
     if a.cmd == "e2only":
-        ids, sm = e2only_scenes(accepted_plate_confirm(read_jsonl(a.manifest)), a.qa_dir or f"{a.out}/qa", a.out, a.arm, a.gate_dir)
+        ids, sm = e2only_scenes(accepted_plate_confirm(read_jsonl(a.manifest)), a.qa_dir or f"{a.out}/qa", a.out, a.arm, a.gate_dir, identity_tol=itol)
         d = Path(a.dest)
         d.mkdir(parents=True, exist_ok=True)
         (d / "confirm_plates_e2only.txt").write_text(e2only_txt(sm))
@@ -1136,7 +1239,7 @@ def main(argv=None) -> int:
         ng2 = [x.strip() for x in open(a.ng2_list) if x.strip()] if a.ng2_list and Path(a.ng2_list).exists() else None
         pidx = {r["id"]: r for r in read_jsonl(a.pool_index)} if a.pool_index and Path(a.pool_index).exists() else None
         fam = read_json(a.families) if a.families and Path(a.families).exists() else None
-        both, summary = build_lists(read_jsonl(a.manifest), a.qa_dir or f"{a.out}/qa", a.out, a.var, a.arm, ng2, pidx, fam)
+        both, summary = build_lists(read_jsonl(a.manifest), a.qa_dir or f"{a.out}/qa", a.out, a.var, a.arm, ng2, pidx, fam, identity_tol=itol)
         d = Path(a.dest)
         d.mkdir(parents=True, exist_ok=True)
         (d / "confirm_plates_both.txt").write_text("".join(s + "\n" for s in both))
