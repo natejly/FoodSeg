@@ -1,0 +1,19 @@
+# array 35730130 (cw_l: 2 tasks). Call 2: task 1 has just ended and failed, squeue no longer lists it, but accounting has not
+# caught up yet (sacct still says RUNNING). Its FAILED state must be fetched at call 3 although the unfinished count is
+# unchanged since call 2 (the baseline must not advance on an answer in which sacct and squeue disagree).
+@squeue 1
+35730130_1|cw_l|RUNNING|None|0:30|10:00
+35730130_2|cw_l|RUNNING|None|0:30|10:00
+@sacct 1
+35730130_1|cw_l|RUNNING|0:0|00:00:30|Unknown
+35730130_2|cw_l|RUNNING|0:0|00:00:30|Unknown
+@squeue 2
+35730130_2|cw_l|RUNNING|None|1:00|10:00
+@sacct 2
+35730130_1|cw_l|RUNNING|0:0|00:00:55|Unknown
+35730130_2|cw_l|RUNNING|0:0|00:01:00|Unknown
+@squeue 3
+35730130_2|cw_l|RUNNING|None|1:30|10:00
+@sacct 3
+35730130_1|cw_l|FAILED|1:0|00:00:56|2026-12-04T13:10:56
+35730130_2|cw_l|RUNNING|0:0|00:01:30|Unknown

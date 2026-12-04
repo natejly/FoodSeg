@@ -1,0 +1,5 @@
+# same chain on Bouchet as recorded: the scheduler cancels the dependent job itself (kill_invalid_depend): CANCELLED, exit 0:0
+@squeue 1
+@sacct 1
+35730030|cw_dep_a|FAILED|1:0|00:00:03|2026-12-04T13:10:03
+35730031|cw_dep_b|CANCELLED|0:0|00:00:00|2026-12-04T13:10:07

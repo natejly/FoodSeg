@@ -1,0 +1,18 @@
+# A = array 35730074 (3 done at 10 min, 1 running for 4 min -> 6 min left); B = array 35730075 (2 done at 5 min, 1 running for 1 min,
+# 1 pending, throttle 1: the pending task starts after 4 min and takes 5 -> 9 min left); C = plain job 35730076 waiting on a dependency.
+# parallel A,B -> 9 min (the slowest); chain A,B -> 15 min; chain A,B,C -> no estimate yet for C.
+@squeue 1
+35730074_4|cw_a|RUNNING|None|4:00|2:00:00
+35730075_[4%1]|cw_b|PENDING|JobArrayTaskLimit|0:00|2:00:00
+35730075_3|cw_b|RUNNING|None|1:00|2:00:00
+35730076|cw_c|PENDING|Dependency|0:00|2:00:00
+@sacct 1
+35730074_1|cw_a|COMPLETED|0:0|00:10:00|2026-12-04T12:00:00
+35730074_2|cw_a|COMPLETED|0:0|00:10:00|2026-12-04T12:00:00
+35730074_3|cw_a|COMPLETED|0:0|00:10:00|2026-12-04T12:00:00
+35730074_4|cw_a|RUNNING|0:0|00:04:00|Unknown
+35730075_1|cw_b|COMPLETED|0:0|00:05:00|2026-12-04T12:00:00
+35730075_2|cw_b|COMPLETED|0:0|00:05:00|2026-12-04T12:00:00
+35730075_3|cw_b|RUNNING|0:0|00:01:00|Unknown
+35730075_[4%1]|cw_b|PENDING|0:0|00:00:00|Unknown
+35730076|cw_c|PENDING|0:0|00:00:00|Unknown

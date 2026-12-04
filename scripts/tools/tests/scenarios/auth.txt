@@ -1,0 +1,2 @@
+# the control master is gone: what it said on 2026-12-03 (user and host replaced)
+@ssh_from 1 fail 255 USER@login.example.org: Permission denied (keyboard-interactive).

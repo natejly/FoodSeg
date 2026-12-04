@@ -1,0 +1,33 @@
+# array 35730010 (cw_f: 4 tasks, throttle 2). Task 1 FAILED (exit 1:0) at call 2 while three tasks are still queued or running.
+# Calls 3-4: the rest completes (used by the --ignore-fail run).
+@squeue 1
+35730010_[3-4%2]|cw_f|PENDING|JobArrayTaskLimit|0:00|10:00
+35730010_1|cw_f|RUNNING|None|0:05|10:00
+35730010_2|cw_f|RUNNING|None|0:05|10:00
+@sacct 1
+35730010_1|cw_f|RUNNING|0:0|00:00:05|Unknown
+35730010_2|cw_f|RUNNING|0:0|00:00:05|Unknown
+35730010_[3-4%2]|cw_f|PENDING|0:0|00:00:00|Unknown
+@squeue 2
+35730010_[4%2]|cw_f|PENDING|JobArrayTaskLimit|0:00|10:00
+35730010_2|cw_f|RUNNING|None|0:25|10:00
+35730010_3|cw_f|RUNNING|None|0:05|10:00
+@sacct 2
+35730010_1|cw_f|FAILED|1:0|00:00:20|2026-12-04T13:10:20
+35730010_2|cw_f|RUNNING|0:0|00:00:25|Unknown
+35730010_3|cw_f|RUNNING|0:0|00:00:05|Unknown
+35730010_[4%2]|cw_f|PENDING|0:0|00:00:00|Unknown
+@squeue 3
+35730010_3|cw_f|RUNNING|None|0:35|10:00
+35730010_4|cw_f|RUNNING|None|0:05|10:00
+@sacct 3
+35730010_1|cw_f|FAILED|1:0|00:00:20|2026-12-04T13:10:20
+35730010_2|cw_f|COMPLETED|0:0|00:00:30|2026-12-04T13:10:35
+35730010_3|cw_f|RUNNING|0:0|00:00:35|Unknown
+35730010_4|cw_f|RUNNING|0:0|00:00:05|Unknown
+@squeue 4
+@sacct 4
+35730010_1|cw_f|FAILED|1:0|00:00:20|2026-12-04T13:10:20
+35730010_2|cw_f|COMPLETED|0:0|00:00:30|2026-12-04T13:10:35
+35730010_3|cw_f|COMPLETED|0:0|00:00:40|2026-12-04T13:11:00
+35730010_4|cw_f|COMPLETED|0:0|00:00:30|2026-12-04T13:11:20

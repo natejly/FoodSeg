@@ -1,0 +1,11 @@
+# scheduler hiccup: call 3 squeue is EMPTY (rc 0) while sacct still says RUNNING. The job really ends at call 6.
+@squeue 1
+35730050|cw_h|RUNNING|None|1:00|1:00:00
+@squeue 3
+@sacct 3
+35730050|cw_h|RUNNING|0:0|00:03:00|Unknown
+@squeue 4
+35730050|cw_h|RUNNING|None|4:00|1:00:00
+@squeue 6
+@sacct 6
+35730050|cw_h|COMPLETED|0:0|00:05:30|2026-12-04T13:15:30

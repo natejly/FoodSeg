@@ -1,0 +1,7 @@
+# call 3: the ssh call itself hangs (killed by the timeout). The job ends at call 5.
+@squeue 1
+35730053|cw_h|RUNNING|None|1:00|1:00:00
+@ssh 3 hang
+@squeue 5
+@sacct 5
+35730053|cw_h|COMPLETED|0:0|00:05:00|2026-12-04T13:15:00

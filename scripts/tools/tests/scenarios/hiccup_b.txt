@@ -1,0 +1,11 @@
+# call 3: squeue empty (rc 0) AND sacct empty (rc 0): nothing confirms the end of a job that was seen running -> keep waiting.
+# calls 4-5 the same, so this also covers "two consecutive empty polls". The job really ends at call 7.
+@squeue 1
+35730051|cw_h|RUNNING|None|1:00|1:00:00
+@squeue 3
+@sacct 3
+@squeue 6
+35730051|cw_h|RUNNING|None|6:00|1:00:00
+@squeue 7
+@sacct 7
+35730051|cw_h|COMPLETED|0:0|00:07:00|2026-12-04T13:17:00

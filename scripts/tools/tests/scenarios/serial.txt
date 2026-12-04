@@ -1,0 +1,6 @@
+# two waiters share the lock; the job ends at call 4
+@squeue 1
+35730120|cw_s|RUNNING|None|1:00|1:00:00
+@squeue 4
+@sacct 4
+35730120|cw_s|COMPLETED|0:0|00:04:00|2026-12-04T13:14:00

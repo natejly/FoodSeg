@@ -1,0 +1,7 @@
+#!/bin/bash
+HERE=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
+. "$HERE/replay.sh"
+echo "$STUB_POLL $*" >>"$STUB_STATE/squeue.calls"
+rc=$(stub_value squeue_rc "$STUB_POLL")
+if [ "${rc:-0}" != 0 ]; then stub_section squeue "$STUB_POLL" >&2; exit "$rc"; fi
+stub_section squeue "$STUB_POLL"

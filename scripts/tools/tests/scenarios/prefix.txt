@@ -1,0 +1,32 @@
+# --prefix cw_p: two jobs at call 1, a third (35730104) appears at call 2 and must be picked up; 35730103 (other_x) is not ours.
+# a ends at call 3, b at call 4, c (the late one) at call 5.
+@squeue 1
+35730101|cw_p_a|RUNNING|None|1:00|1:00:00
+35730102|cw_p_b|RUNNING|None|1:00|1:00:00
+35730103|other_x|RUNNING|None|1:00|1:00:00
+@squeue 2
+35730101|cw_p_a|RUNNING|None|2:00|1:00:00
+35730102|cw_p_b|RUNNING|None|2:00|1:00:00
+35730103|other_x|RUNNING|None|2:00|1:00:00
+35730104|cw_p_c|PENDING|Resources|0:00|1:00:00
+@squeue 3
+35730102|cw_p_b|RUNNING|None|3:00|1:00:00
+35730103|other_x|RUNNING|None|3:00|1:00:00
+35730104|cw_p_c|RUNNING|None|0:30|1:00:00
+@sacct 3
+35730101|cw_p_a|COMPLETED|0:0|00:02:30|2026-12-04T13:12:30
+35730102|cw_p_b|RUNNING|0:0|00:03:00|Unknown
+35730104|cw_p_c|RUNNING|0:0|00:00:30|Unknown
+@squeue 4
+35730103|other_x|RUNNING|None|4:00|1:00:00
+35730104|cw_p_c|RUNNING|None|1:30|1:00:00
+@sacct 4
+35730101|cw_p_a|COMPLETED|0:0|00:02:30|2026-12-04T13:12:30
+35730102|cw_p_b|COMPLETED|0:0|00:03:30|2026-12-04T13:13:30
+35730104|cw_p_c|RUNNING|0:0|00:01:30|Unknown
+@squeue 5
+35730103|other_x|RUNNING|None|5:00|1:00:00
+@sacct 5
+35730101|cw_p_a|COMPLETED|0:0|00:02:30|2026-12-04T13:12:30
+35730102|cw_p_b|COMPLETED|0:0|00:03:30|2026-12-04T13:13:30
+35730104|cw_p_c|COMPLETED|0:0|00:02:00|2026-12-04T13:15:00

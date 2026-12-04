@@ -1,0 +1,14 @@
+#!/bin/bash
+# the real sacct returns only the records of the requested jobs (-j list; an array id gives all its tasks) or, with -u, the
+# recent jobs of the user
+HERE=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
+. "$HERE/replay.sh"
+echo "$STUB_POLL $*" >>"$STUB_STATE/sacct.calls"
+list=; recent=0
+while [ $# -gt 0 ]; do case $1 in -j) list=$2; shift 2 ;; -u) recent=1; shift 2 ;; *) shift ;; esac; done
+rc=$(stub_value sacct_rc "$STUB_POLL")
+if [ "${rc:-0}" != 0 ]; then stub_section sacct "$STUB_POLL" >&2; exit "$rc"; fi
+if [ "$recent" = 1 ]; then stub_section sacct_recent "$STUB_POLL"; exit 0; fi
+stub_section sacct "$STUB_POLL" | awk -F'|' -v list="$list" 'BEGIN { n = split(list, a, ","); for (i = 1; i <= n; i++) w[a[i]] = 1 }
+  { id = $1; p = index(id, "_"); b = (p > 0) ? substr(id, 1, p - 1) : id; if (b in w || id in w) print }'
+exit "${rc:-0}"

@@ -1,0 +1,22 @@
+#!/bin/bash
+# stub ssh for the cluster_wait tests: no network. It runs the REMOTE COMMAND locally with bash, with stub squeue / sacct first
+# on PATH that replay the recorded shapes of the scenario ($STUB_SCENARIO). Env: STUB_SCENARIO STUB_STATE STUB_WORK [STUB_DELAY]
+HERE=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+. "$HERE/replay.sh"
+cmd=${*: -1}
+n=$( ( flock 8; v=$(( $(cat "$STUB_STATE/n" 2>/dev/null || echo 0) + 1 )); echo "$v" >"$STUB_STATE/n"; echo "$v" ) 8>"$STUB_STATE/n.lock" )
+echo "$n ${*:1:$#-1}" >>"$STUB_STATE/args.log"
+start=$(date +%s%N)
+log_end() { echo "$n $start $(date +%s%N)" >>"$STUB_STATE/calls.log"; }
+trap 'log_end; exit 143' TERM
+[ -n "${STUB_DELAY:-}" ] && sleep "$STUB_DELAY"
+mode=$(stub_exact ssh "$n"); [ -n "$mode" ] || mode=$(stub_value ssh_from "$n"); [ -n "$mode" ] || mode=ok
+while read -r p; do [ -n "$p" ] && touch "$STUB_WORK/$p"; done < <(awk -v n="$n" '$1 == "@touch" && ($2 + 0) == n { print $3 }' "$STUB_SCENARIO")
+case $mode in
+  hang*) sleep 3600 & spid=$!; trap 'kill $spid 2>/dev/null; log_end; exit 143' TERM; wait $spid; log_end; exit 0 ;;
+  fail*) set -- $mode; rc=$2; shift 2; echo "$*" >&2; log_end; exit "$rc" ;;
+esac
+STUB_POLL=$n PATH="$HERE/slurm:$PATH" bash -c "$cmd"
+rc=$?
+log_end
+exit $rc

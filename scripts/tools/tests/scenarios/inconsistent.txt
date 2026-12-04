@@ -1,0 +1,5 @@
+# a job is seen running at call 1; from call 2 on squeue says nothing (rc 0) and sacct has no record: nothing can confirm that it ended
+@squeue 1
+35730140|cw_i|RUNNING|None|1:00|1:00:00
+@squeue 2
+@sacct 2

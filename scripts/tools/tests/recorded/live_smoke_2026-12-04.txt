@@ -1,0 +1,53 @@
+LIVE SMOKE TEST of cluster_wait.sh on Bouchet, 2026-12-04 (own jobs cw_smoke*, partition day, 1 core, --nice=1000; job states only).
+Three waiters ran at the same time on the default 50 s interval (all through the one shared lock); the array waiter was started with
+--max-minutes 0.75 and re-issued, as an agent does after exit 4. Clock offset local-minus-cluster at submission: 0.45 s (ssh latency included).
+
+== sacct of the three jobs (cluster clock, EST)
+35731039|cw_smoke|COMPLETED|0:0|00:01:32|2026-12-04T13:40:27|2026-12-04T13:41:59
+35731040|cw_smoke_f|FAILED|3:0|00:00:42|2026-12-04T13:40:27|2026-12-04T13:41:09
+35731041_1|cw_smoke_a|COMPLETED|0:0|00:00:32|2026-12-04T13:40:27|2026-12-04T13:40:59
+35731041_2|cw_smoke_a|COMPLETED|0:0|00:00:32|2026-12-04T13:40:27|2026-12-04T13:40:59
+35731041_3|cw_smoke_a|COMPLETED|0:0|00:00:31|2026-12-04T13:45:03|2026-12-04T13:45:34
+35731041_4|cw_smoke_a|COMPLETED|0:0|00:00:31|2026-12-04T13:45:03|2026-12-04T13:45:34
+
+== seconds between the end of the job (sacct End) and the exit of its waiter (local clock converted with TZ=America/New_York)
+cw_smoke   sleep 90, COMPLETED : End 13:41:59 EST, waiter exit 13:42:07 EST -> 8.4 s   (exit 0, 5 polls)
+cw_smoke_f exit 3,   FAILED    : End 13:41:09 EST, waiter exit 13:41:13 EST -> 4.2 s   (exit 2, 4 polls)
+cw_smoke_a 4-task array        : last task End 13:45:34 EST, waiter exit 13:46:05 EST -> 31.1 s (exit 0, 9 polls; 6m40s waited)
+(the bound is one poll interval, 45-55 s, plus about 1-2 s for the call)
+
+== ssh call per poll (median of each waiter, from its own output): 0.41 s, 0.42 s, 0.47 s, 0.39 s; calls that also run sacct take 0.8-1.9 s
+
+== array waiter, first run (budget 0.75 min, array still PENDING 45 s after submission: no estimate, honestly)
+cluster_wait: exit 4 - time budget of 0.75 min used up; nothing wrong: run the SAME command again now
+now 2026-12-04 13:39:24 EST / 12:39:24 CST; waited 45s of 0.75 min; polls 2; ssh 0.47 s/call
+watching: jobs 35731041
+35731041 cw_smoke_a [array, 4 tasks]: PENDING 4 (None)
+counts: PENDING 4
+failed: none
+eta 35731041 cw_smoke_a: no estimate yet (no task has finished; 0 running, 4 pending)
+eta method: median sacct Elapsed of the finished tasks; pending tasks packed onto the slots running now (running tasks credited with their elapsed time); chain stages added; no finished task = no esti
+
+== failing-job waiter output
+cluster_wait: exit 2 - 1 failure(s); every other watched job has ended
+now 2026-12-04 13:41:13 EST / 12:41:13 CST; waited 2m35s of 110 min; polls 4; ssh 0.42 s/call
+watching: jobs 35731040
+35731040 cw_smoke_f: FAILED (exit 3:0)
+counts: FAILED 1
+failed: 35731040 cw_smoke_f FAILED exit 3:0
+
+== main smoke waiter output
+cluster_wait: exit 0 - all 1 watched job id(s) have left the queue, no failure state
+now 2026-12-04 13:42:07 EST / 12:42:07 CST; waited 3m29s of 110 min; polls 5; ssh 0.41 s/call
+watching: jobs 35731039
+35731039 cw_smoke: COMPLETED
+counts: COMPLETED 1
+failed: none
+
+== array waiter, second run
+cluster_wait: exit 0 - all 1 watched job id(s) have left the queue, no failure state
+now 2026-12-04 13:46:05 EST / 12:46:05 CST; waited 6m40s of 110 min; polls 9; ssh 0.39 s/call
+watching: jobs 35731041
+35731041 cw_smoke_a [array, 4 tasks]: COMPLETED 4
+counts: COMPLETED 4
+failed: none

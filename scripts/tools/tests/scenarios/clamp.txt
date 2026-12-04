@@ -1,0 +1,3 @@
+# the done marker exists at the first call (used to check the argument clamps without waiting)
+@squeue 1
+@touch 1 DONE

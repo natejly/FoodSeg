@@ -1,0 +1,2 @@
+# the shared connection never answers
+@ssh_from 1 fail 255 ssh: connect to host login.example.org port 22: Connection timed out

@@ -1,0 +1,17 @@
+# Replay of REAL recorded polls (tests/recorded/snap.*, jobs cw_rec_*, 2026-12-04 EST). Call N below = snapshot as noted.
+# call 1 = recorded/snap.04
+@squeue 1
+35729701_[5-6%2]|cw_rec_arr|PENDING|JobArrayTaskLimit|0:00|3:00
+35729701_3|cw_rec_arr|RUNNING|None|0:05|3:00
+35729701_4|cw_rec_arr|RUNNING|None|0:05|3:00
+35729704|cw_rec_to|RUNNING|None|0:27|1:00
+@sacct 1
+35729702|cw_rec_fail|FAILED|3:0|00:00:00|2026-12-04T13:19:29
+35729703|cw_rec_dep|CANCELLED|0:0|00:00:00|2026-12-04T13:19:33
+35729704|cw_rec_to|RUNNING|0:0|00:00:27|Unknown
+35729705|cw_rec_cancel|CANCELLED by 12345|0:0|00:00:00|2026-12-04T13:19:33
+35729701_1|cw_rec_arr|COMPLETED|0:0|00:00:20|2026-12-04T13:19:49
+35729701_2|cw_rec_arr|COMPLETED|0:0|00:00:20|2026-12-04T13:19:49
+35729701_3|cw_rec_arr|RUNNING|0:0|00:00:05|Unknown
+35729701_4|cw_rec_arr|RUNNING|0:0|00:00:05|Unknown
+35729701_[5-6%2]|cw_rec_arr|PENDING|0:0|00:00:00|Unknown

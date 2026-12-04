@@ -1,0 +1,5 @@
+# job 35730040 keeps running; the fail marker FAIL appears before call 2, the done marker DONE before call 3
+@squeue 1
+35730040|cw_m|RUNNING|None|1:00|1:00:00
+@touch 2 FAIL
+@touch 3 DONE

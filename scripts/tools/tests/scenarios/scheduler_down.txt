@@ -1,0 +1,9 @@
+# the scheduler is down from call 2 on: squeue and sacct both fail
+@squeue 1
+35730141|cw_i|RUNNING|None|1:00|1:00:00
+@squeue 2
+squeue: error: slurm_load_jobs error: Unable to contact slurm controller (connect failure)
+@squeue_rc 2 1
+@sacct 2
+sacct: error: slurmdbd: Sending PersistInit msg: Connection refused
+@sacct_rc 2 1

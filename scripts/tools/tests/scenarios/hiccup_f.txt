@@ -1,0 +1,24 @@
+# array 35730055 (cw_h: 4 tasks, throttle 2). Call 2: squeue empty (rc 0), the database still shows the array as running -> not finished.
+@squeue 1
+35730055_[3-4%2]|cw_h|PENDING|JobArrayTaskLimit|0:00|10:00
+35730055_1|cw_h|RUNNING|None|0:05|10:00
+35730055_2|cw_h|RUNNING|None|0:05|10:00
+@sacct 1
+35730055_1|cw_h|RUNNING|0:0|00:00:05|Unknown
+35730055_2|cw_h|RUNNING|0:0|00:00:05|Unknown
+35730055_[3-4%2]|cw_h|PENDING|0:0|00:00:00|Unknown
+@squeue 2
+@sacct 2
+35730055_1|cw_h|RUNNING|0:0|00:00:15|Unknown
+35730055_2|cw_h|RUNNING|0:0|00:00:15|Unknown
+35730055_[3-4%2]|cw_h|PENDING|0:0|00:00:00|Unknown
+@squeue 3
+35730055_[3-4%2]|cw_h|PENDING|JobArrayTaskLimit|0:00|10:00
+35730055_1|cw_h|RUNNING|None|0:25|10:00
+35730055_2|cw_h|RUNNING|None|0:25|10:00
+@squeue 4
+@sacct 4
+35730055_1|cw_h|COMPLETED|0:0|00:00:30|2026-12-04T13:10:30
+35730055_2|cw_h|COMPLETED|0:0|00:00:30|2026-12-04T13:10:30
+35730055_3|cw_h|COMPLETED|0:0|00:00:30|2026-12-04T13:11:00
+35730055_4|cw_h|COMPLETED|0:0|00:00:30|2026-12-04T13:11:00

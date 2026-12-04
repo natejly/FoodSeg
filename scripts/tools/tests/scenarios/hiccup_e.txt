@@ -1,0 +1,12 @@
+# the very FIRST poll hits a hiccup: squeue empty (rc 0) and sacct failing. The job is not known yet, so this must not end as
+# "nothing matched" (exit 5) nor as "finished". It runs from call 2 and ends at call 4.
+@squeue 1
+@sacct 1
+sacct: error: slurmdbd: Sending PersistInit msg: Connection refused
+@sacct_rc 1 1
+@squeue 2
+35730054|cw_h|RUNNING|None|0:10|1:00:00
+@sacct_rc 2 0
+@squeue 4
+@sacct 4
+35730054|cw_h|COMPLETED|0:0|00:01:00|2026-12-04T13:11:00

@@ -1,0 +1,5 @@
+# the account has one unrelated job; a wrong id / a wrong prefix matches nothing
+@squeue 1
+35730099|other_job|RUNNING|None|1:00|1:00:00
+@sacct 1
+35730099|other_job|RUNNING|0:0|00:01:00|Unknown

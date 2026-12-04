@@ -63,10 +63,16 @@
   NEW agent with a self-contained brief that points at the track's doc and `STATUS.md`. Every later step of a resumed
   agent carries its whole history. Resume an agent only while it is mid-task, or for a short correction to what it is
   doing right now. Each track therefore ends with its doc and `STATUS.md` complete enough for a fresh agent to continue.
-- **One long wait per cluster job.** After submitting, start ONE background wait that exits only when the job, or the
-  whole dependency chain, has finished or failed, with a timeout sized to the expected queue and run time (GPU queue:
-  at least 1 h). No periodic ticks, idle timers or several watchers on the same job, and no "still waiting" turns.
-  Chain dependent jobs with `sbatch --dependency` so one wait covers the chain. Do any useful local work before the wait.
+- **One long wait per cluster job, always with `scripts/tools/cluster_wait.sh`** (docs/CLUSTER_WAIT.md). After submitting,
+  wait with that script as ONE background command: no hand-written sleep or polling loops, no fixed long sleeps, no second
+  watcher on the same job, no "still waiting" turns. It polls every ~50 s through one locked ssh call and wakes you within
+  about a minute of the end: exit 0 = done, 2 = a job failed (ids printed), 3 = connection lost (the owner is needed: do not
+  retry in a loop), 4 = its 110-minute budget ran out (re-issue the SAME command immediately), 5 = nothing matched. Chain
+  dependent jobs with `sbatch --dependency` so one wait covers the chain. Give time estimates only from
+  `scripts/tools/cluster_eta.sh` (measured throughput; "no estimate yet" is an answer), never from a guess. Do any useful
+  local work before the wait. Examples (ids from `sbatch --parsable`):
+  `bash scripts/tools/cluster_wait.sh --chain "$J1,$J2,$J3"` and
+  `bash scripts/tools/cluster_wait.sh --prefix vfz_ --marker "$S/valdev/DONE" --fail-marker "$S/valdev/FAILED"`.
 - **Compact by handoff.** A subagent cannot be compacted on demand from outside. At each milestone (a stage scored, a
   result committed), an agent with a long history writes its state to the doc and `STATUS.md` and ENDS; the next stage
   goes to a fresh agent. Do not keep one agent alive across unrelated stages.
