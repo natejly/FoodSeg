@@ -24,10 +24,10 @@ VPID=""
 serve() {   # model, served name, gpu mem util, max len, images
   PORT=$((8000 + (SLURM_JOB_ID + RANDOM) % 500)); export OPENAI_BASE_URL=http://localhost:$PORT/v1
   ( source $P/envs/vlm/bin/activate; export LD_LIBRARY_PATH=$P/envs/thesis/lib:${LD_LIBRARY_PATH:-} VLLM_USE_FLASHINFER_SAMPLER=0 VLLM_USE_DEEP_GEMM=0
-    exec vllm serve "$1" --served-model-name "$2" --port $PORT --max-model-len $4 --gpu-memory-utilization $3 --limit-mm-per-prompt "{\"image\":$5}" --max-num-seqs 64 ) > $LOG/vllm-$SLURM_JOB_ID-$MODE-$2.log 2>&1 &
+    exec vllm serve "$1" --served-model-name "$2" --port $PORT --max-model-len $4 --gpu-memory-utilization $3 --limit-mm-per-prompt "{\"image\":$5}" --max-num-seqs 64 ) > $LOG/vllm-$SLURM_JOB_ID-$MODE-${2//\//_}.log 2>&1 &
   VPID=$!
   up=0; for i in $(seq 1 480); do curl -sf http://localhost:$PORT/health >/dev/null && { up=1; break; }; kill -0 $VPID 2>/dev/null || break; sleep 5; done
-  [ $up = 1 ] || { echo "FATAL: vLLM $2 did not start"; tail -25 $LOG/vllm-$SLURM_JOB_ID-$MODE-$2.log; exit 1; }
+  [ $up = 1 ] || { echo "FATAL: vLLM $2 did not start"; tail -25 $LOG/vllm-$SLURM_JOB_ID-$MODE-${2//\//_}.log; exit 1; }
 }
 unserve() { pkill -P $VPID 2>/dev/null; kill $VPID 2>/dev/null; wait $VPID 2>/dev/null; sleep 10; VPID=""; }
 trap '[ -n "$VPID" ] && { pkill -P $VPID 2>/dev/null; kill $VPID 2>/dev/null; }' EXIT
