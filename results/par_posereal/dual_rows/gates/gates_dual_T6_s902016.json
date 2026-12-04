@@ -1,0 +1,33 @@
+{
+ "status": "PASS",
+ "env_drift": false,
+ "stop": false,
+ "per_arm": {
+  "T6": {
+   "n_scenes": 1,
+   "n_items": 5,
+   "item_set_equal": true,
+   "missing_in_new": [],
+   "extra_in_new": [],
+   "rel_basis": "volume",
+   "status": "PASS",
+   "path_equal": true,
+   "max_abs_diff_ml": 0.0,
+   "max_rel_diff": 0.0,
+   "worst_item": [
+    "s902016",
+    1
+   ],
+   "path_changed": [],
+   "max_abs_diff_gt_ml": 0.0,
+   "name_mismatches": 0,
+   "scenes_missing": [],
+   "extra_items": [],
+   "status_on_published_items": "PASS",
+   "max_abs_diff_ml_published_items": 0.0,
+   "extra_items_mode": "report",
+   "extra_items_tolerated": false,
+   "duplicate_items": []
+  }
+ }
+}
