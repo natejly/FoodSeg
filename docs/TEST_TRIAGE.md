@@ -1,6 +1,6 @@
 # Test triage: 6 failing tests and 4 collection errors (track PAR/testtriage)
 
-Status 2026-12-04. Report only: no file was edited, no fix applied. Code state: branch `par-tracks` at `0ea45f16`. `pipeline/` at HEAD differs from the sealed commit `c07844f3` (tag `seal/c07844f3`) by 16 ADDED files (family M, valdev, valcap, the clean-up inventory; among them `eval/famm_run.py`, one of the five entry points) and no modified or deleted one (`git diff --name-status c07844f3 HEAD -- pipeline`, saved as `diff_sealed_vs_head_names.txt`); none of the nine test modules or the code they test changed, so what is found on HEAD holds for the sealed code. Raw logs, probes and the import closure: `/home/nate/data/foodseg_par/testtriage/` (called `$T` below).
+Status 2026-12-04. Report only: no existing file was edited and no fix applied; this document is the only file added to the repository, the probes and logs live outside it. Code state: branch `par-tracks` at `0ea45f16`. `pipeline/` at HEAD differs from the sealed commit `c07844f3` (tag `seal/c07844f3`) by 16 ADDED files (family M, valdev, valcap, the clean-up inventory; among them `eval/famm_run.py`, one of the five entry points) and no modified or deleted one (`git diff --name-status c07844f3 HEAD -- pipeline`, saved as `diff_sealed_vs_head_names.txt`); none of the nine test modules or the code they test changed, so what is found on HEAD holds for the sealed code. Raw logs, probes and the import closure: `/home/nate/data/foodseg_par/testtriage/` (called `$T` below).
 
 ## 0. Result
 
