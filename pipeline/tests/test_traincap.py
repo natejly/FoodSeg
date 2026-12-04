@@ -278,7 +278,9 @@ def test_scene_and_item_tables(tmp_path):
     _run_lists(tmp_path, snap, out, qa, gate, lists, ng2, fam)
     sel = tmp_path / "selection.json"
     sel.write_text(json.dumps({"chosen": ["s994200"]}))
-    assert TT.main(["--summary", str(lists / "traincap_summary.json"), "--e2cause", str(lists / "e2_causes.json"), "--out-scenes", str(tmp_path / "s.tsv"), "--out-items", str(tmp_path / "i.tsv"), "--plan-order", str(sel)]) == 0
+    assert TT.main(["--summary", str(lists / "traincap_summary.json"), "--e2cause", str(lists / "e2_causes.json"), "--out-scenes", str(tmp_path / "s.tsv"), "--out-items", str(tmp_path / "i.tsv"), "--plan-order", str(sel), "--out-families", str(tmp_path / "f.md")]) == 0
+    ft = (tmp_path / "f.md").read_text()
+    assert "| fam0 | no | 2 | 50.0 % | 1 | 50.0 % | 1 | 1 |" in ft and "**4** (2 scenes)" in ft and "**2** (1 scenes)" in ft
     sc = [ln.split("\t") for ln in (tmp_path / "s.tsv").read_text().splitlines()]
     assert sc[0] == list(TT.SCENE_COLS) and [r[0] for r in sc[1:]] == ["s994200", "s995200"]
     col = {c: i for i, c in enumerate(sc[0])}

@@ -1,7 +1,8 @@
 """TRAIN capture: the per-scene table and the per-item table of the development set (docs/TRAIN_DEV.md section 4) from `traincap_summary.json` and `e2_causes.json` (numbers, ids and names only).
-    python -m tools.traincap_scene_table --summary traincap_summary.json --e2cause e2_causes.json --out-scenes scene_table.tsv --out-items item_table.tsv [--plan-order results/traindev/selection.json]
+    python -m tools.traincap_scene_table --summary traincap_summary.json --e2cause e2_causes.json --out-scenes scene_table.tsv --out-items item_table.tsv [--plan-order results/traindev/selection.json] [--out-families family_table_achieved.md]
 scene_table.tsv  one line per accepted plate train scene: verdict, recipe, layout, stratum, items, families, mesh origins (`pool_origin` of every item), identity, closest low-frame depth, E2 cause, sensitivity flags;
                  with --plan-order also `planned` (1 when the scene is one of the 150 chosen by tools.traindev_select, 0 when it came from the reserve).
+family_table_achieved.md   the family table of what was generated: per family the items of all accepted scenes, of the scenes with both captures passing, their shares, scenes, meshes (compare with results/traindev/family_table_plan.md).
 item_table.tsv   one line per item: scene, item id, mesh, category, family, family_fresh, mesh_origin (pool_origin), mesh_in_old_pool, mass_suspect, volume_source, volume_ml, mass_g, kcal, scene verdict.
 """
 from __future__ import annotations
@@ -45,6 +46,28 @@ def item_rows(summary: dict) -> list[list]:
     return out
 
 
+def family_table_md(summary: dict) -> str:
+    """Per family: items / scenes / meshes of ALL accepted scenes and of the scenes with both captures passing."""
+    fam: dict = {}
+    for sid, s in summary["scenes"].items():
+        for it in s.get("items") or []:
+            d = fam.setdefault(it.get("family"), {"fresh": bool(it.get("family_fresh")), "all": 0, "both": 0, "scenes_all": set(), "scenes_both": set(), "meshes_both": set()})
+            d["all"] += 1
+            d["scenes_all"].add(sid)
+            if s["in_both_list"]:
+                d["both"] += 1
+                d["scenes_both"].add(sid)
+                d["meshes_both"].add(it.get("mesh"))
+    na, nb = sum(d["all"] for d in fam.values()), sum(d["both"] for d in fam.values())
+    L = ["| family | fresh | items, all accepted scenes | share | items, both captures pass | share | scenes (both pass) | meshes (both pass) |", "|---|---|---|---|---|---|---|---|"]
+    for f, d in sorted(fam.items(), key=lambda kv: (-kv[1]["both"], -kv[1]["all"], str(kv[0]))):
+        L.append(f"| {f} | {'yes' if d['fresh'] else 'no'} | {d['all']} | {100 * d['all'] / max(na, 1):.1f} % | {d['both']} | {100 * d['both'] / max(nb, 1):.1f} % | {len(d['scenes_both'])} | {len(d['meshes_both'])} |")
+    n_sc_a = len(summary["scenes"])
+    n_sc_b = sum(1 for s in summary["scenes"].values() if s["in_both_list"])
+    L.append(f"| **total** ({len(fam)} families) | | **{na}** ({n_sc_a} scenes) | | **{nb}** ({n_sc_b} scenes) | | | |")
+    return "\n".join(L) + "\n"
+
+
 def write_tsv(path, cols, rows) -> None:
     Path(path).write_text("\t".join(cols) + "\n" + "".join("\t".join(str(x) for x in r) + "\n" for r in rows))
 
@@ -56,6 +79,7 @@ def main(argv=None) -> int:
     ap.add_argument("--out-scenes", required=True)
     ap.add_argument("--out-items", required=True)
     ap.add_argument("--plan-order", default=None, help="results/traindev/selection.json: marks the scenes of the chosen 150")
+    ap.add_argument("--out-families", default=None, help="markdown family table of the achieved set")
     a = ap.parse_args(argv)
     sm = json.loads(Path(a.summary).read_text())
     e2 = json.loads(Path(a.e2cause).read_text()) if a.e2cause and Path(a.e2cause).exists() else None
@@ -63,6 +87,8 @@ def main(argv=None) -> int:
     sr, ir = scene_rows(sm, e2, chosen), item_rows(sm)
     write_tsv(a.out_scenes, SCENE_COLS, sr)
     write_tsv(a.out_items, ITEM_COLS, ir)
+    if a.out_families:
+        Path(a.out_families).write_text(family_table_md(sm))
     print(f"{len(sr)} scenes -> {a.out_scenes}; {len(ir)} items -> {a.out_items}")
     return 0
 
