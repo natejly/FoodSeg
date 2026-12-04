@@ -61,6 +61,41 @@ final class ReconcileTests: XCTestCase {
         }
     }
 
+    // MARK: Tall-object hint with the request for the low band (docs/REAL_SESSION.md section 2; simulation, docs/VAL_CAPTURE.md section 5)
+
+    func testLowBandRequestCarriesTheTallObjectHint() {
+        XCTAssertEqual(CoverageGuidanceBuilder.tallObjectClearanceCm, 50)
+        XCTAssertTrue(CoverageGuidanceBuilder.lowBandHint.contains("\(CoverageGuidanceBuilder.tallObjectClearanceCm) cm"))
+        for word in ["cups", "glasses", "bottles", "shakers"] { XCTAssertTrue(CoverageGuidanceBuilder.lowBandHint.contains(word), word) }
+        XCTAssertFalse(CoverageGuidanceBuilder.lowBandHint.lowercased().contains("complete"), "the app never says complete")
+        var a = CoverageAnalysis(sectors: [CoverageSectorState](repeating: CoverageSectorState(), count: 8),
+                                 countHistogram: [], binsHistogram: [], bandVoxels: [0, 0, 0],
+                                 guidance: CoverageGuidance(kind: .locating, text: "", targetSector: nil, relativeDegrees: nil))
+        a.centre = CovVec3(0, 0, 0); a.tableY = 0; a.isComplete = false
+        a.ringShare = 1; a.cameraBinFrames = [Int](repeating: 9, count: 8); a.cameraAzimuth = 0
+        for i in a.sectors.indices { a.sectors[i].occupied = true; a.sectors[i].lowSeen = true }
+        a.sectors[2].lowSeen = false                                   // one occupied sector has only been seen from steep bands
+        let cfg = CoverageConfig()
+        // camera high: the guide asks for the low band and carries the hint (after the side words, which the other tests check)
+        a.cameraElevationDeg = 60
+        let high = CoverageGuidanceBuilder.make(analysis: a, trackingNormal: true, medianRange: 0.35, cfg: cfg)
+        XCTAssertEqual(high.kind, .lowerAndScan)
+        XCTAssertTrue(high.text.hasPrefix("Lower the phone and scan"), high.text)
+        XCTAssertTrue(high.text.hasSuffix(CoverageGuidanceBuilder.lowBandHint), high.text)
+        // camera already low: the line is unchanged (the hint belongs to the moment of lowering)
+        a.cameraElevationDeg = 20
+        let low = CoverageGuidanceBuilder.make(analysis: a, trackingNormal: true, medianRange: 0.35, cfg: cfg)
+        XCTAssertEqual(low.kind, .keepLowAndScan)
+        XCTAssertFalse(low.text.contains(CoverageGuidanceBuilder.lowBandHint), low.text)
+        // no other line carries it
+        a.sectors[2].lowSeen = true
+        for (tracking, range) in [(false, 0.35), (true, 0.6), (true, 0.1)] {
+            XCTAssertFalse(CoverageGuidanceBuilder.make(analysis: a, trackingNormal: tracking, medianRange: range, cfg: cfg).text.contains(CoverageGuidanceBuilder.lowBandHint))
+        }
+        a.isComplete = true
+        XCTAssertEqual(CoverageGuidanceBuilder.make(analysis: a, trackingNormal: true, medianRange: 0.35, cfg: cfg).text, CoverageGuidanceBuilder.coveredText)
+    }
+
     // MARK: Guide mode (free scan)
 
     func testGuideModeFlagsStorageAndResolve() {

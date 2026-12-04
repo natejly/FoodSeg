@@ -29,6 +29,12 @@ enum CoverageGuidanceBuilder {
     static let coveredText = "Surface covered. You can stop."
     /// Caption under the percentage on the ring and on the stop button.
     static let coveredCaption = "surface covered"
+    /// Distance (cm, from the plate centre) that cups, glasses, bottles and shakers must keep, shown with the request to lower the phone.
+    /// SIMULATION-BASED, not checked on a real scan (docs/VAL_CAPTURE.md section 5): in the simulated low-pass captures the low camera path
+    /// (0.26-0.41 m from the plate centre) ran into a tall table object in 12 of 107 scenes (never food, dish or table; no flat object);
+    /// keeping them out of the 0.15-0.50 m ring about the plate centre removes that cause.  Must not say "complete" (ReconcileTests).
+    static let tallObjectClearanceCm = 50
+    static let lowBandHint = "Keep cups, glasses, bottles and shakers 50 cm from the plate."
 
     /// Words for an angle (degrees, > 0 = left of the user).
     static func side(_ deg: Double, cfg: CoverageConfig) -> String {
@@ -84,7 +90,7 @@ enum CoverageGuidanceBuilder {
             if low {
                 return CoverageGuidance(kind: .keepLowAndScan, text: "Keep the phone low and scan \(place)", targetSector: target, relativeDegrees: d)
             }
-            return CoverageGuidance(kind: .lowerAndScan, text: "Lower the phone and scan \(place)", targetSector: target, relativeDegrees: d)
+            return CoverageGuidance(kind: .lowerAndScan, text: "Lower the phone and scan \(place). \(lowBandHint)", targetSector: target, relativeDegrees: d)
         }
         // The camera has not been all the way round: go to the nearest unvisited azimuth bin.
         if a.ringShare < 1 {
