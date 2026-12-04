@@ -225,7 +225,9 @@ def frac_study(R: dict, arms, rung: str, scenes: set, base: str = "T0", n: int =
 
 
 # ------------------------------------------------------------------------------------------------------------- the study
-CONTRASTS = (("T6", "T2"), ("T6s", "T6"), ("T6x", "T6"), ("T5", "T4"), ("T4", "T0"))      # extra pairings (a vs b) next to every arm vs T0
+CONTRASTS = (("T6", "T2"), ("T6s", "T6"), ("T6x", "T6"), ("T5", "T4"), ("T4", "T0"),
+             ("T0_so", "T0"), ("T2_so", "T2"), ("T6s_so", "T6s"), ("T6_so", "T6"), ("T2_so", "T0_so"), ("T6s_so", "T0_so"), ("T6_so", "T0_so"), ("T6_so", "T2_so"),
+             ("T6s_v2", "T6s"), ("T6_v2", "T6"), ("T6_v2", "T2"))      # extra pairings (a vs b) next to every arm vs T0
 
 
 def contrast_block(R: dict, a: str, b: str, scenes: set, rungs, boot: int) -> dict:
@@ -381,10 +383,21 @@ def coverage_tables(R: dict, cov_dir: Path, arms, scenes: set, boot: int = 2000)
     return out
 
 
-def study(root: Path, arms, rungs, out: Path, boot: int = 2000, base: str = "T0", oracle_dir: Path | None = None, cov_dir: Path | None = None, gtcheck_dir: Path | None = None) -> dict:
+def study(root: Path, arms, rungs, out: Path, boot: int = 2000, base: str = "T0", oracle_dir: Path | None = None, cov_dir: Path | None = None, gtcheck_dir: Path | None = None,
+          dish: str | None = None) -> dict:
     R = load_all(root, arms, rungs)
     scenes, seen = complete_scenes(R, arms, rungs)
-    res: dict = {"arms": list(arms), "rungs": list(rungs), "scenes_complete": sorted(scenes), "scenes_excluded": sorted(seen - scenes), "n_boot": boot}
+    res: dict = {"arms": list(arms), "rungs": list(rungs), "n_boot": boot, "dish_filter": dish}
+    if dish:         # scope: one dish type only (project-owner scope change 2026-12-03: plates); the scene's dish kind is the container kind of its rows
+        kinds: dict = {}
+        for a in arms:
+            for g in rungs:
+                for k, r in R[a][g].items():
+                    kinds.setdefault(k[0], r.get("kind"))
+        res["scenes_dropped_by_dish_filter"] = sorted(s_ for s_ in scenes if kinds.get(s_) != dish)
+        scenes = {s_ for s_ in scenes if kinds.get(s_) == dish}
+        seen = seen & scenes | scenes
+    res.update({"scenes_complete": sorted(scenes), "scenes_excluded": sorted(seen - scenes)})
     strata = strata_defs(R, base, scenes) if scenes else {}
     res["strata_sizes"] = {k: len(v) for k, v in strata.items()}
     res["budget"] = {a: {g: budget_row(R, a, g, scenes) for g in rungs} for a in arms}
@@ -471,7 +484,7 @@ def write_items_csv(R: dict, arms, rungs, scenes: set, path: Path) -> None:
 
 def render_md(res: dict) -> str:
     L = [f"# lowring DEV summary (paired vs T0, scene-clustered bootstrap {res['n_boot']} x, seed 0)", "",
-         f"Complete-case scenes: {len(res['scenes_complete'])}; excluded: {res['scenes_excluded'] or 'none'}.  Strata sizes: {res['strata_sizes']}", ""]
+         f"Dish filter: {res.get('dish_filter') or 'none (all dishes)'}.  Complete-case scenes: {len(res['scenes_complete'])}; excluded (missing in an arm): {res['scenes_excluded'] or 'none'}; dropped by the dish filter: {len(res.get('scenes_dropped_by_dish_filter') or [])}.  Strata sizes: {res['strata_sizes']}", ""]
     L += ["## Arm x rung: strict per-item APE (median, matched items) and signed bias; paired delta vs T0 (points, negative = better)", "",
           "| arm | rung | n items | APE arm | APE T0 | Delta APE [CI] | signed arm | signed T0 | Delta signed [CI] | items improved / worse |", "|---|---|---|---|---|---|---|---|---|---|"]
     for a, P in res["paired"].items():
@@ -586,11 +599,12 @@ def main(argv=None) -> None:
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--boot", type=int, default=2000)
     ap.add_argument("--base", default="T0", help="reference arm of the paired comparisons (T0_so for the support-oracle family)")
+    ap.add_argument("--dish", default=None, choices=["plate", "bowl"], help="restrict every table to the scenes of one dish type (the study scope is plates)")
     ap.add_argument("--oracle-dir", type=Path, default=None)
     ap.add_argument("--cov-dir", type=Path, default=None)
     ap.add_argument("--gtcheck-dir", type=Path, default=None)
     a = ap.parse_args(argv)
-    res = study(a.runs, tuple(a.arms.split(",")), tuple(a.rungs.split(",")), a.out, a.boot, base=a.base, oracle_dir=a.oracle_dir, cov_dir=a.cov_dir, gtcheck_dir=a.gtcheck_dir)
+    res = study(a.runs, tuple(a.arms.split(",")), tuple(a.rungs.split(",")), a.out, a.boot, base=a.base, oracle_dir=a.oracle_dir, cov_dir=a.cov_dir, gtcheck_dir=a.gtcheck_dir, dish=a.dish)
     print((a.out / "summary.md").read_text()[:6000])
 
 

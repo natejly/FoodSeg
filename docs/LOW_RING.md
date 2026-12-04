@@ -135,3 +135,148 @@ elevation grid are the declared arms (no search); the SAM replay uses one prompt
   (i) **Support fit vs low views.** The stock dish-surface fit takes a low percentile of the heights of the non-food points per radial bin inside the rim; with views at 15-30 deg the fused cloud also holds the OUTER wall / foot of a bowl (below the inner surface at the same radius), and the support floor ends up 11 mm below the true dish (s902001 T6 NP: support component +20.6 mL on a 23.6 mL item; T0 / T2: -1.5 / -1.3 mm). The component budget already splits it out (`support`, `support_err_mm`) and is reported per arm and for plates vs bowls. As a labelled variant family `<arm>_so` every arm is re-run with the true dish SHAPE vertically matched to the cloud's own dish (`oracle_s` of docs/DISH_SURFACE.md, through `--arm oracle_s`: the established control of that study; the literally true dish is known to expose the carve's positive bias), so that the coverage effect is read without the support-fit error: arms T0, T2, T6s, T6, T6x, T4, T5 (those that exist), same items, paired against T0_so.
   (ii) **Carve vote threshold vs frame count.** The shipped carve removes a voxel after `max(2, ceil(0.05 x n_views))` votes: 2 for 24 / 32 frames, 3 for 48, 4 for 64, 5 for 96. A pocket that only a few directions look into survives a high threshold: complete coverage with many frames is penalised by the estimator. Labelled variant family `<arm>_v2` (and `<arm>_so_v2`): `foodscan.volume.CARVE_VOTE_FRAC` overridden at run time to 0 (min_votes = 2 for every scan length; no file edited, fingerprint unchanged) for T6s, T6, T6x (identical to the shipped setting for 24 / 32 frames).
   Both variant families use the same rungs, the same paired bootstrap against T0 (the shipped stack, and against T0_so for `_so`), the same frac variants; they are exploratory (no decision label is issued from them, only the shipped stack is judged by 0.9), and the report says so. Neither changes T0's number.
+* **2026-12-03 late, project-owner scope change (relayed by the coordinator; not a choice made after seeing results): bowls are out of scope, PLATES are the result.** Every table below is on the 21 plate scenes (66 scored items) first and the recommendation is made from plates only; the all-dish numbers (plates + bowls, computed before the scope change) sit in one labelled aside table (section 1.8) and in `results/lowring/aside_all_dishes*`; nothing else is spent on bowls (no bowl strata, rim occlusion or bowl dish-fit analysis). The pre-declared tuning split (0.7: half A = `(N // 4) % 2 == 0`, half B = odd, N the numeric scene id) is kept unchanged inside the plate scenes: it assigns whole scenes, so restricting to plates only removes the bowl scenes from each half (plates: half A = 12 scenes, half B = 9; s901000/002/008/010 and every second s902 plate in A), and the split is not recomputed. Remaining renders (T5 / T4 / T6x) are plate scenes only (`$S/lowring/lists/plates21.txt`).
+
+
+## 1. Results (written 2026-12-03 at the first milestone; plates only, DEV, GT masks, correction off)
+
+Set: the 21 plate scenes of the DEV-40 list (s901000/002/004/006/008/010 + s902000/004/008/012/016/020/024/028/032/036/040/044/048/052/056), 66 scored items (rung B 66, P 66, NP 66; T6s at B 65). Arms rendered and scored: **T0** (the stock scans), **T2** (32 frames: stock + 8 at 20 deg), **T6s** (48 frames), **T6** (64 frames, complete coverage); T6x, T4 / T5 (10 scenes each rendered, not scored), T1 (1 scene), T3 were not completed (section 1.9). Every number below comes from `results/lowring/dev/summary.{md,json}` and `items.csv` (`python -m eval.lowring_agg --dish plate`, paired against T0 on the same items, scene-clustered bootstrap, 2000 resamples, seed 0) except where another file is named. All cameras are simulated; `iphone_v2` LiDAR; TrueDepth not measured.
+
+### 1.1 Volume error, arm x rung (strict per-item APE, median; signed bias; paired change vs T0; negative = better)
+| arm | rung | n | APE arm (T0 on the same items) | Delta APE [CI] | signed bias arm (T0) | Delta signed [CI] |
+|---|---|---|---|---|---|---|
+| T2 | B | 66 | 11.3 (13.6) | **-2.3 [-9.9, 2.5]** | 2.0 (10.6) | -8.5 [-16.4, -2.2] |
+| T2 | P | 66 | 7.7 (10.3) | **-2.6 [-6.2, -0.6]** | 3.5 (9.3) | -5.8 [-9.7, -3.1] |
+| T2 | NP | 66 | 4.4 (5.6) | **-1.2 [-4.4, 1.2]** | -2.8 (2.3) | -5.1 [-7.6, -2.5] |
+| T6s | B | 65 | 19.2 (13.6) | **5.6 [-2.9, 18.8]** | -11.7 (10.0) | -21.8 [-40.7, -14.8] |
+| T6s | P | 66 | 7.2 (10.3) | **-3.0 [-8.2, -0.4]** | 1.0 (9.3) | -8.3 [-12.1, -4.6] |
+| T6s | NP | 66 | 4.3 (5.6) | **-1.2 [-4.4, 1.2]** | -3.5 (2.3) | -5.8 [-8.8, -2.8] |
+| T6 | B | 66 | 19.7 (13.6) | **6.1 [-3.9, 17.8]** | -13.1 (10.6) | -23.7 [-42.7, -10.8] |
+| T6 | P | 66 | 7.3 (10.3) | **-2.9 [-7.4, -0.4]** | 1.5 (9.3) | -7.7 [-11.7, -4.0] |
+| T6 | NP | 66 | 4.2 (5.6) | **-1.4 [-4.7, 0.8]** | -3.2 (2.3) | -5.6 [-7.8, -2.4] |
+
+Reading. With GT poses (P) and with GT poses + clean depth (NP) the added views help a little and equally for T2, T6s and T6 (P: T2 -2.6, T6s -3.0, T6 -2.9 points, CIs excluding 0 at P only; NP -1.2 .. -1.4, CIs include 0); T6 vs T2 is -0.3 [-2.2, 1.2] at P and -0.2 [-1.0, 0.4] at NP: more frames than T2 buy nothing measurable. At the shipped sensing (B) T2 is -2.3 [-9.9, 2.5] (not significant) and the long scans T6s / T6 are WORSE (+5.6 / +6.1, CI includes 0; T6 vs T2 +8.4 [0.7, 19.4]) with a strongly negative signed bias (-12 / -13 %): see 1.4 (simulated drift, carve / plane path flips). The signed bias of every added-view arm moves down against T0 (NP: +2.3 -> -2.8 .. -3.5 %, Delta -5.1 .. -5.8 with CIs excluding 0): the stock `frac` subtraction now over-subtracts (1.5).
+
+### 1.2 Mechanism: the cavity is removed, to within about one point of the oracle ceiling
+| arm | hidden + far at NP, % of V_true (T0) | Delta [CI] | with bottom_vis: Delta [CI] | support component at B / NP (median % of V_true) |
+|---|---|---|---|---|
+| T2 | 4.7 (9.6) | **-4.9 [-7.4, -2.5]** | -4.9 [-7.7, -2.7] | -0.3 / 0.1 (T0 -0.0 / 0.1) |
+| T6s | 3.9 (9.6) | **-5.7 [-8.3, -2.4]** | -5.4 [-8.1, -2.3] | 0.1 / 0.1 (T0 -0.0 / 0.1) |
+| T6 | 4.0 (9.6) | **-5.6 [-8.1, -2.3]** | -5.0 [-7.5, -2.0] | 0.3 / 0.1 (T0 -0.0 / 0.1) |
+
+Concave plates carry the gain (T2 / T6s / T6 at NP: APE -5.0 [-8.0, -0.2] / -5.4 [-8.4, -0.7] / -5.6 [-8.5, -1.2]; hidden + far -7.8 .. -8.9 points) while convex plates do not move (APE +1.4 .. +1.8, CI includes 0; `results/lowring/dev/summary.md`, strata). The 10 heaviest-far items (selected on T0, regression to the mean favours any arm): hidden + far Delta -2.5 [-23.5, -0.0] (T2), -3.4 [-22.2, 1.4] (T6s), -2.9 [-21.8, 1.7] (T6); most of that tail is not removable (next table).
+
+**Oracle ceilings (no render; the amendment (d) algorithm: O_env of the true solid + dish + neighbours, 256 directions; the unseeable residual is an upper bound, insensitive to the number of directions: s902036 item 2 gives 55.0 / 54.2 / 54.1 % with 256 / 1024 / 2048)**
+
+## Oracle ceiling: unseeable residual = (O_env - V_true) / V_true, per item (66 items; scene-clustered CI)
+
+| stratum | n | median el>=0 | median el>=15 | pooled el>=0 | pooled el>=15 | seeable surface share el>=15 / el>=0 |
+|---|---|---|---|---|---|---|
+| all | 66 | 2.1 [1.3, 2.5] | 3.1 [1.8, 3.8] | 12.1 [6.5, 18.3] | 12.7 [7.2, 18.9] | 0.76 / 0.79 |
+| plate | 66 | 2.1 [1.3, 2.5] | 3.1 [1.8, 3.8] | 12.1 [6.5, 18.3] | 12.7 [7.2, 18.9] | 0.76 / 0.79 |
+| isolated | 33 | 1.9 [0.9, 2.5] | 2.3 [1.7, 3.6] | 8.7 [4.0, 12.9] | 9.2 [4.5, 13.4] | 0.77 / 0.81 |
+| touching | 33 | 2.2 [1.3, 2.9] | 3.4 [1.8, 5.4] | 15.8 [5.1, 25.8] | 16.5 [6.1, 26.4] | 0.74 / 0.78 |
+| 10 heaviest far (T0, B) | 10 | 54.8 [27.7, 55.8] | 55.5 [27.9, 56.2] | 44.5 [27.9, 55.6] | 44.9 [28.2, 55.9] | 0.39 / 0.42 |
+
+Gap of every arm to the ceiling at rung NP (median % of V_true; hidden + far of the arm, the item's residual at el >= 15 / >= 0, and their per-item difference)
+
+| arm | n | hidden + far | ceiling el>=15 | ceiling el>=0 | excess over el>=15 |
+|---|---|---|---|---|---|
+| T0 | 66 | 9.6 [5.9, 12.8] | 3.1 [1.8, 3.8] | 2.1 [1.3, 2.5] | 3.5 [1.7, 5.5] |
+| T2 | 66 | 4.7 [3.0, 6.0] | 3.1 [1.8, 3.8] | 2.1 [1.3, 2.5] | 0.9 [0.2, 2.0] |
+| T6s | 66 | 3.9 [3.2, 6.2] | 3.1 [1.8, 3.8] | 2.1 [1.3, 2.5] | 0.8 [0.1, 1.3] |
+| T6 | 66 | 4.0 [3.1, 6.8] | 3.1 [1.8, 3.8] | 2.1 [1.3, 2.5] | 0.9 [0.3, 1.6] |
+
+Plates: no item is stacked (the class is empty on DEV). The unseeable residual is small for the typical plate item (median 3.1 % of V_true at elevations >= 15 deg, 2.1 % at >= 0) and a heavy tail for a few piles / rolls / wings (the 10 heaviest-far items: about 55 %, pooled 12.7 %): those cavities are enclosed pockets that no camera of the upper hemisphere sees, so no number of views removes them; they need a shape prior or a hidden-volume model. T2 reaches the ceiling to within 0.9 [0.2, 2.0] points (median per-item excess of hidden + far at NP over the el >= 15 residual), T6s 0.8 [0.1, 1.3], T6 0.9 [0.3, 1.6]; the stock T0 is 3.5 [1.7, 5.5] above it.
+
+**Coverage (observed share of the seeable surface; clean depth, GT poses, 3 mm; stop-rule material for MAIN/bayesfuse)**
+
+## Coverage (observed share of the seeable surface samples; clean depth, GT poses, 3 mm)
+
+| arm | items | scans | item median cov (el>=15) | item median cov (el>=0) | scan pooled cov15 / cov0 (median) | Spearman cov15 vs hidden+far NP | vs APE NP | vs APE B |
+|---|---|---|---|---|---|---|---|---|
+| T0 | 66 | 21 | 0.928 [0.907, 0.960] | 0.905 [0.881, 0.932] | 0.925 / 0.895 | -0.08 | -0.21 | -0.28 |
+| T2 | 66 | 21 | 0.990 [0.983, 0.996] | 0.978 [0.967, 0.984] | 0.986 / 0.970 | 0.17 | 0.04 | -0.21 |
+| T6s | 66 | 21 | 0.998 [0.995, 0.999] | 0.989 [0.982, 0.995] | 0.994 / 0.986 | 0.22 | 0.10 | -0.01 |
+| T6 | 66 | 21 | 0.999 [0.996, 1.000] | 0.991 [0.986, 0.996] | 0.996 / 0.987 | 0.13 | 0.16 | -0.17 |
+
+Pooled over arms: item coverage (el>=15) bin -> unseen volume and error
+
+| cov15 bin | n | median hidden+far NP % | median APE NP % | median APE B % |
+|---|---|---|---|---|
+| [0.70, 0.80) | 3 | 29.8 | 36.9 | 48.8 |
+| [0.80, 0.90) | 17 | 11.1 | 8.7 | 18.8 |
+| [0.90, 0.95) | 19 | 5.9 | 2.8 | 12.7 |
+| [0.95, 0.98) | 31 | 5.2 | 4.9 | 18.9 |
+| [0.98, 1.00) | 194 | 4.2 | 4.5 | 14.0 |
+
+Item coverage saturates at the second rung of the protocol: 0.928 (T0) -> 0.990 (T2) -> 0.998 (T6s) -> 0.999 (T6). Items with coverage below 0.90 hold the large unseen volume (hidden + far 11 % at 0.80-0.90, 30 % below 0.80) and the large errors; above 0.95 the unseen volume is flat at 4-5 % (the ceiling): coverage >= 0.95 of the seeable surface is a usable stop criterion on these scans. The item-level Spearman correlations of coverage with the remaining unseen volume or the error are weak inside one arm (|rho| <= 0.28): the information is in the between-arm / low-coverage range, not in the 0.98-1.0 range.
+
+### 1.3 Contrasts between the arms
+## Extra contrasts (a vs b, paired, points; negative = a better)
+
+| contrast | rung | n | APE a | APE b | Delta APE [CI] | Delta signed [CI] | Delta (hidden+far)@NP [CI] |
+|---|---|---|---|---|---|---|---|
+| T6_vs_T2 | B | 66 | 19.7 [11.5, 31.7] | 11.3 [6.8, 16.2] | **8.4 [0.7, 19.4]** | -15.1 [-34.7, -3.2] |  |
+| T6_vs_T2 | P | 66 | 7.3 [5.4, 9.8] | 7.7 [5.9, 10.1] | **-0.3 [-2.2, 1.2]** | -1.9 [-4.4, 1.0] |  |
+| T6_vs_T2 | NP | 66 | 4.2 [2.7, 5.5] | 4.4 [3.3, 5.8] | **-0.2 [-1.0, 0.4]** | -0.5 [-1.7, 0.7] | -0.6 [-1.3, 0.9] |
+| T6s_vs_T6 | B | 65 | 19.2 [11.7, 31.6] | 19.6 [11.5, 29.3] | **-0.3 [-6.3, 7.0]** | 0.7 [-9.4, 9.7] |  |
+| T6s_vs_T6 | P | 66 | 7.2 [5.0, 10.2] | 7.3 [5.4, 9.8] | **-0.1 [-1.8, 1.4]** | -0.6 [-2.3, 0.7] |  |
+| T6s_vs_T6 | NP | 66 | 4.3 [3.2, 5.9] | 4.2 [2.7, 5.5] | **0.1 [-0.1, 0.8]** | -0.2 [-1.2, 0.1] | -0.1 [-0.9, 0.2] |
+
+### 1.4 Pose drift and runtime (technical costs of long scans; effort itself is free)
+The simulated pose random walk is per frame, so a longer scan drifts further (it is held identical in structure between arms; real ARKit drift accrues per unit time and is gravity-anchored: do not read the B-rung penalty of long scans as a property of real phones).
+| arm | scans | frames | trans mm (median of scan medians / of scan maxima / max) | rot deg (median of medians / of maxima / max) | gate ok |
+|---|---|---|---|---|---|
+| T0 | 40 | [24] | 14.1 / 29.1 / 69.7 | 3.26 / 5.25 / 14.22 | True |
+| T2 | 40 | [32] | 17.2 / 44.6 / 97.8 | 3.83 / 5.93 / 14.58 | True |
+| T6s | 40 | [48] | 28.8 / 57.2 / 149.4 | 5.10 / 8.11 / 26.49 | True |
+| T6 | 40 | [64] | 29.1 / 58.4 / 152.5 | 5.14 / 8.39 / 26.49 | True |
+
+The cost shows at rung B only: B - P of the APE is 3.3 (T0), 3.6 (T2), 12.0 (T6s), 12.4 (T6) points, the signed bias at B goes to -12 / -13 % (surface erosion by misregistration, as docs/SURFACE_BIAS.md section 3 found for pose jitter), and the auto gate flips carve <-> plane-closing for 11 of 66 items (T2), 31 (T6s), 34 (T6): more frames make the carve gate decide differently on half of the items. Volume-stage runtime per scan (this machine class, median seconds):
+| arm | B | P | NP |
+|---|---|---|---|
+| T0 | 86 (n=21) | 8 (n=21) | 8 (n=21) |
+| T2 | 81 (n=21) | 8 (n=21) | 8 (n=21) |
+| T6s | 86 (n=21) | 13 (n=21) | 14 (n=21) |
+| T6 | 143 (n=21) | 18 (n=21) | 19 (n=21) |
+
+### 1.5 `frac` under complete coverage (signed bias next to every APE; the pre-declared even / odd scene split, every item checked with the k fitted on the other half; pre-declared grid k in [0, 2])
+frac variants, pooled out-of-fold (every item checked with the k fitted on the other scene half; pre-declared grid 0..2): APE / signed bias [APE CI]
+
+Which is right when coverage is complete? Under realistic sensing (rung P: GT poses, noisy depth) the STOCK `frac` is: T6 7.3 / +1.5 against off 9.1 / +7.9 and fitted 9.1 / +4.5 (T6s 7.2 / +1.0, 8.6 / +7.5, 8.4 / +3.5; T2 7.7 / +3.5, 10.5 / +9.9, 10.9 / +1.7); the out-of-fold fitted k is unstable between halves (1.70 / 0.40 for T6) and no refit beats the stock at P. With clean depth (NP) the blind spot is observed and the stock term over-subtracts (signed -2.8 .. -3.5 %, fitted k 0.2 - 0.9) but the APE of stock, off and fitted are the same within 0.3 points (T6 4.2 / 4.4 / 4.5), i.e. the choice does not matter for the median error there. At rung B the drift term dominates every variant. Conclusion: keep the stock `frac` for plates under the shipped sensing even with complete coverage; it is the right size for the residual cavity that noisy depth plus a vote threshold leave, and nothing in the data supports scaling it. The extended grid (0..4) and the cross-arm transfer (T0's k applied to the other arms) are in `results/lowring/dev/summary.md`.
+
+### 1.6 Decision rule of 0.9 (shipped stack; plates)
+| arm | label | two-of-three rule | rung verdicts (B, P, NP; - better, + worse, 0 n.s.) | Delta B [CI] | mechanism CI < 0 | bias move (pts) |
+|---|---|---|---|---|---|---|
+| T2 | **INCONCLUSIVE** | False | B:0, P:-, NP:0 | -2.3 [-9.9, 2.5] | True | -8.5 |
+| T6s | **INCONCLUSIVE** | False | B:0, P:-, NP:0 | 5.6 [-2.9, 18.8] | True | 1.7 |
+| T6 | **INCONCLUSIVE** | False | B:0, P:-, NP:0 | 6.1 [-3.9, 17.8] | True | 2.5 |
+
+All three added-view arms are INCONCLUSIVE under the declared rule: the mechanism CI is below 0 for each, but only rung P has a CI below 0 for the APE (the B-rung CI is ±8 points wide: plate APE at B carries two independent sensing noise realisations, the drift walk and the carve / plane gate), so the shipped-stack gain is not demonstrated at 21 scenes. The label ADOPT WITH FRAC REFIT is not reached either (the held-out fitted variants are not better than T0's own refit).
+
+### 1.7 Exploratory variant families (plates; no decision label; declared in the second amendment)
+Support oracle `<arm>_so` (true dish shape vertically matched to the cloud, `--arm oracle_s`) and carve vote threshold `<arm>_v2` (min_votes 2 for every scan length; shipped 3 / 4 for 48 / 64 frames):
+| arm (plates) | rung B: APE / signed | rung P | rung NP | hidden + far at NP | Delta vs T0 at P [CI] | Delta vs the same scans with the shipped setting at P / NP [CI] |
+|---|---|---|---|---|---|---|
+| T0_so | 12.7 / 9.0 | 10.5 / 10.1 | 6.5 / 4.3 | 13.0 | 0.2 [-2.8, 1.8] | 0.2 [-2.8, 1.8] / 0.9 [-2.3, 2.5] |
+| T2_so | 9.5 / 4.0 | 7.7 / 5.6 | 5.0 / 0.4 | 6.4 | -2.6 [-6.7, -0.9] | 0.0 [-2.3, 1.3] / 0.6 [-0.8, 1.8] |
+| T6s_so | 14.8 / -11.7 | 6.4 / 2.4 | 4.4 / -0.6 | 5.8 | -3.9 [-7.8, -0.8] | -0.8 [-2.5, 1.2] / 0.1 [-1.6, 1.6] |
+| T6_so | 19.5 / -18.2 | 7.2 / 2.8 | 4.5 / -0.3 | 6.0 | -3.0 [-7.3, -0.5] | -0.1 [-1.6, 1.6] / 0.3 [-1.1, 2.0] |
+| T6s_v2 | 19.6 / -12.2 | 7.6 / 1.4 | 5.5 / -4.2 | 3.0 | -2.7 [-7.4, 0.1] | 0.3 [-0.3, 1.8] / 1.2 [0.1, 1.8] |
+| T6_v2 | 24.4 / -13.1 | 8.9 / 3.1 | 5.8 / -4.1 | 2.9 | -1.4 [-5.8, 1.5] | 1.5 [0.5, 3.5] / 1.6 [0.5, 2.4] |
+
+On plates the support fit is not the problem (`_so` changes nothing beyond 0.9 points; the +20 mL support error found on the interim bowl scene is a bowl effect, out of scope). The vote threshold matters for the cavity but not for the error: min_votes 2 lowers hidden + far at NP to 2.9 - 3.0 % (below the el >= 15 ceiling median 3.1 %, i.e. it also carves voxels the ceiling keeps), and the APE gets WORSE by +1.5 [0.5, 3.5] (P) / +1.6 [0.5, 2.4] (NP) for T6 and +1.2 [0.1, 1.8] at NP for T6s, because with the tighter hull the stock `frac` over-subtracts more (signed -4.1 / -4.2 % at NP). So the shipped vote fraction 0.05 is not what limits complete coverage.
+
+### 1.8 Aside: all dishes (plates + bowls, 40 scenes), computed before the scope change, shown once
+| arm (all 40 scenes, 121-122 items; plates + bowls) | B: APE (T0) Delta [CI] / signed | P | NP | hidden + far at NP (T0) |
+|---|---|---|---|---|
+| T2 | 14.5 (16.6) -2.1 [-7.4, 5.6] / 5.8 | 11.5 (10.9) 0.6 [-4.7, 5.3] / 9.7 | 6.3 (7.1) -0.8 [-3.4, 1.1] / -1.7 | 5.0 (10.3) -5.3 [-6.5, -2.2] |
+| T6s | 25.3 (16.3) 8.9 [-1.1, 18.3] / -7.3 | 11.4 (10.9) 0.4 [-5.4, 4.9] / 8.5 | 6.3 (7.1) -0.8 [-3.7, 1.6] / -1.6 | 5.7 (10.3) -4.6 [-6.2, -1.6] |
+| T6 | 24.7 (16.5) 8.2 [-2.3, 18.5] / -8.3 | 10.6 (10.9) -0.3 [-6.6, 3.2] / 7.2 | 6.1 (7.1) -1.0 [-4.1, 1.3] / -0.8 | 6.1 (10.3) -4.2 [-5.9, -1.2] |
+(`results/lowring/aside_all_dishes/summary.md`: the bowl scenes add the support-fit failure under low views and the rim occlusion; both out of scope.)
+
+### 1.9 Recommendation (plates only), what failed, what was not run
+**Capture protocol (plates, simulated iphone_v2 LiDAR).** Scan the usual steep ring and add a LOW ring: about 8 frames at about 20 deg elevation over the full azimuth (the T2 geometry, camera 0.30-0.38 m from the dish centre so that the nearest rim stays >= 0.20 m away) is enough to observe the blind spot: coverage of the seeable surface 0.928 -> 0.990, hidden + far at NP 9.6 -> 4.7 % of V_true against an oracle ceiling of 3.1 % (median, plates), and the gain concentrates on concave items. Going to complete coverage (rings at 15 / 30 / 50 / 70 deg + overhead, 48 or 64 frames) adds 0.008 coverage, -0.6 [-1.3, 0.9] points of hidden + far and -0.3 [-2.2, 1.2] points of APE over T2: effort beyond T2 is wasted on plates (user effort is free, but accuracy does not improve and, in the simulator, the longer walk of pose drift costs 8 points at the shipped sensing). Keep the stock `frac` and the stock carve vote fraction. Expect small APE gains from the views alone (P -2.6 [-6.2, -0.6], NP -1.2 [-4.4, 1.2], B not significant): what the views remove (about 5 points of cavity, median) is partly handed back by the hidden-volume subtraction that was sized for the blind spot. The remaining error after complete coverage is the unseeable residual (median 3 %, heavy tail up to about 55 % on piles / rolls / wings), which is a shape-prior problem, not a coverage problem.
+**What failed / limits.** Nothing crashed (0 error rows; renders 40 / 40 for T2 and T6); the T6 / T6s B-rung degradation is the simulator's per-frame drift plus carve / plane flips (not a coverage effect); the pose-drift confound cannot be separated at B without a drift-per-time model (not built); n = 21 scenes gives B-rung CIs of about +-8 points; plate APE at B is dominated by sensing noise; the `iphone_v2` grazing-view model is deliberately noisier on horizontal surfaces (1.9x amplitude at 70 deg incidence) and low frames see about 28 % of their pixels without LiDAR return (no geometry behind the HDRI); direction-based oracle (orthographic rays, finite set) is an upper bound of the unseeable residual; the shared frames of an arm carry independent per-frame noise draws (finalize noise stream is data dependent; amendment (ii)); T0 reproduction of the stock scans verified on 3 scenes by re-render and on all 40 by the shared frames of T2 (masks differ by <= 4 pixels in 20 scenes, clean depth up to 0.064 m at one edge pixel).
+**Not run / handed off (see `$S/lowring/STATUS.md`, `/home/nate/data/foodseg_main/lowring/STATUS.md`).** T5 + T4 (steep v2 orbit, with and without the low ring; 10 of 40 scenes rendered, plates only needed), T6x (96 frames), T1 swap (1 scene) and T3 (30 deg add) dropped by the priority order; the SAM-mask replay (T0 replay done: `$S/lowring/vol_sam/sam_T0`; T2 / T6 dumps and replays not run: H7 untested); the far-cavity voxel attribution of docs/FAR_FIX.md (not cheap: needs a copy of the budget's far enumeration; the oracle residual covers the question at item level); TEST untouched; TrueDepth and real scans untested.
