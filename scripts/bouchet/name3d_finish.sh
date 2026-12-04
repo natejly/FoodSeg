@@ -23,7 +23,7 @@ fi
 MN=""; for m in q8 q4 q2 q35 mcpm; do [ -f $G/madima_grid/$m/madima/names.json ] && MN="$MN $m=$G/madima_grid/$m/madima/names.json"; done
 MC=""; for m in q8 q4 q2 q35 mcpm; do [ -f $G/madima_grid/$m/madima/cands.json ] && MC="$MC $m=$G/madima_grid/$m/madima/cands.json"; done
 if [ -n "$MN" ]; then
-  nice -n 15 $PY -m eval.name3d_score --truth $W/madima_truth.json --split madima --out $W/score/madima --names $MN --retrieval siglip2_so400m=$G/embed_madima/retrieval_siglip2_so400m.json uni3d=$G/embed_madima/retrieval_uni3d.json --cands $MC --boot 2000 > $W/score/madima.log 2>&1
-  $PY -m eval.name3d_small_report --score $W/score/madima/score_madima.json --out $W/score/madima/madima_table.md --title "Madima23 real-food bundle (REALVAL track; one real frame per scene; report-only)" > /dev/null 2>&1
+  nice -n 15 $PY -m eval.name3d_score --truth $W/madima_truth.json --split real --out $W/score/madima --names $MN --retrieval siglip2_so400m=$G/embed_madima/retrieval_siglip2_so400m.json --cands $MC --boot 2000 > $W/score/madima.log 2>&1
+  $PY -m eval.name3d_small_report --score $W/score/madima/score_real.json --out $W/score/madima/madima_table.md --title "Madima23 real-food bundle (REALVAL track; one real frame per scene; report-only)" > /dev/null 2>&1
 fi
 echo "finish done $(date -Is)"; ls $W/score/ng $W/score/E $W/score/madima 2>/dev/null | head -20
