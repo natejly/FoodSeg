@@ -3,6 +3,7 @@
     python -m eval.famm_table dev   --auto DIR_A --m DIR_M --out OUT [--boot 10000] [--title T]     paired tables: absolute, M minus automatic per arm, primary contrasts per family, refinement / carve decisions
     python -m eval.famm_table repro --new DIR --ref DIR [--arms BASE,CAP,SEG,FROZEN1]               the automatic re-run reproduces the committed rows (item volumes, names, kcal)
     python -m eval.famm_table real  --auto ROOT_A --m ROOT_M --truth data/demo_truth.json --out OUT [--ref results/frozen/real/real_table.json]   the two real scans, N = 4, report only
+    python -m eval.famm_table cells --auto ROOT_A --m ROOT_M --out OUT [--arms ...]                  per (arm, scene) cell: which fields of the run JSON differ, by class (famm_run.compare_runs)
 
 Statistics are those of the frozen scorer, IMPORTED (eval.frozen_score.absolute / contrast / boot1 / boot2): scene-clustered percentile bootstrap, B = 10 000, np.random.default_rng(0) afresh per statistic,
 paired by (scene, item); a difference is "arm of the claim minus comparator" (negative APE = better).  Nothing is adjusted or labelled (docs/CONFIRM_PREREG.md B15: exploratory).
@@ -252,9 +253,33 @@ def real_md(S: dict, title: str) -> str:
     return "\n".join(L) + "\n"
 
 
+def cell_classes(auto_root: Path, m_root: Path, arms=ARMS) -> dict:
+    """For every (arm, scene) cell with an automatic and an M run JSON: the leaves that differ, by class (eval.famm_run.compare_runs): meta, refinement bookkeeping, identity (item ids, names, kinds, mask ids,
+    pricing provenance kind, status: what the poses can change only through the lift), downstream numbers.  Counts per arm and the cells with an identity-class difference."""
+    from eval import famm_run as FM
+    out: dict = {}
+    for arm in arms:
+        cnt = {"meta": 0, "refinement": 0, "identity": 0, "downstream": 0}
+        cells, ident = 0, []
+        for fa in sorted((Path(auto_root) / "runs" / arm).rglob("*.json")):
+            if fa.name.endswith(".lift.json") or fa.name.endswith(".tmp.json"):
+                continue
+            fm = Path(m_root) / fa.relative_to(auto_root)
+            if not fm.exists():
+                continue
+            d = FM.compare_runs(json.loads(fa.read_text()), json.loads(fm.read_text()))
+            cells += 1
+            for k, v in d.items():
+                cnt[k] += bool(v)
+            if d["identity"]:
+                ident.append({"scene": fa.stem, "paths": d["identity"][:8]})
+        out[arm] = {"cells": cells, "cells_with_difference_in_class": cnt, "identity_cells": ident}
+    return out
+
+
 def main(argv=None) -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["dev", "repro", "real"])
+    ap.add_argument("cmd", choices=["dev", "repro", "real", "cells"])
     ap.add_argument("--auto", type=Path)
     ap.add_argument("--m", type=Path)
     ap.add_argument("--new", type=Path)
@@ -273,6 +298,11 @@ def main(argv=None) -> None:
             a.out.write_text(json.dumps(r, indent=1))
         return
     a.out.mkdir(parents=True, exist_ok=True)
+    if a.cmd == "cells":
+        r = cell_classes(a.auto, a.m, tuple(a.arms.split(",")))
+        (a.out / "famm_cells.json").write_text(json.dumps(r, indent=1))
+        print(json.dumps(r, indent=1))
+        return
     if a.cmd == "dev":
         S = dev_report(load(a.auto), load(a.m), a.boot)
         (a.out / "famm_dev.json").write_text(json.dumps(S, indent=1, default=float))

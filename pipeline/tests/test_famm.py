@@ -256,6 +256,18 @@ def test_dev_report_and_markdown_smoke():
     assert "FROZEN1-M - BASE-M" in md and "Refinement decision" in md
 
 
+def test_cell_classes_counts_identity_cells(tmp_path):
+    for root, vol, name in (("a", 10.0, "kiwi"), ("m", 11.0, "kiwi"), ("m2", 11.0, "mango")):
+        for scene in ("s1", "s2"):
+            p = tmp_path / root / "runs" / "BASE" / "segbench"
+            p.mkdir(parents=True, exist_ok=True)
+            (p / f"{scene}.json").write_text(json.dumps({"status": "ok", "items": [{"id": 1, "name": name if scene == "s1" else "kiwi", "volume_ml": vol}], "support": {"pose_correct": {"refine": {"mode": "refine"}}}}))
+    r = FT.cell_classes(tmp_path / "a", tmp_path / "m", ("BASE",))["BASE"]
+    assert r["cells"] == 2 and r["cells_with_difference_in_class"] == {"meta": 0, "refinement": 0, "identity": 0, "downstream": 2} and r["identity_cells"] == []
+    r2 = FT.cell_classes(tmp_path / "a", tmp_path / "m2", ("BASE",))["BASE"]
+    assert r2["cells_with_difference_in_class"]["identity"] == 1 and r2["identity_cells"][0]["scene"] == "s1"
+
+
 def test_repro_detects_a_difference(tmp_path):
     a = _synthetic(0.0, None)
     for name, rows in (("new", a), ("ref", a)):
