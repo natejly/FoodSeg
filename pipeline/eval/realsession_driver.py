@@ -850,18 +850,18 @@ def fit_cost(fetch: Path, plan: dict) -> dict:
     for job, a in by_job.items():
         if a["elapsed_s"] is None or "gres/gpu" not in a["alloc"]:
             continue
-        log = {"rs_gpu_a": "rs_gpu_a", "rs_gpu_b": "rs_gpu_b"}.get(a["name"])
-        if a["name"] == "rs_gpu_a":
-            mine = [r for r in rows if r["stage"] == "dump" and r["log"].startswith(f"rs_gpu_a-{job}")]
+        name = re.sub(r"^rsub_", "rs_", a["name"])                                          # the frame-subsampling measurement runs the same chain under the job prefix rsub_
+        logs = lambda r: re.sub(r"^rsub_", "rs_", r["log"])                                  # noqa: E731
+        if name == "rs_gpu_a":
+            mine = [r for r in rows if r["stage"] == "dump" and logs(r).startswith(f"rs_gpu_a-{job}")]
             caps = {r["cap"] for r in mine}
             nm = [float(r["seconds"]) for r in rows if r["stage"] == "names8b" and r["cap"] in caps]
             fixed_a.append(a["elapsed_s"] - sum(float(r["seconds"]) for r in mine) - sum(nm))
-        elif a["name"] == "rs_gpu_b":
-            mine = [r for r in rows if r["stage"] == "dumpb" and r["log"].startswith(f"rs_gpu_b-{job}")]
+        elif name == "rs_gpu_b":
+            mine = [r for r in rows if r["stage"] == "dumpb" and logs(r).startswith(f"rs_gpu_b-{job}")]
             fixed_b.append(a["elapsed_s"] - sum(float(r["seconds"]) for r in mine))
-        elif a["name"] == "rs_kfb":
+        elif name == "rs_kfb":
             out["kfb_s"] = float(a["elapsed_s"])
-        del log
     if fixed_a:
         out["gpu_a_fixed_s"] = round(sum(fixed_a) / len(fixed_a), 1)
     if fixed_b:
