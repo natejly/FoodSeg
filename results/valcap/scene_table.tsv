@@ -1,0 +1,108 @@
+scene	recipe	layout	stratum	n_items	verdict	in_both_list	in_strict_list	identity_exact	min_depth_low_frames_m	min_depth_stock_frames_m	e2_offending_low_frames	e2_cause	e2_object	family_status	any_mass_suspect	any_mesh_in_old_pool
+s992200	v1	crowded	mixed	3	pass	1	1	exact	0.1372	0.1741				seen_only	0	1
+s992201	v1	crowded	duplicates	3	pass	1	1	exact	0.1251	0.2183				seen_only	0	0
+s992202	v1	crowded	lookalike	4	pass	1	1	exact	0.1413	0.2070				seen_only	1	1
+s992203	v1	sparse	sparse	3	pass	1	1	exact	0.0611	0.1536				seen_only	0	1
+s992204	v1	crowded	mixed	5	pass	1	1	exact	0.1425	0.1442				seen_only	1	1
+s992205	v1	crowded	duplicates	6	pass	1	1	exact	0.1419	0.1482				seen_only	0	1
+s992206	v1	crowded	lookalike	4	pass	1	1	exact	0.1201	0.1805				seen_only	0	0
+s992207	v1	sparse	sparse	4	pass	1	1	exact	0.1077	0.1309				seen_only	0	1
+s992208	v1	crowded	mixed	4	pass	1	1	exact	0.1364	0.2074				seen_only	0	1
+s992209	v1	crowded	duplicates	5	pass	1	1	exact	0.1152	0.1995				seen_only	1	0
+s992210	v1	crowded	lookalike	4	pass	1	1	exact	0.1331	0.1269				seen_only	1	1
+s992211	v1	sparse	sparse	2	pass	1	1	exact	0.1218	0.1385				seen_only	1	0
+s992212	v1	crowded	mixed	4	pass	1	1	exact	0.1127	0.1595				seen_only	0	0
+s992213	v1	crowded	duplicates	6	pass	1	1	exact	0.1314	0.1934				seen_only	1	1
+s992214	v1	crowded	lookalike	4	pass	1	1	exact	0.1518	0.1719				seen_only	1	1
+s992215	v1	sparse	sparse	3	pass	1	1	exact	0.1336	0.1340				seen_only	0	1
+s992216	v1	crowded	mixed	3	pass	1	1	exact	0.1221	0.1705				seen_only	0	1
+s992217	v1	crowded	duplicates	5	pass	1	1	exact	0.1445	0.1866				seen_only	0	1
+s992218	v1	crowded	lookalike	4	pass	1	1	exact	0.1375	0.1608				seen_only	0	1
+s992219	v1	sparse	sparse	2	pass	1	1	exact	0.1144	0.1730				seen_only	1	0
+s992220	v1	crowded	mixed	5	pass	1	1	exact	0.1157	0.1879				seen_only	0	0
+s992221	v1	crowded	duplicates	5	pass	1	1	exact	0.1166	0.2440				seen_only	0	1
+s992222	v1	crowded	lookalike	4	pass	1	1	exact	0.1243	0.1611				seen_only	1	0
+s992223	v1	sparse	sparse	4	pass	1	1	exact	0.1080	0.1592				seen_only	1	0
+s992224	v1	crowded	mixed	5	e2_only	0	0	exact	0.0447	0.2214	27	table_object	mug	seen_only	0	1
+s992225	v1	crowded	duplicates	4	pass	1	1	exact	0.1128	0.1468				seen_only	1	0
+s992226	v1	crowded	lookalike	4	pass	1	1	exact	0.1118	0.1610				seen_only	1	1
+s992227	v1	sparse	sparse	2	e2_only	0	0	exact	0.0508	0.1323	24	table_object	glass	seen_only	0	1
+s992228	v1	crowded	mixed	5	pass	1	1	exact	0.1096	0.1376				seen_only	0	0
+s992229	v1	crowded	duplicates	5	pass	1	1	exact	0.1141	0.2184				seen_only	0	1
+s992230	v1	crowded	lookalike	4	pass	1	1	exact	0.1377	0.1896				seen_only	1	0
+s992231	v1	sparse	sparse	2	pass	1	1	exact	0.1106	0.1629				seen_only	0	1
+s992232	v1	crowded	mixed	4	pass	1	1	exact	0.1138	0.1434				seen_only	1	1
+s992233	v1	crowded	duplicates	5	pass	1	1	exact	0.1164	0.1890				seen_only	0	1
+s992234	v1	crowded	lookalike	4	pass	1	1	exact	0.1404	0.1558				seen_only	1	1
+s992235	v1	sparse	sparse	3	pass	1	1	exact	0.0810	0.1389				seen_only	1	1
+s992236	v1	crowded	mixed	5	pass	1	1	exact	0.1419	0.2621				seen_only	0	1
+s992237	v1	crowded	duplicates	7	pass	1	1	exact	0.1183	0.1539				seen_only	0	1
+s992238	v1	crowded	lookalike	3	pass	1	1	exact	0.1286	0.2190				seen_only	1	0
+s992239	v1	sparse	sparse	2	pass	1	1	exact	0.1255	0.1642				seen_only	0	1
+s992240	v1	crowded	mixed	5	pass	1	1	exact	0.1040	0.1739				seen_only	1	1
+s992241	v1	crowded	duplicates	4	pass	1	1	exact	0.1293	0.1661				seen_only	1	1
+s992242	v1	crowded	lookalike	3	pass	1	1	exact	0.0895	0.1707				seen_only	1	1
+s992243	v1	sparse	sparse	4	pass	1	1	exact	0.1374	0.1581				seen_only	0	0
+s992244	v1	crowded	mixed	3	pass	1	1	exact	0.1472	0.1715				seen_only	1	0
+s992245	v1	crowded	duplicates	4	pass	1	1	exact	0.1482	0.1366				seen_only	0	1
+s992246	v1	crowded	lookalike	3	pass	1	1	exact	0.1362	0.1678				seen_only	0	0
+s992247	v1	sparse	sparse	3	pass	1	1	exact	0.1225	0.1299				seen_only	0	1
+s992248	v1	crowded	mixed	5	pass	1	1	exact	0.1015	0.1757				seen_only	0	1
+s992249	v1	crowded	duplicates	4	pass	1	1	exact	0.1096	0.1562				seen_only	0	1
+s992250	v1	crowded	lookalike	3	pass	1	1	exact	0.1168	0.1611				seen_only	0	1
+s992251	v1	sparse	sparse	3	pass	1	1	exact	0.1002	0.1554				seen_only	0	1
+s992252	v1	crowded	mixed	5	e2_only	0	0	exact	0.0335	0.1214	24	table_object	bottle	seen_only	0	0
+s992253	v1	crowded	duplicates	7	e2_only	0	0	exact	0.0471	0.1423	25,28	table_object	glass,mug	seen_only	0	0
+s993200	v2	crowded	mixed	5	pass	1	1	exact	0.1606	0.1920				seen_only	0	0
+s993201	v2	crowded	duplicates	6	pass	1	1	exact	0.1587	0.2433				seen_only	0	1
+s993202	v2	crowded	lookalike	4	e2_only	0	0	exact	0.0535	0.2008	28	table_object	glass	seen_only	1	0
+s993203	v2	sparse	sparse	3	e2_only	0	0	exact	0.0428	0.2350	26	table_object	bottle	seen_only	0	0
+s993204	v2	crowded	mixed	5	pass	1	0	roundoff	0.1471	0.2502				seen_only	0	0
+s993205	v2	crowded	duplicates	4	pass	1	1	exact	0.1372	0.2322				seen_only	0	1
+s993206	v2	crowded	lookalike	4	pass	1	1	exact	0.1225	0.2466				seen_only	1	1
+s993207	v2	sparse	sparse	4	pass	1	1	exact	0.1292	0.2639				seen_only	0	0
+s993208	v2	crowded	mixed	4	pass	1	1	exact	0.1312	0.2449				seen_only	0	0
+s993209	v2	crowded	duplicates	5	pass	1	0	roundoff	0.1431	0.2781				seen_only	1	0
+s993210	v2	crowded	lookalike	4	pass	1	1	exact	0.1745	0.2985				seen_only	1	0
+s993211	v2	sparse	sparse	4	pass	1	0	roundoff	0.1229	0.2094				seen_only	0	0
+s993212	v2	crowded	mixed	5	pass	1	1	exact	0.1378	0.2098				seen_only	1	1
+s993213	v2	crowded	duplicates	4	pass	1	0	roundoff	0.0804	0.1912				seen_only	0	1
+s993214	v2	crowded	lookalike	4	pass	1	0	roundoff	0.1432	0.2080				seen_only	1	1
+s993215	v2	sparse	sparse	3	pass	1	1	exact	0.1288	0.2372				seen_only	1	0
+s993216	v2	crowded	mixed	3	pass	1	0	roundoff	0.1173	0.1820				seen_only	1	1
+s993217	v2	crowded	duplicates	3	pass	1	1	exact	0.1612	0.1959				seen_only	0	0
+s993218	v2	crowded	lookalike	4	e2_only	0	0	exact	0.0595	0.1957	25	table_object	mug	seen_only	1	0
+s993219	v2	sparse	sparse	2	pass	1	1	exact	0.1237	0.1976				seen_only	0	0
+s993220	v2	crowded	mixed	5	pass	1	0	roundoff	0.1324	0.1984				seen_only	0	1
+s993221	v2	crowded	duplicates	4	pass	1	0	roundoff	0.1405	0.2386				seen_only	0	0
+s993222	v2	crowded	lookalike	4	pass	1	0	roundoff	0.1354	0.2008				seen_only	1	0
+s993223	v2	sparse	sparse	4	pass	1	1	exact	0.1252	0.2303				seen_only	0	1
+s993224	v2	crowded	mixed	5	pass	1	1	exact	0.1380	0.2211				seen_only	1	1
+s993225	v2	crowded	duplicates	6	pass	1	1	exact	0.0717	0.1935				seen_only	0	0
+s993226	v2	crowded	lookalike	4	pass	1	1	exact	0.1608	0.2159				seen_only	0	1
+s993227	v2	sparse	sparse	4	pass	1	1	exact	0.1189	0.2035				seen_only	0	1
+s993228	v2	crowded	mixed	5	pass	1	1	exact	0.1351	0.2020				seen_only	0	1
+s993229	v2	crowded	duplicates	3	pass	1	0	roundoff	0.1467	0.2411				seen_only	1	1
+s993230	v2	crowded	lookalike	4	e2_only	0	0	exact	0.0329	0.1715	25	table_object	glass	seen_only	0	0
+s993231	v2	sparse	sparse	3	pass	1	1	exact	0.1287	0.1892				seen_only	0	1
+s993232	v2	crowded	mixed	5	e2_only	0	0	exact	0.0325	0.1786	24	table_object	mug	seen_only	0	1
+s993233	v2	crowded	duplicates	6	e2_only	0	0	exact	0.0446	0.2117	25	table_object	shaker	seen_only	0	0
+s993234	v2	crowded	lookalike	4	pass	1	1	exact	0.1444	0.2462				seen_only	1	0
+s993235	v2	sparse	sparse	4	pass	1	1	exact	0.1670	0.3320				seen_only	0	0
+s993236	v2	crowded	mixed	3	pass	1	0	roundoff	0.1258	0.2035				seen_only	0	0
+s993237	v2	crowded	duplicates	5	pass	1	0	roundoff	0.1285	0.2364				seen_only	1	1
+s993238	v2	crowded	lookalike	3	pass	1	1	exact	0.1477	0.2043				seen_only	1	0
+s993239	v2	sparse	sparse	4	pass	1	1	exact	0.1320	0.2735				seen_only	1	1
+s993240	v2	crowded	mixed	4	pass	1	1	exact	0.1575	0.2678				seen_only	1	1
+s993241	v2	crowded	duplicates	3	pass	1	1	exact	0.1641	0.3317				seen_only	0	0
+s993242	v2	crowded	lookalike	3	e2_only	0	0	exact	0.0552	0.2589	24	table_object	mug	seen_only	1	0
+s993243	v2	sparse	sparse	3	pass	1	1	exact	0.1311	0.2397				seen_only	0	1
+s993244	v2	crowded	mixed	5	pass	1	0	roundoff	0.1632	0.2232				seen_only	0	1
+s993245	v2	crowded	duplicates	7	pass	1	0	roundoff	0.1432	0.2981				seen_only	0	1
+s993246	v2	crowded	lookalike	3	pass	1	1	exact	0.1240	0.2029				seen_only	1	1
+s993247	v2	sparse	sparse	4	pass	1	1	exact	0.1185	0.2350				seen_only	1	1
+s993248	v2	crowded	mixed	5	pass	1	1	exact	0.1373	0.2432				seen_only	0	1
+s993249	v2	crowded	duplicates	4	pass	1	1	exact	0.1476	0.2646				seen_only	1	0
+s993250	v2	crowded	lookalike	3	e2_only	0	0	roundoff	0.0524	0.2086	24	table_object	glass	seen_only	1	0
+s993251	v2	sparse	sparse	3	pass	1	0	roundoff	0.1244	0.2171				seen_only	1	0
+s993252	v2	crowded	mixed	4	pass	1	1	exact	0.1494	0.2152				seen_only	0	0

@@ -1,0 +1,6947 @@
+{
+ "arm": "T2",
+ "by_family_status": {
+  "items": {
+   "fresh_family": 0,
+   "seen_family": 381
+  },
+  "items_by_family": {
+   "Crab cake": {
+    "fresh": false,
+    "items": 78
+   },
+   "Falafel": {
+    "fresh": false,
+    "items": 95
+   },
+   "Kiwi": {
+    "fresh": false,
+    "items": 91
+   },
+   "Tomato+Tomato_slice": {
+    "fresh": false,
+    "items": 88
+   },
+   "Yeast_bread": {
+    "fresh": false,
+    "items": 29
+   }
+  },
+  "scenes": {
+   "fresh_only": 0,
+   "mixed": 0,
+   "seen_only": 95
+  }
+ },
+ "by_recipe": {
+  "v1": 50,
+  "v2": 45
+ },
+ "capture_pair_stats": {
+  "clean_depth_worst_px_share_gt_1mm": {
+   "max": 2.0345052083333332e-05,
+   "median": 0.0,
+   "min": 0.0,
+   "n": 95,
+   "p25": 0.0,
+   "p75": 0.0
+  },
+  "conf_px_diff_share": {
+   "max": 0.0679745144314236,
+   "median": 0.01023101806640625,
+   "min": 0.0,
+   "n": 95,
+   "p25": 9.24004448784722e-05,
+   "p75": 0.017862108018663194
+  },
+  "drift_rot_deg_median_stock": {
+   "max": 6.603538915325538,
+   "median": 1.8661520333987847,
+   "min": 0.37559316654984515,
+   "n": 95,
+   "p25": 1.283287530956184,
+   "p75": 3.021127762397431
+  },
+  "drift_rot_deg_median_t2": {
+   "max": 7.331365625469209,
+   "median": 2.4029263917522288,
+   "min": 0.4932958221503283,
+   "n": 95,
+   "p25": 1.5048973689090022,
+   "p75": 3.672112449571146
+  },
+  "drift_t_mm_median_stock": {
+   "max": 34.65139647415391,
+   "median": 13.88240784829738,
+   "min": 4.478565937684453,
+   "n": 95,
+   "p25": 10.258737428821632,
+   "p75": 19.751060213788726
+  },
+  "drift_t_mm_median_t2": {
+   "max": 42.46816072425597,
+   "median": 15.935673350482428,
+   "min": 5.113444570577499,
+   "n": 95,
+   "p25": 11.668489735692308,
+   "p75": 22.058470380595132
+  },
+  "luminance_ratio_frame_max": {
+   "max": 1.2220991849899292,
+   "median": 1.0709553956985474,
+   "min": 0.9844265580177307,
+   "n": 95,
+   "p25": 1.0364320278167725,
+   "p75": 1.1043187379837036
+  },
+  "luminance_ratio_frame_min": {
+   "max": 1.114758849143982,
+   "median": 1.01180100440979,
+   "min": 0.9541899561882019,
+   "n": 95,
+   "p25": 0.9978044033050537,
+   "p75": 1.0313113927841187
+  },
+  "luminance_ratio_t2_over_stock_scene_mean": {
+   "max": 1.1384677092234294,
+   "median": 1.0380606750647228,
+   "min": 0.9825884327292442,
+   "n": 95,
+   "p25": 1.0188332001368205,
+   "p75": 1.056183750430743
+  },
+  "mask_worst_diff_px": {
+   "max": 3,
+   "median": 1,
+   "min": 0,
+   "n": 95,
+   "p25": 0,
+   "p75": 1
+  },
+  "n_scenes": 95,
+  "noisy_depth_px_diff_share": {
+   "max": 0.921541002061632,
+   "median": 0.46697574191623265,
+   "min": 0.0,
+   "n": 95,
+   "p25": 5.1710340711805555e-05,
+   "p75": 0.7415415445963541
+  },
+  "rgb_mean_abs_diff": {
+   "max": 17.557570735613506,
+   "median": 5.251238107681274,
+   "min": 0.42323385924100876,
+   "n": 95,
+   "p25": 2.676441373924414,
+   "p75": 7.135368078947067
+  }
+ },
+ "cross_check_ng2_list": {
+  "n_chain_list": 107,
+  "only_in_chain_list": [],
+  "only_in_manifest_rule": []
+ },
+ "e2_causes": {
+  "frame_cause_counts": {
+   "table_object": 13
+  },
+  "n_scenes": 12,
+  "primary_cause_by_scene": {
+   "s992224": "table_object",
+   "s992227": "table_object",
+   "s992252": "table_object",
+   "s992253": "table_object",
+   "s993202": "table_object",
+   "s993203": "table_object",
+   "s993218": "table_object",
+   "s993230": "table_object",
+   "s993232": "table_object",
+   "s993233": "table_object",
+   "s993242": "table_object",
+   "s993250": "table_object"
+  },
+  "scene_cause_counts": {
+   "table_object": 12
+  },
+  "threshold_m": 0.06
+ },
+ "failure_breakdown": {
+  "by_layout": {
+   "crowded": {
+    "e2_only": 10,
+    "fail": 10,
+    "fail_rate": 0.1235,
+    "n": 81
+   },
+   "sparse": {
+    "e2_only": 2,
+    "fail": 2,
+    "fail_rate": 0.0769,
+    "n": 26
+   }
+  },
+  "by_n_items": {
+   "2": {
+    "e2_only": 1,
+    "fail": 1,
+    "fail_rate": 0.1667,
+    "n": 6
+   },
+   "3": {
+    "e2_only": 3,
+    "fail": 3,
+    "fail_rate": 0.1111,
+    "n": 27
+   },
+   "4": {
+    "e2_only": 3,
+    "fail": 3,
+    "fail_rate": 0.0714,
+    "n": 42
+   },
+   "5": {
+    "e2_only": 3,
+    "fail": 3,
+    "fail_rate": 0.125,
+    "n": 24
+   },
+   "6": {
+    "e2_only": 1,
+    "fail": 1,
+    "fail_rate": 0.2,
+    "n": 5
+   },
+   "7": {
+    "e2_only": 1,
+    "fail": 1,
+    "fail_rate": 0.3333,
+    "n": 3
+   }
+  },
+  "by_recipe": {
+   "v1": {
+    "e2_only": 4,
+    "fail": 4,
+    "fail_rate": 0.0741,
+    "n": 54
+   },
+   "v2": {
+    "e2_only": 8,
+    "fail": 8,
+    "fail_rate": 0.1509,
+    "n": 53
+   }
+  },
+  "by_stratum": {
+   "duplicates": {
+    "e2_only": 2,
+    "fail": 2,
+    "fail_rate": 0.0741,
+    "n": 27
+   },
+   "lookalike": {
+    "e2_only": 5,
+    "fail": 5,
+    "fail_rate": 0.1923,
+    "n": 26
+   },
+   "mixed": {
+    "e2_only": 3,
+    "fail": 3,
+    "fail_rate": 0.1071,
+    "n": 28
+   },
+   "sparse": {
+    "e2_only": 2,
+    "fail": 2,
+    "fail_rate": 0.0769,
+    "n": 26
+   }
+  },
+  "classes": {
+   "e2_only": 12,
+   "pass": 95
+  },
+  "definition": "scenes with a verdict = accepted plate CONFIRM scenes with a QA record or a dead marker; fail = anything but pass (both captures must pass every gate)",
+  "e2_only_scenes": [
+   "s992224",
+   "s992227",
+   "s992252",
+   "s992253",
+   "s993202",
+   "s993203",
+   "s993218",
+   "s993230",
+   "s993232",
+   "s993233",
+   "s993242",
+   "s993250"
+  ],
+  "fail_rate": 0.1121,
+  "low_camera_note": "The QA output (synth.qa_gate E2: depth_clean_min_m, depth_noisy_min_m, cam_to_gt_min_m) does not say WHICH object the low camera came close to; for the validation set (not sealed) that is derived separately from the scene spec, the labelled GT points and the camera path (`valcap e2cause`, e2_causes.json / docs/VAL_CAPTURE.md).",
+  "low_camera_object_identity_recorded": true,
+  "n_fail": 12,
+  "n_pass": 95,
+  "n_with_verdict": 107,
+  "primary_list_statement": "The list val_plates_both.txt is CONDITIONAL ON A CLEAR LOW-RING PATH: a scene is in it only when its T2 capture passes every synth.qa_gate check, including E2_near_plane (no frame whose nearest visible geometry is closer than 0.06 m to the camera), and its stock capture passes too.  Scenes with something close to the low camera path are under-represented in it.  The rule concerns camera geometry only (the same fixed gate as the sealed CONFIRM list) and uses no outcome."
+ },
+ "failure_detail": {
+  "s992224": {
+   "class": "e2_only",
+   "dead": false,
+   "stock_ok": true,
+   "t2_ok": false
+  },
+  "s992227": {
+   "class": "e2_only",
+   "dead": false,
+   "stock_ok": true,
+   "t2_ok": false
+  },
+  "s992252": {
+   "class": "e2_only",
+   "dead": false,
+   "stock_ok": true,
+   "t2_ok": false
+  },
+  "s992253": {
+   "class": "e2_only",
+   "dead": false,
+   "stock_ok": true,
+   "t2_ok": false
+  },
+  "s993202": {
+   "class": "e2_only",
+   "dead": false,
+   "stock_ok": true,
+   "t2_ok": false
+  },
+  "s993203": {
+   "class": "e2_only",
+   "dead": false,
+   "stock_ok": true,
+   "t2_ok": false
+  },
+  "s993218": {
+   "class": "e2_only",
+   "dead": false,
+   "stock_ok": true,
+   "t2_ok": false
+  },
+  "s993230": {
+   "class": "e2_only",
+   "dead": false,
+   "stock_ok": true,
+   "t2_ok": false
+  },
+  "s993232": {
+   "class": "e2_only",
+   "dead": false,
+   "stock_ok": true,
+   "t2_ok": false
+  },
+  "s993233": {
+   "class": "e2_only",
+   "dead": false,
+   "stock_ok": true,
+   "t2_ok": false
+  },
+  "s993242": {
+   "class": "e2_only",
+   "dead": false,
+   "stock_ok": true,
+   "t2_ok": false
+  },
+  "s993250": {
+   "class": "e2_only",
+   "dead": false,
+   "stock_ok": true,
+   "t2_ok": false
+  }
+ },
+ "failures": {
+  "s992224": [
+   "qa_gate_t2: synth.qa_gate on the T2 scan: ['E2_near_plane']"
+  ],
+  "s992227": [
+   "qa_gate_t2: synth.qa_gate on the T2 scan: ['E2_near_plane']"
+  ],
+  "s992252": [
+   "qa_gate_t2: synth.qa_gate on the T2 scan: ['E2_near_plane']"
+  ],
+  "s992253": [
+   "qa_gate_t2: synth.qa_gate on the T2 scan: ['E2_near_plane']"
+  ],
+  "s993202": [
+   "qa_gate_t2: synth.qa_gate on the T2 scan: ['E2_near_plane']"
+  ],
+  "s993203": [
+   "qa_gate_t2: synth.qa_gate on the T2 scan: ['E2_near_plane']"
+  ],
+  "s993218": [
+   "qa_gate_t2: synth.qa_gate on the T2 scan: ['E2_near_plane']"
+  ],
+  "s993230": [
+   "qa_gate_t2: synth.qa_gate on the T2 scan: ['E2_near_plane']"
+  ],
+  "s993232": [
+   "qa_gate_t2: synth.qa_gate on the T2 scan: ['E2_near_plane']"
+  ],
+  "s993233": [
+   "qa_gate_t2: synth.qa_gate on the T2 scan: ['E2_near_plane']"
+  ],
+  "s993242": [
+   "qa_gate_t2: synth.qa_gate on the T2 scan: ['E2_near_plane']"
+  ],
+  "s993250": [
+   "qa_gate_t2: synth.qa_gate on the T2 scan: ['E2_near_plane']"
+  ]
+ },
+ "identity": {
+  "in_list_exact": 80,
+  "in_list_roundoff_only": 15,
+  "in_list_unknown": 0,
+  "roundoff_only_scenes": [
+   "s993204",
+   "s993209",
+   "s993211",
+   "s993213",
+   "s993214",
+   "s993216",
+   "s993220",
+   "s993221",
+   "s993222",
+   "s993229",
+   "s993236",
+   "s993237",
+   "s993244",
+   "s993245",
+   "s993251"
+  ]
+ },
+ "identity_tolerance": {
+  "abs": 1e-12,
+  "rel": 1e-12
+ },
+ "inputs_digest": "0dbfb9c83259333e6101d3a51502cbce4359658f11a598ba6acaa130157b22d3",
+ "join": {
+  "manifest_items.family": "eval.poolwide_split.unit_of(category) (families.json key)",
+  "manifest_items.family_fresh": "families.json[family].fresh",
+  "manifest_items.mass_suspect": "pool_v2_index.jsonl mass_suspect",
+  "manifest_items.mesh": "pool_v2_index.jsonl id",
+  "manifest_items.mesh_in_old_pool": "mesh id in the old 51-mesh pool (poolwide_ng2_manifest)"
+ },
+ "join_check": {
+  "category_mismatch": [],
+  "checked_against": [
+   "pool_v2_index",
+   "families.json"
+  ],
+  "family_fresh_mismatch": [],
+  "family_not_in_table": [],
+  "family_unit_mismatch": [],
+  "mass_suspect_mismatch": [],
+  "mesh_not_in_pool_index": [],
+  "n_items": 432,
+  "ok": true
+ },
+ "n_accepted_plate_confirm": 107,
+ "n_both_pass": 95,
+ "n_failed": 12,
+ "n_pending": 0,
+ "n_qa_run": 107,
+ "n_stock_pass": 107,
+ "n_t2_pass": 95,
+ "pending": [],
+ "scenes": {
+  "s992200": {
+   "any_mass_suspect": false,
+   "any_mesh_in_old_pool": true,
+   "attempt": 0,
+   "family_status": "seen_only",
+   "fresh_item_share": 0.0,
+   "identity_exact": true,
+   "in_both_list": true,
+   "items": [
+    {
+     "category": "Kiwi",
+     "family": "Kiwi",
+     "family_fresh": false,
+     "id": 1,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Kiwi_new_kiwi_5",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable_downranked",
+     "volume_source": "mesh_weld"
+    },
+    {
+     "category": "Falafel",
+     "family": "Falafel",
+     "family_fresh": false,
+     "id": 2,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Falafel_new_falafel_4",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    },
+    {
+     "category": "Crab cake",
+     "family": "Crab cake",
+     "family_fresh": false,
+     "id": 3,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Crab cake_new_crab_cake_3",
+     "mesh_in_old_pool": true,
+     "pool_status": "usable",
+     "volume_source": "mesh_weld"
+    }
+   ],
+   "layout": "crowded",
+   "n_fresh_items": 0,
+   "n_items": 3,
+   "recipe": "v1",
+   "stratum": "mixed"
+  },
+  "s992201": {
+   "any_mass_suspect": false,
+   "any_mesh_in_old_pool": false,
+   "attempt": 0,
+   "family_status": "seen_only",
+   "fresh_item_share": 0.0,
+   "identity_exact": true,
+   "in_both_list": true,
+   "items": [
+    {
+     "category": "Kiwi",
+     "family": "Kiwi",
+     "family_fresh": false,
+     "id": 1,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Kiwi_new_kiwi_4",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    },
+    {
+     "category": "Kiwi",
+     "family": "Kiwi",
+     "family_fresh": false,
+     "id": 2,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Kiwi_new_kiwi_2",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    },
+    {
+     "category": "Yeast_bread",
+     "family": "Yeast_bread",
+     "family_fresh": false,
+     "id": 3,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Yeast_bread_yeast_bread_8",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    }
+   ],
+   "layout": "crowded",
+   "n_fresh_items": 0,
+   "n_items": 3,
+   "recipe": "v1",
+   "stratum": "duplicates"
+  },
+  "s992202": {
+   "any_mass_suspect": true,
+   "any_mesh_in_old_pool": true,
+   "attempt": 0,
+   "family_status": "seen_only",
+   "fresh_item_share": 0.0,
+   "identity_exact": true,
+   "in_both_list": true,
+   "items": [
+    {
+     "category": "Tomato_slice",
+     "family": "Tomato+Tomato_slice",
+     "family_fresh": false,
+     "id": 1,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Tomato_slice_new_tomato_slice_2",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_weld"
+    },
+    {
+     "category": "Tomato",
+     "family": "Tomato+Tomato_slice",
+     "family_fresh": false,
+     "id": 2,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Tomato_new_tomato_1",
+     "mesh_in_old_pool": true,
+     "pool_status": "usable",
+     "volume_source": "mesh_weld"
+    },
+    {
+     "category": "Crab cake",
+     "family": "Crab cake",
+     "family_fresh": false,
+     "id": 3,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Crab cake_new_crab_cake_3",
+     "mesh_in_old_pool": true,
+     "pool_status": "usable",
+     "volume_source": "mesh_weld"
+    },
+    {
+     "category": "Falafel",
+     "family": "Falafel",
+     "family_fresh": false,
+     "id": 4,
+     "mass_suspect": true,
+     "mesh": "metafood3d_Falafel_new_falafel_1",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    }
+   ],
+   "layout": "crowded",
+   "n_fresh_items": 0,
+   "n_items": 4,
+   "recipe": "v1",
+   "stratum": "lookalike"
+  },
+  "s992203": {
+   "any_mass_suspect": false,
+   "any_mesh_in_old_pool": true,
+   "attempt": 0,
+   "family_status": "seen_only",
+   "fresh_item_share": 0.0,
+   "identity_exact": true,
+   "in_both_list": true,
+   "items": [
+    {
+     "category": "Tomato_slice",
+     "family": "Tomato+Tomato_slice",
+     "family_fresh": false,
+     "id": 1,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Tomato_slice_new_tomato_slice_2",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_weld"
+    },
+    {
+     "category": "Kiwi",
+     "family": "Kiwi",
+     "family_fresh": false,
+     "id": 2,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Kiwi_new_kiwi_1",
+     "mesh_in_old_pool": true,
+     "pool_status": "usable_downranked",
+     "volume_source": "mesh_weld"
+    },
+    {
+     "category": "Crab cake",
+     "family": "Crab cake",
+     "family_fresh": false,
+     "id": 3,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Crab cake_new_crab_cake_3",
+     "mesh_in_old_pool": true,
+     "pool_status": "usable",
+     "volume_source": "mesh_weld"
+    }
+   ],
+   "layout": "sparse",
+   "n_fresh_items": 0,
+   "n_items": 3,
+   "recipe": "v1",
+   "stratum": "sparse"
+  },
+  "s992204": {
+   "any_mass_suspect": true,
+   "any_mesh_in_old_pool": true,
+   "attempt": 0,
+   "family_status": "seen_only",
+   "fresh_item_share": 0.0,
+   "identity_exact": true,
+   "in_both_list": true,
+   "items": [
+    {
+     "category": "Kiwi",
+     "family": "Kiwi",
+     "family_fresh": false,
+     "id": 1,
+     "mass_suspect": true,
+     "mesh": "metafood3d_Kiwi_new_kiwi_3",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    },
+    {
+     "category": "Tomato",
+     "family": "Tomato+Tomato_slice",
+     "family_fresh": false,
+     "id": 2,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Tomato_new_tomato_1",
+     "mesh_in_old_pool": true,
+     "pool_status": "usable",
+     "volume_source": "mesh_weld"
+    },
+    {
+     "category": "Crab cake",
+     "family": "Crab cake",
+     "family_fresh": false,
+     "id": 3,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Crab cake_new_crab_cake_4",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    },
+    {
+     "category": "Falafel",
+     "family": "Falafel",
+     "family_fresh": false,
+     "id": 4,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Falafel_new_falafel_4",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    },
+    {
+     "category": "Tomato_slice",
+     "family": "Tomato+Tomato_slice",
+     "family_fresh": false,
+     "id": 5,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Tomato_slice_new_tomato_slice_1",
+     "mesh_in_old_pool": true,
+     "pool_status": "usable",
+     "volume_source": "mesh_weld"
+    }
+   ],
+   "layout": "crowded",
+   "n_fresh_items": 0,
+   "n_items": 5,
+   "recipe": "v1",
+   "stratum": "mixed"
+  },
+  "s992205": {
+   "any_mass_suspect": false,
+   "any_mesh_in_old_pool": true,
+   "attempt": 0,
+   "family_status": "seen_only",
+   "fresh_item_share": 0.0,
+   "identity_exact": true,
+   "in_both_list": true,
+   "items": [
+    {
+     "category": "Falafel",
+     "family": "Falafel",
+     "family_fresh": false,
+     "id": 1,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Falafel_new_falafel_4",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    },
+    {
+     "category": "Falafel",
+     "family": "Falafel",
+     "family_fresh": false,
+     "id": 2,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Falafel_new_falafel_4",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    },
+    {
+     "category": "Falafel",
+     "family": "Falafel",
+     "family_fresh": false,
+     "id": 3,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Falafel_new_falafel_4",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    },
+    {
+     "category": "Falafel",
+     "family": "Falafel",
+     "family_fresh": false,
+     "id": 4,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Falafel_new_falafel_3",
+     "mesh_in_old_pool": true,
+     "pool_status": "usable_downranked",
+     "volume_source": "mesh_weld"
+    },
+    {
+     "category": "Falafel",
+     "family": "Falafel",
+     "family_fresh": false,
+     "id": 5,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Falafel_new_falafel_3",
+     "mesh_in_old_pool": true,
+     "pool_status": "usable_downranked",
+     "volume_source": "mesh_weld"
+    },
+    {
+     "category": "Yeast_bread",
+     "family": "Yeast_bread",
+     "family_fresh": false,
+     "id": 6,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Yeast_bread_yeast_bread_9",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_weld"
+    }
+   ],
+   "layout": "crowded",
+   "n_fresh_items": 0,
+   "n_items": 6,
+   "recipe": "v1",
+   "stratum": "duplicates"
+  },
+  "s992206": {
+   "any_mass_suspect": false,
+   "any_mesh_in_old_pool": false,
+   "attempt": 0,
+   "family_status": "seen_only",
+   "fresh_item_share": 0.0,
+   "identity_exact": true,
+   "in_both_list": true,
+   "items": [
+    {
+     "category": "Falafel",
+     "family": "Falafel",
+     "family_fresh": false,
+     "id": 1,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Falafel_new_falafel_4",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    },
+    {
+     "category": "Kiwi",
+     "family": "Kiwi",
+     "family_fresh": false,
+     "id": 2,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Kiwi_new_kiwi_5",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable_downranked",
+     "volume_source": "mesh_weld"
+    },
+    {
+     "category": "Crab cake",
+     "family": "Crab cake",
+     "family_fresh": false,
+     "id": 3,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Crab cake_new_crab_cake_1",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_weld"
+    },
+    {
+     "category": "Tomato",
+     "family": "Tomato+Tomato_slice",
+     "family_fresh": false,
+     "id": 4,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Tomato_new_tomato_2",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_weld"
+    }
+   ],
+   "layout": "crowded",
+   "n_fresh_items": 0,
+   "n_items": 4,
+   "recipe": "v1",
+   "stratum": "lookalike"
+  },
+  "s992207": {
+   "any_mass_suspect": false,
+   "any_mesh_in_old_pool": true,
+   "attempt": 0,
+   "family_status": "seen_only",
+   "fresh_item_share": 0.0,
+   "identity_exact": true,
+   "in_both_list": true,
+   "items": [
+    {
+     "category": "Crab cake",
+     "family": "Crab cake",
+     "family_fresh": false,
+     "id": 1,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Crab cake_new_crab_cake_4",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    },
+    {
+     "category": "Falafel",
+     "family": "Falafel",
+     "family_fresh": false,
+     "id": 2,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Falafel_new_falafel_5",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_weld"
+    },
+    {
+     "category": "Tomato_slice",
+     "family": "Tomato+Tomato_slice",
+     "family_fresh": false,
+     "id": 3,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Tomato_slice_new_tomato_slice_1",
+     "mesh_in_old_pool": true,
+     "pool_status": "usable",
+     "volume_source": "mesh_weld"
+    },
+    {
+     "category": "Kiwi",
+     "family": "Kiwi",
+     "family_fresh": false,
+     "id": 4,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Kiwi_new_kiwi_4",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    }
+   ],
+   "layout": "sparse",
+   "n_fresh_items": 0,
+   "n_items": 4,
+   "recipe": "v1",
+   "stratum": "sparse"
+  },
+  "s992208": {
+   "any_mass_suspect": false,
+   "any_mesh_in_old_pool": true,
+   "attempt": 0,
+   "family_status": "seen_only",
+   "fresh_item_share": 0.0,
+   "identity_exact": true,
+   "in_both_list": true,
+   "items": [
+    {
+     "category": "Tomato_slice",
+     "family": "Tomato+Tomato_slice",
+     "family_fresh": false,
+     "id": 1,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Tomato_slice_new_tomato_slice_1",
+     "mesh_in_old_pool": true,
+     "pool_status": "usable",
+     "volume_source": "mesh_weld"
+    },
+    {
+     "category": "Tomato",
+     "family": "Tomato+Tomato_slice",
+     "family_fresh": false,
+     "id": 2,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Tomato_new_tomato_1",
+     "mesh_in_old_pool": true,
+     "pool_status": "usable",
+     "volume_source": "mesh_weld"
+    },
+    {
+     "category": "Yeast_bread",
+     "family": "Yeast_bread",
+     "family_fresh": false,
+     "id": 3,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Yeast_bread_yeast_bread_9",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_weld"
+    },
+    {
+     "category": "Crab cake",
+     "family": "Crab cake",
+     "family_fresh": false,
+     "id": 4,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Crab cake_new_crab_cake_1",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_weld"
+    }
+   ],
+   "layout": "crowded",
+   "n_fresh_items": 0,
+   "n_items": 4,
+   "recipe": "v1",
+   "stratum": "mixed"
+  },
+  "s992209": {
+   "any_mass_suspect": true,
+   "any_mesh_in_old_pool": false,
+   "attempt": 0,
+   "family_status": "seen_only",
+   "fresh_item_share": 0.0,
+   "identity_exact": true,
+   "in_both_list": true,
+   "items": [
+    {
+     "category": "Falafel",
+     "family": "Falafel",
+     "family_fresh": false,
+     "id": 1,
+     "mass_suspect": true,
+     "mesh": "metafood3d_Falafel_new_falafel_1",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    },
+    {
+     "category": "Falafel",
+     "family": "Falafel",
+     "family_fresh": false,
+     "id": 2,
+     "mass_suspect": true,
+     "mesh": "metafood3d_Falafel_new_falafel_1",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    },
+    {
+     "category": "Falafel",
+     "family": "Falafel",
+     "family_fresh": false,
+     "id": 3,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Falafel_new_falafel_5",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_weld"
+    },
+    {
+     "category": "Falafel",
+     "family": "Falafel",
+     "family_fresh": false,
+     "id": 4,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Falafel_new_falafel_5",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_weld"
+    },
+    {
+     "category": "Yeast_bread",
+     "family": "Yeast_bread",
+     "family_fresh": false,
+     "id": 5,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Yeast_bread_yeast_bread_9",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_weld"
+    }
+   ],
+   "layout": "crowded",
+   "n_fresh_items": 0,
+   "n_items": 5,
+   "recipe": "v1",
+   "stratum": "duplicates"
+  },
+  "s992210": {
+   "any_mass_suspect": true,
+   "any_mesh_in_old_pool": true,
+   "attempt": 0,
+   "family_status": "seen_only",
+   "fresh_item_share": 0.0,
+   "identity_exact": true,
+   "in_both_list": true,
+   "items": [
+    {
+     "category": "Tomato",
+     "family": "Tomato+Tomato_slice",
+     "family_fresh": false,
+     "id": 1,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Tomato_new_tomato_3",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    },
+    {
+     "category": "Tomato_slice",
+     "family": "Tomato+Tomato_slice",
+     "family_fresh": false,
+     "id": 2,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Tomato_slice_new_tomato_slice_2",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_weld"
+    },
+    {
+     "category": "Crab cake",
+     "family": "Crab cake",
+     "family_fresh": false,
+     "id": 3,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Crab cake_new_crab_cake_3",
+     "mesh_in_old_pool": true,
+     "pool_status": "usable",
+     "volume_source": "mesh_weld"
+    },
+    {
+     "category": "Falafel",
+     "family": "Falafel",
+     "family_fresh": false,
+     "id": 4,
+     "mass_suspect": true,
+     "mesh": "metafood3d_Falafel_new_falafel_1",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    }
+   ],
+   "layout": "crowded",
+   "n_fresh_items": 0,
+   "n_items": 4,
+   "recipe": "v1",
+   "stratum": "lookalike"
+  },
+  "s992211": {
+   "any_mass_suspect": true,
+   "any_mesh_in_old_pool": false,
+   "attempt": 0,
+   "family_status": "seen_only",
+   "fresh_item_share": 0.0,
+   "identity_exact": true,
+   "in_both_list": true,
+   "items": [
+    {
+     "category": "Kiwi",
+     "family": "Kiwi",
+     "family_fresh": false,
+     "id": 1,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Kiwi_new_kiwi_2",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    },
+    {
+     "category": "Falafel",
+     "family": "Falafel",
+     "family_fresh": false,
+     "id": 2,
+     "mass_suspect": true,
+     "mesh": "metafood3d_Falafel_new_falafel_1",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    }
+   ],
+   "layout": "sparse",
+   "n_fresh_items": 0,
+   "n_items": 2,
+   "recipe": "v1",
+   "stratum": "sparse"
+  },
+  "s992212": {
+   "any_mass_suspect": false,
+   "any_mesh_in_old_pool": false,
+   "attempt": 0,
+   "family_status": "seen_only",
+   "fresh_item_share": 0.0,
+   "identity_exact": true,
+   "in_both_list": true,
+   "items": [
+    {
+     "category": "Crab cake",
+     "family": "Crab cake",
+     "family_fresh": false,
+     "id": 1,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Crab cake_new_crab_cake_4",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    },
+    {
+     "category": "Yeast_bread",
+     "family": "Yeast_bread",
+     "family_fresh": false,
+     "id": 2,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Yeast_bread_yeast_bread_8",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    },
+    {
+     "category": "Tomato_slice",
+     "family": "Tomato+Tomato_slice",
+     "family_fresh": false,
+     "id": 3,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Tomato_slice_new_tomato_slice_2",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_weld"
+    },
+    {
+     "category": "Falafel",
+     "family": "Falafel",
+     "family_fresh": false,
+     "id": 4,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Falafel_new_falafel_5",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_weld"
+    }
+   ],
+   "layout": "crowded",
+   "n_fresh_items": 0,
+   "n_items": 4,
+   "recipe": "v1",
+   "stratum": "mixed"
+  },
+  "s992213": {
+   "any_mass_suspect": true,
+   "any_mesh_in_old_pool": true,
+   "attempt": 0,
+   "family_status": "seen_only",
+   "fresh_item_share": 0.0,
+   "identity_exact": true,
+   "in_both_list": true,
+   "items": [
+    {
+     "category": "Falafel",
+     "family": "Falafel",
+     "family_fresh": false,
+     "id": 1,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Falafel_new_falafel_3",
+     "mesh_in_old_pool": true,
+     "pool_status": "usable_downranked",
+     "volume_source": "mesh_weld"
+    },
+    {
+     "category": "Falafel",
+     "family": "Falafel",
+     "family_fresh": false,
+     "id": 2,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Falafel_new_falafel_3",
+     "mesh_in_old_pool": true,
+     "pool_status": "usable_downranked",
+     "volume_source": "mesh_weld"
+    },
+    {
+     "category": "Falafel",
+     "family": "Falafel",
+     "family_fresh": false,
+     "id": 3,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Falafel_new_falafel_3",
+     "mesh_in_old_pool": true,
+     "pool_status": "usable_downranked",
+     "volume_source": "mesh_weld"
+    },
+    {
+     "category": "Falafel",
+     "family": "Falafel",
+     "family_fresh": false,
+     "id": 4,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Falafel_new_falafel_3",
+     "mesh_in_old_pool": true,
+     "pool_status": "usable_downranked",
+     "volume_source": "mesh_weld"
+    },
+    {
+     "category": "Yeast_bread",
+     "family": "Yeast_bread",
+     "family_fresh": false,
+     "id": 5,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Yeast_bread_yeast_bread_9",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_weld"
+    },
+    {
+     "category": "Kiwi",
+     "family": "Kiwi",
+     "family_fresh": false,
+     "id": 6,
+     "mass_suspect": true,
+     "mesh": "metafood3d_Kiwi_new_kiwi_3",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    }
+   ],
+   "layout": "crowded",
+   "n_fresh_items": 0,
+   "n_items": 6,
+   "recipe": "v1",
+   "stratum": "duplicates"
+  },
+  "s992214": {
+   "any_mass_suspect": true,
+   "any_mesh_in_old_pool": true,
+   "attempt": 0,
+   "family_status": "seen_only",
+   "fresh_item_share": 0.0,
+   "identity_exact": true,
+   "in_both_list": true,
+   "items": [
+    {
+     "category": "Crab cake",
+     "family": "Crab cake",
+     "family_fresh": false,
+     "id": 1,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Crab cake_new_crab_cake_3",
+     "mesh_in_old_pool": true,
+     "pool_status": "usable",
+     "volume_source": "mesh_weld"
+    },
+    {
+     "category": "Falafel",
+     "family": "Falafel",
+     "family_fresh": false,
+     "id": 2,
+     "mass_suspect": true,
+     "mesh": "metafood3d_Falafel_new_falafel_1",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    },
+    {
+     "category": "Kiwi",
+     "family": "Kiwi",
+     "family_fresh": false,
+     "id": 3,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Kiwi_new_kiwi_2",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    },
+    {
+     "category": "Tomato_slice",
+     "family": "Tomato+Tomato_slice",
+     "family_fresh": false,
+     "id": 4,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Tomato_slice_new_tomato_slice_2",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_weld"
+    }
+   ],
+   "layout": "crowded",
+   "n_fresh_items": 0,
+   "n_items": 4,
+   "recipe": "v1",
+   "stratum": "lookalike"
+  },
+  "s992215": {
+   "any_mass_suspect": false,
+   "any_mesh_in_old_pool": true,
+   "attempt": 0,
+   "family_status": "seen_only",
+   "fresh_item_share": 0.0,
+   "identity_exact": true,
+   "in_both_list": true,
+   "items": [
+    {
+     "category": "Tomato_slice",
+     "family": "Tomato+Tomato_slice",
+     "family_fresh": false,
+     "id": 1,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Tomato_slice_new_tomato_slice_1",
+     "mesh_in_old_pool": true,
+     "pool_status": "usable",
+     "volume_source": "mesh_weld"
+    },
+    {
+     "category": "Tomato_slice",
+     "family": "Tomato+Tomato_slice",
+     "family_fresh": false,
+     "id": 2,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Tomato_slice_new_tomato_slice_1",
+     "mesh_in_old_pool": true,
+     "pool_status": "usable",
+     "volume_source": "mesh_weld"
+    },
+    {
+     "category": "Crab cake",
+     "family": "Crab cake",
+     "family_fresh": false,
+     "id": 3,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Crab cake_new_crab_cake_1",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_weld"
+    }
+   ],
+   "layout": "sparse",
+   "n_fresh_items": 0,
+   "n_items": 3,
+   "recipe": "v1",
+   "stratum": "sparse"
+  },
+  "s992216": {
+   "any_mass_suspect": false,
+   "any_mesh_in_old_pool": true,
+   "attempt": 0,
+   "family_status": "seen_only",
+   "fresh_item_share": 0.0,
+   "identity_exact": true,
+   "in_both_list": true,
+   "items": [
+    {
+     "category": "Kiwi",
+     "family": "Kiwi",
+     "family_fresh": false,
+     "id": 1,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Kiwi_new_kiwi_2",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    },
+    {
+     "category": "Yeast_bread",
+     "family": "Yeast_bread",
+     "family_fresh": false,
+     "id": 2,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Yeast_bread_yeast_bread_9",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_weld"
+    },
+    {
+     "category": "Tomato_slice",
+     "family": "Tomato+Tomato_slice",
+     "family_fresh": false,
+     "id": 3,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Tomato_slice_new_tomato_slice_1",
+     "mesh_in_old_pool": true,
+     "pool_status": "usable",
+     "volume_source": "mesh_weld"
+    }
+   ],
+   "layout": "crowded",
+   "n_fresh_items": 0,
+   "n_items": 3,
+   "recipe": "v1",
+   "stratum": "mixed"
+  },
+  "s992217": {
+   "any_mass_suspect": false,
+   "any_mesh_in_old_pool": true,
+   "attempt": 0,
+   "family_status": "seen_only",
+   "fresh_item_share": 0.0,
+   "identity_exact": true,
+   "in_both_list": true,
+   "items": [
+    {
+     "category": "Kiwi",
+     "family": "Kiwi",
+     "family_fresh": false,
+     "id": 1,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Kiwi_new_kiwi_2",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    },
+    {
+     "category": "Kiwi",
+     "family": "Kiwi",
+     "family_fresh": false,
+     "id": 2,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Kiwi_new_kiwi_2",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    },
+    {
+     "category": "Kiwi",
+     "family": "Kiwi",
+     "family_fresh": false,
+     "id": 3,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Kiwi_new_kiwi_1",
+     "mesh_in_old_pool": true,
+     "pool_status": "usable_downranked",
+     "volume_source": "mesh_weld"
+    },
+    {
+     "category": "Kiwi",
+     "family": "Kiwi",
+     "family_fresh": false,
+     "id": 4,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Kiwi_new_kiwi_1",
+     "mesh_in_old_pool": true,
+     "pool_status": "usable_downranked",
+     "volume_source": "mesh_weld"
+    },
+    {
+     "category": "Yeast_bread",
+     "family": "Yeast_bread",
+     "family_fresh": false,
+     "id": 5,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Yeast_bread_yeast_bread_9",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_weld"
+    }
+   ],
+   "layout": "crowded",
+   "n_fresh_items": 0,
+   "n_items": 5,
+   "recipe": "v1",
+   "stratum": "duplicates"
+  },
+  "s992218": {
+   "any_mass_suspect": false,
+   "any_mesh_in_old_pool": true,
+   "attempt": 0,
+   "family_status": "seen_only",
+   "fresh_item_share": 0.0,
+   "identity_exact": true,
+   "in_both_list": true,
+   "items": [
+    {
+     "category": "Kiwi",
+     "family": "Kiwi",
+     "family_fresh": false,
+     "id": 1,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Kiwi_new_kiwi_1",
+     "mesh_in_old_pool": true,
+     "pool_status": "usable_downranked",
+     "volume_source": "mesh_weld"
+    },
+    {
+     "category": "Falafel",
+     "family": "Falafel",
+     "family_fresh": false,
+     "id": 2,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Falafel_new_falafel_4",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    },
+    {
+     "category": "Crab cake",
+     "family": "Crab cake",
+     "family_fresh": false,
+     "id": 3,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Crab cake_new_crab_cake_1",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_weld"
+    },
+    {
+     "category": "Tomato",
+     "family": "Tomato+Tomato_slice",
+     "family_fresh": false,
+     "id": 4,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Tomato_new_tomato_2",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_weld"
+    }
+   ],
+   "layout": "crowded",
+   "n_fresh_items": 0,
+   "n_items": 4,
+   "recipe": "v1",
+   "stratum": "lookalike"
+  },
+  "s992219": {
+   "any_mass_suspect": true,
+   "any_mesh_in_old_pool": false,
+   "attempt": 0,
+   "family_status": "seen_only",
+   "fresh_item_share": 0.0,
+   "identity_exact": true,
+   "in_both_list": true,
+   "items": [
+    {
+     "category": "Tomato_slice",
+     "family": "Tomato+Tomato_slice",
+     "family_fresh": false,
+     "id": 1,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Tomato_slice_new_tomato_slice_3",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    },
+    {
+     "category": "Falafel",
+     "family": "Falafel",
+     "family_fresh": false,
+     "id": 2,
+     "mass_suspect": true,
+     "mesh": "metafood3d_Falafel_new_falafel_1",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    }
+   ],
+   "layout": "sparse",
+   "n_fresh_items": 0,
+   "n_items": 2,
+   "recipe": "v1",
+   "stratum": "sparse"
+  },
+  "s992220": {
+   "any_mass_suspect": false,
+   "any_mesh_in_old_pool": false,
+   "attempt": 0,
+   "family_status": "seen_only",
+   "fresh_item_share": 0.0,
+   "identity_exact": true,
+   "in_both_list": true,
+   "items": [
+    {
+     "category": "Crab cake",
+     "family": "Crab cake",
+     "family_fresh": false,
+     "id": 1,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Crab cake_new_crab_cake_4",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    },
+    {
+     "category": "Falafel",
+     "family": "Falafel",
+     "family_fresh": false,
+     "id": 2,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Falafel_new_falafel_5",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_weld"
+    },
+    {
+     "category": "Kiwi",
+     "family": "Kiwi",
+     "family_fresh": false,
+     "id": 3,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Kiwi_new_kiwi_4",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    },
+    {
+     "category": "Tomato_slice",
+     "family": "Tomato+Tomato_slice",
+     "family_fresh": false,
+     "id": 4,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Tomato_slice_new_tomato_slice_2",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_weld"
+    },
+    {
+     "category": "Tomato",
+     "family": "Tomato+Tomato_slice",
+     "family_fresh": false,
+     "id": 5,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Tomato_new_tomato_3",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    }
+   ],
+   "layout": "crowded",
+   "n_fresh_items": 0,
+   "n_items": 5,
+   "recipe": "v1",
+   "stratum": "mixed"
+  },
+  "s992221": {
+   "any_mass_suspect": false,
+   "any_mesh_in_old_pool": true,
+   "attempt": 0,
+   "family_status": "seen_only",
+   "fresh_item_share": 0.0,
+   "identity_exact": true,
+   "in_both_list": true,
+   "items": [
+    {
+     "category": "Falafel",
+     "family": "Falafel",
+     "family_fresh": false,
+     "id": 1,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Falafel_new_falafel_3",
+     "mesh_in_old_pool": true,
+     "pool_status": "usable_downranked",
+     "volume_source": "mesh_weld"
+    },
+    {
+     "category": "Falafel",
+     "family": "Falafel",
+     "family_fresh": false,
+     "id": 2,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Falafel_new_falafel_3",
+     "mesh_in_old_pool": true,
+     "pool_status": "usable_downranked",
+     "volume_source": "mesh_weld"
+    },
+    {
+     "category": "Falafel",
+     "family": "Falafel",
+     "family_fresh": false,
+     "id": 3,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Falafel_new_falafel_5",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_weld"
+    },
+    {
+     "category": "Falafel",
+     "family": "Falafel",
+     "family_fresh": false,
+     "id": 4,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Falafel_new_falafel_5",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_weld"
+    },
+    {
+     "category": "Yeast_bread",
+     "family": "Yeast_bread",
+     "family_fresh": false,
+     "id": 5,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Yeast_bread_yeast_bread_8",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    }
+   ],
+   "layout": "crowded",
+   "n_fresh_items": 0,
+   "n_items": 5,
+   "recipe": "v1",
+   "stratum": "duplicates"
+  },
+  "s992222": {
+   "any_mass_suspect": true,
+   "any_mesh_in_old_pool": false,
+   "attempt": 0,
+   "family_status": "seen_only",
+   "fresh_item_share": 0.0,
+   "identity_exact": true,
+   "in_both_list": true,
+   "items": [
+    {
+     "category": "Crab cake",
+     "family": "Crab cake",
+     "family_fresh": false,
+     "id": 1,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Crab cake_new_crab_cake_1",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_weld"
+    },
+    {
+     "category": "Falafel",
+     "family": "Falafel",
+     "family_fresh": false,
+     "id": 2,
+     "mass_suspect": true,
+     "mesh": "metafood3d_Falafel_new_falafel_1",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    },
+    {
+     "category": "Kiwi",
+     "family": "Kiwi",
+     "family_fresh": false,
+     "id": 3,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Kiwi_new_kiwi_2",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    },
+    {
+     "category": "Tomato",
+     "family": "Tomato+Tomato_slice",
+     "family_fresh": false,
+     "id": 4,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Tomato_new_tomato_2",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_weld"
+    }
+   ],
+   "layout": "crowded",
+   "n_fresh_items": 0,
+   "n_items": 4,
+   "recipe": "v1",
+   "stratum": "lookalike"
+  },
+  "s992223": {
+   "any_mass_suspect": true,
+   "any_mesh_in_old_pool": false,
+   "attempt": 0,
+   "family_status": "seen_only",
+   "fresh_item_share": 0.0,
+   "identity_exact": true,
+   "in_both_list": true,
+   "items": [
+    {
+     "category": "Kiwi",
+     "family": "Kiwi",
+     "family_fresh": false,
+     "id": 1,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Kiwi_new_kiwi_4",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    },
+    {
+     "category": "Falafel",
+     "family": "Falafel",
+     "family_fresh": false,
+     "id": 2,
+     "mass_suspect": true,
+     "mesh": "metafood3d_Falafel_new_falafel_1",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    },
+    {
+     "category": "Crab cake",
+     "family": "Crab cake",
+     "family_fresh": false,
+     "id": 3,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Crab cake_new_crab_cake_4",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    },
+    {
+     "category": "Tomato_slice",
+     "family": "Tomato+Tomato_slice",
+     "family_fresh": false,
+     "id": 4,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Tomato_slice_new_tomato_slice_3",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    }
+   ],
+   "layout": "sparse",
+   "n_fresh_items": 0,
+   "n_items": 4,
+   "recipe": "v1",
+   "stratum": "sparse"
+  },
+  "s992224": {
+   "any_mass_suspect": false,
+   "any_mesh_in_old_pool": true,
+   "attempt": 0,
+   "family_status": "seen_only",
+   "fresh_item_share": 0.0,
+   "identity_exact": true,
+   "in_both_list": false,
+   "items": [
+    {
+     "category": "Falafel",
+     "family": "Falafel",
+     "family_fresh": false,
+     "id": 1,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Falafel_new_falafel_4",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    },
+    {
+     "category": "Tomato_slice",
+     "family": "Tomato+Tomato_slice",
+     "family_fresh": false,
+     "id": 2,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Tomato_slice_new_tomato_slice_1",
+     "mesh_in_old_pool": true,
+     "pool_status": "usable",
+     "volume_source": "mesh_weld"
+    },
+    {
+     "category": "Crab cake",
+     "family": "Crab cake",
+     "family_fresh": false,
+     "id": 3,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Crab cake_new_crab_cake_4",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    },
+    {
+     "category": "Tomato",
+     "family": "Tomato+Tomato_slice",
+     "family_fresh": false,
+     "id": 4,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Tomato_new_tomato_3",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    },
+    {
+     "category": "Kiwi",
+     "family": "Kiwi",
+     "family_fresh": false,
+     "id": 5,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Kiwi_new_kiwi_2",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    }
+   ],
+   "layout": "crowded",
+   "n_fresh_items": 0,
+   "n_items": 5,
+   "recipe": "v1",
+   "stratum": "mixed"
+  },
+  "s992225": {
+   "any_mass_suspect": true,
+   "any_mesh_in_old_pool": false,
+   "attempt": 0,
+   "family_status": "seen_only",
+   "fresh_item_share": 0.0,
+   "identity_exact": true,
+   "in_both_list": true,
+   "items": [
+    {
+     "category": "Kiwi",
+     "family": "Kiwi",
+     "family_fresh": false,
+     "id": 1,
+     "mass_suspect": true,
+     "mesh": "metafood3d_Kiwi_new_kiwi_3",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    },
+    {
+     "category": "Kiwi",
+     "family": "Kiwi",
+     "family_fresh": false,
+     "id": 2,
+     "mass_suspect": true,
+     "mesh": "metafood3d_Kiwi_new_kiwi_3",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    },
+    {
+     "category": "Kiwi",
+     "family": "Kiwi",
+     "family_fresh": false,
+     "id": 3,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Kiwi_new_kiwi_2",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    },
+    {
+     "category": "Yeast_bread",
+     "family": "Yeast_bread",
+     "family_fresh": false,
+     "id": 4,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Yeast_bread_yeast_bread_9",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_weld"
+    }
+   ],
+   "layout": "crowded",
+   "n_fresh_items": 0,
+   "n_items": 4,
+   "recipe": "v1",
+   "stratum": "duplicates"
+  },
+  "s992226": {
+   "any_mass_suspect": true,
+   "any_mesh_in_old_pool": true,
+   "attempt": 0,
+   "family_status": "seen_only",
+   "fresh_item_share": 0.0,
+   "identity_exact": true,
+   "in_both_list": true,
+   "items": [
+    {
+     "category": "Tomato_slice",
+     "family": "Tomato+Tomato_slice",
+     "family_fresh": false,
+     "id": 1,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Tomato_slice_new_tomato_slice_3",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    },
+    {
+     "category": "Tomato",
+     "family": "Tomato+Tomato_slice",
+     "family_fresh": false,
+     "id": 2,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Tomato_new_tomato_1",
+     "mesh_in_old_pool": true,
+     "pool_status": "usable",
+     "volume_source": "mesh_weld"
+    },
+    {
+     "category": "Crab cake",
+     "family": "Crab cake",
+     "family_fresh": false,
+     "id": 3,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Crab cake_new_crab_cake_3",
+     "mesh_in_old_pool": true,
+     "pool_status": "usable",
+     "volume_source": "mesh_weld"
+    },
+    {
+     "category": "Falafel",
+     "family": "Falafel",
+     "family_fresh": false,
+     "id": 4,
+     "mass_suspect": true,
+     "mesh": "metafood3d_Falafel_new_falafel_1",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    }
+   ],
+   "layout": "crowded",
+   "n_fresh_items": 0,
+   "n_items": 4,
+   "recipe": "v1",
+   "stratum": "lookalike"
+  },
+  "s992227": {
+   "any_mass_suspect": false,
+   "any_mesh_in_old_pool": true,
+   "attempt": 0,
+   "family_status": "seen_only",
+   "fresh_item_share": 0.0,
+   "identity_exact": true,
+   "in_both_list": false,
+   "items": [
+    {
+     "category": "Kiwi",
+     "family": "Kiwi",
+     "family_fresh": false,
+     "id": 1,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Kiwi_new_kiwi_1",
+     "mesh_in_old_pool": true,
+     "pool_status": "usable_downranked",
+     "volume_source": "mesh_weld"
+    },
+    {
+     "category": "Tomato",
+     "family": "Tomato+Tomato_slice",
+     "family_fresh": false,
+     "id": 2,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Tomato_new_tomato_1",
+     "mesh_in_old_pool": true,
+     "pool_status": "usable",
+     "volume_source": "mesh_weld"
+    }
+   ],
+   "layout": "sparse",
+   "n_fresh_items": 0,
+   "n_items": 2,
+   "recipe": "v1",
+   "stratum": "sparse"
+  },
+  "s992228": {
+   "any_mass_suspect": false,
+   "any_mesh_in_old_pool": false,
+   "attempt": 0,
+   "family_status": "seen_only",
+   "fresh_item_share": 0.0,
+   "identity_exact": true,
+   "in_both_list": true,
+   "items": [
+    {
+     "category": "Falafel",
+     "family": "Falafel",
+     "family_fresh": false,
+     "id": 1,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Falafel_new_falafel_5",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_weld"
+    },
+    {
+     "category": "Crab cake",
+     "family": "Crab cake",
+     "family_fresh": false,
+     "id": 2,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Crab cake_new_crab_cake_1",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_weld"
+    },
+    {
+     "category": "Tomato",
+     "family": "Tomato+Tomato_slice",
+     "family_fresh": false,
+     "id": 3,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Tomato_new_tomato_4",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    },
+    {
+     "category": "Kiwi",
+     "family": "Kiwi",
+     "family_fresh": false,
+     "id": 4,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Kiwi_new_kiwi_2",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    },
+    {
+     "category": "Tomato_slice",
+     "family": "Tomato+Tomato_slice",
+     "family_fresh": false,
+     "id": 5,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Tomato_slice_new_tomato_slice_2",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_weld"
+    }
+   ],
+   "layout": "crowded",
+   "n_fresh_items": 0,
+   "n_items": 5,
+   "recipe": "v1",
+   "stratum": "mixed"
+  },
+  "s992229": {
+   "any_mass_suspect": false,
+   "any_mesh_in_old_pool": true,
+   "attempt": 0,
+   "family_status": "seen_only",
+   "fresh_item_share": 0.0,
+   "identity_exact": true,
+   "in_both_list": true,
+   "items": [
+    {
+     "category": "Tomato",
+     "family": "Tomato+Tomato_slice",
+     "family_fresh": false,
+     "id": 1,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Tomato_new_tomato_1",
+     "mesh_in_old_pool": true,
+     "pool_status": "usable",
+     "volume_source": "mesh_weld"
+    },
+    {
+     "category": "Tomato",
+     "family": "Tomato+Tomato_slice",
+     "family_fresh": false,
+     "id": 2,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Tomato_new_tomato_1",
+     "mesh_in_old_pool": true,
+     "pool_status": "usable",
+     "volume_source": "mesh_weld"
+    },
+    {
+     "category": "Yeast_bread",
+     "family": "Yeast_bread",
+     "family_fresh": false,
+     "id": 3,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Yeast_bread_yeast_bread_9",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_weld"
+    },
+    {
+     "category": "Crab cake",
+     "family": "Crab cake",
+     "family_fresh": false,
+     "id": 4,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Crab cake_new_crab_cake_3",
+     "mesh_in_old_pool": true,
+     "pool_status": "usable",
+     "volume_source": "mesh_weld"
+    },
+    {
+     "category": "Kiwi",
+     "family": "Kiwi",
+     "family_fresh": false,
+     "id": 5,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Kiwi_new_kiwi_2",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    }
+   ],
+   "layout": "crowded",
+   "n_fresh_items": 0,
+   "n_items": 5,
+   "recipe": "v1",
+   "stratum": "duplicates"
+  },
+  "s992230": {
+   "any_mass_suspect": true,
+   "any_mesh_in_old_pool": false,
+   "attempt": 0,
+   "family_status": "seen_only",
+   "fresh_item_share": 0.0,
+   "identity_exact": true,
+   "in_both_list": true,
+   "items": [
+    {
+     "category": "Kiwi",
+     "family": "Kiwi",
+     "family_fresh": false,
+     "id": 1,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Kiwi_new_kiwi_4",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    },
+    {
+     "category": "Crab cake",
+     "family": "Crab cake",
+     "family_fresh": false,
+     "id": 2,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Crab cake_new_crab_cake_5",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_weld"
+    },
+    {
+     "category": "Falafel",
+     "family": "Falafel",
+     "family_fresh": false,
+     "id": 3,
+     "mass_suspect": true,
+     "mesh": "metafood3d_Falafel_new_falafel_1",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    },
+    {
+     "category": "Tomato_slice",
+     "family": "Tomato+Tomato_slice",
+     "family_fresh": false,
+     "id": 4,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Tomato_slice_new_tomato_slice_2",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_weld"
+    }
+   ],
+   "layout": "crowded",
+   "n_fresh_items": 0,
+   "n_items": 4,
+   "recipe": "v1",
+   "stratum": "lookalike"
+  },
+  "s992231": {
+   "any_mass_suspect": false,
+   "any_mesh_in_old_pool": true,
+   "attempt": 0,
+   "family_status": "seen_only",
+   "fresh_item_share": 0.0,
+   "identity_exact": true,
+   "in_both_list": true,
+   "items": [
+    {
+     "category": "Falafel",
+     "family": "Falafel",
+     "family_fresh": false,
+     "id": 1,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Falafel_new_falafel_3",
+     "mesh_in_old_pool": true,
+     "pool_status": "usable_downranked",
+     "volume_source": "mesh_weld"
+    },
+    {
+     "category": "Tomato_slice",
+     "family": "Tomato+Tomato_slice",
+     "family_fresh": false,
+     "id": 2,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Tomato_slice_new_tomato_slice_3",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    }
+   ],
+   "layout": "sparse",
+   "n_fresh_items": 0,
+   "n_items": 2,
+   "recipe": "v1",
+   "stratum": "sparse"
+  },
+  "s992232": {
+   "any_mass_suspect": true,
+   "any_mesh_in_old_pool": true,
+   "attempt": 0,
+   "family_status": "seen_only",
+   "fresh_item_share": 0.0,
+   "identity_exact": true,
+   "in_both_list": true,
+   "items": [
+    {
+     "category": "Falafel",
+     "family": "Falafel",
+     "family_fresh": false,
+     "id": 1,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Falafel_new_falafel_3",
+     "mesh_in_old_pool": true,
+     "pool_status": "usable_downranked",
+     "volume_source": "mesh_weld"
+    },
+    {
+     "category": "Yeast_bread",
+     "family": "Yeast_bread",
+     "family_fresh": false,
+     "id": 2,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Yeast_bread_yeast_bread_8",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    },
+    {
+     "category": "Kiwi",
+     "family": "Kiwi",
+     "family_fresh": false,
+     "id": 3,
+     "mass_suspect": true,
+     "mesh": "metafood3d_Kiwi_new_kiwi_3",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    },
+    {
+     "category": "Crab cake",
+     "family": "Crab cake",
+     "family_fresh": false,
+     "id": 4,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Crab cake_new_crab_cake_1",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_weld"
+    }
+   ],
+   "layout": "crowded",
+   "n_fresh_items": 0,
+   "n_items": 4,
+   "recipe": "v1",
+   "stratum": "mixed"
+  },
+  "s992233": {
+   "any_mass_suspect": false,
+   "any_mesh_in_old_pool": true,
+   "attempt": 0,
+   "family_status": "seen_only",
+   "fresh_item_share": 0.0,
+   "identity_exact": true,
+   "in_both_list": true,
+   "items": [
+    {
+     "category": "Crab cake",
+     "family": "Crab cake",
+     "family_fresh": false,
+     "id": 1,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Crab cake_new_crab_cake_3",
+     "mesh_in_old_pool": true,
+     "pool_status": "usable",
+     "volume_source": "mesh_weld"
+    },
+    {
+     "category": "Crab cake",
+     "family": "Crab cake",
+     "family_fresh": false,
+     "id": 2,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Crab cake_new_crab_cake_3",
+     "mesh_in_old_pool": true,
+     "pool_status": "usable",
+     "volume_source": "mesh_weld"
+    },
+    {
+     "category": "Crab cake",
+     "family": "Crab cake",
+     "family_fresh": false,
+     "id": 3,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Crab cake_new_crab_cake_1",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_weld"
+    },
+    {
+     "category": "Crab cake",
+     "family": "Crab cake",
+     "family_fresh": false,
+     "id": 4,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Crab cake_new_crab_cake_1",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_weld"
+    },
+    {
+     "category": "Yeast_bread",
+     "family": "Yeast_bread",
+     "family_fresh": false,
+     "id": 5,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Yeast_bread_yeast_bread_8",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    }
+   ],
+   "layout": "crowded",
+   "n_fresh_items": 0,
+   "n_items": 5,
+   "recipe": "v1",
+   "stratum": "duplicates"
+  },
+  "s992234": {
+   "any_mass_suspect": true,
+   "any_mesh_in_old_pool": true,
+   "attempt": 0,
+   "family_status": "seen_only",
+   "fresh_item_share": 0.0,
+   "identity_exact": true,
+   "in_both_list": true,
+   "items": [
+    {
+     "category": "Falafel",
+     "family": "Falafel",
+     "family_fresh": false,
+     "id": 1,
+     "mass_suspect": true,
+     "mesh": "metafood3d_Falafel_new_falafel_1",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    },
+    {
+     "category": "Crab cake",
+     "family": "Crab cake",
+     "family_fresh": false,
+     "id": 2,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Crab cake_new_crab_cake_1",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_weld"
+    },
+    {
+     "category": "Kiwi",
+     "family": "Kiwi",
+     "family_fresh": false,
+     "id": 3,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Kiwi_new_kiwi_1",
+     "mesh_in_old_pool": true,
+     "pool_status": "usable_downranked",
+     "volume_source": "mesh_weld"
+    },
+    {
+     "category": "Tomato",
+     "family": "Tomato+Tomato_slice",
+     "family_fresh": false,
+     "id": 4,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Tomato_new_tomato_2",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_weld"
+    }
+   ],
+   "layout": "crowded",
+   "n_fresh_items": 0,
+   "n_items": 4,
+   "recipe": "v1",
+   "stratum": "lookalike"
+  },
+  "s992235": {
+   "any_mass_suspect": true,
+   "any_mesh_in_old_pool": true,
+   "attempt": 0,
+   "family_status": "seen_only",
+   "fresh_item_share": 0.0,
+   "identity_exact": true,
+   "in_both_list": true,
+   "items": [
+    {
+     "category": "Kiwi",
+     "family": "Kiwi",
+     "family_fresh": false,
+     "id": 1,
+     "mass_suspect": true,
+     "mesh": "metafood3d_Kiwi_new_kiwi_3",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    },
+    {
+     "category": "Tomato_slice",
+     "family": "Tomato+Tomato_slice",
+     "family_fresh": false,
+     "id": 2,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Tomato_slice_new_tomato_slice_1",
+     "mesh_in_old_pool": true,
+     "pool_status": "usable",
+     "volume_source": "mesh_weld"
+    },
+    {
+     "category": "Tomato",
+     "family": "Tomato+Tomato_slice",
+     "family_fresh": false,
+     "id": 3,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Tomato_new_tomato_2",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_weld"
+    }
+   ],
+   "layout": "sparse",
+   "n_fresh_items": 0,
+   "n_items": 3,
+   "recipe": "v1",
+   "stratum": "sparse"
+  },
+  "s992236": {
+   "any_mass_suspect": false,
+   "any_mesh_in_old_pool": true,
+   "attempt": 0,
+   "family_status": "seen_only",
+   "fresh_item_share": 0.0,
+   "identity_exact": true,
+   "in_both_list": true,
+   "items": [
+    {
+     "category": "Falafel",
+     "family": "Falafel",
+     "family_fresh": false,
+     "id": 1,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Falafel_new_falafel_3",
+     "mesh_in_old_pool": true,
+     "pool_status": "usable_downranked",
+     "volume_source": "mesh_weld"
+    },
+    {
+     "category": "Kiwi",
+     "family": "Kiwi",
+     "family_fresh": false,
+     "id": 2,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Kiwi_new_kiwi_1",
+     "mesh_in_old_pool": true,
+     "pool_status": "usable_downranked",
+     "volume_source": "mesh_weld"
+    },
+    {
+     "category": "Crab cake",
+     "family": "Crab cake",
+     "family_fresh": false,
+     "id": 3,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Crab cake_new_crab_cake_4",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    },
+    {
+     "category": "Tomato_slice",
+     "family": "Tomato+Tomato_slice",
+     "family_fresh": false,
+     "id": 4,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Tomato_slice_new_tomato_slice_3",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    },
+    {
+     "category": "Tomato",
+     "family": "Tomato+Tomato_slice",
+     "family_fresh": false,
+     "id": 5,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Tomato_new_tomato_2",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_weld"
+    }
+   ],
+   "layout": "crowded",
+   "n_fresh_items": 0,
+   "n_items": 5,
+   "recipe": "v1",
+   "stratum": "mixed"
+  },
+  "s992237": {
+   "any_mass_suspect": false,
+   "any_mesh_in_old_pool": true,
+   "attempt": 0,
+   "family_status": "seen_only",
+   "fresh_item_share": 0.0,
+   "identity_exact": true,
+   "in_both_list": true,
+   "items": [
+    {
+     "category": "Kiwi",
+     "family": "Kiwi",
+     "family_fresh": false,
+     "id": 1,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Kiwi_new_kiwi_4",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    },
+    {
+     "category": "Kiwi",
+     "family": "Kiwi",
+     "family_fresh": false,
+     "id": 2,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Kiwi_new_kiwi_4",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    },
+    {
+     "category": "Kiwi",
+     "family": "Kiwi",
+     "family_fresh": false,
+     "id": 3,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Kiwi_new_kiwi_4",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    },
+    {
+     "category": "Kiwi",
+     "family": "Kiwi",
+     "family_fresh": false,
+     "id": 4,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Kiwi_new_kiwi_1",
+     "mesh_in_old_pool": true,
+     "pool_status": "usable_downranked",
+     "volume_source": "mesh_weld"
+    },
+    {
+     "category": "Kiwi",
+     "family": "Kiwi",
+     "family_fresh": false,
+     "id": 5,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Kiwi_new_kiwi_1",
+     "mesh_in_old_pool": true,
+     "pool_status": "usable_downranked",
+     "volume_source": "mesh_weld"
+    },
+    {
+     "category": "Falafel",
+     "family": "Falafel",
+     "family_fresh": false,
+     "id": 6,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Falafel_new_falafel_2",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable_downranked",
+     "volume_source": "mesh_repaired_meshfix"
+    },
+    {
+     "category": "Crab cake",
+     "family": "Crab cake",
+     "family_fresh": false,
+     "id": 7,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Crab cake_new_crab_cake_4",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    }
+   ],
+   "layout": "crowded",
+   "n_fresh_items": 0,
+   "n_items": 7,
+   "recipe": "v1",
+   "stratum": "duplicates"
+  },
+  "s992238": {
+   "any_mass_suspect": true,
+   "any_mesh_in_old_pool": false,
+   "attempt": 0,
+   "family_status": "seen_only",
+   "fresh_item_share": 0.0,
+   "identity_exact": true,
+   "in_both_list": true,
+   "items": [
+    {
+     "category": "Kiwi",
+     "family": "Kiwi",
+     "family_fresh": false,
+     "id": 1,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Kiwi_new_kiwi_4",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    },
+    {
+     "category": "Crab cake",
+     "family": "Crab cake",
+     "family_fresh": false,
+     "id": 2,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Crab cake_new_crab_cake_5",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_weld"
+    },
+    {
+     "category": "Falafel",
+     "family": "Falafel",
+     "family_fresh": false,
+     "id": 3,
+     "mass_suspect": true,
+     "mesh": "metafood3d_Falafel_new_falafel_1",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    }
+   ],
+   "layout": "crowded",
+   "n_fresh_items": 0,
+   "n_items": 3,
+   "recipe": "v1",
+   "stratum": "lookalike"
+  },
+  "s992239": {
+   "any_mass_suspect": false,
+   "any_mesh_in_old_pool": true,
+   "attempt": 0,
+   "family_status": "seen_only",
+   "fresh_item_share": 0.0,
+   "identity_exact": true,
+   "in_both_list": true,
+   "items": [
+    {
+     "category": "Falafel",
+     "family": "Falafel",
+     "family_fresh": false,
+     "id": 1,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Falafel_new_falafel_3",
+     "mesh_in_old_pool": true,
+     "pool_status": "usable_downranked",
+     "volume_source": "mesh_weld"
+    },
+    {
+     "category": "Tomato_slice",
+     "family": "Tomato+Tomato_slice",
+     "family_fresh": false,
+     "id": 2,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Tomato_slice_new_tomato_slice_3",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    }
+   ],
+   "layout": "sparse",
+   "n_fresh_items": 0,
+   "n_items": 2,
+   "recipe": "v1",
+   "stratum": "sparse"
+  },
+  "s992240": {
+   "any_mass_suspect": true,
+   "any_mesh_in_old_pool": true,
+   "attempt": 0,
+   "family_status": "seen_only",
+   "fresh_item_share": 0.0,
+   "identity_exact": true,
+   "in_both_list": true,
+   "items": [
+    {
+     "category": "Crab cake",
+     "family": "Crab cake",
+     "family_fresh": false,
+     "id": 1,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Crab cake_new_crab_cake_1",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_weld"
+    },
+    {
+     "category": "Falafel",
+     "family": "Falafel",
+     "family_fresh": false,
+     "id": 2,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Falafel_new_falafel_2",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable_downranked",
+     "volume_source": "mesh_repaired_meshfix"
+    },
+    {
+     "category": "Kiwi",
+     "family": "Kiwi",
+     "family_fresh": false,
+     "id": 3,
+     "mass_suspect": true,
+     "mesh": "metafood3d_Kiwi_new_kiwi_3",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    },
+    {
+     "category": "Tomato_slice",
+     "family": "Tomato+Tomato_slice",
+     "family_fresh": false,
+     "id": 4,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Tomato_slice_new_tomato_slice_2",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_weld"
+    },
+    {
+     "category": "Tomato",
+     "family": "Tomato+Tomato_slice",
+     "family_fresh": false,
+     "id": 5,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Tomato_new_tomato_1",
+     "mesh_in_old_pool": true,
+     "pool_status": "usable",
+     "volume_source": "mesh_weld"
+    }
+   ],
+   "layout": "crowded",
+   "n_fresh_items": 0,
+   "n_items": 5,
+   "recipe": "v1",
+   "stratum": "mixed"
+  },
+  "s992241": {
+   "any_mass_suspect": true,
+   "any_mesh_in_old_pool": true,
+   "attempt": 0,
+   "family_status": "seen_only",
+   "fresh_item_share": 0.0,
+   "identity_exact": true,
+   "in_both_list": true,
+   "items": [
+    {
+     "category": "Falafel",
+     "family": "Falafel",
+     "family_fresh": false,
+     "id": 1,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Falafel_new_falafel_2",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable_downranked",
+     "volume_source": "mesh_repaired_meshfix"
+    },
+    {
+     "category": "Falafel",
+     "family": "Falafel",
+     "family_fresh": false,
+     "id": 2,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Falafel_new_falafel_2",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable_downranked",
+     "volume_source": "mesh_repaired_meshfix"
+    },
+    {
+     "category": "Falafel",
+     "family": "Falafel",
+     "family_fresh": false,
+     "id": 3,
+     "mass_suspect": true,
+     "mesh": "metafood3d_Falafel_new_falafel_1",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    },
+    {
+     "category": "Yeast_bread",
+     "family": "Yeast_bread",
+     "family_fresh": false,
+     "id": 4,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Yeast_bread_yeast_bread_2",
+     "mesh_in_old_pool": true,
+     "pool_status": "usable",
+     "volume_source": "mesh_weld"
+    }
+   ],
+   "layout": "crowded",
+   "n_fresh_items": 0,
+   "n_items": 4,
+   "recipe": "v1",
+   "stratum": "duplicates"
+  },
+  "s992242": {
+   "any_mass_suspect": true,
+   "any_mesh_in_old_pool": true,
+   "attempt": 0,
+   "family_status": "seen_only",
+   "fresh_item_share": 0.0,
+   "identity_exact": true,
+   "in_both_list": true,
+   "items": [
+    {
+     "category": "Crab cake",
+     "family": "Crab cake",
+     "family_fresh": false,
+     "id": 1,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Crab cake_new_crab_cake_3",
+     "mesh_in_old_pool": true,
+     "pool_status": "usable",
+     "volume_source": "mesh_weld"
+    },
+    {
+     "category": "Falafel",
+     "family": "Falafel",
+     "family_fresh": false,
+     "id": 2,
+     "mass_suspect": true,
+     "mesh": "metafood3d_Falafel_new_falafel_1",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    },
+    {
+     "category": "Kiwi",
+     "family": "Kiwi",
+     "family_fresh": false,
+     "id": 3,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Kiwi_new_kiwi_2",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    }
+   ],
+   "layout": "crowded",
+   "n_fresh_items": 0,
+   "n_items": 3,
+   "recipe": "v1",
+   "stratum": "lookalike"
+  },
+  "s992243": {
+   "any_mass_suspect": false,
+   "any_mesh_in_old_pool": false,
+   "attempt": 0,
+   "family_status": "seen_only",
+   "fresh_item_share": 0.0,
+   "identity_exact": true,
+   "in_both_list": true,
+   "items": [
+    {
+     "category": "Crab cake",
+     "family": "Crab cake",
+     "family_fresh": false,
+     "id": 1,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Crab cake_new_crab_cake_4",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    },
+    {
+     "category": "Falafel",
+     "family": "Falafel",
+     "family_fresh": false,
+     "id": 2,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Falafel_new_falafel_2",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable_downranked",
+     "volume_source": "mesh_repaired_meshfix"
+    },
+    {
+     "category": "Tomato",
+     "family": "Tomato+Tomato_slice",
+     "family_fresh": false,
+     "id": 3,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Tomato_new_tomato_4",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    },
+    {
+     "category": "Kiwi",
+     "family": "Kiwi",
+     "family_fresh": false,
+     "id": 4,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Kiwi_new_kiwi_4",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    }
+   ],
+   "layout": "sparse",
+   "n_fresh_items": 0,
+   "n_items": 4,
+   "recipe": "v1",
+   "stratum": "sparse"
+  },
+  "s992244": {
+   "any_mass_suspect": true,
+   "any_mesh_in_old_pool": false,
+   "attempt": 0,
+   "family_status": "seen_only",
+   "fresh_item_share": 0.0,
+   "identity_exact": true,
+   "in_both_list": true,
+   "items": [
+    {
+     "category": "Yeast_bread",
+     "family": "Yeast_bread",
+     "family_fresh": false,
+     "id": 1,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Yeast_bread_yeast_bread_8",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    },
+    {
+     "category": "Falafel",
+     "family": "Falafel",
+     "family_fresh": false,
+     "id": 2,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Falafel_new_falafel_4",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    },
+    {
+     "category": "Kiwi",
+     "family": "Kiwi",
+     "family_fresh": false,
+     "id": 3,
+     "mass_suspect": true,
+     "mesh": "metafood3d_Kiwi_new_kiwi_3",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    }
+   ],
+   "layout": "crowded",
+   "n_fresh_items": 0,
+   "n_items": 3,
+   "recipe": "v1",
+   "stratum": "mixed"
+  },
+  "s992245": {
+   "any_mass_suspect": false,
+   "any_mesh_in_old_pool": true,
+   "attempt": 0,
+   "family_status": "seen_only",
+   "fresh_item_share": 0.0,
+   "identity_exact": true,
+   "in_both_list": true,
+   "items": [
+    {
+     "category": "Crab cake",
+     "family": "Crab cake",
+     "family_fresh": false,
+     "id": 1,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Crab cake_new_crab_cake_3",
+     "mesh_in_old_pool": true,
+     "pool_status": "usable",
+     "volume_source": "mesh_weld"
+    },
+    {
+     "category": "Crab cake",
+     "family": "Crab cake",
+     "family_fresh": false,
+     "id": 2,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Crab cake_new_crab_cake_3",
+     "mesh_in_old_pool": true,
+     "pool_status": "usable",
+     "volume_source": "mesh_weld"
+    },
+    {
+     "category": "Crab cake",
+     "family": "Crab cake",
+     "family_fresh": false,
+     "id": 3,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Crab cake_new_crab_cake_5",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_weld"
+    },
+    {
+     "category": "Yeast_bread",
+     "family": "Yeast_bread",
+     "family_fresh": false,
+     "id": 4,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Yeast_bread_yeast_bread_9",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_weld"
+    }
+   ],
+   "layout": "crowded",
+   "n_fresh_items": 0,
+   "n_items": 4,
+   "recipe": "v1",
+   "stratum": "duplicates"
+  },
+  "s992246": {
+   "any_mass_suspect": false,
+   "any_mesh_in_old_pool": false,
+   "attempt": 0,
+   "family_status": "seen_only",
+   "fresh_item_share": 0.0,
+   "identity_exact": true,
+   "in_both_list": true,
+   "items": [
+    {
+     "category": "Kiwi",
+     "family": "Kiwi",
+     "family_fresh": false,
+     "id": 1,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Kiwi_new_kiwi_5",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable_downranked",
+     "volume_source": "mesh_weld"
+    },
+    {
+     "category": "Falafel",
+     "family": "Falafel",
+     "family_fresh": false,
+     "id": 2,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Falafel_new_falafel_4",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    },
+    {
+     "category": "Crab cake",
+     "family": "Crab cake",
+     "family_fresh": false,
+     "id": 3,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Crab cake_new_crab_cake_1",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_weld"
+    }
+   ],
+   "layout": "crowded",
+   "n_fresh_items": 0,
+   "n_items": 3,
+   "recipe": "v1",
+   "stratum": "lookalike"
+  },
+  "s992247": {
+   "any_mass_suspect": false,
+   "any_mesh_in_old_pool": true,
+   "attempt": 0,
+   "family_status": "seen_only",
+   "fresh_item_share": 0.0,
+   "identity_exact": true,
+   "in_both_list": true,
+   "items": [
+    {
+     "category": "Tomato",
+     "family": "Tomato+Tomato_slice",
+     "family_fresh": false,
+     "id": 1,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Tomato_new_tomato_1",
+     "mesh_in_old_pool": true,
+     "pool_status": "usable",
+     "volume_source": "mesh_weld"
+    },
+    {
+     "category": "Falafel",
+     "family": "Falafel",
+     "family_fresh": false,
+     "id": 2,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Falafel_new_falafel_4",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    },
+    {
+     "category": "Crab cake",
+     "family": "Crab cake",
+     "family_fresh": false,
+     "id": 3,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Crab cake_new_crab_cake_1",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_weld"
+    }
+   ],
+   "layout": "sparse",
+   "n_fresh_items": 0,
+   "n_items": 3,
+   "recipe": "v1",
+   "stratum": "sparse"
+  },
+  "s992248": {
+   "any_mass_suspect": false,
+   "any_mesh_in_old_pool": true,
+   "attempt": 0,
+   "family_status": "seen_only",
+   "fresh_item_share": 0.0,
+   "identity_exact": true,
+   "in_both_list": true,
+   "items": [
+    {
+     "category": "Crab cake",
+     "family": "Crab cake",
+     "family_fresh": false,
+     "id": 1,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Crab cake_new_crab_cake_3",
+     "mesh_in_old_pool": true,
+     "pool_status": "usable",
+     "volume_source": "mesh_weld"
+    },
+    {
+     "category": "Kiwi",
+     "family": "Kiwi",
+     "family_fresh": false,
+     "id": 2,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Kiwi_new_kiwi_2",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    },
+    {
+     "category": "Tomato_slice",
+     "family": "Tomato+Tomato_slice",
+     "family_fresh": false,
+     "id": 3,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Tomato_slice_new_tomato_slice_2",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_weld"
+    },
+    {
+     "category": "Falafel",
+     "family": "Falafel",
+     "family_fresh": false,
+     "id": 4,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Falafel_new_falafel_5",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_weld"
+    },
+    {
+     "category": "Tomato",
+     "family": "Tomato+Tomato_slice",
+     "family_fresh": false,
+     "id": 5,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Tomato_new_tomato_3",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    }
+   ],
+   "layout": "crowded",
+   "n_fresh_items": 0,
+   "n_items": 5,
+   "recipe": "v1",
+   "stratum": "mixed"
+  },
+  "s992249": {
+   "any_mass_suspect": false,
+   "any_mesh_in_old_pool": true,
+   "attempt": 0,
+   "family_status": "seen_only",
+   "fresh_item_share": 0.0,
+   "identity_exact": true,
+   "in_both_list": true,
+   "items": [
+    {
+     "category": "Falafel",
+     "family": "Falafel",
+     "family_fresh": false,
+     "id": 1,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Falafel_new_falafel_5",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_weld"
+    },
+    {
+     "category": "Falafel",
+     "family": "Falafel",
+     "family_fresh": false,
+     "id": 2,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Falafel_new_falafel_5",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_weld"
+    },
+    {
+     "category": "Falafel",
+     "family": "Falafel",
+     "family_fresh": false,
+     "id": 3,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Falafel_new_falafel_3",
+     "mesh_in_old_pool": true,
+     "pool_status": "usable_downranked",
+     "volume_source": "mesh_weld"
+    },
+    {
+     "category": "Yeast_bread",
+     "family": "Yeast_bread",
+     "family_fresh": false,
+     "id": 4,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Yeast_bread_yeast_bread_8",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    }
+   ],
+   "layout": "crowded",
+   "n_fresh_items": 0,
+   "n_items": 4,
+   "recipe": "v1",
+   "stratum": "duplicates"
+  },
+  "s992250": {
+   "any_mass_suspect": false,
+   "any_mesh_in_old_pool": true,
+   "attempt": 0,
+   "family_status": "seen_only",
+   "fresh_item_share": 0.0,
+   "identity_exact": true,
+   "in_both_list": true,
+   "items": [
+    {
+     "category": "Kiwi",
+     "family": "Kiwi",
+     "family_fresh": false,
+     "id": 1,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Kiwi_new_kiwi_1",
+     "mesh_in_old_pool": true,
+     "pool_status": "usable_downranked",
+     "volume_source": "mesh_weld"
+    },
+    {
+     "category": "Falafel",
+     "family": "Falafel",
+     "family_fresh": false,
+     "id": 2,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Falafel_new_falafel_4",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    },
+    {
+     "category": "Crab cake",
+     "family": "Crab cake",
+     "family_fresh": false,
+     "id": 3,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Crab cake_new_crab_cake_1",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_weld"
+    }
+   ],
+   "layout": "crowded",
+   "n_fresh_items": 0,
+   "n_items": 3,
+   "recipe": "v1",
+   "stratum": "lookalike"
+  },
+  "s992251": {
+   "any_mass_suspect": false,
+   "any_mesh_in_old_pool": true,
+   "attempt": 0,
+   "family_status": "seen_only",
+   "fresh_item_share": 0.0,
+   "identity_exact": true,
+   "in_both_list": true,
+   "items": [
+    {
+     "category": "Kiwi",
+     "family": "Kiwi",
+     "family_fresh": false,
+     "id": 1,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Kiwi_new_kiwi_1",
+     "mesh_in_old_pool": true,
+     "pool_status": "usable_downranked",
+     "volume_source": "mesh_weld"
+    },
+    {
+     "category": "Falafel",
+     "family": "Falafel",
+     "family_fresh": false,
+     "id": 2,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Falafel_new_falafel_4",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    },
+    {
+     "category": "Crab cake",
+     "family": "Crab cake",
+     "family_fresh": false,
+     "id": 3,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Crab cake_new_crab_cake_1",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_weld"
+    }
+   ],
+   "layout": "sparse",
+   "n_fresh_items": 0,
+   "n_items": 3,
+   "recipe": "v1",
+   "stratum": "sparse"
+  },
+  "s992252": {
+   "any_mass_suspect": false,
+   "any_mesh_in_old_pool": false,
+   "attempt": 0,
+   "family_status": "seen_only",
+   "fresh_item_share": 0.0,
+   "identity_exact": true,
+   "in_both_list": false,
+   "items": [
+    {
+     "category": "Falafel",
+     "family": "Falafel",
+     "family_fresh": false,
+     "id": 1,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Falafel_new_falafel_5",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_weld"
+    },
+    {
+     "category": "Crab cake",
+     "family": "Crab cake",
+     "family_fresh": false,
+     "id": 2,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Crab cake_new_crab_cake_4",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    },
+    {
+     "category": "Kiwi",
+     "family": "Kiwi",
+     "family_fresh": false,
+     "id": 3,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Kiwi_new_kiwi_2",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    },
+    {
+     "category": "Tomato",
+     "family": "Tomato+Tomato_slice",
+     "family_fresh": false,
+     "id": 4,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Tomato_new_tomato_3",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    },
+    {
+     "category": "Tomato_slice",
+     "family": "Tomato+Tomato_slice",
+     "family_fresh": false,
+     "id": 5,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Tomato_slice_new_tomato_slice_2",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_weld"
+    }
+   ],
+   "layout": "crowded",
+   "n_fresh_items": 0,
+   "n_items": 5,
+   "recipe": "v1",
+   "stratum": "mixed"
+  },
+  "s992253": {
+   "any_mass_suspect": false,
+   "any_mesh_in_old_pool": false,
+   "attempt": 0,
+   "family_status": "seen_only",
+   "fresh_item_share": 0.0,
+   "identity_exact": true,
+   "in_both_list": false,
+   "items": [
+    {
+     "category": "Crab cake",
+     "family": "Crab cake",
+     "family_fresh": false,
+     "id": 1,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Crab cake_new_crab_cake_4",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    },
+    {
+     "category": "Crab cake",
+     "family": "Crab cake",
+     "family_fresh": false,
+     "id": 2,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Crab cake_new_crab_cake_4",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    },
+    {
+     "category": "Crab cake",
+     "family": "Crab cake",
+     "family_fresh": false,
+     "id": 3,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Crab cake_new_crab_cake_4",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    },
+    {
+     "category": "Crab cake",
+     "family": "Crab cake",
+     "family_fresh": false,
+     "id": 4,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Crab cake_new_crab_cake_1",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_weld"
+    },
+    {
+     "category": "Crab cake",
+     "family": "Crab cake",
+     "family_fresh": false,
+     "id": 5,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Crab cake_new_crab_cake_1",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_weld"
+    },
+    {
+     "category": "Falafel",
+     "family": "Falafel",
+     "family_fresh": false,
+     "id": 6,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Falafel_new_falafel_4",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    },
+    {
+     "category": "Kiwi",
+     "family": "Kiwi",
+     "family_fresh": false,
+     "id": 7,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Kiwi_new_kiwi_4",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    }
+   ],
+   "layout": "crowded",
+   "n_fresh_items": 0,
+   "n_items": 7,
+   "recipe": "v1",
+   "stratum": "duplicates"
+  },
+  "s993200": {
+   "any_mass_suspect": false,
+   "any_mesh_in_old_pool": false,
+   "attempt": 0,
+   "family_status": "seen_only",
+   "fresh_item_share": 0.0,
+   "identity_exact": true,
+   "in_both_list": true,
+   "items": [
+    {
+     "category": "Tomato_slice",
+     "family": "Tomato+Tomato_slice",
+     "family_fresh": false,
+     "id": 1,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Tomato_slice_new_tomato_slice_2",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_weld"
+    },
+    {
+     "category": "Crab cake",
+     "family": "Crab cake",
+     "family_fresh": false,
+     "id": 2,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Crab cake_new_crab_cake_4",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    },
+    {
+     "category": "Tomato",
+     "family": "Tomato+Tomato_slice",
+     "family_fresh": false,
+     "id": 3,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Tomato_new_tomato_4",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    },
+    {
+     "category": "Kiwi",
+     "family": "Kiwi",
+     "family_fresh": false,
+     "id": 4,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Kiwi_new_kiwi_4",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    },
+    {
+     "category": "Falafel",
+     "family": "Falafel",
+     "family_fresh": false,
+     "id": 5,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Falafel_new_falafel_5",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_weld"
+    }
+   ],
+   "layout": "crowded",
+   "n_fresh_items": 0,
+   "n_items": 5,
+   "recipe": "v2",
+   "stratum": "mixed"
+  },
+  "s993201": {
+   "any_mass_suspect": false,
+   "any_mesh_in_old_pool": true,
+   "attempt": 0,
+   "family_status": "seen_only",
+   "fresh_item_share": 0.0,
+   "identity_exact": true,
+   "in_both_list": true,
+   "items": [
+    {
+     "category": "Falafel",
+     "family": "Falafel",
+     "family_fresh": false,
+     "id": 1,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Falafel_new_falafel_2",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable_downranked",
+     "volume_source": "mesh_repaired_meshfix"
+    },
+    {
+     "category": "Falafel",
+     "family": "Falafel",
+     "family_fresh": false,
+     "id": 2,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Falafel_new_falafel_2",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable_downranked",
+     "volume_source": "mesh_repaired_meshfix"
+    },
+    {
+     "category": "Falafel",
+     "family": "Falafel",
+     "family_fresh": false,
+     "id": 3,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Falafel_new_falafel_2",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable_downranked",
+     "volume_source": "mesh_repaired_meshfix"
+    },
+    {
+     "category": "Falafel",
+     "family": "Falafel",
+     "family_fresh": false,
+     "id": 4,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Falafel_new_falafel_3",
+     "mesh_in_old_pool": true,
+     "pool_status": "usable_downranked",
+     "volume_source": "mesh_weld"
+    },
+    {
+     "category": "Falafel",
+     "family": "Falafel",
+     "family_fresh": false,
+     "id": 5,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Falafel_new_falafel_3",
+     "mesh_in_old_pool": true,
+     "pool_status": "usable_downranked",
+     "volume_source": "mesh_weld"
+    },
+    {
+     "category": "Yeast_bread",
+     "family": "Yeast_bread",
+     "family_fresh": false,
+     "id": 6,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Yeast_bread_yeast_bread_7",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_weld"
+    }
+   ],
+   "layout": "crowded",
+   "n_fresh_items": 0,
+   "n_items": 6,
+   "recipe": "v2",
+   "stratum": "duplicates"
+  },
+  "s993202": {
+   "any_mass_suspect": true,
+   "any_mesh_in_old_pool": false,
+   "attempt": 0,
+   "family_status": "seen_only",
+   "fresh_item_share": 0.0,
+   "identity_exact": true,
+   "in_both_list": false,
+   "items": [
+    {
+     "category": "Crab cake",
+     "family": "Crab cake",
+     "family_fresh": false,
+     "id": 1,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Crab cake_new_crab_cake_4",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    },
+    {
+     "category": "Falafel",
+     "family": "Falafel",
+     "family_fresh": false,
+     "id": 2,
+     "mass_suspect": true,
+     "mesh": "metafood3d_Falafel_new_falafel_1",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    },
+    {
+     "category": "Kiwi",
+     "family": "Kiwi",
+     "family_fresh": false,
+     "id": 3,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Kiwi_new_kiwi_2",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    },
+    {
+     "category": "Tomato_slice",
+     "family": "Tomato+Tomato_slice",
+     "family_fresh": false,
+     "id": 4,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Tomato_slice_new_tomato_slice_2",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_weld"
+    }
+   ],
+   "layout": "crowded",
+   "n_fresh_items": 0,
+   "n_items": 4,
+   "recipe": "v2",
+   "stratum": "lookalike"
+  },
+  "s993203": {
+   "any_mass_suspect": false,
+   "any_mesh_in_old_pool": false,
+   "attempt": 0,
+   "family_status": "seen_only",
+   "fresh_item_share": 0.0,
+   "identity_exact": true,
+   "in_both_list": false,
+   "items": [
+    {
+     "category": "Tomato",
+     "family": "Tomato+Tomato_slice",
+     "family_fresh": false,
+     "id": 1,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Tomato_new_tomato_2",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_weld"
+    },
+    {
+     "category": "Kiwi",
+     "family": "Kiwi",
+     "family_fresh": false,
+     "id": 2,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Kiwi_new_kiwi_2",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    },
+    {
+     "category": "Tomato_slice",
+     "family": "Tomato+Tomato_slice",
+     "family_fresh": false,
+     "id": 3,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Tomato_slice_new_tomato_slice_2",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_weld"
+    }
+   ],
+   "layout": "sparse",
+   "n_fresh_items": 0,
+   "n_items": 3,
+   "recipe": "v2",
+   "stratum": "sparse"
+  },
+  "s993204": {
+   "any_mass_suspect": false,
+   "any_mesh_in_old_pool": false,
+   "attempt": 0,
+   "family_status": "seen_only",
+   "fresh_item_share": 0.0,
+   "identity_exact": false,
+   "in_both_list": true,
+   "items": [
+    {
+     "category": "Crab cake",
+     "family": "Crab cake",
+     "family_fresh": false,
+     "id": 1,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Crab cake_new_crab_cake_1",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_weld"
+    },
+    {
+     "category": "Tomato",
+     "family": "Tomato+Tomato_slice",
+     "family_fresh": false,
+     "id": 2,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Tomato_new_tomato_4",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    },
+    {
+     "category": "Tomato_slice",
+     "family": "Tomato+Tomato_slice",
+     "family_fresh": false,
+     "id": 3,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Tomato_slice_new_tomato_slice_2",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_weld"
+    },
+    {
+     "category": "Kiwi",
+     "family": "Kiwi",
+     "family_fresh": false,
+     "id": 4,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Kiwi_new_kiwi_4",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    },
+    {
+     "category": "Falafel",
+     "family": "Falafel",
+     "family_fresh": false,
+     "id": 5,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Falafel_new_falafel_2",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable_downranked",
+     "volume_source": "mesh_repaired_meshfix"
+    }
+   ],
+   "layout": "crowded",
+   "n_fresh_items": 0,
+   "n_items": 5,
+   "recipe": "v2",
+   "stratum": "mixed"
+  },
+  "s993205": {
+   "any_mass_suspect": false,
+   "any_mesh_in_old_pool": true,
+   "attempt": 0,
+   "family_status": "seen_only",
+   "fresh_item_share": 0.0,
+   "identity_exact": true,
+   "in_both_list": true,
+   "items": [
+    {
+     "category": "Crab cake",
+     "family": "Crab cake",
+     "family_fresh": false,
+     "id": 1,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Crab cake_new_crab_cake_3",
+     "mesh_in_old_pool": true,
+     "pool_status": "usable",
+     "volume_source": "mesh_weld"
+    },
+    {
+     "category": "Crab cake",
+     "family": "Crab cake",
+     "family_fresh": false,
+     "id": 2,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Crab cake_new_crab_cake_3",
+     "mesh_in_old_pool": true,
+     "pool_status": "usable",
+     "volume_source": "mesh_weld"
+    },
+    {
+     "category": "Crab cake",
+     "family": "Crab cake",
+     "family_fresh": false,
+     "id": 3,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Crab cake_new_crab_cake_5",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_weld"
+    },
+    {
+     "category": "Kiwi",
+     "family": "Kiwi",
+     "family_fresh": false,
+     "id": 4,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Kiwi_new_kiwi_5",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable_downranked",
+     "volume_source": "mesh_weld"
+    }
+   ],
+   "layout": "crowded",
+   "n_fresh_items": 0,
+   "n_items": 4,
+   "recipe": "v2",
+   "stratum": "duplicates"
+  },
+  "s993206": {
+   "any_mass_suspect": true,
+   "any_mesh_in_old_pool": true,
+   "attempt": 0,
+   "family_status": "seen_only",
+   "fresh_item_share": 0.0,
+   "identity_exact": true,
+   "in_both_list": true,
+   "items": [
+    {
+     "category": "Tomato_slice",
+     "family": "Tomato+Tomato_slice",
+     "family_fresh": false,
+     "id": 1,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Tomato_slice_new_tomato_slice_1",
+     "mesh_in_old_pool": true,
+     "pool_status": "usable",
+     "volume_source": "mesh_weld"
+    },
+    {
+     "category": "Tomato",
+     "family": "Tomato+Tomato_slice",
+     "family_fresh": false,
+     "id": 2,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Tomato_new_tomato_1",
+     "mesh_in_old_pool": true,
+     "pool_status": "usable",
+     "volume_source": "mesh_weld"
+    },
+    {
+     "category": "Crab cake",
+     "family": "Crab cake",
+     "family_fresh": false,
+     "id": 3,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Crab cake_new_crab_cake_3",
+     "mesh_in_old_pool": true,
+     "pool_status": "usable",
+     "volume_source": "mesh_weld"
+    },
+    {
+     "category": "Falafel",
+     "family": "Falafel",
+     "family_fresh": false,
+     "id": 4,
+     "mass_suspect": true,
+     "mesh": "metafood3d_Falafel_new_falafel_1",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    }
+   ],
+   "layout": "crowded",
+   "n_fresh_items": 0,
+   "n_items": 4,
+   "recipe": "v2",
+   "stratum": "lookalike"
+  },
+  "s993207": {
+   "any_mass_suspect": false,
+   "any_mesh_in_old_pool": false,
+   "attempt": 0,
+   "family_status": "seen_only",
+   "fresh_item_share": 0.0,
+   "identity_exact": true,
+   "in_both_list": true,
+   "items": [
+    {
+     "category": "Kiwi",
+     "family": "Kiwi",
+     "family_fresh": false,
+     "id": 1,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Kiwi_new_kiwi_4",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    },
+    {
+     "category": "Tomato_slice",
+     "family": "Tomato+Tomato_slice",
+     "family_fresh": false,
+     "id": 2,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Tomato_slice_new_tomato_slice_3",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    },
+    {
+     "category": "Crab cake",
+     "family": "Crab cake",
+     "family_fresh": false,
+     "id": 3,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Crab cake_new_crab_cake_4",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    },
+    {
+     "category": "Falafel",
+     "family": "Falafel",
+     "family_fresh": false,
+     "id": 4,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Falafel_new_falafel_5",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_weld"
+    }
+   ],
+   "layout": "sparse",
+   "n_fresh_items": 0,
+   "n_items": 4,
+   "recipe": "v2",
+   "stratum": "sparse"
+  },
+  "s993208": {
+   "any_mass_suspect": false,
+   "any_mesh_in_old_pool": false,
+   "attempt": 0,
+   "family_status": "seen_only",
+   "fresh_item_share": 0.0,
+   "identity_exact": true,
+   "in_both_list": true,
+   "items": [
+    {
+     "category": "Crab cake",
+     "family": "Crab cake",
+     "family_fresh": false,
+     "id": 1,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Crab cake_new_crab_cake_1",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_weld"
+    },
+    {
+     "category": "Yeast_bread",
+     "family": "Yeast_bread",
+     "family_fresh": false,
+     "id": 2,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Yeast_bread_yeast_bread_8",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    },
+    {
+     "category": "Kiwi",
+     "family": "Kiwi",
+     "family_fresh": false,
+     "id": 3,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Kiwi_new_kiwi_2",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    },
+    {
+     "category": "Falafel",
+     "family": "Falafel",
+     "family_fresh": false,
+     "id": 4,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Falafel_new_falafel_5",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_weld"
+    }
+   ],
+   "layout": "crowded",
+   "n_fresh_items": 0,
+   "n_items": 4,
+   "recipe": "v2",
+   "stratum": "mixed"
+  },
+  "s993209": {
+   "any_mass_suspect": true,
+   "any_mesh_in_old_pool": false,
+   "attempt": 0,
+   "family_status": "seen_only",
+   "fresh_item_share": 0.0,
+   "identity_exact": false,
+   "in_both_list": true,
+   "items": [
+    {
+     "category": "Kiwi",
+     "family": "Kiwi",
+     "family_fresh": false,
+     "id": 1,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Kiwi_new_kiwi_4",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    },
+    {
+     "category": "Kiwi",
+     "family": "Kiwi",
+     "family_fresh": false,
+     "id": 2,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Kiwi_new_kiwi_4",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    },
+    {
+     "category": "Kiwi",
+     "family": "Kiwi",
+     "family_fresh": false,
+     "id": 3,
+     "mass_suspect": true,
+     "mesh": "metafood3d_Kiwi_new_kiwi_3",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    },
+    {
+     "category": "Yeast_bread",
+     "family": "Yeast_bread",
+     "family_fresh": false,
+     "id": 4,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Yeast_bread_yeast_bread_7",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_weld"
+    },
+    {
+     "category": "Falafel",
+     "family": "Falafel",
+     "family_fresh": false,
+     "id": 5,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Falafel_new_falafel_4",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    }
+   ],
+   "layout": "crowded",
+   "n_fresh_items": 0,
+   "n_items": 5,
+   "recipe": "v2",
+   "stratum": "duplicates"
+  },
+  "s993210": {
+   "any_mass_suspect": true,
+   "any_mesh_in_old_pool": false,
+   "attempt": 0,
+   "family_status": "seen_only",
+   "fresh_item_share": 0.0,
+   "identity_exact": true,
+   "in_both_list": true,
+   "items": [
+    {
+     "category": "Crab cake",
+     "family": "Crab cake",
+     "family_fresh": false,
+     "id": 1,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Crab cake_new_crab_cake_5",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_weld"
+    },
+    {
+     "category": "Kiwi",
+     "family": "Kiwi",
+     "family_fresh": false,
+     "id": 2,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Kiwi_new_kiwi_2",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    },
+    {
+     "category": "Falafel",
+     "family": "Falafel",
+     "family_fresh": false,
+     "id": 3,
+     "mass_suspect": true,
+     "mesh": "metafood3d_Falafel_new_falafel_1",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    },
+    {
+     "category": "Tomato_slice",
+     "family": "Tomato+Tomato_slice",
+     "family_fresh": false,
+     "id": 4,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Tomato_slice_new_tomato_slice_3",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    }
+   ],
+   "layout": "crowded",
+   "n_fresh_items": 0,
+   "n_items": 4,
+   "recipe": "v2",
+   "stratum": "lookalike"
+  },
+  "s993211": {
+   "any_mass_suspect": false,
+   "any_mesh_in_old_pool": false,
+   "attempt": 0,
+   "family_status": "seen_only",
+   "fresh_item_share": 0.0,
+   "identity_exact": false,
+   "in_both_list": true,
+   "items": [
+    {
+     "category": "Kiwi",
+     "family": "Kiwi",
+     "family_fresh": false,
+     "id": 1,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Kiwi_new_kiwi_4",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    },
+    {
+     "category": "Falafel",
+     "family": "Falafel",
+     "family_fresh": false,
+     "id": 2,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Falafel_new_falafel_5",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_weld"
+    },
+    {
+     "category": "Falafel",
+     "family": "Falafel",
+     "family_fresh": false,
+     "id": 3,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Falafel_new_falafel_5",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_weld"
+    },
+    {
+     "category": "Crab cake",
+     "family": "Crab cake",
+     "family_fresh": false,
+     "id": 4,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Crab cake_new_crab_cake_1",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_weld"
+    }
+   ],
+   "layout": "sparse",
+   "n_fresh_items": 0,
+   "n_items": 4,
+   "recipe": "v2",
+   "stratum": "sparse"
+  },
+  "s993212": {
+   "any_mass_suspect": true,
+   "any_mesh_in_old_pool": true,
+   "attempt": 0,
+   "family_status": "seen_only",
+   "fresh_item_share": 0.0,
+   "identity_exact": true,
+   "in_both_list": true,
+   "items": [
+    {
+     "category": "Crab cake",
+     "family": "Crab cake",
+     "family_fresh": false,
+     "id": 1,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Crab cake_new_crab_cake_3",
+     "mesh_in_old_pool": true,
+     "pool_status": "usable",
+     "volume_source": "mesh_weld"
+    },
+    {
+     "category": "Kiwi",
+     "family": "Kiwi",
+     "family_fresh": false,
+     "id": 2,
+     "mass_suspect": true,
+     "mesh": "metafood3d_Kiwi_new_kiwi_3",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    },
+    {
+     "category": "Falafel",
+     "family": "Falafel",
+     "family_fresh": false,
+     "id": 3,
+     "mass_suspect": true,
+     "mesh": "metafood3d_Falafel_new_falafel_1",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    },
+    {
+     "category": "Tomato",
+     "family": "Tomato+Tomato_slice",
+     "family_fresh": false,
+     "id": 4,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Tomato_new_tomato_4",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    },
+    {
+     "category": "Tomato_slice",
+     "family": "Tomato+Tomato_slice",
+     "family_fresh": false,
+     "id": 5,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Tomato_slice_new_tomato_slice_3",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    }
+   ],
+   "layout": "crowded",
+   "n_fresh_items": 0,
+   "n_items": 5,
+   "recipe": "v2",
+   "stratum": "mixed"
+  },
+  "s993213": {
+   "any_mass_suspect": false,
+   "any_mesh_in_old_pool": true,
+   "attempt": 0,
+   "family_status": "seen_only",
+   "fresh_item_share": 0.0,
+   "identity_exact": false,
+   "in_both_list": true,
+   "items": [
+    {
+     "category": "Crab cake",
+     "family": "Crab cake",
+     "family_fresh": false,
+     "id": 1,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Crab cake_new_crab_cake_4",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    },
+    {
+     "category": "Crab cake",
+     "family": "Crab cake",
+     "family_fresh": false,
+     "id": 2,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Crab cake_new_crab_cake_4",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    },
+    {
+     "category": "Crab cake",
+     "family": "Crab cake",
+     "family_fresh": false,
+     "id": 3,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Crab cake_new_crab_cake_3",
+     "mesh_in_old_pool": true,
+     "pool_status": "usable",
+     "volume_source": "mesh_weld"
+    },
+    {
+     "category": "Yeast_bread",
+     "family": "Yeast_bread",
+     "family_fresh": false,
+     "id": 4,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Yeast_bread_yeast_bread_9",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_weld"
+    }
+   ],
+   "layout": "crowded",
+   "n_fresh_items": 0,
+   "n_items": 4,
+   "recipe": "v2",
+   "stratum": "duplicates"
+  },
+  "s993214": {
+   "any_mass_suspect": true,
+   "any_mesh_in_old_pool": true,
+   "attempt": 0,
+   "family_status": "seen_only",
+   "fresh_item_share": 0.0,
+   "identity_exact": false,
+   "in_both_list": true,
+   "items": [
+    {
+     "category": "Tomato_slice",
+     "family": "Tomato+Tomato_slice",
+     "family_fresh": false,
+     "id": 1,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Tomato_slice_slice_1",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    },
+    {
+     "category": "Tomato",
+     "family": "Tomato+Tomato_slice",
+     "family_fresh": false,
+     "id": 2,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Tomato_new_tomato_1",
+     "mesh_in_old_pool": true,
+     "pool_status": "usable",
+     "volume_source": "mesh_weld"
+    },
+    {
+     "category": "Crab cake",
+     "family": "Crab cake",
+     "family_fresh": false,
+     "id": 3,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Crab cake_new_crab_cake_3",
+     "mesh_in_old_pool": true,
+     "pool_status": "usable",
+     "volume_source": "mesh_weld"
+    },
+    {
+     "category": "Falafel",
+     "family": "Falafel",
+     "family_fresh": false,
+     "id": 4,
+     "mass_suspect": true,
+     "mesh": "metafood3d_Falafel_new_falafel_1",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    }
+   ],
+   "layout": "crowded",
+   "n_fresh_items": 0,
+   "n_items": 4,
+   "recipe": "v2",
+   "stratum": "lookalike"
+  },
+  "s993215": {
+   "any_mass_suspect": true,
+   "any_mesh_in_old_pool": false,
+   "attempt": 0,
+   "family_status": "seen_only",
+   "fresh_item_share": 0.0,
+   "identity_exact": true,
+   "in_both_list": true,
+   "items": [
+    {
+     "category": "Tomato",
+     "family": "Tomato+Tomato_slice",
+     "family_fresh": false,
+     "id": 1,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Tomato_new_tomato_2",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_weld"
+    },
+    {
+     "category": "Tomato_slice",
+     "family": "Tomato+Tomato_slice",
+     "family_fresh": false,
+     "id": 2,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Tomato_slice_new_tomato_slice_2",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_weld"
+    },
+    {
+     "category": "Kiwi",
+     "family": "Kiwi",
+     "family_fresh": false,
+     "id": 3,
+     "mass_suspect": true,
+     "mesh": "metafood3d_Kiwi_new_kiwi_3",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    }
+   ],
+   "layout": "sparse",
+   "n_fresh_items": 0,
+   "n_items": 3,
+   "recipe": "v2",
+   "stratum": "sparse"
+  },
+  "s993216": {
+   "any_mass_suspect": true,
+   "any_mesh_in_old_pool": true,
+   "attempt": 0,
+   "family_status": "seen_only",
+   "fresh_item_share": 0.0,
+   "identity_exact": false,
+   "in_both_list": true,
+   "items": [
+    {
+     "category": "Tomato_slice",
+     "family": "Tomato+Tomato_slice",
+     "family_fresh": false,
+     "id": 1,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Tomato_slice_slice_1",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    },
+    {
+     "category": "Kiwi",
+     "family": "Kiwi",
+     "family_fresh": false,
+     "id": 2,
+     "mass_suspect": true,
+     "mesh": "metafood3d_Kiwi_new_kiwi_3",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    },
+    {
+     "category": "Tomato",
+     "family": "Tomato+Tomato_slice",
+     "family_fresh": false,
+     "id": 3,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Tomato_new_tomato_1",
+     "mesh_in_old_pool": true,
+     "pool_status": "usable",
+     "volume_source": "mesh_weld"
+    }
+   ],
+   "layout": "crowded",
+   "n_fresh_items": 0,
+   "n_items": 3,
+   "recipe": "v2",
+   "stratum": "mixed"
+  },
+  "s993217": {
+   "any_mass_suspect": false,
+   "any_mesh_in_old_pool": false,
+   "attempt": 0,
+   "family_status": "seen_only",
+   "fresh_item_share": 0.0,
+   "identity_exact": true,
+   "in_both_list": true,
+   "items": [
+    {
+     "category": "Kiwi",
+     "family": "Kiwi",
+     "family_fresh": false,
+     "id": 1,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Kiwi_new_kiwi_2",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    },
+    {
+     "category": "Kiwi",
+     "family": "Kiwi",
+     "family_fresh": false,
+     "id": 2,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Kiwi_new_kiwi_2",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    },
+    {
+     "category": "Yeast_bread",
+     "family": "Yeast_bread",
+     "family_fresh": false,
+     "id": 3,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Yeast_bread_yeast_bread_8",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    }
+   ],
+   "layout": "crowded",
+   "n_fresh_items": 0,
+   "n_items": 3,
+   "recipe": "v2",
+   "stratum": "duplicates"
+  },
+  "s993218": {
+   "any_mass_suspect": true,
+   "any_mesh_in_old_pool": false,
+   "attempt": 0,
+   "family_status": "seen_only",
+   "fresh_item_share": 0.0,
+   "identity_exact": true,
+   "in_both_list": false,
+   "items": [
+    {
+     "category": "Kiwi",
+     "family": "Kiwi",
+     "family_fresh": false,
+     "id": 1,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Kiwi_new_kiwi_2",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    },
+    {
+     "category": "Crab cake",
+     "family": "Crab cake",
+     "family_fresh": false,
+     "id": 2,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Crab cake_new_crab_cake_5",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_weld"
+    },
+    {
+     "category": "Falafel",
+     "family": "Falafel",
+     "family_fresh": false,
+     "id": 3,
+     "mass_suspect": true,
+     "mesh": "metafood3d_Falafel_new_falafel_1",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    },
+    {
+     "category": "Tomato_slice",
+     "family": "Tomato+Tomato_slice",
+     "family_fresh": false,
+     "id": 4,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Tomato_slice_new_tomato_slice_2",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_weld"
+    }
+   ],
+   "layout": "crowded",
+   "n_fresh_items": 0,
+   "n_items": 4,
+   "recipe": "v2",
+   "stratum": "lookalike"
+  },
+  "s993219": {
+   "any_mass_suspect": false,
+   "any_mesh_in_old_pool": false,
+   "attempt": 0,
+   "family_status": "seen_only",
+   "fresh_item_share": 0.0,
+   "identity_exact": true,
+   "in_both_list": true,
+   "items": [
+    {
+     "category": "Tomato_slice",
+     "family": "Tomato+Tomato_slice",
+     "family_fresh": false,
+     "id": 1,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Tomato_slice_new_tomato_slice_2",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_weld"
+    },
+    {
+     "category": "Falafel",
+     "family": "Falafel",
+     "family_fresh": false,
+     "id": 2,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Falafel_new_falafel_2",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable_downranked",
+     "volume_source": "mesh_repaired_meshfix"
+    }
+   ],
+   "layout": "sparse",
+   "n_fresh_items": 0,
+   "n_items": 2,
+   "recipe": "v2",
+   "stratum": "sparse"
+  },
+  "s993220": {
+   "any_mass_suspect": false,
+   "any_mesh_in_old_pool": true,
+   "attempt": 0,
+   "family_status": "seen_only",
+   "fresh_item_share": 0.0,
+   "identity_exact": false,
+   "in_both_list": true,
+   "items": [
+    {
+     "category": "Crab cake",
+     "family": "Crab cake",
+     "family_fresh": false,
+     "id": 1,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Crab cake_new_crab_cake_4",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    },
+    {
+     "category": "Tomato_slice",
+     "family": "Tomato+Tomato_slice",
+     "family_fresh": false,
+     "id": 2,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Tomato_slice_new_tomato_slice_1",
+     "mesh_in_old_pool": true,
+     "pool_status": "usable",
+     "volume_source": "mesh_weld"
+    },
+    {
+     "category": "Falafel",
+     "family": "Falafel",
+     "family_fresh": false,
+     "id": 3,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Falafel_new_falafel_3",
+     "mesh_in_old_pool": true,
+     "pool_status": "usable_downranked",
+     "volume_source": "mesh_weld"
+    },
+    {
+     "category": "Tomato",
+     "family": "Tomato+Tomato_slice",
+     "family_fresh": false,
+     "id": 4,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Tomato_new_tomato_4",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    },
+    {
+     "category": "Kiwi",
+     "family": "Kiwi",
+     "family_fresh": false,
+     "id": 5,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Kiwi_new_kiwi_4",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    }
+   ],
+   "layout": "crowded",
+   "n_fresh_items": 0,
+   "n_items": 5,
+   "recipe": "v2",
+   "stratum": "mixed"
+  },
+  "s993221": {
+   "any_mass_suspect": false,
+   "any_mesh_in_old_pool": false,
+   "attempt": 0,
+   "family_status": "seen_only",
+   "fresh_item_share": 0.0,
+   "identity_exact": false,
+   "in_both_list": true,
+   "items": [
+    {
+     "category": "Kiwi",
+     "family": "Kiwi",
+     "family_fresh": false,
+     "id": 1,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Kiwi_new_kiwi_4",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    },
+    {
+     "category": "Kiwi",
+     "family": "Kiwi",
+     "family_fresh": false,
+     "id": 2,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Kiwi_new_kiwi_2",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    },
+    {
+     "category": "Crab cake",
+     "family": "Crab cake",
+     "family_fresh": false,
+     "id": 3,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Crab cake_new_crab_cake_5",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_weld"
+    },
+    {
+     "category": "Yeast_bread",
+     "family": "Yeast_bread",
+     "family_fresh": false,
+     "id": 4,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Yeast_bread_yeast_bread_9",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_weld"
+    }
+   ],
+   "layout": "crowded",
+   "n_fresh_items": 0,
+   "n_items": 4,
+   "recipe": "v2",
+   "stratum": "duplicates"
+  },
+  "s993222": {
+   "any_mass_suspect": true,
+   "any_mesh_in_old_pool": false,
+   "attempt": 0,
+   "family_status": "seen_only",
+   "fresh_item_share": 0.0,
+   "identity_exact": false,
+   "in_both_list": true,
+   "items": [
+    {
+     "category": "Tomato",
+     "family": "Tomato+Tomato_slice",
+     "family_fresh": false,
+     "id": 1,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Tomato_new_tomato_4",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    },
+    {
+     "category": "Tomato_slice",
+     "family": "Tomato+Tomato_slice",
+     "family_fresh": false,
+     "id": 2,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Tomato_slice_slice_1",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    },
+    {
+     "category": "Crab cake",
+     "family": "Crab cake",
+     "family_fresh": false,
+     "id": 3,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Crab cake_new_crab_cake_1",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_weld"
+    },
+    {
+     "category": "Falafel",
+     "family": "Falafel",
+     "family_fresh": false,
+     "id": 4,
+     "mass_suspect": true,
+     "mesh": "metafood3d_Falafel_new_falafel_1",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    }
+   ],
+   "layout": "crowded",
+   "n_fresh_items": 0,
+   "n_items": 4,
+   "recipe": "v2",
+   "stratum": "lookalike"
+  },
+  "s993223": {
+   "any_mass_suspect": false,
+   "any_mesh_in_old_pool": true,
+   "attempt": 0,
+   "family_status": "seen_only",
+   "fresh_item_share": 0.0,
+   "identity_exact": true,
+   "in_both_list": true,
+   "items": [
+    {
+     "category": "Crab cake",
+     "family": "Crab cake",
+     "family_fresh": false,
+     "id": 1,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Crab cake_new_crab_cake_4",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    },
+    {
+     "category": "Falafel",
+     "family": "Falafel",
+     "family_fresh": false,
+     "id": 2,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Falafel_new_falafel_3",
+     "mesh_in_old_pool": true,
+     "pool_status": "usable_downranked",
+     "volume_source": "mesh_weld"
+    },
+    {
+     "category": "Kiwi",
+     "family": "Kiwi",
+     "family_fresh": false,
+     "id": 3,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Kiwi_new_kiwi_4",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    },
+    {
+     "category": "Tomato_slice",
+     "family": "Tomato+Tomato_slice",
+     "family_fresh": false,
+     "id": 4,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Tomato_slice_new_tomato_slice_3",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    }
+   ],
+   "layout": "sparse",
+   "n_fresh_items": 0,
+   "n_items": 4,
+   "recipe": "v2",
+   "stratum": "sparse"
+  },
+  "s993224": {
+   "any_mass_suspect": true,
+   "any_mesh_in_old_pool": true,
+   "attempt": 0,
+   "family_status": "seen_only",
+   "fresh_item_share": 0.0,
+   "identity_exact": true,
+   "in_both_list": true,
+   "items": [
+    {
+     "category": "Falafel",
+     "family": "Falafel",
+     "family_fresh": false,
+     "id": 1,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Falafel_new_falafel_2",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable_downranked",
+     "volume_source": "mesh_repaired_meshfix"
+    },
+    {
+     "category": "Kiwi",
+     "family": "Kiwi",
+     "family_fresh": false,
+     "id": 2,
+     "mass_suspect": true,
+     "mesh": "metafood3d_Kiwi_new_kiwi_3",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    },
+    {
+     "category": "Crab cake",
+     "family": "Crab cake",
+     "family_fresh": false,
+     "id": 3,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Crab cake_new_crab_cake_4",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    },
+    {
+     "category": "Tomato_slice",
+     "family": "Tomato+Tomato_slice",
+     "family_fresh": false,
+     "id": 4,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Tomato_slice_new_tomato_slice_1",
+     "mesh_in_old_pool": true,
+     "pool_status": "usable",
+     "volume_source": "mesh_weld"
+    },
+    {
+     "category": "Tomato",
+     "family": "Tomato+Tomato_slice",
+     "family_fresh": false,
+     "id": 5,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Tomato_new_tomato_3",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    }
+   ],
+   "layout": "crowded",
+   "n_fresh_items": 0,
+   "n_items": 5,
+   "recipe": "v2",
+   "stratum": "mixed"
+  },
+  "s993225": {
+   "any_mass_suspect": false,
+   "any_mesh_in_old_pool": false,
+   "attempt": 1,
+   "family_status": "seen_only",
+   "fresh_item_share": 0.0,
+   "identity_exact": true,
+   "in_both_list": true,
+   "items": [
+    {
+     "category": "Tomato_slice",
+     "family": "Tomato+Tomato_slice",
+     "family_fresh": false,
+     "id": 1,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Tomato_slice_new_tomato_slice_2",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_weld"
+    },
+    {
+     "category": "Tomato_slice",
+     "family": "Tomato+Tomato_slice",
+     "family_fresh": false,
+     "id": 2,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Tomato_slice_new_tomato_slice_2",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_weld"
+    },
+    {
+     "category": "Tomato_slice",
+     "family": "Tomato+Tomato_slice",
+     "family_fresh": false,
+     "id": 3,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Tomato_slice_new_tomato_slice_2",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_weld"
+    },
+    {
+     "category": "Tomato_slice",
+     "family": "Tomato+Tomato_slice",
+     "family_fresh": false,
+     "id": 4,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Tomato_slice_slice_1",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    },
+    {
+     "category": "Tomato_slice",
+     "family": "Tomato+Tomato_slice",
+     "family_fresh": false,
+     "id": 5,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Tomato_slice_slice_1",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    },
+    {
+     "category": "Yeast_bread",
+     "family": "Yeast_bread",
+     "family_fresh": false,
+     "id": 6,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Yeast_bread_yeast_bread_9",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_weld"
+    }
+   ],
+   "layout": "crowded",
+   "n_fresh_items": 0,
+   "n_items": 6,
+   "recipe": "v2",
+   "stratum": "duplicates"
+  },
+  "s993226": {
+   "any_mass_suspect": false,
+   "any_mesh_in_old_pool": true,
+   "attempt": 0,
+   "family_status": "seen_only",
+   "fresh_item_share": 0.0,
+   "identity_exact": true,
+   "in_both_list": true,
+   "items": [
+    {
+     "category": "Falafel",
+     "family": "Falafel",
+     "family_fresh": false,
+     "id": 1,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Falafel_new_falafel_3",
+     "mesh_in_old_pool": true,
+     "pool_status": "usable_downranked",
+     "volume_source": "mesh_weld"
+    },
+    {
+     "category": "Kiwi",
+     "family": "Kiwi",
+     "family_fresh": false,
+     "id": 2,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Kiwi_new_kiwi_5",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable_downranked",
+     "volume_source": "mesh_weld"
+    },
+    {
+     "category": "Crab cake",
+     "family": "Crab cake",
+     "family_fresh": false,
+     "id": 3,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Crab cake_new_crab_cake_1",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_weld"
+    },
+    {
+     "category": "Tomato",
+     "family": "Tomato+Tomato_slice",
+     "family_fresh": false,
+     "id": 4,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Tomato_new_tomato_2",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_weld"
+    }
+   ],
+   "layout": "crowded",
+   "n_fresh_items": 0,
+   "n_items": 4,
+   "recipe": "v2",
+   "stratum": "lookalike"
+  },
+  "s993227": {
+   "any_mass_suspect": false,
+   "any_mesh_in_old_pool": true,
+   "attempt": 0,
+   "family_status": "seen_only",
+   "fresh_item_share": 0.0,
+   "identity_exact": true,
+   "in_both_list": true,
+   "items": [
+    {
+     "category": "Crab cake",
+     "family": "Crab cake",
+     "family_fresh": false,
+     "id": 1,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Crab cake_new_crab_cake_3",
+     "mesh_in_old_pool": true,
+     "pool_status": "usable",
+     "volume_source": "mesh_weld"
+    },
+    {
+     "category": "Falafel",
+     "family": "Falafel",
+     "family_fresh": false,
+     "id": 2,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Falafel_new_falafel_5",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_weld"
+    },
+    {
+     "category": "Kiwi",
+     "family": "Kiwi",
+     "family_fresh": false,
+     "id": 3,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Kiwi_new_kiwi_4",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    },
+    {
+     "category": "Tomato",
+     "family": "Tomato+Tomato_slice",
+     "family_fresh": false,
+     "id": 4,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Tomato_new_tomato_4",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    }
+   ],
+   "layout": "sparse",
+   "n_fresh_items": 0,
+   "n_items": 4,
+   "recipe": "v2",
+   "stratum": "sparse"
+  },
+  "s993228": {
+   "any_mass_suspect": false,
+   "any_mesh_in_old_pool": true,
+   "attempt": 0,
+   "family_status": "seen_only",
+   "fresh_item_share": 0.0,
+   "identity_exact": true,
+   "in_both_list": true,
+   "items": [
+    {
+     "category": "Kiwi",
+     "family": "Kiwi",
+     "family_fresh": false,
+     "id": 1,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Kiwi_new_kiwi_5",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable_downranked",
+     "volume_source": "mesh_weld"
+    },
+    {
+     "category": "Crab cake",
+     "family": "Crab cake",
+     "family_fresh": false,
+     "id": 2,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Crab cake_new_crab_cake_3",
+     "mesh_in_old_pool": true,
+     "pool_status": "usable",
+     "volume_source": "mesh_weld"
+    },
+    {
+     "category": "Tomato",
+     "family": "Tomato+Tomato_slice",
+     "family_fresh": false,
+     "id": 3,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Tomato_new_tomato_4",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    },
+    {
+     "category": "Falafel",
+     "family": "Falafel",
+     "family_fresh": false,
+     "id": 4,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Falafel_new_falafel_4",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    },
+    {
+     "category": "Tomato_slice",
+     "family": "Tomato+Tomato_slice",
+     "family_fresh": false,
+     "id": 5,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Tomato_slice_new_tomato_slice_1",
+     "mesh_in_old_pool": true,
+     "pool_status": "usable",
+     "volume_source": "mesh_weld"
+    }
+   ],
+   "layout": "crowded",
+   "n_fresh_items": 0,
+   "n_items": 5,
+   "recipe": "v2",
+   "stratum": "mixed"
+  },
+  "s993229": {
+   "any_mass_suspect": true,
+   "any_mesh_in_old_pool": true,
+   "attempt": 0,
+   "family_status": "seen_only",
+   "fresh_item_share": 0.0,
+   "identity_exact": false,
+   "in_both_list": true,
+   "items": [
+    {
+     "category": "Kiwi",
+     "family": "Kiwi",
+     "family_fresh": false,
+     "id": 1,
+     "mass_suspect": true,
+     "mesh": "metafood3d_Kiwi_new_kiwi_3",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    },
+    {
+     "category": "Kiwi",
+     "family": "Kiwi",
+     "family_fresh": false,
+     "id": 2,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Kiwi_new_kiwi_5",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable_downranked",
+     "volume_source": "mesh_weld"
+    },
+    {
+     "category": "Yeast_bread",
+     "family": "Yeast_bread",
+     "family_fresh": false,
+     "id": 3,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Yeast_bread_yeast_bread_2",
+     "mesh_in_old_pool": true,
+     "pool_status": "usable",
+     "volume_source": "mesh_weld"
+    }
+   ],
+   "layout": "crowded",
+   "n_fresh_items": 0,
+   "n_items": 3,
+   "recipe": "v2",
+   "stratum": "duplicates"
+  },
+  "s993230": {
+   "any_mass_suspect": false,
+   "any_mesh_in_old_pool": false,
+   "attempt": 0,
+   "family_status": "seen_only",
+   "fresh_item_share": 0.0,
+   "identity_exact": true,
+   "in_both_list": false,
+   "items": [
+    {
+     "category": "Falafel",
+     "family": "Falafel",
+     "family_fresh": false,
+     "id": 1,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Falafel_new_falafel_2",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable_downranked",
+     "volume_source": "mesh_repaired_meshfix"
+    },
+    {
+     "category": "Kiwi",
+     "family": "Kiwi",
+     "family_fresh": false,
+     "id": 2,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Kiwi_new_kiwi_5",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable_downranked",
+     "volume_source": "mesh_weld"
+    },
+    {
+     "category": "Crab cake",
+     "family": "Crab cake",
+     "family_fresh": false,
+     "id": 3,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Crab cake_new_crab_cake_1",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_weld"
+    },
+    {
+     "category": "Tomato",
+     "family": "Tomato+Tomato_slice",
+     "family_fresh": false,
+     "id": 4,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Tomato_new_tomato_2",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_weld"
+    }
+   ],
+   "layout": "crowded",
+   "n_fresh_items": 0,
+   "n_items": 4,
+   "recipe": "v2",
+   "stratum": "lookalike"
+  },
+  "s993231": {
+   "any_mass_suspect": false,
+   "any_mesh_in_old_pool": true,
+   "attempt": 0,
+   "family_status": "seen_only",
+   "fresh_item_share": 0.0,
+   "identity_exact": true,
+   "in_both_list": true,
+   "items": [
+    {
+     "category": "Kiwi",
+     "family": "Kiwi",
+     "family_fresh": false,
+     "id": 1,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Kiwi_new_kiwi_2",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    },
+    {
+     "category": "Crab cake",
+     "family": "Crab cake",
+     "family_fresh": false,
+     "id": 2,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Crab cake_new_crab_cake_1",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_weld"
+    },
+    {
+     "category": "Tomato_slice",
+     "family": "Tomato+Tomato_slice",
+     "family_fresh": false,
+     "id": 3,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Tomato_slice_new_tomato_slice_1",
+     "mesh_in_old_pool": true,
+     "pool_status": "usable",
+     "volume_source": "mesh_weld"
+    }
+   ],
+   "layout": "sparse",
+   "n_fresh_items": 0,
+   "n_items": 3,
+   "recipe": "v2",
+   "stratum": "sparse"
+  },
+  "s993232": {
+   "any_mass_suspect": false,
+   "any_mesh_in_old_pool": true,
+   "attempt": 0,
+   "family_status": "seen_only",
+   "fresh_item_share": 0.0,
+   "identity_exact": true,
+   "in_both_list": false,
+   "items": [
+    {
+     "category": "Crab cake",
+     "family": "Crab cake",
+     "family_fresh": false,
+     "id": 1,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Crab cake_new_crab_cake_4",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    },
+    {
+     "category": "Falafel",
+     "family": "Falafel",
+     "family_fresh": false,
+     "id": 2,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Falafel_new_falafel_3",
+     "mesh_in_old_pool": true,
+     "pool_status": "usable_downranked",
+     "volume_source": "mesh_weld"
+    },
+    {
+     "category": "Tomato_slice",
+     "family": "Tomato+Tomato_slice",
+     "family_fresh": false,
+     "id": 3,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Tomato_slice_new_tomato_slice_3",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    },
+    {
+     "category": "Kiwi",
+     "family": "Kiwi",
+     "family_fresh": false,
+     "id": 4,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Kiwi_new_kiwi_2",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    },
+    {
+     "category": "Tomato",
+     "family": "Tomato+Tomato_slice",
+     "family_fresh": false,
+     "id": 5,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Tomato_new_tomato_1",
+     "mesh_in_old_pool": true,
+     "pool_status": "usable",
+     "volume_source": "mesh_weld"
+    }
+   ],
+   "layout": "crowded",
+   "n_fresh_items": 0,
+   "n_items": 5,
+   "recipe": "v2",
+   "stratum": "mixed"
+  },
+  "s993233": {
+   "any_mass_suspect": false,
+   "any_mesh_in_old_pool": false,
+   "attempt": 0,
+   "family_status": "seen_only",
+   "fresh_item_share": 0.0,
+   "identity_exact": true,
+   "in_both_list": false,
+   "items": [
+    {
+     "category": "Tomato",
+     "family": "Tomato+Tomato_slice",
+     "family_fresh": false,
+     "id": 1,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Tomato_new_tomato_3",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    },
+    {
+     "category": "Tomato",
+     "family": "Tomato+Tomato_slice",
+     "family_fresh": false,
+     "id": 2,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Tomato_new_tomato_3",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    },
+    {
+     "category": "Tomato",
+     "family": "Tomato+Tomato_slice",
+     "family_fresh": false,
+     "id": 3,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Tomato_new_tomato_3",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    },
+    {
+     "category": "Tomato",
+     "family": "Tomato+Tomato_slice",
+     "family_fresh": false,
+     "id": 4,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Tomato_new_tomato_3",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    },
+    {
+     "category": "Crab cake",
+     "family": "Crab cake",
+     "family_fresh": false,
+     "id": 5,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Crab cake_new_crab_cake_1",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_weld"
+    },
+    {
+     "category": "Falafel",
+     "family": "Falafel",
+     "family_fresh": false,
+     "id": 6,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Falafel_new_falafel_5",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_weld"
+    }
+   ],
+   "layout": "crowded",
+   "n_fresh_items": 0,
+   "n_items": 6,
+   "recipe": "v2",
+   "stratum": "duplicates"
+  },
+  "s993234": {
+   "any_mass_suspect": true,
+   "any_mesh_in_old_pool": false,
+   "attempt": 0,
+   "family_status": "seen_only",
+   "fresh_item_share": 0.0,
+   "identity_exact": true,
+   "in_both_list": true,
+   "items": [
+    {
+     "category": "Tomato",
+     "family": "Tomato+Tomato_slice",
+     "family_fresh": false,
+     "id": 1,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Tomato_new_tomato_2",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_weld"
+    },
+    {
+     "category": "Tomato_slice",
+     "family": "Tomato+Tomato_slice",
+     "family_fresh": false,
+     "id": 2,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Tomato_slice_new_tomato_slice_2",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_weld"
+    },
+    {
+     "category": "Crab cake",
+     "family": "Crab cake",
+     "family_fresh": false,
+     "id": 3,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Crab cake_new_crab_cake_1",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_weld"
+    },
+    {
+     "category": "Falafel",
+     "family": "Falafel",
+     "family_fresh": false,
+     "id": 4,
+     "mass_suspect": true,
+     "mesh": "metafood3d_Falafel_new_falafel_1",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    }
+   ],
+   "layout": "crowded",
+   "n_fresh_items": 0,
+   "n_items": 4,
+   "recipe": "v2",
+   "stratum": "lookalike"
+  },
+  "s993235": {
+   "any_mass_suspect": false,
+   "any_mesh_in_old_pool": false,
+   "attempt": 0,
+   "family_status": "seen_only",
+   "fresh_item_share": 0.0,
+   "identity_exact": true,
+   "in_both_list": true,
+   "items": [
+    {
+     "category": "Crab cake",
+     "family": "Crab cake",
+     "family_fresh": false,
+     "id": 1,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Crab cake_new_crab_cake_4",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    },
+    {
+     "category": "Falafel",
+     "family": "Falafel",
+     "family_fresh": false,
+     "id": 2,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Falafel_new_falafel_2",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable_downranked",
+     "volume_source": "mesh_repaired_meshfix"
+    },
+    {
+     "category": "Tomato_slice",
+     "family": "Tomato+Tomato_slice",
+     "family_fresh": false,
+     "id": 3,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Tomato_slice_new_tomato_slice_2",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_weld"
+    },
+    {
+     "category": "Kiwi",
+     "family": "Kiwi",
+     "family_fresh": false,
+     "id": 4,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Kiwi_new_kiwi_4",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    }
+   ],
+   "layout": "sparse",
+   "n_fresh_items": 0,
+   "n_items": 4,
+   "recipe": "v2",
+   "stratum": "sparse"
+  },
+  "s993236": {
+   "any_mass_suspect": false,
+   "any_mesh_in_old_pool": false,
+   "attempt": 0,
+   "family_status": "seen_only",
+   "fresh_item_share": 0.0,
+   "identity_exact": false,
+   "in_both_list": true,
+   "items": [
+    {
+     "category": "Kiwi",
+     "family": "Kiwi",
+     "family_fresh": false,
+     "id": 1,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Kiwi_new_kiwi_2",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    },
+    {
+     "category": "Falafel",
+     "family": "Falafel",
+     "family_fresh": false,
+     "id": 2,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Falafel_new_falafel_4",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    },
+    {
+     "category": "Crab cake",
+     "family": "Crab cake",
+     "family_fresh": false,
+     "id": 3,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Crab cake_new_crab_cake_1",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_weld"
+    }
+   ],
+   "layout": "crowded",
+   "n_fresh_items": 0,
+   "n_items": 3,
+   "recipe": "v2",
+   "stratum": "mixed"
+  },
+  "s993237": {
+   "any_mass_suspect": true,
+   "any_mesh_in_old_pool": true,
+   "attempt": 0,
+   "family_status": "seen_only",
+   "fresh_item_share": 0.0,
+   "identity_exact": false,
+   "in_both_list": true,
+   "items": [
+    {
+     "category": "Crab cake",
+     "family": "Crab cake",
+     "family_fresh": false,
+     "id": 1,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Crab cake_new_crab_cake_3",
+     "mesh_in_old_pool": true,
+     "pool_status": "usable",
+     "volume_source": "mesh_weld"
+    },
+    {
+     "category": "Crab cake",
+     "family": "Crab cake",
+     "family_fresh": false,
+     "id": 2,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Crab cake_new_crab_cake_3",
+     "mesh_in_old_pool": true,
+     "pool_status": "usable",
+     "volume_source": "mesh_weld"
+    },
+    {
+     "category": "Crab cake",
+     "family": "Crab cake",
+     "family_fresh": false,
+     "id": 3,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Crab cake_new_crab_cake_1",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_weld"
+    },
+    {
+     "category": "Crab cake",
+     "family": "Crab cake",
+     "family_fresh": false,
+     "id": 4,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Crab cake_new_crab_cake_1",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_weld"
+    },
+    {
+     "category": "Kiwi",
+     "family": "Kiwi",
+     "family_fresh": false,
+     "id": 5,
+     "mass_suspect": true,
+     "mesh": "metafood3d_Kiwi_new_kiwi_3",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    }
+   ],
+   "layout": "crowded",
+   "n_fresh_items": 0,
+   "n_items": 5,
+   "recipe": "v2",
+   "stratum": "duplicates"
+  },
+  "s993238": {
+   "any_mass_suspect": true,
+   "any_mesh_in_old_pool": false,
+   "attempt": 0,
+   "family_status": "seen_only",
+   "fresh_item_share": 0.0,
+   "identity_exact": true,
+   "in_both_list": true,
+   "items": [
+    {
+     "category": "Crab cake",
+     "family": "Crab cake",
+     "family_fresh": false,
+     "id": 1,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Crab cake_new_crab_cake_1",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_weld"
+    },
+    {
+     "category": "Falafel",
+     "family": "Falafel",
+     "family_fresh": false,
+     "id": 2,
+     "mass_suspect": true,
+     "mesh": "metafood3d_Falafel_new_falafel_1",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    },
+    {
+     "category": "Kiwi",
+     "family": "Kiwi",
+     "family_fresh": false,
+     "id": 3,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Kiwi_new_kiwi_2",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    }
+   ],
+   "layout": "crowded",
+   "n_fresh_items": 0,
+   "n_items": 3,
+   "recipe": "v2",
+   "stratum": "lookalike"
+  },
+  "s993239": {
+   "any_mass_suspect": true,
+   "any_mesh_in_old_pool": true,
+   "attempt": 0,
+   "family_status": "seen_only",
+   "fresh_item_share": 0.0,
+   "identity_exact": true,
+   "in_both_list": true,
+   "items": [
+    {
+     "category": "Kiwi",
+     "family": "Kiwi",
+     "family_fresh": false,
+     "id": 1,
+     "mass_suspect": true,
+     "mesh": "metafood3d_Kiwi_new_kiwi_3",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    },
+    {
+     "category": "Falafel",
+     "family": "Falafel",
+     "family_fresh": false,
+     "id": 2,
+     "mass_suspect": true,
+     "mesh": "metafood3d_Falafel_new_falafel_1",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    },
+    {
+     "category": "Tomato_slice",
+     "family": "Tomato+Tomato_slice",
+     "family_fresh": false,
+     "id": 3,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Tomato_slice_new_tomato_slice_1",
+     "mesh_in_old_pool": true,
+     "pool_status": "usable",
+     "volume_source": "mesh_weld"
+    },
+    {
+     "category": "Crab cake",
+     "family": "Crab cake",
+     "family_fresh": false,
+     "id": 4,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Crab cake_new_crab_cake_4",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    }
+   ],
+   "layout": "sparse",
+   "n_fresh_items": 0,
+   "n_items": 4,
+   "recipe": "v2",
+   "stratum": "sparse"
+  },
+  "s993240": {
+   "any_mass_suspect": true,
+   "any_mesh_in_old_pool": true,
+   "attempt": 0,
+   "family_status": "seen_only",
+   "fresh_item_share": 0.0,
+   "identity_exact": true,
+   "in_both_list": true,
+   "items": [
+    {
+     "category": "Yeast_bread",
+     "family": "Yeast_bread",
+     "family_fresh": false,
+     "id": 1,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Yeast_bread_yeast_bread_8",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    },
+    {
+     "category": "Falafel",
+     "family": "Falafel",
+     "family_fresh": false,
+     "id": 2,
+     "mass_suspect": true,
+     "mesh": "metafood3d_Falafel_new_falafel_1",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    },
+    {
+     "category": "Tomato",
+     "family": "Tomato+Tomato_slice",
+     "family_fresh": false,
+     "id": 3,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Tomato_new_tomato_1",
+     "mesh_in_old_pool": true,
+     "pool_status": "usable",
+     "volume_source": "mesh_weld"
+    },
+    {
+     "category": "Kiwi",
+     "family": "Kiwi",
+     "family_fresh": false,
+     "id": 4,
+     "mass_suspect": true,
+     "mesh": "metafood3d_Kiwi_new_kiwi_3",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    }
+   ],
+   "layout": "crowded",
+   "n_fresh_items": 0,
+   "n_items": 4,
+   "recipe": "v2",
+   "stratum": "mixed"
+  },
+  "s993241": {
+   "any_mass_suspect": false,
+   "any_mesh_in_old_pool": false,
+   "attempt": 0,
+   "family_status": "seen_only",
+   "fresh_item_share": 0.0,
+   "identity_exact": true,
+   "in_both_list": true,
+   "items": [
+    {
+     "category": "Kiwi",
+     "family": "Kiwi",
+     "family_fresh": false,
+     "id": 1,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Kiwi_new_kiwi_2",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    },
+    {
+     "category": "Kiwi",
+     "family": "Kiwi",
+     "family_fresh": false,
+     "id": 2,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Kiwi_new_kiwi_2",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    },
+    {
+     "category": "Yeast_bread",
+     "family": "Yeast_bread",
+     "family_fresh": false,
+     "id": 3,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Yeast_bread_yeast_bread_9",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_weld"
+    }
+   ],
+   "layout": "crowded",
+   "n_fresh_items": 0,
+   "n_items": 3,
+   "recipe": "v2",
+   "stratum": "duplicates"
+  },
+  "s993242": {
+   "any_mass_suspect": true,
+   "any_mesh_in_old_pool": false,
+   "attempt": 0,
+   "family_status": "seen_only",
+   "fresh_item_share": 0.0,
+   "identity_exact": true,
+   "in_both_list": false,
+   "items": [
+    {
+     "category": "Crab cake",
+     "family": "Crab cake",
+     "family_fresh": false,
+     "id": 1,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Crab cake_new_crab_cake_5",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_weld"
+    },
+    {
+     "category": "Kiwi",
+     "family": "Kiwi",
+     "family_fresh": false,
+     "id": 2,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Kiwi_new_kiwi_2",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    },
+    {
+     "category": "Falafel",
+     "family": "Falafel",
+     "family_fresh": false,
+     "id": 3,
+     "mass_suspect": true,
+     "mesh": "metafood3d_Falafel_new_falafel_1",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    }
+   ],
+   "layout": "crowded",
+   "n_fresh_items": 0,
+   "n_items": 3,
+   "recipe": "v2",
+   "stratum": "lookalike"
+  },
+  "s993243": {
+   "any_mass_suspect": false,
+   "any_mesh_in_old_pool": true,
+   "attempt": 0,
+   "family_status": "seen_only",
+   "fresh_item_share": 0.0,
+   "identity_exact": true,
+   "in_both_list": true,
+   "items": [
+    {
+     "category": "Kiwi",
+     "family": "Kiwi",
+     "family_fresh": false,
+     "id": 1,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Kiwi_new_kiwi_1",
+     "mesh_in_old_pool": true,
+     "pool_status": "usable_downranked",
+     "volume_source": "mesh_weld"
+    },
+    {
+     "category": "Falafel",
+     "family": "Falafel",
+     "family_fresh": false,
+     "id": 2,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Falafel_new_falafel_4",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    },
+    {
+     "category": "Crab cake",
+     "family": "Crab cake",
+     "family_fresh": false,
+     "id": 3,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Crab cake_new_crab_cake_1",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_weld"
+    }
+   ],
+   "layout": "sparse",
+   "n_fresh_items": 0,
+   "n_items": 3,
+   "recipe": "v2",
+   "stratum": "sparse"
+  },
+  "s993244": {
+   "any_mass_suspect": false,
+   "any_mesh_in_old_pool": true,
+   "attempt": 0,
+   "family_status": "seen_only",
+   "fresh_item_share": 0.0,
+   "identity_exact": false,
+   "in_both_list": true,
+   "items": [
+    {
+     "category": "Falafel",
+     "family": "Falafel",
+     "family_fresh": false,
+     "id": 1,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Falafel_new_falafel_2",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable_downranked",
+     "volume_source": "mesh_repaired_meshfix"
+    },
+    {
+     "category": "Tomato_slice",
+     "family": "Tomato+Tomato_slice",
+     "family_fresh": false,
+     "id": 2,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Tomato_slice_new_tomato_slice_1",
+     "mesh_in_old_pool": true,
+     "pool_status": "usable",
+     "volume_source": "mesh_weld"
+    },
+    {
+     "category": "Crab cake",
+     "family": "Crab cake",
+     "family_fresh": false,
+     "id": 3,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Crab cake_new_crab_cake_4",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    },
+    {
+     "category": "Kiwi",
+     "family": "Kiwi",
+     "family_fresh": false,
+     "id": 4,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Kiwi_new_kiwi_2",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    },
+    {
+     "category": "Tomato",
+     "family": "Tomato+Tomato_slice",
+     "family_fresh": false,
+     "id": 5,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Tomato_new_tomato_1",
+     "mesh_in_old_pool": true,
+     "pool_status": "usable",
+     "volume_source": "mesh_weld"
+    }
+   ],
+   "layout": "crowded",
+   "n_fresh_items": 0,
+   "n_items": 5,
+   "recipe": "v2",
+   "stratum": "mixed"
+  },
+  "s993245": {
+   "any_mass_suspect": false,
+   "any_mesh_in_old_pool": true,
+   "attempt": 0,
+   "family_status": "seen_only",
+   "fresh_item_share": 0.0,
+   "identity_exact": false,
+   "in_both_list": true,
+   "items": [
+    {
+     "category": "Kiwi",
+     "family": "Kiwi",
+     "family_fresh": false,
+     "id": 1,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Kiwi_new_kiwi_4",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    },
+    {
+     "category": "Kiwi",
+     "family": "Kiwi",
+     "family_fresh": false,
+     "id": 2,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Kiwi_new_kiwi_4",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    },
+    {
+     "category": "Kiwi",
+     "family": "Kiwi",
+     "family_fresh": false,
+     "id": 3,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Kiwi_new_kiwi_4",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    },
+    {
+     "category": "Kiwi",
+     "family": "Kiwi",
+     "family_fresh": false,
+     "id": 4,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Kiwi_new_kiwi_1",
+     "mesh_in_old_pool": true,
+     "pool_status": "usable_downranked",
+     "volume_source": "mesh_weld"
+    },
+    {
+     "category": "Kiwi",
+     "family": "Kiwi",
+     "family_fresh": false,
+     "id": 5,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Kiwi_new_kiwi_1",
+     "mesh_in_old_pool": true,
+     "pool_status": "usable_downranked",
+     "volume_source": "mesh_weld"
+    },
+    {
+     "category": "Crab cake",
+     "family": "Crab cake",
+     "family_fresh": false,
+     "id": 6,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Crab cake_new_crab_cake_1",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_weld"
+    },
+    {
+     "category": "Falafel",
+     "family": "Falafel",
+     "family_fresh": false,
+     "id": 7,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Falafel_new_falafel_5",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_weld"
+    }
+   ],
+   "layout": "crowded",
+   "n_fresh_items": 0,
+   "n_items": 7,
+   "recipe": "v2",
+   "stratum": "duplicates"
+  },
+  "s993246": {
+   "any_mass_suspect": true,
+   "any_mesh_in_old_pool": true,
+   "attempt": 0,
+   "family_status": "seen_only",
+   "fresh_item_share": 0.0,
+   "identity_exact": true,
+   "in_both_list": true,
+   "items": [
+    {
+     "category": "Falafel",
+     "family": "Falafel",
+     "family_fresh": false,
+     "id": 1,
+     "mass_suspect": true,
+     "mesh": "metafood3d_Falafel_new_falafel_1",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    },
+    {
+     "category": "Crab cake",
+     "family": "Crab cake",
+     "family_fresh": false,
+     "id": 2,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Crab cake_new_crab_cake_1",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_weld"
+    },
+    {
+     "category": "Kiwi",
+     "family": "Kiwi",
+     "family_fresh": false,
+     "id": 3,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Kiwi_new_kiwi_1",
+     "mesh_in_old_pool": true,
+     "pool_status": "usable_downranked",
+     "volume_source": "mesh_weld"
+    }
+   ],
+   "layout": "crowded",
+   "n_fresh_items": 0,
+   "n_items": 3,
+   "recipe": "v2",
+   "stratum": "lookalike"
+  },
+  "s993247": {
+   "any_mass_suspect": true,
+   "any_mesh_in_old_pool": true,
+   "attempt": 0,
+   "family_status": "seen_only",
+   "fresh_item_share": 0.0,
+   "identity_exact": true,
+   "in_both_list": true,
+   "items": [
+    {
+     "category": "Kiwi",
+     "family": "Kiwi",
+     "family_fresh": false,
+     "id": 1,
+     "mass_suspect": true,
+     "mesh": "metafood3d_Kiwi_new_kiwi_3",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    },
+    {
+     "category": "Falafel",
+     "family": "Falafel",
+     "family_fresh": false,
+     "id": 2,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Falafel_new_falafel_4",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    },
+    {
+     "category": "Crab cake",
+     "family": "Crab cake",
+     "family_fresh": false,
+     "id": 3,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Crab cake_new_crab_cake_3",
+     "mesh_in_old_pool": true,
+     "pool_status": "usable",
+     "volume_source": "mesh_weld"
+    },
+    {
+     "category": "Tomato",
+     "family": "Tomato+Tomato_slice",
+     "family_fresh": false,
+     "id": 4,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Tomato_new_tomato_4",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    }
+   ],
+   "layout": "sparse",
+   "n_fresh_items": 0,
+   "n_items": 4,
+   "recipe": "v2",
+   "stratum": "sparse"
+  },
+  "s993248": {
+   "any_mass_suspect": false,
+   "any_mesh_in_old_pool": true,
+   "attempt": 0,
+   "family_status": "seen_only",
+   "fresh_item_share": 0.0,
+   "identity_exact": true,
+   "in_both_list": true,
+   "items": [
+    {
+     "category": "Falafel",
+     "family": "Falafel",
+     "family_fresh": false,
+     "id": 1,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Falafel_new_falafel_4",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    },
+    {
+     "category": "Crab cake",
+     "family": "Crab cake",
+     "family_fresh": false,
+     "id": 2,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Crab cake_new_crab_cake_3",
+     "mesh_in_old_pool": true,
+     "pool_status": "usable",
+     "volume_source": "mesh_weld"
+    },
+    {
+     "category": "Tomato_slice",
+     "family": "Tomato+Tomato_slice",
+     "family_fresh": false,
+     "id": 3,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Tomato_slice_new_tomato_slice_3",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    },
+    {
+     "category": "Tomato",
+     "family": "Tomato+Tomato_slice",
+     "family_fresh": false,
+     "id": 4,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Tomato_new_tomato_4",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    },
+    {
+     "category": "Kiwi",
+     "family": "Kiwi",
+     "family_fresh": false,
+     "id": 5,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Kiwi_new_kiwi_2",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    }
+   ],
+   "layout": "crowded",
+   "n_fresh_items": 0,
+   "n_items": 5,
+   "recipe": "v2",
+   "stratum": "mixed"
+  },
+  "s993249": {
+   "any_mass_suspect": true,
+   "any_mesh_in_old_pool": false,
+   "attempt": 0,
+   "family_status": "seen_only",
+   "fresh_item_share": 0.0,
+   "identity_exact": true,
+   "in_both_list": true,
+   "items": [
+    {
+     "category": "Kiwi",
+     "family": "Kiwi",
+     "family_fresh": false,
+     "id": 1,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Kiwi_new_kiwi_2",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    },
+    {
+     "category": "Kiwi",
+     "family": "Kiwi",
+     "family_fresh": false,
+     "id": 2,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Kiwi_new_kiwi_2",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    },
+    {
+     "category": "Kiwi",
+     "family": "Kiwi",
+     "family_fresh": false,
+     "id": 3,
+     "mass_suspect": true,
+     "mesh": "metafood3d_Kiwi_new_kiwi_3",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    },
+    {
+     "category": "Yeast_bread",
+     "family": "Yeast_bread",
+     "family_fresh": false,
+     "id": 4,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Yeast_bread_yeast_bread_8",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    }
+   ],
+   "layout": "crowded",
+   "n_fresh_items": 0,
+   "n_items": 4,
+   "recipe": "v2",
+   "stratum": "duplicates"
+  },
+  "s993250": {
+   "any_mass_suspect": true,
+   "any_mesh_in_old_pool": false,
+   "attempt": 0,
+   "family_status": "seen_only",
+   "fresh_item_share": 0.0,
+   "identity_exact": false,
+   "in_both_list": false,
+   "items": [
+    {
+     "category": "Crab cake",
+     "family": "Crab cake",
+     "family_fresh": false,
+     "id": 1,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Crab cake_new_crab_cake_4",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    },
+    {
+     "category": "Falafel",
+     "family": "Falafel",
+     "family_fresh": false,
+     "id": 2,
+     "mass_suspect": true,
+     "mesh": "metafood3d_Falafel_new_falafel_1",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    },
+    {
+     "category": "Kiwi",
+     "family": "Kiwi",
+     "family_fresh": false,
+     "id": 3,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Kiwi_new_kiwi_2",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    }
+   ],
+   "layout": "crowded",
+   "n_fresh_items": 0,
+   "n_items": 3,
+   "recipe": "v2",
+   "stratum": "lookalike"
+  },
+  "s993251": {
+   "any_mass_suspect": true,
+   "any_mesh_in_old_pool": false,
+   "attempt": 0,
+   "family_status": "seen_only",
+   "fresh_item_share": 0.0,
+   "identity_exact": false,
+   "in_both_list": true,
+   "items": [
+    {
+     "category": "Falafel",
+     "family": "Falafel",
+     "family_fresh": false,
+     "id": 1,
+     "mass_suspect": true,
+     "mesh": "metafood3d_Falafel_new_falafel_1",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    },
+    {
+     "category": "Falafel",
+     "family": "Falafel",
+     "family_fresh": false,
+     "id": 2,
+     "mass_suspect": true,
+     "mesh": "metafood3d_Falafel_new_falafel_1",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    },
+    {
+     "category": "Tomato_slice",
+     "family": "Tomato+Tomato_slice",
+     "family_fresh": false,
+     "id": 3,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Tomato_slice_new_tomato_slice_3",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    }
+   ],
+   "layout": "sparse",
+   "n_fresh_items": 0,
+   "n_items": 3,
+   "recipe": "v2",
+   "stratum": "sparse"
+  },
+  "s993252": {
+   "any_mass_suspect": false,
+   "any_mesh_in_old_pool": false,
+   "attempt": 0,
+   "family_status": "seen_only",
+   "fresh_item_share": 0.0,
+   "identity_exact": true,
+   "in_both_list": true,
+   "items": [
+    {
+     "category": "Tomato_slice",
+     "family": "Tomato+Tomato_slice",
+     "family_fresh": false,
+     "id": 1,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Tomato_slice_new_tomato_slice_3",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    },
+    {
+     "category": "Kiwi",
+     "family": "Kiwi",
+     "family_fresh": false,
+     "id": 2,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Kiwi_new_kiwi_4",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    },
+    {
+     "category": "Yeast_bread",
+     "family": "Yeast_bread",
+     "family_fresh": false,
+     "id": 3,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Yeast_bread_yeast_bread_8",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    },
+    {
+     "category": "Falafel",
+     "family": "Falafel",
+     "family_fresh": false,
+     "id": 4,
+     "mass_suspect": false,
+     "mesh": "metafood3d_Falafel_new_falafel_4",
+     "mesh_in_old_pool": false,
+     "pool_status": "usable",
+     "volume_source": "mesh_repaired_meshfix"
+    }
+   ],
+   "layout": "crowded",
+   "n_fresh_items": 0,
+   "n_items": 4,
+   "recipe": "v2",
+   "stratum": "mixed"
+  }
+ },
+ "sensitivity_counts": {
+  "items_mass_suspect": 46,
+  "items_mesh_in_old_pool": 86,
+  "n_items": 381,
+  "scenes_any_mass_suspect": 40,
+  "scenes_any_mesh_in_old_pool": 58
+ },
+ "sensor_variants": {
+  "v3b_high/T2": 95,
+  "v3b_high/lidar_params_differ": 0,
+  "v3b_high/lidar_params_equal": 95,
+  "v3b_high/stock": 95,
+  "v3b_nom/T2": 95,
+  "v3b_nom/lidar_params_differ": 0,
+  "v3b_nom/lidar_params_equal": 95,
+  "v3b_nom/stock": 95
+ },
+ "sensor_variants_missing": {
+  "v3b_high/T2": [],
+  "v3b_high/stock": [],
+  "v3b_nom/T2": [],
+  "v3b_nom/stock": []
+ },
+ "set": "val",
+ "strict_list_note": "val_plates_strict.txt = the scenes of val_plates_both.txt whose identity checks also pass bit for bit (identity_exact true); the rest differ at float64 round-off only (relative <= 1e-12)"
+}

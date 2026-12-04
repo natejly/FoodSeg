@@ -1,0 +1,39 @@
+{
+ "by_family_status": {
+  "fresh_only": 0,
+  "mixed": 0,
+  "seen_only": 95
+ },
+ "by_recipe": {
+  "v1": 50,
+  "v2": 45
+ },
+ "classes": {
+  "e2_only": 12,
+  "pass": 95
+ },
+ "n_accepted": 107,
+ "n_both": 95,
+ "n_e2only": 12,
+ "n_failed": 12,
+ "n_strict": 80,
+ "ok": true,
+ "problems": [],
+ "sensor_variants": {
+  "v3b_high/T2": 95,
+  "v3b_high/lidar_params_differ": 0,
+  "v3b_high/lidar_params_equal": 95,
+  "v3b_high/stock": 95,
+  "v3b_nom/T2": 95,
+  "v3b_nom/lidar_params_differ": 0,
+  "v3b_nom/lidar_params_equal": 95,
+  "v3b_nom/stock": 95
+ },
+ "sha256": {
+  "e2_causes.json": "a1bfde0fcc8753b7d1e81a8ec1e31132761b1fa30d396605548a620542e487d3",
+  "val_plates_both.txt": "011012e0f62bd2436ae6b041e78cbcc2eafb4ec55bc5b02eb931d9ca6aa7ff54",
+  "val_plates_e2only.txt": "fb6e98f6258edfb894b5ef6d921998f7b88cf31dde2c3a348d4a526706e0a004",
+  "val_plates_strict.txt": "ae962c3fe9f49a909cdc5aabe92a31beaa5111c43774f6cdf1ca4f98d5d5e817",
+  "valcap_summary.json": "e3bebe4d4d335c70074938b8e907251ca62c2277cd3ffe731217857377a81814"
+ }
+}
