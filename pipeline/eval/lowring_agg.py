@@ -585,11 +585,12 @@ def main(argv=None) -> None:
     ap.add_argument("--rungs", default=",".join(RUNGS))
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--boot", type=int, default=2000)
+    ap.add_argument("--base", default="T0", help="reference arm of the paired comparisons (T0_so for the support-oracle family)")
     ap.add_argument("--oracle-dir", type=Path, default=None)
     ap.add_argument("--cov-dir", type=Path, default=None)
     ap.add_argument("--gtcheck-dir", type=Path, default=None)
     a = ap.parse_args(argv)
-    res = study(a.runs, tuple(a.arms.split(",")), tuple(a.rungs.split(",")), a.out, a.boot, oracle_dir=a.oracle_dir, cov_dir=a.cov_dir, gtcheck_dir=a.gtcheck_dir)
+    res = study(a.runs, tuple(a.arms.split(",")), tuple(a.rungs.split(",")), a.out, a.boot, base=a.base, oracle_dir=a.oracle_dir, cov_dir=a.cov_dir, gtcheck_dir=a.gtcheck_dir)
     print((a.out / "summary.md").read_text()[:6000])
 
 
