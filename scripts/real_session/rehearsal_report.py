@@ -74,6 +74,10 @@ def main(argv=None) -> int:
     # ---- fitted cost model (from the final rehearsal chain), then the CPU stages' fixed seconds from the scale test
     plan = json.loads(a.plan.read_text())
     cost = D.fit_cost(a.fetch, plan)
+    # a kcal-fallback job that finds no work takes seconds (rehearsal 2: 5 s); one that has names to price starts a vLLM server first (rehearsal 1: 127 s for two names): a session with about 24 items
+    # is assumed to need the server, 300 s
+    kfb_measured = cost.get("kfb_s")
+    cost["kfb_s"] = max(float(kfb_measured or 0.0), 300.0)
     full = read_full(a.full)
     scale = read_scale(a.scale)
     fixed_notes = []
@@ -120,6 +124,7 @@ def main(argv=None) -> int:
     L += ["## 1. Cost model fitted from the rehearsal", "", "```json", json.dumps({k: v for k, v in cost.items()}, indent=1), "```", ""]
     if fixed_notes:
         L += ["Affine fits from the scale test (seconds = fixed + per-frame x frames): " + "; ".join(fixed_notes) + ".", ""]
+    L += [f"The kcal-fallback stage is taken as {cost['kfb_s']:.0f} s in the projection (measured: {kfb_measured} s when there was nothing to price, 127 s with a vLLM server start for two names in rehearsal 1).", ""]
     if a.cost_model_out:
         a.cost_model_out.parent.mkdir(parents=True, exist_ok=True)
         a.cost_model_out.write_text(json.dumps(cost, indent=1))
