@@ -1,0 +1,5 @@
+c_col s901003 ERROR ValueError('buffer source array is read-only')
+c_col s901008 ERROR ValueError('buffer source array is read-only')
+c_col s902001 ERROR ValueError('buffer source array is read-only')
+c_col s902012 ERROR ValueError('buffer source array is read-only')
+c_col s902021 ERROR ValueError('buffer source array is read-only')

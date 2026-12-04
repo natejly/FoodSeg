@@ -1,0 +1,454 @@
+{
+ "scene_id": "s901004",
+ "synthetic": true,
+ "preset": "hard",
+ "distractors": [
+  "shaker",
+  "plate2"
+ ],
+ "phone_camera": {
+  "wb_gain": [
+   1.145346454512565,
+   1.0,
+   0.9633885258206561
+  ],
+  "noise_sigma": 2.851418865947396,
+  "blur_px_max": 1.988290264851778,
+  "defocus_p": 0.08296830454458975,
+  "jpeg_quality": 93,
+  "ev_bias": -0.26189990030269006,
+  "vignette": 0.1695257246989248,
+  "ca_px": 0.6394797635548743,
+  "sharpen": 0.1274651586766874,
+  "ae_target": 1.1728649740816297,
+  "ae_follow": 0.31942849220210057,
+  "ae_drift_ev": 0.07932958011148447,
+  "ae_phase": [
+   6.2728863189351705,
+   4.113103500945705,
+   0.4763065660868018,
+   2.4444825415327562
+  ],
+  "iso": 328.81891041939457,
+  "lens_sigma": 1.010156298255404,
+  "awb_strength": 0.6801170066134633,
+  "wb_drift": 0.014285455571840903,
+  "ccm_err": [
+   0.0018117315724424387,
+   -0.018939616107034804,
+   0.039307613219064536,
+   0.010068818711169533,
+   -0.009683041632132752,
+   0.011613527439202733
+  ],
+  "lt_comp": 0.735335450256408,
+  "lt_detail": 0.9778354149024112,
+  "contrast": 1.1083577523895571,
+  "saturation": 1.0797820939336955,
+  "vibrance": 0.11407636994093748,
+  "nr_luma": 0.6929221363148261,
+  "nr_chroma": 3.1757458719100495,
+  "sharpen_sigma": 0.9288399122119435,
+  "motion_p": 0.386296155619143,
+  "degraded": false
+ },
+ "container": {
+  "kind": "plate",
+  "R": 0.11026347056799708,
+  "H": 0.02174926472453629,
+  "floor": 0.0055968786793420995,
+  "q": 2.0,
+  "well_r": 0.07248622163744445,
+  "rim_w": 0.006358999405319934,
+  "wall": 0.005844597850489701,
+  "edge_r": 0.002422737810292646,
+  "foot_r": 0.0740605348695676,
+  "square": 4.098273246237561,
+  "capacity_ml": 427.3027646541798,
+  "color": [
+   0.8070223710817699,
+   0.8157698697234808,
+   0.8133516593652406
+  ],
+  "roughness": 0.28471424610105034,
+  "glaze": {
+   "body": "porcelain",
+   "speckle": 0.0,
+   "pattern": {
+    "type": "band",
+    "color": [
+     0.02,
+     0.04,
+     0.12
+    ],
+    "w": 0.023846877123237773,
+    "soft": 0.001
+   },
+   "smears": [],
+   "crumbs": null,
+   "coat": 0.7913967595268578,
+   "coat_rough": 0.11033768357049767,
+   "base_rough": 0.28471424610105034,
+   "sss": 0.009832395027871118,
+   "uneven": 0.02498074322004744,
+   "wear": 0.3292334753711778
+  }
+ },
+ "table_plane_arkit": {
+  "normal": [
+   0.0,
+   1.0,
+   0.0
+  ],
+  "point": [
+   -0.2182150455405341,
+   -0.9710302987190468,
+   -0.512150794375404
+  ]
+ },
+ "world_to_arkit": [
+  [
+   0.1899284474619283,
+   -0.9817979348342007,
+   0.0,
+   -0.2182150455405341
+  ],
+  [
+   0.0,
+   0.0,
+   1.0,
+   -0.9710302987190468
+  ],
+  [
+   -0.9817979348342007,
+   -0.1899284474619283,
+   0.0,
+   -0.512150794375404
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   1.0
+  ]
+ ],
+ "items": [
+  {
+   "id": 1,
+   "name": "cookies",
+   "category": "Cookies",
+   "source": "metafood3d",
+   "asset_id": "metafood3d_Cookies_cookies_3",
+   "volume_ml": 59.7679151986101,
+   "mass_g": 49.5336503301483,
+   "procedural": false,
+   "generated": false,
+   "mass_source": "asset",
+   "kcal": 214.48070592954213,
+   "scene_volume_ml": 59.76791463805107,
+   "frames_visible": 24,
+   "off_container": false,
+   "pose_arkit": [
+    [
+     0.9767752482436567,
+     0.19812568529379607,
+     0.020702085254427606,
+     -0.24601638828154576
+    ],
+    [
+     -0.017971493303775787,
+     -0.01553332805633545,
+     0.9965982437133789,
+     -0.964813846262036
+    ],
+    [
+     0.19839200272256388,
+     -0.9768711460325684,
+     -0.011648284546974778,
+     -0.5100567937838494
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "fill": null,
+   "shape": {
+    "kind": "single",
+    "mesh_only": true
+   },
+   "visible_surface_frac": 0.6377250846853272,
+   "contact_surface_frac": 0.36780174719201286,
+   "volume_envelope_ml": 69.04788184165956,
+   "hull_volume_ml": 64.96127819881623,
+   "envelope_ratio": 1.155266694717591,
+   "bulk_density_g_ml": 0.7173811709928879,
+   "n_gt_points": 11218,
+   "bbox_arkit": [
+    [
+     -0.281098872423172,
+     -0.9651070237159729,
+     -0.5540479421615601
+    ],
+    [
+     -0.21774059534072876,
+     -0.9478985071182251,
+     -0.46580198407173157
+    ]
+   ],
+   "volume_above_container_ml": 0.7754378318786621,
+   "volume_above_table_ml": 61.16041612625122
+  },
+  {
+   "id": 2,
+   "name": "broccoli",
+   "category": "Broccoli",
+   "source": "metafood3d",
+   "asset_id": "metafood3d_Broccoli_broccoli_3",
+   "volume_ml": 31.085961048073482,
+   "mass_g": 19.013608336583353,
+   "procedural": false,
+   "generated": false,
+   "mass_source": "asset",
+   "kcal": 7.4153072512675084,
+   "scene_volume_ml": 31.08595970273976,
+   "frames_visible": 24,
+   "off_container": false,
+   "pose_arkit": [
+    [
+     0.9630118466919579,
+     0.1843489201967376,
+     -0.0739426319471058,
+     -0.2002200054458425
+    ],
+    [
+     0.06450184434652328,
+     0.055957723408937454,
+     0.9795673489570618,
+     -0.9664435820708556
+    ],
+    [
+     0.18786044260750573,
+     -0.9642241197411868,
+     0.04271113749736301,
+     -0.5509579222327831
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "fill": null,
+   "shape": {
+    "kind": "single",
+    "mesh_only": true
+   },
+   "visible_surface_frac": 0.8409666525960321,
+   "contact_surface_frac": 0.04485014774166315,
+   "volume_envelope_ml": 57.14412063360214,
+   "hull_volume_ml": 51.41102992892261,
+   "envelope_ratio": 1.8382613471473672,
+   "bulk_density_g_ml": 0.3327307888504436,
+   "n_gt_points": 9476,
+   "bbox_arkit": [
+    [
+     -0.22248421609401703,
+     -0.9658226370811462,
+     -0.5813681483268738
+    ],
+    [
+     -0.1706058382987976,
+     -0.9217228293418884,
+     -0.5310589075088501
+    ]
+   ],
+   "volume_above_container_ml": 27.219691276550297,
+   "volume_above_table_ml": 38.982717752456665
+  },
+  {
+   "id": 3,
+   "name": "tomato slice",
+   "category": "Tomato_slice",
+   "source": "metafood3d",
+   "asset_id": "metafood3d_Tomato_slice_new_tomato_slice_1",
+   "volume_ml": 39.45941239483147,
+   "mass_g": 36.11660824620236,
+   "procedural": false,
+   "generated": false,
+   "mass_source": "asset",
+   "kcal": 7.223321649240474,
+   "scene_volume_ml": 39.4594144964336,
+   "frames_visible": 24,
+   "off_container": false,
+   "pose_arkit": [
+    [
+     -0.9784871962783915,
+     0.23386973944063907,
+     0.22333349467578012,
+     -0.17260296474639733
+    ],
+    [
+     0.2475072294473648,
+     0.08357863128185272,
+     0.9968776702880859,
+     -0.9664377757402641
+    ],
+    [
+     0.20811792469996046,
+     1.000164889025706,
+     -0.13552626344334254,
+     -0.4677792575318138
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "fill": null,
+   "shape": {
+    "kind": "single",
+    "mesh_only": true
+   },
+   "visible_surface_frac": 0.8551626591230551,
+   "contact_surface_frac": 0.09900990099009901,
+   "volume_envelope_ml": 51.28540629148484,
+   "hull_volume_ml": 42.85705918401187,
+   "envelope_ratio": 1.2997002027886857,
+   "bulk_density_g_ml": 0.7042277883289183,
+   "n_gt_points": 7070,
+   "bbox_arkit": [
+    [
+     -0.19394046068191528,
+     -0.9651684165000916,
+     -0.4988026022911072
+    ],
+    [
+     -0.14547254145145416,
+     -0.9191704392433167,
+     -0.44963064789772034
+    ]
+   ],
+   "volume_above_container_ml": 25.459451675415043,
+   "volume_above_table_ml": 43.969629764556885
+  }
+ ],
+ "total_volume_ml": 130.31328864151504,
+ "lidar_params": {
+  "sigma0_m": 0.001,
+  "sigma_z2": 0.004,
+  "z0_m": 0.3,
+  "bias_sigma_m": 0.0012,
+  "bias_scale_px": 25.0,
+  "lateral_px": 0.0,
+  "bleed_px": 0.0,
+  "dark_lum": 0.06,
+  "p_drop_dark": 0.1,
+  "grazing_deg": 75.0,
+  "p_drop_grazing": 0.0,
+  "edge_jump_m": 0.01,
+  "min_range_m": 0.12,
+  "smooth_factor": 0.4,
+  "noise_blur_px": 1.0,
+  "drop_mult": 0.6462774753683644,
+  "persistent": true,
+  "bias_amp_m": 0.0015,
+  "bias_mix": [
+   0.2,
+   0.8
+  ],
+  "bias_innov_frac": 0.2,
+  "field_seed": 367133897,
+  "spec_lum": 0.95,
+  "p_drop_spec": 0.1,
+  "far_bias": 0.8576193022597094,
+  "translucent_bias_m": 0.0011356556790772482,
+  "profile": "iphone_v2",
+  "lo_sigma_m": 0.0020507917732094445,
+  "lo_thr_deg": 45.0,
+  "lo_kth_deg": 15.7,
+  "lo_mix": [
+   0.3325234389000268,
+   0.36952529495824815,
+   0.29795126614172507
+  ],
+  "fixed_scale_px": 12.0,
+  "frame_scale_px": 8.0,
+  "hp_sigma_m": 0.0001,
+  "edge_sigma_px": 1.2,
+  "edge_shift_px": 0.0,
+  "conf_logit": [
+   0.594,
+   -0.216,
+   -3.92
+  ],
+  "conf1_share": 0.8,
+  "lowconf_mult": 3.1
+ },
+ "pose_noise": {
+  "enabled": true,
+  "trans_step_m": 0.002496098349177625,
+  "rot_step_deg": 0.8533793551469104,
+  "momentum": 0.7615540222442615,
+  "jump_p": 0.05,
+  "jump_m": [
+   0.005,
+   0.01
+  ]
+ },
+ "render": {
+  "spp": 128,
+  "timing_s": {
+   "setup": 17.34693169593811,
+   "render": 119.56944465637207,
+   "amodal": 90.05437469482422,
+   "total": 227.5367569923401
+  }
+ },
+ "provenance": {
+  "seed": 901,
+  "n_views": 24,
+  "views": 24,
+  "preset": "hard",
+  "git_commit": null,
+  "generator_version": "synth-2.2",
+  "scene_index": 901004,
+  "res_scale": 1.0,
+  "spp": 128,
+  "physics": "mpm",
+  "preset_args": {
+   "preset": "hard",
+   "hull_only": false,
+   "mpm_time": 2.0,
+   "n5k": true,
+   "n_hdris": 31,
+   "n_surfaces": 38
+  },
+  "noise_profile": "iphone_v2",
+  "mesh_only": {
+   "dish": "alternate",
+   "items": [
+    2,
+    4
+   ],
+   "scale": [
+    0.95,
+    1.05
+   ],
+   "margin_mm": 7.0,
+   "asset_rejects": "/nfs/roberts/project/cpsc4900/cpsc4900_njl36/mf3dplate/asset_rejects.json",
+   "attempt": 0
+  },
+  "settle_at_rest": true,
+  "settle_max_speed_mps": 0.18421895802043448,
+  "settle_max_ang_speed_rad_s": 0.0006431252117476969,
+  "settle_max_drift_mm": 0.0003166989768439851,
+  "settle_max_rot_deg": 0.002479498777362108,
+  "settle_window_s": 0.1999200000000001
+ }
+}

@@ -1,0 +1,12 @@
+Traceback (most recent call last):
+  File "/usr/lib/python3.10/runpy.py", line 196, in _run_module_as_main
+    return _run_code(code, main_globals, None,
+  File "/usr/lib/python3.10/runpy.py", line 86, in _run_code
+    exec(code, run_globals)
+  File "/home/nate/Thesis/.claude/worktrees/state-of-work-and-fixes/pipeline/eval/posefix_arm_icp.py", line 649, in <module>
+    main()
+  File "/home/nate/Thesis/.claude/worktrees/state-of-work-and-fixes/pipeline/eval/posefix_arm_icp.py", line 645, in main
+    {"grid": cmd_grid, "select": cmd_select}[a.cmd](a)
+  File "/home/nate/Thesis/.claude/worktrees/state-of-work-and-fixes/pipeline/eval/posefix_arm_icp.py", line 569, in cmd_select
+    labs = list(recs[0]["configs"])
+IndexError: list index out of range

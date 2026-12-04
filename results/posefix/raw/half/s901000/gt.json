@@ -1,0 +1,376 @@
+{
+ "scene_id": "s901000",
+ "synthetic": true,
+ "preset": "hard",
+ "distractors": [
+  "napkin"
+ ],
+ "phone_camera": {
+  "wb_gain": [
+   1.0074380354688315,
+   1.0,
+   1.0237919956600954
+  ],
+  "noise_sigma": 1.8379307041589086,
+  "blur_px_max": 3.3732247318789796,
+  "defocus_p": 0.16788682484771705,
+  "jpeg_quality": 89,
+  "ev_bias": 0.03757257096851736,
+  "vignette": 0.24794623049871684,
+  "ca_px": 0.5775322115657959,
+  "sharpen": 0.036704395100467004,
+  "ae_target": 1.0098266086509828,
+  "ae_follow": 0.4523493546898797,
+  "ae_drift_ev": 0.08219931547668644,
+  "ae_phase": [
+   2.431630618995159,
+   4.775669492019517,
+   3.553998922442375,
+   2.222963367221822
+  ],
+  "iso": 140.6236414974031,
+  "lens_sigma": 1.114114061362206,
+  "awb_strength": 0.2963327232591646,
+  "wb_drift": 0.01207048316967046,
+  "ccm_err": [
+   0.006060545415975733,
+   -0.002718459365785818,
+   -0.019658551979950544,
+   -0.02662192183164813,
+   -0.008954157760892837,
+   0.02383272671338453
+  ],
+  "lt_comp": 0.8268497777262821,
+  "lt_detail": 0.9140948256639132,
+  "contrast": 1.0544425672722517,
+  "saturation": 1.0686944434514762,
+  "vibrance": 0.128166854252586,
+  "nr_luma": 0.6106018725370826,
+  "nr_chroma": 3.2275645622889035,
+  "sharpen_sigma": 0.81991763860421,
+  "motion_p": 0.43076510481751784,
+  "degraded": false
+ },
+ "container": {
+  "kind": "plate",
+  "R": 0.12283324891901881,
+  "H": 0.02631379393086249,
+  "floor": 0.004329910114824825,
+  "q": 2.0,
+  "well_r": 0.050905081450131305,
+  "rim_w": 0.004046645041579044,
+  "wall": 0.004100138741598938,
+  "edge_r": 0.0018957239661626325,
+  "foot_r": 0.09061562449580152,
+  "square": 3.646304069212499,
+  "capacity_ml": 539.0431982978891,
+  "color": [
+   0.7958321732853406,
+   0.7706254126014952,
+   0.7158170305947911
+  ],
+  "roughness": 0.3511746773449399,
+  "glaze": {
+   "body": "porcelain",
+   "speckle": 0.0,
+   "pattern": null,
+   "smears": [],
+   "crumbs": null,
+   "coat": 0.6138341350072256,
+   "coat_rough": 0.13364073158076356,
+   "base_rough": 0.3511746773449399,
+   "sss": 0.010549828869171609,
+   "uneven": 0.01458243957371301,
+   "wear": 0.3661599239182852
+  }
+ },
+ "table_plane_arkit": {
+  "normal": [
+   0.0,
+   1.0,
+   0.0
+  ],
+  "point": [
+   -0.2244846269197823,
+   -0.8490469893836159,
+   -0.49896936533156233
+  ]
+ },
+ "world_to_arkit": [
+  [
+   -0.23120108605975406,
+   -0.9729059861080053,
+   0.0,
+   -0.2244846269197823
+  ],
+  [
+   0.0,
+   0.0,
+   1.0,
+   -0.8490469893836159
+  ],
+  [
+   -0.9729059861080053,
+   0.23120108605975406,
+   0.0,
+   -0.49896936533156233
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   1.0
+  ]
+ ],
+ "items": [
+  {
+   "id": 1,
+   "name": "cauliflower",
+   "category": "Cauliflower",
+   "source": "metafood3d",
+   "asset_id": "metafood3d_Cauliflower_new_cauliflower_3",
+   "volume_ml": 86.52144052734211,
+   "mass_g": 72.11117922148246,
+   "procedural": false,
+   "generated": false,
+   "mass_source": "asset",
+   "kcal": 18.027794805370615,
+   "scene_volume_ml": 86.52144386312472,
+   "frames_visible": 24,
+   "off_container": false,
+   "pose_arkit": [
+    [
+     0.882899537414864,
+     -0.5300141257546602,
+     0.019678668057148917,
+     -0.25258197557445317
+    ],
+    [
+     -0.02721104584634304,
+     -0.007101644296199083,
+     1.0295740365982056,
+     -0.8458059486397285
+    ],
+    [
+     -0.5296807985193267,
+     -0.8830902572261381,
+     -0.020090404274471625,
+     -0.4585512954577304
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "fill": null,
+   "shape": {
+    "kind": "single",
+    "mesh_only": true
+   },
+   "visible_surface_frac": 0.7055210290504408,
+   "contact_surface_frac": 0.041985836103483165,
+   "volume_envelope_ml": 134.7608309984207,
+   "hull_volume_ml": 112.8826361472993,
+   "envelope_ratio": 1.5575426180731953,
+   "bulk_density_g_ml": 0.5351048868370926,
+   "n_gt_points": 13838,
+   "bbox_arkit": [
+    [
+     -0.2830251455307007,
+     -0.8445497155189514,
+     -0.5066912174224854
+    ],
+    [
+     -0.2237488329410553,
+     -0.7936609983444214,
+     -0.42489251494407654
+    ]
+   ],
+   "volume_above_container_ml": 60.70472264289857,
+   "volume_above_table_ml": 96.1811616420746
+  },
+  {
+   "id": 2,
+   "name": "apple",
+   "category": "Apple",
+   "source": "metafood3d",
+   "asset_id": "metafood3d_Apple_apple_2",
+   "volume_ml": 232.16031886213185,
+   "mass_g": 193.4564660365721,
+   "procedural": false,
+   "generated": false,
+   "mass_source": "asset",
+   "kcal": 118.00844428230899,
+   "scene_volume_ml": 232.1603326584718,
+   "frames_visible": 24,
+   "off_container": false,
+   "pose_arkit": [
+    [
+     -0.5558970898476512,
+     0.8266056782087673,
+     0.04916763669886313,
+     -0.2044114832646858
+    ],
+    [
+     0.047690436244010925,
+     -0.027162030339241028,
+     0.9958432912826538,
+     -0.8445390179217536
+    ],
+    [
+     0.8266922275151359,
+     0.5574058345165387,
+     -0.024386405090607573,
+     -0.5210327346906981
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "fill": null,
+   "shape": {
+    "kind": "single",
+    "mesh_only": true
+   },
+   "visible_surface_frac": 0.8805437463916443,
+   "contact_surface_frac": 0.07017267621896814,
+   "volume_envelope_ml": 288.4010410308838,
+   "hull_volume_ml": 239.17290058431465,
+   "envelope_ratio": 1.2422495043270096,
+   "bulk_density_g_ml": 0.6707897632583635,
+   "n_gt_points": 19053,
+   "bbox_arkit": [
+    [
+     -0.24064099788665771,
+     -0.8447450995445251,
+     -0.5593144297599792
+    ],
+    [
+     -0.16708236932754517,
+     -0.7675610184669495,
+     -0.48365455865859985
+    ]
+   ],
+   "volume_above_container_ml": 188.5490906238556,
+   "volume_above_table_ml": 243.01207876205444
+  }
+ ],
+ "total_volume_ml": 318.68175938947394,
+ "lidar_params": {
+  "sigma0_m": 0.001,
+  "sigma_z2": 0.004,
+  "z0_m": 0.3,
+  "bias_sigma_m": 0.0012,
+  "bias_scale_px": 25.0,
+  "lateral_px": 0.0,
+  "bleed_px": 0.0,
+  "dark_lum": 0.06,
+  "p_drop_dark": 0.1,
+  "grazing_deg": 75.0,
+  "p_drop_grazing": 0.0,
+  "edge_jump_m": 0.01,
+  "min_range_m": 0.12,
+  "smooth_factor": 0.4,
+  "noise_blur_px": 1.0,
+  "drop_mult": 0.7339757690894086,
+  "persistent": true,
+  "bias_amp_m": 0.0015,
+  "bias_mix": [
+   0.2,
+   0.8
+  ],
+  "bias_innov_frac": 0.2,
+  "field_seed": 1024421861,
+  "spec_lum": 0.95,
+  "p_drop_spec": 0.1,
+  "far_bias": 0.8987107052830133,
+  "translucent_bias_m": 0.002802909935898639,
+  "profile": "iphone_v2",
+  "lo_sigma_m": 0.002151556211012943,
+  "lo_thr_deg": 45.0,
+  "lo_kth_deg": 15.7,
+  "lo_mix": [
+   0.2608968386309229,
+   0.3703512612274617,
+   0.36875190014161535
+  ],
+  "fixed_scale_px": 12.0,
+  "frame_scale_px": 8.0,
+  "hp_sigma_m": 0.0001,
+  "edge_sigma_px": 1.2,
+  "edge_shift_px": 0.0,
+  "conf_logit": [
+   0.594,
+   -0.216,
+   -3.92
+  ],
+  "conf1_share": 0.8,
+  "lowconf_mult": 3.1
+ },
+ "pose_noise": {
+  "enabled": true,
+  "trans_step_m": 0.0009123876435310317,
+  "rot_step_deg": 0.33004162247968155,
+  "momentum": 0.3025142522111585,
+  "jump_p": 0.05,
+  "jump_m": [
+   0.005,
+   0.01
+  ]
+ },
+ "render": {
+  "spp": 128,
+  "timing_s": {
+   "setup": 8.07166314125061,
+   "render": 117.7064597606659,
+   "amodal": 64.63725543022156,
+   "total": 190.62002301216125
+  }
+ },
+ "provenance": {
+  "seed": 901,
+  "n_views": 24,
+  "views": 24,
+  "preset": "hard",
+  "git_commit": null,
+  "generator_version": "synth-2.2",
+  "scene_index": 901000,
+  "res_scale": 1.0,
+  "spp": 128,
+  "physics": "mpm",
+  "preset_args": {
+   "preset": "hard",
+   "hull_only": false,
+   "mpm_time": 2.0,
+   "n5k": true,
+   "n_hdris": 31,
+   "n_surfaces": 38
+  },
+  "noise_profile": "iphone_v2",
+  "mesh_only": {
+   "dish": "alternate",
+   "items": [
+    2,
+    4
+   ],
+   "scale": [
+    0.95,
+    1.05
+   ],
+   "margin_mm": 7.0,
+   "asset_rejects": "/nfs/roberts/project/cpsc4900/cpsc4900_njl36/mf3dplate/asset_rejects.json",
+   "attempt": 0
+  },
+  "settle_at_rest": true,
+  "settle_max_speed_mps": 0.12250658124963475,
+  "settle_max_ang_speed_rad_s": 0.00023113365184599665,
+  "settle_max_drift_mm": 0.00041181732103615624,
+  "settle_max_rot_deg": 0.0008955429256211603,
+  "settle_window_s": 0.1999200000000001
+ }
+}

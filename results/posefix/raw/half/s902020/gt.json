@@ -1,0 +1,541 @@
+{
+ "scene_id": "s902020",
+ "synthetic": true,
+ "preset": "hard",
+ "distractors": [
+  "napkin",
+  "phone",
+  "bottle"
+ ],
+ "phone_camera": {
+  "wb_gain": [
+   0.9396118903827605,
+   1.0,
+   0.9954662811254641
+  ],
+  "noise_sigma": 1.6577935791606961,
+  "blur_px_max": 3.6731886383180647,
+  "defocus_p": 0.17225907429815412,
+  "jpeg_quality": 95,
+  "ev_bias": -0.4726609058462758,
+  "vignette": 0.08894153643586848,
+  "ca_px": 0.6747564824459691,
+  "sharpen": 0.1134663608528862,
+  "ae_target": 0.873811194736668,
+  "ae_follow": 0.3822573146638454,
+  "ae_drift_ev": 0.1989152615433027,
+  "ae_phase": [
+   4.52176248612236,
+   0.7057678417493692,
+   0.6457828050625005,
+   5.815627433277412
+  ],
+  "iso": 83.94786467292323,
+  "lens_sigma": 0.6691006140582227,
+  "awb_strength": 0.2734233308460178,
+  "wb_drift": 0.02662613604773148,
+  "ccm_err": [
+   4.403506657840832e-06,
+   -0.011339614432755146,
+   -0.010066042154297086,
+   0.044888231212118074,
+   0.017116743413781273,
+   -0.022212149618493483
+  ],
+  "lt_comp": 0.6828761195816481,
+  "lt_detail": 1.0371866840581863,
+  "contrast": 1.0646998893594843,
+  "saturation": 1.0052965501399986,
+  "vibrance": 0.0982196164668052,
+  "nr_luma": 0.8153907581815403,
+  "nr_chroma": 2.836138637516995,
+  "sharpen_sigma": 1.1949417636022568,
+  "motion_p": 0.4882108925849511,
+  "degraded": false
+ },
+ "container": {
+  "kind": "plate",
+  "R": 0.12354361088782317,
+  "H": 0.01600958937327944,
+  "floor": 0.004598172154642944,
+  "q": 2.0,
+  "well_r": 0.07704492229355742,
+  "rim_w": 0.00024173228585052842,
+  "wall": 0.004228139309557876,
+  "edge_r": 0.0012401270469885746,
+  "foot_r": 0.07810446454111772,
+  "square": 0.0,
+  "capacity_ml": 364.48885372576166,
+  "color": [
+   0.7526525965706483,
+   0.777416394688025,
+   0.8375210024457715
+  ],
+  "roughness": 0.4658296517110363,
+  "glaze": {
+   "body": "stoneware",
+   "speckle": 0.0,
+   "pattern": null,
+   "smears": [],
+   "crumbs": null,
+   "coat": 0.7697462541307147,
+   "coat_rough": 0.24092890080635776,
+   "base_rough": 0.4658296517110363,
+   "sss": 0.0,
+   "uneven": 0.0958044344656612,
+   "wear": 0.368073860916193,
+   "smudge": 0.34648054512688764,
+   "prints": [
+    {
+     "c": [
+      -0.40241426823728266,
+      0.6755955834908177
+     ],
+     "r": 0.011432775954450202,
+     "seed": 72.53093129699533
+    },
+    {
+     "c": [
+      -0.379172249773215,
+      -0.684005984186236
+     ],
+     "r": 0.009849506021313804,
+     "seed": 9.002223857767955
+    },
+    {
+     "c": [
+      0.4447357093716252,
+      -0.6967410908633269
+     ],
+     "r": 0.012740089525686173,
+     "seed": 7.938474814949625
+    }
+   ]
+  }
+ },
+ "table_plane_arkit": {
+  "normal": [
+   0.0,
+   1.0,
+   0.0
+  ],
+  "point": [
+   0.21538834893675768,
+   -0.8594791720289345,
+   -0.4938249695441066
+  ]
+ },
+ "world_to_arkit": [
+  [
+   -0.3599212969599333,
+   0.932982668646465,
+   0.0,
+   0.21538834893675768
+  ],
+  [
+   0.0,
+   0.0,
+   1.0,
+   -0.8594791720289345
+  ],
+  [
+   0.932982668646465,
+   0.3599212969599333,
+   0.0,
+   -0.4938249695441066
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   1.0
+  ]
+ ],
+ "items": [
+  {
+   "id": 1,
+   "name": "tomato slice",
+   "category": "Tomato_slice",
+   "source": "metafood3d",
+   "asset_id": "metafood3d_Tomato_slice_new_tomato_slice_1",
+   "volume_ml": 32.24490882736857,
+   "mass_g": 29.513281353503462,
+   "procedural": false,
+   "generated": false,
+   "mass_source": "asset",
+   "kcal": 5.902656270700694,
+   "scene_volume_ml": 32.24490550482556,
+   "frames_visible": 24,
+   "off_container": false,
+   "pose_arkit": [
+    [
+     -0.48406694821790736,
+     -0.822011854154288,
+     0.13503432949741984,
+     0.2509367990174203
+    ],
+    [
+     -0.6906697154045105,
+     0.4833523631095886,
+     0.46648108959198,
+     -0.8419181107211466
+    ],
+    [
+     -0.4657394008739053,
+     0.13757055757650052,
+     -0.8321176526709836,
+     -0.5339788101626242
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "fill": null,
+   "shape": {
+    "kind": "single",
+    "mesh_only": true
+   },
+   "visible_surface_frac": 0.8418837999676323,
+   "contact_surface_frac": 0.09257161352969737,
+   "volume_envelope_ml": 44.957252144813545,
+   "hull_volume_ml": 34.852791299587814,
+   "envelope_ratio": 1.394243425698729,
+   "bulk_density_g_ml": 0.6564743160555518,
+   "n_gt_points": 6179,
+   "bbox_arkit": [
+    [
+     0.23389554023742676,
+     -0.8546661138534546,
+     -0.5786072611808777
+    ],
+    [
+     0.27901625633239746,
+     -0.812462329864502,
+     -0.5322847366333008
+    ]
+   ],
+   "volume_above_container_ml": 26.86067080497742,
+   "volume_above_table_ml": 35.591978549957275
+  },
+  {
+   "id": 2,
+   "name": "tomato slice",
+   "category": "Tomato_slice",
+   "source": "metafood3d",
+   "asset_id": "metafood3d_Tomato_slice_new_tomato_slice_1",
+   "volume_ml": 31.94124482049364,
+   "mass_g": 29.23534224318335,
+   "procedural": false,
+   "generated": false,
+   "mass_source": "asset",
+   "kcal": 5.847068448636671,
+   "scene_volume_ml": 31.941245506247153,
+   "frames_visible": 24,
+   "off_container": false,
+   "pose_arkit": [
+    [
+     0.48090233783057384,
+     0.8141181135307797,
+     -0.16842317215423624,
+     0.1577117688238282
+    ],
+    [
+     0.2770228385925293,
+     0.02652931958436966,
+     0.9192258715629578,
+     -0.8561595094989594
+    ],
+    [
+     0.7838449543828329,
+     -0.5088513161526788,
+     -0.22153801830887526,
+     -0.45487731643806034
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "fill": null,
+   "shape": {
+    "kind": "single",
+    "mesh_only": true
+   },
+   "visible_surface_frac": 0.8136807817589576,
+   "contact_surface_frac": 0.11986970684039087,
+   "volume_envelope_ml": 41.0805139541626,
+   "hull_volume_ml": 34.50214611898354,
+   "envelope_ratio": 1.2861275189815133,
+   "bulk_density_g_ml": 0.7116596027937717,
+   "n_gt_points": 6140,
+   "bbox_arkit": [
+    [
+     0.12903405725955963,
+     -0.8546194434165955,
+     -0.4805002808570862
+    ],
+    [
+     0.17391470074653625,
+     -0.8118838667869568,
+     -0.4361061751842499
+    ]
+   ],
+   "volume_above_container_ml": 25.242491722106937,
+   "volume_above_table_ml": 35.713679552078254
+  },
+  {
+   "id": 3,
+   "name": "tomato slice",
+   "category": "Tomato_slice",
+   "source": "metafood3d",
+   "asset_id": "metafood3d_Tomato_slice_new_tomato_slice_1",
+   "volume_ml": 38.2657116014959,
+   "mass_g": 35.024031816409185,
+   "procedural": false,
+   "generated": false,
+   "mass_source": "asset",
+   "kcal": 7.004806363281839,
+   "scene_volume_ml": 38.265701761350975,
+   "frames_visible": 24,
+   "off_container": false,
+   "pose_arkit": [
+    [
+     -0.34571222668644275,
+     0.9452814616314106,
+     0.1655548122311529,
+     0.21014389433971536
+    ],
+    [
+     -0.20344944298267365,
+     -0.2441617101430893,
+     0.9692655801773071,
+     -0.8534452825452741
+    ],
+    [
+     0.9378559115600972,
+     0.2954833333262629,
+     0.2712899252283346,
+     -0.45630038687412944
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "fill": null,
+   "shape": {
+    "kind": "single",
+    "mesh_only": true
+   },
+   "visible_surface_frac": 0.8170661276349985,
+   "contact_surface_frac": 0.05919722783713543,
+   "volume_envelope_ml": 62.47345525026322,
+   "hull_volume_ml": 41.47007848278133,
+   "envelope_ratio": 1.6326223304265164,
+   "bulk_density_g_ml": 0.5606226144545066,
+   "n_gt_points": 6926,
+   "bbox_arkit": [
+    [
+     0.18855930864810944,
+     -0.854733407497406,
+     -0.47426438331604004
+    ],
+    [
+     0.2359255701303482,
+     -0.8174970746040344,
+     -0.42412233352661133
+    ]
+   ],
+   "volume_above_container_ml": 33.93430590629578,
+   "volume_above_table_ml": 41.673983335495
+  },
+  {
+   "id": 4,
+   "name": "quickbread",
+   "category": "Quickbread",
+   "source": "metafood3d",
+   "asset_id": "metafood3d_Quickbread_quickbread_2",
+   "volume_ml": 93.80411913522963,
+   "mass_g": 51.20742509417564,
+   "procedural": false,
+   "generated": false,
+   "mass_source": "asset",
+   "kcal": 168.98450281077962,
+   "scene_volume_ml": 93.80412425997793,
+   "frames_visible": 24,
+   "off_container": false,
+   "pose_arkit": [
+    [
+     0.2748875181933688,
+     -0.9190780636616682,
+     -0.006899214478121175,
+     0.21517062750006663
+    ],
+    [
+     0.011536318808794022,
+     -0.0037503978237509727,
+     0.9592540264129639,
+     -0.8554429126571472
+    ],
+    [
+     -0.9190315716190761,
+     -0.27494850491710787,
+     0.009977623742546064,
+     -0.4987042488498662
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "fill": null,
+   "shape": {
+    "kind": "single",
+    "mesh_only": true
+   },
+   "visible_surface_frac": 0.7554209183673469,
+   "contact_surface_frac": 0.2539859693877551,
+   "volume_envelope_ml": 104.9494784474373,
+   "hull_volume_ml": 100.20418008314071,
+   "envelope_ratio": 1.1188152440954147,
+   "bulk_density_g_ml": 0.48792453141939407,
+   "n_gt_points": 12544,
+   "bbox_arkit": [
+    [
+     0.16914813220500946,
+     -0.8546902537345886,
+     -0.5290072560310364
+    ],
+    [
+     0.25908660888671875,
+     -0.822669506072998,
+     -0.4686664938926697
+    ]
+   ],
+   "volume_above_container_ml": 65.4613254070282,
+   "volume_above_table_ml": 98.74717116355897
+  }
+ ],
+ "total_volume_ml": 196.25598438458775,
+ "lidar_params": {
+  "sigma0_m": 0.001,
+  "sigma_z2": 0.004,
+  "z0_m": 0.3,
+  "bias_sigma_m": 0.0012,
+  "bias_scale_px": 25.0,
+  "lateral_px": 0.0,
+  "bleed_px": 0.0,
+  "dark_lum": 0.06,
+  "p_drop_dark": 0.1,
+  "grazing_deg": 75.0,
+  "p_drop_grazing": 0.0,
+  "edge_jump_m": 0.01,
+  "min_range_m": 0.12,
+  "smooth_factor": 0.4,
+  "noise_blur_px": 1.0,
+  "drop_mult": 1.227381399941696,
+  "persistent": true,
+  "bias_amp_m": 0.0015,
+  "bias_mix": [
+   0.2,
+   0.8
+  ],
+  "bias_innov_frac": 0.2,
+  "field_seed": 501611265,
+  "spec_lum": 0.95,
+  "p_drop_spec": 0.1,
+  "far_bias": 0.7266667668024988,
+  "translucent_bias_m": 0.0025063445343445146,
+  "profile": "iphone_v2",
+  "lo_sigma_m": 0.0018427329147896298,
+  "lo_thr_deg": 45.0,
+  "lo_kth_deg": 15.7,
+  "lo_mix": [
+   0.22109648971907678,
+   0.3296085427376017,
+   0.4492949675433215
+  ],
+  "fixed_scale_px": 12.0,
+  "frame_scale_px": 8.0,
+  "hp_sigma_m": 0.0001,
+  "edge_sigma_px": 1.2,
+  "edge_shift_px": 0.0,
+  "conf_logit": [
+   0.594,
+   -0.216,
+   -3.92
+  ],
+  "conf1_share": 0.8,
+  "lowconf_mult": 3.1
+ },
+ "pose_noise": {
+  "enabled": true,
+  "trans_step_m": 0.0027000348288844225,
+  "rot_step_deg": 0.40424539670181436,
+  "momentum": 0.3776540726676716,
+  "jump_p": 0.05,
+  "jump_m": [
+   0.005,
+   0.01
+  ]
+ },
+ "render": {
+  "spp": 128,
+  "timing_s": {
+   "setup": 8.295488357543945,
+   "render": 122.19202160835266,
+   "amodal": 116.12826466560364,
+   "total": 247.01770687103271
+  }
+ },
+ "provenance": {
+  "seed": 902,
+  "n_views": 24,
+  "views": 24,
+  "preset": "hard",
+  "git_commit": null,
+  "generator_version": "synth-2.2",
+  "scene_index": 902020,
+  "res_scale": 1.0,
+  "spp": 128,
+  "physics": "mpm",
+  "preset_args": {
+   "preset": "hard",
+   "hull_only": false,
+   "mpm_time": 2.0,
+   "n5k": true,
+   "n_hdris": 31,
+   "n_surfaces": 38
+  },
+  "noise_profile": "iphone_v2",
+  "mesh_only": {
+   "dish": "alternate",
+   "items": [
+    2,
+    4
+   ],
+   "scale": [
+    0.95,
+    1.05
+   ],
+   "margin_mm": 7.0,
+   "asset_rejects": "/nfs/roberts/project/cpsc4900/cpsc4900_njl36/mf3dplate/asset_rejects.json",
+   "attempt": 1
+  },
+  "settle_at_rest": true,
+  "settle_max_speed_mps": 0.10026885098859696,
+  "settle_max_ang_speed_rad_s": 0.007765033569817435,
+  "settle_max_drift_mm": 0.013179363691989103,
+  "settle_max_rot_deg": 0.07648710439314554,
+  "settle_window_s": 0.1999200000000001
+ }
+}

@@ -1,0 +1,31 @@
+{
+  "formatVersion": 1,
+  "app": "synth/blenderproc",
+  "device": "synthetic",
+  "synthetic": true,
+  "savedFrames": 24,
+  "scene": "s901003",
+  "name": "s901003",
+  "settle_at_rest": true,
+  "settle_max_speed_mps": 0.16279668924268254,
+  "settle_max_ang_speed_rad_s": 0.05770059856779036,
+  "settle_max_drift_mm": 0.037074640575036816,
+  "settle_max_rot_deg": 0.4744229449167966,
+  "settle_window_s": 0.1999200000000001,
+  "settle_per_body": [
+    {
+      "speed_mps": 0.16036814209042122,
+      "ang_rad_s": 0.02902632585844708,
+      "drift_mm": 0.03408240268282394,
+      "rot_deg": 0.3057448154041577,
+      "at_rest": true
+    },
+    {
+      "speed_mps": 0.16279668924268254,
+      "ang_rad_s": 0.05770059856779036,
+      "drift_mm": 0.037074640575036816,
+      "rot_deg": 0.4744229449167966,
+      "at_rest": true
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+integrate:   0%|          | 0/24 [00:00<?, ?it/s]integrate:  12%|█▎        | 3/24 [00:00<00:00, 24.02it/s]integrate:  29%|██▉       | 7/24 [00:00<00:00, 29.71it/s]integrate:  46%|████▌     | 11/24 [00:00<00:00, 30.65it/s]integrate:  62%|██████▎   | 15/24 [00:00<00:00, 32.24it/s]integrate:  79%|███████▉  | 19/24 [00:00<00:00, 32.42it/s]integrate:  96%|█████████▌| 23/24 [00:00<00:00, 32.11it/s]integrate: 100%|██████████| 24/24 [00:00<00:00, 31.34it/s]
+[run_meal] warning: fitted support plane is 2.1 deg off gravity; using the gravity-aligned plane through the lowest band
+image: 2 food instances (2 named), prompts ['broccoli', 'tomato slice']
+segbench s901003 a_icp ok 44.5s items=2 refine=off
+integrate:   0%|          | 0/24 [00:00<?, ?it/s]integrate:  12%|█▎        | 3/24 [00:00<00:00, 22.55it/s]integrate:  25%|██▌       | 6/24 [00:00<00:00, 23.36it/s]integrate:  38%|███▊      | 9/24 [00:00<00:00, 23.33it/s]integrate:  50%|█████     | 12/24 [00:00<00:00, 24.83it/s]integrate:  67%|██████▋   | 16/24 [00:00<00:00, 27.15it/s]integrate:  79%|███████▉  | 19/24 [00:00<00:00, 26.28it/s]integrate:  92%|█████████▏| 22/24 [00:00<00:00, 25.66it/s]integrate: 100%|██████████| 24/24 [00:00<00:00, 25.20it/s]
+[run_meal] warning: fitted support plane is 4.9 deg off gravity; using the gravity-aligned plane through the lowest band
+image: 2 food instances (2 named), prompts ['cookies', 'strawberry']
+segbench s901008 a_icp ok 68.0s items=2 refine=off
+integrate:   0%|          | 0/24 [00:00<?, ?it/s]integrate:  12%|█▎        | 3/24 [00:00<00:00, 25.35it/s]integrate:  25%|██▌       | 6/24 [00:00<00:00, 26.70it/s]integrate:  38%|███▊      | 9/24 [00:00<00:00, 27.21it/s]integrate:  50%|█████     | 12/24 [00:00<00:00, 26.93it/s]integrate:  62%|██████▎   | 15/24 [00:00<00:00, 25.62it/s]integrate:  75%|███████▌  | 18/24 [00:00<00:00, 21.24it/s]integrate:  88%|████████▊ | 21/24 [00:00<00:00, 23.32it/s]integrate: 100%|██████████| 24/24 [00:00<00:00, 25.22it/s]
+image: 3 food instances (3 named), prompts ['chicken nugget', 'egg', 'tomato slice']
+segbench s902001 a_icp ok 46.4s items=3 refine=off
+integrate:   0%|          | 0/24 [00:00<?, ?it/s]integrate:  12%|█▎        | 3/24 [00:00<00:00, 21.89it/s]integrate:  25%|██▌       | 6/24 [00:00<00:00, 20.37it/s]integrate:  38%|███▊      | 9/24 [00:00<00:00, 17.33it/s]integrate:  46%|████▌     | 11/24 [00:00<00:00, 15.40it/s]integrate:  54%|█████▍    | 13/24 [00:00<00:00, 15.32it/s]integrate:  62%|██████▎   | 15/24 [00:00<00:00, 15.96it/s]integrate:  71%|███████   | 17/24 [00:01<00:00, 16.72it/s]integrate:  79%|███████▉  | 19/24 [00:01<00:00, 16.94it/s]integrate:  92%|█████████▏| 22/24 [00:01<00:00, 18.44it/s]integrate: 100%|██████████| 24/24 [00:01<00:00, 17.71it/s]
+image: 5 food instances (5 named), prompts ['avocado', 'cauliflower', 'egg']
+[run_meal] warning: dropped 1 item(s) under 50 points: cauliflower (3)
+segbench s902012 a_icp ok 65.3s items=4 refine=off
+integrate:   0%|          | 0/24 [00:00<?, ?it/s]integrate:  17%|█▋        | 4/24 [00:00<00:00, 33.35it/s]integrate:  33%|███▎      | 8/24 [00:00<00:00, 30.83it/s]integrate:  50%|█████     | 12/24 [00:00<00:00, 28.67it/s]integrate:  67%|██████▋   | 16/24 [00:00<00:00, 30.78it/s]integrate:  83%|████████▎ | 20/24 [00:00<00:00, 29.24it/s]integrate:  96%|█████████▌| 23/24 [00:00<00:00, 25.80it/s]integrate: 100%|██████████| 24/24 [00:00<00:00, 27.98it/s]
+image: 8 food instances (8 named), prompts ['chicken nugget', 'falafel', 'muffin']
+segbench s902021 a_icp ok 45.3s items=6 refine=off

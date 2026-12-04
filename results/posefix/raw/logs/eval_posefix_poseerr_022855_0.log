@@ -1,0 +1,4 @@
+segbench s901000 refit refine 98s
+segbench s901005 refit refine 60s
+segbench s901010 refit refused 85s
+segbench s902005 refit refused 70s

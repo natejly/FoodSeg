@@ -1,0 +1,578 @@
+{
+ "scene_id": "s902008",
+ "synthetic": true,
+ "preset": "hard",
+ "distractors": [],
+ "phone_camera": {
+  "wb_gain": [
+   1.0330699228951605,
+   1.0,
+   0.986331942122067
+  ],
+  "noise_sigma": 4.9595322431133155,
+  "blur_px_max": 5.164610965484455,
+  "defocus_p": 0.1539759574108488,
+  "jpeg_quality": 90,
+  "ev_bias": -0.16355873874959942,
+  "vignette": 0.09222998569117848,
+  "ca_px": 0.5151483155934173,
+  "sharpen": 0.01769006054592379,
+  "ae_target": 1.0918278442032547,
+  "ae_follow": 0.2577790916159867,
+  "ae_drift_ev": 0.1222304352465656,
+  "ae_phase": [
+   4.505862340223996,
+   4.25117044052495,
+   4.304587270372755,
+   1.4310381865151396
+  ],
+  "iso": 1068.2871449605834,
+  "lens_sigma": 1.0750911539835728,
+  "awb_strength": 0.4728093988394413,
+  "wb_drift": 0.008228066878043477,
+  "ccm_err": [
+   -0.03449377002975293,
+   -0.019957220509324497,
+   -0.016561760924381753,
+   -0.029560007475051595,
+   -0.025692101119327206,
+   -0.005746225275837263
+  ],
+  "lt_comp": 0.8796502044035721,
+  "lt_detail": 0.978601362480876,
+  "contrast": 1.0980265154734445,
+  "saturation": 1.016492842830878,
+  "vibrance": 0.12880276390110648,
+  "nr_luma": 0.7827323431888469,
+  "nr_chroma": 3.8510004608530686,
+  "sharpen_sigma": 0.91230337910625,
+  "motion_p": 0.7046797344148924,
+  "degraded": true
+ },
+ "container": {
+  "kind": "plate",
+  "R": 0.12595965920390934,
+  "H": 0.019096988936853087,
+  "floor": 0.004874112620031564,
+  "q": 2.0,
+  "well_r": 0.073238608545943,
+  "rim_w": 0.0020403407960906607,
+  "wall": 0.005088485005830359,
+  "edge_r": 0.0013873305157216871,
+  "foot_r": 0.09100378624905923,
+  "square": 0.0,
+  "capacity_ml": 449.4594401787783,
+  "color": [
+   0.777370603535848,
+   0.7936243064650119,
+   0.8014646724708662
+  ],
+  "roughness": 0.41442054247222304,
+  "glaze": {
+   "body": "melamine",
+   "speckle": 0.0,
+   "pattern": null,
+   "smears": [],
+   "crumbs": null,
+   "coat": 0.18323485561467048,
+   "coat_rough": 0.20545633862045065,
+   "base_rough": 0.41442054247222304,
+   "sss": 0.0,
+   "uneven": 0.00943050936178209,
+   "wear": 0.3600543137188216
+  }
+ },
+ "table_plane_arkit": {
+  "normal": [
+   0.0,
+   1.0,
+   0.0
+  ],
+  "point": [
+   0.1784001052970705,
+   -0.6108961337456242,
+   -0.2794300625823195
+  ]
+ },
+ "world_to_arkit": [
+  [
+   -0.8815327212476829,
+   -0.47212293035782005,
+   0.0,
+   0.1784001052970705
+  ],
+  [
+   0.0,
+   0.0,
+   1.0,
+   -0.6108961337456242
+  ],
+  [
+   -0.47212293035782005,
+   0.8815327212476829,
+   0.0,
+   -0.2794300625823195
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   1.0
+  ]
+ ],
+ "items": [
+  {
+   "id": 1,
+   "name": "broccoli",
+   "category": "Broccoli",
+   "source": "metafood3d",
+   "asset_id": "metafood3d_Broccoli_broccoli_3",
+   "volume_ml": 30.895607869607577,
+   "mass_g": 18.897179548186646,
+   "procedural": false,
+   "generated": false,
+   "mass_source": "asset",
+   "kcal": 7.369900023792792,
+   "scene_volume_ml": 30.89560927951377,
+   "frames_visible": 24,
+   "off_container": false,
+   "pose_arkit": [
+    [
+     -0.6508857196732558,
+     0.7340221990135235,
+     0.021264278484520973,
+     0.15468921558619803
+    ],
+    [
+     0.05081887170672417,
+     0.0166783407330513,
+     0.9798123240470886,
+     -0.6065468964377181
+    ],
+    [
+     0.7325695976959264,
+     0.6510193550171053,
+     -0.04907703145713812,
+     -0.3400242033274514
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "fill": null,
+   "shape": {
+    "kind": "single",
+    "mesh_only": true
+   },
+   "visible_surface_frac": 0.7454699586733072,
+   "contact_surface_frac": 0.03465084242873795,
+   "volume_envelope_ml": 56.91711312532425,
+   "hull_volume_ml": 51.089970922432435,
+   "envelope_ratio": 1.842239627248583,
+   "bulk_density_g_ml": 0.33201226328147493,
+   "n_gt_points": 9437,
+   "bbox_arkit": [
+    [
+     0.14050674438476562,
+     -0.606040358543396,
+     -0.3582153022289276
+    ],
+    [
+     0.184019073843956,
+     -0.5625003576278687,
+     -0.3078503906726837
+    ]
+   ],
+   "volume_above_container_ml": 29.383309841156006,
+   "volume_above_table_ml": 38.915589809417725
+  },
+  {
+   "id": 2,
+   "name": "tomato",
+   "category": "Tomato",
+   "source": "metafood3d",
+   "asset_id": "metafood3d_Tomato_new_tomato_1",
+   "volume_ml": 84.59937508161306,
+   "mass_g": 91.3736832964387,
+   "procedural": false,
+   "generated": false,
+   "mass_source": "asset",
+   "kcal": 18.27473665928774,
+   "scene_volume_ml": 84.5993809523207,
+   "frames_visible": 24,
+   "off_container": false,
+   "pose_arkit": [
+    [
+     -0.8601490288278869,
+     -0.4762304099316648,
+     -0.0879526712715203,
+     0.18324359680699817
+    ],
+    [
+     0.06722315400838852,
+     -0.294948548078537,
+     0.9396136999130249,
+     -0.6093575230777026
+    ],
+    [
+     -0.4795957657751588,
+     0.8127714627643551,
+     0.2894441818007769,
+     -0.2807769516631523
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "fill": null,
+   "shape": {
+    "kind": "single",
+    "mesh_only": true
+   },
+   "visible_surface_frac": 0.8037336527902565,
+   "contact_surface_frac": 0.16671658181092144,
+   "volume_envelope_ml": 96.91802042722703,
+   "hull_volume_ml": 85.25668869630906,
+   "envelope_ratio": 1.1456115406730862,
+   "bulk_density_g_ml": 0.9427935371941338,
+   "n_gt_points": 10017,
+   "bbox_arkit": [
+    [
+     0.152684286236763,
+     -0.6057301759719849,
+     -0.3042413592338562
+    ],
+    [
+     0.20634829998016357,
+     -0.559674084186554,
+     -0.2417142391204834
+    ]
+   ],
+   "volume_above_container_ml": 59.744877576828,
+   "volume_above_table_ml": 88.88458323478699
+  },
+  {
+   "id": 3,
+   "name": "gyoza",
+   "category": "Gyoza",
+   "source": "metafood3d",
+   "asset_id": "metafood3d_Gyoza_new_gyoza_3",
+   "volume_ml": 31.694833034324102,
+   "mass_g": 15.273904452050138,
+   "procedural": false,
+   "generated": false,
+   "mass_source": "asset",
+   "kcal": 42.461454376699386,
+   "scene_volume_ml": 31.69483117206794,
+   "frames_visible": 24,
+   "off_container": false,
+   "pose_arkit": [
+    [
+     0.7110595141292692,
+     0.6742753727491674,
+     0.2277801305105803,
+     0.11692523804704225
+    ],
+    [
+     -0.5171379446983337,
+     0.26827263832092285,
+     0.8202041983604431,
+     -0.6083299707831578
+    ],
+    [
+     0.48897801781726946,
+     -0.6967920257537625,
+     0.5362071494935307,
+     -0.2850695123727151
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "fill": null,
+   "shape": {
+    "kind": "single",
+    "mesh_only": true
+   },
+   "visible_surface_frac": 0.6884039144366502,
+   "contact_surface_frac": 0.05057590716203343,
+   "volume_envelope_ml": 53.776267528533936,
+   "hull_volume_ml": 51.557366747162845,
+   "envelope_ratio": 1.6966887779562245,
+   "bulk_density_g_ml": 0.2840268608070602,
+   "n_gt_points": 11547,
+   "bbox_arkit": [
+    [
+     0.09730726480484009,
+     -0.6057296991348267,
+     -0.29566115140914917
+    ],
+    [
+     0.16285288333892822,
+     -0.566024124622345,
+     -0.23381125926971436
+    ]
+   ],
+   "volume_above_container_ml": 27.002354621887207,
+   "volume_above_table_ml": 42.05547261238098
+  },
+  {
+   "id": 4,
+   "name": "chicken nugget",
+   "category": "Chicken_Nugget",
+   "source": "metafood3d",
+   "asset_id": "metafood3d_Chicken_Nugget_nugget_1",
+   "volume_ml": 22.744119281907548,
+   "mass_g": 14.136722436747103,
+   "procedural": false,
+   "generated": false,
+   "mass_source": "asset",
+   "kcal": 43.3997378808136,
+   "scene_volume_ml": 22.74411879321608,
+   "frames_visible": 24,
+   "off_container": false,
+   "pose_arkit": [
+    [
+     0.7042135173870067,
+     -0.7145478733509663,
+     0.002156063912725117,
+     0.1794805097328511
+    ],
+    [
+     -0.019835930317640305,
+     -0.016522876918315887,
+     1.0029125213623047,
+     -0.6075183483050899
+    ],
+    [
+     -0.7142757687188228,
+     -0.7040229664744312,
+     -0.025725881873441856,
+     -0.2215762349765768
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "fill": null,
+   "shape": {
+    "kind": "single",
+    "mesh_only": true
+   },
+   "visible_surface_frac": 0.6775997018263138,
+   "contact_surface_frac": 0.16790905702571748,
+   "volume_envelope_ml": 29.917321264743805,
+   "hull_volume_ml": 26.97676245210885,
+   "envelope_ratio": 1.31538710705507,
+   "bulk_density_g_ml": 0.47252634390788806,
+   "n_gt_points": 5366,
+   "bbox_arkit": [
+    [
+     0.15771467983722687,
+     -0.6060805916786194,
+     -0.24633774161338806
+    ],
+    [
+     0.21184760332107544,
+     -0.5844952464103699,
+     -0.19208909571170807
+    ]
+   ],
+   "volume_above_container_ml": 5.220067739486694,
+   "volume_above_table_ml": 24.595528602600098
+  },
+  {
+   "id": 5,
+   "name": "tofu",
+   "category": "Tofu",
+   "source": "metafood3d",
+   "asset_id": "metafood3d_Tofu_new_tofu_3",
+   "volume_ml": 18.779579088878542,
+   "mass_g": 17.420212354365635,
+   "procedural": false,
+   "generated": false,
+   "mass_source": "asset",
+   "kcal": 10.626329536163038,
+   "scene_volume_ml": 18.779582201606747,
+   "frames_visible": 24,
+   "off_container": false,
+   "pose_arkit": [
+    [
+     0.9702700589102901,
+     -0.019177671100892364,
+     -0.044487389871218544,
+     0.22510897376141667
+    ],
+    [
+     0.043454013764858246,
+     -0.04985782876610756,
+     0.9692248702049255,
+     -0.614934708385332
+    ],
+    [
+     -0.021416358048040405,
+     -0.9700089688697116,
+     -0.048937983999830036,
+     -0.2917264125224707
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "fill": null,
+   "shape": {
+    "kind": "single",
+    "mesh_only": true
+   },
+   "visible_surface_frac": 0.6762096099112673,
+   "contact_surface_frac": 0.4148669010547464,
+   "volume_envelope_ml": 22.354903042316437,
+   "hull_volume_ml": 24.493931003470212,
+   "envelope_ratio": 1.1903836042606109,
+   "bulk_density_g_ml": 0.7792568959655186,
+   "n_gt_points": 5973,
+   "bbox_arkit": [
+    [
+     0.2019135057926178,
+     -0.6060482859611511,
+     -0.32853278517723083
+    ],
+    [
+     0.2438407987356186,
+     -0.5937644243240356,
+     -0.25921866297721863
+    ]
+   ],
+   "volume_above_container_ml": 0.0,
+   "volume_above_table_ml": 20.501353025436405
+  }
+ ],
+ "total_volume_ml": 188.71351435633082,
+ "lidar_params": {
+  "sigma0_m": 0.001,
+  "sigma_z2": 0.004,
+  "z0_m": 0.3,
+  "bias_sigma_m": 0.0012,
+  "bias_scale_px": 25.0,
+  "lateral_px": 0.0,
+  "bleed_px": 0.0,
+  "dark_lum": 0.06,
+  "p_drop_dark": 0.1,
+  "grazing_deg": 75.0,
+  "p_drop_grazing": 0.0,
+  "edge_jump_m": 0.01,
+  "min_range_m": 0.12,
+  "smooth_factor": 0.4,
+  "noise_blur_px": 1.0,
+  "drop_mult": 1.2366522477656539,
+  "persistent": true,
+  "bias_amp_m": 0.0015,
+  "bias_mix": [
+   0.2,
+   0.8
+  ],
+  "bias_innov_frac": 0.2,
+  "field_seed": 626603825,
+  "spec_lum": 0.95,
+  "p_drop_spec": 0.1,
+  "far_bias": 0.8308746730327453,
+  "translucent_bias_m": 0.0016536142022321237,
+  "profile": "iphone_v2",
+  "lo_sigma_m": 0.0014864483933427135,
+  "lo_thr_deg": 45.0,
+  "lo_kth_deg": 15.7,
+  "lo_mix": [
+   0.3515844880022967,
+   0.41454015748069145,
+   0.23387535451701186
+  ],
+  "fixed_scale_px": 12.0,
+  "frame_scale_px": 8.0,
+  "hp_sigma_m": 0.0001,
+  "edge_sigma_px": 1.2,
+  "edge_shift_px": 0.0,
+  "conf_logit": [
+   0.594,
+   -0.216,
+   -3.92
+  ],
+  "conf1_share": 0.8,
+  "lowconf_mult": 3.1
+ },
+ "pose_noise": {
+  "enabled": true,
+  "trans_step_m": 0.002721279410046555,
+  "rot_step_deg": 0.8039235455071456,
+  "momentum": 0.6102217945044575,
+  "jump_p": 0.05,
+  "jump_m": [
+   0.005,
+   0.01
+  ]
+ },
+ "render": {
+  "spp": 128,
+  "timing_s": {
+   "setup": 35.71931195259094,
+   "render": 123.49816632270813,
+   "amodal": 135.00432777404785,
+   "total": 295.02898025512695
+  }
+ },
+ "provenance": {
+  "seed": 902,
+  "n_views": 24,
+  "views": 24,
+  "preset": "hard",
+  "git_commit": null,
+  "generator_version": "synth-2.2",
+  "scene_index": 902008,
+  "res_scale": 1.0,
+  "spp": 128,
+  "physics": "mpm",
+  "preset_args": {
+   "preset": "hard",
+   "hull_only": false,
+   "mpm_time": 2.0,
+   "n5k": true,
+   "n_hdris": 31,
+   "n_surfaces": 38
+  },
+  "noise_profile": "iphone_v2",
+  "mesh_only": {
+   "dish": "alternate",
+   "items": [
+    2,
+    4
+   ],
+   "scale": [
+    0.95,
+    1.05
+   ],
+   "margin_mm": 7.0,
+   "asset_rejects": "/nfs/roberts/project/cpsc4900/cpsc4900_njl36/mf3dplate/asset_rejects.json",
+   "attempt": 1
+  },
+  "settle_at_rest": true,
+  "settle_max_speed_mps": 0.1184856221086752,
+  "settle_max_ang_speed_rad_s": 0.025551046775713113,
+  "settle_max_drift_mm": 0.06002432048687387,
+  "settle_max_rot_deg": 0.27299259163123213,
+  "settle_window_s": 0.1999200000000001
+ }
+}

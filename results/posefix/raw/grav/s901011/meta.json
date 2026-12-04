@@ -1,0 +1,52 @@
+{
+  "formatVersion": 1,
+  "app": "synth/blenderproc",
+  "device": "synthetic",
+  "synthetic": true,
+  "savedFrames": 24,
+  "scene": "s901011",
+  "name": "s901011",
+  "settle_at_rest": true,
+  "settle_max_speed_mps": 0.12514238059531924,
+  "settle_max_ang_speed_rad_s": 0.015162469051538154,
+  "settle_max_drift_mm": 0.0905508249719119,
+  "settle_max_rot_deg": 0.15957783672054796,
+  "settle_window_s": 0.1999200000000001,
+  "settle_per_body": [
+    {
+      "speed_mps": 0.12514238059531924,
+      "ang_rad_s": 0.0002158201895155897,
+      "drift_mm": 0.000717940378037751,
+      "rot_deg": 0.0006806251637492903,
+      "at_rest": true
+    },
+    {
+      "speed_mps": 0.05516298490018856,
+      "ang_rad_s": 0.00033477660348562655,
+      "drift_mm": 0.000922265191898675,
+      "rot_deg": 0.002677173712102938,
+      "at_rest": true
+    },
+    {
+      "speed_mps": 0.045110775097202904,
+      "ang_rad_s": 0.0020987470576433976,
+      "drift_mm": 0.008563193992643483,
+      "rot_deg": 0.02070738814357098,
+      "at_rest": true
+    },
+    {
+      "speed_mps": 0.05027613163688117,
+      "ang_rad_s": 0.0032931815906773474,
+      "drift_mm": 0.010314825156554568,
+      "rot_deg": 0.033337880627250516,
+      "at_rest": true
+    },
+    {
+      "speed_mps": 0.04238525505204802,
+      "ang_rad_s": 0.015162469051538154,
+      "drift_mm": 0.0905508249719119,
+      "rot_deg": 0.15957783672054796,
+      "at_rest": true
+    }
+  ]
+}

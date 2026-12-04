@@ -1,0 +1,5 @@
+segbench s901002 c_col ERROR ValueError('buffer source array is read-only')
+segbench s901007 c_col ERROR ValueError('buffer source array is read-only')
+segbench s902000 c_col ERROR ValueError('buffer source array is read-only')
+segbench s902009 c_col ERROR ValueError('buffer source array is read-only')
+segbench s902020 c_col ERROR ValueError('buffer source array is read-only')
