@@ -720,6 +720,29 @@ def family_status(row: dict) -> str:
     return "fresh_only" if items and nf == len(items) else ("seen_only" if nf == 0 else "mixed")
 
 
+def _quant(v: list[float]) -> dict | None:
+    if not v:
+        return None
+    a = sorted(v)
+    q = lambda f: a[min(len(a) - 1, int(f * (len(a) - 1) + 0.5))]      # noqa: E731
+    return {"n": len(a), "min": a[0], "p25": q(0.25), "median": q(0.5), "p75": q(0.75), "max": a[-1]}
+
+
+def capture_pair_stats(qa_records: list[dict]) -> dict:
+    """Properties of the capture PAIR (stock vs T2) summarized over the scenes whose QA JSON has them: how different the shared 24 frames are (noisy depth, confidence, RGB, exposure) and the simulated pose drift of
+    the two captures.  Numbers about the sensor simulation, not about any method or accuracy; they say what could bias a later comparison of the two captures."""
+    sh = [q["checks"]["shared_frames"] for q in qa_records if "shared_frames" in q.get("checks", {}) and "luminance_ratio_t2_over_stock_mean" in q["checks"]["shared_frames"]]
+    gp = [(q.get("checks", {}).get("gt_pose_stock", {}), q.get("checks", {}).get("gt_pose_t2", {})) for q in qa_records]
+    return {"n_scenes": len(sh),
+            "luminance_ratio_t2_over_stock_scene_mean": _quant([x["luminance_ratio_t2_over_stock_mean"] for x in sh]),
+            "luminance_ratio_frame_min": _quant([x["luminance_ratio_min"] for x in sh]), "luminance_ratio_frame_max": _quant([x["luminance_ratio_max"] for x in sh]),
+            "noisy_depth_px_diff_share": _quant([x["noisy_depth_px_diff_share_mean"] for x in sh]), "conf_px_diff_share": _quant([x["conf_px_diff_share_mean"] for x in sh]),
+            "rgb_mean_abs_diff": _quant([x["rgb_mean_abs_diff_mean"] for x in sh]),
+            "clean_depth_worst_px_share_gt_1mm": _quant([x["clean_depth_worst_px_share_gt_1mm"] for x in sh]), "mask_worst_diff_px": _quant([x["mask_worst_diff_px"] for x in sh]),
+            "drift_t_mm_median_stock": _quant([a["drift_t_mm_med"] for a, b in gp if "drift_t_mm_med" in a]), "drift_t_mm_median_t2": _quant([b["drift_t_mm_med"] for a, b in gp if "drift_t_mm_med" in b]),
+            "drift_rot_deg_median_stock": _quant([a["drift_rot_deg_med"] for a, b in gp if "drift_rot_deg_med" in a]), "drift_rot_deg_median_t2": _quant([b["drift_rot_deg_med"] for a, b in gp if "drift_rot_deg_med" in b])}
+
+
 META_ITEM_KEYS = ("id", "mesh", "category", "family", "family_fresh", "mesh_in_old_pool", "mass_suspect", "pool_status")
 
 
@@ -774,7 +797,7 @@ def build_lists(manifest_rows: list[dict], qa_dir, out_root, var_root=None, arm:
     """The scene list (accepted PLATE CONFIRM scenes whose stock and T2 captures both pass QA, sorted) and the summary.  A pure function of the manifest and the QA JSONs: no clock, no randomness."""
     acc = accepted_plate_confirm(manifest_rows)
     qa_dir = Path(qa_dir)
-    both, failures, pending, qa_bytes = [], {}, [], []
+    both, failures, pending, qa_bytes, qa_recs = [], {}, [], [], []
     stock_ok = t2_ok = n_qa = 0
     for r in acc:
         sid = r["scene"]
@@ -783,6 +806,7 @@ def build_lists(manifest_rows: list[dict], qa_dir, out_root, var_root=None, arm:
             raw = f.read_text()
             qa_bytes.append(sha256_text(raw))
             q = json.loads(raw)
+            qa_recs.append(q)
             n_qa += 1
             stock_ok += bool(q.get("stock_ok"))
             t2_ok += bool(q.get("t2_ok"))
@@ -817,6 +841,7 @@ def build_lists(manifest_rows: list[dict], qa_dir, out_root, var_root=None, arm:
                              "items_by_family": {f: {"items": c, "fresh": fam_fresh[f]} for f, c in sorted(fam_items.items())}},
         "failures": {k: failures[k] for k in sorted(failures)}, "pending": sorted(pending), "inputs_digest": digest}
     bset = set(both)
+    summary["capture_pair_stats"] = capture_pair_stats([q for q in qa_recs if q.get("sid") in bset])
     summary["sensitivity_counts"] = {"scenes_any_mass_suspect": sum(1 for r in acc if r["scene"] in bset and scene_meta(r)["any_mass_suspect"]),
                                      "scenes_any_mesh_in_old_pool": sum(1 for r in acc if r["scene"] in bset and scene_meta(r)["any_mesh_in_old_pool"]),
                                      "items_mass_suspect": sum(bool(it.get("mass_suspect")) for r in acc if r["scene"] in bset for it in r.get("items") or []),

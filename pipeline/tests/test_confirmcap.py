@@ -401,6 +401,7 @@ def test_lists_are_deterministic_and_report_every_scene(tmp_path):
     assert sx["cross_check_ng2_list"] == {"n_chain_list": 6, "only_in_manifest_rule": [], "only_in_chain_list": ["s990099"]}
     assert s1["scenes"]["s990003"]["family_status"] == "mixed" and s1["scenes"]["s990003"]["in_both_list"] and not s1["scenes"]["s990004"]["in_both_list"] and s1["scenes"]["s990002"]["recipe"] == "v2"
     assert set(s1["scenes"]["s990001"]["items"][0]) == set(C.META_ITEM_KEYS) and s1["scenes"]["s990001"]["fresh_item_share"] == 1.0 and "items" in s1["scenes"]["s990002"]
+    assert s1["capture_pair_stats"]["n_scenes"] == 0
     assert s1["sensitivity_counts"]["items_mass_suspect"] == 0 and s1["join_check"]["checked_against"] == []
     both2, s2 = C.build_lists(list(reversed(mrows)), qa, out)
     assert both2 == both and json.dumps(s1, sort_keys=True) == json.dumps(s2, sort_keys=True)          # deterministic, order independent
@@ -458,3 +459,12 @@ def test_join_check_against_pool_index_and_families():
     del pool["m1"]
     j = C.join_check(rows, pool, fam)
     assert not j["ok"] and j["mesh_not_in_pool_index"] == ["s990001#1"] and j["mass_suspect_mismatch"] == ["s990001#2"] and j["family_fresh_mismatch"] == ["s990001#1"]
+
+
+def test_capture_pair_stats_quantiles():
+    recs = [{"sid": f"s{k}", "checks": {"shared_frames": {"luminance_ratio_t2_over_stock_mean": 1.0 + 0.01 * k, "luminance_ratio_min": 0.99, "luminance_ratio_max": 1.1, "noisy_depth_px_diff_share_mean": 0.1 * k,
+                                                          "conf_px_diff_share_mean": 0.0, "rgb_mean_abs_diff_mean": float(k), "clean_depth_worst_px_share_gt_1mm": 0.0, "mask_worst_diff_px": k},
+                                        "gt_pose_stock": {"drift_t_mm_med": 10.0 + k, "drift_rot_deg_med": 2.0}, "gt_pose_t2": {"drift_t_mm_med": 14.0 + k, "drift_rot_deg_med": 2.5}}} for k in range(5)]
+    r = C.capture_pair_stats(recs)
+    assert r["n_scenes"] == 5 and abs(r["luminance_ratio_t2_over_stock_scene_mean"]["median"] - 1.02) < 1e-12 and r["mask_worst_diff_px"]["max"] == 4
+    assert r["drift_t_mm_median_t2"]["min"] == 14.0 and C.capture_pair_stats([])["luminance_ratio_t2_over_stock_scene_mean"] is None
