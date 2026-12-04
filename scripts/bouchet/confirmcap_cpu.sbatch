@@ -16,6 +16,7 @@
 #   STAGE=e2only    $OUT/lists/confirm_plates_e2only.{txt,json}: scenes whose stock capture passes and whose T2 capture fails ONLY synth.qa_gate E2_near_plane, with the offending frames and their minimum depth (numbers only;
 #                   run after the last `lists`; the sensitivity list of the planner's decision of 2026-12-03 23:45 CST, a pure function of the QA JSONs + the depth minima of those T2 scans)
 #   STAGE=qacompare compare $OUT/qa (production, bit for bit) with $QADIR (tolerant re-run): only the identity verdicts may differ -> $LISTDIR/qa_compare.json (numbers and scene ids only)
+#   STAGE=joincheck metadata join of the scorer replayed on the listed scenes (gt.json asset ids vs the summary's meshes; fields of the sensitivity rows) -> $LISTDIR/meta_join_check.json (ids and counts only)
 #   STAGE=dry       CPU replay check of every scene of the source (manifest: the accepted plate CONFIRM scenes; or rows): the sampler is replayed with the stock arguments and every equality check of
 #                   synth.lowring_batch runs (`synth.batch --settle-only`, nothing rendered) -> $OUT/dry/summary_<shard>.tsv (sid, ok / FAIL + reason); shard it with --array=0-N and SHARDS=N+1.  Run it before the GPU array: a scene whose replay diverges would waste a render.
 #   STAGE=valvariants / validate   (VALIDATION on NON-sealed scenes only, SRC=rows:<file>): variants of the validation scenes (stock and T2 from the raw frames), then the validation record
@@ -56,6 +57,8 @@ case "$STAGE" in
     python -m eval.confirmcap e2only --manifest $MANIFEST --out $OUT --qa-dir $QADIR --gate-dir $OUT/qa_gate --dest $LISTDIR --arm $ARM $IDARGS;;
   qacompare)
     python -m tools.confirmcap_qa_compare --old $OUT/qa --new $QADIR --out $LISTDIR/qa_compare.json;;
+  joincheck)
+    python -m tools.confirmcap_meta_join_check --ids $LISTDIR/confirm_plates_both.txt --summary $LISTDIR/confirmcap_summary.json --stock-root $GEN/scans --t2-root $OUT/$ARM/scans --out $LISTDIR/meta_join_check.json;;
   dry)
     source activate $P/envs/synth
     N=${SHARDS:-1}; K=${SLURM_ARRAY_TASK_ID:-0}

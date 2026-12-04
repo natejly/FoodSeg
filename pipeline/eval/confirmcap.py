@@ -823,7 +823,7 @@ def capture_pair_stats(qa_records: list[dict]) -> dict:
             "drift_rot_deg_median_stock": _quant([a["drift_rot_deg_med"] for a, b in gp if "drift_rot_deg_med" in a]), "drift_rot_deg_median_t2": _quant([b["drift_rot_deg_med"] for a, b in gp if "drift_rot_deg_med" in b])}
 
 
-META_ITEM_KEYS = ("id", "mesh", "category", "family", "family_fresh", "mesh_in_old_pool", "mass_suspect", "pool_status")
+META_ITEM_KEYS = ("id", "mesh", "category", "family", "family_fresh", "mesh_in_old_pool", "mass_suspect", "pool_status", "volume_source")      # volume_source (mesh_weld | mesh_repaired_meshfix) feeds sensitivity row S8 (docs/CONFIRM_PREREG.md section 5)
 
 
 def scene_meta(row: dict) -> dict:
