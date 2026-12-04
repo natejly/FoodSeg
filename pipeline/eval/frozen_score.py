@@ -370,6 +370,9 @@ def contrast(R: Rows, b: str, a: str, B: int) -> dict:
         x, sc = R.item_vec(b, fld)
         y, _ = R.item_vec(a, fld)
         out[f"rnri_{fld}"] = boot2(x, y, sc, np.mean, B)
+    sx, sc = R.item_vec(b, "signed")
+    sy, _ = R.item_vec(a, "signed")
+    out["median_signed_all"] = boot2(sx, sy, sc, np.median, B)         # difference of the medians of the signed error, every scored item (a missed item counts -100)
     assert R.keys(b) == R.keys(a), f"{b} and {a} do not hold the same (scene, gid) rows"
     for fld, key, pop in (("tot_v_ape", "per_scan_volume_ape", None), ("tot_k_ape", "per_plate_kcal_ape", "kcal_pop")):
         x, sc = R.scene_vec(b, fld, pop)
@@ -514,6 +517,8 @@ def stats_from_rows(items: list[dict], scenes: list[dict], B: int = B_DEFAULT) -
             d[k] = (np.median(f1[idx]) - np.median(s0[idx])) - (np.median(c0[idx]) - np.median(b0[idx]))
         # FROZEN1 / SEG / CAP / BASE items share the same sorted (scene, gid) keys, so the rows align
         ct["C8"] = {"median_ape": {"point": float((np.median(f1) - np.median(s0)) - (np.median(c0) - np.median(b0))), "lo": float(np.percentile(d, 2.5)), "hi": float(np.percentile(d, 97.5)), "n": int(len(f1))}}
+    if "NAM8" in R.arms and "BASE" in R.arms:
+        ct["C9"] = contrast(R, "NAM8", "BASE", B)                      # exploratory: NAM8 against BASE (shown in the 2 x 2 table)
     hyp = hypotheses(R, ct, ab)
     return {"B": B, "arms": R.arms, "absolute": ab, "contrasts": ct, "hypotheses": hyp, "sensitivity": sensitivity(R, B), "mismatches": MISMATCHES}
 
@@ -537,6 +542,18 @@ def to_md(S: dict, title: str = "FROZEN-1 scoring") -> str:
         L.append(f"| {a} | {x['n_scenes']} | {x['n_items']} | {_ci(x['median_ape'])} | {_ci(x['median_signed_found'])} | {100 * x['missed_share_items']:.1f} | {100 * x['share_ape_le_10']:.0f} | {x['p90_ape']:.1f} | "
                  f"{_ci(x['per_scan_volume_ape'])} | {100 * x['rnri_exact'][0]:.1f} | {100 * x['rnri_price'][0]:.1f} [{100 * x['rnri_price'][1]:.1f}, {100 * x['rnri_price'][2]:.1f}] | {100 * x['name_acc_found_price'][0]:.1f} | "
                  f"{_ci(x['per_plate_kcal_ape'])} | {_ci(x['per_plate_kcal_signed'])} | {x['extras_per_scene']:.2f} | {x['crashed_scenes']} |")
+    L += ["", "## 2 x 2 (+ NAM8) against BASE: paired differences (arm minus BASE), scene-clustered 95 % CI", "",
+          "| arm | capture | segmentation + naming | median APE (points) | median signed error (points) | RNRI exact (pp) | RNRI price (pp) | per-plate kcal APE (points) |", "|---|---|---|---|---|---|---|---|"]
+    for arm, cid, cap_, seg_ in (("BASE", None, "stock", "shipped"), ("CAP", "C2", "T2", "shipped"), ("SEG", "C3", "stock", "P8a + A1 + A5"), ("FROZEN1", "C1", "T2", "P8a + A1 + A5"), ("NAM8", None, "T2", "P8a + A1 + 8B names")):
+        if arm == "BASE":
+            x = S["absolute"].get("BASE")
+            if x:
+                L.append(f"| BASE | {cap_} | {seg_} | {_ci(x['median_ape'])} (abs.) | {_ci(x['median_signed_all'])} (abs.) | {100 * x['rnri_exact'][0]:.1f} (abs.) | {100 * x['rnri_price'][0]:.1f} (abs.) | {_ci(x['per_plate_kcal_ape'])} (abs.) |")
+            continue
+        c = S["contrasts"].get(cid or "C9")
+        if c:
+            pp = lambda d: "n/a" if d["point"] != d["point"] else f"{100 * d['point']:+.1f} [{100 * d['lo']:+.1f}, {100 * d['hi']:+.1f}]"      # noqa: E731
+            L.append(f"| {arm} | {cap_} | {seg_} | {_d(c['median_ape'])} | {_d(c['median_signed_all'])} | {pp(c['rnri_exact'])} | {pp(c['rnri_price'])} | {_d(c['per_plate_kcal_ape'])} |")
     L += ["", "## Paired contrasts (arm of the claim minus comparator; negative APE = better; RNRI in rate points)", "",
           "| id | contrast | n items / scenes | median APE (points) | RNRI exact (pp) | RNRI price (pp) | per-scan volume APE | per-plate kcal APE | missed share (pp) | extras / scene |", "|---|---|---|---|---|---|---|---|---|---|"]
     for cid, (b, a) in CONTRASTS.items():
@@ -552,13 +569,16 @@ def to_md(S: dict, title: str = "FROZEN-1 scoring") -> str:
     for h in ("H1", "H2", "H3a", "H3b", "H4", "H5"):
         if h in H:
             x = H[h]
-            est = _d(x) if "point" in x else (f"upper {x['upper']:+.2f}" if "upper" in x else "")
+            if "point" in x and h in ("H3a", "H4"):
+                est = f"{100 * x['point']:+.1f} [{100 * x['lo']:+.1f}, {100 * x['hi']:+.1f}] pp"
+            else:
+                est = _d(x) if "point" in x else (f"upper {x['upper']:+.2f}" if "upper" in x else "")
             L.append(f"| {h} | {x['label']} | {est} | {('%.3f (%.3f)' % (x['p'], x['p_holm'])) if 'p_holm' in x else ''} |")
     L += ["", "Harm flags (7.3; criteria numbers that hold): " + "; ".join(f"{a}: {v['flags'] or 'none'}" for a, v in H.get("harm", {}).items()), "", f"Ships (7.4): **{H.get('ships')}**", ""]
     if S.get("sensitivity"):
         L += ["## Sensitivity rows (section 5; exploratory)", "", "| row | n | BASE median APE | FROZEN1 median APE | paired FROZEN1 - BASE |", "|---|---|---|---|---|"]
         for k, v in S["sensitivity"].items():
-            if "paired" in v:
+            if "n_items" in v and "paired" in v:
                 L.append(f"| {k} | {v['n_items']} | {_ci(v['BASE_median_ape'])} | {_ci(v['FROZEN1_median_ape'])} | {_d(v['paired'])} |")
             elif "BASE" in v:
                 L.append(f"| {k} | {v['n_scenes']} scenes | {_ci(v['BASE'])} | {_ci(v['FROZEN1'])} | {_d(v['paired'])} |")

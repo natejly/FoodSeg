@@ -1,0 +1,70 @@
+{
+ "g1": {
+  "rows": [
+   {
+    "scan": "20261017_212836_scan",
+    "item": "kiwi",
+    "ref_ml": 98.8,
+    "got_ml": 98.8008470992711,
+    "diff_ml": 0.0008470992710982728
+   },
+   {
+    "scan": "20261017_212836_scan",
+    "item": "sweet potato",
+    "ref_ml": 258.0,
+    "got_ml": 257.99784733360093,
+    "diff_ml": -0.002152666399069858
+   },
+   {
+    "scan": "20261017_213105_scan",
+    "item": "kiwi",
+    "ref_ml": 90.0,
+    "got_ml": 90.04741295236258,
+    "diff_ml": 0.0474129523625777
+   },
+   {
+    "scan": "20261017_213105_scan",
+    "item": "sweet potato",
+    "ref_ml": 248.7,
+    "got_ml": 248.7419299022003,
+    "diff_ml": 0.04192990220030879
+   }
+  ],
+  "tolerance_ml": 0.5,
+  "pass": true
+ },
+ "g2": {
+  "arm": "GTM_T0",
+  "ref": {
+   "n": 66,
+   "signed": 10.6,
+   "ape": 13.6,
+   "src": "results/surfbias/dev/budget.md plate row, rung B"
+  },
+  "n": 66,
+  "median_signed": 10.566831841996816,
+  "median_ape": 13.617357280692287,
+  "found": 66,
+  "items_compared": 66,
+  "max_abs_item_diff_ml": 8.58335624798201e-12,
+  "median_abs_item_diff_ml": 2.1316282072803006e-14,
+  "pass": true
+ },
+ "g3": {
+  "arm": "GTM_T2",
+  "ref": {
+   "n": 66,
+   "signed": 2.0,
+   "ape": 11.3,
+   "src": "results/lowring/dev/summary.md T2 / B (plates)"
+  },
+  "n": 66,
+  "median_signed": 2.0459671364778886,
+  "median_ape": 11.335993777579745,
+  "found": 66,
+  "items_compared": 66,
+  "max_abs_item_diff_ml": 5.7127635955112055e-12,
+  "median_abs_item_diff_ml": 1.7763568394002505e-14,
+  "pass": true
+ }
+}

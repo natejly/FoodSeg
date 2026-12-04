@@ -167,3 +167,16 @@ def test_convexity_matches_the_lowring_item_table():
     import csv
     ref = {int(r["id"]): float(r["convexity"]) for r in csv.DictReader(open(tbl)) if r["arm"] == "T0" and r["rung"] == "B" and r["scene"] == "s901000"}
     assert ref and all(abs(c[g] - ref[g]) < 1e-6 for g in ref)
+
+
+def test_summary_markdown_renders_every_row_kind():
+    sc = {f"s{i}": [10.0 + i % 3, 12.0, 14.0] for i in range(6)}
+    rows = {a: _rows(a, sc) for a in ("BASE", "FROZEN1")}
+    for a in rows:
+        for r in rows[a][0]:
+            r.update(recipe="v1", convex="True", family_fresh="", mesh_in_old_pool="", volume_source="")
+        for r in rows[a][1]:
+            r.update(kcal_ok=1, recipe="v1")
+    S = FS.stats_from_rows(rows["BASE"][0] + rows["FROZEN1"][0], rows["BASE"][1] + rows["FROZEN1"][1], B=100)
+    md = FS.to_md(S)
+    assert "S7_kcal_all_kcal_ok_scenes" in md and "S5_convex" in md and "Prereg mismatches" in md
