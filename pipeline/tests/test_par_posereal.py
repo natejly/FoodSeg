@@ -1,0 +1,614 @@
+"""Tests of the posereal generator, variant builder, gate G1, run plan and run wrapper (docs/POSE_REALISTIC.md section 7; amendment A1).
+
+Synthetic part: numpy only (needs synth.lidar for the library reference).  Real-data part: the stock scans / specs of the lowring study and the T2 arm metadata, skipped when the local copies are absent.
+Run from pipeline/ with the repo root on PYTHONPATH (eval.sam3d_synth_drift imports pipeline.synth):   PYTHONPATH=<repo>:. python -m pytest tests/test_par_posereal.py
+"""
+import dataclasses
+import json
+import os
+import time
+from pathlib import Path
+
+import numpy as np
+import pytest
+
+lidar = pytest.importorskip("synth.lidar")
+PoseNoiseParams, perturb_poses = lidar.PoseNoiseParams, lidar.perturb_poses
+
+from eval import par_posereal as PP                                    # noqa: E402
+from eval import par_posereal_run as PR                                # noqa: E402
+
+A = np.array([[1.0, 0, 0, 0.12], [0, 0, 1.0, -0.21], [0, -1.0, 0, 0.33], [0, 0, 0, 1.0]])    # world (z up) -> ARKit (y up) and a translation
+
+
+def _true_poses(n, radius=0.35, phase=0.0):
+    out = []
+    for i in range(n):
+        az = 2 * np.pi * i / n + phase
+        el = np.radians(42 + 24 * np.sin(3 * az))
+        c = radius * np.array([np.cos(el) * np.cos(az), np.cos(el) * np.sin(az), np.sin(el)])
+        z = c / np.linalg.norm(c)
+        x = np.cross([0, 0, 1.0], z)
+        x /= np.linalg.norm(x)
+        y = np.cross(z, x)
+        T = np.eye(4)
+        T[:3, :3] = np.stack([x, y, z], 1)
+        T[:3, 3] = c
+        out.append(T)
+    return out
+
+
+def _pn(**kw):
+    base = dict(trans_step_m=0.0016, rot_step_deg=0.62, momentum=0.55, jump_p=0.05, jump_m=(0.005, 0.01))
+    base.update(kw)
+    return PoseNoiseParams(**base)
+
+
+def _pn_json(pn):
+    d = dataclasses.asdict(pn)
+    d["jump_m"] = list(d["jump_m"])
+    return d
+
+
+def _row(i, T):
+    return {"index": i, "timestamp": 1.5 * i, "trackingState": "normal", "intrinsics": [[1440.0, 0, 960.5], [0, 1440.0, 720.5], [0, 0, 1]], "transform": T.tolist(), "imageWidth": 1920,
+            "imageHeight": 1440, "depthWidth": 256, "depthHeight": 192, "exposureDuration": 0.01, "exposureOffset": 0.0}
+
+
+def _touch_frame_files(scan: Path, n: int):
+    for sub, ext in PP.FRAME_SUBS:
+        (scan / sub).mkdir(parents=True, exist_ok=True)
+        for i in range(n):
+            (scan / sub / f"{i:06d}.{ext}").write_bytes(b"x")
+    (scan / "gt" / "points.npz").write_bytes(b"x")
+    (scan / "gt" / "masks" / "instances.json").write_text("{}")
+    (scan / "meta.json").write_text(json.dumps({"savedFrames": n}))
+
+
+def make_arm(root, arm, sid="s999001", n=24, seed=7, pn=None, phase=0.0):
+    """<root>/<arm>/{scans,specs}/<sid> in the lowring layout; the exported poses are what synth.finalize writes (world_to_arkit @ perturb_poses(true, rng([seed, scene number, 7]), pn))."""
+    pn = pn or _pn()
+    root = Path(root)
+    true = _true_poses(n, phase=phase)
+    sd, spd = root / arm / "scans" / sid, root / arm / "specs" / sid
+    spd.mkdir(parents=True)
+    sd.mkdir(parents=True)
+    (spd / "spec.json").write_text(json.dumps({"scene_id": sid, "camera": {"c2w": [t.tolist() for t in true], "timestamps": [1.7 * i for i in range(n)]}, "world_to_arkit": A.tolist()}))
+    exp = [A @ T for T in perturb_poses(true, np.random.default_rng([seed, int(sid.lstrip("s")), 7]), pn)]
+    gt = {"scene_id": sid, "world_to_arkit": A.tolist(), "pose_noise": _pn_json(pn), "provenance": {"seed": seed}, "table_plane_arkit": {"normal": [0.0, 1.0, 0.0], "point": (A @ np.array([0, 0, 0, 1.0]))[:3].tolist()}}
+    (sd / "gt.json").write_text(json.dumps(gt))
+    (sd / "frames.jsonl").write_text("".join(json.dumps(_row(i, exp[i])) + "\n" for i in range(n)))
+    _touch_frame_files(sd, n)
+    return sd, true, exp
+
+
+def make_subset(root, parent_arm="T6", arm="T6s", sid="s999001"):
+    """The T6s layout of eval.lowring_subset: rows i % 4 != 3 of the parent renumbered, gt_frame_map / views_subset in gt.json, specs/<sid> a symlink to the parent's."""
+    root = Path(root)
+    par = root / parent_arm / "scans" / sid
+    rows = [json.loads(ln) for ln in (par / "frames.jsonl").read_text().splitlines() if ln.strip()]
+    idx = [i for i in range(len(rows)) if i % 4 != 3]
+    sd = root / arm / "scans" / sid
+    sd.mkdir(parents=True)
+    (root / arm / "specs").mkdir()
+    (root / arm / "specs" / sid).symlink_to((root / parent_arm / "specs" / sid).resolve())
+    gt = json.loads((par / "gt.json").read_text())
+    ds = dict(gt.get("depth_sensor") or {})
+    ds.setdefault("source_scan", str(par))
+    gt["depth_sensor"] = ds
+    gt["gt_frame_map"] = idx
+    gt["views_subset"] = {"n": len(idx), "rule": "t6s", "from": str(par), "indices": idx}
+    (sd / "gt.json").write_text(json.dumps(gt))
+    (sd / "frames.jsonl").write_text("".join(json.dumps(dict(rows[i], index=k)) + "\n" for k, i in enumerate(idx)))
+    _touch_frame_files(sd, len(idx))
+    return sd, idx
+
+
+def PE_A2C():
+    import eval.posefix_poseerr as PEm
+    return PEm.ARKIT_TO_CV
+
+
+def _walk_poses(true, key, pn, **kw):
+    D, info = PP.drift_walk(len(true), np.random.default_rng(key), pn, **kw)
+    return np.array([A @ (D[i] @ true[i]) for i in range(len(true))]), info
+
+
+def _lib(true, key, pn):
+    return np.array([A @ T for T in perturb_poses(true, np.random.default_rng(key), pn)])
+
+
+# ------------------------------------------------------------------------------------------------------------- identity with the library
+@pytest.mark.parametrize("n", [24, 32, 64])
+@pytest.mark.parametrize("seed", [0, 5])
+def test_stock_parameters_reproduce_perturb_poses_to_1e12(n, seed):
+    pn = _pn(jump_p=0.15)
+    true = _true_poses(n)
+    key = [seed, 902004, 7]
+    got, info = _walk_poses(true, key, pn)
+    want = _lib(true, key, pn)
+    assert np.abs(got - want).max() < 1e-12
+    assert len(info["jumps"]) == len(info["stock_jump_frames"])         # at stock every stock jump is applied
+    if n == 64 and seed == 0:
+        assert len(info["jumps"]) > 0, "the jump branch must be exercised"
+
+
+def test_disabled_pose_noise_returns_the_true_poses():
+    true = _true_poses(10)
+    D, info = PP.drift_walk(10, np.random.default_rng(1), _pn(enabled=False), rho=0.5)
+    assert np.array_equal(D, np.tile(np.eye(4), (10, 1, 1))) and not info["jumps"]
+    assert np.abs(np.array([A @ (D[i] @ true[i]) for i in range(10)]) - _lib(true, [1, 2, 7], _pn(enabled=False))).max() == 0
+
+
+@pytest.mark.parametrize("n", [24, 64])
+def test_rho_half_equals_library_with_halved_rotation_step(n):
+    pn = _pn(jump_p=0.15)
+    true = _true_poses(n)
+    key = [3, 902008, 7]
+    got, _ = _walk_poses(true, key, pn, rho=0.5)
+    want = _lib(true, key, dataclasses.replace(pn, rot_step_deg=pn.rot_step_deg * 0.5))
+    assert np.abs(got - want).max() < 1e-12
+
+
+def test_scales_equal_library_with_scaled_parameters_without_jumps():
+    """tau x lam on the translation steps, rho x lam on the rotation steps; with no jumps there is no discrete thinning, so the library with scaled steps is the reference."""
+    pn = _pn(jump_p=0.0)
+    true = _true_poses(48)
+    key = [4, 902012, 7]
+    rho, tau, lam, kap = 0.5, 0.8, float(np.sqrt(24 / 48)), 0.7
+    got, _ = _walk_poses(true, key, pn, rho=rho, tau=tau, lam=lam, kappa=kap)
+    want = _lib(true, key, dataclasses.replace(pn, trans_step_m=pn.trans_step_m * tau * lam * kap, rot_step_deg=pn.rot_step_deg * rho * lam * kap))
+    assert np.abs(got - want).max() < 1e-12
+
+
+def test_growth_factors_against_tdsim_views(tmp_path):
+    """G_fix = the `_resc` rule of eval.tdsim_views: steps x sqrt(24 / N), jump probability x 24 / N.  Compared with exported_rows(scale) on a scan: exactly when there are no jumps, and up to the first
+    frame at which the stock process has a jump that the thinned one drops (the library does not draw that jump, so its stream is one jump behind from there on)."""
+    tv = pytest.importorskip("eval.tdsim_views")
+    for n in (24, 32, 64):
+        assert PP.growth_factor("fix", n) == float(np.sqrt(24 / n)) and PP.growth_factor("time", n) == 1.0
+        assert abs(PP.growth_factor("fix", n) ** 2 - 24 / n) < 1e-15
+    for tag, jump_p in (("a", 0.0), ("b", 0.12)):
+        root = tmp_path / tag
+        sd, true, _ = make_arm(root, "T6", n=64, seed=11, pn=_pn(jump_p=jump_p))
+        inp = PP.load_inputs(sd)
+        lam = PP.growth_factor("fix", 64)
+        ref = np.array(tv.exported_rows(sd, root / "T6", lam), float)
+        got, info = PP.make_poses(inp, PP.Cond("x", "gen", 0, growth="fix"))
+        stock, applied = info["stock_jump_frames"], {j["frame"] for j in info["jumps"]}
+        first_drop = next((f for f in stock if f not in applied), len(true))
+        assert np.abs(got[:first_drop + 1] - ref[:first_drop + 1]).max() < 1e-12
+        if jump_p == 0.0:
+            assert first_drop == len(true) and np.abs(got - ref).max() < 1e-12
+        else:
+            assert len(stock) > len(applied) >= 0 and first_drop < len(true)
+
+
+def test_thinned_jumps_are_a_subset_of_the_stock_jumps():
+    pn = _pn(jump_p=0.3)
+    true = _true_poses(64)
+    strict = False
+    for seed in range(8):
+        key = [seed, 902016, 7]
+        _, s_stock = _walk_poses(true, key, pn)
+        _, s_thin = _walk_poses(true, key, pn, lam=PP.growth_factor("fix", 64))
+        assert s_thin["stock_jump_frames"] == s_stock["stock_jump_frames"]             # the stream stays aligned
+        stock = {j["frame"]: j["vec_m"] for j in s_stock["jumps"]}
+        thin = {j["frame"]: j["vec_m"] for j in s_thin["jumps"]}
+        assert set(thin) <= set(stock) and all(thin[f] == stock[f] for f in thin)       # same frames, same vectors
+        strict |= len(thin) < len(stock)
+    assert strict, "at 24 / 64 of the stock rate some seed must drop a jump"
+    # kappa scales the magnitude of the retained jumps
+    _, s_half = _walk_poses(true, [0, 902016, 7], pn, kappa=0.5)
+    _, s_one = _walk_poses(true, [0, 902016, 7], pn)
+    assert np.allclose([j["vec_m"] for j in s_half["jumps"]], 0.5 * np.array([j["vec_m"] for j in s_one["jumps"]]), atol=1e-15, rtol=0)
+
+
+def test_replicate_streams():
+    assert PP.stream_key(902, 902004, 0) == [902, 902004, 7] and PP.stream_key(902, 902004, 2) == [902, 902004, 7, 2]
+    pn, true = _pn(), _true_poses(24)
+    r0, _ = _walk_poses(true, PP.stream_key(1, 5, 0), pn)
+    r1, _ = _walk_poses(true, PP.stream_key(1, 5, 1), pn)
+    assert np.abs(r0 - r1).max() > 1e-4 and np.array_equal(r0, _walk_poses(true, PP.stream_key(1, 5, 0), pn)[0])
+
+
+# ------------------------------------------------------------------------------------------------------------- scan level: kappa 0, gates, subset, anchor
+def test_kappa_zero_is_the_spec_gt_exactly_and_gate_g1_passes(tmp_path):
+    sd, true, exp = make_arm(tmp_path, "T2", n=32, pn=_pn(jump_p=0.1))
+    inp = PP.load_inputs(sd)
+    E0, _ = PP.make_poses(inp, PP.ZERO)
+    from eval.gsr_common import spec_gt_poses
+    assert np.array_equal(E0, spec_gt_poses(sd)) and np.array_equal(E0, np.array([A @ t for t in true]))
+    E, _ = PP.make_poses(inp, PP.STOCK)
+    assert np.abs(E - np.array(exp)).max() < 1e-12
+    rec = PP.check_scan(sd, tmp_path)
+    assert rec["ok"] and rec["dev_stock"] < 1e-12 and rec["dev_kappa0"] == 0.0 and rec["N"] == 32 and rec["recipe"] is None and rec["missing_files"] == 0
+
+
+def test_gate_g1_detects_a_scan_that_is_not_the_stock_walk(tmp_path):
+    sd, _, exp = make_arm(tmp_path, "T2", n=24)
+    rows = [json.loads(ln) for ln in (sd / "frames.jsonl").read_text().splitlines() if ln.strip()]
+    rows[5]["transform"][0][3] += 2e-9                                   # above the 1e-9 threshold
+    (sd / "frames.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows))
+    rec = PP.check_scan(sd, tmp_path)
+    assert not rec["ok"] and any("stock regeneration" in r for r in rec["reasons"])
+    (sd / "frames.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows[:-1]))
+    assert not PP.check_scan(sd, tmp_path)["ok"]                         # frame count differs from the spec
+    os.remove(sd / "rgb" / "000003.jpg")
+    (sd / "frames.jsonl").write_text("".join(json.dumps(_row(i, np.array(exp[i]))) + "\n" for i in range(24)))
+    rec = PP.check_scan(sd, tmp_path)
+    assert not rec["ok"] and rec["missing_files"] == 1 and any("missing files" in r for r in rec["reasons"])
+
+
+def test_recipe_in_the_spec_is_reported(tmp_path):
+    sd, _, _ = make_arm(tmp_path, "T0", n=24)
+    sp = sd.parent.parent / "specs" / sd.name / "spec.json"
+    s = json.loads(sp.read_text())
+    s["recipe"] = {"name": "v2", "flags": ["rot"]}
+    sp.write_text(json.dumps(s))
+    assert PP.check_scan(sd, tmp_path)["recipe"] == {"name": "v2", "flags": ["rot"]}
+
+
+@pytest.mark.parametrize("tag", ["G", "RF", "R1", "R2", "RT", "K25", "K50", "RFk1", "RFk2", "RFlo", "RFhi"])
+def test_t6s_poses_are_the_parents_at_the_kept_indices(tmp_path, tag):
+    par, true, exp = make_arm(tmp_path, "T6", n=64, pn=_pn(jump_p=0.12))
+    sub, idx = make_subset(tmp_path)
+    assert idx == [i for i in range(64) if i % 4 != 3] and len(idx) == 48
+    ip, isub = PP.load_inputs(par), PP.load_inputs(sub)
+    assert isub.subset and isub.n == 64 and not ip.subset
+    Ep, _ = PP.make_poses(ip, PP.CONDS[tag])
+    Es, info = PP.make_poses(isub, PP.CONDS[tag])
+    assert Es.shape == (48, 4, 4) and np.array_equal(Es, Ep[idx])
+    if tag != "G":
+        assert info["N"] == 64                                           # T6s inherits the factor of its parent T6
+    rec = PP.check_scan(sub, tmp_path)
+    assert rec["ok"] and rec["dev_parent"] < 1e-12 and rec["subset"] and rec["N"] == 64
+
+
+def test_conditions_arithmetic_on_a_scan(tmp_path):
+    """RF = rho 0.5, G_fix, anchor; R1 = rho 0.5, G_time, no anchor (== library with rot x 0.5 at N = 24); K50 halves rho, tau and the jump magnitude on the stock law; replicates differ."""
+    sd, true, exp = make_arm(tmp_path, "T0", n=24, pn=_pn(jump_p=0.2))
+    inp = PP.load_inputs(sd)
+    r1, _ = PP.make_poses(inp, PP.CONDS["R1"])
+    assert np.abs(r1 - _lib(true, [7, 999001, 7], dataclasses.replace(inp.pn, rot_step_deg=inp.pn.rot_step_deg * 0.5))).max() < 1e-12
+    rf, info = PP.make_poses(inp, PP.CONDS["RF"])
+    assert info["lam"] == 1.0 and "anchor" in info and info["anchor"]["up_tilt_after_deg"] < 1e-9           # N = 24: G_fix = G_time, the anchor is the only difference
+    rf0 = rf.copy()
+    assert np.abs(rf - r1).max() > 1e-6 and np.allclose(rf[:, :3, 3].std(0), r1[:, :3, 3].std(0), rtol=0.2)
+    k50, _ = PP.make_poses(inp, PP.CONDS["K50"])
+    k0, k1 = PP.make_poses(inp, PP.ZERO)[0], PP.make_poses(inp, PP.STOCK)[0]
+    e50, e1 = np.linalg.norm(k50[:, :3, 3] - k0[:, :3, 3], axis=1), np.linalg.norm(k1[:, :3, 3] - k0[:, :3, 3], axis=1)
+    assert e50.max() < e1.max() and e50.max() > 0.2 * e1.max()
+    assert np.abs(PP.make_poses(inp, PP.CONDS["RFk1"])[0] - rf0).max() > 1e-4
+    assert PP.make_poses(inp, PP.CONDS["RF"])[1]["stream_key"] == [7, 999001, 7] and PP.make_poses(inp, PP.CONDS["RFk2"])[1]["stream_key"] == [7, 999001, 7, 2]
+
+
+def test_anchor_matches_gravity_anchored_exported_on_a_full_scan(tmp_path):
+    H = pytest.importorskip("eval.posefix_harness")
+    pytest.importorskip("pipeline.synth.lidar")                          # eval.sam3d_synth_drift (the harness GT) imports it: needs the repo root on PYTHONPATH
+    sd, true, exp = make_arm(tmp_path, "T0", n=24, pn=_pn(rot_step_deg=0.88, jump_p=0.1))
+    want = H.gravity_anchored_exported(sd)                               # exact only for a full unscaled scan: this is that case
+    inp = PP.load_inputs(sd)
+    E = np.array([r["transform"] for r in inp.rows], float)
+    got, info = PP.gravity_anchor(E, inp.G, inp.gt["table_plane_arkit"]["normal"], inp.gt["table_plane_arkit"]["point"])
+    assert np.abs(got - want).max() < 1e-9
+    assert info["up_tilt_before_deg"] > 0.1 and info["up_tilt_after_deg"] < 1e-9
+    d = np.linalg.norm(np.diff(got[:, :3, 3], axis=0), axis=1)           # relative poses unchanged
+    assert np.allclose(d, np.linalg.norm(np.diff(E[:, :3, 3], axis=0), axis=1), atol=1e-12)
+
+
+def test_anchor_levels_the_true_up_and_keeps_relative_poses(tmp_path):
+    sd, true, exp = make_arm(tmp_path, "T2", n=32, pn=_pn(rot_step_deg=0.9))
+    inp = PP.load_inputs(sd)
+    E = np.array([r["transform"] for r in inp.rows], float)
+    out, info = PP.gravity_anchor(E, inp.G, [0, 1.0, 0], inp.gt["table_plane_arkit"]["point"])
+    R, t = PP.PE.umeyama(out[:, :3, 3], inp.G[:, :3, 3])
+    up_in_out_frame = R.T @ np.array([0, 1.0, 0])
+    assert np.degrees(np.arccos(np.clip(up_in_out_frame[1], -1, 1))) < 1e-6
+    rel_in = np.einsum("nij,njk->nik", np.linalg.inv(E[:-1]), E[1:])
+    rel_out = np.einsum("nij,njk->nik", np.linalg.inv(out[:-1]), out[1:])
+    assert np.abs(rel_in - rel_out).max() < 1e-12
+
+
+# ------------------------------------------------------------------------------------------------------------- variants
+def test_variant_is_a_symlink_copy_and_only_the_transform_differs(tmp_path):
+    sd, true, exp = make_arm(tmp_path, "T2", n=32, pn=_pn(jump_p=0.1))
+    orig_names = sorted(p.name for p in sd.iterdir())
+    inp = PP.load_inputs(sd)
+    var_root = tmp_path / "par" / "arms"
+    meta = PP.gen_variant(inp, "T2", PP.CONDS["RF"], var_root)
+    out = var_root / "T2__RF" / "scans" / sd.name
+    assert meta["complete"] and (out / "par_pose.json").exists()
+    assert sorted(p.name for p in out.iterdir()) == sorted(orig_names + ["par_pose.json"])
+    for name in orig_names:
+        if name == "frames.jsonl":
+            continue
+        assert (out / name).is_symlink() and (out / name).resolve() == (sd / name).resolve()
+    a = [json.loads(ln) for ln in (sd / "frames.jsonl").read_text().splitlines() if ln.strip()]
+    b = [json.loads(ln) for ln in (out / "frames.jsonl").read_text().splitlines() if ln.strip()]
+    assert len(a) == len(b) == 32
+    for x, y in zip(a, b):
+        assert list(x) == list(y) and {k: v for k, v in x.items() if k != "transform"} == {k: v for k, v in y.items() if k != "transform"}
+    assert any(x["transform"] != y["transform"] for x, y in zip(a, b))
+    # bytes: re-serialising the original rows with their own transforms gives the original file; with the new transforms only the transform fields change
+    assert "".join(json.dumps(r) + "\n" for r in a) == (sd / "frames.jsonl").read_text()
+    strip = lambda t: "".join(json.dumps({k: v for k, v in json.loads(ln).items() if k != "transform"}) + "\n" for ln in t.splitlines())     # noqa: E731
+    assert strip((sd / "frames.jsonl").read_text()) == strip((out / "frames.jsonl").read_text())
+    # the specs directory is linked next to the variant so that spec_gt_poses finds the GT of the variant itself
+    from eval.gsr_common import spec_gt_poses
+    assert (var_root / "T2__RF" / "specs").is_symlink() and np.array_equal(spec_gt_poses(out), inp.G)
+    # a second call is a no-op (complete variant, same parameters), --force rebuilds
+    mtime = (out / "par_pose.json").stat().st_mtime_ns
+    time.sleep(0.05)
+    assert PP.gen_variant(inp, "T2", PP.CONDS["RF"], var_root)["params"] == meta["params"] and (out / "par_pose.json").stat().st_mtime_ns == mtime
+    PP.gen_variant(inp, "T2", PP.CONDS["RF"], var_root, force=True)
+    assert (out / "par_pose.json").stat().st_mtime_ns != mtime
+    assert meta["qa"]["raw_t_med"] > 0 and meta["walk"]["anchor"]["up_tilt_after_deg"] < 1e-9 and meta["N"] == 32 and meta["params"]["anchor"] is True
+
+
+def test_variant_of_stock_parameters_writes_the_original_poses(tmp_path):
+    """The generator at stock parameters, written as a variant, is the scan's own frames.jsonl up to float noise: the study's plumbing identity (C0 would be this)."""
+    sd, true, exp = make_arm(tmp_path, "T0", n=24)
+    inp = PP.load_inputs(sd)
+    E, _ = PP.make_poses(inp, PP.STOCK)
+    out = PP.build_variant(inp, E, tmp_path / "v" / "scans" / sd.name, {"x": 1})
+    a = np.array([json.loads(ln)["transform"] for ln in (sd / "frames.jsonl").read_text().splitlines() if ln.strip()])
+    b = np.array([json.loads(ln)["transform"] for ln in (out / "frames.jsonl").read_text().splitlines() if ln.strip()])
+    assert np.abs(a - b).max() < 1e-12
+
+
+def test_gen_cli_writes_every_variant_of_every_arm(tmp_path):
+    root = tmp_path / "arms"
+    make_arm(root, "T0", n=24)
+    make_arm(root, "T2", n=32)
+    make_arm(root, "T6", n=64)
+    make_subset(root)
+    rc = PP.main(["gen", "--scene", "s999001", "--orig-root", str(root), "--out", str(tmp_path / "var")])
+    assert rc == 0
+    got = sorted(p.name for p in (tmp_path / "var").iterdir())
+    want = sorted(f"{arm}__{t}" for arm in PP.ARMS for t in PP.variants_for(arm))
+    assert got == want and len(want) == 9 + 11 * 3
+    for arm in PP.ARMS:
+        for t in PP.variants_for(arm):
+            side = json.loads((tmp_path / "var" / f"{arm}__{t}" / "scans" / "s999001" / "par_pose.json").read_text())
+            assert side["arm"] == arm and side["params"]["tag"] == t and side["complete"]
+            assert side["N"] == {"T0": 24, "T2": 32, "T6s": 64, "T6": 64}[arm]
+    assert PP.main(["gen", "--scene", "s999001", "--orig-root", str(root), "--out", str(tmp_path / "var"), "--arms", "T0", "--tags", "RF,R2"]) == 0      # R2 is not generated for T0
+    assert PP.main(["gen", "--scene", "s999002", "--orig-root", str(root), "--out", str(tmp_path / "var"), "--arms", "T0"]) == 1                     # missing scan
+
+
+def test_check_cli_reports_g1_over_all_arms(tmp_path):
+    root = tmp_path / "arms"
+    make_arm(root, "T0", n=24)
+    make_arm(root, "T2", n=32)
+    make_arm(root, "T6", n=64)
+    make_subset(root)
+    (tmp_path / "scenes.txt").write_text("s999001\n")
+    assert PP.main(["check", "--orig-root", str(root), "--scenes", str(tmp_path / "scenes.txt"), "--out", str(tmp_path / "g1.json")]) == 0
+    rep = json.loads((tmp_path / "g1.json").read_text())
+    assert rep["ok"] and rep["n_scans"] == 4 and rep["frames_per_arm"] == {"T0": [24], "T2": [32], "T6s": [48], "T6": [64]} and rep["N_per_arm"]["T6s"] == [64]
+    assert rep["n_with_recipe"] == 0 and rep["max_dev_kappa0"] == 0.0
+    (tmp_path / "scenes.txt").write_text("s999001\ns999009\n")
+    assert PP.main(["check", "--orig-root", str(root), "--scenes", str(tmp_path / "scenes.txt"), "--out", str(tmp_path / "g1b.json")]) == 1      # four scans missing
+
+
+# ------------------------------------------------------------------------------------------------------------- conditions, plan, compute plan
+def test_condition_table_matches_the_preregistration():
+    per_arm = {a: PP.variants_for(a) for a in PP.ARMS}
+    assert len(per_arm["T0"]) == 9 and all(len(per_arm[a]) == 11 for a in ("T2", "T6s", "T6"))
+    counts = {t: sum(t in v for v in per_arm.values()) for t in PP.CONDS if PP.CONDS[t].kind in ("gt", "gen")}
+    assert counts == {"G": 4, "RF": 4, "R1": 4, "R2": 3, "RT": 3, "K25": 4, "K50": 4, "RFk1": 4, "RFk2": 4, "RFlo": 4, "RFhi": 4}
+    assert sum(counts.values()) == 42                                    # 42 variant directories per scene, 882 for 21 scenes
+    assert PP.resolve("T0", "R2") == "R1" and PP.resolve("T0", "RT") == "RF" and PP.resolve("T0", "R2off") == "R1off" and PP.resolve("T2", "R2") == "R2"
+    c = PP.CONDS
+    assert (c["RF"].rho, c["RF"].tau, c["RF"].growth, c["RF"].anchor, c["RF"].kappa, c["RF"].rep) == (0.5, 1.0, "fix", True, 1.0, 0)
+    assert (c["R1"].rho, c["R1"].growth, c["R1"].anchor) == (0.5, "time", False) and (c["R2"].growth, c["R2"].anchor) == ("fix", False) and (c["RT"].growth, c["RT"].anchor) == ("time", True)
+    assert (c["K25"].kappa, c["K50"].kappa, c["K25"].rho, c["K25"].growth, c["K25"].anchor) == (0.25, 0.5, 1.0, "time", False)
+    assert (c["RFlo"].rho, c["RFhi"].rho, c["RFk1"].rep, c["RFk2"].rep) == (0.25, 1.0, 1, 2) and all(c[t].anchor and c[t].growth == "fix" for t in ("RFk1", "RFk2", "RFlo", "RFhi"))
+    assert [t for t, x in c.items() if x.kind == "twin"] == ["C0off", "RFoff", "R1off", "R2off"] and not any(c[t].refine for t in ("C0off", "RFoff", "R1off", "R2off"))
+
+
+def test_plan_reproduces_the_declared_seconds_per_scene(tmp_path):
+    """Section 7: seconds per scene 1282 (tier 1), 1894 (tier 2), 1584 (tier 3) from the published medians per arm (refinement on: T0 86, T2 81, T6s 86, T6 143; off: 8, 8, 13, 18)."""
+    on, off = {"T0": 86, "T2": 81, "T6s": 86, "T6": 143}, {"T0": 8, "T2": 8, "T6s": 13, "T6": 18}
+    sec = {}
+    for tier in (1, 2, 3):
+        runs = PP.plan(str(tier), list(PP.ARMS), "s902000", tmp_path / "o", tmp_path / "v", tmp_path / "l")
+        sec[tier] = sum((on if r["refine"] == "on" else off)[r["tag"].split("__")[0]] for r in runs)
+        assert all(r["rungs"] == "B" for r in runs)
+    assert sec == {1: 1282, 2: 1894, 3: 1584}
+    n = {t: len(PP.plan(str(t), list(PP.ARMS), "s902000", tmp_path / "o", tmp_path / "v", tmp_path / "l")) for t in (1, 2, 3)}
+    assert n == {1: 20, 2: 25, 3: 16}
+
+
+def test_plan_scan_dirs_and_smoke(tmp_path):
+    o, v = tmp_path / "o", tmp_path / "v"
+    runs = {r["tag"]: r for r in PP.plan("1", ["T2"], "s902000", o, v, tmp_path / "l")}
+    assert runs["T2__C0"]["scan"] == str(o / "T2" / "scans" / "s902000") == runs["T2__C0off"]["scan"]
+    assert runs["T2__G"]["scan"] == str(v / "T2__G" / "scans" / "s902000")
+    assert runs["T2__RF"]["scan"] == runs["T2__RFoff"]["scan"] == str(v / "T2__RF" / "scans" / "s902000")
+    assert (runs["T2__RF"]["refine"], runs["T2__RFoff"]["refine"]) == ("on", "off")
+    assert (tmp_path / "l" / "T2__RF.s902000.txt").read_text() == f"T2__RF\t{v / 'T2__RF' / 'scans' / 's902000'}\n"
+    sm = {r["tag"]: r for r in PP.plan("smoke", ["T0", "T6"], "s902004", o, v, tmp_path / "l")}
+    assert sorted(sm) == ["T0__C0", "T0__G", "T6__C0", "T6__G"] and sm["T0__C0"]["rungs"] == "B,P" and sm["T6__G"]["rungs"] == "B"
+    cons = PP.plan("cons", list(PP.ARMS), "s902004", o, v, tmp_path / "l")
+    assert [r["tag"] for r in cons] == ["T0__C0", "T0__R1", "T0__RF", "T6__C0", "T6__RF"]
+    t2 = {r["tag"] for r in PP.plan("2", ["T0"], "s902000", o, v, tmp_path / "l")}
+    assert t2 == {"T0__R1", "T0__K25", "T0__K50", "T0__R1off"}          # T0's R2 / RT / R2off are R1 / RF / R1off
+    assert PP.main(["plan", "--tier", "1", "--arms", "T0", "--scene", "s902000", "--orig-root", str(o), "--var-root", str(v), "--lists", str(tmp_path / "l2")]) == 0
+
+
+# ------------------------------------------------------------------------------------------------------------- the harness gt_poses is never called
+def test_the_harness_gt_poses_is_never_called_on_the_variant_path(tmp_path, monkeypatch):
+    sd, _, _ = make_arm(tmp_path / "o", "T2", n=32, pn=_pn(jump_p=0.1))
+    make_arm(tmp_path / "o", "T6", n=64)
+    make_subset(tmp_path / "o")
+
+    def boom(*a, **k):
+        raise AssertionError("harness gt_poses called")
+    import eval.gsr_common as GC
+    import eval.posefix_poseerr as PEm
+    import eval.sam3d_synth_drift as D
+    import eval.posefix_harness as H
+    for obj, name in ((D, "gt_poses"), (H, "scene_poses"), (PEm, "load_scene"), (GC, "gt_poses")):
+        monkeypatch.setattr(obj, name, boom)
+    for arm in ("T2", "T6", "T6s"):
+        scan = tmp_path / "o" / arm / "scans" / "s999001"
+        inp = PP.load_inputs(scan)
+        for t in PP.variants_for(arm):
+            PP.gen_variant(inp, arm, PP.CONDS[t], tmp_path / "v")
+        assert PP.check_scan(scan, tmp_path / "o")["ok"]
+        # the wrapper's sidecar builder: poses given / used against the spec GT
+        rows = inp.rows
+        box = {"idx": [int(r["index"]) for r in rows], "given_cv": np.array([np.array(r["transform"]) @ PE_A2C() for r in rows]), "info": {"mode": "refused", "gain_all": 0.01}}
+        box["used_cv"] = box["given_cv"]
+        side = PR.build_sidecar(scan, "B", {}, box, inp.G, rows, 1.0)
+        assert side["refine_mode"] == "refused" and "qa_error" not in side and side["given"]["rigid_t_med"] > 0
+
+
+# ------------------------------------------------------------------------------------------------------------- the run wrapper
+def _rows(n=6):
+    rng = np.random.default_rng(0)
+    G, Pg = [], []
+    for T in _true_poses(n):
+        g = A @ T
+        G.append(g)
+        p = g.copy()
+        p[:3, 3] += rng.normal(0, 0.003, 3)
+        Pg.append(p)
+    rows = [_row(i, Pg[i]) for i in range(n)]
+    return np.array(G), np.array(Pg), rows
+
+
+def test_build_sidecar_modes_and_pose_error_summaries(tmp_path):
+    G, Pg, rows = _rows()
+    a2c = PE_A2C()
+    cv = np.array([p @ a2c for p in Pg])
+    used = cv.copy()
+    used[:, :3, 3] += 0.002                                                  # an accepted refinement that moved every camera by a fixed offset
+    box = {"idx": list(range(6)), "given_cv": cv, "used_cv": used, "pr_calls": 1,
+           "info": {"mode": "refine", "gain_obj": 0.4, "n_views": 6, "timing": {"x": 1.0}, "stages": [1], "reason": "ok", "nested": {"a": 1}},
+           "support": {"plane": {"tilt_deg": 0.7, "gravity_fallback": False, "n_inliers": 100, "level_w": 1.0}, "pose_correct": {"mode": "off", "refine": {"mode": "refine"}}}}
+    side = PR.build_sidecar(tmp_path / "s999001", "B", {}, box, G, rows, 12.3)
+    assert side["refine_mode"] == "refine" and side["refine_requested"] and side["refine_mode_from_result"] == "refine" and side["seconds"] == 12.3
+    assert "timing" not in side["refine_info"] and "nested" not in side["refine_info"] and side["refine_info"]["gain_obj"] == 0.4
+    assert side["plane"] == {"tilt_deg": 0.7, "gravity_fallback": False, "n_inliers": 100, "level_w": 1.0}
+    assert side["moved"]["t_mm_med"] == pytest.approx(2.0 * np.sqrt(3), rel=1e-9) and side["moved"]["r_deg_max"] < 1e-9
+    assert side["given"]["raw_t_med"] == pytest.approx(np.median(np.linalg.norm(Pg[:, :3, 3] - G[:, :3, 3], axis=1)) * 1e3, rel=1e-9)
+    assert side["used"]["raw_t_med"] != side["given"]["raw_t_med"] and set(side["given"]) >= {"rigid_t_med", "rigid_r_med", "raw_t_med", "raw_r_med"}
+    json.dumps(side)
+    # refinement switched off (twins, rung P): the fusion used the given poses
+    off = PR.build_sidecar(tmp_path / "s999001", "B", {"pose_refine": False}, {}, G, rows)
+    assert off["refine_mode"] == "off" and off["given"] == off["used"] and off["moved"]["t_mm_max"] == 0.0 and not off["refine_requested"]
+    assert PR.build_sidecar(tmp_path / "s999001", "P", {}, {}, G, rows)["refine_mode"] == "off"
+    assert PR.build_sidecar(tmp_path / "s999001", "B", {}, {}, G, rows)["refine_mode"] == "not_called"
+    assert "qa_error" in PR.build_sidecar(tmp_path / "s999001", "B", {}, {}, None, rows) and "qa_error" in PR.build_sidecar(tmp_path / "s999001", "B", {}, {}, G[:3], rows)
+
+
+def test_hooks_record_the_refinement_without_changing_it(tmp_path):
+    PRm = pytest.importorskip("foodscan.pose_refine")
+    RM = pytest.importorskip("foodscan.run_meal")
+    G, Pg, rows = _rows(4)
+    a2c = PE_A2C()
+
+    class _F:
+        def __init__(self, i, T):
+            self.index, self.T_cw = i, T
+    scan = type("S", (), {})()
+    scan.frames = [_F(i, Pg[i] @ a2c) for i in range(4)]
+    out_poses = {}
+    for i in range(4):
+        T = scan.frames[i].T_cw.copy()
+        T[:3, 3] += 0.001 * (i > 1)
+        out_poses[i] = T
+    calls = []
+
+    def fake_refine(scan_, **kw):
+        calls.append(kw)
+        return out_poses, {"mode": "refine", "move_mm_med": 1.0}
+
+    def fake_run(*a, **k):
+        return {"support": {"plane": {"tilt_deg": 0.3, "gravity_fallback": True}}, "items": []}
+    old = (PRm.pose_refine, RM.run)
+    PRm.pose_refine, RM.run = fake_refine, fake_run
+    try:
+        box: dict = {}
+        with PR.install_hooks(box):
+            assert PRm.pose_refine is not fake_refine and RM.run is not fake_run
+            o, info = PRm.pose_refine(scan, up_hint=(0, 1.0, 0), raw=True)
+            r = RM.run("x", poses="arkit")
+        assert PRm.pose_refine is fake_refine and RM.run is fake_run               # restored
+    finally:
+        PRm.pose_refine, RM.run = old
+    assert o is out_poses and info["mode"] == "refine" and r["items"] == [] and calls == [{"up_hint": (0, 1.0, 0), "raw": True}]
+    assert box["idx"] == [0, 1, 2, 3] and np.array_equal(box["given_cv"][1], Pg[1] @ a2c) and np.allclose(box["used_cv"][3][:3, 3] - box["given_cv"][3][:3, 3], 0.001)
+    side = PR.build_sidecar(tmp_path / "s999001", "B", {}, box, G, rows)
+    assert side["refine_mode"] == "refine" and side["plane"]["gravity_fallback"] is True and side["moved"]["t_mm_max"] > 0
+
+
+def test_wrapper_arms_the_hooks_per_scan_and_writes_the_sidecar(tmp_path, monkeypatch):
+    """main() = lowring_run.main with run_scene wrapped: a stub run_scene stands in for the pipeline; the sidecar lands next to the run json, the run's own return value is untouched."""
+    sd, true, exp = make_arm(tmp_path / "o", "T2", n=24, sid="s999001")
+    from eval import lowring_run as LR
+    from eval import surfbias_run as SB
+    seen = {}
+
+    def stub_run_scene(sd_, sset, rung, out_root, tag, kw, *a, **k):
+        import foodscan.pose_refine as PRm
+        seen["hooked"] = PRm.pose_refine.__name__ == "cap"
+        return {"scene": Path(sd_).name, "items": [], "rung": rung, "tag": tag}
+
+    def stub_lowring_main(argv):
+        res = SB.run_scene(Path(argv[0]), "T2__C0", "B", Path(argv[1]), "T2__C0", {"pose_refine": False})
+        seen["res"] = res
+    pytest.importorskip("foodscan.pose_refine")
+    monkeypatch.setattr(SB, "run_scene", stub_run_scene)
+    monkeypatch.setattr(LR, "main", stub_lowring_main)
+    PR.main([str(sd), str(tmp_path / "out")])
+    assert seen["hooked"] and seen["res"] == {"scene": "s999001", "items": [], "rung": "B", "tag": "T2__C0"}
+    side = json.loads((tmp_path / "out" / "T2__C0" / "B" / "T2__C0" / "s999001.pose.json").read_text())
+    assert side["refine_mode"] == "off" and side["given"]["raw_t_med"] > 0 and side["n_frames"] == 24
+    assert SB.run_scene is stub_run_scene                                  # restored after main()
+
+
+# ------------------------------------------------------------------------------------------------------------- real data (skipped when the local copies are absent)
+STOCK_SCANS = Path(os.environ.get("PAR_TEST_STOCK", "/home/nate/data/foodseg/scans"))
+STOCK_ROOT = Path(os.environ.get("PAR_TEST_STOCK_ROOT", "/home/nate/data/foodseg_main/lowring/stock_root"))
+T2_META = Path(os.environ.get("PAR_TEST_T2", "/home/nate/data/foodseg_main/lowring/arm_meta"))
+PLATES = ["s901000", "s901004", "s902000", "s902016", "s902056"]
+
+
+@pytest.mark.skipif(not (STOCK_SCANS / PLATES[0] / "gt.json").exists() or not (STOCK_ROOT / "specs" / PLATES[0] / "spec.json").exists(), reason="local stock scans / specs absent")
+@pytest.mark.parametrize("sid", PLATES)
+def test_real_t0_scan_gate_g1_and_variants(sid, tmp_path, monkeypatch):
+    """T0 = the stock 24-frame scans: the generator at stock parameters reproduces the published exported poses; kappa = 0 is the spec GT; G_fix = stock at N = 24."""
+    monkeypatch.setenv("GSR_GEN", str(STOCK_ROOT))
+    rec = PP.check_scan(STOCK_SCANS / sid, integrity=False)
+    assert rec["ok"], rec["reasons"]
+    assert rec["N"] == 24 and rec["dev_stock"] < 1e-9 and rec["dev_kappa0"] == 0.0 and rec["recipe"] is None
+    inp = PP.load_inputs(STOCK_SCANS / sid)
+    assert np.abs(PP.make_poses(inp, PP.Cond("x", "gen", 0, growth="fix"))[0] - np.array([r["transform"] for r in inp.rows])).max() < 1e-9
+    rf, info = PP.make_poses(inp, PP.CONDS["RF"])
+    assert info["anchor"]["up_tilt_after_deg"] < 1e-9 and info["anchor"]["up_tilt_before_deg"] > 0.0
+    assert PP.qa_summary(rf, inp.G)["raw_t_med"] > 0
+    H = pytest.importorskip("eval.posefix_harness")                      # the anchor against the library function on the real scan (full scan, unscaled drift: the harness GT is exact here)
+    pytest.importorskip("pipeline.synth.lidar")
+    E = np.array([r["transform"] for r in inp.rows], float)
+    got, _ = PP.gravity_anchor(E, inp.G, inp.gt["table_plane_arkit"]["normal"], inp.gt["table_plane_arkit"]["point"])
+    assert np.abs(got - H.gravity_anchored_exported(STOCK_SCANS / sid)).max() < 1e-9
+
+
+@pytest.mark.skipif(not (T2_META / "T2" / PLATES[2] / "gt.json").exists() or not (T2_META / "T2_specs" / PLATES[2] / "spec.json").exists(), reason="local T2 arm metadata absent")
+@pytest.mark.parametrize("sid", PLATES[2:])
+def test_real_t2_scan_gate_g1(sid, tmp_path):
+    """T2 = the 24 stock frames + 8 appended: 32 frames, N = 32, shared frames unchanged; the stock regeneration reproduces its exported poses."""
+    root = tmp_path / "arms" / "T2"
+    (root / "scans").mkdir(parents=True)
+    (root / "scans" / sid).symlink_to(T2_META / "T2" / sid)
+    (root / "specs").symlink_to(T2_META / "T2_specs")
+    rec = PP.check_scan(root / "scans" / sid, integrity=False)
+    assert rec["ok"], rec["reasons"]
+    assert rec["N"] == 32 and rec["n_rows"] == 32 and rec["dev_stock"] < 1e-9 and rec["dev_kappa0"] == 0.0
+    inp = PP.load_inputs(root / "scans" / sid)
+    lam = PP.make_poses(inp, PP.CONDS["R2"])[1]["lam"]
+    assert lam == pytest.approx(np.sqrt(24 / 32))

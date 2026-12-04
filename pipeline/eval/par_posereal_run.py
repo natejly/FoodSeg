@@ -1,0 +1,163 @@
+"""Thin wrapper over `eval.lowring_run.main` (unchanged) for the posereal study (docs/POSE_REALISTIC.md section 3, 'Runner').  Same command line as `eval.lowring_run`:
+
+    python -m eval.par_posereal_run --list LIST --out ROOT --tag TAG --rungs B [--kw '{"pose_refine": false}'] [--shard i --nshards n]
+
+What it adds.  For every scan it runs, a sidecar `<scene>.pose.json` next to the run json (ROOT/<tag>/<rung>/<set>/<scene>.json) records
+
+  * the refinement mode of the run: refine (accepted) | refused | none (refinement ran but had too few views / no depth) | off (the run switched it off) | not_called, and the scalars of the
+    refinement info (held-out gains, moves, view step, gauge, noise estimate);
+  * the poses the pipeline was GIVEN (the scan's `transform`s as `Scan(poses="arkit")` read them) and the poses the FUSION USED (the refinement's output: the accepted refinement, else the given poses
+    unchanged), as scalar error summaries against the spec GT (`eval.posefix_poseerr.summarize`: raw and rigid-aligned, translation mm / rotation deg; the GT is `eval.gsr_common.spec_gt_poses`,
+    never the harness `gt_poses`) and the motion of the refinement (given -> used);
+  * the support-plane block of the run (tilt against gravity, gravity fallback) that the run json of `eval.surfbias_run` does not keep.
+
+How.  Two runtime hooks, restored after every scan (the pattern of `eval.posefix_harness._patched`; no file of `foodscan/` is touched): `foodscan.pose_refine.pose_refine` (poses in, poses out, info) and
+`foodscan.run_meal.run` (the result's `support` block); and `eval.surfbias_run.run_scene` is wrapped so that the hooks are armed per scan and the sidecar is written after it.  The run json itself,
+its numbers and its skip / resume behaviour are those of `eval.lowring_run` / `eval.surfbias_run`.
+"""
+from __future__ import annotations
+
+import contextlib
+import json
+import os
+import sys
+import time
+from pathlib import Path
+
+import numpy as np
+
+from eval import posefix_poseerr as PE
+from eval.gsr_common import spec_gt_poses
+
+INFO_SKIP = ("timing", "stages")
+
+
+def _py(v):
+    return v.item() if isinstance(v, (np.integer, np.floating, np.bool_)) else v
+
+
+def scalars(d) -> dict:
+    """The JSON scalars of a dict (numpy scalars converted); nested containers dropped."""
+    return {k: _py(v) for k, v in (d or {}).items() if k not in INFO_SKIP and isinstance(_py(v), (int, float, str, bool, type(None)))}
+
+
+@contextlib.contextmanager
+def install_hooks(box: dict):
+    """Arm the two runtime hooks for one scan; `box` receives idx, given_cv, used_cv, info, support (poses in the OpenCV camera convention of foodscan, as Scan.frames[i].T_cw).  Restored on exit."""
+    import foodscan.pose_refine as PR
+    import foodscan.run_meal as RM
+    pr0, run0 = PR.pose_refine, RM.run
+
+    def cap(scan, **kw):
+        box["pr_calls"] = box.get("pr_calls", 0) + 1
+        box["idx"] = [int(f.index) for f in scan.frames]
+        box["given_cv"] = np.array([f.T_cw for f in scan.frames], float)            # before the call: a copy of what the pipeline was given
+        out, info = pr0(scan, **kw)
+        box["used_cv"] = np.array([out[i] for i in box["idx"]], float)             # the poses the fusion uses (= the given ones when the refinement refuses)
+        box["info"] = info
+        return out, info
+
+    def run(*a, **k):
+        r = run0(*a, **k)
+        if isinstance(r, dict):
+            box["support"] = r.get("support")
+        return r
+
+    PR.pose_refine, RM.run = cap, run
+    try:
+        yield box
+    finally:
+        PR.pose_refine, RM.run = pr0, run0
+
+
+def _to_arkit(P_cv: np.ndarray) -> np.ndarray:
+    return np.einsum("nij,jk->nik", np.asarray(P_cv, float), np.linalg.inv(PE.ARKIT_TO_CV))
+
+
+def refine_requested(rung: str, kw: dict) -> bool:
+    """Effective `pose_refine` of a run: the rung P switches it off (eval.volseg_run.rung_spec), an explicit kw overrides."""
+    eff = {**({"pose_refine": False} if "P" in rung else {}), **(kw or {})}
+    return bool(eff.get("pose_refine", True))
+
+
+def build_sidecar(sd, rung: str, kw: dict, box: dict, G: np.ndarray | None, rows: list, seconds: float | None = None) -> dict:
+    """The sidecar of one run (pure function of the hook record, the spec GT and the scan's frames.jsonl rows).  G: spec GT in frames.jsonl order (None: no spec, pose errors skipped)."""
+    sd = Path(sd)
+    side: dict = {"schema": 1, "scene": sd.name, "scan": str(sd), "rung": rung, "kw": scalars(kw), "refine_requested": refine_requested(rung, kw), "seconds": seconds}
+    info = box.get("info")
+    if info is not None:
+        side["refine_mode"] = str(info.get("mode", "?"))
+        side["refine_info"] = scalars(info)
+    else:
+        side["refine_mode"] = "off" if not side["refine_requested"] else "not_called"
+        side["refine_info"] = {}
+    sup = box.get("support") or {}
+    side["plane"] = scalars(sup.get("plane"))
+    rres = ((sup.get("pose_correct") or {}).get("refine") or {})
+    side["refine_mode_from_result"] = rres.get("mode")
+    idx_rows = [int(r["index"]) for r in rows]
+    if "idx" in box:
+        idx = box["idx"]
+        given = _to_arkit(box["given_cv"])
+        used = _to_arkit(box["used_cv"])
+    else:                                                                              # refinement did not run: the given poses are the frames.jsonl transforms and the fusion used them as given
+        idx = idx_rows
+        given = used = np.array([r["transform"] for r in rows], float)
+    side["n_frames"] = len(idx)
+    if G is None:
+        side["qa_error"] = "spec GT not found"
+        return side
+    if len(G) != len(idx_rows):
+        side["qa_error"] = f"{len(idx_rows)} rows but {len(G)} GT poses"
+        return side
+    pos = {i: k for k, i in enumerate(idx_rows)}
+    try:
+        Gs = np.array([G[pos[i]] for i in idx], float)
+    except KeyError as e:
+        side["qa_error"] = f"frame index {e} not in frames.jsonl"
+        return side
+    side["given"] = scalars(PE.summarize(given, Gs))
+    side["used"] = scalars(PE.summarize(used, Gs))
+    mv = np.linalg.norm(used[:, :3, 3] - given[:, :3, 3], axis=1) * 1e3
+    rv = PE.rot_angle_deg(given[:, :3, :3], used[:, :3, :3])
+    side["moved"] = {"t_mm_med": float(np.median(mv)), "t_mm_max": float(mv.max()), "r_deg_med": float(np.median(rv)), "r_deg_max": float(rv.max())}
+    return side
+
+
+def write_sidecar(out_root, tag: str, rung: str, sset: str, scene: str, side: dict) -> Path:
+    p = Path(out_root) / tag / rung / sset / f"{scene}.pose.json"
+    p.parent.mkdir(parents=True, exist_ok=True)
+    tmp = p.with_suffix(".tmp")
+    tmp.write_text(json.dumps(side, default=float))
+    os.replace(tmp, p)
+    return p
+
+
+def main(argv=None) -> None:
+    argv = list(sys.argv[1:] if argv is None else argv)
+    from eval import lowring_run as LR
+    from eval import surfbias_run as SB
+    run_scene0 = SB.run_scene
+
+    def run_scene(sd, sset, rung, out_root, tag, kw, *a, **k):
+        box: dict = {}
+        t0 = time.time()
+        with install_hooks(box):
+            res = run_scene0(sd, sset, rung, out_root, tag, kw, *a, **k)
+        sec = round(time.time() - t0, 1)
+        try:
+            rows = [json.loads(ln) for ln in (Path(sd) / "frames.jsonl").read_text().splitlines() if ln.strip()]
+            write_sidecar(out_root, tag, rung, sset, Path(sd).name, build_sidecar(sd, rung, kw, box, spec_gt_poses(Path(sd)), rows, sec))
+        except Exception as e:                                                          # noqa: BLE001  the run json is what counts; a missing sidecar shows up in the aggregation
+            print(f"[par_posereal_run] sidecar of {Path(sd).name} failed: {e!r}", flush=True)
+        return res
+
+    SB.run_scene = run_scene
+    try:
+        LR.main(argv)
+    finally:
+        SB.run_scene = run_scene0
+
+
+if __name__ == "__main__":
+    main()
