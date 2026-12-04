@@ -259,3 +259,108 @@ QA gate -> pass: `iphone_v2` scan (the batch output) plus the `lidar_v3b` nomina
 Manifest `$S/nightgen2/manifest.jsonl` rows add `set`, `recipe`, `sensor_variants`, per item `family`, `family_fresh`, `mesh_in_old_pool`, `mass_suspect` (47 meshes), `pool_status`, `volume_source`, `volume_check`; per scene `families`, `n_fresh_items`, `fresh_item_share`.
 Guards: STOP file (`bash ng2_ctl.sh stop`), all three targets reached, scratch group quota >= 70 %, kept data >= 350 GB (and a projection: when kept + remaining x 0.4 GB would exceed it, train scenes are finalized without v3b), a generation failure rate above one third; no 09:00 deadline.
 Check: `ssh bouchet 'bash $S/poolwide/code_pw7/scripts/bouchet/ng2_ctl.sh status'`; log lines also in `$P/poolwide/STATUS.md` (prefix `ng2`).
+
+## 10. nightgen2 re-planned to PLATES ONLY, CONFIRM first (2026-12-03, switched 21:00-21:20 EST)
+
+**Why.** Owner's rule (CLAUDE.md "Scope: plates only"): bowls are out of scope, headline numbers are plate-only. GPU time is the scarce resource, so everything not yet rendered became a plate scene. Second instruction the same evening
+(owner: "freeze one configuration and score it once on the sealed plate set"): the only generation on the critical path is the CONFIRM plate target; val and train are NOT started automatically (targets 200 / 0 / 0, resume command below).
+The CONFIRM set stays sealed: this chain generates and QA-checks only; the re-plan used plan / manifest metadata (dish, family, counts) only, no image, no method output, no error.
+
+**Where the dish type is recorded.** Plan entry `plan.json scenes[sid].dish` and queue line `"dish"` (the plan names the dish the generator builds; `synth.spec_hard` serves exactly the planned scene), manifest `dish_planned` (planned) and `container.kind`
+(rendered; 91 of 91 accepted rows checked: planned == rendered). Since this switch every manifest row also has **`dish`** (`plate` / `bowl`, backfilled for all earlier rows) and **`counts_toward_target`** (accepted and plate). Targets, `sets_done`,
+the progress line, the family report and the lists count accepted PLATE scenes only; accepted bowl scenes are kept (not deleted), never counted.
+
+**Counts** (snapshots from `manifest.jsonl` + plan + claims; "failed" = rejected twice or generation failed twice; "in flight" = rendering or a rejected first attempt waiting for its retry):
+
+| set | dish | planned (old plan) | accepted | failed | in flight | not started (old plan) | |
+|---|---|---|---|---|---|---|---|
+| CONFIRM | plate | 116 | 49 | 1 | 2 | 64 | before, 21:03 EST |
+| CONFIRM | bowl | 114 | 47 | 3 | 4 | 60 | before, 21:03 EST |
+| val | plate / bowl | 58 / 58 | 0 | 0 | 0 | 58 / 58 | before |
+| train | plate / bowl | 170 / 170 | 0 | 0 | 0 | 170 / 170 | before |
+
+| set | dish | started (old plan) | accepted | failed | in flight | not started (new plan) | |
+|---|---|---|---|---|---|---|---|
+| CONFIRM | plate | 77 | 64 | 1 | 13 | 229 new plate scenes (s990200-s990314, s991200-s991314; 1 already claimed) | after, 21:21 EST; target 200 -> 136 more accepted needed |
+| CONFIRM | bowl | 51 | 47 | 3 | 1 | 0 (all unclaimed bowl scenes removed) | after, kept, not counted |
+| val | plate | 0 | 0 | 0 | 0 | 116 new (s992200-s992257, s993200-s993257), target 0 for now | planned, not started |
+| train | plate | 0 | 0 | 0 | 0 | 340 new (s994200-s994369, s995200-s995369), target 0 for now | planned, not started |
+
+**What was stopped and what was allowed to finish** (no task was stopped as a whole; the chain was never idle):
+* 20:58 EST: the 288 unclaimed bowl scenes (60 CONFIRM, 58 val, 170 train) were cut out of the live queue and the 3 pending retries of bowl scenes were dropped (`state/retry_dropped_bowl/`); backups `$S/nightgen2/inputs/pre_plateonly/{queue,plan}.jsonl`. The old plan's unclaimed plate scenes kept running until the new plan was ready.
+* 21:00 EST: 4 array tasks that had only just started a bowl scene (97, 171, 209 and 308 s in: s991052, s990052, s991051, retry s991046.a1) were cancelled (`scancel` of tasks 35628257_7, 35628257_10, 35628257_12, 35644998_2; their queue lines removed so they are not re-claimed); their pending array siblings took the slots.
+  One bowl scene that was 16 min into its render (s990046) and every plate scene in flight were left to finish. GPU time thrown away: about 13 GPU-minutes (97 + 171 + 209 + 308 s of rendering).
+* 21:20 EST: new plan swapped into the live queue (below), `ng2_fin` replaced; running GPU tasks untouched.
+* Found: TWO `ng2_gen` arrays were running (35628257 and 35644998, each `%6`, so up to 12 tasks instead of 6): the old finisher's watchdog saw an empty `squeue` during the scheduler outage at 20:12-20:16 and submitted a second array. `in_queue` / `reap_claims` in `ng2_lib.sh` now treat a failing `squeue` as "unknown"
+  (no submission, no reaping). The extra array was left running because the CONFIRM plate target is now the critical path; it ends by itself with the chain (tasks stop at STOP / targets reached / their 3 h wall).
+
+**New plan** (`eval/poolwide_ng2_plate.py plan`; `results/poolwide/ng2/plateonly/{plateonly_stats.json,id_map.json,plateability.json,queue_new.jsonl,plan_new_scenes.json}`; planned on the 21:16 snapshot, swapped at 21:20, one old-plan plate scene had been claimed in between):
+unchanged: SPLIT_v2 as revised (category- and family-disjoint, CONFIRM = held-out v2 meshes only), families and fresh flags (`plan/families.json`), scene composition (`nightgen_plan.scene_items`: strata mixed / duplicates / lookalike / sparse, crowded gap 0.1-0.4 mm, same budgets and
+placement filters), recipes v1 / v2 (about half each), usage-weighted draw (families equally likely), family cap 10 % (CONFIRM) / 12 %, queue order, QA gates, manifest fields.
+Changed: every scene is a plate scene (the four strata cycle on plates, 25 % each); only plate-eligible meshes (`sp.ok_for(.,'plate')`: 121 meshes of the CONFIRM pool) are in the draw pool; the family / mesh usage of the 75 plate scenes already started (accepted or in flight) is the starting state of the draw, so the FINISHED set is balanced;
+both recipes are drawn jointly (the cap holds for the set as a whole); the queue gives the recipe with fewer plate scenes the next slot (63 v1 / 62 v2 in the first 125 lines); best of 8 draws by max family share, then fresh coverage.
+**Id mapping** (old id + 200, so nothing collides with an existing or planned id; the old unstarted ids are never rendered): CONFIRM v1 s990000-s990114 -> new s990200-s990314, CONFIRM v2 s991000-s991114 -> s991200-s991314, val v1 s992000-s992057 -> s992200-s992257, val v2 s993000-s993057 -> s993200-s993257,
+train v1 s994000-s994169 -> s994200-s994369, train v2 s995000-s995169 -> s995200-s995369. Old scenes that had started keep their ids (they are in the queue and in `plan.json`; `plan.json` = all old scenes unchanged + the new ones). Render seeds per set are unchanged (991 / 992 / 993 / 994 / 995 / 996).
+
+**Large fresh foods on plates.** All 21 fresh held-out families are plate-eligible under the existing rule (volume <= MAX_VOL_ML['plate'], footprint radius <= 0.9 x 0.11 m); six large ones are plate-ONLY (0 bowl-eligible meshes): Burrito (1 of 3 meshes plate-eligible), Frankfurter_Sandwich (1 of 4), French_toast (3 of 4),
+Quesadilla (5 of 5), Taco (4 of 4), PBJ + Sandwich (5 of 9). Their footprints (58-184 cm2) exceed the unchanged draw filters of mixed (0.45 x 140 = 63 cm2) and sparse (0.5 x 80 = 40 cm2) scenes, so they can only enter a scene as a companion in the `duplicates` stratum (area left after the copies of the small item) and through the
+fallback caps: placeable, but rare, as before. Corn dog, Lasagna and Pasta_mixed_dishes are still unplaceable (`too_big_volume`: 342-357 mL; Corn dog too wide), they stay in train unused. No rule was loosened (`plateability.json` has the per-family numbers).
+**Projected CONFIRM plate set** (started plate items + the first 125 queued scenes, assuming every plate scene passes QA: 0 of 64 accepted plate scenes was rejected so far; the achieved table is written by `eval.poolwide_ng2_manifest report` to `$S/nightgen2/report/family_report.json` when the chain ends):
+200 plate scenes, 857 items, 27 families, **21 fresh families = 665 items = 77.6 %**, maximum family share 7.2 % (old plan: 868 items, 26 families, 76 %, 8.9 %).
+
+| family | fresh | meshes | items | share |
+|---|---|---|---|---|
+| Green_Bean+Green_beans | yes | 6 | 62 | 7.2 % |
+| Fried mushrooms | yes | 4 | 59 | 6.9 % |
+| Edamame | yes | 3 | 58 | 6.8 % |
+| Asparagus | yes | 2 | 57 | 6.7 % |
+| Sushi | yes | 6 | 57 | 6.7 % |
+| Gyoza | no | 4 | 53 | 6.2 % |
+| Chicken (nugget, breast, tender, thighs, wings) | no | 28 | 51 | 6.0 % |
+| Shrimp | yes | 2 | 49 | 5.7 % |
+| Tortilla_Chips | yes | 4 | 47 | 5.5 % |
+| Bell Pepper | yes | 5 | 41 | 4.8 % |
+| Chocolate | yes | 2 | 38 | 4.4 % |
+| Peach | no | 4 | 38 | 4.4 % |
+| Cabbage | yes | 4 | 36 | 4.2 % |
+| Cereal bars+Nutrition bars | yes | 4 | 33 | 3.9 % |
+| Cucumber | yes | 3 | 26 | 3.0 % |
+| Quickbread | no | 4 | 25 | 2.9 % |
+| French_Fry | yes | 1 | 25 | 2.9 % |
+| Avocado | no | 7 | 23 | 2.7 % |
+| Biscuits | yes | 7 | 20 | 2.3 % |
+| Brownies | yes | 3 | 15 | 1.8 % |
+| Peanut butter and jelly sandwiches+Sandwich | yes | 9 | 10 | 1.2 % |
+| French_toast | yes | 4 | 10 | 1.2 % |
+| Burrito | yes | 3 | 7 | 0.8 % |
+| Quesadilla | yes | 5 | 6 | 0.7 % |
+| Frankfurter_Sandwich | yes | 4 | 6 | 0.7 % |
+| Taco | yes | 4 | 3 | 0.4 % |
+| Pork_Chop | no | 3 | 2 | 0.2 % |
+
+Val (planned, not started): 100 plate scenes, 5 families, max share 24.6 % (the cap is not feasible with 5 families), 0 fresh. Train (planned, not started): 300 plate scenes, 29 families, max share 8.3 %, 1 fresh family (2 % of items).
+
+**Sensor variants.** Accepted PLATE scenes of CONFIRM and val get `v3b_high` (preset `v3b_high`, persistent bias 4.8 mm; docs/LIDAR_SIM_V3.md sections 8-12, MAIN note of 16:35 CST in COORDINATION.md: the better-supported level) from the same render, next to `v3b_nom` (`var/v3b_high/<sid>`, about 15 MB per scene, CPU, about 25 s). Train and bowl scenes: nominal only.
+The 64 CONFIRM plate scenes accepted before the switch were back-filled by the new finisher link (3 CPU shards at its start); `sensor_variants` / `variants_present` / `paths` in their rows are refreshed from the directories that exist.
+
+**Chain and commands** (code dir `$S/poolwide/code_pw8` = code_pw7 (generator and QA unchanged, COMMIT a55b8c4e) + the plates-only overlay of git commit 3782f02b: `eval/poolwide_ng2_{plate,manifest}.py`, `scripts/bouchet/ng2_*`; `config.env` points at it; the old finisher was replaced, running GPU tasks keep their own code copy):
+```
+SSH="ssh -o BatchMode=yes -o ControlMaster=no -o ControlPath=~/.ssh/cm/%r@%h:%p bouchet"; CTL='bash /nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/poolwide/code_pw8/scripts/bouchet/ng2_ctl.sh'
+$SSH "$CTL status"        # tail of STATUS, queue, accepted PLATE counts vs targets, bowl count (not counted), claims / ready / dead / retry
+$SSH "$CTL stop"          # STOP file: no new claims, scenes in flight finish, the finisher drains and ends the chain
+$SSH "$CTL resume"        # remove the STOP file (only while the chain is still running; after the chain ended use start)
+$SSH "$CTL start"         # submit array + finisher when none is queued (after a stop / end)
+$SSH "$CTL targets 200 100 300 && $CTL start"   # RESUME val + train after CONFIRM is complete (the chain ends by itself when CONFIRM reaches 200 accepted plate scenes: targets are now 200 / 0 / 0)
+```
+Re-plan again (not needed unless the plan runs out): `python -m eval.poolwide_ng2_plate plan ...` (arguments in its docstring; needs `$S/nightgen2/inputs/prep_cache.json`, CPU only, 3 min), upload, `bash ng2_plateonly_swap.sh <dir>` (atomic, running tasks untouched).
+Guards unchanged: STOP file, all targets reached (a target of 0 counts as reached), scratch quota >= 70 %, kept data >= 350 GB with projection, generation failure rate > 1/3; plus the watchdog no longer submits an array when `squeue` fails. Self-terminating: when CONFIRM reaches 200 accepted plate scenes the workers stop claiming, the finisher drains, writes `report/family_report.json` and cancels the array and its own successor.
+Not to be started automatically: val and train (targets 0). After CONFIRM the chain stays stopped until the `targets 200 100 300 && start` command above is run.
+
+**For the CONFIRM capture re-render (track MAIN/confirmcap, read-only on `$S/nightgen2`).**
+(a) Accepted PLATE CONFIRM scenes: `manifest.jsonl` rows with `status == "accepted" and set == "confirm" and dish == "plate"` (field `counts_toward_target` is the same condition); ready-made, refreshed by the finisher every ~15 min and at the end: `$S/nightgen2/lists/confirm_plate_accepted.txt` (scene ids, one per line) and `confirm_plate_accepted.jsonl`
+(scene, attempt, recipe, recipe_requested, seed_arg, layout, gap_mm, stratum, dish, container, sensor_variants, paths). A rejected first attempt has its own row with `status: rejected` and the accepted retry (attempt 1, seed + 1000) its own accepted row: use the accepted one.
+(b) Settled scene spec: `$S/nightgen2/gen/specs/<sid>/spec.json` (+ `container.npz`, `distractor_*.npz`); scan `$S/nightgen2/gen/scans/<sid>/` (`gt.json`, `frames.jsonl`, `meta.json`, RGB / depth of the stock 24 views); render-resolution depth `$S/nightgen2/gen/raw/<sid>/frame_*.npz` (kept: `--keep-raw`). These are exactly what `synth.lowring_batch` reads (`<root>/specs/<sid>/spec.json`, `<root>/scans/<sid>/gt.json` for the sampler attempt):
+`python -m synth.batch --lowring T2 --from-settled $S/nightgen2/gen --root <out> --start <N> --seed <seed_arg> ...` with the per-scene arguments of `ng2_worker.sbatch` `gen_one` (`--assets $S/nightgen2/plan/assets_confirm.jsonl --mesh-plan $S/nightgen2/plan/plan.json --collision-cache $S/poolwide/collision_v2 --asset-rejects $S/poolwide/v2/asset_rejects_v2.json`, layout from the row: crowded = `--mesh-layout crowded --mesh-gap-mm 0.1 0.4`,
+sparse = `--mesh-margin-mm 7 --mesh-items 2 4`, `--recipe v2` for recipe v2 scenes; `--seed` is the row's `seed_arg` = queue seed + 1000 x attempt; `--start` the scene number). NOT verified by me: that `--lowring T2 --from-settled` accepts `--recipe v2` together (the confirmcap agent must check the replay equality that lowring_batch asserts), and add `--keep-raw` or the raw frames of the T2 capture are deleted.
+(c) Variants for any scan directory with the layout `<gen>/scans/<sid>` + `<gen>/specs/<sid>/spec.json` + `<gen>/raw/<sid>/frame_*.npz` (frame count equal to the scan's `frames.jsonl`): `python -m eval.lidarsim_make --gen <gen> --scenes <file with scene ids> --out <var root> --variants v3b_nom,v3b_high` (CPU, from `pipeline/`, env `$P/envs/thesis`, `PYTHONPATH=pipeline`, about 25 s per scene and variant;
+output `<var root>/<variant>/<sid>`, existing variants are skipped). For the nightgen2 scenes: `$S/nightgen2/var/{v3b_nom,v3b_high}/<sid>`.

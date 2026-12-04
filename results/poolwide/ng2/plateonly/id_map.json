@@ -1,0 +1,32 @@
+{
+ "confirm": {
+  "v1": {
+   "new_ids": "s990200-s990314",
+   "old_ids_replaced": "s990000-s990114 (only the ones that had not started; started old scenes keep their ids)"
+  },
+  "v2": {
+   "new_ids": "s991200-s991314",
+   "old_ids_replaced": "s991000-s991114 (only the ones that had not started; started old scenes keep their ids)"
+  }
+ },
+ "val": {
+  "v1": {
+   "new_ids": "s992200-s992257",
+   "old_ids_replaced": "s992000-s992057 (only the ones that had not started; started old scenes keep their ids)"
+  },
+  "v2": {
+   "new_ids": "s993200-s993257",
+   "old_ids_replaced": "s993000-s993057 (only the ones that had not started; started old scenes keep their ids)"
+  }
+ },
+ "train": {
+  "v1": {
+   "new_ids": "s994200-s994369",
+   "old_ids_replaced": "s994000-s994169 (only the ones that had not started; started old scenes keep their ids)"
+  },
+  "v2": {
+   "new_ids": "s995200-s995369",
+   "old_ids_replaced": "s995000-s995169 (only the ones that had not started; started old scenes keep their ids)"
+  }
+ }
+}

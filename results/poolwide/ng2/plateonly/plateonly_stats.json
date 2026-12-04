@@ -1,0 +1,535 @@
+{
+ "targets_plate_scenes": {
+  "confirm": 200,
+  "val": 100,
+  "train": 300
+ },
+ "caps": {
+  "confirm": 0.1,
+  "val": 0.12,
+  "train": 0.12
+ },
+ "id_offset": 200,
+ "seed_tries": {
+  "confirm": 8,
+  "other": 3
+ },
+ "stats": {
+  "confirm": {
+   "items_total_with_seed": 1298,
+   "items_new": 961,
+   "families_used": 27,
+   "max_family_share": 0.07473035439137134,
+   "scenes_with_capped_family": {},
+   "plate_meshes_in_pool": 121,
+   "families_in_pool": 27,
+   "chosen_try": 3,
+   "need_new_accepted_plate_scenes": 125,
+   "started_plate_scenes_counted": {
+    "v1": 37,
+    "v2": 38
+   }
+  },
+  "val": {
+   "items_total_with_seed": 466,
+   "items_new": 466,
+   "families_used": 5,
+   "max_family_share": 0.2446351931330472,
+   "scenes_with_capped_family": {},
+   "plate_meshes_in_pool": 27,
+   "families_in_pool": 5,
+   "chosen_try": 2,
+   "need_new_accepted_plate_scenes": 100,
+   "started_plate_scenes_counted": {}
+  },
+  "train": {
+   "items_total_with_seed": 1400,
+   "items_new": 1400,
+   "families_used": 29,
+   "max_family_share": 0.08428571428571428,
+   "scenes_with_capped_family": {
+    "Egg": 4,
+    "Broccoli": 1
+   },
+   "plate_meshes_in_pool": 120,
+   "families_in_pool": 31,
+   "chosen_try": 2,
+   "need_new_accepted_plate_scenes": 300,
+   "started_plate_scenes_counted": {}
+  }
+ },
+ "projected_tables": {
+  "confirm": {
+   "scenes": 200,
+   "items": 857,
+   "families": 27,
+   "fresh_families": 21,
+   "fresh_items": 665,
+   "fresh_item_share": 0.7759626604434072,
+   "max_family_share": 0.07234539089848308,
+   "table": [
+    {
+     "family": "Green_Bean+Green_beans",
+     "fresh": true,
+     "meshes": 6,
+     "items": 62,
+     "share": 0.07234539089848308
+    },
+    {
+     "family": "Fried mushrooms",
+     "fresh": true,
+     "meshes": 4,
+     "items": 59,
+     "share": 0.06884480746791131
+    },
+    {
+     "family": "Edamame",
+     "fresh": true,
+     "meshes": 3,
+     "items": 58,
+     "share": 0.0676779463243874
+    },
+    {
+     "family": "Asparagus",
+     "fresh": true,
+     "meshes": 2,
+     "items": 57,
+     "share": 0.06651108518086347
+    },
+    {
+     "family": "Sushi",
+     "fresh": true,
+     "meshes": 6,
+     "items": 57,
+     "share": 0.06651108518086347
+    },
+    {
+     "family": "Gyoza",
+     "fresh": false,
+     "meshes": 4,
+     "items": 53,
+     "share": 0.061843640606767794
+    },
+    {
+     "family": "Chicken_Nugget+Chicken_breast+Chicken_tender+Chicken_thighs+Chicken_wings",
+     "fresh": false,
+     "meshes": 28,
+     "items": 51,
+     "share": 0.059509918319719954
+    },
+    {
+     "family": "Shrimp",
+     "fresh": true,
+     "meshes": 2,
+     "items": 49,
+     "share": 0.057176196032672114
+    },
+    {
+     "family": "Tortilla_Chips",
+     "fresh": true,
+     "meshes": 4,
+     "items": 47,
+     "share": 0.05484247374562427
+    },
+    {
+     "family": "Bell Pepper",
+     "fresh": true,
+     "meshes": 5,
+     "items": 41,
+     "share": 0.047841306884480746
+    },
+    {
+     "family": "Chocolate",
+     "fresh": true,
+     "meshes": 2,
+     "items": 38,
+     "share": 0.044340723453908985
+    },
+    {
+     "family": "Peach",
+     "fresh": false,
+     "meshes": 4,
+     "items": 38,
+     "share": 0.044340723453908985
+    },
+    {
+     "family": "Cabbage",
+     "fresh": true,
+     "meshes": 4,
+     "items": 36,
+     "share": 0.042007001166861145
+    },
+    {
+     "family": "Cereal bars+Nutrition bars",
+     "fresh": true,
+     "meshes": 4,
+     "items": 33,
+     "share": 0.038506417736289385
+    },
+    {
+     "family": "Cucumber",
+     "fresh": true,
+     "meshes": 3,
+     "items": 26,
+     "share": 0.030338389731621937
+    },
+    {
+     "family": "Quickbread",
+     "fresh": false,
+     "meshes": 4,
+     "items": 25,
+     "share": 0.029171528588098017
+    },
+    {
+     "family": "French_Fry",
+     "fresh": true,
+     "meshes": 1,
+     "items": 25,
+     "share": 0.029171528588098017
+    },
+    {
+     "family": "Avocado",
+     "fresh": false,
+     "meshes": 7,
+     "items": 23,
+     "share": 0.026837806301050177
+    },
+    {
+     "family": "Biscuits",
+     "fresh": true,
+     "meshes": 7,
+     "items": 20,
+     "share": 0.023337222870478413
+    },
+    {
+     "family": "Brownies",
+     "fresh": true,
+     "meshes": 3,
+     "items": 15,
+     "share": 0.01750291715285881
+    },
+    {
+     "family": "Peanut butter and jelly sandwiches+Sandwich",
+     "fresh": true,
+     "meshes": 9,
+     "items": 10,
+     "share": 0.011668611435239206
+    },
+    {
+     "family": "French_toast",
+     "fresh": true,
+     "meshes": 4,
+     "items": 10,
+     "share": 0.011668611435239206
+    },
+    {
+     "family": "Burrito",
+     "fresh": true,
+     "meshes": 3,
+     "items": 7,
+     "share": 0.008168028004667444
+    },
+    {
+     "family": "Quesadilla",
+     "fresh": true,
+     "meshes": 5,
+     "items": 6,
+     "share": 0.007001166861143524
+    },
+    {
+     "family": "Frankfurter_Sandwich",
+     "fresh": true,
+     "meshes": 4,
+     "items": 6,
+     "share": 0.007001166861143524
+    },
+    {
+     "family": "Taco",
+     "fresh": true,
+     "meshes": 4,
+     "items": 3,
+     "share": 0.003500583430571762
+    },
+    {
+     "family": "Pork_Chop",
+     "fresh": false,
+     "meshes": 3,
+     "items": 2,
+     "share": 0.002333722287047841
+    }
+   ]
+  },
+  "val": {
+   "scenes": 100,
+   "items": 406,
+   "families": 5,
+   "fresh_families": 0,
+   "fresh_items": 0,
+   "fresh_item_share": 0.0,
+   "max_family_share": 0.24630541871921183,
+   "table": [
+    {
+     "family": "Tomato+Tomato_slice",
+     "fresh": false,
+     "meshes": 9,
+     "items": 100,
+     "share": 0.24630541871921183
+    },
+    {
+     "family": "Falafel",
+     "fresh": false,
+     "meshes": 5,
+     "items": 97,
+     "share": 0.23891625615763548
+    },
+    {
+     "family": "Kiwi",
+     "fresh": false,
+     "meshes": 5,
+     "items": 96,
+     "share": 0.23645320197044334
+    },
+    {
+     "family": "Crab cake",
+     "fresh": false,
+     "meshes": 4,
+     "items": 85,
+     "share": 0.20935960591133004
+    },
+    {
+     "family": "Yeast_bread",
+     "fresh": false,
+     "meshes": 5,
+     "items": 28,
+     "share": 0.06896551724137931
+    }
+   ]
+  },
+  "train": {
+   "scenes": 300,
+   "items": 1232,
+   "families": 29,
+   "fresh_families": 1,
+   "fresh_items": 26,
+   "fresh_item_share": 0.021103896103896104,
+   "max_family_share": 0.08279220779220779,
+   "table": [
+    {
+     "family": "Melons",
+     "fresh": false,
+     "meshes": 6,
+     "items": 102,
+     "share": 0.08279220779220779
+    },
+    {
+     "family": "Tofu",
+     "fresh": false,
+     "meshes": 4,
+     "items": 102,
+     "share": 0.08279220779220779
+    },
+    {
+     "family": "Broccoli",
+     "fresh": false,
+     "meshes": 7,
+     "items": 102,
+     "share": 0.08279220779220779
+    },
+    {
+     "family": "Egg",
+     "fresh": false,
+     "meshes": 3,
+     "items": 92,
+     "share": 0.07467532467532467
+    },
+    {
+     "family": "Strawberry",
+     "fresh": false,
+     "meshes": 3,
+     "items": 91,
+     "share": 0.07386363636363637
+    },
+    {
+     "family": "Muffin",
+     "fresh": false,
+     "meshes": 5,
+     "items": 82,
+     "share": 0.06655844155844155
+    },
+    {
+     "family": "Cauliflower",
+     "fresh": false,
+     "meshes": 4,
+     "items": 68,
+     "share": 0.05519480519480519
+    },
+    {
+     "family": "Sausages",
+     "fresh": false,
+     "meshes": 3,
+     "items": 66,
+     "share": 0.05357142857142857
+    },
+    {
+     "family": "Cookies",
+     "fresh": false,
+     "meshes": 5,
+     "items": 65,
+     "share": 0.052759740259740256
+    },
+    {
+     "family": "Cinnamon_Roll",
+     "fresh": false,
+     "meshes": 7,
+     "items": 57,
+     "share": 0.04626623376623377
+    },
+    {
+     "family": "Carrot",
+     "fresh": false,
+     "meshes": 6,
+     "items": 57,
+     "share": 0.04626623376623377
+    },
+    {
+     "family": "Meatloaf",
+     "fresh": false,
+     "meshes": 5,
+     "items": 46,
+     "share": 0.037337662337662336
+    },
+    {
+     "family": "Salmon_Grill",
+     "fresh": false,
+     "meshes": 8,
+     "items": 45,
+     "share": 0.036525974025974024
+    },
+    {
+     "family": "Onion",
+     "fresh": false,
+     "meshes": 5,
+     "items": 41,
+     "share": 0.033279220779220776
+    },
+    {
+     "family": "Apple",
+     "fresh": false,
+     "meshes": 7,
+     "items": 36,
+     "share": 0.02922077922077922
+    },
+    {
+     "family": "Corn dog",
+     "fresh": true,
+     "meshes": 5,
+     "items": 26,
+     "share": 0.021103896103896104
+    },
+    {
+     "family": "Cake",
+     "fresh": false,
+     "meshes": 4,
+     "items": 24,
+     "share": 0.01948051948051948
+    },
+    {
+     "family": "Baked_Potato+Sweet Potato",
+     "fresh": false,
+     "meshes": 9,
+     "items": 21,
+     "share": 0.017045454545454544
+    },
+    {
+     "family": "Burger",
+     "fresh": false,
+     "meshes": 6,
+     "items": 19,
+     "share": 0.015422077922077922
+    },
+    {
+     "family": "Doughnut",
+     "fresh": false,
+     "meshes": 6,
+     "items": 18,
+     "share": 0.01461038961038961
+    },
+    {
+     "family": "Breaded_Fish",
+     "fresh": false,
+     "meshes": 9,
+     "items": 16,
+     "share": 0.012987012987012988
+    },
+    {
+     "family": "Waffle",
+     "fresh": false,
+     "meshes": 6,
+     "items": 14,
+     "share": 0.011363636363636364
+    },
+    {
+     "family": "Croissant",
+     "fresh": false,
+     "meshes": 5,
+     "items": 12,
+     "share": 0.00974025974025974
+    },
+    {
+     "family": "Pie",
+     "fresh": false,
+     "meshes": 6,
+     "items": 7,
+     "share": 0.005681818181818182
+    },
+    {
+     "family": "Mango",
+     "fresh": false,
+     "meshes": 5,
+     "items": 6,
+     "share": 0.00487012987012987
+    },
+    {
+     "family": "Pizza",
+     "fresh": false,
+     "meshes": 3,
+     "items": 5,
+     "share": 0.004058441558441558
+    },
+    {
+     "family": "Pancake",
+     "fresh": false,
+     "meshes": 5,
+     "items": 5,
+     "share": 0.004058441558441558
+    },
+    {
+     "family": "Lobster",
+     "fresh": false,
+     "meshes": 2,
+     "items": 4,
+     "share": 0.003246753246753247
+    },
+    {
+     "family": "Bagel",
+     "fresh": false,
+     "meshes": 8,
+     "items": 3,
+     "share": 0.002435064935064935
+    }
+   ]
+  }
+ },
+ "started_scenes_by_set": {
+  "confirm": {
+   "plate/accepted": 63,
+   "bowl/accepted": 47,
+   "bowl/failed": 3,
+   "plate/failed": 1,
+   "plate/pending": 12,
+   "bowl/pending": 1
+  }
+ },
+ "n_new_scenes": 686,
+ "n_old_scenes": 686
+}

@@ -1,0 +1,310 @@
+{
+ "rule": "sp.ok_for(a, 'plate') = mesh_place.eligible(a, 'plate', max_plate_r 0.11): volume <= MAX_VOL_ML['plate'], footprint radius <= 0.9 * 0.11 m",
+ "families": {
+  "Asparagus": {
+   "split": "test",
+   "fresh": true,
+   "meshes": 2,
+   "plate_eligible": 2,
+   "bowl_eligible": 0,
+   "area_cm2_min": 15.7,
+   "area_cm2_median": 21.3,
+   "area_cm2_max": 21.3,
+   "drawable_mixed_k<5": 2,
+   "drawable_sparse_k<5": 2,
+   "drawable_duplicates_companion": 2
+  },
+  "Bell Pepper": {
+   "split": "test",
+   "fresh": true,
+   "meshes": 5,
+   "plate_eligible": 4,
+   "bowl_eligible": 4,
+   "area_cm2_min": 23.5,
+   "area_cm2_median": 24.4,
+   "area_cm2_max": 32.4,
+   "drawable_mixed_k<5": 4,
+   "drawable_sparse_k<5": 4,
+   "drawable_duplicates_companion": 4
+  },
+  "Biscuits": {
+   "split": "test",
+   "fresh": true,
+   "meshes": 7,
+   "plate_eligible": 7,
+   "bowl_eligible": 3,
+   "area_cm2_min": 31.4,
+   "area_cm2_median": 40.1,
+   "area_cm2_max": 61.4,
+   "drawable_mixed_k<5": 7,
+   "drawable_sparse_k<5": 3,
+   "drawable_duplicates_companion": 7
+  },
+  "Brownies": {
+   "split": "test",
+   "fresh": true,
+   "meshes": 3,
+   "plate_eligible": 3,
+   "bowl_eligible": 0,
+   "area_cm2_min": 58.3,
+   "area_cm2_median": 58.7,
+   "area_cm2_max": 62.3,
+   "drawable_mixed_k<5": 3,
+   "drawable_sparse_k<5": 0,
+   "drawable_duplicates_companion": 3
+  },
+  "Burrito": {
+   "split": "test",
+   "fresh": true,
+   "meshes": 3,
+   "plate_eligible": 1,
+   "bowl_eligible": 0,
+   "area_cm2_min": 71.3,
+   "area_cm2_median": 71.3,
+   "area_cm2_max": 71.3,
+   "drawable_mixed_k<5": 0,
+   "drawable_sparse_k<5": 0,
+   "drawable_duplicates_companion": 1
+  },
+  "Cabbage": {
+   "split": "test",
+   "fresh": true,
+   "meshes": 4,
+   "plate_eligible": 4,
+   "bowl_eligible": 1,
+   "area_cm2_min": 28.7,
+   "area_cm2_median": 38.8,
+   "area_cm2_max": 94.6,
+   "drawable_mixed_k<5": 3,
+   "drawable_sparse_k<5": 3,
+   "drawable_duplicates_companion": 4
+  },
+  "Cereal bars+Nutrition bars": {
+   "split": "test",
+   "fresh": true,
+   "meshes": 4,
+   "plate_eligible": 4,
+   "bowl_eligible": 4,
+   "area_cm2_min": 29.2,
+   "area_cm2_median": 35.1,
+   "area_cm2_max": 48.1,
+   "drawable_mixed_k<5": 4,
+   "drawable_sparse_k<5": 3,
+   "drawable_duplicates_companion": 4
+  },
+  "Chocolate": {
+   "split": "test",
+   "fresh": true,
+   "meshes": 2,
+   "plate_eligible": 2,
+   "bowl_eligible": 2,
+   "area_cm2_min": 22.8,
+   "area_cm2_median": 22.9,
+   "area_cm2_max": 22.9,
+   "drawable_mixed_k<5": 2,
+   "drawable_sparse_k<5": 2,
+   "drawable_duplicates_companion": 2
+  },
+  "Cucumber": {
+   "split": "test",
+   "fresh": true,
+   "meshes": 3,
+   "plate_eligible": 3,
+   "bowl_eligible": 1,
+   "area_cm2_min": 32.2,
+   "area_cm2_median": 39.7,
+   "area_cm2_max": 49.3,
+   "drawable_mixed_k<5": 3,
+   "drawable_sparse_k<5": 2,
+   "drawable_duplicates_companion": 3
+  },
+  "Edamame": {
+   "split": "test",
+   "fresh": true,
+   "meshes": 3,
+   "plate_eligible": 2,
+   "bowl_eligible": 2,
+   "area_cm2_min": 8.4,
+   "area_cm2_median": 14.6,
+   "area_cm2_max": 14.6,
+   "drawable_mixed_k<5": 2,
+   "drawable_sparse_k<5": 2,
+   "drawable_duplicates_companion": 2
+  },
+  "Frankfurter_Sandwich": {
+   "split": "test",
+   "fresh": true,
+   "meshes": 4,
+   "plate_eligible": 1,
+   "bowl_eligible": 0,
+   "area_cm2_min": 68.8,
+   "area_cm2_median": 68.8,
+   "area_cm2_max": 68.8,
+   "drawable_mixed_k<5": 0,
+   "drawable_sparse_k<5": 0,
+   "drawable_duplicates_companion": 1
+  },
+  "French_Fry": {
+   "split": "test",
+   "fresh": true,
+   "meshes": 1,
+   "plate_eligible": 1,
+   "bowl_eligible": 1,
+   "area_cm2_min": 34.0,
+   "area_cm2_median": 34.0,
+   "area_cm2_max": 34.0,
+   "drawable_mixed_k<5": 1,
+   "drawable_sparse_k<5": 1,
+   "drawable_duplicates_companion": 1
+  },
+  "French_toast": {
+   "split": "test",
+   "fresh": true,
+   "meshes": 4,
+   "plate_eligible": 3,
+   "bowl_eligible": 0,
+   "area_cm2_min": 64.1,
+   "area_cm2_median": 68.6,
+   "area_cm2_max": 75.7,
+   "drawable_mixed_k<5": 0,
+   "drawable_sparse_k<5": 0,
+   "drawable_duplicates_companion": 3
+  },
+  "Fried mushrooms": {
+   "split": "test",
+   "fresh": true,
+   "meshes": 4,
+   "plate_eligible": 4,
+   "bowl_eligible": 4,
+   "area_cm2_min": 9.4,
+   "area_cm2_median": 10.0,
+   "area_cm2_max": 11.4,
+   "drawable_mixed_k<5": 4,
+   "drawable_sparse_k<5": 4,
+   "drawable_duplicates_companion": 4
+  },
+  "Green_Bean+Green_beans": {
+   "split": "test",
+   "fresh": true,
+   "meshes": 6,
+   "plate_eligible": 6,
+   "bowl_eligible": 3,
+   "area_cm2_min": 8.6,
+   "area_cm2_median": 18.9,
+   "area_cm2_max": 24.7,
+   "drawable_mixed_k<5": 6,
+   "drawable_sparse_k<5": 6,
+   "drawable_duplicates_companion": 6
+  },
+  "Peanut butter and jelly sandwiches+Sandwich": {
+   "split": "test",
+   "fresh": true,
+   "meshes": 9,
+   "plate_eligible": 5,
+   "bowl_eligible": 0,
+   "area_cm2_min": 58.0,
+   "area_cm2_median": 61.9,
+   "area_cm2_max": 81.4,
+   "drawable_mixed_k<5": 3,
+   "drawable_sparse_k<5": 0,
+   "drawable_duplicates_companion": 5
+  },
+  "Quesadilla": {
+   "split": "test",
+   "fresh": true,
+   "meshes": 5,
+   "plate_eligible": 5,
+   "bowl_eligible": 0,
+   "area_cm2_min": 78.5,
+   "area_cm2_median": 82.4,
+   "area_cm2_max": 93.7,
+   "drawable_mixed_k<5": 0,
+   "drawable_sparse_k<5": 0,
+   "drawable_duplicates_companion": 5
+  },
+  "Shrimp": {
+   "split": "test",
+   "fresh": true,
+   "meshes": 2,
+   "plate_eligible": 2,
+   "bowl_eligible": 2,
+   "area_cm2_min": 18.6,
+   "area_cm2_median": 24.5,
+   "area_cm2_max": 24.5,
+   "drawable_mixed_k<5": 2,
+   "drawable_sparse_k<5": 2,
+   "drawable_duplicates_companion": 2
+  },
+  "Sushi": {
+   "split": "test",
+   "fresh": true,
+   "meshes": 6,
+   "plate_eligible": 6,
+   "bowl_eligible": 6,
+   "area_cm2_min": 13.4,
+   "area_cm2_median": 17.4,
+   "area_cm2_max": 19.3,
+   "drawable_mixed_k<5": 6,
+   "drawable_sparse_k<5": 6,
+   "drawable_duplicates_companion": 6
+  },
+  "Taco": {
+   "split": "test",
+   "fresh": true,
+   "meshes": 4,
+   "plate_eligible": 4,
+   "bowl_eligible": 0,
+   "area_cm2_min": 74.0,
+   "area_cm2_median": 96.2,
+   "area_cm2_max": 183.9,
+   "drawable_mixed_k<5": 0,
+   "drawable_sparse_k<5": 0,
+   "drawable_duplicates_companion": 3
+  },
+  "Tortilla_Chips": {
+   "split": "test",
+   "fresh": true,
+   "meshes": 4,
+   "plate_eligible": 4,
+   "bowl_eligible": 4,
+   "area_cm2_min": 17.4,
+   "area_cm2_median": 21.0,
+   "area_cm2_max": 23.8,
+   "drawable_mixed_k<5": 4,
+   "drawable_sparse_k<5": 4,
+   "drawable_duplicates_companion": 4
+  }
+ },
+ "unplaceable": {
+  "Lasagna": {
+   "split": "train",
+   "fresh": true,
+   "meshes": 1,
+   "plate_eligible": 0,
+   "bowl_eligible": 0,
+   "plate_reasons": {
+    "too_big_volume": 1
+   },
+   "volume_ml_range": [
+    342.2,
+    342.2
+   ],
+   "footprint_radius_cm_min": 9.9
+  },
+  "Pasta_mixed_dishes": {
+   "split": "train",
+   "fresh": true,
+   "meshes": 2,
+   "plate_eligible": 0,
+   "bowl_eligible": 0,
+   "plate_reasons": {
+    "too_big_volume": 2
+   },
+   "volume_ml_range": [
+    356.9,
+    357.5
+   ],
+   "footprint_radius_cm_min": 9.7
+  }
+ }
+}
