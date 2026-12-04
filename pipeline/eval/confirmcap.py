@@ -14,7 +14,7 @@ the nightgen2 manifest (`rows`), for the validation on non-sealed scenes from a 
   qa        (--manifest M | --rows F) --out OUT --arm T2 [--qa-dir D] [--workers N]  automatic QA of both captures of every scene with a T2 scan (per-scene JSON in QA-DIR)
   variants  --gen ROOT --label T2|stock --scenes F --out VAR --variants v3b_nom,v3b_high [--shard I/N] [--delete-raw]     lidar_v3b variants (CPU; eval.lidarsim_refinalize.build)
   lists     --manifest M --out OUT --qa-dir D --dest DIR                   confirm_plates_both.txt + confirmcap_summary.json (a pure function of the manifest and the QA JSONs)
-  e2only    --manifest M --out OUT --qa-dir D [--gate-dir G] --dest DIR   confirm_plates_e2only.txt + .json: stock passes, T2 fails ONLY E2_near_plane; offending frames + per-frame minimum depth (numbers only)
+  e2only    --manifest M --out OUT --qa-dir D [--gate-dir G] --dest DIR   confirm_plates_e2only.txt (`scene<TAB>frame,frame`, offending low frames 24-31, the audit kit's format) + .json: stock passes, T2 fails ONLY E2_near_plane; offending frames + per-frame minimum depth (numbers only)
   retry-dead --out OUT [--arm T2]                                          clear the dead markers (a deterministic failure is retried only on request)
   validate  --rows F --out OUT --json J [--ref-t2 ROOT]                      validation of the adapted path on NON-sealed scenes (T0 reproduction, T2 QA, comparison with an existing T2)
 """
@@ -866,6 +866,17 @@ def per_frame_clean_min(scan) -> list:
     return out
 
 
+def e2only_txt(sm: dict) -> str:
+    """confirm_plates_e2only.txt in the audit sealing kit's format (eval.frozen_seal.read_e2only): one line per scene, `scene<TAB>frame,frame`, the offending LOW frame positions (0-based, in the 32-frame T2 scan, 24-31),
+    ascending, scenes ascending.  A scene without an offending low frame cannot be written (the kit refuses a line without indices): it is listed in the JSON (`scenes_without_offending_low_frame`)."""
+    out = []
+    for s in sorted(sm["scenes"]):
+        low = sorted(o["frame"] for o in sm["scenes"][s]["offending_frames"] if o["kind"] == "low_frame")
+        if low:
+            out.append(f"{s}\t{','.join(str(i) for i in low)}\n")
+    return "".join(out)
+
+
 def e2only_scenes(acc: list[dict], qa_dir, out_root, arm: str = ARM, gate_dir=None, n_stock: int = N_STOCK) -> tuple[list[str], dict]:
     """The scenes whose stock capture passes and whose T2 capture fails ONLY synth.qa_gate E2_near_plane (a pre-registered sensitivity analysis later removes the offending low frames; the scenes stay sealed
     like the rest), with the frames below the E2 fail threshold and each frame's minimum noise-free depth.  Inputs: the QA records, the per-frame depth minima of the T2 scan; deterministic."""
@@ -896,6 +907,8 @@ def e2only_scenes(acc: list[dict], qa_dir, out_root, arm: str = ARM, gate_dir=No
     summary = {"definition": f"stock capture passes (stock_ok) and the T2 capture fails ONLY synth.qa_gate {E2_GATE} (its only QA reason); offending frame = a frame of the T2 scan whose smallest noise-free depth "
                              f"(gt/depth_clean, finite, > 0) is below {E2_FAIL_M} m, the gate's fail threshold; the frame index is the position in the 32-frame T2 scan (0-23 shared stock frames, 24-31 the low frames)",
                "threshold_m": E2_FAIL_M, "n_scenes": len(ids), "scenes_without_offending_frame": [s for s in ids if not scenes[s]["n_offending_frames"]],
+               "scenes_without_offending_low_frame": [s for s in ids if not scenes[s]["n_offending_low_frames"]],
+               "scenes_with_offending_shared_frame": [s for s in ids if scenes[s]["n_offending_frames"] > scenes[s]["n_offending_low_frames"]],
                "gate_min_mismatch": [s for s in ids if not scenes[s]["gate_min_matches_frames"]], "inputs_digest": sha256_text("\n".join(sorted(digest_in))), "scenes": {s: scenes[s] for s in ids}}
     return ids, summary
 
@@ -1115,9 +1128,9 @@ def main(argv=None) -> int:
         ids, sm = e2only_scenes(accepted_plate_confirm(read_jsonl(a.manifest)), a.qa_dir or f"{a.out}/qa", a.out, a.arm, a.gate_dir)
         d = Path(a.dest)
         d.mkdir(parents=True, exist_ok=True)
-        (d / "confirm_plates_e2only.txt").write_text("".join(s + "\n" for s in ids))
+        (d / "confirm_plates_e2only.txt").write_text(e2only_txt(sm))
         (d / "confirm_plates_e2only.json").write_text(json.dumps(sm, indent=1, sort_keys=True) + "\n")
-        print(f"{len(ids)} scenes fail only {E2_GATE} (stock passes); without an offending frame: {len(sm['scenes_without_offending_frame'])}, gate minimum differs from the frame minima: {len(sm['gate_min_mismatch'])}")
+        print(f"{len(ids)} scenes fail only {E2_GATE} (stock passes); without an offending frame: {len(sm['scenes_without_offending_frame'])} (low frame: {len(sm['scenes_without_offending_low_frame'])}), with an offending shared frame: {len(sm['scenes_with_offending_shared_frame'])}, gate minimum differs from the frame minima: {len(sm['gate_min_mismatch'])}")
         return 0
     if a.cmd == "lists":
         ng2 = [x.strip() for x in open(a.ng2_list) if x.strip()] if a.ng2_list and Path(a.ng2_list).exists() else None

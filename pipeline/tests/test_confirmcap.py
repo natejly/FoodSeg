@@ -547,6 +547,13 @@ def test_e2only_list_and_failure_breakdown(tmp_path):
     # an E2-only scene never enters the primary list, and the CLI writes both files
     dest = tmp_path / "dest"
     assert C.main(["e2only", "--manifest", str(_write_manifest(tmp_path, mrows)), "--out", str(out), "--qa-dir", str(qa), "--gate-dir", str(gate), "--dest", str(dest)]) == 0
-    assert (dest / "confirm_plates_e2only.txt").read_text() == "s990002\ns990003\n"
+    assert (dest / "confirm_plates_e2only.txt").read_text() == "s990002\t26,30\ns990003\t31\n"          # kit format: scene<TAB>offending LOW frames (0-based position in the 32-frame scan), ascending
+    assert sm["scenes_with_offending_shared_frame"] == ["s990002"] and sm["scenes_without_offending_low_frame"] == []
+    try:
+        from eval.frozen_seal import read_e2only            # the audit's sealing kit parses the file we write
+    except Exception:                                       # noqa: BLE001
+        read_e2only = None
+    if read_e2only is not None:
+        assert read_e2only(dest / "confirm_plates_e2only.txt") == {"s990002": [26, 30], "s990003": [31]}
     assert json.loads((dest / "confirm_plates_e2only.json").read_text())["n_scenes"] == 2
     assert not set(ids) & set(both)
