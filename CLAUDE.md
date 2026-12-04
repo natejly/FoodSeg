@@ -38,7 +38,12 @@
 
 ## Git
 
-- Commit to the task branch only. No push, PR, merge, rebase or stash.
+- Commit to the task branch only. No PR, merge, rebase or stash.
+- Push only when the owner asks, and only through the clean-push procedure (`docs/PUSH.md`): a copy of the branch with
+  attribution lines stripped is pushed to its own remote branch; the local branch history is never rewritten, `main` is never
+  pushed or force-pushed. The remote repository is public: nothing secret, private or licence-restricted may be committed.
+- No Claude attribution (owner's rule, 2026-12-04): commit messages carry no `Co-Authored-By: Claude` line and no
+  "Generated with" line.
 - Commit with explicit paths; check `git diff --stat` first (other agents work in the same worktree).
 
 ## Evidence
