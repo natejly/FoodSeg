@@ -103,6 +103,20 @@ def test_real_start_reorders_parks_closes_and_starts_with_the_pilot_throttle(sb)
     assert (nd / "inputs/pre_traindev").is_dir() and len(list((nd / "inputs/pre_traindev").iterdir())) == 1
 
 
+def test_high_sets_option_edits_config_and_is_verified(sb):
+    cfg = sb["nd"] / "config.env"
+    cfg.write_text(cfg.read_text() + 'HIGH_SETS="confirm val"\n')
+    r = run(sb, "--order", str(sb["order"]), "--target", "4", "--high-sets", "none")
+    assert r.returncode == 0, r.stdout + r.stderr
+    t = cfg.read_text().splitlines()
+    assert 'HIGH_SETS="none"' in t and 'HIGH_SETS="confirm val"' not in t and "TARGET_TRAIN=4" in t
+    sb["env"]["TS_SLEEP"] = "0"
+    cfg.write_text("".join(x + "\n" for x in t if not x.startswith("HIGH_SETS")))              # no HIGH_SETS line yet: appended
+    (sb["stub"] / "jobs").unlink()
+    r = run(sb, "--no-reorder", "--target", "4", "--high-sets", "train")
+    assert r.returncode == 0 and 'HIGH_SETS="train"' in cfg.read_text().splitlines()
+
+
 def test_start_without_throttle_uses_ng2_ctl_start(sb):
     r = run(sb, "--order", str(sb["order"]), "--target", "4")
     assert r.returncode == 0, r.stdout + r.stderr

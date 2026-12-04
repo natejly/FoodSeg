@@ -6,6 +6,9 @@
 #   --target T          accepted train PLATE scenes wanted (TARGET_TRAIN)
 #   --throttle-first K  submit the generation array with throttle K instead of CAP_RUN (the pilot: K = 1; raise it later with `scontrol update JobId=<array> ArrayTaskThrottle=<CAP_RUN>`); config.env is not touched
 #   --no-reorder        skip the queue rewrite (restart of an already started train run)
+#   --high-sets V       set HIGH_SETS="V" in config.env (the sets whose accepted plate scenes also get the v3b_high variant from the finisher, and whose accepted lists the finisher's backfill_high walks at the start of every link).
+#                       Use `none`: the finisher link would otherwise try to BUILD the missing v3b_high variant of a CONFIRM scene (written into $ND/var/v3b_high/<scene>: a write into the sealed tree), and the train
+#                       scenes get their stock v3b_high from the capture chain (tcap_var) instead.
 #   --dry               log what would be done, change nothing
 # What it guarantees (each is checked, any failure aborts BEFORE anything is changed unless noted):
 #   1. the CONFIRM / val chain has ended by itself: no ng2_gen / ng2_fin job queued or running (a live finisher would re-write sets_done with its old targets); squeue must answer;  no STOP file;
@@ -19,14 +22,14 @@ set -uo pipefail
 S=/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36; P=/nfs/roberts/project/cpsc4900/cpsc4900_njl36
 ND=${TS_ND:-$S/nightgen2}; CC=${TS_CTL:-$S/poolwide/code_pw8/scripts/bouchet/ng2_ctl.sh}; PSTATUS=${TS_PSTATUS:-$P/poolwide/STATUS.md}
 LOG=${TS_LOG:-$S/traincap/logs/trainstart.log}
-ORDER=""; TARGET=""; THROTTLE_FIRST=""; REORDER=1; DRY=0
+ORDER=""; TARGET=""; THROTTLE_FIRST=""; REORDER=1; DRY=0; HIGH_SETS_NEW=""
 while [ $# -gt 0 ]; do
   case "$1" in
     --order) ORDER=$2; shift 2;; --target) TARGET=$2; shift 2;; --throttle-first) THROTTLE_FIRST=$2; shift 2;;
-    --no-reorder) REORDER=0; shift;; --dry) DRY=1; shift;; *) echo "unknown argument $1"; exit 2;;
+    --no-reorder) REORDER=0; shift;; --dry) DRY=1; shift;; --high-sets) HIGH_SETS_NEW=$2; shift 2;; *) echo "unknown argument $1"; exit 2;;
   esac
 done
-[ -n "$TARGET" ] || { echo "usage: --target T [--order FILE] [--throttle-first K] [--no-reorder] [--dry]"; exit 2; }
+[ -n "$TARGET" ] || { echo "usage: --target T [--order FILE] [--throttle-first K] [--no-reorder] [--high-sets V] [--dry]"; exit 2; }
 case "$TARGET" in ''|*[!0-9]*) echo "bad --target"; exit 2;; esac
 [ "$TARGET" -ge 1 ] || { echo "--target must be >= 1"; exit 2; }
 [ "$REORDER" = 0 ] || [ -n "$ORDER" ] || { echo "--order FILE is needed unless --no-reorder"; exit 2; }
@@ -97,6 +100,11 @@ grep -qx confirm "$ND/sets_done" && grep -qx val "$ND/sets_done" || ok=0
 grep -qx train "$ND/sets_done" && [ "$NT" -lt "$TARGET" ] && ok=0
 [ $ok -eq 1 ] || die "VERIFY FAILED after targets (config.env: $(grep '^TARGET' "$ND/config.env" | tr '\n' ' '); sets_done: $(tr '\n' ' ' < "$ND/sets_done")): NOT started"
 log "targets verified: $(grep '^TARGET' "$ND/config.env" | tr '\n' ' ') sets_done: $(tr '\n' ' ' < "$ND/sets_done")"
+if [ -n "$HIGH_SETS_NEW" ]; then
+  if grep -q '^HIGH_SETS=' "$ND/config.env"; then sed -i -E "s/^HIGH_SETS=.*/HIGH_SETS=\"$HIGH_SETS_NEW\"/" "$ND/config.env"; else echo "HIGH_SETS=\"$HIGH_SETS_NEW\"" >> "$ND/config.env"; fi
+  grep -qx "HIGH_SETS=\"$HIGH_SETS_NEW\"" "$ND/config.env" || die "HIGH_SETS edit failed (config.env: $(grep '^HIGH_SETS' "$ND/config.env" | tr '\n' ' ')): NOT started"
+  log "config.env: $(grep '^HIGH_SETS' "$ND/config.env")"
+fi
 
 # ---- 6. start
 startit() {
