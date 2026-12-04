@@ -125,7 +125,7 @@ while :; do
   N_ERR=0
   r_run=$(echo "$SQ" | awk -F'|' '$2=="vrep_render" && $3=="RUNNING"' | wc -l)
   r_pd=$(echo "$SQ" | awk -F'|' '$2=="vrep_render" && $3=="PENDING"' | wc -l)
-  post_alive=$(echo "$SQ" | awk -F'|' '$2 ~ /^vrep_(gate|qa|lists|fin)$/' | wc -l)
+  post_alive=$(echo "$SQ" | awk -F'|' '$2 ~ /^vrep_(gate|qa|lists|e2c|fin)$/' | wc -l)
   other_wait=$(echo "$SQ" | awk -F'|' '$2 ~ /^(frz|vfz|rs|fm)_(gpu|kfb|mprice)/ && $3=="PENDING" && $5 !~ /Dependency|BeginTime|JobHeld|launch_failed/' | wc -l)
   bl_n=$(lines $CTL/backlog.txt); un_n=$(lines $CTL/unclaimed.txt); GH=$(gpu_h)
   cap_run=$(echo "$SQ" | awk -F'|' '$2=="vrep_render" && $3=="RUNNING" {n=split($4,a,":"); if (n==3) m=a[1]*60+a[2]; else m=a[1]; r=178-m-25; if (r<0) r=0; c+=r/'$MIN_PER_SCENE'+0.5} END{printf "%d", c}')

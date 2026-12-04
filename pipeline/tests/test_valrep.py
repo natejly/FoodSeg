@@ -679,6 +679,28 @@ def test_readiness_runs_the_frozen_runner_layout_and_truth_checks(triple, tmp_pa
     assert any("depth: 31 files" in p for p in R.readiness([row], root)["problems"][f"rep2/{t['sid']}"])
 
 
+
+def test_e2_causes_of_failing_repeats(tmp_path):
+    """The unchanged cause analysis (tools.valcap_e2cause) applied to the repeats whose verdict includes E2_near_plane: the object behind the deciding frame."""
+    pytest.importorskip("scipy")
+    from test_valcap import _synthetic_scan, vrow
+    out = tmp_path / "out"
+    qa = tmp_path / "qa" / "rep2"
+    qa.mkdir(parents=True)
+    for sid in ("s992202", "s992203"):
+        scan, spec = _synthetic_scan(out / "rep2", sid)
+        (out / "rep2" / "specs" / sid).mkdir(parents=True)
+        (out / "rep2" / "specs" / sid / "spec.json").write_text(json.dumps(spec))
+    (qa / "s992202.json").write_text(json.dumps(_qa("s992202", 2, ok=False, gates=("E2_near_plane",))))
+    (qa / "s992203.json").write_text(json.dumps(_qa("s992203", 2)))
+    mrows = {s: vrow(s) for s in ("s992202", "s992203")}
+    res = R.e2_causes_rep(["s992202", "s992203"], mrows, tmp_path / "qa", out, reps=(2,))
+    assert res["n_failing_repeats"] == 1 and res["n_analysed"] == 1 and res["primary_cause_counts"] == {"table_object": 1} and res["table_object_counts"] == {"bottle": 1}
+    v = res["scenes"]["rep2/s992202"]
+    assert v["class"] == "e2_only" and v["frames"][0]["frame"] == 1 and v["frames"][0]["min_depth_m"] == pytest.approx(0.05, abs=1e-6) and v["distractors"][0]["name"] == "bottle"
+    assert "bottle" in R.e2_causes_markdown(res) and "rep2/s992202" in R.e2_causes_markdown(res)
+
+
 def test_no_picture_is_written_and_no_sealed_file_is_touched():
     src = Path(R.__file__).read_text()
     assert "savefig" not in src and ".save(" not in src and "imsave" not in src

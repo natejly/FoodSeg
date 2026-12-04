@@ -16,6 +16,7 @@
 #   STAGE=valreport  tools.valrep_compare report -> $OUT/valdir/report/validation.{json,md}
 #   STAGE=qa         eval.valrep qa of every repeat scan (or dead marker) -> $OUT/qa/repK/<sid>.json
 #   STAGE=lists      lists + summary + failure table + E2-only frame lists -> $LISTDIR
+#   STAGE=e2cause    eval.valrep e2cause: what the camera of each repeat that fails E2_near_plane came close to -> $LISTDIR/val_plates_rep_e2_causes.{json,md}
 #   STAGE=readiness  eval.valrep readiness: the frozen runner's layout / truth checks on the repeat scans -> $LISTDIR/readiness.json
 #   STAGE=finalize   consistency checks of the final files; writes $LISTDIR/FINAL_OK (the controller's completion marker)
 set -uo pipefail
@@ -72,6 +73,8 @@ case "$STAGE" in
     python -m eval.valrep qa --manifest $MANIFEST --ids $IDS --out $OUT --qa-dir $QADIR --gate-dir $GATEDIR --workers ${QA_WORKERS:-4} $IDARGS;;
   lists)
     python -m eval.valrep lists --manifest $MANIFEST --ids $IDS --out $OUT --qa-dir $QADIR --gate-dir $GATEDIR --dest $LISTDIR $IDARGS;;
+  e2cause)
+    python -m eval.valrep e2cause --manifest $MANIFEST --ids $IDS --out $OUT --qa-dir $QADIR --dest $LISTDIR;;
   readiness)
     python -m eval.valrep readiness --manifest $MANIFEST --ids $IDS --out $OUT --dest $LISTDIR;;
   finalize)

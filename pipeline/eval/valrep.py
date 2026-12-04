@@ -22,6 +22,7 @@ Commands (all CPU except the render itself, which `batch` runs through synth.bat
   lists   --manifest M --ids L --out OUT --dest DIR                          val_plates_rep{2,3}_ok.txt, val_plates_3valid.txt, val_plates_ge2valid.txt, val_plates_rep_failed.tsv, valrep_summary.{json,md},
                                                                              val_plates_rep{2,3}_e2only.{txt,json} (scenes whose repeat fails only E2: offending low frames)
   drycheck --manifest M --ids L --dry DRY --dest DIR                         the camera-path gates of the composed specs of the CPU replays (nothing rendered) -> DIR/drycheck.json
+  e2cause --manifest M --ids L --out OUT --dest DIR                          what the camera of a repeat that fails E2_near_plane came close to (the analysis of tools.valcap_e2cause) -> val_plates_rep_e2_causes.{json,md}
   readiness --manifest M --ids L --out OUT --dest DIR                        can the unchanged frozen runner / scorer read the repeat scans (layout, counts, scored GT items equal the stock's) -> DIR/readiness.json
 """
 from __future__ import annotations
@@ -753,6 +754,51 @@ def scene_table(ids: list[str], mrows: dict, qa_root, gate_root=None, reps=REPS)
     return "\n".join(L) + "\n"
 
 
+def e2_causes_rep(ids: list[str], mrows: dict, qa_root, out_root, reps=REPS) -> dict:
+    """WHAT did the camera of a failing repeat come close to?  For every repeat whose gate verdict includes E2_near_plane, the frames below the fail threshold are classified with the scene's labelled ground-truth samples
+    (the unchanged analysis of tools.valcap_e2cause: food item, dish rim / well, table object, table, mat), and the object and the camera geometry of the deciding frame are recorded.  Numbers only."""
+    from tools import valcap_e2cause as E
+    scenes: dict = {}
+    for k in reps:
+        for sid in sorted(ids):
+            f = Path(qa_root) / rep_arm(k) / f"{sid}.json"
+            if not f.exists():
+                continue
+            q = json.loads(f.read_text())
+            cls = failure_class_rep(q)
+            if cls not in ("e2_only", "e2_plus_other"):
+                continue
+            scan = Path(out_root) / rep_arm(k) / "scans" / sid
+            try:
+                rec = E.scene_record(sid, scan, cc.read_json(Path(out_root) / rep_arm(k) / "specs" / sid / "spec.json"), E.FAIL_M)
+            except Exception as e:      # noqa: BLE001
+                scenes[f"{rep_arm(k)}/{sid}"] = {"class": cls, "error": f"{type(e).__name__}: {e}"}
+                continue
+            pf = E.primary(rec)
+            r = mrows.get(sid) or {}
+            scenes[f"{rep_arm(k)}/{sid}"] = {
+                "class": cls, "recipe": r.get("recipe_requested") or r.get("recipe") or "v1", "primary_cause": pf["cause"] if pf else None, "n_offending_frames": len(rec["frames"]), "n_distractors": rec["n_distractors"],
+                "distractors": [{"name": d["name"], "top_m": d["top_m"], "radius_m": d["radius_m"]} for d in rec["distractors"]],
+                "frames": [{"frame": x["frame"], "kind": x["kind"], "min_depth_m": x["min_depth_m"], "cause": x["cause"], "majority_cause": x["majority_cause"], "object": (x["object"] or {}).get("name") or (x["object"] or {}).get("kind"),
+                            "object_top_m": (x["object"] or {}).get("top_m"), "camera_height_m": x["camera"]["height_m"], "camera_radius_m": x["camera"]["radius_m"], "radial_gap_m": x["radial_gap_camera_minus_point_m"]} for x in rec["frames"]]}
+    ok = {k: v for k, v in scenes.items() if "error" not in v}
+    fr = [f for v in ok.values() for f in v["frames"]]
+    return {"threshold_m": E.FAIL_M, "n_failing_repeats": len(scenes), "n_analysed": len(ok), "errors": {k: v["error"] for k, v in scenes.items() if "error" in v},
+            "primary_cause_counts": dict(sorted(Counter(v["primary_cause"] for v in ok.values()).items(), key=lambda kv: (-kv[1], str(kv[0])))),
+            "frame_cause_counts": dict(sorted(Counter(f["cause"] for f in fr).items(), key=lambda kv: (-kv[1], kv[0]))), "frame_kind_counts": dict(sorted(Counter(f["kind"] for f in fr).items())),
+            "table_object_counts": dict(sorted(Counter(f["object"] for f in fr if f["cause"] == "table_object").items(), key=lambda kv: (-kv[1], str(kv[0])))), "scenes": scenes}
+
+
+def e2_causes_markdown(res: dict) -> str:
+    L = ["# E2_near_plane in the repeat captures: what did the camera come close to?", "",
+         f"* failing repeats with an E2 verdict: {res['n_failing_repeats']} (analysed {res['n_analysed']}); deciding cause per repeat: {res['primary_cause_counts']}; per offending frame: {res['frame_cause_counts']}; frame kinds: {res['frame_kind_counts']}",
+         f"* table objects behind the offending frames: {res['table_object_counts']}", "", "| repeat / scene | class | frame | min depth (m) | cause | object | object top (m) | camera height (m) | camera radius (m) |", "|---|---|---|---|---|---|---|---|---|"]
+    for k, v in res["scenes"].items():
+        for f in v.get("frames", []):
+            L.append(f"| {k} | {v['class']} | {f['frame']} ({f['kind'].replace('_frame', '')}) | {f['min_depth_m']:.4f} | {f['cause']} | {f['object'] or ''} | {('%.3f' % f['object_top_m']) if f['object_top_m'] is not None else ''} | {f['camera_height_m']:.3f} | {f['camera_radius_m']:.3f} |")
+    return "\n".join(L) + "\n"
+
+
 def readiness(rows: list[dict], out_root, reps=REPS) -> dict:
     """Can the UNCHANGED frozen runner / scorer read the repeat scans?  The checks of `eval.valdev_prep.check` applied to (stock capture, repeat) of every listed scene and every repeat that has a scan: the scan layout and frame
     counts (`eval.frozen_seal.check_scan`, 32 frames), the per-frame GT masks and `instances.json`, `gt/points.npz`, and the scored ground-truth items identical to the stock capture's (`eval.frozen_score.check_truth_equal`, the
@@ -845,7 +891,7 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sp = ap.add_subparsers(dest="cmd", required=True)
     sp.add_parser("batch")
-    for name in ("rows", "claim", "qa", "lists", "drycheck", "readiness"):
+    for name in ("rows", "claim", "qa", "lists", "drycheck", "readiness", "e2cause"):
         p = sp.add_parser(name)
         p.add_argument("--manifest", default=f"{S}/valcap/manifest_val.jsonl")
         p.add_argument("--ids", default=LIST_DEFAULT)
@@ -877,6 +923,10 @@ def main(argv=None) -> int:
     p.add_argument("--no-gt-pose", action="store_true")
     p.add_argument("--no-pair", action="store_true")
     p.add_argument("--sid", action="append", default=[])
+    p = sp.choices["e2cause"]
+    p.add_argument("--out", default=OUT_DEFAULT)
+    p.add_argument("--qa-dir", default=None)
+    p.add_argument("--dest", required=True)
     p = sp.choices["readiness"]
     p.add_argument("--out", default=OUT_DEFAULT)
     p.add_argument("--dest", required=True)
@@ -923,6 +973,15 @@ def main(argv=None) -> int:
         d.mkdir(parents=True, exist_ok=True)
         (d / "drycheck.json").write_text(json.dumps(res, indent=1, sort_keys=True, default=float) + "\n")
         print(f"{res['composed']} of {res['n']} (scene, repeat) composed; camera gates ok {res['camera_ok']}; spec equal beyond the camera {res['spec_equal_beyond_camera']}; camera problems {len(res['problems'])}; claim-time row problems {len(res['row_check_problems'])}; |az offset| {res['az_offset_abs_deg']}")
+        return 0
+    if a.cmd == "e2cause":
+        mrows = {r["scene"]: r for r in vc.accepted_plate_val(cc.read_jsonl(a.manifest))}
+        res = e2_causes_rep(ids, mrows, Path(a.qa_dir or f"{a.out}/qa"), a.out)
+        d = Path(a.dest)
+        d.mkdir(parents=True, exist_ok=True)
+        (d / "val_plates_rep_e2_causes.json").write_text(json.dumps(res, indent=1, sort_keys=True, default=float) + "\n")
+        (d / "val_plates_rep_e2_causes.md").write_text(e2_causes_markdown(res))
+        print(f"{res['n_failing_repeats']} failing repeats with an E2 verdict; causes {res['primary_cause_counts']}; table objects {res['table_object_counts']}")
         return 0
     if a.cmd == "readiness":
         res = readiness(rows, a.out)
