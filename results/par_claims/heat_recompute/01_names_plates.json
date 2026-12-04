@@ -1,0 +1,2524 @@
+{
+ "B": 2000,
+ "seed": 0,
+ "root": "/tmp/heat",
+ "frozen": {
+  "A1": {
+   "agg": "p",
+   "beta": 3.0,
+   "d0": 0.0,
+   "f_bi": null,
+   "tau_bg": null
+  },
+  "A2": {
+   "agg": "p",
+   "beta": 3.0,
+   "d0": 0.0,
+   "f_bi": null,
+   "lam_c": 0.5,
+   "lam_o": 0.25,
+   "lam_s": 0.0,
+   "lam_v": 0.0,
+   "tau_bg": null
+  },
+  "A3": {
+   "agg": "p",
+   "beta": 3.0,
+   "d0": 0.0,
+   "f_bi": null,
+   "tau_bg": null
+  }
+ },
+ "test": {
+  "scenes_all": 29,
+  "scenes_plate": 15,
+  "scenes_bowl": 14,
+  "all": {
+   "n_scenes": 29,
+   "arms": {
+    "H0 own names": {
+     "acc": [
+      60.396,
+      51.514,
+      68.934,
+      101
+     ],
+     "name_ape_median": [
+      88.865,
+      37.604,
+      100.0,
+      84
+     ],
+     "name_ape_capped_mean": 61.291480562171294,
+     "kname_median": [
+      74.509,
+      38.892,
+      100.0,
+      84
+     ],
+     "scan_median": [
+      9.411,
+      6.466,
+      17.606,
+      29
+     ]
+    },
+    "H0 geometric Hungarian renaming (count stage alone)": {
+     "acc": [
+      71.287,
+      59.259,
+      83.84,
+      101
+     ],
+     "name_ape_median": [
+      19.471,
+      14.375,
+      35.094,
+      84
+     ],
+     "name_ape_capped_mean": 35.48272038964764,
+     "kname_median": [
+      35.679,
+      31.266,
+      42.608,
+      84
+     ],
+     "scan_median": [
+      9.411,
+      6.466,
+      13.973,
+      29
+     ]
+    },
+    "H0 oracle identity (CEILING, uses GT)": {
+     "acc": [
+      100.0,
+      100.0,
+      100.0,
+      101
+     ],
+     "name_ape_median": [
+      12.891,
+      9.24,
+      17.568,
+      84
+     ],
+     "name_ape_capped_mean": 19.133925693521583,
+     "kname_median": [
+      31.106,
+      21.874,
+      34.682,
+      84
+     ],
+     "scan_median": [
+      9.411,
+      6.466,
+      13.973,
+      29
+     ]
+    },
+    "G0 own names": {
+     "acc": [
+      73.267,
+      60.606,
+      86.408,
+      101
+     ],
+     "name_ape_median": [
+      19.925,
+      12.988,
+      29.085,
+      84
+     ],
+     "name_ape_capped_mean": 33.083196568787066,
+     "kname_median": [
+      32.298,
+      27.943,
+      40.308,
+      84
+     ],
+     "scan_median": [
+      11.163,
+      6.771,
+      16.557,
+      29
+     ]
+    },
+    "G0 oracle identity (CEILING, uses GT)": {
+     "acc": [
+      99.01,
+      97.0,
+      100.0,
+      101
+     ],
+     "name_ape_median": [
+      13.831,
+      9.677,
+      20.036,
+      84
+     ],
+     "name_ape_capped_mean": 22.01220787202881,
+     "kname_median": [
+      28.917,
+      20.285,
+      33.597,
+      84
+     ],
+     "scan_median": [
+      11.163,
+      6.771,
+      16.557,
+      29
+     ]
+    },
+    "A1 (heatmap evidence, frozen)": {
+     "acc": [
+      89.109,
+      78.846,
+      97.175,
+      101
+     ],
+     "name_ape_median": [
+      13.948,
+      10.23,
+      18.333,
+      84
+     ],
+     "name_ape_capped_mean": 23.403130211757425,
+     "kname_median": [
+      32.465,
+      25.829,
+      36.294,
+      84
+     ],
+     "scan_median": [
+      9.411,
+      6.466,
+      13.973,
+      29
+     ]
+    },
+    "A2 (A1 + priors, frozen)": {
+     "acc": [
+      87.129,
+      75.531,
+      96.0,
+      101
+     ],
+     "name_ape_median": [
+      15.106,
+      11.267,
+      25.258,
+      84
+     ],
+     "name_ape_capped_mean": 26.89921717884561,
+     "kname_median": [
+      32.948,
+      23.093,
+      37.96,
+      84
+     ],
+     "scan_median": [
+      9.411,
+      6.466,
+      13.973,
+      29
+     ]
+    },
+    "A3 (A1 on G0 instances, frozen)": {
+     "acc": [
+      90.099,
+      80.208,
+      97.753,
+      101
+     ],
+     "name_ape_median": [
+      14.064,
+      10.619,
+      21.955,
+      84
+     ],
+     "name_ape_capped_mean": 24.66622466895573,
+     "kname_median": [
+      30.54,
+      25.343,
+      36.162,
+      84
+     ],
+     "scan_median": [
+      11.163,
+      6.771,
+      16.557,
+      29
+     ]
+    }
+   },
+   "paired": {
+    "A1 (heatmap evidence, frozen) minus H0 geometric Hungarian renaming (count stage alone)": {
+     "name_ape_paired_delta_of_medians": [
+      -5.523,
+      -18.335,
+      -1.005,
+      84
+     ],
+     "acc_paired_delta_of_means_pp": [
+      17.822,
+      4.167,
+      30.305,
+      101
+     ],
+     "kname_paired_delta_of_medians": [
+      -3.215,
+      -9.452,
+      0.195,
+      84
+     ]
+    },
+    "A1 (heatmap evidence, frozen) minus H0 own names": {
+     "name_ape_paired_delta_of_medians": [
+      -74.917,
+      -87.718,
+      -22.341,
+      84
+     ],
+     "acc_paired_delta_of_means_pp": [
+      28.713,
+      17.525,
+      38.384,
+      101
+     ],
+     "kname_paired_delta_of_medians": [
+      -42.044,
+      -68.734,
+      -7.652,
+      84
+     ]
+    },
+    "A1 (heatmap evidence, frozen) minus H0 oracle identity (CEILING, uses GT)": {
+     "name_ape_paired_delta_of_medians": [
+      1.057,
+      -2.4,
+      6.231,
+      84
+     ],
+     "acc_paired_delta_of_means_pp": [
+      -10.891,
+      -21.154,
+      -2.825,
+      101
+     ],
+     "kname_paired_delta_of_medians": [
+      1.358,
+      0.0,
+      9.552,
+      84
+     ]
+    },
+    "A2 (A1 + priors, frozen) minus H0 geometric Hungarian renaming (count stage alone)": {
+     "name_ape_paired_delta_of_medians": [
+      -4.366,
+      -17.413,
+      0.367,
+      84
+     ],
+     "acc_paired_delta_of_means_pp": [
+      15.842,
+      1.111,
+      29.413,
+      101
+     ],
+     "kname_paired_delta_of_medians": [
+      -2.732,
+      -9.66,
+      0.999,
+      84
+     ]
+    },
+    "A3 (A1 on G0 instances, frozen) minus H0 geometric Hungarian renaming (count stage alone)": {
+     "name_ape_paired_delta_of_medians": [
+      -5.408,
+      -17.884,
+      0.148,
+      84
+     ],
+     "acc_paired_delta_of_means_pp": [
+      18.812,
+      5.153,
+      30.909,
+      101
+     ],
+     "kname_paired_delta_of_medians": [
+      -5.14,
+      -11.347,
+      -0.612,
+      84
+     ]
+    },
+    "A1 (heatmap evidence, frozen) minus G0 own names": {
+     "name_ape_paired_delta_of_medians": [
+      -5.978,
+      -13.599,
+      -0.291,
+      84
+     ],
+     "acc_paired_delta_of_means_pp": [
+      15.842,
+      1.052,
+      29.526,
+      101
+     ],
+     "kname_paired_delta_of_medians": [
+      0.166,
+      -7.242,
+      4.683,
+      84
+     ]
+    },
+    "H0 geometric Hungarian renaming (count stage alone) minus H0 own names": {
+     "name_ape_paired_delta_of_medians": [
+      -69.394,
+      -83.888,
+      -18.472,
+      84
+     ],
+     "acc_paired_delta_of_means_pp": [
+      10.891,
+      0.943,
+      22.002,
+      101
+     ],
+     "kname_paired_delta_of_medians": [
+      -38.83,
+      -67.081,
+      -6.103,
+      84
+     ]
+    }
+   }
+  },
+  "plate": {
+   "n_scenes": 15,
+   "arms": {
+    "H0 own names": {
+     "acc": [
+      56.14,
+      43.996,
+      68.519,
+      57
+     ],
+     "name_ape_median": [
+      64.012,
+      19.765,
+      100.0,
+      47
+     ],
+     "name_ape_capped_mean": 59.472175567945705,
+     "kname_median": [
+      77.638,
+      32.416,
+      100.0,
+      47
+     ],
+     "scan_median": [
+      7.837,
+      5.138,
+      14.064,
+      15
+     ]
+    },
+    "H0 geometric Hungarian renaming (count stage alone)": {
+     "acc": [
+      61.404,
+      44.642,
+      78.005,
+      57
+     ],
+     "name_ape_median": [
+      18.984,
+      14.363,
+      37.217,
+      47
+     ],
+     "name_ape_capped_mean": 36.82823885746958,
+     "kname_median": [
+      32.976,
+      26.644,
+      45.975,
+      47
+     ],
+     "scan_median": [
+      7.837,
+      5.138,
+      13.973,
+      15
+     ]
+    },
+    "H0 oracle identity (CEILING, uses GT)": {
+     "acc": [
+      100.0,
+      100.0,
+      100.0,
+      57
+     ],
+     "name_ape_median": [
+      13.27,
+      7.071,
+      16.112,
+      47
+     ],
+     "name_ape_capped_mean": 13.99965878182294,
+     "kname_median": [
+      25.829,
+      16.935,
+      31.856,
+      47
+     ],
+     "scan_median": [
+      7.837,
+      5.138,
+      13.973,
+      15
+     ]
+    },
+    "G0 own names": {
+     "acc": [
+      61.404,
+      43.634,
+      78.571,
+      57
+     ],
+     "name_ape_median": [
+      21.531,
+      14.044,
+      36.478,
+      47
+     ],
+     "name_ape_capped_mean": 34.823309440297045,
+     "kname_median": [
+      33.597,
+      26.771,
+      42.541,
+      47
+     ],
+     "scan_median": [
+      9.557,
+      2.667,
+      11.511,
+      15
+     ]
+    },
+    "G0 oracle identity (CEILING, uses GT)": {
+     "acc": [
+      98.246,
+      94.643,
+      100.0,
+      57
+     ],
+     "name_ape_median": [
+      13.349,
+      7.477,
+      21.533,
+      47
+     ],
+     "name_ape_capped_mean": 18.639299707271974,
+     "kname_median": [
+      27.807,
+      16.502,
+      33.597,
+      47
+     ],
+     "scan_median": [
+      9.557,
+      2.667,
+      11.511,
+      15
+     ]
+    },
+    "A1 (heatmap evidence, frozen)": {
+     "acc": [
+      91.228,
+      76.923,
+      100.0,
+      57
+     ],
+     "name_ape_median": [
+      13.896,
+      9.339,
+      17.568,
+      47
+     ],
+     "name_ape_capped_mean": 18.71131944549694,
+     "kname_median": [
+      30.916,
+      15.438,
+      35.138,
+      47
+     ],
+     "scan_median": [
+      7.837,
+      5.138,
+      13.973,
+      15
+     ]
+    },
+    "A2 (A1 + priors, frozen)": {
+     "acc": [
+      85.965,
+      68.882,
+      100.0,
+      57
+     ],
+     "name_ape_median": [
+      14.854,
+      9.665,
+      22.261,
+      47
+     ],
+     "name_ape_capped_mean": 22.477626048426036,
+     "kname_median": [
+      31.856,
+      18.432,
+      39.021,
+      47
+     ],
+     "scan_median": [
+      7.837,
+      5.138,
+      13.973,
+      15
+     ]
+    },
+    "A3 (A1 on G0 instances, frozen)": {
+     "acc": [
+      89.474,
+      75.472,
+      100.0,
+      57
+     ],
+     "name_ape_median": [
+      14.044,
+      8.992,
+      21.955,
+      47
+     ],
+     "name_ape_capped_mean": 23.10633197625071,
+     "kname_median": [
+      30.519,
+      16.472,
+      38.448,
+      47
+     ],
+     "scan_median": [
+      9.557,
+      2.667,
+      11.511,
+      15
+     ]
+    }
+   },
+   "paired": {
+    "A1 (heatmap evidence, frozen) minus H0 geometric Hungarian renaming (count stage alone)": {
+     "name_ape_paired_delta_of_medians": [
+      -5.088,
+      -25.233,
+      -0.765,
+      47
+     ],
+     "acc_paired_delta_of_means_pp": [
+      29.825,
+      12.24,
+      44.83,
+      57
+     ],
+     "kname_paired_delta_of_medians": [
+      -2.059,
+      -16.445,
+      0.0,
+      47
+     ]
+    },
+    "A1 (heatmap evidence, frozen) minus H0 own names": {
+     "name_ape_paired_delta_of_medians": [
+      -50.116,
+      -90.661,
+      -5.84,
+      47
+     ],
+     "acc_paired_delta_of_means_pp": [
+      35.088,
+      21.053,
+      48.214,
+      57
+     ],
+     "kname_paired_delta_of_medians": [
+      -46.721,
+      -75.652,
+      -2.029,
+      47
+     ]
+    },
+    "A1 (heatmap evidence, frozen) minus H0 oracle identity (CEILING, uses GT)": {
+     "name_ape_paired_delta_of_medians": [
+      0.626,
+      -2.77,
+      6.69,
+      47
+     ],
+     "acc_paired_delta_of_means_pp": [
+      -8.772,
+      -23.077,
+      0.0,
+      57
+     ],
+     "kname_paired_delta_of_medians": [
+      5.087,
+      -0.65,
+      11.816,
+      47
+     ]
+    },
+    "A2 (A1 + priors, frozen) minus H0 geometric Hungarian renaming (count stage alone)": {
+     "name_ape_paired_delta_of_medians": [
+      -4.129,
+      -22.003,
+      0.0,
+      47
+     ],
+     "acc_paired_delta_of_means_pp": [
+      24.561,
+      5.357,
+      43.333,
+      57
+     ],
+     "kname_paired_delta_of_medians": [
+      -1.119,
+      -15.609,
+      1.241,
+      47
+     ]
+    },
+    "A3 (A1 on G0 instances, frozen) minus H0 geometric Hungarian renaming (count stage alone)": {
+     "name_ape_paired_delta_of_medians": [
+      -4.94,
+      -23.927,
+      1.361,
+      47
+     ],
+     "acc_paired_delta_of_means_pp": [
+      28.07,
+      11.472,
+      42.629,
+      57
+     ],
+     "kname_paired_delta_of_medians": [
+      -2.457,
+      -16.541,
+      0.711,
+      47
+     ]
+    },
+    "A1 (heatmap evidence, frozen) minus G0 own names": {
+     "name_ape_paired_delta_of_medians": [
+      -7.635,
+      -18.625,
+      -0.773,
+      47
+     ],
+     "acc_paired_delta_of_means_pp": [
+      29.825,
+      11.316,
+      45.905,
+      57
+     ],
+     "kname_paired_delta_of_medians": [
+      -2.68,
+      -15.186,
+      1.056,
+      47
+     ]
+    },
+    "H0 geometric Hungarian renaming (count stage alone) minus H0 own names": {
+     "name_ape_paired_delta_of_medians": [
+      -45.028,
+      -84.643,
+      -1.512,
+      47
+     ],
+     "acc_paired_delta_of_means_pp": [
+      5.263,
+      -7.354,
+      21.429,
+      57
+     ],
+     "kname_paired_delta_of_medians": [
+      -44.662,
+      -67.657,
+      0.0,
+      47
+     ]
+    }
+   }
+  },
+  "bowl": {
+   "n_scenes": 14,
+   "arms": {
+    "H0 own names": {
+     "acc": [
+      65.909,
+      53.846,
+      78.049,
+      44
+     ],
+     "name_ape_median": [
+      89.712,
+      37.608,
+      100.0,
+      37
+     ],
+     "name_ape_capped_mean": 63.60248960889028,
+     "kname_median": [
+      72.009,
+      39.272,
+      100.0,
+      37
+     ],
+     "scan_median": [
+      9.442,
+      5.102,
+      32.483,
+      14
+     ]
+    },
+    "H0 geometric Hungarian renaming (count stage alone)": {
+     "acc": [
+      84.091,
+      67.33,
+      100.0,
+      44
+     ],
+     "name_ape_median": [
+      23.862,
+      8.962,
+      41.696,
+      37
+     ],
+     "name_ape_capped_mean": 33.77354828187381,
+     "kname_median": [
+      37.401,
+      21.286,
+      45.332,
+      37
+     ],
+     "scan_median": [
+      9.442,
+      5.102,
+      32.483,
+      14
+     ]
+    },
+    "H0 oracle identity (CEILING, uses GT)": {
+     "acc": [
+      100.0,
+      100.0,
+      100.0,
+      44
+     ],
+     "name_ape_median": [
+      12.512,
+      7.232,
+      35.392,
+      37
+     ],
+     "name_ape_capped_mean": 25.655832311084723,
+     "kname_median": [
+      33.257,
+      20.755,
+      39.272,
+      37
+     ],
+     "scan_median": [
+      9.442,
+      5.102,
+      32.483,
+      14
+     ]
+    },
+    "G0 own names": {
+     "acc": [
+      88.636,
+      72.917,
+      100.0,
+      44
+     ],
+     "name_ape_median": [
+      18.32,
+      10.071,
+      37.63,
+      37
+     ],
+     "name_ape_capped_mean": 30.872782921193306,
+     "kname_median": [
+      30.56,
+      20.285,
+      41.7,
+      37
+     ],
+     "scan_median": [
+      16.165,
+      6.56,
+      31.805,
+      14
+     ]
+    },
+    "G0 oracle identity (CEILING, uses GT)": {
+     "acc": [
+      100.0,
+      100.0,
+      100.0,
+      44
+     ],
+     "name_ape_median": [
+      15.138,
+      9.77,
+      29.203,
+      37
+     ],
+     "name_ape_capped_mean": 26.29671283807128,
+     "kname_median": [
+      29.525,
+      20.285,
+      38.11,
+      37
+     ],
+     "scan_median": [
+      16.165,
+      6.56,
+      31.805,
+      14
+     ]
+    },
+    "A1 (heatmap evidence, frozen)": {
+     "acc": [
+      86.364,
+      72.093,
+      100.0,
+      44
+     ],
+     "name_ape_median": [
+      15.487,
+      8.913,
+      36.645,
+      37
+     ],
+     "name_ape_capped_mean": 29.36299794187209,
+     "kname_median": [
+      36.294,
+      31.266,
+      38.713,
+      37
+     ],
+     "scan_median": [
+      9.442,
+      5.102,
+      32.483,
+      14
+     ]
+    },
+    "A2 (A1 + priors, frozen)": {
+     "acc": [
+      88.636,
+      73.81,
+      100.0,
+      44
+     ],
+     "name_ape_median": [
+      15.487,
+      7.667,
+      37.963,
+      37
+     ],
+     "name_ape_capped_mean": 32.515832939108314,
+     "kname_median": [
+      36.676,
+      21.286,
+      43.451,
+      37
+     ],
+     "scan_median": [
+      9.442,
+      5.102,
+      32.483,
+      14
+     ]
+    },
+    "A3 (A1 on G0 instances, frozen)": {
+     "acc": [
+      90.909,
+      78.375,
+      100.0,
+      44
+     ],
+     "name_ape_median": [
+      15.301,
+      8.832,
+      31.129,
+      37
+     ],
+     "name_ape_capped_mean": 26.64770998131075,
+     "kname_median": [
+      30.56,
+      25.343,
+      36.611,
+      37
+     ],
+     "scan_median": [
+      16.165,
+      6.56,
+      31.805,
+      14
+     ]
+    }
+   },
+   "paired": {
+    "A1 (heatmap evidence, frozen) minus H0 geometric Hungarian renaming (count stage alone)": {
+     "name_ape_paired_delta_of_medians": [
+      -8.375,
+      -17.028,
+      0.931,
+      37
+     ],
+     "acc_paired_delta_of_means_pp": [
+      2.273,
+      -13.636,
+      19.149,
+      44
+     ],
+     "kname_paired_delta_of_medians": [
+      -1.108,
+      -9.033,
+      8.909,
+      37
+     ]
+    },
+    "A1 (heatmap evidence, frozen) minus H0 own names": {
+     "name_ape_paired_delta_of_medians": [
+      -74.226,
+      -86.557,
+      -20.588,
+      37
+     ],
+     "acc_paired_delta_of_means_pp": [
+      20.455,
+      4.762,
+      33.333,
+      44
+     ],
+     "kname_paired_delta_of_medians": [
+      -35.715,
+      -66.991,
+      -3.537,
+      37
+     ]
+    },
+    "A1 (heatmap evidence, frozen) minus H0 oracle identity (CEILING, uses GT)": {
+     "name_ape_paired_delta_of_medians": [
+      2.974,
+      -15.198,
+      23.359,
+      37
+     ],
+     "acc_paired_delta_of_means_pp": [
+      -13.636,
+      -27.907,
+      0.0,
+      44
+     ],
+     "kname_paired_delta_of_medians": [
+      3.036,
+      -3.927,
+      11.365,
+      37
+     ]
+    },
+    "A2 (A1 + priors, frozen) minus H0 geometric Hungarian renaming (count stage alone)": {
+     "name_ape_paired_delta_of_medians": [
+      -8.375,
+      -23.827,
+      17.902,
+      37
+     ],
+     "acc_paired_delta_of_means_pp": [
+      4.545,
+      -14.286,
+      23.81,
+      44
+     ],
+     "kname_paired_delta_of_medians": [
+      -0.725,
+      -6.758,
+      4.09,
+      37
+     ]
+    },
+    "A3 (A1 on G0 instances, frozen) minus H0 geometric Hungarian renaming (count stage alone)": {
+     "name_ape_paired_delta_of_medians": [
+      -8.561,
+      -21.732,
+      6.172,
+      37
+     ],
+     "acc_paired_delta_of_means_pp": [
+      6.818,
+      -10.006,
+      25.012,
+      44
+     ],
+     "kname_paired_delta_of_medians": [
+      -6.841,
+      -12.975,
+      5.682,
+      37
+     ]
+    },
+    "A1 (heatmap evidence, frozen) minus G0 own names": {
+     "name_ape_paired_delta_of_medians": [
+      -2.834,
+      -13.26,
+      16.774,
+      37
+     ],
+     "acc_paired_delta_of_means_pp": [
+      -2.273,
+      -20.01,
+      15.909,
+      44
+     ],
+     "kname_paired_delta_of_medians": [
+      5.733,
+      -5.369,
+      12.618,
+      37
+     ]
+    },
+    "H0 geometric Hungarian renaming (count stage alone) minus H0 own names": {
+     "name_ape_paired_delta_of_medians": [
+      -65.851,
+      -87.488,
+      -17.604,
+      37
+     ],
+     "acc_paired_delta_of_means_pp": [
+      18.182,
+      4.253,
+      31.111,
+      44
+     ],
+     "kname_paired_delta_of_medians": [
+      -34.607,
+      -68.734,
+      -2.037,
+      37
+     ]
+    }
+   }
+  },
+  "reproduction_vs_committed_test_json": {
+   "H0 own names": {
+    "max_abs_diff_vs_committed_test_json": 0.0,
+    "scene_vectors_compared": 145
+   },
+   "H0 geometric Hungarian renaming (count stage alone)": {
+    "max_abs_diff_vs_committed_test_json": 0.0,
+    "scene_vectors_compared": 145
+   },
+   "H0 oracle identity (CEILING, uses GT)": {
+    "max_abs_diff_vs_committed_test_json": 0.0,
+    "scene_vectors_compared": 145
+   },
+   "G0 own names": {
+    "max_abs_diff_vs_committed_test_json": 0.0,
+    "scene_vectors_compared": 145
+   },
+   "G0 oracle identity (CEILING, uses GT)": {
+    "max_abs_diff_vs_committed_test_json": 0.0,
+    "scene_vectors_compared": 145
+   },
+   "A1 (heatmap evidence, frozen)": {
+    "max_abs_diff_vs_committed_test_json": 0.0,
+    "scene_vectors_compared": 145
+   },
+   "A2 (A1 + priors, frozen)": {
+    "max_abs_diff_vs_committed_test_json": 0.0,
+    "scene_vectors_compared": 145
+   },
+   "A3 (A1 on G0 instances, frozen)": {
+    "max_abs_diff_vs_committed_test_json": 0.0,
+    "scene_vectors_compared": 145
+   }
+  },
+  "reproduction_vs_committed_test_md_cells": {
+   "H0 own names": {
+    "acc_md": "60.4 [51.5, 68.9]",
+    "name_ape_md": "88.9 [37.6, 100.0]",
+    "kname_md": "74.5 [38.9, 100.0]",
+    "acc_mine": "60.4 [51.5, 68.9]",
+    "name_ape_mine": "88.9 [37.6, 100.0]",
+    "kname_mine": "74.5 [38.9, 100.0]",
+    "match": [
+     true,
+     true,
+     true
+    ]
+   },
+   "H0 geometric Hungarian renaming (count stage alone)": {
+    "acc_md": "71.3 [59.3, 83.8]",
+    "name_ape_md": "19.5 [14.4, 35.1]",
+    "kname_md": "35.7 [31.3, 42.6]",
+    "acc_mine": "71.3 [59.3, 83.8]",
+    "name_ape_mine": "19.5 [14.4, 35.1]",
+    "kname_mine": "35.7 [31.3, 42.6]",
+    "match": [
+     true,
+     true,
+     true
+    ]
+   },
+   "H0 oracle identity (CEILING, uses GT)": {
+    "acc_md": "100.0 [100.0, 100.0]",
+    "name_ape_md": "12.9 [9.2, 17.6]",
+    "kname_md": "31.1 [21.9, 34.7]",
+    "acc_mine": "100.0 [100.0, 100.0]",
+    "name_ape_mine": "12.9 [9.2, 17.6]",
+    "kname_mine": "31.1 [21.9, 34.7]",
+    "match": [
+     true,
+     true,
+     true
+    ]
+   },
+   "G0 own names": {
+    "acc_md": "73.3 [60.6, 86.4]",
+    "name_ape_md": "19.9 [13.0, 29.1]",
+    "kname_md": "32.3 [27.9, 40.3]",
+    "acc_mine": "73.3 [60.6, 86.4]",
+    "name_ape_mine": "19.9 [13.0, 29.1]",
+    "kname_mine": "32.3 [27.9, 40.3]",
+    "match": [
+     true,
+     true,
+     true
+    ]
+   },
+   "A1 (heatmap evidence, frozen)": {
+    "acc_md": "89.1 [78.8, 97.2]",
+    "name_ape_md": "13.9 [10.2, 18.3]",
+    "kname_md": "32.5 [25.8, 36.3]",
+    "acc_mine": "89.1 [78.8, 97.2]",
+    "name_ape_mine": "13.9 [10.2, 18.3]",
+    "kname_mine": "32.5 [25.8, 36.3]",
+    "match": [
+     true,
+     true,
+     true
+    ]
+   },
+   "A2 (A1 + priors, frozen)": {
+    "acc_md": "87.1 [75.5, 96.0]",
+    "name_ape_md": "15.1 [11.3, 25.3]",
+    "kname_md": "32.9 [23.1, 38.0]",
+    "acc_mine": "87.1 [75.5, 96.0]",
+    "name_ape_mine": "15.1 [11.3, 25.3]",
+    "kname_mine": "32.9 [23.1, 38.0]",
+    "match": [
+     true,
+     true,
+     true
+    ]
+   },
+   "A3 (A1 on G0 instances, frozen)": {
+    "acc_md": "90.1 [80.2, 97.8]",
+    "name_ape_md": "14.1 [10.6, 22.0]",
+    "kname_md": "30.5 [25.3, 36.2]",
+    "acc_mine": "90.1 [80.2, 97.8]",
+    "name_ape_mine": "14.1 [10.6, 22.0]",
+    "kname_mine": "30.5 [25.3, 36.2]",
+    "match": [
+     true,
+     true,
+     true
+    ]
+   }
+  },
+  "plate_stratum_cells_vs_md": {
+   "A1 (heatmap evidence, frozen)": {
+    "plate_acc_md": "91.2 [76.9, 100.0] (n=57)",
+    "plate_acc_mine": "91.2 [76.9, 100.0]",
+    "plate_name_ape_md": "13.9 [9.3, 17.6] (n=47)",
+    "plate_name_ape_mine": "13.9 [9.3, 17.6]"
+   },
+   "H0 geometric Hungarian renaming (count stage alone)": {
+    "plate_acc_md": "61.4 [44.6, 78.0] (n=57)",
+    "plate_acc_mine": "61.4 [44.6, 78.0]",
+    "plate_name_ape_md": "19.0 [14.4, 37.2] (n=47)",
+    "plate_name_ape_mine": "19.0 [14.4, 37.2]"
+   },
+   "H0 own names": {
+    "plate_acc_md": "56.1 [44.0, 68.5] (n=57)",
+    "plate_acc_mine": "56.1 [44.0, 68.5]",
+    "plate_name_ape_md": "64.0 [19.8, 100.0] (n=47)",
+    "plate_name_ape_mine": "64.0 [19.8, 100.0]"
+   },
+   "H0 oracle identity (CEILING, uses GT)": {
+    "plate_acc_md": "100.0 [100.0, 100.0] (n=57)",
+    "plate_acc_mine": "100.0 [100.0, 100.0]",
+    "plate_name_ape_md": "13.3 [7.1, 16.1] (n=47)",
+    "plate_name_ape_mine": "13.3 [7.1, 16.1]"
+   }
+  }
+ },
+ "dev": {
+  "scenes_all": 25,
+  "scenes_plate": 13,
+  "scenes_bowl": 12,
+  "all": {
+   "n_scenes": 25,
+   "arms": {
+    "H0 own names": {
+     "acc": [
+      63.291,
+      53.012,
+      73.494,
+      79
+     ],
+     "name_ape_median": [
+      96.513,
+      32.486,
+      100.0,
+      67
+     ],
+     "name_ape_capped_mean": 63.28088051028478,
+     "kname_median": [
+      83.026,
+      35.643,
+      100.0,
+      67
+     ],
+     "scan_median": [
+      9.951,
+      4.96,
+      18.972,
+      25
+     ]
+    },
+    "H0 geometric Hungarian renaming (count stage alone)": {
+     "acc": [
+      73.418,
+      60.0,
+      85.719,
+      79
+     ],
+     "name_ape_median": [
+      17.06,
+      11.013,
+      30.639,
+      67
+     ],
+     "name_ape_capped_mean": 32.970681952999605,
+     "kname_median": [
+      34.014,
+      25.805,
+      46.642,
+      67
+     ],
+     "scan_median": [
+      9.951,
+      4.96,
+      18.972,
+      25
+     ]
+    },
+    "H0 oracle identity (CEILING, uses GT)": {
+     "acc": [
+      98.734,
+      96.103,
+      100.0,
+      79
+     ],
+     "name_ape_median": [
+      13.768,
+      10.161,
+      21.249,
+      67
+     ],
+     "name_ape_capped_mean": 23.045091275674977,
+     "kname_median": [
+      24.215,
+      20.102,
+      30.311,
+      67
+     ],
+     "scan_median": [
+      9.951,
+      4.96,
+      18.972,
+      25
+     ]
+    },
+    "G0 own names": {
+     "acc": [
+      75.949,
+      61.955,
+      88.757,
+      79
+     ],
+     "name_ape_median": [
+      18.772,
+      11.086,
+      30.706,
+      67
+     ],
+     "name_ape_capped_mean": 33.47745098276626,
+     "kname_median": [
+      30.326,
+      22.656,
+      45.965,
+      67
+     ],
+     "scan_median": [
+      10.928,
+      5.391,
+      17.96,
+      25
+     ]
+    },
+    "G0 oracle identity (CEILING, uses GT)": {
+     "acc": [
+      97.468,
+      93.902,
+      100.0,
+      79
+     ],
+     "name_ape_median": [
+      15.177,
+      8.739,
+      21.574,
+      67
+     ],
+     "name_ape_capped_mean": 24.042708493539322,
+     "kname_median": [
+      25.253,
+      19.399,
+      32.157,
+      67
+     ],
+     "scan_median": [
+      10.928,
+      5.391,
+      17.96,
+      25
+     ]
+    },
+    "A1 (heatmap evidence, frozen)": {
+     "acc": [
+      93.671,
+      86.11,
+      100.0,
+      79
+     ],
+     "name_ape_median": [
+      14.5,
+      10.161,
+      22.914,
+      67
+     ],
+     "name_ape_capped_mean": 25.78824209578035,
+     "kname_median": [
+      29.128,
+      21.297,
+      36.484,
+      67
+     ],
+     "scan_median": [
+      9.951,
+      4.96,
+      18.972,
+      25
+     ]
+    },
+    "A2 (A1 + priors, frozen)": {
+     "acc": [
+      86.076,
+      73.808,
+      95.72,
+      79
+     ],
+     "name_ape_median": [
+      13.768,
+      10.161,
+      22.32,
+      67
+     ],
+     "name_ape_capped_mean": 25.658860845576868,
+     "kname_median": [
+      29.08,
+      22.565,
+      35.646,
+      67
+     ],
+     "scan_median": [
+      9.951,
+      4.96,
+      18.972,
+      25
+     ]
+    },
+    "A3 (A1 on G0 instances, frozen)": {
+     "acc": [
+      93.671,
+      86.584,
+      100.0,
+      79
+     ],
+     "name_ape_median": [
+      15.314,
+      8.739,
+      22.866,
+      67
+     ],
+     "name_ape_capped_mean": 24.556057505173055,
+     "kname_median": [
+      26.939,
+      20.677,
+      33.473,
+      67
+     ],
+     "scan_median": [
+      10.928,
+      5.391,
+      17.96,
+      25
+     ]
+    }
+   },
+   "paired": {
+    "A1 (heatmap evidence, frozen) minus H0 geometric Hungarian renaming (count stage alone)": {
+     "name_ape_paired_delta_of_medians": [
+      -2.56,
+      -12.332,
+      0.203,
+      67
+     ],
+     "acc_paired_delta_of_means_pp": [
+      20.253,
+      7.058,
+      33.784,
+      79
+     ],
+     "kname_paired_delta_of_medians": [
+      -4.885,
+      -15.42,
+      0.0,
+      67
+     ]
+    },
+    "A1 (heatmap evidence, frozen) minus H0 own names": {
+     "name_ape_paired_delta_of_medians": [
+      -82.014,
+      -89.799,
+      -19.732,
+      67
+     ],
+     "acc_paired_delta_of_means_pp": [
+      30.38,
+      19.718,
+      41.894,
+      79
+     ],
+     "kname_paired_delta_of_medians": [
+      -53.898,
+      -76.168,
+      -9.273,
+      67
+     ]
+    },
+    "A1 (heatmap evidence, frozen) minus H0 oracle identity (CEILING, uses GT)": {
+     "name_ape_paired_delta_of_medians": [
+      0.731,
+      0.0,
+      4.478,
+      67
+     ],
+     "acc_paired_delta_of_means_pp": [
+      -5.063,
+      -11.111,
+      0.0,
+      79
+     ],
+     "kname_paired_delta_of_medians": [
+      4.913,
+      0.0,
+      10.614,
+      67
+     ]
+    },
+    "A2 (A1 + priors, frozen) minus H0 geometric Hungarian renaming (count stage alone)": {
+     "name_ape_paired_delta_of_medians": [
+      -3.292,
+      -13.03,
+      0.0,
+      67
+     ],
+     "acc_paired_delta_of_means_pp": [
+      12.658,
+      -2.598,
+      26.926,
+      79
+     ],
+     "kname_paired_delta_of_medians": [
+      -4.934,
+      -14.476,
+      0.0,
+      67
+     ]
+    },
+    "A3 (A1 on G0 instances, frozen) minus H0 geometric Hungarian renaming (count stage alone)": {
+     "name_ape_paired_delta_of_medians": [
+      -1.746,
+      -13.722,
+      3.613,
+      67
+     ],
+     "acc_paired_delta_of_means_pp": [
+      20.253,
+      5.811,
+      35.529,
+      79
+     ],
+     "kname_paired_delta_of_medians": [
+      -7.075,
+      -18.296,
+      -0.787,
+      67
+     ]
+    },
+    "A1 (heatmap evidence, frozen) minus G0 own names": {
+     "name_ape_paired_delta_of_medians": [
+      -4.272,
+      -14.768,
+      1.313,
+      67
+     ],
+     "acc_paired_delta_of_means_pp": [
+      17.722,
+      3.409,
+      32.5,
+      79
+     ],
+     "kname_paired_delta_of_medians": [
+      -1.198,
+      -14.403,
+      5.225,
+      67
+     ]
+    },
+    "H0 geometric Hungarian renaming (count stage alone) minus H0 own names": {
+     "name_ape_paired_delta_of_medians": [
+      -79.454,
+      -86.368,
+      -17.242,
+      67
+     ],
+     "acc_paired_delta_of_means_pp": [
+      10.127,
+      -1.177,
+      21.113,
+      79
+     ],
+     "kname_paired_delta_of_medians": [
+      -49.012,
+      -70.496,
+      -5.764,
+      67
+     ]
+    }
+   }
+  },
+  "plate": {
+   "n_scenes": 13,
+   "arms": {
+    "H0 own names": {
+     "acc": [
+      67.442,
+      53.488,
+      82.051,
+      43
+     ],
+     "name_ape_median": [
+      43.836,
+      13.796,
+      93.431,
+      37
+     ],
+     "name_ape_capped_mean": 51.12021755232769,
+     "kname_median": [
+      34.014,
+      22.807,
+      65.156,
+      37
+     ],
+     "scan_median": [
+      9.951,
+      5.929,
+      13.385,
+      13
+     ]
+    },
+    "H0 geometric Hungarian renaming (count stage alone)": {
+     "acc": [
+      76.744,
+      60.0,
+      91.304,
+      43
+     ],
+     "name_ape_median": [
+      14.622,
+      9.285,
+      30.639,
+      37
+     ],
+     "name_ape_capped_mean": 28.525718209051924,
+     "kname_median": [
+      29.879,
+      21.18,
+      38.06,
+      37
+     ],
+     "scan_median": [
+      9.951,
+      5.929,
+      13.385,
+      13
+     ]
+    },
+    "H0 oracle identity (CEILING, uses GT)": {
+     "acc": [
+      100.0,
+      100.0,
+      100.0,
+      43
+     ],
+     "name_ape_median": [
+      11.818,
+      7.202,
+      19.418,
+      37
+     ],
+     "name_ape_capped_mean": 16.27218860040298,
+     "kname_median": [
+      20.102,
+      16.247,
+      22.807,
+      37
+     ],
+     "scan_median": [
+      9.951,
+      5.929,
+      13.385,
+      13
+     ]
+    },
+    "G0 own names": {
+     "acc": [
+      76.744,
+      57.499,
+      92.5,
+      43
+     ],
+     "name_ape_median": [
+      17.247,
+      10.837,
+      30.706,
+      37
+     ],
+     "name_ape_capped_mean": 28.52574546227188,
+     "kname_median": [
+      22.771,
+      18.618,
+      42.012,
+      37
+     ],
+     "scan_median": [
+      8.631,
+      5.391,
+      13.74,
+      13
+     ]
+    },
+    "G0 oracle identity (CEILING, uses GT)": {
+     "acc": [
+      97.674,
+      93.023,
+      100.0,
+      43
+     ],
+     "name_ape_median": [
+      10.913,
+      8.296,
+      21.68,
+      37
+     ],
+     "name_ape_capped_mean": 17.083326227127824,
+     "kname_median": [
+      18.833,
+      16.151,
+      23.333,
+      37
+     ],
+     "scan_median": [
+      8.631,
+      5.391,
+      13.74,
+      13
+     ]
+    },
+    "A1 (heatmap evidence, frozen)": {
+     "acc": [
+      93.023,
+      83.333,
+      100.0,
+      43
+     ],
+     "name_ape_median": [
+      12.971,
+      7.202,
+      22.914,
+      37
+     ],
+     "name_ape_capped_mean": 21.24037848740125,
+     "kname_median": [
+      23.832,
+      18.202,
+      34.982,
+      37
+     ],
+     "scan_median": [
+      9.951,
+      5.929,
+      13.385,
+      13
+     ]
+    },
+    "A2 (A1 + priors, frozen)": {
+     "acc": [
+      88.372,
+      70.732,
+      100.0,
+      43
+     ],
+     "name_ape_median": [
+      10.248,
+      7.202,
+      13.787,
+      37
+     ],
+     "name_ape_capped_mean": 18.55986534915329,
+     "kname_median": [
+      22.807,
+      18.202,
+      29.08,
+      37
+     ],
+     "scan_median": [
+      9.951,
+      5.929,
+      13.385,
+      13
+     ]
+    },
+    "A3 (A1 on G0 instances, frozen)": {
+     "acc": [
+      93.023,
+      84.0,
+      100.0,
+      43
+     ],
+     "name_ape_median": [
+      11.086,
+      8.296,
+      21.864,
+      37
+     ],
+     "name_ape_capped_mean": 18.01376617499761,
+     "kname_median": [
+      22.656,
+      17.413,
+      30.006,
+      37
+     ],
+     "scan_median": [
+      8.631,
+      5.391,
+      13.74,
+      13
+     ]
+    }
+   },
+   "paired": {
+    "A1 (heatmap evidence, frozen) minus H0 geometric Hungarian renaming (count stage alone)": {
+     "name_ape_paired_delta_of_medians": [
+      -1.652,
+      -16.11,
+      0.0,
+      37
+     ],
+     "acc_paired_delta_of_means_pp": [
+      16.279,
+      2.853,
+      31.707,
+      43
+     ],
+     "kname_paired_delta_of_medians": [
+      -6.047,
+      -14.368,
+      0.0,
+      37
+     ]
+    },
+    "A1 (heatmap evidence, frozen) minus H0 own names": {
+     "name_ape_paired_delta_of_medians": [
+      -30.865,
+      -79.94,
+      -4.461,
+      37
+     ],
+     "acc_paired_delta_of_means_pp": [
+      25.581,
+      12.195,
+      39.594,
+      43
+     ],
+     "kname_paired_delta_of_medians": [
+      -10.182,
+      -40.369,
+      0.0,
+      37
+     ]
+    },
+    "A1 (heatmap evidence, frozen) minus H0 oracle identity (CEILING, uses GT)": {
+     "name_ape_paired_delta_of_medians": [
+      1.153,
+      0.0,
+      7.207,
+      37
+     ],
+     "acc_paired_delta_of_means_pp": [
+      -6.977,
+      -16.667,
+      0.0,
+      43
+     ],
+     "kname_paired_delta_of_medians": [
+      3.73,
+      0.0,
+      16.727,
+      37
+     ]
+    },
+    "A2 (A1 + priors, frozen) minus H0 geometric Hungarian renaming (count stage alone)": {
+     "name_ape_paired_delta_of_medians": [
+      -4.374,
+      -16.966,
+      0.0,
+      37
+     ],
+     "acc_paired_delta_of_means_pp": [
+      11.628,
+      -8.168,
+      31.373,
+      43
+     ],
+     "kname_paired_delta_of_medians": [
+      -7.072,
+      -15.812,
+      0.389,
+      37
+     ]
+    },
+    "A3 (A1 on G0 instances, frozen) minus H0 geometric Hungarian renaming (count stage alone)": {
+     "name_ape_paired_delta_of_medians": [
+      -3.536,
+      -17.511,
+      3.12,
+      37
+     ],
+     "acc_paired_delta_of_means_pp": [
+      16.279,
+      0.0,
+      34.286,
+      43
+     ],
+     "kname_paired_delta_of_medians": [
+      -7.223,
+      -17.025,
+      -1.018,
+      37
+     ]
+    },
+    "A1 (heatmap evidence, frozen) minus G0 own names": {
+     "name_ape_paired_delta_of_medians": [
+      -4.277,
+      -18.098,
+      3.089,
+      37
+     ],
+     "acc_paired_delta_of_means_pp": [
+      16.279,
+      -2.273,
+      35.556,
+      43
+     ],
+     "kname_paired_delta_of_medians": [
+      1.061,
+      -15.253,
+      9.731,
+      37
+     ]
+    },
+    "H0 geometric Hungarian renaming (count stage alone) minus H0 own names": {
+     "name_ape_paired_delta_of_medians": [
+      -29.214,
+      -77.086,
+      -0.801,
+      37
+     ],
+     "acc_paired_delta_of_means_pp": [
+      9.302,
+      -2.857,
+      24.444,
+      43
+     ],
+     "kname_paired_delta_of_medians": [
+      -4.135,
+      -37.469,
+      5.763,
+      37
+     ]
+    }
+   }
+  },
+  "bowl": {
+   "n_scenes": 12,
+   "arms": {
+    "H0 own names": {
+     "acc": [
+      58.333,
+      44.112,
+      72.727,
+      36
+     ],
+     "name_ape_median": [
+      100.0,
+      76.523,
+      100.0,
+      30
+     ],
+     "name_ape_capped_mean": 78.2790314917652,
+     "kname_median": [
+      100.0,
+      83.5,
+      100.0,
+      30
+     ],
+     "scan_median": [
+      14.679,
+      2.154,
+      52.74,
+      12
+     ]
+    },
+    "H0 geometric Hungarian renaming (count stage alone)": {
+     "acc": [
+      69.444,
+      48.649,
+      90.33,
+      36
+     ],
+     "name_ape_median": [
+      17.451,
+      10.201,
+      63.024,
+      30
+     ],
+     "name_ape_capped_mean": 38.4528039038684,
+     "kname_median": [
+      40.526,
+      27.395,
+      67.024,
+      30
+     ],
+     "scan_median": [
+      14.679,
+      2.154,
+      52.74,
+      12
+     ]
+    },
+    "H0 oracle identity (CEILING, uses GT)": {
+     "acc": [
+      97.222,
+      91.667,
+      100.0,
+      36
+     ],
+     "name_ape_median": [
+      16.776,
+      8.524,
+      37.631,
+      30
+     ],
+     "name_ape_capped_mean": 31.39833790851044,
+     "kname_median": [
+      31.322,
+      24.215,
+      54.252,
+      30
+     ],
+     "scan_median": [
+      14.679,
+      2.154,
+      52.74,
+      12
+     ]
+    },
+    "G0 own names": {
+     "acc": [
+      75.0,
+      55.0,
+      94.595,
+      36
+     ],
+     "name_ape_median": [
+      19.455,
+      14.73,
+      76.563,
+      30
+     ],
+     "name_ape_capped_mean": 39.58455445804266,
+     "kname_median": [
+      34.768,
+      27.868,
+      68.429,
+      30
+     ],
+     "scan_median": [
+      16.69,
+      5.087,
+      59.371,
+      12
+     ]
+    },
+    "G0 oracle identity (CEILING, uses GT)": {
+     "acc": [
+      97.222,
+      91.667,
+      100.0,
+      36
+     ],
+     "name_ape_median": [
+      17.964,
+      6.492,
+      42.116,
+      30
+     ],
+     "name_ape_capped_mean": 32.625946622113496,
+     "kname_median": [
+      32.772,
+      22.683,
+      50.441,
+      30
+     ],
+     "scan_median": [
+      16.69,
+      5.087,
+      59.371,
+      12
+     ]
+    },
+    "A1 (heatmap evidence, frozen)": {
+     "acc": [
+      94.444,
+      83.333,
+      100.0,
+      36
+     ],
+     "name_ape_median": [
+      16.776,
+      8.524,
+      37.631,
+      30
+     ],
+     "name_ape_capped_mean": 31.3972738794479,
+     "kname_median": [
+      31.322,
+      24.215,
+      54.252,
+      30
+     ],
+     "scan_median": [
+      14.679,
+      2.154,
+      52.74,
+      12
+     ]
+    },
+    "A2 (A1 + priors, frozen)": {
+     "acc": [
+      83.333,
+      67.568,
+      100.0,
+      36
+     ],
+     "name_ape_median": [
+      17.451,
+      10.201,
+      49.905,
+      30
+     ],
+     "name_ape_capped_mean": 34.41428862449928,
+     "kname_median": [
+      37.391,
+      27.395,
+      63.161,
+      30
+     ],
+     "scan_median": [
+      14.679,
+      2.154,
+      52.74,
+      12
+     ]
+    },
+    "A3 (A1 on G0 instances, frozen)": {
+     "acc": [
+      94.444,
+      83.333,
+      100.0,
+      36
+     ],
+     "name_ape_median": [
+      17.964,
+      6.492,
+      42.116,
+      30
+     ],
+     "name_ape_capped_mean": 32.6248834790561,
+     "kname_median": [
+      32.772,
+      22.683,
+      50.441,
+      30
+     ],
+     "scan_median": [
+      16.69,
+      5.087,
+      59.371,
+      12
+     ]
+    }
+   },
+   "paired": {
+    "A1 (heatmap evidence, frozen) minus H0 geometric Hungarian renaming (count stage alone)": {
+     "name_ape_paired_delta_of_medians": [
+      -0.675,
+      -30.835,
+      3.66,
+      30
+     ],
+     "acc_paired_delta_of_means_pp": [
+      25.0,
+      2.561,
+      48.65,
+      36
+     ],
+     "kname_paired_delta_of_medians": [
+      -9.204,
+      -28.003,
+      1.606,
+      30
+     ]
+    },
+    "A1 (heatmap evidence, frozen) minus H0 own names": {
+     "name_ape_paired_delta_of_medians": [
+      -83.224,
+      -90.638,
+      -50.095,
+      30
+     ],
+     "acc_paired_delta_of_means_pp": [
+      36.111,
+      20.0,
+      53.125,
+      36
+     ],
+     "kname_paired_delta_of_medians": [
+      -68.678,
+      -75.785,
+      -36.839,
+      30
+     ]
+    },
+    "A1 (heatmap evidence, frozen) minus H0 oracle identity (CEILING, uses GT)": {
+     "name_ape_paired_delta_of_medians": [
+      0.0,
+      0.0,
+      0.0,
+      30
+     ],
+     "acc_paired_delta_of_means_pp": [
+      -2.778,
+      -8.333,
+      0.0,
+      36
+     ],
+     "kname_paired_delta_of_medians": [
+      0.0,
+      0.0,
+      0.0,
+      30
+     ]
+    },
+    "A2 (A1 + priors, frozen) minus H0 geometric Hungarian renaming (count stage alone)": {
+     "name_ape_paired_delta_of_medians": [
+      0.0,
+      -24.558,
+      10.624,
+      30
+     ],
+     "acc_paired_delta_of_means_pp": [
+      13.889,
+      -10.259,
+      37.5,
+      36
+     ],
+     "kname_paired_delta_of_medians": [
+      -3.136,
+      -18.352,
+      8.206,
+      30
+     ]
+    },
+    "A3 (A1 on G0 instances, frozen) minus H0 geometric Hungarian renaming (count stage alone)": {
+     "name_ape_paired_delta_of_medians": [
+      0.513,
+      -36.043,
+      7.787,
+      30
+     ],
+     "acc_paired_delta_of_means_pp": [
+      25.0,
+      2.561,
+      48.65,
+      36
+     ],
+     "kname_paired_delta_of_medians": [
+      -7.755,
+      -26.615,
+      3.123,
+      30
+     ]
+    },
+    "A1 (heatmap evidence, frozen) minus G0 own names": {
+     "name_ape_paired_delta_of_medians": [
+      -2.679,
+      -38.933,
+      2.587,
+      30
+     ],
+     "acc_paired_delta_of_means_pp": [
+      19.444,
+      -2.941,
+      42.113,
+      36
+     ],
+     "kname_paired_delta_of_medians": [
+      -3.445,
+      -20.949,
+      4.276,
+      30
+     ]
+    },
+    "H0 geometric Hungarian renaming (count stage alone) minus H0 own names": {
+     "name_ape_paired_delta_of_medians": [
+      -82.549,
+      -89.393,
+      -23.884,
+      30
+     ],
+     "acc_paired_delta_of_means_pp": [
+      11.111,
+      -8.333,
+      29.412,
+      36
+     ],
+     "kname_paired_delta_of_medians": [
+      -59.474,
+      -72.605,
+      -28.072,
+      30
+     ]
+    }
+   }
+  },
+  "reproduction_vs_committed_dev_md_cells": {
+   "H0 own names": {
+    "acc_md": "63.3 [53.0, 73.5]",
+    "name_ape_md": "96.5 [32.5, 100.0]",
+    "kname_md": "83.0 [35.6, 100.0]",
+    "acc_mine": "63.3 [53.0, 73.5]",
+    "name_ape_mine": "96.5 [32.5, 100.0]",
+    "kname_mine": "83.0 [35.6, 100.0]",
+    "match": [
+     true,
+     true,
+     true
+    ]
+   },
+   "H0 geometric Hungarian renaming (count stage alone)": {
+    "acc_md": "73.4 [60.0, 85.7]",
+    "name_ape_md": "17.1 [11.0, 30.6]",
+    "kname_md": "34.0 [25.8, 46.6]",
+    "acc_mine": "73.4 [60.0, 85.7]",
+    "name_ape_mine": "17.1 [11.0, 30.6]",
+    "kname_mine": "34.0 [25.8, 46.6]",
+    "match": [
+     true,
+     true,
+     true
+    ]
+   },
+   "H0 oracle identity (CEILING, uses GT)": {
+    "acc_md": "98.7 [96.1, 100.0]",
+    "name_ape_md": "13.8 [10.2, 21.2]",
+    "kname_md": "24.2 [20.1, 30.3]",
+    "acc_mine": "98.7 [96.1, 100.0]",
+    "name_ape_mine": "13.8 [10.2, 21.2]",
+    "kname_mine": "24.2 [20.1, 30.3]",
+    "match": [
+     true,
+     true,
+     true
+    ]
+   },
+   "G0 own names": {
+    "acc_md": "75.9 [62.0, 88.8]",
+    "name_ape_md": "18.8 [11.1, 30.7]",
+    "kname_md": "30.3 [22.7, 46.0]",
+    "acc_mine": "75.9 [62.0, 88.8]",
+    "name_ape_mine": "18.8 [11.1, 30.7]",
+    "kname_mine": "30.3 [22.7, 46.0]",
+    "match": [
+     true,
+     true,
+     true
+    ]
+   },
+   "A1 (heatmap evidence, frozen)": {
+    "acc_md": "93.7 [86.1, 100.0]",
+    "name_ape_md": "14.5 [10.2, 22.9]",
+    "kname_md": "29.1 [21.3, 36.5]",
+    "acc_mine": "93.7 [86.1, 100.0]",
+    "name_ape_mine": "14.5 [10.2, 22.9]",
+    "kname_mine": "29.1 [21.3, 36.5]",
+    "match": [
+     true,
+     true,
+     true
+    ]
+   },
+   "A2 (A1 + priors, frozen)": {
+    "acc_md": "86.1 [73.8, 95.7]",
+    "name_ape_md": "13.8 [10.2, 22.3]",
+    "kname_md": "29.1 [22.6, 35.6]",
+    "acc_mine": "86.1 [73.8, 95.7]",
+    "name_ape_mine": "13.8 [10.2, 22.3]",
+    "kname_mine": "29.1 [22.6, 35.6]",
+    "match": [
+     true,
+     true,
+     true
+    ]
+   },
+   "A3 (A1 on G0 instances, frozen)": {
+    "acc_md": "93.7 [86.6, 100.0]",
+    "name_ape_md": "15.3 [8.7, 22.9]",
+    "kname_md": "26.9 [20.7, 33.5]",
+    "acc_mine": "93.7 [86.6, 100.0]",
+    "name_ape_mine": "15.3 [8.7, 22.9]",
+    "kname_mine": "26.9 [20.7, 33.5]",
+    "match": [
+     true,
+     true,
+     true
+    ]
+   }
+  },
+  "plate_stratum_cells_vs_md": {
+   "A1 (heatmap evidence, frozen)": {
+    "plate_acc_md": "93.0 [83.3, 100.0] (n=43)",
+    "plate_acc_mine": "93.0 [83.3, 100.0]",
+    "plate_name_ape_md": "13.0 [7.2, 22.9] (n=37)",
+    "plate_name_ape_mine": "13.0 [7.2, 22.9]"
+   },
+   "H0 geometric Hungarian renaming (count stage alone)": {
+    "plate_acc_md": "76.7 [60.0, 91.3] (n=43)",
+    "plate_acc_mine": "76.7 [60.0, 91.3]",
+    "plate_name_ape_md": "14.6 [9.3, 30.6] (n=37)",
+    "plate_name_ape_mine": "14.6 [9.3, 30.6]"
+   },
+   "H0 own names": {
+    "plate_acc_md": "67.4 [53.5, 82.1] (n=43)",
+    "plate_acc_mine": "67.4 [53.5, 82.1]",
+    "plate_name_ape_md": "43.8 [13.8, 93.4] (n=37)",
+    "plate_name_ape_mine": "43.8 [13.8, 93.4]"
+   },
+   "H0 oracle identity (CEILING, uses GT)": {
+    "plate_acc_md": "100.0 [100.0, 100.0] (n=43)",
+    "plate_acc_mine": "100.0 [100.0, 100.0]",
+    "plate_name_ape_md": "11.8 [7.2, 19.4] (n=37)",
+    "plate_name_ape_mine": "11.8 [7.2, 19.4]"
+   }
+  }
+ },
+ "plate_scenes_test": [
+  "s902002",
+  "s902006",
+  "s902010",
+  "s902014",
+  "s902018",
+  "s902022",
+  "s902026",
+  "s902030",
+  "s902034",
+  "s902038",
+  "s902042",
+  "s902046",
+  "s902050",
+  "s902054",
+  "s902058"
+ ],
+ "plate_scenes_dev": [
+  "s901000",
+  "s901002",
+  "s901004",
+  "s901006",
+  "s901008",
+  "s901010",
+  "s902000",
+  "s902004",
+  "s902008",
+  "s902012",
+  "s902016",
+  "s902020",
+  "s902024"
+ ]
+}

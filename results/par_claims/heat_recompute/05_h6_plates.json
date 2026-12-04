@@ -1,0 +1,3513 @@
+{
+ "B": 2000,
+ "dev_single_loso": {
+  "n_scenes_all": 25,
+  "all": {
+   "n_scenes": 25,
+   "per_name": {
+    "A1 + frozen pipeline volume": {
+     "median": [
+      14.5,
+      10.161,
+      22.914,
+      67
+     ],
+     "paired_vs_bar": null
+    },
+    "oracle identity + frozen pipeline volume (ceiling, GT)": {
+     "median": [
+      13.768,
+      10.161,
+      21.249,
+      67
+     ],
+     "paired_vs_bar": [
+      -0.731,
+      -4.478,
+      0.0,
+      67
+     ]
+    },
+    "H2 soft allocation (phase 1)": {
+     "median": [
+      29.505,
+      20.121,
+      60.193,
+      67
+     ],
+     "paired_vs_bar": [
+      15.005,
+      6.515,
+      41.816,
+      67
+     ]
+    },
+    "H6-I corrected (GBM)": {
+     "median": [
+      14.974,
+      10.707,
+      21.671,
+      67
+     ],
+     "paired_vs_bar": [
+      0.475,
+      -6.752,
+      5.803,
+      67
+     ]
+    },
+    "bias-only correction": {
+     "median": [
+      12.449,
+      8.773,
+      20.83,
+      67
+     ],
+     "paired_vs_bar": [
+      -2.051,
+      -5.074,
+      2.103,
+      67
+     ]
+    },
+    "H6-F gbmf_full": {
+     "median": [
+      17.938,
+      12.613,
+      33.359,
+      67
+     ],
+     "paired_vs_bar": [
+      3.438,
+      -1.966,
+      14.493,
+      67
+     ]
+    },
+    "H6-F gbmf_hard": {
+     "median": [
+      30.432,
+      22.72,
+      43.712,
+      67
+     ],
+     "paired_vs_bar": [
+      15.933,
+      6.251,
+      27.647,
+      67
+     ]
+    },
+    "H6-F gbmf_geom": {
+     "median": [
+      32.516,
+      25.117,
+      40.707,
+      67
+     ],
+     "paired_vs_bar": [
+      18.016,
+      8.99,
+      25.33,
+      67
+     ]
+    },
+    "H6-F gbmf_norb": {
+     "median": [
+      18.812,
+      11.189,
+      29.033,
+      67
+     ],
+     "paired_vs_bar": [
+      4.312,
+      -2.579,
+      10.909,
+      67
+     ]
+    }
+   },
+   "per_item": {
+    "frozen pipeline": {
+     "median": [
+      15.029,
+      11.013,
+      22.914,
+      79
+     ],
+     "paired_vs_frozen": null
+    },
+    "H6-I corrected": {
+     "median": [
+      13.268,
+      10.035,
+      17.52,
+      79
+     ],
+     "paired_vs_frozen": [
+      -1.761,
+      -8.454,
+      2.047,
+      79
+     ]
+    },
+    "bias-only": {
+     "median": [
+      14.49,
+      10.799,
+      23.301,
+      79
+     ],
+     "paired_vs_frozen": [
+      -0.539,
+      -4.941,
+      2.538,
+      79
+     ]
+    }
+   }
+  },
+  "plate": {
+   "n_scenes": 13,
+   "per_name": {
+    "A1 + frozen pipeline volume": {
+     "median": [
+      12.971,
+      7.202,
+      22.914,
+      37
+     ],
+     "paired_vs_bar": null
+    },
+    "oracle identity + frozen pipeline volume (ceiling, GT)": {
+     "median": [
+      11.818,
+      7.202,
+      19.418,
+      37
+     ],
+     "paired_vs_bar": [
+      -1.153,
+      -7.207,
+      0.0,
+      37
+     ]
+    },
+    "H2 soft allocation (phase 1)": {
+     "median": [
+      24.361,
+      16.967,
+      54.803,
+      37
+     ],
+     "paired_vs_bar": [
+      11.39,
+      4.292,
+      37.785,
+      37
+     ]
+    },
+    "H6-I corrected (GBM)": {
+     "median": [
+      15.944,
+      9.499,
+      22.154,
+      37
+     ],
+     "paired_vs_bar": [
+      2.974,
+      -3.915,
+      10.858,
+      37
+     ]
+    },
+    "bias-only correction": {
+     "median": [
+      14.243,
+      6.672,
+      23.301,
+      37
+     ],
+     "paired_vs_bar": [
+      1.272,
+      -5.443,
+      4.69,
+      37
+     ]
+    },
+    "H6-F gbmf_full": {
+     "median": [
+      17.938,
+      12.336,
+      29.052,
+      37
+     ],
+     "paired_vs_bar": [
+      4.967,
+      -2.478,
+      12.224,
+      37
+     ]
+    },
+    "H6-F gbmf_hard": {
+     "median": [
+      28.844,
+      14.72,
+      39.615,
+      37
+     ],
+     "paired_vs_bar": [
+      15.873,
+      3.161,
+      27.285,
+      37
+     ]
+    },
+    "H6-F gbmf_geom": {
+     "median": [
+      34.075,
+      14.587,
+      44.093,
+      37
+     ],
+     "paired_vs_bar": [
+      21.105,
+      3.389,
+      30.427,
+      37
+     ]
+    },
+    "H6-F gbmf_norb": {
+     "median": [
+      17.2,
+      10.605,
+      28.971,
+      37
+     ],
+     "paired_vs_bar": [
+      4.23,
+      -3.35,
+      11.892,
+      37
+     ]
+    }
+   },
+   "per_item": {
+    "frozen pipeline": {
+     "median": [
+      13.673,
+      10.161,
+      22.914,
+      43
+     ],
+     "paired_vs_frozen": null
+    },
+    "H6-I corrected": {
+     "median": [
+      15.277,
+      8.582,
+      20.539,
+      43
+     ],
+     "paired_vs_frozen": [
+      1.603,
+      -7.458,
+      5.533,
+      43
+     ]
+    },
+    "bias-only": {
+     "median": [
+      15.376,
+      11.198,
+      23.301,
+      43
+     ],
+     "paired_vs_frozen": [
+      1.703,
+      -4.942,
+      4.635,
+      43
+     ]
+    }
+   }
+  },
+  "bowl": {
+   "n_scenes": 12,
+   "per_name": {
+    "A1 + frozen pipeline volume": {
+     "median": [
+      16.776,
+      8.524,
+      37.631,
+      30
+     ],
+     "paired_vs_bar": null
+    },
+    "oracle identity + frozen pipeline volume (ceiling, GT)": {
+     "median": [
+      16.776,
+      8.524,
+      37.631,
+      30
+     ],
+     "paired_vs_bar": [
+      0.0,
+      0.0,
+      0.0,
+      30
+     ]
+    },
+    "H2 soft allocation (phase 1)": {
+     "median": [
+      51.493,
+      20.56,
+      93.183,
+      30
+     ],
+     "paired_vs_bar": [
+      34.718,
+      5.467,
+      67.997,
+      30
+     ]
+    },
+    "H6-I corrected (GBM)": {
+     "median": [
+      13.045,
+      9.425,
+      24.937,
+      30
+     ],
+     "paired_vs_bar": [
+      -3.731,
+      -22.07,
+      4.081,
+      30
+     ]
+    },
+    "bias-only correction": {
+     "median": [
+      11.363,
+      8.219,
+      41.712,
+      30
+     ],
+     "paired_vs_bar": [
+      -5.413,
+      -7.257,
+      2.671,
+      30
+     ]
+    },
+    "H6-F gbmf_full": {
+     "median": [
+      18.229,
+      9.438,
+      62.864,
+      30
+     ],
+     "paired_vs_bar": [
+      1.453,
+      -9.201,
+      32.306,
+      30
+     ]
+    },
+    "H6-F gbmf_hard": {
+     "median": [
+      41.533,
+      15.729,
+      63.265,
+      30
+     ],
+     "paired_vs_bar": [
+      24.757,
+      2.216,
+      42.297,
+      30
+     ]
+    },
+    "H6-F gbmf_geom": {
+     "median": [
+      32.084,
+      25.117,
+      73.691,
+      30
+     ],
+     "paired_vs_bar": [
+      15.308,
+      4.505,
+      42.56,
+      30
+     ]
+    },
+    "H6-F gbmf_norb": {
+     "median": [
+      20.575,
+      5.379,
+      46.329,
+      30
+     ],
+     "paired_vs_bar": [
+      3.799,
+      -10.012,
+      18.224,
+      30
+     ]
+    }
+   },
+   "per_item": {
+    "frozen pipeline": {
+     "median": [
+      16.776,
+      8.524,
+      33.956,
+      36
+     ],
+     "paired_vs_frozen": null
+    },
+    "H6-I corrected": {
+     "median": [
+      12.054,
+      9.998,
+      23.217,
+      36
+     ],
+     "paired_vs_frozen": [
+      -4.722,
+      -18.284,
+      2.623,
+      36
+     ]
+    },
+    "bias-only": {
+     "median": [
+      11.363,
+      8.219,
+      28.697,
+      36
+     ],
+     "paired_vs_frozen": [
+      -5.413,
+      -6.855,
+      1.001,
+      36
+     ]
+    }
+   }
+  },
+  "reproduction_vs_committed": {
+   "A1 + frozen pipeline volume": {
+    "md_median": "14.5 [10.2, 22.9]",
+    "mine_median": "14.5 [10.2, 22.9]",
+    "md_paired": "ref",
+    "mine_paired": "ref",
+    "equal": true
+   },
+   "oracle identity + frozen pipeline volume (ceiling, GT)": {
+    "md_median": "13.8 [10.2, 21.2]",
+    "mine_median": "13.8 [10.2, 21.2]",
+    "md_paired": "-0.7 [-4.5, 0.0]",
+    "mine_paired": "-0.7 [-4.5, 0.0]",
+    "equal": true
+   },
+   "H2 soft allocation (phase 1)": {
+    "md_median": "29.5 [20.1, 60.2]",
+    "mine_median": "29.5 [20.1, 60.2]",
+    "md_paired": "15.0 [6.5, 41.8]",
+    "mine_paired": "15.0 [6.5, 41.8]",
+    "equal": true
+   },
+   "H6-I corrected (GBM)": {
+    "md_median": "15.0 [10.7, 21.7]",
+    "mine_median": "15.0 [10.7, 21.7]",
+    "md_paired": "0.5 [-6.8, 5.8]",
+    "mine_paired": "0.5 [-6.8, 5.8]",
+    "equal": true
+   },
+   "bias-only correction": {
+    "md_median": "12.4 [8.8, 20.8]",
+    "mine_median": "12.4 [8.8, 20.8]",
+    "md_paired": "-2.1 [-5.1, 2.1]",
+    "mine_paired": "-2.1 [-5.1, 2.1]",
+    "equal": true
+   },
+   "H6-F gbmf_full": {
+    "md_median": "17.9 [12.6, 33.4]",
+    "mine_median": "17.9 [12.6, 33.4]",
+    "md_paired": "3.4 [-2.0, 14.5]",
+    "mine_paired": "3.4 [-2.0, 14.5]",
+    "equal": true
+   },
+   "H6-F gbmf_hard": {
+    "md_median": "30.4 [22.7, 43.7]",
+    "mine_median": "30.4 [22.7, 43.7]",
+    "md_paired": "15.9 [6.3, 27.6]",
+    "mine_paired": "15.9 [6.3, 27.6]",
+    "equal": true
+   },
+   "H6-F gbmf_geom": {
+    "md_median": "32.5 [25.1, 40.7]",
+    "mine_median": "32.5 [25.1, 40.7]",
+    "md_paired": "18.0 [9.0, 25.3]",
+    "mine_paired": "18.0 [9.0, 25.3]",
+    "equal": true
+   },
+   "H6-F gbmf_norb": {
+    "md_median": "18.8 [11.2, 29.0]",
+    "mine_median": "18.8 [11.2, 29.0]",
+    "md_paired": "4.3 [-2.6, 10.9]",
+    "mine_paired": "4.3 [-2.6, 10.9]",
+    "equal": true
+   },
+   "item:frozen pipeline": {
+    "md_median": "15.0 [11.0, 22.9]",
+    "mine_median": "15.0 [11.0, 22.9]",
+    "md_paired": "ref",
+    "mine_paired": "ref",
+    "equal": true
+   },
+   "item:H6-I corrected": {
+    "md_median": "13.3 [10.0, 17.5]",
+    "mine_median": "13.3 [10.0, 17.5]",
+    "md_paired": "-1.8 [-8.5, 2.0]",
+    "mine_paired": "-1.8 [-8.5, 2.0]",
+    "equal": true
+   },
+   "item:bias-only": {
+    "md_median": "14.5 [10.8, 23.3]",
+    "mine_median": "14.5 [10.8, 23.3]",
+    "md_paired": "-0.5 [-4.9, 2.5]",
+    "mine_paired": "-0.5 [-4.9, 2.5]",
+    "equal": true
+   }
+  },
+  "md_file": "/home/nate/Thesis/.claude/worktrees/par-tracks/results/heat/h6/dev.md"
+ },
+ "test29_ngtrain39": {
+  "n_scenes_all": 29,
+  "all": {
+   "n_scenes": 29,
+   "per_name": {
+    "A1 + frozen pipeline volume": {
+     "median": [
+      13.948,
+      10.23,
+      18.333,
+      84
+     ],
+     "paired_vs_bar": null
+    },
+    "oracle identity + frozen pipeline volume (ceiling, GT)": {
+     "median": [
+      12.891,
+      9.24,
+      17.568,
+      84
+     ],
+     "paired_vs_bar": [
+      -1.057,
+      -6.231,
+      2.4,
+      84
+     ]
+    },
+    "H2 soft allocation (phase 1)": {
+     "median": [
+      41.818,
+      27.013,
+      60.345,
+      84
+     ],
+     "paired_vs_bar": [
+      27.87,
+      12.314,
+      45.772,
+      84
+     ]
+    },
+    "H6-I corrected (GBM)": {
+     "median": [
+      16.066,
+      10.481,
+      20.345,
+      84
+     ],
+     "paired_vs_bar": [
+      2.118,
+      -4.088,
+      6.026,
+      84
+     ]
+    },
+    "bias-only correction": {
+     "median": [
+      13.747,
+      11.788,
+      18.504,
+      84
+     ],
+     "paired_vs_bar": [
+      -0.201,
+      -3.884,
+      4.004,
+      84
+     ]
+    },
+    "H6-F gbmf_full": {
+     "median": [
+      17.9,
+      15.951,
+      19.941,
+      84
+     ],
+     "paired_vs_bar": [
+      3.953,
+      -0.614,
+      7.751,
+      84
+     ]
+    },
+    "H6-F gbmf_hard": {
+     "median": [
+      28.652,
+      22.137,
+      36.038,
+      84
+     ],
+     "paired_vs_bar": [
+      14.704,
+      6.238,
+      22.969,
+      84
+     ]
+    },
+    "H6-F gbmf_geom": {
+     "median": [
+      26.753,
+      21.326,
+      36.147,
+      84
+     ],
+     "paired_vs_bar": [
+      12.805,
+      5.211,
+      23.109,
+      84
+     ]
+    },
+    "H6-F gbmf_norb": {
+     "median": [
+      16.621,
+      14.081,
+      19.731,
+      84
+     ],
+     "paired_vs_bar": [
+      2.673,
+      -1.642,
+      6.226,
+      84
+     ]
+    }
+   },
+   "per_item": {
+    "frozen pipeline": {
+     "median": [
+      11.267,
+      7.046,
+      15.664,
+      101
+     ],
+     "paired_vs_frozen": null
+    },
+    "H6-I corrected": {
+     "median": [
+      12.743,
+      9.181,
+      15.595,
+      101
+     ],
+     "paired_vs_frozen": [
+      1.476,
+      -4.44,
+      5.51,
+      101
+     ]
+    },
+    "bias-only": {
+     "median": [
+      11.839,
+      8.584,
+      15.946,
+      101
+     ],
+     "paired_vs_frozen": [
+      0.572,
+      -3.23,
+      3.43,
+      101
+     ]
+    }
+   }
+  },
+  "plate": {
+   "n_scenes": 15,
+   "per_name": {
+    "A1 + frozen pipeline volume": {
+     "median": [
+      13.896,
+      9.339,
+      17.568,
+      47
+     ],
+     "paired_vs_bar": null
+    },
+    "oracle identity + frozen pipeline volume (ceiling, GT)": {
+     "median": [
+      13.27,
+      7.071,
+      16.112,
+      47
+     ],
+     "paired_vs_bar": [
+      -0.626,
+      -6.69,
+      2.77,
+      47
+     ]
+    },
+    "H2 soft allocation (phase 1)": {
+     "median": [
+      27.837,
+      22.018,
+      49.44,
+      47
+     ],
+     "paired_vs_bar": [
+      13.941,
+      7.97,
+      36.965,
+      47
+     ]
+    },
+    "H6-I corrected (GBM)": {
+     "median": [
+      11.782,
+      5.884,
+      20.632,
+      47
+     ],
+     "paired_vs_bar": [
+      -2.114,
+      -7.759,
+      6.036,
+      47
+     ]
+    },
+    "bias-only correction": {
+     "median": [
+      10.487,
+      7.265,
+      17.531,
+      47
+     ],
+     "paired_vs_bar": [
+      -3.409,
+      -6.852,
+      2.982,
+      47
+     ]
+    },
+    "H6-F gbmf_full": {
+     "median": [
+      18.471,
+      15.185,
+      24.908,
+      47
+     ],
+     "paired_vs_bar": [
+      4.575,
+      0.624,
+      10.924,
+      47
+     ]
+    },
+    "H6-F gbmf_hard": {
+     "median": [
+      32.657,
+      26.742,
+      44.71,
+      47
+     ],
+     "paired_vs_bar": [
+      18.761,
+      12.089,
+      31.726,
+      47
+     ]
+    },
+    "H6-F gbmf_geom": {
+     "median": [
+      30.384,
+      23.204,
+      38.657,
+      47
+     ],
+     "paired_vs_bar": [
+      16.488,
+      7.604,
+      27.187,
+      47
+     ]
+    },
+    "H6-F gbmf_norb": {
+     "median": [
+      16.798,
+      12.911,
+      23.064,
+      47
+     ],
+     "paired_vs_bar": [
+      2.902,
+      -0.87,
+      9.248,
+      47
+     ]
+    }
+   },
+   "per_item": {
+    "frozen pipeline": {
+     "median": [
+      9.377,
+      5.637,
+      16.112,
+      57
+     ],
+     "paired_vs_frozen": null
+    },
+    "H6-I corrected": {
+     "median": [
+      9.477,
+      6.341,
+      15.17,
+      57
+     ],
+     "paired_vs_frozen": [
+      0.1,
+      -6.829,
+      5.43,
+      57
+     ]
+    },
+    "bias-only": {
+     "median": [
+      9.969,
+      7.895,
+      13.185,
+      57
+     ],
+     "paired_vs_frozen": [
+      0.593,
+      -5.354,
+      4.102,
+      57
+     ]
+    }
+   }
+  },
+  "bowl": {
+   "n_scenes": 14,
+   "per_name": {
+    "A1 + frozen pipeline volume": {
+     "median": [
+      15.487,
+      8.913,
+      36.645,
+      37
+     ],
+     "paired_vs_bar": null
+    },
+    "oracle identity + frozen pipeline volume (ceiling, GT)": {
+     "median": [
+      12.512,
+      7.232,
+      35.392,
+      37
+     ],
+     "paired_vs_bar": [
+      -2.974,
+      -23.359,
+      15.198,
+      37
+     ]
+    },
+    "H2 soft allocation (phase 1)": {
+     "median": [
+      62.66,
+      31.306,
+      97.87,
+      37
+     ],
+     "paired_vs_bar": [
+      47.173,
+      14.896,
+      68.243,
+      37
+     ]
+    },
+    "H6-I corrected (GBM)": {
+     "median": [
+      17.969,
+      13.748,
+      25.092,
+      37
+     ],
+     "paired_vs_bar": [
+      2.482,
+      -14.273,
+      10.05,
+      37
+     ]
+    },
+    "bias-only correction": {
+     "median": [
+      17.792,
+      13.413,
+      25.856,
+      37
+     ],
+     "paired_vs_bar": [
+      2.305,
+      -10.691,
+      6.455,
+      37
+     ]
+    },
+    "H6-F gbmf_full": {
+     "median": [
+      17.518,
+      12.297,
+      20.051,
+      37
+     ],
+     "paired_vs_bar": [
+      2.032,
+      -19.127,
+      7.429,
+      37
+     ]
+    },
+    "H6-F gbmf_hard": {
+     "median": [
+      19.404,
+      12.54,
+      31.209,
+      37
+     ],
+     "paired_vs_bar": [
+      3.918,
+      -18.274,
+      13.249,
+      37
+     ]
+    },
+    "H6-F gbmf_geom": {
+     "median": [
+      21.021,
+      13.325,
+      37.391,
+      37
+     ],
+     "paired_vs_bar": [
+      5.535,
+      -18.544,
+      13.697,
+      37
+     ]
+    },
+    "H6-F gbmf_norb": {
+     "median": [
+      16.444,
+      12.676,
+      20.505,
+      37
+     ],
+     "paired_vs_bar": [
+      0.957,
+      -20.201,
+      7.263,
+      37
+     ]
+    }
+   },
+   "per_item": {
+    "frozen pipeline": {
+     "median": [
+      12.737,
+      8.284,
+      29.074,
+      44
+     ],
+     "paired_vs_frozen": null
+    },
+    "H6-I corrected": {
+     "median": [
+      14.34,
+      12.743,
+      20.025,
+      44
+     ],
+     "paired_vs_frozen": [
+      1.603,
+      -11.119,
+      7.061,
+      44
+     ]
+    },
+    "bias-only": {
+     "median": [
+      14.514,
+      5.37,
+      21.688,
+      44
+     ],
+     "paired_vs_frozen": [
+      1.777,
+      -7.844,
+      5.369,
+      44
+     ]
+    }
+   }
+  },
+  "reproduction_vs_committed": {
+   "A1 + frozen pipeline volume": {
+    "md_median": "13.9 [10.2, 18.3]",
+    "mine_median": "13.9 [10.2, 18.3]",
+    "md_paired": "ref",
+    "mine_paired": "ref",
+    "equal": true
+   },
+   "oracle identity + frozen pipeline volume (ceiling, GT)": {
+    "md_median": "12.9 [9.2, 17.6]",
+    "mine_median": "12.9 [9.2, 17.6]",
+    "md_paired": "-1.1 [-6.2, 2.4]",
+    "mine_paired": "-1.1 [-6.2, 2.4]",
+    "equal": true
+   },
+   "H2 soft allocation (phase 1)": {
+    "md_median": "41.8 [27.0, 60.3]",
+    "mine_median": "41.8 [27.0, 60.3]",
+    "md_paired": "27.9 [12.3, 45.8]",
+    "mine_paired": "27.9 [12.3, 45.8]",
+    "equal": true
+   },
+   "H6-I corrected (GBM)": {
+    "md_median": "16.1 [10.5, 20.3]",
+    "mine_median": "16.1 [10.5, 20.3]",
+    "md_paired": "2.1 [-4.1, 6.0]",
+    "mine_paired": "2.1 [-4.1, 6.0]",
+    "equal": true
+   },
+   "bias-only correction": {
+    "md_median": "13.7 [11.8, 18.5]",
+    "mine_median": "13.7 [11.8, 18.5]",
+    "md_paired": "-0.2 [-3.9, 4.0]",
+    "mine_paired": "-0.2 [-3.9, 4.0]",
+    "equal": true
+   },
+   "H6-F gbmf_full": {
+    "md_median": "17.9 [16.0, 19.9]",
+    "mine_median": "17.9 [16.0, 19.9]",
+    "md_paired": "4.0 [-0.6, 7.8]",
+    "mine_paired": "4.0 [-0.6, 7.8]",
+    "equal": true
+   },
+   "H6-F gbmf_hard": {
+    "md_median": "28.7 [22.1, 36.0]",
+    "mine_median": "28.7 [22.1, 36.0]",
+    "md_paired": "14.7 [6.2, 23.0]",
+    "mine_paired": "14.7 [6.2, 23.0]",
+    "equal": true
+   },
+   "H6-F gbmf_geom": {
+    "md_median": "26.8 [21.3, 36.1]",
+    "mine_median": "26.8 [21.3, 36.1]",
+    "md_paired": "12.8 [5.2, 23.1]",
+    "mine_paired": "12.8 [5.2, 23.1]",
+    "equal": true
+   },
+   "H6-F gbmf_norb": {
+    "md_median": "16.6 [14.1, 19.7]",
+    "mine_median": "16.6 [14.1, 19.7]",
+    "md_paired": "2.7 [-1.6, 6.2]",
+    "mine_paired": "2.7 [-1.6, 6.2]",
+    "equal": true
+   },
+   "item:frozen pipeline": {
+    "md_median": "11.3 [7.0, 15.7]",
+    "mine_median": "11.3 [7.0, 15.7]",
+    "md_paired": "ref",
+    "mine_paired": "ref",
+    "equal": true
+   },
+   "item:H6-I corrected": {
+    "md_median": "12.7 [9.2, 15.6]",
+    "mine_median": "12.7 [9.2, 15.6]",
+    "md_paired": "1.5 [-4.4, 5.5]",
+    "mine_paired": "1.5 [-4.4, 5.5]",
+    "equal": true
+   },
+   "item:bias-only": {
+    "md_median": "11.8 [8.6, 15.9]",
+    "mine_median": "11.8 [8.6, 15.9]",
+    "md_paired": "0.6 [-3.2, 3.4]",
+    "mine_paired": "0.6 [-3.2, 3.4]",
+    "equal": true
+   }
+  },
+  "md_file": "/home/nate/Thesis/.claude/worktrees/par-tracks/results/heat/h6/test_ngtrain.md"
+ },
+ "test29_devtrained": {
+  "n_scenes_all": 29,
+  "all": {
+   "n_scenes": 29,
+   "per_name": {
+    "A1 + frozen pipeline volume": {
+     "median": [
+      13.948,
+      10.23,
+      18.333,
+      84
+     ],
+     "paired_vs_bar": null
+    },
+    "oracle identity + frozen pipeline volume (ceiling, GT)": {
+     "median": [
+      12.891,
+      9.24,
+      17.568,
+      84
+     ],
+     "paired_vs_bar": [
+      -1.057,
+      -6.231,
+      2.4,
+      84
+     ]
+    },
+    "H2 soft allocation (phase 1)": {
+     "median": [
+      41.818,
+      27.013,
+      60.345,
+      84
+     ],
+     "paired_vs_bar": [
+      27.87,
+      12.314,
+      45.772,
+      84
+     ]
+    },
+    "H6-I corrected (GBM)": {
+     "median": [
+      15.963,
+      11.887,
+      23.871,
+      84
+     ],
+     "paired_vs_bar": [
+      2.015,
+      -2.804,
+      8.426,
+      84
+     ]
+    },
+    "bias-only correction": {
+     "median": [
+      13.65,
+      10.343,
+      18.105,
+      84
+     ],
+     "paired_vs_bar": [
+      -0.298,
+      -4.121,
+      3.065,
+      84
+     ]
+    },
+    "H6-F gbmf_full": {
+     "median": [
+      18.053,
+      14.815,
+      28.778,
+      84
+     ],
+     "paired_vs_bar": [
+      4.105,
+      0.089,
+      12.674,
+      84
+     ]
+    },
+    "H6-F gbmf_hard": {
+     "median": [
+      27.68,
+      22.836,
+      34.425,
+      84
+     ],
+     "paired_vs_bar": [
+      13.732,
+      7.491,
+      21.237,
+      84
+     ]
+    },
+    "H6-F gbmf_geom": {
+     "median": [
+      32.847,
+      22.971,
+      46.969,
+      84
+     ],
+     "paired_vs_bar": [
+      18.899,
+      9.419,
+      31.017,
+      84
+     ]
+    },
+    "H6-F gbmf_norb": {
+     "median": [
+      18.791,
+      12.857,
+      30.131,
+      84
+     ],
+     "paired_vs_bar": [
+      4.844,
+      -0.974,
+      14.079,
+      84
+     ]
+    }
+   },
+   "per_item": {
+    "frozen pipeline": {
+     "median": [
+      11.267,
+      7.046,
+      15.664,
+      101
+     ],
+     "paired_vs_frozen": null
+    },
+    "H6-I corrected": {
+     "median": [
+      11.042,
+      9.015,
+      12.554,
+      101
+     ],
+     "paired_vs_frozen": [
+      -0.225,
+      -4.494,
+      3.81,
+      101
+     ]
+    },
+    "bias-only": {
+     "median": [
+      10.614,
+      7.696,
+      15.513,
+      101
+     ],
+     "paired_vs_frozen": [
+      -0.653,
+      -3.765,
+      2.285,
+      101
+     ]
+    }
+   }
+  },
+  "plate": {
+   "n_scenes": 15,
+   "per_name": {
+    "A1 + frozen pipeline volume": {
+     "median": [
+      13.896,
+      9.339,
+      17.568,
+      47
+     ],
+     "paired_vs_bar": null
+    },
+    "oracle identity + frozen pipeline volume (ceiling, GT)": {
+     "median": [
+      13.27,
+      7.071,
+      16.112,
+      47
+     ],
+     "paired_vs_bar": [
+      -0.626,
+      -6.69,
+      2.77,
+      47
+     ]
+    },
+    "H2 soft allocation (phase 1)": {
+     "median": [
+      27.837,
+      22.018,
+      49.44,
+      47
+     ],
+     "paired_vs_bar": [
+      13.941,
+      7.97,
+      36.965,
+      47
+     ]
+    },
+    "H6-I corrected (GBM)": {
+     "median": [
+      13.149,
+      11.042,
+      25.107,
+      47
+     ],
+     "paired_vs_bar": [
+      -0.747,
+      -3.338,
+      12.121,
+      47
+     ]
+    },
+    "bias-only correction": {
+     "median": [
+      11.389,
+      7.696,
+      16.45,
+      47
+     ],
+     "paired_vs_bar": [
+      -2.507,
+      -5.929,
+      2.546,
+      47
+     ]
+    },
+    "H6-F gbmf_full": {
+     "median": [
+      19.84,
+      12.626,
+      33.765,
+      47
+     ],
+     "paired_vs_bar": [
+      5.944,
+      -0.897,
+      19.177,
+      47
+     ]
+    },
+    "H6-F gbmf_hard": {
+     "median": [
+      32.894,
+      23.509,
+      44.995,
+      47
+     ],
+     "paired_vs_bar": [
+      18.998,
+      9.88,
+      33.253,
+      47
+     ]
+    },
+    "H6-F gbmf_geom": {
+     "median": [
+      38.049,
+      27.079,
+      55.075,
+      47
+     ],
+     "paired_vs_bar": [
+      24.154,
+      12.195,
+      43.563,
+      47
+     ]
+    },
+    "H6-F gbmf_norb": {
+     "median": [
+      19.305,
+      12.491,
+      35.171,
+      47
+     ],
+     "paired_vs_bar": [
+      5.41,
+      -1.2,
+      20.573,
+      47
+     ]
+    }
+   },
+   "per_item": {
+    "frozen pipeline": {
+     "median": [
+      9.377,
+      5.637,
+      16.112,
+      57
+     ],
+     "paired_vs_frozen": null
+    },
+    "H6-I corrected": {
+     "median": [
+      10.052,
+      6.844,
+      12.062,
+      57
+     ],
+     "paired_vs_frozen": [
+      0.675,
+      -5.624,
+      4.814,
+      57
+     ]
+    },
+    "bias-only": {
+     "median": [
+      9.617,
+      7.392,
+      14.2,
+      57
+     ],
+     "paired_vs_frozen": [
+      0.241,
+      -5.216,
+      3.121,
+      57
+     ]
+    }
+   }
+  },
+  "bowl": {
+   "n_scenes": 14,
+   "per_name": {
+    "A1 + frozen pipeline volume": {
+     "median": [
+      15.487,
+      8.913,
+      36.645,
+      37
+     ],
+     "paired_vs_bar": null
+    },
+    "oracle identity + frozen pipeline volume (ceiling, GT)": {
+     "median": [
+      12.512,
+      7.232,
+      35.392,
+      37
+     ],
+     "paired_vs_bar": [
+      -2.974,
+      -23.359,
+      15.198,
+      37
+     ]
+    },
+    "H2 soft allocation (phase 1)": {
+     "median": [
+      62.66,
+      31.306,
+      97.87,
+      37
+     ],
+     "paired_vs_bar": [
+      47.173,
+      14.896,
+      68.243,
+      37
+     ]
+    },
+    "H6-I corrected (GBM)": {
+     "median": [
+      16.307,
+      11.969,
+      28.083,
+      37
+     ],
+     "paired_vs_bar": [
+      0.82,
+      -17.576,
+      8.76,
+      37
+     ]
+    },
+    "bias-only correction": {
+     "median": [
+      16.956,
+      11.309,
+      29.027,
+      37
+     ],
+     "paired_vs_bar": [
+      1.47,
+      -7.549,
+      4.947,
+      37
+     ]
+    },
+    "H6-F gbmf_full": {
+     "median": [
+      17.974,
+      14.278,
+      28.778,
+      37
+     ],
+     "paired_vs_bar": [
+      2.488,
+      -18.257,
+      10.584,
+      37
+     ]
+    },
+    "H6-F gbmf_hard": {
+     "median": [
+      23.096,
+      20.185,
+      32.382,
+      37
+     ],
+     "paired_vs_bar": [
+      7.609,
+      -12.71,
+      17.949,
+      37
+     ]
+    },
+    "H6-F gbmf_geom": {
+     "median": [
+      25.916,
+      14.821,
+      47.932,
+      37
+     ],
+     "paired_vs_bar": [
+      10.429,
+      -12.731,
+      21.57,
+      37
+     ]
+    },
+    "H6-F gbmf_norb": {
+     "median": [
+      17.472,
+      10.26,
+      25.216,
+      37
+     ],
+     "paired_vs_bar": [
+      1.985,
+      -17.755,
+      8.717,
+      37
+     ]
+    }
+   },
+   "per_item": {
+    "frozen pipeline": {
+     "median": [
+      12.737,
+      8.284,
+      29.074,
+      44
+     ],
+     "paired_vs_frozen": null
+    },
+    "H6-I corrected": {
+     "median": [
+      11.969,
+      10.786,
+      16.307,
+      44
+     ],
+     "paired_vs_frozen": [
+      -0.768,
+      -14.427,
+      3.997,
+      44
+     ]
+    },
+    "bias-only": {
+     "median": [
+      14.804,
+      5.783,
+      23.394,
+      44
+     ],
+     "paired_vs_frozen": [
+      2.067,
+      -6.906,
+      4.327,
+      44
+     ]
+    }
+   }
+  },
+  "reproduction_vs_committed": {
+   "A1 + frozen pipeline volume": {
+    "md_median": "13.9 [10.2, 18.3]",
+    "mine_median": "13.9 [10.2, 18.3]",
+    "md_paired": "ref",
+    "mine_paired": "ref",
+    "equal": true
+   },
+   "oracle identity + frozen pipeline volume (ceiling, GT)": {
+    "md_median": "12.9 [9.2, 17.6]",
+    "mine_median": "12.9 [9.2, 17.6]",
+    "md_paired": "-1.1 [-6.2, 2.4]",
+    "mine_paired": "-1.1 [-6.2, 2.4]",
+    "equal": true
+   },
+   "H2 soft allocation (phase 1)": {
+    "md_median": "41.8 [27.0, 60.3]",
+    "mine_median": "41.8 [27.0, 60.3]",
+    "md_paired": "27.9 [12.3, 45.8]",
+    "mine_paired": "27.9 [12.3, 45.8]",
+    "equal": true
+   },
+   "H6-I corrected (GBM)": {
+    "md_median": "16.0 [11.9, 23.9]",
+    "mine_median": "16.0 [11.9, 23.9]",
+    "md_paired": "2.0 [-2.8, 8.4]",
+    "mine_paired": "2.0 [-2.8, 8.4]",
+    "equal": true
+   },
+   "bias-only correction": {
+    "md_median": "13.7 [10.3, 18.1]",
+    "mine_median": "13.7 [10.3, 18.1]",
+    "md_paired": "-0.3 [-4.1, 3.1]",
+    "mine_paired": "-0.3 [-4.1, 3.1]",
+    "equal": true
+   },
+   "H6-F gbmf_full": {
+    "md_median": "18.1 [14.8, 28.8]",
+    "mine_median": "18.1 [14.8, 28.8]",
+    "md_paired": "4.1 [0.1, 12.7]",
+    "mine_paired": "4.1 [0.1, 12.7]",
+    "equal": true
+   },
+   "H6-F gbmf_hard": {
+    "md_median": "27.7 [22.8, 34.4]",
+    "mine_median": "27.7 [22.8, 34.4]",
+    "md_paired": "13.7 [7.5, 21.2]",
+    "mine_paired": "13.7 [7.5, 21.2]",
+    "equal": true
+   },
+   "H6-F gbmf_geom": {
+    "md_median": "32.8 [23.0, 47.0]",
+    "mine_median": "32.8 [23.0, 47.0]",
+    "md_paired": "18.9 [9.4, 31.0]",
+    "mine_paired": "18.9 [9.4, 31.0]",
+    "equal": true
+   },
+   "H6-F gbmf_norb": {
+    "md_median": "18.8 [12.9, 30.1]",
+    "mine_median": "18.8 [12.9, 30.1]",
+    "md_paired": "4.8 [-1.0, 14.1]",
+    "mine_paired": "4.8 [-1.0, 14.1]",
+    "equal": true
+   },
+   "item:frozen pipeline": {
+    "md_median": "11.3 [7.0, 15.7]",
+    "mine_median": "11.3 [7.0, 15.7]",
+    "md_paired": "ref",
+    "mine_paired": "ref",
+    "equal": true
+   },
+   "item:H6-I corrected": {
+    "md_median": "11.0 [9.0, 12.6]",
+    "mine_median": "11.0 [9.0, 12.6]",
+    "md_paired": "-0.2 [-4.5, 3.8]",
+    "mine_paired": "-0.2 [-4.5, 3.8]",
+    "equal": true
+   },
+   "item:bias-only": {
+    "md_median": "10.6 [7.7, 15.5]",
+    "mine_median": "10.6 [7.7, 15.5]",
+    "md_paired": "-0.7 [-3.8, 2.3]",
+    "mine_paired": "-0.7 [-3.8, 2.3]",
+    "equal": true
+   }
+  },
+  "md_file": "/home/nate/Thesis/.claude/worktrees/par-tracks/results/heat/h6/test_dev.md"
+ },
+ "test29_ng298": {
+  "n_scenes_all": 29,
+  "all": {
+   "n_scenes": 29,
+   "per_name": {
+    "A1 + frozen pipeline volume": {
+     "median": [
+      13.948,
+      10.23,
+      18.333,
+      84
+     ],
+     "paired_vs_bar": null
+    },
+    "oracle identity + frozen pipeline volume (ceiling, GT)": {
+     "median": [
+      12.891,
+      9.24,
+      17.568,
+      84
+     ],
+     "paired_vs_bar": [
+      -1.057,
+      -6.231,
+      2.4,
+      84
+     ]
+    },
+    "H2 soft allocation (phase 1)": {
+     "median": [
+      41.818,
+      27.013,
+      60.345,
+      84
+     ],
+     "paired_vs_bar": [
+      27.87,
+      12.314,
+      45.772,
+      84
+     ]
+    },
+    "H6-I corrected (GBM)": {
+     "median": [
+      13.48,
+      11.219,
+      17.362,
+      84
+     ],
+     "paired_vs_bar": [
+      -0.468,
+      -4.209,
+      4.452,
+      84
+     ]
+    },
+    "bias-only correction": {
+     "median": [
+      13.742,
+      11.819,
+      18.533,
+      84
+     ],
+     "paired_vs_bar": [
+      -0.205,
+      -3.855,
+      4.027,
+      84
+     ]
+    },
+    "H6-F gbmf_full": {
+     "median": [
+      15.77,
+      10.377,
+      20.303,
+      84
+     ],
+     "paired_vs_bar": [
+      1.822,
+      -4.256,
+      6.265,
+      84
+     ]
+    },
+    "H6-F gbmf_hard": {
+     "median": [
+      27.64,
+      19.796,
+      36.135,
+      84
+     ],
+     "paired_vs_bar": [
+      13.692,
+      5.589,
+      22.084,
+      84
+     ]
+    },
+    "H6-F gbmf_geom": {
+     "median": [
+      28.692,
+      21.074,
+      38.027,
+      84
+     ],
+     "paired_vs_bar": [
+      14.745,
+      5.519,
+      25.717,
+      84
+     ]
+    },
+    "H6-F gbmf_norb": {
+     "median": [
+      14.556,
+      11.464,
+      19.283,
+      84
+     ],
+     "paired_vs_bar": [
+      0.608,
+      -3.707,
+      5.643,
+      84
+     ]
+    }
+   },
+   "per_item": {
+    "frozen pipeline": {
+     "median": [
+      11.267,
+      7.046,
+      15.664,
+      101
+     ],
+     "paired_vs_frozen": null
+    },
+    "H6-I corrected": {
+     "median": [
+      10.383,
+      7.187,
+      13.427,
+      101
+     ],
+     "paired_vs_frozen": [
+      -0.884,
+      -6.675,
+      4.823,
+      101
+     ]
+    },
+    "bias-only": {
+     "median": [
+      11.87,
+      8.581,
+      15.905,
+      101
+     ],
+     "paired_vs_frozen": [
+      0.603,
+      -3.22,
+      3.429,
+      101
+     ]
+    }
+   }
+  },
+  "plate": {
+   "n_scenes": 15,
+   "per_name": {
+    "A1 + frozen pipeline volume": {
+     "median": [
+      13.896,
+      9.339,
+      17.568,
+      47
+     ],
+     "paired_vs_bar": null
+    },
+    "oracle identity + frozen pipeline volume (ceiling, GT)": {
+     "median": [
+      13.27,
+      7.071,
+      16.112,
+      47
+     ],
+     "paired_vs_bar": [
+      -0.626,
+      -6.69,
+      2.77,
+      47
+     ]
+    },
+    "H2 soft allocation (phase 1)": {
+     "median": [
+      27.837,
+      22.018,
+      49.44,
+      47
+     ],
+     "paired_vs_bar": [
+      13.941,
+      7.97,
+      36.965,
+      47
+     ]
+    },
+    "H6-I corrected (GBM)": {
+     "median": [
+      10.705,
+      7.13,
+      14.487,
+      47
+     ],
+     "paired_vs_bar": [
+      -3.191,
+      -7.667,
+      2.554,
+      47
+     ]
+    },
+    "bias-only correction": {
+     "median": [
+      10.448,
+      7.262,
+      17.559,
+      47
+     ],
+     "paired_vs_bar": [
+      -3.448,
+      -6.89,
+      2.976,
+      47
+     ]
+    },
+    "H6-F gbmf_full": {
+     "median": [
+      17.838,
+      10.933,
+      32.179,
+      47
+     ],
+     "paired_vs_bar": [
+      3.942,
+      -2.264,
+      18.084,
+      47
+     ]
+    },
+    "H6-F gbmf_hard": {
+     "median": [
+      29.89,
+      23.972,
+      40.66,
+      47
+     ],
+     "paired_vs_bar": [
+      15.994,
+      8.987,
+      29.25,
+      47
+     ]
+    },
+    "H6-F gbmf_geom": {
+     "median": [
+      32.276,
+      22.916,
+      38.455,
+      47
+     ],
+     "paired_vs_bar": [
+      18.38,
+      8.06,
+      28.262,
+      47
+     ]
+    },
+    "H6-F gbmf_norb": {
+     "median": [
+      17.247,
+      12.907,
+      29.755,
+      47
+     ],
+     "paired_vs_bar": [
+      3.352,
+      -1.721,
+      15.86,
+      47
+     ]
+    }
+   },
+   "per_item": {
+    "frozen pipeline": {
+     "median": [
+      9.377,
+      5.637,
+      16.112,
+      57
+     ],
+     "paired_vs_frozen": null
+    },
+    "H6-I corrected": {
+     "median": [
+      8.547,
+      6.006,
+      12.303,
+      57
+     ],
+     "paired_vs_frozen": [
+      -0.829,
+      -8.308,
+      6.044,
+      57
+     ]
+    },
+    "bias-only": {
+     "median": [
+      10.001,
+      7.912,
+      13.216,
+      57
+     ],
+     "paired_vs_frozen": [
+      0.624,
+      -5.356,
+      4.133,
+      57
+     ]
+    }
+   }
+  },
+  "bowl": {
+   "n_scenes": 14,
+   "per_name": {
+    "A1 + frozen pipeline volume": {
+     "median": [
+      15.487,
+      8.913,
+      36.645,
+      37
+     ],
+     "paired_vs_bar": null
+    },
+    "oracle identity + frozen pipeline volume (ceiling, GT)": {
+     "median": [
+      12.512,
+      7.232,
+      35.392,
+      37
+     ],
+     "paired_vs_bar": [
+      -2.974,
+      -23.359,
+      15.198,
+      37
+     ]
+    },
+    "H2 soft allocation (phase 1)": {
+     "median": [
+      62.66,
+      31.306,
+      97.87,
+      37
+     ],
+     "paired_vs_bar": [
+      47.173,
+      14.896,
+      68.243,
+      37
+     ]
+    },
+    "H6-I corrected (GBM)": {
+     "median": [
+      17.362,
+      14.854,
+      27.09,
+      37
+     ],
+     "paired_vs_bar": [
+      1.875,
+      -14.703,
+      9.464,
+      37
+     ]
+    },
+    "bias-only correction": {
+     "median": [
+      17.751,
+      13.443,
+      25.811,
+      37
+     ],
+     "paired_vs_bar": [
+      2.264,
+      -10.734,
+      6.449,
+      37
+     ]
+    },
+    "H6-F gbmf_full": {
+     "median": [
+      11.468,
+      8.47,
+      16.927,
+      37
+     ],
+     "paired_vs_bar": [
+      -4.019,
+      -23.627,
+      4.016,
+      37
+     ]
+    },
+    "H6-F gbmf_hard": {
+     "median": [
+      19.647,
+      14.2,
+      35.839,
+      37
+     ],
+     "paired_vs_bar": [
+      4.161,
+      -15.697,
+      15.751,
+      37
+     ]
+    },
+    "H6-F gbmf_geom": {
+     "median": [
+      21.074,
+      11.481,
+      40.581,
+      37
+     ],
+     "paired_vs_bar": [
+      5.587,
+      -16.247,
+      24.785,
+      37
+     ]
+    },
+    "H6-F gbmf_norb": {
+     "median": [
+      11.464,
+      8.471,
+      16.555,
+      37
+     ],
+     "paired_vs_bar": [
+      -4.023,
+      -23.926,
+      3.027,
+      37
+     ]
+    }
+   },
+   "per_item": {
+    "frozen pipeline": {
+     "median": [
+      12.737,
+      8.284,
+      29.074,
+      44
+     ],
+     "paired_vs_frozen": null
+    },
+    "H6-I corrected": {
+     "median": [
+      13.828,
+      6.79,
+      16.718,
+      44
+     ],
+     "paired_vs_frozen": [
+      1.092,
+      -14.744,
+      5.713,
+      44
+     ]
+    },
+    "bias-only": {
+     "median": [
+      14.509,
+      5.403,
+      21.715,
+      44
+     ],
+     "paired_vs_frozen": [
+      1.772,
+      -7.85,
+      5.345,
+      44
+     ]
+    }
+   }
+  },
+  "reproduction_vs_committed": {
+   "A1 + frozen pipeline volume": {
+    "md_median": "13.9 [10.2, 18.3]",
+    "mine_median": "13.9 [10.2, 18.3]",
+    "md_paired": "ref",
+    "mine_paired": "ref",
+    "equal": true
+   },
+   "oracle identity + frozen pipeline volume (ceiling, GT)": {
+    "md_median": "12.9 [9.2, 17.6]",
+    "mine_median": "12.9 [9.2, 17.6]",
+    "md_paired": "-1.1 [-6.2, 2.4]",
+    "mine_paired": "-1.1 [-6.2, 2.4]",
+    "equal": true
+   },
+   "H2 soft allocation (phase 1)": {
+    "md_median": "41.8 [27.0, 60.3]",
+    "mine_median": "41.8 [27.0, 60.3]",
+    "md_paired": "27.9 [12.3, 45.8]",
+    "mine_paired": "27.9 [12.3, 45.8]",
+    "equal": true
+   },
+   "H6-I corrected (GBM)": {
+    "md_median": "13.5 [11.2, 17.4]",
+    "mine_median": "13.5 [11.2, 17.4]",
+    "md_paired": "-0.5 [-4.2, 4.5]",
+    "mine_paired": "-0.5 [-4.2, 4.5]",
+    "equal": true
+   },
+   "bias-only correction": {
+    "md_median": "13.7 [11.8, 18.5]",
+    "mine_median": "13.7 [11.8, 18.5]",
+    "md_paired": "-0.2 [-3.9, 4.0]",
+    "mine_paired": "-0.2 [-3.9, 4.0]",
+    "equal": true
+   },
+   "H6-F gbmf_full": {
+    "md_median": "15.8 [10.4, 20.3]",
+    "mine_median": "15.8 [10.4, 20.3]",
+    "md_paired": "1.8 [-4.3, 6.3]",
+    "mine_paired": "1.8 [-4.3, 6.3]",
+    "equal": true
+   },
+   "H6-F gbmf_hard": {
+    "md_median": "27.6 [19.8, 36.1]",
+    "mine_median": "27.6 [19.8, 36.1]",
+    "md_paired": "13.7 [5.6, 22.1]",
+    "mine_paired": "13.7 [5.6, 22.1]",
+    "equal": true
+   },
+   "H6-F gbmf_geom": {
+    "md_median": "28.7 [21.1, 38.0]",
+    "mine_median": "28.7 [21.1, 38.0]",
+    "md_paired": "14.7 [5.5, 25.7]",
+    "mine_paired": "14.7 [5.5, 25.7]",
+    "equal": true
+   },
+   "H6-F gbmf_norb": {
+    "md_median": "14.6 [11.5, 19.3]",
+    "mine_median": "14.6 [11.5, 19.3]",
+    "md_paired": "0.6 [-3.7, 5.6]",
+    "mine_paired": "0.6 [-3.7, 5.6]",
+    "equal": true
+   },
+   "item:frozen pipeline": {
+    "md_median": "11.3 [7.0, 15.7]",
+    "mine_median": "11.3 [7.0, 15.7]",
+    "md_paired": "ref",
+    "mine_paired": "ref",
+    "equal": true
+   },
+   "item:H6-I corrected": {
+    "md_median": "10.4 [7.2, 13.4]",
+    "mine_median": "10.4 [7.2, 13.4]",
+    "md_paired": "-0.9 [-6.7, 4.8]",
+    "mine_paired": "-0.9 [-6.7, 4.8]",
+    "equal": true
+   },
+   "item:bias-only": {
+    "md_median": "11.9 [8.6, 15.9]",
+    "mine_median": "11.9 [8.6, 15.9]",
+    "md_paired": "0.6 [-3.2, 3.4]",
+    "mine_paired": "0.6 [-3.2, 3.4]",
+    "equal": true
+   }
+  },
+  "md_file": "/home/nate/data/foodseg_par/claims/heat/long/test_full_gbm.md"
+ },
+ "ng298_ngval": {
+  "n_scenes_all": 127,
+  "all": {
+   "n_scenes": 127,
+   "per_name": {
+    "A1 + frozen pipeline volume": {
+     "median": [
+      10.931,
+      8.539,
+      12.543,
+      333
+     ],
+     "paired_vs_bar": null
+    },
+    "oracle identity + frozen pipeline volume (ceiling, GT)": {
+     "median": [
+      10.931,
+      8.538,
+      12.331,
+      333
+     ],
+     "paired_vs_bar": [
+      0.0,
+      -0.463,
+      0.432,
+      333
+     ]
+    },
+    "H2 soft allocation (phase 1)": {
+     "median": [
+      19.498,
+      15.692,
+      22.865,
+      333
+     ],
+     "paired_vs_bar": [
+      8.567,
+      4.565,
+      12.635,
+      333
+     ]
+    },
+    "H6-I corrected (GBM)": {
+     "median": [
+      10.206,
+      8.988,
+      11.327,
+      333
+     ],
+     "paired_vs_bar": [
+      -0.725,
+      -3.011,
+      2.201,
+      333
+     ]
+    },
+    "bias-only correction": {
+     "median": [
+      10.325,
+      8.855,
+      11.455,
+      333
+     ],
+     "paired_vs_bar": [
+      -0.606,
+      -2.405,
+      1.617,
+      333
+     ]
+    },
+    "H6-F gbmf_full": {
+     "median": [
+      19.369,
+      16.725,
+      22.088,
+      333
+     ],
+     "paired_vs_bar": [
+      8.438,
+      5.526,
+      11.701,
+      333
+     ]
+    },
+    "H6-F gbmf_hard": {
+     "median": [
+      36.455,
+      33.029,
+      39.519,
+      333
+     ],
+     "paired_vs_bar": [
+      25.524,
+      21.922,
+      29.49,
+      333
+     ]
+    },
+    "H6-F gbmf_geom": {
+     "median": [
+      35.984,
+      31.466,
+      38.027,
+      333
+     ],
+     "paired_vs_bar": [
+      25.053,
+      20.192,
+      28.461,
+      333
+     ]
+    },
+    "H6-F gbmf_norb": {
+     "median": [
+      18.565,
+      15.774,
+      20.809,
+      333
+     ],
+     "paired_vs_bar": [
+      7.634,
+      4.591,
+      10.781,
+      333
+     ]
+    }
+   },
+   "per_item": {
+    "frozen pipeline": {
+     "median": [
+      11.582,
+      9.984,
+      12.966,
+      383
+     ],
+     "paired_vs_frozen": null
+    },
+    "H6-I corrected": {
+     "median": [
+      10.523,
+      9.147,
+      11.915,
+      383
+     ],
+     "paired_vs_frozen": [
+      -1.059,
+      -3.342,
+      1.231,
+      383
+     ]
+    },
+    "bias-only": {
+     "median": [
+      10.421,
+      9.146,
+      11.903,
+      383
+     ],
+     "paired_vs_frozen": [
+      -1.16,
+      -2.696,
+      0.445,
+      383
+     ]
+    }
+   }
+  },
+  "plate": {
+   "n_scenes": 64,
+   "per_name": {
+    "A1 + frozen pipeline volume": {
+     "median": [
+      8.701,
+      7.344,
+      11.871,
+      194
+     ],
+     "paired_vs_bar": null
+    },
+    "oracle identity + frozen pipeline volume (ceiling, GT)": {
+     "median": [
+      8.701,
+      7.344,
+      11.848,
+      194
+     ],
+     "paired_vs_bar": [
+      0.0,
+      -0.918,
+      0.749,
+      194
+     ]
+    },
+    "H2 soft allocation (phase 1)": {
+     "median": [
+      20.081,
+      14.819,
+      23.261,
+      194
+     ],
+     "paired_vs_bar": [
+      11.379,
+      5.065,
+      15.098,
+      194
+     ]
+    },
+    "H6-I corrected (GBM)": {
+     "median": [
+      9.896,
+      8.669,
+      11.339,
+      194
+     ],
+     "paired_vs_bar": [
+      1.194,
+      -2.635,
+      3.665,
+      194
+     ]
+    },
+    "bias-only correction": {
+     "median": [
+      10.143,
+      8.566,
+      11.693,
+      194
+     ],
+     "paired_vs_bar": [
+      1.441,
+      -2.193,
+      3.111,
+      194
+     ]
+    },
+    "H6-F gbmf_full": {
+     "median": [
+      18.372,
+      15.316,
+      20.7,
+      194
+     ],
+     "paired_vs_bar": [
+      9.671,
+      4.888,
+      12.743,
+      194
+     ]
+    },
+    "H6-F gbmf_hard": {
+     "median": [
+      41.293,
+      38.858,
+      44.901,
+      194
+     ],
+     "paired_vs_bar": [
+      32.592,
+      28.579,
+      36.232,
+      194
+     ]
+    },
+    "H6-F gbmf_geom": {
+     "median": [
+      41.142,
+      37.678,
+      42.876,
+      194
+     ],
+     "paired_vs_bar": [
+      32.441,
+      27.668,
+      34.743,
+      194
+     ]
+    },
+    "H6-F gbmf_norb": {
+     "median": [
+      17.528,
+      14.519,
+      20.339,
+      194
+     ],
+     "paired_vs_bar": [
+      8.827,
+      4.051,
+      11.966,
+      194
+     ]
+    }
+   },
+   "per_item": {
+    "frozen pipeline": {
+     "median": [
+      10.789,
+      7.932,
+      12.919,
+      227
+     ],
+     "paired_vs_frozen": null
+    },
+    "H6-I corrected": {
+     "median": [
+      10.546,
+      8.922,
+      12.33,
+      227
+     ],
+     "paired_vs_frozen": [
+      -0.244,
+      -3.407,
+      3.585,
+      227
+     ]
+    },
+    "bias-only": {
+     "median": [
+      10.363,
+      8.672,
+      13.033,
+      227
+     ],
+     "paired_vs_frozen": [
+      -0.426,
+      -2.809,
+      2.614,
+      227
+     ]
+    }
+   }
+  },
+  "bowl": {
+   "n_scenes": 63,
+   "per_name": {
+    "A1 + frozen pipeline volume": {
+     "median": [
+      11.817,
+      9.901,
+      14.628,
+      139
+     ],
+     "paired_vs_bar": null
+    },
+    "oracle identity + frozen pipeline volume (ceiling, GT)": {
+     "median": [
+      11.789,
+      9.901,
+      14.423,
+      139
+     ],
+     "paired_vs_bar": [
+      -0.028,
+      -0.834,
+      0.293,
+      139
+     ]
+    },
+    "H2 soft allocation (phase 1)": {
+     "median": [
+      19.292,
+      14.428,
+      25.206,
+      139
+     ],
+     "paired_vs_bar": [
+      7.475,
+      2.861,
+      12.051,
+      139
+     ]
+    },
+    "H6-I corrected (GBM)": {
+     "median": [
+      10.39,
+      7.546,
+      12.262,
+      139
+     ],
+     "paired_vs_bar": [
+      -1.427,
+      -5.641,
+      1.516,
+      139
+     ]
+    },
+    "bias-only correction": {
+     "median": [
+      10.387,
+      8.533,
+      12.488,
+      139
+     ],
+     "paired_vs_bar": [
+      -1.429,
+      -4.036,
+      0.625,
+      139
+     ]
+    },
+    "H6-F gbmf_full": {
+     "median": [
+      21.172,
+      16.031,
+      27.465,
+      139
+     ],
+     "paired_vs_bar": [
+      9.355,
+      4.321,
+      15.061,
+      139
+     ]
+    },
+    "H6-F gbmf_hard": {
+     "median": [
+      24.527,
+      20.678,
+      31.748,
+      139
+     ],
+     "paired_vs_bar": [
+      12.71,
+      8.894,
+      19.831,
+      139
+     ]
+    },
+    "H6-F gbmf_geom": {
+     "median": [
+      20.638,
+      17.713,
+      26.937,
+      139
+     ],
+     "paired_vs_bar": [
+      8.821,
+      5.596,
+      14.742,
+      139
+     ]
+    },
+    "H6-F gbmf_norb": {
+     "median": [
+      20.61,
+      15.939,
+      22.598,
+      139
+     ],
+     "paired_vs_bar": [
+      8.793,
+      3.868,
+      11.092,
+      139
+     ]
+    }
+   },
+   "per_item": {
+    "frozen pipeline": {
+     "median": [
+      12.213,
+      10.931,
+      14.327,
+      156
+     ],
+     "paired_vs_frozen": null
+    },
+    "H6-I corrected": {
+     "median": [
+      10.438,
+      7.698,
+      12.231,
+      156
+     ],
+     "paired_vs_frozen": [
+      -1.775,
+      -5.334,
+      0.777,
+      156
+     ]
+    },
+    "bias-only": {
+     "median": [
+      10.56,
+      8.891,
+      12.745,
+      156
+     ],
+     "paired_vs_frozen": [
+      -1.653,
+      -3.912,
+      0.437,
+      156
+     ]
+    }
+   }
+  },
+  "reproduction_vs_committed": {
+   "A1 + frozen pipeline volume": {
+    "md_median": "10.9 [8.5, 12.5]",
+    "mine_median": "10.9 [8.5, 12.5]",
+    "md_paired": "ref",
+    "mine_paired": "ref",
+    "equal": true
+   },
+   "oracle identity + frozen pipeline volume (ceiling, GT)": {
+    "md_median": "10.9 [8.5, 12.3]",
+    "mine_median": "10.9 [8.5, 12.3]",
+    "md_paired": "0.0 [-0.5, 0.4]",
+    "mine_paired": "0.0 [-0.5, 0.4]",
+    "equal": true
+   },
+   "H2 soft allocation (phase 1)": {
+    "md_median": "19.5 [15.7, 22.9]",
+    "mine_median": "19.5 [15.7, 22.9]",
+    "md_paired": "8.6 [4.6, 12.6]",
+    "mine_paired": "8.6 [4.6, 12.6]",
+    "equal": true
+   },
+   "H6-I corrected (GBM)": {
+    "md_median": "10.2 [9.0, 11.3]",
+    "mine_median": "10.2 [9.0, 11.3]",
+    "md_paired": "-0.7 [-3.0, 2.2]",
+    "mine_paired": "-0.7 [-3.0, 2.2]",
+    "equal": true
+   },
+   "bias-only correction": {
+    "md_median": "10.3 [8.9, 11.5]",
+    "mine_median": "10.3 [8.9, 11.5]",
+    "md_paired": "-0.6 [-2.4, 1.6]",
+    "mine_paired": "-0.6 [-2.4, 1.6]",
+    "equal": true
+   },
+   "H6-F gbmf_full": {
+    "md_median": "19.4 [16.7, 22.1]",
+    "mine_median": "19.4 [16.7, 22.1]",
+    "md_paired": "8.4 [5.5, 11.7]",
+    "mine_paired": "8.4 [5.5, 11.7]",
+    "equal": true
+   },
+   "H6-F gbmf_hard": {
+    "md_median": "36.5 [33.0, 39.5]",
+    "mine_median": "36.5 [33.0, 39.5]",
+    "md_paired": "25.5 [21.9, 29.5]",
+    "mine_paired": "25.5 [21.9, 29.5]",
+    "equal": true
+   },
+   "H6-F gbmf_geom": {
+    "md_median": "36.0 [31.5, 38.0]",
+    "mine_median": "36.0 [31.5, 38.0]",
+    "md_paired": "25.1 [20.2, 28.5]",
+    "mine_paired": "25.1 [20.2, 28.5]",
+    "equal": true
+   },
+   "H6-F gbmf_norb": {
+    "md_median": "18.6 [15.8, 20.8]",
+    "mine_median": "18.6 [15.8, 20.8]",
+    "md_paired": "7.6 [4.6, 10.8]",
+    "mine_paired": "7.6 [4.6, 10.8]",
+    "equal": true
+   },
+   "item:frozen pipeline": {
+    "md_median": "11.6 [10.0, 13.0]",
+    "mine_median": "11.6 [10.0, 13.0]",
+    "md_paired": "ref",
+    "mine_paired": "ref",
+    "equal": true
+   },
+   "item:H6-I corrected": {
+    "md_median": "10.5 [9.1, 11.9]",
+    "mine_median": "10.5 [9.1, 11.9]",
+    "md_paired": "-1.1 [-3.3, 1.2]",
+    "mine_paired": "-1.1 [-3.3, 1.2]",
+    "equal": true
+   },
+   "item:bias-only": {
+    "md_median": "10.4 [9.1, 11.9]",
+    "mine_median": "10.4 [9.1, 11.9]",
+    "md_paired": "-1.2 [-2.7, 0.4]",
+    "mine_paired": "-1.2 [-2.7, 0.4]",
+    "equal": true
+   }
+  },
+  "md_file": "results/heat/h6/full_gbm_by_recipe.md @ 9e32d07d"
+ },
+ "ng298_ngheld": {
+  "n_scenes_all": 125,
+  "all": {
+   "n_scenes": 125,
+   "per_name": {
+    "A1 + frozen pipeline volume": {
+     "median": [
+      21.441,
+      19.685,
+      25.73,
+      289
+     ],
+     "paired_vs_bar": null
+    },
+    "oracle identity + frozen pipeline volume (ceiling, GT)": {
+     "median": [
+      20.19,
+      17.069,
+      21.509,
+      289
+     ],
+     "paired_vs_bar": [
+      -1.251,
+      -4.81,
+      -0.586,
+      289
+     ]
+    },
+    "H2 soft allocation (phase 1)": {
+     "median": [
+      99.933,
+      99.796,
+      99.972,
+      289
+     ],
+     "paired_vs_bar": [
+      78.492,
+      74.197,
+      80.26,
+      289
+     ]
+    },
+    "H6-I corrected (GBM)": {
+     "median": [
+      13.331,
+      11.065,
+      16.536,
+      289
+     ],
+     "paired_vs_bar": [
+      -8.11,
+      -11.844,
+      -5.348,
+      289
+     ]
+    },
+    "bias-only correction": {
+     "median": [
+      15.761,
+      13.066,
+      17.731,
+      289
+     ],
+     "paired_vs_bar": [
+      -5.68,
+      -8.339,
+      -4.255,
+      289
+     ]
+    },
+    "H6-F gbmf_full": {
+     "median": [
+      26.821,
+      23.185,
+      29.381,
+      289
+     ],
+     "paired_vs_bar": [
+      5.38,
+      0.602,
+      7.915,
+      289
+     ]
+    },
+    "H6-F gbmf_hard": {
+     "median": [
+      49.53,
+      42.019,
+      58.286,
+      289
+     ],
+     "paired_vs_bar": [
+      28.089,
+      19.698,
+      36.02,
+      289
+     ]
+    },
+    "H6-F gbmf_geom": {
+     "median": [
+      47.447,
+      42.364,
+      52.844,
+      289
+     ],
+     "paired_vs_bar": [
+      26.006,
+      19.51,
+      31.512,
+      289
+     ]
+    },
+    "H6-F gbmf_norb": {
+     "median": [
+      25.745,
+      21.887,
+      29.512,
+      289
+     ],
+     "paired_vs_bar": [
+      4.304,
+      -0.365,
+      7.116,
+      289
+     ]
+    }
+   },
+   "per_item": {
+    "frozen pipeline": {
+     "median": [
+      20.471,
+      17.542,
+      23.937,
+      339
+     ],
+     "paired_vs_frozen": null
+    },
+    "H6-I corrected": {
+     "median": [
+      12.299,
+      10.464,
+      15.224,
+      339
+     ],
+     "paired_vs_frozen": [
+      -8.172,
+      -11.059,
+      -5.57,
+      339
+     ]
+    },
+    "bias-only": {
+     "median": [
+      15.405,
+      12.572,
+      17.396,
+      339
+     ],
+     "paired_vs_frozen": [
+      -5.067,
+      -7.555,
+      -3.479,
+      339
+     ]
+    }
+   }
+  },
+  "plate": {
+   "n_scenes": 64,
+   "per_name": {
+    "A1 + frozen pipeline volume": {
+     "median": [
+      23.679,
+      20.229,
+      27.074,
+      168
+     ],
+     "paired_vs_bar": null
+    },
+    "oracle identity + frozen pipeline volume (ceiling, GT)": {
+     "median": [
+      20.349,
+      17.069,
+      24.122,
+      168
+     ],
+     "paired_vs_bar": [
+      -3.33,
+      -6.28,
+      -0.614,
+      168
+     ]
+    },
+    "H2 soft allocation (phase 1)": {
+     "median": [
+      97.558,
+      56.593,
+      99.893,
+      168
+     ],
+     "paired_vs_bar": [
+      73.879,
+      34.989,
+      78.431,
+      168
+     ]
+    },
+    "H6-I corrected (GBM)": {
+     "median": [
+      12.618,
+      10.933,
+      16.414,
+      168
+     ],
+     "paired_vs_bar": [
+      -11.062,
+      -13.47,
+      -7.256,
+      168
+     ]
+    },
+    "bias-only correction": {
+     "median": [
+      15.855,
+      12.81,
+      18.504,
+      168
+     ],
+     "paired_vs_bar": [
+      -7.824,
+      -9.714,
+      -5.164,
+      168
+     ]
+    },
+    "H6-F gbmf_full": {
+     "median": [
+      28.766,
+      24.627,
+      35.954,
+      168
+     ],
+     "paired_vs_bar": [
+      5.087,
+      0.793,
+      12.556,
+      168
+     ]
+    },
+    "H6-F gbmf_hard": {
+     "median": [
+      42.669,
+      33.158,
+      51.093,
+      168
+     ],
+     "paired_vs_bar": [
+      18.99,
+      8.645,
+      29.566,
+      168
+     ]
+    },
+    "H6-F gbmf_geom": {
+     "median": [
+      45.783,
+      37.383,
+      52.214,
+      168
+     ],
+     "paired_vs_bar": [
+      22.104,
+      13.306,
+      29.045,
+      168
+     ]
+    },
+    "H6-F gbmf_norb": {
+     "median": [
+      27.875,
+      21.887,
+      32.202,
+      168
+     ],
+     "paired_vs_bar": [
+      4.196,
+      -0.799,
+      10.19,
+      168
+     ]
+    }
+   },
+   "per_item": {
+    "frozen pipeline": {
+     "median": [
+      20.82,
+      16.946,
+      26.863,
+      202
+     ],
+     "paired_vs_frozen": null
+    },
+    "H6-I corrected": {
+     "median": [
+      12.127,
+      10.452,
+      16.112,
+      202
+     ],
+     "paired_vs_frozen": [
+      -8.694,
+      -13.87,
+      -5.12,
+      202
+     ]
+    },
+    "bias-only": {
+     "median": [
+      16.544,
+      12.583,
+      17.978,
+      202
+     ],
+     "paired_vs_frozen": [
+      -4.276,
+      -9.286,
+      -1.874,
+      202
+     ]
+    }
+   }
+  },
+  "bowl": {
+   "n_scenes": 61,
+   "per_name": {
+    "A1 + frozen pipeline volume": {
+     "median": [
+      20.391,
+      16.397,
+      26.612,
+      121
+     ],
+     "paired_vs_bar": null
+    },
+    "oracle identity + frozen pipeline volume (ceiling, GT)": {
+     "median": [
+      19.386,
+      15.117,
+      23.6,
+      121
+     ],
+     "paired_vs_bar": [
+      -1.005,
+      -4.718,
+      0.0,
+      121
+     ]
+    },
+    "H2 soft allocation (phase 1)": {
+     "median": [
+      99.991,
+      99.981,
+      99.996,
+      121
+     ],
+     "paired_vs_bar": [
+      79.6,
+      73.381,
+      83.593,
+      121
+     ]
+    },
+    "H6-I corrected (GBM)": {
+     "median": [
+      14.351,
+      10.433,
+      18.275,
+      121
+     ],
+     "paired_vs_bar": [
+      -6.04,
+      -10.939,
+      -1.769,
+      121
+     ]
+    },
+    "bias-only correction": {
+     "median": [
+      15.723,
+      11.48,
+      21.368,
+      121
+     ],
+     "paired_vs_bar": [
+      -4.668,
+      -8.323,
+      -0.801,
+      121
+     ]
+    },
+    "H6-F gbmf_full": {
+     "median": [
+      23.732,
+      17.974,
+      28.318,
+      121
+     ],
+     "paired_vs_bar": [
+      3.341,
+      -2.777,
+      7.535,
+      121
+     ]
+    },
+    "H6-F gbmf_hard": {
+     "median": [
+      58.402,
+      46.276,
+      63.345,
+      121
+     ],
+     "paired_vs_bar": [
+      38.011,
+      26.786,
+      43.007,
+      121
+     ]
+    },
+    "H6-F gbmf_geom": {
+     "median": [
+      52.586,
+      42.99,
+      60.757,
+      121
+     ],
+     "paired_vs_bar": [
+      32.196,
+      23.133,
+      40.09,
+      121
+     ]
+    },
+    "H6-F gbmf_norb": {
+     "median": [
+      23.127,
+      19.07,
+      26.703,
+      121
+     ],
+     "paired_vs_bar": [
+      2.737,
+      -2.587,
+      6.989,
+      121
+     ]
+    }
+   },
+   "per_item": {
+    "frozen pipeline": {
+     "median": [
+      20.148,
+      16.217,
+      24.938,
+      137
+     ],
+     "paired_vs_frozen": null
+    },
+    "H6-I corrected": {
+     "median": [
+      12.644,
+      9.855,
+      16.973,
+      137
+     ],
+     "paired_vs_frozen": [
+      -7.504,
+      -11.564,
+      -3.059,
+      137
+     ]
+    },
+    "bias-only": {
+     "median": [
+      14.111,
+      10.875,
+      17.657,
+      137
+     ],
+     "paired_vs_frozen": [
+      -6.037,
+      -8.769,
+      -2.915,
+      137
+     ]
+    }
+   }
+  },
+  "reproduction_vs_committed": {
+   "A1 + frozen pipeline volume": {
+    "md_median": "21.4 [19.7, 25.7]",
+    "mine_median": "21.4 [19.7, 25.7]",
+    "md_paired": "ref",
+    "mine_paired": "ref",
+    "equal": true
+   },
+   "oracle identity + frozen pipeline volume (ceiling, GT)": {
+    "md_median": "20.2 [17.1, 21.5]",
+    "mine_median": "20.2 [17.1, 21.5]",
+    "md_paired": "-1.3 [-4.8, -0.6]",
+    "mine_paired": "-1.3 [-4.8, -0.6]",
+    "equal": true
+   },
+   "H2 soft allocation (phase 1)": {
+    "md_median": "99.9 [99.8, 100.0]",
+    "mine_median": "99.9 [99.8, 100.0]",
+    "md_paired": "78.5 [74.2, 80.3]",
+    "mine_paired": "78.5 [74.2, 80.3]",
+    "equal": true
+   },
+   "H6-I corrected (GBM)": {
+    "md_median": "13.3 [11.1, 16.5]",
+    "mine_median": "13.3 [11.1, 16.5]",
+    "md_paired": "-8.1 [-11.8, -5.3]",
+    "mine_paired": "-8.1 [-11.8, -5.3]",
+    "equal": true
+   },
+   "bias-only correction": {
+    "md_median": "15.8 [13.1, 17.7]",
+    "mine_median": "15.8 [13.1, 17.7]",
+    "md_paired": "-5.7 [-8.3, -4.3]",
+    "mine_paired": "-5.7 [-8.3, -4.3]",
+    "equal": true
+   },
+   "H6-F gbmf_full": {
+    "md_median": "26.8 [23.2, 29.4]",
+    "mine_median": "26.8 [23.2, 29.4]",
+    "md_paired": "5.4 [0.6, 7.9]",
+    "mine_paired": "5.4 [0.6, 7.9]",
+    "equal": true
+   },
+   "H6-F gbmf_hard": {
+    "md_median": "49.5 [42.0, 58.3]",
+    "mine_median": "49.5 [42.0, 58.3]",
+    "md_paired": "28.1 [19.7, 36.0]",
+    "mine_paired": "28.1 [19.7, 36.0]",
+    "equal": true
+   },
+   "H6-F gbmf_geom": {
+    "md_median": "47.4 [42.4, 52.8]",
+    "mine_median": "47.4 [42.4, 52.8]",
+    "md_paired": "26.0 [19.5, 31.5]",
+    "mine_paired": "26.0 [19.5, 31.5]",
+    "equal": true
+   },
+   "H6-F gbmf_norb": {
+    "md_median": "25.7 [21.9, 29.5]",
+    "mine_median": "25.7 [21.9, 29.5]",
+    "md_paired": "4.3 [-0.4, 7.1]",
+    "mine_paired": "4.3 [-0.4, 7.1]",
+    "equal": true
+   },
+   "item:frozen pipeline": {
+    "md_median": "20.5 [17.5, 23.9]",
+    "mine_median": "20.5 [17.5, 23.9]",
+    "md_paired": "ref",
+    "mine_paired": "ref",
+    "equal": true
+   },
+   "item:H6-I corrected": {
+    "md_median": "12.3 [10.5, 15.2]",
+    "mine_median": "12.3 [10.5, 15.2]",
+    "md_paired": "-8.2 [-11.1, -5.6]",
+    "mine_paired": "-8.2 [-11.1, -5.6]",
+    "equal": true
+   },
+   "item:bias-only": {
+    "md_median": "15.4 [12.6, 17.4]",
+    "mine_median": "15.4 [12.6, 17.4]",
+    "md_paired": "-5.1 [-7.6, -3.5]",
+    "mine_paired": "-5.1 [-7.6, -3.5]",
+    "equal": true
+   }
+  },
+  "md_file": "results/heat/h6/full_gbm_by_recipe.md @ 9e32d07d"
+ }
+}

@@ -1,0 +1,1232 @@
+{
+ "B": 2000,
+ "seed": 0,
+ "h2cfg": {
+  "beta": 3.0,
+  "rescale": true,
+  "fg": "t0.3",
+  "method": "col"
+ },
+ "dev": {
+  "scenes": 25,
+  "plate_scenes": [
+   "s901000",
+   "s901002",
+   "s901004",
+   "s901006",
+   "s901008",
+   "s901010",
+   "s902000",
+   "s902004",
+   "s902008",
+   "s902012",
+   "s902016",
+   "s902020",
+   "s902024"
+  ],
+  "bowl_scenes": [
+   "s901001",
+   "s901003",
+   "s901005",
+   "s901007",
+   "s901009",
+   "s901011",
+   "s902001",
+   "s902005",
+   "s902009",
+   "s902013",
+   "s902017",
+   "s902021"
+  ],
+  "all": {
+   "n_scenes": 25,
+   "arms": {
+    "H0 (owner-named items)": {
+     "median": [
+      13.768,
+      10.161,
+      21.249,
+      67
+     ],
+     "mean": [
+      23.27,
+      15.097,
+      34.253,
+      67
+     ]
+    },
+    "H0 (pipeline item names)": {
+     "median": [
+      96.513,
+      32.486,
+      100.0,
+      67
+     ],
+     "mean": [
+      84.248,
+      61.618,
+      109.821,
+      67
+     ]
+    },
+    "G0 (owner-named)": {
+     "median": [
+      15.177,
+      8.739,
+      21.574,
+      67
+     ],
+     "mean": [
+      24.255,
+      15.258,
+      35.616,
+      67
+     ]
+    },
+    "G0 (pipeline names)": {
+     "median": [
+      18.772,
+      11.086,
+      30.706,
+      67
+     ],
+     "mean": [
+      35.44,
+      23.39,
+      48.74,
+      67
+     ]
+    },
+    "H2-best (region allocation, soft)": {
+     "median": [
+      29.505,
+      20.121,
+      60.193,
+      67
+     ],
+     "mean": [
+      52.352,
+      36.014,
+      69.91,
+      67
+     ]
+    },
+    "H3_l05 (owner-named items)": {
+     "median": [
+      57.205,
+      38.101,
+      80.975,
+      67
+     ],
+     "mean": [
+      87.752,
+      62.335,
+      120.503,
+      67
+     ]
+    },
+    "H3_l05 (pipeline item names = H3 names)": {
+     "median": [
+      24.062,
+      15.644,
+      46.511,
+      67
+     ],
+     "mean": [
+      45.612,
+      32.494,
+      59.165,
+      67
+     ]
+    }
+   },
+   "paired": {
+    "H2-best (region allocation, soft) minus G0 (pipeline names)": [
+     10.733,
+     0.413,
+     35.622,
+     67
+    ],
+    "H3_l05 (pipeline item names = H3 names) minus G0 (pipeline names)": [
+     5.291,
+     -6.396,
+     24.046,
+     67
+    ],
+    "H2-best (region allocation, soft) minus H0 (owner-named items)": [
+     15.736,
+     6.827,
+     43.354,
+     67
+    ],
+    "H3_l05 (pipeline item names = H3 names) minus H0 (owner-named items)": [
+     10.294,
+     1.943,
+     30.81,
+     67
+    ],
+    "H2-best (region allocation, soft) minus H0 (pipeline item names)": [
+     -67.009,
+     -74.487,
+     -9.164,
+     67
+    ],
+    "H3_l05 (pipeline item names = H3 names) minus H0 (pipeline item names)": [
+     -72.451,
+     -79.337,
+     -10.754,
+     67
+    ],
+    "G0 (pipeline names) minus H0 (owner-named items)": [
+     5.003,
+     -0.068,
+     15.231,
+     67
+    ],
+    "G0 (pipeline names) minus H0 (pipeline item names)": [
+     -77.742,
+     -85.503,
+     -15.042,
+     67
+    ],
+    "H0 (pipeline item names) minus H0 (owner-named items)": [
+     82.745,
+     20.063,
+     89.799,
+     67
+    ],
+    "G0 (owner-named) minus H0 (owner-named items)": [
+     1.409,
+     -3.09,
+     4.277,
+     67
+    ],
+    "H3_l05 (pipeline item names = H3 names) minus H2-best (region allocation, soft)": [
+     -5.442,
+     -24.889,
+     2.848,
+     67
+    ]
+   }
+  },
+  "plate": {
+   "n_scenes": 13,
+   "arms": {
+    "H0 (owner-named items)": {
+     "median": [
+      11.818,
+      7.202,
+      19.418,
+      37
+     ],
+     "mean": [
+      16.272,
+      11.503,
+      22.25,
+      37
+     ]
+    },
+    "H0 (pipeline item names)": {
+     "median": [
+      43.836,
+      13.796,
+      93.431,
+      37
+     ],
+     "mean": [
+      70.18,
+      38.534,
+      108.244,
+      37
+     ]
+    },
+    "G0 (owner-named)": {
+     "median": [
+      10.913,
+      8.296,
+      21.68,
+      37
+     ],
+     "mean": [
+      17.083,
+      11.754,
+      23.815,
+      37
+     ]
+    },
+    "G0 (pipeline names)": {
+     "median": [
+      17.247,
+      10.837,
+      30.706,
+      37
+     ],
+     "mean": [
+      31.389,
+      17.278,
+      50.707,
+      37
+     ]
+    },
+    "H2-best (region allocation, soft)": {
+     "median": [
+      24.361,
+      16.967,
+      54.803,
+      37
+     ],
+     "mean": [
+      46.084,
+      24.213,
+      71.586,
+      37
+     ]
+    },
+    "H3_l05 (owner-named items)": {
+     "median": [
+      39.517,
+      22.883,
+      59.798,
+      37
+     ],
+     "mean": [
+      58.247,
+      38.19,
+      79.346,
+      37
+     ]
+    },
+    "H3_l05 (pipeline item names = H3 names)": {
+     "median": [
+      20.88,
+      14.941,
+      25.38,
+      37
+     ],
+     "mean": [
+      34.392,
+      18.5,
+      53.205,
+      37
+     ]
+    }
+   },
+   "paired": {
+    "H2-best (region allocation, soft) minus G0 (pipeline names)": [
+     7.114,
+     -3.233,
+     31.005,
+     37
+    ],
+    "H3_l05 (pipeline item names = H3 names) minus G0 (pipeline names)": [
+     3.633,
+     -10.236,
+     12.976,
+     37
+    ],
+    "H2-best (region allocation, soft) minus H0 (owner-named items)": [
+     12.543,
+     5.761,
+     41.088,
+     37
+    ],
+    "H3_l05 (pipeline item names = H3 names) minus H0 (owner-named items)": [
+     9.063,
+     1.795,
+     14.532,
+     37
+    ],
+    "H2-best (region allocation, soft) minus H0 (pipeline item names)": [
+     -19.475,
+     -62.163,
+     5.323,
+     37
+    ],
+    "H3_l05 (pipeline item names = H3 names) minus H0 (pipeline item names)": [
+     -22.956,
+     -74.62,
+     7.129,
+     37
+    ],
+    "G0 (pipeline names) minus H0 (owner-named items)": [
+     5.43,
+     -1.748,
+     18.622,
+     37
+    ],
+    "G0 (pipeline names) minus H0 (pipeline item names)": [
+     -26.589,
+     -75.478,
+     0.585,
+     37
+    ],
+    "H0 (pipeline item names) minus H0 (owner-named items)": [
+     32.018,
+     4.62,
+     83.492,
+     37
+    ],
+    "G0 (owner-named) minus H0 (owner-named items)": [
+     -0.905,
+     -3.71,
+     5.866,
+     37
+    ],
+    "H3_l05 (pipeline item names = H3 names) minus H2-best (region allocation, soft)": [
+     -3.481,
+     -30.578,
+     4.003,
+     37
+    ]
+   }
+  },
+  "bowl": {
+   "n_scenes": 12,
+   "arms": {
+    "H0 (owner-named items)": {
+     "median": [
+      16.776,
+      8.524,
+      37.631,
+      30
+     ],
+     "mean": [
+      31.9,
+      15.069,
+      51.626,
+      30
+     ]
+    },
+    "H0 (pipeline item names)": {
+     "median": [
+      100.0,
+      76.523,
+      100.0,
+      30
+     ],
+     "mean": [
+      101.598,
+      71.011,
+      138.203,
+      30
+     ]
+    },
+    "G0 (owner-named)": {
+     "median": [
+      17.964,
+      6.492,
+      42.116,
+      30
+     ],
+     "mean": [
+      33.101,
+      14.862,
+      53.611,
+      30
+     ]
+    },
+    "G0 (pipeline names)": {
+     "median": [
+      19.455,
+      14.73,
+      76.563,
+      30
+     ],
+     "mean": [
+      40.436,
+      21.21,
+      59.968,
+      30
+     ]
+    },
+    "H2-best (region allocation, soft)": {
+     "median": [
+      51.493,
+      20.56,
+      93.183,
+      30
+     ],
+     "mean": [
+      60.083,
+      37.517,
+      82.615,
+      30
+     ]
+    },
+    "H3_l05 (owner-named items)": {
+     "median": [
+      78.039,
+      57.205,
+      95.164,
+      30
+     ],
+     "mean": [
+      124.14,
+      78.37,
+      182.072,
+      30
+     ]
+    },
+    "H3_l05 (pipeline item names = H3 names)": {
+     "median": [
+      54.847,
+      15.821,
+      94.543,
+      30
+     ],
+     "mean": [
+      59.451,
+      40.392,
+      79.404,
+      30
+     ]
+    }
+   },
+   "paired": {
+    "H2-best (region allocation, soft) minus G0 (pipeline names)": [
+     32.039,
+     -1.714,
+     62.981,
+     30
+    ],
+    "H3_l05 (pipeline item names = H3 names) minus G0 (pipeline names)": [
+     35.392,
+     -12.271,
+     66.556,
+     30
+    ],
+    "H2-best (region allocation, soft) minus H0 (owner-named items)": [
+     34.718,
+     5.467,
+     67.997,
+     30
+    ],
+    "H3_l05 (pipeline item names = H3 names) minus H0 (owner-named items)": [
+     38.071,
+     -1.07,
+     77.344,
+     30
+    ],
+    "H2-best (region allocation, soft) minus H0 (pipeline item names)": [
+     -48.507,
+     -76.113,
+     -6.817,
+     30
+    ],
+    "H3_l05 (pipeline item names = H3 names) minus H0 (pipeline item names)": [
+     -45.153,
+     -83.549,
+     -5.457,
+     30
+    ],
+    "G0 (pipeline names) minus H0 (owner-named items)": [
+     2.679,
+     -2.587,
+     38.933,
+     30
+    ],
+    "G0 (pipeline names) minus H0 (pipeline item names)": [
+     -80.545,
+     -85.27,
+     -23.048,
+     30
+    ],
+    "H0 (pipeline item names) minus H0 (owner-named items)": [
+     83.224,
+     50.095,
+     90.638,
+     30
+    ],
+    "G0 (owner-named) minus H0 (owner-named items)": [
+     1.188,
+     -7.972,
+     6.885,
+     30
+    ],
+    "H3_l05 (pipeline item names = H3 names) minus H2-best (region allocation, soft)": [
+     3.353,
+     -23.203,
+     29.821,
+     30
+    ]
+   }
+  },
+  "reproduction_vs_committed_h3_md": {
+   "H0 (owner-named items)": {
+    "committed_median_cell": "13.8 [10.2, 21.2]",
+    "recomputed": "13.8 [10.2, 21.2]",
+    "equal": true
+   },
+   "H0 (pipeline item names)": {
+    "committed_median_cell": "96.5 [32.5, 100.0]",
+    "recomputed": "96.5 [32.5, 100.0]",
+    "equal": true
+   },
+   "G0 (owner-named)": {
+    "committed_median_cell": "15.2 [8.7, 21.6]",
+    "recomputed": "15.2 [8.7, 21.6]",
+    "equal": true
+   },
+   "G0 (pipeline names)": {
+    "committed_median_cell": "18.8 [11.1, 30.7]",
+    "recomputed": "18.8 [11.1, 30.7]",
+    "equal": true
+   },
+   "H2-best (region allocation, soft)": {
+    "committed_median_cell": "29.5 [20.1, 60.2]",
+    "recomputed": "29.5 [20.1, 60.2]",
+    "equal": true
+   },
+   "H3_l05 (owner-named items)": {
+    "committed_median_cell": "57.2 [38.1, 81.0]",
+    "recomputed": "57.2 [38.1, 81.0]",
+    "equal": true
+   },
+   "H3_l05 (pipeline item names = H3 names)": {
+    "committed_median_cell": "24.1 [15.6, 46.5]",
+    "recomputed": "24.1 [15.6, 46.5]",
+    "equal": true
+   }
+  },
+  "plate_stratum_cells_vs_committed": {
+   "H0 (owner-named items)": {
+    "committed_plate_cell": "11.8 [7.2, 19.4] (n=37)",
+    "recomputed": "11.8 [7.2, 19.4] (n=37)",
+    "equal": true
+   },
+   "G0 (pipeline names)": {
+    "committed_plate_cell": "17.2 [10.8, 30.7] (n=37)",
+    "recomputed": "17.2 [10.8, 30.7] (n=37)",
+    "equal": true
+   },
+   "H2-best (region allocation, soft)": {
+    "committed_plate_cell": "24.4 [17.0, 54.8] (n=37)",
+    "recomputed": "24.4 [17.0, 54.8] (n=37)",
+    "equal": true
+   },
+   "H3_l05 (owner-named items)": {
+    "committed_plate_cell": "39.5 [22.9, 59.8] (n=37)",
+    "recomputed": "39.5 [22.9, 59.8] (n=37)",
+    "equal": true
+   },
+   "H3_l05 (pipeline item names = H3 names)": {
+    "committed_plate_cell": "20.9 [14.9, 25.4] (n=37)",
+    "recomputed": "20.9 [14.9, 25.4] (n=37)",
+    "equal": true
+   }
+  }
+ },
+ "test": {
+  "scenes": 29,
+  "plate_scenes": [
+   "s902002",
+   "s902006",
+   "s902010",
+   "s902014",
+   "s902018",
+   "s902022",
+   "s902026",
+   "s902030",
+   "s902034",
+   "s902038",
+   "s902042",
+   "s902046",
+   "s902050",
+   "s902054",
+   "s902058"
+  ],
+  "bowl_scenes": [
+   "s902003",
+   "s902007",
+   "s902011",
+   "s902015",
+   "s902019",
+   "s902027",
+   "s902031",
+   "s902035",
+   "s902039",
+   "s902043",
+   "s902047",
+   "s902051",
+   "s902055",
+   "s902059"
+  ],
+  "all": {
+   "n_scenes": 29,
+   "arms": {
+    "H0 (owner-named items)": {
+     "median": [
+      12.891,
+      9.24,
+      17.568,
+      84
+     ],
+     "mean": [
+      19.434,
+      14.444,
+      25.269,
+      84
+     ]
+    },
+    "H0 (pipeline item names)": {
+     "median": [
+      88.865,
+      37.604,
+      100.0,
+      84
+     ],
+     "mean": [
+      90.198,
+      68.329,
+      115.384,
+      84
+     ]
+    },
+    "G0 (owner-named)": {
+     "median": [
+      13.831,
+      9.677,
+      20.036,
+      84
+     ],
+     "mean": [
+      22.268,
+      16.045,
+      29.97,
+      84
+     ]
+    },
+    "G0 (pipeline names)": {
+     "median": [
+      19.925,
+      12.988,
+      29.085,
+      84
+     ],
+     "mean": [
+      40.999,
+      27.522,
+      56.818,
+      84
+     ]
+    },
+    "H2-best (region allocation, soft)": {
+     "median": [
+      41.112,
+      26.118,
+      58.999,
+      83
+     ],
+     "mean": [
+      60.238,
+      45.9,
+      76.814,
+      83
+     ]
+    },
+    "H3_l05 (owner-named items)": {
+     "median": [
+      64.096,
+      49.569,
+      89.784,
+      84
+     ],
+     "mean": [
+      90.845,
+      69.041,
+      117.002,
+      84
+     ]
+    },
+    "H3_l05 (pipeline item names = H3 names)": {
+     "median": [
+      40.181,
+      25.07,
+      76.569,
+      84
+     ],
+     "mean": [
+      71.777,
+      51.717,
+      95.177,
+      84
+     ]
+    }
+   },
+   "paired": {
+    "H2-best (region allocation, soft) minus G0 (pipeline names)": [
+     22.791,
+     4.099,
+     37.462,
+     83
+    ],
+    "H3_l05 (pipeline item names = H3 names) minus G0 (pipeline names)": [
+     20.256,
+     4.541,
+     58.544,
+     84
+    ],
+    "H2-best (region allocation, soft) minus H0 (owner-named items)": [
+     28.599,
+     12.48,
+     44.858,
+     83
+    ],
+    "H3_l05 (pipeline item names = H3 names) minus H0 (owner-named items)": [
+     27.29,
+     11.108,
+     65.627,
+     84
+    ],
+    "H2-best (region allocation, soft) minus H0 (pipeline item names)": [
+     -47.639,
+     -62.956,
+     -2.496,
+     83
+    ],
+    "H3_l05 (pipeline item names = H3 names) minus H0 (pipeline item names)": [
+     -48.684,
+     -59.804,
+     -4.177,
+     84
+    ],
+    "G0 (pipeline names) minus H0 (owner-named items)": [
+     7.034,
+     0.813,
+     15.019,
+     84
+    ],
+    "G0 (pipeline names) minus H0 (pipeline item names)": [
+     -68.939,
+     -84.223,
+     -17.943,
+     84
+    ],
+    "H0 (pipeline item names) minus H0 (owner-named items)": [
+     75.974,
+     23.446,
+     89.075,
+     84
+    ],
+    "G0 (owner-named) minus H0 (owner-named items)": [
+     0.94,
+     -1.893,
+     4.505,
+     84
+    ],
+    "H3_l05 (pipeline item names = H3 names) minus H2-best (region allocation, soft)": [
+     -0.945,
+     -14.676,
+     27.081,
+     83
+    ]
+   }
+  },
+  "plate": {
+   "n_scenes": 15,
+   "arms": {
+    "H0 (owner-named items)": {
+     "median": [
+      13.27,
+      7.071,
+      16.112,
+      47
+     ],
+     "mean": [
+      14.0,
+      9.677,
+      18.185,
+      47
+     ]
+    },
+    "H0 (pipeline item names)": {
+     "median": [
+      64.012,
+      19.765,
+      100.0,
+      47
+     ],
+     "mean": [
+      96.277,
+      61.547,
+      136.287,
+      47
+     ]
+    },
+    "G0 (owner-named)": {
+     "median": [
+      13.349,
+      7.477,
+      21.533,
+      47
+     ],
+     "mean": [
+      18.639,
+      10.025,
+      29.253,
+      47
+     ]
+    },
+    "G0 (pipeline names)": {
+     "median": [
+      21.531,
+      14.044,
+      36.478,
+      47
+     ],
+     "mean": [
+      47.736,
+      25.183,
+      73.255,
+      47
+     ]
+    },
+    "H2-best (region allocation, soft)": {
+     "median": [
+      27.837,
+      22.018,
+      49.44,
+      47
+     ],
+     "mean": [
+      53.904,
+      35.413,
+      74.643,
+      47
+     ]
+    },
+    "H3_l05 (owner-named items)": {
+     "median": [
+      56.782,
+      40.167,
+      90.077,
+      47
+     ],
+     "mean": [
+      99.494,
+      63.426,
+      143.338,
+      47
+     ]
+    },
+    "H3_l05 (pipeline item names = H3 names)": {
+     "median": [
+      35.777,
+      17.875,
+      63.354,
+      47
+     ],
+     "mean": [
+      70.119,
+      37.846,
+      110.446,
+      47
+     ]
+    }
+   },
+   "paired": {
+    "H2-best (region allocation, soft) minus G0 (pipeline names)": [
+     6.307,
+     -5.381,
+     29.898,
+     47
+    ],
+    "H3_l05 (pipeline item names = H3 names) minus G0 (pipeline names)": [
+     14.247,
+     -5.433,
+     43.746,
+     47
+    ],
+    "H2-best (region allocation, soft) minus H0 (owner-named items)": [
+     14.567,
+     7.836,
+     38.057,
+     47
+    ],
+    "H3_l05 (pipeline item names = H3 names) minus H0 (owner-named items)": [
+     22.507,
+     4.605,
+     54.015,
+     47
+    ],
+    "H2-best (region allocation, soft) minus H0 (pipeline item names)": [
+     -36.175,
+     -72.163,
+     4.391,
+     47
+    ],
+    "H3_l05 (pipeline item names = H3 names) minus H0 (pipeline item names)": [
+     -28.235,
+     -64.147,
+     3.45,
+     47
+    ],
+    "G0 (pipeline names) minus H0 (owner-named items)": [
+     8.261,
+     1.621,
+     21.244,
+     47
+    ],
+    "G0 (pipeline names) minus H0 (pipeline item names)": [
+     -42.481,
+     -85.956,
+     -0.119,
+     47
+    ],
+    "H0 (pipeline item names) minus H0 (owner-named items)": [
+     50.742,
+     5.84,
+     90.767,
+     47
+    ],
+    "G0 (owner-named) minus H0 (owner-named items)": [
+     0.079,
+     -3.263,
+     5.883,
+     47
+    ],
+    "H3_l05 (pipeline item names = H3 names) minus H2-best (region allocation, soft)": [
+     7.94,
+     -9.583,
+     26.807,
+     47
+    ]
+   }
+  },
+  "bowl": {
+   "n_scenes": 14,
+   "arms": {
+    "H0 (owner-named items)": {
+     "median": [
+      12.512,
+      7.232,
+      35.392,
+      37
+     ],
+     "mean": [
+      26.336,
+      16.494,
+      37.352,
+      37
+     ]
+    },
+    "H0 (pipeline item names)": {
+     "median": [
+      89.712,
+      37.608,
+      100.0,
+      37
+     ],
+     "mean": [
+      82.476,
+      58.666,
+      107.512,
+      37
+     ]
+    },
+    "G0 (owner-named)": {
+     "median": [
+      15.138,
+      9.77,
+      29.203,
+      37
+     ],
+     "mean": [
+      26.878,
+      18.284,
+      37.048,
+      37
+     ]
+    },
+    "G0 (pipeline names)": {
+     "median": [
+      18.32,
+      10.071,
+      37.63,
+      37
+     ],
+     "mean": [
+      32.441,
+      21.983,
+      43.928,
+      37
+     ]
+    },
+    "H2-best (region allocation, soft)": {
+     "median": [
+      61.502,
+      29.159,
+      97.87,
+      36
+     ],
+     "mean": [
+      68.507,
+      47.876,
+      95.997,
+      36
+     ]
+    },
+    "H3_l05 (owner-named items)": {
+     "median": [
+      81.117,
+      49.569,
+      93.781,
+      37
+     ],
+     "mean": [
+      79.857,
+      61.065,
+      99.495,
+      37
+     ]
+    },
+    "H3_l05 (pipeline item names = H3 names)": {
+     "median": [
+      76.451,
+      27.203,
+      85.568,
+      37
+     ],
+     "mean": [
+      73.884,
+      53.809,
+      98.769,
+      37
+     ]
+    }
+   },
+   "paired": {
+    "H2-best (region allocation, soft) minus G0 (pipeline names)": [
+     45.533,
+     14.105,
+     73.214,
+     36
+    ],
+    "H3_l05 (pipeline item names = H3 names) minus G0 (pipeline names)": [
+     58.13,
+     11.452,
+     69.736,
+     37
+    ],
+    "H2-best (region allocation, soft) minus H0 (owner-named items)": [
+     49.302,
+     17.916,
+     80.607,
+     36
+    ],
+    "H3_l05 (pipeline item names = H3 names) minus H0 (owner-named items)": [
+     63.938,
+     11.122,
+     74.732,
+     37
+    ],
+    "H2-best (region allocation, soft) minus H0 (pipeline item names)": [
+     -27.73,
+     -50.009,
+     21.909,
+     36
+    ],
+    "H3_l05 (pipeline item names = H3 names) minus H0 (pipeline item names)": [
+     -13.262,
+     -30.678,
+     28.046,
+     37
+    ],
+    "G0 (pipeline names) minus H0 (owner-named items)": [
+     5.808,
+     -14.271,
+     18.617,
+     37
+    ],
+    "G0 (pipeline names) minus H0 (pipeline item names)": [
+     -71.392,
+     -88.35,
+     -21.866,
+     37
+    ],
+    "H0 (pipeline item names) minus H0 (owner-named items)": [
+     77.2,
+     25.095,
+     87.488,
+     37
+    ],
+    "G0 (owner-named) minus H0 (owner-named items)": [
+     2.626,
+     -13.773,
+     8.666,
+     37
+    ],
+    "H3_l05 (pipeline item names = H3 names) minus H2-best (region allocation, soft)": [
+     14.658,
+     -23.711,
+     33.74,
+     36
+    ]
+   }
+  },
+  "reproduction_vs_committed_h3_md": {
+   "H0 (owner-named items)": {
+    "committed_median_cell": "12.9 [9.2, 17.6]",
+    "recomputed": "12.9 [9.2, 17.6]",
+    "equal": true
+   },
+   "H0 (pipeline item names)": {
+    "committed_median_cell": "88.9 [37.6, 100.0]",
+    "recomputed": "88.9 [37.6, 100.0]",
+    "equal": true
+   },
+   "G0 (owner-named)": {
+    "committed_median_cell": "13.8 [9.7, 20.0]",
+    "recomputed": "13.8 [9.7, 20.0]",
+    "equal": true
+   },
+   "G0 (pipeline names)": {
+    "committed_median_cell": "19.9 [13.0, 29.1]",
+    "recomputed": "19.9 [13.0, 29.1]",
+    "equal": true
+   },
+   "H2-best (region allocation, soft)": {
+    "committed_median_cell": "41.1 [26.1, 59.0]",
+    "recomputed": "41.1 [26.1, 59.0]",
+    "equal": true
+   },
+   "H3_l05 (owner-named items)": {
+    "committed_median_cell": "64.1 [49.6, 89.8]",
+    "recomputed": "64.1 [49.6, 89.8]",
+    "equal": true
+   },
+   "H3_l05 (pipeline item names = H3 names)": {
+    "committed_median_cell": "40.2 [25.1, 76.6]",
+    "recomputed": "40.2 [25.1, 76.6]",
+    "equal": true
+   }
+  },
+  "plate_stratum_cells_vs_committed": {
+   "H0 (owner-named items)": {
+    "committed_plate_cell": "13.3 [7.1, 16.1] (n=47)",
+    "recomputed": "13.3 [7.1, 16.1] (n=47)",
+    "equal": true
+   },
+   "G0 (pipeline names)": {
+    "committed_plate_cell": "21.5 [14.0, 36.5] (n=47)",
+    "recomputed": "21.5 [14.0, 36.5] (n=47)",
+    "equal": true
+   },
+   "H2-best (region allocation, soft)": {
+    "committed_plate_cell": "27.8 [22.0, 49.4] (n=47)",
+    "recomputed": "27.8 [22.0, 49.4] (n=47)",
+    "equal": true
+   },
+   "H3_l05 (owner-named items)": {
+    "committed_plate_cell": "56.8 [40.2, 90.1] (n=47)",
+    "recomputed": "56.8 [40.2, 90.1] (n=47)",
+    "equal": true
+   },
+   "H3_l05 (pipeline item names = H3 names)": {
+    "committed_plate_cell": "35.8 [17.9, 63.4] (n=47)",
+    "recomputed": "35.8 [17.9, 63.4] (n=47)",
+    "equal": true
+   }
+  }
+ }
+}
