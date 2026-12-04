@@ -61,6 +61,8 @@ Official quantities not computed: only the two empty S3 rows (the official summa
   Both defaults were flipped after seeing the official number; each flip rests on a reading of the quoted sentence, and each original default is still reachable by its switch.
 * **(c) an official number that follows from no reading: none.**
 
+What the shape of the official summary says about other readings (its keys, not its numbers): per-scan volume APE and per-plate kcal APE are medians with intervals (A02), the runtime is a median (A12), the contrasts report the signed error over all items with missed = -100 and not the found-only one (A08, reading (b); the blind scorer reports both and the found-only one has no official counterpart), the missed share of a contrast is the scene mean (A01) while the arm table also holds the item share, and the contrast list has a ninth entry C9 = NAM8 - BASE.
+
 What the alternative readings do on DEV (`switch_vs_official.md`, produced by `results/par_blindscore/scripts/switch_vs_official.py`: each switch run on the DEV rows and compared with the official summary):
 
 | alternative reading | EXACT | MC | DIFFERENT | not reproduced |
