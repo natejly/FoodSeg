@@ -222,6 +222,9 @@ def stage_a5_embed(root: Path, caps: list[str], siglip_dir: str, vocab_path: str
                 s1 = t1 @ e
                 top = np.argsort(-s1)[:30]
                 res.setdefault(sc, {})[key] = {"V1": [v1[i] for i in top], "V1_scores": [float(s1[i]) for i in top[:10]]}
+        if not res:                                                                             # never write an empty result: a rerun would take it for done
+            print("a5-embed", cap, "no bundle instances found: nothing written", flush=True)
+            continue
         _atomic_json(f, {"_meta": {"embedder": C.A5["embedder"], "path": siglip_dir, "vocab": str(vocab_path), "n_vocab": len(v1), "template": C.A5["template"]}, "res": res})
         print("a5-embed", cap, sum(len(v) for v in res.values()), "instances", flush=True)
 
@@ -246,6 +249,9 @@ def stage_a5_vlm(root: Path, caps: list[str], workers: int = 16) -> None:
                 if key in inst and cl:
                     tasks.append(N.closed_task([str(p) for p in inst[key]["views"]], cl, ""))
                     idx.append((sc, key, cl))
+        if not tasks:
+            print("a5-vlm", cap, "no instances: nothing written", flush=True)
+            continue
         names: dict = {}
         lists: dict = {}
         for (sc, key, cl), rec in zip(idx, Cl.batch(f"{cap}/c2", tasks)):
