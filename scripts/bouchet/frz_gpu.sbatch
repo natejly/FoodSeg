@@ -2,7 +2,7 @@
 #SBATCH --account=cpsc4900
 #SBATCH --partition=gpu_rtx6000,gpu_h100,gpu_h200
 #SBATCH --gpus=1
-#SBATCH --cpus-per-task=8
+#SBATCH --cpus-per-task=6
 #SBATCH --mem=80G
 #SBATCH --time=04:00:00
 #SBATCH --job-name=frz_gpu
