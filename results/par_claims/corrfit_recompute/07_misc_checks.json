@@ -1,0 +1,200 @@
+{
+ "a_dev_overlap_with_nightgen": {
+  "DEV40": {
+   "n_items": 121,
+   "by_category_column": {
+    "not in nightgen": 121
+   },
+   "by_name_column": {
+    "train": 64,
+    "test": 36,
+    "val": 21
+   },
+   "n_distinct_names": 27
+  },
+  "TEST29": {
+   "n_items": 101,
+   "by_category_column": {
+    "not in nightgen": 101
+   },
+   "by_name_column": {
+    "train": 48,
+    "val": 29,
+    "test": 24
+   },
+   "n_distinct_names": 20
+  }
+ },
+ "a2_split_disjointness_shared_values": {
+  "category": {
+   "train&val": 0,
+   "train&test": 0,
+   "val&test": 0
+  },
+  "family": {
+   "train&val": 0,
+   "train&test": 0,
+   "val&test": 0
+  },
+  "mesh": {
+   "train&val": 0,
+   "train&test": 0,
+   "val&test": 0
+  },
+  "name": {
+   "train&val": 0,
+   "train&test": 0,
+   "val&test": 0
+  },
+  "scene": {
+   "train&val": 0,
+   "train&test": 0,
+   "val&test": 0
+  },
+  "rows_scene_split_equals_mesh_split": 1585,
+  "n_rows": 1585
+ },
+ "b_f_s_ds_rev_bowl_scenes": {
+  "n_bowl_scenes": 269,
+  "n_flagged_1": 92
+ },
+ "b_f_s_ds_ok_bowl_scenes": {
+  "n_bowl_scenes": 269,
+  "n_flagged_1": 267
+ },
+ "b_f_s_ds_fallback_bowl_scenes": {
+  "n_bowl_scenes": 269,
+  "n_flagged_1": 2
+ },
+ "c_heldout_family_share": {
+  "Avocado": 0.044248,
+  "Chicken_Nugget": 0.442478,
+  "Gyoza": 0.39528,
+  "Peach": 0.050147,
+  "Pork_Chop": 0.00295,
+  "Quickbread": 0.064897
+ },
+ "c_effective_families": 2.772187,
+ "c_effective_categories": 3.721897,
+ "c_heldout_meshes": [
+  {
+   "family": "Avocado",
+   "category": "Avocado",
+   "mesh": "metafood3d_Avocado_avocado_3",
+   "n": 15
+  },
+  {
+   "family": "Chicken_Nugget",
+   "category": "Chicken_Nugget",
+   "mesh": "metafood3d_Chicken_Nugget_nugget_1",
+   "n": 56
+  },
+  {
+   "family": "Chicken_Nugget",
+   "category": "Chicken_Nugget",
+   "mesh": "metafood3d_Chicken_Nugget_nugget_2",
+   "n": 49
+  },
+  {
+   "family": "Chicken_Nugget",
+   "category": "Chicken_breast",
+   "mesh": "metafood3d_Chicken_breast_breast_1",
+   "n": 4
+  },
+  {
+   "family": "Chicken_Nugget",
+   "category": "Chicken_tender",
+   "mesh": "metafood3d_Chicken_tender_tender_2",
+   "n": 25
+  },
+  {
+   "family": "Chicken_Nugget",
+   "category": "Chicken_wings",
+   "mesh": "metafood3d_Chicken_wings_wings_1",
+   "n": 16
+  },
+  {
+   "family": "Gyoza",
+   "category": "Gyoza",
+   "mesh": "metafood3d_Gyoza_new_gyoza_3",
+   "n": 53
+  },
+  {
+   "family": "Gyoza",
+   "category": "Gyoza",
+   "mesh": "metafood3d_Gyoza_new_gyoza_4",
+   "n": 81
+  },
+  {
+   "family": "Peach",
+   "category": "Peach",
+   "mesh": "metafood3d_Peach_new_peach_3",
+   "n": 17
+  },
+  {
+   "family": "Pork_Chop",
+   "category": "Pork_Chop",
+   "mesh": "metafood3d_Pork_Chop_pork_chop_2",
+   "n": 1
+  },
+  {
+   "family": "Quickbread",
+   "category": "Quickbread",
+   "mesh": "metafood3d_Quickbread_quickbread_2",
+   "n": 22
+  }
+ ],
+ "c_effective_families_plates": 3.231744,
+ "c_heldout_family_share_plates": {
+  "Avocado": 0.049505,
+  "Chicken_Nugget": 0.425743,
+  "Gyoza": 0.326733,
+  "Peach": 0.084158,
+  "Pork_Chop": 0.00495,
+  "Quickbread": 0.108911
+ },
+ "d_elongated_by_split_dish": [
+  {
+   "split": "test",
+   "dish": "plate",
+   "category": "Quickbread",
+   "n": 22
+  },
+  {
+   "split": "train",
+   "dish": "plate",
+   "category": "Baked_Potato",
+   "n": 4
+  },
+  {
+   "split": "train",
+   "dish": "plate",
+   "category": "Cake",
+   "n": 27
+  },
+  {
+   "split": "train",
+   "dish": "plate",
+   "category": "Croissant",
+   "n": 3
+  },
+  {
+   "split": "train",
+   "dish": "plate",
+   "category": "Sausages",
+   "n": 13
+  }
+ ],
+ "d_heldout_elongated": {
+  "n_items": 22,
+  "n_scenes": 22,
+  "meshes": [
+   "metafood3d_Quickbread_quickbread_2"
+  ],
+  "dishes": {
+   "plate": 22
+  },
+  "share_of_heldout": 0.064897
+ },
+ "e_quickbread_true_vol_cv": 0.083741
+}

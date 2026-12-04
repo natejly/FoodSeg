@@ -1,0 +1,67 @@
+{
+ "truth_ml": {
+  "kiwi": 90.5,
+  "sweet potato": 252.0
+ },
+ "masks_first_stored_path_REAL_CHECK_g1": {
+  "volumes_ml": [
+   98.8,
+   258.0,
+   90.05,
+   248.74
+  ],
+  "errors_pct": [
+   9.17,
+   2.38,
+   -0.5,
+   -1.29
+  ],
+  "median_abs_pct": 1.836492,
+  "mean_signed_pct": 2.439831,
+  "plate_refine": "refine",
+  "towel_refine": "refine"
+ },
+ "live_path_stored_masks": {
+  "volumes_ml": [
+   101.53,
+   261.09,
+   78.57,
+   224.28
+  ],
+  "errors_pct": [
+   12.19,
+   3.61,
+   -13.19,
+   -11.0
+  ],
+  "median_abs_pct": 11.596393,
+  "mean_signed_pct": -2.096193,
+  "plate_refine": "refine",
+  "towel_refine": "refused"
+ },
+ "live_path_live_masks_BASE": {
+  "volumes_ml": [
+   101.67,
+   262.15,
+   78.57,
+   224.31
+  ],
+  "errors_pct": [
+   12.34,
+   4.03,
+   -13.19,
+   -10.99
+  ],
+  "median_abs_pct": 11.663354,
+  "mean_signed_pct": -1.95095,
+  "plate_refine": "refine",
+  "towel_refine": "refused"
+ },
+ "corrfit_F3_stock_cells_ml": [
+  98.8,
+  258.0,
+  90.05,
+  248.74
+ ],
+ "max_abs_diff_F3_stock_vs_masks_first_row_ml": 0.002587
+}
