@@ -323,20 +323,68 @@ def _link_specs(arm_root: Path, specs_dir: Path) -> None:
         pass
 
 
-def gen_variant(inp: ScanInputs, arm: str, cond: Cond, var_root, force: bool = False) -> dict:
-    """Generate (or skip, when a complete variant with the same parameters exists) the variant of one (arm, scene, condition); returns the sidecar."""
+RECIPE_RESCALING = ("rot", "traj")      # synth.simv2 flags that rescale the recorded pose noise at finalize time: with them rho / G_fix would stack on an already scaled law
+
+
+def g1_numbers(inp: ScanInputs, orig_root=None) -> tuple[dict, list]:
+    """Gate G1 of one scan (section 2.2 step 5) and the pre-flight facts: the generator at stock parameters (rho = tau = kappa = 1, G_time, no anchor, replicate 0) reproduces the scan's own transforms to
+    1e-9; kappa = 0 equals the spec GT exactly; for a frame subset (T6s) the poses equal its parent's at the kept indices (the parent scan must be found: views_subset.from, else <orig root>/T6/scans);
+    a full scan has as many frames as the spec; the spec carries no recipe flag that rescales the pose noise (O14).  Returns (numbers, reasons); no reasons = pass."""
+    scan = inp.scan
+    reasons: list = []
+    num: dict = {}
+    E, _ = make_poses(inp, STOCK)
+    own = np.array([r["transform"] for r in inp.rows], float)
+    num["dev_stock"] = float(np.abs(E - own).max())
+    if not num["dev_stock"] < G1_TOL:
+        reasons.append(f"stock regeneration differs from frames.jsonl by {num['dev_stock']:.3g}")
+    E0, _ = make_poses(inp, ZERO)
+    num["dev_kappa0"] = float(np.abs(E0 - inp.G).max())
+    if num["dev_kappa0"] != 0.0:
+        reasons.append(f"kappa = 0 differs from the spec GT by {num['dev_kappa0']:.3g}")
+    if not inp.subset and len(inp.rows) != inp.n:
+        reasons.append(f"{len(inp.rows)} frames but {inp.n} spec frames")
+    if inp.subset:
+        root = Path(orig_root) if orig_root else scan.parent.parent.parent
+        vs = inp.gt.get("views_subset") or {}
+        par = next((c for c in ([Path(vs["from"])] if vs.get("from") else []) + [root / "T6" / "scans" / scan.name] if (c / "frames.jsonl").exists()), None)
+        if par is None:
+            reasons.append("frame subset: the parent scan was not found, so 'subset poses equal the parent's at the kept indices' cannot be checked")
+        else:
+            prow = [json.loads(ln) for ln in (par / "frames.jsonl").read_text().splitlines() if ln.strip()]
+            if len(prow) != inp.n:
+                reasons.append(f"parent has {len(prow)} frames, spec {inp.n}")
+            else:
+                num["dev_parent"] = float(np.abs(np.array([prow[i]["transform"] for i in inp.idx], float) - own).max())
+                if not num["dev_parent"] < 1e-12:
+                    reasons.append(f"subset poses differ from the parent's by {num['dev_parent']:.3g}")
+    flags = ((inp.spec.get("recipe") or {}).get("flags")) or []
+    num["recipe"] = inp.spec.get("recipe")
+    num["rot_step_deg"] = float(inp.pn.rot_step_deg)
+    if any(f in flags for f in RECIPE_RESCALING):
+        reasons.append(f"the spec carries recipe flags {flags}: the recorded pose noise is already rescaled (the study assumes the legacy per-frame law)")
+    return num, reasons
+
+
+def gen_variant(inp: ScanInputs, arm: str, cond: Cond, var_root, force: bool = False, g1: tuple | None = None, orig_root=None) -> dict:
+    """Generate the variant of one (arm, scene, condition) after gate G1 of its scan ("checks before a variant is used": raises when G1 fails); returns the sidecar.  A complete variant whose stored
+    transforms equal the regenerated ones exactly (same parameters) is left alone, whatever code made it; --force rebuilds."""
     var_root = Path(var_root)
     arm_root = var_root / run_tag(arm, cond.tag)
     out = arm_root / "scans" / inp.scene
     side = out / "par_pose.json"
     params = _params(cond)
-    if side.exists() and not force:
-        old = json.loads(side.read_text())
-        if old.get("complete") and old.get("params") == params and old.get("source_scan") == str(inp.scan) and old.get("n_rows") == len(inp.rows):
-            return old
+    g1num, why = g1 if g1 is not None else g1_numbers(inp, orig_root)
+    if why:
+        raise RuntimeError(f"gate G1 failed for {inp.scan}: {'; '.join(why)}")
     E, info = make_poses(inp, cond)
+    if side.exists() and not force and (out / "frames.jsonl").exists():
+        old = json.loads(side.read_text())
+        stored = np.array([json.loads(ln)["transform"] for ln in (out / "frames.jsonl").read_text().splitlines() if ln.strip()], float)
+        if old.get("complete") and old.get("params") == params and old.get("source_scan") == str(inp.scan) and stored.shape == E.shape and np.array_equal(stored, E):
+            return old
     meta = {"schema": 1, "arm": arm, "scene": inp.scene, "params": params, "source_scan": str(inp.scan), "spec": str(inp.spec_path), "n_rows": len(inp.rows), "N": inp.n,
-            "frame_map": inp.idx if inp.subset else None, "pose_noise": {k: (list(v) if isinstance(v, tuple) else v) for k, v in vars(inp.pn).items()}, "walk": info,
+            "frame_map": inp.idx if inp.subset else None, "pose_noise": {k: (list(v) if isinstance(v, tuple) else v) for k, v in vars(inp.pn).items()}, "walk": info, "g1": g1num,
             "qa": qa_summary(E, inp.G), "max_abs_diff_to_gt": float(np.abs(E - inp.G).max())}
     arm_root.joinpath("scans").mkdir(parents=True, exist_ok=True)
     _link_specs(arm_root, inp.spec_path.parent.parent)
@@ -346,9 +394,7 @@ def gen_variant(inp: ScanInputs, arm: str, cond: Cond, var_root, force: bool = F
 
 # ------------------------------------------------------------------------------------------------------------- gate G1 and pre-flight
 def check_scan(scan_dir, orig_root=None, integrity: bool = True) -> dict:
-    """Gate G1 on one scan (section 2.2 step 5): the generator at stock parameters (rho = tau = kappa = 1, G_time, no anchor, replicate 0) reproduces the scan's own transforms to 1e-9; kappa = 0
-    equals the spec GT exactly; for a frame subset (T6s) the poses equal its parent's at the kept indices (parent scan when it can be found).  Also the pre-flight record: frame counts, recorded
-    rotation step, whether the spec carries a `recipe` (O14), and the existence of every per-frame file (O10)."""
+    """Gate G1 on one scan (g1_numbers) plus the rest of the pre-flight record: frame counts, recorded pose-noise values, the spec's `recipe` (O14), and the existence of every per-frame file (O10)."""
     scan = Path(scan_dir)
     rec: dict = {"scan": str(scan), "scene": scan.name, "ok": False, "reasons": []}
     try:
@@ -358,34 +404,9 @@ def check_scan(scan_dir, orig_root=None, integrity: bool = True) -> dict:
         return rec
     rec.update(n_rows=len(inp.rows), N=inp.n, subset=inp.subset, rot_step_deg=float(inp.pn.rot_step_deg), trans_step_m=float(inp.pn.trans_step_m), momentum=float(inp.pn.momentum),
                jump_p=float(inp.pn.jump_p), recipe=inp.spec.get("recipe"), spec=str(inp.spec_path))
-    E, _ = make_poses(inp, STOCK)
-    own = np.array([r["transform"] for r in inp.rows], float)
-    rec["dev_stock"] = float(np.abs(E - own).max())
-    if not rec["dev_stock"] < G1_TOL:
-        rec["reasons"].append(f"stock regeneration differs from frames.jsonl by {rec['dev_stock']:.3g}")
-    E0, _ = make_poses(inp, ZERO)
-    rec["dev_kappa0"] = float(np.abs(E0 - inp.G).max())
-    if rec["dev_kappa0"] != 0.0:
-        rec["reasons"].append(f"kappa = 0 differs from the spec GT by {rec['dev_kappa0']:.3g}")
-    if not inp.subset and len(inp.rows) != inp.n:
-        rec["reasons"].append(f"{len(inp.rows)} frames but {inp.n} spec frames")
-    if inp.subset:
-        par = None
-        vs = inp.gt.get("views_subset") or {}
-        for cand in ([Path(vs["from"])] if vs.get("from") else []) + ([Path(orig_root) / "T6" / "scans" / scan.name] if orig_root else []):
-            if (cand / "frames.jsonl").exists():
-                par = cand
-                break
-        if par is not None:
-            prow = [json.loads(ln) for ln in (par / "frames.jsonl").read_text().splitlines() if ln.strip()]
-            if len(prow) != inp.n:
-                rec["reasons"].append(f"parent has {len(prow)} frames, spec {inp.n}")
-            else:
-                rec["dev_parent"] = float(np.abs(np.array([prow[i]["transform"] for i in inp.idx], float) - own).max())
-                if not rec["dev_parent"] < 1e-12:
-                    rec["reasons"].append(f"subset poses differ from the parent's by {rec['dev_parent']:.3g}")
-        else:
-            rec["parent"] = "not found"
+    num, reasons = g1_numbers(inp, orig_root)
+    rec.update({k: v for k, v in num.items() if k.startswith("dev_")})
+    rec["reasons"] += reasons
     if integrity:
         miss = []
         for r in inp.rows:
@@ -418,7 +439,7 @@ def cmd_check(a) -> int:
             print(arm, sc, "ok" if r["ok"] else "FAIL " + "; ".join(r["reasons"]), flush=True)
     rot = [r["rot_step_deg"] for r in recs if "rot_step_deg" in r]
     rep = {"gate": "G1", "tol": G1_TOL, "n_scans": len(recs), "n_expected": len(a.arms.split(",")) * len(scenes), "missing_scans": missing, "n_failed": sum(not r["ok"] for r in recs),
-           "ok": bool(recs) and not missing and all(r["ok"] for r in recs), "frames_per_arm": {arm: sorted({r["n_rows"] for r in recs if r["arm"] == arm}) for arm in a.arms.split(",")},
+           "ok": bool(recs) and not missing and all(r["ok"] for r in recs), "frames_per_arm": {arm: sorted({r["n_rows"] for r in recs if r["arm"] == arm and "n_rows" in r}) for arm in a.arms.split(",")},
            "N_per_arm": {arm: sorted({r["N"] for r in recs if r["arm"] == arm and "N" in r}) for arm in a.arms.split(",")},
            "rot_step_deg_range": [min(rot), max(rot)] if rot else None, "n_with_recipe": sum(1 for r in recs if r.get("recipe")),
            "max_dev_stock": max((r.get("dev_stock", 0.0) for r in recs), default=None), "max_dev_kappa0": max((r.get("dev_kappa0", 0.0) for r in recs), default=None), "scans": recs}
@@ -440,9 +461,10 @@ def cmd_gen(a) -> int:
             continue
         try:
             inp = load_inputs(scan)
+            g1 = g1_numbers(inp, a.orig_root)                               # gate G1 once per scan; gen_variant refuses to build when it fails
             tags = variants_for(arm) if a.tags == "all" else [t for t in a.tags.split(",") if t in variants_for(arm)]
             for t in tags:
-                m = gen_variant(inp, arm, CONDS[t], a.out, a.force)
+                m = gen_variant(inp, arm, CONDS[t], a.out, a.force, g1)
                 print(arm, a.scene, t, "N", m["N"], "raw_t_med %.1f mm raw_r_med %.2f deg" % (m["qa"]["raw_t_med"], m["qa"]["raw_r_med"]), flush=True)
         except Exception as e:                                                              # noqa: BLE001
             import traceback

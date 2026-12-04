@@ -212,7 +212,7 @@ def test_claim_b_labels_use_gap_a_and_resolvability():
     assert AG.label_claim_b(gap, 6.0, -8, -2, True) == ("MOST", []) and AG.label_claim_b(gap, 5.99, -8, -2, True) == ("PARTIAL", [])
     assert AG.label_claim_b(gap, 3.0, -8, -2, True) == ("PARTIAL", []) and AG.label_claim_b(gap, 2.99, -5.9, -2, True) == ("LITTLE", [])
     assert AG.label_claim_b(gap, 2.99, -6.0, 1.0, True)[0] == "INCONCLUSIVE" and AG.label_claim_b(gap, 7.0, -8, 0.5, True)[0] == "INCONCLUSIVE"
-    assert AG.label_claim_b(gap, -1.0, 0.2, 3.0, True) == ("LITTLE", ["WORSE"])
+    assert AG.label_claim_b(gap, -1.0, 0.2, 3.0, True) == ("LITTLE", ["RF raises the error (interval above 0)"])     # the remark WORSE is claim A's (section 5); claim B says the same plainly
     assert AG.label_claim_b(gap, 9.0, -10, -8, False) == ("NOT RESOLVABLE", [])
 
 
@@ -284,7 +284,7 @@ def test_claim_a_arm_not_resolvable_keeps_its_label_but_says_so():
 def test_claim_b_end_to_end_t6(rf, label):
     r = read(mk_R({"T6": {"C0": 20.0, "G": 8.0, "RF": rf}}), {}, "T6")
     assert r["label"] == label and r["gap"]["gap_pts"] == 12.0 and r["gap"]["resolvable"]
-    assert (r["remarks"] == ["WORSE"]) == (rf == 22.0)
+    assert (r["remarks"] == ["RF raises the error (interval above 0)"]) == (rf == 22.0) and "WORSE" not in r["remarks"]
 
 
 def test_claim_b_not_resolvable_and_inconclusive():
@@ -383,7 +383,7 @@ def test_twins_ladder_dose_response_per_scene_and_modes_are_reported():
     assert r["poses"]["C0"]["modes"] == {"refine": 18, "refused": 3} and r["poses"]["C0"]["gravity_fallback_rate"] == 0.0 and r["poses"]["C0"]["plane_tilt_deg_med"] == 0.4
     assert r["poses"]["RF"]["used_rigid_t_med_ci"] == [2.0, 2.0]
     md = AG.render_md({"arms": {"T2": r}, "gates": None})
-    for needle in ("### T2: Ladder (C0, R1, R2, RF, RT)", "### T2: Dose-response, kappa 0 .. 1 (G, K25, K50, C0)", "### T2: refinement twins", "| C0off vs C0 |", "### T2: per scene", "| A / R / A |", "| R / R / A |"):
+    for needle in ("median of the paired item differences", "### T2: per-scene paired difference of the median item APE, condition - C0", "| R2 - C0 |", "D_R2 [CI]", "### T2: Ladder (C0, R1, R2, RF, RT)", "### T2: Dose-response, kappa 0 .. 1 (G, K25, K50, C0)", "### T2: refinement twins", "| C0off vs C0 |", "### T2: per scene", "| A / R / A |", "| R / R / A |"):
         assert needle in md, needle
 
 
@@ -420,6 +420,52 @@ def test_below_target_is_descriptive_and_needs_the_upper_bound():
 
 
 # ------------------------------------------------------------------------------------------------------------- loading, report, CLI, match check
+def test_gate_tolerance_basis_is_a_declared_constant_with_the_volume_reading_available():
+    """A1.7 says 'every total_ml agrees to 0.1 % of the published value': read literally, of the published total_ml (the signed error); the reading 'of V_final = gt_ml + total_ml' is one constant away."""
+    assert AG.GATE_REL_BASIS == "total_ml"
+    pub = {("s1", 0): {"scene": "s1", "id": 0, "total_ml": 0.5, "gt_ml": 100.0, "path": "carve"}}
+    new = {("s1", 0): {"scene": "s1", "id": 0, "total_ml": 0.5 + 5e-3, "gt_ml": 100.0, "path": "carve"}}         # 5e-3 mL: 1 % of the published total_ml, 0.005 % of the volume
+    assert AG.grade(pub, new, {"s1"})["status"] == "STOP" and AG.grade(pub, new, {"s1"}, basis="volume")["status"] == "PASS_ENV_DRIFT"
+    assert AG.grade(pub, new, {"s1"})["rel_basis"] == "total_ml" and AG.grade(pub, new, {"s1"}, basis="volume")["rel_basis"] == "volume"
+
+
+def test_strict_g3_stops_on_a_g_run_without_sidecar_and_lax_does_not(tmp_path):
+    pub = {(sc, 0): {"scene": sc, "id": 0, "total_ml": 1.0, "gt_ml": 100.0, "path": "carve"} for sc in ("s1", "s2")}
+    R_pub = {"T0": {"B": pub, "P": pub}}
+    _write_run(tmp_path, "T0__C0", "s1", [(0, pub[("s1", 0)])])
+    _write_run(tmp_path, "T0__G", "s1", [(0, pub[("s1", 0)])], mode=None)                                          # the hook recorded nothing
+    runs = AG.load_runs(tmp_path, ["T0__C0", "T0__G"])
+    g = AG.run_gates(runs, R_pub, ["T0"], ["s1"], strict=True)
+    assert g["G3"]["status"] == "STOP" and g["stop"] and "no sidecar" in g["G3"]["per_arm"]["T0"]["why"]
+    lax = AG.run_gates(runs, R_pub, ["T0"], ["s1"])
+    assert lax["G3"]["status"] == "NA" and not lax["stop"] and lax["G3"]["per_arm"]["T0"]["scenes_unclassified"] == ["s1"]
+
+
+def test_g1_not_verified_is_flagged_when_no_g1_report_is_given():
+    R = mk_R({"T2": {"C0": 14.0, "G": 6.0, "RF": 5.0}})
+    r = read(R, {}, "T2")
+    assert any(f.startswith("G1 NOT VERIFIED") for f in r["flags"]) and r["label"] == "MOST"
+    assert not any(f.startswith("G1") for f in read(R, {}, "T2", g1_ok=True)["flags"])
+    md = AG.render_md({"arms": {"T2": r}, "gates": {"G2": {"status": "PASS", "per_arm": {}}, "G3": {"status": "NA", "per_arm": {}}, "env_drift": False, "stop": False}})
+    assert "G1 NOT VERIFIED" in md and "no g1.json was given" in md and "G3 is NA" in md
+
+
+def test_refusal_is_reported_for_every_refinement_on_condition_and_unrecorded_scenes_are_counted():
+    tabs = {"T6": {"C0": 20.0, "G": 8.0, "RF": 13.0, "R1": 15.0, "C0off": 18.0}}
+    meta = {**mk_meta("T6", "C0", modes=["refused"] * 3 + ["refine"] * 18), **mk_meta("T6", "RF", scenes=SCENES[:15]), **mk_meta("T6", "R1", modes="refused")}
+    r = read(mk_R(tabs), meta, "T6")
+    assert set(r["refusal"]) == {"C0", "G", "RF", "R1"}                                                           # C0off has the refinement OFF: nothing to refuse
+    assert r["refusal"]["RF"]["n"] == 15 and r["refusal"]["RF"]["n_unrecorded"] == 6 and r["refusal"]["R1"]["share"] == 1.0 and r["refusal"]["C0"]["refused"] == 3
+    assert r["refusal"]["G"] == {"n": 0, "n_unrecorded": 21, "share": None}
+
+
+def test_remark_when_g_and_rf_rest_on_different_item_sets():
+    R = mk_R({"T6s": {"C0": 20.0, "G": 8.0, "RF": 13.0}})
+    del R[AG.tag("T6s", "G")]["B"][(SCENES[3], 1)]                                                                  # the item sets of the two comparisons with C0 differ by one item
+    r = read(R, {}, "T6s")
+    assert any("different item sets" in x for x in r["remarks"]) and r["conditions"]["G"]["n"] == r["conditions"]["RF"]["n"] - 1
+
+
 def test_cli_agg_end_to_end_on_synthetic_runs(tmp_path):
     """Published rows (B and P) and re-runs written to disk: C0 = the published B rows, G = the published P rows (refinement refused on GT poses), RF generated; every scene has the same +0.1 / +0.2
     offset in every condition, so the paired differences are exact and the labels are known: T0 MOST, T2 MOST, T6s PARTIAL, T6 MOST."""

@@ -265,6 +265,75 @@ def test_t6s_poses_are_the_parents_at_the_kept_indices(tmp_path, tag):
     assert rec["ok"] and rec["dev_parent"] < 1e-12 and rec["subset"] and rec["N"] == 64
 
 
+def test_gen_variant_skip_is_content_based_not_a_label(tmp_path, monkeypatch):
+    """A complete variant is kept only when its stored transforms equal the regenerated ones: a variant made by other code (the variant root is shared by every deploy) is rebuilt."""
+    sd, true, exp = make_arm(tmp_path, "T2", n=32, pn=_pn(jump_p=0.1))
+    inp = PP.load_inputs(sd)
+    g1 = PP.g1_numbers(inp)
+    var = tmp_path / "v"
+    PP.gen_variant(inp, "T2", PP.CONDS["K25"], var, g1=g1)
+    out = var / "T2__K25" / "scans" / sd.name
+    before = (out / "frames.jsonl").read_text()
+    orig = PP.drift_walk
+
+    def shifted(*a, **k):                                                  # another generator: every camera 5 cm to the side
+        D, info = orig(*a, **k)
+        D = D.copy()
+        D[:, 0, 3] += 0.05
+        return D, info
+    monkeypatch.setattr(PP, "drift_walk", shifted)
+    PP.gen_variant(inp, "T2", PP.CONDS["K25"], var, g1=g1)
+    assert (out / "frames.jsonl").read_text() != before
+    monkeypatch.undo()
+    PP.gen_variant(inp, "T2", PP.CONDS["K25"], var, g1=g1)
+    assert (out / "frames.jsonl").read_text() == before
+
+
+def test_gen_refuses_to_build_when_gate_g1_fails(tmp_path):
+    sd, _, _ = make_arm(tmp_path, "T2", n=24)
+    rows = [json.loads(ln) for ln in (sd / "frames.jsonl").read_text().splitlines() if ln.strip()]
+    rows[3]["transform"][0][3] += 1e-6                                       # the scan is not the stock walk any more
+    (sd / "frames.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows))
+    inp = PP.load_inputs(sd)
+    with pytest.raises(RuntimeError, match="gate G1 failed"):
+        PP.gen_variant(inp, "T2", PP.CONDS["RF"], tmp_path / "v")
+    assert not (tmp_path / "v").exists()
+    assert PP.main(["gen", "--arms", "T2", "--scene", sd.name, "--orig-root", str(tmp_path), "--out", str(tmp_path / "v")]) == 1 and not (tmp_path / "v").exists()
+
+
+def test_recipe_flags_that_rescale_the_pose_noise_fail_g1_other_flags_do_not(tmp_path):
+    sd, _, _ = make_arm(tmp_path, "T0", n=24)
+    sp = sd.parent.parent / "specs" / sd.name / "spec.json"
+    s = json.loads(sp.read_text())
+    for flags, ok in ((["fx", "colour"], True), (["rot"], False), (["traj", "fx"], False)):
+        s["recipe"] = {"name": "custom", "flags": flags}
+        sp.write_text(json.dumps(s))
+        rec = PP.check_scan(sd, tmp_path)
+        assert rec["ok"] is ok and rec["recipe"]["flags"] == flags and (ok or any("recipe flags" in r for r in rec["reasons"]))
+
+
+def test_subset_without_a_findable_parent_fails_g1(tmp_path):
+    par, true, exp = make_arm(tmp_path, "T6", n=64)
+    sub, idx = make_subset(tmp_path)
+    gt = json.loads((sub / "gt.json").read_text())
+    gt["views_subset"]["from"] = str(tmp_path / "nowhere")
+    (sub / "gt.json").write_text(json.dumps(gt))
+    assert PP.check_scan(sub, tmp_path)["ok"]                                # the fallback <orig root>/T6/scans/<scene> still finds it
+    os.remove(par / "frames.jsonl")
+    rec = PP.check_scan(sub, tmp_path)
+    assert not rec["ok"] and any("parent scan was not found" in r for r in rec["reasons"])
+
+
+def test_check_cli_writes_its_report_even_when_a_scan_cannot_be_loaded(tmp_path):
+    root = tmp_path / "arms"
+    make_arm(root, "T0", n=24)
+    (root / "T0" / "specs" / "s999001" / "spec.json").unlink()
+    (tmp_path / "scenes.txt").write_text("s999001\n")
+    rc = PP.main(["check", "--arms", "T0", "--orig-root", str(root), "--scenes", str(tmp_path / "scenes.txt"), "--out", str(tmp_path / "g1.json")])
+    rep = json.loads((tmp_path / "g1.json").read_text())
+    assert rc == 1 and not rep["ok"] and rep["n_failed"] == 1 and rep["frames_per_arm"] == {"T0": []}
+
+
 def test_conditions_arithmetic_on_a_scan(tmp_path):
     """RF = rho 0.5, G_fix, anchor; R1 = rho 0.5, G_time, no anchor (== library with rot x 0.5 at N = 24); K50 halves rho, tau and the jump magnitude on the stock law; replicates differ."""
     sd, true, exp = make_arm(tmp_path, "T0", n=24, pn=_pn(jump_p=0.2))
@@ -503,6 +572,13 @@ def test_build_sidecar_modes_and_pose_error_summaries(tmp_path):
     assert PR.build_sidecar(tmp_path / "s999001", "P", {}, {}, G, rows)["refine_mode"] == "off"
     assert PR.build_sidecar(tmp_path / "s999001", "B", {}, {}, G, rows)["refine_mode"] == "not_called"
     assert "qa_error" in PR.build_sidecar(tmp_path / "s999001", "B", {}, {}, None, rows) and "qa_error" in PR.build_sidecar(tmp_path / "s999001", "B", {}, {}, G[:3], rows)
+
+
+def test_sidecar_of_the_p_rung_reports_the_gt_poses_the_fusion_used(tmp_path):
+    G, Pg, rows = _rows()
+    side = PR.build_sidecar(tmp_path / "s999001", "P", {}, {}, G, rows)
+    assert side["poses_replaced_by_gt"] and side["refine_mode"] == "off" and side["given"]["raw_t_med"] == 0.0 and side["used"]["rigid_t_med"] < 1e-9 and side["moved"]["t_mm_max"] == 0.0
+    assert "poses_replaced_by_gt" not in PR.build_sidecar(tmp_path / "s999001", "B", {}, {}, G, rows)
 
 
 def test_hooks_record_the_refinement_without_changing_it(tmp_path):

@@ -2,10 +2,11 @@
 # scripts/tools/cluster_wait.sh / cluster_lib.sh (branch worktree-state-of-work-and-fixes) use for every ssh call on this machine, so that the single shared control connection never sees two
 # sessions at once.  Same form as cw_ssh of cluster_lib.sh: a random pause, flock on the shared lock file, `timeout` around the ssh call itself, fd 9 closed for ssh.
 #   par_ssh '<remote commands>' [timeout seconds]        stdout of the remote commands is stdout; remote stdin is /dev/null
-#   par_ssh_stdin '<remote commands>' [timeout seconds]  the same with stdin forwarded (an upload); the lock is held for the whole upload
-# Exit codes of the helpers: ssh's own, 124 timeout, 98 lock busy, 97 lock file not writable.  Never loop on a failure: test once and report (CLAUDE.md, Cluster).
+#   par_ssh_stdin '<remote commands>' [timeout seconds]  the same with stdin forwarded (an upload); the lock is held for the whole call
+# Exit codes of the helpers: ssh's own (255 = connection failure), 124 / 137 timeout, 98 lock busy, 97 lock file not writable.  Never loop on a failure: test once and report (CLAUDE.md, Cluster).
+# The lock file follows CW_LOCK when the wait scripts' variable is set in the environment (the same default /tmp/cluster_wait_ssh.lock).
 PAR_HOST=${PAR_HOST:-bouchet}
-PAR_LOCK=${PAR_LOCK:-/tmp/cluster_wait_ssh.lock}
+PAR_LOCK=${PAR_LOCK:-${CW_LOCK:-/tmp/cluster_wait_ssh.lock}}
 PAR_LOCK_WAIT=${PAR_LOCK_WAIT:-120}
 PAR_SSH_TIMEOUT=${PAR_SSH_TIMEOUT:-60}
 PAR_JITTER_MS=${PAR_JITTER_MS:-1500}
@@ -27,4 +28,4 @@ par_ssh_raw() {
 
 par_ssh() { par_ssh_raw "$1" "${2:-$PAR_SSH_TIMEOUT}" </dev/null; }
 
-par_ssh_stdin() { par_ssh_raw "$1" "${2:-300}"; }
+par_ssh_stdin() { par_ssh_raw "$1" "${2:-120}"; }

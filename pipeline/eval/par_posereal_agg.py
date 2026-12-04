@@ -41,6 +41,7 @@ PERSISTS, GONE = 0.75, 0.25
 ABSORBED_REL, REFUSAL_SHARE, NONMONO_PTS, TARGET_PCT, MAX_MISSING_SCENES = 0.20, 0.25, 1.0, 10.0, 2
 # section 4 / amendment A1.7: graded gates
 GATE_ABS_ML, GATE_REL = 1e-6, 1e-3
+GATE_REL_BASIS = "total_ml"    # "0.1 % of the published value" (A1.7), read literally: of the published `total_ml` (V_final - V_gt, signed).  Alternative reading: "volume", of V_final = gt_ml + total_ml
 KAPPA_SEQ = ("G", "K25", "K50", "C0")                    # kappa 0, 0.25, 0.5, 1
 LABELS_PRIMARY = ("MOST", "PARTIAL", "LITTLE", "INCONCLUSIVE", "NOT RESOLVABLE")
 SIM_V2_6SCENE = {   # docs/SIM_V2.md:61-68 (6 scenes s930000-5, 24 views, condition D): real, v1, v1 + rot x 0.5 (lidar_rot05)
@@ -181,7 +182,7 @@ def label_claim_b(gap: float, D: float, lo: float, hi: float, resolvable: bool) 
     if hi < 0 and PARTIAL * gap <= D < MOST * gap:
         return "PARTIAL", []
     if D < PARTIAL * gap and lo > -MOST * gap:
-        return "LITTLE", (["WORSE"] if lo > 0 else [])
+        return "LITTLE", (["RF raises the error (interval above 0)"] if lo > 0 else [])        # the remark WORSE belongs to claim A in section 5; the same fact is stated plainly here
     return "INCONCLUSIVE", []
 
 
@@ -211,21 +212,27 @@ def flag_non_monotone(medians: dict) -> bool:
 
 
 # ------------------------------------------------------------------------------------------------------------- gates (section 4, graded by amendment A1.7)
-def grade(pub: dict, new: dict, scenes) -> dict:
+def _gate_ref(row: dict, basis: str) -> float:
+    return abs(float(row["total_ml"])) if basis == "total_ml" else abs(float(row["gt_ml"]) + float(row["total_ml"]))
+
+
+def grade(pub: dict, new: dict, scenes, basis: str | None = None) -> dict:
     """Gate G2 / G3 grading of the re-run rows `new` against the published rows `pub` ({(scene, id): row}) on `scenes`.  PASS: same item set, same carve / plane path, every `total_ml` within 1e-6 mL.
-    PASS_ENV_DRIFT: same item set and path, every `total_ml` within 0.1 % of the published value (never tighter than 1e-6 mL).  STOP otherwise.  NA: nothing to compare."""
+    PASS_ENV_DRIFT: same item set and path, every `total_ml` within 0.1 % of the published value (GATE_REL_BASIS; never tighter than 1e-6 mL).  STOP otherwise.  NA: nothing to compare."""
+    basis = basis or GATE_REL_BASIS
     scenes = set(scenes)
     P = {k: r for k, r in pub.items() if k[0] in scenes}
     N = {k: r for k, r in new.items() if k[0] in scenes}
     common = sorted(set(P) & set(N))
-    rec = {"n_scenes": len({k[0] for k in common}), "n_items": len(common), "item_set_equal": set(P) == set(N), "missing_in_new": sorted(set(P) - set(N))[:10], "extra_in_new": sorted(set(N) - set(P))[:10]}
+    rec = {"n_scenes": len({k[0] for k in common}), "n_items": len(common), "item_set_equal": set(P) == set(N), "missing_in_new": sorted(set(P) - set(N))[:10], "extra_in_new": sorted(set(N) - set(P))[:10],
+           "rel_basis": basis}
     if not common:
         return {**rec, "status": "NA", "path_equal": None, "max_abs_diff_ml": None, "max_rel_diff": None}
     diff = {k: abs(float(N[k]["total_ml"]) - float(P[k]["total_ml"])) for k in common}
     path_equal = all(P[k].get("path", "carve") == N[k].get("path", "carve") for k in common)
-    rel = {k: diff[k] / max(abs(float(P[k]["total_ml"])), 1e-12) for k in common}
+    rel = {k: diff[k] / max(_gate_ref(P[k], basis), 1e-12) for k in common}
     strict = all(d <= GATE_ABS_ML for d in diff.values())
-    graded = all(diff[k] <= max(GATE_ABS_ML, GATE_REL * abs(float(P[k]["total_ml"]))) for k in common)
+    graded = all(diff[k] <= max(GATE_ABS_ML, GATE_REL * _gate_ref(P[k], basis)) for k in common)
     worst = max(common, key=lambda k: diff[k])
     status = "PASS" if (rec["item_set_equal"] and path_equal and strict) else "PASS_ENV_DRIFT" if (rec["item_set_equal"] and path_equal and graded) else "STOP"
     return {**rec, "status": status, "path_equal": path_equal, "max_abs_diff_ml": diff[worst], "max_rel_diff": max(rel.values()), "worst_item": list(worst),
@@ -267,6 +274,9 @@ def run_gates(runs: dict, R_pub: dict, arms, scenes, strict: bool = False) -> di
         if strict and r3["scenes_missing"]:
             r3["status"] = "STOP"
             r3["why"] = "requested scenes without a valid run: " + ",".join(r3["scenes_missing"])
+        elif strict and r3["scenes_unclassified"]:
+            r3["status"] = "STOP"
+            r3["why"] = "scenes whose G run has no sidecar (refinement mode unknown, the hook did not record): " + ",".join(r3["scenes_unclassified"])
         per["G3"][arm] = r3
     out = {g: {"status": _worst([v["status"] for v in per[g].values()]), "per_arm": per[g]} for g in per}
     out["env_drift"] = any(out[g]["status"] == "PASS_ENV_DRIFT" for g in per)
@@ -293,12 +303,14 @@ def scene_values(meta: dict, t: str, scenes, getter) -> list:
 
 
 def refusal(meta: dict, t: str, scenes) -> dict:
-    """Share of the scenes of a condition (refinement ON) in which the refinement did not accept (refused / none): those scenes used the injected poses as given."""
+    """Share of the scenes of a condition (refinement ON) in which the refinement did not accept (refused / none / not called): those scenes used the injected poses as given.  Scenes without a
+    sidecar are left out of the share and counted (`n_unrecorded`)."""
     modes = [refine_mode(meta, t, s) for s in sorted(scenes)]
-    modes = [m for m in modes if m is not None]
-    if not modes:
-        return {"n": 0, "share": None}
-    return {"n": len(modes), "share": float(np.mean([m != "refine" for m in modes])), "refused": int(sum(m != "refine" for m in modes))}
+    rec = [m for m in modes if m is not None]
+    out = {"n": len(rec), "n_unrecorded": len(modes) - len(rec), "share": None}
+    if rec:
+        out.update(share=float(np.mean([m != "refine" for m in rec])), refused=int(sum(m != "refine" for m in rec)))
+    return out
 
 
 def pose_summary(meta: dict, t: str, scenes) -> dict:
@@ -357,6 +369,24 @@ def per_scene_table(R: dict, arm: str, expected, conds=("C0", "G", "RF"), rung: 
     return rows
 
 
+def per_scene_delta(R: dict, arm: str, expected, rung: str = "B") -> dict:
+    """{condition: {scene: median item APE of the condition - that of C0}} on the items matched with C0 in that scene, every condition present (per-scene paired differences)."""
+    c0 = tag(arm, "C0")
+    out: dict = {}
+    for c in CONDS:
+        t = tag(arm, c)
+        if c == "C0" or t not in R or c0 not in R or rung not in R[t]:
+            continue
+        d = {}
+        for s in sorted(expected):
+            ks = [k for k in R[c0][rung] if k[0] == s and k in R[t][rung]]
+            if ks:
+                d[s] = float(np.median([LA.ape(R[t][rung][k]) for k in ks]) - np.median([LA.ape(R[c0][rung][k]) for k in ks]))
+        if d:
+            out[c] = d
+    return out
+
+
 def read_arm(R: dict, meta: dict, arm: str, expected, gates: dict | None = None, boot: int = BOOT, g1_ok: bool | None = None) -> dict:
     """Everything the reading rule says about one arm (section 5), from the runs in R (tags `<arm>__<cond>`) and the sidecars in meta."""
     expected = sorted(expected)
@@ -400,8 +430,12 @@ def read_arm(R: dict, meta: dict, arm: str, expected, gates: dict | None = None,
             rep["remarks"].append("arm NOT RESOLVABLE (Gap_A < 5.0 points or hi_G >= 0): the pose effect is not separable from sensing noise at this N")
         rep["label_reason"] = None
     rep["claim_basis"] = {"a_C0": crf.get("ape_ref"), "D_RF": crf.get("D"), "delta_RF": crf.get("delta")}
+    if cg.get("n") and crf.get("n") and cg["n"] != crf["n"]:
+        rep["remarks"].append(f"G and RF are compared with C0 on different item sets (n = {cg['n']} and {crf['n']}: items matched pairwise)")
     # ---- flags
     flags = rep["flags"]
+    if g1_ok is None:
+        flags.append("G1 NOT VERIFIED (no g1.json given)")
     if gates is not None and gates.get("env_drift"):
         flags.append("ENV-DRIFT")
     sc_all = complete
@@ -412,8 +446,8 @@ def read_arm(R: dict, meta: dict, arm: str, expected, gates: dict | None = None,
         rep["absorbed"]["flag"] = flag_absorbed(rep["absorbed"]["rf_t"], rep["absorbed"]["c0_t"], rep["absorbed"]["rf_r"], rep["absorbed"]["c0_r"])
         if rep["absorbed"]["flag"]:
             flags.append("ABSORBED")
-    rf_ref = {c: refusal(meta, tag(arm, c), present[c]) for c in ("C0", "RF")}
-    rep["refusal"] = rf_ref
+    rep["refusal"] = {c: refusal(meta, tag(arm, c), present[c]) for c in CONDS if present[c] and CONDS[c].refine and (c == "C0" or c in comps)}      # every refinement-ON condition, reported
+    rf_ref = {c: rep["refusal"][c] for c in ("C0", "RF") if c in rep["refusal"]}                                                                         # the flag reads the conditions with injected poses the label uses
     hit = [f"{c} {v['share']:.0%}" for c, v in rf_ref.items() if v["share"] is not None and v["share"] >= REFUSAL_SHARE]
     if hit:
         flags.append("REFUSAL-DOMINATED (" + ", ".join(hit) + ")")
@@ -446,6 +480,7 @@ def read_arm(R: dict, meta: dict, arm: str, expected, gates: dict | None = None,
             flags.append("FRAGILE (" + ", ".join(f"{c}: {alts[c]}" for c in changed) + ")")
     rep["twins"] = {off: compare(R, tag(arm, off), tag(arm, on), expected, boot) for off, on in TWINS if present[off] and present[on]}
     rep["per_scene"] = per_scene_table(R, arm, expected)
+    rep["per_scene_delta"] = per_scene_delta(R, arm, expected)
     rep["modes_by_scene"] = {c: {s: refine_mode(meta, tag(arm, c), s) for s in sorted(present[c])} for c in CONDS if present[c] and CONDS[c].refine}
     rep["poses"] = {c: pose_summary(meta, tag(arm, c), present[c]) for c in CONDS if present[c]}
     return rep
@@ -467,6 +502,7 @@ def read_all(R: dict, meta: dict, arms, expected, gates: dict | None = None, boo
         res["loss_persists_under_G"] = bool(g and g.get("status") == "PERSISTS")
     res["gates"] = gates
     res["expected_scenes"] = sorted(expected)
+    res["boot"] = boot
     return res
 
 
@@ -553,14 +589,14 @@ def _row_md(a: str, r: dict, c: str, x: dict) -> str:
         rs = sum(v for m, v in ps["modes"].items() if m != "refine") / tot if tot else None
     gf = ps.get("gravity_fallback_rate")
     name = c if resolve(a, c) == c else f"{c} (= {resolve(a, c)})"
-    return (f"| {name} | {x['n']} / {x['n_scenes']} | {fmt(x['ape'])} ({fmt(x['ape_ref'])}) | {fmt(x['signed'])} | {fmt(x['delta'])} | {_f(x['D'][0])} | {x['share_improved']:.2f} / {x['share_worse']:.2f} | "
+    return (f"| {name} | {x['n']} / {x['n_scenes']} | {fmt(x['ape'])} ({fmt(x['ape_ref'])}) | {fmt(x['signed'])} | {fmt(x['delta'])} | {_f(x['D'][0])} | {fmt(x['item_median_delta'])} | {x['share_improved']:.2f} / {x['share_worse']:.2f} | "
             f"{_f(x['mean_ape'])} | {'yes' if x['below_target'] else 'no'} | {x['path_changed']:.2f} | {'-' if rs is None else f'{rs:.0%}'} | {_f(ps.get('plane_tilt_deg_med'), 2)} / {'-' if gf is None else f'{gf:.0%}'} | "
             f"{_f(ps.get('given_rigid_t_med'), 1)} / {_f(ps.get('given_rigid_r_med'), 2)} / {_f(ps.get('given_raw_t_med'), 1)} / {_f(ps.get('given_raw_r_med'), 2)} | "
             f"{_f(ps.get('used_rigid_t_med'), 1)} / {_f(ps.get('used_rigid_r_med'), 2)} / {_f(ps.get('used_raw_t_med'), 1)} / {_f(ps.get('used_raw_r_med'), 2)} |")
 
 
-HEAD_MD = ["| condition | n items / scenes | APE median [CI] (C0 same items) | signed [CI] | Delta [CI] | D | items improved / worse | mean APE | below 10 % (median and upper bound) | path != C0 | refinement not accepted | plane tilt med deg / gravity fallback | "
-           "poses given: rigid t mm / r deg / raw t mm / r deg | used by the fusion |", "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
+HEAD_MD = ["| condition | n items / scenes | APE median [CI] (C0 same items) | signed [CI] | Delta [CI] | D | median of the paired item differences [CI] | items improved / worse | mean APE | below 10 % (median and upper bound) | path != C0 | refinement not accepted | plane tilt med deg / gravity fallback | "
+           "poses given: rigid t mm / r deg / raw t mm / r deg | used by the fusion |", "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
 
 
 def _arm_md(a: str, r: dict) -> list:
@@ -590,16 +626,23 @@ def _arm_md(a: str, r: dict) -> list:
         L += ["", f"Poses the fusion used, medians over scenes, rigid t mm / r deg: RF {_f(ab['rf_t'], 2)} / {_f(ab['rf_r'], 3)}, C0 {_f(ab['c0_t'], 2)} / {_f(ab['c0_r'], 3)} (ABSORBED when both differ by < 20 %)."]
     if r.get("per_scene"):
         modes = r.get("modes_by_scene", {})
+        r2 = (r.get("per_scene_delta") or {}).get("R2", {})
         L += ["", f"### {a}: per scene (median item APE on the items matched in C0, G, RF; refinement mode per scene: A accepted, R refused, N none, - not recorded)", "",
-              "| scene | items | C0 | G | RF | RF - C0 | G - C0 | refinement C0 / G / RF |", "|---|---|---|---|---|---|---|---|"]
+              "| scene | items | C0 | G | RF | RF - C0 | R2 - C0 | G - C0 | refinement C0 / G / RF |", "|---|---|---|---|---|---|---|---|---|"]
         mk = lambda c, s: {"refine": "A", "refused": "R", "none": "N", "off": "off", "not_called": "-"}.get((modes.get(c) or {}).get(s), "-")          # noqa: E731
-        L += [f"| {p['scene']} | {p['n']} | {_f(p['C0'])} | {_f(p['G'])} | {_f(p['RF'])} | {_f(p['RF_minus_C0'])} | {_f(p['G_minus_C0'])} | {mk('C0', p['scene'])} / {mk('G', p['scene'])} / {mk('RF', p['scene'])} |" for p in r["per_scene"]]
+        L += [f"| {p['scene']} | {p['n']} | {_f(p['C0'])} | {_f(p['G'])} | {_f(p['RF'])} | {_f(p['RF_minus_C0'])} | {_f(r2.get(p['scene']))} | {_f(p['G_minus_C0'])} | "
+              f"{mk('C0', p['scene'])} / {mk('G', p['scene'])} / {mk('RF', p['scene'])} |" for p in r["per_scene"]]
+    psd = {c: d for c, d in (r.get("per_scene_delta") or {}).items() if resolve(a, c) == c}
+    if psd:
+        cs = [c for c in ("RF", "R2", "G") if c in psd] + [c for c in CONDS if c in psd and c not in ("RF", "R2", "G")]
+        L += ["", f"### {a}: per-scene paired difference of the median item APE, condition - C0 (points; items matched with C0 in the scene)", "", "| scene | " + " | ".join(cs) + " |", "|---|" + "---|" * len(cs)]
+        L += [f"| {sc} | " + " | ".join(_f(psd[c].get(sc)) for c in cs) + " |" for sc in sorted({sc for d in psd.values() for sc in d})]
     return L
 
 
 def render_md(res: dict, title: str = "posereal (track PAR): reading of the runs") -> str:
     L = [f"# {title}", "",
-         "Statistics of `eval.lowring_agg` (strict per-item APE, scene-clustered bootstrap, 2000 resamples, seed 0, scenes resampled jointly); Delta = a(c) - a(C0) on the matched items, negative = c lowers the error, "
+         f"Statistics of `eval.lowring_agg` (strict per-item APE, scene-clustered bootstrap, {res.get('boot', BOOT)} resamples, seed 0, scenes resampled jointly); Delta = a(c) - a(C0) on the matched items, negative = c lowers the error, "
          "D = -Delta.  Pre-declaration docs/POSE_REALISTIC.md, amendment A1.", ""]
     gt = res.get("gates")
     if gt:
@@ -612,12 +655,23 @@ def render_md(res: dict, title: str = "posereal (track PAR): reading of the runs
             L += ["", "Information, not a gate: the published rung P re-run on the original scans: " + "; ".join(f"{a}: {v['status']} (max |diff| {_f(v.get('max_abs_diff_ml'), 6)} mL, {v['n_items']} items)" for a, v in gt["P_rerun"].items())]
         L += [""]
     L += ["## The four primary readings (Look 1: tier 1 conditions C0, G, RF only)", "",
-          "| arm | claim | label | remarks | flags | a(C0) | D_G = Gap_A [CI] | resolvable | D_RF [CI] | FLOOR D_G / a(C0) [CI] |", "|---|---|---|---|---|---|---|---|---|---|"]
+          "| arm | claim | label | remarks | flags | a(C0) | D_G = Gap_A [CI] | resolvable | D_RF [CI] | D_R2 [CI] (T0: = R1) | FLOOR D_G / a(C0) [CI] |", "|---|---|---|---|---|---|---|---|---|---|---|"]
     for a, r in res["arms"].items():
         crf, cg = r["conditions"].get("RF", {}), r["conditions"].get("G", {})
         lab = r["label"] + (f" ({r['label_reason']})" if r.get("label_reason") else "")
         L.append(f"| {a} | {r['claim']} | **{lab}** | {'; '.join(r['remarks']) or '-'} | {'; '.join(r['flags']) or '-'} | {fmt(crf.get('ape_ref'))} | {fmt(cg.get('D'))} | {'yes' if r['gap']['resolvable'] else 'no'} | "
-                 f"{fmt(crf.get('D'))} | {fmt([100 * x for x in r['floor']], 0) if np.isfinite(r['floor'][0]) else 'n/a'} % |")
+                 f"{fmt(crf.get('D'))} | {fmt(r['conditions'].get('R2', {}).get('D'))} | {fmt([100 * x for x in r['floor']], 0) if np.isfinite(r['floor'][0]) else 'n/a'} % |")
+    present_flags = sorted({f.split(" (")[0] for r in res["arms"].values() for f in r["flags"]})
+    notes = {"ABSORBED": "the shipped pipeline is insensitive to this pose model after its refinement (the poses the fusion used differ by less than 20 % between RF and C0, in translation and rotation); the label answers that, and not 'real poses would give the same volume'",
+             "REFUSAL-DOMINATED": "the refinement did not accept in at least 25 % of the scenes of C0 or RF: those scenes used the injected poses as given",
+             "NON-MONOTONE": "the median APE along G, K25, K50, C0 decreases by more than 1.0 point between adjacent kappa values: the labels of the arm are unreliable",
+             "FRAGILE": "the label changes when RF is replaced by the replicate-pooled RF, RFlo or RFhi, or (claim B) when read with RT",
+             "ENV-DRIFT": "gates G2 / G3 passed only within 0.1 % of the published values (graded, A1.7); the paired reference is the re-run C0",
+             "G1": "no g1.json was given: the generator identity (gate G1) is not verified in this report"}
+    if present_flags:
+        L += ["", "Flags: " + "; ".join(f"{f}: {notes.get(f.split(' ')[0] if f.startswith('G1') else f, '')}" for f in present_flags) + "."]
+    if gt and gt.get("G3", {}).get("status") == "NA":
+        L += ["", "G3 is NA: no scene has a refinement mode other than 'refine' on G, so nothing was graded against the published rung-P rows."]
     if "loss_T6_vs_T2" in res:
         L += ["", "## T6 against T2: the rung-B loss under each pose model (paired, scene-clustered; L = a(T6, c) - a(T2, c))", "", "| condition | n | a(T6) | a(T2) | L [CI] | status vs L_C0 |", "|---|---|---|---|---|---|"]
         for c, x in res["loss_T6_vs_T2"].items():
@@ -628,7 +682,7 @@ def render_md(res: dict, title: str = "posereal (track PAR): reading of the runs
     for a, r in res["arms"].items():
         L += _arm_md(a, r)
     L += ["", "## Is any condition below the 10 % target? (descriptive, no label)", ""]
-    ok = [f"{a} {c}" for a, r in res["arms"].items() for c, x in r["conditions"].items() if x.get("n") and x.get("below_target")]
+    ok = [f"{a} {c}" for a, r in res["arms"].items() for c, x in r["conditions"].items() if c in CONDS and x.get("n") and x.get("below_target")]
     L.append("Median APE below 10.0 with its upper bound below 10.0: " + (", ".join(ok) if ok else "none") + ".")
     return "\n".join(L) + "\n"
 

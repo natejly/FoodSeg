@@ -116,6 +116,9 @@ def build_sidecar(sd, rung: str, kw: dict, box: dict, G: np.ndarray | None, rows
     except KeyError as e:
         side["qa_error"] = f"frame index {e} not in frames.jsonl"
         return side
+    if "P" in rung:                       # rungs P / NP write the spec GT poses into the work copy (eval.volseg_run.setup): the fusion was given and used them, not the scan's exported poses
+        given = used = Gs.copy()
+        side["poses_replaced_by_gt"] = True
     side["given"] = scalars(PE.summarize(given, Gs))
     side["used"] = scalars(PE.summarize(used, Gs))
     mv = np.linalg.norm(used[:, :3, 3] - given[:, :3, 3], axis=1) * 1e3
