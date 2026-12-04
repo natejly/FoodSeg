@@ -1,0 +1,24 @@
+{
+ "stats": {
+  "match": 1031,
+  "within_one_unit": 2,
+  "differs": 0
+ },
+ "differs": [],
+ "within_one_unit": [
+  [
+   "T5",
+   404,
+   "delta %",
+   "-10.4",
+   -10.3259
+  ],
+  [
+   "T5",
+   410,
+   "delta %",
+   "-8.7",
+   -8.6478
+  ]
+ ]
+}
