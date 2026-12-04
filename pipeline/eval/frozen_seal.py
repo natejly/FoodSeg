@@ -17,6 +17,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import re
 import subprocess
 import sys
 import time
@@ -91,6 +92,18 @@ def check_qa(qa_dir, sid: str) -> list[str]:
     return [] if q.get("ok") and q.get("stock_ok", True) and q.get("t2_ok", True) else [f"QA not ok: {q.get('reasons')}"]
 
 
+def e2_only_reason(r) -> bool:
+    """One QA reason string is a near-plane-only failure: it names E2_near_plane and no other synth.qa_gate check.  The production reason is `qa_gate_t2: synth.qa_gate on the T2 scan: ['E2_near_plane']`;
+    a reason that lists another gate in the same bracket (`['E2_near_plane', 'F3_depth_vs_clean']`) is NOT near-plane-only (the substring test of the first version of the kit took it for one).  A reason without a
+    bracketed gate list (the synthetic forms of the tests) counts when it contains the gate name."""
+    t = str(r)
+    if "E2_near_plane" not in t:
+        return False
+    if "[" in t:
+        return re.findall(r"'([^']+)'", t[t.index("["):]) == ["E2_near_plane"]
+    return True
+
+
 def check_e2only_qa(qa_dir, sid: str) -> list[str]:
     """An E2-only scene failed the automatic QA for the near-plane gate (synth.qa_gate E2_near_plane) and for NOTHING else, and its stock capture passed."""
     f = Path(qa_dir) / f"{sid}.json"
@@ -103,7 +116,7 @@ def check_e2only_qa(qa_dir, sid: str) -> list[str]:
     probs = []
     if not q.get("stock_ok", True):
         probs.append("stock capture failed QA")
-    other = [r for r in reasons if "E2_near_plane" not in r]
+    other = [r for r in reasons if not e2_only_reason(r)]
     if not reasons or other:
         probs.append(f"fails for more than E2_near_plane: {other[:3] or reasons[:3]}")
     return probs
@@ -122,7 +135,8 @@ def check_scenes(ids: list[str], stock_dir, t2_dir, qa_dir=None, n_stock: int = 
 
 
 def build_meta(ids: list[str], summary: dict | None) -> dict:
-    """META.json for `frozen_score --meta`: per scene {recipe, family_status, any_mass_suspect, any_mesh_in_old_pool, volume_source, variant} and per item `scene:id` {mesh, category, family, family_fresh,
+    """META.json for `frozen_score --meta`: per scene {recipe, family_status, any_mass_suspect, any_mesh_in_old_pool, volume_source, variant, identity_exact (amendment B19: True = the stock and T2 shared-frame records are bit-identical,
+    False = identical up to float64 round-off only, None = unknown)} and per item `scene:id` {mesh, category, family, family_fresh,
     mesh_in_old_pool, mass_suspect, volume_source}, all copied from confirmcap_summary.json (= the nightgen2 manifest rows of the accepted attempts); metadata only.  Scene `volume_source` is
     `mesh_repaired_meshfix` when any item is a repaired mesh, else `mesh_weld` (docs/CONFIRM_PREREG.md S8).  Without a summary the dict holds only the scene ids (DEV: eval.frozen_score dev-meta)."""
     meta: dict = {"scenes": {}, "items": {}}
@@ -138,7 +152,8 @@ def build_meta(ids: list[str], summary: dict | None) -> dict:
         vsrc = [it.get("volume_source") for it in its if it.get("volume_source")]
         meta["scenes"][s] = {"recipe": m.get("recipe"), "family_status": m.get("family_status"), "any_mass_suspect": bool(m.get("any_mass_suspect")), "any_mesh_in_old_pool": bool(m.get("any_mesh_in_old_pool")),
                              "volume_source": ("mesh_repaired_meshfix" if "mesh_repaired_meshfix" in vsrc else ("mesh_weld" if vsrc else "")), "variant": "iphone_v2",
-                             "family_fresh": None if m.get("family_status") is None else m.get("family_status") == "fresh_only"}
+                             "family_fresh": None if m.get("family_status") is None else m.get("family_status") == "fresh_only",
+                             "identity_exact": m.get("identity_exact")}
         for it in its:
             meta["items"][f"{s}:{it['id']}"] = {k: it.get(k) for k in ("mesh", "category", "family", "family_fresh", "mesh_in_old_pool", "mass_suspect", "volume_source")}
     return meta
@@ -287,9 +302,13 @@ def seal(a) -> dict:
         check["summary_both_not_listed"] = sorted(in_both - set(ids))
         check["summary_inputs_digest"] = summary.get("inputs_digest")
         fails = summary.get("failures", {})
-        only_e2 = sorted(s for s, rs in fails.items() if rs and all("E2_near_plane" in str(r) for r in rs))
+        only_e2 = sorted(s for s, rs in fails.items() if rs and all(e2_only_reason(r) for r in rs))
         check["failure_classes"] = {"total": len(fails), "only_E2_near_plane": len(only_e2), "other": len(fails) - len(only_e2), "only_E2_near_plane_scenes": only_e2}
-        tfail = [s for s, rs in fails.items() if any("t2" in str(r).lower() or "T2" in str(r) for r in rs)]
+        fd = summary.get("failure_detail")
+        if fd is not None:      # the capture track's per-scene record: S9 = the stock capture passes and the T2 capture fails (a dead scene, whose stock capture is inconsistent with its manifest row, is not a T2 failure)
+            tfail = sorted(s for s in fails if (fd.get(s) or {}).get("stock_ok") is True and (fd.get(s) or {}).get("t2_ok") is False and not (fd.get(s) or {}).get("dead"))
+        else:                   # summaries without it (DEV, rehearsal): any failure reason that mentions the T2 capture
+            tfail = [s for s, rs in fails.items() if any("t2" in str(r).lower() or "T2" in str(r) for r in rs)]
         n_acc = summary.get("n_accepted_plate_confirm", n)
         check["s9"] = {"accepted": n_acc, "absent_with_t2_failure": len(tfail), "share": len(tfail) / max(n_acc, 1), "triggered": len(tfail) / max(n_acc, 1) > 0.05, "scenes": sorted(tfail)}
     (out / "CHECK.json").write_text(json.dumps(check, indent=1))

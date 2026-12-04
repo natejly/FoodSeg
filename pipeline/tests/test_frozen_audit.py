@@ -571,3 +571,59 @@ def test_scene_rows_carry_the_refinement_and_carve_decisions(tmp_path, monkeypat
     r = {x["scene"]: x for x in scenes}
     assert (r["s1"]["refine_mode"], r["s1"]["refine_gain_all"], r["s1"]["refine_gain_obj"], r["s1"]["carve_used"]) == ("refused", 0.268, 0.371, False)
     assert r["s2"]["refine_mode"] is None                                            # a run without the record leaves the fields empty
+
+
+# ------------------------------------------------------------------------------------------------------------------------ pre-seal fixes (2026-12-04): production reason format, dead scenes, identity flag (amendment B19)
+E2_REASON = "qa_gate_t2: synth.qa_gate on the T2 scan: ['E2_near_plane']"
+E2_F3_REASON = "qa_gate_t2: synth.qa_gate on the T2 scan: ['E2_near_plane', 'F3_depth_vs_clean']"
+
+
+def test_e2_only_reason_is_the_gate_list_not_a_substring():
+    assert FSEAL.e2_only_reason(E2_REASON) and not FSEAL.e2_only_reason(E2_F3_REASON)               # the production reason of a scene that also fails F3 names E2_near_plane too
+    assert FSEAL.e2_only_reason("qa_gate_t2: E2_near_plane frame 26 0.041 m") and not FSEAL.e2_only_reason("gt_pose_t2 failed")
+    assert not FSEAL.e2_only_reason("qa_gate_t2: synth.qa_gate on the T2 scan: ['F3_depth_vs_clean']")
+
+
+def test_kit_with_the_production_summary_format(tmp_path):
+    """The first version of the kit took a scene failing E2 AND F3 for an E2-only scene (substring test), so the real summary would have disagreed with the capture track's E2-only list and refused the seal;
+    and S9 counted the two dead scenes (stock capture inconsistent with its manifest row) as T2 failures."""
+    ids = ["s990000", "s990001"]
+    code = _kit_tree(tmp_path / "k", ids)
+    e2, f3, dead = "s990005", "s990006", "s990007"
+    for s in (e2, f3, dead):
+        _fake_scan_dir(tmp_path / "k" / "stock" / s, FSEAL.N_STOCK)                                    # the dead scene's stock scan exists on disk (seed mismatch with its manifest row)
+    _real_fake_scan(tmp_path / "k" / "t2" / e2, FSEAL.N_T2)                                            # the E2-only scene needs its T2 scan (the derived scan is built from it)
+    (tmp_path / "k" / "qa" / f"{e2}.json").write_text(json.dumps({"ok": False, "stock_ok": True, "t2_ok": False, "reasons": [E2_REASON]}))
+    sm = json.loads((tmp_path / "k" / "summary.json").read_text())
+    for s in (e2, f3, dead):
+        sm["scenes"][s] = {**sm["scenes"]["s990000"], "in_both_list": False}
+    sm["scenes"]["s990000"]["identity_exact"], sm["scenes"]["s990001"]["identity_exact"] = True, False
+    sm["failures"] = {e2: [E2_REASON], f3: [E2_F3_REASON], dead: ["error_rows_stock: scene is marked dead", "t2_scan_present: render failed: seed mismatch", "error_rows_t2: scene is marked dead"]}
+    sm["failure_detail"] = {e2: {"class": "e2_only", "stock_ok": True, "t2_ok": False, "dead": False}, f3: {"class": "e2_plus_other", "stock_ok": True, "t2_ok": False, "dead": False},
+                            dead: {"class": "no_t2_scan", "stock_ok": False, "t2_ok": False, "dead": True}}
+    sm["n_accepted_plate_confirm"] = 5
+    (tmp_path / "k" / "summary.json").write_text(json.dumps(sm))
+    (tmp_path / "k" / "e2.txt").write_text(f"{e2}\t26,29\n")
+    a = Args(code=code, out=tmp_path / "k" / "o", ids=tmp_path / "k" / "ids.txt", stock_root=tmp_path / "k" / "stock", t2_root=tmp_path / "k" / "t2", summary=tmp_path / "k" / "summary.json",
+             qa_dir=tmp_path / "k" / "qa", no_trees=True, min_n=2, e2only_list=tmp_path / "k" / "e2.txt")
+    s = FSEAL.seal(a)
+    chk = json.loads((tmp_path / "k" / "o" / "CHECK.json").read_text())
+    assert chk["failure_classes"]["only_E2_near_plane_scenes"] == [e2] and chk["failure_classes"]["other"] == 2 and chk["e2only"]["problems"] == {}
+    assert chk["s9"]["scenes"] == [e2, f3] and chk["s9"]["absent_with_t2_failure"] == 2 and chk["s9"]["triggered"] is True          # the dead scene is not a T2 failure
+    assert s["lists"]["s9"]["n"] == 2 and dead not in (tmp_path / "k" / "o" / "lists" / "s9" / "T0.txt").read_text()
+    meta = json.loads((tmp_path / "k" / "o" / "META.json").read_text())
+    assert meta["scenes"]["s990000"]["identity_exact"] is True and meta["scenes"]["s990001"]["identity_exact"] is False
+
+
+def test_s11_splits_the_scenes_by_bit_identical_versus_roundoff_only():
+    scenes = [f"s{i}" for i in range(8)]
+    items, sc = _rows(("BASE", "FROZEN1"), scenes, lambda a, s, g: {"ape": 10 + int(s[1:]) + (3 if a == "BASE" else 0)})
+    for r in items:
+        r["identity_exact"] = "True" if int(r["scene"][1:]) < 5 else "False"
+    S = FS.sensitivity(FS.Rows(items, sc), 50)
+    assert S["S11_identity_bit_exact_scenes"]["n_items"] == 10 and S["S11_identity_roundoff_only_scenes"]["n_items"] == 6
+    assert S["S11_identity_bit_exact_scenes"]["paired"]["point"] == pytest.approx(-3.0)
+    items0, sc0 = _rows(("BASE", "FROZEN1"), scenes, lambda a, s, g: {"ape": 10})                         # rows without the flag (DEV, old files): the rows are empty, nothing crashes
+    S0 = FS.sensitivity(FS.Rows(items0, sc0), 50)
+    assert S0["S11_identity_bit_exact_scenes"] == {} and S0["S11_identity_roundoff_only_scenes"] == {}
+    assert "identity_exact" in FS.ITEM_FIELDS

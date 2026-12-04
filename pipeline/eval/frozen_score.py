@@ -48,7 +48,7 @@ MISMATCHES = [
 ]
 
 ITEM_FIELDS = ["arm", "scene", "gid", "true_name", "V_g", "convexity", "convex", "family", "family_fresh", "mesh_in_old_pool", "recipe", "variant", "found", "row_item", "V_hat", "ape", "signed",
-               "pred_name", "exact", "price", "true_kcal", "pred_kcal", "k_ape", "mass_suspect", "volume_source"]
+               "pred_name", "exact", "price", "true_kcal", "pred_kcal", "k_ape", "mass_suspect", "volume_source", "identity_exact"]
 SCENE_FIELDS = ["arm", "scene", "status", "failure_reason", "n_items", "extras", "absorbed", "extra_vol_share", "tot_v_ape", "tot_v_sgn", "tot_k_ape", "tot_k_sgn", "kcal_ok", "any_mass_suspect", "kcal_pop",
                 "missed_share", "runtime_s", "n_scored", "recipe", "hm_strict_diff_items", "refine_mode", "refine_gain_all", "refine_gain_obj", "carve_used"]
 
@@ -242,7 +242,7 @@ def build_rows(root: Path, arms: list[str], lists: dict[str, dict], meta: dict, 
                     "mesh_in_old_pool": im.get("mesh_in_old_pool", m.get("mesh_in_old_pool")), "recipe": m.get("recipe", ""), "variant": variant or m.get("variant", ""),
                     "found": int(found), "row_item": (row_of.get(gid) if found else None), "V_hat": (r["pred"]["v"] if found else 0.0), "ape": ai["v_ape"], "signed": ai["v_sgn"],
                     "pred_name": pname, "exact": int(lv["exact"]), "price": int(lv["price"]), "true_kcal": r["true"]["k"], "pred_kcal": ((r["pred"]["k"] or 0.0) if found else 0.0),
-                    "k_ape": ai.get("k_ape"), "mass_suspect": int(bool(im.get("mass_suspect", False))), "volume_source": m.get("volume_source", "")})
+                    "k_ape": ai.get("k_ape"), "mass_suspect": int(bool(im.get("mass_suspect", False))), "volume_source": m.get("volume_source", ""), "identity_exact": m.get("identity_exact")})
             n_scored = len(rec["rows"])
             sup = (j or {}).get("support") or {}                                                    # what the run recorded about the pose refinement and the carve gate (sensitivity family M, REAL_MASKS.md)
             rf = ((sup.get("pose_correct") or {}).get("refine")) or {}
@@ -506,7 +506,7 @@ def hypotheses(R: Rows, ct: dict, ab: dict) -> dict:
 
 
 def sensitivity(R: Rows, B: int) -> dict:
-    """Section 5 rows computable from the row tables: S3, S4, S5, S6, S7, S8 (S1 / S2: `frozen_score variants`; S9: `frozen_score s9`).  A subset is chosen ONCE, by the (scene, gid) keys of the BASE rows,
+    """Section 5 rows computable from the row tables: S3, S4, S5, S6, S7, S8 and S11 (appendix B, amendment B19: bit-identical vs round-off-only shared-frame identity) (S1 / S2: `frozen_score variants`; S9: `frozen_score s9`).  A subset is chosen ONCE, by the (scene, gid) keys of the BASE rows,
     and applied to every arm, so the paired arrays are aligned whatever a row's own flags say."""
     rows = {}
     if "BASE" not in R.arms or "FROZEN1" not in R.arms:
@@ -538,6 +538,8 @@ def sensitivity(R: Rows, B: int) -> dict:
         one(f"S6_recipe_{rec}", lambda r, rec=rec: r.get("recipe") == rec)
     for vs in sorted({r.get("volume_source") for r in base_rows if r.get("volume_source")}):
         one(f"S8_volume_source_{vs}", lambda r, vs=vs: r.get("volume_source") == vs)
+    one("S11_identity_bit_exact_scenes", lambda r: tr(r, "identity_exact"))                    # amendment B19: scenes whose stock / T2 shared-frame records are bit-identical (= the strict 248-scene list)
+    one("S11_identity_roundoff_only_scenes", lambda r: str(r.get("identity_exact")).lower() == "false")
     kb, ks = R.scene_vec("BASE", "tot_k_ape")
     kf, _ = R.scene_vec("FROZEN1", "tot_k_ape")
     kok = [str(r.get("kcal_ok")) == "1" for r in R.scenes["BASE"]]
