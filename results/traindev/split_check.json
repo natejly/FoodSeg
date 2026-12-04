@@ -1,0 +1,95 @@
+{
+ "chosen_families_all_train": true,
+ "chosen_families_in_heldout": [],
+ "chosen_families_in_val_split": [],
+ "chosen_families_in_validation_families": [],
+ "chosen_scene_families": [
+  "Apple",
+  "Bagel",
+  "Baked_Potato+Sweet Potato",
+  "Breaded_Fish",
+  "Broccoli",
+  "Burger",
+  "Cake",
+  "Carrot",
+  "Cauliflower",
+  "Cinnamon_Roll",
+  "Cookies",
+  "Corn dog",
+  "Croissant",
+  "Doughnut",
+  "Egg",
+  "Lobster",
+  "Mango",
+  "Meatloaf",
+  "Melons",
+  "Muffin",
+  "Onion",
+  "Pancake",
+  "Pie",
+  "Pizza",
+  "Salmon_Grill",
+  "Sausages",
+  "Strawberry",
+  "Tofu",
+  "Waffle"
+ ],
+ "generator_train_assets": {
+  "n": 176,
+  "not_train_meshes": []
+ },
+ "intersections": {
+  "test&train": {
+   "categories": [],
+   "families": [],
+   "meshes": []
+  },
+  "test&val": {
+   "categories": [],
+   "families": [],
+   "meshes": []
+  },
+  "train&val": {
+   "categories": [],
+   "families": [],
+   "meshes": []
+  }
+ },
+ "items_planned_family_not_train": [],
+ "items_planned_not_train_mesh": [],
+ "ok": true,
+ "pairwise_disjoint": true,
+ "source": "results/poolwide/v2/SPLIT_v2.json (revised 2026-12-03)",
+ "splits": {
+  "test": {
+   "categories": 33,
+   "families": 27,
+   "meshes": 135
+  },
+  "train": {
+   "categories": 35,
+   "families": 34,
+   "meshes": 176
+  },
+  "val": {
+   "categories": 7,
+   "families": 6,
+   "meshes": 34
+  }
+ },
+ "train_families_not_in_the_plan": [
+  "Banana",
+  "Lasagna",
+  "Omelet",
+  "Pasta_mixed_dishes",
+  "Tortilla"
+ ],
+ "validation_families_all_in_val_split": true,
+ "validation_families_in_val_manifest": [
+  "Crab cake",
+  "Falafel",
+  "Kiwi",
+  "Tomato+Tomato_slice",
+  "Yeast_bread"
+ ]
+}
