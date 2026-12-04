@@ -158,8 +158,8 @@ def merge_queue(orders: dict, scenes: dict, started_per_recipe: Counter | None =
 
 def queue_lines_plate(order_by_set: dict[str, list[str]], scenes: dict, n0: int = 1000) -> list[str]:
     """CONFIRM first, then blocks of 3 train : 1 val (as in the original queue); same line format as eval.poolwide_ng2_plan.queue_lines"""
-    q, vi, ti = list(order_by_set["confirm"]), 0, 0
-    val, train = order_by_set["val"], order_by_set["train"]
+    q, vi, ti = list(order_by_set.get("confirm", [])), 0, 0
+    val, train = order_by_set.get("val", []), order_by_set.get("train", [])
     while vi < len(val) or ti < len(train):
         for _ in range(3):
             if ti < len(train):
@@ -250,8 +250,11 @@ def cmd_plan(a) -> None:
     out = Path(a.out_dir)
     out.mkdir(parents=True, exist_ok=True)
     all_new, order_by_set, stats, tables, id_map = {}, {}, {}, {}, {}
+    plan_sets = [x for x in a.sets.split(",") if x]
     for name, (split_label, bases0, run_seeds) in N.SETS.items():
-        bases = {r: b + ID_OFFSET for r, b in bases0.items()}
+        if name not in plan_sets:
+            continue                                                  # this set is left exactly as it is in the live queue / plan
+        bases = {r: b + a.id_offset for r, b in bases0.items()}
         init = seeds.get(name) or empty_seed()
         best = None
         for k in range(a.seed_tries if name == "confirm" else a.seed_tries_other):
@@ -274,16 +277,16 @@ def cmd_plan(a) -> None:
         st["started_plate_scenes_counted"] = dict(init["n"])
         stats[name] = st
         tables[name] = tb
-        id_map[name] = {r: {"new_ids": f"s{bases[r]}-s{bases[r] + n_scenes[name] - 1}",
-                            "old_ids_replaced": f"s{bases0[r]}-s{bases0[r] + OLD_N[name] - 1} (only the ones that had not started; started old scenes keep their ids)"} for r in RECIPES}
-    q = queue_lines_plate(order_by_set, all_new)
+        id_map[name] = {r: {"new_ids": f"s{bases[r]}-s{bases[r] + n_scenes[name] - 1}", "id_offset": a.id_offset,
+                            "replaces": a.replaces or f"s{bases0[r]}-s{bases0[r] + OLD_N[name] - 1} (only the ones that had not started; started scenes keep their ids)"} for r in RECIPES}
+    q = queue_lines_plate(order_by_set, all_new, a.n0)
     plan = {"seed": 0, "scenes": {**old_plan["scenes"], **all_new}}
     (out / "plan.json").write_text(json.dumps(plan, indent=0))
     (out / "queue_new.jsonl").write_text("\n".join(q) + "\n")
     started_by = {}
     for x in started:
         started_by.setdefault(x["set"], Counter())[f"{x['dish']}/{x['state']}"] += 1
-    st_all = {"targets_plate_scenes": targets, "caps": caps, "id_offset": ID_OFFSET, "seed_tries": {"confirm": a.seed_tries, "other": a.seed_tries_other}, "stats": stats, "projected_tables": tables,
+    st_all = {"targets_plate_scenes": targets, "caps": caps, "id_offset": a.id_offset, "sets_planned": plan_sets, "seed_tries": {"confirm": a.seed_tries, "other": a.seed_tries_other}, "stats": stats, "projected_tables": tables,
               "started_scenes_by_set": {s: dict(c) for s, c in started_by.items()}, "n_new_scenes": len(all_new), "n_old_scenes": len(old_plan["scenes"])}
     (out / "plateonly_stats.json").write_text(json.dumps(st_all, indent=1))
     (out / "id_map.json").write_text(json.dumps(id_map, indent=1))
@@ -301,6 +304,10 @@ def main() -> None:
     for k in ("pool", "split", "split-v1", "cache", "old-plan", "old-queue", "manifest", "claimed", "out-dir"):
         p.add_argument("--" + k, required=True)
     p.add_argument("--targets", default="confirm=200,val=100,train=300")
+    p.add_argument("--sets", default="confirm,val,train", help="sets to (re)plan; the others stay as they are in the live queue / plan")
+    p.add_argument("--id-offset", type=int, default=ID_OFFSET, help="new ids = old base + this (200 for the first plate-only plan, 400 for the second)")
+    p.add_argument("--n0", type=int, default=1000, help="first `n` of the new queue lines")
+    p.add_argument("--replaces", default=None, help="text for id_map.json: which ids the new ones replace")
     p.add_argument("--n-confirm", type=int, default=115, help="new plate scenes per recipe")
     p.add_argument("--n-val", type=int, default=58)
     p.add_argument("--n-train", type=int, default=170)
