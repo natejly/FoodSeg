@@ -244,10 +244,10 @@ def test_e2cause_and_e2report_commands(tmp_path):
     dest = tmp_path / "dest"
     assert T.main(["e2cause", "--manifest", str(man), "--out", str(out), "--dest", str(dest)]) == 0
     ec = json.loads((dest / "e2_causes.json").read_text())
-    assert ec["scenes"]["s994202"]["e2_failed"] and (dest / "e2_causes.md").exists()
+    assert ec["scenes"]["s994202"]["e2_failed"] and "(train set, T2 captures)" in (dest / "e2_causes.md").read_text() and "validation set" not in (dest / "e2_causes.md").read_text().splitlines()[0]
     assert T.main(["e2report", "--manifest", str(man), "--out", str(out), "--e2cause", str(dest / "e2_causes.json"), "--dest", str(dest)]) == 0
     rep = json.loads((dest / "e2_report.json").read_text())
-    assert rep["n_distractors"] == 1 and rep["scenes"]["s994202"]["distractors"][0]["name"] == "bottle"
+    assert rep["n_distractors"] == 1 and rep["scenes"]["s994202"]["distractors"][0]["name"] == "bottle" and "(train set, T2 captures)" in (dest / "e2_report.md").read_text()
 
 
 # ------------------------------------------------------------------------------------------------------------------------ files

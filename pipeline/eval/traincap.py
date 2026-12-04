@@ -226,7 +226,7 @@ def main(argv=None) -> int:
         d = Path(a.dest)
         d.mkdir(parents=True, exist_ok=True)
         (d / "e2_report.json").write_text(json.dumps(res, indent=1, sort_keys=True, default=float) + "\n")
-        (d / "e2_report.md").write_text(R.markdown(res))
+        (d / "e2_report.md").write_text(R.markdown(res).replace("(validation set, T2 captures)", "(train set, T2 captures)"))
         print(f"{res['n_scenes']} scenes, {res['n_distractors']} distractors ({res['n_tall']} tall); by_kind {({k: v['decided_e2_failure'] for k, v in res['by_kind'].items()})}")
         return 0
 
@@ -265,7 +265,7 @@ def main(argv=None) -> int:
             from tools import valcap_e2cause as E
             res = E.run(acc, qa_dir, a.out, a.arm, identity_tol=itol)
             (d / "e2_causes.json").write_text(json.dumps(res, indent=1, sort_keys=True, default=float) + "\n")
-            (d / "e2_causes.md").write_text(E.markdown(res))
+            (d / "e2_causes.md").write_text(E.markdown(res).replace("(validation set, T2 captures)", "(train set, T2 captures)"))
             if a.overlays:
                 od = Path(a.overlays)
                 od.mkdir(parents=True, exist_ok=True)
