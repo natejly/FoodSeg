@@ -1,0 +1,158 @@
+{
+ "T0": {
+  "n_scenes": 21,
+  "stored": {
+   "n_scenes": 21,
+   "n_items": 66,
+   "refine_modes": {
+    "refine": 20,
+    "refused": 1
+   },
+   "signed_median": 10.566831842001955,
+   "ape_median": 13.617357280692577,
+   "decision_differs_from_stored": [],
+   "max_abs_diff_to_GTM_Vhat_ml": 8.58335624798201e-12
+  },
+  "live": {
+   "n_scenes": 21,
+   "n_items": 66,
+   "refine_modes": {
+    "refine": 20,
+    "refused": 1
+   },
+   "signed_median": 5.68602121577978,
+   "ape_median": 12.741093569511186,
+   "decision_differs_from_stored": [
+    "s901010",
+    "s902008"
+   ],
+   "rel_change_median": -1.094305119806399,
+   "rel_change_q25": -2.494973439342438,
+   "rel_change_q75": -0.14600876944286245,
+   "rel_change_p10": -15.104747571772137,
+   "rel_change_p90": 0.8099240251544848,
+   "rel_change_min": -67.85362372182904,
+   "rel_change_max": 5.1943978531037605,
+   "share_abs_change_gt_2pct": 0.36363636363636365,
+   "n_paired": 66
+  },
+  "sl_off": {
+   "n_scenes": 21,
+   "n_items": 66,
+   "refine_modes": {
+    "refine": 20,
+    "refused": 1
+   },
+   "signed_median": 10.566831842001955,
+   "ape_median": 13.617357280692577,
+   "decision_differs_from_stored": [],
+   "rel_change_median": 0.0,
+   "rel_change_q25": 0.0,
+   "rel_change_q75": 0.0,
+   "rel_change_p10": 0.0,
+   "rel_change_p90": 0.0,
+   "rel_change_min": 0.0,
+   "rel_change_max": 0.0,
+   "share_abs_change_gt_2pct": 0.0,
+   "n_paired": 66
+  },
+  "rf_off": {
+   "n_scenes": 21,
+   "n_items": 66,
+   "refine_modes": {
+    "refine": 20,
+    "refused": 1
+   },
+   "signed_median": 5.68602121577978,
+   "ape_median": 12.741093569511186,
+   "decision_differs_from_stored": [
+    "s901010",
+    "s902008"
+   ],
+   "rel_change_median": -1.094305119806399,
+   "rel_change_q25": -2.494973439342438,
+   "rel_change_q75": -0.14600876944286245,
+   "rel_change_p10": -15.104747571772137,
+   "rel_change_p90": 0.8099240251544848,
+   "rel_change_min": -67.85362372182904,
+   "rel_change_max": 5.1943978531037605,
+   "share_abs_change_gt_2pct": 0.36363636363636365,
+   "n_paired": 66
+  }
+ },
+ "T2": {
+  "n_scenes": 21,
+  "stored": {
+   "n_scenes": 21,
+   "n_items": 66,
+   "refine_modes": {
+    "refine": 20,
+    "refused": 1
+   },
+   "signed_median": 2.0459671364780663,
+   "ape_median": 11.33599377757928,
+   "decision_differs_from_stored": [],
+   "max_abs_diff_to_GTM_Vhat_ml": 5.7127635955112055e-12
+  },
+  "live": {
+   "n_scenes": 21,
+   "n_items": 66,
+   "refine_modes": {
+    "refine": 20,
+    "refused": 1
+   },
+   "signed_median": -0.24951662914749484,
+   "ape_median": 10.19882633137179,
+   "decision_differs_from_stored": [],
+   "rel_change_median": -1.5795815142790326,
+   "rel_change_q25": -2.5287722997376942,
+   "rel_change_q75": -0.35547291401827885,
+   "rel_change_p10": -3.4111435146575166,
+   "rel_change_p90": 0.3761539870201891,
+   "rel_change_min": -20.01036919254662,
+   "rel_change_max": 1.8301279055850772,
+   "share_abs_change_gt_2pct": 0.36363636363636365,
+   "n_paired": 66
+  },
+  "sl_off": {
+   "n_scenes": 21,
+   "n_items": 66,
+   "refine_modes": {
+    "refine": 20,
+    "refused": 1
+   },
+   "signed_median": 2.0459671364780663,
+   "ape_median": 11.33599377757928,
+   "decision_differs_from_stored": [],
+   "rel_change_median": 0.0,
+   "rel_change_q25": 0.0,
+   "rel_change_q75": 0.0,
+   "rel_change_p10": 0.0,
+   "rel_change_p90": 0.0,
+   "rel_change_min": 0.0,
+   "rel_change_max": 0.0,
+   "share_abs_change_gt_2pct": 0.0,
+   "n_paired": 66
+  },
+  "rf_off": {
+   "n_scenes": 21,
+   "n_items": 66,
+   "refine_modes": {
+    "refine": 20,
+    "refused": 1
+   },
+   "signed_median": -0.24951662914749484,
+   "ape_median": 10.19882633137179,
+   "decision_differs_from_stored": [],
+   "rel_change_median": -1.5795815142790326,
+   "rel_change_q25": -2.5287722997376942,
+   "rel_change_q75": -0.35547291401827885,
+   "rel_change_p10": -3.4111435146575166,
+   "rel_change_p90": 0.3761539870201891,
+   "rel_change_min": -20.01036919254662,
+   "rel_change_max": 1.8301279055850772,
+   "share_abs_change_gt_2pct": 0.36363636363636365,
+   "n_paired": 66
+  }
+ }
+}

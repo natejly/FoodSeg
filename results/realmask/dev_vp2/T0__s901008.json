@@ -1,0 +1,59 @@
+{
+ "scene": "s901008",
+ "cap": "T0",
+ "scan_dir": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3dplate/pilot_v2/scans/s901008",
+ "sl_off": {
+  "items": [
+   {
+    "gid": 1,
+    "n_mask_ids": 1,
+    "name": "strawberry",
+    "volume_ml": 41.43108207696929
+   },
+   {
+    "gid": 2,
+    "n_mask_ids": 1,
+    "name": "cookies",
+    "volume_ml": 61.03271023593179
+   }
+  ],
+  "refine_mode": "refine",
+  "refine_reason": null,
+  "gain_all": 0.5465019790477188,
+  "sigma_hat_mm": 11.645498462968835,
+  "carve_used": false,
+  "carve_sigma_mm": 16.109650535106088,
+  "mask_evidence": {}
+ },
+ "rf_off": {
+  "items": [
+   {
+    "gid": 1,
+    "n_mask_ids": 1,
+    "name": "strawberry",
+    "volume_ml": 40.689747905018905
+   },
+   {
+    "gid": 2,
+    "n_mask_ids": 1,
+    "name": "cookies",
+    "volume_ml": 59.917232355695276
+   }
+  ],
+  "refine_mode": "refine",
+  "refine_reason": null,
+  "gain_all": 0.5452278808007498,
+  "sigma_hat_mm": 11.645498462968835,
+  "carve_used": false,
+  "carve_sigma_mm": 16.103557276027402,
+  "mask_evidence": {
+   "support_local": true,
+   "halo_fix": false,
+   "mask_carve": false,
+   "n_mask_views": 24,
+   "n_ring_px": 29301
+  }
+ },
+ "ok": true,
+ "seconds": 176.8
+}

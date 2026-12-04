@@ -1,0 +1,166 @@
+{
+ "cell": {
+  "name": "O_erode1",
+  "src": "replay",
+  "dump": "old",
+  "generic": "single food item",
+  "names": [
+   "kiwi",
+   "sweet potato"
+  ],
+  "simplify": false,
+  "merge": "none",
+  "food_thresh": 0.3,
+  "name_thresh": 0.2,
+  "p8": 0,
+  "stride": 1,
+  "morph": -1,
+  "extra": [],
+  "note": "BASE, generic masks eroded 1 px (1008 grid), sensitivity"
+ },
+ "scan": "20261017_213105_scan",
+ "n_frames_total": 207,
+ "n_frames_used": 207,
+ "vp_live": {
+  "status": "ok",
+  "items": [
+   {
+    "id": 1,
+    "name": "sweet potato",
+    "volume_ml": 223.92395669222913,
+    "volume_envelope_ml": 238.0029685381097,
+    "footprint_cm2": 63.28,
+    "height_mm": 50.75456874079766,
+    "n_points": 7673
+   },
+   {
+    "id": 2,
+    "name": "kiwi",
+    "volume_ml": 78.5574899795125,
+    "volume_envelope_ml": 87.6540664768264,
+    "footprint_cm2": 30.76,
+    "height_mm": 38.54741584610074,
+    "n_points": 4022
+   }
+  ],
+  "dropped": [],
+  "refine": {
+   "mode": "refused",
+   "reason": "gain_all 0.268 gain_obj 0.371 food None sil None",
+   "sigma_hat_mm": 3.3107842783992503,
+   "mask_note": "no masks: refined without the silhouette term / object rule"
+  },
+  "carve": {
+   "used": true,
+   "why": "207 views, azimuth gap 152 deg, sigma 4.4 mm",
+   "sigma_mm": 4.386595411954044,
+   "margin_mm": 4.386595411954044
+  },
+  "support_local": false,
+  "mask_evidence_skipped": "no masks",
+  "dish_h_med_mm": 5.011318588949598,
+  "plane_tilt_deg": 0.35060682112166236,
+  "lift_merged_ids": {},
+  "merge": null,
+  "frames": 207
+ },
+ "vp_stored": {
+  "status": "ok",
+  "items": [
+   {
+    "id": 1,
+    "name": "sweet potato",
+    "volume_ml": 248.15766804471124,
+    "volume_envelope_ml": 257.6231936915947,
+    "footprint_cm2": 67.12,
+    "height_mm": 51.726031878545896,
+    "n_points": 7992
+   },
+   {
+    "id": 2,
+    "name": "kiwi",
+    "volume_ml": 89.72530761912773,
+    "volume_envelope_ml": 95.10617967994263,
+    "footprint_cm2": 32.440000000000005,
+    "height_mm": 38.973601788542005,
+    "n_points": 4061
+   }
+  ],
+  "dropped": [],
+  "refine": {
+   "mode": "refine",
+   "reason": null,
+   "sigma_hat_mm": 3.3107842783992503,
+   "mask_note": null
+  },
+  "carve": {
+   "used": true,
+   "why": "207 views, azimuth gap 147 deg, sigma 4.5 mm",
+   "sigma_mm": 4.463828128059598,
+   "margin_mm": 4.463828128059598
+  },
+  "support_local": true,
+  "mask_evidence_skipped": null,
+  "dish_h_med_mm": 5.383620964811042,
+  "plane_tilt_deg": 0.2737648856057363,
+  "lift_merged_ids": {},
+  "merge": null,
+  "frames": 207
+ },
+ "mask_metrics": {
+  "1|kiwi": {
+   "live_item": 1,
+   "stored_item": "kiwi",
+   "frames_live": 207,
+   "frames_stored": 207,
+   "mean_area_ratio": 2.059644479631069,
+   "sum_area_ratio": 2.0636890439804807,
+   "mean_iou": 0.0,
+   "precision": 0.0,
+   "recall": 0.0
+  },
+  "1|sweet potato": {
+   "live_item": 1,
+   "stored_item": "sweet potato",
+   "frames_live": 207,
+   "frames_stored": 207,
+   "mean_area_ratio": 0.9837267930570655,
+   "sum_area_ratio": 0.9839213042782244,
+   "mean_iou": 0.983726005833868,
+   "precision": 0.9999994801926094,
+   "recall": 0.9839207928286587
+  },
+  "2|kiwi": {
+   "live_item": 2,
+   "stored_item": "kiwi",
+   "frames_live": 207,
+   "frames_stored": 207,
+   "mean_area_ratio": 0.9798035746474765,
+   "sum_area_ratio": 0.9798307032006771,
+   "mean_iou": 0.9796457561485241,
+   "precision": 0.9999244586476784,
+   "recall": 0.9797566854643112
+  },
+  "2|sweet potato": {
+   "live_item": 2,
+   "stored_item": "sweet potato",
+   "frames_live": 207,
+   "frames_stored": 207,
+   "mean_area_ratio": 0.4754584783069195,
+   "sum_area_ratio": 0.4671616134597159,
+   "mean_iou": 0.0,
+   "precision": 0.0,
+   "recall": 0.0
+  }
+ },
+ "item_match": {
+  "1": "sweet potato",
+  "2": "kiwi"
+ },
+ "id_map": {
+  "1": 1,
+  "2": 2
+ },
+ "seconds": 398.0,
+ "ok": true
+}

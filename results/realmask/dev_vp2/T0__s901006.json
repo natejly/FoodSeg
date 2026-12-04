@@ -1,0 +1,59 @@
+{
+ "scene": "s901006",
+ "cap": "T0",
+ "scan_dir": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3dplate/pilot_v2/scans/s901006",
+ "sl_off": {
+  "items": [
+   {
+    "gid": 1,
+    "n_mask_ids": 1,
+    "name": "egg",
+    "volume_ml": 67.66442522333146
+   },
+   {
+    "gid": 2,
+    "n_mask_ids": 1,
+    "name": "kiwi",
+    "volume_ml": 144.10125384911694
+   }
+  ],
+  "refine_mode": "refine",
+  "refine_reason": null,
+  "gain_all": 0.46019392941607906,
+  "sigma_hat_mm": 6.478559776784354,
+  "carve_used": true,
+  "carve_sigma_mm": 3.5766205496888563,
+  "mask_evidence": {}
+ },
+ "rf_off": {
+  "items": [
+   {
+    "gid": 1,
+    "n_mask_ids": 1,
+    "name": "egg",
+    "volume_ml": 66.29297029264364
+   },
+   {
+    "gid": 2,
+    "n_mask_ids": 1,
+    "name": "kiwi",
+    "volume_ml": 142.473004062357
+   }
+  ],
+  "refine_mode": "refine",
+  "refine_reason": null,
+  "gain_all": 0.45138018591379214,
+  "sigma_hat_mm": 6.478559776784354,
+  "carve_used": true,
+  "carve_sigma_mm": 3.6381699895163164,
+  "mask_evidence": {
+   "support_local": true,
+   "halo_fix": false,
+   "mask_carve": false,
+   "n_mask_views": 24,
+   "n_ring_px": 24665
+  }
+ },
+ "ok": true,
+ "seconds": 181.6
+}

@@ -1,0 +1,45 @@
+{
+ "worst_item": "kiwi",
+ "mean_iou": {
+  "kiwi": 0.9973488542765194,
+  "sweet potato": 0.9983791795099605
+ },
+ "frames": [
+  {
+   "stem": "000289",
+   "file": "overlay_live_vs_stored_212836_0_000289.png",
+   "iou": {
+    "kiwi": 0.9958374525209428,
+    "sweet potato": 0.9979950689533718
+   },
+   "area_ratio": {
+    "kiwi": 1.0041799467056796,
+    "sweet potato": 1.0020089588706393
+   }
+  },
+  {
+   "stem": "000066",
+   "file": "overlay_live_vs_stored_212836_1_000066.png",
+   "iou": {
+    "kiwi": 0.9973932472691162,
+    "sweet potato": 0.9983372921615202
+   },
+   "area_ratio": {
+    "kiwi": 1.00261356565028,
+    "sweet potato": 1.0016654770402094
+   }
+  },
+  {
+   "stem": "000107",
+   "file": "overlay_live_vs_stored_212836_2_000107.png",
+   "iou": {
+    "kiwi": 0.9988146642959953,
+    "sweet potato": 0.9992475668602274
+   },
+   "area_ratio": {
+    "kiwi": 1.0011867423921337,
+    "sweet potato": 1.0007202488132263
+   }
+  }
+ ]
+}

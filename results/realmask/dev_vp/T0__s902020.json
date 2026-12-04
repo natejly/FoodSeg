@@ -1,0 +1,83 @@
+{
+ "scene": "s902020",
+ "cap": "T0",
+ "scan_dir": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/segbench/scans/s902020",
+ "stored": {
+  "items": [
+   {
+    "gid": 1,
+    "n_mask_ids": 1,
+    "name": "tomato slice",
+    "volume_ml": 39.54231945561947
+   },
+   {
+    "gid": 2,
+    "n_mask_ids": 1,
+    "name": "tomato slice",
+    "volume_ml": 34.76831072219541
+   },
+   {
+    "gid": 3,
+    "n_mask_ids": 1,
+    "name": "tomato slice",
+    "volume_ml": 48.949981124306774
+   },
+   {
+    "gid": 4,
+    "n_mask_ids": 1,
+    "name": "quickbread",
+    "volume_ml": 99.60312085380731
+   }
+  ],
+  "refine_mode": "refine",
+  "refine_reason": null,
+  "gain_all": 0.5092830343707877,
+  "sigma_hat_mm": 7.855677660856519,
+  "carve_used": true,
+  "carve_sigma_mm": 5.729105991859238,
+  "mask_evidence": {
+   "support_local": true,
+   "halo_fix": false,
+   "mask_carve": false,
+   "n_mask_views": 24,
+   "n_ring_px": 40962
+  }
+ },
+ "live": {
+  "items": [
+   {
+    "gid": 1,
+    "n_mask_ids": 1,
+    "name": "tomato slice",
+    "volume_ml": 39.123694513921116
+   },
+   {
+    "gid": 2,
+    "n_mask_ids": 1,
+    "name": "tomato slice",
+    "volume_ml": 34.62387188093793
+   },
+   {
+    "gid": 3,
+    "n_mask_ids": 1,
+    "name": "tomato slice",
+    "volume_ml": 48.49045255376093
+   },
+   {
+    "gid": 4,
+    "n_mask_ids": 1,
+    "name": "quickbread",
+    "volume_ml": 99.22926697663284
+   }
+  ],
+  "refine_mode": "refine",
+  "refine_reason": null,
+  "gain_all": 0.50673089360021,
+  "sigma_hat_mm": 7.855677660856519,
+  "carve_used": true,
+  "carve_sigma_mm": 5.738603808858439,
+  "mask_evidence": {}
+ },
+ "ok": true,
+ "seconds": 103.8
+}

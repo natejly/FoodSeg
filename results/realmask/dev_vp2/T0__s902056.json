@@ -1,0 +1,71 @@
+{
+ "scene": "s902056",
+ "cap": "T0",
+ "scan_dir": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/segbench/scans/s902056",
+ "sl_off": {
+  "items": [
+   {
+    "gid": 1,
+    "n_mask_ids": 1,
+    "name": "doughnut",
+    "volume_ml": 194.88800618553532
+   },
+   {
+    "gid": 2,
+    "n_mask_ids": 1,
+    "name": "chicken wings",
+    "volume_ml": 82.12576248639385
+   },
+   {
+    "gid": 3,
+    "n_mask_ids": 1,
+    "name": "broccoli",
+    "volume_ml": 42.20830595819429
+   }
+  ],
+  "refine_mode": "refine",
+  "refine_reason": null,
+  "gain_all": 0.6228640157039307,
+  "sigma_hat_mm": 6.7499707054934985,
+  "carve_used": true,
+  "carve_sigma_mm": 1.9199516765642957,
+  "mask_evidence": {}
+ },
+ "rf_off": {
+  "items": [
+   {
+    "gid": 1,
+    "n_mask_ids": 1,
+    "name": "doughnut",
+    "volume_ml": 195.15341411476595
+   },
+   {
+    "gid": 2,
+    "n_mask_ids": 1,
+    "name": "chicken wings",
+    "volume_ml": 81.57544974694649
+   },
+   {
+    "gid": 3,
+    "n_mask_ids": 1,
+    "name": "broccoli",
+    "volume_ml": 41.867351075987095
+   }
+  ],
+  "refine_mode": "refine",
+  "refine_reason": null,
+  "gain_all": 0.6227800669569064,
+  "sigma_hat_mm": 6.7499707054934985,
+  "carve_used": true,
+  "carve_sigma_mm": 1.9317468277935987,
+  "mask_evidence": {
+   "support_local": true,
+   "halo_fix": false,
+   "mask_carve": false,
+   "n_mask_views": 24,
+   "n_ring_px": 29526
+  }
+ },
+ "ok": true,
+ "seconds": 211.9
+}

@@ -1,0 +1,71 @@
+{
+ "scene": "s902004",
+ "cap": "T2",
+ "scan_dir": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/lowring/arms/T2/scans/s902004",
+ "sl_off": {
+  "items": [
+   {
+    "gid": 1,
+    "n_mask_ids": 1,
+    "name": "cookies",
+    "volume_ml": 57.720043487104995
+   },
+   {
+    "gid": 2,
+    "n_mask_ids": 1,
+    "name": "chicken wings",
+    "volume_ml": 102.90066211871178
+   },
+   {
+    "gid": 3,
+    "n_mask_ids": 1,
+    "name": "crab cake",
+    "volume_ml": 45.98840466846791
+   }
+  ],
+  "refine_mode": "refine",
+  "refine_reason": null,
+  "gain_all": 0.3952430068123157,
+  "sigma_hat_mm": 8.2314903950069,
+  "carve_used": true,
+  "carve_sigma_mm": 7.4370260510262485,
+  "mask_evidence": {}
+ },
+ "rf_off": {
+  "items": [
+   {
+    "gid": 1,
+    "n_mask_ids": 1,
+    "name": "cookies",
+    "volume_ml": 57.018239974513925
+   },
+   {
+    "gid": 2,
+    "n_mask_ids": 1,
+    "name": "chicken wings",
+    "volume_ml": 102.52378008650778
+   },
+   {
+    "gid": 3,
+    "n_mask_ids": 1,
+    "name": "crab cake",
+    "volume_ml": 44.6773154939715
+   }
+  ],
+  "refine_mode": "refine",
+  "refine_reason": null,
+  "gain_all": 0.39145316571964617,
+  "sigma_hat_mm": 8.2314903950069,
+  "carve_used": true,
+  "carve_sigma_mm": 7.334938872490493,
+  "mask_evidence": {
+   "support_local": true,
+   "halo_fix": false,
+   "mask_carve": false,
+   "n_mask_views": 32,
+   "n_ring_px": 48248
+  }
+ },
+ "ok": true,
+ "seconds": 257.2
+}

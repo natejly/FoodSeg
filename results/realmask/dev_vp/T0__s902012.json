@@ -1,0 +1,71 @@
+{
+ "scene": "s902012",
+ "cap": "T0",
+ "scan_dir": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/segbench/scans/s902012",
+ "stored": {
+  "items": [
+   {
+    "gid": 1,
+    "n_mask_ids": 1,
+    "name": "cauliflower",
+    "volume_ml": 88.30001990938409
+   },
+   {
+    "gid": 2,
+    "n_mask_ids": 1,
+    "name": "avocado",
+    "volume_ml": 88.63715230011977
+   },
+   {
+    "gid": 3,
+    "n_mask_ids": 1,
+    "name": "egg",
+    "volume_ml": 56.534863645478595
+   }
+  ],
+  "refine_mode": "refine",
+  "refine_reason": null,
+  "gain_all": 0.47273457728327084,
+  "sigma_hat_mm": 8.648624355800493,
+  "carve_used": true,
+  "carve_sigma_mm": 5.507332140378348,
+  "mask_evidence": {
+   "support_local": true,
+   "halo_fix": false,
+   "mask_carve": false,
+   "n_mask_views": 24,
+   "n_ring_px": 29520
+  }
+ },
+ "live": {
+  "items": [
+   {
+    "gid": 1,
+    "n_mask_ids": 1,
+    "name": "cauliflower",
+    "volume_ml": 85.67439226363253
+   },
+   {
+    "gid": 2,
+    "n_mask_ids": 1,
+    "name": "avocado",
+    "volume_ml": 84.79588685932734
+   },
+   {
+    "gid": 3,
+    "n_mask_ids": 1,
+    "name": "egg",
+    "volume_ml": 56.46134448349184
+   }
+  ],
+  "refine_mode": "refine",
+  "refine_reason": null,
+  "gain_all": 0.46742159756892265,
+  "sigma_hat_mm": 8.648624355800493,
+  "carve_used": true,
+  "carve_sigma_mm": 5.419669484014029,
+  "mask_evidence": {}
+ },
+ "ok": true,
+ "seconds": 102.8
+}

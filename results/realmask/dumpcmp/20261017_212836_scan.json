@@ -1,0 +1,538 @@
+{
+ "scan": "20261017_212836_scan",
+ "frames": 292,
+ "prompts": {
+  "food": {
+   "0.2": {
+    "n_det": 2.078767123287671,
+    "top": 0.9698686991652398,
+    "frames": 292,
+    "recall_kiwi": 0.9992885645039585,
+    "recall_sweet_potato": 0.9994610249260012,
+    "excess": 0.0007707677710814592,
+    "both": 1.0
+   },
+   "0.3": {
+    "n_det": 2.0,
+    "top": 0.9698686991652398,
+    "frames": 292,
+    "recall_kiwi": 0.9992841600825293,
+    "recall_sweet_potato": 0.9994555160069077,
+    "excess": 0.0005855348937052561,
+    "both": 1.0
+   },
+   "0.5": {
+    "n_det": 2.0,
+    "top": 0.9698686991652398,
+    "frames": 292,
+    "recall_kiwi": 0.9992841600825293,
+    "recall_sweet_potato": 0.9994555160069077,
+    "excess": 0.0005855348937052561,
+    "both": 1.0
+   }
+  },
+  "single food item": {
+   "0.2": {
+    "n_det": 2.0,
+    "top": 0.978806587114726,
+    "frames": 292,
+    "recall_kiwi": 0.9993479731531196,
+    "recall_sweet_potato": 0.9994631511766544,
+    "excess": 0.0024143252256057578,
+    "both": 1.0
+   },
+   "0.3": {
+    "n_det": 2.0,
+    "top": 0.978806587114726,
+    "frames": 292,
+    "recall_kiwi": 0.9993479731531196,
+    "recall_sweet_potato": 0.9994631511766544,
+    "excess": 0.0024143252256057578,
+    "both": 1.0
+   },
+   "0.5": {
+    "n_det": 2.0,
+    "top": 0.978806587114726,
+    "frames": 292,
+    "recall_kiwi": 0.9993479731531196,
+    "recall_sweet_potato": 0.9994631511766544,
+    "excess": 0.0024143252256057578,
+    "both": 1.0
+   }
+  },
+  "fruit": {
+   "0.2": {
+    "n_det": 1.9691780821917808,
+    "top": 0.7130751936403039,
+    "frames": 289,
+    "recall_kiwi": 0.9882579296188464,
+    "recall_sweet_potato": 0.9781194674711726,
+    "excess": 0.00128259862981033,
+    "both": 0.9896193771626297
+   },
+   "0.3": {
+    "n_det": 1.928082191780822,
+    "top": 0.7130751936403039,
+    "frames": 282,
+    "recall_kiwi": 0.9643957914150656,
+    "recall_sweet_potato": 0.9610242313713744,
+    "excess": 0.0012941613085449787,
+    "both": 0.9964539007092199
+   },
+   "0.5": {
+    "n_det": 1.7876712328767124,
+    "top": 0.7130751936403039,
+    "frames": 266,
+    "recall_kiwi": 0.9097083963698336,
+    "recall_sweet_potato": 0.8755200680851852,
+    "excess": 0.001284286686197019,
+    "both": 0.9624060150375939
+   }
+  },
+  "kiwi": {
+   "0.2": {
+    "n_det": 1.5136986301369864,
+    "top": 0.5584560028494221,
+    "frames": 256,
+    "recall_kiwi": 0.8745364020903594,
+    "recall_sweet_potato": 0.6366394407289276,
+    "excess": 0.003993692927232505,
+    "both": 0.7265625
+   },
+   "0.3": {
+    "n_det": 1.1575342465753424,
+    "top": 0.5584560028494221,
+    "frames": 226,
+    "recall_kiwi": 0.7720778179375741,
+    "recall_sweet_potato": 0.38333571800509547,
+    "excess": 0.0028015006228333714,
+    "both": 0.49557522123893805
+   },
+   "0.5": {
+    "n_det": 0.6232876712328768,
+    "top": 0.5584560028494221,
+    "frames": 181,
+    "recall_kiwi": 0.6183691575414363,
+    "recall_sweet_potato": 0.003421882003877416,
+    "excess": 0.0014546174085654218,
+    "both": 0.0055248618784530384
+   }
+  },
+  "sweet potato": {
+   "0.2": {
+    "n_det": 1.0102739726027397,
+    "top": 0.650008110150899,
+    "frames": 287,
+    "recall_kiwi": 0.027378456737166212,
+    "recall_sweet_potato": 0.9813920091979944,
+    "excess": 0.0010101022025400396,
+    "both": 0.027874564459930314
+   },
+   "0.3": {
+    "n_det": 0.928082191780822,
+    "top": 0.650008110150899,
+    "frames": 271,
+    "recall_kiwi": 0.0,
+    "recall_sweet_potato": 0.9266801186974282,
+    "excess": 0.0009022296553095452,
+    "both": 0.0
+   },
+   "0.5": {
+    "n_det": 0.7945205479452054,
+    "top": 0.650008110150899,
+    "frames": 232,
+    "recall_kiwi": 0.0,
+    "recall_sweet_potato": 0.7933181787086065,
+    "excess": 0.0009134951073855755,
+    "both": 0.0
+   }
+  },
+  "mango": {
+   "0.2": {
+    "n_det": 0.363013698630137,
+    "top": 0.14658178042059075,
+    "frames": 63,
+    "recall_kiwi": 0.21552387875298085,
+    "recall_sweet_potato": 0.14713186596633687,
+    "excess": 0.002532739215950476,
+    "both": 0.6825396825396826
+   },
+   "0.3": {
+    "n_det": 0.10273972602739725,
+    "top": 0.14658178042059075,
+    "frames": 21,
+    "recall_kiwi": 0.07184321574921192,
+    "recall_sweet_potato": 0.030789714354392976,
+    "excess": 0.002375284382972511,
+    "both": 0.42857142857142855
+   },
+   "0.5": {
+    "n_det": 0.00684931506849315,
+    "top": 0.14658178042059075,
+    "frames": 2,
+    "recall_kiwi": 0.006842036266178265,
+    "recall_sweet_potato": 0.0,
+    "excess": 0.0022311252038934226,
+    "both": 0.0
+   }
+  },
+  "potato": {
+   "0.2": {
+    "n_det": 1.8835616438356164,
+    "top": 0.7427863552145761,
+    "frames": 280,
+    "recall_kiwi": 0.9305664049803218,
+    "recall_sweet_potato": 0.9505904621000665,
+    "excess": 0.0024190129128429717,
+    "both": 0.9642857142857143
+   },
+   "0.3": {
+    "n_det": 1.7226027397260273,
+    "top": 0.7427863552145761,
+    "frames": 273,
+    "recall_kiwi": 0.7868656163464557,
+    "recall_sweet_potato": 0.9334962379847851,
+    "excess": 0.00215443642466265,
+    "both": 0.8424908424908425
+   },
+   "0.5": {
+    "n_det": 1.2363013698630136,
+    "top": 0.7427863552145761,
+    "frames": 244,
+    "recall_kiwi": 0.40361293018240807,
+    "recall_sweet_potato": 0.8309418492961139,
+    "excess": 0.0013735474620741204,
+    "both": 0.47950819672131145
+   }
+  },
+  "kiwi fruit": {
+   "0.2": {
+    "n_det": 0.773972602739726,
+    "top": 0.247348524119756,
+    "frames": 138,
+    "recall_kiwi": 0.4719868855680597,
+    "recall_sweet_potato": 0.3012220640974343,
+    "excess": 0.0041003462556092485,
+    "both": 0.6376811594202898
+   },
+   "0.3": {
+    "n_det": 0.476027397260274,
+    "top": 0.247348524119756,
+    "frames": 101,
+    "recall_kiwi": 0.34545723506878284,
+    "recall_sweet_potato": 0.13006856876476247,
+    "excess": 0.0033310956332644024,
+    "both": 0.37623762376237624
+   },
+   "0.5": {
+    "n_det": 0.21232876712328766,
+    "top": 0.247348524119756,
+    "frames": 61,
+    "recall_kiwi": 0.20864381722231398,
+    "recall_sweet_potato": 0.003421812615618187,
+    "excess": 0.0025816582835092245,
+    "both": 0.01639344262295082
+   }
+  },
+  "plate": {
+   "0.2": {
+    "n_det": 1.0,
+    "top": 0.9810623796018836,
+    "frames": 292,
+    "recall_kiwi": 3.017421585150815e-05,
+    "recall_sweet_potato": 1.247295447704228e-06,
+    "excess": 0.9999949903793475,
+    "both": 0.0
+   },
+   "0.3": {
+    "n_det": 1.0,
+    "top": 0.9810623796018836,
+    "frames": 292,
+    "recall_kiwi": 3.017421585150815e-05,
+    "recall_sweet_potato": 1.247295447704228e-06,
+    "excess": 0.9999949903793475,
+    "both": 0.0
+   },
+   "0.5": {
+    "n_det": 1.0,
+    "top": 0.9810623796018836,
+    "frames": 292,
+    "recall_kiwi": 3.017421585150815e-05,
+    "recall_sweet_potato": 1.247295447704228e-06,
+    "excess": 0.9999949903793475,
+    "both": 0.0
+   }
+  },
+  "bowl": {
+   "0.2": {
+    "n_det": 0.0,
+    "top": 0.009256127762467894,
+    "frames": 0,
+    "recall_kiwi": 0.0,
+    "recall_sweet_potato": 0.0,
+    "excess": null,
+    "both": null
+   },
+   "0.3": {
+    "n_det": 0.0,
+    "top": 0.009256127762467894,
+    "frames": 0,
+    "recall_kiwi": 0.0,
+    "recall_sweet_potato": 0.0,
+    "excess": null,
+    "both": null
+   },
+   "0.5": {
+    "n_det": 0.0,
+    "top": 0.009256127762467894,
+    "frames": 0,
+    "recall_kiwi": 0.0,
+    "recall_sweet_potato": 0.0,
+    "excess": null,
+    "both": null
+   }
+  },
+  "cup": {
+   "0.2": {
+    "n_det": 0.0,
+    "top": 0.0,
+    "frames": 0,
+    "recall_kiwi": 0.0,
+    "recall_sweet_potato": 0.0,
+    "excess": null,
+    "both": null
+   },
+   "0.3": {
+    "n_det": 0.0,
+    "top": 0.0,
+    "frames": 0,
+    "recall_kiwi": 0.0,
+    "recall_sweet_potato": 0.0,
+    "excess": null,
+    "both": null
+   },
+   "0.5": {
+    "n_det": 0.0,
+    "top": 0.0,
+    "frames": 0,
+    "recall_kiwi": 0.0,
+    "recall_sweet_potato": 0.0,
+    "excess": null,
+    "both": null
+   }
+  },
+  "fork": {
+   "0.2": {
+    "n_det": 0.0,
+    "top": 0.0,
+    "frames": 0,
+    "recall_kiwi": 0.0,
+    "recall_sweet_potato": 0.0,
+    "excess": null,
+    "both": null
+   },
+   "0.3": {
+    "n_det": 0.0,
+    "top": 0.0,
+    "frames": 0,
+    "recall_kiwi": 0.0,
+    "recall_sweet_potato": 0.0,
+    "excess": null,
+    "both": null
+   },
+   "0.5": {
+    "n_det": 0.0,
+    "top": 0.0,
+    "frames": 0,
+    "recall_kiwi": 0.0,
+    "recall_sweet_potato": 0.0,
+    "excess": null,
+    "both": null
+   }
+  },
+  "knife": {
+   "0.2": {
+    "n_det": 0.0,
+    "top": 0.0001715046085723459,
+    "frames": 0,
+    "recall_kiwi": 0.0,
+    "recall_sweet_potato": 0.0,
+    "excess": null,
+    "both": null
+   },
+   "0.3": {
+    "n_det": 0.0,
+    "top": 0.0001715046085723459,
+    "frames": 0,
+    "recall_kiwi": 0.0,
+    "recall_sweet_potato": 0.0,
+    "excess": null,
+    "both": null
+   },
+   "0.5": {
+    "n_det": 0.0,
+    "top": 0.0001715046085723459,
+    "frames": 0,
+    "recall_kiwi": 0.0,
+    "recall_sweet_potato": 0.0,
+    "excess": null,
+    "both": null
+   }
+  },
+  "spoon": {
+   "0.2": {
+    "n_det": 0.0,
+    "top": 0.0,
+    "frames": 0,
+    "recall_kiwi": 0.0,
+    "recall_sweet_potato": 0.0,
+    "excess": null,
+    "both": null
+   },
+   "0.3": {
+    "n_det": 0.0,
+    "top": 0.0,
+    "frames": 0,
+    "recall_kiwi": 0.0,
+    "recall_sweet_potato": 0.0,
+    "excess": null,
+    "both": null
+   },
+   "0.5": {
+    "n_det": 0.0,
+    "top": 0.0,
+    "frames": 0,
+    "recall_kiwi": 0.0,
+    "recall_sweet_potato": 0.0,
+    "excess": null,
+    "both": null
+   }
+  },
+  "napkin": {
+   "0.2": {
+    "n_det": 0.0,
+    "top": 0.0016960248555222602,
+    "frames": 0,
+    "recall_kiwi": 0.0,
+    "recall_sweet_potato": 0.0,
+    "excess": null,
+    "both": null
+   },
+   "0.3": {
+    "n_det": 0.0,
+    "top": 0.0016960248555222602,
+    "frames": 0,
+    "recall_kiwi": 0.0,
+    "recall_sweet_potato": 0.0,
+    "excess": null,
+    "both": null
+   },
+   "0.5": {
+    "n_det": 0.0,
+    "top": 0.0016960248555222602,
+    "frames": 0,
+    "recall_kiwi": 0.0,
+    "recall_sweet_potato": 0.0,
+    "excess": null,
+    "both": null
+   }
+  },
+  "phone": {
+   "0.2": {
+    "n_det": 0.0,
+    "top": 0.0,
+    "frames": 0,
+    "recall_kiwi": 0.0,
+    "recall_sweet_potato": 0.0,
+    "excess": null,
+    "both": null
+   },
+   "0.3": {
+    "n_det": 0.0,
+    "top": 0.0,
+    "frames": 0,
+    "recall_kiwi": 0.0,
+    "recall_sweet_potato": 0.0,
+    "excess": null,
+    "both": null
+   },
+   "0.5": {
+    "n_det": 0.0,
+    "top": 0.0,
+    "frames": 0,
+    "recall_kiwi": 0.0,
+    "recall_sweet_potato": 0.0,
+    "excess": null,
+    "both": null
+   }
+  }
+ },
+ "repro": {
+  "single food item": {
+   "mean_abs_dtop": 0.0,
+   "max_abs_dtop": 0.0,
+   "mean_iou_top": 0.9999996763180481,
+   "mean_abs_dn03": 0.0
+  },
+  "kiwi": {
+   "mean_abs_dtop": 1.6721960616438355e-06,
+   "max_abs_dtop": 0.00048828125,
+   "mean_iou_top": 0.999999391759827,
+   "mean_abs_dn03": 0.0
+  },
+  "sweet potato": {
+   "mean_abs_dtop": 0.0,
+   "max_abs_dtop": 0.0,
+   "mean_iou_top": 0.9999998061081571,
+   "mean_abs_dn03": 0.0
+  },
+  "plate": {
+   "mean_abs_dtop": 0.0,
+   "max_abs_dtop": 0.0,
+   "mean_iou_top": 0.9999997138375908,
+   "mean_abs_dn03": 0.0
+  },
+  "bowl": {
+   "mean_abs_dtop": 0.0,
+   "max_abs_dtop": 0.0,
+   "mean_iou_top": 1.0,
+   "mean_abs_dn03": 0.0
+  },
+  "cup": {
+   "mean_abs_dtop": 0.0,
+   "max_abs_dtop": 0.0,
+   "mean_iou_top": null,
+   "mean_abs_dn03": 0.0
+  },
+  "fork": {
+   "mean_abs_dtop": 0.0,
+   "max_abs_dtop": 0.0,
+   "mean_iou_top": null,
+   "mean_abs_dn03": 0.0
+  },
+  "knife": {
+   "mean_abs_dtop": 0.0,
+   "max_abs_dtop": 0.0,
+   "mean_iou_top": 1.0,
+   "mean_abs_dn03": 0.0
+  },
+  "spoon": {
+   "mean_abs_dtop": 0.0,
+   "max_abs_dtop": 0.0,
+   "mean_iou_top": null,
+   "mean_abs_dn03": 0.0
+  },
+  "napkin": {
+   "mean_abs_dtop": 0.0,
+   "max_abs_dtop": 0.0,
+   "mean_iou_top": 1.0,
+   "mean_abs_dn03": 0.0
+  },
+  "phone": {
+   "mean_abs_dtop": 0.0,
+   "max_abs_dtop": 0.0,
+   "mean_iou_top": null,
+   "mean_abs_dn03": 0.0
+  }
+ }
+}

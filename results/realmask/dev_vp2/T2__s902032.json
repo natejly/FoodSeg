@@ -1,0 +1,71 @@
+{
+ "scene": "s902032",
+ "cap": "T2",
+ "scan_dir": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/lowring/arms/T2/scans/s902032",
+ "sl_off": {
+  "items": [
+   {
+    "gid": 1,
+    "n_mask_ids": 1,
+    "name": "broccoli",
+    "volume_ml": 37.19459676122086
+   },
+   {
+    "gid": 2,
+    "n_mask_ids": 1,
+    "name": "cauliflower",
+    "volume_ml": 85.23035301761176
+   },
+   {
+    "gid": 3,
+    "n_mask_ids": 1,
+    "name": "cookies",
+    "volume_ml": 47.32869556409089
+   }
+  ],
+  "refine_mode": "refine",
+  "refine_reason": null,
+  "gain_all": 0.488535761852503,
+  "sigma_hat_mm": 7.295631621180446,
+  "carve_used": true,
+  "carve_sigma_mm": 3.670669309172311,
+  "mask_evidence": {}
+ },
+ "rf_off": {
+  "items": [
+   {
+    "gid": 1,
+    "n_mask_ids": 1,
+    "name": "broccoli",
+    "volume_ml": 35.81158108686366
+   },
+   {
+    "gid": 2,
+    "n_mask_ids": 1,
+    "name": "cauliflower",
+    "volume_ml": 82.64540061329055
+   },
+   {
+    "gid": 3,
+    "n_mask_ids": 1,
+    "name": "cookies",
+    "volume_ml": 45.37245033737843
+   }
+  ],
+  "refine_mode": "refine",
+  "refine_reason": null,
+  "gain_all": 0.4869503058786562,
+  "sigma_hat_mm": 7.295631621180446,
+  "carve_used": true,
+  "carve_sigma_mm": 3.6837558371142256,
+  "mask_evidence": {
+   "support_local": true,
+   "halo_fix": false,
+   "mask_carve": false,
+   "n_mask_views": 32,
+   "n_ring_px": 33618
+  }
+ },
+ "ok": true,
+ "seconds": 276.2
+}

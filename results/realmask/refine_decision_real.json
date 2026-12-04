@@ -1,0 +1,188 @@
+{
+ "BASE/20261017_212836_scan": {
+  "path": "live path (BASE, no mask before refinement)",
+  "refine": {
+   "mode": "refine",
+   "reason": null,
+   "mask_note": "no masks: refined without the silhouette term / object rule",
+   "n_views": 33,
+   "hold_rms0_mm": 4.36652691382245,
+   "hold_rms1_mm": 2.039690138339682,
+   "hold_obj_rms0_mm": 4.888024341086353,
+   "hold_obj_rms1_mm": 2.0205043712086335,
+   "gain_all": 0.532880438253353,
+   "gain_obj": 0.5866419170163991,
+   "gain_food": null,
+   "gain_sil": null,
+   "move_mm_med": 9.193220459876903,
+   "move_mm_max": 15.249386691948747,
+   "rot_deg_max": 4.315252282441161,
+   "sigma_hat_mm": 4.539134975028916
+  },
+  "carve": {
+   "mode": "auto",
+   "used": true,
+   "why": "292 views, azimuth gap 6 deg, sigma 2.3 mm",
+   "sigma_mm": 2.250842481085039,
+   "margin_mm": 2.250842481085039,
+   "gate_centre": "food"
+  },
+  "mask_evidence": {
+   "support_local": false,
+   "skipped": "no masks"
+  },
+  "dish_h_med_mm": 12.186702838939883,
+  "volumes": [
+   [
+    "kiwi",
+    101.668
+   ],
+   [
+    "sweet potato",
+    262.153
+   ]
+  ],
+  "source": "$S/frozen/real/runs/BASE/real/20261017_212836_scan.json"
+ },
+ "BASE/20261017_213105_scan": {
+  "path": "live path (BASE, no mask before refinement)",
+  "refine": {
+   "mode": "refused",
+   "reason": "gain_all 0.268 gain_obj 0.371 food None sil None",
+   "mask_note": "no masks: refined without the silhouette term / object rule",
+   "n_views": 35,
+   "hold_rms0_mm": 2.562864062469394,
+   "hold_rms1_mm": 1.876256348937422,
+   "hold_obj_rms0_mm": 2.858471597362785,
+   "hold_obj_rms1_mm": 1.798237842569759,
+   "gain_all": 0.2679064112633448,
+   "gain_obj": 0.3709093194318228,
+   "gain_food": null,
+   "gain_sil": null,
+   "move_mm_med": null,
+   "move_mm_max": null,
+   "rot_deg_max": null,
+   "sigma_hat_mm": 3.3107842783992503
+  },
+  "carve": {
+   "mode": "auto",
+   "used": true,
+   "why": "207 views, azimuth gap 152 deg, sigma 4.4 mm",
+   "sigma_mm": 4.386595411954044,
+   "margin_mm": 4.386595411954044,
+   "gate_centre": "food"
+  },
+  "mask_evidence": {
+   "support_local": false,
+   "skipped": "no masks"
+  },
+  "dish_h_med_mm": 5.014245538666417,
+  "volumes": [
+   [
+    "sweet potato",
+    224.314
+   ],
+   [
+    "kiwi",
+    78.566
+   ]
+  ],
+  "source": "$S/frozen/real/runs/BASE/real/20261017_213105_scan.json"
+ },
+ "STM_R/20261017_212836_scan": {
+  "path": "stored masks, masks first (gate g1)",
+  "refine": {
+   "mode": "refine",
+   "reason": null,
+   "mask_note": null,
+   "n_views": 33,
+   "hold_rms0_mm": 4.36652691382245,
+   "hold_rms1_mm": 2.0462394188545434,
+   "hold_obj_rms0_mm": 4.888024341086353,
+   "hold_obj_rms1_mm": 2.1754493836195934,
+   "gain_all": 0.5313805550179767,
+   "gain_obj": 0.5549430134105868,
+   "gain_food": 0.5385821319783881,
+   "gain_sil": 0.7980237101952243,
+   "move_mm_med": 9.528322450504708,
+   "move_mm_max": 14.230819832755708,
+   "rot_deg_max": 3.2506651692626116,
+   "sigma_hat_mm": 4.539134975028916
+  },
+  "carve": {
+   "mode": "auto",
+   "used": true,
+   "why": "292 views, azimuth gap 6 deg, sigma 2.3 mm",
+   "sigma_mm": 2.2971867161116672,
+   "margin_mm": 2.2971867161116672,
+   "gate_centre": "food"
+  },
+  "mask_evidence": {
+   "support_local": true,
+   "halo_fix": false,
+   "mask_carve": false,
+   "n_mask_views": 292,
+   "n_ring_px": 393236
+  },
+  "dish_h_med_mm": 12.305621502090553,
+  "volumes": [
+   [
+    "kiwi",
+    98.801
+   ],
+   [
+    "sweet potato",
+    257.998
+   ]
+  ],
+  "source": "$S/frozen/real/runs/STM_R/real/20261017_212836_scan.json"
+ },
+ "STM_R/20261017_213105_scan": {
+  "path": "stored masks, masks first (gate g1)",
+  "refine": {
+   "mode": "refine",
+   "reason": null,
+   "mask_note": null,
+   "n_views": 35,
+   "hold_rms0_mm": 2.562864062469394,
+   "hold_rms1_mm": 1.8689741412983947,
+   "hold_obj_rms0_mm": 2.858471597362785,
+   "hold_obj_rms1_mm": 1.8944010131380276,
+   "gain_all": 0.2707478446993463,
+   "gain_obj": 0.33726785500132495,
+   "gain_food": 0.3132496557250195,
+   "gain_sil": 0.4650580338032435,
+   "move_mm_med": 7.817725988479258,
+   "move_mm_max": 11.924770524017264,
+   "rot_deg_max": 2.1787788882712023,
+   "sigma_hat_mm": 3.3107842783992503
+  },
+  "carve": {
+   "mode": "auto",
+   "used": true,
+   "why": "207 views, azimuth gap 147 deg, sigma 4.5 mm",
+   "sigma_mm": 4.489862243559283,
+   "margin_mm": 4.489862243559283,
+   "gate_centre": "food"
+  },
+  "mask_evidence": {
+   "support_local": true,
+   "halo_fix": false,
+   "mask_carve": false,
+   "n_mask_views": 207,
+   "n_ring_px": 314818
+  },
+  "dish_h_med_mm": 5.404251952302514,
+  "volumes": [
+   [
+    "sweet potato",
+    248.742
+   ],
+   [
+    "kiwi",
+    90.047
+   ]
+  ],
+  "source": "$S/frozen/real/runs/STM_R/real/20261017_213105_scan.json"
+ }
+}

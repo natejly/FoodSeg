@@ -1,0 +1,95 @@
+{
+ "scene": "s902016",
+ "cap": "T0",
+ "scan_dir": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/segbench/scans/s902016",
+ "stored": {
+  "items": [
+   {
+    "gid": 1,
+    "n_mask_ids": 1,
+    "name": "gyoza",
+    "volume_ml": 29.111544914251304
+   },
+   {
+    "gid": 2,
+    "n_mask_ids": 1,
+    "name": "gyoza",
+    "volume_ml": 33.8281136341061
+   },
+   {
+    "gid": 3,
+    "n_mask_ids": 1,
+    "name": "gyoza",
+    "volume_ml": 28.873696558349096
+   },
+   {
+    "gid": 4,
+    "n_mask_ids": 1,
+    "name": "falafel",
+    "volume_ml": 33.070229040885536
+   },
+   {
+    "gid": 5,
+    "n_mask_ids": 1,
+    "name": "cauliflower",
+    "volume_ml": 107.20025241128872
+   }
+  ],
+  "refine_mode": "refine",
+  "refine_reason": null,
+  "gain_all": 0.5677138716727037,
+  "sigma_hat_mm": 8.033750142479757,
+  "carve_used": true,
+  "carve_sigma_mm": 6.459993631312919,
+  "mask_evidence": {
+   "support_local": true,
+   "halo_fix": false,
+   "mask_carve": false,
+   "n_mask_views": 24,
+   "n_ring_px": 38841
+  }
+ },
+ "live": {
+  "items": [
+   {
+    "gid": 1,
+    "n_mask_ids": 1,
+    "name": "gyoza",
+    "volume_ml": 30.071883440967973
+   },
+   {
+    "gid": 2,
+    "n_mask_ids": 1,
+    "name": "gyoza",
+    "volume_ml": 34.19955600914422
+   },
+   {
+    "gid": 3,
+    "n_mask_ids": 1,
+    "name": "gyoza",
+    "volume_ml": 28.32775203266446
+   },
+   {
+    "gid": 4,
+    "n_mask_ids": 1,
+    "name": "falafel",
+    "volume_ml": 32.00372014348571
+   },
+   {
+    "gid": 5,
+    "n_mask_ids": 1,
+    "name": "cauliflower",
+    "volume_ml": 106.35689213261797
+   }
+  ],
+  "refine_mode": "refine",
+  "refine_reason": null,
+  "gain_all": 0.5621677824197853,
+  "sigma_hat_mm": 8.033750142479757,
+  "carve_used": true,
+  "carve_sigma_mm": 6.299004246615532,
+  "mask_evidence": {}
+ },
+ "ok": true,
+ "seconds": 107.4
+}

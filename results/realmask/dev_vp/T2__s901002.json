@@ -1,0 +1,59 @@
+{
+ "scene": "s901002",
+ "cap": "T2",
+ "scan_dir": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/lowring/arms/T2/scans/s901002",
+ "stored": {
+  "items": [
+   {
+    "gid": 1,
+    "n_mask_ids": 1,
+    "name": "avocado",
+    "volume_ml": 88.58943636380407
+   },
+   {
+    "gid": 2,
+    "n_mask_ids": 1,
+    "name": "peach",
+    "volume_ml": 207.8902746945681
+   }
+  ],
+  "refine_mode": "refine",
+  "refine_reason": null,
+  "gain_all": 0.5625913781228095,
+  "sigma_hat_mm": 8.482570278172071,
+  "carve_used": true,
+  "carve_sigma_mm": 2.932696781861947,
+  "mask_evidence": {
+   "support_local": true,
+   "halo_fix": false,
+   "mask_carve": false,
+   "n_mask_views": 32,
+   "n_ring_px": 32167
+  }
+ },
+ "live": {
+  "items": [
+   {
+    "gid": 1,
+    "n_mask_ids": 1,
+    "name": "avocado",
+    "volume_ml": 86.78367269497409
+   },
+   {
+    "gid": 2,
+    "n_mask_ids": 1,
+    "name": "peach",
+    "volume_ml": 204.69991714092683
+   }
+  ],
+  "refine_mode": "refine",
+  "refine_reason": null,
+  "gain_all": 0.5582360162537701,
+  "sigma_hat_mm": 8.482570278172071,
+  "carve_used": true,
+  "carve_sigma_mm": 2.9030762046337406,
+  "mask_evidence": {}
+ },
+ "ok": true,
+ "seconds": 152.1
+}

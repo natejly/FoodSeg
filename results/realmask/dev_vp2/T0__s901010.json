@@ -1,0 +1,83 @@
+{
+ "scene": "s901010",
+ "cap": "T0",
+ "scan_dir": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3dplate/pilot_v2/scans/s901010",
+ "sl_off": {
+  "items": [
+   {
+    "gid": 1,
+    "n_mask_ids": 1,
+    "name": "chicken nugget",
+    "volume_ml": 30.199399875078193
+   },
+   {
+    "gid": 2,
+    "n_mask_ids": 1,
+    "name": "chicken nugget",
+    "volume_ml": 26.255534011988814
+   },
+   {
+    "gid": 3,
+    "n_mask_ids": 1,
+    "name": "tofu",
+    "volume_ml": 18.921436132211205
+   },
+   {
+    "gid": 4,
+    "n_mask_ids": 1,
+    "name": "broccoli",
+    "volume_ml": 55.76391096987122
+   }
+  ],
+  "refine_mode": "refine",
+  "refine_reason": null,
+  "gain_all": 0.679074072686485,
+  "sigma_hat_mm": 8.169791818415922,
+  "carve_used": true,
+  "carve_sigma_mm": 7.09648876605128,
+  "mask_evidence": {}
+ },
+ "rf_off": {
+  "items": [
+   {
+    "gid": 1,
+    "n_mask_ids": 1,
+    "name": "chicken nugget",
+    "volume_ml": 19.442590854820732
+   },
+   {
+    "gid": 2,
+    "n_mask_ids": 1,
+    "name": "chicken nugget",
+    "volume_ml": 14.475718475361905
+   },
+   {
+    "gid": 3,
+    "n_mask_ids": 1,
+    "name": "tofu",
+    "volume_ml": 6.082556056294413
+   },
+   {
+    "gid": 4,
+    "n_mask_ids": 1,
+    "name": "broccoli",
+    "volume_ml": 43.28563660941222
+   }
+  ],
+  "refine_mode": "refused",
+  "refine_reason": "gain_all 0.675 gain_obj 0.728 food None sil None max_move 27 mm 8.2 deg",
+  "gain_all": 0.6745806612816464,
+  "sigma_hat_mm": 8.169791818415922,
+  "carve_used": true,
+  "carve_sigma_mm": 8.149250445222533,
+  "mask_evidence": {
+   "support_local": true,
+   "halo_fix": false,
+   "mask_carve": false,
+   "n_mask_views": 24,
+   "n_ring_px": 45467
+  }
+ },
+ "ok": true,
+ "seconds": 172.4
+}

@@ -1,0 +1,71 @@
+{
+ "scene": "s902044",
+ "cap": "T2",
+ "scan_dir": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/lowring/arms/T2/scans/s902044",
+ "stored": {
+  "items": [
+   {
+    "gid": 1,
+    "n_mask_ids": 1,
+    "name": "gyoza",
+    "volume_ml": 37.48315304512865
+   },
+   {
+    "gid": 2,
+    "n_mask_ids": 1,
+    "name": "muffin",
+    "volume_ml": 41.98379551230489
+   },
+   {
+    "gid": 3,
+    "n_mask_ids": 1,
+    "name": "chicken tender",
+    "volume_ml": 48.388637015021885
+   }
+  ],
+  "refine_mode": "refine",
+  "refine_reason": null,
+  "gain_all": 0.48167467378775364,
+  "sigma_hat_mm": 9.047035819379383,
+  "carve_used": false,
+  "carve_sigma_mm": 14.099291391237081,
+  "mask_evidence": {
+   "support_local": true,
+   "halo_fix": false,
+   "mask_carve": false,
+   "n_mask_views": 32,
+   "n_ring_px": 45813
+  }
+ },
+ "live": {
+  "items": [
+   {
+    "gid": 1,
+    "n_mask_ids": 1,
+    "name": "gyoza",
+    "volume_ml": 37.7739623319757
+   },
+   {
+    "gid": 2,
+    "n_mask_ids": 1,
+    "name": "muffin",
+    "volume_ml": 42.75215266979936
+   },
+   {
+    "gid": 3,
+    "n_mask_ids": 1,
+    "name": "chicken tender",
+    "volume_ml": 48.693568329370684
+   }
+  ],
+  "refine_mode": "refine",
+  "refine_reason": null,
+  "gain_all": 0.48049805954694746,
+  "sigma_hat_mm": 9.047035819379383,
+  "carve_used": false,
+  "carve_sigma_mm": 14.110478948772156,
+  "mask_evidence": {}
+ },
+ "ok": true,
+ "seconds": 239.8
+}

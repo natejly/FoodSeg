@@ -1,0 +1,71 @@
+{
+ "scene": "s902048",
+ "cap": "T2",
+ "scan_dir": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/lowring/arms/T2/scans/s902048",
+ "stored": {
+  "items": [
+   {
+    "gid": 1,
+    "n_mask_ids": 1,
+    "name": "gyoza",
+    "volume_ml": 23.435793191146487
+   },
+   {
+    "gid": 2,
+    "n_mask_ids": 1,
+    "name": "meatloaf",
+    "volume_ml": 88.53587795272031
+   },
+   {
+    "gid": 3,
+    "n_mask_ids": 1,
+    "name": "melons",
+    "volume_ml": 37.30017724442034
+   }
+  ],
+  "refine_mode": "refine",
+  "refine_reason": null,
+  "gain_all": 0.5641513944410437,
+  "sigma_hat_mm": 7.6384031867302244,
+  "carve_used": false,
+  "carve_sigma_mm": 13.158824490185125,
+  "mask_evidence": {
+   "support_local": true,
+   "halo_fix": false,
+   "mask_carve": false,
+   "n_mask_views": 32,
+   "n_ring_px": 46050
+  }
+ },
+ "live": {
+  "items": [
+   {
+    "gid": 1,
+    "n_mask_ids": 1,
+    "name": "gyoza",
+    "volume_ml": 23.19215756505936
+   },
+   {
+    "gid": 2,
+    "n_mask_ids": 1,
+    "name": "meatloaf",
+    "volume_ml": 86.8746495952204
+   },
+   {
+    "gid": 3,
+    "n_mask_ids": 1,
+    "name": "melons",
+    "volume_ml": 36.48243026691116
+   }
+  ],
+  "refine_mode": "refine",
+  "refine_reason": null,
+  "gain_all": 0.5579151415523467,
+  "sigma_hat_mm": 7.6384031867302244,
+  "carve_used": false,
+  "carve_sigma_mm": 12.957201467542605,
+  "mask_evidence": {}
+ },
+ "ok": true,
+ "seconds": 277.4
+}

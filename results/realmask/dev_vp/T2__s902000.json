@@ -1,0 +1,95 @@
+{
+ "scene": "s902000",
+ "cap": "T2",
+ "scan_dir": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/lowring/arms/T2/scans/s902000",
+ "stored": {
+  "items": [
+   {
+    "gid": 1,
+    "n_mask_ids": 1,
+    "name": "falafel",
+    "volume_ml": 26.224431756627546
+   },
+   {
+    "gid": 2,
+    "n_mask_ids": 1,
+    "name": "chicken nugget",
+    "volume_ml": 27.47231888306979
+   },
+   {
+    "gid": 3,
+    "n_mask_ids": 1,
+    "name": "avocado",
+    "volume_ml": 75.13888501001928
+   },
+   {
+    "gid": 4,
+    "n_mask_ids": 1,
+    "name": "tomato slice",
+    "volume_ml": 33.86429368895824
+   },
+   {
+    "gid": 5,
+    "n_mask_ids": 1,
+    "name": "muffin",
+    "volume_ml": 40.37398147485115
+   }
+  ],
+  "refine_mode": "refine",
+  "refine_reason": null,
+  "gain_all": 0.47016148745621655,
+  "sigma_hat_mm": 5.54396339687945,
+  "carve_used": false,
+  "carve_sigma_mm": 16.043749840266745,
+  "mask_evidence": {
+   "support_local": true,
+   "halo_fix": false,
+   "mask_carve": false,
+   "n_mask_views": 32,
+   "n_ring_px": 31647
+  }
+ },
+ "live": {
+  "items": [
+   {
+    "gid": 1,
+    "n_mask_ids": 1,
+    "name": "falafel",
+    "volume_ml": 25.38295077883079
+   },
+   {
+    "gid": 2,
+    "n_mask_ids": 1,
+    "name": "chicken nugget",
+    "volume_ml": 26.93333747348938
+   },
+   {
+    "gid": 3,
+    "n_mask_ids": 1,
+    "name": "avocado",
+    "volume_ml": 73.25751423566724
+   },
+   {
+    "gid": 4,
+    "n_mask_ids": 1,
+    "name": "tomato slice",
+    "volume_ml": 33.694577494960036
+   },
+   {
+    "gid": 5,
+    "n_mask_ids": 1,
+    "name": "muffin",
+    "volume_ml": 39.36358579798164
+   }
+  ],
+  "refine_mode": "refine",
+  "refine_reason": null,
+  "gain_all": 0.4685861670635807,
+  "sigma_hat_mm": 5.54396339687945,
+  "carve_used": false,
+  "carve_sigma_mm": 16.081519032465575,
+  "mask_evidence": {}
+ },
+ "ok": true,
+ "seconds": 267.5
+}

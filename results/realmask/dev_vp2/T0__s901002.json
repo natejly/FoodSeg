@@ -1,0 +1,59 @@
+{
+ "scene": "s901002",
+ "cap": "T0",
+ "scan_dir": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3dplate/pilot_v2/scans/s901002",
+ "sl_off": {
+  "items": [
+   {
+    "gid": 1,
+    "n_mask_ids": 1,
+    "name": "avocado",
+    "volume_ml": 99.02462321963382
+   },
+   {
+    "gid": 2,
+    "n_mask_ids": 1,
+    "name": "peach",
+    "volume_ml": 218.52450632257134
+   }
+  ],
+  "refine_mode": "refine",
+  "refine_reason": null,
+  "gain_all": 0.5645711241600481,
+  "sigma_hat_mm": 8.451416535707638,
+  "carve_used": true,
+  "carve_sigma_mm": 2.9385217075352488,
+  "mask_evidence": {}
+ },
+ "rf_off": {
+  "items": [
+   {
+    "gid": 1,
+    "n_mask_ids": 1,
+    "name": "avocado",
+    "volume_ml": 96.76341477349693
+   },
+   {
+    "gid": 2,
+    "n_mask_ids": 1,
+    "name": "peach",
+    "volume_ml": 216.03973187621713
+   }
+  ],
+  "refine_mode": "refine",
+  "refine_reason": null,
+  "gain_all": 0.5588278570660781,
+  "sigma_hat_mm": 8.451416535707638,
+  "carve_used": true,
+  "carve_sigma_mm": 2.934932582653132,
+  "mask_evidence": {
+   "support_local": true,
+   "halo_fix": false,
+   "mask_carve": false,
+   "n_mask_views": 24,
+   "n_ring_px": 26454
+  }
+ },
+ "ok": true,
+ "seconds": 183.2
+}

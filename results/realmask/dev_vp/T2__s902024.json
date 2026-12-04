@@ -1,0 +1,71 @@
+{
+ "scene": "s902024",
+ "cap": "T2",
+ "scan_dir": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/lowring/arms/T2/scans/s902024",
+ "stored": {
+  "items": [
+   {
+    "gid": 1,
+    "n_mask_ids": 1,
+    "name": "tofu",
+    "volume_ml": 25.051561592581223
+   },
+   {
+    "gid": 2,
+    "n_mask_ids": 1,
+    "name": "tofu",
+    "volume_ml": 25.170320417562323
+   },
+   {
+    "gid": 3,
+    "n_mask_ids": 1,
+    "name": "meatloaf",
+    "volume_ml": 78.0719607266255
+   }
+  ],
+  "refine_mode": "refine",
+  "refine_reason": null,
+  "gain_all": 0.5598020995045296,
+  "sigma_hat_mm": 10.114400262387155,
+  "carve_used": false,
+  "carve_sigma_mm": 13.517052124983865,
+  "mask_evidence": {
+   "support_local": true,
+   "halo_fix": false,
+   "mask_carve": false,
+   "n_mask_views": 32,
+   "n_ring_px": 39818
+  }
+ },
+ "live": {
+  "items": [
+   {
+    "gid": 1,
+    "n_mask_ids": 1,
+    "name": "tofu",
+    "volume_ml": 24.401756189287177
+   },
+   {
+    "gid": 2,
+    "n_mask_ids": 1,
+    "name": "tofu",
+    "volume_ml": 20.13364637506116
+   },
+   {
+    "gid": 3,
+    "n_mask_ids": 1,
+    "name": "meatloaf",
+    "volume_ml": 75.84375705548678
+   }
+  ],
+  "refine_mode": "refine",
+  "refine_reason": null,
+  "gain_all": 0.5585126847969346,
+  "sigma_hat_mm": 10.114400262387155,
+  "carve_used": false,
+  "carve_sigma_mm": 13.43276876958627,
+  "mask_evidence": {}
+ },
+ "ok": true,
+ "seconds": 258.2
+}

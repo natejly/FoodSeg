@@ -1,0 +1,59 @@
+{
+ "scene": "s901006",
+ "cap": "T2",
+ "scan_dir": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/lowring/arms/T2/scans/s901006",
+ "stored": {
+  "items": [
+   {
+    "gid": 1,
+    "n_mask_ids": 1,
+    "name": "egg",
+    "volume_ml": 61.92885117567755
+   },
+   {
+    "gid": 2,
+    "n_mask_ids": 1,
+    "name": "kiwi",
+    "volume_ml": 134.5224379358378
+   }
+  ],
+  "refine_mode": "refine",
+  "refine_reason": null,
+  "gain_all": 0.5054412726009163,
+  "sigma_hat_mm": 6.17548764915079,
+  "carve_used": true,
+  "carve_sigma_mm": 3.4507635319809262,
+  "mask_evidence": {
+   "support_local": true,
+   "halo_fix": false,
+   "mask_carve": false,
+   "n_mask_views": 32,
+   "n_ring_px": 30196
+  }
+ },
+ "live": {
+  "items": [
+   {
+    "gid": 1,
+    "n_mask_ids": 1,
+    "name": "egg",
+    "volume_ml": 62.680724561832136
+   },
+   {
+    "gid": 2,
+    "n_mask_ids": 1,
+    "name": "kiwi",
+    "volume_ml": 136.20648282373946
+   }
+  ],
+  "refine_mode": "refine",
+  "refine_reason": null,
+  "gain_all": 0.4981299919635803,
+  "sigma_hat_mm": 6.17548764915079,
+  "carve_used": true,
+  "carve_sigma_mm": 3.510799021526353,
+  "mask_evidence": {}
+ },
+ "ok": true,
+ "seconds": 256.1
+}

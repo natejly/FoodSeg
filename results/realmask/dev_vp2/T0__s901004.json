@@ -1,0 +1,71 @@
+{
+ "scene": "s901004",
+ "cap": "T0",
+ "scan_dir": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3dplate/pilot_v2/scans/s901004",
+ "sl_off": {
+  "items": [
+   {
+    "gid": 1,
+    "n_mask_ids": 1,
+    "name": "cookies",
+    "volume_ml": 54.00236852471781
+   },
+   {
+    "gid": 2,
+    "n_mask_ids": 1,
+    "name": "broccoli",
+    "volume_ml": 24.747361849975015
+   },
+   {
+    "gid": 3,
+    "n_mask_ids": 1,
+    "name": "tomato slice",
+    "volume_ml": 28.689367242465494
+   }
+  ],
+  "refine_mode": "refine",
+  "refine_reason": null,
+  "gain_all": 0.49408817743899125,
+  "sigma_hat_mm": 9.59737725023195,
+  "carve_used": false,
+  "carve_sigma_mm": 13.774752641328991,
+  "mask_evidence": {}
+ },
+ "rf_off": {
+  "items": [
+   {
+    "gid": 1,
+    "n_mask_ids": 1,
+    "name": "cookies",
+    "volume_ml": 53.50438070911925
+   },
+   {
+    "gid": 2,
+    "n_mask_ids": 1,
+    "name": "broccoli",
+    "volume_ml": 23.922122784278717
+   },
+   {
+    "gid": 3,
+    "n_mask_ids": 1,
+    "name": "tomato slice",
+    "volume_ml": 27.865830184013777
+   }
+  ],
+  "refine_mode": "refine",
+  "refine_reason": null,
+  "gain_all": 0.49211681366520055,
+  "sigma_hat_mm": 9.59737725023195,
+  "carve_used": false,
+  "carve_sigma_mm": 13.671804853037573,
+  "mask_evidence": {
+   "support_local": true,
+   "halo_fix": false,
+   "mask_carve": false,
+   "n_mask_views": 24,
+   "n_ring_px": 36582
+  }
+ },
+ "ok": true,
+ "seconds": 175.5
+}

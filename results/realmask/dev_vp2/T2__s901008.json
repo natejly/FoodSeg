@@ -1,0 +1,59 @@
+{
+ "scene": "s901008",
+ "cap": "T2",
+ "scan_dir": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/lowring/arms/T2/scans/s901008",
+ "sl_off": {
+  "items": [
+   {
+    "gid": 1,
+    "n_mask_ids": 1,
+    "name": "strawberry",
+    "volume_ml": 40.47958715603946
+   },
+   {
+    "gid": 2,
+    "n_mask_ids": 1,
+    "name": "cookies",
+    "volume_ml": 59.246105967635955
+   }
+  ],
+  "refine_mode": "refine",
+  "refine_reason": null,
+  "gain_all": 0.5602894889172261,
+  "sigma_hat_mm": 10.75449298272003,
+  "carve_used": false,
+  "carve_sigma_mm": 16.752662938314373,
+  "mask_evidence": {}
+ },
+ "rf_off": {
+  "items": [
+   {
+    "gid": 1,
+    "n_mask_ids": 1,
+    "name": "strawberry",
+    "volume_ml": 39.80026947641355
+   },
+   {
+    "gid": 2,
+    "n_mask_ids": 1,
+    "name": "cookies",
+    "volume_ml": 58.27875668936173
+   }
+  ],
+  "refine_mode": "refine",
+  "refine_reason": null,
+  "gain_all": 0.55956393799249,
+  "sigma_hat_mm": 10.75449298272003,
+  "carve_used": false,
+  "carve_sigma_mm": 16.776335523332683,
+  "mask_evidence": {
+   "support_local": true,
+   "halo_fix": false,
+   "mask_carve": false,
+   "n_mask_views": 32,
+   "n_ring_px": 35534
+  }
+ },
+ "ok": true,
+ "seconds": 268.2
+}

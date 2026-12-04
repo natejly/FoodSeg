@@ -1,0 +1,59 @@
+{
+ "scene": "s901000",
+ "cap": "T0",
+ "scan_dir": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3dplate/pilot_v2/scans/s901000",
+ "stored": {
+  "items": [
+   {
+    "gid": 1,
+    "n_mask_ids": 1,
+    "name": "cauliflower",
+    "volume_ml": 110.4971998047066
+   },
+   {
+    "gid": 2,
+    "n_mask_ids": 1,
+    "name": "apple",
+    "volume_ml": 221.68898251837433
+   }
+  ],
+  "refine_mode": "refine",
+  "refine_reason": null,
+  "gain_all": 0.4488042229950884,
+  "sigma_hat_mm": 8.10817874394456,
+  "carve_used": true,
+  "carve_sigma_mm": 3.4452703170184455,
+  "mask_evidence": {
+   "support_local": true,
+   "halo_fix": false,
+   "mask_carve": false,
+   "n_mask_views": 24,
+   "n_ring_px": 26826
+  }
+ },
+ "live": {
+  "items": [
+   {
+    "gid": 1,
+    "n_mask_ids": 1,
+    "name": "cauliflower",
+    "volume_ml": 111.9330567200075
+   },
+   {
+    "gid": 2,
+    "n_mask_ids": 1,
+    "name": "apple",
+    "volume_ml": 218.14291045953325
+   }
+  ],
+  "refine_mode": "refine",
+  "refine_reason": null,
+  "gain_all": 0.44391262514234187,
+  "sigma_hat_mm": 8.10817874394456,
+  "carve_used": true,
+  "carve_sigma_mm": 3.5046113922067117,
+  "mask_evidence": {}
+ },
+ "ok": true,
+ "seconds": 99.1
+}

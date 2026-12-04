@@ -1,0 +1,71 @@
+{
+ "scene": "s902028",
+ "cap": "T0",
+ "scan_dir": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/segbench/scans/s902028",
+ "sl_off": {
+  "items": [
+   {
+    "gid": 1,
+    "n_mask_ids": 1,
+    "name": "egg",
+    "volume_ml": 53.58601992100062
+   },
+   {
+    "gid": 2,
+    "n_mask_ids": 1,
+    "name": "egg",
+    "volume_ml": 63.18531026421936
+   },
+   {
+    "gid": 3,
+    "n_mask_ids": 1,
+    "name": "cinnamon roll",
+    "volume_ml": 191.81615421436945
+   }
+  ],
+  "refine_mode": "refine",
+  "refine_reason": null,
+  "gain_all": 0.526509460689403,
+  "sigma_hat_mm": 9.62217199511223,
+  "carve_used": true,
+  "carve_sigma_mm": 5.384896174719904,
+  "mask_evidence": {}
+ },
+ "rf_off": {
+  "items": [
+   {
+    "gid": 1,
+    "n_mask_ids": 1,
+    "name": "egg",
+    "volume_ml": 52.26523472958887
+   },
+   {
+    "gid": 2,
+    "n_mask_ids": 1,
+    "name": "egg",
+    "volume_ml": 62.28447193116452
+   },
+   {
+    "gid": 3,
+    "n_mask_ids": 1,
+    "name": "cinnamon roll",
+    "volume_ml": 188.50894575278434
+   }
+  ],
+  "refine_mode": "refine",
+  "refine_reason": null,
+  "gain_all": 0.5204991641388561,
+  "sigma_hat_mm": 9.62217199511223,
+  "carve_used": true,
+  "carve_sigma_mm": 5.350296666999927,
+  "mask_evidence": {
+   "support_local": true,
+   "halo_fix": false,
+   "mask_carve": false,
+   "n_mask_views": 24,
+   "n_ring_px": 32817
+  }
+ },
+ "ok": true,
+ "seconds": 179.6
+}

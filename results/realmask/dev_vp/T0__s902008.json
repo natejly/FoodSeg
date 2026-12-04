@@ -1,0 +1,95 @@
+{
+ "scene": "s902008",
+ "cap": "T0",
+ "scan_dir": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/segbench/scans/s902008",
+ "stored": {
+  "items": [
+   {
+    "gid": 1,
+    "n_mask_ids": 1,
+    "name": "broccoli",
+    "volume_ml": 35.22693126434923
+   },
+   {
+    "gid": 2,
+    "n_mask_ids": 1,
+    "name": "tomato",
+    "volume_ml": 68.612997147217
+   },
+   {
+    "gid": 3,
+    "n_mask_ids": 1,
+    "name": "gyoza",
+    "volume_ml": 37.13344747455568
+   },
+   {
+    "gid": 4,
+    "n_mask_ids": 1,
+    "name": "chicken nugget",
+    "volume_ml": 26.583876569200484
+   },
+   {
+    "gid": 5,
+    "n_mask_ids": 1,
+    "name": "tofu",
+    "volume_ml": 44.652881078803105
+   }
+  ],
+  "refine_mode": "refused",
+  "refine_reason": "gain_all 0.585 gain_obj 0.630 food 0.5737884361706982 sil 0.8341646425140409 max_move 41 mm 8.2 deg",
+  "gain_all": 0.5847714047048844,
+  "sigma_hat_mm": 7.584770817939594,
+  "carve_used": true,
+  "carve_sigma_mm": 9.551825717206974,
+  "mask_evidence": {
+   "support_local": true,
+   "halo_fix": false,
+   "mask_carve": false,
+   "n_mask_views": 24,
+   "n_ring_px": 36767
+  }
+ },
+ "live": {
+  "items": [
+   {
+    "gid": 1,
+    "n_mask_ids": 1,
+    "name": "broccoli",
+    "volume_ml": 32.46777347812531
+   },
+   {
+    "gid": 2,
+    "n_mask_ids": 1,
+    "name": "tomato",
+    "volume_ml": 72.17702919798218
+   },
+   {
+    "gid": 3,
+    "n_mask_ids": 1,
+    "name": "gyoza",
+    "volume_ml": 28.159728280609457
+   },
+   {
+    "gid": 4,
+    "n_mask_ids": 1,
+    "name": "chicken nugget",
+    "volume_ml": 17.301481432633917
+   },
+   {
+    "gid": 5,
+    "n_mask_ids": 1,
+    "name": "tofu",
+    "volume_ml": 18.33727811321896
+   }
+  ],
+  "refine_mode": "refine",
+  "refine_reason": null,
+  "gain_all": 0.5802500196576222,
+  "sigma_hat_mm": 7.584770817939594,
+  "carve_used": false,
+  "carve_sigma_mm": 13.608946012178343,
+  "mask_evidence": {}
+ },
+ "ok": true,
+ "seconds": 106.1
+}

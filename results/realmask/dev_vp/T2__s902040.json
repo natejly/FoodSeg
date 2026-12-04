@@ -1,0 +1,71 @@
+{
+ "scene": "s902040",
+ "cap": "T2",
+ "scan_dir": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/lowring/arms/T2/scans/s902040",
+ "stored": {
+  "items": [
+   {
+    "gid": 1,
+    "n_mask_ids": 1,
+    "name": "sausages",
+    "volume_ml": 79.02037566273066
+   },
+   {
+    "gid": 2,
+    "n_mask_ids": 1,
+    "name": "strawberry",
+    "volume_ml": 33.11169415694856
+   },
+   {
+    "gid": 3,
+    "n_mask_ids": 1,
+    "name": "falafel",
+    "volume_ml": 25.064831984465375
+   }
+  ],
+  "refine_mode": "refine",
+  "refine_reason": null,
+  "gain_all": 0.6218065934879591,
+  "sigma_hat_mm": 5.977139961323335,
+  "carve_used": false,
+  "carve_sigma_mm": 12.523557798192414,
+  "mask_evidence": {
+   "support_local": true,
+   "halo_fix": false,
+   "mask_carve": false,
+   "n_mask_views": 32,
+   "n_ring_px": 42802
+  }
+ },
+ "live": {
+  "items": [
+   {
+    "gid": 1,
+    "n_mask_ids": 1,
+    "name": "sausages",
+    "volume_ml": 78.68217475311033
+   },
+   {
+    "gid": 2,
+    "n_mask_ids": 1,
+    "name": "strawberry",
+    "volume_ml": 32.93154342466185
+   },
+   {
+    "gid": 3,
+    "n_mask_ids": 1,
+    "name": "falafel",
+    "volume_ml": 25.197335899142317
+   }
+  ],
+  "refine_mode": "refine",
+  "refine_reason": null,
+  "gain_all": 0.6202141466040756,
+  "sigma_hat_mm": 5.977139961323335,
+  "carve_used": false,
+  "carve_sigma_mm": 12.47099648438999,
+  "mask_evidence": {}
+ },
+ "ok": true,
+ "seconds": 273.0
+}

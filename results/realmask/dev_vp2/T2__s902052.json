@@ -1,0 +1,59 @@
+{
+ "scene": "s902052",
+ "cap": "T2",
+ "scan_dir": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/lowring/arms/T2/scans/s902052",
+ "sl_off": {
+  "items": [
+   {
+    "gid": 1,
+    "n_mask_ids": 1,
+    "name": "cauliflower",
+    "volume_ml": 92.8649406632193
+   },
+   {
+    "gid": 2,
+    "n_mask_ids": 1,
+    "name": "egg",
+    "volume_ml": 59.436236594854016
+   }
+  ],
+  "refine_mode": "refused",
+  "refine_reason": "gain_all 0.536 gain_obj 0.605 food 0.4753305234083953 sil 0.6271220391402164 max_move 38 mm 8.2 deg",
+  "gain_all": 0.5355738430044511,
+  "sigma_hat_mm": 5.911657917892377,
+  "carve_used": true,
+  "carve_sigma_mm": 10.506927552701882,
+  "mask_evidence": {}
+ },
+ "rf_off": {
+  "items": [
+   {
+    "gid": 1,
+    "n_mask_ids": 1,
+    "name": "cauliflower",
+    "volume_ml": 92.8649406632193
+   },
+   {
+    "gid": 2,
+    "n_mask_ids": 1,
+    "name": "egg",
+    "volume_ml": 59.436236594854016
+   }
+  ],
+  "refine_mode": "refused",
+  "refine_reason": "gain_all 0.533 gain_obj 0.610 food None sil None max_move 41 mm 8.8 deg",
+  "gain_all": 0.5327844581434988,
+  "sigma_hat_mm": 5.911657917892377,
+  "carve_used": true,
+  "carve_sigma_mm": 10.506927552701882,
+  "mask_evidence": {
+   "support_local": true,
+   "halo_fix": false,
+   "mask_carve": false,
+   "n_mask_views": 32,
+   "n_ring_px": 32237
+  }
+ },
+ "ok": true,
+ "seconds": 295.7
+}
