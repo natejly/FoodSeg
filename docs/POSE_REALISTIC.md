@@ -349,3 +349,10 @@ Descriptive supplement on the estimator gate. Sections 4 and 5, the labels and t
 4. In gate G4, "sigma is unchanged" is graded like G2, in mm (1e-6 mm, then 0.1 % of sigma for the ENV-DRIFT flag). A G4 STOP withholds the twin tables and never a label.
 5. A G5 STOP is recorded in the status line and does not fail the job; an errored, missing or rowless dual result does.
 6. The sigma hook also installs a pass-through recorder on `foodscan.run_meal.depth_views` (no value changed, no file of `foodscan/` touched) to attribute views to frames. A median read off the 0.1 mm histograms can differ from the exact value by up to 0.074 mm in degenerate cases; a difference above 0.05 mm is printed as MISMATCH.
+
+### A5 (2026-12-04, planner; written after the pre-flight of the first submission failed, before any variant scan, run or number of this study exists)
+
+1. What happened. The first submission (deploy `code_1141de5f`) stopped at gate G1 in `par_pre`: 65 of the 84 scans were found and all 65 passed (maximum difference 0.0); the 19 missing scans are T0 scenes. Slurm cancelled the five dependent jobs before any task started. Nothing was generated, run or scored.
+2. Correction of section 3. The T0 arm is the set of stock scans that the lowring study used, listed in `$S/lowring/lists/T0.txt` (for the 21 plates: 15 under `$S/segbench/scans`, 6 under `$S/mf3dplate/pilot_v2/scans`), not `$S/lowring/arms/T0/scans`, which holds three pilot scenes only. T2, T6s and T6 are under `$S/lowring/arms/<arm>` as declared.
+3. The scans and specs of all four arms are reached through a link farm `$S/par/orig/<arm>/{scans,specs}/<scene>` (symbolic links to the directories above, built by `par_pre` from the lowring lists). Every input stays read-only. Gate G1 must pass on all 84 scans before anything else runs, as declared.
+4. Nothing else changes: model, conditions, metric, gates, reading rule and tiers are as amended by A1 to A4. The dual job (A2 item 3), which needs T2, T6s and T6 only, is submitted on its own from the first deploy; `par_gen` of the resubmitted chain starts when it has ended, so that one array runs at a time (A4 item 2).
