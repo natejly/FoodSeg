@@ -310,6 +310,21 @@ runs `xcodegen generate` and then greps the project for them.
 12. Phone performance and heat over a 90-180 s scan with the guide on (analysis at 4 Hz including the new item-component pass, 13 hash lookups per food voxel): `coverage.framesDropped` in `meta.json`, and `savedFrames` / duration against a Free-scan or Off scan of similar length.
 13. (added 2026-12-04, MAIN/realready) `CoverageViews.swift:68` guidance `Text`: the "Lower the phone and scan the left side. Keep cups, glasses, bottles and shakers 50 cm from the plate." line is about 100 characters at `.callout.bold()` in `maxWidth: 170`, about 6 lines: do the ring, this box and the Re-centre button still fit in landscape on the iPhone?
 
+### 6.2 Every line changed in the app sources after the Mac kit was written (track MAIN/realready, 2026-12-04, commit 10afe3d2; for the owner's first build)
+
+One Foundation-only core file, nothing Apple-specific, no glue (`ContentView.swift`, `CoverageViews.swift`, `CoverageController.swift`, `ScanRecorder.swift`, `FrameWriter.swift` are untouched). The hint reaches the screen through the existing `a.guidance.text` -> `guidanceText` -> `Text(coverage.guidanceText)` path.
+
+| file : lines | change |
+|---|---|
+| `capture-app/Sources/Coverage/CoverageGuidance.swift` : 32-35 | four new doc-comment lines (the source of the number, "simulation-based, not checked on a real scan") |
+| same : 36 | `static let tallObjectClearanceCm = 50` |
+| same : 37 | `static let lowBandHint = "Keep cups, glasses, bottles and shakers 50 cm from the plate."` |
+| same : 93 (was 87) | `.lowerAndScan` text: `"Lower the phone and scan \(place)"` -> `"Lower the phone and scan \(place). \(lowBandHint)"` (the only guidance line that carries the hint; `.keepLowAndScan`, `.covered` and every other line are unchanged) |
+| `capture-app/CoverageCore/Tests/CoverageCoreTests/ReconcileTests.swift` | one new test, `testLowBandRequestCarriesTheTallObjectHint` (SwiftPM / `build_mac.sh --core-tests` only; not part of the app) |
+| `capture-app/scripts/build_mac.sh` : 5, 77; `capture-app/FIRST_BUILD.md` : 14, 18 | text only: the expected test count is now 29, and the smoke test mentions the longer guidance line |
+
+The first Mac check of this change is item 13 of the list above: does the longer line (about 100 characters at `.callout.bold()` in a 170 pt box) still fit beside the ring in landscape? Everything else was checked on Linux (29 tests, 0 failures: `results/realready/coverage_core_tests.txt`).
+
 ## 7. First build and test on a Mac and an iPhone (checklist)
 
 The build steps are scripted: `capture-app/scripts/build_mac.sh --core-tests` (prerequisite checks, `xcodegen generate`, the 28 core tests under Apple's

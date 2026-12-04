@@ -65,7 +65,9 @@ case $STAGE in all|validate|upload|early-upload|submit|wait|fetch|score) ;; *) e
 [ -n "$ID" ] || ID=$(basename "$SESSION")
 if [ -z "$SCANS_ROOT" ]; then if [ -d "$SESSION/scans" ]; then SCANS_ROOT=$SESSION/scans; else SCANS_ROOT=$SESSION; fi; fi
 ITEMS=$SESSION/items.csv; SCANS=$SESSION/scans.csv; PLATES=$SESSION/plates.csv; PARTS=$SESSION/parts.csv
-for f in "$ITEMS" "$SCANS"; do [ -f "$f" ] || { echo "missing sheet: $f (a session folder holds items.csv and scans.csv, optionally plates.csv and parts.csv)"; exit 64; }; done
+if [ "$STAGE" != early-upload ]; then   # the early upload needs no sheets
+  for f in "$ITEMS" "$SCANS"; do [ -f "$f" ] || { echo "missing sheet: $f (a session folder holds items.csv and scans.csv, optionally plates.csv and parts.csv)"; exit 64; }; done
+fi
 mkdir -p "$OUT/steps" "$OUT/chain"
 LOG=$OUT/run_session.log
 log() { printf '%s %s\n' "$(date '+%F %T %Z')" "$*" | tee -a "$LOG"; }
@@ -271,6 +273,7 @@ if want score || [ "$STAGE" = all ]; then
   DRV cost --fetch "$OUT/fetch" --plan "$OUT/plan/plan.json" --out "$OUT/results/cost.json" > "$OUT/results/cost.txt" 2>&1 || true
   cp "$OUT/plan/plan.json" "$OUT/results/plan.json"; cp "$OUT/validate.txt" "$OUT/results/validate.txt"; [ -f "$OUT/kcal_check.txt" ] && cp "$OUT/kcal_check.txt" "$OUT/results/kcal_check.txt"
   [ -f "$OUT/fetch/stage_status.json" ] && cp "$OUT/fetch/stage_status.json" "$OUT/results/stage_status.json"
+  DRV adapter-check --fetch "$OUT/fetch" --out "$OUT/results" 2>&1 | head -3 | tee -a "$LOG"
   if [ "$REHEARSAL" = 1 ]; then DRV reproduce --fetch "$OUT/fetch" --out "$OUT/results" 2>&1 | tail -30 | tee -a "$LOG"; fi
   if [ -n "$PUBLISH" ]; then mkdir -p "$PUBLISH"; cp -r "$OUT/results/." "$PUBLISH/"; log "tables copied to $PUBLISH (no scans, no raw run files)"; fi
   log "DONE: $OUT/results/SUMMARY.md  (every pipeline x order: tables/<frozen|shipped>/<automatic|masks-first>; per_scan_log.md; failed_scans.md)"

@@ -153,6 +153,16 @@ def stage_times(logs: Path, jobs: list[str]) -> list[dict]:
     return rows
 
 
+def namer_times(root: Path, caps: list[str]) -> list[dict]:
+    """The 8B namer prints no time, but its result file records it (`seconds`)."""
+    rows = []
+    for cap, _, sd in read_lists(root, caps):
+        j = _json(root / "names8b" / cap / f"{sd.name}.json")
+        if j and isinstance(j.get("seconds"), (int, float)):
+            rows.append({"stage": "names8b", "arm": "", "cap": cap, "scan": sd.name, "seconds": float(j["seconds"]), "log": f"names8b/{cap}/{sd.name}.json"})
+    return rows
+
+
 def gpu_markers(logs: Path, jobs: list[str]) -> list[str]:
     out = []
     for f in log_files(logs, jobs):
@@ -193,7 +203,7 @@ def collect(root: Path, m_root: Path, out: Path, logs: Path, jobs: list[str], ca
             shutil.copy2(src, out / name)
     status = stage_status(root, m_root, caps)
     (out / "stage_status.json").write_text(json.dumps(status, indent=1))
-    rows = stage_times(logs, jobs)
+    rows = stage_times(logs, jobs) + namer_times(root, caps)
     with (out / "stage_times.csv").open("w", newline="") as f:
         w = csv.DictWriter(f, fieldnames=["stage", "arm", "cap", "scan", "seconds", "log"])
         w.writeheader()

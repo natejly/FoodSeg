@@ -217,6 +217,21 @@ def test_items_are_listed_largest_first_so_the_sealed_matcher_takes_the_largest_
     assert S.match_items(truth, sealed["items"], "hybrid")["a"]["volume_ml"] == 0.4                      # runner order: the fragment would have been the match
 
 
+@pytest.mark.skipif(not (REAL_AUTO / "runs" / "FROZEN1" / "real" / f"{SCAN1}.json").exists(), reason="results/famm/real not present")
+def test_adapter_check_reads_the_real_runs_identically_and_lists_what_differs(tmp_path):
+    shutil.copytree(REAL_AUTO / "runs", tmp_path / "root" / "runs")
+    shutil.copytree(REAL_M / "runs", tmp_path / "root_m" / "runs")
+    res = D.adapter_check(tmp_path)
+    assert res["cells"] == 8 and res["identical"] == 8 and res["differ"] == [] and res["sealed_failed"] == []
+    _run_json(tmp_path / "root", "E01", {"scene": "E01", "error": "boom"}, arm="FROZEN1")                  # a crashed cell: the sealed adapter calls it an empty result
+    bad = D.adapter_check(tmp_path)
+    assert bad["cells"] == 9 and bad["identical"] == 8 and [d["scan"] for d in bad["differ"]] == ["E01"]
+    assert bad["differ"][0]["sealed"]["error"] is None and bad["differ"][0]["corrected"]["error"].startswith("pipeline error")
+    _run_json(tmp_path / "root", "U01", "{not json", arm="BASE")                                          # an unreadable file stops the sealed adapter for the whole arm
+    worse = D.adapter_check(tmp_path)
+    assert [f["arm"] for f in worse["sealed_failed"]] == ["BASE"] and "unreadable" in D.adapter_check_md(worse) or "stopped" in D.adapter_check_md(worse)
+
+
 # ------------------------------------------------------------------------------------------------------------ plan, disk
 
 def _fake_scan(root: Path, name: str, frames: int):
@@ -415,6 +430,8 @@ def test_reproduce_passes_on_the_committed_real_runs_and_fails_on_a_changed_one(
     assert res["pass"] and set(res["combos"]) == {"frozen / automatic", "frozen / masks-first", "shipped / automatic", "shipped / masks-first"}
     assert all(o["n"] == 4 for o in res["combos"].values())
     assert res["combos"]["frozen / automatic"]["max_abs_dvol_ml"] == pytest.approx(0.0, abs=1e-9)
+    rk = res["reference_kcal"]                                                                            # the explicit-level reference agrees with the sealed table for kiwi and sweet potato
+    assert len(rk) in (0, 2) and all(abs(r["diff"]) < 1e-9 and r["exact_local_row"] for r in rk)
     f = fetch / "root" / "runs" / "FROZEN1" / "real" / f"{SCAN2}.json"
     j = json.loads(f.read_text())
     j["items"][0]["volume_pipeline_ml"] += 0.5
@@ -439,6 +456,7 @@ def test_remote_collect_and_stage_status(tmp_path):
         (root / "runs" / arm / "real" / "scanA.masks").mkdir()
         (root / "runs" / arm / "real" / "scanA.masks" / "instances.json").write_text("{}")
     (root / "runs" / "FROZEN1" / "real" / "scanA.lift.npz").write_bytes(b"1234")
+    (root / "names8b" / "G00" / "scanA.json").write_text(json.dumps({"names": ["kiwi"], "items": [], "seconds": 4.2}))
     _run_json(root, "scanF", {"error": "boom"}, arm="SEG")                                                # a free scan: arms SEG / BASE
     logs = tmp_path / "logs"
     logs.mkdir()
@@ -454,10 +472,33 @@ def test_remote_collect_and_stage_status(tmp_path):
     assert (out / "DONE").exists() and (out / "root" / "runs" / "FROZEN1" / "real" / "scanA.json").exists() and not list((out / "root").rglob("*.npz"))
     times = list(csv.DictReader((out / "stage_times.csv").open()))
     assert {(t["stage"], t["arm"], t["scan"], t["seconds"]) for t in times} == {("dump", "", "scanA", "131.0"), ("run", "FROZEN1", "scanA", "225.1"), ("run", "CAP", "scanA", "130.0"),
-                                                                              ("run-M", "FROZEN1", "scanA", "140.0"), ("lift-a", "", "scanA", "124.6")}
+                                                                              ("run-M", "FROZEN1", "scanA", "140.0"), ("lift-a", "", "scanA", "124.6"), ("names8b", "", "scanA", "4.2")}
     assert "H200" in (out / "gpu_markers.txt").read_text()
     cr = D.cost_report(out, {"units": [{"folder": "scanA", "frames": 292}]})                               # the cost report keeps the arms apart
     assert cr["stages"]["run FROZEN1"]["seconds_per_frame"] == pytest.approx(225.1 / 292, abs=1e-3) and "run CAP" in cr["stages"]
+
+
+def test_fit_cost_reads_per_frame_and_fixed_costs_from_a_collected_chain(tmp_path):
+    fetch = tmp_path / "fetch"
+    fetch.mkdir()
+    rows = [("prep", "", "G00", "scanA", 100.0, "rs_cpu-1_0.out"), ("dump", "", "G00", "scanA", 200.0, "rs_gpu_a-77.out"), ("names8b", "", "G00", "scanA", 6.0, "names8b/G00/scanA.json"),
+            ("lift-a", "", "G00", "scanA", 150.0, "rs_cpu-2_0.out"), ("dumpb", "", "G00", "scanA", 30.0, "rs_gpu_b-78.out"), ("run", "FROZEN1", "G00", "scanA", 250.0, "rs_cpu-3_0.out"),
+            ("run", "CAP", "G00", "scanA", 100.0, "rs_cpu-3_0.out"), ("run-M", "FROZEN1", "G00", "scanA", 200.0, "rs_cpu-4_0.out"), ("run-M", "CAP", "G00", "scanA", 90.0, "rs_cpu-4_0.out")]
+    with (fetch / "stage_times.csv").open("w", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(["stage", "arm", "cap", "scan", "seconds", "log"])
+        w.writerows(rows)
+    gpu = "billing=240,cpu=6,gres/gpu:h200=1,gres/gpu=1,mem=80G,node=1"
+    (fetch / "accounting.psv").write_text(f"77|rs_gpu_a|gpu_h200|{gpu}|400|00:00:00||COMPLETED|0:0|s|e|n1\n78|rs_gpu_b|gpu_h200|{gpu}|500|00:00:00||COMPLETED|0:0|s|e|n1\n"
+                                          f"79|rs_kfb|gpu_h200|{gpu}|120|00:00:00||COMPLETED|0:0|s|e|n1\n")
+    plan = {"units": [{"folder": "scanA", "frames": 100}], "total_frames": 100, "session_id": "t"}
+    c = D.fit_cost(fetch, plan)
+    assert c["prep"] == 1.0 and c["dump_a"] == 2.0 and c["lift_a"] == 1.5 and c["dump_b"] == 0.3 and c["run"] == 2.5 and c["run_shipped"] == 1.0 and c["run_m"] == 2.0 and c["run_shipped_m"] == 0.9
+    assert c["namer_per_scan_s"] == 6.0 and c["gpu_a_fixed_s"] == pytest.approx(400 - 200 - 6) and c["gpu_b_fixed_s"] == pytest.approx(500 - 30) and c["kfb_s"] == 120.0
+    assert "h200" in c["source"] and set(D.DEFAULT_COST) <= set(c)
+    (tmp_path / "plan.json").write_text(json.dumps(plan))
+    assert D.main(["cost-fit", "--fetch", str(fetch), "--plan", str(tmp_path / "plan.json"), "--out", str(tmp_path / "cost_model.json")]) == 0
+    assert json.loads((tmp_path / "cost_model.json").read_text())["dump_a"] == 2.0
 
 
 def test_remote_needs_says_when_a_gpu_stage_has_work(tmp_path):

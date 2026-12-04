@@ -7,7 +7,8 @@ The shell script does the transport (ssh, rsync, sbatch, waiting); everything th
     disk    --out DIR --scans-root D --scans-bytes N [--remote-free-kb K]                    free-disk checks (local output disk, scan disk, cluster scratch); exit 3 when one fails
     score   --items I --scans S --scans-root D --fetch DIR --out DIR ...                      every pipeline x stage order through the registered scorer, per-scan log, failed list, SUMMARY.md
     reproduce --fetch DIR --out DIR                                                          the rehearsal check: the four item measurements against results/frozen/real and results/famm/real
-    cost / project                                                                           measured per-stage costs; projected turnaround of a 56-scan session
+    adapter-check --fetch DIR --out DIR                                                      the sealed adapter against the corrected one on the fetched runner output
+    cost / cost-fit / project                                                                measured per-stage costs; the cost model fitted to a finished chain; projected turnaround of a session
 
 What the session computes.  Two PIPELINES (families) are run on every scan, each in two STAGE ORDERS (automatic; masks-first = family M), so four combinations.  An arm name labels (pipeline, capture):
 a guided scan (steep orbit + low ring) is the T2 capture, a free scan (steep orbit only) the stock capture; the frozen pipeline reads FROZEN1 on guided and SEG on free scans, the shipped pipeline CAP on guided
@@ -60,7 +61,8 @@ SWAP = {"guided": "free", "free": "guided"}
 
 # measured on the two real scans (292 and 207 frames) in the single GPU job 35658155 (H200): seconds per frame; replaced by results/realsession/cost_model.json when it exists
 DEFAULT_COST = {"prep": 0.31, "dump_a": 0.45, "lift_a": 0.43, "bundle": 0.08, "dump_b": 0.09, "run": 0.77, "run_m": 0.77, "run_shipped": 0.45, "run_shipped_m": 0.45,
-                "namer_per_scan_s": 5.0, "a5_per_scan_s": 20.0, "gpu_start_overhead_s": 300.0, "kfb_s": 600.0, "source": "default: frozen real run 35658155 (H200), docs/FROZEN_CONFIG.md 8.3"}
+                "gpu_a_fixed_s": 110.0, "namer_per_scan_s": 5.0, "gpu_b_fixed_s": 270.0, "a5_per_scan_s": 10.0, "kfb_s": 300.0, "queue_wait_s": 180.0,
+                "source": "default: frozen real run 35658155 (H200), docs/FROZEN_CONFIG.md 8.3"}
 
 
 # ----------------------------------------------------------------------------------------------------------------------------
@@ -298,8 +300,8 @@ def plan_session(validated: dict, scans_root: Path, session_id: str, remote_sess
     nsh = max(1, min(len(units), 56))
     mx = max((sum(u["frames"] for u in sh) for sh in shards), default=0)
     mxn = max((len(sh) for sh in shards), default=0)
-    est_a = cost["gpu_start_overhead_s"] + mxn * cost["namer_per_scan_s"] + mx * cost["dump_a"]
-    est_b = cost["gpu_start_overhead_s"] + mxn * cost["a5_per_scan_s"] + mx * cost["dump_b"]
+    est_a = cost["gpu_a_fixed_s"] + mxn * cost["namer_per_scan_s"] + mx * cost["dump_a"]
+    est_b = cost["gpu_b_fixed_s"] + mxn * cost["a5_per_scan_s"] + mx * cost["dump_b"]
     big = max((u["frames"] for u in units), default=0)
     est_cpu = big * max(cost["prep"], cost["lift_a"] + cost["bundle"], cost["run"] + cost["run_shipped"], cost["run_m"] + cost["run_shipped_m"])
     lim = lambda est, lo=2700.0: hms(min(12 * 3600.0, max(lo, 3.0 * est)))      # noqa: E731
@@ -622,7 +624,7 @@ def reproduce(fetch: Path, frozen_json: Path, famm_json: Path, tol_ml: float = 1
     shipped 8B namer).  Items are paired with the reference rows by volume rank within a scan, as those tables pair them; volume, mass and kcal are compared."""
     ft = json.loads(frozen_json.read_text())["rows"]
     fm = json.loads(famm_json.read_text())["rows"]
-    out: dict = {"combos": {}, "pass": True}
+    out: dict = {"combos": {}, "pass": True, "reference_kcal": reference_kcal_check(ft)}
     for family, ref_arm in (("frozen", "FROZEN1"), ("shipped", "BASE")):
         arms = tuple(FAMILIES[family].values())
         for order, root, ref, vkey, mkey, kkey, nkey in (("automatic", "root", [r for r in ft if r["arm"] == ref_arm and "vol" in r and r.get("true")], "vol", "mass", "kcal", "pred"),
@@ -645,6 +647,27 @@ def reproduce(fetch: Path, frozen_json: Path, famm_json: Path, tol_ml: float = 1
     return out
 
 
+def reference_kcal_check(real_table_rows: list[dict]) -> list[dict]:
+    """The reference kcal of results/frozen/real/real_table.json (table kcal per 100 g of the TRUE name x the weighed mass, computed by the sealed `frozen_score.real_table`, whose level depends on call
+    order) recomputed with `eval.realsession_kcal.reference_kcal` (explicit level L1b, order independent): they must agree for the two existing scans (kiwi and sweet potato are exact table rows).  []
+    when the nutrition tables are not available on this machine."""
+    try:
+        from eval import realsession_kcal as K
+        import foodscan.nutrition  # noqa: F401
+    except Exception:                                                                     # noqa: BLE001
+        return []
+    seen, out = set(), []
+    for r in real_table_rows:
+        key = (r.get("true"), r.get("mass_true"))
+        if r.get("kcal_ref") is None or not r.get("true") or key in seen:
+            continue
+        seen.add(key)
+        mine = K.reference_kcal(r["true"], float(r["mass_true"]))
+        out.append({"true": r["true"], "mass_g": r["mass_true"], "sealed_reference_kcal": r["kcal_ref"], "explicit_level_reference_kcal": mine,
+                    "diff": None if mine is None else mine - r["kcal_ref"], "exact_local_row": K.exact_local_row(r["true"])})
+    return out
+
+
 def reproduce_md(res: dict) -> str:
     f = lambda x, d=3: "n/a" if x is None else f"{x:.{d}f}"           # noqa: E731
     L = ["# Rehearsal against the existing real tables", ""]
@@ -654,7 +677,58 @@ def reproduce_md(res: dict) -> str:
         for r in o["rows"]:
             L.append(f"| {r['scan']} | {r['true']} | {r['ref_name']} | {r['name']} | {f(r['ref_vol_ml'])} | {f(r['vol_ml'])} | {f(r['d_vol_ml'], 6)} | {f(r['ref_mass_g'], 2)} / {f(r['mass_g'], 2)} | {f(r['ref_kcal'], 2)} / {f(r['kcal'], 2)} |")
         L.append("")
+    if res.get("reference_kcal"):
+        L += ["## Reference kcal (table kcal per 100 g of the true name x weighed mass), sealed `real_table` against `realsession_kcal` at the explicit level L1b", "",
+              "| true item | weighed mass g | sealed reference kcal | explicit-level reference kcal | difference | exact table row |", "|---|---|---|---|---|---|"]
+        for r in res["reference_kcal"]:
+            L.append(f"| {r['true']} | {r['mass_g']} | {f(r['sealed_reference_kcal'], 2)} | {f(r['explicit_level_reference_kcal'], 2)} | {f(r['diff'], 4)} | {r['exact_local_row']} |")
+        L.append("")
     return "\n".join(L)
+
+
+# ----------------------------------------------------------------------------------------------------------------------------
+# The sealed adapter against the corrected one on real runner output
+# ----------------------------------------------------------------------------------------------------------------------------
+
+def adapter_check(fetch: Path) -> dict:
+    """`realsession_score.read_runner_results` (sealed) and `read_runner_results_real` on every arm directory of the fetched roots.  For a normal result they must give the same items; every scan
+    where they differ (an error row, a `naming_failed` control, an unreadable file, a scan under two sets) is listed with both readings."""
+    out: dict = {"cells": 0, "identical": 0, "differ": [], "sealed_failed": []}
+    for root in ("root", "root_m"):
+        base = fetch / root
+        for armdir in sorted((base / "runs").glob("*")) if (base / "runs").exists() else []:
+            arm = armdir.name
+            try:
+                old = RS.read_runner_results(base, arm=arm)
+            except Exception as e:                                                       # noqa: BLE001
+                old = None
+                out["sealed_failed"].append({"root": root, "arm": arm, "error": f"{type(e).__name__}: {str(e)[:100]}"})
+            new = read_runner_results_real(base, arm)
+            for scan in sorted(new):
+                out["cells"] += 1
+                n = new[scan]
+                o = None if old is None else old.get(scan)
+                key = lambda i: (i["name"], round(i["volume_ml"] or 0, 9), round(i["mass_g"] or 0, 9), round(i["kcal"] or 0, 9))     # noqa: E731
+                same = o is not None and o["error"] == n["error"] and sorted(map(key, o["items"])) == sorted(map(key, n["items"]))
+                if same:
+                    out["identical"] += 1
+                else:
+                    out["differ"].append({"root": root, "arm": arm, "scan": scan, "sealed": None if o is None else {"error": o["error"], "n_items": len(o["items"])},
+                                          "corrected": {"error": n["error"], "n_items": len(n["items"])}})
+    return out
+
+
+def adapter_check_md(res: dict) -> str:
+    L = ["# Sealed adapter (`realsession_score.read_runner_results`) against the corrected adapter (`realsession_driver.read_runner_results_real`), on the fetched runner output", "",
+         f"{res['cells']} result files (every arm of both stage orders): **{res['identical']} read identically**, {len(res['differ'])} differ, the sealed adapter raised on {len(res['sealed_failed'])} arm directories.", ""]
+    if res["differ"]:
+        L += ["| root | arm | scan | sealed reading | corrected reading |", "|---|---|---|---|---|"]
+        for d in res["differ"]:
+            L.append(f"| {d['root']} | {d['arm']} | {d['scan']} | {d['sealed']} | {d['corrected']} |")
+        L.append("")
+    for f in res["sealed_failed"]:
+        L.append(f"- the sealed adapter stopped on {f['root']} / {f['arm']}: {f['error']}")
+    return "\n".join(L) + "\n"
 
 
 # ----------------------------------------------------------------------------------------------------------------------------
@@ -690,6 +764,59 @@ def cost_report(fetch: Path, plan: dict | None) -> dict:
             "accounting_rows": len(acc), "accounting": acc}
 
 
+def fit_cost(fetch: Path, plan: dict) -> dict:
+    """Measured per-frame and fixed costs of one finished chain, in the keys of DEFAULT_COST: seconds per frame of prep, SAM 3 pass A (dump_a) and pass B (dump_b), lift-a, bundle, and of the runs of
+    both pipelines in both orders (frozen = FROZEN1 / SEG, shipped = CAP / BASE); the fixed seconds of a GPU job of stage a (server start, model loads) and of stage b (A5 retrieval, server start,
+    A5 answers, model loads), the namer seconds per scan, the elapsed seconds of the kcal-fallback job.  Frames per scan come from the plan; GPU elapsed seconds from the accounting."""
+    rows = list(csv.DictReader((fetch / "stage_times.csv").open())) if (fetch / "stage_times.csv").is_file() else []
+    frames = {u["folder"]: u["frames"] for u in plan["units"]}
+    ratio: dict[str, list[float]] = {}
+    for r in rows:
+        fr = frames.get(r["scan"])
+        if not fr:
+            continue
+        arm, st = r.get("arm", ""), r["stage"]
+        key = {"prep": "prep", "dump": "dump_a", "lift-a": "lift_a", "bundle": "bundle", "dumpb": "dump_b"}.get(st)
+        if st == "run":
+            key = "run" if arm in ("FROZEN1", "SEG") else "run_shipped"
+        elif st == "run-M":
+            key = "run_m" if arm in ("FROZEN1", "SEG") else "run_shipped_m"
+        if key:
+            ratio.setdefault(key, []).append((float(r["seconds"]), fr))
+    out = dict(DEFAULT_COST)
+    for k, v in ratio.items():
+        out[k] = round(sum(a for a, _ in v) / sum(b for _, b in v), 4)
+    acc = cost_report(fetch, plan)["accounting"]
+    by_job = {a["job"]: a for a in acc if "." not in a["job"]}
+    names = [float(r["seconds"]) for r in rows if r["stage"] == "names8b"]
+    if names:
+        out["namer_per_scan_s"] = round(sum(names) / len(names), 2)
+    fixed_a, fixed_b = [], []
+    for job, a in by_job.items():
+        if a["elapsed_s"] is None or "gres/gpu" not in a["alloc"]:
+            continue
+        log = {"rs_gpu_a": "rs_gpu_a", "rs_gpu_b": "rs_gpu_b"}.get(a["name"])
+        if a["name"] == "rs_gpu_a":
+            mine = [r for r in rows if r["stage"] == "dump" and r["log"].startswith(f"rs_gpu_a-{job}")]
+            caps = {r["cap"] for r in mine}
+            nm = [float(r["seconds"]) for r in rows if r["stage"] == "names8b" and r["cap"] in caps]
+            fixed_a.append(a["elapsed_s"] - sum(float(r["seconds"]) for r in mine) - sum(nm))
+        elif a["name"] == "rs_gpu_b":
+            mine = [r for r in rows if r["stage"] == "dumpb" and r["log"].startswith(f"rs_gpu_b-{job}")]
+            fixed_b.append(a["elapsed_s"] - sum(float(r["seconds"]) for r in mine))
+        elif a["name"] == "rs_kfb":
+            out["kfb_s"] = float(a["elapsed_s"])
+        del log
+    if fixed_a:
+        out["gpu_a_fixed_s"] = round(sum(fixed_a) / len(fixed_a), 1)
+    if fixed_b:
+        out["gpu_b_fixed_s"] = round(sum(fixed_b) / len(fixed_b), 1)
+        out["a5_per_scan_s"] = 0.0                                                      # inside the fixed seconds of the stage-b job
+    gpu = sorted({a["alloc"].split("gres/gpu:")[1].split("=")[0] for a in by_job.values() if "gres/gpu:" in a["alloc"]})
+    out["source"] = f"measured: {len(plan['units'])} scans, {plan['total_frames']} frames, GPU types {gpu}, session {plan['session_id']}"
+    return out
+
+
 def project(cost: dict, n_guided: int = 41, n_free: int = 15, frames_guided: float = 1125.0, frames_free: float = 450.0, gpu_jobs: int = 12, cpu_tasks: int = 56,
             queue_wait_s: float = 0.0, upload_gb: float = 0.0, upload_mb_s: float = 50.0) -> dict:
     """Hours from 'the last scan is on this machine' to 'the tables exist' for a session, from per-frame costs (critical path through the chain's stages; concurrency = what the account allows:
@@ -703,16 +830,16 @@ def project(cost: dict, n_guided: int = 41, n_free: int = 15, frames_guided: flo
     cpu_waves = math.ceil(n / cpu_tasks)
     t = {"upload": upload_gb * 1024.0 / upload_mb_s,
          "prep": cpu_waves * big * cost["prep"],
-         "gpu_a": cost["gpu_start_overhead_s"] + per_shard_scans * cost["namer_per_scan_s"] + per_shard_frames * cost["dump_a"],
+         "gpu_a": cost["gpu_a_fixed_s"] + per_shard_scans * cost["namer_per_scan_s"] + per_shard_frames * cost["dump_a"],
          "mid": cpu_waves * big * (cost["lift_a"] + cost["bundle"]),
-         "gpu_b": cost["gpu_start_overhead_s"] + per_shard_scans * cost["a5_per_scan_s"] + per_shard_frames * cost["dump_b"],
+         "gpu_b": cost["gpu_b_fixed_s"] + per_shard_scans * cost["a5_per_scan_s"] + per_shard_frames * cost["dump_b"],
          "run": cpu_waves * big * (cost["run"] + cost.get("run_shipped", 0.0)), "run_m": cpu_waves * big * (cost["run_m"] + cost.get("run_shipped_m", 0.0)), "kfb": cost["kfb_s"],
          "collect_and_fetch": 120.0}
     total = sum(t.values()) + 6 * queue_wait_s
     return {"inputs": {"n_guided": n_guided, "n_free": n_free, "frames_guided": frames_guided, "frames_free": frames_free, "frames_total": frames_total, "gpu_jobs": shards, "cpu_tasks": cpu_tasks,
                        "queue_wait_s_per_stage": queue_wait_s, "queued_stages": 6},
             "seconds": {k: round(v, 0) for k, v in t.items()}, "total_hours": round(total / 3600.0, 2),
-            "gpu_hours": round((shards * (2 * cost["gpu_start_overhead_s"]) + frames_total * (cost["dump_a"] + cost["dump_b"]) + n * (cost["namer_per_scan_s"] + cost["a5_per_scan_s"]) + cost["kfb_s"]) / 3600.0, 2)}
+            "gpu_hours": round((shards * (cost["gpu_a_fixed_s"] + cost["gpu_b_fixed_s"]) + frames_total * (cost["dump_a"] + cost["dump_b"]) + n * (cost["namer_per_scan_s"] + cost["a5_per_scan_s"]) + cost["kfb_s"]) / 3600.0, 2)}
 
 
 # ----------------------------------------------------------------------------------------------------------------------------
@@ -763,10 +890,17 @@ def main(argv=None) -> int:
     r.add_argument("--out", type=Path, required=True)
     r.add_argument("--frozen", type=Path, default=REPO / "results" / "frozen" / "real" / "real_table.json")
     r.add_argument("--famm", type=Path, default=REPO / "results" / "famm" / "real" / "famm_real.json")
+    ac = sub.add_parser("adapter-check")
+    ac.add_argument("--fetch", type=Path, required=True)
+    ac.add_argument("--out", type=Path, required=True)
     c = sub.add_parser("cost")
     c.add_argument("--fetch", type=Path, required=True)
     c.add_argument("--plan", type=Path)
     c.add_argument("--out", type=Path, required=True)
+    cf = sub.add_parser("cost-fit")
+    cf.add_argument("--fetch", type=Path, required=True)
+    cf.add_argument("--plan", type=Path, required=True)
+    cf.add_argument("--out", type=Path, required=True)
     q = sub.add_parser("project")
     q.add_argument("--cost-model", type=Path)
     q.add_argument("--gpu-jobs", type=int, default=12)
@@ -817,12 +951,25 @@ def main(argv=None) -> int:
         (a.out / "reproduce.md").write_text(reproduce_md(res))
         print(reproduce_md(res))
         return 0 if res["pass"] else 1
+    if a.cmd == "adapter-check":
+        res = adapter_check(a.fetch)
+        a.out.mkdir(parents=True, exist_ok=True)
+        (a.out / "adapter_check.json").write_text(json.dumps(res, indent=1))
+        (a.out / "adapter_check.md").write_text(adapter_check_md(res))
+        print(adapter_check_md(res))
+        return 0
     if a.cmd == "cost":
         plan = json.loads(a.plan.read_text()) if a.plan and a.plan.is_file() else None
         res = cost_report(a.fetch, plan)
         a.out.parent.mkdir(parents=True, exist_ok=True)
         a.out.write_text(json.dumps(res, indent=1))
         print(json.dumps({k: v for k, v in res.items() if k != "accounting"}, indent=1))
+        return 0
+    if a.cmd == "cost-fit":
+        res = fit_cost(a.fetch, json.loads(a.plan.read_text()))
+        a.out.parent.mkdir(parents=True, exist_ok=True)
+        a.out.write_text(json.dumps(res, indent=1))
+        print(json.dumps(res, indent=1))
         return 0
     if a.cmd == "project":
         res = project(load_cost(a.cost_model), gpu_jobs=a.gpu_jobs, queue_wait_s=a.queue_wait_s, upload_gb=a.upload_gb, upload_mb_s=a.upload_mb_s)

@@ -110,7 +110,8 @@ def test_sheet_errors_stop_everything(fake):
 
 
 def test_early_upload_needs_no_sheets_and_copies_each_finished_scan_once(fake):
-    fake.ip.write_text("this is not a sheet\n")                                       # early upload does not read the sheets
+    fake.ip.unlink()
+    fake.sp.unlink()                                                                   # early upload needs no sheets at all
     unfinished = fake.scans / "20261205_090000_p99_g1"
     (unfinished / "rgb").mkdir(parents=True)
     (unfinished / "meta.json").write_text(json.dumps({"scanMode": "plated"}))          # no savedFrames: the scan is still being written
