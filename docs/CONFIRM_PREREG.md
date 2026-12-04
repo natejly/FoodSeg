@@ -411,22 +411,22 @@ Only the labels of this section, with the achieved N, the interval and the harm 
 
 ---
 
-## Appendix A. Sealing record (to be filled at sealing; empty now)
+## Appendix A. Sealing record (filled after the seal, 2026-12-04; the Status line at the top of this document predates the seal: the pre-registration is SEALED)
 
 | field | value |
 |---|---|
-| pre-registration commit | `<<commit>>` |
-| seal date and time | `<<timestamp>>` |
-| N plate scenes in the frozen list / by recipe v1 / v2 | `<<N>>` / `<<n1>>` / `<<n2>>` |
-| scored GT items in the list | `<<items>>` |
-| fresh-only / mixed / seen-only scenes | `<<a>>` / `<<b>>` / `<<c>>` |
-| scenes accepted by nightgen2 but not in the list (QA failures, pending) | `<<k>>`, reasons in `confirmcap_summary.json` |
-| variants present for both captures | v3b_nom `<<n>>`, v3b_high `<<n>>` |
-| UNDERPOWERED declaration (N < 100) | `<<yes / no>>` |
+| pre-registration commit | `c07844f3e667ebdb88c6596232248091287bf4a9` (the sealed commit: pre-registration text and code; sha256 of this document as sealed `ee1bf2e74897ae20ea975bf4ee32d48274249a4c7d9f910a17d356e8ce147439`; this table was filled after the seal, the document hashed in SEAL.json is the version of that commit) |
+| seal date and time | 2026-12-04 05:11-05:12 CST (SEAL.json `sealed_at` 06:11:47 EST, cluster clock); COORDINATION.md entry "MAIN/seal — PRE-REGISTRATION SEALED" 05:14 CST; one run started 05:14:47 CST |
+| N plate scenes in the frozen list / by recipe v1 / v2 | **285** / 142 / 143 (list sha256 `d3d90d12b9d31f334f0e92978bbeadfe75db867759cc3b28a0269cd2b608b265`, amendment B19) |
+| scored GT items in the list | 1209 |
+| fresh-only / mixed / seen-only scenes | 106 / 176 / 3 |
+| scenes accepted by nightgen2 but not in the list (QA failures, pending) | 25 of 310 (22 fail only E2_near_plane, 1 fails E2_near_plane and F3_depth_vs_clean, 2 dead: B20; 0 pending), reasons in `results/confirmcap/primary/confirmcap_summary.json` |
+| variants present for both captures | v3b_nom 285, v3b_high 285 |
+| UNDERPOWERED declaration (N < 100) | no |
 | attestation C1 (no image of a CONFIRM scan opened) by MAIN/poolwide, MAIN/confirmcap | compiled by MAIN/seal from the tracks' own recorded statements (their sessions had ended), 2026-12-04 05:02 CST, COORDINATION.md entry "MAIN/seal - ATTESTATIONS C1 / C2" (sources: docs/POOL_WIDENING.md, docs/CONFIRM_CAPTURE.md section 9, the entries of MAIN/poolwide, MAIN/confirmcap, MAIN/prereg, MAIN/frozen, MAIN/audit; plus a search of nightgen2 and confirmcap for picture files: none outside the scan trees and the non-sealed validation directory) |
 | attestation C2 (no method run, no error computed on CONFIRM) | the same entry, 2026-12-04 05:02 CST; the only quantities computed from CONFIRM scans are QA statistics and numbers of the identity diagnosis, none an error of a method |
-| one command | `<<CONFIRM_CMD>>` |
-| hashes | table 8.3 |
+| one command | `CONFIRM_SEQ=none bash /nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/frozen/code_c07844f3/scripts/bouchet/frz_confirm.sh /nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/frozen/code_c07844f3 /nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/frozen/confirm/sealed` (B5, B22) |
+| hashes | table 8.3: `results/confirm/sealed/SEAL.json` (sha256 `831732443fada0cc3724045cfa9c72e4ebc0103ab3361fc1e543c1c338ea1350`; 810 files, META.json `8d44391d2dfdc4dde0ae4320c16cd34fe752809aee5ad4eccc031489cdb5fb54`, capture summary `f32b3f31b62bbc17a256bb261462d106a41ad00d733f79f812ab9ac453ef4791`, QA digest `43ff0ab12f336530d03c30187cb88e3460aebe25127759c9768ffd9f94681e62`, scan-tree digests per capture and variant) |
 
 ## Appendix B. Amendments (dated, append-only; none may change sections 3, 4 or 7)
 
