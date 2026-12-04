@@ -628,3 +628,37 @@ def test_plan_memory_follows_the_longest_scan(tmp_path):
     assert gb >= 1350 * 0.0226 + 4 and gb > 40                                                           # measured 22.6 MB per frame for the whole cell, with a safety factor
     D.write_plan(two, tmp_path / "o")
     assert dict(ln.split("=", 1) for ln in (tmp_path / "o" / "plan.env").read_text().splitlines())["CPU_MEM"] == two["limits"]["CPU_MEM"]
+
+
+def test_rehearsal_report_script_writes_the_cost_tables_and_the_fitted_model(tmp_path):
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("rehearsal_report", REPO / "scripts" / "real_session" / "rehearsal_report.py")
+    rr = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(rr)
+    fetch = tmp_path / "fetch"
+    fetch.mkdir()
+    rows = [("prep", "", "G00", "scanA", 100.0, "rs_cpu-1_0.out"), ("dump", "", "G00", "scanA", 200.0, "rs_gpu_a-77.out"), ("run", "FROZEN1", "G00", "scanA", 250.0, "rs_cpu-3_0.out"),
+            ("run", "CAP", "G00", "scanA", 100.0, "rs_cpu-3_0.out"), ("dumpb", "", "G00", "scanA", 30.0, "rs_gpu_b-78.out")]
+    with (fetch / "stage_times.csv").open("w", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(["stage", "arm", "cap", "scan", "seconds", "log"])
+        w.writerows(rows)
+    gpu = "billing=240,cpu=6,gres/gpu:h200=1,gres/gpu=1,mem=80G,node=1"
+    (fetch / "accounting.psv").write_text(f"77|rs_gpu_a|gpu_h200|{gpu}|400|00:00:00||COMPLETED|0:0|s|e|n1\n77.batch|batch||{gpu}|400|00:00:00|1000K|COMPLETED|0:0|s|e|n1\n")
+    plan = tmp_path / "plan.json"
+    plan.write_text(json.dumps({"units": [{"folder": "scanA", "frames": 100, "mode": "guided"}], "total_frames": 100, "session_id": "t"}))
+    (tmp_path / "queue.psv").write_text("77|rs_gpu_a|gpu_h200|2026-12-04T14:10:11|2026-12-04T14:12:22|2026-12-04T14:16:28|246\n")
+    scale = tmp_path / "RESULT.log"
+    scale.write_text("".join(f'2026-12-04T15:00:00-05:00 job {j} k={k} arm=CAP src=s {{"seconds_wall": {c + 20}, "peak_rss_mb": {m}, "rc": 0, "line": "run CAP RS s_x{k} ok {c}s items 2 names 2", "stderr_tail": ""}}\n'
+                             for j, (k, c, m) in enumerate(((1, 280.0, 3000), (2, 380.0, 5000), (4, 580.0, 9000)))))
+    full = tmp_path / "FULL.log"
+    full.write_text("".join(f'2026-12-04T15:00:00-05:00 job {j} k={k} stage=prep {{"args": "x", "seconds_wall": {s}, "peak_rss_mb": 1000.0, "rc": 0}}\n' for j, (k, s) in enumerate(((1, 170.0), (2, 210.0), (4, 250.0)))))
+    out = tmp_path / "out"
+    assert rr.main(["--fetch", str(fetch), "--plan", str(plan), "--queue", str(tmp_path / "queue.psv"), "--scale", str(scale), "--full", str(full), "--out", str(out),
+                    "--cost-model-out", str(tmp_path / "cost_model.json")]) == 0
+    md = (out / "COSTS.md").read_text()
+    for h in ("## 1. Cost model", "## 2. Stage seconds", "## 3. Jobs of the chains", "## 4. Queue waits", "## 6. Scale test", "## 7. Projection"):
+        assert h in md, h
+    cm = json.loads((tmp_path / "cost_model.json").read_text())
+    assert cm["prep_fixed_s"] == pytest.approx(150.0, abs=2.0) and cm["prep"] == pytest.approx(0.088, abs=0.004) and cm["queue_wait_s"] == 131.0 and cm["dump_a"] == 2.0
+    assert D.project(cm, gpu_jobs=12)["seconds"]["prep"] == pytest.approx(150.0 + 0.088 * 1125, abs=10)         # the fixed part is used by the projection

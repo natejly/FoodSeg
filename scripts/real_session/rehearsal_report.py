@@ -207,7 +207,7 @@ def main(argv=None) -> int:
     L += ["## 7. Projection for the 56-scan session (41 guided, 15 free)", "",
           "Hours from 'the last scan is on this machine and its upload is done' to 'the tables exist' for the chain on the cluster (critical path through the stages; the largest scan sets each CPU stage; queue wait per stage "
           f"= {cost.get('queue_wait_s', 0):.0f} s, 9 stages), and the upload on top, for the measured link.", "",
-          "| frames per guided / free scan | GPU jobs | cluster hours | GPU-hours | upload of the not-yet-copied part | hours after the last scan |", "|---|---|---|---|---|---|"]
+          "| frames per guided / free scan | GPU jobs | cluster hours (chain only) | GPU-hours | session size |", "|---|---|---|---|---|"]
     rate = None
     if ups:
         rate = sum(m for _, m, _ in ups) / sum(s for _, _, s in ups) * 1.048576          # MB/s of file bytes (the log prints MiB)
@@ -215,7 +215,7 @@ def main(argv=None) -> int:
         for gj in (12, 4, 1):
             pr = D.project(cost, frames_guided=fg, frames_free=ff, gpu_jobs=gj)
             total_gb = (41 * fg + 15 * ff) * 0.8777 / 1000.0
-            L.append(f"| {fg} / {ff} ({label}) | {gj} | {pr['total_hours']:.1f} | {pr['gpu_hours']:.1f} | {total_gb:.0f} GB total | cluster {pr['total_hours']:.1f} + upload (below) |")
+            L.append(f"| {fg} / {ff} ({label}) | {gj} | {pr['total_hours']:.1f} | {pr['gpu_hours']:.1f} | {total_gb:.0f} GB |")
     L += [""]
     if rate:
         L += ["Upload of the part not yet copied at the last scan (rate measured above, MB/s of file bytes; the session itself is 6.6 h):", "",
