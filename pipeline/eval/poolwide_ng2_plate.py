@@ -254,7 +254,7 @@ def cmd_plan(a) -> None:
         bases = {r: b + ID_OFFSET for r, b in bases0.items()}
         init = seeds.get(name) or empty_seed()
         best = None
-        for k in range(a.seed_tries):
+        for k in range(a.seed_tries if name == "confirm" else a.seed_tries_other):
             rs = {r: PLAN_SEED[name][r] * 100 + k for r in RECIPES}
             sc, od, st = build_plate_set(pools[name], name, split_label, n_scenes[name], bases, {}, caps[name], run_seeds, rs, init)
             merged = merge_queue(od, sc, init["n"])
@@ -283,7 +283,7 @@ def cmd_plan(a) -> None:
     started_by = {}
     for x in started:
         started_by.setdefault(x["set"], Counter())[f"{x['dish']}/{x['state']}"] += 1
-    st_all = {"targets_plate_scenes": targets, "caps": caps, "id_offset": ID_OFFSET, "seed_tries": a.seed_tries, "stats": stats, "projected_tables": tables,
+    st_all = {"targets_plate_scenes": targets, "caps": caps, "id_offset": ID_OFFSET, "seed_tries": {"confirm": a.seed_tries, "other": a.seed_tries_other}, "stats": stats, "projected_tables": tables,
               "started_scenes_by_set": {s: dict(c) for s, c in started_by.items()}, "n_new_scenes": len(all_new), "n_old_scenes": len(old_plan["scenes"])}
     (out / "plateonly_stats.json").write_text(json.dumps(st_all, indent=1))
     (out / "id_map.json").write_text(json.dumps(id_map, indent=1))
@@ -306,7 +306,8 @@ def main() -> None:
     p.add_argument("--n-train", type=int, default=170)
     p.add_argument("--cap", type=float, default=0.10)
     p.add_argument("--cap-other", type=float, default=0.12)
-    p.add_argument("--seed-tries", type=int, default=12)
+    p.add_argument("--seed-tries", type=int, default=12, help="draws tried for CONFIRM (best by max family share, then fresh coverage)")
+    p.add_argument("--seed-tries-other", type=int, default=3, help="draws tried for val / train (not started automatically)")
     a = ap.parse_args()
     {"plan": cmd_plan}[a.cmd](a)
 
