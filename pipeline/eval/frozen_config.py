@@ -76,10 +76,44 @@ def sha256_file(p: Path, chunk: int = 1 << 20) -> str:
     return h.hexdigest()
 
 
-def defining_files(root: Path = ROOT) -> dict[str, str | None]:
-    """{relative path: sha256 or None when absent} for every code / config file that defines FROZEN-1 (plus every pipeline/foodscan/*.py)."""
-    names = list(CODE_FILES) + list(CONFIG_FILES) + sorted(str(p.relative_to(root)) for p in root.glob(FOODSCAN_GLOB))
-    return {n: (sha256_file(root / n) if (root / n).is_file() else None) for n in names}
+# Everything that is hashed at sealing (audit, docs/FROZEN_AUDIT.md): the whole pipeline/ tree (code and the json it loads, not caches), the frz_* job scripts, the A1 configuration, the two documents
+# that define the study, and (cluster deployment only, `data_tree=True`) every file under data/.  The older CODE_FILES / CONFIG_FILES lists above stay as the documented core.
+HASH_TREES = ("pipeline", "scripts/bouchet")
+HASH_TREE_EXT = (".py", ".json", ".sh", ".sbatch", ".csv", ".md")
+HASH_SINGLE = ("results/heat/names/frozen.json", "results/frozen/model_hashes.txt", "docs/CONFIRM_PREREG.md", "docs/FROZEN_CONFIG.md")
+SKIP_PARTS = ("__pycache__", ".pytest_cache", ".git")
+
+
+def tree_hashes(root: Path, subdir: str, exts: tuple | None = None, prefix_filter=None) -> dict[str, str]:
+    """{relative path: sha256} of every file under root/subdir (sorted; caches skipped; `exts` None = every file)."""
+    out: dict[str, str] = {}
+    base = Path(root) / subdir
+    if not base.is_dir():
+        return out
+    for p in sorted(base.rglob("*")):
+        if not p.is_file() or any(x in p.parts for x in SKIP_PARTS) or p.name.endswith(".pyc"):
+            continue
+        if exts is not None and p.suffix not in exts:
+            continue
+        rel = str(p.relative_to(root))
+        if prefix_filter is not None and not prefix_filter(rel):
+            continue
+        out[rel] = sha256_file(p)
+    return out
+
+
+def defining_files(root: Path = ROOT, data_tree: bool = False) -> dict[str, str | None]:
+    """{relative path: sha256 or None when absent} for everything that defines FROZEN-1 and its scorer: the documented core lists (CODE_FILES, CONFIG_FILES, every pipeline/foodscan/*.py), the whole
+    pipeline/ tree, the scripts/bouchet job scripts that start with frz_, the single files of HASH_SINGLE and, with data_tree, every file under data/ (the deployed copy on the cluster is small; a developer
+    checkout holds multi-GB datasets there, so it is opt-in)."""
+    root = Path(root)
+    names = list(CODE_FILES) + list(CONFIG_FILES) + sorted(str(p.relative_to(root)) for p in root.glob(FOODSCAN_GLOB)) + list(HASH_SINGLE)
+    out: dict[str, str | None] = {n: (sha256_file(root / n) if (root / n).is_file() else None) for n in names}
+    out.update(tree_hashes(root, "pipeline", HASH_TREE_EXT))
+    out.update(tree_hashes(root, "scripts/bouchet", HASH_TREE_EXT, prefix_filter=lambda r: Path(r).name.startswith("frz_")))
+    if data_tree:
+        out.update(tree_hashes(root, "data", None))
+    return out
 
 
 class SceneTimeout(RuntimeError):
@@ -113,14 +147,21 @@ def scene_limit(seconds: float):
         signal.signal(signal.SIGALRM, old)
 
 
-def verify(seal_json: str) -> int:
-    """Compare defining_files() with a seal ({"files": {path: sha256}}); print every mismatch; 0 when all agree (the confirm command refuses to start otherwise)."""
+def verify(seal_json: str, root: Path = ROOT) -> int:
+    """Compare the files of a seal ({"files": {path: sha256 | null}}) with the tree under `root`: every listed path is hashed (absent = null) and every mismatch is printed; 0 when all agree
+    (the confirm command refuses to start otherwise).  Files that exist now but are not in the seal are not an error here (the seal is the list of what defines the study); `frozen_seal verify`
+    additionally compares the file SET of pipeline/ and the frz_ scripts."""
     seal = json.loads(Path(seal_json).read_text())["files"]
-    now = defining_files()
-    bad = [(k, v, now.get(k)) for k, v in seal.items() if now.get(k) != v]
+    root = Path(root)
+    bad = []
+    for k, v in seal.items():
+        f = root / k
+        now = sha256_file(f) if f.is_file() else None
+        if now != v:
+            bad.append((k, v, now))
     for k, want, got in bad:
         print(f"HASH MISMATCH {k}: sealed {want} now {got}")
-    print("seal verified" if not bad else f"{len(bad)} mismatches")
+    print(f"seal verified ({len(seal)} files)" if not bad else f"{len(bad)} mismatches")
     return 1 if bad else 0
 
 
@@ -145,10 +186,10 @@ def sam_prompts(names: list[str]) -> list[str]:
     return out
 
 
-if __name__ == "__main__":                              # python -m eval.frozen_config hashes | verify SEAL.json
+if __name__ == "__main__":                              # python -m eval.frozen_config hashes [--data-tree] | verify SEAL.json
     import sys
     if len(sys.argv) >= 2 and sys.argv[1] == "hashes":
-        print(json.dumps({"files": defining_files()}, indent=1))
+        print(json.dumps({"files": defining_files(data_tree="--data-tree" in sys.argv)}, indent=1))
     elif len(sys.argv) >= 3 and sys.argv[1] == "verify":
         sys.exit(verify(sys.argv[2]))
     else:

@@ -47,9 +47,11 @@ def blind_workdir(sd: Path, cl: Path) -> None:
     for sub in ("rgb", "depth", "conf", "smooth_depth", "depth_hr"):
         if (sd / sub).exists() and not (cl / sub).exists():
             (cl / sub).symlink_to(sd / sub)
-    for f in ("frames.jsonl", "meta.json"):
-        if (sd / f).exists():
-            (cl / f).write_bytes((sd / f).read_bytes())
+    if (sd / "frames.jsonl").exists():
+        (cl / "frames.jsonl").write_bytes((sd / "frames.jsonl").read_bytes())
+    if (sd / "meta.json").exists():                                                              # the generator's physics bookkeeping (settle_*: one entry per rigid body = the item count) is not scan input
+        meta = json.loads((sd / "meta.json").read_text())
+        (cl / "meta.json").write_text(json.dumps({k: v for k, v in meta.items() if not str(k).startswith("settle")}))
 
 
 def shipped_kw(plated: bool = True) -> dict:
@@ -378,11 +380,8 @@ def run_frozen(arm: str, cap: str, sset: str, sd: Path, root: Path, poses: str, 
     info: dict = {}
     assign: dict = {}
     if res.get("items") and (cl / "lift.npz").exists():
-        try:
-            assign, info = A1.assign_names(sd, dump_p8, raw.get("items", res["items"]), cl / "lift.npz", names, [counts[n] for n in names], root / "cache" / cap / f"{sd.name}.npz")
-        except Exception:                                                                       # noqa: BLE001
-            info = {"error": traceback.format_exc()[-1500:]}
-            traceback.print_exc()
+        # an exception in A1 is a PIPELINE FAILURE of the cell (docs/CONFIRM_PREREG.md 8.4: error row -> crash row), never a silent fall-back to the SAM co-vote names
+        assign, info = A1.assign_names(sd, dump_p8, raw.get("items", res["items"]), cl / "lift.npz", names, [counts[n] for n in names], root / "cache" / cap / f"{sd.name}.npz")
     if assign:
         _reprice(res, raw, assign)
     res.update(arm=arm, cap=cap, set=sset, scene=sd.name, scene_dir=str(sd), chain="frozen", names_source=src, name_list=names, name_counts=counts, a5_instance_names=per, p8=dict(C.P8_CFG),
@@ -447,24 +446,44 @@ def run_arm(arm: str, cap: str, sset: str, sd: Path, root: Path, poses: str, mas
     return run_frozen(arm, cap, sset, sd, root, poses, oracle=(chain == "oracle_names"), n8b=(chain == "frozen_n8b"))
 
 
-def stage_run(root: Path, arms: list[str], cap_override: str | None, poses: str, shard: int, nshards: int, force: bool = False, masks_from: Path | None = None) -> None:
+def _cell_done(f: Path, retry_errors: bool) -> bool:
+    """A run file is DONE when it parses (an unreadable / empty file is not done) and, unless retry_errors, whatever it holds: an error row is a PIPELINE FAILURE of the cell and stays
+    (docs/CONFIRM_PREREG.md 8.4: only an infrastructure failure, logged beforehand, is a ground for a re-run, and that is `--retry-errors`)."""
+    if not f.exists():
+        return False
+    try:
+        j = json.loads(f.read_text())
+    except ValueError:
+        return False
+    return not (retry_errors and "error" in j)
+
+
+def stage_run(root: Path, arms: list[str], cap_override: str | None, poses: str, shard: int, nshards: int, force: bool = False, masks_from: Path | None = None, retry_errors: bool = False) -> dict:
     jobs = []
     for arm in arms:
         cap = cap_override or C.ARM_SPEC[arm][0]
         for c, sset, sd in read_units(root, [cap]):
             jobs.append((arm, c, sset, sd))
+    n = {"cells": 0, "done_before": 0, "ok": 0, "error": 0}
     for arm, cap, sset, sd in jobs[shard::nshards]:
         f = root / "runs" / arm / sset / f"{sd.name}.json"
-        if f.exists() and not force and "error" not in json.loads(f.read_text()):
+        n["cells"] += 1
+        if not force and _cell_done(f, retry_errors):
+            n["done_before"] += 1
             continue
         try:
             with C.scene_limit(C.SCENE_LIMIT_S["cpu"]):
                 res = run_arm(arm, cap, sset, sd, root, poses, masks_from)
-            print("run", arm, cap, sd.name, res.get("status"), f"{res.get('seconds')}s", "items", len(res.get("items", [])), "totals", {k: (round(v, 1) if isinstance(v, float) else v) for k, v in (res.get("totals") or {}).items()}, flush=True)
+            n["ok"] += 1
+            # monitoring rule (docs/CONFIRM_PREREG.md 8.2 item 3): status, wall time, number of kept items and of names only: no volume, mass or kcal goes into a log
+            print("run", arm, cap, sd.name, res.get("status"), f"{res.get('seconds')}s", "items", len(res.get("items", [])), "names", len(res.get("name_list") or res.get("prompt_names") or []), flush=True)
         except Exception as e:                                                                  # noqa: BLE001
+            n["error"] += 1
             res = {"scene": sd.name, "set": sset, "arm": arm, "cap": cap, "error": repr(e), "tb": traceback.format_exc()[-2000:]}
             _atomic_json(f, res)
             print("ERROR run", arm, cap, sd.name, repr(e), flush=True)
+    print("stage run:", arms, f"shard {shard}/{nshards}", n, flush=True)
+    return n
 
 
 # ------------------------------------------------------------------------------------------------------------------------------ price (kcal fallback)
@@ -523,6 +542,7 @@ def main(argv=None) -> None:
     ap.add_argument("--shard", type=int, default=0)
     ap.add_argument("--nshards", type=int, default=1)
     ap.add_argument("--force", action="store_true")
+    ap.add_argument("--retry-errors", action="store_true", help="run: also redo cells whose run file is an error row (an INFRASTRUCTURE re-run, logged beforehand, docs/CONFIRM_PREREG.md 8.4)")
     ap.add_argument("--masks-from", type=Path, default=None, help="run, arm STM_R: root of the stored SAM 3 masks of the real scans ($P/geom_real/masks)")
     a = ap.parse_args(argv)
     caps = a.caps.split(",")
@@ -536,7 +556,7 @@ def main(argv=None) -> None:
     elif a.stage == "bundle":
         stage_bundle(a.root, caps, a.shard, a.nshards)
     elif a.stage == "run":
-        stage_run(a.root, a.arms.split(","), a.cap, a.poses, a.shard, a.nshards, a.force, a.masks_from)
+        stage_run(a.root, a.arms.split(","), a.cap, a.poses, a.shard, a.nshards, a.force, a.masks_from, a.retry_errors)
     else:
         stage_price(a.root, a.arms.split(","), a.cap)
 

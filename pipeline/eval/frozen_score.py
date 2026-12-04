@@ -1,10 +1,11 @@
 """FROZEN-1 scorer: implements docs/CONFIRM_PREREG.md section 3 (metric definitions), the statistics of 3.5, the hypotheses of 4, the harm flags of 7.3 and the labels of 7.1 / 7.2 / 7.4.
 
-    python -m eval.frozen_score all   --root ROOT --out OUT [--arms A,B,..] [--meta META.json] [--verify-rows rows.sha256] [--boot 10000]   rows + statistics (THE scoring command)
+    python -m eval.frozen_score all   --root ROOT --out OUT [--arms A,B,..] [--meta META.json] [--verify-rows rows.sha256] [--seal SEAL.json] [--variant iphone_v2] [--boot 10000]   rows + statistics (THE scoring command)
     python -m eval.frozen_score rows  --root ROOT --out OUT ...        only the per-item / per-scene / crash rows (rows_items.csv, rows_scenes.csv, crash_rows.csv)
     python -m eval.frozen_score stats --rows OUT --out OUT             only the statistics, from the three CSVs (no GT, no scan data)
     python -m eval.frozen_score gates --root ROOT --out OUT            regression gates g1 / g2 / g3 of the runner (docs/FROZEN_CONFIG.md section 7)
-    python -m eval.frozen_score hash-rows --root ROOT                  sha256 of the run JSON tree (sealing, 8.2 step 4)
+    python -m eval.frozen_score hash-rows --root ROOT                  sha256 of the run JSON tree (8.2 step 4; `all --seal` writes it to OUT/rows.sha256 BEFORE any row is read)
+    python -m eval.frozen_score variants --main OUT0 --variants v3b_nom=OUT1,v3b_high=OUT2 --out OUT     S1 / S2: BASE vs FROZEN1 on the sensor variants next to the iphone_v2 numbers of the same scenes
     python -m eval.frozen_score real-table --root ROOT --truth data/demo_truth.json --out OUT   the two real scans next to the weighed truth (report only)
     python -m eval.frozen_score dev-meta --lowring-items results/lowring/dev/items.csv --out META.json   scene / item metadata of the DEV scenes from the existing item tables
 
@@ -42,12 +43,12 @@ MISMATCHES = [
     "3.4: the population flag any_mass_suspect is read from --meta (manifest); DEV scenes have no such flag, so every DEV scene counts as not suspect (S7 equals the main kcal row on DEV).",
     "3.8: family / family_fresh / mesh_in_old_pool / volume_source / recipe come from --meta; for DEV the meta file holds recipe v1, family = the item's food name and no freshness flags (DEV has no manifest).",
     "M8: convexity is computed from gt/points.npz (+ underside samples) exactly as surfbias_run does; the DEV meta file also carries the table values and the scorer asserts that they agree.",
-    "S1 / S2 (sensor variants) are run by scoring the variant roots separately (same command, --out per variant); S9 needs confirmcap_summary.json and is not implemented here.",
+    "S1 / S2 (sensor variants) are run by scoring the variant roots separately (frz_confirm.sh runs the same chain per root); `frozen_score variants` joins their rows with the main rows; S9 needs confirmcap_summary.json and `ARMSET=base` runs (see docs/FROZEN_AUDIT.md).",
 ]
 
 ITEM_FIELDS = ["arm", "scene", "gid", "true_name", "V_g", "convexity", "convex", "family", "family_fresh", "mesh_in_old_pool", "recipe", "variant", "found", "row_item", "V_hat", "ape", "signed",
                "pred_name", "exact", "price", "true_kcal", "pred_kcal", "k_ape", "mass_suspect", "volume_source"]
-SCENE_FIELDS = ["arm", "scene", "status", "failure_reason", "n_items", "extras", "absorbed", "tot_v_ape", "tot_v_sgn", "tot_k_ape", "tot_k_sgn", "kcal_ok", "any_mass_suspect", "kcal_pop",
+SCENE_FIELDS = ["arm", "scene", "status", "failure_reason", "n_items", "extras", "absorbed", "extra_vol_share", "tot_v_ape", "tot_v_sgn", "tot_k_ape", "tot_k_sgn", "kcal_ok", "any_mass_suspect", "kcal_pop",
                 "missed_share", "runtime_s", "n_scored", "recipe", "hm_strict_diff_items"]
 
 
@@ -147,7 +148,7 @@ def compute_overlaps(root: Path, arm: str, cells: list[tuple[str, Path]], ov_roo
     SF.overlap(root / "runs", arm, lst, ov_root / arm, strict=False)
 
 
-def build_rows(root: Path, arms: list[str], lists: dict[str, dict], meta: dict, work: Path, log=print) -> tuple[list[dict], list[dict], list[dict]]:
+def build_rows(root: Path, arms: list[str], lists: dict[str, dict], meta: dict, work: Path, log=print, variant: str | None = None) -> tuple[list[dict], list[dict], list[dict]]:
     """-> (item rows, scene rows, crash rows) for every (arm, scene) of the frozen list."""
     from synth_learn import rm_match
     t0, t2 = lists["T0"], lists["T2"]
@@ -157,6 +158,11 @@ def build_rows(root: Path, arms: list[str], lists: dict[str, dict], meta: dict, 
     for sc in scenes:
         check_truth_equal(load_gt(t0[sc][1]), load_gt(t2[sc][1]), sc)
     conv_cache: dict = {}
+    reruns = json.loads((root / "infra_reruns.json").read_text()) if (root / "infra_reruns.json").exists() else {}      # {"arm/scene": cause}: cells re-run after an INFRASTRUCTURE failure (8.4), logged beforehand
+    if meta.get("scenes"):                                      # a metadata file was given: every scene of the list must be in it (3.7 item 5: a scene missing from a manifest aborts the scoring)
+        miss = [sc for sc in scenes if sc not in meta["scenes"]]
+        if miss:
+            raise AssertionError(f"scenes missing from the metadata file: {miss[:5]} ({len(miss)})")
     items_out, scenes_out, crash = [], [], []
     for arm in arms:
         cap = C.ARM_SPEC[arm][0]
@@ -175,6 +181,7 @@ def build_rows(root: Path, arms: list[str], lists: dict[str, dict], meta: dict, 
             reason = _is_failure(j)
             gt = load_gt(sd)
             truth, kcal_ok = KP.gt_rows(gt)
+            truth_asset = {int(i["id"]): i.get("asset_id") for i in gt["items"]}
             ov = None
             gm = None
             if reason is None:
@@ -205,17 +212,23 @@ def build_rows(root: Path, arms: list[str], lists: dict[str, dict], meta: dict, 
                 hm_diff = sum(1 for g_, v_ in hm.items() if abs(av["items"][(sc, g_)]["v_ape"] - v_) > 1e-6)
             m = meta.get("scenes", {}).get(sc, {})
             mass_susp = bool(m.get("any_mass_suspect", False))
-            if sd not in conv_cache:
-                conv_cache[sd] = convexity_by_gid(sd) if not meta.get("items") else {}
+            sd0 = t0[sc][1]                                      # M8: convexity is a property of the item, not of a capture: always the stock scan's ground-truth samples
+            if sd0 not in conv_cache:
+                conv_cache[sd0] = convexity_by_gid(sd0)
             kcal_pop = bool(kcal_ok and not mass_susp)
             n_found = 0
             for r in rec["rows"]:
                 gid = r["gid"]
                 key = f"{sc}:{gid}"
                 im = meta.get("items", {}).get(key, {})
-                conv = im.get("convexity", conv_cache[sd].get(gid, float("nan")))
-                if "convexity" in im and conv_cache[sd]:
-                    assert abs(im["convexity"] - conv_cache[sd].get(gid, conv)) < 1e-3, f"convexity mismatch {key}"
+                if meta.get("items") and not im:
+                    raise AssertionError(f"scored GT item {key} has no entry in the metadata file (metadata join failed)")
+                conv = conv_cache[sd0].get(gid, float("nan"))
+                if "convexity" in im:                            # DEV metadata carries the table value: it must agree with the one computed from the ground truth
+                    assert abs(im["convexity"] - conv) < 1e-3, f"convexity mismatch {key}: metadata {im['convexity']} computed {conv}"
+                    conv = im["convexity"]
+                if im.get("mesh") and (truth_asset.get(gid) not in (None, im["mesh"])):
+                    raise AssertionError(f"metadata join failed for {key}: gt.json asset_id {truth_asset.get(gid)!r} != metadata mesh {im['mesh']!r}")
                 it = by_id.get(row_of.get(gid)) if gid in row_of else None
                 found = r["pred"] is not None
                 n_found += found
@@ -225,14 +238,19 @@ def build_rows(root: Path, arms: list[str], lists: dict[str, dict], meta: dict, 
                 items_out.append({
                     "arm": arm, "scene": sc, "gid": gid, "true_name": r["true"]["name"], "V_g": r["true"]["v"], "convexity": conv, "convex": (None if not np.isfinite(conv) else bool(conv >= CONVEX_CUT)),
                     "family": im.get("family", m.get("family", r["true"]["name"])), "family_fresh": im.get("family_fresh", m.get("family_fresh")),
-                    "mesh_in_old_pool": im.get("mesh_in_old_pool", m.get("mesh_in_old_pool")), "recipe": m.get("recipe", ""), "variant": m.get("variant", ""),
+                    "mesh_in_old_pool": im.get("mesh_in_old_pool", m.get("mesh_in_old_pool")), "recipe": m.get("recipe", ""), "variant": variant or m.get("variant", ""),
                     "found": int(found), "row_item": (row_of.get(gid) if found else None), "V_hat": (r["pred"]["v"] if found else 0.0), "ape": ai["v_ape"], "signed": ai["v_sgn"],
                     "pred_name": pname, "exact": int(lv["exact"]), "price": int(lv["price"]), "true_kcal": r["true"]["k"], "pred_kcal": ((r["pred"]["k"] or 0.0) if found else 0.0),
                     "k_ape": ai.get("k_ape"), "mass_suspect": int(bool(im.get("mass_suspect", False))), "volume_source": m.get("volume_source", "")})
             n_scored = len(rec["rows"])
+            kept_v = (sum((r["pred"]["v"] or 0.0) for r in rec["rows"] if r["pred"]) + sum((f["v"] or 0.0) for r in rec["rows"] for f in r["frags"]) + sum((e["v"] or 0.0) for e in rec["extras"]))
+            extra_share = (sum((e["v"] or 0.0) for e in rec["extras"]) / kept_v) if kept_v > 0 else None       # M2: the share of the predicted volume that belongs to extras (not defined without a kept item)
+            status = "ok" if reason is None else "pipeline_failure"
+            if reason is None and f"{arm}/{sc}" in reruns:
+                status = "infra_rerun_ok"
             scenes_out.append({
-                "arm": arm, "scene": sc, "status": ("ok" if reason is None else "pipeline_failure"), "failure_reason": reason or "", "n_items": (len(j["items"]) if (j and "items" in j) else 0),
-                "extras": len(rec["extras"]), "absorbed": sum(len(r["frags"]) for r in rec["rows"]),
+                "arm": arm, "scene": sc, "status": status, "failure_reason": reason or (f"infra re-run: {reruns[f'{arm}/{sc}']}" if status == "infra_rerun_ok" else ""),
+                "n_items": (len(j["items"]) if (j and "items" in j) else 0), "extras": len(rec["extras"]), "absorbed": sum(len(r["frags"]) for r in rec["rows"]), "extra_vol_share": extra_share,
                 "tot_v_ape": (float(av["tot_v_ape"][0]) if len(av["tot_v_ape"]) else 100.0), "tot_v_sgn": (float(av["tot_v_sgn"][0]) if len(av["tot_v_sgn"]) else -100.0),
                 "tot_k_ape": (float(av["tot_ape"][0]) if len(av["tot_ape"]) else None), "tot_k_sgn": (float(av["tot_sgn"][0]) if len(av["tot_sgn"]) else None),
                 "kcal_ok": int(kcal_ok), "any_mass_suspect": int(mass_susp), "kcal_pop": int(kcal_pop), "missed_share": (n_scored - n_found) / max(n_scored, 1),
@@ -352,7 +370,9 @@ def absolute(R: Rows, arm: str, B: int) -> dict:
     ms, _ = R.scene_vec(arm, "missed_share")
     out["extras_per_scene"] = float(ev.mean()) if len(ev) else float("nan")
     out["missed_share_scene_mean"] = float(ms.mean()) if len(ms) else float("nan")
-    out["crashed_scenes"] = int(sum(1 for r in R.scenes[arm] if r["status"] != "ok"))
+    out["crashed_scenes"] = int(sum(1 for r in R.scenes[arm] if r["status"] == "pipeline_failure"))
+    xs = np.array([float(r["extra_vol_share"]) for r in R.scenes[arm] if r.get("extra_vol_share") not in ("", None)])
+    out["extra_volume_share_mean"] = float(xs.mean()) if len(xs) else float("nan")
     rt = [float(r["runtime_s"]) for r in R.scenes[arm] if r["runtime_s"] not in ("", None)]
     out["runtime_s_median"] = float(np.median(rt)) if rt else None
     return out
@@ -383,8 +403,8 @@ def contrast(R: Rows, b: str, a: str, B: int) -> dict:
         x, sc = R.scene_vec(b, fld)
         y, _ = R.scene_vec(a, fld)
         out[key] = boot2(x, y, sc, np.mean, B)
-    crash_b = np.array([float(r["status"] != "ok") for r in R.scenes[b]])
-    crash_a = np.array([float(r["status"] != "ok") for r in R.scenes[a]])
+    crash_b = np.array([float(r["status"] == "pipeline_failure") for r in R.scenes[b]])
+    crash_a = np.array([float(r["status"] == "pipeline_failure") for r in R.scenes[a]])
     out["crash_share"] = boot2(crash_b, crash_a, np.array([r["scene"] for r in R.scenes[b]], object), np.mean, B)
     return out
 
@@ -394,7 +414,7 @@ CONTRASTS = {"C1": ("FROZEN1", "BASE"), "C2": ("CAP", "BASE"), "C3": ("SEG", "BA
 
 def hypotheses(R: Rows, ct: dict, ab: dict) -> dict:
     """4.1 / 7.1 / 7.2 / 7.3 / 7.4 on the contrasts."""
-    n_sc = len(set(r["scene"] for r in R.scenes.get("BASE", [])))
+    n_sc = len(set(r["scene"] for r in R.scenes.get("BASE", []) if int(float(r.get("n_scored") or 0)) > 0))        # 6.4: N = plate scenes of the list with at least one scored GT item
     out: dict = {"n_scenes": n_sc}
     c1 = ct.get("C1", {}).get("median_ape")
     if c1:
@@ -413,10 +433,11 @@ def hypotheses(R: Rows, ct: dict, ab: dict) -> dict:
         ps["H4"] = ct["C7"]["rnri_price"]["p"]
     if "C1" in ct:
         ps["H5"] = ct["C1"]["per_plate_kcal_ape"]["p"]
-    adj = holm(ps) if ps else {}
+    tested = set(ps)
+    adj = holm({h: ps.get(h, 1.0) for h in HOLM_FAMILY}) if ps else {}                  # 4.2: the family is ALWAYS the four secondaries; an untested one enters with p = 1 (it cannot make the others look better)
     spec = {"H2": ("C6", "median_ape", -1), "H3a": ("C3", "rnri_price", +1), "H4": ("C7", "rnri_price", +1), "H5": ("C1", "per_plate_kcal_ape", -1)}
     for h, (c, q, sign) in spec.items():
-        if h not in ps:
+        if h not in tested:
             out[h] = {"label": "NOT TESTED"}
             continue
         d = ct[c][q]
@@ -461,31 +482,38 @@ def hypotheses(R: Rows, ct: dict, ab: dict) -> dict:
 
 
 def sensitivity(R: Rows, B: int) -> dict:
-    """Section 5 rows computable from the row tables: S3, S4, S5, S6, S7, S8 (S1 / S2: score the variant roots separately; S9: not implemented)."""
+    """Section 5 rows computable from the row tables: S3, S4, S5, S6, S7, S8 (S1 / S2: `frozen_score variants`; S9: `frozen_score s9`).  A subset is chosen ONCE, by the (scene, gid) keys of the BASE rows,
+    and applied to every arm, so the paired arrays are aligned whatever a row's own flags say."""
     rows = {}
     if "BASE" not in R.arms or "FROZEN1" not in R.arms:
         return rows
+    assert R.keys("BASE") == R.keys("FROZEN1"), "BASE and FROZEN1 do not hold the same (scene, gid) rows"
+    base_rows = R.items["BASE"]
 
-    def one(name, item_mask=None, scene_mask=None, kcal_all=False):
+    def one(name, keep):
+        mask = np.array([bool(keep(r)) for r in base_rows])
         res = {}
-        ib, sc = R.item_vec("BASE", "ape", item_mask)
-        ifz, _ = R.item_vec("FROZEN1", "ape", item_mask)
+        ib, sc = R.item_vec("BASE", "ape", lambda rows_, m=mask: m)
+        ifz, _ = R.item_vec("FROZEN1", "ape", lambda rows_, m=mask: m)
         if len(ib):
             res["n_items"] = int(len(ib))
             res["BASE_median_ape"], res["FROZEN1_median_ape"] = boot1(ib, sc, np.median, B), boot1(ifz, sc, np.median, B)
             res["paired"] = boot2(ifz, ib, sc, np.median, B)
         rows[name] = res
 
-    fresh = lambda v: (lambda rows: np.array([str(r.get("family_fresh")).lower() == v for r in rows]))      # noqa: E731
-    one("S3_fresh_families", fresh("true"))
-    one("S3_seen_families", fresh("false"))
-    one("S4_no_mesh_in_old_pool", lambda rows: np.array([str(r.get("mesh_in_old_pool")).lower() != "true" for r in rows]))
-    one("S5_convex", lambda rows: np.array([str(r.get("convex")) == "True" for r in rows]))
-    one("S5_concave", lambda rows: np.array([str(r.get("convex")) == "False" for r in rows]))
-    for rec in sorted({r.get("recipe") for r in R.items["BASE"] if r.get("recipe")}):
-        one(f"S6_recipe_{rec}", lambda rows, rec=rec: np.array([r.get("recipe") == rec for r in rows]))
-    for vs in sorted({r.get("volume_source") for r in R.items["BASE"] if r.get("volume_source")}):
-        one(f"S8_volume_source_{vs}", lambda rows, vs=vs: np.array([r.get("volume_source") == vs for r in rows]))
+    tr = lambda r, k: str(r.get(k)).lower() == "true"                   # noqa: E731
+    scene_any_old = {}
+    for r in base_rows:
+        scene_any_old[r["scene"]] = scene_any_old.get(r["scene"], False) or tr(r, "mesh_in_old_pool")
+    one("S3_fresh_families", lambda r: tr(r, "family_fresh"))
+    one("S3_seen_families", lambda r: str(r.get("family_fresh")).lower() == "false")
+    one("S4_scenes_without_an_old_pool_mesh", lambda r: not scene_any_old[r["scene"]])          # 5: SCENES with no item whose mesh was in the old pool (all their items)
+    one("S5_convex", lambda r: str(r.get("convex")) == "True")
+    one("S5_concave", lambda r: str(r.get("convex")) == "False")
+    for rec in sorted({r.get("recipe") for r in base_rows if r.get("recipe")}):
+        one(f"S6_recipe_{rec}", lambda r, rec=rec: r.get("recipe") == rec)
+    for vs in sorted({r.get("volume_source") for r in base_rows if r.get("volume_source")}):
+        one(f"S8_volume_source_{vs}", lambda r, vs=vs: r.get("volume_source") == vs)
     kb, ks = R.scene_vec("BASE", "tot_k_ape")
     kf, _ = R.scene_vec("FROZEN1", "tot_k_ape")
     kok = [str(r.get("kcal_ok")) == "1" for r in R.scenes["BASE"]]
@@ -493,6 +521,29 @@ def sensitivity(R: Rows, B: int) -> dict:
     if ok.any():
         rows["S7_kcal_all_kcal_ok_scenes"] = {"n_scenes": int(ok.sum()), "BASE": boot1(kb[ok], ks[ok], np.median, B), "FROZEN1": boot1(kf[ok], ks[ok], np.median, B), "paired": boot2(kf[ok], kb[ok], ks[ok], np.median, B)}
     return rows
+
+
+def variants_report(main_dir: Path, var_dirs: dict[str, Path], B: int) -> dict:
+    """S1 / S2: for each sensor variant, BASE (stock scan) and FROZEN1 (T2 scan) on the scenes the variant root scored, the paired difference of medians, and the iphone_v2 numbers of the SAME scenes
+    (from the main root's rows) next to them.  Rows are read from <dir>/rows_items.csv; nothing is re-run."""
+    main_items = read_csv(Path(main_dir) / "rows_items.csv")
+    out = {}
+    for name, d in var_dirs.items():
+        vit = read_csv(Path(d) / "rows_items.csv")
+        scenes = sorted({r["scene"] for r in vit})
+        res = {"n_scenes": len(scenes)}
+        for tag, items in (("variant", vit), ("iphone_v2_same_scenes", [r for r in main_items if r["scene"] in set(scenes)])):
+            arms = {}
+            for arm in ("BASE", "FROZEN1"):
+                rs = sorted([r for r in items if r["arm"] == arm], key=lambda r: (r["scene"], int(r["gid"])))
+                arms[arm] = (np.array([float(r["ape"]) for r in rs]), np.array([r["scene"] for r in rs], object), [(r["scene"], int(r["gid"])) for r in rs])
+            if arms["BASE"][2] != arms["FROZEN1"][2]:
+                raise AssertionError(f"{name}/{tag}: BASE and FROZEN1 rows are not the same (scene, gid) set")
+            x, sc, _ = arms["FROZEN1"]
+            y, _, _ = arms["BASE"]
+            res[tag] = {"n_items": int(len(x)), "BASE_median_ape": boot1(y, sc, np.median, B), "FROZEN1_median_ape": boot1(x, sc, np.median, B), "paired": boot2(x, y, sc, np.median, B)}
+        out[name] = res
+    return out
 
 
 def stats_from_rows(items: list[dict], scenes: list[dict], B: int = B_DEFAULT) -> dict:
@@ -535,13 +586,13 @@ def _d(d, nd=1):
 def to_md(S: dict, title: str = "FROZEN-1 scoring") -> str:
     L = [f"# {title}", "", f"Bootstrap: scene-clustered, B = {S['B']}, seed 0 per statistic (docs/CONFIRM_PREREG.md 3.5). Arms: {', '.join(S['arms'])}.", ""]
     L += ["## Absolute estimates (3.6)", "",
-          "| arm | scenes | items | median APE % | median signed % (found) | missed % (items) | APE<=10 % | p90 APE | per-scan vol APE | RNRI exact | RNRI price | name acc found (price) | per-plate kcal APE | per-plate kcal signed | extras / scene | crashed |",
-          "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
+          "| arm | scenes | items | median APE % | median signed % (found) | missed % (items) | APE<=10 % | p90 APE | per-scan vol APE | RNRI exact | RNRI price | name acc found (price) | per-plate kcal APE | per-plate kcal signed | extras / scene | extra vol share % | crashed |",
+          "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
     for a in S["arms"]:
         x = S["absolute"][a]
         L.append(f"| {a} | {x['n_scenes']} | {x['n_items']} | {_ci(x['median_ape'])} | {_ci(x['median_signed_found'])} | {100 * x['missed_share_items']:.1f} | {100 * x['share_ape_le_10']:.0f} | {x['p90_ape']:.1f} | "
                  f"{_ci(x['per_scan_volume_ape'])} | {100 * x['rnri_exact'][0]:.1f} | {100 * x['rnri_price'][0]:.1f} [{100 * x['rnri_price'][1]:.1f}, {100 * x['rnri_price'][2]:.1f}] | {100 * x['name_acc_found_price'][0]:.1f} | "
-                 f"{_ci(x['per_plate_kcal_ape'])} | {_ci(x['per_plate_kcal_signed'])} | {x['extras_per_scene']:.2f} | {x['crashed_scenes']} |")
+                 f"{_ci(x['per_plate_kcal_ape'])} | {_ci(x['per_plate_kcal_signed'])} | {x['extras_per_scene']:.2f} | {100 * x['extra_volume_share_mean']:.1f} | {x['crashed_scenes']} |")
     L += ["", "## 2 x 2 (+ NAM8) against BASE: paired differences (arm minus BASE), scene-clustered 95 % CI", "",
           "| arm | capture | segmentation + naming | median APE (points) | median signed error (points) | RNRI exact (pp) | RNRI price (pp) | per-plate kcal APE (points) |", "|---|---|---|---|---|---|---|---|"]
     for arm, cid, cap_, seg_ in (("BASE", None, "stock", "shipped"), ("CAP", "C2", "T2", "shipped"), ("SEG", "C3", "stock", "P8a + A1 + A5"), ("FROZEN1", "C1", "T2", "P8a + A1 + A5"), ("NAM8", None, "T2", "P8a + A1 + 8B names")):
@@ -681,9 +732,39 @@ def real_table(root: Path, truth_json: Path, arms=("BASE", "FROZEN1")) -> tuple[
     return "\n".join(md) + "\n", {"rows": out_rows}
 
 
+def seal_problems(seal_path: Path, root: Path, meta_path: Path | None, lists: dict, variant: str | None) -> list[str]:
+    """Why the scorer must refuse (empty = the run is the sealed one): files hash differently from the seal, metadata missing / different, the root's lists are not the sealed lists."""
+    from eval import frozen_seal as FSEAL
+    seal = json.loads(Path(seal_path).read_text())
+    probs = list(FSEAL.file_problems(seal, C.ROOT))
+    if meta_path is None:
+        probs.append("--meta is required with --seal")
+    elif FSEAL.sha256_file(meta_path) != seal["meta_sha256"]:
+        probs.append("META.json does not hash to the sealed meta_sha256")
+    name = "main" if variant in (None, "iphone_v2") else variant
+    h = seal["lists"].get(name)
+    if h is None:
+        probs.append(f"the seal has no list for root {name!r}")
+    else:
+        for cap in ("T0", "T2"):
+            f = Path(root) / "lists" / f"{cap}.txt"
+            if FSEAL.sha256_file(f) != h[cap]:
+                probs.append(f"{f} does not hash to the sealed list {name}/{cap}")
+    ids = set(lists["T0"])
+    if name == "main" and ids != set(seal["scene_ids"]):
+        probs.append("the scenes of the main root are not the sealed scene list")
+    if name != "main" and not ids <= set(seal["scene_ids"]):
+        probs.append("a variant root holds scenes that are not in the sealed list")
+    return probs
+
+
 def main(argv=None) -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["all", "rows", "stats", "gates", "hash-rows", "dev-meta", "real-table"])
+    ap.add_argument("cmd", choices=["all", "rows", "stats", "gates", "hash-rows", "dev-meta", "real-table", "variants"])
+    ap.add_argument("--seal", type=Path, default=None, help="all / rows: SEAL.json of the sealed run: re-verify it, require --meta and every arm, write rows.sha256 first (docs/CONFIRM_PREREG.md 3.7 item 5, 8.2 steps 4-5)")
+    ap.add_argument("--variant", default=None, help="all / rows: sensor tag written to every row (iphone_v2 | v3b_nom | v3b_high); default: the metadata's own value")
+    ap.add_argument("--main", type=Path, default=None, help="variants: scoring dir of the main root")
+    ap.add_argument("--variants", default=None, help="variants: name=dir,name=dir")
     ap.add_argument("--truth", type=Path, default=None, help="real-table: data/demo_truth.json")
     ap.add_argument("--root", type=Path)
     ap.add_argument("--out", type=Path)
@@ -709,6 +790,19 @@ def main(argv=None) -> None:
     if a.cmd == "hash-rows":
         print(hash_run_tree(a.root))
         return
+    if a.cmd == "variants":
+        vd = {kv.split("=")[0]: Path(kv.split("=")[1]) for kv in a.variants.split(",")}
+        V = variants_report(a.main, vd, a.boot)
+        a.out.mkdir(parents=True, exist_ok=True)
+        (a.out / "variants.json").write_text(json.dumps(V, indent=1, default=float))
+        L = ["# S1 / S2: sensor variants (docs/CONFIRM_PREREG.md section 5; exploratory)", "", "| variant | scenes | basis | items | BASE median APE | FROZEN1 median APE | paired FROZEN1 - BASE |", "|---|---|---|---|---|---|---|"]
+        for name, v in V.items():
+            for tag in ("variant", "iphone_v2_same_scenes"):
+                x = v[tag]
+                L.append(f"| {name} | {v['n_scenes']} | {tag} | {x['n_items']} | {_ci(x['BASE_median_ape'])} | {_ci(x['FROZEN1_median_ape'])} | {_d(x['paired'])} |")
+        (a.out / "variants.md").write_text("\n".join(L) + "\n")
+        print("\n".join(L))
+        return
     if a.cmd == "gates":
         g = {"g1": gate_g1(a.root / "real") if (a.root / "real").exists() else gate_g1(a.root)}
         dev = a.root / "dev" if (a.root / "dev" / "lists").exists() else a.root
@@ -728,14 +822,25 @@ def main(argv=None) -> None:
         print(json.dumps(g, indent=1, default=float))
         return
     if a.cmd in ("all", "rows"):
-        if a.verify_rows is not None and hash_run_tree(a.root) != a.verify_rows.read_text().split()[0]:
-            sys.exit("REFUSED: the run tree does not hash to the sealed rows.sha256")
         lists = {c: read_list(a.root / "lists" / f"{c}.txt") for c in ("T0", "T2")}
         meta = json.loads(a.meta.read_text()) if a.meta else {}
-        arms = a.arms.split(",") if a.arms else [x for x in (*C.ARMS, *C.DIAG_ARMS) if (a.root / "runs" / x).exists()]
+        want = a.arms.split(",") if a.arms else [*C.ARMS, *C.DIAG_ARMS]
+        if a.seal is not None:                                           # the sealed run: refuse unless the seal, the metadata, the lists and the arm set are the sealed ones
+            probs = seal_problems(a.seal, a.root, a.meta, lists, a.variant)
+            probs += [f"arm {x}: no runs directory (a whole arm absent is an infrastructure failure to be re-run and logged, not a scoring choice)" for x in want if not (a.root / "runs" / x).exists()]
+            if probs:
+                sys.exit("REFUSED (nothing scored, nothing printed): " + "; ".join(probs))
+            (a.out).mkdir(parents=True, exist_ok=True)
+            (a.out / "rows.sha256").write_text(hash_run_tree(a.root) + "  runs/\n")      # 8.2 step 4, before the first row is read
+        if a.verify_rows is not None and hash_run_tree(a.root) != a.verify_rows.read_text().split()[0]:
+            sys.exit("REFUSED: the run tree does not hash to the sealed rows.sha256")
+        arms = [x for x in want if (a.root / "runs" / x).exists()]
+        if len(arms) < len(want):
+            print("WARNING: arms without a runs directory are not scored:", sorted(set(want) - set(arms)), flush=True)
+
         work = Path(tempfile.mkdtemp(prefix="frzscore_"))
         try:
-            items, scenes, crash = build_rows(a.root, arms, lists, meta, work)
+            items, scenes, crash = build_rows(a.root, arms, lists, meta, work, variant=a.variant)
         finally:
             shutil.rmtree(work, ignore_errors=True)
         write_csv(a.out / "rows_items.csv", ITEM_FIELDS, items)

@@ -79,9 +79,13 @@ def stage_names8b(root: Path, caps: list[str]) -> None:
                 items = naming.name_scan(frames, vote=True)
             rec = {"names": [i["name"] for i in items], "items": items, "seconds": round(time.time() - t, 1), "model": os.environ.get("NAMING_MODEL")}
         except Exception as e:                                                                  # noqa: BLE001
-            rec = {"names": [], "items": [], "error": repr(e)[:300]}
+            # a failed call (server down, time-out) is NOT written as a result: an empty names file would be taken for done by a re-run (the empty-file failure class of docs/FROZEN_CONFIG.md 8.5);
+            # the cell then has no names file, so BASE / CAP of this scan become crash rows exactly as before, and a resumed stage retries it
+            _atomic_json(root / "names8b_failed" / cap / f"{sd.name}.json", {"error": repr(e)[:300], "scene": sd.name})
+            print("FAIL names8b", cap, sd.name, repr(e)[:200], flush=True)
+            continue
         _atomic_json(f, rec)
-        print("names8b", cap, sd.name, rec["names"], rec.get("error", ""), flush=True)
+        print("names8b", cap, sd.name, len(rec["names"]), "names", flush=True)
 
 
 # ------------------------------------------------------------------------------------------------------------------------------ SAM 3 dumps
@@ -229,6 +233,9 @@ def stage_a5_embed(root: Path, caps: list[str], siglip_dir: str, vocab_path: str
         print("a5-embed", cap, sum(len(v) for v in res.values()), "instances", flush=True)
 
 
+INCOMPLETE: list = []                                                                           # (cap, server errors, unanswered instances) of the A5 stage: the process exits 3 when non-empty
+
+
 def stage_a5_vlm(root: Path, caps: list[str], workers: int = 16) -> None:
     """MiniCPM-V 4.6 closed-list choice over the 5 crops and the top-10 retrieved names (eval.name3d_arms.closed_task, snap) exactly as eval.name3d_run.run_c2 builds C2.R.k5.K10.T0."""
     from eval import cropname_run as CR
@@ -261,7 +268,11 @@ def stage_a5_vlm(root: Path, caps: list[str], workers: int = 16) -> None:
                 names[sc].setdefault("_errors", []).append(rec["error"])
         _atomic_json(lf, lists)
         _atomic_json(nf, names)
-        print("a5-vlm", cap, len(tasks), "instances", flush=True)
+        n_err = sum(len(v.get("_errors", [])) for v in names.values())
+        n_none = sum(1 for v in names.values() for k, x in v.items() if not k.startswith("_") and not x)
+        print("a5-vlm", cap, len(tasks), "instances", n_err, "server errors", n_none, "instances without a name from the list", flush=True)
+        if n_err or n_none:
+            INCOMPLETE.append((cap, n_err, n_none))
 
 
 def main(argv=None) -> None:
@@ -285,6 +296,8 @@ def main(argv=None) -> None:
         stage_a5_embed(a.root, caps, a.siglip, a.vocab)
     else:
         stage_a5_vlm(a.root, caps, a.workers)
+        if INCOMPLETE:
+            raise SystemExit(3)                                                                 # the files are written (the cells become crash rows or run with fewer names); the job's exit status says so
 
 
 if __name__ == "__main__":
