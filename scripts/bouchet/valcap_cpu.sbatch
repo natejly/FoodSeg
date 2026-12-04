@@ -13,6 +13,7 @@
 #   STAGE=variants   lidar_v3b nominal + high of the T2 scans (from the kept raw frames; then the T2 raw is deleted) and links to the chain's stock variants ($S/nightgen2/var, read-only); --array shards (SHARDS=N)
 #   STAGE=qa         synth.qa_gate on the T2 scans (no sheets) + eval.valcap qa of both captures -> $OUT/qa/<sid>.json
 #   STAGE=e2cause    eval.valcap e2cause -> $LISTDIR/e2_causes.{json,md}: what the low camera came close to (geometry; validation set only)
+#   STAGE=e2report   tools.valcap_e2report -> $LISTDIR/e2_report.{json,md}: the E2 failures at the level of the table objects (kind, height, approach distance of the low camera path)
 #   STAGE=lists      $LISTDIR/val_plates_both.txt, val_plates_strict.txt, valcap_summary.{json,md} (embeds e2_causes.json when it exists)
 #   STAGE=e2only     $LISTDIR/val_plates_e2only.{txt,json}
 #   STAGE=joincheck  metadata join of the scorer replayed on the listed scenes -> $LISTDIR/meta_join_check.json
@@ -64,6 +65,8 @@ case "$STAGE" in
     python -m eval.valcap qa --manifest $MANIFEST --out $OUT --arm $ARM --qa-dir $QADIR --gate-dir $OUT/qa_gate --workers 4 $IDARGS;;
   e2cause)
     python -m eval.valcap e2cause --manifest $MANIFEST --out $OUT --qa-dir $QADIR --gate-dir $OUT/qa_gate --dest $LISTDIR --arm $ARM --overlays $LISTDIR/e2_views $IDARGS;;
+  e2report)
+    python -m tools.valcap_e2report --manifest $MANIFEST --out $OUT --e2cause $LISTDIR/e2_causes.json --dest $LISTDIR --arm $ARM;;
   lists)
     EC=""; [ -f $LISTDIR/e2_causes.json ] && EC="--e2cause $LISTDIR/e2_causes.json"
     python -m eval.valcap lists --manifest $MANIFEST --out $OUT --qa-dir $QADIR --var $OUT/var --dest $LISTDIR --arm $ARM --ng2-list $S/nightgen2/lists/val_plate_accepted.txt --pool-index $S/poolwide/v2/pool_v2_index.jsonl --families $S/nightgen2/plan/families.json $EC $IDARGS;;

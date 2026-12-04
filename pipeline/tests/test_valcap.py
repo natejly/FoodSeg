@@ -280,3 +280,31 @@ def test_scripts_use_only_the_val_root_and_job_prefix():
 def test_nothing_in_the_new_modules_writes_pictures_except_the_overlay():
     t = (REPO / "pipeline" / "eval" / "valcap.py").read_text()
     assert "PIL" not in t and "contact_sheet" not in t and "--sheet" not in t
+
+
+def test_e2report_object_level_approach_and_aggregates(tmp_path):
+    pytest.importorskip("scipy")
+    from tools import valcap_e2cause as E
+    from tools import valcap_e2report as R
+    out = tmp_path / "out"
+    scan, spec = _synthetic_scan(out / "T2", "s992202", n_frames=26)
+    (out / "T2" / "specs" / "s992202").mkdir(parents=True)
+    (out / "T2" / "specs" / "s992202" / "spec.json").write_text(json.dumps(spec))
+    # the bottle's only samples sit 0.05 m in front of frame 1's camera (0, 0.30, 0.12); frame 25 has the same pose (25 % 3 == 1): its low camera passes 0.05 m from the bottle
+    d = np.fromfile(scan / "gt" / "depth_clean" / "000025.f32", "<f4").reshape(DH, DW)
+    d[20, 30] = 0.05
+    d.tofile(scan / "gt" / "depth_clean" / "000025.f32")
+    qa = tmp_path / "qa"
+    qa.mkdir()
+    (qa / "s992202.json").write_text(json.dumps(dict(_qa_rec("s992202", gates=["E2_near_plane"]), identity_tolerance=None)))
+    acc = V.accepted_plate_val([vrow("s992202")])
+    ec = E.run(acc, qa, out, "T2", identity_tol=None)
+    assert ec["scenes"]["s992202"]["e2_failed"] and any(f["kind"] == "low_frame" and f["cause"] == "table_object" for f in ec["scenes"]["s992202"]["frames"])
+    rep = R.run(acc, out, ec)
+    s = rep["scenes"]["s992202"]["distractors"][0]
+    assert s["name"] == "bottle" and s["approach_3d_m"] == pytest.approx(0.05, abs=2e-3) and s["approach_frame"] in (25,) and s["decided_e2_failure"] is True
+    assert s["cam_height_at_approach_m"] == pytest.approx(0.12) and rep["n_distractors"] == 1 and rep["low_camera_ring"]["radius_m"]["median"] == pytest.approx(0.30)
+    assert rep["by_kind"]["bottle"] == {"n": 1, "decided_e2_failure": 1, "approach_lt_0.10": 1}
+    md = R.markdown(rep)
+    assert "bottle" in md and "by kind" in md.lower()
+    assert R._bin(0.07, R.APPROACH_BINS) == "0.06-0.10" and R._bin(1.0, R.APPROACH_BINS) == ">=0.25"
