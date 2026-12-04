@@ -199,6 +199,13 @@ def cmd_reconcile(a) -> None:
     if rows and not bak.exists():
         bak.write_text(mp.read_text())
     changed = 0
+    seen: dict = {}
+    for r in rows:                                   # a finisher killed between the row append and its state marker re-does that scene: keep the LAST row of (scene, attempt, status)
+        seen[(r["scene"], r["attempt"], r["status"])] = r
+    if len(seen) != len(rows):
+        print(f"reconcile: {len(rows) - len(seen)} duplicate row(s) dropped (kept the last of each scene / attempt / status)")
+        rows = [r for r in rows if seen[(r["scene"], r["attempt"], r["status"])] is r]
+        changed += 1
     for r in rows:
         before = json.dumps(r, sort_keys=True)
         mark_scope(r)

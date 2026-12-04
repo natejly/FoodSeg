@@ -69,7 +69,7 @@ def test_manifest_counts_plates_only_and_reconcile(tmp_path):
     rows = [_row("s1", "accepted", "plate"), _row("s2", "accepted", "bowl"), _row("s3", "rejected", "bowl"), _row("s4", "gen_failed", "plate"), _row("s5", "accepted", "plate", rec="v2")]
     assert M.counts(rows) == {"confirm": {"v1": 1, "v2": 1}} and M.bowl_counts(rows) == {"confirm": 1}
     mp = tmp_path / "m.jsonl"
-    mp.write_text("".join(json.dumps(r) + "\n" for r in rows))
+    mp.write_text("".join(json.dumps(r) + "\n" for r in rows + [rows[0]]))             # a duplicated row (finisher killed mid-scene) is dropped
     var = tmp_path / "var"
     (var / "v3b_high" / "s5").mkdir(parents=True)
     (var / "v3b_high" / "s5" / "gt.json").write_text("{}")
@@ -86,6 +86,6 @@ def test_manifest_counts_plates_only_and_reconcile(tmp_path):
     assert [by[s]["dish"] for s in ("s1", "s2", "s3", "s4", "s5")] == ["plate", "bowl", "bowl", "plate", "plate"]
     assert by["s1"]["counts_toward_target"] and not by["s2"]["counts_toward_target"] and not by["s4"]["counts_toward_target"]
     assert by["s5"]["sensor_variants"] == ["iphone_v2", "v3b_high"] and "v3b_high" in by["s5"]["paths"]       # v3b_nom dir absent for s5 -> dropped, high found
-    assert by["s1"]["variants_present"] == ["v3b_nom"]
+    assert by["s1"]["variants_present"] == ["v3b_nom"] and len(out) == 5
     assert (tmp_path / "lists" / "confirm_plate_accepted.txt").read_text().split() == ["s1", "s5"]
     assert (tmp_path / "m.pre_plateonly.jsonl").exists()
