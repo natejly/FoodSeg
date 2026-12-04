@@ -322,3 +322,21 @@ Descriptive supplement on the estimator gate. Sections 4 and 5, the labels and t
 7. **Limits.** Forcing carve is not a repair (on T0 plates it is worse than the shipped gate), and a forced carve on a scan the gate refuses is an output no user gets. Simulated poses and `iphone_v2` depth only. Groups defined by the gate's outcome are selected and small.
 8. **Extra compute.** Dual job about 3.3 task-hours (4.2 with margin), 63 tasks; tier 1b about 7.4 task-hours (9.3 with margin), 21 tasks; same partition, CPUs, memory, nice and concurrency limit as section 7; no GPU.
 9. **Note on section 1.5 (no declared value depends on it).** The figures quoted there from `docs/SURFACE_BIAS.md` ("the jitter alone costs +1.6 points of APE at P and +3.5 at NP") are differences of medians; the paired change is +0.2 [-0.9, 1.8] at P and +2.4 [0.4, 4.0] at NP (`results/par_claims/surfbias.md`, claim C08).
+
+### A3 (2026-12-04, planner; readings fixed by the implementation and accepted before any variant scan, job or number of this study exists)
+
+1. Gate tolerance of A1 item 7: the 0.1 % is taken of the item's volume V_final (the published `total_ml` is a signed error and can be close to zero), and the band is never tighter than 1e-6 mL. This changes the first implementation, which took 0.1 % of |`total_ml`|.
+2. G3 is not applicable (not a stop) when no scene has a G run whose refinement mode differs from "refine"; a G run without its sidecar is a stop.
+3. Items are matched pairwise against C0, not jointly across C0, G and RF; a remark is printed when G and RF end on different item sets.
+4. T6s at rung B is published with 65 items (66 at P and NP); a C0 re-run that scores the missing item fails G2 for that scene.
+5. REFUSAL-DOMINATED is evaluated on C0 and RF, "refused" meaning any refinement mode other than "refine"; the refinement mode is reported for every refinement-on condition.
+6. NOT RESOLVABLE is a label for claim B only; for T0 and T2 it is a remark next to the label. WORSE is the remark of claim A; claim B states the same fact in words.
+7. A failed plumbing gate gives INCONCLUSIVE with the reason "no label issued"; a missing G1 record adds the flag "G1 NOT VERIFIED".
+8. The T6s walk and anchor are computed on the parent's full 64-frame list and the kept rows are selected, so T6s equals T6 at the kept indices under every condition.
+9. The anchor moves frame 0 rigidly with the rest (as `gravity_anchored_exported` does); "frame 0 exact" of section 2.1 applies before the anchor.
+10. G1 also fails when a spec carries a `rot` or `traj` recipe flag or when the parent of a T6s scan cannot be found; variant generation is gated by G1.
+11. The FLOOR interval is a scene bootstrap of 1 - a(G) / a(C0); the loss status reads "NO LOSS AT C0" when L_C0 is 0 or below.
+12. The wrapper hooks `foodscan.run_meal.run` as well as `pose_refine`, because the stored run JSONs keep no plane tilt or gravity-fallback flag; the sidecar is their only source.
+13. Every `par_` job requests 4 CPUs and 24 GB with 2 BLAS threads; `--time` is three times the planned task time; dependent jobs carry `--kill-on-invalid-dep=yes`; `scripts/bouchet/par_lib.sh` does the locked ssh.
+14. The smoke wave is an array of 3 tasks (s902000, s902004, s902008; T0 and T6; C0 at rungs B and P, and G), each grading G2 and G3 for its own scene; the rung-P re-run of the original scan is information only.
+15. Order of the waves (A2): `par_pre`, then `par_dual` beside `par_gen` -> `par_smoke` -> tier 1 -> tier 1b. The sigma hook of A2 item 5 is active in the tier-1b runs only, so that the tier-1 runs are exactly those declared before A2.
