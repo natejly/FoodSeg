@@ -1,0 +1,688 @@
+[
+ {
+  "scan": "20261017_212836_scan",
+  "N_frames": 292,
+  "truth": [
+   "kiwi",
+   "sweet potato"
+  ],
+  "arms": {
+   "N0": [
+    {
+     "names": [
+      "sweet potato",
+      "kiwi"
+     ],
+     "exact_hits": [
+      "kiwi",
+      "sweet potato"
+     ],
+     "n_names": 2
+    }
+   ],
+   "RM": [
+    {
+     "rep": 0,
+     "frames": [
+      290,
+      71,
+      144
+     ],
+     "names": [
+      "kiwi",
+      "sweet potato"
+     ],
+     "exact_hits": [
+      "kiwi",
+      "sweet potato"
+     ],
+     "n_names": 2
+    },
+    {
+     "rep": 1,
+     "frames": [
+      14,
+      87,
+      160
+     ],
+     "names": [
+      "kiwi",
+      "sweet potato"
+     ],
+     "exact_hits": [
+      "kiwi",
+      "sweet potato"
+     ],
+     "n_names": 2
+    },
+    {
+     "rep": 2,
+     "frames": [
+      30,
+      103,
+      176
+     ],
+     "names": [
+      "kiwi",
+      "sweet potato"
+     ],
+     "exact_hits": [
+      "kiwi",
+      "sweet potato"
+     ],
+     "n_names": 2
+    },
+    {
+     "rep": 3,
+     "frames": [
+      46,
+      119,
+      192
+     ],
+     "names": [
+      "kiwi",
+      "sweet potato"
+     ],
+     "exact_hits": [
+      "kiwi",
+      "sweet potato"
+     ],
+     "n_names": 2
+    },
+    {
+     "rep": 4,
+     "frames": [
+      62,
+      135,
+      208
+     ],
+     "names": [
+      "kiwi",
+      "sweet potato"
+     ],
+     "exact_hits": [
+      "kiwi",
+      "sweet potato"
+     ],
+     "n_names": 2
+    },
+    {
+     "rep": 5,
+     "frames": [
+      79,
+      152,
+      225
+     ],
+     "names": [
+      "sweet potato",
+      "kiwi"
+     ],
+     "exact_hits": [
+      "kiwi",
+      "sweet potato"
+     ],
+     "n_names": 2
+    }
+   ],
+   "INST": [
+    {
+     "rep": 0,
+     "item_truth": "kiwi",
+     "frames": [
+      0,
+      73,
+      146,
+      219
+     ],
+     "names": [
+      "kiwi",
+      "sweet potato"
+     ],
+     "exact_hits": [
+      "kiwi"
+     ],
+     "n_names": 2
+    },
+    {
+     "rep": 0,
+     "item_truth": "sweet potato",
+     "frames": [
+      0,
+      73,
+      146,
+      219
+     ],
+     "names": [
+      "sweet potato",
+      "kiwi"
+     ],
+     "exact_hits": [
+      "sweet potato"
+     ],
+     "n_names": 2
+    },
+    {
+     "rep": 1,
+     "item_truth": "kiwi",
+     "frames": [
+      12,
+      85,
+      158,
+      231
+     ],
+     "names": [
+      "kiwi",
+      "sweet potato"
+     ],
+     "exact_hits": [
+      "kiwi"
+     ],
+     "n_names": 2
+    },
+    {
+     "rep": 1,
+     "item_truth": "sweet potato",
+     "frames": [
+      12,
+      85,
+      158,
+      231
+     ],
+     "names": [
+      "sweet potato",
+      "kiwi"
+     ],
+     "exact_hits": [
+      "sweet potato"
+     ],
+     "n_names": 2
+    },
+    {
+     "rep": 2,
+     "item_truth": "kiwi",
+     "frames": [
+      24,
+      97,
+      170,
+      243
+     ],
+     "names": [
+      "kiwi",
+      "sweet potato"
+     ],
+     "exact_hits": [
+      "kiwi"
+     ],
+     "n_names": 2
+    },
+    {
+     "rep": 2,
+     "item_truth": "sweet potato",
+     "frames": [
+      24,
+      97,
+      170,
+      243
+     ],
+     "names": [
+      "sweet potato",
+      "kiwi"
+     ],
+     "exact_hits": [
+      "sweet potato"
+     ],
+     "n_names": 2
+    },
+    {
+     "rep": 3,
+     "item_truth": "kiwi",
+     "frames": [
+      36,
+      109,
+      182,
+      255
+     ],
+     "names": [
+      "kiwi",
+      "sweet potato"
+     ],
+     "exact_hits": [
+      "kiwi"
+     ],
+     "n_names": 2
+    },
+    {
+     "rep": 3,
+     "item_truth": "sweet potato",
+     "frames": [
+      36,
+      109,
+      182,
+      255
+     ],
+     "names": [
+      "sweet potato",
+      "kiwi"
+     ],
+     "exact_hits": [
+      "sweet potato"
+     ],
+     "n_names": 2
+    },
+    {
+     "rep": 4,
+     "item_truth": "kiwi",
+     "frames": [
+      48,
+      121,
+      194,
+      267
+     ],
+     "names": [
+      "kiwi",
+      "sweet potato"
+     ],
+     "exact_hits": [
+      "kiwi"
+     ],
+     "n_names": 2
+    },
+    {
+     "rep": 4,
+     "item_truth": "sweet potato",
+     "frames": [
+      48,
+      121,
+      194,
+      267
+     ],
+     "names": [
+      "sweet potato",
+      "kiwi"
+     ],
+     "exact_hits": [
+      "sweet potato"
+     ],
+     "n_names": 2
+    },
+    {
+     "rep": 5,
+     "item_truth": "kiwi",
+     "frames": [
+      60,
+      133,
+      206,
+      279
+     ],
+     "names": [
+      "kiwi",
+      "sweet potato"
+     ],
+     "exact_hits": [
+      "kiwi"
+     ],
+     "n_names": 2
+    },
+    {
+     "rep": 5,
+     "item_truth": "sweet potato",
+     "frames": [
+      60,
+      133,
+      206,
+      279
+     ],
+     "names": [
+      "sweet potato",
+      "kiwi"
+     ],
+     "exact_hits": [
+      "sweet potato"
+     ],
+     "n_names": 2
+    }
+   ]
+  },
+  "seconds": 43.6
+ },
+ {
+  "scan": "20261017_213105_scan",
+  "N_frames": 207,
+  "truth": [
+   "kiwi",
+   "sweet potato"
+  ],
+  "arms": {
+   "N0": [
+    {
+     "names": [
+      "sweet potato",
+      "kiwi"
+     ],
+     "exact_hits": [
+      "kiwi",
+      "sweet potato"
+     ],
+     "n_names": 2
+    }
+   ],
+   "RM": [
+    {
+     "rep": 0,
+     "frames": [
+      74,
+      125,
+      177
+     ],
+     "names": [
+      "kiwi",
+      "sweet potato"
+     ],
+     "exact_hits": [
+      "kiwi",
+      "sweet potato"
+     ],
+     "n_names": 2
+    },
+    {
+     "rep": 1,
+     "frames": [
+      85,
+      136,
+      188
+     ],
+     "names": [
+      "kiwi",
+      "sweet potato"
+     ],
+     "exact_hits": [
+      "kiwi",
+      "sweet potato"
+     ],
+     "n_names": 2
+    },
+    {
+     "rep": 2,
+     "frames": [
+      97,
+      148,
+      200
+     ],
+     "names": [
+      "kiwi",
+      "sweet potato"
+     ],
+     "exact_hits": [
+      "kiwi",
+      "sweet potato"
+     ],
+     "n_names": 2
+    },
+    {
+     "rep": 3,
+     "frames": [
+      108,
+      159,
+      4
+     ],
+     "names": [
+      "kiwi",
+      "sweet potato"
+     ],
+     "exact_hits": [
+      "kiwi",
+      "sweet potato"
+     ],
+     "n_names": 2
+    },
+    {
+     "rep": 4,
+     "frames": [
+      120,
+      171,
+      16
+     ],
+     "names": [
+      "kiwi",
+      "sweet potato"
+     ],
+     "exact_hits": [
+      "kiwi",
+      "sweet potato"
+     ],
+     "n_names": 2
+    },
+    {
+     "rep": 5,
+     "frames": [
+      131,
+      182,
+      27
+     ],
+     "names": [
+      "kiwi",
+      "sweet potato"
+     ],
+     "exact_hits": [
+      "kiwi",
+      "sweet potato"
+     ],
+     "n_names": 2
+    }
+   ],
+   "INST": [
+    {
+     "rep": 0,
+     "item_truth": "kiwi",
+     "frames": [
+      0,
+      51,
+      102,
+      153
+     ],
+     "names": [
+      "kiwi"
+     ],
+     "exact_hits": [
+      "kiwi"
+     ],
+     "n_names": 1
+    },
+    {
+     "rep": 0,
+     "item_truth": "sweet potato",
+     "frames": [
+      0,
+      51,
+      102,
+      153
+     ],
+     "names": [
+      "sweet potato",
+      "kiwi"
+     ],
+     "exact_hits": [
+      "sweet potato"
+     ],
+     "n_names": 2
+    },
+    {
+     "rep": 1,
+     "item_truth": "kiwi",
+     "frames": [
+      8,
+      59,
+      110,
+      161
+     ],
+     "names": [
+      "kiwi"
+     ],
+     "exact_hits": [
+      "kiwi"
+     ],
+     "n_names": 1
+    },
+    {
+     "rep": 1,
+     "item_truth": "sweet potato",
+     "frames": [
+      8,
+      59,
+      110,
+      161
+     ],
+     "names": [
+      "sweet potato",
+      "kiwi"
+     ],
+     "exact_hits": [
+      "sweet potato"
+     ],
+     "n_names": 2
+    },
+    {
+     "rep": 2,
+     "item_truth": "kiwi",
+     "frames": [
+      17,
+      68,
+      119,
+      170
+     ],
+     "names": [
+      "kiwi"
+     ],
+     "exact_hits": [
+      "kiwi"
+     ],
+     "n_names": 1
+    },
+    {
+     "rep": 2,
+     "item_truth": "sweet potato",
+     "frames": [
+      17,
+      68,
+      119,
+      170
+     ],
+     "names": [
+      "sweet potato",
+      "kiwi"
+     ],
+     "exact_hits": [
+      "sweet potato"
+     ],
+     "n_names": 2
+    },
+    {
+     "rep": 3,
+     "item_truth": "kiwi",
+     "frames": [
+      25,
+      76,
+      127,
+      178
+     ],
+     "names": [
+      "kiwi"
+     ],
+     "exact_hits": [
+      "kiwi"
+     ],
+     "n_names": 1
+    },
+    {
+     "rep": 3,
+     "item_truth": "sweet potato",
+     "frames": [
+      25,
+      76,
+      127,
+      178
+     ],
+     "names": [
+      "sweet potato",
+      "kiwi"
+     ],
+     "exact_hits": [
+      "sweet potato"
+     ],
+     "n_names": 2
+    },
+    {
+     "rep": 4,
+     "item_truth": "kiwi",
+     "frames": [
+      34,
+      85,
+      136,
+      187
+     ],
+     "names": [
+      "kiwi"
+     ],
+     "exact_hits": [
+      "kiwi"
+     ],
+     "n_names": 1
+    },
+    {
+     "rep": 4,
+     "item_truth": "sweet potato",
+     "frames": [
+      34,
+      85,
+      136,
+      187
+     ],
+     "names": [
+      "sweet potato",
+      "kiwi"
+     ],
+     "exact_hits": [
+      "sweet potato"
+     ],
+     "n_names": 2
+    },
+    {
+     "rep": 5,
+     "item_truth": "kiwi",
+     "frames": [
+      42,
+      93,
+      144,
+      195
+     ],
+     "names": [
+      "kiwi"
+     ],
+     "exact_hits": [
+      "kiwi"
+     ],
+     "n_names": 1
+    },
+    {
+     "rep": 5,
+     "item_truth": "sweet potato",
+     "frames": [
+      42,
+      93,
+      144,
+      195
+     ],
+     "names": [
+      "sweet potato",
+      "kiwi"
+     ],
+     "exact_hits": [
+      "sweet potato"
+     ],
+     "n_names": 2
+    }
+   ]
+  },
+  "seconds": 38.1
+ }
+]

@@ -1,0 +1,353 @@
+{
+ "scan": "20261017_213105_scan",
+ "n": 48,
+ "phase": 1,
+ "variants": {
+  "free_centres": {
+   "vs_arkit": {
+    "n": 48,
+    "centre_mm": {
+     "median": 1.3997854121287583,
+     "p90": 2.3144597979951067,
+     "max": 6.378704506396012
+    },
+    "rot_deg": {
+     "median": 0.5522849982433757,
+     "p90": 0.7805590153529317,
+     "max": 1.6056246793949378
+    }
+   },
+   "items": [
+    {
+     "name": "sweet potato",
+     "volume_ml": 185.63111585650674,
+     "volume_pipeline_ml": 237.66621533040535
+    },
+    {
+     "name": "kiwi",
+     "volume_ml": 67.63540397939934,
+     "volume_pipeline_ml": 86.66430543957327
+    }
+   ],
+   "plane": {
+    "robust": true,
+    "gravity_fallback": false,
+    "tilt_deg": 0.3409289069972137,
+    "level_w": 1.0,
+    "n_inliers": 60932
+   }
+  },
+  "free_ls": {
+   "vs_arkit": {
+    "n": 48,
+    "centre_mm": {
+     "median": 2.4880113481307484,
+     "p90": 3.252667685553671,
+     "max": 4.990805810168624
+    },
+    "rot_deg": {
+     "median": 0.5522849982433757,
+     "p90": 0.7805590153529317,
+     "max": 1.6056246793949378
+    }
+   },
+   "items": [
+    {
+     "name": "sweet potato",
+     "volume_ml": 195.0136870914556,
+     "volume_pipeline_ml": 246.99026944970527
+    },
+    {
+     "name": "kiwi",
+     "volume_ml": 71.1553032708019,
+     "volume_pipeline_ml": 92.01092481132733
+    }
+   ],
+   "plane": {
+    "robust": true,
+    "gravity_fallback": false,
+    "tilt_deg": 0.36428480895576143,
+    "level_w": 1.0,
+    "n_inliers": 61509
+   }
+  },
+  "free_lsl": {
+   "vs_arkit": {
+    "n": 48,
+    "centre_mm": {
+     "median": 3.0010735405471594,
+     "p90": 3.6796572671341283,
+     "max": 4.330178013520468
+    },
+    "rot_deg": {
+     "median": 0.4301007435515608,
+     "p90": 0.9072577537590208,
+     "max": 1.7844597657345704
+    }
+   },
+   "items": [
+    {
+     "name": "sweet potato",
+     "volume_ml": 194.87091443675658,
+     "volume_pipeline_ml": 250.6243805111588
+    },
+    {
+     "name": "kiwi",
+     "volume_ml": 69.89776969056553,
+     "volume_pipeline_ml": 92.16838027727917
+    }
+   ],
+   "plane": {
+    "robust": true,
+    "gravity_fallback": false,
+    "tilt_deg": 0.0809526727101218,
+    "level_w": 1.0,
+    "n_inliers": 62549
+   }
+  },
+  "free_rotations": {
+   "vs_arkit": {
+    "n": 48,
+    "centre_mm": {
+     "median": 1.4677152068735286,
+     "p90": 2.4173595885351835,
+     "max": 6.5606687078869665
+    },
+    "rot_deg": {
+     "median": 0.4014133177520298,
+     "p90": 0.7240323568347323,
+     "max": 1.6481042287127599
+    }
+   },
+   "items": [
+    {
+     "name": "sweet potato",
+     "volume_ml": 186.22436428552413,
+     "volume_pipeline_ml": 239.5040125410347
+    },
+    {
+     "name": "kiwi",
+     "volume_ml": 66.75708203144379,
+     "volume_pipeline_ml": 86.81878478148171
+    }
+   ],
+   "plane": {
+    "robust": true,
+    "gravity_fallback": false,
+    "tilt_deg": 0.25976172540164644,
+    "level_w": 1.0,
+    "n_inliers": 60378
+   }
+  },
+  "prior_centres": {
+   "vs_arkit": {
+    "n": 48,
+    "centre_mm": {
+     "median": 0.9500458279822837,
+     "p90": 1.5536820009897203,
+     "max": 4.53805530199222
+    },
+    "rot_deg": {
+     "median": 0.3549931520265769,
+     "p90": 0.8785268415736669,
+     "max": 1.5517188535922284
+    }
+   },
+   "items": [
+    {
+     "name": "sweet potato",
+     "volume_ml": 181.00157089443238,
+     "volume_pipeline_ml": 240.52698743617114
+    },
+    {
+     "name": "kiwi",
+     "volume_ml": 69.97530563435,
+     "volume_pipeline_ml": 87.78118017417884
+    }
+   ],
+   "plane": {
+    "robust": true,
+    "gravity_fallback": false,
+    "tilt_deg": 0.2351132636193952,
+    "level_w": 1.0,
+    "n_inliers": 62792
+   }
+  },
+  "prior_ls": {
+   "vs_arkit": {
+    "n": 48,
+    "centre_mm": {
+     "median": 1.4948943916178683,
+     "p90": 3.095940919984046,
+     "max": 4.0221530137578485
+    },
+    "rot_deg": {
+     "median": 0.3549931520265769,
+     "p90": 0.8785268415736669,
+     "max": 1.5517188535922284
+    }
+   },
+   "items": [
+    {
+     "name": "sweet potato",
+     "volume_ml": 186.17912966714704,
+     "volume_pipeline_ml": 248.22401029895425
+    },
+    {
+     "name": "kiwi",
+     "volume_ml": 74.46653832009089,
+     "volume_pipeline_ml": 91.64866583359439
+    }
+   ],
+   "plane": {
+    "robust": true,
+    "gravity_fallback": false,
+    "tilt_deg": 0.23083432353592437,
+    "level_w": 1.0,
+    "n_inliers": 62971
+   }
+  },
+  "prior_lsl": {
+   "vs_arkit": {
+    "n": 48,
+    "centre_mm": {
+     "median": 6.434384934638745,
+     "p90": 7.9936378028144155,
+     "max": 8.97548061619707
+    },
+    "rot_deg": {
+     "median": 0.8732223009214224,
+     "p90": 1.0816208802433729,
+     "max": 1.1710413302951805
+    }
+   },
+   "items": [
+    {
+     "name": "sweet potato",
+     "volume_ml": 189.72975626486723,
+     "volume_pipeline_ml": 246.82982621270324
+    },
+    {
+     "name": "kiwi",
+     "volume_ml": 74.51604586888959,
+     "volume_pipeline_ml": 91.70959656702783
+    }
+   ],
+   "plane": {
+    "robust": true,
+    "gravity_fallback": false,
+    "tilt_deg": 1.0845028625051578,
+    "level_w": 1.0,
+    "n_inliers": 63651
+   }
+  },
+  "prior_rotations": {
+   "vs_arkit": {
+    "n": 48,
+    "centre_mm": {
+     "median": 0.966864964227305,
+     "p90": 1.744196422764484,
+     "max": 4.388459545669632
+    },
+    "rot_deg": {
+     "median": 0.3314211944945047,
+     "p90": 0.5938545794208949,
+     "max": 1.228599663912782
+    }
+   },
+   "items": [
+    {
+     "name": "sweet potato",
+     "volume_ml": 177.01670274566655,
+     "volume_pipeline_ml": 239.28118704690024
+    },
+    {
+     "name": "kiwi",
+     "volume_ml": 68.73201014310374,
+     "volume_pipeline_ml": 87.66209621727675
+    }
+   ],
+   "plane": {
+    "robust": true,
+    "gravity_fallback": false,
+    "tilt_deg": 0.34808924766837274,
+    "level_w": 1.0,
+    "n_inliers": 63529
+   }
+  }
+ },
+ "colmap": {
+  "db": {
+   "n_images": 48,
+   "kp_mean": 8920.229166666666,
+   "kp_min": 1919.0,
+   "pairs_possible": 1128,
+   "pairs_verified": 1108,
+   "inliers_median": 66.0,
+   "names_sorted_ok": false,
+   "id_of": null
+  },
+  "models": {
+   "prior": {
+    "n_registered": 48,
+    "n_points3d": 12079,
+    "mean_track": 3.7535392002649224,
+    "mean_reproj_px": 0.7443792291272876
+   },
+   "free": {
+    "n_registered": 48,
+    "n_points3d": 12607,
+    "mean_track": 5.978821289759657,
+    "mean_reproj_px": 0.9740599109396251
+   }
+  },
+  "align": {
+   "prior_centres": {
+    "scale": 1.0415009139731337,
+    "n_ok": 48
+   },
+   "prior_rotations": {
+    "scale": 1.041496370550228,
+    "n_ok": 48
+   },
+   "prior_lidar_ratio": {
+    "scale_to_metric": 1.0569289812453837,
+    "n_pairs": 447146,
+    "centres_over_lidar": 0.9854029291030784
+   },
+   "prior_level": {
+    "n_inliers": 3397,
+    "n_points": 12079,
+    "n_table_points": 9986,
+    "tilt_before_deg": 1.079587705314649
+   },
+   "free_centres": {
+    "scale": 0.02723712342760199,
+    "n_ok": 48
+   },
+   "free_rotations": {
+    "scale": 0.02723684452238395,
+    "n_ok": 48
+   },
+   "free_lidar_ratio": {
+    "scale_to_metric": 0.02775223700052107,
+    "n_pairs": 459235,
+    "centres_over_lidar": 0.981438844987184
+   },
+   "free_level": {
+    "n_inliers": 6228,
+    "n_points": 12607,
+    "n_table_points": 10717,
+    "tilt_before_deg": 0.2780184241653878
+   }
+  },
+  "times": {
+   "features": 43.81973600387573,
+   "matching": 704.8191223144531,
+   "prior_triangulate": 5.823259115219116,
+   "prior_ba": 2.509690761566162,
+   "free_mapper": 13.47922682762146
+  }
+ },
+ "seconds": 916.4
+}

@@ -1,0 +1,38 @@
+{"key": "8cc4d9e8e5f7bf9e81254704", "tag": "sam/scene_list", "text": "{\"items\": [{\"name\": \"sweet potato\", \"ingredients\": [\"sweet potato\"], \"container\": \"plate\"}, {\"name\": \"kiwi\", \"ingredients\": [\"kiwi\"], \"container\": \"plate\"}]}", "pt": 1392, "ct": 45, "s": 0.6}
+{"key": "a96b58c8ee399461f2f9ce9e", "tag": "sam/scene_list", "text": "{\"items\": [{\"name\": \"kiwi\", \"ingredients\": [\"kiwi\"], \"container\": \"other\"}, {\"name\": \"sweet potato\", \"ingredients\": [\"sweet potato\"], \"container\": \"other\"}]}", "pt": 1392, "ct": 45, "s": 0.6}
+{"key": "98ab99c25c672042429c3e90", "tag": "sam/O-plain-j", "text": "{\"name\": \"kiwi\"}", "pt": 3289, "ct": 8, "s": 0.97}
+{"key": "549dd28d14b8a10f071d7fd7", "tag": "sam/O-plain-j", "text": "{\"name\": \"sweet potato\"}", "pt": 3289, "ct": 8, "s": 0.99}
+{"key": "48c526b8dda1b332cb6f5a3d", "tag": "sam/O-plain-j", "text": "{\"name\": \"sweet potato\"}", "pt": 3289, "ct": 8, "s": 0.99}
+{"key": "1b8a6f0499adab03464c454b", "tag": "sam/O-plain-j", "text": "{\"name\": \"kiwi\"}", "pt": 3289, "ct": 8, "s": 1.0}
+{"key": "e05e6109c9319b896e552bfd", "tag": "sam/O-plain-views", "text": "{\"name\": \"kiwi\"}", "pt": 931, "ct": 8, "s": 0.55}
+{"key": "d0d968b3c56726bb451e3605", "tag": "sam/O-plain-views", "text": "{\"name\": \"kiwi\"}", "pt": 931, "ct": 8, "s": 0.56}
+{"key": "6f932c7285605ccbc20cccf6", "tag": "sam/O-plain-views", "text": "{\"name\": \"sweet potato\"}", "pt": 931, "ct": 8, "s": 0.56}
+{"key": "401ee8a5191cf4153b1214de", "tag": "sam/O-plain-views", "text": "{\"name\": \"kiwi\"}", "pt": 931, "ct": 8, "s": 0.56}
+{"key": "e5c1ad370e4470b12463f3ac", "tag": "sam/O-plain-views", "text": "{\"name\": \"sweet potato\"}", "pt": 931, "ct": 8, "s": 0.56}
+{"key": "403d31853aeb83f25c064cff", "tag": "sam/O-plain-views", "text": "{\"name\": \"sweet potato\"}", "pt": 931, "ct": 8, "s": 0.55}
+{"key": "a92d156a87fc6bba25abc6f7", "tag": "sam/O-plain-views", "text": "{\"name\": \"sweet potato\"}", "pt": 931, "ct": 8, "s": 0.57}
+{"key": "30889eee792fd30c90047bee", "tag": "sam/O-plain-views", "text": "{\"name\": \"kiwi\"}", "pt": 931, "ct": 8, "s": 0.57}
+{"key": "b18112bb6bb5c5bf8658c0ff", "tag": "sam/O-plain-views", "text": "{\"name\": \"kiwi\"}", "pt": 931, "ct": 8, "s": 0.56}
+{"key": "42e6600110b1a420f7075119", "tag": "sam/O-plain-views", "text": "{\"name\": \"kiwi\"}", "pt": 931, "ct": 8, "s": 0.56}
+{"key": "49888987dd253418a749e57d", "tag": "sam/O-plain-views", "text": "{\"name\": \"kiwi\"}", "pt": 931, "ct": 8, "s": 0.56}
+{"key": "c4d55406fe56022c4a0743e2", "tag": "sam/O-plain-views", "text": "{\"name\": \"sweet potato\"}", "pt": 931, "ct": 8, "s": 0.56}
+{"key": "4ca89376152c40af378be481", "tag": "sam/O-plain-views", "text": "{\"name\": \"kiwi\"}", "pt": 931, "ct": 8, "s": 0.56}
+{"key": "911ddbcec605bcdc3bb88461", "tag": "sam/O-plain-views", "text": "{\"name\": \"sweet potato\"}", "pt": 931, "ct": 8, "s": 0.58}
+{"key": "5732311705249ea775b2df0b", "tag": "sam/O-plain-views", "text": "{\"name\": \"sweet potato\"}", "pt": 931, "ct": 8, "s": 0.58}
+{"key": "de57398d1f910585cb4c1c01", "tag": "sam/O-plain-views", "text": "{\"name\": \"sweet potato\"}", "pt": 931, "ct": 8, "s": 0.58}
+{"key": "6d50c9b3a7f4377d20645bed", "tag": "sam/C-plain", "text": "{\"name\": \"kiwifruit\"}", "pt": 3271, "ct": 10, "s": 0.19}
+{"key": "6d277291593b3b3b96e4f89c", "tag": "sam/C-plain", "text": "{\"name\": \"kiwi\"}", "pt": 3245, "ct": 8, "s": 0.24}
+{"key": "e5a1440c6f181fc6654c75db", "tag": "sam/C-plain", "text": "{\"name\": \"sweet potato\"}", "pt": 3271, "ct": 8, "s": 0.25}
+{"key": "854d839a12bd8c439ffcfef8", "tag": "sam/C-plain", "text": "{\"name\": \"sweet potato\"}", "pt": 3325, "ct": 8, "s": 0.24}
+{"key": "2870eba59b1294d218a56c07", "tag": "sam/C-plain", "text": "{\"name\": \"kiwifruit\"}", "pt": 3324, "ct": 10, "s": 0.27}
+{"key": "fc2ccefc2e11b7a33a09d940", "tag": "sam/C-plain", "text": "{\"name\": \"sweet potato\"}", "pt": 3245, "ct": 8, "s": 0.25}
+{"key": "647a27ec0a1738e38bf83f83", "tag": "sam/C-plain", "text": "{\"name\": \"sweet potato\"}", "pt": 3326, "ct": 8, "s": 0.25}
+{"key": "76b35e78000b3d1fa9ab2d70", "tag": "sam/C-plain", "text": "{\"name\": \"sweet potato\"}", "pt": 3271, "ct": 8, "s": 0.2}
+{"key": "2e5db1b524fbac5be3ba8ddc", "tag": "sam/C-plain", "text": "{\"name\": \"sweet potato\"}", "pt": 3325, "ct": 8, "s": 0.2}
+{"key": "e7b2fdc889a0a51ddd1a97c2", "tag": "sam/C-plain", "text": "{\"name\": \"kiwi\"}", "pt": 3245, "ct": 8, "s": 0.22}
+{"key": "ababdf3c5143c2dce77a5a1c", "tag": "sam/C-plain", "text": "{\"name\": \"sweet potato\"}", "pt": 3326, "ct": 8, "s": 0.19}
+{"key": "7598456e3e88a8ff237f4327", "tag": "sam/C-plain", "text": "{\"name\": \"sweet potato\"}", "pt": 3245, "ct": 8, "s": 0.19}
+{"key": "518b694677704b357afd673b", "tag": "sam/C-plain", "text": "{\"name\": \"kiwifruit\"}", "pt": 3327, "ct": 10, "s": 0.28}
+{"key": "31e0d6139ba3da033b9c37e9", "tag": "sam/C-plain", "text": "{\"name\": \"kiwifruit\"}", "pt": 3271, "ct": 10, "s": 0.27}
+{"key": "9fe444b99961e334a5e408b3", "tag": "sam/C-plain", "text": "{\"name\": \"kiwifruit\"}", "pt": 3324, "ct": 10, "s": 0.26}
+{"key": "bdf8cca09a70db0034c5abee", "tag": "sam/C-plain", "text": "{\"name\": \"kiwifruit\"}", "pt": 3327, "ct": 10, "s": 0.23}

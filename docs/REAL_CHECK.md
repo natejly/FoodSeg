@@ -425,3 +425,5 @@ Done after the cluster connection was restored (2026-12-03): GPU job 35545140 fe
 | noup | 213105 | kiwi | all | 1 | 90.0 | +0.0 | +0.0 | -0.5 |
 | noup | 213105 | sweet potato | 48 | 2 | 249.1 | +0.7 | +0.3 | -1.1 |
 | noup | 213105 | sweet potato | all | 1 | 248.7 | +0.0 | +0.0 | -1.3 |
+
+Raw run files of the real-scan check (rim parameters of the dish arm, frame indices of the variants, tables and small inputs; copies of the volatile `/tmp/rc`, small files only, sha256 manifest): `results/realcheck/raw/` (see its README.md).

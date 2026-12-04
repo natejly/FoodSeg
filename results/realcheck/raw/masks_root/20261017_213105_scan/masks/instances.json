@@ -1,0 +1,20 @@
+{
+ "1": {
+  "name": "sweet potato",
+  "concept_index": 0,
+  "kind": "food",
+  "n_frames": 207,
+  "n_raw": 207,
+  "mean_score": 0.9586753660929952,
+  "prompt": "sweet potato"
+ },
+ "2": {
+  "name": "kiwi",
+  "concept_index": 0,
+  "kind": "food",
+  "n_frames": 207,
+  "n_raw": 207,
+  "mean_score": 0.9504288383152174,
+  "prompt": "fruit"
+ }
+}

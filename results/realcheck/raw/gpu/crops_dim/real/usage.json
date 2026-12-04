@@ -1,0 +1,36 @@
+{
+ "model": "qwen8b",
+ "think": false,
+ "n_scenes": 2,
+ "wall_s": 7.4,
+ "stages": {
+  "sam/scene_list": {
+   "calls": 2,
+   "pt": 2784,
+   "ct": 90,
+   "wall_s": 3.5,
+   "errors": 0
+  },
+  "sam/O-dim-j": {
+   "calls": 4,
+   "pt": 13208,
+   "ct": 32,
+   "wall_s": 1.5,
+   "errors": 0
+  },
+  "sam/O-dim-views": {
+   "calls": 16,
+   "pt": 15104,
+   "ct": 128,
+   "wall_s": 1.3,
+   "errors": 0
+  },
+  "sam/C-dim": {
+   "calls": 16,
+   "pt": 52876,
+   "ct": 140,
+   "wall_s": 0.9,
+   "errors": 0
+  }
+ }
+}
