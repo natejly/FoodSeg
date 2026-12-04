@@ -133,7 +133,7 @@ def read_rows(path) -> list[dict]:
     return [parse_row(ln) for ln in Path(path).read_text().splitlines() if ln.strip() and not ln.startswith("#")]
 
 
-def render_args(row: dict, arm: str, out_root, code_dir, blender: str, online_dir: str | None = None, keep_raw: bool = True) -> list[str]:
+def render_args(row: dict, arm: str, out_root, code_dir, blender: str, online_dir: str | None = None, keep_raw: bool = True, settle_only: bool = False) -> list[str]:
     """Arguments of `python -m synth.batch` that re-render the settled scene of `row` with the camera path of `arm` into OUT/<arm>/{specs,scans,raw}/<sid>.  Every generator argument is the one of the
     stock generation of the scene (scripts/bouchet/ng2_worker.sbatch gen_one); only `--lowring ARM --from-settled STOCK_ROOT` (the replay, physics not re-run) and `--max-attempts 1` are added."""
     online_dir = online_dir or f"{P}/data/datasets/online"
@@ -155,6 +155,8 @@ def render_args(row: dict, arm: str, out_root, code_dir, blender: str, online_di
         a += ["--recipe", row["recipe"]]
     if keep_raw:
         a += ["--keep-raw"]
+    if settle_only:          # CPU dry run: replay the sampler, run every equality check of lowring_batch, write the composed spec; nothing is rendered
+        a += ["--settle-only"]
     return a
 
 
@@ -801,7 +803,7 @@ def main(argv=None) -> int:
     p = sp.add_parser("rows"); p.add_argument("--manifest", default=f"{NG2}/manifest.jsonl"); p.add_argument("--out", default=None)
     p = sp.add_parser("claim"); src(p); p.add_argument("--out", required=True); p.add_argument("--arms", default=ARM); p.add_argument("--job", default="manual")
     p = sp.add_parser("cmd"); p.add_argument("--row", required=True); p.add_argument("--arm", default=ARM); p.add_argument("--out", required=True); p.add_argument("--code", required=True)
-    p.add_argument("--blender", default=f"{P}/blender/blender-4.2.1-linux-x64"); p.add_argument("--no-keep-raw", action="store_true")
+    p.add_argument("--blender", default=f"{P}/blender/blender-4.2.1-linux-x64"); p.add_argument("--no-keep-raw", action="store_true"); p.add_argument("--settle-only", action="store_true")
     p = sp.add_parser("finish"); p.add_argument("--sid", required=True); p.add_argument("--arm", default=ARM); p.add_argument("--out", required=True); p.add_argument("--rc", type=int, required=True)
     p.add_argument("--max-fails", type=int, default=MAX_FAILS)
     p = sp.add_parser("qa"); src(p); p.add_argument("--out", required=True); p.add_argument("--arm", default=ARM); p.add_argument("--qa-dir", default=None); p.add_argument("--workers", type=int, default=1)
@@ -829,7 +831,7 @@ def main(argv=None) -> int:
         return 0
     if a.cmd == "cmd":
         row = parse_row(a.row)
-        sys.stdout.write("\0".join(render_args(row, a.arm, a.out, a.code, a.blender, keep_raw=not a.no_keep_raw)) + "\0")
+        sys.stdout.write("\0".join(render_args(row, a.arm, a.out, a.code, a.blender, keep_raw=not a.no_keep_raw, settle_only=a.settle_only)) + "\0")
         return 0
     if a.cmd == "finish":
         print(finish(a.out, a.arm, a.sid, a.rc, a.max_fails))

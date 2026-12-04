@@ -11,6 +11,8 @@
 #                   high from the chain's raw frames); deletes the T2 raw frames once both T2 variants of a scene exist.  Array: --array=0-N shards scenes (SHARDS=N+1).
 #   STAGE=qa        QA of both captures of every scene with a T2 scan (+ synth.qa_gate on the T2 scans, no sheets) -> $OUT/qa/<sid>.json
 #   STAGE=lists     $OUT/lists/confirm_plates_both.txt + confirmcap_summary.json (deterministic function of the manifest and the QA JSONs)
+#   STAGE=dry       CPU replay check of every scene of the source (manifest: the accepted plate CONFIRM scenes; or rows): the sampler is replayed with the stock arguments and every equality check of
+#                   synth.lowring_batch runs (`synth.batch --settle-only`, nothing rendered) -> $OUT/dry/summary.tsv (sid, ok / FAIL + reason).  Run it before the GPU array: a scene whose replay diverges would waste a render.
 #   STAGE=valvariants / validate   (VALIDATION on NON-sealed scenes only, SRC=rows:<file>): variants of the validation scenes (stock and T2 from the raw frames), then the validation record
 #                   $OUT/validation.json (T0 reproduction, T2 QA, comparison with an existing T2 root REF_T2, variant checks) and contact sheets of the non-sealed scenes (pictures: never for CONFIRM)
 set -uo pipefail
@@ -41,6 +43,22 @@ case "$STAGE" in
     python -m eval.confirmcap qa $SRCARGS --out $OUT --arm $ARM --qa-dir $OUT/qa --gate-dir $OUT/qa_gate --workers 4;;
   lists)
     python -m eval.confirmcap lists --manifest $MANIFEST --out $OUT --qa-dir $OUT/qa --var $OUT/var --dest $OUT/lists --arm $ARM --ng2-list $S/nightgen2/lists/confirm_plate_accepted.txt;;
+  dry)
+    source activate $P/envs/synth
+    ROWSF=$OUT/lists/dry_rows.tsv; DRY=$OUT/dry; mkdir -p $DRY
+    case "$SRC" in rows:*) cp ${SRC#rows:} $ROWSF;; *) python -m eval.confirmcap rows --manifest $MANIFEST --out $ROWSF;; esac
+    : > $DRY/summary.tsv; rc=0
+    while IFS= read -r ROW; do
+      [ -z "$ROW" ] && continue; case "$ROW" in \#*) continue;; esac
+      SID=$(printf '%s' "$ROW" | cut -f1)
+      mapfile -d '' ARGS < <(python -m eval.confirmcap cmd --row "$ROW" --arm $ARM --out $DRY --code $CODE --settle-only)
+      rm -rf $DRY/$ARM/specs/$SID $DRY/$ARM/failed/$SID.log
+      timeout 20m python -m synth.batch "${ARGS[@]}" > $DRY/log_$SID.txt 2>&1
+      if [ -f $DRY/$ARM/specs/$SID/spec.json ] && [ ! -f $DRY/$ARM/failed/$SID.log ]; then printf '%s\tok\n' $SID >> $DRY/summary.tsv
+      else printf '%s\tFAIL\t%s\n' $SID "$(grep -h -m1 -E 'Error|does not reproduce' $DRY/$ARM/failed/$SID.log 2>/dev/null | cut -c1-300)" >> $DRY/summary.tsv; rc=1; fi
+    done < $ROWSF
+    echo "dry run: $(grep -c 'ok$' $DRY/summary.tsv) ok, $(grep -c FAIL $DRY/summary.tsv) FAIL of $(wc -l < $DRY/summary.tsv)"
+    exit 0;;
   valvariants)
     ROWS=${SRC#rows:}; rc=0
     while IFS=$'\t' read -r sid pool stock_root rest; do

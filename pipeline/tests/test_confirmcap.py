@@ -80,6 +80,7 @@ def test_rows_and_command(tmp_path):
     assert opt(a1, "--mesh-layout") == ["crowded"] and opt(a1, "--mesh-gap-mm", 2) == ["0.1", "0.4"] and "--mesh-margin-mm" not in a1
     assert opt(a2, "--recipe") == ["v2"] and opt(a2, "--mesh-margin-mm") == ["7"] and opt(a2, "--mesh-items", 2) == ["2", "4"] and "--mesh-layout" not in a2
     assert "--keep-raw" not in C.render_args(r1, "T2", "/out", "/code", "/blender", keep_raw=False)
+    assert C.render_args(r1, "T2", "/out", "/code", "/blender", settle_only=True)[-1] == "--settle-only" and "--settle-only" not in a1
     buf = io.StringIO()
     with redirect_stdout(buf):
         C.main(["cmd", "--row", C.format_row(r2), "--arm", "T0", "--out", "/o", "--code", "/c"])
