@@ -96,11 +96,15 @@ post_chain_needed() {         # 0 when the lists are not an up-to-date function 
   [ "$(sumget n_pending)" = "$(lines $CTL/backlog.txt)" ] || return 0
   return 1
 }
-LAST_POST=0; N_FINAL=0; LAST_WAVE=0; N_WAVES=0; STOPPED=0; N_ERR=0; ATT=""
+LAST_POST=0; STALL=0; N_FINAL=0; LAST_WAVE=0; N_WAVES=0; STOPPED=0; N_ERR=0; ATT=""
 submit_post() {               # $1 shards, $2 label
   local o=$CTL/post_$(date +%s).out
   if [ "$DRY" = 1 ]; then log "DRY would submit the post chain (NORENDER=1 NSHARD=$1, $2)"; return 0; fi
   CODE=$CODE NSHARD=$1 NORENDER=1 bash $CODE/scripts/bouchet/confirmcap_chain.sh > $o 2>&1
+  # a scan that was without variants at the previous submission and still is: the chain is not clearing it
+  if [ -f $CTL/var_missing_at_submit.txt ] && [ "$(comm -12 $CTL/var_missing_at_submit.txt $CTL/var_missing.txt | wc -l)" -gt 0 ]; then STALL=$((STALL+1)); else STALL=0; fi
+  [ $STALL -ge 3 ] && ATT="3 post chains in a row left the same scans without variants: $(comm -12 $CTL/var_missing_at_submit.txt $CTL/var_missing.txt | head -3 | tr '\n' ' ')"
+  cp $CTL/var_missing.txt $CTL/var_missing_at_submit.txt
   if grep -q '^lists ' $o; then log "post chain ($2, $1 shards): $(tr '\n' ';' < $o | cut -c1-200)"; LAST_POST=$(date +%s); return 0; fi
   log "post chain submission FAILED ($2): $(tail -n 3 $o | tr '\n' ';' | cut -c1-300)"; ATT="post chain submission failed"; return 1
 }
