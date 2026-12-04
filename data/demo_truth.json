@@ -1,0 +1,23 @@
+{
+ "20261017_212836_scan": {
+  "kiwi": {
+   "volume_ml": 90.5,
+   "mass_g": 95
+  },
+  "sweet potato": {
+   "volume_ml": 252,
+   "mass_g": 270
+  }
+ },
+ "20261017_213105_scan": {
+  "kiwi": {
+   "volume_ml": 90.5,
+   "mass_g": 95
+  },
+  "sweet potato": {
+   "volume_ml": 252,
+   "mass_g": 270
+  }
+ },
+ "note": "270 g confirmed by Nate 2026-10-18; Oct 17 report's 280 g was an error"
+}
