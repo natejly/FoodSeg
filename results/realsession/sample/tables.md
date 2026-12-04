@@ -14,8 +14,17 @@ Scans without a runner result: 0; runner errors: 0; items the pipeline did not f
 
 ## P1. PRIMARY: signed volume error of FROZEN-1 against the displacement volume (guided scans)
 
-Mean signed error over 2 items on 1 plates (item-level = mean of the item's valid guided scans), plate-clustered 95 % CI (cluster-robust t, the decision interval): **+2.4 [CI withheld: 1 plate] %**; plate bootstrap CI (repo standard, under-covers with few plates): +2.4 [CI withheld: 1 plate] %.  Displacement procedure check (calibration object): NOT RUN.  Claim 'within +-3 %': **NOT ESTIMABLE (fewer than 2 plates)**.  (Below the minimum number of valid items: this is not the pre-registered claim.)
+Mean signed error over 2 items on 1 plates (item-level = mean of the item's valid guided scans), plate-clustered 95 % CI (cluster-robust t, the decision interval): **+2.4 [CI withheld: 1 plate] %**; plate bootstrap CI (repo standard, under-covers with few plates): +2.4 [CI withheld: 1 plate] %.  Displacement procedure check (calibration object): NOT RUN.  Claim 'within +-5 %': **NOT ESTIMABLE (fewer than 2 plates)**.  (Below the minimum number of valid items: this is not the pre-registered claim.)
 Sensitivity: items the pipeline did not find counted as -100 %: +2.4 [CI withheld: 1 plate]; piles excluded: +2.4 [CI withheld: 1 plate].
+
+### P1 by claim band (amendment A1: one interval, two bands, the same rule)
+
+95 % decision interval (cluster-robust t): **+2.4 [CI withheld: 1 plate] %**; procedure check: NOT RUN.  Below the minimum number of valid items: neither is the pre-registered claim, no verdict stands.
+
+| role | claim | verdict |
+|---|---|---|
+| PRIMARY | mean signed volume bias within +-5 % | NOT ESTIMABLE (fewer than 2 plates) |
+| SECONDARY | mean signed volume bias within +-3 % | NOT ESTIMABLE (fewer than 2 plates) |
 
 ## P2. PRIMARY: absolute volume error
 

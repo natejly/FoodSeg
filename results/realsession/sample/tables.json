@@ -126,9 +126,26 @@
   "verdict": "NOT ESTIMABLE (fewer than 2 plates)",
   "n_items": 2,
   "n_plates": 1,
-  "margin_pct": 3.0,
+  "margin_pct": 5.0,
   "primary_claim_allowed": false,
-  "procedure_gate": "NOT RUN"
+  "procedure_gate": "NOT RUN",
+  "bands": [
+   {
+    "role": "PRIMARY",
+    "band_pct": 5.0,
+    "verdict": "NOT ESTIMABLE (fewer than 2 plates)",
+    "ci_lo": null,
+    "ci_hi": null
+   },
+   {
+    "role": "SECONDARY",
+    "band_pct": 3.0,
+    "verdict": "NOT ESTIMABLE (fewer than 2 plates)",
+    "ci_lo": null,
+    "ci_hi": null
+   }
+  ],
+  "verdict_secondary": "NOT ESTIMABLE (fewer than 2 plates)"
  },
  "P2": {
   "scan_level_abs_median": {

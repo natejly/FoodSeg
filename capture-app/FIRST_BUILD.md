@@ -1,5 +1,7 @@
 # FoodScan: first build on the Mac, then the first scans to the Linux machine
 
+**Status 2026-12-04: the Mac build is deferred, but steps 1-4 must be done and smoke-tested before the session day** (`docs/REAL_SESSION.md` section 0, first item).
+
 About 30 minutes once. The coverage guide and the free-scan switch have **never been compiled** (docs/COVERAGE_UI.md section 6); this page gets them onto your iPhone and your first scans back. The Linux machine (`sliger-ubuntu`, Tailscale `100.99.2.50`, user `nate`) holds the code and does all analysis.
 
 **Need:** a Mac with Xcode (App Store) and its iOS platform installed, `brew install xcodegen`, an iPhone 12 Pro or later (LiDAR), a USB cable, Developer Mode on the phone (Settings > Privacy & Security).
@@ -20,7 +22,7 @@ About 30 minutes once. The coverage guide and the free-scan switch have **never 
 5. **Phone to Mac:** plug in, unlock, Trust, then `~/Desktop/Thesis/scripts/pull_scans.sh` (it runs `xcrun devicectl device copy from ... Documents/scans`, destination `~/Desktop/Thesis/data/scans`). *Expected:* folders named `<yyyyMMdd_HHmmss>_<scan name>` each holding `meta.json frames.jsonl rgb/ depth/ smooth_depth/ conf/` (if you see one folder `scans` instead, move its contents up one level). It copies the first device that `xcrun devicectl list devices` shows: unplug other iPads/iPhones. Size: a 30 s scan is about 250 MB (docs/collection_protocol.md), so a 60-90 s guided scan is 0.5-0.75 GB: keep 40 GB free on the phone for the session, or pull after plate 7 and delete the pulled scans in the app's scan list.
 6. **Mac to the Linux machine (the one path):**
    `rsync -av --progress ~/Desktop/Thesis/data/scans/ nate@sliger-ubuntu:/home/nate/Thesis/data/scans/`
-   Check there: `ls /home/nate/Thesis/data/scans | wc -l`. The Linux disk is 95 % full (50 GB free, `df -h /`): for the full session put them on the NAS first: `mkdir -p /mnt/nas/Main/thesis_real_session && ln -s /mnt/nas/Main/thesis_real_session /home/nate/Thesis/data/scans` (before the first rsync). If the Mac cannot reach the Linux machine, pull instead from Linux: `rsync -av mac:Desktop/Thesis/data/scans/ /home/nate/Thesis/data/scans/`.
+   Check there: `ls /home/nate/Thesis/data/scans | wc -l`. **Storage (decided 2026-12-04): the scans live on the Linux disk in `/home/nate/Thesis/data/scans`; no NAS.** The full session is about 25-35 GB (`docs/REAL_SESSION.md` section 6). That disk is 95 % full (46 GB free on 2026-12-04, `df -h /`), so before the session `mkdir -p /home/nate/Thesis/data/scans; df -h /home/nate/Thesis/data/scans | tail -1` must show **at least 40 GB** available (the same check is in `docs/REAL_SESSION.md` section 0). If the Mac cannot reach the Linux machine, pull instead from Linux: `rsync -av mac:Desktop/Thesis/data/scans/ /home/nate/Thesis/data/scans/`.
    Then on the Linux machine: `cd pipeline && python3 -m eval.realsession_sheet validate --items ../data/real_session/<items>.csv --scans ../data/real_session/<scans>.csv --scans-root /home/nate/Thesis/data/scans`.
 
 | step fails | send back |
