@@ -1,0 +1,857 @@
+{
+ "aggregate": {
+  "any_nonnumeric": [],
+  "keys_differing": {
+   "pose_noise": 41
+  },
+  "max_abs_any_gt_key": 1.1102230246251565e-16,
+  "max_frames_shared_abs": 2.220446049250313e-16,
+  "max_frames_shared_rel": 2.295509960735328e-13,
+  "max_rel_any_gt_key": 4.695339122460273e-16,
+  "n": 41
+ },
+ "scenes": {
+  "s991002": {
+   "failed_checks": [
+    "pose_identity",
+    "sensor_identity"
+   ],
+   "frames_nonnumeric": [],
+   "frames_shared_max_abs": 5.551115123125783e-17,
+   "frames_shared_max_rel": 1.126663547740371e-14,
+   "gt_keys_differ": {
+    "pose_noise": {
+     "max_abs": 5.551115123125783e-17,
+     "max_rel": 1.480320903341313e-16,
+     "non_numeric": []
+    }
+   },
+   "qa_exported_pose_max_abs_diff": 5.551115123125783e-17,
+   "qa_identity_problems": [
+    "exported poses of the shared frames differ (max 5.55e-17)",
+    "14 shared frames have a different frames.jsonl record"
+   ],
+   "recipe": "v2"
+  },
+  "s991013": {
+   "failed_checks": [
+    "qa_gate_t2",
+    "sensor_identity"
+   ],
+   "frames_nonnumeric": [],
+   "frames_shared_max_abs": 0.0,
+   "frames_shared_max_rel": 0.0,
+   "gt_keys_differ": {
+    "pose_noise": {
+     "max_abs": 1.3877787807814457e-17,
+     "max_rel": 2.6513742135698943e-16,
+     "non_numeric": []
+    }
+   },
+   "qa_exported_pose_max_abs_diff": 0.0,
+   "qa_identity_problems": [],
+   "recipe": "v2"
+  },
+  "s991015": {
+   "failed_checks": [
+    "sensor_identity"
+   ],
+   "frames_nonnumeric": [],
+   "frames_shared_max_abs": 0.0,
+   "frames_shared_max_rel": 0.0,
+   "gt_keys_differ": {
+    "pose_noise": {
+     "max_abs": 1.3877787807814457e-17,
+     "max_rel": 2.3375699758835205e-16,
+     "non_numeric": []
+    }
+   },
+   "qa_exported_pose_max_abs_diff": 0.0,
+   "qa_identity_problems": [],
+   "recipe": "v2"
+  },
+  "s991032": {
+   "failed_checks": [
+    "pose_identity",
+    "sensor_identity"
+   ],
+   "frames_nonnumeric": [],
+   "frames_shared_max_abs": 1.1102230246251565e-16,
+   "frames_shared_max_rel": 5.6023808520879815e-15,
+   "gt_keys_differ": {
+    "pose_noise": {
+     "max_abs": 5.551115123125783e-17,
+     "max_rel": 2.2821585838572636e-16,
+     "non_numeric": []
+    }
+   },
+   "qa_exported_pose_max_abs_diff": 1.1102230246251565e-16,
+   "qa_identity_problems": [
+    "exported poses of the shared frames differ (max 1.11e-16)",
+    "21 shared frames have a different frames.jsonl record"
+   ],
+   "recipe": "v2"
+  },
+  "s991034": {
+   "failed_checks": [
+    "pose_identity",
+    "sensor_identity"
+   ],
+   "frames_nonnumeric": [],
+   "frames_shared_max_abs": 1.1102230246251565e-16,
+   "frames_shared_max_rel": 3.4188476421576402e-15,
+   "gt_keys_differ": {
+    "pose_noise": {
+     "max_abs": 5.551115123125783e-17,
+     "max_rel": 3.2431196272563343e-16,
+     "non_numeric": []
+    }
+   },
+   "qa_exported_pose_max_abs_diff": 1.1102230246251565e-16,
+   "qa_identity_problems": [
+    "exported poses of the shared frames differ (max 1.11e-16)",
+    "17 shared frames have a different frames.jsonl record"
+   ],
+   "recipe": "v2"
+  },
+  "s991037": {
+   "failed_checks": [
+    "pose_identity",
+    "sensor_identity"
+   ],
+   "frames_nonnumeric": [],
+   "frames_shared_max_abs": 1.1102230246251565e-16,
+   "frames_shared_max_rel": 1.64857953621692e-15,
+   "gt_keys_differ": {
+    "pose_noise": {
+     "max_abs": 5.551115123125783e-17,
+     "max_rel": 2.0999081856400996e-16,
+     "non_numeric": []
+    }
+   },
+   "qa_exported_pose_max_abs_diff": 1.1102230246251565e-16,
+   "qa_identity_problems": [
+    "exported poses of the shared frames differ (max 1.11e-16)",
+    "16 shared frames have a different frames.jsonl record"
+   ],
+   "recipe": "v2"
+  },
+  "s991042": {
+   "failed_checks": [
+    "pose_identity",
+    "sensor_identity"
+   ],
+   "frames_nonnumeric": [],
+   "frames_shared_max_abs": 1.1102230246251565e-16,
+   "frames_shared_max_rel": 2.6298994695113638e-14,
+   "gt_keys_differ": {
+    "pose_noise": {
+     "max_abs": 5.551115123125783e-17,
+     "max_rel": 4.695339122460273e-16,
+     "non_numeric": []
+    }
+   },
+   "qa_exported_pose_max_abs_diff": 1.1102230246251565e-16,
+   "qa_identity_problems": [
+    "exported poses of the shared frames differ (max 1.11e-16)",
+    "18 shared frames have a different frames.jsonl record"
+   ],
+   "recipe": "v2"
+  },
+  "s991047": {
+   "failed_checks": [
+    "sensor_identity"
+   ],
+   "frames_nonnumeric": [],
+   "frames_shared_max_abs": 0.0,
+   "frames_shared_max_rel": 0.0,
+   "gt_keys_differ": {
+    "pose_noise": {
+     "max_abs": 1.3877787807814457e-17,
+     "max_rel": 2.760543032765216e-16,
+     "non_numeric": []
+    }
+   },
+   "qa_exported_pose_max_abs_diff": 0.0,
+   "qa_identity_problems": [],
+   "recipe": "v2"
+  },
+  "s991053": {
+   "failed_checks": [
+    "qa_gate_t2",
+    "sensor_identity"
+   ],
+   "frames_nonnumeric": [],
+   "frames_shared_max_abs": 0.0,
+   "frames_shared_max_rel": 0.0,
+   "gt_keys_differ": {
+    "pose_noise": {
+     "max_abs": 6.938893903907228e-18,
+     "max_rel": 1.2564176731509e-16,
+     "non_numeric": []
+    }
+   },
+   "qa_exported_pose_max_abs_diff": 0.0,
+   "qa_identity_problems": [],
+   "recipe": "v2"
+  },
+  "s991056": {
+   "failed_checks": [
+    "sensor_identity"
+   ],
+   "frames_nonnumeric": [],
+   "frames_shared_max_abs": 0.0,
+   "frames_shared_max_rel": 0.0,
+   "gt_keys_differ": {
+    "pose_noise": {
+     "max_abs": 6.938893903907228e-18,
+     "max_rel": 1.955135355614731e-16,
+     "non_numeric": []
+    }
+   },
+   "qa_exported_pose_max_abs_diff": 0.0,
+   "qa_identity_problems": [],
+   "recipe": "v2"
+  },
+  "s991058": {
+   "failed_checks": [
+    "sensor_identity"
+   ],
+   "frames_nonnumeric": [],
+   "frames_shared_max_abs": 0.0,
+   "frames_shared_max_rel": 0.0,
+   "gt_keys_differ": {
+    "pose_noise": {
+     "max_abs": 1.3877787807814457e-17,
+     "max_rel": 2.363011218455208e-16,
+     "non_numeric": []
+    }
+   },
+   "qa_exported_pose_max_abs_diff": 0.0,
+   "qa_identity_problems": [],
+   "recipe": "v2"
+  },
+  "s991064": {
+   "failed_checks": [
+    "sensor_identity"
+   ],
+   "frames_nonnumeric": [],
+   "frames_shared_max_abs": 0.0,
+   "frames_shared_max_rel": 0.0,
+   "gt_keys_differ": {
+    "pose_noise": {
+     "max_abs": 6.938893903907228e-18,
+     "max_rel": 1.2561399283094956e-16,
+     "non_numeric": []
+    }
+   },
+   "qa_exported_pose_max_abs_diff": 0.0,
+   "qa_identity_problems": [],
+   "recipe": "v2"
+  },
+  "s991069": {
+   "failed_checks": [
+    "pose_identity",
+    "sensor_identity"
+   ],
+   "frames_nonnumeric": [],
+   "frames_shared_max_abs": 1.1102230246251565e-16,
+   "frames_shared_max_rel": 1.0937779530601391e-15,
+   "gt_keys_differ": {
+    "pose_noise": {
+     "max_abs": 5.551115123125783e-17,
+     "max_rel": 3.434052353949533e-16,
+     "non_numeric": []
+    }
+   },
+   "qa_exported_pose_max_abs_diff": 1.1102230246251565e-16,
+   "qa_identity_problems": [
+    "exported poses of the shared frames differ (max 1.11e-16)",
+    "19 shared frames have a different frames.jsonl record"
+   ],
+   "recipe": "v2"
+  },
+  "s991202": {
+   "failed_checks": [
+    "sensor_identity"
+   ],
+   "frames_nonnumeric": [],
+   "frames_shared_max_abs": 0.0,
+   "frames_shared_max_rel": 0.0,
+   "gt_keys_differ": {
+    "pose_noise": {
+     "max_abs": 6.938893903907228e-18,
+     "max_rel": 1.5969088040115056e-16,
+     "non_numeric": []
+    }
+   },
+   "qa_exported_pose_max_abs_diff": 0.0,
+   "qa_identity_problems": [],
+   "recipe": "v2"
+  },
+  "s991206": {
+   "failed_checks": [
+    "sensor_identity"
+   ],
+   "frames_nonnumeric": [],
+   "frames_shared_max_abs": 0.0,
+   "frames_shared_max_rel": 0.0,
+   "gt_keys_differ": {
+    "pose_noise": {
+     "max_abs": 6.938893903907228e-18,
+     "max_rel": 1.3446252718340636e-16,
+     "non_numeric": []
+    }
+   },
+   "qa_exported_pose_max_abs_diff": 0.0,
+   "qa_identity_problems": [],
+   "recipe": "v2"
+  },
+  "s991402": {
+   "failed_checks": [
+    "pose_identity",
+    "sensor_identity"
+   ],
+   "frames_nonnumeric": [],
+   "frames_shared_max_abs": 5.551115123125783e-17,
+   "frames_shared_max_rel": 2.640143619351786e-15,
+   "gt_keys_differ": {
+    "pose_noise": {
+     "max_abs": 2.7755575615628914e-17,
+     "max_rel": 1.688347470129458e-16,
+     "non_numeric": []
+    }
+   },
+   "qa_exported_pose_max_abs_diff": 5.551115123125783e-17,
+   "qa_identity_problems": [
+    "exported poses of the shared frames differ (max 5.55e-17)",
+    "19 shared frames have a different frames.jsonl record"
+   ],
+   "recipe": "v2"
+  },
+  "s991403": {
+   "failed_checks": [
+    "sensor_identity"
+   ],
+   "frames_nonnumeric": [],
+   "frames_shared_max_abs": 0.0,
+   "frames_shared_max_rel": 0.0,
+   "gt_keys_differ": {
+    "pose_noise": {
+     "max_abs": 6.938893903907228e-18,
+     "max_rel": 1.5927388642014964e-16,
+     "non_numeric": []
+    }
+   },
+   "qa_exported_pose_max_abs_diff": 0.0,
+   "qa_identity_problems": [],
+   "recipe": "v2"
+  },
+  "s991407": {
+   "failed_checks": [
+    "pose_identity",
+    "sensor_identity"
+   ],
+   "frames_nonnumeric": [],
+   "frames_shared_max_abs": 1.1102230246251565e-16,
+   "frames_shared_max_rel": 1.6723389578818525e-15,
+   "gt_keys_differ": {
+    "pose_noise": {
+     "max_abs": 5.551115123125783e-17,
+     "max_rel": 2.0403264186841208e-16,
+     "non_numeric": []
+    }
+   },
+   "qa_exported_pose_max_abs_diff": 1.1102230246251565e-16,
+   "qa_identity_problems": [
+    "exported poses of the shared frames differ (max 1.11e-16)",
+    "19 shared frames have a different frames.jsonl record"
+   ],
+   "recipe": "v2"
+  },
+  "s991413": {
+   "failed_checks": [
+    "pose_identity",
+    "sensor_identity"
+   ],
+   "frames_nonnumeric": [],
+   "frames_shared_max_abs": 1.1102230246251565e-16,
+   "frames_shared_max_rel": 5.006850407939963e-15,
+   "gt_keys_differ": {
+    "pose_noise": {
+     "max_abs": 5.551115123125783e-17,
+     "max_rel": 3.555850098742515e-16,
+     "non_numeric": []
+    }
+   },
+   "qa_exported_pose_max_abs_diff": 1.1102230246251565e-16,
+   "qa_identity_problems": [
+    "exported poses of the shared frames differ (max 1.11e-16)",
+    "17 shared frames have a different frames.jsonl record"
+   ],
+   "recipe": "v2"
+  },
+  "s991417": {
+   "failed_checks": [
+    "pose_identity",
+    "sensor_identity"
+   ],
+   "frames_nonnumeric": [],
+   "frames_shared_max_abs": 1.1102230246251565e-16,
+   "frames_shared_max_rel": 1.1864675747294668e-15,
+   "gt_keys_differ": {
+    "pose_noise": {
+     "max_abs": 2.7755575615628914e-17,
+     "max_rel": 2.3593140104416865e-16,
+     "non_numeric": []
+    }
+   },
+   "qa_exported_pose_max_abs_diff": 1.1102230246251565e-16,
+   "qa_identity_problems": [
+    "exported poses of the shared frames differ (max 1.11e-16)",
+    "12 shared frames have a different frames.jsonl record"
+   ],
+   "recipe": "v2"
+  },
+  "s991422": {
+   "failed_checks": [
+    "pose_identity",
+    "sensor_identity"
+   ],
+   "frames_nonnumeric": [],
+   "frames_shared_max_abs": 5.551115123125783e-17,
+   "frames_shared_max_rel": 1.474528836849219e-14,
+   "gt_keys_differ": {
+    "pose_noise": {
+     "max_abs": 5.551115123125783e-17,
+     "max_rel": 2.581047930064257e-16,
+     "non_numeric": []
+    }
+   },
+   "qa_exported_pose_max_abs_diff": 5.551115123125783e-17,
+   "qa_identity_problems": [
+    "exported poses of the shared frames differ (max 5.55e-17)",
+    "22 shared frames have a different frames.jsonl record"
+   ],
+   "recipe": "v2"
+  },
+  "s991423": {
+   "failed_checks": [
+    "pose_identity",
+    "sensor_identity"
+   ],
+   "frames_nonnumeric": [],
+   "frames_shared_max_abs": 1.1102230246251565e-16,
+   "frames_shared_max_rel": 3.5753875497287734e-15,
+   "gt_keys_differ": {
+    "pose_noise": {
+     "max_abs": 2.7755575615628914e-17,
+     "max_rel": 3.4389480898598806e-16,
+     "non_numeric": []
+    }
+   },
+   "qa_exported_pose_max_abs_diff": 1.1102230246251565e-16,
+   "qa_identity_problems": [
+    "exported poses of the shared frames differ (max 1.11e-16)",
+    "17 shared frames have a different frames.jsonl record"
+   ],
+   "recipe": "v2"
+  },
+  "s991424": {
+   "failed_checks": [
+    "sensor_identity"
+   ],
+   "frames_nonnumeric": [],
+   "frames_shared_max_abs": 0.0,
+   "frames_shared_max_rel": 0.0,
+   "gt_keys_differ": {
+    "pose_noise": {
+     "max_abs": 1.3877787807814457e-17,
+     "max_rel": 2.1819600576261696e-16,
+     "non_numeric": []
+    }
+   },
+   "qa_exported_pose_max_abs_diff": 0.0,
+   "qa_identity_problems": [],
+   "recipe": "v2"
+  },
+  "s991425": {
+   "failed_checks": [
+    "pose_identity",
+    "sensor_identity"
+   ],
+   "frames_nonnumeric": [],
+   "frames_shared_max_abs": 3.469446951953614e-18,
+   "frames_shared_max_rel": 2.375527973531415e-16,
+   "gt_keys_differ": {
+    "pose_noise": {
+     "max_abs": 1.0842021724855044e-19,
+     "max_rel": 1.647071196179497e-16,
+     "non_numeric": []
+    }
+   },
+   "qa_exported_pose_max_abs_diff": 3.469446951953614e-18,
+   "qa_identity_problems": [
+    "exported poses of the shared frames differ (max 3.47e-18)",
+    "2 shared frames have a different frames.jsonl record"
+   ],
+   "recipe": "v2"
+  },
+  "s991431": {
+   "failed_checks": [
+    "pose_identity",
+    "sensor_identity"
+   ],
+   "frames_nonnumeric": [],
+   "frames_shared_max_abs": 1.1102230246251565e-16,
+   "frames_shared_max_rel": 1.0912337611048233e-14,
+   "gt_keys_differ": {
+    "pose_noise": {
+     "max_abs": 5.551115123125783e-17,
+     "max_rel": 2.9426954147887737e-16,
+     "non_numeric": []
+    }
+   },
+   "qa_exported_pose_max_abs_diff": 1.1102230246251565e-16,
+   "qa_identity_problems": [
+    "exported poses of the shared frames differ (max 1.11e-16)",
+    "18 shared frames have a different frames.jsonl record"
+   ],
+   "recipe": "v2"
+  },
+  "s991438": {
+   "failed_checks": [
+    "pose_identity",
+    "qa_gate_t2",
+    "sensor_identity"
+   ],
+   "frames_nonnumeric": [],
+   "frames_shared_max_abs": 5.551115123125783e-17,
+   "frames_shared_max_rel": 2.295509960735328e-13,
+   "gt_keys_differ": {
+    "pose_noise": {
+     "max_abs": 2.7755575615628914e-17,
+     "max_rel": 4.0744477543463943e-16,
+     "non_numeric": []
+    }
+   },
+   "qa_exported_pose_max_abs_diff": 5.551115123125783e-17,
+   "qa_identity_problems": [
+    "exported poses of the shared frames differ (max 5.55e-17)",
+    "23 shared frames have a different frames.jsonl record"
+   ],
+   "recipe": "v2"
+  },
+  "s991440": {
+   "failed_checks": [
+    "pose_identity",
+    "sensor_identity"
+   ],
+   "frames_nonnumeric": [],
+   "frames_shared_max_abs": 1.1102230246251565e-16,
+   "frames_shared_max_rel": 2.162475859460709e-15,
+   "gt_keys_differ": {
+    "pose_noise": {
+     "max_abs": 5.551115123125783e-17,
+     "max_rel": 2.580725509482607e-16,
+     "non_numeric": []
+    }
+   },
+   "qa_exported_pose_max_abs_diff": 1.1102230246251565e-16,
+   "qa_identity_problems": [
+    "exported poses of the shared frames differ (max 1.11e-16)",
+    "16 shared frames have a different frames.jsonl record"
+   ],
+   "recipe": "v2"
+  },
+  "s991442": {
+   "failed_checks": [
+    "pose_identity",
+    "sensor_identity"
+   ],
+   "frames_nonnumeric": [],
+   "frames_shared_max_abs": 2.220446049250313e-16,
+   "frames_shared_max_rel": 4.569886997441379e-15,
+   "gt_keys_differ": {
+    "pose_noise": {
+     "max_abs": 1.1102230246251565e-16,
+     "max_rel": 3.266689586576197e-16,
+     "non_numeric": []
+    }
+   },
+   "qa_exported_pose_max_abs_diff": 2.220446049250313e-16,
+   "qa_identity_problems": [
+    "exported poses of the shared frames differ (max 2.22e-16)",
+    "22 shared frames have a different frames.jsonl record"
+   ],
+   "recipe": "v2"
+  },
+  "s991443": {
+   "failed_checks": [
+    "pose_identity",
+    "sensor_identity"
+   ],
+   "frames_nonnumeric": [],
+   "frames_shared_max_abs": 5.551115123125783e-17,
+   "frames_shared_max_rel": 9.120631561126037e-15,
+   "gt_keys_differ": {
+    "pose_noise": {
+     "max_abs": 2.7755575615628914e-17,
+     "max_rel": 2.9961737583317897e-16,
+     "non_numeric": []
+    }
+   },
+   "qa_exported_pose_max_abs_diff": 5.551115123125783e-17,
+   "qa_identity_problems": [
+    "exported poses of the shared frames differ (max 5.55e-17)",
+    "13 shared frames have a different frames.jsonl record"
+   ],
+   "recipe": "v2"
+  },
+  "s991444": {
+   "failed_checks": [
+    "sensor_identity"
+   ],
+   "frames_nonnumeric": [],
+   "frames_shared_max_abs": 0.0,
+   "frames_shared_max_rel": 0.0,
+   "gt_keys_differ": {
+    "pose_noise": {
+     "max_abs": 1.3877787807814457e-17,
+     "max_rel": 2.1603802871881588e-16,
+     "non_numeric": []
+    }
+   },
+   "qa_exported_pose_max_abs_diff": 0.0,
+   "qa_identity_problems": [],
+   "recipe": "v2"
+  },
+  "s991447": {
+   "failed_checks": [
+    "sensor_identity"
+   ],
+   "frames_nonnumeric": [],
+   "frames_shared_max_abs": 0.0,
+   "frames_shared_max_rel": 0.0,
+   "gt_keys_differ": {
+    "pose_noise": {
+     "max_abs": 6.938893903907228e-18,
+     "max_rel": 1.18215330019873e-16,
+     "non_numeric": []
+    }
+   },
+   "qa_exported_pose_max_abs_diff": 0.0,
+   "qa_identity_problems": [],
+   "recipe": "v2"
+  },
+  "s991450": {
+   "failed_checks": [
+    "pose_identity",
+    "sensor_identity"
+   ],
+   "frames_nonnumeric": [],
+   "frames_shared_max_abs": 1.1102230246251565e-16,
+   "frames_shared_max_rel": 5.0182280076948194e-14,
+   "gt_keys_differ": {
+    "pose_noise": {
+     "max_abs": 5.551115123125783e-17,
+     "max_rel": 3.12362937616072e-16,
+     "non_numeric": []
+    }
+   },
+   "qa_exported_pose_max_abs_diff": 1.1102230246251565e-16,
+   "qa_identity_problems": [
+    "exported poses of the shared frames differ (max 1.11e-16)",
+    "19 shared frames have a different frames.jsonl record"
+   ],
+   "recipe": "v2"
+  },
+  "s991452": {
+   "failed_checks": [
+    "pose_identity",
+    "sensor_identity"
+   ],
+   "frames_nonnumeric": [],
+   "frames_shared_max_abs": 1.1102230246251565e-16,
+   "frames_shared_max_rel": 3.426031848466616e-15,
+   "gt_keys_differ": {
+    "pose_noise": {
+     "max_abs": 5.551115123125783e-17,
+     "max_rel": 1.675126324250585e-16,
+     "non_numeric": []
+    }
+   },
+   "qa_exported_pose_max_abs_diff": 1.1102230246251565e-16,
+   "qa_identity_problems": [
+    "exported poses of the shared frames differ (max 1.11e-16)",
+    "16 shared frames have a different frames.jsonl record"
+   ],
+   "recipe": "v2"
+  },
+  "s991455": {
+   "failed_checks": [
+    "sensor_identity"
+   ],
+   "frames_nonnumeric": [],
+   "frames_shared_max_abs": 0.0,
+   "frames_shared_max_rel": 0.0,
+   "gt_keys_differ": {
+    "pose_noise": {
+     "max_abs": 6.938893903907228e-18,
+     "max_rel": 1.1855718916488794e-16,
+     "non_numeric": []
+    }
+   },
+   "qa_exported_pose_max_abs_diff": 0.0,
+   "qa_identity_problems": [],
+   "recipe": "v2"
+  },
+  "s991467": {
+   "failed_checks": [
+    "pose_identity",
+    "sensor_identity"
+   ],
+   "frames_nonnumeric": [],
+   "frames_shared_max_abs": 1.1102230246251565e-16,
+   "frames_shared_max_rel": 1.4848175102274828e-13,
+   "gt_keys_differ": {
+    "pose_noise": {
+     "max_abs": 5.551115123125783e-17,
+     "max_rel": 1.9829752172026907e-16,
+     "non_numeric": []
+    }
+   },
+   "qa_exported_pose_max_abs_diff": 1.1102230246251565e-16,
+   "qa_identity_problems": [
+    "exported poses of the shared frames differ (max 1.11e-16)",
+    "21 shared frames have a different frames.jsonl record"
+   ],
+   "recipe": "v2"
+  },
+  "s991474": {
+   "failed_checks": [
+    "pose_identity",
+    "sensor_identity"
+   ],
+   "frames_nonnumeric": [],
+   "frames_shared_max_abs": 1.1102230246251565e-16,
+   "frames_shared_max_rel": 3.008207577075858e-15,
+   "gt_keys_differ": {
+    "pose_noise": {
+     "max_abs": 1.1102230246251565e-16,
+     "max_rel": 2.3640060320957895e-16,
+     "non_numeric": []
+    }
+   },
+   "qa_exported_pose_max_abs_diff": 1.1102230246251565e-16,
+   "qa_identity_problems": [
+    "exported poses of the shared frames differ (max 1.11e-16)",
+    "22 shared frames have a different frames.jsonl record"
+   ],
+   "recipe": "v2"
+  },
+  "s991478": {
+   "failed_checks": [
+    "sensor_identity"
+   ],
+   "frames_nonnumeric": [],
+   "frames_shared_max_abs": 0.0,
+   "frames_shared_max_rel": 0.0,
+   "gt_keys_differ": {
+    "pose_noise": {
+     "max_abs": 6.938893903907228e-18,
+     "max_rel": 1.2568155791507575e-16,
+     "non_numeric": []
+    }
+   },
+   "qa_exported_pose_max_abs_diff": 0.0,
+   "qa_identity_problems": [],
+   "recipe": "v2"
+  },
+  "s991480": {
+   "failed_checks": [
+    "pose_identity",
+    "sensor_identity"
+   ],
+   "frames_nonnumeric": [],
+   "frames_shared_max_abs": 5.551115123125783e-17,
+   "frames_shared_max_rel": 5.560397340409371e-16,
+   "gt_keys_differ": {
+    "pose_noise": {
+     "max_abs": 2.7755575615628914e-17,
+     "max_rel": 1.7954176867957815e-16,
+     "non_numeric": []
+    }
+   },
+   "qa_exported_pose_max_abs_diff": 5.551115123125783e-17,
+   "qa_identity_problems": [
+    "exported poses of the shared frames differ (max 5.55e-17)",
+    "1 shared frames have a different frames.jsonl record"
+   ],
+   "recipe": "v2"
+  },
+  "s991481": {
+   "failed_checks": [
+    "pose_identity",
+    "sensor_identity"
+   ],
+   "frames_nonnumeric": [],
+   "frames_shared_max_abs": 1.1102230246251565e-16,
+   "frames_shared_max_rel": 2.8951807961585644e-14,
+   "gt_keys_differ": {
+    "pose_noise": {
+     "max_abs": 5.551115123125783e-17,
+     "max_rel": 2.944271204929252e-16,
+     "non_numeric": []
+    }
+   },
+   "qa_exported_pose_max_abs_diff": 1.1102230246251565e-16,
+   "qa_identity_problems": [
+    "exported poses of the shared frames differ (max 1.11e-16)",
+    "17 shared frames have a different frames.jsonl record"
+   ],
+   "recipe": "v2"
+  },
+  "s991491": {
+   "failed_checks": [
+    "pose_identity",
+    "qa_gate_t2",
+    "sensor_identity"
+   ],
+   "frames_nonnumeric": [],
+   "frames_shared_max_abs": 1.1102230246251565e-16,
+   "frames_shared_max_rel": 3.335777330930314e-15,
+   "gt_keys_differ": {
+    "pose_noise": {
+     "max_abs": 2.7755575615628914e-17,
+     "max_rel": 2.7377481769625087e-16,
+     "non_numeric": []
+    }
+   },
+   "qa_exported_pose_max_abs_diff": 1.1102230246251565e-16,
+   "qa_identity_problems": [
+    "exported poses of the shared frames differ (max 1.11e-16)",
+    "17 shared frames have a different frames.jsonl record"
+   ],
+   "recipe": "v2"
+  },
+  "s991504": {
+   "failed_checks": [
+    "sensor_identity"
+   ],
+   "frames_nonnumeric": [],
+   "frames_shared_max_abs": 0.0,
+   "frames_shared_max_rel": 0.0,
+   "gt_keys_differ": {
+    "pose_noise": {
+     "max_abs": 1.3877787807814457e-17,
+     "max_rel": 2.5649166123487936e-16,
+     "non_numeric": []
+    }
+   },
+   "qa_exported_pose_max_abs_diff": 0.0,
+   "qa_identity_problems": [],
+   "recipe": "v2"
+  }
+ }
+}

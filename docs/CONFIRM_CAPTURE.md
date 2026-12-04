@@ -70,15 +70,53 @@ Scenes (`results/confirmcap/validation_rows.tsv`; images of these may be inspect
 5. **Nominal vs high sensor variants share the render and the frame draws**; only the persistent-bias amplitude (1.5 vs 4.8 mm) and the preset change. The variants of the shared frames carry their own draws as described in section 4(e).
 6. Scenes that fail QA are excluded from the list, whatever the reason (listed with reasons in `confirmcap_summary.json`): the list is a QA filter, not a selection on any outcome.
 
-## 6. Results (counts)
+## 6. Results (counts; FINAL, production chain finished 2026-12-04)
 
-Counts are in `results/confirmcap/confirmcap_summary.md` / `.json` (copied from `$S/confirmcap/lists/` when the chain finishes; the list is `results/confirmcap/confirm_plates_both.txt`). Snapshot at the hand-off of this document (2026-12-03 23:20 CST):
+Files (copied from `$S/confirmcap/lists/`): `results/confirmcap/confirm_plates_both.txt` (the primary list), `confirmcap_summary.json` / `.md` (counts, per-scene metadata, failures with reasons, failure breakdown), `confirm_plates_e2only.txt` / `.json` (section 6.3), `identity_diag.json`, `identity_ulp_candidate.txt` / `.json` (section 6.4, a CANDIDATE only).
+Timeline (CST = workstation clock; the cluster writes EST = CST + 1 h): render array started about 21:58 CST on 2026-12-03; the capture controller wrote `ctl/DONE` (`COMPLETE`) at **2026-12-04 04:36:55 CST (05:36:55 EST)**; the lists were re-written with the final code (commit ff52c85b: failure breakdown + E2-only list; the primary list is byte-identical to the controller's) at 04:38:14 CST. Not frozen, not hashed (the sealing step does that).
 
-* Generation was at 165 of 300 accepted plate CONFIRM scenes (target raised from 200 to 300); the production chain (render array `ccap_render` 35658135, 12 tasks, at most 6 running; then `ccap_var` 35659847, `ccap_qa` 35659848, `ccap_lists` 35659849, code `code_91f3014e`) had started at 22:55 CST; one T2 scene takes 8-13 min of GPU (mean about 11 min:
-  about 30 GPU-h for 165 scenes, about 55 GPU-h for 300), so the chain is expected to end about 6 h after its start with the scenes accepted by then rendered (about 170) and the rest listed as `pending`; the continue command of section 7 renders the remainder.
-* First scenes through the whole path (early QA + variants run by hand on the first three finished scans, s990000 / s990002 / s990005): QA `ok` for all three (every gate of section 3 including `synth.qa_gate` and the stock manifest error rows), T2 variants made (nominal 45 s, high 45 s per scene), stock variants linked
-  (`v3b_nom` and `v3b_high` of the generation chain exist for them).
-* Expected failure modes and what the summary does with them: a render that fails twice is `dead` (reason from the batch's failure log); a scene with a dropped low frame (clutter blocks every azimuth) has 31 frames and fails `files_t2` / `pose_identity` with that reason; both are listed under `failures`, never dropped silently.
+### 6.1 Counts
+
+| | scenes |
+|---|---|
+| accepted plate CONFIRM scenes (nightgen2 manifest, plates only) | **310** (target 300; generation ended at 310) |
+| with a T2 capture rendered | 308 (all 308 renders succeeded at the first attempt, none failed, none retried) |
+| dead before rendering (stock capture does not match its manifest row, 6.5) | 2 |
+| stock capture passes QA | 308 |
+| T2 capture passes QA | 248 |
+| **both captures pass every gate = `confirm_plates_both.txt`** | **248** |
+| failed (62 = 20.0 %), by class | E2_near_plane only 18; E2 + another reason 5; identity round-off only 37; dead 2 |
+| not rendered in time | **0** (the chain finished 2 h 8 min before the render stop of 06:45 CST) |
+
+Primary list by recipe: **v1 142, v2 106** (of 155 v1 and 155 v2 accepted scenes). Family status (scenes in the list): fresh_only 91, mixed 154, seen_only 3; items 1050, of which 820 (78.1 %) in fresh held-out families and 230 in seen families; 27 families, 21 fresh, largest family share 7.8 % of the items.
+Sensor-variant coverage of the 248 scenes: `lidar_v3b` nominal AND high exist for both captures (stock 248 / 248, T2 248 / 248; `lidar_params` of stock and T2 equal in all 248, 0 differ).
+
+### 6.2 Failure rate (every number from the QA records and the manifest metadata of the accepted attempt)
+
+Overall 62 of 310 (20.0 %). By recipe: v1 13 of 155 (8.4 %; 12 of them E2-only), v2 49 of 155 (31.6 %; 6 E2-only, 37 identity round-off only, 4 E2 plus identity round-off, 2 dead, 6.4). By layout: sparse 16 of 76 (21.1 %), crowded 46 of 234 (19.7 %). By stratum: mixed 17 / 77, sparse 16 / 76, lookalike 14 / 78, duplicates 15 / 79 (17.9-22.1 %). By item count (2 to 7 items): 14.7-31.6 %, no trend (table in `confirmcap_summary.md`).
+**What the low camera came close to (food item, distractor, table object, plate) is NOT recorded** in the QA output (E2 stores `depth_clean_min_m`, `depth_noisy_min_m`, `cam_to_gt_min_m`), the manifest or the plan queue, and neither is any object height; the scenes were not opened to find out, so the E2 failures cannot be split by object type.
+**The primary list is conditional on a clear low-ring path** (and on a numerically identical shared-frame record, 6.4): a scene is in it only if its T2 capture passes every `synth.qa_gate` check including E2_near_plane (no frame whose nearest visible geometry is closer than 0.06 m to the camera) and its stock capture passes; scenes with something close to the low camera path are under-represented. The rule concerns camera geometry only, was fixed before any CONFIRM scene was rendered and uses no outcome. Gates were not changed after the first CONFIRM render, no frame was dropped, no capture altered or re-rendered.
+
+### 6.3 The E2-only sensitivity list (planner decision of 2026-12-03 23:45 CST)
+
+`confirm_plates_e2only.txt` (one line per scene, `scene<TAB>frame,frame`, the audit kit's format: 0-based positions of the offending LOW frames in the 32-frame T2 scan, 24-31, ascending; parsed by `eval.frozen_seal.read_e2only` in the unit test) lists the **18** scenes whose stock capture passes and whose T2 capture fails ONLY E2_near_plane (12 v1, 6 v2; 11 crowded, 7 sparse). Each has exactly one offending low frame with a minimum noise-free depth of 0.0405-0.0599 m (threshold 0.06 m); the gate's own scene minimum matches the per-frame minima in all 18, no scene has an offending shared stock frame. `confirm_plates_e2only.json` holds the frames, depths (numbers only) and per-scene metadata. These scenes stay sealed like the rest; the later sensitivity analysis removes the listed frames. The class 'E2 plus another reason' (5 scenes: 1 v1 with F3_depth_vs_clean, 4 v2 with identity round-off) is not in this list.
+
+### 6.4 Identity round-off failures: a finding that needs a decision (NOT applied)
+
+37 scenes (23 + 14, all recipe v2) fail ONLY `sensor_identity` / `pose_identity`, and 4 more fail E2 as well (they are in the 5 of 6.1). The checks demand tolerance 0: the `pose_noise` block of `gt.json` must equal the stock capture's, and the exported poses of the 24 shared frames must be bit-identical. In these 41 scenes (26 % of the v2 scenes) the T2 replay differs from the stock capture **at float64 round-off only**: the `pose_noise` block differs in the last bit (max relative difference 4.7e-16, max absolute 1.1e-16), the exported shared-frame pose records differ by at most 2.2e-16 (25 of the 41), no other `gt.json` key, no non-numeric field differs, and every other non-gate check of the 41 passes (`results/confirmcap/identity_diag.json`, produced by `pipeline/tools/confirmcap_identity_diag.py` as a CPU job from gt.json config blocks and frames.jsonl pose records only). No validation scene showed it (the one recipe-v2 validation scene happened to be bit-identical); the probable cause (not investigated) is an arithmetic path of the recipe-v2 pose-noise parameters that rounds one ulp differently in the T2 replay in about a quarter of the v2 scenes. It costs the primary list 37 v2 scenes and moves the v2 share from 50 % of the accepted scenes to 42.7 % of the list.
+**The primary list is unchanged (strict gates, tolerance 0).** If the planner amends the identity tolerance to round-off BEFORE unblinding, `identity_ulp_candidate.txt` is the resulting list: **285 scenes (v1 142, v2 143)** = the 248 + the 37; the E2-only list would then grow to 22 (the 4 scenes that fail E2 plus round-off; their offending frames are not yet computed: re-run the `e2only` stage with the tolerant class). Tool: `pipeline/tools/confirmcap_identity_candidate.py` (tolerance 1e-12 absolute / relative; pure function of the summary and `identity_diag.json`). Nothing was re-rendered.
+
+### 6.5 Dead scenes and render facts
+
+* **s991207** (v2): the manifest holds two accepted rows, attempt 1 (seed 1992) and attempt 0 (seed 992, written later); the scan on disk carries seed 992, the highest-attempt row says 1992: the pre-render check refused it (`seed mismatch`), deterministic, left dead and listed.
+* **s991405** (v2): accepted row (attempt 1, seed 1992) but `gen/scans/s991405` and `gen/raw/s991405` do not exist and `gen/specs/s991405` has no `spec.json`: left dead and listed. Both are nightgen2 data inconsistencies, nightgen2 was not touched (reported in COORDINATION.md).
+* Renders: 308 of 308 first-attempt successes, 58.5 GPU-h in all (median 712 s, min 403 s, max 1532 s per scene). GPU per worker task (a task renders about 10 scenes): H100 24 tasks / 228 scenes, RTX PRO 6000 Blackwell 6 tasks / 80 scenes (6.6). Peak 24 render tasks alive (the first array of 12 + a wave of 12 + a wave of 6 submitted by the controller once generation had stopped at 01:27 CST).
+
+### 6.6 What could bias the comparison beyond section 5
+
+1. **Selection by clearance and round-off (6.2, 6.4):** the primary list drops 20 % of the accepted scenes by camera-geometry and replay-round-off gates, not by outcome; the dropped scenes are not random (E2: something close to the low path, 12 v1 / 6 v2; round-off: recipe v2 only), so the v2 share falls to 42.7 % and the population has a clear low-ring path.
+2. **Render GPU differs between captures in part of the scenes:** the T2 captures were rendered on H100 (228 scenes, 74 %) and RTX PRO 6000 Blackwell (80); the stock captures were generated on whatever GPU the generation task had (both types; the stock render's GPU is in the nightgen2 task logs, not in the manifest). The shared-frame gate (clean depth, masks) passes in all 248 scenes; whether the RGB differences of the shared frames depend on the GPU pair was NOT examined.
+3. **Section 5 items 1-4 hold with the final numbers over the 248 scenes** (`confirmcap_summary.md`): scene-mean luminance ratio T2 / stock median 1.038 (min 0.957, max 1.182, wider than the three validation scenes: examine it as a covariate), shared-frame RGB mean absolute difference median 5.1 grey levels (max 22.7), noisy-depth pixels that differ by more than 0.1 mm median 11.5 % (max 92.7 %; independent noise draws), confidence pixels that differ median 0.5 %, simulated pose drift (median per scan) 14.5 mm / 2.4 deg for T2 vs 12.3 mm / 2.1 deg for stock.
 
 ## 7. Exact commands
 
@@ -95,11 +133,19 @@ ssh ... 'rm -rf $S/confirmcap/state/dead/T2_<sid>.json $S/confirmcap/state/fails
 # stages one by one (env CODE, STAGE, OUT=$S/confirmcap; sbatch --export=ALL scripts/bouchet/confirmcap_cpu.sbatch): STAGE=dry (CPU replay check, sharded: SHARDS=N, --array=0-N-1) | variants | qa | lists
 # the list and the summary are written on the cluster ($S/confirmcap/lists/{confirm_plates_both.txt,confirmcap_summary.json,confirmcap_summary.md}); copy the three small files into the repo and commit them with explicit paths
 # (the sealing step freezes the list later; this does not):
-for f in confirm_plates_both.txt confirmcap_summary.json confirmcap_summary.md; do ssh ... "cat $S/confirmcap/lists/$f" > results/confirmcap/$f; done
+for f in confirm_plates_both.txt confirmcap_summary.json confirmcap_summary.md confirm_plates_e2only.txt confirm_plates_e2only.json; do ssh ... "cat $S/confirmcap/lists/$f" > results/confirmcap/$f; done
+# unattended production (what was actually run, 2026-12-03 / 04): ONE controller job (CPU, no GPU) instead of the chain script's own dependent CPU jobs: scripts/bouchet/confirmcap_ctl.sh, copied to $S/confirmcap/ctl/, submitted with
+#   export INTERVAL=180; sbatch --export=ALL $S/confirmcap/ctl/confirmcap_ctl.sh          (DRY=1: log one cycle, change nothing)
+# it raises the render throttle and submits more render arrays once generation has stopped, runs ONE variants -> QA -> lists chain at a time (NORENDER=1 chain), retries a dead scene once if the reason is infrastructure,
+# stops the renders at 06:45 CST, writes $S/confirmcap/ctl/DONE (COMPLETE ...) and $S/confirmcap/ctl/{ctl.log,state.txt}.
+# final step with the final code (E2-only list + failure breakdown in the summary; commit ff52c85b):
+export CODE=$S/confirmcap/code_ff52c85b OUT=$S/confirmcap SRC=manifest ARM=T2; STAGE=lists sbatch --export=ALL --job-name=ccap_lists_final $CODE/scripts/bouchet/confirmcap_cpu.sbatch; STAGE=e2only sbatch --export=ALL --dependency=afterany:<that job> --job-name=ccap_e2only $CODE/scripts/bouchet/confirmcap_cpu.sbatch
+# candidate list for an identity-tolerance decision (6.4; numbers only; needs results/confirmcap/identity_diag.json from the diagnostic job of 2026-12-04 05:4x EST):
+cd pipeline && PYTHONPATH=..:. python -m tools.confirmcap_identity_candidate --summary ../results/confirmcap/confirmcap_summary.json --diag ../results/confirmcap/identity_diag.json --e2only ../results/confirmcap/confirm_plates_e2only.txt --out ../results/confirmcap
 ```
 Which scenes are identified (the rule): `python -m eval.confirmcap rows --manifest $S/nightgen2/manifest.jsonl` prints one job-table row per accepted plate CONFIRM scene (sorted by scene id; the chain's own `$S/nightgen2/lists/confirm_plate_accepted.txt` is cross-checked in the summary: `cross_check_ng2_list`).
 The list script is a pure function of the manifest and the per-scene QA JSONs (`inputs_digest` in the summary): no clock, no randomness; the same inputs give byte-identical files (unit test).
-Unit tests (no cluster data needed): `cd pipeline && PYTHONPATH=<repo>:. python -m pytest tests/test_confirmcap.py tests/test_lowring.py` (18 + 18 pass).
+Unit tests (no cluster data needed): `cd pipeline && PYTHONPATH=<repo>:. python -m pytest tests/test_confirmcap.py tests/test_confirmcap_identity_candidate.py tests/test_lowring.py` (21 + 2 + 18 pass).
 
 ## 8. The metadata join for the pre-registration's sensitivity rows (docs/CONFIRM_PREREG.md section 5)
 
@@ -122,6 +168,7 @@ Unit tests (no cluster data needed): `cd pipeline && PYTHONPATH=<repo>:. python 
 ## 9. What was and was NOT looked at on the sealed CONFIRM set
 
 * Generated and checked automatically only: T2 renders of accepted plate CONFIRM scenes; the CPU replay check (`--settle-only`) of 88 of them; QA records (file integrity incl. JPEG / PNG decode, counts, pose gates, spec-based GT-pose gate, shared-frame identity, sensor-parameter identity, `synth.qa_gate` without sheets); the sensor variants; lists and counts.
+* Also read from the sealed set after the production run, numbers only: the per-frame minimum of the noise-free depth (`gt/depth_clean`) of the 18 E2-only T2 scans (planner decision of 2026-12-03 23:45 CST), and the `gt.json` config blocks / `frames.jsonl` pose records of the stock and T2 captures of the 41 identity-failure scenes (`identity_diag.json`); the failure reasons, counts and rates by recipe / layout / stratum / item count.
 * NOT done: no image, thumbnail or contact sheet of any CONFIRM scene was opened or produced (the module has no code path that writes a picture; a unit test checks this; `eval.lowring_qa --sheet` and `synth.qa_gate --sheet` were used on the NON-sealed validation scenes only); no segmentation, volume, naming, correction or other method was run on a CONFIRM scan; no error and no accuracy number was computed;
   the luminance / noise numbers of section 5 are measured on non-sealed scenes (the per-CONFIRM-scene values are recorded in the QA JSONs but were not read as results, only the failure reasons and counts were).
 * Read from the sealed set (metadata only): the nightgen2 manifest rows (scene, recipe, seed, layout, items' family / fresh / mass_suspect flags, QA status), the stock `gt.json` / `frames.jsonl` / `meta.json` / `spec.json` of the stock scans (numeric comparison with the T2 records), no RGB beyond the decode check and the luminance ratio inside `shared_frame_stats`.

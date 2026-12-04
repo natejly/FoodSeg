@@ -1,0 +1,372 @@
+{
+ "definition": "stock capture passes (stock_ok) and the T2 capture fails ONLY synth.qa_gate E2_near_plane (its only QA reason); offending frame = a frame of the T2 scan whose smallest noise-free depth (gt/depth_clean, finite, > 0) is below 0.06 m, the gate's fail threshold; the frame index is the position in the 32-frame T2 scan (0-23 shared stock frames, 24-31 the low frames)",
+ "gate_min_mismatch": [],
+ "inputs_digest": "dea4ab43b88558da0e84324e62e6f1180e4cfb0c19a7d898e8f0690bfdc41f3b",
+ "n_scenes": 18,
+ "scenes": {
+  "s990045": {
+   "gate_depth_clean_min_m": 0.045517921447753906,
+   "gate_min_matches_frames": true,
+   "layout": "crowded",
+   "n_frames": 32,
+   "n_items": 4,
+   "n_offending_frames": 1,
+   "n_offending_low_frames": 1,
+   "offending_frames": [
+    {
+     "file": "000024",
+     "frame": 24,
+     "kind": "low_frame",
+     "min_clean_depth_m": 0.045517921447753906
+    }
+   ],
+   "recipe": "v1",
+   "scene_min_clean_depth_m": 0.045517921447753906,
+   "stratum": "duplicates"
+  },
+  "s990053": {
+   "gate_depth_clean_min_m": 0.05126703903079033,
+   "gate_min_matches_frames": true,
+   "layout": "crowded",
+   "n_frames": 32,
+   "n_items": 4,
+   "n_offending_frames": 1,
+   "n_offending_low_frames": 1,
+   "offending_frames": [
+    {
+     "file": "000028",
+     "frame": 28,
+     "kind": "low_frame",
+     "min_clean_depth_m": 0.05126703903079033
+    }
+   ],
+   "recipe": "v1",
+   "scene_min_clean_depth_m": 0.05126703903079033,
+   "stratum": "duplicates"
+  },
+  "s990055": {
+   "gate_depth_clean_min_m": 0.059896741062402725,
+   "gate_min_matches_frames": true,
+   "layout": "sparse",
+   "n_frames": 32,
+   "n_items": 5,
+   "n_offending_frames": 1,
+   "n_offending_low_frames": 1,
+   "offending_frames": [
+    {
+     "file": "000024",
+     "frame": 24,
+     "kind": "low_frame",
+     "min_clean_depth_m": 0.059896741062402725
+    }
+   ],
+   "recipe": "v1",
+   "scene_min_clean_depth_m": 0.059896741062402725,
+   "stratum": "sparse"
+  },
+  "s990061": {
+   "gate_depth_clean_min_m": 0.05903516709804535,
+   "gate_min_matches_frames": true,
+   "layout": "crowded",
+   "n_frames": 32,
+   "n_items": 4,
+   "n_offending_frames": 1,
+   "n_offending_low_frames": 1,
+   "offending_frames": [
+    {
+     "file": "000026",
+     "frame": 26,
+     "kind": "low_frame",
+     "min_clean_depth_m": 0.05903516709804535
+    }
+   ],
+   "recipe": "v1",
+   "scene_min_clean_depth_m": 0.05903516709804535,
+   "stratum": "duplicates"
+  },
+  "s990063": {
+   "gate_depth_clean_min_m": 0.05110573396086693,
+   "gate_min_matches_frames": true,
+   "layout": "sparse",
+   "n_frames": 32,
+   "n_items": 2,
+   "n_offending_frames": 1,
+   "n_offending_low_frames": 1,
+   "offending_frames": [
+    {
+     "file": "000031",
+     "frame": 31,
+     "kind": "low_frame",
+     "min_clean_depth_m": 0.05110573396086693
+    }
+   ],
+   "recipe": "v1",
+   "scene_min_clean_depth_m": 0.05110573396086693,
+   "stratum": "sparse"
+  },
+  "s990202": {
+   "gate_depth_clean_min_m": 0.04937245696783066,
+   "gate_min_matches_frames": true,
+   "layout": "sparse",
+   "n_frames": 32,
+   "n_items": 6,
+   "n_offending_frames": 1,
+   "n_offending_low_frames": 1,
+   "offending_frames": [
+    {
+     "file": "000029",
+     "frame": 29,
+     "kind": "low_frame",
+     "min_clean_depth_m": 0.04937245696783066
+    }
+   ],
+   "recipe": "v1",
+   "scene_min_clean_depth_m": 0.04937245696783066,
+   "stratum": "sparse"
+  },
+  "s990203": {
+   "gate_depth_clean_min_m": 0.05440664291381836,
+   "gate_min_matches_frames": true,
+   "layout": "crowded",
+   "n_frames": 32,
+   "n_items": 3,
+   "n_offending_frames": 1,
+   "n_offending_low_frames": 1,
+   "offending_frames": [
+    {
+     "file": "000025",
+     "frame": 25,
+     "kind": "low_frame",
+     "min_clean_depth_m": 0.05440664291381836
+    }
+   ],
+   "recipe": "v1",
+   "scene_min_clean_depth_m": 0.05440664291381836,
+   "stratum": "mixed"
+  },
+  "s990434": {
+   "gate_depth_clean_min_m": 0.046824317425489426,
+   "gate_min_matches_frames": true,
+   "layout": "crowded",
+   "n_frames": 32,
+   "n_items": 3,
+   "n_offending_frames": 1,
+   "n_offending_low_frames": 1,
+   "offending_frames": [
+    {
+     "file": "000025",
+     "frame": 25,
+     "kind": "low_frame",
+     "min_clean_depth_m": 0.046824317425489426
+    }
+   ],
+   "recipe": "v1",
+   "scene_min_clean_depth_m": 0.046824317425489426,
+   "stratum": "mixed"
+  },
+  "s990460": {
+   "gate_depth_clean_min_m": 0.05697881057858467,
+   "gate_min_matches_frames": true,
+   "layout": "crowded",
+   "n_frames": 32,
+   "n_items": 3,
+   "n_offending_frames": 1,
+   "n_offending_low_frames": 1,
+   "offending_frames": [
+    {
+     "file": "000028",
+     "frame": 28,
+     "kind": "low_frame",
+     "min_clean_depth_m": 0.05697881057858467
+    }
+   ],
+   "recipe": "v1",
+   "scene_min_clean_depth_m": 0.05697881057858467,
+   "stratum": "lookalike"
+  },
+  "s990465": {
+   "gate_depth_clean_min_m": 0.05714307352900505,
+   "gate_min_matches_frames": true,
+   "layout": "sparse",
+   "n_frames": 32,
+   "n_items": 5,
+   "n_offending_frames": 1,
+   "n_offending_low_frames": 1,
+   "offending_frames": [
+    {
+     "file": "000028",
+     "frame": 28,
+     "kind": "low_frame",
+     "min_clean_depth_m": 0.05714307352900505
+    }
+   ],
+   "recipe": "v1",
+   "scene_min_clean_depth_m": 0.05714307352900505,
+   "stratum": "sparse"
+  },
+  "s990492": {
+   "gate_depth_clean_min_m": 0.056478071957826614,
+   "gate_min_matches_frames": true,
+   "layout": "crowded",
+   "n_frames": 32,
+   "n_items": 3,
+   "n_offending_frames": 1,
+   "n_offending_low_frames": 1,
+   "offending_frames": [
+    {
+     "file": "000028",
+     "frame": 28,
+     "kind": "low_frame",
+     "min_clean_depth_m": 0.056478071957826614
+    }
+   ],
+   "recipe": "v1",
+   "scene_min_clean_depth_m": 0.056478071957826614,
+   "stratum": "lookalike"
+  },
+  "s990498": {
+   "gate_depth_clean_min_m": 0.048144202679395676,
+   "gate_min_matches_frames": true,
+   "layout": "crowded",
+   "n_frames": 32,
+   "n_items": 7,
+   "n_offending_frames": 1,
+   "n_offending_low_frames": 1,
+   "offending_frames": [
+    {
+     "file": "000028",
+     "frame": 28,
+     "kind": "low_frame",
+     "min_clean_depth_m": 0.048144202679395676
+    }
+   ],
+   "recipe": "v1",
+   "scene_min_clean_depth_m": 0.048144202679395676,
+   "stratum": "mixed"
+  },
+  "s991018": {
+   "gate_depth_clean_min_m": 0.05006953701376915,
+   "gate_min_matches_frames": true,
+   "layout": "crowded",
+   "n_frames": 32,
+   "n_items": 4,
+   "n_offending_frames": 1,
+   "n_offending_low_frames": 1,
+   "offending_frames": [
+    {
+     "file": "000027",
+     "frame": 27,
+     "kind": "low_frame",
+     "min_clean_depth_m": 0.05006953701376915
+    }
+   ],
+   "recipe": "v2",
+   "scene_min_clean_depth_m": 0.05006953701376915,
+   "stratum": "lookalike"
+  },
+  "s991432": {
+   "gate_depth_clean_min_m": 0.056314196437597275,
+   "gate_min_matches_frames": true,
+   "layout": "crowded",
+   "n_frames": 32,
+   "n_items": 4,
+   "n_offending_frames": 1,
+   "n_offending_low_frames": 1,
+   "offending_frames": [
+    {
+     "file": "000030",
+     "frame": 30,
+     "kind": "low_frame",
+     "min_clean_depth_m": 0.056314196437597275
+    }
+   ],
+   "recipe": "v2",
+   "scene_min_clean_depth_m": 0.056314196437597275,
+   "stratum": "duplicates"
+  },
+  "s991454": {
+   "gate_depth_clean_min_m": 0.044063568115234375,
+   "gate_min_matches_frames": true,
+   "layout": "sparse",
+   "n_frames": 32,
+   "n_items": 6,
+   "n_offending_frames": 1,
+   "n_offending_low_frames": 1,
+   "offending_frames": [
+    {
+     "file": "000031",
+     "frame": 31,
+     "kind": "low_frame",
+     "min_clean_depth_m": 0.044063568115234375
+    }
+   ],
+   "recipe": "v2",
+   "scene_min_clean_depth_m": 0.044063568115234375,
+   "stratum": "sparse"
+  },
+  "s991458": {
+   "gate_depth_clean_min_m": 0.04054665192961693,
+   "gate_min_matches_frames": true,
+   "layout": "sparse",
+   "n_frames": 32,
+   "n_items": 2,
+   "n_offending_frames": 1,
+   "n_offending_low_frames": 1,
+   "offending_frames": [
+    {
+     "file": "000024",
+     "frame": 24,
+     "kind": "low_frame",
+     "min_clean_depth_m": 0.04054665192961693
+    }
+   ],
+   "recipe": "v2",
+   "scene_min_clean_depth_m": 0.04054665192961693,
+   "stratum": "sparse"
+  },
+  "s991473": {
+   "gate_depth_clean_min_m": 0.05244414880871773,
+   "gate_min_matches_frames": true,
+   "layout": "crowded",
+   "n_frames": 32,
+   "n_items": 3,
+   "n_offending_frames": 1,
+   "n_offending_low_frames": 1,
+   "offending_frames": [
+    {
+     "file": "000025",
+     "frame": 25,
+     "kind": "low_frame",
+     "min_clean_depth_m": 0.05244414880871773
+    }
+   ],
+   "recipe": "v2",
+   "scene_min_clean_depth_m": 0.05244414880871773,
+   "stratum": "lookalike"
+  },
+  "s991498": {
+   "gate_depth_clean_min_m": 0.041774749755859375,
+   "gate_min_matches_frames": true,
+   "layout": "sparse",
+   "n_frames": 32,
+   "n_items": 4,
+   "n_offending_frames": 1,
+   "n_offending_low_frames": 1,
+   "offending_frames": [
+    {
+     "file": "000027",
+     "frame": 27,
+     "kind": "low_frame",
+     "min_clean_depth_m": 0.041774749755859375
+    }
+   ],
+   "recipe": "v2",
+   "scene_min_clean_depth_m": 0.041774749755859375,
+   "stratum": "sparse"
+  }
+ },
+ "scenes_with_offending_shared_frame": [],
+ "scenes_without_offending_frame": [],
+ "scenes_without_offending_low_frame": [],
+ "threshold_m": 0.06
+}
