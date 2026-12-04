@@ -126,3 +126,132 @@ def test_the_real_val_summary_and_list_give_a_complete_meta():
     meta = VP.make_meta(ids, json.loads(summ_p.read_text()))
     assert len(ids) == 95 and len(meta["scenes"]) == 95 and len(meta["items"]) == 381
     assert all(not v["family_fresh"] for v in meta["scenes"].values())                              # the val split has no fresh family (docs/VAL_CAPTURE.md section 0)
+
+
+# ------------------------------------------------------------------------------------------------------------------------ valdev_kcal
+from eval import valdev_kcal as VK  # noqa: E402
+
+
+def _png(path: Path, arr) -> None:
+    from PIL import Image
+    path.parent.mkdir(parents=True, exist_ok=True)
+    Image.fromarray(np.asarray(arr, np.uint8)).save(path)
+
+
+def test_pass_a_overlap_expands_the_half_resolution_masks_and_links_by_iou(tmp_path):
+    # GT 8 x 8: item 1 = left half (cols 0-3), item 2 = rows 0-1 of the right half, 254 = the rest.  Pass-A 4 x 4: instance "1" (mask ids 7 and 8) covers A columns 0-1 + A row 3 cols 2-3 (= GT item 1 plus 16 px of dish),
+    # instance "2" covers A (0, 2:) (= GT item 2 exactly), instance "3" covers A (2, 2) only (dish pixels only)
+    G = np.full((8, 8), 254, np.uint8)
+    G[:, :4] = 1
+    G[:2, 4:] = 2
+    A = np.zeros((4, 4), np.uint8)
+    A[:, 0] = 7
+    A[:, 1] = 8
+    A[3, 2:] = 7
+    A[0, 2:] = 9
+    A[2, 2] = 5
+    _png(tmp_path / "gt" / "000000.png", G)
+    _png(tmp_path / "a" / "000000.png", A)
+    _png(tmp_path / "gt" / "000001.png", G)                                                     # a GT frame without a pass-A frame is skipped
+    ov, area_a, area_g = VK.pass_a_overlap(tmp_path / "a", tmp_path / "gt", {"1": [7, 8], "2": [9], "3": [5]}, [1, 2])
+    assert area_a == {"1": 40, "2": 8, "3": 4} and area_g == {1: 32, 2: 8}                       # half-resolution masks are expanded by pixel repetition (x 2 per axis)
+    assert ov[("1", 1)] == 32 and ov[("1", 2)] == 0 and ov[("2", 2)] == 8 and ov[("2", 1)] == 0 and ov[("3", 1)] == 0
+    inst, by_g = VK.link_instances(ov, area_a, area_g, [1, 2])
+    assert inst["1"]["gid"] == 1 and abs(inst["1"]["iou"] - 32 / 40) < 1e-12 and abs(inst["1"]["purity"] - 0.8) < 1e-12 and inst["2"]["gid"] == 2 and inst["2"]["iou"] == 1.0 and inst["3"]["iou"] == 0.0
+    assert by_g[1]["inst"] == "1" and by_g[2]["inst"] == "2" and by_g[2]["n_inst"] == 1 and by_g[1]["n_inst"] == 1
+    # no overlap at all -> no instance is claimed for the GT item
+    ov0 = {("1", 5): 0}
+    assert VK.link_instances(ov0, {"1": 10}, {5: 10}, [5])[1][5]["inst"] is None
+
+
+def test_shortlist_stats_ranks(monkeypatch):
+    monkeypatch.setattr(VK.CC, "match_level", lambda p, t: {"exact": p == t, "row": p == t, "price": p in (t, "potstickers") and t == "gyoza"})
+    st = VK.shortlist_stats("gyoza", ["dumpling", "potstickers", "gyoza", "bun"], "potstickers")
+    assert st == {"rank_exact": 3, "rank_price": 2, "chosen_rank": 2, "in_exact": 1, "in_price": 1}
+    st = VK.shortlist_stats("kiwi", ["apple", "pear"], None)
+    assert st["rank_exact"] is None and st["rank_price"] is None and st["in_exact"] == 0 and st["chosen_rank"] is None
+    assert VK.shortlist_stats("kiwi", ["a"] * 9 + ["kiwi", "kiwi"], "kiwi")["rank_exact"] == 10 and VK.shortlist_stats("kiwi", ["a"] * 10 + ["kiwi"], "x")["rank_exact"] is None     # only the top 10 count
+    assert VK.compact(["a", "b"], [0.5, 0.25]) == "a:0.5000|b:0.2500" and VK.compact(["a", "b"]) == "a|b"
+
+
+def test_captured_records_the_scorers_matching_and_restores_the_function():
+    orig = VK.KP.assign
+    j = {"arm": "BASE", "scene": "s992200", "items": [], "gt_match": {"items": {}, "gt_items": []}}
+    with VK.Captured() as cap:
+        assert VK.KP.assign is not orig
+        VK.KP.assign(j, {}, None)
+    assert VK.KP.assign is orig and cap.cells[("BASE", "s992200")]["row"] == {} and cap.cells[("BASE", "s992200")]["j"] is j
+
+
+def _fake_pricing(monkeypatch):
+    monkeypatch.setattr(VK, "derive_mass", lambda it: {"derive_ok": 1, "density_kind": "bulk", "density_source": "exact", "density_conf": 1.0, "mass_rule": "envelope_bulk", "kind_source": "name"})
+    monkeypatch.setattr(VK, "derive_nutrition", lambda it: {"nutrition_table_row": it["name"], "kcal_per_100g_table": 60.0})
+    monkeypatch.setattr(VK.CC, "match_level", lambda p, t: {"exact": p == t, "row": p == t, "price": p == t})
+
+
+def _it(i, name, v, m, k, **kw):
+    return {"id": i, "name": name, "name_source": "A1", "kind": "single", "volume_ml": v, "volume_pipeline_ml": v, "volume_envelope_ml": v, "mass_volume_ml": v, "footprint_cm2": 10.0, "height_mm": 20.0, "mass_g": m,
+            "density_g_per_ml": (m / v if m else None), "kcal": k, "nutrition_source": "local:x", "nutrition_provenance": {"kind": "table"}, **kw}
+
+
+def test_cell_rows_scored_fragment_extra_and_missed(monkeypatch):
+    _fake_pricing(monkeypatch)
+    gt = {"container": {"kind": "plate"}, "items": [
+        {"id": 1, "name": "kiwi", "category": "Kiwi", "asset_id": "m1", "volume_ml": 50.0, "mass_g": 40.0, "kcal": 24.0},
+        {"id": 2, "name": "falafel", "category": "Falafel", "asset_id": "m2", "volume_ml": 60.0, "mass_g": 55.0, "kcal": 180.0},
+        {"id": 3, "name": "falafel", "category": "Falafel", "asset_id": "m3", "volume_ml": 40.0, "mass_g": 30.0, "kcal": 100.0},
+        {"id": 4, "name": "pea", "volume_ml": 0.5, "mass_g": 1.0, "kcal": 1.0}]}                  # below the scoring floor: not a row
+    j = {"arm": "FROZEN1", "scene": "s992200", "status": "ok", "name_counts": {"falafel": 2, "kiwi": 1},
+         "items": [_it(1, "kiwi", 55.0, 44.0, 26.4), _it(2, "falafel", 54.0, 50.0, 164.0), _it(7, "falafel", 6.0, 5.0, 16.0), _it(9, "kiwi", 3.0, 2.0, 1.2)]}
+    cell = {"j": j, "row": {1: 1, 2: 2}, "frag": {2: [7]}}                                     # GT 3 is missed; item 7 is a fragment of GT 2; item 9 is an extra
+    meta = {"scenes": {"s992200": {"recipe": "v1", "volume_source": "mesh_weld", "any_mass_suspect": False}},
+            "items": {f"s992200:{g}": {"family": f, "family_fresh": False, "mesh_in_old_pool": g == 1, "mass_suspect": False} for g, f in ((1, "Kiwi"), (2, "Falafel"), (3, "Falafel"))}}
+    info = {1: {"a5_inst": "1", "a5_iou": 0.9, "a5_shortlist": "kiwi:0.2|apple:0.1", "a5_rank_exact": 1}}
+    rows, sc = VK.cell_rows("auto", "FROZEN1", "T2", "s992200", gt, meta, cell, info, ["kiwi", "falafel"], True, True)
+    assert [r["role"] for r in rows] == ["scored", "scored", "fragment", "scored", "extra"] and [r["gid"] for r in rows] == [1, 2, 2, 3, None]
+    r1, r2, fr, r3, ex = rows
+    assert r1["found"] == 1 and abs(r1["vol_ape"] - 10.0) < 1e-9 and abs(r1["mass_ape"] - 10.0) < 1e-9 and abs(r1["kcal_ape"] - 10.0) < 1e-9 and abs(r1["kcal_signed"] - 10.0) < 1e-9
+    assert r1["exact"] == 1 and r1["pred_item"] == 1 and r1["a5_inst"] == "1" and r1["a5_inst_is_pred_item"] == 1 and r1["true_kcal_per_g"] == 24.0 / 40.0 and r1["kcal_per_g_used"] == 26.4 / 44.0
+    assert r1["name_set_count"] == 1 and r1["n_pred_same_name"] == 2 and r1["n_gt_same_name"] == 1 and r1["namer8b_has_true_exact"] == 1 and r1["mesh_in_old_pool"] is True
+    assert r2["n_fragments"] == 1 and r2["n_gt_same_name"] == 2 and r2["name_set_count"] == 2 and r2["n_pred_same_name"] == 2
+    assert fr["found"] == 1 and fr["true_name"] is None and fr["pred_item"] == 7 and fr["gid"] == 2 and fr["pred_kcal"] == 16.0
+    assert r3["found"] == 0 and r3.get("pred_item") is None and r3["vol_ape"] == 100.0 and r3["vol_signed"] == -100.0 and r3["kcal_ape"] == 100.0 and r3["mass_ape"] == 100.0 and r3["exact"] == 0
+    assert ex["gid"] is None and ex["pred_item"] == 9 and ex["pred_name"] == "kiwi" and ex.get("true_name") is None
+    assert sc["n_found"] == 2 and sc["n_fragments"] == 1 and sc["n_extras"] == 1 and sc["n_kept_items"] == 4 and abs(sc["pred_kcal_all"] - (26.4 + 164.0 + 16.0 + 1.2)) < 1e-9
+    assert abs(sc["pred_kcal_rows"] - (26.4 + 164.0)) < 1e-9 and sc["pred_kcal_fragments"] == 16.0 and sc["pred_kcal_extras"] == 1.2 and sc["missed_true_kcal"] == 100.0 and sc["true_kcal"] == 304.0
+
+
+def test_cell_rows_for_a_failed_cell_misses_every_scored_item_and_a_truth_without_mass_has_no_mass_error(monkeypatch):
+    _fake_pricing(monkeypatch)
+    gt = {"container": {"kind": "plate"}, "items": [{"id": 1, "name": "kiwi", "volume_ml": 50.0, "mass_g": None, "kcal": None}, {"id": 2, "name": "leaf", "volume_ml": 20.0, "mass_g": 10.0, "kcal": 5.0}]}
+    rows, sc = VK.cell_rows("auto", "BASE", "T0", "s992201", gt, {}, None, {}, None, False, False, "absent run file")
+    assert [r["found"] for r in rows] == [0, 0] and all(r["vol_ape"] == 100.0 and r.get("kcal_ape") is None and r.get("mass_ape") is None for r in rows)
+    assert sc["status"] == "pipeline_failure" and sc["failure_reason"] == "absent run file" and sc["n_found"] == 0 and sc["true_kcal"] is None and sc["pred_kcal_all"] == 0.0
+
+
+def test_merge_concatenates_and_keeps_the_a5_tables_of_the_first_input(tmp_path):
+    a, b = tmp_path / "a", tmp_path / "b"
+    rows_a = [{"label": "auto", "arm": "BASE", "scene": "s1", "role": "scored", "gid": 1}]
+    rows_b = [{"label": "M", "arm": "BASE_M", "scene": "s1", "role": "scored", "gid": 1}]
+    VK.FS.write_csv(a / "kcal_inputs.csv", VK.ITEM_COLS, rows_a)
+    VK.FS.write_csv(b / "kcal_inputs.csv", VK.ITEM_COLS, rows_b)
+    VK.FS.write_csv(a / "kcal_scenes.csv", VK.SCENE_COLS, [{"label": "auto", "arm": "BASE", "scene": "s1"}])
+    VK.FS.write_csv(b / "kcal_scenes.csv", VK.SCENE_COLS, [{"label": "M", "arm": "BASE_M", "scene": "s1"}])
+    VK.FS.write_csv(a / "a5_instances.csv", VK.INST_COLS, [{"cap": "T0", "scene": "s1", "inst": "1"}])
+    n = VK.merge([a, b], tmp_path / "o")
+    assert n == {"kcal_inputs.csv": 2, "kcal_scenes.csv": 2}
+    got = VK.FS.read_csv(tmp_path / "o" / "kcal_inputs.csv")
+    assert [r["arm"] for r in got] == ["BASE", "BASE_M"] and (tmp_path / "o" / "a5_instances.csv").exists() and not (tmp_path / "o" / "a5_candidates.csv").exists()
+
+
+def test_compare_with_scorer_flags_a_difference(tmp_path):
+    items = [{"arm": "BASE", "scene": "s1", "gid": 1, "found": 1, "V_hat": 10.5, "ape": 5.0, "pred_name": "kiwi"}]
+    scenes = [{"arm": "BASE", "scene": "s1", "status": "ok", "extras": 0, "tot_k_ape": 12.25}]
+    VK.FS.write_csv(tmp_path / "rows_items.csv", VK.FS.ITEM_FIELDS, items)
+    VK.FS.write_csv(tmp_path / "rows_scenes.csv", VK.FS.SCENE_FIELDS, scenes)
+    ok = VK.compare_with_scorer(items, scenes, tmp_path)
+    assert ok["identical"] and ok["items"]["mine"] == 1
+    items2 = [dict(items[0], V_hat=10.6)]
+    bad = VK.compare_with_scorer(items2, scenes, tmp_path)
+    assert not bad["identical"] and bad["items"]["field_differences"] == 1 and bad["items"]["examples"][0][1] == "V_hat"
+    assert VK.compare_with_scorer([dict(items[0], V_hat=10.5 + 1e-12)], scenes, tmp_path)["identical"]                  # float round-off is not a difference
