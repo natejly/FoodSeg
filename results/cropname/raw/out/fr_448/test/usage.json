@@ -1,0 +1,64 @@
+{
+ "model": "fr",
+ "think": false,
+ "n_scenes": 29,
+ "wall_s": 55.6,
+ "stages": {
+  "sam/scene_list": {
+   "calls": 29,
+   "pt": 40368,
+   "ct": 1950,
+   "wall_s": 8.0,
+   "errors": 0
+  },
+  "sam/O-plain-j": {
+   "calls": 111,
+   "pt": 103809,
+   "ct": 991,
+   "wall_s": 6.1,
+   "errors": 0
+  },
+  "sam/O-plain-views": {
+   "calls": 443,
+   "pt": 151949,
+   "ct": 3919,
+   "wall_s": 7.8,
+   "errors": 0
+  },
+  "sam/C-plain": {
+   "calls": 545,
+   "pt": 521981,
+   "ct": 4712,
+   "wall_s": 8.4,
+   "errors": 0
+  },
+  "gt/scene_list": {
+   "calls": 29,
+   "pt": 40368,
+   "ct": 2302,
+   "wall_s": 4.8,
+   "errors": 0
+  },
+  "gt/O-plain-j": {
+   "calls": 101,
+   "pt": 94637,
+   "ct": 888,
+   "wall_s": 5.6,
+   "errors": 0
+  },
+  "gt/O-plain-views": {
+   "calls": 404,
+   "pt": 138572,
+   "ct": 3548,
+   "wall_s": 7.0,
+   "errors": 0
+  },
+  "gt/C-plain": {
+   "calls": 491,
+   "pt": 471310,
+   "ct": 4211,
+   "wall_s": 7.4,
+   "errors": 0
+  }
+ }
+}

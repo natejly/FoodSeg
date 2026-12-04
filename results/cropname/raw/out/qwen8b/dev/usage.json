@@ -1,0 +1,232 @@
+{
+ "model": "qwen8b",
+ "think": false,
+ "n_scenes": 40,
+ "wall_s": 197.3,
+ "stages": {
+  "sam/scene_list": {
+   "calls": 40,
+   "pt": 55680,
+   "ct": 2706,
+   "wall_s": 6.9,
+   "errors": 0
+  },
+  "sam/O-plain-j": {
+   "calls": 129,
+   "pt": 120873,
+   "ct": 1134,
+   "wall_s": 7.0,
+   "errors": 0
+  },
+  "sam/O-plain-views": {
+   "calls": 516,
+   "pt": 176988,
+   "ct": 4541,
+   "wall_s": 9.1,
+   "errors": 0
+  },
+  "sam/C-plain": {
+   "calls": 645,
+   "pt": 617806,
+   "ct": 5643,
+   "wall_s": 9.9,
+   "errors": 0
+  },
+  "sam/P-O-plain-sc": {
+   "calls": 40,
+   "pt": 53611,
+   "ct": 1884,
+   "wall_s": 4.5,
+   "errors": 0
+  },
+  "sam/P-C-plain-c": {
+   "calls": 40,
+   "pt": 53630,
+   "ct": 1910,
+   "wall_s": 1.6,
+   "errors": 0
+  },
+  "sam/O-dim-j": {
+   "calls": 129,
+   "pt": 122550,
+   "ct": 1154,
+   "wall_s": 7.2,
+   "errors": 0
+  },
+  "sam/O-dim-views": {
+   "calls": 516,
+   "pt": 183696,
+   "ct": 4609,
+   "wall_s": 9.4,
+   "errors": 0
+  },
+  "sam/C-dim": {
+   "calls": 645,
+   "pt": 626308,
+   "ct": 5727,
+   "wall_s": 10.3,
+   "errors": 0
+  },
+  "sam/P-O-dim-sc": {
+   "calls": 40,
+   "pt": 53625,
+   "ct": 1883,
+   "wall_s": 3.7,
+   "errors": 0
+  },
+  "sam/P-C-dim-c": {
+   "calls": 40,
+   "pt": 53660,
+   "ct": 1903,
+   "wall_s": 2.2,
+   "errors": 0
+  },
+  "sam/O-mark-j": {
+   "calls": 129,
+   "pt": 120278,
+   "ct": 1113,
+   "wall_s": 7.0,
+   "errors": 0
+  },
+  "sam/O-mark-views": {
+   "calls": 516,
+   "pt": 179102,
+   "ct": 4450,
+   "wall_s": 9.2,
+   "errors": 0
+  },
+  "sam/C-mark": {
+   "calls": 645,
+   "pt": 614776,
+   "ct": 5576,
+   "wall_s": 10.0,
+   "errors": 0
+  },
+  "sam/P-O-mark-sc": {
+   "calls": 40,
+   "pt": 53602,
+   "ct": 1888,
+   "wall_s": 3.1,
+   "errors": 0
+  },
+  "sam/P-C-mark-c": {
+   "calls": 40,
+   "pt": 53606,
+   "ct": 1904,
+   "wall_s": 2.2,
+   "errors": 0
+  },
+  "gt/scene_list": {
+   "calls": 40,
+   "pt": 55680,
+   "ct": 2722,
+   "wall_s": 1.4,
+   "errors": 0
+  },
+  "gt/O-plain-j": {
+   "calls": 122,
+   "pt": 114314,
+   "ct": 1064,
+   "wall_s": 6.8,
+   "errors": 0
+  },
+  "gt/O-plain-views": {
+   "calls": 488,
+   "pt": 167384,
+   "ct": 4275,
+   "wall_s": 8.7,
+   "errors": 0
+  },
+  "gt/C-plain": {
+   "calls": 610,
+   "pt": 584307,
+   "ct": 5316,
+   "wall_s": 9.5,
+   "errors": 0
+  },
+  "gt/P-O-plain-sc": {
+   "calls": 40,
+   "pt": 53561,
+   "ct": 1853,
+   "wall_s": 4.4,
+   "errors": 0
+  },
+  "gt/P-C-plain-c": {
+   "calls": 40,
+   "pt": 53582,
+   "ct": 1852,
+   "wall_s": 1.4,
+   "errors": 0
+  },
+  "gt/O-dim-j": {
+   "calls": 122,
+   "pt": 115900,
+   "ct": 1084,
+   "wall_s": 6.9,
+   "errors": 0
+  },
+  "gt/O-dim-views": {
+   "calls": 488,
+   "pt": 173728,
+   "ct": 4319,
+   "wall_s": 9.0,
+   "errors": 0
+  },
+  "gt/C-dim": {
+   "calls": 610,
+   "pt": 592350,
+   "ct": 5363,
+   "wall_s": 9.6,
+   "errors": 0
+  },
+  "gt/P-O-dim-sc": {
+   "calls": 40,
+   "pt": 53577,
+   "ct": 1850,
+   "wall_s": 3.3,
+   "errors": 0
+  },
+  "gt/P-C-dim-c": {
+   "calls": 40,
+   "pt": 53601,
+   "ct": 1855,
+   "wall_s": 1.8,
+   "errors": 0
+  },
+  "gt/O-mark-j": {
+   "calls": 122,
+   "pt": 113558,
+   "ct": 1050,
+   "wall_s": 6.7,
+   "errors": 0
+  },
+  "gt/O-mark-views": {
+   "calls": 488,
+   "pt": 169190,
+   "ct": 4209,
+   "wall_s": 8.7,
+   "errors": 0
+  },
+  "gt/C-mark": {
+   "calls": 610,
+   "pt": 580579,
+   "ct": 5270,
+   "wall_s": 9.4,
+   "errors": 0
+  },
+  "gt/P-O-mark-sc": {
+   "calls": 40,
+   "pt": 53558,
+   "ct": 1840,
+   "wall_s": 2.8,
+   "errors": 0
+  },
+  "gt/P-C-mark-c": {
+   "calls": 40,
+   "pt": 53573,
+   "ct": 1856,
+   "wall_s": 2.2,
+   "errors": 0
+  }
+ }
+}

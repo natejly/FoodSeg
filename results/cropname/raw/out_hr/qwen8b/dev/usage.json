@@ -1,0 +1,85 @@
+{
+ "model": "qwen8b",
+ "think": false,
+ "n_scenes": 40,
+ "wall_s": 200.3,
+ "stages": {
+  "sam/scene_list": {
+   "calls": 40,
+   "pt": 55680,
+   "ct": 2697,
+   "wall_s": 7.2,
+   "errors": 0
+  },
+  "sam/O-plain-j": {
+   "calls": 129,
+   "pt": 424281,
+   "ct": 1122,
+   "wall_s": 27.5,
+   "errors": 0
+  },
+  "sam/O-plain-views": {
+   "calls": 516,
+   "pt": 480396,
+   "ct": 4470,
+   "wall_s": 29.5,
+   "errors": 0
+  },
+  "sam/C-plain": {
+   "calls": 645,
+   "pt": 2134587,
+   "ct": 5570,
+   "wall_s": 32.9,
+   "errors": 0
+  },
+  "sam/P-O-plain-sc": {
+   "calls": 40,
+   "pt": 53598,
+   "ct": 1876,
+   "wall_s": 4.5,
+   "errors": 0
+  },
+  "sam/P-C-plain-c": {
+   "calls": 40,
+   "pt": 53615,
+   "ct": 1897,
+   "wall_s": 1.6,
+   "errors": 0
+  },
+  "sam/O-dim-j": {
+   "calls": 129,
+   "pt": 425958,
+   "ct": 1147,
+   "wall_s": 27.8,
+   "errors": 0
+  },
+  "sam/O-dim-views": {
+   "calls": 516,
+   "pt": 487104,
+   "ct": 4541,
+   "wall_s": 29.9,
+   "errors": 0
+  },
+  "sam/C-dim": {
+   "calls": 645,
+   "pt": 2143235,
+   "ct": 5684,
+   "wall_s": 33.2,
+   "errors": 0
+  },
+  "sam/P-O-dim-sc": {
+   "calls": 40,
+   "pt": 53616,
+   "ct": 1883,
+   "wall_s": 3.6,
+   "errors": 0
+  },
+  "sam/P-C-dim-c": {
+   "calls": 40,
+   "pt": 53650,
+   "ct": 1899,
+   "wall_s": 1.9,
+   "errors": 0
+  }
+ }
+}

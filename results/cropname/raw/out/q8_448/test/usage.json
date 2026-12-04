@@ -1,0 +1,92 @@
+{
+ "model": "q8",
+ "think": false,
+ "n_scenes": 29,
+ "wall_s": 60.2,
+ "stages": {
+  "sam/scene_list": {
+   "calls": 29,
+   "pt": 40368,
+   "ct": 2183,
+   "wall_s": 5.3,
+   "errors": 0
+  },
+  "sam/O-dim-j": {
+   "calls": 111,
+   "pt": 105252,
+   "ct": 999,
+   "wall_s": 6.2,
+   "errors": 0
+  },
+  "sam/O-dim-views": {
+   "calls": 443,
+   "pt": 157708,
+   "ct": 4034,
+   "wall_s": 8.0,
+   "errors": 0
+  },
+  "sam/C-dim": {
+   "calls": 555,
+   "pt": 538490,
+   "ct": 4948,
+   "wall_s": 8.8,
+   "errors": 0
+  },
+  "sam/P-O-dim-sc": {
+   "calls": 29,
+   "pt": 39000,
+   "ct": 1561,
+   "wall_s": 3.5,
+   "errors": 0
+  },
+  "sam/P-C-dim-c": {
+   "calls": 29,
+   "pt": 39009,
+   "ct": 1591,
+   "wall_s": 1.5,
+   "errors": 0
+  },
+  "gt/scene_list": {
+   "calls": 29,
+   "pt": 40368,
+   "ct": 2167,
+   "wall_s": 0.5,
+   "errors": 0
+  },
+  "gt/O-dim-j": {
+   "calls": 101,
+   "pt": 95950,
+   "ct": 906,
+   "wall_s": 5.6,
+   "errors": 0
+  },
+  "gt/O-dim-views": {
+   "calls": 404,
+   "pt": 143824,
+   "ct": 3677,
+   "wall_s": 7.3,
+   "errors": 0
+  },
+  "gt/C-dim": {
+   "calls": 505,
+   "pt": 490931,
+   "ct": 4478,
+   "wall_s": 7.9,
+   "errors": 0
+  },
+  "gt/P-O-dim-sc": {
+   "calls": 29,
+   "pt": 38944,
+   "ct": 1511,
+   "wall_s": 3.6,
+   "errors": 0
+  },
+  "gt/P-C-dim-c": {
+   "calls": 29,
+   "pt": 38937,
+   "ct": 1539,
+   "wall_s": 1.5,
+   "errors": 0
+  }
+ }
+}
