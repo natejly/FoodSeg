@@ -131,5 +131,8 @@ def test_extended_tables(tmp_path):
     assert o["gap_to_ceiling_np"]["T6"]["hidden_far_median"][0] < o["gap_to_ceiling_np"]["T0"]["hidden_far_median"][0]
     c = res["coverage"]
     assert c["T6"]["cov15_median"][0] > c["T2"]["cov15_median"][0] > c["T0"]["cov15_median"][0] and c["_binned"]
+    from eval.lowring_headline import headline
+    hl = headline(json.loads((tmp_path / "out" / "summary.json").read_text()))
+    assert "| T6 | NP |" in hl and "pooled out-of-fold" in hl and "hidden + far at NP" in hl
     md = (tmp_path / "out" / "summary.md").read_text()
     assert "Extra contrasts" in md and "Oracle ceiling" in md and "Coverage (observed" in md and "Exported-pose error" in md and "Runtime of the volume" in md
