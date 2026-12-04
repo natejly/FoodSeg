@@ -57,9 +57,27 @@ The primary claim (P1 verdict) is evaluated only with **at least 20 valid food i
 
 **Cannot support:** any claim about bowls, towels, trays, dishes other than plates; other phones or LiDAR generations (one phone); other lighting, tables or operators (one kitchen, one person); foods outside those chosen (at least 8 foods, not a sample of "food"); accuracy of the whole pipeline's naming unless an end-to-end run without oracle names exists (S3); that "Surface covered" means the scan is complete (the app does not know the unseen volume; docs/BAYES_FUSION.md); an effect of the guide alone (confounded with the low ring); a bias of the pipeline smaller than the displacement truth's own uncertainty (about 1-2 %); anything about piles' volume other than the solid-volume convention stated above; the up-direction (tilted table) question and the front TrueDepth mode (not in this session).
 
+## 7a. Design options (owner decides before the session)
+
+Added 2026-12-03, before any scan exists. **The registered design stays 12 plates x 2 foods with the +-3 % band, and the registered primary rule (section 3) stays as written, until the owner chooses otherwise; any change of design or band must be made, as a dated amendment (section 8), before the first scan.** This section only lays out the options. Source: `results/realsession/power_grid.{json,md}` (`python3 -m eval.realsession_score power --grid`, from `pipeline/`): the model of section 7 (plate correlation 0.3, normal errors, t decision interval, the same three error SDs), 4000 simulated sessions per cell (Monte Carlo SE at most 0.8 points); the full grid with bias 0-4 % and the refute chances is in the `.md`. Chance that an **unbiased** pipeline is confirmed:
+
+| design (plates x items = items) | confirm at bias 0, band +-3 %, SD 2.9 / 4.8 / 7.1 % | confirm at bias 0, band +-5 %, SD 2.9 / 4.8 / 7.1 % | half-width at SD 4.8 % | scans | session time |
+|---|---|---|---|---|---|
+| 12 x 2 = 24 (registered) | 0.97 / 0.42 / 0.04 | 1.00 / 0.97 / 0.57 | 2.4 % | 56 | about 6.6 h |
+| 18 x 2 = 36 | 1.00 / 0.75 / 0.17 | 1.00 / 1.00 / 0.87 | 1.9 % | 80 | about 9.1 h |
+| 24 x 2 = 48 | 1.00 / 0.91 / 0.37 | 1.00 / 1.00 / 0.97 | 1.6 % | 104 | about 11.6 h |
+| 36 x 2 = 72 | 1.00 / 0.99 / 0.73 | 1.00 / 1.00 / 1.00 | 1.3 % | 152 | about 16.6 h |
+| 12 x 3 = 36 | 0.99 / 0.54 / 0.08 | 1.00 / 0.99 / 0.72 | 2.2 % | 56 | about 7.6 h |
+
+Session time: 95 min fixed (30 setup, 20 transfer, 3 x 15 for E01, E02 and C01) plus 25 min per plate with 2 foods and 30 min with 3 (the components of `docs/REAL_SESSION.md` section 6; the extra 5 min for a third food, 4 min displacement and 1 min weighing and writing, is an assumption); scans = 4 per plate + 8 for the controls and the calibration plate (a third food on a plate adds no scan). The same components give 6.6 h for the registered design, above the "5-6 hours" headline of that section.
+
+**Reading.** At the SD measured so far (4.8 %), the +-3 % band is confirmed for an unbiased pipeline in 42 % of sessions at 12 x 2, 75 % at 18 x 2 and 91 % at 24 x 2; a third food per plate (12 x 3, the same 36 items as 18 x 2) gives 54 %, because the plate effect is shared by the foods on a plate and extra plates help more than extra foods. The +-5 % band is confirmed in 97 % of sessions already at 12 x 2, but it is a weaker claim, not a cheaper way to the same one. A bigger session narrows the interval (half-width 2.4 % at 12 x 2, 1.6 % at 24 x 2) but does not make the +-3 % claim safe: a true bias of 2 % is confirmed in 12 % (12 x 2) and 24 % (24 x 2) of sessions at SD 4.8 %. A change of band also means amending section 1, the rule in section 3 and `PRIMARY_MARGIN_PCT` in `realsession_score.py`; a change of plate count also means regenerating the sheets and the randomised plate order (`realsession_sheet.DESIGN`, `data/real_session/plates_template.csv`). The minimum of section 6 (20 items on 10 plates) is unchanged and met by every design. The 12 x 2, +-3 % cells of the grid repeat section 7 within Monte Carlo error (section 7 used 1000 sessions per cell: 0.40 at SD 4.8 %, here 0.42; the first 1000 sessions of the 12 x 2 cells are the same sessions).
+
 ## 8. Amendments
 
 (none yet; each amendment is dated, states what changed and why, and is committed before the data it concerns is looked at)
+
+Editorial, 2026-12-03: section 7a (design options) and the `power --grid` option of `realsession_score.py` were added; the registered design, the primary rule and the scoring code path are unchanged (`power` without `--grid` writes the same `power_sim.json` as before).
 
 ## 9. Reproduce
 
@@ -68,6 +86,7 @@ cd pipeline
 python3 -m eval.realsession_sheet validate --items ../data/real_session/items.csv --scans ../data/real_session/scans.csv --plates ../data/real_session/plates.csv --scans-root /home/nate/Thesis/data/scans --out /tmp/validated.json
 python3 -m eval.realsession_score score --items ... --scans ... --plates ... --scans-root ... --results <frozen_run ROOT> --arm-guided FROZEN1 --arm-free SEG --out ../results/realsession/session1
 python3 -m eval.realsession_score power --out ../results/realsession/power_sim.json     # the simulation of section 7
-python3 -m pytest -q tests/test_realsession_sheet.py tests/test_realsession_score.py      # 34 tests
+python3 -m eval.realsession_score power --grid --out ../results/realsession/power_grid.json     # the design options of section 7a (a few minutes)
+python3 -m pytest -q tests/test_realsession_sheet.py tests/test_realsession_score.py      # 36 tests
 ```
 Dry run on the two existing real scans as a one-plate SAMPLE (volumes are handbook-density quotients, not displacement; neither scan used the guide): `results/realsession/sample/tables.md`; its per-scan table equals T2 of `docs/REAL_CHECK.md` (4 of 4 rows, volume and mass, learned correction OFF and ON: "MATCH").

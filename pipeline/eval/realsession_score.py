@@ -3,6 +3,7 @@
     python -m eval.realsession_score score --items I.csv --scans S.csv [--plates P.csv] [--scans-root DIR] --results R --out DIR
                                            [--compare-realcheck results/realcheck/tables.json] [--boot 10000] [--seed 20261203]
     python -m eval.realsession_score power --out results/realsession/power_sim.json      (the simulation behind the minimum item count)
+    python -m eval.realsession_score power --grid --out results/realsession/power_grid.json   (design options: plates x items, bands +-3 / +-5 %)
 
 Inputs
 * the sheets (eval.realsession_sheet): truth = displacement volume (mL), weighed mass (g), kcal from kcal_per_100g;
@@ -613,6 +614,63 @@ def power_table(sizing_json: str | Path | None = None) -> dict:
     return out
 
 
+GRID_DESIGNS = ((12, 2), (18, 2), (24, 2), (36, 2), (12, 3))     # (plates G, items per plate); the registered design is (12, 2)
+GRID_MARGINS = (3.0, 5.0)                                            # claim bands: the registered +-3 % and the option +-5 %
+GRID_BIASES = (0.0, 1.0, 2.0, 3.0, 4.0)
+GRID_RHO = 0.3                                                       # as section 7 of the pre-registration
+
+
+def power_grid(sizing_json: str | Path | None = None, sims: int = 4000, B: int = 1000, designs=GRID_DESIGNS, margins=GRID_MARGINS,
+               biases=GRID_BIASES, rho: float = GRID_RHO) -> dict:
+    """Design options for the owner: the section 7 simulation (same model, same three SDs, plate correlation `rho`, normal errors, the t
+    decision interval) on a grid of designs (plates x items per plate) and claim bands.  Per cell: chance of confirming, of refuting, and
+    the expected CI half-width (it does not depend on the bias or the band; the value at bias 0 is the one reported).  The seed of a cell
+    does not depend on the band, so both bands see the same simulated sessions (confirm at +-5 % >= confirm at +-3 % by construction),
+    and for items_per_plate = 2 it is the seed of `power_table`: with sims = 1000, B = 1000 the (12, 2) cells at +-3 % equal those of
+    results/realsession/power_sim.json (a larger `sims` extends the same random stream)."""
+    sz = {"signed_err_sd": 4.757618150577204, "between_scan_sd_pct": 4.982079098958021}
+    if sizing_json and Path(sizing_json).exists():
+        sz = json.loads(Path(sizing_json).read_text())
+    scen = [("best case: between-scan SD / sqrt(3)", sz["between_scan_sd_pct"] / math.sqrt(3)),
+            ("signed_err_sd", sz["signed_err_sd"]), ("signed_err_sd x 1.5", 1.5 * sz["signed_err_sd"])]
+    out = {"sd_source": "results/realcheck/sizing.json", "scenarios": [{"name": n, "sd": v} for n, v in scen], "rho": rho, "sims": sims, "boot": B,
+           "designs": [list(d) for d in designs], "margins": list(margins), "biases": list(biases), "cells": []}
+    for plates, ipp in designs:
+        for name, sd in scen:
+            for bias in biases:
+                seed = 1000 * plates + int(round(sd * 100)) + 7 * int(bias * 10) + int(rho * 10) + 100000 * (ipp - 2)
+                for margin in margins:
+                    c = simulate_power(plates, ipp, sd, bias, rho, sims=sims, B=B, seed=seed, margin=margin)
+                    c["scenario"], c["margin_pct"], c["seed"] = name, margin, seed
+                    out["cells"].append(c)
+    return out
+
+
+def power_grid_markdown(res: dict) -> str:
+    """Tables of `power_grid`: one per claim band; rows = design x error SD; columns = true bias (confirm / refute) and the half-width."""
+    cells = res["cells"]
+    sims = res["sims"]
+    lines = [f"# Design options: simulated chance of deciding the claim (confirm / refute)\n",
+             f"`python3 -m eval.realsession_score power --grid` (from `pipeline/`).  Model of section 7 of `docs/REAL_SESSION_PREREG.md`: plate correlation "
+             f"{res['rho']:g}, normal errors, the cluster-robust t decision interval, {sims} simulated sessions per cell (Monte Carlo SE of a chance "
+             f"at most {100 * 0.5 / math.sqrt(sims):.1f} points), fixed seeds.  Error SD of the item mean (three scans averaged), from "
+             f"`{res['sd_source']}`: " + ", ".join(f"{s['sd']:.1f} % ({s['name']})" for s in res["scenarios"]) + ".  Design = plates x food items per plate "
+             "(items on one plate share its plate effect; the number of scans per plate does not change).  Half-width = expected half-width of the "
+             "95 % interval (t quantile x SD of the plate mean / sqrt(plates)); it does not depend on the true bias or the band.\n"]
+    for margin in res["margins"]:
+        lines.append(f"\n## Claim band +-{margin:g} %\n")
+        lines.append("| design (plates x items) | error SD | " + " | ".join(f"bias {b:g} %" for b in res["biases"]) + " | half-width |")
+        lines.append("|---|---|" + "---|" * (len(res["biases"]) + 1))
+        for plates, ipp in res["designs"]:
+            for sc in res["scenarios"]:
+                row = {c["bias_pct"]: c for c in cells if c["n_plates"] == plates and c["items_per_plate"] == ipp and c["margin_pct"] == margin
+                       and c["scenario"] == sc["name"]}
+                hw = row[res["biases"][0]]["expected_halfwidth_pct"]
+                lines.append(f"| {plates} x {ipp} | {sc['sd']:.1f} % | " + " | ".join(f"{row[b]['p_confirm']:.2f} / {row[b]['p_refute']:.2f}" for b in res["biases"])
+                             + f" | {hw:.1f} % |")
+    return "\n".join(lines) + "\n"
+
+
 # ----------------------------------------------------------------------------------------------------------------------------
 # CLI
 # ----------------------------------------------------------------------------------------------------------------------------
@@ -639,7 +697,17 @@ def main(argv=None) -> int:
     p = sub.add_parser("power")
     p.add_argument("--out", type=Path, required=True)
     p.add_argument("--sizing", type=Path, default=Path("results/realcheck/sizing.json"))
+    p.add_argument("--grid", action="store_true",
+                   help="design options instead of the section 7 table: plates 12/18/24/36 x 2 items and 12 x 3, bands +-3 and +-5 %%; writes --out and its .md")
+    p.add_argument("--sims", type=int, default=4000, help="simulated sessions per cell, with --grid")
     a = ap.parse_args(argv)
+    if a.cmd == "power" and a.grid:
+        res = power_grid(a.sizing, sims=a.sims)
+        a.out.parent.mkdir(parents=True, exist_ok=True)
+        a.out.write_text(json.dumps(res, indent=1))
+        a.out.with_suffix(".md").write_text(power_grid_markdown(res))
+        print(f"wrote {a.out} and {a.out.with_suffix('.md')} ({len(res['cells'])} cells)")
+        return 0
     if a.cmd == "power":
         res = power_table(a.sizing)
         a.out.parent.mkdir(parents=True, exist_ok=True)

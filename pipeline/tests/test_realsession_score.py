@@ -129,6 +129,59 @@ def test_power_simulation_sanity():
         assert smaller and smaller[0]["p_confirm"] < 0.9
 
 
+def test_power_grid_option(tmp_path, monkeypatch):
+    designs = ((12, 2), (24, 2), (12, 3))
+    g = S.power_grid(sims=60, B=50, designs=designs, biases=(0.0, 3.0))
+    assert len(g["cells"]) == len(designs) * 3 * 2 * 2                           # designs x SDs x biases x bands
+    assert {c["margin_pct"] for c in g["cells"]} == {3.0, 5.0}
+    assert all(c["rho"] == 0.3 and c["sims"] == 60 for c in g["cells"])
+
+    def cell(plates, ipp, margin, sd_idx, bias):
+        sd = g["scenarios"][sd_idx]["sd"]
+        return next(c for c in g["cells"] if (c["n_plates"], c["items_per_plate"], c["margin_pct"], c["bias_pct"]) == (plates, ipp, margin, bias)
+                    and c["sd_pct"] == sd)
+
+    for plates, ipp in designs:
+        for sd_idx in range(3):
+            for bias in (0.0, 3.0):
+                c3, c5 = cell(plates, ipp, 3.0, sd_idx, bias), cell(plates, ipp, 5.0, sd_idx, bias)
+                assert c3["seed"] == c5["seed"] and c3["expected_halfwidth_pct"] == c5["expected_halfwidth_pct"]
+                assert c5["p_confirm"] >= c3["p_confirm"] and c5["p_refute"] <= c3["p_refute"]    # same sessions, wider band
+                assert 0.0 <= c3["p_confirm"] + c3["p_refute"] <= 1.0
+    # more plates or more items per plate narrow the interval (expected half-width, analytic)
+    assert cell(24, 2, 3.0, 1, 0.0)["expected_halfwidth_pct"] < cell(12, 2, 3.0, 1, 0.0)["expected_halfwidth_pct"]
+    assert cell(12, 3, 3.0, 1, 0.0)["expected_halfwidth_pct"] < cell(12, 2, 3.0, 1, 0.0)["expected_halfwidth_pct"]
+    # a (12, 2) cell is the cell of the section 7 table for the same seed (the grid changes the design list, not the model)
+    ref = S.simulate_power(12, 2, g["scenarios"][1]["sd"], 0.0, 0.3, sims=60, B=50, seed=cell(12, 2, 3.0, 1, 0.0)["seed"])
+    assert ref == {k: v for k, v in cell(12, 2, 3.0, 1, 0.0).items() if k in ref}
+    assert S.power_grid(sims=20, B=20, designs=((12, 2),), biases=(0.0,)) == S.power_grid(sims=20, B=20, designs=((12, 2),), biases=(0.0,))
+    md = S.power_grid_markdown(g)
+    assert "Claim band +-3 %" in md and "Claim band +-5 %" in md and "| 12 x 3 |" in md
+
+    # CLI: --grid writes the json and the .md next to it; without --grid the section 7 table is produced as before
+    called = []
+    monkeypatch.setattr(S, "power_table", lambda sizing=None: called.append(sizing) or {"cells": []})
+    out = tmp_path / "pg.json"
+    assert S.main(["power", "--grid", "--sims", "20", "--out", str(out)]) == 0
+    r = json.loads(out.read_text())
+    assert not called and r["sims"] == 20 and r["designs"] == [list(d) for d in S.GRID_DESIGNS] and len(r["cells"]) == 5 * 3 * 5 * 2
+    assert out.with_suffix(".md").read_text().startswith("# Design options")
+    out2 = tmp_path / "ps.json"
+    assert S.main(["power", "--out", str(out2)]) == 0
+    assert called and json.loads(out2.read_text()) == {"cells": []} and not out2.with_suffix(".md").exists()
+
+
+def test_power_grid_reproduces_section7_cell():
+    """With sims = 1000, B = 1000 the (12, 2) cell at +-3 % is the cell of results/realsession/power_sim.json (same seed, same random stream)."""
+    p = REPO / "results" / "realsession" / "power_sim.json"
+    if not p.exists():
+        pytest.skip("power_sim.json not present")
+    old = next(c for c in json.loads(p.read_text())["cells"] if c["n_plates"] == 12 and c["rho"] == 0.3 and c["bias_pct"] == 0.0
+               and c["scenario"].startswith("best case"))
+    g = S.power_grid(sims=1000, B=1000, designs=((12, 2),), margins=(3.0,), biases=(0.0,))
+    new = next(c for c in g["cells"] if c["scenario"].startswith("best case"))
+    assert (new["p_confirm"], new["p_refute"], new["coverage_of_true_bias"]) == (old["p_confirm"], old["p_refute"], old["coverage_of_true_bias"])
+
 # ------------------------------------------------------------------------------------------------------------ end to end (synthetic)
 
 def _write(path, columns, rows):
