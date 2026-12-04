@@ -7,7 +7,7 @@
 #   2 plan       which valid scans to run, GPU shards, Slurm limits (eval.realsession_driver plan)
 #   3 disk       free disk: local output disk, scan disk (information), cluster scratch (exit 3)
 #   4 upload     scans -> the cluster, ONE rsync stream, one scan after the other (no smooth_depth/, no coverage_voxels.bin: the pipeline does not read them; zlib on the wire except for the JPEGs).
-#                THE LINK IS THE BOTTLENECK: 0.58 MB/s measured on 2026-12-04 (docs/REAL_SESSION_DAY.md section 6), so start it DURING the session with --stage early-upload (below)
+#                THE LINK IS THE BOTTLENECK: 0.58 MB/s measured on 2026-12-04 (docs/REAL_SESSION_RUN.md section 8), so start it DURING the session with --stage early-upload (below)
 #   5 deploy     the committed code to $S/realready/code_<sha8> (scripts/bouchet/rs_deploy.sh)
 #   6 submit     GATES, then the chain of scripts/bouchet/rs_chain.sh: BOTH pipelines (frozen: FROZEN1 on guided / SEG on free scans; shipped: CAP / BASE) on EVERY valid scan in BOTH stage orders
 #                (automatic; masks-first = family M) as one dependency chain; amendment A3 names which of the four combinations is primary, the others are descriptive
@@ -240,7 +240,9 @@ elif want wait || [ "$STAGE" = all ] || want fetch || want score; then
         *) log "wait ended with exit $wrc"; break;;
       esac
     done
-    rssh "test -f $REMOTE/fetch/DONE" 2>/dev/null || { log "STOP: the chain's last job ended without the DONE marker (see $OUT/wait.state and the rs_* logs in $S/realready/logs); run the command again to resubmit what is missing"; exit 8; }
+    # a file a compute node wrote can take a minute to show on the login node (NFS cache; rehearsal 2: DONE written 15:37:09, still not seen at 15:37:27): look again before calling it missing
+    seen=0; for _ in 1 2 3 4 5 6 7 8 9; do if rssh "test -f $REMOTE/fetch/DONE" 2>/dev/null; then seen=1; break; fi; sleep "${RS_SETTLE_S:-20}"; done
+    [ "$seen" = 1 ] || { log "STOP: the chain's last job ended without the DONE marker (see $OUT/wait.state and the rs_* logs in $S/realready/logs); run the command again to resubmit what is missing"; exit 8; }
     log "the chain has finished"
   fi
 fi

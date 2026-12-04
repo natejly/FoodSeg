@@ -230,3 +230,14 @@ def test_the_fallback_wait_ends_with_done_or_says_the_chain_ended_without_it(fak
     threading.Timer(2.0, fake.finish_chain).start()                                                              # the chain finishes while the script is polling
     p = fake.run("--rehearsal", "--gpu-shards", "2", check=0, **quick)
     assert "the chain has finished" in p.stdout and (fake.session / "out" / "results" / "SUMMARY.md").exists()
+
+
+def test_a_done_marker_that_shows_up_late_is_waited_for(fake):
+    """Rehearsal 2 (2026-12-04): the collector wrote fetch/DONE at 15:37:09 and the login node still did not see it at 15:37:27 (NFS attribute cache), so the script said 'ended without the DONE marker'
+    although the chain was complete.  The marker is looked for again (RS_SETTLE_S apart) before the chain is called unfinished."""
+    fake.run("--rehearsal", "--no-wait", "--gpu-shards", "2", check=0)
+    quick = dict(RS_NO_CLUSTER_WAIT="1", RS_SETTLE_S="1", RS_POLL_S="1")
+    import threading
+    threading.Timer(4.0, fake.finish_chain).start()                                                              # the job has left the queue; the marker becomes visible 4 s later
+    p = fake.run("--rehearsal", "--gpu-shards", "2", check=0, **quick)
+    assert "ended without the DONE marker" not in p.stdout and "the chain has finished" in p.stdout and (fake.session / "out" / "results" / "SUMMARY.md").exists()
