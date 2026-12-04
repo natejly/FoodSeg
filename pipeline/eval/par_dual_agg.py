@@ -14,11 +14,12 @@ What it reports (rung B, plates, GT masks, oracle names, correction off; strict 
     by import: 2000 scene resamples, seed 0), and the shipped gate's path counts;
   * the paired differences always carve - shipped and always plane - shipped per arm (same items);
   * T2 - T0 and T6 - T2 under each policy (paired on the items both arms share).
-Gate G5, graded like G2 (A1.7 and A3.1, `eval.par_posereal_agg.grade`): the dual job's stock volume equals the published total of results/lowring/dev/items.csv per item (item set, carve / plane path,
-`total_ml` within 1e-6 mL; ENV-DRIFT within 0.1 % of the item's volume V_final).  A STOP of an arm withholds that arm's rows and every contrast with it (no number of it is read; the others are covered by
-their own arms' gates); the gate record says why and, when the only difference is a job item the published rows do not list (the dual runner reports every kept item, `eval.surfbias_run` skips an item
-without a plane capture), what the grade is on the published items alone.  `--show-on-stop` prints the withheld rows for diagnosis, flagged.  The tables use the published items (V_gt of the published
-row).  Descriptive only: no label, no threshold (A2: sections 4 and 5 and the labels are unchanged).
+Gate G5, graded like G2 (A1.7 and A3.1, `eval.par_posereal_agg.grade`) on the PUBLISHED ITEM SET (A4 item 1): the dual job's stock volume equals the published total of results/lowring/dev/items.csv per
+published item (carve / plane path, `total_ml` within 1e-6 mL; ENV-DRIFT within 0.1 % of the item's volume V_final).  A job item the published rows do not list (the dual runner reports every kept item,
+`eval.surfbias_run` skips an item without a plane capture: T6s s902016 item 3) is LISTED in the gate record and left out of every table; a published item the job lacks is a STOP for that arm.  A STOP of an
+arm withholds that arm's rows and every contrast with it (no number of it is read; the others are covered by their own arms' gates).  `--g5-extra-items stop` grades the item set as G2 does (the extra
+item is then a STOP; diagnosis only).  `--show-on-stop` prints the withheld rows for diagnosis, flagged.  The tables use the published items (V_gt of the published row).  Descriptive only: no label, no
+threshold (A2: sections 4 and 5 and the labels are unchanged).
 """
 from __future__ import annotations
 
@@ -45,8 +46,9 @@ POLICY_NAME = {"shipped": "shipped gate", "carve": "always carve", "plane": "alw
 CONTRASTS = (("T2", "T0"), ("T6", "T2"))
 BOOT = 2000
 RUNG = "B"
-G5_EXTRA_ITEMS = "stop"        # G5 is graded like G2, item set included: a job item the published rows do not list is a STOP.  "report" grades the published items alone and lists the extras instead (the option for the
-#                                one known case: the dual runner reports every kept item, `eval.surfbias_run` skips s902016 item 3 of T6s at rung B with "no capture"); `--g5-extra-items report` of agg / gate
+G5_EXTRA_ITEMS = "report"      # A4 item 1: G5 is graded on the published item set: a job item the published rows do not list is listed and left out of every table (the one known case: the dual runner reports
+#                                every kept item, `eval.surfbias_run` skips s902016 item 3 of T6s at rung B with "no capture"); a published item the job lacks is a STOP.  "stop" (`--g5-extra-items stop` of agg / gate,
+#                                diagnosis only) grades the item set as G2 does: the extra item is then a STOP.
 
 
 # ------------------------------------------------------------------------------------------------------------- rows
@@ -130,8 +132,8 @@ def policy_tables(rows: list, pub_B: dict) -> tuple:
 # ------------------------------------------------------------------------------------------------------------- gate G5
 def grade_arm(rows: list, pub_B: dict, scenes, extra_items: str | None = None) -> dict:
     """G5 of one arm: `eval.par_posereal_agg.grade` of the dual stock volumes against the published rung-B rows on the scenes that have a dual result, plus the checks of the truth and the item names.
-    extra_items (default G5_EXTRA_ITEMS): "stop" = job items the published rows do not list make the grade a STOP (item set, as G2); "report" = the grade of the published items alone stands and the extras
-    are listed (`extra_items_tolerated`)."""
+    extra_items (default G5_EXTRA_ITEMS = "report", A4 item 1): "report" = graded on the published item set: job items the published rows do not list are listed (`extra_items`, `extra_items_tolerated`),
+    never graded and never tabulated, while a published item the job lacks is a STOP; "stop" = the item set is graded as in G2 (an extra job item is then a STOP; diagnosis only)."""
     mode = extra_items or G5_EXTRA_ITEMS
     if mode not in ("stop", "report"):
         raise ValueError(f"unknown G5 extra-items mode {mode!r} (stop | report)")
@@ -142,8 +144,8 @@ def grade_arm(rows: list, pub_B: dict, scenes, extra_items: str | None = None) -
     g["max_abs_diff_gt_ml"] = max((abs(float(pub_B[k]["gt_ml"]) - new[k]["gt_job"]) for k in both), default=None)
     g["name_mismatches"] = sum(1 for k in both if str(pub_B[k].get("name")) != new[k]["name"])
     g["scenes_missing"] = sorted(set(scenes) - have)
-    # Diagnostics for the planner, never a change of the grade: the items the job reports that the published rows do not list (e.g. an item `eval.surfbias_run` skips with "no capture": the dual runner
-    # reports every kept item), and the grade on the published items alone.
+    # A4 item 1: the grade is that of the published item set.  The items the job reports that the published rows do not list (e.g. an item `eval.surfbias_run` skips with "no capture": the dual runner
+    # reports every kept item) are listed with their stock volume and never enter a grade or a table; a published item the job lacks is a STOP (`AG.grade`: item set).
     extra = sorted(k for k in new if k not in pub_B and k[0] in have)
     g["extra_items"] = [{"scene": k[0], "id": k[1], "stock_ml": new[k]["total_ml"] + new[k]["gt_ml"], "path": new[k]["path"]} for k in extra]
     sub = AG.grade(pub_B, {k: v for k, v in new.items() if k in pub_B}, have)
@@ -152,6 +154,8 @@ def grade_arm(rows: list, pub_B: dict, scenes, extra_items: str | None = None) -
     g["extra_items_mode"], g["extra_items_tolerated"] = mode, False
     if mode == "report" and extra and g["status"] == "STOP" and sub["status"] in ("PASS", "PASS_ENV_DRIFT"):
         g["status"], g["extra_items_tolerated"] = sub["status"], True
+    if g["status"] == "NA" and any(k[0] in have for k in pub_B):          # published items on the scenes the job reports and not one of them in the job output: missing, not "nothing to compare"
+        g["status"], g["why"] = "STOP", "none of the published items of the scenes with a dual result is in the job output"
     keys = [(r["scene"], r["id"]) for r in rows if eligible(r) and r["scene"] in have]
     g["duplicate_items"] = [list(k) for k in sorted({k for k in keys if keys.count(k) > 1})]
     if g["duplicate_items"]:                                  # the dict of items would keep the last row silently: never graded as if it were one item
@@ -255,7 +259,7 @@ def _gate_note(v: dict) -> str:
         bits.append(v["why"])
     extra = v.get("extra_items") or []
     if v.get("extra_items_tolerated"):
-        bits.append("job items the published rows do not list, tolerated (--g5-extra-items report) and not tabulated: " + ", ".join("%s #%d (stock %.3f mL, %s path)" % (e["scene"], e["id"], e["stock_ml"], e["path"]) for e in extra[:4]))
+        bits.append("job items the published rows do not list, listed and left out of every table (A4 item 1): " + ", ".join("%s #%d (stock %.3f mL, %s path)" % (e["scene"], e["id"], e["stock_ml"], e["path"]) for e in extra[:4]))
     elif not v.get("item_set_equal", True):
         miss = v.get("missing_in_new", [])
         if miss:
@@ -283,8 +287,9 @@ def render_md(res: dict) -> str:
          "Statistics: strict per-item APE = 100 |V - V_gt| / V_gt, median over matched items, signed bias = median of 100 (V - V_gt) / V_gt, scene-clustered percentile bootstrap (%d resamples, seed 0, "
          "`eval.lowring_agg` by import), paired differences on the same items." % res["boot"], "",
          "## Gate G5 (graded like G2: A1.7, A3.1)", "",
-         "The dual job's stock volume against the published total of `results/lowring/dev/items.csv` per item: PASS = same item set, same carve / plane path, every `total_ml` within 1e-6 mL; PASS_ENV_DRIFT = within 0.1 % of the "
-         "item's volume V_final; STOP otherwise.  The tables use the published items only (the V_gt of the published row).", "",
+         "The dual job's stock volume against the published total of `results/lowring/dev/items.csv` per PUBLISHED item (A4 item 1): PASS = every published item present, same carve / plane path, every `total_ml` "
+         "within 1e-6 mL; PASS_ENV_DRIFT = within 0.1 % of the item's volume V_final; STOP otherwise (a published item the job lacks is a STOP for that arm).  A job item the published rows do not list is listed in the "
+         "note and left out of every table.  The tables use the published items only (the V_gt of the published row).", "",
          "| arm | status | items | scenes | max abs diff mL | max rel diff | scenes missing | names differing | job V_gt against published, max abs mL (not graded) | note |", "|---|---|---|---|---|---|---|---|---|---|"]
     for a, v in g5["per_arm"].items():
         L.append("| %s | **%s** | %d | %d | %s | %s | %d | %s | %s | %s |" % (a, v["status"], v["n_items"], v["n_scenes"], _e(v.get("max_abs_diff_ml")), _e(v.get("max_rel_diff")), len(v["scenes_missing"]),
@@ -424,7 +429,7 @@ def main(argv=None) -> int:
     g.add_argument("--out", type=Path, default=DEFAULT_OUT)
     g.add_argument("--boot", type=int, default=BOOT)
     g.add_argument("--show-on-stop", action="store_true", help="print the tables although G5 stopped (diagnosis; the report says so)")
-    g.add_argument("--g5-extra-items", choices=["stop", "report"], default=None, help="job items the published rows do not list: stop (default, graded like G2) | report (grade the published items alone, list the extras)")
+    g.add_argument("--g5-extra-items", choices=["stop", "report"], default=None, help="job items the published rows do not list: report (default, A4 item 1: grade the published items alone, list the extras, leave them out of every table) | stop (diagnosis: graded like G2, item set included)")
     s = sp.add_parser("gate")
     s.add_argument("--dual-root", type=Path, required=True)
     s.add_argument("--arms", required=True)

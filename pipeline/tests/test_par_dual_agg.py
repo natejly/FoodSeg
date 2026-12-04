@@ -179,7 +179,13 @@ def test_graded_g5_pass_env_drift_and_stop(tmp_path, R_pub, scenes):
     g = DA.run_g5({"T2": missing_item}, R_pub, ["T2"], scenes)
     assert g["status"] == "STOP" and not g["per_arm"]["T2"]["item_set_equal"]
     extra = rows["T2"] + [dict(rows["T2"][0], id=999)]                                                                # an item the published rows do not have (a scored single-owner item)
-    assert DA.run_g5({"T2": extra}, R_pub, ["T2"], scenes)["status"] == "STOP"
+    g = DA.run_g5({"T2": extra}, R_pub, ["T2"], scenes)                                                               # A4 item 1: graded on the published item set, the extra item is listed
+    assert g["status"] == "PASS" and not g["stop"] and [e["id"] for e in g["per_arm"]["T2"]["extra_items"]] == [999] and g["per_arm"]["T2"]["extra_items_tolerated"]
+    assert DA.run_g5({"T2": extra}, R_pub, ["T2"], scenes, extra_items="stop")["status"] == "STOP"                    # diagnosis: the item set graded as G2 does
+    g = DA.run_g5({"T2": missing_item + [dict(rows["T2"][0], id=999)]}, R_pub, ["T2"], scenes)                       # an extra item does not excuse a missing published item
+    assert g["status"] == "STOP" and g["per_arm"]["T2"]["missing_in_new"] and not g["per_arm"]["T2"]["extra_items_tolerated"]
+    nothing = DA.run_g5({"T2": [dict(rows["T2"][0], id=999)]}, R_pub, ["T2"], scenes)["per_arm"]["T2"]                # published items on the scene and none of them in the job output: missing, not "nothing to compare"
+    assert nothing["status"] == "STOP" and "none of the published items" in nothing["why"]
     orphan = rows["T2"] + [dict(rows["T2"][0], id=999, n_gt=0.0)]                                                     # an orphan (no GT owner) is not an item of the published rows and is ignored
     assert DA.run_g5({"T2": orphan}, R_pub, ["T2"], scenes)["status"] == "PASS"
     strict = DA.run_g5({"T2": [r for r in rows["T2"] if r["scene"] != scenes[5]]}, R_pub, ["T2"], scenes, strict=True)
@@ -222,9 +228,9 @@ def test_tables_have_the_declared_policies_and_the_withheld_report(tmp_path, R_p
     assert allstop["withheld_arms"] == list(DA.DUAL_ARMS) and not allstop["readable"] and allstop["policies"] == {} and allstop["contrasts"] == {}
 
 
-def test_a_job_item_the_published_rows_do_not_list_is_a_stop_that_says_why_and_stays_out_of_the_tables(tmp_path, R_pub, scenes):
-    """T6s at rung B is published with 65 items: eval.surfbias_run skips s902016 item 3 ('no capture'), the dual runner reports every kept item.  G5 is graded like G2 (item set included): STOP, with the
-    item, its stock volume and the grade on the published items alone in the record; the tables never hold it."""
+def test_g5_is_graded_on_the_published_item_set_extra_job_items_are_listed_and_left_out_of_every_table(tmp_path, R_pub, scenes):
+    """A4 item 1.  T6s at rung B is published with 65 items: eval.surfbias_run skips s902016 item 3 ('no capture'), the dual runner reports every kept item.  G5 is graded on the published item set: that
+    item is listed with its stock volume and left out of every table; a published item the job lacks is a STOP for that arm; `extra_items="stop"` (diagnosis) grades the item set as G2 does."""
     synth_job(tmp_path, R_pub)
     sc = "s902016"
     assert (sc, 3) not in R_pub["T6s"]["B"] and (sc, 3) in R_pub["T6"]["B"]
@@ -238,33 +244,48 @@ def test_a_job_item_the_published_rows_do_not_list_is_a_stop_that_says_why_and_s
     d.write_text(json.dumps(z))
     rows = {a: DA.load_arm(tmp_path, a, scenes)[0] for a in ("T2", "T6s", "T6")}
     rows["T0"] = DA.load_t0(DA.T0_CSV, scenes)
+    assert DA.G5_EXTRA_ITEMS == "report"                                                                  # A4 item 1: the published item set is the default
     g = DA.run_g5(rows, R_pub, DA.ARMS, scenes)
     r = g["per_arm"]["T6s"]
-    assert g["stop"] and r["status"] == "STOP" and not r["item_set_equal"] and r["extra_in_new"] == [(sc, 3)]
+    assert g["status"] == "PASS" and not g["stop"] and r["status"] == "PASS" and r["extra_items_tolerated"] and r["extra_items_mode"] == "report" and r["item_set_equal"] is False
+    assert r["n_items"] == 65 and r["extra_in_new"] == [(sc, 3)] and r["missing_in_new"] == [] and all(g["per_arm"][a]["status"] == "PASS" for a in ("T0", "T2", "T6"))
     e = r["extra_items"][0]
     assert len(r["extra_items"]) == 1 and e["scene"] == sc and e["id"] == 3 and e["stock_ml"] == pytest.approx(-0.118) and e["path"] == "plane"
-    assert r["status_on_published_items"] == "PASS" and r["max_abs_diff_ml_published_items"] < 1e-9 and all(g["per_arm"][a]["status"] == "PASS" for a in ("T0", "T2", "T6"))
+    assert r["status_on_published_items"] == "PASS" and r["max_abs_diff_ml_published_items"] < 1e-9
+    # the extra item is in no table: not in any policy, counted as left out
+    X, info = DA.policy_tables(rows["T6s"], R_pub["T6s"]["B"])
+    assert info["no_published_row"] == 1 and all((sc, 3) not in X[p]["B"] for p in DA.POLICIES) and len(X["shipped"]["B"]) == 65
     res = DA.build(rows, R_pub, DA.ARMS, scenes, boot=20)
-    assert res["withheld_arms"] == ["T6s"] and res["readable"] and set(res["contrasts"]) == {"T2-T0", "T6-T2"}                  # the number the study waits for (T6 - T2) is not held back by T6s
-    assert res["withheld"]["policies"]["T6s"]["shipped"]["n"] == 65 and res["left_out"]["T6s"]["no_published_row"] == 1          # the extra item is not in the table, it is counted
+    assert res["withheld_arms"] == [] and res["readable"] and set(res["policies"]) == set(DA.ARMS) and set(res["contrasts"]) == {"T2-T0", "T6-T2"}
+    assert res["policies"]["T6s"]["shipped"]["n"] == 65 and res["coverage"]["T6s"] == {"published_items": 65, "tabulated_items": 65, "complete": True} and res["left_out"]["T6s"]["no_published_row"] == 1
     md = DA.render_md(res)
-    assert f"job items the published rows do not list: {sc} #3 (stock -0.118 mL, " in md and "on the published items alone: PASS" in md and "| T6s | withheld (G5 STOP) |" in md
-    # the planner's option (default off): grade the published items alone and list the extras; a real difference on a published item is still a STOP
-    assert DA.G5_EXTRA_ITEMS == "stop"
-    rep = DA.run_g5(rows, R_pub, DA.ARMS, scenes, extra_items="report")
-    r = rep["per_arm"]["T6s"]
-    assert rep["status"] == "PASS" and not rep["stop"] and r["status"] == "PASS" and r["extra_items_tolerated"] and r["extra_items_mode"] == "report" and len(r["extra_items"]) == 1 and r["item_set_equal"] is False
-    ok = DA.build(rows, R_pub, DA.ARMS, scenes, boot=20, extra_items="report")
-    assert ok["withheld_arms"] == [] and set(ok["policies"]) == set(DA.ARMS) and set(ok["contrasts"]) == {"T2-T0", "T6-T2"} and ok["policies"]["T6s"]["shipped"]["n"] == 65
-    assert "tolerated (--g5-extra-items report) and not tabulated" in DA.render_md(ok) and "withheld" not in DA.render_md(ok).split("## 1.")[0].split("G5:")[-1]
+    assert f"job items the published rows do not list, listed and left out of every table (A4 item 1): {sc} #3 (stock -0.118 mL, plane path)" in md and "| T6s | **PASS** | 65 |" in md
+    assert "withheld" not in md.split("## 1.")[0].split("G5:")[-1] and "Incomplete coverage" not in md
+    # a published item the job lacks is a STOP for that arm, also when the same arm carries an extra item; a real difference on a published item is a STOP too
+    lacks = {**rows, "T6s": [x for x in rows["T6s"] if (x["scene"], x["id"]) != (scenes[3], 1)]}
+    gl = DA.run_g5(lacks, R_pub, DA.ARMS, scenes)["per_arm"]["T6s"]
+    assert gl["status"] == "STOP" and gl["missing_in_new"] == [(scenes[3], 1)] and gl["extra_in_new"] == [(sc, 3)] and not gl["extra_items_tolerated"]
+    assert DA.build(lacks, R_pub, DA.ARMS, scenes, boot=20)["withheld_arms"] == ["T6s"]
     bad_rows = {**rows, "T6s": [dict(x, stock=x["stock"] * 1.05) if (x["scene"], x["id"]) == (scenes[3], 1) else x for x in rows["T6s"]]}
-    assert DA.run_g5(bad_rows, R_pub, DA.ARMS, scenes, extra_items="report")["per_arm"]["T6s"]["status"] == "STOP"
+    assert DA.run_g5(bad_rows, R_pub, DA.ARMS, scenes)["per_arm"]["T6s"]["status"] == "STOP"
+    # diagnosis only: the item set graded as G2 does (the extra item is a STOP; the record says what the grade is on the published items alone)
+    st = DA.run_g5(rows, R_pub, DA.ARMS, scenes, extra_items="stop")
+    s = st["per_arm"]["T6s"]
+    assert st["stop"] and s["status"] == "STOP" and not s["extra_items_tolerated"] and s["status_on_published_items"] == "PASS" and s["extra_items_mode"] == "stop"
+    sres = DA.build(rows, R_pub, DA.ARMS, scenes, boot=20, extra_items="stop")
+    smd = DA.render_md(sres)
+    assert sres["withheld_arms"] == ["T6s"] and f"job items the published rows do not list: {sc} #3 (stock -0.118 mL, " in smd and "on the published items alone: PASS" in smd and "| T6s | withheld (G5 STOP) |" in smd
     with pytest.raises(ValueError):
         DA.run_g5(rows, R_pub, DA.ARMS, scenes, extra_items="tolerate")
+    # the CLI: the published item set by default; the per-task gate of the (arm, scene) that holds the extra item passes (exit 0, g5=PASS in the STATUS line of the job); `--g5-extra-items stop` is the diagnosis
     j = tmp_path / "out"
-    assert DA.main(["agg", "--dual-root", str(tmp_path), "--out", str(j), "--boot", "20", "--g5-extra-items", "report"]) == 0
-    assert json.loads((j / "dual.json").read_text())["g5"]["per_arm"]["T6s"]["extra_items_tolerated"] is True
-    assert DA.main(["agg", "--dual-root", str(tmp_path), "--out", str(tmp_path / "out_default"), "--boot", "20"]) == 3
+    assert DA.main(["agg", "--dual-root", str(tmp_path), "--out", str(j), "--boot", "20"]) == 0
+    jj = json.loads((j / "dual.json").read_text())
+    assert jj["g5"]["status"] == "PASS" and jj["withheld_arms"] == [] and jj["g5"]["per_arm"]["T6s"]["extra_items_tolerated"] is True and jj["g5"]["per_arm"]["T6s"]["extra_items"][0]["id"] == 3
+    assert DA.main(["agg", "--dual-root", str(tmp_path), "--out", str(tmp_path / "out_stop"), "--boot", "20", "--g5-extra-items", "stop"]) == 3
+    gj = tmp_path / "g5_t6s.json"
+    assert DA.main(["gate", "--dual-root", str(tmp_path), "--arms", "T6s", "--scenes", sc, "--strict", "--out", str(gj)]) == 0 and json.loads(gj.read_text())["status"] == "PASS"
+    assert DA.main(["gate", "--dual-root", str(tmp_path), "--arms", "T6s", "--scenes", sc, "--strict", "--g5-extra-items", "stop"]) == 3
 
 
 def test_cli_agg_and_gate_end_to_end(tmp_path, R_pub, scenes):

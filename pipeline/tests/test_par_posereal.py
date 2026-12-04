@@ -883,13 +883,21 @@ def test_par_chain_dry_run_prints_the_chain_and_makes_no_ssh_call(tmp_path):
     assert {n: v[2] for n, v in got.items()} == {"par_pre": "--time 00:40:00", "par_dual": "--time 00:30:00", "par_gen": "--time 00:10:00", "par_smoke": "--time 00:30:00", "par_vol_t1": "--time 01:20:00", "par_vol_t1b": "--time 01:20:00"}
     assert {n: v[3] for n, v in got.items()} == {"par_pre": "planned <0.2 task-hours", "par_dual": "planned 3.3 (4.2 with margin) task-hours", "par_gen": "planned <0.1 task-hours", "par_smoke": "planned 0.40 (0.50 with margin) task-hours",
                                                   "par_vol_t1": "planned 7.48 (9.35 with margin) task-hours", "par_vol_t1b": "planned 7.4 (9.3 with margin) task-hours"}
-    assert {n: v[5] for n, v in got.items()} == {"par_pre": "first", "par_dual": "afterok DRY_par_pre", "par_gen": "afterok DRY_par_pre", "par_smoke": "afterok DRY_par_gen", "par_vol_t1": "afterok DRY_par_smoke", "par_vol_t1b": "afterok DRY_par_vol_t1"}
+    assert {n: v[5] for n, v in got.items()} == {"par_pre": "first", "par_dual": "afterok DRY_par_pre", "par_gen": "afterok DRY_par_pre, afterany DRY_par_dual", "par_smoke": "afterok DRY_par_gen", "par_vol_t1": "afterok DRY_par_smoke",
+                                                  "par_vol_t1b": "afterok DRY_par_vol_t1"}
     cmds = {ln.split("--job-name=")[1].split()[0]: ln for ln in r.stderr.splitlines() if ln.startswith("[dry-run] ssh bouchet ") and "--job-name=" in ln}
     assert len(cmds) == 6 and all("--kill-on-invalid-dep=yes" in cmds[n] and "--export=ALL" in cmds[n] for n in cmds if n != "par_pre") and "--kill-on-invalid-dep" not in cmds["par_pre"]
+    # A4 item 2: one array at a time: par_pre, then par_dual, then par_gen -> par_smoke -> tier 1 -> tier 1b; par_gen waits for par_pre (afterok) AND for the end of par_dual whatever its outcome (afterany)
+    deps = {n: (cmds[n].split("--dependency=")[1].split()[0] if "--dependency=" in cmds[n] else None) for n in cmds}
+    assert deps == {"par_pre": None, "par_dual": "afterok:DRY_par_pre", "par_gen": "afterok:DRY_par_pre,afterany:DRY_par_dual", "par_smoke": "afterok:DRY_par_gen", "par_vol_t1": "afterok:DRY_par_smoke", "par_vol_t1b": "afterok:DRY_par_vol_t1"}
+    order = ["par_pre", "par_dual", "par_gen", "par_smoke", "par_vol_t1", "par_vol_t1b"]
+    assert all(f"DRY_{before}" in deps[after] for before, after in zip(order, order[1:]))                  # every wave starts after the one before it: no two arrays run together
+    assert [n for n in deps if "afterany" in (deps[n] or "")] == ["par_gen"] and "afterok:DRY_par_dual" not in deps["par_gen"]          # a failed dual task never blocks the pose study; nothing else is afterany
     assert "ARMS=T2,T6s,T6 SCENES=" in cmds["par_dual"] and "par_dual.sbatch" in cmds["par_dual"] and "TIER=1b" in cmds["par_vol_t1b"] and "TIER=1 " in cmds["par_vol_t1"] and "TIER=smoke" in cmds["par_smoke"] and "ARMS=T0,T6" in cmds["par_smoke"]
     assert all(cmds[n].count("ARMS=") == 1 for n in cmds) and "ARMS=T0,T2,T6s,T6" in cmds["par_pre"] and "ARMS=T0,T2,T6s,T6" in cmds["par_vol_t1b"]             # one ARMS per job: its own, else the default
-    assert "--chain DRY_par_pre,DRY_par_gen,DRY_par_smoke,DRY_par_vol_t1,DRY_par_vol_t1b --jobs DRY_par_dual --max-minutes 110" in r.stdout
-    assert "--chain DRY_par_pre,DRY_par_gen,DRY_par_smoke,DRY_par_vol_t1,DRY_par_vol_t1b --max-minutes 110" in r.stdout and "--jobs DRY_par_dual --ignore-fail --max-minutes 60" in r.stdout      # the fallback when a dual task fails
+    assert "cluster_wait.sh --chain DRY_par_pre,DRY_par_dual,DRY_par_gen,DRY_par_smoke,DRY_par_vol_t1,DRY_par_vol_t1b --max-minutes 110" in r.stdout          # the whole chain, in the order of the waves
+    assert "cluster_wait.sh --jobs DRY_par_dual --ignore-fail --max-minutes 60" in r.stdout and "cluster_wait.sh --chain DRY_par_gen,DRY_par_smoke,DRY_par_vol_t1,DRY_par_vol_t1b --max-minutes 110" in r.stdout      # the fallback when a dual task fails
+    assert "cluster_wait.sh --chain DRY_par_pre,DRY_par_dual --max-minutes 110" in r.stdout                                                                       # the dual table needs these two only
     bad = subprocess.run(["bash", str(SCRIPTS / "par_chain.sh"), "--dry-run", "/tmp/not_a_code_dir"], capture_output=True, text=True, env=env, timeout=60)
     assert bad.returncode == 64 and not (tmp_path / "ssh_was_called").exists()
 

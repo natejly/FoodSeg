@@ -13,9 +13,10 @@
 # (T0 is the committed results/corrfit_dual/dual_dev_items.csv: not run).  Same account / partition / CPUs / memory / nice / 2 BLAS threads as par_vol.sbatch; no GPU.
 # --time: planned task time (stored rung-B seconds of the shipped runs, 2 x on a scene the gate sends to plane closing: the second, volume=carve run keeps the refinement ON) at most 350 s (T6), x 1.25 margin,
 # x 3 (section 7: a task that exceeds 3 times its plan is cancelled and logged), rounded up to 00:30:00; the whole job is about 3.2 task-hours (A2 item 8: 3.3, 4.2 with the margin).
-# The task then grades gate G5 of ITS (arm, scene) against the published rung-B rows (`eval.par_dual_agg gate --strict`: graded as G2, A1.7 and A3.1; a missing or errored result is a STOP), writes the grade to
-# $OUT/gates/gates_dual_<arm>_<scene>.json and to its STATUS line (g5=PASS|PASS_ENV_DRIFT|STOP).  A G5 STOP is NOT a failed task (exit 0): nothing depends on the dual job, and `cluster_wait.sh` would report the whole
-# wait as failed for one expected difference (the published T6s rung-B rows lack s902016 item 3, which the dual runner reports); `eval.par_dual_agg agg` withholds the rows of an arm whose G5 stopped.
+# The task then grades gate G5 of ITS (arm, scene) against the published rung-B rows on the PUBLISHED ITEM SET (`eval.par_dual_agg gate --strict`: graded as G2, A1.7 and A3.1; A4 item 1: a job item the published
+# rows do not list, T6s s902016 item 3, is listed in the gate record and left out of every table; a published item the job lacks, a missing or an errored result is a STOP), writes the grade to
+# $OUT/gates/gates_dual_<arm>_<scene>.json and to its STATUS line (g5=PASS|PASS_ENV_DRIFT|STOP).  A G5 STOP is NOT a failed task (exit 0, A4 item 5): it is recorded, `cluster_wait.sh` would report the whole wait as
+# failed for it, and par_gen starts when the dual job has ended whatever its outcome (A4 item 2: afterany); `eval.par_dual_agg agg` withholds the rows of an arm whose G5 stopped.
 # `corrfit_dual_run` records a failure in the scene json and goes on: an errored or missing json, or a json without rows for the pair, is a failed task (exit 6; exit 7 if the gate itself crashed or printed no
 # grade).  A finished json is kept by a resubmitted task (--retry-errors redoes errored ones).
 #   env (export, then --export=ALL): CODE; optional ARMS (T2,T6s,T6), SCENES (default $S/lowring/lists/plates21.txt), ORIG (default $S/lowring/arms), OUT (default $S/par)
