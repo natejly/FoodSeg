@@ -31,7 +31,7 @@ GPUNAME=$(nvidia-smi --query-gpu=name --format=csv,noheader | head -1 | tr ' ' '
 echo "code $(cat $CODE/COMMIT) job $JOB host $(hostname) arms '$ARMS' manifest $MANIFEST out $OUT idle_max ${IDLE_MAX_S}s $(date -Is)"
 echo "gpu $GPUNAME"
 trap 'exit 143' TERM
-gen_alive() { local o; o=$(squeue -h -u "$USER" -n ng2_gen,ng2_fin -t PD,R,CF -o %i 2>/dev/null) || return 0; [ -n "$o" ]; }      # a failing squeue counts as alive
+gen_alive() { local o; o=$(timeout 30 squeue -h -u "$USER" -n ng2_gen,ng2_fin -t PD,R,CF -o %i 2>/dev/null) || return 0; [ -n "$o" ]; }      # a failing squeue counts as alive
 while :; do
   [ -e $OUT/state/YIELD ] && { echo "YIELD file present: leaving the slot for another track"; break; }
   [ -e $OUT/state/STOP ] && { echo "STOP file present: leaving the slot"; break; }
