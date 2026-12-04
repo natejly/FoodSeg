@@ -61,7 +61,7 @@ scene_set() { grep -h "\"sid\": \"$1\"" $QUEUE 2>/dev/null | grep -o '"set": "[a
 
 handle_batch() {   # names like s990000.a0
   local names=("$@") dirs="" n sid att r t1 secs miss v c ss
-  declare -A V; local pass=()
+  declare -A V; local pass=() mkp=()
   for n in "${names[@]}"; do dirs="$dirs $GEN/scans/${n%.a*}"; done
   st "qa gate on ${#names[@]} scenes: ${names[*]}"
   python -m synth.qa_gate $dirs --out $QA --assets $POOLDIR/pool_v2_index.jsonl >> $LOGS/fin_qa.log 2>&1
@@ -69,9 +69,9 @@ handle_batch() {   # names like s990000.a0
   for n in "${names[@]}"; do
     sid=${n%.a*}
     V[$n]=$(python -m eval.nightgen_manifest verdict --qa $QA --sid $sid 2>> $LOGS/fin_err.log)
-    if [ "${V[$n]}" = pass ]; then make_one $sid & pass+=($n); fi
+    if [ "${V[$n]}" = pass ]; then make_one $sid & mkp+=($!); pass+=($n); fi
   done
-  wait
+  [ ${#mkp[@]} -gt 0 ] && wait "${mkp[@]}"          # only the variant jobs of this batch (NOT the background backfill_high shards)
   secs=$(( $(date +%s) - t1 ))
   for n in "${names[@]}"; do
     sid=${n%.a*}; att=${n##*.a}; r=${V[$n]}
