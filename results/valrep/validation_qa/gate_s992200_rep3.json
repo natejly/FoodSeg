@@ -1,0 +1,763 @@
+{
+ "scene": "s992200",
+ "path": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/valrep/rep3/scans/s992200",
+ "status": "pass",
+ "failed": [],
+ "warned": [
+  "E2_near_plane"
+ ],
+ "checks": {
+  "A1_files": {
+   "status": "pass",
+   "value": 0,
+   "threshold": 0,
+   "msg": "32 frames x 6 file kinds complete"
+  },
+  "A2_frames_jsonl": {
+   "status": "pass",
+   "value": 8.881784197001252e-16,
+   "threshold": {
+    "warn": 0.0001,
+    "fail": 0.01
+   },
+   "msg": "32 poses, max rotation error 8.9e-16"
+  },
+  "A3_gt_json": {
+   "status": "pass",
+   "value": 3,
+   "threshold": 0,
+   "msg": "3 items valid"
+  },
+  "A4_image_sizes": {
+   "status": "pass",
+   "value": 0,
+   "threshold": 0,
+   "msg": "image / mask / intrinsics / depth sizes consistent"
+  },
+  "D3_visible_in_amodal": {
+   "status": "na",
+   "value": null,
+   "threshold": null,
+   "msg": "no gt/amodal files"
+  },
+  "D4_masks_vs_seg": {
+   "status": "pass",
+   "value": 0.0,
+   "threshold": {
+    "warn": 0.0,
+    "fail": 1e-05
+   },
+   "msg": "masks != seg(253/254 zeroed) on 0.0000% of pixels"
+  },
+  "D5_item_visibility": {
+   "status": "pass",
+   "value": 30.0,
+   "threshold": {
+    "warn": 6,
+    "fail": 3
+   },
+   "msg": "min visible frames per item 30 (>= 400 px each); per item {1: 32, 2: 30, 3: 31}",
+   "per_item": {
+    "1": 32,
+    "2": 30,
+    "3": 31
+   },
+   "gt_frames_visible": {
+    "1": 32,
+    "2": 30,
+    "3": 32
+   }
+  },
+  "D6_item_footprint": {
+   "status": "pass",
+   "value": 77232,
+   "threshold": 400.0,
+   "msg": "smallest max footprint 77232 px",
+   "per_item": {
+    "1": {
+     "max_px": 189762,
+     "median_px": 136971.0
+    },
+    "2": {
+     "max_px": 77232,
+     "median_px": 48423.0
+    },
+    "3": {
+     "max_px": 98779,
+     "median_px": 57848.0
+    }
+   }
+  },
+  "F1_exposure": {
+   "status": "pass",
+   "value": 0.0,
+   "threshold": {
+    "warn": 0.15,
+    "fail": 1.1
+   },
+   "msg": "0/32 frames with > 25% clipped px; mean luminance 93-126"
+  },
+  "F2_depth_valid": {
+   "status": "pass",
+   "value": 1.0,
+   "threshold": {
+    "warn": 0.7,
+    "fail": 0.3
+   },
+   "msg": "min valid frac depth 1.000 / smooth 1.000; max share outside 0.1-3.0 m 0.000"
+  },
+  "F3_depth_vs_clean": {
+   "status": "pass",
+   "value": 0.0018660202622413635,
+   "threshold": {
+    "warn": 0.01,
+    "fail": 0.03
+   },
+   "msg": "max-over-frames median |err| 1.9 mm, share > 50 mm 0.014, min overlap 1.000",
+   "median_err_m": 0.0018660202622413635,
+   "gt5cm_frac": 0.013644458411900273,
+   "overlap_min": 1.0
+  },
+  "F4_magenta": {
+   "status": "pass",
+   "value": 0.0,
+   "threshold": {
+    "warn": 0,
+    "fail": 2
+   },
+   "msg": "item 1 magenta in 0 frames; worst whole-image magenta 0.00%"
+  },
+  "F5_item_texture": {
+   "status": "pass",
+   "value": 7.437592249386357,
+   "threshold": {
+    "warn": 2.0,
+    "fail": 0.5
+   },
+   "msg": "lowest band-passed colour std 7.44 levels (item 1); per item 1:7.4, 2:11.7, 3:11.1",
+   "per_item": {
+    "1": 7.437592249386357,
+    "2": 11.749193102949839,
+    "3": 11.098415221243357
+   }
+  },
+  "F6_noise_fireflies": {
+   "status": "pass",
+   "value": 0.2470966147763776,
+   "threshold": {
+    "warn": 4.0,
+    "fail": 10.0
+   },
+   "msg": "Immerkaer noise sigma max 0.25 levels (median 0.25); firefly frac max 0",
+   "noise_sigma": 0.2470966147763776,
+   "firefly_frac": 0.0
+  },
+  "F7_jpeg_size": {
+   "status": "pass",
+   "value": 0.1214207175925926,
+   "threshold": [
+    0.02,
+    0.5
+   ],
+   "msg": "median 328 kB (0.121 B/px), range 317-349 kB"
+  },
+  "B1_item_item_depth": {
+   "status": "pass",
+   "value": 0.0,
+   "threshold": {
+    "warn": 4.0,
+    "fail": 6.0
+   },
+   "msg": "worst pair 1 kiwi / 2 falafel: 0.0 mm",
+   "pairs": [
+    {
+     "a": 1,
+     "b": 2,
+     "a_name": "kiwi",
+     "b_name": "falafel",
+     "depth_mm": 0.0,
+     "depth_a_into_b_mm": 0.0,
+     "depth_b_into_a_mm": 0.0,
+     "overlap_ml": 0.0,
+     "overlap_frac": 0.0
+    },
+    {
+     "a": 1,
+     "b": 3,
+     "a_name": "kiwi",
+     "b_name": "crab cake",
+     "depth_mm": 0.0,
+     "depth_a_into_b_mm": 0.0,
+     "depth_b_into_a_mm": 0.0,
+     "overlap_ml": 0.0,
+     "overlap_frac": 0.0
+    },
+    {
+     "a": 2,
+     "b": 3,
+     "a_name": "falafel",
+     "b_name": "crab cake",
+     "depth_mm": 0.0,
+     "depth_a_into_b_mm": 0.0,
+     "depth_b_into_a_mm": 0.0,
+     "overlap_ml": 0.0,
+     "overlap_frac": 0.0
+    }
+   ],
+   "skipped": {},
+   "worst_pair": [
+    1,
+    2
+   ]
+  },
+  "B1_item_item_overlap": {
+   "status": "pass",
+   "value": 0.0,
+   "threshold": {
+    "warn": 0.03,
+    "fail": 0.05
+   },
+   "msg": "worst pair 1 kiwi / 2 falafel: 0.00 mL = 0.0 % of the smaller",
+   "pairs": [
+    {
+     "a": 1,
+     "b": 2,
+     "a_name": "kiwi",
+     "b_name": "falafel",
+     "depth_mm": 0.0,
+     "depth_a_into_b_mm": 0.0,
+     "depth_b_into_a_mm": 0.0,
+     "overlap_ml": 0.0,
+     "overlap_frac": 0.0
+    },
+    {
+     "a": 1,
+     "b": 3,
+     "a_name": "kiwi",
+     "b_name": "crab cake",
+     "depth_mm": 0.0,
+     "depth_a_into_b_mm": 0.0,
+     "depth_b_into_a_mm": 0.0,
+     "overlap_ml": 0.0,
+     "overlap_frac": 0.0
+    },
+    {
+     "a": 2,
+     "b": 3,
+     "a_name": "falafel",
+     "b_name": "crab cake",
+     "depth_mm": 0.0,
+     "depth_a_into_b_mm": 0.0,
+     "depth_b_into_a_mm": 0.0,
+     "overlap_ml": 0.0,
+     "overlap_frac": 0.0
+    }
+   ],
+   "skipped": {},
+   "worst_pair": [
+    1,
+    2
+   ]
+  },
+  "B2_item_container": {
+   "status": "pass",
+   "value": 0.0,
+   "threshold": {
+    "warn": 3.0,
+    "fail": 5.0
+   },
+   "msg": "item 1 kiwi 0.0 mm below the container surface",
+   "per_item": [
+    {
+     "id": 1,
+     "name": "kiwi",
+     "depth_mm": 0.0,
+     "n_in_footprint": 13322
+    },
+    {
+     "id": 2,
+     "name": "falafel",
+     "depth_mm": 0.0,
+     "n_in_footprint": 6263
+    },
+    {
+     "id": 3,
+     "name": "crab cake",
+     "depth_mm": 0.0,
+     "n_in_footprint": 6403
+    }
+   ]
+  },
+  "B3_item_table": {
+   "status": "pass",
+   "value": 0.0,
+   "threshold": {
+    "warn": 3.0,
+    "fail": 6.0
+   },
+   "msg": "item 1 kiwi 0.0 mm below the table",
+   "per_item": [
+    {
+     "id": 1,
+     "name": "kiwi",
+     "below_table_mm": 0.0,
+     "below_container_base_mm": 0.0
+    },
+    {
+     "id": 2,
+     "name": "falafel",
+     "below_table_mm": 0.0,
+     "below_container_base_mm": 0.0
+    },
+    {
+     "id": 3,
+     "name": "crab cake",
+     "below_table_mm": 0.0,
+     "below_container_base_mm": 0.0
+    }
+   ],
+   "below_table_mm": 0.0,
+   "below_container_base_mm": 0.0
+  },
+  "C1_floating": {
+   "status": "pass",
+   "value": 0.8708914621370358,
+   "threshold": {
+    "warn": 6.0,
+    "fail": 12.0
+   },
+   "msg": "item 3 crab cake floats 0.9 mm above its support",
+   "gaps_mm": [
+    0.37654872288068436,
+    0.34455053573579664,
+    0.8708914621370358
+   ],
+   "per_item": [
+    {
+     "id": 1,
+     "name": "kiwi",
+     "gap_mm": 0.37654872288068436,
+     "supported": true
+    },
+    {
+     "id": 2,
+     "name": "falafel",
+     "gap_mm": 0.34455053573579664,
+     "supported": true
+    },
+    {
+     "id": 3,
+     "name": "crab cake",
+     "gap_mm": 0.8708914621370358,
+     "supported": true
+    }
+   ],
+   "n_unsupported": 0
+  },
+  "C2_off_container": {
+   "status": "pass",
+   "value": 0.0,
+   "threshold": {
+    "outside_share": {
+     "warn": 0.25,
+     "fail": 0.5
+    },
+    "centroid_margin_mm": 0.0
+   },
+   "msg": "",
+   "per_item": [
+    {
+     "id": 1,
+     "name": "kiwi",
+     "off_container_flag": false,
+     "centroid_excess_mm": -105.59929971857402,
+     "outside_share": 0.0,
+     "table_off_samples": 0
+    },
+    {
+     "id": 2,
+     "name": "falafel",
+     "off_container_flag": false,
+     "centroid_excess_mm": -79.87314448953853,
+     "outside_share": 0.0,
+     "table_off_samples": 0
+    },
+    {
+     "id": 3,
+     "name": "crab cake",
+     "off_container_flag": false,
+     "centroid_excess_mm": -75.09953390930693,
+     "outside_share": 0.0,
+     "table_off_samples": 0
+    }
+   ],
+   "off_container_flags": []
+  },
+  "C3_over_rim": {
+   "status": "pass",
+   "value": 0.0,
+   "threshold": {
+    "warn": 15.0,
+    "fail": 30.0
+   },
+   "msg": "item 1 kiwi hangs 0.0 mm over the rim",
+   "per_item": [
+    {
+     "id": 1,
+     "name": "kiwi",
+     "excess_mm": 0.0,
+     "share_beyond": 0.0,
+     "com_above_rim_outside": false
+    },
+    {
+     "id": 2,
+     "name": "falafel",
+     "excess_mm": 0.0,
+     "share_beyond": 0.0,
+     "com_above_rim_outside": false
+    },
+    {
+     "id": 3,
+     "name": "crab cake",
+     "excess_mm": 0.0,
+     "share_beyond": 0.0,
+     "com_above_rim_outside": false
+    }
+   ],
+   "max_excess_mm": 0.0,
+   "max_share": 0.0
+  },
+  "C4_stability": {
+   "status": "pass",
+   "value": 0.0,
+   "threshold": {
+    "tip_mm": {
+     "warn": 5.0,
+     "fail": 15.0
+    },
+    "tip_rel": {
+     "warn": 0.05,
+     "fail": 0.2
+    }
+   },
+   "msg": "worst item 1 kiwi: CoM 0.0 mm outside its support (0 % of width); settle residual keys: meta.settle_at_rest, meta.settle_max_speed_mps, meta.settle_max_ang_speed_rad_s, meta.settle_max_drift_mm, meta.settle_max_rot_deg, meta.settle_window_s, meta.settle_per_body, gt.provenance.settle_at_rest, gt.provenance.settle_max_speed_mps, gt.provenance.settle_max_ang_speed_rad_s, gt.provenance.settle_max_drift_mm, gt.provenance.settle_max_rot_deg, gt.provenance.settle_window_s",
+   "per_item": [
+    {
+     "id": 1,
+     "name": "kiwi",
+     "com_source": "voxels",
+     "tip_mm": 0.0,
+     "tip_rel": 0.0,
+     "width_mm": 77.02884849714385,
+     "n_support": 1276
+    },
+    {
+     "id": 2,
+     "name": "falafel",
+     "com_source": "voxels",
+     "tip_mm": 0.0,
+     "tip_rel": 0.0,
+     "width_mm": 45.324491817733296,
+     "n_support": 1429
+    },
+    {
+     "id": 3,
+     "name": "crab cake",
+     "com_source": "voxels",
+     "tip_mm": 0.0,
+     "tip_rel": 0.0,
+     "width_mm": 55.02796106152935,
+     "n_support": 1175
+    }
+   ],
+   "residuals": {
+    "meta.settle_at_rest": true,
+    "meta.settle_max_speed_mps": 0.21228471398353604,
+    "meta.settle_max_ang_speed_rad_s": 0.001181858987951822,
+    "meta.settle_max_drift_mm": 0.00047043182355708336,
+    "meta.settle_max_rot_deg": 0.009500951798736508,
+    "meta.settle_window_s": 0.1999200000000001,
+    "meta.settle_per_body": [
+     {
+      "speed_mps": 0.20793385804190725,
+      "ang_rad_s": 0.001181858987951822,
+      "drift_mm": 0.00047043182355708336,
+      "rot_deg": 0.009500951798736508,
+      "at_rest": true
+     },
+     {
+      "speed_mps": 0.18788744509238306,
+      "ang_rad_s": 0.0005889964623796306,
+      "drift_mm": 0.00039195294492133366,
+      "rot_deg": 0.002366520756865907,
+      "at_rest": true
+     },
+     {
+      "speed_mps": 0.21228471398353604,
+      "ang_rad_s": 0.0006947830743792349,
+      "drift_mm": 0.0002789307223981607,
+      "rot_deg": 0.004557517404713105,
+      "at_rest": true
+     }
+    ],
+    "gt.provenance.settle_at_rest": true,
+    "gt.provenance.settle_max_speed_mps": 0.21228471398353604,
+    "gt.provenance.settle_max_ang_speed_rad_s": 0.001181858987951822,
+    "gt.provenance.settle_max_drift_mm": 0.00047043182355708336,
+    "gt.provenance.settle_max_rot_deg": 0.009500951798736508,
+    "gt.provenance.settle_window_s": 0.1999200000000001
+   }
+  },
+  "D1_volume_vs_asset": {
+   "status": "pass",
+   "value": 1.4772732305782346e-07,
+   "threshold": {
+    "warn": 0.02,
+    "fail": 0.05
+   },
+   "msg": "item 2 falafel: gt 34.3 mL vs asset x scale^3 34.3 mL",
+   "per_item": [
+    {
+     "id": 1,
+     "name": "kiwi",
+     "gt_ml": 134.98661043610957,
+     "expected_ml": 134.98660631756772,
+     "rel_err": 3.051074447164017e-08
+    },
+    {
+     "id": 2,
+     "name": "falafel",
+     "gt_ml": 34.31024208045829,
+     "expected_ml": 34.31023701189882,
+     "rel_err": 1.4772732305782346e-07
+    },
+    {
+     "id": 3,
+     "name": "crab cake",
+     "gt_ml": 26.363290449523465,
+     "expected_ml": 26.363288537084433,
+     "rel_err": 7.254174794375859e-08
+    }
+   ]
+  },
+  "D1b_volume_vs_points": {
+   "status": "pass",
+   "value": 0.038868803286846894,
+   "threshold": {
+    "warn": 0.3,
+    "fail": null
+   },
+   "msg": "item 3 crab cake: voxel 27.4 mL vs gt 26.4 mL",
+   "per_item": [
+    {
+     "id": 1,
+     "name": "kiwi",
+     "points_ml": 135.628,
+     "gt_ml": 134.98661043610957,
+     "rel_err": 0.0047515050701564905
+    },
+    {
+     "id": 2,
+     "name": "falafel",
+     "points_ml": 35.064,
+     "gt_ml": 34.31024208045829,
+     "rel_err": 0.02196888957455133
+    },
+    {
+     "id": 3,
+     "name": "crab cake",
+     "points_ml": 27.388,
+     "gt_ml": 26.363290449523465,
+     "rel_err": 0.038868803286846894
+    }
+   ]
+  },
+  "D2_volume_internal": {
+   "status": "pass",
+   "value": 0,
+   "threshold": {
+    "scene_vol_tol": 0.1,
+    "hull_slack": 0.02
+   },
+   "msg": "",
+   "per_item": [
+    {
+     "id": 1,
+     "name": "kiwi",
+     "scene_rel_diff": 4.054588862048814e-08
+    },
+    {
+     "id": 2,
+     "name": "falafel",
+     "scene_rel_diff": 1.4895831829679827e-07
+    },
+    {
+     "id": 3,
+     "name": "crab cake",
+     "scene_rel_diff": 1.3545574086906488e-07
+    }
+   ],
+   "note": "volume_envelope_ml is not bounded by volume/hull in real data (envelope can be < volume or > hull), only checked finite"
+  },
+  "E1_container_in_frame": {
+   "status": "pass",
+   "value": 1.0,
+   "threshold": {
+    "warn": 0.5,
+    "fail": 0.25
+   },
+   "msg": "100 % of frames show >= 80 % of the container; fully inside in 25 %",
+   "frac_fully_inside": 0.25,
+   "frac_mostly_inside": 1.0,
+   "min_share": 0.8228,
+   "per_frame_share": [
+    0.944,
+    0.985,
+    0.916,
+    0.958,
+    0.978,
+    0.966,
+    0.978,
+    0.917,
+    0.993,
+    0.951,
+    0.938,
+    0.964,
+    0.939,
+    0.994,
+    0.978,
+    0.978,
+    0.912,
+    0.981,
+    0.949,
+    0.948,
+    0.928,
+    0.96,
+    0.957,
+    0.823,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "E2_near_plane": {
+   "status": "warn",
+   "value": 0.1398402601480484,
+   "threshold": {
+    "warn": 0.1,
+    "fail": 0.06
+   },
+   "msg": "closest visible geometry depth_clean_min_m 0.140, depth_noisy_min_m 0.133, cam_to_gt_min_m 0.043; camera only 0.043 m from a GT sample",
+   "depth_clean_min_m": 0.1398402601480484,
+   "depth_noisy_min_m": 0.13252250850200653,
+   "cam_to_gt_min_m": 0.04269911463373245
+  },
+  "E3_food_cut_by_border": {
+   "status": "pass",
+   "value": 0.03125,
+   "threshold": {
+    "warn": 0.25,
+    "fail": 0.5
+   },
+   "msg": "1/32 frames cut a food item; worst item 2 falafel in 1 frames",
+   "per_item": [
+    {
+     "id": 1,
+     "name": "kiwi",
+     "frames_cut": 0
+    },
+    {
+     "id": 2,
+     "name": "falafel",
+     "frames_cut": 1
+    },
+    {
+     "id": 3,
+     "name": "crab cake",
+     "frames_cut": 0
+    }
+   ]
+  },
+  "E4_orbit_azimuth": {
+   "status": "pass",
+   "value": 338.99854533267563,
+   "threshold": {
+    "warn": 250.0,
+    "fail": 180.0
+   },
+   "msg": "azimuth range 339 deg, elevation 15-89 deg, distance 0.24-0.34 m",
+   "elevation_deg": [
+    15.182489310406655,
+    88.66776693726838
+   ],
+   "elevation_range_deg": 73.48527762686173,
+   "distance_m": [
+    0.23974670321209665,
+    0.33892551420104283
+   ],
+   "horizontal_distance_m": [
+    0.006297932038105396,
+    0.32363028058551835
+   ]
+  },
+  "H1_item_colour": {
+   "status": "pass",
+   "value": 8.8,
+   "threshold": 30.0,
+   "msg": "largest hue shift 9 deg (kiwi, item 1); per item 1:9, 2:1, 3:5",
+   "per_item": {
+    "1": 8.8,
+    "2": 1.3,
+    "3": 4.7
+   }
+  }
+ },
+ "elapsed_s": 12.202,
+ "n_items": 3,
+ "container_kind": "plate",
+ "volume_summary": {
+  "total_volume_ml": 195.6601429660913,
+  "per_item": [
+   {
+    "id": 1,
+    "name": "kiwi",
+    "volume_ml": 134.98661043610957,
+    "scene_volume_ml": 134.9866049629575,
+    "volume_envelope_ml": 170.86936992406845,
+    "hull_volume_ml": 136.16952372589455,
+    "envelope_ratio_gt": 1.2658245834311288,
+    "envelope_ratio": 1.2658245834311288
+   },
+   {
+    "id": 2,
+    "name": "falafel",
+    "volume_ml": 34.31024208045829,
+    "scene_volume_ml": 34.31023696966233,
+    "volume_envelope_ml": 42.874951124191284,
+    "hull_volume_ml": 37.279970711721916,
+    "envelope_ratio_gt": 1.2496254332350254,
+    "envelope_ratio": 1.2496254332350254
+   },
+   {
+    "id": 3,
+    "name": "crab cake",
+    "volume_ml": 26.363290449523465,
+    "scene_volume_ml": 26.363286878464425,
+    "volume_envelope_ml": 36.57779651880264,
+    "hull_volume_ml": 31.322013800940205,
+    "envelope_ratio_gt": 1.3874518656476666,
+    "envelope_ratio": 1.3874518656476666
+   }
+  ],
+  "envelope_ratios": [
+   1.2658245834311288,
+   1.2496254332350254,
+   1.3874518656476666
+  ]
+ }
+}

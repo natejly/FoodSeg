@@ -1,6 +1,6 @@
 # VAL repeat captures: two more low-ring (T2) captures of each of the 95 validation plate scenes
 
-Status (2026-12-04): section 1 (the definition of a repeat scan) was written and committed BEFORE any repeat was rendered (the commit that introduces this file contains no render, no result and no GPU job); sections 2 and later
+Status (2026-12-04, written at the hand-over to the finishing agent): section 1 (the definition of a repeat scan) was written and committed BEFORE any repeat was rendered (the commit that introduces this file contains no render, no result and no GPU job); sections 2 and later
 are appended after the validation and the production run and never edit section 1 (changes get a dated amendment at the end of section 1). Section 2 (validation on two scenes) is written; sections 3-4 (production counts, failures, capture-pair statistics) are
 filled when the production run has finished (`/home/nate/data/foodseg_main/valrep/STATUS.md` says what is left); sections 5-7 are complete. Track MAIN/valrep. **Generation and automatic QA only: no pipeline arm is run
 on these scans, no accuracy number exists.** Plates only (owner's rule). Simulated scans only (BlenderProc renders of MetaFood3D meshes, LiDAR profile `iphone_v2`). The validation scenes are NOT sealed (development set);
@@ -99,19 +99,50 @@ The existing T2 capture of every listed scene is valid by construction (the 95 o
 
 ## 2. Validation on two scenes (before the production run)
 
-PENDING_VALIDATION_SECTION
+Scenes: **s992200** (recipe v1, crowded, 3 items) and **s993200** (recipe v2, crowded, 5 items), repeats rep2 AND rep3 of both: four renders into the production roots with the production code path (`code_8f887579`; 479, 519, 591 and 603 s on H100 GPUs, return code 0; they are production captures, the controller skips them), analysed with
+`tools.valrep_compare` (`code_f2002753`, report fix `code_bd420029`) and `eval.valrep qa` (the gates of 1.5). Full numbers: `results/valrep/validation.md` / `.json`, the four QA records and `synth.qa_gate` records in `results/valrep/validation_qa/`. "Existing T2" = capture 1 of the same scene (`$S/valcap/T2`), "stock" = the 24-frame stock capture.
+A pre-render check (CPU, a second per scene) replayed the existing scan's finalize stream for all 95 scenes: the replayed LiDAR parameters, pose-noise parameters and phone camera equal the values recorded in the existing `gt.json` in 95 of 95 (so no scene had to be skipped for a device mismatch); the CPU replay of the repeats had composed the spec of 147 of the 190 pairs when this section was written, none failed; the camera gates and the spec equality were checked on the first 44 of them: all passed.
+
+**2.1 The repeats pass the same automatic gates (4 of 4).** QA `ok` for every repeat, `synth.qa_gate` status `pass`, no failed gate. Low-frame elevation 18.5-27.2 / 18.2-25.1 / 18.1-25.5 / 18.8-23.9 deg, nearest dish rim 0.204 / 0.203 / 0.228 / 0.226 m, camera height at least 0.11 m, no low frame dropped or moved by the clutter rule (all 8 low frames raised for the rim clearance), smallest noise-free depth
+0.134 / 0.140 / 0.145 / 0.137 m (E2 fails below 0.06 m), GT-pose gate 2.6e-16 m / 1.1e-14 deg at most (the drift can be undone exactly from `provenance.seed` and `pose_noise`: the harness reconstruction works on the repeats). Warnings, recorded not gated, as for the existing captures: E2 warn on the two s992200 repeats (the camera centre passes 0.038 / 0.043 m from a GT sample; the visible geometry is 0.134 / 0.140 m away) and F2 on the two s993200 repeats (at most 36 % / 33 % of the depth pixels of a frame outside 0.1-3.0 m).
+The frozen runner's own preparation checks (`eval.valrep readiness`: layout, 32 frames, per-frame masks, `gt/points.npz`, scored GT items equal to the stock capture's) pass on s992200 rep2 (trial run of the readiness stage; the full run is part of section 3).
+
+**2.2 The camera path differs in the intended quantities, and only those.** (repeat vs the existing T2 of the same scene)
+
+| repeat | start-azimuth offset (deg) | hand-jitter difference after undoing the offset: position median (max) mm / viewing direction median (max) deg | nearest-camera distance between the two paths, median (max) mm | orbit frames equal to the stock poses |
+|---|---|---|---|---|
+| s992200 rep2 | 54.4 | 29.7 (57.0) / 4.95 (14.2) | 29.1 (53.2) | no (existing T2: yes) |
+| s992200 rep3 | 160.4 | 27.2 (48.5) / 4.11 (9.9) | 27.2 (73.4) | no |
+| s993200 rep2 | -178.1 | 24.9 (71.8) / 4.30 (8.9) | 42.0 (153.6) | no |
+| s993200 rep3 | 4.2 | 23.8 (73.0) / 4.80 (10.5) | 24.4 (75.1) | no |
+
+The scan-wide descriptors are the existing scan's: ring elevation (median over the 24 orbit frames) 58.8 / 58.7 vs 59.3 deg and 63.7 / 62.5 vs 63.9 deg, framing distance 0.250 / 0.251 vs 0.257 m and 0.302 / 0.295 vs 0.296 m, low-ring elevation 22.6 / 22.7 vs 22.5 deg and 21.2 / 21.7 vs 21.9 deg, low-ring distance 0.322 / 0.324 vs 0.322 m and 0.351 / 0.350 vs 0.348 m, scan duration identical (42.150 s, 43.202 s), 32 frames; the ring arc agrees within the azimuth jitter of its end frames (361.0 / 356.4 vs 350.0 deg; -341.2 / -340.4 vs -356.2 deg: the framing shift of a frame moves its camera centre by several degrees of azimuth). rep2 and rep3 of a scene differ from each other as much (start offsets 54.4 vs 160.4 deg and -178.1 vs 4.2 deg; nearest-camera distance 27.8 and 43.6 mm). Start offsets are drawn uniformly, so some repeats start near the existing scan (s993200 rep3: 4.2 deg): its path still differs by the hand jitter (23.8 mm, 4.8 deg).
+
+**2.3 The pose drift is an independent realisation.** Translation difference of the drift transforms between the repeat and the existing T2, median over the 32 frames (max): 16.3 (26.3) / 17.3 (43.0) mm for s992200 rep2 / rep3 and 27.0 (46.0) / 31.4 (40.9) mm for s993200; rotation 4.37 / 6.19 / 2.39 / 2.39 deg; the drifts are of the same size class as the existing ones (repeat 14.3 / 7.3 / 11.3 / 9.1 mm median against 13.9 mm for s992200 and 21.2 mm for s993200 of the existing T2; rotation 2.10 / 1.62 / 0.90 / 1.22 deg against 4.57 and 2.60 deg).
+For the existing stock / T2 pair the drift of the shared frames is identical (difference 0.000 mm / 0.000 deg), and the exported poses of a repeat equal the existing ones on frame 0 only (frame 0 carries no drift in any realisation). rep2 vs rep3: drift translation difference 17.8 mm (s992200) and 7.8 mm (s993200).
+
+**2.4 Per-frame sensor noise and exposure are independent; the device is held.** (a) Device: `lidar_params` (incl. the persistent bias field seed 63527174 / 175699241, amplitude, mix, dropout) and `pose_noise` equal the existing T2's, the phone camera equals it except the redrawn `ae_phase`, `provenance.seed` is 2000999 / 3001002 (s992200 rep2 / rep3) and 2001000 / 3001003 (s993200 rep2 / rep3) = scene seed (993 for s992200, 994 for s993200) + 1000003 x rep.
+(b) Marginal depth-noise statistics are those of the existing captures: error std of the confidence-2 pixels (median per frame) 1.913 / 1.879 mm vs 1.870 mm (s992200) and 2.185 / 2.232 mm vs 2.220 mm (s993200), low-confidence share 0.037-0.038 vs 0.037 and 0.010 vs 0.010; scene-mean luminance ratio repeat / existing T2 0.987 / 0.997 / 1.002 / 0.994 (exposure differs by the path-dependent key, the per-frame metering jitter and the redrawn exposure / white-balance wander phases, as designed; no scan-level exposure offset).
+(c) Control on the kept raw frames of rep2 (same camera path, same clean depth, finalized again with another realisation; error = noisy minus noise-free depth where both have a return, away from depth discontinuities, 0.9-1.0 million pixels): the clean depth is identical (0 m), 92.2 % (s992200) / 93.9 % (s993200) of the noisy-depth pixels differ by more than 0.1 mm, confidence differs on 6.6 % / 1.8 % of the pixels, RGB differs by 3.5 grey levels (mean absolute), 31 of 32 exported poses differ; the two realisations' smooth errors correlate at **0.737 / 0.736**, which is the held persistent share of the error (the scan's `lo_mix` gives 0.75 / 0.73: sensor-fixed plus world-persistent parts, the rest is the fresh per-frame part), and their difference has a std of 0.85 / 1.09 mm.
+On the existing stock / T2 pair (24 shared frames, same device) 64.7 % / 46.7 % of the noisy-depth pixels differ and the correlation is 0.82 / 0.87: there the per-frame stream is partly shared between the two captures (docs/LOW_RING.md amendment (ii)), which the repeats are not.
+
+**2.5 The persistent bias is the same across different paths, a different field is not.** Compared across the repeat's and the existing T2's different camera paths (smooth pixels): the sensor-fixed pattern (mean error per depth pixel) correlates at 0.922 / 0.928 and the world-frame field (mean error binned in world coordinates, 1 cm cells, 1607 / 2030 cells) at 0.770 / 0.706 (s992200 rep2 / s993200 rep2); the negative control, the same raw frames finalized with `field_seed + 1`, gives -0.099 / -0.124 and -0.130 / -0.216.
+
+**2.6 The scene is identical.** For all four repeats the composed spec equals the existing T2 spec in everything but the camera path (items with their settled poses, container, distractors, table, lighting, intrinsics, depth of field), `gt/points.npz` and `gt/container.npz` are identical, the item volumes are equal, and the labelled ground-truth surface samples projected through each capture's true poses land on the same instance label as the capture's masks in 0.9991-1.0000 of the visible points (repeats) against 0.9992-1.0000 (existing T2; 145-190 thousand points per capture): the masks of both captures describe the same 3-D scene.
+
+**What this validation does not show.** No segmentation, volume or accuracy number: whether the repeats make the per-item errors as independent as the variance arithmetic assumes is what the scoring track measures. Two scenes (one per recipe) and four repeats; the rate of failed gates (E2_near_plane after the path moved) is a production number (section 3). The controls of 2.4(c) and 2.5 were run on rep2 only. The camera-path claims rest on the generator's own records plus the measured poses; the device claims on the recorded `gt.json` blocks plus the pixel-level controls above.
 
 ## 3. Production run: counts, failures, lists
 
-PENDING_PRODUCTION_SECTION
+PENDING_PRODUCTION_SECTION (to be filled when the controller has finished; what to put here and how is in `/home/nate/data/foodseg_main/valrep/STATUS.md`. At the time of the commit that introduced section 2 the production run was in progress: controller job 35735877, render wave 35735427 (12 tasks) running, 12 renders finished with return code 0 (the 4 validation pairs and 8 production pairs).)
 
 ## 4. How the repeats differ from the existing T2 captures (all scenes)
 
-PENDING_PAIR_SECTION
+PENDING_PAIR_SECTION (to be filled from the `capture pair` quantiles of `valrep_summary.md` when the production run has finished; compare with the two-scene numbers of section 2.)
 
 ## 5. What a later agent must run to score the pipeline on the repeats
 
-**Roots (cluster, `S=/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36`).** Capture 1 = the existing T2 capture `$S/valcap/T2/{specs,scans}/<sid>` (already scored by MAIN/valdev, `results/frozen/val/`); capture 2 = `$S/valrep/rep2/{specs,scans}/<sid>`; capture 3 =
+**Roots (cluster, `S=/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36`).** Capture 1 = the existing T2 capture `$S/valcap/T2/{specs,scans}/<sid>` (scored by MAIN/valdev: `docs/VAL_DEV_TABLE.md`, results in `results/frozen/val/` once that track has committed them); capture 2 = `$S/valrep/rep2/{specs,scans}/<sid>`; capture 3 =
 `$S/valrep/rep3/{specs,scans}/<sid>` (same layout as the existing T2 scans: 32 frames, generator sensor `iphone_v2`, `gt/` with masks, clean depth and labelled points, `raw/<sid>` kept, no sensor variants); the stock 24-frame capture is `$S/nightgen2/gen/scans/<sid>` (read-only).
 Scratch is purged after 30 days (about 2027-01-03): copy what is needed.
 
@@ -135,7 +166,7 @@ All cluster commands use the one ssh form of CLAUDE.md (`ssh -o BatchMode=yes -o
 ```
 # unit tests (no cluster data needed; 27 tests)
 cd pipeline && PYTHONPATH=..:. python -m pytest tests/test_valrep.py tests/test_valcap.py tests/test_confirmcap.py tests/test_lowring.py
-# deploy a COMMITTED state (from the repo root of the worktree; prints $S/valrep/code_<sha8>); the renders of the validation used code_8f887579, the production controller code_d323e8d3 (the render path is identical)
+# deploy a COMMITTED state (from the repo root of the worktree; prints $S/valrep/code_<sha8>); the renders of the validation used code_8f887579, the production controller and its render arrays code_bb7a453d, the validation analysis code_f2002753 / code_bd420029 (the render path is identical in all of them; they differ in post-processing and validation code only)
 bash scripts/bouchet/vrep_deploy.sh HEAD
 # CPU replay of every (scene, repeat) pair, nothing rendered (about 50 min for 190 pairs on 8 tasks), then the camera-gate / spec-equality / claim-time check of the composed specs (-> $S/valrep/dry/drycheck.json)
 export CODE=$S/valrep/code_<sha8> OUT=$S/valrep STAGE=dry SHARDS=8; sbatch --export=ALL --nice=500 --array=0-7 --job-name=vrep_dry $CODE/scripts/bouchet/vrep_cpu.sbatch
@@ -149,7 +180,7 @@ STAGE=qa sbatch --export=ALL --dependency=afterany:<gate> --job-name=vrep_qa $CO
 STAGE=validate VSIDS="s992200 s993200" sbatch --export=ALL --dependency=afterany:<qa> --array=0-1 --job-name=vrep_val $CODE/scripts/bouchet/vrep_cpu.sbatch
 STAGE=valreport sbatch --export=ALL --dependency=afterany:<val> --job-name=vrep_valrep $CODE/scripts/bouchet/vrep_cpu.sbatch          # -> $S/valrep/valdir/report/validation.{json,md}
 # production, unattended: ONE controller job (CPU): render arrays (vrep_render, nice 200, throttle <= 12) -> synth.qa_gate -> QA -> lists -> E2 causes -> consistency checks (writes $S/valrep/lists/FINAL_OK, then $S/valrep/ctl/DONE)
-export CODE=$S/valrep/code_<sha8> INTERVAL=180 THROTTLE_MAX=12 GPU_H_BUDGET=45; sbatch --export=ALL $CODE/scripts/bouchet/vrep_ctl.sh          # DRY=1: one logged cycle, nothing changed
+export CODE=$S/valrep/code_<sha8> INTERVAL=180 THROTTLE_MAX=12 MAX_RENDER_TASKS=12 GPU_H_BUDGET=45; sbatch --export=ALL $CODE/scripts/bouchet/vrep_ctl.sh          # at most 12 render tasks alive in all arrays together; DRY=1: one logged cycle, nothing changed
 bash scripts/tools/cluster_wait.sh --prefix vrep_ --marker $S/valrep/ctl/DONE          # ONE background command; exit 4 = re-issue the same command
 # the post chain by hand (login node, bash only), e.g. after a controller timeout:
 NORENDER=1 NSHARD=8 bash $CODE/scripts/bouchet/vrep_chain.sh          # qagate array -> qa -> lists -> e2cause -> finalize
