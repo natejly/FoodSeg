@@ -1,0 +1,1643 @@
+{
+ "seed": 20261256,
+ "rule": "category (families merged) stratified by shape kind, ~70/15/15; held-out = 'test'",
+ "counts": {
+  "train": {
+   "meshes": 33,
+   "categories": 32,
+   "kinds": {
+    "bulky": 9,
+    "elongated": 7,
+    "floret": 2,
+    "flat": 11,
+    "piece": 4
+   }
+  },
+  "val": {
+   "meshes": 7,
+   "categories": 7,
+   "kinds": {
+    "elongated": 1,
+    "flat": 2,
+    "piece": 2,
+    "bulky": 2
+   }
+  },
+  "test": {
+   "meshes": 11,
+   "categories": 9,
+   "kinds": {
+    "bulky": 4,
+    "flat": 4,
+    "piece": 2,
+    "elongated": 1
+   }
+  }
+ },
+ "categories": {
+  "train": [
+   "Apple",
+   "Bagel",
+   "Baked_Potato",
+   "Banana",
+   "Breaded_Fish",
+   "Broccoli",
+   "Burger",
+   "Cake",
+   "Carrot",
+   "Cauliflower",
+   "Cinnamon_Roll",
+   "Cookies",
+   "Croissant",
+   "Doughnut",
+   "Egg",
+   "Lobster",
+   "Mango",
+   "Meatloaf",
+   "Melons",
+   "Muffin",
+   "Omelet",
+   "Onion",
+   "Pancake",
+   "Pie",
+   "Pizza",
+   "Salmon_Grill",
+   "Sausages",
+   "Strawberry",
+   "Sweet Potato",
+   "Tofu",
+   "Tortilla",
+   "Waffle"
+  ],
+  "val": [
+   "Corn_Stick",
+   "Crab cake",
+   "Falafel",
+   "Kiwi",
+   "Tomato",
+   "Tomato_slice",
+   "Yeast_bread"
+  ],
+  "test": [
+   "Avocado",
+   "Chicken_Nugget",
+   "Chicken_breast",
+   "Chicken_tender",
+   "Chicken_wings",
+   "Gyoza",
+   "Peach",
+   "Pork_Chop",
+   "Quickbread"
+  ]
+ },
+ "families": [
+  [
+   "Chicken_Nugget",
+   "Chicken_breast",
+   "Chicken_tender",
+   "Chicken_wings"
+  ],
+  [
+   "Tomato",
+   "Tomato_slice"
+  ],
+  [
+   "Baked_Potato",
+   "Sweet Potato"
+  ]
+ ],
+ "meshes": [
+  {
+   "id": "metafood3d_Apple_apple_2",
+   "category": "Apple",
+   "name": "apple",
+   "split": "train",
+   "status": "usable_downranked",
+   "shape_kind": "bulky",
+   "volume_ml": 234.0
+  },
+  {
+   "id": "metafood3d_Avocado_avocado_3",
+   "category": "Avocado",
+   "name": "avocado",
+   "split": "test",
+   "status": "usable",
+   "shape_kind": "bulky",
+   "volume_ml": 83.4
+  },
+  {
+   "id": "metafood3d_Bagel_bagel_2",
+   "category": "Bagel",
+   "name": "bagel",
+   "split": "train",
+   "status": "usable",
+   "shape_kind": "bulky",
+   "volume_ml": 281.1
+  },
+  {
+   "id": "metafood3d_Baked_Potato_potato_1",
+   "category": "Baked_Potato",
+   "name": "baked potato",
+   "split": "train",
+   "status": "usable",
+   "shape_kind": "elongated",
+   "volume_ml": 234.8
+  },
+  {
+   "id": "metafood3d_Banana_banana3",
+   "category": "Banana",
+   "name": "banana",
+   "split": "train",
+   "status": "usable_downranked",
+   "shape_kind": "elongated",
+   "volume_ml": 201.6
+  },
+  {
+   "id": "metafood3d_Breaded_Fish_breaded_fish_3",
+   "category": "Breaded_Fish",
+   "name": "breaded fish",
+   "split": "train",
+   "status": "usable",
+   "shape_kind": "elongated",
+   "volume_ml": 162.4
+  },
+  {
+   "id": "metafood3d_Broccoli_broccoli_3",
+   "category": "Broccoli",
+   "name": "broccoli",
+   "split": "train",
+   "status": "usable",
+   "shape_kind": "floret",
+   "volume_ml": 32.7
+  },
+  {
+   "id": "metafood3d_Brownies_brownies_2",
+   "category": "Brownies",
+   "name": "brownies",
+   "split": "none",
+   "status": "excluded_reject",
+   "shape_kind": "flat",
+   "volume_ml": 84.1
+  },
+  {
+   "id": "metafood3d_Burger_new_burger_1",
+   "category": "Burger",
+   "name": "burger",
+   "split": "train",
+   "status": "usable_downranked",
+   "shape_kind": "bulky",
+   "volume_ml": 445.8
+  },
+  {
+   "id": "metafood3d_Burrito_burrito_2",
+   "category": "Burrito",
+   "name": "burrito",
+   "split": "none",
+   "status": "excluded_reject",
+   "shape_kind": "elongated",
+   "volume_ml": 542.9
+  },
+  {
+   "id": "metafood3d_Cake_cake_4",
+   "category": "Cake",
+   "name": "cake",
+   "split": "train",
+   "status": "usable_downranked",
+   "shape_kind": "elongated",
+   "volume_ml": 148.4
+  },
+  {
+   "id": "metafood3d_Carrot_carrot_3",
+   "category": "Carrot",
+   "name": "carrot",
+   "split": "train",
+   "status": "usable_downranked",
+   "shape_kind": "bulky",
+   "volume_ml": 164.4
+  },
+  {
+   "id": "metafood3d_Cauliflower_new_cauliflower_3",
+   "category": "Cauliflower",
+   "name": "cauliflower",
+   "split": "train",
+   "status": "usable",
+   "shape_kind": "floret",
+   "volume_ml": 79.2
+  },
+  {
+   "id": "metafood3d_Chicken_Nugget_nugget_1",
+   "category": "Chicken_Nugget",
+   "name": "chicken nugget",
+   "split": "test",
+   "status": "usable",
+   "shape_kind": "flat",
+   "volume_ml": 22.5
+  },
+  {
+   "id": "metafood3d_Chicken_Nugget_nugget_2",
+   "category": "Chicken_Nugget",
+   "name": "chicken nugget",
+   "split": "test",
+   "status": "usable_downranked",
+   "shape_kind": "flat",
+   "volume_ml": 22.5
+  },
+  {
+   "id": "metafood3d_Chicken_breast_breast_1",
+   "category": "Chicken_breast",
+   "name": "chicken breast",
+   "split": "test",
+   "status": "usable",
+   "shape_kind": "bulky",
+   "volume_ml": 116.3
+  },
+  {
+   "id": "metafood3d_Chicken_tender_tender_2",
+   "category": "Chicken_tender",
+   "name": "chicken tender",
+   "split": "test",
+   "status": "usable",
+   "shape_kind": "flat",
+   "volume_ml": 45.8
+  },
+  {
+   "id": "metafood3d_Chicken_wings_wings_1",
+   "category": "Chicken_wings",
+   "name": "chicken wings",
+   "split": "test",
+   "status": "usable",
+   "shape_kind": "bulky",
+   "volume_ml": 81.4
+  },
+  {
+   "id": "metafood3d_Chocolate_new_chocolate_1",
+   "category": "Chocolate",
+   "name": "chocolate",
+   "split": "none",
+   "status": "excluded_reject",
+   "shape_kind": "flat",
+   "volume_ml": 55.6
+  },
+  {
+   "id": "metafood3d_Cinnamon_Roll_cinnamon_bun_3",
+   "category": "Cinnamon_Roll",
+   "name": "cinnamon roll",
+   "split": "train",
+   "status": "usable",
+   "shape_kind": "bulky",
+   "volume_ml": 181.7
+  },
+  {
+   "id": "metafood3d_Cookies_cookies_3",
+   "category": "Cookies",
+   "name": "cookies",
+   "split": "train",
+   "status": "usable",
+   "shape_kind": "flat",
+   "volume_ml": 60.3
+  },
+  {
+   "id": "metafood3d_Cookies_cookies_5",
+   "category": "Cookies",
+   "name": "cookies",
+   "split": "train",
+   "status": "usable",
+   "shape_kind": "flat",
+   "volume_ml": 57.8
+  },
+  {
+   "id": "metafood3d_Corn_Stick_corn1",
+   "category": "Corn_Stick",
+   "name": "corn stick",
+   "split": "val",
+   "status": "usable_downranked",
+   "shape_kind": "elongated",
+   "volume_ml": 263.1
+  },
+  {
+   "id": "metafood3d_Crab cake_new_crab_cake_3",
+   "category": "Crab cake",
+   "name": "crab cake",
+   "split": "val",
+   "status": "usable",
+   "shape_kind": "flat",
+   "volume_ml": 28.7
+  },
+  {
+   "id": "metafood3d_Croissant_croissant_3",
+   "category": "Croissant",
+   "name": "croissant",
+   "split": "train",
+   "status": "usable",
+   "shape_kind": "elongated",
+   "volume_ml": 176.6
+  },
+  {
+   "id": "metafood3d_Doughnut_doughnut1",
+   "category": "Doughnut",
+   "name": "doughnut",
+   "split": "train",
+   "status": "usable",
+   "shape_kind": "bulky",
+   "volume_ml": 188.2
+  },
+  {
+   "id": "metafood3d_Egg_new_egg_1",
+   "category": "Egg",
+   "name": "egg",
+   "split": "train",
+   "status": "usable",
+   "shape_kind": "piece",
+   "volume_ml": 53.2
+  },
+  {
+   "id": "metafood3d_Falafel_new_falafel_3",
+   "category": "Falafel",
+   "name": "falafel",
+   "split": "val",
+   "status": "usable_downranked",
+   "shape_kind": "piece",
+   "volume_ml": 30.7
+  },
+  {
+   "id": "metafood3d_Gyoza_new_gyoza_3",
+   "category": "Gyoza",
+   "name": "gyoza",
+   "split": "test",
+   "status": "usable",
+   "shape_kind": "piece",
+   "volume_ml": 31.1
+  },
+  {
+   "id": "metafood3d_Gyoza_new_gyoza_4",
+   "category": "Gyoza",
+   "name": "gyoza",
+   "split": "test",
+   "status": "usable",
+   "shape_kind": "piece",
+   "volume_ml": 20.4
+  },
+  {
+   "id": "metafood3d_Kiwi_new_kiwi_1",
+   "category": "Kiwi",
+   "name": "kiwi",
+   "split": "val",
+   "status": "usable_downranked",
+   "shape_kind": "bulky",
+   "volume_ml": 125.2
+  },
+  {
+   "id": "metafood3d_Lobster_new_lobster_2",
+   "category": "Lobster",
+   "name": "lobster",
+   "split": "train",
+   "status": "usable",
+   "shape_kind": "bulky",
+   "volume_ml": 169.2
+  },
+  {
+   "id": "metafood3d_Mango_new_mango_2",
+   "category": "Mango",
+   "name": "mango",
+   "split": "train",
+   "status": "usable",
+   "shape_kind": "bulky",
+   "volume_ml": 411.4
+  },
+  {
+   "id": "metafood3d_Meatloaf_meatloaf_2",
+   "category": "Meatloaf",
+   "name": "meatloaf",
+   "split": "train",
+   "status": "usable",
+   "shape_kind": "flat",
+   "volume_ml": 91.5
+  },
+  {
+   "id": "metafood3d_Melons_melon_10",
+   "category": "Melons",
+   "name": "melons",
+   "split": "train",
+   "status": "usable_downranked",
+   "shape_kind": "piece",
+   "volume_ml": 41.2
+  },
+  {
+   "id": "metafood3d_Muffin_last_muffin_2",
+   "category": "Muffin",
+   "name": "muffin",
+   "split": "train",
+   "status": "usable",
+   "shape_kind": "piece",
+   "volume_ml": 46.7
+  },
+  {
+   "id": "metafood3d_Omelet_new_omlet_2",
+   "category": "Omelet",
+   "name": "omelet",
+   "split": "train",
+   "status": "usable_downranked",
+   "shape_kind": "flat",
+   "volume_ml": 151.9
+  },
+  {
+   "id": "metafood3d_Onion_new_onion_1",
+   "category": "Onion",
+   "name": "onion",
+   "split": "train",
+   "status": "usable_downranked",
+   "shape_kind": "bulky",
+   "volume_ml": 293.5
+  },
+  {
+   "id": "metafood3d_Pancake_new_pancake_1",
+   "category": "Pancake",
+   "name": "pancake",
+   "split": "train",
+   "status": "usable",
+   "shape_kind": "flat",
+   "volume_ml": 198.2
+  },
+  {
+   "id": "metafood3d_Peach_new_peach_3",
+   "category": "Peach",
+   "name": "peach",
+   "split": "test",
+   "status": "usable_downranked",
+   "shape_kind": "bulky",
+   "volume_ml": 193.1
+  },
+  {
+   "id": "metafood3d_Pie_new_pie_1",
+   "category": "Pie",
+   "name": "pie",
+   "split": "train",
+   "status": "usable",
+   "shape_kind": "flat",
+   "volume_ml": 130.4
+  },
+  {
+   "id": "metafood3d_Pizza_new_pizza_1",
+   "category": "Pizza",
+   "name": "pizza",
+   "split": "train",
+   "status": "usable",
+   "shape_kind": "flat",
+   "volume_ml": 91.6
+  },
+  {
+   "id": "metafood3d_Pork_Chop_pork_chop_2",
+   "category": "Pork_Chop",
+   "name": "pork chop",
+   "split": "test",
+   "status": "usable",
+   "shape_kind": "flat",
+   "volume_ml": 187.0
+  },
+  {
+   "id": "metafood3d_Quickbread_quickbread_2",
+   "category": "Quickbread",
+   "name": "quickbread",
+   "split": "test",
+   "status": "usable",
+   "shape_kind": "elongated",
+   "volume_ml": 106.2
+  },
+  {
+   "id": "metafood3d_Salmon_Grill_new_salmon_1",
+   "category": "Salmon_Grill",
+   "name": "salmon grill",
+   "split": "train",
+   "status": "usable",
+   "shape_kind": "flat",
+   "volume_ml": 147.9
+  },
+  {
+   "id": "metafood3d_Sausages_new_sausage_1",
+   "category": "Sausages",
+   "name": "sausages",
+   "split": "train",
+   "status": "usable",
+   "shape_kind": "elongated",
+   "volume_ml": 90.1
+  },
+  {
+   "id": "metafood3d_Strawberry_strawberry_2",
+   "category": "Strawberry",
+   "name": "strawberry",
+   "split": "train",
+   "status": "usable",
+   "shape_kind": "piece",
+   "volume_ml": 38.5
+  },
+  {
+   "id": "metafood3d_Strawberry_strawberry_3",
+   "category": "Strawberry",
+   "name": "strawberry",
+   "split": "train",
+   "status": "excluded_reject",
+   "shape_kind": "piece",
+   "volume_ml": 49.7
+  },
+  {
+   "id": "metafood3d_Sushi_sushi_3",
+   "category": "Sushi",
+   "name": "sushi",
+   "split": "none",
+   "status": "excluded_reject",
+   "shape_kind": "piece",
+   "volume_ml": 30.7
+  },
+  {
+   "id": "metafood3d_Sweet Potato_new_sweet_potato_3",
+   "category": "Sweet Potato",
+   "name": "sweet potato",
+   "split": "train",
+   "status": "usable_downranked",
+   "shape_kind": "elongated",
+   "volume_ml": 259.3
+  },
+  {
+   "id": "metafood3d_Tofu_new_tofu_3",
+   "category": "Tofu",
+   "name": "tofu",
+   "split": "train",
+   "status": "usable",
+   "shape_kind": "flat",
+   "volume_ml": 20.5
+  },
+  {
+   "id": "metafood3d_Tomato_new_tomato_1",
+   "category": "Tomato",
+   "name": "tomato",
+   "split": "val",
+   "status": "usable",
+   "shape_kind": "bulky",
+   "volume_ml": 88.0
+  },
+  {
+   "id": "metafood3d_Tomato_slice_new_tomato_slice_1",
+   "category": "Tomato_slice",
+   "name": "tomato slice",
+   "split": "val",
+   "status": "usable",
+   "shape_kind": "piece",
+   "volume_ml": 36.1
+  },
+  {
+   "id": "metafood3d_Tortilla_new_tortilla_4",
+   "category": "Tortilla",
+   "name": "tortilla",
+   "split": "train",
+   "status": "usable_downranked",
+   "shape_kind": "flat",
+   "volume_ml": 101.7
+  },
+  {
+   "id": "metafood3d_Waffle_new_waffle_4",
+   "category": "Waffle",
+   "name": "waffle",
+   "split": "train",
+   "status": "usable_downranked",
+   "shape_kind": "flat",
+   "volume_ml": 55.2
+  },
+  {
+   "id": "metafood3d_Yeast_bread_yeast_bread_2",
+   "category": "Yeast_bread",
+   "name": "yeast bread",
+   "split": "val",
+   "status": "usable",
+   "shape_kind": "flat",
+   "volume_ml": 84.2
+  }
+ ],
+ "eval_scenes": {
+  "scans/s901000": {
+   "splits": [
+    "train"
+   ],
+   "n_items": 2
+  },
+  "scans/s901001": {
+   "splits": [
+    "test",
+    "val"
+   ],
+   "n_items": 2
+  },
+  "scans/s901002": {
+   "splits": [
+    "test"
+   ],
+   "n_items": 2
+  },
+  "scans/s901003": {
+   "splits": [
+    "train",
+    "val"
+   ],
+   "n_items": 2
+  },
+  "scans/s901004": {
+   "splits": [
+    "train",
+    "val"
+   ],
+   "n_items": 3
+  },
+  "scans/s901005": {
+   "splits": [
+    "train",
+    "val"
+   ],
+   "n_items": 2
+  },
+  "scans/s901006": {
+   "splits": [
+    "train",
+    "val"
+   ],
+   "n_items": 2
+  },
+  "scans/s901007": {
+   "splits": [
+    "train"
+   ],
+   "n_items": 2
+  },
+  "scans/s901008": {
+   "splits": [
+    "train"
+   ],
+   "n_items": 2
+  },
+  "scans/s901009": {
+   "splits": [
+    "test",
+    "train"
+   ],
+   "n_items": 2
+  },
+  "scans/s901010": {
+   "splits": [
+    "test",
+    "train"
+   ],
+   "n_items": 4
+  },
+  "scans/s901011": {
+   "splits": [
+    "test"
+   ],
+   "n_items": 5
+  },
+  "scans/s900000": {
+   "splits": [
+    "train"
+   ],
+   "n_items": 4
+  },
+  "scans/s900001": {
+   "splits": [
+    "test"
+   ],
+   "n_items": 2
+  },
+  "scans/s900002": {
+   "splits": [
+    "none(excluded)",
+    "train",
+    "val"
+   ],
+   "n_items": 4
+  },
+  "scans/s900003": {
+   "splits": [
+    "none(excluded)",
+    "train"
+   ],
+   "n_items": 4
+  },
+  "scans/s900004": {
+   "splits": [
+    "none(excluded)",
+    "val"
+   ],
+   "n_items": 4
+  },
+  "scans/s900005": {
+   "splits": [
+    "none(excluded)",
+    "train",
+    "val"
+   ],
+   "n_items": 4
+  },
+  "scans/s900006": {
+   "splits": [
+    "test",
+    "train",
+    "val"
+   ],
+   "n_items": 3
+  },
+  "scans/s900007": {
+   "splits": [
+    "test",
+    "train"
+   ],
+   "n_items": 2
+  },
+  "scans/s900008": {
+   "splits": [
+    "test",
+    "train",
+    "val"
+   ],
+   "n_items": 4
+  },
+  "scans/s900009": {
+   "splits": [
+    "none(excluded)",
+    "train",
+    "val"
+   ],
+   "n_items": 3
+  },
+  "scans/s900010": {
+   "splits": [
+    "train"
+   ],
+   "n_items": 2
+  },
+  "scans/s900011": {
+   "splits": [
+    "train",
+    "train(excluded)",
+    "val"
+   ],
+   "n_items": 4
+  },
+  "scans/s902000": {
+   "splits": [
+    "test",
+    "train",
+    "val"
+   ],
+   "n_items": 5
+  },
+  "scans/s902001": {
+   "splits": [
+    "test",
+    "train",
+    "val"
+   ],
+   "n_items": 3
+  },
+  "scans/s902002": {
+   "splits": [
+    "test",
+    "train",
+    "val"
+   ],
+   "n_items": 5
+  },
+  "scans/s902003": {
+   "splits": [
+    "test",
+    "train",
+    "val"
+   ],
+   "n_items": 4
+  },
+  "scans/s902004": {
+   "splits": [
+    "test",
+    "train",
+    "val"
+   ],
+   "n_items": 3
+  },
+  "scans/s902005": {
+   "splits": [
+    "test",
+    "train"
+   ],
+   "n_items": 4
+  },
+  "scans/s902006": {
+   "splits": [
+    "test",
+    "train"
+   ],
+   "n_items": 3
+  },
+  "scans/s902007": {
+   "splits": [
+    "test",
+    "train",
+    "val"
+   ],
+   "n_items": 4
+  },
+  "scans/s902008": {
+   "splits": [
+    "test",
+    "train",
+    "val"
+   ],
+   "n_items": 5
+  },
+  "scans/s902009": {
+   "splits": [
+    "test",
+    "train"
+   ],
+   "n_items": 3
+  },
+  "scans/s902010": {
+   "splits": [
+    "test",
+    "train"
+   ],
+   "n_items": 4
+  },
+  "scans/s902011": {
+   "splits": [
+    "test",
+    "train",
+    "val"
+   ],
+   "n_items": 3
+  },
+  "scans/s902012": {
+   "splits": [
+    "test",
+    "train"
+   ],
+   "n_items": 3
+  },
+  "scans/s902013": {
+   "splits": [
+    "test",
+    "train",
+    "val"
+   ],
+   "n_items": 3
+  },
+  "scans/s902014": {
+   "splits": [
+    "test",
+    "train",
+    "val"
+   ],
+   "n_items": 5
+  },
+  "scans/s902015": {
+   "splits": [
+    "test"
+   ],
+   "n_items": 1
+  },
+  "scans/s902016": {
+   "splits": [
+    "test",
+    "train",
+    "val"
+   ],
+   "n_items": 5
+  },
+  "scans/s902017": {
+   "splits": [
+    "test",
+    "train"
+   ],
+   "n_items": 3
+  },
+  "scans/s902018": {
+   "splits": [
+    "train",
+    "val"
+   ],
+   "n_items": 3
+  },
+  "scans/s902019": {
+   "splits": [
+    "test"
+   ],
+   "n_items": 3
+  },
+  "scans/s902020": {
+   "splits": [
+    "test",
+    "val"
+   ],
+   "n_items": 4
+  },
+  "scans/s902021": {
+   "splits": [
+    "test",
+    "train",
+    "val"
+   ],
+   "n_items": 5
+  },
+  "scans/s902022": {
+   "splits": [
+    "train",
+    "val"
+   ],
+   "n_items": 3
+  },
+  "scans/s902023": {
+   "splits": [
+    "train"
+   ],
+   "n_items": 3
+  },
+  "scans/s902024": {
+   "splits": [
+    "train"
+   ],
+   "n_items": 3
+  },
+  "scans/s902025": {
+   "splits": [
+    "train",
+    "val"
+   ],
+   "n_items": 3
+  },
+  "scans/s902026": {
+   "splits": [
+    "test",
+    "train",
+    "val"
+   ],
+   "n_items": 5
+  },
+  "scans/s902027": {
+   "splits": [
+    "test",
+    "train",
+    "val"
+   ],
+   "n_items": 4
+  },
+  "scans/s902028": {
+   "splits": [
+    "train"
+   ],
+   "n_items": 3
+  },
+  "scans/s902029": {
+   "splits": [
+    "test",
+    "train"
+   ],
+   "n_items": 3
+  },
+  "scans/s902030": {
+   "splits": [
+    "train",
+    "val"
+   ],
+   "n_items": 3
+  },
+  "scans/s902031": {
+   "splits": [
+    "test",
+    "train"
+   ],
+   "n_items": 3
+  },
+  "scans/s902032": {
+   "splits": [
+    "train"
+   ],
+   "n_items": 3
+  },
+  "scans/s902033": {
+   "splits": [
+    "test",
+    "train",
+    "val"
+   ],
+   "n_items": 3
+  },
+  "scans/s902034": {
+   "splits": [
+    "test",
+    "train"
+   ],
+   "n_items": 3
+  },
+  "scans/s902035": {
+   "splits": [
+    "test",
+    "train"
+   ],
+   "n_items": 3
+  },
+  "scans/s902036": {
+   "splits": [
+    "train",
+    "val"
+   ],
+   "n_items": 3
+  },
+  "scans/s902037": {
+   "splits": [
+    "test",
+    "train"
+   ],
+   "n_items": 3
+  },
+  "scans/s902038": {
+   "splits": [
+    "train"
+   ],
+   "n_items": 3
+  },
+  "scans/s902039": {
+   "splits": [
+    "test",
+    "train"
+   ],
+   "n_items": 3
+  },
+  "scans/s902040": {
+   "splits": [
+    "train",
+    "val"
+   ],
+   "n_items": 3
+  },
+  "scans/s902041": {
+   "splits": [
+    "test",
+    "train",
+    "val"
+   ],
+   "n_items": 3
+  },
+  "scans/s902042": {
+   "splits": [
+    "test",
+    "train"
+   ],
+   "n_items": 3
+  },
+  "scans/s902043": {
+   "splits": [
+    "test",
+    "train",
+    "val"
+   ],
+   "n_items": 3
+  },
+  "scans/s902044": {
+   "splits": [
+    "test",
+    "train"
+   ],
+   "n_items": 3
+  },
+  "scans/s902045": {
+   "splits": [
+    "test",
+    "train"
+   ],
+   "n_items": 2
+  },
+  "scans/s902046": {
+   "splits": [
+    "train",
+    "val"
+   ],
+   "n_items": 2
+  },
+  "scans/s902047": {
+   "splits": [
+    "train",
+    "val"
+   ],
+   "n_items": 5
+  },
+  "scans/s902048": {
+   "splits": [
+    "test",
+    "train"
+   ],
+   "n_items": 3
+  },
+  "scans/s902049": {
+   "splits": [
+    "train",
+    "val"
+   ],
+   "n_items": 2
+  },
+  "scans/s902050": {
+   "splits": [
+    "train",
+    "val"
+   ],
+   "n_items": 6
+  },
+  "scans/s902051": {
+   "splits": [
+    "test",
+    "train"
+   ],
+   "n_items": 2
+  },
+  "scans/s902052": {
+   "splits": [
+    "train"
+   ],
+   "n_items": 2
+  },
+  "scans/s902053": {
+   "splits": [
+    "train"
+   ],
+   "n_items": 2
+  },
+  "scans/s902054": {
+   "splits": [
+    "train",
+    "val"
+   ],
+   "n_items": 4
+  },
+  "scans/s902055": {
+   "splits": [
+    "train"
+   ],
+   "n_items": 2
+  },
+  "scans/s902056": {
+   "splits": [
+    "test",
+    "train"
+   ],
+   "n_items": 3
+  },
+  "scans/s902057": {
+   "splits": [
+    "train"
+   ],
+   "n_items": 5
+  },
+  "scans/s902058": {
+   "splits": [
+    "train",
+    "val"
+   ],
+   "n_items": 5
+  },
+  "scans/s902059": {
+   "splits": [
+    "train",
+    "val"
+   ],
+   "n_items": 4
+  },
+  "scans/s903000": {
+   "splits": [
+    "test",
+    "train"
+   ],
+   "n_items": 5
+  },
+  "scans/s903001": {
+   "splits": [
+    "test",
+    "val"
+   ],
+   "n_items": 2
+  },
+  "scans/s903002": {
+   "splits": [
+    "train",
+    "val"
+   ],
+   "n_items": 2
+  },
+  "scans/s903003": {
+   "splits": [
+    "test",
+    "train",
+    "val"
+   ],
+   "n_items": 3
+  },
+  "scans/s903004": {
+   "splits": [
+    "test",
+    "train"
+   ],
+   "n_items": 4
+  },
+  "scans/s903005": {
+   "splits": [
+    "test",
+    "train"
+   ],
+   "n_items": 2
+  },
+  "scans/s903006": {
+   "splits": [
+    "test",
+    "train"
+   ],
+   "n_items": 5
+  },
+  "scans/s903007": {
+   "splits": [
+    "train",
+    "val"
+   ],
+   "n_items": 2
+  },
+  "scans/s903008": {
+   "splits": [
+    "test",
+    "val"
+   ],
+   "n_items": 4
+  },
+  "scans/s903009": {
+   "splits": [
+    "train"
+   ],
+   "n_items": 2
+  },
+  "scans/s903010": {
+   "splits": [
+    "train",
+    "val"
+   ],
+   "n_items": 2
+  },
+  "scans/s903011": {
+   "splits": [
+    "train",
+    "val"
+   ],
+   "n_items": 5
+  },
+  "scans/s903012": {
+   "splits": [
+    "test",
+    "val"
+   ],
+   "n_items": 3
+  },
+  "scans/s903013": {
+   "splits": [
+    "val"
+   ],
+   "n_items": 5
+  },
+  "scans/s903014": {
+   "splits": [
+    "train",
+    "val"
+   ],
+   "n_items": 3
+  },
+  "scans/s903015": {
+   "splits": [
+    "train"
+   ],
+   "n_items": 2
+  },
+  "scans/s903016": {
+   "splits": [
+    "train"
+   ],
+   "n_items": 3
+  },
+  "scans/s903017": {
+   "splits": [
+    "train",
+    "val"
+   ],
+   "n_items": 4
+  },
+  "scans/s903018": {
+   "splits": [
+    "train",
+    "val"
+   ],
+   "n_items": 3
+  },
+  "scans/s903019": {
+   "splits": [
+    "train",
+    "val"
+   ],
+   "n_items": 2
+  },
+  "scans/s903020": {
+   "splits": [
+    "test",
+    "val"
+   ],
+   "n_items": 2
+  },
+  "scans/s903021": {
+   "splits": [
+    "test",
+    "train"
+   ],
+   "n_items": 2
+  },
+  "scans/s903022": {
+   "splits": [
+    "train",
+    "val"
+   ],
+   "n_items": 3
+  },
+  "scans/s903023": {
+   "splits": [
+    "test",
+    "val"
+   ],
+   "n_items": 2
+  },
+  "scans/s903024": {
+   "splits": [
+    "train"
+   ],
+   "n_items": 3
+  },
+  "scans/s903025": {
+   "splits": [
+    "test",
+    "train",
+    "val"
+   ],
+   "n_items": 3
+  },
+  "scans/s903026": {
+   "splits": [
+    "train",
+    "val"
+   ],
+   "n_items": 3
+  },
+  "scans/s903027": {
+   "splits": [
+    "test"
+   ],
+   "n_items": 2
+  },
+  "scans/s903028": {
+   "splits": [
+    "test",
+    "train",
+    "val"
+   ],
+   "n_items": 4
+  },
+  "scans/s903029": {
+   "splits": [
+    "test",
+    "train"
+   ],
+   "n_items": 2
+  },
+  "scans/s903030": {
+   "splits": [
+    "test",
+    "train",
+    "val"
+   ],
+   "n_items": 4
+  },
+  "scans/s903031": {
+   "splits": [
+    "train",
+    "val"
+   ],
+   "n_items": 2
+  },
+  "scans/s903032": {
+   "splits": [
+    "train",
+    "val"
+   ],
+   "n_items": 4
+  },
+  "scans/s903033": {
+   "splits": [
+    "train"
+   ],
+   "n_items": 3
+  },
+  "scans/s903034": {
+   "splits": [
+    "test",
+    "train"
+   ],
+   "n_items": 6
+  },
+  "scans/s903035": {
+   "splits": [
+    "train",
+    "val"
+   ],
+   "n_items": 3
+  },
+  "scans/s903036": {
+   "splits": [
+    "test",
+    "train",
+    "val"
+   ],
+   "n_items": 4
+  },
+  "scans/s903037": {
+   "splits": [
+    "train",
+    "val"
+   ],
+   "n_items": 4
+  },
+  "scans/s903038": {
+   "splits": [
+    "train",
+    "val"
+   ],
+   "n_items": 4
+  },
+  "scans/s903039": {
+   "splits": [
+    "test",
+    "train"
+   ],
+   "n_items": 2
+  },
+  "scans/s903040": {
+   "splits": [
+    "train",
+    "val"
+   ],
+   "n_items": 3
+  },
+  "scans/s903041": {
+   "splits": [
+    "test",
+    "val"
+   ],
+   "n_items": 2
+  },
+  "scans/s903042": {
+   "splits": [
+    "train"
+   ],
+   "n_items": 2
+  },
+  "scans/s903043": {
+   "splits": [
+    "val"
+   ],
+   "n_items": 2
+  },
+  "scans/s903044": {
+   "splits": [
+    "test",
+    "train"
+   ],
+   "n_items": 2
+  },
+  "scans/s903045": {
+   "splits": [
+    "test",
+    "train",
+    "val"
+   ],
+   "n_items": 4
+  },
+  "scans/s903046": {
+   "splits": [
+    "train",
+    "val"
+   ],
+   "n_items": 3
+  },
+  "scans/s903047": {
+   "splits": [
+    "train"
+   ],
+   "n_items": 2
+  },
+  "scans/s903048": {
+   "splits": [
+    "train"
+   ],
+   "n_items": 2
+  },
+  "scans/s903049": {
+   "splits": [
+    "train",
+    "val"
+   ],
+   "n_items": 4
+  },
+  "scans/s903050": {
+   "splits": [
+    "train",
+    "val"
+   ],
+   "n_items": 3
+  },
+  "scans/s903051": {
+   "splits": [
+    "val"
+   ],
+   "n_items": 4
+  },
+  "scans/s903052": {
+   "splits": [
+    "test",
+    "train"
+   ],
+   "n_items": 2
+  },
+  "scans/s903053": {
+   "splits": [
+    "test",
+    "val"
+   ],
+   "n_items": 5
+  },
+  "scans/s903054": {
+   "splits": [
+    "train"
+   ],
+   "n_items": 2
+  },
+  "scans/s903055": {
+   "splits": [
+    "train",
+    "val"
+   ],
+   "n_items": 2
+  },
+  "scans/s903056": {
+   "splits": [
+    "test",
+    "train",
+    "val"
+   ],
+   "n_items": 5
+  },
+  "scans/s903057": {
+   "splits": [
+    "val"
+   ],
+   "n_items": 3
+  },
+  "scans/s903058": {
+   "splits": [
+    "train",
+    "val"
+   ],
+   "n_items": 3
+  },
+  "scans/s903059": {
+   "splits": [
+    "test"
+   ],
+   "n_items": 3
+  }
+ },
+ "eval_scene_split_summary": {
+  "train": 23,
+  "test,val": 9,
+  "test": 7,
+  "train,val": 38,
+  "test,train": 31,
+  "none(excluded),train,val": 3,
+  "none(excluded),train": 1,
+  "none(excluded),val": 1,
+  "test,train,val": 26,
+  "train,train(excluded),val": 1,
+  "val": 4
+ },
+ "eval_scenes_heldout_only": [
+  "scans/s900001",
+  "scans/s901002",
+  "scans/s901011",
+  "scans/s902015",
+  "scans/s902019",
+  "scans/s903027",
+  "scans/s903059"
+ ]
+}

@@ -1,0 +1,12 @@
+{
+ "extracted": 56,
+ "missing": [],
+ "case_fixes": {
+  "Peach/new_peach_3": [
+   "peach_3.mtl: map"
+  ],
+  "Tomato/new_tomato_1": [
+   "tomato_1.mtl: map"
+  ]
+ }
+}

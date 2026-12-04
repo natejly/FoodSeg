@@ -1,0 +1,90 @@
+{
+ "rejects": [
+  {
+   "id": "metafood3d_Burrito_burrito_2",
+   "reason": "uv_cov 0.99 with frac_grey 0.63, chroma 7.8, lum_std 13.8, hf_std 8.16 (highest): a grey smeared atlas; thumbnail reads as a wood/stone block, not a burrito"
+  },
+  {
+   "id": "metafood3d_Brownies_brownies_2",
+   "reason": "frac_bluegreen 0.405 (next highest 0.129), mean b* -7.4 (blue cast) on a dark L 16.5 texture: renders lavender/pink; sheet shows a purple-blue slab"
+  },
+  {
+   "id": "metafood3d_Chocolate_new_chocolate_1",
+   "reason": "frac_grey 0.60 and frac_bluegreen 0.103, mean a* -3.4: green-shifted chocolate; sheet shows a pale yellow-white bar with dark edge"
+  },
+  {
+   "id": "metafood3d_Sushi_sushi_3",
+   "reason": "frac_bluegreen 0.105, a* -5.9, chroma 11.6: cyan-tinted rice, thumbnail strongly blue-white"
+  },
+  {
+   "id": "metafood3d_Strawberry_strawberry_3",
+   "reason": "frac_bluegreen 0.129 (highest after brownies): teal-blue calyx, not a plausible leaf colour"
+  }
+ ],
+ "downrank": [
+  {
+   "id": "metafood3d_Waffle_new_waffle_4",
+   "reason": "frac_bluegreen 0.026, blue speckle visible on the grid in the sheet"
+  },
+  {
+   "id": "metafood3d_Peach_new_peach_3",
+   "reason": "lowest hf_std 1.89 (mush at 64 spp) and purple-brown blotches; pilot peach rendered purple blotchy"
+  },
+  {
+   "id": "metafood3d_Sweet Potato_new_sweet_potato_3",
+   "reason": "dark purple blotchy skin, L 24.9, hf_std 2.21"
+  },
+  {
+   "id": "metafood3d_Kiwi_new_kiwi_1",
+   "reason": "hf_std 2.04, L 22.5, frac_bluegreen 0.058, frac_grey 0.51: dull low-detail texture; pilot kiwi rendered yellow"
+  },
+  {
+   "id": "metafood3d_Falafel_new_falafel_3",
+   "reason": "very dark and low chroma: L 13.8, chroma 10.4"
+  },
+  {
+   "id": "metafood3d_Onion_new_onion_1",
+   "reason": "L 16.8, chroma 11.8: dark purple, reads as under-exposed"
+  },
+  {
+   "id": "metafood3d_Apple_apple_2",
+   "reason": "purple-red blotch cast in sheet, L 27.2"
+  },
+  {
+   "id": "metafood3d_Cake_cake_4",
+   "reason": "uv_cov 0.99 with frac_grey 0.53 and chroma 9.3: largely grey atlas"
+  },
+  {
+   "id": "metafood3d_Melons_melon_10",
+   "reason": "chroma 65.1 (max), lum_std 9.9 (near-flat): over-saturated flat texture"
+  },
+  {
+   "id": "metafood3d_Chicken_Nugget_nugget_2",
+   "reason": "identical texture stats to nugget_1 (duplicate)"
+  },
+  {
+   "id": "metafood3d_Banana_banana3",
+   "reason": "oversized: 21.0 cm extent"
+  },
+  {
+   "id": "metafood3d_Omelet_new_omlet_2",
+   "reason": "oversized: 20.2 cm extent, 294 mL"
+  },
+  {
+   "id": "metafood3d_Tortilla_new_tortilla_4",
+   "reason": "oversized: 19.1 cm extent"
+  },
+  {
+   "id": "metafood3d_Corn_Stick_corn1",
+   "reason": "oversized: 18.8 cm extent, 263 mL"
+  },
+  {
+   "id": "metafood3d_Carrot_carrot_3",
+   "reason": "oversized: 18.1 cm extent"
+  },
+  {
+   "id": "metafood3d_Burger_new_burger_1",
+   "reason": "446 mL: larger than most items (kept, but dominates a plate)"
+  }
+ ]
+}

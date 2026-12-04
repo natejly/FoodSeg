@@ -1,0 +1,200 @@
+[
+ {
+  "id": "metafood3d_Avocado_avocado_4",
+  "ok": true,
+  "n_parts": 12,
+  "hull_sum_over_mesh_volume": 1.1715051276964006
+ },
+ {
+  "id": "metafood3d_Bagel_bagel_1",
+  "ok": true,
+  "n_parts": 8,
+  "hull_sum_over_mesh_volume": 1.1021912528922302
+ },
+ {
+  "id": "metafood3d_Bagel_bagel_3",
+  "ok": true,
+  "n_parts": 11,
+  "hull_sum_over_mesh_volume": 1.0868361918097014
+ },
+ {
+  "id": "metafood3d_Breaded_Fish_breaded_fish_1",
+  "ok": true,
+  "n_parts": 12,
+  "hull_sum_over_mesh_volume": 1.401941802838237
+ },
+ {
+  "id": "metafood3d_Breaded_Fish_breaded_fish_2",
+  "ok": true,
+  "n_parts": 12,
+  "hull_sum_over_mesh_volume": 1.5330660413816022
+ },
+ {
+  "id": "metafood3d_Broccoli_broccoli_2",
+  "ok": true,
+  "n_parts": 12,
+  "hull_sum_over_mesh_volume": 1.4890911562827602
+ },
+ {
+  "id": "metafood3d_Brownies_brownies_1",
+  "ok": true,
+  "n_parts": 8,
+  "hull_sum_over_mesh_volume": 1.1055350712541063
+ },
+ {
+  "id": "metafood3d_Brownies_brownies_3",
+  "ok": true,
+  "n_parts": 12,
+  "hull_sum_over_mesh_volume": 1.1324273624593466
+ },
+ {
+  "id": "metafood3d_Carrot_carrot_1",
+  "ok": true,
+  "n_parts": 1,
+  "hull_sum_over_mesh_volume": 1.3206619187848176
+ },
+ {
+  "id": "metafood3d_Cauliflower_new_cauliflower_2",
+  "ok": true,
+  "n_parts": 12,
+  "hull_sum_over_mesh_volume": 1.2654904406071403
+ },
+ {
+  "id": "metafood3d_Chicken_Nugget_new_chicken_nugget_2",
+  "ok": true,
+  "n_parts": 12,
+  "hull_sum_over_mesh_volume": 1.2104949915309617
+ },
+ {
+  "id": "metafood3d_Chicken_breast_breast_2",
+  "ok": true,
+  "n_parts": 12,
+  "hull_sum_over_mesh_volume": 1.3989059314881083
+ },
+ {
+  "id": "metafood3d_Chicken_tender_tender_1",
+  "ok": true,
+  "n_parts": 12,
+  "hull_sum_over_mesh_volume": 1.4177066308821857
+ },
+ {
+  "id": "metafood3d_Chocolate_new_chocolate_4",
+  "ok": true,
+  "n_parts": 11,
+  "hull_sum_over_mesh_volume": 1.1677518833907174
+ },
+ {
+  "id": "metafood3d_Cinnamon_Roll_cinnamon_bun_1",
+  "ok": true,
+  "n_parts": 12,
+  "hull_sum_over_mesh_volume": 1.212211658241955
+ },
+ {
+  "id": "metafood3d_Cookies_cookies_4",
+  "ok": true,
+  "n_parts": 12,
+  "hull_sum_over_mesh_volume": 1.2543697761927677
+ },
+ {
+  "id": "metafood3d_Corn_Stick_corn2",
+  "ok": true,
+  "n_parts": 1,
+  "hull_sum_over_mesh_volume": 1.1638201720195105
+ },
+ {
+  "id": "metafood3d_Crab cake_new_crab_cake_1",
+  "ok": true,
+  "n_parts": 9,
+  "hull_sum_over_mesh_volume": 1.1078757106364088
+ },
+ {
+  "id": "metafood3d_Mango_new_mango_3",
+  "ok": true,
+  "n_parts": 6,
+  "hull_sum_over_mesh_volume": 1.1345385596428152
+ },
+ {
+  "id": "metafood3d_Meatloaf_meatloaf_3",
+  "ok": true,
+  "n_parts": 5,
+  "hull_sum_over_mesh_volume": 1.2013735309908
+ },
+ {
+  "id": "metafood3d_Melons_melon_1",
+  "ok": true,
+  "n_parts": 12,
+  "hull_sum_over_mesh_volume": 1.0817999594585097
+ },
+ {
+  "id": "metafood3d_Melons_melon_12",
+  "ok": true,
+  "n_parts": 9,
+  "hull_sum_over_mesh_volume": 1.104238071520121
+ },
+ {
+  "id": "metafood3d_Onion_new_onion_2",
+  "ok": true,
+  "n_parts": 6,
+  "hull_sum_over_mesh_volume": 1.092437675593571
+ },
+ {
+  "id": "metafood3d_Pancake_new_pancake_4",
+  "ok": true,
+  "n_parts": 2,
+  "hull_sum_over_mesh_volume": 1.2481002898787918
+ },
+ {
+  "id": "metafood3d_Peach_new_peach_1",
+  "ok": true,
+  "n_parts": 12,
+  "hull_sum_over_mesh_volume": 1.0150390031307988
+ },
+ {
+  "id": "metafood3d_Quickbread_quickbread_1",
+  "ok": true,
+  "n_parts": 8,
+  "hull_sum_over_mesh_volume": 1.0306754754063563
+ },
+ {
+  "id": "metafood3d_Salmon_Grill_new_salmon_2",
+  "ok": true,
+  "n_parts": 9,
+  "hull_sum_over_mesh_volume": 1.1941531660466647
+ },
+ {
+  "id": "metafood3d_Strawberry_new_strawberry_1",
+  "ok": true,
+  "n_parts": 12,
+  "hull_sum_over_mesh_volume": 1.1431397391201896
+ },
+ {
+  "id": "metafood3d_Sweet Potato_new_sweet_potato_1",
+  "ok": true,
+  "n_parts": 2,
+  "hull_sum_over_mesh_volume": 1.098073171656366
+ },
+ {
+  "id": "metafood3d_Sweet Potato_new_sweet_potato_2",
+  "ok": true,
+  "n_parts": 1,
+  "hull_sum_over_mesh_volume": 1.0986934155942636
+ },
+ {
+  "id": "metafood3d_Tofu_new_tofu_1",
+  "ok": true,
+  "n_parts": 5,
+  "hull_sum_over_mesh_volume": 1.0856538470324484
+ },
+ {
+  "id": "metafood3d_Tomato_new_tomato_2",
+  "ok": true,
+  "n_parts": 4,
+  "hull_sum_over_mesh_volume": 1.0536587028928444
+ },
+ {
+  "id": "metafood3d_Yeast_bread_yeast_bread_1",
+  "ok": true,
+  "n_parts": 5,
+  "hull_sum_over_mesh_volume": 1.2424352255407993
+ }
+]

@@ -1,0 +1,80 @@
+[
+ {
+  "id": "metafood3d_Breaded_Fish_new_breaded_fish_2",
+  "ok": true,
+  "n_parts": 12,
+  "hull_sum_over_mesh_volume": 1.2783193270706785
+ },
+ {
+  "id": "metafood3d_Burger_new_burger_4",
+  "ok": true,
+  "n_parts": 12,
+  "hull_sum_over_mesh_volume": 1.260033850159224
+ },
+ {
+  "id": "metafood3d_Cabbage_cabbage_2",
+  "ok": true,
+  "n_parts": 12,
+  "hull_sum_over_mesh_volume": 1.3017191337487715
+ },
+ {
+  "id": "metafood3d_Cereal bars_new_cereal_bar_1",
+  "ok": true,
+  "n_parts": 5,
+  "hull_sum_over_mesh_volume": 1.2694953506550595
+ },
+ {
+  "id": "metafood3d_Cereal bars_new_cereal_bar_2",
+  "ok": true,
+  "n_parts": 6,
+  "hull_sum_over_mesh_volume": 1.223350344904539
+ },
+ {
+  "id": "metafood3d_Chicken_breast_breast_3",
+  "ok": true,
+  "n_parts": 12,
+  "hull_sum_over_mesh_volume": 1.4876274206177436
+ },
+ {
+  "id": "metafood3d_Chicken_thighs_thigh_5",
+  "ok": true,
+  "n_parts": 12,
+  "hull_sum_over_mesh_volume": 1.401176414696217
+ },
+ {
+  "id": "metafood3d_Cinnamon_Roll_cinnamon_bun_2",
+  "ok": true,
+  "n_parts": 12,
+  "hull_sum_over_mesh_volume": 1.2890809881840517
+ },
+ {
+  "id": "metafood3d_Frankfurter_Sandwich_frank_sandwich_1",
+  "ok": true,
+  "n_parts": 12,
+  "hull_sum_over_mesh_volume": 1.3881641697671194
+ },
+ {
+  "id": "metafood3d_Frankfurter_Sandwich_frank_sandwich_4",
+  "ok": true,
+  "n_parts": 12,
+  "hull_sum_over_mesh_volume": 1.1633048495788687
+ },
+ {
+  "id": "metafood3d_Melons_melon_4",
+  "ok": true,
+  "n_parts": 12,
+  "hull_sum_over_mesh_volume": 1.1281163566619727
+ },
+ {
+  "id": "metafood3d_Onion_new_onion_3",
+  "ok": true,
+  "n_parts": 12,
+  "hull_sum_over_mesh_volume": 1.7356115856734882
+ },
+ {
+  "id": "metafood3d_Waffle_waffle_6",
+  "ok": true,
+  "n_parts": 12,
+  "hull_sum_over_mesh_volume": 1.5899915222751522
+ }
+]

@@ -1,0 +1,908 @@
+{
+ "stats": {
+  "objects": 299,
+  "watertight": 126,
+  "vol_agree_15pct": 123,
+  "after_filters": 89,
+  "categories": 52,
+  "selected": 56
+ },
+ "selected": [
+  {
+   "key": "Apple__apple_2",
+   "category": "Apple",
+   "food_type": "apple_2",
+   "inst": "apple_2",
+   "mesh_vol_ml": 234.01265979978112,
+   "vol_gt_ml": 234.01,
+   "weight_g": 195.0,
+   "density": 0.8332882510153085,
+   "extent_cm": [
+    7.7,
+    7.3,
+    7.8
+   ],
+   "agree": 1.1366179997196468e-05
+  },
+  {
+   "key": "Avocado__avocado_3",
+   "category": "Avocado",
+   "food_type": "avocado_3",
+   "inst": "avocado_3",
+   "mesh_vol_ml": 83.4191591100203,
+   "vol_gt_ml": 83.42,
+   "weight_g": 82.0,
+   "density": 0.9829876118968234,
+   "extent_cm": [
+    7.0,
+    8.7,
+    3.7
+   ],
+   "agree": 1.008019635218016e-05
+  },
+  {
+   "key": "Bagel__bagel_2",
+   "category": "Bagel",
+   "food_type": "bagel_2",
+   "inst": "bagel_2",
+   "mesh_vol_ml": 281.0901442063148,
+   "vol_gt_ml": 281.09,
+   "weight_g": 92.0,
+   "density": 0.32729713900062524,
+   "extent_cm": [
+    11.5,
+    10.9,
+    4.2
+   ],
+   "agree": 5.130254181473504e-07
+  },
+  {
+   "key": "Baked_Potato__potato_1",
+   "category": "Baked_Potato",
+   "food_type": "Potato_1",
+   "inst": "potato_1",
+   "mesh_vol_ml": 234.79134353858663,
+   "vol_gt_ml": 234.79,
+   "weight_g": 230.0,
+   "density": 0.9795931848833294,
+   "extent_cm": [
+    7.0,
+    11.9,
+    5.3
+   ],
+   "agree": 5.722299018851018e-06
+  },
+  {
+   "key": "Banana__banana3",
+   "category": "Banana",
+   "food_type": "Banana3",
+   "inst": "banana3",
+   "mesh_vol_ml": 201.58306073173733,
+   "vol_gt_ml": 201.58,
+   "weight_g": 187.0,
+   "density": 0.9276573106946512,
+   "extent_cm": [
+    8.4,
+    21.0,
+    4.5
+   ],
+   "agree": 1.5183707398058743e-05
+  },
+  {
+   "key": "Breaded_Fish__breaded_fish_3",
+   "category": "Breaded_Fish",
+   "food_type": "breaded_fish_3",
+   "inst": "breaded_fish_3",
+   "mesh_vol_ml": 162.40991751455658,
+   "vol_gt_ml": 162.41,
+   "weight_g": 109.0,
+   "density": 0.6711412804592458,
+   "extent_cm": [
+    8.2,
+    15.3,
+    6.7
+   ],
+   "agree": 5.078840182859423e-07
+  },
+  {
+   "key": "Broccoli__broccoli_3",
+   "category": "Broccoli",
+   "food_type": "Broccoli_3",
+   "inst": "broccoli_3",
+   "mesh_vol_ml": 32.69864455722976,
+   "vol_gt_ml": 32.7,
+   "weight_g": 20.0,
+   "density": 0.6116461483593192,
+   "extent_cm": [
+    5.2,
+    5.4,
+    4.5
+   ],
+   "agree": 4.145084924278564e-05
+  },
+  {
+   "key": "Brownies__brownies_2",
+   "category": "Brownies",
+   "food_type": "Brownies_2",
+   "inst": "brownies_2",
+   "mesh_vol_ml": 84.1016327110332,
+   "vol_gt_ml": 84.1,
+   "weight_g": 97.0,
+   "density": 1.1533664314613796,
+   "extent_cm": [
+    6.5,
+    6.6,
+    2.5
+   ],
+   "agree": 1.9413924295053064e-05
+  },
+  {
+   "key": "Burger__new_burger_1",
+   "category": "Burger",
+   "food_type": "new_burger_1",
+   "inst": "new_burger_1",
+   "mesh_vol_ml": 445.76224019790106,
+   "vol_gt_ml": 445.76,
+   "weight_g": 200.0,
+   "density": 0.4486696762633098,
+   "extent_cm": [
+    13.9,
+    12.6,
+    7.2
+   ],
+   "agree": 5.025569591365908e-06
+  },
+  {
+   "key": "Burrito__burrito_2",
+   "category": "Burrito",
+   "food_type": "burrito_2",
+   "inst": "burrito_2",
+   "mesh_vol_ml": 542.8741331163578,
+   "vol_gt_ml": 542.87,
+   "weight_g": 535.0,
+   "density": 0.9854954719040369,
+   "extent_cm": [
+    8.7,
+    18.3,
+    5.5
+   ],
+   "agree": 7.61345507727107e-06
+  },
+  {
+   "key": "Cake__cake_4",
+   "category": "Cake",
+   "food_type": "cake_4",
+   "inst": "cake_4",
+   "mesh_vol_ml": 148.3539628829105,
+   "vol_gt_ml": 148.35,
+   "weight_g": 121.0,
+   "density": 0.8156169046559286,
+   "extent_cm": [
+    6.1,
+    11.6,
+    6.1
+   ],
+   "agree": 2.6713063097538736e-05
+  },
+  {
+   "key": "Carrot__carrot_3",
+   "category": "Carrot",
+   "food_type": "carrot_3",
+   "inst": "carrot_3",
+   "mesh_vol_ml": 164.39346218011536,
+   "vol_gt_ml": 164.39,
+   "weight_g": 134.0,
+   "density": 0.8151175735515857,
+   "extent_cm": [
+    14.2,
+    18.1,
+    4.2
+   ],
+   "agree": 2.1060770821756947e-05
+  },
+  {
+   "key": "Cauliflower__new_cauliflower_3",
+   "category": "Cauliflower",
+   "food_type": "new_cauliflower_3",
+   "inst": "new_cauliflower_3",
+   "mesh_vol_ml": 79.18904025253201,
+   "vol_gt_ml": 79.19,
+   "weight_g": 66.0,
+   "density": 0.833448666501419,
+   "extent_cm": [
+    5.9,
+    7.9,
+    5.0
+   ],
+   "agree": 1.2119553832401486e-05
+  },
+  {
+   "key": "Chicken_Nugget__nugget_1",
+   "category": "Chicken_Nugget",
+   "food_type": "Nugget_1",
+   "inst": "nugget_1",
+   "mesh_vol_ml": 22.5241509451928,
+   "vol_gt_ml": 22.52,
+   "weight_g": 14.0,
+   "density": 0.6215550603468114,
+   "extent_cm": [
+    3.7,
+    5.8,
+    2.1
+   ],
+   "agree": 0.00018432261069278866
+  },
+  {
+   "key": "Chicken_Nugget__nugget_2",
+   "category": "Chicken_Nugget",
+   "food_type": "Nugget_2",
+   "inst": "nugget_2",
+   "mesh_vol_ml": 22.524151658194242,
+   "vol_gt_ml": 22.52,
+   "weight_g": 15.0,
+   "density": 0.6659518292908949,
+   "extent_cm": [
+    3.7,
+    5.8,
+    2.1
+   ],
+   "agree": 0.0001843542715027624
+  },
+  {
+   "key": "Chicken_breast__breast_1",
+   "category": "Chicken_breast",
+   "food_type": "breast_1",
+   "inst": "breast_1",
+   "mesh_vol_ml": 116.27294952195786,
+   "vol_gt_ml": 116.27,
+   "weight_g": 78.0,
+   "density": 0.6708353088202161,
+   "extent_cm": [
+    10.0,
+    12.0,
+    3.2
+   ],
+   "agree": 2.5367867531267407e-05
+  },
+  {
+   "key": "Chicken_tender__tender_2",
+   "category": "Chicken_tender",
+   "food_type": "tender_2",
+   "inst": "tender_2",
+   "mesh_vol_ml": 45.8477577592162,
+   "vol_gt_ml": 45.85,
+   "weight_g": 44.0,
+   "density": 0.9596979688969681,
+   "extent_cm": [
+    4.1,
+    11.0,
+    2.9
+   ],
+   "agree": 4.890383388878039e-05
+  },
+  {
+   "key": "Chicken_wings__wings_1",
+   "category": "Chicken_wings",
+   "food_type": "wings_1",
+   "inst": "wings_1",
+   "mesh_vol_ml": 81.42304067519997,
+   "vol_gt_ml": 81.42,
+   "weight_g": 59.0,
+   "density": 0.7246106201726554,
+   "extent_cm": [
+    7.4,
+    7.3,
+    6.1
+   ],
+   "agree": 3.734555637402437e-05
+  },
+  {
+   "key": "Chocolate__new_chocolate_1",
+   "category": "Chocolate",
+   "food_type": "new_chocolate_1",
+   "inst": "new_chocolate_1",
+   "mesh_vol_ml": 55.556917702482394,
+   "vol_gt_ml": 55.56,
+   "weight_g": 59.0,
+   "density": 1.061973961837767,
+   "extent_cm": [
+    9.3,
+    9.6,
+    1.4
+   ],
+   "agree": 5.5476917163566064e-05
+  },
+  {
+   "key": "Cinnamon_Roll__cinnamon_bun_3",
+   "category": "Cinnamon_Roll",
+   "food_type": "cinnamon_bun_3",
+   "inst": "cinnamon_bun_3",
+   "mesh_vol_ml": 181.65067036229237,
+   "vol_gt_ml": 181.65,
+   "weight_g": 73.0,
+   "density": 0.40187024828703066,
+   "extent_cm": [
+    8.1,
+    9.2,
+    4.2
+   ],
+   "agree": 3.690406233713972e-06
+  },
+  {
+   "key": "Cookies__cookies_3",
+   "category": "Cookies",
+   "food_type": "Cookies_3",
+   "inst": "cookies_3",
+   "mesh_vol_ml": 60.330618535745906,
+   "vol_gt_ml": 60.33,
+   "weight_g": 50.0,
+   "density": 0.8287665734833298,
+   "extent_cm": [
+    6.2,
+    8.9,
+    1.8
+   ],
+   "agree": 1.025254012776422e-05
+  },
+  {
+   "key": "Cookies__cookies_5",
+   "category": "Cookies",
+   "food_type": "Cookies_5",
+   "inst": "cookies_5",
+   "mesh_vol_ml": 57.82061506867449,
+   "vol_gt_ml": 57.82,
+   "weight_g": 43.0,
+   "density": 0.7436793944327329,
+   "extent_cm": [
+    8.7,
+    8.5,
+    1.8
+   ],
+   "agree": 1.063764570208292e-05
+  },
+  {
+   "key": "Corn_Stick__corn1",
+   "category": "Corn_Stick",
+   "food_type": "corn1",
+   "inst": "corn1",
+   "mesh_vol_ml": 263.1001282655826,
+   "vol_gt_ml": 263.1,
+   "weight_g": 242.0,
+   "density": 0.919801908099857,
+   "extent_cm": [
+    5.1,
+    18.8,
+    5.0
+   ],
+   "agree": 4.875164674178478e-07
+  },
+  {
+   "key": "Crab cake__new_crab_cake_3",
+   "category": "Crab cake",
+   "food_type": "new_crab_cake_3",
+   "inst": "new_crab_cake_3",
+   "mesh_vol_ml": 28.68568476900026,
+   "vol_gt_ml": 28.69,
+   "weight_g": 25.0,
+   "density": 0.8715148409849617,
+   "extent_cm": [
+    4.9,
+    5.5,
+    2.6
+   ],
+   "agree": 0.00015040888810524677
+  },
+  {
+   "key": "Croissant__croissant_3",
+   "category": "Croissant",
+   "food_type": "Croissant_3",
+   "inst": "croissant_3",
+   "mesh_vol_ml": 176.56819955450442,
+   "vol_gt_ml": 176.57,
+   "weight_g": 46.0,
+   "density": 0.26052256361033105,
+   "extent_cm": [
+    7.6,
+    13.6,
+    4.5
+   ],
+   "agree": 1.019678028868487e-05
+  },
+  {
+   "key": "Doughnut__doughnut1",
+   "category": "Doughnut",
+   "food_type": "doughnut1",
+   "inst": "doughnut1",
+   "mesh_vol_ml": 188.15075944684463,
+   "vol_gt_ml": 188.15,
+   "weight_g": 66.0,
+   "density": 0.35078253308164814,
+   "extent_cm": [
+    9.1,
+    9.8,
+    3.6
+   ],
+   "agree": 4.03639035151393e-06
+  },
+  {
+   "key": "Egg__new_egg_1",
+   "category": "Egg",
+   "food_type": "new_egg_1",
+   "inst": "new_egg_1",
+   "mesh_vol_ml": 53.23861885710991,
+   "vol_gt_ml": 53.24,
+   "weight_g": 52.0,
+   "density": 0.9767345794519142,
+   "extent_cm": [
+    4.2,
+    5.8,
+    4.1
+   ],
+   "agree": 2.5941827387132577e-05
+  },
+  {
+   "key": "Falafel__new_falafel_3",
+   "category": "Falafel",
+   "food_type": "new_falafel_3",
+   "inst": "new_falafel_3",
+   "mesh_vol_ml": 30.749394167157714,
+   "vol_gt_ml": 30.75,
+   "weight_g": 27.0,
+   "density": 0.8780660800412678,
+   "extent_cm": [
+    4.3,
+    4.2,
+    3.5
+   ],
+   "agree": 1.9701881049938308e-05
+  },
+  {
+   "key": "Gyoza__new_gyoza_4",
+   "category": "Gyoza",
+   "food_type": "new_gyoza_4",
+   "inst": "new_gyoza_4",
+   "mesh_vol_ml": 20.44845496575957,
+   "vol_gt_ml": 20.45,
+   "weight_g": 15.0,
+   "density": 0.7335517536712249,
+   "extent_cm": [
+    3.6,
+    7.5,
+    3.5
+   ],
+   "agree": 7.555179659801681e-05
+  },
+  {
+   "key": "Gyoza__new_gyoza_3",
+   "category": "Gyoza",
+   "food_type": "new_gyoza_3",
+   "inst": "new_gyoza_3",
+   "mesh_vol_ml": 31.126454690731045,
+   "vol_gt_ml": 31.13,
+   "weight_g": 15.0,
+   "density": 0.48190518801573495,
+   "extent_cm": [
+    3.5,
+    8.2,
+    3.9
+   ],
+   "agree": 0.00011388722354499503
+  },
+  {
+   "key": "Kiwi__new_kiwi_1",
+   "category": "Kiwi",
+   "food_type": "new_kiwi_1",
+   "inst": "new_kiwi_1",
+   "mesh_vol_ml": 125.18800271619001,
+   "vol_gt_ml": 125.19,
+   "weight_g": 126.0,
+   "density": 1.0064862228503704,
+   "extent_cm": [
+    5.4,
+    8.0,
+    5.5
+   ],
+   "agree": 1.595402036891347e-05
+  },
+  {
+   "key": "Lobster__new_lobster_2",
+   "category": "Lobster",
+   "food_type": "new_lobster_2",
+   "inst": "new_lobster_2",
+   "mesh_vol_ml": 169.23458428314612,
+   "vol_gt_ml": 169.23,
+   "weight_g": 93.0,
+   "density": 0.5495330661515488,
+   "extent_cm": [
+    8.8,
+    14.0,
+    9.3
+   ],
+   "agree": 2.708906899573371e-05
+  },
+  {
+   "key": "Mango__new_mango_2",
+   "category": "Mango",
+   "food_type": "new_mango_2",
+   "inst": "new_mango_2",
+   "mesh_vol_ml": 411.4194584200031,
+   "vol_gt_ml": 411.42,
+   "weight_g": 408.0,
+   "density": 0.9916886322461873,
+   "extent_cm": [
+    8.4,
+    10.7,
+    8.7
+   ],
+   "agree": 1.3163676946259528e-06
+  },
+  {
+   "key": "Meatloaf__meatloaf_2",
+   "category": "Meatloaf",
+   "food_type": "meatloaf_2",
+   "inst": "meatloaf_2",
+   "mesh_vol_ml": 91.49283267801204,
+   "vol_gt_ml": 91.49,
+   "weight_g": 105.0,
+   "density": 1.147630879126055,
+   "extent_cm": [
+    6.7,
+    9.9,
+    2.4
+   ],
+   "agree": 3.096161342264203e-05
+  },
+  {
+   "key": "Melons__melon_10",
+   "category": "Melons",
+   "food_type": "melon_10",
+   "inst": "melon_10",
+   "mesh_vol_ml": 41.15057227207575,
+   "vol_gt_ml": 41.15,
+   "weight_g": 40.0,
+   "density": 0.9720399448039629,
+   "extent_cm": [
+    4.8,
+    6.2,
+    4.0
+   ],
+   "agree": 1.3906976324529197e-05
+  },
+  {
+   "key": "Muffin__last_muffin_2",
+   "category": "Muffin",
+   "food_type": "last_muffin_2",
+   "inst": "last_muffin_2",
+   "mesh_vol_ml": 46.65181627469769,
+   "vol_gt_ml": 46.65,
+   "weight_g": 30.0,
+   "density": 0.6430617797033328,
+   "extent_cm": [
+    4.3,
+    4.3,
+    4.3
+   ],
+   "agree": 3.893407712096675e-05
+  },
+  {
+   "key": "Omelet__new_omlet_2",
+   "category": "Omelet",
+   "food_type": "new_omlet_2",
+   "inst": "new_omlet_2",
+   "mesh_vol_ml": 151.8640538865689,
+   "vol_gt_ml": 151.86,
+   "weight_g": 124.0,
+   "density": 0.8165197545208343,
+   "extent_cm": [
+    7.8,
+    20.2,
+    2.8
+   ],
+   "agree": 2.6694893776380013e-05
+  },
+  {
+   "key": "Onion__new_onion_1",
+   "category": "Onion",
+   "food_type": "new_onion_1",
+   "inst": "new_onion_1",
+   "mesh_vol_ml": 293.543318566759,
+   "vol_gt_ml": 293.54,
+   "weight_g": 275.0,
+   "density": 0.9368293625033002,
+   "extent_cm": [
+    8.2,
+    8.2,
+    10.0
+   ],
+   "agree": 1.1305330650079881e-05
+  },
+  {
+   "key": "Pancake__new_pancake_1",
+   "category": "Pancake",
+   "food_type": "new_pancake_1",
+   "inst": "new_pancake_1",
+   "mesh_vol_ml": 198.16891578365144,
+   "vol_gt_ml": 198.17,
+   "weight_g": 90.0,
+   "density": 0.4541580077990457,
+   "extent_cm": [
+    14.6,
+    14.5,
+    1.7
+   ],
+   "agree": 5.471142698443288e-06
+  },
+  {
+   "key": "Peach__new_peach_3",
+   "category": "Peach",
+   "food_type": "new_peach_3",
+   "inst": "new_peach_3",
+   "mesh_vol_ml": 193.098927559885,
+   "vol_gt_ml": 193.1,
+   "weight_g": 183.0,
+   "density": 0.9477007579094241,
+   "extent_cm": [
+    7.1,
+    7.2,
+    7.8
+   ],
+   "agree": 5.553806913471959e-06
+  },
+  {
+   "key": "Pie__new_pie_1",
+   "category": "Pie",
+   "food_type": "new_pie_1",
+   "inst": "new_pie_1",
+   "mesh_vol_ml": 130.42301052916355,
+   "vol_gt_ml": 130.42,
+   "weight_g": 110.0,
+   "density": 0.8434094532375725,
+   "extent_cm": [
+    10.4,
+    10.4,
+    3.0
+   ],
+   "agree": 2.3083339699025984e-05
+  },
+  {
+   "key": "Pizza__new_pizza_1",
+   "category": "Pizza",
+   "food_type": "new_pizza_1",
+   "inst": "new_pizza_1",
+   "mesh_vol_ml": 91.57840310112869,
+   "vol_gt_ml": 91.58,
+   "weight_g": 66.0,
+   "density": 0.7206939383635809,
+   "extent_cm": [
+    12.4,
+    12.3,
+    2.3
+   ],
+   "agree": 1.743720104074864e-05
+  },
+  {
+   "key": "Pork_Chop__pork_chop_2",
+   "category": "Pork_Chop",
+   "food_type": "Pork_Chop_2",
+   "inst": "pork_chop_2",
+   "mesh_vol_ml": 187.04836408597635,
+   "vol_gt_ml": 187.05,
+   "weight_g": 201.0,
+   "density": 1.0745883877798088,
+   "extent_cm": [
+    9.4,
+    13.3,
+    2.8
+   ],
+   "agree": 8.745864868542341e-06
+  },
+  {
+   "key": "Quickbread__quickbread_2",
+   "category": "Quickbread",
+   "food_type": "Quickbread_2",
+   "inst": "quickbread_2",
+   "mesh_vol_ml": 106.24707056230396,
+   "vol_gt_ml": 106.25,
+   "weight_g": 58.0,
+   "density": 0.5458974039758435,
+   "extent_cm": [
+    4.6,
+    8.8,
+    3.4
+   ],
+   "agree": 2.757117831564404e-05
+  },
+  {
+   "key": "Salmon_Grill__new_salmon_1",
+   "category": "Salmon_Grill",
+   "food_type": "new_salmon_1",
+   "inst": "new_salmon_1",
+   "mesh_vol_ml": 147.88818630116037,
+   "vol_gt_ml": 147.89,
+   "weight_g": 165.0,
+   "density": 1.1157077798222033,
+   "extent_cm": [
+    6.4,
+    14.1,
+    2.9
+   ],
+   "agree": 1.2263836903225744e-05
+  },
+  {
+   "key": "Sausages__new_sausage_1",
+   "category": "Sausages",
+   "food_type": "new_sausage_1",
+   "inst": "new_sausage_1",
+   "mesh_vol_ml": 90.14831781846263,
+   "vol_gt_ml": 90.15,
+   "weight_g": 94.0,
+   "density": 1.0427260571771704,
+   "extent_cm": [
+    4.4,
+    14.8,
+    3.3
+   ],
+   "agree": 1.865980629367492e-05
+  },
+  {
+   "key": "Strawberry__strawberry_2",
+   "category": "Strawberry",
+   "food_type": "Strawberry_2",
+   "inst": "strawberry_2",
+   "mesh_vol_ml": 38.52949724751209,
+   "vol_gt_ml": 38.53,
+   "weight_g": 34.0,
+   "density": 0.8824407902751815,
+   "extent_cm": [
+    4.6,
+    5.3,
+    4.8
+   ],
+   "agree": 1.3048338642906998e-05
+  },
+  {
+   "key": "Strawberry__strawberry_3",
+   "category": "Strawberry",
+   "food_type": "Strawberry_3",
+   "inst": "strawberry_3",
+   "mesh_vol_ml": 49.65217573989241,
+   "vol_gt_ml": 49.65,
+   "weight_g": 41.0,
+   "density": 0.8257442778496225,
+   "extent_cm": [
+    5.1,
+    6.3,
+    4.7
+   ],
+   "agree": 4.3821548689093603e-05
+  },
+  {
+   "key": "Sushi__sushi_3",
+   "category": "Sushi",
+   "food_type": "Sushi_3",
+   "inst": "sushi_3",
+   "mesh_vol_ml": 30.660871153428996,
+   "vol_gt_ml": 30.66,
+   "weight_g": 26.0,
+   "density": 0.847986342915513,
+   "extent_cm": [
+    4.4,
+    5.6,
+    3.4
+   ],
+   "agree": 2.841335384862198e-05
+  },
+  {
+   "key": "Sweet Potato__new_sweet_potato_3",
+   "category": "Sweet Potato",
+   "food_type": "new_sweet_potato_3",
+   "inst": "new_sweet_potato_3",
+   "mesh_vol_ml": 259.30812730817024,
+   "vol_gt_ml": 259.31,
+   "weight_g": 278.0,
+   "density": 1.0720836361199575,
+   "extent_cm": [
+    6.8,
+    13.4,
+    6.2
+   ],
+   "agree": 7.221826500147799e-06
+  },
+  {
+   "key": "Tofu__new_tofu_3",
+   "category": "Tofu",
+   "food_type": "new_tofu_3",
+   "inst": "new_tofu_3",
+   "mesh_vol_ml": 20.48264372664483,
+   "vol_gt_ml": 20.48,
+   "weight_g": 19.0,
+   "density": 0.9276146308830175,
+   "extent_cm": [
+    4.2,
+    7.1,
+    1.7
+   ],
+   "agree": 0.00012908821507950918
+  },
+  {
+   "key": "Tomato__new_tomato_1",
+   "category": "Tomato",
+   "food_type": "new_tomato_1",
+   "inst": "new_tomato_1",
+   "mesh_vol_ml": 87.95684207550649,
+   "vol_gt_ml": 87.96,
+   "weight_g": 95.0,
+   "density": 1.0800751568416624,
+   "extent_cm": [
+    5.4,
+    6.3,
+    5.4
+   ],
+   "agree": 3.59018246192111e-05
+  },
+  {
+   "key": "Tomato_slice__new_tomato_slice_1",
+   "category": "Tomato_slice",
+   "food_type": "new_tomato_slice_1",
+   "inst": "new_tomato_slice_1",
+   "mesh_vol_ml": 36.05434378353178,
+   "vol_gt_ml": 36.05,
+   "weight_g": 33.0,
+   "density": 0.915284998615704,
+   "extent_cm": [
+    4.8,
+    4.8,
+    4.2
+   ],
+   "agree": 0.00012049330185237572
+  },
+  {
+   "key": "Tortilla__new_tortilla_4",
+   "category": "Tortilla",
+   "food_type": "new_tortilla_4",
+   "inst": "new_tortilla_4",
+   "mesh_vol_ml": 101.74060149449674,
+   "vol_gt_ml": 101.74,
+   "weight_g": 40.0,
+   "density": 0.3931567084568853,
+   "extent_cm": [
+    7.1,
+    19.1,
+    1.6
+   ],
+   "agree": 5.91207486477785e-06
+  },
+  {
+   "key": "Waffle__new_waffle_4",
+   "category": "Waffle",
+   "food_type": "new_waffle_4",
+   "inst": "new_waffle_4",
+   "mesh_vol_ml": 55.20521066590053,
+   "vol_gt_ml": 55.21,
+   "weight_g": 29.0,
+   "density": 0.5253127313562248,
+   "extent_cm": [
+    10.1,
+    10.4,
+    1.8
+   ],
+   "agree": 8.674758376148173e-05
+  },
+  {
+   "key": "Yeast_bread__yeast_bread_2",
+   "category": "Yeast_bread",
+   "food_type": "yeast_bread_2",
+   "inst": "yeast_bread_2",
+   "mesh_vol_ml": 84.15976693513251,
+   "vol_gt_ml": 84.16,
+   "weight_g": 26.0,
+   "density": 0.3089362167559223,
+   "extent_cm": [
+    9.6,
+    11.2,
+    1.8
+   ],
+   "agree": 2.769306885586076e-06
+  }
+ ]
+}
