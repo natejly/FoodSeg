@@ -1,0 +1,32 @@
+{
+ "what": "family M against the automatic run of the same cell with the pose refinement switched OFF in both orders and support_local OFF (eval.famm_run check; real pipeline code on the cluster)",
+ "cells": 84,
+ "arms": {
+  "BASE": 21,
+  "CAP": 21,
+  "SEG": 21,
+  "FROZEN1": 21
+ },
+ "scenes": 21,
+ "items": 318,
+ "cells_passed": 84,
+ "cells_volumes_identical": 84,
+ "cells_lift_identical": 84,
+ "cells_with_difference_by_class": {
+  "meta": 84,
+  "refinement": 0,
+  "identity": 0,
+  "downstream": 0
+ },
+ "meta_paths_that_differ": [
+  "auto_run",
+  "family",
+  "masks_first",
+  "masks_sha256",
+  "masks_source",
+  "seconds",
+  "timings_s.overlay",
+  "timings_s.pipeline",
+  "timings_s.total"
+ ]
+}

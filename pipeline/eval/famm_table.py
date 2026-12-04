@@ -29,7 +29,11 @@ def load(d: Path) -> tuple[list[dict], list[dict]]:
 
 
 def combine(auto: tuple, m: tuple, arms=ARMS) -> FS.Rows:
-    """Rows with the automatic arms under their own names and the M arms as <arm>_M."""
+    """Rows with the automatic arms under their own names and the M arms as <arm>_M.  The two families must hold the same (arm, scene, item) rows: a different scene set is an error, never a quiet intersection."""
+    ka = {(r["arm"], r["scene"], r["gid"]) for r in auto[0] if r["arm"] in arms}
+    km = {(r["arm"], r["scene"], r["gid"]) for r in m[0] if r["arm"] in arms}
+    if ka != km:
+        raise SystemExit(f"FATAL: the automatic rows and the M rows are not the same (arm, scene, item) rows: {len(ka - km)} only automatic (e.g. {sorted(ka - km)[:3]}), {len(km - ka)} only M (e.g. {sorted(km - ka)[:3]})")
     items = [r for r in auto[0] if r["arm"] in arms] + [{**r, "arm": r["arm"] + "_M"} for r in m[0] if r["arm"] in arms]
     scenes = [r for r in auto[1] if r["arm"] in arms] + [{**r, "arm": r["arm"] + "_M"} for r in m[1] if r["arm"] in arms]
     return FS.Rows(items, scenes)
@@ -261,19 +265,25 @@ def cell_classes(auto_root: Path, m_root: Path, arms=ARMS) -> dict:
     for arm in arms:
         cnt = {"meta": 0, "refinement": 0, "identity": 0, "downstream": 0}
         cells, ident = 0, []
+        a1 = {"automatic": {}, "M": {}}                                                    # SEG / FROZEN1: how A1 got the lift labels onto its own cloud ("direct" or nearest neighbour "nn")
         for fa in sorted((Path(auto_root) / "runs" / arm).rglob("*.json")):
             if fa.name.endswith(".lift.json") or fa.name.endswith(".tmp.json"):
                 continue
             fm = Path(m_root) / fa.relative_to(auto_root)
             if not fm.exists():
                 continue
-            d = FM.compare_runs(json.loads(fa.read_text()), json.loads(fm.read_text()))
+            ja, jm = json.loads(fa.read_text()), json.loads(fm.read_text())
+            d = FM.compare_runs(ja, jm)
             cells += 1
+            for key, j in (("automatic", ja), ("M", jm)):
+                if "a1" in j:
+                    mode = "nn" if (j["a1"] or {}).get("lab0_map") == "nn" else "direct"
+                    a1[key][mode] = a1[key].get(mode, 0) + 1
             for k, v in d.items():
                 cnt[k] += bool(v)
             if d["identity"]:
                 ident.append({"scene": fa.stem, "paths": d["identity"][:8]})
-        out[arm] = {"cells": cells, "cells_with_difference_in_class": cnt, "identity_cells": ident}
+        out[arm] = {"cells": cells, "cells_with_difference_in_class": cnt, "identity_cells": ident, **({"a1_lift_label_transfer": a1} if a1["automatic"] or a1["M"] else {})}
     return out
 
 

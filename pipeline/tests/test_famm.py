@@ -264,8 +264,22 @@ def test_cell_classes_counts_identity_cells(tmp_path):
             (p / f"{scene}.json").write_text(json.dumps({"status": "ok", "items": [{"id": 1, "name": name if scene == "s1" else "kiwi", "volume_ml": vol}], "support": {"pose_correct": {"refine": {"mode": "refine"}}}}))
     r = FT.cell_classes(tmp_path / "a", tmp_path / "m", ("BASE",))["BASE"]
     assert r["cells"] == 2 and r["cells_with_difference_in_class"] == {"meta": 0, "refinement": 0, "identity": 0, "downstream": 2} and r["identity_cells"] == []
+    assert "a1_lift_label_transfer" not in r
+    for root, mode in (("a", None), ("m", "nn")):
+        f = tmp_path / root / "runs" / "BASE" / "segbench" / "s1.json"
+        j = json.loads(f.read_text())
+        j["a1"] = {"lab0_map": mode} if mode else {}
+        f.write_text(json.dumps(j))
+    assert FT.cell_classes(tmp_path / "a", tmp_path / "m", ("BASE",))["BASE"]["a1_lift_label_transfer"] == {"automatic": {"direct": 1}, "M": {"nn": 1}}
     r2 = FT.cell_classes(tmp_path / "a", tmp_path / "m2", ("BASE",))["BASE"]
     assert r2["cells_with_difference_in_class"]["identity"] == 1 and r2["identity_cells"][0]["scene"] == "s1"
+
+
+def test_combine_refuses_different_row_sets():
+    a = _synthetic(0.0, None)
+    FT.combine(a, a)
+    with pytest.raises(SystemExit, match="not the same"):
+        FT.combine(a, ([r for r in a[0] if r["scene"] != "s0"], [r for r in a[1] if r["scene"] != "s0"]))
 
 
 def test_repro_detects_a_difference(tmp_path):

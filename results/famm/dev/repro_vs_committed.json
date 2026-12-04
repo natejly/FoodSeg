@@ -1,0 +1,47 @@
+{
+ "BASE": {
+  "n_new": 66,
+  "n_ref": 66,
+  "keys_equal": true,
+  "max_abs_dV_ml": 0.0,
+  "max_abs_dkcal": 0.0,
+  "names_differ": 0,
+  "found_differ": 0,
+  "scene_status_differ": 0,
+  "n_dV_gt_1e-6": 0
+ },
+ "CAP": {
+  "n_new": 66,
+  "n_ref": 66,
+  "keys_equal": true,
+  "max_abs_dV_ml": 0.0,
+  "max_abs_dkcal": 0.0,
+  "names_differ": 0,
+  "found_differ": 0,
+  "scene_status_differ": 0,
+  "n_dV_gt_1e-6": 0
+ },
+ "SEG": {
+  "n_new": 66,
+  "n_ref": 66,
+  "keys_equal": true,
+  "max_abs_dV_ml": 0.0,
+  "max_abs_dkcal": 0.0,
+  "names_differ": 0,
+  "found_differ": 0,
+  "scene_status_differ": 0,
+  "n_dV_gt_1e-6": 0
+ },
+ "FROZEN1": {
+  "n_new": 66,
+  "n_ref": 66,
+  "keys_equal": true,
+  "max_abs_dV_ml": 0.0,
+  "max_abs_dkcal": 0.0,
+  "names_differ": 0,
+  "found_differ": 0,
+  "scene_status_differ": 0,
+  "n_dV_gt_1e-6": 0
+ },
+ "identical": true
+}

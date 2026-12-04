@@ -1,0 +1,8 @@
+{
+ "what": "rehearsal of scripts/bouchet/fm_sealed.sh (FM_CONFIRM_ROOT = a copy of the DEV layout with 2 scenes, code_a8331ecf) against the DEV family-M rows of the same scenes",
+ "item_rows": 16,
+ "in_common_with_dev_m": 16,
+ "max_abs_dV_hat_ml": 0.0,
+ "predicted_names_differ": 0,
+ "crash_rows": 0
+}

@@ -1,0 +1,30 @@
+{
+ "BASE": {
+  "cells": 2,
+  "cells_with_difference_in_class": {
+   "meta": 2,
+   "refinement": 2,
+   "identity": 0,
+   "downstream": 2
+  },
+  "identity_cells": []
+ },
+ "FROZEN1": {
+  "cells": 2,
+  "cells_with_difference_in_class": {
+   "meta": 2,
+   "refinement": 2,
+   "identity": 0,
+   "downstream": 2
+  },
+  "identity_cells": [],
+  "a1_lift_label_transfer": {
+   "automatic": {
+    "direct": 2
+   },
+   "M": {
+    "nn": 2
+   }
+  }
+ }
+}

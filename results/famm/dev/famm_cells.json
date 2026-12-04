@@ -1,0 +1,92 @@
+{
+ "BASE": {
+  "cells": 21,
+  "cells_with_difference_in_class": {
+   "meta": 21,
+   "refinement": 21,
+   "identity": 2,
+   "downstream": 21
+  },
+  "identity_cells": [
+   {
+    "scene": "s902008",
+    "paths": [
+     "items[2].mask_ids[1]"
+    ]
+   },
+   {
+    "scene": "s902052",
+    "paths": [
+     "items[0].mask_ids[1]",
+     "items[2].id",
+     "items[2].mask_ids[0]",
+     "items[2].mask_ids[1]",
+     "items[2].nutrition_provenance.kind",
+     "status"
+    ]
+   }
+  ]
+ },
+ "CAP": {
+  "cells": 21,
+  "cells_with_difference_in_class": {
+   "meta": 21,
+   "refinement": 21,
+   "identity": 1,
+   "downstream": 20
+  },
+  "identity_cells": [
+   {
+    "scene": "s902036",
+    "paths": [
+     "items[3].nutrition_provenance.kind",
+     "status"
+    ]
+   }
+  ]
+ },
+ "SEG": {
+  "cells": 21,
+  "cells_with_difference_in_class": {
+   "meta": 21,
+   "refinement": 21,
+   "identity": 1,
+   "downstream": 21
+  },
+  "identity_cells": [
+   {
+    "scene": "s902008",
+    "paths": [
+     "items[2].mask_ids[1]"
+    ]
+   }
+  ],
+  "a1_lift_label_transfer": {
+   "automatic": {
+    "direct": 21
+   },
+   "M": {
+    "nn": 21
+   }
+  }
+ },
+ "FROZEN1": {
+  "cells": 21,
+  "cells_with_difference_in_class": {
+   "meta": 21,
+   "refinement": 21,
+   "identity": 0,
+   "downstream": 20
+  },
+  "identity_cells": [],
+  "a1_lift_label_transfer": {
+   "automatic": {
+    "direct": 21
+   },
+   "M": {
+    "nn": 20,
+    "direct": 1
+   }
+  }
+ }
+}
