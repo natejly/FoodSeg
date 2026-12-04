@@ -340,3 +340,12 @@ Descriptive supplement on the estimator gate. Sections 4 and 5, the labels and t
 13. Every `par_` job requests 4 CPUs and 24 GB with 2 BLAS threads; `--time` is three times the planned task time; dependent jobs carry `--kill-on-invalid-dep=yes`; `scripts/bouchet/par_lib.sh` does the locked ssh.
 14. The smoke wave is an array of 3 tasks (s902000, s902004, s902008; T0 and T6; C0 at rungs B and P, and G), each grading G2 and G3 for its own scene; the rung-P re-run of the original scan is information only.
 15. Order of the waves (A2): `par_pre`, then `par_dual` beside `par_gen` -> `par_smoke` -> tier 1 -> tier 1b. The sigma hook of A2 item 5 is active in the tier-1b runs only, so that the tier-1 runs are exactly those declared before A2.
+
+### A4 (2026-12-04, planner; written before any variant scan, job or number of this study exists)
+
+1. Gate G5 is graded on the published item set. An item that the dual job reports and the published rows lack is listed and left out of every table, so that the three policies are compared on the published items. Known before the run: T6s scene s902016 item 3, which the published runner skips with "no capture" (the published T6s rows at rung B hold 65 items). An item that the published rows hold and the dual job lacks is a STOP for that arm.
+2. Concurrency. The waves run one array at a time: `par_pre`, then `par_dual`, then `par_gen` -> `par_smoke` -> tier 1 -> tier 1b, so that at most 16 tasks of this study run at once (the limit agreed with the other session). `par_gen` starts when `par_dual` has ended, whatever its outcome. This replaces the order of A3 item 15; the rest of A3 item 15 stands.
+3. The elevation of A2 item 5 is that of the spec camera centre about the generator's orbit centre (`camera.dof.focus`).
+4. In gate G4, "sigma is unchanged" is graded like G2, in mm (1e-6 mm, then 0.1 % of sigma for the ENV-DRIFT flag). A G4 STOP withholds the twin tables and never a label.
+5. A G5 STOP is recorded in the status line and does not fail the job; an errored, missing or rowless dual result does.
+6. The sigma hook also installs a pass-through recorder on `foodscan.run_meal.depth_views` (no value changed, no file of `foodscan/` touched) to attribute views to frames. A median read off the 0.1 mm histograms can differ from the exact value by up to 0.074 mm in degenerate cases; a difference above 0.05 mm is printed as MISMATCH.
