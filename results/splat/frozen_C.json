@@ -1,0 +1,25 @@
+{
+ "scale_s": 2.6500000000000004,
+ "fallback": {
+  "R": [
+   4.0,
+   Infinity
+  ],
+  "Rref": [
+   4.0,
+   Infinity
+  ],
+  "Idish": [
+   3.0,
+   Infinity
+  ],
+  "Iitem": [
+   3.0,
+   1.0
+  ],
+  "Isam": [
+   3.0,
+   Infinity
+  ]
+ }
+}
