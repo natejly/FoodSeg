@@ -60,6 +60,16 @@ def q(v) -> dict | None:
     return {"n": len(a), "min": float(a[0]), "p25": f(0.25), "median": f(0.5), "p75": f(0.75), "max": float(a[-1])}
 
 
+def smooth_mask(z: np.ndarray, tol: float = 0.003) -> np.ndarray:
+    """Pixels with a noise-free depth whose 3 x 3 neighbourhood spans less than `tol` metres: away from depth discontinuities, where the simulated error is the smooth sensor field + the per-frame part (no edge ramp, bleed or
+    lateral-jitter effects, which are deterministic functions of the geometry and would make any two captures of the same scene look alike)."""
+    from scipy import ndimage
+    v = z > 0
+    mx = ndimage.maximum_filter(z, 3)
+    mn = ndimage.minimum_filter(np.where(v, z, np.inf), 3)
+    return v & np.isfinite(mn) & ((mx - mn) < tol)
+
+
 # ------------------------------------------------------------------------------------------------------------------------ control: the repeat's raw frames, finalized again
 def control(root, sid: str, rep: int, out, noise_profile: str = "iphone_v2") -> dict:
     """Two controls on the KEPT raw frames of repeat `rep` (CPU): `ctl_real` = the repeat's own finalizer with another realisation (stream of the reserved repeat index, same device), `ctl_field` = the same with
@@ -103,7 +113,7 @@ def realisation_pair(a, b, n: int | None = None) -> dict:
     from PIL import Image
     ra, rb = rows_of(a), rows_of(b)
     n = min(len(ra), len(rb)) if n is None else n
-    ea, eb, clean_diff, conf_diff, noisy_gt = [], [], 0.0, [], []
+    ea, eb, sa, sb, clean_diff, conf_diff, noisy_gt = [], [], [], [], 0.0, [], []
     lum, mad = [], []
     for i in range(n):
         za, zb = depth(a, i, "clean"), depth(b, i, "clean")
@@ -114,33 +124,37 @@ def realisation_pair(a, b, n: int | None = None) -> dict:
         ok = (za > 0) & (ca == 2) & (cb == 2)
         ea.append((da - za)[ok])
         eb.append((db - zb)[ok])
+        sm = ok & smooth_mask(za)
+        sa.append((da - za)[sm])
+        sb.append((db - zb)[sm])
         noisy_gt.append(float((np.abs(da - db) > 1e-4).mean()))
         with Image.open(fp(a, i, "rgb")) as x, Image.open(fp(b, i, "rgb")) as y:
             xa, xb = np.asarray(x.convert("RGB"), np.float32), np.asarray(y.convert("RGB"), np.float32)
         mad.append(float(np.abs(xa - xb).mean()))
         lum.append(float(xa.mean() / max(float(xb.mean()), 1e-6)))
-    ea, eb = np.concatenate(ea), np.concatenate(eb)
+    ea, eb, sa, sb = np.concatenate(ea), np.concatenate(eb), np.concatenate(sa), np.concatenate(sb)
     pose = [float(np.abs(np.array(x["transform"]) - np.array(y["transform"])).max()) for x, y in zip(ra[:n], rb[:n])]
-    return {"n_frames": n, "n_pixels": int(ea.size), "clean_depth_max_abs_diff_m": clean_diff, "err_corr": float(np.corrcoef(ea, eb)[0, 1]), "err_std_a_mm": float(ea.std() * 1e3), "err_std_b_mm": float(eb.std() * 1e3),
-            "err_diff_std_mm": float((ea - eb).std() * 1e3), "noisy_depth_px_diff_share_gt_0.1mm_mean": float(np.mean(noisy_gt)), "conf_px_diff_share_mean": float(np.mean(conf_diff)),
+    return {"n_frames": n, "n_pixels": int(ea.size), "n_smooth_pixels": int(sa.size), "clean_depth_max_abs_diff_m": clean_diff, "err_corr": float(np.corrcoef(ea, eb)[0, 1]), "err_std_a_mm": float(ea.std() * 1e3), "err_std_b_mm": float(eb.std() * 1e3),
+            "err_diff_std_mm": float((ea - eb).std() * 1e3), "smooth_err_corr": float(np.corrcoef(sa, sb)[0, 1]), "smooth_err_std_a_mm": float(sa.std() * 1e3), "smooth_err_std_b_mm": float(sb.std() * 1e3),
+            "smooth_err_diff_std_mm": float((sa - sb).std() * 1e3), "noisy_depth_px_diff_share_gt_0.1mm_mean": float(np.mean(noisy_gt)), "conf_px_diff_share_mean": float(np.mean(conf_diff)),
             "rgb_mean_abs_diff": float(np.mean(mad)), "luminance_ratio_mean": float(np.mean(lum)), "luminance_ratio_min": float(np.min(lum)), "luminance_ratio_max": float(np.max(lum)),
             "exported_pose_max_abs_diff": float(np.max(pose)), "exported_pose_equal_frames": int(sum(p < 1e-9 for p in pose))}      # equal to float64 round-off (recipe-v2 scenes differ in the last bit between 24 and 32 frames)
 
 
 def pixel_mean_map(scan, n: int | None = None):
-    """Mean simulated error per depth pixel over the frames (pixels with a return, confidence 2): the sensor-fixed pattern survives this average, the per-frame part averages down."""
+    """Mean simulated error per depth pixel over the frames (pixels with a return, confidence 2, away from depth discontinuities): the sensor-fixed pattern survives this average, the per-frame part averages down."""
     n = len(rows_of(scan)) if n is None else n
     s, c = np.zeros((192, 256)), np.zeros((192, 256))
     for i in range(n):
         z, d, cf = depth(scan, i, "clean"), depth(scan, i), conf(scan, i)
-        ok = (z > 0) & (cf == 2)
+        ok = (z > 0) & (cf == 2) & smooth_mask(z)
         s[ok] += (d - z)[ok]
         c[ok] += 1
     return s, c
 
 
 def world_bin_map(scan, cell: float = 0.01, n: int | None = None) -> dict:
-    """Mean simulated error binned by world (x, y) in `cell` metres (true poses from the spec, Blender frame): the world-persistent bias field survives the average over frames from different viewpoints."""
+    """Mean simulated error (pixels with a return, confidence 2, away from depth discontinuities) binned by world (x, y) in `cell` metres (true poses from the spec, Blender frame): the world-persistent bias field survives the average over frames from different viewpoints."""
     sd = Path(scan)
     spec = read_json(sd.parent.parent / "specs" / sd.name / "spec.json")
     rows = rows_of(scan)
@@ -155,7 +169,7 @@ def world_bin_map(scan, cell: float = 0.01, n: int | None = None) -> dict:
         cam = np.stack([(xx + 0.5 - K[0, 2]) / K[0, 0] * z, -(yy + 0.5 - K[1, 2]) / K[1, 1] * z, -z], -1)
         T = np.array(spec["camera"]["c2w"][i], float)
         P = cam @ T[:3, :3].T + T[:3, 3]
-        ok = (z > 0) & (cf == 2)
+        ok = (z > 0) & (cf == 2) & smooth_mask(z)
         ix, iy = np.floor(P[..., 0][ok] / cell).astype(np.int64), np.floor(P[..., 1][ok] / cell).astype(np.int64)
         e = (d - z)[ok]
         key = ix * 100000 + iy
@@ -240,13 +254,18 @@ def nearest_centre_distance_mm(spec_a: dict, spec_b: dict) -> dict:
 
 
 def path_descriptors(spec: dict) -> dict:
+    """Scan-wide descriptors of a camera path: ring elevation / distance (medians over the 24 orbit frames), the arc of the RING pass (the first n_ring frames: the near-overhead frames at the end have no stable azimuth),
+    the low ring's elevation / distance, the scan duration.  The repeat must keep all of them; the start azimuth is what moves."""
     from eval.lowring_qa import frame_geometry
+    from synth import simv2
     g = frame_geometry(spec)
     low = np.array(g["low"])
     ts = spec["camera"]["timestamps"]
-    az = np.unwrap(np.radians(g["az"][~low]))
+    n_orbit = int((~low).sum())
+    n_top = int(round((simv2.TOP_SHARE if "traj" in simv2.flags_of_spec(spec) else 0.15) * n_orbit))
+    az = np.unwrap(np.radians(g["az"][~low][: n_orbit - n_top]))
     return {"orbit_el_deg_median": float(np.median(g["el"][~low])), "orbit_dist_m_median": float(np.median(g["dist"][~low])), "low_el_deg_median": float(np.median(g["el"][low])) if low.any() else None,
-            "low_dist_m_median": float(np.median(g["dist"][low])) if low.any() else None, "orbit_az_start_deg": float(g["az"][~low][0]), "orbit_az_sweep_deg": float(np.degrees(az[-1] - az[0])), "duration_s": float(ts[-1] - ts[0]), "n_frames": len(ts)}
+            "low_dist_m_median": float(np.median(g["dist"][low])) if low.any() else None, "orbit_az_start_deg": float(g["az"][~low][0]), "ring_az_sweep_deg": float(np.degrees(az[-1] - az[0])), "duration_s": float(ts[-1] - ts[0]), "n_frames": len(ts)}
 
 
 def analyze_rep(root, sid: str, rep: int, check_dir=None, t2_root=None, stock_root=None, with_gt_agreement: bool = True) -> dict:
@@ -319,7 +338,9 @@ def markdown(results: list[dict], pairs: dict) -> str:
               f"* path: start-azimuth offset {fmt(p['az_offset_deg'], 1)} deg; after undoing it the hand-jitter difference to the existing T2 is {fmt(a['pos_mm_median'], 1)} mm (median, max {fmt(a['pos_mm_max'], 1)}) in camera position and "
               f"{fmt(a['view_dir_deg_median'], 2)} deg (median, max {fmt(a['view_dir_deg_max'], 2)}) in viewing direction (orbit frames {fmt(a['pos_mm_median_orbit'], 1)} mm, low frames {fmt(a['pos_mm_median_low'], 1)} mm); nearest-camera distance between the two paths "
               f"{fmt(b['median'], 1)} mm median, {fmt(b['max'], 1)} max; the first 24 poses equal the stock poses: repeat {p['orbit_frames_vs_stock']['repeat_equals_stock_c2w']}, existing T2 {p['orbit_frames_vs_stock']['t2_equals_stock_c2w']}",
-              f"* path descriptors that must not change: repeat {p['descriptors']['repeat']} vs existing T2 {p['descriptors']['existing_t2']}",
+              "* scan-wide path descriptors that must not change (repeat vs existing T2): " + "; ".join(
+                  f"{k.replace('_', ' ')} {fmt(p['descriptors']['repeat'][k], 3)} vs {fmt(p['descriptors']['existing_t2'][k], 3)}" for k in ("orbit_el_deg_median", "orbit_dist_m_median", "ring_az_sweep_deg", "low_el_deg_median", "low_dist_m_median", "duration_s", "n_frames"))
+              + f"; what moves: orbit start azimuth {fmt(p['descriptors']['repeat']['orbit_az_start_deg'], 1)} vs {fmt(p['descriptors']['existing_t2']['orbit_az_start_deg'], 1)} deg",
               f"* drift: translation difference to the existing T2 {fmt(d['repeat_vs_t2']['trans_diff_mm_median'], 1)} mm median (max {fmt(d['repeat_vs_t2']['trans_diff_mm_max'], 1)}), rotation {fmt(d['repeat_vs_t2']['rot_diff_deg_median'], 2)} deg (max {fmt(d['repeat_vs_t2']['rot_diff_deg_max'], 2)}); "
               f"sizes: repeat {fmt(d['repeat_vs_t2']['trans_a_mm_median'], 1)} mm / {fmt(d['repeat_vs_t2']['rot_a_deg_median'], 2)} deg, existing T2 {fmt(d['repeat_vs_t2']['trans_b_mm_median'], 1)} mm / {fmt(d['repeat_vs_t2']['rot_b_deg_median'], 2)} deg; "
               f"reference (stock vs T2, shared frames, identical drift): {fmt(d['t2_vs_stock_shared_frames']['trans_diff_mm_median_orbit'], 3)} mm / {fmt(d['t2_vs_stock_shared_frames']['rot_diff_deg_median_orbit'], 3)} deg",
@@ -332,11 +353,12 @@ def markdown(results: list[dict], pairs: dict) -> str:
               f"low-confidence share {fmt(r['noise_marginals']['repeat']['low_conf_share_mean'], 3)} vs {fmt(r['noise_marginals']['existing_t2']['low_conf_share_mean'], 3)}; scene-mean luminance ratio repeat / existing T2 {fmt(r['noise_marginals']['luminance_ratio_rep_over_t2'], 3)}"]
         c, ref = r.get("control_same_path_other_realisation"), r["reference_stock_vs_t2_shared_frames"]
         if c:
-            L.append(f"* depth noise, same path and clean depth, another realisation (control on the repeat's raw frames): clean depth max difference {c['clean_depth_max_abs_diff_m']:.2g} m; error correlation between the two realisations "
-                     f"{fmt(c['err_corr'], 3)} (expected from the held persistent share about {fmt(dv['expected_persistent_share_of_smooth_error'], 2)}); error std {fmt(c['err_std_a_mm'], 2)} / {fmt(c['err_std_b_mm'], 2)} mm, std of the difference {fmt(c['err_diff_std_mm'], 2)} mm; "
+            L.append(f"* depth noise, same path and clean depth, another realisation (control on the repeat's raw frames; error = noisy minus noise-free depth where both have a return, away from depth discontinuities, {c['n_smooth_pixels']} pixels): "
+                     f"clean depth max difference {c['clean_depth_max_abs_diff_m']:.2g} m; error correlation between the two realisations {fmt(c['smooth_err_corr'], 3)} (the held persistent share of the smooth error is about {fmt(dv['expected_persistent_share_of_smooth_error'], 2)}); "
+                     f"error std {fmt(c['smooth_err_std_a_mm'], 2)} / {fmt(c['smooth_err_std_b_mm'], 2)} mm, std of the difference {fmt(c['smooth_err_diff_std_mm'], 2)} mm (all pixels: correlation {fmt(c['err_corr'], 3)}, difference {fmt(c['err_diff_std_mm'], 2)} mm); "
                      f"noisy-depth pixels that differ by more than 0.1 mm {fmt(c['noisy_depth_px_diff_share_gt_0.1mm_mean'], 3)}, confidence pixels that differ {fmt(c['conf_px_diff_share_mean'], 4)}, RGB mean absolute difference {fmt(c['rgb_mean_abs_diff'], 1)} grey levels, "
-                     f"exported poses equal (to 1e-9; frame 0 carries no drift) on {c['exported_pose_equal_frames']} of {c['n_frames']} frames; the existing stock / T2 pair on its 24 shared frames: error correlation {fmt(ref['err_corr'], 3)}, std of the difference {fmt(ref['err_diff_std_mm'], 2)} mm, "
-                     f"noisy-depth pixels that differ {fmt(ref['noisy_depth_px_diff_share_gt_0.1mm_mean'], 3)}, exported poses equal on {ref['exported_pose_equal_frames']} of {ref['n_frames']} frames")
+                     f"exported poses equal (to 1e-9; frame 0 carries no drift) on {c['exported_pose_equal_frames']} of {c['n_frames']} frames; the existing stock / T2 pair on its 24 shared frames (same device, per-frame stream partly shared): error correlation {fmt(ref['smooth_err_corr'], 3)}, "
+                     f"std of the difference {fmt(ref['smooth_err_diff_std_mm'], 2)} mm, noisy-depth pixels that differ {fmt(ref['noisy_depth_px_diff_share_gt_0.1mm_mean'], 3)}, exported poses equal on {ref['exported_pose_equal_frames']} of {ref['n_frames']} frames")
         pe = r.get("persistent")
         if pe:
             L.append(f"* persistent bias across the two DIFFERENT paths: sensor-fixed pattern correlation repeat vs existing T2 {fmt(pe['fixed_pattern_corr_repeat_vs_t2']['corr'], 3)} ({pe['fixed_pattern_corr_repeat_vs_t2']['n_pixels']} pixels), "

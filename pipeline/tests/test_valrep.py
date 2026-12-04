@@ -574,10 +574,13 @@ def test_compare_tool_control_and_analysis_on_the_synthetic_triple(triple, tmp_p
     p = res["path"]
     assert p["orbit_frames_vs_stock"] == {"repeat_equals_stock_c2w": False, "t2_equals_stock_c2w": True} and p["after_derotation_vs_t2"]["pos_mm_median"] > 0 and p["nearest_centre_distance_mm_vs_t2"]["median"] > 0
     assert p["descriptors"]["repeat"]["duration_s"] == p["descriptors"]["existing_t2"]["duration_s"] and p["descriptors"]["repeat"]["n_frames"] == 32
+    assert abs(p["descriptors"]["repeat"]["ring_az_sweep_deg"] - p["descriptors"]["existing_t2"]["ring_az_sweep_deg"]) < 25.0                      # the arc is the existing scan's (jitter moves single frames a little)
+    assert abs(p["descriptors"]["repeat"]["orbit_el_deg_median"] - p["descriptors"]["existing_t2"]["orbit_el_deg_median"]) < 6.0
     d = res["drift"]
     assert d["repeat_vs_t2"]["trans_diff_mm_median"] > 0 and d["t2_vs_stock_shared_frames"]["trans_diff_mm_median_orbit"] == 0.0 and d["repeat_size"]["trans_diff_mm_median"] == 0.0     # the existing pair shares its drift on the shared frames, the repeat does not
     c = res["control_same_path_other_realisation"]
     assert c["clean_depth_max_abs_diff_m"] == 0.0 and c["exported_pose_equal_frames"] == 1 and c["err_std_a_mm"] > 0 and -1.0 <= c["err_corr"] <= 1.0 and c["n_frames"] == 32
+    assert c["n_smooth_pixels"] > 0 and -1.0 <= c["smooth_err_corr"] <= 1.0
     assert res["reference_stock_vs_t2_shared_frames"]["exported_pose_equal_frames"] == 24 and res["reference_stock_vs_t2_shared_frames"]["clean_depth_max_abs_diff_m"] == 0.0
     assert res["device"]["lidar_params_equal_existing_t2"] and res["device"]["pose_noise_equal_existing_t2"] and res["device"]["phone_equal_except_ae_phase"] and res["scene"]["identity"]["ok"]
     assert set(res["persistent"]) >= {"fixed_pattern_corr_repeat_vs_t2", "world_field_corr_repeat_vs_t2", "fixed_pattern_corr_otherfield_vs_t2", "control_field_seeds"}
