@@ -309,3 +309,5 @@ Simulated scans only (one generator, one dish set); 7 dense scenes for C1 (CIs o
 | item completion | >= 50 % of the item's surface blocks green (selected on the even scenes: fires after a median 23-26 frames of the 32-frame pool, 72-81 % of the scenes); stricter values fire rarely: count >= 20 with >= 60 % green fired on 38 % of the even scenes, >= 70 % on 33 % |
 | plate completion | every item complete; "covered", not "complete" (no validated stop) |
 | belief completeness C | not recommended as a rule (worse than density; no validated threshold) |
+
+Raw rows, selections, chains, scores and logs (copies from scratch, plain files and `.tar.xz` bundles, sha256 manifest): `results/bayes/raw/` (see its README.md); the cluster capture outputs `$S/bayes/out` (6,325 json files, 69.8 MB) are not copied.
