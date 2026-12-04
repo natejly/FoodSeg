@@ -20,7 +20,7 @@
 #   (e) runs ONE variants -> QA -> lists chain at a time (the first one as soon as the first T2 scan exists, then whenever >= INTERMEDIATE_MIN_VAR scans lack variants), and ONE final chain (+ E2 causes, table-object report, E2-only list,
 #       join check, FINAL_OK) once the generation chain has ended (no ng2_gen / ng2_fin job for 2 cycles), every accepted scene has a T2 scan or a dead marker and no render task is alive;
 #   (f) retries a dead scene once when the reason is infrastructure, else leaves it dead and listed.
-#   exit: $OUT/ctl/DONE (one line), $OUT/ctl/state.txt (snapshot of the last cycle), $OUT/ctl/ctl.log.  It never touches $S/confirmcap, $S/frozen or any CONFIRM / val scene; $S/nightgen2 is read-only for it
+#   exit: $OUT/ctl/DONE (one line; the first word is COMPLETE or why not; anything but COMPLETE also writes $OUT/FAILED), $OUT/ctl/state.txt (snapshot of the last cycle), $OUT/ctl/ctl.log.  It never touches $S/confirmcap, $S/frozen or any CONFIRM / val scene; $S/nightgen2 is read-only for it
 #   (the only writes there: the STOP file at the GPU stop, and ArrayTaskThrottle of the ng2_gen array).
 # times: EST (cluster clock) / CST (workstation)
 set -uo pipefail
@@ -45,7 +45,7 @@ run() { if [ "$DRY" = 1 ]; then log "DRY would run: $*"; return 0; else "$@"; fi
 module load miniconda >/dev/null 2>&1; source activate $P/envs/thesis
 export PYTHONPATH=$CODE:$CODE/pipeline; cd $CODE/pipeline
 log "controller start job $MYJOB code $(cat $CODE/COMMIT) dry=$DRY interval=${INTERVAL}s render tasks <= $MAX_RENDER_TASKS throttle low $THROTTLE_LOW; GPU-h: stop generation at $GPU_H_STOP_GEN, cancel renders at $GPU_H_BUDGET; hard exit $(cst -d @$T_EXIT '+%F %T') CST"
-rm -f $CTL/DONE
+rm -f $CTL/DONE; [ "$DRY" = 1 ] || rm -f $OUT/FAILED
 if ! sbatch --test-only --account=cpsc4900 --partition=day --wrap=true > $CTL/selftest.out 2>&1; then
   log "SELF-TEST FAILED: sbatch from inside a job does not work: $(tail -n 2 $CTL/selftest.out | tr '\n' ' ')"; echo "CONTROLLER_CANNOT_SUBMIT $(date '+%F %T') EST" > $CTL/DONE; exit 1
 fi
@@ -144,6 +144,7 @@ set_throttle() {              # $1 throttle for every tcap_render array that sti
 finish() {                    # $1 status word
   local line="$1 $(date '+%F %T') EST / $(cst '+%F %T') CST accepted=$(lines $CTL/acc.txt) t2=$(lines $CTL/t2.txt) dead=$(lines $CTL/dead.txt) backlog=$(lines $CTL/backlog.txt) var_missing=$(lines $CTL/var_missing.txt) qa_missing=$(lines $CTL/qa_missing.txt) both_pass=$(sumget n_both_pass) failed=$(sumget n_failed) pending=$(sumget n_pending) gpu_h=$GH (gen $GH_GEN, render $GH_REN)"
   echo "$line" > $CTL/DONE; log "DONE: $line"
+  [ "$DRY" = 1 ] || { [ "$1" = COMPLETE ] || echo "$line" > $OUT/FAILED; }          # cluster_wait.sh --fail-marker: anything but COMPLETE
   echo "- $(date '+%F %T') EST ($(cst '+%T') CST) [ctl] $line" >> $OUT/STATUS.md
 }
 

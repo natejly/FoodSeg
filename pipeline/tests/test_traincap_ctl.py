@@ -104,7 +104,7 @@ def test_follows_the_generation_renders_post_processes_and_completes(sb):
     log = (out / "ctl/ctl.log").read_text()
     assert "self-test: sbatch works" in log and "final #1" in log and "DONE:" in log
     assert not [x for x in c if x.startswith("scancel") or x.startswith("scontrol")]                              # nothing was cancelled or re-throttled
-    assert not (sb["nd"] / "STOP").exists() and "REFUSED" not in r.stdout
+    assert not (sb["nd"] / "STOP").exists() and "REFUSED" not in r.stdout and not (out / "FAILED").exists()           # COMPLETE: no failure marker
     assert "gpu_h=0.50" in done                                                                                   # 3 scenes x 600 s of generation (sacct empty -> per-scene seconds), no render seconds
 
 
@@ -160,6 +160,7 @@ def test_budget_stops_generation_then_cancels_renders(sb):
     assert not [x for x in calls(sb) if "traincap_render.sbatch" in x]                                            # no render wave after the budget
     done = (sb["out"] / "ctl/DONE").read_text()
     assert "gpu_h=95.00" in done and done.split()[0] in ("COMPLETE", "FINAL_CHECKS_FAILED", "INCOMPLETE_AFTER_4_FINAL_CHAINS")
+    assert (sb["out"] / "FAILED").exists() == (done.split()[0] != "COMPLETE")
 
 
 def test_a_dead_scene_counts_as_resolved_and_the_infra_retry_is_recorded(sb):
