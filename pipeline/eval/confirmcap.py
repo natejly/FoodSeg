@@ -720,7 +720,57 @@ def family_status(row: dict) -> str:
     return "fresh_only" if items and nf == len(items) else ("seen_only" if nf == 0 else "mixed")
 
 
-def build_lists(manifest_rows: list[dict], qa_dir, out_root, var_root=None, arm: str = ARM, ng2_list: list[str] | None = None) -> tuple[list[str], dict]:
+META_ITEM_KEYS = ("id", "mesh", "category", "family", "family_fresh", "mesh_in_old_pool", "mass_suspect", "pool_status")
+
+
+def scene_meta(row: dict) -> dict:
+    """Per-scene / per-item metadata for the pre-registration's sensitivity rows (docs/CONFIRM_PREREG.md section 5), copied from the nightgen2 manifest row of the accepted attempt: recipe (v1 / v2),
+    per item family, family_fresh (held-out family none of whose meshes was in the old 51-mesh pool), mesh_in_old_pool (that mesh itself was), mass_suspect (weight out of line with its category).
+    Metadata only: no image, no method output."""
+    items = row.get("items") or []
+    return {"recipe": row.get("recipe_requested") or row.get("recipe") or "v1", "attempt": int(row.get("attempt", 0)), "stratum": row.get("stratum"), "layout": row.get("layout"),
+            "family_status": family_status(row), "n_items": len(items), "n_fresh_items": sum(bool(it.get("family_fresh")) for it in items),
+            "fresh_item_share": (sum(bool(it.get("family_fresh")) for it in items) / len(items)) if items else None, "any_mass_suspect": any(bool(it.get("mass_suspect")) for it in items),
+            "any_mesh_in_old_pool": any(bool(it.get("mesh_in_old_pool")) for it in items), "items": [{k: it.get(k) for k in META_ITEM_KEYS} for it in items]}
+
+
+def join_check(acc: list[dict], pool_index: dict | None = None, families: dict | None = None) -> dict:
+    """The join of the manifest items to the pool index and to the family table, checked on the accepted scenes.  Keys: manifest `items[].mesh` == pool_v2_index.jsonl `id` (its `category` must equal the
+    item's `category`, its `mass_suspect` the item's); manifest `items[].family` == `eval.poolwide_split.unit_of(category)` and families.json[family]['fresh'] == the item's `family_fresh`."""
+    out: dict = {"n_items": 0, "mesh_not_in_pool_index": [], "category_mismatch": [], "mass_suspect_mismatch": [], "family_not_in_table": [], "family_fresh_mismatch": [], "family_unit_mismatch": []}
+    unit_of = None
+    if families is not None:
+        try:
+            from eval.poolwide_split import unit_of      # noqa: F811
+        except Exception:      # noqa: BLE001
+            unit_of = None
+    for r in acc:
+        for it in r.get("items") or []:
+            out["n_items"] += 1
+            tag = f"{r['scene']}#{it.get('id')}"
+            if pool_index is not None:
+                p = pool_index.get(it.get("mesh"))
+                if p is None:
+                    out["mesh_not_in_pool_index"].append(tag)
+                else:
+                    if p.get("category") != it.get("category"):
+                        out["category_mismatch"].append(tag)
+                    if bool(p.get("mass_suspect")) != bool(it.get("mass_suspect")):
+                        out["mass_suspect_mismatch"].append(tag)
+            if families is not None:
+                f = families.get(it.get("family"))
+                if f is None:
+                    out["family_not_in_table"].append(tag)
+                elif bool(f.get("fresh")) != bool(it.get("family_fresh")):
+                    out["family_fresh_mismatch"].append(tag)
+                if unit_of is not None and unit_of(it.get("category")) != it.get("family"):
+                    out["family_unit_mismatch"].append(tag)
+    out["ok"] = not any(out[k] for k in out if isinstance(out[k], list))
+    out["checked_against"] = [k for k, v in (("pool_v2_index", pool_index), ("families.json", families)) if v is not None]
+    return out
+
+
+def build_lists(manifest_rows: list[dict], qa_dir, out_root, var_root=None, arm: str = ARM, ng2_list: list[str] | None = None, pool_index: dict | None = None, families: dict | None = None) -> tuple[list[str], dict]:
     """The scene list (accepted PLATE CONFIRM scenes whose stock and T2 captures both pass QA, sorted) and the summary.  A pure function of the manifest and the QA JSONs: no clock, no randomness."""
     acc = accepted_plate_confirm(manifest_rows)
     qa_dir = Path(qa_dir)
@@ -766,6 +816,15 @@ def build_lists(manifest_rows: list[dict], qa_dir, out_root, var_root=None, arm:
         "by_family_status": {"scenes": {k: by_status.get(k, 0) for k in ("fresh_only", "mixed", "seen_only")}, "items": {"fresh_family": n_fresh, "seen_family": n_seen},
                              "items_by_family": {f: {"items": c, "fresh": fam_fresh[f]} for f, c in sorted(fam_items.items())}},
         "failures": {k: failures[k] for k in sorted(failures)}, "pending": sorted(pending), "inputs_digest": digest}
+    bset = set(both)
+    summary["sensitivity_counts"] = {"scenes_any_mass_suspect": sum(1 for r in acc if r["scene"] in bset and scene_meta(r)["any_mass_suspect"]),
+                                     "scenes_any_mesh_in_old_pool": sum(1 for r in acc if r["scene"] in bset and scene_meta(r)["any_mesh_in_old_pool"]),
+                                     "items_mass_suspect": sum(bool(it.get("mass_suspect")) for r in acc if r["scene"] in bset for it in r.get("items") or []),
+                                     "items_mesh_in_old_pool": sum(bool(it.get("mesh_in_old_pool")) for r in acc if r["scene"] in bset for it in r.get("items") or []), "n_items": n_fresh + n_seen}
+    summary["scenes"] = {r["scene"]: {**scene_meta(r), "in_both_list": r["scene"] in bset} for r in acc}
+    summary["join"] = {"manifest_items.mesh": "pool_v2_index.jsonl id", "manifest_items.family": "eval.poolwide_split.unit_of(category) (families.json key)", "manifest_items.family_fresh": "families.json[family].fresh",
+                       "manifest_items.mesh_in_old_pool": "mesh id in the old 51-mesh pool (poolwide_ng2_manifest)", "manifest_items.mass_suspect": "pool_v2_index.jsonl mass_suspect"}
+    summary["join_check"] = join_check(acc, pool_index, families)
     if ng2_list is not None:       # the generation chain's own list of accepted plate CONFIRM scenes (lists/confirm_plate_accepted.txt): same definition, so the sets must agree (it is refreshed every ~15 min: small lags are normal)
         mine, theirs = {r["scene"] for r in acc}, set(ng2_list)
         summary["cross_check_ng2_list"] = {"n_chain_list": len(theirs), "only_in_manifest_rule": sorted(mine - theirs), "only_in_chain_list": sorted(theirs - mine)}
@@ -813,6 +872,7 @@ def main(argv=None) -> int:
     p.add_argument("--link-stock", action="store_true", help="instead of rendering: link the generation chain's own stock variants into OUT/var/<variant>/stock/<sid> (label must be 'stock')")
     p = sp.add_parser("lists"); p.add_argument("--manifest", default=f"{NG2}/manifest.jsonl"); p.add_argument("--out", required=True); p.add_argument("--qa-dir", default=None); p.add_argument("--dest", required=True)
     p.add_argument("--var", default=None); p.add_argument("--arm", default=ARM); p.add_argument("--ng2-list", default=None, help="the chain's lists/confirm_plate_accepted.txt (cross-check)")
+    p.add_argument("--pool-index", default=None, help="pool_v2_index.jsonl (join check)"); p.add_argument("--families", default=None, help="plan/families.json (join check)")
     p = sp.add_parser("retry-dead"); p.add_argument("--out", required=True); p.add_argument("--arm", default=None)
     p = sp.add_parser("validate"); p.add_argument("--rows", required=True); p.add_argument("--out", required=True); p.add_argument("--json", required=True)
     p.add_argument("--ref-t2", default=None, help="root of existing low-ring T2 scans (DEV: $S/lowring/arms/T2)"); p.add_argument("--var", default=None, help="variant root (var/<variant>/<stock|T2>/<sid>)")
@@ -885,7 +945,9 @@ def main(argv=None) -> int:
         return 0 if not r["failed"] else 2
     if a.cmd == "lists":
         ng2 = [x.strip() for x in open(a.ng2_list) if x.strip()] if a.ng2_list and Path(a.ng2_list).exists() else None
-        both, summary = build_lists(read_jsonl(a.manifest), a.qa_dir or f"{a.out}/qa", a.out, a.var, a.arm, ng2)
+        pidx = {r["id"]: r for r in read_jsonl(a.pool_index)} if a.pool_index and Path(a.pool_index).exists() else None
+        fam = read_json(a.families) if a.families and Path(a.families).exists() else None
+        both, summary = build_lists(read_jsonl(a.manifest), a.qa_dir or f"{a.out}/qa", a.out, a.var, a.arm, ng2, pidx, fam)
         d = Path(a.dest)
         d.mkdir(parents=True, exist_ok=True)
         (d / "confirm_plates_both.txt").write_text("".join(s + "\n" for s in both))

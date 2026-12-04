@@ -399,6 +399,9 @@ def test_lists_are_deterministic_and_report_every_scene(tmp_path):
     assert s1["failures"] == {"s990004": ["pose_identity: x"], "s990005": ["render failed: RuntimeError: boom"]}
     _, sx = C.build_lists(mrows, qa, out, None, "T2", ["s990001", "s990002", "s990003", "s990004", "s990005", "s990099"])
     assert sx["cross_check_ng2_list"] == {"n_chain_list": 6, "only_in_manifest_rule": [], "only_in_chain_list": ["s990099"]}
+    assert s1["scenes"]["s990003"]["family_status"] == "mixed" and s1["scenes"]["s990003"]["in_both_list"] and not s1["scenes"]["s990004"]["in_both_list"] and s1["scenes"]["s990002"]["recipe"] == "v2"
+    assert set(s1["scenes"]["s990001"]["items"][0]) == set(C.META_ITEM_KEYS) and s1["scenes"]["s990001"]["fresh_item_share"] == 1.0 and "items" in s1["scenes"]["s990002"]
+    assert s1["sensitivity_counts"]["items_mass_suspect"] == 0 and s1["join_check"]["checked_against"] == []
     both2, s2 = C.build_lists(list(reversed(mrows)), qa, out)
     assert both2 == both and json.dumps(s1, sort_keys=True) == json.dumps(s2, sort_keys=True)          # deterministic, order independent
     (qa / "s990004.json").unlink()
@@ -441,3 +444,17 @@ def test_compare_scans_and_specs(tmp_path, monkeypatch):
     monkeypatch.setattr(C, "check_gt_pose", lambda scan: {"ok": True, "problems": []})
     v = C.validate_row(row2, out2, None, None)
     assert v["t2_qa"]["ok"] and "t0_vs_stock" not in v
+
+
+def test_join_check_against_pool_index_and_families():
+    rows = [dict(_mrow("s990001"), items=[{"id": 1, "mesh": "m1", "category": "Gyoza", "family": "Gyoza", "family_fresh": False, "mass_suspect": False},
+                                          {"id": 2, "mesh": "m2", "category": "Shrimp", "family": "Shrimp", "family_fresh": True, "mass_suspect": True}])]
+    pool = {"m1": {"category": "Gyoza", "mass_suspect": False}, "m2": {"category": "Shrimp", "mass_suspect": True}}
+    fam = {"Gyoza": {"fresh": False}, "Shrimp": {"fresh": True}}
+    j = C.join_check(rows, pool, fam)
+    assert j["ok"] and j["n_items"] == 2 and j["checked_against"] == ["pool_v2_index", "families.json"]
+    pool["m2"]["mass_suspect"] = False
+    fam["Gyoza"]["fresh"] = True
+    del pool["m1"]
+    j = C.join_check(rows, pool, fam)
+    assert not j["ok"] and j["mesh_not_in_pool_index"] == ["s990001#1"] and j["mass_suspect_mismatch"] == ["s990001#2"] and j["family_fresh_mismatch"] == ["s990001#1"]
