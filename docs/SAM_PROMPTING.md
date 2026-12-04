@@ -106,3 +106,5 @@ Naming with the frozen A1 heatmap assignment stays the stronger/safer layer when
 * P5 renderer is one design (3 views, 1 px splat, point-IoU merging); a better renderer or mesh render was not tried. P6 used the baseline lift's names for nothing (names copied from P0) and 2-98 % point boxes; a mask-based prompt could differ. SAM 3 point prompts were not tested (not exposed by the processor); negative TEXT prompts do not exist in SAM 3.
 * Two orchestration slips (no effect on numbers): a duplicated P7 chain was cancelled; the p7a DEV run was completed by a rerun (all 40 scenes, 122 items in the final table).
 * Reproduce: `scripts/bouchet/sp2_deploy.sh`, `sp2_gpu.sbatch` (`eval.sp2_dump --arms ...`, `eval.sp2_p6`, `eval.sp2_p5`), `eval.sp2_filter write/sweep`, `sp2_chain.sh TAG DUMP LIST SET REF` (replay -> heat field -> `sp2_score.sbatch`), `eval.sp2_report`.
+
+The P0 2D metrics (DEV and nightgen-val) and the `sp2_timing_s` entries of the dumps (an extract): `results/sp2/raw/` (see its README.md).
