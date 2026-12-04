@@ -11,7 +11,7 @@ set -uo pipefail
 P=/nfs/roberts/project/cpsc4900/cpsc4900_njl36
 CODE=${CODE:?}; MOD=${MOD:?}; ARGS=${ARGS:?}; ENVN=${ENVN:?}
 module load miniconda CUDA/12.8.0 >/dev/null 2>&1; source activate $P/envs/$ENVN
-export HF_HOME=$P/checkpoints/hf_cache TORCH_HOME=$P/checkpoints/torch_hub PYTHONPATH=$CODE:$CODE/pipeline
+export HF_HOME=$P/checkpoints/hf_cache TORCH_HOME=$P/checkpoints/torch_hub PYTHONPATH=$CODE:$CODE/pipeline:${EXTRA_PP:-}
 cd $CODE/pipeline
 nvidia-smi --query-gpu=name,memory.total --format=csv,noheader
 S0=$(date +%s)
