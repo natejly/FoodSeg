@@ -68,10 +68,10 @@ case $MODE in
     ( vlmenv; python -u -m eval.frozen_gpu a5-vlm --root $ROOT --caps R ) || rc=$?
     unserve
     ( thesis; python -u -m eval.frozen_gpu dumpb --root $ROOT --caps R ) || rc=$?
-    ( thesis; python -u -m eval.frozen_run run --root $ROOT --arms BASE,FROZEN1 --cap R ) || rc=$?
+    ( thesis; python -u -m eval.frozen_run run --root $ROOT --arms "${ARMS:-BASE,FROZEN1}" --cap R ) || rc=$?
     export NAMING_MODEL=Qwen/Qwen3-VL-8B-Instruct
     serve Qwen/Qwen3-VL-8B-Instruct Qwen/Qwen3-VL-8B-Instruct 0.45 16384 5
-    ( thesis; python -u -m eval.frozen_run price --root $ROOT --arms BASE,FROZEN1 --cap R ) || rc=$?
+    ( thesis; python -u -m eval.frozen_run price --root $ROOT --arms "${ARMS:-BASE,FROZEN1}" --cap R ) || rc=$?
     unserve
     ;;
   *) echo "unknown MODE $MODE"; exit 2;;

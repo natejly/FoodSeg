@@ -5,7 +5,8 @@
     python -m eval.frozen_run bundle  --root ROOT --caps T0,T2                              A5 views / crops / geometry of the pass-A instances (eval.name3d_prep.build_scene3d)
     python -m eval.frozen_run run     --root ROOT --arms BASE,CAP,SEG,FROZEN1[,GTM_T0,...] [--cap R]   one result JSON per (arm, scan): ROOT/runs/<arm>/<set>/<scene>.json (+ .lift.npz)
     python -m eval.frozen_run price   --root ROOT --arms ...                                kcal fallback (LLM ingredient breakdown) for items the table cannot price (needs OPENAI_BASE_URL)
-    python -m eval.frozen_run scan SCAN_DIR [--out DIR]                                     convenience: ALL stages for one scan on a GPU node (see scripts/bouchet/frz_real.sbatch)
+    python -m eval.frozen_run show --root ROOT --arm FROZEN1 [--scene S]                     print name / volume / mass / kcal of every item (the answer for one scan)
+  single entry point for ONE scan directory (simulated or real): bash scripts/bouchet/frz_scan.sh SCAN_DIR OUT_ROOT  (all stages on one GPU node, then `show`)
 
 The arms (eval.frozen_config.ARM_SPEC): BASE = shipped pipeline on the stock scan; CAP = shipped pipeline on the T2 scan; SEG = stock scan + P8 + A1 + A5; FROZEN1 = T2 scan + P8 + A1 + A5;
 diagnostics GTM_* (GT masks + GT names, volume ceiling, the shipped main path with oracle masks) and ORN_* (the FROZEN1 chain with the oracle name list and counts instead of A5).
@@ -495,9 +496,25 @@ def stage_price(root: Path, arms: list[str], cap_override: str | None) -> None:
             print("price", arm, sd.name, n, "items repriced by the LLM fallback", flush=True)
 
 
+def show(root: Path, arm: str, scene: str | None = None) -> str:
+    """Per-item table (name, volume mL, mass g, kcal) of the result JSONs of one arm: the answer of the single entry point."""
+    out = []
+    for f in sorted((Path(root) / "runs" / arm).rglob("*.json")):
+        if f.name.endswith(".lift.json") or (scene and f.stem != scene):
+            continue
+        j = json.loads(f.read_text())
+        out.append(f"{arm} {f.stem}: status {j.get('status', j.get('error'))}  kcal total {((j.get('totals') or {}).get('kcal') or 0):.1f}")
+        for it in j.get("items", []):
+            vol = it.get("volume_pipeline_ml", it.get("volume_ml"))
+            out.append(f"  item {it['id']:>3}  {str(it['name']):<28} volume {vol:8.1f} mL  mass {(it.get('mass_g') or 0):8.1f} g  kcal {(it.get('kcal') or 0):7.1f}  ({it.get('kind')}, {(it.get('nutrition_provenance') or {}).get('kind')})")
+    return "\n".join(out)
+
+
 def main(argv=None) -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("stage", choices=["prep", "lift-a", "bundle", "run", "price"])
+    ap.add_argument("stage", choices=["prep", "lift-a", "bundle", "run", "price", "show"])
+    ap.add_argument("--arm", default="FROZEN1", help="show: the arm to print")
+    ap.add_argument("--scene", default=None, help="show: one scene")
     ap.add_argument("--root", type=Path, required=True)
     ap.add_argument("--caps", default="T0,T2")
     ap.add_argument("--arms", default=",".join(C.ARMS))
@@ -509,6 +526,9 @@ def main(argv=None) -> None:
     ap.add_argument("--masks-from", type=Path, default=None, help="run, arm STM_R: root of the stored SAM 3 masks of the real scans ($P/geom_real/masks)")
     a = ap.parse_args(argv)
     caps = a.caps.split(",")
+    if a.stage == "show":
+        print(show(a.root, a.arm, a.scene))
+        return
     if a.stage == "prep":
         stage_prep(a.root, caps, a.poses, a.shard, a.nshards)
     elif a.stage == "lift-a":
