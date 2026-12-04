@@ -45,8 +45,12 @@ results/real_alt/**/virtual_depth.npy
 
 # demo-app snapshot
 *.pdf
-iamges/
 .superpowers/
+
+# stray debugging output and Slurm logs (cleanup P1.5)
+__tracked_surface.stl
+results/**/logs/
+slurm-*.out
 
 # bulk benchmark output cut from history (see results/main_path/HISTORY_CUT.md)
 /results/metafood3d/e2e/runs/**/*.json
