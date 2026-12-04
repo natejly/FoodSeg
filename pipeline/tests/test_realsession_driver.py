@@ -545,7 +545,11 @@ def test_projection_scales_with_frames_and_concurrency():
     p1 = D.project(c, gpu_jobs=1)
     assert p12["inputs"]["frames_total"] == 41 * 1125 + 15 * 450
     assert p12["total_hours"] < p1["total_hours"] and p12["gpu_hours"] == pytest.approx(p1["gpu_hours"], rel=0.5)
-    assert D.project(c, gpu_jobs=12, queue_wait_s=1800)["total_hours"] == pytest.approx(p12["total_hours"] + 6 * 0.5, abs=1e-6)
+    assert D.project(c, gpu_jobs=12, queue_wait_s=1800)["total_hours"] == pytest.approx(D.project(c, gpu_jobs=12, queue_wait_s=0.0)["total_hours"] + 6 * 0.5, abs=1e-6)
+    # a fixed part per stage (fitted from the scale test) lowers the time of a long scan against a proportional model
+    prop = D.project(c, gpu_jobs=12, queue_wait_s=0.0)["seconds"]["run"]
+    fixed = D.project({**c, "run": c["run"] / 4, "run_fixed_s": 3 * c["run"] * 292 / 4 * 1.0}, gpu_jobs=12, queue_wait_s=0.0)["seconds"]["run"]
+    assert fixed < prop and D.stage_s({**c, "run_fixed_s": 100.0}, "run", 10) == pytest.approx(100.0 + 10 * c["run"])
 
 
 def test_scaletest_builds_a_repeated_scan_and_a_matching_dump(tmp_path):

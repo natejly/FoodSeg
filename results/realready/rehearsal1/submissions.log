@@ -1,0 +1,2 @@
+2026-12-04T14:04:24-05:00 cpsc4900_njl36 code=/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/realready/code_0df3962d caps=R00,R01 nsh=2 retry_errors=0
+2026-12-04T14:04:25-05:00 chain: prep 35732434 gpu_a 35732436:35732437 mid 35732438 gpu_b 35732439:35732440 run 35732441 mprep 35732442 m 35732443 kfb 35732444 collect 35732445 (wait for 35732445 or /nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/realready/sessions/sample_session/fetch/DONE) session /nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/realready/sessions/sample_session

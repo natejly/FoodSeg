@@ -1,0 +1,40 @@
+{
+ "20261017_212836_scan": {
+  "cap": "R00",
+  "set": "real",
+  "prep": true,
+  "names8b": true,
+  "dump": true,
+  "pass_a": true,
+  "bundle": true,
+  "a5": true,
+  "dumpb": true,
+  "run": true,
+  "masks": true,
+  "run_m": true,
+  "first_missing": null,
+  "run_status": "ok",
+  "run_error": null,
+  "run_m_status": "ok",
+  "run_m_error": null
+ },
+ "20261017_213105_scan": {
+  "cap": "R01",
+  "set": "real",
+  "prep": true,
+  "names8b": true,
+  "dump": true,
+  "pass_a": true,
+  "bundle": true,
+  "a5": true,
+  "dumpb": true,
+  "run": true,
+  "masks": true,
+  "run_m": true,
+  "first_missing": null,
+  "run_status": "ok",
+  "run_error": null,
+  "run_m_status": "ok",
+  "run_m_error": null
+ }
+}

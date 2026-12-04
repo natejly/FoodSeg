@@ -61,7 +61,8 @@ SWAP = {"guided": "free", "free": "guided"}
 
 # measured on the two real scans (292 and 207 frames) in the single GPU job 35658155 (H200): seconds per frame; replaced by results/realsession/cost_model.json when it exists
 DEFAULT_COST = {"prep": 0.31, "dump_a": 0.45, "lift_a": 0.43, "bundle": 0.08, "dump_b": 0.09, "run": 0.77, "run_m": 0.77, "run_shipped": 0.45, "run_shipped_m": 0.45,
-                "cpu_mem_gb_per_frame": 0.0236, "cpu_mem_safety": 1.5, "cpu_mem_base_gb": 4.0,
+                "prep_fixed_s": 0.0, "lift_a_fixed_s": 0.0, "bundle_fixed_s": 0.0, "run_fixed_s": 0.0, "run_m_fixed_s": 0.0, "run_shipped_fixed_s": 0.0, "run_shipped_m_fixed_s": 0.0,
+                "cpu_mem_gb_per_frame": 0.0236, "cpu_mem_safety": 1.5, "cpu_mem_base_gb": 4.0, "cpu_mem_base_gb_measured": None,
                 "gpu_a_fixed_s": 110.0, "namer_per_scan_s": 5.0, "gpu_b_fixed_s": 270.0, "a5_per_scan_s": 10.0, "kfb_s": 300.0, "queue_wait_s": 180.0,
                 "source": "default: frozen real run 35658155 (H200), docs/FROZEN_CONFIG.md 8.3"}
 
@@ -254,6 +255,12 @@ def balance(units: list[dict], k: int) -> list[list[dict]]:
     return shards
 
 
+def stage_s(cost: dict, stage: str, frames: float) -> float:
+    """Seconds of one CPU stage for a scan of `frames` frames: a fixed part (the pose refinement works on at most 36 views whatever the frame count, plus start-up) and a per-frame part;
+    `<stage>_fixed_s` is 0 in the default cost model (then the stage is proportional to the frames) and fitted from the scale test in results/realsession/cost_model.json."""
+    return cost.get(f"{stage}_fixed_s", 0.0) + cost[stage] * frames
+
+
 def hms(seconds: float) -> str:
     s = int(math.ceil(seconds / 60.0)) * 60
     return f"{s // 3600:02d}:{(s % 3600) // 60:02d}:00"
@@ -304,7 +311,8 @@ def plan_session(validated: dict, scans_root: Path, session_id: str, remote_sess
     est_a = cost["gpu_a_fixed_s"] + mxn * cost["namer_per_scan_s"] + mx * cost["dump_a"]
     est_b = cost["gpu_b_fixed_s"] + mxn * cost["a5_per_scan_s"] + mx * cost["dump_b"]
     big = max((u["frames"] for u in units), default=0)
-    est_cpu = big * max(cost["prep"], cost["lift_a"] + cost["bundle"], cost["run"] + cost["run_shipped"], cost["run_m"] + cost["run_shipped_m"])
+    est_cpu = max(stage_s(cost, "prep", big), stage_s(cost, "lift_a", big) + stage_s(cost, "bundle", big), stage_s(cost, "run", big) + stage_s(cost, "run_shipped", big),
+                  stage_s(cost, "run_m", big) + stage_s(cost, "run_shipped_m", big))
     lim = lambda est, lo=2700.0: hms(min(12 * 3600.0, max(lo, 3.0 * est)))      # noqa: E731
     mem_gb = max(32, int(math.ceil(cost["cpu_mem_base_gb"] + cost["cpu_mem_safety"] * cost["cpu_mem_gb_per_frame"] * big)))      # a cell's peak RSS grows with its frames (rehearsal: 22.6 MB per frame)
     plan = {"session_id": session_id, "remote_session": remote_session, "scans_root": str(scans_root), "n_scans": len(units), "total_frames": total_frames, "total_bytes": sum(u["bytes"] for u in units),
@@ -821,10 +829,11 @@ def fit_cost(fetch: Path, plan: dict) -> dict:
 
 
 def project(cost: dict, n_guided: int = 41, n_free: int = 15, frames_guided: float = 1125.0, frames_free: float = 450.0, gpu_jobs: int = 12, cpu_tasks: int = 56,
-            queue_wait_s: float = 0.0, upload_gb: float = 0.0, upload_mb_s: float = 50.0) -> dict:
+            queue_wait_s: float | None = None, upload_gb: float = 0.0, upload_mb_s: float = 50.0) -> dict:
     """Hours from 'the last scan is on this machine' to 'the tables exist' for a session, from per-frame costs (critical path through the chain's stages; concurrency = what the account allows:
     12 GPU jobs (QOS part_gpu MaxJobsPerUser) and a CPU array of up to 56 tasks, with the largest scan setting the CPU stage length).  Both pipelines in both orders are included."""
     n = n_guided + n_free
+    queue_wait_s = cost.get("queue_wait_s", 0.0) if queue_wait_s is None else queue_wait_s
     frames_total = n_guided * frames_guided + n_free * frames_free
     big = max(frames_guided, frames_free)
     shards = max(1, min(gpu_jobs, n))
@@ -832,11 +841,11 @@ def project(cost: dict, n_guided: int = 41, n_free: int = 15, frames_guided: flo
     per_shard_scans = n / shards
     cpu_waves = math.ceil(n / cpu_tasks)
     t = {"upload": upload_gb * 1024.0 / upload_mb_s,
-         "prep": cpu_waves * big * cost["prep"],
+         "prep": cpu_waves * stage_s(cost, "prep", big),
          "gpu_a": cost["gpu_a_fixed_s"] + per_shard_scans * cost["namer_per_scan_s"] + per_shard_frames * cost["dump_a"],
-         "mid": cpu_waves * big * (cost["lift_a"] + cost["bundle"]),
+         "mid": cpu_waves * (stage_s(cost, "lift_a", big) + stage_s(cost, "bundle", big)),
          "gpu_b": cost["gpu_b_fixed_s"] + per_shard_scans * cost["a5_per_scan_s"] + per_shard_frames * cost["dump_b"],
-         "run": cpu_waves * big * (cost["run"] + cost.get("run_shipped", 0.0)), "run_m": cpu_waves * big * (cost["run_m"] + cost.get("run_shipped_m", 0.0)), "kfb": cost["kfb_s"],
+         "run": cpu_waves * (stage_s(cost, "run", big) + stage_s(cost, "run_shipped", big)), "run_m": cpu_waves * (stage_s(cost, "run_m", big) + stage_s(cost, "run_shipped_m", big)), "kfb": cost["kfb_s"],
          "collect_and_fetch": 120.0}
     total = sum(t.values()) + 6 * queue_wait_s
     return {"inputs": {"n_guided": n_guided, "n_free": n_free, "frames_guided": frames_guided, "frames_free": frames_free, "frames_total": frames_total, "gpu_jobs": shards, "cpu_tasks": cpu_tasks,
@@ -907,7 +916,7 @@ def main(argv=None) -> int:
     q = sub.add_parser("project")
     q.add_argument("--cost-model", type=Path)
     q.add_argument("--gpu-jobs", type=int, default=12)
-    q.add_argument("--queue-wait-s", type=float, default=0.0)
+    q.add_argument("--queue-wait-s", type=float, default=None)
     q.add_argument("--upload-gb", type=float, default=0.0)
     q.add_argument("--upload-mb-s", type=float, default=50.0)
     a = ap.parse_args(argv)

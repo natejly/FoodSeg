@@ -1,0 +1,279 @@
+{
+ "combos": {
+  "frozen / automatic": {
+   "rows": [
+    {
+     "scan": "20261017_212836_scan",
+     "true": "sweet potato",
+     "ref_name": "sweet potato",
+     "name": "sweet potato",
+     "ref_vol_ml": 262.1532256414671,
+     "vol_ml": 262.1532256414671,
+     "d_vol_ml": 0.0,
+     "ref_mass_g": 288.3685482056138,
+     "mass_g": 288.3685482056138,
+     "d_mass_g": 0.0,
+     "ref_kcal": 247.9969514568279,
+     "kcal": 247.9969514568279
+    },
+    {
+     "scan": "20261017_212836_scan",
+     "true": "kiwi",
+     "ref_name": "mango",
+     "name": "mango",
+     "ref_vol_ml": 101.66786563896225,
+     "vol_ml": 101.66786563896225,
+     "d_vol_ml": 0.0,
+     "ref_mass_g": 101.66786563896225,
+     "mass_g": 101.66786563896225,
+     "d_mass_g": 0.0,
+     "ref_kcal": 61.00071938337736,
+     "kcal": 61.00071938337736
+    },
+    {
+     "scan": "20261017_213105_scan",
+     "true": "sweet potato",
+     "ref_name": "sweet potato",
+     "name": "sweet potato",
+     "ref_vol_ml": 224.31395788049258,
+     "vol_ml": 224.31395788049258,
+     "d_vol_ml": 0.0,
+     "ref_mass_g": 246.74535366854187,
+     "mass_g": 246.74535366854187,
+     "d_mass_g": 0.0,
+     "ref_kcal": 212.20100415494602,
+     "kcal": 212.20100415494602
+    },
+    {
+     "scan": "20261017_213105_scan",
+     "true": "kiwi",
+     "ref_name": "mango",
+     "name": "mango",
+     "ref_vol_ml": 78.56620187234952,
+     "vol_ml": 78.56620187234952,
+     "d_vol_ml": 0.0,
+     "ref_mass_g": 78.56620187234952,
+     "mass_g": 78.56620187234952,
+     "d_mass_g": 0.0,
+     "ref_kcal": 47.139721123409714,
+     "kcal": 47.139721123409714
+    }
+   ],
+   "n": 4,
+   "reference_arm": "FROZEN1",
+   "pass": true,
+   "max_abs_dvol_ml": 0.0
+  },
+  "frozen / masks-first": {
+   "rows": [
+    {
+     "scan": "20261017_212836_scan",
+     "true": "sweet potato",
+     "ref_name": "sweet potato",
+     "name": "sweet potato",
+     "ref_vol_ml": 259.46726094324083,
+     "vol_ml": 259.6569638206527,
+     "d_vol_ml": 0.1897028774118894,
+     "ref_mass_g": 285.41398703756494,
+     "mass_g": 285.622660202718,
+     "d_mass_g": 0.20867316515307266,
+     "ref_kcal": 245.45602885230585,
+     "kcal": 245.6354877743375
+    },
+    {
+     "scan": "20261017_212836_scan",
+     "true": "kiwi",
+     "ref_name": "mango",
+     "name": "mango",
+     "ref_vol_ml": 100.62991444300891,
+     "vol_ml": 100.63344674796261,
+     "d_vol_ml": 0.0035323049536941653,
+     "ref_mass_g": 100.6299144430089,
+     "mass_g": 100.63344674796262,
+     "d_mass_g": 0.003532304953722587,
+     "ref_kcal": 60.37794866580534,
+     "kcal": 60.380068048777574
+    },
+    {
+     "scan": "20261017_213105_scan",
+     "true": "sweet potato",
+     "ref_name": "sweet potato",
+     "name": "sweet potato",
+     "ref_vol_ml": 249.17366373813886,
+     "vol_ml": 249.13466840403262,
+     "d_vol_ml": -0.03899533410623235,
+     "ref_mass_g": 274.09103011195276,
+     "mass_g": 274.0481352444359,
+     "d_mass_g": -0.0428948675168499,
+     "ref_kcal": 235.71828589627935,
+     "kcal": 235.68139631021486
+    },
+    {
+     "scan": "20261017_213105_scan",
+     "true": "kiwi",
+     "ref_name": "mango",
+     "name": "mango",
+     "ref_vol_ml": 90.2630396337582,
+     "vol_ml": 90.28225820945913,
+     "d_vol_ml": 0.01921857570093266,
+     "ref_mass_g": 90.2630396337582,
+     "mass_g": 90.28225820945913,
+     "d_mass_g": 0.01921857570093266,
+     "ref_kcal": 54.15782378025492,
+     "kcal": 54.16935492567548
+    }
+   ],
+   "n": 4,
+   "reference_arm": "FROZEN1",
+   "pass": false,
+   "max_abs_dvol_ml": 0.1897028774118894
+  },
+  "shipped / automatic": {
+   "rows": [
+    {
+     "scan": "20261017_212836_scan",
+     "true": "sweet potato",
+     "ref_name": "sweet potato",
+     "name": null,
+     "ref_vol_ml": 262.1532256414671,
+     "vol_ml": null,
+     "d_vol_ml": null,
+     "ref_mass_g": 288.3685482056138,
+     "mass_g": null,
+     "d_mass_g": null,
+     "ref_kcal": 247.9969514568279,
+     "kcal": null
+    },
+    {
+     "scan": "20261017_212836_scan",
+     "true": "kiwi",
+     "ref_name": "kiwi",
+     "name": null,
+     "ref_vol_ml": 101.66786563896225,
+     "vol_ml": null,
+     "d_vol_ml": null,
+     "ref_mass_g": 101.66786563896225,
+     "mass_g": null,
+     "d_mass_g": null,
+     "ref_kcal": 62.01739803976698,
+     "kcal": null
+    },
+    {
+     "scan": "20261017_213105_scan",
+     "true": "sweet potato",
+     "ref_name": "sweet potato",
+     "name": null,
+     "ref_vol_ml": 224.31395788049258,
+     "vol_ml": null,
+     "d_vol_ml": null,
+     "ref_mass_g": 246.74535366854187,
+     "mass_g": null,
+     "d_mass_g": null,
+     "ref_kcal": 212.20100415494602,
+     "kcal": null
+    },
+    {
+     "scan": "20261017_213105_scan",
+     "true": "kiwi",
+     "ref_name": "kiwi",
+     "name": null,
+     "ref_vol_ml": 78.56620187234952,
+     "vol_ml": null,
+     "d_vol_ml": null,
+     "ref_mass_g": 78.56620187234952,
+     "mass_g": null,
+     "d_mass_g": null,
+     "ref_kcal": 47.925383142133214,
+     "kcal": null
+    }
+   ],
+   "n": 4,
+   "reference_arm": "BASE",
+   "pass": false,
+   "max_abs_dvol_ml": null
+  },
+  "shipped / masks-first": {
+   "rows": [
+    {
+     "scan": "20261017_212836_scan",
+     "true": "sweet potato",
+     "ref_name": "sweet potato",
+     "name": null,
+     "ref_vol_ml": 259.46726094324083,
+     "vol_ml": null,
+     "d_vol_ml": null,
+     "ref_mass_g": 285.41398703756494,
+     "mass_g": null,
+     "d_mass_g": null,
+     "ref_kcal": 245.45602885230585,
+     "kcal": null
+    },
+    {
+     "scan": "20261017_212836_scan",
+     "true": "kiwi",
+     "ref_name": "kiwi",
+     "name": null,
+     "ref_vol_ml": 100.62991444300891,
+     "vol_ml": null,
+     "d_vol_ml": null,
+     "ref_mass_g": 100.6299144430089,
+     "mass_g": null,
+     "d_mass_g": null,
+     "ref_kcal": 61.38424781023543,
+     "kcal": null
+    },
+    {
+     "scan": "20261017_213105_scan",
+     "true": "sweet potato",
+     "ref_name": "sweet potato",
+     "name": null,
+     "ref_vol_ml": 249.17366373813886,
+     "vol_ml": null,
+     "d_vol_ml": null,
+     "ref_mass_g": 274.09103011195276,
+     "mass_g": null,
+     "d_mass_g": null,
+     "ref_kcal": 235.71828589627935,
+     "kcal": null
+    },
+    {
+     "scan": "20261017_213105_scan",
+     "true": "kiwi",
+     "ref_name": "kiwi",
+     "name": null,
+     "ref_vol_ml": 90.2630396337582,
+     "vol_ml": null,
+     "d_vol_ml": null,
+     "ref_mass_g": 90.2630396337582,
+     "mass_g": null,
+     "d_mass_g": null,
+     "ref_kcal": 55.0604541765925,
+     "kcal": null
+    }
+   ],
+   "n": 4,
+   "reference_arm": "BASE",
+   "pass": false,
+   "max_abs_dvol_ml": null
+  }
+ },
+ "pass": false,
+ "reference_kcal": [
+  {
+   "true": "kiwi",
+   "mass_g": 95,
+   "sealed_reference_kcal": 57.95,
+   "explicit_level_reference_kcal": 57.95,
+   "diff": 0.0,
+   "exact_local_row": true
+  },
+  {
+   "true": "sweet potato",
+   "mass_g": 270,
+   "sealed_reference_kcal": 232.2,
+   "explicit_level_reference_kcal": 232.2,
+   "diff": 0.0,
+   "exact_local_row": true
+  }
+ ]
+}

@@ -1,0 +1,12 @@
+rs_gpu_a-35732436.out: NVIDIA RTX PRO 6000 Blackwell Server Edition, 97887 MiB
+rs_gpu_a-35732436.out: stage a: namer started at +95s
+rs_gpu_a-35732436.out: stage a: SAM 3 dump starts at +124s
+rs_gpu_a-35732437.out: NVIDIA RTX PRO 6000 Blackwell Server Edition, 97887 MiB
+rs_gpu_a-35732437.out: stage a: namer started at +95s
+rs_gpu_a-35732437.out: stage a: SAM 3 dump starts at +124s
+rs_gpu_b-35732439.out: NVIDIA H100 80GB HBM3, 81559 MiB
+rs_gpu_b-35732439.out: stage b: A5 retrieval done at +65s
+rs_gpu_b-35732439.out: stage b: SAM 3 pass B starts at +227s
+rs_gpu_b-35732440.out: NVIDIA H200, 143771 MiB
+rs_gpu_b-35732440.out: stage b: A5 retrieval done at +106s
+rs_gpu_b-35732440.out: stage b: SAM 3 pass B starts at +290s
