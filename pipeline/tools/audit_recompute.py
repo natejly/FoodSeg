@@ -94,7 +94,7 @@ class Tab:
             self.check["rows"] += len(rs)
             self.check["ape_col_vs_recomputed_max"] = max(self.check["ape_col_vs_recomputed_max"], float(np.max(np.abs(ape - np.array([fnum(r["ape"]) for r in rs])))))
             self.check["signed_col_vs_recomputed_max"] = max(self.check["signed_col_vs_recomputed_max"], float(np.max(np.abs(sgn - np.array([fnum(r["signed"]) for r in rs])))))
-            self.items[a] = {"scene": np.array([r["scene"] for r in rs], object), "gid": np.array([int(r["gid"]) for r in rs]), "ape": ape, "signed": sgn, "found": found,
+            self.items[a] = {"family": np.array([str(r.get("family") or "(none)") for r in rs], object), "scene": np.array([r["scene"] for r in rs], object), "gid": np.array([int(r["gid"]) for r in rs]), "ape": ape, "signed": sgn, "found": found,
                              "exact": np.array([int(float(r["exact"])) for r in rs]), "price": np.array([int(float(r["price"])) for r in rs])}
             ss = sorted([r for r in scenes if r["arm"] == a], key=lambda r: r["scene"])
             sc = np.array([r["scene"] for r in ss], object)
@@ -123,7 +123,7 @@ def absolute(T: Tab, a: str, B: int) -> dict:
     ex, _ = T.iv(a, "exact")
     pr, _ = T.iv(a, "price")
     fm = fo == 1
-    out = {"n_items": len(ape), "n_scenes": len(set(sc.tolist())), "median_ape": ci1(ape, sc, np.median, B), "median_signed_found": ci1(sg[fm], sc[fm], np.median, B), "median_signed_all": ci1(sg, sc, np.median, B),
+    out = {"n_items": len(ape), "n_scenes": len(set(sc.tolist())), "median_ape": ci1(ape, sc, np.median, B), "median_ape_family_clustered": ci1(ape, T.items[a]["family"], np.median, B), "median_signed_found": ci1(sg[fm], sc[fm], np.median, B), "median_signed_all": ci1(sg, sc, np.median, B),
            "missed_share_items": float(1 - fm.mean()), "share_ape_le_10": float((ape <= 10).mean()), "mean_ape_cap100": float(np.minimum(ape, 100).mean()), "p90_ape": float(np.percentile(ape, 90)),
            "rnri_exact": ci1(ex, sc, np.mean, B), "rnri_price": ci1(pr, sc, np.mean, B), "name_acc_found_exact": ci1(ex[fm], sc[fm], np.mean, B), "name_acc_found_price": ci1(pr[fm], sc[fm], np.mean, B)}
     v, s = T.sv(a, "tot_v_ape")
@@ -148,6 +148,10 @@ def contrast(T: Tab, b: str, a: str, B: int) -> dict:
         x, sc = T.iv(b, f)
         y, _ = T.iv(a, f)
         out[f"rnri_{f}"] = ci2(x, y, sc, np.mean, B)
+    fam = T.items[b]["family"]
+    out["median_ape_family_clustered"] = ci2(*[T.iv(z, "ape")[0] for z in (b, a)], fam, np.median, B)
+    for f in ("exact", "price"):
+        out[f"rnri_{f}_family_clustered"] = ci2(*[T.iv(z, f)[0] for z in (b, a)], fam, np.mean, B)
     x, sc = T.iv(b, "signed")
     y, _ = T.iv(a, "signed")
     out["median_signed_all"] = ci2(x, y, sc, np.median, B)

@@ -367,3 +367,140 @@ def test_kit_s9_share_and_summary_disagreement(tmp_path):
     (tmp_path / "summary.json").write_text(json.dumps(sm))
     with pytest.raises(SystemExit):
         FSEAL.seal(Args(**{**a.__dict__, "out": tmp_path / "o2"}))
+
+
+def test_s9_report_and_s9_lists(tmp_path):
+    for name, vals in (("inc", [10, 12, 30, 8, 9, 11]), ("exc", [20, 25, 22, 40])):
+        d = tmp_path / name
+        d.mkdir()
+        rows = ["arm,scene,gid,ape"] + [f"BASE,s{i // 2},{i % 2 + 1},{v}" for i, v in enumerate(vals)]
+        (d / "rows_items.csv").write_text("\n".join(rows) + "\n")
+    R = FS.s9_report(tmp_path / "inc", tmp_path / "exc", 200)
+    assert R["included"]["n_scenes"] == 3 and R["excluded_t2_failed"]["n_scenes"] == 2
+    assert R["difference_excluded_minus_included"]["point"] == pytest.approx(np.median([20, 25, 22, 40]) - np.median([10, 12, 30, 8, 9, 11]))
+    # the kit writes lists/s9 only when the share of T2-failure absentees exceeds 5 %
+    ids = ["s990000", "s990001", "s990002"]
+    code = _kit_tree(tmp_path / "k", ids)
+    for s in ("s990100", "s990101"):
+        _fake_scan_dir(tmp_path / "k" / "stock" / s, FSEAL.N_STOCK)
+    sm = json.loads((tmp_path / "k" / "summary.json").read_text())
+    sm["failures"] = {"s990100": ["T2: low frame dropped"], "s990101": ["t2 gt_pose"]}
+    sm["n_accepted_plate_confirm"] = 5
+    (tmp_path / "k" / "summary.json").write_text(json.dumps(sm))
+    a = Args(code=code, out=tmp_path / "k" / "o", ids=tmp_path / "k" / "ids.txt", stock_root=tmp_path / "k" / "stock", t2_root=tmp_path / "k" / "t2", summary=tmp_path / "k" / "summary.json",
+             qa_dir=tmp_path / "k" / "qa", no_trees=True)
+    s = FSEAL.seal(a)
+    assert s["lists"]["s9"]["n"] == 2
+    t0 = (tmp_path / "k" / "o" / "lists" / "s9" / "T0.txt").read_text()
+    assert t0 == (tmp_path / "k" / "o" / "lists" / "s9" / "T2.txt").read_text() and "s990100" in t0 and "s990101" in t0
+
+
+def test_family_clustered_sensitivity_resamples_families_not_scenes():
+    arms = ("BASE", "FROZEN1", "SEG", "CAP", "GTM_T0", "GTM_T2", "NAM8")
+    scenes = [f"s{i}" for i in range(6)]
+    items, sc = _rows(arms, scenes, lambda a, s, g: {"ape": 10 + 2 * g + (4 if a == "BASE" else 0) + int(s[1:]), "price": 1})
+    for r in items:
+        r["family"] = "pizza" if r["gid"] == "1" else f"fam{r['scene']}"          # item 1 of every scene is the same family (a repeated mesh), item 2 is a family of its own
+    R = FS.Rows(items, sc)
+    c = FS.contrast(R, "FROZEN1", "BASE", 300)
+    x, _ = R.item_vec("FROZEN1", "ape")
+    y, _ = R.item_vec("BASE", "ape")
+    ref = FS.boot2(x, y, R.family_labels("FROZEN1"), np.median, 300)
+    assert (c["median_ape_family_clustered"]["point"], c["median_ape_family_clustered"]["lo"], c["median_ape_family_clustered"]["hi"]) == pytest.approx((ref["point"], ref["lo"], ref["hi"]))
+    assert len(set(R.family_labels("FROZEN1").tolist())) == 7                        # 1 shared family + 6 singletons, against 6 scenes: a different clustering
+    S = FS.stats_from_rows(items, sc, B=100)
+    assert set(S["hypotheses"]["H1"]["family_clustered"]) == {"point", "lo", "hi"} and "median_ape_family_clustered" in S["absolute"]["FROZEN1"]
+
+
+def _real_fake_scan(d: Path, n: int = 32) -> Path:
+    """A scan the real foodscan loader can read: rgb jpg, depth / smooth_depth f32, conf u8, frames.jsonl, meta.json, plus per-frame ground truth dirs (gt/depth_clean, gt/masks, gt/seg_ids, gt/container)."""
+    from PIL import Image
+    for sub in ("rgb", "depth", "smooth_depth", "conf", "gt/depth_clean", "gt/masks", "gt/seg_ids", "gt/container"):
+        (d / sub).mkdir(parents=True)
+    rows = []
+    for i in range(n):
+        Image.fromarray(np.full((12, 16, 3), 5 * i, np.uint8)).save(d / "rgb" / f"{i:06d}.jpg")
+        np.full((6, 8), 0.3 + 0.01 * i, "<f4").tofile(d / "depth" / f"{i:06d}.f32")
+        np.full((6, 8), 0.3 + 0.01 * i, "<f4").tofile(d / "smooth_depth" / f"{i:06d}.f32")
+        np.full((6, 8), 2, np.uint8).tofile(d / "conf" / f"{i:06d}.u8")
+        for sub in ("depth_clean",):
+            np.full((6, 8), 0.3 + 0.01 * i, "<f4").tofile(d / "gt" / sub / f"{i:06d}.f32")
+        for sub in ("masks", "seg_ids", "container"):
+            Image.fromarray(np.full((12, 16), i, np.uint8)).save(d / "gt" / sub / f"{i:06d}.png")
+        T = np.eye(4)
+        T[0, 3] = 0.001 * i
+        rows.append(json.dumps({"index": i, "timestamp": 0.1 * i, "trackingState": "normal", "intrinsics": [[10.0, 0, 8], [0, 10.0, 6], [0, 0, 1]], "transform": T.tolist(),
+                                "imageWidth": 16, "imageHeight": 12, "depthWidth": 8, "depthHeight": 6}))
+    (d / "frames.jsonl").write_text("\n".join(rows) + "\n")
+    (d / "meta.json").write_text(json.dumps({"savedFrames": n, "scene": d.name}))
+    (d / "gt" / "masks" / "instances.json").write_text(json.dumps({"1": {"name": "apple"}}))
+    (d / "gt.json").write_text(json.dumps({"items": []}))
+    np.savez(d / "gt" / "points.npz", xyz=np.zeros((3, 3), np.float32), label=np.zeros(3, np.int32))
+    return d
+
+
+def test_derived_scan_drops_frames_renumbers_and_loads_through_the_real_loader(tmp_path):
+    from foodscan.loader import Scan
+    from PIL import Image
+    src = _real_fake_scan(tmp_path / "src" / "s1")
+    r = FSEAL.make_derived_scan(src, tmp_path / "dst" / "s1", [26, 29])
+    assert r["dropped"] == [26, 29] and len(r["kept"]) == 30 and r["kept"][26] == 27 and r["kept"][27] == 28 and r["kept"][28] == 30
+    assert FSEAL.check_scan(tmp_path / "dst" / "s1", 30) == []
+    a, b = Scan(src, poses="arkit"), Scan(tmp_path / "dst" / "s1", poses="arkit")
+    assert len(a.frames) == 32 and len(b.frames) == 30 and [f.index for f in b.frames] == list(range(30))
+    for new, old in enumerate(r["kept"]):                                               # frame `new` of the derived scan IS frame `old` of the source: pose, depth, rgb, confidence
+        assert np.allclose(b.frames[new].T_cw, a.frames[old].T_cw) and np.allclose(b.frames[new].depth(), a.frames[old].depth())
+        assert np.array_equal(b.frames[new].rgb(), a.frames[old].rgb()) and np.array_equal(b.frames[new].confidence(), a.frames[old].confidence())
+    assert json.loads((tmp_path / "dst" / "s1" / "meta.json").read_text())["savedFrames"] == 30
+    g = tmp_path / "dst" / "s1" / "gt"                                                  # per-frame ground truth follows the same renumbering; scene-level files are linked unchanged
+    assert len(list((g / "masks").glob("*.png"))) == 30 and (g / "masks" / "instances.json").exists() and (g / "points.npz").exists()
+    assert int(np.asarray(Image.open(g / "seg_ids" / "000026.png"))[0, 0]) == 27 and int(np.asarray(Image.open(g / "seg_ids" / "000027.png"))[0, 0]) == 28
+    assert (tmp_path / "dst" / "s1" / "gt.json").resolve() == (src / "gt.json").resolve()
+    assert len(list((src / "rgb").glob("*.jpg"))) == 32                                  # the source is untouched
+    with pytest.raises(ValueError):
+        FSEAL.make_derived_scan(src, tmp_path / "dst2", [40])
+
+
+def test_e2only_list_parser_and_kit_option(tmp_path):
+    f = tmp_path / "e2.txt"
+    f.write_text("# scene frames\ns990001\t26,29\ns990002 25 30\n")
+    assert FSEAL.read_e2only(f) == {"s990001": [26, 29], "s990002": [25, 30]}
+    f.write_text("s990001\n")
+    with pytest.raises(ValueError, match="no frame indices"):
+        FSEAL.read_e2only(f)
+    f.write_text("s990001\t3\n")
+    with pytest.raises(ValueError, match="outside the low frames"):
+        FSEAL.read_e2only(f)
+    # a whole kit run: two primary scenes + one E2-only scene (its T2 capture fails QA for the near-plane gate only)
+    ids = ["s990000", "s990001"]
+    code = _kit_tree(tmp_path / "k", ids)
+    e2 = "s990005"
+    for lab, n in (("stock", FSEAL.N_STOCK), ("t2", FSEAL.N_T2)):
+        sd = _real_fake_scan(tmp_path / "k" / lab / e2, n)
+        for sub in ("depth", "conf", "smooth_depth", "rgb"):
+            assert len(list((sd / sub).iterdir())) == n
+    (tmp_path / "k" / "qa" / f"{e2}.json").write_text(json.dumps({"ok": False, "stock_ok": True, "t2_ok": False, "reasons": ["qa_gate_t2: E2_near_plane frame 26 0.041 m"]}))
+    sm = json.loads((tmp_path / "k" / "summary.json").read_text())
+    sm["scenes"][e2] = {**sm["scenes"]["s990000"], "in_both_list": False}
+    sm["failures"] = {e2: ["qa_gate_t2: E2_near_plane frame 26 0.041 m"], "s990077": ["gt_pose_t2 failed"]}
+    sm["n_accepted_plate_confirm"] = 4
+    (tmp_path / "k" / "summary.json").write_text(json.dumps(sm))
+    (tmp_path / "k" / "e2.txt").write_text(f"{e2}\t26,29\n")
+    a = Args(code=code, out=tmp_path / "k" / "o", ids=tmp_path / "k" / "ids.txt", stock_root=tmp_path / "k" / "stock", t2_root=tmp_path / "k" / "t2", summary=tmp_path / "k" / "summary.json",
+             qa_dir=tmp_path / "k" / "qa", no_trees=True, min_n=2, e2only_list=tmp_path / "k" / "e2.txt")
+    s = FSEAL.seal(a)
+    assert s["e2only_ids"] == [e2] and s["lists"]["e2only"]["n"] == 1 and s["lists"]["e2only"]["dropped_frames"] == {e2: [26, 29]}
+    t2l = (tmp_path / "k" / "o" / "lists" / "e2only" / "T2.txt").read_text()
+    assert str(tmp_path / "k" / "o" / "derived" / "T2" / e2) in t2l and FSEAL.check_scan(tmp_path / "k" / "o" / "derived" / "T2" / e2, 30) == []
+    meta = json.loads((tmp_path / "k" / "o" / "META.json").read_text())
+    assert e2 in meta["scenes"] and f"{e2}:1" in meta["items"]
+    assert s["scene_ids"] == ids and s["n_scenes"] == 2                                  # the E2-only scene is NOT in the primary list
+    chk = json.loads((tmp_path / "k" / "o" / "CHECK.json").read_text())
+    assert chk["failure_classes"]["only_E2_near_plane"] == 1 and chk["failure_classes"]["other"] == 1
+    (tmp_path / "k" / "e2b.txt").write_text(f"{e2}\t26\ns990077\t27\n")                 # a list that disagrees with the summary's failure reasons is refused
+    with pytest.raises(SystemExit):
+        FSEAL.seal(Args(**{**a.__dict__, "out": tmp_path / "k" / "o3", "e2only_list": tmp_path / "k" / "e2b.txt"}))
+    # an E2-only scene that fails for another reason is refused
+    (tmp_path / "k" / "qa" / f"{e2}.json").write_text(json.dumps({"ok": False, "stock_ok": True, "reasons": ["qa_gate_t2: E2_near_plane", "gt_pose_t2 failed"]}))
+    with pytest.raises(SystemExit):
+        FSEAL.seal(Args(**{**a.__dict__, "out": tmp_path / "k" / "o2"}))

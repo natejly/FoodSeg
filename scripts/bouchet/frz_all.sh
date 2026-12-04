@@ -11,12 +11,12 @@
 #   verify -> prep (CPU array; GT-mask arms GTM_*) -> gpu a (8B namer, SAM 3 dump) -> lift-a + bundle + BASE / CAP (CPU array) -> gpu b (A5, pass-B dump) -> SEG / FROZEN1 / NAM8 / ORN_* (CPU array)
 #   -> gpu kfb (kcal fallback LLM) -> score (eval.frozen_score all)
 # Per-scene limit: eval.frozen_config.SCENE_LIMIT_S (CPU cell 3600 s, GPU scan 7200 s); a time-out is a pipeline failure.  Job wall limits are sized for 300 scenes (docs/FROZEN_AUDIT.md section 6).
-# env: NSH (array size, default 28)  ARMSET (all | variant: BASE + FROZEN1 only, no GTM / ORN, no oracle prompts = the sensor variants S1 / S2 | base: BASE only, stock scans: S9)
+# env: NSH (array size, default 56: 300 scenes x 2 captures x 9 arms ~ 5 CPU-days in the fin stage alone)  ARMSET (all | variant: BASE + FROZEN1 only, no GTM / ORN, no oracle prompts = the sensor variants S1 / S2 | base: BASE only, stock scans: S9)
 #      AFTER (job id this chain waits for, afterany: used by frz_confirm.sh to run the roots one after the other)  CAPS ("T0,T2")  VARIANT (sensor tag for the scorer, default iphone_v2)
-#      JOBPFX (Slurm job-name prefix, default frz; the audit rehearsal uses aud)  SCORE_ARGS (extra arguments of frozen_score all)  CPU_TIME GPUA_TIME GPUB_TIME KFB_TIME (wall limits)  FROM (DEV only: resume a chain whose first stages are done)
+#      ROOTNAME (which sealed list this root is, for the scorer's seal check: main | v3b_nom | v3b_high | e2only; default from VARIANT)  JOBPFX (Slurm job-name prefix, default frz; the audit rehearsal uses aud)  SCORE_ARGS (extra arguments of frozen_score all)  CPU_TIME GPUA_TIME GPUB_TIME KFB_TIME (wall limits)  FROM (DEV only: resume a chain whose first stages are done)
 set -euo pipefail
 CODE=${1:?CODE}; ROOT=${2:?ROOT}; LISTDIR=${3:?LISTDIR}; SEAL=${4:-}
-NSH=${NSH:-28}; JOBPFX=${JOBPFX:-frz}; ARMSET=${ARMSET:-all}; export CAPS=${CAPS:-T0,T2}; VARIANT=${VARIANT:-iphone_v2}
+NSH=${NSH:-56}; JOBPFX=${JOBPFX:-frz}; ARMSET=${ARMSET:-all}; export CAPS=${CAPS:-T0,T2}; VARIANT=${VARIANT:-iphone_v2}
 CPU_TIME=${CPU_TIME:-12:00:00}; GPUA_TIME=${GPUA_TIME:-10:00:00}; GPUB_TIME=${GPUB_TIME:-06:00:00}; KFB_TIME=${KFB_TIME:-04:00:00}
 P=/nfs/roberts/project/cpsc4900/cpsc4900_njl36; S=/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36
 mkdir -p "$ROOT/lists" "$S/frozen/logs"
@@ -40,7 +40,7 @@ SCORE_EXTRA=""
 if [ -n "$SEAL" ]; then
   SEALDIR=$(dirname "$(readlink -f "$SEAL")")
   VER_CMD+="python -m eval.frozen_seal verify $SEAL --code $CODE --lists-dir $SEALDIR/lists --meta $SEALDIR/META.json"
-  SCORE_EXTRA="--meta $SEALDIR/META.json --seal $SEAL --variant $VARIANT"
+  SCORE_EXTRA="--meta $SEALDIR/META.json --seal $SEAL --variant $VARIANT ${ROOTNAME:+--root-name $ROOTNAME}"
 else
   VER_CMD+="python -m eval.frozen_config hashes > $ROOT/hashes_at_start.json"
   SCORE_EXTRA="--variant $VARIANT"
@@ -59,3 +59,4 @@ if [ "$(inc kfb)" = 1 ]; then PREV=$(MODE=kfb ARMS="$KFB_ARMS" $SB $(dep $DEPK) 
 if [ "$(inc score)" = 1 ]; then PREV=$(SCORE_ARGS="$SC_ARMS $SCORE_EXTRA ${SCORE_ARGS:-}" $SB $(dep $DEPK) --job-name=${JOBPFX}_score $CODE/scripts/bouchet/frz_score.sbatch); fi; j7=$PREV
 echo "chain: verify $j0 prep $j1 gpu_a $j2 mid $j3 gpu_b $j4 fin $j5 kfb $j6 score $j7 (last job = scorer: wait for $j7) root $ROOT armset $ARMSET" | tee -a $S/frozen/STATUS.md
 echo $j7 > $ROOT/LAST_JOB
+for g in "$j6" "$j4" "$j2"; do [ -n "$g" ] && [ "$g" != "-" ] && { echo "$g" > $ROOT/LAST_GPU_JOB; break; }; done

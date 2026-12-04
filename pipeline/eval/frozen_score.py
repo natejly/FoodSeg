@@ -6,6 +6,7 @@
     python -m eval.frozen_score gates --root ROOT --out OUT            regression gates g1 / g2 / g3 of the runner (docs/FROZEN_CONFIG.md section 7)
     python -m eval.frozen_score hash-rows --root ROOT                  sha256 of the run JSON tree (8.2 step 4; `all --seal` writes it to OUT/rows.sha256 BEFORE any row is read)
     python -m eval.frozen_score variants --main OUT0 --variants v3b_nom=OUT1,v3b_high=OUT2 --out OUT     S1 / S2: BASE vs FROZEN1 on the sensor variants next to the iphone_v2 numbers of the same scenes
+    python -m eval.frozen_score s9 --main OUT0 --s9 OUT9 --out OUT                                      S9: BASE on the scenes absent for a T2 failure vs BASE on the listed scenes
     python -m eval.frozen_score real-table --root ROOT --truth data/demo_truth.json --out OUT   the two real scans next to the weighed truth (report only)
     python -m eval.frozen_score dev-meta --lowring-items results/lowring/dev/items.csv --out META.json   scene / item metadata of the DEV scenes from the existing item tables
 
@@ -339,6 +340,11 @@ class Rows:
         keep = np.ones(len(rows), bool) if mask is None else mask(rows)
         return v[keep], sc[keep]
 
+    def family_labels(self, arm) -> np.ndarray:
+        """Cluster labels of the item rows by FOOD FAMILY (manifest `family`; meshes repeat across scenes): the amendment of docs/CONFIRM_PREREG.md appendix B (b).  A row without a family is its own cluster
+        '(none)' (DEV rows carry the food name as family)."""
+        return np.array([str(r.get("family") or "(none)") for r in self.items[arm]], object)
+
     def scene_vec(self, arm, field, pop=None):
         rows = [r for r in self.scenes[arm] if pop is None or int(r[pop])]
         return np.array([float(r[field]) if r[field] not in ("", None) else np.nan for r in rows]), np.array([r["scene"] for r in rows], object)
@@ -350,7 +356,7 @@ def absolute(R: Rows, arm: str, B: int) -> dict:
     found, _ = R.item_vec(arm, "found")
     fm = found > 0
     out = {"n_items": int(len(ape)), "n_scenes": int(len(set(sc.tolist()))),
-           "median_ape": boot1(ape, sc, np.median, B), "median_signed_found": boot1(sgn_all[fm], sc[fm], np.median, B), "median_signed_all": boot1(sgn_all, sc, np.median, B),
+           "median_ape": boot1(ape, sc, np.median, B), "median_ape_family_clustered": boot1(ape, R.family_labels(arm), np.median, B), "median_signed_found": boot1(sgn_all[fm], sc[fm], np.median, B), "median_signed_all": boot1(sgn_all, sc, np.median, B),
            "missed_share_items": float(1 - fm.mean()) if len(fm) else float("nan"), "share_ape_le_10": float((ape <= 10).mean()) if len(ape) else float("nan"),
            "mean_ape_cap100": float(np.minimum(ape, 100).mean()) if len(ape) else float("nan"), "p90_ape": float(np.percentile(ape, 90)) if len(ape) else float("nan")}
     ex, _ = R.item_vec(arm, "exact")
@@ -390,6 +396,15 @@ def contrast(R: Rows, b: str, a: str, B: int) -> dict:
         x, sc = R.item_vec(b, fld)
         y, _ = R.item_vec(a, fld)
         out[f"rnri_{fld}"] = boot2(x, y, sc, np.mean, B)
+    assert R.keys(b) == R.keys(a), f"{b} and {a} do not hold the same (scene, gid) rows"
+    fam = R.family_labels(b)
+    ax, _ = R.item_vec(b, "ape")
+    ay, _ = R.item_vec(a, "ape")
+    out["median_ape_family_clustered"] = boot2(ax, ay, fam, np.median, B)           # sensitivity (appendix B (b)): same difference of medians, families resampled instead of scenes
+    for fld in ("exact", "price"):
+        x, _ = R.item_vec(b, fld)
+        y, _ = R.item_vec(a, fld)
+        out[f"rnri_{fld}_family_clustered"] = boot2(x, y, fam, np.mean, B)
     sx, sc = R.item_vec(b, "signed")
     sy, _ = R.item_vec(a, "signed")
     out["median_signed_all"] = boot2(sx, sy, sc, np.median, B)         # difference of the medians of the signed error, every scored item (a missed item counts -100)
@@ -424,6 +439,9 @@ def hypotheses(R: Rows, ct: dict, ab: dict) -> dict:
             lab = "INCONCLUSIVE"
         note = " below the 1-point threshold of docs/LOW_RING.md 0.9" if lab == "SUPPORTED" and abs(c1["point"]) < 1.0 else ""
         out["H1"] = {"label": lab + note, "point": c1["point"], "lo": L, "hi": U, "N_scenes": n_sc, "underpowered": n_sc < 100}
+        fc = ct["C1"].get("median_ape_family_clustered")
+        if fc:
+            out["H1"]["family_clustered"] = {k: fc[k] for k in ("point", "lo", "hi")}      # sensitivity only: the label above is decided by the scene-clustered interval
     ps = {}
     if "C6" in ct:
         ps["H2"] = ct["C6"]["median_ape"]["p"]
@@ -449,9 +467,12 @@ def hypotheses(R: Rows, ct: dict, ab: dict) -> dict:
                 if e["point"] < 0:
                     label = "SUPPORTED WITH CAVEAT (exact reverses)"
         out[h] = {"label": label, "point": d["point"], "lo": d["lo"], "hi": d["hi"], "p": d["p"], "p_holm": adj[h]}
+        fq = {"H2": "median_ape_family_clustered", "H3a": "rnri_price_family_clustered", "H4": "rnri_price_family_clustered"}.get(h)
+        if fq and ct[c].get(fq):
+            out[h]["family_clustered"] = {k: ct[c][fq][k] for k in ("point", "lo", "hi", "p")}
     if "C3" in ct:
         u = ct["C3"]["median_ape"]["hi"]
-        out["H3b"] = {"label": "NO HARM" if u < 2.0 else "HARM POSSIBLE", "upper": u}
+        out["H3b"] = {"label": "NO HARM" if u < 2.0 else "HARM POSSIBLE", "upper": u, "upper_family_clustered": ct["C3"].get("median_ape_family_clustered", {}).get("hi")}
     # 7.3 harm flags against BASE
     harm = {}
     for arm, c in (("FROZEN1", "C1"), ("CAP", "C2"), ("SEG", "C3")):
@@ -521,6 +542,25 @@ def sensitivity(R: Rows, B: int) -> dict:
     if ok.any():
         rows["S7_kcal_all_kcal_ok_scenes"] = {"n_scenes": int(ok.sum()), "BASE": boot1(kb[ok], ks[ok], np.median, B), "FROZEN1": boot1(kf[ok], ks[ok], np.median, B), "paired": boot2(kf[ok], kb[ok], ks[ok], np.median, B)}
     return rows
+
+
+def s9_report(main_dir: Path, s9_dir: Path, B: int) -> dict:
+    """S9 (docs/CONFIRM_PREREG.md section 5): BASE on the scenes that are absent from the list ONLY because their T2 capture failed QA (run by `ARMSET=base`) against BASE on the listed scenes: median strict
+    APE with its scene-clustered interval for each set and the difference of medians (excluded minus included) with an independent two-sample scene bootstrap (each set resampled by its own scenes)."""
+    def load(d):
+        rs = sorted([r for r in read_csv(Path(d) / "rows_items.csv") if r["arm"] == "BASE"], key=lambda r: (r["scene"], int(r["gid"])))
+        return np.array([float(r["ape"]) for r in rs]), np.array([r["scene"] for r in rs], object)
+    xi, si = load(main_dir)
+    xe, se = load(s9_dir)
+    gi, ge = _groups(si), _groups(se)
+    rng = np.random.default_rng(0)
+    d = np.empty(B)
+    for k in range(B):
+        a = xi[np.concatenate([gi[i] for i in rng.integers(0, len(gi), len(gi))])]
+        b = xe[np.concatenate([ge[i] for i in rng.integers(0, len(ge), len(ge))])]
+        d[k] = np.median(b) - np.median(a)
+    return {"included": {"n_items": int(len(xi)), "n_scenes": len(gi), "median_ape": boot1(xi, si, np.median, B)}, "excluded_t2_failed": {"n_items": int(len(xe)), "n_scenes": len(ge), "median_ape": boot1(xe, se, np.median, B)},
+            "difference_excluded_minus_included": {"point": float(np.median(xe) - np.median(xi)), "lo": float(np.percentile(d, 2.5)), "hi": float(np.percentile(d, 97.5))}}
 
 
 def variants_report(main_dir: Path, var_dirs: dict[str, Path], B: int) -> dict:
@@ -625,6 +665,16 @@ def to_md(S: dict, title: str = "FROZEN-1 scoring") -> str:
             else:
                 est = _d(x) if "point" in x else (f"upper {x['upper']:+.2f}" if "upper" in x else "")
             L.append(f"| {h} | {x['label']} | {est} | {('%.3f (%.3f)' % (x['p'], x['p_holm'])) if 'p_holm' in x else ''} |")
+    fam = []
+    for h in ("H1", "H2", "H3a", "H4"):
+        fc = H.get(h, {}).get("family_clustered")
+        if fc:
+            sc_ = 100 if h in ("H3a", "H4") else 1
+            fam.append(f"{h} {sc_ * fc['point']:+.1f} [{sc_ * fc['lo']:+.1f}, {sc_ * fc['hi']:+.1f}]")
+    if H.get("H3b", {}).get("upper_family_clustered") is not None:
+        fam.append(f"H3b upper {H['H3b']['upper_family_clustered']:+.2f}")
+    if fam:
+        L += ["", "Family-clustered sensitivity intervals (appendix B (b); exploratory, they decide no label): " + "; ".join(fam)]
     L += ["", "Harm flags (7.3; criteria numbers that hold): " + "; ".join(f"{a}: {v['flags'] or 'none'}" for a, v in H.get("harm", {}).items()), "", f"Ships (7.4): **{H.get('ships')}**", ""]
     if S.get("sensitivity"):
         L += ["## Sensitivity rows (section 5; exploratory)", "", "| row | n | BASE median APE | FROZEN1 median APE | paired FROZEN1 - BASE |", "|---|---|---|---|---|"]
@@ -732,7 +782,7 @@ def real_table(root: Path, truth_json: Path, arms=("BASE", "FROZEN1")) -> tuple[
     return "\n".join(md) + "\n", {"rows": out_rows}
 
 
-def seal_problems(seal_path: Path, root: Path, meta_path: Path | None, lists: dict, variant: str | None) -> list[str]:
+def seal_problems(seal_path: Path, root: Path, meta_path: Path | None, lists: dict, variant: str | None, root_name: str | None = None) -> list[str]:
     """Why the scorer must refuse (empty = the run is the sealed one): files hash differently from the seal, metadata missing / different, the root's lists are not the sealed lists."""
     from eval import frozen_seal as FSEAL
     seal = json.loads(Path(seal_path).read_text())
@@ -741,7 +791,7 @@ def seal_problems(seal_path: Path, root: Path, meta_path: Path | None, lists: di
         probs.append("--meta is required with --seal")
     elif FSEAL.sha256_file(meta_path) != seal["meta_sha256"]:
         probs.append("META.json does not hash to the sealed meta_sha256")
-    name = "main" if variant in (None, "iphone_v2") else variant
+    name = root_name or ("main" if variant in (None, "iphone_v2") else variant)
     h = seal["lists"].get(name)
     if h is None:
         probs.append(f"the seal has no list for root {name!r}")
@@ -753,15 +803,20 @@ def seal_problems(seal_path: Path, root: Path, meta_path: Path | None, lists: di
     ids = set(lists["T0"])
     if name == "main" and ids != set(seal["scene_ids"]):
         probs.append("the scenes of the main root are not the sealed scene list")
-    if name != "main" and not ids <= set(seal["scene_ids"]):
+    if name == "e2only":
+        if not ids <= set(seal.get("e2only_ids", [])):
+            probs.append("the e2only root holds scenes that are not in the sealed e2only list")
+    elif name != "main" and not ids <= set(seal["scene_ids"]):
         probs.append("a variant root holds scenes that are not in the sealed list")
     return probs
 
 
 def main(argv=None) -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["all", "rows", "stats", "gates", "hash-rows", "dev-meta", "real-table", "variants"])
+    ap.add_argument("cmd", choices=["all", "rows", "stats", "gates", "hash-rows", "dev-meta", "real-table", "variants", "s9"])
+    ap.add_argument("--s9", type=Path, default=None, help="s9: scoring dir of the BASE-only run on the scenes absent for a T2 failure (--main = the main scoring dir)")
     ap.add_argument("--seal", type=Path, default=None, help="all / rows: SEAL.json of the sealed run: re-verify it, require --meta and every arm, write rows.sha256 first (docs/CONFIRM_PREREG.md 3.7 item 5, 8.2 steps 4-5)")
+    ap.add_argument("--root-name", default=None, help="all / rows with --seal: which sealed list this root is (main | v3b_nom | v3b_high | e2only); default derived from --variant")
     ap.add_argument("--variant", default=None, help="all / rows: sensor tag written to every row (iphone_v2 | v3b_nom | v3b_high); default: the metadata's own value")
     ap.add_argument("--main", type=Path, default=None, help="variants: scoring dir of the main root")
     ap.add_argument("--variants", default=None, help="variants: name=dir,name=dir")
@@ -789,6 +844,17 @@ def main(argv=None) -> None:
         return
     if a.cmd == "hash-rows":
         print(hash_run_tree(a.root))
+        return
+    if a.cmd == "s9":
+        R9 = s9_report(a.main, a.s9, a.boot)
+        a.out.mkdir(parents=True, exist_ok=True)
+        (a.out / "s9.json").write_text(json.dumps(R9, indent=1, default=float))
+        L = ["# S9: selection check for the T2 requirement (docs/CONFIRM_PREREG.md section 5; exploratory)", "", "| set | scenes | items | BASE median APE |", "|---|---|---|---|"]
+        for k in ("included", "excluded_t2_failed"):
+            L.append(f"| {k} | {R9[k]['n_scenes']} | {R9[k]['n_items']} | {_ci(R9[k]['median_ape'])} |")
+        L += ["", f"excluded minus included: {_d(R9['difference_excluded_minus_included'])}"]
+        (a.out / "s9.md").write_text("\n".join(L) + "\n")
+        print("\n".join(L))
         return
     if a.cmd == "variants":
         vd = {kv.split("=")[0]: Path(kv.split("=")[1]) for kv in a.variants.split(",")}
@@ -826,7 +892,7 @@ def main(argv=None) -> None:
         meta = json.loads(a.meta.read_text()) if a.meta else {}
         want = a.arms.split(",") if a.arms else [*C.ARMS, *C.DIAG_ARMS]
         if a.seal is not None:                                           # the sealed run: refuse unless the seal, the metadata, the lists and the arm set are the sealed ones
-            probs = seal_problems(a.seal, a.root, a.meta, lists, a.variant)
+            probs = seal_problems(a.seal, a.root, a.meta, lists, a.variant, a.root_name)
             probs += [f"arm {x}: no runs directory (a whole arm absent is an infrastructure failure to be re-run and logged, not a scoring choice)" for x in want if not (a.root / "runs" / x).exists()]
             if probs:
                 sys.exit("REFUSED (nothing scored, nothing printed): " + "; ".join(probs))

@@ -91,6 +91,24 @@ def check_qa(qa_dir, sid: str) -> list[str]:
     return [] if q.get("ok") and q.get("stock_ok", True) and q.get("t2_ok", True) else [f"QA not ok: {q.get('reasons')}"]
 
 
+def check_e2only_qa(qa_dir, sid: str) -> list[str]:
+    """An E2-only scene failed the automatic QA for the near-plane gate (synth.qa_gate E2_near_plane) and for NOTHING else, and its stock capture passed."""
+    f = Path(qa_dir) / f"{sid}.json"
+    if not f.is_file():
+        return ["no QA json"]
+    q = json.loads(f.read_text())
+    reasons = [str(r) for r in (q.get("reasons") or [])]
+    if q.get("ok"):
+        return ["QA is ok: not an E2-only scene"]
+    probs = []
+    if not q.get("stock_ok", True):
+        probs.append("stock capture failed QA")
+    other = [r for r in reasons if "E2_near_plane" not in r]
+    if not reasons or other:
+        probs.append(f"fails for more than E2_near_plane: {other[:3] or reasons[:3]}")
+    return probs
+
+
 def check_scenes(ids: list[str], stock_dir, t2_dir, qa_dir=None, n_stock: int = N_STOCK, n_t2: int = N_T2) -> dict:
     """{scene: [problems]} for the scenes with a problem (empty dict = every listed scene has both captures and, when qa_dir is given, a QA pass)."""
     bad = {}
@@ -159,6 +177,73 @@ def variant_scenes(ids: list[str], var_root, variant: str, n_stock: int = N_STOC
     return ok
 
 
+PER_FRAME_DIRS = ("rgb", "depth", "conf", "smooth_depth", "depth_hr", "gt/depth_clean", "gt/masks", "gt/seg_ids", "gt/container")      # directories holding one file per frame (numeric stem)
+
+
+def read_e2only(path) -> dict[str, list[int]]:
+    """The capture track's confirm_plates_e2only.txt: one scene per line, `scene<TAB or space>frame,frame,...` (the offending LOW frame indices of the T2 capture; commas, spaces or colons separate them).
+    A scene without indices is an error (nothing to drop would make the 'E2-only' scene identical to a passing one)."""
+    out: dict[str, list[int]] = {}
+    for ln in Path(path).read_text().splitlines():
+        if not ln.strip() or ln.lstrip().startswith("#"):
+            continue
+        sid, *rest = ln.replace(":", " ").replace(",", " ").split()
+        idx = sorted({int(x) for x in rest})
+        if not idx:
+            raise ValueError(f"{path}: scene {sid} has no frame indices")
+        if any(i < N_STOCK or i >= N_T2 for i in idx):
+            raise ValueError(f"{path}: scene {sid}: frame indices {idx} outside the low frames {N_STOCK}..{N_T2 - 1}")
+        out[sid] = idx
+    return out
+
+
+def make_derived_scan(src: Path, dst: Path, drop: list[int]) -> dict:
+    """A scan directory made of symlinks to `src` with the frames `drop` REMOVED and the rest renumbered 0..n-1 in their original order (nothing in the pipeline has to know: rgb / depth / conf / smooth_depth,
+    the per-frame ground-truth directories and frames.jsonl / meta.json all describe n frames).  Everything that is not per-frame (gt.json, gt/points.npz, gt/underside.npz, ...) is linked unchanged.
+    No file of `src` is modified.  Returns {"kept": [old indices], "dropped": [...]}."""
+    src, dst = Path(src), Path(dst)
+    rows = [ln for ln in (src / "frames.jsonl").read_text().splitlines() if ln.strip()]
+    n = len(rows)
+    if any(i < 0 or i >= n for i in drop):
+        raise ValueError(f"drop indices {drop} outside 0..{n - 1}")
+    kept = [i for i in range(n) if i not in set(drop)]
+    new_of = {old: new for new, old in enumerate(kept)}
+    dst.mkdir(parents=True, exist_ok=True)
+    handled = {"frames.jsonl", "meta.json", "gt"} | {d for d in PER_FRAME_DIRS if "/" not in d}
+    for p in sorted(src.iterdir()):
+        if p.name not in handled:
+            (dst / p.name).symlink_to(p.resolve())
+    out_rows = []
+    for old in kept:
+        r = json.loads(rows[old])
+        r["index"] = new_of[old]
+        out_rows.append(json.dumps(r))
+    (dst / "frames.jsonl").write_text("\n".join(out_rows) + "\n")
+    meta = json.loads((src / "meta.json").read_text())
+    meta["savedFrames"] = len(kept)
+    meta["derived_from"] = {"scan": str(src), "dropped_frames": sorted(drop)}
+    (dst / "meta.json").write_text(json.dumps(meta))
+    gt_dst = dst / "gt"
+    gt_dst.mkdir(exist_ok=True)
+    for p in sorted((src / "gt").iterdir()):
+        if f"gt/{p.name}" not in PER_FRAME_DIRS:
+            (gt_dst / p.name).symlink_to(p.resolve())
+    for d in PER_FRAME_DIRS:
+        sdir = src / d
+        if not sdir.is_dir():
+            continue
+        ddir = dst / d
+        ddir.mkdir(parents=True, exist_ok=True)
+        for f in sorted(sdir.iterdir()):
+            if f.stem.isdigit():
+                old = int(f.stem)
+                if old in new_of:
+                    (ddir / f"{new_of[old]:06d}{f.suffix}").symlink_to(f.resolve())
+            else:
+                (ddir / f.name).symlink_to(f.resolve())
+    return {"kept": kept, "dropped": sorted(drop)}
+
+
 def write_lists(out: Path, name: str, sset: str, ids: list[str], stock_dir, t2_dir) -> dict:
     d = out / "lists" / name
     d.mkdir(parents=True, exist_ok=True)
@@ -201,7 +286,10 @@ def seal(a) -> dict:
         check["listed_not_in_summary_both"] = sorted(set(ids) - in_both)
         check["summary_both_not_listed"] = sorted(in_both - set(ids))
         check["summary_inputs_digest"] = summary.get("inputs_digest")
-        tfail = [s for s, rs in summary.get("failures", {}).items() if any("t2" in str(r).lower() or "T2" in str(r) for r in rs)]
+        fails = summary.get("failures", {})
+        only_e2 = sorted(s for s, rs in fails.items() if rs and all("E2_near_plane" in str(r) for r in rs))
+        check["failure_classes"] = {"total": len(fails), "only_E2_near_plane": len(only_e2), "other": len(fails) - len(only_e2), "only_E2_near_plane_scenes": only_e2}
+        tfail = [s for s, rs in fails.items() if any("t2" in str(r).lower() or "T2" in str(r) for r in rs)]
         n_acc = summary.get("n_accepted_plate_confirm", n)
         check["s9"] = {"accepted": n_acc, "absent_with_t2_failure": len(tfail), "share": len(tfail) / max(n_acc, 1), "triggered": len(tfail) / max(n_acc, 1) > 0.05, "scenes": sorted(tfail)}
     (out / "CHECK.json").write_text(json.dumps(check, indent=1))
@@ -210,7 +298,27 @@ def seal(a) -> dict:
         print(json.dumps({"sealed": False, "n_scenes": n, "underpowered": check["underpowered"], "problems": {k: v[:3] for k, v in list(bad.items())[:10]}, "n_problem_scenes": len(bad),
                           "listed_not_in_summary_both": check.get("listed_not_in_summary_both", [])[:5], "summary_both_not_listed": check.get("summary_both_not_listed", [])[:5]}))
         sys.exit(2)
-    meta = build_meta(ids, summary)
+    e2: dict[str, list[int]] = {}
+    if getattr(a, "e2only_list", None):                                   # sensitivity S10: the scenes that fail ONLY the near-plane gate, T2 re-made without the offending low frames
+        e2 = read_e2only(a.e2only_list)
+        e2bad = {}
+        for s, idx in e2.items():
+            pr = check_scan(stock_dir(s), N_STOCK) + check_scan(t2_dir(s), N_T2)
+            if a.qa_dir:
+                pr += check_e2only_qa(a.qa_dir, s)
+            if s in ids:
+                pr.append("is in the primary list")
+            if pr:
+                e2bad[s] = pr
+        fc = check.get("failure_classes")
+        if fc is not None and set(fc["only_E2_near_plane_scenes"]) != set(e2):          # the capture track's list and the summary's failure reasons must say the same
+            e2bad["(list vs summary)"] = [f"e2only list only: {sorted(set(e2) - set(fc['only_E2_near_plane_scenes']))[:5]}; summary only: {sorted(set(fc['only_E2_near_plane_scenes']) - set(e2))[:5]}"]
+        check["e2only"] = {"n": len(e2), "problems": e2bad}
+        (out / "CHECK.json").write_text(json.dumps(check, indent=1))
+        if e2bad:
+            print(json.dumps({"sealed": False, "e2only_problems": {k: v[:3] for k, v in list(e2bad.items())[:10]}}))
+            sys.exit(2)
+    meta = build_meta(ids + sorted(e2), summary)
     (out / "META.json").write_text(json.dumps(meta, indent=1, sort_keys=True))
     lists = {"main": write_lists(out, "main", a.sset, ids, stock_dir, t2_dir)}
     if a.var_root:
@@ -218,6 +326,20 @@ def seal(a) -> dict:
             vs = variant_scenes(ids, a.var_root, v)
             lists[v] = write_lists(out, v, a.sset, vs, lambda s, v=v: Path(a.var_root) / v / "stock" / s, lambda s, v=v: Path(a.var_root) / v / "T2" / s)
             lists[v]["missing"] = sorted(set(ids) - set(vs))
+    if e2:
+        derived = {}
+        for s, idx in sorted(e2.items()):
+            derived[s] = make_derived_scan(t2_dir(s), out / "derived" / "T2" / s, idx)
+            probs = check_scan(out / "derived" / "T2" / s, N_T2 - len(idx))
+            if probs:
+                raise SystemExit(f"derived scan of {s} is wrong: {probs}")
+        lists["e2only"] = write_lists(out, "e2only", a.sset, sorted(e2), stock_dir, lambda s: out / "derived" / "T2" / s)
+        lists["e2only"]["dropped_frames"] = {s: e2[s] for s in sorted(e2)}
+    s9 = check.get("s9")
+    if s9 and s9["triggered"] and a.ids:                                  # S9: BASE alone on the scenes absent only for a T2 failure (stock scans; T2.txt repeats T0.txt, the chain runs CAPS=T0)
+        s9ids = [s for s in sorted(s9["scenes"]) if not check_scan(stock_dir(s), N_STOCK)]
+        s9["missing_stock"] = sorted(set(s9["scenes"]) - set(s9ids))
+        lists["s9"] = write_lists(out, "s9", a.sset, s9ids, stock_dir, stock_dir)
     trees: dict = {}
     if not a.no_trees:
         dirs0, dirs2 = [stock_dir(s) for s in ids], [t2_dir(s) for s in ids]
@@ -238,7 +360,7 @@ def seal(a) -> dict:
         "sealed_at": time.strftime("%Y-%m-%dT%H:%M:%S%z") + " (cluster clock; EST = CST + 1 h)", "commit": git_commit(code, a.commit), "n_scenes": n, "underpowered": check["underpowered"],
         "scene_list_sha256": sha256_text(ids_text), "scene_ids": ids, "lists": lists, "meta_sha256": sha256_file(out / "META.json"),
         "summary_sha256": sha256_file(a.summary) if a.summary else None, "summary_inputs_digest": (summary or {}).get("inputs_digest"), "qa_digest": qa_dig, "trees": trees,
-        "files": C.defining_files(code, data_tree=True), "sset": a.sset, "s9": check.get("s9"),
+        "files": C.defining_files(code, data_tree=True), "sset": a.sset, "s9": check.get("s9"), "e2only_ids": sorted(e2), "e2only_dropped_frames": {s: e2[s] for s in sorted(e2)},
         "by_recipe": (summary or {}).get("by_recipe"), "by_family_status": ((summary or {}).get("by_family_status") or {}).get("scenes"),
         "command": f"bash scripts/bouchet/frz_confirm.sh {code} {out}",
     }
@@ -302,6 +424,7 @@ def coordination_entry(seal: dict, check: dict | None = None) -> str:
          "- scan-tree digests: " + "; ".join(f"{k} {v['sha256'][:16]}... ({v['n_files']} files)" for k, v in seal.get("trees", {}).items()) + ".",
          f"- {len(seal['files'])} files hashed (whole pipeline/ tree, frz_ scripts, data/ tree of the deployment, frozen A1 config, the two documents); SEAL.json sha256 over the file: see below.",
          f"- S9 (selection check, > 5 % absent for a T2 failure): {seal.get('s9')}",
+         f"- E2-only scenes (S10; fail ONLY the near-plane gate; scored with the offending low frames removed): {len(seal.get('e2only_ids', []))} scenes, dropped frames {seal.get('e2only_dropped_frames')}.",
          "- attestations C1 (no image of a CONFIRM scan opened) and C2 (no method run / no error computed on CONFIRM) by MAIN/poolwide and MAIN/confirmcap: TO BE ENTERED BY THEM BEFORE THE RUN (the run may not start before they exist).",
          f"- the one command: `{seal['command']}`; the scorer is part of the same chain (last job per root); no scene is added after this entry."]
     return "\n".join(L)
@@ -325,6 +448,7 @@ def main(argv=None) -> None:
     s.add_argument("--min-n", type=int, default=MIN_N_DEFAULT)
     s.add_argument("--allow-underpowered", action="store_true")
     s.add_argument("--no-trees", action="store_true")
+    s.add_argument("--e2only-list", type=Path, default=None, help="confirm_plates_e2only.txt of the capture track: scenes failing ONLY synth.qa_gate E2_near_plane with their offending low frame indices (sensitivity S10)")
     s.add_argument("--commit", default=None)
     v = sub.add_parser("verify")
     v.add_argument("seal", type=Path)
