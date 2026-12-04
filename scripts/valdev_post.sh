@@ -5,6 +5,7 @@
 # 2. family M against the automatic order (eval.famm_table dev, the scorer's own statistics)  -> D/famm/famm_dev.{md,json}
 # 3. the tables of docs/VAL_DEV_TABLE.md (eval.valdev_table)                                  -> D/tables.{md,json}
 # 4. the independent recomputation of the scorer's statistics from the rows (pipeline/tools/audit_recompute.py; imports nothing from the scorer) -> D/recompute.{json,compare.tsv}
+# 5. where the per-plate calorie error sits, by food family (eval.valdev_kcal_family, descriptive, from kcal_inputs.csv only) -> D/kcal_by_family.{md,json}
 set -euo pipefail
 D=${1:-results/frozen/val}
 export PYTHONPATH=pipeline:.
@@ -16,3 +17,4 @@ fi
 python3 -m eval.famm_table dev --auto $D --m $D/famm/m_rows --out $D/famm --title "Family M (masks first) against the automatic order, 95 validation plate scenes (development set)" > /dev/null
 python3 -m eval.valdev_table tables --rows $D --kcal $D/kcal_inputs.csv --dev results/frozen/dev --famm $D/famm/famm_dev.json --scene-table results/valcap/scene_table.tsv --dev-kcal results/frozen/dev/kcal_inputs.csv --out $D > /dev/null
 python3 pipeline/tools/audit_recompute.py --rows $D --summary $D/summary.json --out $D/recompute | tail -5
+python3 -m eval.valdev_kcal_family --kcal $D/kcal_inputs.csv --out $D

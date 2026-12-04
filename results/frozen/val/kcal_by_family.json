@@ -1,0 +1,180 @@
+{
+ "population": {
+  "scenes": 55,
+  "items_per_arm": 226,
+  "true_kcal_total": 15097.374646247115,
+  "arms": [
+   "BASE",
+   "CAP",
+   "NAM8",
+   "SEG",
+   "FROZEN1",
+   "ORN_T2"
+  ]
+ },
+ "overall": {
+  "BASE": 0.5174601089894472,
+  "CAP": 0.5279090694663767,
+  "NAM8": 0.5837754867949552,
+  "SEG": 0.7650237074836062,
+  "FROZEN1": 0.7794986732729082,
+  "ORN_T2": 1.0054793173360028
+ },
+ "families": {
+  "Crab cake": {
+   "items_per_arm": 50,
+   "true_kcal_share": 0.20372832592135448,
+   "true_kcal_per_g_median": 2.14,
+   "arms": {
+    "BASE": {
+     "kcal_per_g_used_median": 0.61,
+     "pred_over_true_kcal": 0.5110332393959998
+    },
+    "CAP": {
+     "kcal_per_g_used_median": 0.7999999999999999,
+     "pred_over_true_kcal": 0.5689511398831827
+    },
+    "NAM8": {
+     "kcal_per_g_used_median": 0.8600000000000001,
+     "pred_over_true_kcal": 0.7027175159261639
+    },
+    "SEG": {
+     "kcal_per_g_used_median": 3.7,
+     "pred_over_true_kcal": 1.0348190614171895
+    },
+    "FROZEN1": {
+     "kcal_per_g_used_median": 3.7,
+     "pred_over_true_kcal": 1.1084441731763837
+    },
+    "ORN_T2": {
+     "kcal_per_g_used_median": 2.14,
+     "pred_over_true_kcal": 1.3508923866120743
+    }
+   }
+  },
+  "Falafel": {
+   "items_per_arm": 53,
+   "true_kcal_share": 0.4927845031996617,
+   "true_kcal_per_g_median": 5.14,
+   "arms": {
+    "BASE": {
+     "kcal_per_g_used_median": 0.61,
+     "pred_over_true_kcal": 0.18683110514782486
+    },
+    "CAP": {
+     "kcal_per_g_used_median": 0.6100000000000001,
+     "pred_over_true_kcal": 0.20538158216993468
+    },
+    "NAM8": {
+     "kcal_per_g_used_median": 1.16,
+     "pred_over_true_kcal": 0.25293971253784164
+    },
+    "SEG": {
+     "kcal_per_g_used_median": 2.66,
+     "pred_over_true_kcal": 0.38769389110324226
+    },
+    "FROZEN1": {
+     "kcal_per_g_used_median": 3.43,
+     "pred_over_true_kcal": 0.4285313791610659
+    },
+    "ORN_T2": {
+     "kcal_per_g_used_median": 5.14,
+     "pred_over_true_kcal": 0.9431291066414809
+    }
+   }
+  },
+  "Kiwi": {
+   "items_per_arm": 55,
+   "true_kcal_share": 0.17372384932552584,
+   "true_kcal_per_g_median": 0.64,
+   "arms": {
+    "BASE": {
+     "kcal_per_g_used_median": 0.61,
+     "pred_over_true_kcal": 1.041722932836614
+    },
+    "CAP": {
+     "kcal_per_g_used_median": 0.61,
+     "pred_over_true_kcal": 0.8654818197283082
+    },
+    "NAM8": {
+     "kcal_per_g_used_median": 0.61,
+     "pred_over_true_kcal": 0.8612680939428026
+    },
+    "SEG": {
+     "kcal_per_g_used_median": 0.61,
+     "pred_over_true_kcal": 1.1457523493782438
+    },
+    "FROZEN1": {
+     "kcal_per_g_used_median": 0.61,
+     "pred_over_true_kcal": 0.9387059496317933
+    },
+    "ORN_T2": {
+     "kcal_per_g_used_median": 0.61,
+     "pred_over_true_kcal": 0.8846941633962453
+    }
+   }
+  },
+  "Tomato+Tomato_slice": {
+   "items_per_arm": 49,
+   "true_kcal_share": 0.03203700204775355,
+   "true_kcal_per_g_median": 0.2,
+   "arms": {
+    "BASE": {
+     "kcal_per_g_used_median": 0.18000000000000002,
+     "pred_over_true_kcal": 1.966926261259057
+    },
+    "CAP": {
+     "kcal_per_g_used_median": 0.18000000000000002,
+     "pred_over_true_kcal": 1.9831743293530628
+    },
+    "NAM8": {
+     "kcal_per_g_used_median": 0.18,
+     "pred_over_true_kcal": 1.6075552404301756
+    },
+    "SEG": {
+     "kcal_per_g_used_median": 0.18000000000000002,
+     "pred_over_true_kcal": 1.9245234254874117
+    },
+    "FROZEN1": {
+     "kcal_per_g_used_median": 0.18000000000000002,
+     "pred_over_true_kcal": 1.8453433509736326
+    },
+    "ORN_T2": {
+     "kcal_per_g_used_median": 0.18,
+     "pred_over_true_kcal": 0.7869721265013303
+    }
+   }
+  },
+  "Yeast_bread": {
+   "items_per_arm": 19,
+   "true_kcal_share": 0.0977263195057037,
+   "true_kcal_per_g_median": 2.59,
+   "arms": {
+    "BASE": {
+     "kcal_per_g_used_median": 0.6100000000000001,
+     "pred_over_true_kcal": 0.7909246067260113
+    },
+    "CAP": {
+     "kcal_per_g_used_median": 0.8600000000000001,
+     "pred_over_true_kcal": 0.9915338310710005
+    },
+    "NAM8": {
+     "kcal_per_g_used_median": 0.93,
+     "pred_over_true_kcal": 1.1751511216999855
+    },
+    "SEG": {
+     "kcal_per_g_used_median": 2.65,
+     "pred_over_true_kcal": 1.0483536271075586
+    },
+    "FROZEN1": {
+     "kcal_per_g_used_median": 2.65,
+     "pred_over_true_kcal": 1.231077724494383
+    },
+    "ORN_T2": {
+     "kcal_per_g_used_median": 2.65,
+     "pred_over_true_kcal": 0.8861498305769603
+    }
+   }
+  }
+ }
+}

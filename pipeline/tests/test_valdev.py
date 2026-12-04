@@ -391,3 +391,34 @@ def test_shortlist_recall_per_capture():
     assert out["T0"]["in_top10_exact"][0] == 0.5 and out["T0"]["in_top10_price"][0] == 0.75 and out["T0"]["top1_exact"][0] == 0.25 and out["T0"]["top1_price"][0] == 0.25 and out["T0"]["final_exact"][0] == 0.25 and out["T0"]["final_price"][0] == 0.5
     md = VT.shortlist_md({"VAL": out})
     assert "T0 (SEG)" in md and "50.0 [" in md
+
+
+# ------------------------------------------------------------------------------------------------------------------------ valdev_kcal_family
+def test_kcal_family_ratios(tmp_path):
+    import csv
+
+    from eval import valdev_kcal_family as KF
+    cols = ["label", "arm", "scene", "role", "family", "kcal_pop", "true_kcal", "true_kcal_per_g", "pred_kcal", "kcal_per_g_used"]
+    rows = []
+
+    def add(label, arm, role, fam, pop, t, tg, p, pg, scene="s1"):
+        rows.append(dict(zip(cols, [label, arm, scene, role, fam, pop, t, tg, p, pg])))
+    for arm, (pa1, pa2, pb) in {"BASE": (50, 150, 25), "FROZEN1": (100, 100, 100)}.items():
+        add("auto", arm, "scored", "A", 1, 100, 2.0, pa1, 1.0)
+        add("auto", arm, "scored", "A", 1, 100, 2.0, pa2, 3.0)
+        add("auto", arm, "scored", "B", 1, 100, 1.0, pb, 0.25)
+    add("auto", "BASE", "extra", "A", 1, 0, "", 999, 1.0)           # an extra item is not a scored item
+    add("M", "BASE", "scored", "A", 1, 100, 2.0, 999, 1.0)          # family M is another label
+    add("auto", "BASE", "scored", "A", 0, 100, 2.0, 999, 1.0)       # outside the kcal population
+    f = tmp_path / "k.csv"
+    with open(f, "w", newline="") as fh:
+        w = csv.DictWriter(fh, fieldnames=cols)
+        w.writeheader()
+        w.writerows(rows)
+    res = KF.by_family(KF.load(f), ["BASE", "FROZEN1"])
+    assert res["population"]["items_per_arm"] == 3
+    assert abs(res["families"]["A"]["true_kcal_share"] - 2 / 3) < 1e-12
+    assert abs(res["families"]["A"]["arms"]["BASE"]["pred_over_true_kcal"] - 1.0) < 1e-12
+    assert abs(res["families"]["B"]["arms"]["BASE"]["pred_over_true_kcal"] - 0.25) < 1e-12
+    assert abs(res["overall"]["BASE"] - 0.75) < 1e-12 and abs(res["overall"]["FROZEN1"] - 1.0) < 1e-12
+    assert "all families" in KF.to_md(res)
