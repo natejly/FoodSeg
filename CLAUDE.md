@@ -44,6 +44,23 @@
 - Long work logs progress to a `STATUS.md` (on the cluster under `$P/<task>/`) and must be resumable from it.
 - Background agents stop when the session restarts.
 
+## Agent usage (keep cost down without reducing coverage)
+
+- **Fresh agent for each follow-up.** When a track's agent has finished or has a long history, give the next task to a
+  NEW agent with a self-contained brief that points at the track's doc and `STATUS.md`. Every later step of a resumed
+  agent carries its whole history. Resume an agent only while it is mid-task, or for a short correction to what it is
+  doing right now. Each track therefore ends with its doc and `STATUS.md` complete enough for a fresh agent to continue.
+- **One long wait per cluster job.** After submitting, start ONE background wait that exits only when the job, or the
+  whole dependency chain, has finished or failed, with a timeout sized to the expected queue and run time (GPU queue:
+  at least 1 h). No periodic ticks, idle timers or several watchers on the same job, and no "still waiting" turns.
+  Chain dependent jobs with `sbatch --dependency` so one wait covers the chain. Do any useful local work before the wait.
+- **Compact by handoff.** A subagent cannot be compacted on demand from outside. At each milestone (a stage scored, a
+  result committed), an agent with a long history writes its state to the doc and `STATUS.md` and ENDS; the next stage
+  goes to a fresh agent. Do not keep one agent alive across unrelated stages.
+- **Keep tool output out of the context.** Redirect long command output to a file and read only the tail or the table
+  needed; never print whole logs, JSON dumps or directory trees; fetch result tables, not raw runs.
+- When briefing subagents, state these rules.
+
 ## Coordination with the second session
 
 - Two Claude sessions work on this thesis: MAIN (branch `worktree-state-of-work-and-fixes`) and CLS (branch
