@@ -13,7 +13,7 @@ final class SerializationTests: XCTestCase {
     }
 
     struct MetaBefore: Encodable { let formatVersion = 1; let app = "FoodScan"; var savedFrames: Int? }
-    struct MetaAfter: Encodable { let formatVersion = 1; let app = "FoodScan"; var savedFrames: Int?; var coverage: CoverageSummary? }
+    struct MetaAfter: Encodable { let formatVersion = 1; let app = "FoodScan"; var savedFrames: Int?; var guideMode: String?; var coverage: CoverageSummary? }
 
     func testSummaryRoundTripAndAdditiveMetaKey() throws {
         let e = smallScan()
@@ -87,7 +87,7 @@ final class SerializationTests: XCTestCase {
         XCTAssertTrue(s.capHit)
         let enc = JSONEncoder(); enc.outputFormatting = [.prettyPrinted, .sortedKeys]
         try FileManager.default.createDirectory(atPath: dir, withIntermediateDirectories: true)
-        try enc.encode(MetaAfter(savedFrames: 40, coverage: s)).write(to: URL(fileURLWithPath: dir + "/meta.json"))
+        try enc.encode(MetaAfter(savedFrames: 40, guideMode: s.guideMode, coverage: s)).write(to: URL(fileURLWithPath: dir + "/meta.json"))
         // base64 text, so no binary file is committed
         try CoverageDump.encode(engine: e).base64EncodedString().write(toFile: dir + "/coverage_voxels.bin.b64", atomically: true, encoding: .utf8)
     }

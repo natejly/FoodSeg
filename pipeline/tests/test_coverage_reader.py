@@ -32,6 +32,9 @@ def test_summary_from_swift_meta():
     assert len(cov["sectorLowSeen"]) == 8 and len(cov["cameraBinFrames"]) == 8
     row = cr.summary_row(cov)
     assert row["voxels"] == 1000 and row["cap_hit"] is True
+    assert cov["guideMode"] == "guided" and row["guide_mode"] == "guided" and cr.load_guide_mode(FIX) == "guided"
+    assert row["n_items"] == len(cov["itemFoodVoxels"]) and len(cov["itemCoveredPercent"]) == row["n_items"]
+    assert row["min_item_pct"] == pytest.approx(min(cov["itemCoveredPercent"]) if cov["itemCoveredPercent"] else cov["densityFullPercent"])
     assert row["sectors_low_seen"] <= row["sectors_occupied"] <= 8
 
 
@@ -56,6 +59,12 @@ def test_voxel_dump_from_swift(dump_path):
 def test_no_coverage_key_and_bad_files(tmp_path, dump_path):
     (tmp_path / "meta.json").write_text('{"formatVersion": 1}')
     assert cr.load_summary(tmp_path) is None
+    assert cr.load_guide_mode(tmp_path) is None
+    (tmp_path / "meta.json").write_text('{"guideMode": "free"}')
+    assert cr.load_guide_mode(tmp_path) == "free" and cr.load_summary(tmp_path) is None
+    (tmp_path / "meta.json").write_text('{"guideMode": "weird"}')
+    with pytest.raises(ValueError):
+        cr.load_guide_mode(tmp_path)
     (tmp_path / "meta.json").write_text('{"coverage": {"schema": "other"}}')
     with pytest.raises(ValueError):
         cr.load_summary(tmp_path)

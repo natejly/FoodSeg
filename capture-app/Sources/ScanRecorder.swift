@@ -179,7 +179,10 @@ final class ScanRecorder: NSObject, ObservableObject, ARSessionDelegate {
         isArming = false
         do {
             let dir = try ScanStore.newScanDirectory(named: name)
-            writer = try FrameWriter(directory: dir, depthSource: useTrueDepth ? "truedepth" : "lidar")
+            // Coverage guide mode (guided / free scan / off), latched here and written to meta.json. Rear LiDAR only.
+            let guideMode: CoverageGuideMode? = useTrueDepth ? nil : CoverageController.modeInSettings
+            writer = try FrameWriter(directory: dir, depthSource: useTrueDepth ? "truedepth" : "lidar",
+                                     guideMode: guideMode?.rawValue)
             frameCounter = 0
             lastDepthTimestamp = -1
             savedFrames = 0
@@ -192,7 +195,7 @@ final class ScanRecorder: NSObject, ObservableObject, ARSessionDelegate {
             linearSpeed = 0; angularSpeed = 0  // else the previous scan's last speeds leak into frame 0
             overSince = nil
             isRecording = true
-            if !useTrueDepth && CoverageController.isEnabledInSettings { coverage.begin() }
+            if let m = guideMode, m.runsEngine { coverage.begin(mode: m) }
             outSince = nil; lastSpoke = -.infinity
             if useTrueDepth { cue(1113, .heavy) }  // distinct start sound
         } catch {

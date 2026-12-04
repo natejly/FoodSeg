@@ -6,16 +6,26 @@ struct CoverageSummary: Codable, Equatable {
     var schema = "coverage_summary_v1"
     /// The exact configuration the scan ran with.
     var config: CoverageConfig
-    /// Live completion at the end of the scan, 0...100.
+    /// "guided" | "free" | "off" (never "off" here: no summary is written then). In a "free" scan the guide was hidden from
+    /// the user; this summary is what it would have shown.
+    var guideMode: String
+    /// Live "surface covered" percentage at the end of the scan, 0...100 (key name kept from schema v1; not a claim of
+    /// completeness).
     var completionPercent: Double
-    /// Share of food voxels at full score, 0...100.
+    /// Share of food voxels at full score, 0...100 (pooled over all food).
     var densityFullPercent: Double
+    /// Items (26-connected food components of at least `config.minItemVoxels` voxels, largest first): voxel counts and the
+    /// covered share of each, 0...100; `minItemPercent` is the smallest (the pooled share when there is no item).
+    var itemFoodVoxels: [Int]
+    var itemCoveredPercent: [Double]
+    var minItemPercent: Double
     /// Mean sector score, 0...100.
     var sectorPercent: Double
     /// Share of camera azimuth bins visited, 0...100, and the frames per bin.
     var ringPercent: Double
     var cameraBinFrames: [Int]
-    /// The completion rule was satisfied at the end / at any time during the scan (and when, seconds after the first frame).
+    /// The "surface covered" rule was satisfied at the end / at any time during the scan (and when, seconds after the first
+    /// frame). Key name kept from schema v1.
     var completeAtEnd: Bool
     var completionReachedSeconds: Double?
     var sectorOccupied: [Bool]
@@ -50,11 +60,15 @@ struct CoverageSummary: Codable, Equatable {
     var voxelDumpFile: String?
 
     static func make(engine: CoverageEngine, analysis a: CoverageAnalysis, framesDropped: Int,
-                     voxelDumpFile: String? = nil) -> CoverageSummary {
+                     voxelDumpFile: String? = nil, guideMode: String = CoverageGuideMode.guided.rawValue) -> CoverageSummary {
         CoverageSummary(
             config: engine.config,
+            guideMode: guideMode,
             completionPercent: a.completion * 100,
             densityFullPercent: a.densityShare * 100,
+            itemFoodVoxels: a.itemFoodVoxels,
+            itemCoveredPercent: a.itemShares.map { $0 * 100 },
+            minItemPercent: a.minItemShare * 100,
             sectorPercent: a.sectorShare * 100,
             ringPercent: a.ringShare * 100,
             cameraBinFrames: a.cameraBinFrames,
@@ -89,8 +103,10 @@ struct CoverageSummary: Codable, Equatable {
 
 extension CoverageEngine {
     /// Final summary (runs one analysis pass without the overlay).
-    func summary(framesDropped: Int, voxelDumpFile: String? = nil) -> CoverageSummary {
-        CoverageSummary.make(engine: self, analysis: analyze(), framesDropped: framesDropped, voxelDumpFile: voxelDumpFile)
+    func summary(framesDropped: Int, voxelDumpFile: String? = nil,
+                 guideMode: String = CoverageGuideMode.guided.rawValue) -> CoverageSummary {
+        CoverageSummary.make(engine: self, analysis: analyze(), framesDropped: framesDropped, voxelDumpFile: voxelDumpFile,
+                             guideMode: guideMode)
     }
 }
 

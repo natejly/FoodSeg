@@ -1,0 +1,295 @@
+{
+ "status": {
+  "valid_volume_food_items": 2,
+  "plates_with_valid_items": 1,
+  "min_items": 20,
+  "min_plates": 10,
+  "primary_claim_allowed": false,
+  "rows": 4,
+  "scans_without_result": [],
+  "runner_errors": [],
+  "items_not_found": 0
+ },
+ "S0": [
+  {
+   "scan_folder": "20261017_212836_scan",
+   "plate_id": "P01",
+   "mode": "guided",
+   "repeat": 1,
+   "item_id": "P01a",
+   "food_name": "kiwi",
+   "status": "ok",
+   "vol_truth_ml": 90.49999952600469,
+   "vol_ml": 98.80084709927085,
+   "err_vol_pct": 9.172207311317129,
+   "vol_on_ml": 66.92007274261117,
+   "err_vol_on_pct": -26.055167852921315,
+   "mass_truth_g": 95.0,
+   "mass_g": 98.80084709927085,
+   "err_mass_pct": 4.000891683443004,
+   "mass_on_g": 66.92007274261117,
+   "err_mass_on_pct": -29.557818165672455,
+   "kcal_truth": 57.95,
+   "kcal": 60.26851673055523,
+   "err_kcal_pct": 4.000891683443009,
+   "scan_valid": true
+  },
+  {
+   "scan_folder": "20261017_212836_scan",
+   "plate_id": "P01",
+   "mode": "guided",
+   "repeat": 1,
+   "item_id": "P01b",
+   "food_name": "sweet potato",
+   "status": "ok",
+   "vol_truth_ml": 252.00000011919033,
+   "vol_ml": 257.99784733360036,
+   "err_vol_pct": 2.380098099830628,
+   "vol_on_ml": 174.99212309251732,
+   "err_vol_on_pct": -30.55868134533731,
+   "mass_truth_g": 270.0,
+   "mass_g": 283.79763206696043,
+   "err_mass_pct": 5.110234098874234,
+   "mass_on_g": 192.49133540176908,
+   "err_mass_on_pct": -28.7069128141596,
+   "kcal_truth": 232.2,
+   "kcal": 244.065963577586,
+   "err_kcal_pct": 5.110234098874247,
+   "scan_valid": true
+  },
+  {
+   "scan_folder": "20261017_213105_scan",
+   "plate_id": "P01",
+   "mode": "guided",
+   "repeat": 2,
+   "item_id": "P01a",
+   "food_name": "kiwi",
+   "status": "ok",
+   "vol_truth_ml": 90.49999952600469,
+   "vol_ml": 90.04741295236266,
+   "err_vol_pct": -0.500095664102158,
+   "vol_on_ml": 70.24931088897519,
+   "err_vol_on_pct": -22.376451649826333,
+   "mass_truth_g": 95.0,
+   "mass_g": 90.04741295236266,
+   "err_mass_pct": -5.213249523828776,
+   "mass_on_g": 70.24931088897519,
+   "err_mass_on_pct": -26.053356958973488,
+   "kcal_truth": 57.95,
+   "kcal": 54.92892190094121,
+   "err_kcal_pct": -5.213249523828802,
+   "scan_valid": true
+  },
+  {
+   "scan_folder": "20261017_213105_scan",
+   "plate_id": "P01",
+   "mode": "guided",
+   "repeat": 2,
+   "item_id": "P01b",
+   "food_name": "sweet potato",
+   "status": "ok",
+   "vol_truth_ml": 252.00000011919033,
+   "vol_ml": 248.7419299022004,
+   "err_vol_pct": -1.2928850061305266,
+   "vol_on_ml": 199.51949750464388,
+   "err_vol_on_pct": -20.825596265763632,
+   "mass_truth_g": 270.0,
+   "mass_g": 273.6161228924205,
+   "err_mass_pct": 1.3393047749705527,
+   "mass_on_g": 219.4714472551083,
+   "err_mass_on_pct": -18.714278794404333,
+   "kcal_truth": 232.2,
+   "kcal": 235.30986568748162,
+   "err_kcal_pct": 1.3393047749705556,
+   "scan_valid": true
+  }
+ ],
+ "P1": {
+  "definition": "mean over valid items of the item-level signed volume error (mean over the item's valid guided scans), %",
+  "ci": {
+   "n": 2,
+   "n_clusters": 1,
+   "est": 2.439831185228768,
+   "lo": null,
+   "hi": null,
+   "reliable": false,
+   "method": "cluster-robust t (CR1), G-1 df"
+  },
+  "ci_bootstrap": {
+   "n": 2,
+   "n_clusters": 1,
+   "est": 2.439831185228768,
+   "lo": null,
+   "hi": null,
+   "reliable": false
+  },
+  "verdict": "NOT ESTIMABLE (fewer than 2 plates)",
+  "n_items": 2,
+  "n_plates": 1,
+  "margin_pct": 3.0,
+  "primary_claim_allowed": false
+ },
+ "P2": {
+  "scan_level_abs_median": {
+   "n": 4,
+   "n_clusters": 1,
+   "est": 1.8364915529805774,
+   "lo": null,
+   "hi": null,
+   "reliable": false
+  },
+  "scan_level_abs_mean": {
+   "n": 4,
+   "n_clusters": 1,
+   "est": 3.3363215203451104,
+   "lo": null,
+   "hi": null,
+   "reliable": false
+  },
+  "item_level_abs_median": {
+   "n": 2,
+   "n_clusters": 1,
+   "est": 2.439831185228768,
+   "lo": null,
+   "hi": null,
+   "reliable": false
+  },
+  "share_within_pct": {
+   "3": 0.75,
+   "5": 0.75,
+   "10": 1.0
+  },
+  "n_scans": 4
+ },
+ "P1_missing_as_minus100": {
+  "n": 2,
+  "n_clusters": 1,
+  "est": 2.439831185228768,
+  "lo": null,
+  "hi": null,
+  "reliable": false
+ },
+ "P1_without_piles": {
+  "n": 2,
+  "n_clusters": 1,
+  "est": 2.439831185228768,
+  "lo": null,
+  "hi": null,
+  "reliable": false
+ },
+ "strata_shape": {
+  "round": {
+   "n_items": 2,
+   "mean_signed": 2.439831185228768,
+   "mean_abs": 2.439831185228768
+  }
+ },
+ "S1": {
+  "n_items": 0,
+  "note": "no item has both a valid guided and a valid free scan"
+ },
+ "S2": {
+  "mass": {
+   "n_items": 2,
+   "signed": {
+    "n": 2,
+    "n_clusters": 1,
+    "est": 1.3092952583647537,
+    "lo": null,
+    "hi": null,
+    "reliable": false
+   },
+   "abs_median": {
+    "n": 2,
+    "n_clusters": 1,
+    "est": 1.91547417855764,
+    "lo": null,
+    "hi": null,
+    "reliable": false
+   }
+  },
+  "kcal": {
+   "n_items": 2,
+   "signed": {
+    "n": 2,
+    "n_clusters": 1,
+    "est": 1.3092952583647524,
+    "lo": null,
+    "hi": null,
+    "reliable": false
+   },
+   "abs_median": {
+    "n": 2,
+    "n_clusters": 1,
+    "est": 1.9154741785576488,
+    "lo": null,
+    "hi": null,
+    "reliable": false
+   }
+  },
+  "note": "mass error is against the weighed mass (mean of before and after); kcal error against weighed mass x kcal_per_100g of the sheet"
+ },
+ "S3": {
+  "status": "NOT AVAILABLE: the runner was given the true item names (oracle names); naming accuracy needs an end-to-end run without them",
+  "n_items": 0
+ },
+ "S4": {
+  "n_items": 2,
+  "cv_median": {
+   "n": 2,
+   "n_clusters": 1,
+   "est": 4.5691332822969235,
+   "lo": null,
+   "hi": null,
+   "reliable": false
+  },
+  "cv_mean": {
+   "n": 2,
+   "n_clusters": 1,
+   "est": 4.5691332822969235,
+   "lo": null,
+   "hi": null,
+   "reliable": false
+  },
+  "range_pct_max": 9.270336030117397,
+  "reference": "frame-subset CV about 1 % and between-scan SD about 5 %: results/realcheck/sizing.json (2 scans, 4 items)"
+ },
+ "S5": {
+  "label": "ASIDE (not part of FROZEN-1): learned correction ON vs OFF",
+  "n_items": 2,
+  "abs_error_on_minus_off": {
+   "n": 2,
+   "n_clusters": 1,
+   "est": 21.61765275811704,
+   "lo": null,
+   "hi": null,
+   "reliable": false
+  },
+  "signed_on": {
+   "n": 2,
+   "n_clusters": 1,
+   "est": -24.953974278462148,
+   "lo": null,
+   "hi": null,
+   "reliable": false
+  }
+ },
+ "controls": {
+  "scans": 0,
+  "scans_without_result": 0,
+  "scans_with_false_items": 0,
+  "false_items": 0,
+  "false_volume_ml": []
+ },
+ "calibration": {
+  "n_scans": 0,
+  "signed_err_pct": [],
+  "procedure_check_pct": []
+ },
+ "compare_realcheck_T2": {
+  "n_compared": 4,
+  "n_in_t2": 4,
+  "mismatches": [],
+  "match": true
+ }
+}

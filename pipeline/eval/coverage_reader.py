@@ -6,7 +6,14 @@ A scan recorded with the coverage guide on carries, next to the usual files,
   whether the voxel cap was hit, seconds of scanning), schema ``coverage_summary_v1``;
 * optionally ``coverage_voxels.bin`` (Settings, "Save voxel map with the scan"): the compact voxel map, format below.
 
-Scans without the guide (older scans, front TrueDepth mode, guide toggled off) have neither; `load_summary` returns None.
+* ``meta.json`` key ``"guideMode"`` (additive): ``"guided"`` | ``"free"`` | ``"off"`` for rear-LiDAR scans, absent for front TrueDepth scans and
+  scans recorded before the key existed. ``"free"`` = a free scan: the guide was hidden from the user, the engine still ran silently and
+  the ``coverage`` summary is what the guide would have shown. Read it with `load_guide_mode`.
+
+The percentage the app shows is labelled "surface covered", never "complete" (docs/BAYES_FUSION.md, App constants); the JSON key names
+``completionPercent`` / ``completeAtEnd`` / ``completionReachedSeconds`` of schema v1 keep their old names.
+
+Scans without the engine (older scans, front TrueDepth mode, mode "off") have no summary; `load_summary` returns None.
 
 Voxel dump format (little endian): 40-byte header (magic ``CVX1``, u32 version = 1, u32 voxel count, u32 azimuth bins, f32 voxel size,
 f32 centre x, y, z, f32 table height (NaN = unknown), u32 reserved), then ``count`` records of 17 bytes: i32 ix, iy, iz (world grid
@@ -34,6 +41,15 @@ def load_summary(scan_dir: str | Path) -> dict | None:
     if cov is not None and cov.get("schema") != "coverage_summary_v1":
         raise ValueError(f"unknown coverage schema {cov.get('schema')!r}")
     return cov
+
+
+def load_guide_mode(scan_dir: str | Path) -> str | None:
+    """Top-level ``guideMode`` of ``<scan_dir>/meta.json`` ("guided" | "free" | "off") or None (older scan / TrueDepth scan)."""
+    meta = json.loads((Path(scan_dir) / "meta.json").read_text())
+    gm = meta.get("guideMode")
+    if gm is not None and gm not in ("guided", "free", "off"):
+        raise ValueError(f"unknown guideMode {gm!r}")
+    return gm
 
 
 def load_voxels(path: str | Path) -> tuple[dict, np.ndarray]:
@@ -89,4 +105,7 @@ def summary_row(cov: dict) -> dict:
         "table_height_m": cov.get("tableHeightM"),
         "dish_height_m": cov.get("dishHeightM"),
         "food_low_band_share": (cov["bandFoodVoxels"][0] / cov["foodVoxelCount"]) if cov["foodVoxelCount"] else None,
+        "guide_mode": cov.get("guideMode"),
+        "n_items": len(cov.get("itemFoodVoxels", [])) if "itemFoodVoxels" in cov else None,
+        "min_item_pct": cov.get("minItemPercent"),
     }

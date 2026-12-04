@@ -11,14 +11,19 @@ import UIKit
 /// like the rest of ScanRecorder). All heavy work (depth -> voxels, analysis, SCNGeometry building) runs on one serial utility
 /// queue; a frame arriving while the queue is still busy is dropped (counted), so the ARSession delegate is never blocked.
 final class CoverageController: ObservableObject {
-    static let enabledKey = "coverageGuide"
     static let dumpKey = "coverageDumpVoxels"
-    /// "Coverage guide" toggle; default on.
-    static var isEnabledInSettings: Bool { UserDefaults.standard.object(forKey: enabledKey) as? Bool ?? true }
+    /// Guided / free scan / off, as chosen on the scan screen (or in Settings); default guided.
+    static var modeInSettings: CoverageGuideMode {
+        CoverageGuideMode.resolve(UserDefaults.standard.string(forKey: CoverageGuideMode.storageKey))
+    }
 
     // MARK: Published state (main thread)
-    /// A scan is running with the guide on.
+    /// The coverage engine is running for the current scan (guided or free): a summary will be written at the end.
     @Published private(set) var isActive = false
+    /// The guide is visible (guided mode only). In a free scan the engine runs but nothing of it is shown.
+    @Published private(set) var showsGuide = false
+    /// A free scan is recording: only a small "free scan" tag is shown, no percentage, no overlay, no cue.
+    @Published private(set) var freeScanActive = false
     @Published private(set) var completionPercent = 0
     @Published private(set) var sectors: [CoverageSectorState] = []
     /// Azimuth (rad) of the camera about the plate; the ring is drawn relative to it.
@@ -31,11 +36,15 @@ final class CoverageController: ObservableObject {
     /// Coloured point overlay in ARKit world coordinates (at most `overlayMaxVoxels` points), rebuilt at about 4 Hz.
     @Published private(set) var overlayGeometry: SCNGeometry?
 
+    /// What the views check: the guide is running AND visible.
+    var guideVisible: Bool { isActive && showsGuide }
+
     // MARK: Main-thread only
     private var busy = false
     private var droppedFrames = 0
     private var trackingNormal = true
     private var wasComplete = false
+    private var mode: CoverageGuideMode = .guided
 
     // MARK: Coverage-queue only
     private let queue = DispatchQueue(label: "foodscan.coverage", qos: .utility)
@@ -57,8 +66,10 @@ final class CoverageController: ObservableObject {
 
     // MARK: Lifecycle
 
-    /// Starts a fresh coverage map (called when recording begins, rear LiDAR only).
-    func begin(config: CoverageConfig = CoverageConfig()) {
+    /// Starts a fresh coverage map (called when recording begins, rear LiDAR only, for guided and free scans).
+    func begin(config: CoverageConfig = CoverageConfig(), mode: CoverageGuideMode = .guided) {
+        guard mode.runsEngine else { return }
+        self.mode = mode
         var cfg = config
         cfg.dumpVoxels = UserDefaults.standard.bool(forKey: Self.dumpKey)
         droppedFrames = 0
@@ -68,6 +79,8 @@ final class CoverageController: ObservableObject {
         completionPercent = 0; sectors = []; cameraAzimuth = 0; guidanceText = "Point the camera at the plate"
         isComplete = false; capHit = false; voxelCount = 0; tableFound = false
         overlayGeometry = nil
+        showsGuide = mode.showsGuide
+        freeScanActive = (mode == .free)
         isActive = true
         let fresh = CoverageEngine(config: cfg)
         let interval = 1.0 / max(1.0, cfg.overlayHz)
@@ -83,14 +96,18 @@ final class CoverageController: ObservableObject {
     func finish(completion: @escaping (CoverageSummary?, Data?) -> Void) {
         guard isActive else { completion(nil, nil); return }
         isActive = false
+        showsGuide = false
+        freeScanActive = false
         overlayGeometry = nil
         let dropped = droppedFrames
+        let modeName = mode.rawValue
         queue.async {
             guard let engine = self.engine else { completion(nil, nil); return }
             let wantDump = engine.config.dumpVoxels
             let dump = wantDump ? CoverageDump.encode(engine: engine) : nil
             let summary = engine.summary(framesDropped: dropped,
-                                         voxelDumpFile: wantDump ? "coverage_voxels.bin" : nil)
+                                         voxelDumpFile: wantDump ? "coverage_voxels.bin" : nil,
+                                         guideMode: modeName)
             self.engine = nil
             completion(summary, dump)
         }
@@ -104,7 +121,7 @@ final class CoverageController: ObservableObject {
     /// ARKit tracking state of the current frame. Limited tracking: show "Hold steady" at once (such frames are not ingested).
     func noteTracking(normal: Bool) {
         trackingNormal = normal
-        if isActive && !normal && guidanceText != "Hold steady" { guidanceText = "Hold steady" }
+        if guideVisible && !normal && guidanceText != "Hold steady" { guidanceText = "Hold steady" }
     }
 
     // MARK: Frames
@@ -116,6 +133,7 @@ final class CoverageController: ObservableObject {
         guard !busy else { droppedFrames += 1; return }
         busy = true
         let tracking = trackingNormal
+        let visible = showsGuide   // free scan: same analysis cadence (same engine state), but no overlay and nothing published
         queue.async {
             var snapshot: Snapshot?
             if let engine = self.engine {
@@ -130,13 +148,15 @@ final class CoverageController: ObservableObject {
                 }
                 let now = ProcessInfo.processInfo.systemUptime
                 if now - self.lastAnalysisAt >= self.nextInterval {
-                    let a = engine.analyze(trackingNormal: tracking, wantOverlay: true)
-                    snapshot = Snapshot(percent: Int((a.completion * 100).rounded()), sectors: a.sectors,
-                                        cameraAzimuth: a.cameraAzimuth ?? 0, guidance: a.guidance.text,
-                                        complete: a.isComplete, capHit: a.capHit, voxels: a.voxelCount,
-                                        tableFound: a.tableY != nil,
-                                        geometry: Self.geometry(positions: a.overlayPositions, colors: a.overlayColors,
-                                                                count: a.overlayCount, voxelSize: engine.config.voxelSize))
+                    let a = engine.analyze(trackingNormal: tracking, wantOverlay: visible)
+                    if visible {
+                        snapshot = Snapshot(percent: Int((a.completion * 100).rounded()), sectors: a.sectors,
+                                            cameraAzimuth: a.cameraAzimuth ?? 0, guidance: a.guidance.text,
+                                            complete: a.isComplete, capHit: a.capHit, voxels: a.voxelCount,
+                                            tableFound: a.tableY != nil,
+                                            geometry: Self.geometry(positions: a.overlayPositions, colors: a.overlayColors,
+                                                                    count: a.overlayCount, voxelSize: engine.config.voxelSize))
+                    }
                     let end = ProcessInfo.processInfo.systemUptime
                     self.lastAnalysisAt = end
                     // Never spend more than ~20 % of the queue on analysis, even at the voxel cap.
@@ -152,7 +172,7 @@ final class CoverageController: ObservableObject {
     }
 
     private func apply(_ s: Snapshot) {
-        guard isActive else { return }
+        guard guideVisible else { return }
         completionPercent = s.percent
         sectors = s.sectors
         cameraAzimuth = s.cameraAzimuth
@@ -163,7 +183,7 @@ final class CoverageController: ObservableObject {
         overlayGeometry = s.geometry
         isComplete = s.complete
         if s.complete && !wasComplete {
-            // Completion crossed the threshold: haptic + sound once. The scan keeps running until the user stops it.
+            // "Surface covered": haptic + sound once. The scan keeps running until the user stops it.
             UINotificationFeedbackGenerator().notificationOccurred(.success)
             AudioServicesPlaySystemSound(1114)
         }

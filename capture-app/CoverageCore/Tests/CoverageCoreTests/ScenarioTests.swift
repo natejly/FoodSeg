@@ -25,8 +25,8 @@ final class ScenarioTests: XCTestCase {
     }
 
     func line(_ name: String, _ e: CoverageEngine, _ a: CoverageAnalysis, lowerGT: Double? = nil) -> String {
-        String(format: "[covtest] %-34@ vox=%6d food=%5d density=%5.1f%% sectorShare=%5.1f%% completion=%5.1f%% lowSeen=%d/%d complete=%@ lowerGT=%@ | %@",
-               name, a.voxelCount, a.foodVoxels, a.densityShare * 100, a.sectorShare * 100, a.completion * 100,
+        String(format: "[covtest] %-34@ vox=%6d food=%5d density=%5.1f%% items=%d minItem=%5.1f%% sectorShare=%5.1f%% completion=%5.1f%% lowSeen=%d/%d complete=%@ lowerGT=%@ | %@",
+               name, a.voxelCount, a.foodVoxels, a.densityShare * 100, a.itemShares.count, a.minItemShare * 100, a.sectorShare * 100, a.completion * 100,
                a.sectors.filter { $0.lowSeen }.count, a.sectors.filter { $0.occupied }.count, a.isComplete ? "YES" : "no ",
                lowerGT.map { String(format: "%.2f", $0) } ?? "  - ", a.guidance.text)
     }
@@ -64,7 +64,10 @@ final class ScenarioTests: XCTestCase {
         XCTAssertEqual(a2.sectors.filter { $0.lowSeen }.count, 8, "every sector is now seen from the low band")
         XCTAssertGreaterThanOrEqual(a2.completion, 0.95)
         XCTAssertTrue(a2.isComplete)
-        XCTAssertEqual(a2.guidance.kind, .complete)
+        XCTAssertEqual(a2.guidance.kind, .covered)
+        XCTAssertEqual(a2.guidance.text, CoverageGuidanceBuilder.coveredText)
+        XCTAssertEqual(a2.itemShares.count, 1, "one bun = one item")
+        XCTAssertGreaterThanOrEqual(a2.minItemShare, 0.95)
         XCTAssertNotNil(e.completionReachedAt)
         var green = 0
         for i in 0..<a2.overlayCount where a2.overlayColors[3 * i] < 0.5 { green += 1 }
@@ -298,6 +301,11 @@ final class ScenarioTests: XCTestCase {
         print("[covtest]    lowShare:", a2.sectors.map { String(format: "%.2f", $0.lowShare) }.joined(separator: " "))
         XCTAssertEqual(a2.sectors.filter { $0.lowSeen }.count, a2.sectors.filter { $0.occupied }.count)
         XCTAssertTrue(a2.isComplete)
+        // The per-item rule (LOW_RING.md item coverage >= 0.95, BAYES_FUSION.md "every item"): the sphere and the box are
+        // separate items and each of them is covered.
+        print("[covtest]    items:", zip(a2.itemFoodVoxels, a2.itemShares).map { String(format: "%d vox %.3f", $0, $1) }.joined(separator: " | "))
+        XCTAssertGreaterThanOrEqual(a2.itemShares.count, 2)
+        XCTAssertGreaterThanOrEqual(a2.minItemShare, 0.95)
     }
 
     // MARK: Re-centre

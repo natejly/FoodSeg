@@ -72,7 +72,10 @@ struct ScanMeta: Encodable {
     var pose_source: String?
     /// Only set for the legacy ARKit face-tracking front path; the AVFoundation front mode uses FrontScanWriter.
     var capture_api: String?
-    /// Additive: written only when the coverage guide ran (see Sources/Coverage/CoverageSummary.swift). Absent otherwise.
+    /// Additive: "guided" | "free" | "off" for rear-LiDAR scans (see Sources/Coverage/CoverageGuideMode.swift); absent for
+    /// TrueDepth scans and scans recorded before the key existed. "free" = the coverage guide was hidden from the user.
+    var guideMode: String?
+    /// Additive: written only when the coverage engine ran (guided or free; see Sources/Coverage/CoverageSummary.swift).
     var coverage: CoverageSummary?
     let rgbFormat = "jpeg, sensor (landscape) orientation"
     let depthFormat = "float32 little-endian meters, row-major, ARKit sceneDepth"
@@ -88,7 +91,7 @@ final class FrameWriter {
     private var meta: ScanMeta
     private let encoder = JSONEncoder()
 
-    init(directory: URL, depthSource: String = "lidar") throws {
+    init(directory: URL, depthSource: String = "lidar", guideMode: String? = nil) throws {
         self.directory = directory
         let fm = FileManager.default
         for sub in ["rgb", "depth", "smooth_depth", "conf"] {
@@ -106,7 +109,8 @@ final class FrameWriter {
                         poseSource: depthSource == "truedepth" ? "none" : "arkit",
                         sensor: depthSource == "truedepth" ? "truedepth_front" : "lidar_rear",
                         pose_source: depthSource == "truedepth" ? "none" : "arkit",
-                        capture_api: depthSource == "truedepth" ? "arkit" : nil)
+                        capture_api: depthSource == "truedepth" ? "arkit" : nil,
+                        guideMode: depthSource == "truedepth" ? nil : guideMode)
         try writeMeta()
     }
 
@@ -131,7 +135,14 @@ final class FrameWriter {
         meta.coverage = coverage
         meta.finishedAt = ISO8601DateFormatter().string(from: Date())
         meta.savedFrames = savedFrames
-        try? writeMeta()
+        do {
+            try writeMeta()
+        } catch {
+            // JSONEncoder throws on a NaN / infinite number. Never lose finishedAt / savedFrames because of the coverage
+            // summary: write the meta again without it.
+            meta.coverage = nil
+            try? writeMeta()
+        }
         try? jsonlHandle.close()
     }
 

@@ -2,26 +2,29 @@ import Foundation
 
 /// Every tunable of the live coverage guide, in ONE place.
 ///
-/// PROVISIONAL defaults. They are taken from the "App constants" table of docs/BAYES_FUSION.md (Amendment 5:
-/// 4 mm blocks, 8 x 3 direction bins, count >= 10 and >= 3 distinct bins, confidence >= 2, range 0.15-0.8 m,
-/// 95 % completion) plus the choices documented in docs/COVERAGE_UI.md for everything the table does not cover
-/// (ROI, table-plane estimate, blind-spot sectors, guidance). The bayesfuse and lowring tracks replace the
-/// calibrated ones by editing the defaults below; nothing else in the app hard-codes a coverage number.
+/// PROVISIONAL defaults, reconciled on 2026-12-03 (track MAIN/realkit) with the two documents that define the capture
+/// rule: docs/LOW_RING.md (L: what to capture on a plate, and the stop criterion "item coverage of the seeable surface
+/// >= 0.95") and the "App constants" tables of docs/BAYES_FUSION.md (B-prov = Amendment 5, the provisional table the core
+/// was first written from; B-final = the table after the DEV check, which says the state is labelled "surface covered",
+/// never "complete"). Rule of the reconciliation: a value is changed only when BOTH documents agree on a different value.
+/// None did, so no number below changed; docs/COVERAGE_UI.md section 4 lists every constant with its source and, where a
+/// source differs from the value used, why the value stayed. Source tags in the comments: O = owner brief, D = chosen
+/// here without a calibration source (calibrate on real scans with pipeline/eval/coverage_reader.py).
 ///
 /// Platform independent: Foundation only, so this file compiles into the app and into the Linux test package.
 struct CoverageConfig: Codable, Equatable {
 
     // MARK: Voxel map
-    /// Voxel edge (m).
+    /// Voxel edge (m). B-prov, B-final: 4 mm block. O.
     var voxelSize = 0.004
     /// Hard cap on stored voxels. When full, existing voxels still accumulate evidence but no new voxel is
     /// inserted and `capHit` is reported (never a crash, never unbounded growth).
     var maxVoxels = 400_000
     /// Depth pixel step (2 = every 2nd pixel in both axes).
     var pixelStep = 2
-    /// Minimum ARKit depth confidence kept (0 low, 1 medium, 2 high).
+    /// Minimum ARKit depth confidence kept (0 low, 1 medium, 2 high). B-prov, B-final: >= 2 (the owner brief said medium).
     var minConfidence = 2
-    /// Depth range kept (m).
+    /// Depth range kept (m). B-prov, B-final: 0.15-0.8 m.
     var minRange = 0.15
     var maxRange = 0.80
 
@@ -55,15 +58,20 @@ struct CoverageConfig: Codable, Equatable {
 
     // MARK: Direction bins (view direction point -> camera)
     /// Azimuth bins about the vertical (3 elevation bands x azimuthBins must fit in 32 bits: azimuthBins <= 10).
+    /// B-prov, B-final: 8 azimuth bins.
     var azimuthBins = 8
     /// Elevation of the camera as seen from the point: band 0 below `lowElevationDeg`, band 1 up to
-    /// `highElevationDeg`, band 2 above.
+    /// `highElevationDeg`, band 2 above. B-prov, B-final: < 30, 30-55, >= 55 deg. L: the low ring is about 8 frames at 20 deg
+    /// elevation about the dish centre, which is band 0 for every food voxel (seen from a voxel the camera is lower still).
     var lowElevationDeg = 30.0
     var highElevationDeg = 55.0
 
     // MARK: Per-voxel score
     /// score = min(1, count / fullCount, distinctBins / fullBins). Full (green) = count >= fullCount and
     /// distinctBins >= fullBins.
+    /// `fullCount`: B-prov 10 (kept); B-final 20 with direction bins not required; L has no count. Only one document speaks
+    /// for 20, so it is NOT adopted; record the voxel dump (Settings) and re-score offline with `voxel_scores(full_count=20)`.
+    /// `fullBins`: B-prov 3 and B-final "if used, >= 3" (kept).
     var fullCount = 10
     var fullBins = 3
     /// Voxels seen fewer times than this are tentative (usually depth flying pixels): they are neither drawn nor
@@ -83,15 +91,25 @@ struct CoverageConfig: Codable, Equatable {
     /// A food voxel counts as low-seen when it has a band-0 observation whose view azimuth bin is within this many
     /// bins of its own sector (the camera was on that side of the food).
     var lowAlignTolBins = 1
-    /// A sector is low-seen when at least this share of its food voxels is low-seen.
+    /// A sector is low-seen when at least this share of its food voxels is low-seen. D (0.5 sits between the 0.2-0.3 a
+    /// mid-elevation-only scan reaches and the 0.8-0.95 a low ring reaches in the synthetic scenes). The sector check is
+    /// what L (the low ring removes the blind spot) and B-final (density alone is not a stop signal) ask for.
     var lowShareFull = 0.50
 
     // MARK: Completion
     /// completion = (share of food voxels at full score) x (mean over occupied sectors of min(1, lowShare / lowShareFull))
     ///              x (share of camera azimuth bins visited) x min(1, foodVoxels / minFoodVoxels).
-    /// The scan is complete when completion >= threshold AND every occupied sector is low-seen AND the camera has been
-    /// all the way round (every azimuth bin visited).
+    /// The surface counts as COVERED (the user-visible label; never "complete": B-final) when completion >= threshold AND
+    /// every occupied sector is low-seen AND the camera has been all the way round (every azimuth bin visited).
+    /// With `itemwiseCompletion` the density factor is the covered share of the WORST item, not of all food together.
+    /// `completionThreshold` 0.95: O, B-prov (95 %), L (item coverage of the seeable surface >= 0.95 as a stop criterion).
+    /// B-final says 50 % of an item's blocks at count >= 20; the two documents disagree, so 0.95 stays.
     var completionThreshold = 0.95
+    /// B-final and L both evaluate per item ("plate covered = every item covered"; item coverage >= 0.95), not pooled over
+    /// all food: items are the 26-connected components of the food voxels. false = pooled share (the first version).
+    var itemwiseCompletion = true
+    /// Components smaller than this are specks, not items (D: the same floor as `minSectorVoxels`).
+    var minItemVoxels = 40
     /// Once complete, stay complete until completion drops below threshold - hysteresis.
     var completionHysteresis = 0.02
     /// Food voxels (not tentative) needed for full evidence: below this the completion is scaled down and cannot fire.
@@ -137,6 +155,7 @@ struct CoverageConfig: Codable, Equatable {
         c.lowAlignTolBins = min(c.azimuthBins / 2, max(0, c.lowAlignTolBins))
         c.lowShareFull = min(1, max(0.01, c.lowShareFull))
         c.overlayMaxVoxels = max(1, c.overlayMaxVoxels)
+        c.minItemVoxels = max(1, c.minItemVoxels)
         return c
     }
 }

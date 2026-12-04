@@ -51,6 +51,7 @@
       "highElevationDeg" : 55,
       "insertAboveCentre" : 0.3,
       "insertBelowCentre" : 0.15,
+      "itemwiseCompletion" : true,
       "lowAlignTolBins" : 1,
       "lowElevationDeg" : 30,
       "lowShareFull" : 0.5,
@@ -60,6 +61,7 @@
       "minConfidence" : 2,
       "minFoodVoxels" : 300,
       "minFramesPerCameraBin" : 3,
+      "minItemVoxels" : 40,
       "minNeighbours" : 2,
       "minRange" : 0.15,
       "minSectorVoxels" : 40,
@@ -116,7 +118,15 @@
     "foodVoxelCount" : 86,
     "framesDropped" : 2,
     "framesProcessed" : 60,
+    "guideMode" : "guided",
     "ignoredVoxelCount" : 7,
+    "itemCoveredPercent" : [
+      100
+    ],
+    "itemFoodVoxels" : [
+      83
+    ],
+    "minItemPercent" : 100,
     "refusedObservations" : 339174,
     "ringPercent" : 100,
     "roiCentre" : [
@@ -180,5 +190,6 @@
     "voxelDumpFile" : "coverage_voxels.bin"
   },
   "formatVersion" : 1,
+  "guideMode" : "guided",
   "savedFrames" : 40
 }

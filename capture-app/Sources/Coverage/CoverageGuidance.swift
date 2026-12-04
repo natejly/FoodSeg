@@ -7,7 +7,7 @@ enum CoverageGuidanceKind: String, Codable {
     case moveBack
     case mapFull         // voxel cap reached
     case findTable       // no table plane yet
-    case complete
+    case covered         // the "surface covered" state (never called "complete": docs/BAYES_FUSION.md, App constants)
     case lowerAndScan    // a sector has only been seen from steep bands, camera is high
     case keepLowAndScan  // same, camera is already low: go around
     case goAround        // sectors fine so far, but part of the ring has not been visited
@@ -24,6 +24,12 @@ struct CoverageGuidance: Equatable {
 }
 
 enum CoverageGuidanceBuilder {
+    /// The user-visible wording of the stop state. "Surface covered", not "complete": no stop rule was validated against
+    /// the unseen volume (docs/BAYES_FUSION.md section 3), so the app must not promise a complete or accurate scan.
+    static let coveredText = "Surface covered. You can stop."
+    /// Caption under the percentage on the ring and on the stop button.
+    static let coveredCaption = "surface covered"
+
     /// Words for an angle (degrees, > 0 = left of the user).
     static func side(_ deg: Double, cfg: CoverageConfig) -> String {
         let a = abs(deg)
@@ -52,7 +58,7 @@ enum CoverageGuidanceBuilder {
             }
         }
         if a.isComplete {
-            return CoverageGuidance(kind: .complete, text: "Scan complete. You can stop.", targetSector: nil, relativeDegrees: nil)
+            return CoverageGuidance(kind: .covered, text: CoverageGuidanceBuilder.coveredText, targetSector: nil, relativeDegrees: nil)
         }
         guard a.tableY != nil else {
             return CoverageGuidance(kind: .findTable, text: "Keep scanning slowly around the plate", targetSector: nil, relativeDegrees: nil)

@@ -14,15 +14,24 @@ struct CoverageSectorState: Codable, Equatable {
 
 /// Result of one pass over the voxel map (plus the optional overlay arrays and the guidance line).
 struct CoverageAnalysis {
-    /// density share x sector share x ring share x evidence, in 0...1.
+    /// density x sector share x ring share x evidence, in 0...1, where density is the covered share of the worst item
+    /// (`minItemShare`) when `itemwiseCompletion`, else the pooled `densityShare`. The user-visible label is
+    /// "surface covered": a high value is NOT a claim that the scan is complete (docs/BAYES_FUSION.md, App constants).
     var completion = 0.0
-    /// Share of food voxels at full score (count and direction diversity).
+    /// Share of food voxels at full score (count and direction diversity), pooled over all food.
     var densityShare = 0.0
+    /// Items = 26-connected components of the food voxels with at least `minItemVoxels` voxels, largest first.
+    var itemFoodVoxels: [Int] = []
+    /// Covered share (full or next to a full voxel) of each item, same order as `itemFoodVoxels`.
+    var itemShares: [Double] = []
+    /// Smallest `itemShares` entry; the pooled `densityShare` when no component is large enough to count as an item.
+    var minItemShare = 0.0
     /// Mean over occupied sectors of min(1, lowShare / lowShareFull).
     var sectorShare = 0.0
     /// Share of camera azimuth bins visited (1 when the ring requirement is off).
     var ringShare = 1.0
     var cameraBinFrames: [Int] = []
+    /// The "surface covered" state (name kept from the first version; it does not mean the scan is complete).
     var isComplete = false
     var sectors: [CoverageSectorState]
     var voxelCount = 0
@@ -188,11 +197,15 @@ extension CoverageEngine {
             sectors[s] = st
         }
         let densityShare = food > 0 ? Double(full) / Double(food) : 0
+        let items = itemComponents(keys: keys, cls: cls, covered: covered)
+        let itemShares = items.map { Double($0.covered) / Double($0.size) }
+        let minItemShare = itemShares.min() ?? densityShare
         let sectorShare = occupiedCount > 0 ? sectorScoreSum / Double(occupiedCount) : 0
         let visited = cameraBinFrames.filter { $0 >= max(1, cfg.minFramesPerCameraBin) }.count
         let ringShare = cfg.minFramesPerCameraBin > 0 ? Double(visited) / Double(bins) : 1.0
         let evidence = min(1.0, Double(food) / Double(max(1, cfg.minFoodVoxels)))
-        let completion = densityShare * sectorShare * ringShare * evidence
+        let densityFactor = cfg.itemwiseCompletion ? min(densityShare, minItemShare) : densityShare
+        let completion = densityFactor * sectorShare * ringShare * evidence
         let threshold = completeNow ? cfg.completionThreshold - cfg.completionHysteresis : cfg.completionThreshold
         let complete = ty != nil && food >= cfg.minFoodVoxels && occupiedCount > 0
             && lowSeenCount == occupiedCount && ringShare >= 1 && completion >= threshold
@@ -200,7 +213,8 @@ extension CoverageEngine {
         completeNow = complete
 
         var out = CoverageAnalysis(
-            completion: completion, densityShare: densityShare, sectorShare: sectorShare, ringShare: ringShare,
+            completion: completion, densityShare: densityShare, itemFoodVoxels: items.map { $0.size }, itemShares: itemShares,
+            minItemShare: minItemShare, sectorShare: sectorShare, ringShare: ringShare,
             cameraBinFrames: cameraBinFrames, isComplete: complete,
             sectors: sectors, voxelCount: n, foodVoxels: food, tentativeVoxels: tentative, unsupportedVoxels: unsupported,
             ignoredVoxels: ignored, capHit: table.capHit, refusedObservations: table.refusedObservations, tableY: ty,
@@ -245,6 +259,44 @@ extension CoverageEngine {
         out.guidance = CoverageGuidanceBuilder.make(
             analysis: out, trackingNormal: trackingNormal ?? lastTrackingNormal, medianRange: smoothedRange, cfg: cfg)
         return out
+    }
+
+    /// The 13 "positive half" offsets of the 26-neighbourhood: visiting each voxel's half links every adjacent pair once.
+    private static let halfNeighbours: [(Int, Int, Int)] = {
+        var out: [(Int, Int, Int)] = []
+        for dx in -1...1 { for dy in -1...1 { for dz in -1...1 where (dx, dy, dz) > (0, 0, 0) { out.append((dx, dy, dz)) } } }
+        return out
+    }()
+
+    /// Items: connected components (26-neighbourhood) of the food voxels, with their size and covered count; components
+    /// smaller than `minItemVoxels` are specks and are left out. Largest first. Cost: 13 hash lookups per food voxel.
+    private func itemComponents(keys: [UInt64], cls: [UInt8], covered: [Bool]) -> [(size: Int, covered: Int)] {
+        let n = keys.count
+        let foodCls = Cls.food.rawValue
+        var parent = [Int32](repeating: -1, count: n)
+        for e in 0..<n where cls[e] == foodCls { parent[e] = Int32(e) }
+        func root(_ a: Int) -> Int {
+            var x = a
+            while Int(parent[x]) != x { parent[x] = parent[Int(parent[x])]; x = Int(parent[x]) }
+            return x
+        }
+        for e in 0..<n where cls[e] == foodCls {
+            let (ix, iy, iz) = CovKey.unpack(keys[e])
+            for (dx, dy, dz) in Self.halfNeighbours {
+                guard let j = table.find(CovKey.pack(ix + dx, iy + dy, iz + dz)), cls[j] == foodCls else { continue }
+                let a = root(e), b = root(j)
+                if a != b { parent[max(a, b)] = Int32(min(a, b)) }
+            }
+        }
+        var size = [Int32](repeating: 0, count: n), cov = [Int32](repeating: 0, count: n)
+        for e in 0..<n where cls[e] == foodCls {
+            let r = root(e)
+            size[r] += 1
+            if covered[e] { cov[r] += 1 }
+        }
+        var out: [(size: Int, covered: Int)] = []
+        for e in 0..<n where size[e] >= Int32(max(1, config.minItemVoxels)) { out.append((Int(size[e]), Int(cov[e]))) }
+        return out.sorted { $0.size > $1.size }
     }
 
     @inline(__always)

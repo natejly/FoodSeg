@@ -316,7 +316,7 @@ struct ScanView: View {
                 Text(name).font(.caption.monospaced()).foregroundStyle(.white)
             }
             if !recorder.isRecording && depthSource == "lidar" {
-                CoverageToggleRow().disabled(recorder.isArming)
+                CoverageModeRow().disabled(recorder.isArming)
             }
 
             HStack(spacing: 24) {
@@ -413,7 +413,10 @@ struct ARPreview: UIViewRepresentable {
         view.session = session
         view.automaticallyUpdatesLighting = false
         view.debugOptions = [.showFeaturePoints]
-        view.scene.rootNode.addChildNode(context.coordinator.overlay)
+        // `ARSCNView.scene` is declared optional on some SDKs and non-optional on others; `??` compiles either way.
+        let scene: SCNScene = view.scene ?? SCNScene()
+        view.scene = scene
+        scene.rootNode.addChildNode(context.coordinator.overlay)
         return view
     }
 
