@@ -8,7 +8,7 @@ D=results/valrep
 mkdir -p $D
 get() { local src=$1 dst=$2; if $SSH bouchet "test -f $src" 2>/dev/null; then $SSH bouchet "cat $src" > $D/$dst; echo "fetched $dst ($(wc -c < $D/$dst) bytes)"; else echo "missing $src"; fi; }
 for f in val_plates_rep2_ok.txt val_plates_rep3_ok.txt val_plates_3valid.txt val_plates_ge2valid.txt val_plates_rep_failed.tsv val_plates_rep2_e2only.txt val_plates_rep2_e2only.json val_plates_rep3_e2only.txt val_plates_rep3_e2only.json \
-         valrep_summary.json valrep_summary.md scene_table.tsv readiness.json FINAL_OK; do get $S/valrep/lists/$f $f; done
+         valrep_summary.json valrep_summary.md scene_table.tsv val_plates_rep_e2_causes.json val_plates_rep_e2_causes.md readiness.json FINAL_OK; do get $S/valrep/lists/$f $f; done
 get $S/valrep/dry/drycheck.json drycheck.json
 get $S/valrep/valdir/report/validation.json validation.json
 get $S/valrep/valdir/report/validation.md validation.md

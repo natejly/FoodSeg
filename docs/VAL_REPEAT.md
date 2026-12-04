@@ -1,7 +1,8 @@
 # VAL repeat captures: two more low-ring (T2) captures of each of the 95 validation plate scenes
 
-Status: section 1 (the definition of a repeat scan) was written and committed BEFORE any repeat was rendered (the commit that introduces this file contains no render, no result and no GPU job); sections 2 and later
-are appended after the validation and the production run and never edit section 1 (changes get a dated amendment at the end of section 1). Track MAIN/valrep. **Generation and automatic QA only: no pipeline arm is run
+Status (2026-12-04): section 1 (the definition of a repeat scan) was written and committed BEFORE any repeat was rendered (the commit that introduces this file contains no render, no result and no GPU job); sections 2 and later
+are appended after the validation and the production run and never edit section 1 (changes get a dated amendment at the end of section 1). Section 2 (validation on two scenes) is written; sections 3-4 (production counts, failures, capture-pair statistics) are
+filled when the production run has finished (`/home/nate/data/foodseg_main/valrep/STATUS.md` says what is left); sections 5-7 are complete. Track MAIN/valrep. **Generation and automatic QA only: no pipeline arm is run
 on these scans, no accuracy number exists.** Plates only (owner's rule). Simulated scans only (BlenderProc renders of MetaFood3D meshes, LiDAR profile `iphone_v2`). The validation scenes are NOT sealed (development set);
 nothing of the sealed CONFIRM set (`$S/frozen/confirm`, `$S/confirmcap`, any CONFIRM scene, any file listed under `files` in `results/confirm/sealed/SEAL.json`) is read or written.
 
@@ -95,3 +96,76 @@ Informational per repeat (not gates): start azimuth offset, camera-path differen
 
 The existing T2 capture of every listed scene is valid by construction (the 95 of `results/valcap/val_plates_both.txt`: stock and T2 pass every gate). A scene has `1 + (number of passing repeats)` valid T2 captures. Lists: `val_plates_rep2_ok.txt`, `val_plates_rep3_ok.txt`,
 `val_plates_3valid.txt` (both repeats pass), `val_plates_ge2valid.txt` (at least one passes), the failure table `val_plates_rep_failed.tsv` (scene, repeat, class, reason), and for repeats failing only E2 the offending low frames (`val_plates_rep{2,3}_e2only.txt`, `scene<TAB>frame,frame`, 0-based in the 32-frame scan).
+
+## 2. Validation on two scenes (before the production run)
+
+PENDING_VALIDATION_SECTION
+
+## 3. Production run: counts, failures, lists
+
+PENDING_PRODUCTION_SECTION
+
+## 4. How the repeats differ from the existing T2 captures (all scenes)
+
+PENDING_PAIR_SECTION
+
+## 5. What a later agent must run to score the pipeline on the repeats
+
+**Roots (cluster, `S=/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36`).** Capture 1 = the existing T2 capture `$S/valcap/T2/{specs,scans}/<sid>` (already scored by MAIN/valdev, `results/frozen/val/`); capture 2 = `$S/valrep/rep2/{specs,scans}/<sid>`; capture 3 =
+`$S/valrep/rep3/{specs,scans}/<sid>` (same layout as the existing T2 scans: 32 frames, generator sensor `iphone_v2`, `gt/` with masks, clean depth and labelled points, `raw/<sid>` kept, no sensor variants); the stock 24-frame capture is `$S/nightgen2/gen/scans/<sid>` (read-only).
+Scratch is purged after 30 days (about 2027-01-03): copy what is needed.
+
+**Lists (scene ids, one per line; repo `results/valrep/`, cluster `$S/valrep/lists/`).** `val_plates_rep2_ok.txt` and `val_plates_rep3_ok.txt`: the scenes whose repeat passes every gate (score repeat k on exactly these); `val_plates_3valid.txt`: both repeats pass,
+so the scene has three valid T2 captures (existing + rep2 + rep3): the primary set for a three-scan consensus; `val_plates_ge2valid.txt`: at least one repeat passes (two or three captures; a consensus of two). `val_plates_rep_failed.tsv` lists every failed repeat with its class and reason;
+`val_plates_rep{2,3}_e2only.txt` (`scene<TAB>frame,frame`) the offending low frames of the repeats that fail only E2_near_plane (dropping them re-admits the scene, as the sealed run's E2-only list does).
+
+**Runner input.** The frozen runner reads scan lists of the form `<set><TAB><scan dir>` (the `frz_all.sh` / `vfz_all.sh` format). For repeat k:
+`python -m eval.valdev_prep lists --ids results/valrep/val_plates_rep<k>_ok.txt --stock-root $S/nightgen2/gen/scans --t2-root $S/valrep/rep<k>/scans --out $V/lists_rep<k> --sset val` writes `T0.txt` (stock) and `T2.txt` (the repeat) for the same scenes in the same order; run the
+valdev chain (`scripts/bouchet/vfz_all.sh`, `docs/VAL_DEV_TABLE.md`) with that LISTDIR and a root of its own (the chain refuses an existing `RUN_MARKER`), capture "T2" of the chain being the repeat. `python -m eval.valrep readiness` (stage `readiness` of `vrep_cpu.sbatch`, result `results/valrep/readiness.json`)
+has already applied the chain's own preparation checks (scan layout and frame counts via `eval.frozen_seal.check_scan`, per-frame GT masks, `gt/points.npz`, scored GT items equal to the stock capture's via `eval.frozen_score.check_truth_equal`) to every repeat scan.
+
+**What the scores mean.** (1) The GT items of a scene are identical in every capture (checked), so a per-item consensus is a join on (scene, GT item id); the truth does not change between captures. (2) The existing T2 of a listed scene is valid by construction (the 95 of `val_plates_both.txt`); a repeat is valid when it passed
+the gates of section 1.5, so every list is conditional on a clear camera path in each of its captures. (3) The repeats share the scene, the device and the scan-wide habits by design (1.2, 1.3): at shipped sensing (drifted exported poses, noisy depth) the per-item errors of two captures are expected to be nearly uncorrelated (the
+drift walk is independent), at true poses they share the scene and the persistent sensor bias; a consensus gain measured here is a lower-bound-type estimate with respect to the modelled sources, not a forecast for real scans. (4) `gt.json provenance.seed` of a repeat is its own finalize seed (scene seed + 1000003 x rep; the scene
+seed is in `provenance.valrep.scene_seed`): the harness reconstruction of the true poses works unchanged (checked by the GT-pose gate on every repeat). (5) Compare like with like: rep2 / rep3 / existing T2 all have 32 frames (24 orbit + 8 low) and the same `iphone_v2` device parameters, so no capture is "longer" than another.
+
+## 6. Exact commands
+
+All cluster commands use the one ssh form of CLAUDE.md (`ssh -o BatchMode=yes -o ControlMaster=no -o ControlPath=~/.ssh/cm/%r@%h:%p bouchet '<cmds>'`; while a `cluster_wait.sh` runs, put `flock /tmp/cluster_wait_ssh.lock` in front of ad-hoc ssh calls); no python on the login node (every python step is a Slurm job); `S=/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36`.
+```
+# unit tests (no cluster data needed; 27 tests)
+cd pipeline && PYTHONPATH=..:. python -m pytest tests/test_valrep.py tests/test_valcap.py tests/test_confirmcap.py tests/test_lowring.py
+# deploy a COMMITTED state (from the repo root of the worktree; prints $S/valrep/code_<sha8>); the renders of the validation used code_8f887579, the production controller code_d323e8d3 (the render path is identical)
+bash scripts/bouchet/vrep_deploy.sh HEAD
+# CPU replay of every (scene, repeat) pair, nothing rendered (about 50 min for 190 pairs on 8 tasks), then the camera-gate / spec-equality / claim-time check of the composed specs (-> $S/valrep/dry/drycheck.json)
+export CODE=$S/valrep/code_<sha8> OUT=$S/valrep STAGE=dry SHARDS=8; sbatch --export=ALL --nice=500 --array=0-7 --job-name=vrep_dry $CODE/scripts/bouchet/vrep_cpu.sbatch
+export CODE=$S/valrep/code_<sha8> OUT=$S/valrep STAGE=drycheck DRY=$S/valrep/dry; sbatch --export=ALL --nice=500 --job-name=vrep_dchk $CODE/scripts/bouchet/vrep_cpu.sbatch
+# validation renders (4 pairs: s992200 and s993200, rep2 and rep3) into the production roots
+printf "s992200\ns993200\n" > $S/valrep/lists/validation_ids.txt
+export CODE=... OUT=$S/valrep IDS=$S/valrep/lists/validation_ids.txt MANIFEST=$S/valcap/manifest_val.jsonl; sbatch --export=ALL --nice=200 --array=0-3%4 $CODE/scripts/bouchet/vrep_render.sbatch
+# validation analysis: synth.qa_gate -> QA -> control re-finalize + analysis (one scene per array task) -> report   (IDS = the validation list for the first three)
+export CODE=... OUT=$S/valrep IDS=$S/valrep/lists/validation_ids.txt SHARDS=1; STAGE=qagate sbatch --export=ALL --job-name=vrep_gate $CODE/scripts/bouchet/vrep_cpu.sbatch
+STAGE=qa sbatch --export=ALL --dependency=afterany:<gate> --job-name=vrep_qa $CODE/scripts/bouchet/vrep_cpu.sbatch
+STAGE=validate VSIDS="s992200 s993200" sbatch --export=ALL --dependency=afterany:<qa> --array=0-1 --job-name=vrep_val $CODE/scripts/bouchet/vrep_cpu.sbatch
+STAGE=valreport sbatch --export=ALL --dependency=afterany:<val> --job-name=vrep_valrep $CODE/scripts/bouchet/vrep_cpu.sbatch          # -> $S/valrep/valdir/report/validation.{json,md}
+# production, unattended: ONE controller job (CPU): render arrays (vrep_render, nice 200, throttle <= 12) -> synth.qa_gate -> QA -> lists -> E2 causes -> consistency checks (writes $S/valrep/lists/FINAL_OK, then $S/valrep/ctl/DONE)
+export CODE=$S/valrep/code_<sha8> INTERVAL=180 THROTTLE_MAX=12 GPU_H_BUDGET=45; sbatch --export=ALL $CODE/scripts/bouchet/vrep_ctl.sh          # DRY=1: one logged cycle, nothing changed
+bash scripts/tools/cluster_wait.sh --prefix vrep_ --marker $S/valrep/ctl/DONE          # ONE background command; exit 4 = re-issue the same command
+# the post chain by hand (login node, bash only), e.g. after a controller timeout:
+NORENDER=1 NSHARD=8 bash $CODE/scripts/bouchet/vrep_chain.sh          # qagate array -> qa -> lists -> e2cause -> finalize
+# stages one by one (env CODE, OUT, STAGE): dry | drycheck | qagate (--array, SHARDS=N) | qa | lists | e2cause | readiness | finalize | validate | valreport
+# copy the small result files into the repo (explicit paths when committing)
+bash scripts/bouchet/vrep_fetch.sh
+# space: du -sh $S/valrep/rep2/scans $S/valrep/rep2/raw ...; the raw frames (about 0.35 GB per scene) are only needed to re-finalize / make sensor variants and can be deleted with
+#   rm -rf $S/valrep/rep2/raw $S/valrep/rep3/raw        (nothing reads them; a new sensor variant then needs a re-render)
+```
+Where things are on the cluster: captures `$S/valrep/rep{2,3}/{specs,scans,raw}/<sid>`, QA `$S/valrep/qa/rep{2,3}/<sid>.json` and `$S/valrep/qa_gate/rep{2,3}/`, lists `$S/valrep/lists/`, dry run `$S/valrep/dry`, validation `$S/valrep/valcheck` (control scans) and `$S/valrep/valdir`, controller log `$S/valrep/ctl/ctl.log`, render account `$S/valrep/state/render_times.tsv`, code `$S/valrep/code_<sha8>`, STATUS `$S/valrep/STATUS.md`.
+
+## 7. Not verified / limits
+
+* No pipeline arm was run on the repeats: no segmentation, volume, naming or correction number exists for them; whether the repeats make the per-item errors as independent as the variance arithmetic assumes is exactly what the scoring track measures.
+* The repeats hold the device and the scan-wide habits of the person by design (1.2, 1.3); real repeats vary in those too. Nothing in the data says how much; the construction is the conservative one for the consensus question and says nothing about real LiDAR, tracker or segmentation behaviour.
+* The Cycles seed is not exposed by the sealed `render.py`: the Monte Carlo noise of a frame is decorrelated between captures only through the different camera poses.
+* Render GPU differs between captures in part of the scenes (the existing T2 and stock captures were rendered on H100 and RTX PRO 6000; the repeats on whatever the queue gave); whether RGB differences depend on the GPU pair was not examined (as in docs/VAL_CAPTURE.md section 3).
+* The E2 failures of the repeats are a function of the new camera paths (section 3); the lists are conditional on a clear path in every capture they name. Failing repeats were not redrawn.
+* Scratch is purged after 30 days (about 2027-01-03).
