@@ -1,0 +1,455 @@
+{
+ "uni3d": {
+  "gt": {
+   "V1_top1_price_min": [
+    "R.uni3d.b-no-lvis_asis.V1.top1",
+    0.8,
+    0.8
+   ],
+   "V1_top1_price_max": [
+    "R.uni3d.b_swapyz.V1.top1",
+    5.7,
+    1.6
+   ],
+   "n_top1_configs": 10,
+   "V1_hit10_price_max": [
+    "R.uni3d.b_swapyz.V1.hit10",
+    32.8
+   ],
+   "V1_hit30_price_max": [
+    "R.uni3d.s_swapyz.V1.hit30",
+    60.7
+   ],
+   "pointllm": [
+    [
+     "D.pointllm.P2.asis",
+     0.0,
+     13.9,
+     16.4
+    ],
+    [
+     "D.pointllm.P2.swapyz",
+     0.0,
+     13.9,
+     16.4
+    ],
+    [
+     "D.pointllm.P1.asis",
+     0.0,
+     0.0,
+     0.0
+    ],
+    [
+     "D.pointllm.P1.swapyz",
+     0.0,
+     0.0,
+     0.0
+    ]
+   ]
+  },
+  "sam": {
+   "V1_top1_price_min": [
+    "R.uni3d.b_asis.V1.top1",
+    0.8,
+    0.0
+   ],
+   "V1_top1_price_max": [
+    "R.uni3d.s_swapyz.V1.top1",
+    7.4,
+    2.5
+   ],
+   "n_top1_configs": 10,
+   "V1_hit10_price_max": [
+    "R.uni3d.b_swapyz.V1.hit10",
+    36.9
+   ],
+   "V1_hit30_price_max": [
+    "R.uni3d.s_swapyz.V1.hit30",
+    57.4
+   ],
+   "pointllm": [
+    [
+     "D.pointllm.P2.asis",
+     0.0,
+     13.9,
+     16.4
+    ],
+    [
+     "D.pointllm.P2.swapyz",
+     0.0,
+     13.9,
+     16.4
+    ],
+    [
+     "D.pointllm.P1.asis",
+     0.0,
+     0.0,
+     0.0
+    ],
+    [
+     "D.pointllm.P1.swapyz",
+     0.0,
+     0.0,
+     0.0
+    ]
+   ]
+  }
+ },
+ "pointllm_top_answers": {
+  "gt:D.pointllm.P1.asis": [
+   [
+    "this is a 3d model of a cartoon-style bird's nest, rendered in a vibrant yellow color. the nest is",
+    4
+   ],
+   [
+    "this is a 3d model of a cartoon-style wig, rendered in a vibrant yellow color. the wig appears to",
+    3
+   ],
+   [
+    "the 3d object model is a representation of a cartoonish, fluffy object that bears a striking resemblance to a piece",
+    3
+   ],
+   [
+    "this is a 3d model of a cartoon-style tree, rendered in a vibrant yellow color. the tree appears to be in",
+    2
+   ],
+   [
+    "the 3d object model is a representation of a cartoonish, friendly-looking tree. the tree is designed with stylized lines and",
+    2
+   ],
+   [
+    "the 3d object model is a vibrant yellow-colored paint patch. it is irregularly shaped, appearing somewhat like a drop",
+    2
+   ]
+  ],
+  "gt:D.pointllm.P2.asis": [
+   [
+    "it is a boiled egg.",
+    66
+   ],
+   [
+    "it is a piece of yellow fruit, possibly a lemon given its rounded shape and bright yellow color.",
+    13
+   ],
+   [
+    "it is a piece of broccoli.",
+    9
+   ],
+   [
+    "it is a red onion.",
+    8
+   ],
+   [
+    "the 3d point cloud is a model of a boiled egg.",
+    4
+   ],
+   [
+    "it is a red-colored food item.",
+    3
+   ]
+  ],
+  "gt:D.pointllm.P1.swapyz": [
+   [
+    "this is a 3d model of a cartoon-style tree, rendered in a vibrant yellow color. the tree appears to be in",
+    6
+   ],
+   [
+    "the 3d object model is a representation of a cartoonish, friendly-looking figure that resembles a plant. it is entirely co",
+    2
+   ],
+   [
+    "this is a 3d model of a cartoonish figure designed to resemble a plant. the figure is coated in a vibrant",
+    2
+   ],
+   [
+    "the 3d object model is a representation of a cartoonish, white-colored item that bears a striking resemblance to a",
+    2
+   ],
+   [
+    "this is a 3d model of a cartoon-style bird's nest, rendered in a neutral grey color. the design is simplistic",
+    2
+   ],
+   [
+    "this is a 3d model of a cartoonish figure designed to resemble a tuft of hair. the object is vibrant yellow",
+    2
+   ]
+  ],
+  "gt:D.pointllm.P2.swapyz": [
+   [
+    "it is a boiled egg.",
+    65
+   ],
+   [
+    "it is a piece of yellow fruit, possibly a lemon given its rounded shape and bright yellow color.",
+    15
+   ],
+   [
+    "it is a piece of broccoli.",
+    9
+   ],
+   [
+    "it is a red onion.",
+    8
+   ],
+   [
+    "the 3d point cloud is a model of a boiled egg.",
+    4
+   ],
+   [
+    "it is a red-colored food item.",
+    3
+   ]
+  ],
+  "sam:D.pointllm.P1.asis": [
+   [
+    "this is a 3d model of a cartoon-style bird's nest, rendered in a vibrant yellow color. the nest is",
+    6
+   ],
+   [
+    "the 3d object model is a vibrant yellow-colored item that closely resembles a brush. its appearance suggests that it",
+    3
+   ],
+   [
+    "this is a 3d model of a cartoon-style bird's nest, rendered in a neutral grey color. the design is simplistic",
+    3
+   ],
+   [
+    "this is a 3d model of a cartoon-style bird, rendered in a vibrant yellow color. the model appears to be quite",
+    3
+   ],
+   [
+    "this is a 3d model of a cartoonish figure designed to resemble a plant. the figure is coated in a vibrant",
+    2
+   ],
+   [
+    "this is a 3d model of a cartoon-style wig, rendered in a vibrant yellow color. the wig appears to",
+    2
+   ]
+  ],
+  "sam:D.pointllm.P2.asis": [
+   [
+    "it is a boiled egg.",
+    77
+   ],
+   [
+    "it is a piece of yellow fruit, possibly a lemon given its rounded shape and bright yellow color.",
+    10
+   ],
+   [
+    "it is a piece of broccoli.",
+    8
+   ],
+   [
+    "it is a red onion.",
+    8
+   ],
+   [
+    "it is a piece of chicken meat.",
+    4
+   ],
+   [
+    "the 3d point cloud is a model of a boiled egg.",
+    4
+   ]
+  ],
+  "sam:D.pointllm.P1.swapyz": [
+   [
+    "this is a 3d model of a cartoon-style tree, rendered in a vibrant yellow color. the tree appears to be in",
+    6
+   ],
+   [
+    "the 3d object model is a representation of a cartoon-like yellow bird's nest. the model exhibits a fun, bright yellow",
+    2
+   ],
+   [
+    "the 3d object model is a representation of a whimsical, cartoon-like tree. the tree is characterized by a thick tr",
+    2
+   ],
+   [
+    "the 3d object model is a vibrant, cartoon-style representation of a red bird's nest. the model is designed with",
+    2
+   ],
+   [
+    "the 3d object model is a representation of a cartoonish, fluffy object that bears a striking resemblance to a piece",
+    2
+   ],
+   [
+    "this is a 3d model of a cartoon-style bird's nest, rendered in a vibrant yellow color. the nest is",
+    2
+   ]
+  ],
+  "sam:D.pointllm.P2.swapyz": [
+   [
+    "it is a boiled egg.",
+    77
+   ],
+   [
+    "it is a piece of yellow fruit, possibly a lemon given its rounded shape and bright yellow color.",
+    10
+   ],
+   [
+    "it is a piece of broccoli.",
+    9
+   ],
+   [
+    "it is a red onion.",
+    8
+   ],
+   [
+    "it is a red-colored food item.",
+    3
+   ],
+   [
+    "it is a piece of chicken meat.",
+    3
+   ]
+  ]
+ },
+ "d3_q8_b0_wrong": {
+  "n_wrong": 53,
+  "top": [
+   [
+    "chicken nugget",
+    12
+   ],
+   [
+    "sweet potato",
+    7
+   ],
+   [
+    "chicken tender",
+    7
+   ],
+   [
+    "broccoflower",
+    5
+   ],
+   [
+    "chicken patty",
+    5
+   ],
+   [
+    "kiwifruit",
+    3
+   ]
+  ]
+ },
+ "d3_q35_kiwi_of_122": {
+  "kiwi_gt_condition": 37,
+  "kiwi_sam_condition": 36,
+  "n": 122
+ },
+ "d3_q35_kiwi_committed_names": {
+  "gt": 37,
+  "sam": 39
+ },
+ "kcal_gap_closed": {
+  "dev": {
+   "n0": 42.8,
+   "oracle": 11.2,
+   "arms": {
+    "q8:c4.T0.Cj": {
+     "per_scan": 29.5,
+     "closes_pct_of_gap": 42.088607594936704
+    },
+    "q8:C2.R.k5.K10.T0": {
+     "per_scan": 18.1,
+     "closes_pct_of_gap": 78.1645569620253
+    },
+    "q4:C2.R.k5.K10.T0": {
+     "per_scan": 17.3,
+     "closes_pct_of_gap": 80.69620253164555
+    },
+    "mcpm:C2.R.k5.K10.T0": {
+     "per_scan": 19.0,
+     "closes_pct_of_gap": 75.31645569620252
+    },
+    "mcpm:c4.T0.Cj": {
+     "per_scan": 36.3,
+     "closes_pct_of_gap": 20.569620253164558
+    },
+    "q4:c4.T0.Cj": {
+     "per_scan": 19.0,
+     "closes_pct_of_gap": 75.31645569620252
+    }
+   }
+  },
+  "test": {
+   "n0": 35.2,
+   "oracle": 18.2,
+   "arms": {
+    "q8:c4.T0.Cj": {
+     "per_scan": 23.1,
+     "closes_pct_of_gap": 71.17647058823529
+    },
+    "mcpm:c4.T0.Cj": {
+     "per_scan": 36.6,
+     "closes_pct_of_gap": -8.235294117647049
+    },
+    "mcpm:C2.R.k5.K10.T0": {
+     "per_scan": 30.2,
+     "closes_pct_of_gap": 29.411764705882366
+    }
+   }
+  }
+ },
+ "f2_totals_file": {
+  "n": 122,
+  "B0_right": 69,
+  "any_arm_right": 98,
+  "missed_by_every_arm": 24,
+  "B0_wrong_fixed_by_some_arm": 29,
+  "F3_none_right": 49,
+  "arms_pooled": 41,
+  "B0_wrong_fixed_by_views": 6,
+  "B0_wrong_fixed_by_size": 7,
+  "B0_wrong_fixed_by_retrieval": 26,
+  "B0_wrong_fixed_by_open": 12,
+  "B0_wrong_fixed_by_scene": 10,
+  "B0_wrong_fixed_by_G": 17
+ },
+ "f2_falafel_row": "| falafel | 7 | 0 | 2 | 5 | 0 | 0 | 0 | 0 | 2 | 0 | 7 | 0 |",
+ "f2_vs_doc_D6": {
+  "doc": {
+   "arms": 38,
+   "some_arm_right": 96,
+   "missed_by_every_arm": 26,
+   "fixed_by_some_arm": 27,
+   "falafel_missed_by_every_arm": "7 / 7"
+  },
+  "file": {
+   "arms": 41,
+   "some_arm_right": 98,
+   "missed_by_every_arm": 24,
+   "fixed_by_some_arm": 29,
+   "falafel_missed_by_every_arm": "5 of 7 (fixed by G: 2)"
+  },
+  "file_minus_G_fixes_consistent_with_doc": [
+   96,
+   26,
+   27
+  ]
+ },
+ "a1_shortlist_diag_keys": [
+  "n_items",
+  "recall",
+  "n_exact_miss",
+  "n_exact_miss_truth_in_table",
+  "causes",
+  "per_truth",
+  "examples"
+ ],
+ "f3_rows_report_dev": [
+  "| F3 diagnostic: true name on the list (5 views) | `F3.n5.T0` | 54.9 [46.5, 63.2] | 43.4 [36.0, 51.3] | 46.7 | -1.6 [-9.3, 6.5] | 13/15 | 0.851 | +2.5 [-7.0, 12.0] |",
+  "| F3 diagnostic: true name on the list (5 views) | `F3.n5.T0` | 52.5 [43.3, 61.3] | 41.0 [31.7, 50.7] | 45.9 | -1.6 [-9.7, 6.5] | 9/11 | 0.824 | +1.6 [-7.9, 11.6] |"
+ ],
+ "a1_decomposition": {
+  "recall_price_at30_sam": 70.5,
+  "closed_choice_price_sam": 55.7,
+  "chooser_gap_points": 14.799999999999997,
+  "shortlist_gap_points": 29.5,
+  "f3_8B_price_truth_on_list_gt": 54.9,
+  "b0_8B_price_gt": 56.6,
+  "f3_minus_b0": -1.7000000000000028
+ }
+}

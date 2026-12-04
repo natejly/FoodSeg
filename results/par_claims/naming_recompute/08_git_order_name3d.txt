@@ -1,0 +1,14 @@
+9b4583f3 2026-12-03 19:54:21 -0600 name3d: nightgen-val check, arm E (splat renders), Madima23 report-only run; results and raw outputs
+e385eda3 2026-12-03 18:31:54 -0600 name3d: summary and answer section (interim, last chain pending)
+867e8fbc 2026-12-03 18:28:07 -0600 name3d: real-scan cells (5 VLMs, retrieval, Uni3D, PointLLM)
+44a873fd 2026-12-03 16:45:50 -0600 name3d: TEST reading wording
+fb64295e 2026-12-03 16:45:40 -0600 name3d: TEST result (frozen configuration, run once) and kcal on TEST
+c4a8fdff 2026-12-03 16:35:37 -0600 name3d: RESULTS (DEV) wording fixes checked against the files
+7fc0d689 2026-12-03 16:35:06 -0600 name3d: RESULTS (DEV) section
+e20185cb 2026-12-03 16:12:25 -0600 name3d: DEV results (report, G, G3, F2, kcal, size plot, raw names / lists / retrieval)
+61566951 2026-12-03 15:44:42 -0600 name3d: FREEZE record (A5: mcpm / C2.R.k5.K10.T0; narrow 8B rule: no arm qualified) committed before any TEST scene is touched; freeze2 / F2 scripts
+180e02bb 2026-12-03 15:39:14 -0600 name3d: amendment A5 (freeze rule over (model, arm) configurations), post-hoc after the DEV grid, before any TEST scene was touched
+1357fedc 2026-12-03 14:42:18 -0600 name3d: amendment A4 (arm G sequential Bayesian view fusion) pre-declared before any VLM arm was scored; per-view dump, truth-file scoring
+70818c07 2026-12-03 14:19:23 -0600 name3d: PointLLM re-implementation (arm D3), job script, amendment A3
+ce27f0c9 2026-12-03 13:11:03 -0600 name3d: amendments A1 (shortlist recall, F3, R/Q/U re-rank sources, frozen-shortlist diagnosis) and A2 (Uni3D sizes); runner/embed/score extended; no scores yet
+1d8c474b 2026-12-03 13:03:04 -0600 name3d: pre-declaration (arms, prompts, models, freeze rule), geometry / view-selection / bundle code, DEV geometry calibration; no naming score yet

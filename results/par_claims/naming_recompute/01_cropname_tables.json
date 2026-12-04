@@ -1,0 +1,31 @@
+{
+ "cells_checked": 342,
+ "cells_failed": [],
+ "rows": 38,
+ "tables": {
+  "dev": {
+   "rows": 19,
+   "cells": 171,
+   "doc_rows_not_verbatim_in_md": []
+  },
+  "test": {
+   "rows": 19,
+   "cells": 171,
+   "doc_rows_not_verbatim_in_md": []
+  }
+ },
+ "headers": {
+  "dev_json_n_scenes": 40,
+  "test_json_n_scenes": 29
+ },
+ "n_items_dev": {
+  "N0": 122,
+  "ORACLE": 122,
+  "q8_448:sam:C-dim-o": 122
+ },
+ "n_items_test": {
+  "N0": 101,
+  "ORACLE": 101,
+  "q8_448:sam:P-C-dim-c": 101
+ }
+}

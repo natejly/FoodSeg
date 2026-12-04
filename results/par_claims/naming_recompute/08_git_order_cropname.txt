@@ -1,0 +1,3 @@
+61b11c42 2026-12-03 00:58:43 -0600 cropname: DEV/TEST results, shortlist recall, final doc (per-instance crop naming)
+bebf7232 2026-12-03 00:18:25 -0600 cropname: freeze DEV selection before TEST (doc amendments), per-run bundles in sbatch, ensemble arms, --side
+49d0afce 2026-12-02 22:54:06 -0600 cropname: CPU-only analyses (N0 lenient, vocab coverage, lexical shortlist recall, crop stats)

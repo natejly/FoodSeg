@@ -1,0 +1,185 @@
+{
+ "CROP_NAMING.md tables+reading (36-111)": {
+  "numbers": 1093,
+  "found": 1092,
+  "missing": 1,
+  "misses": [
+   {
+    "line": 108,
+    "number": "0.31",
+    "ctx": " sizes were checked), they load in vLLM 0.31 unchanged and run both w"
+   }
+  ]
+ },
+ "CROP_NAMING.md cost, N5, recommended, caveats (113-128)": {
+  "numbers": 26,
+  "found": 22,
+  "missing": 4,
+  "misses": [
+   {
+    "line": 114,
+    "number": "0.17",
+    "ctx": "N0: 1 call, about 1.4 k prompt tokens, 0.17 s. Recommended C-dim-a30"
+   },
+   {
+    "line": 114,
+    "number": "0.35",
+    "ctx": "d calls = 23 calls, about 40 k prompt / 0.35 k completion tokens, abo"
+   },
+   {
+    "line": 114,
+    "number": "0.55",
+    "ctx": "9 s GPU per scan (about 13 k tokens and 0.55 s at 448 px, where the D"
+   },
+   {
+    "line": 117,
+    "number": "93.7",
+    "ctx": "val/heat_name.py`, A1: name-to-instance 93.7 % DEV / 89.1 % TEST on t"
+   }
+  ]
+ },
+ "NAME_3D.md A1 amendment (118-128)": {
+  "numbers": 11,
+  "found": 11,
+  "missing": 0,
+  "misses": []
+ },
+ "NAME_3D.md D1-D2 (173-207)": {
+  "numbers": 145,
+  "found": 141,
+  "missing": 4,
+  "misses": [
+   {
+    "line": 175,
+    "number": "96.9",
+    "ctx": "uces 125 of the 129 stored final names (96.9 %) and 120 of 129 shortl"
+   },
+   {
+    "line": 192,
+    "number": "0.45",
+    "ctx": " over the six families): A 1.0 / 1.0, B 0.45 / 1.0, AB 0.51 / 1.0, C "
+   },
+   {
+    "line": 192,
+    "number": "0.51",
+    "ctx": "amilies): A 1.0 / 1.0, B 0.45 / 1.0, AB 0.51 / 1.0, C 1.0 / 1.0, D 0."
+   },
+   {
+    "line": 192,
+    "number": "0.46",
+    "ctx": ", AB 0.51 / 1.0, C 1.0 / 1.0, D 0.077 / 0.46 (negative direction), G "
+   }
+  ]
+ },
+ "NAME_3D.md D3-D4 (209-224)": {
+  "numbers": 155,
+  "found": 148,
+  "missing": 7,
+  "misses": [
+   {
+    "line": 219,
+    "number": "0.31",
+    "ctx": "gration or prompt-format effect in vLLM 0.31, not an estimate of the "
+   },
+   {
+    "line": 220,
+    "number": "1.136",
+    "ctx": "he vLLM log) + SigLIP 2 So400m 2.1 GiB (1.136 B parameters at 2 bytes)"
+   },
+   {
+    "line": 224,
+    "number": "0.24",
+    "ctx": "nly) top-1 is 1.7 points higher but ECE 0.24 vs 0.10 and NLL 3.43 vs "
+   },
+   {
+    "line": 224,
+    "number": "0.10",
+    "ctx": "-1 is 1.7 points higher but ECE 0.24 vs 0.10 and NLL 3.43 vs 2.17; wi"
+   },
+   {
+    "line": 224,
+    "number": "0.18",
+    "ctx": "ing the quality weights alone gives ECE 0.18 (NLL 2.33). G2: the top-"
+   },
+   {
+    "line": 224,
+    "number": "0.16",
+    "ctx": "t to the answer): ECE 0.099 on all DEV, 0.16 on odd scenes; reliable "
+   },
+   {
+    "line": 224,
+    "number": "0.90",
+    "ctx": "ecision 92 % / recall 50 % (odd), AUROC 0.90 / 0.94. G3 (SAM-instance"
+   }
+  ]
+ },
+ "NAME_3D.md D5-D8 (226-236)": {
+  "numbers": 46,
+  "found": 45,
+  "missing": 1,
+  "misses": [
+   {
+    "line": 227,
+    "number": "89.0",
+    "ctx": "h strict state-dict match, 6.4 / 22.8 / 89.0 / 307 M parameters for T"
+   }
+  ]
+ },
+ "NAME_3D.md TEST (238-251)": {
+  "numbers": 111,
+  "found": 107,
+  "missing": 4,
+  "misses": [
+   {
+    "line": 245,
+    "number": "0.0001",
+    "ctx": "| - | -16.8 [-22.9, -10.6], 0 / 17, p < 0.0001 | -15.8 [-24.1, -8.7] |"
+   },
+   {
+    "line": 246,
+    "number": "0.0001",
+    "ctx": "| **+21.8 [+13.9, +30.3]**, 24 / 2, p < 0.0001 | **+5.0 [-1.0, +12.2]**"
+   },
+   {
+    "line": 246,
+    "number": "0.23",
+    "ctx": "01 | **+5.0 [-1.0, +12.2]**, 8 / 3, p = 0.23 | -5.0 [-17.2, +7.0] |"
+   },
+   {
+    "line": 249,
+    "number": "0.55",
+    "ctx": " 23 / 2 | +3.0 [-2.9, +8.8], 7 / 4, p = 0.55 | -6.9 [-18.3, +3.5] |"
+   }
+  ]
+ },
+ "NAME_3D.md real (253-265)": {
+  "numbers": 10,
+  "found": 10,
+  "missing": 0,
+  "misses": []
+ },
+ "NAME_3D.md nightgen (267-270)": {
+  "numbers": 67,
+  "found": 67,
+  "missing": 0,
+  "misses": []
+ },
+ "NAME_3D.md arm E (272-274)": {
+  "numbers": 27,
+  "found": 27,
+  "missing": 0,
+  "misses": []
+ },
+ "NAME_3D.md Madima (276-278)": {
+  "numbers": 43,
+  "found": 43,
+  "missing": 0,
+  "misses": []
+ },
+ "NAME_3D.md summary (280-284)": {
+  "numbers": 33,
+  "found": 33,
+  "missing": 0,
+  "misses": []
+ }
+}
