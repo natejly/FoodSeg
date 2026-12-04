@@ -96,6 +96,8 @@ def accepted_plate_confirm(rows: list[dict]) -> list[dict]:
         if (r.get("container") or {}).get("kind") != "plate":
             continue
         sid = r["scene"]
+        if r.get("dish") not in (None, "plate"):
+            raise ValueError(f"manifest row of {sid}: dish {r.get('dish')!r} but container kind plate")
         if not is_confirm_sid(sid):
             raise ValueError(f"manifest row of {sid} says set confirm but the id is outside the CONFIRM range")
         if sid not in best or int(r.get("attempt", 0)) > int(best[sid].get("attempt", 0)):
@@ -664,20 +666,25 @@ def make_variants(gen_root, label: str, sids: list[str], var_root, variants: lis
     return out
 
 
-def link_stock_nominal(var_root, sids: list[str], nightgen2_var: str | None = None) -> dict:
-    """var/v3b_nom/stock/<sid> -> the nominal variant the generation chain already made ($S/nightgen2/var/v3b_nom/<sid>), so the stock and T2 variants share one layout."""
-    src = Path(nightgen2_var or f"{NG2}/var/v3b_nom")
-    made, missing = [], []
-    for sid in sids:
-        dst = variant_dir(var_root, "v3b_nom", "stock", sid)
-        if dst.exists() or dst.is_symlink():
-            continue
-        if not (src / sid / "gt.json").exists():
-            missing.append(sid)
-            continue
-        dst.parent.mkdir(parents=True, exist_ok=True)
-        dst.symlink_to(src / sid)
-        made.append(sid)
+def link_stock_variants(var_root, sids: list[str], variants=("v3b_nom", "v3b_high"), nightgen2_var: str | None = None) -> dict:
+    """var/<variant>/stock/<sid> -> the variant the generation chain made ($S/nightgen2/var/<variant>/<sid>: v3b_nom for every accepted scene, v3b_high for the accepted PLATE scenes of CONFIRM and val),
+    so the stock and T2 variants share one layout.  Read-only on the chain's tree; a variant it has not made (yet) is listed under `missing`."""
+    base = Path(nightgen2_var).parent if nightgen2_var else Path(f"{NG2}/var")
+    made: dict = {}
+    missing: dict = {}
+    for v in variants:
+        made[v], missing[v] = [], []
+        for sid in sids:
+            dst = variant_dir(var_root, v, "stock", sid)
+            if dst.exists() or dst.is_symlink():
+                continue
+            src = base / v / sid
+            if not (src / "gt.json").exists():
+                missing[v].append(sid)
+                continue
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            dst.symlink_to(src)
+            made[v].append(sid)
     return {"linked": made, "missing": missing}
 
 
@@ -711,7 +718,7 @@ def family_status(row: dict) -> str:
     return "fresh_only" if items and nf == len(items) else ("seen_only" if nf == 0 else "mixed")
 
 
-def build_lists(manifest_rows: list[dict], qa_dir, out_root, var_root=None, arm: str = ARM) -> tuple[list[str], dict]:
+def build_lists(manifest_rows: list[dict], qa_dir, out_root, var_root=None, arm: str = ARM, ng2_list: list[str] | None = None) -> tuple[list[str], dict]:
     """The scene list (accepted PLATE CONFIRM scenes whose stock and T2 captures both pass QA, sorted) and the summary.  A pure function of the manifest and the QA JSONs: no clock, no randomness."""
     acc = accepted_plate_confirm(manifest_rows)
     qa_dir = Path(qa_dir)
@@ -757,6 +764,9 @@ def build_lists(manifest_rows: list[dict], qa_dir, out_root, var_root=None, arm:
         "by_family_status": {"scenes": {k: by_status.get(k, 0) for k in ("fresh_only", "mixed", "seen_only")}, "items": {"fresh_family": n_fresh, "seen_family": n_seen},
                              "items_by_family": {f: {"items": c, "fresh": fam_fresh[f]} for f, c in sorted(fam_items.items())}},
         "failures": {k: failures[k] for k in sorted(failures)}, "pending": sorted(pending), "inputs_digest": digest}
+    if ng2_list is not None:       # the generation chain's own list of accepted plate CONFIRM scenes (lists/confirm_plate_accepted.txt): same definition, so the sets must agree (it is refreshed every ~15 min: small lags are normal)
+        mine, theirs = {r["scene"] for r in acc}, set(ng2_list)
+        summary["cross_check_ng2_list"] = {"n_chain_list": len(theirs), "only_in_manifest_rule": sorted(mine - theirs), "only_in_chain_list": sorted(theirs - mine)}
     if var_root is not None:
         vs = variant_status(var_root, both)
         summary["sensor_variants"] = {k: len(v) for k, v in vs.items()}
@@ -798,8 +808,9 @@ def main(argv=None) -> int:
     p.add_argument("--no-gt-pose", action="store_true"); p.add_argument("--gate-dir", default=None, help="synth.qa_gate per-scene JSONs of the T2 scans"); p.add_argument("--sid", action="append", default=[])
     p = sp.add_parser("variants"); p.add_argument("--gen", required=True); p.add_argument("--label", required=True); p.add_argument("--scenes", required=True); p.add_argument("--out", required=True)
     p.add_argument("--variants", default="v3b_nom,v3b_high"); p.add_argument("--shard", default="0/1"); p.add_argument("--delete-raw", action="store_true")
+    p.add_argument("--link-stock", action="store_true", help="instead of rendering: link the generation chain's own stock variants into OUT/var/<variant>/stock/<sid> (label must be 'stock')")
     p = sp.add_parser("lists"); p.add_argument("--manifest", default=f"{NG2}/manifest.jsonl"); p.add_argument("--out", required=True); p.add_argument("--qa-dir", default=None); p.add_argument("--dest", required=True)
-    p.add_argument("--var", default=None); p.add_argument("--arm", default=ARM)
+    p.add_argument("--var", default=None); p.add_argument("--arm", default=ARM); p.add_argument("--ng2-list", default=None, help="the chain's lists/confirm_plate_accepted.txt (cross-check)")
     p = sp.add_parser("retry-dead"); p.add_argument("--out", required=True); p.add_argument("--arm", default=None)
     p = sp.add_parser("validate"); p.add_argument("--rows", required=True); p.add_argument("--out", required=True); p.add_argument("--json", required=True)
     p.add_argument("--ref-t2", default=None, help="root of existing low-ring T2 scans (DEV: $S/lowring/arms/T2)"); p.add_argument("--var", default=None, help="variant root (var/<variant>/<stock|T2>/<sid>)")
@@ -863,11 +874,16 @@ def main(argv=None) -> int:
         ids = [s.strip() for s in open(a.scenes) if s.strip()]
         i, n = map(int, a.shard.split("/"))
         ids = [s for k, s in enumerate(ids) if k % n == i]
+        if a.link_stock:
+            r = link_stock_variants(a.out, ids, tuple(a.variants.split(",")))
+            print({v: f"{len(r['linked'][v])} linked, {len(r['missing'][v])} missing" for v in r["linked"]})
+            return 0
         r = make_variants(a.gen, a.label, ids, a.out, a.variants.split(","), delete_raw=a.delete_raw, log=lambda *x: print(*x, flush=True))
         print(f"made {len(r['made'])}, skipped {len(r['skipped'])}, failed {len(r['failed'])}")
         return 0 if not r["failed"] else 2
     if a.cmd == "lists":
-        both, summary = build_lists(read_jsonl(a.manifest), a.qa_dir or f"{a.out}/qa", a.out, a.var, a.arm)
+        ng2 = [x.strip() for x in open(a.ng2_list) if x.strip()] if a.ng2_list and Path(a.ng2_list).exists() else None
+        both, summary = build_lists(read_jsonl(a.manifest), a.qa_dir or f"{a.out}/qa", a.out, a.var, a.arm, ng2)
         d = Path(a.dest)
         d.mkdir(parents=True, exist_ok=True)
         (d / "confirm_plates_both.txt").write_text("".join(s + "\n" for s in both))

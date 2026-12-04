@@ -59,6 +59,8 @@ def test_selection_is_accepted_plate_confirm_only():
     assert [r["attempt"] for r in acc] == [1, 0, 0]
     assert C.accepted_plate_confirm(list(reversed(rows))) == acc                       # order independent
     with pytest.raises(ValueError):
+        C.accepted_plate_confirm([dict(_mrow("s990009"), dish="bowl")])                 # the chain's `dish` field disagrees with the rendered container kind
+    with pytest.raises(ValueError):
         C.accepted_plate_confirm([_mrow("s992005")])                                    # a confirm row outside the CONFIRM id range is a data error, not a scene to render
 
 
@@ -368,11 +370,13 @@ def test_variants_layout_skip_and_raw_cleanup(tmp_path, monkeypatch):
     assert "LIDAR_V3_PRESET" not in os.environ
     r2 = C.make_variants(gen, "T2", ["s990001"], var, ["v3b_nom"], log=lambda *a: None)
     assert r2["made"] == [] and len(r2["skipped"]) == 1 and len(calls) == 4                  # idempotent
-    ng = tmp_path / "ng2var" / "s990001"
-    ng.mkdir(parents=True)
-    (ng / "gt.json").write_text("{}")
-    lk = C.link_stock_nominal(var, ["s990001", "s990002"], tmp_path / "ng2var")
-    assert lk == {"linked": ["s990001"], "missing": ["s990002"]} and (var / "v3b_nom" / "stock" / "s990001" / "gt.json").exists()
+    for v, sids in (("v3b_nom", ("s990001",)), ("v3b_high", ())):
+        for sid in sids:
+            (tmp_path / "ng2var" / v / sid).mkdir(parents=True)
+            (tmp_path / "ng2var" / v / sid / "gt.json").write_text("{}")
+    lk = C.link_stock_variants(var, ["s990001", "s990002"], nightgen2_var=str(tmp_path / "ng2var" / "v3b_nom"))
+    assert lk == {"linked": {"v3b_nom": ["s990001"], "v3b_high": []}, "missing": {"v3b_nom": ["s990002"], "v3b_high": ["s990001", "s990002"]}}
+    assert (var / "v3b_nom" / "stock" / "s990001" / "gt.json").exists() and (var / "v3b_nom" / "stock" / "s990001").is_symlink()
 
 
 # ------------------------------------------------------------------------------------------------------------------------ lists
@@ -392,6 +396,8 @@ def test_lists_are_deterministic_and_report_every_scene(tmp_path):
     assert s1["by_recipe"] == {"v1": 2, "v2": 1} and s1["by_family_status"]["scenes"] == {"fresh_only": 1, "mixed": 1, "seen_only": 1}
     assert s1["by_family_status"]["items"] == {"fresh_family": 3, "seen_family": 3}
     assert s1["failures"] == {"s990004": ["pose_identity: x"], "s990005": ["render failed: RuntimeError: boom"]}
+    _, sx = C.build_lists(mrows, qa, out, None, "T2", ["s990001", "s990002", "s990003", "s990004", "s990005", "s990099"])
+    assert sx["cross_check_ng2_list"] == {"n_chain_list": 6, "only_in_manifest_rule": [], "only_in_chain_list": ["s990099"]}
     both2, s2 = C.build_lists(list(reversed(mrows)), qa, out)
     assert both2 == both and json.dumps(s1, sort_keys=True) == json.dumps(s2, sort_keys=True)          # deterministic, order independent
     (qa / "s990004.json").unlink()

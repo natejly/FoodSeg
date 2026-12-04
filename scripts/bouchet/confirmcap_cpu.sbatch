@@ -7,8 +7,8 @@
 #SBATCH --time=06:00:00
 #SBATCH --output=/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/confirmcap/logs/%x-%A_%a.out
 # CONFIRM capture, CPU stages (docs/CONFIRM_CAPTURE.md; no GPU, no images shown).  env: CODE, STAGE, OUT (default $S/confirmcap), SRC ("manifest" default or "rows:<file>"), ARM (default T2)
-#   STAGE=variants  lidar_v3b nominal + high variants of the T2 scans (raw frames kept by the render), the high variant of the STOCK scans from the generation chain's raw frames (read-only), a symlink
-#                   to the chain's own nominal variant; deletes the T2 raw frames once both T2 variants of a scene exist.  Array: --array=0-N shards scenes (SHARDS=N+1).
+#   STAGE=variants  lidar_v3b nominal + high variants of the T2 scans (raw frames kept by the render); symlinks to the generation chain's own stock variants (MAKE_STOCK_HIGH=1: make a missing stock
+#                   high from the chain's raw frames); deletes the T2 raw frames once both T2 variants of a scene exist.  Array: --array=0-N shards scenes (SHARDS=N+1).
 #   STAGE=qa        QA of both captures of every scene with a T2 scan (+ synth.qa_gate on the T2 scans, no sheets) -> $OUT/qa/<sid>.json
 #   STAGE=lists     $OUT/lists/confirm_plates_both.txt + confirmcap_summary.json (deterministic function of the manifest and the QA JSONs)
 #   STAGE=valvariants / validate   (VALIDATION on NON-sealed scenes only, SRC=rows:<file>): variants of the validation scenes (stock and T2 from the raw frames), then the validation record
@@ -26,17 +26,21 @@ case "$STAGE" in
   variants)
     N=${SHARDS:-1}; K=${SLURM_ARRAY_TASK_ID:-0}
     list_t2 > $OUT/lists/t2_scans_$K.txt
-    # T2 variants first (they need the raw frames the render kept), then the stock high variant for the same scenes (nominal: link to the chain's own)
-    python -m eval.confirmcap variants --gen $OUT/$ARM --label $ARM --scenes $OUT/lists/t2_scans_$K.txt --out $OUT/var --variants v3b_nom,v3b_high --shard $K/$N --delete-raw; rc1=$?
-    python -m eval.confirmcap variants --gen $GEN --label stock --scenes $OUT/lists/t2_scans_$K.txt --out $OUT/var --variants v3b_high --shard $K/$N; rc2=$?
-    exit $(( rc1 | rc2 ));;
+    # stock variants: the generation chain makes v3b_nom (all accepted scenes) and v3b_high (accepted plate CONFIRM scenes) itself: link them (read-only on its tree).  MAKE_STOCK_HIGH=1 makes a missing
+    # stock v3b_high from the chain's kept raw frames instead (same code, same seed 0: identical to what the chain would write).
+    python -m eval.confirmcap variants --gen $GEN --label stock --scenes $OUT/lists/t2_scans_$K.txt --out $OUT/var --variants v3b_nom,v3b_high --shard $K/$N --link-stock
+    python -m eval.confirmcap variants --gen $OUT/$ARM --label $ARM --scenes $OUT/lists/t2_scans_$K.txt --out $OUT/var --variants v3b_nom,v3b_high --shard $K/$N --delete-raw; rc=$?
+    if [ "${MAKE_STOCK_HIGH:-0}" = 1 ]; then
+      python -m eval.confirmcap variants --gen $GEN --label stock --scenes $OUT/lists/t2_scans_$K.txt --out $OUT/var --variants v3b_nom,v3b_high --shard $K/$N || rc=$((rc | 2))
+    fi
+    exit $rc;;
   qa)
     list_t2 > $OUT/lists/t2_scans.txt
     python -m synth.qa_gate $(for s in $(cat $OUT/lists/t2_scans.txt); do echo $OUT/$ARM/scans/$s; done) --out $OUT/qa_gate --assets $S/poolwide/v2/pool_v2_index.jsonl --workers 4 > $OUT/logs/qa_gate.log 2>&1
     tail -n 3 $OUT/logs/qa_gate.log
     python -m eval.confirmcap qa $SRCARGS --out $OUT --arm $ARM --qa-dir $OUT/qa --gate-dir $OUT/qa_gate --workers 4;;
   lists)
-    python -m eval.confirmcap lists --manifest $MANIFEST --out $OUT --qa-dir $OUT/qa --var $OUT/var --dest $OUT/lists --arm $ARM;;
+    python -m eval.confirmcap lists --manifest $MANIFEST --out $OUT --qa-dir $OUT/qa --var $OUT/var --dest $OUT/lists --arm $ARM --ng2-list $S/nightgen2/lists/confirm_plate_accepted.txt;;
   valvariants)
     ROWS=${SRC#rows:}; rc=0
     while IFS=$'\t' read -r sid pool stock_root rest; do
