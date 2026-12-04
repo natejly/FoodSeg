@@ -21,6 +21,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from eval import realsession_sheet as R  # noqa: E402
 from test_realsession_driver import _frozen_all_arm  # noqa: E402
 from test_realsession_score import _write, synthetic_session  # noqa: E402
+from test_realsession_subsample import make_scan, tree_hash  # noqa: E402
 
 REPO = Path(__file__).resolve().parents[2]
 SCRIPT = REPO / "scripts" / "real_session" / "run_session.sh"
@@ -71,8 +72,9 @@ class Fake:
     def markers(self):
         self.coord.write_text(self.coord.read_text() + f"\n## 2026-12-05 09:00 CST PLAN {D2} NO\n- reason\n\n## 2026-12-05 12:00 CST OWNER {D1}\n- starting\n")
 
-    def a3(self, pipe="FROZEN1", order="automatic"):
-        self.prereg.write_text(self.prereg.read_text().replace("## 9. Reproduce", f"### A3, 2026-12-05: x\n\n**Primary pipeline:** {pipe}\n\n**Primary order:** {order}\n\n## 9. Reproduce"))
+    def a3(self, pipe="FROZEN1", order="automatic", frame=None):
+        extra = "" if frame is None else f"**Frame handling:** N = {frame} frames per scan, evenly in time\n\n"
+        self.prereg.write_text(self.prereg.read_text().replace("## 9. Reproduce", f"### A3, 2026-12-05: x\n\n**Primary pipeline:** {pipe}\n\n**Primary order:** {order}\n\n{extra}## 9. Reproduce"))
 
     def run(self, *args, check=None, **extra):
         env = dict(os.environ, RS_SSH=str(self.tmp / "fake_ssh"), RS_REMOTE_S=str(self.S), RS_DEPLOY=str(self.tmp / "fake_deploy.sh"), FAKE_STATE=str(self.state),
@@ -272,3 +274,114 @@ def test_rs_chain_job_prefix_and_the_gpu_pin_for_the_sam3_jobs_only(fake):
     assert pinned == {"rsub_gpu_a", "rsub_gpu_b"}
     assert all("--nice=2000" in ln and "--account=cpsc4900" in ln for _, ln in jobs)
     assert (fake.S / "realready" / "sessions" / "t_pinned" / "LAST_JOB").read_text().strip() == jobs[-1][1].split()[0]
+
+
+# ------------------------------------------------------------------------------------------------------------ frame subsampling (track MAIN/realsub)
+
+def _real_scans(fake, n=130):
+    """Replace the fake session's tiny scan folders by scans with real frame lists (n frames, steady 15 per second), so that they can be derived."""
+    for s in csv.DictReader(fake.sp.open()):
+        shutil.rmtree(fake.scans / s["scan_folder"])
+        make_scan(fake.scans, s["scan_folder"], n=n, guide=s["mode"], low_from=0.75 if s["mode"] == "guided" else None, smooth=False, voxels=False)
+
+
+def test_early_upload_with_subsample_sends_only_derived_folders_and_never_touches_the_full_scans(fake, tmp_path):
+    root = tmp_path / "phone_scans"
+    a = make_scan(root, "20261205_091500_p01_g1", n=200)
+    b = make_scan(root, "20261205_092500_p01_f1", n=150, guide="free", low_from=None)
+    unfinished = make_scan(root, "20261205_093500_p01_g2", n=100)
+    m = json.loads((unfinished / "meta.json").read_text())
+    del m["savedFrames"]
+    (unfinished / "meta.json").write_text(json.dumps(m))
+    before = {x.name: tree_hash(x) for x in (a, b, unfinished)}
+    derived = tmp_path / "derived_root"
+    p = fake.run("--stage", "early-upload", "--scans-root", str(root), "--subsample", "40", "--derived-root", str(derived), check=0)
+    assert "frame handling: N = 40 from the command line" in p.stdout and "frames per scan: 40" in p.stdout
+    r = fake.remote / "scans"
+    assert sorted(x.name for x in r.iterdir()) == [a.name, b.name]                                                 # the unfinished scan is not touched
+    for folder, full in ((a.name, 200), (b.name, 150)):
+        rows = [json.loads(ln) for ln in (r / folder / "frames.jsonl").read_text().splitlines()]
+        meta = json.loads((r / folder / "meta.json").read_text())
+        assert len(rows) == 40 and meta["savedFrames"] == 40 and meta["subsample"]["source_frames"] == full and (r / folder / "subsample.json").is_file()
+        assert len(list((r / folder / "rgb").iterdir())) == len(list((r / folder / "depth").iterdir())) == len(list((r / folder / "conf").iterdir())) == 40
+        assert not (r / folder / "smooth_depth").exists() and not (r / folder / "coverage_voxels.bin").exists()
+    assert {x.name: tree_hash(x) for x in (a, b, unfinished)} == before                                            # the full scans are only read
+    assert (derived / "n40" / a.name / "meta.json").is_file()
+    n_uploads = p.stdout.count(" uploaded ")
+    p2 = fake.run("--stage", "early-upload", "--scans-root", str(root), "--subsample", "40", "--derived-root", str(derived), check=0)
+    assert n_uploads == 2 and " uploaded " not in p2.stdout                                                        # a second round sends nothing
+    p3 = fake.run("--stage", "early-upload", "--scans-root", str(root), "--subsample", "30", "--derived-root", str(derived), check=0)       # another N: derived again, replaced remotely, no stale frame left
+    assert p3.stdout.count(" uploaded ") == 2
+    assert len(list((r / a.name / "rgb").iterdir())) == 30 and len((r / a.name / "frames.jsonl").read_text().splitlines()) == 30
+
+
+def test_a_scan_that_cannot_be_derived_is_reported_and_the_others_go_up(fake, tmp_path):
+    root = tmp_path / "phone_scans"
+    good = make_scan(root, "20261205_091500_p01_g1", n=120)
+    bad = make_scan(root, "20261205_092500_p01_g2", n=120, lose=0)
+    p = fake.run("--stage", "early-upload", "--scans-root", str(root), "--subsample", "40", check=0)
+    assert "FAILED 1" in p.stdout and "no depth file" in p.stdout and "not uploaded" in p.stdout and sorted(x.name for x in (fake.remote / "scans").iterdir()) == [good.name]
+
+
+def test_early_upload_only_plates(fake, tmp_path):
+    root = tmp_path / "phone_scans"
+    for nm in ("20261205_091500_p01_g1", "20261205_092500_p02_g1", "20261205_093500_p01_f1"):
+        make_scan(root, nm, n=120)
+    fake.run("--stage", "early-upload", "--scans-root", str(root), "--subsample", "all", "--only-plates", "P01", check=0)
+    assert sorted(x.name for x in (fake.remote / "scans").iterdir()) == ["20261205_091500_p01_g1", "20261205_093500_p01_f1"]
+
+
+def test_session_with_subsample_validates_the_full_scans_and_plans_the_derived_ones(fake):
+    """The pre-registered minimum of 96 saved frames is checked on the FULL scan (130 frames here); the derived folders hold 40, which the validator would call invalid, so the plan, the disk check and the
+    upload must read the derived folders only AFTER the validation of the full ones."""
+    _real_scans(fake, 130)
+    full_before = tree_hash(fake.scans)
+    p = fake.run("--rehearsal", "--no-wait", "--gpu-shards", "2", "--subsample", "40", check=0)
+    plan = json.loads((fake.session / "out" / "plan" / "plan.json").read_text())
+    assert "step 1b frame subsampling: N = 40" in p.stdout and plan["n_scans"] == 48 and plan["skipped"] == []
+    assert plan["total_frames"] == 48 * 40 and plan["scans_root"] == str(fake.session / "derived" / "n40")
+    assert all(u["frames"] == 40 for u in plan["units"])
+    assert "(about " in p.stdout and "h at the measured 0.75 MB/s" in p.stdout
+    first = sorted(plan["units"], key=lambda u: u["folder"])[0]["folder"]
+    assert len((fake.remote / "scans" / first / "frames.jsonl").read_text().splitlines()) == 40
+    assert tree_hash(fake.scans) == full_before                                                                      # the full scans untouched by the whole run
+    assert len(fake.sbatch()) > 0 and "STOP" not in p.stdout
+
+
+def test_the_frame_handling_follows_the_registered_clause_and_refuses_a_conflict(fake):
+    _real_scans(fake, 130)
+    fake.markers()
+    fake.a3("FROZEN1", "automatic", frame=48)
+    p = fake.run("--no-wait", "--gpu-shards", "2", check=0)                                                         # auto: the registered N
+    assert "frame handling: N = 48 from the registered amendment A3" in p.stdout
+    assert json.loads((fake.session / "out" / "plan" / "plan.json").read_text())["total_frames"] == 48 * 48
+    p = fake.run("--no-wait", "--subsample", "96", check=6)
+    assert "conflicts with the registered amendment A3" in p.stdout and "Frame handling: N = 48" in p.stdout
+    p = fake.run("--no-wait", "--subsample", "all", check=6)
+    assert "conflicts with the registered amendment A3" in p.stdout
+    p = fake.run("--no-wait", "--subsample", "96", "--rehearsal", check=0)                                          # a rehearsal may try other values
+    assert "frame handling: N = 96 from the command line" in p.stdout
+
+
+def test_without_a_registered_clause_the_default_is_all_frames(fake):
+    p = fake.run("--rehearsal", "--no-wait", "--gpu-shards", "2", check=0)
+    assert "frame handling: all frames" in p.stdout and not (fake.session / "derived").exists()
+    plan = json.loads((fake.session / "out" / "plan" / "plan.json").read_text())
+    assert plan["scans_root"] == str(fake.scans)
+
+
+def test_the_all_frame_check_of_one_plate_runs_that_plate_under_its_own_id_and_is_not_scored(fake):
+    _real_scans(fake, 130)
+    fake.markers()
+    fake.a3("FROZEN1", "automatic", frame=48)
+    p = fake.run("--allframe-check", "P01", "--no-wait", "--gpu-shards", "2", check=0)
+    out = fake.session / "out_allframe_p01"
+    plan = json.loads((out / "plan" / "plan.json").read_text())
+    assert "the all-frame check of the first plate" in p.stdout and plan["n_scans"] == 4 and {u["plate"] for u in plan["units"]} == {"P01"}
+    assert plan["total_frames"] == 4 * 130 and plan["scans_root"] == str(fake.scans) and plan["remote_session"].endswith("session_allframe_p01")
+    r = fake.S / "realready" / "sessions" / "session_allframe_p01" / "scans"
+    assert len(list(r.iterdir())) == 4 and len((next(r.iterdir()) / "frames.jsonl").read_text().splitlines()) == 130          # all frames, not derived
+    assert not (fake.session / "derived").exists()
+    fake.finish_chain()
+    p = fake.run("--allframe-check", "P01", "--stage", "all", "--no-wait", check=0)
+    assert not (out / "results" / "SUMMARY.md").exists()

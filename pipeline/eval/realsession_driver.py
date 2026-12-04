@@ -104,7 +104,7 @@ def a3_gate(prereg: str | Path) -> dict:
     """Is amendment A3 registered?  A `### A3` section of the pre-registration with exactly ONE line `Primary pipeline: FROZEN1|CAP|SEG|BASE` (the configuration docs/CONFIRM_PREREG.md section 7.4 ships)
     and exactly ONE line `Primary order: automatic|masks-first`, and no draft placeholder (`<<`, `2026-12-DD`).  Returns registered, primary_pipeline, primary_order, family, mode (and `primary` = the order)."""
     p = Path(prereg)
-    out = {"file": str(p), "registered": False, "primary": None, "primary_order": None, "primary_pipeline": None, "family": None, "mode": None, "message": ""}
+    out = {"file": str(p), "registered": False, "primary": None, "primary_order": None, "primary_pipeline": None, "family": None, "mode": None, "frame_n": None, "message": ""}
     if not p.is_file():
         out["message"] = f"{p} not found"
         return out
@@ -125,10 +125,42 @@ def a3_gate(prereg: str | Path) -> dict:
         out["message"] = (f"the `### A3` section must hold exactly one line `Primary pipeline: FROZEN1|CAP|SEG|BASE` and exactly one line `Primary order: automatic|masks-first` "
                           f"(found {len(pipes)} and {len(orders)}: delete the alternatives that were not chosen)")
         return out
+    frames = re.findall(r"Frame handling:?\*{0,2}\s*N\s*=\s*(\d+|all)\b", sec, re.I)           # optional (track MAIN/realsub, docs/REAL_SUBSAMPLE.md): the frames per scan the pipeline is run on
+    if len({f.lower() for f in frames}) > 1:
+        out["message"] = (f"the `### A3` section holds several different `Frame handling: N = ...` lines ({sorted(set(frames))}): delete the alternatives that were not chosen")
+        return out
     fam, mode = PIPELINES[pipes[0]]
     out.update(registered=True, primary=orders[0].lower(), primary_order=orders[0].lower(), primary_pipeline=pipes[0], family=fam, mode=mode,
-               message=f"A3 registered: primary pipeline = {pipes[0]} ({fam} pipeline, read on the {mode} scans), primary order = {orders[0].lower()}")
+               frame_n=(None if not frames else "all" if frames[0].lower() == "all" else int(frames[0])),
+               message=f"A3 registered: primary pipeline = {pipes[0]} ({fam} pipeline, read on the {mode} scans), primary order = {orders[0].lower()}"
+                       + ("" if not frames else f", frame handling N = {frames[0].lower()}"))
     return out
+
+
+def frame_handling(a3: dict, arg: str = "auto", check_run: bool = False, rehearsal: bool = False) -> dict:
+    """The frames per scan this run uses: `n` (int, or None = all frames), where it came from, and whether the command may go on.  `arg` is the --subsample value: `auto` (the registered A3
+    clause `Frame handling: N = ...` when A3 holds one, else all frames), `all` or a number.  An explicit value that differs from the registered clause is refused, except in a rehearsal and in
+    the all-frame check of the first plate (`--allframe-check`), which the clause itself prescribes."""
+    reg = a3.get("frame_n") if a3.get("registered") else None
+    want = None if reg in (None, "all") else int(reg)
+    if arg == "auto":
+        if reg is None:
+            return {"ok": True, "n": None, "source": "default", "registered": None,
+                    "message": "frame handling: all frames (no registered A3 clause `Frame handling: N = ...`: nothing is subsampled; the 46 GB session would take about 17 h to upload)"}
+        return {"ok": True, "n": want, "source": "A3", "registered": reg, "message": f"frame handling: N = {reg} from the registered amendment A3"}
+    try:
+        n = None if arg.lower() == "all" else int(arg)
+    except ValueError:
+        return {"ok": False, "n": None, "source": "command line", "registered": reg, "message": f"--subsample must be auto, all or a number >= 2 (got {arg!r})"}
+    if n is not None and n < 2:
+        return {"ok": False, "n": None, "source": "command line", "registered": reg, "message": f"--subsample must be at least 2 (the first and last frame are kept), got {n}"}
+    if reg is not None and n != want and not (check_run or rehearsal):
+        return {"ok": False, "n": n, "source": "command line", "registered": reg,
+                "message": (f"--subsample {arg} conflicts with the registered amendment A3 (Frame handling: N = {reg}). The frame handling of the session is fixed before any processing; "
+                            "the registered N is what this run must use (leave --subsample out)")}
+    note = ("" if reg is not None else " (the pre-registration does not fix the frame handling here)") if not rehearsal else " (rehearsal)"
+    return {"ok": True, "n": n, "source": "command line", "registered": reg,
+            "message": f"frame handling: {'all frames' if n is None else f'N = {n}'} from the command line" + (" (the all-frame check of the first plate)" if check_run else note)}
 
 
 def read_part1_plates(validated: dict, parts_csv: str | Path | None) -> set[str]:
@@ -267,12 +299,15 @@ def hms(seconds: float) -> str:
 
 
 def plan_session(validated: dict, scans_root: Path, session_id: str, remote_session: str, gpu_shards: int | None = None, cost: dict | None = None,
-                 target_gpu_s: float = 2700.0) -> dict:
+                 target_gpu_s: float = 2700.0, only_plates: set[str] | list[str] | None = None) -> dict:
     """The scans to run (valid ones with a folder under scans_root), their shards, the CPU array size and the Slurm limits (3 x the cost-model estimate, at least 45 min).  A shard (capture tag) holds
     scans of ONE mode, because the arms of a scan follow its mode: tags G00, G01, ... for guided scans, F00, F01, ... for free scans."""
     cost = cost or DEFAULT_COST
     units, skipped = [], []
+    keep = {p.upper() for p in only_plates} if only_plates else None            # --only-plates: the all-frame check of the first plate runs that plate's scans only
     for s in validated["scans"]:
+        if keep is not None and str(s["plate_id"]).upper() not in keep:
+            continue
         folder = Path(scans_root) / s["scan_folder"]
         if not s["valid"]:
             skipped.append({"folder": s["scan_folder"], "reason": "not run: marked invalid (" + "; ".join(s["invalid_reasons"]) + ")"})
@@ -459,7 +494,7 @@ def _tag(family: str, order: str) -> str:
     return f"{'fz' if family == 'frozen' else 'sh'}_{'auto' if order == 'automatic' else 'm'}"
 
 
-def scan_log(validated: dict, scans_root: Path, fetch: Path, plan: dict | None, primary_family: str = "frozen") -> tuple[list[dict], list[dict], list[dict]]:
+def scan_log(validated: dict, scans_root: Path, fetch: Path, plan: dict | None, primary_family: str = "frozen", derived_root: Path | None = None) -> tuple[list[dict], list[dict], list[dict]]:
     """(per-scan rows, per-item rows of every pipeline x order, failed rows).  A scan is read under the arm of its mode in each pipeline (guided: FROZEN1 / CAP, free: SEG / BASE)."""
     status = json.loads((fetch / "stage_status.json").read_text()) if (fetch / "stage_status.json").is_file() else {}
     cache: dict[tuple[str, str, str], dict[str, dict]] = {}
@@ -492,6 +527,12 @@ def scan_log(validated: dict, scans_root: Path, fetch: Path, plan: dict | None, 
                "cov_ring_pct": None if cov is None else cov["ring_pct"], "cov_min_item_pct": None if cov is None else cov["min_item_pct"],
                "cov_sectors_low_seen": None if cov is None else cov["sectors_low_seen"], "cov_cap_hit": None if cov is None else cov["cap_hit"],
                "cov_frames_dropped": None if cov is None else cov["frames_dropped"]}
+        if derived_root is not None:                       # frame subsampling: `frames` is the full scan (meta.json of the full scan, with its coverage summary), `frames_used` what the pipeline ran on
+            try:
+                dm = json.loads((Path(derived_root) / folder / "meta.json").read_text())
+            except (OSError, ValueError):
+                dm = {}
+            row["frames_used"] = dm.get("savedFrames") if isinstance(dm.get("savedFrames"), int) else None
         names: dict = {}
         for family, arms in FAMILIES.items():
             arm = arms[sc["mode"]] if sc["mode"] in arms else arms["guided"]
@@ -542,12 +583,13 @@ def scan_log_md(rows: list[dict], primary_family: str = "frozen") -> str:
     p, q = ("fz", "sh") if primary_family == "frozen" else ("sh", "fz")
     pn, qn = ("frozen", "shipped") if primary_family == "frozen" else ("shipped", "frozen")
     arms = lambda fam: f"{FAMILIES[fam]['guided']} on guided scans, {FAMILIES[fam]['free']} on free scans"      # noqa: E731
+    kept = lambda r: f" (kept {r['frames_used']})" if r.get("frames_used") else ""                                  # noqa: E731   frame subsampling: the frames the pipeline ran on
     L = [f"Columns after `valid`: for the {pn} pipeline ({arms(pn)}) the pose-refinement decision and the estimator of the automatic order / the masks-first order, "
          f"then the items (name: volume, mass, kcal) of both orders; then the items of the {qn} pipeline ({arms(qn)}).", "",
          f"| scan | plate | mode (sheet / meta) | stop | frames | covered % (end) | valid | refinement auto / M | estimator auto / M | status auto / M | {pn}: items, automatic | {pn}: items, masks-first | {qn}: items, automatic | {qn}: items, masks-first | flags |",
          "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
     for r in rows:
-        L.append(f"| {r['scan_folder']} | {r['plate_id']} | {r['mode_sheet']} / {r['guide_mode_meta'] or '-'} | {r['stop_reason'] or ''} | {f1(r['frames'])} | {f1(r['cov_completion_pct'], 0)} ({f1(r['cov_complete_at_end'])}) | "
+        L.append(f"| {r['scan_folder']} | {r['plate_id']} | {r['mode_sheet']} / {r['guide_mode_meta'] or '-'} | {r['stop_reason'] or ''} | {f1(r['frames'])}{kept(r)} | {f1(r['cov_completion_pct'], 0)} ({f1(r['cov_complete_at_end'])}) | "
                  f"{'yes' if r['scan_valid'] else 'no'} | {r[f'refine_{p}_auto'] or '-'} / {r[f'refine_{p}_m'] or '-'} | {r[f'estimator_{p}_auto'] or '-'} / {r[f'estimator_{p}_m'] or '-'} | "
                  f"{r[f'status_{p}_auto'] or '-'} / {r[f'status_{p}_m'] or '-'} | {r[f'items_{p}_auto']} | {r[f'items_{p}_m']} | {r[f'items_{q}_auto']} | {r[f'items_{q}_m']} | {r['flags']} |")
     return "\n".join(L) + "\n"
@@ -563,7 +605,7 @@ def failed_md(failed: list[dict]) -> str:
 
 
 def run_scoring(session_dir: Path, out: Path, fetch: Path, scans_root: Path, coordination: Path, label: str, boot: int, seed: int, a3: dict, plan: dict | None,
-                items_csv: Path, scans_csv: Path, plates_csv: Path | None, parts_csv: Path | None, rehearsal: bool = False) -> dict:
+                items_csv: Path, scans_csv: Path, plates_csv: Path | None, parts_csv: Path | None, rehearsal: bool = False, derived_root: Path | None = None) -> dict:
     """Every pipeline x stage order through the registered scorer (`score_combo`), then the per-scan log, the failed list and SUMMARY.md."""
     out.mkdir(parents=True, exist_ok=True)
     validated = sheet.validate_session(items_csv, scans_csv, plates_csv, scans_root)
@@ -577,7 +619,7 @@ def run_scoring(session_dir: Path, out: Path, fetch: Path, scans_root: Path, coo
             res = score_combo(validated, fetch / root, arms["guided"], arms["free"], pmode, parts, coordination, f"{label}, {family} pipeline, {order} order", boot, seed,
                               out / "tables" / family / order, a3.get("primary_pipeline"))
             tabs[(family, order)] = res["T"]
-    rows, items, failed = scan_log(validated, scans_root, fetch, plan, pfam or "frozen")
+    rows, items, failed = scan_log(validated, scans_root, fetch, plan, pfam or "frozen", derived_root)
     write_csv(out / "per_scan_log.csv", rows)
     (out / "per_scan_log.md").write_text("# Per-scan log (every pipeline and stage order)\n\n" + scan_log_md(rows, pfam or "frozen"))
     write_csv(out / "per_item_all.csv", items)
@@ -878,6 +920,13 @@ def main(argv=None) -> int:
     p.add_argument("--remote-session", required=True)
     p.add_argument("--gpu-shards", type=int)
     p.add_argument("--cost-model", type=Path)
+    p.add_argument("--only-plates", help="comma list of plate ids: only the scans of these plates are planned (the all-frame check of the first plate)")
+    fn = sub.add_parser("frame-n")
+    fn.add_argument("--prereg", type=Path, default=REPO / "docs" / "REAL_SESSION_PREREG.md")
+    fn.add_argument("--subsample", default="auto", help="auto | all | N")
+    fn.add_argument("--check-run", action="store_true", help="the all-frame check of the first plate: an explicit value may differ from the registered N")
+    fn.add_argument("--rehearsal", action="store_true")
+    fn.add_argument("--out", type=Path, help="write FRAME_N=<N|all> here (sourced by run_session.sh)")
     d = sub.add_parser("disk")
     d.add_argument("--out", type=Path, required=True)
     d.add_argument("--scans-root", type=Path, required=True)
@@ -899,6 +948,7 @@ def main(argv=None) -> int:
     s.add_argument("--boot", type=int, default=RS.BOOT_B)
     s.add_argument("--seed", type=int, default=RS.BOOT_SEED)
     s.add_argument("--rehearsal", action="store_true")
+    s.add_argument("--derived-root", type=Path, help="frame subsampling: the folder of derived scan folders the pipeline ran on (the scans root stays the full scans)")
     r = sub.add_parser("reproduce")
     r.add_argument("--fetch", type=Path, required=True)
     r.add_argument("--out", type=Path, required=True)
@@ -940,9 +990,17 @@ def main(argv=None) -> int:
         if not a3["registered"]:
             return EXIT_A3
         return 0
+    if a.cmd == "frame-n":
+        res = frame_handling(a3_gate(a.prereg), a.subsample, a.check_run, a.rehearsal)
+        print(res["message"])
+        if not res["ok"]:
+            return EXIT_A3
+        if a.out:
+            a.out.write_text(f"FRAME_N={'all' if res['n'] is None else res['n']}\n")
+        return 0
     if a.cmd == "plan":
         v = json.loads(a.validated.read_text())
-        plan = plan_session(v, a.scans_root, a.id, a.remote_session, a.gpu_shards, load_cost(a.cost_model))
+        plan = plan_session(v, a.scans_root, a.id, a.remote_session, a.gpu_shards, load_cost(a.cost_model), only_plates=[x for x in (a.only_plates or "").split(",") if x] or None)
         write_plan(plan, a.out)
         print(f"plan: {plan['n_scans']} scans to run ({plan['n_guided']} guided, {plan['n_free']} free; {plan['total_frames']} frames, {plan['total_bytes'] / 1024 ** 3:.2f} GB), "
               f"{len(plan['caps'])} GPU shard(s) {plan['caps']}, CPU arrays of {plan['nsh']}, {len(plan['skipped'])} skipped, limits {plan['limits']}")
@@ -955,7 +1013,7 @@ def main(argv=None) -> int:
     if a.cmd == "score":
         a3 = a3_gate(a.prereg)
         plan = json.loads(a.plan.read_text()) if a.plan and a.plan.is_file() else None
-        run_scoring(Path("."), a.out, a.fetch, a.scans_root, a.coordination, a.label, a.boot, a.seed, a3, plan, a.items, a.scans, a.plates, a.parts, a.rehearsal)
+        run_scoring(Path("."), a.out, a.fetch, a.scans_root, a.coordination, a.label, a.boot, a.seed, a3, plan, a.items, a.scans, a.plates, a.parts, a.rehearsal, a.derived_root)
         print(f"tables, per-scan log, failed list and SUMMARY.md written to {a.out}")
         return 0
     if a.cmd == "reproduce":

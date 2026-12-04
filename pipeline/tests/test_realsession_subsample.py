@@ -38,7 +38,7 @@ def _pose(az_deg: float, elev_deg: float, dist: float = 0.3) -> list[list[float]
 
 
 def make_scan(root: Path, name: str = "20261204_101530_p01_g1", times: list[float] | None = None, n: int = 200, low_from: float | None = 0.75, coverage: bool = True,
-              smooth: bool = True, voxels: bool = True, lose: int | None = None) -> Path:
+              smooth: bool = True, voxels: bool = True, lose: int | None = None, guide: str = "guided") -> Path:
     """A scan folder in the app's layout: steep orbit then low ring (low ring from the fraction `low_from` of the duration on), tiny files whose content names their index."""
     d = root / name
     for sub in ("rgb", "depth", "conf") + (("smooth_depth",) if smooth else ()):
@@ -60,7 +60,7 @@ def make_scan(root: Path, name: str = "20261204_101530_p01_g1", times: list[floa
         if smooth:
             (d / "smooth_depth" / f"{i:06d}.f32").write_bytes(np.full(6, i + 0.5, "<f4").tobytes())
     (d / "frames.jsonl").write_text("\n".join(json.dumps(r, separators=(",", ":")) for r in rows) + "\n")
-    meta = {"app": "FoodScan", "formatVersion": 1, "savedFrames": n, "scanMode": "plated", "guideMode": "guided", "device": "iPhone14,2", "finishedAt": "2026-12-04T16:15:30Z"}
+    meta = {"app": "FoodScan", "formatVersion": 1, "savedFrames": n, "scanMode": "plated", "guideMode": guide, "device": "iPhone14,2", "finishedAt": "2026-12-04T16:15:30Z"}
     if coverage:
         meta["coverage"] = {"schema": "coverage_summary_v1", "completionPercent": 93.5, "completeAtEnd": True, "scanSeconds": t1 - t0, "framesProcessed": n, "framesDropped": 3,
                             "sectorLowSeen": [True, False, True], "voxelDumpFile": "coverage_voxels.bin"}

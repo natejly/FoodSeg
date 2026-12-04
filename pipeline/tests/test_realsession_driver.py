@@ -490,6 +490,77 @@ def test_remote_collect_and_stage_status(tmp_path):
     assert cr["stages"]["run FROZEN1"]["seconds_per_frame"] == pytest.approx(225.1 / 292, abs=1e-3) and "run CAP" in cr["stages"]
 
 
+# ------------------------------------------------------------------------------------------------------------ frame handling (track MAIN/realsub)
+
+def test_a3_gate_reads_the_optional_frame_handling_clause(tmp_path):
+    base = A3_OK.format(pipe="FROZEN1", order="automatic")
+    p = tmp_path / "prereg.md"
+    for line, want in (("", None), ("**Frame handling:** N = 128 frames per scan, evenly in time", 128), ("**Frame handling:** N = all", "all"), ("Frame handling: N = 96", 96)):
+        p.write_text(base.replace("**Primary order:** automatic", "**Primary order:** automatic\n\n" + line))
+        g = D.a3_gate(p)
+        assert g["registered"] and g["frame_n"] == want and (want is None or str(want) in g["message"])
+    twice = base.replace("**Primary order:** automatic", "**Primary order:** automatic\n\n**Frame handling:** N = 128\n\nFrame handling: N = 128")
+    p.write_text(twice)
+    assert D.a3_gate(p)["registered"] and D.a3_gate(p)["frame_n"] == 128                                    # the same value twice is one choice
+    p.write_text(base.replace("**Primary order:** automatic", "**Primary order:** automatic\n\n**Frame handling:** N = 128\n\n**Frame handling:** N = 96"))
+    g = D.a3_gate(p)
+    assert not g["registered"] and "several different" in g["message"]                                       # two alternatives left in: refused like the pipeline lines
+    assert D.a3_gate(REPO / "docs" / "REAL_SESSION_A3_DRAFTS.md")["frame_n"] is None                         # the drafts are not registered
+
+
+def test_frame_handling_auto_explicit_conflict_and_the_allframe_check():
+    none = {"registered": False}
+    reg = {"registered": True, "frame_n": 128}
+    regall = {"registered": True, "frame_n": "all"}
+    noclause = {"registered": True, "frame_n": None}
+    assert D.frame_handling(none)["n"] is None and D.frame_handling(noclause)["n"] is None and "all frames" in D.frame_handling(noclause)["message"]
+    assert D.frame_handling(reg)["n"] == 128 and D.frame_handling(reg)["source"] == "A3" and D.frame_handling(regall)["n"] is None
+    assert D.frame_handling(reg, "128")["ok"] and D.frame_handling(none, "96")["n"] == 96 and D.frame_handling(none, "all")["n"] is None
+    for bad in ("96", "all"):
+        r = D.frame_handling(reg, bad)
+        assert not r["ok"] and "conflicts with the registered amendment A3" in r["message"]
+    assert not D.frame_handling(regall, "128")["ok"]
+    assert D.frame_handling(reg, "all", check_run=True)["ok"] and D.frame_handling(reg, "all", check_run=True)["n"] is None               # the all-frame check of the first plate
+    assert D.frame_handling(reg, "96", rehearsal=True)["ok"] and D.frame_handling(reg, "96", rehearsal=True)["n"] == 96
+    for bad in ("1", "0", "-5", "many", ""):
+        assert not D.frame_handling(none, bad)["ok"]
+
+
+def test_frame_n_command_writes_the_value_and_refuses_a_conflict(tmp_path):
+    p = tmp_path / "prereg.md"
+    p.write_text(A3_OK.format(pipe="CAP", order="masks-first").replace("**Primary order:**", "**Frame handling:** N = 96\n\n**Primary order:**"))
+    env = tmp_path / "frame_n.env"
+    assert D.main(["frame-n", "--prereg", str(p), "--out", str(env)]) == 0 and env.read_text() == "FRAME_N=96\n"
+    assert D.main(["frame-n", "--prereg", str(p), "--subsample", "128", "--out", str(env)]) == D.EXIT_A3
+    assert D.main(["frame-n", "--prereg", str(p), "--subsample", "all", "--check-run", "--out", str(env)]) == 0 and env.read_text() == "FRAME_N=all\n"
+    assert D.main(["frame-n", "--prereg", str(tmp_path / "missing.md"), "--out", str(env)]) == 0 and env.read_text() == "FRAME_N=all\n"
+
+
+def test_plan_only_plates_and_the_per_scan_log_shows_kept_frames(tmp_path):
+    root = tmp_path / "scans"
+    validated = {"scans": []}
+    for k, (name, mode, plate) in enumerate([("a1", "guided", "P01"), ("a2", "guided", "P01"), ("b1", "guided", "P02"), ("c1", "free", "p01")]):
+        _fake_scan(root, name, 2)
+        (root / name / "meta.json").write_text(json.dumps({"savedFrames": 100 + k}))
+        validated["scans"].append(_vs(name, mode, plate))
+    plan = D.plan_session(validated, root, "t", "/r/s", gpu_shards=2, only_plates=["P01"])
+    assert sorted(u["folder"] for u in plan["units"]) == ["a1", "a2", "c1"] and plan["skipped"] == []                # the other plates are neither planned nor listed as skipped
+    assert D.plan_session(validated, root, "t", "/r/s", gpu_shards=2)["n_scans"] == 4
+    # per-scan log: `frames` stays the full scan, `frames_used` is what the pipeline ran on (only with a derived root)
+    full, derived, fetch = tmp_path / "full", tmp_path / "derived", tmp_path / "fetch"
+    for d, saved in ((full, 900), (derived, 128)):
+        (d / "x1").mkdir(parents=True)
+        (d / "x1" / "meta.json").write_text(json.dumps({"savedFrames": saved, "guideMode": "guided"}))
+    (fetch / "root" / "runs").mkdir(parents=True)
+    (fetch / "root_m" / "runs").mkdir(parents=True)
+    v = {"scans": [{"scan_folder": "x1", "plate_id": "P01", "mode": "guided", "stop_reason": "covered", "valid": True, "invalid_reasons": [], "saved_frames": 900}]}
+    rows, _, _ = D.scan_log(v, full, fetch, None, "frozen", derived)
+    assert rows[0]["frames"] == 900 and rows[0]["frames_used"] == 128
+    assert "900 (kept 128)" in D.scan_log_md(rows, "frozen")
+    rows0, _, _ = D.scan_log(v, full, fetch, None, "frozen")
+    assert "frames_used" not in rows0[0] and "(kept" not in D.scan_log_md(rows0, "frozen")                      # without subsampling the log is as before
+
+
 def test_collector_reads_the_logs_of_both_job_prefixes_and_nothing_else(tmp_path):
     """The frame-subsampling measurement (track MAIN/realsub) runs the same chain under the job prefix rsub_ (rs_chain.sh JOB_PREFIX): its stage times and GPU markers are collected like those of rs_."""
     root, m = tmp_path / "s" / "root", tmp_path / "s" / "root_m"

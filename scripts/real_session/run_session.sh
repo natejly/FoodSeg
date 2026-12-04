@@ -21,7 +21,15 @@
 #   * amendment A3: the primary pipeline (what docs/CONFIRM_PREREG.md 7.4 ships) and the primary stage order are registered (`### A3` in docs/REAL_SESSION_PREREG.md with ONE `Primary pipeline:` line
 #     and ONE `Primary order:` line, no draft placeholder left)                                                                                     -> exit 6
 #   --rehearsal reports both gates and does not enforce them (the SAMPLE session of the rehearsal; the summary is labelled REHEARSAL).
-# Options:  --scans-root DIR  --out DIR (default SESSION_DIR/out)  --id ID (remote session id, default the folder name)  --stage all|validate|upload|early-upload|submit|wait|fetch|score
+# FRAME SUBSAMPLING (track MAIN/realsub; docs/REAL_SUBSAMPLE.md): the session's scans are 36-57 GB and the link is 0.75 MB/s, so before anything is uploaded each scan folder is replaced by a DERIVED folder of N frames chosen
+#   evenly in time (first and last kept, deterministic; pipeline/eval/realsession_subsample.py).  Only the derived folders are uploaded; the full scans are only read (they stay on this machine: a thesis deliverable).  The
+#   sheets are validated on the FULL scans (a scan needs at least 96 saved frames, whatever N is); the plan, the upload and the disk check use the derived folders; the per-scan log shows frames (full) and kept.
+#   --subsample auto|all|N   auto (default) = the N of the registered amendment A3 clause `Frame handling: N = ...`, else all frames; an explicit value that differs from the registered clause is refused (exit 6) except with --rehearsal
+#   --derived-root DIR       where the derived folders go (default SESSION/derived; they sit in DIR/n<N>/; free space is checked first, exit 3)
+#   --allframe-check PLATE   the check the clause prescribes: this plate's scans at ALL frames through the same chain under the remote id <id>_allframe_<plate> and the output folder out_allframe_<plate>; it is fetched, not scored,
+#                            and compared with the main run by scripts/real_session/subsample_report.py check
+#   --only-plates P01,P02    plan (and, for --stage early-upload, upload) only the scans of these plates
+# Options:  --subsample auto|all|N  --derived-root DIR  --allframe-check PLATE  --only-plates P01,..  --scans-root DIR  --out DIR (default SESSION_DIR/out)  --id ID (remote session id, default the folder name)  --stage all|validate|upload|early-upload|submit|wait|fetch|score
 #           --stage early-upload: needs no sheets; copies every FINISHED scan folder under the scans root to the cluster (skipping the ones already there, resuming a partial one) and starts NO pipeline; run it
 #           during the session, e.g. after each plate, so that less is left to copy after the last scan
 #           --coordination FILE  --gpu-shards N  --commit SHA (default HEAD)  --retry-errors (infrastructure failures only: redo cells that ended as error rows; logged)
@@ -40,6 +48,7 @@ usage() { awk 'NR > 1 && /^#/ {print; next} NR > 1 {exit}' "${BASH_SOURCE[0]}" |
 [ $# -ge 1 ] || usage
 SESSION=$(readlink -f "$1"); shift
 SCANS_ROOT=""; OUT=""; ID=""; STAGE=all; PREREG=""; COORD=/home/nate/Thesis/COORDINATION.md; SHARDS=""; COMMIT=HEAD; RETRY=0; REHEARSAL=0; NOWAIT=0; FORCE=""; PUBLISH=""
+SUBSAMPLE=auto; DERIVED_BASE=""; ONLY_PLATES=""; CHECK_PLATE=""
 while [ $# -gt 0 ]; do
   case $1 in
     --scans-root) SCANS_ROOT=$(readlink -f "$2"); shift 2;;
@@ -55,14 +64,19 @@ while [ $# -gt 0 ]; do
     --no-wait) NOWAIT=1; shift;;
     --force-step) FORCE="$FORCE $2"; shift 2;;
     --publish) PUBLISH=$(readlink -f -m "$2"); shift 2;;
+    --subsample) SUBSAMPLE=$2; shift 2;;
+    --derived-root) DERIVED_BASE=$(readlink -f -m "$2"); shift 2;;
+    --only-plates) ONLY_PLATES=$2; shift 2;;
+    --allframe-check) CHECK_PLATE=$2; shift 2;;
     -h|--help) usage;;
     *) echo "unknown option $1"; usage;;
   esac
 done
 case $STAGE in all|validate|upload|early-upload|submit|wait|fetch|score) ;; *) echo "bad --stage $STAGE"; usage;; esac
 [ -d "$SESSION" ] || { echo "no such session folder: $SESSION"; exit 64; }
-[ -n "$OUT" ] || OUT=$SESSION/out
-[ -n "$ID" ] || ID=$(basename "$SESSION")
+CHK=""; if [ -n "$CHECK_PLATE" ]; then CHK=_allframe_$(echo "$CHECK_PLATE" | tr 'A-Z' 'a-z'); ONLY_PLATES=$CHECK_PLATE; SUBSAMPLE=all; fi      # the all-frame check of one plate: its own remote id and output folder
+[ -n "$OUT" ] || OUT=$SESSION/out$CHK
+[ -n "$ID" ] || ID=$(basename "$SESSION")$CHK
 if [ -z "$SCANS_ROOT" ]; then if [ -d "$SESSION/scans" ]; then SCANS_ROOT=$SESSION/scans; else SCANS_ROOT=$SESSION; fi; fi
 ITEMS=$SESSION/items.csv; SCANS=$SESSION/scans.csv; PLATES=$SESSION/plates.csv; PARTS=$SESSION/parts.csv
 if [ "$STAGE" != early-upload ]; then   # the early upload needs no sheets
@@ -81,6 +95,32 @@ sheets_hash() { cat "$ITEMS" "$SCANS" $([ -f "$PLATES" ] && echo "$PLATES") $([ 
 
 log "run_session: session $SESSION  scans $SCANS_ROOT  out $OUT  id $ID  stage $STAGE  commit $COMMIT  rehearsal $REHEARSAL"
 
+# frame handling: the registered clause (A3 `Frame handling: N = ...`) or the explicit --subsample; a conflict is a refusal (exit 6)
+FN_ARGS=(--subsample "$SUBSAMPLE" --out "$OUT/frame_n.env")
+[ -n "$PREREG" ] && FN_ARGS+=(--prereg "$PREREG")
+[ -n "$CHECK_PLATE" ] && FN_ARGS+=(--check-run)
+[ "$REHEARSAL" = 1 ] && FN_ARGS+=(--rehearsal)
+DRV frame-n "${FN_ARGS[@]}" | tee -a "$LOG"
+frc=${PIPESTATUS[0]}
+[ "$frc" -eq 0 ] || { log "STOP: frame handling refused (exit $frc)"; exit "$frc"; }
+# shellcheck disable=SC1090
+. "$OUT/frame_n.env"
+UPLOAD_ROOT=$SCANS_ROOT; DERIVED_ROOT=""; DELETE_ARG=()
+if [ "$FRAME_N" != all ]; then DERIVED_ROOT=${DERIVED_BASE:-$SESSION/derived}/n$FRAME_N; UPLOAD_ROOT=$DERIVED_ROOT; DELETE_ARG=(--delete); fi
+SUB() { python3 -m eval.realsession_subsample "$@"; }
+# derive_step derive-session|derive-finished ARGS...: the derived folders (idempotent); exit 3 = not enough free disk, 1 = some scan could not be derived (it is then missing from the plan and listed as failed)
+derive_step() {
+  local rc
+  SUB "$@" --out "$DERIVED_ROOT" --n "$FRAME_N" | tee -a "$LOG"
+  rc=${PIPESTATUS[0]}
+  [ "$rc" -eq 3 ] && { log "STOP: not enough free disk for the derived folders in $DERIVED_ROOT (the full scans stay where they are; free space or pass --derived-root on a bigger disk)"; exit 3; }
+  [ "$rc" -eq 2 ] && { log "STOP: frame subsampling failed (see above)"; exit 2; }
+  [ "$rc" -eq 1 ] && log "WARNING: some scans could not be derived (listed above); they are not uploaded and the plan lists them as skipped"
+  return 0
+}
+# plate_ok FOLDER: with --only-plates, only folders of those plates (the scan-name convention ..._<plate lower>_<g|f><n>)
+plate_ok() { [ -z "$ONLY_PLATES" ] && return 0; local pl; for pl in ${ONLY_PLATES//,/ }; do case "$1" in *_"$(echo "$pl" | tr 'A-Z' 'a-z')"_[gf][0-9]) return 0;; esac; done; return 1; }
+
 need_cluster() {
   if ! rssh true 2>"$OUT/ssh_test.txt"; then log "STOP: the cluster does not answer on the sanctioned ssh form ($(head -c 200 "$OUT/ssh_test.txt")). The ssh control master is probably gone: renew it as described in docs/REAL_SESSION_DAY.md, test once, run the command again. Not retried."; exit 7; fi
 }
@@ -97,10 +137,10 @@ gate_check() {
 upload_one() {
   local folder=$1 marker sig t0 t1 bytes
   marker="$OUT/steps/upload/$folder.ok"
-  sig=$(find -L "$SCANS_ROOT/$folder" -type f ! -path '*/smooth_depth/*' ! -name coverage_voxels.bin -printf '%s\n' | awk '{n++; b+=$1} END{print n":"b}')
+  sig=$(find -L "$UPLOAD_ROOT/$folder" -type f ! -path '*/smooth_depth/*' ! -name coverage_voxels.bin -printf '%s\n' | awk '{n++; b+=$1} END{print n":"b}')
   if [ -f "$marker" ] && [ "$(cut -d' ' -f1 "$marker")" = "$sig" ] && ! forced upload; then return 0; fi
   t0=$(date +%s)
-  if rsync -az --skip-compress=jpg --partial --timeout=600 --exclude=smooth_depth --exclude=coverage_voxels.bin -e "$RSYNC_E" "$SCANS_ROOT/$folder/" "bouchet:$REMOTE/scans/$folder/"; then
+  if rsync -az --skip-compress=jpg --partial --timeout=600 --exclude=smooth_depth --exclude=coverage_voxels.bin "${DELETE_ARG[@]}" -e "$RSYNC_E" "$UPLOAD_ROOT/$folder/" "bouchet:$REMOTE/scans/$folder/"; then
     t1=$(date +%s); bytes=${sig#*:}
     echo "$sig $bytes $((t1 - t0))" > "$marker"
     log "uploaded $folder: $((bytes / 1048576)) MB in $((t1 - t0)) s ($(awk -v b="$bytes" -v t="$((t1 - t0 + 1))" 'BEGIN{printf "%.2f", b/1048576/t}') MB/s)"
@@ -114,13 +154,16 @@ if [ "$STAGE" = early-upload ]; then
   need_cluster
   rssh "mkdir -p $REMOTE/scans $REMOTE/root/lists $REMOTE/fetch" || { log "STOP: cannot create $REMOTE"; exit 7; }
   mkdir -p "$OUT/steps/upload"
+  [ "$FRAME_N" != all ] && derive_step derive-finished --scans-root "$SCANS_ROOT"
   tot=0; n=0
   for d in "$SCANS_ROOT"/*/; do
     folder=$(basename "$d")
     [ -f "$d/meta.json" ] && grep -q '"savedFrames"' "$d/meta.json" || continue
+    plate_ok "$folder" || continue
+    [ -f "$UPLOAD_ROOT/$folder/meta.json" ] || { log "not uploaded: $folder (no derived folder for it; see the messages above)"; continue; }
     n=$((n + 1)); upload_one "$folder"
   done
-  log "early upload: $n finished scan folder(s) under $SCANS_ROOT are on the cluster (no pipeline started)"
+  log "early upload: $n finished scan folder(s) under $SCANS_ROOT are on the cluster (no pipeline started)$([ "$FRAME_N" != all ] && echo "; frames per scan: $FRAME_N, derived folders in $DERIVED_ROOT")"
   exit 0
 fi
 
@@ -142,26 +185,33 @@ if [ -f "$OUT/chain/submitted.sha" ] && [ "$(cat "$OUT/chain/submitted.sha")" !=
 fi
 [ "$STAGE" = validate ] && { log "validate done"; exit 0; }
 
+# ---- 1b frame subsampling (before the plan, which reads the size of what will be uploaded; the validation above used the FULL scans)
+if [ "$FRAME_N" != all ]; then
+  log "step 1b frame subsampling: N = $FRAME_N frames per scan, evenly in time, first and last kept; derived folders in $DERIVED_ROOT, the full scans in $SCANS_ROOT are only read"
+  derive_step derive-session --validated "$OUT/validated.json" --scans-root "$SCANS_ROOT"
+fi
+
 # ---- 2 plan
 log "step 2 plan"
-PLAN_ARGS=(--validated "$OUT/validated.json" --scans-root "$SCANS_ROOT" --out "$OUT/plan" --id "$ID" --remote-session "$REMOTE")
+PLAN_ARGS=(--validated "$OUT/validated.json" --scans-root "$UPLOAD_ROOT" --out "$OUT/plan" --id "$ID" --remote-session "$REMOTE")
 [ -n "$SHARDS" ] && PLAN_ARGS+=(--gpu-shards "$SHARDS")
+[ -n "$ONLY_PLATES" ] && PLAN_ARGS+=(--only-plates "$ONLY_PLATES")
 DRV plan "${PLAN_ARGS[@]}" | tee -a "$LOG"
 [ "${PIPESTATUS[0]}" -eq 0 ] || { log "plan failed"; exit 64; }
 # shellcheck disable=SC1091
 . "$OUT/plan/plan.env"
-[ "$N_SCANS" -gt 0 ] || { log "STOP: no valid scan with a folder under $SCANS_ROOT"; exit 2; }
+[ "$N_SCANS" -gt 0 ] || { log "STOP: no valid scan with a folder under $UPLOAD_ROOT"; exit 2; }
 
 # ---- 3 disk + 4 upload
 if want upload || want submit || [ "$STAGE" = all ]; then
   need_cluster
   log "step 3 free disk"
   FREE_KB=$(rssh "df -Pk $S | tail -1 | awk '{print \$4}'")
-  DRV disk --out "$OUT" --scans-root "$SCANS_ROOT" --scans-bytes "$TOTAL_BYTES" --remote-free-kb "${FREE_KB:-0}" | tee -a "$LOG"
+  DRV disk --out "$OUT" --scans-root "$UPLOAD_ROOT" --scans-bytes "$TOTAL_BYTES" --remote-free-kb "${FREE_KB:-0}" | tee -a "$LOG"
   [ "${PIPESTATUS[0]}" -eq 0 ] || { log "STOP: not enough free disk (see above)"; exit 3; }
 fi
 if want upload || [ "$STAGE" = all ] || want submit; then
-  log "step 4 upload: $N_SCANS scans, $((TOTAL_BYTES / 1048576)) MB, one stream"
+  log "step 4 upload: $N_SCANS scans, $((TOTAL_BYTES / 1048576)) MB, one stream (about $(awk -v b="$TOTAL_BYTES" 'BEGIN{printf "%.1f", b/0.75e6/3600}') h at the measured 0.75 MB/s)$([ "$FRAME_N" != all ] && echo "; N = $FRAME_N frames per scan")"
   rssh "mkdir -p $REMOTE/scans $REMOTE/root/lists $REMOTE/fetch" || { log "STOP: cannot create $REMOTE"; exit 7; }
   mkdir -p "$OUT/steps/upload"
   while read -r folder; do
@@ -263,6 +313,11 @@ if want fetch || [ "$STAGE" = all ] || want score; then
 fi
 [ "$STAGE" = fetch ] && exit 0
 
+# the all-frame check of one plate is fetched, not scored: its tables would be a 1-plate session
+if [ -n "$CHECK_PLATE" ] && { want score || [ "$STAGE" = all ]; }; then
+  log "all-frame check of plate $CHECK_PLATE: fetched into $OUT/fetch, not scored. Compare it with the main run: python3 scripts/real_session/subsample_report.py check --main MAIN_OUT/fetch --full $OUT/fetch --plate $CHECK_PLATE --out DIR"
+  exit 0
+fi
 # ---- 9 score
 if want score || [ "$STAGE" = all ]; then
   log "step 9 gates, then score every pipeline x stage order"
@@ -270,6 +325,7 @@ if want score || [ "$STAGE" = all ]; then
   SCORE_ARGS=(--items "$ITEMS" --scans "$SCANS" "${PLATES_ARG[@]}" "${PARTS_ARG[@]}" --scans-root "$SCANS_ROOT" --fetch "$OUT/fetch" --out "$OUT/results" --plan "$OUT/plan/plan.json" --coordination "$COORD" --label "$ID")
   [ -n "$PREREG" ] && SCORE_ARGS+=(--prereg "$PREREG")
   [ "$REHEARSAL" = 1 ] && SCORE_ARGS+=(--rehearsal)
+  [ -n "$DERIVED_ROOT" ] && SCORE_ARGS+=(--derived-root "$DERIVED_ROOT")
   DRV score "${SCORE_ARGS[@]}" 2>&1 | tee -a "$LOG"
   [ "${PIPESTATUS[0]}" -eq 0 ] || { log "STOP: scoring failed"; exit 8; }
   DRV cost --fetch "$OUT/fetch" --plan "$OUT/plan/plan.json" --out "$OUT/results/cost.json" > "$OUT/results/cost.txt" 2>&1 || true
