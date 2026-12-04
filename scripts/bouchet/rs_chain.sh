@@ -10,12 +10,13 @@
 #   -> rs_kfb (one GPU job: kcal fallback of both orders) -> rs_collect (CPU: result files, stage status, stage times, accounting; DONE marker)
 # Every stage skips what exists, so submitting the chain again after a failure continues where it stopped (error rows stay unless RETRY_ERRORS=1: infrastructure failures only).
 # Job names rs_*, --nice 2000 (behind the frz_ / fm_ / vfz_ jobs), partition day (CPU) and gpu_rtx6000,gpu_h100,gpu_h200 (one GPU per GPU job).  Prints the job ids; $SESSION/LAST_JOB holds the last one.
-#   env: GPUA_TIME GPUB_TIME KFB_TIME CPU_TIME (Slurm wall limits, defaults 04:00:00 04:00:00 01:30:00 06:00:00)  RETRY_ERRORS  AFTER (job id the chain waits for)
+#   env: GPUA_TIME GPUB_TIME KFB_TIME CPU_TIME (Slurm wall limits, defaults 04:00:00 04:00:00 01:30:00 06:00:00)  CPU_MEM (memory of the whole-scan CPU arrays mid / run / m, default 32G: a cell's peak RSS
+#   is about 22.6 MB per frame, the plan sets it from the longest scan)  RETRY_ERRORS  AFTER (job id the chain waits for)
 set -euo pipefail
 CODE=${1:?CODE}; SESSION=$(readlink -f -m "${2:?SESSION}"); CAPS=${3:?CAPS}; NSH=${4:?NSH}
 S=${RS_REMOTE_S:-/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36}
 ROOT=$SESSION/root; M_ROOT=$SESSION/root_m
-GPUA_TIME=${GPUA_TIME:-04:00:00}; GPUB_TIME=${GPUB_TIME:-04:00:00}; KFB_TIME=${KFB_TIME:-01:30:00}; CPU_TIME=${CPU_TIME:-06:00:00}
+GPUA_TIME=${GPUA_TIME:-04:00:00}; GPUB_TIME=${GPUB_TIME:-04:00:00}; KFB_TIME=${KFB_TIME:-01:30:00}; CPU_TIME=${CPU_TIME:-06:00:00}; CPU_MEM=${CPU_MEM:-32G}
 case "$SESSION" in *frozen/confirm*|*confirmcap*|*nightgen2*) echo "FATAL: SESSION $SESSION is inside a sealed tree"; exit 1;; esac
 case "$SESSION" in "$S"/realready/*) ;; *) echo "FATAL: SESSION must be under $S/realready"; exit 1;; esac
 for cap in ${CAPS//,/ }; do test -s "$ROOT/lists/$cap.txt" || { echo "FATAL: missing or empty list $ROOT/lists/$cap.txt"; exit 1; }; done
@@ -31,11 +32,11 @@ JIDS=""
 note() { JIDS="${JIDS:+$JIDS,}$1"; }
 J_PREP=$(STAGE=prep $SB $(dep "$PREV") --array=0-$((NSH-1)) --job-name=rs_prep --time=$CPU_TIME "$CODE/scripts/bouchet/rs_cpu.sbatch"); note "$J_PREP"
 J_A=""; for cap in ${CAPS//,/ }; do j=$(MODE=a CAPS=$cap $SB $(dep "$J_PREP") --job-name=rs_gpu_a --time=$GPUA_TIME "$CODE/scripts/bouchet/rs_gpu.sbatch"); J_A="${J_A:+$J_A:}$j"; note "$j"; done
-J_MID=$(STAGE=mid $SB $(dep "$J_A") --array=0-$((NSH-1)) --job-name=rs_mid --time=$CPU_TIME "$CODE/scripts/bouchet/rs_cpu.sbatch"); note "$J_MID"
+J_MID=$(STAGE=mid $SB $(dep "$J_A") --array=0-$((NSH-1)) --job-name=rs_mid --time=$CPU_TIME --mem=$CPU_MEM "$CODE/scripts/bouchet/rs_cpu.sbatch"); note "$J_MID"
 J_B=""; for cap in ${CAPS//,/ }; do j=$(MODE=b CAPS=$cap $SB $(dep "$J_MID") --job-name=rs_gpu_b --time=$GPUB_TIME "$CODE/scripts/bouchet/rs_gpu.sbatch"); J_B="${J_B:+$J_B:}$j"; note "$j"; done
-J_RUN=$(STAGE=run $SB $(dep "$J_B") --array=0-$((NSH-1)) --job-name=rs_run --time=$CPU_TIME "$CODE/scripts/bouchet/rs_cpu.sbatch"); note "$J_RUN"
+J_RUN=$(STAGE=run $SB $(dep "$J_B") --array=0-$((NSH-1)) --job-name=rs_run --time=$CPU_TIME --mem=$CPU_MEM "$CODE/scripts/bouchet/rs_cpu.sbatch"); note "$J_RUN"
 J_MPREP=$(STAGE=mprep $SB $(dep "$J_RUN") --cpus-per-task=1 --mem=4G --job-name=rs_mprep --time=00:20:00 --output=$S/realready/logs/%x-%j.out "$CODE/scripts/bouchet/rs_cpu.sbatch"); note "$J_MPREP"
-J_M=$(STAGE=m $SB $(dep "$J_MPREP") --array=0-$((NSH-1)) --job-name=rs_m --time=$CPU_TIME "$CODE/scripts/bouchet/rs_cpu.sbatch"); note "$J_M"
+J_M=$(STAGE=m $SB $(dep "$J_MPREP") --array=0-$((NSH-1)) --job-name=rs_m --time=$CPU_TIME --mem=$CPU_MEM "$CODE/scripts/bouchet/rs_cpu.sbatch"); note "$J_M"
 J_KFB=$(MODE=kfb CAPS=$CAPS $SB $(dep "$J_M") --job-name=rs_kfb --time=$KFB_TIME "$CODE/scripts/bouchet/rs_gpu.sbatch"); note "$J_KFB"
 J_COL=$(STAGE=collect JOBS="$JIDS" $SB $(dep "$J_KFB") --cpus-per-task=1 --mem=8G --job-name=rs_collect --time=00:30:00 --output=$S/realready/logs/%x-%j.out "$CODE/scripts/bouchet/rs_cpu.sbatch")
 echo "$J_COL" > "$SESSION/LAST_JOB"

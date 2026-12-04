@@ -74,9 +74,9 @@ class Fake:
     def a3(self, pipe="FROZEN1", order="automatic"):
         self.prereg.write_text(self.prereg.read_text().replace("## 9. Reproduce", f"### A3, 2026-12-05: x\n\n**Primary pipeline:** {pipe}\n\n**Primary order:** {order}\n\n## 9. Reproduce"))
 
-    def run(self, *args, check=None):
+    def run(self, *args, check=None, **extra):
         env = dict(os.environ, RS_SSH=str(self.tmp / "fake_ssh"), RS_REMOTE_S=str(self.S), RS_DEPLOY=str(self.tmp / "fake_deploy.sh"), FAKE_STATE=str(self.state),
-                   PATH=f"{self.bin}:{os.environ['PATH']}")
+                   PATH=f"{self.bin}:{os.environ['PATH']}", **extra)
         p = subprocess.run(["bash", str(SCRIPT), str(self.session), "--coordination", str(self.coord), "--prereg", str(self.prereg), *args], capture_output=True, text=True, env=env, timeout=600)
         if check is not None:
             assert p.returncode == check, (p.returncode, p.stdout[-1500:], p.stderr[-800:])
@@ -164,6 +164,7 @@ def test_the_chain_is_submitted_in_the_documented_order(fake):
     assert all("--nice=2000" in ln and "--account=cpsc4900" in ln for ln in log)
     assert f"--dependency=afterany:{ids[0]}" in log[1] and f"--dependency=afterany:{ids[1]}:{ids[2]}:{ids[3]}:{ids[4]}" in log[5]          # every GPU job of a stage gates the next stage
     assert "--array=0-47" in log[0] and "--array=0-47" in log[5] and "--dependency=afterany:" + ids[len(log) - 2] in log[-1]
+    assert all("--mem=32G" in log[names.index(n)] for n in ("rs_mid", "rs_run", "rs_m")) and "--mem=" not in log[0]                  # whole-scan arrays get the memory of the plan
     assert any("CAPS=G00" in ln for ln in log) and any("CAPS=F00" in ln for ln in log) and (fake.remote / "root" / "lists" / "G00.txt").exists() and (fake.remote / "root" / "lists" / "F00.txt").exists()
     assert (fake.remote / "LAST_JOB").read_text().strip() == ids[len(log) - 1] and (fake.session / "out" / "chain" / "last_job").read_text().strip() == ids[len(log) - 1]
     g = (fake.remote / "root" / "lists" / "G00.txt").read_text()
@@ -216,3 +217,16 @@ def test_a_finished_chain_is_fetched_and_scored(fake):
     pub = fake.tmp / "pub"
     fake.run("--stage", "score", "--publish", str(pub), check=0)
     assert (pub / "SUMMARY.md").exists() and not list(pub.rglob("*.jpg")) and not list(pub.rglob("runs"))
+
+
+def test_the_fallback_wait_ends_with_done_or_says_the_chain_ended_without_it(fake):
+    """Without scripts/tools/cluster_wait.sh the script checks the DONE marker and the queue itself: a chain that left the queue without DONE is exit 8, one that wrote DONE goes on to fetch and score."""
+    fake.run("--rehearsal", "--no-wait", "--gpu-shards", "2", check=0)
+    quick = dict(RS_NO_CLUSTER_WAIT="1", RS_SETTLE_S="1", RS_POLL_S="1")
+    p = fake.run("--rehearsal", "--gpu-shards", "2", check=8, **quick)                                            # squeue shows nothing, no DONE
+    assert "ended without the DONE marker" in p.stdout and not (fake.session / "out" / "results" / "SUMMARY.md").exists()
+    (fake.state / "squeue").write_text("RUNNING\n")
+    import threading
+    threading.Timer(2.0, fake.finish_chain).start()                                                              # the chain finishes while the script is polling
+    p = fake.run("--rehearsal", "--gpu-shards", "2", check=0, **quick)
+    assert "the chain has finished" in p.stdout and (fake.session / "out" / "results" / "SUMMARY.md").exists()

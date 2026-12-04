@@ -195,7 +195,7 @@ if want submit || [ "$STAGE" = all ]; then
   fi
   if [ -z "${SKIP_SUBMIT:-}" ]; then
     log "submit the chain: caps $CAPS, CPU arrays $NSH"
-    OUTLINE=$(rssh "GPUA_TIME=$GPUA_TIME GPUB_TIME=$GPUB_TIME KFB_TIME=$KFB_TIME CPU_TIME=$CPU_TIME RETRY_ERRORS=$RETRY bash $CODE/scripts/bouchet/rs_chain.sh $CODE $REMOTE $CAPS $NSH" 2>&1) || { log "STOP: chain submission failed: $OUTLINE"; exit 7; }
+    OUTLINE=$(rssh "GPUA_TIME=$GPUA_TIME GPUB_TIME=$GPUB_TIME KFB_TIME=$KFB_TIME CPU_TIME=$CPU_TIME CPU_MEM=$CPU_MEM RETRY_ERRORS=$RETRY bash $CODE/scripts/bouchet/rs_chain.sh $CODE $REMOTE $CAPS $NSH" 2>&1) || { log "STOP: chain submission failed: $OUTLINE"; exit 7; }
     echo "$OUTLINE" | tee -a "$LOG"
     LAST=$(rssh "cat $REMOTE/LAST_JOB")
     echo "$LAST" > "$OUT/chain/last_job"; echo "$OUTLINE" > "$OUT/chain/jobs.txt"
@@ -222,15 +222,15 @@ elif want wait || [ "$STAGE" = all ] || want fetch || want score; then
     tries=0
     while true; do
       tries=$((tries + 1))
-      if [ -x "$REPO/scripts/tools/cluster_wait.sh" ]; then
+      if [ -z "${RS_NO_CLUSTER_WAIT:-}" ] && [ -x "$REPO/scripts/tools/cluster_wait.sh" ]; then
         bash "$REPO/scripts/tools/cluster_wait.sh" --jobs "$LAST" --marker "$REMOTE/fetch/DONE" --ignore-fail --max-minutes 110 --state-file "$OUT/wait.state" 2>&1 | tail -12 | tee -a "$LOG"
         wrc=${PIPESTATUS[0]}
       else
         wrc=4; end=$(( $(date +%s) + 110 * 60 ))
         while [ "$(date +%s)" -lt "$end" ]; do
           if rssh "test -f $REMOTE/fetch/DONE" 2>/dev/null; then wrc=0; break; fi
-          [ -z "$(rssh "squeue -h -j $LAST -o %T 2>/dev/null" | head -1)" ] && { sleep 20; rssh "test -f $REMOTE/fetch/DONE" 2>/dev/null && wrc=0 || wrc=2; break; }
-          sleep 60
+          [ -z "$(rssh "squeue -h -j $LAST -o %T 2>/dev/null" | head -1)" ] && { sleep "${RS_SETTLE_S:-20}"; rssh "test -f $REMOTE/fetch/DONE" 2>/dev/null && wrc=0 || wrc=2; break; }
+          sleep "${RS_POLL_S:-60}"
         done
       fi
       case $wrc in

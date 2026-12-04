@@ -61,6 +61,7 @@ SWAP = {"guided": "free", "free": "guided"}
 
 # measured on the two real scans (292 and 207 frames) in the single GPU job 35658155 (H200): seconds per frame; replaced by results/realsession/cost_model.json when it exists
 DEFAULT_COST = {"prep": 0.31, "dump_a": 0.45, "lift_a": 0.43, "bundle": 0.08, "dump_b": 0.09, "run": 0.77, "run_m": 0.77, "run_shipped": 0.45, "run_shipped_m": 0.45,
+                "cpu_mem_gb_per_frame": 0.0236, "cpu_mem_safety": 1.5, "cpu_mem_base_gb": 4.0,
                 "gpu_a_fixed_s": 110.0, "namer_per_scan_s": 5.0, "gpu_b_fixed_s": 270.0, "a5_per_scan_s": 10.0, "kfb_s": 300.0, "queue_wait_s": 180.0,
                 "source": "default: frozen real run 35658155 (H200), docs/FROZEN_CONFIG.md 8.3"}
 
@@ -305,10 +306,11 @@ def plan_session(validated: dict, scans_root: Path, session_id: str, remote_sess
     big = max((u["frames"] for u in units), default=0)
     est_cpu = big * max(cost["prep"], cost["lift_a"] + cost["bundle"], cost["run"] + cost["run_shipped"], cost["run_m"] + cost["run_shipped_m"])
     lim = lambda est, lo=2700.0: hms(min(12 * 3600.0, max(lo, 3.0 * est)))      # noqa: E731
+    mem_gb = max(32, int(math.ceil(cost["cpu_mem_base_gb"] + cost["cpu_mem_safety"] * cost["cpu_mem_gb_per_frame"] * big)))      # a cell's peak RSS grows with its frames (rehearsal: 22.6 MB per frame)
     plan = {"session_id": session_id, "remote_session": remote_session, "scans_root": str(scans_root), "n_scans": len(units), "total_frames": total_frames, "total_bytes": sum(u["bytes"] for u in units),
             "n_guided": len(by_mode["guided"]), "n_free": len(by_mode["free"]), "caps": caps, "nsh": nsh, "units": units, "skipped": skipped,
             "estimate_s": {"gpu_a_per_shard": est_a, "gpu_b_per_shard": est_b, "cpu_largest_scan_stage": est_cpu, "kfb": cost["kfb_s"]},
-            "limits": {"GPUA_TIME": lim(est_a), "GPUB_TIME": lim(est_b), "KFB_TIME": lim(cost["kfb_s"] + 120.0 * len(units) / 10), "CPU_TIME": lim(est_cpu, 3600.0)},
+            "limits": {"GPUA_TIME": lim(est_a), "GPUB_TIME": lim(est_b), "KFB_TIME": lim(cost["kfb_s"] + 120.0 * len(units) / 10), "CPU_TIME": lim(est_cpu, 3600.0), "CPU_MEM": f"{mem_gb}G"},
             "cost_model": cost.get("source")}
     return plan
 
@@ -440,7 +442,7 @@ def item_text(res: dict | None) -> str:
         return ""
     its = sorted(res["items"], key=lambda i: -(i.get("volume_pipeline_ml", i.get("volume_ml")) or 0))
     f = lambda x, d=1: "n/a" if x is None else f"{x:.{d}f}"          # noqa: E731
-    return " | ".join(f"{i.get('name')}: {f(i.get('volume_pipeline_ml', i.get('volume_ml')))} mL, {f(i.get('mass_g'))} g, {f(i.get('kcal'))} kcal" for i in its)
+    return "; ".join(f"{i.get('name')}: {f(i.get('volume_pipeline_ml', i.get('volume_ml')))} mL, {f(i.get('mass_g'))} g, {f(i.get('kcal'))} kcal" for i in its)         # no "|": it is a markdown cell
 
 
 def _tag(family: str, order: str) -> str:
@@ -545,7 +547,7 @@ def failed_md(failed: list[dict]) -> str:
         return "No scan failed: every valid scan has a usable result in every pipeline and stage order.\n"
     L = ["| scan | plate | mode | pipeline | order | arm | reason |", "|---|---|---|---|---|---|---|"]
     for r in failed:
-        L.append(f"| {r['scan_folder']} | {r['plate_id']} | {r['mode']} | {r['pipeline']} | {r['order']} | {r['arm']} | {r['reason']} |")
+        L.append(f"| {r['scan_folder']} | {r['plate_id']} | {r['mode']} | {r['pipeline']} | {r['order']} | {r['arm']} | {str(r['reason']).replace('|', '/').replace(chr(10), ' ')} |")
     return "\n".join(L) + "\n"
 
 

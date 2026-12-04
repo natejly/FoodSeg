@@ -352,8 +352,17 @@ def test_score_every_combination_writes_tables_log_and_failed_list(tmp_path):
     log = list(csv.DictReader((out / "per_scan_log.csv").open()))
     assert len(log) == 12 and log[0]["refine_fz_auto"] == "accepted" and log[0]["estimator_fz_auto"] == "carve" and log[0]["status_fz_m"] == "error" and log[0]["status_sh_m"] == "ok"
     assert log[0]["arm_fz_auto"] == "FROZEN1" and log[0]["arm_sh_auto"] == "CAP" and log[3]["mode_sheet"] == "free" and log[3]["arm_fz_auto"] == "SEG" and log[3]["arm_sh_auto"] == "BASE"
-    assert log[0]["items_fz_auto"].count("|") == 1 and "mL" in log[0]["items_fz_auto"] and log[0]["guide_mode_meta"] == "guided"
+    assert log[0]["items_fz_auto"].count("; ") == 1 and "|" not in log[0]["items_fz_auto"] and "mL" in log[0]["items_fz_auto"] and log[0]["guide_mode_meta"] == "guided"
     assert S.read_session_results.__module__ == "eval.realsession_score"                                          # the sealed module was not patched
+    for name in ("SUMMARY.md", "per_scan_log.md", "failed_scans.md"):                                             # every table row has as many cells as its header (no stray "|" in a cell)
+        lines = (out / name).read_text().splitlines()
+        for i, ln in enumerate(lines):
+            if ln.startswith("|---"):
+                n = ln.count("|")
+                row = i + 1
+                while row < len(lines) and lines[row].startswith("|"):
+                    assert lines[row].count("|") == n, (name, lines[row][:120])
+                    row += 1
 
 
 def test_score_combo_equals_realsession_bands_main_for_the_normal_case(tmp_path):
@@ -601,3 +610,17 @@ def test_score_combo_with_parts_equals_realsession_bands_main(tmp_path):
     assert (tmp_path / "mine" / "tables.json").read_text() == (tmp_path / "bands" / "tables.json").read_text()
     assert (tmp_path / "mine" / "tables.md").read_text() == (tmp_path / "bands" / "tables.md").read_text()
     assert "Two-part design" in (tmp_path / "mine" / "tables.md").read_text()
+
+
+def test_plan_memory_follows_the_longest_scan(tmp_path):
+    root = tmp_path / "scans"
+    for name, fr in (("short", 292), ("long", 1350)):
+        _fake_scan(root, name, 2)
+        (root / name / "meta.json").write_text(json.dumps({"savedFrames": fr}))
+    one = D.plan_session({"scans": [_vs("short", "guided", "P01")]}, root, "t", "/r/s")
+    two = D.plan_session({"scans": [_vs("short", "guided", "P01"), _vs("long", "guided", "P02")]}, root, "t", "/r/s")
+    assert one["limits"]["CPU_MEM"] == "32G"                                                             # a rehearsal-sized scan: the default
+    gb = int(two["limits"]["CPU_MEM"][:-1])
+    assert gb >= 1350 * 0.0226 + 4 and gb > 40                                                           # measured 22.6 MB per frame for the whole cell, with a safety factor
+    D.write_plan(two, tmp_path / "o")
+    assert dict(ln.split("=", 1) for ln in (tmp_path / "o" / "plan.env").read_text().splitlines())["CPU_MEM"] == two["limits"]["CPU_MEM"]
