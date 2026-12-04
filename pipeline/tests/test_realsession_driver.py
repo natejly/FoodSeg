@@ -284,6 +284,9 @@ def test_plan_shards_hold_one_mode_each_and_balance_frames(tmp_path):
     pb = D.plan_session(big, root, "t", "/r/s")
     assert len(pb["caps"]) == D.GPU_SHARD_MAX and sum(1 for c in pb["caps"] if c[0] == "F") >= 1 and sum(1 for c in pb["caps"] if c[0] == "G") >= 1
     assert len(D.plan_session({"scans": big["scans"][:1]}, root, "t", "/r/s")["caps"]) == 1
+    # CPU stages get at least 2 h and 4 x the estimate (rehearsal scale test: a stage ran 1.8 x slower than its single cells on a busy node); memory follows the largest scan
+    h, m, sec = (int(x) for x in pb["limits"]["CPU_TIME"].split(":"))
+    assert h * 3600 + m * 60 + sec >= max(7200, 4 * pb["estimate_s"]["cpu_largest_scan_stage"] - 1) and int(pb["limits"]["CPU_MEM"].rstrip("G")) >= 32
 
 
 def test_scan_size_counts_only_what_the_pipeline_reads(tmp_path):

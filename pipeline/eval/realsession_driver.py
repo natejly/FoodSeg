@@ -313,12 +313,14 @@ def plan_session(validated: dict, scans_root: Path, session_id: str, remote_sess
     big = max((u["frames"] for u in units), default=0)
     est_cpu = max(stage_s(cost, "prep", big), stage_s(cost, "lift_a", big) + stage_s(cost, "bundle", big), stage_s(cost, "run", big) + stage_s(cost, "run_shipped", big),
                   stage_s(cost, "run_m", big) + stage_s(cost, "run_shipped_m", big))
-    lim = lambda est, lo=2700.0: hms(min(12 * 3600.0, max(lo, 3.0 * est)))      # noqa: E731
+    lim = lambda est, lo=2700.0: hms(min(12 * 3600.0, max(lo, 3.0 * est)))      # noqa: E731   GPU stages and the kcal fallback: 3 x the estimate
+    # CPU stages: 4 x the estimate and at least 2 h: the whole-chain scale test ran the same stage (k = 4, 1168 frames) in 2616 s where the single cells summed to 1450 s (1.8 x, other jobs on the node), and a
+    # Slurm time-out kills every cell of the task that has not finished, which the analysis counts as a pipeline failure; a generous limit costs nothing
     mem_gb = max(32, int(math.ceil(cost["cpu_mem_base_gb"] + cost["cpu_mem_safety"] * cost["cpu_mem_gb_per_frame"] * big)))      # a cell's peak RSS grows with its frames (rehearsal: 22.6 MB per frame)
     plan = {"session_id": session_id, "remote_session": remote_session, "scans_root": str(scans_root), "n_scans": len(units), "total_frames": total_frames, "total_bytes": sum(u["bytes"] for u in units),
             "n_guided": len(by_mode["guided"]), "n_free": len(by_mode["free"]), "caps": caps, "nsh": nsh, "units": units, "skipped": skipped,
             "estimate_s": {"gpu_a_per_shard": est_a, "gpu_b_per_shard": est_b, "cpu_largest_scan_stage": est_cpu, "kfb": cost["kfb_s"]},
-            "limits": {"GPUA_TIME": lim(est_a), "GPUB_TIME": lim(est_b), "KFB_TIME": lim(cost["kfb_s"] + 120.0 * len(units) / 10), "CPU_TIME": lim(est_cpu, 3600.0), "CPU_MEM": f"{mem_gb}G"},
+            "limits": {"GPUA_TIME": lim(est_a), "GPUB_TIME": lim(est_b), "KFB_TIME": lim(cost["kfb_s"] + 120.0 * len(units) / 10), "CPU_TIME": hms(min(12 * 3600.0, max(7200.0, 4.0 * est_cpu))), "CPU_MEM": f"{mem_gb}G"},
             "cost_model": cost.get("source")}
     return plan
 

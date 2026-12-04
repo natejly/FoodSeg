@@ -1,0 +1,9 @@
+Reference-calorie check (kcal per 100 g of the TRUE name; the nutrition table at matching level L1b; the pipeline prices at the same level)
+
+| item | food | typed | table | matched row | verdict |
+|---|---|---|---|---|---|
+| P01a | kiwi | 61 | 61 | kiwi | OK |
+| P01b | sweet potato | 86 | 86 | sweet potato | OK |
+
+2 food items: 2 OK, 0 NOTE, 0 WARNING, 0 EMPTY.
+This compares the typed value with the table; it cannot tell whether the table row is the right food (A1 point 3): read the matched-row column.

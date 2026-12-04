@@ -1,0 +1,11 @@
+SAM 3 dump of the plate scan (20261017_212836_scan, 292 frames, 14 prompts = 4088 (frame, prompt) cells), compared with scripts/real_session/dump_compare.py (prompts matched by name).
+reference : $S/frozen/real/dump/R/20261017_212836_scan.npz  (the dump behind results/frozen/real and results/famm/real; 8B names ['kiwi', 'sweet potato'])
+rehearsal 1: $S/realready/sessions/sample_session/root/dump/R00/20261017_212836_scan.npz   (stage a on an RTX PRO 6000 Blackwell; the 8B namer returned ['sweet potato', 'kiwi'], i.e. the other order)
+rehearsal 2: $S/realready/sessions/sample_session2/root/dump/G00/20261017_212836_scan.npz  (stage a on an H200; names in the reference order)
+(S=/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36; the three files were copied with `ssh ... cat FILE > local.npz`, 14 MB each, and are not committed)
+
+rehearsal 1 against the reference: 1821 of 4088 (frame, prompt) cells differ (50 in the number of detections), 292 of 292 frames affected, at most 53144 mask pixels in a cell; same prompt order: False
+rehearsal 2 against the reference: 30 of 4088 (frame, prompt) cells differ (2 in the number of detections), 12 of 292 frames affected, at most 69 mask pixels in a cell; same prompt order: True
+
+Effect on the numbers (docs/REAL_SESSION_RUN.md section 7): automatic order, rehearsal 1: the four volumes identical to the reference to 6 decimals; masks-first order, rehearsal 1: 0.004-0.19 mL (0.07 %) away;
+both orders, rehearsal 2: the four volumes identical to the reference to 6 decimals.

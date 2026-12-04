@@ -1,0 +1,70 @@
+{
+ "20261017_212836_scan": {
+  "cap": "G00",
+  "set": "real",
+  "prep": true,
+  "names8b": true,
+  "dump": true,
+  "pass_a": true,
+  "bundle": true,
+  "a5": true,
+  "dumpb": true,
+  "frozen": {
+   "arm": "FROZEN1",
+   "run": true,
+   "masks": true,
+   "run_m": true,
+   "run_status": "ok",
+   "run_error": null,
+   "run_m_status": "ok",
+   "run_m_error": null
+  },
+  "shipped": {
+   "arm": "CAP",
+   "run": true,
+   "masks": true,
+   "run_m": true,
+   "run_status": "ok",
+   "run_error": null,
+   "run_m_status": "ok",
+   "run_m_error": null
+  },
+  "first_missing_frozen": null,
+  "first_missing_shipped": null,
+  "first_missing": null
+ },
+ "20261017_213105_scan": {
+  "cap": "F00",
+  "set": "real",
+  "prep": true,
+  "names8b": true,
+  "dump": true,
+  "pass_a": true,
+  "bundle": true,
+  "a5": true,
+  "dumpb": true,
+  "frozen": {
+   "arm": "SEG",
+   "run": true,
+   "masks": true,
+   "run_m": true,
+   "run_status": "ok",
+   "run_error": null,
+   "run_m_status": "ok",
+   "run_m_error": null
+  },
+  "shipped": {
+   "arm": "BASE",
+   "run": true,
+   "masks": true,
+   "run_m": true,
+   "run_status": "ok",
+   "run_error": null,
+   "run_m_status": "ok",
+   "run_m_error": null
+  },
+  "first_missing_frozen": null,
+  "first_missing_shipped": null,
+  "first_missing": null
+ }
+}

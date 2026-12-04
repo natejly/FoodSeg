@@ -65,7 +65,7 @@ def main(argv=None) -> int:
     ap.add_argument("--queue", type=Path, help="sacct -P -n --format=JobID,JobName,Partition,Eligible,Start,End,ElapsedRaw of the chains' jobs")
     ap.add_argument("--scale", type=Path)
     ap.add_argument("--full", type=Path)
-    ap.add_argument("--upload-log", type=Path, nargs="*", default=[])
+    ap.add_argument("--upload-log", nargs="*", default=[], help="LABEL=run_session.log (or just the path): the 'uploaded ...' lines of a log; the projection uses the transfers whose label contains 'az' (rsync -az, the script's method)")
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--cost-model-out", type=Path)
     a = ap.parse_args(argv)
@@ -177,18 +177,23 @@ def main(argv=None) -> int:
         L += ["", "Mean wait: " + "; ".join(f"{k} {statistics.fmean(v):.0f} s (n = {len(v)}, max {max(v):.0f} s)" for k, v in by_kind.items()) + ".", ""]
 
     # ---- upload
-    ups = []
-    for lg in a.upload_log:
-        for ln in Path(lg).read_text().splitlines():
-            m = re.search(r"uploaded (\S+): (\d+) MB in (\d+) s", ln)
-            if m:
-                ups.append((m.group(1), int(m.group(2)), int(m.group(3))))
+    ups = []                                                                              # (label, folder, MiB, seconds)
+    seen_up = set()
+    for spec in a.upload_log:
+        label, _, path = spec.rpartition("=")
+        label = label or "upload"
+        for ln in Path(path).read_text().splitlines():
+            m = re.search(r"^(\S+ \S+ \S+) uploaded (\S+): (\d+) MB in (\d+) s", ln)
+            if m and (m.group(1), m.group(2)) not in seen_up:                             # the same line can be in two logs
+                seen_up.add((m.group(1), m.group(2)))
+                ups.append((label, m.group(2), int(m.group(3)), int(m.group(4))))
+    moved = [u for u in ups if u[3] >= 10]                                                # a re-sync of a folder that is already there takes 1 s and moves nothing
+    az = [u for u in moved if "az" in u[0]] or moved
     if ups:
-        L += ["## 5. Upload to the cluster (one rsync stream)", "", "| scan | MiB | s | MiB/s |", "|---|---|---|---|"]
-        for n, mb, s in ups:
-            L.append(f"| {n} | {mb} | {s} | {mb / max(s, 1):.2f} |")
+        L += ["## 5. Upload to the cluster (one rsync stream)", "", "| method (log) | scan | MiB | s | MiB/s |", "|---|---|---|---|---|"]
+        for lab, n, mb, sec in ups:
+            L.append(f"| {lab} | {n} | {mb} | {sec} | {mb / max(sec, 1):.2f} |" if sec >= 10 else f"| {lab} | {n} | {mb} | {sec} | (already there: nothing moved) |")
         L.append("")
-
     # ---- scale test
     if scale or full:
         L += ["## 6. Scale test: pseudo-scans of k x 292 frames (the plate scan's frames repeated), one thread, 2 CPUs", ""]
@@ -209,8 +214,8 @@ def main(argv=None) -> int:
           f"= {cost.get('queue_wait_s', 0):.0f} s, 9 stages), and the upload on top, for the measured link.", "",
           "| frames per guided / free scan | GPU jobs | cluster hours (chain only) | GPU-hours | session size |", "|---|---|---|---|---|"]
     rate = None
-    if ups:
-        rate = sum(m for _, m, _ in ups) / sum(s for _, _, s in ups) * 1.048576          # MB/s of file bytes (the log prints MiB)
+    if az:
+        rate = sum(u[2] for u in az) / sum(u[3] for u in az) * 1.048576                  # MB/s of file bytes (the log prints MiB), the transfers of the script's own method
     for fg, ff, label in ((900, 300, "short (60 s / 20 s)"), (1125, 450, "nominal (75 s / 30 s)"), (1350, 600, "long (90 s / 40 s)")):
         for gj in (12, 4, 1):
             pr = D.project(cost, frames_guided=fg, frames_free=ff, gpu_jobs=gj)

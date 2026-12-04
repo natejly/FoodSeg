@@ -1,0 +1,48 @@
+{
+ "session_id": "sample_session2",
+ "remote_session": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/realready/sessions/sample_session2",
+ "scans_root": "/home/nate/data/foodseg_main/realready/sample_session2/scans",
+ "n_scans": 2,
+ "total_frames": 499,
+ "total_bytes": 438004334,
+ "n_guided": 1,
+ "n_free": 1,
+ "caps": [
+  "G00",
+  "F00"
+ ],
+ "nsh": 2,
+ "units": [
+  {
+   "folder": "20261017_212836_scan",
+   "plate": "P01",
+   "mode": "guided",
+   "frames": 292,
+   "bytes": 260992049,
+   "cap": "G00"
+  },
+  {
+   "folder": "20261017_213105_scan",
+   "plate": "P01",
+   "mode": "free",
+   "frames": 207,
+   "bytes": 177012285,
+   "cap": "F00"
+  }
+ ],
+ "skipped": [],
+ "estimate_s": {
+  "gpu_a_per_shard": 246.4,
+  "gpu_b_per_shard": 306.28,
+  "cpu_largest_scan_stage": 356.24,
+  "kfb": 300.0
+ },
+ "limits": {
+  "GPUA_TIME": "00:45:00",
+  "GPUB_TIME": "00:45:00",
+  "KFB_TIME": "00:45:00",
+  "CPU_TIME": "01:00:00",
+  "CPU_MEM": "32G"
+ },
+ "cost_model": "default: frozen real run 35658155 (H200), docs/FROZEN_CONFIG.md 8.3"
+}

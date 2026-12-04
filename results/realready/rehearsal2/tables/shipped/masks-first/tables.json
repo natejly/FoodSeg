@@ -1,0 +1,312 @@
+{
+ "status": {
+  "valid_volume_food_items": 2,
+  "plates_with_valid_items": 1,
+  "min_items": 20,
+  "min_plates": 10,
+  "primary_claim_allowed": false,
+  "rows": 4,
+  "scans_without_result": [],
+  "runner_errors": [],
+  "items_not_found": 0
+ },
+ "S0": [
+  {
+   "scan_folder": "20261017_212836_scan",
+   "plate_id": "P01",
+   "mode": "guided",
+   "repeat": 1,
+   "item_id": "P01a",
+   "food_name": "kiwi",
+   "status": "ok",
+   "vol_truth_ml": 90.49999952600469,
+   "vol_ml": 100.62991444300891,
+   "err_vol_pct": 11.193276210010865,
+   "vol_on_ml": null,
+   "err_vol_on_pct": null,
+   "mass_truth_g": 95.0,
+   "mass_g": 100.6299144430089,
+   "err_mass_pct": 5.926225729483052,
+   "mass_on_g": null,
+   "err_mass_on_pct": null,
+   "kcal_truth": 57.95,
+   "kcal": 61.38424781023543,
+   "err_kcal_pct": 5.926225729483049,
+   "scan_valid": true
+  },
+  {
+   "scan_folder": "20261017_212836_scan",
+   "plate_id": "P01",
+   "mode": "guided",
+   "repeat": 1,
+   "item_id": "P01b",
+   "food_name": "sweet potato",
+   "status": "ok",
+   "vol_truth_ml": 252.00000011919033,
+   "vol_ml": 259.46726094324083,
+   "err_vol_pct": 2.9631987383010525,
+   "vol_on_ml": null,
+   "err_vol_on_pct": null,
+   "mass_truth_g": 270.0,
+   "mass_g": 285.41398703756494,
+   "err_mass_pct": 5.7088840879870135,
+   "mass_on_g": null,
+   "err_mass_on_pct": null,
+   "kcal_truth": 232.2,
+   "kcal": 245.45602885230585,
+   "err_kcal_pct": 5.708884087987021,
+   "scan_valid": true
+  },
+  {
+   "scan_folder": "20261017_213105_scan",
+   "plate_id": "P01",
+   "mode": "free",
+   "repeat": 1,
+   "item_id": "P01a",
+   "food_name": "kiwi",
+   "status": "ok",
+   "vol_truth_ml": 90.49999952600469,
+   "vol_ml": 90.2630396337582,
+   "err_vol_pct": -0.261834136450354,
+   "vol_on_ml": null,
+   "err_vol_on_pct": null,
+   "mass_truth_g": 95.0,
+   "mass_g": 90.2630396337582,
+   "err_mass_pct": -4.986274069728213,
+   "mass_on_g": null,
+   "err_mass_on_pct": null,
+   "kcal_truth": 57.95,
+   "kcal": 55.0604541765925,
+   "err_kcal_pct": -4.986274069728218,
+   "scan_valid": true
+  },
+  {
+   "scan_folder": "20261017_213105_scan",
+   "plate_id": "P01",
+   "mode": "free",
+   "repeat": 1,
+   "item_id": "P01b",
+   "food_name": "sweet potato",
+   "status": "ok",
+   "vol_truth_ml": 252.00000011919033,
+   "vol_ml": 249.17366373813886,
+   "err_vol_pct": -1.1215620554423344,
+   "vol_on_ml": null,
+   "err_vol_on_pct": null,
+   "mass_truth_g": 270.0,
+   "mass_g": 274.09103011195276,
+   "err_mass_pct": 1.5151963377602822,
+   "mass_on_g": null,
+   "err_mass_on_pct": null,
+   "kcal_truth": 232.2,
+   "kcal": 235.71828589627935,
+   "err_kcal_pct": 1.5151963377602782,
+   "scan_valid": true
+  }
+ ],
+ "P1": {
+  "definition": "mean over valid items of the item-level signed volume error (mean over the item's valid guided scans), %",
+  "ci": {
+   "n": 2,
+   "n_clusters": 1,
+   "est": 7.078237474155959,
+   "lo": null,
+   "hi": null,
+   "reliable": false,
+   "method": "cluster-robust t (CR1), G-1 df"
+  },
+  "ci_bootstrap": {
+   "n": 2,
+   "n_clusters": 1,
+   "est": 7.078237474155959,
+   "lo": null,
+   "hi": null,
+   "reliable": false
+  },
+  "verdict": "NOT ESTIMABLE (fewer than 2 plates)",
+  "n_items": 2,
+  "n_plates": 1,
+  "margin_pct": 5.0,
+  "primary_claim_allowed": false,
+  "procedure_gate": "NOT RUN",
+  "bands": [
+   {
+    "role": "PRIMARY",
+    "band_pct": 5.0,
+    "verdict": "NOT ESTIMABLE (fewer than 2 plates)",
+    "ci_lo": null,
+    "ci_hi": null
+   },
+   {
+    "role": "SECONDARY",
+    "band_pct": 3.0,
+    "verdict": "NOT ESTIMABLE (fewer than 2 plates)",
+    "ci_lo": null,
+    "ci_hi": null
+   }
+  ],
+  "verdict_secondary": "NOT ESTIMABLE (fewer than 2 plates)"
+ },
+ "P2": {
+  "scan_level_abs_median": {
+   "n": 2,
+   "n_clusters": 1,
+   "est": 7.078237474155959,
+   "lo": null,
+   "hi": null,
+   "reliable": false
+  },
+  "scan_level_abs_mean": {
+   "n": 2,
+   "n_clusters": 1,
+   "est": 7.078237474155959,
+   "lo": null,
+   "hi": null,
+   "reliable": false
+  },
+  "item_level_abs_median": {
+   "n": 2,
+   "n_clusters": 1,
+   "est": 7.078237474155959,
+   "lo": null,
+   "hi": null,
+   "reliable": false
+  },
+  "share_within_pct": {
+   "3": 0.5,
+   "5": 0.5,
+   "10": 0.5
+  },
+  "n_scans": 2
+ },
+ "P1_missing_as_minus100": {
+  "n": 2,
+  "n_clusters": 1,
+  "est": 7.078237474155959,
+  "lo": null,
+  "hi": null,
+  "reliable": false
+ },
+ "P1_without_piles": {
+  "n": 2,
+  "n_clusters": 1,
+  "est": 7.078237474155959,
+  "lo": null,
+  "hi": null,
+  "reliable": false
+ },
+ "strata_shape": {
+  "round": {
+   "n_items": 2,
+   "mean_signed": 7.078237474155959,
+   "mean_abs": 7.078237474155959
+  }
+ },
+ "S1": {
+  "n_items": 2,
+  "n_plates": 1,
+  "abs_error_free_minus_guided": {
+   "n": 2,
+   "n_clusters": 1,
+   "est": -6.386539378209615,
+   "lo": null,
+   "hi": null,
+   "reliable": false
+  },
+  "signed_free_minus_guided": {
+   "n": 2,
+   "n_clusters": 1,
+   "est": -7.7699355701023025,
+   "lo": null,
+   "hi": null,
+   "reliable": false
+  },
+  "guided_mean_abs": 7.078237474155959,
+  "free_mean_abs": 0.6916980959463442,
+  "note": "free = steep orbit only, guide hidden; guided = steep orbit + low ring with the guide: the contrast is the whole capture package"
+ },
+ "S2": {
+  "mass": {
+   "n_items": 2,
+   "signed": {
+    "n": 2,
+    "n_clusters": 1,
+    "est": 5.817554908735033,
+    "lo": null,
+    "hi": null,
+    "reliable": false
+   },
+   "abs_median": {
+    "n": 2,
+    "n_clusters": 1,
+    "est": 5.817554908735033,
+    "lo": null,
+    "hi": null,
+    "reliable": false
+   }
+  },
+  "kcal": {
+   "n_items": 2,
+   "signed": {
+    "n": 2,
+    "n_clusters": 1,
+    "est": 5.817554908735035,
+    "lo": null,
+    "hi": null,
+    "reliable": false
+   },
+   "abs_median": {
+    "n": 2,
+    "n_clusters": 1,
+    "est": 5.817554908735035,
+    "lo": null,
+    "hi": null,
+    "reliable": false
+   }
+  },
+  "note": "mass error is against the weighed mass (mean of before and after); kcal error against weighed mass x kcal_per_100g of the sheet"
+ },
+ "S3": {
+  "status": "ok",
+  "n_items": 2,
+  "accuracy": 1.0
+ },
+ "S4": {
+  "n_items": 0,
+  "cv_median": {
+   "n": 0,
+   "n_clusters": 0,
+   "est": null,
+   "lo": null,
+   "hi": null,
+   "reliable": false
+  },
+  "cv_mean": {
+   "n": 0,
+   "n_clusters": 0,
+   "est": null,
+   "lo": null,
+   "hi": null,
+   "reliable": false
+  },
+  "range_pct_max": null,
+  "reference": "frame-subset CV about 1 % and between-scan SD about 5 %: results/realcheck/sizing.json (2 scans, 4 items)"
+ },
+ "S5": {
+  "label": "ASIDE: learned correction ON vs OFF",
+  "n_items": 0,
+  "note": "the runner did not report the ON value"
+ },
+ "controls": {
+  "scans": 0,
+  "scans_without_result": 0,
+  "scans_with_false_items": 0,
+  "false_items": 0,
+  "false_volume_ml": []
+ },
+ "calibration": {
+  "n_scans": 0,
+  "signed_err_pct": [],
+  "procedure_check_pct": []
+ }
+}
