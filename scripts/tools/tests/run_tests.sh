@@ -83,6 +83,18 @@ group lag; if want; then
   [ "$(sacct_at 3)" = 1 ]; check "sacct was asked again at poll 3 although the queue count was unchanged since poll 2" $?
 fi
 
+group states; if want; then
+  echo "[$G] every failure state ends the wait with exit 2, COMPLETED does not"
+  for pair in 35730150:OUT_OF_MEMORY:0:125 35730151:NODE_FAIL:1:0 35730152:PREEMPTED:0:0 35730153:DEADLINE:0:0 35730154:BOOT_FAIL:0:0 35730156:CANCELLED:0:0 35730157:TIMEOUT:0:0; do
+    id=${pair%%:*}; rest=${pair#*:}; st=${rest%%:*}; ex=${rest#*:}
+    run_wait states --jobs "$id"; is_rc 2; has "$id"; has "$st exit $ex"
+  done
+  run_wait states --jobs 35730155
+  is_rc 0; has "COMPLETED"
+  run_wait states --jobs 35730150,35730151,35730152,35730153,35730154,35730155,35730156,35730157 --ignore-fail
+  is_rc 0; has "7 failure(s) ignored"; lines_le 12
+fi
+
 group dependency; if want; then
   echo "[$G] DependencyNeverSatisfied / cancelled dependent"
   run_wait dependency --chain 35730019,35730020
