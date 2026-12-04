@@ -1,0 +1,59 @@
+#!/bin/bash
+#SBATCH --account=cpsc4900
+#SBATCH --partition=day
+#SBATCH --job-name=ccap_cpu
+#SBATCH --cpus-per-task=4
+#SBATCH --mem=16G
+#SBATCH --time=06:00:00
+#SBATCH --output=/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/confirmcap/logs/%x-%A_%a.out
+# CONFIRM capture, CPU stages (docs/CONFIRM_CAPTURE.md; no GPU, no images shown).  env: CODE, STAGE, OUT (default $S/confirmcap), SRC ("manifest" default or "rows:<file>"), ARM (default T2)
+#   STAGE=variants  lidar_v3b nominal + high variants of the T2 scans (raw frames kept by the render), the high variant of the STOCK scans from the generation chain's raw frames (read-only), a symlink
+#                   to the chain's own nominal variant; deletes the T2 raw frames once both T2 variants of a scene exist.  Array: --array=0-N shards scenes (SHARDS=N+1).
+#   STAGE=qa        QA of both captures of every scene with a T2 scan (+ synth.qa_gate on the T2 scans, no sheets) -> $OUT/qa/<sid>.json
+#   STAGE=lists     $OUT/lists/confirm_plates_both.txt + confirmcap_summary.json (deterministic function of the manifest and the QA JSONs)
+#   STAGE=valvariants / validate   (VALIDATION on NON-sealed scenes only, SRC=rows:<file>): variants of the validation scenes (stock and T2 from the raw frames), then the validation record
+#                   $OUT/validation.json (T0 reproduction, T2 QA, comparison with an existing T2 root REF_T2, variant checks) and contact sheets of the non-sealed scenes (pictures: never for CONFIRM)
+set -uo pipefail
+P=/nfs/roberts/project/cpsc4900/cpsc4900_njl36; S=/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36
+CODE=${CODE:?}; STAGE=${STAGE:?}; OUT=${OUT:-$S/confirmcap}; SRC=${SRC:-manifest}; ARM=${ARM:-T2}; MANIFEST=${MANIFEST:-$S/nightgen2/manifest.jsonl}
+case "$SRC" in rows:*) SRCARGS="--rows ${SRC#rows:}";; *) SRCARGS="--manifest $MANIFEST";; esac
+GEN=${GEN:-$S/nightgen2/gen}
+module load miniconda >/dev/null 2>&1; source activate $P/envs/thesis
+export PYTHONPATH=$CODE:$CODE/pipeline; cd $CODE/pipeline; mkdir -p $OUT/lists $OUT/qa $OUT/var $OUT/logs
+echo "code $(cat $CODE/COMMIT) stage $STAGE out $OUT src $SRC $(date -Is)"
+list_t2() { for d in $OUT/$ARM/scans/s9*; do [ -f $d/gt.json ] && basename $d; done; }
+case "$STAGE" in
+  variants)
+    N=${SHARDS:-1}; K=${SLURM_ARRAY_TASK_ID:-0}
+    list_t2 > $OUT/lists/t2_scans_$K.txt
+    # T2 variants first (they need the raw frames the render kept), then the stock high variant for the same scenes (nominal: link to the chain's own)
+    python -m eval.confirmcap variants --gen $OUT/$ARM --label $ARM --scenes $OUT/lists/t2_scans_$K.txt --out $OUT/var --variants v3b_nom,v3b_high --shard $K/$N --delete-raw; rc1=$?
+    python -m eval.confirmcap variants --gen $GEN --label stock --scenes $OUT/lists/t2_scans_$K.txt --out $OUT/var --variants v3b_high --shard $K/$N; rc2=$?
+    exit $(( rc1 | rc2 ));;
+  qa)
+    list_t2 > $OUT/lists/t2_scans.txt
+    python -m synth.qa_gate $(for s in $(cat $OUT/lists/t2_scans.txt); do echo $OUT/$ARM/scans/$s; done) --out $OUT/qa_gate --assets $S/poolwide/v2/pool_v2_index.jsonl --workers 4 > $OUT/logs/qa_gate.log 2>&1
+    tail -n 3 $OUT/logs/qa_gate.log
+    python -m eval.confirmcap qa $SRCARGS --out $OUT --arm $ARM --qa-dir $OUT/qa --gate-dir $OUT/qa_gate --workers 4;;
+  lists)
+    python -m eval.confirmcap lists --manifest $MANIFEST --out $OUT --qa-dir $OUT/qa --var $OUT/var --dest $OUT/lists --arm $ARM;;
+  valvariants)
+    ROWS=${SRC#rows:}; rc=0
+    while IFS=$'\t' read -r sid pool stock_root rest; do
+      [ -z "$sid" ] && continue; case "$sid" in \#*) continue;; esac
+      echo $sid > $OUT/lists/val_one.txt
+      [ -f $OUT/$ARM/scans/$sid/gt.json ] || { echo "no $ARM scan for $sid"; continue; }
+      python -m eval.confirmcap variants --gen $OUT/$ARM --label $ARM --scenes $OUT/lists/val_one.txt --out $OUT/var --variants v3b_nom,v3b_high --delete-raw || rc=1
+      python -m eval.confirmcap variants --gen $stock_root --label stock --scenes $OUT/lists/val_one.txt --out $OUT/var --variants v3b_nom,v3b_high || rc=1
+    done < $ROWS
+    exit $rc;;
+  validate)
+    ROWS=${SRC#rows:}; REF_T2=${REF_T2:-$S/lowring/arms/T2}
+    python -m eval.confirmcap validate --rows $ROWS --out $OUT --json $OUT/validation.json --ref-t2 $REF_T2 --var $OUT/var
+    mkdir -p $OUT/sheets
+    while IFS=$'\t' read -r sid pool stock_root rest; do
+      [ -z "$sid" ] && continue; case "$sid" in \#*|s990*|s991*) continue;; esac     # pictures only for NON-sealed scenes
+      for A in T0 T2; do [ -f $OUT/$A/scans/$sid/gt.json ] && python -m eval.lowring_qa --scan $OUT/$A/scans/$sid --stock $stock_root/scans/$sid --sheet $OUT/sheets/${A}_$sid.jpg --json $OUT/sheets/qa_${A}_$sid.json > /dev/null; done
+    done < $ROWS;;
+  *) echo "unknown STAGE $STAGE"; exit 2;;
+esac

@@ -1,0 +1,881 @@
+"""CONFIRM capture (docs/CONFIRM_CAPTURE.md): the low-ring second capture (arm T2 of docs/LOW_RING.md) of every accepted PLATE scene of the sealed nightgen2 CONFIRM set, generation + automatic QA only.
+
+THE CONFIRM SET IS SEALED.  Nothing here shows an image, runs a volume / segmentation / naming method or computes an accuracy number: the checks are file integrity (a JPEG / PNG must decode,
+that is all), counts, pose gates against the scene's own spec, and numeric equality of the shared frames' sensor records with the stock capture.  `eval.lowring_qa.contact_sheet`
+and `synth.qa_gate --sheet` write pictures: never call them on a CONFIRM scene.
+
+A job table row (TSV, columns COLS) holds everything `synth.batch --lowring ARM --from-settled STOCK_ROOT` needs to replay one settled scene; for the CONFIRM set the rows are built from
+the nightgen2 manifest (`rows`), for the validation on non-sealed scenes from a hand-written table (results/confirmcap/validation_rows.tsv).  Commands (all CPU except the render itself):
+
+  rows      --manifest M [--out F]          accepted PLATE CONFIRM scenes -> job table rows (deterministic: sorted by scene id)
+  claim     (--manifest M | --rows F) --out OUT --arms "T2" --job ID      one claimable (arm, scene) as a row + arm column (exit 1: nothing left); atomic claim dirs under OUT/state
+  cmd       --row ROW --arm T2 --out OUT --code CODE --blender B          the synth.batch arguments, NUL separated (testable: the sbatch does `mapfile -d ''`)
+  finish    --sid S --arm T2 --out OUT --rc N [--max-fails 2]             after a render: done marker, failure count, dead marker with the reason from OUT/<arm>/failed/<sid>.log
+  qa        (--manifest M | --rows F) --out OUT --arm T2 [--qa-dir D] [--workers N]  automatic QA of both captures of every scene with a T2 scan (per-scene JSON in QA-DIR)
+  variants  --gen ROOT --label T2|stock --scenes F --out VAR --variants v3b_nom,v3b_high [--shard I/N] [--delete-raw]     lidar_v3b variants (CPU; eval.lidarsim_refinalize.build)
+  lists     --manifest M --out OUT --qa-dir D --dest DIR                   confirm_plates_both.txt + confirmcap_summary.json (a pure function of the manifest and the QA JSONs)
+  retry-dead --out OUT [--arm T2]                                          clear the dead markers (a deterministic failure is retried only on request)
+  validate  --rows F --out OUT --json J [--ref-t2 ROOT]                      validation of the adapted path on NON-sealed scenes (T0 reproduction, T2 QA, comparison with an existing T2)
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import os
+import shutil
+import sys
+import time
+import traceback
+from collections import Counter
+from pathlib import Path
+
+S = os.environ.get("CCAP_S", "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36")
+P = os.environ.get("CCAP_P", "/nfs/roberts/project/cpsc4900/cpsc4900_njl36")
+NG2 = f"{S}/nightgen2"
+
+COLS = ("sid", "pool", "stock_root", "assets", "plan", "collision", "rejects", "seed", "layout", "gap", "recipe", "set")
+ARM = "T2"
+N_STOCK, N_LOW = 24, 8
+CONFIRM_SID_RANGE = (990000, 992000)        # s990000-s991999: CONFIRM v1 (s9900xx, plate re-plan s9902xx) and v2 (s9910xx, s9912xx); never rendered by the validation path
+GAP_DEFAULT = "0.1 0.4"                     # nightgen2 config.env GAP (the manifest has gap_mm null for sparse scenes)
+STALE_S = 75 * 60                           # a claim older than this without a result is reclaimed (render cap 45 min + slack)
+MAX_FAILS = 2
+
+NG2_CFG = {"pool": "ng2", "stock_root": f"{NG2}/gen", "plan": f"{NG2}/plan/plan.json", "assets": f"{NG2}/plan/assets_{{set}}.jsonl",
+           "collision": f"{S}/poolwide/collision_v2", "rejects": f"{S}/poolwide/v2/asset_rejects_v2.json"}
+
+# gates (fixed before any CONFIRM scene is rendered; calibrated on the DEV pilot numbers of results/lowring/pilot/qa_T2_*.json: low elevation 12.8-25.1 deg, rim clearance >= 0.202 m, camera z >= 0.097 m)
+LOW_EL_RANGE_DEG = (10.0, 30.0)             # design 20 deg + clip(N(0, 2), +-4) + the framing shift of the hand-held jitter (21 DEV plates: 12.8-27.4)
+LOW_EL_REC_RANGE_DEG = (16.0, 24.0)         # the generator's own record (before the framing shift)
+LOW_EL_POSE_VS_REC_DEG = 8.0                # pose-derived elevation vs recorded elevation
+RIM_CLEAR_MIN_M = 0.19                      # design 0.20 m (the framing shift moves the eye by up to ~16 mm)
+DIST_MAX_M = 0.52
+CAM_Z_MIN_M = 0.04
+SHARED_DEPTH_TOL_M, SHARED_DEPTH_PX_SHARE = 1e-3, 5e-4      # shared stock frames: share of clean-depth pixels off by more than 1 mm must stay below 0.05 % per frame
+SHARED_MASK_PX = 50                                          # label pixels that differ per shared frame (GPU float nondeterminism moves a few edge pixels: DEV <= 4)
+POSE_TOL_M, POSE_TOL_DEG = 1e-6, 1e-6
+ITEM_VOLATILE = {"frames_visible", "visible_surface_frac", "contact_surface_frac"}      # per-item numbers that depend on the frame set
+GT_SAME_KEYS = ("scene_id", "synthetic", "preset", "distractors", "phone_camera", "container", "table_plane_arkit", "world_to_arkit", "total_volume_ml", "lidar_params", "pose_noise")
+PROV_SAME_KEYS = ("seed", "scene_index", "res_scale", "spp", "preset_args", "noise_profile", "recipe", "mesh_only", "generator_version")
+
+
+# ------------------------------------------------------------------------------------------------------------------------ small helpers
+def read_json(p) -> dict:
+    return json.loads(Path(p).read_text())
+
+
+def read_jsonl(p) -> list[dict]:
+    return [json.loads(ln) for ln in Path(p).read_text().splitlines() if ln.strip()]
+
+
+def sid_num(sid: str) -> int:
+    return int(str(sid).lstrip("s"))
+
+
+def is_confirm_sid(sid: str) -> bool:
+    return CONFIRM_SID_RANGE[0] <= sid_num(sid) < CONFIRM_SID_RANGE[1]
+
+
+def _same(a, b) -> bool:
+    f = lambda o: json.dumps(o, sort_keys=True, default=lambda x: x.tolist() if hasattr(x, "tolist") else str(x))     # noqa: E731
+    return f(a) == f(b)
+
+
+def sha256_text(s: str) -> str:
+    return hashlib.sha256(s.encode()).hexdigest()
+
+
+# ------------------------------------------------------------------------------------------------------------------------ which scenes
+def accepted_plate_confirm(rows: list[dict]) -> list[dict]:
+    """Manifest rows of the accepted PLATE scenes of the CONFIRM set, one per scene (the accepted attempt), sorted by scene id.  A bowl never qualifies (plates only, owner's rule)."""
+    best: dict[str, dict] = {}
+    for r in rows:
+        if r.get("status") != "accepted" or r.get("set") != "confirm":
+            continue
+        if (r.get("container") or {}).get("kind") != "plate":
+            continue
+        sid = r["scene"]
+        if not is_confirm_sid(sid):
+            raise ValueError(f"manifest row of {sid} says set confirm but the id is outside the CONFIRM range")
+        if sid not in best or int(r.get("attempt", 0)) > int(best[sid].get("attempt", 0)):
+            best[sid] = r
+    return [best[s] for s in sorted(best)]
+
+
+def row_from_manifest(r: dict, cfg: dict | None = None) -> dict:
+    """The job table row of one accepted manifest row.  `seed_arg` of the manifest is the EFFECTIVE render seed (seed0 + 1000 x attempt: 1992 for a retried recipe-v2 scene), which is also what gt.json records."""
+    cfg = cfg or NG2_CFG
+    recipe = r.get("recipe_requested") or r.get("recipe") or "v1"
+    layout = r["layout"]
+    gap = (r.get("gap_mm") or GAP_DEFAULT) if layout == "crowded" else ""
+    return {"sid": r["scene"], "pool": cfg["pool"], "stock_root": cfg["stock_root"], "assets": cfg["assets"].format(set=r["set"]), "plan": cfg["plan"], "collision": cfg["collision"],
+            "rejects": cfg["rejects"], "seed": str(int(r["seed_arg"])), "layout": layout, "gap": gap, "recipe": "" if recipe == "v1" else recipe, "set": r["set"]}
+
+
+def rows_from_manifest(manifest_rows: list[dict], cfg: dict | None = None) -> list[dict]:
+    return [row_from_manifest(r, cfg) for r in accepted_plate_confirm(manifest_rows)]
+
+
+def format_row(row: dict) -> str:
+    return "\t".join(str(row.get(c, "")) for c in COLS)
+
+
+def parse_row(line: str) -> dict:
+    parts = line.rstrip("\n").split("\t")
+    parts += [""] * (len(COLS) - len(parts))
+    return dict(zip(COLS, parts[: len(COLS)]))
+
+
+def read_rows(path) -> list[dict]:
+    return [parse_row(ln) for ln in Path(path).read_text().splitlines() if ln.strip() and not ln.startswith("#")]
+
+
+def render_args(row: dict, arm: str, out_root, code_dir, blender: str, online_dir: str | None = None, keep_raw: bool = True) -> list[str]:
+    """Arguments of `python -m synth.batch` that re-render the settled scene of `row` with the camera path of `arm` into OUT/<arm>/{specs,scans,raw}/<sid>.  Every generator argument is the one of the
+    stock generation of the scene (scripts/bouchet/ng2_worker.sbatch gen_one); only `--lowring ARM --from-settled STOCK_ROOT` (the replay, physics not re-run) and `--max-attempts 1` are added."""
+    online_dir = online_dir or f"{P}/data/datasets/online"
+    a = ["--assets", row["assets"], "--root", f"{out_root}/{arm}", "--n", "1", "--start", str(sid_num(row["sid"])), "--seed", str(int(row["seed"])), "--spp", "128", "--views", "24",
+         "--preset", "hard", "--physics", "mpm", "--mpm-time", "2.0", "--collision-cache", row["collision"], "--online-dir", online_dir, "--noise-profile", "iphone_v2", "--mesh-only",
+         "--mesh-dish", "alternate", "--mesh-scale", "0.95", "1.05"]
+    if row.get("rejects"):
+        a += ["--asset-rejects", row["rejects"]]
+    if row.get("plan"):
+        a += ["--mesh-plan", str(row["plan"]).replace("{CODE}", str(code_dir))]
+    if row["layout"] == "crowded":
+        a += ["--mesh-layout", "crowded", "--mesh-gap-mm"] + (row.get("gap") or GAP_DEFAULT).split()
+    elif row["layout"] == "sparse":
+        a += ["--mesh-margin-mm", "7", "--mesh-items", "2", "4"]
+    else:
+        raise ValueError(f"unknown layout {row['layout']!r}")
+    a += ["--no-amodal", "--max-attempts", "1", "--lowring", arm, "--from-settled", row["stock_root"], "--blender", blender]
+    if row.get("recipe"):
+        a += ["--recipe", row["recipe"]]
+    if keep_raw:
+        a += ["--keep-raw"]
+    return a
+
+
+# ------------------------------------------------------------------------------------------------------------------------ claims
+def scan_done(out_root, arm: str, sid: str) -> bool:
+    return (Path(out_root) / arm / "scans" / sid / "gt.json").exists()
+
+
+def _state(out_root) -> Path:
+    return Path(out_root) / "state"
+
+
+def dead_path(out_root, arm, sid) -> Path:
+    return _state(out_root) / "dead" / f"{arm}_{sid}.json"
+
+
+def check_row_vs_stock(row: dict) -> str | None:
+    """Cheap pre-render check of a row against the stock scan's own gt.json (no render is wasted on a mislabelled row).  Returns a reason or None."""
+    gp = Path(row["stock_root"]) / "scans" / row["sid"] / "gt.json"
+    sp = Path(row["stock_root"]) / "specs" / row["sid"] / "spec.json"
+    if not gp.exists() or not sp.exists():
+        return f"stock scan or settled spec missing ({gp.parent}, {sp})"
+    gt = read_json(gp)
+    prov = gt.get("provenance") or {}
+    if int(prov.get("seed", -1)) != int(row["seed"]):
+        return f"seed mismatch: row {row['seed']} vs stock gt.json {prov.get('seed')}"
+    if int(prov.get("scene_index", -1)) != sid_num(row["sid"]):
+        return f"scene_index mismatch: {prov.get('scene_index')}"
+    if row.get("set") == "confirm" and (gt.get("container") or {}).get("kind") != "plate":
+        return f"not a plate scene ({(gt.get('container') or {}).get('kind')}): plates only"
+    rec_stock = ((prov.get("recipe") or {}).get("name")) or "v1"
+    if (row.get("recipe") or "v1") != rec_stock and not (row.get("recipe") == "v2" and rec_stock in ("v2", "custom")):
+        return f"recipe mismatch: row {row.get('recipe') or 'v1'} vs stock {rec_stock}"
+    return None
+
+
+def _claim_time(d: Path) -> float:
+    """When the claim was made (second field of the job file; the directory's mtime if the file is missing or unreadable)."""
+    try:
+        return float((d / "job").read_text().split()[1])
+    except Exception:      # noqa: BLE001
+        return d.stat().st_mtime
+
+
+def claim_next(rows: list[dict], out_root, arms, job: str, now: float | None = None, stale_s: float = STALE_S, validate=check_row_vs_stock) -> tuple[dict, str] | None:
+    """Atomically claim the first (arm, scene) that has no scan, no dead marker and no live claim.  A claim older than `stale_s` without a result is reclaimed (its worker died).  A row that fails
+    `validate` is marked dead with the reason instead of being rendered."""
+    now = time.time() if now is None else now
+    cl = _state(out_root) / "claims"
+    cl.mkdir(parents=True, exist_ok=True)
+    (_state(out_root) / "dead").mkdir(parents=True, exist_ok=True)
+    for arm in arms:
+        for row in rows:
+            sid = row["sid"]
+            if scan_done(out_root, arm, sid) or dead_path(out_root, arm, sid).exists():
+                continue
+            d = cl / f"{arm}_{sid}"
+            try:
+                d.mkdir()
+            except FileExistsError:
+                age = now - _claim_time(d)
+                if age <= stale_s:
+                    continue
+                shutil.rmtree(d, ignore_errors=True)
+                try:
+                    d.mkdir()
+                except FileExistsError:
+                    continue
+            (d / "job").write_text(f"{job} {int(now)}\n")
+            why = validate(row) if validate else None
+            if why:
+                write_dead(out_root, arm, sid, rc=-1, reason=why)
+                continue
+            return row, arm
+    return None
+
+
+def write_dead(out_root, arm, sid, rc, reason, fails=None) -> None:
+    p = dead_path(out_root, arm, sid)
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_text(json.dumps({"sid": sid, "arm": arm, "rc": rc, "reason": reason, "fails": fails}, indent=1))
+
+
+def failure_reason(out_root, arm: str, sid: str) -> str:
+    """Last line of the batch's own failure log (`failed/<sid>.log`: traceback + subprocess output), else the empty string."""
+    f = Path(out_root) / arm / "failed" / f"{sid}.log"
+    if not f.exists():
+        return ""
+    lines = [ln for ln in f.read_text(errors="replace").splitlines() if ln.strip()]
+    errs = [ln for ln in lines if ("Error" in ln or "Exception" in ln) and not ln.startswith(" ")]
+    return (errs[0] if errs else (lines[0] if lines else ""))[:400]
+
+
+def dead_reason(out_root, arm: str, sid: str) -> str:
+    p = dead_path(out_root, arm, sid)
+    return ("render failed: " + (read_json(p).get("reason") or "?")) if p.exists() else ""
+
+
+def finish(out_root, arm: str, sid: str, rc: int, max_fails: int = MAX_FAILS) -> str:
+    """After a render attempt.  'done' when the scan exists; else the claim is released and the failure counted; after `max_fails` failures the scene is dead (listed with the reason)."""
+    st = _state(out_root)
+    claim = st / "claims" / f"{arm}_{sid}"
+    if scan_done(out_root, arm, sid):
+        return "done"
+    (st / "fails").mkdir(parents=True, exist_ok=True)
+    fp = st / "fails" / f"{arm}_{sid}"
+    n = (int(fp.read_text()) if fp.exists() else 0) + 1
+    fp.write_text(str(n))
+    reason = failure_reason(out_root, arm, sid) or f"render exit {rc}"
+    shutil.rmtree(claim, ignore_errors=True)
+    if n >= max_fails:
+        write_dead(out_root, arm, sid, rc=rc, reason=reason, fails=n)
+        return "dead"
+    return "retry"
+
+
+def retry_dead(out_root, arm: str | None = None) -> int:
+    k = 0
+    for p in sorted((_state(out_root) / "dead").glob("*.json")):
+        if arm and not p.name.startswith(arm + "_"):
+            continue
+        base = p.stem
+        shutil.rmtree(_state(out_root) / "claims" / base, ignore_errors=True)
+        (_state(out_root) / "fails" / base).unlink(missing_ok=True)
+        p.unlink()
+        k += 1
+    return k
+
+
+# ------------------------------------------------------------------------------------------------------------------------ QA: files
+def frame_paths(scan: Path, i: int) -> dict[str, Path]:
+    n = f"{i:06d}"
+    return {"rgb": scan / "rgb" / f"{n}.jpg", "depth": scan / "depth" / f"{n}.f32", "smooth_depth": scan / "smooth_depth" / f"{n}.f32", "conf": scan / "conf" / f"{n}.u8",
+            "depth_clean": scan / "gt" / "depth_clean" / f"{n}.f32", "mask": scan / "gt" / "masks" / f"{n}.png"}
+
+
+def check_files(scan, n_expected: int | None = None, decode: bool = True) -> dict:
+    """Frame count, presence, size and decodability of every per-frame file.  Decoding a JPEG / PNG is an integrity check (PIL `load`), nothing is displayed or stored."""
+    import numpy as np
+    scan = Path(scan)
+    probs: list[str] = []
+    try:
+        rows = read_jsonl(scan / "frames.jsonl")
+        read_json(scan / "gt.json")
+        read_json(scan / "meta.json")
+    except Exception as e:      # noqa: BLE001
+        return {"ok": False, "n_frames": 0, "problems": [f"unreadable metadata: {type(e).__name__}: {e}"]}
+    n = len(rows)
+    if n_expected is not None and n != n_expected:
+        probs.append(f"{n} frames, expected {n_expected}")
+    idx = [int(r["index"]) for r in rows]
+    if idx != list(range(n)):
+        probs.append("frame indices are not 0..n-1")
+    for r in rows:
+        i = int(r["index"])
+        fp = frame_paths(scan, i)
+        dw, dh = int(r["depthWidth"]), int(r["depthHeight"])
+        for k, p in fp.items():
+            if not p.exists():
+                probs.append(f"frame {i}: {k} missing")
+                continue
+            want = {"depth": dw * dh * 4, "smooth_depth": dw * dh * 4, "depth_clean": dw * dh * 4, "conf": dw * dh}.get(k)
+            if want is not None and p.stat().st_size != want:
+                probs.append(f"frame {i}: {k} has {p.stat().st_size} bytes, expected {want}")
+        if decode and not any(pr.startswith(f"frame {i}:") for pr in probs):
+            try:
+                from PIL import Image
+                for k, wh in (("rgb", (int(r["imageWidth"]), int(r["imageHeight"]))), ("mask", (int(r["imageWidth"]), int(r["imageHeight"])))):
+                    with Image.open(fp[k]) as im:
+                        im.load()
+                        if im.size != wh:
+                            probs.append(f"frame {i}: {k} is {im.size}, expected {wh}")
+                for k in ("depth", "smooth_depth", "depth_clean"):
+                    a = np.fromfile(fp[k], dtype="<f4")
+                    if not np.isfinite(a).all():
+                        probs.append(f"frame {i}: {k} has non-finite values")
+                c = np.fromfile(fp["conf"], dtype=np.uint8)
+                if c.size and int(c.max()) > 2:
+                    probs.append(f"frame {i}: conf value {int(c.max())} > 2")
+            except Exception as e:      # noqa: BLE001
+                probs.append(f"frame {i}: unreadable ({type(e).__name__}: {e})")
+        if len(probs) > 12:
+            probs.append("... (more)")
+            break
+    return {"ok": not probs, "n_frames": n, "problems": probs[:14]}
+
+
+# ------------------------------------------------------------------------------------------------------------------------ QA: poses, identity
+def low_frame_geometry(spec: dict) -> dict:
+    from eval.lowring_qa import frame_geometry
+    g = frame_geometry(spec)
+    low = [i for i, f in enumerate(g["low"]) if f]
+    lr = spec.get("lowring") or {}
+    recs = [f for f in (lr.get("frames") or []) if not f.get("dropped")]
+    el = [float(g["el"][i]) for i in low]
+    return {"n_low": len(low), "el_min": min(el) if el else None, "el_max": max(el) if el else None, "dist_max": max(float(g["dist"][i]) for i in low) if low else None,
+            "rim_clear_min": min(float(g["rim_clear"][i]) for i in low) if low else None, "cam_z_min": float(min(g["cam_z"])), "records_el": [float(f["el_deg"]) for f in recs],
+            "pose_vs_record_max_deg": max((abs(a - float(f["el_deg"])) for a, f in zip(el, recs)), default=0.0)}
+
+
+def check_pose_identity(stock_scan, arm_scan, stock_spec: dict, arm_spec: dict, n_stock: int = N_STOCK, n_low: int = N_LOW) -> dict:
+    """Shared-frame identity with the stock capture (spec c2w and timestamps of the first n_stock frames bit for bit; exported poses and per-frame records of the scan files) and the low-ring geometry gates."""
+    import numpy as np
+    probs: list[str] = []
+    s_c, a_c = np.array(stock_spec["camera"]["c2w"], float), np.array(arm_spec["camera"]["c2w"], float)
+    if s_c.shape[0] != n_stock:
+        probs.append(f"stock spec has {s_c.shape[0]} frames, expected {n_stock}")
+    if a_c.shape[0] != n_stock + n_low:
+        probs.append(f"T2 spec has {a_c.shape[0]} frames, expected {n_stock + n_low}")
+    if a_c.shape[0] >= n_stock and s_c.shape[0] >= n_stock and not np.array_equal(a_c[:n_stock], s_c[:n_stock]):
+        probs.append("spec c2w of the shared frames differ from the stock spec")
+    st, at = stock_spec["camera"]["timestamps"], arm_spec["camera"]["timestamps"]
+    if list(map(float, at[:n_stock])) != list(map(float, st[:n_stock])):
+        probs.append("timestamps of the shared frames differ")
+    rs, ra = read_jsonl(Path(stock_scan) / "frames.jsonl"), read_jsonl(Path(arm_scan) / "frames.jsonl")
+    tdiff, rec_bad = 0.0, 0
+    for x, y in zip(rs[:n_stock], ra[:n_stock]):
+        tdiff = max(tdiff, float(np.abs(np.array(x["transform"]) - np.array(y["transform"])).max()))
+        if not _same({k: v for k, v in x.items() if k != "index"}, {k: v for k, v in y.items() if k != "index"}):
+            rec_bad += 1
+    if tdiff > 0.0:
+        probs.append(f"exported poses of the shared frames differ (max {tdiff:.3g})")
+    if rec_bad:
+        probs.append(f"{rec_bad} shared frames have a different frames.jsonl record")
+    lr = arm_spec.get("lowring") or {}
+    if lr.get("arm") != ARM or lr.get("mode") != "add" or lr.get("n_stock") != n_stock:
+        probs.append(f"spec['lowring'] is not the T2 add record: {({k: lr.get(k) for k in ('arm', 'mode', 'n_stock')})}")
+    geo = low_frame_geometry(arm_spec) if a_c.shape[0] > n_stock else {}
+    if geo:
+        if geo["el_min"] < LOW_EL_RANGE_DEG[0] or geo["el_max"] > LOW_EL_RANGE_DEG[1]:
+            probs.append(f"low frame elevation {geo['el_min']:.1f}..{geo['el_max']:.1f} deg outside {LOW_EL_RANGE_DEG}")
+        if geo["records_el"] and (min(geo["records_el"]) < LOW_EL_REC_RANGE_DEG[0] or max(geo["records_el"]) > LOW_EL_REC_RANGE_DEG[1]):
+            probs.append(f"recorded low elevation {min(geo['records_el']):.1f}..{max(geo['records_el']):.1f} deg outside {LOW_EL_REC_RANGE_DEG}")
+        if geo["pose_vs_record_max_deg"] > LOW_EL_POSE_VS_REC_DEG:
+            probs.append(f"pose-derived low elevation differs from the generator record by {geo['pose_vs_record_max_deg']:.1f} deg")
+        if geo["rim_clear_min"] < RIM_CLEAR_MIN_M:
+            probs.append(f"nearest dish rim {geo['rim_clear_min']:.3f} m from a low camera (< {RIM_CLEAR_MIN_M})")
+        if geo["dist_max"] > DIST_MAX_M:
+            probs.append(f"low camera distance {geo['dist_max']:.3f} m > {DIST_MAX_M}")
+        if geo["cam_z_min"] < CAM_Z_MIN_M:
+            probs.append(f"camera height {geo['cam_z_min']:.3f} m < {CAM_Z_MIN_M}")
+    return {"ok": not probs, "problems": probs, "exported_pose_max_abs_diff": tdiff, "n_dropped": lr.get("n_dropped"), "n_moved": sum(1 for f in (lr.get("frames") or []) if f.get("az_shift_deg")),
+            "n_raised_for_rim": lr.get("n_raised_for_rim"), "geometry": {k: v for k, v in geo.items() if k != "records_el"}}
+
+
+def check_sensor_identity(stock_gt: dict, arm_gt: dict) -> dict:
+    """Scene, sensor parameters (`lidar_params`: noise levels, persistent-bias amplitude / mix / field seed), pose-noise model, phone camera, table plane, items (apart from the per-item numbers that depend on
+    the frame set) and the generation provenance (seed, recipe, mesh-only record) must equal the stock capture's."""
+    probs: list[str] = []
+    for k in GT_SAME_KEYS:
+        if not _same(stock_gt.get(k), arm_gt.get(k)):
+            probs.append(f"gt.json '{k}' differs from the stock capture")
+    si, ai = stock_gt.get("items") or [], arm_gt.get("items") or []
+    if len(si) != len(ai):
+        probs.append("different number of items")
+    for x, y in zip(si, ai):
+        d = sorted(k for k in set(x) | set(y) if k not in ITEM_VOLATILE and not _same(x.get(k), y.get(k)))
+        if d:
+            probs.append(f"item {x.get('id')}: fields differ from the stock capture: {d}")
+    sp, ap = stock_gt.get("provenance") or {}, arm_gt.get("provenance") or {}
+    for k in PROV_SAME_KEYS:
+        if not _same(sp.get(k), ap.get(k)):
+            probs.append(f"provenance '{k}' differs from the stock capture")
+    for k in sorted(k for k in sp if k.startswith("settle_")):
+        if not _same(sp.get(k), ap.get(k)):
+            probs.append(f"provenance '{k}' differs from the stock capture")
+    return {"ok": not probs, "problems": probs[:14], "lidar_params_equal": _same(stock_gt.get("lidar_params"), arm_gt.get("lidar_params")),
+            "field_seed": (arm_gt.get("lidar_params") or {}).get("field_seed"), "bias_amp_m": (arm_gt.get("lidar_params") or {}).get("bias_amp_m")}
+
+
+def check_provenance(arm_gt: dict, stock_gt: dict, n_expected: int = N_STOCK + N_LOW) -> dict:
+    """The T2 scan says what it is: replay of the settled scene (physics not re-run), arm T2, stock frames equal, 32 frames, iphone_v2 noise, same finalize seed as the stock scan."""
+    pr = arm_gt.get("provenance") or {}
+    lr = pr.get("lowring") or {}
+    probs = []
+    if pr.get("physics") != "reused_settled":
+        probs.append(f"physics is {pr.get('physics')!r}, expected 'reused_settled'")
+    if lr.get("arm") != ARM:
+        probs.append(f"provenance arm {lr.get('arm')!r}")
+    if not lr.get("stock_frames_equal"):
+        probs.append("the replay did not record stock_frames_equal")
+    if int(lr.get("n_frames", -1)) != n_expected:
+        probs.append(f"provenance n_frames {lr.get('n_frames')}")
+    if pr.get("noise_profile") != "iphone_v2":
+        probs.append(f"noise profile {pr.get('noise_profile')!r}")
+    if (stock_gt.get("provenance") or {}).get("recipe") != pr.get("recipe"):
+        probs.append("recipe record differs from the stock capture")
+    if (arm_gt.get("container") or {}).get("kind") != "plate":
+        probs.append("not a plate scene")
+    return {"ok": not probs, "problems": probs}
+
+
+def check_gt_pose(scan) -> dict:
+    """GT-pose gate (docs/LOW_RING.md 0.6.3): the spec-based GT poses equal the harness reconstruction (< 1e-6 m, 1e-6 deg) for every frame of the scan."""
+    try:
+        from eval.lowring_run import check_scan
+        r = check_scan(Path(scan))
+        return {"ok": bool(r["ok"]), "problems": [] if r["ok"] else [f"GT pose gate: {r['max_t_err_m']:.3g} m, {r['max_rot_err_deg']:.3g} deg"], **{k: r[k] for k in ("max_t_err_m", "max_rot_err_deg", "drift_t_mm_med", "drift_t_mm_max", "drift_rot_deg_med")}}
+    except Exception as e:      # noqa: BLE001
+        return {"ok": False, "problems": [f"GT pose gate crashed: {type(e).__name__}: {e}"]}
+
+
+def shared_frame_stats(stock_scan, arm_scan, n_stock: int = N_STOCK) -> dict:
+    """Numbers on the 24 frames the two captures share (GT channels: clean depth and instance masks; the noisy channels and the RGB carry independent noise draws by construction).  The sanity gate flags a
+    gross divergence (wrong scene / wrong replay), not float noise: per frame at most SHARED_DEPTH_PX_SHARE of the clean-depth pixels off by > 1 mm, at most SHARED_MASK_PX label pixels different.
+    Informational: share of noisy-depth pixels that differ, share of confidence pixels that differ, mean absolute RGB difference and the ratio of mean luminance (exposure key)."""
+    import numpy as np
+    from PIL import Image
+    stock_scan, arm_scan = Path(stock_scan), Path(arm_scan)
+    worst_d, worst_m, nd, nc, rgb_mad, lum = 0.0, 0, [], [], [], []
+    for i in range(n_stock):
+        fs, fa = frame_paths(stock_scan, i), frame_paths(arm_scan, i)
+        a, b = np.fromfile(fa["depth_clean"], "<f4"), np.fromfile(fs["depth_clean"], "<f4")
+        worst_d = max(worst_d, float((np.abs(a - b) > SHARED_DEPTH_TOL_M).mean()))
+        with Image.open(fa["mask"]) as ma, Image.open(fs["mask"]) as mb:
+            worst_m = max(worst_m, int((np.asarray(ma) != np.asarray(mb)).sum()))
+        nd.append(float((np.abs(np.fromfile(fa["depth"], "<f4") - np.fromfile(fs["depth"], "<f4")) > 1e-4).mean()))
+        nc.append(float((np.fromfile(fa["conf"], np.uint8) != np.fromfile(fs["conf"], np.uint8)).mean()))
+        with Image.open(fa["rgb"]) as ia, Image.open(fs["rgb"]) as ib:
+            xa, xb = np.asarray(ia.convert("RGB"), np.float32), np.asarray(ib.convert("RGB"), np.float32)
+        rgb_mad.append(float(np.abs(xa - xb).mean()))
+        lum.append(float(xa.mean() / max(float(xb.mean()), 1e-6)))
+    probs = []
+    if worst_d > SHARED_DEPTH_PX_SHARE:
+        probs.append(f"clean depth of a shared frame differs on {100 * worst_d:.3f} % of the pixels")
+    if worst_m > SHARED_MASK_PX:
+        probs.append(f"instance masks of a shared frame differ on {worst_m} pixels")
+    return {"ok": not probs, "problems": probs, "clean_depth_worst_px_share_gt_1mm": worst_d, "mask_worst_diff_px": worst_m, "noisy_depth_px_diff_share_mean": float(np.mean(nd)),
+            "conf_px_diff_share_mean": float(np.mean(nc)), "rgb_mean_abs_diff_mean": float(np.mean(rgb_mad)), "luminance_ratio_t2_over_stock_mean": float(np.mean(lum)),
+            "luminance_ratio_min": float(np.min(lum)), "luminance_ratio_max": float(np.max(lum))}
+
+
+def check_error_rows(out_root, arm: str, sid: str, manifest_row: dict | None = None) -> dict:
+    """Zero error rows: no failure log / dead marker for the scene in the render root; for the stock capture the manifest row says generation rc 0 and the generator's QA gate passed with nothing failed."""
+    probs = []
+    root = Path(out_root)
+    if (root / arm / "failed" / f"{sid}.log").exists():
+        probs.append(f"render failure log exists: {failure_reason(out_root, arm, sid)}")
+    if dead_path(out_root, arm, sid).exists():
+        probs.append("scene is marked dead")
+    if manifest_row is not None:
+        if (manifest_row.get("gen") or {}).get("rc", 0) != 0:
+            probs.append(f"stock generation rc {manifest_row['gen']['rc']}")
+        q = manifest_row.get("qa") or {}
+        if q.get("status") != "pass" or q.get("failed"):
+            probs.append(f"stock QA gate status {q.get('status')} failed {q.get('failed')}")
+    return {"ok": not probs, "problems": probs}
+
+
+def qa_scene(row: dict, out_root, arm: str = ARM, manifest_row: dict | None = None, gt_pose: bool = True, qa_gate_dir=None, shared: bool = True) -> dict:
+    """Automatic QA of one scene's two captures.  Returns a record whose `ok` is true iff every gate passed; `reasons` lists the failures (never silently dropped)."""
+    sid = row["sid"]
+    stock_scan = Path(row["stock_root"]) / "scans" / sid
+    arm_scan = Path(out_root) / arm / "scans" / sid
+    res: dict = {"sid": sid, "arm": arm, "recipe": row.get("recipe") or "v1", "checks": {}}
+    ch = res["checks"]
+
+    def run(name, fn):
+        try:
+            ch[name] = fn()
+        except Exception as e:      # noqa: BLE001
+            ch[name] = {"ok": False, "problems": [f"check crashed: {type(e).__name__}: {e}"], "trace": traceback.format_exc()[-600:]}
+
+    STOCK_CHECKS = ("error_rows_stock", "files_stock", "gt_pose_stock")
+    ch["error_rows_stock"] = check_error_rows(out_root, arm, sid, manifest_row) if manifest_row is not None else {"ok": True, "problems": [], "note": "no manifest row"}
+    run("files_stock", lambda: check_files(stock_scan, N_STOCK))
+    if gt_pose:
+        run("gt_pose_stock", lambda: check_gt_pose(stock_scan))
+    if not (arm_scan / "gt.json").exists():
+        ch["t2_scan_present"] = {"ok": False, "problems": [dead_reason(out_root, arm, sid) or "no T2 scan"]}
+        ch["error_rows_t2"] = check_error_rows(out_root, arm, sid)
+    else:
+        ch["t2_scan_present"] = {"ok": True, "problems": []}
+        run("error_rows_t2", lambda: check_error_rows(out_root, arm, sid))
+        run("files_t2", lambda: check_files(arm_scan, N_STOCK + N_LOW))
+        sg, ag = read_json(stock_scan / "gt.json"), read_json(arm_scan / "gt.json")
+        ss, at = read_json(Path(row["stock_root"]) / "specs" / sid / "spec.json"), read_json(Path(out_root) / arm / "specs" / sid / "spec.json")
+        run("pose_identity", lambda: check_pose_identity(stock_scan, arm_scan, ss, at))
+        run("sensor_identity", lambda: check_sensor_identity(sg, ag))
+        run("provenance", lambda: check_provenance(ag, sg))
+        if shared and ch["files_stock"]["ok"] and ch["files_t2"]["ok"]:
+            run("shared_frames", lambda: shared_frame_stats(stock_scan, arm_scan))
+        if gt_pose:
+            run("gt_pose_t2", lambda: check_gt_pose(arm_scan))
+        if qa_gate_dir is not None:
+            def gate():
+                f = next((q for q in (Path(qa_gate_dir) / f"qa_{sid}.json", Path(qa_gate_dir) / f"{sid}.json") if q.exists()), Path(qa_gate_dir) / f"qa_{sid}.json")
+                if not f.exists():
+                    return {"ok": False, "problems": ["synth.qa_gate has not run on the T2 scan"]}
+                q = read_json(f)
+                st = q.get("status") or q.get("verdict")
+                return {"ok": st != "fail", "status": st, "problems": [] if st != "fail" else [f"synth.qa_gate on the T2 scan: {q.get('failed')}"], "warned": q.get("warned")}
+            run("qa_gate_t2", gate)
+    res["reasons"] = [f"{k}: {p}" for k, v in ch.items() if not v.get("ok") for p in (v.get("problems") or ["failed"])]
+    res["stock_ok"] = all(ch[k].get("ok") for k in STOCK_CHECKS if k in ch)
+    res["t2_ok"] = all(v.get("ok") for k, v in ch.items() if k not in STOCK_CHECKS)
+    res["ok"] = bool(res["stock_ok"] and res["t2_ok"])
+    return res
+
+
+# ------------------------------------------------------------------------------------------------------------------------ validation on NON-sealed scenes
+def compare_scans(a, b, n: int | None = None) -> dict:
+    """Numeric difference of two scans over their first `n` frames (all frames when None; both scans must have them): per channel the max absolute difference.  Used for the adapted path against an
+    existing scan of the same scene (DEV) and for the shared 24 frames of a stock / T2 sensor variant pair.  Channels a scan does not have (variant scans share RGB / masks by symlink) are compared as is."""
+    import numpy as np
+    from PIL import Image
+    a, b = Path(a), Path(b)
+    ra, rb = read_jsonl(a / "frames.jsonl"), read_jsonl(b / "frames.jsonl")
+    m = min(len(ra), len(rb)) if n is None else n
+    strip = lambda rows: [{k: v for k, v in r.items() if k != "index"} for r in rows[:m]]       # noqa: E731
+    out: dict = {"n_frames": [len(ra), len(rb)], "n_compared": m, "records_equal": _same(strip(ra), strip(rb))}
+    if n is None and len(ra) != len(rb) or min(len(ra), len(rb)) < m:
+        return out
+    mx = {k: 0.0 for k in ("depth", "smooth_depth", "depth_clean")}
+    conf_px = mask_px = 0
+    rgb_max = 0.0
+    for i in range(m):
+        fa, fb = frame_paths(a, i), frame_paths(b, i)
+        for k in mx:
+            mx[k] = max(mx[k], float(np.abs(np.fromfile(fa[k], "<f4") - np.fromfile(fb[k], "<f4")).max()))
+        conf_px += int((np.fromfile(fa["conf"], np.uint8) != np.fromfile(fb["conf"], np.uint8)).sum())
+        with Image.open(fa["mask"]) as x, Image.open(fb["mask"]) as y:
+            mask_px += int((np.asarray(x) != np.asarray(y)).sum())
+        with Image.open(fa["rgb"]) as x, Image.open(fb["rgb"]) as y:
+            rgb_max = max(rgb_max, float(np.abs(np.asarray(x.convert("RGB"), np.int16) - np.asarray(y.convert("RGB"), np.int16)).max()))
+    ga, gb = read_json(a / "gt.json"), read_json(b / "gt.json")
+    out.update({f"max_abs_diff_{k}": v for k, v in mx.items()}, conf_px_diff=conf_px, mask_px_diff=mask_px, rgb_max_abs_diff=rgb_max,
+               gt_same_keys_equal=all(_same(ga.get(k), gb.get(k)) for k in GT_SAME_KEYS if k != "lidar_params"), lidar_params_equal=_same(ga.get("lidar_params"), gb.get("lidar_params")),
+               items_equal=_same(ga.get("items"), gb.get("items")))
+    return out
+
+
+def compare_specs(a: dict, b: dict) -> dict:
+    """Camera path and low-ring record of two composed specs of the same scene and arm: must be identical (poses bit for bit, frame layout = the generator's record without clutter bookkeeping)."""
+    import numpy as np
+    ca, cb = np.array(a["camera"]["c2w"], float), np.array(b["camera"]["c2w"], float)
+    la, lb = a.get("lowring") or {}, b.get("lowring") or {}
+    return {"n_frames": [int(ca.shape[0]), int(cb.shape[0])], "c2w_equal": bool(ca.shape == cb.shape and np.array_equal(ca, cb)), "timestamps_equal": a["camera"]["timestamps"] == b["camera"]["timestamps"],
+            "lowring_record_equal": _same(la, lb), "items_equal": _same(a.get("items"), b.get("items"))}
+
+
+def validate_row(row: dict, out_root, ref_t2_root=None, var_root=None) -> dict:
+    """Validation of the adapted path on ONE non-sealed scene (rows mode only): T0 re-render vs the stock scan (strict: clean depth <= 1e-4 m, masks identical, exported poses identical; plus the noisy
+    channels), the full T2 QA, and for a DEV scene the comparison with the existing low-ring T2 scan.  No pictures are made here (contact sheets of NON-sealed scenes come from eval.lowring_qa --sheet)."""
+    from eval import lowring_qa
+    sid = row["sid"]
+    if is_confirm_sid(sid):
+        raise ValueError(f"{sid} is a sealed CONFIRM id")
+    res: dict = {"sid": sid, "pool": row.get("pool"), "recipe": row.get("recipe") or "v1"}
+    stock = Path(row["stock_root"]) / "scans" / sid
+    t0 = Path(out_root) / "T0" / "scans" / sid
+    if (t0 / "gt.json").exists():
+        res["t0_vs_stock"] = lowring_qa.compare_stock(t0, stock)
+        res["t0_vs_stock"]["noisy"] = shared_frame_stats(stock, t0)
+        res["t0_provenance"] = {k: (read_json(t0 / "gt.json").get("provenance") or {}).get("lowring", {}).get(k) for k in ("camera_replay_equals_stock", "recipe_equals_settled", "n_frames")}
+    if (Path(out_root) / "T2" / "scans" / sid / "gt.json").exists():
+        q = qa_scene(row, out_root, "T2", None, gt_pose=True)
+        res["t2_qa"] = {"ok": q["ok"], "reasons": q["reasons"], "checks": {k: {kk: vv for kk, vv in v.items() if kk not in ("trace",)} for k, v in q["checks"].items()}}
+        if ref_t2_root:
+            ref = Path(ref_t2_root) / "scans" / sid
+            if (ref / "gt.json").exists():
+                res["t2_vs_existing_lowring_t2"] = {"scan": compare_scans(Path(out_root) / "T2" / "scans" / sid, ref),
+                                                   "spec": compare_specs(read_json(Path(out_root) / "T2" / "specs" / sid / "spec.json"), read_json(Path(ref_t2_root) / "specs" / sid / "spec.json"))}
+        if var_root:
+            res["variants"] = {}
+            for v in ("v3b_nom", "v3b_high"):
+                a, b = variant_dir(var_root, v, "stock", sid), variant_dir(var_root, v, "T2", sid)
+                if (a / "gt.json").exists() and (b / "gt.json").exists():
+                    res["variants"][v] = {"shared_24_frames": compare_scans(b, a, N_STOCK), "n_frames_t2_variant": len(list((b / "depth").glob("*.f32")))}
+    return res
+
+
+# ------------------------------------------------------------------------------------------------------------------------ variants
+def variant_dir(var_root, variant: str, label: str, sid: str) -> Path:
+    return Path(var_root) / variant / label / sid
+
+
+def make_variants(gen_root, label: str, sids: list[str], var_root, variants: list[str], delete_raw: bool = False, log=print) -> dict:
+    """lidar_v3b variants (docs/LIDAR_SIM_V3.md sections 8-12) of the scans of `gen_root` from the kept render-resolution raw frames: depth / smooth_depth / conf / clean depth are re-simulated, RGB, GT
+    and exported poses are shared (symlinks).  Same call as eval.lidarsim_make (seed 0: the sensor parameters and the persistent bias field depend on [seed, scene number] only, so the stock and T2
+    variants carry the same ones).  Skips existing variants; `delete_raw` removes gen_root/raw/<sid> when every variant of the scene exists (never use it on the nightgen2 root)."""
+    from eval.lidarsim_make import VARIANTS
+    from eval.lidarsim_refinalize import build
+    gen_root = Path(gen_root)
+    out = {"made": [], "skipped": [], "failed": {}}
+    for sid in sids:
+        for v in variants:
+            o = variant_dir(var_root, v, label, sid)
+            if (o / "gt.json").exists():
+                out["skipped"].append((sid, v))
+                continue
+            preset, sets = VARIANTS[v]
+            t = time.time()
+            os.environ.pop("LIDAR_V3_PRESET", None)
+            if preset:
+                os.environ["LIDAR_V3_PRESET"] = preset
+            try:
+                o.parent.mkdir(parents=True, exist_ok=True)
+                build(gen_root / "scans" / sid, gen_root / "raw" / sid, o, seed=0, sets=sets)
+                out["made"].append((sid, v))
+                log(sid, v, f"{time.time() - t:.0f}s")
+            except Exception as e:      # noqa: BLE001
+                out["failed"][f"{sid}:{v}"] = f"{type(e).__name__}: {e}"
+                log(sid, v, "FAILED", out["failed"][f"{sid}:{v}"])
+            finally:
+                os.environ.pop("LIDAR_V3_PRESET", None)
+        if delete_raw and all((variant_dir(var_root, v, label, sid) / "gt.json").exists() for v in variants):
+            shutil.rmtree(gen_root / "raw" / sid, ignore_errors=True)
+    return out
+
+
+def link_stock_nominal(var_root, sids: list[str], nightgen2_var: str | None = None) -> dict:
+    """var/v3b_nom/stock/<sid> -> the nominal variant the generation chain already made ($S/nightgen2/var/v3b_nom/<sid>), so the stock and T2 variants share one layout."""
+    src = Path(nightgen2_var or f"{NG2}/var/v3b_nom")
+    made, missing = [], []
+    for sid in sids:
+        dst = variant_dir(var_root, "v3b_nom", "stock", sid)
+        if dst.exists() or dst.is_symlink():
+            continue
+        if not (src / sid / "gt.json").exists():
+            missing.append(sid)
+            continue
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        dst.symlink_to(src / sid)
+        made.append(sid)
+    return {"linked": made, "missing": missing}
+
+
+def variant_status(var_root, sids: list[str], variants=("v3b_nom", "v3b_high"), labels=("stock", "T2"), n_frames=None) -> dict:
+    """Per (variant, label): scenes with a complete variant scan (gt.json + n frames) and, per variant, the scenes whose stock and T2 variants carry identical `lidar_params`."""
+    out: dict = {}
+    for v in variants:
+        for lab in labels:
+            have = []
+            for s in sids:
+                d = variant_dir(var_root, v, lab, s)
+                if (d / "gt.json").exists():
+                    want = (n_frames or {}).get(lab)
+                    if want is None or len(list((d / "depth").glob("*.f32"))) == want:
+                        have.append(s)
+            out[f"{v}/{lab}"] = have
+        same, differ = [], []
+        for s in sids:
+            a, b = variant_dir(var_root, v, "stock", s) / "gt.json", variant_dir(var_root, v, "T2", s) / "gt.json"
+            if a.exists() and b.exists():
+                (same if _same(read_json(a).get("lidar_params"), read_json(b).get("lidar_params")) else differ).append(s)
+        out[f"{v}/lidar_params_equal"] = same
+        out[f"{v}/lidar_params_differ"] = differ
+    return out
+
+
+# ------------------------------------------------------------------------------------------------------------------------ lists
+def family_status(row: dict) -> str:
+    items = row.get("items") or []
+    nf = sum(1 for it in items if it.get("family_fresh"))
+    return "fresh_only" if items and nf == len(items) else ("seen_only" if nf == 0 else "mixed")
+
+
+def build_lists(manifest_rows: list[dict], qa_dir, out_root, var_root=None, arm: str = ARM) -> tuple[list[str], dict]:
+    """The scene list (accepted PLATE CONFIRM scenes whose stock and T2 captures both pass QA, sorted) and the summary.  A pure function of the manifest and the QA JSONs: no clock, no randomness."""
+    acc = accepted_plate_confirm(manifest_rows)
+    qa_dir = Path(qa_dir)
+    both, failures, pending, qa_bytes = [], {}, [], []
+    stock_ok = t2_ok = n_qa = 0
+    for r in acc:
+        sid = r["scene"]
+        f = qa_dir / f"{sid}.json"
+        if f.exists():
+            raw = f.read_text()
+            qa_bytes.append(sha256_text(raw))
+            q = json.loads(raw)
+            n_qa += 1
+            stock_ok += bool(q.get("stock_ok"))
+            t2_ok += bool(q.get("t2_ok"))
+            if q.get("ok"):
+                both.append(sid)
+            else:
+                failures[sid] = q.get("reasons") or ["QA failed"]
+        elif dead_path(out_root, arm, sid).exists():
+            failures[sid] = [dead_reason(out_root, arm, sid)]
+        else:
+            pending.append(sid)
+    both = sorted(both)
+    by_recipe = Counter((r.get("recipe_requested") or r.get("recipe") or "v1") for r in acc if r["scene"] in set(both))
+    by_status = Counter(family_status(r) for r in acc if r["scene"] in set(both))
+    fam_items: Counter = Counter()
+    fam_fresh: dict[str, bool] = {}
+    n_fresh = n_seen = 0
+    for r in acc:
+        if r["scene"] not in set(both):
+            continue
+        for it in r.get("items") or []:
+            fam_items[it["family"]] += 1
+            fam_fresh[it["family"]] = bool(it.get("family_fresh"))
+            n_fresh += bool(it.get("family_fresh"))
+            n_seen += not it.get("family_fresh")
+    digest = sha256_text("\n".join(f"{r['scene']}:{r.get('attempt', 0)}:{r.get('seed_arg')}" for r in acc) + "\n--\n" + "\n".join(sorted(qa_bytes)))
+    summary = {
+        "arm": arm, "n_accepted_plate_confirm": len(acc), "n_qa_run": n_qa,
+        "n_both_pass": len(both), "n_stock_pass": stock_ok, "n_t2_pass": t2_ok, "n_failed": len(failures), "n_pending": len(pending),
+        "by_recipe": {k: by_recipe.get(k, 0) for k in ("v1", "v2")},
+        "by_family_status": {"scenes": {k: by_status.get(k, 0) for k in ("fresh_only", "mixed", "seen_only")}, "items": {"fresh_family": n_fresh, "seen_family": n_seen},
+                             "items_by_family": {f: {"items": c, "fresh": fam_fresh[f]} for f, c in sorted(fam_items.items())}},
+        "failures": {k: failures[k] for k in sorted(failures)}, "pending": sorted(pending), "inputs_digest": digest}
+    if var_root is not None:
+        vs = variant_status(var_root, both)
+        summary["sensor_variants"] = {k: len(v) for k, v in vs.items()}
+        summary["sensor_variants_missing"] = {k: sorted(set(both) - set(v)) for k, v in vs.items() if k.endswith(("/stock", "/T2"))}
+    return both, summary
+
+
+# ------------------------------------------------------------------------------------------------------------------------ CLI
+def _load_rows(a) -> list[dict]:
+    if getattr(a, "rows", None):
+        rows = read_rows(a.rows)
+        bad = [r["sid"] for r in rows if is_confirm_sid(r["sid"])]
+        if bad:
+            raise SystemExit(f"REFUSED: {bad[:3]} are CONFIRM scene ids; the validation path never touches the sealed set")
+        return rows
+    return rows_from_manifest(read_jsonl(a.manifest))
+
+
+def _manifest_by_sid(path) -> dict:
+    return {r["scene"]: r for r in accepted_plate_confirm(read_jsonl(path))}
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    sp = ap.add_subparsers(dest="cmd", required=True)
+
+    def src(p):
+        g = p.add_mutually_exclusive_group()
+        g.add_argument("--manifest", default=f"{NG2}/manifest.jsonl")
+        g.add_argument("--rows", default=None, help="validation job table (non-sealed scenes only)")
+
+    p = sp.add_parser("rows"); p.add_argument("--manifest", default=f"{NG2}/manifest.jsonl"); p.add_argument("--out", default=None)
+    p = sp.add_parser("claim"); src(p); p.add_argument("--out", required=True); p.add_argument("--arms", default=ARM); p.add_argument("--job", default="manual")
+    p = sp.add_parser("cmd"); p.add_argument("--row", required=True); p.add_argument("--arm", default=ARM); p.add_argument("--out", required=True); p.add_argument("--code", required=True)
+    p.add_argument("--blender", default=f"{P}/blender/blender-4.2.1-linux-x64"); p.add_argument("--no-keep-raw", action="store_true")
+    p = sp.add_parser("finish"); p.add_argument("--sid", required=True); p.add_argument("--arm", default=ARM); p.add_argument("--out", required=True); p.add_argument("--rc", type=int, required=True)
+    p.add_argument("--max-fails", type=int, default=MAX_FAILS)
+    p = sp.add_parser("qa"); src(p); p.add_argument("--out", required=True); p.add_argument("--arm", default=ARM); p.add_argument("--qa-dir", default=None); p.add_argument("--workers", type=int, default=1)
+    p.add_argument("--no-gt-pose", action="store_true"); p.add_argument("--gate-dir", default=None, help="synth.qa_gate per-scene JSONs of the T2 scans"); p.add_argument("--sid", action="append", default=[])
+    p = sp.add_parser("variants"); p.add_argument("--gen", required=True); p.add_argument("--label", required=True); p.add_argument("--scenes", required=True); p.add_argument("--out", required=True)
+    p.add_argument("--variants", default="v3b_nom,v3b_high"); p.add_argument("--shard", default="0/1"); p.add_argument("--delete-raw", action="store_true")
+    p = sp.add_parser("lists"); p.add_argument("--manifest", default=f"{NG2}/manifest.jsonl"); p.add_argument("--out", required=True); p.add_argument("--qa-dir", default=None); p.add_argument("--dest", required=True)
+    p.add_argument("--var", default=None); p.add_argument("--arm", default=ARM)
+    p = sp.add_parser("retry-dead"); p.add_argument("--out", required=True); p.add_argument("--arm", default=None)
+    p = sp.add_parser("validate"); p.add_argument("--rows", required=True); p.add_argument("--out", required=True); p.add_argument("--json", required=True)
+    p.add_argument("--ref-t2", default=None, help="root of existing low-ring T2 scans (DEV: $S/lowring/arms/T2)"); p.add_argument("--var", default=None, help="variant root (var/<variant>/<stock|T2>/<sid>)")
+    a = ap.parse_args(argv)
+
+    if a.cmd == "rows":
+        txt = "".join(format_row(r) + "\n" for r in rows_from_manifest(read_jsonl(a.manifest)))
+        Path(a.out).write_text(txt) if a.out else sys.stdout.write(txt)
+        return 0
+    if a.cmd == "claim":
+        rows = _load_rows(a)
+        got = claim_next(rows, a.out, a.arms.split(), a.job)
+        if got is None:
+            return 1
+        print(format_row(got[0]) + "\t" + got[1])
+        return 0
+    if a.cmd == "cmd":
+        row = parse_row(a.row)
+        sys.stdout.write("\0".join(render_args(row, a.arm, a.out, a.code, a.blender, keep_raw=not a.no_keep_raw)) + "\0")
+        return 0
+    if a.cmd == "finish":
+        print(finish(a.out, a.arm, a.sid, a.rc, a.max_fails))
+        return 0
+    if a.cmd == "validate":
+        rows = _load_rows(argparse.Namespace(rows=a.rows, manifest=None))
+        res = [validate_row(r, a.out, a.ref_t2, a.var) for r in rows]
+        Path(a.json).parent.mkdir(parents=True, exist_ok=True)
+        Path(a.json).write_text(json.dumps(res, indent=1, default=float))
+        for r in res:
+            t0 = r.get("t0_vs_stock") or {}
+            print(r["sid"], "T0 reproduces" if t0.get("reproduces") else ("T0 " + str({k: t0.get(k) for k in ("depth_clean_max_abs_diff_m", "mask_diff_pixels")}) if t0 else "no T0"),
+                  "| T2 QA", "PASS" if (r.get("t2_qa") or {}).get("ok") else ("FAIL " + "; ".join((r.get("t2_qa") or {}).get("reasons", ["none"])[:2]) if r.get("t2_qa") else "no T2"))
+        return 0
+    if a.cmd == "retry-dead":
+        print(retry_dead(a.out, a.arm), "dead markers cleared")
+        return 0
+    if a.cmd == "qa":
+        rows = _load_rows(a)
+        if a.sid:
+            rows = [r for r in rows if r["sid"] in set(a.sid)]
+        mrows = _manifest_by_sid(a.manifest) if getattr(a, "manifest", None) and not a.rows else {}
+        qd = Path(a.qa_dir or f"{a.out}/qa")
+        qd.mkdir(parents=True, exist_ok=True)
+        todo = [r for r in rows if (Path(a.out) / a.arm / "scans" / r["sid"] / "gt.json").exists() or dead_path(a.out, a.arm, r["sid"]).exists()]
+
+        def one(r):
+            q = qa_scene(r, a.out, a.arm, mrows.get(r["sid"]), gt_pose=not a.no_gt_pose, qa_gate_dir=a.gate_dir)
+            (qd / f"{r['sid']}.json").write_text(json.dumps(q, indent=1, sort_keys=True, default=float))
+            return r["sid"], q["ok"], q["reasons"][:2]
+        if a.workers > 1:
+            from concurrent.futures import ThreadPoolExecutor
+            with ThreadPoolExecutor(a.workers) as ex:
+                res = list(ex.map(one, todo))
+        else:
+            res = [one(r) for r in todo]
+        for sid, ok, why in res:
+            print(sid, "PASS" if ok else "FAIL " + " | ".join(why))
+        print(f"{len(res)} scenes checked, {sum(1 for _, ok, _ in res if ok)} pass")
+        return 0
+    if a.cmd == "variants":
+        ids = [s.strip() for s in open(a.scenes) if s.strip()]
+        i, n = map(int, a.shard.split("/"))
+        ids = [s for k, s in enumerate(ids) if k % n == i]
+        r = make_variants(a.gen, a.label, ids, a.out, a.variants.split(","), delete_raw=a.delete_raw, log=lambda *x: print(*x, flush=True))
+        print(f"made {len(r['made'])}, skipped {len(r['skipped'])}, failed {len(r['failed'])}")
+        return 0 if not r["failed"] else 2
+    if a.cmd == "lists":
+        both, summary = build_lists(read_jsonl(a.manifest), a.qa_dir or f"{a.out}/qa", a.out, a.var, a.arm)
+        d = Path(a.dest)
+        d.mkdir(parents=True, exist_ok=True)
+        (d / "confirm_plates_both.txt").write_text("".join(s + "\n" for s in both))
+        (d / "confirmcap_summary.json").write_text(json.dumps(summary, indent=1, sort_keys=True) + "\n")
+        print(f"{len(both)} scenes with both captures passing; failures {summary['n_failed']}, pending {summary['n_pending']}")
+        return 0
+    return 2
+
+
+if __name__ == "__main__":
+    sys.exit(main())

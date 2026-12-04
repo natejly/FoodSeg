@@ -73,7 +73,9 @@ def compose(settled: dict, replay: dict) -> tuple[dict, dict]:
     s_c2w, r_c2w = np.array(settled["camera"]["c2w"], float), np.array(replay["camera"]["c2w"], float)
     lr = replay.get("lowring")
     rec: dict = {}
-    if "recipe" in replay:        # T4 / T5: the recipe-v2 orbit replaces the stock one, nothing to compare with
+    # A settled scene that was itself generated with a recipe (the nightgen2 recipe-v2 scenes, replayed with the same `--recipe`) has the SAME orbit: the shared-frame checks below apply to it
+    # (T0: bit for bit; add / swap: the stock poses).  Only an arm whose recipe differs from the settled scene's (T4 / T5 on a v1 scene) skips them.
+    if "recipe" in replay and not _same(replay["recipe"], settled.get("recipe")):        # T4 / T5: the recipe-v2 orbit replaces the stock one, nothing to compare with
         rec["recipe"] = replay["recipe"]
     elif lr is not None and lr["mode"] == "hemi":      # complete-coverage arms (T6 / T6x): a new path, nothing shared with the stock camera
         rec["hemi"] = True
@@ -92,6 +94,8 @@ def compose(settled: dict, replay: dict) -> tuple[dict, dict]:
         if r_c2w.shape != s_c2w.shape or not np.array_equal(r_c2w[keep], s_c2w[keep]):
             raise RuntimeError("lowring swap: the kept poses differ from the stock camera (the sampler replay diverged)")
         rec["stock_frames_equal"] = True
+    if "recipe" in replay and "recipe" not in rec:
+        rec["recipe_equals_settled"] = True
     return out, rec
 
 
