@@ -4,11 +4,11 @@
 No segmentation, volume, naming, correction or any other method has been run on it, no error has been computed on it, and nobody should look at method outputs on it.
 It is for ONE scoring of frozen configurations under a pre-registration logged in COORDINATION.md. Viewing a scene image to check it renders is not a method output, but please do not.
 
-**PLATES ONLY (owner's rule 2026-12-03, CLAUDE.md "Scope: plates only").** Bowls are out of scope. All TARGETS and all headline use of this set are PLATE-ONLY: the CONFIRM target is 200 accepted PLATE scenes, a
+**PLATES ONLY (owner's rule 2026-12-03, CLAUDE.md "Scope: plates only").** Bowls are out of scope. All TARGETS and all headline use of this set are PLATE-ONLY: the CONFIRM target is 300 accepted PLATE scenes (raised from 200 at 21:38 EST; val and train are held, target 0, until CONFIRM is complete), a
 bowl scene counts toward nothing and a bowl number may appear only as a labelled aside. Bowl scenes that were rendered before the rule (ids s990000-s990114 / s991000-s991114 range, about half of the first ~100 scenes)
 are KEPT, not deleted, and stay in this manifest, flagged: every row carries `dish` (`plate` / `bowl`: the rendered container `container.kind`, else the planned dish) and `counts_toward_target` (accepted AND plate).
 Select the plate subset with `status == "accepted" and dish == "plate"`; the ready-made lists are `$S/nightgen2/lists/<set>_plate_accepted.txt` (scene ids) and `.jsonl` (id, attempt, recipe, seed, layout, paths).
-Everything not yet started was re-planned to plate scenes under NEW ids (old id + 200: s990200-, s991200-, s992200-, s993200-, s994200-, s995200-); mapping and family table in docs/POOL_WIDENING.md section 10 and `results/poolwide/ng2/plateonly/`.
+Everything not yet started was re-planned to plate scenes under NEW ids (old id + 200: s990200-, s991200-, s992200-, s993200-, s994200-, s995200-; the CONFIRM lines that had not started when the target was raised to 300 were replaced once more by s990400-s990524 and s991400-s991524); mapping and family table in docs/POOL_WIDENING.md section 10 and `results/poolwide/ng2/plateonly/` (`plan300/` for the second layer). Select scenes by the manifest (`dish`), not by id range.
 Accepted PLATE scenes of CONFIRM and val also have the `lidar_v3b` HIGH-bias variant `v3b_high` (`var/v3b_high/<sid>`, preset v3b_high, docs/LIDAR_SIM_V3.md sections 8-12) next to `v3b_nom`; train and bowl scenes only the nominal one.
 
 `manifest.jsonl`: one line per scene attempt that ended (status accepted / rejected by the QA gate / gen_failed / finalize_failed). Location on the cluster: `$S/nightgen2/manifest.jsonl`

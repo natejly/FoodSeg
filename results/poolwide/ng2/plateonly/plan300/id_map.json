@@ -1,0 +1,14 @@
+{
+ "confirm": {
+  "v1": {
+   "new_ids": "s990400-s990524",
+   "id_offset": 400,
+   "replaces": "the s990200-s990314 / s991200-s991314 lines that had not started (first plate-only plan; started ones keep their ids)"
+  },
+  "v2": {
+   "new_ids": "s991400-s991524",
+   "id_offset": 400,
+   "replaces": "the s990200-s990314 / s991200-s991314 lines that had not started (first plate-only plan; started ones keep their ids)"
+  }
+ }
+}
