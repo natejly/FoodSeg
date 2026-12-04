@@ -522,7 +522,7 @@ def cmd_upload(a) -> int:
             if u:
                 rows.append({"n": int(m.group(1)) if m else None, "folder": u.group(1), "mib": int(u.group(2)), "s": int(u.group(3))})
     L = ["# Upload of the derived folders over the real link (run_session.sh --stage early-upload --subsample N on the two real scans, one stream, rsync -az --skip-compress=jpg)", "",
-         "Seconds are as the script logged them (wall clock of the rsync, one folder at a time); MiB are bytes / 1048576; the link was shared with the cluster jobs' ssh calls of other tracks.", ""]
+         "Seconds are as the script logged them (wall clock of the rsync, one folder at a time); MiB are bytes / 1048576; the shared ssh connection also carried this track's own short queue checks during the transfers (other tracks' use of it is not known).", ""]
     L += md_table(["N", "scan", "MiB", "s", "MiB/s"], [[r["n"], r["folder"], r["mib"], r["s"], f(r["mib"] / max(r["s"], 1), 2)] for r in rows]) + [""]
     if rows:
         tot_mib, tot_s = sum(r["mib"] for r in rows), sum(r["s"] for r in rows)

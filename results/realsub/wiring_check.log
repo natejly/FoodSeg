@@ -1,0 +1,24 @@
+# Real-cluster check of the session command with frame subsampling (2026-12-04): run_session.sh SESSION --stage upload --subsample 48 --rehearsal on the two real scans with the SAMPLE sheets of the rehearsal (data/real_session/sample2). Output of the command (stdout), unedited.
+
+2026-12-04 16:16:22 CST run_session: session /home/nate/data/foodseg_main/realsub/wiring_session  scans /home/nate/Thesis/lidarsim_data/real2  out /home/nate/data/foodseg_main/realsub/wiring_session/out  id realsub_wiring  stage upload  commit HEAD  rehearsal 1
+frame handling: N = 48 from the command line (rehearsal)
+2026-12-04 16:16:22 CST step 1 validate the sheets
+items 2 (food 2, valid for volume 2, valid for mass 2); scans 2 (valid 2); item-scan pairs 4
+ERRORS: 0
+WARNINGS: 11
+2026-12-04 16:16:22 CST sheet validation: warnings only (listed in /home/nate/data/foodseg_main/realsub/wiring_session/out/validate.txt; do not edit a reading to silence one)
+2 food items: 2 OK, 0 NOTE, 0 WARNING, 0 EMPTY.
+2026-12-04 16:16:23 CST step 1b frame subsampling: N = 48 frames per scan, evenly in time, first and last kept; derived folders in /home/nate/data/foodseg_main/realsub/wiring_session/derived/n48, the full scans in /home/nate/Thesis/lidarsim_data/real2 are only read
+derive 20261017_212836_scan: derived, 48 of 292 frames, 41 MB
+derive 20261017_213105_scan: derived, 48 of 207 frames, 39 MB
+derived 2, unchanged 0, FAILED 0: 96 of 499 frames, 80 MB to upload
+2026-12-04 16:16:23 CST step 2 plan
+plan: 2 scans to run (1 guided, 1 free; 96 frames, 0.08 GB), 2 GPU shard(s) ['G00', 'F00'], CPU arrays of 2, 0 skipped, limits {'GPUA_TIME': '00:45:00', 'GPUB_TIME': '00:45:00', 'KFB_TIME': '00:45:00', 'CPU_TIME': '02:00:00', 'CPU_MEM': '32G'}
+2026-12-04 16:16:24 CST step 3 free disk
+ok   local output disk: 56.8 GB free, needs 5.0 GB
+ok   scan disk (information: part 2 and later sessions need 70 GB free, REAL_SESSION.md section 0): 56.8 GB free
+ok   cluster scratch: 9049.8 GB free, needs 20.2 GB
+2026-12-04 16:16:24 CST step 4 upload: 2 scans, 80 MB, one stream (about 0.0 h at the measured 0.75 MB/s); N = 48 frames per scan
+2026-12-04 16:17:22 CST uploaded 20261017_212836_scan: 41 MB in 58 s (0.70 MB/s)
+2026-12-04 16:18:13 CST uploaded 20261017_213105_scan: 39 MB in 51 s (0.75 MB/s)
+2026-12-04 16:18:14 CST upload done
