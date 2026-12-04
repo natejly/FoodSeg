@@ -363,3 +363,17 @@ def test_plate_mass_stats_use_the_kcal_population_and_pair_against_base():
     assert sorted(out["arms"]) == ["BASE", "CAP"] and out["arms"]["BASE"]["n_scenes"] == 5
     assert abs(out["arms"]["BASE"]["median_plate_mass_ape"][0] - 20.0) < 1e-9 and abs(out["arms"]["CAP"]["median_plate_mass_signed"][0] - 10.0) < 1e-9
     assert abs(out["arms"]["CAP"]["paired_vs_BASE_median_plate_mass_ape"]["point"] + 10.0) < 1e-9
+
+
+def test_cross_check_kcal_agrees_and_flags_a_difference():
+    kc = [{"label": "auto", "arm": "BASE", "scene": "s1", "gid": "1", "role": "scored", "vol_ape": "10.0", "vol_signed": "-10.0", "kcal_ape": "5.5", "exact": "1", "price": "1", "found": "1", "pred_name": "kiwi", "true_kcal": "24.0",
+           "pred_kcal": "25.0", "true_name": "kiwi", "true_volume_ml": "50.0"},
+          {"label": "auto", "arm": "BASE", "scene": "s1", "gid": "2", "role": "scored", "vol_ape": "100.0", "vol_signed": "-100.0", "kcal_ape": "100.0", "exact": "0", "price": "0", "found": "0", "pred_name": "", "true_kcal": "10.0",
+           "pred_kcal": "", "true_name": "egg", "true_volume_ml": "20.0"},
+          {"label": "auto", "arm": "BASE", "scene": "s1", "gid": "", "role": "extra"}]
+    items = [{"arm": "BASE", "scene": "s1", "gid": "1", "ape": "10.0", "signed": "-10.0", "k_ape": "5.5", "exact": "1", "price": "1", "found": "1", "pred_name": "kiwi", "true_kcal": "24.0", "pred_kcal": "25.0", "true_name": "kiwi", "V_g": "50.0"},
+             {"arm": "BASE", "scene": "s1", "gid": "2", "ape": "100.0", "signed": "-100.0", "k_ape": "100.0", "exact": "0", "price": "0", "found": "0", "pred_name": "", "true_kcal": "10.0", "pred_kcal": "0.0", "true_name": "egg", "V_g": "20.0"}]
+    assert VT.cross_check_kcal(kc, items)["ok"]
+    kc[0]["kcal_ape"] = "6.5"
+    out = VT.cross_check_kcal(kc, items)
+    assert not out["ok"] and out["mismatches"] == {"kcal_ape": 1}

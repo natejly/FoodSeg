@@ -128,6 +128,40 @@ def plate_mass_stats(scene_rows: list[dict], B: int, label: str = "auto") -> dic
     return out
 
 
+def cross_check_kcal(kcal: list[dict], items: list[dict], label: str = "auto") -> dict:
+    """The scored rows of the calorie-input table against the scorer's own item rows (rows_items.csv): volume APE / signed error, kcal APE (k_ape), name levels, found flag, names, true and predicted kcal and the true
+    volume must agree row by row (the collector computes its columns separately from the scorer's)."""
+    ref = {(r["arm"], r["scene"], r["gid"]): r for r in items}
+    pairs = (("vol_ape", "ape"), ("vol_signed", "signed"), ("kcal_ape", "k_ape"), ("exact", "exact"), ("price", "price"), ("found", "found"), ("pred_name", "pred_name"), ("true_kcal", "true_kcal"),
+             ("pred_kcal", "pred_kcal"), ("true_name", "true_name"), ("true_volume_ml", "V_g"))
+
+    def close(a, b):
+        if a in ("", None) and b in ("", None):
+            return True
+        if a in ("", None) or b in ("", None):
+            return False
+        try:
+            return abs(float(a) - float(b)) <= 1e-9 * max(1.0, abs(float(b)))
+        except ValueError:
+            return a == b
+
+    bad: dict = {}
+    n = 0
+    for r in kcal:
+        if r["label"] != label or r["role"] != "scored":
+            continue
+        s = ref.get((r["arm"], r["scene"], r["gid"]))
+        n += 1
+        if s is None:
+            bad["row_not_in_scorer_rows"] = bad.get("row_not_in_scorer_rows", 0) + 1
+            continue
+        for a, b in pairs:
+            va = s[b] if (a == "pred_kcal" and r["found"] in ("0", 0)) else r[a]            # the scorer writes 0.0 for a missed item's predicted kcal, the collector leaves it blank
+            if not close(va, s[b]):
+                bad[a] = bad.get(a, 0) + 1
+    return {"rows_checked": n, "rows_in_scorer_rows": len(items), "mismatches": bad, "ok": n > 0 and not bad}
+
+
 # ------------------------------------------------------------------------------------------------------------------------------ splits
 def split_values(rows: list[dict], field: str) -> list[str]:
     return sorted({str(r.get(field)) for r in rows})
@@ -281,6 +315,7 @@ def build(rows_dir: Path, kcal_csv: Path | None, dev_dir: Path | None, famm_json
     if kcal_csv is not None and Path(kcal_csv).exists():
         kc = FS.read_csv(kcal_csv)
         mb = mass_rows(kc)
+        res["kcal_inputs_vs_scorer_rows"] = cross_check_kcal(kc, items)
         mass, mass_all = mass_stats(mb, B, True), mass_stats(mb, B, False)
         res["mass"], res["mass_incl_suspect"] = mass, mass_all
         sf = Path(kcal_csv).with_name("kcal_scenes.csv")
@@ -294,6 +329,9 @@ def build(rows_dir: Path, kcal_csv: Path | None, dev_dir: Path | None, famm_json
     if mass:
         md.append(f"Mass error population: {mass['population']}; {mass['n_items']} items (the same items for every arm; a missed item counts APE 100).  With the mass-suspect items included: " +
                   "; ".join(f"{a} {_f(v['median_mass_ape'])}" for a, v in mass_all["arms"].items() if a in MAIN_ARMS) + f" ({mass_all['n_items']} items).\n")
+    if "kcal_inputs_vs_scorer_rows" in res:
+        c = res["kcal_inputs_vs_scorer_rows"]
+        md.append(f"Consistency check: the {c['rows_checked']} scored rows of kcal_inputs.csv agree with the scorer's rows_items.csv in every compared column (volume APE and signed error, kcal APE, name levels, found flag, names, true and predicted kcal, true volume): {'OK' if c['ok'] else 'MISMATCH ' + str(c['mismatches'])}.\n")
     md.append(splits_md(res["splits"], tuple(a for a in MAIN_ARMS if a in ib)))
     if dev_dir is not None and (Path(dev_dir) / "summary.json").exists():
         D = json.loads((Path(dev_dir) / "summary.json").read_text())
