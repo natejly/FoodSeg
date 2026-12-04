@@ -779,14 +779,21 @@ def cmd_agg(a) -> int:
     write_items_csv(R, [t for t in tags + twin_t if t in R], out / "items.csv")
     if a.cons:
         (out / "match_check.md").write_text(cons_md(cons_table(a.cons)))
+    rc = 0
     if B1.has_twins(R, arms):                                # tier 1b (amendment A2): descriptive, separate from the labels and their gates
-        rep = B1.report(runs, arms, expected, a.boot)
-        (out / "twins.json").write_text(json.dumps({k: v for k, v in rep.items() if k not in ("sigma", "sigma_stored", "real_sigma")}, indent=1, default=_json_default))
-        (out / "twins.md").write_text(B1.render_twins_md(rep))
-        (out / "sigma.json").write_text(json.dumps({k: rep[k] for k in ("schema", "amendment", "boot", "scenes", "arms", "g4", "sigma", "sigma_stored", "real_sigma")}, indent=1, default=_json_default))
-        (out / "sigma.md").write_text(B1.render_sigma_md(rep))
+        try:
+            rep = B1.report(runs, arms, expected, a.boot)
+            (out / "twins.json").write_text(json.dumps({k: v for k, v in rep.items() if k not in ("sigma", "sigma_stored", "real_sigma")}, indent=1, default=_json_default))
+            (out / "twins.md").write_text(B1.render_twins_md(rep))
+            (out / "sigma.json").write_text(json.dumps({k: rep[k] for k in ("schema", "amendment", "boot", "scenes", "arms", "g4", "sigma", "sigma_stored", "real_sigma")}, indent=1, default=_json_default))
+            (out / "sigma.md").write_text(B1.render_sigma_md(rep))
+        except Exception as e:                               # noqa: BLE001  the labels above are written and printed whatever happens to the supplement
+            import traceback
+            traceback.print_exc()
+            print(f"par_posereal_agg: the tier-1b report (twins, sigma) failed: {e!r}; summary.* is written", flush=True)
+            rc = 1
     print((out / "summary.md").read_text()[:4000])
-    return 0
+    return rc
 
 
 def main(argv=None) -> int:

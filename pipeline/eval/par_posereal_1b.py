@@ -133,6 +133,9 @@ def twin_vs_untwinned(R: dict, arm: str, base: str, twin: str, expected, boot: i
     plane = [k for k in ks if R[tb]["B"][k].get("path", "carve") == "plane"]
     out["share_plane_items"] = len(plane) / len(ks)
     out["n_plane_items"], out["n_plane_scenes"] = len(plane), len({k[0] for k in plane})
+    twin_keys, base_keys = {k for k in R[tt]["B"] if k[0] in sc}, {k for k in R[tb]["B"] if k[0] in sc}          # a forced carve can keep an item the plane path lost (or the reverse): counted, never paired
+    out["n_twin"], out["n_untwinned"] = len(twin_keys), len(base_keys)
+    out["twin_only"], out["untwinned_only"] = [list(k) for k in sorted(twin_keys - base_keys)[:10]], [list(k) for k in sorted(base_keys - twin_keys)[:10]]
     if plane:
         dv = np.array([R[tt]["B"][k]["total_ml"] - R[tb]["B"][k]["total_ml"] for k in plane])
         gt = np.array([R[tb]["B"][k]["gt_ml"] for k in plane])
@@ -142,8 +145,22 @@ def twin_vs_untwinned(R: dict, arm: str, base: str, twin: str, expected, boot: i
     return out
 
 
+def restricted_to_untwinned(R: dict) -> dict:
+    """R with the rung-B rows of every forced-carve twin restricted to the items of its untwinned run (same arm, base condition)."""
+    out = dict(R)
+    for t, rows in R.items():
+        arm, _, cond = t.partition("__")
+        base = next((b for b, tw in CARVE_PAIRS if tw == cond), None)
+        if base and f"{arm}__{base}" in R and "B" in rows:
+            allowed = R[f"{arm}__{base}"].get("B", {})
+            out[t] = {**rows, "B": {k: r for k, r in rows["B"].items() if k in allowed}}
+    return out
+
+
 def contrast_tables(R: dict, expected, boot: int) -> dict:
-    """T2 - T0, T6 - T2 and T6s - T6 within each of C0, G, RF and their forced-carve twins (paired on the items both arms have)."""
+    """T2 - T0, T6 - T2 and T6s - T6 within each of C0, G, RF and their forced-carve twins (paired on the items both arms have).  A twin's rows are restricted to the items of its untwinned run, so that the twin
+    contrast and the untwinned one rest on the same items (a forced carve can keep an item the published rows lack: T6s s902016 item 3)."""
+    R = restricted_to_untwinned(R)
     out: dict = {}
     for cond in ("C0", "G", "RF", "C0c", "Gc", "RFc"):
         row = {}
@@ -171,7 +188,7 @@ def hist_matrix(blk: dict):
 def sigma_from_counts(counts, bin_mm: float = SIGMA_BIN_MM):
     """1.4826 x the median |residual| (mm) read off pooled bin counts, linear inside the bin: the gate's estimator (`foodscan.volume.depth_noise_sigma`: median about ZERO of the table residuals) with the
     resolution of the histogram; None at 2000 pixels or fewer (the estimator's rule)."""
-    c = np.asarray(counts, float)
+    c = np.clip(np.nan_to_num(np.asarray(counts, float)), 0.0, None)                       # a corrupt count (negative, NaN) is no pixel
     n = float(c.sum())
     if n <= SIGMA_MIN_PX:
         return None
@@ -357,13 +374,16 @@ def render_twins_md(rep: dict, show: bool | None = None) -> str:
         return "\n".join(L) + "\n"
     fl = " [ENV-DRIFT]" if rep["g4"]["env_drift"] else ""
     L += ["## 1. Twin against untwinned: median strict APE % / signed bias % (twin; untwinned on the same items), paired difference twin - untwinned" + fl, "",
-          "| arm | condition | items / scenes | twin: APE [CI] / signed [CI] | untwinned: APE [CI] / signed [CI] | Delta APE [CI] | Delta signed [CI] | items improved / worse | share of items on the plane path (untwinned) |", "|---|---|---|---|---|---|---|---|---|"]
+          "| arm | condition | items / scenes (matched) | items twin / untwinned | twin: APE [CI] / signed [CI] | untwinned: APE [CI] / signed [CI] | Delta APE [CI] | Delta signed [CI] | items improved / worse | share of items on the plane path (untwinned) |", "|---|---|---|---|---|---|---|---|---|---|"]
     for a, per in rep["twins"].items():
         for b, x in per.items():
             c = x["compare"]
             if c.get("n"):
-                L.append("| %s | %sc vs %s | %d / %d | %s / %s | %s / %s | **%s** | %s | %.2f / %.2f | %.2f (%d items, %d scenes) |" % (a, b, b, c["n"], c["n_scenes"], _f(c["ape"]), _f(c["signed"]), _f(c["ape_ref"]), _f(c["signed_ref"]), _f(c["delta"]),
-                                                                                                                               _f(c["delta_signed"]), c["share_improved"], c["share_worse"], x["share_plane_items"], x["n_plane_items"], x["n_plane_scenes"]))
+                L.append("| %s | %sc vs %s | %d / %d | %d / %d | %s / %s | %s / %s | **%s** | %s | %.2f / %.2f | %.2f (%d items, %d scenes) |" % (a, b, b, c["n"], c["n_scenes"], x["n_twin"], x["n_untwinned"], _f(c["ape"]), _f(c["signed"]), _f(c["ape_ref"]),
+                                                                                                                                  _f(c["signed_ref"]), _f(c["delta"]), _f(c["delta_signed"]), c["share_improved"], c["share_worse"], x["share_plane_items"], x["n_plane_items"], x["n_plane_scenes"]))
+    odd = [(a, b, x) for a, per in rep["twins"].items() for b, x in per.items() if x.get("twin_only") or x.get("untwinned_only")]
+    if odd:
+        L += ["", "Items only one of the two runs has (counted, never paired, not in the tables): " + "; ".join("%s %sc vs %s: only in the twin %s, only in the untwinned run %s" % (a, b, b, x["twin_only"] or "none", x["untwinned_only"] or "none") for a, b, x in odd) + "."]
     L += ["", "## 2. On the items whose untwinned path is plane (the only items a twin changes): per-item change of volume and of APE (median [scene-clustered CI]; twin - untwinned)" + fl, "",
           "| arm | condition | items / scenes | change of volume mL | change of volume % of V_gt | change of APE (points) | items with a higher APE |", "|---|---|---|---|---|---|---|"]
     for a, per in rep["twins"].items():
@@ -371,7 +391,7 @@ def render_twins_md(rep: dict, show: bool | None = None) -> str:
             p = x.get("plane")
             if p:
                 L.append("| %s | %sc vs %s | %d / %d | %s | %s | %s | %.2f |" % (a, b, b, p["n"], p["n_scenes"], _f(p["dV_ml"], 2), _f(p["dV_pct_of_gt"]), _f(p["dAPE"]), p["share_worse"]))
-    L += ["", "## 3. Contrasts between arms within each condition, untwinned next to forced carve (paired on the items both arms share; Delta median APE [CI], points)" + fl, "",
+    L += ["", "## 3. Contrasts between arms within each condition, untwinned next to forced carve (paired on the items both arms share; a twin on the items of its untwinned run; Delta median APE [CI], points)" + fl, "",
           "| condition | T2 - T0 | T6 - T2 | T6s - T6 |", "|---|---|---|---|"]
     for cond, row in rep["contrasts"].items():
         L.append("| %s | %s |" % (cond, " | ".join(("n/a" if k not in row else "**%s** (n %d)" % (_f(row[k]["delta"]), row[k]["n"])) for k in ("T2-T0", "T6-T2", "T6s-T6"))))

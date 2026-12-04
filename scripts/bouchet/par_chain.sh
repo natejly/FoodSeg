@@ -26,14 +26,14 @@ for a in "$@"; do
 done
 [[ $CODE =~ ^$S/par/code_[0-9a-f]{8}$ ]] || { echo "usage: par_chain.sh [--dry-run] CODE_DIR   (CODE_DIR = $S/par/code_<sha8>, printed by par_deploy.sh)" >&2; exit 64; }
 ORIG=$S/lowring/arms; OUT=$S/par; VAR=$OUT/arms; SCENES=$S/lowring/lists/plates21.txt; ARMS=T0,T2,T6s,T6; NSC=21
-DUAL_ARMS=T2,T6s,T6; NDUAL=$((3 * NSC))
+DUAL_ARMS=T2,T6s,T6; IFS=, read -r -a DUAL_ARML <<< "$DUAL_ARMS"; NDUAL=$(( ${#DUAL_ARML[@]} * NSC ))
 SMOKE_SCENES=$OUT/lists/smoke_scenes.txt
 WAIT=/home/nate/Thesis/.claude/worktrees/state-of-work-and-fixes/scripts/tools/cluster_wait.sh
 [ -f "$WAIT" ] || echo "par_chain: warning: $WAIT not found (the other session's worktree): use scripts/tools/cluster_wait.sh of branch worktree-state-of-work-and-fixes" >&2
 SUBMITTED=
 trap 'echo "par_chain: stopped. Submitted so far:${SUBMITTED:- none}. If an ssh call failed during a submission that job may exist too: check with  squeue -u \$USER -h -o \"%i %j %T\"  through par_ssh before resubmitting; cancel with scancel <ids> (through par_ssh)." >&2' ERR
 
-hdr() {   # hdr SCRIPT OPTION -> the value of `#SBATCH --OPTION=...` in the script's header
+hdr() {   # hdr SCRIPT OPTION -> the value of `#SBATCH --OPTION=...` in the script's header (read from the scripts next to this one: plan and deploy the same revision)
   grep -m1 "^#SBATCH --$2=" "$HERE/$1" | sed 's/^[^=]*=//'
 }
 
@@ -42,7 +42,9 @@ submit() {   # submit NAME DEPENDENCY ARRAY TIME TASK_HOURS SCRIPT [VAR=value ..
   local opts="--parsable --job-name=$name --time=$tl --export=ALL"
   [ -n "$dep" ] && opts="$opts --dependency=afterok:$dep --kill-on-invalid-dep=yes"
   [ -n "$arr" ] && opts="$opts --array=$arr"
-  local cmd="export CODE=$CODE ORIG=$ORIG VAR=$VAR OUT=$OUT ARMS=$ARMS $*; sbatch $opts $CODE/scripts/bouchet/$script"
+  local envs="CODE=$CODE ORIG=$ORIG VAR=$VAR OUT=$OUT"
+  case " $* " in *" ARMS="*) ;; *) envs="$envs ARMS=$ARMS" ;; esac          # the default arms only when the job does not set its own
+  local cmd="export $envs $*; sbatch $opts $CODE/scripts/bouchet/$script"
   local depdesc="first"; [ -n "$dep" ] && depdesc="afterok $dep"
   echo "[plan] $name | array ${arr:-none} | $(hdr "$script" cpus-per-task) CPU / $(hdr "$script" mem) | --time $tl | planned $th task-hours | nice $(hdr "$script" nice) | $depdesc" >&2
   if [ "$DRY" = 1 ]; then echo "[dry-run] ssh bouchet '$cmd'" >&2; echo "DRY_$name"; return 0; fi
@@ -56,6 +58,7 @@ submit() {   # submit NAME DEPENDENCY ARRAY TIME TASK_HOURS SCRIPT [VAR=value ..
 if [ "$DRY" = 0 ]; then
   N=$(par_ssh "test -s $CODE/COMMIT && test -f $CODE/scripts/bouchet/par_vol.sbatch && test -f $CODE/scripts/bouchet/par_dual.sbatch && wc -l < $SCENES") || N=missing
   [ "${N//[[:space:]]/}" = "$NSC" ] || { echo "par_chain: $SCENES has '${N//[[:space:]]/}' lines, expected $NSC (or the deploy at $CODE is missing)" >&2; exit 1; }
+  par_ssh "test -s $P/nightgen/manifest.jsonl && test -s $P/nightgen/SPLIT.json" || echo "par_chain: warning: $P/nightgen/manifest.jsonl or SPLIT.json is missing: eval.corrfit_dual_run reads them by default, every par_dual task would fail (the rest of the chain does not need them)" >&2
   par_ssh "mkdir -p $OUT/logs $OUT/lists $OUT/out $OUT/arms $OUT/dual && printf '%s\n' s902000 s902004 s902008 > $SMOKE_SCENES"
 fi
 LAST=$((NSC - 1)); LASTD=$((NDUAL - 1))
@@ -76,8 +79,11 @@ J_T1B=$(submit par_vol_t1b "$J_T1" "0-$LAST%16" 01:20:00 "7.4 (9.3 with margin)"
 SUBMITTED="$SUBMITTED par_vol_t1b=$J_T1B"
 echo "JOBS par_pre=$J_PRE par_dual=$J_DUAL par_gen=$J_GEN par_smoke=$J_SMOKE par_vol_t1=$J_T1 par_vol_t1b=$J_T1B"
 echo "CHAIN afterok: $J_PRE -> $J_GEN -> $J_SMOKE -> $J_T1 -> $J_T1B;  side branch: $J_PRE -> $J_DUAL   (code $CODE, scratch $OUT, results $OUT/out/<arm>__<cond>/B/..., dual $OUT/dual/<arm>/)"
-echo "ONE background wait for the whole chain:"
+echo "ONE background wait for the whole chain (par_dual, the side branch, is watched by the same command):"
 echo "  bash $WAIT --chain $J_PRE,$J_GEN,$J_SMOKE,$J_T1,$J_T1B --jobs $J_DUAL --max-minutes 110      (exit 4 = time budget used up: run the same command again)"
+echo "If a par_dual task fails (any final state but COMPLETED; a G5 STOP is not a failure) that command ends with exit 2 at its first poll, on every run: then wait for the chain alone and for the dual alone:"
+echo "  bash $WAIT --chain $J_PRE,$J_GEN,$J_SMOKE,$J_T1,$J_T1B --max-minutes 110"
+echo "  bash $WAIT --jobs $J_DUAL --ignore-fail --max-minutes 60"
 echo "then copy $OUT/out, $OUT/dual, $OUT/pre/g1.json, $OUT/gates to the local scratch copy and run  python -m eval.par_dual_agg agg --dual-root <copy of dual> --out results/par_posereal  and"
 echo "  python -m eval.par_posereal_agg agg --runs <copy of out> --g1 <copy of pre/g1.json> --out results/par_posereal"
 if [ "$DRY" = 0 ]; then

@@ -1,7 +1,7 @@
 """Dual-estimator job of the posereal study (docs/POSE_REALISTIC.md amendment A2 item 3): aggregation.  numpy / scipy (+ pandas through `eval.corrfit_dual_collect`) only, runs locally on copied JSONs.
 
     python -m eval.par_dual_agg agg  --dual-root ROOT [--arms T0,T2,T6s,T6] [--t0 CSV] [--published CSV] [--scenes FILE|ids] [--out results/par_posereal] [--boot 2000] [--show-on-stop]
-    python -m eval.par_dual_agg gate --dual-root ROOT --arms T2 --scenes SID [--published CSV] [--strict] [--out FILE]        (G5 of one task: exit 0 PASS / PASS_ENV_DRIFT / NA, 3 STOP)
+    python -m eval.par_dual_agg gate --dual-root ROOT --arms T2 --scenes SID [--published CSV] [--strict] [--out FILE]        (G5 of one task: exit 0 PASS / PASS_ENV_DRIFT / NA, 3 STOP on the grade, 4 --strict: a requested scene has no dual result)
 
 The job.  `eval.corrfit_dual_run --paths --list L --out $S/par/dual/<arm> --poses pipeline --depth pipeline --masks gt` (unchanged) on the ORIGINAL scans of T2, T6s and T6
 (`$S/lowring/arms/<arm>/scans/<scene>`, 21 plates): per item the shipped volume (`volume=auto`), the forced-carve volume and the plane-closing volume.  ROOT/<arm>/<TAG>/<scene>.json are its outputs; they
@@ -152,6 +152,10 @@ def grade_arm(rows: list, pub_B: dict, scenes, extra_items: str | None = None) -
     g["extra_items_mode"], g["extra_items_tolerated"] = mode, False
     if mode == "report" and extra and g["status"] == "STOP" and sub["status"] in ("PASS", "PASS_ENV_DRIFT"):
         g["status"], g["extra_items_tolerated"] = sub["status"], True
+    keys = [(r["scene"], r["id"]) for r in rows if eligible(r) and r["scene"] in have]
+    g["duplicate_items"] = [list(k) for k in sorted({k for k in keys if keys.count(k) > 1})]
+    if g["duplicate_items"]:                                  # the dict of items would keep the last row silently: never graded as if it were one item
+        g["status"] = "STOP"
     return g
 
 
@@ -218,8 +222,11 @@ def all_tables(per_arm_rows: dict, R_pub: dict, arms, scenes, boot: int = BOOT) 
         left_out[a] = info
         for p in POLICIES:
             XA[f"{a}/{p}"] = X[p]
-    out: dict = {"policies": {}, "paths": {}, "vs_shipped": {}, "contrasts": {}, "left_out": left_out}
+    out: dict = {"policies": {}, "paths": {}, "vs_shipped": {}, "contrasts": {}, "left_out": left_out, "coverage": {}}
     for a in arms:
+        pub_n = sum(1 for k in R_pub.get(a, {}).get(RUNG, {}) if k[0] in scenes)
+        tab_n = sum(1 for k in XA[f"{a}/shipped"][RUNG] if k[0] in scenes)
+        out["coverage"][a] = {"published_items": pub_n, "tabulated_items": tab_n, "complete": pub_n == tab_n}
         out["policies"][a] = {p: stats_one(XA, f"{a}/{p}", scenes, boot) for p in POLICIES}
         out["paths"][a] = path_counts({p: XA[f"{a}/{p}"] for p in POLICIES}, scenes)
         out["vs_shipped"][a] = {p: paired(XA, f"{a}/{p}", f"{a}/shipped", scenes, boot) for p in ("carve", "plane")}
@@ -258,6 +265,8 @@ def _gate_note(v: dict) -> str:
                         + ("; on the published items alone: %s, max abs diff %s mL" % (v.get("status_on_published_items"), _e(v.get("max_abs_diff_ml_published_items")))))
     if v.get("path_changed"):
         bits.append("path differs on %s" % v["path_changed"][:3])
+    if v.get("duplicate_items"):
+        bits.append("duplicate (scene, id) rows in the job output: %s" % v["duplicate_items"][:3])
     if v.get("errors"):
         bits.append("errors in %s" % sorted(v["errors"]))
     return "; ".join(bits) or "-"
@@ -276,13 +285,16 @@ def render_md(res: dict) -> str:
          "## Gate G5 (graded like G2: A1.7, A3.1)", "",
          "The dual job's stock volume against the published total of `results/lowring/dev/items.csv` per item: PASS = same item set, same carve / plane path, every `total_ml` within 1e-6 mL; PASS_ENV_DRIFT = within 0.1 % of the "
          "item's volume V_final; STOP otherwise.  The tables use the published items only (the V_gt of the published row).", "",
-         "| arm | status | items | scenes | max abs diff mL | max rel diff | scenes missing | names differing | note |", "|---|---|---|---|---|---|---|---|---|"]
+         "| arm | status | items | scenes | max abs diff mL | max rel diff | scenes missing | names differing | job V_gt against published, max abs mL (not graded) | note |", "|---|---|---|---|---|---|---|---|---|---|"]
     for a, v in g5["per_arm"].items():
-        L.append("| %s | **%s** | %d | %d | %s | %s | %d | %s | %s |" % (a, v["status"], v["n_items"], v["n_scenes"], _e(v.get("max_abs_diff_ml")), _e(v.get("max_rel_diff")), len(v["scenes_missing"]),
-                                                                       v.get("name_mismatches", "n/a"), _gate_note(v)))
+        L.append("| %s | **%s** | %d | %d | %s | %s | %d | %s | %s | %s |" % (a, v["status"], v["n_items"], v["n_scenes"], _e(v.get("max_abs_diff_ml")), _e(v.get("max_rel_diff")), len(v["scenes_missing"]),
+                                                                           v.get("name_mismatches", "n/a"), _e(v.get("max_abs_diff_gt_ml")), _gate_note(v)))
     line = "G5: **%s**" % g5["status"]
     if g5.get("env_drift"):
         line += "; ENV-DRIFT flag raised: the stock volumes agree with the published ones within 0.1 % only (every number below carries this flag)"
+    incomplete = [a for a in res["arms"] if a not in withheld and not (res.get("coverage") or {}).get(a, {"complete": True})["complete"]]
+    if incomplete:
+        line += "; coverage incomplete for %s (see below)" % ", ".join(incomplete)
     stopped = [a for a, v in g5["per_arm"].items() if v["status"] == "STOP"]
     if stopped and not shown_anyway:
         line += "; **STOP for %s: their rows and every contrast with them are withheld, no number of them is read**" % ", ".join(withheld)
@@ -299,6 +311,10 @@ def render_md(res: dict) -> str:
             continue
         s, pc = P[a]["shipped"], res["paths"][a]
         L.append("| %s | %d / %d | %d / %d (%d / %d) | %s |" % (a, s.get("n", 0), s.get("n_scenes", 0), pc["items_carve"], pc["items_plane"], pc["scenes_carve"], pc["scenes_plane"], " | ".join(_cell(P[a][p]) for p in POLICIES)))
+    inc = [a for a in res["arms"] if a not in withheld and not res["coverage"][a]["complete"]]
+    if inc:
+        L += ["", "**Incomplete coverage** (the shipped-gate column is NOT the published row set there; a job row left out under a policy, e.g. a NaN volume, or a scene without a result): " +
+              "; ".join("%s %d of %d published items tabulated" % (a, res["coverage"][a]["tabulated_items"], res["coverage"][a]["published_items"]) for a in inc) + "."]
     L += ["", "## 2. Paired differences against the shipped gate on the same items (points; negative = better than the shipped gate)" + fl, "",
           "| arm | policy | n | Delta APE [CI] | Delta signed [CI] | median of the paired item differences [CI] | items better / worse |", "|---|---|---|---|---|---|---|"]
     for a in res["arms"]:
@@ -316,10 +332,11 @@ def render_md(res: dict) -> str:
             L.append("| %s | %s | %s |" % (c.replace("-", " - "), n, " | ".join(("n/a" if not d[p].get("n") else "**%s** / %s" % (_f(d[p]["delta_ape"]), _f(d[p]["delta_signed"]))) for p in POLICIES)))
         elif x in withheld or y in withheld:
             L.append("| %s | withheld (G5 STOP of %s) | | | |" % (c.replace("-", " - "), ", ".join(a for a in (x, y) if a in withheld)))
-    L += ["", "The shipped-gate column is the published contrast (T2 - T0 and T6 - T2 of docs/LOW_RING.md, +8.4 [0.7, 19.4] for T6 - T2) whenever G5 holds.", "",
+    L += ["", "The shipped-gate column is the published contrast (T2 - T0 and T6 - T2 of docs/LOW_RING.md, +8.4 [0.7, 19.4] for T6 - T2) for the arms whose coverage is complete, whenever G5 holds.", "",
           "## Reading (A2 item 6, in words and not as a rule) and limits (A2 item 7)", "",
-          "If T6 - T2 under always carve keeps the shipped +8.4 points, the switch does not carry the loss; if it shrinks toward 0, the gate does.  Forcing carve is not a repair (on T0 plates it is worse than the shipped gate, "
-          "section 1 above), and a forced carve on a scan the gate refuses is an output no user gets.  Simulated poses and `iphone_v2` depth only; the groups defined by the gate's outcome (path counts) are selected and small."]
+          "If T6 - T2 under always carve keeps the shipped +8.4 points, the switch does not carry the loss; if it shrinks toward 0, the gate does.  Forcing carve is not a repair" +
+          (" (on T0 plates it is worse than the shipped gate, section 1 above)" if "T0" in P else "") + ", and a forced carve on a scan the gate refuses is an output no user gets.  Simulated poses and `iphone_v2` depth only; "
+          "the groups defined by the gate's outcome (path counts) are selected and small."]
     lo = {a: v for a, v in res["left_out"].items() if v["not_eligible"] or v["no_published_row"] or v["nan_volume"]}
     if lo:
         L += ["", "Rows of the job left out of the tables (not a single scored GT owner / no published counterpart / a volume is NaN): " + "; ".join("%s: %d / %d / %d" % (a, v["not_eligible"], v["no_published_row"], v["nan_volume"]) for a, v in lo.items()) + "."]
@@ -340,6 +357,7 @@ def build(per_arm_rows: dict, R_pub: dict, arms, scenes, infos: dict | None = No
     res["readable"] = bool(ok)
     res["policies"] = {a: tabs["policies"][a] for a in ok}
     res["paths"] = {a: tabs["paths"][a] for a in ok}
+    res["coverage"] = {a: tabs["coverage"][a] for a in ok}
     res["vs_shipped"] = {a: tabs["vs_shipped"][a] for a in ok}
     res["contrasts"] = {c: v for c, v in tabs["contrasts"].items() if all(x in ok for x in c.split("-"))}
     res["left_out"] = tabs["left_out"]
@@ -389,6 +407,8 @@ def cmd_gate(a) -> int:
         Path(a.out).parent.mkdir(parents=True, exist_ok=True)
         Path(a.out).write_text(json.dumps(g, indent=1, default=float))
     print("G5", g["status"], {x: (v["status"], v.get("max_abs_diff_ml"), v["n_items"]) for x, v in g["per_arm"].items()}, "env_drift", g["env_drift"], "stop", g["stop"])
+    if a.strict and any(v["scenes_missing"] for v in g["per_arm"].values()):
+        return 4                                           # a requested scene has no valid dual result at all (par_dual.sbatch: a failed task); 3 = STOP on the grade
     return 3 if g["stop"] else 0
 
 

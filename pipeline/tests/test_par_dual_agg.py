@@ -282,8 +282,9 @@ def test_cli_agg_and_gate_end_to_end(tmp_path, R_pub, scenes):
     gj = tmp_path / "g5.json"
     assert DA.main(["gate", "--dual-root", str(root), "--arms", "T2", "--scenes", scenes[1], "--strict", "--out", str(gj)]) == 0
     assert json.loads(gj.read_text())["status"] == "PASS"
-    assert DA.main(["gate", "--dual-root", str(root), "--arms", "T6s", "--scenes", scenes[0], "--strict", "--out", str(gj)]) == 3
+    assert DA.main(["gate", "--dual-root", str(root), "--arms", "T6s", "--scenes", scenes[0], "--strict", "--out", str(gj)]) == 4         # no dual result at all for the requested pair: its own exit code (a failed task)
     assert json.loads(gj.read_text())["stop"] is True
+    assert DA.main(["gate", "--dual-root", str(root), "--arms", "T6s", "--scenes", scenes[0]]) == 0                                       # not strict: a missing scene is listed, not graded
     synth_job(root, R_pub, arms=("T2",), perturb={("T2", scenes[4]): 1.02})
     assert DA.main(["gate", "--dual-root", str(root), "--arms", "T2", "--scenes", scenes[4], "--strict"]) == 3
     # a stopped aggregation exits 3 and writes the report with the stopped arm withheld
@@ -300,6 +301,34 @@ def test_cli_agg_and_gate_end_to_end(tmp_path, R_pub, scenes):
     assert DA.main(["agg", "--dual-root", str(root), "--arms", "T6", "--out", str(tmp_path / "out3"), "--boot", "20", "--show-on-stop"]) in (0, 3)
     g = json.loads((tmp_path / "out3" / "dual.json").read_text())["g5"]["per_arm"]["T6"]
     assert g["errors"] == {scenes[7]: "boom"} and scenes[7] in g["scenes_missing"]
+
+
+def test_coverage_is_reported_and_duplicates_are_a_stop(tmp_path, R_pub, scenes):
+    """The shipped-gate column is the published row set only when every published item is tabulated: a job row left out under a policy (NaN carve volume) or a scene without a result is said so; a (scene, id)
+    row twice is never collapsed silently."""
+    synth_job(tmp_path, R_pub, drop=[("T6", scenes[2])])
+    rows = {"T0": DA.load_t0(DA.T0_CSV, scenes)}
+    for a in DA.DUAL_ARMS:
+        rows[a] = DA.load_arm(tmp_path, a, scenes)[0]
+    rows["T2"][0] = dict(rows["T2"][0], carve=float("nan"))                                     # one item whose carve volume does not exist
+    res = DA.build(rows, R_pub, DA.ARMS, scenes, boot=20)
+    pub_n = {a: sum(1 for k in R_pub[a]["B"]) for a in DA.ARMS}
+    assert res["g5"]["per_arm"]["T2"]["status"] == "PASS" and res["g5"]["per_arm"]["T6"]["status"] == "PASS"                            # the gate compares the stock volumes: both still pass
+    assert res["coverage"]["T0"] == {"published_items": 66, "tabulated_items": 66, "complete": True} and res["coverage"]["T6s"]["complete"] and res["coverage"]["T6s"]["published_items"] == 65
+    assert res["coverage"]["T2"] == {"published_items": pub_n["T2"], "tabulated_items": pub_n["T2"] - 1, "complete": False} and res["left_out"]["T2"]["nan_volume"] == 1
+    t6 = res["coverage"]["T6"]
+    assert not t6["complete"] and t6["published_items"] == 66 and t6["tabulated_items"] == 66 - sum(1 for k in R_pub["T6"]["B"] if k[0] == scenes[2])           # a scene without a result
+    md = DA.render_md(res)
+    assert "**Incomplete coverage**" in md and "T2 65 of 66 published items tabulated" in md and "T6 " in md.split("**Incomplete coverage**")[1].split("\n")[0] and "T0 66 of 66" not in md
+    assert "for the arms whose coverage is complete" in md
+    ok = {"T0": rows["T0"], "T2": DA.load_arm(tmp_path, "T2", scenes)[0]}
+    clean = DA.build(ok, R_pub, ("T0", "T2"), scenes, boot=20)
+    assert all(c["complete"] for c in clean["coverage"].values()) and "Incomplete coverage" not in DA.render_md(clean)
+    dup = [r for r in ok["T2"]] + [dict(ok["T2"][3])]                                            # the same (scene, id) twice
+    g = DA.run_g5({"T2": dup}, R_pub, ["T2"], scenes)
+    assert g["stop"] and g["per_arm"]["T2"]["status"] == "STOP" and g["per_arm"]["T2"]["duplicate_items"] == [[ok["T2"][3]["scene"], ok["T2"][3]["id"]]]
+    assert "duplicate (scene, id) rows in the job output" in DA._gate_note(g["per_arm"]["T2"])
+    assert DA.run_g5({"T2": ok["T2"]}, R_pub, ["T2"], scenes)["per_arm"]["T2"]["duplicate_items"] == []
 
 
 def test_the_module_imports_nothing_that_needs_the_renderer():

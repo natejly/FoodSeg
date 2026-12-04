@@ -860,6 +860,107 @@ def test_wrapper_arms_the_sigma_hook_only_when_asked_and_does_not_hand_the_flag_
     assert FV.depth_noise_sigma is orig                                                                  # restored after main()
 
 
+# ------------------------------------------------------------------------------------------------------------- the chain and the dual array (shell text, nothing is submitted)
+SCRIPTS = Path(__file__).resolve().parents[2] / "scripts" / "bouchet"
+
+
+def test_par_chain_dry_run_prints_the_chain_and_makes_no_ssh_call(tmp_path):
+    import stat
+    import subprocess
+    fake = tmp_path / "bin"
+    fake.mkdir()
+    (fake / "ssh").write_text(f"#!/bin/bash\ntouch {tmp_path / 'ssh_was_called'}\nexit 1\n")
+    (fake / "ssh").chmod((fake / "ssh").stat().st_mode | stat.S_IEXEC)
+    env = dict(os.environ, PATH=f"{fake}:{os.environ['PATH']}")
+    code = "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/par/code_0123abcd"
+    r = subprocess.run(["bash", str(SCRIPTS / "par_chain.sh"), "--dry-run", code], capture_output=True, text=True, env=env, timeout=60)
+    assert r.returncode == 0 and not (tmp_path / "ssh_was_called").exists(), r.stderr[-500:]
+    plans = [[c.strip() for c in ln[len("[plan] "):].split("|")] for ln in r.stderr.splitlines() if ln.startswith("[plan] ")]
+    assert [p[0] for p in plans] == ["par_pre", "par_dual", "par_gen", "par_smoke", "par_vol_t1", "par_vol_t1b"]
+    got = {p[0]: p[1:] for p in plans}
+    assert [got[n][0] for n in ("par_pre", "par_dual", "par_gen", "par_smoke", "par_vol_t1", "par_vol_t1b")] == ["array none", "array 0-62%16", "array 0-20%16", "array 0-2%16", "array 0-20%16", "array 0-20%16"]
+    assert all(v[1] == "4 CPU / 24G" and v[4] == "nice 2000" for v in got.values())                       # 4 CPUs, 24 GB, nice 2000 for every job (A3 item 13)
+    assert {n: v[2] for n, v in got.items()} == {"par_pre": "--time 00:40:00", "par_dual": "--time 00:30:00", "par_gen": "--time 00:10:00", "par_smoke": "--time 00:30:00", "par_vol_t1": "--time 01:20:00", "par_vol_t1b": "--time 01:20:00"}
+    assert {n: v[3] for n, v in got.items()} == {"par_pre": "planned <0.2 task-hours", "par_dual": "planned 3.3 (4.2 with margin) task-hours", "par_gen": "planned <0.1 task-hours", "par_smoke": "planned 0.40 (0.50 with margin) task-hours",
+                                                  "par_vol_t1": "planned 7.48 (9.35 with margin) task-hours", "par_vol_t1b": "planned 7.4 (9.3 with margin) task-hours"}
+    assert {n: v[5] for n, v in got.items()} == {"par_pre": "first", "par_dual": "afterok DRY_par_pre", "par_gen": "afterok DRY_par_pre", "par_smoke": "afterok DRY_par_gen", "par_vol_t1": "afterok DRY_par_smoke", "par_vol_t1b": "afterok DRY_par_vol_t1"}
+    cmds = {ln.split("--job-name=")[1].split()[0]: ln for ln in r.stderr.splitlines() if ln.startswith("[dry-run] ssh bouchet ") and "--job-name=" in ln}
+    assert len(cmds) == 6 and all("--kill-on-invalid-dep=yes" in cmds[n] and "--export=ALL" in cmds[n] for n in cmds if n != "par_pre") and "--kill-on-invalid-dep" not in cmds["par_pre"]
+    assert "ARMS=T2,T6s,T6 SCENES=" in cmds["par_dual"] and "par_dual.sbatch" in cmds["par_dual"] and "TIER=1b" in cmds["par_vol_t1b"] and "TIER=1 " in cmds["par_vol_t1"] and "TIER=smoke" in cmds["par_smoke"] and "ARMS=T0,T6" in cmds["par_smoke"]
+    assert all(cmds[n].count("ARMS=") == 1 for n in cmds) and "ARMS=T0,T2,T6s,T6" in cmds["par_pre"] and "ARMS=T0,T2,T6s,T6" in cmds["par_vol_t1b"]             # one ARMS per job: its own, else the default
+    assert "--chain DRY_par_pre,DRY_par_gen,DRY_par_smoke,DRY_par_vol_t1,DRY_par_vol_t1b --jobs DRY_par_dual --max-minutes 110" in r.stdout
+    assert "--chain DRY_par_pre,DRY_par_gen,DRY_par_smoke,DRY_par_vol_t1,DRY_par_vol_t1b --max-minutes 110" in r.stdout and "--jobs DRY_par_dual --ignore-fail --max-minutes 60" in r.stdout      # the fallback when a dual task fails
+    bad = subprocess.run(["bash", str(SCRIPTS / "par_chain.sh"), "--dry-run", "/tmp/not_a_code_dir"], capture_output=True, text=True, env=env, timeout=60)
+    assert bad.returncode == 64 and not (tmp_path / "ssh_was_called").exists()
+
+
+def test_par_dual_has_the_resources_and_the_runner_options_of_the_amendment():
+    """A2 item 3 / A3 item 13: the same account, partition, CPUs, memory and nice as par_vol.sbatch, 2 BLAS threads, `eval.corrfit_dual_run --paths ... --poses pipeline --depth pipeline --masks gt` unchanged."""
+    def header(name):
+        return {ln.split("=")[0]: ln.split("=", 1)[1] for ln in (SCRIPTS / name).read_text().splitlines() if ln.startswith("#SBATCH ")}
+    dual, vol = header("par_dual.sbatch"), header("par_vol.sbatch")
+    for k in ("#SBATCH --account", "#SBATCH --partition", "#SBATCH --cpus-per-task", "#SBATCH --mem", "#SBATCH --nice"):
+        assert dual[k] == vol[k], k
+    assert (dual["#SBATCH --account"], dual["#SBATCH --partition"], dual["#SBATCH --cpus-per-task"], dual["#SBATCH --mem"], dual["#SBATCH --nice"]) == ("cpsc4900", "day", "4", "24G", "2000")
+    assert dual["#SBATCH --job-name"] == "par_dual" and dual["#SBATCH --time"] == "00:30:00" and "par/logs/%x-%A_%a.out" in dual["#SBATCH --output"]
+    text = (SCRIPTS / "par_dual.sbatch").read_text()
+    assert "OMP_NUM_THREADS=2 MKL_NUM_THREADS=2 OPENBLAS_NUM_THREADS=2" in text
+    assert "python -u -m eval.corrfit_dual_run --paths --list \"$LIST\" --out \"$DUAL/$ARM\" --poses pipeline --depth pipeline --masks gt --retry-errors" in text and "--force-all" not in text
+    assert "dual_ppipeline_dpipeline_adopted" in text and "$ORIG/$ARM/scans/$SID" in text and "OUT=${OUT:-$S/par}" in text and "DUAL=$OUT/dual" in text
+
+
+@pytest.mark.parametrize("gate_out,gate_rc,rc_in,want_rc,want_g5", [
+    ("G5 PASS {'T2': ('PASS', 1e-13, 5)} env_drift False stop False", 0, 0, 0, "PASS"),
+    ("G5 PASS_ENV_DRIFT {'T2': ('PASS_ENV_DRIFT', 1e-06, 5)} env_drift True stop False", 0, 0, 0, "PASS_ENV_DRIFT"),
+    ("G5 NA {} env_drift False stop False", 0, 0, 0, "NA"),
+    ("G5 STOP {'T6s': ('STOP', 0.0, 4)} env_drift False stop True", 3, 0, 0, "STOP"),                  # a STOP on the grade is recorded, not a failed task
+    ("G5 STOP {'T2': ('STOP', None, 0)} env_drift False stop True", 4, 0, 6, "STOP"),                  # a requested pair without a dual result is a failed task
+    ("", 1, 0, 7, "unknown"),                                                                          # the gate crashed
+    ("", 137, 0, 7, "unknown"),
+    ("", 0, 0, 7, "unknown"),                                                                          # exit 0 but no grade printed: not trusted
+    ("traceback noise\nG5 PASS {} env_drift False stop False\nG5 STOP {} x", 0, 0, 0, "PASS"),         # the first G5 line wins
+    ("G5 PASS {} env_drift False stop False", 0, 6, 6, "none"),                                        # the run itself failed: the gate is not called, rc stays
+])
+def test_par_dual_tail_records_the_grade_and_fails_only_on_a_failed_run_or_gate(tmp_path, gate_out, gate_rc, rc_in, want_rc, want_g5):
+    """The tail of par_dual.sbatch as it is (from `G5=none` to `exit $rc`), with a stub in place of python: which exit code and which STATUS line each outcome of the G5 gate gives."""
+    import subprocess
+    lines = (SCRIPTS / "par_dual.sbatch").read_text().splitlines()
+    a = next(i for i, ln in enumerate(lines) if ln.startswith("G5=none"))
+    status = tmp_path / "STATUS.md"
+    (tmp_path / "gate_stdout.txt").write_text(gate_out + ("\n" if gate_out else ""))
+    stub = f"python() {{ cat {tmp_path / 'gate_stdout.txt'}; return {gate_rc}; }}\n"                 # the only python call of the tail is the gate
+    snippet = ("set -uo pipefail\n" + stub + f"rc={rc_in}; S0=$(date +%s); DUAL=/d; ARM=T2; SID=s1; CODE=/c; OUT={tmp_path}; JID=7; K=3\n" + "\n".join(lines[a:]) + "\n")
+    r = subprocess.run(["bash", "-c", snippet], capture_output=True, text=True, timeout=30)
+    line = status.read_text().strip().splitlines()[-1]
+    assert r.returncode == want_rc, (r.returncode, r.stdout, r.stderr)
+    assert f" rc={want_rc} g5={want_g5} " in line and "par_dual job" in line and "arm T2 scene s1" in line, line
+
+
+def test_par_dual_task_index_maps_to_every_arm_and_scene_pair_exactly_once(tmp_path):
+    """The lines of par_dual.sbatch that turn the array index into (arm, scene), run as they are for K = 0 .. 62 (the plates list: 21 scenes) and beyond."""
+    import subprocess
+    lines = (SCRIPTS / "par_dual.sbatch").read_text().splitlines()
+    a = next(i for i, ln in enumerate(lines) if ln.startswith("NSC=$(awk"))
+    b = next(i for i, ln in enumerate(lines) if ln.startswith("SID=$(awk"))
+    snippet = "set -uo pipefail\n" + "\n".join(lines[a:b + 1]) + '\necho "$ARM $SID"\n'
+    scenes = [f"s9{i:05d}" for i in range(21)]
+    (tmp_path / "plates.txt").write_text("\n".join(f"{s}\textra column" for s in scenes) + "\n")
+    got = []
+    for k in range(63):
+        r = subprocess.run(["bash", "-c", snippet], capture_output=True, text=True, env=dict(os.environ, SCENES=str(tmp_path / "plates.txt"), ARMS="T2,T6s,T6", K=str(k)), timeout=30)
+        assert r.returncode == 0, (k, r.stderr)
+        got.append(tuple(r.stdout.split()))
+    assert got == [(arm, s) for arm in ("T2", "T6s", "T6") for s in scenes] and len(set(got)) == 63
+    over = subprocess.run(["bash", "-c", snippet], capture_output=True, text=True, env=dict(os.environ, SCENES=str(tmp_path / "plates.txt"), ARMS="T2,T6s,T6", K="63"), timeout=30)
+    assert over.returncode == 2 and "beyond 3 arms x 21 scenes" in over.stdout
+    four = subprocess.run(["bash", "-c", snippet], capture_output=True, text=True, env=dict(os.environ, SCENES=str(tmp_path / "plates.txt"), ARMS="T0,T2,T6s,T6", K="42"), timeout=30)
+    assert four.returncode == 2 and "T0 is not run by the dual job" in four.stdout                      # the generic four-arm ARMS of the other par_ jobs must not shift the array onto the wrong arms
+    (tmp_path / "empty.txt").write_text("")
+    none = subprocess.run(["bash", "-c", snippet], capture_output=True, text=True, env=dict(os.environ, SCENES=str(tmp_path / "empty.txt"), ARMS="T2,T6s,T6", K="0"), timeout=30)
+    assert none.returncode == 2 and "no scenes" in none.stdout
+    assert "--array=0-62%16" in (SCRIPTS / "par_dual.sbatch").read_text() and "3 arms x 21 scenes = 63 tasks" in (SCRIPTS / "par_dual.sbatch").read_text()
+
+
 # ------------------------------------------------------------------------------------------------------------- real data (skipped when the local copies are absent)
 STOCK_SCANS = Path(os.environ.get("PAR_TEST_STOCK", "/home/nate/data/foodseg/scans"))
 STOCK_ROOT = Path(os.environ.get("PAR_TEST_STOCK_ROOT", "/home/nate/data/foodseg_main/lowring/stock_root"))

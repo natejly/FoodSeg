@@ -242,6 +242,48 @@ def test_report_tables_and_sigma_summary(tmp_path):
     json.dumps(rep, default=lambda o: float(o))
 
 
+def test_items_only_one_run_has_are_counted_never_paired_and_twin_contrasts_use_the_untwinned_items(tmp_path):
+    """A forced carve can keep an item the plane path lost (T6s s902016 item 3 is skipped by surfbias_run on the plane path): G4 grades the item set on carve scenes only, the report counts the others, the twin
+    table pairs on the matched items and the twin contrasts rest on the items of the untwinned runs."""
+    build_study(tmp_path, arms=("T2", "T6"), gate_off=(SCENES[1],))
+    extra = (SCENES[1], 7)                                                                         # on the plane scene of T6: an item only the twin reports
+    p = tmp_path / "T6__C0c" / "B" / "T6__C0c" / f"{SCENES[1]}.json"
+    z = json.loads(p.read_text())
+    z["items"].append(dict(z["items"][0], id=7, total_ml=55.0))
+    p.write_text(json.dumps(z))
+    runs = load(tmp_path)
+    assert extra in runs["R"]["T6__C0c"]["B"] and extra not in runs["R"]["T6__C0"]["B"]
+    rep = B1.report(runs, ["T2", "T6"], SCENES, boot=B)
+    assert rep["g4"]["status"] == "PASS" and rep["g4"]["per_arm"]["T6"]["C0"]["status"] == "PASS"                        # not graded on a plane scene
+    x = rep["twins"]["T6"]["C0"]
+    assert (x["n_twin"], x["n_untwinned"], x["compare"]["n"]) == (13, 12, 12) and x["twin_only"] == [[SCENES[1], 7]] and x["untwinned_only"] == []
+    assert rep["twins"]["T2"]["C0"]["n_twin"] == rep["twins"]["T2"]["C0"]["n_untwinned"] == 12 and rep["twins"]["T2"]["C0"]["twin_only"] == []
+    md = B1.render_twins_md(rep)
+    assert "Items only one of the two runs has (counted, never paired, not in the tables): T6 C0c vs C0: only in the twin [['s900001', 7]]" in md and "| T6 | C0c vs C0 | 12 / 6 | 13 / 12 |" in md
+    # the twin contrast T6 - T2 within C0c is on the items of the untwinned runs: n 12, as within C0
+    assert rep["contrasts"]["C0c"]["T6-T2"]["n"] == rep["contrasts"]["C0"]["T6-T2"]["n"] == 12
+    R2 = B1.restricted_to_untwinned(runs["R"])
+    assert extra not in R2["T6__C0c"]["B"] and extra in runs["R"]["T6__C0c"]["B"] and R2["T6__C0"] is runs["R"]["T6__C0"] and set(R2["T2__RFc"]["B"]) == set(runs["R"]["T2__RFc"]["B"])
+
+
+def test_sigma_from_counts_ignores_corrupt_counts():
+    good = [0] * 5 + [3000] + [0] * 194
+    assert B1.sigma_from_counts(good) == B1.sigma_from_counts([float("nan")] + good[1:]) == B1.sigma_from_counts([-5] + good[1:]) and B1.sigma_from_counts(good) is not None
+    assert B1.sigma_from_counts([float("nan")] * 200) is None and B1.sigma_from_counts([-9000] + [100] * 199) is not None
+
+
+def test_a_failing_tier_1b_report_does_not_hide_the_labels(tmp_path, monkeypatch):
+    runs = tmp_path / "runs"
+    build_study(runs, arms=("T2",), gate_off=(SCENES[1],))
+    pub = tmp_path / "items.csv"
+    _pub_csv(pub, runs, ("T2",))
+    (tmp_path / "scenes.txt").write_text("\n".join(SCENES) + "\n")
+    monkeypatch.setattr(B1, "report", lambda *a, **k: (_ for _ in ()).throw(RuntimeError("boom")))
+    out = tmp_path / "out"
+    rc = AG.main(["agg", "--runs", str(runs), "--arms", "T2", "--published", str(pub), "--scenes", str(tmp_path / "scenes.txt"), "--out", str(out), "--boot", str(B)])
+    assert rc == 1 and (out / "summary.md").exists() and (out / "summary.json").exists() and not (out / "twins.md").exists()
+
+
 def test_a_g4_stop_withholds_the_twin_tables_and_not_the_sigma_check(tmp_path):
     build_study(tmp_path, gate_off=(SCENES[1],), twin_sigma_shift=0.5)                                       # the twin's sigma is not the untwinned one: G4 (c)
     rep = B1.report(load(tmp_path), ["T2", "T6"], SCENES, boot=B)
