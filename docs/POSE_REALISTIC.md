@@ -297,4 +297,14 @@ Risks:
 
 ## 10. Amendments (dated, appended only)
 
-(none)
+### A1 (2026-12-04, planner decisions on section 9; written before any variant scan, job or number of this study exists)
+
+1. Primary model: RF as declared in section 2 (rotation step x 0.5, translation x 1, G_fix, gravity anchor on). R2 (the brief's two components alone) stays in tier 2 and is reported next to RF in every table.
+2. Growth law: claim B is read with RF (G_fix) and reported with RT (G_time), as declared.
+3. Tiers: tier 1 first; Look 1 issues the labels. Tiers 2 and 3 and the match check are then run whatever Look 1 shows.
+4. Arms: T0, T2, T6s and T6 are all kept.
+5. Thresholds of section 5: accepted unchanged.
+6. Output location: `results/par_posereal/` replaces `results/par/posereal/` everywhere in this document (naming agreed with the other session). The scratch copy `/home/nate/data/foodseg_par/posereal/` is unchanged.
+7. Gates G2 and G3 are graded, so that a harmless difference between the lowring deployment and this one cannot stop the study after the fact: PASS when every item's `total_ml` agrees to 1e-6 mL (as declared); PASS WITH THE FLAG ENV-DRIFT when the item set and the carve / plane path of every item are identical and every `total_ml` agrees to 0.1 % of the published value, in which case the flag is printed next to every label and the paired reference stays the re-run C0 (section 4); STOP otherwise. Nothing else in sections 4 and 5 changes.
+8. Section 9 items 7, 8 and 9 (a 64-view refinement, a pose-referenced real capture, a `lidar_v3b` variant) are outside this study and are decided after Look 1.
+9. Cluster access (compute plan, no effect on any number): every ssh call goes through the shared lock of the other session's wait scripts (`scripts/tools/cluster_wait.sh` and `cluster_lib.sh` on branch worktree-state-of-work-and-fixes, lock file /tmp/cluster_wait_ssh.lock), one short call at a time; the one background wait per chain uses `cluster_wait.sh`.
