@@ -1,0 +1,817 @@
+{
+ "study": "lidarsim",
+ "docs": [
+  "docs/LIDAR_SIM_V3.md",
+  "docs/lidarsim_evidence_raw.md"
+ ],
+ "status": "report-only",
+ "one_line": "Simulation-only: LiDAR sensor model (v3, then v3b calibrated to one plate and one towel scan) shifts the signed over-estimate, not APE (mixed set); v3 results superseded, bias level unvalidated.",
+ "claims": [
+  {
+   "id": "lidarsim-C01",
+   "doc": "docs/LIDAR_SIM_V3.md",
+   "line": 3,
+   "quote": "the v3 plate preset used for sections 4-5 is mis-calibrated at plate range; a calibrated `lidar_v3b` (sections 8-9) changes the answer on the signed bias (+10.5 to +13.9 % instead of +7 %, section 10)",
+   "numbers": "+10.5 / +12.1 / +13.9 % signed over-estimate (v3b low / nominal / high bias, SAM masks, 57 scenes / 172 items) against +7 % (v3 plate)",
+   "source_file": "results/lidarsim/volume/v3b_all/summary.json; results/lidarsim/volume/main_all/summary.json",
+   "source_key": "v3b_all: arms.v3b_low_sam / v3b_nom_sam / v3b_high_sam .signed_bias_median; main_all: arms.v3p_sam.signed_bias_median",
+   "value_in_file": "v3b low 10.5 [5.3, 17.6], nominal 12.1 [6.7, 16.5], high 13.9 [9.4, 19.1]; v3 plate 7.3 [1.4, 15.5]; iphone_v2 15.9 [10.2, 21.9]",
+   "recomputed": {
+    "value": "GT-mask arms rebuilt from the committed per-item rows (results/corrfit_policy/sensor_*_items.csv, same bootstrap as the pipeline): ALL signed iphone_v2 +15.5 [8.5, 23.2], v3 plate +5.9 [-1.8, 14.7], v3b low / nominal / high +8.7 [4.0, 17.4] / +9.9 [6.4, 17.5] / +14.0 [10.7, 19.1]; all 36 arm statistics and 30 paired statistics equal the committed GT-arm values (max difference 0.0000). Paired v3b_nom - v3p signed, ALL: +6.1 [3.3, 8.5] (median of per-item differences).",
+    "script": "results/par_claims/scripts/lidarsim_volume_recompute.py"
+   },
+   "plates_only": "N = 98 items / 30 plate scenes, GT-mask proxy (the SAM-mask rows are not committed): iphone_v2 +8.4 [4.6, 14.5], v3 plate -0.2 [-5.4, 5.9], v3b low +5.2 [0.5, 9.7], nominal +7.7 [4.3, 11.8], high +13.1 [7.9, 17.7]; v3b_nom - v3p +7.9 [3.5, 11.9] (difference of medians). Bowls (74 items / 27 scenes): iphone_v2 +34.6 [18.7, 38.3]. Source: results/par_claims/scripts/lidarsim_volume_recompute.py on results/corrfit_policy/sensor_*_items.csv.",
+   "later_fate": "The correction is the document's own and MAIN/lidarsim's (COORDINATION.md L536, 13:06: 'CORRECTION to my 10:43 entry'). Later: MAIN note 16:35 CST (L780-786, docs/MADIMA23.md section 4) says to report v3b_high next to v3b_nom because only the 4.8 mm persistent-bias level matches the real plate-range data (5.2 mm, IQR 3.7-6.5, upper bound, other depth product); the plates-only rule (L867-871, 19:35 CST) postdates the document (last commit 04ea418c 13:06). docs/CLEANUP_PLAN.md line 59 proposes a banner 'v3 preset mis-calibrated (v3b)', not yet applied.",
+   "verdict": "HOLDS_PLATES_DIFFER",
+   "reason": "The numbers equal the committed SAM summaries and the direction (calibrated v3b above the v3 plate preset) holds on plates too. The levels do not: the headline numbers are for plates and bowls together and bowls carry most of the over-estimate. On the 98 plate items iphone_v2 is about +8 %, the v3 plate preset about 0 %, v3b low / nominal / high +5 / +8 / +13 %, so the 'answer' the sentence describes is smaller on plates and v3b nominal is indistinguishable from iphone_v2 there (v3b_nom - iphone_v2 -0.7 [-5.8, 2.8]).",
+   "proposed_banner": "Signed-bias values are for plates and bowls together (57 tdsim scenes, SAM masks); on the 98 plate items (GT-mask proxy) iphone_v2 is +8.4 %, v3 plate -0.2 %, v3b low / nominal / high +5.2 / +7.7 / +13.1 %. The v3b bias level is an assumption; real plate-range data favour v3b_high (docs/MADIMA23.md)."
+  },
+  {
+   "id": "lidarsim-C02",
+   "doc": "docs/LIDAR_SIM_V3.md",
+   "line": 5,
+   "quote": "model, tests, evidence base, ARKitScenes validation (incl. temporal statistics), plate-range label-free validation, error maps and the paired volume comparison (57 tdsim scenes, 172 scored items) are done.",
+   "numbers": "57 scenes, 172 scored items; tests; 'validation' of ARKit statistics and of plate-range label-free statistics",
+   "source_file": "results/lidarsim/volume/main_all/summary.json; pipeline/tests/test_lidar_v3.py, test_lidar_profiles.py, test_lidarsim_labelfree.py; docs/LIDAR_SIM_V3.md lines 69, 152-153",
+   "source_key": "main_all arms.lidar_sam.n_items / n_scenes",
+   "value_in_file": "n_items 172, n_scenes 57; document line 69: 'no held-out scenes'; line 153: 'This is CALIBRATION, not validation'",
+   "recomputed": {
+    "value": "pytest of the three lidar test files at commit 0ea45f16: 40 passed, 0 skipped (the document reports 31 passed / 6 skipped on the cluster, where the git-archive deploy has no history)",
+    "script": "results/par_claims/scripts/lidarsim_run_tests.py"
+   },
+   "plates_only": "n/a (status sentence)",
+   "later_fate": "Sections 8-9 of the same document turn the plate-range 'validation' into a calibration to the same 2 real scans; docs/CONFIRM_PREREG.md line 380 quotes it as 'calibration and not validation (11 of 14 targets passed, no held-out scene)'.",
+   "verdict": "OVERSTATED",
+   "reason": "Counts and tests hold. 'Validation' is not earned: the ARKit comparison is in-sample (arkit_room was tuned on 2 frames per scene of the same 12 scenes, line 69; the plate preset's structure was fitted there too, claim lidarsim-C10), the plate-range check showed the v3 plate preset failing (sections 4a, 7), and v3b is calibrated to the same 2 real scans. No sensor statistic was ever checked on held-out real depth.",
+   "proposed_banner": "Read 'validation' as 'comparison on the fitting data': no sensor statistic was validated on held-out real depth (sections 3, 8)."
+  },
+  {
+   "id": "lidarsim-C03",
+   "doc": "docs/LIDAR_SIM_V3.md",
+   "line": 15,
+   "quote": "Centre-pixel std 0.54 mm at 0.5 m, 1.11 at 1 m, 1.22 at 2 m (slope ~0.26 mm/m)",
+   "numbers": "0.54 mm at 0.5 m, 1.11 at 1 m, 1.22 at 2 m, slope ~0.26 mm/m; noise rises toward corners; flat wall reads convex; large bias below 0.2 m (Jarvenpaa, Aalto MSc thesis 2021, iPad Pro 2020)",
+   "source_file": "docs/lidarsim_evidence_raw.md (row 1; the external thesis itself was not re-read)",
+   "source_key": "row 1, 'Std per station (Table 2)' and 'Linear fit slope 0.26 mm/m, R2 0.6642'; status READ (sections 4.1-4.6, Tables 2-4)",
+   "value_in_file": "Row 1: 0.5 m 0.54 mm; 1 m 1.11; 1.5 m 0.68; 2 m 1.22 ...; linear fit slope 0.26 mm/m (R2 0.66); below 20 cm wrong median; flat wall measured as convex; noise rises sharply at image edges / corners. The document's row matches.",
+   "recomputed": null,
+   "plates_only": "n/a (literature value: single-station temporal repeatability of the centre pixel, iPad Pro 2020, not accuracy)",
+   "later_fate": "docs/MADIMA23.md section 4 measures another product (iPhone 14 Pro, 8-bit encoding) and finds flat-patch noise 0.354 mm including a 0.25 mm format floor; no entry corrects the Aalto figures.",
+   "verdict": "HOLDS",
+   "reason": "The table row equals the committed raw-evidence row. It is second-hand (the evidence file was compiled by web research and the document says none of the numbers were spot-checked beyond the READ flags), and a repeatability std at one pixel and one range, not a close-range accuracy figure: the document calls it 'the only close-range sensor figure' (line 178).",
+   "proposed_banner": null
+  },
+  {
+   "id": "lidarsim-C04",
+   "doc": "docs/LIDAR_SIM_V3.md",
+   "line": 33,
+   "quote": "error vs reference, MAD-sigma (median bias), range 0.3-0.5 / 0.5-0.75 / 0.75-1 / 1-1.5 / 1.5-2 / 2-3 m | 4.8 (-8.0) / 8.7 (-10.0) / 10.4 (-14.5) / 11.7 (-16.7) / 16.0 (-19.9) / 17.7 (-24.8) mm",
+   "numbers": "Lines 27-40: median bias -16 mm; MAD-sigma by range, incidence (11.2 / 12.9 / 20.2 / 28.6 mm), edge distance (111 / 33.6 / 20.7 / 13.3 mm); edge width 2.07 px (ideal 0.93); RGB slope 0.50, r 0.46; band-pass survival 0.53 / 0.77 / 0.92 and 0.37 / 0.66 / 0.90; confidence shares 1.07 / 3.32 / 95.6 %; Spearman -0.13 / +0.19; '12.5 % holes'",
+   "source_file": "results/lidarsim/arkit/lidarsim_arkit_stats.json; results/lidarsim/arkit/err_by_range.csv",
+   "source_key": "a_error.overall_all_px.median; a_error.by_range_far (rstd_mad, median); by_incidence_deg_far_0p3_5m; by_edge_distance_px; b_edge_profile.all.lowres; b_edge_profile.rgb_edge_following.corr_low_vs_rgb_rigid_offset_removed; c_bandpass_survival.rows; d_confidence.levels / spearman_with_conf",
+   "value_in_file": "All 40 numbers of lines 27 and 33-40 match at the document's rounding (overall median bias -16.07 mm; incidence bins -12.7 to -16.7 mm; err_by_range.csv rstd_mad 4.77 ... 17.75 mm). '12.5 % holes' is a literature value (docs/lidarsim_evidence_raw.md row 6: Faro GT missing average ~12.55 % over ARKitScenes), not measured on the 12 scenes (own estimate: 12.7 % of low-res pixels lack a valid paired reference, 1 - 12,613,623 / (294 x 256 x 192)); intrinsics missing on 294 of 294 frames as stated.",
+   "recomputed": {
+    "value": "40 of 40 numbers parsed out of lines 27 and 33-40 equal the file values at the document's rounding",
+    "script": "results/par_claims/scripts/lidarsim_trace_checks.py"
+   },
+   "plates_only": "n/a (ARKitScenes room scenes, 0.3-5 m: no plates or bowls; the document says so on line 27)",
+   "later_fate": "Room-scale facts, reused as stated downstream (docs/BAYES_FUSION.md line 52: 111 / 13.3 mm edge-band gains). The transfer of edge width and RGB snapping to plate range then failed (section 4a: v3 plate edges 2.6 px vs real 3.4 px; docs/MADIMA23.md: real edges 1.9 px on another depth product).",
+   "verdict": "HOLDS",
+   "reason": "Every number matches arkit/err_by_range.csv and lidarsim_arkit_stats.json. The document states the limits itself (room scale, reference-contaminated, nominal intrinsics, transfer to plate range is an assumption).",
+   "proposed_banner": null
+  },
+  {
+   "id": "lidarsim-C05",
+   "doc": "docs/LIDAR_SIM_V3.md",
+   "line": 42,
+   "quote": "the far-from-edge error stats are unchanged by the real intrinsics (MAD 13.6 mm). Temporal: correlation of the pose-warped error (lowres minus Faro reference) between frames separated by 0.1 / 0.2 / 0.3 / 0.6 / 0.9 s is 0.55 / 0.47 / 0.39 / 0.30 / 0.22",
+   "numbers": "pose-warped raw 0.55 / 0.47 / 0.39 / 0.30 / 0.22; frame-mean removed 0.55 / 0.45 / 0.37 / 0.29 / 0.22; same-pixel 0.35 / 0.22 / 0.15 / 0.08 / 0.02; MAD 13.6 mm (lines 42, 170, 212)",
+   "source_file": "results/lidarsim/arkit_full/lidarsim_arkit_stats.json",
+   "source_key": "e_temporal.pooled_over_scenes[lag 1, 2, 3, 5, 8].r_warp_raw / r_warp_demeaned / r_samepix_raw; a_error.overall_far_from_edges_px.rstd_mad",
+   "value_in_file": "raw 0.557 / 0.468 / 0.392 / 0.304 / 0.224 (dt 0.1 / 0.2 / 0.3 / 0.6 / 0.9 s); demeaned 0.547 / 0.452 / 0.374 / 0.286 / 0.216; same-pixel 0.348 / 0.220 / 0.150 / 0.084 / 0.024; far-from-edge MAD 13.63 mm, identical to the run with nominal intrinsics (n = 12,129,096 px both); 3 scenes",
+   "recomputed": {
+    "value": "all values equal at the document's rounding except the first raw one (file 0.557, document 0.55: truncated, repeated on lines 170 and 212)",
+    "script": "results/par_claims/scripts/lidarsim_trace_checks.py"
+   },
+   "plates_only": "n/a (room scale)",
+   "later_fate": "Reused as 'the documented real ARKit temporal correlation' (docs/BAYES_FUSION.md line 58). The document itself calls it an upper bound on the sensor's persistent-error share (it contains the static reference error).",
+   "verdict": "HOLDS",
+   "reason": "Values match; the single 0.557 -> 0.55 truncation is immaterial. Basis is 3 scenes of one device at room scale, with the Faro reference's static error inside the correlation, as the document says.",
+   "proposed_banner": null
+  },
+  {
+   "id": "lidarsim-C06",
+   "doc": "docs/LIDAR_SIM_V3.md",
+   "line": 44,
+   "quote": "The two real plate scans (iPad14,3)",
+   "numbers": "'2 real plate scans' on lines 44, 86, 153, 173, 190, 261 and 'the 2 real iPad14,3 plate scans' in the presets _doc; every 'real' plate-range target of sections 4a, 8, 9 is the mean of these two scans",
+   "source_file": "results/lidarsim/labelfree/real_ipad__20261017_212836_scan.json and real_ipad__20261017_213105_scan.json; docs/REAL_CHECK.md lines 5, 52, 113; docs/progress_report_2026-10-17.md line 91",
+   "source_key": "scalars.{patch_rms_med_mm, conf2_frac, conf1_frac, conf0_frac, psd_slope_high, tmp_c2_b3-6cm_sigma_mm} of each scan; REAL_CHECK.md 'What the real data are'",
+   "value_in_file": "Scan 212836 is a white plate (292 frames, camera 21-30 cm); scan 213105 is a PAPER TOWEL (207 frames, 36-43 cm), same kiwi and sweet potato (docs/REAL_CHECK.md line 5; progress report line 91: '212836 is a plate, 213105 a paper towel'). Per-scan values plate / towel: flat-patch RMS 0.142 / 0.158 mm, conf-2 share 0.9948 / 0.9841, conf-1 0.0045 / 0.0117, conf-0 0.0006 / 0.0042, PSD slope -2.94 / -1.83, temporal sigma 3-6 cm 2.03 / 1.72 mm. The document never mentions the towel.",
+   "recomputed": null,
+   "plates_only": "N = 1 plate scan (20261017_212836) and 1 paper-towel scan (20261017_213105): the plate-only count of real calibration scans is 1",
+   "later_fate": "COORDINATION.md L558 (corrfit_real) already speaks of the 'plate scan' and the 'towel scan' (depth-noise sigma 2.30 / 4.49 mm); docs/REAL_CHECK.md T4 (line 113) treats them as scans 'that differ in support, camera height and orbit'; LIDAR_SIM_V3.md was not updated.",
+   "verdict": "WRONG",
+   "reason": "Only one of the two real scans is a plate; the other is a paper towel at a larger camera height. The depth statistics are still at plate range for both (median range 0.34 m), so the flat-patch, edge and spectrum targets are not invalidated, but every target is the mean of two unlike scans: the P6 conf-0 target 0.0024 lies outside the declared factor 1.5 of both scans (0.0006 and 0.0042), the PSD slope differs by 1.1 between them, and 'calibrated to 2 real plate scans' is really one plate and one towel.",
+   "proposed_banner": "The two real scans are one plate scan (20261017_212836, 292 frames, camera 21-30 cm) and one paper-towel scan (20261017_213105, 207 frames, 36-43 cm) of the same two items; every 'real plate' target is the mean of these two."
+  },
+  {
+   "id": "lidarsim-C07",
+   "doc": "docs/LIDAR_SIM_V3.md",
+   "line": 45,
+   "quote": "Selected: conf-2 share real 0.990 vs sim iphone_v2 recipe v1 / v2 0.963 / 0.987",
+   "numbers": "conf-2 share 0.990 vs 0.963 / 0.987; flat 9x9 patch RMS 0.15 vs 0.62 / 0.29 mm; PSD at 0.3 c/px 0.04 vs 0.66 / 0.40 mm^2; PSD slope -2.4 vs -0.43 / -1.2; low-conf clustering 99.5 % vs 21 / 13 %; blobs > 3 mm per 10k px 1.2 vs 123 / 48; 2 scans / 160 frames vs 18 scans / 432 frames",
+   "source_file": "results/lidarsim/labelfree/summary.json (and summary.md)",
+   "source_key": "real_ipad / sim_iphone_v2_recipe_v1 / sim_iphone_v2_recipe_v2 .stats.{conf2_frac, patch_rms_med_mm, psd_level_0p3_mm2, psd_slope_high, lowconf_clustered_frac, blob_t3_a1-1_per10k}.mean",
+   "value_in_file": "0.9895 / 0.963 / 0.9873; 0.1502 / 0.6196 / 0.2888; 0.03925 / 0.6602 / 0.4002; -2.382 / -0.4348 / -1.153; 0.9954 / 0.2094 / 0.1312; 1.212 / 122.99 / 48.1; n_scans 2 / 12 / 6, frames 160 / 288 / 144",
+   "recomputed": {
+    "value": "17 of 18 numbers equal at the document's rounding and the scan / frame counts match; the real conf-2 share is 0.98946 (labelfree summary.md prints 0.9895), the document prints 0.990",
+    "script": "results/par_claims/scripts/lidarsim_trace_checks.py"
+   },
+   "plates_only": "n/a (image statistics: real side = 2 real plate scans; simulated side = nightgen iphone_v2 scenes, plates and bowls not split in the committed summary)",
+   "later_fate": "docs/MADIMA23.md section 4 (iPhone 14 Pro data, 8-bit encoded, 0.25 mm floor): real flat-patch RMS 0.354 mm and 'the earlier 0.15 mm came from unquantised iPad frames'; the 0.15 mm target is an iPad figure from N = 2 scans.",
+   "verdict": "HOLDS",
+   "reason": "Numbers match the label-free summary. The document states the basis (2 real scans, different scenes). The real 0.15 mm is a two-scan iPad number, so it is a target for calibration, not a population value.",
+   "proposed_banner": null
+  },
+  {
+   "id": "lidarsim-C08",
+   "doc": "docs/LIDAR_SIM_V3.md",
+   "line": 53,
+   "quote": "Per-parameter provenance is in the field metadata (`LidarV3Params.provenance()`); summary:",
+   "numbers": "17 of 57 fields carry a FIT-FROM-real_* tag in code; the summary table (lines 57-64) calls 8 of them ASSUMPTION or unconstrained",
+   "source_file": "pipeline/synth/lidar_v3.py (LidarV3Params field metadata, run through LidarV3Params.provenance()); pipeline/synth/lidar_v3_presets.json; docs/LIDAR_SIM_V3.md lines 57-64",
+   "source_key": "provenance(): phase_range FIT-FROM-real_anchor_pattern; anchor_sigma_a_m, anchor_sigma_b FIT-FROM-anchor_noise; signal_thr, signal_width, p_drop_max FIT-FROM-real_dropout; leak_strength_m FIT-FROM-real_texture_leak; dense_sigma_m FIT-FROM-flat_patch_noise",
+   "value_in_file": "The summary table itself matches the code defaults and presets (checked field by field: 24x24, 1.5 px, 48, 0.3 mm + 2 mm/m^2, 0.33 mm, 0.5 mm, 0.7 % + 0.3 %, 5 % + 1.65 %, guide_sigma 0.03 ...). The metadata disagrees with the table for phase_range, anchor_sigma_a_m, anchor_sigma_b, signal_thr, signal_width, p_drop_max, leak_strength_m (table: UNCONSTRAINED by data) and dense_sigma_m (table: ASSUMPTION, target not sourced). The table's 'no measurable effect of leak_strength' (line 59) is supported by results/lidarsim/fit/sweep1.json (q vs q_leak at 1.5 mm: RGB slope 0.386 vs 0.387, band-pass 0.360 vs 0.359) and sweep3.json (A_leak, A_leak2).",
+   "recomputed": null,
+   "plates_only": "n/a (model description)",
+   "later_fate": "No later entry; the tags were not corrected.",
+   "verdict": "OVERSTATED",
+   "reason": "The table is the reliable provenance statement. The pointer to 'the field metadata' sends a reader to tags that name real statistics (anchor_pattern, anchor_noise, dropout, texture_leak, flat_patch_noise) which were never available; 8 of the 17 FIT-tagged fields are assumptions according to the table (and to the sweep for leak_strength). A thesis that quotes provenance() would over-state what was fitted.",
+   "proposed_banner": "Use the table below, not LidarV3Params.provenance(): several FIT-FROM-real_* tags in the code are leftover placeholders for parameters that are assumptions."
+  },
+  {
+   "id": "lidarsim-C09",
+   "doc": "docs/LIDAR_SIM_V3.md",
+   "line": 68,
+   "quote": "Validation 1: ARKit frames, same frames real vs simulated",
+   "numbers": "9 metrics (84 numbers) x 5 columns (real / iphone_v2 / v3 default / v3 plate / v3 arkit_room), lines 73-81",
+   "source_file": "results/lidarsim/fit/arkit_compare.json (and results/lidarsim/arkit_sim_*/lidarsim_arkit_stats.json)",
+   "source_key": "real / iphone_v2 / v3_default / v3_plate / v3_arkit_room .{conf0, conf1, mad_far_mm, mad_near_mm, edge_w_px, fg_bleed_px, bg_bleed_px, rgb_slope, rgb_r, bp0.75_*, bp3.0_*, res0.75_mm, res3.0_mm, conf_vs_abserr, conf_vs_edgedist}",
+   "value_in_file": "All 84 numbers of the table match (v3 default edge width NaN = 'no crossing'). arkit_compare.json real.n_frames = 294 (all frames), simulated n_frames = 120 (10 per scene).",
+   "recomputed": {
+    "value": "84 of 84 numbers parsed from lines 73-81 equal the file values at the document's rounding",
+    "script": "results/par_claims/scripts/lidarsim_trace_checks.py"
+   },
+   "plates_only": "n/a (room scale)",
+   "later_fate": "No later correction of these numbers. Used by sections 8-9 as ARKit targets A1-A4.",
+   "verdict": "HOLDS",
+   "reason": "Exact. Two small wording slips: the heading says 'same frames' but the real column is the 294-frame run while the simulated columns use 120 frames (immaterial for pooled statistics); and the Reading's 'a fifth of the real error spread' for iphone_v2 is 2.1 / 13.6 mm = 0.15 (about a seventh), while its fine-scale residual ratios are 0.28 and 0.19.",
+   "proposed_banner": null
+  },
+  {
+   "id": "lidarsim-C10",
+   "doc": "docs/LIDAR_SIM_V3.md",
+   "line": 69,
+   "quote": "(no held-out scenes: read the `arkit_room` column as a fit, the `plate` and `iphone_v2` columns as untuned)",
+   "numbers": "'plate ... untuned'; line 83: 'v3 with the fitted structure reproduces edge width, bleed, RGB following and bump survival within ~0.1 on the survival slopes, and its confidence is as weakly informative as the real one'",
+   "source_file": "pipeline/synth/lidar_v3_presets.json (_doc and plate entry); results/lidarsim/fit/arkit_compare.json; docs/LIDAR_SIM_V3.md line 58",
+   "source_key": "presets._doc: 'plate: pixel-space structure from the same fit (edge sharpness / RGB snapping / anchor fidelity: guide_sigma, w_floor, anchor_weight, blend_prob, edge_blur_px, jitter_frac)'; arkit_compare.json v3_plate / v3_arkit_room vs real",
+   "value_in_file": "The plate preset carries the same fitted values as arkit_room for guide_sigma 0.03, w_floor 1e-4, anchor_weight 200, blend_prob 0.2, edge_blur_px 0, jitter_frac 0.3 (line 58: 'FIT on ARKitScenes'). Survival slopes real vs v3 plate / arkit_room: 0.75 px < 2 mm 0.53 vs 0.36 / 0.39 (gap 0.16 / 0.14), 1.5 px 5-10 mm 0.66 vs 0.48 / 0.53 (gap 0.18 / 0.13), 3 px 5-10 mm 0.90 vs 0.78 / 0.82; fg bleed 1.1 vs 1.9 px; Spearman(conf, edge distance) 0.19 vs 0.17 / 0.31.",
+   "recomputed": null,
+   "plates_only": "n/a (room scale)",
+   "later_fate": "none",
+   "verdict": "OVERSTATED",
+   "reason": "Only iphone_v2 is an untuned column. The plate preset's structure parameters were fitted on these same 12 ARKit scenes, so its edge-width and RGB-following agreement is in-sample (the document says so on line 58 but contradicts it on line 69). 'Within ~0.1' is loose: six of the twelve survival slopes (v3 plate four, arkit_room two) deviate by 0.11-0.18.",
+   "proposed_banner": "Only the iphone_v2 column is out-of-sample; the plate and arkit_room columns share the structure parameters fitted on these same ARKit scenes."
+  },
+  {
+   "id": "lidarsim-C11",
+   "doc": "docs/LIDAR_SIM_V3.md",
+   "line": 103,
+   "quote": "the fine-scale noise level is 4x the real one in the flat-patch definition (0.64 vs 0.15 mm, v2 0.57) and the power at 0.3 cycles/px is 25x real (v2 15x)",
+   "numbers": "flat-patch RMS 0.64 vs 0.15 mm; PSD 0.3 c/px 25x real (iphone_v2 15x); slope -3.3 vs -2.4; 33 % of edges <= 1.5 px vs 0.2 %; edge-RGB rank 0.73 vs 0.945; whole 4a table (lines 91-101, 60 numbers)",
+   "source_file": "results/lidarsim/labelfree_plate/summary.json (and summary.md)",
+   "source_key": "real / sim_lidar / sim_v3 / sim_v3p / sim_v3a .stats.{conf2_frac, lowconf_clustered_frac, lowconf_abs_res_mm, patch_rms_med_mm, acc_sigma_hp_mm, psd_slope_high, psd_level_0p3_mm2, edge_width_med_px, edge_frac_le_1p5, edge_rgb_rank_mean, corr_gd_gi, tmp_c2_b3-6cm_sigma_mm}.mean",
+   "value_in_file": "v3p patch RMS 0.6427 vs real 0.1502 (4.3x), iphone_v2 0.5706; PSD at 0.3: v3p 0.9742 vs 0.03925 (24.8x), iphone_v2 0.5709 (14.5x); slope v3p -3.251 vs -2.382; edges <= 1.5 px 0.3301 vs 0.0024; edge-RGB rank 0.7282 vs 0.945; 3 of the 60 table numbers differ by one unit in the last digit (double rounding)",
+   "recomputed": {
+    "value": "57 of 60 table numbers equal at the document's rounding; the 3 others differ by 0.005-0.01 (double rounding, e.g. -3.1646 printed as -3.17); ratios 4.3x / 24.8x / 14.5x",
+    "script": "results/par_claims/scripts/lidarsim_trace_checks.py"
+   },
+   "plates_only": "n/a (image statistics; real side = 2 real plate scans, simulated side = 24 tdsim DEV scans per variant, plates and bowls not split in the committed summary)",
+   "later_fate": "Section 9 then calibrates exactly these statistics (flat-patch 0.186 vs 0.150 passes, PSD slope -8.15 fails). docs/MADIMA23.md: v3b noise 'not contradicted' on iPhone data (flat-patch 0.31 / 0.38 at nominal / high vs real 0.354).",
+   "verdict": "HOLDS",
+   "reason": "Numbers match; N = 2 real scans, stated. One by-construction item inside the Reading: 'What v3 fixes ... the conf-2 share' is not a finding, the plate preset's confidence targets were set to the real 1.0 % (presets _doc), so 0.9897 vs 0.9895 is a fit.",
+   "proposed_banner": null
+  },
+  {
+   "id": "lidarsim-C12",
+   "doc": "docs/LIDAR_SIM_V3.md",
+   "line": 103,
+   "quote": "show the excess fine-scale power comes from the dense noise and the sharp-guide solver, not from texture leakage or anchor noise",
+   "numbers": "ablations: v3p_noleak 0.643 and v3p_noanchornoise 0.633 mm patch RMS (v3p 0.643); section 9: dense noise lowered 3-5x gives 0.62 -> 0.50 mm; solver settings 0.28-0.39 mm; all noise switched off 0.37 mm; densifier options 0.37 -> 0.18 mm",
+   "source_file": "results/lidarsim/labelfree_plate/summary.json; results/lidarsim/calib/report_r1.md ... report_r5.md; configs_r1.json, configs_r4.json, configs_r5.json",
+   "source_key": "labelfree_plate: sim_v3p_noleak / sim_v3p_noanchornoise patch_rms_med_mm; calib report_r1 (n0 0.6195 -> n6 0.5004 at dense_sigma_m 0.33 -> 0.1 mm), report_r2 / r3 (P1 0.28-0.39, one 0.66), report_r4 (d6 all noise off: 0.3737; clean 0.036), report_r5 (t0 data_bilinear + densify_inverse: 0.181)",
+   "value_in_file": "The two ablations give 0.6426 / 0.6327 (v3p 0.6427): leakage and anchor noise are excluded. Nothing in the ablations tests dense noise or the guide solver. Section 9 does: lowering dense noise by 3.3x leaves 0.50 mm, guide sigma / w_floor / anchor weight / edge blur leave 0.28-0.39 mm, switching every noise term off leaves 0.37 mm (noise-free grid 0.036), and the two opt-in densifier options remove the floor (0.18 mm).",
+   "recomputed": null,
+   "plates_only": "n/a (image statistics)",
+   "later_fate": "Contradicted inside the same document (section 9: 'the floor was not the noise ... So the floor came from the densifier'); the line-103 sentence carries no pointer.",
+   "verdict": "SUPERSEDED",
+   "reason": "The ablation evidence supports only 'not leakage, not anchor noise'. The attribution to dense noise and the sharp-guide solver is wrong by the document's own later sweep: the excess was a densifier discretisation floor (disc anchor data term up to 0.5 px off, depth rather than 1/z interpolation), fixed by data_bilinear + densify_inverse.",
+   "proposed_banner": "Superseded by section 9 (r1-r5): the excess flat-patch RMS was a densifier discretisation floor, not dense noise or the guide solver."
+  },
+  {
+   "id": "lidarsim-C13",
+   "doc": "docs/LIDAR_SIM_V3.md",
+   "line": 106,
+   "quote": "median over 10 frame-panels; error = depth - clean, clean-depth-derived regions; MAD-sigma / RMS in mm",
+   "numbers": "4 regions x 3 sensors (MAD-sigma / RMS mm): flat 1.98 / 2.13, 1.13 / 2.58, 5.96 / 6.84; plate rim 2.31 / 2.73, 2.33 / 5.74, 6.60 / 8.18; small-object proxy 1.86 / 2.23, 2.02 / 4.53, 6.54 / 7.74; edge band 6.70 / 8.70, 6.01 / 10.95, 10.45 / 12.92",
+   "source_file": "results/lidarsim/maps/s903000.json, s903004.json, s903008.json, s903029.json, s903033.json (and the .png)",
+   "source_key": "<variant lidar | v3p | v3a>.<frame 3 | 12>.<region>.{mad_sigma_mm, rms_mm}, median over 10 panels",
+   "value_in_file": "All 24 table cells reproduced exactly (median over the 10 panels). The 'By eye' description of s903000 matches the figure (checked results/lidarsim/maps/s903000.png).",
+   "recomputed": {
+    "value": "24 of 24 cells equal; plate-only (3 plate scenes, 6 panels) MAD / RMS mm iphone_v2 | v3p | v3a: flat 1.98 / 2.13 | 1.06 / 2.17 | 5.57 / 6.23; plate rim 2.31 / 2.73 | 2.59 / 5.87 | 7.57 / 8.75; small-object 1.86 / 2.23 | 1.76 / 4.72 | 6.54 / 7.76; edge band 6.60 / 8.32 | 5.94 / 9.72 | 9.02 / 10.91",
+    "script": "results/par_claims/scripts/lidarsim_trace_checks.py"
+   },
+   "plates_only": "N = 6 panels from 3 plate scenes (s903000, s903004, s903008) of the 5 scenes; values above; ranking unchanged, differences <= 1 mm",
+   "later_fate": "none",
+   "verdict": "HOLDS",
+   "reason": "Exact; the sample is 5 hand-picked scenes (3 plate, 2 bowl) x 2 frames with no stated selection rule, so it is an illustration, not a population estimate. 'Quieter on flat areas' holds for MAD (1.06-1.13 vs 1.98 mm) but not RMS (equal on plates); v3p has about 2x the rim and small-object RMS of iphone_v2.",
+   "proposed_banner": null
+  },
+  {
+   "id": "lidarsim-C14",
+   "doc": "docs/LIDAR_SIM_V3.md",
+   "line": 118,
+   "quote": "The pre-registered thin threshold (vertical extent < 15 mm) selected NO item (all items are taller)",
+   "numbers": "thin split: 0 items on DEV, 3 items / 3 scenes on TEST and on ALL; line 149: 'no item < 15 mm'",
+   "source_file": "results/lidarsim/volume/main_all/summary.json, main_test/summary.json, main_dev/summary.json; results/corrfit_policy/sensor_lidar_items.csv",
+   "source_key": "paired['v3p_sam - lidar_sam']['thin (< 15 mm tall)'].n (main_all 3 / 3 scenes, main_test 3 / 3, main_dev 0); sensor_lidar_items.csv f_height_mm",
+   "value_in_file": "Thin split n = 3 items in 3 scenes in main_all and main_test (GT heights from gt.json, not committed), n = 0 in main_dev. The pipeline's own height estimates for three tofu items on plate scenes of TEST (s903002 item 1, s903026 item 2, s903038 item 1) are 11.3, 9.7 and 9.5 mm, consistent with these being the three.",
+   "recomputed": {
+    "value": "thin n = 3 / 3 scenes in the committed ALL and TEST summaries, 0 on DEV; thin-split medians v3p 10.7 vs iphone_v2 14.1, delta -3.4 [-12.8, 3.0]",
+    "script": "results/par_claims/scripts/lidarsim_trace_checks.py"
+   },
+   "plates_only": "not stated in the summary (no plate x thin split); the three pipeline-height candidates are tofu on plate scenes",
+   "later_fate": "none",
+   "verdict": "WRONG",
+   "reason": "True only for the DEV half; the 57-scene set the sentence describes has 3 items below 15 mm (all in TEST scenes). Line 149 repeats 'no item < 15 mm'. The practical conclusion (thin-structure claim not testable) survives: n = 3 with CIs of about +-10 points.",
+   "proposed_banner": "On DEV no item is thinner than 15 mm; on TEST there are 3, too few to test the thin-structure claim."
+  },
+  {
+   "id": "lidarsim-C15",
+   "doc": "docs/LIDAR_SIM_V3.md",
+   "line": 118,
+   "quote": "the iphone_v2 baseline here is 17.1 % [12.9, 22.2] over 57 scenes",
+   "numbers": "17.1 % [12.9, 22.2] mixed set; Section 5 table lines 124-129 (6 sensor arms x SAM APE / GT APE / signed / dish APE)",
+   "source_file": "results/lidarsim/volume/main_all/summary.json; results/lidarsim/volume/abl_all/summary.json (TrueDepth arms)",
+   "source_key": "arms.lidar_sam / v3p_sam / v3_sam / v3a_sam / lidclean_sam / td_sam and the _gt arms .strict_median_ape / signed_bias_median / dish_median_ape",
+   "value_in_file": "All 24 table cells and the 17.1 % baseline match (iphone_v2 17.1 [12.9, 22.2], v3 plate 16.6, class defaults 14.5, arkit_room 23.6, TrueDepth 16.3, noise-free 13.0). Plate-only medians (SAM): iphone_v2 11.5, v3 plate 10.1, class defaults 9.6, arkit_room 21.2, TrueDepth 9.6, noise-free 8.8; bowls 35.2 / 27.1 / 21.0 / 27.5 / 30.8 / 26.5.",
+   "recomputed": {
+    "value": "GT-mask arms rebuilt from rows, plates (98 items / 30 scenes): APE iphone_v2 11.3 [7.9, 15.5], v3 plate 11.6 [8.6, 13.9], noise-free 8.0 [6.8, 10.7]; signed iphone_v2 +8.4 [4.6, 14.5], v3 plate -0.2 [-5.4, 5.9], noise-free +0.1 [-4.6, 3.6] (mixed: +15.5, +5.9, +9.1)",
+    "script": "results/par_claims/scripts/lidarsim_volume_recompute.py"
+   },
+   "plates_only": "N = 98 items / 30 scenes: iphone_v2 11.5 % APE (SAM; CI not committed), GT-mask proxy 11.3 [7.9, 15.5] and signed +8.4 [4.6, 14.5]; bowls (74 items / 27 scenes) 35.2 % APE. Source: volume/main_all paired splits (median_a / median_b) and the recompute script.",
+   "later_fate": "The plates-only rule (COORDINATION.md L867-871) postdates the document. The sensor arms were later reused unchanged: CORRECTION_REFIT.md line 301 reproduces DEV GT arms exactly (iphone_v2 20.2 [13.0, 30.1] vs 20.2 [13.0, 30.0]).",
+   "verdict": "HOLDS_PLATES_DIFFER",
+   "reason": "Every cell matches the committed summaries. The table is a plates-plus-bowls mixture (30 plate and 27 bowl scenes, never stated in the document): on plates every arm is 5-7 points lower (iphone_v2 11.5 vs 17.1) and iphone_v2's signed bias is about +8 %, not +16 %. The ordering (arkit_room worst, noise-free best) is unchanged.",
+   "proposed_banner": "Medians are for plates and bowls together; on the 98 plate items iphone_v2 has 11.5 % median APE (SAM masks) and about +8 % signed bias (GT-mask proxy)."
+  },
+  {
+   "id": "lidarsim-C16",
+   "doc": "docs/LIDAR_SIM_V3.md",
+   "line": 132,
+   "quote": "No detectable change in APE. By split: bowl -8.1 [-15.7, 6.2], plate -1.4 [-4.6, 4.4]",
+   "numbers": "v3 plate - iphone_v2, SAM: -0.5 [-5.1, 6.4] (mean -2.0 [-6.1, 2.1]); bowl -8.1 [-15.7, 6.2]; plate -1.4 [-4.6, 4.4]; small +3.2; large -4.5; flat +0.3; tall +1.3; 'all CIs include 0'",
+   "source_file": "results/lidarsim/volume/main_all/summary.json",
+   "source_key": "paired['v3p_sam - lidar_sam'][all | bowl | plate | small (GT vol tertile 1) | large (tertile 3) | flat (height tertile 1, <= 34 mm) | tall (height tertile 3, > 41 mm)].delta_median / delta_mean",
+   "value_in_file": "All 27 numbers of line 132 match. Plate: n = 98 items / 30 scenes, median 11.5 -> 10.1 (iphone_v2 -> v3 plate), delta -1.4 [-4.6, 4.4], mean -0.5 [-4.2, 3.1]; bowl: n = 74 / 27, -8.1 [-15.7, 6.2], mean -4.1 [-12.1, 4.6].",
+   "recomputed": {
+    "value": "27 of 27 numbers of line 132 equal the committed values",
+    "script": "results/par_claims/scripts/lidarsim_trace_checks.py"
+   },
+   "plates_only": "same (the document already prints the plate split: -1.4 [-4.6, 4.4], N = 98 items / 30 scenes)",
+   "later_fate": "The v3 plate preset is the one the document later calls mis-calibrated; under the calibrated v3b the plate-only APE change against iphone_v2 is worse at the high level (+6.9 [2.7, 13.8], claim lidarsim-C33).",
+   "verdict": "HOLDS",
+   "reason": "Numbers and the 'no detectable change' reading hold on the mixed set and on plates. They describe the preset that was later replaced.",
+   "proposed_banner": null
+  },
+  {
+   "id": "lidarsim-C17",
+   "doc": "docs/LIDAR_SIM_V3.md",
+   "line": 132,
+   "quote": "GT masks: -1.5 [-5.9, 4.3]",
+   "numbers": "line 132: 'GT masks: -1.5 [-5.9, 4.3]'; line 228: 'GT masks: +0.9 [-4.1, 5.0], +0.1 [-6.2, 4.7], +2.0 [-2.9, 7.7]' (v3b low / nominal / high)",
+   "source_file": "results/lidarsim/volume/main_all/summary.json; results/lidarsim/volume/v3b_all/summary.json; results/lidarsim/volume/gt4_all/summary.json",
+   "source_key": "main_all paired['v3p_gt - lidar_sam']; v3b_all paired['v3b_{low,nom,high}_gt - lidar_sam'] versus like-for-like gt4_all paired['v3p_gt - lidar_gt'], v3b_all paired['v3b_*_gt - lidar_gt']",
+   "value_in_file": "-1.5 [-5.9, 4.3] is v3p_gt MINUS lidar_SAM (GT-mask v3 vs SAM-mask iphone_v2), not GT vs GT. Like-for-like v3p_gt - lidar_gt = -2.4 [-7.6, 3.6]. Line 228: file values are v3b_*_gt - lidar_sam; like-for-like v3b_*_gt - lidar_gt = 0.0 [-5.7, 4.1], -0.8 [-8.1, 4.1], +1.1 [-4.4, 6.9] (low / nominal / high).",
+   "recomputed": {
+    "value": "like-for-like contrasts rebuilt from rows and equal to the committed 'v3p_gt - lidar_gt' (-2.4 [-7.6, 3.6]) and 'v3b_*_gt - lidar_gt' values",
+    "script": "results/par_claims/scripts/lidarsim_volume_recompute.py"
+   },
+   "plates_only": "like-for-like on plates (N = 98 / 30): v3p_gt - lidar_gt +0.3 [-4.3, 4.2]; v3b low -0.3 [-4.3, 3.8], nominal -0.3 [-3.6, 5.4], high +6.1 [0.6, 10.8]",
+   "later_fate": "none",
+   "verdict": "WRONG",
+   "reason": "The 'GT masks' contrasts compare a GT-mask arm with the SAM-mask iphone_v2 baseline, mixing mask source and sensor. The like-for-like numbers differ by up to 1 point (v3 plate -2.4 vs -1.5; v3b nominal -0.8 vs +0.1). Conclusions are unchanged on the mixed set (all CIs include 0); on plates v3b_high is resolved worse in both versions.",
+   "proposed_banner": "In the 'GT masks' contrasts the baseline is iphone_v2 with SAM masks; the like-for-like (GT vs GT) value for v3 plate is -2.4 [-7.6, 3.6]."
+  },
+  {
+   "id": "lidarsim-C18",
+   "doc": "docs/LIDAR_SIM_V3.md",
+   "line": 133,
+   "quote": "(small improvement in the mean); bowl -14.2 [-18.7, -1.5]",
+   "numbers": "v3 class defaults - iphone_v2, SAM: -2.6 [-7.1, 2.3], mean -4.4 [-7.6, -1.2]; bowl -14.2 [-18.7, -1.5]",
+   "source_file": "results/lidarsim/volume/main_all/summary.json",
+   "source_key": "paired['v3_sam - lidar_sam'][all | bowl | plate].delta_median / delta_mean",
+   "value_in_file": "All 9 numbers match. Plates (98 items / 30 scenes): median -1.9 [-5.3, 4.0], mean -1.8 [-5.2, 1.7]. Bowls (74 / 27): median -14.2 [-18.7, -1.5], mean -7.9 [-13.5, -2.1].",
+   "recomputed": {
+    "value": "9 of 9 numbers of line 133 equal",
+    "script": "results/par_claims/scripts/lidarsim_trace_checks.py"
+   },
+   "plates_only": "N = 98 items / 30 scenes: median -1.9 [-5.3, 4.0], mean -1.8 [-5.2, 1.7] (no improvement); the improvement is carried by the 74 bowl items",
+   "later_fate": "none",
+   "verdict": "HOLDS_PLATES_DIFFER",
+   "reason": "The 'small improvement in the mean' on the mixed set is a bowl effect; on plates neither the median nor the mean CI excludes 0.",
+   "proposed_banner": "The small improvement of the v3 class defaults is a bowl effect; on plates the paired change is -1.8 [-5.2, 1.7] (mean)."
+  },
+  {
+   "id": "lidarsim-C19",
+   "doc": "docs/LIDAR_SIM_V3.md",
+   "line": 134,
+   "quote": "plate items +9.7 [6.3, 16.2], tall +11.9 [4.2, 19.0]: the large room-scale bias terms hurt, significantly.",
+   "numbers": "v3 arkit_room - iphone_v2, SAM: +6.5 [1.5, 11.2], mean +7.0 [2.6, 11.2]; plate +9.7 [6.3, 16.2]; tall +11.9 [4.2, 19.0]",
+   "source_file": "results/lidarsim/volume/main_all/summary.json",
+   "source_key": "paired['v3a_sam - lidar_sam'][all | plate | tall (height tertile 3, > 41 mm)].delta_median / delta_mean",
+   "value_in_file": "All 12 numbers match. Plates (98 / 30): +9.7 [6.3, 16.2], mean +10.8 [5.3, 16.1]; bowls: -7.7 [-14.8, 3.7], mean +1.9 [-4.9, 8.4]; GT-mask like-for-like v3a_gt - lidar_gt plates +7.1 [2.8, 11.5].",
+   "recomputed": {
+    "value": "12 of 12 numbers equal; GT-mask like-for-like on plates +7.1 [2.8, 11.5] rebuilt from rows",
+    "script": "results/par_claims/scripts/lidarsim_trace_checks.py"
+   },
+   "plates_only": "same or stronger: N = 98 items / 30 scenes, +9.7 [6.3, 16.2], mean +10.8 [5.3, 16.1]",
+   "later_fate": "Consistent with later work: the rung-P signed bias moves from +0.9 to +13.4 % across the v3b persistent-bias levels (results/posefix/step3c/v3b/anchor.md); docs/MADIMA23.md measures the real plate-range persistent error near 5 mm.",
+   "verdict": "HOLDS",
+   "reason": "The CI excludes 0 on the mixed set and on plates (larger there). 'tall' is a post hoc split. arkit_room is a sensitivity setting (bias 5 mm + 8 mm/m, 'NOT a sensor-precision estimate', line 61), so the finding is about the bias amplitude, not about a sensor.",
+   "proposed_banner": null
+  },
+  {
+   "id": "lidarsim-C20",
+   "doc": "docs/LIDAR_SIM_V3.md",
+   "line": 135,
+   "quote": "Signed error: iphone_v2 over-estimates volume (+15.9 %); v3 plate +7.3 %, noise-free grid +8.3 %: the sensor model sets the bias, not the APE",
+   "numbers": "+15.9 / +7.3 / +8.3 % signed (SAM, 57 scenes); v3 defaults +8.0, arkit_room +16.2; dish signed 16.7 -> 9.0 %",
+   "source_file": "results/lidarsim/volume/main_all/summary.json",
+   "source_key": "arms.lidar_sam / v3p_sam / lidclean_sam / v3_sam / v3a_sam .signed_bias_median; .dish_signed_median",
+   "value_in_file": "All 7 numbers match: +15.9 [10.2, 21.9], +7.3 [1.4, 15.5], +8.3 [-1.4, 15.5], +8.0 [1.8, 13.5], +16.2 [7.0, 22.0]; dish signed 16.7 [8.4, 23.3] -> 9.0 [3.3, 21.0]. Paired v3 plate - iphone_v2 signed from rows (GT masks, ALL): -9.0 [-15.0, -4.3].",
+   "recomputed": {
+    "value": "7 of 7 numbers equal; GT-mask rows: v3 plate - iphone_v2 signed -9.0 [-15.0, -4.3] (ALL), -8.3 [-15.8, -1.3] (plates)",
+    "script": "results/par_claims/scripts/lidarsim_volume_recompute.py"
+   },
+   "plates_only": "GT-mask proxy, N = 98 / 30: iphone_v2 +8.4 [4.6, 14.5], v3 plate -0.2 [-5.4, 5.9], noise-free +0.1 [-4.6, 3.6] (not +15.9 / +7.3 / +8.3)",
+   "later_fate": "Corrected by MAIN/lidarsim itself (COORDINATION.md L536: 'the +16 % -> +7 % came from the mis-calibrated v3 plate preset'); the document's line 3 and line 143 carry the banner, this line does not. docs/CLEANUP_PLAN.md line 59 proposes the same banner.",
+   "verdict": "SUPERSEDED",
+   "reason": "The comparison rests on the v3 plate preset that sections 4a and 8 show to be mis-calibrated; with the calibrated v3b the over-estimate is +10.5 to +13.9 % (section 10), and on plates iphone_v2 is +8 %. 'The sensor model sets the bias, not the APE' survives in direction (APE ties, bias moves with the sensor and bias level).",
+   "proposed_banner": "Superseded by section 10: with the calibrated v3b the over-estimate is +10.5 to +13.9 %, not +7 %."
+  },
+  {
+   "id": "lidarsim-C21",
+   "doc": "docs/LIDAR_SIM_V3.md",
+   "line": 136,
+   "quote": "Sparser dots hurt plate items, denser help slightly.",
+   "numbers": "APE 17.5 / 16.6 / 14.7 % for 256 / 576 / 1296 dots; g16 - v3p +0.9 [-4.4, 7.1] (plate items +5.0 [-1.1, 12.0], mean +7.2 [3.0, 11.9]); g36 - v3p -1.9 [-6.0, 1.5]",
+   "source_file": "results/lidarsim/volume/abl_all/summary.json",
+   "source_key": "arms.v3p_g16_sam / v3p_sam / v3p_g36_sam; paired['v3p_g16_sam - v3p_sam'][all | plate | bowl]; paired['v3p_g36_sam - v3p_sam']",
+   "value_in_file": "All 15 numbers match. Plates (98 / 30): g16 - v3p median +5.0 [-1.1, 12.0], mean +7.2 [3.0, 11.9]; g36 - v3p median -0.1 [-3.4, 2.3], mean -1.9 [-3.5, -0.3]. Bowls: g16 - v3p -4.6 [-11.3, 0.7], mean -5.6 [-10.9, -0.7]. Signed bias SAM ALL: g16 +1.7 [-5.4, 8.0], v3p +7.3, g36 +5.7 [-0.4, 13.7].",
+   "recomputed": {
+    "value": "15 of 15 numbers equal",
+    "script": "results/par_claims/scripts/lidarsim_trace_checks.py"
+   },
+   "plates_only": "N = 98 / 30: g16 effect only in the mean (+7.2 [3.0, 11.9]); g36 effect only in the mean (-1.9 [-3.5, -0.3]); medians include 0",
+   "later_fate": "Section 10 repeats the test under v3b: 36x36 vs iphone_v2 -1.3 [-5.2, 3.6], 'not resolved' (line 232).",
+   "verdict": "OVERSTATED",
+   "reason": "The primary statistic (delta of medians) has a CI that includes 0 in both cases (+5.0 [-1.1, 12.0], -1.9 [-6.0, 1.5]). On plates the means do point the stated way (sparse +7.2 [3.0, 11.9], dense -1.9 [-3.5, -0.3]), but that is a post hoc split and mean-only; the signed bias is not monotone in dot count (+1.7 / +7.3 / +5.7) and sparse dots help on bowls. 'Hurt' and 'help slightly' say more than the primary statistic allows.",
+   "proposed_banner": "Dot-density effects on APE are not resolved (median CIs include 0); only the plate-item mean for 256 dots is above 0 (post hoc split)."
+  },
+  {
+   "id": "lidarsim-C22",
+   "doc": "docs/LIDAR_SIM_V3.md",
+   "line": 140,
+   "quote": "GT masks do not help: yes",
+   "numbers": "GT - SAM, ALL: iphone_v2 +0.9 [-1.3, 3.8], v3 plate -0.9 [-4.2, 1.5], v3 defaults -1.5 [-3.2, 0.8], arkit_room -1.5 [-5.0, 1.5], TrueDepth 17.3 vs 16.3 APE; line 231: v3b low +0.5 [-4.6, 2.3], nominal -1.9 [-7.5, 1.2], high -0.9 [-3.9, 2.3]",
+   "source_file": "results/lidarsim/volume/main_all/summary.json; v3b_all/summary.json; abl_all/summary.json",
+   "source_key": "paired['<sensor>_gt - <sensor>_sam'].all.delta_median",
+   "value_in_file": "All 26 numbers of lines 140 and 231 match (TrueDepth 17.3 vs 16.3 from abl_all). Plates (98 / 30): iphone_v2 -0.2 [-1.0, 2.5]; v3 plate +1.5 [-0.8, 3.1]; v3 defaults -0.5 [-3.4, 1.7]; arkit_room -2.8 [-7.0, 1.2]; v3b low -1.0 [-5.2, 1.2], nominal -4.7 [-8.2, 0.4], high -1.0 [-7.4, 3.0].",
+   "recomputed": {
+    "value": "26 of 26 numbers of lines 140 and 231 equal",
+    "script": "results/par_claims/scripts/lidarsim_trace_checks.py"
+   },
+   "plates_only": "N = 98 / 30: every CI includes 0; v3b nominal -4.7 [-8.2, 0.4] (bound about 8 points, document says 'none beyond ~7')",
+   "later_fate": "No later track re-tested mask source on these scenes.",
+   "verdict": "HOLDS",
+   "reason": "A bounded null as written (all CIs include 0, the document quantifies the bound). Plates give the same picture; under v3b nominal the plate point estimate is -4.7 with a CI reaching -8.2, slightly beyond the quoted '~7 points'.",
+   "proposed_banner": null
+  },
+  {
+   "id": "lidarsim-C23",
+   "doc": "docs/LIDAR_SIM_V3.md",
+   "line": 141,
+   "quote": "replacing the sensor by noise-free depth lowers APE",
+   "numbers": "iphone_v2 - clean +4.1 [-0.1, 7.9] (mean +4.0 [1.1, 6.9]); v3 plate - clean +3.6 [-0.8, 9.1] (mean +1.9 [-1.6, 5.5])",
+   "source_file": "results/lidarsim/volume/main_all/summary.json",
+   "source_key": "paired['lidar_sam - lidclean_sam'] and ['v3p_sam - lidclean_sam'] .all.delta_median / delta_mean",
+   "value_in_file": "All 12 numbers match. Plates (98 / 30): iphone_v2 - clean +2.8 [-2.9, 5.2], mean +3.3 [-0.3, 7.4]; v3 plate - clean +1.3 [-2.4, 5.7], mean +2.8 [0.0, 5.7]. Bowls: +8.7 [-2.1, 13.9], mean +4.8 [0.4, 9.1].",
+   "recomputed": {
+    "value": "12 of 12 numbers equal",
+    "script": "results/par_claims/scripts/lidarsim_trace_checks.py"
+   },
+   "plates_only": "N = 98 / 30: +2.8 [-2.9, 5.2] (mean +3.3 [-0.3, 7.4]) for iphone_v2, not resolved; under v3b nominal / high the plate effect is resolved (+6.9 [1.7, 12.5] / +9.6 [4.1, 17.1], claim lidarsim-C34)",
+   "later_fate": "Under the calibrated v3b the effect is resolved (section 10, claim lidarsim-C34). results/tdsim/main_sam (earlier study) has tdclean - lidar -5.3 [-9.5, -0.6].",
+   "verdict": "OVERSTATED",
+   "reason": "The median CI on the mixed set touches 0 ([-0.1, 7.9]); the document concedes it ('the CI touches 0 in both') but still states that noise-free depth 'lowers APE'. On plates alone neither the median nor the mean CI excludes 0 for iphone_v2 or the v3 plate preset; the mixed-set mean effect comes from bowls.",
+   "proposed_banner": "Noise-free vs iphone_v2: +4.1 [-0.1, 7.9] on plates and bowls together, +2.8 [-2.9, 5.2] on plates alone: not resolved under iphone_v2 or the v3 plate preset (resolved under v3b)."
+  },
+  {
+   "id": "lidarsim-C24",
+   "doc": "docs/LIDAR_SIM_V3.md",
+   "line": 142,
+   "quote": "TrueDepth vs LiDAR indistinguishable: yes, under both",
+   "numbers": "td - iphone_v2 -0.8 [-3.9, 4.0] (GT masks -0.7 [-4.8, 4.4]); td - v3 plate -0.3 [-5.7, 5.5] (GT +1.7 [-3.3, 7.1]); 'the CIs resolve differences of about 4-6 points only'",
+   "source_file": "results/lidarsim/volume/abl_all/summary.json (TrueDepth arms from results/tdsim)",
+   "source_key": "paired['td_sam - lidar_sam'], ['td_gt - lidar_gt'], ['td_sam - v3p_sam'], ['td_gt - v3p_gt'] .all.delta_median",
+   "value_in_file": "All 12 numbers match. Plates (98 / 30): td - iphone_v2 -1.9 [-4.6, 3.6] (GT -1.6 [-5.7, 2.5]); td - v3 plate -0.4 [-4.2, 4.5] (GT -1.9 [-5.2, 2.6]).",
+   "recomputed": {
+    "value": "12 of 12 numbers equal",
+    "script": "results/par_claims/scripts/lidarsim_trace_checks.py"
+   },
+   "plates_only": "N = 98 / 30: -1.9 [-4.6, 3.6]; -0.4 [-4.2, 4.5]; every CI includes 0",
+   "later_fate": "Not re-tested against the calibrated v3b (the TrueDepth arms are the earlier tdsim variants, line 149).",
+   "verdict": "HOLDS",
+   "reason": "A bounded null with its resolution stated (4-6 points); same on plates. Scope: a simulated TrueDepth noise model, the LiDAR side is iphone_v2 or the mis-calibrated v3 plate preset, not v3b.",
+   "proposed_banner": null
+  },
+  {
+   "id": "lidarsim-C25",
+   "doc": "docs/LIDAR_SIM_V3.md",
+   "line": 143,
+   "quote": "(a) the +16 % systematic over-estimate of iphone_v2 halves under v3 plate (7 %), i.e. part of it was sensor-model-specific",
+   "numbers": "+15.9 -> +7.3 % (v3 plate); under v3b +10.5 / +12.1 / +13.9 %",
+   "source_file": "results/lidarsim/volume/main_all/summary.json; results/lidarsim/volume/v3b_all/summary.json",
+   "source_key": "arms.lidar_sam / v3p_sam / v3b_*_sam .signed_bias_median",
+   "value_in_file": "As claim lidarsim-C20. Paired v3b nominal - iphone_v2 signed from rows (GT masks, ALL, median of per-item differences): -2.3 [-7.7, 2.9].",
+   "recomputed": {
+    "value": "v3b_nom - iphone_v2 signed (GT-mask rows): ALL median of per-item differences -2.3 [-7.7, 2.9] (difference of medians -5.6 [-11.9, 0.6]); plates difference of medians -0.7 [-5.8, 2.8] (median of differences +1.4 [-4.3, 6.1])",
+    "script": "results/par_claims/scripts/lidarsim_volume_recompute.py"
+   },
+   "plates_only": "N = 98 / 30: iphone_v2 +8.4, v3 plate -0.2, v3b nominal +7.7 (GT proxy)",
+   "later_fate": "Marked superseded in the document itself, at the claim ('SUPERSEDED by sections 10-11'); COORDINATION.md L536 ('CORRECTION to my 10:43 entry').",
+   "verdict": "SUPERSEDED",
+   "reason": "Correctly marked superseded where it is made: the halving came from the mis-calibrated v3 plate preset. Under v3b the over-estimate is +10.5 / +12.1 / +13.9 % and the change from iphone_v2 is not resolved.",
+   "proposed_banner": null
+  },
+  {
+   "id": "lidarsim-C26",
+   "doc": "docs/LIDAR_SIM_V3.md",
+   "line": 143,
+   "quote": "(b) results are sensitive to the persistent low-frequency bias of the sensor model (arkit_room +6.5 points), which is the least-constrained quantity at plate range",
+   "numbers": "arkit_room - iphone_v2 +6.5 [1.5, 11.2]; rung-P signed bias by v3b level +0.9 / +2.8 / +13.4 %",
+   "source_file": "results/lidarsim/volume/main_all/summary.json; results/posefix/step3c/v3b/anchor.md",
+   "source_key": "main_all paired['v3a_sam - lidar_sam'].all.delta_median; anchor.md '### v3b_low / v3b_nom / v3b_high' row P signed",
+   "value_in_file": "+6.5 [1.5, 11.2] (plates +9.7 [6.3, 16.2]). results/posefix/step3c/v3b/anchor.md (same 93 DEV items): P signed v3b low +0.9 [-5.3, 8.4], nominal +2.8 [-1.2, 9.4], high +13.4 [2.8, 24.1]; strict APE at P 12.7 / 14.7 / 20.2.",
+   "recomputed": null,
+   "plates_only": "N = 98 / 30: arkit_room +9.7 [6.3, 16.2] on plates",
+   "later_fate": "Strengthened, not superseded: docs/MADIMA23.md section 4 measures the real plate-range persistent error at 5.2 mm and calls only the highest simulated level consistent (COORDINATION.md L771, L780-786).",
+   "verdict": "HOLDS",
+   "reason": "The 'SUPERSEDED' in the sentence header wrongly covers (b): sections 10-11 and later tracks confirm that the persistent-bias amplitude matters and is the least-constrained quantity.",
+   "proposed_banner": "(b) is NOT superseded: the persistent-bias level moves APE (arkit_room +6.5 [1.5, 11.2]) and the rung-P signed bias (+0.9 / +2.8 / +13.4 % for v3b 0.5 / 1.5 / 4.8 mm)."
+  },
+  {
+   "id": "lidarsim-C27",
+   "doc": "docs/LIDAR_SIM_V3.md",
+   "line": 146,
+   "quote": "for iphone_v2 / iphone_v1 / legacy, 3 seeds each, depth, smooth_depth, conf, clean and RNG state all bit-identical",
+   "numbers": "3 profiles x 3 seeds identical; v3 defaults and plate preset identical (section 8.2, line 175; section 9, line 188)",
+   "source_file": "pipeline/tools/lidarsim_bitident_check.py (committed, 3da40af4)",
+   "source_key": "output of the check run at the work-tree HEAD: 'ALL BIT-IDENTICAL'",
+   "value_in_file": "Run at HEAD 0ea45f16: lidar.simulate iphone_v2 / iphone_v1 / legacy x 3 seeds identical to the code at 0c88be30^; lidar_v3.simulate_v3 class defaults and plate preset x 3 seeds identical to d5c943af; 15 of 15 identical.",
+   "recomputed": {
+    "value": "ALL BIT-IDENTICAL (15 of 15)",
+    "script": "results/par_claims/scripts/lidarsim_run_bitident.py"
+   },
+   "plates_only": "n/a (code identity)",
+   "later_fate": "The in-session script of line 146 was never committed; the committed check (commit 3da40af4) replaces it. Other tracks reproduce lidarsim's arms: corrfit stock exact (CORRECTION_REFIT.md line 301; COORDINATION.md L559), posefix and gsrecon B +13.5 / P +2.8 (L606, L618).",
+   "verdict": "HOLDS",
+   "reason": "Verified by running the committed check at the current HEAD, a stronger test than at commit time (it also covers every commit since). The cluster pytest figures (31 passed, 6 skipped) are not checkable from committed files; the local run of the three lidar test files gives 40 passed.",
+   "proposed_banner": null
+  },
+  {
+   "id": "lidarsim-C28",
+   "doc": "docs/LIDAR_SIM_V3.md",
+   "line": 151,
+   "quote": "PRE-DECLARED 2026-12-03, written and committed before any v3b run",
+   "numbers": "pre-declaration 26e137c2; freeze c9dc2713 before any v3b volume run; 'TEST scenes ... never used for any fit'; 'CALIBRATION, not validation' (line 153)",
+   "source_file": "git history of docs/LIDAR_SIM_V3.md, pipeline/eval/lidarsim_calib.py, pipeline/synth/lidar_v3_presets.json, results/lidarsim/volume/v3b_all; results/lidarsim/terr/f_nom.json",
+   "source_key": "commit timestamps; TARGETS list; preset entries; scene list of the calibration scans",
+   "value_in_file": "26e137c2 2026-12-03 10:45:46 (targets, procedure, levels) < 3da40af4 10:48:36 (first v3b code and driver) < c9dc2713 11:55:03 (presets frozen) < 95731843 12:43:17 (calibration log) < 783b05ce 13:05:39 (first v3b volume results). TARGETS unchanged after the driver commit (diff 3da40af4..ed7fc970 touches one glob); plate and arkit_room preset values unchanged since 3213c292; the 12 calibration scenes (terr/f_nom.json: s903000, 01, 04, 05, 08, 09, 12, 13, 16, 17, 20, 21) are all DEV; the 14 pass rules in TARGETS equal the declared rules.",
+   "recomputed": null,
+   "plates_only": "n/a (procedure)",
+   "later_fate": "docs/CONFIRM_PREREG.md line 380 quotes the calibration / validation distinction. No later correction.",
+   "verdict": "HOLDS",
+   "reason": "The timeline and the unchanged targets support the claim. Things a reader should know: the v3 plate volume results were committed 2.5 minutes earlier (d2ef8fb4 10:43:17), so 'no volume number looked at' can only refer to v3b volumes; two opt-in densifier options (76f40e6f 11:23) were added after the declaration, disclosed in section 9; the 12 DEV scenes of the label-free sweep belong to the volume set (no volumes were used).",
+   "proposed_banner": null
+  },
+  {
+   "id": "lidarsim-C29",
+   "doc": "docs/LIDAR_SIM_V3.md",
+   "line": 178,
+   "quote": "high = 4.8 mm (the ARKit error MAD at 0.3-0.5 m range against the Faro reference, `results/lidarsim/arkit/err_by_range.csv`, an UPPER bound because it contains the reference's own error)",
+   "numbers": "levels low 0.5 / nominal 1.5 (geometric mean) / high 4.8 mm; 'All volume results are reported per level'",
+   "source_file": "results/lidarsim/arkit/err_by_range.csv; results/madima/depth/depth_vs_twins.md; docs/MADIMA23.md; results/posefix/step3c/v3b/anchor.md",
+   "source_key": "err_by_range.csv row 0.3-0.5 rstd_mad; depth_vs_twins.md line 34 (plate bias_amp_m)",
+   "value_in_file": "err_by_range.csv 0.3-0.5 m: rstd_mad 4.77 mm (document 4.8); sqrt(0.5 x 4.8) = 1.55 (document 1.5). Later plate-range measurement (depth_vs_twins.md line 34): persistent low-frequency error as bias_amp_m = 5.22 mm at the plate (IQR 3.70-6.49, n = 38 views), 11 mm at the black table. The budget main table and rung P are nominal only (rung-B levels only in budget/bias_levels).",
+   "recomputed": null,
+   "plates_only": "n/a (sensor level choice)",
+   "later_fate": "COORDINATION.md L771 and L780-786: 'only v3b HIGH (4.8 mm) is consistent, v3b low / nominal under-state it 2-10x (upper bound: includes registration and mesh error)'; 'when you report on lidar_v3b, give v3b_high next to v3b_nom (not nom alone)'. docs/POOL_WIDENING.md line 356 calls high 'the better-supported level'; the sealed protocol runs both (CONFIRM_PREREG S1 nominal, S2 high; results sealed, not audited).",
+   "verdict": "OVERSTATED",
+   "reason": "'Upper bound' is not supported: the only plate-range measurement since (another depth product, itself an upper bound) puts the persistent error near 5 mm, at or above 4.8 mm and 2-10x above the nominal level that sections 10-11 headline. The 4.8 mm figure is also a MAD of the total error against a room-scale reference, not a persistent-field rms. 'All volume results are reported per level' is not met for rung P and the budget components (nominal only).",
+   "proposed_banner": "The three bias levels bracket nothing measured: real plate-range data (docs/MADIMA23.md) put the persistent error near 5 mm, i.e. at v3b_high; nominal under-states it 2-10x. Report v3b_high next to nominal."
+  },
+  {
+   "id": "lidarsim-C30",
+   "doc": "docs/LIDAR_SIM_V3.md",
+   "line": 206,
+   "quote": "targets passed (of 14) | | 3 | 3 | 4 | 4 | 11 |",
+   "numbers": "targets passed 3 (noise-free grid) / 3 (iphone_v2) / 4 (v3 defaults) / 4 (v3 plate) / 11 (v3b nominal) of 14; unmatched P3a, P5a, P8; line 210 ARKit room scale (A1 4.08 px FAIL, A2-A4 pass); line 212 persistence 0.60 / 0.53 / 0.49 (nominal)",
+   "source_file": "results/lidarsim/calib/report_final.md; report_r1.md ... report_r6.md; results/lidarsim/arkit_sim_v3b_nom/lidarsim_arkit_stats.json; results/lidarsim/terr/*.json",
+   "source_key": "report_final.md rows P1 ... P8 and 'targets passed'; arkit_sim_* b_edge_profile / c_bandpass_survival / d_confidence; terr/<variant>.json r by lag",
+   "value_in_file": "report_final.md: 3/14, 3/14, 4/14, 4/14, 11/14 and all 101 match-table numbers and PASS / FAIL flags match; line 210: all 27 numbers match (A1 v3b 4.08 px, A3 0.21 / 0.54 / 0.92, A4 -0.10 / 0.16); line 212: 17 of 18 persistence numbers match, real lag-1 0.55 is 0.557 in the file; eval/lidarsim_calib.py::TARGETS rules equal the declared ones. Sweep log: r1 dense noise 0.33 -> 0.10 mm gives patch RMS 0.62 -> 0.50; r4 all noise off 0.37 (clean 0.036); r5 densifier options 0.18.",
+   "recomputed": {
+    "value": "101 of 101 match-table numbers, 27 of 27 line-210 numbers and 17 of 18 line-212 numbers equal at the document's rounding",
+    "script": "results/par_claims/scripts/lidarsim_trace_checks.py"
+   },
+   "plates_only": "n/a (2 real plate scans; simulated side 12 DEV scenes, plates and bowls mixed). Persistence on the 6 plate scenes of the 12: iphone_v2 0.45 / 0.38 / 0.35; v3b low 0.55 / 0.50 / 0.44, nominal 0.60 / 0.55 / 0.50, high 0.80 / 0.77 / 0.73 (close to the pooled values)",
+   "later_fate": "docs/MADIMA23.md section 4: fine-scale noise 'not contradicted' on iPhone data, but real edges 1.9 px (not 3.4) and persistent error ~5 mm (not 1.5); document itself states 'calibration, not validation'.",
+   "verdict": "HOLDS",
+   "reason": "Fully traced. The 11 of 14 is a fit to the same 2 scans (P6 counts three times), the three failures are disclosed (P5a is unattainable on these renders: noise-free grid 0.842 < 0.90), and the section does not call itself validation. The persistence comparison is flagged 'indicative and not lag-matched'.",
+   "proposed_banner": null
+  },
+  {
+   "id": "lidarsim-C31",
+   "doc": "docs/LIDAR_SIM_V3.md",
+   "line": 215,
+   "quote": "DEV = 29 scenes / 93 items (primary), TEST = 28 scenes / 79 items (report only, nothing tuned on it), ALL = 57 / 172",
+   "numbers": "Section 10 table: 7 sensor rows x (ALL, DEV, TEST) strict APE (SAM / GT) and signed bias (SAM / GT)",
+   "source_file": "results/lidarsim/volume/v3b_all/summary.json, v3b_dev/summary.json, v3b_test/summary.json",
+   "source_key": "arms.<sensor>_sam / <sensor>_gt .strict_median_ape / signed_bias_median",
+   "value_in_file": "All table numbers match except one last-digit rounding (DEV signed GT, v3b high: file 13.9, document +14.0) and the row mislabel of claim lidarsim-C32; counts 172 / 57, 93 / 29, 79 / 28 match.",
+   "recomputed": {
+    "value": "83 of 84 table numbers equal; GT-mask arm medians rebuilt from rows: 36 of 36 statistics equal (max difference 0.0000)",
+    "script": "results/par_claims/scripts/lidarsim_trace_checks.py and results/par_claims/scripts/lidarsim_volume_recompute.py"
+   },
+   "plates_only": "N = 98 items / 30 scenes. Median APE, SAM: iphone_v2 11.5, v3b low 12.0, nominal 15.6, high 18.4, nominal 36x36 11.0, noise-free 8.8, class defaults 9.6; GT proxy signed: iphone_v2 +8.4, low +5.2, nominal +7.7, high +13.1, noise-free +0.1",
+   "later_fate": "Same arms reproduced by other tracks (CORRECTION_REFIT.md line 301: DEV GT stock exact; posefix / surfbias: B +13.5, P +2.8 at v3b_nom).",
+   "verdict": "HOLDS_PLATES_DIFFER",
+   "reason": "The numbers are right but the table is a plates-plus-bowls mixture. On plates the calibrated sensor at nominal / high is clearly worse than iphone_v2 in APE (15.6 / 18.4 vs 11.5) while the mixed set shows 19.1 / 20.0 vs 17.1; bowls reverse the sign (high bias helps bowls), which is why the mixed table looks like a tie.",
+   "proposed_banner": "Plates and bowls together; on the 98 plate items (SAM masks) median APE is iphone_v2 11.5, v3b low / nominal / high 12.0 / 15.6 / 18.4, noise-free 8.8."
+  },
+  {
+   "id": "lidarsim-C32",
+   "doc": "docs/LIDAR_SIM_V3.md",
+   "line": 220,
+   "quote": "v3 plate (uncalibrated noise) | 14.5 / 13.1 | +8.0 / +8.1",
+   "numbers": "row 'v3 plate (uncalibrated noise)': ALL 14.5 / 13.1 APE, +8.0 / +8.1 signed; DEV 15.6 / 13.9, +8.8 / +10.0; TEST 13.9 / 12.3, +5.9 / +6.0",
+   "source_file": "results/lidarsim/volume/v3b_all/summary.json, v3b_dev, v3b_test (arms v3_sam, v3_gt); results/lidarsim/volume/main_all/summary.json (arms v3p_sam, v3p_gt)",
+   "source_key": "arms.v3_sam / v3_gt (class defaults) versus arms.v3p_sam / v3p_gt (plate preset)",
+   "value_in_file": "The row equals the class-defaults arms v3_sam / v3_gt in all 12 cells (ALL 14.5 / 13.1, signed 8.0 / 8.1; DEV 15.6 / 13.9, 8.8 / 10.0; TEST 13.9 / 12.3, 5.9 / 6.0). The v3 plate preset arms are ALL 16.6 / 15.7 APE and +7.3 / +5.9 signed; DEV 18.4 / 17.6; TEST 14.7 / 15.0.",
+   "recomputed": {
+    "value": "the row matches arms v3_* in 12 of 12 cells and arms v3p_* in 0",
+    "script": "results/par_claims/scripts/lidarsim_trace_checks.py"
+   },
+   "plates_only": "n/a (label error)",
+   "later_fate": "docs/CORRECTION_REFIT.md line 301 gives the v3 plate DEV GT arm as 17.6 [12.3, 23.3] and signed +7.2, i.e. not this row.",
+   "verdict": "WRONG",
+   "reason": "The row is labelled 'v3 plate (uncalibrated noise)' but carries the class-defaults arm. The story is similar (+8.0 vs +7.3 signed, ALL) but APE differs by 2 points (14.5 vs 16.6) and DEV GT by 3.7 (13.9 vs 17.6). The text of 'Reading (1)' uses the right +7.3.",
+   "proposed_banner": "The row labelled 'v3 plate' is the lidar_v3 class-defaults arm; the plate preset has 16.6 / 15.7 % APE and +7.3 / +5.9 % signed (ALL)."
+  },
+  {
+   "id": "lidarsim-C33",
+   "doc": "docs/LIDAR_SIM_V3.md",
+   "line": 228,
+   "quote": "No resolved change of APE under any bias level (v3b is not better than iphone_v2)",
+   "numbers": "v3b - iphone_v2, SAM, ALL: low +0.5 [-4.3, 6.3], nominal +2.0 [-3.8, 8.2], high +2.8 [-1.9, 8.0]; DEV SAM +1.6 / +4.1 / +7.8; TEST SAM -0.7 / -0.7 / +1.5",
+   "source_file": "results/lidarsim/volume/v3b_all/summary.json, v3b_dev, v3b_test",
+   "source_key": "paired['v3b_{low,nom,high}_sam - lidar_sam'][all | plate | bowl]",
+   "value_in_file": "All 36 numbers of line 228 match (the GT-mask contrasts of that line are claim lidarsim-C17). Plates (98 / 30): low +0.5 [-1.9, 5.6] (mean +3.4 [0.1, 7.1]); nominal +4.1 [-0.0, 10.4] (mean +5.2 [1.6, 9.4]); high +6.9 [2.7, 13.8] (mean +9.6 [5.2, 14.3]). Bowls (74 / 27): -8.0 / -8.6 / -14.4 [-20.7, -0.5].",
+   "recomputed": {
+    "value": "36 of 36 numbers of line 228 equal",
+    "script": "results/par_claims/scripts/lidarsim_trace_checks.py"
+   },
+   "plates_only": "N = 98 items / 30 scenes: low +0.5 [-1.9, 5.6]; nominal +4.1 [-0.0, 10.4], mean +5.2 [1.6, 9.4]; high +6.9 [2.7, 13.8], mean +9.6 [5.2, 14.3]",
+   "later_fate": "docs/MADIMA23.md and COORDINATION.md L780-786 make the high level the relevant one, where the plate-only degradation is resolved.",
+   "verdict": "HOLDS_PLATES_DIFFER",
+   "reason": "True on the mixed set because bowls improve (-14.4 at high bias) while plates degrade. On plates alone the calibrated sensor at the high level is resolved worse than iphone_v2 (+6.9 [2.7, 13.8]) and at nominal in the mean (+5.2 [1.6, 9.4]). 'v3b is not better than iphone_v2' holds; 'no resolved change' does not.",
+   "proposed_banner": "On the 98 plate items v3b_high is worse than iphone_v2 by +6.9 [2.7, 13.8] points of APE (nominal +4.1 [-0.0, 10.4]); the mixed-set tie comes from bowls."
+  },
+  {
+   "id": "lidarsim-C34",
+   "doc": "docs/LIDAR_SIM_V3.md",
+   "line": 229,
+   "quote": "The noise-free benefit (conclusion: depth matters) holds under v3b.",
+   "numbers": "v3b - noise-free, SAM, ALL: low +4.6 [-0.6, 10.7], nominal +6.1 [1.1, 11.6], high +7.0 [2.2, 12.4]",
+   "source_file": "results/lidarsim/volume/v3b_all/summary.json",
+   "source_key": "paired['v3b_{low,nom,high}_sam - lidclean_sam'].all.delta_median",
+   "value_in_file": "All 12 numbers match. Plates (98 / 30): low +3.2 [-1.5, 9.1] (mean +6.7 [2.7, 11.3]); nominal +6.9 [1.7, 12.5] (mean +8.6 [4.4, 13.1]); high +9.6 [4.1, 17.1] (mean +13.0 [8.2, 18.0]).",
+   "recomputed": {
+    "value": "12 of 12 numbers equal; GT-mask rows on plates: signed v3b_nom - noise-free +7.7 [3.2, 11.7]",
+    "script": "results/par_claims/scripts/lidarsim_trace_checks.py"
+   },
+   "plates_only": "N = 98 / 30: nominal +6.9 [1.7, 12.5], high +9.6 [4.1, 17.1] (resolved, larger than on the mixed set); low +3.2 [-1.5, 9.1] not resolved",
+   "later_fate": "none",
+   "verdict": "HOLDS",
+   "reason": "Resolved at nominal and high on the mixed set and, more strongly, on plates; the low-bias level is not resolved.",
+   "proposed_banner": null
+  },
+  {
+   "id": "lidarsim-C35",
+   "doc": "docs/LIDAR_SIM_V3.md",
+   "line": 230,
+   "quote": "APE does not resolve the level, the signed bias does (+10.5 / +12.1 / +13.9 %)",
+   "numbers": "APE high - nominal +0.9 [-3.8, 5.3], low - nominal -1.5 [-5.1, 1.9]; signed medians +10.5 [5.3, 17.6] / +12.1 [6.7, 16.5] / +13.9 [9.4, 19.1]",
+   "source_file": "results/lidarsim/volume/v3b_all/summary.json; results/corrfit_policy/sensor_v3b_*_items.csv",
+   "source_key": "paired['v3b_high_sam - v3b_nom_sam'], ['v3b_low_sam - v3b_nom_sam']; arms.v3b_*_sam.signed_bias_median",
+   "value_in_file": "9 numbers match. The three signed-bias CIs overlap almost completely and no paired signed CI is given. Paired signed difference from rows (GT masks, ALL): high - nominal +4.1 [-0.6, 8.3] (difference of medians), median of per-item differences +2.5 [-2.9, 5.7]; low - nominal -1.2 [-3.9, 3.1] (difference of medians) / -1.4 [-2.6, -0.5] (median of differences).",
+   "recomputed": {
+    "value": "paired signed differences rebuilt from rows (see value_in_file)",
+    "script": "results/par_claims/scripts/lidarsim_volume_recompute.py"
+   },
+   "plates_only": "GT proxy, N = 98 / 30 (difference of medians / median of per-item differences): high - nominal +5.3 [0.1, 9.0] / +2.9 [-1.7, 7.6]; low - nominal -2.6 [-5.4, -0.1] / -2.2 [-3.6, -1.0]",
+   "later_fate": "Reading (2) two sentences later concedes 'about 3 points of signed bias ... (CIs overlap)'. results/posefix/step3c/v3b/anchor.md later shows the rung-P bias resolving the levels strongly (+0.9 / +2.8 / +13.4 %).",
+   "verdict": "OVERSTATED",
+   "reason": "As written (unpaired medians with overlapping CIs) the signed bias does not resolve the level either. A paired estimate resolves low vs nominal only through the median of per-item differences and does not resolve high vs nominal on the mixed set.",
+   "proposed_banner": "Signed-bias medians rise with the bias level (+10.5 / +12.1 / +13.9 %) but their CIs overlap; the levels are not resolved at 57 scenes."
+  },
+  {
+   "id": "lidarsim-C36",
+   "doc": "docs/LIDAR_SIM_V3.md",
+   "line": 234,
+   "quote": "So about 2-5 of the 16 points are iphone_v2-specific and the rest (about 10-14, i.e. at least 10 of 16) survives a sensor matched to real plate statistics",
+   "numbers": "+15.9 (iphone_v2) vs +10.5 / +12.1 / +13.9 (v3b) and +8.3 (noise-free) %; 'the earlier headline does NOT survive calibration'",
+   "source_file": "results/lidarsim/volume/v3b_all/summary.json; results/corrfit_policy/sensor_*_items.csv",
+   "source_key": "arms.*_sam.signed_bias_median; paired signed differences from rows",
+   "value_in_file": "Numbers match. Paired signed differences from rows (GT masks, ALL, median of per-item differences): v3b low - iphone_v2 -2.4 [-8.2, 0.4], nominal -2.3 [-7.7, 2.9], high +1.1 [-6.1, 6.0]; noise-free - iphone_v2 -6.9 [-10.0, -1.9]; v3b nominal - v3 plate +6.1 [3.3, 8.5].",
+   "recomputed": {
+    "value": "paired signed differences rebuilt from rows (see value_in_file)",
+    "script": "results/par_claims/scripts/lidarsim_volume_recompute.py"
+   },
+   "plates_only": "GT proxy, N = 98 / 30 (paired differences are differences of medians): iphone_v2 +8.4, v3b nominal +7.7 (difference to iphone_v2 -0.7 [-5.8, 2.8]), low +5.2 (-3.2 [-8.6, 0.2]), high +13.1 (+4.7 [-2.1, 8.8]); noise-free +0.1 (-8.4 [-13.9, -3.9]); v3b nominal - v3 plate +7.9 [3.5, 11.9]",
+   "later_fate": "COORDINATION.md L536 repeats it. corrfit L559-560: the simulated +7..18 % stock over-estimate is not seen on 4 real cells (+2.4 % mean signed). docs/MADIMA23.md section 7.2 item 4: simulated sensors lower the clean-range volume by 4-11 points, the real one raises it by about 22 (opposite signs).",
+   "verdict": "HOLDS_PLATES_DIFFER",
+   "reason": "'Does not survive calibration' and 'most of the over-estimate is not iphone_v2-specific' hold, and more clearly on plates, where v3b nominal equals iphone_v2. The quantification '2-5 points are iphone_v2-specific' is not resolved (paired CIs include 0 on both sets), and the '+8.3 % for noise-free depth' comparator is bowl-driven (+0.1 on plates). The over-estimate is a simulation property that real weighed cells do not show.",
+   "proposed_banner": "Simulation-only: on the 98 plate items iphone_v2 is +8.4 % and v3b nominal +7.7 % (GT proxy); the noise-free reference is +0.1 %, not +8.3 %."
+  },
+  {
+   "id": "lidarsim-C37",
+   "doc": "docs/LIDAR_SIM_V3.md",
+   "line": 234,
+   "quote": "the v3 plate preset's lower bias came from its excess fine-scale noise (4x real), not from the sensor being more realistic",
+   "numbers": "v3 plate flat-patch RMS 0.64 mm (4.3x real) with +7.3 %; v3b nominal 0.19 mm with +12.1 %; noise-free grid 0.036 mm with +8.3 %",
+   "source_file": "results/lidarsim/labelfree_plate/summary.json; results/lidarsim/calib/report_final.md; results/lidarsim/volume/abl_all/summary.json; v3b_all/summary.json",
+   "source_key": "patch_rms_med_mm; arms.v3p_noanchornoise_sam / v3p_noleak_sam / v3p_sam .signed_bias_median",
+   "value_in_file": "Signed bias is not monotone in fine-scale noise: 4.3x real noise -> +7.3 %, 1.2x (v3b nominal) -> +12.1 %, 0.24x (noise-free grid) -> +8.3 %. Removing anchor noise from v3 plate: +7.3 -> +7.2; removing texture leak: +8.4. v3b differs from v3 plate in several settings at once (densifier options, edge blur 1.0, low-confidence noise x6, bias at the 30 mm scale only).",
+   "recomputed": null,
+   "plates_only": "GT proxy on plates: v3 plate -0.2, noise-free +0.1 (both about 0): excess noise is not needed to explain a low bias there",
+   "later_fate": "none",
+   "verdict": "OVERSTATED",
+   "reason": "A causal attribution without an isolating run: the three sensors do not order by noise and the ablations that remove noise terms leave the bias unchanged. The data support only that v3b differs from v3 plate in several things at once.",
+   "proposed_banner": "Cause of the v3 plate preset's lower bias not isolated: bias does not track fine-scale noise across v3 plate (+7.3 %), v3b (+12.1 %) and noise-free (+8.3 %)."
+  },
+  {
+   "id": "lidarsim-C38",
+   "doc": "docs/LIDAR_SIM_V3.md",
+   "line": 236,
+   "quote": "Component budget under three sensor models (DEV, 29 scenes, 93 items present in every arm",
+   "numbers": "12 component rows x 6 columns (rung B / rung P x iphone_v2 / v3b nominal / noise-free), lines 241-252, 208 numbers; path counts line 237",
+   "source_file": "results/lidarsim/budget/main/table.json and table.md",
+   "source_key": "'rung B, all items' / 'rung P, all items' [component][lidar | v3b_nom | lidclean] .median / lo / hi; path_counts",
+   "value_in_file": "All 208 numbers of lines 241-252 match; 93 items / 29 scenes; path counts 77 / 16, 78 / 15, 46 / 47 (B) and 93 / 0, 93 / 0, 40 / 53 (P) match.",
+   "recomputed": {
+    "value": "208 of 208 numbers equal; GT-mask rung-B TOTAL on the 50 DEV plate items rebuilt from rows (see plates_only)",
+    "script": "results/par_claims/scripts/lidarsim_trace_checks.py and results/par_claims/scripts/lidarsim_volume_recompute.py"
+   },
+   "plates_only": "Components: not computable (per-item budget rows are on the cluster only, $S/lidarsim/sb). Rung-B TOTAL and APE on the 50 DEV plate items / 15 scenes (GT-mask proxy): signed iphone_v2 +13.2 [6.1, 22.8], v3b nominal +9.2 [5.7, 18.6], v3b high +13.4 [7.8, 22.0], noise-free +0.4 [-5.2, 7.8] (mixed: +17.6 / +13.5 / +13.9 / +9.2); strict APE 13.5 / 11.5 / 16.1 / 7.9",
+   "later_fate": "Independently re-run by three tracks: docs/SURFACE_BIAS.md 3b (results/surfbias/jitter/jitter.md: v3b_nom B +13.5 [6.4, 19.8], P +2.8 [-1.2, 9.4], components identical), results/posefix/step3c/v3b/anchor.md, gsrecon (COORDINATION.md L606, L618). Budget runs audited as not affected by the plane-path scoring bug (L803); the 57 tdsim scans are exact for the GT-pose bug (L401).",
+   "verdict": "HOLDS_PLATES_DIFFER",
+   "reason": "Reproduced exactly and by other tracks. It is a plates-plus-bowls DEV set (15 plate and 14 bowl scenes). On the 50 plate items the rung-B over-estimate is +0.4 % under noise-free depth (mixed +9.2 %) and +9.2 % under v3b nominal (mixed +13.5 %), so the noise-free column is mostly a bowl effect; per-component plate-only values cannot be computed from committed files.",
+   "proposed_banner": "DEV mixed set (15 plate + 14 bowl scenes). On the 50 plate items the rung-B signed bias is iphone_v2 +13.2 %, v3b nominal +9.2 %, noise-free +0.4 % (GT-mask proxy); component values for plates alone are not available."
+  },
+  {
+   "id": "lidarsim-C39",
+   "doc": "docs/LIDAR_SIM_V3.md",
+   "line": 254,
+   "quote": "none of the component conclusions below depends on the level",
+   "numbers": "bias levels (rung B, v3b low / nominal / high): hidden 6.7 / 5.6 / 6.4, far 6.7 / 7.6 / 6.5, shell 5.9 / 6.2 / 6.2, hidden group -3.6 / -2.6 / -2.5, TOTAL +11.3 / +13.5 / +13.9",
+   "source_file": "results/lidarsim/budget/bias_levels/table.json; results/posefix/step3c/v3b/anchor.md",
+   "source_key": "bias_levels 'rung B, all items' [component][v3b_low | v3b_nom | v3b_high]; anchor.md '### v3b_low / v3b_nom / v3b_high' rows B and P",
+   "value_in_file": "bias_levels table (rung B only): all numbers of line 254 match (48 numbers incl. the paired block). No rung-P level result exists in the lidarsim files. results/posefix/step3c/v3b/anchor.md (same 93 items): P signed low +0.9 [-5.3, 8.4], nominal +2.8 [-1.2, 9.4], high +13.4 [2.8, 24.1]; strict APE at P 12.7 / 14.7 / 20.2; B - P signed 10.4 / 10.7 / 0.5.",
+   "recomputed": {
+    "value": "48 of 48 numbers of line 254 equal",
+    "script": "results/par_claims/scripts/lidarsim_trace_checks.py"
+   },
+   "plates_only": "components for plates alone not computable",
+   "later_fate": "docs/POSE_DEPTH_REFINE.md section 8.1: under v3b_high the rung-P bias equals iphone_v2's (+13.4 vs +13.0) and the B - P gap vanishes (+0.5 [-6.5, 11.5]); COORDINATION.md L780-786: report v3b_high next to nominal.",
+   "verdict": "OVERSTATED",
+   "reason": "True for the rung-B components that were run at three levels. But the sentence heads the TOTAL and rung-P conclusions below it (line 259), and those do depend on the level (P total +0.9 / +2.8 / +13.4 %); rung P was run at nominal only in the document.",
+   "proposed_banner": "Level independence was checked for rung-B components only; the rung-P total depends strongly on the persistent-bias level (+0.9 / +2.8 / +13.4 % for 0.5 / 1.5 / 4.8 mm, results/posefix/step3c/v3b/anchor.md)."
+  },
+  {
+   "id": "lidarsim-C40",
+   "doc": "docs/LIDAR_SIM_V3.md",
+   "line": 257,
+   "quote": "SURVIVE (the same within the CIs under iphone_v2, calibrated v3b and noise-free depth, i.e. not a simulator artefact)",
+   "numbers": "far B +4.9 / +7.6 / +6.4, P +3.3 / +4.1 / +3.3; hidden +10.3 / +5.6 / +9.9; hidden_model -7.2 / -7.0 / -16.7; bottom_vis +1.4; neighbour, deep ~0; paired v3b - v2: far +0.50 [-0.20, 1.30], hidden -2.43 [-5.39, -1.15]",
+   "source_file": "results/lidarsim/budget/main/table.json",
+   "source_key": "'rung B paired' / 'rung P paired' [component]['v3b_nom']",
+   "value_in_file": "Paired v3b_nom - iphone_v2 (B): support -1.46 [-7.00, -0.07], hidden -2.43 [-5.39, -1.15], hidden_model -0.35 [-0.52, -0.16], far +0.50 [-0.20, 1.30], bottom_vis +0.04 [-0.09, 0.34]; (P): support -0.47 [-2.18, -0.02], hidden -1.20 [-2.51, -0.31], hidden_model -0.18 [-0.30, -0.05], far 0.00 [-0.15, 0.53], deep -0.83 [-1.37, -0.45]. Unpaired hidden CIs [7.9, 11.9] vs [3.7, 8.2].",
+   "recomputed": {
+    "value": "paired CIs read from table.json (trace of line 254: 48 of 48 equal)",
+    "script": "results/par_claims/scripts/lidarsim_trace_checks.py"
+   },
+   "plates_only": "not computable (component rows are cluster-only)",
+   "later_fate": "FARFIX (COORDINATION.md L441, L416-424): 'far' = 92 % underside cavity, one mechanism with hidden; phase 2 (L774-776): no far fix passes, F-e fails through the shell term - consistent with 'far real, shell sensor-dependent'. docs/SURFACE_BIAS.md 5b: stock frac under-predicts hidden + far.",
+   "verdict": "OVERSTATED",
+   "reason": "By the document's own criterion (paired CI excluding 0) hidden, hidden_model, support (B) and deep (P) differ between iphone_v2 and v3b, yet hidden and hidden_model are listed as 'the same within the CIs'; the text itself concedes hidden is a quarter to a half simulator-specific. Only far, bottom_vis, side and neighbour pass the criterion, and 'the calibrated sensor has more far' is unresolved (+0.50 [-0.20, 1.30]).",
+   "proposed_banner": "Only far, bottom_vis, side and neighbour are unchanged between iphone_v2 and v3b by the paired criterion; hidden is about a quarter to a half simulator-specific (paired -2.43 [-5.39, -1.15])."
+  },
+  {
+   "id": "lidarsim-C41",
+   "doc": "docs/LIDAR_SIM_V3.md",
+   "line": 258,
+   "quote": "`shell` (the noise-calibrated add-back model: +3.6 -> +6.2 at B, +4.0 -> +6.7 at P, 0 on noise-free depth; a shell fix fitted on iphone_v2 noise does not transfer), `top` at rung P (-2.9 -> -9.3",
+   "numbers": "shell +3.6 -> +6.2 (B), +4.0 -> +6.7 (P), 0.0 noise-free; paired +1.99 [0.86, 3.04] (B), +2.24 [1.66, 2.88] (P); top at P -2.9 -> -9.3, paired -6.12 [-7.99, -4.03]",
+   "source_file": "results/lidarsim/budget/main/table.json",
+   "source_key": "'rung B paired' / 'rung P paired' shell, top; 'rung B / P, all items' shell, top",
+   "value_in_file": "All numbers match (line 254 paired block and the table rows); reproduced independently in results/surfbias/jitter/jitter.md for v3b_nom (shell 6.2 / 6.7, top -2.7 / -9.3).",
+   "recomputed": {
+    "value": "paired shell and top values equal (part of the 48 of 48 on line 254)",
+    "script": "results/par_claims/scripts/lidarsim_trace_checks.py"
+   },
+   "plates_only": "not computable (component rows are cluster-only)",
+   "later_fate": "Supported downstream: FARFIX F-e (COORDINATION.md L776): the derived shell model 'adds back MORE than the carve removes (shell +13.3 pp ...)'; surfbias jitter (L792): jitter inflates the margin and the shell add-back (+1.0 / +2.0 / +0.9 points).",
+   "verdict": "HOLDS",
+   "reason": "Paired CIs exclude 0 for shell (both rungs) and top at rung P, and the transfer warning was borne out by FARFIX. Simulation-only (tdsim DEV, 93 items) and at v3b nominal.",
+   "proposed_banner": null
+  },
+  {
+   "id": "lidarsim-C42",
+   "doc": "docs/LIDAR_SIM_V3.md",
+   "line": 258,
+   "quote": "i.e. the `frac` model over-subtracts by about 3 points once the sensor is quiet",
+   "numbers": "hidden + hidden_model +1.8 (iphone_v2) -> -2.6 (v3b nominal) and -3.1 (noise-free) at B; P +3.3 / +1.3 / -3.0",
+   "source_file": "results/lidarsim/budget/main/table.json",
+   "source_key": "'rung B, all items'['group: hidden (hidden+hidden_model)'] and 'rung P, all items' (no paired row for the group)",
+   "value_in_file": "Group medians match: B 1.8 [-2.4, 4.7], -2.6 [-6.0, -0.2], -3.1 [-7.9, 1.4]; P 3.3 [2.1, 5.5], 1.3 [-0.2, 3.7], -3.0 [-9.8, 0.2]. The committed paired block has components only (hidden -2.43 [-5.39, -1.15], hidden_model -0.35 [-0.52, -0.16] at B). The noise-free group CI includes 0.",
+   "recomputed": null,
+   "plates_only": "not computable",
+   "later_fate": "docs/SURFACE_BIAS.md 5b (line 209-219; COORDINATION.md L577-580): on the joint unseen volume hidden + far the stock frac UNDER-predicts by 8.7 / 7.2 / 3.7 points (DEV-40, iphone_v2): 'the hidden model is right-sized ... holds for the 4 mm band only'.",
+   "verdict": "OVERSTATED",
+   "reason": "The group medians are right but 'frac over-subtracts' is a statement about the 4 mm band only: the blind-spot volume beyond it (far, +7.6 % at B under v3b) is a further unseen-volume term, and the later joint-target analysis finds frac too small, not too large. The paired CI for the group is not in the committed table and the noise-free group CI includes 0.",
+   "proposed_banner": "'Over-subtracts' refers to the 4 mm hidden band only; on hidden + far the stock frac under-predicts (docs/SURFACE_BIAS.md 5b)."
+  },
+  {
+   "id": "lidarsim-C43",
+   "doc": "docs/LIDAR_SIM_V3.md",
+   "line": 259,
+   "quote": "at rung P (GT poses) the iphone_v2 over-estimate +13.0 [8.2, 20.0] is almost entirely sensor-model (+2.8 [-1.2, 9.4] under v3b, +2.5 noise-free; paired -8.73 [-15.66, -3.72]); at rung B (shipped poses) the over-estimate stays at +13.5 [6.4, 19.8] under v3b (iphone_v2 +17.6, noise-free +9.2): the pose-driven part is sensor-independent.",
+   "numbers": "rung P: iphone_v2 +13.0 [8.2, 20.0], v3b nominal +2.8 [-1.2, 9.4], noise-free +2.5, paired -8.73 [-15.66, -3.72]; rung B: v3b +13.5 [6.4, 19.8], iphone_v2 +17.6, noise-free +9.2",
+   "source_file": "results/lidarsim/budget/main/table.json; results/posefix/step3c/v3b/anchor.md; results/surfbias/jitter/jitter.md",
+   "source_key": "table.json 'TOTAL (signed %)' B / P; anchor.md rows B, P and 'signed B - P' per sensor; jitter.md 'paired change vs P' row B",
+   "value_in_file": "Table numbers match. B - P gap (posefix anchor.md, difference of medians, same 93 items): iphone_v2 +4.6 [-3.1, 12.9], v3b low +10.4 [3.1, 20.0], nominal +10.7 [3.0, 16.5], high +0.5 [-6.5, 11.5], noise-free +6.7 [-0.7, 16.1]; jitter.md (median of per-item differences): iphone_v2 +2.7 [0.7, 5.4], v3b nominal +7.7 [5.4, 12.5]. Rung-P signed by level: +0.9 [-5.3, 8.4] / +2.8 [-1.2, 9.4] / +13.4 [2.8, 24.1].",
+   "recomputed": {
+    "value": "table values equal (trace); GT-mask rung-B TOTAL on DEV plates: +13.2 / +9.2 / +0.4 (iphone_v2 / v3b nominal / noise-free)",
+    "script": "results/par_claims/scripts/lidarsim_trace_checks.py and results/par_claims/scripts/lidarsim_volume_recompute.py"
+   },
+   "plates_only": "rung P for plates alone is not available. Rung-B GT-mask proxy on the 50 DEV plate items: iphone_v2 +13.2 [6.1, 22.8], v3b nominal +9.2 [5.7, 18.6], noise-free +0.4 [-5.2, 7.8]: with noise-free depth the shipped-pose over-estimate on plates is about 0",
+   "later_fate": "docs/MADIMA23.md: v3b_high is the level real data support. posefix (COORDINATION.md L748-749) and surfbias (L789-793) find the B - P gap goes with the per-frame pose residual, not the global frame (PA, the shipped poses with only the global frame error removed, reproduces 0.73 [0.45, 1.03] of the gap at v3b_nom); gsrecon's earlier suggestion of the global frame (L607) was untested. docs/CLEANUP_PLAN.md line 59 and CONFIRM_PREREG.md line 380: the simulated pose model's ~2 deg global tilt is 3-10x the real up deviation ('simulator artefact').",
+   "verdict": "OVERSTATED",
+   "reason": "(1) 'Almost entirely sensor-model' at rung P holds at the nominal and low levels only; at v3b_high, the level the plate-range data favour, the P total is +13.4 [2.8, 24.1], the same as iphone_v2's +13.0. (2) 'The pose-driven part is sensor-independent' is contradicted by the B - P gap itself, which differs by sensor (+2.7 vs +7.7 paired for iphone_v2 vs v3b nominal; +0.5 at v3b_high) and belongs to the simulator's pose-drift model, which was never varied (line 141). (3) On plates, noise-free depth at shipped poses leaves about 0 over-estimate.",
+   "proposed_banner": "Simulation-only and level-dependent: at v3b_high the rung-P over-estimate is +13.4 [2.8, 24.1], not +2.8, and the B - P (pose-driven) gap differs between sensors (+2.7 iphone_v2, +7.7 v3b nominal, +0.5 v3b_high)."
+  },
+  {
+   "id": "lidarsim-C44",
+   "doc": "docs/LIDAR_SIM_V3.md",
+   "line": 260,
+   "quote": "the carve gate is sensor-sensitive only at noise-free depth (46 / 47 and 40 / 53 carve / plane), not between iphone_v2 and v3b (77 / 16 vs 78 / 15 at B; 93 / 0 for both at P)",
+   "numbers": "path counts carve / plane: B iphone_v2 77 / 16, v3b nominal 78 / 15, noise-free 46 / 47; P 93 / 0, 93 / 0, 40 / 53",
+   "source_file": "results/lidarsim/budget/main/table.json; results/surfbias/jitter/jitter.md",
+   "source_key": "path_counts; jitter.md rows B and P 'carve / plane items'",
+   "value_in_file": "path_counts match exactly; reproduced by results/surfbias/jitter/jitter.md (v3b_nom B 78 / 15, P 93 / 0; iphone_v2 B 77 / 16, P 93 / 0); v3b_low 73 / 20 (bias_levels).",
+   "recomputed": {
+    "value": "path counts equal (1 of 1 line-237 check; line 260 repeats them)",
+    "script": "results/par_claims/scripts/lidarsim_trace_checks.py"
+   },
+   "plates_only": "not computable",
+   "later_fate": "none",
+   "verdict": "HOLDS",
+   "reason": "Exact and independently reproduced. With 15-16 plane-path items the per-path tables have wide CIs, as the document states in its limits (line 261).",
+   "proposed_banner": null
+  }
+ ]
+}
