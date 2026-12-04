@@ -129,10 +129,13 @@ def sizes(root: Path, m_root: Path) -> dict:
     return out
 
 
+JOB_PREFIXES = ("rs_", "rsub_")        # the chain's job names: rs_ (the session, realready), rsub_ (the frame-subsampling measurement, realsub; rs_chain.sh JOB_PREFIX)
+
+
 def log_files(logs: Path, jobs: list[str]) -> list[Path]:
     fs = []
     for j in jobs:
-        fs += sorted(logs.glob(f"rs_*-{j}.out")) + sorted(logs.glob(f"rs_*-{j}_*.out"))
+        fs += sorted(f for f in list(logs.glob(f"*-{j}.out")) + list(logs.glob(f"*-{j}_*.out")) if f.name.startswith(JOB_PREFIXES))
     return fs
 
 
@@ -166,7 +169,7 @@ def namer_times(root: Path, caps: list[str]) -> list[dict]:
 def gpu_markers(logs: Path, jobs: list[str]) -> list[str]:
     out = []
     for f in log_files(logs, jobs):
-        if not f.name.startswith("rs_gpu"):
+        if not f.name.startswith(tuple(p + "gpu" for p in JOB_PREFIXES)):
             continue
         try:
             for ln in f.read_text(errors="replace").splitlines():

@@ -490,6 +490,23 @@ def test_remote_collect_and_stage_status(tmp_path):
     assert cr["stages"]["run FROZEN1"]["seconds_per_frame"] == pytest.approx(225.1 / 292, abs=1e-3) and "run CAP" in cr["stages"]
 
 
+def test_collector_reads_the_logs_of_both_job_prefixes_and_nothing_else(tmp_path):
+    """The frame-subsampling measurement (track MAIN/realsub) runs the same chain under the job prefix rsub_ (rs_chain.sh JOB_PREFIX): its stage times and GPU markers are collected like those of rs_."""
+    root, m = tmp_path / "s" / "root", tmp_path / "s" / "root_m"
+    (root / "lists").mkdir(parents=True)
+    (root / "lists" / "G00.txt").write_text(f"real\t{tmp_path}/scans/scanA\n")
+    logs = tmp_path / "logs"
+    logs.mkdir()
+    (logs / "rsub_gpu_a-77.out").write_text("NVIDIA H200, 143771 MiB\ndump G00 scanA 131s 14 prompts\n")
+    (logs / "rsub_run-78_0.out").write_text("run FROZEN1 G00 scanA ok 225.1s items 2 names 2\n")
+    (logs / "rs_gpu_a-79.out").write_text("NVIDIA H100 80GB HBM3, 81559 MiB\ndump G00 scanA 140s 14 prompts\n")
+    (logs / "other-77.out").write_text("dump G00 scanA 999s 14 prompts\n")                                  # a log of the same job id under a foreign name is not read
+    rows = RM.stage_times(logs, ["77", "78", "79"])
+    assert sorted((r["stage"], r["seconds"], r["log"]) for r in rows) == [("dump", 131.0, "rsub_gpu_a-77.out"), ("dump", 140.0, "rs_gpu_a-79.out"), ("run", 225.1, "rsub_run-78_0.out")]
+    mk = RM.gpu_markers(logs, ["77", "78", "79"])
+    assert any("rsub_gpu_a-77.out: NVIDIA H200" in x for x in mk) and any("rs_gpu_a-79.out: NVIDIA H100" in x for x in mk) and not any("other" in x for x in mk)
+
+
 def test_fit_cost_reads_per_frame_and_fixed_costs_from_a_collected_chain(tmp_path):
     fetch = tmp_path / "fetch"
     fetch.mkdir()

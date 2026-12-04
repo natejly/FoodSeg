@@ -241,3 +241,34 @@ def test_a_done_marker_that_shows_up_late_is_waited_for(fake):
     threading.Timer(4.0, fake.finish_chain).start()                                                              # the job has left the queue; the marker becomes visible 4 s later
     p = fake.run("--rehearsal", "--gpu-shards", "2", check=0, **quick)
     assert "ended without the DONE marker" not in p.stdout and "the chain has finished" in p.stdout and (fake.session / "out" / "results" / "SUMMARY.md").exists()
+
+
+def _chain_jobs(fake, session_name, **env):
+    """rs_chain.sh run directly against the fake sbatch: [(job name, whole sbatch line)] in submission order."""
+    code = fake.S / "realready" / "code_fake"
+    sess = fake.S / "realready" / "sessions" / session_name
+    (code / "pipeline").mkdir(parents=True, exist_ok=True)
+    (sess / "root" / "lists").mkdir(parents=True, exist_ok=True)
+    (sess / "root" / "lists" / "G00.txt").write_text("real\tx\n")
+    (fake.state / "sbatch.log").unlink(missing_ok=True)
+    e = dict(os.environ, RS_REMOTE_S=str(fake.S), FAKE_STATE=str(fake.state), PATH=f"{fake.bin}:{os.environ['PATH']}", **env)
+    p = subprocess.run(["bash", str(REPO / "scripts" / "bouchet" / "rs_chain.sh"), str(code), str(sess), "G00", "3"], capture_output=True, text=True, env=e, timeout=120)
+    assert p.returncode == 0, (p.stdout[-800:], p.stderr[-800:])
+    return [(next(w.split("=")[1] for w in ln.split() if w.startswith("--job-name=")), ln) for ln in fake.sbatch()]
+
+
+def test_rs_chain_default_job_names_are_unchanged_and_nothing_is_pinned(fake):
+    jobs = _chain_jobs(fake, "t_default")
+    assert [n for n, _ in jobs] == ["rs_prep", "rs_gpu_a", "rs_mid", "rs_gpu_b", "rs_run", "rs_mprep", "rs_m", "rs_kfb", "rs_collect"]
+    assert not any("--partition" in ln for _, ln in jobs)
+
+
+def test_rs_chain_job_prefix_and_the_gpu_pin_for_the_sam3_jobs_only(fake):
+    """Track MAIN/realsub runs the session chain under the job prefix rsub_ with every SAM 3 job on ONE GPU type (SAM 3 output differs between GPU types): the pin is on the two SAM 3 stages
+    (gpu_a, gpu_b), not on the kcal-fallback job, and no CPU job gets a GPU partition."""
+    jobs = _chain_jobs(fake, "t_pinned", JOB_PREFIX="rsub_", GPU_PARTITION="gpu_h200")
+    assert [n for n, _ in jobs] == ["rsub_prep", "rsub_gpu_a", "rsub_mid", "rsub_gpu_b", "rsub_run", "rsub_mprep", "rsub_m", "rsub_kfb", "rsub_collect"]
+    pinned = {n for n, ln in jobs if "--partition=gpu_h200" in ln}
+    assert pinned == {"rsub_gpu_a", "rsub_gpu_b"}
+    assert all("--nice=2000" in ln and "--account=cpsc4900" in ln for _, ln in jobs)
+    assert (fake.S / "realready" / "sessions" / "t_pinned" / "LAST_JOB").read_text().strip() == jobs[-1][1].split()[0]

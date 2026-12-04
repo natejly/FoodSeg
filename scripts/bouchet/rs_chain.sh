@@ -12,6 +12,9 @@
 # Job names rs_*, --nice 2000 (behind the frz_ / fm_ / vfz_ jobs), partition day (CPU) and gpu_rtx6000,gpu_h100,gpu_h200 (one GPU per GPU job).  Prints the job ids; $SESSION/LAST_JOB holds the last one.
 #   env: GPUA_TIME GPUB_TIME KFB_TIME CPU_TIME (Slurm wall limits, defaults 04:00:00 04:00:00 01:30:00 06:00:00)  CPU_MEM (memory of the whole-scan CPU arrays mid / run / m, default 32G: a cell's peak RSS
 #   is about 22.6 MB per frame, the plan sets it from the longest scan)  RETRY_ERRORS  AFTER (job id the chain waits for)
+#   JOB_PREFIX (default rs_: the job names are ${JOB_PREFIX}prep, ${JOB_PREFIX}gpu_a, ...; the track MAIN/realsub uses rsub_; the collector reads the logs of both prefixes)
+#   GPU_PARTITION (default unset: the script's partition list gpu_rtx6000,gpu_h100,gpu_h200): pins the SAM 3 jobs (rs_gpu_a, rs_gpu_b) to ONE GPU type, e.g. gpu_h200, because SAM 3 output differs
+#   slightly between GPU types (docs/REAL_SESSION_RUN.md section 7); the kcal-fallback job does not run SAM 3 and is not pinned
 set -euo pipefail
 CODE=${1:?CODE}; SESSION=$(readlink -f -m "${2:?SESSION}"); CAPS=${3:?CAPS}; NSH=${4:?NSH}
 S=${RS_REMOTE_S:-/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36}
@@ -25,20 +28,22 @@ mkdir -p "$S/realready/logs" "$ROOT" "$SESSION/fetch"
 rm -f "$SESSION/fetch/DONE"
 echo "$(date -Is) $USER code=$CODE caps=$CAPS nsh=$NSH retry_errors=${RETRY_ERRORS:-0}" >> "$SESSION/submissions.log"
 export CODE ROOT M_ROOT CAPS NSH RETRY_ERRORS="${RETRY_ERRORS:-0}"
+JP=${JOB_PREFIX:-rs_}
+GPUPIN=""; [ -n "${GPU_PARTITION:-}" ] && GPUPIN="--partition=$GPU_PARTITION"
 SB="sbatch --parsable --export=ALL --account=cpsc4900 --nice=2000"
 dep() { [ -n "${1:-}" ] && echo "--dependency=afterany:$1" || echo ""; }
 PREV="${AFTER:-}"
 JIDS=""
 note() { JIDS="${JIDS:+$JIDS,}$1"; }
-J_PREP=$(STAGE=prep $SB $(dep "$PREV") --array=0-$((NSH-1)) --job-name=rs_prep --time=$CPU_TIME "$CODE/scripts/bouchet/rs_cpu.sbatch"); note "$J_PREP"
-J_A=""; for cap in ${CAPS//,/ }; do j=$(MODE=a CAPS=$cap $SB $(dep "$J_PREP") --job-name=rs_gpu_a --time=$GPUA_TIME "$CODE/scripts/bouchet/rs_gpu.sbatch"); J_A="${J_A:+$J_A:}$j"; note "$j"; done
-J_MID=$(STAGE=mid $SB $(dep "$J_A") --array=0-$((NSH-1)) --job-name=rs_mid --time=$CPU_TIME --mem=$CPU_MEM "$CODE/scripts/bouchet/rs_cpu.sbatch"); note "$J_MID"
-J_B=""; for cap in ${CAPS//,/ }; do j=$(MODE=b CAPS=$cap $SB $(dep "$J_MID") --job-name=rs_gpu_b --time=$GPUB_TIME "$CODE/scripts/bouchet/rs_gpu.sbatch"); J_B="${J_B:+$J_B:}$j"; note "$j"; done
-J_RUN=$(STAGE=run $SB $(dep "$J_B") --array=0-$((NSH-1)) --job-name=rs_run --time=$CPU_TIME --mem=$CPU_MEM "$CODE/scripts/bouchet/rs_cpu.sbatch"); note "$J_RUN"
-J_MPREP=$(STAGE=mprep $SB $(dep "$J_RUN") --cpus-per-task=1 --mem=4G --job-name=rs_mprep --time=00:20:00 --output=$S/realready/logs/%x-%j.out "$CODE/scripts/bouchet/rs_cpu.sbatch"); note "$J_MPREP"
-J_M=$(STAGE=m $SB $(dep "$J_MPREP") --array=0-$((NSH-1)) --job-name=rs_m --time=$CPU_TIME --mem=$CPU_MEM "$CODE/scripts/bouchet/rs_cpu.sbatch"); note "$J_M"
-J_KFB=$(MODE=kfb CAPS=$CAPS $SB $(dep "$J_M") --job-name=rs_kfb --time=$KFB_TIME "$CODE/scripts/bouchet/rs_gpu.sbatch"); note "$J_KFB"
-J_COL=$(STAGE=collect JOBS="$JIDS" $SB $(dep "$J_KFB") --cpus-per-task=1 --mem=8G --job-name=rs_collect --time=00:30:00 --output=$S/realready/logs/%x-%j.out "$CODE/scripts/bouchet/rs_cpu.sbatch")
+J_PREP=$(STAGE=prep $SB $(dep "$PREV") --array=0-$((NSH-1)) --job-name=${JP}prep --time=$CPU_TIME "$CODE/scripts/bouchet/rs_cpu.sbatch"); note "$J_PREP"
+J_A=""; for cap in ${CAPS//,/ }; do j=$(MODE=a CAPS=$cap $SB $(dep "$J_PREP") $GPUPIN --job-name=${JP}gpu_a --time=$GPUA_TIME "$CODE/scripts/bouchet/rs_gpu.sbatch"); J_A="${J_A:+$J_A:}$j"; note "$j"; done
+J_MID=$(STAGE=mid $SB $(dep "$J_A") --array=0-$((NSH-1)) --job-name=${JP}mid --time=$CPU_TIME --mem=$CPU_MEM "$CODE/scripts/bouchet/rs_cpu.sbatch"); note "$J_MID"
+J_B=""; for cap in ${CAPS//,/ }; do j=$(MODE=b CAPS=$cap $SB $(dep "$J_MID") $GPUPIN --job-name=${JP}gpu_b --time=$GPUB_TIME "$CODE/scripts/bouchet/rs_gpu.sbatch"); J_B="${J_B:+$J_B:}$j"; note "$j"; done
+J_RUN=$(STAGE=run $SB $(dep "$J_B") --array=0-$((NSH-1)) --job-name=${JP}run --time=$CPU_TIME --mem=$CPU_MEM "$CODE/scripts/bouchet/rs_cpu.sbatch"); note "$J_RUN"
+J_MPREP=$(STAGE=mprep $SB $(dep "$J_RUN") --cpus-per-task=1 --mem=4G --job-name=${JP}mprep --time=00:20:00 --output=$S/realready/logs/%x-%j.out "$CODE/scripts/bouchet/rs_cpu.sbatch"); note "$J_MPREP"
+J_M=$(STAGE=m $SB $(dep "$J_MPREP") --array=0-$((NSH-1)) --job-name=${JP}m --time=$CPU_TIME --mem=$CPU_MEM "$CODE/scripts/bouchet/rs_cpu.sbatch"); note "$J_M"
+J_KFB=$(MODE=kfb CAPS=$CAPS $SB $(dep "$J_M") --job-name=${JP}kfb --time=$KFB_TIME "$CODE/scripts/bouchet/rs_gpu.sbatch"); note "$J_KFB"
+J_COL=$(STAGE=collect JOBS="$JIDS" $SB $(dep "$J_KFB") --cpus-per-task=1 --mem=8G --job-name=${JP}collect --time=00:30:00 --output=$S/realready/logs/%x-%j.out "$CODE/scripts/bouchet/rs_cpu.sbatch")
 echo "$J_COL" > "$SESSION/LAST_JOB"
 echo "$JIDS" > "$SESSION/CHAIN_JOBS"
 LINE="chain: prep $J_PREP gpu_a $J_A mid $J_MID gpu_b $J_B run $J_RUN mprep $J_MPREP m $J_M kfb $J_KFB collect $J_COL (wait for $J_COL or $SESSION/fetch/DONE) session $SESSION"
