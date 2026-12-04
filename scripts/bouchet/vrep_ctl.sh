@@ -10,7 +10,7 @@
 # VAL repeat captures: the unattended CONTROLLER (docs/VAL_REPEAT.md; model: valcap_ctl.sh).  A CPU job; every decision is derived from the queue and from files, so it can be requeued / restarted at any time.
 #   submit:   export CODE=$S/valrep/code_<sha8>; sbatch --export=ALL $CODE/scripts/bouchet/vrep_ctl.sh          (DRY=1: log the decisions of one cycle, change nothing)
 #   every INTERVAL s it
-#   (a) submits render arrays (job name vrep_render, nice 200, throttle THROTTLE_MAX <= 12) so that the capacity covers the (scene, repeat) pairs without a scan (claims are atomic; a worker with nothing to claim exits);
+#   (a) submits render arrays (job name vrep_render, nice 200, throttle THROTTLE_MAX <= 12; never more than MAX_RENDER_TASKS = 12 tasks alive in all arrays together, so at most 12 GPUs at a time) so that the capacity covers the (scene, repeat) pairs without a scan (claims are atomic; a worker with nothing to claim exits);
 #   (b) gives the other tracks PRIORITY: while a GPU job of the sealed run or of the validation / real-session runs (frz_, vfz_, rs_ gpu* / kfb* / mprice*) is pending for a reason other than its dependency, the render arrays'
 #       throttle is lowered to THROTTLE_LOW after 2 min, and after 25 min the workers are asked to yield (state/YIELD: finish the current scene, leave the slot); both are undone after 10 min without such a waiting job;
 #   (c) keeps a GPU-hour account (state/render_times.tsv) and cancels the render arrays above GPU_H_BUDGET;
@@ -24,7 +24,7 @@ P=/nfs/roberts/project/cpsc4900/cpsc4900_njl36; S=/nfs/roberts/scratch/cpsc4900/
 CODE=${CODE:?}; OUT=${OUT:-$S/valrep}; MANIFEST=${MANIFEST:-$S/valcap/manifest_val.jsonl}; IDS=${IDS:-$S/valcap/lists/val_plates_both.txt}
 case "$OUT" in $S/valrep*) ;; *) echo "REFUSED: OUT must be under $S/valrep"; exit 2;; esac
 DRY=${DRY:-0}; INTERVAL=${INTERVAL:-180}
-THROTTLE_MAX=${THROTTLE_MAX:-12}; THROTTLE_LOW=${THROTTLE_LOW:-3}; GPU_H_BUDGET=${GPU_H_BUDGET:-45}; MAX_RENDER_TASKS=${MAX_RENDER_TASKS:-20}
+THROTTLE_MAX=${THROTTLE_MAX:-12}; THROTTLE_LOW=${THROTTLE_LOW:-3}; GPU_H_BUDGET=${GPU_H_BUDGET:-45}; MAX_RENDER_TASKS=${MAX_RENDER_TASKS:-12}
 CTL=$OUT/ctl; [ "$DRY" = 1 ] && CTL=$OUT/ctl_dry
 mkdir -p $CTL/retried $OUT/logs $OUT/state $OUT/lists
 MYJOB=${SLURM_JOB_ID:-0}
