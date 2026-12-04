@@ -1,0 +1,22 @@
+name,kcal,protein_g,carb_g,fat_g,source
+kiwi,61,1.14,14.66,0.52,USDA FDC SR Legacy 168153 Kiwifruit green raw
+sweet potato,86,1.57,20.12,0.05,USDA FDC SR Legacy 168482 Sweet potato raw unprepared
+baked sweet potato,90,2.01,20.71,0.15,USDA FDC SR Legacy 168483 Sweet potato baked in skin
+apple,52,0.26,13.81,0.17,USDA FDC SR Legacy Apple raw with skin
+banana,89,1.09,22.84,0.33,USDA FDC SR Legacy Banana raw
+orange,47,0.94,11.75,0.12,USDA FDC SR Legacy Orange raw
+strawberry,32,0.67,7.68,0.30,USDA FDC SR Legacy Strawberries raw
+grapes,69,0.72,18.10,0.16,USDA FDC SR Legacy Grapes raw
+avocado,160,2.00,8.53,14.66,USDA FDC SR Legacy Avocado raw
+tomato,18,0.88,3.89,0.20,USDA FDC SR Legacy Tomato red raw
+cucumber,15,0.65,3.63,0.11,USDA FDC SR Legacy Cucumber with peel raw
+carrot,41,0.93,9.58,0.24,USDA FDC SR Legacy Carrots raw
+broccoli,34,2.82,6.64,0.37,USDA FDC SR Legacy Broccoli raw
+potato,93,2.50,21.15,0.13,USDA FDC SR Legacy Potato baked flesh and skin
+white rice cooked,130,2.69,28.17,0.28,USDA FDC SR Legacy Rice white long-grain cooked
+rice,130,2.69,28.17,0.28,USDA FDC SR Legacy Rice white long-grain cooked
+pasta,158,5.80,30.86,0.93,USDA FDC SR Legacy Pasta cooked enriched
+chicken breast,165,31.02,0.00,3.57,USDA FDC SR Legacy Chicken breast roasted meat only
+salmon,206,22.10,0.00,12.35,USDA FDC SR Legacy Salmon Atlantic farmed cooked
+egg,155,12.58,1.12,10.61,USDA FDC SR Legacy Egg whole hard-boiled
+bread,265,9.00,49.00,3.20,USDA FDC SR Legacy Bread white commercially prepared
