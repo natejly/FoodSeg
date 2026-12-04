@@ -6,34 +6,40 @@
 #   1 validate   the sheets (realsession_sheet validate); sheet ERRORS stop everything (exit 2), warnings are listed
 #   2 plan       which valid scans to run, GPU shards, Slurm limits (eval.realsession_driver plan)
 #   3 disk       free disk: local output disk, scan disk (information), cluster scratch (exit 3)
-#   4 upload     scans -> the cluster, ONE rsync stream, one scan after the other (no smooth_depth/, no coverage_voxels.bin: the pipeline does not read them)
+#   4 upload     scans -> the cluster, ONE rsync stream, one scan after the other (no smooth_depth/, no coverage_voxels.bin: the pipeline does not read them; zlib on the wire except for the JPEGs).
+#                THE LINK IS THE BOTTLENECK: 0.58 MB/s measured on 2026-12-04 (docs/REAL_SESSION_DAY.md section 6), so start it DURING the session with --stage early-upload (below)
 #   5 deploy     the committed code to $S/realready/code_<sha8> (scripts/bouchet/rs_deploy.sh)
-#   6 submit     GATES, then the chain of scripts/bouchet/rs_chain.sh: FROZEN-1 on EVERY valid scan in BOTH stage orders (automatic; masks-first = family M) as one dependency chain
+#   6 submit     GATES, then the chain of scripts/bouchet/rs_chain.sh: BOTH pipelines (frozen: FROZEN1 on guided / SEG on free scans; shipped: CAP / BASE) on EVERY valid scan in BOTH stage orders
+#                (automatic; masks-first = family M) as one dependency chain; amendment A3 names which of the four combinations is primary, the others are descriptive
 #   7 wait       scripts/tools/cluster_wait.sh (or a once-a-minute check, at most 110 minutes per call, repeated) until the chain's last job has ended
 #   8 fetch      the small result files of both orders, stage status, stage times, accounting: ONE tar stream
-#   9 score      GATES again, then realsession_bands for each order on the REAL runner output (corrected adapter, eval.realsession_driver), tables, per-scan log, list of failed scans, SUMMARY.md
+#   9 score      GATES again, then the registered scorer (realsession_bands flow, corrected adapter, eval.realsession_driver) for each pipeline x order on the REAL runner output: tables, per-scan log,
+#                list of failed scans, SUMMARY.md
 # GATES (refusals, never silent; both are only READ here, this program never writes the log or the amendment):
 #   * amendment A2: COORDINATION.md must hold a heading containing `REALSESSION-PART2-DECISION: RUN|NO` and BELOW it one containing `REALSESSION-PART1-SCORING-STARTS`
 #     (checked before the first pipeline run on a part-1 scan, step 6, and before scoring, step 9)               -> exit 5
-#   * amendment A3: the stage order that is primary is registered (`### A3` in docs/REAL_SESSION_PREREG.md with a `Primary order:` line) -> exit 6
+#   * amendment A3: the primary pipeline (what docs/CONFIRM_PREREG.md 7.4 ships) and the primary stage order are registered (`### A3` in docs/REAL_SESSION_PREREG.md with ONE `Primary pipeline:` line
+#     and ONE `Primary order:` line, no draft placeholder left)                                                                                     -> exit 6
 #   --rehearsal reports both gates and does not enforce them (the SAMPLE session of the rehearsal; the summary is labelled REHEARSAL).
-# Options:  --scans-root DIR  --out DIR (default SESSION_DIR/out)  --id ID (remote session id, default the folder name)  --stage all|validate|upload|submit|wait|fetch|score
+# Options:  --scans-root DIR  --out DIR (default SESSION_DIR/out)  --id ID (remote session id, default the folder name)  --stage all|validate|upload|early-upload|submit|wait|fetch|score
+#           --stage early-upload: needs no sheets; copies every FINISHED scan folder under the scans root to the cluster (skipping the ones already there, resuming a partial one) and starts NO pipeline; run it
+#           during the session, e.g. after each plate, so that less is left to copy after the last scan
 #           --coordination FILE  --gpu-shards N  --commit SHA (default HEAD)  --retry-errors (infrastructure failures only: redo cells that ended as error rows; logged)
-#           --rehearsal  --no-wait  --force-step STEP  --publish DIR (copy the tables, logs and lists, never scans or raw run files, to DIR when scoring is done)
+#           --prereg FILE (default docs/REAL_SESSION_PREREG.md; the file the A3 gate reads)  --rehearsal  --no-wait  --force-step STEP  --publish DIR (copy the tables, logs and lists, never scans or raw run files, to DIR when scoring is done)
 # Exit codes: 0 done | 2 sheet errors | 3 disk | 5 A2 marker rule | 6 A3 not registered | 7 cluster not reachable | 8 chain did not finish / output missing | 9 sheets changed after the pipeline was submitted | 64 usage
 # Only the sanctioned ssh form is used (RS_SSH overrides it for tests), one short call at a time; rsync and tar go over the same form, one stream at a time.
 set -uo pipefail
 HERE=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd); REPO=$(cd "$HERE/../.." && pwd)
-S=/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36
+S=${RS_REMOTE_S:-/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36}
 export PYTHONPATH="$REPO/pipeline:${PYTHONPATH:-}"
 read -ra SSH_CMD <<< "${RS_SSH:-ssh -o BatchMode=yes -o ControlMaster=no -o ControlPath=$HOME/.ssh/cm/%r@%h:%p}"
 RSYNC_E="${SSH_CMD[*]}"
 rssh() { timeout "${RS_SSH_TIMEOUT:-180}" "${SSH_CMD[@]}" bouchet "$@"; }
 
-usage() { sed -n '2,36p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; exit 64; }
+usage() { awk 'NR > 1 && /^#/ {print; next} NR > 1 {exit}' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; exit 64; }
 [ $# -ge 1 ] || usage
 SESSION=$(readlink -f "$1"); shift
-SCANS_ROOT=""; OUT=""; ID=""; STAGE=all; COORD=/home/nate/Thesis/COORDINATION.md; SHARDS=""; COMMIT=HEAD; RETRY=0; REHEARSAL=0; NOWAIT=0; FORCE=""; PUBLISH=""
+SCANS_ROOT=""; OUT=""; ID=""; STAGE=all; PREREG=""; COORD=/home/nate/Thesis/COORDINATION.md; SHARDS=""; COMMIT=HEAD; RETRY=0; REHEARSAL=0; NOWAIT=0; FORCE=""; PUBLISH=""
 while [ $# -gt 0 ]; do
   case $1 in
     --scans-root) SCANS_ROOT=$(readlink -f "$2"); shift 2;;
@@ -41,6 +47,7 @@ while [ $# -gt 0 ]; do
     --id) ID=$2; shift 2;;
     --stage) STAGE=$2; shift 2;;
     --coordination) COORD=$2; shift 2;;
+    --prereg) PREREG=$2; shift 2;;
     --gpu-shards) SHARDS=$2; shift 2;;
     --commit) COMMIT=$2; shift 2;;
     --retry-errors) RETRY=1; shift;;
@@ -52,7 +59,7 @@ while [ $# -gt 0 ]; do
     *) echo "unknown option $1"; usage;;
   esac
 done
-case $STAGE in all|validate|upload|submit|wait|fetch|score) ;; *) echo "bad --stage $STAGE"; usage;; esac
+case $STAGE in all|validate|upload|early-upload|submit|wait|fetch|score) ;; *) echo "bad --stage $STAGE"; usage;; esac
 [ -d "$SESSION" ] || { echo "no such session folder: $SESSION"; exit 64; }
 [ -n "$OUT" ] || OUT=$SESSION/out
 [ -n "$ID" ] || ID=$(basename "$SESSION")
@@ -72,6 +79,49 @@ sheets_hash() { cat "$ITEMS" "$SCANS" $([ -f "$PLATES" ] && echo "$PLATES") $([ 
 
 log "run_session: session $SESSION  scans $SCANS_ROOT  out $OUT  id $ID  stage $STAGE  commit $COMMIT  rehearsal $REHEARSAL"
 
+need_cluster() {
+  if ! rssh true 2>"$OUT/ssh_test.txt"; then log "STOP: the cluster does not answer on the sanctioned ssh form ($(head -c 200 "$OUT/ssh_test.txt")). The ssh control master is probably gone: renew it as described in docs/REAL_SESSION_DAY.md, test once, run the command again. Not retried."; exit 7; fi
+}
+# gate_check TAG: the two amendment gates (A2 marker rule, A3); refuses with the driver's exit code (5 / 6); --rehearsal only reports
+gate_check() {
+  local args=(--validated "$OUT/validated.json" --coordination "$COORD" --out "$OUT/gates_$1.json" "${PARTS_ARG[@]}") grc
+  [ -n "$PREREG" ] && args+=(--prereg "$PREREG")
+  [ "$REHEARSAL" = 1 ] && args+=(--rehearsal)
+  DRV gates "${args[@]}" | tee -a "$LOG"
+  grc=${PIPESTATUS[0]}
+  [ "$grc" -eq 0 ] || { log "STOP: gate refused (exit $grc): the pipeline is not run, and part 1 is not scored, until the amendments are in the state the pre-registration requires"; exit "$grc"; }
+}
+# upload_one FOLDER: one rsync stream (zlib on the wire except for the JPEGs; the link is the bottleneck: measured 0.58 MB/s on 2026-12-04), skipped when the local folder is unchanged since its last upload
+upload_one() {
+  local folder=$1 marker sig t0 t1 bytes
+  marker="$OUT/steps/upload/$folder.ok"
+  sig=$(find -L "$SCANS_ROOT/$folder" -type f ! -path '*/smooth_depth/*' ! -name coverage_voxels.bin -printf '%s\n' | awk '{n++; b+=$1} END{print n":"b}')
+  if [ -f "$marker" ] && [ "$(cut -d' ' -f1 "$marker")" = "$sig" ] && ! forced upload; then return 0; fi
+  t0=$(date +%s)
+  if rsync -az --skip-compress=jpg --partial --timeout=600 --exclude=smooth_depth --exclude=coverage_voxels.bin -e "$RSYNC_E" "$SCANS_ROOT/$folder/" "bouchet:$REMOTE/scans/$folder/"; then
+    t1=$(date +%s); bytes=${sig#*:}
+    echo "$sig $bytes $((t1 - t0))" > "$marker"
+    log "uploaded $folder: $((bytes / 1048576)) MB in $((t1 - t0)) s ($(awk -v b="$bytes" -v t="$((t1 - t0 + 1))" 'BEGIN{printf "%.2f", b/1048576/t}') MB/s)"
+  else
+    log "STOP: rsync of $folder failed (the command resumes it when run again)"; exit 7
+  fi
+}
+
+# ---- early upload: every FINISHED scan folder under the scans root goes to the cluster, no sheets needed (run it during the session, e.g. after each plate; no pipeline is started)
+if [ "$STAGE" = early-upload ]; then
+  need_cluster
+  rssh "mkdir -p $REMOTE/scans $REMOTE/root/lists $REMOTE/fetch" || { log "STOP: cannot create $REMOTE"; exit 7; }
+  mkdir -p "$OUT/steps/upload"
+  tot=0; n=0
+  for d in "$SCANS_ROOT"/*/; do
+    folder=$(basename "$d")
+    [ -f "$d/meta.json" ] && grep -q '"savedFrames"' "$d/meta.json" || continue
+    n=$((n + 1)); upload_one "$folder"
+  done
+  log "early upload: $n finished scan folder(s) under $SCANS_ROOT are on the cluster (no pipeline started)"
+  exit 0
+fi
+
 # ---- 1 validate (always: cheap, and the sheets may have been corrected since the last call)
 log "step 1 validate the sheets"
 ( cd "$REPO/pipeline" && python3 -m eval.realsession_sheet validate --items "$ITEMS" --scans "$SCANS" "${PLATES_ARG[@]}" --scans-root "$SCANS_ROOT" --out "$OUT/validated.json" ) > "$OUT/validate.txt" 2>&1
@@ -79,6 +129,9 @@ rc=$?
 head -3 "$OUT/validate.txt" | tee -a "$LOG"
 if [ $rc -eq 2 ]; then log "STOP: the sheets have errors; fix every error in $OUT/validate.txt (warnings are not errors) and run the command again"; grep -A12 '^ERRORS' "$OUT/validate.txt" | head -20; exit 2; fi
 [ $rc -eq 1 ] && log "sheet validation: warnings only (listed in $OUT/validate.txt; do not edit a reading to silence one)"
+# reference calories: the typed kcal_per_100g against the nutrition table at the pipeline's matching level (explicit, order independent: eval.realsession_kcal); informational, never stops the run
+( cd "$REPO/pipeline" && python3 -m eval.realsession_kcal check --items "$ITEMS" --out "$OUT/kcal_check.txt" ) > "$OUT/kcal_check.log" 2>&1
+grep -E "food items:" "$OUT/kcal_check.txt" 2>/dev/null | tee -a "$LOG" || head -2 "$OUT/kcal_check.log" | tee -a "$LOG"
 NOW_HASH=$(sheets_hash)
 if [ -f "$OUT/chain/submitted.sha" ] && [ "$(cat "$OUT/chain/submitted.sha")" != "$NOW_HASH" ] && ! forced sheets; then
   if want fetch || want score || want wait || [ "$STAGE" = all ]; then
@@ -97,10 +150,6 @@ DRV plan "${PLAN_ARGS[@]}" | tee -a "$LOG"
 . "$OUT/plan/plan.env"
 [ "$N_SCANS" -gt 0 ] || { log "STOP: no valid scan with a folder under $SCANS_ROOT"; exit 2; }
 
-need_cluster() {
-  if ! rssh true 2>"$OUT/ssh_test.txt"; then log "STOP: the cluster does not answer on the sanctioned ssh form ($(head -c 200 "$OUT/ssh_test.txt")). The ssh control master is probably gone: renew it as described in docs/REAL_SESSION_DAY.md, test once, run the command again. Not retried."; exit 7; fi
-}
-
 # ---- 3 disk + 4 upload
 if want upload || want submit || [ "$STAGE" = all ]; then
   need_cluster
@@ -115,21 +164,7 @@ if want upload || [ "$STAGE" = all ] || want submit; then
   mkdir -p "$OUT/steps/upload"
   while read -r folder; do
     [ -n "$folder" ] || continue
-    marker="$OUT/steps/upload/$folder.ok"
-    if [ -f "$marker" ] && ! forced upload; then continue; fi
-    t0=$(date +%s)
-    if rsync -a --partial --timeout=600 --exclude=smooth_depth --exclude=coverage_voxels.bin -e "$RSYNC_E" "$SCANS_ROOT/$folder/" "bouchet:$REMOTE/scans/$folder/"; then
-      t1=$(date +%s); bytes=$(python3 - "$OUT/plan/plan.json" "$folder" <<'PY'
-import json, sys
-p = json.load(open(sys.argv[1]))
-print(next(u["bytes"] for u in p["units"] if u["folder"] == sys.argv[2]))
-PY
-)
-      echo "$bytes $((t1 - t0))" > "$marker"
-      log "uploaded $folder: $((bytes / 1048576)) MB in $((t1 - t0)) s ($(( bytes / 1048576 / (t1 - t0 + 1) )) MB/s)"
-    else
-      log "STOP: rsync of $folder failed (it is resumed by running the command again)"; exit 7
-    fi
+    upload_one "$folder"
   done < "$OUT/plan/upload_list.txt"
   rsync -a --timeout=120 -e "$RSYNC_E" "$OUT/plan/lists/" "bouchet:$REMOTE/root/lists/" || { log "STOP: lists not copied"; exit 7; }
   log "upload done"
@@ -139,16 +174,14 @@ fi
 # ---- 5 deploy + 6 submit
 if want submit || [ "$STAGE" = all ]; then
   log "step 6 gates (amendments A2 and A3)"
-  GATE_ARGS=(--validated "$OUT/validated.json" --coordination "$COORD" --out "$OUT/gates.json" "${PARTS_ARG[@]}")
-  [ "$REHEARSAL" = 1 ] && GATE_ARGS+=(--rehearsal)
-  DRV gates "${GATE_ARGS[@]}" | tee -a "$LOG"
-  grc=${PIPESTATUS[0]}
-  [ "$grc" -eq 0 ] || { log "STOP: gate refused (exit $grc): the pipeline is not run on part-1 scans until the amendments are in the state the pre-registration requires"; exit "$grc"; }
+  gate_check submit
   log "step 5 deploy the committed code"
+  if [ -z "${RS_DEPLOY:-}" ]; then
   DEP_PATHS="pipeline/eval/frozen_run.py pipeline/eval/frozen_gpu.py pipeline/eval/frozen_config.py pipeline/eval/frozen_a1.py pipeline/eval/famm_run.py pipeline/eval/realsession_remote.py pipeline/eval/realsession_driver.py scripts/bouchet/rs_chain.sh scripts/bouchet/rs_cpu.sbatch scripts/bouchet/rs_gpu.sbatch"
   for dp in $DEP_PATHS; do git -C "$REPO" cat-file -e "$COMMIT:$dp" 2>/dev/null || { log "STOP: $dp is not in commit $COMMIT (commit the session files first, or pass --commit)"; exit 64; }; done
   if ! git -C "$REPO" diff --quiet "$COMMIT" -- $DEP_PATHS; then log "STOP: files the chain runs differ between the working tree and $COMMIT (commit them, or pass --commit): $(git -C "$REPO" diff --name-only "$COMMIT" -- $DEP_PATHS | tr '\n' ' ')"; exit 64; fi
   CODE=$(cd "$REPO" && bash scripts/bouchet/rs_deploy.sh "$COMMIT" | tail -1)
+  else CODE=$(bash "$RS_DEPLOY" "$COMMIT" | tail -1); fi
   [ -n "$CODE" ] || { log "STOP: deploy failed"; exit 7; }
   echo "$CODE" > "$OUT/chain/code_dir"; log "code: $CODE"
   # already submitted?
@@ -172,6 +205,8 @@ fi
 [ "$STAGE" = submit ] && exit 0
 [ "$NOWAIT" = 1 ] && { log "--no-wait: submitted; run the command again to wait for the chain, fetch and score"; exit 0; }
 
+# a score-only call refuses BEFORE it waits for or fetches anything
+[ "$STAGE" = score ] && { log "gates before scoring (amendments A2 and A3)"; gate_check score_first; }
 # ---- 7 wait (not needed when only scoring and the results were fetched earlier)
 if [ "$STAGE" = score ] && [ -f "$OUT/steps/fetch.done" ] && ! forced fetch; then :
 elif want wait || [ "$STAGE" = all ] || want fetch || want score; then
@@ -226,21 +261,18 @@ fi
 
 # ---- 9 score
 if want score || [ "$STAGE" = all ]; then
-  log "step 9 gates, then score both orders"
-  GATE_ARGS=(--validated "$OUT/validated.json" --coordination "$COORD" --out "$OUT/gates_score.json" "${PARTS_ARG[@]}")
-  [ "$REHEARSAL" = 1 ] && GATE_ARGS+=(--rehearsal)
-  DRV gates "${GATE_ARGS[@]}" | tee -a "$LOG"
-  grc=${PIPESTATUS[0]}
-  [ "$grc" -eq 0 ] || { log "STOP: gate refused (exit $grc): part 1 is not scored"; exit "$grc"; }
+  log "step 9 gates, then score every pipeline x stage order"
+  gate_check score
   SCORE_ARGS=(--items "$ITEMS" --scans "$SCANS" "${PLATES_ARG[@]}" "${PARTS_ARG[@]}" --scans-root "$SCANS_ROOT" --fetch "$OUT/fetch" --out "$OUT/results" --plan "$OUT/plan/plan.json" --coordination "$COORD" --label "$ID")
+  [ -n "$PREREG" ] && SCORE_ARGS+=(--prereg "$PREREG")
   [ "$REHEARSAL" = 1 ] && SCORE_ARGS+=(--rehearsal)
   DRV score "${SCORE_ARGS[@]}" 2>&1 | tee -a "$LOG"
   [ "${PIPESTATUS[0]}" -eq 0 ] || { log "STOP: scoring failed"; exit 8; }
   DRV cost --fetch "$OUT/fetch" --plan "$OUT/plan/plan.json" --out "$OUT/results/cost.json" > "$OUT/results/cost.txt" 2>&1 || true
-  cp "$OUT/plan/plan.json" "$OUT/results/plan.json"; cp "$OUT/validate.txt" "$OUT/results/validate.txt"
+  cp "$OUT/plan/plan.json" "$OUT/results/plan.json"; cp "$OUT/validate.txt" "$OUT/results/validate.txt"; [ -f "$OUT/kcal_check.txt" ] && cp "$OUT/kcal_check.txt" "$OUT/results/kcal_check.txt"
   [ -f "$OUT/fetch/stage_status.json" ] && cp "$OUT/fetch/stage_status.json" "$OUT/results/stage_status.json"
   if [ "$REHEARSAL" = 1 ]; then DRV reproduce --fetch "$OUT/fetch" --out "$OUT/results" 2>&1 | tail -30 | tee -a "$LOG"; fi
   if [ -n "$PUBLISH" ]; then mkdir -p "$PUBLISH"; cp -r "$OUT/results/." "$PUBLISH/"; log "tables copied to $PUBLISH (no scans, no raw run files)"; fi
-  log "DONE: $OUT/results/SUMMARY.md  (both orders: tables/automatic, tables/masks-first; per_scan_log.md; failed_scans.md)"
+  log "DONE: $OUT/results/SUMMARY.md  (every pipeline x order: tables/<frozen|shipped>/<automatic|masks-first>; per_scan_log.md; failed_scans.md)"
 fi
 exit 0

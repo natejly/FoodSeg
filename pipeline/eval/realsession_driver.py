@@ -3,24 +3,33 @@
 The shell script does the transport (ssh, rsync, sbatch, waiting); everything that decides or computes is here, so that it can be unit-tested:
 
     gates   --prereg P --coordination C --validated V [--parts parts.csv] [--rehearsal]    the two pre-conditions of a pipeline run (below); exit 0 / 5 (marker rule) / 6 (A3 not registered)
-    plan    --validated V --scans-root D --out DIR --id ID --remote-session R [--gpu-shards N]    which valid scans to run, GPU shards, shard lists, Slurm limits  ->  DIR/plan.json, plan.env, lists/
-    disk    --out DIR --scans-bytes N [--remote-free-kb K] ...                              free-disk checks (local output disk, scan disk, cluster scratch); exit 3 when one fails
-    score   --session DIR --fetch DIR --out DIR ...                                         both orders: realsession_bands tables with the corrected adapter, per-scan log, failed list, summary
-    reproduce --fetch DIR --out DIR                                                         the rehearsal check: the four item measurements against results/frozen/real and results/famm/real
-    project --cost COST.json ...                                                            projected turnaround of a 56-scan session from measured per-frame costs
+    plan    --validated V --scans-root D --out DIR --id ID --remote-session R [--gpu-shards N]    which valid scans to run, GPU shards (one capture tag per shard and mode), lists, Slurm limits
+    disk    --out DIR --scans-root D --scans-bytes N [--remote-free-kb K]                    free-disk checks (local output disk, scan disk, cluster scratch); exit 3 when one fails
+    score   --items I --scans S --scans-root D --fetch DIR --out DIR ...                      every pipeline x stage order through the registered scorer, per-scan log, failed list, SUMMARY.md
+    reproduce --fetch DIR --out DIR                                                          the rehearsal check: the four item measurements against results/frozen/real and results/famm/real
+    cost / project                                                                           measured per-stage costs; projected turnaround of a 56-scan session
+
+What the session computes.  Two PIPELINES (families) are run on every scan, each in two STAGE ORDERS (automatic; masks-first = family M), so four combinations.  An arm name labels (pipeline, capture):
+a guided scan (steep orbit + low ring) is the T2 capture, a free scan (steep orbit only) the stock capture; the frozen pipeline reads FROZEN1 on guided and SEG on free scans, the shipped pipeline CAP on guided
+and BASE on free scans (docs/REAL_SESSION_A3_DRAFTS.md).  Amendment A3 names the PRIMARY pipeline (the configuration docs/CONFIRM_PREREG.md section 7.4 ships: FROZEN1, CAP, SEG or BASE) and the PRIMARY order;
+the primary mode is guided for FROZEN1 / CAP and free for SEG / BASE.  Every combination is scored with the same code; the others are labelled descriptive.
 
 Gates (both are refusals, never silent):
   * amendment A2 (docs/REAL_SESSION_PREREG.md section 8, point 4): before ANY part-1 scan is run through the pipeline or scored, COORDINATION.md must hold a heading line
     containing `REALSESSION-PART2-DECISION: RUN` or `: NO`, and below it a heading containing `REALSESSION-PART1-SCORING-STARTS`.  `marker_gate` only READS the log (through
     realsession_bands.decision_state, the code that later labels the result) and says which heading is missing; it never writes one.
-  * amendment A3 (which stage order is primary): the registered text, a `### A3` section of the pre-registration with a line `Primary order: automatic | masks-first`.
+  * amendment A3: the registered text, a `### A3` section of the pre-registration with ONE line `Primary pipeline: FROZEN1 | CAP | SEG | BASE` and ONE line `Primary order: automatic | masks-first`,
+    and no draft placeholder left in it.
 
-The adapter: `read_runner_results_real` replaces `realsession_score.read_runner_results` for the FROZEN-1 layout (runs/<arm>/<set>/<scan>.json) at run time (no sealed file is edited).  What it
+The adapter: `read_runner_results_real` replaces `realsession_score.read_runner_results` for the runner layout (runs/<arm>/<set>/<scan>.json) in this process only (no sealed file is edited).  What it
 changes against the sealed adapter, each point proved by a test on a file written by the real runner: (1) an ERROR ROW of the runner (`{"error": ...}`, no `status`: a crashed cell) is an error, not
 an empty result, so a crashed empty-plate control is no longer counted as "0 false items"; (2) status `naming_failed` with no item on an EMPTY-PLATE CONTROL (the pipeline found no food: the
-right answer) is zero items, not a runner error; on a food plate it stays an error; (3) a result file that cannot be parsed is an error row; the same scan under two sets is an error; (4) the
-items of a scan are listed by decreasing volume, so that the sealed matcher (first item of the right name) takes the largest one when a fragment carries the same name.  For a normal result
-the output is identical to the sealed adapter's (test).
+right answer) is zero items, not a runner error; on a food plate it stays an error; (3) a result file that cannot be parsed is an error row (the sealed adapter stops the whole scoring); the same scan
+under two sets is an error (the sealed adapter doubles its items); (4) the items of a scan are listed by decreasing volume, so that the sealed matcher (first item of the right name) takes the largest one
+when a fragment carries the same name.  For a normal result the output is identical to the sealed adapter's (test).
+
+The tables: `score_combo` repeats the flow of `realsession_bands.main` (same functions, same order) so that the adapter can be swapped in and, when the primary mode is FREE, the two mode names can be
+exchanged for the sealed scorer (which has "guided" built in as the primary mode); a banner says so in every file.  A test pins it to `realsession_bands.main` byte for byte for the normal case.
 """
 from __future__ import annotations
 
@@ -40,13 +49,17 @@ from eval import realsession_score as RS
 from eval import realsession_sheet as sheet
 
 ARM = "FROZEN1"
+FAMILIES = {"frozen": {"guided": "FROZEN1", "free": "SEG"}, "shipped": {"guided": "CAP", "free": "BASE"}}      # arm that labels (pipeline, capture) for a scan of the given mode
+PIPELINES = {"FROZEN1": ("frozen", "guided"), "CAP": ("shipped", "guided"), "SEG": ("frozen", "free"), "BASE": ("shipped", "free")}   # sealed 7.4 "ships" -> (family, primary mode)
 ORDERS = (("automatic", "root"), ("masks-first", "root_m"))
+CAP_PREFIX = {"guided": "G", "free": "F"}
 REPO = Path(__file__).resolve().parents[2]
 GPU_SHARD_MAX = 12                  # QOS part_gpu: MaxJobsPerUser 12 (sacctmgr show qos, 2026-12-04)
 EXIT_DISK, EXIT_MARKER, EXIT_A3 = 3, 5, 6
+SWAP = {"guided": "free", "free": "guided"}
 
 # measured on the two real scans (292 and 207 frames) in the single GPU job 35658155 (H200): seconds per frame; replaced by results/realsession/cost_model.json when it exists
-DEFAULT_COST = {"prep": 0.31, "dump_a": 0.45, "lift_a": 0.43, "bundle": 0.08, "dump_b": 0.09, "run": 0.77, "run_m": 0.77,
+DEFAULT_COST = {"prep": 0.31, "dump_a": 0.45, "lift_a": 0.43, "bundle": 0.08, "dump_b": 0.09, "run": 0.77, "run_m": 0.77, "run_shipped": 0.45, "run_shipped_m": 0.45,
                 "namer_per_scan_s": 5.0, "a5_per_scan_s": 20.0, "gpu_start_overhead_s": 300.0, "kfb_s": 600.0, "source": "default: frozen real run 35658155 (H200), docs/FROZEN_CONFIG.md 8.3"}
 
 
@@ -84,23 +97,33 @@ def marker_gate(coordination: str | Path, part1_plates: set[str] | list[str]) ->
 
 
 def a3_gate(prereg: str | Path) -> dict:
-    """Is the stage-order amendment A3 registered?  A `### A3` section of the pre-registration with a line `Primary order: automatic` or `Primary order: masks-first`."""
+    """Is amendment A3 registered?  A `### A3` section of the pre-registration with exactly ONE line `Primary pipeline: FROZEN1|CAP|SEG|BASE` (the configuration docs/CONFIRM_PREREG.md section 7.4 ships)
+    and exactly ONE line `Primary order: automatic|masks-first`, and no draft placeholder (`<<`, `2026-12-DD`).  Returns registered, primary_pipeline, primary_order, family, mode (and `primary` = the order)."""
     p = Path(prereg)
-    out = {"file": str(p), "registered": False, "primary": None, "message": ""}
+    out = {"file": str(p), "registered": False, "primary": None, "primary_order": None, "primary_pipeline": None, "family": None, "mode": None, "message": ""}
     if not p.is_file():
         out["message"] = f"{p} not found"
         return out
     lines = p.read_text(encoding="utf-8", errors="replace").splitlines()
     start = next((i for i, ln in enumerate(lines) if re.match(r"^###\s+A3\b", ln)), None)
     if start is None:
-        out["message"] = "no `### A3` section in the pre-registration: the primary stage order is not registered (A1 point 6: no scan is taken, no verdict is defined, before it is)"
+        out["message"] = ("no `### A3` section in the pre-registration: neither the primary pipeline nor the primary stage order is registered "
+                          "(A1 point 6: no scan is taken, no verdict is defined, before they are)")
         return out
     end = next((i for i in range(start + 1, len(lines)) if re.match(r"^#{2,3}\s", lines[i])), len(lines))
-    m = re.search(r"Primary order:?\*{0,2}\s*(automatic|masks-first)", "\n".join(lines[start:end]), re.I)
-    if not m:
-        out["message"] = "the `### A3` section has no line `Primary order: automatic` or `Primary order: masks-first`"
+    sec = "\n".join(lines[start:end])
+    if "<<" in sec or "2026-12-DD" in sec:
+        out["message"] = "the `### A3` section still holds draft placeholders (`<<...>>` or `2026-12-DD`): it is an unfinished draft, not a registered amendment"
         return out
-    out.update(registered=True, primary=m.group(1).lower(), message=f"A3 registered: primary order = {m.group(1).lower()}")
+    orders = re.findall(r"Primary order:?\*{0,2}\s*(automatic|masks-first)\b", sec, re.I)
+    pipes = re.findall(r"Primary pipeline:?\*{0,2}\s*(FROZEN1|CAP|SEG|BASE)\b", sec)
+    if len(orders) != 1 or len(pipes) != 1:
+        out["message"] = (f"the `### A3` section must hold exactly one line `Primary pipeline: FROZEN1|CAP|SEG|BASE` and exactly one line `Primary order: automatic|masks-first` "
+                          f"(found {len(pipes)} and {len(orders)}: delete the alternatives that were not chosen)")
+        return out
+    fam, mode = PIPELINES[pipes[0]]
+    out.update(registered=True, primary=orders[0].lower(), primary_order=orders[0].lower(), primary_pipeline=pipes[0], family=fam, mode=mode,
+               message=f"A3 registered: primary pipeline = {pipes[0]} ({fam} pipeline, read on the {mode} scans), primary order = {orders[0].lower()}")
     return out
 
 
@@ -129,7 +152,7 @@ def _error(msg: str, arm: str, status: str | None = None) -> dict:
 
 
 def read_runner_results_real(path: str | Path, arm: str = ARM, control_scans=frozenset()) -> dict[str, dict]:
-    """The FROZEN-1 layout `path/runs/<arm>/<set>/<scan>.json` -> {scan: {"items": [...], "error": str | None, ...}} for realsession_score (format of `RS.read_runner_results`)."""
+    """The runner layout `path/runs/<arm>/<set>/<scan>.json` -> {scan: {"items": [...], "error": str | None, ...}} for realsession_score (format of `RS.read_runner_results`)."""
     out: dict[str, dict] = {}
     seen: dict[str, Path] = {}
     for f in sorted(Path(path).glob(f"runs/{arm}/*/*.json")):
@@ -235,7 +258,8 @@ def hms(seconds: float) -> str:
 
 def plan_session(validated: dict, scans_root: Path, session_id: str, remote_session: str, gpu_shards: int | None = None, cost: dict | None = None,
                  target_gpu_s: float = 2700.0) -> dict:
-    """The scans to run (valid ones with a folder under scans_root), their shards, the CPU array size and the Slurm limits (3 x the cost-model estimate, at least 45 min)."""
+    """The scans to run (valid ones with a folder under scans_root), their shards, the CPU array size and the Slurm limits (3 x the cost-model estimate, at least 45 min).  A shard (capture tag) holds
+    scans of ONE mode, because the arms of a scan follow its mode: tags G00, G01, ... for guided scans, F00, F01, ... for free scans."""
     cost = cost or DEFAULT_COST
     units, skipped = [], []
     for s in validated["scans"]:
@@ -249,23 +273,38 @@ def plan_session(validated: dict, scans_root: Path, session_id: str, remote_sess
             units.append({"folder": s["scan_folder"], "plate": s["plate_id"], "mode": s["mode"], "frames": frames, "bytes": nbytes})
     total_frames = sum(u["frames"] for u in units)
     gpu_per_frame = cost["dump_a"] + cost["dump_b"]
+    by_mode = {m: [u for u in units if u["mode"] == m] for m in ("guided", "free")}
+    modes = [m for m in ("guided", "free") if by_mode[m]]
     k = gpu_shards if gpu_shards else max(1, min(GPU_SHARD_MAX, math.ceil(total_frames * gpu_per_frame / target_gpu_s)))
-    k = max(1, min(k, GPU_SHARD_MAX, max(1, len(units))))
-    shards = balance(units, k)
-    caps = [f"R{j:02d}" for j in range(k)]
-    for cap, sh in zip(caps, shards):
-        for u in sh:
-            u["cap"] = cap
+    k = max(len(modes), min(k, GPU_SHARD_MAX, max(1, len(units))))
+    alloc: dict[str, int] = {}
+    if len(modes) == 1:
+        alloc[modes[0]] = k
+    elif len(modes) == 2:
+        fg = sum(u["frames"] for u in by_mode["guided"])
+        ff = sum(u["frames"] for u in by_mode["free"])
+        kg = min(max(1, round(k * fg / max(1, fg + ff))), k - 1)
+        alloc = {"guided": kg, "free": k - kg}
+    caps: list[str] = []
+    shards: list[list[dict]] = []
+    for m in modes:
+        n = max(1, min(alloc[m], len(by_mode[m])))
+        for j, sh in enumerate(balance(by_mode[m], n)):
+            cap = f"{CAP_PREFIX[m]}{j:02d}"
+            for u in sh:
+                u["cap"] = cap
+            caps.append(cap)
+            shards.append(sh)
     nsh = max(1, min(len(units), 56))
     mx = max((sum(u["frames"] for u in sh) for sh in shards), default=0)
     mxn = max((len(sh) for sh in shards), default=0)
     est_a = cost["gpu_start_overhead_s"] + mxn * cost["namer_per_scan_s"] + mx * cost["dump_a"]
     est_b = cost["gpu_start_overhead_s"] + mxn * cost["a5_per_scan_s"] + mx * cost["dump_b"]
     big = max((u["frames"] for u in units), default=0)
-    est_cpu = big * max(cost["prep"], cost["lift_a"] + cost["bundle"], cost["run"], cost["run_m"])
+    est_cpu = big * max(cost["prep"], cost["lift_a"] + cost["bundle"], cost["run"] + cost["run_shipped"], cost["run_m"] + cost["run_shipped_m"])
     lim = lambda est, lo=2700.0: hms(min(12 * 3600.0, max(lo, 3.0 * est)))      # noqa: E731
     plan = {"session_id": session_id, "remote_session": remote_session, "scans_root": str(scans_root), "n_scans": len(units), "total_frames": total_frames, "total_bytes": sum(u["bytes"] for u in units),
-            "caps": caps, "nsh": nsh, "units": units, "skipped": skipped,
+            "n_guided": len(by_mode["guided"]), "n_free": len(by_mode["free"]), "caps": caps, "nsh": nsh, "units": units, "skipped": skipped,
             "estimate_s": {"gpu_a_per_shard": est_a, "gpu_b_per_shard": est_b, "cpu_largest_scan_stage": est_cpu, "kfb": cost["kfb_s"]},
             "limits": {"GPUA_TIME": lim(est_a), "GPUB_TIME": lim(est_b), "KFB_TIME": lim(cost["kfb_s"] + 120.0 * len(units) / 10), "CPU_TIME": lim(est_cpu, 3600.0)},
             "cost_model": cost.get("source")}
@@ -297,7 +336,7 @@ def disk_checks(out_dir: Path, scans_root: Path, scans_bytes: int, remote_free_k
     f_out = shutil.disk_usage(out_dir).free / gb
     out.append({"name": "local output disk", "ok": f_out >= min_out_gb, "free_gb": round(f_out, 1), "need_gb": min_out_gb, "path": str(out_dir)})
     f_sc = shutil.disk_usage(scans_root).free / gb
-    out.append({"name": "scan disk (information: part 2 and later sessions need 40-60 GB free, REAL_SESSION.md section 0)", "ok": True, "free_gb": round(f_sc, 1), "need_gb": None, "path": str(scans_root)})
+    out.append({"name": "scan disk (information: part 2 and later sessions need 70 GB free, REAL_SESSION.md section 0)", "ok": True, "free_gb": round(f_sc, 1), "need_gb": None, "path": str(scans_root)})
     if remote_free_kb is not None:
         need = scans_bytes / gb * remote_factor + remote_extra_gb
         out.append({"name": "cluster scratch", "ok": remote_free_kb / (1024.0 ** 2) >= need, "free_gb": round(remote_free_kb / (1024.0 ** 2), 1), "need_gb": round(need, 1), "path": "$S"})
@@ -305,12 +344,66 @@ def disk_checks(out_dir: Path, scans_root: Path, scans_bytes: int, remote_free_k
 
 
 # ----------------------------------------------------------------------------------------------------------------------------
-# Scoring, per-scan log, failed list, summary
+# Scoring: one (pipeline, order) combination through the registered scorer
 # ----------------------------------------------------------------------------------------------------------------------------
 
-def _run_files(fetch: Path, root_name: str) -> dict[str, dict]:
+def swap_modes(session: dict) -> dict:
+    """The validated session with the two mode names exchanged: for a primary mode of FREE (A3: SEG or BASE ships), because `realsession_score.tables` has "guided" built in as the primary mode."""
+    s = dict(session)
+    s["scans"] = [dict(x, mode=SWAP.get(x["mode"], x["mode"])) for x in session["scans"]]
+    return s
+
+
+def swap_banner(primary_pipeline: str | None) -> str:
+    return (f"> **MODE SWAP (amendment A3: primary pipeline {primary_pipeline} is read on the FREE scans).** The sealed scorer has \"guided\" built in as its primary mode, so in this file the word "
+            "\"guided\" stands for the **FREE** scans (the primary mode, one scan per item) and the word \"free\" for the **GUIDED** scans (steep orbit + low ring); \"S1 free minus guided\" is "
+            "therefore the guided-scan error minus the free-scan error.\n\n")
+
+
+def score_combo(session: dict, fetch_root: Path, arm_guided: str, arm_free: str, primary_mode: str, parts: dict | None, coordination: Path, label: str, boot: int, seed: int,
+                out: Path, primary_pipeline: str | None = None, primary_band: float = BANDS.PRIMARY_BAND_PCT, secondary_band: float = BANDS.SECONDARY_BAND_PCT) -> dict:
+    """The flow of `realsession_bands.main` (validate -> results -> rows -> tables -> bands / two-part -> markdown) for one set of run files, with the adapter of this module and, for a primary mode of
+    FREE, the two mode names exchanged.  Writes tables.json / tables.md (and tables_all.* with parts) under `out`; returns {"T", "T_all", "plan"}."""
+    results = read_session_results_real(fetch_root, session, arm_guided=arm_guided, arm_free=arm_free)     # read under the TRUE modes
+    eff = swap_modes(session) if primary_mode == "free" else session
+    names_given = all(v.get("names_given", True) for v in results.values()) if results else True
+    how = "name" if names_given else "hybrid"
+    rows = RS.build_rows(eff, results, how)
+    meta = {"names_given": names_given, "match": how}
+    T_all, plan = None, None
+    if parts is None:
+        T = RS.tables(eff, rows, boot, seed, meta)
+        BANDS.apply_bands(T, primary_band, secondary_band)
+    else:
+        T, T_all, plan = BANDS.two_part_analysis(eff, rows, parts, boot, seed, meta, primary_band, secondary_band, BANDS.decision_state(coordination))
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "tables.json").write_text(json.dumps(T, indent=1, default=str))
+    md = BANDS.write_markdown(T, BANDS.subset_session(eff, {p for p, k in parts.items() if k == 1}) if parts else eff, label)
+    if parts is not None:
+        md += "\n" + BANDS.two_part_section(T, T_all, plan)
+    if primary_mode == "free":
+        md = md.replace("\n", "\n\n" + swap_banner(primary_pipeline), 1)
+    (out / "tables.md").write_text(md)
+    if T_all is not None:
+        (out / "tables_all.json").write_text(json.dumps(T_all, indent=1, default=str))
+        md_all = BANDS.write_markdown(T_all, eff, label + ", all plates")
+        md_all = (md_all.replace("\n", "\n\n> **All plates of both parts: this file decides the SECONDARY claim only (the PRIMARY claim is decided on part 1 alone, "
+                                 "tables.md); every other number here is descriptive.**\n", 1)
+                  .replace("## P1. PRIMARY:", "## P1 on all plates (the PRIMARY claim is not decided here):").replace("## P2. PRIMARY:", "## P2 on all plates (descriptive):"))
+        md_all = md_all + "\n" + BANDS.two_part_section(T, T_all, plan)
+        if primary_mode == "free":
+            md_all = md_all.replace("\n", "\n\n" + swap_banner(primary_pipeline), 1)
+        (out / "tables_all.md").write_text(md_all)
+    return {"T": T, "T_all": T_all, "plan": plan, "results": results}
+
+
+# ----------------------------------------------------------------------------------------------------------------------------
+# Per-scan log, failed list, summary
+# ----------------------------------------------------------------------------------------------------------------------------
+
+def _run_files(fetch: Path, root_name: str, arm: str = ARM) -> dict[str, dict]:
     out: dict[str, dict] = {}
-    for f in sorted((fetch / root_name).glob(f"runs/{ARM}/*/*.json")):
+    for f in sorted((fetch / root_name).glob(f"runs/{arm}/*/*.json")):
         try:
             out[f.name[:-5]] = json.loads(f.read_text())
         except ValueError:
@@ -326,16 +419,17 @@ def refine_info(r: dict) -> dict:
             "estimator": None if "used" not in car else ("carve" if car.get("used") else "plane closing"), "carve_why": car.get("why")}
 
 
-def fail_reason(res: dict | None, st: dict | None, which: str) -> str | None:
-    """Why a scan has no usable result in one order (None when it has one)."""
+def fail_reason(res: dict | None, st: dict | None, family: str = "frozen") -> str | None:
+    """Why a scan has no usable result in one combination (None when it has one)."""
     if res is None:
-        miss = (st or {}).get("first_missing")
+        miss = (st or {}).get(f"first_missing_{family}", (st or {}).get("first_missing"))
         return "no result file" + (f"; first missing stage: {miss}" if miss else "") + (f"; {st.get('names8b_failed')}" if st and st.get("names8b_failed") else "")
     if "error" in res and not res.get("items"):
         return "pipeline error: " + str(res["error"])[:160]
     if not res.get("items"):
         why = "; ".join(map(str, res.get("warnings", [])))[:120]
-        return f"status {res.get('status')}: no item" + (f" ({why})" if why else "") + (f"; first missing stage: {(st or {}).get('first_missing')}" if st and st.get("first_missing") else "")
+        miss = (st or {}).get(f"first_missing_{family}", (st or {}).get("first_missing"))
+        return f"status {res.get('status')}: no item" + (f" ({why})" if why else "") + (f"; first missing stage: {miss}" if miss else "")
     return None
 
 
@@ -347,12 +441,23 @@ def item_text(res: dict | None) -> str:
     return " | ".join(f"{i.get('name')}: {f(i.get('volume_pipeline_ml', i.get('volume_ml')))} mL, {f(i.get('mass_g'))} g, {f(i.get('kcal'))} kcal" for i in its)
 
 
-def scan_log(validated: dict, scans_root: Path, fetch: Path, plan: dict | None) -> tuple[list[dict], list[dict], list[dict]]:
-    """(per-scan rows, per-item rows of both orders, failed rows)."""
+def _tag(family: str, order: str) -> str:
+    return f"{'fz' if family == 'frozen' else 'sh'}_{'auto' if order == 'automatic' else 'm'}"
+
+
+def scan_log(validated: dict, scans_root: Path, fetch: Path, plan: dict | None, primary_family: str = "frozen") -> tuple[list[dict], list[dict], list[dict]]:
+    """(per-scan rows, per-item rows of every pipeline x order, failed rows).  A scan is read under the arm of its mode in each pipeline (guided: FROZEN1 / CAP, free: SEG / BASE)."""
     status = json.loads((fetch / "stage_status.json").read_text()) if (fetch / "stage_status.json").is_file() else {}
-    run = {name: _run_files(fetch, root) for name, root in ORDERS}
+    cache: dict[tuple[str, str, str], dict[str, dict]] = {}
+
+    def runs(root: str, arm: str) -> dict[str, dict]:
+        if (root, arm, "") not in cache:
+            cache[(root, arm, "")] = _run_files(fetch, root, arm)
+        return cache[(root, arm, "")]
+
     skipped = {s["folder"]: s["reason"] for s in (plan or {}).get("skipped", [])}
     rows, items, failed = [], [], []
+    seen_fail: set = set()
     for sc in validated["scans"]:
         folder = sc["scan_folder"]
         meta: dict = {}
@@ -373,41 +478,38 @@ def scan_log(validated: dict, scans_root: Path, fetch: Path, plan: dict | None) 
                "cov_ring_pct": None if cov is None else cov["ring_pct"], "cov_min_item_pct": None if cov is None else cov["min_item_pct"],
                "cov_sectors_low_seen": None if cov is None else cov["sectors_low_seen"], "cov_cap_hit": None if cov is None else cov["cap_hit"],
                "cov_frames_dropped": None if cov is None else cov["frames_dropped"]}
-        names_by_order = {}
-        for name, _ in ORDERS:
-            res = run[name].get(folder)
-            tag = "auto" if name == "automatic" else "m"
-            info = refine_info(res) if res and "error" not in res else {"refine": None, "gain_all": None, "gain_obj": None, "estimator": None, "mask_note": None, "carve_why": None}
-            row.update({f"status_{tag}": None if res is None else ("error" if "error" in res else res.get("status")), f"refine_{tag}": info["refine"],
-                        f"refine_gain_{tag}": None if info["gain_all"] is None else round(info["gain_all"], 3), f"estimator_{tag}": info["estimator"],
-                        f"n_items_{tag}": None if res is None else len(res.get("items") or []), f"items_{tag}": item_text(res), f"seconds_{tag}": None if res is None else res.get("seconds")})
-            names_by_order[name] = sorted(str(i.get("name")) for i in (res or {}).get("items") or [])
-            for rank, it in enumerate(sorted((res or {}).get("items") or [], key=lambda i: -(i.get("volume_pipeline_ml", i.get("volume_ml")) or 0)), 1):
-                items.append({"scan_folder": folder, "plate_id": sc["plate_id"], "mode": sc["mode"], "order": name, "rank_by_volume": rank, "item_id": it.get("id"), "name": it.get("name"),
-                              "name_source": it.get("name_source"), "kind": it.get("kind"), "volume_ml": it.get("volume_pipeline_ml", it.get("volume_ml")), "mass_g": it.get("mass_g"), "kcal": it.get("kcal"),
-                              "nutrition_kind": (it.get("nutrition_provenance") or {}).get("kind")})
-            reason = None
-            if folder in skipped:
-                reason = skipped[folder]
-            elif not sc["valid"]:
-                reason = "not run: marked invalid"
-            else:
-                reason = fail_reason(res, status.get(folder), name)
-            if reason:
-                failed.append({"scan_folder": folder, "plate_id": sc["plate_id"], "mode": sc["mode"], "order": name if folder not in skipped and sc["valid"] else "both", "reason": reason})
-        # one "not run" row, not two
-        seen, dedup = set(), []
-        for f in failed:
-            k = (f["scan_folder"], f["order"], f["reason"])
-            if k not in seen:
-                seen.add(k)
-                dedup.append(f)
-        failed[:] = dedup
+        names: dict = {}
+        for family, arms in FAMILIES.items():
+            arm = arms[sc["mode"]] if sc["mode"] in arms else arms["guided"]
+            for order, root in ORDERS:
+                res = runs(root, arm).get(folder)
+                tg = _tag(family, order)
+                info = refine_info(res) if res and "error" not in res else {"refine": None, "gain_all": None, "gain_obj": None, "estimator": None, "mask_note": None, "carve_why": None}
+                row.update({f"arm_{tg}": arm, f"status_{tg}": None if res is None else ("error" if "error" in res else res.get("status")), f"refine_{tg}": info["refine"],
+                            f"refine_gain_{tg}": None if info["gain_all"] is None else round(info["gain_all"], 3), f"estimator_{tg}": info["estimator"],
+                            f"n_items_{tg}": None if res is None else len(res.get("items") or []), f"items_{tg}": item_text(res), f"seconds_{tg}": None if res is None else res.get("seconds")})
+                names[(family, order)] = sorted(str(i.get("name")) for i in (res or {}).get("items") or [])
+                for rank, it in enumerate(sorted((res or {}).get("items") or [], key=lambda i: -(i.get("volume_pipeline_ml", i.get("volume_ml")) or 0)), 1):
+                    items.append({"scan_folder": folder, "plate_id": sc["plate_id"], "mode": sc["mode"], "pipeline": family, "arm": arm, "order": order, "rank_by_volume": rank, "item_id": it.get("id"),
+                                  "name": it.get("name"), "name_source": it.get("name_source"), "kind": it.get("kind"), "volume_ml": it.get("volume_pipeline_ml", it.get("volume_ml")),
+                                  "mass_g": it.get("mass_g"), "kcal": it.get("kcal"), "nutrition_kind": (it.get("nutrition_provenance") or {}).get("kind")})
+                if folder in skipped:
+                    reason, who = skipped[folder], ("both", "both")
+                elif not sc["valid"]:
+                    reason, who = "not run: marked invalid", ("both", "both")
+                else:
+                    reason, who = fail_reason(res, status.get(folder), family), (family, order)
+                if reason:
+                    key = (folder, who, reason)
+                    if key not in seen_fail:
+                        seen_fail.add(key)
+                        failed.append({"scan_folder": folder, "plate_id": sc["plate_id"], "mode": sc["mode"], "pipeline": who[0], "order": who[1], "arm": arm if who[0] != "both" else "", "reason": reason})
         flags = []
-        if names_by_order["automatic"] != names_by_order["masks-first"]:
-            flags.append("names differ between the orders")
-        if row["n_items_auto"] != row["n_items_m"]:
-            flags.append("item count differs between the orders")
+        for family in FAMILIES:
+            if names[(family, "automatic")] != names[(family, "masks-first")]:
+                flags.append(f"{family}: names differ between the orders")
+            if row[f"n_items_{_tag(family, 'automatic')}"] != row[f"n_items_{_tag(family, 'masks-first')}"]:
+                flags.append(f"{family}: item count differs between the orders")
         row["flags"] = "; ".join(flags)
         rows.append(row)
     return rows, items, failed
@@ -421,66 +523,57 @@ def write_csv(path: Path, rows: list[dict], fields: list[str] | None = None) -> 
         w.writerows(rows)
 
 
-def scan_log_md(rows: list[dict]) -> str:
+def scan_log_md(rows: list[dict], primary_family: str = "frozen") -> str:
     f1 = lambda x, d=0: "" if x is None else (f"{x:.{d}f}" if isinstance(x, (int, float)) and not isinstance(x, bool) else str(x))   # noqa: E731
-    L = ["| scan | plate | mode (sheet / meta) | stop | frames | covered % (end) | valid | refinement auto / M | estimator auto / M | status auto / M | items, automatic order | items, masks-first order | flags |",
-         "|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
+    p, q = ("fz", "sh") if primary_family == "frozen" else ("sh", "fz")
+    pn, qn = ("frozen", "shipped") if primary_family == "frozen" else ("shipped", "frozen")
+    L = [f"Columns after `valid`: for the {pn} pipeline (arm FROZEN1 / CAP on guided scans, SEG / BASE on free scans) the pose-refinement decision and the estimator of the automatic order / the masks-first order, "
+         f"then the items (name: volume, mass, kcal) of both orders; then the items of the {qn} pipeline.", "",
+         f"| scan | plate | mode (sheet / meta) | stop | frames | covered % (end) | valid | refinement auto / M | estimator auto / M | status auto / M | {pn}: items, automatic | {pn}: items, masks-first | {qn}: items, automatic | {qn}: items, masks-first | flags |",
+         "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
     for r in rows:
         L.append(f"| {r['scan_folder']} | {r['plate_id']} | {r['mode_sheet']} / {r['guide_mode_meta'] or '-'} | {r['stop_reason'] or ''} | {f1(r['frames'])} | {f1(r['cov_completion_pct'], 0)} ({f1(r['cov_complete_at_end'])}) | "
-                 f"{'yes' if r['scan_valid'] else 'no'} | {r['refine_auto'] or '-'} / {r['refine_m'] or '-'} | {r['estimator_auto'] or '-'} / {r['estimator_m'] or '-'} | "
-                 f"{r['status_auto'] or '-'} / {r['status_m'] or '-'} | {r['items_auto']} | {r['items_m']} | {r['flags']} |")
+                 f"{'yes' if r['scan_valid'] else 'no'} | {r[f'refine_{p}_auto'] or '-'} / {r[f'refine_{p}_m'] or '-'} | {r[f'estimator_{p}_auto'] or '-'} / {r[f'estimator_{p}_m'] or '-'} | "
+                 f"{r[f'status_{p}_auto'] or '-'} / {r[f'status_{p}_m'] or '-'} | {r[f'items_{p}_auto']} | {r[f'items_{p}_m']} | {r[f'items_{q}_auto']} | {r[f'items_{q}_m']} | {r['flags']} |")
     return "\n".join(L) + "\n"
 
 
 def failed_md(failed: list[dict]) -> str:
     if not failed:
-        return "No scan failed: every valid scan has a usable result in both orders.\n"
-    L = ["| scan | plate | mode | order | reason |", "|---|---|---|---|---|"]
+        return "No scan failed: every valid scan has a usable result in every pipeline and stage order.\n"
+    L = ["| scan | plate | mode | pipeline | order | arm | reason |", "|---|---|---|---|---|---|---|"]
     for r in failed:
-        L.append(f"| {r['scan_folder']} | {r['plate_id']} | {r['mode']} | {r['order']} | {r['reason']} |")
+        L.append(f"| {r['scan_folder']} | {r['plate_id']} | {r['mode']} | {r['pipeline']} | {r['order']} | {r['arm']} | {r['reason']} |")
     return "\n".join(L) + "\n"
 
 
 def run_scoring(session_dir: Path, out: Path, fetch: Path, scans_root: Path, coordination: Path, label: str, boot: int, seed: int, a3: dict, plan: dict | None,
                 items_csv: Path, scans_csv: Path, plates_csv: Path | None, parts_csv: Path | None, rehearsal: bool = False) -> dict:
-    """Both orders through realsession_bands (the registered scorer) with the corrected adapter, then the per-scan log, the failed list and SUMMARY.md."""
+    """Every pipeline x stage order through the registered scorer (`score_combo`), then the per-scan log, the failed list and SUMMARY.md."""
     out.mkdir(parents=True, exist_ok=True)
     validated = sheet.validate_session(items_csv, scans_csv, plates_csv, scans_root)
     if validated["errors"]:
         raise SystemExit(f"{len(validated['errors'])} sheet errors: fix them first")
-    old = RS.read_session_results
-    RS.read_session_results = read_session_results_real            # the corrected adapter, in place of the sealed one, for this process only
-    tabs: dict[str, dict] = {}
-    try:
-        for name, root in ORDERS:
-            argv = ["score", "--items", str(items_csv), "--scans", str(scans_csv), "--scans-root", str(scans_root), "--results", str(fetch / root), "--arm-guided", ARM, "--arm-free", ARM,
-                    "--out", str(out / "tables" / name), "--label", f"{label}, {name} order", "--boot", str(boot), "--seed", str(seed)]
-            if plates_csv:
-                argv += ["--plates", str(plates_csv)]
-            if parts_csv:
-                argv += ["--parts", str(parts_csv), "--coordination", str(coordination)]
-            import io
-            import contextlib
-            buf = io.StringIO()
-            with contextlib.redirect_stdout(buf):
-                rc = BANDS.main(argv)
-            if rc != 0:
-                raise SystemExit(f"realsession_bands failed for the {name} order (rc {rc})")
-            tabs[name] = json.loads((out / "tables" / name / "tables.json").read_text())
-    finally:
-        RS.read_session_results = old
-    rows, items, failed = scan_log(validated, scans_root, fetch, plan)
+    parts = BANDS.read_parts(parts_csv, validated["summary"]["plate_kinds"]) if parts_csv else None
+    pfam, pmode = (a3["family"], a3["mode"]) if a3.get("registered") else (None, "guided")
+    tabs: dict[tuple[str, str], dict] = {}
+    for family, arms in FAMILIES.items():
+        for order, root in ORDERS:
+            res = score_combo(validated, fetch / root, arms["guided"], arms["free"], pmode, parts, coordination, f"{label}, {family} pipeline, {order} order", boot, seed,
+                              out / "tables" / family / order, a3.get("primary_pipeline"))
+            tabs[(family, order)] = res["T"]
+    rows, items, failed = scan_log(validated, scans_root, fetch, plan, pfam or "frozen")
     write_csv(out / "per_scan_log.csv", rows)
-    (out / "per_scan_log.md").write_text("# Per-scan log (both stage orders)\n\n" + scan_log_md(rows))
-    write_csv(out / "per_item_both_orders.csv", items)
-    write_csv(out / "failed_scans.csv", failed, ["scan_folder", "plate_id", "mode", "order", "reason"])
+    (out / "per_scan_log.md").write_text("# Per-scan log (every pipeline and stage order)\n\n" + scan_log_md(rows, pfam or "frozen"))
+    write_csv(out / "per_item_all.csv", items)
+    write_csv(out / "failed_scans.csv", failed, ["scan_folder", "plate_id", "mode", "pipeline", "order", "arm", "reason"])
     (out / "failed_scans.md").write_text("# Scans that failed, and why\n\n" + failed_md(failed))
-    summary = summary_md(tabs, a3, label, validated, rows, failed, rehearsal, coordination)
+    summary = summary_md(tabs, a3, label, validated, rows, failed, rehearsal, coordination, pmode)
     (out / "SUMMARY.md").write_text(summary)
     return {"tables": tabs, "rows": rows, "failed": failed}
 
 
-def summary_md(tabs: dict, a3: dict, label: str, validated: dict, rows: list[dict], failed: list[dict], rehearsal: bool, coordination: Path) -> str:
+def summary_md(tabs: dict, a3: dict, label: str, validated: dict, rows: list[dict], failed: list[dict], rehearsal: bool, coordination: Path, pmode: str) -> str:
     s = validated["summary"]
     L = [f"# Real session: {label}", ""]
     if rehearsal:
@@ -488,21 +581,25 @@ def summary_md(tabs: dict, a3: dict, label: str, validated: dict, rows: list[dic
               "no verdict below is a result.", ""]
     L += [f"Sheets: {s['food_items']} food items on {len({i['plate_id'] for i in validated['items'] if i['kind'] == 'food'})} plates, {s['valid_volume_food_items']} valid for volume; "
           f"{s['scans']} scans ({s['valid_scans']} valid); sheet warnings {s['warnings']}, errors {s['errors']}.",
-          f"Stage order of amendment A3: " + (f"**primary = {a3['primary']}**; the other order is the labelled secondary result." if a3.get("registered") else
-                                             "**NOT REGISTERED**: neither order is labelled primary here; both are computed with the same code and shown side by side."), ""]
-    L += ["## P1 by stage order (cluster-robust t decision interval, plates as clusters; amendment A1 bands)", "",
-          "| order | role | items | plates | mean signed volume error, % [95 % CI] | PRIMARY (+-5 %) | SECONDARY (+-3 %) | procedure check |", "|---|---|---|---|---|---|---|---|"]
-    for name, _ in ORDERS:
-        p1 = tabs[name]["P1"]
-        role = "PRIMARY order" if a3.get("primary") == name else ("secondary order" if a3.get("registered") else "-")
-        L.append(f"| {name} | {role} | {p1['n_items']} | {p1['n_plates']} | {RS.fmt_ci(p1['ci'])} | {p1['bands'][0]['verdict']} | {p1['bands'][1]['verdict']} | {p1['procedure_gate']} |")
-    L += ["", "Full tables (S0-S5, P2, controls, calibration): `tables/automatic/tables.md`, `tables/masks-first/tables.md` (and `tables_all.md` when `parts.csv` was given).", ""]
-    L += ["## Per scan and item, both orders (volumes in mL, pipeline items as found)", "", "| scan | mode | items, automatic order | items, masks-first order |", "|---|---|---|---|"]
+          ("Amendment A3: " + (f"**primary pipeline = {a3['primary_pipeline']}** ({a3['family']} pipeline, P1 read on the **{pmode}** scans), **primary order = {a3['primary_order']}**; every other row is descriptive."
+                               if a3.get("registered") else "**NOT REGISTERED**: no combination is labelled primary; all four are computed with the same code and shown side by side (P1 read on the guided scans).")), ""]
+    if pmode == "free":
+        L += [swap_banner(a3.get("primary_pipeline")).strip(), ""]
+    L += ["## P1 by pipeline and stage order (cluster-robust t decision interval, plates as clusters; amendment A1 bands)", "",
+          "| pipeline (arm on guided / free scans) | order | role | items | plates | mean signed volume error, % [95 % CI] | PRIMARY (+-5 %) | SECONDARY (+-3 %) | procedure check |", "|---|---|---|---|---|---|---|---|---|"]
+    for family, arms in FAMILIES.items():
+        for order, _ in ORDERS:
+            p1 = tabs[(family, order)]["P1"]
+            primary = a3.get("registered") and a3["family"] == family and a3["primary_order"] == order
+            role = "**PRIMARY**" if primary else ("descriptive" if a3.get("registered") else "-")
+            L.append(f"| {family} ({arms['guided']} / {arms['free']}) | {order} | {role} | {p1['n_items']} | {p1['n_plates']} | {RS.fmt_ci(p1['ci'])} | {p1['bands'][0]['verdict']} | {p1['bands'][1]['verdict']} | {p1['procedure_gate']} |")
+    L += ["", "Full tables (S0-S5, P2, controls, calibration) of every combination: `tables/<pipeline>/<order>/tables.md` (and `tables_all.md` when `parts.csv` was given).", ""]
+    L += ["## Per scan and item, every combination (volumes in mL, pipeline items as found)", "", "| scan | mode | frozen, automatic | frozen, masks-first | shipped, automatic | shipped, masks-first |", "|---|---|---|---|---|---|"]
     for r in rows:
-        L.append(f"| {r['scan_folder']} | {r['mode_sheet']} | {r['items_auto']} | {r['items_m']} |")
+        L.append(f"| {r['scan_folder']} | {r['mode_sheet']} | {r['items_fz_auto']} | {r['items_fz_m']} | {r['items_sh_auto']} | {r['items_sh_m']} |")
     L += ["", f"## Failed scans: {len(failed)} row(s)", "", failed_md(failed), f"Decision log read: `{coordination}`.", "",
-          "Per-scan log: `per_scan_log.md` / `.csv` (frames, coverage summary, guided or free, refinement accepted or refused, estimator, names, volume, mass, kcal in both orders); "
-          "items of both orders: `per_item_both_orders.csv`.", ""]
+          "Per-scan log: `per_scan_log.md` / `.csv` (frames, coverage summary, guided or free, refinement accepted or refused, estimator, names, volume, mass, kcal in every combination); "
+          "items of every combination: `per_item_all.csv`.", ""]
     return "\n".join(L)
 
 
@@ -510,37 +607,49 @@ def summary_md(tabs: dict, a3: dict, label: str, validated: dict, rows: list[dic
 # Rehearsal check against the existing real tables
 # ----------------------------------------------------------------------------------------------------------------------------
 
+def _find_run(fetch: Path, root: str, arms: tuple[str, ...], scan: str) -> dict:
+    """The result of `scan` under the first of `arms` that has one (the arm follows the scan's mode, which this check does not need to know)."""
+    for arm in arms:
+        j = _run_files(fetch, root, arm).get(scan)
+        if j is not None:
+            return j
+    return {}
+
+
 def reproduce(fetch: Path, frozen_json: Path, famm_json: Path, tol_ml: float = 1e-6) -> dict:
-    """The rehearsal's four item measurements (2 scans x 2 items) against results/frozen/real/real_table.json (automatic order, arm FROZEN1) and results/famm/real/famm_real.json (masks-first,
-    arm FROZEN1): items are paired with the reference rows by volume rank within a scan (as those tables pair them), volume / mass / kcal compared."""
-    ref_auto = [r for r in json.loads(frozen_json.read_text())["rows"] if r["arm"] == ARM and "vol" in r and r.get("true")]
-    ref_m = [r for r in json.loads(famm_json.read_text())["rows"] if r["arm"] == ARM and r.get("true")]
-    out: dict = {"orders": {}, "pass": True}
-    for name, root, ref, vkey, mkey in (("automatic", "root", ref_auto, "vol", "mass"), ("masks-first", "root_m", ref_m, "vol_m", "mass_m")):
-        got = _run_files(fetch, root)
-        rows = []
-        for scan in sorted({r["scan"] for r in ref}):
-            res = got.get(scan) or {}
-            its = sorted(res.get("items") or [], key=lambda i: -(i.get("volume_pipeline_ml", i.get("volume_ml")) or 0))
-            rr = sorted([r for r in ref if r["scan"] == scan], key=lambda r: -r[vkey])
-            for i, r in enumerate(rr):
-                it = its[i] if i < len(its) else None
-                v = None if it is None else it.get("volume_pipeline_ml", it.get("volume_ml"))
-                rows.append({"scan": scan, "true": r["true"], "ref_name": r.get("pred") or r.get("name_m" if name == "masks-first" else "name_auto"), "name": None if it is None else it.get("name"),
-                             "ref_vol_ml": r[vkey], "vol_ml": v, "d_vol_ml": None if v is None else v - r[vkey], "ref_mass_g": r[mkey], "mass_g": None if it is None else it.get("mass_g"),
-                             "d_mass_g": None if it is None or it.get("mass_g") is None else it["mass_g"] - r[mkey], "ref_kcal": r.get("kcal") if name == "automatic" else r.get("kcal_m"),
-                             "kcal": None if it is None else it.get("kcal")})
-        ok = bool(rows) and all(r["vol_ml"] is not None and abs(r["d_vol_ml"]) <= tol_ml * max(1.0, abs(r["ref_vol_ml"])) for r in rows)
-        out["orders"][name] = {"rows": rows, "n": len(rows), "max_abs_dvol_ml": max((abs(r["d_vol_ml"]) for r in rows if r["d_vol_ml"] is not None), default=None), "pass": ok}
-        out["pass"] = out["pass"] and ok
+    """The rehearsal's four item measurements (2 scans x 2 items) in each pipeline and order against the existing real tables: the frozen pipeline (arms FROZEN1 / SEG) against the FROZEN1 rows of
+    results/frozen/real/real_table.json (automatic) and results/famm/real/famm_real.json (masks-first); the shipped pipeline (arms CAP / BASE) against their BASE rows (same instances, names from the
+    shipped 8B namer).  Items are paired with the reference rows by volume rank within a scan, as those tables pair them; volume, mass and kcal are compared."""
+    ft = json.loads(frozen_json.read_text())["rows"]
+    fm = json.loads(famm_json.read_text())["rows"]
+    out: dict = {"combos": {}, "pass": True}
+    for family, ref_arm in (("frozen", "FROZEN1"), ("shipped", "BASE")):
+        arms = tuple(FAMILIES[family].values())
+        for order, root, ref, vkey, mkey, kkey, nkey in (("automatic", "root", [r for r in ft if r["arm"] == ref_arm and "vol" in r and r.get("true")], "vol", "mass", "kcal", "pred"),
+                                                         ("masks-first", "root_m", [r for r in fm if r["arm"] == ref_arm and r.get("true")], "vol_m", "mass_m", "kcal_m", "name_m")):
+            rows = []
+            for scan in sorted({r["scan"] for r in ref}):
+                res = _find_run(fetch, root, arms, scan)
+                its = sorted(res.get("items") or [], key=lambda i: -(i.get("volume_pipeline_ml", i.get("volume_ml")) or 0))
+                rr = sorted([r for r in ref if r["scan"] == scan], key=lambda r: -r[vkey])
+                for i, r in enumerate(rr):
+                    it = its[i] if i < len(its) else None
+                    v = None if it is None else it.get("volume_pipeline_ml", it.get("volume_ml"))
+                    rows.append({"scan": scan, "true": r["true"], "ref_name": r.get(nkey), "name": None if it is None else it.get("name"), "ref_vol_ml": r[vkey], "vol_ml": v,
+                                 "d_vol_ml": None if v is None else v - r[vkey], "ref_mass_g": r[mkey], "mass_g": None if it is None else it.get("mass_g"),
+                                 "d_mass_g": None if it is None or it.get("mass_g") is None else it["mass_g"] - r[mkey], "ref_kcal": r.get(kkey), "kcal": None if it is None else it.get("kcal")})
+            ok = bool(rows) and all(r["vol_ml"] is not None and abs(r["d_vol_ml"]) <= tol_ml * max(1.0, abs(r["ref_vol_ml"])) for r in rows)
+            out["combos"][f"{family} / {order}"] = {"rows": rows, "n": len(rows), "reference_arm": ref_arm, "pass": ok,
+                                                    "max_abs_dvol_ml": max((abs(r["d_vol_ml"]) for r in rows if r["d_vol_ml"] is not None), default=None)}
+            out["pass"] = out["pass"] and ok
     return out
 
 
 def reproduce_md(res: dict) -> str:
     f = lambda x, d=3: "n/a" if x is None else f"{x:.{d}f}"           # noqa: E731
     L = ["# Rehearsal against the existing real tables", ""]
-    for name, o in res["orders"].items():
-        L += [f"## {name} order: {'PASS' if o['pass'] else 'FAIL'} ({o['n']} item measurements, max |d volume| {f(o['max_abs_dvol_ml'], 6)} mL)", "",
+    for name, o in res["combos"].items():
+        L += [f"## {name}: {'PASS' if o['pass'] else 'FAIL'} ({o['n']} item measurements against the {o['reference_arm']} rows, max |d volume| {f(o['max_abs_dvol_ml'], 6)} mL)", "",
               "| scan | true item | name (reference) | name (rehearsal) | volume mL (reference) | volume mL (rehearsal) | d | mass g (ref / rehearsal) | kcal (ref / rehearsal) |", "|---|---|---|---|---|---|---|---|---|"]
         for r in o["rows"]:
             L.append(f"| {r['scan']} | {r['true']} | {r['ref_name']} | {r['name']} | {f(r['ref_vol_ml'])} | {f(r['vol_ml'])} | {f(r['d_vol_ml'], 6)} | {f(r['ref_mass_g'], 2)} / {f(r['mass_g'], 2)} | {f(r['ref_kcal'], 2)} / {f(r['kcal'], 2)} |")
@@ -561,9 +670,10 @@ def cost_report(fetch: Path, plan: dict | None) -> dict:
     frames = {u["folder"]: u["frames"] for u in (plan or {}).get("units", [])}
     by: dict[str, list[tuple[float, int]]] = {}
     for r in rows:
-        by.setdefault(r["stage"], []).append((float(r["seconds"]), frames.get(r["scan"], 0)))
+        key = r["stage"] + (f" {r['arm']}" if r.get("arm") else "")
+        by.setdefault(key, []).append((float(r["seconds"]), frames.get(r["scan"], 0)))
     stages = {}
-    for st, v in by.items():
+    for st, v in sorted(by.items()):
         sec = sum(x for x, _ in v)
         fr = sum(n for _, n in v)
         stages[st] = {"scans": len(v), "seconds_total": round(sec, 1), "seconds_per_scan_mean": round(sec / len(v), 1), "frames": fr, "seconds_per_frame": None if not fr else round(sec / fr, 4)}
@@ -583,7 +693,7 @@ def cost_report(fetch: Path, plan: dict | None) -> dict:
 def project(cost: dict, n_guided: int = 41, n_free: int = 15, frames_guided: float = 1125.0, frames_free: float = 450.0, gpu_jobs: int = 12, cpu_tasks: int = 56,
             queue_wait_s: float = 0.0, upload_gb: float = 0.0, upload_mb_s: float = 50.0) -> dict:
     """Hours from 'the last scan is on this machine' to 'the tables exist' for a session, from per-frame costs (critical path through the chain's stages; concurrency = what the account allows:
-    12 GPU jobs (QOS part_gpu MaxJobsPerUser) and a CPU array of up to 56 tasks, with the largest scan setting the CPU stage length)."""
+    12 GPU jobs (QOS part_gpu MaxJobsPerUser) and a CPU array of up to 56 tasks, with the largest scan setting the CPU stage length).  Both pipelines in both orders are included."""
     n = n_guided + n_free
     frames_total = n_guided * frames_guided + n_free * frames_free
     big = max(frames_guided, frames_free)
@@ -596,7 +706,8 @@ def project(cost: dict, n_guided: int = 41, n_free: int = 15, frames_guided: flo
          "gpu_a": cost["gpu_start_overhead_s"] + per_shard_scans * cost["namer_per_scan_s"] + per_shard_frames * cost["dump_a"],
          "mid": cpu_waves * big * (cost["lift_a"] + cost["bundle"]),
          "gpu_b": cost["gpu_start_overhead_s"] + per_shard_scans * cost["a5_per_scan_s"] + per_shard_frames * cost["dump_b"],
-         "run": cpu_waves * big * cost["run"], "run_m": cpu_waves * big * cost["run_m"], "kfb": cost["kfb_s"], "collect_and_fetch": 120.0}
+         "run": cpu_waves * big * (cost["run"] + cost.get("run_shipped", 0.0)), "run_m": cpu_waves * big * (cost["run_m"] + cost.get("run_shipped_m", 0.0)), "kfb": cost["kfb_s"],
+         "collect_and_fetch": 120.0}
     total = sum(t.values()) + 6 * queue_wait_s
     return {"inputs": {"n_guided": n_guided, "n_free": n_free, "frames_guided": frames_guided, "frames_free": frames_free, "frames_total": frames_total, "gpu_jobs": shards, "cpu_tasks": cpu_tasks,
                        "queue_wait_s_per_stage": queue_wait_s, "queued_stages": 6},
@@ -672,7 +783,7 @@ def main(argv=None) -> int:
         if a.out:
             a.out.write_text(json.dumps(res, indent=1))
         print(f"A2 marker rule: {mk['state']}: {mk['message']}")
-        print(f"A3 stage order: {a3['message']}")
+        print(f"A3 primary pipeline and stage order: {a3['message']}")
         if a.rehearsal:
             print("REHEARSAL: the gates are reported, not enforced")
             return 0
@@ -685,14 +796,14 @@ def main(argv=None) -> int:
         v = json.loads(a.validated.read_text())
         plan = plan_session(v, a.scans_root, a.id, a.remote_session, a.gpu_shards, load_cost(a.cost_model))
         write_plan(plan, a.out)
-        print(f"plan: {plan['n_scans']} scans to run ({plan['total_frames']} frames, {plan['total_bytes'] / 1024 ** 3:.2f} GB), {len(plan['caps'])} GPU shard(s), CPU arrays of {plan['nsh']}, "
-              f"{len(plan['skipped'])} skipped, limits {plan['limits']}")
+        print(f"plan: {plan['n_scans']} scans to run ({plan['n_guided']} guided, {plan['n_free']} free; {plan['total_frames']} frames, {plan['total_bytes'] / 1024 ** 3:.2f} GB), "
+              f"{len(plan['caps'])} GPU shard(s) {plan['caps']}, CPU arrays of {plan['nsh']}, {len(plan['skipped'])} skipped, limits {plan['limits']}")
         return 0
     if a.cmd == "disk":
         res = disk_checks(a.out, a.scans_root, a.scans_bytes, a.remote_free_kb, a.min_out_gb)
-        for r in res:
-            print(f"{'ok  ' if r['ok'] else 'FAIL'} {r['name']}: {r['free_gb']} GB free" + ("" if r["need_gb"] is None else f", needs {r['need_gb']} GB"))
-        return 0 if all(r["ok"] for r in res) else EXIT_DISK
+        for x in res:
+            print(f"{'ok  ' if x['ok'] else 'FAIL'} {x['name']}: {x['free_gb']} GB free" + ("" if x["need_gb"] is None else f", needs {x['need_gb']} GB"))
+        return 0 if all(x["ok"] for x in res) else EXIT_DISK
     if a.cmd == "score":
         a3 = a3_gate(a.prereg)
         plan = json.loads(a.plan.read_text()) if a.plan and a.plan.is_file() else None

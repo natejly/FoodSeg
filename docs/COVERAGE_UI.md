@@ -128,7 +128,7 @@ with the synthetic scenes, section 5).
 ARKit tracking limited -> "Hold steady"; no centre yet -> "Point the camera at the plate"; voxel cap hit -> "Map full: stop to save the scan";
 median central range > 0.45 m -> "Move closer", < 0.20 m -> "Move back"; covered -> "Surface covered. You can stop."; no table yet ->
 "Keep scanning slowly around the plate"; some occupied sector not low-seen -> the **nearest** such sector (least walking) as
-"Lower the phone and scan the left / right / far side" (or "...this side"), or "Keep the phone low and scan ..." when the camera is already
+"Lower the phone and scan the left / right / far side" (or "...this side") **followed by the tall-object hint "Keep cups, glasses, bottles and shakers 50 cm from the plate."** (track MAIN/realready, 2026-12-04: the only guidance line that carries it, `CoverageGuidanceBuilder.lowBandHint`; simulation-based, `docs/REAL_SESSION.md` section 2 and `docs/VAL_CAPTURE.md` section 5), or "Keep the phone low and scan ..." when the camera is already
 below 30 deg; camera ring not fully visited -> "Keep going around to the left / right"; else the occupied sector with the lowest full share:
 "Scan the left side slowly to fill the red areas". Left / right is relative to the user's current position around the plate (unit-tested
 against real camera matrices: increasing azimuth = the viewer's left). The ring is drawn like a top view with the user at the bottom.
@@ -203,7 +203,7 @@ anchored on the `iphone_v2` numbers quoted in `docs/LOW_RING.md` (2 % at <= 45 d
 pixels at depth discontinuities (25 % of edge pixels, bridging depth) of which 80 % are flagged low confidence, plus 0.02 % uniform random
 outliers. **Real LiDAR may behave differently; the numbers below are a logic check, not a calibration.**
 
-### 5.1 Result: 28 tests, 0 failures (release about 58 s; `results/realkit/coverage_core_tests.txt`; the first 22 tests took 57 s release, 526 s debug)
+### 5.1 Result: 29 tests, 0 failures (release about 63 s; `results/realready/coverage_core_tests.txt`, the 28 of `results/realkit/coverage_core_tests.txt` plus the tall-object hint test; the first 22 tests took 57 s release, 526 s debug)
 
 `CoreUnitTests` 9 (score formula, colour map, direction bits against known camera elevation / azimuth incl. the 29/31 and 54/56 deg band
 edges, handedness against real camera matrices, voxel table cap / saturation / rebuild, frame input scaling, config, guidance for
@@ -308,6 +308,7 @@ runs `xcodegen generate` and then greps the project for them.
 10. `ScanRecorder.swift:216-225` stop path: after a normal stop AND after the runaway auto-stop, `meta.json` must hold `finishedAt`, `savedFrames`, `guideMode` and (guided / free) `coverage`.
 11. Swift 5-mode compile of the core under Xcode's compiler (`[(z: Float, i: Int)]` sort closure, `@inline(__always)` nested function in `itemComponents` / `neighbourFull`, `case Cls.food.rawValue:` patterns, `Swift.stride`, tuple `>` in `halfNeighbours`): all compile with 6.0.3 / language mode 5 on Linux; `build_mac.sh --core-tests` runs the 28 tests under Apple's compiler.
 12. Phone performance and heat over a 90-180 s scan with the guide on (analysis at 4 Hz including the new item-component pass, 13 hash lookups per food voxel): `coverage.framesDropped` in `meta.json`, and `savedFrames` / duration against a Free-scan or Off scan of similar length.
+13. (added 2026-12-04, MAIN/realready) `CoverageViews.swift:68` guidance `Text`: the "Lower the phone and scan the left side. Keep cups, glasses, bottles and shakers 50 cm from the plate." line is about 100 characters at `.callout.bold()` in `maxWidth: 170`, about 6 lines: do the ring, this box and the Re-centre button still fit in landscape on the iPhone?
 
 ## 7. First build and test on a Mac and an iPhone (checklist)
 

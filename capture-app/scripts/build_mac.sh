@@ -2,7 +2,7 @@
 # FoodScan capture app: first build on the Mac (see capture-app/FIRST_BUILD.md).
 #
 #   ./scripts/build_mac.sh                 prerequisite checks, xcodegen, compile for a generic iOS device (no signing, no phone needed)
-#   ./scripts/build_mac.sh --core-tests    the same, preceded by the 28 CoverageCore tests on macOS (about 1 minute)
+#   ./scripts/build_mac.sh --core-tests    the same, preceded by the 29 CoverageCore tests on macOS (about 1 minute)
 #   ./scripts/build_mac.sh --check-only    prerequisite checks only
 #   ./scripts/build_mac.sh --skip-generate reuse the existing FoodScan.xcodeproj (do not run xcodegen)
 #   ./scripts/build_mac.sh --clean         delete build/ first
@@ -74,7 +74,7 @@ if [ "$CORE_TESTS" = 1 ]; then
     grep -E "error:|failed" "$CLOG" | sort -u | head -20
     die "CoverageCore tests failed (exit $RC). Send: $CLOG"
   fi
-  ok "$SUMMARY   (expected: Executed 28 tests, with 0 failures)"
+  ok "$SUMMARY   (expected: Executed 29 tests, with 0 failures)"
 fi
 
 # ---------------------------------------------------------------------------------------------------------------- 3. xcodegen

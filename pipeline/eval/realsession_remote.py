@@ -1,17 +1,20 @@
-"""Cluster side of the real-session chain (scripts/bouchet/rs_cpu.sbatch, STAGE collect).  Standard library only.
+"""Cluster side of the real-session chain (scripts/bouchet/rs_cpu.sbatch, rs_gpu.sbatch).  Standard library only.
 
-    python -m eval.realsession_remote collect --root R --m-root RM --out DIR --logs LOGDIR --jobs ID,ID,... --caps R00,R01
+    python -m eval.realsession_remote collect --root R --m-root RM --out DIR --logs LOGDIR --jobs ID,ID,... --caps G00,F00
+    python -m eval.realsession_remote needs --root R --m-root RM --caps G00 --what names8b|a5|price      exit 0 = a stage has work, 10 = nothing to do, anything else = treat as work
 
-Gathers what the local machine needs from a finished (or failed) chain into DIR, so that ONE stream (tar over the sanctioned ssh form) brings it back and nothing large is copied:
-  DIR/root/runs/<arm>/<set>/<scan>.json      the automatic-order result files (the `.lift.npz` and the saved `.masks` stay on the cluster)
+`collect` gathers what the local machine needs from a finished (or failed) chain into DIR, so that ONE stream (tar over the sanctioned ssh form) brings it back and nothing large is copied:
+  DIR/root/runs/<arm>/<set>/<scan>.json      the automatic-order result files of every arm (the `.lift.npz` and the saved `.masks` stay on the cluster)
   DIR/root_m/runs/<arm>/<set>/<scan>.json    the masks-first-order result files
   DIR/kcal_cache.json, kcal_cache_m.json     the kcal fallback answers of both roots
-  DIR/stage_status.json                      per scan: which stage artifact exists (prep, names8b, dump, pass A, bundle, A5, pass B, run, masks, run M) and the first one that is missing
-  DIR/stage_times.csv                        seconds per (stage, scan) read from the job logs of the chain (the stages print them; nothing else of a log is copied)
+  DIR/stage_status.json                      per scan: which stage artifact exists and the first one that is missing, for each pipeline (frozen: FROZEN1 / SEG, shipped: CAP / BASE)
+  DIR/stage_times.csv                        seconds per (stage, arm, scan) read from the job logs of the chain (the stages print them; nothing else of a log is copied)
   DIR/accounting.psv                         sacct of the chain's jobs (elapsed, GPU, MaxRSS, state)
   DIR/sizes.json                             bytes of every stage directory (for the disk projection)
   DIR/DONE                                   written last, atomically (also when stages failed: the local side reads the status files)
 Nothing here reads a volume, mass or kcal number into a log: only counts, names of files and seconds.
+
+A capture tag (cap) holds scans of ONE mode: G00, G01, ... guided scans (arms FROZEN1 / CAP), F00, F01, ... free scans (arms SEG / BASE).
 """
 from __future__ import annotations
 
@@ -26,18 +29,23 @@ import sys
 import time
 from pathlib import Path
 
-STAGES = ("prep", "names8b", "dump", "pass_a", "bundle", "a5", "dumpb", "run", "masks", "run_m")
-ARM = "FROZEN1"
+FAMILIES = {"frozen": ("FROZEN1", "SEG"), "shipped": ("CAP", "BASE")}          # (arm of a guided scan, arm of a free scan)
+FROZEN_STAGES = ("prep", "names8b", "dump", "pass_a", "bundle", "a5", "run", "masks", "run_m")
+SHIPPED_STAGES = ("prep", "names8b", "dump", "run", "masks", "run_m")
 
 LOG_PATTERNS = [
-    ("prep", re.compile(r"^prep (\S+) (\S+) .*?(\d+(?:\.\d+)?)s\s*$")),
-    ("dump", re.compile(r"^dump (\S+) (\S+) (\d+(?:\.\d+)?)s \d+ prompts")),
-    ("lift-a", re.compile(r"^lift-a (\S+) (\S+) \d+ items (\d+(?:\.\d+)?)s")),
-    ("bundle", re.compile(r"^bundle (\S+) (\S+) \d+ instances (\d+(?:\.\d+)?)s")),
-    ("dumpb", re.compile(r"^dumpb (\S+) (\S+) \[.*\] (\d+(?:\.\d+)?)s")),
-    ("run", re.compile(r"^run \S+ (\S+) (\S+) \S+ (\d+(?:\.\d+)?)s items")),
-    ("run-M", re.compile(r"^run-M \S+ (\S+) (\S+) \S+ (\d+(?:\.\d+)?)s items")),
+    ("prep", re.compile(r"^prep (?P<cap>\S+) (?P<scan>\S+) .*?(?P<sec>\d+(?:\.\d+)?)s\s*$")),
+    ("dump", re.compile(r"^dump (?P<cap>\S+) (?P<scan>\S+) (?P<sec>\d+(?:\.\d+)?)s \d+ prompts")),
+    ("lift-a", re.compile(r"^lift-a (?P<cap>\S+) (?P<scan>\S+) \d+ items (?P<sec>\d+(?:\.\d+)?)s")),
+    ("bundle", re.compile(r"^bundle (?P<cap>\S+) (?P<scan>\S+) \d+ instances (?P<sec>\d+(?:\.\d+)?)s")),
+    ("dumpb", re.compile(r"^dumpb (?P<cap>\S+) (?P<scan>\S+) \[.*\] (?P<sec>\d+(?:\.\d+)?)s")),
+    ("run", re.compile(r"^run (?P<arm>\S+) (?P<cap>\S+) (?P<scan>\S+) \S+ (?P<sec>\d+(?:\.\d+)?)s items")),
+    ("run-M", re.compile(r"^run-M (?P<arm>\S+) (?P<cap>\S+) (?P<scan>\S+) \S+ (?P<sec>\d+(?:\.\d+)?)s items")),
 ]
+
+
+def arm_of(cap: str, family: str) -> str:
+    return FAMILIES[family][0 if cap.startswith("G") else 1]
 
 
 def read_lists(root: Path, caps: list[str]) -> list[tuple[str, str, Path]]:
@@ -60,17 +68,18 @@ def _json(p: Path):
         return None
 
 
+def _status_of(j: dict | None) -> str | None:
+    return None if j is None else ("error" if "error" in j else j.get("status"))
+
+
 def stage_status(root: Path, m_root: Path, caps: list[str]) -> dict:
-    """{scan: {"cap", "set", stage: bool..., "first_missing": stage | None, "run_status", "run_error", "run_m_status", "run_m_error"}}"""
+    """{scan: {"cap", "set", prep, names8b, dump, pass_a, bundle, a5, dumpb, "frozen": {...}, "shipped": {...}, "first_missing_frozen", "first_missing_shipped"}}"""
     res: dict = {}
     a5_names: dict[str, dict] = {}
     for cap in caps:
         a5_names[cap] = _json(root / "a5" / cap / "names.json") or {}
     for cap, sset, sd in read_lists(root, caps):
         sc = sd.name
-        f_run = root / "runs" / ARM / sset / f"{sc}.json"
-        f_m = m_root / "runs" / ARM / sset / f"{sc}.json"
-        rj, mj = _json(f_run), _json(f_m)
         st = {"cap": cap, "set": sset,
               "prep": (root / "prep" / cap / sc / "crops.npz").exists(),
               "names8b": (root / "names8b" / cap / f"{sc}.json").exists(),
@@ -78,16 +87,19 @@ def stage_status(root: Path, m_root: Path, caps: list[str]) -> dict:
               "pass_a": (root / "a" / cap / sc / "pass_a.json").exists(),
               "bundle": (root / "bundle" / cap / "sam" / sc / "meta.json").exists(),
               "a5": sc in a5_names[cap],
-              "dumpb": (root / "dumpb" / cap / f"{sc}.npz").exists(),
-              "run": rj is not None,
-              "masks": (root / "runs" / ARM / sset / f"{sc}.masks" / "instances.json").exists(),
-              "run_m": mj is not None}
+              "dumpb": (root / "dumpb" / cap / f"{sc}.npz").exists()}
+        for fam in FAMILIES:
+            arm = arm_of(cap, fam)
+            rj = _json(root / "runs" / arm / sset / f"{sc}.json")
+            mj = _json(m_root / "runs" / arm / sset / f"{sc}.json")
+            st[fam] = {"arm": arm, "run": rj is not None, "masks": (root / "runs" / arm / sset / f"{sc}.masks" / "instances.json").exists(), "run_m": mj is not None,
+                       "run_status": _status_of(rj), "run_error": None if rj is None or "error" not in rj else str(rj["error"])[:200],
+                       "run_m_status": _status_of(mj), "run_m_error": None if mj is None or "error" not in mj else str(mj["error"])[:200]}
         # pass B holds only the A5 names that pass A did not prompt: a missing file is normal when there was none, so it is not counted as a missing stage
-        st["first_missing"] = next((s for s in STAGES if s != "dumpb" and not st[s]), None)
-        st["run_status"] = None if rj is None else ("error" if "error" in rj else rj.get("status"))
-        st["run_error"] = None if rj is None or "error" not in rj else str(rj["error"])[:200]
-        st["run_m_status"] = None if mj is None else ("error" if "error" in mj else mj.get("status"))
-        st["run_m_error"] = None if mj is None or "error" not in mj else str(mj["error"])[:200]
+        for fam, stages in (("frozen", FROZEN_STAGES), ("shipped", SHIPPED_STAGES)):
+            flat = {**st, **{k: st[fam][k] for k in ("run", "masks", "run_m")}}
+            st[f"first_missing_{fam}"] = next((s for s in stages if not flat[s]), None)
+        st["first_missing"] = st["first_missing_frozen"] or st["first_missing_shipped"]
         nf = root / "names8b_failed" / cap / f"{sc}.json"
         if nf.exists():
             d = _json(nf) or {}
@@ -135,7 +147,8 @@ def stage_times(logs: Path, jobs: list[str]) -> list[dict]:
             for stage, rx in LOG_PATTERNS:
                 m = rx.match(ln)
                 if m:
-                    rows.append({"stage": stage, "cap": m.group(1), "scan": m.group(2), "seconds": float(m.group(3)), "log": f.name})
+                    g = m.groupdict()
+                    rows.append({"stage": stage, "arm": g.get("arm") or "", "cap": g["cap"], "scan": g["scan"], "seconds": float(g["sec"]), "log": f.name})
                     break
     return rows
 
@@ -182,19 +195,47 @@ def collect(root: Path, m_root: Path, out: Path, logs: Path, jobs: list[str], ca
     (out / "stage_status.json").write_text(json.dumps(status, indent=1))
     rows = stage_times(logs, jobs)
     with (out / "stage_times.csv").open("w", newline="") as f:
-        w = csv.DictWriter(f, fieldnames=["stage", "cap", "scan", "seconds", "log"])
+        w = csv.DictWriter(f, fieldnames=["stage", "arm", "cap", "scan", "seconds", "log"])
         w.writeheader()
         w.writerows(rows)
     (out / "gpu_markers.txt").write_text("\n".join(gpu_markers(logs, jobs)) + "\n")
     (out / "accounting.psv").write_text(accounting(jobs))
     (out / "sizes.json").write_text(json.dumps(sizes(root, m_root), indent=1))
-    summary = {"scans": len(status), "first_missing": {s: v["first_missing"] for s, v in status.items() if v["first_missing"]},
+    summary = {"scans": len(status), "first_missing": {s: [v["first_missing_frozen"], v["first_missing_shipped"]] for s, v in status.items() if v["first_missing"]},
                "collected_at": time.strftime("%Y-%m-%dT%H:%M:%S%z"), "jobs": jobs}
     tmp = out / "DONE.tmp"
     tmp.write_text(json.dumps(summary, indent=1))
     os.replace(tmp, out / "DONE")
     print(f"collected {len(status)} scans; {len(summary['first_missing'])} with a missing stage; {len(rows)} stage timings; DONE written")
     return summary
+
+
+# ------------------------------------------------------------------------------------------------------------------------------ does a GPU stage have work?
+def needs(root: Path, m_root: Path, caps: list[str], what: str) -> tuple[bool, str]:
+    """names8b: a scan has crops but no dump yet (the 8B namer, then the SAM 3 dump, have work).  a5: a scan has a bundle but no A5 names yet.  price: an item of a run file of either root has the
+    flagged generic nutrition (the stage asks the LLM for exactly those items).  Conservative: when in doubt the answer is 'work'."""
+    units = read_lists(root, caps)
+    if what == "names8b":
+        todo = [sd.name for cap, _, sd in units if (root / "prep" / cap / sd.name / "crops.npz").exists() and not (root / "dump" / cap / f"{sd.name}.npz").exists()
+                and not (root / "names8b" / cap / f"{sd.name}.json").exists()]
+        return bool(todo), f"{len(todo)} scan(s) without the 8B names"
+    if what == "a5":
+        names = {cap: _json(root / "a5" / cap / "names.json") or {} for cap in caps}
+        todo = [sd.name for cap, _, sd in units if (root / "bundle" / cap / "sam" / sd.name / "meta.json").exists() and sd.name not in names[cap]]
+        return bool(todo), f"{len(todo)} scan(s) with a bundle and no A5 names"
+    if what == "price":
+        n = 0
+        for r in (root, m_root):
+            for f in sorted((r / "runs").glob("*/*/*.json")) if (r / "runs").exists() else []:
+                if f.name.endswith(".lift.json"):
+                    continue
+                j = _json(f)
+                for it in (j or {}).get("items", []) or []:
+                    prov = (it.get("nutrition_provenance") or {}).get("kind")
+                    if prov in ("generic", "none") and it.get("mass_g") is not None and it.get("name") != "food":
+                        n += 1
+        return n > 0, f"{n} item(s) priced with the generic fallback"
+    raise ValueError(what)
 
 
 def main(argv=None) -> int:
@@ -207,9 +248,19 @@ def main(argv=None) -> int:
     c.add_argument("--logs", type=Path, required=True)
     c.add_argument("--jobs", default="")
     c.add_argument("--caps", required=True)
+    n = sub.add_parser("needs")
+    n.add_argument("--root", type=Path, required=True)
+    n.add_argument("--m-root", type=Path, required=True)
+    n.add_argument("--caps", required=True)
+    n.add_argument("--what", required=True, choices=["names8b", "a5", "price"])
     a = ap.parse_args(argv)
-    collect(a.root, a.m_root, a.out, a.logs, [j for j in a.jobs.split(",") if j], [c for c in a.caps.split(",") if c])
-    return 0
+    caps = [c for c in a.caps.split(",") if c]
+    if a.cmd == "collect":
+        collect(a.root, a.m_root, a.out, a.logs, [j for j in a.jobs.split(",") if j], caps)
+        return 0
+    todo, why = needs(a.root, a.m_root, caps, a.what)
+    print(f"needs {a.what}: {'yes' if todo else 'no'} ({why})")
+    return 0 if todo else 10
 
 
 if __name__ == "__main__":

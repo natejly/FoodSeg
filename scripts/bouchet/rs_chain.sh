@@ -13,7 +13,7 @@
 #   env: GPUA_TIME GPUB_TIME KFB_TIME CPU_TIME (Slurm wall limits, defaults 04:00:00 04:00:00 01:30:00 06:00:00)  RETRY_ERRORS  AFTER (job id the chain waits for)
 set -euo pipefail
 CODE=${1:?CODE}; SESSION=$(readlink -f -m "${2:?SESSION}"); CAPS=${3:?CAPS}; NSH=${4:?NSH}
-S=/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36
+S=${RS_REMOTE_S:-/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36}
 ROOT=$SESSION/root; M_ROOT=$SESSION/root_m
 GPUA_TIME=${GPUA_TIME:-04:00:00}; GPUB_TIME=${GPUB_TIME:-04:00:00}; KFB_TIME=${KFB_TIME:-01:30:00}; CPU_TIME=${CPU_TIME:-06:00:00}
 case "$SESSION" in *frozen/confirm*|*confirmcap*|*nightgen2*) echo "FATAL: SESSION $SESSION is inside a sealed tree"; exit 1;; esac
