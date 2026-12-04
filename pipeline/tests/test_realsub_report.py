@@ -242,3 +242,33 @@ def test_check_compares_the_main_run_with_the_all_frame_run_of_one_plate(tmp_pat
     worst = max(rows, key=lambda r: float(r["abs_dev_pct"]))
     assert float(worst["dev_pct"]) == pytest.approx(1.2, abs=1e-6) and worst["scan"].endswith("p01_g1") and worst["order"] == "automatic" and worst["rank"] == "2"
     assert "Largest absolute deviation: 1.20 %" in (tmp_path / "chk" / "check_p01.md").read_text()
+
+
+def test_upload_summary_reads_the_script_log_lines(tmp_path):
+    (tmp_path / "up_n48.txt").write_text("2026-12-04 16:05:41 CST uploaded 20261017_212836_scan: 41 MB in 65 s (0.63 MB/s)\nnoise\n2026-12-04 16:06:32 CST uploaded 20261017_213105_scan: 39 MB in 51 s (0.75 MB/s)\n")
+    (tmp_path / "up_n96.txt").write_text("2026-12-04 16:08:22 CST uploaded 20261017_212836_scan: 81 MB in 109 s (0.74 MB/s)\n")
+    assert R.main(["upload", "--logs", str(tmp_path / "up_n48.txt"), str(tmp_path / "up_n96.txt"), "--out", str(tmp_path / "o" / "upload_test.md")]) == 0
+    md = (tmp_path / "o" / "upload_test.md").read_text()
+    assert "| 48 | 20261017_212836_scan | 41 | 65 | 0.63 |" in md and "| 96 | 20261017_212836_scan | 81 | 109 | 0.74 |" in md and "All 3 transfers: 161 MiB in 225 s" in md
+
+
+def test_a_missing_all_frame_reference_is_never_read_as_agreement(tmp_path):
+    w = make_work(tmp_path)
+    (w / "fetch" / "root" / "runs" / "FROZEN1" / "real" / f"{S1}.json").unlink()                              # the all-frame run of the plate scan, frozen pipeline, automatic order, is missing
+    rows = R.deviation_rows(R.load_runs(w / "fetch"), MODE)
+    nr = [r for r in rows if r["status"].startswith("no all-frame reference")]
+    assert len(nr) == 9 and all(r["missing"] and r["abs_dev_pct"] == 100.0 and r["scan"] == S1 and r["pipeline"] == "frozen" and r["order"] == "automatic" for r in nr)
+    rule = R.apply_rule(rows)
+    assert rule["recommended"] == "all" and all(v["missing_items"] >= 3 for v in rule["per_n"].values())
+
+
+def test_scaling_states_n_as_degrees_per_kept_frame_and_what_the_measurement_covered(tmp_path):
+    w = make_work(tmp_path)
+    out = run_measure(tmp_path, w)
+    md = (out / "scaling.md").read_text()
+    assert "## 3. N as degrees of azimuth per kept frame" in md and "NOT a measurement" in md
+    row = next(ln for ln in md.splitlines() if ln.startswith("| 48 |") and "COARSER" in ln or ln.startswith("| 48 |") and "inside" in ln)
+    assert "15.32" in row                                                                                        # 720 / 47 deg per kept frame on a session guided scan at N = 48
+    row128 = next(ln for ln in md.splitlines() if ln.startswith("| 128 |") and "deg" not in ln and ("inside" in ln or "finer" in ln or "COARSER" in ln))
+    assert "5.67" in row128 and "inside" in row128                                                               # 720 / 127: inside the measured range (376 / 47 = 8.0 ... 376 / 127 = 2.96)
+    assert "COARSER" in next(ln for ln in md.splitlines() if ln.startswith("| 48 |") and ("inside" in ln or "COARSER" in ln))     # 15.3 deg is coarser than the 8.0 deg of the plate scan at N = 48

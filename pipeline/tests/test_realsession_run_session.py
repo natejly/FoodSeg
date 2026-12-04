@@ -385,3 +385,30 @@ def test_the_all_frame_check_of_one_plate_runs_that_plate_under_its_own_id_and_i
     fake.finish_chain()
     p = fake.run("--allframe-check", "P01", "--stage", "all", "--no-wait", check=0)
     assert not (out / "results" / "SUMMARY.md").exists()
+
+
+def test_the_allframe_check_uploads_the_full_scans_of_its_plate_during_the_day_and_waits_for_the_gates_to_submit(fake, tmp_path):
+    """During the day: --allframe-check P01 --stage early-upload sends the FULL scans of plate P01 (no derived folder, no sheet needed) under the check's own remote id.  The chain of the check runs
+    part-1 scans through the pipeline, so --stage submit is refused (exit 5) until the A2 entries exist, like the main run."""
+    root = tmp_path / "phone_scans"
+    a = make_scan(root, "20261205_091500_p01_g1", n=130)
+    make_scan(root, "20261205_092500_p02_g1", n=130)
+    p = fake.run("--stage", "early-upload", "--scans-root", str(root), "--allframe-check", "P01", check=0)
+    r = fake.S / "realready" / "sessions" / "session_allframe_p01" / "scans"
+    assert [x.name for x in r.iterdir()] == [a.name] and "frame handling: all frames from the command line (the all-frame check of the first plate)" in p.stdout
+    assert len((r / a.name / "frames.jsonl").read_text().splitlines()) == 130 and not (r / a.name / "subsample.json").exists() and not (fake.session / "derived").exists()
+    assert not (fake.S / "realready" / "sessions" / "session" / "scans").exists()                                # the main run's remote folder is untouched
+    _real_scans(fake, 130)
+    p = fake.run("--allframe-check", "P01", "--stage", "submit", check=5)
+    assert "gate refused" in p.stdout and fake.sbatch() == []
+
+
+def test_gpu_partition_option_pins_only_the_sam3_jobs(fake):
+    """run_session.sh --gpu-partition P forwards GPU_PARTITION to rs_chain.sh: the SAM 3 stages (gpu_a, gpu_b) are pinned to one GPU type, nothing else is; without it nothing is pinned."""
+    fake.run("--rehearsal", "--no-wait", "--gpu-shards", "2", check=0)
+    assert not any("--partition=" in ln for ln in fake.sbatch())
+    (fake.session / "out" / "chain" / "last_job").unlink()                                                     # a second submission under another id, pinned
+    p = fake.run("--rehearsal", "--no-wait", "--gpu-shards", "2", "--gpu-partition", "gpu_h200", "--id", "pinned", check=0)
+    pinned = [ln for ln in fake.sbatch() if "--partition=gpu_h200" in ln]
+    names = {next(w.split("=")[1] for w in ln.split() if w.startswith("--job-name=")) for ln in pinned}
+    assert names == {"rs_gpu_a", "rs_gpu_b"} and len(pinned) == 4 and "submit the chain" in p.stdout

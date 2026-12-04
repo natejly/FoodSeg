@@ -3,6 +3,7 @@ tables only.  Opens no truth file: every deviation is against the all-frame run 
 
     python3 scripts/real_session/subsample_report.py measure --work DIR --out results/realsub [--real-check docs/REAL_CHECK.md] [--cost-model results/realsession/cost_model.json]
     python3 scripts/real_session/subsample_report.py check --main FETCH --full FETCH --plate P01 --out DIR        the all-frame check of the first plate against the main run (the registered clause)
+    python3 scripts/real_session/subsample_report.py upload --logs up_n48.txt up_n96.txt ... --out FILE           the real-link upload of the derived folders (run_session.sh --stage early-upload logs)
 
 `measure` writes, into --out: items.csv (one row per scan, N, phase, pipeline, order, item: volume, the all-frame volume of the same order, deviation %, name, refinement decision, estimator and its noise
 estimate, cell seconds), deviation.md (the table of docs/REAL_SUBSAMPLE.md section 2: worst deviation per N x order x pipeline, per scan-item mean and spread over phases, the T3 comparison, the
@@ -96,6 +97,12 @@ def deviation_rows(runs: dict, scans_modes: dict[str, str]) -> list[dict]:
         its = items_of(res)
         ci = cell_info(res)
         rc = cell_info(ref)
+        if not ref_items:                                  # no all-frame reference for this scan, pipeline and order: nothing to compare with, which the rule must not read as agreement
+            rows.append({"scan": scan, "n": n, "phase_index": p, "folder": folder, "arm": arm, "pipeline": ARM_PIPELINE[arm], "order": order, "rank": 1, "name": None, "name_all": "(no all-frame reference)",
+                         "name_same": None, "volume_ml": None, "volume_all_ml": None, "dev_pct": None, "abs_dev_pct": 100.0, "missing": True, "n_items": len(its), "n_items_all": 0, "refine": ci["refine"],
+                         "refine_all": rc["refine"], "gain": ci["gain"], "estimator": ci["estimator"], "estimator_all": rc["estimator"], "sigma_mm": ci["sigma_mm"], "sigma_all_mm": rc["sigma_mm"],
+                         "status": "no all-frame reference: " + str(rc["status"]), "cell_s": ci["seconds"]})
+            continue
         for rank, rit in enumerate(ref_items, 1):
             it = its[rank - 1] if rank - 1 < len(its) else None
             v, rv = (volume(it) if it else None), volume(rit)
@@ -402,6 +409,24 @@ def scaling_md(model: dict, base: dict, bytes_per_frame: float, variants: list[d
     L += md_table(head, body) + [""]
     L += ["Upload hours behind each strategy:", ""]
     L += md_table(["N"] + [name for name, _ in STRATEGIES], [[pr["n"]] + [f"{s['left_gb']} GB left, {s['upload_hours']} h" for s in pr["strategies"]] for pr in proj.values()]) + [""]
+    # N as degrees of azimuth per kept frame: what the two real scans covered, and what a session scan at the same N would be
+    spac = {(v["scan"], v["n"]): (v.get("trajectory") or {}).get("azimuth_deg_per_kept_frame") for v in variants if v.get("phase_index") == 0}
+    spac = {k: x for k, x in spac.items() if x is not None}
+    if spac:
+        scans = sorted({k[0] for k in spac})
+        lo, hi = min(spac.values()), max(spac.values())
+        arcs = {sc: next(spac[(sc, n)] * (n - 1) for n in CANDIDATES if (sc, n) in spac) for sc in scans}
+        L += ["## 3. N as degrees of azimuth per kept frame: what the real scans covered, and what a session scan at the same N would be", "",
+              "A scan of F frames kept down to N has about (azimuth swept) / (N - 1) degrees between kept frames, whatever F is; what the measurement covers is a range of that spacing, not of N. "
+              f"Measured here: {lo:.1f} to {hi:.1f} deg per kept frame ({', '.join(f'scan {short(sc)} sweeps {arcs[sc]:.0f} deg' for sc in scans)}). The projection for a session scan follows the guided protocol "
+              "(one steep orbit and one low ring = 720 deg of azimuth; a free scan one orbit = 360 deg, `docs/REAL_SESSION.md` section 2) and is NOT a measurement: nobody has recorded a guided scan yet.", ""]
+        head = ["N"] + [f"scan {short(sc)} measured, deg per kept frame" for sc in scans] + ["session guided scan (720 deg), deg", "session free scan (360 deg), deg", "guided spacing against the measured range"] + [f"same spacing on scan {short(sc)} = N" for sc in scans]
+        body = []
+        for n in CANDIDATES:
+            g = 720.0 / (n - 1)
+            verdict = "inside" if lo <= g <= hi else ("COARSER than any measured" if g > hi else "finer than any measured")
+            body.append([n] + [f(spac.get((sc, n)), 2) for sc in scans] + [f(g, 2), f(360.0 / (n - 1), 2), verdict] + [f"{1 + arcs[sc] / g:.0f}" for sc in scans])
+        L += md_table(head, body) + [""]
     return "\n".join(L), proj
 
 
@@ -487,6 +512,27 @@ def cmd_check(a) -> int:
     return 0
 
 
+def cmd_upload(a) -> int:
+    """The 'uploaded <folder>: X MB in T s (R MB/s)' lines of run_session.sh --stage early-upload runs (one log per N, named up_n<N>.txt), as a table.  The script prints MiB."""
+    rows = []
+    for lp in a.logs:
+        m = re.search(r"up_n(\d+)", str(lp))
+        for ln in Path(lp).read_text().splitlines():
+            u = re.search(r"uploaded (\S+): (\d+) MB in (\d+) s", ln)
+            if u:
+                rows.append({"n": int(m.group(1)) if m else None, "folder": u.group(1), "mib": int(u.group(2)), "s": int(u.group(3))})
+    L = ["# Upload of the derived folders over the real link (run_session.sh --stage early-upload --subsample N on the two real scans, one stream, rsync -az --skip-compress=jpg)", "",
+         "Seconds are as the script logged them (wall clock of the rsync, one folder at a time); MiB are bytes / 1048576; the link was shared with the cluster jobs' ssh calls of other tracks.", ""]
+    L += md_table(["N", "scan", "MiB", "s", "MiB/s"], [[r["n"], r["folder"], r["mib"], r["s"], f(r["mib"] / max(r["s"], 1), 2)] for r in rows]) + [""]
+    if rows:
+        tot_mib, tot_s = sum(r["mib"] for r in rows), sum(r["s"] for r in rows)
+        L += [f"All {len(rows)} transfers: {tot_mib} MiB in {tot_s} s = {tot_mib / max(tot_s, 1):.2f} MiB/s = {tot_mib * 1.048576 / max(tot_s, 1):.2f} MB/s (track MAIN/realready measured 0.70-0.73 MiB/s = 0.75 MB/s for the full scans).", ""]
+    Path(a.out).parent.mkdir(parents=True, exist_ok=True)
+    Path(a.out).write_text("\n".join(L) + "\n")
+    print("\n".join(L[-2:]))
+    return 0
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -500,8 +546,11 @@ def main(argv=None) -> int:
     c.add_argument("--full", type=Path, required=True)
     c.add_argument("--plate", required=True)
     c.add_argument("--out", type=Path, required=True)
+    u = sub.add_parser("upload")
+    u.add_argument("--logs", type=Path, nargs="+", required=True)
+    u.add_argument("--out", type=Path, required=True)
     a = ap.parse_args(argv)
-    return cmd_measure(a) if a.cmd == "measure" else cmd_check(a)
+    return {"measure": cmd_measure, "check": cmd_check, "upload": cmd_upload}[a.cmd](a)
 
 
 if __name__ == "__main__":

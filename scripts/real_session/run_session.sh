@@ -29,7 +29,9 @@
 #   --allframe-check PLATE   the check the clause prescribes: this plate's scans at ALL frames through the same chain under the remote id <id>_allframe_<plate> and the output folder out_allframe_<plate>; it is fetched, not scored,
 #                            and compared with the main run by scripts/real_session/subsample_report.py check
 #   --only-plates P01,P02    plan (and, for --stage early-upload, upload) only the scans of these plates
-# Options:  --subsample auto|all|N  --derived-root DIR  --allframe-check PLATE  --only-plates P01,..  --scans-root DIR  --out DIR (default SESSION_DIR/out)  --id ID (remote session id, default the folder name)  --stage all|validate|upload|early-upload|submit|wait|fetch|score
+#   --gpu-partition P        pin the SAM 3 jobs (stages a and b) to one GPU partition, e.g. gpu_h200: SAM 3 output differs slightly between GPU types (docs/REAL_SESSION_RUN.md section 7); default: the
+#                            script's list gpu_rtx6000,gpu_h100,gpu_h200 (shortest queue, GPU type not controlled; gpu_markers.txt of the fetch records what ran where)
+# Options:  --gpu-partition P  --subsample auto|all|N  --derived-root DIR  --allframe-check PLATE  --only-plates P01,..  --scans-root DIR  --out DIR (default SESSION_DIR/out)  --id ID (remote session id, default the folder name)  --stage all|validate|upload|early-upload|submit|wait|fetch|score
 #           --stage early-upload: needs no sheets; copies every FINISHED scan folder under the scans root to the cluster (skipping the ones already there, resuming a partial one) and starts NO pipeline; run it
 #           during the session, e.g. after each plate, so that less is left to copy after the last scan
 #           --coordination FILE  --gpu-shards N  --commit SHA (default HEAD)  --retry-errors (infrastructure failures only: redo cells that ended as error rows; logged)
@@ -48,7 +50,7 @@ usage() { awk 'NR > 1 && /^#/ {print; next} NR > 1 {exit}' "${BASH_SOURCE[0]}" |
 [ $# -ge 1 ] || usage
 SESSION=$(readlink -f "$1"); shift
 SCANS_ROOT=""; OUT=""; ID=""; STAGE=all; PREREG=""; COORD=/home/nate/Thesis/COORDINATION.md; SHARDS=""; COMMIT=HEAD; RETRY=0; REHEARSAL=0; NOWAIT=0; FORCE=""; PUBLISH=""
-SUBSAMPLE=auto; DERIVED_BASE=""; ONLY_PLATES=""; CHECK_PLATE=""
+SUBSAMPLE=auto; DERIVED_BASE=""; ONLY_PLATES=""; CHECK_PLATE=""; GPU_PART=""
 while [ $# -gt 0 ]; do
   case $1 in
     --scans-root) SCANS_ROOT=$(readlink -f "$2"); shift 2;;
@@ -68,6 +70,7 @@ while [ $# -gt 0 ]; do
     --derived-root) DERIVED_BASE=$(readlink -f -m "$2"); shift 2;;
     --only-plates) ONLY_PLATES=$2; shift 2;;
     --allframe-check) CHECK_PLATE=$2; shift 2;;
+    --gpu-partition) GPU_PART=$2; shift 2;;
     -h|--help) usage;;
     *) echo "unknown option $1"; usage;;
   esac
@@ -245,7 +248,7 @@ if want submit || [ "$STAGE" = all ]; then
   fi
   if [ -z "${SKIP_SUBMIT:-}" ]; then
     log "submit the chain: caps $CAPS, CPU arrays $NSH"
-    OUTLINE=$(rssh "GPUA_TIME=$GPUA_TIME GPUB_TIME=$GPUB_TIME KFB_TIME=$KFB_TIME CPU_TIME=$CPU_TIME CPU_MEM=$CPU_MEM RETRY_ERRORS=$RETRY bash $CODE/scripts/bouchet/rs_chain.sh $CODE $REMOTE $CAPS $NSH" 2>&1) || { log "STOP: chain submission failed: $OUTLINE"; exit 7; }
+    OUTLINE=$(rssh "${GPU_PART:+GPU_PARTITION=$GPU_PART }GPUA_TIME=$GPUA_TIME GPUB_TIME=$GPUB_TIME KFB_TIME=$KFB_TIME CPU_TIME=$CPU_TIME CPU_MEM=$CPU_MEM RETRY_ERRORS=$RETRY bash $CODE/scripts/bouchet/rs_chain.sh $CODE $REMOTE $CAPS $NSH" 2>&1) || { log "STOP: chain submission failed: $OUTLINE"; exit 7; }
     echo "$OUTLINE" | tee -a "$LOG"
     LAST=$(rssh "cat $REMOTE/LAST_JOB")
     echo "$LAST" > "$OUT/chain/last_job"; echo "$OUTLINE" > "$OUT/chain/jobs.txt"
