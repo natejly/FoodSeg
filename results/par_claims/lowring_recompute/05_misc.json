@@ -1,0 +1,526 @@
+{
+ "script": "results/par_claims/scripts/lowring_05_misc_checks.py",
+ "scene_list_equals_doc": true,
+ "scenes": [
+  "s901000",
+  "s901002",
+  "s901004",
+  "s901006",
+  "s901008",
+  "s901010",
+  "s902000",
+  "s902004",
+  "s902008",
+  "s902012",
+  "s902016",
+  "s902020",
+  "s902024",
+  "s902028",
+  "s902032",
+  "s902036",
+  "s902040",
+  "s902044",
+  "s902048",
+  "s902052",
+  "s902056"
+ ],
+ "half_A": {
+  "n": 12,
+  "scenes": [
+   "s901000",
+   "s901002",
+   "s901008",
+   "s901010",
+   "s902000",
+   "s902008",
+   "s902016",
+   "s902024",
+   "s902032",
+   "s902040",
+   "s902048",
+   "s902056"
+  ]
+ },
+ "half_B": {
+  "n": 9,
+  "scenes": [
+   "s901004",
+   "s901006",
+   "s902004",
+   "s902012",
+   "s902020",
+   "s902028",
+   "s902036",
+   "s902044",
+   "s902052"
+  ]
+ },
+ "items_in_half_A_B": [
+  40,
+  26
+ ],
+ "contrasts_vs_doc_1_3": {
+  "T6_vs_T2/B": {
+   "mine": [
+    [
+     8.4,
+     0.7,
+     19.4
+    ],
+    [
+     -15.1,
+     -34.7,
+     -3.2
+    ]
+   ],
+   "doc": [
+    [
+     8.4,
+     0.7,
+     19.4
+    ],
+    [
+     -15.1,
+     -34.7,
+     -3.2
+    ]
+   ],
+   "equal": true
+  },
+  "T6_vs_T2/P": {
+   "mine": [
+    [
+     -0.3,
+     -2.2,
+     1.2
+    ],
+    [
+     -1.9,
+     -4.4,
+     1.0
+    ]
+   ],
+   "doc": [
+    [
+     -0.3,
+     -2.2,
+     1.2
+    ],
+    [
+     -1.9,
+     -4.4,
+     1.0
+    ]
+   ],
+   "equal": true
+  },
+  "T6_vs_T2/NP": {
+   "mine": [
+    [
+     -0.2,
+     -1.0,
+     0.4
+    ],
+    [
+     -0.5,
+     -1.7,
+     0.7
+    ]
+   ],
+   "doc": [
+    [
+     -0.2,
+     -1.0,
+     0.4
+    ],
+    [
+     -0.5,
+     -1.7,
+     0.7
+    ]
+   ],
+   "equal": true
+  },
+  "T6s_vs_T6/B": {
+   "mine": [
+    [
+     -0.3,
+     -6.3,
+     7.0
+    ],
+    [
+     0.7,
+     -9.4,
+     9.7
+    ]
+   ],
+   "doc": [
+    [
+     -0.3,
+     -6.3,
+     7.0
+    ],
+    [
+     0.7,
+     -9.4,
+     9.7
+    ]
+   ],
+   "equal": true
+  },
+  "T6s_vs_T6/P": {
+   "mine": [
+    [
+     -0.1,
+     -1.8,
+     1.4
+    ],
+    [
+     -0.6,
+     -2.3,
+     0.7
+    ]
+   ],
+   "doc": [
+    [
+     -0.1,
+     -1.8,
+     1.4
+    ],
+    [
+     -0.6,
+     -2.3,
+     0.7
+    ]
+   ],
+   "equal": true
+  },
+  "T6s_vs_T6/NP": {
+   "mine": [
+    [
+     0.1,
+     -0.1,
+     0.8
+    ],
+    [
+     -0.2,
+     -1.2,
+     0.1
+    ]
+   ],
+   "doc": [
+    [
+     0.1,
+     -0.1,
+     0.8
+    ],
+    [
+     -0.2,
+     -1.2,
+     0.1
+    ]
+   ],
+   "equal": true
+  }
+ },
+ "contrasts_all_equal": true,
+ "contrast_T6_vs_T2_hidden_far_NP": [
+  -0.6,
+  -1.3,
+  0.9
+ ],
+ "frac_refit_alone": {
+  "T0/B": {
+   "k_fit_A_B": [
+    2.0,
+    2.0
+   ],
+   "median_ape_stock": 13.6,
+   "median_ape_fitted_oof": 10.4,
+   "delta_fitted_minus_stock": [
+    -3.2,
+    -7.4,
+    0.0
+   ]
+  },
+  "T2/B": {
+   "k_fit_A_B": [
+    2.0,
+    1.5
+   ],
+   "median_ape_stock": 11.3,
+   "median_ape_fitted_oof": 11.5,
+   "delta_fitted_minus_stock": [
+    0.2,
+    -2.6,
+    2.2
+   ]
+  },
+  "T6s/B": {
+   "k_fit_A_B": [
+    1.5,
+    2.0
+   ],
+   "median_ape_stock": 19.2,
+   "median_ape_fitted_oof": 18.0,
+   "delta_fitted_minus_stock": [
+    -1.2,
+    -3.6,
+    1.8
+   ]
+  },
+  "T6/B": {
+   "k_fit_A_B": [
+    1.75,
+    2.0
+   ],
+   "median_ape_stock": 19.7,
+   "median_ape_fitted_oof": 18.2,
+   "delta_fitted_minus_stock": [
+    -1.5,
+    -4.7,
+    1.3
+   ]
+  },
+  "T0/P": {
+   "k_fit_A_B": [
+    2.0,
+    1.85
+   ],
+   "median_ape_stock": 10.3,
+   "median_ape_fitted_oof": 7.9,
+   "delta_fitted_minus_stock": [
+    -2.4,
+    -5.7,
+    0.2
+   ]
+  },
+  "T2/P": {
+   "k_fit_A_B": [
+    1.8,
+    0.45
+   ],
+   "median_ape_stock": 7.7,
+   "median_ape_fitted_oof": 10.9,
+   "delta_fitted_minus_stock": [
+    3.2,
+    -0.5,
+    4.5
+   ]
+  },
+  "T6s/P": {
+   "k_fit_A_B": [
+    1.55,
+    0.4
+   ],
+   "median_ape_stock": 7.2,
+   "median_ape_fitted_oof": 8.4,
+   "delta_fitted_minus_stock": [
+    1.1,
+    -1.0,
+    3.2
+   ]
+  },
+  "T6/P": {
+   "k_fit_A_B": [
+    1.7,
+    0.4
+   ],
+   "median_ape_stock": 7.3,
+   "median_ape_fitted_oof": 9.1,
+   "delta_fitted_minus_stock": [
+    1.8,
+    -0.8,
+    3.4
+   ]
+  },
+  "T0/NP": {
+   "k_fit_A_B": [
+    0.95,
+    0.55
+   ],
+   "median_ape_stock": 5.6,
+   "median_ape_fitted_oof": 4.8,
+   "delta_fitted_minus_stock": [
+    -0.8,
+    -2.0,
+    1.2
+   ]
+  },
+  "T2/NP": {
+   "k_fit_A_B": [
+    0.7,
+    0.25
+   ],
+   "median_ape_stock": 4.4,
+   "median_ape_fitted_oof": 4.4,
+   "delta_fitted_minus_stock": [
+    -0.0,
+    -1.5,
+    1.3
+   ]
+  },
+  "T6s/NP": {
+   "k_fit_A_B": [
+    0.85,
+    0.2
+   ],
+   "median_ape_stock": 4.3,
+   "median_ape_fitted_oof": 4.5,
+   "delta_fitted_minus_stock": [
+    0.2,
+    -1.6,
+    1.5
+   ]
+  },
+  "T6/NP": {
+   "k_fit_A_B": [
+    0.9,
+    0.25
+   ],
+   "median_ape_stock": 4.2,
+   "median_ape_fitted_oof": 4.5,
+   "delta_fitted_minus_stock": [
+    0.3,
+    -1.0,
+    2.1
+   ]
+  }
+ },
+ "T2_stock_vs_T0_own_refit": {
+  "B": {
+   "n": 66,
+   "T2_stock_median_ape": 11.3,
+   "T0_own_refit_oof_median_ape": 10.4,
+   "delta_T2stock_minus_T0refit": [
+    1.0,
+    -5.0,
+    5.2
+   ],
+   "k_T0": [
+    2.0,
+    2.0
+   ]
+  },
+  "P": {
+   "n": 66,
+   "T2_stock_median_ape": 7.7,
+   "T0_own_refit_oof_median_ape": 7.9,
+   "delta_T2stock_minus_T0refit": [
+    -0.2,
+    -2.6,
+    2.5
+   ],
+   "k_T0": [
+    2.0,
+    1.85
+   ]
+  },
+  "NP": {
+   "n": 66,
+   "T2_stock_median_ape": 4.4,
+   "T0_own_refit_oof_median_ape": 4.8,
+   "delta_T2stock_minus_T0refit": [
+    -0.4,
+    -4.9,
+    1.4
+   ],
+   "k_T0": [
+    0.95,
+    0.55
+   ]
+  }
+ },
+ "stored_run_files_correction_check": {
+  "T0": {
+   "files": 120,
+   "files_with_kw_none": 120,
+   "items": 365,
+   "items_with_volume_pipeline_ml": 0,
+   "scored_volume_field": [
+    "None"
+   ]
+  },
+  "T2": {
+   "files": 120,
+   "files_with_kw_none": 120,
+   "items": 366,
+   "items_with_volume_pipeline_ml": 0,
+   "scored_volume_field": [
+    "None"
+   ]
+  },
+  "T6s": {
+   "files": 120,
+   "files_with_kw_none": 120,
+   "items": 364,
+   "items_with_volume_pipeline_ml": 0,
+   "scored_volume_field": [
+    "volume_ml"
+   ]
+  },
+  "T6": {
+   "files": 120,
+   "files_with_kw_none": 120,
+   "items": 365,
+   "items_with_volume_pipeline_ml": 0,
+   "scored_volume_field": [
+    "volume_ml"
+   ]
+  },
+  "T0_so": {
+   "files": 120,
+   "files_with_kw_none": 120,
+   "items": 366,
+   "items_with_volume_pipeline_ml": 0,
+   "scored_volume_field": [
+    "volume_ml"
+   ]
+  },
+  "T2_so": {
+   "files": 120,
+   "files_with_kw_none": 120,
+   "items": 366,
+   "items_with_volume_pipeline_ml": 0,
+   "scored_volume_field": [
+    "volume_ml"
+   ]
+  },
+  "T6s_so": {
+   "files": 120,
+   "files_with_kw_none": 120,
+   "items": 365,
+   "items_with_volume_pipeline_ml": 0,
+   "scored_volume_field": [
+    "volume_ml"
+   ]
+  },
+  "T6_so": {
+   "files": 120,
+   "files_with_kw_none": 120,
+   "items": 366,
+   "items_with_volume_pipeline_ml": 0,
+   "scored_volume_field": [
+    "volume_ml"
+   ]
+  },
+  "T6s_v2": {
+   "files": 120,
+   "files_with_kw_none": 120,
+   "items": 364,
+   "items_with_volume_pipeline_ml": 0,
+   "scored_volume_field": [
+    "volume_ml"
+   ]
+  },
+  "T6_v2": {
+   "files": 120,
+   "files_with_kw_none": 120,
+   "items": 365,
+   "items_with_volume_pipeline_ml": 0,
+   "scored_volume_field": [
+    "volume_ml"
+   ]
+  }
+ }
+}

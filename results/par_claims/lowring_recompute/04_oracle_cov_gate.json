@@ -1,0 +1,465 @@
+{
+ "script": "results/par_claims/scripts/lowring_04_oracle_cov_gate.py",
+ "inputs": "UNCOMMITTED scratch /home/nate/data/foodseg_main/lowring/{oracle,cov,gtcheck,repro} + committed results/lowring/dev/items.csv",
+ "oracle_items_missing": [],
+ "oracle_n_items": 66,
+ "max_abs_gt_ml_diff_oracle_vs_items_csv": 0.0,
+ "oracle_plate": {
+  "median_el0": [
+   2.1,
+   1.3,
+   2.5
+  ],
+  "median_el15": [
+   3.1,
+   1.8,
+   3.8
+  ],
+  "pooled_el0": [
+   12.1,
+   6.5,
+   18.3
+  ],
+  "pooled_el15": [
+   12.7,
+   7.2,
+   18.9
+  ],
+  "seeable15_mean": 0.76,
+  "seeable0_mean": 0.79,
+  "summary_json": {
+   "median_el0": [
+    2.1,
+    1.3,
+    2.5
+   ],
+   "median_el15": [
+    3.1,
+    1.8,
+    3.8
+   ],
+   "pooled_el0": [
+    12.1,
+    6.5,
+    18.3
+   ],
+   "pooled_el15": [
+    12.7,
+    7.2,
+    18.9
+   ]
+  }
+ },
+ "oracle_classes": {
+  "isolated": 33,
+  "touching": 33
+ },
+ "oracle_far10": {
+  "median_el15": 55.5,
+  "median_el0": 54.8,
+  "pooled_el15": 44.9,
+  "share_of_total_unseeable_volume_el15": 76.5,
+  "n_scenes": 9,
+  "items": [
+   [
+    "s902028",
+    3,
+    56.8
+   ],
+   [
+    "s901002",
+    1,
+    53.6
+   ],
+   [
+    "s902024",
+    3,
+    56.2
+   ],
+   [
+    "s902036",
+    2,
+    55.6
+   ],
+   [
+    "s902056",
+    2,
+    55.5
+   ],
+   [
+    "s902000",
+    3,
+    1.0
+   ],
+   [
+    "s902040",
+    1,
+    55.6
+   ],
+   [
+    "s902004",
+    2,
+    1.0
+   ],
+   [
+    "s902032",
+    3,
+    54.9
+   ],
+   [
+    "s902024",
+    1,
+    56.3
+   ]
+  ]
+ },
+ "oracle_tail": {
+  "n_items_residual_el15_gt_10pct": 14,
+  "share_of_unseeable_volume_in_those_items_pct": 85.0
+ },
+ "gap_to_ceiling_NP": {
+  "T0": {
+   "hidden_far_median": [
+    9.6,
+    5.9,
+    12.8
+   ],
+   "excess_over_el15_median": [
+    3.5,
+    1.7,
+    5.5
+   ],
+   "excess_summary_json": [
+    3.5,
+    1.7,
+    5.5
+   ],
+   "pooled_hidden_far_pct_of_volume": 14.7
+  },
+  "T2": {
+   "hidden_far_median": [
+    4.7,
+    3.0,
+    6.0
+   ],
+   "excess_over_el15_median": [
+    0.9,
+    0.2,
+    2.0
+   ],
+   "excess_summary_json": [
+    0.9,
+    0.2,
+    2.0
+   ],
+   "pooled_hidden_far_pct_of_volume": 10.6
+  },
+  "T6s": {
+   "hidden_far_median": [
+    3.9,
+    3.2,
+    6.2
+   ],
+   "excess_over_el15_median": [
+    0.8,
+    0.1,
+    1.3
+   ],
+   "excess_summary_json": [
+    0.8,
+    0.1,
+    1.3
+   ],
+   "pooled_hidden_far_pct_of_volume": 10.0
+  },
+  "T6": {
+   "hidden_far_median": [
+    4.0,
+    3.1,
+    6.8
+   ],
+   "excess_over_el15_median": [
+    0.9,
+    0.3,
+    1.6
+   ],
+   "excess_summary_json": [
+    0.9,
+    0.3,
+    1.6
+   ],
+   "pooled_hidden_far_pct_of_volume": 10.1
+  }
+ },
+ "coverage": {
+  "T0": {
+   "n_items": 66,
+   "n_scans": 21,
+   "item_median_cov15": [
+    0.928,
+    0.907,
+    0.96
+   ],
+   "item_median_cov0": [
+    0.905,
+    0.881,
+    0.932
+   ],
+   "scan_pooled_cov15_median": 0.925,
+   "scan_pooled_cov0_median": 0.895,
+   "spearman_cov15_vs_hidden_far_NP": -0.08,
+   "spearman_cov15_vs_ape_NP": -0.21,
+   "spearman_cov15_vs_ape_B": -0.28,
+   "summary_json": [
+    0.928,
+    -0.08
+   ]
+  },
+  "T2": {
+   "n_items": 66,
+   "n_scans": 21,
+   "item_median_cov15": [
+    0.99,
+    0.983,
+    0.996
+   ],
+   "item_median_cov0": [
+    0.978,
+    0.967,
+    0.984
+   ],
+   "scan_pooled_cov15_median": 0.986,
+   "scan_pooled_cov0_median": 0.97,
+   "spearman_cov15_vs_hidden_far_NP": 0.17,
+   "spearman_cov15_vs_ape_NP": 0.04,
+   "spearman_cov15_vs_ape_B": -0.21,
+   "summary_json": [
+    0.99,
+    0.17
+   ]
+  },
+  "T6s": {
+   "n_items": 66,
+   "n_scans": 21,
+   "item_median_cov15": [
+    0.998,
+    0.995,
+    0.999
+   ],
+   "item_median_cov0": [
+    0.989,
+    0.982,
+    0.995
+   ],
+   "scan_pooled_cov15_median": 0.994,
+   "scan_pooled_cov0_median": 0.986,
+   "spearman_cov15_vs_hidden_far_NP": 0.22,
+   "spearman_cov15_vs_ape_NP": 0.1,
+   "spearman_cov15_vs_ape_B": -0.01,
+   "summary_json": [
+    0.998,
+    0.22
+   ]
+  },
+  "T6": {
+   "n_items": 66,
+   "n_scans": 21,
+   "item_median_cov15": [
+    0.999,
+    0.996,
+    1.0
+   ],
+   "item_median_cov0": [
+    0.991,
+    0.986,
+    0.996
+   ],
+   "scan_pooled_cov15_median": 0.996,
+   "scan_pooled_cov0_median": 0.987,
+   "spearman_cov15_vs_hidden_far_NP": 0.13,
+   "spearman_cov15_vs_ape_NP": 0.16,
+   "spearman_cov15_vs_ape_B": -0.17,
+   "summary_json": [
+    0.999,
+    0.13
+   ]
+  }
+ },
+ "coverage_binned_pooled_over_arms": [
+  {
+   "bin": [
+    0.7,
+    0.8
+   ],
+   "n": 3,
+   "median_hidden_far_NP": 29.8,
+   "median_ape_NP": 36.9,
+   "median_ape_B": 48.8
+  },
+  {
+   "bin": [
+    0.8,
+    0.9
+   ],
+   "n": 17,
+   "median_hidden_far_NP": 11.1,
+   "median_ape_NP": 8.7,
+   "median_ape_B": 18.8
+  },
+  {
+   "bin": [
+    0.9,
+    0.95
+   ],
+   "n": 19,
+   "median_hidden_far_NP": 5.9,
+   "median_ape_NP": 2.8,
+   "median_ape_B": 12.7
+  },
+  {
+   "bin": [
+    0.95,
+    0.98
+   ],
+   "n": 31,
+   "median_hidden_far_NP": 5.2,
+   "median_ape_NP": 4.9,
+   "median_ape_B": 18.9
+  },
+  {
+   "bin": [
+    0.98,
+    1.0001
+   ],
+   "n": 194,
+   "median_hidden_far_NP": 4.2,
+   "median_ape_NP": 4.5,
+   "median_ape_B": 14.0
+  }
+ ],
+ "coverage_bin_membership_by_arm": {
+  "0.7-0.8": {
+   "T0": 3,
+   "T2": 0,
+   "T6s": 0,
+   "T6": 0
+  },
+  "0.8-0.9": {
+   "T0": 17,
+   "T2": 0,
+   "T6s": 0,
+   "T6": 0
+  },
+  "0.9-0.95": {
+   "T0": 18,
+   "T2": 1,
+   "T6s": 0,
+   "T6": 0
+  },
+  "0.95-0.98": {
+   "T0": 11,
+   "T2": 17,
+   "T6s": 2,
+   "T6": 1
+  },
+  "0.98-1.0001": {
+   "T0": 17,
+   "T2": 48,
+   "T6s": 64,
+   "T6": 65
+  }
+ },
+ "coverage_threshold_0.9": {
+  "n_above": 244,
+  "n_below": 20,
+  "median_hidden_far_NP_above": 4.7,
+  "median_hidden_far_NP_below": 12.4,
+  "median_ape_NP_above": 4.4,
+  "median_ape_NP_below": 9.5,
+  "median_ape_B_above": 14.9,
+  "median_ape_B_below": 20.6
+ },
+ "coverage_threshold_0.95": {
+  "n_above": 225,
+  "n_below": 39,
+  "median_hidden_far_NP_above": 4.3,
+  "median_hidden_far_NP_below": 9.5,
+  "median_ape_NP_above": 4.5,
+  "median_ape_NP_below": 6.9,
+  "median_ape_B_above": 14.9,
+  "median_ape_B_below": 17.2
+ },
+ "gt_pose_gate_and_drift": {
+  "T0": {
+   "n_scans": 40,
+   "all_ok": true,
+   "max_t_err_m": 2.7755575615628914e-16,
+   "max_rot_err_deg": 1.1965224584255387e-14,
+   "trans_mm_median_of_median": 14.1,
+   "trans_mm_median_of_max": 29.1,
+   "trans_mm_max": 69.7,
+   "rot_deg_median_of_median": 3.26,
+   "rot_deg_median_of_max": 5.25,
+   "rot_deg_max": 14.22,
+   "frames": [
+    24
+   ]
+  },
+  "T2": {
+   "n_scans": 40,
+   "all_ok": true,
+   "max_t_err_m": 3.188872858294072e-16,
+   "max_rot_err_deg": 1.1965224584255387e-14,
+   "trans_mm_median_of_median": 17.2,
+   "trans_mm_median_of_max": 44.6,
+   "trans_mm_max": 97.8,
+   "rot_deg_median_of_median": 3.83,
+   "rot_deg_median_of_max": 5.93,
+   "rot_deg_max": 14.58,
+   "frames": [
+    32
+   ]
+  },
+  "T6s": {
+   "n_scans": 40,
+   "all_ok": true,
+   "max_t_err_m": 3.6821932062951477e-16,
+   "max_rot_err_deg": 1.5796934611258054e-14,
+   "trans_mm_median_of_median": 28.8,
+   "trans_mm_median_of_max": 57.2,
+   "trans_mm_max": 149.4,
+   "rot_deg_median_of_median": 5.1,
+   "rot_deg_median_of_max": 8.11,
+   "rot_deg_max": 26.49,
+   "frames": [
+    48
+   ]
+  },
+  "T6": {
+   "n_scans": 40,
+   "all_ok": true,
+   "max_t_err_m": 3.6821932062951477e-16,
+   "max_rot_err_deg": 1.5796934611258054e-14,
+   "trans_mm_median_of_median": 29.1,
+   "trans_mm_median_of_max": 58.4,
+   "trans_mm_max": 152.5,
+   "rot_deg_median_of_median": 5.14,
+   "rot_deg_median_of_max": 8.39,
+   "rot_deg_max": 26.49,
+   "frames": [
+    64
+   ]
+  }
+ },
+ "t2_shared_frame_repro": {
+  "n_scenes": 40,
+  "n_scenes_with_mask_diff": 20,
+  "max_mask_diff_pixels": 4,
+  "n_scenes_mask_diff_le_4": 20,
+  "max_depth_clean_abs_diff_m": 0.0639801025390625,
+  "n_scenes_depth_clean_diff_gt_1e-4": 34,
+  "max_exported_pose_abs_diff": 0.0,
+  "max_item_volume_abs_diff_ml": 0.0,
+  "n_reproduces_true": 6
+ }
+}

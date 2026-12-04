@@ -1,0 +1,235 @@
+{
+ "arms_in_dry_summary": {
+  "T0": 40,
+  "T1": 40,
+  "T2": 40,
+  "T3": 37,
+  "T4": 36,
+  "T5": 35
+ },
+ "T0_scenes": 40,
+ "T0_el_med_median_over_scenes": 47.90671205739113,
+ "T0_el_min_min_over_scenes": 28.36594402825376,
+ "T0_el_min_median_over_scenes": 40.460976883815114,
+ "T0_dist_med_median_over_scenes_m": 0.26987277882786265,
+ "T1": {
+  "scenes": 40,
+  "n_low_frames": 320,
+  "dropped": 0,
+  "blocked_first": 2,
+  "raised": 284,
+  "dist_low_med_median_over_scenes_m": 0.33418803433532296,
+  "dist_low_med_min_max_over_scenes_m": [
+   0.29873872803029833,
+   0.4098538521613567
+  ],
+  "rim_clear_min_low_min_m": 0.19898662250029647,
+  "cam_z_min_min_m": 0.08809338508194889,
+  "kinds": {
+   "plate": 21,
+   "bowl": 19
+  }
+ },
+ "T2": {
+  "scenes": 40,
+  "n_low_frames": 320,
+  "dropped": 0,
+  "blocked_first": 2,
+  "raised": 284,
+  "dist_low_med_median_over_scenes_m": 0.33418803433532296,
+  "dist_low_med_min_max_over_scenes_m": [
+   0.29873872803029833,
+   0.4098538521613567
+  ],
+  "rim_clear_min_low_min_m": 0.19898662250029647,
+  "cam_z_min_min_m": 0.08809338508194889,
+  "kinds": {
+   "plate": 21,
+   "bowl": 19
+  }
+ },
+ "T3": {
+  "scenes": 37,
+  "n_low_frames": 296,
+  "dropped": 0,
+  "blocked_first": 1,
+  "raised": 255,
+  "dist_low_med_median_over_scenes_m": 0.3232285477895599,
+  "dist_low_med_min_max_over_scenes_m": [
+   0.2974632788638972,
+   0.4098472157654034
+  ],
+  "rim_clear_min_low_min_m": 0.19574655571109453,
+  "cam_z_min_min_m": 0.13909547511298162,
+  "kinds": {
+   "plate": 19,
+   "bowl": 18
+  }
+ },
+ "T5": {
+  "scenes": 35,
+  "n_low_frames": 280,
+  "dropped": 0,
+  "blocked_first": 0,
+  "raised": 251,
+  "dist_low_med_median_over_scenes_m": 0.33082456536606364,
+  "dist_low_med_min_max_over_scenes_m": [
+   0.29974965452694935,
+   0.4092527965787821
+  ],
+  "rim_clear_min_low_min_m": 0.19828234147302798,
+  "cam_z_min_min_m": 0.08808901062939958,
+  "kinds": {
+   "plate": 17,
+   "bowl": 18
+  }
+ },
+ "T4": {
+  "scenes": 36,
+  "n_low_frames": 0,
+  "dropped": 0,
+  "blocked_first": 0,
+  "raised": 0,
+  "dist_low_med_median_over_scenes_m": null,
+  "dist_low_med_min_max_over_scenes_m": null,
+  "rim_clear_min_low_min_m": null,
+  "cam_z_min_min_m": 0.20359910570806475,
+  "kinds": {
+   "plate": 18,
+   "bowl": 18
+  }
+ },
+ "T2_plates": {
+  "scenes": 21,
+  "n_low": 168,
+  "raised": 140,
+  "dist_low_med_range_m": [
+   0.30787589397578213,
+   0.384886947121596
+  ],
+  "dist_low_med_median_m": 0.3402459186200842,
+  "dropped": 0,
+  "blocked_first": 2
+ },
+ "pilot_qa": {
+  "qa_T0_s902000": {
+   "n_frames": 24,
+   "kind": "plate",
+   "depth_clean_max_abs_diff_m": 8.0108642578125e-05,
+   "depth_clean_median_abs_diff_m": 0.0,
+   "mask_diff_pixels": 0,
+   "item_volume_max_abs_diff_ml": 0.0,
+   "exported_pose_max_abs_diff": 0.0,
+   "reproduces": true,
+   "conf2_share_stock_p50": 0.9663289388020833,
+   "conf2_share_low_p50": null,
+   "n_raised_for_rim": null,
+   "n_dropped": null,
+   "n_blocked_first_choice": null,
+   "min_frames_visible": 24,
+   "mean_visible_surface_frac": 0.8158468007191125
+  },
+  "qa_T0_s902001": {
+   "n_frames": 24,
+   "kind": "bowl",
+   "depth_clean_max_abs_diff_m": 9.953975677490234e-06,
+   "depth_clean_median_abs_diff_m": 0.0,
+   "mask_diff_pixels": 0,
+   "item_volume_max_abs_diff_ml": 0.0,
+   "exported_pose_max_abs_diff": 0.0,
+   "reproduces": true,
+   "conf2_share_stock_p50": 0.9686991373697916,
+   "conf2_share_low_p50": null,
+   "n_raised_for_rim": null,
+   "n_dropped": null,
+   "n_blocked_first_choice": null,
+   "min_frames_visible": 24,
+   "mean_visible_surface_frac": 0.7012829538116779
+  },
+  "qa_T0_s902004": {
+   "n_frames": 24,
+   "kind": "plate",
+   "depth_clean_max_abs_diff_m": 4.9814581871032715e-05,
+   "depth_clean_median_abs_diff_m": 0.0,
+   "mask_diff_pixels": 0,
+   "item_volume_max_abs_diff_ml": 0.0,
+   "exported_pose_max_abs_diff": 0.0,
+   "reproduces": true,
+   "conf2_share_stock_p50": 0.9651387532552083,
+   "conf2_share_low_p50": null,
+   "n_raised_for_rim": null,
+   "n_dropped": null,
+   "n_blocked_first_choice": null,
+   "min_frames_visible": 24,
+   "mean_visible_surface_frac": 0.6201823810135738
+  },
+  "qa_T2_s902000": {
+   "n_frames": 32,
+   "kind": "plate",
+   "depth_clean_max_abs_diff_m": 0.0001392364501953125,
+   "depth_clean_median_abs_diff_m": 0.0,
+   "mask_diff_pixels": 0,
+   "item_volume_max_abs_diff_ml": 0.0,
+   "exported_pose_max_abs_diff": 0.0,
+   "reproduces": false,
+   "conf2_share_stock_p50": 0.9665018717447917,
+   "conf2_share_low_p50": 0.6802876790364583,
+   "n_raised_for_rim": 1,
+   "n_dropped": 0,
+   "n_blocked_first_choice": 0,
+   "min_frames_visible": 32,
+   "mean_visible_surface_frac": 0.8746292124791216
+  },
+  "qa_T2_s902001": {
+   "n_frames": 32,
+   "kind": "bowl",
+   "depth_clean_max_abs_diff_m": 0.0018223226070404053,
+   "depth_clean_median_abs_diff_m": 0.0,
+   "mask_diff_pixels": 1,
+   "item_volume_max_abs_diff_ml": 0.0,
+   "exported_pose_max_abs_diff": 0.0,
+   "reproduces": false,
+   "conf2_share_stock_p50": 0.9686991373697916,
+   "conf2_share_low_p50": 0.7474466959635416,
+   "n_raised_for_rim": 8,
+   "n_dropped": 0,
+   "n_blocked_first_choice": 0,
+   "min_frames_visible": 29,
+   "mean_visible_surface_frac": 0.7036534677503298
+  },
+  "qa_T2_s902004": {
+   "n_frames": 32,
+   "kind": "plate",
+   "depth_clean_max_abs_diff_m": 4.9814581871032715e-05,
+   "depth_clean_median_abs_diff_m": 0.0,
+   "mask_diff_pixels": 0,
+   "item_volume_max_abs_diff_ml": 0.0,
+   "exported_pose_max_abs_diff": 0.0,
+   "reproduces": true,
+   "conf2_share_stock_p50": 0.96484375,
+   "conf2_share_low_p50": 0.7557474772135417,
+   "n_raised_for_rim": 8,
+   "n_dropped": 0,
+   "n_blocked_first_choice": 0,
+   "min_frames_visible": 32,
+   "mean_visible_surface_frac": 0.7343320720306014
+  },
+  "qa_T6_s902001": {
+   "n_frames": 64,
+   "kind": "bowl",
+   "depth_clean_max_abs_diff_m": 2.6553285121917725,
+   "depth_clean_median_abs_diff_m": 0.10959965735673904,
+   "mask_diff_pixels": 3875894,
+   "item_volume_max_abs_diff_ml": 0.0,
+   "exported_pose_max_abs_diff": 1.6959809528947534,
+   "reproduces": false,
+   "conf2_share_stock_p50": 0.9636433919270833,
+   "conf2_share_low_p50": null,
+   "n_raised_for_rim": 53,
+   "n_dropped": 0,
+   "n_blocked_first_choice": 2,
+   "min_frames_visible": 55,
+   "mean_visible_surface_frac": 0.7965313423504976
+  }
+ }
+}
