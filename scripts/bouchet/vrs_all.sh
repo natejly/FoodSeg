@@ -6,9 +6,9 @@
 # valdev run's (results/frozen/val), not re-run.  The frozen runner, scorer and famm_run run UNCHANGED from CODE; the whole-sealed-file check of the deployment (python -m eval.frozen_config verify) is the first job.
 # This script is the orchestration of scripts/bouchet/vfz_all.sh (MAIN/valdev) with (a) one chain per repeat and one root of its own per repeat ($V/rep2, $V/rep3; family M $V/rep2_m, $V/rep3_m), (b) logs, status and
 # outputs under $S/valrep/pipe, (c) T2 only (the repeats are low-ring captures; T0.txt holds the stock scans of the same scenes only because the scorer reads both lists), (d) the GPU stages pinned to gpu_h200, the GPU type
-# the existing T2 capture's GPU stages ran on (SAM 3 and vLLM numerics differ between GPU types: a repeat must not differ from the existing capture by the hardware), (e) every dependency `afterok` with
-# --kill-on-invalid-dep=yes: a failed stage stops the chain instead of scoring half a run (the failed job and its cancelled dependents show in the DONE table), the last job `done` runs after ALL chain jobs ended
-# (afterany) and writes $V/DONE: first line `RESULT=ALL_COMPLETED` or `RESULT=NOT_ALL_COMPLETED`, then the sacct table.  ONE wait: for the file $V/DONE.
+# the existing T2 capture's GPU stages ran on (SAM 3 and vLLM numerics differ between GPU types: a repeat must not differ from the existing capture by the hardware), (e) every dependency `afterok`: a failed stage
+# stops the chain instead of scoring half a run (its dependents stay pending as DependencyNeverSatisfied: resubmit the stage, re-link them with `scontrol update JobId=<dep> Dependency=afterok:<new id>`), the last job `done` runs after
+# ALL chain jobs ended (afterany) and writes $V/DONE: first line `RESULT=ALL_COMPLETED` or `RESULT=NOT_ALL_COMPLETED`, then the sacct table.  ONE wait: for the file $V/DONE.
 # Chain per repeat (R = 2 | 3):  verify (sealed hashes, lists, check) -> prep (CPU array, shipped-namer crops) -> gpu_a (8B namer, SAM 3 dump) -> mid (lift-a, bundle, CAP) -> gpu_b (A5, pass-B dump) -> fin (FROZEN1)
 #   -> kfb (kcal fallback) -> score (frozen_score rows) -> collect (per-item calorie inputs);  after kfb: mprep -> m (family M, array) -> mprice -> mscore -> mcollect.
 # env: V (default $S/valrep/pipe)  REPS ("2 3")  META ($V/meta/META.json)  SUMMARY ($S/valcap/lists/valcap_summary.json)  IDS_DIR ($S/valrep/lists: val_plates_rep<R>_ok.txt)  NSH (array size, 24)  THROTTLE (12 tasks of an array at a time)
@@ -41,11 +41,11 @@ on_err() {   # a failed submission: cancel what this run submitted and free the 
   rm -f "$V/.submitted"
 }
 [ "$DRY" = 1 ] || { trap on_err ERR; rm -f "$V/.submitted"; }
-KILL="--kill-on-invalid-dep=yes"
+KILL=${KILL:-}   # optional: KILL=--kill-on-invalid-dep=yes cancels the dependents of a failed job (default: they stay pending as DependencyNeverSatisfied and can be re-linked with scontrol, as the valdev chain did)
 CPUO="--nice=$NICE_CPU --account=cpsc4900 --partition=day"; GPUO="--nice=$NICE_GPU --partition=$GPU_PART"
 ARMS_RUN="CAP,FROZEN1"
 [ "$DRY" = 1 ] || mkdir -p "$V/logs"
-ALL=""; LASTS=""; CHAINTXT=""
+ALL=""; CHAINTXT=""
 for R in $REPS; do
   A=$V/rep$R; M=$V/rep${R}_m; LISTS=$V/lists_rep$R; IDS=$IDS_DIR/val_plates_rep${R}_ok.txt
   if [ "$DRY" != 1 ]; then
@@ -73,7 +73,6 @@ for R in $REPS; do
   J_MSCORE=$( export CODE=$CODE ROOT=$M PYMOD=eval.frozen_score TAG=mscore PYARGS="rows --root $M --out $M/score_rows --arms $ARMS_RUN --meta $META --variant iphone_v2"; sb --dependency=afterok:$J_MPRICE $KILL $CPUO --job-name=${JOBPFX}_mscore_r$R --time=02:00:00 $CODE/scripts/bouchet/vrs_py.sbatch )
   J_MCOL=$( export CODE=$CODE ROOT=$M PYMOD=eval.valdev_kcal TAG=mcollect PYARGS="collect --root $M --a5-root $A --meta $META --rows $M/score_rows --out $M/kcal --label M"; sb --dependency=afterok:$J_MSCORE $KILL $CPUO --job-name=${JOBPFX}_mcollect_r$R --time=02:00:00 $CODE/scripts/bouchet/vrs_py.sbatch )
   ALL="$ALL $J_VER $J_PREP $J_GA $J_MID $J_GB $J_FIN $J_KFB $J_SCORE $J_COL $J_MPREP $J_M $J_MPRICE $J_MSCORE $J_MCOL"
-  LASTS="$LASTS $J_COL $J_MCOL"
   CHAINTXT="${CHAINTXT}rep$R verify $J_VER\nrep$R prep $J_PREP\nrep$R gpu_a $J_GA\nrep$R mid $J_MID\nrep$R gpu_b $J_GB\nrep$R fin $J_FIN\nrep$R kfb $J_KFB\nrep$R score $J_SCORE\nrep$R collect $J_COL\nrep$R mprep $J_MPREP\nrep$R m $J_M\nrep$R mprice $J_MPRICE\nrep$R mscore $J_MSCORE\nrep$R mcollect $J_MCOL\n"
 done
 ALL_COMMA=$(echo $ALL | tr ' ' ',')
