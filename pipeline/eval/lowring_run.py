@@ -2,6 +2,7 @@
 
     python -m eval.lowring_run --list LIST --out ROOT --tag ARM --rungs B,P,NP [--shard i --nshards n] [--limit N]    (all other surfbias_run options pass through)
     python -m eval.lowring_run --check SCAN_DIR [SCAN_DIR ...]                                                         (GT-pose gate, no run)
+    python -m eval.lowring_run ... --vote-frac 0                                                                         (exploratory: carve min_votes = 2 whatever the number of frames)
 
 What it changes: the P / NP rungs of `eval.volseg_run.setup` take their GT camera poses from `eval.sam3d_synth_drift.gt_poses`, which regenerates the drift random walk for `len(rows)` frames and is exact only
 for a full scan of the generator's own frame list.  A low-ring scan IS a full scan of the generator's own (longer / changed) frame list, but the study must not rely on that: the adapter swaps in the spec-based
@@ -82,8 +83,19 @@ def install_spec_gt() -> None:
     D._lowring_patched = True
 
 
+def install_vote_frac(frac: float) -> None:
+    """Exploratory estimator variant (docs/LOW_RING.md amendment on the carve vote threshold): `foodscan.volume.CARVE_VOTE_FRAC` (shipped 0.05: a voxel is carved after max(2, ceil(0.05 x n_views)) votes, i.e. 2 for 24
+    / 32 frames, 3 for 48, 4 for 64, 5 for 96) is overridden at run time (module global read at call time; no file is edited, the pipeline fingerprint is unchanged).  frac 0 -> min_votes 2 for every scan length."""
+    import foodscan.volume as V
+    V.CARVE_VOTE_FRAC = float(frac)
+
+
 def main(argv=None) -> None:
     argv = list(sys.argv[1:] if argv is None else argv)
+    if "--vote-frac" in argv:
+        k = argv.index("--vote-frac")
+        install_vote_frac(float(argv[k + 1]))
+        del argv[k:k + 2]
     if argv and argv[0] == "--check":
         res = [check_scan(Path(p)) for p in argv[1:]]
         print(json.dumps(res, indent=1))
