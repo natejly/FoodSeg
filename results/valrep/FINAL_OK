@@ -1,0 +1,31 @@
+{
+ "by_recipe": {
+  "v1": {
+   "n": 50,
+   "repeats_failed": 1
+  },
+  "v2": {
+   "n": 45,
+   "repeats_failed": 3
+  }
+ },
+ "failure_classes": {
+  "e2_only": 4
+ },
+ "n_3valid": 92,
+ "n_failed_repeats": 4,
+ "n_ge2valid": 94,
+ "n_rep2_ok": 93,
+ "n_rep3_ok": 93,
+ "n_scenes": 95,
+ "ok": true,
+ "problems": [],
+ "sha256": {
+  "val_plates_3valid.txt": "21ad310c123a48607de63ba061ae000a9026106c66542d8e3902f58056e0c902",
+  "val_plates_ge2valid.txt": "2441e7f430baa0fc49bb6f605c18a56f601f8ffc733fc560bdd1fe5d83229554",
+  "val_plates_rep2_ok.txt": "3646be6dfd758fd02d9368c6ba597d2d81460c3351c22a7f0614e1bd1f85c94c",
+  "val_plates_rep3_ok.txt": "e24666ca688c5399242bff01dc1af44c1da80294960f3f2d977eef5e3006218c",
+  "val_plates_rep_failed.tsv": "ac37dfee80a9e281b017c011bc62fc860ee5ebfd849f57b8144bc0915bd81b23",
+  "valrep_summary.json": "dad669fc70943c2915fd45f4de6ecfbe507f387fc7a0536d5414fcdf67a94396"
+ }
+}

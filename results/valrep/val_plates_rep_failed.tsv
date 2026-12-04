@@ -1,0 +1,5 @@
+scene	rep	class	reason
+s992220	3	e2_only	qa_gate: synth.qa_gate on the repeat scan: ['E2_near_plane']
+s993213	2	e2_only	qa_gate: synth.qa_gate on the repeat scan: ['E2_near_plane']
+s993213	3	e2_only	qa_gate: synth.qa_gate on the repeat scan: ['E2_near_plane']
+s993225	2	e2_only	qa_gate: synth.qa_gate on the repeat scan: ['E2_near_plane']

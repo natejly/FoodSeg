@@ -1,9 +1,8 @@
 # VAL repeat captures: two more low-ring (T2) captures of each of the 95 validation plate scenes
 
-Status (2026-12-04, written at the hand-over to the finishing agent): section 1 (the definition of a repeat scan) was written and committed BEFORE any repeat was rendered (the commit that introduces this file contains no render, no result and no GPU job); sections 2 and later
-are appended after the validation and the production run and never edit section 1 (changes get a dated amendment at the end of section 1). Section 2 (validation on two scenes) is written; sections 3-4 (production counts, failures, capture-pair statistics) are
-filled when the production run has finished (`/home/nate/data/foodseg_main/valrep/STATUS.md` says what is left); sections 5-7 are complete. Track MAIN/valrep. **Generation and automatic QA only: no pipeline arm is run
-on these scans, no accuracy number exists.** Plates only (owner's rule). Simulated scans only (BlenderProc renders of MetaFood3D meshes, LiDAR profile `iphone_v2`). The validation scenes are NOT sealed (development set);
+Status (2026-12-04, 17:15 CST = 18:15 EST, the production run is finished): section 1 (the definition of a repeat scan) was written and committed BEFORE any repeat was rendered (the commit that introduces this file contains no render, no result and no GPU job); sections 2 and later
+are appended after the validation and the production run and never edit section 1 (changes get a dated amendment at the end of section 1). Section 2 (validation on two scenes), sections 3-4 (production counts, failures, lists, compute, space, capture-pair statistics) and
+sections 5-7 are complete: **92 of the 95 scenes have three valid T2 captures, 94 have at least two; 4 of the 190 repeats fail (E2_near_plane only).** Track MAIN/valrep. **Generation and automatic QA only, as of this commit: no pipeline arm has been run on these scans, no accuracy number exists.** Plates only (owner's rule). Simulated scans only (BlenderProc renders of MetaFood3D meshes, LiDAR profile `iphone_v2`). The validation scenes are NOT sealed (development set);
 nothing of the sealed CONFIRM set (`$S/frozen/confirm`, `$S/confirmcap`, any CONFIRM scene, any file listed under `files` in `results/confirm/sealed/SEAL.json`) is read or written.
 
 Why: the design study (`docs/AGENT_SYSTEM_DESIGN.md` section 4, `results/agentdesign/volume_where.md`) estimates that a consensus over three scans of one plate would bring the simulated median per-item error from about 10.0 %
@@ -134,16 +133,60 @@ On the existing stock / T2 pair (24 shared frames, same device) 64.7 % / 46.7 % 
 
 ## 3. Production run: counts, failures, lists
 
-PENDING_PRODUCTION_SECTION (to be filled when the controller has finished; what to put here and how is in `/home/nate/data/foodseg_main/valrep/STATUS.md`. At the time of the commit that introduced section 2 the production run was in progress: controller job 35735877, render wave 35735427 (12 tasks) running, 12 renders finished with return code 0 (the 4 validation pairs and 8 production pairs).)
+**Run.** All 190 (scene, repeat) pairs were rendered by the production controller `vrep_ctl` (job 35735877, code `code_bb7a453d`) through render array 35735427 (12 workers, `--nice=200`), the first controller (35735421) having been cancelled at 15:10 EST because its second wave (array 35735673, 5 tasks) would have put more than 12 render tasks in the queue; that array was cancelled while pending (0 s) and the claims of the running workers stayed valid. Renders ran from 15:01 to 17:28 EST (each of the 12 workers 1 h 52 min to 2 h 18 min); the post chain (`qagate` array 35746765, `qa`, `lists`, `e2cause`, `finalize` 35746769) took 13 min; `ctl/DONE` (17:41:08 EST, 2026-12-04): `COMPLETE pairs=190 scans=190 dead=0 backlog=0 qa_missing=0 n_3valid=92 n_ge2valid=94 failed_repeats=4 gpu_h=25.88`. The four validation renders of section 2 (array 35734555) are among the 190. The final consistency checks (`tools.valrep_finalize`: every scene has a verdict for both repeats, the lists agree with each other, with the failure table and with the summary, every listed repeat has its scan, no CONFIRM or non-validation id anywhere) found no problem (`FINAL_OK`, `ok: true`, `problems: []`), and the frozen runner's own preparation checks (`eval.valrep readiness`: layout, 32 frames, per-frame GT masks, `gt/points.npz`, scored GT items equal to the stock capture's) accept all 190 repeat scans (`readiness.json`: 190 checked, 0 with problems; the 4 failing repeats included).
+
+**3.1 Counts** (`results/valrep/valrep_summary.{json,md}`, `scene_table.tsv`).
+
+| | scenes (of 95) |
+|---|---|
+| with 3 valid T2 captures (the existing one + rep2 + rep3): `val_plates_3valid.txt` | **92** |
+| with at least 2 valid captures: `val_plates_ge2valid.txt` | **94** |
+| with exactly 2 (one repeat failed): s992220 (rep3 failed), s993225 (rep2 failed) | 2 |
+| with 1 (both repeats failed): s993213 | 1 |
+
+rep2: 93 of 95 pass every gate (`val_plates_rep2_ok.txt`), rep3: 93 of 95 (`val_plates_rep3_ok.txt`): 186 of 190 repeats pass, 4 fail. All 190 renders ended with return code 0, no pair died, none was retried (`dead=0`), every repeat has a scan.
+
+**3.2 Failures by class and reason (4 repeats; listed in `val_plates_rep_failed.tsv`, not redrawn).** All four are class `e2_only`: the only gate that failed is `synth.qa_gate` E2_near_plane (a frame whose smallest noise-free depth is below 0.06 m); no repeat failed any other gate (files, scene and sensor identity, provenance, camera path, GT-pose reconstruction). All offending frames are LOW frames (0-based frame numbers of the 32-frame scan, `val_plates_rep{2,3}_e2only.txt`); no frame of a repeat's orbit failed.
+
+| repeat | scene (recipe, stratum, items) | offending low frame(s) | smallest clean depth (m) | what the camera came close to (`val_plates_rep_e2_causes.md`) |
+|---|---|---|---|---|
+| rep3 | s992220 (v1, mixed, 5) | 26, 27 | 0.019 | table objects: a bottle (top 0.224 m, camera height 0.110 m, radius 0.337 m) at frame 26, a glass at frame 27 |
+| rep2 | s993213 (v2, duplicates, 4) | 25 | 0.045 | a bottle (top 0.229 m) |
+| rep3 | s993213 (v2, duplicates, 4) | 27 | 0.056 | a bottle (top 0.229 m) |
+| rep2 | s993225 (v2, duplicates, 6) | 25 | 0.055 | a glass (top 0.118 m, camera height 0.101 m) |
+
+The E2 cause analysis (the unchanged valcap analysis, `eval.valrep`'s `e2cause` stage) gives for all 4 repeats and all 5 offending frames a table object (distractor) as the deciding cause: bottle 3 frames, drinking glass 2; never a food item, the dish or the table itself. By recipe: v1 1 of 100 repeats, v2 3 of 90. Rate: 4 of 190 repeats (2.1 %); 3 of the 95 scenes have a failed repeat (3.2 %). The existing T2 captures of valcap failed E2 in 12 of 107 scenes (11.2 %, docs/VAL_CAPTURE.md section 2), but the 95 listed scenes are exactly those where the existing low-ring path was clear, so the two rates are not comparable and no difference between them is claimed. The passing repeats are not close calls: smallest clean depth over the 186 passing repeats median 0.130 m (quartiles 0.118-0.142, range 0.063-0.190 m; E2 fails below 0.06 m). Low frames moved by the clutter rule: 12 (in 9 repeats); low frames raised for the 0.20 m rim clearance: 1178 of 1520 (in 166 repeats): both equal the CPU dry-run plan of section 2 (12 and 1178). Dropping the offending low frames would re-admit the four repeats, as the sealed run's E2-only list does; that is not done here: a failed repeat is not repaired and the lists are conditional on a clear path in every capture they name.
+
+**3.3 Compute.** 190 renders, median 481 s per render (quartiles 384-558 s, range 273-929 s): 96 on H100 (median 552 s, 15.29 GPU-h) and 94 on RTX PRO 6000 Blackwell (median 380 s, 10.58 GPU-h). **GPU-hours 25.88** by render seconds (`render_times.tsv`, 190 renders) and **26.04** by `sacct` (elapsed of the 16 worker tasks that held a GPU: 4 validation + 12 production, `render_jobs_sacct.tsv`; the 17th line is the cancelled pending array), against the plan of about 23 GPU-h and the budget of 55 (the controller's cap was 45): 47 % of the budget. Controller events (`ctl.log`): 15:34:22 EST a GPU job of another track had waited 3 min for a GPU, render throttle lowered to 3; 16:05:03 EST no other track's GPU job had waited for 10 min, yield removed, throttle back to 12; every controller cycle from 15:40 to 17:13 EST counted 12 running render tasks. Code: renders of the validation `code_8f887579`, production renders, QA and lists `code_bb7a453d` (they differ in post-processing code only, section 6); commits of the track 70254777 (definition, before any render) to 9f7310f4.
+
+**3.4 Space.** Per repeat root (95 scenes each): scans 2.8 GB (about 30 MB per capture), raw frames 34 GB (35.37 / 35.35 million kB, about 0.36 GB per capture); the whole `$S/valrep` tree was 73.2 GiB. After the QA, the readiness check and `FINAL_OK` had passed, the raw frames of both roots were deleted on 2026-12-04 (about 16:55 CST, 17:55 EST; `rm -rf $S/valrep/rep2/raw $S/valrep/rep3/raw`; no sensor variants are needed for the repeats): **67.4 GiB freed** (33.7 GiB per root; `du -sk` of `$S/valrep` 76 741 007 kB before, 6 028 428 kB after = 5.75 GiB). The scans and specs are untouched; a new finalize or sensor variant of a repeat now needs a re-render. Scratch is purged after 30 days (about 2027-01-03).
 
 ## 4. How the repeats differ from the existing T2 captures (all scenes)
 
-PENDING_PAIR_SECTION (to be filled from the `capture pair` quantiles of `valrep_summary.md` when the production run has finished; compare with the two-scene numbers of section 2.)
+The informational per-repeat quantities of section 1.5 (not gates), for the 190 repeats against the existing T2 capture of the same scene (`results/valrep/valrep_summary.md` "capture pair", `scene_table.tsv`); each value is the per-repeat median over its frames, then summarised over the repeats. The four validation repeats of section 2 are among the 190.
+
+| quantity (repeat vs existing T2 unless stated) | 190 repeats: median (quartiles) [range] | four validation repeats, section 2 |
+|---|---|---|
+| start-azimuth offset, absolute (deg) | 78.7 (31.8-139.1) [0.6-179.7] | 54.4, 160.4, 178.1, 4.2 |
+| path difference after undoing the offset: position (mm) | 28.2 (24.8-32.4) [17.9-43.7] | 29.7, 27.2, 24.9, 23.8 |
+| path difference after undoing the offset: viewing direction (deg) | 4.56 (4.16-5.03) [3.21-6.72] | 4.95, 4.11, 4.30, 4.80 |
+| drift transform difference: translation (mm) | 17.1 (11.7-23.2) [4.1-55.5] | 16.3, 17.3, 27.0, 31.4 |
+| drift transform difference: rotation (deg) | 3.46 (1.95-4.94) [0.63-12.6] | 4.37, 6.19, 2.39, 2.39 |
+| drift translation, repeat / existing T2 (mm) | 11.1 (7.3-16.8) [1.4-36.8] / 11.3 (7.6-16.5) [1.8-44.2] | repeat 14.3, 7.3, 11.3, 9.1; existing 13.9 (s992200), 21.2 (s993200) |
+| drift rotation, repeat / existing T2 (deg) | 2.38 (1.46-3.56) [0.36-11.0] / 2.40 (1.50-3.67) [0.49-7.33] | repeat 2.10, 1.62, 0.90, 1.22; existing 4.57, 2.60 |
+| scene-mean luminance ratio repeat / existing T2 | 0.999 (0.990-1.007) [0.944-1.044] | 0.987, 0.997, 1.002, 0.994 |
+| error std of the confidence-2 depth pixels, repeat / existing T2 (mm, median per frame) | 2.53 (2.21-3.16) [1.69-72.7] / 2.51 (2.20-3.21) [1.67-72.9] | 1.913, 1.879 / 1.870 (s992200); 2.185, 2.232 / 2.220 (s993200) |
+| low-confidence share of the depth pixels, repeat / existing T2 | 0.036 (0.010-0.043) [0.009-0.062] / 0.034 (0.010-0.042) [0.009-0.060] | 0.037-0.038 / 0.037; 0.010 / 0.010 |
+
+* **The camera path is a new path, not a copy.** After undoing the start-azimuth rotation the hand-held path still differs by a median 28.2 mm in position and 4.6 deg in viewing direction; the smallest median differences of any repeat are 17.9 mm and 3.2 deg, so even a repeat whose start azimuth lies close to the existing one (offset 0.6 deg at the smallest) is a different path. The offsets themselves cover the whole half circle (a uniform draw has a median absolute offset of 90 deg; the 190 draws have 78.7 deg).
+* **The pose drift is an independent realisation of the same size class.** Repeat and existing drift have the same medians (11.1 vs 11.3 mm, 2.38 vs 2.40 deg) and quartiles; the difference between the two realisations is 17.1 mm and 3.46 deg, about the size independent walks of that size would differ by (square root of 2 times the repeat's own median is 15.7 mm and 3.4 deg: a rough check, not a test).
+* **Exposure and sensor noise: no scan-level shift.** The luminance ratio is centred on 1 (median 0.999, range 0.944-1.044); the marginal depth-noise statistics of the repeats equal those of the existing captures in median, quartiles and maximum (2.53 vs 2.51 mm, 0.036 vs 0.034 low-confidence share; the heavy tail has the same maximum, 72.7 vs 72.9 mm), as expected when the device parameters are held and the per-frame realisations are fresh.
+* **The two validation scenes were typical.** Every value of the four validation repeats lies inside the range of the 190 (table); the production run adds the distribution, not a different picture. What it cannot add: the same-path control with fresh noise (2.4 (c)) and the persistent-bias comparison with its negative control (2.5) were run on two scenes and rep2 only and are not repeated at scale.
 
 ## 5. What a later agent must run to score the pipeline on the repeats
 
 **Roots (cluster, `S=/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36`).** Capture 1 = the existing T2 capture `$S/valcap/T2/{specs,scans}/<sid>` (scored by MAIN/valdev: `docs/VAL_DEV_TABLE.md`, results in `results/frozen/val/` once that track has committed them); capture 2 = `$S/valrep/rep2/{specs,scans}/<sid>`; capture 3 =
-`$S/valrep/rep3/{specs,scans}/<sid>` (same layout as the existing T2 scans: 32 frames, generator sensor `iphone_v2`, `gt/` with masks, clean depth and labelled points, `raw/<sid>` kept, no sensor variants); the stock 24-frame capture is `$S/nightgen2/gen/scans/<sid>` (read-only).
+`$S/valrep/rep3/{specs,scans}/<sid>` (same layout as the existing T2 scans: 32 frames, generator sensor `iphone_v2`, `gt/` with masks, clean depth and labelled points; the raw frames `raw/<sid>` were deleted after the QA on 2026-12-04, section 3.4; no sensor variants); the stock 24-frame capture is `$S/nightgen2/gen/scans/<sid>` (read-only).
 Scratch is purged after 30 days (about 2027-01-03): copy what is needed.
 
 **Lists (scene ids, one per line; repo `results/valrep/`, cluster `$S/valrep/lists/`).** `val_plates_rep2_ok.txt` and `val_plates_rep3_ok.txt`: the scenes whose repeat passes every gate (score repeat k on exactly these); `val_plates_3valid.txt`: both repeats pass,
@@ -187,10 +230,10 @@ NORENDER=1 NSHARD=8 bash $CODE/scripts/bouchet/vrep_chain.sh          # qagate a
 # stages one by one (env CODE, OUT, STAGE): dry | drycheck | qagate (--array, SHARDS=N) | qa | lists | e2cause | readiness | finalize | validate | valreport
 # copy the small result files into the repo (explicit paths when committing)
 bash scripts/bouchet/vrep_fetch.sh
-# space: du -sh $S/valrep/rep2/scans $S/valrep/rep2/raw ...; the raw frames (about 0.35 GB per scene) are only needed to re-finalize / make sensor variants and can be deleted with
-#   rm -rf $S/valrep/rep2/raw $S/valrep/rep3/raw        (nothing reads them; a new sensor variant then needs a re-render)
+# space: du -sh $S/valrep/rep2/scans ...; the raw frames (about 0.36 GB per capture) were only needed to re-finalize / make sensor variants: deleted on 2026-12-04 after the QA (section 3.4, 67.4 GiB freed; was
+#   rm -rf $S/valrep/rep2/raw $S/valrep/rep3/raw); a new finalize or sensor variant of a repeat now needs a re-render
 ```
-Where things are on the cluster: captures `$S/valrep/rep{2,3}/{specs,scans,raw}/<sid>`, QA `$S/valrep/qa/rep{2,3}/<sid>.json` and `$S/valrep/qa_gate/rep{2,3}/`, lists `$S/valrep/lists/`, dry run `$S/valrep/dry`, validation `$S/valrep/valcheck` (control scans) and `$S/valrep/valdir`, controller log `$S/valrep/ctl/ctl.log`, render account `$S/valrep/state/render_times.tsv`, code `$S/valrep/code_<sha8>`, STATUS `$S/valrep/STATUS.md`.
+Where things are on the cluster: captures `$S/valrep/rep{2,3}/{specs,scans}/<sid>` (`raw/` deleted, section 3.4), QA `$S/valrep/qa/rep{2,3}/<sid>.json` and `$S/valrep/qa_gate/rep{2,3}/`, lists `$S/valrep/lists/`, dry run `$S/valrep/dry`, validation `$S/valrep/valcheck` (control scans) and `$S/valrep/valdir`, controller log `$S/valrep/ctl/ctl.log`, render account `$S/valrep/state/render_times.tsv`, code `$S/valrep/code_<sha8>`, STATUS `$S/valrep/STATUS.md`.
 
 ## 7. Not verified / limits
 

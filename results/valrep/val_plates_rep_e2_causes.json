@@ -1,0 +1,170 @@
+{
+ "errors": {},
+ "frame_cause_counts": {
+  "table_object": 5
+ },
+ "frame_kind_counts": {
+  "low_frame": 5
+ },
+ "n_analysed": 4,
+ "n_failing_repeats": 4,
+ "primary_cause_counts": {
+  "table_object": 4
+ },
+ "scenes": {
+  "rep2/s993213": {
+   "class": "e2_only",
+   "distractors": [
+    {
+     "name": "bottle",
+     "radius_m": 0.2550269518610785,
+     "top_m": 0.22927598960879814
+    },
+    {
+     "name": "mug",
+     "radius_m": 0.29304982460453866,
+     "top_m": 0.09380989082339775
+    }
+   ],
+   "frames": [
+    {
+     "camera_height_m": 0.1290802210516338,
+     "camera_radius_m": 0.2946329607202347,
+     "cause": "table_object",
+     "frame": 25,
+     "kind": "low_frame",
+     "majority_cause": "table_object",
+     "min_depth_m": 0.04532187432050705,
+     "object": "bottle",
+     "object_top_m": 0.22927598960879814,
+     "radial_gap_m": 0.04625726793602472
+    }
+   ],
+   "n_distractors": 2,
+   "n_offending_frames": 1,
+   "primary_cause": "table_object",
+   "recipe": "v2"
+  },
+  "rep2/s993225": {
+   "class": "e2_only",
+   "distractors": [
+    {
+     "name": "napkin",
+     "radius_m": 0.23054844919001294,
+     "top_m": 0.005554054920843821
+    },
+    {
+     "name": "spoon",
+     "radius_m": 0.26085811797527436,
+     "top_m": 0.00699511641757844
+    },
+    {
+     "name": "glass",
+     "radius_m": 0.2296817393722317,
+     "top_m": 0.11827299470203279
+    }
+   ],
+   "frames": [
+    {
+     "camera_height_m": 0.10069369095615528,
+     "camera_radius_m": 0.30875868357293834,
+     "cause": "table_object",
+     "frame": 25,
+     "kind": "low_frame",
+     "majority_cause": "table_object",
+     "min_depth_m": 0.05457115173339844,
+     "object": "glass",
+     "object_top_m": 0.11827299470203279,
+     "radial_gap_m": 0.055160961065018
+    }
+   ],
+   "n_distractors": 3,
+   "n_offending_frames": 1,
+   "primary_cause": "table_object",
+   "recipe": "v2"
+  },
+  "rep3/s992220": {
+   "class": "e2_only",
+   "distractors": [
+    {
+     "name": "glass",
+     "radius_m": 0.2937393199676135,
+     "top_m": 0.12916088964624284
+    },
+    {
+     "name": "bottle",
+     "radius_m": 0.3116827286268703,
+     "top_m": 0.2240215029923427
+    }
+   ],
+   "frames": [
+    {
+     "camera_height_m": 0.11047161701162884,
+     "camera_radius_m": 0.3371968436694023,
+     "cause": "table_object",
+     "frame": 26,
+     "kind": "low_frame",
+     "majority_cause": "table_object",
+     "min_depth_m": 0.019421100616455078,
+     "object": "bottle",
+     "object_top_m": 0.2240215029923427,
+     "radial_gap_m": 0.01978457086952845
+    },
+    {
+     "camera_height_m": 0.12327566796741563,
+     "camera_radius_m": 0.3262765104464923,
+     "cause": "table_object",
+     "frame": 27,
+     "kind": "low_frame",
+     "majority_cause": "table_object",
+     "min_depth_m": 0.02962183952331543,
+     "object": "glass",
+     "object_top_m": 0.12916088964624284,
+     "radial_gap_m": 0.028953562897623186
+    }
+   ],
+   "n_distractors": 2,
+   "n_offending_frames": 2,
+   "primary_cause": "table_object",
+   "recipe": "v1"
+  },
+  "rep3/s993213": {
+   "class": "e2_only",
+   "distractors": [
+    {
+     "name": "bottle",
+     "radius_m": 0.2550269518610785,
+     "top_m": 0.22927598960879814
+    },
+    {
+     "name": "mug",
+     "radius_m": 0.29304982460453866,
+     "top_m": 0.09380989082339775
+    }
+   ],
+   "frames": [
+    {
+     "camera_height_m": 0.10534700732454158,
+     "camera_radius_m": 0.30961550740304544,
+     "cause": "table_object",
+     "frame": 27,
+     "kind": "low_frame",
+     "majority_cause": "table_object",
+     "min_depth_m": 0.056149620562791824,
+     "object": "bottle",
+     "object_top_m": 0.22927598960879814,
+     "radial_gap_m": 0.05567030985806265
+    }
+   ],
+   "n_distractors": 2,
+   "n_offending_frames": 1,
+   "primary_cause": "table_object",
+   "recipe": "v2"
+  }
+ },
+ "table_object_counts": {
+  "bottle": 3,
+  "glass": 2
+ },
+ "threshold_m": 0.06
+}

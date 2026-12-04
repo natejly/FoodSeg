@@ -1,0 +1,35 @@
+{
+ "n_scenes": 2,
+ "rep": 2,
+ "scenes": {
+  "s993213": {
+   "n_frames": 32,
+   "n_offending_frames": 1,
+   "n_offending_low_frames": 1,
+   "offending_frames": [
+    {
+     "frame": 25,
+     "kind": "low_frame",
+     "min_clean_depth_m": 0.04532187432050705
+    }
+   ],
+   "scene_min_clean_depth_m": 0.04532187432050705
+  },
+  "s993225": {
+   "n_frames": 32,
+   "n_offending_frames": 1,
+   "n_offending_low_frames": 1,
+   "offending_frames": [
+    {
+     "frame": 25,
+     "kind": "low_frame",
+     "min_clean_depth_m": 0.05457115173339844
+    }
+   ],
+   "scene_min_clean_depth_m": 0.05457115173339844
+  }
+ },
+ "scenes_with_offending_orbit_frame": [],
+ "scenes_without_offending_low_frame": [],
+ "threshold_m": 0.06
+}

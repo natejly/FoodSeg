@@ -1,0 +1,17 @@
+35734555_0|vrep_render|gpu_h100|COMPLETED|0:0|00:18:06|a1127u21n01|billing=150,cpu=8,gres/gpu:h100=1,gres/gpu=1,mem=32G,node=1
+35734555_1|vrep_render|gpu_h100|COMPLETED|0:0|00:09:55|a1127u09n01|billing=150,cpu=8,gres/gpu:h100=1,gres/gpu=1,mem=32G,node=1
+35734555_2|vrep_render|gpu_h100|COMPLETED|0:0|00:08:43|a1127u09n01|billing=150,cpu=8,gres/gpu:h100=1,gres/gpu=1,mem=32G,node=1
+35734555_3|vrep_render|gpu_rtx6000|COMPLETED|0:0|00:00:03|a1112u21n01|billing=65,cpu=8,gres/gpu:rtx_pro_6000_blackwell=1,gres/gpu=1,mem=32G,node=1
+35735427_0|vrep_render|gpu_rtx6000|COMPLETED|0:0|02:17:44|a1112u21n01|billing=65,cpu=8,gres/gpu:rtx_pro_6000_blackwell=1,gres/gpu=1,mem=32G,node=1
+35735427_1|vrep_render|gpu_rtx6000|COMPLETED|0:0|02:12:33|a1112u21n01|billing=65,cpu=8,gres/gpu:rtx_pro_6000_blackwell=1,gres/gpu=1,mem=32G,node=1
+35735427_2|vrep_render|gpu_rtx6000|COMPLETED|0:0|02:17:42|a1112u21n01|billing=65,cpu=8,gres/gpu:rtx_pro_6000_blackwell=1,gres/gpu=1,mem=32G,node=1
+35735427_3|vrep_render|gpu_h100|COMPLETED|0:0|02:14:35|a1127u05n01|billing=150,cpu=8,gres/gpu:h100=1,gres/gpu=1,mem=32G,node=1
+35735427_4|vrep_render|gpu_h100|COMPLETED|0:0|02:15:05|a1127u09n01|billing=150,cpu=8,gres/gpu:h100=1,gres/gpu=1,mem=32G,node=1
+35735427_5|vrep_render|gpu_h100|COMPLETED|0:0|02:15:33|a1127u09n01|billing=150,cpu=8,gres/gpu:h100=1,gres/gpu=1,mem=32G,node=1
+35735427_6|vrep_render|gpu_h100|COMPLETED|0:0|02:12:44|a1127u21n01|billing=150,cpu=8,gres/gpu:h100=1,gres/gpu=1,mem=32G,node=1
+35735427_7|vrep_render|gpu_h100|COMPLETED|0:0|01:59:08|a1127u21n01|billing=150,cpu=8,gres/gpu:h100=1,gres/gpu=1,mem=32G,node=1
+35735427_8|vrep_render|gpu_rtx6000|COMPLETED|0:0|01:55:07|a1112u09n01|billing=65,cpu=8,gres/gpu:rtx_pro_6000_blackwell=1,gres/gpu=1,mem=32G,node=1
+35735427_9|vrep_render|gpu_rtx6000|COMPLETED|0:0|01:56:44|a1112u09n01|billing=65,cpu=8,gres/gpu:rtx_pro_6000_blackwell=1,gres/gpu=1,mem=32G,node=1
+35735427_10|vrep_render|gpu_h100|COMPLETED|0:0|01:56:31|a1127u19n01|billing=150,cpu=8,gres/gpu:h100=1,gres/gpu=1,mem=32G,node=1
+35735427_11|vrep_render|gpu_h100|COMPLETED|0:0|01:52:07|a1127u27n01|billing=150,cpu=8,gres/gpu:h100=1,gres/gpu=1,mem=32G,node=1
+35735673_[0-4%5]|vrep_render|gpu_rtx6000,gpu_h100|CANCELLED by 34913|0:0|00:00:00|None assigned|
