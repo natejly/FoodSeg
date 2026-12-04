@@ -1,0 +1,28 @@
+# surfbias local STATUS (MAIN)
+- 2026-12-03 09:35 resumed after session restart. Smoke test OK (B, NP: budget sums exact, NP ICP offset 0.25 mm / 0.02 deg so identity frame is valid).
+- Run: /home/nate/data/foodseg_main/surfbias/resume.sh LIST TAG --rungs ...  (5 shards, nice 15, resumable: skips existing JSON). Outputs out/<tag>/<rung>/<set>/<scene>.json.
+- Running: tag stock, local_all.txt (40 DEV), rungs B,NP,P,NPJ,PJ. Done at start: 5 scenes per rung.
+- Next: eval.surfbias_agg on out/stock -> results/surfbias/dev; then dish arms (--arm a_p70 / oracle_s), fixes, nightgen train (35 local).
+- all 5 rungs x 40 scenes done; aggregating
+- 10:01 12 B scenes with carve gate off (plane closing) re-run with plane-path capture (mesh_closing component)
+- 10:03 stock budget done (5 rungs x 40); agg in results/surfbias/{dev,dev_PJ,dev_NPJ}. chain.sh running dish arms a_p70, oracle_s at B,NP,P (resumable: rerun chain.sh).
+- 10:04 step 1-2 committed (docs/SURFACE_BIAS.md, results/surfbias/dev*), COORDINATION entry written. Remaining: dish arms (chain.sh), nightgen train 35 scenes (tag ng_train, rungs B,NP), fix fit (eval.surfbias_fix) grouped CV, doc sections 4-5.
+- 10:16 code: survivor features (ft_*), hf, sigma in rows; chain2.sh queued: tag f1 (DEV-40 with features) then tag ng (nightgen train 35), rungs B,NP,P. Fix pre-declaration next (docs section 0.7).
+- 10:18 pre-declaration 0.7 committed (hfix arms). waiting for chain/chain2 (a_p70, oracle_s, f1, ng)
+- 10:19 arm a_p70 done (B,NP,P)
+- 10:36 arm oracle_s done (B,NP,P)
+- 10:39 dish arms done; results/surfbias/dish committed. waiting f1, ng
+- 10:52 tag f1 done (B,NP,P)
+- 11:08 tag ng done (B,NP,P)
+- 11:08 FROZEN Hb + keep shell (committed) ; running DEV check
+- 11:10 fix arms v2 done + committed (sections 4-5). Remaining: robustness (recipe-v2/lidar_v3: no local scenes), held-out pending.
+- 12:34 joint-target follow-up: view/overhang features added to rows (cam_az/el, ft_ov_ratio, ft_extrap_ml...), chain3.sh reruns tags f2 (DEV-40) and ng2 (nightgen train) rungs B,NP,P. Old tags f1/ng/stock untouched. Pre-declaration (section 0.8) next, before scoring.
+- 12:36 0.8 committed; waiting chain3 (f2, ng2) then eval.surfbias_joint --freeze-only, commit, then DEV check
+- 12:54 tag f2 done (B,NP,P)
+- 13:20 tag ng2 done (B,NP,P)
+- 13:20 joint model FROZEN (view) committed; DEV check next
+- 13:21 joint target done and committed (section 5b, results/surfbias/joint). COORDINATION entry written.
+- 16:16 jitter x sensor: submitted sb_jit_* jobs 35629111-35629118 (cluster, out $S/surfbias/jit); next: wait, aggregate with eval.surfbias_jit_agg (copy JSONs local), H_jit verdict, pin diagnostic only if holds
+- 16:27 PJ result: H_jit not supported; smooth arms submitted (sb_jit_ps*), pin diag not run
+- 16:37 jitter x sensor test done and committed (98f84c2c + wording), COORDINATION entry written
+- 16:54 FARFIX bug fixed + audited + documented (docs section 8), COORDINATION entry written

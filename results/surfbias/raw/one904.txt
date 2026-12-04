@@ -1,0 +1,1 @@
+segbench	/home/nate/data/foodseg/scans/s901004

@@ -1,0 +1,12 @@
+segbench	/home/nate/data/foodseg/scans/s901003
+segbench	/home/nate/data/foodseg/scans/s901004
+segbench	/home/nate/data/foodseg/scans/s901008
+segbench	/home/nate/data/foodseg/scans/s902000
+segbench	/home/nate/data/foodseg/scans/s902005
+segbench	/home/nate/data/foodseg/scans/s902009
+segbench	/home/nate/data/foodseg/scans/s902024
+segbench	/home/nate/data/foodseg/scans/s902033
+segbench	/home/nate/data/foodseg/scans/s902036
+segbench	/home/nate/data/foodseg/scans/s902041
+segbench	/home/nate/data/foodseg/scans/s902044
+segbench	/home/nate/data/foodseg/scans/s902057

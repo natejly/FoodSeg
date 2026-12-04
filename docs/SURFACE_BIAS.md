@@ -101,6 +101,7 @@ Repeat the headline B / NP budgets on recipe-v2 nightgen scenes (`recipe: v2` in
 
 ## 2. The budget (DEV, 40 scenes, GT masks, oracle names, learned correction off; median [scene-clustered 95 % CI], % of the item's true volume)
 Files: `results/surfbias/dev/budget.{md,json}` (B, P, NP, strata, Spearman matrices, paired rung changes), `dev_PJ/`, `dev_NPJ/`. Per-item rows (components in mL, areas, offsets): `/home/nate/data/foodseg_main/surfbias/out/stock/<rung>/*/<scene>.json`. Rows sum to the item's signed error to 1e-14 mL (`check_sum`). N: B 121 items, P and NP 122 (items owned by more than one GT item are skipped; none were at P / NP).
+Committed copy of all per-item rows (`out/`, `jit/`) and of the study's logs, same relative paths, sha256 manifest with the scratch file times: `results/surfbias/raw/` (see its README.md).
 
 | component | rung B | rung P (GT poses) | rung NP (GT poses + clean depth) |
 |---|---|---|---|
