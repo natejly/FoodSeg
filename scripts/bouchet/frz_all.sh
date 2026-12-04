@@ -13,10 +13,10 @@
 # Per-scene limit: eval.frozen_config.SCENE_LIMIT_S (CPU cell 3600 s, GPU scan 7200 s); a time-out is a pipeline failure.  Job wall limits are sized for 300 scenes (docs/FROZEN_AUDIT.md section 6).
 # env: NSH (array size, default 28)  ARMSET (all | variant: BASE + FROZEN1 only, no GTM / ORN, no oracle prompts = the sensor variants S1 / S2 | base: BASE only, stock scans: S9)
 #      AFTER (job id this chain waits for, afterany: used by frz_confirm.sh to run the roots one after the other)  CAPS ("T0,T2")  VARIANT (sensor tag for the scorer, default iphone_v2)
-#      SCORE_ARGS (extra arguments of frozen_score all)  CPU_TIME GPUA_TIME GPUB_TIME KFB_TIME (wall limits)  FROM (DEV only: resume a chain whose first stages are done)
+#      JOBPFX (Slurm job-name prefix, default frz; the audit rehearsal uses aud)  SCORE_ARGS (extra arguments of frozen_score all)  CPU_TIME GPUA_TIME GPUB_TIME KFB_TIME (wall limits)  FROM (DEV only: resume a chain whose first stages are done)
 set -euo pipefail
 CODE=${1:?CODE}; ROOT=${2:?ROOT}; LISTDIR=${3:?LISTDIR}; SEAL=${4:-}
-NSH=${NSH:-28}; ARMSET=${ARMSET:-all}; export CAPS=${CAPS:-T0,T2}; VARIANT=${VARIANT:-iphone_v2}
+NSH=${NSH:-28}; JOBPFX=${JOBPFX:-frz}; ARMSET=${ARMSET:-all}; export CAPS=${CAPS:-T0,T2}; VARIANT=${VARIANT:-iphone_v2}
 CPU_TIME=${CPU_TIME:-12:00:00}; GPUA_TIME=${GPUA_TIME:-10:00:00}; GPUB_TIME=${GPUB_TIME:-06:00:00}; KFB_TIME=${KFB_TIME:-04:00:00}
 P=/nfs/roberts/project/cpsc4900/cpsc4900_njl36; S=/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36
 mkdir -p "$ROOT/lists" "$S/frozen/logs"
@@ -49,13 +49,13 @@ ORDER="verify prep gpu_a mid gpu_b fin kfb score"
 inc() { local f=0; for x in $ORDER; do [ "$x" = "$FROM" ] && f=1; [ "$x" = "$1" ] && { echo $f; return; }; done; }
 dep() { [ -n "${PREV:-}" ] && echo "--dependency=$1:$PREV" || echo ""; }
 PREV="${AFTER:-}"; DEPK=afterany
-if [ "$(inc verify)" = 1 ]; then PREV=$($SB $(dep afterany) --job-name=frz_verify --account=cpsc4900 --partition=day --time=00:30:00 --output=$S/frozen/logs/%x-%j.out --wrap "$VER_CMD"); j0=$PREV; DEPK=afterok; else j0=-; fi
-if [ "$(inc prep)" = 1 ]; then PREV=$(STAGES="$PREP_STAGES" ARMS="$PREP_ARMS" $SB $(dep $DEPK) --array=0-$((NSH-1)) --time=$CPU_TIME --job-name=frz_prep $CODE/scripts/bouchet/frz_cpu.sbatch); DEPK=afterany; fi; j1=$PREV
-if [ "$(inc gpu_a)" = 1 ]; then PREV=$(MODE=a $SB $(dep $DEPK) --time=$GPUA_TIME --job-name=frz_gpu_a $CODE/scripts/bouchet/frz_gpu.sbatch); DEPK=afterany; fi; j2=$PREV
-if [ "$(inc mid)" = 1 ]; then PREV=$(STAGES="lift-a bundle run" ARMS="$MID_ARMS" $SB $(dep $DEPK) --array=0-$((NSH-1)) --time=$CPU_TIME --job-name=frz_mid $CODE/scripts/bouchet/frz_cpu.sbatch); DEPK=afterany; fi; j3=$PREV
-if [ "$(inc gpu_b)" = 1 ] && [ "$ARMSET" != base ]; then PREV=$(MODE=b $SB $(dep $DEPK) --time=$GPUB_TIME --job-name=frz_gpu_b $CODE/scripts/bouchet/frz_gpu.sbatch); DEPK=afterany; fi; j4=$PREV
-if [ "$(inc fin)" = 1 ] && [ -n "$FIN_ARMS" ]; then PREV=$(STAGES="run" ARMS="$FIN_ARMS" $SB $(dep $DEPK) --array=0-$((NSH-1)) --time=$CPU_TIME --job-name=frz_fin $CODE/scripts/bouchet/frz_cpu.sbatch); DEPK=afterany; fi; j5=$PREV
-if [ "$(inc kfb)" = 1 ]; then PREV=$(MODE=kfb ARMS="$KFB_ARMS" $SB $(dep $DEPK) --time=$KFB_TIME --job-name=frz_kfb $CODE/scripts/bouchet/frz_gpu.sbatch); DEPK=afterany; fi; j6=$PREV
-if [ "$(inc score)" = 1 ]; then PREV=$(SCORE_ARGS="$SC_ARMS $SCORE_EXTRA ${SCORE_ARGS:-}" $SB $(dep $DEPK) --job-name=frz_score $CODE/scripts/bouchet/frz_score.sbatch); fi; j7=$PREV
+if [ "$(inc verify)" = 1 ]; then PREV=$($SB $(dep afterany) --job-name=${JOBPFX}_verify --account=cpsc4900 --partition=day --time=00:30:00 --output=$S/frozen/logs/%x-%j.out --wrap "$VER_CMD"); j0=$PREV; DEPK=afterok; else j0=-; fi
+if [ "$(inc prep)" = 1 ]; then PREV=$(STAGES="$PREP_STAGES" ARMS="$PREP_ARMS" $SB $(dep $DEPK) --array=0-$((NSH-1)) --time=$CPU_TIME --job-name=${JOBPFX}_prep $CODE/scripts/bouchet/frz_cpu.sbatch); DEPK=afterany; fi; j1=$PREV
+if [ "$(inc gpu_a)" = 1 ]; then PREV=$(MODE=a $SB $(dep $DEPK) --time=$GPUA_TIME --job-name=${JOBPFX}_gpu_a $CODE/scripts/bouchet/frz_gpu.sbatch); DEPK=afterany; fi; j2=$PREV
+if [ "$(inc mid)" = 1 ]; then PREV=$(STAGES="lift-a bundle run" ARMS="$MID_ARMS" $SB $(dep $DEPK) --array=0-$((NSH-1)) --time=$CPU_TIME --job-name=${JOBPFX}_mid $CODE/scripts/bouchet/frz_cpu.sbatch); DEPK=afterany; fi; j3=$PREV
+if [ "$(inc gpu_b)" = 1 ] && [ "$ARMSET" != base ]; then PREV=$(MODE=b $SB $(dep $DEPK) --time=$GPUB_TIME --job-name=${JOBPFX}_gpu_b $CODE/scripts/bouchet/frz_gpu.sbatch); DEPK=afterany; fi; j4=$PREV
+if [ "$(inc fin)" = 1 ] && [ -n "$FIN_ARMS" ]; then PREV=$(STAGES="run" ARMS="$FIN_ARMS" $SB $(dep $DEPK) --array=0-$((NSH-1)) --time=$CPU_TIME --job-name=${JOBPFX}_fin $CODE/scripts/bouchet/frz_cpu.sbatch); DEPK=afterany; fi; j5=$PREV
+if [ "$(inc kfb)" = 1 ]; then PREV=$(MODE=kfb ARMS="$KFB_ARMS" $SB $(dep $DEPK) --time=$KFB_TIME --job-name=${JOBPFX}_kfb $CODE/scripts/bouchet/frz_gpu.sbatch); DEPK=afterany; fi; j6=$PREV
+if [ "$(inc score)" = 1 ]; then PREV=$(SCORE_ARGS="$SC_ARMS $SCORE_EXTRA ${SCORE_ARGS:-}" $SB $(dep $DEPK) --job-name=${JOBPFX}_score $CODE/scripts/bouchet/frz_score.sbatch); fi; j7=$PREV
 echo "chain: verify $j0 prep $j1 gpu_a $j2 mid $j3 gpu_b $j4 fin $j5 kfb $j6 score $j7 (last job = scorer: wait for $j7) root $ROOT armset $ARMSET" | tee -a $S/frozen/STATUS.md
 echo $j7 > $ROOT/LAST_JOB
