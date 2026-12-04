@@ -118,6 +118,7 @@ def main(argv=None) -> None:
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--boot", type=int, default=2000)
     ap.add_argument("--only", default="")
+    ap.add_argument("--cloud-suffix", default=".cloud.npz", help="file name of the fused cloud cache: <scene><suffix> (local mirror: .cloud.npz, cluster $S/heat/cloud: .npz)")
     a = ap.parse_args(argv)
     lines = [ln.split("\t") for ln in a.list.read_text().splitlines() if ln.strip()]
     if a.only:
@@ -127,7 +128,7 @@ def main(argv=None) -> None:
     res = {}
     for sset, d in lines:
         sd = Path(d)
-        fe, fc = a.export / f"{sd.name}.npz", a.cloud_dir / f"{sd.name}.cloud.npz"
+        fe, fc = a.export / f"{sd.name}.npz", a.cloud_dir / f"{sd.name}{a.cloud_suffix}"
         if not fe.exists() or not fc.exists():
             continue
         e = np.load(fe)
