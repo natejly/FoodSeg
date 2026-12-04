@@ -47,7 +47,7 @@ So the name flows: A5 (per instance) -> name set and counts -> SAM prompts and P
 | 3b | P8 | **P8a**: keep per frame and name the k best detections, k = the count of the name (`{"topk": "count"}`, no score ratio) | docs/SAM_PROMPTING.md Addendum 1 (arm), Addendum 3 / Results (adopted), "Recommended dump configuration" 1 | `eval.sp2_filter.filter_dets`, `frozen_run.build_p8_dump` | none |
 | 3c | A1 | `{"agg": "p", "beta": 3.0, "d0": 0.0, "f_bi": null, "tau_bg": null}`, per-name rescale ON (95th percentile over the foreground points), eps 0.02, c_t 0.3, heat field `HEAT_CFG` (depth tol 0.01, dist_ref 0.35, floor 0.05, ROI r 0.18, h -0.01..0.15) | docs/HEATMAP_CONSENSUS.md Part A (Recommendation: adopt A1), frozen config file | `results/heat/names/frozen.json`, `frozen_a1.py` -> `eval.heat_field`, `eval.heat_name` | none |
 | 4 | volume | shipped estimator through `run_meal`: `volume auto` (carve / plane-closing gate as shipped), stock `frac` hidden-volume model, stock carve votes (`CARVE_VOTE_FRAC` 0.05), support-local, `dish_surface flat`; learned correction OFF: items carry `volume_pipeline_ml` (= `volume_ml`) | docs/LOW_RING.md 1.9 ("keep the stock frac and the stock carve vote fraction"), eval.surfbias_run `pipeline_volume` | `foodscan.main.SETTINGS` | `stack_sam_v2.pkl` is NOT used |
-| 5 | naming | **A5** = `C2.R.k5.K10.T0`: 5 visibility-chosen views, SigLIP 2 So400m pooled top-10 shortlist over V1 (`vocab.json["table"]`, sha256 2863f3cf1e1b4de2...), MiniCPM-V 4.6 closed choice, no size text, temperature 0, no extra body | docs/NAME_3D.md amendment A5, D8 (freeze, commit 61566951) | `frozen_gpu.stage_a5_embed`, `stage_a5_vlm` (calls `eval.name3d_embed.Siglip2`, `name3d_arms.closed_task`, `name3d_run.Caller2`, `cropname_run.snap`) | `openbmb/MiniCPM-V-4_6` (`model.safetensors` sha256 aa67da5820411176...), SigLIP 2 So400m (`model.safetensors` 9f4f4a49f908ef0c...); `results/frozen/model_hashes.txt` |
+| 5 | naming | **A5** = `C2.R.k5.K10.T0`: 5 visibility-chosen views, SigLIP 2 So400m pooled top-10 shortlist over V1 (`vocab.json["table"]`, 2404 names, sha256 2863f3cf1e1b4de2...), MiniCPM-V 4.6 closed choice, no size text, temperature 0, no extra body | docs/NAME_3D.md amendment A5, D8 (freeze, commit 61566951) | `frozen_gpu.stage_a5_embed`, `stage_a5_vlm` (calls `eval.name3d_embed.Siglip2`, `name3d_arms.closed_task`, `name3d_run.Caller2`, `cropname_run.snap`) | `openbmb/MiniCPM-V-4_6` (`model.safetensors` sha256 aa67da5820411176...), SigLIP 2 So400m (`model.safetensors` 9f4f4a49f908ef0c...); `results/frozen/model_hashes.txt` |
 | 5b | comparison namer | shipped Qwen3-VL-8B (`naming.name_scan`, 3 food-footprint crops, `vote=True`) | docs/CROP_NAMING.md (shipped), docs/NAME_3D.md B0 is a different (per-instance, 6-call) recipe, NOT this namer | `foodscan.naming` | `Qwen/Qwen3-VL-8B-Instruct`, shards in `results/frozen/model_hashes.txt` |
 | 6 | density, kcal | `density_table.estimate_mass`: whole-item material density for kind `single` (material x solid), bulk table otherwise; nutrition table (`local_per100g`, L1b); kcal fallback = LLM ingredient breakdown (Qwen3-VL-8B, cached), then the flagged generic median; FDC online lookup disabled (compute nodes have no internet) | docs/KCAL_E2E_BASELINE.md, docs/REAL_CHECK.md 3(g) | `foodscan.density_table`, `nutrition`, `kcal_fallback`, `main._price` | none |
 
@@ -59,7 +59,7 @@ Every row lists what was ground truth or hand-supplied in the study and what the
 |---|---|---|---|
 | **P8** (SAM_PROMPTING) | (a) the SAM **name prompts were the oracle names** of the scene (`samlift_dump.prompts_for`, GT `instances.json`); (b) **k = the oracle count** of each name (`sp2_filter.scene_counts`); (c) the lift ran with `names = oracle names`, so instance names, `kind` and density came from oracle names; (d) GT masks only for scoring; (e) 40 DEV scenes incl. 19 bowls, 122 items | A5's names and counts: prompts for the names A5 chose, k = the number of instances A5 gave the name; kind and density from the A1 name | a wrong or missing name has no prompt that fires on its food; a wrong count truncates detections (k too small) or leaves them (k too large); P8's 66 -> 83 % own-name gain was measured with perfect prompts |
 | **A1** (HEATMAP_CONSENSUS Part A) | **the oracle name set AND the per-name counts** (manifest `items[].name`) = the only GT-derived input; the instance set H0 came from a run whose prompts were the oracle names; selection on 25 single-dump DEV scenes (67 units), LOSO 91 %, TEST 29 scenes; A1 never saw a name set containing a wrong name | the A5 name set and counts; the instance set from the P8a-filtered dump with A5 prompts | A1 is a **permutation** of the name multiset when instances = slots: it fixes placement, not naming; with a wrong name in the set it can also move a correct name onto the wrong instance (not studied); the 94 / 89 % are conditional on a correct set |
-| **A5** (NAME_3D) | (a) condition GT: **GT instance masks**; condition SAM: instances of a stored earlier end-to-end run (`vlm` arm: the 8B names as SAM prompts, plated stack, learned correction ON); (b) truth names, `price` / `exact` scoring and the item-to-GT assignment are GT; (c) the configuration was **selected on DEV among 363 (model, arm) configurations** (winner's curse: DEV +13.1, TEST +5.0 over the 8B B0, not significant); (d) the 29 TEST scenes had been scored by earlier studies; (e) vocabulary V1 = the nutrition-table name list (not GT), but all study foods were category-members of it | the pass-A instances (generic prompt alone, `merge none`); no GT | instances without names are the cleaner input (fewer name-driven splits), but a fragment or a merged blob is named as one food; instances with fewer than 5 visible frames get fewer views; fresh families absent from V1 cannot be named exactly |
+| **A5** (NAME_3D) | (a) condition GT: **GT instance masks**; condition SAM: instances of a stored earlier end-to-end run (`vlm` arm: the 8B names as SAM prompts, plated stack, learned correction ON); (b) truth names, `price` / `exact` scoring and the item-to-GT assignment are GT; (c) the configuration was **selected on DEV among 363 (model, arm) configurations** (winner's curse: DEV +13.1, TEST +5.0 over the 8B B0, not significant); (d) the 29 TEST scenes had been scored by earlier studies; (e) vocabulary V1 = the crop-naming table name list (2404 names, not GT), but all study foods were category-members of it | the pass-A instances (generic prompt alone, `merge none`); no GT | instances without names are the cleaner input (fewer name-driven splits), but a fragment or a merged blob is named as one food; instances with fewer than 5 visible frames get fewer views; fresh families absent from V1 cannot be named exactly |
 | **lowring T2** (LOW_RING) | **GT masks and oracle names** at every rung; B rung = exported drifted poses and simulated noisy depth (a **simulator property**: per-frame drift, `iphone_v2`); camera placement of the low frames used the generator spec (dish centre, rim clearance, clutter cylinders); truth = mesh volumes; `frac` stock; 21 plate scenes, 66 items | SAM instances; real scans: whatever frames the capture has (the low ring is a capture protocol the user must perform; not evaluated on real data) | the -2.3 [-9.9, +2.5] at rung B is a GT-mask number; with SAM masks it can move by +-1-2 points (masks) and the sign of drift effects is simulator-specific |
 | **kcal rule** (KCAL_E2E_BASELINE, REAL_CHECK 3(g)) | **GT names** in the `gtnames` / `gtmasks` arms and in the real-scan check (oracle names kiwi / sweet potato); truth kcal / mass = the MetaFood3D sheet, whose kcal per 100 g **equals the FNDDS row our table is built from (circular, optimistic)**; 29 of 223 true names have no table row; real check: 2 foods, handbook densities, weighed masses, N = 4 | kind, density and kcal per gram from the A1 name through the same table; LLM fallback / generic median for names without a row | with a wrong name the density AND the kcal per gram change; the DEV kcal error is a lower bound for real food (circular truth) |
 | **pose / depth (rung B)** | simulated drift and noise; real scans have ARKit poses and LiDAR | exported poses + shipped refinement | unchanged between arms |
@@ -111,11 +111,114 @@ Stage by stage (what the chain runs): `frozen_run prep|lift-a|bundle|run|price|s
 
 `python -m eval.frozen_config hashes` prints `{"files": {path: sha256}}` for the table below plus every `pipeline/foodscan/*.py` (the fingerprinted shipped pipeline); `python -m eval.frozen_config verify SEAL.json` compares. The snapshot of this commit is `results/frozen/frozen1_hashes.json`.
 
-<<HASHES>>
+| file | sha256 |
+|---|---|
+| `pipeline/eval/frozen_config.py` | 8ab8c1401d6bdfd0728d935a74cbb53b2d570f4632c774cab0499418ab52b9a9 |
+| `pipeline/eval/frozen_run.py` | 8009ff68ad19b732c9b6206c6d90bcc497140b04e15f28ff0e879e9886272dda |
+| `pipeline/eval/frozen_gpu.py` | cb073e6b9dac625dd0e94a0a5705964bf518c511a16017f204293d50b1ff741f |
+| `pipeline/eval/frozen_a1.py` | c306945c131662430927c4b75cdd07cfd3175e522ee582f5e1c9f3ecdb493b03 |
+| `pipeline/eval/frozen_score.py` | 9e10cedcaf715be1bdff9fe06c3b644918b2db882b07a3c8797f3ac2b601ee79 |
+| `pipeline/eval/sp2_filter.py` | 229aa37bd2e33d3d160af5f5bcc9cfb3447b0f6ceb713acf01f08b2077776e32 |
+| `pipeline/eval/sp2_metrics2d.py` | cb9f8269ef8cfe676555df67f2dc68361dae47b9f7e28d1d0e1037042748d5d7 |
+| `pipeline/eval/heat_field.py` | 4c941a7488a0ef94d9ec1c5c066d6b6234c76a52ee3acf6a266f2a223e421ac2 |
+| `pipeline/eval/heat_core.py` | 6a6d26f90332e700eb43fa3fe34bdc18e50f6fcef919d6d675084fcd10c0c2ea |
+| `pipeline/eval/heat_volume.py` | d43b466ee6892c3a9f1630d66c05b7f501c5fba3f5e3b9e839b1c1fe28c758e4 |
+| `pipeline/eval/heat_name.py` | a000848fea435b18d4aadd55a7e2cec4b390774ebc1ec99d02c97444e8ff5886 |
+| `pipeline/eval/name3d_prep.py` | e2be54112482d4a9829009c8bd7d966bdf8fae87e7366a83e9dcd8dea5119162 |
+| `pipeline/eval/name3d_geom.py` | 65f2a9aa28ff3512592ba750270da39a092924c2f8dae2b6264070f97cb0fe3b |
+| `pipeline/eval/name3d_embed.py` | 31004761c62dea48a852e27a173335630da64379969e37b154b0008d7d54d10e |
+| `pipeline/eval/name3d_arms.py` | aa3f9a8f10a6e5d8a2413af6ec040030a38fa09dd6d4e8db7d78ec2d12597267 |
+| `pipeline/eval/name3d_run.py` | 8714fdcd1ad5ac6127fdbbd4705cac067ece5dca51cffdecb54cf5342937a78f |
+| `pipeline/eval/cropname_run.py` | 585261fc67c303caa8945c2d98d160348aba200bfb6baf665d1407d00d528ddd |
+| `pipeline/eval/cropname_arms.py` | 165e52578b3578574d1d54043ce19fd4313ee2f06abc4eb5ab6ef77c4cc45375 |
+| `pipeline/eval/cropname_crops.py` | 2c9de5d1fb985fdb53fda27cf711e318a91312b3f3f95b32b998abe32b0e9a64 |
+| `pipeline/eval/cropname_core.py` | 950a0f7b35d0ce8713bd399ad919d4c293ae194a81f5f4f00051929c6622ed5e |
+| `pipeline/eval/kcal_e2e_plated.py` | ff707b5184397648dda554a618c946d2ab589a1ee020258e68ac4ebe1a37269e |
+| `pipeline/eval/honest_metric.py` | 9be98d43b6c334d3dd7cb46e1d1fb6249b29952ebf608c6cf87182972b4c0b53 |
+| `pipeline/eval/samlift_freed.py` | 585ee3af55f457b94223f182478d4a8cbdddeeb542bab4a2a224120d82987166 |
+| `pipeline/eval/volseg_run.py` | 4aeb7f0475a2253992cb79472fc2a865c279c530781ce490dda038855ffe3ead |
+| `pipeline/eval/surfbias_run.py` | 1226911b57f66e4708efdfc93192bc29ca5814fec95d71b42345389e38129f36 |
+| `pipeline/eval/lowring_run.py` | 46ce212a4d1af17854bfb461caa048f9c82f55ef360d177e0a528b5f67d726f2 |
+| `pipeline/eval/realcheck_run.py` | 22ec6e51ca9fb4b58b2cfdd88d3197a9a0f8290659528ad0e7c19abe76fb53d8 |
+| `results/heat/names/frozen.json` | e7aa1ebe4db3b233db31593d0c57bf614c7e9c409b65fd477648f9945112c61d |
+| `data/density/bulk_density.csv` | 908c013285e04829cafcba65acdcf4d8b17474514a0031260a6d871713dc0a37 |
+| `data/density/bulk_density_fao.csv` | cf37bafc65b24723fe27770b6d0dad9fd5c7e91ab43a50c28fc27b3ff272eadf |
+| `data/nutrition_local.csv` | 5172b615f8b43eceffa94abd96c684d5d9ee84348ce2f8710d847ac43d0fe1d0 |
+| `data/fndds/fndds_2019_2020_per100g.csv` | e3678051abcf02ae856ef2dd17b5581dc0ecf3b51e2ded6a97a719ad08c1fe93 |
+| `data/densities.csv` | (absent: gitignored data not in this checkout) |
+| `data/name_overrides.csv` | (absent: gitignored data not in this checkout) |
+| `pipeline/foodscan/*.py` (37 files, listed in `results/frozen/frozen1_hashes.json`) | `pipeline_fingerprint()` = ff8cacd5195d8d8f68f8b6895e1df376b73291b1c6601a23a4d19969acb3dbdb |
+
 
 ## 8. Regression gates and the DEV dry run
 
-<<RESULTS>>
+### 8.1 Regression gates (all pass; `results/frozen/gates.json`, per-item gate rows in `$S/frozen/gates/gate_items.csv`)
+
+| gate | what | reference | got |
+|---|---|---|---|
+| g1 | real scans, stored real SAM 3 masks + oracle names, `run_meal` defaults, all frames (arm STM_R, 2 CPU jobs) vs docs/REAL_CHECK.md table T2 raw volumes | 98.8, 258.0, 90.0, 248.7 mL (tolerance 0.5 mL) | 98.801, 257.998, 90.047, 248.742 mL (differences +0.001, -0.002, +0.047, +0.042 mL): **PASS** |
+| g2 | DEV stock scans, GT masks + GT names (arm GTM_T0, shipped main path), 21 plate scenes | results/surfbias/dev/budget.md plate row at rung B: 66 items, median signed +10.6 %, APE 13.6 % | 66 items (66 found), median signed +10.57 %, median APE 13.62 %; per-item volumes against the stored `lowring` T0 / B rows: max abs difference 8.6e-12 mL: **PASS** |
+| g3 | DEV T2 scans, GT masks + GT names (arm GTM_T2) | results/lowring/dev (T2 at B): APE 11.3 %, signed +2.0 % | 66 items, median signed +2.05 %, median APE 11.34 %; per-item max abs difference 5.7e-12 mL against the stored rows: **PASS** |
+
+The scorer and the runner also agree with the study scorers on the same run JSONs: `hm_strict_diff_items` (strict APE of `frozen_score` rows vs `eval.honest_metric.scene_rows`) is 0 in all 189 (arm, scene) cells with a run (docs/CONFIRM_PREREG.md 8.1 P2); `convexity_by_gid` equals the `lowring` item table on s901000 (test).
+
+### 8.2 DEV dry run: 21 plate scenes (66 items), fully automatic, stock and T2 captures, all arms
+
+Run: `bash scripts/bouchet/frz_all.sh` (chain resumed twice after two orchestration bugs, listed in 8.5; every stage is resumable, outputs are produced by code whose `frozen_*` files equal this commit's, see 8.5). 0 crash rows in 9 arms x 21 scenes (`results/frozen/dev/crash_rows.csv` is empty). Scoring: `frozen_score` (docs/CONFIRM_PREREG.md section 3, B = 10 000 scene-clustered resamples, seed 0 per statistic); full tables `results/frozen/dev/summary.md` / `summary.json`, rows `items.csv` (= `rows_items.csv`), `rows_scenes.csv`. **DEV only; N = 21 scenes is below the pre-registered N_min of 100, so every label below is informational.**
+
+| arm | capture | segmentation + naming | median APE % [CI] | median signed % | RNRI exact % | RNRI price % | per-plate kcal APE % [CI] | per-plate kcal signed % | extras / scene |
+|---|---|---|---|---|---|---|---|---|---|
+| BASE | stock | shipped (8B names, SAM 3 plated stack) | 13.3 [9.8, 18.9] | +4.7 | 34.8 | 47.0 [31.1, 63.6] | 32.0 [18.6, 66.7] | -31.9 | 0.29 |
+| CAP | T2 | shipped | 9.5 [5.8, 13.5] | -0.4 | 37.9 | 50.0 | 40.8 [23.3, 48.6] | -29.1 | 0.52 |
+| SEG | stock | P8a + A1 + A5 | 12.8 [8.6, 19.4] | +6.0 | 60.6 | 71.2 [56.1, 86.2] | 18.2 [12.8, 28.5] | -8.6 | 0.00 |
+| **FROZEN1** | T2 | P8a + A1 + A5 | **10.0 [6.3, 15.3]** | +0.1 | **59.1** | **71.2 [56.3, 85.9]** | **21.8 [5.7, 31.5]** | -2.9 | 0.19 |
+| NAM8 | T2 | P8a + A1 + 8B names | 10.0 [6.3, 15.3] | +0.1 | 42.4 | 56.1 [43.1, 70.3] | 29.8 [20.4, 49.3] | -26.5 | 0.19 |
+| GTM_T0 (diagnostic) | stock | GT masks + GT names | 13.6 [9.6, 19.3] | +10.6 | 100 | 100 | 13.9 [9.0, 19.8] | +9.0 | 0 |
+| GTM_T2 (diagnostic) | T2 | GT masks + GT names | 11.3 [6.9, 17.2] | +2.0 | 100 | 100 | 9.6 [5.2, 13.7] | 0.0 | 0 |
+| ORN_T0 (diagnostic) | stock | P8a + A1, oracle names + counts | 12.8 [8.6, 19.4] | +6.0 | 97.0 | 97.0 | 12.8 [8.6, 17.6] | +4.9 | 0 |
+| ORN_T2 (diagnostic) | T2 | P8a + A1, oracle names + counts | 10.0 [6.3, 15.3] | +0.1 | 100 | 100 | 9.4 [5.7, 16.7] | +0.3 | 0.19 |
+
+Paired differences against BASE (arm minus BASE; negative APE / kcal = better; RNRI in percentage points; scene-clustered 95 % CI; 66 items, 21 scenes):
+
+| arm | median APE (points) | median signed error (points) | RNRI exact (pp) | RNRI price (pp) | per-plate kcal APE (points) |
+|---|---|---|---|---|---|
+| CAP | -3.8 [-9.9, +0.6] | -5.1 [-10.8, +2.8] | +3.0 [-3.0, +8.9] | +3.0 [-4.6, +9.7] | +8.8 [-21.3, +15.0] |
+| SEG | -0.5 [-3.1, +2.1] | +1.3 [+0.0, +6.6] | +25.8 [+10.4, +41.7] | +24.2 [+9.2, +40.5] | -13.8 [-49.1, +0.0] |
+| **FROZEN1** | **-3.3 [-9.3, +1.8]** | -4.6 [-9.6, +4.6] | **+24.2 [+9.7, +38.8]** | **+24.2 [+9.8, +39.7]** | **-10.2 [-44.9, +1.9]** |
+| NAM8 | -3.3 [-9.2, +1.8] | -4.6 [-9.6, +4.6] | +7.6 [-1.4, +17.7] | +9.1 [+0.0, +19.1] | -2.2 [-21.3, +15.2] |
+
+Pre-registered contrasts and labels (informational at N = 21): H1 (FROZEN1 - BASE median APE) -3.3 [-9.3, +1.8] INCONCLUSIVE; H2 (GTM_T2 - GTM_T0) -2.3 [-10.0, +2.8], NOT SHOWN; H3a (RNRI-price SEG - BASE) +24.2 pp [+9.2, +40.5], Holm-adjusted p 0.017, SUPPORTED; H3b (SEG - BASE median APE) upper bound +2.07, HARM POSSIBLE by the +2.0 rule (point -0.5); H4 (FROZEN1 - NAM8 RNRI-price) +15.2 pp [+3.0, +28.3], raw p 0.021, Holm-adjusted 0.063, NOT SHOWN; H5 (per-plate kcal, FROZEN1 - BASE) -10.2 [-44.9, +1.9], NOT SHOWN; no harm flag; ships (7.4): BASE (because H1 is not SUPPORTED at N = 21).
+
+What the dry run says, plainly:
+1. **Volume.** FROZEN1 vs BASE is -3.3 points of median APE with a CI that includes 0 (-9.3 to +1.8). The capture part (CAP - BASE -3.8, GTM_T2 - GTM_T0 -2.3) is the whole of it: the segmentation / naming package does not move volume (SEG - BASE -0.5; FROZEN1 = NAM8 = ORN_T2 to the last digit, because the carved volume does not depend on any name and the instance set is the same). Signed error: BASE +4.7 / FROZEN1 +0.1 (found items).
+2. **Naming.** Right-name-on-right-item rises from 47 % (BASE) to 71 % (FROZEN1) at the price level, 35 % to 59 % at the exact level (paired +24 pp, CI above 0). The shipped 8B namer inside the same chain (NAM8) reaches 56 % / 42 %; A5 beats it by +15 pp (price) but N = 21 is too small for the Holm rule. The oracle name set (ORN) gives 97-100 %: the remaining naming error is A5's, not P8 / A1's.
+3. **Where the composed chain differs from the component studies** (the audit of section 3, measured): A5's name set equals the GT name set (exact strings) in only 5 of 21 scenes (FROZEN1; SEG 5 of 21; NAM8 6 of 21) and the multiset with counts in 4 of 21; most differences are synonyms that the `price` level accepts (gyoza -> potstickers / dumpling, falafel -> fritter, cookies -> potato patty / scone), which is why exact (59 %) is 12 points under price (71 %). Counts: the number of kept items equals the number of GT items in 17 of 21 T2 scenes (21 of 21 stock): the T2 chain has 4 extra / merged instances (extras 0.19 per scene; CAP 0.52, BASE 0.29). P8a's k and A1's slots therefore receive a wrong count in about one scene in five, and A1's accuracy with oracle names and counts (ORN: 97 / 100 %) is not the accuracy of the chain (59 / 71 %).
+4. **Calories.** Per-plate kcal APE 21.8 (FROZEN1) vs 32.0 (BASE); the bias is the visible part: BASE -31.9 % (e.g. items named "food" or with a wrong table row are priced with the generic median or a wrong density), FROZEN1 -2.9 %. The paired difference (-10.2 [-44.9, +1.9]) is not resolved at N = 21. The truth is the MetaFood3D sheet, which is circular with the FNDDS table (section 3): an optimistic number.
+5. **Cost.** Per (arm, scene) CPU cell: BASE 100 s, CAP 134 s, SEG 186 s, FROZEN1 257 s median (max 293 s); GPU: 8B namer about 4 s and SAM 3 dump 11-14 s per scan (32 frames), gpu_b 321 s wall for both captures including the server start; far below the per-scene limits of section 6.
+
+### 8.3 The two real scans (report only, N = 4 items; FROZEN-1 and BASE fully automatic: no stored mask, no oracle name)
+
+`results/frozen/real/real_table.md` (items paired with `data/demo_truth.json` by volume rank, never by name; kcal reference = table kcal per 100 g of the true name x weighed mass):
+
+| scan | arm | predicted name | true | name exact / price | volume mL (true) | mass g (true) | kcal (ref) |
+|---|---|---|---|---|---|---|---|
+| 212836 (plate) | BASE | kiwi | kiwi | 1 / 1 | 101.7 (90.5), +12.3 % | 101.7 (95), +7.0 % | 62.0 (58.0) |
+| 212836 | BASE | sweet potato | sweet potato | 1 / 1 | 262.2 (252), +4.0 % | 288.4 (270), +6.8 % | 248.0 (232.2) |
+| 212836 | FROZEN1 | **mango** | kiwi | **0** / 1 | 101.7 (90.5), +12.3 % | 101.7 (95), +7.0 % | 61.0 (58.0) |
+| 212836 | FROZEN1 | sweet potato | sweet potato | 1 / 1 | 262.2 (252), +4.0 % | 288.4 (270), +6.8 % | 248.0 (232.2) |
+| 213105 (towel) | BASE | kiwi | kiwi | 1 / 1 | 78.6 (90.5), -13.2 % | 78.6 (95), -17.3 % | 47.9 (58.0) |
+| 213105 | BASE | sweet potato | sweet potato | 1 / 1 | 224.3 (252), -11.0 % | 246.7 (270), -8.6 % | 212.2 (232.2) |
+| 213105 | FROZEN1 | **mango** | kiwi | **0** / 1 | 78.6 (90.5), -13.2 % | 78.6 (95), -17.3 % | 47.1 (58.0) |
+| 213105 | FROZEN1 | sweet potato | sweet potato | 1 / 1 | 224.3 (252), -11.0 % | 246.7 (270), -8.6 % | 212.2 (232.2) |
+
+Scan totals (kcal, reference 290.1): 212836 BASE 310.0 (+6.8 %), FROZEN1 309.0 (+6.5 %); 213105 BASE 260.1 (-10.3 %), FROZEN1 259.3 (-10.6 %). Volumes are identical in the two arms (the same instances). **A5 named the kiwi "mango" in both scans** (kiwi was rank 1 of the SigLIP 2 shortlist in both scans; MiniCPM-V chose mango, shortlist rank 5 in scan 1 and rank 10 in scan 2): exact name wrong, `price` equivalent (mango and kiwi have nearly the same kcal per gram and density in the table), so the kcal is unaffected; the shipped 8B namer was right (kiwi, sweet potato) on all four items. N = 4 items of two easy, distinct foods; this is an anecdote, not an estimate. Compared with the stored-mask table of REAL_CHECK (g1: 98.8 / 258.0 and 90.0 / 248.7 mL) the fully automatic volumes are +3 / +2 % (scan 1) and -13 / -10 % (scan 2): the live SAM 3 masks of the plated stack ("single food item", merge none) are not the stored masks of the original run, and scan 213105 (towel, 207 frames) lost volume on both foods.
+
+### 8.4 What this does not show
+Synthetic MetaFood3D plates only; DEV only (the 21 scenes were used by the component studies: A1 / P8 selection, the A5 freeze on DEV-40, the T2 decision); N = 21 scenes cannot resolve effects of 2-3 points (CI half-width about 6 points); truth kcal circular with the table; no TEST or CONFIRM scene touched; no real-scan accuracy claim (N = 4).
+
+### 8.5 Provenance of the DEV run (stage -> code version) and the bugs found on the way
+All code dirs are `$S/frozen/code_<sha8>` deployed from this branch; the `frozen_*` files of the dirs that produced outputs are identical to this commit except `show` (frozen_run, no behaviour) and the empty-result guard of `frozen_gpu.stage_a5_*` (see below). prep + GTM arms: `code_fb43438f`; names8b + dump (gpu_a), lift-a, bundle, BASE, CAP: `code_f6c1e43f`; A5 (gpu_b), SEG / FROZEN1 / NAM8 / ORN, kcal fallback, scoring: `code_43cc2504`; real scans and g1: `code_6d2658f7` (g1) and `code_43cc2504` (real). GPU use (wall): gpu_a 1517 s, gpu_b 321 s, kfb 133 s, real 1537 s = about 0.9 GPU-h (plus about 2 GPU-min of two cancelled jobs) of the 16 GPU-h budget. Bugs (all fixed, none changed a number): (1) the GPU partition limit of 6 CPUs per GPU aborted the first submission (no job ran); (2) a vLLM log file name containing the model id's slash killed the first `frz_gpu_a` at start (0 GPU-minutes); (3) a cancelled `frz_gpu_b` had written an empty A5 result that a re-run took for done: the SEG / FROZEN1 results made on it were deleted and recomputed after the fix (stage outputs are now never written empty); (4) `to_md` raised on the S7 row (the three CSVs and `summary.json` were already written; statistics re-run locally from the CSVs).
+
 
 ## 9. What is deliberately NOT included
 
@@ -139,3 +242,10 @@ Stage by stage (what the chain runs): `frozen_run prep|lift-a|bundle|run|price|s
 * M8: convexity is computed from `gt/points.npz` (+ underside) as `surfbias_run` does and asserted equal to the table value on DEV (test `test_convexity_matches_the_lowring_item_table`).
 * S1 / S2 are run by scoring variant roots separately; S9 needs `confirmcap_summary.json` and is not implemented in the scorer.
 * P2 of 8.1 (the glue reproduces `honest_metric`): `rows_scenes.csv` carries `hm_strict_diff_items` = the number of GT items whose strict APE differs between the scorer's rows and `honest_metric.scene_rows` on the same run (they can differ only with fragments: `honest_metric` lets the last fragment win).
+
+## 11. Row fields for the pre-registered sensitivity rows (docs/CONFIRM_PREREG.md 3.8, section 5)
+
+`rows_items.csv` (one row per arm x scene x scored GT item; `results/frozen/dev/items.csv` is the DEV copy) carries: arm, scene, gid, true_name, V_g, convexity, `convex` (convexity >= 0.8411, the cut of M8 fixed from the 66 DEV plate items), family, family_fresh, mesh_in_old_pool, recipe (v1 / v2), variant (sensor: iphone_v2 / v3b_nom / v3b_high), found, row_item, V_hat, ape, signed, pred_name, exact, price, true_kcal, pred_kcal, k_ape, mass_suspect, volume_source. For DEV the recipe (v1), variant (iphone_v2), family (the item's food name) and convexity come from `results/lowring/dev/items.csv` through `python -m eval.frozen_score dev-meta`; freshness / mesh-in-old-pool flags do not exist for DEV (empty). For CONFIRM pass the manifest rows through `--meta` (`{"scenes": {scene: {recipe, variant, family, family_fresh, mesh_in_old_pool, any_mass_suspect, volume_source}}, "items": {"scene:gid": {family, ...}}}`). `rows_scenes.csv` carries status, failure reason, kept items, extras, absorbed fragments, per-scan volume and kcal APE / signed, `kcal_ok`, `any_mass_suspect`, `kcal_pop`, missed share, runtime, recipe, `hm_strict_diff_items`; `crash_rows.csv` every non-ok cell with its run-file path.
+
+## 12. State and how to continue
+See `/home/nate/data/foodseg_main/frozen/STATUS.md` (copy `$S/frozen/STATUS.md`). Nothing is running. Open items for a fresh agent: (a) the sealing check of docs/CONFIRM_PREREG.md 8.1 (the scorer's P2 check is done on DEV: 0 differences); (b) S1 / S2 / S9 need the variant roots and `confirmcap_summary.json`; (c) A5's naming of the kiwi as "mango" and the T2 chain's extra / merged instances (4 of 21 scenes) are the two visible differences between the composed chain and its component studies; neither was tuned here.

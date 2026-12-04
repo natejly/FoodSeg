@@ -1,0 +1,1 @@
+{"names": ["kiwi", "sweet potato"], "items": [{"name": "kiwi", "ingredients": ["kiwi"], "container": "plate", "votes": 1.0}, {"name": "sweet potato", "ingredients": ["sweet potato"], "container": "plate", "votes": 1.0}], "seconds": 3.8, "model": "Qwen/Qwen3-VL-8B-Instruct"}
