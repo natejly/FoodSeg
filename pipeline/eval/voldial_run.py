@@ -89,6 +89,7 @@ def run_gt(sd: Path, cell: C.Cell, kw: dict, work: Path) -> dict:
 def run_sam(sd: Path, cell: C.Cell, kw: dict, work: Path) -> dict:
     """The SAM 3 'single food item' dump replayed through run_meal (eval.volseg_run masks 'sam', arm C1: covote linker, merge none): masks_src = the dump root, `set` = its sub-directory."""
     from eval.volseg_run import run_one
+    (Path(work) / cell.celltag / cell.rung / cell.set).mkdir(parents=True, exist_ok=True)       # run_one writes <root>/<tag>/<rung>/<set>/<scene>.lift.npz and leaves the directory to its caller
     r = run_one(sd, cell.set, cell.rung, "sam", Path(cell.masks_src), work, cell.celltag, kw, None, None, "sam", 3.0)
     r.pop("kw", None)
     return r
@@ -138,33 +139,48 @@ def _one_run(cell: C.Cell, sd: Path, kw: dict, work: Path, want_budget: bool, en
 
 
 def _score_budget(sd: Path, cell: C.Cell, r: dict, rec: dict) -> tuple[dict, dict]:
-    """({item_id: flat budget row}, scene-level budget info) of one run; an error is recorded, never raised."""
+    """({pipeline item id: flat budget row}, scene-level budget info) of one run; an error is recorded, never raised.  `surfbias_run.score_scene` labels a budget row with the GROUND-TRUTH id of the item (`id`, kept as `b_id`),
+    which equals the pipeline item id only for GT masks; it appends one row per item of `run["items"]` in order, except the items it lists in `skipped` (by pipeline id): the rows are therefore re-keyed by that order, and the
+    row's own `v_final_ml` is later compared with the item's volume (assemble_rows)."""
     from eval import surfbias_run as SB
     try:
         sc = SB.score_scene(sd, cell.rung, r, rec)
+        skipped = {int(x["id"]) for x in sc.get("skipped", [])}
+        kept = [it for it in r.get("items", []) if int(it["id"]) not in skipped]
+        if len(kept) != len(sc.get("items", [])):
+            raise RuntimeError(f"{len(sc.get('items', []))} budget rows for {len(kept)} kept items")
     except Exception as e:                                                                # noqa: BLE001
         return {}, {"budget_error": repr(e), "budget_tb": traceback.format_exc()[-1000:]}
-    rows = {int(b["id"]): flat_budget(b) for b in sc.get("items", [])}
+    rows = {int(it["id"]): flat_budget(b) for it, b in zip(kept, sc["items"])}
     info = {k: v for k, v in sc.items() if k not in ("items",) and isinstance(v, (int, float, str, bool, type(None)))}
     info["skipped"] = sc.get("skipped", [])
     return rows, info
 
 
-def assemble_rows(cell: C.Cell, rows1: list[dict], rows2: list[dict] | None, gate_used: bool, bud1: dict, bud2: dict) -> list[dict]:
+def assemble_rows(cell: C.Cell, rows1: list[dict], rows2: list[dict] | None, gate_used: bool, bud1: dict, bud2: dict, mismatch: dict | None = None) -> list[dict]:
     """The item rows of a cell from the run-1 rows (corrfit rows), the run-2 rows (forced carve, or None) and the budgets.  v_carve follows eval.corrfit_dual_collect: the forced run's volume_carved_ml, the stock row's
-    on gate-on scans."""
+    on gate-on scans.  A budget row whose own `v_final_ml` differs from the item's volume by more than 1e-9 mL is dropped and counted in `mismatch` (a safeguard: it can only be the wrong item's row)."""
     by2 = {int(r["item_id"]): r for r in (rows2 or [])}
     out = []
+    mism = mismatch if mismatch is not None else {"run1": 0, "run2": 0}
     for r in rows1:
         iid = int(r["item_id"])
         c = by2.get(iid) if rows2 is not None else (r if gate_used else None)
+        b1, b2 = bud1.get(iid), (bud2.get(iid) if rows2 is not None else None)
+        v_run, v_run2 = _num(r.get("v_final")), (_num(c.get("v_final")) if c is not None else None)
+        if b1 is not None and (v_run is None or abs(float(b1.get("v_final_ml", np.nan)) - v_run) > 1e-9):
+            b1 = None                                                                      # a budget row that is not this item's own volume is never attached (see _score_budget)
+            mism["run1"] += 1
+        if b2 is not None and (v_run2 is None or abs(float(b2.get("v_final_ml", np.nan)) - v_run2) > 1e-9):
+            b2 = None
+            mism["run2"] += 1
         out.append({
             "item_id": iid, "name": r.get("name"), "rm_kind": r.get("rm_kind"), "asset": r.get("asset"), "true_vol_ml": _num(r.get("true_vol_ml")), "n_gt": r.get("n_gt"), "gt_ids": r.get("gt_ids"),
             "gt_names": r.get("gt_names"), "scored": bool(r.get("scored")), "touch": _num(r.get("touch")), "n_kept": r.get("n_kept"),
             "v_stock": _num(r.get("geom_vol_ml")), "v_final": _num(r.get("v_final")), "v_plane": _num(r.get("v_plane")), "v_env": _num(r.get("v_env")),
             "v_carve": _num(c.get("v_carved")) if c is not None else None, "v_carve_final": _num(c.get("v_final")) if c is not None else None,
             "x": r.get("x") or {}, "x2": (c.get("x") or {}) if c is not None else {},
-            "budget": bud1.get(iid), "budget_carve": (bud2.get(iid) if rows2 is not None else None),
+            "budget": b1, "budget_carve": b2,
         })
     return out
 
@@ -218,7 +234,12 @@ def run_cell(cell: C.Cell, knobs_defs: dict, out_root: Path, work: Path | None =
             if r2 is not None and rec2 is not None:
                 bud2, binfo2 = _score_budget(sd, cell, r2, rec2)
         refine = SZ._scalars(((r1.get("support") or {}).get("pose_correct") or {}).get("refine"))
-        res = {**head, "gate": gate, "rows": assemble_rows(cell, rows1, rows2, bool(gate["used"]), bud1, bud2), "has_run2": rows2 is not None,
+        mism = {"run1": 0, "run2": 0}
+        rows_out = assemble_rows(cell, rows1, rows2, bool(gate["used"]), bud1, bud2, mism)
+        if mism["run1"] or mism["run2"]:
+            binfo1 = {**binfo1, "budget_item_mismatch": mism["run1"]}
+            binfo2 = {**binfo2, "budget_item_mismatch": mism["run2"]}
+        res = {**head, "gate": gate, "rows": rows_out, "has_run2": rows2 is not None,
                "scene_info": {"frames": r1.get("frames"), "n_kept": srow1.get("n_items_kept"), "n_gt_items": srow1.get("n_gt_items"), "n_orphans": srow1.get("n_orphans"), "n_unmatched": srow1.get("n_unmatched"),
                               "refine": refine, "carve_info": SZ._scalars((r1.get("support") or {}).get("carve")), "fingerprint_ok": R.fingerprint_ok(r1.get("pipeline_version")),
                               "gt_convexity": SZ.gt_convexity(sd)},
@@ -227,6 +248,7 @@ def run_cell(cell: C.Cell, knobs_defs: dict, out_root: Path, work: Path | None =
         res = {**head, "error": repr(e), "tb": traceback.format_exc()[-1500:], "seconds": round(time.time() - t0, 1)}
     finally:
         shutil.rmtree(work / "work" / cell.celltag, ignore_errors=True)
+        shutil.rmtree(work / cell.celltag, ignore_errors=True)                                    # the SAM-replay entry's lift file
     tmp = f.with_suffix(".tmp")
     tmp.write_text(json.dumps(res, default=R._jd))
     os.replace(tmp, f)
@@ -285,6 +307,7 @@ def cmd_cells(a) -> None:
     for c in cells:
         C.check_scene(c.scene)
     knobs = load_knobs(a.knobs)
+    C.check_test_knobs(cells, knobs, fz)
     unknown = sorted({c.knob for c in cells} - set(knobs))
     if unknown:
         raise SystemExit(f"knob sets {unknown} are not in {a.knobs}")

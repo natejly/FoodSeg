@@ -167,3 +167,49 @@ def test_flat_budget_keeps_scalars_and_the_fp_fn_parts():
     out = V.flat_budget(row)
     assert out["top"] == 1.0 and out["fp_top"] == 2.0 and out["fn_top"] == -1.0 and out["path"] == "carve" and "hf" not in out and "window" not in out and "n_vox" not in out
     assert V.flat_budget(None) is None
+
+
+def test_budget_rows_follow_the_items_not_the_ground_truth_ids(fake, monkeypatch):
+    """With SAM masks the pipeline item ids are unrelated to the ground-truth ids that label the budget rows: the rows are re-keyed by the order of the kept items, and a row that is not the item's own volume is never attached."""
+    def entry(sd, cell, kw, work):
+        fake.calls.append(dict(kw))
+        rows = [{"item_id": i, "name": f"item{i}", "rm_kind": "single", "asset": "a", "true_vol_ml": 50.0 + i, "n_gt": 1 if i != 4 else 0, "gt_ids": [g] if g else [], "scored": i != 4, "touch": 0.0,
+                 "geom_vol_ml": 100.0 + i, "v_final": 100.0 + i, "v_plane": 90.0, "v_env": 110.0, "v_carved": 101.0 + i, "x": {}, "f": {}} for i, g in ((7, 3), (4, 0), (3, 5))]
+        return {"support": {"carve": {"used": True, "why": "x", "sigma_mm": 2.0, "margin_mm": 2.0}}, "frames": 32, "pipeline_version": "pv", "items": [{"id": 7}, {"id": 4}, {"id": 3}], "_rows": rows}
+    monkeypatch.setitem(V.ENTRIES, "gt", entry)
+    # budget rows as surfbias_run.score_scene writes them: labelled with the GT id, in the order of the kept items; item 4 (no owner) is skipped
+    monkeypatch.setattr(SB, "score_scene", lambda sd, rung, res, rec: {"items": [{"id": 3, "v_final_ml": 107.0, "total_ml": 1.0, "area_cm2": 10.0}, {"id": 5, "v_final_ml": 103.0, "total_ml": 2.0, "area_cm2": 10.0}],
+                                                                       "skipped": [{"id": 4, "why": "n_gt=0"}], "reg_mode": "identity"})
+    res = V.run_cell(_cell(), KNOBS, fake.tmp / "out", fake.tmp / "w")
+    by = {r["item_id"]: r for r in res["rows"]}
+    assert by[7]["budget"]["total_ml"] == 1.0 and by[3]["budget"]["total_ml"] == 2.0 and by[4]["budget"] is None
+    assert by[7]["budget"]["id"] == 3 and by[3]["budget"]["id"] == 5                              # the ground-truth id is kept as b_id
+    # a budget list that does not belong to the items (wrong lengths) is an error note, never a silent attach
+    monkeypatch.setattr(SB, "score_scene", lambda sd, rung, res, rec: {"items": [{"id": 3, "v_final_ml": 107.0, "total_ml": 1.0, "area_cm2": 10.0}], "skipped": [{"id": 4, "why": "n_gt=0"}]})
+    res2 = V.run_cell(_cell(scene="s998012"), KNOBS, fake.tmp / "out", fake.tmp / "w")
+    assert all(r["budget"] is None for r in res2["rows"]) and "budget rows" in res2["budget_scene"]["budget_error"]
+    # a row whose volume is not the item's own is dropped and counted
+    monkeypatch.setattr(SB, "score_scene", lambda sd, rung, res, rec: {"items": [{"id": 3, "v_final_ml": 999.0, "total_ml": 1.0, "area_cm2": 10.0}, {"id": 5, "v_final_ml": 103.0, "total_ml": 2.0, "area_cm2": 10.0}],
+                                                                       "skipped": [{"id": 4, "why": "n_gt=0"}]})
+    res3 = V.run_cell(_cell(scene="s998013"), KNOBS, fake.tmp / "out", fake.tmp / "w")
+    by3 = {r["item_id"]: r for r in res3["rows"]}
+    assert by3[7]["budget"] is None and by3[3]["budget"] is not None and res3["budget_scene"]["budget_item_mismatch"] == 1
+
+
+def test_the_sam_replay_entry_creates_the_directory_run_one_writes_its_lift_file_into(tmp_path, monkeypatch):
+    """The real eval.volseg_run.run_one saves <root>/<tag>/<rung>/<set>/<scene>.lift.npz and does not create that directory (its own driver does): the first cluster batch of this entry died on it."""
+    import types
+    seen = {}
+
+    def fake_run_one(sd, sset, rung, masks, dump, root, tag, kw_extra, ckpt, seg_dir, joint_base, joint_mm):
+        out = Path(root) / tag / rung / sset
+        assert out.is_dir(), f"{out} does not exist"
+        seen.update(masks=masks, dump=str(dump), sset=sset, kw=dict(kw_extra))
+        return {"kw": kw_extra, "items": []}
+
+    fake_mod = types.ModuleType("eval.volseg_run")
+    fake_mod.run_one = fake_run_one
+    monkeypatch.setitem(sys.modules, "eval.volseg_run", fake_mod)
+    cell = C.Cell("segbench_T0_ip_B_sam_stock", "segbench", "/x/s901000", "T0", "ip", "B", "sam", "/dump/T0", "stock", True, "DEV")
+    r = V.run_sam(Path("/x/s901000"), cell, {"volume": "auto"}, tmp_path)
+    assert seen == {"masks": "sam", "dump": "/dump/T0", "sset": "segbench", "kw": {"volume": "auto"}} and "kw" not in r

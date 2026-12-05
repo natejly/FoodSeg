@@ -174,6 +174,7 @@ def test_matrix_columns_changes_and_the_plan_order():
     assert "stock|stock" in names and "plane|stock" in names and "carve|hs0.5" in names and len(names) == 9
     by = {c["name"]: c for c in M.cfgs}
     assert by["stock|stock"]["changes"] == 0 and by["stock|hs0.5"]["changes"] == 1 and by["plane|hs0.5"]["changes"] == 2 and by["plane|stock"]["changes"] == 1
+    assert by["plane|stock"]["dist"] == 0.0 and by["stock|hs0.5"]["dist"] == pytest.approx(0.5) and by["plane|hs0.5"]["dist"] == pytest.approx(0.5)     # the estimator is a change, not a distance
     assert by["stock|hs0.5"]["family"] == "F3" and by["plane|stock"]["family"] == "F2" and by["plane|hs0.5"]["family"] == "combined"
     assert by["stock|stock"]["order"] < by["plane|stock"]["order"] < by["stock|hs0.5"]["order"] < by["stock|ss2"]["order"]      # F2, F3, F4, ... in the plan order
     assert M.ape.shape == (len(M.cat), 9) and M.dropped == 0
@@ -306,6 +307,19 @@ def test_select_with_and_without_the_real_cell_guard(tmp_path):
     assert top["g3"]["evaluated"] and top["g3"]["pass"] is False and res2["frozen"] != top["config"]
 
 
+def test_g4_reads_only_the_validation_plates_t2_iphone():
+    v = make_items(knobs={"stock": {}, "hs0.5": {"hidden_scale": 0.5}}, caps=("T2", "T6"), sensors=("ip", "v3b"), noise=0.01)
+    v["split"] = "VAL"
+    m = (v["knob"] == "hs0.5")
+    v.loc[m, "v_stock"] = v.loc[m, "true_vol_ml"] * 1.10
+    elsewhere = m & ((v["capture"] == "T6") | (v["sensor"] == "v3b"))
+    v.loc[elsewhere, "v_stock"] = v.loc[elsewhere, "true_vol_ml"] * 1.90                       # wildly wrong rows that are NOT validation plates at T2 / iphone: must not be read
+    g = SC.guard_g4(v, "hs0.5", "stock")
+    assert g["evaluated"] and g["label"] == "ok" and g["worse_points"] == pytest.approx(0.0, abs=1.0)
+    v.loc[v["capture"] == "T2", "split"] = "DEV"                                                # no validation plate left
+    assert SC.guard_g4(v, "hs0.5", "stock")["evaluated"] is False
+
+
 def test_g4_label_single_food_mode_only():
     v = make_items(knobs={"stock": {}, "hs0.5": {"hidden_scale": 0.5}}, caps=("T2",), sensors=("ip",), noise=0.01)
     v["split"] = "VAL"
@@ -377,6 +391,8 @@ def test_baseline_table_and_by_band_and_sam_recall():
     d = make_items(noise=0.03, with_budget=True)
     sam = d[(d["capture"] == "T2")].copy()
     sam["masks"] = "sam"
+    sam["gt_id"] = sam["item_id"]                                                         # the ground-truth owner of the SAM item ...
+    sam["item_id"] = 9                                                                    # ... which is NOT its pipeline id
     sam = sam.iloc[: int(0.8 * len(sam))]
     d = pd.concat([d, sam])
     dd = prep(d)
@@ -388,33 +404,55 @@ def test_baseline_table_and_by_band_and_sam_recall():
     bands = SC.band_table(dd)
     assert set(bands["band"]) <= set(S.BAND_LABELS) and bands["n"].sum() == len(dd[dd["knob"] == "stock"])
     rec = SC.sam_recall(dd)
-    assert (rec["recall"] < 1.0).all() and (rec["recall"] > 0.5).all()
+    assert (rec["recall"] < 1.0).all() and (rec["recall"] > 0.5).all() and (rec["gt_items_found"] <= rec["gt_items"]).all() and (rec["sam_items_per_found_gt_item"] == 1.0).all()
+    assert (bt[(bt["masks"] == "gt") & (bt["estimator"] == "stock")]["n_imputed_with_stock"] == 0).all()
+    ro = SC.required_offset_bands(dd)
+    assert np.allclose(ro["d_required_mm"], 0.05 * ro["median_r_eq_mm"] / 3.0) and set(ro["band"]) <= set(S.BAND_LABELS)
 
 
-def test_test_once_scores_stock_and_frozen_on_test_rows(tmp_path):
-    d = make_items({"hs0.5": -0.05}, knobs=KNOBS3, noise=0.02, caps=("T2",))
+def test_test_once_scores_stock_and_each_frozen_configuration_on_its_capture(tmp_path):
+    d = make_items({"hs0.5": -0.10}, knobs=KNOBS3, noise=0.01, caps=("T2", "T6"))
     d["split"] = "TEST"
-    fz = {"frozen": True, "configs": [{"name": "hs0.5", "estimator": "stock", "knobs": {"hidden_scale": 0.5}}]}
+    fz = {"frozen": True, "configs": [{"name": "T2_hs", "capture": "T2", "knob": "hs0.5", "knobs": {"hidden_scale": 0.5}, "estimator": "stock"},
+                                      {"name": "T6_plane", "capture": "T6", "knob": "stock", "knobs": {}, "estimator": "plane"}]}
     dd, _ = SC.prepare(d, "TEST")
     res = SC.test_once(d, fz, boot_for(dd))
     t = res["table"]
-    assert set(t["knob"]) == {"stock", "hs0.5"}                                                 # ss2 is not part of the frozen choice: not scored
-    r = t[(t["knob"] == "hs0.5") & (t["sensor"] == "ip")].iloc[0]
-    assert r["median_ape"] < t[(t["knob"] == "stock") & (t["sensor"] == "ip")].iloc[0]["median_ape"] and isinstance(r["met"], (bool, np.bool_))
+    assert set(t["config"]) == {"stock", "T2_hs", "T6_plane"}                                 # ss2 is not part of the frozen choice: not scored
+    assert set(t[t["config"] == "T2_hs"]["capture"]) == {"T2"} and set(t[t["config"] == "T6_plane"]["capture"]) == {"T6"}
+    assert set(t[t["config"] == "stock"]["capture"]) == {"T2", "T6"}                          # the stock baseline is always there, with the stock estimator, even next to a frozen configuration with stock knobs
+    stock_t6 = t[(t["config"] == "stock") & (t["capture"] == "T6") & (t["sensor"] == "ip")].iloc[0]
+    plane_t6 = t[(t["config"] == "T6_plane") & (t["sensor"] == "ip")].iloc[0]
+    assert plane_t6["estimator"] == "plane" and plane_t6["median_ape"] < stock_t6["median_ape"] - 3.0
+    hs = t[(t["config"] == "T2_hs") & (t["sensor"] == "ip")].iloc[0]
+    assert hs["median_ape"] < t[(t["config"] == "stock") & (t["capture"] == "T2") & (t["sensor"] == "ip")].iloc[0]["median_ape"] - 3.0
+    v = res["verdict"]
+    row = v[v["config"] == "T2_hs"].iloc[0]
+    assert row["both_sensors"] and row["met"] and row["worst_median_ape"] <= 5.0                # bias about 0 / 1 %, noise 1 %
+    assert not v[(v["config"] == "stock")].iloc[0]["met"]                                       # stock: +10 %
+    # one sensor only: no verdict "met"
+    one = d[d["sensor"] == "ip"]
+    dd1, _ = SC.prepare(one, "TEST")
+    v1 = SC.test_once(one, fz, boot_for(dd1))["verdict"]
+    assert not v1["both_sensors"].any() and not v1["met"].any()
+    # a frozen size rule is applied with its published parameters
+    fz2 = {"frozen": True, "configs": [{"name": "T2_rule", "capture": "T2", "knob": "stock", "knobs": {}, "estimator": "size_rule", "size_rule": {"policy": "P1", "params": {}}}]}
+    t2 = SC.test_once(d, fz2, boot_for(dd))["table"]
+    assert set(t2[t2["config"] == "T2_rule"]["estimator"]) == {"size_rule"}
 
 
 def test_cli_smoke_round1_and_round2a(tmp_path):
     d = make_items({"hs0.5": -0.05, "mk0.75": -0.02}, knobs=KNOBS_R2, noise=0.02, with_budget=True)
     p = tmp_path / "items.csv"
     d.to_csv(p, index=False)
-    SC.main(["round1", "--items", str(p), "--out", str(tmp_path / "r1"), "--boot", "100"])
+    SC.main(["round1", "--items", str(p), "--out", str(tmp_path / "r1"), "--boot", "100", "--no-report"])
     assert (tmp_path / "r1" / "round1.md").exists() and (tmp_path / "r1" / "round1_baseline.csv").exists() and (tmp_path / "r1" / "round1_budget.csv").exists()
-    SC.main(["round2a", "--items", str(p), "--out", str(tmp_path / "r2"), "--boot", "100"])
+    SC.main(["round2a", "--items", str(p), "--out", str(tmp_path / "r2"), "--boot", "100", "--no-report"])
     plan = json.loads((tmp_path / "r2" / "plan_2b.json").read_text())
     knobs = json.loads((tmp_path / "r2" / "knobs_2b.json").read_text())
     assert knobs["stock"] == {} and {g["captures"][0] for g in plan["groups"]} == {"T2", "T6"}
     assert "hs0.5_mk0.75" in knobs
-    SC.main(["select", "--items", str(p), "--capture", "T2", "--out", str(tmp_path / "sel"), "--boot", "100"])
+    SC.main(["select", "--items", str(p), "--capture", "T2", "--out", str(tmp_path / "sel"), "--boot", "100", "--no-report"])
     assert json.loads((tmp_path / "sel" / "select_T2.json").read_text())["candidates"]
 
 
@@ -457,3 +495,21 @@ def test_fix_label_needs_two_rungs_and_calls_a_b_only_gain_a_compensation():
     dd2 = prep(d2)
     assert SC.fix_label(dd2, boot_for(dd2), "hs0.5", "T2", "ip")["label"] == "COMPENSATION"           # helps at B only
     assert SC.fix_label(prep(base), boot_for(prep(base)), "hs0.5", "T2", "ip")["label"].startswith("not evaluable")
+
+
+def test_the_scorer_stops_on_error_groups_and_needs_a_report_or_an_explicit_no_report(tmp_path):
+    d = make_items(noise=0.02)
+    p = tmp_path / "items.csv"
+    d.to_csv(p, index=False)
+    with pytest.raises(SystemExit):                                                             # neither --report nor --no-report
+        SC.main(["round1", "--items", str(p), "--out", str(tmp_path / "o"), "--boot", "50"])
+    rep = tmp_path / "report.json"
+    rep.write_text(json.dumps({"error_groups": [{"group": "T6|ip|B|gt|stock", "ok": 40, "error": 5, "error_fraction": 0.11}]}))
+    with pytest.raises(SystemExit) as e:
+        SC.main(["round1", "--items", str(p), "--out", str(tmp_path / "o"), "--boot", "50", "--report", str(rep)])
+    assert e.value.code == 2 and not (tmp_path / "o" / "round1.md").exists()
+    SC.main(["round1", "--items", str(p), "--out", str(tmp_path / "o"), "--boot", "50", "--report", str(rep), "--allow-error-groups"])
+    assert (tmp_path / "o" / "round1.md").exists()
+    rep.write_text(json.dumps({"error_groups": []}))
+    SC.main(["round1", "--items", str(p), "--out", str(tmp_path / "o2"), "--boot", "50", "--report", str(rep)])
+    assert (tmp_path / "o2" / "round1.md").exists()

@@ -112,7 +112,8 @@ def baseline_table(d: pd.DataFrame, boot: S.Boot) -> pd.DataFrame:
             m, lo, hi = S.median_ci(boot, a, ci)
             mm, mlo, mhi = S.mean_ci(boot, a, ci)
             sm, slo, shi = S.median_ci(boot, s, ci)
-            rows.append({"masks": k[0], "rung": k[1], "capture": k[2], "sensor": k[3], "knob": k[4], "estimator": est, "n": len(g), "scenes": g["scene"].nunique(), "categories": g["category"].nunique(),
+            n_imp = int((~np.isfinite(g["v_carve"].astype(float))).sum()) if est == "carve" else int((~np.isfinite(g["v_plane"].astype(float))).sum()) if est == "plane" else 0
+            rows.append({"masks": k[0], "rung": k[1], "capture": k[2], "sensor": k[3], "knob": k[4], "estimator": est, "n": len(g), "n_imputed_with_stock": n_imp, "scenes": g["scene"].nunique(), "categories": g["category"].nunique(),
                          "median_ape": m, "med_lo": lo, "med_hi": hi, "mean_ape": mm, "mean_lo": mlo, "mean_hi": mhi, "p90_ape": S.pct(a, 90), "signed_median": sm, "sm_lo": slo, "sm_hi": shi,
                          "plane_path_share": float((~g["gate_used"].astype(bool)).mean()) if est == "stock" else np.nan})
     return pd.DataFrame(rows)
@@ -231,8 +232,7 @@ def offset_law(d: pd.DataFrame, boot: S.Boot) -> pd.DataFrame:
         ci = boot.index(g["category"])
         x = 3.0 / g["r_eq_mm"].values
         y = S.signed(g["v_stock"], g["true_vol_ml"])
-        dstar = float((x * y).sum() / (x * x).sum()) / 100.0 * 100.0        # y in %, x in 1/mm: slope in %.mm = 100 d* / 100 ... d* in mm: y = 100 * 3 d / r  ->  slope / 100
-        dstar = float((x * y).sum() / (x * x).sum()) / 100.0
+        dstar = float((x * y).sum() / (x * x).sum()) / 100.0                 # y in %, x = 3 / r in 1/mm: y = 100 d x, so the slope / 100 is d* in mm
         lo, hi = S.interval(boot.slope_origin(x, y, ci) / 100.0)
         dv = np.abs(g["v_stock"].values - g["true_vol_ml"].values)
         pos = dv > 0
@@ -245,17 +245,28 @@ def offset_law(d: pd.DataFrame, boot: S.Boot) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
+def required_offset_bands(d: pd.DataFrame) -> pd.DataFrame:
+    """The surface offset the 5 % target allows by size band: d_req = 0.05 r_eq / 3 (docs/VOL_DIAL.md 0.9), from the median r_eq of the items of the band (stock cells)."""
+    s = d[d["knob"] == "stock"]
+    rows = [{"band": b, "n_items": int(len(g)), "median_r_eq_mm": float(np.median(g["r_eq_mm"])), "d_required_mm": float(0.05 * np.median(g["r_eq_mm"]) / 3.0)} for b, g in s.groupby("band")]
+    out = pd.DataFrame(rows)
+    if len(out):
+        out["_b"] = out["band"].map({b: i for i, b in enumerate(S.BAND_LABELS)})
+        out = out.sort_values("_b").drop(columns="_b").reset_index(drop=True)
+    return out
+
+
 def capture_table(d: pd.DataFrame, boot: S.Boot) -> pd.DataFrame:
     """F1 at stock: T0 / T2 / T6 median APE and the paired differences, items matched by (object, item) per (masks, rung, sensor)."""
     rows = []
-    s = d[d["knob"] == "stock"]
+    s = d[(d["knob"] == "stock") & (d["masks"] == "gt")]                  # item ids are the ground-truth ids only for GT masks: SAM items cannot be paired across captures
     key = "object" if "object" in s.columns and s["object"].notna().all() else "scene"
     for k, g in group_keys(s, ("masks", "rung", "sensor")):
         piv = g.assign(a=S.ape(g["v_stock"], g["true_vol_ml"]), sg=S.signed(g["v_stock"], g["true_vol_ml"])).pivot_table(index=[key, "item_id", "category"], columns="capture", values=["a", "sg"], aggfunc="first")
         caps = [c for c in ("T0", "T2", "T6") if ("a", c) in piv.columns]
         if len(caps) < 2:
             continue
-        row = {"masks": k[0], "rung": k[1], "sensor": k[2]}
+        row = {"masks": k[0], "rung": k[1], "sensor": k[2], "pairing": key}
         for c in caps:
             col = piv[("a", c)].dropna()
             row[f"{c}_median_ape"], row[f"{c}_n"] = float(col.median()), int(len(col))
@@ -295,14 +306,14 @@ def group_table(d: pd.DataFrame, boot: S.Boot, prefix: str = "b_") -> pd.DataFra
 def rung_gap_table(d: pd.DataFrame, boot: S.Boot) -> pd.DataFrame:
     """H3: median APE at the rungs B, P, NP of the same items (matched by object / scene and item) and the paired differences B - P and P - NP, per masks x capture x sensor (stock knobs)."""
     rows = []
-    s = d[d["knob"] == "stock"]
+    s = d[(d["knob"] == "stock") & (d["masks"] == "gt")]
     key = "object" if "object" in s.columns and s["object"].notna().all() else "scene"
     for k, g in group_keys(s, ("masks", "capture", "sensor")):
         piv = g.assign(a=S.ape(g["v_stock"], g["true_vol_ml"]), sg=S.signed(g["v_stock"], g["true_vol_ml"])).pivot_table(index=[key, "item_id", "category"], columns="rung", values=["a", "sg"], aggfunc="first")
         rungs = [r for r in ("B", "P", "NP") if ("a", r) in piv.columns]
         if len(rungs) < 2:
             continue
-        row = {"masks": k[0], "capture": k[1], "sensor": k[2]}
+        row = {"masks": k[0], "capture": k[1], "sensor": k[2], "pairing": key}
         for r in rungs:
             col = piv[("a", r)].dropna()
             row[f"{r}_median_ape"], row[f"{r}_signed_median"], row[f"{r}_n"] = float(col.median()), float(piv[("sg", r)].dropna().median()), int(len(col))
@@ -329,15 +340,19 @@ def estimator_table(d: pd.DataFrame, boot: S.Boot) -> pd.DataFrame:
 
 
 def sam_recall(d: pd.DataFrame) -> pd.DataFrame:
-    """Items of the GT-mask stock cells (rung B) that also have a scored item in the SAM-mask cell of the same scan (item recall of the chain's masks)."""
+    """Item recall of the chain's masks: the share of the scored ground-truth items of the GT-mask stock cells (rung B) that have at least one scored SAM item owned by them (matched by scene and ground-truth id), and how many SAM
+    items there are per found ground-truth item (more than 1 = the object was split)."""
     rows = []
     s = d[(d["rung"] == "B") & (d["knob"] == "stock")]
     for k, g in group_keys(s, ("capture", "sensor")):
         gt, sam = g[g["masks"] == "gt"], g[g["masks"] != "gt"]
-        if not len(gt) or not len(sam):
+        if not len(gt) or not len(sam) or "gt_id" not in sam.columns:
             continue
-        rows.append({"capture": k[0], "sensor": k[1], "gt_items": int(len(gt)), "sam_items_found": int(len(sam)), "recall": float(min(len(sam), len(gt)) / len(gt)),
-                     "scenes_gt": int(gt["scene"].nunique()), "scenes_sam": int(sam["scene"].nunique())})
+        gt_keys = set(zip(gt["scene"], gt["item_id"].astype(int)))
+        sam_keys = list(zip(sam["scene"], sam["gt_id"].astype(float).fillna(-1).astype(int)))
+        found = gt_keys & set(sam_keys)
+        rows.append({"capture": k[0], "sensor": k[1], "gt_items": len(gt_keys), "gt_items_found": len(found), "recall": len(found) / len(gt_keys), "sam_scored_items": len(sam_keys),
+                     "sam_items_per_found_gt_item": (sum(1 for x in sam_keys if x in found) / len(found)) if found else np.nan, "scenes_gt": int(gt["scene"].nunique()), "scenes_sam": int(sam["scene"].nunique())})
     return pd.DataFrame(rows)
 
 
@@ -345,7 +360,7 @@ def round1(d: pd.DataFrame, boot: S.Boot) -> dict:
     bt = budget_table(d, boot)
     out = {"baseline": baseline_table(d, boot), "bands": band_table(d), "categories": category_table(d), "budget": bt, "budget_bands": budget_band_table(d), "carriers": carriers_table(bt) if len(bt) else pd.DataFrame(),
            "f7_trigger": f7_trigger(d), "offset_law": offset_law(d, boot), "captures": capture_table(d, boot), "rung_gaps": rung_gap_table(d, boot), "estimators": estimator_table(d, boot), "groups": group_table(d, boot),
-           "sam_recall": sam_recall(d)}
+           "required_offset": required_offset_bands(d), "sam_recall": sam_recall(d)}
     b2 = budget_table(d, boot, "b2_")
     if len(b2):
         out["budget_forced_carve"] = b2
@@ -368,7 +383,7 @@ def config_info(kdf: pd.DataFrame, est: str, order_key=(9, 0)) -> dict:
         changes, dist = changes + 1, dist + 1.0
         fams.add("F6")
     if est != "stock":
-        changes, dist = changes + 1, dist + 1.0
+        changes += 1                                  # an estimator other than stock is one changed constant, but not a knob: it is not part of the distance of 0.7 ("over the non-stock knobs")
         fams.add("F2")
     fam = "stock" if not fams else fams.pop() if len(fams) == 1 else "combined"
     return {"est": est, "knob": str(r["knob"]), "name": f"{est}|{r['knob']}", "changes": changes, "dist": dist, "family": fam,
@@ -396,6 +411,7 @@ class Matrix:
             if base is None:
                 base = kg
         self.dropped = 0
+        self.imputed = {"carve": int((~np.isfinite(g["v_carve"].astype(float))).sum()), "plane": int((~np.isfinite(g["v_plane"].astype(float))).sum())}      # rows whose carve / plane volume was replaced by the stock volume (counted, 0.2)
         if not cols_ape:
             self.ape = self.sg = np.zeros((0, 0))
             self.cfgs, self.sensor, self.cat, self.true = [], np.array([]), np.array([]), np.array([])
@@ -594,7 +610,7 @@ def combined_knobsets(M: Matrix, best: dict) -> dict[str, dict]:
 
 
 def round2a(d: pd.DataFrame, boot: S.Boot, size_rule: dict | None = None) -> dict:
-    res: dict = {"families": {}, "best": {}, "loco": {}, "knobs_2b": {}, "dropped": {}}
+    res: dict = {"families": {}, "best": {}, "loco": {}, "knobs_2b": {}, "dropped": {}, "imputed": {}}
     ests = ("stock", "carve", "plane") + (("size_rule",) if size_rule else ())
     tables, loco_rows = [], []
     for cap in ("T2", "T6"):
@@ -602,6 +618,7 @@ def round2a(d: pd.DataFrame, boot: S.Boot, size_rule: dict | None = None) -> dic
         if not len(M.cfgs):
             continue
         res["dropped"][cap] = M.dropped
+        res["imputed"][cap] = M.imputed
         tables.append(family_table(M, boot, cap))
         best = best_per_family(M)
         res["best"][cap] = best
@@ -638,16 +655,24 @@ def real_apes(runs_dir: Path, cells_csv: Path, knob: str) -> pd.DataFrame:
             rows.append({"scan": r["scan"], "item": r["item"], "knob": knob, "available": False})
             continue
         vs, vc, vp = got["auto"][r["item"]]["volume_ml"], got["carve"][r["item"]]["volume_ml"], got["auto"][r["item"]]["volume_plane_ml"]
-        rows.append({"scan": r["scan"], "item": r["item"], "knob": knob, "available": True, "truth_ml": float(r["truth_ml"]), "stock": vs, "carve": vc, "plane": vp})
+        rows.append({"scan": r["scan"], "item": r["item"], "knob": knob, "available": True, "truth_ml": float(r["truth_ml"]), "stock": vs, "carve": vc, "plane": vp, "hmed": got["auto"][r["item"]].get("height_med_mm")})
     return pd.DataFrame(rows)
 
 
-def guard_g3(runs_dir, cells_csv, knob: str, est: str) -> dict:
-    """G3: each of the four real cells not worse than stock (stock knob set, stock estimator) by more than 2 points of APE."""
+def guard_g3(runs_dir, cells_csv, knob: str, est: str, size_rule: dict | None = None) -> dict:
+    """G3: each of the four real cells not worse than stock (stock knob set, stock estimator) by more than 2 points of APE against the weighed truth.  The estimator of the candidate is applied to the real cells' own three volumes
+    (stock gate, forced carve, plane closing); a size rule is applied with its published parameters and the cells' median heights."""
     c, s = real_apes(Path(runs_dir), Path(cells_csv), knob), real_apes(Path(runs_dir), Path(cells_csv), "stock")
     if not len(c) or not c["available"].all() or not s["available"].all():
         return {"evaluated": False, "pass": None, "why": "real cells missing for this knob set or for stock"}
-    ape_c = S.ape(c[est if est in ("stock", "carve", "plane") else "stock"], c["truth_ml"])
+    if est == "size_rule":
+        if not size_rule:
+            return {"evaluated": False, "pass": None, "why": "size rule without parameters"}
+        from eval import size_policy as SP
+        vc_ = np.asarray(SP.apply(size_rule["policy"], size_rule.get("params", {}), c["stock"].values, c["carve"].values, c["plane"].values, c["hmed"].astype(float).values if c["hmed"].notna().all() else None), float)
+    else:
+        vc_ = c[est].values
+    ape_c = S.ape(vc_, c["truth_ml"])
     ape_s = S.ape(s["stock"], s["truth_ml"])
     worse = ape_c - ape_s
     return {"evaluated": True, "pass": bool((worse <= G3_POINTS).all()), "max_worse_points": float(worse.max()), "cells": int(len(c)), "ape_candidate": [float(x) for x in ape_c], "ape_stock": [float(x) for x in ape_s]}
@@ -656,6 +681,9 @@ def guard_g3(runs_dir, cells_csv, knob: str, est: str) -> dict:
 def guard_g4(val_items: pd.DataFrame, knob: str, est: str, size_rule: dict | None = None) -> dict:
     """G4 (a label): on the validation plates (GT masks, T2, iphone_v2) the median APE of the configuration not worse than stock by more than 1.0 point, else 'single-food mode only'."""
     v = val_items[(val_items["masks"] == "gt") & (val_items["rung"] == "B")]
+    for col, val in (("split", "VAL"), ("capture", "T2"), ("sensor", "ip")):             # the validation plates: GT masks, T2, iphone_v2 (docs/VOL_DIAL.md 0.7)
+        if col in v.columns:
+            v = v[v[col] == val]
     v = v[v["scored"].astype(bool) & (v["n_gt"] == 1)]
     a, b = v[v["knob"] == knob], v[v["knob"] == "stock"]
     if not len(a) or not len(b):
@@ -678,7 +706,7 @@ def select(d: pd.DataFrame, boot: S.Boot, capture: str, size_rule: dict | None =
     frozen = None
     for c in cands:
         cfg = M.cfgs[M.name_idx[c["config"]]]
-        c["g3"] = guard_g3(real_runs, real_cells, cfg["knob"], cfg["est"]) if (real_runs and real_cells) else {"evaluated": False, "pass": None}
+        c["g3"] = guard_g3(real_runs, real_cells, cfg["knob"], cfg["est"], size_rule) if (real_runs and real_cells) else {"evaluated": False, "pass": None}
         c["g4"] = guard_g4(val_items, cfg["knob"], cfg["est"], size_rule) if val_items is not None else {"evaluated": False, "label": None}
         c["fix"] = ({sen: fix_label(d, boot, cfg["knob"], capture, sen, cfg["est"])["label"] for sen in M.sensors()} if cfg["knob"] != "stock" else None)   # reported, never used for the selection
         c["passes"] = bool(c["g1_g2"] and c["g3"].get("pass") is not False)
@@ -686,7 +714,7 @@ def select(d: pd.DataFrame, boot: S.Boot, capture: str, size_rule: dict | None =
             frozen = c["config"]
     sc, sg, _ = scores(M, allrows)
     si = M.stock_idx
-    return {"capture": capture, "n_items": int(len(M.ape)), "n_dropped_incomplete": M.dropped, "stock_score": float(sc[si]), "loco": {k: v for k, v in lo.items() if not k.startswith("_")}, "candidates": cands, "unguarded_top": unguarded,
+    return {"capture": capture, "n_items": int(len(M.ape)), "n_dropped_incomplete": M.dropped, "n_imputed_with_stock": M.imputed, "stock_score": float(sc[si]), "loco": {k: v for k, v in lo.items() if not k.startswith("_")}, "candidates": cands, "unguarded_top": unguarded,
             "frozen": frozen, "frozen_note": None if frozen else "no candidate passed G1, G2 and G3 with G3 evaluated (G3 needs the real-cell runs of the candidates)", "configs": [c["name"] for c in M.cfgs]}
 
 
@@ -719,23 +747,33 @@ def fix_label(d: pd.DataFrame, boot: S.Boot, knob: str, capture: str, sensor: st
 
 # ------------------------------------------------------------------------------------------------------------------------------ TEST, once
 def test_once(d: pd.DataFrame, frozen: dict, boot: S.Boot) -> dict:
-    """The one scoring event on the TEST objects (0.7): stock and the frozen configurations, both sensors, GT and SAM masks, rung B: median / mean / p90 APE and the signed median with category-clustered intervals,
-    and the verdict on the target (median <= 5 %, signed median within +-2 %)."""
+    """The one scoring event on the TEST objects (0.7).  Per masks x rung x capture x sensor the STOCK configuration (stock knobs, stock estimator) and every frozen configuration of that capture (its knob set, its estimator, a
+    size rule with its published parameters) are scored: median / mean / p90 APE and the signed median with category-clustered intervals.  The verdict is per configuration and needs BOTH sensors: the median at most 5 % and
+    the signed median within +-2 % under each sensor ('met'), and the upper end of the median interval also at most 5 % ('met with confidence')."""
     d, cnt = prepare(d, "TEST")
     rows = []
-    cfgs = {c["name"]: c for c in frozen["configs"]}
     for k, g in group_keys(d, ("masks", "rung", "capture", "sensor", "knob")):
-        if g["knob"].iloc[0] != "stock" and g["knob"].iloc[0] not in cfgs:
-            continue
-        est = cfgs.get(k[4], {}).get("estimator", "stock")
-        v = est_volume(g, est)
-        a, sgn = S.ape(v, g["true_vol_ml"]), S.signed(v, g["true_vol_ml"])
-        ci = boot.index(g["category"])
-        m, lo, hi = S.median_ci(boot, a, ci)
-        sm, slo, shi = S.median_ci(boot, sgn, ci)
-        rows.append({"masks": k[0], "rung": k[1], "capture": k[2], "sensor": k[3], "knob": k[4], "estimator": est, "n": len(g), "categories": g["category"].nunique(), "median_ape": m, "lo": lo, "hi": hi,
-                     "mean_ape": float(a.mean()), "p90_ape": S.pct(a, 90), "signed_median": sm, "sm_lo": slo, "sm_hi": shi, "met": bool(m <= 5.0 and abs(sm) <= 2.0), "met_with_confidence": bool(hi <= 5.0 and abs(sm) <= 2.0)})
-    return {"table": pd.DataFrame(rows), "counts": cnt}
+        masks, rung, cap, sen, knob = k
+        todo = [("stock", "stock", None)] if knob == "stock" else []
+        todo += [(c["name"], c["estimator"], c.get("size_rule")) for c in frozen["configs"] if str(c["knob"]) == knob and c["capture"] == cap]
+        for label, est, sr in todo:
+            v = est_volume(g, est, sr)
+            a, sgn = S.ape(v, g["true_vol_ml"]), S.signed(v, g["true_vol_ml"])
+            ci = boot.index(g["category"])
+            m, lo, hi = S.median_ci(boot, a, ci)
+            sm, slo, shi = S.median_ci(boot, sgn, ci)
+            rows.append({"config": label, "masks": masks, "rung": rung, "capture": cap, "sensor": sen, "knob": knob, "estimator": est, "n": len(g), "categories": g["category"].nunique(), "median_ape": m, "lo": lo, "hi": hi,
+                         "mean_ape": float(a.mean()), "p90_ape": S.pct(a, 90), "signed_median": sm, "sm_lo": slo, "sm_hi": shi, "met_sensor": bool(m <= 5.0 and abs(sm) <= 2.0), "conf_sensor": bool(hi <= 5.0 and abs(sm) <= 2.0)})
+    table = pd.DataFrame(rows)
+    verdict = pd.DataFrame()
+    if len(table):
+        vr = []
+        for k, g in table.groupby(["config", "masks", "rung", "capture"]):
+            both = set(g["sensor"]) >= set(SENSORS)
+            vr.append({"config": k[0], "masks": k[1], "rung": k[2], "capture": k[3], "sensors": ",".join(sorted(g["sensor"])), "both_sensors": both, "worst_median_ape": float(g["median_ape"].max()),
+                       "worst_abs_signed_median": float(g["signed_median"].abs().max()), "met": bool(both and g["met_sensor"].all()), "met_with_confidence": bool(both and g["conf_sensor"].all())})
+        verdict = pd.DataFrame(vr)
+    return {"table": table, "verdict": verdict, "counts": cnt}
 
 
 # ------------------------------------------------------------------------------------------------------------------------------ driver
@@ -761,6 +799,9 @@ def main(argv=None) -> None:
         p.add_argument("--items", type=Path, required=True)
         p.add_argument("--out", type=Path, required=True)
         p.add_argument("--boot", type=int, default=S.B_DEFAULT)
+        p.add_argument("--report", type=Path, default=None, help="the report.json of eval.voldial_collect: groups with more than 2 %% error cells stop the analysis (docs/VOL_DIAL.md 0.2)")
+        p.add_argument("--no-report", action="store_true", help="explicitly run without the collector's report (synthetic rows, rehearsals)")
+        p.add_argument("--allow-error-groups", action="store_true", help="go on although the report lists groups over the 2 %% error-cell limit (the planner has been told)")
         if name in ("round2a", "select"):
             p.add_argument("--size-rule", type=Path, default=None)
         if name == "select":
@@ -771,14 +812,21 @@ def main(argv=None) -> None:
         if name == "test":
             p.add_argument("--frozen", type=Path, required=True)
     a = ap.parse_args(argv)
+    if not a.report and not a.no_report:
+        ap.error("give --report (the collector's report.json: it holds the error-cell groups that stop the analysis) or --no-report")
+    if a.report:
+        rep = json.loads(Path(a.report).read_text())
+        if rep.get("error_groups") and not a.allow_error_groups:
+            print("STOP: more than 2 % error cells in these groups (docs/VOL_DIAL.md 0.2); the planner has to be told before they are analysed:\n" + json.dumps(rep["error_groups"], indent=1))
+            raise SystemExit(2)
     if a.cmd == "test":
         fz = C.load_frozen(a.frozen)
         raw = load_items(a.items, a.frozen)
         d0, _ = prepare(raw, "TEST")
         boot = make_boot(d0, a.boot)
         res = test_once(raw, fz, boot)
-        write_report(a.out, "test", "TEST scoring (once)", {"table": res["table"]}, f"frozen choice sha256 {fz['sha256']}; counts {json.dumps(res['counts'])}\n")
-        print(md_table(res["table"]))
+        write_report(a.out, "test", "TEST scoring (once)", {"table": res["table"], "verdict": res["verdict"]}, f"frozen choice sha256 {fz['sha256']}; counts {json.dumps(res['counts'])}\n")
+        print(md_table(res["verdict"]))
         return
     raw = load_items(a.items)
     d, cnt = prepare(raw, "DEV")
@@ -800,10 +848,10 @@ def main(argv=None) -> None:
                 groups.append({"name": f"r2b_{cap}", "splits": ["DEV"], "captures": [cap], "sensors": ["ip", "v3b"], "rungs": ["B"], "masks": "gt", "masks_src": "-", "knobs": sorted(ks), "budget": True})
         (a.out / "knobs_2b.json").write_text(json.dumps(knobs_2b, indent=1))
         (a.out / "plan_2b.json").write_text(json.dumps({"set": "EASY", "groups": groups}, indent=1))
-        (a.out / "round2a.json").write_text(json.dumps({"best": res["best"], "knobs_2b": res["knobs_2b"], "dropped": res["dropped"]}, indent=1, default=float))
+        (a.out / "round2a.json").write_text(json.dumps({"best": res["best"], "knobs_2b": res["knobs_2b"], "dropped": res["dropped"], "imputed_with_stock": res["imputed"]}, indent=1, default=float))
         print(md_table(res["loco_table"]))
     else:
-        vi = pd.read_csv(a.val_items, low_memory=False) if a.val_items else None
+        vi = load_items(a.val_items) if a.val_items else None                  # the same TEST refusal as every other item file
         res = select(d, boot, a.capture, size_rule, a.real_runs, a.real_cells, vi)
         a.out.mkdir(parents=True, exist_ok=True)
         (a.out / f"select_{a.capture}.json").write_text(json.dumps(res, indent=1, default=float))

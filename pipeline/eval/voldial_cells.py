@@ -81,12 +81,16 @@ def build(scans: list[dict], plan: dict, knobs: dict, allow_test=None) -> tuple[
                     cset = (g.get("dump_set") or set_) if masks == "sam" else set_
                     c = C.Cell(C.celltag_of(cset, s["capture"], s["sensor"], rung, masks, name), cset, s["scan_dir"], s["capture"], s["sensor"], rung, masks, src, name, bool(g.get("budget", False)), s["split"])
                     if (c.celltag, c.scene) in seen:
+                        prev = next(x for x in cells if x.celltag == c.celltag and x.scene == c.scene)
+                        if prev != c:                                                      # the same cell asked for twice with different settings (e.g. the budget flag): never merged silently
+                            raise ValueError(f"group {g['name']!r}: cell {c.celltag}/{c.scene} is already in the plan with different settings ({prev} vs {c}); the budget flag is not part of the cell tag")
                         continue
                     seen.add((c.celltag, c.scene))
                     cells.append(c)
         summary["groups"][g["name"]] = {"skipped_inapplicable": skipped, "cells": len(cells) - n0, "scans": len(sel), "scenes": len({s["scene"] for s in sel}), "categories": len({s["category"] for s in sel}),
                                         "objects": len({s["object"] for s in sel}), "rungs": g["rungs"], "knobs": g["knobs"], "masks": masks}
     fz = C.check_test_gate(cells, allow_test)
+    C.check_test_knobs(cells, knobs, fz)
     summary["n_cells"] = len(cells)
     summary["test_gate"] = {"frozen_sha256": fz["sha256"], "allowed_knobs": fz["allowed_knobs"]} if fz else None
     return cells, summary

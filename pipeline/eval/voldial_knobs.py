@@ -131,14 +131,15 @@ def applied(resolved: dict, source: str = "gt", rung: str = "B", entry_order: st
     try:
         if "vote_frac" in ch:
             import foodscan.volume as V
-            restore.append((V, "CARVE_VOTE_FRAC", V.CARVE_VOTE_FRAC))
-            V.CARVE_VOTE_FRAC = float(resolved["vote_frac"])
             try:
-                import foodscan.partition as PA
+                import foodscan.partition as PA                       # imported BEFORE anything is patched: its `from .volume import CARVE_VOTE_FRAC` copies the value at import time
+            except ImportError:
+                PA = None
+            restore.append((V, "CARVE_VOTE_FRAC", V.CARVE_VOTE_FRAC))
+            if PA is not None:
                 restore.append((PA, "CARVE_VOTE_FRAC", PA.CARVE_VOTE_FRAC))
                 PA.CARVE_VOTE_FRAC = float(resolved["vote_frac"])
-            except ImportError:
-                pass
+            V.CARVE_VOTE_FRAC = float(resolved["vote_frac"])
         if "hidden_scale" in ch:
             import foodscan.hull_excess as HE
             restore.append((HE, "excess_ml", HE.excess_ml))

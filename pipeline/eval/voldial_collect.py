@@ -7,7 +7,9 @@ Items CSV columns: celltag, set, scene, capture, sensor, rung, masks, knob, knob
 touch, v_stock, v_carve (forced carve), v_plane, v_env, v_final, gate_used (the stock gate chose carving), gate_why, sigma_mm, margin_mm, has_run2, n_frames, refine_mode, refine_gain_all, refine_gain_obj, the
 resolved knobs (k_*), x_* (the run-1 item extras: heights, view and pose-refinement bookkeeping), b_* (the component budget of run 1: support, top, side, bottom_vis, hidden, neighbour, far,
 deep, shell, mesh_closing, hidden_model, residual, total_ml, area_cm2, check_sum, path, ...) and b2_* (the same for the forced-carve run; on gate-on scans the stock budget is the carve budget: b2_same = 1, b2_* copied).
-TEST rows are DROPPED (and counted in the report) unless --allow-test FROZEN.json is given; scenes of the forbidden range are refused.  Error and missing cells are listed in the report, never dropped silently.
+TEST rows are DROPPED (and counted in the report) unless --allow-test FROZEN.json is given: by the label of the cell and, when --scans is given, by the split of the scans table, which is the authority (`split_cell` keeps the
+cell's own label); scenes of the forbidden range are refused.  `gt_id` = the ground-truth owner of the item.  The report lists the groups (capture x sensor x rung x mask source x knob) with more than 2 % error cells (`error_groups`): the scorer
+stops on them (docs/VOL_DIAL.md 0.2).  Error and missing cells are listed in the report, never dropped silently.
 """
 from __future__ import annotations
 
@@ -21,6 +23,7 @@ import pandas as pd
 from eval import voldial_common as C
 from eval.szp_collect import cells_missing, mark
 
+ERROR_STOP = 0.02                                                          # docs/VOL_DIAL.md 0.2
 COMPONENTS = ("support", "top", "side", "bottom_vis", "hidden", "neighbour", "far", "deep", "shell", "mesh_closing", "hidden_model", "residual")
 SKIP_DIRS = ("claims", "preflight", "_work")
 
@@ -74,6 +77,7 @@ def cell_items(j: dict) -> tuple[list[dict], dict]:
              "margin_mm": srow["margin_mm"], "has_run2": srow["has_run2"], "n_frames": srow["n_frames"], "refine_mode": srow["refine_mode"], "refine_gain_all": srow["refine_gain_all"],
              "refine_gain_obj": srow["refine_gain_obj"], "gt_convexity": np.nan, **knobs}
         gids = r.get("gt_ids") or []
+        d["gt_id"] = int(gids[0]) if len(gids) == 1 else np.nan                          # the ground-truth owner (the pipeline item id equals it only for GT masks)
         conv = info.get("gt_convexity") or {}
         if gids and "error" not in conv and str(gids[0]) in conv:
             d["gt_convexity"] = _num(conv[str(gids[0])])
@@ -97,6 +101,7 @@ def collect_cells(root, scans: pd.DataFrame | None = None, celltags=None, allow_
     tags = list(celltags) if celltags else sorted(d.name for d in root.iterdir() if d.is_dir() and d.name not in SKIP_DIRS and any(d.glob("s*.json")))
     items, scenes = [], []
     rep: dict = {"celltags": {}, "n_error_cells": 0, "errors": {}, "forbidden": [], "test_rows_dropped": 0, "unjoined_scenes": []}
+    grp: dict = {}                                                         # (capture, sensor, rung, masks, knob) -> [ok cells, error cells]
     for tag in tags:
         n_ok = n_err = 0
         for f in sorted((root / tag).glob("s*.json")):
@@ -104,10 +109,13 @@ def collect_cells(root, scans: pd.DataFrame | None = None, celltags=None, allow_
                 rep["forbidden"].append(f"{tag}/{f.stem}")
                 continue
             j = json.loads(f.read_text())
+            gk = (j.get("capture"), j.get("sensor"), j.get("rung"), j.get("masks"), j.get("knob"))
             if "error" in j:
                 n_err += 1
+                grp.setdefault(gk, [0, 0])[1] += 1
                 rep["errors"][f"{tag}/{f.stem}"] = j["error"][:300]
                 continue
+            grp.setdefault(gk, [0, 0])[0] += 1
             if j.get("split") == "TEST" and fz is None:
                 rep["test_rows_dropped"] += len(j["rows"])
                 continue
@@ -117,6 +125,9 @@ def collect_cells(root, scans: pd.DataFrame | None = None, celltags=None, allow_
             n_ok += 1
         rep["celltags"][tag] = {"ok": n_ok, "error": n_err}
         rep["n_error_cells"] += n_err
+    rep["group_cells"] = {"|".join(str(x) for x in k): {"ok": v[0], "error": v[1]} for k, v in sorted(grp.items(), key=lambda kv: str(kv[0]))}
+    rep["error_groups"] = [{"group": "|".join(str(x) for x in k), "ok": v[0], "error": v[1], "error_fraction": v[1] / (v[0] + v[1])} for k, v in sorted(grp.items(), key=lambda kv: str(kv[0]))
+                           if v[1] / (v[0] + v[1]) > ERROR_STOP]            # docs/VOL_DIAL.md 0.2: more than 2 % error cells in a capture x sensor x rung x mask-source group stops the analysis of that group
     it = pd.DataFrame(items)
     sc = pd.DataFrame(scenes)
     if len(it) and scans is not None:
@@ -127,6 +138,12 @@ def collect_cells(root, scans: pd.DataFrame | None = None, celltags=None, allow_
         if "scan_split" in it.columns:
             bad = it[(it["scan_split"].notna()) & (it["scan_split"] != it["split"])]
             rep["split_mismatch_rows"] = int(len(bad))
+            it["split_cell"] = it["split"]
+            it["split"] = it["scan_split"].where(it["scan_split"].notna(), it["split"])         # the scans table (the hand-off's split of the objects) is the authority, not the label a cell carried
+            if fz is None:
+                tmask = it["split"] == "TEST"
+                rep["test_rows_dropped"] += int(tmask.sum())
+                it = it[~tmask].copy()
     rep["n_items"] = int(len(it))
     rep["n_scored"] = int(it["scored"].sum()) if len(it) else 0
     return it, sc, rep
@@ -147,9 +164,10 @@ def verify(it: pd.DataFrame, tol: float = 1e-6) -> dict:
         out["budget_closure_bad"] = int((resid > tol).sum())
         if "b_check_sum" in h.columns:
             out["budget_check_sum_max_abs"] = float(h["b_check_sum"].abs().max())
-        if "v_final" in h.columns:
-            d = (h["b_v_final_ml"] - h["v_final"]).abs() if "b_v_final_ml" in h.columns else pd.Series(dtype=float)
+        if "v_final" in h.columns and "b_v_final_ml" in h.columns:
+            d = (h["b_v_final_ml"] - h["v_final"]).abs()                    # the budget row of an item must carry the item's own volume (a budget row attached to the wrong item would not)
             out["budget_vs_run_volume_max_abs_ml"] = float(d.max()) if len(d) else 0.0
+            out["budget_vs_run_volume_bad"] = int((d > 1e-9).sum())
     on = it[it["gate_used"].astype(bool) & it["has_run2"].astype(bool) & it["v_carve"].notna()]
     if len(on):
         r = ((on["v_carve"] / on["v_stock"]) - 1).abs()
@@ -186,7 +204,9 @@ def main(argv=None) -> None:
     it.to_csv(f"{pre}_items.csv", index=False)
     sc.to_csv(f"{pre}_scenes.csv", index=False)
     Path(f"{pre}_report.json").write_text(json.dumps(rep, indent=1, default=float))
-    print(json.dumps({k: (v if k not in ("celltags", "errors", "missing_cells", "verify", "unjoined_scenes", "forbidden") else len(v)) for k, v in rep.items()}, default=float))
+    print(json.dumps({k: (v if k not in ("celltags", "errors", "missing_cells", "verify", "unjoined_scenes", "forbidden", "group_cells", "error_groups") else len(v)) for k, v in rep.items()}, default=float))
+    if rep["error_groups"]:
+        print("STOP for these groups (more than 2 % error cells, docs/VOL_DIAL.md 0.2):", json.dumps(rep["error_groups"], default=float))
 
 
 if __name__ == "__main__":

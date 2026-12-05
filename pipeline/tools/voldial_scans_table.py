@@ -1,11 +1,11 @@
 """voldial_scans_table: the scans table of eval.voldial_cells from scan lists and a metadata table (docs/VOL_DIAL.md 0.2).  Pure python.
 
-    python -m tools.voldial_scans_table --lists T0:ip=FILE,T0:v3b=FILE,T2:ip=FILE,... --meta META.(tsv|csv|json) --out SCANS.tsv [--scene-col scene] [--default-split DEV]
+    python -m tools.voldial_scans_table --lists T0:ip=FILE,T0:v3b=FILE,T2:ip=FILE,... --meta META.(tsv|csv|json) --out SCANS.tsv [--scene-col scene]
 
 --lists   comma-separated CAPTURE:SENSOR=FILE; FILE lines are the repository's list format  `<set><TAB><scan dir>`  (or just a scan directory); the scene is the directory name.
 --meta    one row per SCENE (or per scene of the lists): columns (aliases accepted) scene, object (object / asset / asset_id / mesh), category (category / family / food), split (split / role).
           Values of split are normalised: dev / development / DEV -> DEV; test / TEST -> TEST; val / validation -> VAL; real -> REAL.  A json file may be a list of such rows or {scene: {fields}}.
-          A scene of a list without a metadata row, a missing field, an unknown split value, or an object that appears in both DEV and TEST is an ERROR (nothing is guessed).
+          A scene of a list without a metadata row, a missing field (including the split), an unknown split value, or an object that appears in both DEV and TEST is an ERROR (nothing is guessed: this track never draws or defaults a split).
 Output: tab separated with the header scene, scan_dir, capture, sensor, split, category, object (the input of `eval.voldial_cells build`).
 """
 from __future__ import annotations
@@ -55,7 +55,7 @@ def read_list(path) -> list[str]:
     return dirs
 
 
-def build(lists: dict[tuple[str, str], list[str]], meta: dict[str, dict], default_split: str | None = None) -> list[dict]:
+def build(lists: dict[tuple[str, str], list[str]], meta: dict[str, dict]) -> list[dict]:
     rows = []
     for (cap, sen), dirs in lists.items():
         for d in dirs:
@@ -66,9 +66,9 @@ def build(lists: dict[tuple[str, str], list[str]], meta: dict[str, dict], defaul
             miss = [k for k in ("object", "category") if not m.get(k)]
             if miss:
                 raise ValueError(f"scene {scene}: metadata lacks {miss}")
-            sp = m.get("split") or default_split
+            sp = m.get("split")
             if sp is None:
-                raise ValueError(f"scene {scene}: no split in the metadata and no --default-split")
+                raise ValueError(f"scene {scene}: no split in the metadata")
             norm = SPLITS.get(str(sp).strip().lower())
             if norm is None:
                 raise ValueError(f"scene {scene}: unknown split value {sp!r}")
@@ -88,14 +88,13 @@ def main(argv=None) -> None:
     ap.add_argument("--meta", type=Path, required=True)
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--scene-col", default=None)
-    ap.add_argument("--default-split", default=None)
     a = ap.parse_args(argv)
     lists = {}
     for item in a.lists.split(","):
         key, path = item.split("=", 1)
         cap, sen = key.split(":")
         lists[(cap.strip(), sen.strip())] = read_list(path.strip())
-    rows = build(lists, read_meta(a.meta, a.scene_col), a.default_split)
+    rows = build(lists, read_meta(a.meta, a.scene_col))
     with open(a.out, "w", newline="") as fh:
         w = csv.DictWriter(fh, fieldnames=["scene", "scan_dir", "capture", "sensor", "split", "category", "object"], delimiter="\t")
         w.writeheader()

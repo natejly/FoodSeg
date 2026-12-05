@@ -178,15 +178,36 @@ def test_builder_refuses_test_without_the_frozen_file_and_other_knobs(tmp_path):
     with pytest.raises(PermissionError):
         VC.build(scans, plan, knobs)
     fz = tmp_path / "frozen.json"
-    fz.write_text(json.dumps({"frozen": True, "configs": [{"name": "ss2", "knobs": {"shell_scale": 2.0}}]}))
+    fz.write_text(json.dumps({"frozen": True, "configs": [{"name": "ss2", "capture": "T2", "knobs": {"shell_scale": 2.0}}]}))
     with pytest.raises(PermissionError):                                       # hs0.5 is not in the frozen file
         VC.build(scans, plan, knobs, fz)
     plan["groups"][0]["knobs"] = ["stock", "ss2"]
     cells, summ = VC.build(scans, plan, knobs, fz)
     assert len(cells) == 2 and summ["test_gate"]["allowed_knobs"] == ["ss2", "stock"]
+    plan["groups"][0]["captures"] = ["T6"]                                     # the frozen configuration names T2 only
+    with pytest.raises(PermissionError):
+        VC.build(scans, plan, knobs, fz)
+    plan["groups"][0]["captures"] = ["T2"]
+    with pytest.raises(PermissionError):                                       # the same NAME with another definition is not the frozen knob set
+        VC.build(scans, plan, {**knobs, "ss2": {"shell_scale": 1.5}}, fz)
     (tmp_path / "bad.json").write_text(json.dumps({"frozen": False, "configs": []}))
     with pytest.raises(ValueError):
         C.load_frozen(tmp_path / "bad.json")
+    (tmp_path / "bad2.json").write_text(json.dumps({"frozen": True, "configs": [{"name": "x"}]}))
+    with pytest.raises(ValueError):                                            # a config without its knobs
+        C.load_frozen(tmp_path / "bad2.json")
+
+
+def test_conflicting_duplicate_cells_are_an_error_not_a_silent_merge(tmp_path):
+    p, _ = _scans(tmp_path)
+    scans = VC.read_scans(p)
+    knobs = {"stock": {}, **K.round2a_knobsets()}
+    g = {"name": "a", "splits": ["DEV"], "captures": ["T2"], "sensors": ["ip"], "rungs": ["B"], "masks": "gt", "masks_src": "-", "knobs": ["stock"], "budget": False}
+    h = {**g, "name": "b", "budget": True}
+    with pytest.raises(ValueError):
+        VC.build(scans, {"set": "E", "groups": [g, h]}, knobs)
+    cells, _ = VC.build(scans, {"set": "E", "groups": [g, {**g, "name": "c"}]}, knobs)       # an identical repeat is merged
+    assert len(cells) == len({c.scene for c in cells})
 
 
 def test_an_object_cannot_be_on_both_sides_of_the_split(tmp_path):
@@ -273,12 +294,32 @@ def test_collector_flattens_budget_drops_test_and_lists_errors(tmp_path):
     r4 = it[it["scene"] == "s998004"].iloc[0]
     assert r4["b2_same"] == 0.0 and np.isnan(r4["v_carve"])                   # gate off, no second run: no carve volume, no carve budget
     v = VL.verify(it)
-    assert v["budget_closure_bad"] == 0 and v["budget_rows"] == 2 and v["budget_closure_max_abs_ml"] < 1e-9
+    assert v["budget_closure_bad"] == 0 and v["budget_rows"] == 2 and v["budget_closure_max_abs_ml"] < 1e-9 and v["budget_vs_run_volume_bad"] == 0
     # with the frozen file TEST rows are kept
     fz = tmp_path / "frozen.json"
-    fz.write_text(json.dumps({"frozen": True, "configs": [{"name": "stock"}]}))
+    fz.write_text(json.dumps({"frozen": True, "configs": [{"name": "stock", "capture": "T2", "knobs": {}}]}))
     it2, _, rep2 = VL.collect_cells(tmp_path, scans, allow_test=fz)
     assert "s998002" in set(it2["scene"]) and rep2["test_rows_dropped"] == 0
+
+
+def test_collector_lists_error_groups_over_two_percent_and_takes_the_split_from_the_scans_table(tmp_path):
+    ok = [_cell_json(f"s9981{i:02d}") for i in range(1, 49)]
+    ok += [_cell_json("s998201", err="boom")]                                                   # 1 error of 49 cells = 2.04 %: over the limit
+    _write_cells(tmp_path, ok)
+    scans = pd.DataFrame({"scene": [c["scene"] for c in ok], "capture": ["T2"] * len(ok), "sensor": ["ip"] * len(ok), "object": [f"o{i}" for i in range(len(ok))], "category": ["apple"] * len(ok),
+                          "split": ["DEV"] * len(ok)})
+    it, _, rep = VL.collect_cells(tmp_path, scans)
+    assert len(rep["error_groups"]) == 1 and rep["error_groups"][0]["error"] == 1 and rep["error_groups"][0]["error_fraction"] > 0.02
+    _write_cells(tmp_path / "r2", ok[:49] + [_cell_json("s998202")])                           # 1 error of 50 = exactly 2 %: not over
+    it2, _, rep2 = VL.collect_cells(tmp_path / "r2", None)
+    assert rep2["error_groups"] == [] and rep2["group_cells"]
+    # a cell labelled DEV whose scan is TEST in the scans table is a TEST row: dropped, counted, and the scans table is the authority
+    scans2 = scans.copy()
+    scans2.loc[scans2["scene"] == "s998101", "split"] = "TEST"
+    it3, _, rep3 = VL.collect_cells(tmp_path, scans2)
+    assert "s998101" not in set(it3["scene"]) and rep3["test_rows_dropped"] == 1 and rep3["split_mismatch_rows"] == 1
+    assert (it3["split"] == it3["split_cell"]).all()                                           # (the remaining rows agree)
+    assert it["gt_id"].notna().all() and (it["gt_id"] == 1).all()                              # the ground-truth owner of the item
 
 
 def test_collector_refuses_forbidden_scenes_and_catches_a_broken_budget(tmp_path):
@@ -292,6 +333,12 @@ def test_collector_refuses_forbidden_scenes_and_catches_a_broken_budget(tmp_path
     _write_cells(root2, [bad])
     it2, _, _ = VL.collect_cells(root2)
     assert VL.verify(it2)["budget_closure_bad"] == 1
+    wrong = _cell_json("s998006")
+    wrong["rows"][0]["budget"]["v_final_ml"] += 5.0                              # a budget row that carries another item's volume
+    root3 = tmp_path / "r3"
+    _write_cells(root3, [wrong])
+    it3, _, _ = VL.collect_cells(root3)
+    assert VL.verify(it3)["budget_vs_run_volume_bad"] == 1
 
 
 def test_mark_writes_done_and_incomplete(tmp_path):
@@ -409,7 +456,6 @@ def test_scans_table_refuses_guesses(tmp_path):
         ST.build(lst, {**ok, "s998002": {"object": "b", "category": "c", "split": "holdout"}})
     with pytest.raises(ValueError):                                              # no split anywhere
         ST.build(lst, {**ok, "s998002": {"object": "b", "category": "c", "split": None}})
-    assert ST.build(lst, {**ok, "s998002": {"object": "b", "category": "c", "split": None}}, "DEV")[1]["split"] == "DEV"
     with pytest.raises(ValueError):                                              # one object on both sides
         ST.build(lst, {"s998001": {"object": "a", "category": "c", "split": "dev"}, "s998002": {"object": "a", "category": "c", "split": "test"}})
     with pytest.raises(ValueError):                                              # a missing category

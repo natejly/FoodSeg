@@ -90,17 +90,27 @@ def sha256_file(path) -> str:
 
 
 def load_frozen(path) -> dict:
-    """The committed frozen-choice file that opens the TEST gate (docs/VOL_DIAL.md 0.7): {"frozen": true, "configs": [{"name": knob-set name, "knobs": {...}}, ...], ...}.  -> the dict + its sha256 + the allowed knob names (stock always)."""
+    """The committed frozen-choice file that opens the TEST gate (docs/VOL_DIAL.md 0.7):
+        {"frozen": true, "configs": [{"name": label, "capture": "T2", "knob": knob-set name (default: name), "knobs": {overrides}, "estimator": "stock|carve|plane|size_rule" (default stock),
+                                      "size_rule": {"policy": "P3", "params": {...}} (only for size_rule)}, ...]}
+    -> the dict + its sha256 + the allowed knob names (stock always)."""
     j = json.loads(Path(path).read_text())
     if j.get("frozen") is not True or not isinstance(j.get("configs"), list) or not j["configs"]:
         raise ValueError(f"{path} is not a frozen-choice file (needs frozen: true and a non-empty configs list)")
+    for c in j["configs"]:
+        c.setdefault("knob", c.get("name"))
+        c.setdefault("estimator", "stock")
+        if not c.get("name") or "knobs" not in c or not isinstance(c["knobs"], dict):
+            raise ValueError(f"{path}: every config needs a name and its knobs (the overrides of its knob set): {c}")
+        if c["estimator"] not in ("stock", "carve", "plane", "size_rule") or (c["estimator"] == "size_rule" and not c.get("size_rule")):
+            raise ValueError(f"{path}: bad estimator in {c}")
     j["sha256"] = sha256_file(path)
-    j["allowed_knobs"] = sorted({"stock"} | {str(c["name"]) for c in j["configs"]})
+    j["allowed_knobs"] = sorted({"stock"} | {str(c["knob"]) for c in j["configs"]})
     return j
 
 
 def check_test_gate(cells, frozen_path) -> dict | None:
-    """TEST cells need the frozen file and only its knob sets (+ stock); returns the frozen dict (or None when the cells hold no TEST cell)."""
+    """TEST cells need the frozen file and only its knob sets (+ stock), each on its own capture; returns the frozen dict (or None when the cells hold no TEST cell)."""
     test = [c for c in cells if c.split == "TEST"]
     if not test:
         return None
@@ -110,4 +120,24 @@ def check_test_gate(cells, frozen_path) -> dict | None:
     bad = sorted({c.knob for c in test} - set(fz["allowed_knobs"]))
     if bad:
         raise PermissionError(f"TEST cells with knob sets {bad} that are not in the frozen choice {fz['allowed_knobs']}")
+    by_knob = {}
+    for c in fz["configs"]:
+        by_knob.setdefault(str(c["knob"]), set()).add(c["capture"])
+    off = sorted({(c.knob, c.capture) for c in test if c.knob != "stock" and c.capture not in by_knob.get(c.knob, set())})
+    if off:
+        raise PermissionError(f"TEST cells of knob sets on a capture the frozen choice does not name: {off}")
     return fz
+
+
+def check_test_knobs(cells, knobs_defs: dict, fz: dict | None) -> None:
+    """The knob-set DEFINITION behind a TEST cell must be the frozen one (same resolved settings, same hash), not just the same name."""
+    if fz is None:
+        return
+    from eval import voldial_knobs as K
+    frozen = {str(c["knob"]): c["knobs"] for c in fz["configs"]}
+    for c in cells:
+        if c.split != "TEST" or c.knob == "stock":
+            continue
+        src = "gt" if c.masks == "gt" else "sam"
+        if K.knob_hash(K.resolve(knobs_defs[c.knob], src, c.rung)) != K.knob_hash(K.resolve(frozen[c.knob], src, c.rung)):
+            raise PermissionError(f"TEST cell knob set {c.knob!r}: its definition in the knobs file differs from the frozen choice ({knobs_defs[c.knob]} vs {frozen[c.knob]})")
