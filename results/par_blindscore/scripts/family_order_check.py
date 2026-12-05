@@ -36,6 +36,8 @@ V_all = pb.make_view(T, "all")
 base = pb.make_family_view(T, V_all)
 fam = T.master.family.to_numpy(object)[V_all.items]
 names = sorted(set(fam))
+if len(names) > 7:
+    sys.exit(f"{len(names)} family clusters: {len(names)}! orders are too many to try; this check is for the five validation families")
 CON = {"C1": ("FROZEN1", "BASE"), "C2": ("CAP", "BASE"), "C3": ("SEG", "BASE"), "C4": ("FROZEN1", "CAP"), "C5": ("FROZEN1", "SEG"),
        "C6": ("GTM_T2", "GTM_T0"), "C7": ("FROZEN1", "NAM8"), "C9": ("NAM8", "BASE")}
 KEYS = {"median_ape_family_clustered": "vol_ape_median", "rnri_exact_family_clustered": "rnri_exact", "rnri_price_family_clustered": "rnri_price"}
