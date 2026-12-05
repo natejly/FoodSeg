@@ -1,0 +1,18 @@
+ok   the document without section 6 is byte-identical to the document after part 0 (sha256 f015ed8a2894f776...)
+ok   the document (without section 6) ends with the text of amendment A3, verbatim
+ok   section 6 sits after section 5 and before '## Amendments' (once)
+section 6: 785 lines
+ok   22 table blocks equal their blocks of the tables files line for line; the section has 607 table rows, all inside these blocks
+ok   numbers in the prose of section 6: 484 tokens, 230 distinct; not in the corpus files: 0 (0 of them stand in the earlier text of the document)
+ok   93 generated number strings of section6_claims.txt all occur in the section
+ok   25 sentence fragments recomputed here from the csv files all occur in the section as written
+ok   all 22 table titles carry the words 'after the look'
+ok   the section and its 5 subsections open with the words 'after the look' (5 of 5)
+the words 'after the look' occur 37 times in the section
+ok   gates.json: all parts pass (a, b, c, inputs, frozen files unchanged)
+ok   independent check: 35555 checks, 0 mismatches; the tampered copy gives 64 mismatches
+ok   SHA256SUMS.txt matches 15 files of the result folder
+ok   the 46 ids of a_flags.csv are exactly the ids of G1 and G2
+ok   c_items.csv: G2 objects are G2 ids; 0 rows of an object outside the two allowed sets carry a truth column
+ok   no scene id of the sealed range s996000 to s997999 in section 6 or in the new result files ([])
+RESULT OK

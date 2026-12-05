@@ -1519,6 +1519,791 @@ Arms: C1 the owner's primary arm (the blend), C2 plane closing, R0 the shipped g
 
 **Nothing was changed after the look.** No file of the function, the table, the ranges, the scorer, the runner or the independent check was edited after the run (the runner verified all 17 hashes of `FREEZE.json` at run time, and the working tree was clean before it); the new files are the runner's outputs, `results/par_kcal/k5/*`, `results/par_kcal/scripts/k5_doccheck.py` and this section. A later version is labelled as developed after the look at the weights of G1, G2 and G3 (section 4.5).
 
+## 6. After the look: the density flag, the restored DEV scenes, and the pipeline as it runs
+
+Written by worker K6 on 2026-12-05, from the files of `results/par_kcal/k6/`, after the held-out scoring of section 5 and amendment A3. **Everything in this section is after the look.** The scoring of section 5 has read the sheet weights of G1, G2 and G3, and these analyses are made with that knowledge: they are descriptive, nothing was tuned, nothing frozen was changed (the 17 files of `FREEZE.json` still have their frozen sha256), and no figure of this section replaces a figure of section 5 or an endpoint of 4.4. They are readings for the owner and for MAIN's new sealed set, not results of this track. The reading rule of amendment A3 holds throughout: a MASS figure is read on the line with all weighed objects next to the declared primary line (no `mass_suspect` object), and the text says which is which; a KCAL figure keeps the declared restriction first and shows the all-objects line second. Every table title carries the words "after the look". The sentences of the readings are generated from the cell files by `results/par_kcal/scripts/k6_build_section6.py`, so that each number is tied to its cell; `results/par_kcal/scripts/k6_doccheck.py` checks every number, every table block and that the rest of the document is unchanged.
+
+### 6.1 What was run (after the look)
+
+Everything in this subsection is after the look. **Commits.** Amendment A3 was appended to the end of this document verbatim, before any computation of this stage (`09d75d95`). The results and the scripts of this stage are in `c92b4d28`; this section is added by the commit that follows it. Nothing under `pipeline/foodscan/` and no frozen file was edited; the scorer and the other earlier modules are imported, not copied.
+
+**Inputs.** Read-only exports from MAIN's branch `worktree-state-of-work-and-fixes` with plain `git show`, kept in the scratch folder: `results/voldial/test/dev_arm_volumes.csv` at commit `2ed70548ae8fb1349c4551c4301eb20ceaacf059`, sha256 `6d62e4b7757f5a93f6689f3549415dd5a79b430bf476a8baba305dfadf32e0a2`; `results/voldial/test/dev_added_arm_volumes.csv` at commit `77e7ce37747ff3c6d9c46624fef8e9d0cc79e7f5`, sha256 `3d75816bb716ed3c20c7f283dd28a66e1d685fca9b77a54956b7386f0e724d77`; `results/mf3d/arms/dev_items_for_par.csv` at commit `214762bd`, sha256 `c890a6ddf4c220a65368280d2b366a7d5e33754e5deb0881632ba9639492aeb7`. The sha256 of the reference-arm table is the one the brief named. The files of the scoring that the analyses read are those of `results/par_kcal/heldout/` (their sha256 equal `SHA256SUMS.txt` of the scoring). Truth: the 27 weighed development objects through the sanctioned loader of the earlier stages; the 19 held-out meshes of group G2 and the 46 objects of G1 and G2 through the files of the scoring; the `audit_flags` of the pool records of the 46 objects of G1 and G2 (no other pool record is kept). Not read: `test_arm_volumes.csv` (not needed), any other file of `results/mf3d/arms/`, any scene of the sealed range of section 0.3, any other held-out pool mesh.
+
+**Statistics.** The scorer's own functions (`cell_stats`, `paired_cell`, `share_draws`, `coverage_stats`, `h1_cells`, `h3_cells`, `h4_true_volume` of `par_kcal_heldout.py`), imported: measures of 0.4, 95 % percentile bootstrap over whole families (families by SPLIT_v2.json), 10000 resamples, `numpy.random.default_rng(20261205)`, a fresh generator per cell, the draws of a cell shared by every line and both arms of a pair; the words BETTER, WORSE, DISAGREE and NO RESOLVABLE DIFFERENCE are those of stage K1, and a cell with fewer than 5 families is marked as not assessed.
+
+**Commands** (through the wrapper, from the worktree): `run_py.sh script results/par_kcal/scripts/k6_a.py` (11.4 seconds), `k6_c.py` (58.2 seconds), `k6_b.py` (10.2 seconds), then `run_py.sh scripti results/par_kcal/scripts/k6_indep.py`, `k6_meta.py`, `k6_doccheck.py`. Outputs: `a_cells.csv`, `a_flags.csv`, `a_tables.md`; `b_items.csv`, `b_cells.csv`, `b_paired.csv`, `b_tables.md`; `c_items.csv`, `c_cells.csv`, `c_paired.csv`, `c_tables.md`; `gates.json`, `indep_check.txt`, `indep_tamper_test.txt`, `SHA256SUMS.txt`.
+
+**Gates** (`gates.json`; all parts pass).
+- Part (a): the first two populations reproduce the cells of the scoring: 140 H1 cells of `h1_cells.csv`, 384 H3 cells of `h3_cells.csv`, 48 paired lines of `h3_paired.csv` and 18 coverage cells of `h4_coverage.csv` (points and interval ends; largest scaled difference 3.8e-10, which is the 12-digit rounding of the item files of the scoring; no missing cell, no mismatch of a count or of a word). `mass_suspect` equals the union of the flags `atwater` and `cat_density` for 46 of 46 objects; among the 15 suspect objects 12 carry only `atwater`, 2 both and 1 only `cat_density`, as amendment A3 states.
+- Part (b): on the objects of stage K3 (20 primary, 22 with the two of suspect weight) the C1 / T0 cells in modes dsh, d and s (volume, mass, kcal E0, kcal E1; both mask sources, both sensors) equal `results/par_kcal/k3/dev_cells.csv`: 80 cells, points and interval ends, largest scaled difference 1.0e-14.
+- Part (c): the truth join gives 27 development objects, 19 held-out objects of G2 and 5 open-licence objects that are only counted; the true name equals the pool name for every row and the true volume equals the pool volume to 2.5e-12; the owner's arm C1 is joined for 51 of 51 scenes (none could not be joined); no arm missed an item (0 missed). The frozen shipped call (`foodscan.main._price` with the chain's name and the mass volume of the row) reproduces the chain's own mass for 452 of 452 rows with `derive_ok` 1 and a table-priced nutrition row (kcal for 452); the 7 rows outside the gate are the rows named `food` priced by the generic nutrition (BASE 6, CAP 1; LLM fallback 0, crash rows 0); the function in mode s fed with the chain's name and volume equals the chain's mass on 409 of 409 carve-path rows. The TEST-name guard would have refused the names `egg`, `tomato` (chain names on 8 rows); it is lifted by the scorer's own context manager with the validated `FREEZE.json`, which is allowed now that section 5 has read the TEST foods, and no truth is involved in pricing a name.
+- Independent check: `results/par_kcal/scripts/k6_indep.py` (standard library only) recomputes every n, number of families, median, mean, 90th percentile and signed median of the cells files of the three parts from the item files, the points of the paired lines (the word is re-derived from the printed interval ends), the coverage counts and relations inside the item files: 35555 checks, 0 mismatches (`indep_check.txt`). A copy of the files with three item values changed gives 64 mismatches (`indep_tamper_test.txt`): the check can fail.
+
+### 6.2 Part (a): the held-out mass with the density flag alone (after the look)
+
+Everything in this subsection is after the look. Amendment A3 notes that `mass_suspect` is the union of two audit flags and that `atwater` questions the sheet's kcal, not its weight. This part re-reads the mass lines of the scoring on three populations side by side: the **declared primary** line (no `mass_suspect` object), **all weighed objects**, and **no cat_density flag** (only the objects with the density flag are left out; objects with the `atwater` flag alone are kept). H1 is the mass at true volume (the function equals the shipped rule S, since no held-out name has a row), by shipped kind and per group G1, G2 and together; H3 is the mass with the owner's arm C1 at T0, ground-truth masks, each sensor; H4 is the coverage of the 80 % mass range at true volume. The first two populations are the lines of section 5, recomputed (gate above).
+
+#### Table A0, after the look: objects and families in each population
+
+| group | population | n objects | n families | of them mass_suspect | of them with cat_density | of them atwater only |
+|---|---|---|---|---|---|---|
+| G1 | all weighed objects | 27 | 10 | 9 | 1 | 8 |
+| G1 | declared primary (no mass_suspect) | 18 | 7 | 0 | 0 | 0 |
+| G1 | no cat_density flag (atwater-only kept) | 26 | 10 | 8 | 0 | 8 |
+| G2 | all weighed objects | 19 | 7 | 6 | 2 | 4 |
+| G2 | declared primary (no mass_suspect) | 13 | 6 | 0 | 0 | 0 |
+| G2 | no cat_density flag (atwater-only kept) | 17 | 7 | 4 | 0 | 4 |
+| G1+G2 | all weighed objects | 46 | 16 | 15 | 3 | 12 |
+| G1+G2 | declared primary (no mass_suspect) | 31 | 12 | 0 | 0 | 0 |
+| G1+G2 | no cat_density flag (atwater-only kept) | 43 | 16 | 12 | 0 | 12 |
+
+Flags of the 15 `mass_suspect` objects (read from the pool records of the 46 objects): only atwater 12, both 2, only cat_density 1; amendment A3 states 12, 2 and 1.  `mass_suspect` equals the union of the two flags for 46 of 46 objects.  Objects with the `cat_density` flag: 3; with the `atwater` flag: 14.  Another audit flag of the pool records, `fill` on 1 object, does not enter `mass_suspect` and is not used here.
+
+#### Table A1, after the look: H1, mass at true volume (the function = the shipped rule S), all objects of the group
+
+| group | population | n | n fam | median APE [95% CI] | mean APE [95% CI] | p90 APE [95% CI] | median signed [95% CI] |
+|---|---|---|---|---|---|---|---|
+| G1 | all weighed objects | 27 | 10 | 8.4 [2.9, 32.4] | 14.5 [8.0, 22.2] | 35.0 [16.2, 38.7] | -7.4 [-22.2, 0.5] |
+| G1 | declared primary (no mass_suspect) | 18 | 7 | 7.4 [1.7, 19.1] | 10.0 [5.2, 17.1] | 27.4 [10.2, 32.9] | -2.1 [-10.5, 1.4] |
+| G1 | no cat_density flag (atwater-only kept) | 26 | 10 | 7.9 [2.9, 22.2] | 13.6 [7.8, 20.8] | 34.2 [15.4, 38.0] | -5.1 [-19.1, 0.7] |
+| G2 | all weighed objects | 19 | 7 | 16.8 [6.7, 42.3] | 30.3 [19.8, 45.1] | 56.7 [36.2, 123.2] | -3.3 [-42.3, 6.5] |
+| G2 | declared primary (no mass_suspect) | 13 | 6 | 11.4 [6.5, 32.6] | 21.1 [13.4, 31.3] | 47.2 [16.8, 76.8] | 1.2 [-32.6, 6.5] |
+| G2 | no cat_density flag (atwater-only kept) | 17 | 7 | 14.2 [6.5, 42.3] | 24.6 [13.9, 36.0] | 50.7 [20.8, 66.7] | -9.8 [-42.3, 5.9] |
+| G1+G2 | all weighed objects | 46 | 16 | 10.4 [6.7, 32.7] | 21.0 [13.9, 29.3] | 45.1 [33.7, 51.7] | -5.3 [-19.1, 1.6] |
+| G1+G2 | declared primary (no mass_suspect) | 31 | 12 | 8.4 [5.5, 16.8] | 14.6 [8.6, 20.5] | 32.9 [16.1, 50.0] | -1.4 [-11.4, 2.1] |
+| G1+G2 | no cat_density flag (atwater-only kept) | 43 | 16 | 10.2 [6.5, 32.4] | 18.0 [11.5, 25.0] | 42.0 [32.5, 50.0] | -7.4 [-19.1, 1.4] |
+
+#### Table A2, after the look: H1, mass at true volume by shipped kind
+
+| group | kind | population | n | n fam | median APE [95% CI] | mean APE [95% CI] | p90 APE [95% CI] | median signed [95% CI] |
+|---|---|---|---|---|---|---|---|---|
+| G1 | pieces | all weighed objects | 12 | 5 | 32.7 [10.5, 35.0] | 24.7 [14.7, 33.2] | 36.9 [32.4, 40.9] | -25.8 [-35.0, 6.3] |
+| G1 | pieces | declared primary (no mass_suspect) | 3 | 2 (not assessed (fewer than 5 families)) | 32.4 [25.8, 32.9] | 28.1 [25.8, 32.9] | 32.8 [32.4, 32.9] | -19.1 [-25.8, 32.9] |
+| G1 | pieces | no cat_density flag (atwater-only kept) | 11 | 5 | 32.4 [10.5, 35.0] | 23.5 [14.7, 32.2] | 35.1 [32.4, 40.9] | -19.1 [-35.0, 6.3] |
+| G1 | single | all weighed objects | 12 | 4 (not assessed (fewer than 5 families)) | 4.2 [1.4, 7.9] | 4.8 [2.1, 7.6] | 10.1 [5.1, 10.4] | -0.9 [-7.9, 1.4] |
+| G1 | single | declared primary (no mass_suspect) | 12 | 4 (not assessed (fewer than 5 families)) | 4.2 [1.4, 7.9] | 4.8 [2.1, 7.6] | 10.1 [5.1, 10.4] | -0.9 [-7.9, 1.4] |
+| G1 | single | no cat_density flag (atwater-only kept) | 12 | 4 (not assessed (fewer than 5 families)) | 4.2 [1.4, 7.9] | 4.8 [2.1, 7.6] | 10.1 [5.1, 10.4] | -0.9 [-7.9, 1.4] |
+| G1 | solid | all weighed objects | 3 | 1 (not assessed (fewer than 5 families)) | 10.5 [10.5, 10.5] | 12.6 [12.6, 12.6] | 22.3 [22.3, 22.3] | -10.5 [-10.5, -10.5] |
+| G1 | solid | declared primary (no mass_suspect) | 3 | 1 (not assessed (fewer than 5 families)) | 10.5 [10.5, 10.5] | 12.6 [12.6, 12.6] | 22.3 [22.3, 22.3] | -10.5 [-10.5, -10.5] |
+| G1 | solid | no cat_density flag (atwater-only kept) | 3 | 1 (not assessed (fewer than 5 families)) | 10.5 [10.5, 10.5] | 12.6 [12.6, 12.6] | 22.3 [22.3, 22.3] | -10.5 [-10.5, -10.5] |
+| G2 | pieces | all weighed objects | 5 | 2 (not assessed (fewer than 5 families)) | 48.0 [42.1, 48.0] | 44.9 [42.1, 46.8] | 51.0 [50.0, 51.7] | -48.0 [-48.0, -42.1] |
+| G2 | pieces | declared primary (no mass_suspect) | 2 | 2 (not assessed (fewer than 5 families)) | 41.3 [32.6, 50.0] | 41.3 [32.6, 50.0] | 48.3 [32.6, 50.0] | -41.3 [-50.0, -32.6] |
+| G2 | pieces | no cat_density flag (atwater-only kept) | 5 | 2 (not assessed (fewer than 5 families)) | 48.0 [42.1, 48.0] | 44.9 [42.1, 46.8] | 51.0 [50.0, 51.7] | -48.0 [-48.0, -42.1] |
+| G2 | pile | all weighed objects | 1 | 1 (not assessed (fewer than 5 families)) | 16.8 [16.8, 16.8] | 16.8 [16.8, 16.8] | 16.8 [16.8, 16.8] | -16.8 [-16.8, -16.8] |
+| G2 | pile | declared primary (no mass_suspect) | 1 | 1 (not assessed (fewer than 5 families)) | 16.8 [16.8, 16.8] | 16.8 [16.8, 16.8] | 16.8 [16.8, 16.8] | -16.8 [-16.8, -16.8] |
+| G2 | pile | no cat_density flag (atwater-only kept) | 1 | 1 (not assessed (fewer than 5 families)) | 16.8 [16.8, 16.8] | 16.8 [16.8, 16.8] | 16.8 [16.8, 16.8] | -16.8 [-16.8, -16.8] |
+| G2 | single | all weighed objects | 4 | 2 (not assessed (fewer than 5 families)) | 20.0 [18.8, 64.5] | 41.6 [18.8, 64.5] | 96.5 [34.3, 123.2] | 20.0 [15.5, 64.5] |
+| G2 | single | declared primary (no mass_suspect) | 1 | 1 (not assessed (fewer than 5 families)) | 5.7 [5.7, 5.7] | 5.7 [5.7, 5.7] | 5.7 [5.7, 5.7] | 5.7 [5.7, 5.7] |
+| G2 | single | no cat_density flag (atwater-only kept) | 2 | 2 (not assessed (fewer than 5 families)) | 4.5 [3.3, 5.7] | 4.5 [3.3, 5.7] | 5.5 [3.3, 5.7] | 1.2 [-3.3, 5.7] |
+| G2 | solid | all weighed objects | 9 | 2 (not assessed (fewer than 5 families)) | 9.8 [6.6, 11.4] | 18.7 [11.8, 22.2] | 44.3 [14.2, 72.7] | 5.9 [-11.4, 6.6] |
+| G2 | solid | declared primary (no mass_suspect) | 9 | 2 (not assessed (fewer than 5 families)) | 9.8 [6.6, 11.4] | 18.7 [11.8, 22.2] | 44.3 [14.2, 72.7] | 5.9 [-11.4, 6.6] |
+| G2 | solid | no cat_density flag (atwater-only kept) | 9 | 2 (not assessed (fewer than 5 families)) | 9.8 [6.6, 11.4] | 18.7 [11.8, 22.2] | 44.3 [14.2, 72.7] | 5.9 [-11.4, 6.6] |
+| G1+G2 | pieces | all weighed objects | 17 | 7 | 33.5 [14.4, 42.3] | 30.6 [20.4, 40.1] | 48.8 [35.5, 51.7] | -33.5 [-42.3, -14.4] |
+| G1+G2 | pieces | declared primary (no mass_suspect) | 5 | 4 (not assessed (fewer than 5 families)) | 32.6 [32.4, 50.0] | 33.4 [26.8, 45.6] | 43.2 [32.6, 50.0] | -32.4 [-50.0, 32.9] |
+| G1+G2 | pieces | no cat_density flag (atwater-only kept) | 16 | 7 | 33.2 [14.4, 42.3] | 30.2 [20.0, 40.3] | 49.0 [35.0, 51.7] | -33.0 [-42.3, -8.1] |
+| G1+G2 | pile | all weighed objects | 1 | 1 (not assessed (fewer than 5 families)) | 16.8 [16.8, 16.8] | 16.8 [16.8, 16.8] | 16.8 [16.8, 16.8] | -16.8 [-16.8, -16.8] |
+| G1+G2 | pile | declared primary (no mass_suspect) | 1 | 1 (not assessed (fewer than 5 families)) | 16.8 [16.8, 16.8] | 16.8 [16.8, 16.8] | 16.8 [16.8, 16.8] | -16.8 [-16.8, -16.8] |
+| G1+G2 | pile | no cat_density flag (atwater-only kept) | 1 | 1 (not assessed (fewer than 5 families)) | 16.8 [16.8, 16.8] | 16.8 [16.8, 16.8] | 16.8 [16.8, 16.8] | -16.8 [-16.8, -16.8] |
+| G1+G2 | single | all weighed objects | 16 | 6 | 5.6 [1.7, 8.4] | 14.0 [4.1, 32.3] | 22.3 [8.5, 123.2] | -0.2 [-7.4, 5.7] |
+| G1+G2 | single | declared primary (no mass_suspect) | 13 | 5 | 5.5 [1.4, 7.4] | 4.8 [2.5, 7.2] | 9.9 [5.7, 10.4] | -0.4 [-7.4, 1.7] |
+| G1+G2 | single | no cat_density flag (atwater-only kept) | 14 | 6 | 4.4 [1.6, 7.4] | 4.7 [2.6, 7.0] | 9.7 [5.7, 10.4] | -0.9 [-7.4, 1.6] |
+| G1+G2 | solid | all weighed objects | 12 | 2 (not assessed (fewer than 5 families)) | 10.1 [6.7, 11.4] | 17.2 [11.8, 19.0] | 35.1 [14.2, 48.4] | 1.6 [-11.4, 5.9] |
+| G1+G2 | solid | declared primary (no mass_suspect) | 12 | 2 (not assessed (fewer than 5 families)) | 10.1 [6.7, 11.4] | 17.2 [11.8, 19.0] | 35.1 [14.2, 48.4] | 1.6 [-11.4, 5.9] |
+| G1+G2 | solid | no cat_density flag (atwater-only kept) | 12 | 2 (not assessed (fewer than 5 families)) | 10.1 [6.7, 11.4] | 17.2 [11.8, 19.0] | 35.1 [14.2, 48.4] | 1.6 [-11.4, 5.9] |
+
+#### Table A3, after the look: H3, mass by the function fed with arm C1 (T0, rung B, ground-truth masks), each sensor
+
+| group | sensor | population | n | n fam | median APE [95% CI] | mean APE [95% CI] | p90 APE [95% CI] | median signed [95% CI] |
+|---|---|---|---|---|---|---|---|---|
+| G1 | ip | all weighed objects | 27 | 10 | 10.9 [4.7, 22.5] | 13.9 [9.2, 18.7] | 28.4 [21.2, 31.3] | -2.9 [-14.1, 7.2] |
+| G1 | ip | declared primary (no mass_suspect) | 18 | 7 | 7.8 [4.3, 15.6] | 10.8 [6.2, 16.0] | 24.5 [12.1, 30.0] | -2.9 [-14.1, 3.6] |
+| G1 | ip | no cat_density flag (atwater-only kept) | 26 | 10 | 10.8 [4.7, 19.1] | 13.5 [9.1, 18.2] | 28.5 [20.8, 31.5] | -1.6 [-12.5, 7.7] |
+| G1 | v3b | all weighed objects | 27 | 10 | 16.0 [6.4, 20.5] | 14.9 [10.1, 19.4] | 27.6 [20.6, 32.3] | -3.6 [-18.7, 7.5] |
+| G1 | v3b | declared primary (no mass_suspect) | 18 | 7 | 10.5 [6.3, 16.8] | 11.9 [7.1, 17.3] | 22.7 [12.3, 30.3] | -4.4 [-16.8, 6.4] |
+| G1 | v3b | no cat_density flag (atwater-only kept) | 26 | 10 | 14.7 [6.4, 21.3] | 14.6 [10.0, 19.4] | 28.0 [20.6, 32.8] | -2.7 [-16.8, 8.6] |
+| G2 | ip | all weighed objects | 19 | 7 | 27.5 [5.8, 43.2] | 39.7 [20.4, 55.0] | 81.4 [45.2, 154.9] | 1.5 [-33.7, 27.5] |
+| G2 | ip | declared primary (no mass_suspect) | 13 | 6 | 18.5 [4.1, 39.7] | 31.5 [7.7, 46.8] | 63.4 [15.1, 136.7] | 6.7 [-26.7, 27.5] |
+| G2 | ip | no cat_density flag (atwater-only kept) | 17 | 7 | 26.7 [4.1, 39.7] | 33.3 [11.2, 45.7] | 63.1 [23.2, 109.0] | -0.3 [-33.7, 18.5] |
+| G2 | v3b | all weighed objects | 19 | 7 | 36.3 [12.7, 48.4] | 41.0 [24.3, 55.6] | 79.1 [48.4, 140.7] | -1.9 [-46.0, 18.1] |
+| G2 | v3b | declared primary (no mass_suspect) | 13 | 6 | 18.1 [11.4, 48.4] | 34.8 [16.2, 46.8] | 51.6 [43.5, 133.2] | 11.1 [-48.4, 18.1] |
+| G2 | v3b | no cat_density flag (atwater-only kept) | 17 | 7 | 36.3 [11.2, 48.4] | 36.1 [17.4, 46.9] | 60.5 [45.9, 106.1] | -3.4 [-48.4, 15.8] |
+| G1+G2 | ip | all weighed objects | 46 | 16 | 16.6 [6.7, 26.7] | 24.6 [14.0, 34.1] | 53.1 [27.7, 67.6] | -0.3 [-14.1, 13.5] |
+| G1+G2 | ip | declared primary (no mass_suspect) | 31 | 12 | 14.1 [4.4, 18.5] | 19.5 [7.9, 29.9] | 39.7 [15.6, 67.6] | -0.3 [-10.7, 17.8] |
+| G1+G2 | ip | no cat_density flag (atwater-only kept) | 43 | 16 | 15.6 [4.8, 25.8] | 21.4 [11.0, 29.9] | 45.4 [26.8, 60.1] | -0.4 [-14.1, 9.3] |
+| G1+G2 | v3b | all weighed objects | 46 | 16 | 17.3 [11.4, 24.2] | 25.7 [16.3, 34.4] | 50.4 [29.2, 65.5] | -2.6 [-18.7, 10.1] |
+| G1+G2 | v3b | declared primary (no mass_suspect) | 31 | 12 | 14.2 [8.6, 19.6] | 21.5 [11.1, 30.2] | 45.9 [19.6, 52.3] | -3.4 [-16.4, 10.5] |
+| G1+G2 | v3b | no cat_density flag (atwater-only kept) | 43 | 16 | 16.4 [11.1, 23.5] | 23.1 [14.0, 30.8] | 47.9 [26.1, 57.1] | -3.4 [-19.1, 8.9] |
+
+#### Table A4, after the look: H4, coverage of the 80 % mass range at true volume (half-width of the shipped rule)
+
+| group | population | n | n fam | covered | share % [95% CI] | h |
+|---|---|---|---|---|---|---|
+| G1 | all weighed objects | 27 | 10 | 19 of 27 | 70.4 [45.8, 90.0] | 0.260 |
+| G1 | declared primary (no mass_suspect) | 18 | 7 | 15 of 18 | 83.3 [62.5, 95.2] | 0.260 |
+| G1 | no cat_density flag (atwater-only kept) | 26 | 10 | 19 of 26 | 73.1 [50.0, 90.0] | 0.260 |
+| G2 | all weighed objects | 19 | 7 | 10 of 19 | 52.6 [21.4, 77.8] | 0.260 |
+| G2 | declared primary (no mass_suspect) | 13 | 6 | 9 of 13 | 69.2 [33.3, 91.7] | 0.260 |
+| G2 | no cat_density flag (atwater-only kept) | 17 | 7 | 10 of 17 | 58.8 [25.0, 88.9] | 0.260 |
+| G1+G2 | all weighed objects | 46 | 16 | 29 of 46 | 63.0 [43.6, 80.6] | 0.260 |
+| G1+G2 | declared primary (no mass_suspect) | 31 | 12 | 24 of 31 | 77.4 [61.1, 92.9] | 0.260 |
+| G1+G2 | no cat_density flag (atwater-only kept) | 43 | 16 | 29 of 43 | 67.4 [47.7, 85.5] | 0.260 |
+
+#### Table A5, after the look: the objects the declared restriction removes (mass at true volume, the function = S)
+
+Flags: A = atwater, C = cat_density.  d true and d S are densities in g/mL.
+
+| group | category | object | flags | kind | d true | d S | mass APE | mass signed |
+|---|---|---|---|---|---|---|---|---|
+| G1 | Bell Pepper | metafood3d_Bell Pepper_new_bell_pepper_2 | A | pieces | 0.614 | 0.630 | 2.7 | 2.7 |
+| G1 | Bell Pepper | metafood3d_Bell Pepper_new_bell_pepper_3 | A | pieces | 0.947 | 0.630 | 33.5 | -33.5 |
+| G1 | Bell Pepper | metafood3d_Bell Pepper_new_bell_pepper_5 | A | pieces | 1.067 | 0.630 | 40.9 | -40.9 |
+| G1 | Cabbage | metafood3d_Cabbage_cabbage_1 | A | pieces | 0.595 | 0.634 | 6.6 | 6.6 |
+| G1 | Cabbage | metafood3d_Cabbage_cabbage_2 | A | pieces | 0.740 | 0.634 | 14.4 | -14.4 |
+| G1 | Cabbage | metafood3d_Cabbage_cabbage_3 | A | pieces | 0.597 | 0.634 | 6.3 | 6.3 |
+| G1 | Cauliflower | metafood3d_Cauliflower_new_cauliflower_3 | A + C | pieces | 0.833 | 0.524 | 37.1 | -37.1 |
+| G1 | Cauliflower | metafood3d_Cauliflower_new_cauliflower_4 | A | pieces | 0.807 | 0.524 | 35.1 | -35.1 |
+| G1 | Cauliflower | metafood3d_Cauliflower_new_cauliflower_5 | A | pieces | 0.806 | 0.524 | 35.0 | -35.0 |
+| G2 | Asparagus | metafood3d_Asparagus_new_asparagus_2 | A | pieces | 1.093 | 0.528 | 51.7 | -51.7 |
+| G2 | Cucumber | metafood3d_Cucumber_new_cucumber_2 | A | single | 1.034 | 1.000 | 3.3 | -3.3 |
+| G2 | Cucumber | metafood3d_Cucumber_new_cucumber_5 | A + C | single | 0.745 | 1.000 | 34.3 | 34.3 |
+| G2 | Green_Bean | metafood3d_Green_Bean_new_green_bean_1 | A | pieces | 0.915 | 0.528 | 42.3 | -42.3 |
+| G2 | Green_Bean | metafood3d_Green_Bean_new_green_bean_2 | A | pieces | 1.015 | 0.528 | 48.0 | -48.0 |
+| G2 | Peach | metafood3d_Peach_new_peach_5 | C | single | 0.448 | 1.000 | 123.2 | 123.2 |
+
+The 15 objects together: median APE 35.0, median signed error -33.5; 10 of 15 have a negative signed error (the shipped rule's mass is too low); shipped kinds: pieces 12, single 3.  In categories: atwater only: Asparagus 1, Bell Pepper 3, Cabbage 3, Cauliflower 2, Cucumber 1, Green_Bean 2; with the cat_density flag: Cauliflower 1, Cucumber 1, Peach 1.
+
+#### Reading of part (a), after the look
+
+Mass at true volume, G1 and G2 together, median APE: on all weighed objects 10.4 [6.7, 32.7] (46 objects in 16 families); on the declared primary line 8.4 [5.5, 16.8] (31 objects in 12 families), which is endpoint P1 of section 5; with only the cat_density objects left out 10.2 [6.5, 32.4] (43 objects in 16 families). The point estimate rises from the primary line to the third line by 1.9 points when the 12 objects that carry `atwater` alone are put back (Asparagus 1, Bell Pepper 3, Cabbage 3, Cauliflower 2, Cucumber 1, Green_Bean 2), and by a further 0.2 points when the 3 cat_density objects (Cauliflower 1, Cucumber 1, Peach 1) follow. The lower ends of the intervals are 5.5, 6.5 and 6.7 and the upper ends 16.8, 32.4 and 32.7: the lines that keep the `atwater`-only objects have a much higher upper end. By group: G1 8.4 [2.9, 32.4] on all weighed objects against 7.4 [1.7, 19.1] on the primary line and 7.9 [2.9, 22.2] on the third line (27, 18 and 26 objects); G2 16.8 [6.7, 42.3] against 11.4 [6.5, 32.6] and 14.2 [6.5, 42.3] (19, 13 and 17 objects).
+
+The flag acts through the shipped kind. Of the 15 objects the declared restriction removes, 12 are of kind pieces and 3 of kind single; 10 of the 15 have a negative signed error, the shipped rule's mass being too low (Table A5). The shipped rule's median error at true volume is 33.5 [14.4, 42.3] for the kind pieces on all weighed objects (17 objects in 7 families; the primary line keeps 5 of these 17 objects, 32.6 [32.4, 50.0], not assessed), 5.6 [1.7, 8.4] for the kind single (16 objects; 5.5 [1.4, 7.4] on the primary line) and 10.1 [6.7, 11.4] for the kind solid (12 objects in 2 families, not assessed, unchanged by any restriction). The median of a kind hardly changes between the declared primary line and the line with all weighed objects (pieces 32.6 against 33.5, single 5.5 against 5.6), but the mix of kinds does: the declared primary line holds 5 objects of kind pieces among 31, the line with all weighed objects 17 among 46. The difference between the lines is therefore mainly a difference in the share of the kind pieces, on which the shipped rule is far from the sheet weights; P1 should be read next to the other two lines.
+
+Coverage of the 80 % mass range at true volume (half-width of the shipped rule, 0.260): all weighed objects 63.0 % [43.6, 80.6] (29 of 46), the declared primary line 77.4 % [61.1, 92.9] (24 of 31) (endpoint P3), no cat_density flag 67.4 % [47.7, 85.5] (29 of 43). The planner's expectation for P3 was 65 to 90 % (4.4): the declared line and the third line lie inside, the line with all weighed objects below 65 %.
+
+With the owner's arm C1 at T0 and ground-truth masks the median mass error of the function, G1 and G2 together, is at sensor ip 16.6 [6.7, 26.7] on all weighed objects, 14.1 [4.4, 18.5] on the declared primary line and 15.6 [4.8, 25.8] on the third line; at sensor v3b 17.3 [11.4, 24.2], 14.2 [8.6, 19.6] and 16.4 [11.1, 23.5] (the same order as at true volume: the declared line lowest, all weighed objects highest). What the flag changes, in plain words: the figure of P1 is the figure of the lowest of the three lines; with the twelve objects whose weights the `atwater` flag does not question put back, the shipped rule's median error at true volume and the share of true masses inside its range are worse, and the intervals are wider; the cat_density objects, three of 46, move the figures little.
+
+### 6.3 Part (b): the development table with the five restored DEV scenes (after the look)
+
+Everything in this subsection is after the look. Stage K3 measured the function on the 22 weighed development objects that had a scored round-1 row; MAIN restored five more DEV scenes after round 1 (kiwi, mango, melons, onion, strawberry: development objects of the table, not held out; section 4.5 asked for a separate labelled re-run). This part adds them, with the volume taken from the arm columns of MAIN's files `dev_arm_volumes.csv` and `dev_added_arm_volumes.csv` (rung B, capture T0, arms C1, C2 and R0). The population is the 27 weighed development objects that are pool meshes of split train or val (24 primary, 3 `mass_suspect`; 1 without a sheet kcal value), each priced with a table built without itself; ground-truth masks are the primary mask source, the chain's SAM masks the second (the SAM tables are in `b_tables.md`). The function is fed the arm's volume in modes dsh, d and s on C1, mode dsh on C2 and mode s on R0 ("the shipped rule on the shipped gate's volume"); the paired comparison is the function in mode dsh on C1 minus mode s on R0, for mass and for kcal E0, with two extra pairs that are not in the brief.
+
+#### Table B0, after the look: the population
+
+| what | count |
+|---|---|
+| weighed DEV objects, pool meshes of split train or val | 27 |
+| of them declared primary (no mass_suspect) | 24 |
+| of them mass_suspect | 3 |
+| objects of stage K3 (primary / with the two of suspect weight) | 20 / 22 |
+| objects of the five restored scenes | 5 |
+| families (all 27 / primary) | 12 / 11 |
+| objects without a sheet kcal value | 1 |
+| item rows (all masks, sensors) | 108 |
+| item rows by masks and sensor | gt|ip: 27, gt|v3b: 27, sam|ip: 27, sam|v3b: 27 |
+| item rows priced from a table row on C1 in mode dsh | 108 |
+
+#### Table B1.1, after the look: volume and mass, masks gt (ground-truth masks, the primary source), sensor ip; both lines: all weighed objects and declared primary
+
+| line | population | n | n fam | median APE [95% CI] | mean APE [95% CI] | p90 APE [95% CI] | median signed [95% CI] |
+|---|---|---|---|---|---|---|---|
+| volume, C1 (owner's primary arm) | all weighed objects | 27 | 12 | 5.6 [2.4, 21.3] | 12.3 [6.3, 20.1] | 36.0 [15.6, 42.0] | 2.4 [-1.6, 21.3] |
+| volume, C1 (owner's primary arm) | declared primary (no mass_suspect) | 24 | 11 | 5.6 [2.4, 17.0] | 11.0 [4.8, 19.4] | 35.1 [7.2, 38.0] | 1.9 [-1.6, 16.5] |
+| volume, C2 (plane closing) | all weighed objects | 27 | 12 | 7.0 [2.4, 18.5] | 11.8 [6.7, 18.5] | 32.1 [15.1, 38.1] | 0.6 [-5.6, 18.5] |
+| volume, C2 (plane closing) | declared primary (no mass_suspect) | 24 | 11 | 6.2 [2.1, 17.5] | 10.6 [4.9, 17.8] | 30.3 [9.1, 34.8] | -0.3 [-6.1, 14.7] |
+| volume, R0 (shipped gate) | all weighed objects | 27 | 12 | 15.9 [10.5, 30.0] | 20.1 [12.6, 29.9] | 48.8 [18.6, 56.1] | 15.9 [10.5, 30.0] |
+| volume, R0 (shipped gate) | declared primary (no mass_suspect) | 24 | 11 | 14.2 [10.1, 27.3] | 18.4 [10.9, 29.0] | 47.8 [16.6, 53.6] | 14.2 [9.4, 27.3] |
+| mass: function dsh on C1 | all weighed objects | 27 | 12 | 13.5 [6.4, 24.0] | 23.1 [13.0, 38.8] | 47.9 [23.8, 135.9] | 5.4 [-6.0, 20.5] |
+| mass: function dsh on C1 | declared primary (no mass_suspect) | 24 | 11 | 11.3 [5.8, 22.3] | 16.0 [9.3, 24.1] | 33.6 [14.5, 57.7] | 0.2 [-7.3, 20.5] |
+| mass: function d on C1 | all weighed objects | 27 | 12 | 11.1 [5.6, 26.9] | 23.5 [12.5, 39.9] | 52.4 [26.9, 136.8] | 5.6 [-1.0, 20.1] |
+| mass: function d on C1 | declared primary (no mass_suspect) | 24 | 11 | 10.1 [5.1, 21.7] | 16.1 [8.5, 25.3] | 31.9 [17.4, 69.3] | 3.6 [-5.8, 19.0] |
+| mass: function s on C1 | all weighed objects | 27 | 12 | 22.7 [7.5, 38.2] | 27.8 [16.9, 43.3] | 45.4 [34.4, 136.7] | -5.9 [-18.4, 33.8] |
+| mass: function s on C1 | declared primary (no mass_suspect) | 24 | 11 | 21.8 [6.0, 33.8] | 22.6 [14.3, 31.1] | 44.4 [30.3, 47.6] | -6.9 [-24.9, 20.7] |
+| mass: function dsh on C2 | all weighed objects | 27 | 12 | 11.7 [7.9, 26.9] | 22.1 [13.0, 36.4] | 42.9 [23.9, 126.6] | 1.7 [-7.9, 17.6] |
+| mass: function dsh on C2 | declared primary (no mass_suspect) | 24 | 11 | 11.5 [7.6, 17.6] | 15.6 [9.8, 22.6] | 33.2 [14.4, 54.2] | -3.7 [-9.4, 15.0] |
+| mass: the shipped rule on the shipped gate's volume (mode s on R0) | all weighed objects | 27 | 12 | 18.7 [11.9, 44.1] | 30.9 [17.7, 50.8] | 59.6 [31.6, 167.4] | 5.2 [-12.1, 44.1] |
+| mass: the shipped rule on the shipped gate's volume (mode s on R0) | declared primary (no mass_suspect) | 24 | 11 | 18.6 [8.7, 41.2] | 23.8 [13.8, 35.9] | 56.8 [25.1, 62.4] | -0.3 [-18.0, 31.4] |
+
+#### Table B2.1, after the look: kcal, masks gt (ground-truth masks, the primary source), sensor ip; the declared primary line first, all weighed objects second
+
+| line | population | n | n fam | median APE [95% CI] | mean APE [95% CI] | p90 APE [95% CI] | median signed [95% CI] |
+|---|---|---|---|---|---|---|---|
+| kcal E0: function dsh on C1 | declared primary (no mass_suspect) | 23 | 11 | 15.9 [10.6, 19.7] | 16.9 [11.5, 23.9] | 31.7 [19.6, 57.7] | 0.2 [-16.9, 13.3] |
+| kcal E0: function dsh on C1 | all weighed objects | 26 | 12 | 16.3 [10.6, 19.9] | 24.0 [14.5, 40.0] | 49.5 [20.6, 143.0] | 1.6 [-15.3, 15.0] |
+| kcal E0: function d on C1 | declared primary (no mass_suspect) | 23 | 11 | 13.5 [8.6, 20.1] | 16.4 [10.6, 25.0] | 29.7 [18.1, 69.3] | 2.2 [-8.3, 12.8] |
+| kcal E0: function d on C1 | all weighed objects | 26 | 12 | 13.6 [8.6, 20.2] | 23.9 [13.6, 40.8] | 55.2 [19.8, 142.7] | 4.6 [-7.5, 13.7] |
+| kcal E0: function s on C1 | declared primary (no mass_suspect) | 23 | 11 | 21.7 [19.8, 36.3] | 25.4 [19.2, 31.1] | 42.2 [31.5, 44.7] | -19.8 [-29.7, 17.2] |
+| kcal E0: function s on C1 | all weighed objects | 26 | 12 | 22.9 [19.8, 36.5] | 30.3 [20.7, 45.1] | 42.4 [36.8, 147.5] | -11.6 [-24.0, 19.5] |
+| kcal E0: function dsh on C2 | declared primary (no mass_suspect) | 23 | 11 | 14.4 [8.1, 21.3] | 16.4 [11.2, 23.1] | 33.6 [21.4, 54.2] | -3.0 [-18.9, 8.3] |
+| kcal E0: function dsh on C2 | all weighed objects | 26 | 12 | 15.1 [8.1, 21.5] | 22.8 [14.0, 37.5] | 44.7 [21.9, 133.2] | -2.0 [-17.1, 9.8] |
+| kcal E0: the shipped rule on the shipped gate's volume (mode s on R0) | declared primary (no mass_suspect) | 23 | 11 | 25.6 [15.0, 34.3] | 25.9 [18.4, 33.6] | 41.0 [34.3, 62.4] | -11.8 [-22.9, 34.0] |
+| kcal E0: the shipped rule on the shipped gate's volume (mode s on R0) | all weighed objects | 26 | 12 | 28.1 [15.0, 35.7] | 32.9 [21.4, 51.9] | 52.6 [36.8, 180.5] | 0.2 [-20.7, 34.0] |
+| kcal E1: function dsh on C1 | declared primary (no mass_suspect) | 23 | 11 | 13.5 [6.7, 32.0] | 20.0 [11.7, 29.9] | 44.2 [23.1, 57.7] | 5.4 [-7.3, 32.0] |
+| kcal E1: function dsh on C1 | all weighed objects | 26 | 12 | 13.8 [9.1, 33.9] | 26.9 [16.0, 43.4] | 55.4 [32.7, 143.0] | 7.9 [-6.0, 32.9] |
+| kcal E1: function d on C1 | declared primary (no mass_suspect) | 23 | 11 | 14.4 [5.8, 30.5] | 20.1 [11.2, 30.9] | 42.8 [24.4, 69.3] | 9.0 [0.2, 30.4] |
+| kcal E1: function d on C1 | all weighed objects | 26 | 12 | 16.7 [6.0, 32.4] | 27.4 [15.6, 44.7] | 60.7 [30.7, 142.7] | 10.9 [1.2, 31.4] |
+| kcal E1: function s on C1 | declared primary (no mass_suspect) | 23 | 11 | 30.2 [12.6, 42.4] | 27.7 [18.5, 36.4] | 47.6 [36.1, 55.7] | -9.9 [-25.0, 42.4] |
+| kcal E1: function s on C1 | all weighed objects | 26 | 12 | 30.2 [12.3, 42.4] | 32.5 [21.5, 48.5] | 49.0 [41.8, 148.5] | -5.9 [-20.3, 42.4] |
+| kcal E1: function dsh on C2 | declared primary (no mass_suspect) | 23 | 11 | 13.7 [8.4, 30.7] | 18.9 [11.7, 27.4] | 37.9 [21.6, 54.2] | 1.7 [-9.4, 27.7] |
+| kcal E1: function dsh on C2 | all weighed objects | 26 | 12 | 13.9 [8.9, 32.6] | 25.2 [15.3, 40.3] | 51.2 [30.9, 133.2] | 5.9 [-7.8, 29.3] |
+| kcal E1: the shipped rule on the shipped gate's volume (mode s on R0) | declared primary (no mass_suspect) | 23 | 11 | 24.0 [11.9, 52.3] | 28.7 [15.9, 43.3] | 62.1 [33.6, 71.8] | -0.6 [-17.3, 52.3] |
+| kcal E1: the shipped rule on the shipped gate's volume (mode s on R0) | all weighed objects | 26 | 12 | 24.6 [13.9, 52.9] | 35.6 [20.6, 56.7] | 66.9 [44.5, 181.4] | 1.4 [-12.4, 52.9] |
+
+#### Table B1.2, after the look: volume and mass, masks gt (ground-truth masks, the primary source), sensor v3b; both lines: all weighed objects and declared primary
+
+| line | population | n | n fam | median APE [95% CI] | mean APE [95% CI] | p90 APE [95% CI] | median signed [95% CI] |
+|---|---|---|---|---|---|---|---|
+| volume, C1 (owner's primary arm) | all weighed objects | 27 | 12 | 5.9 [2.8, 9.9] | 10.5 [5.9, 16.7] | 33.1 [9.1, 42.0] | -0.7 [-3.7, 6.4] |
+| volume, C1 (owner's primary arm) | declared primary (no mass_suspect) | 24 | 11 | 5.5 [2.3, 9.9] | 9.7 [4.8, 16.4] | 28.1 [8.2, 42.1] | 0.1 [-3.7, 7.1] |
+| volume, C2 (plane closing) | all weighed objects | 27 | 12 | 6.6 [3.7, 11.1] | 10.5 [6.1, 16.2] | 31.1 [11.0, 38.8] | -3.0 [-4.7, 6.6] |
+| volume, C2 (plane closing) | declared primary (no mass_suspect) | 24 | 11 | 5.6 [3.0, 11.1] | 9.7 [5.1, 15.8] | 27.6 [8.4, 39.3] | -2.5 [-4.7, 6.6] |
+| volume, R0 (shipped gate) | all weighed objects | 27 | 12 | 10.4 [8.4, 15.7] | 15.7 [10.6, 23.2] | 39.4 [16.7, 60.4] | 9.4 [4.8, 15.7] |
+| volume, R0 (shipped gate) | declared primary (no mass_suspect) | 24 | 11 | 10.5 [8.7, 16.2] | 15.4 [10.4, 23.4] | 29.7 [16.4, 62.7] | 9.8 [6.0, 15.7] |
+| mass: function dsh on C1 | all weighed objects | 27 | 12 | 14.4 [8.0, 21.7] | 21.5 [12.9, 34.8] | 54.5 [21.0, 113.1] | 0.7 [-10.7, 11.5] |
+| mass: function dsh on C1 | declared primary (no mass_suspect) | 24 | 11 | 13.2 [6.5, 21.7] | 15.7 [9.7, 23.6] | 26.5 [19.2, 63.5] | 0.0 [-14.6, 9.3] |
+| mass: function d on C1 | all weighed objects | 27 | 12 | 10.8 [7.5, 19.6] | 21.1 [12.0, 35.3] | 59.2 [19.2, 114.1] | 1.9 [-5.9, 13.0] |
+| mass: function d on C1 | declared primary (no mass_suspect) | 24 | 11 | 9.7 [5.7, 19.6] | 14.8 [8.4, 24.2] | 25.9 [16.7, 75.5] | 1.6 [-5.9, 8.7] |
+| mass: function s on C1 | all weighed objects | 27 | 12 | 25.0 [11.2, 35.2] | 26.6 [17.1, 39.6] | 43.1 [36.0, 115.4] | -7.2 [-24.0, 18.4] |
+| mass: function s on C1 | declared primary (no mass_suspect) | 24 | 11 | 24.0 [7.2, 35.2] | 22.6 [14.7, 30.6] | 40.1 [35.7, 49.7] | -7.7 [-29.7, 14.8] |
+| mass: function dsh on C2 | all weighed objects | 27 | 12 | 13.7 [8.3, 19.5] | 20.6 [12.7, 33.0] | 49.2 [20.1, 105.9] | -2.2 [-12.2, 9.2] |
+| mass: function dsh on C2 | declared primary (no mass_suspect) | 24 | 11 | 12.5 [5.6, 17.8] | 15.2 [9.7, 22.3] | 26.2 [19.5, 60.3] | -2.7 [-13.7, 8.4] |
+| mass: the shipped rule on the shipped gate's volume (mode s on R0) | all weighed objects | 27 | 12 | 23.5 [10.2, 36.5] | 29.4 [19.0, 45.3] | 49.5 [40.3, 140.7] | 3.7 [-22.8, 20.3] |
+| mass: the shipped rule on the shipped gate's volume (mode s on R0) | declared primary (no mass_suspect) | 24 | 11 | 22.6 [10.2, 31.2] | 24.3 [16.6, 33.3] | 41.9 [36.4, 72.1] | 2.7 [-23.8, 20.3] |
+
+#### Table B2.2, after the look: kcal, masks gt (ground-truth masks, the primary source), sensor v3b; the declared primary line first, all weighed objects second
+
+| line | population | n | n fam | median APE [95% CI] | mean APE [95% CI] | p90 APE [95% CI] | median signed [95% CI] |
+|---|---|---|---|---|---|---|---|
+| kcal E0: function dsh on C1 | declared primary (no mass_suspect) | 23 | 11 | 15.4 [8.3, 22.3] | 17.9 [11.9, 26.1] | 29.9 [23.5, 63.5] | -5.0 [-19.1, 8.3] |
+| kcal E0: function dsh on C1 | all weighed objects | 26 | 12 | 15.8 [10.4, 22.7] | 23.9 [15.2, 37.5] | 56.0 [26.1, 118.5] | -3.7 [-15.4, 12.8] |
+| kcal E0: function d on C1 | declared primary (no mass_suspect) | 23 | 11 | 14.8 [8.8, 19.6] | 17.3 [11.3, 26.4] | 27.4 [18.4, 75.5] | -2.1 [-14.1, 10.1] |
+| kcal E0: function d on C1 | all weighed objects | 26 | 12 | 14.9 [9.1, 19.6] | 23.7 [14.9, 37.9] | 61.9 [23.0, 118.3] | -1.8 [-14.1, 13.2] |
+| kcal E0: function s on C1 | declared primary (no mass_suspect) | 23 | 11 | 23.8 [14.7, 40.1] | 25.7 [18.5, 33.6] | 43.7 [32.2, 49.7] | -14.0 [-35.4, 10.7] |
+| kcal E0: function s on C1 | all weighed objects | 26 | 12 | 24.4 [15.5, 40.1] | 29.6 [20.5, 42.5] | 45.7 [37.6, 123.6] | -13.5 [-30.7, 15.7] |
+| kcal E0: function dsh on C2 | declared primary (no mass_suspect) | 23 | 11 | 16.6 [8.0, 24.0] | 17.5 [11.9, 24.9] | 29.6 [21.7, 60.3] | -5.5 [-19.4, 6.4] |
+| kcal E0: function dsh on C2 | all weighed objects | 26 | 12 | 17.1 [9.8, 24.4] | 23.0 [15.0, 35.7] | 51.0 [26.8, 111.0] | -5.5 [-17.5, 9.8] |
+| kcal E0: the shipped rule on the shipped gate's volume (mode s on R0) | declared primary (no mass_suspect) | 23 | 11 | 23.9 [8.7, 38.0] | 25.6 [16.6, 35.8] | 46.1 [39.8, 72.1] | -6.0 [-30.4, 11.4] |
+| kcal E0: the shipped rule on the shipped gate's volume (mode s on R0) | all weighed objects | 26 | 12 | 27.1 [11.0, 39.8] | 30.9 [19.4, 47.3] | 51.6 [43.4, 149.2] | -3.8 [-25.1, 21.3] |
+| kcal E1: function dsh on C1 | declared primary (no mass_suspect) | 23 | 11 | 15.3 [6.5, 24.3] | 19.8 [11.8, 30.6] | 49.0 [20.4, 63.5] | 1.7 [-14.6, 14.8] |
+| kcal E1: function dsh on C1 | all weighed objects | 26 | 12 | 15.4 [10.3, 30.2] | 25.4 [15.5, 40.1] | 60.9 [26.6, 118.5] | 2.1 [-10.7, 26.6] |
+| kcal E1: function d on C1 | declared primary (no mass_suspect) | 23 | 11 | 13.0 [4.9, 22.4] | 19.0 [10.4, 30.9] | 48.1 [18.5, 75.5] | 3.4 [-5.9, 19.1] |
+| kcal E1: function d on C1 | all weighed objects | 26 | 12 | 13.6 [6.9, 28.1] | 25.0 [14.6, 40.6] | 66.4 [25.1, 118.3] | 3.6 [-5.9, 25.1] |
+| kcal E1: function s on C1 | declared primary (no mass_suspect) | 23 | 11 | 27.0 [13.5, 39.2] | 27.8 [18.7, 37.0] | 49.3 [38.3, 61.0] | -9.2 [-29.9, 27.0] |
+| kcal E1: function s on C1 | all weighed objects | 26 | 12 | 29.6 [13.5, 38.5] | 31.3 [21.1, 44.7] | 52.0 [38.8, 124.8] | -7.7 [-24.0, 32.3] |
+| kcal E1: function dsh on C2 | declared primary (no mass_suspect) | 23 | 11 | 14.2 [7.6, 25.0] | 18.8 [11.6, 28.3] | 43.0 [19.9, 60.3] | -1.7 [-13.7, 14.2] |
+| kcal E1: function dsh on C2 | all weighed objects | 26 | 12 | 15.6 [8.3, 30.2] | 24.0 [15.0, 37.7] | 56.5 [26.0, 111.0] | -1.3 [-12.2, 25.3] |
+| kcal E1: the shipped rule on the shipped gate's volume (mode s on R0) | declared primary (no mass_suspect) | 23 | 11 | 24.0 [11.8, 41.4] | 29.6 [19.1, 43.4] | 69.0 [41.1, 78.8] | 0.7 [-23.8, 27.8] |
+| kcal E1: the shipped rule on the shipped gate's volume (mode s on R0) | all weighed objects | 26 | 12 | 25.9 [11.8, 43.4] | 34.3 [21.8, 51.9] | 73.1 [42.1, 149.9] | 1.9 [-21.6, 35.0] |
+
+#### Table B3.1, after the look: paired, masks gt (ground-truth masks, the primary source); negative = the first has the lower error
+
+M1 / M2: the function in mode dsh on C1 minus mode s on R0 (the shipped rule on the shipped gate's volume), mass / kcal E0.  Extras, not in the brief: X1 / X2 = mode s on C1 minus mode s on R0 (the volume arm alone); X3 / X4 = mode dsh minus mode s on C1 (the measured rows alone).  Words as in stage K1.  Mass pairs: all weighed objects first, then declared primary; kcal pairs: declared primary first.
+
+| sensor | pair | quantity | population | n | n fam | median APE A | median APE B | diff of medians [CI] | median of diffs [CI] | word |
+|---|---|---|---|---|---|---|---|---|---|---|
+| ip | M1 | mass | all weighed objects | 27 | 12 | 13.5 | 18.7 | -5.2 [-20.3, 1.8] | -8.5 [-16.7, -0.7] | NO RESOLVABLE DIFFERENCE |
+| ip | M1 | mass | declared primary (no mass_suspect) | 24 | 11 | 11.3 | 18.6 | -7.2 [-18.9, 2.3] | -8.7 [-16.7, 0.0] | NO RESOLVABLE DIFFERENCE |
+| ip | M2 | kcal E0 | declared primary (no mass_suspect) | 23 | 11 | 15.9 | 25.6 | -9.8 [-19.0, 2.5] | -10.0 [-17.5, -2.6] | NO RESOLVABLE DIFFERENCE |
+| ip | M2 | kcal E0 | all weighed objects | 26 | 12 | 16.3 | 28.1 | -11.8 [-19.6, 2.0] | -9.6 [-17.5, -4.1] | NO RESOLVABLE DIFFERENCE |
+| ip | X1 | mass | all weighed objects | 27 | 12 | 22.7 | 18.7 | 4.0 [-10.3, 10.2] | -0.8 [-10.7, 4.9] | DISAGREE |
+| ip | X1 | mass | declared primary (no mass_suspect) | 24 | 11 | 21.8 | 18.6 | 3.2 [-10.7, 10.4] | 2.6 [-10.7, 5.0] | NO RESOLVABLE DIFFERENCE |
+| ip | X2 | kcal E0 | declared primary (no mass_suspect) | 23 | 11 | 21.7 | 25.6 | -4.0 [-12.8, 7.4] | 3.8 [-9.8, 4.8] | DISAGREE |
+| ip | X2 | kcal E0 | all weighed objects | 26 | 12 | 22.9 | 28.1 | -5.2 [-12.8, 7.9] | 3.3 [-9.9, 4.5] | DISAGREE |
+| ip | X3 | mass | all weighed objects | 27 | 12 | 13.5 | 22.7 | -9.2 [-21.1, 1.7] | -7.7 [-13.5, 0.1] | NO RESOLVABLE DIFFERENCE |
+| ip | X3 | mass | declared primary (no mass_suspect) | 24 | 11 | 11.3 | 21.8 | -10.5 [-21.2, 1.7] | -9.0 [-14.2, -0.1] | NO RESOLVABLE DIFFERENCE |
+| ip | X4 | kcal E0 | declared primary (no mass_suspect) | 23 | 11 | 15.9 | 21.7 | -5.8 [-19.4, -1.1] | -11.6 [-18.1, -0.7] | BETTER |
+| ip | X4 | kcal E0 | all weighed objects | 26 | 12 | 16.3 | 22.9 | -6.6 [-19.4, -1.1] | -9.6 [-15.0, -0.2] | BETTER |
+| v3b | M1 | mass | all weighed objects | 27 | 12 | 14.4 | 23.5 | -9.1 [-16.6, -0.1] | -9.3 [-14.5, -3.6] | BETTER |
+| v3b | M1 | mass | declared primary (no mass_suspect) | 24 | 11 | 13.2 | 22.6 | -9.4 [-14.2, -0.1] | -9.4 [-14.9, -3.6] | BETTER |
+| v3b | M2 | kcal E0 | declared primary (no mass_suspect) | 23 | 11 | 15.4 | 23.9 | -8.5 [-18.2, 5.4] | -11.2 [-16.1, 0.9] | NO RESOLVABLE DIFFERENCE |
+| v3b | M2 | kcal E0 | all weighed objects | 26 | 12 | 15.8 | 27.1 | -11.3 [-19.3, 3.9] | -10.2 [-16.1, 0.9] | NO RESOLVABLE DIFFERENCE |
+| v3b | X1 | mass | all weighed objects | 27 | 12 | 25.0 | 23.5 | 1.4 [-9.2, 10.6] | -1.0 [-9.1, 2.0] | DISAGREE |
+| v3b | X1 | mass | declared primary (no mass_suspect) | 24 | 11 | 24.0 | 22.6 | 1.4 [-9.6, 10.6] | -0.9 [-9.1, 2.0] | DISAGREE |
+| v3b | X2 | kcal E0 | declared primary (no mass_suspect) | 23 | 11 | 23.8 | 23.9 | -0.1 [-10.3, 8.6] | -0.1 [-3.0, 6.0] | NO RESOLVABLE DIFFERENCE |
+| v3b | X2 | kcal E0 | all weighed objects | 26 | 12 | 24.4 | 27.1 | -2.7 [-10.3, 7.1] | -0.4 [-3.2, 5.3] | NO RESOLVABLE DIFFERENCE |
+| v3b | X3 | mass | all weighed objects | 27 | 12 | 14.4 | 25.0 | -10.6 [-19.5, 0.4] | -7.4 [-13.8, -0.1] | NO RESOLVABLE DIFFERENCE |
+| v3b | X3 | mass | declared primary (no mass_suspect) | 24 | 11 | 13.2 | 24.0 | -10.8 [-20.0, 0.8] | -9.0 [-15.3, -0.1] | NO RESOLVABLE DIFFERENCE |
+| v3b | X4 | kcal E0 | declared primary (no mass_suspect) | 23 | 11 | 15.4 | 23.8 | -8.4 [-18.2, -0.6] | -9.0 [-17.2, -1.0] | BETTER |
+| v3b | X4 | kcal E0 | all weighed objects | 26 | 12 | 15.8 | 24.4 | -8.6 [-18.0, -0.5] | -7.7 [-14.2, -0.9] | BETTER |
+
+#### Reading of part (b), after the look
+
+Ground-truth masks, sensor ip. Volume, median APE: the owner's arm C1 5.6 [2.4, 21.3] on all 27 weighed objects and 5.6 [2.4, 17.0] on the 24 primary ones; the shipped gate R0 15.9 [10.5, 30.0] and 14.2 [10.1, 27.3]. Mass: the function in mode dsh on C1 13.5 [6.4, 24.0] (all weighed objects) and 11.3 [5.8, 22.3] (declared primary); the shipped rule on the shipped gate's volume (mode s on R0) 18.7 [11.9, 44.1] and 18.6 [8.7, 41.2]. Paired, mass, function dsh on C1 minus mode s on R0 (negative = C1 lower): all weighed objects -5.2 [-20.3, 1.8], NO RESOLVABLE DIFFERENCE; declared primary -7.2 [-18.9, 2.3], NO RESOLVABLE DIFFERENCE. kcal E0, declared primary line first: 15.9 [10.6, 19.7] for the function on C1 against 25.6 [15.0, 34.3] for mode s on R0 (all weighed objects 16.3 [10.6, 19.9] against 28.1 [15.0, 35.7]); paired, declared primary -9.8 [-19.0, 2.5], NO RESOLVABLE DIFFERENCE; all weighed objects -11.8 [-19.6, 2.0], NO RESOLVABLE DIFFERENCE.
+Ground-truth masks, sensor v3b. Volume, median APE: the owner's arm C1 5.9 [2.8, 9.9] on all 27 weighed objects and 5.5 [2.3, 9.9] on the 24 primary ones; the shipped gate R0 10.4 [8.4, 15.7] and 10.5 [8.7, 16.2]. Mass: the function in mode dsh on C1 14.4 [8.0, 21.7] (all weighed objects) and 13.2 [6.5, 21.7] (declared primary); the shipped rule on the shipped gate's volume (mode s on R0) 23.5 [10.2, 36.5] and 22.6 [10.2, 31.2]. Paired, mass, function dsh on C1 minus mode s on R0 (negative = C1 lower): all weighed objects -9.1 [-16.6, -0.1], BETTER; declared primary -9.4 [-14.2, -0.1], BETTER. kcal E0, declared primary line first: 15.4 [8.3, 22.3] for the function on C1 against 23.9 [8.7, 38.0] for mode s on R0 (all weighed objects 15.8 [10.4, 22.7] against 27.1 [11.0, 39.8]); paired, declared primary -8.5 [-18.2, 5.4], NO RESOLVABLE DIFFERENCE; all weighed objects -11.3 [-19.3, 3.9], NO RESOLVABLE DIFFERENCE.
+
+Section 3 compared the function on the volume of the owner's arm with the shipped chain's own mass on its gate path on the 20 objects of that table (pairs 1a and 1b, ground-truth masks, capture T0): the lines read 1a at ip: NO RESOLVABLE DIFFERENCE, 1a at v3b: NO RESOLVABLE DIFFERENCE, 1b at ip: NO RESOLVABLE DIFFERENCE, 1b at v3b: NO RESOLVABLE DIFFERENCE. Mode s on R0 equals the chain's own mass whenever the gate takes the carve path, which it did for every weighed development item of round 1 at T0 (4.4); the gate path of the five restored scenes is not recorded in the files read here, so for them the equality is assumed, not checked. The comparison here is otherwise the same one, with the five restored objects added. Over the 8 ground-truth lines (mass and kcal E0, two sensors, the declared primary line and the line with all weighed objects) the words are 2 BETTER and 6 NO RESOLVABLE DIFFERENCE; with the chain's SAM masks the 8 lines read 2 BETTER and 6 NO RESOLVABLE DIFFERENCE. The point estimate of the function on C1 is lower than that of mode s on R0 in 8 of the 8 ground-truth lines. The extra lines show where the difference comes from (declared primary line, ground-truth masks): mode dsh against mode s on the same C1 volume (the measured rows alone), mass NO RESOLVABLE DIFFERENCE at ip and NO RESOLVABLE DIFFERENCE at v3b, kcal E0 BETTER at ip and BETTER at v3b; mode s on C1 against mode s on R0 (the volume arm alone), mass NO RESOLVABLE DIFFERENCE at ip and DISAGREE at v3b, kcal E0 DISAGREE at ip and NO RESOLVABLE DIFFERENCE at v3b. In plain words: with the five restored scenes the function on the owner's arm has the lower point estimate than the shipped rule on the shipped gate in 8 of the 8 ground-truth lines; the paired interval resolves it (BETTER) in: mass at v3b (declared primary), mass at v3b (all weighed objects). These are exploratory readings of a table that was built from the same objects (each priced without itself), at object level, not at family level.
+
+### 6.4 Part (c): the pipeline as it runs on the 51 DEV scenes (after the look)
+
+Everything in this subsection is after the look. MAIN's reference arms are the frozen chain run on the 51 DEV scenes of the EASY single-food set (`results/mf3d/arms/dev_items_for_par.csv`, 507 rows, one food alone on a plate): BASE and CAP (the shipped chain at capture T0 and T2), SEG and FROZEN1 (MAIN's segmentation changes at T0 and T2), NAM8 (T2, 8B names), GTM_T0 and GTM_T2 (ground-truth masks and names) and ORN_T0 and ORN_T2 (oracle names); each row holds the chain's own name, reported volume, mass and kcal and the true name and volume, and no truth mass or kcal. The sheet weight and kcal are joined by `object`: 27 weighed development objects through the sanctioned loader, the 19 held-out meshes of G2 (new foods; their weights were read by the scoring of section 5) through the files of the scoring, and the 5 open-licence objects, which have no weight, only enter the name counts. For every arm, on the rows with role `scored`: the counts and the share of items whose chain name equals the true name (`exact`) and whose name is at the price level (`price`); the chain as it runs (`pred_mass_g` and `pred_kcal` against the sheet values, the volume error next to it, the gate path counts); the frozen function (`par_kcal_price.price_modes`, mode dsh with the shipped rule S for a name without a row, mode s) fed with the chain's NAME and (i) the chain's reported volume and (ii) for the arms that read T0 the owner's arm C1 at T0 of the same scene (masks sam, sensor ip, rung B), and the same with the TRUE name; paired lines, per arm, of the function minus the chain as it runs, and of the function on C1 minus the chain for BASE and SEG; the errors split by whether the name is exact. A development object is priced with a table built without itself (as in stage K3), a held-out object with the frozen table; the groups are the 46 weighed objects (W46), the 27 development objects and the 19 held-out ones. The two extra pairs X1 / X2 (the true name against the chain's name) and X3 / X4 (C1 against the own volume, with the chain's name) are not in the brief.
+
+#### Table C0, after the look: counts of the reference arms (51 scenes; names only, no weight)
+
+| arm | capture | scenes | items found | items missed | extras | exact (51) | price level (51) | exact (46 weighed) | price level (46 weighed) | exact (27 dev) | exact (19 G2) | gate path of the chain |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| BASE | T0 | 51 | 51 | 0 | 6 | 22 of 51 (43.1 %) | 29 of 51 (56.9 %) | 18 of 46 (39.1 %) | 25 of 46 (54.3 %) | 12 of 27 (44.4 %) | 6 of 19 (31.6 %) | carve 50, plane_closing 1 |
+| CAP | T2 | 51 | 51 | 0 | 10 | 26 of 51 (51.0 %) | 35 of 51 (68.6 %) | 21 of 46 (45.7 %) | 30 of 46 (65.2 %) | 15 of 27 (55.6 %) | 6 of 19 (31.6 %) | carve 50, plane_closing 1 |
+| SEG | T0 | 51 | 51 | 0 | 5 | 23 of 51 (45.1 %) | 33 of 51 (64.7 %) | 19 of 46 (41.3 %) | 28 of 46 (60.9 %) | 15 of 27 (55.6 %) | 4 of 19 (21.1 %) | carve 50, plane_closing 1 |
+| FROZEN1 | T2 | 51 | 51 | 0 | 7 | 25 of 51 (49.0 %) | 33 of 51 (64.7 %) | 21 of 46 (45.7 %) | 28 of 46 (60.9 %) | 16 of 27 (59.3 %) | 5 of 19 (26.3 %) | carve 50, plane_closing 1 |
+| NAM8 | T2 | 51 | 51 | 0 | 8 | 26 of 51 (51.0 %) | 36 of 51 (70.6 %) | 21 of 46 (45.7 %) | 31 of 46 (67.4 %) | 15 of 27 (55.6 %) | 6 of 19 (31.6 %) | carve 50, plane_closing 1 |
+| GTM_T0 | T0 | 51 | 51 | 0 | 0 | 51 of 51 (100.0 %) | 51 of 51 (100.0 %) | 46 of 46 (100.0 %) | 46 of 46 (100.0 %) | 27 of 27 (100.0 %) | 19 of 19 (100.0 %) | carve 50, plane_closing 1 |
+| GTM_T2 | T2 | 51 | 51 | 0 | 0 | 51 of 51 (100.0 %) | 51 of 51 (100.0 %) | 46 of 46 (100.0 %) | 46 of 46 (100.0 %) | 27 of 27 (100.0 %) | 19 of 19 (100.0 %) | carve 50, plane_closing 1 |
+| ORN_T0 | T0 | 51 | 51 | 0 | 5 | 51 of 51 (100.0 %) | 51 of 51 (100.0 %) | 46 of 46 (100.0 %) | 46 of 46 (100.0 %) | 27 of 27 (100.0 %) | 19 of 19 (100.0 %) | carve 50, plane_closing 1 |
+| ORN_T2 | T2 | 51 | 51 | 0 | 7 | 51 of 51 (100.0 %) | 51 of 51 (100.0 %) | 46 of 46 (100.0 %) | 46 of 46 (100.0 %) | 27 of 27 (100.0 %) | 19 of 19 (100.0 %) | carve 50, plane_closing 1 |
+
+exact = the chain's name equals the true name after normalisation; price level = the names are equal, match the same nutrition-table row, or kcal per g and density of the two names agree within 15 % (a function of the two names and the tables; no weight).  extras = chain items matched to no ground-truth item.
+
+#### Table C0b, after the look: how the function priced the name (a measured table row or the shipped rule), weighed items
+
+| arm | weighed items | chain's name has a table row | row of the true food | row of another food | of them development objects | of them held-out (G2) | true name has a row |
+|---|---|---|---|---|---|---|---|
+| BASE | 46 | 13 | 12 | 1 | 13 | 0 | 27 |
+| CAP | 46 | 17 | 15 | 2 | 16 | 1 | 27 |
+| SEG | 46 | 16 | 15 | 1 | 15 | 1 | 27 |
+| FROZEN1 | 46 | 17 | 16 | 1 | 16 | 1 | 27 |
+| NAM8 | 46 | 17 | 15 | 2 | 16 | 1 | 27 |
+| GTM_T0 | 46 | 27 | 27 | 0 | 27 | 0 | 27 |
+| GTM_T2 | 46 | 27 | 27 | 0 | 27 | 0 | 27 |
+| ORN_T0 | 46 | 27 | 27 | 0 | 27 | 0 | 27 |
+| ORN_T2 | 46 | 27 | 27 | 0 | 27 | 0 | 27 |
+
+A development object is priced with a table built without itself, so its true name finds the row of its category when the category has other objects; a held-out (G2) food has no row of its own, so any row its chain name finds is the row of another food.  A name with no row is priced by the shipped rule.  Per item: `c_items.csv` (columns row_used_chain, row_cat_chain, row_used_true, row_cat_true).
+
+#### Table C1.1, after the look: the chain as it runs and the frozen function, all 46 weighed development objects, line: declared primary (no mass_suspect)
+
+Mass and volume on the objects of the line; kcal on those with a sheet kcal value.  function = mode dsh.
+
+| arm | line | n obj | n fam | volume APE [95% CI] | mass APE [95% CI] | mass signed | n kcal | kcal E0 APE [95% CI] | kcal E0 signed |
+|---|---|---|---|---|---|---|---|---|---|
+| BASE | chain as it runs | 37 | 17 | 15.7 [10.6, 25.0] | 21.1 [14.0, 28.7] | 3.4 | 36 | 32.3 [17.7, 54.5] | 2.9 |
+| BASE | function: chain's name, the arm's own volume | 37 | 17 |  | 19.5 [7.8, 28.7] | 5.1 | 36 | 24.6 [16.0, 54.5] | 5.7 |
+| BASE | function: true name, the arm's own volume | 37 | 17 |  | 17.3 [8.9, 28.4] | 9.6 | 36 | 18.6 [11.3, 29.2] | 8.2 |
+| BASE | function: chain's name, owner's arm C1 | 37 | 17 | 8.0 [3.8, 16.8] | 15.8 [8.0, 28.9] | -5.1 | 36 | 20.7 [15.7, 58.3] | -2.8 |
+| BASE | function: true name, owner's arm C1 | 37 | 17 |  | 14.4 [6.7, 26.0] | -0.2 | 36 | 15.8 [10.4, 25.5] | -0.5 |
+| CAP | chain as it runs | 37 | 17 | 13.5 [8.4, 15.5] | 20.0 [12.9, 32.5] | -8.5 | 36 | 20.8 [14.1, 28.9] | -5.7 |
+| CAP | function: chain's name, the arm's own volume | 37 | 17 |  | 13.6 [12.4, 24.5] | -3.1 | 36 | 18.6 [9.2, 28.9] | -4.0 |
+| CAP | function: true name, the arm's own volume | 37 | 17 |  | 15.6 [9.4, 24.5] | 3.8 | 36 | 16.7 [9.0, 27.2] | -0.9 |
+| SEG | chain as it runs | 37 | 17 | 15.7 [10.9, 23.9] | 18.1 [10.0, 33.5] | -0.8 | 36 | 30.3 [16.3, 54.5] | 2.4 |
+| SEG | function: chain's name, the arm's own volume | 37 | 17 |  | 16.9 [7.8, 29.5] | 5.1 | 36 | 23.3 [11.7, 54.5] | 7.5 |
+| SEG | function: true name, the arm's own volume | 37 | 17 |  | 17.3 [9.6, 29.2] | 14.2 | 36 | 18.6 [11.0, 29.2] | 10.0 |
+| SEG | function: chain's name, owner's arm C1 | 37 | 17 | 8.0 [3.8, 16.8] | 14.3 [7.5, 26.3] | -5.2 | 36 | 21.3 [15.2, 55.5] | -3.3 |
+| SEG | function: true name, owner's arm C1 | 37 | 17 |  | 14.4 [6.7, 26.0] | -0.2 | 36 | 15.8 [10.4, 25.5] | -0.5 |
+| FROZEN1 | chain as it runs | 37 | 17 | 12.7 [8.1, 14.0] | 23.2 [19.0, 28.4] | -12.6 | 36 | 28.1 [21.4, 60.6] | -1.6 |
+| FROZEN1 | function: chain's name, the arm's own volume | 37 | 17 |  | 18.0 [13.2, 24.5] | -3.2 | 36 | 22.3 [9.4, 59.3] | -1.1 |
+| FROZEN1 | function: true name, the arm's own volume | 37 | 17 |  | 15.1 [7.9, 22.3] | 3.8 | 36 | 14.8 [8.5, 23.2] | -0.4 |
+| NAM8 | chain as it runs | 37 | 17 | 12.7 [8.1, 14.0] | 19.1 [12.7, 30.9] | -5.2 | 36 | 20.8 [14.1, 28.9] | -5.7 |
+| NAM8 | function: chain's name, the arm's own volume | 37 | 17 |  | 12.9 [11.4, 20.0] | -1.5 | 36 | 18.6 [9.2, 26.7] | -4.0 |
+| NAM8 | function: true name, the arm's own volume | 37 | 17 |  | 15.1 [7.9, 22.3] | 3.8 | 36 | 14.8 [8.5, 23.2] | -0.4 |
+| GTM_T0 | chain as it runs | 37 | 17 | 16.3 [10.9, 23.9] | 19.3 [10.4, 35.8] | 5.2 | 36 | 26.2 [14.3, 35.7] | 1.6 |
+| GTM_T0 | function: chain's name, the arm's own volume | 37 | 17 |  | 17.1 [8.8, 29.5] | 10.9 | 36 | 18.7 [11.3, 29.9] | 11.3 |
+| GTM_T0 | function: true name, the arm's own volume | 37 | 17 |  | 17.1 [8.8, 29.5] | 10.9 | 36 | 18.7 [11.3, 29.9] | 11.3 |
+| GTM_T0 | function: chain's name, owner's arm C1 | 37 | 17 | 8.0 [3.8, 16.8] | 14.4 [6.7, 26.0] | -0.2 | 36 | 15.8 [10.4, 25.5] | -0.5 |
+| GTM_T0 | function: true name, owner's arm C1 | 37 | 17 |  | 14.4 [6.7, 26.0] | -0.2 | 36 | 15.8 [10.4, 25.5] | -0.5 |
+| GTM_T2 | chain as it runs | 37 | 17 | 11.5 [6.8, 16.9] | 19.4 [10.1, 25.0] | -2.0 | 36 | 21.7 [10.7, 24.7] | -2.4 |
+| GTM_T2 | function: chain's name, the arm's own volume | 37 | 17 |  | 13.3 [6.8, 23.4] | 4.9 | 36 | 15.9 [6.4, 22.2] | 1.0 |
+| GTM_T2 | function: true name, the arm's own volume | 37 | 17 |  | 13.3 [6.8, 23.4] | 4.9 | 36 | 15.9 [6.4, 22.2] | 1.0 |
+| ORN_T0 | chain as it runs | 37 | 17 | 15.7 [10.9, 23.9] | 18.8 [9.6, 34.8] | 5.1 | 36 | 25.1 [14.7, 35.8] | 1.9 |
+| ORN_T0 | function: chain's name, the arm's own volume | 37 | 17 |  | 17.3 [9.6, 29.2] | 14.2 | 36 | 18.6 [11.0, 29.2] | 10.0 |
+| ORN_T0 | function: true name, the arm's own volume | 37 | 17 |  | 17.3 [9.6, 29.2] | 14.2 | 36 | 18.6 [11.0, 29.2] | 10.0 |
+| ORN_T0 | function: chain's name, owner's arm C1 | 37 | 17 | 8.0 [3.8, 16.8] | 14.4 [6.7, 26.0] | -0.2 | 36 | 15.8 [10.4, 25.5] | -0.5 |
+| ORN_T0 | function: true name, owner's arm C1 | 37 | 17 |  | 14.4 [6.7, 26.0] | -0.2 | 36 | 15.8 [10.4, 25.5] | -0.5 |
+| ORN_T2 | chain as it runs | 37 | 17 | 12.7 [8.1, 14.0] | 19.1 [8.8, 23.8] | -3.2 | 36 | 21.7 [11.0, 25.6] | -3.2 |
+| ORN_T2 | function: chain's name, the arm's own volume | 37 | 17 |  | 15.1 [7.9, 22.3] | 3.8 | 36 | 14.8 [8.5, 23.2] | -0.4 |
+| ORN_T2 | function: true name, the arm's own volume | 37 | 17 |  | 15.1 [7.9, 22.3] | 3.8 | 36 | 14.8 [8.5, 23.2] | -0.4 |
+
+#### Table C1.2, after the look: the chain as it runs and the frozen function, all 46 weighed development objects, line: all weighed objects
+
+Mass and volume on the objects of the line; kcal on those with a sheet kcal value.  function = mode dsh.
+
+| arm | line | n obj | n fam | volume APE [95% CI] | mass APE [95% CI] | mass signed | n kcal | kcal E0 APE [95% CI] | kcal E0 signed |
+|---|---|---|---|---|---|---|---|---|---|
+| BASE | chain as it runs | 46 | 19 | 18.2 [11.2, 26.2] | 22.2 [17.9, 35.1] | 5.5 | 45 | 37.7 [23.4, 56.5] | 4.2 |
+| BASE | function: chain's name, the arm's own volume | 46 | 19 |  | 21.9 [15.0, 29.5] | 5.8 | 45 | 27.6 [16.4, 56.5] | 6.4 |
+| BASE | function: true name, the arm's own volume | 46 | 19 |  | 24.3 [10.8, 29.5] | 9.3 | 45 | 20.5 [13.7, 29.6] | 7.4 |
+| BASE | function: chain's name, owner's arm C1 | 46 | 19 | 9.4 [5.1, 16.8] | 19.2 [10.4, 29.5] | -3.7 | 45 | 27.8 [17.0, 58.3] | -1.9 |
+| BASE | function: true name, owner's arm C1 | 46 | 19 |  | 17.2 [8.0, 31.6] | -0.5 | 45 | 17.5 [13.0, 29.9] | -1.5 |
+| CAP | chain as it runs | 46 | 19 | 13.9 [9.7, 22.3] | 21.7 [13.6, 33.7] | -6.9 | 45 | 23.1 [18.0, 44.4] | -8.5 |
+| CAP | function: chain's name, the arm's own volume | 46 | 19 |  | 18.5 [12.6, 33.0] | -2.3 | 45 | 20.2 [12.7, 39.1] | -5.1 |
+| CAP | function: true name, the arm's own volume | 46 | 19 |  | 19.6 [12.3, 29.4] | 2.7 | 45 | 20.0 [12.3, 29.2] | -2.1 |
+| SEG | chain as it runs | 46 | 19 | 18.2 [12.4, 26.2] | 21.5 [14.0, 39.4] | -1.2 | 45 | 33.6 [19.2, 58.2] | 3.2 |
+| SEG | function: chain's name, the arm's own volume | 46 | 19 |  | 21.5 [12.1, 32.9] | 3.8 | 45 | 29.2 [14.3, 60.1] | 7.3 |
+| SEG | function: true name, the arm's own volume | 46 | 19 |  | 24.3 [12.5, 34.0] | 12.1 | 45 | 20.5 [13.6, 33.4] | 9.4 |
+| SEG | function: chain's name, owner's arm C1 | 46 | 19 | 9.4 [5.1, 16.8] | 21.0 [9.2, 32.1] | -5.9 | 45 | 34.0 [16.5, 58.4] | -1.9 |
+| SEG | function: true name, owner's arm C1 | 46 | 19 |  | 17.2 [8.0, 31.6] | -0.5 | 45 | 17.5 [13.0, 29.9] | -1.5 |
+| FROZEN1 | chain as it runs | 46 | 19 | 13.1 [8.5, 16.9] | 24.9 [18.0, 34.3] | -12.3 | 45 | 29.9 [21.6, 71.7] | -2.9 |
+| FROZEN1 | function: chain's name, the arm's own volume | 46 | 19 |  | 20.4 [12.9, 29.2] | -8.9 | 45 | 24.5 [15.0, 71.7] | -2.1 |
+| FROZEN1 | function: true name, the arm's own volume | 46 | 19 |  | 18.2 [11.9, 26.9] | 3.8 | 45 | 19.0 [11.5, 28.6] | -1.1 |
+| NAM8 | chain as it runs | 46 | 19 | 13.1 [8.5, 16.9] | 20.5 [13.3, 34.1] | -4.7 | 45 | 23.1 [16.1, 46.6] | -8.5 |
+| NAM8 | function: chain's name, the arm's own volume | 46 | 19 |  | 17.8 [12.3, 29.4] | -1.0 | 45 | 20.2 [12.7, 46.6] | -5.1 |
+| NAM8 | function: true name, the arm's own volume | 46 | 19 |  | 18.2 [11.9, 26.9] | 3.8 | 45 | 19.0 [11.5, 28.6] | -1.1 |
+| GTM_T0 | chain as it runs | 46 | 19 | 16.6 [10.9, 23.8] | 25.4 [14.1, 42.5] | 5.8 | 45 | 30.6 [15.5, 38.4] | 3.7 |
+| GTM_T0 | function: chain's name, the arm's own volume | 46 | 19 |  | 24.1 [10.5, 36.2] | 12.9 | 45 | 20.0 [13.2, 35.0] | 11.6 |
+| GTM_T0 | function: true name, the arm's own volume | 46 | 19 |  | 24.1 [10.5, 36.2] | 12.9 | 45 | 20.0 [13.2, 35.0] | 11.6 |
+| GTM_T0 | function: chain's name, owner's arm C1 | 46 | 19 | 9.4 [5.1, 16.8] | 17.2 [8.0, 31.6] | -0.5 | 45 | 17.5 [13.0, 29.9] | -1.5 |
+| GTM_T0 | function: true name, owner's arm C1 | 46 | 19 |  | 17.2 [8.0, 31.6] | -0.5 | 45 | 17.5 [13.0, 29.9] | -1.5 |
+| GTM_T2 | chain as it runs | 46 | 19 | 11.9 [8.3, 17.7] | 21.0 [11.7, 30.3] | 0.3 | 45 | 22.3 [16.0, 27.0] | -2.2 |
+| GTM_T2 | function: chain's name, the arm's own volume | 46 | 19 |  | 18.8 [11.7, 28.5] | 4.9 | 45 | 19.9 [11.3, 27.4] | 1.0 |
+| GTM_T2 | function: true name, the arm's own volume | 46 | 19 |  | 18.8 [11.7, 28.5] | 4.9 | 45 | 19.9 [11.3, 27.4] | 1.0 |
+| ORN_T0 | chain as it runs | 46 | 19 | 18.2 [12.4, 26.2] | 25.4 [12.9, 40.9] | 5.6 | 45 | 26.2 [16.3, 37.7] | 2.1 |
+| ORN_T0 | function: chain's name, the arm's own volume | 46 | 19 |  | 24.3 [12.5, 34.0] | 12.1 | 45 | 20.5 [13.6, 33.4] | 9.4 |
+| ORN_T0 | function: true name, the arm's own volume | 46 | 19 |  | 24.3 [12.5, 34.0] | 12.1 | 45 | 20.5 [13.6, 33.4] | 9.4 |
+| ORN_T0 | function: chain's name, owner's arm C1 | 46 | 19 | 9.4 [5.1, 16.8] | 17.2 [8.0, 31.6] | -0.5 | 45 | 17.5 [13.0, 29.9] | -1.5 |
+| ORN_T0 | function: true name, owner's arm C1 | 46 | 19 |  | 17.2 [8.0, 31.6] | -0.5 | 45 | 17.5 [13.0, 29.9] | -1.5 |
+| ORN_T2 | chain as it runs | 46 | 19 | 13.1 [8.5, 16.9] | 20.9 [13.1, 29.2] | -3.7 | 45 | 22.0 [14.4, 27.8] | -4.2 |
+| ORN_T2 | function: chain's name, the arm's own volume | 46 | 19 |  | 18.2 [11.9, 26.9] | 3.8 | 45 | 19.0 [11.5, 28.6] | -1.1 |
+| ORN_T2 | function: true name, the arm's own volume | 46 | 19 |  | 18.2 [11.9, 26.9] | 3.8 | 45 | 19.0 [11.5, 28.6] | -1.1 |
+
+#### Table C2.1, after the look: the function with the chain's name on the arm's own volume, modes dsh and s, kcal E0 and E1, all 46 weighed development objects, line: declared primary (no mass_suspect)
+
+| arm | n obj | n fam | mass dsh APE [95% CI] | mass s APE [95% CI] | kcal E0 dsh APE [95% CI] | kcal E0 s APE [95% CI] | kcal E1 dsh APE [95% CI] | kcal E1 s APE [95% CI] |
+|---|---|---|---|---|---|---|---|---|
+| BASE | 37 | 17 | 19.5 [7.8, 28.7] | 21.1 [14.0, 28.7] | 24.6 [16.0, 54.5] | 32.3 [17.7, 54.5] | 23.2 [17.3, 50.6] | 24.0 [17.9, 54.5] |
+| CAP | 37 | 17 | 13.6 [12.4, 24.5] | 20.0 [12.9, 32.5] | 18.6 [9.2, 28.9] | 20.8 [14.1, 28.9] | 20.1 [12.9, 40.4] | 22.8 [13.6, 47.8] |
+| SEG | 37 | 17 | 16.9 [7.8, 29.5] | 18.1 [10.0, 33.5] | 23.3 [11.7, 54.5] | 30.3 [16.3, 54.5] | 29.5 [16.1, 58.3] | 30.4 [16.3, 58.2] |
+| FROZEN1 | 37 | 17 | 18.0 [13.2, 24.5] | 23.2 [19.0, 28.4] | 22.3 [9.4, 59.3] | 28.1 [21.4, 60.6] | 24.0 [14.1, 64.4] | 33.4 [20.9, 64.4] |
+| NAM8 | 37 | 17 | 12.9 [11.4, 20.0] | 19.1 [12.7, 30.9] | 18.6 [9.2, 26.7] | 20.8 [14.1, 28.9] | 17.8 [12.6, 37.8] | 20.6 [13.6, 39.1] |
+| GTM_T0 | 37 | 17 | 17.1 [8.8, 29.5] | 19.3 [10.4, 35.8] | 18.7 [11.3, 29.9] | 26.2 [14.3, 35.7] | 19.3 [10.0, 40.9] | 24.6 [12.4, 48.2] |
+| GTM_T2 | 37 | 17 | 13.3 [6.8, 23.4] | 19.4 [10.1, 25.0] | 15.9 [6.4, 22.2] | 21.7 [10.7, 24.7] | 14.9 [8.2, 27.4] | 19.5 [10.7, 31.1] |
+| ORN_T0 | 37 | 17 | 17.3 [9.6, 29.2] | 18.8 [9.6, 34.8] | 18.6 [11.0, 29.2] | 25.1 [14.7, 35.8] | 19.4 [10.6, 40.0] | 21.7 [12.9, 45.1] |
+| ORN_T2 | 37 | 17 | 15.1 [7.9, 22.3] | 19.1 [8.8, 23.8] | 14.8 [8.5, 23.2] | 21.7 [11.0, 25.6] | 14.2 [9.4, 28.6] | 19.6 [11.5, 32.6] |
+
+The same on the owner's arm C1 (arms that read T0), all 46 weighed development objects, line: declared primary (no mass_suspect)
+
+| arm | n obj | n fam | mass dsh APE [95% CI] | mass s APE [95% CI] | kcal E0 dsh APE [95% CI] | kcal E0 s APE [95% CI] | kcal E1 dsh APE [95% CI] | kcal E1 s APE [95% CI] |
+|---|---|---|---|---|---|---|---|---|
+| BASE | 37 | 17 | 15.8 [8.0, 28.9] | 21.5 [10.5, 30.9] | 20.7 [15.7, 58.3] | 30.6 [20.7, 58.3] | 20.7 [9.2, 38.1] | 28.7 [15.7, 45.4] |
+| SEG | 37 | 17 | 14.3 [7.5, 26.3] | 23.7 [11.9, 32.9] | 21.3 [15.2, 55.5] | 33.7 [20.8, 40.4] | 31.4 [11.5, 56.8] | 33.9 [22.3, 53.8] |
+| GTM_T0 | 37 | 17 | 14.4 [6.7, 26.0] | 23.7 [9.5, 32.2] | 15.8 [10.4, 25.5] | 23.3 [18.5, 35.3] | 14.1 [8.5, 31.6] | 29.0 [11.9, 41.5] |
+| ORN_T0 | 37 | 17 | 14.4 [6.7, 26.0] | 23.7 [9.5, 32.2] | 15.8 [10.4, 25.5] | 23.3 [18.5, 35.3] | 14.1 [8.5, 31.6] | 29.0 [11.9, 41.5] |
+
+#### Table C2.2, after the look: the function with the chain's name on the arm's own volume, modes dsh and s, kcal E0 and E1, all 46 weighed development objects, line: all weighed objects
+
+| arm | n obj | n fam | mass dsh APE [95% CI] | mass s APE [95% CI] | kcal E0 dsh APE [95% CI] | kcal E0 s APE [95% CI] | kcal E1 dsh APE [95% CI] | kcal E1 s APE [95% CI] |
+|---|---|---|---|---|---|---|---|---|
+| BASE | 46 | 19 | 21.9 [15.0, 29.5] | 22.2 [17.9, 35.1] | 27.6 [16.4, 56.5] | 37.7 [23.4, 56.5] | 28.9 [18.3, 53.7] | 28.9 [20.0, 57.6] |
+| CAP | 46 | 19 | 18.5 [12.6, 33.0] | 21.7 [13.6, 33.7] | 20.2 [12.7, 39.1] | 23.1 [18.0, 44.4] | 24.5 [13.6, 50.7] | 28.4 [15.3, 53.3] |
+| SEG | 46 | 19 | 21.5 [12.1, 32.9] | 21.5 [14.0, 39.4] | 29.2 [14.3, 60.1] | 33.6 [19.2, 58.2] | 42.8 [17.3, 65.3] | 46.4 [18.7, 66.9] |
+| FROZEN1 | 46 | 19 | 20.4 [12.9, 29.2] | 24.9 [18.0, 34.3] | 24.5 [15.0, 71.7] | 29.9 [21.6, 71.7] | 29.9 [15.0, 72.7] | 36.8 [21.3, 72.7] |
+| NAM8 | 46 | 19 | 17.8 [12.3, 29.4] | 20.5 [13.3, 34.1] | 20.2 [12.7, 46.6] | 23.1 [16.1, 46.6] | 20.2 [13.6, 50.7] | 28.2 [14.1, 53.3] |
+| GTM_T0 | 46 | 19 | 24.1 [10.5, 36.2] | 25.4 [14.1, 42.5] | 20.0 [13.2, 35.0] | 30.6 [15.5, 38.4] | 26.7 [11.6, 45.7] | 26.7 [15.9, 52.6] |
+| GTM_T2 | 46 | 19 | 18.8 [11.7, 28.5] | 21.0 [11.7, 30.3] | 19.9 [11.3, 27.4] | 22.3 [16.0, 27.0] | 18.3 [11.7, 31.7] | 21.0 [13.6, 36.0] |
+| ORN_T0 | 46 | 19 | 24.3 [12.5, 34.0] | 25.4 [12.9, 40.9] | 20.5 [13.6, 33.4] | 26.2 [16.3, 37.7] | 26.2 [13.8, 54.5] | 26.2 [14.4, 53.6] |
+| ORN_T2 | 46 | 19 | 18.2 [11.9, 26.9] | 20.9 [13.1, 29.2] | 19.0 [11.5, 28.6] | 22.0 [14.4, 27.8] | 18.1 [12.6, 31.4] | 20.8 [14.0, 37.6] |
+
+The same on the owner's arm C1 (arms that read T0), all 46 weighed development objects, line: all weighed objects
+
+| arm | n obj | n fam | mass dsh APE [95% CI] | mass s APE [95% CI] | kcal E0 dsh APE [95% CI] | kcal E0 s APE [95% CI] | kcal E1 dsh APE [95% CI] | kcal E1 s APE [95% CI] |
+|---|---|---|---|---|---|---|---|---|
+| BASE | 46 | 19 | 19.2 [10.4, 29.5] | 25.5 [13.8, 31.4] | 27.8 [17.0, 58.3] | 35.6 [20.8, 58.3] | 27.8 [11.5, 42.4] | 30.9 [15.8, 46.7] |
+| SEG | 46 | 19 | 21.0 [9.2, 32.1] | 26.0 [15.3, 33.8] | 34.0 [16.5, 58.4] | 35.6 [22.0, 58.4] | 34.0 [21.0, 58.6] | 38.4 [28.8, 58.6] |
+| GTM_T0 | 46 | 19 | 17.2 [8.0, 31.6] | 28.0 [12.3, 33.8] | 17.5 [13.0, 29.9] | 26.7 [20.4, 37.4] | 20.6 [9.2, 40.3] | 30.5 [15.9, 43.1] |
+| ORN_T0 | 46 | 19 | 17.2 [8.0, 31.6] | 28.0 [12.3, 33.8] | 17.5 [13.0, 29.9] | 26.7 [20.4, 37.4] | 20.6 [9.2, 40.3] | 30.5 [15.9, 43.1] |
+
+#### Table C3.1, after the look: paired, the function minus the chain as it runs (negative = the function has the lower error), all 46 weighed development objects, line: declared primary (no mass_suspect)
+
+P1 / P2: chain name, the arm's own volume, mass / kcal E0.  P3 / P4: chain name, owner's arm C1 (arms BASE and SEG).  Extras, not in the brief: X1 / X2 = function with the TRUE name minus function with the chain's name on the own volume (the cost of the name); X3 / X4 = function on C1 minus function on the own volume (the volume arm alone).  Words as in stage K1.
+
+| arm | pair | n | n fam | median APE A | median APE B | diff of medians [CI] | median of diffs [CI] | word |
+|---|---|---|---|---|---|---|---|---|
+| BASE | P1 | 37 | 17 | 19.5 | 21.1 | -1.7 [-5.2, 0.0] | 0.0 [0.0, 0.0] | NO RESOLVABLE DIFFERENCE |
+| BASE | P2 | 36 | 17 | 24.6 | 32.3 | -7.7 [-13.2, 0.0] | 0.0 [0.0, 0.0] | NO RESOLVABLE DIFFERENCE |
+| BASE | P3 | 37 | 17 | 15.8 | 21.1 | -5.3 [-10.7, 3.7] | -3.4 [-8.2, 2.8] | NO RESOLVABLE DIFFERENCE |
+| BASE | P4 | 36 | 17 | 20.7 | 32.3 | -11.6 [-18.5, 5.7] | -4.4 [-15.4, 2.4] | NO RESOLVABLE DIFFERENCE |
+| BASE | X1 | 37 | 17 | 17.3 | 19.5 | -2.2 [-12.2, 10.3] | 0.0 [-0.8, 2.3] | NO RESOLVABLE DIFFERENCE |
+| BASE | X2 | 36 | 17 | 18.6 | 24.6 | -6.1 [-33.8, 1.5] | 0.0 [-20.6, 0.0] | NO RESOLVABLE DIFFERENCE |
+| BASE | X3 | 37 | 17 | 15.8 | 19.5 | -3.7 [-8.4, 5.5] | 0.0 [-7.6, 3.1] | DISAGREE |
+| BASE | X4 | 36 | 17 | 20.7 | 24.6 | -3.9 [-8.8, 5.7] | 0.0 [-8.8, 4.1] | NO RESOLVABLE DIFFERENCE |
+| CAP | P1 | 37 | 17 | 13.6 | 20.0 | -6.4 [-12.3, 0.0] | 0.0 [-0.1, 0.0] | NO RESOLVABLE DIFFERENCE |
+| CAP | P2 | 36 | 17 | 18.6 | 20.8 | -2.2 [-10.1, 0.0] | 0.0 [-0.1, 0.0] | NO RESOLVABLE DIFFERENCE |
+| CAP | X1 | 37 | 17 | 15.6 | 13.6 | 2.0 [-8.9, 8.8] | 0.0 [-0.9, 0.0] | NO RESOLVABLE DIFFERENCE |
+| CAP | X2 | 36 | 17 | 16.7 | 18.6 | -1.9 [-8.6, 4.8] | 0.0 [-3.7, 0.0] | NO RESOLVABLE DIFFERENCE |
+| SEG | P1 | 37 | 17 | 16.9 | 18.1 | -1.2 [-7.4, 6.0] | 0.0 [-0.1, 0.0] | NO RESOLVABLE DIFFERENCE |
+| SEG | P2 | 36 | 17 | 23.3 | 30.3 | -7.0 [-14.6, 4.1] | 0.0 [-1.3, 0.0] | NO RESOLVABLE DIFFERENCE |
+| SEG | P3 | 37 | 17 | 14.3 | 18.1 | -3.8 [-11.4, 5.3] | 0.5 [-10.5, 3.6] | DISAGREE |
+| SEG | P4 | 36 | 17 | 21.3 | 30.3 | -8.9 [-18.0, 8.0] | -5.4 [-19.5, 4.1] | NO RESOLVABLE DIFFERENCE |
+| SEG | X1 | 37 | 17 | 17.3 | 16.9 | 0.4 [-9.9, 12.2] | 0.0 [0.0, 0.0] | NO RESOLVABLE DIFFERENCE |
+| SEG | X2 | 36 | 17 | 18.6 | 23.3 | -4.7 [-32.5, 2.4] | 0.0 [-17.3, 0.0] | NO RESOLVABLE DIFFERENCE |
+| SEG | X3 | 37 | 17 | 14.3 | 16.9 | -2.6 [-8.5, 5.4] | 1.4 [-7.3, 3.2] | DISAGREE |
+| SEG | X4 | 36 | 17 | 21.3 | 23.3 | -2.0 [-11.6, 11.1] | -1.9 [-8.8, 4.5] | NO RESOLVABLE DIFFERENCE |
+| FROZEN1 | P1 | 37 | 17 | 18.0 | 23.2 | -5.2 [-11.0, 0.0] | 0.0 [-2.3, 0.0] | NO RESOLVABLE DIFFERENCE |
+| FROZEN1 | P2 | 36 | 17 | 22.3 | 28.1 | -5.8 [-14.8, 0.0] | 0.0 [-1.0, 0.0] | NO RESOLVABLE DIFFERENCE |
+| FROZEN1 | X1 | 37 | 17 | 15.1 | 18.0 | -2.9 [-10.7, 2.0] | 0.0 [0.0, 0.0] | NO RESOLVABLE DIFFERENCE |
+| FROZEN1 | X2 | 36 | 17 | 14.8 | 22.3 | -7.5 [-39.2, 0.0] | 0.0 [-18.3, 0.0] | NO RESOLVABLE DIFFERENCE |
+| NAM8 | P1 | 37 | 17 | 12.9 | 19.1 | -6.2 [-12.4, 0.0] | 0.0 [0.0, 0.0] | NO RESOLVABLE DIFFERENCE |
+| NAM8 | P2 | 36 | 17 | 18.6 | 20.8 | -2.2 [-10.4, 0.0] | 0.0 [-0.1, 0.0] | NO RESOLVABLE DIFFERENCE |
+| NAM8 | X1 | 37 | 17 | 15.1 | 12.9 | 2.1 [-7.3, 7.6] | 0.0 [-0.9, 0.0] | NO RESOLVABLE DIFFERENCE |
+| NAM8 | X2 | 36 | 17 | 14.8 | 18.6 | -3.8 [-8.8, 2.2] | 0.0 [-3.7, 0.0] | NO RESOLVABLE DIFFERENCE |
+| GTM_T0 | P1 | 37 | 17 | 17.1 | 19.3 | -2.2 [-11.6, 3.2] | 0.0 [-3.9, 0.0] | NO RESOLVABLE DIFFERENCE |
+| GTM_T0 | P2 | 36 | 17 | 18.7 | 26.2 | -7.5 [-16.0, 1.3] | 0.0 [-12.5, 0.0] | NO RESOLVABLE DIFFERENCE |
+| GTM_T0 | X1 | 37 | 17 | 17.1 | 17.1 | 0.0 [0.0, 0.0] | 0.0 [0.0, 0.0] | NO RESOLVABLE DIFFERENCE |
+| GTM_T0 | X2 | 36 | 17 | 18.7 | 18.7 | 0.0 [0.0, 0.0] | 0.0 [0.0, 0.0] | NO RESOLVABLE DIFFERENCE |
+| GTM_T2 | P1 | 37 | 17 | 13.3 | 19.4 | -6.1 [-8.0, 2.4] | 0.0 [-7.9, 0.0] | NO RESOLVABLE DIFFERENCE |
+| GTM_T2 | P2 | 36 | 17 | 15.9 | 21.7 | -5.9 [-11.6, 0.6] | 0.0 [-8.7, 0.0] | NO RESOLVABLE DIFFERENCE |
+| GTM_T2 | X1 | 37 | 17 | 13.3 | 13.3 | 0.0 [0.0, 0.0] | 0.0 [0.0, 0.0] | NO RESOLVABLE DIFFERENCE |
+| GTM_T2 | X2 | 36 | 17 | 15.9 | 15.9 | 0.0 [0.0, 0.0] | 0.0 [0.0, 0.0] | NO RESOLVABLE DIFFERENCE |
+| ORN_T0 | P1 | 37 | 17 | 17.3 | 18.8 | -1.5 [-7.2, 1.8] | 0.0 [-2.9, 0.0] | NO RESOLVABLE DIFFERENCE |
+| ORN_T0 | P2 | 36 | 17 | 18.6 | 25.1 | -6.6 [-12.2, 0.1] | 0.0 [-10.5, 0.0] | NO RESOLVABLE DIFFERENCE |
+| ORN_T0 | X1 | 37 | 17 | 17.3 | 17.3 | 0.0 [0.0, 0.0] | 0.0 [0.0, 0.0] | NO RESOLVABLE DIFFERENCE |
+| ORN_T0 | X2 | 36 | 17 | 18.6 | 18.6 | 0.0 [0.0, 0.0] | 0.0 [0.0, 0.0] | NO RESOLVABLE DIFFERENCE |
+| ORN_T2 | P1 | 37 | 17 | 15.1 | 19.1 | -4.1 [-8.4, 2.8] | -0.1 [-7.6, 0.0] | NO RESOLVABLE DIFFERENCE |
+| ORN_T2 | P2 | 36 | 17 | 14.8 | 21.7 | -6.9 [-12.8, 0.6] | -0.7 [-6.7, 0.0] | NO RESOLVABLE DIFFERENCE |
+| ORN_T2 | X1 | 37 | 17 | 15.1 | 15.1 | 0.0 [0.0, 0.0] | 0.0 [0.0, 0.0] | NO RESOLVABLE DIFFERENCE |
+| ORN_T2 | X2 | 36 | 17 | 14.8 | 14.8 | 0.0 [0.0, 0.0] | 0.0 [0.0, 0.0] | NO RESOLVABLE DIFFERENCE |
+
+#### Table C3.2, after the look: paired, the function minus the chain as it runs (negative = the function has the lower error), all 46 weighed development objects, line: all weighed objects
+
+P1 / P2: chain name, the arm's own volume, mass / kcal E0.  P3 / P4: chain name, owner's arm C1 (arms BASE and SEG).  Extras, not in the brief: X1 / X2 = function with the TRUE name minus function with the chain's name on the own volume (the cost of the name); X3 / X4 = function on C1 minus function on the own volume (the volume arm alone).  Words as in stage K1.
+
+| arm | pair | n | n fam | median APE A | median APE B | diff of medians [CI] | median of diffs [CI] | word |
+|---|---|---|---|---|---|---|---|---|
+| BASE | P1 | 46 | 19 | 21.9 | 22.2 | -0.3 [-5.6, 0.2] | 0.0 [0.0, 0.0] | NO RESOLVABLE DIFFERENCE |
+| BASE | P2 | 45 | 19 | 27.6 | 37.7 | -10.0 [-13.2, 0.0] | 0.0 [0.0, 0.0] | NO RESOLVABLE DIFFERENCE |
+| BASE | P3 | 46 | 19 | 19.2 | 22.2 | -3.0 [-9.9, 2.4] | -4.3 [-8.7, -0.2] | NO RESOLVABLE DIFFERENCE |
+| BASE | P4 | 45 | 19 | 27.8 | 37.7 | -9.9 [-17.6, 4.8] | -6.2 [-15.1, -0.1] | NO RESOLVABLE DIFFERENCE |
+| BASE | X1 | 46 | 19 | 24.3 | 21.9 | 2.4 [-11.1, 9.6] | 0.0 [0.0, 0.0] | NO RESOLVABLE DIFFERENCE |
+| BASE | X2 | 45 | 19 | 20.5 | 27.6 | -7.1 [-33.9, 0.9] | 0.0 [-16.6, 0.0] | NO RESOLVABLE DIFFERENCE |
+| BASE | X3 | 46 | 19 | 19.2 | 21.9 | -2.7 [-8.2, 2.7] | -3.6 [-8.6, 1.4] | NO RESOLVABLE DIFFERENCE |
+| BASE | X4 | 45 | 19 | 27.8 | 27.6 | 0.1 [-9.0, 4.8] | -4.1 [-8.8, 3.0] | DISAGREE |
+| CAP | P1 | 46 | 19 | 18.5 | 21.7 | -3.2 [-11.6, 0.6] | 0.0 [0.0, 0.0] | NO RESOLVABLE DIFFERENCE |
+| CAP | P2 | 45 | 19 | 20.2 | 23.1 | -3.0 [-8.8, 0.0] | 0.0 [0.0, 0.0] | NO RESOLVABLE DIFFERENCE |
+| CAP | X1 | 46 | 19 | 19.6 | 18.5 | 1.1 [-6.7, 8.8] | 0.0 [0.0, 0.0] | NO RESOLVABLE DIFFERENCE |
+| CAP | X2 | 45 | 19 | 20.0 | 20.2 | -0.2 [-14.6, 3.9] | 0.0 [-1.3, 0.0] | NO RESOLVABLE DIFFERENCE |
+| SEG | P1 | 46 | 19 | 21.5 | 21.5 | 0.0 [-8.1, 6.0] | 0.0 [0.0, 0.0] | NO RESOLVABLE DIFFERENCE |
+| SEG | P2 | 45 | 19 | 29.2 | 33.6 | -4.4 [-13.2, 7.1] | 0.0 [0.0, 0.0] | NO RESOLVABLE DIFFERENCE |
+| SEG | P3 | 46 | 19 | 21.0 | 21.5 | -0.5 [-12.7, 5.2] | -0.9 [-10.0, 3.1] | NO RESOLVABLE DIFFERENCE |
+| SEG | P4 | 45 | 19 | 34.0 | 33.6 | 0.4 [-17.8, 8.7] | -6.0 [-19.5, 2.7] | DISAGREE |
+| SEG | X1 | 46 | 19 | 24.3 | 21.5 | 2.8 [-10.0, 10.7] | 0.0 [0.0, 0.0] | NO RESOLVABLE DIFFERENCE |
+| SEG | X2 | 45 | 19 | 20.5 | 29.2 | -8.7 [-35.9, 0.9] | 0.0 [-16.8, 0.0] | NO RESOLVABLE DIFFERENCE |
+| SEG | X3 | 46 | 19 | 21.0 | 21.5 | -0.5 [-8.6, 5.4] | -0.9 [-7.3, 2.9] | NO RESOLVABLE DIFFERENCE |
+| SEG | X4 | 45 | 19 | 34.0 | 29.2 | 4.8 [-15.0, 9.4] | -4.5 [-8.8, 3.7] | DISAGREE |
+| FROZEN1 | P1 | 46 | 19 | 20.4 | 24.9 | -4.5 [-11.0, 0.0] | 0.0 [0.0, 0.0] | NO RESOLVABLE DIFFERENCE |
+| FROZEN1 | P2 | 45 | 19 | 24.5 | 29.9 | -5.3 [-14.0, 0.0] | 0.0 [-0.1, 0.0] | NO RESOLVABLE DIFFERENCE |
+| FROZEN1 | X1 | 46 | 19 | 18.2 | 20.4 | -2.2 [-9.1, 4.0] | 0.0 [0.0, 0.0] | NO RESOLVABLE DIFFERENCE |
+| FROZEN1 | X2 | 45 | 19 | 19.0 | 24.5 | -5.5 [-44.4, -0.3] | 0.0 [-16.0, 0.0] | NO RESOLVABLE DIFFERENCE |
+| NAM8 | P1 | 46 | 19 | 17.8 | 20.5 | -2.7 [-12.5, 0.0] | 0.0 [0.0, 0.0] | NO RESOLVABLE DIFFERENCE |
+| NAM8 | P2 | 45 | 19 | 20.2 | 23.1 | -3.0 [-9.4, 0.0] | 0.0 [0.0, 0.0] | NO RESOLVABLE DIFFERENCE |
+| NAM8 | X1 | 46 | 19 | 18.2 | 17.8 | 0.4 [-6.1, 8.3] | 0.0 [0.0, 0.0] | NO RESOLVABLE DIFFERENCE |
+| NAM8 | X2 | 45 | 19 | 19.0 | 20.2 | -1.1 [-18.0, 1.5] | 0.0 [-3.7, 0.0] | NO RESOLVABLE DIFFERENCE |
+| GTM_T0 | P1 | 46 | 19 | 24.1 | 25.4 | -1.3 [-12.3, 2.2] | 0.0 [-1.8, 0.0] | NO RESOLVABLE DIFFERENCE |
+| GTM_T0 | P2 | 45 | 19 | 20.0 | 30.6 | -10.6 [-14.9, 0.1] | 0.0 [-2.3, 0.0] | NO RESOLVABLE DIFFERENCE |
+| GTM_T0 | X1 | 46 | 19 | 24.1 | 24.1 | 0.0 [0.0, 0.0] | 0.0 [0.0, 0.0] | NO RESOLVABLE DIFFERENCE |
+| GTM_T0 | X2 | 45 | 19 | 20.0 | 20.0 | 0.0 [0.0, 0.0] | 0.0 [0.0, 0.0] | NO RESOLVABLE DIFFERENCE |
+| GTM_T2 | P1 | 46 | 19 | 18.8 | 21.0 | -2.1 [-8.3, 1.6] | 0.0 [-2.7, 0.0] | NO RESOLVABLE DIFFERENCE |
+| GTM_T2 | P2 | 45 | 19 | 19.9 | 22.3 | -2.4 [-10.0, 1.1] | 0.0 [-4.1, 0.0] | NO RESOLVABLE DIFFERENCE |
+| GTM_T2 | X1 | 46 | 19 | 18.8 | 18.8 | 0.0 [0.0, 0.0] | 0.0 [0.0, 0.0] | NO RESOLVABLE DIFFERENCE |
+| GTM_T2 | X2 | 45 | 19 | 19.9 | 19.9 | 0.0 [0.0, 0.0] | 0.0 [0.0, 0.0] | NO RESOLVABLE DIFFERENCE |
+| ORN_T0 | P1 | 46 | 19 | 24.3 | 25.4 | -1.1 [-9.0, 1.2] | 0.0 [-1.4, 0.0] | NO RESOLVABLE DIFFERENCE |
+| ORN_T0 | P2 | 45 | 19 | 20.5 | 26.2 | -5.7 [-12.2, 0.0] | 0.0 [-4.4, 0.0] | NO RESOLVABLE DIFFERENCE |
+| ORN_T0 | X1 | 46 | 19 | 24.3 | 24.3 | 0.0 [0.0, 0.0] | 0.0 [0.0, 0.0] | NO RESOLVABLE DIFFERENCE |
+| ORN_T0 | X2 | 45 | 19 | 20.5 | 20.5 | 0.0 [0.0, 0.0] | 0.0 [0.0, 0.0] | NO RESOLVABLE DIFFERENCE |
+| ORN_T2 | P1 | 46 | 19 | 18.2 | 20.9 | -2.7 [-7.4, 1.6] | 0.0 [-4.6, 0.0] | NO RESOLVABLE DIFFERENCE |
+| ORN_T2 | P2 | 45 | 19 | 19.0 | 22.0 | -3.0 [-9.4, 2.5] | 0.0 [-6.0, 0.0] | NO RESOLVABLE DIFFERENCE |
+| ORN_T2 | X1 | 46 | 19 | 18.2 | 18.2 | 0.0 [0.0, 0.0] | 0.0 [0.0, 0.0] | NO RESOLVABLE DIFFERENCE |
+| ORN_T2 | X2 | 45 | 19 | 19.0 | 19.0 | 0.0 [0.0, 0.0] | 0.0 [0.0, 0.0] | NO RESOLVABLE DIFFERENCE |
+
+#### Table C4.1, after the look: errors split by whether the chain's name is exact, all 46 weighed development objects, line: declared primary (no mass_suspect)
+
+function = mode dsh on the arm's own volume.  `name not at the price level` is the part of the not exact items whose name has a different price (price 0).
+
+| arm | subset | n obj | n fam | chain mass APE [95% CI] | chain mass signed | function (chain's name) mass APE [95% CI] | function (true name) mass APE [95% CI] | chain kcal APE [95% CI] | chain kcal signed | function (chain's name) kcal E0 APE [95% CI] | function (true name) kcal E0 APE [95% CI] |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| BASE | chain name = true name | 13 | 7 | 18.8 [6.0, 57.9] | -0.8 | 17.3 [5.1, 42.8] | 17.3 [5.1, 42.8] | 28.2 [17.0, 44.1] | -15.9 | 17.6 [10.0, 41.9] | 17.6 [10.0, 41.9] |
+| BASE | chain name differs | 24 | 11 | 21.5 [6.2, 25.9] | 4.3 | 21.5 [6.2, 25.9] | 18.7 [8.9, 28.0] | 43.2 [16.0, 68.9] | 10.1 | 43.2 [16.0, 68.9] | 18.9 [8.9, 31.4] |
+| BASE | name not at the price level | 17 | 9 | 21.8 [5.9, 28.4] | -1.6 | 21.8 [4.1, 28.4] | 26.2 [7.4, 28.0] | 55.3 [39.7, 82.7] | 15.9 | 55.3 [39.7, 82.7] | 26.2 [7.4, 31.4] |
+| CAP | chain name = true name | 16 | 10 | 22.8 [17.2, 37.0] | -10.6 | 19.1 [11.1, 34.6] | 19.1 [11.1, 34.6] | 23.1 [20.0, 39.8] | -22.0 | 19.0 [9.0, 38.7] | 19.0 [9.0, 38.7] |
+| CAP | chain name differs | 21 | 8 | 13.6 [10.6, 33.4] | -4.1 | 12.9 [10.6, 32.5] | 15.1 [3.7, 24.7] | 18.0 [8.5, 64.0] | -1.0 | 18.0 [8.5, 64.0] | 13.8 [4.2, 29.2] |
+| CAP | name not at the price level | 12 | 6 | 28.8 [8.4, 38.0] | -23.8 | 23.8 [8.4, 37.5] | 22.0 [4.2, 29.9] | 46.4 [10.3, 180.7] | -1.7 | 46.4 [10.3, 180.7] | 24.3 [4.2, 30.7] |
+| SEG | chain name = true name | 15 | 9 | 17.9 [6.0, 46.4] | -0.8 | 16.1 [5.1, 42.8] | 16.1 [5.1, 42.8] | 25.1 [14.0, 37.7] | -12.9 | 14.9 [10.0, 29.2] | 14.9 [10.0, 29.2] |
+| SEG | chain name differs | 22 | 10 | 20.0 [5.1, 32.9] | 0.0 | 19.0 [5.1, 32.9] | 20.6 [9.6, 28.9] | 33.5 [11.7, 269.9] | 3.7 | 33.5 [11.7, 269.9] | 20.0 [11.3, 37.3] |
+| SEG | name not at the price level | 15 | 7 | 27.6 [18.8, 51.0] | 1.6 | 27.6 [16.9, 51.0] | 27.4 [9.6, 41.9] | 82.7 [29.5, 398.5] | 55.0 | 82.7 [29.5, 398.5] | 27.4 [13.8, 37.5] |
+| FROZEN1 | chain name = true name | 16 | 9 | 22.8 [12.7, 33.7] | -13.4 | 12.6 [8.9, 20.5] | 12.6 [8.9, 20.5] | 23.1 [20.0, 33.0] | -22.6 | 13.0 [8.5, 23.8] | 13.0 [8.5, 23.8] |
+| FROZEN1 | chain name differs | 21 | 10 | 23.2 [18.0, 35.7] | -3.2 | 23.2 [18.0, 35.7] | 18.1 [3.7, 24.7] | 56.5 [15.0, 226.4] | 2.2 | 53.9 [15.0, 217.0] | 15.2 [4.9, 28.6] |
+| FROZEN1 | name not at the price level | 16 | 8 | 26.5 [21.4, 37.8] | -7.4 | 26.5 [20.4, 37.8] | 19.1 [2.2, 24.7] | 77.1 [33.0, 370.4] | 64.1 | 77.1 [33.0, 370.4] | 19.1 [4.2, 28.6] |
+| NAM8 | chain name = true name | 16 | 10 | 20.5 [12.7, 31.1] | -6.9 | 15.2 [9.4, 20.9] | 15.2 [9.4, 20.9] | 22.0 [19.1, 28.4] | -13.4 | 18.1 [9.0, 23.2] | 18.1 [9.0, 23.2] |
+| NAM8 | chain name differs | 21 | 8 | 13.6 [10.6, 34.8] | -4.1 | 12.9 [10.6, 33.6] | 15.1 [3.7, 24.7] | 20.2 [11.0, 65.1] | -2.9 | 20.2 [11.0, 65.1] | 14.4 [4.2, 30.0] |
+| NAM8 | name not at the price level | 11 | 5 | 25.2 [4.1, 42.5] | -22.4 | 22.4 [4.1, 42.5] | 21.7 [4.2, 31.5] | 63.9 [14.1, 297.6] | -2.9 | 63.9 [14.1, 297.6] | 20.0 [4.2, 31.5] |
+| GTM_T0 | chain name = true name | 37 | 17 | 19.3 [10.4, 35.8] | 5.2 | 17.1 [8.8, 29.5] | 17.1 [8.8, 29.5] | 26.2 [14.3, 35.7] | 1.6 | 18.7 [11.3, 29.9] | 18.7 [11.3, 29.9] |
+| GTM_T2 | chain name = true name | 37 | 17 | 19.4 [10.1, 25.0] | -2.0 | 13.3 [6.8, 23.4] | 13.3 [6.8, 23.4] | 21.7 [10.7, 24.7] | -2.4 | 15.9 [6.4, 22.2] | 15.9 [6.4, 22.2] |
+| ORN_T0 | chain name = true name | 37 | 17 | 18.8 [9.6, 34.8] | 5.1 | 17.3 [9.6, 29.2] | 17.3 [9.6, 29.2] | 25.1 [14.7, 35.8] | 1.9 | 18.6 [11.0, 29.2] | 18.6 [11.0, 29.2] |
+| ORN_T2 | chain name = true name | 37 | 17 | 19.1 [8.8, 23.8] | -3.2 | 15.1 [7.9, 22.3] | 15.1 [7.9, 22.3] | 21.7 [11.0, 25.6] | -3.2 | 14.8 [8.5, 23.2] | 14.8 [8.5, 23.2] |
+
+Paired inside the subsets, all 46 weighed development objects, line: declared primary (no mass_suspect): P1 / P2 (function with the chain's name minus the chain) and X1 / X2 (function with the true name minus function with the chain's name; extra).
+
+| arm | subset | pair | n | n fam | median APE A | median APE B | diff of medians [CI] | median of diffs [CI] | word |
+|---|---|---|---|---|---|---|---|---|---|
+| BASE | chain name = true name | P1 | 13 | 7 | 17.3 | 18.8 | -1.5 [-15.1, 0.0] | -0.9 [-14.3, 0.0] | NO RESOLVABLE DIFFERENCE |
+| BASE | chain name = true name | P2 | 12 | 7 | 17.6 | 28.2 | -10.5 [-21.0, 0.0] | -7.5 [-13.2, 0.0] | NO RESOLVABLE DIFFERENCE |
+| BASE | chain name differs | P1 | 24 | 11 | 21.5 | 21.5 | 0.0 [0.0, 0.0] | 0.0 [0.0, 0.0] | NO RESOLVABLE DIFFERENCE |
+| BASE | chain name differs | P2 | 24 | 11 | 43.2 | 43.2 | 0.0 [0.0, 1.4] | 0.0 [0.0, 0.0] | NO RESOLVABLE DIFFERENCE |
+| BASE | chain name differs | X1 | 24 | 11 | 18.7 | 21.5 | -2.8 [-13.7, 12.0] | 1.1 [-13.7, 10.4] | DISAGREE |
+| BASE | chain name differs | X2 | 24 | 11 | 18.9 | 43.2 | -24.3 [-52.2, 2.2] | -19.9 [-45.1, -2.4] | NO RESOLVABLE DIFFERENCE |
+| BASE | name not at the price level | P1 | 17 | 9 | 21.8 | 21.8 | 0.0 [0.0, 0.0] | 0.0 [0.0, 0.0] | NO RESOLVABLE DIFFERENCE |
+| BASE | name not at the price level | P2 | 17 | 9 | 55.3 | 55.3 | 0.0 [0.0, 0.0] | 0.0 [0.0, 0.0] | NO RESOLVABLE DIFFERENCE |
+| BASE | name not at the price level | X1 | 17 | 9 | 26.2 | 21.8 | 4.4 [-18.8, 15.9] | 4.0 [-18.8, 21.3] | NO RESOLVABLE DIFFERENCE |
+| BASE | name not at the price level | X2 | 17 | 9 | 26.2 | 55.3 | -29.1 [-73.8, -17.2] | -36.3 [-74.3, -20.6] | BETTER |
+| CAP | chain name = true name | P1 | 16 | 10 | 19.1 | 22.8 | -3.7 [-14.0, 1.3] | -0.8 [-12.4, 0.0] | NO RESOLVABLE DIFFERENCE |
+| CAP | chain name = true name | P2 | 15 | 10 | 19.0 | 23.1 | -4.1 [-14.8, 0.0] | -0.6 [-6.5, 0.0] | BETTER |
+| CAP | chain name differs | P1 | 21 | 8 | 12.9 | 13.6 | -0.6 [-14.7, 0.0] | 0.0 [0.0, 0.0] | NO RESOLVABLE DIFFERENCE |
+| CAP | chain name differs | P2 | 21 | 8 | 18.0 | 18.0 | 0.0 [0.0, 0.0] | 0.0 [0.0, 0.0] | NO RESOLVABLE DIFFERENCE |
+| CAP | chain name differs | X1 | 21 | 8 | 15.1 | 12.9 | 2.1 [-16.9, 9.6] | -2.6 [-11.0, 5.3] | DISAGREE |
+| CAP | chain name differs | X2 | 21 | 8 | 13.8 | 18.0 | -4.2 [-43.9, 8.6] | -6.0 [-28.7, 0.6] | NO RESOLVABLE DIFFERENCE |
+| CAP | name not at the price level | P1 | 12 | 6 | 23.8 | 28.8 | -5.0 [-14.8, 0.0] | 0.0 [0.0, 0.0] | NO RESOLVABLE DIFFERENCE |
+| CAP | name not at the price level | P2 | 12 | 6 | 46.4 | 46.4 | 0.0 [0.0, 0.0] | 0.0 [0.0, 0.0] | NO RESOLVABLE DIFFERENCE |
+| CAP | name not at the price level | X1 | 12 | 6 | 22.0 | 23.8 | -1.7 [-26.4, 13.3] | -3.6 [-24.6, 15.6] | NO RESOLVABLE DIFFERENCE |
+| CAP | name not at the price level | X2 | 12 | 6 | 24.3 | 46.4 | -22.1 [-150.7, 13.3] | -15.5 [-156.4, 5.9] | NO RESOLVABLE DIFFERENCE |
+| SEG | chain name = true name | P1 | 15 | 9 | 16.1 | 17.9 | -1.8 [-14.3, 12.2] | -0.9 [-14.3, 1.2] | NO RESOLVABLE DIFFERENCE |
+| SEG | chain name = true name | P2 | 14 | 9 | 14.9 | 25.1 | -10.3 [-18.1, 0.5] | -4.7 [-12.8, 1.2] | NO RESOLVABLE DIFFERENCE |
+| SEG | chain name differs | P1 | 22 | 10 | 19.0 | 20.0 | -1.0 [-2.0, 0.0] | 0.0 [0.0, 0.0] | NO RESOLVABLE DIFFERENCE |
+| SEG | chain name differs | P2 | 22 | 10 | 33.5 | 33.5 | 0.0 [-2.6, 0.0] | 0.0 [0.0, 0.0] | NO RESOLVABLE DIFFERENCE |
+| SEG | chain name differs | X1 | 22 | 10 | 20.6 | 19.0 | 1.6 [-13.7, 15.7] | 0.0 [-6.8, 10.1] | NO RESOLVABLE DIFFERENCE |
+| SEG | chain name differs | X2 | 22 | 10 | 20.0 | 33.5 | -13.4 [-242.5, 4.1] | -16.3 [-176.1, -1.1] | NO RESOLVABLE DIFFERENCE |
+| SEG | name not at the price level | P1 | 15 | 7 | 27.6 | 27.6 | 0.0 [-2.0, 0.0] | 0.0 [0.0, 0.0] | NO RESOLVABLE DIFFERENCE |
+| SEG | name not at the price level | P2 | 15 | 7 | 82.7 | 82.7 | 0.0 [-2.6, 0.0] | 0.0 [0.0, 0.0] | NO RESOLVABLE DIFFERENCE |
+| SEG | name not at the price level | X1 | 15 | 7 | 27.4 | 27.6 | -0.2 [-23.6, 16.7] | 0.0 [-18.4, 24.0] | NO RESOLVABLE DIFFERENCE |
+| SEG | name not at the price level | X2 | 15 | 7 | 27.4 | 82.7 | -55.3 [-371.1, 4.1] | -36.7 [-371.1, -17.3] | NO RESOLVABLE DIFFERENCE |
+| FROZEN1 | chain name = true name | P1 | 16 | 9 | 12.6 | 22.8 | -10.3 [-17.0, -0.5] | -5.1 [-13.2, 0.0] | BETTER |
+| FROZEN1 | chain name = true name | P2 | 15 | 9 | 13.0 | 23.1 | -10.1 [-18.4, -0.7] | -6.5 [-16.2, -0.1] | BETTER |
+| FROZEN1 | chain name differs | P1 | 21 | 10 | 23.2 | 23.2 | 0.0 [-2.0, 0.0] | 0.0 [0.0, 0.0] | NO RESOLVABLE DIFFERENCE |
+| FROZEN1 | chain name differs | P2 | 21 | 10 | 53.9 | 56.5 | -2.6 [-2.6, 0.0] | 0.0 [0.0, 0.0] | NO RESOLVABLE DIFFERENCE |
+| FROZEN1 | chain name differs | X1 | 21 | 10 | 18.1 | 23.2 | -5.1 [-20.0, 1.9] | -4.6 [-7.6, 0.0] | NO RESOLVABLE DIFFERENCE |
+| FROZEN1 | chain name differs | X2 | 21 | 10 | 15.2 | 53.9 | -38.7 [-194.3, -7.0] | -30.7 [-198.9, -1.1] | BETTER |
+| FROZEN1 | name not at the price level | P1 | 16 | 8 | 26.5 | 26.5 | 0.0 [-1.0, 0.0] | 0.0 [0.0, 0.0] | NO RESOLVABLE DIFFERENCE |
+| FROZEN1 | name not at the price level | P2 | 16 | 8 | 77.1 | 77.1 | 0.0 [-19.3, 0.0] | 0.0 [0.0, 0.0] | NO RESOLVABLE DIFFERENCE |
+| FROZEN1 | name not at the price level | X1 | 16 | 8 | 19.1 | 26.5 | -7.4 [-26.3, -0.4] | -4.6 [-27.5, 0.0] | BETTER |
+| FROZEN1 | name not at the price level | X2 | 16 | 8 | 19.1 | 77.1 | -58.0 [-341.8, -16.2] | -46.3 [-338.9, -24.5] | BETTER |
+| NAM8 | chain name = true name | P1 | 16 | 10 | 15.2 | 20.5 | -5.3 [-14.3, 0.0] | -0.5 [-12.4, 0.0] | NO RESOLVABLE DIFFERENCE |
+| NAM8 | chain name = true name | P2 | 15 | 10 | 18.1 | 22.0 | -3.9 [-14.8, 0.0] | -1.0 [-6.5, 0.0] | BETTER |
+| NAM8 | chain name differs | P1 | 21 | 8 | 12.9 | 13.6 | -0.6 [-14.7, 0.0] | 0.0 [0.0, 0.0] | NO RESOLVABLE DIFFERENCE |
+| NAM8 | chain name differs | P2 | 21 | 8 | 20.2 | 20.2 | 0.0 [0.0, 0.0] | 0.0 [0.0, 0.0] | NO RESOLVABLE DIFFERENCE |
+| NAM8 | chain name differs | X1 | 21 | 8 | 15.1 | 12.9 | 2.1 [-17.2, 10.1] | -3.2 [-11.0, 5.3] | DISAGREE |
+| NAM8 | chain name differs | X2 | 21 | 8 | 14.4 | 20.2 | -5.8 [-43.9, 2.7] | -6.0 [-28.7, -1.3] | NO RESOLVABLE DIFFERENCE |
+| NAM8 | name not at the price level | P1 | 11 | 5 | 22.4 | 25.2 | -2.8 [-11.1, 0.0] | 0.0 [0.0, 0.0] | NO RESOLVABLE DIFFERENCE |
+| NAM8 | name not at the price level | P2 | 11 | 5 | 63.9 | 63.9 | 0.0 [0.0, 0.0] | 0.0 [0.0, 0.0] | NO RESOLVABLE DIFFERENCE |
+| NAM8 | name not at the price level | X1 | 11 | 5 | 21.7 | 22.4 | -0.7 [-30.1, 17.6] | -4.7 [-30.1, 20.2] | NO RESOLVABLE DIFFERENCE |
+| NAM8 | name not at the price level | X2 | 11 | 5 | 20.0 | 63.9 | -43.9 [-266.1, -0.3] | -17.4 [-269.0, 5.0] | BETTER |
+| GTM_T0 | chain name = true name | P1 | 37 | 17 | 17.1 | 19.3 | -2.2 [-11.6, 3.2] | 0.0 [-3.9, 0.0] | NO RESOLVABLE DIFFERENCE |
+| GTM_T0 | chain name = true name | P2 | 36 | 17 | 18.7 | 26.2 | -7.5 [-16.0, 1.3] | 0.0 [-12.5, 0.0] | NO RESOLVABLE DIFFERENCE |
+| GTM_T2 | chain name = true name | P1 | 37 | 17 | 13.3 | 19.4 | -6.1 [-8.0, 2.4] | 0.0 [-7.9, 0.0] | NO RESOLVABLE DIFFERENCE |
+| GTM_T2 | chain name = true name | P2 | 36 | 17 | 15.9 | 21.7 | -5.9 [-11.6, 0.6] | 0.0 [-8.7, 0.0] | NO RESOLVABLE DIFFERENCE |
+| ORN_T0 | chain name = true name | P1 | 37 | 17 | 17.3 | 18.8 | -1.5 [-7.2, 1.8] | 0.0 [-2.9, 0.0] | NO RESOLVABLE DIFFERENCE |
+| ORN_T0 | chain name = true name | P2 | 36 | 17 | 18.6 | 25.1 | -6.6 [-12.2, 0.1] | 0.0 [-10.5, 0.0] | NO RESOLVABLE DIFFERENCE |
+| ORN_T2 | chain name = true name | P1 | 37 | 17 | 15.1 | 19.1 | -4.1 [-8.4, 2.8] | -0.1 [-7.6, 0.0] | NO RESOLVABLE DIFFERENCE |
+| ORN_T2 | chain name = true name | P2 | 36 | 17 | 14.8 | 21.7 | -6.9 [-12.8, 0.6] | -0.7 [-6.7, 0.0] | NO RESOLVABLE DIFFERENCE |
+
+#### Table C4.2, after the look: errors split by whether the chain's name is exact, all 46 weighed development objects, line: all weighed objects
+
+function = mode dsh on the arm's own volume.  `name not at the price level` is the part of the not exact items whose name has a different price (price 0).
+
+| arm | subset | n obj | n fam | chain mass APE [95% CI] | chain mass signed | function (chain's name) mass APE [95% CI] | function (true name) mass APE [95% CI] | chain kcal APE [95% CI] | chain kcal signed | function (chain's name) kcal E0 APE [95% CI] | function (true name) kcal E0 APE [95% CI] |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| BASE | chain name = true name | 18 | 10 | 21.7 [6.4, 60.7] | 2.6 | 19.0 [5.8, 53.1] | 19.0 [5.8, 53.1] | 31.0 [16.3, 57.6] | -15.4 | 18.8 [10.0, 57.6] | 18.8 [10.0, 57.6] |
+| BASE | chain name differs | 28 | 14 | 22.2 [15.8, 31.7] | 5.5 | 22.2 [15.8, 31.7] | 26.7 [9.8, 38.5] | 46.7 [16.4, 82.7] | 10.1 | 46.7 [17.8, 82.7] | 20.8 [12.6, 37.3] |
+| BASE | name not at the price level | 21 | 12 | 23.4 [15.9, 36.5] | 3.4 | 23.4 [15.9, 36.5] | 27.8 [9.6, 44.4] | 55.3 [43.2, 133.9] | 15.9 | 55.3 [43.2, 133.9] | 27.4 [13.8, 44.8] |
+| CAP | chain name = true name | 21 | 12 | 24.6 [17.2, 55.4] | -11.9 | 20.0 [12.3, 55.4] | 20.0 [12.3, 55.4] | 24.4 [19.6, 59.0] | -17.7 | 19.5 [9.4, 59.0] | 19.5 [9.4, 59.0] |
+| CAP | chain name differs | 25 | 12 | 18.7 [10.8, 33.7] | -3.1 | 13.6 [10.6, 33.7] | 19.1 [6.1, 29.9] | 21.5 [12.7, 71.7] | -1.0 | 21.5 [12.7, 71.7] | 20.0 [5.5, 31.5] |
+| CAP | name not at the price level | 16 | 10 | 33.0 [12.6, 42.5] | -17.5 | 28.8 [10.7, 42.5] | 27.0 [11.5, 49.3] | 56.5 [24.5, 159.2] | -1.7 | 56.5 [24.5, 154.9] | 29.2 [13.8, 47.1] |
+| SEG | chain name = true name | 19 | 12 | 18.1 [6.2, 59.7] | -0.8 | 17.3 [6.4, 61.7] | 17.3 [6.4, 61.7] | 28.2 [15.4, 50.4] | -12.9 | 15.9 [10.0, 54.5] | 15.9 [10.0, 54.5] |
+| SEG | chain name differs | 27 | 14 | 21.8 [12.1, 37.6] | -1.6 | 21.8 [12.1, 37.6] | 26.2 [11.7, 38.5] | 55.0 [19.3, 322.8] | 4.2 | 52.4 [19.3, 322.8] | 21.0 [13.7, 37.7] |
+| SEG | name not at the price level | 18 | 9 | 30.8 [24.7, 45.2] | 1.9 | 30.8 [24.7, 45.2] | 28.2 [12.1, 47.6] | 165.0 [31.2, 560.3] | 165.0 | 165.0 [31.2, 560.3] | 28.5 [16.3, 58.7] |
+| FROZEN1 | chain name = true name | 21 | 12 | 28.4 [12.7, 37.9] | -14.0 | 14.1 [11.4, 31.4] | 14.1 [11.4, 31.4] | 24.4 [20.0, 38.1] | -22.3 | 20.3 [9.0, 27.1] | 20.3 [9.0, 27.1] |
+| FROZEN1 | chain name differs | 25 | 13 | 23.2 [15.7, 35.7] | -3.2 | 23.2 [15.7, 35.7] | 19.1 [6.1, 31.5] | 71.7 [21.4, 203.1] | 2.2 | 71.7 [21.4, 203.1] | 18.1 [5.5, 31.5] |
+| FROZEN1 | name not at the price level | 18 | 9 | 26.5 [21.4, 37.8] | -1.9 | 26.5 [20.4, 37.8] | 20.8 [3.2, 28.1] | 83.0 [36.2, 370.4] | 77.1 | 83.0 [36.2, 370.4] | 20.0 [5.5, 31.5] |
+| NAM8 | chain name = true name | 21 | 12 | 21.0 [15.3, 55.4] | -8.5 | 18.1 [12.1, 55.4] | 18.1 [12.1, 55.4] | 22.6 [13.4, 59.0] | -12.6 | 18.6 [9.4, 59.0] | 18.6 [9.4, 59.0] |
+| NAM8 | chain name differs | 25 | 12 | 18.7 [10.8, 36.2] | -3.1 | 13.6 [10.6, 36.2] | 19.1 [6.1, 35.0] | 28.2 [14.1, 71.7] | -2.9 | 28.2 [14.1, 71.7] | 20.0 [5.5, 37.8] |
+| NAM8 | name not at the price level | 15 | 9 | 33.4 [12.6, 42.5] | -12.6 | 25.2 [8.8, 42.5] | 24.7 [6.1, 54.8] | 63.9 [28.2, 159.2] | -2.9 | 63.9 [28.2, 154.9] | 28.6 [14.4, 54.8] |
+| GTM_T0 | chain name = true name | 46 | 19 | 25.4 [14.1, 42.5] | 5.8 | 24.1 [10.5, 36.2] | 24.1 [10.5, 36.2] | 30.6 [15.5, 38.4] | 3.7 | 20.0 [13.2, 35.0] | 20.0 [13.2, 35.0] |
+| GTM_T2 | chain name = true name | 46 | 19 | 21.0 [11.7, 30.3] | 0.3 | 18.8 [11.7, 28.5] | 18.8 [11.7, 28.5] | 22.3 [16.0, 27.0] | -2.2 | 19.9 [11.3, 27.4] | 19.9 [11.3, 27.4] |
+| ORN_T0 | chain name = true name | 46 | 19 | 25.4 [12.9, 40.9] | 5.6 | 24.3 [12.5, 34.0] | 24.3 [12.5, 34.0] | 26.2 [16.3, 37.7] | 2.1 | 20.5 [13.6, 33.4] | 20.5 [13.6, 33.4] |
+| ORN_T2 | chain name = true name | 46 | 19 | 20.9 [13.1, 29.2] | -3.7 | 18.2 [11.9, 26.9] | 18.2 [11.9, 26.9] | 22.0 [14.4, 27.8] | -4.2 | 19.0 [11.5, 28.6] | 19.0 [11.5, 28.6] |
+
+Paired inside the subsets, all 46 weighed development objects, line: all weighed objects: P1 / P2 (function with the chain's name minus the chain) and X1 / X2 (function with the true name minus function with the chain's name; extra).
+
+| arm | subset | pair | n | n fam | median APE A | median APE B | diff of medians [CI] | median of diffs [CI] | word |
+|---|---|---|---|---|---|---|---|---|---|
+| BASE | chain name = true name | P1 | 18 | 10 | 19.0 | 21.7 | -2.7 [-15.1, 0.8] | -0.1 [-12.2, 0.0] | NO RESOLVABLE DIFFERENCE |
+| BASE | chain name = true name | P2 | 17 | 10 | 18.8 | 31.0 | -12.2 [-17.4, 0.0] | -0.1 [-12.4, 0.0] | NO RESOLVABLE DIFFERENCE |
+| BASE | chain name differs | P1 | 28 | 14 | 22.2 | 22.2 | 0.0 [0.0, 0.0] | 0.0 [0.0, 0.0] | NO RESOLVABLE DIFFERENCE |
+| BASE | chain name differs | P2 | 28 | 14 | 46.7 | 46.7 | 0.0 [0.0, 0.7] | 0.0 [0.0, 0.0] | NO RESOLVABLE DIFFERENCE |
+| BASE | chain name differs | X1 | 28 | 14 | 26.7 | 22.2 | 4.4 [-15.3, 15.5] | 1.1 [-10.4, 13.8] | NO RESOLVABLE DIFFERENCE |
+| BASE | chain name differs | X2 | 28 | 14 | 20.8 | 46.7 | -25.9 [-53.2, -0.5] | -19.9 [-47.4, -3.2] | BETTER |
+| BASE | name not at the price level | P1 | 21 | 12 | 23.4 | 23.4 | 0.0 [0.0, 0.0] | 0.0 [0.0, 0.0] | NO RESOLVABLE DIFFERENCE |
+| BASE | name not at the price level | P2 | 21 | 12 | 55.3 | 55.3 | 0.0 [0.0, 0.0] | 0.0 [0.0, 0.0] | NO RESOLVABLE DIFFERENCE |
+| BASE | name not at the price level | X1 | 21 | 12 | 27.8 | 23.4 | 4.4 [-18.8, 22.0] | 4.0 [-18.8, 23.9] | NO RESOLVABLE DIFFERENCE |
+| BASE | name not at the price level | X2 | 21 | 12 | 27.4 | 55.3 | -27.9 [-86.2, -12.4] | -36.3 [-82.6, -19.9] | BETTER |
+| CAP | chain name = true name | P1 | 21 | 12 | 20.0 | 24.6 | -4.6 [-13.2, 2.6] | -0.1 [-10.9, 0.0] | NO RESOLVABLE DIFFERENCE |
+| CAP | chain name = true name | P2 | 20 | 12 | 19.5 | 24.4 | -4.8 [-14.8, 0.0] | -0.2 [-6.5, 0.0] | NO RESOLVABLE DIFFERENCE |
+| CAP | chain name differs | P1 | 25 | 12 | 13.6 | 18.7 | -5.1 [-13.7, 0.0] | 0.0 [0.0, 0.0] | NO RESOLVABLE DIFFERENCE |
+| CAP | chain name differs | P2 | 25 | 12 | 21.5 | 21.5 | 0.0 [0.0, 0.0] | 0.0 [0.0, 0.0] | NO RESOLVABLE DIFFERENCE |
+| CAP | chain name differs | X1 | 25 | 12 | 19.1 | 13.6 | 5.5 [-14.4, 11.7] | -2.6 [-6.8, 3.9] | DISAGREE |
+| CAP | chain name differs | X2 | 25 | 12 | 20.0 | 21.5 | -1.5 [-43.9, 7.6] | -6.5 [-32.3, 0.6] | NO RESOLVABLE DIFFERENCE |
+| CAP | name not at the price level | P1 | 16 | 10 | 28.8 | 33.0 | -4.1 [-10.9, 0.0] | 0.0 [0.0, 0.0] | NO RESOLVABLE DIFFERENCE |
+| CAP | name not at the price level | P2 | 16 | 10 | 56.5 | 56.5 | 0.0 [-2.1, 0.0] | 0.0 [0.0, 0.0] | NO RESOLVABLE DIFFERENCE |
+| CAP | name not at the price level | X1 | 16 | 10 | 27.0 | 28.8 | -1.8 [-17.3, 15.8] | -3.4 [-19.2, 15.6] | NO RESOLVABLE DIFFERENCE |
+| CAP | name not at the price level | X2 | 16 | 10 | 29.2 | 56.5 | -27.2 [-121.0, 1.5] | -15.5 [-79.2, 5.0] | NO RESOLVABLE DIFFERENCE |
+| SEG | chain name = true name | P1 | 19 | 12 | 17.3 | 18.1 | -0.8 [-15.1, 14.2] | -0.1 [-10.1, 0.0] | NO RESOLVABLE DIFFERENCE |
+| SEG | chain name = true name | P2 | 18 | 12 | 15.9 | 28.2 | -12.3 [-18.1, 8.2] | -2.3 [-12.4, 0.0] | NO RESOLVABLE DIFFERENCE |
+| SEG | chain name differs | P1 | 27 | 14 | 21.8 | 21.8 | 0.0 [-2.0, 0.0] | 0.0 [0.0, 0.0] | NO RESOLVABLE DIFFERENCE |
+| SEG | chain name differs | P2 | 27 | 14 | 52.4 | 55.0 | -2.6 [-2.6, 0.0] | 0.0 [0.0, 0.0] | NO RESOLVABLE DIFFERENCE |
+| SEG | chain name differs | X1 | 27 | 14 | 26.2 | 21.8 | 4.4 [-13.5, 12.0] | 0.0 [-6.2, 9.2] | NO RESOLVABLE DIFFERENCE |
+| SEG | chain name differs | X2 | 27 | 14 | 21.0 | 52.4 | -31.4 [-301.8, 0.1] | -17.3 [-269.6, -4.7] | NO RESOLVABLE DIFFERENCE |
+| SEG | name not at the price level | P1 | 18 | 9 | 30.8 | 30.8 | 0.0 [0.0, 0.0] | 0.0 [0.0, 0.0] | NO RESOLVABLE DIFFERENCE |
+| SEG | name not at the price level | P2 | 18 | 9 | 165.0 | 165.0 | 0.0 [-2.6, 0.0] | 0.0 [0.0, 0.0] | NO RESOLVABLE DIFFERENCE |
+| SEG | name not at the price level | X1 | 18 | 9 | 28.2 | 30.8 | -2.5 [-18.0, 10.9] | 0.0 [-18.0, 24.0] | NO RESOLVABLE DIFFERENCE |
+| SEG | name not at the price level | X2 | 18 | 9 | 28.5 | 165.0 | -136.6 [-531.8, -1.6] | -76.1 [-498.7, -17.3] | BETTER |
+| FROZEN1 | chain name = true name | P1 | 21 | 12 | 14.1 | 28.4 | -14.3 [-16.5, 0.0] | -2.6 [-11.6, 0.0] | NO RESOLVABLE DIFFERENCE |
+| FROZEN1 | chain name = true name | P2 | 20 | 12 | 20.3 | 24.4 | -4.0 [-15.4, -0.4] | -2.6 [-12.1, 0.0] | BETTER |
+| FROZEN1 | chain name differs | P1 | 25 | 13 | 23.2 | 23.2 | 0.0 [-2.0, 0.0] | 0.0 [0.0, 0.0] | NO RESOLVABLE DIFFERENCE |
+| FROZEN1 | chain name differs | P2 | 25 | 13 | 71.7 | 71.7 | 0.0 [-2.6, 0.0] | 0.0 [0.0, 0.0] | NO RESOLVABLE DIFFERENCE |
+| FROZEN1 | chain name differs | X1 | 25 | 13 | 19.1 | 23.2 | -4.1 [-17.2, 5.4] | -4.6 [-10.3, 2.0] | NO RESOLVABLE DIFFERENCE |
+| FROZEN1 | chain name differs | X2 | 25 | 13 | 18.1 | 71.7 | -53.6 [-174.5, -7.8] | -30.7 [-134.3, -5.1] | BETTER |
+| FROZEN1 | name not at the price level | P1 | 18 | 9 | 26.5 | 26.5 | 0.0 [-1.0, 0.0] | 0.0 [0.0, 0.0] | NO RESOLVABLE DIFFERENCE |
+| FROZEN1 | name not at the price level | P2 | 18 | 9 | 83.0 | 83.0 | 0.0 [-14.8, 0.0] | 0.0 [0.0, 0.0] | NO RESOLVABLE DIFFERENCE |
+| FROZEN1 | name not at the price level | X1 | 18 | 9 | 20.8 | 26.5 | -5.6 [-24.9, 3.7] | -4.6 [-27.5, 0.0] | NO RESOLVABLE DIFFERENCE |
+| FROZEN1 | name not at the price level | X2 | 18 | 9 | 20.0 | 83.0 | -62.9 [-341.8, -19.9] | -69.0 [-338.9, -30.7] | BETTER |
+| NAM8 | chain name = true name | P1 | 21 | 12 | 18.1 | 21.0 | -2.9 [-13.2, 0.5] | 0.0 [-10.9, 0.0] | NO RESOLVABLE DIFFERENCE |
+| NAM8 | chain name = true name | P2 | 20 | 12 | 18.6 | 22.6 | -4.0 [-15.1, 0.0] | -0.2 [-6.5, 0.0] | NO RESOLVABLE DIFFERENCE |
+| NAM8 | chain name differs | P1 | 25 | 12 | 13.6 | 18.7 | -5.1 [-14.7, 0.0] | 0.0 [0.0, 0.0] | NO RESOLVABLE DIFFERENCE |
+| NAM8 | chain name differs | P2 | 25 | 12 | 28.2 | 28.2 | 0.0 [0.0, 0.0] | 0.0 [0.0, 0.0] | NO RESOLVABLE DIFFERENCE |
+| NAM8 | chain name differs | X1 | 25 | 12 | 19.1 | 13.6 | 5.5 [-14.5, 12.0] | -3.2 [-6.8, 3.9] | DISAGREE |
+| NAM8 | chain name differs | X2 | 25 | 12 | 20.0 | 28.2 | -8.2 [-43.9, 2.0] | -6.6 [-32.3, -1.3] | NO RESOLVABLE DIFFERENCE |
+| NAM8 | name not at the price level | P1 | 15 | 9 | 25.2 | 33.4 | -8.3 [-12.6, 0.0] | 0.0 [0.0, 0.0] | NO RESOLVABLE DIFFERENCE |
+| NAM8 | name not at the price level | P2 | 15 | 9 | 63.9 | 63.9 | 0.0 [-4.3, 0.0] | 0.0 [0.0, 0.0] | NO RESOLVABLE DIFFERENCE |
+| NAM8 | name not at the price level | X1 | 15 | 9 | 24.7 | 25.2 | -0.5 [-21.0, 21.3] | -4.7 [-19.2, 20.2] | NO RESOLVABLE DIFFERENCE |
+| NAM8 | name not at the price level | X2 | 15 | 9 | 28.6 | 63.9 | -35.3 [-123.4, -0.3] | -17.4 [-79.2, 5.0] | BETTER |
+| GTM_T0 | chain name = true name | P1 | 46 | 19 | 24.1 | 25.4 | -1.3 [-12.3, 2.2] | 0.0 [-1.8, 0.0] | NO RESOLVABLE DIFFERENCE |
+| GTM_T0 | chain name = true name | P2 | 45 | 19 | 20.0 | 30.6 | -10.6 [-14.9, 0.1] | 0.0 [-2.3, 0.0] | NO RESOLVABLE DIFFERENCE |
+| GTM_T2 | chain name = true name | P1 | 46 | 19 | 18.8 | 21.0 | -2.1 [-8.3, 1.6] | 0.0 [-2.7, 0.0] | NO RESOLVABLE DIFFERENCE |
+| GTM_T2 | chain name = true name | P2 | 45 | 19 | 19.9 | 22.3 | -2.4 [-10.0, 1.1] | 0.0 [-4.1, 0.0] | NO RESOLVABLE DIFFERENCE |
+| ORN_T0 | chain name = true name | P1 | 46 | 19 | 24.3 | 25.4 | -1.1 [-9.0, 1.2] | 0.0 [-1.4, 0.0] | NO RESOLVABLE DIFFERENCE |
+| ORN_T0 | chain name = true name | P2 | 45 | 19 | 20.5 | 26.2 | -5.7 [-12.2, 0.0] | 0.0 [-4.4, 0.0] | NO RESOLVABLE DIFFERENCE |
+| ORN_T2 | chain name = true name | P1 | 46 | 19 | 18.2 | 20.9 | -2.7 [-7.4, 1.6] | 0.0 [-4.6, 0.0] | NO RESOLVABLE DIFFERENCE |
+| ORN_T2 | chain name = true name | P2 | 45 | 19 | 19.0 | 22.0 | -3.0 [-9.4, 2.5] | 0.0 [-6.0, 0.0] | NO RESOLVABLE DIFFERENCE |
+
+#### Reading of part (c), after the look
+
+**How often the chain names the food right.** On the 51 scenes the five arms that run the chain give the true name (exact) in BASE 22 of 51 (43.1 %), SEG 23 of 51 (45.1 %), FROZEN1 25 of 51 (49.0 %), CAP 26 of 51 (51.0 %), NAM8 26 of 51 (51.0 %); at the price level the names are right for BASE 29 (56.9 %), SEG 33 (64.7 %), FROZEN1 33 (64.7 %), CAP 35 (68.6 %), NAM8 36 (70.6 %). The arms with ground-truth masks or oracle names have the true name in all 51 scenes by construction. On the held-out foods (G2, new foods) the chain names the food right in 4 to 6 of 19 scenes (SEG the fewest), on the development objects in 12 to 16 of 27 (BASE the fewest). No arm missed an item (51 of 51 found in every arm), so the line in which a missed item counts as 100 % equals the first line; the extras are BASE 6, CAP 10, SEG 5, FROZEN1 7, NAM8 8, GTM_T0 0, GTM_T2 0, ORN_T0 5, ORN_T2 7. The gate path was the carve path for 50 of 51 scenes and plane closing for 1 in every arm.
+
+**The chain as it runs.** On all 46 weighed objects (line with all weighed objects) the chain's median mass APE is from 20.5 (NAM8) to 24.9 (FROZEN1) over the five chain arms and on the declared primary line from 18.1 (SEG) to 23.2 (FROZEN1); its median kcal E0 APE, declared primary line first, is from 20.8 (CAP) to 32.3 (BASE) and on all weighed objects from 23.1 (CAP) to 37.7 (BASE); its median volume APE is from 13.1 (FROZEN1) to 18.2 (SEG).
+
+**What a wrong name costs.** In mass little: on all weighed objects the chain's median mass APE is 21.7 when the name is exact, 22.2 when it differs and 23.4 when it is not at the price level for BASE, and the function with the true name minus the function with the chain's name (extra pair X1, mass) reads 5 DISAGREE and 5 NO RESOLVABLE DIFFERENCE over the five chain arms and both lines on the items whose name differs, and 1 BETTER and 9 NO RESOLVABLE DIFFERENCE on the items whose name is not at the price level. In kcal a lot: for BASE the chain's median kcal E0 APE on the declared primary line is 28.2 [17.0, 44.1] when the name is exact, 43.2 [16.0, 68.9] when it differs and 55.3 [39.7, 82.7] when it is not at the price level; the function with the true name (X2, kcal E0) reads 3 BETTER and 7 NO RESOLVABLE DIFFERENCE on the not exact items and 7 BETTER and 3 NO RESOLVABLE DIFFERENCE on the items at a different price. The pattern is consistent with a wrong name moving the kcal per 100 g much more than the density that the mass rule takes. The function found a table row for the chain's name in 13 of 46 weighed BASE items (12 the row of the true food, 1 the row of another food; 0 of them held-out items), so for the other items the function priced the chain's name by the shipped rule (Table C0b).
+
+**What the frozen function changes, with the chain's own volume.** The function in mode dsh fed with the chain's name and the volume the arm reported has a point estimate of the median APE below the chain as it runs in 9 of the 10 paired lines (P1 and P2, five chain arms) on the line with all weighed objects and in 10 of 10 on the declared primary line; the words are 10 NO RESOLVABLE DIFFERENCE (all weighed objects) and 10 NO RESOLVABLE DIFFERENCE (declared primary). For BASE, mass: -0.3 [-5.6, 0.2] (NO RESOLVABLE DIFFERENCE), kcal E0: -7.7 [-13.2, 0.0] on the primary line (NO RESOLVABLE DIFFERENCE). In mode s the function reproduces the chain's own mass on every carve-path row (gate above); mode dsh differs from it through the measured rows (the chain's name found one for 13 of 46 BASE items), on the plane-closing path through the volume convention, and for a name `food` through the nutrition. By group, on the line with all weighed objects, the chain's median mass APE is from 18.1 (SEG) to 22.7 (FROZEN1) over the five chain arms on the 27 development objects and from 25.2 (CAP) to 32.9 (FROZEN1) on the 19 held-out foods; the function with the chain's name and the arm's own volume (mode dsh) from 12.9 (NAM8) to 17.3 (SEG) and from 25.2 (CAP) to 32.9 (FROZEN1) (Tables C1.3 to C1.6 of `c_tables.md`).
+
+**With the owner's arm C1.** The owner's arm C1 at T0 (masks sam, sensor ip) has a median volume APE of 9.4 [5.1, 16.8] against 18.2 [11.2, 26.2] for the chain's own volume at BASE (SEG 18.2 [12.4, 26.2]). The function with the chain's name on C1 minus the chain as it runs, BASE: mass -3.0 [-9.9, 2.4] on all weighed objects (NO RESOLVABLE DIFFERENCE) and -5.3 [-10.7, 3.7] on the primary line (NO RESOLVABLE DIFFERENCE), kcal E0 -11.6 [-18.5, 5.7] on the primary line (NO RESOLVABLE DIFFERENCE); SEG: mass -0.5 [-12.7, 5.2] (NO RESOLVABLE DIFFERENCE) on all weighed objects, kcal E0 -8.9 [-18.0, 8.0] on the primary line (NO RESOLVABLE DIFFERENCE). Of the 4 paired lines (BASE and SEG, mass and kcal E0) of each of the two lines the point estimate is lower for the function in 3 on the line with all weighed objects and in 4 on the declared primary line; the words are 1 DISAGREE and 3 NO RESOLVABLE DIFFERENCE on the first and 1 DISAGREE and 3 NO RESOLVABLE DIFFERENCE on the second.
+
+**In plain words.** Over the 28 paired lines of the brief on the 46 weighed objects (P1 to P4, both lines) the words are 2 DISAGREE and 26 NO RESOLVABLE DIFFERENCE: no paired line of the brief resolves a better or a worse, with 46 weighed objects in 19 families and no multiplicity correction. The owner's volume has the lower volume error (9.4 [5.1, 16.8] against 18.2 [11.2, 26.2] for the chain's own volume at BASE), and the mass and kcal lines move with it only within wide intervals. The cost that does resolve is the kcal cost of a name at another price: the function with the true name is BETTER than with the chain's name in 7 of 10 lines on the items whose name is not at the price level.
+
+### 6.5 What is not verified (after the look)
+
+Everything in this subsection is after the look.
+- All three analyses are made after the weights of G1, G2 and G3 were read; the choice of the three populations in (a) was made by amendment A3 after the objects that the flag removes were known. The lines are descriptions, not tests, and the order of the three lines in (a) is not a result about new foods until MAIN's sealed set is scored (A3 item 3).
+- Part (a) reads the flag as the pool records hold it; the `atwater` flag is a statement about the sheet's kcal, and no check of the weights of the twelve `atwater`-only objects was made here.
+- Part (b): every object is priced with a table built without itself, leave-one-object-out (108 of 108 item rows were priced from a row of the object's own category built from the other objects of that category): this is a cross-validation at object level, not a held-out figure, and the 12 families (11 on the primary line) make the intervals wide. No multiplicity correction is applied to the paired lines.
+- Part (c): the arms are single runs of the chain, one per scene and arm (no repeated run, no noise estimate); the true name is the category of the scene and `exact` and `price` are MAIN's definitions, not this track's. The 46 weighed objects are 27 development objects (the table's own foods, each priced without itself) and 19 held-out foods with no row, so the two groups answer different questions and the pooled figures mix them; the groups are in `c_tables.md`. Most cells of the exact-name split have fewer than 5 families and are marked.
+- The function with the owner's arm C1 uses C1 of the chain's SAM masks at sensor ip for every arm that reads T0, also for the arms with ground-truth masks, whose own masks would give another C1 volume; these rows are descriptive.
+- 5 open-licence scenes have no weight and are not scored; 7 rows named `food` are priced by the generic nutrition in the chain and in the function alike; the kcal truth is the sheet kcal, which is the dataset's FNDDS table times the weight (0.9), so every kcal figure is agreement with that table.
+- The reference-arm table has no container column: the plate or bowl status of the 51 scenes was not checked (the scope rule is plates only).
+- No range (80 % interval) is computed here; the half-widths of the freeze apply to the scoring of section 5 only. Nothing of this section is pushed; the item files carry sheet weights and kcal of MetaFood3D objects, whose licence terms must be checked before any push of this branch (public repository).
+
+
 ## Amendments
 
 ### A1 (planner, 2026-12-05 07:28 CST; before any table of this track existed and before any weight had been joined to a row)
