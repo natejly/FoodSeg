@@ -1,0 +1,65 @@
+id	reference	predicted	J1	J1_confidence	J2	J2_confidence	rows	exact
+13f4fa6fa2	fried mushrooms	fritter	broader	medium	different	high	71	0
+cf8f2b6d41	french toast	toast	broader	medium	different	medium	8	0
+5fa01deabd	cereal bars	energy bar	broader	medium	different	medium	6	0
+f05e41e9b6	peanut butter and jelly sandwiches	bread slice	broader	high	different	high	6	0
+004292b426	yeast bread	toasted bread	narrower	medium	different	high	6	0
+5afabcc47a	bell pepper	jalapeno	narrower	high	different	high	4	0
+9f6a4123e9	chicken wings	fried chicken	broader	medium	different	medium	4	0
+0d842ba7f2	gyoza	fried vegetable fritter	broader	medium	different	high	3	0
+8b2b0a8b2e	peanut butter and jelly sandwiches	sandwich bread	broader	high	different	high	3	0
+71afda6628	peanut butter and jelly sandwiches	toasted sandwich	broader	medium	different	medium	3	0
+1427c478c1	quickbread	matcha green tea cake	narrower	medium	different	medium	3	0
+2ef8d1cdb2	shrimp	fritters	broader	medium	different	high	3	0
+e8a5b9f34e	tortilla chips	crisp	different	medium	broader	medium	3	0
+dc041921be	cereal bars	rice krispie treat	different	medium	narrower	medium	2	0
+c0d2ef3972	edamame	pea pod	broader	medium	different	high	2	0
+8303229fc9	green bean	fried vegetable	broader	medium	group	medium	2	0
+3900e52271	green bean	yellow string beans	narrower	medium	different	medium	2	0
+138858bcdd	gyoza	turnover or hot pocket	broader	medium	different	high	2	0
+b71d44eac8	quesadilla	wrap	broader	medium	different	high	2	0
+baca06890b	quickbread	green tea cake	narrower	medium	different	medium	2	0
+63d837d0ca	sausages	hot dog sandwich	narrower	medium	different	high	2	0
+f5e8ab231b	bell pepper	fried vegetable	broader	high	different	medium	1	0
+b68b5fd209	biscuits	cookie	different	medium	same	medium	1	0
+222d726c6b	brownies	snack cake	broader	medium	different	medium	1	0
+0c11d2efde	burrito	pastry	broader	medium	different	high	1	0
+c279ef25c1	cabbage	brussels sprout	narrower	medium	different	high	1	0
+97d63161e3	cereal bars	nutrition bar	broader	medium	different	medium	1	0
+2873020559	chicken nugget	crisp	broader	medium	different	high	1	0
+2d134d441c	chicken nugget	fried chicken chunks	different	medium	broader	medium	1	0
+a7fdded661	egg	egg white	narrower	high	different	high	1	0
+c14802491a	french toast	egg	broader	high	different	high	1	0
+c1825ffc9c	french toast	pastry	broader	medium	different	high	1	0
+c4bf31a60b	fried mushrooms	small brown vegetable	broader	medium	group	medium	1	0
+75afa1e1ce	fried mushrooms	tempura	different	medium	narrower	medium	1	0
+7f1c93113e	green bean	green vegetable	broader	high	group	high	1	0
+9e5670ee4d	quesadilla	tortilla	broader	high	different	high	1	0
+3c7feed0bf	tomato slice	cherry tomato	narrower	medium	different	medium	1	0
+a2a4d20090	apple	alexander	different	medium	narrower	medium	0	0
+abace9aaf2	apple	fruit butter	broader	medium	different	high	0	0
+69bb8ddb95	apple	mac	different	medium	narrower	medium	0	0
+c36bce2130	avocado	guacamole	narrower	medium	different	high	0	0
+d91c86bbf0	broccoli	broccoli and cauliflower	broader	medium	different	high	0	0
+7b3eb9e68b	broccoli	broccoli salad with cauliflower	broader	high	different	medium	0	0
+c00e105eeb	chicken wings	breaded chicken	broader	medium	different	high	0	0
+6057cb0cf9	cookies	biscuit with fruit	different	medium	narrower	medium	0	0
+60f6777f07	crab cake	cake	broader	medium	different	high	0	0
+3e8fde8779	doughnut	beignet	different	medium	narrower	medium	0	0
+51a53c3e52	egg	egg whites	narrower	high	different	high	0	0
+b218fbffa0	egg	egg yolk	narrower	high	different	high	0	0
+06a4853346	gyoza	turnover or lean pocket	broader	medium	different	high	0	0
+2a2b724ec1	kiwi	fruit nectar	broader	medium	different	high	0	0
+71590d1411	kiwi	fruit puree	broader	medium	different	high	0	0
+14c7d5ed1a	meatloaf	meat loaf dinner	narrower	medium	different	medium	0	0
+01a74d3eba	muffin	cake	broader	medium	different	medium	0	0
+deebfe3698	muffin	cake or cupcake	broader	medium	different	high	0	0
+7fe8c8c269	muffin	snack cake	broader	medium	different	medium	0	0
+93ea4abdc6	peach	nectarine	different	high	narrower	medium	0	0
+5dbe4d4a85	sausages	chili hot dog	narrower	medium	different	high	0	0
+8aac6d89e9	sausages	sausage biscuit sandwich	broader	high	different	high	0	0
+9507f60901	tofu	bean cake	same	medium	different	medium	0	0
+ddbe5bf829	tomato	tomato aspic	narrower	high	different	high	0	0
+6888f3a9ab	yeast bread	anisette toast	narrower	medium	different	medium	0	0
+f8bd70ea61	yeast bread	french toast	narrower	high	different	high	0	0
+5cfb795bb3	yeast bread	pumpkin bread	narrower	medium	different	high	0	0

@@ -1,0 +1,100 @@
+{
+ "track": "MAIN/namejudge",
+ "total_usd": 0.560649,
+ "cap_usd": 6.0,
+ "calls": 256,
+ "updated": "2026-12-05T02:26:26+00:00",
+ "by_model": {
+  "gpt-6-luna": {
+   "calls": 168,
+   "input": 168753,
+   "output": 85948,
+   "cache_read": 0,
+   "cache_write": 0,
+   "usd": 0.059849300000000015
+  },
+  "gpt-6.1-terra": {
+   "calls": 3,
+   "input": 1398,
+   "output": 284,
+   "cache_read": 0,
+   "cache_write": 0,
+   "usd": 0.002818
+  },
+  "gpt-6.2-sol": {
+   "calls": 81,
+   "input": 83227,
+   "output": 33149,
+   "cache_read": 0,
+   "cache_write": 0,
+   "usd": 0.49794399999999994
+  },
+  "text-embedding-3-small": {
+   "calls": 4,
+   "input": 1909,
+   "output": 0,
+   "cache_read": 0,
+   "cache_write": 0,
+   "usd": 3.8180000000000004e-05
+  }
+ },
+ "by_run": {
+  "probe-early": {
+   "calls": 4,
+   "input_tokens": 969,
+   "output_tokens": 652,
+   "usd": 0.002727
+  },
+  "probe": {
+   "calls": 5,
+   "input_tokens": 2930,
+   "output_tokens": 434,
+   "usd": 0.004556
+  },
+  "ctl-luna": {
+   "calls": 2,
+   "input_tokens": 1853,
+   "output_tokens": 550,
+   "usd": 0.00046
+  },
+  "j1a": {
+   "calls": 77,
+   "input_tokens": 78532,
+   "output_tokens": 39982,
+   "usd": 0.027841
+  },
+  "ctl-sol": {
+   "calls": 2,
+   "input_tokens": 1903,
+   "output_tokens": 852,
+   "usd": 0.012326
+  },
+  "j2": {
+   "calls": 77,
+   "input_tokens": 80457,
+   "output_tokens": 32069,
+   "usd": 0.481604
+  },
+  "j1b": {
+   "calls": 77,
+   "input_tokens": 78532,
+   "output_tokens": 40615,
+   "usd": 0.028165
+  },
+  "rev": {
+   "calls": 8,
+   "input_tokens": 8202,
+   "output_tokens": 4227,
+   "usd": 0.002934
+  },
+  "emb": {
+   "calls": 4,
+   "input_tokens": 1909,
+   "output_tokens": 0,
+   "usd": 3.8e-05
+  }
+ },
+ "project_before_usd": 4.851393,
+ "project_total_usd": 5.412042,
+ "project_cap_usd": 75.0
+}

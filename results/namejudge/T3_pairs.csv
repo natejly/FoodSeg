@@ -1,0 +1,42 @@
+set,cell,reference,predicted,items,relation
+sealed,accepted_priced_wrong,fried mushrooms,fritter,38,broader
+sealed,accepted_priced_wrong,chocolate,candy,26,broader
+sealed,accepted_priced_wrong,gyoza,dumpling,20,broader
+sealed,accepted_priced_wrong,gyoza,potstickers,11,same
+sealed,accepted_priced_wrong,tortilla chips,chips,11,broader
+sealed,accepted_priced_wrong,french fry,chips,9,same
+sealed,accepted_priced_wrong,frankfurter sandwich,hot dog,7,same
+sealed,accepted_priced_wrong,gyoza,dumplings,6,broader
+sealed,accepted_priced_wrong,edamame,bean seed,5,broader
+sealed,accepted_priced_wrong,french toast,bread slice,5,broader
+sealed,accepted_priced_wrong,sushi,roll,5,broader
+sealed,accepted_priced_wrong,quickbread,bread,4,broader
+sealed,accepted_priced_wrong,biscuits,bread,3,broader
+sealed,accepted_priced_wrong,burrito,chimichangas,3,narrower
+sealed,accepted_priced_wrong,cabbage,cooked cabbage,3,narrower
+sealed,accepted_priced_wrong,cereal bars,energy bar,3,broader
+sealed,accepted_priced_wrong,green bean,string beans,3,same
+sealed,accepted_priced_wrong,peanut butter and jelly sandwiches,bread slice,3,broader
+sealed,accepted_priced_wrong,shrimp,prawns,3,same
+sealed,accepted_priced_wrong,bell pepper,stuffed green pepper,2,narrower
+sealed,accepted_priced_wrong,burrito,wrap,2,broader
+sealed,accepted_priced_wrong,chicken wings,chicken piece,2,broader
+sealed,accepted_priced_wrong,green bean,snap beans,2,same
+sealed,accepted_priced_wrong,gyoza,turnover or hot pocket,2,broader
+sealed,accepted_priced_wrong,peanut butter and jelly sandwiches,sandwich bread,2,broader
+sealed,priced_right_different,peach,orange,11,different
+sealed,priced_right_different,biscuits,scone,4,different
+sealed,priced_right_different,chicken tender,chicken nugget,4,different
+sealed,priced_right_different,shrimp,pakora,4,different
+sealed,priced_right_different,chicken wings,chicken nugget,1,different
+sealed,priced_right_different,quesadilla,knish,1,different
+sealed,priced_right_different,quesadilla,queso asadero,1,different
+val,accepted_priced_wrong,falafel,fritter,22,broader
+val,accepted_priced_wrong,kiwi,kiwifruit,1,same
+dev,accepted_priced_wrong,falafel,fritter,2,broader
+dev,accepted_priced_wrong,gyoza,potstickers,2,same
+dev,accepted_priced_wrong,cinnamon roll,pastry,1,broader
+dev,accepted_priced_wrong,gyoza,dumpling,1,broader
+dev,accepted_priced_wrong,gyoza,dumplings,1,broader
+dev,accepted_priced_wrong,sausages,hot dog sandwich,1,narrower
+dev,priced_right_different,muffin,cupcake,1,different

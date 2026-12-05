@@ -1,0 +1,61 @@
+id,reference,predicted,J1_relation,J1_confidence,J2_relation,J2_confidence,in_row_files
+53c5993ac3,cabbage,cabbage shredded,narrower,high,narrower,high,1
+90e236efef,bell pepper,grilled bell pepper,narrower,high,narrower,high,1
+6897366e22,gyoza,sushi,different,high,different,high,1
+185916bb2e,french fry,fries,same,high,same,high,1
+7b8bd0c2f1,tortilla chips,dumpling,different,high,different,high,1
+1b065292b5,tofu,food,group,high,group,high,1
+089bfd70eb,yeast bread,brown bread,narrower,medium,narrower,medium,1
+13cb9c71eb,taco,food,group,high,group,high,1
+d4aebd1f6b,quickbread,quick bread,same,high,same,high,1
+bb0e6cde18,bell pepper,corn chips,different,high,different,high,1
+20a9c0eef2,bell pepper,pepper,broader,medium,broader,high,1
+222d726c6b,brownies,snack cake,broader,medium,different,medium,1
+470af91e18,gyoza,potsticker,same,high,broader,medium,1
+6453c3e13a,chicken wings,chicken piece,broader,high,broader,high,1
+f838051729,melons,food,group,high,group,high,1
+64b7796992,cereal bars,cereal or granola bar,same,high,broader,medium,1
+0c11d2efde,burrito,pastry,broader,medium,different,high,1
+baca06890b,quickbread,green tea cake,narrower,medium,different,medium,1
+e87fb4f260,tortilla chips,yellow tortilla chip,narrower,high,narrower,high,1
+f5c4319cc8,peanut butter and jelly sandwiches,kitkat bar,different,high,different,high,1
+ea2c4ac2c7,falafel,food,group,high,group,high,1
+36976140d6,quesadilla,food,group,high,group,high,1
+e565d2507b,chicken breast,biscuit,different,high,different,high,1
+1bdaeda60f,meatloaf,meat loaf,same,high,same,high,1
+4d95f03637,sushi,cucumber,different,high,different,high,1
+caad4497ac,tomato slice,sliced tomato,same,high,same,high,1
+c0d2ef3972,edamame,pea pod,broader,medium,different,high,1
+2f15037163,french fry,waffle fries,narrower,high,narrower,high,1
+2eda37d065,gyoza,tortilla chip,different,high,different,high,1
+3875fec082,gyoza,lettuce,different,high,different,high,1
+2211d20621,sushi,roll,broader,medium,narrower,medium,1
+296214d323,chicken tender,chicken strip,same,high,same,high,1
+993c45cc9a,fried mushrooms,brown vegetable,group,medium,group,medium,1
+da7ef55ea8,chicken tender,food,group,high,group,high,1
+2dd24bc78b,chicken breast,grilled chicken breast,narrower,high,narrower,high,1
+2d0d1eca73,quickbread,brownish food,group,low,group,high,1
+e7980eaba7,bell pepper,food,group,high,group,high,1
+6fb4ed84b7,bell pepper,bell pepper chopped,narrower,high,narrower,high,1
+741b2b56b4,yeast bread,bun,narrower,high,narrower,high,1
+80a31458b2,french fry,waffle,different,high,different,high,1
+88526e74f9,falafel,potato bread,different,high,different,high,1
+5d117ab5b2,biscuits,peach,different,high,different,high,1
+c22dc487b2,green bean,snap beans,same,high,same,high,1
+8116df5010,frankfurter sandwich,hot dog,same,high,same,high,1
+7dbfd6eb52,gyoza,dumplings,broader,high,broader,high,1
+468730f702,chicken tender,fried chicken,broader,medium,broader,medium,1
+3954da5b71,chocolate,kitkat bar,narrower,high,narrower,medium,1
+2288145702,tortilla chips,corn chips,broader,medium,broader,medium,1
+27cc961475,brownies,food,group,high,group,high,1
+2ae3a32a19,kiwi,muffin,different,high,different,high,1
+f3a51b8097,cabbage,cabbage cooked,narrower,high,narrower,high,1
+138858bcdd,gyoza,turnover or hot pocket,broader,medium,different,high,1
+519c72bbbb,shrimp,prawns,same,high,same,high,1
+9a687bb3f6,gyoza,food,group,high,group,high,1
+252798f403,brownies,cookie bar,same,medium,broader,medium,1
+5783afc536,tortilla chips,chips,broader,high,broader,high,1
+95ace59225,fried mushrooms,fried vegetable,broader,high,broader,medium,1
+bdfa45d0f8,chocolate,hershey's fun size chocolate bar,narrower,high,narrower,high,1
+53589ccf0d,cookies,food,group,high,group,high,1
+e29f8f723a,doughnut,donut,same,high,same,high,1

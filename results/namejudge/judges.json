@@ -1,0 +1,46 @@
+{
+ "J1": {
+  "effort": "low",
+  "model": "gpt-6-luna",
+  "models_returned": [
+   "gpt-6-luna"
+  ],
+  "pairs": 1911,
+  "rubric": "ec7c60256a6b",
+  "run": "j1a",
+  "seed": 1
+ },
+ "J1b": {
+  "effort": "low",
+  "model": "gpt-6-luna",
+  "models_returned": [
+   "gpt-6-luna"
+  ],
+  "pairs": 1911,
+  "rubric": "ec7c60256a6b",
+  "run": "j1b",
+  "seed": 2
+ },
+ "J2": {
+  "effort": "low",
+  "model": "gpt-6.2-sol",
+  "models_returned": [
+   "gpt-6.2-sol"
+  ],
+  "pairs": 1911,
+  "rubric": "ec7c60256a6b",
+  "run": "j2",
+  "seed": 3
+ },
+ "REV": {
+  "effort": "low",
+  "model": "gpt-6-luna",
+  "models_returned": [
+   "gpt-6-luna"
+  ],
+  "pairs": 200,
+  "rubric": "ec7c60256a6b",
+  "run": "rev",
+  "seed": 5
+ }
+}
