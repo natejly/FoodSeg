@@ -7,7 +7,8 @@
 # Chain (every job depends on the previous stage with afterany: a failed cell is a result row, never a skipped scan; later stages find a missing input and report it):
 #   rs_prep (CPU array) -> rs_gpu_a (8B namer + SAM 3 dump; one GPU job per shard) -> rs_mid (CPU array: pass A, A5 bundle) -> rs_gpu_b (A5, pass-B dump; one per shard)
 #   -> rs_run (CPU array: FROZEN1, automatic order) -> rs_mprep (copy for the masks-first root) -> rs_m (CPU array: FROZEN1, masks-first order = family M)
-#   -> rs_kfb (one GPU job: kcal fallback of both orders) -> rs_collect (CPU: result files, stage status, stage times, accounting; DONE marker)
+#   -> rs_tv (CPU array: the three-volume readout of amendment A3 point 6, frozen pipeline, both orders; reads the two roots, writes root_tv) and, in parallel, rs_kfb (one GPU job: kcal fallback of
+#   both orders) -> rs_collect (CPU: result files, the readout files, stage status, stage times, accounting; DONE marker; it waits for BOTH, afterany: a failed readout never blocks the result)
 # Every stage skips what exists, so submitting the chain again after a failure continues where it stopped (error rows stay unless RETRY_ERRORS=1: infrastructure failures only).
 # Job names rs_*, --nice 2000 (behind the frz_ / fm_ / vfz_ jobs), partition day (CPU) and gpu_rtx6000,gpu_h100,gpu_h200 (one GPU per GPU job).  Prints the job ids; $SESSION/LAST_JOB holds the last one.
 #   env: GPUA_TIME GPUB_TIME KFB_TIME CPU_TIME (Slurm wall limits, defaults 04:00:00 04:00:00 01:30:00 06:00:00)  CPU_MEM (memory of the whole-scan CPU arrays mid / run / m, default 32G: a cell's peak RSS
@@ -18,7 +19,7 @@
 set -euo pipefail
 CODE=${1:?CODE}; SESSION=$(readlink -f -m "${2:?SESSION}"); CAPS=${3:?CAPS}; NSH=${4:?NSH}
 S=${RS_REMOTE_S:-/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36}
-ROOT=$SESSION/root; M_ROOT=$SESSION/root_m
+ROOT=$SESSION/root; M_ROOT=$SESSION/root_m; TV_ROOT=$SESSION/root_tv
 GPUA_TIME=${GPUA_TIME:-04:00:00}; GPUB_TIME=${GPUB_TIME:-04:00:00}; KFB_TIME=${KFB_TIME:-01:30:00}; CPU_TIME=${CPU_TIME:-06:00:00}; CPU_MEM=${CPU_MEM:-32G}
 case "$SESSION" in *frozen/confirm*|*confirmcap*|*nightgen2*) echo "FATAL: SESSION $SESSION is inside a sealed tree"; exit 1;; esac
 case "$SESSION" in "$S"/realready/*) ;; *) echo "FATAL: SESSION must be under $S/realready"; exit 1;; esac
@@ -27,7 +28,7 @@ test -d "$CODE/pipeline" || { echo "FATAL: $CODE is not a deployed code dir"; ex
 mkdir -p "$S/realready/logs" "$ROOT" "$SESSION/fetch"
 rm -f "$SESSION/fetch/DONE"
 echo "$(date -Is) $USER code=$CODE caps=$CAPS nsh=$NSH retry_errors=${RETRY_ERRORS:-0}" >> "$SESSION/submissions.log"
-export CODE ROOT M_ROOT CAPS NSH RETRY_ERRORS="${RETRY_ERRORS:-0}"
+export CODE ROOT M_ROOT TV_ROOT CAPS NSH RETRY_ERRORS="${RETRY_ERRORS:-0}"
 JP=${JOB_PREFIX:-rs_}
 GPUPIN=""; [ -n "${GPU_PARTITION:-}" ] && GPUPIN="--partition=$GPU_PARTITION"
 SB="sbatch --parsable --export=ALL --account=cpsc4900 --nice=2000"
@@ -42,10 +43,11 @@ J_B=""; for cap in ${CAPS//,/ }; do j=$(MODE=b CAPS=$cap $SB $(dep "$J_MID") $GP
 J_RUN=$(STAGE=run $SB $(dep "$J_B") --array=0-$((NSH-1)) --job-name=${JP}run --time=$CPU_TIME --mem=$CPU_MEM "$CODE/scripts/bouchet/rs_cpu.sbatch"); note "$J_RUN"
 J_MPREP=$(STAGE=mprep $SB $(dep "$J_RUN") --cpus-per-task=1 --mem=4G --job-name=${JP}mprep --time=00:20:00 --output=$S/realready/logs/%x-%j.out "$CODE/scripts/bouchet/rs_cpu.sbatch"); note "$J_MPREP"
 J_M=$(STAGE=m $SB $(dep "$J_MPREP") --array=0-$((NSH-1)) --job-name=${JP}m --time=$CPU_TIME --mem=$CPU_MEM "$CODE/scripts/bouchet/rs_cpu.sbatch"); note "$J_M"
+J_TV=$(STAGE=tv $SB $(dep "$J_M") --array=0-$((NSH-1)) --job-name=${JP}tv --time=$CPU_TIME --mem=$CPU_MEM "$CODE/scripts/bouchet/rs_cpu.sbatch"); note "$J_TV"
 J_KFB=$(MODE=kfb CAPS=$CAPS $SB $(dep "$J_M") --job-name=${JP}kfb --time=$KFB_TIME "$CODE/scripts/bouchet/rs_gpu.sbatch"); note "$J_KFB"
-J_COL=$(STAGE=collect JOBS="$JIDS" $SB $(dep "$J_KFB") --cpus-per-task=1 --mem=8G --job-name=${JP}collect --time=00:30:00 --output=$S/realready/logs/%x-%j.out "$CODE/scripts/bouchet/rs_cpu.sbatch")
+J_COL=$(STAGE=collect JOBS="$JIDS" $SB $(dep "$J_KFB:$J_TV") --cpus-per-task=1 --mem=8G --job-name=${JP}collect --time=00:30:00 --output=$S/realready/logs/%x-%j.out "$CODE/scripts/bouchet/rs_cpu.sbatch")
 echo "$J_COL" > "$SESSION/LAST_JOB"
 echo "$JIDS" > "$SESSION/CHAIN_JOBS"
-LINE="chain: prep $J_PREP gpu_a $J_A mid $J_MID gpu_b $J_B run $J_RUN mprep $J_MPREP m $J_M kfb $J_KFB collect $J_COL (wait for $J_COL or $SESSION/fetch/DONE) session $SESSION"
+LINE="chain: prep $J_PREP gpu_a $J_A mid $J_MID gpu_b $J_B run $J_RUN mprep $J_MPREP m $J_M tv $J_TV kfb $J_KFB collect $J_COL (wait for $J_COL or $SESSION/fetch/DONE) session $SESSION"
 echo "$(date -Is) $LINE" >> "$SESSION/submissions.log"
 echo "$LINE"

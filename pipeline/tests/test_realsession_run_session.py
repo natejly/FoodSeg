@@ -161,12 +161,16 @@ def test_the_chain_is_submitted_in_the_documented_order(fake):
     kg = sum(1 for c in plan["caps"] if c[0] == "G")
     kf = sum(1 for c in plan["caps"] if c[0] == "F")
     assert kg >= 1 and kf >= 1 and kg + kf == 4
-    assert names == ["rs_prep"] + ["rs_gpu_a"] * 4 + ["rs_mid"] + ["rs_gpu_b"] * 4 + ["rs_run", "rs_mprep", "rs_m", "rs_kfb", "rs_collect"]
+    assert names == ["rs_prep"] + ["rs_gpu_a"] * 4 + ["rs_mid"] + ["rs_gpu_b"] * 4 + ["rs_run", "rs_mprep", "rs_m", "rs_tv", "rs_kfb", "rs_collect"]
     ids = {i: ln.split()[0] for i, ln in enumerate(log)}
     assert all("--nice=2000" in ln and "--account=cpsc4900" in ln for ln in log)
     assert f"--dependency=afterany:{ids[0]}" in log[1] and f"--dependency=afterany:{ids[1]}:{ids[2]}:{ids[3]}:{ids[4]}" in log[5]          # every GPU job of a stage gates the next stage
     assert "--array=0-47" in log[0] and "--array=0-47" in log[5] and "--dependency=afterany:" + ids[len(log) - 2] in log[-1]
-    assert all("--mem=32G" in log[names.index(n)] for n in ("rs_mid", "rs_run", "rs_m")) and "--mem=" not in log[0]                  # whole-scan arrays get the memory of the plan
+    assert all("--mem=32G" in log[names.index(n)] for n in ("rs_mid", "rs_run", "rs_m", "rs_tv")) and "--mem=" not in log[0]            # whole-scan arrays get the memory of the plan
+    # the three-volume readout (A3 point 6) is a CPU array that follows the masks-first run, in parallel with the kcal fallback; the collector waits for both and a failed readout never blocks it (afterany)
+    i_m, i_tv, i_kfb = names.index("rs_m"), names.index("rs_tv"), names.index("rs_kfb")
+    assert "STAGE=tv" in log[i_tv] and "--array=0-47" in log[i_tv] and f"--dependency=afterany:{ids[i_m]}" in log[i_tv] and f"--dependency=afterany:{ids[i_m]}" in log[i_kfb]
+    assert f"--dependency=afterany:{ids[i_kfb]}:{ids[i_tv]}" in log[-1]
     assert any("CAPS=G00" in ln for ln in log) and any("CAPS=F00" in ln for ln in log) and (fake.remote / "root" / "lists" / "G00.txt").exists() and (fake.remote / "root" / "lists" / "F00.txt").exists()
     assert (fake.remote / "LAST_JOB").read_text().strip() == ids[len(log) - 1] and (fake.session / "out" / "chain" / "last_job").read_text().strip() == ids[len(log) - 1]
     g = (fake.remote / "root" / "lists" / "G00.txt").read_text()
@@ -261,7 +265,7 @@ def _chain_jobs(fake, session_name, **env):
 
 def test_rs_chain_default_job_names_are_unchanged_and_nothing_is_pinned(fake):
     jobs = _chain_jobs(fake, "t_default")
-    assert [n for n, _ in jobs] == ["rs_prep", "rs_gpu_a", "rs_mid", "rs_gpu_b", "rs_run", "rs_mprep", "rs_m", "rs_kfb", "rs_collect"]
+    assert [n for n, _ in jobs] == ["rs_prep", "rs_gpu_a", "rs_mid", "rs_gpu_b", "rs_run", "rs_mprep", "rs_m", "rs_tv", "rs_kfb", "rs_collect"]
     assert not any("--partition" in ln for _, ln in jobs)
 
 
@@ -269,7 +273,7 @@ def test_rs_chain_job_prefix_and_the_gpu_pin_for_the_sam3_jobs_only(fake):
     """Track MAIN/realsub runs the session chain under the job prefix rsub_ with every SAM 3 job on ONE GPU type (SAM 3 output differs between GPU types): the pin is on the two SAM 3 stages
     (gpu_a, gpu_b), not on the kcal-fallback job, and no CPU job gets a GPU partition."""
     jobs = _chain_jobs(fake, "t_pinned", JOB_PREFIX="rsub_", GPU_PARTITION="gpu_h200")
-    assert [n for n, _ in jobs] == ["rsub_prep", "rsub_gpu_a", "rsub_mid", "rsub_gpu_b", "rsub_run", "rsub_mprep", "rsub_m", "rsub_kfb", "rsub_collect"]
+    assert [n for n, _ in jobs] == ["rsub_prep", "rsub_gpu_a", "rsub_mid", "rsub_gpu_b", "rsub_run", "rsub_mprep", "rsub_m", "rsub_tv", "rsub_kfb", "rsub_collect"]
     pinned = {n for n, ln in jobs if "--partition=gpu_h200" in ln}
     assert pinned == {"rsub_gpu_a", "rsub_gpu_b"}
     assert all("--nice=2000" in ln and "--account=cpsc4900" in ln for _, ln in jobs)

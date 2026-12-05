@@ -1,11 +1,12 @@
 """Cluster side of the real-session chain (scripts/bouchet/rs_cpu.sbatch, rs_gpu.sbatch).  Standard library only.
 
-    python -m eval.realsession_remote collect --root R --m-root RM --out DIR --logs LOGDIR --jobs ID,ID,... --caps G00,F00
+    python -m eval.realsession_remote collect --root R --m-root RM [--tv-root TV] --out DIR --logs LOGDIR --jobs ID,ID,... --caps G00,F00
     python -m eval.realsession_remote needs --root R --m-root RM --caps G00 --what names8b|a5|price      exit 0 = a stage has work, 10 = nothing to do, anything else = treat as work
 
 `collect` gathers what the local machine needs from a finished (or failed) chain into DIR, so that ONE stream (tar over the sanctioned ssh form) brings it back and nothing large is copied:
   DIR/root/runs/<arm>/<set>/<scan>.json      the automatic-order result files of every arm (the `.lift.npz` and the saved `.masks` stay on the cluster)
   DIR/root_m/runs/<arm>/<set>/<scan>.json    the masks-first-order result files
+  DIR/tv/<order>/<arm>/<set>/<scan>.json     the three-volume readout of stage rs_tv (shipped gate, forced carving, plane closing per item; eval.realsession_threevol; amendment A3 point 6)
   DIR/kcal_cache.json, kcal_cache_m.json     the kcal fallback answers of both roots
   DIR/stage_status.json                      per scan: which stage artifact exists and the first one that is missing, for each pipeline (frozen: FROZEN1 / SEG, shipped: CAP / BASE)
   DIR/stage_times.csv                        seconds per (stage, arm, scan) read from the job logs of the chain (the stages print them; nothing else of a log is copied)
@@ -190,7 +191,26 @@ def accounting(jobs: list[str]) -> str:
         return f"sacct failed: {e}\n"
 
 
-def collect(root: Path, m_root: Path, out: Path, logs: Path, jobs: list[str], caps: list[str]) -> dict:
+TV_ORDERS = ("automatic", "masks-first")
+
+
+def collect_tv(tv_root: Path | None, out: Path) -> int:
+    """The three-volume readout files of stage rs_tv (eval.realsession_threevol: TV/<order>/<arm>/<set>/<scan>.json, small) -> OUT/tv/...; the stage's work folder stays on the cluster."""
+    dst = out / "tv"
+    shutil.rmtree(dst, ignore_errors=True)
+    n = 0
+    if tv_root and Path(tv_root).exists():
+        for f in sorted(Path(tv_root).glob("*/*/*/*.json")):
+            rel = f.relative_to(tv_root)
+            if rel.parts[0] not in TV_ORDERS:
+                continue
+            (dst / rel.parent).mkdir(parents=True, exist_ok=True)
+            shutil.copy2(f, dst / rel)
+            n += 1
+    return n
+
+
+def collect(root: Path, m_root: Path, out: Path, logs: Path, jobs: list[str], caps: list[str], tv_root: Path | None = None) -> dict:
     out.mkdir(parents=True, exist_ok=True)
     for tag, r in (("root", root), ("root_m", m_root)):
         dst = out / tag / "runs"
@@ -204,6 +224,7 @@ def collect(root: Path, m_root: Path, out: Path, logs: Path, jobs: list[str], ca
     for src, name in ((root / "kcal_cache.json", "kcal_cache.json"), (m_root / "kcal_cache.json", "kcal_cache_m.json")):
         if src.exists():
             shutil.copy2(src, out / name)
+    n_tv = collect_tv(tv_root, out)
     status = stage_status(root, m_root, caps)
     (out / "stage_status.json").write_text(json.dumps(status, indent=1))
     rows = stage_times(logs, jobs) + namer_times(root, caps)
@@ -219,7 +240,7 @@ def collect(root: Path, m_root: Path, out: Path, logs: Path, jobs: list[str], ca
     tmp = out / "DONE.tmp"
     tmp.write_text(json.dumps(summary, indent=1))
     os.replace(tmp, out / "DONE")
-    print(f"collected {len(status)} scans; {len(summary['first_missing'])} with a missing stage; {len(rows)} stage timings; DONE written")
+    print(f"collected {len(status)} scans; {len(summary['first_missing'])} with a missing stage; {len(rows)} stage timings; {n_tv} three-volume readout file(s); DONE written")
     return summary
 
 
@@ -257,6 +278,7 @@ def main(argv=None) -> int:
     c = sub.add_parser("collect")
     c.add_argument("--root", type=Path, required=True)
     c.add_argument("--m-root", type=Path, required=True)
+    c.add_argument("--tv-root", type=Path, help="the three-volume readout root of stage rs_tv (optional)")
     c.add_argument("--out", type=Path, required=True)
     c.add_argument("--logs", type=Path, required=True)
     c.add_argument("--jobs", default="")
@@ -269,7 +291,7 @@ def main(argv=None) -> int:
     a = ap.parse_args(argv)
     caps = [c for c in a.caps.split(",") if c]
     if a.cmd == "collect":
-        collect(a.root, a.m_root, a.out, a.logs, [j for j in a.jobs.split(",") if j], caps)
+        collect(a.root, a.m_root, a.out, a.logs, [j for j in a.jobs.split(",") if j], caps, a.tv_root)
         return 0
     todo, why = needs(a.root, a.m_root, caps, a.what)
     print(f"needs {a.what}: {'yes' if todo else 'no'} ({why})")

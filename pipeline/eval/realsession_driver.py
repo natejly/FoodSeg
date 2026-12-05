@@ -626,8 +626,26 @@ def run_scoring(session_dir: Path, out: Path, fetch: Path, scans_root: Path, coo
     write_csv(out / "failed_scans.csv", failed, ["scan_folder", "plate_id", "mode", "pipeline", "order", "arm", "reason"])
     (out / "failed_scans.md").write_text("# Scans that failed, and why\n\n" + failed_md(failed))
     summary = summary_md(tabs, a3, label, validated, rows, failed, rehearsal, coordination, pmode)
+    summary += readout_note(validated, fetch, out, label, a3, boot, seed)
     (out / "SUMMARY.md").write_text(summary)
     return {"tables": tabs, "rows": rows, "failed": failed}
+
+
+def readout_note(validated: dict, fetch: Path, out: Path, label: str, a3: dict, boot: int, seed: int) -> str:
+    """The three-volume readout of amendment A3 point 6 (`eval.realsession_threevol`, stage rs_tv of the chain): written next to the tables when the fetched folder holds its files.  It is secondary and
+    descriptive, so whatever goes wrong here is said in SUMMARY.md and never stops the registered tables."""
+    head = "\n## Three-volume readout (amendment A3 point 6; secondary, descriptive, no claim)\n\n"
+    if not (Path(fetch) / "tv").is_dir():
+        return head + "**NOT PRODUCED:** the fetched folder has no `tv/` (stage `rs_tv` of the chain did not run or left no file). Nothing else of the session depends on it; the report says so.\n"
+    try:
+        from eval import realsession_threevol as TV
+        res = TV.write_readout(validated, fetch, out, label, boot, seed, a3.get("primary_order") if a3.get("registered") else None)
+    except Exception as e:                                                                   # noqa: BLE001
+        (out / "THREE_VOLUMES.md").write_text(f"# Three-volume readout: NOT PRODUCED\n\n{e!r}\n")
+        return head + f"**NOT PRODUCED:** {e!r} (see `THREE_VOLUMES.md`).\n"
+    n_ok = sum(1 for r in res["rows"] if r["status"] == "ok" and r["identity_ok"])
+    return head + (f"`THREE_VOLUMES.md` and `three_volumes.csv`: shipped gate, forced carving and plane closing for every item of the frozen pipeline in both stage orders ({len(res['rows'])} rows, {n_ok} with all three "
+                   "volumes and the identity check passed); every row that has not says why in its `status`.\n")
 
 
 def summary_md(tabs: dict, a3: dict, label: str, validated: dict, rows: list[dict], failed: list[dict], rehearsal: bool, coordination: Path, pmode: str) -> str:

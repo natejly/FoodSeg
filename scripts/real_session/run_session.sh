@@ -232,7 +232,7 @@ if want submit || [ "$STAGE" = all ]; then
   gate_check submit
   log "step 5 deploy the committed code"
   if [ -z "${RS_DEPLOY:-}" ]; then
-  DEP_PATHS="pipeline/eval/frozen_run.py pipeline/eval/frozen_gpu.py pipeline/eval/frozen_config.py pipeline/eval/frozen_a1.py pipeline/eval/famm_run.py pipeline/eval/realsession_remote.py pipeline/eval/realsession_driver.py scripts/bouchet/rs_chain.sh scripts/bouchet/rs_cpu.sbatch scripts/bouchet/rs_gpu.sbatch"
+  DEP_PATHS="pipeline/eval/frozen_run.py pipeline/eval/frozen_gpu.py pipeline/eval/frozen_config.py pipeline/eval/frozen_a1.py pipeline/eval/famm_run.py pipeline/eval/realsession_remote.py pipeline/eval/realsession_driver.py pipeline/eval/realsession_threevol.py pipeline/eval/szp_run.py pipeline/eval/corrfit_dual_run.py scripts/bouchet/rs_chain.sh scripts/bouchet/rs_cpu.sbatch scripts/bouchet/rs_gpu.sbatch"
   for dp in $DEP_PATHS; do git -C "$REPO" cat-file -e "$COMMIT:$dp" 2>/dev/null || { log "STOP: $dp is not in commit $COMMIT (commit the session files first, or pass --commit)"; exit 64; }; done
   if ! git -C "$REPO" diff --quiet "$COMMIT" -- $DEP_PATHS; then log "STOP: files the chain runs differ between the working tree and $COMMIT (commit them, or pass --commit): $(git -C "$REPO" diff --name-only "$COMMIT" -- $DEP_PATHS | tr '\n' ' ')"; exit 64; fi
   CODE=$(cd "$REPO" && bash scripts/bouchet/rs_deploy.sh "$COMMIT" | tail -1)
