@@ -377,3 +377,26 @@ Dropped for a missing F7 volume: 0; imputed with the stock volume: none.
 * (c) C1 against C2, gt masks, population ge20: C1 - C2 = -0.0 [-2.3, +2.6]: **no statement (the interval of C1 - C2 includes 0)**
 * (c) C1 against C2, sam masks, population all: C1 - C2 = +0.2 [-2.5, +3.7]: **no statement (the interval of C1 - C2 includes 0)**
 * (c) C1 against C2, sam masks, population ge20: C1 - C2 = -0.6 [-2.8, +3.0]: **no statement (the interval of C1 - C2 includes 0)**
+
+<!-- category-check -->
+
+## The category of SAM-mask rows (check of 2026-12-05, planner's question)
+
+The scorer and every committed analysis (rounds 1, 2a, 2b) take the cluster, the populations and G2 from the row's `category`, which `eval.voldial_collect` joins from the scans table by scene (scene -> object -> category of `results/voldial/easy_split_v2.tsv`); the pipeline's item `name` is never used: in the committed rows (`round1/r1_items.csv`, `round2b/r2b_items.csv`, `round2b/r2b_sam_items.csv`) 0 rows have a category that differs from the scene's category in the split file and 0 rows have the category `food`, while 36 SAM-mask rows of round 1 (rung B, stock knob set; 34 of them scored with one ground-truth owner) carry the NAME `food` (their categories are the true ones: chicken thighs 12, melons 11, sweet potato 4, peach 3, pork chop 2 ...) and 0 ground-truth-mask rows do. The committed SAM-mask numbers above are therefore unaffected; the scorer now also refuses rows whose category is not their scene's category (`check_scene_categories`). For comparison, the counterfactual with the cluster taken from `name` on the SAM-mask rows (the largest difference of a score: 0, so the medians are the same; the largest difference of an interval end: 2.5 points):
+
+| arm | population | score, true categories [95 %] | score, cluster = pipeline name [95 %] | categories (true / by name) |
+|---|---|---|---|---|
+| C1 | all | 8.1 [5.4, 15.4] | 8.1 [5.4, 15.6] | 21 / 21 |
+| C2 | all | 7.9 [3.8, 13.4] | 7.9 [4.4, 12.8] | 21 / 21 |
+| C3 | all | 11.9 [7.6, 18.0] | 11.9 [8.0, 18.4] | 21 / 21 |
+| C4 | all | 8.2 [5.3, 15.9] | 8.2 [5.5, 17.5] | 21 / 21 |
+| C5 | all | 7.3 [4.9, 13.7] | 7.3 [5.3, 13.8] | 21 / 21 |
+| R0 | all | 18.2 [11.2, 23.9] | 18.2 [12.4, 25.0] | 21 / 21 |
+| R1 | all | 18.6 [12.4, 25.9] | 18.6 [13.1, 26.2] | 21 / 21 |
+| C1 | ge20 | 7.2 [4.9, 14.5] | 7.2 [5.1, 11.9] | 18 / 18 |
+| C2 | ge20 | 7.8 [3.5, 12.5] | 7.8 [3.5, 11.6] | 18 / 18 |
+| C3 | ge20 | 9.6 [6.2, 15.6] | 9.6 [6.3, 14.4] | 18 / 18 |
+| C4 | ge20 | 8.0 [5.0, 14.7] | 8.0 [5.3, 13.0] | 18 / 18 |
+| C5 | ge20 | 6.7 [4.7, 13.5] | 6.7 [4.8, 11.9] | 18 / 18 |
+| R0 | ge20 | 15.3 [10.6, 21.5] | 15.3 [10.6, 20.1] | 18 / 18 |
+| R1 | ge20 | 15.7 [10.6, 23.8] | 15.7 [10.9, 23.7] | 18 / 18 |

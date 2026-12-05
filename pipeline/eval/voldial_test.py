@@ -241,6 +241,32 @@ def prepare_rows(rows: pd.DataFrame, split: str) -> tuple[pd.DataFrame, dict]:
     return d, cnt
 
 
+def load_split_table(path) -> pd.DataFrame:
+    """The committed split file (results/voldial/easy_split_v2.tsv: category, object, scene_id, split): scene -> object -> category and split."""
+    t = pd.read_csv(path, sep="\t")
+    miss = [c for c in ("scene_id", "category", "split") if c not in t.columns]
+    if miss or t["scene_id"].duplicated().any():
+        raise ValueError(f"{path}: not a split table (missing {miss} or a scene twice)")
+    return t
+
+
+def check_scene_categories(d: pd.DataFrame, split_table: pd.DataFrame, split: str) -> dict:
+    """The cluster of every interval, the populations and G2 use the row's `category`, which must be its SCENE's category in the committed split file (scene -> object -> category), never the row's `name` (the pipeline's item name: the
+    chain names some SAM-mask items "food").  Raises when a scene is not in the table, a row's category differs from its scene's, or a scene's split differs from `split`.  Returns the counts."""
+    sp = split_table.set_index("scene_id")
+    unknown = sorted(set(d["scene"].astype(str)) - set(sp.index))
+    if unknown:
+        raise ValueError(f"scenes that are not in the split file: {unknown[:5]}{' ...' if len(unknown) > 5 else ''}")
+    want = d["scene"].astype(str).map(sp["category"]).astype(str)
+    bad = d[(d["category"].astype(str) != want).to_numpy()]
+    if len(bad):
+        raise ValueError(f"{len(bad)} rows whose category is not their scene's category in the split file, e.g. {sorted(set(zip(bad['scene'].astype(str), bad['category'].astype(str))))[:5]}")
+    wrong_split = sorted(set(d["scene"].astype(str)[(d["scene"].astype(str).map(sp["split"]) != split).to_numpy()]))
+    if wrong_split:
+        raise ValueError(f"scenes of another split than {split}: {wrong_split[:5]}")
+    return {"rows": int(len(d)), "scenes": int(d["scene"].nunique()), "categories": int(d["category"].nunique()), "rows_named_food": int((d["name"].astype(str) == "food").sum()) if "name" in d.columns else None}
+
+
 def build_context(d: pd.DataFrame, frozen: dict, capture: str, rung: str, masks: str, pop: str) -> tuple[R.FMatrix, dict] | None:
     """The matrix of the arms scored at `capture` on the rows of one capture x rung x mask source x population, or None when there is no row.  Items without a finite F7 volume are dropped from ALL arms."""
     fr = R.context_frame(d, capture, rung, masks, "all")
@@ -273,13 +299,15 @@ def build_context(d: pd.DataFrame, frozen: dict, capture: str, rung: str, masks:
     return M, info
 
 
-def score_items(rows: pd.DataFrame, frozen: dict, split: str, B: int | None = None, pops=None, progress=None) -> dict:
+def score_items(rows: pd.DataFrame, frozen: dict, split: str, B: int | None = None, pops=None, progress=None, split_table: pd.DataFrame | None = None) -> dict:
     """Score every arm of the frozen file on the item rows of `split`: per capture x rung x mask source x population the table of the arms, the six paired comparisons at their capture, G1 / G2 and the statements.
     Returns {"counts", "contexts", "arms", "comparisons", "statements", "per_item"} (lists of dicts)."""
     iv = frozen["endpoints"]["intervals"]
     B = int(iv["B"]) if B is None else int(B)
     seed = int(iv["seed"])
     d, cnt = prepare_rows(rows, split)
+    if split_table is not None:                                            # the scene-level category check (the CLI always passes the committed split file)
+        cnt = {**cnt, "category_check": check_scene_categories(d, split_table, split)}
     pops = list(frozen["populations"]) if pops is None else list(pops)
     res = {"split": split, "frozen_sha256": frozen.get("sha256"), "B": B, "seed": seed, "counts": cnt, "contexts": [], "arms": [], "comparisons": [], "statements": [], "per_item": []}
     cmp_by_cap: dict = {}

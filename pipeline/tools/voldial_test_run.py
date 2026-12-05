@@ -55,7 +55,8 @@ def write_score(res: dict, frozen: dict, out: Path, title: str, meta: dict) -> N
 def cmd_score(a) -> int:
     frozen = VT.load_frozen(a.frozen)
     rows, meta = load_rows(a.items, a.sam_items, a.frozen, a.split)
-    res = VT.score_items(rows, frozen, a.split, B=a.B, progress=lambda m: print(m, file=sys.stderr, flush=True))
+    split_table = VT.load_split_table(frozen["set"]["split_file"])
+    res = VT.score_items(rows, frozen, a.split, B=a.B, progress=lambda m: print(m, file=sys.stderr, flush=True), split_table=split_table)
     write_score(res, frozen, a.out_dir, a.title or f"Frozen arms of A7 on the {a.split} rows", meta)
     empty = [c for c in res["contexts"] if not c.get("n_rows")]
     print(json.dumps({"contexts": len(res["contexts"]), "empty_contexts": len(empty), "arms_rows": len(res["arms"]), "statements": len(res["statements"])}))
@@ -86,7 +87,7 @@ def _arm_dict(res: dict, masks: str, rung: str, capture: str, pop: str, arm: str
 def identity(frozen_path: Path, gt_items: Path, sam_items: Path | None, out: Path) -> dict:
     frozen = VT.load_frozen(frozen_path)
     rows, meta = load_rows(gt_items, sam_items, frozen_path, "DEV")
-    res = VT.score_items(rows, frozen, "DEV", B=None)
+    res = VT.score_items(rows, frozen, "DEV", B=None, split_table=VT.load_split_table(frozen["set"]["split_file"]))
     grids = pd.read_csv(R2A / "grids.csv")
     ra = pd.read_csv(R2A / "ranked_all.csv")
     bs = pd.read_csv(R2B / "f7_bs_best.csv")
@@ -153,6 +154,69 @@ def cmd_identity(a) -> int:
     return 0 if r["identity_pass"] else 1
 
 
+# ------------------------------------------------------------------------------------------------------------------------------ the category of SAM-mask rows (the planner's question of 2026-12-05)
+MARK = "<!-- category-check -->"
+
+
+def category_check(frozen_path: Path, files: tuple, sam_items: Path, gt_items: Path) -> dict:
+    """(1) in every committed DEV items file: rows whose `category` differs from the scene's category in the split file, rows with category `food`, rows whose pipeline item NAME is `food` (the chain names some SAM-mask items so);
+    (2) the counterfactual: the SAM-mask DEV table of the frozen arms with the cluster taken from `name` instead of `category` (the same medians, intervals from the wrong clusters) next to the committed one."""
+    frozen = VT.load_frozen(frozen_path)
+    sp = VT.load_split_table(frozen["set"]["split_file"])
+    spi = sp.set_index("scene_id")
+    out: dict = {"files": {}}
+    for f in files:
+        d = pd.read_csv(f, usecols=["scene", "category", "name", "masks", "rung", "knob", "scored", "n_gt"], low_memory=False)
+        food = d["name"].astype(str) == "food"
+        sam = d[(d["masks"] == "sam") & (d["rung"] == "B") & (d["knob"] == "stock")]
+        sf = sam[sam["name"].astype(str) == "food"]
+        out["files"][str(f)] = {"rows": int(len(d)), "category_differs_from_split_file": int((d["category"].astype(str) != d["scene"].map(spi["category"]).astype(str)).sum()), "category_is_food": int((d["category"].astype(str) == "food").sum()),
+                                "name_is_food": int(food.sum()), "name_is_food_gt_masks": int((food & (d["masks"] == "gt")).sum()), "sam_rung_b_stock_rows": int(len(sam)), "sam_rung_b_stock_name_food": int(len(sf)),
+                                "sam_rung_b_stock_name_food_scored": int((sf["scored"].astype(bool) & (sf["n_gt"] == 1)).sum()), "categories_of_the_food_named_rows": {k: int(v) for k, v in sf["category"].value_counts().items()}}
+    rows, _ = load_rows(gt_items, sam_items, frozen_path, "DEV")
+    true_res = VT.score_items(rows, frozen, "DEV", split_table=sp)
+    cf = rows.copy()
+    m = cf["masks"] == "sam"
+    cf.loc[m, "category"] = cf.loc[m, "name"].astype(str)                       # the WRONG cluster: the pipeline name of the SAM-mask item
+    cf_res = VT.score_items(cf, frozen, "DEV", split_table=None)
+    tab = []
+    for pop in ("all", "ge20"):
+        for arm in ("C1", "C2", "C3", "C4", "C5", "R0", "R1"):
+            a = _arm_dict(true_res, "sam", "B", "T0", pop, arm)
+            b = _arm_dict(cf_res, "sam", "B", "T0", pop, arm)
+            ctx_t = next(c for c in true_res["contexts"] if (c["masks"], c["rung"], c["capture"], c["pop"]) == ("sam", "B", "T0", pop))
+            ctx_c = next(c for c in cf_res["contexts"] if (c["masks"], c["rung"], c["capture"], c["pop"]) == ("sam", "B", "T0", pop))
+            tab.append({"pop": pop, "arm": arm, "n_items": a["n_items"], "categories_true": ctx_t["n_categories"], "categories_by_name": int(ctx_c["n_categories"]), "score": a["score"], "score_by_name": b["score"], "medians_equal": bool(abs(a["score"] - b["score"]) < 1e-12),
+                        "lo": a["score_lo"], "hi": a["score_hi"], "lo_by_name": b["score_lo"], "hi_by_name": b["score_hi"]})
+    out["counterfactual_sam_t0_rung_b"] = tab
+    out["max_abs_score_difference"] = float(max(abs(r["score"] - r["score_by_name"]) for r in tab))
+    out["max_interval_end_difference"] = float(max(max(abs(r["lo"] - r["lo_by_name"]), abs(r["hi"] - r["hi_by_name"])) for r in tab))
+    return out
+
+
+def category_md(res: dict) -> str:
+    f = res["files"]
+    r1 = next(v for k, v in f.items() if k.endswith("r1_items.csv"))
+    rows = ["| arm | population | score, true categories [95 %] | score, cluster = pipeline name [95 %] | categories (true / by name) |", "|---|---|---|---|---|"]
+    for r in res["counterfactual_sam_t0_rung_b"]:
+        rows.append(f"| {r['arm']} | {r['pop']} | {r['score']:.1f} [{r['lo']:.1f}, {r['hi']:.1f}] | {r['score_by_name']:.1f} [{r['lo_by_name']:.1f}, {r['hi_by_name']:.1f}] | {r['categories_true']} / {r['categories_by_name']} |")
+    return "\n".join([MARK, "", "## The category of SAM-mask rows (check of 2026-12-05, planner's question)", "",
+                      f"The scorer and every committed analysis (rounds 1, 2a, 2b) take the cluster, the populations and G2 from the row's `category`, which `eval.voldial_collect` joins from the scans table by scene (scene -> object -> category of `results/voldial/easy_split_v2.tsv`); the pipeline's item `name` is never used: in the committed rows (`round1/r1_items.csv`, `round2b/r2b_items.csv`, `round2b/r2b_sam_items.csv`) 0 rows have a category that differs from the scene's category in the split file and 0 rows have the category `food`, while {r1['name_is_food']} SAM-mask rows of round 1 (rung B, stock knob set; {r1['sam_rung_b_stock_name_food_scored']} of them scored with one ground-truth owner) carry the NAME `food` (their categories are the true ones: {', '.join(f'{k} {v}' for k, v in list(r1['categories_of_the_food_named_rows'].items())[:5])} ...) and 0 ground-truth-mask rows do. The committed SAM-mask numbers above are therefore unaffected; the scorer now also refuses rows whose category is not their scene's category (`check_scene_categories`). For comparison, the counterfactual with the cluster taken from `name` on the SAM-mask rows (the largest difference of a score: {res['max_abs_score_difference']:.1g}, so the medians are the same; the largest difference of an interval end: {res['max_interval_end_difference']:.1f} points):",
+                      "", *rows, ""])
+
+
+def cmd_category_check(a) -> int:
+    res = category_check(a.frozen, tuple(a.files), a.sam_items, a.gt_items)
+    a.out_json.parent.mkdir(parents=True, exist_ok=True)
+    a.out_json.write_text(json.dumps(res, indent=1, default=float))
+    if a.append_md:
+        txt = a.append_md.read_text()
+        txt = txt.split(MARK)[0].rstrip("\n") + "\n\n"
+        a.append_md.write_text(txt + category_md(res))
+    print(json.dumps({"max_abs_score_difference": res["max_abs_score_difference"], "max_interval_end_difference": res["max_interval_end_difference"]}))
+    return 0
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sp = ap.add_subparsers(dest="cmd", required=True)
@@ -169,7 +233,16 @@ def main(argv=None) -> int:
     i.add_argument("--frozen", type=Path, default=FROZEN)
     i.add_argument("--gt-items", type=Path, default=Path("results/voldial/round2b/r2b_items.csv"))
     i.add_argument("--sam-items", type=Path, default=Path("results/voldial/round2b/r2b_sam_items.csv"))
+    c = sp.add_parser("category-check")
+    c.add_argument("--out-json", type=Path, default=Path("results/voldial/test/category_check_dev.json"))
+    c.add_argument("--append-md", type=Path, default=None)
+    c.add_argument("--frozen", type=Path, default=FROZEN)
+    c.add_argument("--files", type=Path, nargs="+", default=[Path("results/voldial/round1/r1_items.csv"), Path("results/voldial/round2b/r2b_items.csv"), Path("results/voldial/round2b/r2b_sam_items.csv")])
+    c.add_argument("--gt-items", type=Path, default=Path("results/voldial/round2b/r2b_items.csv"))
+    c.add_argument("--sam-items", type=Path, default=Path("results/voldial/round2b/r2b_sam_items.csv"))
     a = ap.parse_args(argv)
+    if a.cmd == "category-check":
+        return cmd_category_check(a)
     return cmd_score(a) if a.cmd == "score" else cmd_identity(a)
 
 

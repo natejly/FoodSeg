@@ -88,3 +88,54 @@ def test_dry_check_of_the_committed_inputs_and_its_failure_modes(tmp_path):
     (work / "cells_tst_gt.tsv").write_text("\n".join(lines + [dev_line]) + "\n")
     bad = INP.check(work)
     assert not bad["ok"] and not bad["no_dev_scene_in_a_test_file"]
+
+
+def test_idcheck_numeric_flags_compare_as_numbers_not_as_text():
+    a = _rows()
+    b = a.copy()
+    b["gt_id"] = b["gt_id"].astype(float)                    # 1 and 1.0 are the same id (the committed SAM rows hold floats)
+    assert IDC.compare(a, b, 1e-6)["pass"]
+    c = a.copy()
+    c.loc[0, "gt_id"] = 99
+    r = IDC.compare(c, a, 1e-6)
+    assert not r["pass"] and any("gt_id" in p for p in r["problems"])
+
+
+# ------------------------------------------------------------------------------------------------------------------------------ the category of a row is its scene's category, never its pipeline name
+def _split_table():
+    return pd.DataFrame({"category": ["apple", "apple", "kiwi"], "object": ["a1", "a2", "k1"], "scene_id": ["s1", "s2", "s3"], "split": ["DEV", "DEV", "TEST"]})
+
+
+def test_check_scene_categories_accepts_rows_named_food_and_refuses_a_wrong_category():
+    sp = _split_table()
+    d = pd.DataFrame({"scene": ["s1", "s2"], "category": ["apple", "apple"], "name": ["food", "apple"]})      # the chain named a SAM-mask item `food`: the row is still that scene's item
+    out = VT.check_scene_categories(d, sp, "DEV")
+    assert out["scenes"] == 2 and out["categories"] == 1 and out["rows_named_food"] == 1
+    bad = d.copy()
+    bad.loc[0, "category"] = "food"
+    with pytest.raises(ValueError, match="category"):
+        VT.check_scene_categories(bad, sp, "DEV")
+    with pytest.raises(ValueError, match="not in the split file"):
+        VT.check_scene_categories(pd.DataFrame({"scene": ["s9"], "category": ["apple"], "name": ["apple"]}), sp, "DEV")
+    with pytest.raises(ValueError, match="another split"):
+        VT.check_scene_categories(d, sp, "TEST")
+
+
+SAM_DEV = ROOT / "results/voldial/round2b/r2b_sam_items.csv"
+
+
+@pytest.mark.skipif(not SAM_DEV.exists(), reason="committed DEV SAM rows absent")
+def test_scorer_clusters_sam_rows_by_scene_category_not_by_name():
+    frozen = VT.load_frozen(FROZEN)
+    sp = VT.load_split_table(frozen["set"]["split_file"])
+    rows = pd.read_csv(SAM_DEV, low_memory=False)
+    assert (rows["name"].astype(str) == "food").sum() > 0                    # the committed SAM rows do contain items named `food`
+    res = VT.score_items(rows, frozen, "DEV", B=200, pops=["all"], split_table=sp)
+    ctx = next(c for c in res["contexts"] if (c["masks"], c["rung"], c["capture"], c["pop"]) == ("sam", "B", "T0", "all"))
+    true_cats = rows[(rows["masks"] == "sam") & (rows["rung"] == "B") & (rows["capture"] == "T0") & (rows["scored"].astype(bool)) & (rows["n_gt"] == 1)]["category"].nunique()
+    assert ctx["n_categories"] == true_cats and "food" not in set(rows["category"])
+    assert res["counts"]["category_check"]["rows_named_food"] > 0
+    bad = rows.copy()
+    bad.loc[bad.index[0], "category"] = "food"
+    with pytest.raises(ValueError, match="category"):
+        VT.score_items(bad, frozen, "DEV", B=200, pops=["all"], split_table=sp)

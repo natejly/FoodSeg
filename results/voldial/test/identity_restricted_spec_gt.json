@@ -1,0 +1,114 @@
+{
+ "n_new": 54,
+ "n_old_same_cells": 54,
+ "dup_new": 0,
+ "dup_old": 0,
+ "only_new": 0,
+ "only_old": 0,
+ "columns": {
+  "true_vol_ml": {
+   "max_abs_diff": 0.0,
+   "n_finite_both": 54,
+   "finite_mismatch": 0
+  },
+  "v_stock": {
+   "max_abs_diff": 0.0,
+   "n_finite_both": 54,
+   "finite_mismatch": 0
+  },
+  "v_carve": {
+   "max_abs_diff": 0.0,
+   "n_finite_both": 54,
+   "finite_mismatch": 0
+  },
+  "v_plane": {
+   "max_abs_diff": 0.0,
+   "n_finite_both": 54,
+   "finite_mismatch": 0
+  },
+  "v_env": {
+   "max_abs_diff": 0.0,
+   "n_finite_both": 54,
+   "finite_mismatch": 0
+  },
+  "h_on_carve_d8m8_ml": {
+   "max_abs_diff": 0.0,
+   "n_finite_both": 54,
+   "finite_mismatch": 0
+  },
+  "h_only_d2m1_ml": {
+   "max_abs_diff": 0.0,
+   "n_finite_both": 54,
+   "finite_mismatch": 0
+  },
+  "h_cand_ml": {
+   "max_abs_diff": 0.0,
+   "n_finite_both": 54,
+   "finite_mismatch": 0
+  },
+  "h_carve_ml": {
+   "max_abs_diff": 0.0,
+   "n_finite_both": 54,
+   "finite_mismatch": 0
+  },
+  "h_n_views": {
+   "max_abs_diff": 0.0,
+   "n_finite_both": 54,
+   "finite_mismatch": 0
+  },
+  "h_n_views_used": {
+   "max_abs_diff": 0.0,
+   "n_finite_both": 54,
+   "finite_mismatch": 0
+  },
+  "h_margin_mm": {
+   "max_abs_diff": 0.0,
+   "n_finite_both": 54,
+   "finite_mismatch": 0
+  },
+  "h_min_votes": {
+   "max_abs_diff": 0.0,
+   "n_finite_both": 54,
+   "finite_mismatch": 0
+  },
+  "sigma_mm": {
+   "max_abs_diff": 0.0,
+   "n_finite_both": 54,
+   "finite_mismatch": 0
+  },
+  "margin_mm": {
+   "max_abs_diff": 0.0,
+   "n_finite_both": 54,
+   "finite_mismatch": 0
+  },
+  "gate_used": {
+   "n_different": 0
+  },
+  "scored": {
+   "n_different": 0
+  },
+  "n_gt": {
+   "n_different": 0
+  },
+  "name": {
+   "n_different": 0
+  },
+  "gt_id": {
+   "n_different": 0
+  },
+  "split": {
+   "n_different": 0
+  },
+  "category": {
+   "n_different": 0
+  }
+ },
+ "n_compared": 54,
+ "cells_expected": 54,
+ "cells_missing": [],
+ "atol": 1e-06,
+ "problems": [],
+ "pass": true,
+ "new": "/home/nate/data/foodseg_main/voldial/collect/idk_gt_items.csv",
+ "old": "results/voldial/round2b/r2b_items.csv"
+}

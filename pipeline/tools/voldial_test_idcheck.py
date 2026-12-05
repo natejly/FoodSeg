@@ -36,8 +36,14 @@ def compare(new: pd.DataFrame, old: pd.DataFrame, atol: float, expected_cells: l
             out["columns"][c] = {"missing_in": [k for k, d in (("new", n), ("old", o)) if c not in d.columns]}
     for c in FLAG:
         if c in n.columns and c in o.columns:
-            a, b = n.loc[common, c].astype(str).to_numpy(), o.loc[common, c].astype(str).to_numpy()
-            out["columns"][c] = {"n_different": int((a != b).sum())}
+            a, b = n.loc[common, c], o.loc[common, c]
+            an, bn = pd.to_numeric(a, errors="coerce"), pd.to_numeric(b, errors="coerce")
+            if an.notna().equals(a.notna()) and bn.notna().equals(b.notna()) and an.notna().any():       # numeric flags (gt_id: 1 and 1.0 are the same id; NaN equals NaN)
+                x, y = an.to_numpy(float), bn.to_numpy(float)
+                diff = int((~((x == y) | (np.isnan(x) & np.isnan(y)))).sum())
+            else:
+                diff = int((a.astype(str).to_numpy() != b.astype(str).to_numpy()).sum())
+            out["columns"][c] = {"n_different": diff}
     bad = []
     for c, v in out["columns"].items():
         if "missing_in" in v:
