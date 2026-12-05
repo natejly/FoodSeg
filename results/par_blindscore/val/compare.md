@@ -2,10 +2,11 @@
 
 Official: `results/par_blindscore/val/official_summary.json`; blind: `results/par_blindscore/val/blind.json` (frozen scorer, seed 0, B = 10000); interval ends and p-values are judged MC against the spread of the blind value over 21 seeds (0 and 1..20).
 
-**Counts: EXACT 1213, MC 0, DIFFERENT 0** over 1213 compared numbers, labels and flags (1184 numbers, 29 labels / flags / booleans).
+**Counts: EXACT 1214, MC 0, DIFFERENT 0** over 1214 compared numbers, labels and flags (1185 numbers, 29 labels / flags / booleans).
 
 Largest absolute difference among the EXACT numbers: 0 (EXACT means <= 1e-9 max(1, |official|)).
-Scale of the bootstrap noise, from the blind run itself: over 768 interval ends the spread (max - min) across 21 seeds has median 0.0158 and maximum 3.05; agreement of the official interval ends to <= 1e-9 therefore means the same resamples, not a coincidence.
+Coverage: the official summary has 1214 leaves (numbers, labels, flags; `B`, `arms` and the prose list `mismatches` left out); 1214 are compared, 0 are listed below as not computed; 1214 - 1214 - 0 = 0 (0: no leaf is dropped silently).
+Scale of the bootstrap noise, from the blind run itself: over 774 interval ends the spread (max - min) across 21 seeds has median 0.0157 and maximum 3.05; agreement of the official interval ends to <= 1e-9 therefore means the same resamples, not a coincidence.
 
 ## Every compared quantity (official | blind | absolute difference | verdict)
 
@@ -1224,6 +1225,7 @@ Scale of the bootstrap noise, from the blind run itself: over 768 interval ends 
 | sens S7_kcal_all_kcal_ok_scenes paired p | 0.000199980002 | 0.000199980002 | 0 | EXACT |  |
 | sens S7_kcal_all_kcal_ok_scenes paired n | 95 | 95 | 0 | EXACT |  |
 | sens S7_kcal_all_kcal_ok_scenes paired n_scenes | 95 | 95 | 0 | EXACT |  |
+| sens S7_kcal_all_kcal_ok_scenes n_scenes | 95 | 95 | 0 | EXACT |  |
 
 ## Official quantities not computed (or not matched) by the blind scorer
 

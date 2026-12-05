@@ -274,7 +274,7 @@ class Cmp:
         self.add(label + " hi", node["hi"], rec, "ci_high", bootstrap=True)
         if "p" in node:
             self.add(label + " p", node["p"], rec, "p_boot", bootstrap=True)
-        if n_check and rec is not None:
+        if n_check:                      # a node without a blind record lists its n / n_scenes leaves too (nothing is dropped silently)
             if "n" in node:
                 # the official n is the number of units of the statistic: items for item-level statistics, scenes for per-scan ones
                 self.add(label + " n", node["n"], rec, "n_scenes" if scene_level else "n_items")
@@ -326,7 +326,7 @@ def run_compare(off, blind, spread, extra_recs):
                 rec = c.find(cname, "all", "vol_ape_median_interaction")
                 if k == "median_ape":
                     c.point_lo_hi_p(lab, v, rec, n_check=False)
-                    if rec is not None:
+                    if "n" in v:
                         c.add(lab + " n", v["n"], rec, "n_items")
                 continue
             if k in FAM_CON_MAP:                                  # B2: family-clustered interval of the same contrast
@@ -409,7 +409,7 @@ def run_compare(off, blind, spread, extra_recs):
             continue
         subset, metric = SENS_MAP[key]
         if not node:
-            c.unmatched_official.append((f"sens {key}", "{} (empty in the official summary)", "official empty"))
+            c.unmatched_official.append((f"sens {key}", {}, "official empty"))
             continue
         unhandled(node, {"n_items", "n_scenes", "BASE_median_ape", "FROZEN1_median_ape", "BASE", "FROZEN1", "paired"}, f"sens {key}", c)
         unhandled(node.get("paired"), {"n", "n_scenes", "point", "lo", "hi", "p"}, f"sens {key} paired", c)
@@ -423,11 +423,37 @@ def run_compare(off, blind, spread, extra_recs):
         rec = c.find("C1: FROZEN1 - BASE", subset, metric + "_delta", "5")
         if rec is None:
             c.unmatched_official.append((f"sens {key} paired", node.get("paired"), "no blind record (subset not computed on these rows)"))
+            for nk in ("n_items", "n_scenes"):
+                if nk in node:
+                    c.unmatched_official.append((f"sens {key} {nk}", node[nk], "no blind record (subset not computed on these rows)"))
         else:
             c.point_lo_hi_p(f"sens {key} paired", node["paired"], rec, scene_level=metric.startswith("kcal_scan"))
             if "n_items" in node:
                 c.add(f"sens {key} n_items", node["n_items"], rec, "n_items")
+            if "n_scenes" in node:                       # the S7 row carries its scene count at the top of the node
+                c.add(f"sens {key} n_scenes", node["n_scenes"], rec, "n_scenes")
     return c
+
+
+COVERAGE_SKIP = {"B", "arms", "mismatches"}      # the bootstrap size, the arm list and the prose list of the official summary
+
+
+def count_leaves(x):
+    """Number of leaves of an official value: every number, string, bool or null, every element of a list of numbers; a dict is the
+    sum of its values (an empty dict has none); any other list (empty, flags, strings) is one leaf."""
+    if isinstance(x, dict):
+        return sum(count_leaves(v) for v in x.values())
+    if isinstance(x, list) and x and all(isinstance(e, (int, float)) and not isinstance(e, bool) for e in x):
+        return len(x)
+    return 1
+
+
+def coverage(off, c):
+    """(leaves of the official summary, compared rows, leaves listed as not computed): the first minus the other two is 0 when no leaf
+    is dropped silently."""
+    n_off = sum(count_leaves(v) for k, v in off.items() if k not in COVERAGE_SKIP)
+    n_unm = sum(count_leaves(v) for _, v, _ in c.unmatched_official)
+    return n_off, len(c.rows), n_unm
 
 
 def fmt(v):
@@ -437,10 +463,12 @@ def fmt(v):
         return str(v)
     if isinstance(v, (int, float)):
         return f"{v:.10g}"
+    if v == {}:
+        return "{} (empty in the official summary)"
     return str(v).replace("|", "/")
 
 
-def write_md(c, off_path, blind_path, out_path, n_seeds, set_name="DEV"):
+def write_md(c, off_path, blind_path, out_path, n_seeds, set_name="DEV", off=None):
     L = []
     w = L.append
     counts = {}
@@ -458,6 +486,11 @@ def write_md(c, off_path, blind_path, out_path, n_seeds, set_name="DEV"):
     w("")
     w(f"Largest absolute difference among the EXACT numbers: {max(exact_d) if exact_d else 0.0:.3g} "
       f"(EXACT means <= 1e-9 max(1, |official|)).")
+    if off is not None:
+        n_off, n_rows, n_unm = coverage(off, c)
+        w(f"Coverage: the official summary has {n_off} leaves (numbers, labels, flags; `B`, `arms` and the prose list `mismatches` left out); "
+          f"{n_rows} are compared, {n_unm} are listed below as not computed; {n_off} - {n_rows} - {n_unm} = {n_off - n_rows - n_unm} "
+          f"(0: no leaf is dropped silently).")
     if c.spread:
         rngs = []
         for q, sp in c.spread.items():
@@ -518,8 +551,10 @@ def cmd_compare(a):
         spread, n_seeds = mc["spread"], len(mc["seeds"]) - 1
     extra = c9_records(a.rows, 0, off.get("B", 10000)) if a.rows else []
     c = run_compare(off, blind, spread, extra)
-    counts = write_md(c, a.official, a.blind, a.out, n_seeds, a.set_name)
-    print("compare:", counts, "rows", len(c.rows), "official unmatched", len(c.unmatched_official))
+    counts = write_md(c, a.official, a.blind, a.out, n_seeds, a.set_name, off)
+    n_off, n_rows, n_unm = coverage(off, c)
+    print("compare:", counts, "rows", len(c.rows), "official unmatched", len(c.unmatched_official),
+          "| leaves", n_off, "compared", n_rows, "listed", n_unm, "gap", n_off - n_rows - n_unm)
     for label, offv, bl, d, v, note in c.rows:
         if v == "DIFFERENT":
             print("  DIFFERENT:", label, offv, bl, d)

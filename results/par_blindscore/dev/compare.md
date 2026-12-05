@@ -2,9 +2,10 @@
 
 Official: `results/frozen/dev/summary.json`; blind: `results/par_blindscore/dev/blind.json` (frozen scorer, seed 0, B = 10000); interval ends and p-values are judged MC against the spread of the blind value over 21 seeds (0 and 1..20).
 
-**Counts: EXACT 939, MC 0, DIFFERENT 0** over 939 compared numbers, labels and flags (910 numbers, 29 labels / flags / booleans).
+**Counts: EXACT 940, MC 0, DIFFERENT 0** over 940 compared numbers, labels and flags (911 numbers, 29 labels / flags / booleans).
 
 Largest absolute difference among the EXACT numbers: 0 (EXACT means <= 1e-9 max(1, |official|)).
+Coverage: the official summary has 940 leaves (numbers, labels, flags; `B`, `arms` and the prose list `mismatches` left out); 940 are compared, 0 are listed below as not computed; 940 - 940 - 0 = 0 (0: no leaf is dropped silently).
 Scale of the bootstrap noise, from the blind run itself: over 732 interval ends the spread (max - min) across 21 seeds has median 0.007 and maximum 10.1; agreement of the official interval ends to <= 1e-9 therefore means the same resamples, not a coincidence.
 
 ## Every compared quantity (official | blind | absolute difference | verdict)
@@ -950,6 +951,7 @@ Scale of the bootstrap noise, from the blind run itself: over 732 interval ends 
 | sens S7_kcal_all_kcal_ok_scenes paired p | 0.08739126087 | 0.08739126087 | 0 | EXACT |  |
 | sens S7_kcal_all_kcal_ok_scenes paired n | 21 | 21 | 0 | EXACT |  |
 | sens S7_kcal_all_kcal_ok_scenes paired n_scenes | 21 | 21 | 0 | EXACT |  |
+| sens S7_kcal_all_kcal_ok_scenes n_scenes | 21 | 21 | 0 | EXACT |  |
 
 ## Official quantities not computed (or not matched) by the blind scorer
 
@@ -960,7 +962,7 @@ Scale of the bootstrap noise, from the blind run itself: over 732 interval ends 
 
 ## Blind quantities the official summary lacks
 
-215 blind records have no counterpart in the official summary; by section and statistic (number of records):
+218 blind records have no counterpart in the official summary; by section and statistic (number of records):
 
 | section | statistic | records |
 |---|---|---|
@@ -1074,5 +1076,8 @@ Scale of the bootstrap noise, from the blind run itself: over 732 interval ends 
 | B2 C7 | rnri_exact_delta__family_clustered | 1 |
 | B2 C7 | rnri_price_delta__family_clustered | 1 |
 | B2 C7 | vol_ape_median_delta__family_clustered | 1 |
+| B2 C9 (not registered) | rnri_exact_delta__family_clustered | 1 |
+| B2 C9 (not registered) | rnri_price_delta__family_clustered | 1 |
+| B2 C9 (not registered) | vol_ape_median_delta__family_clustered | 1 |
 | B9.2 | extra_volume_share_mean | 9 |
 

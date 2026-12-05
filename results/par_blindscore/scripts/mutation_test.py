@@ -9,6 +9,9 @@ Result of the run on commit b8aa926c (104 mutants): 100 killed, 4 survivors that
 change): 'absent cell not a crash' (the status of an absent cell is already pipeline_failure), 'infra rerun counted as
 crash' (an infra_rerun_ok cell is never pipeline_failure), 'price flag without found' (found is applied again after the
 closure) and 'ape <= 10 made strict' (a floating point APE is never exactly 10.0: 100 k 2^-52 or 100 k 2^-53 cannot be 10).
+
+Rerun for the validation rows (scorer commit 2fb09bc9, 107 mutants: three added for the refine_mode vocabulary of B15): 103 killed,
+the same four equivalent survivors (results/par_blindscore/val/mutation_test.txt).
 """
 import multiprocessing as mp
 import os

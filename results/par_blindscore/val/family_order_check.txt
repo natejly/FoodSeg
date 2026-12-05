@@ -1,0 +1,4 @@
+clusters (sorted order): ['Crab cake', 'Falafel', 'Kiwi', 'Tomato+Tomato_slice', 'Yeast_bread']
+orders tried 120 | draw-dependent values compared per order 90
+orders reproducing every value: 1 | the sorted order reproduces 90 of 90
+best other order reproduces 62 of 90 | median over the other orders 52

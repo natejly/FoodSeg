@@ -63,6 +63,26 @@ def test_n_of_scene_level_statistics_is_the_number_of_scenes():
     assert all(r[4] == "EXACT" for r in c.rows), [r for r in c.rows if r[4] != "EXACT"]
 
 
+def test_a_node_without_a_blind_record_lists_all_its_leaves():
+    c, _, _ = mini()
+    node = dict(point=1.0, lo=0.5, hi=2.0, p=0.1, n=9, n_scenes=3)
+    c.point_lo_hi_p("missing", node, None)
+    assert [x[0] for x in c.unmatched_official] == ["missing point", "missing lo", "missing hi", "missing p", "missing n", "missing n_scenes"]
+    assert sum(pc.count_leaves(x[1]) for x in c.unmatched_official) == pc.count_leaves(node) == 6
+    # the leaf count: numbers, strings, bools and nulls are one leaf each, a list of numbers one per element, an empty dict none
+    assert pc.count_leaves({}) == 0 and pc.count_leaves([1.0, 2.0, 3.0]) == 3 and pc.count_leaves([]) == 1
+    assert pc.count_leaves({"a": {"b": [1, 2], "c": "x", "d": None, "e": True, "f": {}}}) == 5
+
+
+def test_coverage_catches_a_leaf_that_is_neither_compared_nor_listed():
+    c, rec, _ = mini()
+    c.add("x", 1.0, rec, "value")
+    off = {"B": 1, "arms": ["BASE"], "mismatches": ["prose"], "absolute": {"BASE": {"a": 1.0, "b": 2.0}}}
+    assert pc.coverage(off, c) == (2, 1, 0)                     # one leaf compared, one neither compared nor listed: gap 1
+    c.unmatched_official.append(("y", 2.0, "no blind record"))
+    assert pc.coverage(off, c) == (2, 1, 1)
+
+
 DEV = REPO / "results" / "frozen" / "dev" / "summary.json"
 BLIND = REPO / "results" / "par_blindscore" / "dev" / "blind.json"
 MC = REPO / "results" / "par_blindscore" / "dev" / "mc_spread.json"
@@ -76,11 +96,14 @@ def test_committed_dev_comparison_is_all_exact(tmp_path):
     off, blind, mc = load(DEV), load(BLIND), load(MC)
     extra = pc.c9_records(str(REPO / "results" / "frozen" / "dev"), 0, off.get("B", 10000))
     c = pc.run_compare(off, blind, mc["spread"], extra)
-    counts = pc.write_md(c, str(DEV), str(BLIND), str(tmp_path / "compare.md"), len(mc["seeds"]) - 1)
-    assert counts == {"EXACT": 939}, [r for r in c.rows if r[4] != "EXACT"]
+    counts = pc.write_md(c, str(DEV), str(BLIND), str(tmp_path / "compare.md"), len(mc["seeds"]) - 1, "DEV", off)
+    assert counts == {"EXACT": 940}, [r for r in c.rows if r[4] != "EXACT"]      # 939 until the S7 n_scenes leaf was compared too
+    n_off, n_rows, n_unm = pc.coverage(off, c)
+    assert n_off - n_rows - n_unm == 0 and n_rows == 940 and n_unm == 0       # the two empty S3 nodes have no leaf
     # the official quantities that were not matched are the two empty S3 rows (no manifest on DEV)
     assert [x[0] for x in c.unmatched_official] == ["sens S3_fresh_families", "sens S3_seen_families"]
-    assert "Counts: EXACT 939, MC 0, DIFFERENT 0" in (tmp_path / "compare.md").read_text()
+    text = (tmp_path / "compare.md").read_text()
+    assert "Counts: EXACT 940, MC 0, DIFFERENT 0" in text and "940 - 940 - 0 = 0" in text
     # nothing of the official summary is skipped silently: keys without a mapping are listed
     off["s9"] = {"BASE": [1.0, 0.5, 2.0]}
     off["hypotheses"]["H4"]["exact_hi"] = -0.01
@@ -97,7 +120,8 @@ VAL_BLIND = REPO / "results" / "par_blindscore" / "val" / "blind.json"
 VAL_MC = REPO / "results" / "par_blindscore" / "val" / "mc_spread.json"
 VAL_OK = VAL_OFF.exists() and VAL_BLIND.exists() and VAL_MC.exists()
 N_C9_ROWS_OF_VAL = 75        # compared rows of C9 = NAM8 - BASE (with the extra records); they need the row files, not in this work tree
-N_C9_UNMATCHED_OF_VAL = 51   # official C9 leaves without a blind record when the extra records are not given
+N_C9_UNMATCHED_OF_VAL = 75   # the same leaves, listed as not computed when the extra records are not given
+N_LEAVES_OF_VAL = 1214       # leaves of the official validation summary (without B, arms, mismatches)
 
 
 def _load(p):
@@ -122,12 +146,16 @@ def _tampered(blind, arm, subset, stat, field, delta, section):
 def test_committed_validation_comparison_is_all_exact(tmp_path):
     off, blind, mc = _load(VAL_OFF), _load(VAL_BLIND), _load(VAL_MC)
     c = pc.run_compare(off, blind, mc["spread"], [])        # without the C9 records (they need the validation row files)
-    assert len(c.rows) == 1213 - N_C9_ROWS_OF_VAL and {r[4] for r in c.rows} == {"EXACT"}, [r for r in c.rows if r[4] != "EXACT"]
+    assert len(c.rows) == N_LEAVES_OF_VAL - N_C9_ROWS_OF_VAL and {r[4] for r in c.rows} == {"EXACT"}, [r for r in c.rows if r[4] != "EXACT"]
     # nothing else is left out: the C9 rows (no blind record without the extra records) and the empty S3 fresh row
     assert sum(1 for x in c.unmatched_official if x[0].startswith("C9 ")) == N_C9_UNMATCHED_OF_VAL
     assert [x[0] for x in c.unmatched_official if not x[0].startswith("C9 ")] == ["sens S3_fresh_families"]
+    # every leaf of the official summary is compared or listed: nothing is dropped silently (with the C9 records: 1214 compared, 0 listed
+    # but the empty S3 node; without them the 75 C9 leaves are listed)
+    n_off, n_rows, n_unm = pc.coverage(off, c)
+    assert n_off == N_LEAVES_OF_VAL and n_off - n_rows - n_unm == 0, (n_off, n_rows, n_unm)
     # the title of compare.md names the row set (default DEV)
-    pc.write_md(c, str(VAL_OFF), str(VAL_BLIND), str(tmp_path / "v.md"), 20, "VAL")
+    pc.write_md(c, str(VAL_OFF), str(VAL_BLIND), str(tmp_path / "v.md"), 20, "VAL", off)
     pc.write_md(c, str(VAL_OFF), str(VAL_BLIND), str(tmp_path / "d.md"), 20)
     assert (tmp_path / "v.md").read_text().splitlines()[0] == "# compare: official VAL summary against the blind recomputation"
     assert (tmp_path / "d.md").read_text().splitlines()[0] == "# compare: official DEV summary against the blind recomputation"
