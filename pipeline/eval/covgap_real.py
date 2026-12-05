@@ -39,7 +39,7 @@ GATE_DIR = Path("results/covgap/gates")
 TOL_ML = 1e-6
 BLEND_W = (0.75, 0.5)
 ESTIMATORS = ("stock", "carve", "plane", "bl075", "bl05")
-EST_LABEL = {"stock": "shipped gate", "carve": "forced carve", "plane": "plane closing", "bl075": "BL|w0.75", "bl05": "BL|w0.5"}
+EST_LABEL = {"stock": "shipped gate", "carve": "forced carve", "plane": "plane closing", "bl075": "BL w=0.75", "bl05": "BL w=0.5"}
 
 
 def cells() -> list[tuple[str, int, int]]:

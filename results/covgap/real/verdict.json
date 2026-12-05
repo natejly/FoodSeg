@@ -1,0 +1,31 @@
+{
+ "gap_deg": 150,
+ "per_food": {
+  "kiwi": {
+   "n_placements": 6,
+   "plane_change_mean_pts": 2.3427650579248227,
+   "plane_change_min_pts": 0.43566201113749425,
+   "plane_change_max_pts": 5.154374536000428,
+   "plane_abs_change_mean_pts": 2.3427650579248227,
+   "carve_change_mean_pts": 1.6984289964559205,
+   "carve_abs_change_mean_pts": 1.7724935353348916,
+   "sigma_mean_mm": 2.179851908557676,
+   "sigma_full_mm": 2.297186716111585,
+   "sigma_shift_mm": -0.11733480755390913
+  },
+  "sweet potato": {
+   "n_placements": 6,
+   "plane_change_mean_pts": 2.685163438938837,
+   "plane_change_min_pts": 1.690280037826719,
+   "plane_change_max_pts": 3.6322579531075205,
+   "plane_abs_change_mean_pts": 2.685163438938837,
+   "carve_change_mean_pts": 3.3103112769414387,
+   "carve_abs_change_mean_pts": 3.475785364823983,
+   "sigma_mean_mm": 2.179851908557676,
+   "sigma_full_mm": 2.297186716111585,
+   "sigma_shift_mm": -0.11733480755390913
+  }
+ },
+ "label": "rejected",
+ "complete": true
+}

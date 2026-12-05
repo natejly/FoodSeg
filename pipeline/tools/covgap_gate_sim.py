@@ -1,7 +1,7 @@
 """covgap_gate_sim: identity gate (b) of the coverage-gap track (docs/COV_GAP.md 0.8.9) and the read-out of the smoke cells.
 
     python -m tools.covgap_gate_sim --items COLLECT_items.csv --out results/covgap/gates/identity_sim.json [--r1-items results/voldial/round1/r1_items.csv] [--cells CELLS.tsv]
-                                    [--run-tree-before FILE --run-tree-after FILE]
+                                    [--expected-rows N] [--run-tree-before FILE --run-tree-after FILE]
 
 Input: the items CSV that `eval.voldial_collect` wrote for the batch cvg_gate (cell tags COV_T0_<sensor>_<rung>_gt_stock_g<G>_p<j>).  Gate: every gap-0 row (rungs B and NP, both sensors, the four gate scenes) must equal the row of
 round 1 (`r1_items.csv`: capture T0, GT masks, stock knob set, same scene / sensor / rung / item) in v_stock, v_carve and v_plane to 1e-6 mL (NaN equal NaN), with the same gate string; the number of rows must be the number
@@ -78,12 +78,13 @@ def main(argv=None) -> int:
     ap.add_argument("--r1-items", type=Path, default=Path("results/voldial/round1/r1_items.csv"))
     ap.add_argument("--report", type=Path, default=None, help="the collector's report json (error cells are listed from it)")
     ap.add_argument("--cells", type=Path, default=None, help="the cells file of the batch: cells without a row (error or missing) are listed")
+    ap.add_argument("--expected-rows", type=int, default=16, help="number of gap-0 rows that must be compared: 16 for the gate batch, 184 (46 scenes x 2 sensors x rungs B and NP) for the full E-sim batch")
     ap.add_argument("--run-tree-before", type=Path, default=None)
     ap.add_argument("--run-tree-after", type=Path, default=None)
     a = ap.parse_args(argv)
     items = pd.read_csv(a.items)
     r1 = pd.read_csv(a.r1_items, usecols=["scene", "sensor", "rung", "item_id", "capture", "masks", "knob", "v_stock", "v_carve", "v_plane", "gate_why", "n_frames"])
-    res = compare(items, r1)
+    res = compare(items, r1, a.expected_rows)
     if a.cells:
         want = [ln.split("\t") for ln in a.cells.read_text().splitlines() if ln.strip() and not ln.startswith("#")]
         have = set(zip(items["celltag"], items["scene"]))
