@@ -1,0 +1,14 @@
+{
+ "dev_scenes": 46,
+ "added_scenes": 5,
+ "replay_cells": 46,
+ "sam_items_ip": 46,
+ "sam_item_ids_equal_at_v3b": true,
+ "smoke": [
+  "s998001",
+  "s998043"
+ ],
+ "smoke_in_dev": true,
+ "forbidden_block_touched": false,
+ "test_rows_read": false
+}
