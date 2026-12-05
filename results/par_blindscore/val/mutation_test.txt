@@ -1,0 +1,108 @@
+  0 adopt delta 2 -> 1                            KILLED  1 failed, 4 passed in 0.67s
+  1 h3b guard 2 -> 3                              KILLED  1 failed, 5 passed in 0.87s
+  2 min N 100 -> 90                               KILLED  1 failed, 4 passed in 0.89s
+  3 harm missed 2 -> 3 pp                         KILLED  1 failed, 6 passed in 0.84s
+  4 harm extras .25 -> .5                         KILLED  1 failed, 6 passed in 0.73s
+  5 harm crash 2 -> 5 pp                          KILLED  1 failed, 6 passed in 0.66s
+  6 seg kcal tol 3 -> 4                           KILLED  1 failed, 7 passed in 0.75s
+  7 convex cut .8411 -> .84                       KILLED  1 failed, 15 passed in 1.26s
+  8 alpha .05 -> .1                               KILLED  1 failed, 5 passed in 0.86s
+  9 ape <= 10 made strict                         SURVIVED  84 passed in 19.47s
+ 10 H1 supported hi < 0 -> <= 0                   KILLED  1 failed, 4 passed in 0.68s
+ 11 H1 not supported lo > -2 -> >=                KILLED  1 failed, 4 passed in 0.84s
+ 12 H1 underpowered ignored                       KILLED  1 failed, 4 passed in 0.87s
+ 13 p-value without the +1                        KILLED  1 failed, 2 passed in 0.81s
+ 14 p-value <= 0 -> < 0                           KILLED  1 failed, 2 passed in 0.78s
+ 15 p-value >= 0 -> > 0                           KILLED  1 failed, 2 passed in 0.68s
+ 16 p-value cap removed                           KILLED  1 failed, 2 passed in 0.86s
+ 17 holm multiplier                               KILLED  1 failed, 3 passed in 0.90s
+ 18 holm no running max                           KILLED  1 failed, 3 passed in 0.86s
+ 19 holm no cap                                   KILLED  1 failed, 3 passed in 0.77s
+ 20 ci percentiles 5/95                           KILLED  1 failed, 19 passed in 1.30s
+ 21 lower median                                  KILLED  1 failed, 9 passed in 0.94s
+ 22 signed found-only mask lost                   KILLED  1 failed, 15 passed in 1.19s
+ 23 ape without abs                               KILLED  1 failed, 15 passed in 1.15s
+ 24 plural ss rule                                KILLED  1 failed in 0.79s
+ 25 absent cell not a crash                       SURVIVED  84 passed in 13.97s
+ 26 kcal pop ignores mass suspect                 KILLED  1 failed, 15 passed in 1.19s
+ 27 contrast sign                                 KILLED  1 failed, 19 passed in 1.73s
+ 28 interaction sign                              KILLED  1 failed, 20 passed in 2.85s
+ 29 holm family without H5                        KILLED  1 failed, 18 passed in 2.00s
+ 30 secondary label direction                     KILLED  1 failed, 5 passed in 0.78s
+ 31 harm vol L > 0 -> >= 0                        KILLED  1 failed, 20 passed in 3.52s
+ 32 harm rnri U < 0 -> <= 0                       KILLED  1 failed, 20 passed in 2.37s
+ 33 harm missed est > -> >=                       KILLED  1 failed, 6 passed in 0.85s
+ 34 harm crash > -> >=                            KILLED  1 failed, 6 passed in 0.89s
+ 35 ship tie goes to SEG                          KILLED  1 failed, 8 passed in 0.83s
+ 36 common units become union                     KILLED  1 failed, 18 passed in 1.64s
+ 37 rng seed shifted                              KILLED  1 failed, 9 passed in 0.94s
+ 38 S9 sign                                       KILLED  1 failed, 47 passed in 13.13s
+ 39 missed share definition                       KILLED  1 failed, 15 passed in 1.30s
+ 40 crash extras kept                             KILLED  1 failed, 33 passed in 9.86s
+ 41 crash scan APE 0                              KILLED  1 failed, 15 passed in 1.27s
+ 42 S3 fresh mask flipped                         KILLED  1 failed, 44 passed in 12.75s
+ 43 S4 uses any_old                               KILLED  1 failed, 44 passed in 12.85s
+ 44 S6 recipe mask                                KILLED  1 failed, 44 passed in 13.04s
+ 45 S7 uses kcal_pop                              KILLED  1 failed, 44 passed in 10.06s
+ 46 S8 repaired flag                              KILLED  1 failed, 44 passed in 13.53s
+ 47 S11 mask                                      KILLED  1 failed, 44 passed in 9.58s
+ 48 price not closed under exact                  KILLED  1 failed, 40 passed in 10.85s
+ 49 exact from published                          KILLED  1 failed, 38 passed in 11.19s
+ 50 p90 percentile 90 -> 80                       KILLED  1 failed, 17 passed in 1.40s
+ 51 capped mean uncapped                          KILLED  1 failed, 32 passed in 5.69s
+ 52 rnri basis switch ignored                     KILLED  1 failed, 36 passed in 11.48s
+ 53 N counts all scenes of rows_scenes            KILLED  1 failed, 59 passed in 15.63s
+ 54 family clusters unsorted codes                KILLED  1 failed, 51 passed in 15.41s
+ 55 kcal item scope ignored                       KILLED  1 failed, 42 passed in 12.30s
+ 56 mass suspect source ignored                   KILLED  1 failed, 42 passed in 9.71s
+ 57 found-only clusters ignored                   KILLED  1 failed, 41 passed in 10.58s
+ 58 share improved sign                           KILLED  1 failed, 18 passed in 1.68s
+ 59 extras absorbed in n_items check              KILLED  1 failed, 33 passed in 8.27s
+ 60 H4 caveat disabled                            KILLED  1 failed, 31 passed in 7.63s
+ 61 H5 uses scan volume                           KILLED  1 failed, 18 passed in 1.61s
+ 62 H3a uses exact                                KILLED  1 failed, 52 passed in 10.72s
+ 63 H2 uses C5                                    KILLED  1 failed, 52 passed in 11.32s
+ 64 component rule SEG without H3b                KILLED  1 failed, 7 passed in 0.91s
+ 65 component rule CAP hi < 0 -> <= 0             KILLED  1 failed, 7 passed in 0.86s
+ 66 exact parse replaced by pandas parser         KILLED  1 failed, 1 passed in 0.87s
+ 67 missed share basis ignored                    KILLED  1 failed, 43 passed in 9.68s
+ 68 label precedence ignored                      KILLED  1 failed, 4 passed in 0.92s
+ 69 harm kcal uses volume                         KILLED  1 failed, 24 passed in 5.95s
+ 70 harm arm map swapped                          KILLED  1 failed, 52 passed in 11.36s
+ 71 C4 definition                                 KILLED  1 failed, 18 passed in 1.59s
+ 72 C7 definition                                 KILLED  1 failed, 18 passed in 1.64s
+ 73 interaction pairs                             KILLED  1 failed, 20 passed in 3.00s
+ 74 two-sample draw order                         KILLED  1 failed, 13 passed in 1.18s
+ 75 S5 convex mask strict                         KILLED  1 failed, 44 passed in 11.40s
+ 76 convex flag in tables strict                  KILLED  1 failed, 15 passed in 1.19s
+ 77 infra rerun counted as crash                  SURVIVED  84 passed in 19.29s
+ 78 n_found counts present                        KILLED  1 failed, 15 passed in 1.20s
+ 79 signed all: missed not -100                   KILLED  1 failed, 15 passed in 1.28s
+ 80 price flag without found                      SURVIVED  84 passed in 15.94s
+ 81 name accuracy denominator                     KILLED  1 failed, 17 passed in 1.50s
+ 82 kcal pop view uses kcal_ok                    KILLED  1 failed, 17 passed in 1.52s
+ 83 H1 note threshold                             KILLED  1 failed, 34 passed in 8.55s
+ 84 extra vol share derived for absorbed          KILLED  1 failed, 33 passed in 5.88s
+ 85 subset clusters switch ignored                KILLED  1 failed, 75 passed in 15.93s
+ 86 S7 extra metrics removed                      KILLED  1 failed, 75 passed in 13.56s
+ 87 price column error removed                    KILLED  1 failed, 73 passed in 14.52s
+ 88 non-finite cell errors removed                KILLED  1 failed, 73 passed in 13.02s
+ 89 exit status 3 removed                         KILLED  1 failed, 74 passed in 9.72s
+ 90 exploratory prints labels                     KILLED  1 failed, 72 passed in 15.04s
+ 91 sign class negative strict                    KILLED  1 failed, 53 passed in 11.00s
+ 92 S11 sign check disabled                       KILLED  1 failed, 71 passed in 14.91s
+ 93 diagnostic tag removed                        KILLED  1 failed, 52 passed in 11.21s
+ 94 nonempty cluster set from first arm           KILLED  1 failed, 76 passed in 11.33s
+ 95 item rows absent check inverted               KILLED  1 failed, 15 passed in 1.41s
+ 96 exact estimate of H3a dropped                 KILLED  1 failed, 29 passed in 4.29s
+ 97 B2 sign disagreement disabled                 KILLED  1 failed, 30 passed in 6.09s
+ 98 section 5 failure swallowed silently          KILLED  1 failed, 74 passed in 17.28s
+ 99 hypothesis table exact column                 KILLED  1 failed, 29 passed in 7.67s
+100 tie tolerance worse strict                    KILLED  1 failed, 46 passed in 14.22s
+101 tie tolerance tied                            KILLED  1 failed, 46 passed in 12.77s
+102 S4 unknown handling ignored                   KILLED  1 failed, 45 passed in 7.87s
+103 S4 uses known-false only by default           KILLED  1 failed, 45 passed in 8.89s
+104 refine vocabulary: 'refine' not accepted      KILLED  1 failed, 80 passed in 13.14s
+105 refine vocabulary: 'refused' accepted         KILLED  1 failed, 79 passed in 14.21s
+106 refine vocabulary: 'accepted' not accepted    KILLED  1 failed, 79 passed in 14.57s
+mutants 107 not killed 4

@@ -1,0 +1,16 @@
+perturbation: crash cells 7, missed items 247 (+ all items of ('NAM8', 's992200')), absent cell ('GTM_T2', 's992203')
+  main root, missed rows written 'blank': 81 point estimates agree with the numpy recomputation (largest difference 0)
+    data checks with disagreements: {'leftover_v': 1, 'extra_vol_share': 1} | crash cells: 8 | absent: 1
+  main root, missed rows written 'zero': 81 point estimates agree with the numpy recomputation (largest difference 0)
+    data checks with disagreements: {'leftover_v': 1, 'extra_vol_share': 1} | crash cells: 8 | absent: 1
+  main root, missed rows written 'none': 81 point estimates agree with the numpy recomputation (largest difference 0)
+    data checks with disagreements: {'leftover_v': 1, 'extra_vol_share': 1} | crash cells: 8 | absent: 1
+  the three writers of a missed row give identical records (493 records)
+  main root with the family-clustered intervals switched on: 81 point estimates agree with the numpy recomputation (largest difference 0)
+  main root, crash totals blank in rows_scenes: 81 point estimates agree with the numpy recomputation (largest difference 0)
+variant roots written; scenes with both arms: [90, 90]
+  S1 (v3b_nom): 90 scenes with both arms; BASE 14.4050 FROZEN1 9.6979 delta -4.7071 and the iphone_v2 numbers of the same scenes agree with numpy
+  S2 (v3b_high): 90 scenes with both arms; BASE 9.9700 FROZEN1 10.6037 delta 0.6338 and the iphone_v2 numbers of the same scenes agree with numpy
+  notes: 5 S3 S3_fresh_families: empty subset | S1 (v3b_nom): 3 scenes lack BASE or FROZEN1 and are left out | S2 (v3b_high): 3 scenes lack BASE or FROZEN1 and are left out
+  S9: 20 scenes, 80 items; medians 17.2415 vs 10.9095, delta 6.3320 agree with numpy
+OK

@@ -134,6 +134,10 @@ MUTANTS = [
     ("tie tolerance tied", "tied=_share(d, lambda z: np.abs(z) <= cfg.tie_tol)", "tied=_share(d, lambda z: np.abs(z) < cfg.tie_tol)"),
     ("S4 unknown handling ignored", 'if cfg.s4_unknown == "exclude":', "if True:"),
     ("S4 uses known-false only by default", "        sm = ~T.scene_tab[\"any_old_mesh\"]\n        row(\"5 S4\"", "        sm = ~T.scene_tab[\"any_old_mesh\"] & ~T.scene_tab[\"old_unknown\"]\n        row(\"5 S4\""),
+    # added with the validation rows (the refine_mode vocabulary 'refine' / 'refused' of B15)
+    ("refine vocabulary: 'refine' not accepted", 'return "accept" in s or s.startswith("refine")', 'return "accept" in s'),
+    ("refine vocabulary: 'refused' accepted", 'return "accept" in s or s.startswith("refine")', 'return "accept" in s or s.startswith("ref")'),
+    ("refine vocabulary: 'accepted' not accepted", 'return "accept" in s or s.startswith("refine")', 'return s.startswith("refine")'),
 ]
 
 
