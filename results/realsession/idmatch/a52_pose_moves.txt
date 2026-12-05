@@ -1,0 +1,45 @@
+# A5.2 geometry facts: the pose-refinement summary the runs record (support.pose_correct.refine: mode, move_mm_med, move_mm_max, rot_deg_max). Metadata only: no click, mask, lift array or identity is read.
+# Written 2026-12-05 by track MAIN/idmatch before amendment A5.2 fixed r and n. Run from the repo root; the code is below the line of dashes.
+# ----------------------------------------------------------------
+# import tarfile, json, glob, numpy as np
+# t = tarfile.open('results/frozen/val/runs_json.tar.gz')
+# rows = []
+# for m in t.getmembers():
+#     if m.isfile() and m.name.endswith('.json') and '/FROZEN1/val/' in m.name and '.lift' not in m.name:
+#         r = json.load(t.extractfile(m))
+#         rf = ((r.get('support') or {}).get('pose_correct') or {}).get('refine') or {}
+#         rows.append((m.name.split('/')[0], m.name.split('/')[-1][:-5], rf.get('mode'), rf.get('move_mm_med'), rf.get('move_mm_max'), rf.get('rot_deg_max')))
+# print('validation FROZEN1 run files:', len(rows))
+# for order in ('main', 'm'):
+#     rr = [x for x in rows if x[0] == order]
+#     modes = {}
+#     for x in rr: modes[x[2]] = modes.get(x[2], 0) + 1
+#     print(order, '(automatic)' if order == 'main' else '(masks first)', 'n', len(rr), 'modes', modes)
+#     for lab, idx in (('move_mm_med', 3), ('move_mm_max', 4), ('rot_deg_max', 5)):
+#         v = np.array([x[idx] for x in rr if x[2] == 'refine' and x[idx] is not None], float)
+#         if len(v):
+#             print('  accepted', lab, 'n', len(v), 'p10 %.1f p50 %.1f p90 %.1f max %.1f' % tuple(np.percentile(v, [10, 50, 90, 100])))
+# F = '/home/nate/data/foodseg_main/realready/sample_session2/out/fetch'
+# for root in ('root', 'root_m'):
+#     for f in sorted(glob.glob(F + '/' + root + '/runs/*/real/*.json')):
+#         r = json.load(open(f))
+#         rf = ((r.get('support') or {}).get('pose_correct') or {}).get('refine') or {}
+#         print(root, f.split('/runs/')[1], rf.get('mode'), rf.get('move_mm_med'), rf.get('move_mm_max'), rf.get('rot_deg_max'))
+# ----------------------------------------------------------------
+validation FROZEN1 run files: 190
+main (automatic) n 95 modes {'refine': 92, 'refused': 3}
+  accepted move_mm_med n 92 p10 6.3 p50 11.0 p90 15.6 max 24.8
+  accepted move_mm_max n 92 p10 17.5 p50 24.2 p90 35.9 max 47.2
+  accepted rot_deg_max n 92 p10 2.2 p50 3.7 p90 5.4 max 8.0
+m (masks first) n 95 modes {'refine': 92, 'refused': 3}
+  accepted move_mm_med n 92 p10 6.6 p50 10.6 p90 15.2 max 25.1
+  accepted move_mm_max n 92 p10 15.4 p50 25.3 p90 35.7 max 46.9
+  accepted rot_deg_max n 92 p10 2.1 p50 4.0 p90 5.8 max 7.7
+root BASE/real/20261017_213105_scan.json refused None None None
+root CAP/real/20261017_212836_scan.json refine 9.19322045987799 15.24938669194872 4.315252282441161
+root FROZEN1/real/20261017_212836_scan.json refine 9.19322045987799 15.24938669194872 4.315252282441161
+root SEG/real/20261017_213105_scan.json refused None None None
+root_m BASE/real/20261017_213105_scan.json refine 7.799778499853548 11.946441454649868 2.172659056549917
+root_m CAP/real/20261017_212836_scan.json refine 9.527401076063654 14.212827359397568 3.24898520410393
+root_m FROZEN1/real/20261017_212836_scan.json refine 9.527401076063654 14.212827359397568 3.24898520410393
+root_m SEG/real/20261017_213105_scan.json refine 7.799778499853548 11.946441454649868 2.172659056549917
