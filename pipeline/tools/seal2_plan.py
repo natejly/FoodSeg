@@ -114,14 +114,18 @@ def run_planner(a, work: Path) -> None:
     args = SimpleNamespace(pool=a.pool, split=a.split, split_v1=a.split_v1, cache=a.cache, old_plan=str(empty_plan), old_queue=str(empty_q), manifest=str(empty_m), claimed=str(empty_c),
                            out_dir=a.out_dir, targets=f"{SET}={a.target},val=0,train=0", sets=SET, id_offset=0, n0=0, replaces="nothing: a new set (empty start state)", n_confirm=a.n_per_recipe,
                            n_val=0, n_train=0, cap=CAP, cap_other=0.12, seed_tries=a.tries, seed_tries_other=1)
-    saved_sets, saved_seed = N.SETS[SET], dict(PL.PLAN_SEED[SET])
+    saved_sets, saved_seed, saved_pl = N.SETS[SET], dict(PL.PLAN_SEED[SET]), PL.plateability
     N.SETS[SET] = (SPLIT_LABEL, dict(BASES), dict(RUN_SEEDS))
     PL.PLAN_SEED[SET] = dict(PLAN_SEEDS)
+    if getattr(a, "skip_plateability", False):
+        PL.plateability = lambda *x, **k: {"skipped": "tools.seal2_plan --skip-plateability: the per-family plate-eligibility table loads every mesh of the pool (about 20 min, 7 GB) and does not enter the plan; "
+                                                      "the first set's table is results/poolwide/ng2/plateonly/plateability.json"}
     try:
         PL.cmd_plan(args)
     finally:
         N.SETS[SET] = saved_sets
         PL.PLAN_SEED[SET] = saved_seed
+        PL.plateability = saved_pl
 
 
 def main(argv=None) -> int:
@@ -134,11 +138,16 @@ def main(argv=None) -> int:
     ap.add_argument("--used-queues", nargs="*", default=[], help="queue jsonl files of earlier sets (fields sid, seed)")
     ap.add_argument("--used-manifests", nargs="*", default=[], help="manifest jsonl files of earlier sets (fields scene, seed_arg)")
     ap.add_argument("--used-ids", nargs="*", default=[], help="any file that lists scene ids in use (one per line or inside json)")
+    ap.add_argument("--skip-plateability", action="store_true", help="skip the planner's last step (a per-family table that loads every mesh of the pool, about 20 min and 7 GB; it does not enter the plan)")
+    ap.add_argument("--post-only", action="store_true", help="the planner already wrote plan.json, queue_new.jsonl, plateonly_stats.json, id_map.json into --out-dir (a run that was stopped in its last step): only copy the inputs and write the meta / disjointness files")
     a = ap.parse_args(argv)
     out = Path(a.out_dir)
     out.mkdir(parents=True, exist_ok=True)
-    with tempfile.TemporaryDirectory() as td:
-        run_planner(a, Path(td))
+    if not a.post_only:
+        with tempfile.TemporaryDirectory() as td:
+            run_planner(a, Path(td))
+    elif not (out / "plan.json").exists() or not ((out / "queue_new.jsonl").exists() or (out / "queue.jsonl").exists()):
+        raise SystemExit("--post-only: plan.json / queue_new.jsonl are missing in " + str(out))
     q = out / "queue_new.jsonl"
     if q.exists():
         shutil.move(str(q), str(out / "queue.jsonl"))

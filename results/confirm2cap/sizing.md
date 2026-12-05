@@ -19,8 +19,17 @@ Product of stages 2-3 (capture 1 + both repeats): lowest measured 0.8598, first-
 | 240 | 206.4 | 213.7 | 178.0 | 0.896643 | 0.997149 | 0.0005 |
 | 250 | 215.0 | 222.6 | 185.5 | 0.996422 | 0.99999 | 0.0192 |
 | 255 | 219.3 | 227.0 | 189.2 | 0.99961 | 1.0 | 0.0678 |
+| 260 | 223.6 | 231.5 | 192.9 | 0.999969 | 1.0 | 0.1746 |
 | 270 | 232.1 | 240.4 | 200.3 | 1.0 | 1.0 | 0.549 |
 | 280 | 240.7 | 249.3 | 207.7 | 1.0 | 1.0 | 0.8688 |
+
+Posterior predictive (Beta posteriors of the rates, fixed seed; P(accepted < target)):
+
+| reading of the capture-1 rate | n = 250 | n = 260 | n = 270 |
+|---|---|---|---|
+| first_set_capture1 (285 of 310) | 0.0109 (mean 219.7) | 0.0013 (mean 228.5) | 0.0001 (mean 237.3) |
+| validation_capture1_alone (95 of 107) | 0.1334 (mean 211.1) | 0.0394 (mean 219.5) | 0.0100 (mean 228.0) |
+| pooled_capture1 (380 of 417) | 0.0158 (mean 217.9) | 0.0019 (mean 226.7) | 0.0002 (mean 235.4) |
 
 GPU: generation 0.183 h per accepted scene, capture 1 0.190 h per render (first set; validation 0.121), repeats 0.136 h per render; scenes the chain starts for 270 accepted: 270.9; estimate 174.2 GPU-h.
 

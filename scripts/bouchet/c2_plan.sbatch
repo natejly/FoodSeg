@@ -16,8 +16,9 @@ module load miniconda >/dev/null 2>&1; source activate $P/envs/thesis
 export PYTHONPATH=$CODE:$CODE/pipeline; cd $CODE/pipeline
 echo "code $(cat $CODE/COMMIT) $(date -Is)"
 [ -e $OUT/plan/queue.jsonl ] && { echo "REFUSED: $OUT/plan/queue.jsonl exists (the plan is made once; move the directory away on purpose)"; exit 3; }
+[ -n "${POST_ONLY:-}" ] || [ -z "$(ls -A $OUT/plan 2>/dev/null)" ] || { echo "REFUSED: $OUT/plan is not empty (set POST_ONLY=1 to finish a run that was stopped in its last step)"; exit 3; }
 python -m tools.seal2_plan --out-dir $OUT/plan --pool $S/poolwide/v2/pool_v2_index.jsonl --split $S/nightgen2/inputs/SPLIT_v2b.json --split-v1 $S/nightgen2/inputs/SPLIT_v1.json --cache $S/nightgen2/inputs/prep_cache.json \
-  --families $S/nightgen2/plan/families.json --assets $S/nightgen2/plan/assets_confirm.jsonl --n-per-recipe ${N_PER_RECIPE:-150} --target ${TARGET:-270} \
+  --families $S/nightgen2/plan/families.json --assets $S/nightgen2/plan/assets_confirm.jsonl --n-per-recipe ${N_PER_RECIPE:-150} --target ${TARGET:-270} ${SKIP_PLATEABILITY:+--skip-plateability} ${POST_ONLY:+--post-only} \
   --used-queues $S/nightgen2/plan/queue.jsonl $S/poolwide/nightgen_v2/queue.jsonl $P/nightgen/queue.jsonl $P/nightgen/queue_v2.jsonl \
   --used-manifests $S/nightgen2/manifest.jsonl $P/nightgen/manifest.jsonl \
   --used-ids $OUT/plan_inputs/ids_in_use_scratch.txt $S/nightgen2/plan/plan.json $S/poolwide/nightgen_v2/plan.json $P/nightgen/plan.json

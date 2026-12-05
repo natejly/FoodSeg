@@ -31,6 +31,25 @@ def binom_sf(n: int, p: float, k: int) -> float:
     return sum(math.comb(n, i) * p ** i * (1 - p) ** (n - i) for i in range(k, n + 1))
 
 
+def posterior_predictive(t2: dict, rep_both: tuple, target: int, ns: list[int], draws: int = 200000, seed: int = 0) -> dict:
+    """P(accepted < target) and the mean for n generation-accepted scenes when the rates are UNCERTAIN: uniform-prior Beta posteriors of the capture-1 rate (three readings: the first set alone, the validation capture alone = the most pessimistic,
+    both pooled) and of the both-repeats rate, then a binomial draw.  Fixed seed, `draws` draws."""
+    import numpy as np
+    rng = np.random.default_rng(seed)
+    kc, nc = t2["confirm_set"]
+    kv, nv = t2["validation_set"]
+    readings = {"first_set_capture1": (kc, nc), "validation_capture1_alone": (kv, nv), "pooled_capture1": (kc + kv, nc + nv)}
+    out = {"draws": draws, "seed": seed, "repeats_both_pass": list(rep_both), "readings": {}}
+    pr = rng.beta(1 + rep_both[0], 1 + rep_both[1] - rep_both[0], draws)
+    for name, (k, n) in readings.items():
+        pc = rng.beta(1 + k, 1 + n - k, draws)
+        out["readings"][name] = {"capture1": [k, n]}
+        for m in ns:
+            acc = rng.binomial(m, pc * pr)
+            out["readings"][name][str(m)] = {"mean": float(acc.mean()), "p_below_target": float((acc < target).mean())}
+    return out
+
+
 def read_tsv_col(p: Path, col: int) -> list[float]:
     return [float(ln.split("\t")[col]) for ln in p.read_text().splitlines() if ln.strip()]
 
@@ -80,9 +99,10 @@ def main(argv=None) -> int:
     p_cap_conf = (t2["confirm_set"][0] / t2["confirm_set"][1]) * (rep_both[0] / rep_both[1])
     p_cap_low = math.prod(rates[k]["wilson95"][0] for k in list(stages)[1:])
     table = []
-    for n in sorted({220, 230, 240, 250, 255, a.n, 270, 280}):
+    for n in sorted({220, 230, 240, 250, 255, 260, a.n, 270, 280}):
         table.append({"n_generated_accepted": n, "expected_all4_pessimistic_measured": round(n * p_cap, 1), "expected_all4_first_set_rates": round(n * p_cap_conf, 1), "expected_all4_wilson_lower": round(n * p_cap_low, 1),
                       "p_ge_target_pessimistic_measured": round(binom_sf(n, p_cap, a.target), 6), "p_ge_target_first_set_rates": round(binom_sf(n, p_cap_conf, a.target), 6), "p_ge_target_wilson_lower": round(binom_sf(n, p_cap_low, a.target), 4)})
+    post = posterior_predictive(t2, rep_both, a.target, sorted({250, 260, 270, a.n}))
     vt2 = statistics.mean(read_tsv_col(R / "results/valcap/render_times.tsv", 3)) / 3600
     vrep = statistics.mean(read_tsv_col(R / "results/valrep/render_times.tsv", 3)) / 3600
     c2h = a.confirm_t2_gpu_h / a.confirm_t2_renders
@@ -91,7 +111,7 @@ def main(argv=None) -> int:
            "scenes_started_for_n": round(started, 1), "estimate_gpu_h_total": round(a.n * (gen["gen_secs_mean"] / 3600) + a.n * c2h + 2 * a.n * vrep, 1),
            "note": "generation seconds = the accepted attempt of the first set's plate scenes (a failed attempt costs extra and is not in this mean); capture 1 at the FIRST set's (larger) per-render cost; repeats at the validation repeats' per-render cost"}
     res = {"target_all4": a.target, "n_chosen": a.n, "generation_first_set": gen, "stage_rates_lowest_measured": rates, "product_lowest_measured_of_stages_2_3": p_cap, "product_first_set_stages_2_3": p_cap_conf,
-           "product_wilson_lower_stages_2_3": p_cap_low, "product_lowest_measured_all_three_stages": p_meas, "product_first_set_all_three": p_conf, "table": table, "gpu": gpu,
+           "product_wilson_lower_stages_2_3": p_cap_low, "product_lowest_measured_all_three_stages": p_meas, "product_first_set_all_three": p_conf, "table": table, "posterior_predictive": post, "gpu": gpu,
            "inputs": ["results/confirmcap/primary/confirmcap_summary.json", "results/valcap/valcap_summary.json", "results/valrep/valrep_summary.json", "results/valcap/render_times.tsv", "results/valrep/render_times.tsv",
                       "the nightgen2 manifest (counts and gen.secs only)"]}
     out = Path(a.out)
@@ -109,6 +129,9 @@ def main(argv=None) -> int:
           "| generation-accepted scenes | expected all-four, lowest measured | expected, first-set rates | expected, Wilson lower | P(>= target), lowest measured | P(>= target), first-set rates | P(>= target), Wilson lower |", "|---|---|---|---|---|---|---|"]
     for t in table:
         L.append(f"| {t['n_generated_accepted']} | {t['expected_all4_pessimistic_measured']} | {t['expected_all4_first_set_rates']} | {t['expected_all4_wilson_lower']} | {t['p_ge_target_pessimistic_measured']} | {t['p_ge_target_first_set_rates']} | {t['p_ge_target_wilson_lower']} |")
+    L += ["", "Posterior predictive (Beta posteriors of the rates, fixed seed; P(accepted < target)):", "", "| reading of the capture-1 rate | " + " | ".join(f"n = {m}" for m in sorted({250, 260, 270, a.n})) + " |", "|---|" + "---|" * len(sorted({250, 260, 270, a.n}))]
+    for name, v in post["readings"].items():
+        L.append(f"| {name} ({v['capture1'][0]} of {v['capture1'][1]}) | " + " | ".join(f"{v[str(m)]['p_below_target']:.4f} (mean {v[str(m)]['mean']:.1f})" for m in sorted({250, 260, 270, a.n})) + " |")
     L += ["", f"GPU: generation {gpu['generation_h_per_accepted_scene_mean']:.3f} h per accepted scene, capture 1 {gpu['capture1_h_per_render_first_set']:.3f} h per render (first set; validation {gpu['capture1_h_per_render_validation']:.3f}), repeats {gpu['repeat_h_per_render_validation']:.3f} h per render; "
           f"scenes the chain starts for {a.n} accepted: {gpu['scenes_started_for_n']}; estimate {gpu['estimate_gpu_h_total']} GPU-h.", "", gpu["note"]]
     (out / "sizing.md").write_text("\n".join(L) + "\n")

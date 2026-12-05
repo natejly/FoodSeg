@@ -27,6 +27,70 @@
   "the nightgen2 manifest (counts and gen.secs only)"
  ],
  "n_chosen": 270,
+ "posterior_predictive": {
+  "draws": 200000,
+  "readings": {
+   "first_set_capture1": {
+    "250": {
+     "mean": 219.70778,
+     "p_below_target": 0.010945
+    },
+    "260": {
+     "mean": 228.50308,
+     "p_below_target": 0.001295
+    },
+    "270": {
+     "mean": 237.286655,
+     "p_below_target": 0.00012
+    },
+    "capture1": [
+     285,
+     310
+    ]
+   },
+   "pooled_capture1": {
+    "250": {
+     "mean": 217.94416,
+     "p_below_target": 0.015835
+    },
+    "260": {
+     "mean": 226.68024,
+     "p_below_target": 0.00187
+    },
+    "270": {
+     "mean": 235.39272,
+     "p_below_target": 0.000235
+    },
+    "capture1": [
+     380,
+     417
+    ]
+   },
+   "validation_capture1_alone": {
+    "250": {
+     "mean": 211.077575,
+     "p_below_target": 0.133445
+    },
+    "260": {
+     "mean": 219.53947,
+     "p_below_target": 0.03939
+    },
+    "270": {
+     "mean": 227.95575,
+     "p_below_target": 0.009995
+    },
+    "capture1": [
+     95,
+     107
+    ]
+   }
+  },
+  "repeats_both_pass": [
+   92,
+   95
+  ],
+  "seed": 0
+ },
  "product_first_set_all_three": 0.887459807073955,
  "product_first_set_stages_2_3": 0.8903225806451612,
  "product_lowest_measured_all_three_stages": 0.857048411815969,
@@ -135,6 +199,15 @@
    "p_ge_target_first_set_rates": 1.0,
    "p_ge_target_pessimistic_measured": 0.99961,
    "p_ge_target_wilson_lower": 0.0678
+  },
+  {
+   "expected_all4_first_set_rates": 231.5,
+   "expected_all4_pessimistic_measured": 223.6,
+   "expected_all4_wilson_lower": 192.9,
+   "n_generated_accepted": 260,
+   "p_ge_target_first_set_rates": 1.0,
+   "p_ge_target_pessimistic_measured": 0.999969,
+   "p_ge_target_wilson_lower": 0.1746
   },
   {
    "expected_all4_first_set_rates": 240.4,
