@@ -139,3 +139,11 @@ def test_scorer_clusters_sam_rows_by_scene_category_not_by_name():
     bad.loc[bad.index[0], "category"] = "food"
     with pytest.raises(ValueError, match="category"):
         VT.score_items(bad, frozen, "DEV", B=200, pops=["all"], split_table=sp)
+
+
+def test_a7_numbers_check_tool_finds_no_mismatch_in_the_committed_files():
+    from tools import voldial_a7_check as A7
+    res = A7.check(ROOT)
+    assert res["n_checks"] >= 64 and res["n_mismatch"] == 0, res["mismatches"]
+    t2 = res["procedure_t2_t6"]["T2|all"]
+    assert t2["ranked_all_rows_passing_g1_in_sample"] == 0 and t2["rule_with_guards_first_candidates_ranked_csv"] == []
