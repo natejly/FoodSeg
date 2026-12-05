@@ -4,7 +4,7 @@
     python -m eval.s3deasy_views sam --items ITEMS.csv --replay ROOT --out VIEWS [--k 12] [--shard i --nshards n]
 
 LIST: lines `scene<TAB>scan_dir` (the iphone_v2 scan: its RGB frames, its depth for the SAM 3D pointmap, its ground-truth masks `gt/masks`).  ITEMS.csv: columns `scene,item_id,scan_dir` (the scored SAM
-instance of each scene, from round 1's SAM rows); ROOT/<scene>/masks_sam/<frame>.png are the label maps of the replay of the SAM 3 dump (`eval.s3deasy_stock`).
+instance of each scene, from round 1's SAM rows); ROOT/<scene>/run1/masks_sam/<frame>.png are the label maps of the replay of the SAM 3 dump (`eval.s3deasy_stock` captures of the cell, ROOT = captures/<celltag>).
 
 The frame rule is the midterm's 12-frame rule (`sam3d_real_more.sbatch`: build_views.py --n 12 --even --elev 15 80), applied to the masks of the arm, with the area tiers of 0.9.3:
   candidates = frames with normal tracking and a non-empty item mask whose mask (960 x 720) does not touch the border (12 px) and whose camera elevation is in [15, 80] degrees (up = +y, the gravity axis of the
@@ -179,7 +179,7 @@ def run_sam(items: list[dict], replay: Path, out: Path, k: int) -> None:
         if rec.exists():
             continue
         try:
-            md = replay / scene / "masks_sam"
+            md = replay / scene / "run1" / "masks_sam"                                  # run 1 of the cell = the stock run (volume auto); eval.s3deasy_stock layout
             names = json.loads((md / "instances.json").read_text())
             name = str(names.get(str(iid), {}).get("name", "item"))
 

@@ -166,7 +166,7 @@ def test_a_scene_of_the_sealed_block_is_refused(tmp_path):
 
 def test_sam_views_use_the_replay_masks_of_the_named_instance(tmp_path):
     sd = make_scan(tmp_path, elevs=[55.0] * 24, side_px=60)
-    replay = tmp_path / "replay" / "s998124" / "masks_sam"
+    replay = tmp_path / "replay" / "s998124" / "run1" / "masks_sam"
     replay.mkdir(parents=True)
     for i in range(24):
         m = np.zeros((72, 96), np.uint8)
