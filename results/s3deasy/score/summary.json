@@ -1,0 +1,2094 @@
+{
+ "B": 10000,
+ "errors": {},
+ "verdict": {
+  "context": "GT masks, rung B, T0, 46 DEV items per sensor, population all",
+  "label": "WORSE",
+  "improves": false,
+  "wrong_side": true,
+  "c1": false,
+  "c2": false,
+  "c3": false,
+  "failed": [],
+  "chain_diff": null,
+  "diff": 3.7955006295101708,
+  "diff_lo": 0.01246675261869612,
+  "diff_hi": 10.926860643296614,
+  "signed": {
+   "ip": 5.344217801966238,
+   "v3b": -1.9700061735491263
+  },
+  "score": 11.462732289943403,
+  "plane_score": 7.667231660433233,
+  "chosen_on_gt": null,
+  "chain": null,
+  "folds_no_candidate": 10,
+  "folds": 21
+ },
+ "verdict_readouts": {
+  "all46/ge20": {
+   "label": "NULL",
+   "improves": false,
+   "wrong_side": false,
+   "c1": false,
+   "c2": true,
+   "c3": false,
+   "failed": [],
+   "chain_diff": null,
+   "diff": 2.210887655975597,
+   "diff_lo": -0.8405941423557621,
+   "diff_hi": 8.732630371946337,
+   "score": 8.108021424043262,
+   "plane_score": 5.897133768067665,
+   "chosen_insample": "S_hid|w0.75",
+   "n_ip": 37
+  },
+  "without6/all": {
+   "label": "WORSE",
+   "improves": false,
+   "wrong_side": true,
+   "c1": false,
+   "c2": false,
+   "c3": false,
+   "failed": [],
+   "chain_diff": null,
+   "diff": 7.962732330178628,
+   "diff_lo": 2.056625584355332,
+   "diff_hi": 11.851299139227043,
+   "score": 16.087722027783713,
+   "plane_score": 8.124989697605084,
+   "chosen_insample": null,
+   "n_ip": 40
+  },
+  "without6/ge20": {
+   "label": "WORSE",
+   "improves": false,
+   "wrong_side": true,
+   "c1": false,
+   "c2": false,
+   "c3": false,
+   "failed": [],
+   "chain_diff": null,
+   "diff": 5.413908108930748,
+   "diff_lo": 1.7720723463218686,
+   "diff_hi": 12.106923461059752,
+   "score": 11.311041876998413,
+   "plane_score": 5.897133768067665,
+   "chosen_insample": null,
+   "n_ip": 31
+  }
+ },
+ "fixed_arm": {
+  "gt/B": null,
+  "sam/B": null,
+  "gt/P": null,
+  "gt/NP": null
+ },
+ "selection": {
+  "gt/B/all46/all": {
+   "insample_guarded": null,
+   "insample_unguarded": "S_mid|w0.75",
+   "n_admissible": 0,
+   "admissible": [],
+   "best_score_candidate": "S_mid|w0.75",
+   "best_score": 5.829466374194897,
+   "signed_best": {
+    "ip": 1.1610593515696024,
+    "v3b": 0.091001581092903
+   },
+   "loco": {
+    "median": {
+     "ip": 10.698048566822477,
+     "v3b": 11.462732289943403
+    },
+    "score": 11.462732289943403,
+    "score_lo": 7.12157666052418,
+    "score_hi": 22.504519877584393,
+    "signed": {
+     "ip": 5.344217801966238,
+     "v3b": -1.9700061735491263
+    },
+    "p90": {
+     "ip": 43.43857121180949,
+     "v3b": 40.64082287274368
+    },
+    "plane_score": 7.667231660433233,
+    "diff": 3.7955006295101708,
+    "diff_lo": 0.01246675261869612,
+    "diff_hi": 10.926860643296614,
+    "g1": false,
+    "g2": false,
+    "folds": 21,
+    "folds_no_candidate": 10,
+    "chosen": {
+     "apple": "S_hid|w0.75",
+     "asparagus": "S_hid|w0.25",
+     "broccoli": "stock|stock",
+     "carrot": "S_mid|w0.75",
+     "chicken breast": "stock|stock",
+     "chicken thighs": "stock|stock",
+     "cucumber": "stock|stock",
+     "edamame": "S_hid|w0.75",
+     "green bean": "stock|stock",
+     "kiwi": "stock|stock",
+     "lemon": "S_hid|w0.75",
+     "lime": "S_hid|w0.75",
+     "lobster": "stock|stock",
+     "melons": "S_hid|w0.25",
+     "onion": "stock|stock",
+     "peach": "stock|stock",
+     "pork chop": "S_hid|w0.25",
+     "strawberry": "S_hid|w0.75",
+     "sweet potato": "stock|stock",
+     "tomato slice": "S_hid|w0.75",
+     "yeast bread": "S_hid|w0.75"
+    },
+    "n": {
+     "ip": 46,
+     "v3b": 46
+    }
+   },
+   "loco_unguarded": {
+    "median": {
+     "ip": 5.829466374194897,
+     "v3b": 5.308237283832204
+    },
+    "score": 5.829466374194897,
+    "score_lo": 3.9473671820988483,
+    "score_hi": 11.06451003023867,
+    "signed": {
+     "ip": 1.1610593515696024,
+     "v3b": 0.091001581092903
+    },
+    "p90": {
+     "ip": 26.184990091533653,
+     "v3b": 26.016168414442127
+    },
+    "plane_score": 7.667231660433233,
+    "diff": -1.8377652862383353,
+    "diff_lo": -3.2005820573399033,
+    "diff_hi": 0.962302764419111,
+    "g1": true,
+    "g2": false,
+    "folds": 21,
+    "folds_no_candidate": 0,
+    "chosen": {
+     "apple": "S_mid|w0.75",
+     "asparagus": "S_mid|w0.75",
+     "broccoli": "S_mid|w0.75",
+     "carrot": "S_mid|w0.75",
+     "chicken breast": "S_mid|w0.75",
+     "chicken thighs": "S_mid|w0.75",
+     "cucumber": "S_mid|w0.75",
+     "edamame": "S_mid|w0.75",
+     "green bean": "S_mid|w0.75",
+     "kiwi": "S_mid|w0.75",
+     "lemon": "S_mid|w0.75",
+     "lime": "S_mid|w0.75",
+     "lobster": "S_mid|w0.75",
+     "melons": "S_mid|w0.75",
+     "onion": "S_mid|w0.75",
+     "peach": "S_mid|w0.75",
+     "pork chop": "S_mid|w0.75",
+     "strawberry": "S_mid|w0.75",
+     "sweet potato": "S_mid|w0.75",
+     "tomato slice": "S_mid|w0.75",
+     "yeast bread": "S_mid|w0.75"
+    },
+    "n": {
+     "ip": 46,
+     "v3b": 46
+    }
+   }
+  },
+  "gt/B/all46/ge20": {
+   "insample_guarded": "S_hid|w0.75",
+   "insample_unguarded": "S_mid|w0.75",
+   "n_admissible": 1,
+   "admissible": [
+    "S_hid|w0.75"
+   ],
+   "best_score_candidate": "S_mid|w0.75",
+   "best_score": 5.531544577942696,
+   "signed_best": {
+    "ip": 1.2318923705700924,
+    "v3b": 1.4044214237830297
+   },
+   "loco": {
+    "median": {
+     "ip": 8.108021424043262,
+     "v3b": 7.329419136130288
+    },
+    "score": 8.108021424043262,
+    "score_lo": 4.0932425826670915,
+    "score_hi": 18.087586458694037,
+    "signed": {
+     "ip": 0.15410327493428586,
+     "v3b": -0.5080158894990262
+    },
+    "p90": {
+     "ip": 31.278628359823976,
+     "v3b": 23.951207337508365
+    },
+    "plane_score": 5.897133768067665,
+    "diff": 2.210887655975597,
+    "diff_lo": -0.8405941423557621,
+    "diff_hi": 8.732630371946337,
+    "g1": true,
+    "g2": true,
+    "folds": 18,
+    "folds_no_candidate": 2,
+    "chosen": {
+     "apple": "S_hid|w0.75",
+     "broccoli": "S_hid|w0.75",
+     "carrot": "S_hid|w0.5",
+     "chicken breast": "stock|stock",
+     "chicken thighs": "stock|stock",
+     "cucumber": "S_hid|w0.75",
+     "kiwi": "S_hid|w0.75",
+     "lemon": "S_hid|w0.5",
+     "lime": "S_hid|w0.5",
+     "lobster": "S_hid|w0.75",
+     "melons": "S_hid|w0.75",
+     "onion": "S_hid|w0.75",
+     "peach": "S_hid|w0.75",
+     "pork chop": "S_hid|w0.5",
+     "strawberry": "S_hid|w0.5",
+     "sweet potato": "S_hid|w0.75",
+     "tomato slice": "S_hid|w0.75",
+     "yeast bread": "S_hid|w0.5"
+    },
+    "n": {
+     "ip": 37,
+     "v3b": 37
+    }
+   },
+   "loco_unguarded": {
+    "median": {
+     "ip": 5.531544577942696,
+     "v3b": 4.6431808220270385
+    },
+    "score": 5.531544577942696,
+    "score_lo": 3.841219537753886,
+    "score_hi": 8.554784268708111,
+    "signed": {
+     "ip": 1.2318923705700924,
+     "v3b": 1.4044214237830297
+    },
+    "p90": {
+     "ip": 25.19417018748654,
+     "v3b": 20.523925466927277
+    },
+    "plane_score": 5.897133768067665,
+    "diff": -0.36558919012496904,
+    "diff_lo": -3.061012310803652,
+    "diff_hi": 1.426642431228771,
+    "g1": true,
+    "g2": false,
+    "folds": 18,
+    "folds_no_candidate": 0,
+    "chosen": {
+     "apple": "S_mid|w0.75",
+     "broccoli": "S_mid|w0.75",
+     "carrot": "S_mid|w0.75",
+     "chicken breast": "S_mid|w0.75",
+     "chicken thighs": "S_mid|w0.75",
+     "cucumber": "S_mid|w0.75",
+     "kiwi": "S_mid|w0.75",
+     "lemon": "S_mid|w0.75",
+     "lime": "S_mid|w0.75",
+     "lobster": "S_mid|w0.75",
+     "melons": "S_mid|w0.75",
+     "onion": "S_mid|w0.75",
+     "peach": "S_mid|w0.75",
+     "pork chop": "S_mid|w0.75",
+     "strawberry": "S_mid|w0.75",
+     "sweet potato": "S_mid|w0.75",
+     "tomato slice": "S_mid|w0.75",
+     "yeast bread": "S_mid|w0.75"
+    },
+    "n": {
+     "ip": 37,
+     "v3b": 37
+    }
+   }
+  },
+  "gt/B/without6/all": {
+   "insample_guarded": null,
+   "insample_unguarded": "S_mid|w0.75",
+   "n_admissible": 0,
+   "admissible": [],
+   "best_score_candidate": "S_mid|w0.75",
+   "best_score": 5.898872397248779,
+   "signed_best": {
+    "ip": 0.7733938962956999,
+    "v3b": -0.7492673999905782
+   },
+   "loco": {
+    "median": {
+     "ip": 16.087722027783713,
+     "v3b": 12.879972363367791
+    },
+    "score": 16.087722027783713,
+    "score_lo": 10.532184929604998,
+    "score_hi": 23.486903268047524,
+    "signed": {
+     "ip": 11.739068979465507,
+     "v3b": 10.39242865723563
+    },
+    "p90": {
+     "ip": 41.12898020637318,
+     "v3b": 47.553159953895054
+    },
+    "plane_score": 8.124989697605084,
+    "diff": 7.962732330178628,
+    "diff_lo": 2.056625584355332,
+    "diff_hi": 11.851299139227043,
+    "g1": false,
+    "g2": false,
+    "folds": 20,
+    "folds_no_candidate": 18,
+    "chosen": {
+     "apple": "stock|stock",
+     "asparagus": "S_hid|w0.25",
+     "broccoli": "stock|stock",
+     "carrot": "S_mid|w0.75",
+     "chicken breast": "stock|stock",
+     "chicken thighs": "stock|stock",
+     "cucumber": "stock|stock",
+     "edamame": "stock|stock",
+     "green bean": "stock|stock",
+     "kiwi": "stock|stock",
+     "lemon": "stock|stock",
+     "lime": "stock|stock",
+     "melons": "stock|stock",
+     "onion": "stock|stock",
+     "peach": "stock|stock",
+     "pork chop": "stock|stock",
+     "strawberry": "stock|stock",
+     "sweet potato": "stock|stock",
+     "tomato slice": "stock|stock",
+     "yeast bread": "stock|stock"
+    },
+    "n": {
+     "ip": 40,
+     "v3b": 40
+    }
+   },
+   "loco_unguarded": {
+    "median": {
+     "ip": 5.898872397248779,
+     "v3b": 5.773902625383381
+    },
+    "score": 5.898872397248779,
+    "score_lo": 3.9473671820988483,
+    "score_hi": 11.862631426637684,
+    "signed": {
+     "ip": 0.7733938962956999,
+     "v3b": -0.7492673999905782
+    },
+    "p90": {
+     "ip": 27.22680552794156,
+     "v3b": 27.319704043498636
+    },
+    "plane_score": 8.124989697605084,
+    "diff": -2.2261173003563055,
+    "diff_lo": -3.3040992316017057,
+    "diff_hi": 1.0793228882552182,
+    "g1": true,
+    "g2": false,
+    "folds": 20,
+    "folds_no_candidate": 0,
+    "chosen": {
+     "apple": "S_mid|w0.75",
+     "asparagus": "S_mid|w0.75",
+     "broccoli": "S_mid|w0.75",
+     "carrot": "S_mid|w0.75",
+     "chicken breast": "S_mid|w0.75",
+     "chicken thighs": "S_mid|w0.75",
+     "cucumber": "S_mid|w0.75",
+     "edamame": "S_mid|w0.75",
+     "green bean": "S_mid|w0.75",
+     "kiwi": "S_mid|w0.75",
+     "lemon": "S_mid|w0.75",
+     "lime": "S_mid|w0.75",
+     "melons": "S_mid|w0.75",
+     "onion": "S_mid|w0.75",
+     "peach": "S_mid|w0.75",
+     "pork chop": "S_mid|w0.75",
+     "strawberry": "S_mid|w0.75",
+     "sweet potato": "S_mid|w0.75",
+     "tomato slice": "S_mid|w0.75",
+     "yeast bread": "S_mid|w0.75"
+    },
+    "n": {
+     "ip": 40,
+     "v3b": 40
+    }
+   }
+  },
+  "gt/B/without6/ge20": {
+   "insample_guarded": null,
+   "insample_unguarded": "S_mid|w0.75",
+   "n_admissible": 0,
+   "admissible": [],
+   "best_score_candidate": "S_mid|w0.75",
+   "best_score": 5.81376603041242,
+   "signed_best": {
+    "ip": 0.8106439676800592,
+    "v3b": 1.4044214237830297
+   },
+   "loco": {
+    "median": {
+     "ip": 11.311041876998413,
+     "v3b": 11.152481742098066
+    },
+    "score": 11.311041876998413,
+    "score_lo": 8.027621979936411,
+    "score_hi": 19.834131704540905,
+    "signed": {
+     "ip": 10.919150724646475,
+     "v3b": 11.152481742098066
+    },
+    "p90": {
+     "ip": 40.32471150506917,
+     "v3b": 22.63388718712213
+    },
+    "plane_score": 5.897133768067665,
+    "diff": 5.413908108930748,
+    "diff_lo": 1.7720723463218686,
+    "diff_hi": 12.106923461059752,
+    "g1": false,
+    "g2": true,
+    "folds": 17,
+    "folds_no_candidate": 14,
+    "chosen": {
+     "apple": "S_hid|w0.75",
+     "broccoli": "stock|stock",
+     "carrot": "stock|stock",
+     "chicken breast": "stock|stock",
+     "chicken thighs": "stock|stock",
+     "cucumber": "stock|stock",
+     "kiwi": "stock|stock",
+     "lemon": "stock|stock",
+     "lime": "stock|stock",
+     "melons": "S_hid|w0.75",
+     "onion": "stock|stock",
+     "peach": "stock|stock",
+     "pork chop": "stock|stock",
+     "strawberry": "stock|stock",
+     "sweet potato": "stock|stock",
+     "tomato slice": "stock|stock",
+     "yeast bread": "S_hid|w0.75"
+    },
+    "n": {
+     "ip": 31,
+     "v3b": 31
+    }
+   },
+   "loco_unguarded": {
+    "median": {
+     "ip": 5.845166717977374,
+     "v3b": 5.184225034969143
+    },
+    "score": 5.845166717977374,
+    "score_lo": 3.841219537753886,
+    "score_hi": 11.06451003023867,
+    "signed": {
+     "ip": 0.7361438249113407,
+     "v3b": 1.4044214237830297
+    },
+    "p90": {
+     "ip": 25.547769298197,
+     "v3b": 22.809435198174107
+    },
+    "plane_score": 5.897133768067665,
+    "diff": -0.051967050090290456,
+    "diff_lo": -3.1100452388525035,
+    "diff_hi": 2.731636007662175,
+    "g1": true,
+    "g2": false,
+    "folds": 17,
+    "folds_no_candidate": 0,
+    "chosen": {
+     "apple": "S_mid|w0.75",
+     "broccoli": "S_mid|w0.75",
+     "carrot": "S_mid|w0.75",
+     "chicken breast": "S_mid|w0.75",
+     "chicken thighs": "S_mid|w0.75",
+     "cucumber": "S_mid|w0.75",
+     "kiwi": "S_mid|w0.75",
+     "lemon": "S_mid|w0.75",
+     "lime": "S_mid|w0.75",
+     "melons": "S_mid|w0.75",
+     "onion": "S_mid|w0.75",
+     "peach": "S_mid|w0.75",
+     "pork chop": "S_mid|w0.75",
+     "strawberry": "S_mid|w0.75",
+     "sweet potato": "S_mid|w0.75",
+     "tomato slice": "S_hid",
+     "yeast bread": "S_mid|w0.75"
+    },
+    "n": {
+     "ip": 31,
+     "v3b": 31
+    }
+   }
+  },
+  "sam/B/all46/all": {
+   "insample_guarded": "S_hid|w0.5",
+   "insample_unguarded": "S_fuse|w0.75",
+   "n_admissible": 2,
+   "admissible": [
+    "S_hid|w0.5",
+    "S_hid|w0.75"
+   ],
+   "best_score_candidate": "S_fuse|w0.75",
+   "best_score": 7.047522684128185,
+   "signed_best": {
+    "ip": -1.8654808744959426,
+    "v3b": -3.37710906418152
+   },
+   "loco": {
+    "median": {
+     "ip": 9.146722460633049,
+     "v3b": 5.743540314399111
+    },
+    "score": 9.146722460633049,
+    "score_lo": 4.999249502587094,
+    "score_hi": 14.516570206394888,
+    "signed": {
+     "ip": 0.34801818581834176,
+     "v3b": -1.3947936095742604
+    },
+    "p90": {
+     "ip": 24.945607580884193,
+     "v3b": 22.472515821796506
+    },
+    "plane_score": 7.898473558019136,
+    "diff": 1.2482489026139127,
+    "diff_lo": -2.781948513040291,
+    "diff_hi": 3.6169401012969704,
+    "g1": true,
+    "g2": false,
+    "folds": 21,
+    "folds_no_candidate": 0,
+    "chosen": {
+     "apple": "S_hid|w0.75",
+     "asparagus": "S_hid|w0.5",
+     "broccoli": "S_hid|w0.5",
+     "carrot": "S_mid|w0.75",
+     "chicken breast": "S_hid|w0.5",
+     "chicken thighs": "S_hid|w0.5",
+     "cucumber": "S_hid|w0.5",
+     "edamame": "S_hid|w0.5",
+     "green bean": "S_hid|w0.5",
+     "kiwi": "S_hid|w0.5",
+     "lemon": "S_hid|w0.75",
+     "lime": "S_hid|w0.75",
+     "lobster": "S_hid|w0.5",
+     "melons": "S_hid|w0.75",
+     "onion": "S_hid|w0.5",
+     "peach": "S_hid|w0.75",
+     "pork chop": "S_hid|w0.75",
+     "strawberry": "S_hid|w0.5",
+     "sweet potato": "S_hid|w0.75",
+     "tomato slice": "S_hid|w0.75",
+     "yeast bread": "S_hid|w0.75"
+    },
+    "n": {
+     "ip": 46,
+     "v3b": 46
+    }
+   },
+   "loco_unguarded": {
+    "median": {
+     "ip": 10.194475015565374,
+     "v3b": 7.394580223075961
+    },
+    "score": 10.194475015565374,
+    "score_lo": 5.610630263082293,
+    "score_hi": 14.576127860461355,
+    "signed": {
+     "ip": -0.48360029256130505,
+     "v3b": -2.2401854569700195
+    },
+    "p90": {
+     "ip": 30.727908655740656,
+     "v3b": 26.812535350559386
+    },
+    "plane_score": 7.898473558019136,
+    "diff": 2.2960014575462377,
+    "diff_lo": -1.9945146646039553,
+    "diff_hi": 4.876639567397249,
+    "g1": false,
+    "g2": false,
+    "folds": 21,
+    "folds_no_candidate": 0,
+    "chosen": {
+     "apple": "S_mid|w0.75",
+     "asparagus": "S_fuse|w0.75",
+     "broccoli": "S_mid|w0.5",
+     "carrot": "S_fuse|w0.75",
+     "chicken breast": "S_fuse|w0.75",
+     "chicken thighs": "S_mid|w0.75",
+     "cucumber": "S_fuse|w0.75",
+     "edamame": "S_fuse|w0.75",
+     "green bean": "S_mid|w0.75",
+     "kiwi": "S_fuse|w0.75",
+     "lemon": "S_fuse|w0.75",
+     "lime": "S_fuse|w0.75",
+     "lobster": "S_fuse|w0.75",
+     "melons": "S_fuse|w0.75",
+     "onion": "S_fuse|w0.75",
+     "peach": "S_mid|w0.75",
+     "pork chop": "S_mid|w0.75",
+     "strawberry": "S_mid|w0.75",
+     "sweet potato": "S_fuse|w0.75",
+     "tomato slice": "S_fuse|w0.75",
+     "yeast bread": "S_fuse|w0.75"
+    },
+    "n": {
+     "ip": 46,
+     "v3b": 46
+    }
+   }
+  },
+  "sam/B/all46/ge20": {
+   "insample_guarded": "S_hid|w0.5",
+   "insample_unguarded": "S_fuse|w0.75",
+   "n_admissible": 2,
+   "admissible": [
+    "S_hid|w0.5",
+    "S_hid|w0.75"
+   ],
+   "best_score_candidate": "S_mid|w0.5",
+   "best_score": 6.294349644335837,
+   "signed_best": {
+    "ip": 4.272775579115126,
+    "v3b": 2.2880420440668363
+   },
+   "loco": {
+    "median": {
+     "ip": 7.233569072011674,
+     "v3b": 6.634517480857156
+    },
+    "score": 7.233569072011674,
+    "score_lo": 4.859687324769272,
+    "score_hi": 17.632692803682733,
+    "signed": {
+     "ip": 0.33193026677309256,
+     "v3b": -2.0519919231115287
+    },
+    "p90": {
+     "ip": 35.7038621118098,
+     "v3b": 25.04548701486711
+    },
+    "plane_score": 7.783407468368901,
+    "diff": -0.5498383963572273,
+    "diff_lo": -3.1938583877898026,
+    "diff_hi": 5.112085747876076,
+    "g1": false,
+    "g2": false,
+    "folds": 18,
+    "folds_no_candidate": 2,
+    "chosen": {
+     "apple": "S_hid|w0.5",
+     "broccoli": "stock|stock",
+     "carrot": "S_mid|w0.75",
+     "chicken breast": "S_hid|w0.75",
+     "chicken thighs": "stock|stock",
+     "cucumber": "S_hid|w0.5",
+     "kiwi": "S_hid|w0.5",
+     "lemon": "S_hid|w0.5",
+     "lime": "S_hid|w0.5",
+     "lobster": "S_hid|w0.75",
+     "melons": "S_hid|w0.5",
+     "onion": "S_hid|w0.5",
+     "peach": "S_hid|w0.5",
+     "pork chop": "S_hid|w0.75",
+     "strawberry": "S_hid|w0.5",
+     "sweet potato": "S_hid|w0.5",
+     "tomato slice": "S_hid|w0.5",
+     "yeast bread": "S_hid|w0.75"
+    },
+    "n": {
+     "ip": 37,
+     "v3b": 37
+    }
+   },
+   "loco_unguarded": {
+    "median": {
+     "ip": 9.296628332703813,
+     "v3b": 7.1061271777585935
+    },
+    "score": 9.296628332703813,
+    "score_lo": 7.138734822567828,
+    "score_hi": 11.199702005867085,
+    "signed": {
+     "ip": -0.03935328918568452,
+     "v3b": -2.051163861610838
+    },
+    "p90": {
+     "ip": 28.669471445296832,
+     "v3b": 18.4898684962896
+    },
+    "plane_score": 7.783407468368901,
+    "diff": 1.5132208643349117,
+    "diff_lo": -1.8819887285282348,
+    "diff_hi": 5.691838743754771,
+    "g1": false,
+    "g2": false,
+    "folds": 18,
+    "folds_no_candidate": 0,
+    "chosen": {
+     "apple": "S_hid|w0.5",
+     "broccoli": "S_mid|w0.5",
+     "carrot": "S_fuse|w0.75",
+     "chicken breast": "S_fuse|w0.75",
+     "chicken thighs": "S_mid|w0.5",
+     "cucumber": "S_fuse|w0.75",
+     "kiwi": "S_fuse|w0.75",
+     "lemon": "S_mid|w0.5",
+     "lime": "S_mid|w0.5",
+     "lobster": "S_mid|w0.5",
+     "melons": "S_fuse|w0.75",
+     "onion": "S_hid|w0.5",
+     "peach": "S_mid|w0.5",
+     "pork chop": "S_mid|w0.5",
+     "strawberry": "S_fuse|w0.75",
+     "sweet potato": "S_hid|w0.5",
+     "tomato slice": "S_fuse|w0.75",
+     "yeast bread": "S_fuse|w0.75"
+    },
+    "n": {
+     "ip": 37,
+     "v3b": 37
+    }
+   }
+  },
+  "sam/B/without6/all": {
+   "insample_guarded": "S_hid|w0.75",
+   "insample_unguarded": "S_mid|w0.75",
+   "n_admissible": 2,
+   "admissible": [
+    "S_hid|w0.5",
+    "S_hid|w0.75"
+   ],
+   "best_score_candidate": "S_mid|w0.75",
+   "best_score": 8.003302510832635,
+   "signed_best": {
+    "ip": 0.7224722207569698,
+    "v3b": -0.4571628262162414
+   },
+   "loco": {
+    "median": {
+     "ip": 9.456648015219997,
+     "v3b": 6.949216282084507
+    },
+    "score": 9.456648015219997,
+    "score_lo": 5.540703447822185,
+    "score_hi": 18.40040824894525,
+    "signed": {
+     "ip": 0.0892833367592242,
+     "v3b": -1.2041592065983544
+    },
+    "p90": {
+     "ip": 38.06731158496515,
+     "v3b": 31.25988507466878
+    },
+    "plane_score": 9.035981628016968,
+    "diff": 0.4206663872030294,
+    "diff_lo": -2.34862742749198,
+    "diff_hi": 6.23732233968752,
+    "g1": true,
+    "g2": false,
+    "folds": 20,
+    "folds_no_candidate": 2,
+    "chosen": {
+     "apple": "S_hid|w0.75",
+     "asparagus": "S_hid|w0.75",
+     "broccoli": "stock|stock",
+     "carrot": "S_mid|w0.75",
+     "chicken breast": "S_hid|w0.75",
+     "chicken thighs": "stock|stock",
+     "cucumber": "S_hid|w0.75",
+     "edamame": "S_hid|w0.75",
+     "green bean": "S_hid|w0.75",
+     "kiwi": "S_hid|w0.75",
+     "lemon": "S_hid|w0.75",
+     "lime": "S_hid|w0.75",
+     "melons": "S_hid|w0.75",
+     "onion": "S_hid|w0.75",
+     "peach": "S_hid|w0.75",
+     "pork chop": "S_hid|w0.75",
+     "strawberry": "S_hid|w0.75",
+     "sweet potato": "S_hid|w0.75",
+     "tomato slice": "S_hid|w0.75",
+     "yeast bread": "S_hid|w0.75"
+    },
+    "n": {
+     "ip": 40,
+     "v3b": 40
+    }
+   },
+   "loco_unguarded": {
+    "median": {
+     "ip": 10.986726161938861,
+     "v3b": 6.054319534383947
+    },
+    "score": 10.986726161938861,
+    "score_lo": 5.902654856933627,
+    "score_hi": 16.173435683236164,
+    "signed": {
+     "ip": -0.7792307241136779,
+     "v3b": -1.5909861191731234
+    },
+    "p90": {
+     "ip": 30.862284976727626,
+     "v3b": 30.467105971468506
+    },
+    "plane_score": 9.035981628016968,
+    "diff": 1.9507445339218936,
+    "diff_lo": -1.898258976225764,
+    "diff_hi": 5.876490785564831,
+    "g1": true,
+    "g2": false,
+    "folds": 20,
+    "folds_no_candidate": 0,
+    "chosen": {
+     "apple": "S_mid|w0.75",
+     "asparagus": "S_fuse|w0.75",
+     "broccoli": "S_fuse|w0.75",
+     "carrot": "S_fuse|w0.75",
+     "chicken breast": "S_mid|w0.75",
+     "chicken thighs": "S_mid|w0.5",
+     "cucumber": "S_mid|w0.75",
+     "edamame": "S_fuse|w0.75",
+     "green bean": "S_fuse|w0.75",
+     "kiwi": "S_mid|w0.75",
+     "lemon": "S_mid|w0.75",
+     "lime": "S_mid|w0.75",
+     "melons": "S_fuse|w0.75",
+     "onion": "S_fuse|w0.75",
+     "peach": "S_mid|w0.75",
+     "pork chop": "S_mid|w0.75",
+     "strawberry": "S_mid|w0.75",
+     "sweet potato": "S_hid|w0.75",
+     "tomato slice": "S_mid|w0.75",
+     "yeast bread": "S_ext|w0.75"
+    },
+    "n": {
+     "ip": 40,
+     "v3b": 40
+    }
+   }
+  },
+  "sam/B/without6/ge20": {
+   "insample_guarded": "S_hid|w0.75",
+   "insample_unguarded": "S_fuse|w0.75",
+   "n_admissible": 1,
+   "admissible": [
+    "S_hid|w0.75"
+   ],
+   "best_score_candidate": "S_hid|w0.5",
+   "best_score": 6.760610555358077,
+   "signed_best": {
+    "ip": 0.5861538526203124,
+    "v3b": -4.159363987480608
+   },
+   "loco": {
+    "median": {
+     "ip": 8.540546638437652,
+     "v3b": 7.263915083311858
+    },
+    "score": 8.540546638437652,
+    "score_lo": 4.0728821399113935,
+    "score_hi": 18.492311107731854,
+    "signed": {
+     "ip": -0.544217521158795,
+     "v3b": -1.8344152207250601
+    },
+    "p90": {
+     "ip": 39.33343203732005,
+     "v3b": 35.01332023264911
+    },
+    "plane_score": 7.783407468368901,
+    "diff": 0.7571391700687506,
+    "diff_lo": -3.567934464631671,
+    "diff_hi": 8.804486951410484,
+    "g1": true,
+    "g2": false,
+    "folds": 17,
+    "folds_no_candidate": 3,
+    "chosen": {
+     "apple": "S_hid|w0.5",
+     "broccoli": "stock|stock",
+     "carrot": "S_mid|w0.75",
+     "chicken breast": "stock|stock",
+     "chicken thighs": "stock|stock",
+     "cucumber": "S_hid|w0.75",
+     "kiwi": "S_hid|w0.75",
+     "lemon": "S_hid|w0.75",
+     "lime": "S_hid|w0.75",
+     "melons": "S_hid|w0.5",
+     "onion": "S_hid|w0.75",
+     "peach": "S_hid|w0.75",
+     "pork chop": "S_hid|w0.75",
+     "strawberry": "S_hid|w0.75",
+     "sweet potato": "S_hid|w0.75",
+     "tomato slice": "S_hid|w0.75",
+     "yeast bread": "S_hid|w0.75"
+    },
+    "n": {
+     "ip": 31,
+     "v3b": 31
+    }
+   },
+   "loco_unguarded": {
+    "median": {
+     "ip": 10.60619889982506,
+     "v3b": 7.1061271777585935
+    },
+    "score": 10.60619889982506,
+    "score_lo": 8.640978303691751,
+    "score_hi": 12.823217041712107,
+    "signed": {
+     "ip": -1.6087875641118028,
+     "v3b": -2.733468227133349
+    },
+    "p90": {
+     "ip": 24.513158897078995,
+     "v3b": 27.373474166111304
+    },
+    "plane_score": 7.783407468368901,
+    "diff": 2.8227914314561584,
+    "diff_lo": -1.87557939760441,
+    "diff_hi": 6.505409250533452,
+    "g1": false,
+    "g2": false,
+    "folds": 17,
+    "folds_no_candidate": 0,
+    "chosen": {
+     "apple": "S_hid|w0.5",
+     "broccoli": "S_fuse|w0.75",
+     "carrot": "S_fuse|w0.75",
+     "chicken breast": "S_mid|w0.5",
+     "chicken thighs": "S_mid|w0.5",
+     "cucumber": "S_fuse|w0.75",
+     "kiwi": "S_fuse|w0.75",
+     "lemon": "S_mid|w0.5",
+     "lime": "S_fuse|w0.75",
+     "melons": "S_fuse|w0.75",
+     "onion": "S_fuse|w0.75",
+     "peach": "S_mid|w0.5",
+     "pork chop": "S_fuse|w0.75",
+     "strawberry": "S_fuse|w0.75",
+     "sweet potato": "S_fuse|w0.75",
+     "tomato slice": "S_hid",
+     "yeast bread": "S_fuse|w0.75"
+    },
+    "n": {
+     "ip": 31,
+     "v3b": 31
+    }
+   }
+  },
+  "gt/P/all46/all": {
+   "insample_guarded": null,
+   "insample_unguarded": "S_mid|w0.75",
+   "n_admissible": 0,
+   "admissible": [],
+   "best_score_candidate": "S_mid|w0.75",
+   "best_score": 5.674067731283617,
+   "signed_best": {
+    "ip": 1.4211473295983477,
+    "v3b": -2.817775537936642
+   },
+   "loco": {
+    "median": {
+     "ip": 12.546609180177384,
+     "v3b": 7.549420422130494
+    },
+    "score": 12.546609180177384,
+    "score_lo": 9.117331970293352,
+    "score_hi": 18.38927264798707,
+    "signed": {
+     "ip": 11.709367986531502,
+     "v3b": 5.488984428059626
+    },
+    "p90": {
+     "ip": 39.60740138737718,
+     "v3b": 43.22929327425466
+    },
+    "plane_score": 7.473314552034786,
+    "diff": 5.073294628142598,
+    "diff_lo": -0.014233252346483961,
+    "diff_hi": 9.924845042056191,
+    "g1": false,
+    "g2": true,
+    "folds": 21,
+    "folds_no_candidate": 20,
+    "chosen": {
+     "apple": "stock|stock",
+     "asparagus": "stock|stock",
+     "broccoli": "stock|stock",
+     "carrot": "stock|stock",
+     "chicken breast": "stock|stock",
+     "chicken thighs": "stock|stock",
+     "cucumber": "stock|stock",
+     "edamame": "stock|stock",
+     "green bean": "stock|stock",
+     "kiwi": "stock|stock",
+     "lemon": "stock|stock",
+     "lime": "stock|stock",
+     "lobster": "stock|stock",
+     "melons": "stock|stock",
+     "onion": "stock|stock",
+     "peach": "stock|stock",
+     "pork chop": "stock|stock",
+     "strawberry": "S_mid|w0.75",
+     "sweet potato": "stock|stock",
+     "tomato slice": "stock|stock",
+     "yeast bread": "stock|stock"
+    },
+    "n": {
+     "ip": 46,
+     "v3b": 46
+    }
+   },
+   "loco_unguarded": {
+    "median": {
+     "ip": 5.674067731283617,
+     "v3b": 5.230757404685984
+    },
+    "score": 5.674067731283617,
+    "score_lo": 4.0076883168340345,
+    "score_hi": 9.96458210773088,
+    "signed": {
+     "ip": 1.4211473295983477,
+     "v3b": -2.817775537936642
+    },
+    "p90": {
+     "ip": 24.636810324987735,
+     "v3b": 18.58046694048238
+    },
+    "plane_score": 7.473314552034786,
+    "diff": -1.7992468207511694,
+    "diff_lo": -3.7849514427451627,
+    "diff_hi": 1.0778606805092528,
+    "g1": false,
+    "g2": true,
+    "folds": 21,
+    "folds_no_candidate": 0,
+    "chosen": {
+     "apple": "S_mid|w0.75",
+     "asparagus": "S_mid|w0.75",
+     "broccoli": "S_mid|w0.75",
+     "carrot": "S_mid|w0.75",
+     "chicken breast": "S_mid|w0.75",
+     "chicken thighs": "S_mid|w0.75",
+     "cucumber": "S_mid|w0.75",
+     "edamame": "S_mid|w0.75",
+     "green bean": "S_mid|w0.75",
+     "kiwi": "S_mid|w0.75",
+     "lemon": "S_mid|w0.75",
+     "lime": "S_mid|w0.75",
+     "lobster": "S_mid|w0.75",
+     "melons": "S_mid|w0.75",
+     "onion": "S_mid|w0.75",
+     "peach": "S_mid|w0.75",
+     "pork chop": "S_mid|w0.75",
+     "strawberry": "S_mid|w0.75",
+     "sweet potato": "S_mid|w0.75",
+     "tomato slice": "S_mid|w0.75",
+     "yeast bread": "S_mid|w0.75"
+    },
+    "n": {
+     "ip": 46,
+     "v3b": 46
+    }
+   }
+  },
+  "gt/P/all46/ge20": {
+   "insample_guarded": "S_mid|w0.75",
+   "insample_unguarded": "S_mid|w0.75",
+   "n_admissible": 1,
+   "admissible": [
+    "S_mid|w0.75"
+   ],
+   "best_score_candidate": "S_mid|w0.75",
+   "best_score": 5.413969206236661,
+   "signed_best": {
+    "ip": 0.7589603594303317,
+    "v3b": -1.5489221826934954
+   },
+   "loco": {
+    "median": {
+     "ip": 7.676014608613413,
+     "v3b": 7.65506910725968
+    },
+    "score": 7.676014608613413,
+    "score_lo": 5.52992462700724,
+    "score_hi": 17.33249576752152,
+    "signed": {
+     "ip": 2.9018512728283428,
+     "v3b": -0.9715955636016698
+    },
+    "p90": {
+     "ip": 40.01536732756979,
+     "v3b": 22.45622547239644
+    },
+    "plane_score": 6.342703533967977,
+    "diff": 1.3333110746454366,
+    "diff_lo": -1.3286833697132128,
+    "diff_hi": 8.793442357644933,
+    "g1": false,
+    "g2": true,
+    "folds": 18,
+    "folds_no_candidate": 8,
+    "chosen": {
+     "apple": "S_mid|w0.75",
+     "broccoli": "stock|stock",
+     "carrot": "S_mid|w0.75",
+     "chicken breast": "stock|stock",
+     "chicken thighs": "stock|stock",
+     "cucumber": "S_mid|w0.75",
+     "kiwi": "S_mid|w0.75",
+     "lemon": "stock|stock",
+     "lime": "stock|stock",
+     "lobster": "stock|stock",
+     "melons": "S_mid|w0.75",
+     "onion": "S_mid|w0.75",
+     "peach": "stock|stock",
+     "pork chop": "S_mid|w0.75",
+     "strawberry": "S_mid|w0.75",
+     "sweet potato": "stock|stock",
+     "tomato slice": "S_mid|w0.75",
+     "yeast bread": "S_mid|w0.75"
+    },
+    "n": {
+     "ip": 37,
+     "v3b": 37
+    }
+   },
+   "loco_unguarded": {
+    "median": {
+     "ip": 5.413969206236661,
+     "v3b": 5.167385790568302
+    },
+    "score": 5.413969206236661,
+    "score_lo": 3.7963260232255953,
+    "score_hi": 9.056686520086673,
+    "signed": {
+     "ip": 0.7589603594303317,
+     "v3b": -1.5489221826934954
+    },
+    "p90": {
+     "ip": 21.373856805818555,
+     "v3b": 13.60312828099865
+    },
+    "plane_score": 6.342703533967977,
+    "diff": -0.9287343277313154,
+    "diff_lo": -3.2055235997596814,
+    "diff_hi": 1.436435393349397,
+    "g1": true,
+    "g2": true,
+    "folds": 18,
+    "folds_no_candidate": 0,
+    "chosen": {
+     "apple": "S_mid|w0.75",
+     "broccoli": "S_mid|w0.75",
+     "carrot": "S_mid|w0.75",
+     "chicken breast": "S_mid|w0.75",
+     "chicken thighs": "S_mid|w0.75",
+     "cucumber": "S_mid|w0.75",
+     "kiwi": "S_mid|w0.75",
+     "lemon": "S_mid|w0.75",
+     "lime": "S_mid|w0.75",
+     "lobster": "S_mid|w0.75",
+     "melons": "S_mid|w0.75",
+     "onion": "S_mid|w0.75",
+     "peach": "S_mid|w0.75",
+     "pork chop": "S_mid|w0.75",
+     "strawberry": "S_mid|w0.75",
+     "sweet potato": "S_mid|w0.75",
+     "tomato slice": "S_mid|w0.75",
+     "yeast bread": "S_mid|w0.75"
+    },
+    "n": {
+     "ip": 37,
+     "v3b": 37
+    }
+   }
+  },
+  "gt/P/without6/all": {
+   "insample_guarded": null,
+   "insample_unguarded": "S_mid|w0.75",
+   "n_admissible": 0,
+   "admissible": [],
+   "best_score_candidate": "S_mid|w0.75",
+   "best_score": 6.4460491039938805,
+   "signed_best": {
+    "ip": 1.4211473295983477,
+    "v3b": -2.817775537936642
+   },
+   "loco": {
+    "median": {
+     "ip": 12.083729961637077,
+     "v3b": 7.549420422130494
+    },
+    "score": 12.083729961637077,
+    "score_lo": 8.404282740516608,
+    "score_hi": 18.660709746336533,
+    "signed": {
+     "ip": 11.068225153621313,
+     "v3b": 5.363616995784992
+    },
+    "p90": {
+     "ip": 39.44558709591679,
+     "v3b": 42.88266374761687
+    },
+    "plane_score": 8.340109977933846,
+    "diff": 3.7436199837032316,
+    "diff_lo": -0.9724266689891249,
+    "diff_hi": 9.91558902814712,
+    "g1": false,
+    "g2": true,
+    "folds": 20,
+    "folds_no_candidate": 19,
+    "chosen": {
+     "apple": "stock|stock",
+     "asparagus": "stock|stock",
+     "broccoli": "stock|stock",
+     "carrot": "stock|stock",
+     "chicken breast": "stock|stock",
+     "chicken thighs": "stock|stock",
+     "cucumber": "stock|stock",
+     "edamame": "stock|stock",
+     "green bean": "stock|stock",
+     "kiwi": "stock|stock",
+     "lemon": "stock|stock",
+     "lime": "stock|stock",
+     "melons": "stock|stock",
+     "onion": "stock|stock",
+     "peach": "stock|stock",
+     "pork chop": "stock|stock",
+     "strawberry": "S_mid|w0.75",
+     "sweet potato": "stock|stock",
+     "tomato slice": "stock|stock",
+     "yeast bread": "stock|stock"
+    },
+    "n": {
+     "ip": 40,
+     "v3b": 40
+    }
+   },
+   "loco_unguarded": {
+    "median": {
+     "ip": 8.0174739134043,
+     "v3b": 7.665334610471997
+    },
+    "score": 8.0174739134043,
+    "score_lo": 5.8501352931442625,
+    "score_hi": 10.679897986331037,
+    "signed": {
+     "ip": 2.465071358545372,
+     "v3b": -2.90500249344949
+    },
+    "p90": {
+     "ip": 24.9849925025541,
+     "v3b": 18.039017916722365
+    },
+    "plane_score": 8.340109977933846,
+    "diff": -0.3226360645295454,
+    "diff_lo": -3.3732222073177347,
+    "diff_hi": 4.667029677998732,
+    "g1": false,
+    "g2": true,
+    "folds": 20,
+    "folds_no_candidate": 0,
+    "chosen": {
+     "apple": "S_mid|w0.75",
+     "asparagus": "S_mid|w0.75",
+     "broccoli": "S_mid|w0.75",
+     "carrot": "S_mid|w0.5",
+     "chicken breast": "S_mid|w0.75",
+     "chicken thighs": "S_mid|w0.75",
+     "cucumber": "S_mid|w0.75",
+     "edamame": "S_mid|w0.75",
+     "green bean": "S_mid|w0.75",
+     "kiwi": "S_mid|w0.5",
+     "lemon": "S_mid|w0.5",
+     "lime": "S_mid|w0.5",
+     "melons": "S_mid|w0.75",
+     "onion": "S_mid|w0.75",
+     "peach": "S_mid|w0.75",
+     "pork chop": "S_mid|w0.75",
+     "strawberry": "S_mid|w0.5",
+     "sweet potato": "S_mid|w0.75",
+     "tomato slice": "S_mid|w0.75",
+     "yeast bread": "S_fuse|w0.75"
+    },
+    "n": {
+     "ip": 40,
+     "v3b": 40
+    }
+   }
+  },
+  "gt/P/without6/ge20": {
+   "insample_guarded": "S_mid|w0.75",
+   "insample_unguarded": "S_mid|w0.75",
+   "n_admissible": 1,
+   "admissible": [
+    "S_mid|w0.75"
+   ],
+   "best_score_candidate": "S_mid|w0.5",
+   "best_score": 5.933801826373593,
+   "signed_best": {
+    "ip": 2.8746141831413006,
+    "v3b": -1.7064440986050309
+   },
+   "loco": {
+    "median": {
+     "ip": 8.03934746008025,
+     "v3b": 7.65506910725968
+    },
+    "score": 8.03934746008025,
+    "score_lo": 5.284643473020128,
+    "score_hi": 18.275372917712733,
+    "signed": {
+     "ip": 2.0550919986743015,
+     "v3b": -1.075648729633719
+    },
+    "p90": {
+     "ip": 39.405133523051695,
+     "v3b": 17.329596098285123
+    },
+    "plane_score": 6.342703533967977,
+    "diff": 1.6966439261122739,
+    "diff_lo": -1.5957392758091746,
+    "diff_hi": 10.142302785818533,
+    "g1": false,
+    "g2": true,
+    "folds": 17,
+    "folds_no_candidate": 7,
+    "chosen": {
+     "apple": "S_mid|w0.75",
+     "broccoli": "stock|stock",
+     "carrot": "S_mid|w0.75",
+     "chicken breast": "stock|stock",
+     "chicken thighs": "stock|stock",
+     "cucumber": "S_mid|w0.75",
+     "kiwi": "S_mid|w0.75",
+     "lemon": "stock|stock",
+     "lime": "stock|stock",
+     "melons": "S_mid|w0.75",
+     "onion": "S_mid|w0.75",
+     "peach": "stock|stock",
+     "pork chop": "S_mid|w0.75",
+     "strawberry": "S_mid|w0.75",
+     "sweet potato": "stock|stock",
+     "tomato slice": "S_mid|w0.75",
+     "yeast bread": "S_mid|w0.75"
+    },
+    "n": {
+     "ip": 31,
+     "v3b": 31
+    }
+   },
+   "loco_unguarded": {
+    "median": {
+     "ip": 7.701302347225829,
+     "v3b": 6.140123127906149
+    },
+    "score": 7.701302347225829,
+    "score_lo": 4.671359707469021,
+    "score_hi": 10.36613193759413,
+    "signed": {
+     "ip": 1.9968477806296667,
+     "v3b": -1.1940049168297195
+    },
+    "p90": {
+     "ip": 23.72632534619563,
+     "v3b": 14.423686021346253
+    },
+    "plane_score": 6.342703533967977,
+    "diff": 1.358598813257852,
+    "diff_lo": -3.251451503062288,
+    "diff_hi": 5.0337801885556015,
+    "g1": true,
+    "g2": true,
+    "folds": 17,
+    "folds_no_candidate": 0,
+    "chosen": {
+     "apple": "S_mid|w0.5",
+     "broccoli": "S_mid|w0.75",
+     "carrot": "S_mid|w0.5",
+     "chicken breast": "S_mid|w0.75",
+     "chicken thighs": "S_mid|w0.75",
+     "cucumber": "S_mid|w0.75",
+     "kiwi": "S_mid|w0.5",
+     "lemon": "S_mid|w0.75",
+     "lime": "S_mid|w0.5",
+     "melons": "S_mid|w0.75",
+     "onion": "S_mid|w0.75",
+     "peach": "S_mid|w0.75",
+     "pork chop": "S_mid|w0.75",
+     "strawberry": "S_mid|w0.5",
+     "sweet potato": "S_mid|w0.75",
+     "tomato slice": "S_mid|w0.75",
+     "yeast bread": "S_fuse|w0.75"
+    },
+    "n": {
+     "ip": 31,
+     "v3b": 31
+    }
+   }
+  },
+  "gt/NP/all46/all": {
+   "insample_guarded": "S_fuse|w0.75",
+   "insample_unguarded": "S_fuse|w0.75",
+   "n_admissible": 3,
+   "admissible": [
+    "S_fuse|w0.75",
+    "S_hid|w0.5",
+    "S_hid|w0.75"
+   ],
+   "best_score_candidate": "S_fuse|w0.75",
+   "best_score": 4.410004489317114,
+   "signed_best": {
+    "ip": -1.477647111171521,
+    "v3b": -1.477647111171521
+   },
+   "loco": {
+    "median": {
+     "ip": 5.84485080550397,
+     "v3b": 5.84485080550397
+    },
+    "score": 5.84485080550397,
+    "score_lo": 2.2971242043811415,
+    "score_hi": 9.62258124221471,
+    "signed": {
+     "ip": -1.7456196593341797,
+     "v3b": -1.7456196593341797
+    },
+    "p90": {
+     "ip": 15.154812707103172,
+     "v3b": 15.154812707103172
+    },
+    "plane_score": 5.656695216650565,
+    "diff": 0.18815558885340522,
+    "diff_lo": -2.986800085867016,
+    "diff_hi": 2.5229681530128194,
+    "g1": true,
+    "g2": true,
+    "folds": 21,
+    "folds_no_candidate": 0,
+    "chosen": {
+     "apple": "S_hid|w0.75",
+     "asparagus": "S_fuse|w0.75",
+     "broccoli": "S_fuse|w0.75",
+     "carrot": "S_fuse|w0.75",
+     "chicken breast": "S_fuse|w0.75",
+     "chicken thighs": "S_fuse|w0.75",
+     "cucumber": "S_fuse|w0.75",
+     "edamame": "S_fuse|w0.75",
+     "green bean": "S_fuse|w0.75",
+     "kiwi": "S_fuse|w0.75",
+     "lemon": "S_fuse|w0.75",
+     "lime": "S_fuse|w0.75",
+     "lobster": "S_fuse|w0.75",
+     "melons": "S_fuse|w0.75",
+     "onion": "S_fuse|w0.75",
+     "peach": "S_fuse|w0.75",
+     "pork chop": "S_fuse|w0.75",
+     "strawberry": "S_fuse|w0.75",
+     "sweet potato": "S_fuse|w0.75",
+     "tomato slice": "S_fuse|w0.75",
+     "yeast bread": "S_fuse|w0.75"
+    },
+    "n": {
+     "ip": 46,
+     "v3b": 46
+    }
+   },
+   "loco_unguarded": {
+    "median": {
+     "ip": 5.597870892599651,
+     "v3b": 5.597870892599651
+    },
+    "score": 5.597870892599651,
+    "score_lo": 3.148736307636637,
+    "score_hi": 8.888450838889112,
+    "signed": {
+     "ip": -0.6069311557821633,
+     "v3b": -0.6069311557821633
+    },
+    "p90": {
+     "ip": 13.452278040477806,
+     "v3b": 13.452278040477806
+    },
+    "plane_score": 5.656695216650565,
+    "diff": -0.058824324050913646,
+    "diff_lo": -2.7210400219757305,
+    "diff_hi": 2.503752222381534,
+    "g1": true,
+    "g2": true,
+    "folds": 21,
+    "folds_no_candidate": 0,
+    "chosen": {
+     "apple": "S_mid|w0.75",
+     "asparagus": "S_fuse|w0.75",
+     "broccoli": "S_fuse|w0.75",
+     "carrot": "S_mid|w0.75",
+     "chicken breast": "S_fuse|w0.75",
+     "chicken thighs": "S_fuse|w0.75",
+     "cucumber": "S_fuse|w0.75",
+     "edamame": "S_fuse|w0.75",
+     "green bean": "S_fuse|w0.75",
+     "kiwi": "S_fuse|w0.75",
+     "lemon": "S_fuse|w0.75",
+     "lime": "S_fuse|w0.75",
+     "lobster": "S_fuse|w0.75",
+     "melons": "S_fuse|w0.75",
+     "onion": "S_fuse|w0.75",
+     "peach": "S_mid|w0.75",
+     "pork chop": "S_mid|w0.75",
+     "strawberry": "S_mid|w0.75",
+     "sweet potato": "S_mid|w0.75",
+     "tomato slice": "S_fuse|w0.75",
+     "yeast bread": "S_fuse|w0.75"
+    },
+    "n": {
+     "ip": 46,
+     "v3b": 46
+    }
+   }
+  },
+  "gt/NP/all46/ge20": {
+   "insample_guarded": "S_fuse|w0.75",
+   "insample_unguarded": "S_fuse|w0.75",
+   "n_admissible": 6,
+   "admissible": [
+    "S_ext|w0.75",
+    "S_fuse|w0.5",
+    "S_fuse|w0.75",
+    "S_hid|w0.25",
+    "S_hid|w0.5",
+    "S_hid|w0.75"
+   ],
+   "best_score_candidate": "S_fuse|w0.75",
+   "best_score": 3.768705937525387,
+   "signed_best": {
+    "ip": -1.253073346927064,
+    "v3b": -1.253073346927064
+   },
+   "loco": {
+    "median": {
+     "ip": 3.768705937525387,
+     "v3b": 3.768705937525387
+    },
+    "score": 3.768705937525387,
+    "score_lo": 1.5049148659076108,
+    "score_hi": 9.62258124221471,
+    "signed": {
+     "ip": -1.253073346927064,
+     "v3b": -1.253073346927064
+    },
+    "p90": {
+     "ip": 13.34770174467009,
+     "v3b": 13.34770174467009
+    },
+    "plane_score": 5.116811333507246,
+    "diff": -1.3481053959818592,
+    "diff_lo": -3.1533039569943706,
+    "diff_hi": 2.7984243833964677,
+    "g1": true,
+    "g2": true,
+    "folds": 18,
+    "folds_no_candidate": 0,
+    "chosen": {
+     "apple": "S_fuse|w0.75",
+     "broccoli": "S_fuse|w0.75",
+     "carrot": "S_fuse|w0.75",
+     "chicken breast": "S_fuse|w0.75",
+     "chicken thighs": "S_fuse|w0.75",
+     "cucumber": "S_fuse|w0.75",
+     "kiwi": "S_fuse|w0.75",
+     "lemon": "S_fuse|w0.75",
+     "lime": "S_fuse|w0.75",
+     "lobster": "S_fuse|w0.75",
+     "melons": "S_fuse|w0.75",
+     "onion": "S_fuse|w0.75",
+     "peach": "S_fuse|w0.75",
+     "pork chop": "S_fuse|w0.75",
+     "strawberry": "S_fuse|w0.75",
+     "sweet potato": "S_fuse|w0.75",
+     "tomato slice": "S_fuse|w0.75",
+     "yeast bread": "S_fuse|w0.75"
+    },
+    "n": {
+     "ip": 37,
+     "v3b": 37
+    }
+   },
+   "loco_unguarded": {
+    "median": {
+     "ip": 3.768705937525387,
+     "v3b": 3.768705937525387
+    },
+    "score": 3.768705937525387,
+    "score_lo": 1.685622207296314,
+    "score_hi": 9.62258124221471,
+    "signed": {
+     "ip": -0.9596919907305901,
+     "v3b": -0.9596919907305901
+    },
+    "p90": {
+     "ip": 13.34770174467009,
+     "v3b": 13.34770174467009
+    },
+    "plane_score": 5.116811333507246,
+    "diff": -1.3481053959818592,
+    "diff_lo": -3.199941521939218,
+    "diff_hi": 2.7984243833964677,
+    "g1": true,
+    "g2": true,
+    "folds": 18,
+    "folds_no_candidate": 0,
+    "chosen": {
+     "apple": "S_mid|w0.75",
+     "broccoli": "S_fuse|w0.75",
+     "carrot": "S_fuse|w0.75",
+     "chicken breast": "S_fuse|w0.75",
+     "chicken thighs": "S_fuse|w0.75",
+     "cucumber": "S_fuse|w0.75",
+     "kiwi": "S_fuse|w0.75",
+     "lemon": "S_fuse|w0.75",
+     "lime": "S_fuse|w0.75",
+     "lobster": "S_fuse|w0.75",
+     "melons": "S_fuse|w0.75",
+     "onion": "S_fuse|w0.75",
+     "peach": "S_fuse|w0.75",
+     "pork chop": "S_fuse|w0.75",
+     "strawberry": "S_fuse|w0.75",
+     "sweet potato": "S_mid|w0.75",
+     "tomato slice": "S_fuse|w0.75",
+     "yeast bread": "S_fuse|w0.75"
+    },
+    "n": {
+     "ip": 37,
+     "v3b": 37
+    }
+   }
+  },
+  "gt/NP/without6/all": {
+   "insample_guarded": "S_hid|w0.75",
+   "insample_unguarded": "S_mid|w0.75",
+   "n_admissible": 2,
+   "admissible": [
+    "S_hid|w0.5",
+    "S_hid|w0.75"
+   ],
+   "best_score_candidate": "S_mid|w0.75",
+   "best_score": 5.046654502536427,
+   "signed_best": {
+    "ip": 3.780532357326069,
+    "v3b": 3.780532357326069
+   },
+   "loco": {
+    "median": {
+     "ip": 6.383449301697143,
+     "v3b": 6.383449301697143
+    },
+    "score": 6.383449301697143,
+    "score_lo": 2.841495696083007,
+    "score_hi": 12.39345509429845,
+    "signed": {
+     "ip": 1.0035708601489044,
+     "v3b": 1.0035708601489044
+    },
+    "p90": {
+     "ip": 17.62794837795493,
+     "v3b": 17.62794837795493
+    },
+    "plane_score": 6.806487398445107,
+    "diff": -0.42303809674796344,
+    "diff_lo": -1.4829573423000468,
+    "diff_hi": 3.0646793962333234,
+    "g1": true,
+    "g2": false,
+    "folds": 20,
+    "folds_no_candidate": 0,
+    "chosen": {
+     "apple": "S_hid|w0.75",
+     "asparagus": "S_hid|w0.75",
+     "broccoli": "S_hid|w0.75",
+     "carrot": "S_hid|w0.75",
+     "chicken breast": "S_hid|w0.75",
+     "chicken thighs": "S_hid|w0.75",
+     "cucumber": "S_hid|w0.75",
+     "edamame": "S_hid|w0.75",
+     "green bean": "S_hid|w0.75",
+     "kiwi": "S_hid|w0.75",
+     "lemon": "S_hid|w0.75",
+     "lime": "S_hid|w0.75",
+     "melons": "S_hid|w0.75",
+     "onion": "S_hid|w0.75",
+     "peach": "S_hid|w0.75",
+     "pork chop": "S_fuse|w0.75",
+     "strawberry": "S_hid|w0.75",
+     "sweet potato": "S_hid|w0.75",
+     "tomato slice": "S_hid|w0.75",
+     "yeast bread": "S_hid|w0.75"
+    },
+    "n": {
+     "ip": 40,
+     "v3b": 40
+    }
+   },
+   "loco_unguarded": {
+    "median": {
+     "ip": 6.820579379504768,
+     "v3b": 6.820579379504768
+    },
+    "score": 6.820579379504768,
+    "score_lo": 3.9964349899602856,
+    "score_hi": 10.647767138628309,
+    "signed": {
+     "ip": 2.005637995001422,
+     "v3b": 2.005637995001422
+    },
+    "p90": {
+     "ip": 18.825864603143728,
+     "v3b": 18.825864603143728
+    },
+    "plane_score": 6.806487398445107,
+    "diff": 0.014091981059660696,
+    "diff_lo": -1.7872288737901443,
+    "diff_hi": 3.003492047055926,
+    "g1": false,
+    "g2": false,
+    "folds": 20,
+    "folds_no_candidate": 0,
+    "chosen": {
+     "apple": "S_mid|w0.75",
+     "asparagus": "S_mid|w0.75",
+     "broccoli": "S_fuse|w0.75",
+     "carrot": "S_mid|w0.75",
+     "chicken breast": "S_mid|w0.75",
+     "chicken thighs": "S_mid|w0.75",
+     "cucumber": "S_mid|w0.75",
+     "edamame": "S_fuse|w0.75",
+     "green bean": "S_fuse|w0.75",
+     "kiwi": "S_mid|w0.75",
+     "lemon": "S_mid|w0.75",
+     "lime": "S_mid|w0.75",
+     "melons": "S_fuse|w0.75",
+     "onion": "S_fuse|w0.75",
+     "peach": "S_mid|w0.75",
+     "pork chop": "S_fuse|w0.75",
+     "strawberry": "S_mid|w0.75",
+     "sweet potato": "S_mid|w0.75",
+     "tomato slice": "S_fuse|w0.75",
+     "yeast bread": "S_fuse|w0.75"
+    },
+    "n": {
+     "ip": 40,
+     "v3b": 40
+    }
+   }
+  },
+  "gt/NP/without6/ge20": {
+   "insample_guarded": "S_hid|w0.75",
+   "insample_unguarded": "S_fuse|w0.75",
+   "n_admissible": 3,
+   "admissible": [
+    "S_hid|w0.25",
+    "S_hid|w0.5",
+    "S_hid|w0.75"
+   ],
+   "best_score_candidate": "S_mid|w0.75",
+   "best_score": 4.822055637050438,
+   "signed_best": {
+    "ip": 3.0660179563432632,
+    "v3b": 3.0660179563432632
+   },
+   "loco": {
+    "median": {
+     "ip": 7.054647014292769,
+     "v3b": 7.054647014292769
+    },
+    "score": 7.054647014292769,
+    "score_lo": 3.681153402961295,
+    "score_hi": 12.39345509429845,
+    "signed": {
+     "ip": 0.7215754969972267,
+     "v3b": 0.7215754969972267
+    },
+    "p90": {
+     "ip": 21.775254735166346,
+     "v3b": 21.775254735166346
+    },
+    "plane_score": 6.788891951662911,
+    "diff": 0.26575506262985815,
+    "diff_lo": -1.435657930545951,
+    "diff_hi": 4.327745997560042,
+    "g1": true,
+    "g2": false,
+    "folds": 17,
+    "folds_no_candidate": 0,
+    "chosen": {
+     "apple": "S_hid|w0.25",
+     "broccoli": "S_hid|w0.75",
+     "carrot": "S_hid|w0.75",
+     "chicken breast": "S_hid|w0.75",
+     "chicken thighs": "S_mid|w0.75",
+     "cucumber": "S_hid",
+     "kiwi": "S_hid|w0.25",
+     "lemon": "S_hid|w0.75",
+     "lime": "S_hid|w0.75",
+     "melons": "S_hid|w0.75",
+     "onion": "S_hid|w0.75",
+     "peach": "S_hid|w0.75",
+     "pork chop": "S_fuse|w0.75",
+     "strawberry": "S_hid|w0.75",
+     "sweet potato": "S_hid|w0.25",
+     "tomato slice": "S_hid|w0.75",
+     "yeast bread": "S_hid|w0.75"
+    },
+    "n": {
+     "ip": 31,
+     "v3b": 31
+    }
+   },
+   "loco_unguarded": {
+    "median": {
+     "ip": 6.4488264057603795,
+     "v3b": 6.4488264057603795
+    },
+    "score": 6.4488264057603795,
+    "score_lo": 3.778740880589982,
+    "score_hi": 9.664669219347982,
+    "signed": {
+     "ip": 1.3015293622212367,
+     "v3b": 1.3015293622212367
+    },
+    "p90": {
+     "ip": 18.553268480591502,
+     "v3b": 18.553268480591502
+    },
+    "plane_score": 6.788891951662911,
+    "diff": -0.34006554590253124,
+    "diff_lo": -2.792456961702625,
+    "diff_hi": 3.0436815994106947,
+    "g1": true,
+    "g2": false,
+    "folds": 17,
+    "folds_no_candidate": 0,
+    "chosen": {
+     "apple": "S_mid|w0.75",
+     "broccoli": "S_fuse|w0.75",
+     "carrot": "S_mid|w0.75",
+     "chicken breast": "S_mid|w0.75",
+     "chicken thighs": "S_fuse|w0.75",
+     "cucumber": "S_fuse|w0.75",
+     "kiwi": "S_fuse|w0.75",
+     "lemon": "S_mid|w0.75",
+     "lime": "S_mid|w0.75",
+     "melons": "S_fuse|w0.75",
+     "onion": "S_fuse|w0.75",
+     "peach": "S_mid|w0.75",
+     "pork chop": "S_fuse|w0.75",
+     "strawberry": "S_mid|w0.75",
+     "sweet potato": "S_mid|w0.75",
+     "tomato slice": "S_fuse|w0.75",
+     "yeast bread": "S_fuse|w0.75"
+    },
+    "n": {
+     "ip": 31,
+     "v3b": 31
+    }
+   }
+  }
+ },
+ "n": {
+  "gt/B/all46/all": {
+   "n_ip": 46,
+   "n_v3b": 46,
+   "scenes": 46,
+   "categories": 21,
+   "items": {
+    "items": 46,
+    "items_kept": 46,
+    "rows_dropped": 0
+   }
+  },
+  "gt/B/all46/ge20": {
+   "n_ip": 37,
+   "n_v3b": 37,
+   "scenes": 37,
+   "categories": 18,
+   "items": {
+    "items": 46,
+    "items_kept": 46,
+    "rows_dropped": 0
+   }
+  },
+  "gt/B/without6/all": {
+   "n_ip": 40,
+   "n_v3b": 40,
+   "scenes": 40,
+   "categories": 20,
+   "items": {
+    "items": 40,
+    "items_kept": 40,
+    "rows_dropped": 0
+   }
+  },
+  "gt/B/without6/ge20": {
+   "n_ip": 31,
+   "n_v3b": 31,
+   "scenes": 31,
+   "categories": 17,
+   "items": {
+    "items": 40,
+    "items_kept": 40,
+    "rows_dropped": 0
+   }
+  },
+  "sam/B/all46/all": {
+   "n_ip": 46,
+   "n_v3b": 46,
+   "scenes": 46,
+   "categories": 21,
+   "items": {
+    "items": 46,
+    "items_kept": 46,
+    "rows_dropped": 0
+   }
+  },
+  "sam/B/all46/ge20": {
+   "n_ip": 37,
+   "n_v3b": 37,
+   "scenes": 37,
+   "categories": 18,
+   "items": {
+    "items": 46,
+    "items_kept": 46,
+    "rows_dropped": 0
+   }
+  },
+  "sam/B/without6/all": {
+   "n_ip": 40,
+   "n_v3b": 40,
+   "scenes": 40,
+   "categories": 20,
+   "items": {
+    "items": 40,
+    "items_kept": 40,
+    "rows_dropped": 0
+   }
+  },
+  "sam/B/without6/ge20": {
+   "n_ip": 31,
+   "n_v3b": 31,
+   "scenes": 31,
+   "categories": 17,
+   "items": {
+    "items": 40,
+    "items_kept": 40,
+    "rows_dropped": 0
+   }
+  },
+  "gt/P/all46/all": {
+   "n_ip": 46,
+   "n_v3b": 46,
+   "scenes": 46,
+   "categories": 21,
+   "items": {
+    "items": 46,
+    "items_kept": 46,
+    "rows_dropped": 0
+   }
+  },
+  "gt/P/all46/ge20": {
+   "n_ip": 37,
+   "n_v3b": 37,
+   "scenes": 37,
+   "categories": 18,
+   "items": {
+    "items": 46,
+    "items_kept": 46,
+    "rows_dropped": 0
+   }
+  },
+  "gt/P/without6/all": {
+   "n_ip": 40,
+   "n_v3b": 40,
+   "scenes": 40,
+   "categories": 20,
+   "items": {
+    "items": 40,
+    "items_kept": 40,
+    "rows_dropped": 0
+   }
+  },
+  "gt/P/without6/ge20": {
+   "n_ip": 31,
+   "n_v3b": 31,
+   "scenes": 31,
+   "categories": 17,
+   "items": {
+    "items": 40,
+    "items_kept": 40,
+    "rows_dropped": 0
+   }
+  },
+  "gt/NP/all46/all": {
+   "n_ip": 46,
+   "n_v3b": 46,
+   "scenes": 46,
+   "categories": 21,
+   "items": {
+    "items": 46,
+    "items_kept": 46,
+    "rows_dropped": 0
+   }
+  },
+  "gt/NP/all46/ge20": {
+   "n_ip": 37,
+   "n_v3b": 37,
+   "scenes": 37,
+   "categories": 18,
+   "items": {
+    "items": 46,
+    "items_kept": 46,
+    "rows_dropped": 0
+   }
+  },
+  "gt/NP/without6/all": {
+   "n_ip": 40,
+   "n_v3b": 40,
+   "scenes": 40,
+   "categories": 20,
+   "items": {
+    "items": 40,
+    "items_kept": 40,
+    "rows_dropped": 0
+   }
+  },
+  "gt/NP/without6/ge20": {
+   "n_ip": 31,
+   "n_v3b": 31,
+   "scenes": 31,
+   "categories": 17,
+   "items": {
+    "items": 40,
+    "items_kept": 40,
+    "rows_dropped": 0
+   }
+  }
+ }
+}
