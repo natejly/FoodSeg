@@ -515,3 +515,126 @@ def test_the_scorer_stops_on_error_groups_and_needs_a_report_or_an_explicit_no_r
     rep.write_text(json.dumps({"error_groups": []}))
     SC.main(["round1", "--items", str(p), "--out", str(tmp_path / "o2"), "--boot", "50", "--report", str(rep)])
     assert (tmp_path / "o2" / "round1.md").exists()
+
+
+# ------------------------------------------------------------------ amendment A3 item 5: strata, items below / above 20 mL, the target, the gate path, the worst categories
+STRATA = {"apple": "produce", "pear": "produce", "carrot": "produce", "plum": "produce", "egg": "bread_egg", "bread": "bread_egg"}
+
+
+def _shrink(d, objects, factor=0.1):
+    """Make the given objects small (true volume and every volume scaled together: the APE does not change)."""
+    d = d.copy()
+    m = d["object"].isin(objects)
+    for c in ("true_vol_ml", "v_stock", "v_carve", "v_plane", "v_env"):
+        d.loc[m, c] = d.loc[m, c] * factor
+    return d
+
+
+def test_strata_file_attach_and_the_size_subsets(tmp_path):
+    f = tmp_path / "strata.tsv"
+    f.write_text("category\tstratum\n" + "".join(f"{c}\t{s}\n" for c, s in STRATA.items()))
+    assert SC.load_strata(f) == STRATA
+    (tmp_path / "bad.tsv").write_text("category\tstratum\napple\tproduce\napple\tmeat\n")
+    with pytest.raises(ValueError):
+        SC.load_strata(tmp_path / "bad.tsv")
+    (tmp_path / "empty.tsv").write_text("category\tstratum\napple\t\n")
+    with pytest.raises(ValueError):
+        SC.load_strata(tmp_path / "empty.tsv")
+    d = prep(_shrink(make_items(caps=("T0", "T2", "T6")), ["apple0", "egg0"]))
+    with pytest.raises(ValueError):
+        SC.attach_strata(d, {k: v for k, v in STRATA.items() if k != "plum"})
+    d = SC.attach_strata(d, STRATA)
+    sub = SC.stratum_subsets(d)
+    assert set(sub) == {"all", "ge20", "lt20", "stratum:produce", "stratum:bread_egg"}
+    assert len(sub["ge20"]) + len(sub["lt20"]) == len(sub["all"]) and (sub["lt20"]["true_vol_ml"] < 20).all() and (sub["ge20"]["true_vol_ml"] >= 20).all()
+    assert len(sub["stratum:produce"]) + len(sub["stratum:bread_egg"]) == len(sub["all"]) and set(sub["lt20"]["object"]) == {"apple0", "egg0"}
+    assert "stratum" not in SC.stratum_subsets(prep(make_items()))["all"].columns and set(SC.stratum_subsets(prep(make_items()))) <= {"all", "ge20", "lt20"}
+
+
+def test_strata_table_all_equals_the_baseline_and_the_target_table_reads_both_sensors():
+    d = make_items(caps=("T0", "T2"), base_bias=0.005, noise=0.002)
+    dd = SC.attach_strata(prep(_shrink(d, ["apple0", "egg0"])), STRATA)
+    boot = boot_for(dd)
+    st, bt = SC.strata_table(dd, boot), SC.baseline_table(dd, boot)
+    a = st[st["subset"] == "all"].drop(columns="subset").reset_index(drop=True)
+    assert np.allclose(a["median_ape"], bt["median_ape"]) and (a["n"] == bt["n"]).all()
+    ge = st[(st["subset"] == "ge20") & (st["estimator"] == "stock") & (st["capture"] == "T2") & (st["sensor"] == "ip")].iloc[0]
+    sub = dd[(dd["true_vol_ml"] >= 20) & (dd["capture"] == "T2") & (dd["sensor"] == "ip")]
+    assert ge["n"] == len(sub) and ge["median_ape"] == pytest.approx(np.median(S.ape(sub["v_stock"], sub["true_vol_ml"])))
+    tt = SC.target_table(st)
+    assert set(tt["subset"]) == {"all", "ge20"} and (tt["rank"] >= 1).all()
+    r = tt[(tt["subset"] == "all") & (tt["capture"] == "T2") & (tt["estimator"] == "stock")].iloc[0]
+    assert r["worst_median_ape"] == pytest.approx(max(r["median_ape_ip"], r["median_ape_v3b"])) and r["gap_to_5"] == pytest.approx(r["worst_median_ape"] - 5.0)
+    assert r["meets_target"] and r["meets_stretch"] and r["max_abs_signed"] <= 2.0
+    # the rank is by the worse sensor within (subset, masks, rung)
+    for _, g in tt.groupby(["subset", "masks", "rung"]):
+        assert list(g.sort_values("rank")["worst_median_ape"]) == sorted(g["worst_median_ape"])
+    # a 10 % bias fails the target, and a bias that is within the median band but not the signed-median band fails too
+    bad = SC.attach_strata(prep(make_items(caps=("T2",), base_bias=0.10, noise=0.01)), STRATA)
+    tb = SC.target_table(SC.strata_table(bad, boot_for(bad)))
+    assert not tb["meets_target"].any() and (tb["gap_to_5"] > 0).all()
+    biased = SC.attach_strata(prep(make_items(caps=("T2",), base_bias=0.035, noise=0.001)), STRATA)
+    tbi = SC.target_table(SC.strata_table(biased, boot_for(biased)))
+    r2 = tbi[(tbi["subset"] == "all") & (tbi["estimator"] == "stock")].iloc[0]
+    assert r2["worst_median_ape"] < 5.0 and r2["max_abs_signed"] > 2.0 and not r2["meets_target"]
+
+
+def test_target_table_needs_both_sensors():
+    d = SC.attach_strata(prep(make_items(caps=("T2",), sensors=("ip",), base_bias=0.01, noise=0.002)), STRATA)
+    st = SC.strata_table(d, boot_for(d))
+    assert len(SC.target_table(st)) == 0
+
+
+def test_paths_table_counts_the_plane_closing_items_and_scenes():
+    d = make_items(caps=("T0", "T2"), noise=0.03)
+    d.loc[d["category"].isin(["egg", "pear"]) & (d["capture"] == "T2") & (d["sensor"] == "ip"), "gate_used"] = False
+    dd = prep(d)
+    pt = SC.paths_table(dd)
+    r = pt[(pt["capture"] == "T2") & (pt["sensor"] == "ip")].iloc[0]
+    sub = dd[(dd["capture"] == "T2") & (dd["sensor"] == "ip") & (dd["knob"] == "stock")]
+    assert r["n_plane_path"] == int((~sub["gate_used"]).sum()) == 8 and r["n_carve_path"] == len(sub) - 8 and r["n_plane_path"] + r["n_carve_path"] == r["n_items"]
+    assert r["n_scenes_with_plane_item"] == 8 and r["plane_share"] == pytest.approx(8 / len(sub))
+    assert (pt[(pt["capture"] == "T0")]["n_plane_path"] == 0).all()
+
+
+def test_worst_categories_are_the_five_largest_median_apes_with_ties_by_name():
+    d = make_items(caps=("T2",), noise=0.001, base_bias=0.02)
+    d.loc[d["category"] == "pear", ["v_stock"]] = d.loc[d["category"] == "pear", "true_vol_ml"].values[:, None] * 1.5
+    d.loc[d["category"] == "egg", ["v_stock"]] = d.loc[d["category"] == "egg", "true_vol_ml"].values[:, None] * 1.3
+    dd = SC.attach_strata(prep(d), STRATA)
+    ct = SC.category_table(dd)
+    assert "stratum" in ct.columns
+    w = SC.worst_categories(ct)
+    g = w[(w["capture"] == "T2") & (w["sensor"] == "ip")]
+    assert list(g["rank"]) == [1, 2, 3, 4, 5] and list(g["category"])[:2] == ["pear", "egg"] and len(g) == 5 and (np.diff(g["median_ape"]) <= 0).all()
+    assert len(SC.worst_categories(ct, k=2)[lambda x: (x["capture"] == "T2") & (x["sensor"] == "ip")]) == 2
+
+
+def test_cli_round1_with_strata_writes_the_new_tables(tmp_path):
+    d = _shrink(make_items(caps=("T0", "T2", "T6"), with_budget=True, noise=0.02), ["apple0", "egg0"])
+    p = tmp_path / "items.csv"
+    d.to_csv(p, index=False)
+    s = tmp_path / "strata.tsv"
+    s.write_text("category\tstratum\n" + "".join(f"{c}\t{v}\n" for c, v in STRATA.items()))
+    SC.main(["round1", "--items", str(p), "--out", str(tmp_path / "r1"), "--boot", "60", "--no-report", "--strata", str(s)])
+    for t in ("strata", "target", "paths", "worst_categories", "categories", "baseline"):
+        assert (tmp_path / "r1" / f"round1_{t}.csv").exists(), t
+    st = pd.read_csv(tmp_path / "r1" / "round1_strata.csv")
+    assert {"all", "ge20", "lt20", "stratum:produce", "stratum:bread_egg"} <= set(st["subset"]) and "strata" in (tmp_path / "r1" / "round1.md").read_text()
+    SC.main(["round1", "--items", str(p), "--out", str(tmp_path / "r1b"), "--boot", "60", "--no-report"])
+    assert set(pd.read_csv(tmp_path / "r1b" / "round1_strata.csv")["subset"]) <= {"all", "ge20", "lt20"}
+
+
+def test_per_item_table_has_identity_volumes_errors_path_and_noise_columns(tmp_path):
+    d = make_items(caps=("T2",), noise=0.02, with_budget=True)
+    d["gate_why"], d["sigma_mm"], d["margin_mm"], d["refine_mode"], d["refine_gain_all"], d["n_frames"], d["b_support_err_mm"] = "fit", 1.2, 1.2, "masks_first", 0.1, 32, 0.3
+    d.loc[d.index[0], "v_plane"] = np.nan                                              # a missing plane volume stays empty
+    dd = SC.attach_strata(prep(d), STRATA)
+    it = SC.per_item_table(dd)
+    assert len(it) == len(dd[dd["knob"] == "stock"]) and it["v_plane_ml"].isna().sum() == 1
+    assert {"scene", "object", "category", "stratum", "true_vol_ml", "err_stock_ml", "ape_stock", "signed_stock", "gate_used", "sigma_mm", "refine_mode", "b_support_err_mm", "ape_carve", "ape_plane"} <= set(it.columns)
+    assert np.allclose(it["err_stock_ml"], it["v_stock_ml"] - it["true_vol_ml"]) and np.allclose(it["ape_stock"], np.abs(it["signed_stock"]))
+    p = tmp_path / "items.csv"
+    d.to_csv(p, index=False)
+    SC.main(["round1", "--items", str(p), "--out", str(tmp_path / "r1"), "--boot", "60", "--no-report"])
+    assert (tmp_path / "r1" / "round1_items.csv").exists() and "round1_items.csv" in (tmp_path / "r1" / "round1.md").read_text()

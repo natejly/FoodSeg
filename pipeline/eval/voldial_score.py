@@ -1,6 +1,6 @@
 """voldial_score: the tables of rounds 1 and 2 of the volume-dial study, the leave-one-category-out selection, the guards and the one-shot TEST scoring (docs/VOL_DIAL.md sections 0.4 to 0.7).  numpy / pandas only.
 
-    python -m eval.voldial_score round1  --items ITEMS.csv --out DIR [--boot 10000]
+    python -m eval.voldial_score round1  --items ITEMS.csv --out DIR [--boot 10000] [--strata results/voldial/easy_strata.tsv]      (A3 item 5: strata, items below / above 20 mL, the target, the gate path, the worst categories)
     python -m eval.voldial_score round2a --items ITEMS.csv --out DIR [--size-rule RULE.json]          family tables, nested LOCO per family, and the mechanical plan of stage 2b (plan_2b.json, knobs_2b.json)
     python -m eval.voldial_score select  --items ITEMS.csv --capture T2|T6 --out DIR [--size-rule RULE.json] [--real-runs DIR --real-cells CSV] [--val-items CSV]
     python -m eval.voldial_score test    --frozen FROZEN.json --items ITEMS.csv --out DIR            the one scoring event on the TEST objects (needs the committed frozen-choice file)
@@ -12,6 +12,7 @@ Configuration = (estimator, knob set); estimators: stock, carve (forced carve), 
 from __future__ import annotations
 
 import argparse
+import csv
 import itertools
 import json
 import math
@@ -137,7 +138,116 @@ def category_table(d: pd.DataFrame) -> pd.DataFrame:
     rows = []
     for k, g in group_keys(d[(d["masks"] == "gt") & (d["rung"] == "B")], ("capture", "sensor", "knob", "category")):
         a, s = S.ape(g["v_stock"], g["true_vol_ml"]), S.signed(g["v_stock"], g["true_vol_ml"])
-        rows.append({"capture": k[0], "sensor": k[1], "knob": k[2], "category": k[3], "n": len(g), "median_ape": S.median(a), "signed_median": S.median(s)})
+        r = {"capture": k[0], "sensor": k[1], "knob": k[2], "category": k[3], "n": len(g), "median_ape": S.median(a), "signed_median": S.median(s)}
+        if "stratum" in g.columns:
+            r["stratum"] = str(g["stratum"].iloc[0])
+        rows.append(r)
+    return pd.DataFrame(rows)
+
+
+# ------------------------------------------------------------------------------------------------------------------------------ strata of amendment A3 (item 5), the target, the gate path, the worst categories
+SMALL_ML = 20.0              # A3 item 5: objects below 20 mL are reported separately; the target is also stated for items of 20 mL and above
+WORST_K = 5
+
+
+def load_strata(path) -> dict[str, str]:
+    """category -> stratum, from a TSV with the header `category`, `stratum` (results/voldial/easy_strata.tsv)."""
+    out: dict[str, str] = {}
+    with open(path, newline="") as fh:
+        for r in csv.DictReader(fh, delimiter="\t"):
+            c, s = (r.get("category") or "").strip(), (r.get("stratum") or "").strip()
+            if not c or not s:
+                raise ValueError(f"{path}: a row without category or stratum: {r}")
+            if c in out and out[c] != s:
+                raise ValueError(f"{path}: category {c!r} is in two strata")
+            out[c] = s
+    return out
+
+
+def attach_strata(d: pd.DataFrame, strata: dict[str, str]) -> pd.DataFrame:
+    """The `stratum` column of the item rows; a category without a stratum is an error (nothing is guessed)."""
+    missing = sorted(set(d["category"].astype(str)) - set(strata))
+    if missing:
+        raise ValueError(f"categories without a stratum: {missing}")
+    d = d.copy()
+    d["stratum"] = d["category"].astype(str).map(strata)
+    return d
+
+
+def stratum_subsets(d: pd.DataFrame) -> dict[str, pd.DataFrame]:
+    """The reported subsets: `all`, `ge20` (true volume of at least 20 mL), `lt20` (below 20 mL) and, when the rows carry a `stratum` column, `stratum:<name>` for each stratum."""
+    out = {"all": d, "ge20": d[d["true_vol_ml"] >= SMALL_ML], "lt20": d[d["true_vol_ml"] < SMALL_ML]}
+    if "stratum" in d.columns:
+        for s in sorted(d["stratum"].astype(str).unique()):
+            out[f"stratum:{s}"] = d[d["stratum"] == s]
+    return {k: v for k, v in out.items() if len(v)}
+
+
+def strata_table(d: pd.DataFrame, boot: S.Boot) -> pd.DataFrame:
+    """The baseline table (three estimators, median / mean / p90 APE, signed median, category-cluster intervals) of each subset of `stratum_subsets`.  The intervals are domain estimates under the SAME draws as every
+    other table (a replicate draws categories from all DEV categories, so the number of a stratum's categories in a replicate varies, and a replicate without any is left out of the interval)."""
+    tabs = []
+    for name, sub in stratum_subsets(d).items():
+        t = baseline_table(sub, boot)
+        t.insert(0, "subset", name)
+        tabs.append(t)
+    return pd.concat(tabs, ignore_index=True) if tabs else pd.DataFrame()
+
+
+def target_table(st: pd.DataFrame) -> pd.DataFrame:
+    """The target of docs/VOL_DIAL.md 0.1 / 0.7 read per (subset, masks, rung, capture, estimator) for the subsets `all` and `ge20` (A3 item 5), stock knobs, from the rows of `strata_table`: the median APE and the signed
+    median under each sensor, the WORSE sensor, its distance to 5 % and to the 3 % stretch, the larger |signed median|, and whether the point estimates meet the target (worse median <= 5 and |signed| <= 2 under both
+    sensors), meet it with confidence (the upper end of the median interval too) and meet the stretch.  `rank` orders the estimator / capture combinations of one (subset, masks, rung) by the worse sensor: descriptive only."""
+    t = st[(st["knob"] == "stock") & st["subset"].isin(["all", "ge20"]) & st["sensor"].isin(SENSORS)]
+    rows = []
+    for k, g in group_keys(t, ("subset", "masks", "rung", "capture", "estimator")):
+        if set(g["sensor"]) != set(SENSORS):
+            continue
+        ip, v3 = g[g["sensor"] == "ip"].iloc[0], g[g["sensor"] == "v3b"].iloc[0]
+        worst, bias, upper = max(ip["median_ape"], v3["median_ape"]), max(abs(ip["signed_median"]), abs(v3["signed_median"])), max(ip["med_hi"], v3["med_hi"])
+        rows.append({"subset": k[0], "masks": k[1], "rung": k[2], "capture": k[3], "estimator": k[4], "n_ip": int(ip["n"]), "n_v3b": int(v3["n"]), "median_ape_ip": ip["median_ape"], "median_ape_v3b": v3["median_ape"],
+                     "worst_median_ape": worst, "worst_upper": upper, "gap_to_5": worst - 5.0, "gap_to_3": worst - 3.0, "signed_ip": ip["signed_median"], "signed_v3b": v3["signed_median"], "max_abs_signed": bias,
+                     "meets_target": bool(worst <= 5.0 and bias <= 2.0), "meets_with_confidence": bool(upper <= 5.0 and bias <= 2.0), "meets_stretch": bool(worst <= 3.0 and bias <= 2.0)})
+    out = pd.DataFrame(rows)
+    if len(out):
+        out["rank"] = out.groupby(["subset", "masks", "rung"])["worst_median_ape"].rank(method="first").astype(int)
+        out = out.sort_values(["subset", "masks", "rung", "rank"]).reset_index(drop=True)
+    return out
+
+
+def paths_table(d: pd.DataFrame) -> pd.DataFrame:
+    """The stock gate's path by (masks, rung, capture, sensor), stock knobs: items and scenes on the plane-closing path (`gate_used` false) and on the carving path."""
+    rows = []
+    for k, g in group_keys(d[d["knob"] == "stock"], ("masks", "rung", "capture", "sensor")):
+        plane = ~g["gate_used"].astype(bool)
+        rows.append({"masks": k[0], "rung": k[1], "capture": k[2], "sensor": k[3], "n_items": len(g), "n_plane_path": int(plane.sum()), "n_carve_path": int((~plane).sum()), "plane_share": float(plane.mean()),
+                     "n_scenes": int(g["scene"].nunique()), "n_scenes_with_plane_item": int(g.loc[plane, "scene"].nunique())})
+    return pd.DataFrame(rows)
+
+
+ITEM_COLS = ("scene", "object", "category", "stratum", "capture", "sensor", "rung", "masks", "item_id", "gt_id", "true_vol_ml", "gate_used", "gate_why", "sigma_mm", "margin_mm", "refine_mode", "refine_gain_all",
+             "n_frames", "b_support_err_mm")
+
+
+def per_item_table(d: pd.DataFrame) -> pd.DataFrame:
+    """One line per scored item of the stock cells: identity, true volume, the three volumes with their signed error (mL and %) and APE (raw, a missing forced-carve or plane volume stays empty), the stock gate's
+    path and reason, the scan's noise estimate (`sigma_mm`) and the margin it gave, the refinement mode and gain, the support-height error of the budget where there is one."""
+    s = d[d["knob"] == "stock"]
+    out = s[[c for c in ITEM_COLS if c in s.columns]].copy()
+    t = s["true_vol_ml"].astype(float).values
+    for name, col in (("stock", "v_stock"), ("carve", "v_carve"), ("plane", "v_plane")):
+        v = s[col].astype(float).values
+        out[f"v_{name}_ml"], out[f"err_{name}_ml"], out[f"signed_{name}"], out[f"ape_{name}"] = v, v - t, S.signed(v, t), S.ape(v, t)
+    return out.sort_values([c for c in ("masks", "rung", "capture", "sensor", "scene", "item_id") if c in out.columns]).reset_index(drop=True)
+
+
+def worst_categories(ct: pd.DataFrame, k: int = WORST_K) -> pd.DataFrame:
+    """The k categories with the largest median APE per (capture, sensor, knob) of `category_table` (GT masks, rung B), ties by name."""
+    rows = []
+    for key, g in group_keys(ct, ("capture", "sensor", "knob")):
+        g = g.sort_values(["median_ape", "category"], ascending=[False, True]).head(k)
+        for rank, (_, r) in enumerate(g.iterrows(), 1):
+            rows.append({"capture": key[0], "sensor": key[1], "knob": key[2], "rank": rank, **{c: r[c] for c in g.columns if c not in ("capture", "sensor", "knob")}})
     return pd.DataFrame(rows)
 
 
@@ -358,7 +468,10 @@ def sam_recall(d: pd.DataFrame) -> pd.DataFrame:
 
 def round1(d: pd.DataFrame, boot: S.Boot) -> dict:
     bt = budget_table(d, boot)
-    out = {"baseline": baseline_table(d, boot), "bands": band_table(d), "categories": category_table(d), "budget": bt, "budget_bands": budget_band_table(d), "carriers": carriers_table(bt) if len(bt) else pd.DataFrame(),
+    st = strata_table(d, boot)
+    cats = category_table(d)
+    out = {"baseline": baseline_table(d, boot), "bands": band_table(d), "categories": cats, "worst_categories": worst_categories(cats), "strata": st, "target": target_table(st), "paths": paths_table(d), "items": per_item_table(d), "budget": bt,
+           "budget_bands": budget_band_table(d), "carriers": carriers_table(bt) if len(bt) else pd.DataFrame(),
            "f7_trigger": f7_trigger(d), "offset_law": offset_law(d, boot), "captures": capture_table(d, boot), "rung_gaps": rung_gap_table(d, boot), "estimators": estimator_table(d, boot), "groups": group_table(d, boot),
            "required_offset": required_offset_bands(d), "sam_recall": sam_recall(d)}
     b2 = budget_table(d, boot, "b2_")
@@ -785,13 +898,14 @@ def test_once(d: pd.DataFrame, frozen: dict, boot: S.Boot) -> dict:
 
 
 # ------------------------------------------------------------------------------------------------------------------------------ driver
-def write_report(out: Path, name: str, title: str, tables: dict, extra: str = "") -> None:
+def write_report(out: Path, name: str, title: str, tables: dict, extra: str = "", csv_only: tuple = ("items",)) -> None:
+    """One csv per table and a markdown file with the tables (the long per-item table `items` is a csv only)."""
     out.mkdir(parents=True, exist_ok=True)
     md = [f"# {title}\n", extra]
     for k, df in tables.items():
         if isinstance(df, pd.DataFrame):
             df.to_csv(out / f"{name}_{k}.csv", index=False)
-            md.append(f"\n## {k}\n\n" + md_table(df))
+            md.append(f"\n## {k}\n\n" + (f"({len(df)} rows: see {name}_{k}.csv)\n" if k in csv_only else md_table(df)))
     (out / f"{name}.md").write_text("\n".join(md))
 
 
@@ -810,6 +924,8 @@ def main(argv=None) -> None:
         p.add_argument("--report", type=Path, default=None, help="the report.json of eval.voldial_collect: groups with more than 2 %% error cells stop the analysis (docs/VOL_DIAL.md 0.2)")
         p.add_argument("--no-report", action="store_true", help="explicitly run without the collector's report (synthetic rows, rehearsals)")
         p.add_argument("--allow-error-groups", action="store_true", help="go on although the report lists groups over the 2 %% error-cell limit (the planner has been told)")
+        if name == "round1":
+            p.add_argument("--strata", type=Path, default=None, help="category -> stratum TSV (results/voldial/easy_strata.tsv, docs/VOL_DIAL.md A3 item 5); without it only the size subsets are tabulated")
         if name in ("round2a", "select"):
             p.add_argument("--size-rule", type=Path, default=None)
         if name == "select":
@@ -838,11 +954,13 @@ def main(argv=None) -> None:
         return
     raw = load_items(a.items)
     d, cnt = prepare(raw, "DEV")
+    if getattr(a, "strata", None):
+        d = attach_strata(d, load_strata(a.strata))
     boot = make_boot(d, a.boot)
     size_rule = json.loads(a.size_rule.read_text()) if getattr(a, "size_rule", None) else None
     if a.cmd == "round1":
         tabs = round1(d, boot)
-        write_report(a.out, "round1", "Round 1: baseline and component budget (DEV)", tabs, f"counts {json.dumps(cnt)}; categories {d['category'].nunique()}; bootstrap B = {boot.B}, seed {boot.seed}\n")
+        write_report(a.out, "round1", "Round 1: baseline and component budget (DEV)", tabs, f"counts {json.dumps(cnt)}; categories {d['category'].nunique()}; bootstrap B = {boot.B}, seed {boot.seed}; strata {a.strata if a.strata else 'none'}\n")
         (a.out / "round1.json").write_text(json.dumps({"counts": cnt, "f7_trigger": tabs["f7_trigger"].to_dict("records")}, indent=1, default=float))
         print(md_table(tabs["baseline"][tabs["baseline"]["estimator"] == "stock"]))
     elif a.cmd == "round2a":
