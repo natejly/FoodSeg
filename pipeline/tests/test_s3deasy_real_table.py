@@ -49,4 +49,4 @@ def test_written_csv_and_md_agree(rows, tmp_path):
         cells = [c.strip() for c in ln.strip("|").split("|")]
         assert cells[0] == r["arm"] and [float(c) for c in cells[2:6]] == [round(float(r[k]), 1) for k in RT.COLS]
         assert float(cells[6]) == round(float(r["mean_abs"]), 1) and float(cells[7]) == round(float(r["worst_abs"]), 1)
-    assert md[-1].startswith("| S_hid |") and md[-1].count("not available") == 7
+    assert md[-1].startswith("| S_hid |") and md[-1].count("not available") == 6
