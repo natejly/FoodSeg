@@ -619,3 +619,25 @@ def test_rs_cpu_tv_stage_runs_the_readout_with_the_frozen_arm_of_each_capture_ta
 def test_rs_cpu_collect_stage_passes_the_readout_root(tmp_path):
     p, calls, root = _run_cpu_stage(tmp_path, "collect", "G00", 1, 0, {"G00": 1})
     assert len(calls) == 1 and f"-m eval.realsession_remote collect --root {root} --m-root {root}_m --tv-root {root}_tv --out" in calls[0]
+
+
+# ------------------------------------------------------------------------------------------------------------ the reference method is named correctly (owner's request of 2026-12-05, CODEX 22:49 CST)
+def test_the_rehearsal_readout_calls_its_references_density_derived_and_the_session_readout_keeps_the_displacement_wording(tmp_path):
+    session, fetch, ip, sp = build_fetch(tmp_path)
+    make_tv(session, fetch)
+    root = _scans_root(tmp_path, sp)
+    a3 = {"registered": True, "primary": "masks-first", "primary_order": "masks-first", "primary_pipeline": "FROZEN1", "family": "frozen", "mode": "guided", "message": "ok"}
+    D.run_scoring(tmp_path, tmp_path / "session", fetch, root, tmp_path / "log.md", "t", 100, 1, a3, None, ip, sp, None, None, rehearsal=False)
+    D.run_scoring(tmp_path, tmp_path / "rehearsal", fetch, root, tmp_path / "log.md", "t", 100, 1, a3, None, ip, sp, None, None, rehearsal=True)
+    ses, reh = (tmp_path / "session" / "THREE_VOLUMES.md").read_text(), (tmp_path / "rehearsal" / "THREE_VOLUMES.md").read_text()
+    assert "next to the displacement truth" in ses and "density" not in ses and "REHEARSAL" not in ses                         # the registered session: unchanged wording
+    assert "next to the displacement truth" not in reh and "density-derived" in reh and "not water-displacement volumes" in reh and "not** a displacement measurement" in reh
+    assert reh.startswith("# Three-volume readout: t\n\n**REHEARSAL:") and "no claim attached" in reh
+    # only the wording differs: the numbers and the csv are the same
+    body = lambda t: t.split("## automatic order")[1]                                                                          # noqa: E731
+    assert body(ses) == body(reh)
+    assert (tmp_path / "session" / "three_volumes.csv").read_bytes() == (tmp_path / "rehearsal" / "three_volumes.csv").read_bytes()
+    with pytest.raises(ValueError):
+        T.markdown([], {"cells": {}, "counts": {}}, "x", None, reference="volume")
+    assert T.main(["table", "--fetch", str(fetch), "--items", str(ip), "--scans", str(sp), "--scans-root", str(root), "--out", str(tmp_path / "cli"), "--boot", "50", "--reference", "density"]) == 0
+    assert "density-derived" in (tmp_path / "cli" / "THREE_VOLUMES.md").read_text()

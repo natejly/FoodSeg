@@ -605,8 +605,10 @@ def failed_md(failed: list[dict]) -> str:
 
 
 def run_scoring(session_dir: Path, out: Path, fetch: Path, scans_root: Path, coordination: Path, label: str, boot: int, seed: int, a3: dict, plan: dict | None,
-                items_csv: Path, scans_csv: Path, plates_csv: Path | None, parts_csv: Path | None, rehearsal: bool = False, derived_root: Path | None = None) -> dict:
-    """Every pipeline x stage order through the registered scorer (`score_combo`), then the per-scan log, the failed list and SUMMARY.md."""
+                items_csv: Path, scans_csv: Path, plates_csv: Path | None, parts_csv: Path | None, rehearsal: bool = False, derived_root: Path | None = None,
+                regions_csv: Path | None = None, refmasks: Path | None = None, submitted_dir: Path | None = None) -> dict:
+    """Every pipeline x stage order through the registered scorer (`score_combo`), then the per-scan log, the failed list and SUMMARY.md.  With `regions_csv` the added sensitivity row of amendment A5
+    (region identity, `eval.realsession_idmatch`) is computed AFTER all of the above and appended to SUMMARY.md; the registered files are written first and are identical with and without it."""
     out.mkdir(parents=True, exist_ok=True)
     validated = sheet.validate_session(items_csv, scans_csv, plates_csv, scans_root)
     if validated["errors"]:
@@ -626,12 +628,26 @@ def run_scoring(session_dir: Path, out: Path, fetch: Path, scans_root: Path, coo
     write_csv(out / "failed_scans.csv", failed, ["scan_folder", "plate_id", "mode", "pipeline", "order", "arm", "reason"])
     (out / "failed_scans.md").write_text("# Scans that failed, and why\n\n" + failed_md(failed))
     summary = summary_md(tabs, a3, label, validated, rows, failed, rehearsal, coordination, pmode)
-    summary += readout_note(validated, fetch, out, label, a3, boot, seed)
-    (out / "SUMMARY.md").write_text(summary)
+    summary += readout_note(validated, fetch, out, label, a3, boot, seed, "density" if rehearsal else "displacement")
+    (out / "SUMMARY.md").write_text(summary)                                                   # the registered part is on disk BEFORE the added row is computed, whatever happens to it
+    if regions_csv is not None:
+        try:
+            summary += region_note(validated, fetch, out, label, a3, boot, seed, regions_csv, scans_root, refmasks, submitted_dir, parts, coordination, pmode, tabs, derived_root)
+        except Exception as e:                                                                   # noqa: BLE001  (the import of the module included: nothing in the added row may stop the registered tables)
+            summary += "\n## P1 under region identity (amendment A5; sensitivity, no claim)\n\n" + f"**NOT PRODUCED:** {e!r}. The registered tables are not affected.\n"
+        (out / "SUMMARY.md").write_text(summary)
     return {"tables": tabs, "rows": rows, "failed": failed}
 
 
-def readout_note(validated: dict, fetch: Path, out: Path, label: str, a3: dict, boot: int, seed: int) -> str:
+def region_note(validated: dict, fetch: Path, out: Path, label: str, a3: dict, boot: int, seed: int, regions_csv: Path, scans_root: Path, refmasks: Path | None, submitted_dir: Path | None,
+                parts: dict | None, coordination: Path, pmode: str, tabs: dict, derived_root: Path | None = None) -> str:
+    """The added sensitivity row of amendment A5 (`eval.realsession_idmatch`): P1 and P2 with the physical identity of every item fixed by an annotated image region, next to the registered matcher
+    on the same scans, with the counts of missing, extra and ambiguous items.  Secondary and descriptive like the readout: whatever goes wrong there is said in SUMMARY.md and never stops the registered tables."""
+    from eval import realsession_idmatch as ID
+    return ID.idmatch_note(validated, fetch, out, label, a3, boot, seed, regions_csv, scans_root, refmasks, submitted_dir, parts, coordination, pmode, tabs, derived_root)
+
+
+def readout_note(validated: dict, fetch: Path, out: Path, label: str, a3: dict, boot: int, seed: int, reference: str = "displacement") -> str:
     """The three-volume readout of amendment A3 point 6 (`eval.realsession_threevol`, stage rs_tv of the chain): written next to the tables when the fetched folder holds its files.  It is secondary and
     descriptive, so whatever goes wrong here is said in SUMMARY.md and never stops the registered tables."""
     head = "\n## Three-volume readout (amendment A3 point 6; secondary, descriptive, no claim)\n\n"
@@ -639,7 +655,7 @@ def readout_note(validated: dict, fetch: Path, out: Path, label: str, a3: dict, 
         return head + "**NOT PRODUCED:** the fetched folder has no `tv/` (stage `rs_tv` of the chain did not run or left no file). Nothing else of the session depends on it; the report says so.\n"
     try:
         from eval import realsession_threevol as TV
-        res = TV.write_readout(validated, fetch, out, label, boot, seed, a3.get("primary_order") if a3.get("registered") else None)
+        res = TV.write_readout(validated, fetch, out, label, boot, seed, a3.get("primary_order") if a3.get("registered") else None, reference)
     except Exception as e:                                                                   # noqa: BLE001
         (out / "THREE_VOLUMES.md").write_text(f"# Three-volume readout: NOT PRODUCED\n\n{e!r}\n")
         return head + f"**NOT PRODUCED:** {e!r} (see `THREE_VOLUMES.md`).\n"
@@ -968,6 +984,9 @@ def main(argv=None) -> int:
     s.add_argument("--seed", type=int, default=RS.BOOT_SEED)
     s.add_argument("--rehearsal", action="store_true")
     s.add_argument("--derived-root", type=Path, help="frame subsampling: the folder of derived scan folders the pipeline ran on (the scans root stays the full scans)")
+    s.add_argument("--regions", type=Path, help="amendment A5: the annotation file regions.csv (one point per food and scan); the added sensitivity row is computed when it is given (a missing file says so in SUMMARY.md)")
+    s.add_argument("--refmasks", type=Path, help="amendment A5: the fetched reference-frame label maps (default: refmasks/ next to --fetch)")
+    s.add_argument("--submitted-dir", type=Path, help="amendment A5: the sheets as copied at submission (chain/submitted_sheets); regions.csv is compared with its copy there")
     r = sub.add_parser("reproduce")
     r.add_argument("--fetch", type=Path, required=True)
     r.add_argument("--out", type=Path, required=True)
@@ -1032,7 +1051,8 @@ def main(argv=None) -> int:
     if a.cmd == "score":
         a3 = a3_gate(a.prereg)
         plan = json.loads(a.plan.read_text()) if a.plan and a.plan.is_file() else None
-        run_scoring(Path("."), a.out, a.fetch, a.scans_root, a.coordination, a.label, a.boot, a.seed, a3, plan, a.items, a.scans, a.plates, a.parts, a.rehearsal, a.derived_root)
+        run_scoring(Path("."), a.out, a.fetch, a.scans_root, a.coordination, a.label, a.boot, a.seed, a3, plan, a.items, a.scans, a.plates, a.parts, a.rehearsal, a.derived_root,
+                    a.regions, a.refmasks, a.submitted_dir)
         print(f"tables, per-scan log, failed list and SUMMARY.md written to {a.out}")
         return 0
     if a.cmd == "reproduce":

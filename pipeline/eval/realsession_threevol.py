@@ -1,7 +1,7 @@
 """Three-volume readout of the real session (amendment A3 point 6 of docs/REAL_SESSION_PREREG.md; track MAIN/a3).  New file: nothing sealed and nothing under foodscan/ is edited.
 
 For every item of every scan of the FROZEN pipeline (FROZEN1 on guided scans, SEG on free scans), in both stage orders (automatic, masks-first), three volumes of the SAME run are published next
-to the displacement truth, whatever the numbers look like: (i) the SHIPPED GATE's volume (what the chain reported; the gate chooses per scan between space carving and plane closing), (ii) the FORCED
+to the sheets' reference volume (the water-displacement volume in the session; in the REHEARSAL on the two real scans the weighed mass over the handbook density, which is NOT a displacement measurement), whatever the numbers look like: (i) the SHIPPED GATE's volume (what the chain reported; the gate chooses per scan between space carving and plane closing), (ii) the FORCED
 space-carving volume, (iii) the PLANE-closing volume with the underside correction: the three estimators of `eval.corrfit_dual_real` (docs/CORRECTION_REFIT.md F.3).  Descriptive, no claim.
 
 The chain's result files hold only (i): `volume_ml`, the envelope volume and the gate's decision (`support.carve`).  So the cluster stage `rs_tv` RE-RUNS the volume stage of each cell once with
@@ -352,10 +352,23 @@ def _fmt_abs(d: dict | None) -> str:
     return f"{d['est']:.1f}" + ("" if lo is None else f" [{lo:.1f}, {hi:.1f}]")
 
 
-def markdown(rows: list[dict], summ: dict, label: str, primary_order: str | None) -> str:
-    L = [f"# Three-volume readout: {label}", "",
-         "Amendment A3 point 6 (`docs/REAL_SESSION_PREREG.md`): **secondary, descriptive, no claim attached.** Three volumes of the SAME run of the frozen pipeline (FROZEN1 on guided, SEG on free scans) next to the "
-         "displacement truth: the **shipped gate's** volume (what the chain reported), the **forced space-carving** volume and the **plane-closing** volume with the underside correction "
+REFERENCE_WORDING = {
+    "displacement": "the displacement truth",
+    "density": "the reference volume of the SAMPLE sheets (weighed mass over handbook density, **not** a displacement measurement: the two real scans have no displacement volume)",
+}
+
+
+def markdown(rows: list[dict], summ: dict, label: str, primary_order: str | None, reference: str = "displacement") -> str:
+    """`reference`: how the sheets' volume was obtained: "displacement" (the session: the registered truth) or "density" (the rehearsal's SAMPLE sheets: weighed mass over handbook density).  The wording of the
+    file follows it; for "displacement" the text is the one this function always wrote."""
+    if reference not in REFERENCE_WORDING:
+        raise ValueError(f"reference must be one of {sorted(REFERENCE_WORDING)}, got {reference!r}")
+    L = [f"# Three-volume readout: {label}", ""]
+    if reference == "density":
+        L += ["**REHEARSAL: the reference volumes below are density-derived** (weighed mass over the handbook density of the food), **not water-displacement volumes**; `vol_truth_ml` in `three_volumes.csv` is that reference. "
+              "Errors against it are errors against a quotient of two other numbers, not against a measured volume.", ""]
+    L += ["Amendment A3 point 6 (`docs/REAL_SESSION_PREREG.md`): **secondary, descriptive, no claim attached.** Three volumes of the SAME run of the frozen pipeline (FROZEN1 on guided, SEG on free scans) next to "
+         f"{REFERENCE_WORDING[reference]}: the **shipped gate's** volume (what the chain reported), the **forced space-carving** volume and the **plane-closing** volume with the underside correction "
          "(`eval.realsession_threevol`; every row is tied to the chain's own number by an identity check, a failing cell is flagged and left out of the summaries). "
          "Signed error = 100 (V - V_truth) / V_truth; item error = mean over the item's valid guided scans (free scans: one scan per item); the intervals resample plates "
          "(the registered percentile bootstrap) and are descriptive, not a decision interval. **Any split of these rows by item size made after the session numbers are seen is exploratory; a volume policy "
@@ -382,8 +395,9 @@ ROW_FIELDS = ["order", "scan_folder", "plate_id", "mode", "repeat", "scan_valid"
               "plane_ml", "err_stock_pct", "err_carve_pct", "err_plane_pct", "abs_err_stock_pct", "abs_err_carve_pct", "abs_err_plane_pct", "gate_estimator", "sigma_mm", "carve_available", "identity_ok", "envelope_ml", "footprint_cm2", "height_mm", "height_med_mm", "kind", "status"]
 
 
-def write_readout(session: dict, fetch: Path, out: Path, label: str = "session", boot: int | None = None, seed: int | None = None, primary_order: str | None = None) -> dict:
-    """rows -> three_volumes.csv / .json / THREE_VOLUMES.md under `out`.  Returns {"rows", "summary"}."""
+def write_readout(session: dict, fetch: Path, out: Path, label: str = "session", boot: int | None = None, seed: int | None = None, primary_order: str | None = None,
+                  reference: str = "displacement") -> dict:
+    """rows -> three_volumes.csv / .json / THREE_VOLUMES.md under `out`.  Returns {"rows", "summary"}.  `reference` = how the sheets' volumes were obtained (see `markdown`)."""
     from eval import realsession_score as RS
     boot = RS.BOOT_B if boot is None else boot
     seed = RS.BOOT_SEED if seed is None else seed
@@ -396,7 +410,7 @@ def write_readout(session: dict, fetch: Path, out: Path, label: str = "session",
         w.writeheader()
         w.writerows(rows)
     (out / "three_volumes.json").write_text(json.dumps(summ, indent=1, default=float))
-    (out / "THREE_VOLUMES.md").write_text(markdown(rows, summ, label, primary_order))
+    (out / "THREE_VOLUMES.md").write_text(markdown(rows, summ, label, primary_order, reference))
     return {"rows": rows, "summary": summ}
 
 
@@ -424,6 +438,7 @@ def main(argv=None) -> int:
     t.add_argument("--label", default="session")
     t.add_argument("--boot", type=int)
     t.add_argument("--primary-order", choices=ORDERS)
+    t.add_argument("--reference", choices=sorted(REFERENCE_WORDING), default="displacement", help="how the sheets' volumes were obtained: displacement (the session) or density (the rehearsal's SAMPLE sheets)")
     a = ap.parse_args(argv)
     if a.cmd == "run":
         if a.root.resolve() == a.tv_root.resolve() or a.m_root.resolve() == a.tv_root.resolve():
@@ -432,7 +447,7 @@ def main(argv=None) -> int:
         return 0
     from eval import realsession_sheet as sheet
     session = sheet.validate_session(a.items, a.scans, a.plates, a.scans_root)
-    res = write_readout(session, a.fetch, a.out, a.label, a.boot, None, a.primary_order)
+    res = write_readout(session, a.fetch, a.out, a.label, a.boot, None, a.primary_order, a.reference)
     print(f"three-volume readout: {len(res['rows'])} rows written to {a.out}")
     return 0
 

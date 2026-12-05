@@ -15,6 +15,11 @@
 #   8 fetch      the small result files of both orders, stage status, stage times, accounting: ONE tar stream
 #   9 score      GATES again, then the registered scorer (realsession_bands flow, corrected adapter, eval.realsession_driver) for each pipeline x order on the REAL runner output: tables, per-scan log,
 #                list of failed scans, SUMMARY.md
+# REGION IDENTITY (amendment A5, track MAIN/idmatch; docs/REAL_SESSION_RUN.md section 12): ONE added sensitivity row in which the physical identity of every item is fixed by an annotated image region instead of by name and
+#   volume.  The owner makes SESSION_DIR/regions.csv BEFORE this command submits the chain (python3 scripts/real_session/annotate_regions.py SESSION_DIR: one click per food and scan, images only).  This command copies it
+#   with the sheets at submission (chain/submitted_sheets/regions.csv), fetches the reference-frame label maps of the annotated scans after the chain (step 8b, a few small PNG files over the same ssh form, never
+#   blocking: a failure is said in SUMMARY.md) and scores the row after the registered tables (they are identical with and without it).  A regions.csv that appears or changes after submission is labelled POST HOC / refused.
+#   --regions FILE           the annotation file (default SESSION_DIR/regions.csv)
 # GATES (refusals, never silent; both are only READ here, this program never writes the log or the amendment):
 #   * amendment A2: COORDINATION.md must hold a heading containing `REALSESSION-PART2-DECISION: RUN|NO` and BELOW it one containing `REALSESSION-PART1-SCORING-STARTS`
 #     (checked before the first pipeline run on a part-1 scan, step 6, and before scoring, step 9)               -> exit 5
@@ -50,7 +55,7 @@ usage() { awk 'NR > 1 && /^#/ {print; next} NR > 1 {exit}' "${BASH_SOURCE[0]}" |
 [ $# -ge 1 ] || usage
 SESSION=$(readlink -f "$1"); shift
 SCANS_ROOT=""; OUT=""; ID=""; STAGE=all; PREREG=""; COORD=/home/nate/Thesis/COORDINATION.md; SHARDS=""; COMMIT=HEAD; RETRY=0; REHEARSAL=0; NOWAIT=0; FORCE=""; PUBLISH=""
-SUBSAMPLE=auto; DERIVED_BASE=""; ONLY_PLATES=""; CHECK_PLATE=""; GPU_PART=""
+SUBSAMPLE=auto; DERIVED_BASE=""; ONLY_PLATES=""; CHECK_PLATE=""; GPU_PART=""; REGIONS_OPT=""
 while [ $# -gt 0 ]; do
   case $1 in
     --scans-root) SCANS_ROOT=$(readlink -f "$2"); shift 2;;
@@ -71,6 +76,7 @@ while [ $# -gt 0 ]; do
     --only-plates) ONLY_PLATES=$2; shift 2;;
     --allframe-check) CHECK_PLATE=$2; shift 2;;
     --gpu-partition) GPU_PART=$2; shift 2;;
+    --regions) REGIONS_OPT=$(readlink -f -m "$2"); shift 2;;
     -h|--help) usage;;
     *) echo "unknown option $1"; usage;;
   esac
@@ -81,7 +87,7 @@ CHK=""; if [ -n "$CHECK_PLATE" ]; then CHK=_allframe_$(echo "$CHECK_PLATE" | tr 
 [ -n "$OUT" ] || OUT=$SESSION/out$CHK
 [ -n "$ID" ] || ID=$(basename "$SESSION")$CHK
 if [ -z "$SCANS_ROOT" ]; then if [ -d "$SESSION/scans" ]; then SCANS_ROOT=$SESSION/scans; else SCANS_ROOT=$SESSION; fi; fi
-ITEMS=$SESSION/items.csv; SCANS=$SESSION/scans.csv; PLATES=$SESSION/plates.csv; PARTS=$SESSION/parts.csv
+ITEMS=$SESSION/items.csv; SCANS=$SESSION/scans.csv; PLATES=$SESSION/plates.csv; PARTS=$SESSION/parts.csv; REGIONS=${REGIONS_OPT:-$SESSION/regions.csv}
 if [ "$STAGE" != early-upload ]; then   # the early upload needs no sheets
   for f in "$ITEMS" "$SCANS"; do [ -f "$f" ] || { echo "missing sheet: $f (a session folder holds items.csv and scans.csv, optionally plates.csv and parts.csv)"; exit 64; }; done
 fi
@@ -247,6 +253,12 @@ if want submit || [ "$STAGE" = all ]; then
     else log "the previous chain (last job $LAST) ended without a DONE marker: submitting again; every stage skips what exists"; fi
   fi
   if [ -z "${SKIP_SUBMIT:-}" ]; then
+    if [ -f "$REGIONS" ]; then   # amendment A5: the annotation must exist BEFORE the chain is submitted (it is copied with the sheets below); this only reports, it never blocks
+      log "A5 region annotation: $REGIONS (sha256 $(sha256sum "$REGIONS" | cut -c1-16)); it is copied with the sheets at submission"
+      python3 -m eval.realsession_idmatch check --items "$ITEMS" --scans "$SCANS" "${PLATES_ARG[@]}" --scans-root "$SCANS_ROOT" --regions "$REGIONS" 2>&1 | head -12 | sed 's/^/    /' | tee -a "$LOG" || true
+    else
+      log "WARNING (A5): no $REGIONS: the added sensitivity row (region identity) will NOT be produced. Make it BEFORE the chain is submitted: python3 scripts/real_session/annotate_regions.py $SESSION (one click per food and scan, images only). The registered analysis does not need it."
+    fi
     log "submit the chain: caps $CAPS, CPU arrays $NSH"
     OUTLINE=$(rssh "${GPU_PART:+GPU_PARTITION=$GPU_PART }GPUA_TIME=$GPUA_TIME GPUB_TIME=$GPUB_TIME KFB_TIME=$KFB_TIME CPU_TIME=$CPU_TIME CPU_MEM=$CPU_MEM RETRY_ERRORS=$RETRY bash $CODE/scripts/bouchet/rs_chain.sh $CODE $REMOTE $CAPS $NSH" 2>&1) || { log "STOP: chain submission failed: $OUTLINE"; exit 7; }
     echo "$OUTLINE" | tee -a "$LOG"
@@ -254,6 +266,7 @@ if want submit || [ "$STAGE" = all ]; then
     echo "$LAST" > "$OUT/chain/last_job"; echo "$OUTLINE" > "$OUT/chain/jobs.txt"
     sheets_hash > "$OUT/chain/submitted.sha"; date '+%F %T %Z' > "$OUT/chain/submitted_at"
     mkdir -p "$OUT/chain/submitted_sheets"; cp "$ITEMS" "$SCANS" $([ -f "$PLATES" ] && echo "$PLATES") $([ -f "$PARTS" ] && echo "$PARTS") "$OUT/chain/submitted_sheets/"
+    if [ -f "$REGIONS" ]; then cp "$REGIONS" "$OUT/chain/submitted_sheets/regions.csv"; fi      # amendment A5: the annotation as it was when the pipeline was submitted
     [ "$RETRY" = 1 ] && log "RETRY_ERRORS=1: error cells are redone (infrastructure failure re-run; note the reason in the decision log)"
   fi
 fi
@@ -321,11 +334,31 @@ if [ -n "$CHECK_PLATE" ] && { want score || [ "$STAGE" = all ]; }; then
   log "all-frame check of plate $CHECK_PLATE: fetched into $OUT/fetch, not scored. Compare it with the main run: python3 scripts/real_session/subsample_report.py check --main MAIN_OUT/fetch --full $OUT/fetch --plate $CHECK_PLATE --out DIR"
   exit 0
 fi
+# ---- 8b the reference-frame label maps of the annotated scans (amendment A5): a few small PNG files, one tar stream over the same ssh form.  Never blocking: the registered analysis does not need them,
+#      and a score-only run without the cluster door uses what is already in $OUT/refmasks (SUMMARY.md says which scans have no label map).
+if { want score || [ "$STAGE" = all ]; } && [ -f "$REGIONS" ] && [ "$FRAME_N" != all ]; then
+  log "step 8b (A5): skipped: the frames were subsampled to N = $FRAME_N (derived folders renumber the frames); the region row is defined for all frames (A3) and SUMMARY.md says so"
+fi
+if { want score || [ "$STAGE" = all ]; } && [ -f "$REGIONS" ] && [ "$FRAME_N" = all ]; then
+  RM_LIST=$OUT/refmask_list.txt; mkdir -p "$OUT/refmasks"
+  if python3 -m eval.realsession_idmatch refmask-list --fetch "$OUT/fetch" --items "$ITEMS" --scans "$SCANS" "${PLATES_ARG[@]}" --scans-root "$SCANS_ROOT" --regions "$REGIONS" > "$RM_LIST" 2> "$OUT/refmask_list.err"; then
+    RM_MISSING=0; while IFS= read -r f; do [ -f "$OUT/refmasks/$f" ] || RM_MISSING=1; done < "$RM_LIST"
+    if [ ! -s "$RM_LIST" ]; then log "step 8b (A5): no scan has a valid annotation with a result file: no label map to fetch"
+    elif [ "$RM_MISSING" = 0 ]; then log "step 8b (A5): the $(wc -l < "$RM_LIST") reference-frame label maps are already in $OUT/refmasks"
+    elif rssh "cd $REMOTE && tar -c --ignore-failed-read -T - 2>/dev/null" < "$RM_LIST" 2>"$OUT/refmask_fetch.err" | tar -x -C "$OUT/refmasks" 2>>"$OUT/refmask_fetch.err"; then
+      log "step 8b (A5): fetched $(find "$OUT/refmasks" -type f | wc -l) of $(wc -l < "$RM_LIST") reference-frame label maps into $OUT/refmasks"
+    else log "WARNING (A5): the reference-frame label maps could not be fetched ($(head -c 160 "$OUT/refmask_fetch.err" 2>/dev/null)); the region row will say which scans have none"; fi
+  else log "WARNING (A5): could not list the label maps to fetch ($(head -c 200 "$OUT/refmask_list.err")); the region row will say so"; fi
+fi
 # ---- 9 score
 if want score || [ "$STAGE" = all ]; then
   log "step 9 gates, then score every pipeline x stage order"
   gate_check score
-  SCORE_ARGS=(--items "$ITEMS" --scans "$SCANS" "${PLATES_ARG[@]}" "${PARTS_ARG[@]}" --scans-root "$SCANS_ROOT" --fetch "$OUT/fetch" --out "$OUT/results" --plan "$OUT/plan/plan.json" --coordination "$COORD" --label "$ID")
+  SCORE_ARGS=(--items "$ITEMS" --scans "$SCANS" "${PLATES_ARG[@]}" "${PARTS_ARG[@]}" --scans-root "$SCANS_ROOT" --fetch "$OUT/fetch" --out "$OUT/results" --plan "$OUT/plan/plan.json" --coordination "$COORD" --label "$ID"
+              --regions "$REGIONS" --refmasks "$OUT/refmasks" --submitted-dir "$OUT/chain/submitted_sheets")
+  if [ -n "${RS_TEST_BOOT:-}" ]; then   # TEST ONLY: fewer bootstrap draws for the tests of this script; the registered number is 10000 (RS.BOOT_B)
+    SCORE_ARGS+=(--boot "$RS_TEST_BOOT"); log "WARNING: RS_TEST_BOOT=$RS_TEST_BOOT: the bootstrap uses $RS_TEST_BOOT draws instead of the registered 10000 (a test knob; never set it in a real session)"
+  fi
   [ -n "$PREREG" ] && SCORE_ARGS+=(--prereg "$PREREG")
   [ "$REHEARSAL" = 1 ] && SCORE_ARGS+=(--rehearsal)
   [ -n "$DERIVED_ROOT" ] && SCORE_ARGS+=(--derived-root "$DERIVED_ROOT")
