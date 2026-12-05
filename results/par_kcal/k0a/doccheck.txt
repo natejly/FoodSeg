@@ -1,0 +1,5 @@
+section 0 and amendment A1 byte-identical to the planner's files: True
+table rows in section 1: 109, not verbatim in tables.md: 0
+numbers in section 1: 1385 tokens, 487 distinct, not found in the stage files: 0
+TEST scan: 11 raw TEST category names looked for in section 1 and 7 result files (csv files: columns category, categories, name, family): 0 occurrences
+RESULT: OK
