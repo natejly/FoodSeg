@@ -30,7 +30,7 @@ import pandas as pd
 from eval import size_policy as SP
 from eval import size_policy_report as RP
 from eval import size_policy_study as SS
-from eval.szp_meta import hold_list, join_meta, load_meta
+from eval.szp_meta import N_HOLD, hold_list, join_meta, load_meta
 
 REPO = Path(__file__).resolve().parents[2]
 DATA = Path("/home/nate/data/foodseg_main/sizepolicy")
@@ -245,7 +245,7 @@ def sha256_file(p: Path) -> str:
 
 
 def load_world(items_paths, train_summary, real_runs=None, real_cells=None, repo: Path = REPO, reports=None, train_plates=None, train_done=None, gate_dir=None,
-               keep_hold: bool = False, check: bool = True) -> World:
+               keep_hold: bool = False, check: bool = True, expect_hold: int | None = N_HOLD) -> World:
     """Collected items + metadata + real cells -> World.  With `check` (always, in the command line) the refusals of A4 (8) come first."""
     items = pd.concat([pd.read_csv(p, low_memory=False) for p in items_paths], ignore_index=True)
     checks = None
@@ -254,7 +254,7 @@ def load_world(items_paths, train_summary, real_runs=None, real_cells=None, repo
         plates = [x for x in Path(train_plates).read_text().split() if x] if train_plates and Path(train_plates).exists() else None
         done = Path(train_done).read_text() if train_done and Path(train_done).exists() else None
         checks = check_inputs(items, reps, plates, done, gate_dir)
-    joined = join_meta(items, load_meta(repo, Path(train_summary) if train_summary else None), hold_list(repo))
+    joined = join_meta(items, load_meta(repo, Path(train_summary) if train_summary else None), hold_list(repo, expect_hold), expect_hold)
     real = None
     if real_runs is not None:
         from eval.szp_real import real_cells as _rc
@@ -483,6 +483,7 @@ def build_parser() -> argparse.ArgumentParser:
     ap.add_argument("--B", type=int, default=None, help="bootstrap replicates (default 10000; the later stages default to the B of selection.json)")
     ap.add_argument("--par-dir", type=Path, default=None)
     ap.add_argument("--allow-dirty", action="store_true", help="select: run although the study code differs from HEAD (dry runs only; recorded in selection.json)")
+    ap.add_argument("--decision-repo", type=Path, default=REPO, help="hold: the git repository in which the decision files of --out must be committed (default: this repository; a scratch repository for dry runs)")
     return ap
 
 
@@ -504,7 +505,7 @@ def main(argv=None) -> None:
     elif a.stage == "tables":
         stage_tables(w, a.out, B)
     elif a.stage == "hold":
-        stage_hold(w, a.out, B)
+        stage_hold(w, a.out, B, repo=a.decision_repo)
     elif a.stage == "par":
         from eval.size_policy_par import stage_par
         stage_par(w, a.out, B, a.par_dir)

@@ -84,6 +84,7 @@ def test_world_counts_every_dropped_row_by_reason_and_every_hold_item_by_set_and
     nh = d["hold"] == 0
     for i in pick(nh & (d.celltag == "A_T0_ip"), 3):
         d.loc[i, "scored"] = False
+    d.loc[pick(nh & (d.celltag == "A_T0_ip"), 1), "n_gt"] = 0                                                      # an unscored orphan (no GT owner) is counted once, as unscored
     for i in pick(nh & (d.celltag == "B_T2_ip"), 2):
         d.loc[i, "n_gt"] = 2
     d.loc[pick(nh & (d.celltag == "C_T2_ip"), 1), "true_vol_ml"] = 0.5
@@ -96,6 +97,7 @@ def test_world_counts_every_dropped_row_by_reason_and_every_hold_item_by_set_and
     s = w.summary
     assert s["dropped_by_reason"] == {"unscored": 3, "n_gt_not_1": 2, "true_volume_not_above_1_ml": 1, "nonfinite_stock_volume": 1} and s["rows_dropped"] == 7
     assert s["rows_collected"] == len(d) == s["rows_hold_collected"] + s["rows_dropped"] + s["rows_usable"] and s["rows_usable"] == len(w.df)
+    assert sum(s["dropped_by_reason"].values()) == s["rows_dropped"] == sum(s["dropped_by_set"].values())                # the reasons partition the dropped rows
     assert s["dropped_by_set"] == {"A": 3, "B": 2, "C": 1, "D": 1}
     assert s["imputed_usable_rows"] == {"vc_nonfinite_replaced_by_vs": 1, "vp_nonfinite_replaced_by_vs": 1, "height_med_nonfinite": 4}
     h = d[d["hold"] == 1]
@@ -123,6 +125,22 @@ def test_world_scene_map_comes_from_all_rows_including_hold_items_and_unscored_r
     assert w.scene_map == SS.scene_family_map(d) and set(w.scene_map) >= set(H_FAMS)
     row = d.loc[d.index[(d.hold == 0) & (d.celltag == "A_T0_ip")][0]]
     assert row["scene"] in w.scene_map[row["family"]]
+
+
+def test_a_scene_whose_only_item_of_a_family_is_unusable_in_every_cell_still_counts_for_the_leakage_rule():
+    d = joined()
+    a = d[(d["set"] == "A") & (d["hold"] == 0)].drop_duplicates(["scene", "item_id"])
+    once = a.groupby(["scene", "family"]).size()
+    scene, fam = next((sc, f) for (sc, f), n in once.items() if n == 1)
+    iid = int(a[(a["scene"] == scene) & (a["family"] == fam)]["item_id"].iloc[0])
+    d.loc[(d["scene"] == scene) & (d["item_id"] == iid), "scored"] = False                              # unscored in every capture and sensor model: no usable row of that family in the scene
+    w = RUN.build_world(d, REAL)
+    assert scene in w.scene_map[fam] and scene not in SS.scene_family_map(SS.usable(d))[fam]
+    assert not ((w.fit["scene"] == scene) & (w.fit["family"] == fam)).any()                               # the fit rows of the scene hold none of that family
+    rec = []
+    SS.lofo_outputs(w.fit, w.scene_map, ("P0", "P2"), rec)
+    n_train = {f: n for f, n, _ in rec}[fam]
+    assert n_train == int(((w.fit["family"] != fam) & ~w.fit["scene"].isin(w.scene_map[fam])).sum()) < int(((w.fit["family"] != fam) & ~w.fit["scene"].isin(SS.scene_family_map(SS.usable(d))[fam])).sum())
 
 
 def test_world_summary_roles_and_groups(world):
@@ -226,7 +244,7 @@ def test_check_inputs_refuses_rows_that_break_the_structure(tmp_path, monkeypatc
     refuse(dd, reports, plates, done, gate, "structure check")
     dd = d.copy()
     i = dd.index[dd["gate_used"] & (dd["celltag"] == "A_T0_ip")][0]
-    dd.loc[i, "dual_v_carve"] = dd.loc[i, "geom_vol_ml"] * 1.01                                                     # on the carve path the forced-carve volume IS the stock volume
+    dd.loc[i, "dual_v_carve"] = dd.loc[i, "geom_vol_ml"] * 1.0001                                                   # on the carve path the forced-carve volume IS the stock volume (to 1e-6 relative)
     refuse(dd, reports, plates, done, gate, "structure check")
     dd = d.copy()
     dd.loc[dd.index[0], "commit"] = "other"
@@ -385,6 +403,13 @@ def test_stage_tables_writes_the_recipe_split_both_interval_kinds_and_the_counts
     assert order == list(SS.BAND_LABELS)                                                                               # bands in order of size, not alphabetical
     fam = pd.read_csv(out / "fit_by_family.csv")
     assert set(fam["family"]) == set(world.fit["family"]) and not set(fam["family"]) & set(H_FAMS)
+    assert fam[fam["policy"] == "P0"].set_index("family")["n"].to_dict() == world.fit.groupby("family").size().to_dict()
+    f2 = pd.read_csv(out / "fit_by_family_T2_ip.csv")
+    t2 = world.fit[(world.fit["capture"] == "T2") & (world.fit["sensor"] == "ip")]
+    assert f2[f2["policy"] == "P0"].set_index("family")["n"].to_dict() == t2.groupby("family").size().to_dict()
+    ape0 = SP.ape(SP.floor(t2["geom_vol_ml"].to_numpy(float)), t2["true_vol_ml"].to_numpy(float))
+    want = pd.Series(ape0, index=t2.index).groupby(t2["family"]).median().to_dict()                                 # the T0 rows have other numbers: this is the T2 / ip table
+    assert f2[f2["policy"] == "P0"].set_index("family")["median_ape"].to_dict() == pytest.approx(want, rel=1e-9)
     assert "ape_fam_lo" not in fam.columns and "ape_scn_lo" in fam.columns
     cnt = pd.read_csv(out / "counts_by_set_cell_band.csv")
     assert cnt["n"].sum() == len(world.df) and set(cnt["set"]) == {"A", "B", "C", "D"}
@@ -392,6 +417,30 @@ def test_stage_tables_writes_the_recipe_split_both_interval_kinds_and_the_counts
     assert (tc["n_items"] > 0).all() and {"T2_median_ape", "R2_median_ape", "R3_median_ape", "median3_median_ape"} <= set(tc.columns)
     rc = pd.read_csv(out / "real_cells.csv")
     assert len(rc) == 4 and "P3_ape" in rc.columns
+
+
+def test_the_table_intervals_are_the_scene_and_family_clustered_intervals_of_the_declared_seeds(tabled, world):
+    st = pd.read_csv(tabled / "fit_by_band.csv")
+    r = st[(st["recipe"] == "all") & (st["capture"] == "T2") & (st["sensor"] == "ip") & (st["band_true"] == "<10") & (st["policy"] == "P3")].iloc[0]
+    d2 = RP.with_all(world.fit, "recipe")
+    o2 = RP.tile_outs(SS.lofo_outputs(world.fit, world.scene_map))
+    ix = np.where((d2["recipe"] == "all") & (d2["capture"] == "T2") & (d2["sensor"] == "ip") & (d2["true_vol_ml"] < 10))[0]
+    vt = d2["true_vol_ml"].to_numpy(float)
+    for tag, col, seed in (("scn", "scene", SS.SEED_SCENE), ("fam", "family", SS.SEED_FAMILY)):
+        draws = SS.Draws(d2[col].astype(str), 40, seed)
+        idx = draws.index(d2[col].astype(str))
+        lo, hi = SS.interval(draws.medians(SP.ape(o2["P3"][ix], vt[ix]), idx[ix]))
+        assert (r[f"ape_{tag}_lo"], r[f"ape_{tag}_hi"]) == pytest.approx((lo, hi), rel=1e-9)
+        d = SS.paired_median_diff(SP.ape(o2["P3"][ix], vt[ix]), SP.ape(o2["P0"][ix], vt[ix]), idx[ix], draws)
+        assert (r["d_P0"], r[f"d_P0_{tag}_lo"], r[f"d_P0_{tag}_hi"]) == pytest.approx((d["diff"], d["lo"], d["hi"]), rel=1e-9)
+
+
+def test_small_groups_get_an_interval_too_by_default():
+    d = pd.DataFrame({"scene": ["s1", "s2", "s3", "s4"], "family": list("abab"), "true_vol_ml": [10.0, 10.0, 10.0, 10.0], "grp": ["x", "x", "y", "y"]})
+    outs = {"P0": np.array([11.0, 12.0, 11.0, 13.0]), "P3": np.array([10.5, 10.5, 10.5, 10.5])}
+    st = RP.error_stats(d, outs, ("P0", "P3"), ["grp"])
+    got = RP.add_intervals(st, d, outs, ["grp"], ("P0", "P3"), SS.Draws(d["scene"], 50, 3), "scene")                    # groups of 2 rows
+    assert got["n"].max() == 2 and got["ape_scn_lo"].notna().all() and got["d_P0_scn_hi"][got["policy"] == "P3"].notna().all()
 
 
 def test_stage_tables_refuses_other_rows_other_code_other_b_and_other_parameters(selected, world, monkeypatch):
@@ -406,10 +455,14 @@ def test_stage_tables_refuses_other_rows_other_code_other_b_and_other_parameters
     bad["provenance"]["code_sha256"][RUN.CODE_FILES[0]] = "0" * 64
     with pytest.raises(SystemExit, match="code differs"):
         RUN.verify_selection(bad, world, 40)
-    bad = json.loads(json.dumps(sel))
-    bad["context"]["deployed_params"]["P2"]["b"] += 0.01
-    with pytest.raises(SystemExit, match="deployed parameters of P2"):
-        RUN.verify_selection(bad, world, 40)
+    for delta in (0.01, 1e-5 * abs(sel["context"]["deployed_params"]["P2"]["b"])):
+        bad = json.loads(json.dumps(sel))
+        bad["context"]["deployed_params"]["P2"]["b"] += delta
+        with pytest.raises(SystemExit, match="deployed parameters of P2"):
+            RUN.verify_selection(bad, world, 40)
+    ok = json.loads(json.dumps(sel))
+    ok["context"]["deployed_params"]["P2"]["b"] *= 1 + 1e-12                                                       # a float round trip is not a mismatch
+    RUN.verify_selection(ok, world, 40)
     with pytest.raises(SystemExit, match="FIT rows differ"):
         RUN.stage_tables(other, selected, 40)
 
@@ -438,7 +491,9 @@ def test_the_hold_stage_scores_p0_p2_and_the_candidate_by_set_with_the_recipe_sp
     RUN.stage_hold(world_hold, out, 40, check_git=False)
     h = json.loads((out / "hold.json").read_text())
     pols = h["policies"]
-    assert pols[:2] == ["P0", "P2"] and h["decision"]["label"] in ("selected", "not selected") and set(h["params"]) == set(pols)
+    sel = json.loads((out / "selection.json").read_text())
+    assert pols[:2] == ["P0", "P2"] and set(h["params"]) == set(pols) and h["decision"] == {"candidate": sel["decision"]["candidate"], "result": sel["decision"]["result"],
+                                                                                          "label": "selected" if sel["decision"]["result"] else "not selected"}
     assert {k.split("/")[0] for k in h["tables"]} == {"A", "C", "D"}                                                  # HOLD items of the validation and older sets are scored here, by set
     for name in ("hold_by_band", "hold_by_path", "hold_overall", "hold_by_family"):
         st = pd.read_csv(out / f"{name}.csv")
@@ -567,6 +622,8 @@ def test_real_table_and_params_text(world):
     params = SS.fit_params(world.fit)
     rt = RP.real_table(REAL, params, SP.POLICIES)
     assert len(rt) == 4 and rt["P0_ape"].iloc[0] == pytest.approx(100 * abs(98.8 - 90.5) / 90.5)
+    assert list(rt["P0_ape"]) == pytest.approx([100 * abs(a - t) / t for a, t in zip(REAL["vs"], REAL["truth_ml"])]) and list(rt["P0_signed"]) == pytest.approx([100 * (a - t) / t for a, t in zip(REAL["vs"], REAL["truth_ml"])])
+    assert list(rt["P1_ml"]) == pytest.approx(list(REAL["vp"])) and rt["P1_signed"].iloc[2] == pytest.approx(100 * (221.3 - 252.0) / 252.0) and list(rt["truth_ml"]) == list(REAL["truth_ml"])
     assert RP.params_text("P0", {}) == "none" and "tau = " in RP.params_text("P3", params["P3"]) and "factor" in RP.params_text("P2", params["P2"])
 
 
@@ -662,6 +719,7 @@ def test_par_frame_drops_hold_unmatched_and_unusable_rows_counted_and_rf_must_be
     assert cnt["rows"] == len(par) and cnt["unmatched"] == 1 and cnt["hold_excluded"] == n_hold and cnt["not_usable"] in (0, 1) and n_hold > 0
     assert cnt["rows"] == cnt["unmatched"] + cnt["hold_excluded"] + cnt["not_usable"] + len(d) and (d["hold"] == 0).all() and not d["family"].isin(H_FAMS).any()
     assert d["height_med_mm"].isna().all() and d["gate_used"].dtype == bool
+    assert (d["path"] == d["gate_path"]).all() and set(d["path"]) == {"carve", "plane"}                                      # path = PAR's gate path of the item
     v2 = sorted(mine[(mine["set"] == "A") & (mine["recipe"] == "v2")]["scene"].unique())[:2]
     with pytest.raises(ValueError, match="recipe-v1 plates only"):
         PR.par_frame(par_rows(world_hold, "RF", v1 + v2), "RF", mine)
@@ -703,27 +761,28 @@ def v1_plates(w):
     return sorted(w.df[(w.df["set"] == "A") & (w.df["recipe"] == "v1")]["scene"].unique())
 
 
-def flag_case(w, tmp_path, kind, candidate="P3"):
+def flag_case(w, tmp_path, kind, candidate="P3", t0_kind=None, result="same"):
     """RF rows on this study's sealed v1 plates with planted volumes (true volume 10 mL everywhere, so P3 with tau = 30 always switches to plane closing): win (carving over-estimates by 50 %, plane
     closing is exact), none (all three estimators equal), loss (plane closing is the over-estimate), straddle (half of the plates win, half lose); C0 rows = this study's own rows (the cross-check passes)."""
     out = tmp_path / kind
-    fake_selection(out, candidate)
+    fake_selection(out, candidate, candidate if result == "same" else result)
     pdir = tmp_path / f"par_{kind}"
     pdir.mkdir()
     rf = par_rows(w, "RF", v1_plates(w), include_hold=False)
     lose = (rf["scene"].str[1:].astype(int) % 4 == 2).to_numpy()                                               # half of the v1 plates
     rf["true_vol_ml"] = 10.0
-    if kind == "win":
-        rf["v_stock_ml"] = rf["v_carve_ml"] = 15.0
-        rf["v_plane_ml"] = 10.0
-    elif kind == "none":
-        rf["v_stock_ml"] = rf["v_carve_ml"] = rf["v_plane_ml"] = 12.0
-    elif kind == "loss":
-        rf["v_stock_ml"] = rf["v_carve_ml"] = 10.0
-        rf["v_plane_ml"] = 15.0
-    elif kind == "straddle":
-        rf["v_stock_ml"] = rf["v_carve_ml"] = np.where(lose, 10.0, 15.0)
-        rf["v_plane_ml"] = np.where(lose, 15.0, 10.0)
+    for cap, k in (("T2", kind), ("T0", t0_kind or kind)):
+        m = (rf["capture"] == cap).to_numpy()
+        if k == "win":
+            st, pl = np.full(len(rf), 15.0), np.full(len(rf), 10.0)
+        elif k == "none":
+            st, pl = np.full(len(rf), 12.0), np.full(len(rf), 12.0)
+        elif k == "loss":
+            st, pl = np.full(len(rf), 10.0), np.full(len(rf), 15.0)
+        elif k == "straddle":
+            st, pl = np.where(lose, 10.0, 15.0), np.where(lose, 15.0, 10.0)
+        rf.loc[m, "v_stock_ml"] = rf.loc[m, "v_carve_ml"] = st[m]
+        rf.loc[m, "v_plane_ml"] = pl[m]
     pd.concat([rf, par_rows(w, "C0", first_plates(w, 6))], ignore_index=True).to_csv(pdir / "items_S285.csv", index=False)
     PR.stage_par(w, out, 30, pdir, verify=False)
     return json.loads((out / "par_flag.json").read_text()), out
@@ -747,6 +806,15 @@ def test_the_simulator_poses_only_flag_is_raised_unless_the_interval_lies_below_
     assert "P5" not in set(t["policy"]) and set(t[t["ape_scn_lo"].notna()]["policy"]) == {"P0", "P2", "P3"}
     own = pd.read_csv(out / "par_own_rows_T2_ip.csv")
     assert set(own["rows_of"]) == {"all", "v1", "v2"} and set(own["policy"]) == {"P0", "P2", "P3"}
+
+
+def test_the_flag_is_decided_on_the_t2_capture_not_on_t0(world_hold, tmp_path):
+    pf, _ = flag_case(world_hold, tmp_path / "a", "win", t0_kind="loss")                                         # T2 wins, T0 loses: decided on T2
+    assert pf["flag"]["simulator_poses_only"] is False and pf["flag"]["diff_vs_P0"]["hi"] < 0
+    pf, _ = flag_case(world_hold, tmp_path / "b", "loss", t0_kind="win")
+    assert pf["flag"]["simulator_poses_only"] is True and pf["flag"]["diff_vs_P0"]["lo"] > 0
+    n_t2 = int(((world_hold.df["set"] == "A") & (world_hold.df["capture"] == "T2") & (world_hold.df["sensor"] == "ip") & world_hold.df["scene"].isin(v1_plates(world_hold))).sum())
+    assert pf["flag"]["rows"] == n_t2
 
 
 def test_the_flag_is_not_decided_when_the_flag_policy_is_p5_and_the_height_is_missing(world_hold, tmp_path):
@@ -789,6 +857,23 @@ def test_rf_and_g_rows_without_c0_rows_give_a_clean_message_and_are_not_used(wor
     assert pf["crosscheck"]["status"] == "NO_C0_ROWS" and pf["flag"]["simulator_poses_only"] is None
 
 
+def test_stage_par_refuses_rows_that_are_not_those_of_the_selection(selected, tmp_path):
+    other = RUN.build_world(joined(1), REAL, keep_hold=True)
+    out = tmp_path / "res"
+    shutil.copytree(selected, out)
+    pdir = tmp_path / "par"
+    pdir.mkdir()
+    pd.concat([par_rows(other, "C0", first_plates(other, 6))], ignore_index=True).to_csv(pdir / "items_S285.csv", index=False)
+    with pytest.raises(SystemExit, match="FIT rows differ"):
+        PR.stage_par(other, out, 40, pdir)
+
+
+def test_the_flag_is_computed_for_the_candidate_even_when_the_success_condition_failed(world_hold, tmp_path):
+    out = tmp_path / "x"
+    pf, out = flag_case(world_hold, tmp_path, "win", result=None)
+    assert pf["flag"]["policy"] == "P3" and pf["flag"]["accepted"] is False and pf["flag"]["simulator_poses_only"] is False
+
+
 def test_stage_par_without_any_rows_writes_a_note_and_no_flag(world_hold, tmp_path):
     out = tmp_path / "none"
     fake_selection(out)
@@ -816,3 +901,198 @@ def test_the_markdown_renders_every_section_from_the_files(selected, tabled, wor
     txt = MD.write_md(out).read_text()
     assert "HOLD items (families not used for fitting), scored once after the decision" in txt and "HOLD selection score of set A" in txt and "HOLD items by family" in txt
     assert MD.wide_stats(pd.read_csv(out / "fit_by_band.csv"), ["capture", "sensor", "band_true"], ["P0", "P3"]).shape[0] > 0
+
+
+# ------------------------------------------------------------------ pins, hashes, wiring, numbers that reach the files
+def test_the_declared_driver_constants():
+    assert RUN.SEALED_CELLS == ("A_T0_ip", "A_T2_ip", "A_T2_v3b") and RUN.TRAIN_CELLS == ("B_T0_ip", "B_T2_ip", "B_T0_v3b", "B_T2_v3b") and RUN.EXPECT_SEALED == 285
+    assert RUN.FIT_CELLS == RUN.SEALED_CELLS + RUN.TRAIN_CELLS and RUN.GATE_PASS == ("PASS", "PASS_DRIFT")
+    assert RUN.GATE_FILES == {"A": ("identity_sealed.json", ("A_T0_ip", "A_T2_ip")), "C": ("identity_valid.json", ("C_T2_ip",)), "D": ("identity_lowring.json", ("D_T0_ip", "D_T2_ip"))}
+    assert set(RUN.CODE_FILES) == {f"pipeline/eval/{n}.py" for n in ("size_policy", "size_policy_study", "size_policy_run", "size_policy_report", "size_policy_par", "size_policy_md", "szp_meta")}
+    assert all((RUN.REPO / f).exists() for f in RUN.CODE_FILES)
+    assert set(RUN.DECISION_FILES) == {"selection.json", "decision.txt", "scores.csv", "band_balanced.csv", "guards.csv", "deployed_params.json", "rows_summary.json", "lofo_folds.csv"}
+
+
+def test_the_fit_rows_hash_covers_every_number_the_fit_and_the_selection_read(world):
+    fit = world.fit
+    base = RUN.fit_rows_sha256(fit)
+    assert RUN.fit_rows_sha256(fit.sample(frac=1.0, random_state=3)) == base                                    # row order does not matter
+    assert RUN.fit_rows_sha256(fit.assign(gt_convexity=0.1, recipe="v9")) == base                                # columns the fit does not read do not matter
+    for col in ("true_vol_ml", "geom_vol_ml", "dual_v_carve", "dual_v_plane", "height_med_mm"):
+        f = fit.copy()
+        f.loc[f.index[7], col] = f.loc[f.index[7], col] * 1.0000001
+        assert RUN.fit_rows_sha256(f) != base, col
+    for col, val in (("family", "zzz"), ("scene", "s_zz"), ("item_id", 99999), ("celltag", "A_T0_zz")):
+        f = fit.copy()
+        f.loc[f.index[7], col] = val
+        assert RUN.fit_rows_sha256(f) != base, col
+    assert RUN.fit_rows_sha256(fit.iloc[:-1]) != base
+
+
+def test_main_wires_the_stages_the_defaults_the_hold_rows_and_the_b_of_the_selection(monkeypatch, tmp_path):
+    calls = []
+    monkeypatch.setattr(RUN, "load_world", lambda *a, **k: calls.append(("load", a, k)) or "W")
+    monkeypatch.setattr(RUN, "stage_check", lambda w, out: calls.append(("check", out)))
+    monkeypatch.setattr(RUN, "stage_select", lambda w, out, B, allow_dirty=False: calls.append(("select", out, B, allow_dirty)))
+    monkeypatch.setattr(RUN, "stage_tables", lambda w, out, B: calls.append(("tables", out, B)))
+    monkeypatch.setattr(RUN, "stage_hold", lambda w, out, B, repo=None: calls.append(("hold", out, B, repo)))
+    monkeypatch.setattr(PR, "stage_par", lambda w, out, B, par_dir: calls.append(("par", out, B, par_dir)))
+    monkeypatch.setattr(MD, "write_md", lambda out: calls.append(("md", out)))
+    out = tmp_path / "o"
+    out.mkdir()
+    RUN.main(["check", "--out", str(out)])
+    RUN.main(["select", "--out", str(out), "--allow-dirty"])
+    assert calls[1] == ("check", out) and calls[3] == ("select", out, 10000, True)
+    assert calls[0][2]["keep_hold"] is False and calls[2][2]["keep_hold"] is False and calls[0][2]["check"] if "check" in calls[0][2] else True
+    (out / "selection.json").write_text(json.dumps({"B": 77}))
+    calls.clear()
+    for st in ("tables", "hold", "par"):
+        RUN.main([st, "--out", str(out), "--par-dir", str(tmp_path / "p")])
+    assert [c[0] for c in calls if c[0] != "load"] == ["tables", "hold", "par"] and [c[2] for c in calls if c[0] in ("tables", "hold", "par")] == [77, 77, 77]
+    assert [c for c in calls if c[0] == "hold"][0][3] == RUN.REPO                                              # the decision must be committed in this repository
+    assert [c[2]["keep_hold"] for c in calls if c[0] == "load"] == [False, True, True]                      # the HOLD rows are loaded only by the hold stage and the cross-check
+    calls.clear()
+    RUN.main(["select", "--out", str(out), "--B", "5"])
+    assert [c for c in calls if c[0] == "select"] == [("select", out, 5, False)]
+    calls.clear()
+    RUN.main(["md", "--out", str(out)])
+    assert calls == [("md", out)]
+    a = RUN.build_parser().parse_args(["select"])
+    assert [p.name for p in a.items] == ["ACD_items.csv", "B_items.csv"] and [p.name for p in a.reports] == ["ACD_report.json", "B_report.json"]
+    assert a.train_plates.name == "train_plates_both.txt" and a.train_done.name == "DONE" and a.gate_dir.name == "gate" and a.out == RUN.REPO / "results/sizepolicy" and a.B is None and a.allow_dirty is False and a.decision_repo == RUN.REPO
+
+
+def test_merge_reports_unites_the_collector_reports_and_notes_a_missing_cells_list():
+    r1 = {"celltags": {"A": {"missing": []}}, "errors": {"A/s1": "boom"}, "missing_cells": [], "n_error_cells": 1}
+    r2 = {"celltags": {"B": {"missing": []}}, "errors": {"B/s2": "bad"}, "missing_cells": ["B/s9"], "n_error_cells": 1}
+    m = RUN.merge_reports([r1, r2])
+    assert set(m["celltags"]) == {"A", "B"} and m["errors"] == {"A/s1": "boom", "B/s2": "bad"} and m["missing_cells"] == ["B/s9"] and m["n_error_cells"] == 2 and m["has_missing_key"] is True
+    assert RUN.merge_reports([r1, {k: v for k, v in r2.items() if k != "missing_cells"}])["has_missing_key"] is False
+
+
+def test_the_scores_and_guards_files_carry_the_context_numbers_under_the_right_interval_kind(selected):
+    ctx = json.loads((selected / "selection.json").read_text())["context"]
+    sc = pd.read_csv(selected / "scores.csv").set_index("policy")
+    for p in SP.POLICIES:
+        for k, tag in (("family", "fam"), ("scene", "scn")):
+            ci = ctx["score_ci"][k][p]
+            assert (sc.loc[p, f"score_{tag}_lo"], sc.loc[p, f"score_{tag}_hi"]) == pytest.approx((ci["lo"], ci["hi"]), rel=1e-9)
+            for ref in ("P0", "P2"):
+                d = ctx["score_diff"][k][p][ref]
+                assert (sc.loc[p, f"d_{ref}"], sc.loc[p, f"d_{ref}_{tag}_lo"], sc.loc[p, f"d_{ref}_{tag}_hi"]) == pytest.approx((d["diff"], d["lo"], d["hi"]), rel=1e-9)
+            for t, v in ctx["table_ci"][k][p].items():
+                assert (sc.loc[p, t], sc.loc[p, f"{t}_{tag}_lo"], sc.loc[p, f"{t}_{tag}_hi"]) == pytest.approx((v["median"], v["lo"], v["hi"]), rel=1e-9)
+    gd = pd.read_csv(selected / "guards.csv").set_index("policy")
+    for p in SP.POLICIES:
+        g = ctx["guards"][p]
+        for t, v in g["big"]["tables"].items():
+            assert gd.loc[p, f"g1_{t}_n"] == v["n"] and (np.isnan(v["diff"]) or gd.loc[p, f"g1_{t}_diff"] == pytest.approx(v["diff"]))
+        assert gd.loc[p, "g2_diff"] == pytest.approx(g["validation"]["diff"]) and gd.loc[p, "g3_max_diff"] == pytest.approx(g["real"]["max_diff"]) and bool(gd.loc[p, "all_ok"]) == g["ok"]
+        for t, v in g["signed"]["signed_median"].items():
+            assert gd.loc[p, f"g4_{t}"] == pytest.approx(v)
+        assert [bool(gd.loc[p, c]) for c in ("g1_ok", "g2_ok", "g3_ok", "g4_ok")] == [g[k]["ok"] for k in SS.GUARDS]
+        assert [gd.loc[p, f"g3_cell{i + 1}_diff"] for i in range(4)] == pytest.approx(g["real"]["per_cell_diff"])
+
+
+def test_the_markdown_carries_the_numbers_of_the_files(selected, tabled, tmp_path):
+    out = tmp_path / "res"
+    shutil.copytree(tabled, out)
+    txt = MD.write_md(out).read_text()
+    sel = json.loads((out / "selection.json").read_text())
+    rs = json.loads((out / "rows_summary.json").read_text())
+    assert RP.decision_text(sel["decision"]) in txt and f"Rows collected {rs['rows_collected']}" in txt and json.dumps(rs["dropped_by_reason"]) in txt and sel["provenance"]["fit_rows_sha256"][:16] in txt
+    scs = pd.read_csv(out / "scores.csv").set_index("policy")
+    for p in SP.POLICIES:
+        assert f"| {p} | {scs.loc[p, 'params']} | {sel['context']['scores'][p]:.2f} |" in txt
+    st = pd.read_csv(out / "fit_by_band.csv")
+    r = st[(st["recipe"] == "all") & (st["capture"] == "T2") & (st["sensor"] == "ip") & (st["band_true"] == "<10") & (st["policy"] == "P3")].iloc[0]
+    assert RP.interval_text(r["median_ape"], r["ape_scn_lo"], r["ape_scn_hi"], 1) in txt and RP.interval_text(r["d_P0"], r["d_P0_scn_lo"], r["d_P0_scn_hi"], 1, True) in txt
+    assert RP.interval_text(r["d_P0"], r["d_P0_fam_lo"], r["d_P0_fam_hi"], 1, True) in txt
+    q = st[(st["recipe"] == "all") & st["ape_scn_lo"].notna()]                                                        # a group whose scene- and family-clustered interval texts differ: the column shows the scene one
+    q = q[[RP.interval_text(a, b, c, 1) != RP.interval_text(a, d_, e, 1) for a, b, c, d_, e in zip(q["median_ape"], q["ape_scn_lo"], q["ape_scn_hi"], q["ape_fam_lo"], q["ape_fam_hi"])]]
+    assert len(q) > 0
+    scn_txt = {RP.interval_text(a, b, c, 1) for a, b, c in zip(q["median_ape"], q["ape_scn_lo"], q["ape_scn_hi"])}
+    assert all(t in txt for t in scn_txt)
+    bb = pd.read_csv(out / "band_balanced.csv")
+    q = bb[(bb["recipe"] == "all") & (bb["policy"] == "P3") & (bb["table"] == "worse")].iloc[0]
+    assert RP.interval_text(q["bb"], q["lo"], q["hi"], 2) in txt and "**plates of recipe: v2**" in txt
+
+
+def test_the_own_rows_table_of_the_matched_pose_stage_is_the_deployed_parameters_on_the_sealed_t2_rows(world_hold, tmp_path):
+    _, out = flag_case(world_hold, tmp_path, "win")
+    own = pd.read_csv(out / "par_own_rows_T2_ip.csv")
+    d = world_hold.df[(world_hold.df["set"] == "A") & (world_hold.df["celltag"] == "A_T2_ip")]
+    params = json.loads((out / "selection.json").read_text())["context"]["deployed_params"]
+    for part in ("all", "v1", "v2"):
+        dd = d if part == "all" else d[d["recipe"] == part]
+        for p in ("P0", "P2", "P3"):
+            q = own[(own["rows_of"] == part) & (own["policy"] == p)].iloc[0]
+            o = SS.outputs(dd, {p: params[p]})[p]
+            assert q["n"] == len(dd) and q["plates"] == dd["scene"].nunique() and q["median_ape"] == pytest.approx(np.median(SP.ape(o, dd["true_vol_ml"])), rel=1e-9)
+            assert q["median_signed"] == pytest.approx(np.median(SP.signed(o, dd["true_vol_ml"])), rel=1e-9)
+            if p != "P0":
+                assert np.isfinite(q["d_P0"]) and q["d_P0"] == pytest.approx(np.median(SP.ape(o, dd["true_vol_ml"])) - np.median(SP.ape(SS.outputs(dd, {"P0": {}})["P0"], dd["true_vol_ml"])), rel=1e-9)
+    t = pd.read_csv(out / "par_matched_tables.csv")
+    r = t[(t["plates_of"] == "all") & (t["policy"] == "P3") & (t["capture"] == "T2")].iloc[0]
+    assert r["n"] > 0 and r["median_ape"] == pytest.approx(0.0, abs=1e-9) and r["d_P0"] == pytest.approx(-50.0)                # the planted win: P3 exact, P0 off by 50 %
+    pf = json.loads((out / "par_flag.json").read_text())
+    assert pf["rows_dropped"]["by_condition"]["RF"]["rows"] > 0 and pf["rows_dropped"]["par_file"]["rows"] > 0 and pf["p5"]["RF"]["p5_evaluable"] is False
+
+
+# ------------------------------------------------------------------ load_world end to end on a miniature repository (synthetic metadata, collector-format rows)
+def mini_repo(tmp_path, d):
+    """A repository directory with the committed summaries of the sets in the layout eval.szp_meta reads, built from the synthetic rows `d`, and the collector-format items file."""
+    r = tmp_path / "mini"
+    (r / "results/confirm/sealed").mkdir(parents=True)
+    (r / "results/valcap").mkdir(parents=True)
+    (r / "results/lowring/dev").mkdir(parents=True)
+    (r / "results/frozen2").mkdir(parents=True)
+    (r / "results/frozen2/hold_families.txt").write_text("\n".join(H_FAMS) + "  \n")                                                       # a trailing blank
+    a = d[d["set"] == "A"].drop_duplicates(["scene", "item_id"])
+    (r / "results/confirm/sealed/META.json").write_text(json.dumps({"items": {f"{s}:{i}": {"family": f, "category": f, "mesh": "m", "family_fresh": True, "mass_suspect": False} for s, i, f in zip(a["scene"], a["item_id"], a["family"])},
+                                                                    "scenes": {s: {"recipe": rc} for s, rc in zip(a["scene"], a["recipe"])}}))
+    def summ(sub):
+        sub = sub.drop_duplicates(["scene", "item_id"])
+        return {"scenes": {s: {"recipe": g["recipe"].iloc[0], "layout": None, "stratum": None, "items": [{"id": int(i), "family": f, "category": f, "mesh": "m", "family_fresh": True, "mass_suspect": False} for i, f in zip(g["item_id"], g["family"])]} for s, g in sub.groupby("scene")}}
+    (r / "results/valcap/valcap_summary.json").write_text(json.dumps(summ(d[d["set"] == "C"])))
+    (tmp_path / "traincap_summary.json").write_text(json.dumps(summ(d[d["set"] == "B"])))
+    dd = d[(d["set"] == "D") & (d["celltag"] == "D_T0_ip")].drop_duplicates(["scene", "item_id"])
+    pd.DataFrame({"arm": "T0", "rung": "B", "scene": dd["scene"], "id": dd["item_id"], "name": dd["family"]}).to_csv(r / "results/lowring/dev/items.csv", index=False)
+    items = d.drop(columns=["family", "hold", "recipe"])
+    for c in ("family", "category", "mesh", "recipe"):
+        items[c] = ""                                                                                                                   # the collector's empty metadata columns
+    items.to_csv(tmp_path / "items.csv", index=False)
+    return r
+
+
+def test_load_world_reads_the_collected_rows_checks_them_joins_the_metadata_and_splits_the_hold_items(tmp_path, monkeypatch):
+    monkeypatch.setattr(RUN, "EXPECT_SEALED", 50)
+    d = joined()
+    repo = mini_repo(tmp_path, d)
+    reports = tmp_path / "report.json"
+    reports.write_text(json.dumps({"celltags": {t: {"missing": []} for t in sorted(set(d["celltag"]))}, "errors": {}, "missing_cells": [], "n_error_cells": 0}))
+    plates = tmp_path / "plates.txt"
+    plates.write_text("\n".join(sorted(set(d[d["set"] == "B"]["scene"]))) + "\n")
+    done = tmp_path / "DONE"
+    done.write_text("COMPLETE 40\n")
+    gate = write_gates(tmp_path / "gate")
+    kw = dict(repo=repo, reports=[reports], train_plates=plates, train_done=done, gate_dir=gate, expect_hold=3)
+    w = RUN.load_world([tmp_path / "items.csv"], tmp_path / "traincap_summary.json", **kw)
+    ref = RUN.build_world(d, None)
+    assert w.hold is None and w.real is None and len(w.df) == len(ref.df) and w.summary["rows_hold_collected"] == ref.summary["rows_hold_collected"]
+    key = ["celltag", "scene", "item_id"]
+    a, b = w.df.sort_values(key).reset_index(drop=True), ref.df.sort_values(key).reset_index(drop=True)
+    for c in ("family", "recipe", "hold", "band_true", "path"):
+        assert a[c].astype(str).tolist() == b[c].astype(str).tolist(), c
+    for c in ("true_vol_ml", "geom_vol_ml", "dual_v_carve", "dual_v_plane"):
+        assert np.allclose(a[c], b[c], rtol=1e-12, atol=0), c
+    assert w.scene_map == ref.scene_map and w.summary["checks"]["sealed_scenes"]["n"] == 50 and w.summary["checks"]["train_scenes"]["n"] == 40
+    assert set(w.summary["inputs"]) == {str(tmp_path / "items.csv"), str(reports), str(tmp_path / "traincap_summary.json")} and all(len(v) == 64 for v in w.summary["inputs"].values())
+    wh = RUN.load_world([tmp_path / "items.csv"], tmp_path / "traincap_summary.json", keep_hold=True, **kw)
+    assert wh.hold is not None and len(wh.hold) == ref.summary["roles"]["HOLD"] and set(wh.hold["set"]) == {"A", "C", "D"}
+    for k in ("train_plates", "train_done", "gate_dir"):                                                                                  # a missing input is a refusal, not a silent skip
+        with pytest.raises(SystemExit):
+            RUN.load_world([tmp_path / "items.csv"], tmp_path / "traincap_summary.json", **{**kw, k: tmp_path / "nowhere" if k != "gate_dir" else None})
+    with pytest.raises(SystemExit, match="missing_cells"):
+        reports.write_text(json.dumps({"celltags": {t: {"missing": []} for t in sorted(set(d["celltag"]))}, "errors": {}, "n_error_cells": 0}))
+        RUN.load_world([tmp_path / "items.csv"], tmp_path / "traincap_summary.json", **kw)

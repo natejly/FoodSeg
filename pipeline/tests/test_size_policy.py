@@ -124,6 +124,15 @@ def test_floor_and_missing_value_rules():
     assert np.isnan(SP.prepare([np.nan], [5.0], [5.0])[0][0])                                                     # a non-finite stock volume stays NaN (the item is dropped from the tables)
 
 
+def test_the_global_bias_uses_the_floored_stock_volume_hand_numbers():
+    vt = np.full(5, 5.0)
+    vs = np.array([0.5, 0.5, 0.5, 2.0, 2.0])                                                                      # F(vs) = 1, 1, 1, 2, 2: log(5 / F) is 1.609 three times and 0.916 twice
+    f = SP.fit("P2", vs, vs, vs, None, vt)
+    assert f["b"] == pytest.approx(math.log(5.0), rel=1e-12)                                                      # the raw ratios would give log(10) three times
+    assert list(SP.apply("P2", {"b": math.log(5.0)}, vs, vs, vs)) == pytest.approx([5.0, 5.0, 5.0, 10.0, 10.0])
+    assert f["objective"] == pytest.approx(0.0, abs=1e-9)                                                         # APE (0, 0, 0, 100, 100): median 0
+
+
 def test_p0_p1_p2_and_the_global_bias_is_the_median_log_ratio():
     vt, vs, vc, vp, h = planted()
     assert np.allclose(SP.apply("P0", {}, vs, vc, vp), SP.floor(vs)) and np.allclose(SP.apply("P1", {}, vs, vc, vp), SP.floor(vp))
@@ -262,3 +271,16 @@ def test_p6_grid_point_is_judged_with_its_own_bias_applied():
     base = SP.apply("P4", {"tau": f6["tau"], "k": f6["k"]}, vs, vc, vp)
     assert f6["b"] == pytest.approx(float(np.median(np.log(vt / base))))                                          # b is the median log ratio of the P4 output of the chosen grid point
     assert np.allclose(SP.apply("P6", f6, vs, vc, vp), SP.floor(base * np.exp(f6["b"])))
+
+
+def test_the_error_helpers_and_the_policy_formulas_by_hand():
+    assert list(SP.ape([110.0, 90.0], [100.0, 100.0])) == [10.0, 10.0] and list(SP.signed([110.0, 90.0], [100.0, 100.0])) == [10.0, -10.0]
+    assert SP._median_ape([110.0, 120.0, 200.0], [100.0, 100.0, 100.0]) == 20.0                                  # the median (20), not the mean (43.3)
+    vs, vc, vp = np.array([100.0]), np.array([50.0]), np.array([40.0])
+    assert SP.apply("P0", {}, vs, vc, vp)[0] == 100.0 and SP.apply("P1", {}, vs, vc, vp)[0] == 40.0
+    assert SP.apply("P2", {"b": math.log(2.0)}, vs, vc, vp)[0] == pytest.approx(200.0) and SP.apply("P2", {"b": -math.log(2.0)}, vs, vc, vp)[0] == pytest.approx(50.0)
+    assert SP.apply("P3", {"tau": 60.0}, vs, vc, vp)[0] == 40.0 and SP.apply("P3", {"tau": 40.0}, vs, vc, vp)[0] == 100.0                       # s = 50: below 60 -> plane, above 40 -> stock
+    w = 1.0 / (1.0 + (50.0 / 40.0) ** 2)
+    assert SP.apply("P4", {"tau": 40.0, "k": 2}, vs, vc, vp)[0] == pytest.approx(math.exp(w * math.log(40.0) + (1 - w) * math.log(50.0)), rel=1e-12)   # blend of the PLANE and the FORCED-CARVE volume (not the stock volume)
+    assert SP.apply("P6", {"tau": 40.0, "k": 2, "b": 0.25}, vs, vc, vp)[0] == pytest.approx(math.exp(w * math.log(40.0) + (1 - w) * math.log(50.0) + 0.25), rel=1e-12)
+    assert SP.floor([0.2, 1.0, 3.0]).tolist() == [1.0, 1.0, 3.0]

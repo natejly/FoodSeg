@@ -489,3 +489,11 @@ def test_the_committed_summaries_and_the_older_plates_give_peach_as_a_hold_item_
     out = SM.join_meta(items, meta, hold)
     assert set(out[out["hold"] == 1]["family"]) == {"Peach"} and (out["family"] == "Peach").sum() >= 1
     assert out[out["hold"] == 0]["family"].isin(hold).sum() == 0
+
+
+def test_a_food_name_equal_to_a_family_name_that_is_not_a_category_lands_in_that_unit():
+    one = lambda fam, cat: {"family": fam, "category": cat, "mesh": None, "family_fresh": None, "mass_suspect": None, "recipe": "v1", "layout": None, "stratum": None}      # noqa: E731
+    meta = {"A": {("s1", 1): one("Fruit_mix", "A1"), ("s1", 2): one("Fruit_mix", "A2")}, "B": {}, "C": {}, "D": {("d1", 1): one("fruit mix", "fruit mix")}}
+    assert SM.unit_map(meta)["fruit mix"] == "Fruit_mix" and SM.unit_map(meta)["a1"] == "Fruit_mix"
+    out = SM.join_meta(pd.DataFrame({"set": ["D"], "scene": ["d1"], "item_id": [1], "scored": True}), meta, ["Fruit_mix"], expect_hold=None)
+    assert list(out["family"]) == ["Fruit_mix"] and list(out["hold"]) == [1]

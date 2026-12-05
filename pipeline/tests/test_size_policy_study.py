@@ -106,7 +106,7 @@ def test_population_needs_n_gt_and_exactly_the_scored_items():
     assert len(SS.usable(d)) == len(d) - 5
     d.loc[6, "true_vol_ml"] = np.nan
     assert len(SS.usable(d)) == len(d) - 6
-    with pytest.raises(KeyError, match="n_gt"):
+    with pytest.raises(KeyError, match="exactly one GT owner"):
         SS.usable(d.drop(columns="n_gt"))                                                       # the n_gt rule is not skipped silently when the column is missing
     assert list(SS.usable(d).index) == list(range(len(SS.usable(d))))
 
@@ -200,6 +200,11 @@ def test_selection_rule_within_half_a_point_fewest_parameters_then_list_order():
     assert SS.select({"P0": 12.0, "P1": 12.0, "P2": 12.0, "P3": 9.4, "P4": 9.0, "P5": 9.45, "P6": 9.9}) == "P3"      # P3 (9.4) and P5 within 0.5 of 9.0, P4 too: 1 parameter beats 2, P3 before P5
     assert SS.select({"P0": 9.4, "P3": 9.0}) == "P0"
     assert SS.select({"P0": 8.4, "P1": 8.4, "P3": 8.0}) == "P0"                                                      # a P0 / P1 tie (both within 0.5 of P3, no parameters) goes to P0 (list order)
+
+
+def test_selection_limit_is_inclusive_exactly_at_the_limit_plus_tolerance():
+    assert SS.select({"P0": 8.0 + 0.5 + SS.TOL, "P3": 8.0}) == "P0"                                  # a score exactly at best + 0.5 + 1e-9 is inside (the same float operations as the rule)
+    assert SS.select({"P0": 8.0 + 0.5 + 2 * SS.TOL, "P3": 8.0}) == "P3"
 
 
 def test_selection_limit_is_inclusive_with_the_tolerance():
@@ -405,7 +410,7 @@ def test_band_balanced_error_of_a_replicate_is_the_larger_of_the_two_sensor_mode
 def test_replicates_with_an_empty_band_are_dropped_counted_and_more_than_ten_percent_is_not_evaluable():
     fit = toy_fit(300, 6, n_fam=10)
     vt = fit["true_vol_ml"].to_numpy(float)
-    outs = {"P0": vt * 1.1, "P2": vt * 1.2}
+    outs = {"P0": vt * np.where(vt >= 80, 1.3, 1.1), "P2": vt * 1.2}                                    # the >= 80 mL band has another error: leaving it out of a mean would change the mean
     draws = SS.Draws(fit["family"], 400, 13)
     big_fams = sorted(set(fit[fit["true_vol_ml"] >= 80]["family"]))
     assert len(big_fams) == 10                                                                          # every family holds a >= 80 mL item here: dropping is rare
@@ -513,9 +518,16 @@ def test_guards_individually_on_planted_rows():
     assert SS.guards_of(fit, outs, val, None, params, "P3")["real"] == {"ok": False, "note": "real cells not given"}                      # without the real cells guard 3 cannot pass
 
 
+def test_guard_3_reads_the_forced_carve_volume_as_the_size_and_the_stock_volume_as_the_stock_policy():
+    cells = pd.DataFrame({"vs": [100.0], "vc": [15.0], "vp": [14.0], "hmed": [20.0], "truth_ml": [100.0]})                # stock exact; the forced-carve volume 15 mL is below tau: the switch goes to plane closing
+    g = SS.guard_real(cells, {"P0": {}, "P3": {"tau": 20.0}}, "P3")
+    assert not g["ok"] and g["per_cell_diff"] == pytest.approx([86.0]) and SS.guard_real(cells.assign(vc=500.0), {"P0": {}, "P3": {"tau": 20.0}}, "P3")["ok"]
+
+
 # ------------------------------------------------------------------ the procedure of A4 (1) and (2) on hand-built contexts
 def ci(kind):
-    return {"win": {"diff": -3.0, "lo": -5.0, "hi": -1.0}, "straddle": {"diff": -3.0, "lo": -5.0, "hi": 2.0}, "loss": {"diff": 2.0, "lo": 1.0, "hi": 3.0}}[kind]
+    return {"win": {"diff": -3.0, "lo": -5.0, "hi": -1.0}, "straddle": {"diff": -3.0, "lo": -5.0, "hi": 2.0}, "loss": {"diff": 2.0, "lo": 1.0, "hi": 3.0},
+            "edge": {"diff": -3.0, "lo": -5.0, "hi": 0.0}}[kind]                                          # edge: the upper end is exactly 0
 
 
 def fake_ctx(scores, guards_fail=(), a=("P3",), b=("P3",), b_sensors=None, dropped=0, B=10000):
@@ -557,6 +569,13 @@ def test_decide_conditions_use_the_interval_not_the_point_estimate():
     assert rec["result"] is None and c["beats_P0"] and not c["bb_beats_P2"] and "(b) fails" in c["outcome"]
     rec = SS.decide(fake_ctx(SC, a=("P3",), b=("P3",)))
     assert rec["result"] == "P3" and rec["examined"][0]["vs_P0"]["hi"] < 0 and rec["examined"][0]["bb_vs_P2"]["hi"] < 0
+
+
+def test_decide_an_interval_that_ends_exactly_at_zero_does_not_beat_the_reference():
+    rec = SS.decide(fake_ctx(SC, a={**{p: "loss" for p in SP.POLICIES}, "P3": "edge"}, b=("P3",)))
+    assert rec["result"] is None and not rec["examined"][0]["beats_P0"]                                     # (a): "upper end below 0" is strict
+    rec = SS.decide(fake_ctx(SC, a=("P3",), b={**{p: "loss" for p in SP.POLICIES}, "P3": "edge"}))
+    assert rec["result"] is None and not rec["examined"][0]["bb_beats_P2"]                                  # (b) likewise
 
 
 def test_decide_b_uses_the_larger_of_the_two_sensor_models_replicate_by_replicate():
@@ -713,3 +732,20 @@ def test_hold_scoring_fits_on_fit_rows_only_scores_the_given_policies_and_report
     assert "P4" not in str(res["tables"]) and "P4" not in res["params"]                              # nothing but the given policies is scored
     seen = SS.hold_scoring(fit, hold.assign(set="C"), ["P0", "P2"], B=20)                           # a HOLD item of the validation set is reported under its own set
     assert set(res["tables"]) != set(seen["tables"]) and all(k.startswith("C/") for k in seen["tables"])
+    two = pd.concat([hold, hold.assign(set="C", scene="c" + hold["scene"])], ignore_index=True)       # two sets with the same (capture, sensor) tables: each is scored on its own rows
+    r2 = SS.hold_scoring(fit, two, ["P0", "P2", "P3"], B=20)
+    assert {k: v["n"] for k, v in r2["tables"].items()} == {f"{s}/{c}/{n}": int(((two["set"] == s) & (two["capture"] == c) & (two["sensor"] == n)).sum()) for s in ("A", "C") for c, n in (("T0", "ip"), ("T2", "ip"), ("T2", "v3b"))}
+    assert set(r2["score"]) == {"A", "C"}
+    # the intervals use the family seed for family clusters and the scene seed for scene clusters (0.7)
+    sub = hold[(hold["set"] == "A") & SS.table_mask(hold, "T2", "ip")].reset_index(drop=True)
+    vt = sub["true_vol_ml"].to_numpy(float)
+    o = SS.outputs(sub, {p: res["params"][p] for p in ("P0", "P3")})
+    e3, e0 = SP.ape(o["P3"], vt), SP.ape(o["P0"], vt)
+    alld = SS.Draws(hold["family"].astype(str), 60, SS.SEED_FAMILY)
+    want = SS.paired_median_diff(e3, e0, alld.index(sub["family"].astype(str)), alld)
+    assert t["family_vs_P0"]["P3"] == pytest.approx(want)
+    hs = hold[hold["set"] == "A"].reset_index(drop=True)                                                             # the HOLD band-balanced error uses the family draws of the family seed
+    outs_hs = SS.outputs(hs, {p: res["params"][p] for p in ("P0", "P2", "P3")})
+    assert res["bb"]["A"] == SS.band_balanced_table(hs, outs_hs, SS.Draws(hs["family"].astype(str), 60, SS.SEED_FAMILY), "family", policies=["P0", "P2", "P3"])
+    alls = SS.Draws(hold["scene"].astype(str), 60, SS.SEED_SCENE)
+    assert t["scene_vs_P0"]["P3"] == pytest.approx(SS.paired_median_diff(e3, e0, alls.index(sub["scene"].astype(str)), alls))
