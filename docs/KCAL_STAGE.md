@@ -770,6 +770,755 @@ Measures as 0.4; families by the map of `SPLIT_v2.json`; primary lines without `
 ### 4.5 After the scoring
 Nothing of the function, the table, the ranges or the scorer is changed and scored again on these objects. A later version is labelled as developed after the look at the weights of G1, G2 and G3 (MAIN's pre-registration of the new sealed set carries the 33 held-out mesh ids of G1 and G2 as a stratum). The five DEV scenes that MAIN restored after round 1 (kiwi, mango, melons, onion, strawberry: development objects of the table) are not held out; they are added to the DEV table of section 3 by a separate, labelled re-run.
 
+## 5. The held-out scoring (run once, after the freeze)
+
+Written by worker K5 on 2026-12-05, after the run and from the output files. The scoring of section 4.4 was run once, with the code, the table and the ranges of the freeze commit, on the two input files of MAIN's branch. Sections 0 to 4 and the amendments of this document are byte-identical to the freeze commit's document (checked by `results/par_kcal/scripts/k5_doccheck.py`). Every number below stands in a file of `results/par_kcal/heldout/` (the runner's outputs), of `results/par_kcal/k5/` (counts and checks made after the run) or of an earlier stage that is named. The tables of the subsection "Tables" are copied line by line from `results/par_kcal/heldout/tables.md`; the per-object table of H2 is generated from `h2_objects.csv` (`results/par_kcal/k5/h2_per_object.md`).
+
+### 5.1 What was run
+
+**Command**, on a checkout whose HEAD was the freeze commit (`git status --short` empty, `git diff --stat` against the freeze commit empty):
+
+```
+scripts/par_kcal_heldout.sh 56eeedee718c75472399f06c924d99bd8ba6fe8d <test_arm_volumes.csv> <dev_arm_volumes.csv> results/par_kcal/heldout
+```
+
+- **Result of the run.** It completed at the first attempt (exit status 0; `results/par_kcal/k5/event_log.txt`), in 15.3 seconds, written at 2026-12-05 15:33:52 UTC (`run.json`), python 3.10.12, numpy 1.26.4. Before scoring, the runner verified that all 17 files of `FREEZE.json` have their frozen sha256 (`FREEZE.json` sha256 `0365a074d53866477c0da41a70de0d8fb127a7bb9452fd7040ad9cc91e8afcf4`), that the freeze commit given is the last commit that touched `FREEZE.json`, that the pipeline fingerprint and the four data hashes of stage K0a match, and that for every held-out name the function equals the shipped rule S (no held-out name has a table row). Intervals: 95 % percentile bootstrap over whole families, 10000 resamples, seed 20261205.
+- **Independent check.** `results/par_kcal/scripts/k4_indep.py` (standard library only) recomputed every cell, paired point, coverage count, the H2 rows and the endpoints from the item files: 5393 checks, 0 mismatches, 0 coverage items on the range boundary.
+- **Second run.** The same command, same checkout, same two input files, into a scratch directory outside the repository: the independent check gives the same verdict, and every file of the first run except `run.json` (which carries the time; two lines differ, `written_at_utc` and `seconds`) is byte-identical in the second run (`results/par_kcal/k5/rerun_compare.txt`). The sha256 of the files of the first run are in `results/par_kcal/heldout/SHA256SUMS.txt`.
+
+**Input files** (read-only exports from MAIN's branch `worktree-state-of-work-and-fixes` with plain `git show`; sha256 also in `run.json` and `results/par_kcal/k5/inputs_check.txt`):
+- test rows: `results/voldial/test/test_arm_volumes.csv` at commit `77e7ce37747ff3c6d9c46624fef8e9d0cc79e7f5`, sha256 `ec22ae5f261df76bd9310914c3ada9603201b4cc5add1dbbb44b159f129013ce`;
+- development rows: `results/voldial/test/dev_arm_volumes.csv` at commit `2ed70548ae8fb1349c4551c4301eb20ceaacf059`, sha256 `6d62e4b7757f5a93f6689f3549415dd5a79b430bf476a8baba305dfadf32e0a2` (the file the frozen `vol_logerr_dev.csv` was built from);
+- the header line of both files equals the header line recorded in `FREEZE.json` (checked before the run);
+- `dev_added_arm_volumes.csv` was not an input: the frozen runner takes the two files above, and the five restored development scenes belong to the separate labelled re-run of section 4.5. No other file of `results/voldial/test/` and nothing under `results/mf3d/arms/` was read.
+
+**Objects, rows and families** (`results/par_kcal/k5/counts.txt`, made by `results/par_kcal/k5/k5_counts.py` from the runner's files):
+- G1: 27 objects, 18 primary in 7 families, 9 mass_suspect, 10 families in all
+- G2: 19 objects, 13 primary in 6 families, 6 mass_suspect, 7 families in all
+- G1 and G2 together: 46 objects in 16 families; primary 31 in 12 families; mass_suspect 15
+- G3: 13 objects, 12 primary in 3 families, 1 mass_suspect, 4 families in all
+- Pool meshes: G1 holds 13 of split train or val and 14 of split test; the 19 objects of G2 are all held-out (test) meshes; the 13 objects of G3 are train or val meshes of four TEST categories. The open-licence lychee scene (1 object, no sheet weight) has volume lines only (group OL).
+- Rows: the two input files hold 1776 rows together. The scorer used 188 of them (47 objects, each in 4 cells: masks gt and sam, sensors ip and v3b, rung B, capture T0), 4 of them for the lychee object. 108 rows belong to other objects of the DEV file (46 DEV items, 19 of them in G2) and 1480 rows are of other rungs, captures, mask sources or sensors; they were not used. `h3_items.csv` holds 752 item lines (G1 432, G2 304, OL 16) for the four arms C1, C2, R0 and R1; no arm cell is empty.
+
+**What the scorer left out, and why.**
+- The 15 `mass_suspect` objects of G1 and G2 (9 and 6) are not in the primary lines, as declared in section 0.3; they are in the line "with suspect" of every H1 table, in `h4_coverage.csv` and in `h3_cells.csv`. Four categories have no primary object at all: Bell Pepper, Cabbage and Cauliflower (3 objects each, G1) and Cucumber (2 objects, G2). One of the 13 G3 objects (a cauliflower) is `mass_suspect`.
+- H2: the three G1 cauliflowers have no row, because the only G3 cauliflower is `mass_suspect` and never builds a row. They are listed in `h2_summary.json` as `scored_objects_without_a_row`, so 7 of the 10 objects named in section 4.4 were scored (bagel 1, baked potato 3, tomato 3).
+- A cell with fewer than 5 families is printed with its numbers and marked "not assessed (fewer than 5 families)"; no word is printed for it.
+- H3 is scored on rung B and capture T0 only. The line with the `mass_suspect` objects of H3 is only in `h3_cells.csv`.
+
+### 5.2 The three primary endpoints
+
+Copied from `tables.md`:
+
+| endpoint | what | value | n | n fam |
+|---|---|---|---|---|
+| P1 | H1: median APE of the mass at true volume, G1+G2, primary line (no mass_suspect object) | 8.4 [5.5, 16.8] | 31 | 12 |
+| P2 (ip) | H3: median APE of kcal E0 with arm C1 at T0, ground-truth masks, G1+G2, primary line, each sensor | 16.9 [4.1, 24.0] | 31 | 12 |
+| P2 (v3b) | H3: median APE of kcal E0 with arm C1 at T0, ground-truth masks, G1+G2, primary line, each sensor | 14.2 [8.0, 33.5] | 31 | 12 |
+| P3 | H4: coverage of the 80 % mass range at true volume, G1+G2, primary line | 77.4 % [61.1, 92.9] (24 of 31; h 0.260) | 31 | 12 |
+
+- **P1, median APE of the mass at true volume, G1 and G2 together: 8.4 [5.5, 16.8] (31 objects in 12 families).** Development figure: NEW FOOD, S, 10.6 [7.5, 13.9] (stage K1, 166 primary objects in 36 families); the same line of stage K1 has the mean 13.6 [11.0, 16.4], the 90th percentile 29.7 [27.1, 33.5] and the median signed error -1.8 [-9.1, 1.6], against 14.6 [8.6, 20.5], 32.9 [16.1, 50.0] and -1.4 [-11.4, 2.1] here. Planner's expectation (section 4.4): "P1 near the development figure of 10.6 with a wide interval". It held: the point is below the development figure, 10.6 lies inside the interval, and the interval is wider than the development interval. The data do not show the held-out median to be better or worse than the development one. With the `mass_suspect` objects included (46 objects in 16 families) the median is 10.4 [6.7, 32.7], the mean 21.0 [13.9, 29.3] and the 90th percentile 45.1 [33.7, 51.7].
+- **P2, median APE of kcal (shipped lookup E0) with arm C1 at T0, ground-truth masks, G1 and G2 together: 16.9 [4.1, 24.0] at ip and 14.2 [8.0, 33.5] at v3b (31 objects in 12 families).** Development figures (stage K3, MAIN's DEV rows, arm blend = C1, T0, ground-truth masks, 19 objects with a kcal value in 9 families, object-level cross-validation): the function with every name priced by the shipped rule (mode s, the case of the held-out foods) 20.9 [17.2, 35.1] at ip and 22.0 [11.9, 36.5] at v3b; the function with measured rows (mode dsh) 15.3 [10.6, 19.7] and 15.3 [8.3, 21.9]; the shipped chain on its gate path 25.6 [14.5, 34.3] and 19.9 [6.5, 36.1]. Section 4.4 states no expectation for P2, so there is no verdict. The held-out medians are lower than the development medians of mode s at both sensors and close to those of mode dsh; the intervals overlap widely, the objects differ, and no test of the difference was planned.
+- **P3, coverage of the 80 % mass range at true volume, G1 and G2 together: 77.4 % [61.1, 92.9] (24 of 31 objects in 12 families; half-width 0.260).** Development figure (stage K3, shipped rule, half-width of each family taken from the other families, 166 objects in 36 families, nominal 80 %): 80.7 [71.1, 88.9]. Planner's expectation: "P3 between 65 and 90 %". It held: 77.4 % lies inside that band, and the nominal 80 % lies inside the interval. On the line with the `mass_suspect` objects the coverage is 63.0 % [43.6, 80.6] (29 of 46), below 65 %. G1 alone has 83.3 % [62.5, 95.2] (15 of 18) and G2 alone 69.2 % [33.3, 91.7] (9 of 13).
+
+### 5.3 Tables
+
+Copied from `tables.md` in the order of that file. APE and signed error are in percent; "all objects" is the primary line (no `mass_suspect` object), "with suspect" the second line. The intervals are the 95 % family-bootstrap intervals; the truth of kcal is the sheet kcal, the dataset's own FNDDS code times the weight.
+
+#### H1 New food at true volume (truth only)
+
+##### G1: mass by the function at true volume and true name
+
+| line | n obj | n fam | median APE [95% CI] | mean APE [95% CI] | p90 APE [95% CI] | median signed [95% CI] |
+|---|---|---|---|---|---|---|
+| all objects | 18 | 7 | 7.4 [1.7, 19.1] | 10.0 [5.2, 17.1] | 27.4 [10.2, 32.9] | -2.1 [-10.5, 1.4] |
+| all objects (with suspect) | 27 | 10 | 8.4 [2.9, 32.4] | 14.5 [8.0, 22.2] | 35.0 [16.2, 38.7] | -7.4 [-22.2, 0.5] |
+| shipped kind pieces | 3 | 2 (not assessed (fewer than 5 families)) | 32.4 [25.8, 32.9] | 28.1 [25.8, 32.9] | 32.8 [32.4, 32.9] | -19.1 [-25.8, 32.9] |
+| shipped kind pieces (with suspect) | 12 | 5 | 32.7 [10.5, 35.0] | 24.7 [14.7, 33.2] | 36.9 [32.4, 40.9] | -25.8 [-35.0, 6.3] |
+| shipped kind single | 12 | 4 (not assessed (fewer than 5 families)) | 4.2 [1.4, 7.9] | 4.8 [2.1, 7.6] | 10.1 [5.1, 10.4] | -0.9 [-7.9, 1.4] |
+| shipped kind solid | 3 | 1 (not assessed (fewer than 5 families)) | 10.5 [10.5, 10.5] | 12.6 [12.6, 12.6] | 22.3 [22.3, 22.3] | -10.5 [-10.5, -10.5] |
+
+##### G1: kcal per 100 g, shipped lookup E0
+
+| line | n obj | n fam | median APE [95% CI] | mean APE [95% CI] | p90 APE [95% CI] | median signed [95% CI] |
+|---|---|---|---|---|---|---|
+| all objects | 18 | 7 | 8.4 [0.0, 10.0] | 8.1 [2.5, 15.9] | 16.9 [8.4, 33.0] | 0.0 [-10.0, 8.4] |
+| all objects (with suspect) | 27 | 10 | 8.4 [0.0, 10.0] | 8.8 [3.8, 14.8] | 19.4 [9.3, 33.0] | 0.0 [-10.0, 6.5] |
+| shipped kind pieces | 3 | 2 (not assessed (fewer than 5 families)) | 33.0 [0.0, 33.0] | 22.0 [0.0, 33.0] | 33.0 [0.0, 33.0] | -33.0 [-33.0, 0.0] |
+| shipped kind pieces (with suspect) | 12 | 5 | 12.7 [0.0, 33.0] | 13.3 [3.2, 24.0] | 31.7 [10.0, 33.0] | -7.7 [-33.0, 0.0] |
+| shipped kind single | 12 | 4 (not assessed (fewer than 5 families)) | 4.2 [0.0, 10.0] | 4.6 [0.0, 9.2] | 10.0 [0.0, 10.0] | 0.0 [-10.0, 8.4] |
+| shipped kind solid | 3 | 1 (not assessed (fewer than 5 families)) | 8.5 [8.5, 8.5] | 8.0 [8.0, 8.0] | 8.9 [8.9, 8.9] | 6.5 [6.5, 6.5] |
+
+##### G1: kcal per 100 g, FNDDS-only lookup E1 (secondary)
+
+| line | n obj | n fam | median APE [95% CI] | mean APE [95% CI] | p90 APE [95% CI] | median signed [95% CI] |
+|---|---|---|---|---|---|---|
+| all objects | 18 | 7 | 0.0 [0.0, 8.5] | 5.0 [0.0, 13.9] | 16.2 [0.0, 33.0] | 0.0 [0.0, 0.0] |
+| all objects (with suspect) | 27 | 10 | 0.0 [0.0, 10.0] | 6.8 [1.6, 13.5] | 19.4 [3.0, 33.0] | 0.0 [-9.0, 0.0] |
+| shipped kind pieces | 3 | 2 (not assessed (fewer than 5 families)) | 33.0 [0.0, 33.0] | 22.0 [0.0, 33.0] | 33.0 [0.0, 33.0] | -33.0 [-33.0, 0.0] |
+| shipped kind pieces (with suspect) | 12 | 5 | 12.7 [0.0, 33.0] | 13.3 [3.2, 24.0] | 31.7 [10.0, 33.0] | -7.7 [-33.0, 0.0] |
+| shipped kind single | 12 | 4 (not assessed (fewer than 5 families)) | 0.0 [0.0, 0.0] | 0.0 [0.0, 0.0] | 0.0 [0.0, 0.0] | 0.0 [0.0, 0.0] |
+| shipped kind solid | 3 | 1 (not assessed (fewer than 5 families)) | 8.5 [8.5, 8.5] | 8.0 [8.0, 8.0] | 8.9 [8.9, 8.9] | 6.5 [6.5, 6.5] |
+
+##### G1: kcal at true volume, E0
+
+| line | n obj | n fam | median APE [95% CI] | mean APE [95% CI] | p90 APE [95% CI] | median signed [95% CI] |
+|---|---|---|---|---|---|---|
+| all objects | 18 | 7 | 9.4 [1.7, 20.4] | 14.4 [6.4, 27.2] | 36.8 [15.5, 54.8] | -2.1 [-17.5, 1.7] |
+| all objects (with suspect) | 27 | 10 | 14.3 [6.6, 32.9] | 19.1 [11.1, 28.4] | 40.6 [22.3, 52.9] | -14.1 [-30.9, 0.4] |
+| shipped kind pieces | 3 | 2 (not assessed (fewer than 5 families)) | 45.8 [32.9, 50.3] | 44.5 [32.9, 50.3] | 53.0 [32.9, 54.8] | -45.8 [-50.3, 32.9] |
+| shipped kind pieces (with suspect) | 12 | 5 | 33.9 [20.6, 45.8] | 32.5 [24.5, 42.4] | 49.6 [32.9, 54.8] | -33.0 [-45.8, -14.2] |
+| shipped kind single | 12 | 4 (not assessed (fewer than 5 families)) | 5.7 [1.4, 17.1] | 7.9 [2.8, 14.6] | 17.4 [7.8, 19.4] | 0.0 [-17.1, 5.1] |
+| shipped kind solid | 3 | 1 (not assessed (fewer than 5 families)) | 7.1 [7.1, 7.1] | 10.1 [10.1, 10.1] | 17.7 [17.7, 17.7] | -7.1 [-7.1, -7.1] |
+
+##### G1: kcal at true volume, E1 (secondary)
+
+| line | n obj | n fam | median APE [95% CI] | mean APE [95% CI] | p90 APE [95% CI] | median signed [95% CI] |
+|---|---|---|---|---|---|---|
+| all objects | 18 | 7 | 7.2 [1.7, 20.4] | 12.3 [5.0, 25.3] | 36.8 [10.2, 54.8] | -2.9 [-9.4, 0.7] |
+| all objects (with suspect) | 27 | 10 | 10.4 [5.1, 32.9] | 17.7 [9.4, 27.4] | 40.6 [22.3, 52.9] | -7.4 [-30.9, -0.4] |
+| shipped kind pieces | 3 | 2 (not assessed (fewer than 5 families)) | 45.8 [32.9, 50.3] | 44.5 [32.9, 50.3] | 53.0 [32.9, 54.8] | -45.8 [-50.3, 32.9] |
+| shipped kind pieces (with suspect) | 12 | 5 | 33.9 [20.6, 45.8] | 32.5 [24.5, 42.4] | 49.6 [32.9, 54.8] | -33.0 [-45.8, -14.2] |
+| shipped kind single | 12 | 4 (not assessed (fewer than 5 families)) | 4.2 [1.4, 7.9] | 4.8 [2.1, 7.6] | 10.1 [5.1, 10.4] | -0.9 [-7.9, 1.4] |
+| shipped kind solid | 3 | 1 (not assessed (fewer than 5 families)) | 7.1 [7.1, 7.1] | 10.1 [10.1, 10.1] | 17.7 [17.7, 17.7] | -7.1 [-7.1, -7.1] |
+##### G2: mass by the function at true volume and true name
+
+| line | n obj | n fam | median APE [95% CI] | mean APE [95% CI] | p90 APE [95% CI] | median signed [95% CI] |
+|---|---|---|---|---|---|---|
+| all objects | 13 | 6 | 11.4 [6.5, 32.6] | 21.1 [13.4, 31.3] | 47.2 [16.8, 76.8] | 1.2 [-32.6, 6.5] |
+| all objects (with suspect) | 19 | 7 | 16.8 [6.7, 42.3] | 30.3 [19.8, 45.1] | 56.7 [36.2, 123.2] | -3.3 [-42.3, 6.5] |
+| shipped kind pieces | 2 | 2 (not assessed (fewer than 5 families)) | 41.3 [32.6, 50.0] | 41.3 [32.6, 50.0] | 48.3 [32.6, 50.0] | -41.3 [-50.0, -32.6] |
+| shipped kind pieces (with suspect) | 5 | 2 (not assessed (fewer than 5 families)) | 48.0 [42.1, 48.0] | 44.9 [42.1, 46.8] | 51.0 [50.0, 51.7] | -48.0 [-48.0, -42.1] |
+| shipped kind pile | 1 | 1 (not assessed (fewer than 5 families)) | 16.8 [16.8, 16.8] | 16.8 [16.8, 16.8] | 16.8 [16.8, 16.8] | -16.8 [-16.8, -16.8] |
+| shipped kind single | 1 | 1 (not assessed (fewer than 5 families)) | 5.7 [5.7, 5.7] | 5.7 [5.7, 5.7] | 5.7 [5.7, 5.7] | 5.7 [5.7, 5.7] |
+| shipped kind single (with suspect) | 4 | 2 (not assessed (fewer than 5 families)) | 20.0 [18.8, 64.5] | 41.6 [18.8, 64.5] | 96.5 [34.3, 123.2] | 20.0 [15.5, 64.5] |
+| shipped kind solid | 9 | 2 (not assessed (fewer than 5 families)) | 9.8 [6.6, 11.4] | 18.7 [11.8, 22.2] | 44.3 [14.2, 72.7] | 5.9 [-11.4, 6.6] |
+
+##### G2: kcal per 100 g, shipped lookup E0
+
+| line | n obj | n fam | median APE [95% CI] | mean APE [95% CI] | p90 APE [95% CI] | median signed [95% CI] |
+|---|---|---|---|---|---|---|
+| all objects | 13 | 6 | 7.0 [0.0, 29.2] | 13.4 [5.1, 29.5] | 28.0 [3.8, 59.2] | 3.8 [0.0, 14.6] |
+| all objects (with suspect) | 19 | 7 | 7.0 [0.0, 14.6] | 11.3 [4.8, 17.9] | 24.3 [10.7, 59.2] | 0.0 [-2.4, 10.7] |
+| shipped kind pieces | 2 | 2 (not assessed (fewer than 5 families)) | 44.2 [29.2, 59.2] | 44.2 [29.2, 59.2] | 56.2 [29.2, 59.2] | -15.0 [-59.2, 29.2] |
+| shipped kind pieces (with suspect) | 5 | 2 (not assessed (fewer than 5 families)) | 10.7 [10.7, 32.0] | 22.9 [16.9, 32.0] | 47.2 [29.2, 59.2] | 10.7 [-32.0, 10.7] |
+| shipped kind pile | 1 | 1 (not assessed (fewer than 5 families)) | 0.0 [0.0, 0.0] | 0.0 [0.0, 0.0] | 0.0 [0.0, 0.0] | 0.0 [0.0, 0.0] |
+| shipped kind single | 1 | 1 (not assessed (fewer than 5 families)) | 0.0 [0.0, 0.0] | 0.0 [0.0, 0.0] | 0.0 [0.0, 0.0] | 0.0 [0.0, 0.0] |
+| shipped kind single (with suspect) | 4 | 2 (not assessed (fewer than 5 families)) | 0.0 [0.0, 7.4] | 3.7 [0.0, 7.4] | 10.4 [0.0, 14.8] | 0.0 [-7.4, 0.0] |
+| shipped kind solid | 9 | 2 (not assessed (fewer than 5 families)) | 7.0 [3.8, 14.6] | 9.5 [3.8, 12.3] | 16.3 [3.8, 22.3] | 3.8 [3.8, 7.3] |
+
+##### G2: kcal per 100 g, FNDDS-only lookup E1 (secondary)
+
+| line | n obj | n fam | median APE [95% CI] | mean APE [95% CI] | p90 APE [95% CI] | median signed [95% CI] |
+|---|---|---|---|---|---|---|
+| all objects | 13 | 6 | 7.0 [0.0, 29.2] | 15.0 [5.1, 29.5] | 28.0 [3.8, 59.2] | 3.8 [0.0, 21.5] |
+| all objects (with suspect) | 19 | 7 | 7.0 [0.0, 21.5] | 12.4 [4.9, 18.7] | 24.3 [10.7, 59.2] | 0.0 [-2.4, 10.7] |
+| shipped kind pieces | 2 | 2 (not assessed (fewer than 5 families)) | 44.2 [29.2, 59.2] | 44.2 [29.2, 59.2] | 56.2 [29.2, 59.2] | -15.0 [-59.2, 29.2] |
+| shipped kind pieces (with suspect) | 5 | 2 (not assessed (fewer than 5 families)) | 10.7 [10.7, 32.0] | 22.9 [16.9, 32.0] | 47.2 [29.2, 59.2] | 10.7 [-32.0, 10.7] |
+| shipped kind pile | 1 | 1 (not assessed (fewer than 5 families)) | 0.0 [0.0, 0.0] | 0.0 [0.0, 0.0] | 0.0 [0.0, 0.0] | 0.0 [0.0, 0.0] |
+| shipped kind single | 1 | 1 (not assessed (fewer than 5 families)) | 0.0 [0.0, 0.0] | 0.0 [0.0, 0.0] | 0.0 [0.0, 0.0] | 0.0 [0.0, 0.0] |
+| shipped kind single (with suspect) | 4 | 2 (not assessed (fewer than 5 families)) | 0.0 [0.0, 7.4] | 3.7 [0.0, 7.4] | 10.4 [0.0, 14.8] | 0.0 [-7.4, 0.0] |
+| shipped kind solid | 9 | 2 (not assessed (fewer than 5 families)) | 7.0 [3.8, 21.5] | 11.8 [3.8, 15.8] | 21.8 [3.8, 23.0] | 3.8 [3.8, 10.8] |
+
+##### G2: kcal at true volume, E0
+
+| line | n obj | n fam | median APE [95% CI] | mean APE [95% CI] | p90 APE [95% CI] | median signed [95% CI] |
+|---|---|---|---|---|---|---|
+| all objects | 13 | 6 | 16.8 [8.0, 35.4] | 28.2 [11.4, 42.2] | 69.2 [16.8, 102.5] | -6.4 [-35.4, 6.5] |
+| all objects (with suspect) | 19 | 7 | 22.3 [9.4, 44.1] | 33.0 [20.4, 44.2] | 76.0 [38.6, 95.1] | -6.4 [-36.1, 6.5] |
+| shipped kind pieces | 2 | 2 (not assessed (fewer than 5 families)) | 54.0 [35.4, 72.5] | 54.0 [35.4, 72.5] | 68.8 [35.4, 72.5] | -54.0 [-72.5, -35.4] |
+| shipped kind pieces (with suspect) | 5 | 2 (not assessed (fewer than 5 families)) | 42.4 [36.1, 63.2] | 48.1 [38.0, 63.2] | 65.1 [42.4, 72.5] | -42.4 [-63.2, -36.1] |
+| shipped kind pile | 1 | 1 (not assessed (fewer than 5 families)) | 16.8 [16.8, 16.8] | 16.8 [16.8, 16.8] | 16.8 [16.8, 16.8] | -16.8 [-16.8, -16.8] |
+| shipped kind single | 1 | 1 (not assessed (fewer than 5 families)) | 5.7 [5.7, 5.7] | 5.7 [5.7, 5.7] | 5.7 [5.7, 5.7] | 5.7 [5.7, 5.7] |
+| shipped kind single (with suspect) | 4 | 2 (not assessed (fewer than 5 families)) | 20.0 [18.8, 47.9] | 33.3 [18.8, 47.9] | 73.4 [34.3, 90.1] | 20.0 [15.5, 47.9] |
+| shipped kind solid | 9 | 2 (not assessed (fewer than 5 families)) | 10.9 [8.0, 22.2] | 26.3 [8.4, 35.2] | 65.3 [10.9, 97.9] | -1.5 [-8.0, 14.4] |
+
+##### G2: kcal at true volume, E1 (secondary)
+
+| line | n obj | n fam | median APE [95% CI] | mean APE [95% CI] | p90 APE [95% CI] | median signed [95% CI] |
+|---|---|---|---|---|---|---|
+| all objects | 13 | 6 | 16.8 [8.0, 35.4] | 30.4 [11.4, 44.1] | 71.1 [16.8, 114.8] | -6.4 [-35.4, 6.5] |
+| all objects (with suspect) | 19 | 7 | 29.7 [9.4, 44.1] | 34.5 [20.4, 45.6] | 76.0 [39.3, 100.0] | -6.4 [-36.1, 6.5] |
+| shipped kind pieces | 2 | 2 (not assessed (fewer than 5 families)) | 54.0 [35.4, 72.5] | 54.0 [35.4, 72.5] | 68.8 [35.4, 72.5] | -54.0 [-72.5, -35.4] |
+| shipped kind pieces (with suspect) | 5 | 2 (not assessed (fewer than 5 families)) | 42.4 [36.1, 63.2] | 48.1 [38.0, 63.2] | 65.1 [42.4, 72.5] | -42.4 [-63.2, -36.1] |
+| shipped kind pile | 1 | 1 (not assessed (fewer than 5 families)) | 16.8 [16.8, 16.8] | 16.8 [16.8, 16.8] | 16.8 [16.8, 16.8] | -16.8 [-16.8, -16.8] |
+| shipped kind single | 1 | 1 (not assessed (fewer than 5 families)) | 5.7 [5.7, 5.7] | 5.7 [5.7, 5.7] | 5.7 [5.7, 5.7] | 5.7 [5.7, 5.7] |
+| shipped kind single (with suspect) | 4 | 2 (not assessed (fewer than 5 families)) | 20.0 [18.8, 47.9] | 33.3 [18.8, 47.9] | 73.4 [34.3, 90.1] | 20.0 [15.5, 47.9] |
+| shipped kind solid | 9 | 2 (not assessed (fewer than 5 families)) | 10.9 [8.0, 25.9] | 29.5 [8.4, 40.0] | 75.4 [10.9, 109.9] | -1.5 [-8.0, 18.1] |
+##### G1+G2: mass by the function at true volume and true name
+
+| line | n obj | n fam | median APE [95% CI] | mean APE [95% CI] | p90 APE [95% CI] | median signed [95% CI] |
+|---|---|---|---|---|---|---|
+| all objects | 31 | 12 | 8.4 [5.5, 16.8] | 14.6 [8.6, 20.5] | 32.9 [16.1, 50.0] | -1.4 [-11.4, 2.1] |
+| all objects (with suspect) | 46 | 16 | 10.4 [6.7, 32.7] | 21.0 [13.9, 29.3] | 45.1 [33.7, 51.7] | -5.3 [-19.1, 1.6] |
+| shipped kind pieces | 5 | 4 (not assessed (fewer than 5 families)) | 32.6 [32.4, 50.0] | 33.4 [26.8, 45.6] | 43.2 [32.6, 50.0] | -32.4 [-50.0, 32.9] |
+| shipped kind pieces (with suspect) | 17 | 7 | 33.5 [14.4, 42.3] | 30.6 [20.4, 40.1] | 48.8 [35.5, 51.7] | -33.5 [-42.3, -14.4] |
+| shipped kind pile | 1 | 1 (not assessed (fewer than 5 families)) | 16.8 [16.8, 16.8] | 16.8 [16.8, 16.8] | 16.8 [16.8, 16.8] | -16.8 [-16.8, -16.8] |
+| shipped kind single | 13 | 5 | 5.5 [1.4, 7.4] | 4.8 [2.5, 7.2] | 9.9 [5.7, 10.4] | -0.4 [-7.4, 1.7] |
+| shipped kind single (with suspect) | 16 | 6 | 5.6 [1.7, 8.4] | 14.0 [4.1, 32.3] | 22.3 [8.5, 123.2] | -0.2 [-7.4, 5.7] |
+| shipped kind solid | 12 | 2 (not assessed (fewer than 5 families)) | 10.1 [6.7, 11.4] | 17.2 [11.8, 19.0] | 35.1 [14.2, 48.4] | 1.6 [-11.4, 5.9] |
+
+##### G1+G2: kcal per 100 g, shipped lookup E0
+
+| line | n obj | n fam | median APE [95% CI] | mean APE [95% CI] | p90 APE [95% CI] | median signed [95% CI] |
+|---|---|---|---|---|---|---|
+| all objects | 31 | 12 | 8.4 [0.0, 10.0] | 10.3 [5.1, 17.2] | 29.2 [10.0, 56.2] | 0.0 [-9.0, 5.2] |
+| all objects (with suspect) | 46 | 16 | 8.4 [0.0, 10.7] | 9.9 [5.6, 14.1] | 21.2 [13.8, 33.0] | 0.0 [-5.0, 3.8] |
+| shipped kind pieces | 5 | 4 (not assessed (fewer than 5 families)) | 33.0 [0.0, 59.2] | 30.9 [13.2, 48.7] | 48.7 [29.2, 59.2] | -33.0 [-59.2, 29.2] |
+| shipped kind pieces (with suspect) | 17 | 7 | 10.7 [0.0, 29.2] | 16.1 [8.0, 24.5] | 33.0 [19.4, 59.2] | 0.0 [-19.4, 10.7] |
+| shipped kind pile | 1 | 1 (not assessed (fewer than 5 families)) | 0.0 [0.0, 0.0] | 0.0 [0.0, 0.0] | 0.0 [0.0, 0.0] | 0.0 [0.0, 0.0] |
+| shipped kind single | 13 | 5 | 0.0 [0.0, 10.0] | 4.2 [0.0, 8.5] | 10.0 [0.0, 10.0] | 0.0 [-10.0, 8.4] |
+| shipped kind single (with suspect) | 16 | 6 | 0.0 [0.0, 10.0] | 4.4 [0.9, 8.0] | 10.0 [0.0, 14.8] | 0.0 [-10.0, 8.4] |
+| shipped kind solid | 12 | 2 (not assessed (fewer than 5 families)) | 7.7 [3.8, 9.0] | 9.1 [3.8, 10.9] | 14.6 [3.8, 17.1] | 3.8 [3.8, 6.5] |
+
+##### G1+G2: kcal per 100 g, FNDDS-only lookup E1 (secondary)
+
+| line | n obj | n fam | median APE [95% CI] | mean APE [95% CI] | p90 APE [95% CI] | median signed [95% CI] |
+|---|---|---|---|---|---|---|
+| all objects | 31 | 12 | 0.0 [0.0, 8.7] | 9.2 [2.5, 16.2] | 29.2 [3.8, 56.2] | 0.0 [0.0, 1.9] |
+| all objects (with suspect) | 46 | 16 | 3.8 [0.0, 10.7] | 9.1 [4.2, 13.7] | 22.3 [13.9, 33.0] | 0.0 [0.0, 0.0] |
+| shipped kind pieces | 5 | 4 (not assessed (fewer than 5 families)) | 33.0 [0.0, 59.2] | 30.9 [13.2, 48.7] | 48.7 [29.2, 59.2] | -33.0 [-59.2, 29.2] |
+| shipped kind pieces (with suspect) | 17 | 7 | 10.7 [0.0, 29.2] | 16.1 [8.0, 24.5] | 33.0 [19.4, 59.2] | 0.0 [-19.4, 10.7] |
+| shipped kind pile | 1 | 1 (not assessed (fewer than 5 families)) | 0.0 [0.0, 0.0] | 0.0 [0.0, 0.0] | 0.0 [0.0, 0.0] | 0.0 [0.0, 0.0] |
+| shipped kind single | 13 | 5 | 0.0 [0.0, 0.0] | 0.0 [0.0, 0.0] | 0.0 [0.0, 0.0] | 0.0 [0.0, 0.0] |
+| shipped kind single (with suspect) | 16 | 6 | 0.0 [0.0, 0.0] | 0.9 [0.0, 3.2] | 0.0 [0.0, 14.8] | 0.0 [0.0, 0.0] |
+| shipped kind solid | 12 | 2 (not assessed (fewer than 5 families)) | 7.7 [3.8, 9.0] | 10.8 [3.8, 13.2] | 21.5 [3.8, 22.0] | 3.8 [3.8, 6.5] |
+
+##### G1+G2: kcal at true volume, E0
+
+| line | n obj | n fam | median APE [95% CI] | mean APE [95% CI] | p90 APE [95% CI] | median signed [95% CI] |
+|---|---|---|---|---|---|---|
+| all objects | 31 | 12 | 10.9 [5.7, 21.3] | 20.2 [10.9, 29.0] | 54.8 [19.4, 72.5] | -2.9 [-16.8, 1.4] |
+| all objects (with suspect) | 46 | 16 | 17.1 [10.2, 35.0] | 24.8 [17.2, 32.4] | 54.4 [35.8, 72.5] | -7.5 [-26.8, -0.4] |
+| shipped kind pieces | 5 | 4 (not assessed (fewer than 5 families)) | 45.8 [32.9, 72.5] | 48.3 [34.2, 63.2] | 65.4 [35.4, 72.5] | -45.8 [-72.5, 32.9] |
+| shipped kind pieces (with suspect) | 17 | 7 | 35.4 [28.9, 49.9] | 37.1 [28.6, 47.6] | 54.3 [39.2, 72.5] | -35.4 [-49.9, -26.8] |
+| shipped kind pile | 1 | 1 (not assessed (fewer than 5 families)) | 16.8 [16.8, 16.8] | 16.8 [16.8, 16.8] | 16.8 [16.8, 16.8] | -16.8 [-16.8, -16.8] |
+| shipped kind single | 13 | 5 | 5.7 [1.4, 16.7] | 7.7 [3.0, 13.8] | 17.4 [5.7, 19.4] | 0.4 [-16.7, 5.7] |
+| shipped kind single (with suspect) | 16 | 6 | 7.1 [1.7, 17.1] | 14.3 [5.7, 27.3] | 26.8 [11.9, 90.1] | 0.9 [-16.7, 8.5] |
+| shipped kind solid | 12 | 2 (not assessed (fewer than 5 families)) | 9.4 [8.0, 20.4] | 22.2 [8.4, 26.8] | 52.7 [10.9, 70.0] | -4.6 [-8.0, -1.5] |
+
+##### G1+G2: kcal at true volume, E1 (secondary)
+
+| line | n obj | n fam | median APE [95% CI] | mean APE [95% CI] | p90 APE [95% CI] | median signed [95% CI] |
+|---|---|---|---|---|---|---|
+| all objects | 31 | 12 | 8.0 [5.5, 21.3] | 19.9 [9.3, 29.4] | 54.8 [16.8, 72.5] | -2.9 [-9.4, 0.1] |
+| all objects (with suspect) | 46 | 16 | 14.2 [7.4, 35.0] | 24.6 [16.1, 32.4] | 54.4 [35.8, 72.5] | -7.4 [-26.8, -1.4] |
+| shipped kind pieces | 5 | 4 (not assessed (fewer than 5 families)) | 45.8 [32.9, 72.5] | 48.3 [34.2, 63.2] | 65.4 [35.4, 72.5] | -45.8 [-72.5, 32.9] |
+| shipped kind pieces (with suspect) | 17 | 7 | 35.4 [28.9, 49.9] | 37.1 [28.6, 47.6] | 54.3 [39.2, 72.5] | -35.4 [-49.9, -26.8] |
+| shipped kind pile | 1 | 1 (not assessed (fewer than 5 families)) | 16.8 [16.8, 16.8] | 16.8 [16.8, 16.8] | 16.8 [16.8, 16.8] | -16.8 [-16.8, -16.8] |
+| shipped kind single | 13 | 5 | 5.5 [1.4, 7.4] | 4.8 [2.5, 7.2] | 9.9 [5.7, 10.4] | -0.4 [-7.4, 1.7] |
+| shipped kind single (with suspect) | 16 | 6 | 5.6 [1.7, 8.4] | 11.9 [4.1, 25.3] | 22.3 [8.5, 90.1] | -0.2 [-7.4, 5.7] |
+| shipped kind solid | 12 | 2 (not assessed (fewer than 5 families)) | 9.4 [8.0, 20.4] | 24.6 [8.4, 30.1] | 61.9 [10.9, 80.3] | -4.6 [-8.0, -1.5] |
+##### G3: mass by the function at true volume and true name
+
+| line | n obj | n fam | median APE [95% CI] | mean APE [95% CI] | p90 APE [95% CI] | median signed [95% CI] |
+|---|---|---|---|---|---|---|
+| all objects | 12 | 3 (not assessed (fewer than 5 families)) | 16.6 [8.9, 25.5] | 18.0 [8.9, 23.8] | 35.7 [14.6, 37.5] | 15.7 [-8.9, 25.5] |
+| all objects (with suspect) | 13 | 4 (not assessed (fewer than 5 families)) | 18.7 [12.5, 31.0] | 19.3 [9.8, 25.2] | 36.4 [18.7, 37.3] | 12.8 [-17.7, 25.5] |
+| shipped kind pieces | 7 | 1 (not assessed (fewer than 5 families)) | 25.5 [25.5, 25.5] | 23.8 [23.8, 23.8] | 37.0 [37.0, 37.0] | 25.5 [25.5, 25.5] |
+| shipped kind pieces (with suspect) | 8 | 2 (not assessed (fewer than 5 families)) | 26.2 [25.5, 35.1] | 25.2 [23.8, 35.1] | 36.9 [35.1, 37.3] | 25.2 [-35.1, 25.5] |
+| shipped kind single | 5 | 2 (not assessed (fewer than 5 families)) | 12.5 [8.9, 12.5] | 9.8 [8.9, 10.5] | 17.0 [14.6, 18.7] | -0.3 [-8.9, 12.5] |
+
+##### G3: kcal per 100 g, shipped lookup E0
+
+| line | n obj | n fam | median APE [95% CI] | mean APE [95% CI] | p90 APE [95% CI] | median signed [95% CI] |
+|---|---|---|---|---|---|---|
+| all objects | 12 | 3 (not assessed (fewer than 5 families)) | 0.0 [0.0, 10.0] | 1.8 [0.0, 10.0] | 9.1 [0.0, 10.0] | 0.0 [-10.0, 0.0] |
+| all objects (with suspect) | 13 | 4 (not assessed (fewer than 5 families)) | 0.0 [0.0, 10.0] | 1.7 [0.0, 6.7] | 8.3 [0.0, 10.0] | 0.0 [-10.0, 0.0] |
+| shipped kind pieces | 7 | 1 (not assessed (fewer than 5 families)) | 0.0 [0.0, 0.0] | 0.2 [0.2, 0.2] | 0.6 [0.6, 0.6] | 0.0 [0.0, 0.0] |
+| shipped kind pieces (with suspect) | 8 | 2 (not assessed (fewer than 5 families)) | 0.0 [0.0, 0.0] | 0.2 [0.0, 0.2] | 0.4 [0.0, 1.0] | 0.0 [0.0, 0.0] |
+| shipped kind single | 5 | 2 (not assessed (fewer than 5 families)) | 0.0 [0.0, 10.0] | 4.0 [0.0, 10.0] | 10.0 [0.0, 10.0] | 0.0 [-10.0, 0.0] |
+
+##### G3: kcal per 100 g, FNDDS-only lookup E1 (secondary)
+
+| line | n obj | n fam | median APE [95% CI] | mean APE [95% CI] | p90 APE [95% CI] | median signed [95% CI] |
+|---|---|---|---|---|---|---|
+| all objects | 12 | 3 (not assessed (fewer than 5 families)) | 0.0 [0.0, 0.0] | 0.1 [0.0, 0.2] | 0.0 [0.0, 1.5] | 0.0 [0.0, 0.0] |
+| all objects (with suspect) | 13 | 4 (not assessed (fewer than 5 families)) | 0.0 [0.0, 0.0] | 0.1 [0.0, 0.2] | 0.0 [0.0, 1.2] | 0.0 [0.0, 0.0] |
+| shipped kind pieces | 7 | 1 (not assessed (fewer than 5 families)) | 0.0 [0.0, 0.0] | 0.2 [0.2, 0.2] | 0.6 [0.6, 0.6] | 0.0 [0.0, 0.0] |
+| shipped kind pieces (with suspect) | 8 | 2 (not assessed (fewer than 5 families)) | 0.0 [0.0, 0.0] | 0.2 [0.0, 0.2] | 0.4 [0.0, 1.0] | 0.0 [0.0, 0.0] |
+| shipped kind single | 5 | 2 (not assessed (fewer than 5 families)) | 0.0 [0.0, 0.0] | 0.0 [0.0, 0.0] | 0.0 [0.0, 0.0] | 0.0 [0.0, 0.0] |
+
+##### G3: kcal at true volume, E0
+
+| line | n obj | n fam | median APE [95% CI] | mean APE [95% CI] | p90 APE [95% CI] | median signed [95% CI] |
+|---|---|---|---|---|---|---|
+| all objects | 12 | 3 (not assessed (fewer than 5 families)) | 20.9 [12.5, 25.0] | 19.3 [10.5, 23.5] | 35.6 [18.7, 37.5] | 15.7 [-18.0, 25.0] |
+| all objects (with suspect) | 13 | 4 (not assessed (fewer than 5 families)) | 23.2 [12.5, 30.3] | 20.5 [12.9, 27.0] | 36.4 [20.3, 37.3] | 12.8 [-23.2, 25.0] |
+| shipped kind pieces | 7 | 1 (not assessed (fewer than 5 families)) | 25.0 [25.0, 25.0] | 23.5 [23.5, 23.5] | 37.0 [37.0, 37.0] | 25.0 [25.0, 25.0] |
+| shipped kind pieces (with suspect) | 8 | 2 (not assessed (fewer than 5 families)) | 25.3 [25.0, 35.1] | 24.9 [23.5, 35.1] | 36.9 [35.1, 37.3] | 25.0 [-35.1, 25.0] |
+| shipped kind single | 5 | 2 (not assessed (fewer than 5 families)) | 12.8 [12.5, 18.0] | 13.5 [10.5, 18.0] | 21.4 [18.7, 23.2] | -0.3 [-18.0, 12.5] |
+
+##### G3: kcal at true volume, E1 (secondary)
+
+| line | n obj | n fam | median APE [95% CI] | mean APE [95% CI] | p90 APE [95% CI] | median signed [95% CI] |
+|---|---|---|---|---|---|---|
+| all objects | 12 | 3 (not assessed (fewer than 5 families)) | 16.6 [8.9, 25.0] | 17.8 [8.9, 23.5] | 35.6 [14.6, 37.5] | 15.7 [-8.9, 25.0] |
+| all objects (with suspect) | 13 | 4 (not assessed (fewer than 5 families)) | 18.7 [12.5, 30.3] | 19.1 [9.8, 24.9] | 36.4 [18.7, 37.3] | 12.8 [-17.7, 25.0] |
+| shipped kind pieces | 7 | 1 (not assessed (fewer than 5 families)) | 25.0 [25.0, 25.0] | 23.5 [23.5, 23.5] | 37.0 [37.0, 37.0] | 25.0 [25.0, 25.0] |
+| shipped kind pieces (with suspect) | 8 | 2 (not assessed (fewer than 5 families)) | 25.3 [25.0, 35.1] | 24.9 [23.5, 35.1] | 36.9 [35.1, 37.3] | 25.0 [-35.1, 25.0] |
+| shipped kind single | 5 | 2 (not assessed (fewer than 5 families)) | 12.5 [8.9, 12.5] | 9.8 [8.9, 10.5] | 17.0 [14.6, 18.7] | -0.3 [-8.9, 12.5] |
+##### Per category (primary objects; bias = geometric-mean ratio predicted / true minus 1, percent)
+
+| group | category | n | n suspect | kinds | true density (gmean) | S density (gmean) | mass bias % | median mass APE | kcal/100 g bias E0 % | kcal/100 g bias E1 % |
+|---|---|---|---|---|---|---|---|---|---|---|
+| G1 | Avocado | 3 | 0 | single | 0.991 | 1.000 | 0.9 | 1.4 | 0.0 | 0.0 |
+| G1 | Bagel | 1 | 0 | pieces | 0.339 | 0.450 | 32.9 | 32.9 | 0.0 | 0.0 |
+| G1 | Baked_Potato | 3 | 0 | single | 1.061 | 1.080 | 1.8 | 2.9 | 0.0 | 0.0 |
+| G1 | Bell Pepper | 0 | 3 | pieces |  |  |  |  |  |  |
+| G1 | Cabbage | 0 | 3 | pieces |  |  |  |  |  |  |
+| G1 | Cauliflower | 0 | 3 | pieces |  |  |  |  |  |  |
+| G1 | Chicken_wings | 3 | 0 | solid | 0.840 | 0.739 | -11.9 | 10.5 | 1.7 | 1.7 |
+| G1 | Egg | 3 | 0 | single | 1.038 | 1.030 | -0.8 | 5.5 | 8.4 | 0.0 |
+| G1 | Shrimp | 2 | 0 | pieces | 0.732 | 0.541 | -26.1 | 25.8 | -33.0 | -33.0 |
+| G1 | Tomato | 3 | 0 | single | 1.096 | 1.000 | -8.7 | 8.4 | -10.0 | 0.0 |
+| G2 | Asparagus | 1 | 1 | pieces | 0.783 | 0.528 | -32.6 | 32.6 | -59.2 | -59.2 |
+| G2 | Chicken_breast | 3 | 0 | solid | 0.667 | 0.913 | 37.0 | 36.2 | 14.6 | 21.5 |
+| G2 | Chicken_thighs | 3 | 0 | solid | 0.874 | 0.913 | 4.5 | 5.9 | -10.6 | -10.6 |
+| G2 | Cucumber | 0 | 2 | single |  |  |  |  |  |  |
+| G2 | Edamame | 1 | 0 | pile | 0.812 | 0.676 | -16.8 | 16.8 | 0.0 | 0.0 |
+| G2 | Green_Bean | 1 | 2 | pieces | 1.056 | 0.528 | -50.0 | 50.0 | 29.2 | 29.2 |
+| G2 | Peach | 1 | 1 | single | 0.946 | 1.000 | 5.7 | 5.7 | 0.0 | 0.0 |
+| G2 | Pork_Chop | 3 | 0 | solid | 1.046 | 0.922 | -11.8 | 11.4 | 3.8 | 3.8 |
+| G3 | Bagel | 7 | 0 | pieces | 0.365 | 0.450 | 23.2 | 25.5 | -0.2 | -0.2 |
+| G3 | Baked_Potato | 3 | 0 | single | 0.982 | 1.080 | 10.0 | 12.5 | 0.0 | 0.0 |
+| G3 | Cauliflower | 0 | 1 | pieces |  |  |  |  |  |  |
+| G3 | Tomato | 2 | 0 | single | 1.100 | 1.000 | -9.1 | 8.9 | -10.0 | 0.0 |
+
+#### H2 Seen-food confirmation (descriptive only)
+
+Rows built from the G3 objects only (non-suspect) with the frozen t2 and s2, applied to the G1 objects of the same categories at true volume.  descriptive only: four categories cannot carry a family interval (no interval, no word).  Frozen t2 0.0216, s2 0.0152.
+
+| key | n (rows) | d_row | d_S | m | w | d_shrunk |
+|---|---|---|---|---|---|---|
+| Bagel | 7 | 0.3653 | 0.4500 | -0.2085 | 0.9088 | 0.3723 |
+| Baked_Potato | 3 | 0.9818 | 1.0800 | -0.0953 | 0.8102 | 0.9997 |
+| Tomato | 2 | 1.0997 | 1.0000 | 0.0950 | 0.7400 | 1.0728 |
+
+| line | n objects | median APE dsh | median APE d | median APE s | n improve dsh / equal / worse | n improve d / equal / worse | median of diffs dsh-s | median of diffs d-s |
+|---|---|---|---|---|---|---|---|---|
+| primary | 7 | 3.9 | 1.8 | 8.4 | 5 / 0 / 2 | 5 / 0 / 2 | -6.7 | -7.6 |
+| with_suspect | 7 | 3.9 | 1.8 | 8.4 | 5 / 0 / 2 | 5 / 0 / 2 | -6.7 | -7.6 |
+
+Per object (generated from `h2_objects.csv`; mass in g, APE in percent; S = the shipped rule, dsh = the shrunk row, d = the unshrunk row):
+
+| object | category | volume mL | true mass g | mass S g | mass dsh g | mass d g | APE S | APE dsh | APE d | dsh better than S |
+|---|---|---|---|---|---|---|---|---|---|---|
+| metafood3d_Bagel_bagel_5 | Bagel | 218.5 | 74.0 | 98.3 | 81.4 | 79.8 | 32.9 | 9.9 | 7.9 | yes |
+| metafood3d_Baked_Potato_potato_1 | Baked_Potato | 234.8 | 230.0 | 253.6 | 234.7 | 230.5 | 10.2 | 2.1 | 0.2 | yes |
+| metafood3d_Baked_Potato_potato_4 | Baked_Potato | 178.1 | 195.0 | 192.3 | 178.0 | 174.8 | 1.4 | 8.7 | 10.3 | no |
+| metafood3d_Baked_Potato_potato_6 | Baked_Potato | 183.5 | 204.0 | 198.1 | 183.4 | 180.1 | 2.9 | 10.1 | 11.7 | no |
+| metafood3d_Tomato_new_tomato_1 | Tomato | 88.0 | 95.0 | 88.0 | 94.4 | 96.7 | 7.4 | 0.7 | 1.8 | yes |
+| metafood3d_Tomato_new_tomato_2 | Tomato | 92.3 | 103.0 | 92.3 | 99.0 | 101.5 | 10.4 | 3.9 | 1.5 | yes |
+| metafood3d_Tomato_new_tomato_3 | Tomato | 74.2 | 81.0 | 74.2 | 79.6 | 81.6 | 8.4 | 1.7 | 0.8 | yes |
+
+#### H3 Pipeline volumes (rung B, capture T0; primary line shown, the line with suspect objects is in `h3_cells.csv`)
+
+Arms: C1 the owner's primary arm (the blend), C2 plane closing, R0 the shipped gate's volume (the function on it is the shipped rule on the shipped gate's volume), R1 forced carve. "C1 volume" is the volume error of the arm; "C1 mass", "C1 kcal_e0" and "C1 kcal_e1" are the mass and the kcal (lookups E0 and E1) of the function fed with that volume. Groups: G1 the objects of the TEST scenes, G2 the held-out objects of the DEV scenes, OL the open-licence lychee (volume only).
+
+##### G1, masks gt, sensor ip
+
+| line | n obj | n fam | median APE [95% CI] | mean APE [95% CI] | p90 APE [95% CI] | median signed [95% CI] |
+|---|---|---|---|---|---|---|
+| C1 volume | 18 | 7 | 5.5 [4.3, 10.3] | 10.3 [5.2, 16.8] | 22.3 [7.5, 43.7] | -0.6 [-5.3, 10.3] |
+| C1 mass | 18 | 7 | 7.8 [4.3, 15.6] | 10.8 [6.2, 16.0] | 24.5 [12.1, 30.0] | -2.9 [-14.1, 3.6] |
+| C1 kcal_e0 | 18 | 7 | 14.6 [4.1, 24.0] | 15.5 [8.7, 24.7] | 31.5 [18.7, 40.2] | 1.2 [-24.0, 6.3] |
+| C1 kcal_e1 | 18 | 7 | 13.2 [4.3, 22.5] | 13.7 [7.7, 22.8] | 31.5 [15.6, 40.2] | -3.6 [-15.6, 3.6] |
+| C2 volume | 18 | 7 | 8.4 [7.3, 9.9] | 10.8 [6.9, 15.9] | 19.3 [10.3, 40.9] | -3.9 [-8.6, 9.4] |
+| C2 mass | 18 | 7 | 9.8 [5.7, 17.8] | 11.5 [7.7, 16.0] | 21.3 [13.9, 26.7] | -5.3 [-16.5, 0.0] |
+| C2 kcal_e0 | 18 | 7 | 14.1 [4.3, 26.0] | 15.1 [7.7, 24.9] | 29.3 [15.9, 40.7] | -2.5 [-26.0, 2.7] |
+| C2 kcal_e1 | 18 | 7 | 14.1 [6.6, 18.1] | 14.4 [8.8, 23.2] | 28.7 [15.9, 40.7] | -6.6 [-17.8, 0.0] |
+| R0 volume | 18 | 7 | 11.9 [3.5, 18.2] | 15.1 [7.7, 23.2] | 34.8 [13.8, 52.3] | 11.9 [3.5, 18.2] |
+| R0 mass | 18 | 7 | 9.5 [7.3, 16.2] | 14.5 [9.3, 21.0] | 37.2 [12.1, 44.8] | 7.7 [-6.4, 16.2] |
+| R0 kcal_e0 | 18 | 7 | 16.4 [14.0, 31.1] | 20.3 [15.8, 26.9] | 37.5 [21.0, 44.8] | 12.0 [-16.6, 18.6] |
+| R0 kcal_e1 | 18 | 7 | 10.8 [7.3, 31.1] | 17.3 [11.2, 25.3] | 37.5 [15.7, 44.8] | 7.7 [-7.3, 16.2] |
+| R1 volume | 18 | 7 | 11.9 [3.5, 18.2] | 15.1 [7.7, 23.2] | 34.8 [13.8, 52.3] | 11.9 [3.5, 18.2] |
+| R1 mass | 18 | 7 | 9.5 [7.3, 16.2] | 14.5 [9.3, 21.0] | 37.2 [12.1, 44.8] | 7.7 [-6.4, 16.2] |
+| R1 kcal_e0 | 18 | 7 | 16.4 [14.0, 31.1] | 20.3 [15.8, 26.9] | 37.5 [21.0, 44.8] | 12.0 [-16.6, 18.6] |
+| R1 kcal_e1 | 18 | 7 | 10.8 [7.3, 31.1] | 17.3 [11.2, 25.3] | 37.5 [15.7, 44.8] | 7.7 [-7.3, 16.2] |
+
+##### G1, masks gt, sensor v3b
+
+| line | n obj | n fam | median APE [95% CI] | mean APE [95% CI] | p90 APE [95% CI] | median signed [95% CI] |
+|---|---|---|---|---|---|---|
+| C1 volume | 18 | 7 | 6.8 [6.4, 10.0] | 8.8 [6.5, 11.7] | 16.3 [10.0, 24.4] | -2.0 [-7.2, 4.7] |
+| C1 mass | 18 | 7 | 10.5 [6.3, 16.8] | 11.9 [7.1, 17.3] | 22.7 [12.3, 30.3] | -4.4 [-16.8, 6.4] |
+| C1 kcal_e0 | 18 | 7 | 10.5 [6.5, 29.2] | 16.6 [8.2, 27.4] | 36.6 [15.0, 44.0] | 0.5 [-29.2, 6.6] |
+| C1 kcal_e1 | 18 | 7 | 10.5 [6.3, 23.0] | 15.0 [7.7, 25.3] | 31.4 [15.0, 44.0] | -2.7 [-23.0, 6.4] |
+| C2 volume | 18 | 7 | 7.6 [5.1, 12.7] | 9.3 [5.9, 13.4] | 19.0 [8.7, 25.0] | -4.1 [-10.2, 3.7] |
+| C2 mass | 18 | 7 | 9.0 [5.5, 19.5] | 12.1 [7.0, 18.3] | 25.1 [12.0, 29.6] | -5.6 [-19.5, 2.2] |
+| C2 kcal_e0 | 18 | 7 | 7.8 [4.7, 31.1] | 16.0 [6.8, 27.2] | 38.4 [12.7, 43.4] | -2.6 [-31.1, 3.7] |
+| C2 kcal_e1 | 18 | 7 | 9.0 [5.5, 23.6] | 15.3 [7.6, 25.5] | 33.5 [12.7, 43.4] | -5.6 [-23.6, 2.4] |
+| R0 volume | 18 | 7 | 7.4 [2.9, 13.4] | 9.8 [7.0, 12.7] | 21.3 [12.6, 25.9] | 1.8 [-4.0, 13.4] |
+| R0 mass | 18 | 7 | 14.7 [6.2, 19.3] | 14.3 [10.5, 18.5] | 24.9 [19.9, 33.8] | 1.7 [-14.7, 16.3] |
+| R0 kcal_e0 | 18 | 7 | 19.6 [12.2, 29.5] | 20.4 [15.2, 29.3] | 34.9 [23.0, 48.0] | 6.6 [-23.2, 17.8] |
+| R0 kcal_e1 | 18 | 7 | 14.7 [11.9, 29.5] | 17.5 [11.1, 27.4] | 34.9 [20.0, 48.0] | 3.0 [-14.7, 16.3] |
+| R1 volume | 18 | 7 | 7.4 [2.9, 13.4] | 9.8 [7.0, 12.7] | 21.3 [12.6, 25.9] | 1.8 [-4.0, 13.4] |
+| R1 mass | 18 | 7 | 14.7 [6.2, 19.3] | 14.3 [10.5, 18.5] | 24.9 [19.9, 33.8] | 1.7 [-14.7, 16.3] |
+| R1 kcal_e0 | 18 | 7 | 19.6 [12.2, 29.5] | 20.4 [15.2, 29.3] | 34.9 [23.0, 48.0] | 6.6 [-23.2, 17.8] |
+| R1 kcal_e1 | 18 | 7 | 14.7 [11.9, 29.5] | 17.5 [11.1, 27.4] | 34.9 [20.0, 48.0] | 3.0 [-14.7, 16.3] |
+
+##### G1, masks sam, sensor ip
+
+| line | n obj | n fam | median APE [95% CI] | mean APE [95% CI] | p90 APE [95% CI] | median signed [95% CI] |
+|---|---|---|---|---|---|---|
+| C1 volume | 18 | 7 | 6.7 [4.9, 10.3] | 10.3 [5.6, 16.5] | 21.6 [7.8, 42.8] | -1.1 [-6.5, 10.3] |
+| C1 mass | 18 | 7 | 8.0 [3.1, 15.8] | 10.5 [6.0, 15.5] | 22.4 [12.3, 28.7] | -2.6 [-14.5, 2.3] |
+| C1 kcal_e0 | 18 | 7 | 14.7 [3.1, 24.6] | 15.1 [8.1, 24.4] | 29.4 [17.9, 40.2] | 0.7 [-24.3, 5.5] |
+| C1 kcal_e1 | 18 | 7 | 13.8 [3.6, 20.6] | 13.4 [7.3, 22.5] | 29.4 [16.3, 40.2] | -3.2 [-15.8, 2.3] |
+| C2 volume | 18 | 7 | 9.6 [8.4, 10.4] | 11.1 [7.5, 15.9] | 18.6 [10.6, 40.4] | -4.3 [-9.7, 9.6] |
+| C2 mass | 18 | 7 | 9.8 [5.0, 18.1] | 11.4 [7.6, 15.9] | 20.7 [14.1, 25.9] | -5.1 [-17.0, -1.3] |
+| C2 kcal_e0 | 18 | 7 | 14.1 [3.6, 26.3] | 14.8 [7.2, 24.6] | 29.9 [15.3, 40.6] | -2.9 [-26.3, 1.7] |
+| C2 kcal_e1 | 18 | 7 | 14.1 [6.6, 19.0] | 14.3 [8.7, 22.7] | 26.1 [15.3, 40.6] | -6.6 [-18.1, -1.3] |
+| R0 volume | 18 | 7 | 10.4 [3.5, 16.5] | 14.6 [7.2, 22.6] | 33.7 [12.8, 50.6] | 10.4 [3.5, 16.5] |
+| R0 mass | 18 | 7 | 9.2 [7.3, 15.4] | 14.2 [9.1, 20.8] | 36.1 [11.3, 43.8] | 8.0 [-6.4, 15.4] |
+| R0 kcal_e0 | 18 | 7 | 16.2 [12.2, 31.9] | 20.1 [15.1, 27.1] | 36.5 [20.3, 43.8] | 10.8 [-16.6, 18.1] |
+| R0 kcal_e1 | 18 | 7 | 10.2 [7.3, 31.9] | 17.1 [11.0, 25.1] | 36.5 [14.2, 43.8] | 8.0 [-7.3, 15.4] |
+| R1 volume | 18 | 7 | 10.4 [3.5, 16.5] | 14.6 [7.2, 22.6] | 33.7 [12.8, 50.6] | 10.4 [3.5, 16.5] |
+| R1 mass | 18 | 7 | 9.2 [7.3, 15.4] | 14.2 [9.1, 20.8] | 36.1 [11.3, 43.8] | 8.0 [-6.4, 15.4] |
+| R1 kcal_e0 | 18 | 7 | 16.2 [12.2, 31.9] | 20.1 [15.1, 27.1] | 36.5 [20.3, 43.8] | 10.8 [-16.6, 18.1] |
+| R1 kcal_e1 | 18 | 7 | 10.2 [7.3, 31.9] | 17.1 [11.0, 25.1] | 36.5 [14.2, 43.8] | 8.0 [-7.3, 15.4] |
+
+##### G1, masks sam, sensor v3b
+
+| line | n obj | n fam | median APE [95% CI] | mean APE [95% CI] | p90 APE [95% CI] | median signed [95% CI] |
+|---|---|---|---|---|---|---|
+| C1 volume | 18 | 7 | 7.0 [5.3, 8.5] | 9.0 [6.8, 11.7] | 16.7 [12.0, 25.5] | -2.0 [-7.1, 4.5] |
+| C1 mass | 18 | 7 | 10.6 [7.0, 16.0] | 11.6 [6.8, 17.0] | 21.0 [13.2, 31.0] | -4.9 [-16.0, 7.0] |
+| C1 kcal_e0 | 18 | 7 | 10.9 [7.0, 24.5] | 16.3 [7.9, 27.0] | 39.7 [15.3, 44.5] | 0.4 [-24.5, 7.1] |
+| C1 kcal_e1 | 18 | 7 | 10.9 [7.0, 22.9] | 14.7 [7.3, 25.0] | 34.8 [15.3, 44.5] | -2.9 [-22.9, 7.0] |
+| C2 volume | 18 | 7 | 7.6 [4.7, 9.7] | 9.2 [5.9, 13.1] | 18.9 [9.6, 28.3] | -3.8 [-9.3, 3.4] |
+| C2 mass | 18 | 7 | 10.0 [4.8, 17.3] | 11.8 [6.7, 17.5] | 21.6 [10.9, 33.7] | -6.1 [-17.3, 2.9] |
+| C2 kcal_e0 | 18 | 7 | 8.3 [4.4, 26.5] | 15.6 [6.5, 26.6] | 40.9 [11.2, 44.1] | -2.8 [-26.5, 4.0] |
+| C2 kcal_e1 | 18 | 7 | 10.0 [4.7, 23.6] | 14.8 [7.2, 24.8] | 36.2 [11.2, 44.1] | -5.2 [-23.6, 2.9] |
+| R0 volume | 18 | 7 | 7.9 [3.8, 12.2] | 10.0 [7.6, 12.7] | 21.5 [16.1, 25.3] | 1.9 [-4.3, 12.2] |
+| R0 mass | 18 | 7 | 13.3 [6.2, 20.4] | 14.6 [10.9, 18.6] | 24.4 [21.7, 33.2] | 1.5 [-12.5, 14.1] |
+| R0 kcal_e0 | 18 | 7 | 20.7 [12.5, 28.6] | 20.6 [15.2, 29.6] | 34.7 [22.0, 48.2] | 6.4 [-21.2, 17.2] |
+| R0 kcal_e1 | 18 | 7 | 13.3 [12.1, 28.6] | 17.7 [11.4, 27.7] | 33.8 [21.7, 48.2] | 3.0 [-17.4, 14.1] |
+| R1 volume | 18 | 7 | 7.9 [3.8, 12.2] | 10.0 [7.6, 12.7] | 21.5 [16.1, 25.3] | 1.9 [-4.3, 12.2] |
+| R1 mass | 18 | 7 | 13.3 [6.2, 20.4] | 14.6 [10.9, 18.6] | 24.4 [21.7, 33.2] | 1.5 [-12.5, 14.1] |
+| R1 kcal_e0 | 18 | 7 | 20.7 [12.5, 28.6] | 20.6 [15.2, 29.6] | 34.7 [22.0, 48.2] | 6.4 [-21.2, 17.2] |
+| R1 kcal_e1 | 18 | 7 | 13.3 [12.1, 28.6] | 17.7 [11.4, 27.7] | 33.8 [21.7, 48.2] | 3.0 [-17.4, 14.1] |
+##### G2, masks gt, sensor ip
+
+| line | n obj | n fam | median APE [95% CI] | mean APE [95% CI] | p90 APE [95% CI] | median signed [95% CI] |
+|---|---|---|---|---|---|---|
+| C1 volume | 13 | 6 | 12.5 [4.8, 22.0] | 15.9 [7.3, 22.6] | 33.5 [12.5, 35.1] | 10.6 [0.9, 19.5] |
+| C1 mass | 13 | 6 | 18.5 [4.1, 39.7] | 31.5 [7.7, 46.8] | 63.4 [15.1, 136.7] | 6.7 [-26.7, 27.5] |
+| C1 kcal_e0 | 13 | 6 | 17.8 [3.5, 58.1] | 38.1 [10.1, 55.9] | 69.7 [11.9, 171.2] | 3.5 [-58.1, 29.9] |
+| C1 kcal_e1 | 13 | 6 | 17.8 [3.5, 58.1] | 40.8 [10.1, 60.4] | 76.8 [11.9, 187.6] | 3.5 [-58.1, 29.9] |
+| C2 volume | 13 | 6 | 8.9 [4.4, 22.0] | 14.3 [6.9, 21.7] | 29.1 [8.9, 36.5] | 8.3 [-2.7, 15.2] |
+| C2 mass | 13 | 6 | 18.0 [2.8, 36.8] | 29.9 [8.0, 43.4] | 63.0 [18.0, 128.2] | 2.8 [-27.0, 22.9] |
+| C2 kcal_e0 | 13 | 6 | 15.0 [2.5, 59.0] | 36.2 [10.2, 53.4] | 68.7 [14.9, 161.5] | 1.5 [-59.0, 27.2] |
+| C2 kcal_e1 | 13 | 6 | 15.0 [2.5, 59.0] | 38.9 [10.2, 56.9] | 72.1 [14.9, 177.3] | 1.5 [-59.0, 27.2] |
+| R0 volume | 13 | 6 | 22.0 [11.6, 31.0] | 24.0 [14.6, 29.7] | 39.0 [22.6, 49.3] | 19.1 [10.2, 27.6] |
+| R0 mass | 13 | 6 | 26.7 [5.8, 48.6] | 38.7 [8.4, 57.7] | 64.9 [19.3, 164.0] | 19.3 [-25.7, 42.5] |
+| R0 kcal_e0 | 13 | 6 | 26.7 [5.7, 63.3] | 45.0 [11.9, 65.6] | 82.6 [19.3, 202.5] | 14.1 [-55.5, 38.2] |
+| R0 kcal_e1 | 13 | 6 | 26.7 [5.7, 69.7] | 48.1 [11.9, 70.6] | 92.3 [19.3, 220.8] | 14.1 [-55.5, 38.2] |
+| R1 volume | 13 | 6 | 22.0 [11.6, 31.0] | 24.0 [14.6, 29.7] | 39.0 [22.6, 49.3] | 19.1 [10.2, 27.6] |
+| R1 mass | 13 | 6 | 26.7 [5.8, 48.6] | 38.7 [8.4, 57.7] | 64.9 [19.3, 164.0] | 19.3 [-25.7, 42.5] |
+| R1 kcal_e0 | 13 | 6 | 26.7 [5.7, 63.3] | 45.0 [11.9, 65.6] | 82.6 [19.3, 202.5] | 14.1 [-55.5, 38.2] |
+| R1 kcal_e1 | 13 | 6 | 26.7 [5.7, 69.7] | 48.1 [11.9, 70.6] | 92.3 [19.3, 220.8] | 14.1 [-55.5, 38.2] |
+
+##### G2, masks gt, sensor v3b
+
+| line | n obj | n fam | median APE [95% CI] | mean APE [95% CI] | p90 APE [95% CI] | median signed [95% CI] |
+|---|---|---|---|---|---|---|
+| C1 volume | 13 | 6 | 7.2 [3.4, 16.3] | 13.8 [4.8, 21.5] | 36.6 [7.1, 38.0] | 5.0 [-16.3, 10.7] |
+| C1 mass | 13 | 6 | 18.1 [11.4, 48.4] | 34.8 [16.2, 46.8] | 51.6 [43.5, 133.2] | 11.1 [-48.4, 18.1] |
+| C1 kcal_e0 | 13 | 6 | 35.3 [8.7, 48.4] | 39.9 [14.4, 56.1] | 74.2 [38.4, 167.2] | 0.3 [-48.4, 35.3] |
+| C1 kcal_e1 | 13 | 6 | 35.7 [8.7, 48.4] | 42.6 [14.4, 60.0] | 76.2 [38.4, 183.4] | 0.3 [-48.4, 35.7] |
+| C2 volume | 13 | 6 | 5.9 [1.8, 12.1] | 10.6 [3.0, 15.9] | 27.1 [5.3, 33.9] | 2.6 [-8.0, 8.9] |
+| C2 mass | 13 | 6 | 16.3 [13.1, 39.7] | 32.2 [15.9, 42.5] | 49.2 [36.9, 124.7] | 7.4 [-39.3, 16.3] |
+| C2 kcal_e0 | 13 | 6 | 31.9 [9.8, 39.3] | 37.7 [14.0, 52.6] | 71.8 [36.6, 157.5] | -1.4 [-39.3, 31.9] |
+| C2 kcal_e1 | 13 | 6 | 31.9 [9.8, 41.3] | 40.2 [14.0, 56.8] | 73.7 [36.6, 173.1] | -1.4 [-39.3, 31.9] |
+| R0 volume | 13 | 6 | 16.1 [11.6, 36.9] | 24.1 [13.7, 37.6] | 49.2 [16.3, 61.8] | 11.3 [-36.9, 16.3] |
+| R0 mass | 13 | 6 | 23.9 [5.2, 57.5] | 42.5 [16.1, 58.4] | 66.3 [54.0, 160.5] | 18.4 [-57.5, 23.9] |
+| R0 kcal_e0 | 13 | 6 | 41.9 [3.9, 68.2] | 46.9 [15.4, 66.3] | 80.7 [43.1, 198.5] | 5.5 [-68.2, 41.9] |
+| R0 kcal_e1 | 13 | 6 | 43.1 [3.9, 68.2] | 49.8 [15.4, 70.0] | 83.3 [43.1, 216.6] | 5.5 [-68.2, 47.5] |
+| R1 volume | 13 | 6 | 16.1 [11.6, 36.9] | 24.1 [13.7, 37.6] | 49.2 [16.3, 61.8] | 11.3 [-36.9, 16.3] |
+| R1 mass | 13 | 6 | 23.9 [5.2, 57.5] | 42.5 [16.1, 58.4] | 66.3 [54.0, 160.5] | 18.4 [-57.5, 23.9] |
+| R1 kcal_e0 | 13 | 6 | 41.9 [3.9, 68.2] | 46.9 [15.4, 66.3] | 80.7 [43.1, 198.5] | 5.5 [-68.2, 41.9] |
+| R1 kcal_e1 | 13 | 6 | 43.1 [3.9, 68.2] | 49.8 [15.4, 70.0] | 83.3 [43.1, 216.6] | 5.5 [-68.2, 47.5] |
+
+##### G2, masks sam, sensor ip
+
+| line | n obj | n fam | median APE [95% CI] | mean APE [95% CI] | p90 APE [95% CI] | median signed [95% CI] |
+|---|---|---|---|---|---|---|
+| C1 volume | 13 | 6 | 11.9 [3.6, 20.8] | 15.0 [6.5, 22.0] | 32.1 [11.9, 35.9] | 10.4 [0.4, 16.8] |
+| C1 mass | 13 | 6 | 17.5 [3.3, 38.2] | 30.7 [7.3, 45.6] | 63.6 [12.3, 134.3] | 6.1 [-28.9, 24.7] |
+| C1 kcal_e0 | 13 | 6 | 17.5 [3.0, 58.6] | 37.3 [9.3, 55.2] | 70.2 [9.0, 168.5] | 3.0 [-58.6, 28.5] |
+| C1 kcal_e1 | 13 | 6 | 17.5 [3.0, 58.6] | 40.0 [9.3, 59.3] | 76.1 [9.0, 184.8] | 3.0 [-58.6, 28.5] |
+| C2 volume | 13 | 6 | 8.3 [3.4, 20.9] | 13.2 [5.8, 21.1] | 27.7 [8.3, 37.9] | 7.8 [-3.4, 12.8] |
+| C2 mass | 13 | 6 | 15.6 [2.2, 35.2] | 29.1 [7.7, 42.6] | 63.4 [15.6, 125.7] | 2.2 [-28.9, 20.4] |
+| C2 kcal_e0 | 13 | 6 | 14.8 [2.2, 59.9] | 35.5 [9.6, 53.2] | 69.1 [12.4, 158.6] | 0.7 [-59.9, 25.8] |
+| C2 kcal_e1 | 13 | 6 | 14.8 [2.2, 59.9] | 38.1 [9.6, 56.3] | 71.3 [12.4, 174.3] | 0.7 [-59.9, 25.8] |
+| R0 volume | 13 | 6 | 20.2 [12.4, 29.6] | 23.0 [13.1, 28.4] | 37.4 [21.3, 48.3] | 18.8 [5.4, 26.2] |
+| R0 mass | 13 | 6 | 27.8 [1.7, 47.6] | 37.7 [7.6, 56.6] | 64.2 [18.8, 162.1] | 18.8 [-28.9, 38.5] |
+| R0 kcal_e0 | 13 | 6 | 26.2 [5.5, 58.7] | 44.3 [11.5, 64.7] | 82.4 [18.8, 200.4] | 13.8 [-54.5, 37.3] |
+| R0 kcal_e1 | 13 | 6 | 26.2 [5.5, 68.3] | 47.3 [11.5, 69.7] | 91.4 [18.8, 218.6] | 13.8 [-54.5, 37.3] |
+| R1 volume | 13 | 6 | 20.2 [12.4, 29.6] | 23.0 [13.1, 28.4] | 37.4 [21.3, 48.3] | 18.8 [5.4, 26.2] |
+| R1 mass | 13 | 6 | 27.8 [1.7, 47.6] | 37.7 [7.6, 56.6] | 64.2 [18.8, 162.1] | 18.8 [-28.9, 38.5] |
+| R1 kcal_e0 | 13 | 6 | 26.2 [5.5, 58.7] | 44.3 [11.5, 64.7] | 82.4 [18.8, 200.4] | 13.8 [-54.5, 37.3] |
+| R1 kcal_e1 | 13 | 6 | 26.2 [5.5, 68.3] | 47.3 [11.5, 69.7] | 91.4 [18.8, 218.6] | 13.8 [-54.5, 37.3] |
+
+##### G2, masks sam, sensor v3b
+
+| line | n obj | n fam | median APE [95% CI] | mean APE [95% CI] | p90 APE [95% CI] | median signed [95% CI] |
+|---|---|---|---|---|---|---|
+| C1 volume | 13 | 6 | 7.5 [3.1, 15.2] | 12.9 [3.8, 20.8] | 36.1 [6.6, 38.3] | 6.2 [-5.5, 10.1] |
+| C1 mass | 13 | 6 | 17.5 [12.3, 47.8] | 34.2 [15.9, 45.9] | 51.7 [35.3, 132.3] | 12.3 [-47.8, 17.5] |
+| C1 kcal_e0 | 13 | 6 | 34.7 [9.0, 47.8] | 39.6 [14.9, 55.1] | 71.2 [39.0, 166.2] | 0.6 [-47.8, 34.7] |
+| C1 kcal_e1 | 13 | 6 | 36.3 [9.0, 47.8] | 42.3 [14.9, 59.2] | 73.2 [39.0, 182.3] | 0.6 [-47.8, 36.3] |
+| C2 volume | 13 | 6 | 6.3 [2.6, 13.0] | 10.5 [3.4, 15.4] | 26.3 [5.6, 34.5] | 5.6 [-2.8, 8.0] |
+| C2 mass | 13 | 6 | 16.3 [12.9, 38.3] | 31.3 [15.1, 41.5] | 49.6 [28.3, 123.9] | 8.7 [-37.7, 15.2] |
+| C2 kcal_e0 | 13 | 6 | 32.0 [9.6, 37.7] | 37.1 [14.0, 51.6] | 68.3 [35.2, 156.5] | -1.1 [-37.7, 32.0] |
+| C2 kcal_e1 | 13 | 6 | 32.5 [9.6, 40.0] | 39.7 [14.0, 55.7] | 70.2 [35.2, 172.1] | -1.1 [-37.7, 32.5] |
+| R0 volume | 13 | 6 | 17.0 [11.9, 29.5] | 24.1 [13.5, 37.1] | 49.9 [17.3, 63.0] | 12.6 [-29.5, 17.3] |
+| R0 mass | 13 | 6 | 24.8 [5.1, 56.6] | 42.5 [16.5, 58.4] | 67.3 [52.5, 159.6] | 19.9 [-56.6, 24.8] |
+| R0 kcal_e0 | 13 | 6 | 43.0 [3.8, 69.2] | 47.1 [15.9, 66.1] | 79.0 [43.9, 197.4] | 6.0 [-69.2, 43.0] |
+| R0 kcal_e1 | 13 | 6 | 43.9 [3.8, 69.2] | 50.0 [15.9, 70.0] | 82.4 [43.9, 215.5] | 6.0 [-69.2, 48.4] |
+| R1 volume | 13 | 6 | 17.0 [11.9, 29.5] | 24.1 [13.5, 37.1] | 49.9 [17.3, 63.0] | 12.6 [-29.5, 17.3] |
+| R1 mass | 13 | 6 | 24.8 [5.1, 56.6] | 42.5 [16.5, 58.4] | 67.3 [52.5, 159.6] | 19.9 [-56.6, 24.8] |
+| R1 kcal_e0 | 13 | 6 | 43.0 [3.8, 69.2] | 47.1 [15.9, 66.1] | 79.0 [43.9, 197.4] | 6.0 [-69.2, 43.0] |
+| R1 kcal_e1 | 13 | 6 | 43.9 [3.8, 69.2] | 50.0 [15.9, 70.0] | 82.4 [43.9, 215.5] | 6.0 [-69.2, 48.4] |
+##### G1+G2, masks gt, sensor ip
+
+| line | n obj | n fam | median APE [95% CI] | mean APE [95% CI] | p90 APE [95% CI] | median signed [95% CI] |
+|---|---|---|---|---|---|---|
+| C1 volume | 31 | 12 | 7.8 [4.6, 17.0] | 12.7 [6.7, 17.5] | 31.8 [12.1, 40.3] | 5.5 [-4.8, 13.8] |
+| C1 mass | 31 | 12 | 14.1 [4.4, 18.5] | 19.5 [7.9, 29.9] | 39.7 [15.6, 67.6] | -0.3 [-10.7, 17.8] |
+| C1 kcal_e0 | 31 | 12 | 16.9 [4.1, 24.0] | 25.0 [11.4, 36.1] | 58.1 [24.0, 70.1] | 2.8 [-22.7, 16.9] |
+| C1 kcal_e1 | 31 | 12 | 14.1 [4.3, 22.5] | 25.1 [10.3, 37.9] | 58.1 [22.5, 78.4] | -0.4 [-14.1, 16.9] |
+| C2 volume | 31 | 12 | 8.6 [7.3, 13.7] | 12.3 [7.8, 16.1] | 29.1 [10.3, 39.1] | 3.2 [-8.1, 10.9] |
+| C2 mass | 31 | 12 | 15.0 [5.7, 19.5] | 19.2 [9.0, 28.1] | 36.8 [18.0, 68.2] | -3.4 [-12.9, 15.0] |
+| C2 kcal_e0 | 31 | 12 | 14.9 [3.5, 26.0] | 24.0 [10.9, 34.4] | 59.0 [26.0, 70.2] | -0.5 [-24.9, 13.9] |
+| C2 kcal_e1 | 31 | 12 | 14.9 [4.6, 20.4] | 24.7 [11.0, 36.2] | 59.0 [18.1, 72.6] | -3.4 [-16.5, 13.9] |
+| R0 volume | 31 | 12 | 15.0 [8.9, 23.9] | 18.8 [10.3, 25.4] | 34.8 [20.4, 49.9] | 13.2 [5.8, 22.0] |
+| R0 mass | 31 | 12 | 11.7 [7.3, 27.9] | 24.6 [10.4, 37.8] | 48.6 [17.2, 65.5] | 9.9 [-5.8, 26.7] |
+| R0 kcal_e0 | 31 | 12 | 17.7 [14.0, 31.1] | 30.7 [16.5, 43.1] | 63.3 [32.6, 85.9] | 14.0 [-15.8, 25.3] |
+| R0 kcal_e1 | 31 | 12 | 14.1 [7.9, 31.1] | 30.2 [13.6, 45.0] | 69.7 [32.3, 97.1] | 8.9 [-6.4, 25.3] |
+| R1 volume | 31 | 12 | 15.0 [8.9, 23.9] | 18.8 [10.3, 25.4] | 34.8 [20.4, 49.9] | 13.2 [5.8, 22.0] |
+| R1 mass | 31 | 12 | 11.7 [7.3, 27.9] | 24.6 [10.4, 37.8] | 48.6 [17.2, 65.5] | 9.9 [-5.8, 26.7] |
+| R1 kcal_e0 | 31 | 12 | 17.7 [14.0, 31.1] | 30.7 [16.5, 43.1] | 63.3 [32.6, 85.9] | 14.0 [-15.8, 25.3] |
+| R1 kcal_e1 | 31 | 12 | 14.1 [7.9, 31.1] | 30.2 [13.6, 45.0] | 69.7 [32.3, 97.1] | 8.9 [-6.4, 25.3] |
+
+##### G1+G2, masks gt, sensor v3b
+
+| line | n obj | n fam | median APE [95% CI] | mean APE [95% CI] | p90 APE [95% CI] | median signed [95% CI] |
+|---|---|---|---|---|---|---|
+| C1 volume | 31 | 12 | 6.8 [5.5, 10.7] | 10.9 [6.8, 14.3] | 24.4 [12.4, 37.8] | 1.7 [-7.0, 6.0] |
+| C1 mass | 31 | 12 | 14.2 [8.6, 19.6] | 21.5 [11.1, 30.2] | 45.9 [19.6, 52.3] | -3.4 [-16.4, 10.5] |
+| C1 kcal_e0 | 31 | 12 | 14.2 [8.0, 33.5] | 26.4 [13.3, 37.0] | 48.4 [33.5, 77.0] | 0.3 [-29.2, 6.7] |
+| C1 kcal_e1 | 31 | 12 | 14.2 [8.0, 26.1] | 26.6 [12.3, 38.4] | 48.4 [26.1, 77.0] | -1.7 [-21.3, 6.4] |
+| C2 volume | 31 | 12 | 6.9 [3.7, 10.2] | 9.8 [5.9, 12.9] | 25.0 [8.7, 27.1] | -0.8 [-8.4, 5.5] |
+| C2 mass | 31 | 12 | 14.3 [6.1, 19.5] | 20.5 [10.9, 28.5] | 39.7 [16.0, 51.1] | -5.4 [-17.4, 7.3] |
+| C2 kcal_e0 | 31 | 12 | 12.8 [5.5, 31.9] | 25.1 [12.2, 35.4] | 43.4 [33.8, 74.7] | -1.4 [-31.1, 4.4] |
+| C2 kcal_e1 | 31 | 12 | 12.8 [6.1, 29.6] | 25.7 [12.3, 36.8] | 43.4 [29.6, 74.7] | -5.5 [-23.4, 3.9] |
+| R0 volume | 31 | 12 | 11.4 [7.8, 14.3] | 15.8 [10.5, 21.1] | 36.9 [20.8, 58.3] | 8.2 [-1.6, 12.3] |
+| R0 mass | 31 | 12 | 18.4 [11.4, 23.5] | 26.1 [14.3, 36.6] | 57.5 [22.6, 68.2] | 2.4 [-14.7, 18.8] |
+| R0 kcal_e0 | 31 | 12 | 21.4 [14.2, 30.8] | 31.5 [18.3, 42.8] | 68.2 [30.8, 82.6] | 5.5 [-23.2, 17.8] |
+| R0 kcal_e1 | 31 | 12 | 18.4 [11.4, 30.8] | 31.0 [15.6, 44.3] | 68.2 [30.8, 83.5] | 3.5 [-14.7, 16.3] |
+| R1 volume | 31 | 12 | 11.4 [7.8, 14.3] | 15.8 [10.5, 21.1] | 36.9 [20.8, 58.3] | 8.2 [-1.6, 12.3] |
+| R1 mass | 31 | 12 | 18.4 [11.4, 23.5] | 26.1 [14.3, 36.6] | 57.5 [22.6, 68.2] | 2.4 [-14.7, 18.8] |
+| R1 kcal_e0 | 31 | 12 | 21.4 [14.2, 30.8] | 31.5 [18.3, 42.8] | 68.2 [30.8, 82.6] | 5.5 [-23.2, 17.8] |
+| R1 kcal_e1 | 31 | 12 | 18.4 [11.4, 30.8] | 31.0 [15.6, 44.3] | 68.2 [30.8, 83.5] | 3.5 [-14.7, 16.3] |
+
+##### G1+G2, masks sam, sensor ip
+
+| line | n obj | n fam | median APE [95% CI] | mean APE [95% CI] | p90 APE [95% CI] | median signed [95% CI] |
+|---|---|---|---|---|---|---|
+| C1 volume | 31 | 12 | 7.6 [5.2, 15.5] | 12.2 [6.7, 16.8] | 30.5 [11.6, 40.1] | 5.1 [-5.8, 12.9] |
+| C1 mass | 31 | 12 | 12.3 [4.6, 18.5] | 19.0 [7.6, 29.1] | 38.2 [16.1, 68.0] | -0.6 [-10.7, 16.9] |
+| C1 kcal_e0 | 31 | 12 | 16.2 [3.2, 24.6] | 24.4 [10.8, 35.5] | 58.6 [24.6, 71.0] | 1.9 [-23.0, 16.2] |
+| C1 kcal_e1 | 31 | 12 | 14.5 [3.8, 21.5] | 24.6 [9.8, 37.2] | 58.6 [20.6, 77.3] | -0.6 [-14.5, 16.2] |
+| C2 volume | 31 | 12 | 9.6 [6.8, 12.1] | 12.0 [7.7, 15.8] | 27.7 [11.0, 39.4] | 2.7 [-9.2, 9.9] |
+| C2 mass | 31 | 12 | 13.7 [5.2, 20.3] | 18.8 [8.8, 27.5] | 35.2 [16.0, 69.0] | -4.0 [-13.7, 13.5] |
+| C2 kcal_e0 | 31 | 12 | 14.6 [3.6, 25.8] | 23.5 [10.4, 33.9] | 59.9 [25.8, 71.0] | -0.7 [-25.3, 13.2] |
+| C2 kcal_e1 | 31 | 12 | 14.6 [4.6, 19.0] | 24.3 [10.7, 35.6] | 59.9 [19.0, 71.4] | -3.8 [-17.0, 13.2] |
+| R0 volume | 31 | 12 | 15.4 [6.6, 23.7] | 18.1 [9.8, 24.4] | 34.9 [19.3, 48.7] | 14.6 [5.3, 20.2] |
+| R0 mass | 31 | 12 | 12.2 [7.3, 27.8] | 24.0 [9.9, 37.0] | 47.6 [16.8, 64.8] | 9.4 [-2.4, 26.2] |
+| R0 kcal_e0 | 31 | 12 | 17.9 [13.0, 31.9] | 30.2 [16.0, 42.6] | 58.7 [32.6, 85.3] | 12.2 [-15.8, 25.3] |
+| R0 kcal_e1 | 31 | 12 | 13.8 [8.0, 31.9] | 29.7 [13.2, 44.5] | 68.3 [32.6, 96.5] | 8.7 [-6.4, 25.3] |
+| R1 volume | 31 | 12 | 15.4 [6.6, 23.7] | 18.1 [9.8, 24.4] | 34.9 [19.3, 48.7] | 14.6 [5.3, 20.2] |
+| R1 mass | 31 | 12 | 12.2 [7.3, 27.8] | 24.0 [9.9, 37.0] | 47.6 [16.8, 64.8] | 9.4 [-2.4, 26.2] |
+| R1 kcal_e0 | 31 | 12 | 17.9 [13.0, 31.9] | 30.2 [16.0, 42.6] | 58.7 [32.6, 85.3] | 12.2 [-15.8, 25.3] |
+| R1 kcal_e1 | 31 | 12 | 13.8 [8.0, 31.9] | 29.7 [13.2, 44.5] | 68.3 [32.6, 96.5] | 8.7 [-6.4, 25.3] |
+
+##### G1+G2, masks sam, sensor v3b
+
+| line | n obj | n fam | median APE [95% CI] | mean APE [95% CI] | p90 APE [95% CI] | median signed [95% CI] |
+|---|---|---|---|---|---|---|
+| C1 volume | 31 | 12 | 7.1 [5.3, 8.5] | 10.6 [6.6, 13.9] | 25.5 [11.0, 37.2] | 2.4 [-6.1, 5.2] |
+| C1 mass | 31 | 12 | 14.9 [7.2, 16.8] | 21.1 [10.8, 29.8] | 46.5 [16.7, 52.7] | -3.1 [-16.0, 10.9] |
+| C1 kcal_e0 | 31 | 12 | 14.9 [7.6, 34.7] | 26.1 [13.2, 36.5] | 47.8 [35.5, 73.6] | 0.6 [-24.5, 7.1] |
+| C1 kcal_e1 | 31 | 12 | 14.9 [7.2, 31.0] | 26.2 [12.2, 37.9] | 47.8 [31.0, 73.6] | -1.9 [-16.1, 7.0] |
+| C2 volume | 31 | 12 | 6.7 [3.3, 8.9] | 9.8 [6.0, 12.7] | 25.1 [9.6, 28.3] | 1.5 [-8.7, 4.7] |
+| C2 mass | 31 | 12 | 13.7 [6.0, 17.3] | 20.0 [10.5, 27.9] | 38.3 [16.6, 51.4] | -4.7 [-16.8, 7.7] |
+| C2 kcal_e0 | 31 | 12 | 13.1 [4.8, 32.0] | 24.7 [12.0, 34.7] | 44.1 [32.4, 70.7] | -1.9 [-26.5, 4.0] |
+| C2 kcal_e1 | 31 | 12 | 13.1 [6.0, 32.5] | 25.2 [11.9, 36.1] | 44.1 [32.4, 70.7] | -4.4 [-18.4, 3.3] |
+| R0 volume | 31 | 12 | 12.6 [9.2, 15.3] | 15.9 [10.8, 21.0] | 29.5 [21.1, 59.3] | 9.2 [-3.2, 12.6] |
+| R0 mass | 31 | 12 | 20.4 [10.2, 24.2] | 26.3 [14.5, 36.7] | 56.6 [23.0, 69.2] | 2.3 [-12.5, 20.1] |
+| R0 kcal_e0 | 31 | 12 | 21.2 [13.3, 30.1] | 31.7 [18.5, 42.9] | 69.2 [30.1, 80.6] | 6.0 [-21.2, 17.2] |
+| R0 kcal_e1 | 31 | 12 | 20.4 [10.2, 28.8] | 31.2 [15.9, 44.4] | 69.2 [28.6, 82.8] | 3.6 [-12.5, 16.0] |
+| R1 volume | 31 | 12 | 12.6 [9.2, 15.3] | 15.9 [10.8, 21.0] | 29.5 [21.1, 59.3] | 9.2 [-3.2, 12.6] |
+| R1 mass | 31 | 12 | 20.4 [10.2, 24.2] | 26.3 [14.5, 36.7] | 56.6 [23.0, 69.2] | 2.3 [-12.5, 20.1] |
+| R1 kcal_e0 | 31 | 12 | 21.2 [13.3, 30.1] | 31.7 [18.5, 42.9] | 69.2 [30.1, 80.6] | 6.0 [-21.2, 17.2] |
+| R1 kcal_e1 | 31 | 12 | 20.4 [10.2, 28.8] | 31.2 [15.9, 44.4] | 69.2 [28.6, 82.8] | 3.6 [-12.5, 16.0] |
+##### OL, masks gt, sensor ip
+
+| line | n obj | n fam | median APE [95% CI] | mean APE [95% CI] | p90 APE [95% CI] | median signed [95% CI] |
+|---|---|---|---|---|---|---|
+| C1 volume | 1 | 1 (not assessed (fewer than 5 families)) | 6.1 [6.1, 6.1] | 6.1 [6.1, 6.1] | 6.1 [6.1, 6.1] | 6.1 [6.1, 6.1] |
+| C2 volume | 1 | 1 (not assessed (fewer than 5 families)) | 2.6 [2.6, 2.6] | 2.6 [2.6, 2.6] | 2.6 [2.6, 2.6] | 2.6 [2.6, 2.6] |
+| R0 volume | 1 | 1 (not assessed (fewer than 5 families)) | 17.5 [17.5, 17.5] | 17.5 [17.5, 17.5] | 17.5 [17.5, 17.5] | 17.5 [17.5, 17.5] |
+| R1 volume | 1 | 1 (not assessed (fewer than 5 families)) | 17.5 [17.5, 17.5] | 17.5 [17.5, 17.5] | 17.5 [17.5, 17.5] | 17.5 [17.5, 17.5] |
+
+##### OL, masks gt, sensor v3b
+
+| line | n obj | n fam | median APE [95% CI] | mean APE [95% CI] | p90 APE [95% CI] | median signed [95% CI] |
+|---|---|---|---|---|---|---|
+| C1 volume | 1 | 1 (not assessed (fewer than 5 families)) | 6.7 [6.7, 6.7] | 6.7 [6.7, 6.7] | 6.7 [6.7, 6.7] | -6.7 [-6.7, -6.7] |
+| C2 volume | 1 | 1 (not assessed (fewer than 5 families)) | 11.2 [11.2, 11.2] | 11.2 [11.2, 11.2] | 11.2 [11.2, 11.2] | -11.2 [-11.2, -11.2] |
+| R0 volume | 1 | 1 (not assessed (fewer than 5 families)) | 8.5 [8.5, 8.5] | 8.5 [8.5, 8.5] | 8.5 [8.5, 8.5] | 8.5 [8.5, 8.5] |
+| R1 volume | 1 | 1 (not assessed (fewer than 5 families)) | 8.5 [8.5, 8.5] | 8.5 [8.5, 8.5] | 8.5 [8.5, 8.5] | 8.5 [8.5, 8.5] |
+
+##### OL, masks sam, sensor ip
+
+| line | n obj | n fam | median APE [95% CI] | mean APE [95% CI] | p90 APE [95% CI] | median signed [95% CI] |
+|---|---|---|---|---|---|---|
+| C1 volume | 1 | 1 (not assessed (fewer than 5 families)) | 4.6 [4.6, 4.6] | 4.6 [4.6, 4.6] | 4.6 [4.6, 4.6] | 4.6 [4.6, 4.6] |
+| C2 volume | 1 | 1 (not assessed (fewer than 5 families)) | 1.0 [1.0, 1.0] | 1.0 [1.0, 1.0] | 1.0 [1.0, 1.0] | 1.0 [1.0, 1.0] |
+| R0 volume | 1 | 1 (not assessed (fewer than 5 families)) | 16.0 [16.0, 16.0] | 16.0 [16.0, 16.0] | 16.0 [16.0, 16.0] | 16.0 [16.0, 16.0] |
+| R1 volume | 1 | 1 (not assessed (fewer than 5 families)) | 16.0 [16.0, 16.0] | 16.0 [16.0, 16.0] | 16.0 [16.0, 16.0] | 16.0 [16.0, 16.0] |
+
+##### OL, masks sam, sensor v3b
+
+| line | n obj | n fam | median APE [95% CI] | mean APE [95% CI] | p90 APE [95% CI] | median signed [95% CI] |
+|---|---|---|---|---|---|---|
+| C1 volume | 1 | 1 (not assessed (fewer than 5 families)) | 10.1 [10.1, 10.1] | 10.1 [10.1, 10.1] | 10.1 [10.1, 10.1] | -10.1 [-10.1, -10.1] |
+| C2 volume | 1 | 1 (not assessed (fewer than 5 families)) | 14.4 [14.4, 14.4] | 14.4 [14.4, 14.4] | 14.4 [14.4, 14.4] | -14.4 [-14.4, -14.4] |
+| R0 volume | 1 | 1 (not assessed (fewer than 5 families)) | 4.5 [4.5, 4.5] | 4.5 [4.5, 4.5] | 4.5 [4.5, 4.5] | 4.5 [4.5, 4.5] |
+| R1 volume | 1 | 1 (not assessed (fewer than 5 families)) | 4.5 [4.5, 4.5] | 4.5 [4.5, 4.5] | 4.5 [4.5, 4.5] | 4.5 [4.5, 4.5] |
+##### H3 paired: the function on C1 minus the function on R0 (negative = C1 better; words as in stage K1)
+
+| group | masks | sensor | quantity | line | n obj | n fam | median APE C1 | median APE R0 | diff of medians [CI] | median of diffs [CI] | word |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| G1 | gt | ip | mass | primary | 18 | 7 | 7.8 | 9.5 | -1.7 [-8.4, 7.0] | -2.5 [-9.7, 6.0] | NO RESOLVABLE DIFFERENCE |
+| G1 | gt | ip | kcal_e0 | primary | 18 | 7 | 14.6 | 16.4 | -1.8 [-12.1, 6.8] | -8.5 [-12.1, 6.3] | NO RESOLVABLE DIFFERENCE |
+| G1 | gt | v3b | mass | primary | 18 | 7 | 10.5 | 14.7 | -4.2 [-9.9, 4.6] | -2.6 [-9.4, 6.6] | NO RESOLVABLE DIFFERENCE |
+| G1 | gt | v3b | kcal_e0 | primary | 18 | 7 | 10.5 | 19.6 | -9.1 [-12.6, 5.9] | -4.8 [-9.5, 6.0] | NO RESOLVABLE DIFFERENCE |
+| G1 | sam | ip | mass | primary | 18 | 7 | 8.0 | 9.2 | -1.2 [-8.3, 7.1] | -4.6 [-9.6, 5.6] | NO RESOLVABLE DIFFERENCE |
+| G1 | sam | ip | kcal_e0 | primary | 18 | 7 | 14.7 | 16.2 | -1.5 [-12.4, 7.1] | -8.6 [-12.4, 6.0] | NO RESOLVABLE DIFFERENCE |
+| G1 | sam | v3b | mass | primary | 18 | 7 | 10.6 | 13.3 | -2.8 [-11.6, 3.4] | -2.5 [-9.8, 3.6] | NO RESOLVABLE DIFFERENCE |
+| G1 | sam | v3b | kcal_e0 | primary | 18 | 7 | 10.9 | 20.7 | -9.8 [-13.5, 3.3] | -5.3 [-10.3, 3.3] | NO RESOLVABLE DIFFERENCE |
+| G2 | gt | ip | mass | primary | 13 | 6 | 18.5 | 26.7 | -8.2 [-15.0, 5.2] | -9.0 [-12.5, 2.0] | NO RESOLVABLE DIFFERENCE |
+| G2 | gt | ip | kcal_e0 | primary | 13 | 6 | 17.8 | 26.7 | -8.9 [-12.8, 2.6] | -8.4 [-12.5, 1.3] | NO RESOLVABLE DIFFERENCE |
+| G2 | gt | v3b | mass | primary | 13 | 6 | 18.1 | 23.9 | -5.7 [-13.9, 6.8] | -7.3 [-13.9, 3.6] | NO RESOLVABLE DIFFERENCE |
+| G2 | gt | v3b | kcal_e0 | primary | 13 | 6 | 35.3 | 41.9 | -6.6 [-19.9, 4.8] | -5.7 [-11.9, 0.2] | NO RESOLVABLE DIFFERENCE |
+| G2 | sam | ip | mass | primary | 13 | 6 | 17.5 | 27.8 | -10.3 [-13.8, 3.5] | -8.9 [-12.7, 3.2] | NO RESOLVABLE DIFFERENCE |
+| G2 | sam | ip | kcal_e0 | primary | 13 | 6 | 17.5 | 26.2 | -8.7 [-12.7, 4.1] | -8.7 [-12.7, 2.1] | NO RESOLVABLE DIFFERENCE |
+| G2 | sam | v3b | mass | primary | 13 | 6 | 17.5 | 24.8 | -7.3 [-17.2, 8.4] | -7.3 [-17.2, 3.4] | NO RESOLVABLE DIFFERENCE |
+| G2 | sam | v3b | kcal_e0 | primary | 13 | 6 | 34.7 | 43.0 | -8.3 [-21.5, 5.2] | -7.0 [-11.7, 0.4] | NO RESOLVABLE DIFFERENCE |
+| G1+G2 | gt | ip | mass | primary | 31 | 12 | 14.1 | 11.7 | 2.5 [-9.8, 6.3] | -8.3 [-9.6, 2.0] | DISAGREE |
+| G1+G2 | gt | ip | kcal_e0 | primary | 31 | 12 | 16.9 | 17.7 | -0.8 [-11.4, 6.3] | -8.4 [-11.1, 1.6] | NO RESOLVABLE DIFFERENCE |
+| G1+G2 | gt | v3b | mass | primary | 31 | 12 | 14.2 | 18.4 | -4.2 [-10.1, 3.3] | -5.7 [-10.4, 1.8] | NO RESOLVABLE DIFFERENCE |
+| G1+G2 | gt | v3b | kcal_e0 | primary | 31 | 12 | 14.2 | 21.4 | -7.2 [-12.0, 5.9] | -5.7 [-7.8, -0.9] | NO RESOLVABLE DIFFERENCE |
+| G1+G2 | sam | ip | mass | primary | 31 | 12 | 12.3 | 12.2 | 0.1 [-9.3, 6.2] | -8.6 [-9.4, 1.8] | DISAGREE |
+| G1+G2 | sam | ip | kcal_e0 | primary | 31 | 12 | 16.2 | 17.9 | -1.7 [-11.9, 6.4] | -8.7 [-11.3, 1.4] | NO RESOLVABLE DIFFERENCE |
+| G1+G2 | sam | v3b | mass | primary | 31 | 12 | 14.9 | 20.4 | -5.5 [-10.7, 3.3] | -6.6 [-11.7, 1.3] | NO RESOLVABLE DIFFERENCE |
+| G1+G2 | sam | v3b | kcal_e0 | primary | 31 | 12 | 14.9 | 21.2 | -6.4 [-13.2, 3.1] | -6.1 [-8.4, -1.0] | NO RESOLVABLE DIFFERENCE |
+
+#### H4 Ranges
+
+80 % nominal; covered = the true value lies inside [v exp(-h), v exp(h)] with v the predicted value and h the log half-width. Basis "true volume" is the function at the true volume; basis "C1 T0 gt ip" (or v3b) is the function on arm C1, capture T0, ground-truth masks, with the convolved half-width.
+
+| group | line | basis | quantity | source | h | n obj | n fam | covered | share % [95% CI] |
+|---|---|---|---|---|---|---|---|---|---|
+| G1 | primary | true volume | mass | shipped rule | 0.260 | 18 | 7 | 15 | 83.3 [62.5, 95.2] |
+| G1 | primary | true volume | kcal_e0 | shipped rule | 0.395 | 18 | 7 | 16 | 88.9 [62.5, 100.0] |
+| G1 | primary | true volume | kcal_e1 | shipped rule | 0.390 | 18 | 7 | 16 | 88.9 [62.5, 100.0] |
+| G1 | with_suspect | true volume | mass | shipped rule | 0.260 | 27 | 10 | 19 | 70.4 [45.8, 90.0] |
+| G1 | with_suspect | true volume | kcal_e0 | shipped rule | 0.395 | 27 | 10 | 21 | 77.8 [50.0, 96.7] |
+| G1 | with_suspect | true volume | kcal_e1 | shipped rule | 0.390 | 27 | 10 | 21 | 77.8 [50.0, 96.7] |
+| G2 | primary | true volume | mass | shipped rule | 0.260 | 13 | 6 | 9 | 69.2 [33.3, 91.7] |
+| G2 | primary | true volume | kcal_e0 | shipped rule | 0.395 | 13 | 6 | 9 | 69.2 [33.3, 91.7] |
+| G2 | primary | true volume | kcal_e1 | shipped rule | 0.390 | 13 | 6 | 9 | 69.2 [33.3, 91.7] |
+| G2 | with_suspect | true volume | mass | shipped rule | 0.260 | 19 | 7 | 10 | 52.6 [21.4, 77.8] |
+| G2 | with_suspect | true volume | kcal_e0 | shipped rule | 0.395 | 19 | 7 | 11 | 57.9 [26.7, 85.7] |
+| G2 | with_suspect | true volume | kcal_e1 | shipped rule | 0.390 | 19 | 7 | 11 | 57.9 [26.7, 85.7] |
+| G1+G2 | primary | true volume | mass | shipped rule | 0.260 | 31 | 12 | 24 | 77.4 [61.1, 92.9] |
+| G1+G2 | primary | true volume | kcal_e0 | shipped rule | 0.395 | 31 | 12 | 25 | 80.6 [61.5, 95.5] |
+| G1+G2 | primary | true volume | kcal_e1 | shipped rule | 0.390 | 31 | 12 | 25 | 80.6 [61.5, 95.5] |
+| G1+G2 | with_suspect | true volume | mass | shipped rule | 0.260 | 46 | 16 | 29 | 63.0 [43.6, 80.6] |
+| G1+G2 | with_suspect | true volume | kcal_e0 | shipped rule | 0.395 | 46 | 16 | 32 | 69.6 [48.8, 87.0] |
+| G1+G2 | with_suspect | true volume | kcal_e1 | shipped rule | 0.390 | 46 | 16 | 32 | 69.6 [48.8, 87.0] |
+| G1 | primary | C1 T0 gt ip | mass | shipped rule | 0.310 | 18 | 7 | 18 | 100.0 [100.0, 100.0] |
+| G1 | primary | C1 T0 gt ip | kcal_e0 | shipped rule | 0.403 | 18 | 7 | 16 | 88.9 [62.5, 100.0] |
+| G1 | primary | C1 T0 gt ip | kcal_e1 | shipped rule | 0.442 | 18 | 7 | 17 | 94.4 [81.2, 100.0] |
+| G1 | primary | C1 T0 gt v3b | mass | shipped rule | 0.307 | 18 | 7 | 17 | 94.4 [83.3, 100.0] |
+| G1 | primary | C1 T0 gt v3b | kcal_e0 | shipped rule | 0.407 | 18 | 7 | 15 | 83.3 [56.2, 100.0] |
+| G1 | primary | C1 T0 gt v3b | kcal_e1 | shipped rule | 0.442 | 18 | 7 | 16 | 88.9 [62.5, 100.0] |
+| G1 | with_suspect | C1 T0 gt ip | mass | shipped rule | 0.310 | 27 | 10 | 26 | 96.3 [88.5, 100.0] |
+| G1 | with_suspect | C1 T0 gt ip | kcal_e0 | shipped rule | 0.403 | 27 | 10 | 25 | 92.6 [76.0, 100.0] |
+| G1 | with_suspect | C1 T0 gt ip | kcal_e1 | shipped rule | 0.442 | 27 | 10 | 26 | 96.3 [88.0, 100.0] |
+| G1 | with_suspect | C1 T0 gt v3b | mass | shipped rule | 0.307 | 27 | 10 | 25 | 92.6 [82.8, 100.0] |
+| G1 | with_suspect | C1 T0 gt v3b | kcal_e0 | shipped rule | 0.407 | 27 | 10 | 24 | 88.9 [70.4, 100.0] |
+| G1 | with_suspect | C1 T0 gt v3b | kcal_e1 | shipped rule | 0.442 | 27 | 10 | 25 | 92.6 [76.0, 100.0] |
+| G2 | primary | C1 T0 gt ip | mass | shipped rule | 0.310 | 13 | 6 | 8 | 61.5 [33.3, 91.7] |
+| G2 | primary | C1 T0 gt ip | kcal_e0 | shipped rule | 0.403 | 13 | 6 | 9 | 69.2 [33.3, 91.7] |
+| G2 | primary | C1 T0 gt ip | kcal_e1 | shipped rule | 0.442 | 13 | 6 | 9 | 69.2 [33.3, 91.7] |
+| G2 | primary | C1 T0 gt v3b | mass | shipped rule | 0.307 | 13 | 6 | 7 | 53.8 [16.7, 83.3] |
+| G2 | primary | C1 T0 gt v3b | kcal_e0 | shipped rule | 0.407 | 13 | 6 | 8 | 61.5 [16.7, 83.3] |
+| G2 | primary | C1 T0 gt v3b | kcal_e1 | shipped rule | 0.442 | 13 | 6 | 8 | 61.5 [16.7, 83.3] |
+| G2 | with_suspect | C1 T0 gt ip | mass | shipped rule | 0.310 | 19 | 7 | 10 | 52.6 [25.0, 83.3] |
+| G2 | with_suspect | C1 T0 gt ip | kcal_e0 | shipped rule | 0.403 | 19 | 7 | 12 | 63.2 [38.9, 86.7] |
+| G2 | with_suspect | C1 T0 gt ip | kcal_e1 | shipped rule | 0.442 | 19 | 7 | 12 | 63.2 [38.9, 86.7] |
+| G2 | with_suspect | C1 T0 gt v3b | mass | shipped rule | 0.307 | 19 | 7 | 9 | 47.4 [17.6, 76.0] |
+| G2 | with_suspect | C1 T0 gt v3b | kcal_e0 | shipped rule | 0.407 | 19 | 7 | 11 | 57.9 [30.8, 80.0] |
+| G2 | with_suspect | C1 T0 gt v3b | kcal_e1 | shipped rule | 0.442 | 19 | 7 | 11 | 57.9 [30.8, 80.0] |
+| G1+G2 | primary | C1 T0 gt ip | mass | shipped rule | 0.310 | 31 | 12 | 26 | 83.9 [70.6, 100.0] |
+| G1+G2 | primary | C1 T0 gt ip | kcal_e0 | shipped rule | 0.403 | 31 | 12 | 25 | 80.6 [61.5, 95.5] |
+| G1+G2 | primary | C1 T0 gt ip | kcal_e1 | shipped rule | 0.442 | 31 | 12 | 26 | 83.9 [70.4, 96.2] |
+| G1+G2 | primary | C1 T0 gt v3b | mass | shipped rule | 0.307 | 31 | 12 | 24 | 77.4 [60.6, 96.3] |
+| G1+G2 | primary | C1 T0 gt v3b | kcal_e0 | shipped rule | 0.407 | 31 | 12 | 23 | 74.2 [52.4, 88.6] |
+| G1+G2 | primary | C1 T0 gt v3b | kcal_e1 | shipped rule | 0.442 | 31 | 12 | 24 | 77.4 [55.6, 92.3] |
+| G1+G2 | with_suspect | C1 T0 gt ip | mass | shipped rule | 0.310 | 46 | 16 | 36 | 78.3 [62.3, 94.3] |
+| G1+G2 | with_suspect | C1 T0 gt ip | kcal_e0 | shipped rule | 0.403 | 46 | 16 | 37 | 80.4 [64.7, 94.0] |
+| G1+G2 | with_suspect | C1 T0 gt ip | kcal_e1 | shipped rule | 0.442 | 46 | 16 | 38 | 82.6 [69.0, 95.0] |
+| G1+G2 | with_suspect | C1 T0 gt v3b | mass | shipped rule | 0.307 | 46 | 16 | 34 | 73.9 [57.1, 91.9] |
+| G1+G2 | with_suspect | C1 T0 gt v3b | kcal_e0 | shipped rule | 0.407 | 46 | 16 | 35 | 76.1 [59.5, 89.6] |
+| G1+G2 | with_suspect | C1 T0 gt v3b | kcal_e1 | shipped rule | 0.442 | 46 | 16 | 36 | 78.3 [61.8, 91.8] |
+
+### 5.4 Reading
+
+**In short.** On 31 objects in 12 families that the shipped rule had never seen, priced at their true volume, the median mass error is 8.4 [5.5, 16.8] % (P1), near the development figure of 10.6 [7.5, 13.9]; the planner's expectation for P1 held as worded. The error is concentrated: for 7 of the 31 objects the true mass lies outside the 80 % range, 4 where the rule is too low (Asparagus, Chicken_wings, Green_Bean, Shrimp) and 3 where it is too high (Bagel, Chicken_breast twice). With the owner's volume arm C1 in the function, the median error of kcal with the shipped lookup is 16.9 [4.1, 24.0] % at ip and 14.2 [8.0, 33.5] % at v3b (P2). Against the volume of the shipped gate (R0), none of the 24 primary paired lines is resolved: 2 read DISAGREE and 22 read NO RESOLVABLE DIFFERENCE, and the points lean towards C1. The 80 % mass range covered 24 of 31 objects, 77.4 % [61.1, 92.9] (P3), inside the planner's 65 to 90 %. All of this is for the primary line, which leaves out 15 of the 46 objects as `mass_suspect`; with them the median mass error is 10.4 [6.7, 32.7], the mean 21.0 and the coverage 63.0 % [43.6, 80.6].
+
+**The shipped density rule on foods it has never seen (H1).** At the true volume and the true name the function is the shipped rule S for all 59 held-out objects, because none has a row. On G1 and G2 together the median mass error is 8.4 [5.5, 16.8], the mean 14.6 [8.6, 20.5], the 90th percentile 32.9 [16.1, 50.0], and the median signed error -1.4 [-11.4, 2.1]: the rule is not biased as a whole, but its error has a long tail (90th percentile 32.9; for 7 of the 31 objects the true mass lies outside the 80 % range). The two groups: G1 7.4 [1.7, 19.1] (18 objects in 7 families) and G2 11.4 [6.5, 32.6] (13 objects in 6 families). The extra group G3 (12 primary objects in 3 families, not assessed) has 16.6 [8.9, 25.5] with a median signed error of 15.7 [-8.9, 25.5]: its bagels and baked potatoes are over-estimated. By shipped kind (G1 and G2 together): single 5.5 [1.4, 7.4] (13 objects, 5 families), solid 10.1 [6.7, 11.4] (12 objects, 2 families, not assessed), pieces 32.6 [32.4, 50.0] (5 objects, 4 families, not assessed), and one pile, 16.8. The line with the `mass_suspect` objects is worse in every column: median 10.4 [6.7, 32.7], mean 21.0 [13.9, 29.3], 90th percentile 45.1 [33.7, 51.7], median signed error -5.3 [-19.1, 1.6].
+
+**Which categories carry the error, and in which direction.** At the true volume the mass bias of a category equals its density bias (per-category table, primary objects, bias = geometric-mean ratio predicted over true, minus 1). The three largest over-estimates of the density are Chicken_breast +37.0 % (3 objects, G2), Bagel +32.9 % (1 object, G1) and Peach +5.7 % (1 object, G2); the three largest under-estimates are Green_Bean -50.0 % (1 object, G2), Asparagus -32.6 % (1 object, G2) and Shrimp -26.1 % (2 objects, G1); below them come Edamame -16.8 % (1 object), Chicken_wings -11.9 % (3 objects) and Pork_Chop -11.8 % (3 objects). Bagel, Peach, Green_Bean and Asparagus rest on one primary object each. The 7 bagels of G3 give +23.2 %, the same direction as the bagel of G1. For chicken the rule has one density for breast and thighs (0.913): it misses the breast (true 0.667) and not the thighs (true 0.874). The whole items (kind single) stay close to the truth: Avocado +0.9 % (median APE 1.4), Baked_Potato +1.8 % (2.9), Egg -0.8 % (5.5), Peach +5.7 % (5.7), Tomato -8.7 % (8.4). The foods that section 4.2 expected to be hollow or made of florets (a pepper, a cauliflower) are not in the primary line: every object of Bell Pepper, Cabbage and Cauliflower is `mass_suspect`, so this scoring says nothing about the direction of the rule on them.
+
+**Kcal at the true volume and the two lookups (H1).** Kcal per 100 g with the shipped lookup E0, G1 and G2 together: median 8.4 [0.0, 10.0], mean 10.3 [5.1, 17.2], 90th percentile 29.2 [10.0, 56.2]; with the FNDDS-only lookup E1: 0.0 [0.0, 8.7], 9.2 [2.5, 16.2], 29.2 [3.8, 56.2]. The energy density misses the sheet in a few categories (E0): Asparagus -59.2 %, Shrimp -33.0 %, Green_Bean +29.2 %, Chicken_breast +14.6 %, Chicken_thighs -10.6 %, Tomato -10.0 %, Egg +8.4 %. E0 and E1 differ only in Egg and Tomato (E0 off by +8.4 and -10.0 % where E1 is exact) and Chicken_breast (E0 +14.6, E1 +21.5). For total kcal the biases of mass and energy density add for Asparagus (-32.6 and -59.2 %) and Shrimp (-26.1 and -33.0 %) and partly cancel for Green_Bean (-50.0 and +29.2 %). Kcal at the true volume with E0: median 10.9 [5.7, 21.3], mean 20.2 [10.9, 29.0], 90th percentile 54.8 [19.4, 72.5]; with E1: 8.0 [5.5, 21.3], 19.9 [9.3, 29.4], 54.8 [16.8, 72.5]. With arm C1 at T0 and ground-truth masks the medians are 16.9 [4.1, 24.0] (E0) against 14.1 [4.3, 22.5] (E1) at ip, and 14.2 [8.0, 33.5] against 14.2 [8.0, 26.1] at v3b. E1 is lower than or equal to E0 in every one of these lines, and the intervals overlap almost completely. The kcal truth uses the FNDDS table (the dataset's own FNDDS code times the weight), so every kcal figure, E1 above all, is agreement with that table and not nutrition accuracy, and the comparison favours E1; E0 stays the primary lookup as stage K2 decided.
+
+**What the owner's volume arm changes (H3).** Volume first (G1 and G2 together, ground-truth masks, primary line). Arm C1 has a median volume error of 7.8 [4.6, 17.0] at ip and 6.8 [5.5, 10.7] at v3b, with median signed errors of 5.5 [-4.8, 13.8] and 1.7 [-7.0, 6.0]. The shipped gate's volume (R0) has 15.0 [8.9, 23.9] and 11.4 [7.8, 14.3], with median signed errors of 13.2 [5.8, 22.0] and 8.2 [-1.6, 12.3]: the shipped gate over-estimates the volume of these foods at the median, and C1 does so less. The R0 cell equals the R1 cell in all 104 cells (`counts.txt`), so R1 adds nothing to R0 on these rows. Fed to the function, the mass has a median error of 14.1 [4.4, 18.5] (ip) and 14.2 [8.6, 19.6] (v3b) with C1, and 11.7 [7.3, 27.9] and 18.4 [11.4, 23.5] with R0 (the shipped rule on the shipped gate's volume); kcal E0 has 16.9 [4.1, 24.0] and 14.2 [8.0, 33.5] with C1, and 17.7 [14.0, 31.1] and 21.4 [14.2, 30.8] with R0. At the true volume the mass error is 8.4 [5.5, 16.8], lower than with either arm: the volume error comes on top of the density error. Paired, the function on C1 minus the function on R0: none of the 24 primary lines (G1, G2 and G1 and G2; ground-truth and SAM masks; ip and v3b; mass and kcal E0) reads BETTER or WORSE; 2 read DISAGREE and 22 NO RESOLVABLE DIFFERENCE. The difference of the medians is below 0 (C1 lower) in 22 of the 24 lines and the median of the per-object differences in all 24. The two DISAGREE lines are the mass lines at ip on G1 and G2 together: with ground-truth masks +2.5 [-9.8, 6.3] against -8.3 [-9.6, 2.0] (median error 14.1 with C1, 11.7 with R0), with SAM masks +0.1 [-9.3, 6.2] against -8.6 [-9.4, 1.8] (12.3 and 12.2). At v3b on G1 and G2 together the differences of the medians are -4.2 [-10.1, 3.3] for the mass and -7.2 [-12.0, 5.9] for kcal E0 with ground-truth masks. So on held-out foods the owner's arm changes mass and kcal by an amount these objects cannot resolve; the points lean towards less error in most lines, and at ip the mass is not better with C1 than with R0 in the two lines that read DISAGREE.
+
+**Did a measured row help on the four categories of H2?** Descriptive only: rows built from the G3 objects were applied to the G1 objects of the same categories at true volume. Seven objects were scored; the three cauliflowers have no row. The median error is 3.9 with the shrunk row (dsh), 1.8 with the unshrunk row (d) and 8.4 with the shipped rule (S); the median of the per-object differences is -6.7 (dsh minus S) and -7.6 (d minus S); 5 objects improve, 0 are equal and 2 are worse, for dsh and for d alike. By category: the bagel improves (APE 32.9 with S, 9.9 with dsh); the three tomatoes improve (S 7.4, 10.4 and 8.4, dsh 0.7, 3.9 and 1.7); of the three baked potatoes one improves (10.2 to 2.1) and two get worse (1.4 to 8.7 and 2.9 to 10.1). The baked potatoes that got worse were already within 3 % with S: the row from the 3 G3 potatoes (density 0.9818, shrunk 0.9997) lies below S (1.0800), and the G1 potatoes' own geometric-mean density is 1.061, closer to S. So a measured row helped on two of the four categories (bagel, tomato), was mixed on the third (baked potato) and could not be applied to the fourth (cauliflower). Stage K1 found the same pattern for a seen food: the gain of a measured row sits where S is biased, and a whole item that S already prices right gains nothing. Three categories carry no family interval and no word; seven objects in three categories can show a direction and no more.
+
+**Did the ranges cover? (H4)** At the true volume, the mass range of a name priced by the shipped rule (half-width 0.260) covered 24 of 31 objects, 77.4 % [61.1, 92.9]; the kcal ranges covered 25 of 31 (80.6 % [61.5, 95.5] for E0, half-width 0.395, and the same for E1, half-width 0.390). G1 has 83.3 % [62.5, 95.2] for the mass (15 of 18) and G2 69.2 % [33.3, 91.7] (9 of 13); the nominal 80 % lies inside all three intervals. With the `mass_suspect` objects included the mass range covers 29 of 46, 63.0 % [43.6, 80.6], and kcal E0 32 of 46, 69.6 % [48.8, 87.0]. At the pipeline volume (C1, T0, ground-truth masks, convolved half-widths 0.310 at ip and 0.307 at v3b for the mass), G1 and G2 together have 83.9 % [70.6, 100.0] (26 of 31) at ip and 77.4 % [60.6, 96.3] (24 of 31) at v3b for the mass, and 80.6 % [61.5, 95.5] (25 of 31) and 74.2 % [52.4, 88.6] (23 of 31) for kcal E0. The groups differ: G1 has 100.0 % (18 of 18) at ip and 94.4 % (17 of 18) at v3b for the mass, G2 has 61.5 % [33.3, 91.7] (8 of 13) and 53.8 % [16.7, 83.3] (7 of 13). Every interval of the two groups together contains the nominal 80 %; the shortfall sits in G2, whose coverage at pipeline volume is partly in-sample for the volume part (see the limits below), and in the line with the `mass_suspect` objects.
+
+### 5.5 Limits
+
+- **Numbers.** 31 primary objects in 12 families for the two groups together (18 in 7 and 13 in 6). The family bootstrap makes the intervals wide: P1 [5.5, 16.8], P2 [4.1, 24.0] at ip and [8.0, 33.5] at v3b, P3 [61.1, 92.9]. Most by-kind and per-category cells hold fewer than 5 families and carry no word; G3 (3 families), H2 (3 categories with a row, 7 objects) and the open-licence lychee (1 object, volume only) are descriptive.
+- **Cells not assessed.** In G1 and G2 together only the kind single holds 5 families; solid (2 families), pieces (4 families) and pile (1 family) are printed and not assessed. The per-category table has 1 to 3 primary objects per category in G1 and G2; four of the six largest biases (Bagel, Peach, Green_Bean, Asparagus) are single objects.
+- **G1 and G2 differ in how they were held out.** G1 is the 27 objects of the TEST scenes: their categories are TEST categories, none of them in the development universe, 13 of the 27 meshes are train or val pool meshes and 14 are held-out meshes. G2 is the 19 objects of MAIN's DEV scenes that are held-out pool meshes, with categories that were also outside the table. For G2 the volume side is not out-of-sample: all 19 G2 objects are among the 46 DEV items whose volume errors built the pipeline half-widths (`results/par_kcal/frozen/vol_logerr_dev.csv`), none of the 27 G1 objects is. The coverage at pipeline volume of G2 is therefore partly in-sample and that of G1 is not.
+- **The primary line leaves out a third of the objects.** 15 of the 46 objects of G1 and G2 are `mass_suspect` (the dataset's own flag, not re-examined), among them every object of Bell Pepper, Cabbage, Cauliflower and Cucumber. The primary numbers do not describe those foods; the second line shows what they do (median mass error 10.4 [6.7, 32.7], mean 21.0, coverage 63.0 % [43.6, 80.6]).
+- **One scoring.** The function, table, ranges, scorer and runner were run once on these objects; the second run is the same command and its outputs are byte-identical. No second look with changed code exists.
+- **Simulation and dataset truth.** The volumes are the arm volumes of MAIN's simulated scenes, not real scans; the sheet weights and kcal are the MetaFood3D dataset's, the kcal truth is the FNDDS table, mesh volumes carry a photogrammetry error and weights are to 1 g (limits of sections 1 to 3 still hold). H3 is scored at capture T0 and rung B only; the SAM-mask lines are the second family of cells.
+- **Container.** The input rows carry no container column; this track did not check whether any of the 47 scenes is a bowl scene and made no bowl-specific analysis.
+- **Licence.** `results/par_kcal/heldout/` and `results/par_kcal/k5/` hold sheet weights and kcal of held-out MetaFood3D objects: check the licence terms before any push (the repository is public).
+
+**Nothing was changed after the look.** No file of the function, the table, the ranges, the scorer, the runner or the independent check was edited after the run (the runner verified all 17 hashes of `FREEZE.json` at run time, and the working tree was clean before it); the new files are the runner's outputs, `results/par_kcal/k5/*`, `results/par_kcal/scripts/k5_doccheck.py` and this section. A later version is labelled as developed after the look at the weights of G1, G2 and G3 (section 4.5).
+
 ## Amendments
 
 ### A1 (planner, 2026-12-05 07:28 CST; before any table of this track existed and before any weight had been joined to a row)

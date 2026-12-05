@@ -1,0 +1,101 @@
+# K5 counts (from the runner's files)
+objects in h1_objects.csv: 59; per group: G1 27, G2 19, G3 13
+G1: 27 objects, 18 primary in 7 families, 9 mass_suspect, 10 families in all
+   pool_split: test 14, train 10, val 3
+   pool meshes of split train or val: 13; of split test (held-out meshes): 14
+   categories (objects / of them mass_suspect): Avocado 3/0, Bagel 1/0, Baked_Potato 3/0, Bell Pepper 3/3, Cabbage 3/3, Cauliflower 3/3, Chicken_wings 3/0, Egg 3/0, Shrimp 2/0, Tomato 3/0
+   kinds of the primary objects: pieces 3, single 12, solid 3
+   density_source: shipped rule 27
+   fn_mode: dsh 27
+G2: 19 objects, 13 primary in 6 families, 6 mass_suspect, 7 families in all
+   pool_split: test 19
+   pool meshes of split train or val: 0; of split test (held-out meshes): 19
+   categories (objects / of them mass_suspect): Asparagus 2/1, Chicken_breast 3/0, Chicken_thighs 3/0, Cucumber 2/2, Edamame 1/0, Green_Bean 3/2, Peach 2/1, Pork_Chop 3/0
+   kinds of the primary objects: pieces 2, pile 1, single 1, solid 9
+   density_source: shipped rule 19
+   fn_mode: dsh 19
+G3: 13 objects, 12 primary in 3 families, 1 mass_suspect, 4 families in all
+   pool_split: train 11, val 2
+   pool meshes of split train or val: 13; of split test (held-out meshes): 0
+   categories (objects / of them mass_suspect): Bagel 7/0, Baked_Potato 3/0, Cauliflower 1/1, Tomato 2/0
+   kinds of the primary objects: pieces 7, single 5
+   density_source: shipped rule 13
+   fn_mode: dsh 13
+G1 and G2 together: 46 objects in 16 families; primary 31 in 12 families; mass_suspect 15
+G1 and G2 together, categories shared by both groups: []
+heldout_ids.json: G1 27, G2 19, G3 13, OL 1, h2_categories 4; distinct ids over G1, G2, G3: 59
+keys of heldout_ids.json: ['G1', 'G2', 'G3', 'OL', 'counts', 'h2_categories', 'notice', 'rule', 'sources_sha256']
+
+# h3_items.csv (rung B, capture T0)
+rows: 752; groups: G1 432, G2 304, OL 16
+arms: ['C1', 'C2', 'R0', 'R1']
+   G1 gt ip: items per arm {'C1': 27, 'C2': 27, 'R0': 27, 'R1': 27}
+   G1 gt v3b: items per arm {'C1': 27, 'C2': 27, 'R0': 27, 'R1': 27}
+   G1 sam ip: items per arm {'C1': 27, 'C2': 27, 'R0': 27, 'R1': 27}
+   G1 sam v3b: items per arm {'C1': 27, 'C2': 27, 'R0': 27, 'R1': 27}
+   G2 gt ip: items per arm {'C1': 19, 'C2': 19, 'R0': 19, 'R1': 19}
+   G2 gt v3b: items per arm {'C1': 19, 'C2': 19, 'R0': 19, 'R1': 19}
+   G2 sam ip: items per arm {'C1': 19, 'C2': 19, 'R0': 19, 'R1': 19}
+   G2 sam v3b: items per arm {'C1': 19, 'C2': 19, 'R0': 19, 'R1': 19}
+   OL gt ip: items per arm {'C1': 1, 'C2': 1, 'R0': 1, 'R1': 1}
+   OL gt v3b: items per arm {'C1': 1, 'C2': 1, 'R0': 1, 'R1': 1}
+   OL sam ip: items per arm {'C1': 1, 'C2': 1, 'R0': 1, 'R1': 1}
+   OL sam v3b: items per arm {'C1': 1, 'C2': 1, 'R0': 1, 'R1': 1}
+items with a blank volume per arm: none
+h3_cells.csv: the R0 cell equals the R1 cell in every field but the arm and its label in 104 of 104 cells
+distinct objects in h3_items.csv: 47 (4 cells each: masks gt and sam, sensors ip and v3b, so 188 rows of the input files are used)
+mass_suspect objects per group among the C1 gt ip items: {'G1': 9, 'G2': 6}
+items without truth object (run.json): 4; rows used by the scorer = 1776 - 1480 - 108 = 188
+OL rows: 16; objects ['polyhaven_food_lychee_01']; arms ['C1', 'C2', 'R0', 'R1']; has mass values: False
+
+# h3_paired.csv (the function on C1 minus the function on R0)
+lines of the file: 48 (lines: [('primary', 24), ('with_suspect', 24)]); words of all lines: BETTER 0, WORSE 0, DISAGREE 7, NO RESOLVABLE DIFFERENCE 41
+primary lines (the ones printed in tables.md): 24; words: BETTER 0, WORSE 0, DISAGREE 2, NO RESOLVABLE DIFFERENCE 22
+   G1 primary: 8 lines; BETTER 0, WORSE 0, DISAGREE 0, NO RESOLVABLE DIFFERENCE 8
+      mass: 4 lines; diff of medians below 0 (C1 lower) in 4; median of diffs below 0 in 4
+      kcal_e0: 4 lines; diff of medians below 0 (C1 lower) in 4; median of diffs below 0 in 4
+   G2 primary: 8 lines; BETTER 0, WORSE 0, DISAGREE 0, NO RESOLVABLE DIFFERENCE 8
+      mass: 4 lines; diff of medians below 0 (C1 lower) in 4; median of diffs below 0 in 4
+      kcal_e0: 4 lines; diff of medians below 0 (C1 lower) in 4; median of diffs below 0 in 4
+   G1+G2 primary: 8 lines; BETTER 0, WORSE 0, DISAGREE 2, NO RESOLVABLE DIFFERENCE 6
+      mass: 4 lines; diff of medians below 0 (C1 lower) in 2; median of diffs below 0 in 4
+      kcal_e0: 4 lines; diff of medians below 0 (C1 lower) in 4; median of diffs below 0 in 4
+   all primary lines: diff of medians below 0 in 22 of 24 lines; median of diffs below 0 in 24 of 24
+   lines whose rule_word differs from word: 0
+   lines read DISAGREE (primary): G1+G2 gt ip mass; G1+G2 sam ip mass
+
+# H1: where the shipped rule misses at the true volume (primary G1 and G2 objects)
+half-width of the mass range of a name priced by the shipped rule: h = 0.2595
+objects whose true mass lies outside the range: 7 of 31
+   G2 Asparagus: signed mass error -32.6 %
+   G1 Bagel: signed mass error +32.9 %
+   G2 Chicken_breast: signed mass error +36.2 %
+   G2 Chicken_breast: signed mass error +76.8 %
+   G1 Chicken_wings: signed mass error -25.2 %
+   G2 Green_Bean: signed mass error -50.0 %
+   G1 Shrimp: signed mass error -32.4 %
+of them the shipped rule is too low (predicted mass below the true mass) for 4 objects and too high for 3 objects; categories: too low ['Asparagus', 'Chicken_wings', 'Green_Bean', 'Shrimp'], too high ['Bagel', 'Chicken_breast']
+mass bias of the categories of G1 and G2 (primary objects, percent, sorted from the largest over-estimate of the density; n objects):
+   G2 Chicken_breast: mass bias +37.0 (n 3), kcal/100 g bias E0 +14.6, E1 +21.5
+   G1 Bagel: mass bias +32.9 (n 1), kcal/100 g bias E0 +0.0, E1 +0.0
+   G2 Peach: mass bias +5.7 (n 1), kcal/100 g bias E0 +0.0, E1 +0.0
+   G2 Chicken_thighs: mass bias +4.5 (n 3), kcal/100 g bias E0 -10.6, E1 -10.6
+   G1 Baked_Potato: mass bias +1.8 (n 3), kcal/100 g bias E0 +0.0, E1 +0.0
+   G1 Avocado: mass bias +0.9 (n 3), kcal/100 g bias E0 +0.0, E1 +0.0
+   G1 Egg: mass bias -0.8 (n 3), kcal/100 g bias E0 +8.4, E1 +0.0
+   G1 Tomato: mass bias -8.7 (n 3), kcal/100 g bias E0 -10.0, E1 +0.0
+   G2 Pork_Chop: mass bias -11.8 (n 3), kcal/100 g bias E0 +3.8, E1 +3.8
+   G1 Chicken_wings: mass bias -11.9 (n 3), kcal/100 g bias E0 +1.7, E1 +1.7
+   G2 Edamame: mass bias -16.8 (n 1), kcal/100 g bias E0 -0.0, E1 -0.0
+   G1 Shrimp: mass bias -26.1 (n 2), kcal/100 g bias E0 -33.0, E1 -33.0
+   G2 Asparagus: mass bias -32.6 (n 1), kcal/100 g bias E0 -59.2, E1 -59.2
+   G2 Green_Bean: mass bias -50.0 (n 1), kcal/100 g bias E0 +29.2, E1 +29.2
+categories with all objects mass_suspect (no primary object): G1 Bell Pepper, G1 Cabbage, G1 Cauliflower, G2 Cucumber, G3 Cauliflower
+
+# H2
+h2_row_objects 13, h2_scored_objects 10; objects of h2_objects.csv: 7; scored without a row: ['metafood3d_Cauliflower_new_cauliflower_3', 'metafood3d_Cauliflower_new_cauliflower_4', 'metafood3d_Cauliflower_new_cauliflower_5']
+
+# overlap of the held-out objects with the objects that built the pipeline half-width (frozen vol_logerr_dev.csv)
+vol_logerr_dev.csv: 736 rows, 46 distinct items, 46 distinct objects, arms ['C1', 'C2', 'R0', 'R1']
+G2 objects among them: 19 of 19; G1 objects among them: 0 of 27
+primary G2 objects 13, of them in vol_logerr_dev.csv: 13

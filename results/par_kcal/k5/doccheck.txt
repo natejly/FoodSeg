@@ -1,0 +1,13 @@
+ok   the document without section 5 is byte-identical to the document of the freeze commit (sha256 a926954a815892ce...)
+ok   section 5 sits after section 4 and before '## Amendments' (once)
+section 5: 749 lines
+ok   the 545 table rows of section 5 are the 536 table rows of tables.md, in order and unchanged, and the 9 rows of h2_per_object.md as one block
+ok   numbers in the prose of section 5: 598 tokens, 260 distinct, not found in the corpus files: 0
+ok   every one of the 18 intervals of G1+G2 in h4_coverage.csv contains 80 %
+ok   primary objects per category in G1 and G2: [1, 2, 3]
+ok   claims generated from the files: 68 strings, not found in section 5 as written: 0
+ok   SHA256SUMS.txt lists 13 files and equals the sha256 of the 13 files of results/par_kcal/heldout/
+ok   rerun_compare.txt: all files except run.json byte-identical in the second run
+ok   the sha256 of every file but run.json in rerun_compare.txt equals the sha256 on disk
+ok   scan for scene ids of the sealed range s996000 to s997999 in section 5 and 26 new result files: 0 occurrences
+RESULT: OK
