@@ -1,0 +1,24 @@
+{
+ "n_r1_rows": 368,
+ "category_mismatch": 0,
+ "named_food_rows": 16,
+ "test_scene_rows": 0,
+ "leak_receipts": {
+  "checked": 736,
+  "ok": 736,
+  "bad": []
+ },
+ "v_carve_max_abs_diff": 5.684341886080802e-14,
+ "hidden_ml_max_abs_diff": 1.7763568394002505e-15,
+ "n_carve_compared": 368,
+ "true_volume_max_abs_diff": 2.842170943040401e-14,
+ "fits_without_r1_row": [],
+ "oracles_without_r1_row": [],
+ "s_hid_without_r1_carve": [],
+ "r1_rows_without_fit": {
+  "n": 0,
+  "first": []
+ },
+ "n_rows": 5428,
+ "ok": true
+}
