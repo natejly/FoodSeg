@@ -1,0 +1,2 @@
+items.csv rows 552; cells.csv rows 1152 (expected 1152); paired.csv rows 384 (46 flagged DISAGREE); held-out rows checked blank 228
+checks 18193, mismatches 0, largest absolute difference 1.56e-13 (tolerance 1e-09 relative)

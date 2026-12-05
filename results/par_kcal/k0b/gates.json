@@ -1,0 +1,606 @@
+{
+ "gk1": {
+  "statement": "mass and kcal come from foodscan.main._price on an item dict (the call frozen_run._reprice makes), the kind from foodscan.density_table.infer_kind(name), the carve convention from foodscan.volume.carved_mass_volume; the settings are the shipped SETTINGS (matching L1b, kcal fallback auto with no LLM endpoint and an empty cache, gpt_assist off)",
+  "frozen_settings": {
+   "matching": "L1b",
+   "kcal_fallback": "auto",
+   "gpt_assist": false
+  },
+  "environment": {
+   "OPENAI_BASE_URL_set": false,
+   "KCAL_FALLBACK_CACHE": "/home/nate/data/foodseg_par/kcal/k0b/no_kcal_fallback_cache.json",
+   "shipped_fallback_cache_exists": false
+  },
+  "stored_frozen_mass_available_to_reproduce": 0,
+  "stored_mass_note": "the rows file holds volumes only; no stored mass of the frozen chain exists to reproduce item by item",
+  "n_rows_priced": 264,
+  "n_price_calls": 1848,
+  "max_abs_ship_carve_vs_direct_g": 0.0,
+  "n_envelope_not_positive_with_truth": 0,
+  "n_thin_layer_kind_rows": 0,
+  "max_abs_refed_minus_ship_carve_g": 0.0,
+  "max_abs_volalone_ape_minus_vol_ape": 2.842170943040401e-14,
+  "max_rel_refed_over_densalone_vs_volume_ratio": 4.440892098500626e-16,
+  "nutrition_kind_rows": {
+   "table": 247,
+   "generic": 17
+  },
+  "nutrition_kind_by_name": {
+   "apple": "table",
+   "broccoli": "table",
+   "carrot": "table",
+   "kiwi": "table",
+   "lobster": "table",
+   "melons": "table",
+   "onion": "table",
+   "strawberry": "table",
+   "sweet potato": "table",
+   "tomato slice": "table",
+   "yeast bread": "table",
+   "food": "generic"
+  }
+ },
+ "gk2": {
+  "baseline_cells_compared": 36,
+  "missing_cells": [],
+  "max_abs_diff_median_ape": 3.552713678800501e-15,
+  "max_abs_diff_signed_median": 1.7763568394002505e-15,
+  "n_mismatch_items": 0,
+  "per_cell": [
+   {
+    "cell": "gt/T0/ip/stock",
+    "n_mine": 46,
+    "n_main": 46,
+    "median_ape_mine": 16.087722020959454,
+    "median_ape_main": 16.087722020959454,
+    "signed_median_mine": 12.677386460394361,
+    "signed_median_main": 12.67738646039436
+   },
+   {
+    "cell": "gt/T0/ip/carve",
+    "n_mine": 46,
+    "n_main": 46,
+    "median_ape_mine": 16.450598268732953,
+    "median_ape_main": 16.450598268732953,
+    "signed_median_mine": 12.858594919309976,
+    "signed_median_main": 12.858594919309976
+   },
+   {
+    "cell": "gt/T0/ip/plane",
+    "n_mine": 46,
+    "n_main": 46,
+    "median_ape_mine": 7.667231686631421,
+    "median_ape_main": 7.667231686631421,
+    "signed_median_mine": 0.6534886488088232,
+    "signed_median_main": 0.6534886488088232
+   },
+   {
+    "cell": "gt/T0/v3b/stock",
+    "n_mine": 46,
+    "n_main": 46,
+    "median_ape_mine": 12.258516227021905,
+    "median_ape_main": 12.258516227021904,
+    "signed_median_mine": 10.49993137613657,
+    "signed_median_main": 10.49993137613657
+   },
+   {
+    "cell": "gt/T0/v3b/carve",
+    "n_mine": 46,
+    "n_main": 46,
+    "median_ape_mine": 12.762522091886902,
+    "median_ape_main": 12.762522091886902,
+    "signed_median_mine": 10.716176735960818,
+    "signed_median_main": 10.716176735960818
+   },
+   {
+    "cell": "gt/T0/v3b/plane",
+    "n_mine": 46,
+    "n_main": 46,
+    "median_ape_mine": 5.827041030171364,
+    "median_ape_main": 5.827041030171364,
+    "signed_median_mine": -0.1164261135269957,
+    "signed_median_main": -0.1164261135269957
+   },
+   {
+    "cell": "gt/T2/ip/stock",
+    "n_mine": 46,
+    "n_main": 46,
+    "median_ape_mine": 9.369262363786104,
+    "median_ape_main": 9.369262363786104,
+    "signed_median_mine": 4.531195514689578,
+    "signed_median_main": 4.531195514689578
+   },
+   {
+    "cell": "gt/T2/ip/carve",
+    "n_mine": 46,
+    "n_main": 46,
+    "median_ape_mine": 9.369262363786104,
+    "median_ape_main": 9.369262363786104,
+    "signed_median_mine": 4.531195514689578,
+    "signed_median_main": 4.531195514689578
+   },
+   {
+    "cell": "gt/T2/ip/plane",
+    "n_mine": 46,
+    "n_main": 46,
+    "median_ape_mine": 7.714167638523888,
+    "median_ape_main": 7.714167638523888,
+    "signed_median_mine": -0.5654107799743063,
+    "signed_median_main": -0.5654107799743063
+   },
+   {
+    "cell": "gt/T2/v3b/stock",
+    "n_mine": 46,
+    "n_main": 46,
+    "median_ape_mine": 13.177238605754592,
+    "median_ape_main": 13.177238605754592,
+    "signed_median_mine": -3.6480940510403057,
+    "signed_median_main": -3.6480940510403057
+   },
+   {
+    "cell": "gt/T2/v3b/carve",
+    "n_mine": 46,
+    "n_main": 46,
+    "median_ape_mine": 13.589932476580588,
+    "median_ape_main": 13.589932476580588,
+    "signed_median_mine": -3.6480940510403057,
+    "signed_median_main": -3.6480940510403057
+   },
+   {
+    "cell": "gt/T2/v3b/plane",
+    "n_mine": 46,
+    "n_main": 46,
+    "median_ape_mine": 6.762464233781808,
+    "median_ape_main": 6.762464233781808,
+    "signed_median_mine": -2.952892979321609,
+    "signed_median_main": -2.952892979321609
+   },
+   {
+    "cell": "gt/T6/ip/stock",
+    "n_mine": 46,
+    "n_main": 46,
+    "median_ape_mine": 6.986927324923373,
+    "median_ape_main": 6.986927324923373,
+    "signed_median_mine": -0.08136781987497882,
+    "signed_median_main": -0.0813678198749788
+   },
+   {
+    "cell": "gt/T6/ip/carve",
+    "n_mine": 46,
+    "n_main": 46,
+    "median_ape_mine": 10.429880545827661,
+    "median_ape_main": 10.42988054582766,
+    "signed_median_mine": 4.182222262958783,
+    "signed_median_main": 4.182222262958783
+   },
+   {
+    "cell": "gt/T6/ip/plane",
+    "n_mine": 46,
+    "n_main": 46,
+    "median_ape_mine": 9.472555546400887,
+    "median_ape_main": 9.472555546400889,
+    "signed_median_mine": -4.816443207912409,
+    "signed_median_main": -4.816443207912409
+   },
+   {
+    "cell": "gt/T6/v3b/stock",
+    "n_mine": 46,
+    "n_main": 46,
+    "median_ape_mine": 10.650637014059765,
+    "median_ape_main": 10.650637014059765,
+    "signed_median_mine": -1.2341783914573043,
+    "signed_median_main": -1.2341783914573043
+   },
+   {
+    "cell": "gt/T6/v3b/carve",
+    "n_mine": 46,
+    "n_main": 46,
+    "median_ape_mine": 15.294557574575077,
+    "median_ape_main": 15.294557574575077,
+    "signed_median_mine": 5.028312711086365,
+    "signed_median_main": 5.028312711086365
+   },
+   {
+    "cell": "gt/T6/v3b/plane",
+    "n_mine": 46,
+    "n_main": 46,
+    "median_ape_mine": 8.59181725723317,
+    "median_ape_main": 8.59181725723317,
+    "signed_median_mine": -3.3272014291494867,
+    "signed_median_main": -3.3272014291494867
+   },
+   {
+    "cell": "sam/T0/ip/stock",
+    "n_mine": 46,
+    "n_main": 46,
+    "median_ape_mine": 18.222847881005077,
+    "median_ape_main": 18.22284788100508,
+    "signed_median_mine": 12.546374018186441,
+    "signed_median_main": 12.54637401818644
+   },
+   {
+    "cell": "sam/T0/ip/carve",
+    "n_mine": 46,
+    "n_main": 46,
+    "median_ape_mine": 18.622488399241213,
+    "median_ape_main": 18.622488399241213,
+    "signed_median_mine": 13.637589980227176,
+    "signed_median_main": 13.637589980227176
+   },
+   {
+    "cell": "sam/T0/ip/plane",
+    "n_mine": 46,
+    "n_main": 46,
+    "median_ape_mine": 7.898473563516802,
+    "median_ape_main": 7.898473563516802,
+    "signed_median_mine": -0.16530528966003116,
+    "signed_median_main": -0.1653052896600311
+   },
+   {
+    "cell": "sam/T0/v3b/stock",
+    "n_mine": 46,
+    "n_main": 46,
+    "median_ape_mine": 13.591502902104732,
+    "median_ape_main": 13.591502902104732,
+    "signed_median_mine": 10.394305941434412,
+    "signed_median_main": 10.394305941434412
+   },
+   {
+    "cell": "sam/T0/v3b/carve",
+    "n_mine": 46,
+    "n_main": 46,
+    "median_ape_mine": 15.35929453187798,
+    "median_ape_main": 15.35929453187798,
+    "signed_median_mine": 10.515783438468503,
+    "signed_median_main": 10.515783438468503
+   },
+   {
+    "cell": "sam/T0/v3b/plane",
+    "n_mine": 46,
+    "n_main": 46,
+    "median_ape_mine": 5.592288381574223,
+    "median_ape_main": 5.592288381574223,
+    "signed_median_mine": 0.4348120778235768,
+    "signed_median_main": 0.4348120778235768
+   },
+   {
+    "cell": "sam/T2/ip/stock",
+    "n_mine": 46,
+    "n_main": 46,
+    "median_ape_mine": 13.590190567479581,
+    "median_ape_main": 13.59019056747958,
+    "signed_median_mine": 4.190659829189709,
+    "signed_median_main": 4.190659829189709
+   },
+   {
+    "cell": "sam/T2/ip/carve",
+    "n_mine": 46,
+    "n_main": 46,
+    "median_ape_mine": 13.590190567479581,
+    "median_ape_main": 13.59019056747958,
+    "signed_median_mine": 4.190659829189709,
+    "signed_median_main": 4.190659829189709
+   },
+   {
+    "cell": "sam/T2/ip/plane",
+    "n_mine": 46,
+    "n_main": 46,
+    "median_ape_mine": 8.395433214276705,
+    "median_ape_main": 8.395433214276705,
+    "signed_median_mine": -3.076315096946451,
+    "signed_median_main": -3.076315096946451
+   },
+   {
+    "cell": "sam/T2/v3b/stock",
+    "n_mine": 46,
+    "n_main": 46,
+    "median_ape_mine": 14.48869216131002,
+    "median_ape_main": 14.48869216131002,
+    "signed_median_mine": -2.8967024597452924,
+    "signed_median_main": -2.8967024597452924
+   },
+   {
+    "cell": "sam/T2/v3b/carve",
+    "n_mine": 46,
+    "n_main": 46,
+    "median_ape_mine": 14.956151665727736,
+    "median_ape_main": 14.956151665727736,
+    "signed_median_mine": -2.8967024597452924,
+    "signed_median_main": -2.8967024597452924
+   },
+   {
+    "cell": "sam/T2/v3b/plane",
+    "n_mine": 46,
+    "n_main": 46,
+    "median_ape_mine": 7.431628182042209,
+    "median_ape_main": 7.431628182042209,
+    "signed_median_mine": -4.3575918399395235,
+    "signed_median_main": -4.357591839939524
+   },
+   {
+    "cell": "sam/T6/ip/stock",
+    "n_mine": 46,
+    "n_main": 46,
+    "median_ape_mine": 9.737340636477903,
+    "median_ape_main": 9.737340636477905,
+    "signed_median_mine": -3.8404285978609676,
+    "signed_median_main": -3.840428597860968
+   },
+   {
+    "cell": "sam/T6/ip/carve",
+    "n_mine": 46,
+    "n_main": 46,
+    "median_ape_mine": 13.116040660522007,
+    "median_ape_main": 13.116040660522009,
+    "signed_median_mine": -1.7317161124941385,
+    "signed_median_main": -1.7317161124941385
+   },
+   {
+    "cell": "sam/T6/ip/plane",
+    "n_mine": 46,
+    "n_main": 46,
+    "median_ape_mine": 13.486255990591255,
+    "median_ape_main": 13.486255990591255,
+    "signed_median_mine": -10.388883781489056,
+    "signed_median_main": -10.388883781489056
+   },
+   {
+    "cell": "sam/T6/v3b/stock",
+    "n_mine": 46,
+    "n_main": 46,
+    "median_ape_mine": 19.966749866507797,
+    "median_ape_main": 19.9667498665078,
+    "signed_median_mine": -6.905053049144437,
+    "signed_median_main": -6.905053049144437
+   },
+   {
+    "cell": "sam/T6/v3b/carve",
+    "n_mine": 46,
+    "n_main": 46,
+    "median_ape_mine": 22.164392240030722,
+    "median_ape_main": 22.16439224003072,
+    "signed_median_mine": -3.2425453640203266,
+    "signed_median_main": -3.2425453640203266
+   },
+   {
+    "cell": "sam/T6/v3b/plane",
+    "n_mine": 46,
+    "n_main": 46,
+    "median_ape_mine": 9.245006895168228,
+    "median_ape_main": 9.245006895168228,
+    "signed_median_mine": -5.607303906372442,
+    "signed_median_main": -5.607303906372442
+   }
+  ],
+  "estimators_cells_compared": 24,
+  "estimators_max_abs_diff_median_ape": 3.552713678800501e-15,
+  "estimators_max_abs_diff_minus_stock_as_diff_of_medians": 5.551115123125783e-17
+ },
+ "counts": {
+  "rows_file": 1163,
+  "rows_rung_B_stock": 611,
+  "rows_left_out_unscored_or_dropped": 59,
+  "rows_left_out_detection_failure": 8,
+  "rows_x_detection_failed_flag": 8,
+  "rows_population": 552,
+  "population_rows_without_positive_envelope": 0,
+  "population_v_carve_imputed_with_stock": 0,
+  "population_v_plane_imputed_with_stock": 0,
+  "population_by_masks": {
+   "gt": 276,
+   "sam": 276
+  },
+  "truth": {
+   "objects_file_rows": 79,
+   "n_removed_test_category": 28,
+   "n_dev_objects": 51,
+   "n_heldout_blanked": 19,
+   "pool_split_counts": {
+    "train": 19,
+    "test": 19,
+    "val": 8,
+    "not_in_pool": 5
+   },
+   "n_with_mass_truth": 27,
+   "n_with_mass_truth_suspect": 3,
+   "n_with_mass_truth_no_kcal": 1,
+   "raw_value_counts": {
+    "mass_suspect": {
+     "0": 24,
+     "": 24,
+     "1": 3
+    },
+    "truth_mass_source": {
+     "sheet weight": 27,
+     "held out (amendment A1)": 19,
+     "generator density table, volume x 0.9": 5
+    },
+    "source": {
+     "metafood3d": 46,
+     "polyhaven": 5
+    }
+   },
+   "mass_g_sheet_vs_truth_max_abs_diff_g": 0.0
+  },
+  "items_rows": 552,
+  "objects_in_rows": 46,
+  "pool_split_objects_in_rows": {
+   "not_in_pool": 5,
+   "test": 19,
+   "train": 15,
+   "val": 7
+  },
+  "pool_split_rows": {
+   "test": 228,
+   "train": 180,
+   "val": 84,
+   "not_in_pool": 60
+  },
+  "rows_mass_prim": 240,
+  "n_objects_mass_prim": 20,
+  "n_families_mass_prim": 9,
+  "categories_mass_prim": [
+   "apple",
+   "broccoli",
+   "kiwi",
+   "lobster",
+   "melons",
+   "strawberry",
+   "sweet potato",
+   "tomato slice",
+   "yeast bread"
+  ],
+  "n_objects_mass_incl_suspect": 22,
+  "rows_mass_incl_suspect": 264,
+  "rows_generic_name_mass_prim": 17,
+  "objects_without_mass_truth_in_rows": 24,
+  "objects_mass_prim_without_kcal": 1,
+  "names": {
+   "gt": {
+    "rows": 276,
+    "name_is_category": 276,
+    "generic_name_food": 0
+   },
+   "sam": {
+    "rows": 276,
+    "name_is_category": 242,
+    "generic_name_food": 34
+   }
+  },
+  "kind_by_category": {
+   "apple": "single (name)",
+   "asparagus": "pieces (table:synonym)",
+   "broccoli": "pieces (table:synonym)",
+   "carrot": "single (name)",
+   "chicken breast": "solid (table:synonym)",
+   "chicken thighs": "solid (table:synonym)",
+   "cucumber": "single (name)",
+   "edamame": "pile (table:synonym)",
+   "green bean": "pieces (table:exact)",
+   "kiwi": "single (name)",
+   "lemon": "single (name)",
+   "lime": "single (name)",
+   "lobster": "pile (table:synonym)",
+   "mango": "single (name)",
+   "melons": "pieces (table:synonym)",
+   "onion": "pieces (table:synonym)",
+   "peach": "single (name)",
+   "pork chop": "solid (table:synonym)",
+   "strawberry": "pile (table:exact)",
+   "sweet potato": "single (name)",
+   "tomato slice": "pieces (table:synonym)",
+   "yeast bread": "pieces (table:fuzzy)"
+  },
+  "kind_of_generic_name": "pile (default)",
+  "kind_rows_mass_prim": {
+   "pieces": 120,
+   "single": 68,
+   "pile": 52
+  },
+  "max_rel_diff_true_vol_rows_vs_objects": 8.744720613803033e-08,
+  "heldout_rows_with_any_truth_or_mass_value": 0,
+  "objects_with_mass_truth_not_in_rows": 5,
+  "categories_of_objects_with_mass_truth_not_in_rows": {
+   "kiwi": 1,
+   "mango": 1,
+   "melons": 1,
+   "onion": 1,
+   "strawberry": 1
+  },
+  "objects_by_category_mass_prim": {
+   "apple": 3,
+   "broccoli": 3,
+   "kiwi": 1,
+   "lobster": 1,
+   "melons": 2,
+   "strawberry": 2,
+   "sweet potato": 2,
+   "tomato slice": 3,
+   "yeast bread": 3
+  },
+  "objects_mass_suspect_in_rows_by_category": {
+   "carrot": 1,
+   "onion": 1
+  },
+  "gate_plane_path_rows_all_scored": {
+   "gt/T0/ip": 1,
+   "gt/T0/v3b": 1,
+   "gt/T2/ip": 1,
+   "gt/T2/v3b": 2,
+   "gt/T6/ip": 8,
+   "gt/T6/v3b": 9,
+   "sam/T0/ip": 1,
+   "sam/T0/v3b": 1,
+   "sam/T2/ip": 1,
+   "sam/T2/v3b": 1,
+   "sam/T6/ip": 8,
+   "sam/T6/v3b": 9
+  },
+  "gate_plane_path_rows_mass_prim": {
+   "gt/T0/ip": 0,
+   "gt/T0/v3b": 0,
+   "gt/T2/ip": 0,
+   "gt/T2/v3b": 0,
+   "gt/T6/ip": 1,
+   "gt/T6/v3b": 2,
+   "sam/T0/ip": 0,
+   "sam/T0/v3b": 0,
+   "sam/T2/ip": 0,
+   "sam/T2/v3b": 0,
+   "sam/T6/ip": 1,
+   "sam/T6/v3b": 2
+  },
+  "objects_single_kind_mass_prim_gt_rows": 6,
+  "families_single_kind_mass_prim_gt_rows": 3,
+  "families_other_kind_mass_prim_gt_rows": 6
+ },
+ "sources": {
+  "r1_items.csv": {
+   "file": "/home/nate/data/foodseg_par/kcal/main_docs/r1_items.csv",
+   "sha256": "8f748f3ff61c5646c79d7dca84fb6559aec63d0824939c275f60e561ef1169a7",
+   "commit": "3f84d230cb0979cece26701551f786a3254f457c"
+  },
+  "easy_objects.tsv": {
+   "file": "/home/nate/data/foodseg_par/kcal/main_docs/easy_objects.tsv",
+   "sha256": "35a7ae2cd38c4c92328dba041263531cc39e0436bc060f03859ba7a0ee84b07f",
+   "commit": "6c1360791f7969ff6f8fe8d48882ff2e96d3cff3"
+  },
+  "easy_split_v2.tsv": {
+   "file": "/home/nate/data/foodseg_par/kcal/main_docs/easy_split_v2.tsv",
+   "sha256": "1cc5344e7ab9f77e4300f702623f2e8e7b318d833459697603a0d388fbf15072",
+   "commit": "7fa7f1a1e96dd67952592710b7f4ea666ad0a394"
+  },
+  "SPLIT_v2.json": {
+   "file": "/home/nate/Thesis/.claude/worktrees/par-tracks/results/poolwide/v2/SPLIT_v2.json",
+   "sha256": "6dbb069aa9fc207be1d6e53bc3cf869c22c72a22c2bb3b85cdbecb62cf321ead",
+   "commit": ""
+  },
+  "round1_baseline.csv": {
+   "file": "/home/nate/data/foodseg_par/kcal/k0b/main_round1_baseline.csv",
+   "sha256": "09559aba2a4693cdd0ba5e8e3098f92b1964a8904b48e3de94455fb3761b866f",
+   "commit": "3f84d230cb0979cece26701551f786a3254f457c"
+  },
+  "round1_estimators.csv": {
+   "file": "/home/nate/data/foodseg_par/kcal/k0b/main_round1_estimators.csv",
+   "sha256": "4f1fcc46a19d9695807d38af77a068cea39a44ea600554eb547c6414cf98dcdf",
+   "commit": "3f84d230cb0979cece26701551f786a3254f457c"
+  }
+ },
+ "source_commits": {
+  "main_branch_head": "bc69502497e15af3d95146845366aef82b22775c",
+  "r1_items.csv": "3f84d230cb0979cece26701551f786a3254f457c",
+  "round1_baseline.csv": "3f84d230cb0979cece26701551f786a3254f457c",
+  "round1_estimators.csv": "3f84d230cb0979cece26701551f786a3254f457c",
+  "easy_objects.tsv": "6c1360791f7969ff6f8fe8d48882ff2e96d3cff3",
+  "easy_split_v2.tsv": "7fa7f1a1e96dd67952592710b7f4ea666ad0a394"
+ },
+ "code": {
+  "module_sha256": "af6597661b8e065e107e856a7176ad4020452078c0791d6a1f90ab6ab031488b",
+  "numpy": "1.26.4",
+  "pandas": "2.3.3",
+  "python": "3.10.12",
+  "seed": 20261205,
+  "n_boot": 10000,
+  "seconds": 96.6
+ }
+}
