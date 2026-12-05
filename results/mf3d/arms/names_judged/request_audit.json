@@ -1,0 +1,79 @@
+{
+ "tag_prefix": "nj:nm2-j",
+ "expected_pairs": 31,
+ "requests": [
+  {
+   "tag": "nj:nm2-j1:b1:n15",
+   "ts": "2026-12-05T16:30:08+00:00",
+   "model": "gpt-6-luna",
+   "pair_lines": 15,
+   "checks": {
+    "only_known_fields": true,
+    "rubric_is_the_instructions": true,
+    "one_user_message": true,
+    "frame_lines": true,
+    "every_pair_line_is_names_only": true,
+    "ids_are_1_to_k": true
+   },
+   "ok": true
+  },
+  {
+   "tag": "nj:nm2-j1:b0:n16",
+   "ts": "2026-12-05T16:30:10+00:00",
+   "model": "gpt-6-luna",
+   "pair_lines": 16,
+   "checks": {
+    "only_known_fields": true,
+    "rubric_is_the_instructions": true,
+    "one_user_message": true,
+    "frame_lines": true,
+    "every_pair_line_is_names_only": true,
+    "ids_are_1_to_k": true
+   },
+   "ok": true
+  },
+  {
+   "tag": "nj:nm2-j2:b1:n15",
+   "ts": "2026-12-05T16:30:14+00:00",
+   "model": "gpt-6.2-sol",
+   "pair_lines": 15,
+   "checks": {
+    "only_known_fields": true,
+    "rubric_is_the_instructions": true,
+    "one_user_message": true,
+    "frame_lines": true,
+    "every_pair_line_is_names_only": true,
+    "ids_are_1_to_k": true
+   },
+   "ok": true
+  },
+  {
+   "tag": "nj:nm2-j2:b0:n16",
+   "ts": "2026-12-05T16:30:15+00:00",
+   "model": "gpt-6.2-sol",
+   "pair_lines": 16,
+   "checks": {
+    "only_known_fields": true,
+    "rubric_is_the_instructions": true,
+    "one_user_message": true,
+    "frame_lines": true,
+    "every_pair_line_is_names_only": true,
+    "ids_are_1_to_k": true
+   },
+   "ok": true
+  }
+ ],
+ "per_model": {
+  "gpt-6-luna": {
+   "pair_lines": 31,
+   "distinct_pairs": 31,
+   "exactly_the_sent_pairs_once": true
+  },
+  "gpt-6.2-sol": {
+   "pair_lines": 31,
+   "distinct_pairs": 31,
+   "exactly_the_sent_pairs_once": true
+  }
+ },
+ "ok": true
+}
