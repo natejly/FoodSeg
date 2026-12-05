@@ -150,6 +150,7 @@ def test_leakage_rule_removes_every_scene_that_holds_an_item_of_the_left_out_fam
     n_train = {f: n for f, n, _ in rec}
     expect_x = int(((fit["family"] != "x") & ~fit["scene"].isin({"s1", "s2", "s4"})).sum())
     assert n_train["x"] == expect_x and expect_x < int(((fit["family"] != "x") & ~fit["scene"].isin({"s1"})).sum())     # the weaker rule would have left more rows in training
+    assert all(set(fit[fit["family"] == f]["scene"]) <= smap[f] for f in set(fit["family"]))              # the map covers the scenes of the fold's own rows (the union in lofo_outputs is a guard)
     weak = SS.scene_family_map(fit)
     rec_weak = []
     lofo(fit, weak, ("P0", "P2"), rec_weak)
@@ -324,6 +325,12 @@ def toy_fit(n=300, seed=0, n_fam=10):
         for i in range(n):
             rows.append({"capture": cap, "sensor": sen, "true_vol_ml": float(vt[i]), "family": f"f{fam[i]}", "scene": f"s{i}"})
     return pd.DataFrame(rows)
+
+
+def test_the_floor_cannot_move_a_size_across_a_band_edge():
+    """Documents why the band of s needs no floor: the edges are 10 mL and above, the floor is at 1 mL."""
+    v = np.array([0.0, 0.3, 0.999, 1.0, 1.5, 9.999, 10.0, 80.0, 500.0])
+    assert np.array_equal(SS.band_index(SP.floor(v)), SS.band_index(v))
 
 
 def test_size_bands_are_closed_on_the_left():
@@ -591,6 +598,7 @@ def test_decide_second_branch_p2_failing_a_guard_that_the_candidate_passes():
     rec = SS.decide(fake_ctx(SC, guards_fail={("P2", "big")}, b=()))
     c = rec["examined"][0]
     assert rec["result"] == "P3" and not c["bb_beats_P2"] and c["p2_fails_guard_passed_by_candidate"] == ["big"] and c["accepted"]
+    assert all(c["guards_ok"] for c in rec["examined"] if "vs_P0" in c)                                   # a candidate that reaches (a) and (b) has passed every guard: the second branch is "P2 fails a guard"
     rec = SS.decide(fake_ctx(SC, guards_fail={("P2", "big"), ("P3", "big")}, b=()))                     # P3 fails the same guard: it is removed at the guard step, the next candidate is P4
     assert names(rec)[:2] == ["P3", "P4"] and "selected, guard failed: big" in rec["examined"][0]["outcome"]
     rec = SS.decide(fake_ctx(SC, b=()))                                                                 # P2 passes every guard and nothing beats it on the band-balanced error

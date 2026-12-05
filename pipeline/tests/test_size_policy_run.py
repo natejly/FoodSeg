@@ -720,6 +720,7 @@ def test_par_frame_drops_hold_unmatched_and_unusable_rows_counted_and_rf_must_be
     assert cnt["rows"] == cnt["unmatched"] + cnt["hold_excluded"] + cnt["not_usable"] + len(d) and (d["hold"] == 0).all() and not d["family"].isin(H_FAMS).any()
     assert d["height_med_mm"].isna().all() and d["gate_used"].dtype == bool
     assert (d["path"] == d["gate_path"]).all() and set(d["path"]) == {"carve", "plane"}                                      # path = PAR's gate path of the item
+    assert (d["recipe"] == "v1").all()                                                                           # RF rows are all on v1 plates: its "all" table is its "v1" table
     ok = PR.par_frame(par.assign(recipe="v1"), "RF", mine)[1]                                                  # PAR's own recipe field agrees with the metadata join
     assert ok == cnt
     with pytest.raises(ValueError, match="recipe that differs"):
