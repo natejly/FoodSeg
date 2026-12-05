@@ -1,0 +1,12 @@
+== rs_tv-35772749_0.out
+5:tv automatic FROZEN1 G00 20261017_212836_scan ok 313.3s items 2 identity ok
+6:stage tv: ['FROZEN1'] cap G00 shard 0/2 {'cells': 1, 'done_before': 0, 'ok': 1, 'skipped': 0, 'error': 0, 'identity_failed': 0}
+8:tv masks-first SEG F00 20261017_213105_scan ok 283.8s items 2 identity ok
+9:stage tv: ['SEG'] cap F00 shard 1/2 {'cells': 1, 'done_before': 0, 'ok': 1, 'skipped': 0, 'error': 0, 'identity_failed': 0}
+== rs_tv-35772749_1.out
+2:tv masks-first FROZEN1 G00 20261017_212836_scan ok 261.5s items 2 identity ok
+3:stage tv: ['FROZEN1'] cap G00 shard 1/2 {'cells': 1, 'done_before': 0, 'ok': 1, 'skipped': 0, 'error': 0, 'identity_failed': 0}
+8:tv automatic SEG F00 20261017_213105_scan ok 279.4s items 2 identity ok
+9:stage tv: ['SEG'] cap F00 shard 0/2 {'cells': 1, 'done_before': 0, 'ok': 1, 'skipped': 0, 'error': 0, 'identity_failed': 0}
+== rs_collect-35772750.out
+collected 2 scans; 0 with a missing stage; 2 stage timings; 4 three-volume readout file(s); DONE written

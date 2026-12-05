@@ -1,0 +1,294 @@
+{
+ "cells": {
+  "automatic/guided/stock": {
+   "label": "shipped gate",
+   "n_items": 2,
+   "n_plates": 1,
+   "signed_mean": {
+    "n": 2,
+    "n_clusters": 1,
+    "est": 8.184620679945425,
+    "lo": null,
+    "hi": null,
+    "reliable": false
+   },
+   "abs_median": {
+    "n": 2,
+    "n_clusters": 1,
+    "est": 8.184620679945425,
+    "lo": null,
+    "hi": null,
+    "reliable": false
+   }
+  },
+  "automatic/guided/carve": {
+   "label": "forced carving",
+   "n_items": 2,
+   "n_plates": 1,
+   "signed_mean": {
+    "n": 2,
+    "n_clusters": 1,
+    "est": 8.184620679945425,
+    "lo": null,
+    "hi": null,
+    "reliable": false
+   },
+   "abs_median": {
+    "n": 2,
+    "n_clusters": 1,
+    "est": 8.184620679945425,
+    "lo": null,
+    "hi": null,
+    "reliable": false
+   }
+  },
+  "automatic/guided/plane": {
+   "label": "plane closing",
+   "n_items": 2,
+   "n_plates": 1,
+   "signed_mean": {
+    "n": 2,
+    "n_clusters": 1,
+    "est": 3.0603366354905965,
+    "lo": null,
+    "hi": null,
+    "reliable": false
+   },
+   "abs_median": {
+    "n": 2,
+    "n_clusters": 1,
+    "est": 3.500857815523114,
+    "lo": null,
+    "hi": null,
+    "reliable": false
+   }
+  },
+  "automatic/free/stock": {
+   "label": "shipped gate",
+   "n_items": 2,
+   "n_plates": 1,
+   "signed_mean": {
+    "n": 2,
+    "n_clusters": 1,
+    "est": -12.086520753067255,
+    "lo": null,
+    "hi": null,
+    "reliable": false
+   },
+   "abs_median": {
+    "n": 2,
+    "n_clusters": 1,
+    "est": 12.086520753067255,
+    "lo": null,
+    "hi": null,
+    "reliable": false
+   }
+  },
+  "automatic/free/carve": {
+   "label": "forced carving",
+   "n_items": 2,
+   "n_plates": 1,
+   "signed_mean": {
+    "n": 2,
+    "n_clusters": 1,
+    "est": -12.086520753067255,
+    "lo": null,
+    "hi": null,
+    "reliable": false
+   },
+   "abs_median": {
+    "n": 2,
+    "n_clusters": 1,
+    "est": 12.086520753067255,
+    "lo": null,
+    "hi": null,
+    "reliable": false
+   }
+  },
+  "automatic/free/plane": {
+   "label": "plane closing",
+   "n_items": 2,
+   "n_plates": 1,
+   "signed_mean": {
+    "n": 2,
+    "n_clusters": 1,
+    "est": -20.276008376714294,
+    "lo": null,
+    "hi": null,
+    "reliable": false
+   },
+   "abs_median": {
+    "n": 2,
+    "n_clusters": 1,
+    "est": 20.276008376714294,
+    "lo": null,
+    "hi": null,
+    "reliable": false
+   }
+  },
+  "masks-first/guided/stock": {
+   "label": "shipped gate",
+   "n_items": 2,
+   "n_plates": 1,
+   "signed_mean": {
+    "n": 2,
+    "n_clusters": 1,
+    "est": 7.078237474155959,
+    "lo": null,
+    "hi": null,
+    "reliable": false
+   },
+   "abs_median": {
+    "n": 2,
+    "n_clusters": 1,
+    "est": 7.078237474155959,
+    "lo": null,
+    "hi": null,
+    "reliable": false
+   }
+  },
+  "masks-first/guided/carve": {
+   "label": "forced carving",
+   "n_items": 2,
+   "n_plates": 1,
+   "signed_mean": {
+    "n": 2,
+    "n_clusters": 1,
+    "est": 7.078237474155959,
+    "lo": null,
+    "hi": null,
+    "reliable": false
+   },
+   "abs_median": {
+    "n": 2,
+    "n_clusters": 1,
+    "est": 7.078237474155959,
+    "lo": null,
+    "hi": null,
+    "reliable": false
+   }
+  },
+  "masks-first/guided/plane": {
+   "label": "plane closing",
+   "n_items": 2,
+   "n_plates": 1,
+   "signed_mean": {
+    "n": 2,
+    "n_clusters": 1,
+    "est": 1.979723190666716,
+    "lo": null,
+    "hi": null,
+    "reliable": false
+   },
+   "abs_median": {
+    "n": 2,
+    "n_clusters": 1,
+    "est": 3.4600225593079186,
+    "lo": null,
+    "hi": null,
+    "reliable": false
+   }
+  },
+  "masks-first/free/stock": {
+   "label": "shipped gate",
+   "n_items": 2,
+   "n_plates": 1,
+   "signed_mean": {
+    "n": 2,
+    "n_clusters": 1,
+    "est": -0.6916980959463442,
+    "lo": null,
+    "hi": null,
+    "reliable": false
+   },
+   "abs_median": {
+    "n": 2,
+    "n_clusters": 1,
+    "est": 0.6916980959463442,
+    "lo": null,
+    "hi": null,
+    "reliable": false
+   }
+  },
+  "masks-first/free/carve": {
+   "label": "forced carving",
+   "n_items": 2,
+   "n_plates": 1,
+   "signed_mean": {
+    "n": 2,
+    "n_clusters": 1,
+    "est": -0.6916980959463442,
+    "lo": null,
+    "hi": null,
+    "reliable": false
+   },
+   "abs_median": {
+    "n": 2,
+    "n_clusters": 1,
+    "est": 0.6916980959463442,
+    "lo": null,
+    "hi": null,
+    "reliable": false
+   }
+  },
+  "masks-first/free/plane": {
+   "label": "plane closing",
+   "n_items": 2,
+   "n_plates": 1,
+   "signed_mean": {
+    "n": 2,
+    "n_clusters": 1,
+    "est": -11.621861750002815,
+    "lo": null,
+    "hi": null,
+    "reliable": false
+   },
+   "abs_median": {
+    "n": 2,
+    "n_clusters": 1,
+    "est": 11.621861750002815,
+    "lo": null,
+    "hi": null,
+    "reliable": false
+   }
+  }
+ },
+ "counts": {
+  "automatic/guided": {
+   "rows": 2,
+   "used": 2,
+   "no_result_or_not_found": 0,
+   "readout_missing_or_skipped_or_error": 0,
+   "identity_failed": 0,
+   "gate_carve": 2,
+   "gate_plane_closing": 0
+  },
+  "automatic/free": {
+   "rows": 2,
+   "used": 2,
+   "no_result_or_not_found": 0,
+   "readout_missing_or_skipped_or_error": 0,
+   "identity_failed": 0,
+   "gate_carve": 2,
+   "gate_plane_closing": 0
+  },
+  "masks-first/guided": {
+   "rows": 2,
+   "used": 2,
+   "no_result_or_not_found": 0,
+   "readout_missing_or_skipped_or_error": 0,
+   "identity_failed": 0,
+   "gate_carve": 2,
+   "gate_plane_closing": 0
+  },
+  "masks-first/free": {
+   "rows": 2,
+   "used": 2,
+   "no_result_or_not_found": 0,
+   "readout_missing_or_skipped_or_error": 0,
+   "identity_failed": 0,
+   "gate_carve": 2,
+   "gate_plane_closing": 0
+  }
+ }
+}

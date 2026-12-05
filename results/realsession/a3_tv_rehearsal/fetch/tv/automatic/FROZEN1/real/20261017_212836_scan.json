@@ -1,0 +1,71 @@
+{
+ "scan": "20261017_212836_scan",
+ "set": "real",
+ "arm": "FROZEN1",
+ "cap": "G00",
+ "order": "automatic",
+ "chain_result": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/realready/sessions/sample_session2/root/runs/FROZEN1/real/20261017_212836_scan.json",
+ "status": "ok",
+ "gate_stock": {
+  "used": true,
+  "why": "292 views, azimuth gap 6 deg, sigma 2.3 mm",
+  "sigma_mm": 2.250842481085039,
+  "margin_mm": 2.250842481085039,
+  "mode": "auto"
+ },
+ "gate_forced": {
+  "used": true,
+  "why": "forced",
+  "sigma_mm": 2.250842481085039,
+  "margin_mm": 2.250842481085039,
+  "mode": "carve"
+ },
+ "items": [
+  {
+   "id": 1,
+   "name": "mango",
+   "stock_ml": 101.66786563896225,
+   "carve_ml": 101.66786563896225,
+   "plane_ml": 96.43788047307234,
+   "carve_available": true,
+   "found_in_rerun": true,
+   "envelope_ml": 115.31049022551474,
+   "carved_ml": 101.66786563896225,
+   "kind": "single",
+   "carve_raw_ml": 101.23200000000001,
+   "carve_model_ml": 105.42737460199146,
+   "hidden_ml": 3.7595089630292002,
+   "footprint_cm2": 33.72,
+   "height_mm": 45.07461702343875,
+   "height_med_mm": 31.55179803543387,
+   "height_mean_mm": 30.753297464541998,
+   "identity_ok": true,
+   "identity_why": null
+  },
+  {
+   "id": 2,
+   "name": "sweet potato",
+   "stock_ml": 262.1532256414671,
+   "carve_ml": 262.1532256414671,
+   "plane_ml": 250.88988674498333,
+   "carve_available": true,
+   "found_in_rerun": true,
+   "envelope_ml": 296.1802026601031,
+   "carved_ml": 262.1532256414671,
+   "kind": "single",
+   "carve_raw_ml": 261.496,
+   "carve_model_ml": 269.58252934243694,
+   "hidden_ml": 7.4293037009698315,
+   "footprint_cm2": 67.80000000000001,
+   "height_mm": 58.07821077010579,
+   "height_med_mm": 40.2143577087406,
+   "height_mean_mm": 39.97945299008758,
+   "identity_ok": true,
+   "identity_why": null
+  }
+ ],
+ "n_chain": 2,
+ "n_rerun": 2,
+ "identity_ok": true,
+ "seconds": 313.3
+}

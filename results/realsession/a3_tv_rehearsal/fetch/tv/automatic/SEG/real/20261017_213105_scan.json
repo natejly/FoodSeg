@@ -1,0 +1,71 @@
+{
+ "scan": "20261017_213105_scan",
+ "set": "real",
+ "arm": "SEG",
+ "cap": "F00",
+ "order": "automatic",
+ "chain_result": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/realready/sessions/sample_session2/root/runs/SEG/real/20261017_213105_scan.json",
+ "status": "ok",
+ "gate_stock": {
+  "used": true,
+  "why": "207 views, azimuth gap 152 deg, sigma 4.4 mm",
+  "sigma_mm": 4.386595411954044,
+  "margin_mm": 4.386595411954044,
+  "mode": "auto"
+ },
+ "gate_forced": {
+  "used": true,
+  "why": "forced",
+  "sigma_mm": 4.386595411954044,
+  "margin_mm": 4.386595411954044,
+  "mode": "carve"
+ },
+ "items": [
+  {
+   "id": 1,
+   "name": "sweet potato",
+   "stock_ml": 224.31395788049258,
+   "carve_ml": 224.31395788049258,
+   "plane_ml": 199.08785142928133,
+   "carve_available": true,
+   "found_in_rerun": true,
+   "envelope_ml": 238.35865829300516,
+   "carved_ml": 224.31395788049258,
+   "kind": "single",
+   "carve_raw_ml": 224.18400000000003,
+   "carve_model_ml": 231.66706124951276,
+   "hidden_ml": 7.353103369020163,
+   "footprint_cm2": 63.68000000000001,
+   "height_mm": 50.65608466653047,
+   "height_med_mm": 35.53106882761312,
+   "height_mean_mm": 34.50188636193134,
+   "identity_ok": true,
+   "identity_why": null
+  },
+  {
+   "id": 2,
+   "name": "mango",
+   "stock_ml": 78.56620187234952,
+   "carve_ml": 78.56620187234952,
+   "plane_ml": 72.80260483054019,
+   "carve_available": true,
+   "found_in_rerun": true,
+   "envelope_ml": 87.95788412070526,
+   "carved_ml": 78.56620187234952,
+   "kind": "single",
+   "carve_raw_ml": 78.152,
+   "carve_model_ml": 82.07121896019535,
+   "hidden_ml": 3.505017087845828,
+   "footprint_cm2": 30.92,
+   "height_mm": 38.51158518191124,
+   "height_med_mm": 26.341889215317632,
+   "height_mean_mm": 25.60406946680313,
+   "identity_ok": true,
+   "identity_why": null
+  }
+ ],
+ "n_chain": 2,
+ "n_rerun": 2,
+ "identity_ok": true,
+ "seconds": 279.4
+}
