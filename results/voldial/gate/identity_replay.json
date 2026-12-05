@@ -1,0 +1,14 @@
+{
+ "gate": "replay",
+ "duplicate_rows": 0,
+ "duplicate_max_abs_ml": 0.0,
+ "scenes": 8,
+ "items_harness": 29,
+ "items_compared": 29,
+ "missing_in_harness": 0,
+ "missing_in_published": 0,
+ "missing_files": [],
+ "max_abs_ml": 1.5916157281026244e-12,
+ "max_rel": 1.2912894241194378e-14,
+ "status": "PASS"
+}

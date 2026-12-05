@@ -500,6 +500,7 @@ def loco(M: Matrix, subset: np.ndarray | None = None, use_guards: bool = True) -
     pa = {s: [] for s in M.sensors()}
     ps = {s: [] for s in M.sensors()}
     pc = {s: [] for s in M.sensors()}
+    pk = {s: [] for s in M.sensors()}                   # True where the fold had an admissible candidate (not the stock fallback)
     chosen = {}
     for c in cats:
         train = M.cat != c
@@ -507,6 +508,7 @@ def loco(M: Matrix, subset: np.ndarray | None = None, use_guards: bool = True) -
         g12 = guard_g1_g2(M, sg, catmed)
         allowed = sub & (g12 if use_guards else True)
         j = pick(sc, M, allowed) if allowed.any() else None
+        had = j is not None
         if j is None:
             j = M.stock_idx
             chosen[c] = "stock|stock (no candidate passed)"
@@ -515,13 +517,17 @@ def loco(M: Matrix, subset: np.ndarray | None = None, use_guards: bool = True) -
         test = M.cat == c
         for s in pa:
             m = test & (M.sensor == s)
-            pa[s].append(M.ape[m, j]), ps[s].append(M.sg[m, j]), pc[s].append(M.cat[m])
+            pa[s].append(M.ape[m, j]), ps[s].append(M.sg[m, j]), pc[s].append(M.cat[m]), pk[s].append(np.full(int(m.sum()), had))
     res = {"chosen": chosen, "sensors": {}}
     for s in pa:
         a, sg_, cc = np.concatenate(pa[s]), np.concatenate(ps[s]), np.concatenate(pc[s])
-        res["sensors"][s] = {"n": int(len(a)), "median_ape": S.median(a), "signed_median": S.median(sg_), "p90_ape": S.pct(a, 90), "mean_ape": float(a.mean()) if len(a) else float("nan")}
+        kk = np.concatenate(pk[s])
+        res["sensors"][s] = {"n": int(len(a)), "median_ape": S.median(a), "signed_median": S.median(sg_), "p90_ape": S.pct(a, 90), "mean_ape": float(a.mean()) if len(a) else float("nan"),
+                             "n_candidate_folds": int(kk.sum()), "median_ape_candidate_folds": S.median(a[kk]) if kk.any() else float("nan")}
         res.setdefault("_a", {})[s], res.setdefault("_s", {})[s], res.setdefault("_c", {})[s] = a, sg_, cc
     res["score"] = max(v["median_ape"] for v in res["sensors"].values())
+    cf = [v["median_ape_candidate_folds"] for v in res["sensors"].values()]
+    res["score_candidate_folds"] = max(cf) if all(np.isfinite(cf)) else float("nan")      # the same score over the held-out items of the folds that had an admissible candidate
     res["g1"] = all(abs(v["signed_median"]) <= G1_ABS for v in res["sensors"].values())
     viol = []                                   # G2 on the pooled held-out predictions: a category whose stock median was below 10 % may not end above 15 %
     if M.stock_idx is not None:
@@ -559,13 +565,15 @@ def family_table(M: Matrix, boot: S.Boot, capture: str) -> pd.DataFrame:
     rep = {}
     for j in range(len(M.cfgs)):
         rep[j] = np.max(np.stack([boot.median(M.ape[M.sensor == s, j], ci[M.sensor == s]) for s in sens]), axis=0)
-    sc, sg, _ = scores(M, rows_all)
+    sc, sg, catmed = scores(M, rows_all)
+    g12 = guard_g1_g2(M, sg, catmed)                                      # information only at the family level (A1 item 1): the guards act on whole configurations
     si = M.stock_idx
     rows = []
     for fam in ("F2", "F3", "F4", "F5", "F6"):
         for j in np.nonzero(family_subset(M, fam))[0]:
             lo, hi = S.interval(rep[j] - rep[si])
-            r = {"capture": capture, "family": fam, "config": M.cfgs[j]["name"], "changes": M.cfgs[j]["changes"], "score": float(sc[j]), "delta_vs_stock": float(sc[j] - sc[si]), "delta_lo": lo, "delta_hi": hi}
+            r = {"capture": capture, "family": fam, "config": M.cfgs[j]["name"], "changes": M.cfgs[j]["changes"], "score": float(sc[j]), "delta_vs_stock": float(sc[j] - sc[si]), "delta_lo": lo, "delta_hi": hi,
+                 "g1_g2_pass": bool(g12[j])}
             for s in sens:
                 r[f"median_{s}"] = float(np.median(M.ape[M.sensor == s, j]))
                 r[f"signed_{s}"] = float(sg[s][j])

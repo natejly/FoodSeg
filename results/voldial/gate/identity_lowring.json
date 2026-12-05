@@ -2,9 +2,9 @@
  "gate": "lowring",
  "duplicate_rows": 0,
  "duplicate_max_abs_ml": 0.0,
- "scenes": 48,
- "items_published": 156,
- "items_compared": 156,
+ "scenes": 60,
+ "items_published": 195,
+ "items_compared": 195,
  "missing_in_harness": 0,
  "extra_in_harness": 0,
  "volume": {
@@ -27,9 +27,9 @@
  "component_worst_ml": 7.191580664311914e-12,
  "path_mismatch": 0,
  "by_rung": {
-  "B": 52,
-  "P": 52,
-  "NP": 52
+  "B": 65,
+  "P": 65,
+  "NP": 65
  },
  "status": "PASS",
  "component_note": "components compared in mL (the published table holds mL); tolerance 1e-6 (PASS), 1e-3 (PASS_DRIFT)"

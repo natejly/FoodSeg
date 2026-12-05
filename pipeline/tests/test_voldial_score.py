@@ -196,6 +196,7 @@ def test_loco_procedure_chooses_the_planted_improvement_in_every_fold():
     stock_j = M.stock_idx
     assert lo["score"] < float(np.median(M.ape[:, stock_j])) - 3.0                      # the planted -10 points of bias is a real improvement, held-out
     assert lo["g1"] is True and lo["g2"] is True and lo["folds_no_candidate"] == 0
+    assert lo["score_candidate_folds"] == pytest.approx(lo["score"]) and all(v["n_candidate_folds"] == v["n"] for v in lo["sensors"].values())
     assert lo["sensors"]["ip"]["n"] + lo["sensors"]["v3b"]["n"] == len(M.cat)
 
 
@@ -204,6 +205,7 @@ def test_loco_falls_back_to_stock_and_says_so_when_no_candidate_passes_the_guard
     M = SC.Matrix(d, "T2", estimators=("stock",))
     lo = SC.loco(M)
     assert all(v == "stock|stock (no candidate passed)" for v in lo["chosen"].values()) and lo["folds_no_candidate"] == len(CATS)
+    assert np.isnan(lo["score_candidate_folds"]) and all(v["n_candidate_folds"] == 0 for v in lo["sensors"].values())
     assert lo["score"] == pytest.approx(max(float(np.median(M.ape[M.sensor == s, M.stock_idx])) for s in M.sensors()))
     assert SC.rank_candidates(M, np.ones(len(M.cat), bool), n=3) == [] or all(not c["g1_g2"] for c in SC.rank_candidates(M, np.ones(len(M.cat), bool), n=3))
 
@@ -265,7 +267,7 @@ def test_round2a_tables_and_the_loco_per_family():
     ft = res["family_table"]
     row = ft[(ft["capture"] == "T2") & (ft["config"] == "stock|hs0.5")].iloc[0]
     assert row["family"] == "F3" and row["delta_vs_stock"] < -3.0 and row["delta_hi"] < 0                # the planted -5 points show up with an interval below 0
-    assert set(ft["family"]) == {"F2", "F3", "F4", "F5", "F6"} and (ft[ft["config"] == "stock|stock"]["delta_vs_stock"] == 0).all()
+    assert "g1_g2_pass" in ft.columns and set(ft["family"]) == {"F2", "F3", "F4", "F5", "F6"} and (ft[ft["config"] == "stock|stock"]["delta_vs_stock"] == 0).all()
     lt = res["loco_table"]
     r3 = lt[(lt["capture"] == "T2") & (lt["family"] == "F3")].iloc[0]
     assert r3["loco_score"] < r3["stock_score"] - 3.0 and r3["folds_not_stock"] == len(CATS)
