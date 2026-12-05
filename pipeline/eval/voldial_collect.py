@@ -7,6 +7,8 @@ Items CSV columns: celltag, set, scene, capture, sensor, rung, masks, knob, knob
 touch, v_stock, v_carve (forced carve), v_plane, v_env, v_final, gate_used (the stock gate chose carving), gate_why, sigma_mm, margin_mm, has_run2, n_frames, refine_mode, refine_gain_all, refine_gain_obj, the
 resolved knobs (k_*), x_* (the run-1 item extras: heights, view and pose-refinement bookkeeping), b_* (the component budget of run 1: support, top, side, bottom_vis, hidden, neighbour, far,
 deep, shell, mesh_closing, hidden_model, residual, total_ml, area_cm2, check_sum, path, ...) and b2_* (the same for the forced-carve run; on gate-on scans the stock budget is the carve budget: b2_same = 1, b2_* copied).
+Cells run with `--hull` (family F7) add the columns h_* (`h_<variant>_dXmY_ml`: raw voxel volumes of H_on_carve / H_only / H_deep for d pixels at full RGB width and m votes, `h_n_views`, `h_n_views_used`, `h_cand_ml`, `h_carve_ml`, ...)
+and the file <prefix>_hullbudget.csv (their component budgets, one row per cell x item x variant x setting).
 TEST rows are DROPPED (and counted in the report) unless --allow-test FROZEN.json is given: by the label of the cell and, when --scans is given, by the split of the scans table, which is the authority (`split_cell` keeps the
 cell's own label); scenes of the forbidden range are refused.  `gt_id` = the ground-truth owner of the item.  The report lists the groups (capture x sensor x rung x mask source x knob) with more than 2 % error cells (`error_groups`): the scorer
 stops on them (docs/VOL_DIAL.md 0.2).  Error and missing cells are listed in the report, never dropped silently.
@@ -21,6 +23,7 @@ import numpy as np
 import pandas as pd
 
 from eval import voldial_common as C
+from eval import voldial_hull as HU
 from eval.szp_collect import cells_missing, mark
 
 ERROR_STOP = 0.02                                                          # docs/VOL_DIAL.md 0.2
@@ -90,6 +93,8 @@ def cell_items(j: dict) -> tuple[list[dict], dict]:
         if b2 is None and b is not None and srow["gate_used"] and not srow["has_run2"]:
             b2, d["b2_same"] = b, 1.0                        # gate-on scan, no second run: the stock budget IS the carve budget
         d.update(_flatten("b2_", b2))
+        if r.get("f7") is not None:                                                  # family F7 (eval.voldial_hull): h_* columns, only for cells run with --hull
+            d.update(HU.flat_columns(r["f7"]))
         rows.append(d)
     return rows, srow
 
@@ -203,6 +208,9 @@ def main(argv=None) -> None:
     pre = str(a.out_prefix)
     it.to_csv(f"{pre}_items.csv", index=False)
     sc.to_csv(f"{pre}_scenes.csv", index=False)
+    hb = HU.budget_table(a.root, a.celltags.split(",") if a.celltags else None)       # the component budgets of the F7 volumes (cells run with --hull), long form
+    if len(hb):
+        hb.to_csv(f"{pre}_hullbudget.csv", index=False)
     Path(f"{pre}_report.json").write_text(json.dumps(rep, indent=1, default=float))
     print(json.dumps({k: (v if k not in ("celltags", "errors", "missing_cells", "verify", "unjoined_scenes", "forbidden", "group_cells", "error_groups") else len(v)) for k, v in rep.items()}, default=float))
     if rep["error_groups"]:

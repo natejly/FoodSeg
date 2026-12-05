@@ -3,7 +3,7 @@ carve, plane closing), the component budget, the knob set and its hash.  Built o
 of run_meal); constants of the shipped code are overridden at run time by eval.voldial_knobs; nothing under pipeline/foodscan/ is edited.
 
     python -m eval.voldial_run cells --cells FILE --knobs FILE --out DIR [--claim] [--retry-errors] [--shuffle-seed N] [--deadline-min N] [--shard i/n] [--limit N]
-                                     [--force-all] [--only TAG[,TAG]] [--allow-test FROZEN.json]
+                                     [--force-all] [--only TAG[,TAG]] [--allow-test FROZEN.json] [--hull [SPEC]]
     python -m eval.voldial_run real  --scan DIR --masks-from ROOT --knobs FILE --knob NAME --out DIR [--work DIR]
 
 cells: see eval.voldial_common for the cells file; output DIR/<celltag>/<scene>.json
@@ -14,6 +14,9 @@ Per cell (GT instance masks or the SAM 3 replay or saved chain masks; learned co
 The budget (eval.surfbias_run.score_scene) is scored for run 1 and, when run 2 exists, for run 2; it needs gt/points.npz and gt.json (an error is recorded, the volumes stay).
 v_stock = the item volume of run 1; v_carve = the forced-carve volume (run 2's volume_carved_ml; run 1's on gate-on scans), the definitions of eval.corrfit_dual_collect.  Rungs P and NP take their GT poses from
 the generator spec (eval.lowring_run.install_spec_gt, per-scan gate).  One BLAS thread (set before numpy is imported).
+--hull [SPEC]: family F7 (eval.voldial_hull, docs/VOL_DIAL.md section 3): every row of the cell gets an extra `f7` entry (silhouette-vote carving of the item's candidate voxels: H_on_carve, H_only, H_deep for nine (d, m)
+settings, raw voxel volumes, the views used and, with the budget on, the component budget of each); SPEC = a JSON object or file with d, m, variants, free, budget.  Without --hull nothing of eval.voldial_hull is imported or run and
+no key is added: the cell JSON is bit-identical to the one without this option existing.
 real: the four real item-scan cells of eval.szp_real under a knob set (stored SAM 3 masks up front, merge by name): runs auto and carve, JSON OUT/<scan>__nall_p0_<auto|carve>__<knob>.json.
 """
 from __future__ import annotations
@@ -127,14 +130,24 @@ ENTRIES = {"gt": run_gt, "sam": run_sam, "samdir": run_samdir}
 
 
 # ------------------------------------------------------------------------------------------------------------------------------ one cell
-def _one_run(cell: C.Cell, sd: Path, kw: dict, work: Path, want_budget: bool, entry=None):
+def _one_run(cell: C.Cell, sd: Path, kw: dict, work: Path, want_budget: bool, entry=None, hull: dict | None = None):
     from eval import surfbias_run as SB
     rec: dict = {}
     restore = SB.install_capture(rec) if want_budget else (lambda: None)
+    hrun = hrestore = None
+    if hull is not None:                                                                  # F7: installed OVER the budget capture, restored first; the wrappers return exactly what they wrap
+        from eval import voldial_hull as HU
+        hrun = HU.HullRun(hull)
+        hrestore = hrun.install()
     try:
         r = (entry or ENTRIES[cell.masks])(sd, cell, kw, work)
     finally:
+        if hrestore is not None:
+            hrestore()
         restore()
+    if hrun is not None:
+        hrun.compute(r)                                                                   # never raises: errors are recorded per item and for the run
+        rec["hull"] = hrun
     return r, rec
 
 
@@ -144,7 +157,13 @@ def _score_budget(sd: Path, cell: C.Cell, r: dict, rec: dict) -> tuple[dict, dic
     row's own `v_final_ml` is later compared with the item's volume (assemble_rows)."""
     from eval import surfbias_run as SB
     try:
-        sc = SB.score_scene(sd, cell.rung, r, rec)
+        hull = rec.get("hull")
+        if hull is not None and hull.cfg.get("budget"):
+            from eval import voldial_hull as HU
+            with HU.budget_patch(hull, hull.budget):                                      # the stock rows are returned unchanged; the extra rows of the H volumes go to hull.budget
+                sc = SB.score_scene(sd, cell.rung, r, rec)
+        else:
+            sc = SB.score_scene(sd, cell.rung, r, rec)
         skipped = {int(x["id"]) for x in sc.get("skipped", [])}
         kept = [it for it in r.get("items", []) if int(it["id"]) not in skipped]
         if len(kept) != len(sc.get("items", [])):
@@ -157,7 +176,7 @@ def _score_budget(sd: Path, cell: C.Cell, r: dict, rec: dict) -> tuple[dict, dic
     return rows, info
 
 
-def assemble_rows(cell: C.Cell, rows1: list[dict], rows2: list[dict] | None, gate_used: bool, bud1: dict, bud2: dict, mismatch: dict | None = None) -> list[dict]:
+def assemble_rows(cell: C.Cell, rows1: list[dict], rows2: list[dict] | None, gate_used: bool, bud1: dict, bud2: dict, mismatch: dict | None = None, hull1=None, hull2=None) -> list[dict]:
     """The item rows of a cell from the run-1 rows (corrfit rows), the run-2 rows (forced carve, or None) and the budgets.  v_carve follows eval.corrfit_dual_collect: the forced run's volume_carved_ml, the stock row's
     on gate-on scans.  A budget row whose own `v_final_ml` differs from the item's volume by more than 1e-9 mL is dropped and counted in `mismatch` (a safeguard: it can only be the wrong item's row)."""
     by2 = {int(r["item_id"]): r for r in (rows2 or [])}
@@ -182,10 +201,13 @@ def assemble_rows(cell: C.Cell, rows1: list[dict], rows2: list[dict] | None, gat
             "x": r.get("x") or {}, "x2": (c.get("x") or {}) if c is not None else {},
             "budget": b1, "budget_carve": b2,
         })
+        if hull1 is not None or hull2 is not None:                                        # F7 only: the `f7` entry follows the carve run (the forced run when there is one, else the stock run on gate-on scans)
+            from eval import voldial_hull as HU
+            out[-1]["f7"] = HU.f7_row(hull2, iid) if rows2 is not None else (HU.f7_row(hull1, iid) if gate_used else None)
     return out
 
 
-def run_cell(cell: C.Cell, knobs_defs: dict, out_root: Path, work: Path | None = None, commit: str = "", frozen_sha: str = "", force_all: bool = False) -> dict:
+def run_cell(cell: C.Cell, knobs_defs: dict, out_root: Path, work: Path | None = None, commit: str = "", frozen_sha: str = "", force_all: bool = False, hull: dict | None = None) -> dict:
     from eval import corrfit_dual_run as DR
     from eval import corrfit_run as R
     from eval import szp_run as SZ
@@ -197,6 +219,8 @@ def run_cell(cell: C.Cell, knobs_defs: dict, out_root: Path, work: Path | None =
     work = Path(work) if work else Path(os.environ.get("VD_WORK") or os.environ.get("TMPDIR") or "/tmp") / f"vd_{os.getpid()}"
     head = {"celltag": cell.celltag, "set": cell.set, "scene": scene, "scan_dir": cell.scan_dir, "capture": cell.capture, "sensor": cell.sensor, "rung": cell.rung, "masks": cell.masks, "masks_src": cell.masks_src,
             "knob": cell.knob, "split": cell.split, "budget_on": cell.budget, "commit": commit, "entry": "meal", "harness": HARNESS, "frozen_sha256": frozen_sha}
+    if hull is not None:
+        head["hull"] = hull
     t0 = time.time()
     try:
         C.check_scene(scene)
@@ -213,14 +237,14 @@ def run_cell(cell: C.Cell, knobs_defs: dict, out_root: Path, work: Path | None =
         meta = {"split": cell.split, "recipe": "", "dish": "", "layout": "", "stratum": "", "mesh_of": {}}
         forced_rung = "N" in cell.rung                      # NP: volseg_run's rung_spec forces volume = carve (clean depth), so stock = carve and there is no second run
         with SZ.captures(), K.applied(resolved, source, cell.rung, entry_order(cell.masks)) as kw:
-            r1, rec1 = _one_run(cell, sd, ({} if forced_rung else {"volume": "auto"}) | kw, work, cell.budget)
+            r1, rec1 = _one_run(cell, sd, ({} if forced_rung else {"volume": "auto"}) | kw, work, cell.budget, hull=hull)
             gate = SZ.gate_of(r1)
             gate["forced_rung"] = forced_rung
             rows1, srow1 = DR._rows(r1, scene, meta, {})
             r2 = rows2 = rec2 = None
             if not forced_rung and (force_all or not gate["used"]):
                 try:
-                    r2, rec2 = _one_run(cell, sd, {"volume": "carve", **kw}, work, cell.budget)
+                    r2, rec2 = _one_run(cell, sd, {"volume": "carve", **kw}, work, cell.budget, hull=hull)
                     rows2, _ = DR._rows(r2, scene, meta, {})
                     gate["carve2_why"] = (((r2.get("support") or {}).get("carve")) or {}).get("why")
                 except Exception as e:                                                        # noqa: BLE001
@@ -235,7 +259,7 @@ def run_cell(cell: C.Cell, knobs_defs: dict, out_root: Path, work: Path | None =
                 bud2, binfo2 = _score_budget(sd, cell, r2, rec2)
         refine = SZ._scalars(((r1.get("support") or {}).get("pose_correct") or {}).get("refine"))
         mism = {"run1": 0, "run2": 0}
-        rows_out = assemble_rows(cell, rows1, rows2, bool(gate["used"]), bud1, bud2, mism)
+        rows_out = assemble_rows(cell, rows1, rows2, bool(gate["used"]), bud1, bud2, mism, rec1.get("hull"), rec2.get("hull") if rec2 else None) if hull is not None else assemble_rows(cell, rows1, rows2, bool(gate["used"]), bud1, bud2, mism)
         if mism["run1"] or mism["run2"]:
             binfo1 = {**binfo1, "budget_item_mismatch": mism["run1"]}
             binfo2 = {**binfo2, "budget_item_mismatch": mism["run2"]}
@@ -244,6 +268,10 @@ def run_cell(cell: C.Cell, knobs_defs: dict, out_root: Path, work: Path | None =
                               "refine": refine, "carve_info": SZ._scalars((r1.get("support") or {}).get("carve")), "fingerprint_ok": R.fingerprint_ok(r1.get("pipeline_version")),
                               "gt_convexity": SZ.gt_convexity(sd)},
                "budget_scene": binfo1, "budget_scene_carve": binfo2, "seconds": round(time.time() - t0, 1)}
+        if hull is not None:
+            h1, h2 = rec1.get("hull"), (rec2 or {}).get("hull")
+            res["hull_info"] = {"seconds_run1": getattr(h1, "seconds", None), "error_run1": getattr(h1, "error", None), "budget_error_run1": (getattr(h1, "budget", None) or {}).get("error"),
+                                "seconds_run2": getattr(h2, "seconds", None), "error_run2": getattr(h2, "error", None), "budget_error_run2": (getattr(h2, "budget", None) or {}).get("error")}
     except Exception as e:                                                                    # noqa: BLE001
         res = {**head, "error": repr(e), "tb": traceback.format_exc()[-1500:], "seconds": round(time.time() - t0, 1)}
     finally:
@@ -320,6 +348,10 @@ def cmd_cells(a) -> None:
     if a.limit:
         cells = cells[:a.limit]
     commit = os.environ.get("VD_COMMIT", "")
+    hull = None
+    if getattr(a, "hull", None) is not None:
+        from eval import voldial_hull as HU
+        hull = HU.load_cfg(a.hull)
     t0 = time.time()
     for c in cells:
         if a.deadline_min and (time.time() - t0) / 60 > a.deadline_min:
@@ -330,7 +362,7 @@ def cmd_cells(a) -> None:
         if a.claim and not SZ.claim(a.out, c.celltag, c.scene):
             continue
         t = time.time()
-        res = run_cell(c, knobs, a.out, commit=commit, frozen_sha=(fz or {}).get("sha256", ""), force_all=a.force_all)
+        res = run_cell(c, knobs, a.out, commit=commit, frozen_sha=(fz or {}).get("sha256", ""), force_all=a.force_all, **({"hull": hull} if hull is not None else {}))
         print(c.celltag, c.scene, "ERROR " + res["error"] if "error" in res else f"ok {time.time() - t:.0f}s gate_used={res['gate']['used']} rows={len(res['rows'])} run2={res['has_run2']}", flush=True)
 
 
@@ -350,6 +382,7 @@ def main(argv=None) -> None:
     c.add_argument("--shard", default=None, help="i/n: this process takes cells i, i+n, ... of the (shuffled) list")
     c.add_argument("--limit", type=int, default=None)
     c.add_argument("--allow-test", type=Path, default=None, help="the committed frozen-choice file that opens the TEST gate (docs/VOL_DIAL.md 0.7)")
+    c.add_argument("--hull", nargs="?", const="default", default=None, metavar="SPEC", help="family F7: add the silhouette-vote columns (eval.voldial_hull) to every row; SPEC = a JSON object or file with d, m, variants, free, budget")
     r = sp.add_parser("real")
     r.add_argument("--scan", type=Path, required=True)
     r.add_argument("--masks-from", type=Path, required=True)
