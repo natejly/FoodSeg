@@ -1,0 +1,52 @@
+sid	object	category	raw_category	source	split	volume_ml	sheet_volume_ml	mass_g_sheet	kcal_sheet	truth_mass_source	mass_suspect	volume_source	closure	pool_status	circ_cm	in_dev21	in_val95	in_train150_plan	in_sealed285	in_e2e299	in_early_sets	n_in_category	rank	mass_g_truth	closure_class	n_selected_in_category	pool_split
+s998000	metafood3d_Apple_apple_3	apple	Apple	metafood3d	DEV	240.842013	240.84	205	125.05	sheet weight	0	mesh_repaired_meshfix		usable	4.01	0	0	1	0	1	-	4	3	205	1	3	train
+s998001	metafood3d_Apple_apple_5	apple	Apple	metafood3d	DEV	198.506784	198.51	176		sheet weight	0	mesh_weld		usable	3.61	0	0	1	0	0	-	4	1	176	0	3	train
+s998002	metafood3d_Apple_apple_7	apple	Apple	metafood3d	TEST	221.729276	221.73	186	113.46	sheet weight	0	mesh_weld		usable	3.79	0	0	1	0	0	-	4	2	186	0	3	train
+s998003	metafood3d_Asparagus_new_asparagus_1	asparagus	Asparagus	metafood3d	DEV	5.109522	5.11			sheet weight	0	mesh_weld		usable	7.77	0	0	0	1	0	-	2	1		0	2	test
+s998004	metafood3d_Asparagus_new_asparagus_2	asparagus	Asparagus	metafood3d	TEST	7.322397	7.32			sheet weight	1	mesh_weld		usable	7.94	0	0	0	1	0	-	2	2		0	2	test
+s998015	metafood3d_Broccoli_broccoli_2	broccoli	Broccoli	metafood3d	DEV	23.723149	23.72	15	5.85	sheet weight	0	mesh_weld		usable	3.24	0	0	1	0	1	-	5	2	15	0	3	train
+s998016	metafood3d_Broccoli_broccoli_3	broccoli	Broccoli	metafood3d	TEST	32.698645	32.7	20	7.8	sheet weight	0	mesh_weld		usable	3.13	1	0	1	0	1	dev40,segtest29,tdsim57	5	1	20	0	3	train
+s998017	metafood3d_Broccoli_broccoli_8	broccoli	Broccoli	metafood3d	DEV	14.615607	14.61	9	3.51	sheet weight	0	mesh_repaired_meshfix		usable	3.77	0	0	1	0	0	-	5	3	9	1	3	train
+s998021	metafood3d_Carrot_new_carrot_3	carrot	Carrot	metafood3d	TEST	22.607738	22.61	9	3.69	sheet weight	1	mesh_weld		usable	7.55	0	0	1	0	0	-	1	1	9	0	1	train
+s998025	metafood3d_Chicken_breast_breast_1	chicken breast	Chicken_breast	metafood3d	TEST	116.272949	116.27			sheet weight	0	mesh_weld		usable	7.16	0	0	0	1	1	tdsim57	3	2		0	3	test
+s998026	metafood3d_Chicken_breast_breast_2	chicken breast	Chicken_breast	metafood3d	DEV	149.534857	149.53			sheet weight	0	mesh_weld		usable	7.7	0	0	0	0	1	-	3	1		0	3	test
+s998027	metafood3d_Chicken_breast_breast_4	chicken breast	Chicken_breast	metafood3d	DEV	245.753764	245.75			sheet weight	0	mesh_repaired_meshfix		usable	7.23	0	0	0	1	0	-	3	3		1	3	test
+s998028	metafood3d_Chicken_thighs_thigh_2	chicken thighs	Chicken_thighs	metafood3d	TEST	109.592425	109.59			sheet weight	0	mesh_repaired_meshfix		usable	5.06	0	0	0	0	1	-	5	3		1	3	test
+s998029	metafood3d_Chicken_thighs_thigh_5	chicken thighs	Chicken_thighs	metafood3d	DEV	178.419926	178.42			sheet weight	0	mesh_repaired_meshfix		usable	5.47	0	0	0	0	0	-	5	2		1	3	test
+s998030	metafood3d_Chicken_thighs_thigh_7	chicken thighs	Chicken_thighs	metafood3d	DEV	208.712272	208.71			sheet weight	0	mesh_weld		usable	6.87	0	0	0	1	0	-	5	1		0	3	test
+s998034	metafood3d_Cucumber_new_cucumber_2	cucumber	Cucumber	metafood3d	DEV	65.773616	65.77			sheet weight	1	mesh_repaired_meshfix		usable	6.09	0	0	0	1	1	-	2	2		1	2	test
+s998035	metafood3d_Cucumber_new_cucumber_5	cucumber	Cucumber	metafood3d	TEST	60.421669	60.39			sheet weight	1	mesh_repaired_meshfix		usable	4.66	0	0	0	1	0	-	2	1		1	2	test
+s998036	metafood3d_Edamame_new_edamame_2	edamame	Edamame	metafood3d	DEV	4.924695	4.92			sheet weight	0	mesh_weld		usable	3.53	0	0	0	1	0	-	1	1		0	1	test
+s998040	metafood3d_Green_Bean_new_green_bean_1	green bean	Green_Bean	metafood3d	DEV	6.558518	6.56			sheet weight	1	mesh_weld		usable	5.27	0	0	0	1	0	-	3	2		0	3	test
+s998041	metafood3d_Green_Bean_new_green_bean_2	green bean	Green_Bean	metafood3d	TEST	6.896544	6.9			sheet weight	1	mesh_weld		usable	6.55	0	0	0	1	0	-	3	1		0	3	test
+s998042	metafood3d_Green_Bean_new_green_bean_4	green bean	Green_Bean	metafood3d	DEV	6.626838	6.63			sheet weight	0	mesh_weld		usable	6.32	0	0	0	1	0	-	3	3		0	3	test
+s998043	metafood3d_Kiwi_new_kiwi_2	kiwi	Kiwi	metafood3d	DEV	64.009491	64.01	64	40.96	sheet weight	0	mesh_repaired_meshfix		usable	2.87	0	1	0	0	1	-	4	3	64	1	3	val
+s998044	metafood3d_Kiwi_new_kiwi_3	kiwi	Kiwi	metafood3d	DEV	14.456773	14.45	16	10.24	sheet weight	1	mesh_repaired_meshfix		usable	2.81	0	1	0	0	0	-	4	2	16	1	3	val
+s998045	polyhaven_food_kiwi_01	kiwi	kiwi	polyhaven	TEST	231.022674				generator density table, volume x 0.9		mesh_filled	closed_after_fill									4	1	207.920407	1	3	not_in_pool
+s998046	polyhaven_lemon	lemon	lemon	polyhaven	DEV	222.570756				generator density table, volume x 0.9		mesh_filled	closed_after_weld									1	1	200.313681	0	1	not_in_pool
+s998047	polyhaven_food_lime_01	lime	lime	polyhaven	TEST	137.464522				generator density table, volume x 0.9		mesh_filled	closed_after_weld									1	1	123.71807	0	1	not_in_pool
+s998048	metafood3d_Lobster_new_lobster_2	lobster	Lobster	metafood3d	TEST	169.234584	169.23	93	90.21	sheet weight	0	mesh_weld		usable	7.53	0	0	0	0	1	-	1	1	93	0	1	train
+s998050	metafood3d_Mango_new_mango_3	mango	Mango	metafood3d	TEST	113.157421	113.16	107	64.2	sheet weight	0	mesh_weld		usable	5.24	0	0	1	0	1	-	1	1	107	0	1	train
+s998051	metafood3d_Melons_melon_12	melons	Melons	metafood3d	TEST	23.022779	23.02	24	8.64	sheet weight	0	mesh_weld		usable	2.58	0	0	1	0	1	-	4	1	24	0	3	train
+s998052	metafood3d_Melons_melon_5	melons	Melons	metafood3d	DEV	52.515072	52.52	36	13.68	sheet weight	0	mesh_repaired_meshfix		usable	3.02	0	0	1	0	0	-	4	3	36	1	3	train
+s998053	metafood3d_Melons_melon_9	melons	Melons	metafood3d	DEV	33.8414	33.84	35	13.3	sheet weight	0	mesh_repaired_meshfix		usable	2.75	0	0	1	0	0	-	4	2	35	1	3	train
+s998054	metafood3d_Onion_new_onion_2	onion	Onion	metafood3d	DEV	108.468015	108.47	97	36.86	sheet weight	0	mesh_weld		usable	4.84	0	0	1	0	1	-	5	2	97	0	3	train
+s998055	metafood3d_Onion_new_onion_4	onion	Onion	metafood3d	TEST	37.282857	37.28	26	9.88	sheet weight	1	mesh_repaired_meshfix		usable	3.69	0	0	1	0	0	-	5	3	26	1	3	train
+s998056	polyhaven_yellow_onion	onion	onion	polyhaven	DEV	168.895734				generator density table, volume x 0.9		mesh_filled	closed_after_weld									5	1	152.00616	0	3	not_in_pool
+s998057	metafood3d_Peach_new_peach_4	peach	Peach	metafood3d	TEST	176.57629	162.84			sheet weight	0	mesh_repaired_meshfix		usable	4.04	0	0	0	0	1	-	2	2		1	2	test
+s998058	metafood3d_Peach_new_peach_5	peach	Peach	metafood3d	DEV	20.085641	20.09			sheet weight	1	mesh_weld		usable	2.66	0	0	0	1	0	-	2	1		0	2	test
+s998059	metafood3d_Pork_Chop_pork_chop_1	pork chop	Pork_Chop	metafood3d	TEST	196.564998	196.5			sheet weight	0	mesh_repaired_meshfix		usable	7.11	0	0	0	1	1	-	3	2		1	3	test
+s998060	metafood3d_Pork_Chop_pork_chop_2	pork chop	Pork_Chop	metafood3d	DEV	187.048364	187.05			sheet weight	0	mesh_weld		usable	7.17	0	0	0	1	1	-	3	1		0	3	test
+s998061	metafood3d_Pork_Chop_pork_chop_3	pork chop	Pork_Chop	metafood3d	DEV	201.852614	201.85			sheet weight	0	mesh_repaired_meshfix		usable	8.39	0	0	0	0	1	-	3	3		1	3	test
+s998064	metafood3d_Strawberry_new_strawberry_1	strawberry	Strawberry	metafood3d	DEV	57.716214	57.72	50	17.5	sheet weight	0	mesh_weld		usable	4.12	0	0	1	0	1	-	3	3	50	0	3	train
+s998065	metafood3d_Strawberry_strawberry_1	strawberry	Strawberry	metafood3d	DEV	13.576094	13.58	12	4.2	sheet weight	0	mesh_weld		usable	2.21	0	0	1	0	0	-	3	1	12	0	3	train
+s998066	metafood3d_Strawberry_strawberry_2	strawberry	Strawberry	metafood3d	TEST	38.529497	38.53	34	11.9	sheet weight	0	mesh_weld		usable	2.97	1	0	1	0	1	dev40,segtest29,tdsim57	3	2	34	0	3	train
+s998067	metafood3d_Sweet Potato_new_sweet_potato_1	sweet potato	Sweet Potato	metafood3d	TEST	195.047765	195.05	201	152.76	sheet weight	0	mesh_weld		usable	7.35	0	0	1	0	1	-	3	1	201	0	3	train
+s998068	metafood3d_Sweet Potato_new_sweet_potato_2	sweet potato	Sweet Potato	metafood3d	DEV	217.145097	217.15	234	177.84	sheet weight	0	mesh_weld		usable	7.43	0	0	0	0	1	-	3	3	234	0	3	train
+s998069	polyhaven_sweet_potato	sweet potato	sweet potato	polyhaven	DEV	183.591022				generator density table, volume x 0.9		mesh_filled	closed_after_weld									3	2	165.23192	0	3	not_in_pool
+s998073	metafood3d_Tomato_slice_new_tomato_slice_1	tomato slice	Tomato_slice	metafood3d	DEV	36.054344	36.05	33	6.6	sheet weight	0	mesh_weld		usable	2.81	1	1	0	0	1	dev40,segtest29,tdsim57	4	1	33	0	3	val
+s998074	metafood3d_Tomato_slice_new_tomato_slice_2	tomato slice	Tomato_slice	metafood3d	DEV	18.504964	18.5	20	4	sheet weight	0	mesh_weld		usable	2.62	0	1	0	0	0	-	4	2	20	0	3	val
+s998075	metafood3d_Tomato_slice_slice_1	tomato slice	Tomato_slice	metafood3d	TEST	66.724905	66.72	70	14	sheet weight	0	mesh_repaired_meshfix		usable	4.28	0	1	0	0	1	-	4	3	70	1	3	val
+s998076	metafood3d_Yeast_bread_yeast_bread_1	yeast bread	Yeast_bread	metafood3d	TEST	116.133974	116.13	33	90.42	sheet weight	0	mesh_weld		usable	6.88	0	0	0	0	1	-	5	2	33	0	3	val
+s998077	metafood3d_Yeast_bread_yeast_bread_7	yeast bread	Yeast_bread	metafood3d	DEV	127.016723	127.02	43	111.37	sheet weight	0	mesh_weld		usable	5.67	0	1	0	0	0	-	5	3	43	0	3	val
+s998078	metafood3d_Yeast_bread_yeast_bread_9	yeast bread	Yeast_bread	metafood3d	DEV	72.820682	72.82	27	69.93	sheet weight	0	mesh_weld		usable	4.52	0	1	0	0	0	-	5	1	27	0	3	val

@@ -1,0 +1,33 @@
+{
+ "note": "Names of the TEST categories (no number). The loader of pipeline/ev?l/par_kcal_truth.py removes every pool object whose raw category is one of test_raw (exact match) before anything is computed. test_raw = raw_category of the objects of MAIN's easy_objects.tsv whose category is TEST in easy_split_v2.tsv.",
+ "test_friendly": [
+  "avocado",
+  "bagel",
+  "baked potato",
+  "bell pepper",
+  "cabbage",
+  "cauliflower",
+  "chicken wings",
+  "egg",
+  "lychee",
+  "shrimp",
+  "tomato"
+ ],
+ "test_raw": [
+  "Avocado",
+  "Bagel",
+  "Baked_Potato",
+  "Bell Pepper",
+  "Cabbage",
+  "Cauliflower",
+  "Chicken_wings",
+  "Egg",
+  "Shrimp",
+  "Tomato",
+  "lychee"
+ ],
+ "derived_from_sha256": {
+  "easy_objects.tsv": "35a7ae2cd38c4c92328dba041263531cc39e0436bc060f03859ba7a0ee84b07f",
+  "easy_split_v2.tsv": "1cc5344e7ab9f77e4300f702623f2e8e7b318d833459697603a0d388fbf15072"
+ }
+}

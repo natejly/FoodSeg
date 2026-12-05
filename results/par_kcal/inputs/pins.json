@@ -1,0 +1,51 @@
+{
+ "date": "2026-12-05",
+ "source_branch": "worktree-state-of-work-and-fixes",
+ "sources": {
+  "results/mf3d/easy_objects.tsv": {
+   "commit": "6c1360791f7969ff6f8fe8d48882ff2e96d3cff3",
+   "sha256_export": "35a7ae2cd38c4c92328dba041263531cc39e0436bc060f03859ba7a0ee84b07f",
+   "sha256_blob_at_branch_head": "35a7ae2cd38c4c92328dba041263531cc39e0436bc060f03859ba7a0ee84b07f",
+   "export_equals_blob": true
+  },
+  "results/voldial/easy_split_v2.tsv": {
+   "commit": "7fa7f1a1e96dd67952592710b7f4ea666ad0a394",
+   "sha256_export": "1cc5344e7ab9f77e4300f702623f2e8e7b318d833459697603a0d388fbf15072",
+   "sha256_blob_at_branch_head": "1cc5344e7ab9f77e4300f702623f2e8e7b318d833459697603a0d388fbf15072",
+   "export_equals_blob": true
+  }
+ },
+ "copies": {
+  "easy_split_v2.tsv": "1cc5344e7ab9f77e4300f702623f2e8e7b318d833459697603a0d388fbf15072",
+  "easy_objects_dev.tsv": "05e913b682fb16123a0c535b5e2bf000bf018aa3b97e3fbcba68273cd1a64577",
+  "test_raw_categories.json": "df1d9d583ae492aca60ea34b31d4030c58056b84428d917070e203145e2dbf8d"
+ },
+ "worktree_sources": {
+  "results/poolwide/v2/SPLIT_v2.json": "6dbb069aa9fc207be1d6e53bc3cf869c22c72a22c2bb3b85cdbecb62cf321ead",
+  "results/poolwide/v2/pool_v2_index.jsonl": "cce3b4d7d4aa5be8366e28640617959316484570dad6e5b040e116f470ea9d0a"
+ },
+ "counts": {
+  "dev_rows": 51,
+  "pool_split": {
+   "train": 19,
+   "test": 19,
+   "val": 8,
+   "not_in_pool": 5
+  },
+  "categories_by_pool_split": {
+   "train": 9,
+   "test": 8,
+   "val": 3,
+   "not_in_pool": 5
+  },
+  "test_friendly": 11,
+  "test_raw": 11,
+  "blanked_columns": [
+   "mass_g_sheet",
+   "kcal_sheet",
+   "mass_g_truth"
+  ],
+  "blanked_rows": 19,
+  "object_vs_category_split_disagree": 0
+ }
+}
