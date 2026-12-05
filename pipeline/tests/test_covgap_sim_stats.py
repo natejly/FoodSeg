@@ -291,7 +291,7 @@ def test_end_to_end_tables_and_files(tmp_path):
             width = None
     T.write_outputs(res, tmp_path / "out")
     names = {p.name for p in (tmp_path / "out").iterdir()}
-    assert {"sim_gap_scores.csv", "sim_gap_changes.csv", "sim_worst_case.csv", "sim_axes.csv", "sim_np.csv", "sim_not_scannable.csv", "sim_t0_split.csv", "sim_t0_gaps.json", "sim_gstar.json", "sim_tables.md", "provenance.json"} <= names
+    assert {"sim_gap_scores.csv", "sim_gap_changes.csv", "sim_worst_case.csv", "sim_gate_paths.csv", "sim_few_frames.csv", "sim_axes.csv", "sim_np.csv", "sim_not_scannable.csv", "sim_t0_split.csv", "sim_t0_gaps.json", "sim_gstar.json", "sim_tables.md", "provenance.json"} <= names
     assert json.loads((tmp_path / "out" / "sim_gstar.json").read_text())["guard_real"]["n_rows"] == 2
 
 
@@ -322,3 +322,22 @@ def test_round1_identity_check_compares_every_number_and_flags_a_difference():
     r = T.round1_identity(sc, bad)
     assert r["status"] == "STOP" and r["max_abs_diff"] == pytest.approx(1e-6, rel=1e-3)
     assert T.round1_identity(sc, base[base["estimator"] != "carve"])["status"] == "STOP"                                    # a missing row is a stop, not a pass
+
+
+def test_gate_paths_and_the_cells_with_few_frames():
+    assert T.gate_path(True, "24 views, azimuth gap 60 deg, sigma 2.3 mm") == "carve"
+    assert T.gate_path(False, "5 views < 8") == "plane: fewer than 8 views"
+    assert T.gate_path(False, "largest azimuth gap 271 deg > 210") == "plane: gap above 210"
+    assert T.gate_path(False, "depth noise estimate 8.1 outside (0.3, 6.0)") == "plane: noise estimate outside its range"
+    assert T.gate_path(False, "forced") == "other"
+    d, *_ = frame()
+    gp = T.gate_paths(d)
+    r = gp[(gp["gap"] == 180) & (gp["sensor"] == "ip")].iloc[0]
+    assert r["rows"] == N_SCENES * 4 - 1 and r["plane: fewer than 8 views"] == N_SCENES and r["carve"] == r["rows"] - N_SCENES                    # placement 3 of gap 180 keeps 6 frames in this world
+    assert gp[(gp["gap"] == 60) & (gp["sensor"] == "v3b")].iloc[0]["carve"] == N_SCENES * 4
+    boot = S.Boot(sorted(d["category"].unique()), B=100, seed=4)
+    ff = T.few_frames_scores(d, boot)
+    assert set(ff["gap"]) == {180} and set(ff["arm"]) == {"gate", "carve", "plane", "bl075"} and ff["n"].iloc[0] == 2 * N_SCENES and ff["kept_max"].iloc[0] == 6
+    g = ff[ff["arm"] == "gate"].iloc[0]
+    D = d[(d["rung"] == "B") & (d["n_kept"] >= 4) & (d["n_kept"] <= 7)]
+    assert g["score"] == pytest.approx(np.median(100 * np.abs(D["v_gate"] - D["truth"]) / D["truth"])) and (D["v_gate"] == D["v_plane"]).all()   # the gate fell back to plane closing there

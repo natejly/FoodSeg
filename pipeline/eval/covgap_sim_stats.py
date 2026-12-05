@@ -257,6 +257,50 @@ def worst_case(d: pd.DataFrame, ns: pd.DataFrame, cat_of: dict, boot: S.Boot, ru
     return pd.DataFrame(out)
 
 
+# ------------------------------------------------------------------------------------------------------------------------------ what the shipped gate did, and the cells with few frames
+GATE_PATHS = ("carve", "plane: fewer than 8 views", "plane: gap above 210", "plane: noise estimate outside its range", "other")
+
+
+def gate_path(gate_used, why) -> str:
+    """Which branch of the shipped gate a stock run took: the carve (gate on), or plane closing because of fewer than 8 views, a largest azimuth gap above 210 degrees, or a noise estimate outside its range."""
+    if bool(gate_used):
+        return "carve"
+    w = str(why)
+    if re.match(r"^\d+ views < 8$", w):
+        return "plane: fewer than 8 views"
+    if re.match(r"^largest azimuth gap \d+ deg > 210$", w):
+        return "plane: gap above 210"
+    if w.startswith("depth noise estimate"):
+        return "plane: noise estimate outside its range"
+    return "other"
+
+
+def gate_paths(d: pd.DataFrame, rung: str = "B") -> pd.DataFrame:
+    """Per nominal gap and sensor: the number of rows and how many took each branch of the shipped gate."""
+    D = d[d["rung"] == rung].copy()
+    D["path"] = [gate_path(u, w) for u, w in zip(D["gate_used"], D["gate_why"])]
+    out = []
+    for (g, s), Dg in D.groupby(["gap", "sensor"]):
+        out.append({"rung": rung, "gap": int(g), "sensor": s, "rows": int(len(Dg)), **{p: int((Dg["path"] == p).sum()) for p in GATE_PATHS}})
+    return pd.DataFrame(out)
+
+
+def few_frames_scores(d: pd.DataFrame, boot: S.Boot, rung: str = "B", lo: int = MIN_FRAMES, hi: int = 7, arms=("gate", "carve", "plane", "bl075")) -> pd.DataFrame:
+    """The cells with `lo` to `hi` kept frames (the '<n> views < 8' branch), per nominal gap, both sensors pooled (descriptive: a handful of rows): n, median APE and signed median with category-clustered intervals."""
+    out = []
+    D = d[(d["rung"] == rung) & (d["n_kept"] >= lo) & (d["n_kept"] <= hi)]
+    for g, Dg in D.groupby("gap"):
+        for arm in arms:
+            a, sg, ci, n, _ = arrays(Dg, arm, boot)
+            if n == 0:
+                continue
+            m, mlo, mhi = S.median_ci(boot, a, ci)
+            sm, slo, shi = S.median_ci(boot, sg, ci)
+            out.append({"rung": rung, "gap": int(g), "arm": arm, "n": n, "scenes": int(Dg["scene"].nunique()), "kept_min": int(Dg["n_kept"].min()), "kept_max": int(Dg["n_kept"].max()), "score": m, "score_lo": mlo, "score_hi": mhi,
+                        "signed": sm, "signed_lo": slo, "signed_hi": shi})
+    return pd.DataFrame(out)
+
+
 # ------------------------------------------------------------------------------------------------------------------------------ axes: reported and actual gap bins
 def bin_of(x: pd.Series) -> pd.Series:
     return pd.cut(x.astype(float), bins=list(BIN_EDGES), labels=list(BIN_LABELS), right=True, include_lowest=True).astype(str)
@@ -498,7 +542,15 @@ def to_markdown(res: dict) -> str:
         else:
             L.append(f"| guarded arm | not defined: G* = {g['gstar_label']} |")
         L.append("")
-    L += ["## The reported and the actual gap as the axis (all gaps and placements of rung B pooled; docs/COV_GAP.md 3.3)"]
+    L += ["## What the shipped gate did in rung B (the branch each stock run took)", "",
+          "| gap G | sensor | rows | on the carve | plane: fewer than 8 views | plane: gap above 210 | plane: noise estimate outside its range |", "|" + "---|" * 7]
+    for r in res["gate_paths"].itertuples(index=False):
+        L.append(f"| {r.gap} | {r.sensor} | {r.rows} | {r[4]} | {r[5]} | {r[6]} | {r[7]} |")
+    L += ["", "## The cells with 4 to 7 kept frames (the `<n> views < 8` branch; both sensors pooled, descriptive)", "",
+          "| gap G | estimator | rows | kept frames min / max | median APE | median signed error |", "|---|---|---|---|---|---|"]
+    for r in res["few_frames"].itertuples(index=False):
+        L.append(f"| {r.gap} | {ARM_LABEL[r.arm]} | {r.n} | {r.kept_min} / {r.kept_max} | {_c(r.score, r.score_lo, r.score_hi)} | {_c(r.signed, r.signed_lo, r.signed_hi, 1, True)} |")
+    L += ["", "## The reported and the actual gap as the axis (all gaps and placements of rung B pooled; docs/COV_GAP.md 3.3)"]
     L += axis_md(res["axis_reported"], "reported_gap_filled", "By the gap the pipeline reported (fallback: the actual gap where none is printed)")
     L += axis_md(res["axis_actual"], "actual_gap_deg", "By the actual gap of the kept frames")
     t = res["t0"]
@@ -548,6 +600,8 @@ def run_tables(items: pd.DataFrame, subsets: pd.DataFrame, split_dev: pd.DataFra
     res["changes_B"] = gap_changes(d, boot, "B", GAPS)
     res["round1_identity"] = round1_identity(res["scores_B"], baseline) if baseline is not None else None
     res["worst_case_B"] = worst_case(d, ns, cat_of, boot, "B", (150, 180))
+    res["gate_paths"] = gate_paths(d)
+    res["few_frames"] = few_frames_scores(d, boot)
     res["scores_NP"] = gap_scores(d, boot, "NP", (0, 150), nsd)
     res["changes_NP"] = gap_changes(d, boot, "NP", (0, 150))
     res["axis_reported"] = axis_scores(d, boot, "reported_gap_filled")
@@ -583,6 +637,8 @@ def write_outputs(res: dict, out: Path) -> None:
     res["scores_B"].to_csv(out / "sim_gap_scores.csv", index=False)
     res["changes_B"].to_csv(out / "sim_gap_changes.csv", index=False)
     res["worst_case_B"].to_csv(out / "sim_worst_case.csv", index=False)
+    res["gate_paths"].to_csv(out / "sim_gate_paths.csv", index=False)
+    res["few_frames"].to_csv(out / "sim_few_frames.csv", index=False)
     pd.concat([res["axis_reported"], res["axis_actual"]]).to_csv(out / "sim_axes.csv", index=False)
     pd.concat([res["scores_NP"].assign(kind="score"), res["changes_NP"].assign(kind="change")]).to_csv(out / "sim_np.csv", index=False)
     res["not_scannable"].to_csv(out / "sim_not_scannable.csv", index=False)

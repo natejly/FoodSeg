@@ -152,6 +152,44 @@ The guard on E-real (docs/COV_GAP.md 0.5; mean absolute signed error over the 64
 | BL w=0.5 | 5.75 |
 | guarded arm | not defined: G* = none |
 
+## What the shipped gate did in rung B (the branch each stock run took)
+
+| gap G | sensor | rows | on the carve | plane: fewer than 8 views | plane: gap above 210 | plane: noise estimate outside its range |
+|---|---|---|---|---|---|---|
+| 0 | ip | 46 | 45 | 0 | 1 | 0 |
+| 0 | v3b | 46 | 45 | 0 | 1 | 0 |
+| 60 | ip | 184 | 176 | 0 | 7 | 1 |
+| 60 | v3b | 184 | 176 | 0 | 7 | 1 |
+| 90 | ip | 184 | 173 | 2 | 7 | 2 |
+| 90 | v3b | 184 | 174 | 2 | 7 | 1 |
+| 120 | ip | 184 | 156 | 2 | 24 | 2 |
+| 120 | v3b | 184 | 155 | 2 | 25 | 2 |
+| 150 | ip | 183 | 140 | 7 | 33 | 3 |
+| 150 | v3b | 183 | 142 | 7 | 33 | 1 |
+| 180 | ip | 179 | 117 | 12 | 48 | 2 |
+| 180 | v3b | 179 | 108 | 12 | 58 | 1 |
+
+## The cells with 4 to 7 kept frames (the `<n> views < 8` branch; both sensors pooled, descriptive)
+
+| gap G | estimator | rows | kept frames min / max | median APE | median signed error |
+|---|---|---|---|---|---|
+| 90 | shipped gate | 4 | 5 / 6 | 33.2 [21.1, 40.5] | -33.2 [-40.5, -21.1] |
+| 90 | forced carve | 4 | 5 / 6 | 9.0 [9.0, 11.1] | +4.5 [-0.8, +11.1] |
+| 90 | plane closing | 4 | 5 / 6 | 33.2 [21.1, 40.5] | -33.2 [-40.5, -21.1] |
+| 90 | BL w=0.75 | 4 | 5 / 6 | 25.3 [14.1, 32.4] | -25.3 [-32.4, -14.1] |
+| 120 | shipped gate | 4 | 4 / 5 | 43.4 [31.1, 61.8] | -43.4 [-61.8, -31.1] |
+| 120 | forced carve | 4 | 4 / 5 | 10.6 [10.6, 11.8] | -4.6 [-11.8, +5.8] |
+| 120 | plane closing | 4 | 4 / 5 | 43.4 [31.1, 61.8] | -43.4 [-61.8, -31.1] |
+| 120 | BL w=0.75 | 4 | 4 / 5 | 36.8 [23.3, 53.6] | -36.8 [-53.6, -23.3] |
+| 150 | shipped gate | 14 | 4 / 7 | 30.7 [10.0, 49.7] | -30.2 [-49.3, -0.7] |
+| 150 | forced carve | 14 | 4 / 7 | 12.0 [4.6, 36.9] | +2.9 [-19.9, +23.1] |
+| 150 | plane closing | 14 | 4 / 7 | 30.7 [10.0, 49.7] | -30.2 [-49.3, -0.7] |
+| 150 | BL w=0.75 | 14 | 4 / 7 | 23.8 [5.5, 46.7] | -23.5 [-45.3, +5.0] |
+| 180 | shipped gate | 24 | 4 / 7 | 22.5 [12.9, 38.2] | -22.5 [-38.2, -7.1] |
+| 180 | forced carve | 24 | 4 / 7 | 13.0 [9.6, 27.5] | +9.6 [-1.7, +27.5] |
+| 180 | plane closing | 24 | 4 / 7 | 22.5 [12.9, 38.2] | -22.5 [-38.2, -7.1] |
+| 180 | BL w=0.75 | 24 | 4 / 7 | 19.0 [12.6, 30.9] | -14.9 [-30.9, +1.6] |
+
 ## The reported and the actual gap as the axis (all gaps and placements of rung B pooled; docs/COV_GAP.md 3.3)
 
 ### By the gap the pipeline reported (fallback: the actual gap where none is printed)

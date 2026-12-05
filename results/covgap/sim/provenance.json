@@ -24,7 +24,7 @@
  },
  "code_sha256": {
   "covgap_subset.py": "f6c5c891b281c1993fd6947fb08db0b37d73920bc2088775b2f5c311300be752",
-  "covgap_sim_stats.py": "35e6707c4a8dd3064b4bfa33ac91daa2fbc9b8c647fb24b4b888b05dd236389f"
+  "covgap_sim_stats.py": "096976ec72980560a3e3ffd98788d0d25140cf2181e346d1a56c68fa510897b7"
  },
  "inputs_sha256": {
   "results/covgap/sim/inputs/cvg_sim_items_slim.csv": "b3a9ba2ed6fda2ad364f138f88c772fdd7dee0add4c3bd82dac2c671168ab20c",

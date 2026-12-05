@@ -1,0 +1,13 @@
+rung,gap,sensor,rows,carve,plane: fewer than 8 views,plane: gap above 210,plane: noise estimate outside its range,other
+B,0,ip,46,45,0,1,0,0
+B,0,v3b,46,45,0,1,0,0
+B,60,ip,184,176,0,7,1,0
+B,60,v3b,184,176,0,7,1,0
+B,90,ip,184,173,2,7,2,0
+B,90,v3b,184,174,2,7,1,0
+B,120,ip,184,156,2,24,2,0
+B,120,v3b,184,155,2,25,2,0
+B,150,ip,183,140,7,33,3,0
+B,150,v3b,183,142,7,33,1,0
+B,180,ip,179,117,12,48,2,0
+B,180,v3b,179,108,12,58,1,0
