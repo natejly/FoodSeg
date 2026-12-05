@@ -1,0 +1,17 @@
+Fri Dec  4 09:00:58 PM EST 2026
+This script shows information about your quotas on bouchet.
+If you plan to poll this sort of information extensively,
+please contact us for help at ycrc@yale.edu
+
+Usage Details for cpsc4900 group (oldest data as of Dec 04 2026 00:00)
+Fileset           User             Usage (GiB)      File Count
+──────────────────────────────────────────────────────────────
+roberts:project   cpsc4900_njl36           938       2,864,413
+                                                              
+roberts:scratch   cpsc4900_njl36          1109       3,803,976
+For a full group member breakdown, run getquota -g cpsc4900
+
+---
+Filesystem            Size  Used Avail Use% Mounted on
+10.184.0.33:/scratch   10T  1.2T  8.9T  12% /nfs/roberts/scratch
+---

@@ -1,0 +1,14 @@
+generate s996000 (v1, crowded, seed 997): rc=0 secs=1566 gt.json=yes
+generate s997000 (v2, crowded, seed 998): rc=0 secs=1410 gt.json=yes
+finisher rc=0
+2026-12-04T22:56:49-05:00 [f j35771349] FINAL: accepted PLATE 2 (targets count plate scenes only; bowl accepted, not counted: 0): confirm 2/2 (v1 1 v2 1); rejected 0; gen_failed 0; finalize_failed 0; 0.7 GB kept; claimed 2; accepted in last hour 2; sets done [
+claimed: s996000	T2
+claimed: s996000	rep2
+claimed: s996000	rep3
+claimed: s997000	T2
+claimed: s997000	rep2
+claimed: s997000	rep3
+claims: 6 (expected 6); dead markers: 
+dry run shard 0/1: 6 ok, 0 FAIL of 6
+4 of 4 repeats composed; camera gates ok 4; spec equal beyond the camera 4; problems 0
+SMOKE DONE 2026-12-04T23:43:19-05:00: report in /nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/seal2/smoke_report; the smoke trees /nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/seal2/smoke and /nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/seal2/ng/smoke are deleted

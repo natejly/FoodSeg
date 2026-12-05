@@ -1,0 +1,18 @@
+T2 s996000: 31 HDRIs, 38 tabletop textures, 5006 Nutrition5k dishes
+T2 s996000: [mesh-only] s996000 try 0: plate R=107mm fit_r=91mm H=16mm | picked ['Nutrition bars#0', 'Cabbage#1', 'Sushi#2'] | placed ['Nutrition bars 44cm2 52mL', 'Cabbage 28cm2 44mL', 'Sushi 19cm2 36mL'] | drop
+T2 s996000: done 0, skipped 0, failed 0
+rep2 s996000: 31 HDRIs, 38 tabletop textures, 5006 Nutrition5k dishes
+rep2 s996000: [mesh-only] s996000 try 0: plate R=107mm fit_r=91mm H=16mm | picked ['Nutrition bars#0', 'Cabbage#1', 'Sushi#2'] | placed ['Nutrition bars 44cm2 52mL', 'Cabbage 28cm2 44mL', 'Sushi 19cm2 36mL'] | drop
+rep2 s996000: done 0, skipped 0, failed 0
+rep3 s996000: 31 HDRIs, 38 tabletop textures, 5006 Nutrition5k dishes
+rep3 s996000: [mesh-only] s996000 try 0: plate R=107mm fit_r=91mm H=16mm | picked ['Nutrition bars#0', 'Cabbage#1', 'Sushi#2'] | placed ['Nutrition bars 44cm2 52mL', 'Cabbage 28cm2 44mL', 'Sushi 19cm2 36mL'] | drop
+rep3 s996000: done 0, skipped 0, failed 0
+T2 s997000: 31 HDRIs, 38 tabletop textures, 5006 Nutrition5k dishes
+T2 s997000: [mesh-only] s997000 try 0: plate R=121mm fit_r=91mm H=15mm | picked ['Green_Bean#0', 'Chocolate#1', 'Fried mushrooms#2', 'Edamame#3', 'Bell Pepper#4'] | placed ['Green_Bean 9cm2 4mL', 'Chocolate 23cm2
+T2 s997000: done 0, skipped 0, failed 0
+rep2 s997000: 31 HDRIs, 38 tabletop textures, 5006 Nutrition5k dishes
+rep2 s997000: [mesh-only] s997000 try 0: plate R=121mm fit_r=91mm H=15mm | picked ['Green_Bean#0', 'Chocolate#1', 'Fried mushrooms#2', 'Edamame#3', 'Bell Pepper#4'] | placed ['Green_Bean 9cm2 4mL', 'Chocolate 23cm2
+rep2 s997000: done 0, skipped 0, failed 0
+rep3 s997000: 31 HDRIs, 38 tabletop textures, 5006 Nutrition5k dishes
+rep3 s997000: [mesh-only] s997000 try 0: plate R=121mm fit_r=91mm H=15mm | picked ['Green_Bean#0', 'Chocolate#1', 'Fried mushrooms#2', 'Edamame#3', 'Bell Pepper#4'] | placed ['Green_Bean 9cm2 4mL', 'Chocolate 23cm2
+rep3 s997000: done 0, skipped 0, failed 0

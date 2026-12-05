@@ -1,0 +1,14 @@
+{
+ "confirm": {
+  "v1": {
+   "new_ids": "s996000-s996149",
+   "id_offset": 0,
+   "replaces": "nothing: a new set (empty start state)"
+  },
+  "v2": {
+   "new_ids": "s997000-s997149",
+   "id_offset": 0,
+   "replaces": "nothing: a new set (empty start state)"
+  }
+ }
+}

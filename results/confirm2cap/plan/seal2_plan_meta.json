@@ -1,0 +1,86 @@
+{
+ "bases": {
+  "v1": 996000,
+  "v2": 997000
+ },
+ "by_layout": {
+  "crowded": 226,
+  "sparse": 74
+ },
+ "by_recipe": {
+  "v1": 150,
+  "v2": 150
+ },
+ "by_recipe_x_stratum": {
+  "v1/duplicates": 38,
+  "v1/lookalike": 37,
+  "v1/mixed": 38,
+  "v1/sparse": 37,
+  "v2/duplicates": 38,
+  "v2/lookalike": 37,
+  "v2/mixed": 38,
+  "v2/sparse": 37
+ },
+ "by_stratum": {
+  "duplicates": 76,
+  "lookalike": 74,
+  "mixed": 76,
+  "sparse": 74
+ },
+ "chosen_try": 9,
+ "disjointness_ok": true,
+ "family_cap": 0.1,
+ "first_target_lines": {
+  "by_recipe": {
+   "v1": 135,
+   "v2": 135
+  },
+  "by_stratum": {
+   "duplicates": 68,
+   "lookalike": 68,
+   "mixed": 68,
+   "sparse": 66
+  }
+ },
+ "generation_target_accepted_plates": 270,
+ "ids": {
+  "reserved": "s996000-s997999",
+  "v1": "s996000-s996149",
+  "v2": "s997000-s997149"
+ },
+ "inputs_sha256": {
+  "cache": "c36c0db4dc7249247856de21aaa1d2c7da304a0c98cf4f1c46232ae4c8fae632",
+  "pool": "cce3b4d7d4aa5be8366e28640617959316484570dad6e5b040e116f470ea9d0a"
+ },
+ "n_per_recipe": 150,
+ "n_queue_lines": 300,
+ "planner_seeds": {
+  "v1": "4997 * 100 + try (12 tries)",
+  "v2": "4998 * 100 + try (12 tries)"
+ },
+ "problems": [],
+ "projected_first_target": {
+  "families": 27,
+  "fresh_families": 21,
+  "fresh_item_share": 0.7871772039180766,
+  "items": 1123,
+  "max_family_share": 0.07123775601068566,
+  "scenes": 270
+ },
+ "render_seeds": {
+  "v1": 997,
+  "v2": 998
+ },
+ "set": "confirm",
+ "sha256": {
+  "SPLIT_v1.json": "ca8dc9f0dd65b9944502dd65ef7d659deaf4649a642ddced0631b628c6c80cd4",
+  "SPLIT_v2b.json": "68ebfe1fb13c63fed9f6ad25bfaf0c7fc76f740004f624ad376b677dfdd7021b",
+  "assets_confirm.jsonl": "50662c58b82f0b4022fea47c1192f0582310390d6d67995b50147dcf87da0a9c",
+  "families.json": "9c1dbbd2628632e319ecbfebd6b1b357d700ff4cf06ad8cd41e23c1e0d3f4521",
+  "plan.json": "311f8268427fc327e6e0cf02ec748d34848d0e612641f0a15b51c4bd29511134",
+  "plateonly_stats.json": "750be7291b3cd9411677e408b28dcb5173038744adb78446119de1fcc178e4a3",
+  "queue.jsonl": "d02eeaecf656149b60acdb2788091e26801365d1650260245937d00ec49a5214"
+ },
+ "split": "test",
+ "start_state": "empty (no scene of any set is counted)"
+}

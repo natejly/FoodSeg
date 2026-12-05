@@ -1,0 +1,93 @@
+{
+ "clashing_ids": [],
+ "clashing_seeds": [],
+ "id_range": "s996000-s997999",
+ "ids_in_use_checked": 5146,
+ "ids_in_use_max": "s995369",
+ "ids_outside_reserved_range": [],
+ "new_ids": 300,
+ "ok": true,
+ "render_seeds": {
+  "v1": 997,
+  "v2": 998
+ },
+ "seeds_in_use_checked": [
+  911,
+  921,
+  931,
+  951,
+  961,
+  971,
+  991,
+  992,
+  993,
+  994,
+  995,
+  996,
+  1911,
+  1921,
+  1931,
+  1951,
+  1961,
+  1971,
+  1991,
+  1992,
+  1994,
+  1995,
+  1996
+ ],
+ "seeds_incl_retry": [
+  997,
+  998,
+  1997,
+  1998
+ ],
+ "sources": [
+  {
+   "file": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/nightgen2/plan/queue.jsonl",
+   "n_ids": 858,
+   "n_seeds": 6
+  },
+  {
+   "file": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/poolwide/nightgen_v2/queue.jsonl",
+   "n_ids": 1000,
+   "n_seeds": 3
+  },
+  {
+   "file": "/nfs/roberts/project/cpsc4900/cpsc4900_njl36/nightgen/queue.jsonl",
+   "n_ids": 1000,
+   "n_seeds": 3
+  },
+  {
+   "file": "/nfs/roberts/project/cpsc4900/cpsc4900_njl36/nightgen/queue_v2.jsonl",
+   "n_ids": 640,
+   "n_seeds": 3
+  },
+  {
+   "file": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/nightgen2/manifest.jsonl",
+   "n_ids": 562,
+   "n_seeds": 11
+  },
+  {
+   "file": "/nfs/roberts/project/cpsc4900/cpsc4900_njl36/nightgen/manifest.jsonl",
+   "n_ids": 560,
+   "n_seeds": 12
+  },
+  {
+   "file": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/seal2/plan_inputs/ids_in_use_scratch.txt",
+   "n_ids": 2637
+  },
+  {
+   "file": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/nightgen2/plan/plan.json",
+   "n_ids": 1622
+  },
+  {
+   "file": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/poolwide/nightgen_v2/plan.json",
+   "n_ids": 1000
+  },
+  {
+   "file": "/nfs/roberts/project/cpsc4900/cpsc4900_njl36/nightgen/plan.json",
+   "n_ids": 2000
+  }
+ ]
+}
