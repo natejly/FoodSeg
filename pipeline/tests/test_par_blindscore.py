@@ -1704,6 +1704,38 @@ def test_nonempty_clusters_keep_the_arms_jointly_resampled(tmp_path):
     assert r["p_boot"] == pb.boot_pvalue(dist)
 
 
+def test_nonempty_clusters_apply_to_the_found_only_ratio_statistics(tmp_path):
+    # sealed E2-only root, arm NAM8: a live cell whose items are all missed holds no unit of 'name accuracy among found items'
+    # (a ratio over the found items).  A09(b) 'nonempty': that scene is no cluster; the default keeps it (0 / 0 in a resample).
+    spec = {"BASE": dict(v=lambda i, g: None if i == 2 else 100 + 3 * ((i * 7 + g) % 9) + 10,
+                         name=lambda i, g: f"food{g}" if (i * 3 + g) % 4 else "other",
+                         price=lambda i, g: 1 if (i * 3 + g) % 4 else (i + g) % 2)}      # price >= exact, as published rows have it
+    path = generic_root(str(tmp_path / "ratio"), 9, spec)
+    B, seed = 120, 3
+    it = pd.read_csv(os.path.join(path, "rows_items.csv"), float_precision="round_trip")
+    scenes = sorted(set(it.scene))
+    held = [x for x in scenes if (it[it.scene == x].found == 1).any()]
+    assert len(scenes) == 9 and "s002" not in held and len(held) == 8
+
+    def expected(cluster_scenes, col):
+        f = it[it.found == 1]
+        num = np.array([(f[f.scene == x][col]).sum() for x in cluster_scenes], float)
+        den = np.array([(f.scene == x).sum() for x in cluster_scenes], float)
+        g = np.random.default_rng(seed)
+        n = len(cluster_scenes)
+        dist = np.array([num[idx].sum() / den[idx].sum() for idx in (g.integers(0, n, n) for _ in range(B))])
+        return np.percentile(dist, [2.5, 97.5])
+    for kw, cluster_scenes in (({}, scenes), ({"found_only_clusters": "nonempty"}, held)):
+        _, recs, _ = records_of(path, boot=B, seed=seed, **kw)
+        for stat, col in (("name_acc_found_exact", "exact"), ("name_acc_found_price", "price")):
+            r = pick(recs, "3.3 M9", "BASE", "all", stat)
+            lo, hi = expected(cluster_scenes, col)
+            assert r["n_scenes"] == len(cluster_scenes), (kw, stat)
+            assert r["ci_low"] == pytest.approx(lo, rel=1e-12, abs=1e-15) and r["ci_high"] == pytest.approx(hi, rel=1e-12, abs=1e-15), (kw, stat)
+    # the two cluster sets give different intervals on this root (the switch is not a no-op)
+    assert not np.allclose(expected(scenes, "exact"), expected(held, "exact"))
+
+
 def test_a_root_with_a_single_arm_scores_without_contrasts(tmp_path):
     path = generic_root(str(tmp_path / "solo"), 8, {"BASE": dict(v=lambda i, g: 150 - i)})
     T, recs, s = records_of(path, boot=50)

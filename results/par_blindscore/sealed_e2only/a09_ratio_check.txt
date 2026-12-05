@@ -1,0 +1,8 @@
+A09 ratio check, arm NAM8: 22 scenes, 91 scored items, 89 found items, 21 scenes hold a found item
+
+| statistic | cluster set | clusters | point | lo | hi | official lo | official hi | |lo - official| | |hi - official| |
+|---|---|---|---|---|---|---|---|---|---|
+| name_acc_found_exact | all scenes | 22 | 0.16853932584269662 | 0.0970873786407767 | 0.25316455696202533 | 0.0967741935483871 | 0.25555555555555554 | 0.000313 | 0.00239 |
+| name_acc_found_exact | scenes holding a found item | 21 | 0.16853932584269662 | 0.0967741935483871 | 0.25555555555555554 | 0.0967741935483871 | 0.25555555555555554 | 0 | 0 |
+| name_acc_found_price | all scenes | 22 | 0.21348314606741572 | 0.13131313131313133 | 0.3076923076923077 | 0.12790079168728352 | 0.30928448699067246 | 0.00341 | 0.00159 |
+| name_acc_found_price | scenes holding a found item | 21 | 0.21348314606741572 | 0.12790079168728352 | 0.30928448699067246 | 0.12790079168728352 | 0.30928448699067246 | 0 | 0 |

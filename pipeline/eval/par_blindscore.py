@@ -1314,8 +1314,13 @@ def compute(eng, T, view, mname, arms, cfg, M, common=True):
     out = {}
     n_units, n_clusters = None, None
     # A09(b): only scenes holding a unit of the statistic are clusters; the cluster set is the union over the arms, so
-    # that the arms of a paired statistic are always resampled jointly
-    keep = np.unique(cl[np.logical_or.reduce([valid[a] for a in arms])]) if cfg.found_only_clusters == "nonempty" else None
+    # that the arms of a paired statistic are always resampled jointly.  The unit of a ratio statistic is an item of its
+    # denominator (a found item): a missed item (denominator 0) is no unit of it (sealed rows, S10 NAM8, after the freeze)
+    if cfg.found_only_clusters == "nonempty":
+        held = [valid[a] & (den[a] > 0) if den else valid[a] for a in arms]
+        keep = np.unique(cl[np.logical_or.reduce(held)])
+    else:
+        keep = None
     for a in arms:
         va = valid[a]
         n = view.n
