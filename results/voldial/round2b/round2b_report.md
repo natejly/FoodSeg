@@ -10,12 +10,12 @@ Scores = median APE (%) of the worse sensor; intervals = 95 % category-cluster b
 | gt | 0 error cells, 0 missing cells (collector) | 828 cells, 0 error cells | PASS |
 | gt | every shared column equals round 1's value (atol 1e-6 mL; h_* and wall-clock readings excluded) | 828 rows, 255 columns, largest difference 0.0e+00, rows only on one side 0 / 0 | PASS |
 | gt | an F7 entry for every item, none with an error, the rebuilt candidate set / grid / survivor count equal the pipeline's | 828 of 828 rows with an entry, 0 errors, 0 mismatches, 0 run errors, 0 budget errors | PASS |
-| gt | H component budgets close to V_H - V_true and carry their own volume | 37260 rows, largest  check_sum  8.5e-14 mL, largest  volume - H column  1.1e-13 mL | PASS |
+| gt | H component budgets close to V_H - V_true and carry their own volume | 37260 rows, largest abs(check_sum) 8.5e-14 mL, largest abs(volume - H column) 1.1e-13 mL | PASS |
 | gt | the H values of the three-scene wiring check are reproduced | 18 cells, 27 settings, largest difference 0.0e+00 mL | PASS |
 | sam | 0 error cells, 0 missing cells (collector) | 276 cells, 0 error cells | PASS |
 | sam | every shared column equals round 1's value (atol 1e-6 mL; h_* and wall-clock readings excluded) | 335 rows, 235 columns, largest difference 0.0e+00, rows only on one side 0 / 0 | PASS |
 | sam | an F7 entry for every item, none with an error, the rebuilt candidate set / grid / survivor count equal the pipeline's | 335 of 335 rows with an entry, 0 errors, 0 mismatches, 0 run errors, 0 budget errors | PASS |
-| sam | H component budgets close to V_H - V_true and carry their own volume | 12420 rows, largest  check_sum  6.9e-14 mL, largest  volume - H column  1.1e-13 mL | PASS |
+| sam | H component budgets close to V_H - V_true and carry their own volume | 12420 rows, largest abs(check_sum) 6.9e-14 mL, largest abs(volume - H column) 1.1e-13 mL | PASS |
 | sam | the H values of the three-scene wiring check are reproduced | not applicable (that check used ground-truth masks) | PASS |
 
 | batch | quantity | n | median | p90 | max | sum |

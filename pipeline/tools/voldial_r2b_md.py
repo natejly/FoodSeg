@@ -258,7 +258,7 @@ def gates_table(checks: dict, label: str) -> pd.DataFrame:
             {"gate": "every shared column equals round 1's value (atol 1e-6 mL; h_* and wall-clock readings excluded)", "value": f"{i['n_rows_compared']} rows, {i['n_shared_columns']} columns, largest difference {i['largest_difference_in_shared_numeric_columns']:.1e}, rows only on one side {i['n_rows_only_a']} / {i['n_rows_only_b']}", "pass": i["pass"]},
             {"gate": "an F7 entry for every item, none with an error, the rebuilt candidate set / grid / survivor count equal the pipeline's", "value": f"{w['rows_with_f7']} of {w['rows']} rows with an entry, {w['f7_error_rows']} errors, {w['mismatch_rows']} mismatches, {w['hull_run_errors']} run errors, {w['budget_errors']} budget errors", "pass": w["pass"]}]
     if b:
-        rows.append({"gate": "H component budgets close to V_H - V_true and carry their own volume", "value": f"{b['rows']} rows, largest |check_sum| {b['max_abs_check_sum']:.1e} mL, largest |volume - H column| {b['max_abs_volume_vs_h_column']:.1e} mL", "pass": b["pass"]})
+        rows.append({"gate": "H component budgets close to V_H - V_true and carry their own volume", "value": f"{b['rows']} rows, largest abs(check_sum) {b['max_abs_check_sum']:.1e} mL, largest abs(volume - H column) {b['max_abs_volume_vs_h_column']:.1e} mL", "pass": b["pass"]})
     if s and "not_applicable" in s:
         rows.append({"gate": "the H values of the three-scene wiring check are reproduced", "value": "not applicable (that check used ground-truth masks)", "pass": s["pass"]})
     elif s:
