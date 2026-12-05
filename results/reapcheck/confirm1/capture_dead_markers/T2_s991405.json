@@ -1,0 +1,7 @@
+{
+ "sid": "s991405",
+ "arm": "T2",
+ "rc": -1,
+ "reason": "stock scan or settled spec missing (/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/nightgen2/gen/scans/s991405, /nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/nightgen2/gen/specs/s991405/spec.json)",
+ "fails": null
+}

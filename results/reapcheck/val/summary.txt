@@ -1,0 +1,12 @@
+reapcheck val  manifest /nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/nightgen2/manifest.jsonl (rows of the set: 107)  chain log /nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/nightgen2/STATUS.md (events: 1965, reap lines: 36)
+scenes with at least one accepted row: 107   with codes: 1   to exclude: 1
+evaluable: stock gt.json 107 / 107, stock spec.json 107 / 107, stock raw dir 107 / 107
+capture T2: gt.json 107 / 107, QA record 107 / 107
+capture rep2: gt.json 95 / 107, QA record 95 / 107
+capture rep3: gt.json 95 / 107, QA record 95 / 107
+counts by code:
+  B	1
+  Bafter	1
+flagged (to exclude):
+  s993225	B,Bafter
+reaped (code B only, not excluded): 

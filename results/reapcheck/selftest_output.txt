@@ -1,0 +1,7 @@
+flags: ok (13 scenes, 7 excluded for the right codes, B alone not excluded, other set and never-accepted scene ignored)
+flagged.txt: ok
+content: ok (agree = yes, different instance = no, only an npz differs = no, no capture = NA)
+FILES=0: ok (only A, A2, B, Bafter, R from the manifest and the log)
+preset confirm2 refuses CONTENT=1: ok
+mf3d preset: ok (rows from state/done, three QA records, task-log count)
+PASS

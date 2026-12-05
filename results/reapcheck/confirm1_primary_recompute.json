@@ -1,0 +1,56 @@
+{
+ "B": 10000,
+ "label": "robustness check after a generation defect, not a new result",
+ "published": {
+  "hi": -3.1946867672739385,
+  "lo": -6.694924919589416,
+  "n": 1209,
+  "n_scenes": 285,
+  "point": -5.078873464627296
+ },
+ "published_rows_unchanged": {
+  "hi": -3.1946867672739385,
+  "lo": -6.694924919589416,
+  "median_ape_base": 24.675297560874565,
+  "median_ape_frozen1": 19.59642409624727,
+  "n": 1209,
+  "n_scenes": 285,
+  "p": 0.00019998000199980003,
+  "point": -5.078873464627296,
+  "removed_present_in_rows": [],
+  "removed_requested": 0
+ },
+ "removed": {
+  "coded": {
+   "hi": -3.2027877212054774,
+   "list": "results/reapcheck/confirm1/coded.txt",
+   "lo": -6.657457512791054,
+   "median_ape_base": 24.72520817436147,
+   "median_ape_frozen1": 19.62557763974625,
+   "n": 1202,
+   "n_scenes": 284,
+   "p": 0.00019998000199980003,
+   "point": -5.099630534615219,
+   "removed_present_in_rows": [
+    "s991037"
+   ],
+   "removed_requested": 5
+  },
+  "flagged": {
+   "hi": -3.1946867672739385,
+   "list": "results/reapcheck/confirm1/flagged.txt",
+   "lo": -6.694924919589416,
+   "median_ape_base": 24.675297560874565,
+   "median_ape_frozen1": 19.59642409624727,
+   "n": 1209,
+   "n_scenes": 285,
+   "p": 0.00019998000199980003,
+   "point": -5.078873464627296,
+   "removed_present_in_rows": [],
+   "removed_requested": 3
+  }
+ },
+ "reproduces_published": true,
+ "rows": "results/confirm/main",
+ "statistic": "median strict APE(FROZEN1) - median strict APE(BASE), scene-clustered percentile bootstrap, default_rng(0)"
+}

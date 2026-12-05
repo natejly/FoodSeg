@@ -1,0 +1,10 @@
+reapcheck mf3d  manifest /nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/reapcheck/mf3d_now/mf3d_rows.jsonl (rows of the set: 3)  chain log /dev/null (events: 0, reap lines: 0)
+scenes with at least one accepted row: 3   with codes: 3   to exclude: 0
+evaluable: stock gt.json 3 / 3, stock spec.json 3 / 3, stock raw dir 3 / 3
+capture T2: gt.json 3 / 3, QA record 3 / 3
+capture T6: gt.json 3 / 3, QA record 3 / 3
+capture stockqa: gt.json 0 / 3, QA record 3 / 3
+counts by code:
+  L	3
+flagged (to exclude):
+reaped (code B only, not excluded): 

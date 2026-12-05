@@ -1,0 +1,7 @@
+{
+ "sid": "s991207",
+ "arm": "T2",
+ "rc": -1,
+ "reason": "seed mismatch: row 1992 vs stock gt.json 992",
+ "fails": null
+}

@@ -1,0 +1,6 @@
+FILES=0: manifest and chain log only; the file checks (M, E, W, C) were NOT run
+reapcheck confirm2  manifest /nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/seal2/ng/manifest.jsonl (rows of the set: 16)  chain log /nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/seal2/ng/STATUS.md (events: 54, reap lines: 0)
+scenes with at least one accepted row: 16   with codes: 0   to exclude: 0
+counts by code:
+flagged (to exclude):
+reaped (code B only, not excluded): 

@@ -1,0 +1,292 @@
+{
+ "reaper": {
+  "accepted_rows_without_log_line": [
+   "s990487.a0"
+  ],
+  "by_set": {
+   "confirm1": {
+    "distinct_claims": 8,
+    "reap_lines": 16,
+    "scenes_with_accepted_row": [
+     "s990038",
+     "s991036",
+     "s991037",
+     "s991207",
+     "s991405"
+    ]
+   },
+   "no manifest row (confirm id range)": {
+    "distinct_claims": 4,
+    "reap_lines": 10,
+    "scenes_with_accepted_row": []
+   },
+   "train": {
+    "distinct_claims": 5,
+    "reap_lines": 9,
+    "scenes_with_accepted_row": [
+     "s994350"
+    ]
+   },
+   "val": {
+    "distinct_claims": 1,
+    "reap_lines": 1,
+    "scenes_with_accepted_row": [
+     "s993225"
+    ]
+   }
+  },
+  "distinct_claims": 18,
+  "events_by_type": {
+   "ACC": 593,
+   "GEN": 658,
+   "GENFAIL": 36,
+   "GENOK": 618,
+   "QAREJ": 24,
+   "REAP": 36
+  },
+  "first_reap_epoch": 1796346912,
+  "last_reap_epoch": 1796446733,
+  "log_events": 1965,
+  "reap_lines": 36,
+  "reap_lines_by_state_of_the_generation": {
+   "generation had ended before the reap (stale claim: the designed case)": 21,
+   "no end line of that generation in the log (worker killed or line lost)": 10,
+   "worker logged the end of its generation AFTER the reap (it was alive when its claim was released)": 5
+  },
+  "reaps_of_running_generations": [
+   {
+    "claim": "s990037.a0",
+    "end_event": "GENFAIL",
+    "end_extra": "rc=0;secs=669",
+    "gen_end_epoch": 1796346949,
+    "gen_start_epoch": 1796346280,
+    "reap_epoch": 1796346912
+   },
+   {
+    "claim": "s990038.a0",
+    "end_event": "GENFAIL",
+    "end_extra": "rc=0;secs=555",
+    "gen_end_epoch": 1796346914,
+    "gen_start_epoch": 1796346359,
+    "reap_epoch": 1796346912
+   },
+   {
+    "claim": "s991036.a0",
+    "end_event": "GENFAIL",
+    "end_extra": "rc=0;secs=873",
+    "gen_end_epoch": 1796346999,
+    "gen_start_epoch": 1796346126,
+    "reap_epoch": 1796346913
+   },
+   {
+    "claim": "s991037.a0",
+    "end_event": "GENFAIL",
+    "end_extra": "rc=0;secs=597",
+    "gen_end_epoch": 1796346921,
+    "gen_start_epoch": 1796346324,
+    "reap_epoch": 1796346913
+   },
+   {
+    "claim": "s991038.a0",
+    "end_event": "GENFAIL",
+    "end_extra": "rc=0;secs=370",
+    "gen_end_epoch": 1796346938,
+    "gen_start_epoch": 1796346568,
+    "reap_epoch": 1796346913
+   }
+  ]
+ },
+ "sealed": {
+  "coded_in_s9_or_e2only": [],
+  "coded_in_sealed": [
+   "s991037"
+  ],
+  "content_same_instance": {
+   "yes": 285
+  },
+  "flagged_dish": {
+   "s991036": "bowl",
+   "s991207": "plate",
+   "s991405": "plate"
+  },
+  "flagged_ids": [
+   "s991036",
+   "s991207",
+   "s991405"
+  ],
+  "flagged_in_s9_or_e2only": [],
+  "flagged_in_sealed": [],
+  "latest_T2_gt_epoch": 1796379283,
+  "latest_stock_file_epoch": 1796367375,
+  "min_margin_T2_gt_minus_newest_stock_file_s": 5624,
+  "n_e2only": 22,
+  "n_s9": 23,
+  "n_scenes": 285,
+  "seal_epoch": 1796382707,
+  "sealed_scenes_with_file_newer_than_seal": [],
+  "with_T2_gt": 285,
+  "with_T2_qa": 285,
+  "with_stock_raw": 285
+ },
+ "sets": {
+  "confirm1": {
+   "accepted_rows": 359,
+   "by_dish": {
+    "bowl": 47,
+    "plate": 310
+   },
+   "captures": {
+    "T2": {
+     "gt_present": 308,
+     "qa_present": 310
+    }
+   },
+   "coded_only_b": [
+    "s990038",
+    "s991037"
+   ],
+   "codes": {
+    "A": 2,
+    "B": 5,
+    "Bafter": 3,
+    "M": 1,
+    "R": 3
+   },
+   "content": {
+    "T2": {
+     "NA": 49,
+     "yes": 308
+    }
+   },
+   "content_not_same": [],
+   "flagged_exclude": {
+    "s991036": "A,B,Bafter,R",
+    "s991207": "A,B,Bafter,R",
+    "s991405": "B,Bafter,R,M"
+   },
+   "manifest_rows": 378,
+   "scenes_accepted_via_retry": 12,
+   "scenes_accepted_via_retry_and_reaped": 3,
+   "scenes_reaped": 5,
+   "scenes_with_accepted_row": 357,
+   "scenes_with_two_accepted_rows": 2,
+   "stock_gt_present": 356,
+   "stock_raw_present": 356,
+   "stock_spec_present": 356
+  },
+  "train": {
+   "accepted_rows": 128,
+   "by_dish": {
+    "plate": 127
+   },
+   "captures": {
+    "T2": {
+     "gt_present": 127,
+     "qa_present": 127
+    }
+   },
+   "coded_only_b": [],
+   "codes": {
+    "A": 1,
+    "B": 1,
+    "Bafter": 1,
+    "C:*:gt": 1,
+    "C:*:qastale": 1,
+    "R": 1
+   },
+   "content": {
+    "T2": {
+     "no": 1,
+     "yes": 126
+    }
+   },
+   "content_not_same": [
+    "s994350:T2"
+   ],
+   "flagged_exclude": {
+    "s994350": "A,B,Bafter,R,C:T2:gt,C:T2:qastale"
+   },
+   "manifest_rows": 140,
+   "scenes_accepted_via_retry": 3,
+   "scenes_accepted_via_retry_and_reaped": 1,
+   "scenes_reaped": 1,
+   "scenes_with_accepted_row": 127,
+   "scenes_with_two_accepted_rows": 1,
+   "stock_gt_present": 127,
+   "stock_raw_present": 0,
+   "stock_spec_present": 127
+  },
+  "val": {
+   "accepted_rows": 107,
+   "by_dish": {
+    "plate": 107
+   },
+   "captures": {
+    "T2": {
+     "gt_present": 107,
+     "qa_present": 107
+    },
+    "rep2": {
+     "gt_present": 95,
+     "qa_present": 95
+    },
+    "rep3": {
+     "gt_present": 95,
+     "qa_present": 95
+    }
+   },
+   "coded_only_b": [],
+   "codes": {
+    "B": 1,
+    "Bafter": 1
+   },
+   "content": {
+    "T2": {
+     "yes": 107
+    },
+    "rep2": {
+     "NA": 12,
+     "yes": 95
+    },
+    "rep3": {
+     "NA": 12,
+     "yes": 95
+    }
+   },
+   "content_not_same": [],
+   "flagged_exclude": {
+    "s993225": "B,Bafter"
+   },
+   "manifest_rows": 107,
+   "scenes_accepted_via_retry": 1,
+   "scenes_accepted_via_retry_and_reaped": 1,
+   "scenes_reaped": 1,
+   "scenes_with_accepted_row": 107,
+   "scenes_with_two_accepted_rows": 0,
+   "stock_gt_present": 107,
+   "stock_raw_present": 107,
+   "stock_spec_present": 107
+  }
+ },
+ "validation_flagged": {
+  "s993225": {
+   "codes": "B,Bafter",
+   "in_list": {
+    "val_plates_3valid": false,
+    "val_plates_both": true,
+    "val_plates_rep2_ok": false,
+    "val_plates_rep3_ok": true,
+    "val_plates_strict": true
+   },
+   "list_sizes": {
+    "val_plates_3valid": 92,
+    "val_plates_both": 95,
+    "val_plates_rep2_ok": 93,
+    "val_plates_rep3_ok": 93,
+    "val_plates_strict": 80
+   },
+   "n_items": 6,
+   "recipe": "v2"
+  }
+ }
+}
