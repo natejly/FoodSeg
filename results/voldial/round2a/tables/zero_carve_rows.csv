@@ -1,0 +1,8 @@
+knob,capture,sensor,scene,category,object,true_vol_ml,gate_used,v_stock,v_carve,v_plane,v_env
+hs0.5_ss1.5_mk0.75_vf0,T6,v3b,s998036,edamame,metafood3d_Edamame_new_edamame_2,4.924694714825499,True,0.0,0.0,1.4153879092577435,2.038329126935708
+mk0.25,T6,v3b,s998036,edamame,metafood3d_Edamame_new_edamame_2,4.924694714825499,True,0.0,0.0,1.4153879092577435,2.038329126935708
+mk0.25_vf0,T6,v3b,s998004,asparagus,metafood3d_Asparagus_new_asparagus_2,7.322397361268504,True,0.0,0.0,6.128212959377448,7.618904844848791
+mk0.25_vf0,T6,v3b,s998015,broccoli,metafood3d_Broccoli_broccoli_2,23.723149084617155,True,0.0,0.0,2.9629056125793305,5.925811225158661
+mk0.25_vf0,T6,v3b,s998036,edamame,metafood3d_Edamame_new_edamame_2,4.924694714825499,True,0.0,0.0,1.4153879092577435,2.038329126935708
+mk0.5_vf0,T6,v3b,s998036,edamame,metafood3d_Edamame_new_edamame_2,4.924694714825499,True,0.0,0.0,1.4153879092577435,2.038329126935708
+mk0.75_vf0,T6,v3b,s998036,edamame,metafood3d_Edamame_new_edamame_2,4.924694714825499,True,0.0,0.0,1.4153879092577435,2.038329126935708

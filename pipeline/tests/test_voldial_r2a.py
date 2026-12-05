@@ -381,3 +381,20 @@ def test_compare_tables_reports_differences_of_the_non_f5_rows_only(tmp_path):
     r = RUN.compare_tables(tmp_path / "a", tmp_path / "b")
     assert r["rows_matched"] == 2 and r["string_columns_that_differ"] == {"best": 1}
     assert r["numeric_max_abs_diff"]["score"] == pytest.approx(1e-9, abs=1e-12) and r["numeric_max_abs_diff_overall"] == pytest.approx(1e-9, abs=1e-12)
+
+
+def test_t2_vote0_vs_stock_vote_compares_the_cells_of_equal_votes():
+    T = frame(6, 21, "T2")
+
+    def rows(knob, F):
+        return pd.DataFrame({"knob": knob, "capture": "T2", "masks": "gt", "rung": "B", "scored": True, "n_gt": 1, "split": "DEV", **{c: F[c] for c in R.TERM_COLS}})
+    i1 = rows("stock", T)
+    names = [IO.f5_name(mk, v) for mk in R.MK_GRID for v in (0.0, R.VOTE_STOCK) if not (mk == 1.0 and v == R.VOTE_STOCK)]
+    i2 = pd.concat([rows(n, T) for n in names], ignore_index=True)
+    out = RUN.t2_vote0_vs_stock_vote(i1, i2)
+    assert len(out) == len(R.MK_GRID) and all(v["rows"] == 12 and v["max_abs_v_stock"] == 0.0 and v["max_abs_v_carve"] == 0.0 for v in out.values())
+    T2 = T.copy()
+    T2.loc[0, "v_carve"] += 1.5
+    i2 = pd.concat([rows(n, T2 if n == "mk0.5_vf0" else T) for n in names], ignore_index=True)
+    out = RUN.t2_vote0_vs_stock_vote(i1, i2)
+    assert out["margin 0.5: mk0.5_vf0 vs mk0.5"]["max_abs_v_carve"] == pytest.approx(1.5) and out["margin 0.75: mk0.75_vf0 vs mk0.75"]["max_abs_v_carve"] == 0.0

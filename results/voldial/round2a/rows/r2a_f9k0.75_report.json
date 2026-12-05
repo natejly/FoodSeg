@@ -1,0 +1,30 @@
+{
+ "celltags": {
+  "EASY_T6_v3b_B_gt_stock": {
+   "ok": 2,
+   "error": 0
+  }
+ },
+ "n_error_cells": 0,
+ "errors": {},
+ "forbidden": [],
+ "test_rows_dropped": 0,
+ "unjoined_scenes": [],
+ "group_cells": {
+  "T6|v3b|B|gt|stock": {
+   "ok": 2,
+   "error": 0
+  }
+ },
+ "error_groups": [],
+ "split_mismatch_rows": 0,
+ "n_items": 2,
+ "n_scored": 2,
+ "verify": {
+  "n_items": 2,
+  "scored_nonfinite_stock": 0,
+  "scored_missing_carve": 0,
+  "scored_missing_plane": 0
+ },
+ "missing_cells": []
+}

@@ -95,6 +95,19 @@ def compare_tables(dir_a: Path, dir_b: Path) -> dict:
     return out
 
 
+def t2_vote0_vs_stock_vote(items1: pd.DataFrame, items2: pd.DataFrame) -> dict:
+    """A3 item 3: the vote fraction 0 gives min_votes = max(2, ceil(0 x n_views)) = 2, and the shipped 0.05 gives 2 at 24 and 32 frames: at T2 the cells at vote fraction 0 are repeats of the stock-vote cells.  The largest
+    absolute difference of the stock-gate and forced-carve volumes between them, per margin factor (the stock margin from the round-1 rows)."""
+    out = {}
+    for mk in R.MK_GRID:
+        n0, n1 = IO.f5_name(mk, 0.0), (IO.f5_name(mk, R.VOTE_STOCK) if mk != 1.0 else "stock")
+        a = R.term_frame(items2, "T2", "gt", n0)
+        b = R.term_frame(items1 if mk == 1.0 else items2, "T2", "gt", n1)
+        m = a.merge(b, on=R.KEY, suffixes=("_0", "_s"))
+        out[f"margin {mk:g}: {n0} vs {n1}"] = {"rows": int(len(m)), "max_abs_v_stock": float(np.abs(m["v_stock_0"] - m["v_stock_s"]).max()), "max_abs_v_carve": float(np.abs(m["v_carve_0"] - m["v_carve_s"]).max())}
+    return out
+
+
 def check_dropped(meta: dict, allow: bool = False) -> dict:
     """Rows dropped by the alignment of the stock frame with the F5 knob-set frames (a cell missing in one knob set, or rows that differ between the sets) are an error unless allowed: with the collection gate
     clean (0 missing cells) no row may be dropped.  Returns {context: rows dropped}."""
@@ -348,6 +361,7 @@ def main(argv=None) -> None:
         ident["stock_identity_r2a_vs_round1"] = IO.verify_stock_identity(items2, items1)
         ident["f5_plane_unchanged"] = IO.verify_f5_plane(items2, items1)
         ident["f5_offline_identity_at_each_knob_set"], ident["f5_offline_identity_ok"] = f5_offline_identity(items2)
+        ident["t2_vote_fraction_0_vs_stock_vote"] = t2_vote0_vs_stock_vote(items1, items2)
         ver = []
         for knob, hs_, ss_, mk_, vf_, base in (("hs0_ss2", 0.0, 2.0, None, None, None), ("hs1.5_ss0", 1.5, 0.0, None, None, None), ("hs0.5_ss1.5", 0.5, 1.5, None, None, None), ("hs0.25_ss0.5", 0.25, 0.5, None, None, None),
                                                ("hs0.5_ss1.5_mk0.75_vf0", 0.5, 1.5, 0.75, 0.0, "mk0.75_vf0")):

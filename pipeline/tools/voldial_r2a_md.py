@@ -63,7 +63,7 @@ def families_table(f: pd.DataFrame, g3: pd.DataFrame | None, masks: str, pop: st
     return pd.DataFrame(rows).fillna("")
 
 
-def ranked_all_table(ra: pd.DataFrame, pop: str) -> pd.DataFrame:
+def ranked_all_table(ra: pd.DataFrame, pop: str, compact: bool = False) -> pd.DataFrame:
     """ONE ranked list of a population (`ranked_all.csv`): the best setting of every family and the references of every capture, ranked by the leave-one-category-out score.  Rows that are the same configuration
     with the same numbers (for example plain plane closing as the best setting of three families and as the reference) are one row that names all of them."""
     d = ra[ra["pop"] == pop].sort_values("rank")
@@ -85,7 +85,12 @@ def ranked_all_table(ra: pd.DataFrame, pop: str) -> pd.DataFrame:
                      "vs gate": sd(r.get("d_gate"), r.get("d_gate_lo"), r.get("d_gate_hi")), "G1 / G2": f"{yn(r['g1_loco'])} / {yn(r['g2_loco'])}", "G3 (real)": yn(r.get("g3_real")),
                      "grid edge (best / folds)": "; ".join(x for x in (str(r["edges_best"]) if pd.notna(r["edges_best"]) else "", str(r["edges_folds"]) if pd.notna(r["edges_folds"]) else "") if x),
                      "SAM masks score [95 %]": sam, "SAM signed ip / v3b": sam_sg})
-    return pd.DataFrame(rows).sort_values("rank", kind="stable").fillna("")
+    t = pd.DataFrame(rows).sort_values("rank", kind="stable").fillna("")
+    if compact:                       # the table of docs/VOL_DIAL.md section 4: no paired difference to the gate, no SAM signed medians, the grid edges of the best setting only
+        t = t.drop(columns=["vs gate", "SAM signed ip / v3b"])
+        t["grid edge (best / folds)"] = [x.split("; ")[0] for x in t["grid edge (best / folds)"]]
+        t = t.rename(columns={"grid edge (best / folds)": "grid edge of the best setting"})
+    return t
 
 
 def g3_f5_table(g: pd.DataFrame) -> pd.DataFrame:

@@ -1,0 +1,39 @@
+{
+ "set": "EASY",
+ "groups": {
+  "r2a_sam_T2": {
+   "skipped_inapplicable": [],
+   "cells": 92,
+   "scans": 92,
+   "scenes": 46,
+   "categories": 21,
+   "objects": 46,
+   "rungs": [
+    "B"
+   ],
+   "knobs": [
+    "vf0"
+   ],
+   "masks": "sam"
+  },
+  "r2a_sam_T6": {
+   "skipped_inapplicable": [],
+   "cells": 276,
+   "scans": 92,
+   "scenes": 46,
+   "categories": 21,
+   "objects": 46,
+   "rungs": [
+    "B"
+   ],
+   "knobs": [
+    "mk0.5_vf0.1",
+    "mk0.75",
+    "vf0.1"
+   ],
+   "masks": "sam"
+  }
+ },
+ "n_cells": 368,
+ "test_gate": null
+}
