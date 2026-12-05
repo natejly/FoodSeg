@@ -10,7 +10,8 @@
 # scene> <first open-licence scene>", ids of rows.tsv) with the REAL plan / assets / collision links / recipe: a CPU-only low-sample generation (the nightgen2 worker's command via `mf3cap cmd --spp $SPP`; no CUDA: the
 # physics falls back from MPM to Bullet, which is expected here) into $ROOT/smoke/gen; the stock check (exactly one item, plate, seed, recipe flags rot + traj, scale 1.0, the planned asset); the T2 and T6 replays with
 # --settle-only (the sampler replay and EVERY equality check of lowring_batch run, nothing is rendered); then `python -m synth.qa_gate` on the stock scans.  One line per scene: items found, scale, plate size, recipe
-# flags, whether each replay passed, the gate verdict.  Exit 1 on any failure (outputs kept); on success of both scenes its own outputs ($ROOT/smoke) are deleted.  Nobody opens these scans for anything but the checks.
+# flags, whether each replay passed, the T6 camera-path verdict `hemi=` (mf3cap.check_hemi_path on the composed T6 spec; informational, it never fails the smoke), the gate verdict.  Exit 1 on any failure (outputs kept);
+# on success of both scenes its own outputs ($ROOT/smoke) are deleted.  Nobody opens these scans for anything but the checks.
 # A low-sample / Bullet scene can fail the QA gate for reasons that say nothing about the pipeline (c2_smoke.sbatch notes it): SMOKE_GATE_STRICT=0 reports the gate verdict without failing the job.
 #   env: CODE (deployed code dir), SMOKE_SIDS (2 ids), MF3_ROOT (default $S/mf3d), SPP (8), SMOKE_GATE_STRICT (1), MF3_LOCAL=1 + MF3_PYTHON (local tests)
 set -uo pipefail

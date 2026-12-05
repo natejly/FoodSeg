@@ -17,14 +17,18 @@ Commands (all but the renders are CPU; `--out` defaults to $MF3_ROOT):
   begin       --sid S --attempt K --out ROOT [--job J]                              opens / resumes the attempt marker
   stage-ok    --sid S --attempt K --stage gen|T2|T6 --out ROOT                      exit 0 when the marker says the stage finished and its scan exists
   record      --sid S --attempt K --stage gen|T2|T6|qa|variants --rc N --secs N --host H --gpu G --job J --out ROOT     marker + render_times.tsv; prints `ok` or the reason (exit 1)
-  qa          --sid S --attempt K --out ROOT [--rows F]                             capture QA of the three scans -> ROOT/qa/<stock|T2|T6>/<sid>.json; exit 0 only when all three pass
-  variants    --sid S --out ROOT                                                    v3b_nom of the three captures (never deletes raw frames) + frame-count check
+  qa          --sid S --attempt K --out ROOT [--rows F] [--arms T0,T2,T6]           capture QA of the scans of the chosen arms (default: all three; `--arms T0` = the stock scan right after generation, before
+                                                                                    any replay is rendered, with the same checks and gate as the full QA, which later overwrites its record) -> ROOT/qa/<stock|T2|T6>/<sid>.json.
+                                                                                    Exit 0 = every chosen capture passes, 1 = a VERDICT failed, 3 = a check CRASHED (an exception, also one that synth.qa_gate or
+                                                                                    confirmcap turned into a failed check: a bug, never a verdict: the caller must not reject the scene)
+  variants    --sid S --out ROOT                                                    v3b_nom of the three captures (never deletes raw frames) + frame-count check; exit 0 = ok, 1 = a frame-count problem,
+                                                                                    3 = a variant builder CRASHED (an exception)
   finish      --sid S --attempt K --out ROOT                                        done marker (re-verifies QA records and variants)
   reject      --sid S --attempt K --reason TEXT --out ROOT                          moves the attempt's outputs to ROOT/rejected/<sid>.a<K>/ with reason.txt
   dead        --sid S --out ROOT                                                    dead marker after two failed attempts
   lists       --out ROOT --plan PLAN_JSON                                           lists/<all|dev|test>/<capture>.txt, lists/summary.json, lists/FINAL_OK
   status      --out ROOT [--plan PLAN_JSON] [--sids "a b"] [--check]                counts of done / dead / in progress / pending (--check: exit 1 unless every scene has a done or dead marker)
-  smoke-line  --sid S --out DIR [--gate-dir D] [--gate-warn-only]                   one line per smoke scene (items, scale, plate, recipe flags, replays, gate), exit 1 on a failure
+  smoke-line  --sid S --out DIR [--gate-dir D] [--gate-warn-only]                   one line per smoke scene (items, scale, plate, recipe flags, replays, T6 camera-path verdict `hemi=` (informational), gate), exit 1 on a failure
 
 State: ROOT/state/{done/<sid>.json, dead/<sid>.json, attempts/<sid>.<k>.json, render_times.tsv (sid, stage, seconds, host, gpu, attempt, rc; no header)}.
 """
@@ -362,10 +366,30 @@ def run_gate(scan, assets_path, out_dir) -> dict:
     return r
 
 
+def gate_crashes(r: dict) -> dict[str, str]:
+    """The synth.qa_gate checks that CRASHED, name -> message.  `qa_gate.run_scene` never raises: an exception inside one of its checks is recorded as a FAIL named `<fn>_crashed` (message `check crashed: ...`).
+    That is a bug in a check (or an input the gate was not written for), never a verdict on the capture: it is reported as a crash (exit 3), not as a failed gate."""
+    ch = r.get("checks") or {}
+    out: dict[str, str] = {}
+    for k in r.get("failed") or []:
+        msg = str((ch.get(k) or {}).get("msg") or "")
+        if str(k).endswith("_crashed") or msg.startswith("check crashed"):
+            out[str(k)] = msg or "check crashed"
+    return out
+
+
 def check_gate(scan, assets_path, out_dir, gate_fn=None) -> dict:
     r = (gate_fn or run_gate)(scan, assets_path, out_dir)
     st = r.get("status") or r.get("verdict")
-    return {"ok": st != "fail", "status": st, "failed": list(r.get("failed") or []), "warned": list(r.get("warned") or []), "problems": [] if st != "fail" else [f"synth.qa_gate: {r.get('failed')}"]}
+    cr = gate_crashes(r)
+    return {"ok": st != "fail", "status": st, "failed": list(r.get("failed") or []), "warned": list(r.get("warned") or []), "crashed": sorted(cr), "crash_msgs": {k: m[:300] for k, m in cr.items()},
+            "problems": [] if st != "fail" else [f"synth.qa_gate: {r.get('failed')}"]}
+
+
+def mark_gt_pose_crash(r: dict) -> dict:
+    """`confirmcap.check_gt_pose` turns an exception (an import error of the harness, a malformed frame table) into a failed check whose problem starts with `GT pose gate crashed`: that is a crash, not a verdict."""
+    bad = [p for p in r.get("problems") or [] if str(p).startswith("GT pose gate crashed")]
+    return dict(r, crashed=True, error="; ".join(bad)[:400]) if bad else r
 
 
 def check_recipe(gt: dict) -> dict:
@@ -448,7 +472,9 @@ def check_provenance_hemi(arm_gt: dict, stock_gt: dict, n_expected: int = N_FRAM
 
 def qa_capture(row: dict, root, arm: str, attempt: int, tol=IDENTITY_TOL, gate_fn=None, gt_pose_fn=None) -> dict:
     """QA record of ONE capture (arm T0 = `stock`, T2, T6).  status pass iff no check failed; a synth.qa_gate `warn` passes (recorded under `warned`).
-    `failed` lists check names (a gate failure as `gate:<check>`), `reasons` the problems, `recipe_flags` the flags of gt.json."""
+    `failed` lists check names (a gate failure as `gate:<check>`), `reasons` the problems, `recipe_flags` the flags of gt.json.
+    A check that CRASHED (an exception: here, or inside synth.qa_gate / confirmcap.check_gt_pose, which turn it into a failed check) is a BUG, not a verdict: the record gets status `crash` (never `fail`),
+    `crashed` lists those checks (`gate:<fn>_crashed` for the gate) and `crash_errors` their exception texts; the CLI then exits 3 and the sbatch rejects nothing."""
     sid, label = row["sid"], LABEL[arm]
     scan, stock_scan = scan_dir(root, arm, sid), scan_dir(root, "T0", sid)
     gt_pose_fn = gt_pose_fn or cc.check_gt_pose
@@ -459,7 +485,8 @@ def qa_capture(row: dict, root, arm: str, attempt: int, tol=IDENTITY_TOL, gate_f
         try:
             checks[name] = fn()
         except Exception as e:      # noqa: BLE001
-            checks[name] = {"ok": False, "problems": [f"check crashed: {type(e).__name__}: {e}"], "trace": traceback.format_exc()[-600:]}
+            err = f"{type(e).__name__}: {e}"
+            checks[name] = {"ok": False, "crashed": True, "error": err, "problems": [f"check crashed: {err}"], "trace": traceback.format_exc()[-600:]}
 
     gtp = scan / "gt.json"
     gt = read_json_or_none(gtp)
@@ -489,40 +516,70 @@ def qa_capture(row: dict, root, arm: str, attempt: int, tol=IDENTITY_TOL, gate_f
             run("provenance", lambda: check_provenance_hemi(gt, sg))
             run("same_scene", lambda: check_same_scene_spec(ss, at))
             run("hemi_path", lambda: check_hemi_path(at))
-        run("gt_pose", lambda: gt_pose_fn(scan))
+        run("gt_pose", lambda: mark_gt_pose_crash(gt_pose_fn(scan)))
         assets = row.get("assets")
         run("gate", lambda: check_gate(scan, assets, gate_dir(root, label), gate_fn))
     failed: list[str] = []
     warned: list[str] = []
     reasons: list[str] = []
+    crashed: list[str] = []
+    crash_errors: dict[str, str] = {}
     for name, c in checks.items():
         if name == "gate" and "failed" in c:
             warned += [f"gate:{w}" for w in c.get("warned") or []]
+            for g in c.get("crashed") or []:
+                crashed.append(f"gate:{g}")
+                crash_errors[f"gate:{g}"] = (c.get("crash_msgs") or {}).get(g) or "check crashed"
             if not c.get("ok"):
                 failed += [f"gate:{g}" for g in c.get("failed") or []] or ["gate"]
                 reasons += [f"gate: {p}" for p in c.get("problems") or []]
-        elif not c.get("ok"):
-            failed.append(name)
-            reasons += [f"{name}: {p}" for p in (c.get("problems") or ["failed"])]
-    rec.update(status="fail" if failed else "pass", failed=sorted(set(failed)), warned=sorted(set(warned)), reasons=reasons, checks=checks)
+        else:
+            if c.get("crashed"):
+                crashed.append(name)
+                crash_errors[name] = c.get("error") or "; ".join(c.get("problems") or ["crashed"])
+            if not c.get("ok"):
+                failed.append(name)
+                reasons += [f"{name}: {p}" for p in (c.get("problems") or ["failed"])]
+    rec.update(status="crash" if crashed else "fail" if failed else "pass", failed=sorted(set(failed)), warned=sorted(set(warned)), crashed=sorted(set(crashed)), crash_errors=crash_errors,
+               reasons=reasons, checks=checks)
     return rec
 
 
-def qa_scene(row: dict, root, attempt: int, tol=IDENTITY_TOL, gate_fn=None, gt_pose_fn=None) -> dict:
-    """Capture QA of the three scans of one scene; writes ROOT/qa/<stock|T2|T6>/<sid>.json.  `ok` iff all three pass."""
+def parse_arms(arms) -> tuple[str, ...]:
+    """`T0` | `T0,T2,T6` (commas or spaces, any order) or a sequence of arm names -> the arms in the fixed order of ARMS; anything else is refused."""
+    want = [t for t in arms.replace(",", " ").split() if t] if isinstance(arms, str) else list(arms)
+    if not want or [t for t in want if t not in ARMS]:
+        raise Refused(f"--arms must be a non-empty subset of {','.join(ARMS)} (got {arms!r})")
+    return tuple(a for a in ARMS if a in want)
+
+
+def qa_scene(row: dict, root, attempt: int, tol=IDENTITY_TOL, gate_fn=None, gt_pose_fn=None, arms=ARMS) -> dict:
+    """Capture QA of the scans of the chosen `arms` of one scene (default all three; `("T0",)` = the stock scan alone, right after generation); writes ROOT/qa/<stock|T2|T6>/<sid>.json for those arms only
+    (a later call with all three overwrites).  `ok` iff every chosen capture passes; `crashed` lists `<label>/<check>` of the checks that CRASHED (the caller exits 3, never treats it as a verdict)."""
+    arms = parse_arms(arms)
     recs = {}
-    for arm in ARMS:
+    for arm in arms:
         r = qa_capture(row, root, arm, attempt, tol, gate_fn, gt_pose_fn)
         write_json(qa_file(root, LABEL[arm], row["sid"]), r)
         recs[LABEL[arm]] = r
-    return {"sid": row["sid"], "ok": all(r["status"] == "pass" for r in recs.values()), "records": recs}
+    crashed = [f"{lab}/{n}" for lab, r in recs.items() for n in r.get("crashed") or []]
+    return {"sid": row["sid"], "ok": all(r["status"] == "pass" for r in recs.values()), "arms": list(arms), "crashed": crashed, "records": recs}
 
 
 def qa_summary_line(res: dict) -> str:
+    only = "" if tuple(res.get("arms") or ARMS) == ARMS else f" ({'+'.join(LABEL[a] for a in res['arms'])} only)"
+    if res.get("crashed"):
+        return f"qa CRASHED {res['sid']}{only}: {', '.join(res['crashed'])}"
     if res["ok"]:
-        return f"qa pass {res['sid']}"
+        return f"qa pass {res['sid']}{only}"
     bad = "; ".join(f"{lab}: {','.join(r['failed'])}" for lab, r in res["records"].items() if r["status"] != "pass")
-    return f"qa FAIL {res['sid']}: {bad}"
+    return f"qa FAIL {res['sid']}{only}: {bad}"
+
+
+def crash_line(res: dict) -> str:
+    """The single stderr line of a crashed QA (the sbatch logs the last line of the error output): `QA CRASHED <sid>: <label>/<check>: <exception>; ...`."""
+    parts = [f"{lab}/{n}: {(r.get('crash_errors') or {}).get(n, '?')}" for lab, r in res["records"].items() for n in r.get("crashed") or []]
+    return f"QA CRASHED {res['sid']}: " + "; ".join(parts)[:600]
 
 
 # ------------------------------------------------------------------------------------------------------------------------ variants
@@ -789,9 +846,21 @@ def build_lists(root, plan_path, now: float | None = None) -> tuple[dict, list[s
 
 
 # ------------------------------------------------------------------------------------------------------------------------ smoke
+def hemi_verdict(spec: dict) -> str:
+    """The T6 camera-path sanity gates (`check_hemi_path`) on a composed spec, as text for the smoke line: `ok(<numbers>)`, `FAIL(<problems>)` or `CRASH(<exception>)`; informational only."""
+    try:
+        h = check_hemi_path(spec)
+    except Exception as e:      # noqa: BLE001
+        return f"CRASH({type(e).__name__}: {e})"[:200]
+    if h["ok"]:
+        return f"ok(camera z>={h['cam_z_min_m']:.3f} m, rim clearance>={h['rim_clear_min_m']:.3f} m, distance<={h['dist_max_m']:.3f} m)"
+    return f"FAIL({'; '.join(h['problems'])[:240]})"
+
+
 def smoke_scene(root, sid: str, gate_dir_=None, gate_strict: bool = True) -> tuple[bool, str]:
     """One line of the CPU smoke: what the stock generation produced (items, scale, plate, recipe flags) and whether the T2 / T6 `--settle-only` replays passed (composed spec written, no failure log,
     frame counts, nothing dropped); with `gate_dir_` also the verdict of `python -m synth.qa_gate` on the stock scan (its per-scene JSON `<gate_dir_>/<sid>.json`; missing = the gate did not run).
+    When the composed `--settle-only` T6 spec exists its camera-path sanity gates (`check_hemi_path`) are run and the verdict is printed as `hemi=` in the line; it is INFORMATIONAL and never fails the line.
     Bullet physics (no CUDA) is expected here: the physics is not checked."""
     gt = read_json_or_none(scan_dir(root, "T0", sid) / "gt.json")
     spec = read_json_or_none(spec_file(root, "T0", sid))
@@ -812,9 +881,10 @@ def smoke_scene(root, sid: str, gate_dir_=None, gate_strict: bool = True) -> tup
         bad.append(f"container {c.get('kind')}")
     if flags != RECIPE_FLAGS:
         bad.append(f"recipe flags {flags}")
-    rep = {}
+    rep, specs = {}, {}
     for arm in ("T2", "T6"):
         sp, why = read_json_or_none(spec_file(root, arm, sid)), failure_reason_of(root, arm, sid)
+        specs[arm] = sp
         lr = (sp or {}).get("lowring") or {}
         if why:
             rep[arm] = f"FAIL({why[:160]})"
@@ -826,6 +896,7 @@ def smoke_scene(root, sid: str, gate_dir_=None, gate_strict: bool = True) -> tup
             rep[arm] = f"ok({lr.get('n_frames')} frames, {lr.get('n_dropped')} dropped)"
         if rep[arm].startswith("FAIL"):
             bad.append(f"{arm} replay")
+    htxt = f" hemi={hemi_verdict(specs['T6'])}" if specs.get("T6") is not None else ""
     gtxt = ""
     if gate_dir_ is not None:
         g = read_json_or_none(Path(gate_dir_) / f"{sid}.json")
@@ -837,7 +908,7 @@ def smoke_scene(root, sid: str, gate_dir_=None, gate_strict: bool = True) -> tup
             if g.get("status") == "fail" and gate_strict:
                 bad.append(f"gate {g.get('failed')}")
     line = (f"{sid} items={len(items)} scale={scales[0] if len(scales) == 1 else scales} plate={c.get('kind')} outline_radius_cm={100 * r_out:.1f} square={c.get('square')} "
-            f"recipe_flags={','.join(flags or [])} T2={rep['T2']} T6={rep['T6']}{gtxt} => {'OK' if not bad else 'FAIL ' + '; '.join(bad)}")
+            f"recipe_flags={','.join(flags or [])} T2={rep['T2']} T6={rep['T6']}{htxt}{gtxt} => {'OK' if not bad else 'FAIL ' + '; '.join(bad)}")
     return not bad, line
 
 
@@ -882,7 +953,8 @@ def main(argv=None) -> int:
     p.add_argument("--host", default="")
     p.add_argument("--gpu", default="")
     p.add_argument("--job", default="")
-    add("qa", attempt=True, rows=True)
+    p = add("qa", attempt=True, rows=True)
+    p.add_argument("--arms", default=",".join(ARMS), help="the captures to check: T0 (the stock scan alone, right after generation) | T0,T2,T6 (default)")
     add("variants")
     add("finish", attempt=True)
     p = add("reject", attempt=True)
@@ -922,10 +994,13 @@ def main(argv=None) -> int:
             print("ok" if ok else why)
             return 0 if ok else 1
         if a.cmd == "qa":
-            res = qa_scene(load_row(_rows_arg(a), a.sid), a.out, a.attempt)
+            res = qa_scene(load_row(_rows_arg(a), a.sid), a.out, a.attempt, arms=parse_arms(a.arms))
             for lab, r in res["records"].items():
                 print(f"{lab} {r['status'].upper()}" + (f": {', '.join(r['failed'])}" if r["failed"] else "") + (f" (warned: {', '.join(r['warned'])})" if r["warned"] else ""))
             print(qa_summary_line(res))
+            if res["crashed"]:                  # an exception inside a check is a bug, not a verdict: exit 3 (the sbatch stops and rejects nothing)
+                print(crash_line(res), file=sys.stderr)
+                return 3
             return 0 if res["ok"] else 1
         if a.cmd == "variants":
             r = build_variants(a.out, sid_ok(a.sid), log=lambda *x: print(*x, flush=True))
@@ -934,6 +1009,9 @@ def main(argv=None) -> int:
                 print(f"variant FAILED {k}: {v}")
             for p_ in r["problems"]:
                 print(f"variant problem: {p_}")
+            if r["failed"]:                     # `failed` = an exception inside the variant builder (confirmcap.make_variants catches it per variant): a crash, not a verdict -> exit 3
+                print(f"VARIANTS CRASHED {a.sid}: " + "; ".join(f"{k}: {v}" for k, v in r["failed"].items())[:600], file=sys.stderr)
+                return 3
             return 0 if r["ok"] else 1
         if a.cmd == "finish":
             ok, probs = finish_scene(a.out, sid_ok(a.sid), a.attempt)
@@ -972,6 +1050,13 @@ def main(argv=None) -> int:
     except Refused as e:
         print(f"REFUSED: {e}", file=sys.stderr)
         return 2
+    except Exception as e:      # noqa: BLE001
+        if a.cmd not in ("qa", "variants"):
+            raise
+        # an uncaught exception would exit 1 = the code of a failed verdict: make it a crash (3) instead, with the one-line summary as the LAST line of stderr (the sbatch logs it)
+        traceback.print_exc(file=sys.stderr)
+        print(f"{a.cmd.upper()} CRASHED {a.sid}: {type(e).__name__}: {e}"[:600], file=sys.stderr)
+        return 3
     return 2
 
 

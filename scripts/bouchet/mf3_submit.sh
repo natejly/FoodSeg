@@ -1,7 +1,7 @@
 #!/bin/bash
 # MF3D EASY-single: submit the chain.  LOGIN-NODE bash only (NO python); run it on the cluster (through the allowed ssh form) from the deployed code dir:
 #   bash $CODE/scripts/bouchet/mf3_submit.sh $CODE            (CODE = $S/mf3d/code_<sha8>, printed by mf3_deploy.sh)
-# Steps: mf3_prep.sh (layout, plan files, collision links)  ->  mf3_smoke (CPU, 2 scenes)  ->  array mf3_scene (one task per scene, --dependency=afterok:<smoke>, throttle THROTTLE)  ->  mf3_final
+# Steps: mf3_prep.sh (layout, plan files, collision links)  ->  mf3_smoke (CPU, 2 scenes)  ->  array mf3_scene (one task per scene, --dependency=afterok:<smoke> --kill-on-invalid-dep=yes, throttle THROTTLE)  ->  mf3_final
 # (--dependency=afterany:<array>; lists + ctl/DONE).  Variables are exported and passed with `sbatch --export=ALL` (comma lists in --export silently truncate).
 #   SMOKE=0        skip the smoke (the array then has no dependency)
 #   SIDS="s998000 s998001"   canary: an array of exactly those ids (the final job then judges only them and writes no FINAL_OK)
@@ -59,7 +59,9 @@ if [ "$SMOKE" = 1 ]; then
   SMOKE_J=$(sub smoke --export=ALL "$CODE/scripts/bouchet/mf3_smoke.sbatch") || fail "sbatch of the smoke failed"
 fi
 LAST=$((NTASK > 0 ? NTASK - 1 : 0))
-ARR_J=$(sub array --export=ALL "--array=0-$LAST%$THROTTLE" ${SMOKE_J:+--dependency=afterok:$SMOKE_J} "$CODE/scripts/bouchet/mf3_scene.sbatch") || fail "sbatch of the array failed"
+# --kill-on-invalid-dep=yes: a smoke that fails makes the afterok dependency impossible; Slurm then CANCELS the pending array (instead of leaving it pending as DependencyNeverSatisfied), the final job
+# (afterany:<array>) runs and writes an INCOMPLETE ctl/DONE, so the wait ends by itself
+ARR_J=$(sub array --export=ALL "--array=0-$LAST%$THROTTLE" ${SMOKE_J:+--dependency=afterok:$SMOKE_J --kill-on-invalid-dep=yes} "$CODE/scripts/bouchet/mf3_scene.sbatch") || fail "sbatch of the array failed"
 FIN_J=$(sub final --export=ALL --dependency=afterany:$ARR_J "$CODE/scripts/bouchet/mf3_final.sbatch") || fail "sbatch of the final job failed"
 echo "smoke job: ${SMOKE_J:-none}"
 echo "array job: $ARR_J ($NTASK tasks, throttle $THROTTLE)"

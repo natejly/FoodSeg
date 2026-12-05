@@ -323,6 +323,113 @@ def test_qa_cli_exit_codes(root, monkeypatch, capsys):
     assert "T6 FAIL" in capsys.readouterr().out
 
 
+def qa_cli(root, sid="s998000", *extra):
+    return M.main(["qa", "--sid", sid, "--attempt", "0", "--out", str(root), *extra])
+
+
+def test_qa_crash_is_exit_3_and_a_failed_gate_is_exit_1(root, monkeypatch, capsys):
+    """An exception inside a check is a BUG (a systematic one would reject every scene): exit 3, record status `crash`, one stderr line naming the exception.  A failed gate is a verdict: exit 1."""
+    gate_ok = lambda scan, assets, out: {"status": "pass", "failed": [], "warned": []}      # noqa: E731
+    gate_bad = lambda scan, assets, out: {"status": "fail", "failed": ["E2_near_plane"], "warned": []}      # noqa: E731
+    real_hemi = M.check_hemi_path
+    monkeypatch.setattr(M, "run_gate", gate_ok)
+    monkeypatch.setattr(cc, "check_gt_pose", POSE_OK)
+    fx.build_scene(root, "s998000", 999)
+    assert qa_cli(root) == 0
+    capsys.readouterr()
+
+    def crash(spec, n_expected=64):
+        raise KeyError("rings")
+
+    monkeypatch.setattr(M, "check_hemi_path", crash)                                           # a key missing from a real T6 record
+    assert qa_cli(root) == 3
+    cap = capsys.readouterr()
+    assert "T6 CRASH: hemi_path" in cap.out and "stock PASS" in cap.out and "qa CRASHED s998000: T6/hemi_path" in cap.out
+    assert cap.err.strip().splitlines()[-1] == "QA CRASHED s998000: T6/hemi_path: KeyError: 'rings'"
+    q = json.loads(M.qa_file(root, "T6", "s998000").read_text())
+    assert q["status"] == "crash" and q["crashed"] == ["hemi_path"] and q["failed"] == ["hemi_path"] and q["crash_errors"] == {"hemi_path": "KeyError: 'rings'"}
+    assert q["checks"]["hemi_path"]["crashed"] is True and "trace" in q["checks"]["hemi_path"]
+    ok, probs = M.finish_scene(root, "s998000", 0)                                              # a crash record is never a pass: the scene cannot be finished on it
+    assert not ok and any("QA T6: crash" in p_ for p_ in probs)
+    # a crash wins over a failed verdict in the same run (nothing may be rejected on a QA that did not complete)
+    monkeypatch.setattr(M, "run_gate", gate_bad)
+    assert qa_cli(root) == 3
+    assert "T6/hemi_path" in capsys.readouterr().err
+    # the same QA without the crash: the failed gate is exit 1, status fail, nothing crashed
+    monkeypatch.setattr(M, "check_hemi_path", real_hemi)
+    assert qa_cli(root) == 1
+    cap = capsys.readouterr()
+    assert "stock FAIL: gate:E2_near_plane" in cap.out and cap.err == ""
+    for lab in ("stock", "T2", "T6"):
+        q = json.loads(M.qa_file(root, lab, "s998000").read_text())
+        assert q["status"] == "fail" and q["crashed"] == [] and q["failed"] == ["gate:E2_near_plane"]
+    # an exception that escapes the checks (a missing file under qa/, an import error) would exit 1 like a verdict: it is exit 3 as well
+    def boom(*a, **k):
+        raise RuntimeError("boom")
+
+    monkeypatch.setattr(M, "qa_scene", boom)
+    assert qa_cli(root) == 3
+    assert capsys.readouterr().err.strip().splitlines()[-1] == "QA CRASHED s998000: RuntimeError: boom"
+
+
+def test_qa_crashes_inside_the_gate_and_the_pose_gate_are_crashes_too(root):
+    """synth.qa_gate.run_scene never raises (a crashing check becomes a FAIL `<fn>_crashed`) and confirmcap.check_gt_pose turns an exception into a failed check: both are crashes, not verdicts."""
+    fx.build_scene(root, "s998000", 999)
+    gate_cr = lambda scan, assets, out: {"status": "fail", "failed": ["check_x_crashed", "E2_near_plane"], "warned": [],      # noqa: E731
+                                         "checks": {"check_x_crashed": {"status": "fail", "msg": "check crashed: KeyError: 'rim_w'"}, "E2_near_plane": {"status": "fail", "msg": "near plane"}}}
+    res = qa(root, gate=gate_cr)
+    assert res["crashed"] == ["stock/gate:check_x_crashed", "T2/gate:check_x_crashed", "T6/gate:check_x_crashed"] and not res["ok"]
+    q = res["records"]["T6"]
+    assert q["status"] == "crash" and q["crashed"] == ["gate:check_x_crashed"] and "gate:E2_near_plane" in q["failed"] and "KeyError: 'rim_w'" in q["crash_errors"]["gate:check_x_crashed"]
+    assert "gate:check_x_crashed" in M.crash_line(res) and M.qa_summary_line(res).startswith("qa CRASHED s998000")
+    res = qa(root, gate=gate_failing("T2"))                                                     # a plain failed gate: a verdict
+    assert res["crashed"] == [] and res["records"]["T2"]["status"] == "fail" and res["records"]["T2"]["crashed"] == []
+    pose_crash = lambda scan: {"ok": False, "problems": ["GT pose gate crashed: ImportError: cannot import name check_scan"]}      # noqa: E731
+    res = M.qa_scene(row_of(root), root, 0, gate_fn=GATE_PASS, gt_pose_fn=pose_crash)
+    assert res["crashed"] == ["stock/gt_pose", "T2/gt_pose", "T6/gt_pose"] and all(r["status"] == "crash" for r in res["records"].values())
+    pose_bad = lambda scan: {"ok": False, "problems": ["GT pose gate: 0.5 m, 3 deg"]}      # noqa: E731
+    res = M.qa_scene(row_of(root), root, 0, gate_fn=GATE_PASS, gt_pose_fn=pose_bad)             # a real pose verdict
+    assert res["crashed"] == [] and all(r["status"] == "fail" and r["failed"] == ["gt_pose"] for r in res["records"].values())
+
+
+def test_qa_arms_t0_checks_the_stock_scan_alone_with_the_same_gate(root, monkeypatch, capsys):
+    """`qa --arms T0` right after generation: the stock checks and the SAME gate call as the full QA, record qa/stock/<sid>.json only; the full QA later runs everything and overwrites it."""
+    gate_calls: list = []
+
+    def gate(scan, assets, out):
+        gate_calls.append((Path(scan).parent.parent.name, str(assets), str(out)))
+        return {"status": "pass", "failed": [], "warned": ["H1_colour"]}
+
+    monkeypatch.setattr(M, "run_gate", gate)
+    monkeypatch.setattr(cc, "check_gt_pose", POSE_OK)
+    sid = "s998000"
+    fx.build_scene(root, sid, 999, arms=("T0",))                                                # only the generation exists: no T2 / T6 scan, no replay spec
+    assert qa_cli(root, sid, "--arms", "T0") == 0
+    out = capsys.readouterr().out
+    assert "stock PASS" in out and "T2" not in out and "T6" not in out and out.strip().splitlines()[-1] == "qa pass s998000 (stock only)"
+    assert M.qa_file(root, "stock", sid).exists() and not M.qa_file(root, "T2", sid).exists() and not M.qa_file(root, "T6", sid).exists()
+    first = json.loads(M.qa_file(root, "stock", sid).read_text())
+    assert first["status"] == "pass" and set(first["checks"]) >= {"files", "seed", "recipe_flags", "stock_gen", "gt_pose", "gate"} and first["warned"] == ["gate:H1_colour"]
+    assert len(gate_calls) == 1 and gate_calls[0][0] == "gen" and gate_calls[0][1].endswith("assets_easy.jsonl") and gate_calls[0][2] == str(root / "qa_gate" / "stock")
+    fx.build_scene(root, sid, 999, arms=("T2", "T6"))                                           # the replays are rendered later: the full QA covers all three and overwrites the stock record
+    assert qa_cli(root, sid) == 0
+    assert capsys.readouterr().out.strip().splitlines()[-1] == "qa pass s998000"
+    full = json.loads(M.qa_file(root, "stock", sid).read_text())
+    assert [c[0] for c in gate_calls] == ["gen", "gen", "T2", "T6"] and gate_calls[1] == gate_calls[0]          # the full QA applies the identical gate call to the stock scan
+    assert {k: full[k] for k in ("status", "failed", "warned", "crashed", "reasons", "seed", "attempt")} == {k: first[k] for k in ("status", "failed", "warned", "crashed", "reasons", "seed", "attempt")}
+    assert set(full["checks"]) == set(first["checks"]) and M.qa_file(root, "T2", sid).exists() and M.qa_file(root, "T6", sid).exists()
+    # a stock verdict failure: exit 1 with the reason on the last line; a crash: exit 3
+    fx.build_scene(root, "s998001", 999, arms=("T0",), n_items=0)
+    assert qa_cli(root, "s998001", "--arms", "T0") == 1
+    assert capsys.readouterr().out.strip().splitlines()[-1].startswith("qa FAIL s998001 (stock only): stock: stock_gen")
+    monkeypatch.setattr(M, "run_gate", lambda scan, assets, out: (_ for _ in ()).throw(RuntimeError("gate bug")))
+    assert qa_cli(root, "s998000", "--arms", "T0") == 3
+    assert capsys.readouterr().err.strip().splitlines()[-1] == "QA CRASHED s998000: stock/gate: RuntimeError: gate bug"
+    # arms are validated; a subset in any spelling keeps the fixed order
+    assert qa_cli(root, "s998000", "--arms", "T9") == 2 and qa_cli(root, "s998000", "--arms", "") == 2
+    assert M.parse_arms("T6,T0") == ("T0", "T6") and M.parse_arms(("T0",)) == ("T0",) and M.parse_arms("T0 T2 T6") == M.ARMS
+
+
 # ------------------------------------------------------------------------------------------------------------------------ variants, finish, reject
 def fake_make(short=None, calls=None):
     def make(gen_root, label, sids, var_root, variants, delete_raw=False, log=print):
@@ -358,6 +465,32 @@ def test_variants_frame_count_mismatch_is_reported(root):
     fx.build_scene(root, "s998000", 999)
     r = M.build_variants(root, "s998000", make=fake_make(short="T6"))
     assert not r["ok"] and any("T6" in p and "3 depth frames, the base scan has 64" in p for p in r["problems"])
+
+
+def test_variants_exit_3_on_a_crash_and_1_on_a_problem(root, monkeypatch, capsys):
+    """`failed` of build_variants = an exception inside the variant builder (confirmcap.make_variants catches it per variant): a crash, exit 3.  A frame-count problem is a verdict: exit 1."""
+    sid = "s998000"
+    fx.build_scene(root, sid, 999)
+    args = ["variants", "--sid", sid, "--out", str(root)]
+    monkeypatch.setattr(cc, "make_variants", lambda *a, **k: {"made": [], "skipped": [], "failed": {f"{sid}:v3b_nom": "KeyError: 'rim_w'"}})
+    assert M.main(args) == 3
+    cap = capsys.readouterr()
+    assert f"variant FAILED {sid}:v3b_nom: KeyError: 'rim_w'" in cap.out
+    assert cap.err.strip().splitlines()[-1] == f"VARIANTS CRASHED {sid}: {sid}:v3b_nom: KeyError: 'rim_w'"
+
+    def boom(*a, **k):
+        raise ImportError("no module named eval.lidarsim_make")                                # escapes build_variants
+
+    monkeypatch.setattr(cc, "make_variants", boom)
+    assert M.main(args) == 3
+    assert capsys.readouterr().err.strip().splitlines()[-1] == f"VARIANTS CRASHED {sid}: ImportError: no module named eval.lidarsim_make"
+    monkeypatch.setattr(cc, "make_variants", fake_make(short="T6"))
+    assert M.main(args) == 1                                                                 # the T6 variant has 3 frames instead of 64: a verdict
+    cap = capsys.readouterr()
+    assert "variant problem: v3b_nom/T6: 3 depth frames, the base scan has 64" in cap.out and cap.err == ""
+    shutil.rmtree(root / "var" / "v3b_nom" / "T6" / sid)
+    monkeypatch.setattr(cc, "make_variants", fake_make())
+    assert M.main(args) == 0 and capsys.readouterr().err == ""
 
 
 def test_finish_scene_writes_done_marker_only_for_a_fully_passing_scene(root):
@@ -500,6 +633,32 @@ def test_smoke_line(root):
     assert not ok and "T6=FAIL(RuntimeError: lowring replay does not reproduce" in line
 
 
+def test_smoke_line_reports_the_t6_camera_path_verdict_without_failing_on_it(root):
+    sid = "s998000"
+    fx.build_scene(root, sid, 999, arms=("T0",))
+    for arm in ("T2", "T6"):
+        fx.write_capture(root, arm, sid, seed=999)
+        for sub in ("scans", "raw"):
+            shutil.rmtree(root / arm / sub)
+    ok, line = M.smoke_scene(root, sid)
+    assert ok and re.search(r"T6=ok\(64 frames, 0 dropped\) hemi=ok\(camera z>=0\.\d{3} m, rim clearance>=0\.\d{3} m, distance<=0\.\d{3} m\) => OK", line), line
+    spec_p = root / "T6" / "specs" / sid / "spec.json"
+    good = json.loads(spec_p.read_text())
+    bad = json.loads(spec_p.read_text())
+    bad["lowring"]["rings"] = [1, 2, 3]                                                         # a camera-path problem that the replay checks (frame count, dropped) do not see
+    spec_p.write_text(json.dumps(bad))
+    ok, line = M.smoke_scene(root, sid)
+    assert ok and "T6=ok(64 frames, 0 dropped) hemi=FAIL(ring layout [1, 2, 3] != [14, 14, 14, 12, 10]) => OK" in line     # reported, the smoke is not failed on it
+    broken = json.loads(json.dumps(good))
+    broken["container"] = {}                                                                    # a spec the check cannot read: reported as a crash of the check, still not a smoke failure
+    spec_p.write_text(json.dumps(broken))
+    ok, line = M.smoke_scene(root, sid)
+    assert ok and "hemi=CRASH(KeyError: 'H')" in line and line.endswith("=> OK")
+    spec_p.unlink()                                                                             # no composed T6 spec: no hemi verdict, the replay check fails the line as before
+    ok, line = M.smoke_scene(root, sid)
+    assert not ok and "hemi=" not in line and "T6=FAIL(no composed spec)" in line
+
+
 # ------------------------------------------------------------------------------------------------------------------------ the scripts
 def test_bash_n_on_every_new_script():
     for f in NEW_FILES:
@@ -556,8 +715,10 @@ def test_submit_dry_run_prints_the_chain(tmp_path):
     root = S / "mf3d"
     assert f"DRY: bash {code}/scripts/bouchet/mf3_prep.sh {code}" in out
     assert f"DRY: sbatch --parsable --export=ALL {code}/scripts/bouchet/mf3_smoke.sbatch" in out
-    assert f"DRY: sbatch --parsable --export=ALL --array=0-3%12 --dependency=afterok:<smoke_job> {code}/scripts/bouchet/mf3_scene.sbatch" in out
+    # a failed smoke cancels the pending array (--kill-on-invalid-dep=yes); the final job (afterany the array) then runs and writes an INCOMPLETE ctl/DONE
+    assert f"DRY: sbatch --parsable --export=ALL --array=0-3%12 --dependency=afterok:<smoke_job> --kill-on-invalid-dep=yes {code}/scripts/bouchet/mf3_scene.sbatch" in out
     assert f"DRY: sbatch --parsable --export=ALL --dependency=afterany:<array_job> {code}/scripts/bouchet/mf3_final.sbatch" in out
+    assert out.count("--kill-on-invalid-dep") == 1                                               # on the array only: not on the smoke, not on the final job
     assert "scenes 4" in out and "(s998000 s998002)" in out                                  # the first MetaFood3D scene and the first open-licence scene
     assert f'bash scripts/tools/cluster_wait.sh --prefix mf3_ --marker "{root}/ctl/DONE" --fail-marker "{root}/FAILED"' in out
     assert out.count("sbatch --parsable") == 3 and not root.exists()                           # nothing created, nothing submitted
@@ -565,6 +726,7 @@ def test_submit_dry_run_prints_the_chain(tmp_path):
     r = run_sh([REPO / "scripts/bouchet/mf3_submit.sh", code], {"DRY": "1", "S": str(S), "SMOKE": "0", "THROTTLE": "5"})
     out = r.stdout + r.stderr
     assert "mf3_smoke" not in out.replace("smoke 0", "") and f"--array=0-3%5 {code}/scripts/bouchet/mf3_scene.sbatch" in out and "afterok" not in out
+    assert "kill-on-invalid-dep" not in out                                                      # no smoke dependency, nothing to kill on
     r = run_sh([REPO / "scripts/bouchet/mf3_submit.sh", code], {"DRY": "1", "S": str(S), "SIDS": "s998001 s998003", "SMOKE_SIDS": "s998001 s998002"})
     out = r.stdout + r.stderr
     assert "--array=0-1%12" in out and "(s998001 s998002)" in out and "canary: s998001 s998003" in out
@@ -681,7 +843,11 @@ def load_assets(p):
     return {}
 def run_scene(scan_dir, assets=None, thresh=None, checks=None):
     gt = json.loads((Path(scan_dir) / "gt.json").read_text())
-    bad = f"gate@{Path(scan_dir).parent.parent.name}@{Path(scan_dir).name}@{gt['provenance']['seed']}" in os.environ.get("MF3_FAKE", "").split(",")
+    key = f"{Path(scan_dir).parent.parent.name}@{Path(scan_dir).name}@{gt['provenance']['seed']}"
+    mode = os.environ.get("MF3_FAKE", "").split(",")
+    if f"gate_crash@{key}" in mode:                       # an exception inside the gate: a crash of the QA, not a verdict
+        raise RuntimeError("fake gate crash")
+    bad = f"gate@{key}" in mode
     return {"scene": Path(scan_dir).name, "status": "fail" if bad else "pass", "failed": ["E2_near_plane"] if bad else [], "warned": ["H1_colour"]}
 def main():
     import sys
@@ -704,6 +870,8 @@ FAKE_REFINALIZE = '''
 import json, os
 from pathlib import Path
 def build(scan_dir, raw_dir, out, seed=0, sets=None):
+    if f"variants_crash@{Path(scan_dir).name}" in os.environ.get("MF3_FAKE", "").split(","):
+        raise RuntimeError("fake variants crash")
     assert Path(raw_dir, "frame_000000.npz").exists()          # the kept raw frames are the input
     n = sum(1 for ln in (Path(scan_dir) / "frames.jsonl").read_text().splitlines() if ln.strip())
     for sub, ext in (("depth", "f32"), ("smooth_depth", "f32"), ("conf", "u8")):
@@ -834,6 +1002,137 @@ def test_scene_flow_happy_path_and_resume(tmp_path):
     assert json.loads(M.done_file(root, sid).read_text())["attempt"] == 0
 
 
+def scene_run(tmp_path, code, k=0, fake="", extra=None):
+    """One mf3_scene.sbatch task on the fake code tree (see scene_env) -> CompletedProcess (stdout holds the log)."""
+    return subprocess.run(["bash", str(REPO / "scripts/bouchet/mf3_scene.sbatch")], env=dict(os.environ, **scene_env(tmp_path, code, k, fake, extra)), capture_output=True, text=True, timeout=120)
+
+
+def scene_calls(tmp_path, sid):
+    return [c.split()[0] + "@" + c.split()[2] for c in calls(tmp_path) if c.split()[1] == sid]
+
+
+def test_stock_qa_runs_before_the_replays_and_a_failed_stock_scan_costs_no_replay(tmp_path):
+    root = tmp_path / "S" / "mf3d"
+    fx.write_plan(root, ["s998000", "s998001"])
+    code = make_fake_code(tmp_path)
+    # the stock scan of attempt 0 (seed 999) fails the gate: rejected right after generation, attempt 1 (seed 1999) renders T0, T2, T6
+    r = scene_run(tmp_path, code, 0, "gate@gen@s998000@999")
+    assert r.returncode == 0 and M.scene_state(root, "s998000") == "done", r.stdout
+    assert scene_calls(tmp_path, "s998000") == ["T0@999", "T0@1999", "T2@1999", "T6@1999"]        # no T2 / T6 render for the failed stock scan
+    reason = (root / "rejected" / "s998000.a0" / "reason.txt").read_text()
+    assert "qa FAIL s998000 (stock only): stock: gate:E2_near_plane" in reason
+    rej = root / "rejected" / "s998000.a0"
+    assert (rej / "gen" / "scans" / "s998000" / "gt.json").exists() and (rej / "qa" / "stock" / "s998000.json").exists() and (rej / "qa_gate" / "stock" / "s998000.json").exists()       # the stock outputs moved
+    assert not (rej / "T2").exists() and not (rej / "T6").exists()                                # nothing of the replays ever existed
+    assert json.loads((rej / "qa" / "stock" / "s998000.json").read_text())["failed"] == ["gate:E2_near_plane"]
+    assert "qa0 s998000 a0: rc=1" in r.stdout and "qa0 s998000 a1: rc=0" in r.stdout and "attempt 0 FAILED: qa FAIL s998000 (stock only)" in r.stdout
+    assert json.loads(M.done_file(root, "s998000").read_text())["attempt"] == 1 and not (root / "state" / "STOP").exists()
+    a1 = M.read_attempt(root, "s998000", 1)
+    assert set(a1["stages"]) == {"gen", "T2", "T6", "qa", "variants"} and all(v["ok"] for v in a1["stages"].values())       # no extra stage name: the resume logic is untouched
+    assert all(json.loads(M.qa_file(root, lab, "s998000").read_text())["attempt"] == 1 for lab in M.LABELS)                  # the full QA overwrote the stock record
+    # both attempts fail the stock gate: dead after two T0 renders and no replay at all
+    r = scene_run(tmp_path, code, 1, "gate@gen@s998001@999,gate@gen@s998001@1999")
+    assert r.returncode == 0 and M.scene_state(root, "s998001") == "dead" and scene_calls(tmp_path, "s998001") == ["T0@999", "T0@1999"], r.stdout
+    assert "E2_near_plane" in json.loads(M.dead_file(root, "s998001").read_text())["reason"]
+
+
+def test_a_crashed_qa_or_variants_step_stops_the_array_and_rejects_nothing(tmp_path):
+    root = tmp_path / "S" / "mf3d"
+    sids = ["s998000", "s998001", "s998002", "s998003"]
+    fx.write_plan(root, sids)
+    code = make_fake_code(tmp_path)
+    stop = root / "state" / "STOP"
+
+    def open_scene(sid, stages):
+        """nothing rejected, nothing done / dead, the attempt is still running at the stages given, the next plan step is the same attempt"""
+        assert not (root / "rejected").exists() and not M.done_file(root, sid).exists() and not M.dead_file(root, sid).exists()
+        m = M.read_attempt(root, sid, 0)
+        assert m["status"] == "running" and M.plan_step(root, sid) == "run 0" and M.scene_state(root, sid) == "in_progress"
+        assert {k for k, v in m["stages"].items() if v["ok"]} == set(stages)
+
+    # (a) the QA of the stock scan crashes (the gate raises): no replay is rendered, STOP is written, the scene stays open
+    r = scene_run(tmp_path, code, 0, "gate_crash@gen@s998000@999")
+    assert r.returncode == 0 and stop.exists() and scene_calls(tmp_path, "s998000") == ["T0@999"], r.stdout
+    assert "qa0 s998000 a0 CRASHED (rc=3): QA CRASHED s998000: stock/gate: RuntimeError: fake gate crash" in r.stdout and "STOP written" in r.stdout and "FAILED" not in r.stdout
+    open_scene("s998000", ["gen"])
+    # a task that starts while STOP exists touches nothing
+    r = scene_run(tmp_path, code, 1)
+    assert r.returncode == 0 and "STOP file present" in r.stdout and scene_calls(tmp_path, "s998001") == [] and not (root / "state" / "attempts" / "s998001.0.json").exists()
+    # the resubmission (STOP removed, bug fixed) resumes: the generation is not rendered again, the stock QA runs, then the replays and the rest
+    stop.unlink()
+    r = scene_run(tmp_path, code, 0)
+    assert M.scene_state(root, "s998000") == "done" and scene_calls(tmp_path, "s998000") == ["T0@999", "T2@999", "T6@999"], r.stdout
+    assert "gen of s998000 a0 already finished: skipped" in r.stdout and "qa0 s998000 a0: rc=0" in r.stdout and json.loads(M.done_file(root, "s998000").read_text())["attempt"] == 0
+    # (b) the full QA crashes after the replays were rendered: STOP, the scene stays open with its renders; the resubmission redoes only the QA and the variants
+    r = scene_run(tmp_path, code, 1, "gate_crash@T6@s998001@999")
+    assert r.returncode == 0 and stop.exists() and scene_calls(tmp_path, "s998001") == ["T0@999", "T2@999", "T6@999"], r.stdout
+    assert "qa s998001 a0 CRASHED (rc=3): QA CRASHED s998001: T6/gate: RuntimeError: fake gate crash" in r.stdout
+    open_scene("s998001", ["gen", "T2", "T6"])
+    assert json.loads(M.qa_file(root, "T6", "s998001").read_text())["status"] == "crash" and (root / "T6" / "scans" / "s998001" / "gt.json").exists()
+    stop.unlink()
+    r = scene_run(tmp_path, code, 1)
+    assert M.scene_state(root, "s998001") == "done" and scene_calls(tmp_path, "s998001") == ["T0@999", "T2@999", "T6@999"], r.stdout          # no render was repeated
+    assert json.loads(M.done_file(root, "s998001").read_text())["attempt"] == 0 and all(json.loads(M.qa_file(root, lab, "s998001").read_text())["status"] == "pass" for lab in M.LABELS)
+    # (c) the variant builder crashes: STOP, open, the QA records are kept; the resubmission builds the variants
+    r = scene_run(tmp_path, code, 2, "variants_crash@s998002")
+    assert r.returncode == 0 and stop.exists() and "variants s998002 a0 CRASHED (rc=3): VARIANTS CRASHED s998002: s998002:v3b_nom: RuntimeError: fake variants crash" in r.stdout, r.stdout
+    open_scene("s998002", ["gen", "T2", "T6", "qa"])
+    stop.unlink()
+    r = scene_run(tmp_path, code, 2)
+    assert M.scene_state(root, "s998002") == "done" and scene_calls(tmp_path, "s998002") == ["T0@999", "T2@999", "T6@999"] and M.verify_variants(root, "s998002") == [], r.stdout
+    # a verdict failure keeps its behaviour: the failed gate of a replay is rejected and retried, no STOP
+    r = scene_run(tmp_path, code, 3, "gate@T2@s998003@999")
+    assert M.scene_state(root, "s998003") == "done" and json.loads(M.done_file(root, "s998003").read_text())["attempt"] == 1 and not stop.exists(), r.stdout
+    assert "gate:E2_near_plane" in (root / "rejected" / "s998003.a0" / "reason.txt").read_text()
+
+
+def make_timeout_shim(tmp_path):
+    """A `timeout` that is the real one for everything but the replay renders (`--lowring` in the command): those 'are killed' at once with the exit code of $FAKE_TIMEOUT_RC (124 by default) after
+    logging the command line (with the timeout they were given)."""
+    bindir = tmp_path / "shim"
+    bindir.mkdir()
+    shim = bindir / "timeout"
+    shim.write_text(f"""#!/bin/bash
+case " $* " in
+  *" --lowring "*) echo "$*" >> "{tmp_path}/timeouts.log"; exit ${{FAKE_TIMEOUT_RC:-124}};;
+esac
+exec {shutil.which("timeout")} "$@"
+""")
+    shim.chmod(0o755)
+    return f"{bindir}:{os.environ['PATH']}"
+
+
+def timeouts_given(tmp_path):
+    p = tmp_path / "timeouts.log"
+    return [int(m.group(1)) for m in re.finditer(r"--kill-after=60 (\d+)m", p.read_text())] if p.exists() else []
+
+
+def test_a_kill_by_a_timeout_cut_short_by_the_wall_time_leaves_the_scene_open(tmp_path):
+    root = tmp_path / "S" / "mf3d"
+    fx.write_plan(root, ["s998000", "s998001", "s998002"])
+    code = make_fake_code(tmp_path)
+    path = make_timeout_shim(tmp_path)
+    user = {"USER": os.environ.get("USER") or "tester"}
+    # WALL_MIN=40: the remaining wall time cuts the stage timeout below TMAX_MIN (45): the kill is out of wall time, not a failure of the attempt
+    r = scene_run(tmp_path, code, 0, "", {"PATH": path, "WALL_MIN": "40", **user})
+    tm = timeouts_given(tmp_path)
+    assert r.returncode == 0 and len(tm) == 1 and 8 <= tm[0] < 45, (tm, r.stdout)
+    assert "T2 s998000 a0: rc=124" in r.stdout and f"out of wall time (timeout {tm[0]}m < TMAX_MIN 45m)" in r.stdout and "FAILED" not in r.stdout
+    m = M.read_attempt(root, "s998000", 0)
+    assert m["status"] == "running" and set(m["stages"]) == {"gen"} and M.plan_step(root, "s998000") == "run 0"        # the killed stage is not recorded, nothing is rejected
+    assert not (root / "rejected").exists() and not (root / "state" / "STOP").exists() and scene_calls(tmp_path, "s998000") == ["T0@999"]
+    r = scene_run(tmp_path, code, 0)                                                              # the resubmission (no kill this time) resumes at T2
+    assert M.scene_state(root, "s998000") == "done" and scene_calls(tmp_path, "s998000") == ["T0@999", "T2@999", "T6@999"], r.stdout
+    # the full wall time: the timeout IS TMAX_MIN, a kill is a failure of the attempt as before (rejected, retried, dead after two)
+    n0 = len(timeouts_given(tmp_path))
+    r = scene_run(tmp_path, code, 1, "", {"PATH": path, **user})
+    assert M.scene_state(root, "s998001") == "dead" and timeouts_given(tmp_path)[n0:] == [45, 45], r.stdout
+    assert "T2: no scan (exit 124)" in (root / "rejected" / "s998001.a0" / "reason.txt").read_text()
+    # a 137 after a short run (killed from outside, e.g. out of memory) is a real failure even with a shortened timeout
+    r = scene_run(tmp_path, code, 2, "", {"PATH": path, "WALL_MIN": "40", "FAKE_TIMEOUT_RC": "137", **user})
+    assert M.scene_state(root, "s998002") == "dead" and "out of wall time" not in r.stdout, r.stdout
+
+
 def test_run_gate_calls_the_real_synth_qa_gate(root):
     pytest.importorskip("synth.qa_gate")
     fx.build_scene(root, "s998000", 999, arms=("T0",))
@@ -866,7 +1165,7 @@ def test_smoke_flow_on_a_fake_code_tree(tmp_path):
     assert rc == 0 and "SMOKE OK" in out, out
     lines = [ln for ln in out.splitlines() if ln.startswith(("s998000 items", "s998002 items"))]
     assert len(lines) == 2 and all("items=1 scale=1.0 plate=plate" in ln and "recipe_flags=rot,traj" in ln and "T2=ok(32 frames, 0 dropped)" in ln and "T6=ok(64 frames, 0 dropped)" in ln
-                                   and "=> OK" in ln for ln in lines), lines
+                                   and "hemi=ok(camera z>=" in ln and "=> OK" in ln for ln in lines), lines
     root, log = runs["ok"][1], runs["ok"][2]
     assert not (root / "smoke").exists()                                                         # deleted on success
     cl = log.read_text().splitlines()
