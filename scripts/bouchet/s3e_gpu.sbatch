@@ -4,11 +4,11 @@
 #SBATCH --partition=gpu_h100
 #SBATCH --gres=gpu:1
 #SBATCH --nice=500
-#SBATCH --cpus-per-task=8
+#SBATCH --cpus-per-task=6
 #SBATCH --mem=48G
 #SBATCH --time=03:30:00
 #SBATCH --output=/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/s3deasy/logs/%x-%j.out
-# GPU job of track MAIN/s3deasy (docs/S3D_EASY.md 0.9.4): SAM 3 Objects, `pm` pointmap mode, on every view of VIEWS without an output yet, with the UNMODIFIED runner pipeline/eval/splat_s3d/run_sam3d.py (env $P/envs/sam3d,
+# GPU job of track MAIN/s3deasy (docs/S3D_EASY.md 0.9.4; 6 CPUs per GPU: the limit of the gpu_h200 partition): SAM 3 Objects, `pm` pointmap mode, on every view of VIEWS without an output yet, with the UNMODIFIED runner pipeline/eval/splat_s3d/run_sam3d.py (env $P/envs/sam3d,
 # the call of scripts/bouchet/splat_s3d_gpu.sbatch).  ONE GPU job of this track at a time; logged in COORDINATION.md before submission.
 #   env: CODE (deployed tree)  VIEWS (directory of view npz)  OUT (output directory, shared by the smoke job and the full job: finished views are skipped)  NAME (marker name)
 #        SCENES (optional comma list: run only the views of these scenes, through a directory of symbolic links = the smoke test)  CHECK (1: after the run, require a finite closed mesh for 95 % of the views, else exit 3)
