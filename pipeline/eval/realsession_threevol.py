@@ -300,6 +300,8 @@ def readout_rows(session: dict, fetch: Path) -> list[dict]:
                 if row["valid_volume"]:
                     for k, v in (("err_stock_pct", row["stock_ml"]), ("err_carve_pct", row["carve_ml"]), ("err_plane_pct", row["plane_ml"])):
                         row[k] = RS.pct(v, row["vol_truth_ml"])
+                for k in ("stock", "carve", "plane"):
+                    row[f"abs_err_{k}_pct"] = None if row[f"err_{k}_pct"] is None else abs(row[f"err_{k}_pct"])
                 rows.append(row)
     return rows
 
@@ -377,7 +379,7 @@ def markdown(rows: list[dict], summ: dict, label: str, primary_order: str | None
 
 
 ROW_FIELDS = ["order", "scan_folder", "plate_id", "mode", "repeat", "scan_valid", "item_id", "food_name", "shape_class", "vol_truth_ml", "valid_volume", "pred_name", "pred_item_id", "stock_ml", "carve_ml",
-              "plane_ml", "err_stock_pct", "err_carve_pct", "err_plane_pct", "gate_estimator", "sigma_mm", "carve_available", "identity_ok", "envelope_ml", "footprint_cm2", "height_mm", "height_med_mm", "kind", "status"]
+              "plane_ml", "err_stock_pct", "err_carve_pct", "err_plane_pct", "abs_err_stock_pct", "abs_err_carve_pct", "abs_err_plane_pct", "gate_estimator", "sigma_mm", "carve_available", "identity_ok", "envelope_ml", "footprint_cm2", "height_mm", "height_med_mm", "kind", "status"]
 
 
 def write_readout(session: dict, fetch: Path, out: Path, label: str = "session", boot: int | None = None, seed: int | None = None, primary_order: str | None = None) -> dict:

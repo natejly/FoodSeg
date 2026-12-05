@@ -135,6 +135,24 @@ def test_an_empty_rerun_or_chain_is_not_an_identity_pass():
     assert T.cell_items(chain([]), {"items": [ritem(0, 1.0, 1.0, 1.0)]})[1]["identity_ok"] is False
 
 
+REAL_RUNS = REPO / "results" / "famm" / "real"
+
+
+@pytest.mark.skipif(not (REAL_RUNS / "auto" / "runs" / "FROZEN1" / "real" / "20261017_212836_scan.json").exists(), reason="results/famm/real not present")
+@pytest.mark.parametrize("sub", ["auto", "m"])
+def test_the_identity_check_reads_the_files_the_real_runner_wrote(sub):
+    """The field names the readout joins on (item id, volume_pipeline_ml, volume_envelope_ml, support.carve.used) are those of the committed result files of the two real scans, both orders: a re-run that
+    reproduces the chain (the forced carve = the chain's volume, where the committed gate chose carving) passes, one envelope off by 1 % does not."""
+    for scan in ("20261017_212836_scan", "20261017_213105_scan"):
+        j = json.loads((REAL_RUNS / sub / "runs" / "FROZEN1" / "real" / f"{scan}.json").read_text())
+        assert j["support"]["carve"]["used"] is True                                          # the committed gate chose carving on both real scans (docs/CORRECTION_REFIT.md F.3)
+        raw = {"items": [ritem(it["id"], it["volume_pipeline_ml"], 0.9 * it["volume_envelope_ml"], it["volume_envelope_ml"]) for it in j["items"]]}
+        items, chk = T.cell_items(j, raw)
+        assert chk["identity_ok"] and chk["n_chain"] == len(j["items"]) == 2 and [i["stock_ml"] for i in items] == [it["volume_pipeline_ml"] for it in j["items"]]
+        raw["items"][0]["volume_envelope_ml"] *= 1.01
+        assert T.cell_items(j, raw)[1]["identity_ok"] is False
+
+
 # ------------------------------------------------------------------------------------------------------------ the two re-runs: which inputs, under which setting
 @pytest.fixture
 def rerun_env(tmp_path, monkeypatch):
@@ -480,7 +498,8 @@ def test_the_table_joins_the_matched_item_with_its_three_volumes(tmp_path):
     md = (out / "THREE_VOLUMES.md").read_text()
     assert "no claim attached" in md and "## masks-first order (primary order (A3))" in md and "## automatic order (sensitivity order (A3))" in md and "exploratory" in md
     lines = list(csv.DictReader((out / "three_volumes.csv").open()))
-    assert len(lines) == 48 and set(T.ROW_FIELDS) >= {"stock_ml", "carve_ml", "plane_ml", "height_med_mm", "identity_ok", "status"}
+    assert len(lines) == 48 and set(T.ROW_FIELDS) >= {"stock_ml", "carve_ml", "plane_ml", "height_med_mm", "identity_ok", "status", "abs_err_stock_pct", "abs_err_carve_pct", "abs_err_plane_pct"}
+    assert float(lines[0]["abs_err_plane_pct"]) == pytest.approx(abs(float(lines[0]["err_plane_pct"])))                 # the signed and the absolute error of every estimator are columns
     assert json.loads((out / "three_volumes.json").read_text())["counts"]["automatic/free"]["used"] == 6
 
 
