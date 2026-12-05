@@ -1,0 +1,213 @@
+{
+ "checked_at": "2026-12-05 09:05:05 CST",
+ "note": "The first run of these checks was made by the scoring worker on 2026-12-05 at 08:52 CST, before the scorer ran. This file repeats them on the unchanged collected files after the scoring (the items files have the sha256 of results/voldial/test/meta.json); counts, hashes and cell metadata only.",
+ "freeze_commit": "9885bb870469e8c07cf56f105cdae70492c11be9",
+ "frozen": {
+  "file": "results/voldial/frozen.json",
+  "sha256": "216ba49195b112ac77617d6157141b54c3b57e0cf5dae0f27115047675976442",
+  "sha256_of_blob_in_freeze_commit": "216ba49195b112ac77617d6157141b54c3b57e0cf5dae0f27115047675976442",
+  "git_diff_bytes_against_freeze_commit": 0,
+  "byte_identical": true
+ },
+ "scorer": {
+  "module": "pipeline/eval/voldial_test.py",
+  "sha256": "fa8e9e4104f1c4d6ce11f166cd5717f53f1b5551c00a170b25e1c385e134c6eb",
+  "sha256_recorded_in_mutants_json": "fa8e9e4104f1c4d6ce11f166cd5717f53f1b5551c00a170b25e1c385e134c6eb",
+  "equal": true,
+  "git_diff_bytes_against_HEAD": 0
+ },
+ "inputs_check": {
+  "test_scenes": 28,
+  "test_categories": 11,
+  "tst_cells_total": 672,
+  "no_dev_scene_in_a_test_file": true,
+  "no_test_scene_in_a_dev_file": true,
+  "ok": true
+ },
+ "batches": {
+  "tst_gt": {
+   "cells_in_inputs_check": 504,
+   "scenes_in_inputs_check": 28,
+   "categories_in_inputs_check": 11,
+   "done_markers": [
+    "DONE_tst_gt"
+   ],
+   "done_marker_text": "DONE cells=504 ok=504 error=0 missing=0",
+   "n_error_cells": 0,
+   "missing_cells": 0,
+   "error_groups": 0,
+   "test_rows_dropped": 0,
+   "unjoined_scenes": 0,
+   "split_mismatch_rows": 0,
+   "forbidden": 0,
+   "celltags": 18,
+   "group_cells": 18,
+   "celltags_all_ok_28_error_0": true,
+   "n_items_collected": 504,
+   "n_items_scored": 504,
+   "scenes_csv_rows": 504,
+   "scenes": 28,
+   "cells_per_scene_min": 18,
+   "cells_per_scene_max": 18,
+   "frozen_sha256_values": [
+    "216ba49195b112ac77617d6157141b54c3b57e0cf5dae0f27115047675976442"
+   ],
+   "commit_values": [
+    "387daffa"
+   ],
+   "harness_values": [
+    "voldial-1"
+   ],
+   "knob_values": [
+    "stock"
+   ],
+   "fingerprint_ok_values": [
+    "True"
+   ],
+   "gate_used_by_capture": {
+    "T0": {
+     "True": 168
+    },
+    "T2": {
+     "True": 167,
+     "False": 1
+    },
+    "T6": {
+     "True": 163,
+     "False": 5
+    }
+   },
+   "capture_values": [
+    "T0",
+    "T2",
+    "T6"
+   ],
+   "sensor_values": [
+    "ip",
+    "v3b"
+   ],
+   "rung_values": [
+    "B",
+    "NP",
+    "P"
+   ],
+   "masks_values": [
+    "gt"
+   ],
+   "checks": {
+    "n_error_cells == 0": true,
+    "missing_cells == 0": true,
+    "error_groups == 0": true,
+    "test_rows_dropped == 0": true,
+    "unjoined_scenes == 0": true,
+    "split_mismatch_rows == 0": true,
+    "forbidden == 0": true,
+    "celltags == 18 and group_cells == 18": true,
+    "every celltag 28 ok 0 error": true,
+    "cells == 504 (scenes.csv rows and inputs_check.json)": true,
+    "28 scenes in 11 categories (inputs_check.json)": true,
+    "18 cells in every scene": true,
+    "frozen_sha256 of every cell is the frozen file's": true,
+    "commit 387daffa in every cell": true,
+    "harness voldial-1 in every cell": true,
+    "knob stock in every cell": true,
+    "fingerprint_ok True in every cell": true,
+    "DONE marker holds the same counts": true
+   },
+   "pass": true
+  },
+  "tst_sam": {
+   "cells_in_inputs_check": 168,
+   "scenes_in_inputs_check": 28,
+   "categories_in_inputs_check": 11,
+   "done_markers": [
+    "DONE_tst_sam"
+   ],
+   "done_marker_text": "DONE cells=168 ok=168 error=0 missing=0",
+   "n_error_cells": 0,
+   "missing_cells": 0,
+   "error_groups": 0,
+   "test_rows_dropped": 0,
+   "unjoined_scenes": 0,
+   "split_mismatch_rows": 0,
+   "forbidden": 0,
+   "celltags": 6,
+   "group_cells": 6,
+   "celltags_all_ok_28_error_0": true,
+   "n_items_collected": 203,
+   "n_items_scored": 168,
+   "scenes_csv_rows": 168,
+   "scenes": 28,
+   "cells_per_scene_min": 6,
+   "cells_per_scene_max": 6,
+   "frozen_sha256_values": [
+    "216ba49195b112ac77617d6157141b54c3b57e0cf5dae0f27115047675976442"
+   ],
+   "commit_values": [
+    "387daffa"
+   ],
+   "harness_values": [
+    "voldial-1"
+   ],
+   "knob_values": [
+    "stock"
+   ],
+   "fingerprint_ok_values": [
+    "True"
+   ],
+   "gate_used_by_capture": {
+    "T0": {
+     "True": 56
+    },
+    "T2": {
+     "True": 56
+    },
+    "T6": {
+     "True": 49,
+     "False": 7
+    }
+   },
+   "capture_values": [
+    "T0",
+    "T2",
+    "T6"
+   ],
+   "sensor_values": [
+    "ip",
+    "v3b"
+   ],
+   "rung_values": [
+    "B"
+   ],
+   "masks_values": [
+    "sam"
+   ],
+   "checks": {
+    "n_error_cells == 0": true,
+    "missing_cells == 0": true,
+    "error_groups == 0": true,
+    "test_rows_dropped == 0": true,
+    "unjoined_scenes == 0": true,
+    "split_mismatch_rows == 0": true,
+    "forbidden == 0": true,
+    "celltags == 6 and group_cells == 6": true,
+    "every celltag 28 ok 0 error": true,
+    "cells == 168 (scenes.csv rows and inputs_check.json)": true,
+    "28 scenes in 11 categories (inputs_check.json)": true,
+    "6 cells in every scene": true,
+    "frozen_sha256 of every cell is the frozen file's": true,
+    "commit 387daffa in every cell": true,
+    "harness voldial-1 in every cell": true,
+    "knob stock in every cell": true,
+    "fingerprint_ok True in every cell": true,
+    "DONE marker holds the same counts": true
+   },
+   "pass": true
+  }
+ },
+ "items_files_have_the_sha256_of_meta_json": {
+  "tst_gt": true,
+  "tst_sam": true
+ },
+ "all_pass": true
+}

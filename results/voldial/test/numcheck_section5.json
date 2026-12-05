@@ -1,0 +1,1169 @@
+{
+ "doc": "docs/VOL_DIAL.md",
+ "section_first_line": 299,
+ "section_lines": 500,
+ "ok": true,
+ "summary": {
+  "marked_blocks": 25,
+  "table_rows_checked": 282,
+  "table_numbers_checked": 4115,
+  "table_errors": 0,
+  "unmarked_table_lines": 0,
+  "prose_decimals_checked": 74,
+  "prose_not_found": 0,
+  "prose_units_without_source": 0,
+  "prose_unresolved_files": 0,
+  "files_named_in_section": 33,
+  "claims_checked": 42,
+  "claims_verified": 42,
+  "claims_failed": 0,
+  "count_phrases_checked": 36,
+  "count_phrase_errors": 0,
+  "numbers_checked_total": 4189,
+  "wording_warnings": 0,
+  "context_warnings": 0
+ },
+ "declared_values_masked": {
+  "target of 0.1": 3
+ },
+ "unresolved_named_files": [],
+ "count_phrases": {
+  "checked": 36,
+  "errors": []
+ },
+ "blocks": [
+  {
+   "line": 311,
+   "kind": "gates",
+   "params": {
+    "file": "results/voldial/test/gates_before_scoring.json"
+   },
+   "rows": 19,
+   "numbers_checked": 38,
+   "errors": []
+  },
+  {
+   "line": 344,
+   "kind": "arms",
+   "params": {
+    "file": "results/voldial/test/arms.csv",
+    "masks": "gt",
+    "rung": "B",
+    "capture": "T0",
+    "pop": "all"
+   },
+   "rows": 7,
+   "numbers_checked": 140,
+   "errors": []
+  },
+  {
+   "line": 357,
+   "kind": "arms",
+   "params": {
+    "file": "results/voldial/test/arms.csv",
+    "masks": "gt",
+    "rung": "B",
+    "capture": "T0",
+    "pop": "ge20"
+   },
+   "rows": 7,
+   "numbers_checked": 140,
+   "errors": []
+  },
+  {
+   "line": 370,
+   "kind": "arms",
+   "params": {
+    "file": "results/voldial/test/arms.csv",
+    "masks": "sam",
+    "rung": "B",
+    "capture": "T0",
+    "pop": "all"
+   },
+   "rows": 7,
+   "numbers_checked": 140,
+   "errors": []
+  },
+  {
+   "line": 383,
+   "kind": "arms",
+   "params": {
+    "file": "results/voldial/test/arms.csv",
+    "masks": "sam",
+    "rung": "B",
+    "capture": "T0",
+    "pop": "ge20"
+   },
+   "rows": 7,
+   "numbers_checked": 140,
+   "errors": []
+  },
+  {
+   "line": 402,
+   "kind": "comparisons",
+   "params": {
+    "file": "results/voldial/test/comparisons.csv",
+    "arms": "results/voldial/test/arms.csv",
+    "masks": "gt",
+    "capture": "T0",
+    "rung": "B"
+   },
+   "rows": 12,
+   "numbers_checked": 156,
+   "errors": []
+  },
+  {
+   "line": 420,
+   "kind": "comparisons",
+   "params": {
+    "file": "results/voldial/test/comparisons.csv",
+    "arms": "results/voldial/test/arms.csv",
+    "masks": "sam",
+    "capture": "T0",
+    "rung": "B"
+   },
+   "rows": 12,
+   "numbers_checked": 156,
+   "errors": []
+  },
+  {
+   "line": 444,
+   "kind": "statements",
+   "params": {
+    "file": "results/voldial/test/report.md",
+    "json": "results/voldial/test/statements.json"
+   },
+   "rows": 12,
+   "numbers_checked": 60,
+   "errors": []
+  },
+  {
+   "line": 468,
+   "kind": "arms",
+   "params": {
+    "file": "results/voldial/test/arms.csv",
+    "masks": "gt",
+    "rung": "B"
+   },
+   "rows": 12,
+   "numbers_checked": 240,
+   "errors": []
+  },
+  {
+   "line": 486,
+   "kind": "arms",
+   "params": {
+    "file": "results/voldial/test/arms.csv",
+    "masks": "sam",
+    "rung": "B"
+   },
+   "rows": 12,
+   "numbers_checked": 240,
+   "errors": []
+  },
+  {
+   "line": 506,
+   "kind": "arms",
+   "params": {
+    "file": "results/voldial/test/arms.csv",
+    "masks": "gt",
+    "capture": "T0"
+   },
+   "rows": 28,
+   "numbers_checked": 560,
+   "errors": []
+  },
+  {
+   "line": 540,
+   "kind": "arms",
+   "params": {
+    "file": "results/voldial/test/arms.csv",
+    "masks": "gt"
+   },
+   "rows": 24,
+   "numbers_checked": 480,
+   "errors": []
+  },
+  {
+   "line": 570,
+   "kind": "comparisons",
+   "params": {
+    "file": "results/voldial/test/comparisons.csv",
+    "arms": "results/voldial/test/arms.csv",
+    "masks": "gt",
+    "capture": "T0"
+   },
+   "rows": 24,
+   "numbers_checked": 312,
+   "errors": []
+  },
+  {
+   "line": 606,
+   "kind": "devtest",
+   "params": {
+    "dev": "results/voldial/test/dev_frozen_arms/arms.csv",
+    "test": "results/voldial/test/arms.csv",
+    "masks": "gt",
+    "rung": "B",
+    "pop": "all"
+   },
+   "rows": 13,
+   "numbers_checked": 182,
+   "errors": []
+  },
+  {
+   "line": 625,
+   "kind": "devtest",
+   "params": {
+    "dev": "results/voldial/test/dev_frozen_arms/arms.csv",
+    "test": "results/voldial/test/arms.csv",
+    "masks": "gt",
+    "rung": "B",
+    "pop": "ge20"
+   },
+   "rows": 13,
+   "numbers_checked": 182,
+   "errors": []
+  },
+  {
+   "line": 644,
+   "kind": "devtest",
+   "params": {
+    "dev": "results/voldial/test/dev_frozen_arms/arms.csv",
+    "test": "results/voldial/test/arms.csv",
+    "masks": "sam",
+    "rung": "B",
+    "pop": "all"
+   },
+   "rows": 13,
+   "numbers_checked": 182,
+   "errors": []
+  },
+  {
+   "line": 663,
+   "kind": "devtest",
+   "params": {
+    "dev": "results/voldial/test/dev_frozen_arms/arms.csv",
+    "test": "results/voldial/test/arms.csv",
+    "masks": "sam",
+    "rung": "B",
+    "pop": "ge20"
+   },
+   "rows": 13,
+   "numbers_checked": 182,
+   "errors": []
+  },
+  {
+   "line": 684,
+   "kind": "arms",
+   "params": {
+    "file": "results/voldial/test/dev_added/arms.csv",
+    "masks": "gt",
+    "rung": "B",
+    "capture": "T0",
+    "pop": "all"
+   },
+   "rows": 7,
+   "numbers_checked": 140,
+   "errors": []
+  },
+  {
+   "line": 697,
+   "kind": "arms",
+   "params": {
+    "file": "results/voldial/test/dev_added/arms.csv",
+    "masks": "sam",
+    "rung": "B",
+    "capture": "T0",
+    "pop": "all"
+   },
+   "rows": 7,
+   "numbers_checked": 140,
+   "errors": []
+  },
+  {
+   "line": 712,
+   "kind": "verbatim",
+   "params": {
+    "file": "results/voldial/test/real_cells_arms.md"
+   },
+   "rows": 1,
+   "numbers_checked": 1,
+   "errors": []
+  },
+  {
+   "line": 715,
+   "kind": "verbatim",
+   "params": {
+    "file": "results/voldial/test/real_cells_arms.md"
+   },
+   "rows": 9,
+   "numbers_checked": 9,
+   "errors": []
+  },
+  {
+   "line": 726,
+   "kind": "verbatim",
+   "params": {
+    "file": "results/voldial/test/real_cells_arms.md"
+   },
+   "rows": 2,
+   "numbers_checked": 2,
+   "errors": []
+  },
+  {
+   "line": 758,
+   "kind": "posthoc_categories",
+   "params": {
+    "file": "results/voldial/test/posthoc_category_medians.csv"
+   },
+   "rows": 11,
+   "numbers_checked": 143,
+   "errors": []
+  },
+  {
+   "line": 777,
+   "kind": "posthoc_top",
+   "params": {
+    "file": "results/voldial/test/posthoc_c1_largest_errors.csv",
+    "ranking": "ape"
+   },
+   "rows": 5,
+   "numbers_checked": 75,
+   "errors": []
+  },
+  {
+   "line": 788,
+   "kind": "posthoc_top",
+   "params": {
+    "file": "results/voldial/test/posthoc_c1_largest_errors.csv",
+    "ranking": "ml"
+   },
+   "rows": 5,
+   "numbers_checked": 75,
+   "errors": []
+  }
+ ],
+ "unmarked_table_lines": [],
+ "prose": {
+  "numbers_checked": 74,
+  "found_in_cell": 74,
+  "found_in_setting_name": 0,
+  "found_as_declared_md": 0,
+  "not_found": [],
+  "units_without_source": [],
+  "triples": {
+   "checked": 20,
+   "found": 20,
+   "not_found": []
+  },
+  "pairs": {
+   "checked": 0,
+   "found": 0,
+   "not_found": []
+  },
+  "table_rows": {
+   "checked": 0,
+   "found_as_one_row": 0,
+   "not_found": []
+  },
+  "allowed": [],
+  "context_warnings": [],
+  "wording_warnings": [],
+  "not_found_count": 0,
+  "unresolved_files": []
+ },
+ "claims": {
+  "checked": 42,
+  "verified": 42,
+  "failed": [],
+  "all": [
+   {
+    "id": "prose_c1_scores",
+    "doc": "the score of C1 is 10.2 [6.7, 20.3] over all 28 items in 11 categories and 7.5 [6.7, 17.9] for 20 mL and above (24 items in 10 categories) (`arms.csv`); with the chain's masks 9.3 [7.1, 19.6] and 8.0 [7.0, 18.9]",
+    "value": [
+     "10.2",
+     "6.7",
+     "20.3",
+     "7.5",
+     "6.7",
+     "17.9",
+     "9.3",
+     "7.1",
+     "19.6",
+     "8.0",
+     "7.0",
+     "18.9"
+    ],
+    "expected": [
+     10.2471,
+     6.7362,
+     20.3274,
+     7.5466,
+     6.7041,
+     17.8717,
+     9.2536,
+     7.1255,
+     19.5945,
+     8.0425,
+     7.0356,
+     18.9153
+    ],
+    "doc_text_present": true,
+    "ok": true
+   },
+   {
+    "id": "prose_r0_scores",
+    "doc": "The shipped gate R0 scores 17.1 [8.9, 30.1] and 16.6 [7.4, 25.8] with GT masks, 16.0 [8.3, 30.9] and 15.6 [7.9, 27.7] with the chain's masks",
+    "value": [
+     "17.1",
+     "8.9",
+     "30.1",
+     "16.6",
+     "7.4",
+     "25.8",
+     "16.0",
+     "8.3",
+     "30.9",
+     "15.6",
+     "7.9",
+     "27.7"
+    ],
+    "expected": [
+     17.0757,
+     8.9369,
+     30.116,
+     16.6426,
+     7.3927,
+     25.8047,
+     15.9651,
+     8.3328,
+     30.8578,
+     15.6286,
+     7.8978,
+     27.6754
+    ],
+    "doc_text_present": true,
+    "ok": true
+   },
+   {
+    "id": "prose_c1_signed_gt_all",
+    "doc": "(+10.2 / +6.1 over all items",
+    "value": [
+     "+10.2",
+     "+6.1"
+    ],
+    "expected": [
+     10.2471,
+     6.1095
+    ],
+    "doc_text_present": true,
+    "ok": true
+   },
+   {
+    "id": "prose_c1_r0_gt",
+    "doc": "with GT masks the interval of C1 - R0 includes 0, for all items (-6.8 [-10.3, +0.1]) and for 20 mL and above (-9.1 [-10.3, +1.0]), so the primary statement does not hold on TEST; the upper end for all items is +0.066",
+    "value": [
+     "-6.8",
+     "-10.3",
+     "+0.1",
+     "-9.1",
+     "-10.3",
+     "+1.0",
+     "+0.066"
+    ],
+    "expected": [
+     -6.8286,
+     -10.2603,
+     0.0664,
+     -9.096,
+     -10.2603,
+     0.9679,
+     0.0664
+    ],
+    "doc_text_present": true,
+    "ok": true
+   },
+   {
+    "id": "prose_c1_r0_sam",
+    "doc": "With the chain's masks the interval excludes 0 for all items (-6.7 [-10.3, -0.1]) and includes 0 for 20 mL and above (-7.6 [-10.2, +1.1])",
+    "value": [
+     "-6.7",
+     "-10.3",
+     "-0.1",
+     "-7.6",
+     "-10.2",
+     "+1.1"
+    ],
+    "expected": [
+     -6.7115,
+     -10.3249,
+     -0.1465,
+     -7.5861,
+     -10.1665,
+     1.0529
+    ],
+    "doc_text_present": true,
+    "ok": true
+   },
+   {
+    "id": "prose_c1_r0_sam_upper_end",
+    "doc": "(-6.7 [-10.3, -0.1]; the upper end is -0.146 in `comparisons.csv`)",
+    "value": [
+     "-6.7",
+     "-10.3",
+     "-0.1",
+     "-0.146"
+    ],
+    "expected": [
+     -6.7115,
+     -10.3249,
+     -0.1465,
+     -0.1465
+    ],
+    "doc_text_present": true,
+    "ok": true
+   },
+   {
+    "id": "prose_c1_r0_gt_upper_end",
+    "doc": "(rung B, all items: the upper end is +0.066)",
+    "value": [
+     "+0.066"
+    ],
+    "expected": [
+     0.0664
+    ],
+    "doc_text_present": true,
+    "ok": true
+   },
+   {
+    "id": "prose_c1_c2_gt_all",
+    "doc": "C1 - C2 = +0.2 [-3.4, +3.7] with GT masks over all items",
+    "value": [
+     "+0.2",
+     "-3.4",
+     "+3.7"
+    ],
+    "expected": [
+     0.2343,
+     -3.3953,
+     3.749
+    ],
+    "doc_text_present": true,
+    "ok": true
+   },
+   {
+    "id": "prose_test_dev_scores",
+    "doc": "the score of C1 is 10.2 [6.7, 20.3] on TEST (28 items, 11 categories) and 7.0 [4.9, 14.8] on DEV (46 items, 21 categories); that of C2 is 10.0 [8.1, 17.3] and 7.7 [4.1, 12.1]; that of R0 is 17.1 [8.9, 30.1] and 16.1 [10.9, 22.7]",
+    "value": [
+     "10.2",
+     "6.7",
+     "20.3",
+     "7.0",
+     "4.9",
+     "14.8",
+     "10.0",
+     "8.1",
+     "17.3",
+     "7.7",
+     "4.1",
+     "12.1",
+     "17.1",
+     "8.9",
+     "30.1",
+     "16.1",
+     "10.9",
+     "22.7"
+    ],
+    "expected": [
+     10.2471,
+     6.7362,
+     20.3274,
+     6.971,
+     4.8982,
+     14.824,
+     10.0128,
+     8.0693,
+     17.2701,
+     7.6672,
+     4.1244,
+     12.102,
+     17.0757,
+     8.9369,
+     30.116,
+     16.0877,
+     10.9158,
+     22.7412
+    ],
+    "doc_text_present": true,
+    "ok": true
+   },
+   {
+    "id": "prose_c2_signed_test_dev",
+    "doc": "The signed medians of C2 (plane closing) are +8.2 / +3.5 on TEST and +0.7 / -0.1 on DEV",
+    "value": [
+     "+8.2",
+     "+3.5",
+     "+0.7",
+     "-0.1"
+    ],
+    "expected": [
+     8.2279,
+     3.4945,
+     0.6535,
+     -0.1164
+    ],
+    "doc_text_present": true,
+    "ok": true
+   },
+   {
+    "id": "test_all_28_28_11",
+    "doc": "28 items in 28 scenes and 11 categories",
+    "value": [
+     28,
+     28,
+     11,
+     28,
+     28,
+     11
+    ],
+    "expected": [
+     28,
+     28,
+     11,
+     28,
+     28,
+     11
+    ],
+    "doc_text_present": true,
+    "ok": true
+   },
+   {
+    "id": "test_ge20_24_24_10",
+    "doc": "24 items in 24 scenes and 10 categories",
+    "value": [
+     24,
+     24,
+     10,
+     24,
+     24,
+     10
+    ],
+    "expected": [
+     24,
+     24,
+     10,
+     24,
+     24,
+     10
+    ],
+    "doc_text_present": true,
+    "ok": true
+   },
+   {
+    "id": "test_28_objects_11_categories",
+    "doc": "28 objects in the 11 TEST categories",
+    "value": [
+     28,
+     11
+    ],
+    "expected": [
+     28,
+     11
+    ],
+    "doc_text_present": true,
+    "ok": true
+   },
+   {
+    "id": "redrawn_scenes_are_test_scenes",
+    "doc": "s998010, s998019 and s998023",
+    "value": [
+     true,
+     true,
+     true
+    ],
+    "expected": [
+     true,
+     true,
+     true
+    ],
+    "doc_text_present": true,
+    "ok": true
+   },
+   {
+    "id": "contexts_24_empty_0",
+    "doc": "It printed 24 contexts and 0 empty contexts",
+    "value": [
+     24,
+     0
+    ],
+    "expected": [
+     24,
+     0
+    ],
+    "doc_text_present": true,
+    "ok": true
+   },
+   {
+    "id": "no_drop_no_imputation",
+    "doc": "`n_dropped_missing_f7` 0, `counts` empty",
+    "value": [
+     0,
+     true
+    ],
+    "expected": [
+     0,
+     true
+    ],
+    "doc_text_present": true,
+    "ok": true
+   },
+   {
+    "id": "declared_target_in_statements_json",
+    "doc": "the target of 0.1 for C1 with GT masks",
+    "value": [
+     [
+      "target of 0.1"
+     ],
+     true
+    ],
+    "expected": [
+     [
+      "target of 0.1"
+     ],
+     true
+    ],
+    "doc_text_present": true,
+    "ok": true
+   },
+   {
+    "id": "bootstrap_B_seed",
+    "doc": "B = 10 000, seed 20261206",
+    "value": [
+     10000,
+     20261206
+    ],
+    "expected": [
+     10000,
+     20261206
+    ],
+    "doc_text_present": true,
+    "ok": true
+   },
+   {
+    "id": "frozen_prefix",
+    "doc": "sha256 starting with `216ba49195b1`",
+    "value": true,
+    "expected": true,
+    "doc_text_present": true,
+    "ok": true
+   },
+   {
+    "id": "sam_rows_203_168_168",
+    "doc": "the collector found 203 item rows in the 168 SAM-mask cells, 168 of them scored",
+    "value": [
+     203,
+     168,
+     168
+    ],
+    "expected": [
+     203,
+     168,
+     168
+    ],
+    "doc_text_present": true,
+    "ok": true
+   },
+   {
+    "id": "unscored_35",
+    "doc": "`rows_unscored_or_dropped` 35",
+    "value": [
+     35,
+     35
+    ],
+    "expected": [
+     35,
+     35
+    ],
+    "doc_text_present": true,
+    "ok": true
+   },
+   {
+    "id": "category_check",
+    "doc": "672 rows, 28 scenes, 11 categories, 6 rows named food",
+    "value": [
+     672,
+     28,
+     11,
+     6
+    ],
+    "expected": [
+     672,
+     28,
+     11,
+     6
+    ],
+    "doc_text_present": true,
+    "ok": true
+   },
+   {
+    "id": "gate_used_all_T0",
+    "doc": "all 168 GT-mask cells and all 56 chain-mask cells",
+    "value": [
+     168,
+     0,
+     56,
+     0
+    ],
+    "expected": [
+     168,
+     0,
+     56,
+     0
+    ],
+    "doc_text_present": true,
+    "ok": true
+   },
+   {
+    "id": "R0_equals_R1_at_T0",
+    "doc": "so R0 and R1 are the same estimate there",
+    "value": true,
+    "expected": true,
+    "doc_text_present": true,
+    "ok": true
+   },
+   {
+    "id": "time_in_commit_message",
+    "doc": "from 08:53:09 to 08:53:12 CST",
+    "value": true,
+    "expected": true,
+    "doc_text_present": true,
+    "ok": true
+   },
+   {
+    "id": "clusters_test",
+    "doc": "11 clusters for all items, 10 for 20 mL and above",
+    "value": [
+     11,
+     10
+    ],
+    "expected": [
+     11,
+     10
+    ],
+    "doc_text_present": true,
+    "ok": true
+   },
+   {
+    "id": "clusters_dev",
+    "doc": "21 or 18 clusters on DEV, 11 or 10 on TEST",
+    "value": [
+     21,
+     18
+    ],
+    "expected": [
+     21,
+     18
+    ],
+    "doc_text_present": true,
+    "ok": true
+   },
+   {
+    "id": "dev_46_21",
+    "doc": "the 46 DEV scenes in 21 categories",
+    "value": [
+     46,
+     46,
+     21
+    ],
+    "expected": [
+     46,
+     46,
+     21
+    ],
+    "doc_text_present": true,
+    "ok": true
+   },
+   {
+    "id": "dev_ge20_37_18",
+    "doc": "37 items in 18 categories for 20 mL and above",
+    "value": [
+     37,
+     18
+    ],
+    "expected": [
+     37,
+     18
+    ],
+    "doc_text_present": true,
+    "ok": true
+   },
+   {
+    "id": "dev_added_5_5_4_4",
+    "doc": "5 items in 5 categories (4 items in 4 categories for 20 mL and above)",
+    "value": [
+     5,
+     5,
+     4,
+     4
+    ],
+    "expected": [
+     5,
+     5,
+     4,
+     4
+    ],
+    "doc_text_present": true,
+    "ok": true
+   },
+   {
+    "id": "identity_dev_1e-14",
+    "doc": "to 1e-14",
+    "value": [
+     true,
+     true
+    ],
+    "expected": [
+     true,
+     true
+    ],
+    "doc_text_present": true,
+    "ok": true
+   },
+   {
+    "id": "comparisons_48_in_8_contexts",
+    "doc": "`comparisons.csv` holds 48 score-difference intervals (8 contexts x 6 comparisons",
+    "value": [
+     48,
+     8,
+     1
+    ],
+    "expected": [
+     48,
+     8,
+     1
+    ],
+    "doc_text_present": true,
+    "ok": true
+   },
+   {
+    "id": "one_interval_excludes_0",
+    "doc": "One of them excludes 0: C1 - R0 with the chain's masks, rung B, all items",
+    "value": [
+     1,
+     "sam",
+     "B",
+     "all",
+     "C1-R0"
+    ],
+    "expected": [
+     1,
+     "sam",
+     "B",
+     "all",
+     "C1-R0"
+    ],
+    "doc_text_present": true,
+    "ok": true
+   },
+   {
+    "id": "none_of_the_other_47",
+    "doc": "None of the other 47 does",
+    "value": [
+     47,
+     0,
+     0
+    ],
+    "expected": [
+     47,
+     0,
+     0
+    ],
+    "doc_text_present": true,
+    "ok": true
+   },
+   {
+    "id": "per_sensor_excluding_0",
+    "doc": "4 of 48 intervals exclude 0 for iphone_v2",
+    "value": [
+     4,
+     0
+    ],
+    "expected": [
+     4,
+     0
+    ],
+    "doc_text_present": true,
+    "ok": true
+   },
+   {
+    "id": "statement_verdict_counts",
+    "doc": "(a) is \"not met\" in all four rows; (b) \"does not hold\" with GT masks for both populations (the primary statement) and with the chain's masks for 20 mL and above, and \"holds\" with the chain's masks for all items only; (c) is \"no statement\" in all four rows",
+    "value": [
+     4,
+     3,
+     1,
+     4,
+     12
+    ],
+    "expected": [
+     4,
+     3,
+     1,
+     4,
+     12
+    ],
+    "doc_text_present": true,
+    "ok": true
+   },
+   {
+    "id": "statement_b_pattern",
+    "doc": "with GT masks for both populations (the primary statement) and with the chain's masks for 20 mL and above, and \"holds\" with the chain's masks for all items only",
+    "value": [
+     [
+      "gt",
+      "all",
+      false
+     ],
+     [
+      "gt",
+      "ge20",
+      false
+     ],
+     [
+      "sam",
+      "all",
+      true
+     ],
+     [
+      "sam",
+      "ge20",
+      false
+     ]
+    ],
+    "expected": [
+     [
+      "gt",
+      "all",
+      false
+     ],
+     [
+      "gt",
+      "ge20",
+      false
+     ],
+     [
+      "sam",
+      "all",
+      true
+     ],
+     [
+      "sam",
+      "ge20",
+      false
+     ]
+    ],
+    "doc_text_present": true,
+    "ok": true
+   },
+   {
+    "id": "C1_G1_not_met_gt",
+    "doc": "and G1 is not met by C1 in the TEST table with GT masks",
+    "value": [
+     false,
+     false
+    ],
+    "expected": [
+     false,
+     false
+    ],
+    "doc_text_present": true,
+    "ok": true
+   },
+   {
+    "id": "posthoc_categories",
+    "doc": "(11 categories; a category has one to three items",
+    "value": [
+     11,
+     1,
+     3,
+     28
+    ],
+    "expected": [
+     11,
+     1,
+     3,
+     28
+    ],
+    "doc_text_present": true,
+    "ok": true
+   },
+   {
+    "id": "posthoc_no_common_item",
+    "doc": "The two lists have no item in common",
+    "value": [
+     5,
+     5,
+     0
+    ],
+    "expected": [
+     5,
+     5,
+     0
+    ],
+    "doc_text_present": true,
+    "ok": true
+   },
+   {
+    "id": "posthoc_bell_pepper",
+    "doc": "Three of the five items of Table 5.9b are the three bell pepper items of the TEST set, ranks 1, 3 and 4 (true volumes 13.1, 12.7 and 21.2 mL)",
+    "value": [
+     3,
+     [
+      "bell pepper",
+      "shrimp",
+      "bell pepper",
+      "bell pepper",
+      "cabbage"
+     ],
+     [
+      13.1,
+      12.7,
+      21.2
+     ]
+    ],
+    "expected": [
+     3,
+     [
+      "bell pepper",
+      "shrimp",
+      "bell pepper",
+      "bell pepper",
+      "cabbage"
+     ],
+     [
+      13.1,
+      12.7,
+      21.2
+     ]
+    ],
+    "doc_text_present": true,
+    "ok": true
+   },
+   {
+    "id": "posthoc_ml_range",
+    "doc": "(true volumes 79.2 to 218.5 mL)",
+    "value": [
+     79.2,
+     218.5
+    ],
+    "expected": [
+     79.2,
+     218.5
+    ],
+    "doc_text_present": true,
+    "ok": true
+   }
+  ]
+ }
+}
