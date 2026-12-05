@@ -1,0 +1,102 @@
+{
+ "B": 10000,
+ "arms": [
+  "BASE"
+ ],
+ "absolute": {
+  "BASE": {
+   "n_items": 95,
+   "n_scenes": 23,
+   "median_ape": [
+    27.936173971884458,
+    21.652556051048634,
+    31.22104387899207
+   ],
+   "median_ape_family_clustered": [
+    27.936173971884458,
+    20.446361177331475,
+    37.08391106864119
+   ],
+   "median_signed_found": [
+    24.704751165881778,
+    12.915544666521427,
+    29.596961450766845
+   ],
+   "median_signed_all": [
+    24.704751165881778,
+    12.915544666521427,
+    29.596961450766845
+   ],
+   "missed_share_items": 0.0,
+   "share_ape_le_10": 0.17894736842105263,
+   "mean_ape_cap100": 34.08753286048271,
+   "p90_ape": 76.52006751618273,
+   "rnri_exact": [
+    0.11578947368421053,
+    0.06593406593406594,
+    0.1667079207920786
+   ],
+   "rnri_price": [
+    0.14736842105263157,
+    0.09090909090909091,
+    0.2087912087912088
+   ],
+   "name_acc_found_exact": [
+    0.11578947368421053,
+    0.06593406593406594,
+    0.1667079207920786
+   ],
+   "name_acc_found_price": [
+    0.14736842105263157,
+    0.09090909090909091,
+    0.2087912087912088
+   ],
+   "per_scan_volume_ape": [
+    17.771135213608513,
+    8.991182210328619,
+    21.700612048954238
+   ],
+   "per_plate_kcal_ape": [
+    44.47687794258309,
+    33.66628797550511,
+    59.36490508781817
+   ],
+   "per_plate_kcal_signed": [
+    -28.622123584182408,
+    -43.30556321445761,
+    14.080269389187826
+   ],
+   "extras_per_scene": 0.8695652173913043,
+   "missed_share_scene_mean": 0.0,
+   "crashed_scenes": 0,
+   "extra_volume_share_mean": 0.03874689237747804,
+   "runtime_s_median": 72.2
+  }
+ },
+ "contrasts": {},
+ "hypotheses": {
+  "n_scenes": 23,
+  "H2": {
+   "label": "NOT TESTED"
+  },
+  "H3a": {
+   "label": "NOT TESTED"
+  },
+  "H4": {
+   "label": "NOT TESTED"
+  },
+  "H5": {
+   "label": "NOT TESTED"
+  },
+  "harm": {},
+  "ships": "BASE"
+ },
+ "sensitivity": {},
+ "mismatches": [
+  "M1: a run that has kept items but fewer than 50 lifted food points has no overlap file (samlift_freed.overlap skips it silently); the prereg says the scorer stops. Implemented as a pipeline-failure crash row ('no usable lift') so that one degenerate cell cannot block the whole scoring; the scorer prints the number of such cells.",
+  "3.4: the population flag any_mass_suspect is read from --meta (manifest); DEV scenes have no such flag, so every DEV scene counts as not suspect (S7 equals the main kcal row on DEV).",
+  "3.8: family / family_fresh / mesh_in_old_pool / volume_source / recipe come from --meta; for DEV the meta file holds recipe v1, family = the item's food name and no freshness flags (DEV has no manifest).",
+  "M8: convexity is computed from gt/points.npz (+ underside samples) exactly as surfbias_run does; the DEV meta file also carries the table values and the scorer asserts that they agree.",
+  "S1 / S2 (sensor variants) are run by scoring the variant roots separately (frz_confirm.sh runs the same chain per root); `frozen_score variants` joins their rows with the main rows; S9 needs confirmcap_summary.json and `ARMSET=base` runs (see docs/FROZEN_AUDIT.md)."
+ ]
+}

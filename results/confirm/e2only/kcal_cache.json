@@ -1,0 +1,29 @@
+{
+ "entries": {
+  "Qwen/Qwen3-VL-8B-Instruct|v2|cup": {
+   "raw": "{\"ingredients\": [{\"name\": \"cooked rice\", \"fraction\": 0.6}, {\"name\": \"grilled chicken breast\", \"fraction\": 0.3}, {\"name\": \"black beans\", \"fraction\": 0.1}]}"
+  },
+  "Qwen/Qwen3-VL-8B-Instruct|v2|gyoza": {
+   "raw": "{\"ingredients\": [{\"name\": \"dumpling wrapper\", \"fraction\": 0.25}, {\"name\": \"ground pork\", \"fraction\": 0.35}, {\"name\": \"vegetable\", \"fraction\": 0.2}, {\"name\": \"soy sauce\", \"fraction\": 0.1}, {\"name\": \"water\", \"fraction\": 0.1}]}"
+  },
+  "Qwen/Qwen3-VL-8B-Instruct|v2|gyoza|repair": {
+   "raw": "{\"ingredients\": [{\"name\": \"white flour\", \"fraction\": 0.25}, {\"name\": \"ground pork\", \"fraction\": 0.35}, {\"name\": \"vegetable\", \"fraction\": 0.2}, {\"name\": \"soy sauce\", \"fraction\": 0.1}, {\"name\": \"water\", \"fraction\": 0.1}]}"
+  },
+  "Qwen/Qwen3-VL-8B-Instruct|v2|potstickers": {
+   "raw": "{\"ingredients\": [{\"name\": \"dumpling wrapper\", \"fraction\": 0.35}, {\"name\": \"cooked pork\", \"fraction\": 0.3}, {\"name\": \"cooked cabbage\", \"fraction\": 0.2}, {\"name\": \"soy sauce\", \"fraction\": 0.1}, {\"name\": \"water\", \"fraction\": 0.05}]}"
+  },
+  "Qwen/Qwen3-VL-8B-Instruct|v2|potstickers|repair": {
+   "raw": "{\"ingredients\": [{\"name\": \"white rice\", \"fraction\": 0.35}, {\"name\": \"cooked pork\", \"fraction\": 0.3}, {\"name\": \"cooked cabbage\", \"fraction\": 0.2}, {\"name\": \"soy sauce\", \"fraction\": 0.1}, {\"name\": \"water\", \"fraction\": 0.05}]}"
+  },
+  "Qwen/Qwen3-VL-8B-Instruct|v2|prawns": {
+   "raw": "{\"ingredients\": [{\"name\": \"cooked shrimp\", \"fraction\": 1.0}]}"
+  },
+  "Qwen/Qwen3-VL-8B-Instruct|v2|quickbread": {
+   "raw": "{\"ingredients\": [{\"name\": \"baked quickbread\", \"fraction\": 1.0}]}"
+  },
+  "Qwen/Qwen3-VL-8B-Instruct|v2|quickbread|repair": {
+   "raw": "{\"ingredients\": [{\"name\": \"baked bread\", \"fraction\": 0.6}, {\"name\": \"baked muffin\", \"fraction\": 0.4}]}"
+  }
+ },
+ "prompt_version": "v2"
+}

@@ -1,0 +1,62 @@
+{
+ "entries": {
+  "Qwen/Qwen3-VL-8B-Instruct|v2|chilli": {
+   "raw": "{\"ingredients\": [{\"name\": \"cooked ground beef\", \"fraction\": 0.3}, {\"name\": \"diced tomato\", \"fraction\": 0.25}, {\"name\": \"onion\", \"fraction\": 0.2}, {\"name\": \"chili pepper\", \"fraction\": 0.15}, {\"name\": \"tomato sauce\", \"fraction\": 0.1}]}"
+  },
+  "Qwen/Qwen3-VL-8B-Instruct|v2|gyoza": {
+   "raw": "{\"ingredients\": [{\"name\": \"dumpling wrapper\", \"fraction\": 0.25}, {\"name\": \"ground pork\", \"fraction\": 0.35}, {\"name\": \"vegetable\", \"fraction\": 0.2}, {\"name\": \"soy sauce\", \"fraction\": 0.1}, {\"name\": \"water\", \"fraction\": 0.1}]}"
+  },
+  "Qwen/Qwen3-VL-8B-Instruct|v2|gyoza|repair": {
+   "raw": "{\"ingredients\": [{\"name\": \"white flour\", \"fraction\": 0.25}, {\"name\": \"ground pork\", \"fraction\": 0.35}, {\"name\": \"vegetable\", \"fraction\": 0.2}, {\"name\": \"soy sauce\", \"fraction\": 0.1}, {\"name\": \"water\", \"fraction\": 0.1}]}"
+  },
+  "Qwen/Qwen3-VL-8B-Instruct|v2|iceberg": {
+   "raw": "{\"ingredients\": [{\"name\": \"iceberg lettuce\", \"fraction\": 1.0}]}"
+  },
+  "Qwen/Qwen3-VL-8B-Instruct|v2|jello": {
+   "raw": "{\"ingredients\": [{\"name\": \"jello\", \"fraction\": 1.0}]}"
+  },
+  "Qwen/Qwen3-VL-8B-Instruct|v2|jello|repair": {
+   "raw": "{\"ingredients\": [{\"name\": \"gelatin\", \"fraction\": 0.7}, {\"name\": \"water\", \"fraction\": 0.3}]}"
+  },
+  "Qwen/Qwen3-VL-8B-Instruct|v2|kitkat": {
+   "raw": "{\"ingredients\": [{\"name\": \"chocolate bar\", \"fraction\": 1.0}]}"
+  },
+  "Qwen/Qwen3-VL-8B-Instruct|v2|macaron": {
+   "raw": "{\"ingredients\": [{\"name\": \"almond flour\", \"fraction\": 0.3}, {\"name\": \"sugar\", \"fraction\": 0.3}, {\"name\": \"egg\", \"fraction\": 0.2}, {\"name\": \"butter\", \"fraction\": 0.2}]}"
+  },
+  "Qwen/Qwen3-VL-8B-Instruct|v2|nopales": {
+   "raw": "{\"ingredients\": [{\"name\": \"cooked cactus pad\", \"fraction\": 1.0}]}"
+  },
+  "Qwen/Qwen3-VL-8B-Instruct|v2|plate": {
+   "raw": "{\"ingredients\": [{\"name\": \"cooked pasta\", \"fraction\": 0.5}, {\"name\": \"grilled chicken breast\", \"fraction\": 0.3}, {\"name\": \"steamed broccoli\", \"fraction\": 0.15}, {\"name\": \"olive oil\", \"fraction\": 0.05}]}"
+  },
+  "Qwen/Qwen3-VL-8B-Instruct|v2|potsticker": {
+   "raw": "{\"ingredients\": [{\"name\": \"dumpling wrapper\", \"fraction\": 0.15}, {\"name\": \"cooked pork\", \"fraction\": 0.35}, {\"name\": \"cooked cabbage\", \"fraction\": 0.2}, {\"name\": \"cooked carrot\", \"fraction\": 0.1}, {\"name\": \"soy sauce\", \"fraction\": 0.05}, {\"name\": \"water\", \"fraction\": 0.15}, {\"name\": \"garlic\", \"fraction\": 0.05}]}"
+  },
+  "Qwen/Qwen3-VL-8B-Instruct|v2|potstickers": {
+   "raw": "{\"ingredients\": [{\"name\": \"dumpling wrapper\", \"fraction\": 0.35}, {\"name\": \"cooked pork\", \"fraction\": 0.3}, {\"name\": \"cooked cabbage\", \"fraction\": 0.2}, {\"name\": \"soy sauce\", \"fraction\": 0.1}, {\"name\": \"water\", \"fraction\": 0.05}]}"
+  },
+  "Qwen/Qwen3-VL-8B-Instruct|v2|potstickers|repair": {
+   "raw": "{\"ingredients\": [{\"name\": \"white rice\", \"fraction\": 0.35}, {\"name\": \"cooked pork\", \"fraction\": 0.3}, {\"name\": \"cooked cabbage\", \"fraction\": 0.2}, {\"name\": \"soy sauce\", \"fraction\": 0.1}, {\"name\": \"water\", \"fraction\": 0.05}]}"
+  },
+  "Qwen/Qwen3-VL-8B-Instruct|v2|prawns": {
+   "raw": "{\"ingredients\": [{\"name\": \"cooked shrimp\", \"fraction\": 1.0}]}"
+  },
+  "Qwen/Qwen3-VL-8B-Instruct|v2|quickbread": {
+   "raw": "{\"ingredients\": [{\"name\": \"baked quickbread\", \"fraction\": 1.0}]}"
+  },
+  "Qwen/Qwen3-VL-8B-Instruct|v2|quickbread|repair": {
+   "raw": "{\"ingredients\": [{\"name\": \"baked bread\", \"fraction\": 0.6}, {\"name\": \"baked muffin\", \"fraction\": 0.4}]}"
+  },
+  "Qwen/Qwen3-VL-8B-Instruct|v2|snickers": {
+   "raw": "{\"ingredients\": [{\"name\": \"sugar\", \"fraction\": 0.35}, {\"name\": \"chocolate\", \"fraction\": 0.3}, {\"name\": \"peanut butter\", \"fraction\": 0.25}, {\"name\": \"wheat flour\", \"fraction\": 0.1}]}"
+  },
+  "Qwen/Qwen3-VL-8B-Instruct|v2|truffle": {
+   "raw": "{\"ingredients\": [{\"name\": \"truffle\", \"fraction\": 1.0}]}"
+  },
+  "Qwen/Qwen3-VL-8B-Instruct|v2|truffle|repair": {
+   "raw": "{\"ingredients\": [{\"name\": \"mushroom\", \"fraction\": 1.0}]}"
+  }
+ },
+ "prompt_version": "v2"
+}
