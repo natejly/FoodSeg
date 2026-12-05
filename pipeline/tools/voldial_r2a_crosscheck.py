@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 from pathlib import Path
 
 import numpy as np
@@ -17,11 +18,11 @@ import pandas as pd
 from eval import voldial_r2a as R
 
 
-def mine(items1: pd.DataFrame) -> pd.DataFrame:
+def mine(items1: pd.DataFrame, rerun: dict | None = None) -> pd.DataFrame:
     rows = []
     T = {c: R.term_frame(items1, c) for c in R.CAPTURES}
     for cap in R.CAPTURES:
-        C, _ = R.build_single(T[cap])
+        C, _ = R.build_single(T[cap], None, (rerun or {}).get(cap))
         for n, v in C.vols.items():
             d = T[cap][["sensor", "scene", "gt_id"]].copy()
             d["context"], d["config"], d["mine"] = cap, n, v
@@ -33,6 +34,14 @@ def mine(items1: pd.DataFrame) -> pd.DataFrame:
             d["context"], d["config"], d["mine"] = f"{a}+{b}", n, v
             rows.append(d)
     return pd.concat(rows, ignore_index=True)
+
+
+def canonical(name: str) -> str:
+    """The independent table names every F3 x F4 pair as hsH_ssS; the configurations of eval.voldial_r2a omit a stock level (hs1, ss1) and call the pair of stock levels 'stock'."""
+    m = re.fullmatch(r"(carve|stock)\|hs([0-9.]+)_ss([0-9.]+)", name)
+    if not m:
+        return name
+    return f"{m.group(1)}|{R.knob_label(hs=float(m.group(2)), ss=float(m.group(3)))}"
 
 
 def group_of(name: str) -> str:
@@ -60,10 +69,18 @@ def main(argv=None) -> None:
     ap.add_argument("--items1", type=Path, required=True)
     ap.add_argument("--indep", type=Path, required=True)
     ap.add_argument("--out", type=Path, default=None)
+    ap.add_argument("--f9", default=None, help="the F9 wrapper batches as in tools.voldial_r2a_run (scale=items csv, comma separated): the floored rows for k < 1")
     a = ap.parse_args(argv)
-    m = mine(pd.read_csv(a.items1, low_memory=False))
+    items1 = pd.read_csv(a.items1, low_memory=False)
+    rerun = None
+    if a.f9:
+        from eval import voldial_r2a_io as IO
+        f9 = {float(k): pd.read_csv(p, low_memory=False) for k, p in (x.split("=", 1) for x in a.f9.split(",") if x.strip())}
+        rerun = {c: IO.f9_reruns(f9, c) for c in R.CAPTURES}
+    m = mine(items1, rerun)
     i = pd.read_csv(a.indep)
     i["gt_id"] = i["gt_id"].astype(float).astype(int)
+    i["config"] = i["config"].map(canonical)
     j = i.merge(m, on=["context", "sensor", "scene", "gt_id", "config"], how="left")
     out = {"indep_rows": int(len(i)), "matched": int(j["mine"].notna().sum()), "unmatched_in_mine": int(j["mine"].isna().sum()), "indep_nan": int(i["volume"].isna().sum()), "groups": {}}
     j["group"] = j["config"].map(group_of)
