@@ -1,0 +1,11 @@
+seal_null(absent in deployment) 2
+    data/densities.csv
+    data/name_overrides.csv
+sealed_commit_match 805
+HEAD_unchanged 804
+untracked_in_git_worktree_match 3
+    data/fndds/fndds_2019_2020_per100g.csv
+    data/fndds/sources.md
+    data/nutrition_local.csv
+HEAD_changed 1
+    docs/CONFIRM_PREREG.md

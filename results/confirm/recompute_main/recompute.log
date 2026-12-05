@@ -1,0 +1,3 @@
+row checks: {'rows': 10881, 'ape_col_vs_recomputed_max': 0.0, 'signed_col_vs_recomputed_max': 0.0, 'missed_scene_share_max_diff': 2.7755575615628914e-17}
+compared 821 quantities; disagreements: 1; in summary but not recomputed: 60
+H1 SUPPORTED -5.079 [-6.695, -3.195] | ships FROZEN1

@@ -1,0 +1,21 @@
+35756871     mres_veri+  COMPLETED      0:0   00:10:33 
+start 2026-12-04T19:54:56-05:00
+seal verified (810 files, 285 scenes)
+verify_rc=0
+root main: hash-rows now:
+8694a0296cebcee858036d37abfa67a058c911f94654204a32c1825d87c7b6a5
+root main: rows.sha256 written before the rows were read:
+8694a0296cebcee858036d37abfa67a058c911f94654204a32c1825d87c7b6a5  runs/
+root v3b_nom: hash-rows now:
+389dc50532ad27bc20899f0ee6f1c0cbdd387bd34f4dc2a003790468aa8b2676
+root v3b_nom: rows.sha256 written before the rows were read:
+389dc50532ad27bc20899f0ee6f1c0cbdd387bd34f4dc2a003790468aa8b2676  runs/
+root v3b_high: hash-rows now:
+ddf18722882b39e593c359f0b4c514a8777c9ea8a054eba7004276ba27b98ba2
+root v3b_high: rows.sha256 written before the rows were read:
+ddf18722882b39e593c359f0b4c514a8777c9ea8a054eba7004276ba27b98ba2  runs/
+root e2only: hash-rows now:
+e4316cc6c39ffec304bc12bc04a333b288427debac8dee14c28f40c6fe6f73c8
+root e2only: rows.sha256 written before the rows were read:
+e4316cc6c39ffec304bc12bc04a333b288427debac8dee14c28f40c6fe6f73c8  runs/
+end 2026-12-04T20:05:27-05:00

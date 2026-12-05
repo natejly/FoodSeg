@@ -1,0 +1,11 @@
+sha256sum_rc=0
+absent:data/densities.csv
+absent:data/name_overrides.csv
+831732443fada0cc3724045cfa9c72e4ebc0103ab3361fc1e543c1c338ea1350  /nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/frozen/confirm/sealed/SEAL.json
+8d44391d2dfdc4dde0ae4320c16cd34fe752809aee5ad4eccc031489cdb5fb54  /nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/frozen/confirm/sealed/META.json
+CHECK.json
+derived
+in
+lists
+META.json
+SEAL.json

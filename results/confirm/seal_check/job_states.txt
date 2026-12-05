@@ -1,0 +1,12 @@
+JobID               JobName      State ExitCode               Start                 End    Elapsed 
+------------ -------------- ---------- -------- ------------------- ------------------- ---------- 
+35701604          frz_score  COMPLETED      0:0 2026-12-04T17:26:46 2026-12-04T18:14:03   00:47:17 
+35701612          frz_score  COMPLETED      0:0 2026-12-04T14:22:02 2026-12-04T14:38:23   00:16:21 
+35701620          frz_score  COMPLETED      0:0 2026-12-04T15:00:14 2026-12-04T15:24:34   00:24:20 
+35701628          frz_score  COMPLETED      0:0 2026-12-04T19:37:27 2026-12-04T19:41:37   00:04:10 
+35701634          frz_score  COMPLETED      0:0 2026-12-04T18:51:05 2026-12-04T18:51:59   00:00:54 
+35701693           frz_done  COMPLETED      0:0 2026-12-04T19:41:43 2026-12-04T19:41:43   00:00:00 
+
+all frz_ jobs since 05:00 (array tasks, the five scorers and the marker included), sacct State ExitCode counts:
+    810 COMPLETED 0:0
+RUN_DONE content: 2026-12-04T19:41:43-05:00
