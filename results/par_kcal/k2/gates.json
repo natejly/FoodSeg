@@ -1,0 +1,169 @@
+{
+ "gate": "E0 identity with K0a",
+ "K0a_identity": {
+  "k0a_rows_sha256": "26ea66f78c1143863728a92a313e63c65924f66aeea46478960c57812832b4fe",
+  "ids_equal": true,
+  "n_compared": 184,
+  "mismatches": {},
+  "max_abs_diff_kcal_macros": 0.0,
+  "pass": true
+ },
+ "lookups": {
+  "names": 37,
+  "e1_equals_top_of_ranked_list": true,
+  "e1_mismatch_names": [],
+  "e0_equals_e1_where_e0_row_is_fndds": true,
+  "e0_fndds_mismatch_names": [],
+  "names_e0_local": 11,
+  "names_e0_fndds": 26,
+  "names_e0_generic_or_none": 0,
+  "names_e2_fewer_than_5_rows": [
+   "croissant",
+   "falafel",
+   "kiwi",
+   "melons",
+   "pasta mixed dishes"
+  ],
+  "names_e1_top_row_differs_from_e0": [
+   "apple",
+   "banana",
+   "broccoli",
+   "carrot",
+   "kiwi",
+   "pasta mixed dishes",
+   "salmon grill",
+   "strawberry",
+   "sweet potato",
+   "tomato slice",
+   "yeast bread"
+  ]
+ },
+ "a2": {
+  "heading_count_in_doc": 1,
+  "commit_seen_before_scoring": "1a4715ab2e836a1998425fbc0ebc1f60177a6c62",
+  "doc": "docs/KCAL_STAGE.md"
+ },
+ "settings": {
+  "matching_level": "L1b",
+  "matching_setting": "L1b",
+  "OPENAI_BASE_URL_set": false,
+  "KCAL_FALLBACK_CACHE": "/home/nate/data/foodseg_par/kcal/k0a/kcal_fallback_cache_unused.json",
+  "KCAL_FALLBACK_CACHE_exists": false,
+  "no_endpoint_used": "the K0a isolation (par_kcal_truth._frozen): endpoint variables unset, fallback cache path that must not exist; this stage never calls kcal_fallback: a name with no row gets nutrition.generic_per100g()"
+ },
+ "hash_checks": [
+  {
+   "path": "data/density/bulk_density.csv",
+   "expected_sha256": "908c013285e04829cafcba65acdcf4d8b17474514a0031260a6d871713dc0a37",
+   "actual_sha256": "908c013285e04829cafcba65acdcf4d8b17474514a0031260a6d871713dc0a37",
+   "match": true
+  },
+  {
+   "path": "data/density/bulk_density_fao.csv",
+   "expected_sha256": "cf37bafc65b24723fe27770b6d0dad9fd5c7e91ab43a50c28fc27b3ff272eadf",
+   "actual_sha256": "cf37bafc65b24723fe27770b6d0dad9fd5c7e91ab43a50c28fc27b3ff272eadf",
+   "match": true
+  },
+  {
+   "path": "data/nutrition_local.csv",
+   "expected_sha256": "5172b615f8b43eceffa94abd96c684d5d9ee84348ce2f8710d847ac43d0fe1d0",
+   "actual_sha256": "5172b615f8b43eceffa94abd96c684d5d9ee84348ce2f8710d847ac43d0fe1d0",
+   "match": true
+  },
+  {
+   "path": "data/fndds/fndds_2019_2020_per100g.csv",
+   "expected_sha256": "e3678051abcf02ae856ef2dd17b5581dc0ecf3b51e2ded6a97a719ad08c1fe93",
+   "actual_sha256": "e3678051abcf02ae856ef2dd17b5581dc0ecf3b51e2ded6a97a719ad08c1fe93",
+   "match": true
+  }
+ ],
+ "hash_checks_all_match": true,
+ "fingerprint": {
+  "expected": "ff8cacd5195d8d8f68f8b6895e1df376b73291b1c6601a23a4d19969acb3dbdb",
+  "actual": "ff8cacd5195d8d8f68f8b6895e1df376b73291b1c6601a23a4d19969acb3dbdb",
+  "match": true
+ },
+ "counts": {
+  "objects": 184,
+  "primary": 166,
+  "suspect": 18,
+  "names": 37,
+  "families_all": 37,
+  "families_primary": 36,
+  "no_truth_objects_left_out_by_k0a_universe": 0,
+  "no_kcal_primary": 2,
+  "no_kcal_suspect": 0,
+  "e0_source_objects": {
+   "local": 57,
+   "fndds": 127
+  },
+  "loader": {
+   "pool_records": 345,
+   "removed_total": 161,
+   "removed_heldout_mesh": 135,
+   "removed_test_category": 26,
+   "removed_no_mesh_entry": 0,
+   "removed_unknown_split": 0,
+   "kept": 184
+  },
+  "own_value_vs_own_code": {
+   "n_both": 181,
+   "n_within_1pct": 175,
+   "max_abs_rel_diff_pct": 12.43781094527363,
+   "n_no_own_code_value": 1
+  }
+ },
+ "classes_complete": true,
+ "classes_missing": [],
+ "classes_stale": [],
+ "bootstrap": {
+  "B": 10000,
+  "seed": 20261205,
+  "unit": "family",
+  "interval": "95 % percentile"
+ },
+ "test_discipline": {
+  "lookups_run_on_names": [
+   "apple",
+   "banana",
+   "breaded fish",
+   "broccoli",
+   "burger",
+   "cake",
+   "carrot",
+   "cinnamon roll",
+   "cookies",
+   "corn dog",
+   "corn stick",
+   "crab cake",
+   "croissant",
+   "doughnut",
+   "falafel",
+   "kiwi",
+   "lasagna",
+   "lobster",
+   "mango",
+   "meatloaf",
+   "melons",
+   "muffin",
+   "omelet",
+   "onion",
+   "pancake",
+   "pasta mixed dishes",
+   "pie",
+   "pizza",
+   "salmon grill",
+   "sausages",
+   "strawberry",
+   "sweet potato",
+   "tofu",
+   "tomato slice",
+   "tortilla",
+   "waffle",
+   "yeast bread"
+  ],
+  "guard": "check_name() refuses TEST names before any lookup; objects come from par_kcal_truth.load_universe()"
+ },
+ "code_sha256": "3f8860feaf417c0f7264f9ee8ff7180ab3c44b6eeeebaafd13c1680e950c5b5c",
+ "pass": true
+}

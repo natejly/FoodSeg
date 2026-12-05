@@ -1,0 +1,6 @@
+table rows in the README: 101, not verbatim in tables.md: 0
+numbers in the README text (table rows are checked as rows): 188 tokens, 89 distinct, not found in the stage files: 0
+selection sentence of selection.json stands verbatim in the README: True
+A2 commit hash of gates.json stands in the README: True
+TEST scan: 11 raw TEST category names looked for in the README, 6 text files and the name columns of 6 csv files (columns category, categories, name, family): 0 occurrences; values equal to a friendly TEST name: 0
+RESULT: OK

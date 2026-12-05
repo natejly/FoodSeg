@@ -1,0 +1,155 @@
+{
+ "rule": "A2 item 4 with 0.6: E0 stays unless E1 or E2 is BETTER than E0 on all primary objects; BETTER = the 95 % interval of the difference of the medians of APE lies entirely below 0 and the median of the per-object APE differences is negative; among several, the lowest median APE, then E1 before E2 (neither has a fitted constant)",
+ "cell": {
+  "label": "all objects",
+  "line": "primary",
+  "n": 164,
+  "n_fam": 36
+ },
+ "E1_minus_E0": {
+  "diff_of_medians": {
+   "point": -5.845020278009972,
+   "ci": [
+    -9.999999999999975,
+    -0.1998667554963367
+   ]
+  },
+  "median_of_differences": {
+   "point": 0.0,
+   "ci": [
+    0.0,
+    0.0
+   ]
+  },
+  "word": "NO RESOLVABLE DIFFERENCE",
+  "n_same_value": 116,
+  "rule_word": "NO RESOLVABLE DIFFERENCE"
+ },
+ "E2_minus_E0": {
+  "diff_of_medians": {
+   "point": 6.215075064491105,
+   "ci": [
+    -1.370918983278555,
+    15.43678784590342
+   ]
+  },
+  "median_of_differences": {
+   "point": 0.7449435396609583,
+   "ci": [
+    -1.2434497875801753e-14,
+    7.806691449814119
+   ]
+  },
+  "word": "NO RESOLVABLE DIFFERENCE",
+  "n_same_value": 22,
+  "rule_word": "NO RESOLVABLE DIFFERENCE"
+ },
+ "median_ape_point": {
+  "E0": 8.247422680412376,
+  "E1": 2.4024024024024038,
+  "E2": 14.46249774490348,
+  "O": 0.0
+ },
+ "selected": "E0",
+ "sentence": "E0 stays: against E0, E1 reads NO RESOLVABLE DIFFERENCE and E2 reads NO RESOLVABLE DIFFERENCE on all primary objects (164 objects, 36 families). The truth uses the same table that E1 and E2 consult (the object's own FNDDS 2019-2020 code), so a win would have been agreement with that table, not accuracy.",
+ "truth_note": "The truth is the object's own FNDDS 2019-2020 code, the dataset's own table and the table that E1 and E2 consult, so every figure is agreement with that table, not accuracy.",
+ "supplementary_not_the_selection_cell": {
+  "all objects": {
+   "n": 164,
+   "n_fam": 36,
+   "E1_minus_E0": {
+    "word": "NO RESOLVABLE DIFFERENCE",
+    "n_same_value": 116,
+    "diff_of_medians": -5.845020278009972,
+    "median_of_differences": 0.0
+   },
+   "E2_minus_E0": {
+    "word": "NO RESOLVABLE DIFFERENCE",
+    "n_same_value": 22,
+    "diff_of_medians": 6.215075064491105,
+    "median_of_differences": 0.7449435396609583
+   }
+  },
+  "E0 row from the FNDDS": {
+   "n": 112,
+   "n_fam": 25,
+   "E1_minus_E0": {
+    "word": "NO RESOLVABLE DIFFERENCE",
+    "n_same_value": 112,
+    "diff_of_medians": 0.0,
+    "median_of_differences": 0.0
+   },
+   "E2_minus_E0": {
+    "word": "NO RESOLVABLE DIFFERENCE",
+    "n_same_value": 22,
+    "diff_of_medians": 5.736708860759492,
+    "median_of_differences": 0.0
+   }
+  },
+  "E0 row from the local table": {
+   "n": 52,
+   "n_fam": 11,
+   "E1_minus_E0": {
+    "word": "NO RESOLVABLE DIFFERENCE",
+    "n_same_value": 4,
+    "diff_of_medians": -10.000000000000009,
+    "median_of_differences": -6.467461340206188
+   },
+   "E2_minus_E0": {
+    "word": "NO RESOLVABLE DIFFERENCE",
+    "n_same_value": 0,
+    "diff_of_medians": 21.3868613138686,
+    "median_of_differences": 6.949806949806948
+   }
+  },
+  "EASY-DEV categories": {
+   "n": 51,
+   "n_fam": 12,
+   "E1_minus_E0": {
+    "word": "NO RESOLVABLE DIFFERENCE",
+    "n_same_value": 20,
+    "diff_of_medians": -5.263157894736848,
+    "median_of_differences": 0.0
+   },
+   "E2_minus_E0": {
+    "word": "NO RESOLVABLE DIFFERENCE",
+    "n_same_value": 7,
+    "diff_of_medians": 0.9144482828693397,
+    "median_of_differences": 0.0
+   }
+  },
+  "MAIN's EASY-DEV objects": {
+   "n": 23,
+   "n_fam": 11,
+   "E1_minus_E0": {
+    "word": "BETTER",
+    "n_same_value": 6,
+    "diff_of_medians": -8.571428571428575,
+    "median_of_differences": -4.6875
+   },
+   "E2_minus_E0": {
+    "word": "NO RESOLVABLE DIFFERENCE",
+    "n_same_value": 2,
+    "diff_of_medians": -1.6269841269841328,
+    "median_of_differences": 0.0
+   }
+  },
+  "categories that are not EASY-DEV": {
+   "n": 113,
+   "n_fam": 24,
+   "E1_minus_E0": {
+    "word": "NO RESOLVABLE DIFFERENCE",
+    "n_same_value": 96,
+    "diff_of_medians": -1.1842256543901035,
+    "median_of_differences": 0.0
+   },
+   "E2_minus_E0": {
+    "word": "NO RESOLVABLE DIFFERENCE",
+    "n_same_value": 15,
+    "diff_of_medians": 7.075157964748923,
+    "median_of_differences": 0.8298755186721962
+   }
+  }
+ },
+ "supplementary_note": "Objects whose E0 row already comes from FNDDS have the same value under E1 by construction: 116 of 164 primary objects have the same value under E1 and E0, so the median of the per-object differences is 0.00 whenever more than half of the objects are in that group, and E1 cannot be BETTER by the declared criterion on this cell. The cells by E0 source and the EASY-DEV cells show where E1 differs. They are descriptive (post-hoc subsets, several looks) and do not enter the selection."
+}

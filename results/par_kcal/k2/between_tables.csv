@@ -1,0 +1,12 @@
+name,family,n_primary,local_row,local_kcal100,fndds_top_desc,fndds_top_code,fndds_top_kcal100,own_codes,own_code_kcal100_median,fndds_top_is_other_food,ln_local_over_fndds_top,ln_local_over_own_code
+apple,Apple,5,apple,52.0,"Apple, raw",63101000,61.0,"63101000: Apple, raw (61.0) x5",61.0,0,-0.15963014559188396,-0.15963014559188396
+banana,Banana,7,banana,89.0,"Banana, raw",63107010,97.0,"63107010: Banana, raw (97.0) x7",97.0,0,-0.08607460877124302,-0.08607460877124302
+broccoli,Broccoli,7,broccoli,34.0,"Broccoli, raw",72201100,39.0,"72201100: Broccoli, raw (39.0) x7",39.0,0,-0.137201121513485,-0.137201121513485
+carrot,Carrot,4,carrot,41.0,"Carrots, raw",73101010,41.0,"73101010: Carrots, raw (41.0) x3; 73102212: Carrots, frozen, cooked, no added fat (39.0) x1",41.0,0,0.0,0.0
+kiwi,Kiwi,4,kiwi,61.0,"Kiwi fruit, raw",63126500,64.0,"63126500: Kiwi fruit, raw (64.0) x4",64.0,0,-0.048009219186360606,-0.048009219186360606
+pasta mixed dishes,Pasta_mixed_dishes,2,pasta,158.0,"Potato only from Puerto Rican mixed dishes, gravy and other components reported separately",71106010,85.0,"58146321: Pasta with tomato-based sauce and meat, restaurant (178.0) x1; 58146381: Pasta with cream sauce, restaurant (204.0) x1",191.0,1,0.6199437765366503,-0.18967839501966308
+salmon grill,Salmon_Grill,8,salmon,206.0,Lomi salmon,27450310,60.0,"26137110: Fish, salmon, NFS (274.0) x4; 26137123: Fish, salmon, grilled (259.0) x4",266.5,1,1.2335316065674804,-0.2574980748163181
+strawberry,Strawberry,3,strawberry,32.0,"Strawberries, raw",63223020,35.0,"63223020: Strawberries, raw (35.0) x3",35.0,0,-0.08961215868968717,-0.08961215868968717
+sweet potato,Sweet Potato,3,sweet potato,86.0,"Sweet potato, NFS",73401000,110.0,"73405010: Sweet potato, boiled, no added fat (76.0) x3",76.0,0,-0.24613306953890846,0.12361395596717663
+tomato slice,Tomato_slice,4,tomato,18.0,"Tomatoes, raw",74101000,20.0,"74101000: Tomatoes, raw (20.0) x4",20.0,0,-0.10536051565782628,-0.10536051565782628
+yeast bread,Yeast_bread,5,bread,265.0,"Bread, white",51101000,267.0,"51109010: Bread, Italian, Grecian, Armenian (259.0) x3; 51301010: Bread, wheat or cracked wheat (274.0) x2",259.0,0,-0.00751883241402734,0.022901764286684414

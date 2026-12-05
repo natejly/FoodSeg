@@ -1,0 +1,4407 @@
+{
+ "seed": 20261205,
+ "B": 10000,
+ "n_cells": 24,
+ "n_paired_lines": 48,
+ "cells": [
+  {
+   "id": "all|all objects|primary",
+   "table": "all",
+   "label": "all objects",
+   "line": "primary",
+   "filter": null,
+   "n": 164,
+   "n_fam": 36,
+   "n_suspect_in_cell": 0,
+   "lookups": {
+    "E0": {
+     "columns": [
+      "e0_kcal100",
+      "kcal100_own"
+     ],
+     "point": {
+      "median_ape": 8.247422680412376,
+      "mean_ape": 10.95058341938844,
+      "p90_ape": 24.81751824817518,
+      "median_signed": -5.551115123125783e-15
+     },
+     "ci": {
+      "mean_ape": [
+       7.162437367616011,
+       15.307512973171171
+      ],
+      "median_ape": [
+       3.1574872815748725,
+       12.820512820512809
+      ],
+      "p90_ape": [
+       18.302846495579985,
+       48.50299401197605
+      ],
+      "median_signed": [
+       -8.247422680412376,
+       0.0
+      ]
+     }
+    },
+    "E1": {
+     "columns": [
+      "e1_kcal100",
+      "kcal100_own"
+     ],
+     "point": {
+      "median_ape": 2.4024024024024038,
+      "mean_ape": 12.812169551570058,
+      "p90_ape": 47.37314843996225,
+      "median_signed": 0.0
+     },
+     "ci": {
+      "mean_ape": [
+       6.0786961219380915,
+       21.046064069515054
+      ],
+      "median_ape": [
+       0.0,
+       8.143322475570047
+      ],
+      "p90_ape": [
+       19.49999999999999,
+       76.83397683397683
+      ],
+      "median_signed": [
+       0.0,
+       0.0
+      ]
+     }
+    },
+    "E2": {
+     "columns": [
+      "e2_kcal100",
+      "kcal100_own"
+     ],
+     "point": {
+      "median_ape": 14.46249774490348,
+      "mean_ape": 25.956682032104172,
+      "p90_ape": 65.97938144329898,
+      "median_signed": 0.9852216748768461
+     },
+     "ci": {
+      "mean_ape": [
+       15.896846674410963,
+       38.15978186822308
+      ],
+      "median_ape": [
+       6.1776061776061875,
+       23.684210526315795
+      ],
+      "p90_ape": [
+       35.51401869158879,
+       145.9016393442623
+      ],
+      "median_signed": [
+       0.0,
+       6.1776061776061875
+      ]
+     }
+    },
+    "O": {
+     "columns": [
+      "o_kcal100",
+      "kcal100_own"
+     ],
+     "point": {
+      "median_ape": 0.0,
+      "mean_ape": 3.543392595026086,
+      "p90_ape": 10.386859984859084,
+      "median_signed": 0.0
+     },
+     "ci": {
+      "mean_ape": [
+       1.9135159821410597,
+       5.425652347303121
+      ],
+      "median_ape": [
+       0.0,
+       2.220446049250313e-14
+      ],
+      "p90_ape": [
+       5.399744525547441,
+       16.342412451361877
+      ],
+      "median_signed": [
+       0.0,
+       0.0
+      ]
+     }
+    }
+   },
+   "paired": {
+    "E1_minus_E0": {
+     "diff_of_medians": {
+      "point": -5.845020278009972,
+      "ci": [
+       -9.999999999999975,
+       -0.1998667554963367
+      ]
+     },
+     "median_of_differences": {
+      "point": 0.0,
+      "ci": [
+       0.0,
+       0.0
+      ]
+     },
+     "word": "NO RESOLVABLE DIFFERENCE",
+     "n_same_value": 116,
+     "rule_word": "NO RESOLVABLE DIFFERENCE"
+    },
+    "E2_minus_E0": {
+     "diff_of_medians": {
+      "point": 6.215075064491105,
+      "ci": [
+       -1.370918983278555,
+       15.43678784590342
+      ]
+     },
+     "median_of_differences": {
+      "point": 0.7449435396609583,
+      "ci": [
+       -1.2434497875801753e-14,
+       7.806691449814119
+      ]
+     },
+     "word": "NO RESOLVABLE DIFFERENCE",
+     "n_same_value": 22,
+     "rule_word": "NO RESOLVABLE DIFFERENCE"
+    }
+   }
+  },
+  {
+   "id": "all|all objects|with_suspect",
+   "table": "all",
+   "label": "all objects",
+   "line": "with_suspect",
+   "filter": null,
+   "n": 182,
+   "n_fam": 37,
+   "n_suspect_in_cell": 18,
+   "lookups": {
+    "E0": {
+     "columns": [
+      "e0_kcal100",
+      "kcal100_own"
+     ],
+     "point": {
+      "median_ape": 6.991806125467881,
+      "mean_ape": 10.251659044691634,
+      "p90_ape": 24.590668384141964,
+      "median_signed": 0.0
+     },
+     "ci": {
+      "mean_ape": [
+       6.567672921730617,
+       14.496098972109182
+      ],
+      "median_ape": [
+       2.316602316602301,
+       11.524163568773238
+      ],
+      "p90_ape": [
+       14.754098360655743,
+       48.50299401197605
+      ],
+      "median_signed": [
+       -8.195372577991211,
+       0.0
+      ]
+     }
+    },
+    "E1": {
+     "columns": [
+      "e1_kcal100",
+      "kcal100_own"
+     ],
+     "point": {
+      "median_ape": 1.187648456057011,
+      "mean_ape": 11.822310293686854,
+      "p90_ape": 44.736842105263165,
+      "median_signed": 0.0
+     },
+     "ci": {
+      "mean_ape": [
+       5.5051241197217395,
+       19.669813802159386
+      ],
+      "median_ape": [
+       0.0,
+       6.991806125467881
+      ],
+      "p90_ape": [
+       18.75,
+       76.83397683397683
+      ],
+      "median_signed": [
+       0.0,
+       0.0
+      ]
+     }
+    },
+    "E2": {
+     "columns": [
+      "e2_kcal100",
+      "kcal100_own"
+     ],
+     "point": {
+      "median_ape": 13.55701915991157,
+      "mean_ape": 25.217478619021605,
+      "p90_ape": 65.97938144329898,
+      "median_signed": 0.9852216748768461
+     },
+     "ci": {
+      "mean_ape": [
+       15.488680237194936,
+       36.67058221555285
+      ],
+      "median_ape": [
+       5.128205128205154,
+       23.684210526315795
+      ],
+      "p90_ape": [
+       35.51401869158879,
+       145.90163934426226
+      ],
+      "median_signed": [
+       0.0,
+       6.1776061776061875
+      ]
+     }
+    },
+    "O": {
+     "columns": [
+      "oall_kcal100",
+      "kcal100_own"
+     ],
+     "point": {
+      "median_ape": 0.0,
+      "mean_ape": 3.27144365980294,
+      "p90_ape": 8.425901553040278,
+      "median_signed": 0.0
+     },
+     "ci": {
+      "mean_ape": [
+       1.7514084186197205,
+       5.042691092475158
+      ],
+      "median_ape": [
+       0.0,
+       2.220446049250313e-14
+      ],
+      "p90_ape": [
+       5.12820512820511,
+       16.342412451361877
+      ],
+      "median_signed": [
+       0.0,
+       0.0
+      ]
+     }
+    }
+   },
+   "paired": {
+    "E1_minus_E0": {
+     "diff_of_medians": {
+      "point": -5.80415766941087,
+      "ci": [
+       -9.999999999999975,
+       -0.1998667554963367
+      ]
+     },
+     "median_of_differences": {
+      "point": 0.0,
+      "ci": [
+       0.0,
+       0.0
+      ]
+     },
+     "word": "NO RESOLVABLE DIFFERENCE",
+     "n_same_value": 132,
+     "rule_word": "NO RESOLVABLE DIFFERENCE"
+    },
+    "E2_minus_E0": {
+     "diff_of_medians": {
+      "point": 6.56521303444369,
+      "ci": [
+       -0.658136966126655,
+       15.43678784590342
+      ]
+     },
+     "median_of_differences": {
+      "point": 0.9852216748768461,
+      "ci": [
+       0.0,
+       7.806691449814119
+      ]
+     },
+     "word": "NO RESOLVABLE DIFFERENCE",
+     "n_same_value": 23,
+     "rule_word": "NO RESOLVABLE DIFFERENCE"
+    }
+   }
+  },
+  {
+   "id": "src|E0 row from the FNDDS|primary",
+   "table": "src",
+   "label": "E0 row from the FNDDS",
+   "line": "primary",
+   "filter": {
+    "col": "e0_table",
+    "vals": [
+     "fndds"
+    ]
+   },
+   "n": 112,
+   "n_fam": 25,
+   "n_suspect_in_cell": 0,
+   "lookups": {
+    "E0": {
+     "columns": [
+      "e0_kcal100",
+      "kcal100_own"
+     ],
+     "point": {
+      "median_ape": 5.063291139240517,
+      "mean_ape": 10.86746415974488,
+      "p90_ape": 27.044025157232696,
+      "median_signed": 0.0
+     },
+     "ci": {
+      "mean_ape": [
+       5.802332857631307,
+       17.237422028653715
+      ],
+      "median_ape": [
+       2.220446049250313e-14,
+       11.524163568773238
+      ],
+      "p90_ape": [
+       18.75,
+       53.51351351351351
+      ],
+      "median_signed": [
+       -2.220446049250313e-14,
+       2.220446049250313e-14
+      ]
+     }
+    },
+    "E1": {
+     "columns": [
+      "e1_kcal100",
+      "kcal100_own"
+     ],
+     "point": {
+      "median_ape": 5.063291139240517,
+      "mean_ape": 10.86746415974488,
+      "p90_ape": 27.044025157232696,
+      "median_signed": 0.0
+     },
+     "ci": {
+      "mean_ape": [
+       5.802332857631307,
+       17.237422028653715
+      ],
+      "median_ape": [
+       2.220446049250313e-14,
+       11.524163568773238
+      ],
+      "p90_ape": [
+       18.75,
+       53.51351351351351
+      ],
+      "median_signed": [
+       -2.220446049250313e-14,
+       2.220446049250313e-14
+      ]
+     }
+    },
+    "E2": {
+     "columns": [
+      "e2_kcal100",
+      "kcal100_own"
+     ],
+     "point": {
+      "median_ape": 10.80000000000001,
+      "mean_ape": 17.531828498378385,
+      "p90_ape": 35.61390186915887,
+      "median_signed": 0.0
+     },
+     "ci": {
+      "mean_ape": [
+       9.447425074507747,
+       29.7260843728328
+      ],
+      "median_ape": [
+       3.433476394849788,
+       17.613636363636363
+      ],
+      "p90_ape": [
+       23.028458769072532,
+       145.90163934426226
+      ],
+      "median_signed": [
+       -5.063291139240523,
+       1.3513513513513375
+      ]
+     }
+    },
+    "O": {
+     "columns": [
+      "o_kcal100",
+      "kcal100_own"
+     ],
+     "point": {
+      "median_ape": 0.0,
+      "mean_ape": 4.721709275428199,
+      "p90_ape": 15.423268238761977,
+      "median_signed": 0.0
+     },
+     "ci": {
+      "mean_ape": [
+       2.4594880632706295,
+       7.206104494834712
+      ],
+      "median_ape": [
+       0.0,
+       0.3731343283582378
+      ],
+      "p90_ape": [
+       7.359307359307343,
+       24.104234527687307
+      ],
+      "median_signed": [
+       0.0,
+       0.0
+      ]
+     }
+    }
+   },
+   "paired": {
+    "E1_minus_E0": {
+     "diff_of_medians": {
+      "point": 0.0,
+      "ci": [
+       0.0,
+       0.0
+      ]
+     },
+     "median_of_differences": {
+      "point": 0.0,
+      "ci": [
+       0.0,
+       0.0
+      ]
+     },
+     "word": "NO RESOLVABLE DIFFERENCE",
+     "n_same_value": 112,
+     "rule_word": "NO RESOLVABLE DIFFERENCE"
+    },
+    "E2_minus_E0": {
+     "diff_of_medians": {
+      "point": 5.736708860759492,
+      "ci": [
+       -6.217248937900877e-15,
+       13.214525456986468
+      ]
+     },
+     "median_of_differences": {
+      "point": 0.0,
+      "ci": [
+       -1.1876484560569889,
+       1.3745704467354125
+      ]
+     },
+     "word": "NO RESOLVABLE DIFFERENCE",
+     "n_same_value": 22,
+     "rule_word": "NO RESOLVABLE DIFFERENCE"
+    }
+   }
+  },
+  {
+   "id": "src|E0 row from the FNDDS|with_suspect",
+   "table": "src",
+   "label": "E0 row from the FNDDS",
+   "line": "with_suspect",
+   "filter": {
+    "col": "e0_table",
+    "vals": [
+     "fndds"
+    ]
+   },
+   "n": 126,
+   "n_fam": 26,
+   "n_suspect_in_cell": 14,
+   "lookups": {
+    "E0": {
+     "columns": [
+      "e0_kcal100",
+      "kcal100_own"
+     ],
+     "point": {
+      "median_ape": 3.193003864144811,
+      "mean_ape": 10.060481372102728,
+      "p90_ape": 26.468441150044907,
+      "median_signed": 0.0
+     },
+     "ci": {
+      "mean_ape": [
+       5.328711844958094,
+       16.03198132831737
+      ],
+      "median_ape": [
+       1.1102230246251565e-14,
+       11.524163568773238
+      ],
+      "p90_ape": [
+       15.760869565217384,
+       53.51351351351351
+      ],
+      "median_signed": [
+       -1.1102230246251565e-14,
+       0.0
+      ]
+     }
+    },
+    "E1": {
+     "columns": [
+      "e1_kcal100",
+      "kcal100_own"
+     ],
+     "point": {
+      "median_ape": 3.193003864144811,
+      "mean_ape": 10.060481372102728,
+      "p90_ape": 26.468441150044907,
+      "median_signed": 0.0
+     },
+     "ci": {
+      "mean_ape": [
+       5.328711844958094,
+       16.03198132831737
+      ],
+      "median_ape": [
+       1.1102230246251565e-14,
+       11.524163568773238
+      ],
+      "p90_ape": [
+       15.760869565217384,
+       53.51351351351351
+      ],
+      "median_signed": [
+       -1.1102230246251565e-14,
+       0.0
+      ]
+     }
+    },
+    "E2": {
+     "columns": [
+      "e2_kcal100",
+      "kcal100_own"
+     ],
+     "point": {
+      "median_ape": 10.80000000000001,
+      "mean_ape": 16.61849980035061,
+      "p90_ape": 35.51401869158879,
+      "median_signed": 0.0
+     },
+     "ci": {
+      "mean_ape": [
+       9.263109423320664,
+       27.358379588869443
+      ],
+      "median_ape": [
+       2.3255813953488413,
+       17.613636363636363
+      ],
+      "p90_ape": [
+       21.66064981949458,
+       109.50989552365658
+      ],
+      "median_signed": [
+       -5.063291139240523,
+       2.3255813953488413
+      ]
+     }
+    },
+    "O": {
+     "columns": [
+      "oall_kcal100",
+      "kcal100_own"
+     ],
+     "point": {
+      "median_ape": 0.0,
+      "mean_ape": 4.310458724982661,
+      "p90_ape": 13.773856909573384,
+      "median_signed": 0.0
+     },
+     "ci": {
+      "mean_ape": [
+       2.2684051808681045,
+       6.70805931338104
+      ],
+      "median_ape": [
+       0.0,
+       2.220446049250313e-14
+      ],
+      "p90_ape": [
+       5.597014925373145,
+       20.1005025125628
+      ],
+      "median_signed": [
+       0.0,
+       0.0
+      ]
+     }
+    }
+   },
+   "paired": {
+    "E1_minus_E0": {
+     "diff_of_medians": {
+      "point": 0.0,
+      "ci": [
+       0.0,
+       0.0
+      ]
+     },
+     "median_of_differences": {
+      "point": 0.0,
+      "ci": [
+       0.0,
+       0.0
+      ]
+     },
+     "word": "NO RESOLVABLE DIFFERENCE",
+     "n_same_value": 126,
+     "rule_word": "NO RESOLVABLE DIFFERENCE"
+    },
+    "E2_minus_E0": {
+     "diff_of_medians": {
+      "point": 7.606996135855199,
+      "ci": [
+       1.1546319456101628e-14,
+       13.842133214076064
+      ]
+     },
+     "median_of_differences": {
+      "point": 0.0,
+      "ci": [
+       -1.1363636363636367,
+       2.3255813953488413
+      ]
+     },
+     "word": "NO RESOLVABLE DIFFERENCE",
+     "n_same_value": 23,
+     "rule_word": "NO RESOLVABLE DIFFERENCE"
+    }
+   }
+  },
+  {
+   "id": "src|E0 row from the local table|primary",
+   "table": "src",
+   "label": "E0 row from the local table",
+   "line": "primary",
+   "filter": {
+    "col": "e0_table",
+    "vals": [
+     "local"
+    ]
+   },
+   "n": 52,
+   "n_fam": 11,
+   "n_suspect_in_cell": 0,
+   "lookups": {
+    "E0": {
+     "columns": [
+      "e0_kcal100",
+      "kcal100_own"
+     ],
+     "point": {
+      "median_ape": 10.000000000000009,
+      "mean_ape": 11.129609517082267,
+      "p90_ape": 20.463320463320468,
+      "median_signed": -9.285714285714286
+     },
+     "ci": {
+      "mean_ape": [
+       6.8065160860713325,
+       15.45673262957217
+      ],
+      "median_ape": [
+       4.6875,
+       14.754098360655743
+      ],
+      "p90_ape": [
+       12.82051282051282,
+       24.817518248175176
+      ],
+      "median_signed": [
+       -14.754098360655743,
+       -3.284671532846739
+      ]
+     }
+    },
+    "E1": {
+     "columns": [
+      "e1_kcal100",
+      "kcal100_own"
+     ],
+     "point": {
+      "median_ape": 0.0,
+      "mean_ape": 17.000765780116595,
+      "p90_ape": 76.83397683397683,
+      "median_signed": 0.0
+     },
+     "ci": {
+      "mean_ape": [
+       0.8137036155301575,
+       39.12833330908871
+      ],
+      "median_ape": [
+       0.0,
+       44.736842105263165
+      ],
+      "p90_ape": [
+       2.220446049250313e-14,
+       78.1021897810219
+      ],
+      "median_signed": [
+       -2.55474452554747,
+       0.0
+      ]
+     }
+    },
+    "E2": {
+     "columns": [
+      "e2_kcal100",
+      "kcal100_own"
+     ],
+     "point": {
+      "median_ape": 31.386861313868607,
+      "mean_ape": 44.10252041243663,
+      "p90_ape": 85.24590163934427,
+      "median_signed": 7.374517374517374
+     },
+     "ci": {
+      "mean_ape": [
+       21.10908861364441,
+       70.82274852845163
+      ],
+      "median_ape": [
+       5.128205128205154,
+       65.97938144329898
+      ],
+      "p90_ape": [
+       56.986845711153734,
+       150.0
+      ],
+      "median_signed": [
+       0.0,
+       65.97938144329898
+      ]
+     }
+    },
+    "O": {
+     "columns": [
+      "o_kcal100",
+      "kcal100_own"
+     ],
+     "point": {
+      "median_ape": 0.0,
+      "mean_ape": 1.0054797449292243,
+      "p90_ape": 2.895752895752901,
+      "median_signed": 0.0
+     },
+     "ci": {
+      "mean_ape": [
+       0.2010552064223188,
+       1.980400356043796
+      ],
+      "median_ape": [
+       0.0,
+       2.73722627737224
+      ],
+      "p90_ape": [
+       2.220446049250313e-14,
+       6.372549019607854
+      ],
+      "median_signed": [
+       0.0,
+       0.0
+      ]
+     }
+    }
+   },
+   "paired": {
+    "E1_minus_E0": {
+     "diff_of_medians": {
+      "point": -10.000000000000009,
+      "ci": [
+       -13.955996548748896,
+       31.747638326585694
+      ]
+     },
+     "median_of_differences": {
+      "point": -6.467461340206188,
+      "ci": [
+       -12.820512820512786,
+       31.578947368421062
+      ]
+     },
+     "word": "NO RESOLVABLE DIFFERENCE",
+     "n_same_value": 4,
+     "rule_word": "NO RESOLVABLE DIFFERENCE"
+    },
+    "E2_minus_E0": {
+     "diff_of_medians": {
+      "point": 21.3868613138686,
+      "ci": [
+       -6.642906642906654,
+       57.7319587628866
+      ]
+     },
+     "median_of_differences": {
+      "point": 6.949806949806948,
+      "ci": [
+       -2.9197080291971322,
+       58.53658536585367
+      ]
+     },
+     "word": "NO RESOLVABLE DIFFERENCE",
+     "n_same_value": 0,
+     "rule_word": "NO RESOLVABLE DIFFERENCE"
+    }
+   }
+  },
+  {
+   "id": "src|E0 row from the local table|with_suspect",
+   "table": "src",
+   "label": "E0 row from the local table",
+   "line": "with_suspect",
+   "filter": {
+    "col": "e0_table",
+    "vals": [
+     "local"
+    ]
+   },
+   "n": 56,
+   "n_fam": 11,
+   "n_suspect_in_cell": 4,
+   "lookups": {
+    "E0": {
+     "columns": [
+      "e0_kcal100",
+      "kcal100_own"
+     ],
+     "point": {
+      "median_ape": 9.999999999999998,
+      "mean_ape": 10.681808808016674,
+      "p90_ape": 20.463320463320468,
+      "median_signed": -8.571428571428575
+     },
+     "ci": {
+      "mean_ape": [
+       6.315171080744482,
+       15.134806291298249
+      ],
+      "median_ape": [
+       4.6875,
+       14.754098360655743
+      ],
+      "p90_ape": [
+       12.82051282051282,
+       24.817518248175165
+      ],
+      "median_signed": [
+       -14.754098360655743,
+       -3.284671532846717
+      ]
+     }
+    },
+    "E1": {
+     "columns": [
+      "e1_kcal100",
+      "kcal100_own"
+     ],
+     "point": {
+      "median_ape": 0.0,
+      "mean_ape": 15.786425367251127,
+      "p90_ape": 76.83397683397683,
+      "median_signed": 0.0
+     },
+     "ci": {
+      "mean_ape": [
+       0.7221117869811076,
+       37.25489742957987
+      ],
+      "median_ape": [
+       0.0,
+       44.736842105263165
+      ],
+      "p90_ape": [
+       2.220446049250313e-14,
+       78.10218978102189
+      ],
+      "median_signed": [
+       -2.220446049250313e-14,
+       0.0
+      ]
+     }
+    },
+    "E2": {
+     "columns": [
+      "e2_kcal100",
+      "kcal100_own"
+     ],
+     "point": {
+      "median_ape": 38.061851709565886,
+      "mean_ape": 44.565180961031366,
+      "p90_ape": 85.24590163934427,
+      "median_signed": 8.571428571428562
+     },
+     "ci": {
+      "mean_ape": [
+       21.730368541958686,
+       69.78182161374524
+      ],
+      "median_ape": [
+       5.128205128205154,
+       65.97938144329898
+      ],
+      "p90_ape": [
+       58.53658536585367,
+       150.0
+      ],
+      "median_signed": [
+       0.0,
+       65.97938144329898
+      ]
+     }
+    },
+    "O": {
+     "columns": [
+      "oall_kcal100",
+      "kcal100_own"
+     ],
+     "point": {
+      "median_ape": 0.0,
+      "mean_ape": 0.9336597631485652,
+      "p90_ape": 2.895752895752901,
+      "median_signed": 0.0
+     },
+     "ci": {
+      "mean_ape": [
+       0.18315018315018686,
+       1.853364392666113
+      ],
+      "median_ape": [
+       0.0,
+       2.73722627737224
+      ],
+      "p90_ape": [
+       2.220446049250313e-14,
+       6.372549019607854
+      ],
+      "median_signed": [
+       0.0,
+       0.0
+      ]
+     }
+    }
+   },
+   "paired": {
+    "E1_minus_E0": {
+     "diff_of_medians": {
+      "point": -9.999999999999998,
+      "ci": [
+       -14.754098360655721,
+       31.578947368421062
+      ]
+     },
+     "median_of_differences": {
+      "point": -4.6875,
+      "ci": [
+       -12.820512820512786,
+       31.578947368421062
+      ]
+     },
+     "word": "NO RESOLVABLE DIFFERENCE",
+     "n_same_value": 6,
+     "rule_word": "NO RESOLVABLE DIFFERENCE"
+    },
+    "E2_minus_E0": {
+     "diff_of_medians": {
+      "point": 28.061851709565886,
+      "ci": [
+       -6.642906642906632,
+       57.7319587628866
+      ]
+     },
+     "median_of_differences": {
+      "point": 19.264377159114005,
+      "ci": [
+       -2.9197080291971322,
+       58.53658536585367
+      ]
+     },
+     "word": "NO RESOLVABLE DIFFERENCE",
+     "n_same_value": 0,
+     "rule_word": "NO RESOLVABLE DIFFERENCE"
+    }
+   }
+  },
+  {
+   "id": "group|own food group 2 (meat, poultry, fish)|primary",
+   "table": "group",
+   "label": "own food group 2 (meat, poultry, fish)",
+   "line": "primary",
+   "filter": {
+    "col": "food_group",
+    "vals": [
+     "2"
+    ]
+   },
+   "n": 39,
+   "n_fam": 8,
+   "n_suspect_in_cell": 0,
+   "lookups": {
+    "E0": {
+     "columns": [
+      "e0_kcal100",
+      "kcal100_own"
+     ],
+     "point": {
+      "median_ape": 10.344827586206895,
+      "mean_ape": 11.728945191372024,
+      "p90_ape": 25.26281962998669,
+      "median_signed": -2.4024024024024038
+     },
+     "ci": {
+      "mean_ape": [
+       5.086447465268951,
+       17.894643000492255
+      ],
+      "median_ape": [
+       0.0,
+       20.463320463320468
+      ],
+      "p90_ape": [
+       11.524163568773238,
+       27.0440251572327
+      ],
+      "median_signed": [
+       -20.463320463320443,
+       1.5075376884422065
+      ]
+     }
+    },
+    "E1": {
+     "columns": [
+      "e1_kcal100",
+      "kcal100_own"
+     ],
+     "point": {
+      "median_ape": 10.344827586206895,
+      "mean_ape": 22.975645489167217,
+      "p90_ape": 77.08761942338585,
+      "median_signed": -2.4024024024024038
+     },
+     "ci": {
+      "mean_ape": [
+       5.086447465268951,
+       47.097944774762766
+      ],
+      "median_ape": [
+       0.0,
+       76.83397683397682
+      ],
+      "p90_ape": [
+       11.524163568773238,
+       78.1021897810219
+      ],
+      "median_signed": [
+       -76.83397683397682,
+       1.5075376884422065
+      ]
+     }
+    },
+    "E2": {
+     "columns": [
+      "e2_kcal100",
+      "kcal100_own"
+     ],
+     "point": {
+      "median_ape": 19.330855018587357,
+      "mean_ape": 18.85055336702706,
+      "p90_ape": 32.21229278941266,
+      "median_signed": -2.230483271375483
+     },
+     "ci": {
+      "mean_ape": [
+       11.63666194481979,
+       25.330529393669476
+      ],
+      "median_ape": [
+       10.80000000000001,
+       27.413127413127413
+      ],
+      "p90_ape": [
+       19.330855018587357,
+       35.51401869158879
+      ],
+      "median_signed": [
+       -27.41312741312739,
+       10.80000000000001
+      ]
+     }
+    },
+    "O": {
+     "columns": [
+      "o_kcal100",
+      "kcal100_own"
+     ],
+     "point": {
+      "median_ape": 0.0,
+      "mean_ape": 4.228835293942423,
+      "p90_ape": 9.427609427609408,
+      "median_signed": 0.0
+     },
+     "ci": {
+      "mean_ape": [
+       1.2135979380233013,
+       9.221086002392873
+      ],
+      "median_ape": [
+       0.0,
+       2.7372262773722844
+      ],
+      "p90_ape": [
+       0.9115342826099747,
+       20.1005025125628
+      ],
+      "median_signed": [
+       0.0,
+       0.0
+      ]
+     }
+    }
+   },
+   "paired": {
+    "E1_minus_E0": {
+     "diff_of_medians": {
+      "point": 0.0,
+      "ci": [
+       0.0,
+       56.37065637065638
+      ]
+     },
+     "median_of_differences": {
+      "point": 0.0,
+      "ci": [
+       0.0,
+       53.284671532846716
+      ]
+     },
+     "word": "NO RESOLVABLE DIFFERENCE",
+     "n_same_value": 31,
+     "rule_word": "NO RESOLVABLE DIFFERENCE"
+    },
+    "E2_minus_E0": {
+     "diff_of_medians": {
+      "point": 8.986027432380462,
+      "ci": [
+       2.544054371125915,
+       23.45030674804539
+      ]
+     },
+     "median_of_differences": {
+      "point": 7.806691449814119,
+      "ci": [
+       -1.5075376884422065,
+       10.80000000000001
+      ]
+     },
+     "word": "WORSE",
+     "n_same_value": 2,
+     "rule_word": "WORSE"
+    }
+   }
+  },
+  {
+   "id": "group|own food group 2 (meat, poultry, fish)|with_suspect",
+   "table": "group",
+   "label": "own food group 2 (meat, poultry, fish)",
+   "line": "with_suspect",
+   "filter": {
+    "col": "food_group",
+    "vals": [
+     "2"
+    ]
+   },
+   "n": 42,
+   "n_fam": 8,
+   "n_suspect_in_cell": 3,
+   "lookups": {
+    "E0": {
+     "columns": [
+      "e0_kcal100",
+      "kcal100_own"
+     ],
+     "point": {
+      "median_ape": 10.934495577490054,
+      "mean_ape": 11.580670312212861,
+      "p90_ape": 24.817518248175187,
+      "median_signed": -2.7163527163527155
+     },
+     "ci": {
+      "mean_ape": [
+       5.301790512806448,
+       17.612762261015007
+      ],
+      "median_ape": [
+       0.0,
+       20.463320463320457
+      ],
+      "p90_ape": [
+       10.344827586206895,
+       27.0440251572327
+      ],
+      "median_signed": [
+       -20.463320463320443,
+       0.0
+      ]
+     }
+    },
+    "E1": {
+     "columns": [
+      "e1_kcal100",
+      "kcal100_own"
+     ],
+     "point": {
+      "median_ape": 10.934495577490054,
+      "mean_ape": 22.02403487445125,
+      "p90_ape": 76.83397683397683,
+      "median_signed": -2.7163527163527155
+     },
+     "ci": {
+      "mean_ape": [
+       5.301947646060563,
+       45.664754581300684
+      ],
+      "median_ape": [
+       0.0,
+       76.83397683397682
+      ],
+      "p90_ape": [
+       10.344827586206895,
+       78.1021897810219
+      ],
+      "median_signed": [
+       -76.83397683397682,
+       0.0
+      ]
+     }
+    },
+    "E2": {
+     "columns": [
+      "e2_kcal100",
+      "kcal100_own"
+     ],
+     "point": {
+      "median_ape": 19.330855018587357,
+      "mean_ape": 18.759715537978337,
+      "p90_ape": 31.386861313868607,
+      "median_signed": -10.210210210210214
+     },
+     "ci": {
+      "mean_ape": [
+       11.886646668445724,
+       25.110635838460198
+      ],
+      "median_ape": [
+       10.80000000000001,
+       27.413127413127413
+      ],
+      "p90_ape": [
+       20.49575241904097,
+       35.51401869158879
+      ],
+      "median_signed": [
+       -27.41312741312739,
+       10.80000000000001
+      ]
+     }
+    },
+    "O": {
+     "columns": [
+      "oall_kcal100",
+      "kcal100_own"
+     ],
+     "point": {
+      "median_ape": 2.220446049250313e-14,
+      "mean_ape": 4.2669270705621765,
+      "p90_ape": 7.183078115913921,
+      "median_signed": 0.0
+     },
+     "ci": {
+      "mean_ape": [
+       1.3587393215314907,
+       9.238130314665705
+      ],
+      "median_ape": [
+       0.0,
+       4.7138047138047146
+      ],
+      "p90_ape": [
+       2.8880866425992746,
+       20.1005025125628
+      ],
+      "median_signed": [
+       0.0,
+       0.0
+      ]
+     }
+    }
+   },
+   "paired": {
+    "E1_minus_E0": {
+     "diff_of_medians": {
+      "point": 0.0,
+      "ci": [
+       0.0,
+       56.37065637065635
+      ]
+     },
+     "median_of_differences": {
+      "point": 0.0,
+      "ci": [
+       0.0,
+       53.284671532846716
+      ]
+     },
+     "word": "NO RESOLVABLE DIFFERENCE",
+     "n_same_value": 34,
+     "rule_word": "NO RESOLVABLE DIFFERENCE"
+    },
+    "E2_minus_E0": {
+     "diff_of_medians": {
+      "point": 8.396359441097303,
+      "ci": [
+       3.047025548914096,
+       23.138723138723147
+      ]
+     },
+     "median_of_differences": {
+      "point": 7.806691449814119,
+      "ci": [
+       0.0,
+       10.80000000000001
+      ]
+     },
+     "word": "WORSE",
+     "n_same_value": 2,
+     "rule_word": "WORSE"
+    }
+   }
+  },
+  {
+   "id": "group|own food group 3 (eggs)|primary",
+   "table": "group",
+   "label": "own food group 3 (eggs)",
+   "line": "primary",
+   "filter": {
+    "col": "food_group",
+    "vals": [
+     "3"
+    ]
+   },
+   "n": 7,
+   "n_fam": 1,
+   "n_suspect_in_cell": 0,
+   "lookups": {
+    "E0": {
+     "columns": [
+      "e0_kcal100",
+      "kcal100_own"
+     ],
+     "point": {
+      "median_ape": 53.51351351351351,
+      "mean_ape": 50.686861475609135,
+      "p90_ape": 57.52323464597106,
+      "median_signed": -53.51351351351351
+     },
+     "ci": {
+      "mean_ape": [
+       50.68686147560914,
+       50.68686147560914
+      ],
+      "median_ape": [
+       53.51351351351351,
+       53.51351351351351
+      ],
+      "p90_ape": [
+       57.52323464597106,
+       57.52323464597106
+      ],
+      "median_signed": [
+       -53.51351351351351,
+       -53.51351351351351
+      ]
+     }
+    },
+    "E1": {
+     "columns": [
+      "e1_kcal100",
+      "kcal100_own"
+     ],
+     "point": {
+      "median_ape": 53.51351351351351,
+      "mean_ape": 50.686861475609135,
+      "p90_ape": 57.52323464597106,
+      "median_signed": -53.51351351351351
+     },
+     "ci": {
+      "mean_ape": [
+       50.68686147560914,
+       50.68686147560914
+      ],
+      "median_ape": [
+       53.51351351351351,
+       53.51351351351351
+      ],
+      "p90_ape": [
+       57.52323464597106,
+       57.52323464597106
+      ],
+      "median_signed": [
+       -53.51351351351351,
+       -53.51351351351351
+      ]
+     }
+    },
+    "E2": {
+     "columns": [
+      "e2_kcal100",
+      "kcal100_own"
+     ],
+     "point": {
+      "median_ape": 42.16216216216216,
+      "mean_ape": 38.64528113825788,
+      "p90_ape": 47.151001245568644,
+      "median_signed": -42.16216216216216
+     },
+     "ci": {
+      "mean_ape": [
+       38.645281138257886,
+       38.645281138257886
+      ],
+      "median_ape": [
+       42.16216216216216,
+       42.16216216216216
+      ],
+      "p90_ape": [
+       47.151001245568644,
+       47.151001245568644
+      ],
+      "median_signed": [
+       -42.16216216216216,
+       -42.16216216216216
+      ]
+     }
+    },
+    "O": {
+     "columns": [
+      "o_kcal100",
+      "kcal100_own"
+     ],
+     "point": {
+      "median_ape": 10.77844311377245,
+      "mean_ape": 12.481622439731286,
+      "p90_ape": 25.251665028933306,
+      "median_signed": 0.0
+     },
+     "ci": {
+      "mean_ape": [
+       12.481622439731286,
+       12.481622439731286
+      ],
+      "median_ape": [
+       10.77844311377245,
+       10.77844311377245
+      ],
+      "p90_ape": [
+       25.251665028933306,
+       25.251665028933306
+      ],
+      "median_signed": [
+       0.0,
+       0.0
+      ]
+     }
+    }
+   },
+   "paired": {
+    "E1_minus_E0": {
+     "diff_of_medians": {
+      "point": 0.0,
+      "ci": [
+       0.0,
+       0.0
+      ]
+     },
+     "median_of_differences": {
+      "point": 0.0,
+      "ci": [
+       0.0,
+       0.0
+      ]
+     },
+     "word": "NOT ASSESSED (fewer than 5 families)",
+     "n_same_value": 7,
+     "rule_word": "NO RESOLVABLE DIFFERENCE"
+    },
+    "E2_minus_E0": {
+     "diff_of_medians": {
+      "point": -11.351351351351347,
+      "ci": [
+       -11.351351351351347,
+       -11.351351351351347
+      ]
+     },
+     "median_of_differences": {
+      "point": -11.351351351351347,
+      "ci": [
+       -11.351351351351347,
+       -11.351351351351347
+      ]
+     },
+     "word": "NOT ASSESSED (fewer than 5 families)",
+     "n_same_value": 0,
+     "rule_word": "BETTER"
+    }
+   }
+  },
+  {
+   "id": "group|own food group 3 (eggs)|with_suspect",
+   "table": "group",
+   "label": "own food group 3 (eggs)",
+   "line": "with_suspect",
+   "filter": {
+    "col": "food_group",
+    "vals": [
+     "3"
+    ]
+   },
+   "n": 7,
+   "n_fam": 1,
+   "n_suspect_in_cell": 0,
+   "lookups": {
+    "E0": {
+     "columns": [
+      "e0_kcal100",
+      "kcal100_own"
+     ],
+     "point": {
+      "median_ape": 53.51351351351351,
+      "mean_ape": 50.686861475609135,
+      "p90_ape": 57.52323464597106,
+      "median_signed": -53.51351351351351
+     },
+     "ci": {
+      "mean_ape": [
+       50.68686147560914,
+       50.68686147560914
+      ],
+      "median_ape": [
+       53.51351351351351,
+       53.51351351351351
+      ],
+      "p90_ape": [
+       57.52323464597106,
+       57.52323464597106
+      ],
+      "median_signed": [
+       -53.51351351351351,
+       -53.51351351351351
+      ]
+     }
+    },
+    "E1": {
+     "columns": [
+      "e1_kcal100",
+      "kcal100_own"
+     ],
+     "point": {
+      "median_ape": 53.51351351351351,
+      "mean_ape": 50.686861475609135,
+      "p90_ape": 57.52323464597106,
+      "median_signed": -53.51351351351351
+     },
+     "ci": {
+      "mean_ape": [
+       50.68686147560914,
+       50.68686147560914
+      ],
+      "median_ape": [
+       53.51351351351351,
+       53.51351351351351
+      ],
+      "p90_ape": [
+       57.52323464597106,
+       57.52323464597106
+      ],
+      "median_signed": [
+       -53.51351351351351,
+       -53.51351351351351
+      ]
+     }
+    },
+    "E2": {
+     "columns": [
+      "e2_kcal100",
+      "kcal100_own"
+     ],
+     "point": {
+      "median_ape": 42.16216216216216,
+      "mean_ape": 38.64528113825788,
+      "p90_ape": 47.151001245568644,
+      "median_signed": -42.16216216216216
+     },
+     "ci": {
+      "mean_ape": [
+       38.645281138257886,
+       38.645281138257886
+      ],
+      "median_ape": [
+       42.16216216216216,
+       42.16216216216216
+      ],
+      "p90_ape": [
+       47.151001245568644,
+       47.151001245568644
+      ],
+      "median_signed": [
+       -42.16216216216216,
+       -42.16216216216216
+      ]
+     }
+    },
+    "O": {
+     "columns": [
+      "oall_kcal100",
+      "kcal100_own"
+     ],
+     "point": {
+      "median_ape": 10.77844311377245,
+      "mean_ape": 12.481622439731286,
+      "p90_ape": 25.251665028933306,
+      "median_signed": 0.0
+     },
+     "ci": {
+      "mean_ape": [
+       12.481622439731286,
+       12.481622439731286
+      ],
+      "median_ape": [
+       10.77844311377245,
+       10.77844311377245
+      ],
+      "p90_ape": [
+       25.251665028933306,
+       25.251665028933306
+      ],
+      "median_signed": [
+       0.0,
+       0.0
+      ]
+     }
+    }
+   },
+   "paired": {
+    "E1_minus_E0": {
+     "diff_of_medians": {
+      "point": 0.0,
+      "ci": [
+       0.0,
+       0.0
+      ]
+     },
+     "median_of_differences": {
+      "point": 0.0,
+      "ci": [
+       0.0,
+       0.0
+      ]
+     },
+     "word": "NOT ASSESSED (fewer than 5 families)",
+     "n_same_value": 7,
+     "rule_word": "NO RESOLVABLE DIFFERENCE"
+    },
+    "E2_minus_E0": {
+     "diff_of_medians": {
+      "point": -11.351351351351347,
+      "ci": [
+       -11.351351351351347,
+       -11.351351351351347
+      ]
+     },
+     "median_of_differences": {
+      "point": -11.351351351351347,
+      "ci": [
+       -11.351351351351347,
+       -11.351351351351347
+      ]
+     },
+     "word": "NOT ASSESSED (fewer than 5 families)",
+     "n_same_value": 0,
+     "rule_word": "BETTER"
+    }
+   }
+  },
+  {
+   "id": "group|own food group 4 (legumes, nuts, seeds)|primary",
+   "table": "group",
+   "label": "own food group 4 (legumes, nuts, seeds)",
+   "line": "primary",
+   "filter": {
+    "col": "food_group",
+    "vals": [
+     "4"
+    ]
+   },
+   "n": 8,
+   "n_fam": 2,
+   "n_suspect_in_cell": 0,
+   "lookups": {
+    "E0": {
+     "columns": [
+      "e0_kcal100",
+      "kcal100_own"
+     ],
+     "point": {
+      "median_ape": 5.551115123125783e-15,
+      "mean_ape": 9.71445146547012e-15,
+      "p90_ape": 2.220446049250313e-14,
+      "median_signed": 0.0
+     },
+     "ci": {
+      "mean_ape": [
+       8.326672684688674e-15,
+       1.1102230246251565e-14
+      ],
+      "median_ape": [
+       5.551115123125783e-15,
+       1.1102230246251565e-14
+      ],
+      "p90_ape": [
+       2.220446049250313e-14,
+       2.220446049250313e-14
+      ],
+      "median_signed": [
+       0.0,
+       1.1102230246251565e-14
+      ]
+     }
+    },
+    "E1": {
+     "columns": [
+      "e1_kcal100",
+      "kcal100_own"
+     ],
+     "point": {
+      "median_ape": 5.551115123125783e-15,
+      "mean_ape": 9.71445146547012e-15,
+      "p90_ape": 2.220446049250313e-14,
+      "median_signed": 0.0
+     },
+     "ci": {
+      "mean_ape": [
+       8.326672684688674e-15,
+       1.1102230246251565e-14
+      ],
+      "median_ape": [
+       5.551115123125783e-15,
+       1.1102230246251565e-14
+      ],
+      "p90_ape": [
+       2.220446049250313e-14,
+       2.220446049250313e-14
+      ],
+      "median_signed": [
+       0.0,
+       1.1102230246251565e-14
+      ]
+     }
+    },
+    "E2": {
+     "columns": [
+      "e2_kcal100",
+      "kcal100_own"
+     ],
+     "point": {
+      "median_ape": 72.95081967213115,
+      "mean_ape": 72.95081967213113,
+      "p90_ape": 145.9016393442623,
+      "median_signed": 72.95081967213115
+     },
+     "ci": {
+      "mean_ape": [
+       1.1102230246251565e-14,
+       145.90163934426226
+      ],
+      "median_ape": [
+       1.1102230246251565e-14,
+       145.9016393442623
+      ],
+      "p90_ape": [
+       2.220446049250313e-14,
+       145.9016393442623
+      ],
+      "median_signed": [
+       1.1102230246251565e-14,
+       145.9016393442623
+      ]
+     }
+    },
+    "O": {
+     "columns": [
+      "o_kcal100",
+      "kcal100_own"
+     ],
+     "point": {
+      "median_ape": 5.551115123125783e-15,
+      "mean_ape": 9.71445146547012e-15,
+      "p90_ape": 2.220446049250313e-14,
+      "median_signed": 0.0
+     },
+     "ci": {
+      "mean_ape": [
+       8.326672684688674e-15,
+       1.1102230246251565e-14
+      ],
+      "median_ape": [
+       5.551115123125783e-15,
+       1.1102230246251565e-14
+      ],
+      "p90_ape": [
+       2.220446049250313e-14,
+       2.220446049250313e-14
+      ],
+      "median_signed": [
+       0.0,
+       1.1102230246251565e-14
+      ]
+     }
+    }
+   },
+   "paired": {
+    "E1_minus_E0": {
+     "diff_of_medians": {
+      "point": 0.0,
+      "ci": [
+       0.0,
+       0.0
+      ]
+     },
+     "median_of_differences": {
+      "point": 0.0,
+      "ci": [
+       0.0,
+       0.0
+      ]
+     },
+     "word": "NOT ASSESSED (fewer than 5 families)",
+     "n_same_value": 8,
+     "rule_word": "NO RESOLVABLE DIFFERENCE"
+    },
+    "E2_minus_E0": {
+     "diff_of_medians": {
+      "point": 72.95081967213115,
+      "ci": [
+       0.0,
+       145.9016393442623
+      ]
+     },
+     "median_of_differences": {
+      "point": 72.95081967213113,
+      "ci": [
+       0.0,
+       145.90163934426226
+      ]
+     },
+     "word": "NOT ASSESSED (fewer than 5 families)",
+     "n_same_value": 4,
+     "rule_word": "NO RESOLVABLE DIFFERENCE"
+    }
+   }
+  },
+  {
+   "id": "group|own food group 4 (legumes, nuts, seeds)|with_suspect",
+   "table": "group",
+   "label": "own food group 4 (legumes, nuts, seeds)",
+   "line": "with_suspect",
+   "filter": {
+    "col": "food_group",
+    "vals": [
+     "4"
+    ]
+   },
+   "n": 9,
+   "n_fam": 2,
+   "n_suspect_in_cell": 1,
+   "lookups": {
+    "E0": {
+     "columns": [
+      "e0_kcal100",
+      "kcal100_own"
+     ],
+     "point": {
+      "median_ape": 1.1102230246251565e-14,
+      "mean_ape": 1.1102230246251565e-14,
+      "p90_ape": 2.220446049250313e-14,
+      "median_signed": 0.0
+     },
+     "ci": {
+      "mean_ape": [
+       8.326672684688674e-15,
+       1.3322676295501878e-14
+      ],
+      "median_ape": [
+       5.551115123125783e-15,
+       2.220446049250313e-14
+      ],
+      "p90_ape": [
+       2.220446049250313e-14,
+       2.220446049250313e-14
+      ],
+      "median_signed": [
+       0.0,
+       2.220446049250313e-14
+      ]
+     }
+    },
+    "E1": {
+     "columns": [
+      "e1_kcal100",
+      "kcal100_own"
+     ],
+     "point": {
+      "median_ape": 1.1102230246251565e-14,
+      "mean_ape": 1.1102230246251565e-14,
+      "p90_ape": 2.220446049250313e-14,
+      "median_signed": 0.0
+     },
+     "ci": {
+      "mean_ape": [
+       8.326672684688674e-15,
+       1.3322676295501878e-14
+      ],
+      "median_ape": [
+       5.551115123125783e-15,
+       2.220446049250313e-14
+      ],
+      "p90_ape": [
+       2.220446049250313e-14,
+       2.220446049250313e-14
+      ],
+      "median_signed": [
+       0.0,
+       2.220446049250313e-14
+      ]
+     }
+    },
+    "E2": {
+     "columns": [
+      "e2_kcal100",
+      "kcal100_own"
+     ],
+     "point": {
+      "median_ape": 2.220446049250313e-14,
+      "mean_ape": 64.84517304189437,
+      "p90_ape": 145.9016393442623,
+      "median_signed": 2.220446049250313e-14
+     },
+     "ci": {
+      "mean_ape": [
+       1.3322676295501878e-14,
+       145.90163934426226
+      ],
+      "median_ape": [
+       2.220446049250313e-14,
+       145.9016393442623
+      ],
+      "p90_ape": [
+       2.220446049250313e-14,
+       145.9016393442623
+      ],
+      "median_signed": [
+       2.220446049250313e-14,
+       145.9016393442623
+      ]
+     }
+    },
+    "O": {
+     "columns": [
+      "oall_kcal100",
+      "kcal100_own"
+     ],
+     "point": {
+      "median_ape": 0.0,
+      "mean_ape": 8.635067969306772e-15,
+      "p90_ape": 2.220446049250313e-14,
+      "median_signed": 0.0
+     },
+     "ci": {
+      "mean_ape": [
+       8.326672684688674e-15,
+       8.881784197001252e-15
+      ],
+      "median_ape": [
+       0.0,
+       5.551115123125783e-15
+      ],
+      "p90_ape": [
+       2.220446049250313e-14,
+       2.220446049250313e-14
+      ],
+      "median_signed": [
+       0.0,
+       0.0
+      ]
+     }
+    }
+   },
+   "paired": {
+    "E1_minus_E0": {
+     "diff_of_medians": {
+      "point": 0.0,
+      "ci": [
+       0.0,
+       0.0
+      ]
+     },
+     "median_of_differences": {
+      "point": 0.0,
+      "ci": [
+       0.0,
+       0.0
+      ]
+     },
+     "word": "NOT ASSESSED (fewer than 5 families)",
+     "n_same_value": 9,
+     "rule_word": "NO RESOLVABLE DIFFERENCE"
+    },
+    "E2_minus_E0": {
+     "diff_of_medians": {
+      "point": 1.1102230246251565e-14,
+      "ci": [
+       0.0,
+       145.9016393442623
+      ]
+     },
+     "median_of_differences": {
+      "point": 0.0,
+      "ci": [
+       0.0,
+       145.90163934426226
+      ]
+     },
+     "word": "NOT ASSESSED (fewer than 5 families)",
+     "n_same_value": 5,
+     "rule_word": "NO RESOLVABLE DIFFERENCE"
+    }
+   }
+  },
+  {
+   "id": "group|own food group 5 (grain products)|primary",
+   "table": "group",
+   "label": "own food group 5 (grain products)",
+   "line": "primary",
+   "filter": {
+    "col": "food_group",
+    "vals": [
+     "5"
+    ]
+   },
+   "n": 59,
+   "n_fam": 14,
+   "n_suspect_in_cell": 0,
+   "lookups": {
+    "E0": {
+     "columns": [
+      "e0_kcal100",
+      "kcal100_own"
+     ],
+     "point": {
+      "median_ape": 5.714285714285716,
+      "mean_ape": 10.038880356698504,
+      "p90_ape": 21.537634408602152,
+      "median_signed": 0.0
+     },
+     "ci": {
+      "mean_ape": [
+       5.833412817703122,
+       14.204334827371774
+      ],
+      "median_ape": [
+       1.4529307572381134,
+       18.75
+      ],
+      "p90_ape": [
+       16.28579545083256,
+       25.89285714285714
+      ],
+      "median_signed": [
+       -1.6423357664233584,
+       4.360902255639099
+      ]
+     }
+    },
+    "E1": {
+     "columns": [
+      "e1_kcal100",
+      "kcal100_own"
+     ],
+     "point": {
+      "median_ape": 5.714285714285716,
+      "mean_ape": 11.355021000470542,
+      "p90_ape": 22.511904761904773,
+      "median_signed": 0.0
+     },
+     "ci": {
+      "mean_ape": [
+       6.4699236800012505,
+       16.831102928096836
+      ],
+      "median_ape": [
+       1.4529307572381134,
+       18.75
+      ],
+      "p90_ape": [
+       18.75,
+       52.24719101123596
+      ],
+      "median_signed": [
+       -1.2773722627737238,
+       4.360902255639099
+      ]
+     }
+    },
+    "E2": {
+     "columns": [
+      "e2_kcal100",
+      "kcal100_own"
+     ],
+     "point": {
+      "median_ape": 6.235565819861422,
+      "mean_ape": 10.674971701070499,
+      "p90_ape": 22.1716700413769,
+      "median_signed": 0.0
+     },
+     "ci": {
+      "mean_ape": [
+       6.563427168321618,
+       15.845037946997529
+      ],
+      "median_ape": [
+       1.8450184501845213,
+       15.322580645161288
+      ],
+      "p90_ape": [
+       15.322580645161299,
+       53.37078651685394
+      ],
+      "median_signed": [
+       -15.322580645161288,
+       1.3513513513513375
+      ]
+     }
+    },
+    "O": {
+     "columns": [
+      "o_kcal100",
+      "kcal100_own"
+     ],
+     "point": {
+      "median_ape": 2.220446049250313e-14,
+      "mean_ape": 4.940169910033508,
+      "p90_ape": 15.697861021345819,
+      "median_signed": 0.0
+     },
+     "ci": {
+      "mean_ape": [
+       2.140261640270085,
+       8.17075609900925
+      ],
+      "median_ape": [
+       0.0,
+       4.01785714285714
+      ],
+      "p90_ape": [
+       6.240896358543429,
+       24.104234527687307
+      ],
+      "median_signed": [
+       0.0,
+       0.0
+      ]
+     }
+    }
+   },
+   "paired": {
+    "E1_minus_E0": {
+     "diff_of_medians": {
+      "point": 0.0,
+      "ci": [
+       -0.19586844404365644,
+       2.800060456525994
+      ]
+     },
+     "median_of_differences": {
+      "point": 0.0,
+      "ci": [
+       0.0,
+       0.0
+      ]
+     },
+     "word": "NO RESOLVABLE DIFFERENCE",
+     "n_same_value": 52,
+     "rule_word": "NO RESOLVABLE DIFFERENCE"
+    },
+    "E2_minus_E0": {
+     "diff_of_medians": {
+      "point": 0.5212801055757055,
+      "ci": [
+       -6.103660343805561,
+       3.5910483464831167
+      ]
+     },
+     "median_of_differences": {
+      "point": 0.0,
+      "ci": [
+       -1.187648456057011,
+       0.9852216748768461
+      ]
+     },
+     "word": "NO RESOLVABLE DIFFERENCE",
+     "n_same_value": 11,
+     "rule_word": "NO RESOLVABLE DIFFERENCE"
+    }
+   }
+  },
+  {
+   "id": "group|own food group 5 (grain products)|with_suspect",
+   "table": "group",
+   "label": "own food group 5 (grain products)",
+   "line": "with_suspect",
+   "filter": {
+    "col": "food_group",
+    "vals": [
+     "5"
+    ]
+   },
+   "n": 61,
+   "n_fam": 14,
+   "n_suspect_in_cell": 2,
+   "lookups": {
+    "E0": {
+     "columns": [
+      "e0_kcal100",
+      "kcal100_own"
+     ],
+     "point": {
+      "median_ape": 5.714285714285716,
+      "mean_ape": 10.062283891627834,
+      "p90_ape": 21.505376344086045,
+      "median_signed": 0.0
+     },
+     "ci": {
+      "mean_ape": [
+       5.679528650318296,
+       14.362647472778052
+      ],
+      "median_ape": [
+       1.187648456057011,
+       18.75
+      ],
+      "p90_ape": [
+       15.760869565217384,
+       25.89285714285714
+      ],
+      "median_signed": [
+       -2.220446049250313e-14,
+       6.034482758620685
+      ]
+     }
+    },
+    "E1": {
+     "columns": [
+      "e1_kcal100",
+      "kcal100_own"
+     ],
+     "point": {
+      "median_ape": 5.714285714285716,
+      "mean_ape": 11.33527238314505,
+      "p90_ape": 21.666666666666668,
+      "median_signed": 0.0
+     },
+     "ci": {
+      "mean_ape": [
+       6.343563910464374,
+       16.790460783135767
+      ],
+      "median_ape": [
+       1.187648456057011,
+       19.491731517509727
+      ],
+      "p90_ape": [
+       18.75,
+       52.24719101123596
+      ],
+      "median_signed": [
+       -2.220446049250313e-14,
+       6.034482758620685
+      ]
+     }
+    },
+    "E2": {
+     "columns": [
+      "e2_kcal100",
+      "kcal100_own"
+     ],
+     "point": {
+      "median_ape": 6.235565819861422,
+      "mean_ape": 10.592313650544222,
+      "p90_ape": 21.498371335504896,
+      "median_signed": 0.0
+     },
+     "ci": {
+      "mean_ape": [
+       6.472457979527649,
+       15.687509768695685
+      ],
+      "median_ape": [
+       1.3513513513513598,
+       15.322580645161288
+      ],
+      "p90_ape": [
+       15.322580645161299,
+       53.37078651685394
+      ],
+      "median_signed": [
+       -15.322580645161278,
+       1.3513513513513375
+      ]
+     }
+    },
+    "O": {
+     "columns": [
+      "oall_kcal100",
+      "kcal100_own"
+     ],
+     "point": {
+      "median_ape": 2.220446049250313e-14,
+      "mean_ape": 4.778197126097983,
+      "p90_ape": 15.536723163841803,
+      "median_signed": 0.0
+     },
+     "ci": {
+      "mean_ape": [
+       2.029510852407149,
+       8.037266919686472
+      ],
+      "median_ape": [
+       0.0,
+       3.739032377656948
+      ],
+      "p90_ape": [
+       5.845938375350146,
+       24.104234527687307
+      ],
+      "median_signed": [
+       0.0,
+       0.0
+      ]
+     }
+    }
+   },
+   "paired": {
+    "E1_minus_E0": {
+     "diff_of_medians": {
+      "point": 0.0,
+      "ci": [
+       -0.19586844404365644,
+       2.9891304347826164
+      ]
+     },
+     "median_of_differences": {
+      "point": 0.0,
+      "ci": [
+       0.0,
+       0.0
+      ]
+     },
+     "word": "NO RESOLVABLE DIFFERENCE",
+     "n_same_value": 54,
+     "rule_word": "NO RESOLVABLE DIFFERENCE"
+    },
+    "E2_minus_E0": {
+     "diff_of_medians": {
+      "point": 0.5212801055757055,
+      "ci": [
+       -6.182795698924714,
+       3.6103603820023977
+      ]
+     },
+     "median_of_differences": {
+      "point": 0.0,
+      "ci": [
+       -1.187648456057011,
+       0.9852216748768461
+      ]
+     },
+     "word": "NO RESOLVABLE DIFFERENCE",
+     "n_same_value": 11,
+     "rule_word": "NO RESOLVABLE DIFFERENCE"
+    }
+   }
+  },
+  {
+   "id": "group|own food group 6 (fruits)|primary",
+   "table": "group",
+   "label": "own food group 6 (fruits)",
+   "line": "primary",
+   "filter": {
+    "col": "food_group",
+    "vals": [
+     "6"
+    ]
+   },
+   "n": 30,
+   "n_fam": 6,
+   "n_suspect_in_cell": 0,
+   "lookups": {
+    "E0": {
+     "columns": [
+      "e0_kcal100",
+      "kcal100_own"
+     ],
+     "point": {
+      "median_ape": 8.247422680412376,
+      "mean_ape": 7.233978928646616,
+      "p90_ape": 14.754098360655743,
+      "median_signed": -6.755290287574612
+     },
+     "ci": {
+      "mean_ape": [
+       3.593984962406017,
+       10.84305157393749
+      ],
+      "median_ape": [
+       0.0,
+       14.754098360655732
+      ],
+      "p90_ape": [
+       8.247422680412376,
+       14.754098360655743
+      ],
+      "median_signed": [
+       -14.754098360655732,
+       0.0
+      ]
+     }
+    },
+    "E1": {
+     "columns": [
+      "e1_kcal100",
+      "kcal100_own"
+     ],
+     "point": {
+      "median_ape": 0.0,
+      "mean_ape": 1.3684210526315803,
+      "p90_ape": 5.263157894736848,
+      "median_signed": 0.0
+     },
+     "ci": {
+      "mean_ape": [
+       0.0,
+       3.9728353140916832
+      ],
+      "median_ape": [
+       0.0,
+       2.220446049250313e-14
+      ],
+      "p90_ape": [
+       0.0,
+       5.263157894736848
+      ],
+      "median_signed": [
+       0.0,
+       0.0
+      ]
+     }
+    },
+    "E2": {
+     "columns": [
+      "e2_kcal100",
+      "kcal100_own"
+     ],
+     "point": {
+      "median_ape": 8.571428571428562,
+      "mean_ape": 31.811346656220483,
+      "p90_ape": 85.24590163934427,
+      "median_signed": 8.571428571428562
+     },
+     "ci": {
+      "mean_ape": [
+       2.548277745646165,
+       59.8593767670821
+      ],
+      "median_ape": [
+       0.0,
+       85.24590163934427
+      ],
+      "p90_ape": [
+       8.571428571428562,
+       85.24590163934427
+      ],
+      "median_signed": [
+       0.0,
+       85.24590163934427
+      ]
+     }
+    },
+    "O": {
+     "columns": [
+      "o_kcal100",
+      "kcal100_own"
+     ],
+     "point": {
+      "median_ape": 0.0,
+      "mean_ape": 1.0740740740740748,
+      "p90_ape": 2.2204460492503446e-15,
+      "median_signed": 0.0
+     },
+     "ci": {
+      "mean_ape": [
+       0.0,
+       3.1182795698924735
+      ],
+      "median_ape": [
+       0.0,
+       0.0
+      ],
+      "p90_ape": [
+       0.0,
+       5.555555555555558
+      ],
+      "median_signed": [
+       0.0,
+       0.0
+      ]
+     }
+    }
+   },
+   "paired": {
+    "E1_minus_E0": {
+     "diff_of_medians": {
+      "point": -8.247422680412376,
+      "ci": [
+       -14.754098360655732,
+       0.0
+      ]
+     },
+     "median_of_differences": {
+      "point": -6.467461340206188,
+      "ci": [
+       -14.75409836065571,
+       0.0
+      ]
+     },
+     "word": "NO RESOLVABLE DIFFERENCE",
+     "n_same_value": 11,
+     "rule_word": "NO RESOLVABLE DIFFERENCE"
+    },
+    "E2_minus_E0": {
+     "diff_of_medians": {
+      "point": 0.3240058910161867,
+      "ci": [
+       -4.6875,
+       70.49180327868852
+      ]
+     },
+     "median_of_differences": {
+      "point": 0.0,
+      "ci": [
+       -3.9473684210526443,
+       70.49180327868852
+      ]
+     },
+     "word": "NO RESOLVABLE DIFFERENCE",
+     "n_same_value": 5,
+     "rule_word": "NO RESOLVABLE DIFFERENCE"
+    }
+   }
+  },
+  {
+   "id": "group|own food group 6 (fruits)|with_suspect",
+   "table": "group",
+   "label": "own food group 6 (fruits)",
+   "line": "with_suspect",
+   "filter": {
+    "col": "food_group",
+    "vals": [
+     "6"
+    ]
+   },
+   "n": 32,
+   "n_fam": 6,
+   "n_suspect_in_cell": 2,
+   "lookups": {
+    "E0": {
+     "columns": [
+      "e0_kcal100",
+      "kcal100_own"
+     ],
+     "point": {
+      "median_ape": 8.247422680412376,
+      "mean_ape": 7.389405194376693,
+      "p90_ape": 14.754098360655743,
+      "median_signed": -6.755290287574612
+     },
+     "ci": {
+      "mean_ape": [
+       3.593984962406017,
+       11.10763998938221
+      ],
+      "median_ape": [
+       0.0,
+       14.754098360655732
+      ],
+      "p90_ape": [
+       8.247422680412376,
+       14.754098360655743
+      ],
+      "median_signed": [
+       -14.754098360655732,
+       0.0
+      ]
+     }
+    },
+    "E1": {
+     "columns": [
+      "e1_kcal100",
+      "kcal100_own"
+     ],
+     "point": {
+      "median_ape": 0.0,
+      "mean_ape": 1.2828947368421066,
+      "p90_ape": 5.263157894736848,
+      "median_signed": 0.0
+     },
+     "ci": {
+      "mean_ape": [
+       0.0,
+       3.732057416267945
+      ],
+      "median_ape": [
+       0.0,
+       0.0
+      ],
+      "p90_ape": [
+       0.0,
+       5.263157894736848
+      ],
+      "median_signed": [
+       0.0,
+       0.0
+      ]
+     }
+    },
+    "E2": {
+     "columns": [
+      "e2_kcal100",
+      "kcal100_own"
+     ],
+     "point": {
+      "median_ape": 8.571428571428562,
+      "mean_ape": 32.48707191643621,
+      "p90_ape": 85.24590163934427,
+      "median_signed": 8.571428571428562
+     },
+     "ci": {
+      "mean_ape": [
+       2.284662806441389,
+       61.27261167653259
+      ],
+      "median_ape": [
+       0.0,
+       85.24590163934427
+      ],
+      "p90_ape": [
+       8.571428571428562,
+       85.24590163934427
+      ],
+      "median_signed": [
+       0.0,
+       85.24590163934427
+      ]
+     }
+    },
+    "O": {
+     "columns": [
+      "oall_kcal100",
+      "kcal100_own"
+     ],
+     "point": {
+      "median_ape": 0.0,
+      "mean_ape": 1.006944444444445,
+      "p90_ape": 0.0,
+      "median_signed": 0.0
+     },
+     "ci": {
+      "mean_ape": [
+       0.0,
+       2.9292929292929304
+      ],
+      "median_ape": [
+       0.0,
+       0.0
+      ],
+      "p90_ape": [
+       0.0,
+       5.555555555555558
+      ],
+      "median_signed": [
+       0.0,
+       0.0
+      ]
+     }
+    }
+   },
+   "paired": {
+    "E1_minus_E0": {
+     "diff_of_medians": {
+      "point": -8.247422680412376,
+      "ci": [
+       -14.754098360655732,
+       0.0
+      ]
+     },
+     "median_of_differences": {
+      "point": -6.467461340206188,
+      "ci": [
+       -14.75409836065571,
+       0.0
+      ]
+     },
+     "word": "NO RESOLVABLE DIFFERENCE",
+     "n_same_value": 11,
+     "rule_word": "NO RESOLVABLE DIFFERENCE"
+    },
+    "E2_minus_E0": {
+     "diff_of_medians": {
+      "point": 0.3240058910161867,
+      "ci": [
+       -4.6875,
+       70.49180327868854
+      ]
+     },
+     "median_of_differences": {
+      "point": 0.0,
+      "ci": [
+       -4.317434210526322,
+       70.49180327868852
+      ]
+     },
+     "word": "NO RESOLVABLE DIFFERENCE",
+     "n_same_value": 5,
+     "rule_word": "NO RESOLVABLE DIFFERENCE"
+    }
+   }
+  },
+  {
+   "id": "group|own food group 7 (vegetables)|primary",
+   "table": "group",
+   "label": "own food group 7 (vegetables)",
+   "line": "primary",
+   "filter": {
+    "col": "food_group",
+    "vals": [
+     "7"
+    ]
+   },
+   "n": 21,
+   "n_fam": 5,
+   "n_suspect_in_cell": 0,
+   "lookups": {
+    "E0": {
+     "columns": [
+      "e0_kcal100",
+      "kcal100_own"
+     ],
+     "point": {
+      "median_ape": 10.00000000000002,
+      "mean_ape": 8.302165670586726,
+      "p90_ape": 13.157894736842103,
+      "median_signed": -9.999999999999998
+     },
+     "ci": {
+      "mean_ape": [
+       2.787618083670715,
+       12.434772829509674
+      ],
+      "median_ape": [
+       0.0,
+       13.157894736842103
+      ],
+      "p90_ape": [
+       9.999999999999998,
+       13.157894736842103
+      ],
+      "median_signed": [
+       -12.82051282051282,
+       13.157894736842103
+      ]
+     }
+    },
+    "E1": {
+     "columns": [
+      "e1_kcal100",
+      "kcal100_own"
+     ],
+     "point": {
+      "median_ape": 0.0,
+      "mean_ape": 6.635177687809273,
+      "p90_ape": 44.736842105263165,
+      "median_signed": 0.0
+     },
+     "ci": {
+      "mean_ape": [
+       5.286776307738841e-15,
+       24.287528776692866
+      ],
+      "median_ape": [
+       0.0,
+       44.736842105263165
+      ],
+      "p90_ape": [
+       2.220446049250313e-14,
+       44.736842105263165
+      ],
+      "median_signed": [
+       0.0,
+       44.736842105263165
+      ]
+     }
+    },
+    "E2": {
+     "columns": [
+      "e2_kcal100",
+      "kcal100_own"
+     ],
+     "point": {
+      "median_ape": 44.736842105263165,
+      "mean_ape": 51.59223888363811,
+      "p90_ape": 150.0,
+      "median_signed": 44.736842105263165
+     },
+     "ci": {
+      "mean_ape": [
+       15.135246142111134,
+       111.22784496543026
+      ],
+      "median_ape": [
+       5.128205128205132,
+       149.99999999999994
+      ],
+      "p90_ape": [
+       44.736842105263165,
+       150.0
+      ],
+      "median_signed": [
+       5.128205128205132,
+       149.99999999999994
+      ]
+     }
+    },
+    "O": {
+     "columns": [
+      "o_kcal100",
+      "kcal100_own"
+     ],
+     "point": {
+      "median_ape": 0.0,
+      "mean_ape": 0.2442002442002486,
+      "p90_ape": 2.220446049250313e-14,
+      "median_signed": 0.0
+     },
+     "ci": {
+      "mean_ape": [
+       1.3877787807814457e-15,
+       0.8097165991902852
+      ],
+      "median_ape": [
+       0.0,
+       0.0
+      ],
+      "p90_ape": [
+       0.0,
+       5.12820512820511
+      ],
+      "median_signed": [
+       0.0,
+       0.0
+      ]
+     }
+    }
+   },
+   "paired": {
+    "E1_minus_E0": {
+     "diff_of_medians": {
+      "point": -10.00000000000002,
+      "ci": [
+       -12.82051282051282,
+       31.578947368421062
+      ]
+     },
+     "median_of_differences": {
+      "point": -9.999999999999996,
+      "ci": [
+       -12.82051282051282,
+       31.578947368421062
+      ]
+     },
+     "word": "NO RESOLVABLE DIFFERENCE",
+     "n_same_value": 7,
+     "rule_word": "NO RESOLVABLE DIFFERENCE"
+    },
+    "E2_minus_E0": {
+     "diff_of_medians": {
+      "point": 34.73684210526314,
+      "ci": [
+       -7.692307692307687,
+       139.99999999999994
+      ]
+     },
+     "median_of_differences": {
+      "point": 31.578947368421062,
+      "ci": [
+       -7.692307692307687,
+       139.99999999999991
+      ]
+     },
+     "word": "NO RESOLVABLE DIFFERENCE",
+     "n_same_value": 0,
+     "rule_word": "NO RESOLVABLE DIFFERENCE"
+    }
+   }
+  },
+  {
+   "id": "group|own food group 7 (vegetables)|with_suspect",
+   "table": "group",
+   "label": "own food group 7 (vegetables)",
+   "line": "with_suspect",
+   "filter": {
+    "col": "food_group",
+    "vals": [
+     "7"
+    ]
+   },
+   "n": 31,
+   "n_fam": 6,
+   "n_suspect_in_cell": 10,
+   "lookups": {
+    "E0": {
+     "columns": [
+      "e0_kcal100",
+      "kcal100_own"
+     ],
+     "point": {
+      "median_ape": 2.220446049250313e-14,
+      "mean_ape": 5.624047712332945,
+      "p90_ape": 12.820512820512842,
+      "median_signed": 0.0
+     },
+     "ci": {
+      "mean_ape": [
+       1.351572404203983,
+       10.550852656115815
+      ],
+      "median_ape": [
+       0.0,
+       12.82051282051282
+      ],
+      "p90_ape": [
+       5.12820512820511,
+       13.157894736842103
+      ],
+      "median_signed": [
+       -12.82051282051282,
+       0.0
+      ]
+     }
+    },
+    "E1": {
+     "columns": [
+      "e1_kcal100",
+      "kcal100_own"
+     ],
+     "point": {
+      "median_ape": 0.0,
+      "mean_ape": 4.49479778851596,
+      "p90_ape": 5.12820512820511,
+      "median_signed": 0.0
+     },
+     "ci": {
+      "mean_ape": [
+       4.0371746350005696e-15,
+       16.310391363022944
+      ],
+      "median_ape": [
+       0.0,
+       2.220446049250313e-14
+      ],
+      "p90_ape": [
+       2.220446049250313e-14,
+       44.736842105263165
+      ],
+      "median_signed": [
+       0.0,
+       0.0
+      ]
+     }
+    },
+    "E2": {
+     "columns": [
+      "e2_kcal100",
+      "kcal100_own"
+     ],
+     "point": {
+      "median_ape": 23.684210526315795,
+      "mean_ape": 40.7042611842849,
+      "p90_ape": 149.99999999999994,
+      "median_signed": 23.684210526315795
+     },
+     "ci": {
+      "mean_ape": [
+       11.503840661582403,
+       84.47761807825961
+      ],
+      "median_ape": [
+       2.3255813953488413,
+       58.53658536585367
+      ],
+      "p90_ape": [
+       23.684210526315795,
+       150.0
+      ],
+      "median_signed": [
+       2.3255813953488413,
+       58.53658536585367
+      ]
+     }
+    },
+    "O": {
+     "columns": [
+      "oall_kcal100",
+      "kcal100_own"
+     ],
+     "point": {
+      "median_ape": 0.0,
+      "mean_ape": 0.16542597187758848,
+      "p90_ape": 2.220446049250313e-14,
+      "median_signed": 0.0
+     },
+     "ci": {
+      "mean_ape": [
+       1.7763568394002505e-15,
+       0.48076923076923317
+      ],
+      "median_ape": [
+       0.0,
+       0.0
+      ],
+      "p90_ape": [
+       0.0,
+       2.220446049250313e-14
+      ],
+      "median_signed": [
+       0.0,
+       0.0
+      ]
+     }
+    }
+   },
+   "paired": {
+    "E1_minus_E0": {
+     "diff_of_medians": {
+      "point": -2.220446049250313e-14,
+      "ci": [
+       -12.82051282051282,
+       0.0
+      ]
+     },
+     "median_of_differences": {
+      "point": 0.0,
+      "ci": [
+       -12.82051282051282,
+       0.0
+      ]
+     },
+     "word": "NO RESOLVABLE DIFFERENCE",
+     "n_same_value": 17,
+     "rule_word": "NO RESOLVABLE DIFFERENCE"
+    },
+    "E2_minus_E0": {
+     "diff_of_medians": {
+      "point": 23.684210526315773,
+      "ci": [
+       -7.692307692307687,
+       58.53658536585367
+      ]
+     },
+     "median_of_differences": {
+      "point": 23.684210526315795,
+      "ci": [
+       -7.692307692307687,
+       58.53658536585367
+      ]
+     },
+     "word": "NO RESOLVABLE DIFFERENCE",
+     "n_same_value": 0,
+     "rule_word": "NO RESOLVABLE DIFFERENCE"
+    }
+   }
+  },
+  {
+   "id": "easy|EASY-DEV categories|primary",
+   "table": "easy",
+   "label": "EASY-DEV categories",
+   "line": "primary",
+   "filter": {
+    "col": "easy_dev_cat",
+    "vals": [
+     "1"
+    ]
+   },
+   "n": 51,
+   "n_fam": 12,
+   "n_suspect_in_cell": 0,
+   "lookups": {
+    "E0": {
+     "columns": [
+      "e0_kcal100",
+      "kcal100_own"
+     ],
+     "point": {
+      "median_ape": 5.263157894736848,
+      "mean_ape": 6.806902709692813,
+      "p90_ape": 14.754098360655732,
+      "median_signed": -4.6875
+     },
+     "ci": {
+      "mean_ape": [
+       3.573664275390909,
+       9.817506484409371
+      ],
+      "median_ape": [
+       1.1102230246251565e-14,
+       12.82051282051282
+      ],
+      "p90_ape": [
+       9.999999999999998,
+       14.754098360655743
+      ],
+      "median_signed": [
+       -12.820512820512809,
+       0.0
+      ]
+     }
+    },
+    "E1": {
+     "columns": [
+      "e1_kcal100",
+      "kcal100_own"
+     ],
+     "point": {
+      "median_ape": 0.0,
+      "mean_ape": 3.8189659086362004,
+      "p90_ape": 5.263157894736848,
+      "median_signed": 0.0
+     },
+     "ci": {
+      "mean_ape": [
+       0.23310023310023475,
+       10.032171525171552
+      ],
+      "median_ape": [
+       0.0,
+       2.5547445255474477
+      ],
+      "p90_ape": [
+       2.220446049250313e-14,
+       44.736842105263165
+      ],
+      "median_signed": [
+       0.0,
+       0.0
+      ]
+     }
+    },
+    "E2": {
+     "columns": [
+      "e2_kcal100",
+      "kcal100_own"
+     ],
+     "point": {
+      "median_ape": 6.1776061776061875,
+      "mean_ape": 31.27812728784391,
+      "p90_ape": 85.24590163934427,
+      "median_signed": 6.1776061776061875
+     },
+     "ci": {
+      "mean_ape": [
+       9.635124403229097,
+       59.97106882809741
+      ],
+      "median_ape": [
+       0.36496350364962904,
+       58.536585365853625
+      ],
+      "p90_ape": [
+       23.684210526315795,
+       150.0
+      ],
+      "median_signed": [
+       0.36496350364962904,
+       58.536585365853625
+      ]
+     }
+    },
+    "O": {
+     "columns": [
+      "o_kcal100",
+      "kcal100_own"
+     ],
+     "point": {
+      "median_ape": 0.0,
+      "mean_ape": 0.9470457345081672,
+      "p90_ape": 2.220446049250313e-14,
+      "median_signed": 0.0
+     },
+     "ci": {
+      "mean_ape": [
+       4.5231308410654525e-15,
+       2.1956384608452755
+      ],
+      "median_ape": [
+       0.0,
+       0.0
+      ],
+      "p90_ape": [
+       1.1102230246251565e-14,
+       5.555555555555558
+      ],
+      "median_signed": [
+       0.0,
+       0.0
+      ]
+     }
+    }
+   },
+   "paired": {
+    "E1_minus_E0": {
+     "diff_of_medians": {
+      "point": -5.263157894736848,
+      "ci": [
+       -12.82051282051282,
+       0.0
+      ]
+     },
+     "median_of_differences": {
+      "point": 0.0,
+      "ci": [
+       -12.820512820512786,
+       0.0
+      ]
+     },
+     "word": "NO RESOLVABLE DIFFERENCE",
+     "n_same_value": 20,
+     "rule_word": "NO RESOLVABLE DIFFERENCE"
+    },
+    "E2_minus_E0": {
+     "diff_of_medians": {
+      "point": 0.9144482828693397,
+      "ci": [
+       -7.6923076923076765,
+       49.96515679442509
+      ]
+     },
+     "median_of_differences": {
+      "point": 0.0,
+      "ci": [
+       -3.9473684210526443,
+       58.536585365853604
+      ]
+     },
+     "word": "NO RESOLVABLE DIFFERENCE",
+     "n_same_value": 7,
+     "rule_word": "NO RESOLVABLE DIFFERENCE"
+    }
+   }
+  },
+  {
+   "id": "easy|EASY-DEV categories|with_suspect",
+   "table": "easy",
+   "label": "EASY-DEV categories",
+   "line": "with_suspect",
+   "filter": {
+    "col": "easy_dev_cat",
+    "vals": [
+     "1"
+    ]
+   },
+   "n": 57,
+   "n_fam": 12,
+   "n_suspect_in_cell": 6,
+   "lookups": {
+    "E0": {
+     "columns": [
+      "e0_kcal100",
+      "kcal100_own"
+     ],
+     "point": {
+      "median_ape": 5.12820512820511,
+      "mean_ape": 6.431467307982267,
+      "p90_ape": 14.754098360655735,
+      "median_signed": -4.6875
+     },
+     "ci": {
+      "mean_ape": [
+       3.2202904697423653,
+       9.67276328291982
+      ],
+      "median_ape": [
+       0.0,
+       12.82051282051282
+      ],
+      "p90_ape": [
+       8.714285714285719,
+       14.754098360655743
+      ],
+      "median_signed": [
+       -12.820512820512809,
+       0.0
+      ]
+     }
+    },
+    "E1": {
+     "columns": [
+      "e1_kcal100",
+      "kcal100_own"
+     ],
+     "point": {
+      "median_ape": 0.0,
+      "mean_ape": 3.416969497200812,
+      "p90_ape": 5.263157894736848,
+      "median_signed": 0.0
+     },
+     "ci": {
+      "mean_ape": [
+       0.20091636073878233,
+       9.098541120499592
+      ],
+      "median_ape": [
+       0.0,
+       2.220446049250313e-14
+      ],
+      "p90_ape": [
+       2.220446049250313e-14,
+       44.736842105263165
+      ],
+      "median_signed": [
+       0.0,
+       0.0
+      ]
+     }
+    },
+    "E2": {
+     "columns": [
+      "e2_kcal100",
+      "kcal100_own"
+     ],
+     "point": {
+      "median_ape": 6.944444444444442,
+      "mean_ape": 32.3661751772583,
+      "p90_ape": 85.24590163934427,
+      "median_signed": 6.944444444444442
+     },
+     "ci": {
+      "mean_ape": [
+       10.835361174323946,
+       59.060991661897035
+      ],
+      "median_ape": [
+       1.3039041490587822,
+       58.53658536585367
+      ],
+      "p90_ape": [
+       24.149122807017555,
+       150.0
+      ],
+      "median_signed": [
+       1.3039041490587822,
+       58.53658536585367
+      ]
+     }
+    },
+    "O": {
+     "columns": [
+      "oall_kcal100",
+      "kcal100_own"
+     ],
+     "point": {
+      "median_ape": 0.0,
+      "mean_ape": 0.8473567098230975,
+      "p90_ape": 2.220446049250313e-14,
+      "median_signed": 0.0
+     },
+     "ci": {
+      "mean_ape": [
+       4.594026308793751e-15,
+       2.0277488854729517
+      ],
+      "median_ape": [
+       0.0,
+       0.0
+      ],
+      "p90_ape": [
+       2.220446049250313e-14,
+       5.506893755068938
+      ],
+      "median_signed": [
+       0.0,
+       0.0
+      ]
+     }
+    }
+   },
+   "paired": {
+    "E1_minus_E0": {
+     "diff_of_medians": {
+      "point": -5.12820512820511,
+      "ci": [
+       -12.82051282051282,
+       0.0
+      ]
+     },
+     "median_of_differences": {
+      "point": 0.0,
+      "ci": [
+       -12.820512820512786,
+       0.0
+      ]
+     },
+     "word": "NO RESOLVABLE DIFFERENCE",
+     "n_same_value": 24,
+     "rule_word": "NO RESOLVABLE DIFFERENCE"
+    },
+    "E2_minus_E0": {
+     "diff_of_medians": {
+      "point": 1.816239316239332,
+      "ci": [
+       -7.692307692307654,
+       53.849085365853625
+      ]
+     },
+     "median_of_differences": {
+      "point": 3.8610038610038755,
+      "ci": [
+       -3.9473684210526443,
+       58.53658536585367
+      ]
+     },
+     "word": "NO RESOLVABLE DIFFERENCE",
+     "n_same_value": 7,
+     "rule_word": "NO RESOLVABLE DIFFERENCE"
+    }
+   }
+  },
+  {
+   "id": "easy|MAIN's EASY-DEV objects|primary",
+   "table": "easy",
+   "label": "MAIN's EASY-DEV objects",
+   "line": "primary",
+   "filter": {
+    "col": "easy_dev_obj",
+    "vals": [
+     "1"
+    ]
+   },
+   "n": 23,
+   "n_fam": 11,
+   "n_suspect_in_cell": 0,
+   "lookups": {
+    "E0": {
+     "columns": [
+      "e0_kcal100",
+      "kcal100_own"
+     ],
+     "point": {
+      "median_ape": 8.571428571428575,
+      "mean_ape": 7.5274566228845625,
+      "p90_ape": 13.157894736842103,
+      "median_signed": -5.263157894736848
+     },
+     "ci": {
+      "mean_ape": [
+       4.381504992320661,
+       10.372912230133977
+      ],
+      "median_ape": [
+       2.8006369247245146,
+       12.82051282051282
+      ],
+      "p90_ape": [
+       9.189695550351301,
+       14.754098360655743
+      ],
+      "median_signed": [
+       -11.41025641025642,
+       0.0
+      ]
+     }
+    },
+    "E1": {
+     "columns": [
+      "e1_kcal100",
+      "kcal100_own"
+     ],
+     "point": {
+      "median_ape": 0.0,
+      "mean_ape": 4.727493508832768,
+      "p90_ape": 5.263157894736848,
+      "median_signed": 0.0
+     },
+     "ci": {
+      "mean_ape": [
+       4.2294210461910725e-15,
+       13.699034244009825
+      ],
+      "median_ape": [
+       0.0,
+       2.821773807175254
+      ],
+      "p90_ape": [
+       2.220446049250313e-14,
+       44.736842105263165
+      ],
+      "median_signed": [
+       0.0,
+       0.0
+      ]
+     }
+    },
+    "E2": {
+     "columns": [
+      "e2_kcal100",
+      "kcal100_own"
+     ],
+     "point": {
+      "median_ape": 6.944444444444442,
+      "mean_ape": 34.65412166804811,
+      "p90_ape": 137.04918032786884,
+      "median_signed": 6.944444444444442
+     },
+     "ci": {
+      "mean_ape": [
+       6.454470321026533,
+       72.69997390167424
+      ],
+      "median_ape": [
+       4.130116959064322,
+       85.24590163934427
+      ],
+      "p90_ape": [
+       8.571428571428562,
+       150.0
+      ],
+      "median_signed": [
+       4.130116959064322,
+       85.24590163934427
+      ]
+     }
+    },
+    "O": {
+     "columns": [
+      "o_kcal100",
+      "kcal100_own"
+     ],
+     "point": {
+      "median_ape": 0.0,
+      "mean_ape": 0.479565570013049,
+      "p90_ape": 2.220446049250313e-14,
+      "median_signed": 0.0
+     },
+     "ci": {
+      "mean_ape": [
+       1.3877787807814457e-15,
+       1.0543390105433903
+      ],
+      "median_ape": [
+       0.0,
+       0.0
+      ],
+      "p90_ape": [
+       0.0,
+       5.531224655312241
+      ],
+      "median_signed": [
+       0.0,
+       0.0
+      ]
+     }
+    }
+   },
+   "paired": {
+    "E1_minus_E0": {
+     "diff_of_medians": {
+      "point": -8.571428571428575,
+      "ci": [
+       -12.82051282051282,
+       -0.7299270072992692
+      ]
+     },
+     "median_of_differences": {
+      "point": -4.6875,
+      "ci": [
+       -11.410256410256409,
+       0.0
+      ]
+     },
+     "word": "BETTER",
+     "n_same_value": 6,
+     "rule_word": "BETTER"
+    },
+    "E2_minus_E0": {
+     "diff_of_medians": {
+      "point": -1.6269841269841328,
+      "ci": [
+       -7.692307692307687,
+       72.25669786066679
+      ]
+     },
+     "median_of_differences": {
+      "point": 0.0,
+      "ci": [
+       -3.9473684210526443,
+       70.49180327868852
+      ]
+     },
+     "word": "NO RESOLVABLE DIFFERENCE",
+     "n_same_value": 2,
+     "rule_word": "NO RESOLVABLE DIFFERENCE"
+    }
+   }
+  },
+  {
+   "id": "easy|MAIN's EASY-DEV objects|with_suspect",
+   "table": "easy",
+   "label": "MAIN's EASY-DEV objects",
+   "line": "with_suspect",
+   "filter": {
+    "col": "easy_dev_obj",
+    "vals": [
+     "1"
+    ]
+   },
+   "n": 26,
+   "n_fam": 12,
+   "n_suspect_in_cell": 3,
+   "lookups": {
+    "E0": {
+     "columns": [
+      "e0_kcal100",
+      "kcal100_own"
+     ],
+     "point": {
+      "median_ape": 6.917293233082711,
+      "mean_ape": 6.839192397167112,
+      "p90_ape": 13.157894736842103,
+      "median_signed": -4.975328947368424
+     },
+     "ci": {
+      "mean_ape": [
+       3.8216873990687628,
+       9.63821475375686
+      ],
+      "median_ape": [
+       2.316602316602301,
+       12.82051282051282
+      ],
+      "p90_ape": [
+       8.571428571428575,
+       14.754098360655743
+      ],
+      "median_signed": [
+       -9.999999999999998,
+       0.0
+      ]
+     }
+    },
+    "E1": {
+     "columns": [
+      "e1_kcal100",
+      "kcal100_own"
+     ],
+     "point": {
+      "median_ape": 0.0,
+      "mean_ape": 4.182013488582834,
+      "p90_ape": 5.263157894736848,
+      "median_signed": 0.0
+     },
+     "ci": {
+      "mean_ape": [
+       4.9343245538895844e-15,
+       11.986654963508597
+      ],
+      "median_ape": [
+       0.0,
+       2.5547445255474477
+      ],
+      "p90_ape": [
+       2.220446049250313e-14,
+       44.736842105263165
+      ],
+      "median_signed": [
+       0.0,
+       0.0
+      ]
+     }
+    },
+    "E2": {
+     "columns": [
+      "e2_kcal100",
+      "kcal100_own"
+     ],
+     "point": {
+      "median_ape": 7.757936507936503,
+      "mean_ape": 33.81790747143369,
+      "p90_ape": 117.6229508196721,
+      "median_signed": 7.757936507936503
+     },
+     "ci": {
+      "mean_ape": [
+       9.0608848256782,
+       68.00237154140513
+      ],
+      "median_ape": [
+       3.7466978256451844,
+       51.636713735558416
+      ],
+      "p90_ape": [
+       23.684210526315773,
+       150.0
+      ],
+      "median_signed": [
+       3.7466978256451844,
+       51.636713735558416
+      ]
+     }
+    },
+    "O": {
+     "columns": [
+      "oall_kcal100",
+      "kcal100_own"
+     ],
+     "point": {
+      "median_ape": 0.0,
+      "mean_ape": 0.4242310811653903,
+      "p90_ape": 2.220446049250313e-14,
+      "median_signed": 0.0
+     },
+     "ci": {
+      "mean_ape": [
+       2.220446049250313e-15,
+       0.949464440529128
+      ],
+      "median_ape": [
+       0.0,
+       0.0
+      ],
+      "p90_ape": [
+       0.0,
+       5.5068937550689245
+      ],
+      "median_signed": [
+       0.0,
+       0.0
+      ]
+     }
+    }
+   },
+   "paired": {
+    "E1_minus_E0": {
+     "diff_of_medians": {
+      "point": -6.917293233082711,
+      "ci": [
+       -12.82051282051282,
+       -0.7299270072992692
+      ]
+     },
+     "median_of_differences": {
+      "point": -2.7087135036496344,
+      "ci": [
+       -9.999999999999998,
+       0.0
+      ]
+     },
+     "word": "BETTER",
+     "n_same_value": 8,
+     "rule_word": "BETTER"
+    },
+    "E2_minus_E0": {
+     "diff_of_medians": {
+      "point": 0.8406432748537913,
+      "ci": [
+       -5.567765567765565,
+       45.17934179711575
+      ]
+     },
+     "median_of_differences": {
+      "point": 1.9305019305019377,
+      "ci": [
+       -3.9473684210526443,
+       45.05776636713736
+      ]
+     },
+     "word": "NO RESOLVABLE DIFFERENCE",
+     "n_same_value": 2,
+     "rule_word": "NO RESOLVABLE DIFFERENCE"
+    }
+   }
+  },
+  {
+   "id": "easy|categories that are not EASY-DEV|primary",
+   "table": "easy",
+   "label": "categories that are not EASY-DEV",
+   "line": "primary",
+   "filter": {
+    "col": "easy_dev_cat",
+    "vals": [
+     "0"
+    ]
+   },
+   "n": 113,
+   "n_fam": 24,
+   "n_suspect_in_cell": 0,
+   "lookups": {
+    "E0": {
+     "columns": [
+      "e0_kcal100",
+      "kcal100_own"
+     ],
+     "point": {
+      "median_ape": 8.247422680412376,
+      "mean_ape": 12.820740199870542,
+      "p90_ape": 27.044025157232696,
+      "median_signed": 0.0
+     },
+     "ci": {
+      "mean_ape": [
+       7.64318232805129,
+       18.90231197609818
+      ],
+      "median_ape": [
+       2.06030773041081,
+       18.75
+      ],
+      "p90_ape": [
+       20.463320463320457,
+       53.51351351351351
+      ],
+      "median_signed": [
+       -8.247422680412376,
+       2.220446049250313e-14
+      ]
+     }
+    },
+    "E1": {
+     "columns": [
+      "e1_kcal100",
+      "kcal100_own"
+     ],
+     "point": {
+      "median_ape": 7.063197026022272,
+      "mean_ape": 16.87104907183224,
+      "p90_ape": 55.93962585034013,
+      "median_signed": 0.0
+     },
+     "ci": {
+      "mean_ape": [
+       7.853845736641859,
+       27.75411707366759
+      ],
+      "median_ape": [
+       1.1070110701107305,
+       18.75
+      ],
+      "p90_ape": [
+       21.505376344086002,
+       77.9753684863174
+      ],
+      "median_signed": [
+       -5.194805194805186,
+       2.220446049250313e-14
+      ]
+     }
+    },
+    "E2": {
+     "columns": [
+      "e2_kcal100",
+      "kcal100_own"
+     ],
+     "point": {
+      "median_ape": 15.322580645161299,
+      "mean_ape": 23.554967801637556,
+      "p90_ape": 58.435436350706084,
+      "median_signed": 0.0
+     },
+     "ci": {
+      "mean_ape": [
+       13.74090203741954,
+       36.33893220500168
+      ],
+      "median_ape": [
+       7.14285714285714,
+       25.15723270440251
+      ],
+      "p90_ape": [
+       31.386861313868607,
+       145.90163934426226
+      ],
+      "median_signed": [
+       -15.322580645161299,
+       1.8450184501845213
+      ]
+     }
+    },
+    "O": {
+     "columns": [
+      "o_kcal100",
+      "kcal100_own"
+     ],
+     "point": {
+      "median_ape": 1.1102230246251565e-14,
+      "mean_ape": 4.715195160392581,
+      "p90_ape": 14.150847111655438,
+      "median_signed": 0.0
+     },
+     "ci": {
+      "mean_ape": [
+       2.512157825011566,
+       7.2838847302575065
+      ],
+      "median_ape": [
+       0.0,
+       2.8455284552845517
+      ],
+      "p90_ape": [
+       7.223686086623958,
+       20.508769474753592
+      ],
+      "median_signed": [
+       0.0,
+       0.0
+      ]
+     }
+    }
+   },
+   "paired": {
+    "E1_minus_E0": {
+     "diff_of_medians": {
+      "point": -1.1842256543901035,
+      "ci": [
+       -6.615365077772432,
+       1.4945652173913082
+      ]
+     },
+     "median_of_differences": {
+      "point": 0.0,
+      "ci": [
+       0.0,
+       0.0
+      ]
+     },
+     "word": "NO RESOLVABLE DIFFERENCE",
+     "n_same_value": 96,
+     "rule_word": "NO RESOLVABLE DIFFERENCE"
+    },
+    "E2_minus_E0": {
+     "diff_of_medians": {
+      "point": 7.075157964748923,
+      "ci": [
+       -1.1363636363636367,
+       16.763626104221295
+      ]
+     },
+     "median_of_differences": {
+      "point": 0.8298755186721962,
+      "ci": [
+       -1.1363636363636367,
+       7.806691449814119
+      ]
+     },
+     "word": "NO RESOLVABLE DIFFERENCE",
+     "n_same_value": 15,
+     "rule_word": "NO RESOLVABLE DIFFERENCE"
+    }
+   }
+  },
+  {
+   "id": "easy|categories that are not EASY-DEV|with_suspect",
+   "table": "easy",
+   "label": "categories that are not EASY-DEV",
+   "line": "with_suspect",
+   "filter": {
+    "col": "easy_dev_cat",
+    "vals": [
+     "0"
+    ]
+   },
+   "n": 125,
+   "n_fam": 25,
+   "n_suspect_in_cell": 12,
+   "lookups": {
+    "E0": {
+     "columns": [
+      "e0_kcal100",
+      "kcal100_own"
+     ],
+     "point": {
+      "median_ape": 8.247422680412376,
+      "mean_ape": 11.993666476631107,
+      "p90_ape": 26.58355795148247,
+      "median_signed": 0.0
+     },
+     "ci": {
+      "mean_ape": [
+       7.054763989914069,
+       17.83275468306044
+      ],
+      "median_ape": [
+       1.187648456057011,
+       16.18877152549518
+      ],
+      "p90_ape": [
+       20.23346303501945,
+       53.51351351351351
+      ],
+      "median_signed": [
+       -8.247422680412376,
+       0.0
+      ]
+     }
+    },
+    "E1": {
+     "columns": [
+      "e1_kcal100",
+      "kcal100_own"
+     ],
+     "point": {
+      "median_ape": 5.714285714285716,
+      "mean_ape": 15.655145696884484,
+      "p90_ape": 54.53040540540542,
+      "median_signed": 0.0
+     },
+     "ci": {
+      "mean_ape": [
+       7.341092459609227,
+       26.086778548324684
+      ],
+      "median_ape": [
+       2.220446049250313e-14,
+       18.75
+      ],
+      "p90_ape": [
+       20.789077503715706,
+       76.83397683397683
+      ],
+      "median_signed": [
+       -5.063291139240511,
+       0.0
+      ]
+     }
+    },
+    "E2": {
+     "columns": [
+      "e2_kcal100",
+      "kcal100_own"
+     ],
+     "point": {
+      "median_ape": 15.322580645161288,
+      "mean_ape": 21.95767298846568,
+      "p90_ape": 54.30168248238925,
+      "median_signed": 0.0
+     },
+     "ci": {
+      "mean_ape": [
+       12.655239077731384,
+       34.22214024909104
+      ],
+      "median_ape": [
+       5.991853182077007,
+       21.577434193008926
+      ],
+      "p90_ape": [
+       28.67965367965369,
+       145.90163934426226
+      ],
+      "median_signed": [
+       -15.322580645161288,
+       2.3255813953488413
+      ]
+     }
+    },
+    "O": {
+     "columns": [
+      "oall_kcal100",
+      "kcal100_own"
+     ],
+     "point": {
+      "median_ape": 1.1102230246251565e-14,
+      "mean_ape": 4.3768273089937475,
+      "p90_ape": 12.198701189170974,
+      "median_signed": 0.0
+     },
+     "ci": {
+      "mean_ape": [
+       2.294878871455905,
+       6.851892356016106
+      ],
+      "median_ape": [
+       0.0,
+       2.8455284552845517
+      ],
+      "p90_ape": [
+       5.690831556503202,
+       20.1005025125628
+      ],
+      "median_signed": [
+       0.0,
+       0.0
+      ]
+     }
+    }
+   },
+   "paired": {
+    "E1_minus_E0": {
+     "diff_of_medians": {
+      "point": -2.5331369661266594,
+      "ci": [
+       -6.739884991970169,
+       1.0420558807655596
+      ]
+     },
+     "median_of_differences": {
+      "point": 0.0,
+      "ci": [
+       0.0,
+       0.0
+      ]
+     },
+     "word": "NO RESOLVABLE DIFFERENCE",
+     "n_same_value": 108,
+     "rule_word": "NO RESOLVABLE DIFFERENCE"
+    },
+    "E2_minus_E0": {
+     "diff_of_medians": {
+      "point": 7.075157964748913,
+      "ci": [
+       -0.43595505617977004,
+       13.815042956719083
+      ]
+     },
+     "median_of_differences": {
+      "point": 0.9852216748768461,
+      "ci": [
+       -0.909090909090903,
+       7.581227436823099
+      ]
+     },
+     "word": "NO RESOLVABLE DIFFERENCE",
+     "n_same_value": 16,
+     "rule_word": "NO RESOLVABLE DIFFERENCE"
+    }
+   }
+  }
+ ],
+ "class_counts": {
+  "n_families_primary": 36,
+  "n_objects_primary": 164,
+  "by_lookup": {
+   "E0": {
+    "families_over_10pct": 11,
+    "objects_over_10pct": 59,
+    "classes": {
+     "c": {
+      "families": 5,
+      "objects": 27
+     },
+     "d": {
+      "families": 3,
+      "objects": 20
+     },
+     "e": {
+      "families": 3,
+      "objects": 12
+     }
+    }
+   },
+   "E1": {
+    "families_over_10pct": 9,
+    "objects_over_10pct": 47,
+    "classes": {
+     "b": {
+      "families": 2,
+      "objects": 10
+     },
+     "c": {
+      "families": 5,
+      "objects": 27
+     },
+     "e": {
+      "families": 2,
+      "objects": 10
+     }
+    }
+   },
+   "E2": {
+    "families_over_10pct": 18,
+    "objects_over_10pct": 82,
+    "classes": {
+     "b": {
+      "families": 2,
+      "objects": 10
+     },
+     "c": {
+      "families": 4,
+      "objects": 21
+     },
+     "e": {
+      "families": 1,
+      "objects": 5
+     },
+     "f": {
+      "families": 11,
+      "objects": 46
+     }
+    }
+   }
+  },
+  "on_the_10pct_line": [
+   {
+    "lookup": "E0",
+    "family": "Tomato_slice",
+    "ape_pct": 9.999999999999998
+   }
+  ]
+ },
+ "between_tables": {
+  "ln_local_over_fndds_top": {
+   "n": 11,
+   "n_below_zero": 8,
+   "median": -0.08607460877124302,
+   "median_abs": 0.10536051565782628,
+   "sd": 0.4419827456773886,
+   "mean": 0.08853961015824627
+  },
+  "ln_local_over_own_code": {
+   "n": 11,
+   "n_below_zero": 8,
+   "median": -0.08961215868968717,
+   "median_abs": 0.10536051565782628,
+   "sd": 0.10639273618106214,
+   "mean": -0.08423168354478237
+  },
+  "ln_local_over_fndds_top_same_food": {
+   "n": 9,
+   "n_below_zero": 8,
+   "median": -0.08961215868968717,
+   "median_abs": 0.08961215868968717,
+   "sd": 0.077325937084184,
+   "mean": -0.09772663015149131
+  },
+  "local_summary": {
+   "n_names": 11,
+   "e0_over_10": 5,
+   "e1_over_10": 3,
+   "e1_exact": 7,
+   "e1_closer_than_e0": 6,
+   "e1_same_as_e0": 1,
+   "e1_further_than_e0": 4,
+   "families": [
+    "Apple",
+    "Banana",
+    "Broccoli",
+    "Carrot",
+    "Kiwi",
+    "Pasta_mixed_dishes",
+    "Salmon_Grill",
+    "Strawberry",
+    "Sweet Potato",
+    "Tomato_slice",
+    "Yeast_bread"
+   ]
+  }
+ },
+ "atwater": {
+  "fndds_e0_e1": {
+   "n_rows": 37,
+   "n_sum_above_kcal": 20,
+   "median_abs_pct": 0.9475524475524688,
+   "max_abs_pct": 16.3139534883721,
+   "max_row": "75109600: Corn, raw",
+   "median_signed_pct": 0.12000000000000899
+  },
+  "fndds_e2": {
+   "n_rows": 168,
+   "n_sum_above_kcal": 100,
+   "median_abs_pct": 1.0891908288356067,
+   "max_abs_pct": 19.96875,
+   "max_row": "75117010: Onions, green, raw",
+   "median_signed_pct": 0.18529934795494807
+  },
+  "fndds_own": {
+   "n_rows": 79,
+   "n_sum_above_kcal": 41,
+   "median_abs_pct": 0.8051948051947977,
+   "max_abs_pct": 15.988372093023262,
+   "max_row": "75216111: Corn, fresh, cooked, no added fat",
+   "median_signed_pct": 0.03383458646615267
+  },
+  "local": {
+   "n_rows": 11,
+   "n_sum_above_kcal": 8,
+   "median_abs_pct": 10.887640449438196,
+   "max_abs_pct": 21.08823529411763,
+   "max_row": "broccoli: broccoli",
+   "median_signed_pct": 10.887640449438196
+  }
+ },
+ "selection": "E0",
+ "lookup_text": {
+  "E0": "shipped lookup (local table first, then FNDDS at matching level L1b)",
+  "E1": "FNDDS only, same matcher (local table skipped)",
+  "E2": "median kcal per 100 g of the matcher's five best FNDDS rows",
+  "O": "reference: median own value of the family (in-sample floor of a name-only rule; not a candidate)"
+ },
+ "truth_sentence": "The truth is the object's own FNDDS 2019-2020 code, the dataset's own table and the table that E1 and E2 consult, so every figure is agreement with that table, not accuracy."
+}

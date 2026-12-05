@@ -1,0 +1,176 @@
+independent check of stage K2: 24 cells of tables.json, 184 objects, 38 class rows, 11 between-table rows, 295 Atwater rows
+  E0 identity: e0_kcal100 = K0a nutr_kcal100 (exact): 184 checks, 0 mismatches
+  E0 identity: e0_table = K0a nutr_table: 184 checks, 0 mismatches
+  E0 identity: kcal100_own = K0a kcal100_own: 184 checks, 0 mismatches
+  E0 identity: same ids as the K0a rows: 1 checks, 0 mismatches
+  a lookup value is a function of the name only: 37 checks, 0 mismatches
+  atwater: 4P + 4C + 9F: 295 checks, 0 mismatches
+  atwater: fndds_e0_e1 largest absolute difference: 1 checks, 0 mismatches
+  atwater: fndds_e0_e1 median absolute difference: 1 checks, 0 mismatches
+  atwater: fndds_e0_e1 median signed difference: 1 checks, 0 mismatches
+  atwater: fndds_e0_e1 n rows: 1 checks, 0 mismatches
+  atwater: fndds_e0_e1 rows with the sum above kcal: 1 checks, 0 mismatches
+  atwater: fndds_e2 largest absolute difference: 1 checks, 0 mismatches
+  atwater: fndds_e2 median absolute difference: 1 checks, 0 mismatches
+  atwater: fndds_e2 median signed difference: 1 checks, 0 mismatches
+  atwater: fndds_e2 n rows: 1 checks, 0 mismatches
+  atwater: fndds_e2 rows with the sum above kcal: 1 checks, 0 mismatches
+  atwater: fndds_own largest absolute difference: 1 checks, 0 mismatches
+  atwater: fndds_own median absolute difference: 1 checks, 0 mismatches
+  atwater: fndds_own median signed difference: 1 checks, 0 mismatches
+  atwater: fndds_own n rows: 1 checks, 0 mismatches
+  atwater: fndds_own rows with the sum above kcal: 1 checks, 0 mismatches
+  atwater: local largest absolute difference: 1 checks, 0 mismatches
+  atwater: local median absolute difference: 1 checks, 0 mismatches
+  atwater: local median signed difference: 1 checks, 0 mismatches
+  atwater: local n rows: 1 checks, 0 mismatches
+  atwater: local rows with the sum above kcal: 1 checks, 0 mismatches
+  atwater: relative difference (percent): 295 checks, 0 mismatches
+  atwater: the tables of tables.json are the tables of atwater.csv: 1 checks, 0 mismatches
+  between tables: FNDDS top value = e1 column: 11 checks, 0 mismatches
+  between tables: ln(local / FNDDS top): 11 checks, 0 mismatches
+  between tables: ln(local / own code): 11 checks, 0 mismatches
+  between tables: ln_local_over_fndds_top mean: 1 checks, 0 mismatches
+  between tables: ln_local_over_fndds_top median: 1 checks, 0 mismatches
+  between tables: ln_local_over_fndds_top median absolute value: 1 checks, 0 mismatches
+  between tables: ln_local_over_fndds_top n: 1 checks, 0 mismatches
+  between tables: ln_local_over_fndds_top number of values below 0: 1 checks, 0 mismatches
+  between tables: ln_local_over_fndds_top standard deviation: 1 checks, 0 mismatches
+  between tables: ln_local_over_fndds_top_same_food mean: 1 checks, 0 mismatches
+  between tables: ln_local_over_fndds_top_same_food median: 1 checks, 0 mismatches
+  between tables: ln_local_over_fndds_top_same_food median absolute value: 1 checks, 0 mismatches
+  between tables: ln_local_over_fndds_top_same_food n: 1 checks, 0 mismatches
+  between tables: ln_local_over_fndds_top_same_food number of values below 0: 1 checks, 0 mismatches
+  between tables: ln_local_over_fndds_top_same_food standard deviation: 1 checks, 0 mismatches
+  between tables: ln_local_over_own_code mean: 1 checks, 0 mismatches
+  between tables: ln_local_over_own_code median: 1 checks, 0 mismatches
+  between tables: ln_local_over_own_code median absolute value: 1 checks, 0 mismatches
+  between tables: ln_local_over_own_code n: 1 checks, 0 mismatches
+  between tables: ln_local_over_own_code number of values below 0: 1 checks, 0 mismatches
+  between tables: ln_local_over_own_code standard deviation: 1 checks, 0 mismatches
+  between tables: local value = e0 column: 11 checks, 0 mismatches
+  between tables: own code value = median over the family's primary objects: 11 checks, 0 mismatches
+  between tables: the names with a local row: 1 checks, 0 mismatches
+  cell: 90th percentile of APE: 96 checks, 0 mismatches
+  cell: column mapping of the lookup: 96 checks, 0 mismatches
+  cell: interval ordered and contains its point estimate or is degenerate (not recomputed): 384 checks, 0 mismatches
+  cell: mean APE: 96 checks, 0 mismatches
+  cell: median APE: 96 checks, 0 mismatches
+  cell: median signed error: 96 checks, 0 mismatches
+  cell: n: 24 checks, 0 mismatches
+  cell: n families: 24 checks, 0 mismatches
+  cell: n suspect: 24 checks, 0 mismatches
+  class counts: E0 class c families: 1 checks, 0 mismatches
+  class counts: E0 class c objects: 1 checks, 0 mismatches
+  class counts: E0 class d families: 1 checks, 0 mismatches
+  class counts: E0 class d objects: 1 checks, 0 mismatches
+  class counts: E0 class e families: 1 checks, 0 mismatches
+  class counts: E0 class e objects: 1 checks, 0 mismatches
+  class counts: E0 classes cover all flagged pairs: 1 checks, 0 mismatches
+  class counts: E0 families over 10 %: 1 checks, 0 mismatches
+  class counts: E0 objects over 10 %: 1 checks, 0 mismatches
+  class counts: E1 class b families: 1 checks, 0 mismatches
+  class counts: E1 class b objects: 1 checks, 0 mismatches
+  class counts: E1 class c families: 1 checks, 0 mismatches
+  class counts: E1 class c objects: 1 checks, 0 mismatches
+  class counts: E1 class e families: 1 checks, 0 mismatches
+  class counts: E1 class e objects: 1 checks, 0 mismatches
+  class counts: E1 classes cover all flagged pairs: 1 checks, 0 mismatches
+  class counts: E1 families over 10 %: 1 checks, 0 mismatches
+  class counts: E1 objects over 10 %: 1 checks, 0 mismatches
+  class counts: E2 class b families: 1 checks, 0 mismatches
+  class counts: E2 class b objects: 1 checks, 0 mismatches
+  class counts: E2 class c families: 1 checks, 0 mismatches
+  class counts: E2 class c objects: 1 checks, 0 mismatches
+  class counts: E2 class e families: 1 checks, 0 mismatches
+  class counts: E2 class e objects: 1 checks, 0 mismatches
+  class counts: E2 class f families: 1 checks, 0 mismatches
+  class counts: E2 class f objects: 1 checks, 0 mismatches
+  class counts: E2 classes cover all flagged pairs: 1 checks, 0 mismatches
+  class counts: E2 families over 10 %: 1 checks, 0 mismatches
+  class counts: E2 objects over 10 %: 1 checks, 0 mismatches
+  class counts: primary families: 1 checks, 0 mismatches
+  class counts: primary objects: 1 checks, 0 mismatches
+  classes: ape_pct: 38 checks, 0 mismatches
+  classes: every pair has a class: 38 checks, 0 mismatches
+  classes: flagged pairs = (lookup, family) pairs more than 10 % from the family's own value: 1 checks, 0 mismatches
+  classes: n_obj: 38 checks, 0 mismatches
+  classes: one row per flagged pair: 1 checks, 0 mismatches
+  family: APE E0: 36 checks, 0 mismatches
+  family: APE E1: 36 checks, 0 mismatches
+  family: APE E2: 36 checks, 0 mismatches
+  family: lookup value E0: 36 checks, 0 mismatches
+  family: lookup value E1: 36 checks, 0 mismatches
+  family: lookup value E2: 36 checks, 0 mismatches
+  family: n primary: 37 checks, 0 mismatches
+  family: own value = median of the primary objects' own values: 36 checks, 0 mismatches
+  family: signed E0: 36 checks, 0 mismatches
+  family: signed E1: 36 checks, 0 mismatches
+  family: signed E2: 36 checks, 0 mismatches
+  gates: E0 source counts: 1 checks, 0 mismatches
+  gates: K0a identity passed: 1 checks, 0 mismatches
+  gates: all gates passed: 1 checks, 0 mismatches
+  gates: names: 1 checks, 0 mismatches
+  gates: objects: 1 checks, 0 mismatches
+  gates: primary: 1 checks, 0 mismatches
+  gates: primary families: 1 checks, 0 mismatches
+  gates: primary objects without a kcal value: 1 checks, 0 mismatches
+  gates: suspect: 1 checks, 0 mismatches
+  gates: suspect objects without a kcal value: 1 checks, 0 mismatches
+  local summary: E0 more than 10 % off: 1 checks, 0 mismatches
+  local summary: E1 closer than E0: 1 checks, 0 mismatches
+  local summary: E1 equals the family's own value: 1 checks, 0 mismatches
+  local summary: E1 further than E0: 1 checks, 0 mismatches
+  local summary: E1 more than 10 % off: 1 checks, 0 mismatches
+  local summary: E1 same as E0: 1 checks, 0 mismatches
+  local summary: families: 1 checks, 0 mismatches
+  local summary: n names: 1 checks, 0 mismatches
+  names: APE against the family median: 108 checks, 0 mismatches
+  names: kcal100 = the lookup column of pred.csv: 111 checks, 0 mismatches
+  names: n_primary: 111 checks, 0 mismatches
+  names: own median: 108 checks, 0 mismatches
+  object: K0a kcal100_ape = e0_ape: 184 checks, 0 mismatches
+  object: e0_ape: 184 checks, 0 mismatches
+  object: e0_signed: 184 checks, 0 mismatches
+  object: e1_ape: 184 checks, 0 mismatches
+  object: e1_signed: 184 checks, 0 mismatches
+  object: e2_ape: 184 checks, 0 mismatches
+  object: e2_signed: 184 checks, 0 mismatches
+  object: o_ape: 184 checks, 0 mismatches
+  object: o_kcal100 = family median of the own values (primary objects): 184 checks, 0 mismatches
+  object: o_signed: 184 checks, 0 mismatches
+  object: oall_ape: 184 checks, 0 mismatches
+  object: oall_kcal100 = family median of the own values (all objects): 184 checks, 0 mismatches
+  object: oall_signed: 184 checks, 0 mismatches
+  paired: difference of the medians: 48 checks, 0 mismatches
+  paired: median of the per-object differences: 48 checks, 0 mismatches
+  paired: n same value: 48 checks, 0 mismatches
+  paired: printed word (none below 5 families): 48 checks, 0 mismatches
+  paired: rule word re-derived from the stored interval: 48 checks, 0 mismatches
+  pairs exactly on the 10 % line: 1 checks, 0 mismatches
+  selection: mechanical rule on the all-primary cell: 1 checks, 0 mismatches
+  selection: tables.json agrees: 1 checks, 0 mismatches
+  selection: the sentence names the selected lookup: 1 checks, 0 mismatches
+  selection: the sentence says the truth uses the same table: 1 checks, 0 mismatches
+  table: Atwater row carb_g = the table's value: 295 checks, 0 mismatches
+  table: Atwater row fat_g = the table's value: 295 checks, 0 mismatches
+  table: Atwater row kcal = the table's value: 295 checks, 0 mismatches
+  table: Atwater row protein_g = the table's value: 295 checks, 0 mismatches
+  table: E2 = median of the kcal values of its rows in the table: 37 checks, 0 mismatches
+  table: E2 number of rows: 37 checks, 0 mismatches
+  table: E2 protein = median of its rows: 37 checks, 0 mismatches
+  table: matched FNDDS description = the table's: 63 checks, 0 mismatches
+  table: matched FNDDS row carb_g per 100 g = the table's value: 63 checks, 0 mismatches
+  table: matched FNDDS row fat_g per 100 g = the table's value: 63 checks, 0 mismatches
+  table: matched FNDDS row kcal per 100 g = the table's value: 63 checks, 0 mismatches
+  table: matched FNDDS row protein_g per 100 g = the table's value: 63 checks, 0 mismatches
+  table: matched local row carb_g per 100 g = the table's value: 11 checks, 0 mismatches
+  table: matched local row fat_g per 100 g = the table's value: 11 checks, 0 mismatches
+  table: matched local row kcal per 100 g = the table's value: 11 checks, 0 mismatches
+  table: matched local row protein_g per 100 g = the table's value: 11 checks, 0 mismatches
+  table: own code value = the table's kcal for the object's own code: 184 checks, 0 mismatches
+  tables.json: n_cells: 1 checks, 0 mismatches
+  tables.json: n_paired_lines: 1 checks, 0 mismatches
+  tables.md: paired lines, cells and word counts of the summary line: 1 checks, 0 mismatches
+  tables.md: the summary line of paired words is present: 1 checks, 0 mismatches
+TOTAL: 7686 checks, 0 mismatches (tolerance 1e-09 relative to max(1, |value|); bootstrap intervals not recomputed)
