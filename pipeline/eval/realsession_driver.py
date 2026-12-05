@@ -668,7 +668,8 @@ def readout_note(validated: dict, fetch: Path, out: Path, label: str, a3: dict, 
         return head + f"**NOT PRODUCED:** {e!r} (see `THREE_VOLUMES.md`).\n"
     n_ok = sum(1 for r in res["rows"] if r["status"] == "ok" and r["identity_ok"])
     return head + (f"`THREE_VOLUMES.md` and `three_volumes.csv`: shipped gate, forced carving and plane closing for every item of the frozen pipeline in both stage orders ({len(res['rows'])} rows, {n_ok} with all three "
-                   "volumes and the identity check passed); every row that has not says why in its `status`.\n")
+                   "volumes and the identity check passed); every row that has not says why in its `status`. The two policy arms of amendment A7 (P3 and P5 of the size study; descriptive, no claim, no band) are columns "
+                   "and rows of the same files.\n")
 
 
 def summary_md(tabs: dict, a3: dict, label: str, validated: dict, rows: list[dict], failed: list[dict], rehearsal: bool, coordination: Path, pmode: str) -> str:

@@ -559,6 +559,113 @@ def test_the_table_command_line(tmp_path):
     assert (out / "THREE_VOLUMES.md").exists() and len(list(csv.DictReader((out / "three_volumes.csv").open()))) == 48
 
 
+# ------------------------------------------------------------------------------------------------------------ the two policy arms of amendment A7
+def test_the_frozen_parameters_of_the_policy_arms_are_the_values_the_study_fitted():
+    deployed = json.loads((REPO / "results" / "sizepolicy" / "deployed_params.json").read_text())
+    assert T.POLICY_PARAMS["P3"]["tau"] == deployed["P3"]["tau"] == 80.0 and T.POLICY_PARAMS["P5"]["h"] == deployed["P5"]["h"] == 20.0 and deployed["P3"]["n"] == deployed["P5"]["n"] == 3673
+    assert [(e, c) for e, _, c in T.ESTIMATORS[3:]] == [("p3", "err_p3_pct"), ("p5", "err_p5_pct")]
+
+
+@pytest.mark.parametrize("stock,carve,plane,h,p3,p5", [
+    (100.0, 79.99, 70.0, 30.0, 70.0, 100.0),        # forced carve just below 80: plane closing (P3); the height is above 20: the shipped volume (P5)
+    (100.0, 80.0, 70.0, 30.0, 100.0, 100.0),        # exactly 80 mL: the shipped volume (the switch is "below")
+    (260.0, 262.0, 250.0, 40.0, 260.0, 260.0),      # a large item: the shipped volume under both
+    (100.0, 120.0, 70.0, 19.99, 100.0, 70.0),       # height just below 20 mm: plane closing (P5)
+    (100.0, 120.0, 70.0, 20.0, 100.0, 100.0),       # exactly 20 mm: the shipped volume
+    (50.0, None, 40.0, None, 40.0, 50.0),           # no forced-carve volume: replaced by the shipped one (50 < 80: plane closing); no height: the shipped volume
+    (50.0, 45.0, None, 5.0, 50.0, 50.0),            # no plane-closing volume: replaced by the shipped one, so both switches give the shipped volume
+    (0.4, 0.3, 0.2, 3.0, 1.0, 1.0),                 # everything is floored at 1 mL
+    (60.0, float("nan"), 55.0, float("inf"), 55.0, 60.0),   # non-finite values are treated like missing ones
+])
+def test_each_policy_switches_on_its_own_quantity_and_follows_the_studys_rules(stock, carve, plane, h, p3, p5):
+    assert T.policy_volumes(stock, carve, plane, h) == pytest.approx((p3, p5))
+
+
+def test_the_policies_are_applied_through_the_studys_function_not_re_implemented(monkeypatch):
+    from eval import size_policy as SP
+    calls = []
+    real = SP.apply
+
+    def spy(policy, params, vs, vc, vp, hmed=None):
+        calls.append((policy, dict(params), list(vs), list(vc), list(vp), None if hmed is None else list(hmed)))
+        return real(policy, params, vs, vc, vp, hmed)
+    monkeypatch.setattr(SP, "apply", spy)
+    assert T.policy_volumes(100.0, 70.0, 60.0, 30.0) == (60.0, 100.0)
+    assert [c[0] for c in calls] == ["P3", "P5"] and calls[0][1] == {"tau": 80.0} and calls[1][1] == {"h": 20.0}
+    assert calls[1][5] == [30.0] and calls[0][2:5] == ([100.0], [70.0], [60.0])
+
+
+def test_the_readout_rows_carry_the_policy_volumes_and_their_errors_and_the_older_columns_do_not_move(tmp_path):
+    session, fetch, ip, sp = build_fetch(tmp_path)
+    make_tv(session, fetch)
+    before = T.readout_rows(session, fetch)
+    folders = [s["scan_folder"] for s in session["scans"] if s["mode"] == "guided"]
+    f = next((fetch / "tv" / "automatic" / "FROZEN1").glob(f"*/{folders[0]}.json"))
+    j = json.loads(f.read_text())
+    j["items"][0]["carve_ml"], j["items"][0]["height_med_mm"] = 60.0, 25.0                  # item 0 of this cell: a forced carve below 80 mL, a height above 20 mm
+    j["items"][1]["height_med_mm"] = None                                                   # item 1: no height
+    f.write_text(json.dumps(j))
+    rows = T.readout_rows(session, fetch)
+    assert len(rows) == len(before)
+    edited = lambda r: r["scan_folder"] == folders[0] and r["order"] == "automatic"          # noqa: E731
+    for r, b in zip(rows, before):                                                          # every column that existed before is the same, but in the edited cell
+        if not edited(r):
+            assert {k: v for k, v in r.items() if k in b} == {k: v for k, v in b.items()}
+        else:
+            assert all(r[k] == b[k] for k in ("stock_ml", "plane_ml", "err_stock_pct", "err_plane_pct", "status", "item_id"))
+    r0 = [r for r in rows if edited(r)]
+    ok = [r for r in r0 if r["status"] == "ok"]
+    assert ok and all(r["p3_ml"] is not None and r["p5_ml"] is not None for r in ok)
+    for r in ok:
+        want3, want5 = T.policy_volumes(r["stock_ml"], r["carve_ml"], r["plane_ml"], r["height_med_mm"])
+        assert (r["p3_ml"], r["p5_ml"]) == (want3, want5)
+        assert r["err_p3_pct"] == pytest.approx(100.0 * (want3 - r["vol_truth_ml"]) / r["vol_truth_ml"]) and r["abs_err_p5_pct"] == pytest.approx(abs(r["err_p5_pct"]))
+    # the synthetic items have a median height of 12 mm: P5 = plane closing everywhere except where a height above 20 mm or none was given; the volumes are above 80 mL: P3 = the shipped volume except for the edited item
+    other = [r for r in rows if r["status"] == "ok" and not edited(r)]
+    assert all(r["p5_ml"] == pytest.approx(r["plane_ml"]) and r["p3_ml"] == pytest.approx(r["stock_ml"]) for r in other)
+    nothing = [r for r in rows if r["status"] != "ok"]
+    assert all(r["p3_ml"] is None and r["err_p3_pct"] is None for r in nothing)
+
+
+def test_the_policy_arms_are_in_the_csv_the_json_and_the_text_labelled_as_descriptive(tmp_path):
+    session, fetch, ip, sp = build_fetch(tmp_path)
+    make_tv(session, fetch)
+    out = tmp_path / "out"
+    res = T.write_readout(session, fetch, out, "synthetic", boot=200, seed=1, primary_order="masks-first")
+    lines = list(csv.DictReader((out / "three_volumes.csv").open()))
+    assert set(lines[0]) >= {"p3_ml", "p5_ml", "err_p3_pct", "err_p5_pct", "abs_err_p3_pct", "abs_err_p5_pct"} and all(float(r["p5_ml"]) == pytest.approx(0.9 * float(r["stock_ml"])) for r in lines)
+    cells = json.loads((out / "three_volumes.json").read_text())["cells"]
+    for order in T.ORDERS:
+        for mode in ("guided", "free"):
+            for est in ("stock", "carve", "plane", "p3", "p5"):
+                assert cells[f"{order}/{mode}/{est}"]["n_items"] > 0
+            assert cells[f"{order}/{mode}/p3"]["signed_mean"]["est"] == pytest.approx(cells[f"{order}/{mode}/stock"]["signed_mean"]["est"])           # the items are above 80 mL: P3 is the shipped volume
+            assert cells[f"{order}/{mode}/p5"]["signed_mean"]["est"] == pytest.approx(cells[f"{order}/{mode}/plane"]["signed_mean"]["est"])           # the median height of the synthetic items is 12 mm: P5 is plane closing
+    md = (out / "THREE_VOLUMES.md").read_text()
+    assert "P3 size switch, tau = 80 mL (A7)" in md and "P5 height switch, h = 20 mm (A7)" in md and "amendment A7" in md
+    assert "not adopted by the development study" in md and "descriptive secondary arms: signed and absolute error per item next to the shipped volume, no claim, no band" in md
+
+
+def test_p3_equals_the_shipped_volume_wherever_the_forced_carve_volume_is_80_ml_or_more_on_the_rehearsal_rows():
+    """The committed rehearsal readout (the two real scans, both orders; references are weighed mass over handbook density): P3 is the shipped volume in every row whose forced-carve volume is 80 mL or more and the
+    plane-closing volume in the rows below; P5 is the shipped volume in every row (the median heights are 26 to 41 mm)."""
+    f = REPO / "results" / "realsession" / "a3_tv_rehearsal" / "three_volumes.csv"
+    if not f.is_file():
+        pytest.skip("rehearsal readout not available")
+    rows = list(csv.DictReader(f.open()))
+    assert len(rows) == 8
+    below = []
+    for r in rows:
+        p3, p5 = T.policy_volumes(float(r["stock_ml"]), float(r["carve_ml"]), float(r["plane_ml"]), float(r["height_med_mm"]))
+        if float(r["carve_ml"]) >= 80.0:
+            assert p3 == pytest.approx(float(r["stock_ml"]))
+        else:
+            below.append((r["order"], r["scan_folder"], r["food_name"]))
+            assert p3 == pytest.approx(float(r["plane_ml"]))
+        assert p5 == pytest.approx(float(r["stock_ml"]))
+    assert below == [("automatic", "20261017_213105_scan", "kiwi")]                           # the one row in which carving gave less than 80 mL for a food whose reference volume is 90.5 mL
+
+
 # ------------------------------------------------------------------------------------------------------------ the driver's hook
 def test_the_scoring_writes_the_readout_next_to_the_tables_and_says_when_it_could_not(tmp_path, monkeypatch):
     session, fetch, ip, sp = build_fetch(tmp_path)

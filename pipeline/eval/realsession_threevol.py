@@ -49,6 +49,23 @@ def _num(x):
         return None
 
 
+# ------------------------------------------------------------------------------------------------------------------------------ the two policy arms of amendment A7
+# P3 and P5 of the size study (docs/SIZE_POLICY.md 0.5), frozen in docs/REAL_SESSION_PREREG.md A7 with the values the study fitted on all FIT rows (results/sizepolicy/deployed_params.json: tau 80.0, h 20.0; a test
+# pins them).  They are applied by the study's own function, `eval.size_policy.apply`; nothing of them is re-implemented here.
+POLICY_PARAMS = {"P3": {"tau": 80.0}, "P5": {"h": 20.0}}
+
+
+def policy_volumes(stock, carve, plane, hmed) -> tuple[float, float]:
+    """(P3, P5) volumes in mL of one item from its shipped gate's volume `stock`, its forced-carve volume `carve`, its plane-closing volume `plane` and the median height of its points above the support `hmed`
+    (mm).  A missing value (None) is a non-finite one: `size_policy.apply` replaces a non-finite carve or plane volume by the stock volume and keeps the stock volume for a non-finite height; every output is floored
+    at 1 mL (the study's rules)."""
+    from eval import size_policy as SP
+    nan = float("nan")
+    num = lambda v: nan if v is None else float(v)                    # noqa: E731
+    vs, vc, vp = [num(stock)], [num(carve)], [num(plane)]
+    return (float(SP.apply("P3", POLICY_PARAMS["P3"], vs, vc, vp)[0]), float(SP.apply("P5", POLICY_PARAMS["P5"], vs, vc, vp, hmed=[num(hmed)])[0]))
+
+
 def _close(a, b) -> bool:
     a, b = _num(a), _num(b)
     return a is not None and b is not None and math.isclose(a, b, rel_tol=REL_TOL, abs_tol=ABS_TOL)
@@ -270,8 +287,8 @@ def readout_rows(session: dict, fetch: Path) -> list[dict]:
                 p = matched.get(t["item_id"])
                 row = {"order": order, "scan_folder": sc["scan_folder"], "plate_id": sc["plate_id"], "mode": sc["mode"], "repeat": sc["repeat"], "scan_valid": sc["valid"],
                        "item_id": t["item_id"], "food_name": t["food_name"], "shape_class": t["shape_class"], "vol_truth_ml": t["vol_truth_ml"], "valid_volume": t["valid_volume"],
-                       "pred_name": None, "pred_item_id": None, "stock_ml": None, "carve_ml": None, "plane_ml": None, "err_stock_pct": None, "err_carve_pct": None, "err_plane_pct": None,
-                       "gate_estimator": None, "sigma_mm": None, "carve_available": None, "identity_ok": None, "status": "ok"}
+                       "pred_name": None, "pred_item_id": None, "stock_ml": None, "carve_ml": None, "plane_ml": None, "p3_ml": None, "p5_ml": None,
+                       "err_stock_pct": None, "err_carve_pct": None, "err_plane_pct": None, "err_p3_pct": None, "err_p5_pct": None, "gate_estimator": None, "sigma_mm": None, "carve_available": None, "identity_ok": None, "status": "ok"}
                 if res is None or res.get("error"):
                     row["status"] = "no result" if res is None else f"runner error: {str(res['error'])[:80]}"
                 elif p is None:
@@ -298,16 +315,19 @@ def readout_rows(session: dict, fetch: Path) -> list[dict]:
                         elif p["volume_ml"] is not None and ti.get("stock_ml") is not None and not _close(p["volume_ml"], ti["stock_ml"]):
                             row["status"] = "readout row does not belong to the matched item (stock volume differs)"
                             row["identity_ok"] = False
+                if row["status"] == "ok" and row["stock_ml"] is not None:                                   # amendment A7: the two policy arms, from the row's own three volumes and height
+                    row["p3_ml"], row["p5_ml"] = policy_volumes(row["stock_ml"], row["carve_ml"], row["plane_ml"], row.get("height_med_mm"))
                 if row["valid_volume"]:
-                    for k, v in (("err_stock_pct", row["stock_ml"]), ("err_carve_pct", row["carve_ml"]), ("err_plane_pct", row["plane_ml"])):
+                    for k, v in (("err_stock_pct", row["stock_ml"]), ("err_carve_pct", row["carve_ml"]), ("err_plane_pct", row["plane_ml"]), ("err_p3_pct", row["p3_ml"]), ("err_p5_pct", row["p5_ml"])):
                         row[k] = RS.pct(v, row["vol_truth_ml"])
-                for k in ("stock", "carve", "plane"):
+                for k in ("stock", "carve", "plane", "p3", "p5"):
                     row[f"abs_err_{k}_pct"] = None if row[f"err_{k}_pct"] is None else abs(row[f"err_{k}_pct"])
                 rows.append(row)
     return rows
 
 
-ESTIMATORS = (("stock", "shipped gate", "err_stock_pct"), ("carve", "forced carving", "err_carve_pct"), ("plane", "plane closing", "err_plane_pct"))
+ESTIMATORS = (("stock", "shipped gate", "err_stock_pct"), ("carve", "forced carving", "err_carve_pct"), ("plane", "plane closing", "err_plane_pct"),
+              ("p3", "P3 size switch, tau = 80 mL (A7)", "err_p3_pct"), ("p5", "P5 height switch, h = 20 mm (A7)", "err_p5_pct"))
 
 
 def summarize(rows: list[dict], boot: int, seed: int) -> dict:
@@ -373,7 +393,10 @@ def markdown(rows: list[dict], summ: dict, label: str, primary_order: str | None
          "(`eval.realsession_threevol`; every row is tied to the chain's own number by an identity check, a failing cell is flagged and left out of the summaries). "
          "Signed error = 100 (V - V_truth) / V_truth; item error = mean over the item's valid guided scans (free scans: one scan per item); the intervals resample plates "
          "(the registered percentile bootstrap) and are descriptive, not a decision interval. **Any split of these rows by item size made after the session numbers are seen is exploratory; a volume policy "
-         "counts as a pre-registered secondary arm only if it was frozen and listed in a dated addendum before the first session scan (A3 point 6).**", ""]
+         "counts as a pre-registered secondary arm only if it was frozen and listed in a dated addendum before the first session scan (A3 point 6).** Two policies are such arms, frozen in amendment A7: "
+         "**P3** (the plane-closing volume if the item's forced-carve volume is below 80 mL, otherwise the shipped gate's volume) and **P5** (the plane-closing volume if the median height of the item's points above the "
+         "support is below 20 mm, otherwise the shipped gate's volume), applied by `eval.size_policy.apply` with the values the size study fitted (`results/sizepolicy/deployed_params.json`). **Status: not adopted by the "
+         "development study (`docs/SIZE_POLICY.md` section 3); exploratory candidates; on the session they are descriptive secondary arms: signed and absolute error per item next to the shipped volume, no claim, no band.**", ""]
     for order in ORDERS:
         role = "primary order (A3)" if order == primary_order else ("sensitivity order (A3)" if primary_order else "")
         L += [f"## {order} order" + (f" ({role})" if role else ""), "",
@@ -393,7 +416,8 @@ def markdown(rows: list[dict], summ: dict, label: str, primary_order: str | None
 
 
 ROW_FIELDS = ["order", "scan_folder", "plate_id", "mode", "repeat", "scan_valid", "item_id", "food_name", "shape_class", "vol_truth_ml", "valid_volume", "pred_name", "pred_item_id", "stock_ml", "carve_ml",
-              "plane_ml", "err_stock_pct", "err_carve_pct", "err_plane_pct", "abs_err_stock_pct", "abs_err_carve_pct", "abs_err_plane_pct", "gate_estimator", "sigma_mm", "carve_available", "identity_ok", "envelope_ml", "footprint_cm2", "height_mm", "height_med_mm", "kind", "status"]
+              "plane_ml", "p3_ml", "p5_ml", "err_stock_pct", "err_carve_pct", "err_plane_pct", "err_p3_pct", "err_p5_pct", "abs_err_stock_pct", "abs_err_carve_pct", "abs_err_plane_pct", "abs_err_p3_pct", "abs_err_p5_pct",
+              "gate_estimator", "sigma_mm", "carve_available", "identity_ok", "envelope_ml", "footprint_cm2", "height_mm", "height_med_mm", "kind", "status"]
 
 
 def write_readout(session: dict, fetch: Path, out: Path, label: str = "session", boot: int | None = None, seed: int | None = None, primary_order: str | None = None,

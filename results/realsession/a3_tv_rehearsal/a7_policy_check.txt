@@ -1,0 +1,38 @@
+# A7 rehearsal check: the three-volume readout of the two real rehearsal scans regenerated with the two policy arms P3 and P5 of amendment A7
+# command (repo root): PYTHONPATH=pipeline python3 -m eval.realsession_threevol table --fetch results/realsession/a3_tv_rehearsal/fetch --items data/real_session/sample2/items.csv --scans data/real_session/sample2/scans.csv --scans-root /home/nate/Thesis/lidarsim_data/real2 --out results/realsession/a3_tv_rehearsal --label sample_session2 --primary-order masks-first --reference density
+# compared with the files committed before (three_volumes.csv / .json of commit ed81324f's tree); the code of the comparison follows
+#   import csv, json, sys
+#   before_csv, before_json, new_csv, new_json = sys.argv[1:5]
+#   old, new = list(csv.DictReader(open(before_csv))), list(csv.DictReader(open(new_csv)))
+#   oc, nc = list(old[0]), list(new[0])
+#   print('rows', len(old), 'before,', len(new), 'now; columns added', [c for c in nc if c not in oc], '; old columns in the same order', [c for c in nc if c in oc] == oc,
+#         '; rows with a changed old column', sum(1 for a, b in zip(old, new) if any(a[c] != b[c] for c in oc)))
+#   jo, jn = json.load(open(before_json)), json.load(open(new_json))
+#   print('json: older cells changed', [k for k in jo['cells'] if jo['cells'][k] != jn['cells'][k]], '; counts equal', jo['counts'] == jn['counts'], '; cells added', sorted(set(jn['cells']) - set(jo['cells'])))
+#   print()
+#   print('P3 equals the shipped volume wherever the forced-carve volume is 80 mL or more; P5 = shipped where the median height is 20 mm or more')
+#   print('order | scan | item | shipped | forced carve | plane | median height mm | P3 | P5 | err shipped % | err P3 % | err P5 % | P3 = shipped | P5 = shipped')
+#   bad3 = []
+#   for r in new:
+#       f = lambda k: float(r[k])
+#       same3, same5 = abs(f('p3_ml') - f('stock_ml')) < 1e-9, abs(f('p5_ml') - f('stock_ml')) < 1e-9
+#       if f('carve_ml') >= 80.0 and not same3: bad3.append(r)
+#       print(r['order'], r['scan_folder'], r['food_name'], '%.2f' % f('stock_ml'), '%.2f' % f('carve_ml'), '%.2f' % f('plane_ml'), '%.1f' % f('height_med_mm'), '%.2f' % f('p3_ml'), '%.2f' % f('p5_ml'),
+#             '%+.1f' % f('err_stock_pct'), '%+.1f' % f('err_p3_pct'), '%+.1f' % f('err_p5_pct'), same3, same5, sep=' | ')
+#   print()
+#   print('rows with carve >= 80 mL where P3 differs from the shipped volume:', len(bad3), '; rows with carve < 80 mL:', sum(1 for r in new if float(r['carve_ml']) < 80.0), '; rows where P5 differs from the shipped volume:', sum(1 for r in new if abs(float(r['p5_ml']) - float(r['stock_ml'])) > 1e-9))
+rows 8 before, 8 now; columns added ['p3_ml', 'p5_ml', 'err_p3_pct', 'err_p5_pct', 'abs_err_p3_pct', 'abs_err_p5_pct'] ; old columns in the same order True ; rows with a changed old column 0
+json: older cells changed [] ; counts equal True ; cells added ['automatic/free/p3', 'automatic/free/p5', 'automatic/guided/p3', 'automatic/guided/p5', 'masks-first/free/p3', 'masks-first/free/p5', 'masks-first/guided/p3', 'masks-first/guided/p5']
+
+P3 equals the shipped volume wherever the forced-carve volume is 80 mL or more; P5 = shipped where the median height is 20 mm or more
+order | scan | item | shipped | forced carve | plane | median height mm | P3 | P5 | err shipped % | err P3 % | err P5 % | P3 = shipped | P5 = shipped
+automatic | 20261017_212836_scan | kiwi | 101.67 | 101.67 | 96.44 | 31.6 | 101.67 | 101.67 | +12.3 | +12.3 | +12.3 | True | True
+automatic | 20261017_212836_scan | sweet potato | 262.15 | 262.15 | 250.89 | 40.2 | 262.15 | 262.15 | +4.0 | +4.0 | +4.0 | True | True
+automatic | 20261017_213105_scan | kiwi | 78.57 | 78.57 | 72.80 | 26.3 | 72.80 | 78.57 | -13.2 | -19.6 | -13.2 | False | True
+automatic | 20261017_213105_scan | sweet potato | 224.31 | 224.31 | 199.09 | 35.5 | 224.31 | 224.31 | -11.0 | -11.0 | -11.0 | True | True
+masks-first | 20261017_212836_scan | kiwi | 100.63 | 100.63 | 95.42 | 31.6 | 100.63 | 100.63 | +11.2 | +11.2 | +11.2 | True | True
+masks-first | 20261017_212836_scan | sweet potato | 259.47 | 259.47 | 248.27 | 41.3 | 259.47 | 259.47 | +3.0 | +3.0 | +3.0 | True | True
+masks-first | 20261017_213105_scan | kiwi | 90.26 | 90.26 | 80.34 | 27.0 | 90.26 | 90.26 | -0.3 | -0.3 | -0.3 | True | True
+masks-first | 20261017_213105_scan | sweet potato | 249.17 | 249.17 | 221.70 | 35.6 | 249.17 | 249.17 | -1.1 | -1.1 | -1.1 | True | True
+
+rows with carve >= 80 mL where P3 differs from the shipped volume: 0 ; rows with carve < 80 mL: 1 ; rows where P5 differs from the shipped volume: 0

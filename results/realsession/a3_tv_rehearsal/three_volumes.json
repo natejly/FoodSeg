@@ -63,6 +63,48 @@
     "reliable": false
    }
   },
+  "automatic/guided/p3": {
+   "label": "P3 size switch, tau = 80 mL (A7)",
+   "n_items": 2,
+   "n_plates": 1,
+   "signed_mean": {
+    "n": 2,
+    "n_clusters": 1,
+    "est": 8.184620679945425,
+    "lo": null,
+    "hi": null,
+    "reliable": false
+   },
+   "abs_median": {
+    "n": 2,
+    "n_clusters": 1,
+    "est": 8.184620679945425,
+    "lo": null,
+    "hi": null,
+    "reliable": false
+   }
+  },
+  "automatic/guided/p5": {
+   "label": "P5 height switch, h = 20 mm (A7)",
+   "n_items": 2,
+   "n_plates": 1,
+   "signed_mean": {
+    "n": 2,
+    "n_clusters": 1,
+    "est": 8.184620679945425,
+    "lo": null,
+    "hi": null,
+    "reliable": false
+   },
+   "abs_median": {
+    "n": 2,
+    "n_clusters": 1,
+    "est": 8.184620679945425,
+    "lo": null,
+    "hi": null,
+    "reliable": false
+   }
+  },
   "automatic/free/stock": {
    "label": "shipped gate",
    "n_items": 2,
@@ -121,6 +163,48 @@
     "n": 2,
     "n_clusters": 1,
     "est": 20.276008376714294,
+    "lo": null,
+    "hi": null,
+    "reliable": false
+   }
+  },
+  "automatic/free/p3": {
+   "label": "P3 size switch, tau = 80 mL (A7)",
+   "n_items": 2,
+   "n_plates": 1,
+   "signed_mean": {
+    "n": 2,
+    "n_clusters": 1,
+    "est": -15.27082852765083,
+    "lo": null,
+    "hi": null,
+    "reliable": false
+   },
+   "abs_median": {
+    "n": 2,
+    "n_clusters": 1,
+    "est": 15.27082852765083,
+    "lo": null,
+    "hi": null,
+    "reliable": false
+   }
+  },
+  "automatic/free/p5": {
+   "label": "P5 height switch, h = 20 mm (A7)",
+   "n_items": 2,
+   "n_plates": 1,
+   "signed_mean": {
+    "n": 2,
+    "n_clusters": 1,
+    "est": -12.086520753067255,
+    "lo": null,
+    "hi": null,
+    "reliable": false
+   },
+   "abs_median": {
+    "n": 2,
+    "n_clusters": 1,
+    "est": 12.086520753067255,
     "lo": null,
     "hi": null,
     "reliable": false
@@ -189,6 +273,48 @@
     "reliable": false
    }
   },
+  "masks-first/guided/p3": {
+   "label": "P3 size switch, tau = 80 mL (A7)",
+   "n_items": 2,
+   "n_plates": 1,
+   "signed_mean": {
+    "n": 2,
+    "n_clusters": 1,
+    "est": 7.078237474155959,
+    "lo": null,
+    "hi": null,
+    "reliable": false
+   },
+   "abs_median": {
+    "n": 2,
+    "n_clusters": 1,
+    "est": 7.078237474155959,
+    "lo": null,
+    "hi": null,
+    "reliable": false
+   }
+  },
+  "masks-first/guided/p5": {
+   "label": "P5 height switch, h = 20 mm (A7)",
+   "n_items": 2,
+   "n_plates": 1,
+   "signed_mean": {
+    "n": 2,
+    "n_clusters": 1,
+    "est": 7.078237474155959,
+    "lo": null,
+    "hi": null,
+    "reliable": false
+   },
+   "abs_median": {
+    "n": 2,
+    "n_clusters": 1,
+    "est": 7.078237474155959,
+    "lo": null,
+    "hi": null,
+    "reliable": false
+   }
+  },
   "masks-first/free/stock": {
    "label": "shipped gate",
    "n_items": 2,
@@ -247,6 +373,48 @@
     "n": 2,
     "n_clusters": 1,
     "est": 11.621861750002815,
+    "lo": null,
+    "hi": null,
+    "reliable": false
+   }
+  },
+  "masks-first/free/p3": {
+   "label": "P3 size switch, tau = 80 mL (A7)",
+   "n_items": 2,
+   "n_plates": 1,
+   "signed_mean": {
+    "n": 2,
+    "n_clusters": 1,
+    "est": -0.6916980959463442,
+    "lo": null,
+    "hi": null,
+    "reliable": false
+   },
+   "abs_median": {
+    "n": 2,
+    "n_clusters": 1,
+    "est": 0.6916980959463442,
+    "lo": null,
+    "hi": null,
+    "reliable": false
+   }
+  },
+  "masks-first/free/p5": {
+   "label": "P5 height switch, h = 20 mm (A7)",
+   "n_items": 2,
+   "n_plates": 1,
+   "signed_mean": {
+    "n": 2,
+    "n_clusters": 1,
+    "est": -0.6916980959463442,
+    "lo": null,
+    "hi": null,
+    "reliable": false
+   },
+   "abs_median": {
+    "n": 2,
+    "n_clusters": 1,
+    "est": 0.6916980959463442,
     "lo": null,
     "hi": null,
     "reliable": false
