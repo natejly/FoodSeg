@@ -353,6 +353,18 @@ def test_a_selection_made_with_dirty_or_unknown_code_is_refused_by_the_later_sta
     assert RUN.code_state(r)["code_dirty"] is True
 
 
+def test_select_refuses_a_code_state_that_git_cannot_tell(world, tmp_path):
+    r = tmp_path / "nogit"
+    for f in RUN.CODE_FILES:
+        (r / f).parent.mkdir(parents=True, exist_ok=True)
+        (r / f).write_text("# no repository here\n")
+    st = RUN.code_state(r)
+    assert st["code_dirty"] is None and st["git_head"] is None
+    with pytest.raises(SystemExit, match="commit it first"):
+        RUN.stage_select(world, tmp_path / "o", 20, repo=r)
+    assert not (tmp_path / "o" / "selection.json").exists()
+
+
 def test_decision_uncommitted_lists_untracked_and_changed_decision_files(tmp_path):
     r, g = make_repo(tmp_path)
     out = r / "res"
@@ -607,9 +619,10 @@ def test_no_output_before_the_hold_stage_depends_on_a_hold_volume(tmp_path):
         mine = pd.concat([w.df, w.hold])
         m = mine[(mine["set"] == "A") & (mine["sensor"] == "ip") & mine["scene"].isin(first_plates(w, 6))]
         hold_row = (m["hold"] == 1).to_numpy()
-        k_ = np.where(hold_row, 1.5, 1.0)
+        k_ = np.where(hold_row, 1.5, 1.0)                                                                           # the stock volume differs by a factor (the absolute difference grows with the scale) ...
+        add_ = np.where(hold_row, 5.0, 0.0)                                                                         # ... the forced-carve volume by 5 mL (the relative difference falls with the scale)
         pd.DataFrame({"set": "S285", "capture": m["capture"].to_numpy(), "condition": "C0", "scene": m["scene"].to_numpy(), "item_id": m["item_id"].astype(int).to_numpy(), "true_vol_ml": m["true_vol_ml"].to_numpy(),
-                      "v_stock_ml": m["geom_vol_ml"].to_numpy() * k_, "v_carve_ml": m["dual_v_carve"].to_numpy(), "v_plane_ml": m["dual_v_plane"].to_numpy(),
+                      "v_stock_ml": m["geom_vol_ml"].to_numpy() * k_, "v_carve_ml": m["dual_v_carve"].to_numpy() + add_, "v_plane_ml": m["dual_v_plane"].to_numpy(),
                       "gate_path": np.where(m["gate_used"].to_numpy(), "carve", "plane"), "n_gt": 1, "scored": 1, "eligible": 1}).to_csv(pdir / "items_S285.csv", index=False)
         PR.stage_par(w, out, 30, pdir, allow_dirty=True)
         MD.write_md(out)
