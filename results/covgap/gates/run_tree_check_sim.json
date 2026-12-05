@@ -1,0 +1,10 @@
+{
+ "what": "the sha256 list of the .py files of the deployed run tree $S/voldial/code_387daffa on the cluster, taken before the cvg_gate batch and after the cvg_sim batch (cd $S/voldial/code_387daffa; find pipeline -name '*.py' -type f | sort | xargs sha256sum)",
+ "n_py_files_before": 942,
+ "n_py_files_after": 942,
+ "list_sha256_before": "2e4bb393f3a99f2d6cbfb8289607ccdf6e1aed944f3729f0e45afd99a6eb49f2",
+ "list_sha256_after": "2e4bb393f3a99f2d6cbfb8289607ccdf6e1aed944f3729f0e45afd99a6eb49f2",
+ "identical": true,
+ "after_list_taken_at_local_time": "2026-12-05 09:48:24 CST",
+ "note": "the list is the one of results/covgap/gates/run_tree_check.json (gate batch) compared again after the E-sim batch; the batch ran the tree unmodified"
+}

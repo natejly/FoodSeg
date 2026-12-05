@@ -1,0 +1,403 @@
+{
+ "gate": "A1 identity: shift 0 through the base_shift wrapper reproduces (a) the all-frame rows of results/corrfit_real/real_cells.csv, (b) stage 1's gap-0 run files, (c) the committed base heights",
+ "tolerance_ml_committed": 1e-06,
+ "tolerance_ml_stage1": 1e-09,
+ "tolerance_lift_mm": 0.005,
+ "numbers": [
+  {
+   "scan": "20261017_212836",
+   "item": "kiwi",
+   "key": "stock_ml",
+   "now": 98.80084685727869,
+   "committed": 98.80084709927085,
+   "abs_diff_ml": 2.4199216852593963e-07
+  },
+  {
+   "scan": "20261017_212836",
+   "item": "kiwi",
+   "key": "carve_ml",
+   "now": 98.80084685727869,
+   "committed": 98.80084709927085,
+   "abs_diff_ml": 2.4199216852593963e-07
+  },
+  {
+   "scan": "20261017_212836",
+   "item": "kiwi",
+   "key": "plane_ml",
+   "now": 95.3325625496124,
+   "committed": 95.33256254961239,
+   "abs_diff_ml": 1.4210854715202004e-14
+  },
+  {
+   "scan": "20261017_212836",
+   "item": "kiwi",
+   "key": "envelope_ml",
+   "now": 114.37999413718485,
+   "committed": 114.37999413718485,
+   "abs_diff_ml": 0.0
+  },
+  {
+   "scan": "20261017_212836",
+   "item": "sweet potato",
+   "key": "stock_ml",
+   "now": 257.99784651924716,
+   "committed": 257.99784733360036,
+   "abs_diff_ml": 8.143531999849074e-07
+  },
+  {
+   "scan": "20261017_212836",
+   "item": "sweet potato",
+   "key": "carve_ml",
+   "now": 257.99784651924716,
+   "committed": 257.99784733360036,
+   "abs_diff_ml": 8.143531999849074e-07
+  },
+  {
+   "scan": "20261017_212836",
+   "item": "sweet potato",
+   "key": "plane_ml",
+   "now": 247.6628860011113,
+   "committed": 247.66288600111102,
+   "abs_diff_ml": 2.8421709430404007e-13
+  },
+  {
+   "scan": "20261017_212836",
+   "item": "sweet potato",
+   "key": "envelope_ml",
+   "now": 293.3077906948459,
+   "committed": 293.30779069484555,
+   "abs_diff_ml": 3.410605131648481e-13
+  },
+  {
+   "scan": "20261017_213105",
+   "item": "sweet potato",
+   "key": "stock_ml",
+   "now": 248.7419291045682,
+   "committed": 248.7419299022004,
+   "abs_diff_ml": 7.976322251579404e-07
+  },
+  {
+   "scan": "20261017_213105",
+   "item": "sweet potato",
+   "key": "carve_ml",
+   "now": 248.7419291045682,
+   "committed": 248.7419299022004,
+   "abs_diff_ml": 7.976322251579404e-07
+  },
+  {
+   "scan": "20261017_213105",
+   "item": "sweet potato",
+   "key": "plane_ml",
+   "now": 221.26059112195924,
+   "committed": 221.26059112195935,
+   "abs_diff_ml": 1.1368683772161603e-13
+  },
+  {
+   "scan": "20261017_213105",
+   "item": "sweet potato",
+   "key": "envelope_ml",
+   "now": 258.59190986925597,
+   "committed": 258.59190986925614,
+   "abs_diff_ml": 1.7053025658242404e-13
+  },
+  {
+   "scan": "20261017_213105",
+   "item": "kiwi",
+   "key": "stock_ml",
+   "now": 90.0474124244417,
+   "committed": 90.04741295236266,
+   "abs_diff_ml": 5.279209602804258e-07
+  },
+  {
+   "scan": "20261017_213105",
+   "item": "kiwi",
+   "key": "carve_ml",
+   "now": 90.0474124244417,
+   "committed": 90.04741295236266,
+   "abs_diff_ml": 5.279209602804258e-07
+  },
+  {
+   "scan": "20261017_213105",
+   "item": "kiwi",
+   "key": "plane_ml",
+   "now": 80.24851863346795,
+   "committed": 80.248518633468,
+   "abs_diff_ml": 4.263256414560601e-14
+  },
+  {
+   "scan": "20261017_213105",
+   "item": "kiwi",
+   "key": "envelope_ml",
+   "now": 95.55645901213784,
+   "committed": 95.55645901213788,
+   "abs_diff_ml": 4.263256414560601e-14
+  }
+ ],
+ "stage1_numbers": [
+  {
+   "scan": "20261017_212836",
+   "item": "kiwi",
+   "key": "stock_ml",
+   "now": 98.80084685727869,
+   "stage1": 98.80084685727869,
+   "abs_diff": 0.0
+  },
+  {
+   "scan": "20261017_212836",
+   "item": "kiwi",
+   "key": "carve_ml",
+   "now": 98.80084685727869,
+   "stage1": 98.80084685727869,
+   "abs_diff": 0.0
+  },
+  {
+   "scan": "20261017_212836",
+   "item": "kiwi",
+   "key": "plane_ml",
+   "now": 95.3325625496124,
+   "stage1": 95.3325625496124,
+   "abs_diff": 0.0
+  },
+  {
+   "scan": "20261017_212836",
+   "item": "kiwi",
+   "key": "envelope_ml",
+   "now": 114.37999413718485,
+   "stage1": 114.37999413718485,
+   "abs_diff": 0.0
+  },
+  {
+   "scan": "20261017_212836",
+   "item": "kiwi",
+   "key": "footprint_cm2",
+   "now": 33.040000000000006,
+   "stage1": 33.040000000000006,
+   "abs_diff": 0.0
+  },
+  {
+   "scan": "20261017_212836",
+   "item": "sweet potato",
+   "key": "stock_ml",
+   "now": 257.99784651924716,
+   "stage1": 257.99784651924716,
+   "abs_diff": 0.0
+  },
+  {
+   "scan": "20261017_212836",
+   "item": "sweet potato",
+   "key": "carve_ml",
+   "now": 257.99784651924716,
+   "stage1": 257.99784651924716,
+   "abs_diff": 0.0
+  },
+  {
+   "scan": "20261017_212836",
+   "item": "sweet potato",
+   "key": "plane_ml",
+   "now": 247.6628860011113,
+   "stage1": 247.6628860011113,
+   "abs_diff": 0.0
+  },
+  {
+   "scan": "20261017_212836",
+   "item": "sweet potato",
+   "key": "envelope_ml",
+   "now": 293.3077906948459,
+   "stage1": 293.3077906948459,
+   "abs_diff": 0.0
+  },
+  {
+   "scan": "20261017_212836",
+   "item": "sweet potato",
+   "key": "footprint_cm2",
+   "now": 66.96,
+   "stage1": 66.96,
+   "abs_diff": 0.0
+  },
+  {
+   "scan": "20261017_213105",
+   "item": "sweet potato",
+   "key": "stock_ml",
+   "now": 248.7419291045682,
+   "stage1": 248.7419291045682,
+   "abs_diff": 0.0
+  },
+  {
+   "scan": "20261017_213105",
+   "item": "sweet potato",
+   "key": "carve_ml",
+   "now": 248.7419291045682,
+   "stage1": 248.7419291045682,
+   "abs_diff": 0.0
+  },
+  {
+   "scan": "20261017_213105",
+   "item": "sweet potato",
+   "key": "plane_ml",
+   "now": 221.26059112195924,
+   "stage1": 221.26059112195924,
+   "abs_diff": 0.0
+  },
+  {
+   "scan": "20261017_213105",
+   "item": "sweet potato",
+   "key": "envelope_ml",
+   "now": 258.59190986925597,
+   "stage1": 258.59190986925597,
+   "abs_diff": 0.0
+  },
+  {
+   "scan": "20261017_213105",
+   "item": "sweet potato",
+   "key": "footprint_cm2",
+   "now": 67.6,
+   "stage1": 67.6,
+   "abs_diff": 0.0
+  },
+  {
+   "scan": "20261017_213105",
+   "item": "kiwi",
+   "key": "stock_ml",
+   "now": 90.0474124244417,
+   "stage1": 90.0474124244417,
+   "abs_diff": 0.0
+  },
+  {
+   "scan": "20261017_213105",
+   "item": "kiwi",
+   "key": "carve_ml",
+   "now": 90.0474124244417,
+   "stage1": 90.0474124244417,
+   "abs_diff": 0.0
+  },
+  {
+   "scan": "20261017_213105",
+   "item": "kiwi",
+   "key": "plane_ml",
+   "now": 80.24851863346795,
+   "stage1": 80.24851863346795,
+   "abs_diff": 0.0
+  },
+  {
+   "scan": "20261017_213105",
+   "item": "kiwi",
+   "key": "envelope_ml",
+   "now": 95.55645901213784,
+   "stage1": 95.55645901213784,
+   "abs_diff": 0.0
+  },
+  {
+   "scan": "20261017_213105",
+   "item": "kiwi",
+   "key": "footprint_cm2",
+   "now": 32.800000000000004,
+   "stage1": 32.800000000000004,
+   "abs_diff": 0.0
+  }
+ ],
+ "lifts": [
+  {
+   "scan": "20261017_212836",
+   "item": "kiwi",
+   "dish_dz_mm_now": 6.269747320321855,
+   "dish_dz_mm_committed": 6.269747320321773,
+   "ok": true
+  },
+  {
+   "scan": "20261017_212836",
+   "item": "sweet potato",
+   "dish_dz_mm_now": 5.447220990614567,
+   "dish_dz_mm_committed": 5.447220990614487,
+   "ok": true
+  },
+  {
+   "scan": "20261017_213105",
+   "item": "sweet potato",
+   "dish_dz_mm_now": 5.0,
+   "dish_dz_mm_committed": 5.0,
+   "ok": true
+  },
+  {
+   "scan": "20261017_213105",
+   "item": "kiwi",
+   "dish_dz_mm_now": 5.0,
+   "dish_dz_mm_committed": 5.0,
+   "ok": true
+  }
+ ],
+ "missing": [],
+ "bad": [],
+ "guards": [
+  {
+   "scan": "20261017_212836",
+   "auto": {
+    "calls": 2,
+    "items_with_flat_base": 2,
+    "n_items": 2,
+    "foods": [
+     "kiwi",
+     "sweet potato"
+    ],
+    "ok": true
+   },
+   "carve": {
+    "calls": 2,
+    "items_with_flat_base": 2,
+    "n_items": 2,
+    "foods": [
+     "kiwi",
+     "sweet potato"
+    ],
+    "ok": true
+   }
+  },
+  {
+   "scan": "20261017_213105",
+   "auto": {
+    "calls": 2,
+    "items_with_flat_base": 2,
+    "n_items": 2,
+    "foods": [
+     "kiwi",
+     "sweet potato"
+    ],
+    "ok": true
+   },
+   "carve": {
+    "calls": 2,
+    "items_with_flat_base": 2,
+    "n_items": 2,
+    "foods": [
+     "kiwi",
+     "sweet potato"
+    ],
+    "ok": true
+   }
+  }
+ ],
+ "gate_strings_equal": {
+  "20261017_212836 kiwi": true,
+  "20261017_212836 sweet potato": true,
+  "20261017_213105 sweet potato": true,
+  "20261017_213105 kiwi": true
+ },
+ "env": {
+  "python": "3.10.12",
+  "numpy": "1.26.4",
+  "scipy": "1.14.1",
+  "threads": "1",
+  "executable": "foodseg-cls",
+  "open3d": "0.20.0"
+ },
+ "code_sha256": {
+  "covgap_subset.py": "f6c5c891b281c1993fd6947fb08db0b37d73920bc2088775b2f5c311300be752",
+  "covgap_real.py": "f0b0a9b04738c1fa006799c4f614d66c97ad81a10c8158c0aeddb44553b21724",
+  "covgap_support.py": "0e300cb71ef1e111cb7439ab0c6c443253b9c4bad21b3438cc33834fdb1f4ff1"
+ },
+ "max_abs_diff_ml_committed": 8.143531999849074e-07,
+ "max_abs_diff_stage1": 0.0,
+ "n_numbers": 16,
+ "n_stage1_numbers": 20,
+ "n_lifts": 4,
+ "status": "PASS"
+}
