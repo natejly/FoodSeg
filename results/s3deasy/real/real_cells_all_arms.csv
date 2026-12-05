@@ -1,0 +1,9 @@
+arm,label,family,A_kiwi,A_sweet_potato,B_sweet_potato,B_kiwi,mean_abs,worst_abs
+R0,shipped gate (stock/stock),geometric,9.172207,2.380098,-1.292885,-0.500096,3.336322,9.172207
+C2,plane closing,geometric,5.339848,-1.721077,-12.198178,-11.327604,7.646677,12.198178
+C1,BL/w0.75 (the owner's blend),geometric,6.285137,-0.711448,-9.590356,-8.736525,6.330867,9.590356
+S_raw,"SAM 3D at its own scale, median over the frames",SAM 3D,47.265621,17.617776,-11.364316,55.125217,32.843233,55.125217
+S_ext,"extent-matched, median",SAM 3D,5.543491,-6.297836,-2.693731,-13.659847,7.048726,13.659847
+S_fuse,SDF fusion of the extent-matched meshes,SAM 3D,13.526796,0.076786,0.130357,-2.557597,4.072884,13.526796
+f,hull x height map (no SAM 3D),no SAM 3D,4.785359,1.604911,5.954911,7.873204,5.054596,7.873204
+S_mid,(S_fuse + f) / 2,SAM 3D,9.156077,0.840848,3.042634,2.657804,3.924341,9.156077
