@@ -179,7 +179,7 @@ AMBIGUITIES = [
          default="(a)", switch="-"),
     dict(id="A21", section="B15",
          quote="how often the refinement decision differs from the automatic order (per arm and capture: scenes with refine_mode accepted in one order and refused / none in the other, the share, the items whose volume changes by more than 2 %, and the carve-gate agreement carve_used)",
-         readings=["(a) generic equality of the published refine_mode / carve_used strings between the two roots, 'accepted' = a refine_mode containing the word accept (case-insensitive), items = found in both runs with |V_hat(M) / V_hat(primary) - 1| > 2 %",
+         readings=["(a) generic equality of the published refine_mode / carve_used strings between the two roots, 'accepted' = a refine_mode containing the word accept (case-insensitive) or beginning with 'refine' (the validation rows publish 'refine' and 'refused'), items = found in both runs with |V_hat(M) / V_hat(primary) - 1| > 2 %",
                    "(b) any other vocabulary of refine_mode"],
          default="(a); needs --m-rows, only the decision-agreement rows are computed (the family-M root itself is scored by a separate run)", switch="--m-rows DIR"),
     dict(id="A24", section="3.1 M0 / M2",
@@ -1387,6 +1387,15 @@ def _share(d, test):
     return float(np.mean(test(d))) if d.size else float("nan")
 
 
+def refine_accepted(v):
+    """B15 'refine_mode accepted': the text names no vocabulary.  Read as accepted: a value containing the word
+    'accept' (case-insensitive) or beginning with 'refine'.  The validation rows (2026-12-04) publish exactly two
+    values, 'refine' (the refinement was applied) and 'refused'; 'refused', 'none', 'skipped' and an empty value
+    are not accepted."""
+    s = str(v).strip().lower()
+    return "accept" in s or s.startswith("refine")
+
+
 def compare_decisions(rec, T, TM, notes, volume_tol_pct=2.0):
     """B15: how often the refinement / carve decisions and the item volumes of the masks-first run (family M)
     differ from the automatic order of the primary run.  Both roots are matched by (arm, scene) and (arm,
@@ -1415,10 +1424,10 @@ def compare_decisions(rec, T, TM, notes, volume_tol_pct=2.0):
             rec.add("B15", arm, sub, "refine_mode_differs_share", float(diff.sum()) / n, n_scenes=n,
                     note="scenes whose refine_mode differs between the automatic order and the masks-first order")
             rec.add("B15", arm, sub, "refine_mode_differs_count", float(diff.sum()), n_scenes=n)
-            acc = lambda arr: np.array(["accept" in str(v).lower() for v in arr])
+            acc = lambda arr: np.array([refine_accepted(v) for v in arr])
             one = have & (acc(a_rm) != acc(b_rm))
             rec.add("B15", arm, sub, "refine_accepted_in_one_order_only_share", float(one.sum()) / n, n_scenes=n,
-                    note="a refine_mode containing 'accept' in exactly one of the two orders")
+                    note="a refine_mode that counts as accepted ('accept' in it, or 'refine...') in exactly one of the two orders")
             trans = {}
             for x, y in zip(a_rm[have], b_rm[have]):
                 trans[(x, y)] = trans.get((x, y), 0) + 1

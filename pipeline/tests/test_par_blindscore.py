@@ -1765,6 +1765,42 @@ def test_family_m_decision_agreement(tmp_path):
     assert any(r["section"] == "B15" for r in js["records"])
 
 
+def test_refine_accepted_vocabulary():
+    # the validation rows publish 'refine' (applied) and 'refused'; the text names no vocabulary
+    for v in ("refine", "Refine", "refined", "accepted", "ACCEPT", " accept "):
+        assert pb.refine_accepted(v), v
+    for v in ("refused", "none", "skipped", "", "nan", "rejected"):
+        assert not pb.refine_accepted(v), v
+
+
+def test_family_m_decision_agreement_with_the_vocabulary_of_the_validation_rows(tmp_path):
+    prim = hand_root(tmp_path, name="prim")
+    mroot = hand_root(tmp_path, name="mroot")
+    def modes(df, spec):
+        """spec: {(arm, scene): value}; every other cell is 'refine'"""
+        df = df.assign(refine_mode="refine", carve_used="True", refine_gain_all="0.5", refine_gain_obj="0.6")
+        for (arm, scene), v in spec.items():
+            df.loc[(df.arm == arm) & (df.scene == scene), "refine_mode"] = v
+        return df
+    # primary: FROZEN1 s5 refused (as in M), FROZEN1 s6 refused (refine in M)
+    tamper(prim, "rows_scenes.csv", lambda df: modes(df, {("FROZEN1", "s5"): "refused", ("FROZEN1", "s6"): "refused"}))
+    # masks-first: BASE s1 and s2 refused, CAP s4 refused, FROZEN1 s5 refused
+    tamper(mroot, "rows_scenes.csv", lambda df: modes(df, {("BASE", "s1"): "refused", ("BASE", "s2"): "refused",
+                                                           ("CAP", "s4"): "refused", ("FROZEN1", "s5"): "refused"}))
+    cfg = pb.Cfg(boot=30)
+    T = pb.build_tables(pb.Root(prim), cfg)
+    TM = pb.build_tables(pb.Root(mroot), cfg)
+    recs, _ = pb.score_root(T, cfg, pb.Engine(30, 0), mroot=TM)
+    b15 = {(r["arm_or_contrast"], r["statistic"]): r["value"] for r in recs if r["section"] == "B15"}
+    assert b15[("BASE", "refine_accepted_in_one_order_only_share")] == pytest.approx(2 / 6)
+    assert b15[("BASE", "refine_mode refine -> refused")] == 2.0 and b15[("BASE", "refine_mode refine -> refine")] == 4.0
+    assert b15[("CAP", "refine_accepted_in_one_order_only_share")] == pytest.approx(1 / 6)
+    # refused in both orders (s5) is a difference of neither kind; refused -> refine (s6) is accepted in exactly one order
+    assert b15[("FROZEN1", "refine_mode_differs_count")] == 1.0
+    assert b15[("FROZEN1", "refine_mode refused -> refused")] == 1.0 and b15[("FROZEN1", "refine_mode refused -> refine")] == 1.0
+    assert b15[("FROZEN1", "refine_accepted_in_one_order_only_share")] == pytest.approx(1 / 6)
+
+
 def test_markdown_tables_are_well_formed(tmp_path):
     import re
     assert pb.main(["--rows", manifest_root(tmp_path), "--out", str(tmp_path / "o"), "--boot", "40"]) == 0
