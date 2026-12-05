@@ -1,0 +1,11 @@
+K3 independent check (standard library only)
+  cells: 10368 checks
+  paired: 180 checks
+  halfwidths: 81 checks
+  coverage: 72 checks
+  residuals: 1494 checks
+  table: 220 checks
+  ranges: 416 checks
+  items: 12672 checks
+checks 25503, mismatches 0, largest absolute difference 5.68e-14
+RESULT: OK

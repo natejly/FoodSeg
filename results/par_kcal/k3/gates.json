@@ -1,0 +1,274 @@
+{
+ "k0b_items_reproduced": {
+  "same_columns": true,
+  "same_length": true,
+  "rows": 552,
+  "columns": 59,
+  "n_float_columns": 33,
+  "max_abs_diff": 5.684341886080802e-14,
+  "mismatched_columns": [],
+  "pass": true
+ },
+ "universe_consistency": {
+  "objects_priced": 22,
+  "objects_in_k1_universe": 22,
+  "primary_flag_disagreements": 0,
+  "max_rel_diff_density": 2.220446049250313e-16,
+  "max_rel_diff_mass": 0.0,
+  "max_rel_diff_kcal": 2.220446049250313e-16,
+  "raw_category_disagreements": 0,
+  "normalised_name_disagreements": 0,
+  "pass": true
+ },
+ "mode_s_identity_with_k0b_refed": {
+  "rows": 264,
+  "paths": [
+   "blend",
+   "plane",
+   "stock"
+  ],
+  "line_pairs_compared": 792,
+  "max_abs_diff_mass_g": 0.0,
+  "max_abs_diff_kcal": 2.842170943040401e-14,
+  "by_path": {
+   "blend": {
+    "max_abs_diff_mass_g": 0.0,
+    "max_abs_diff_kcal": 2.842170943040401e-14,
+    "n": 264
+   },
+   "plane": {
+    "max_abs_diff_mass_g": 0.0,
+    "max_abs_diff_kcal": 2.842170943040401e-14,
+    "n": 264
+   },
+   "stock": {
+    "max_abs_diff_mass_g": 0.0,
+    "max_abs_diff_kcal": 2.842170943040401e-14,
+    "n": 264
+   }
+  },
+  "rows_named_food_priced_by_the_chain_name_here_and_by_the_true_category_in_the_lines": 17,
+  "pass": true
+ },
+ "tables_without_the_object": {
+  "tables_built": 22,
+  "object_absent_from_its_own_table": true,
+  "rows_priced_from_a_row_at_blend_dsh": 264,
+  "rows_priced_by_the_shipped_rule_at_blend_dsh": 0,
+  "pass": true
+ },
+ "volume_cells_equal_k0b": {
+  "cells_compared": 108,
+  "missing_or_n_mismatch": 0,
+  "max_abs_diff": 7.105427357601002e-15,
+  "pass": true
+ },
+ "halfwidths_file_matches_residuals": {
+  "sha256_in_halfwidths_json": "d5eae0382c8330ebeef81937c6a36050ced37af327296ccd7f8525c37d130205",
+  "sha256_of_file": "d5eae0382c8330ebeef81937c6a36050ced37af327296ccd7f8525c37d130205",
+  "pass": true
+ },
+ "no_heldout_or_blanked_object_in_dev_items": {
+  "rows_with_pool_split_test": 0,
+  "rows_without_mass_truth": 0,
+  "columns": [
+   "celltag",
+   "scene",
+   "capture",
+   "sensor",
+   "masks",
+   "item_id",
+   "object",
+   "category",
+   "family",
+   "name_chain",
+   "name_priced",
+   "kind",
+   "kind_chain",
+   "in_mass_prim",
+   "in_mass_incl_suspect",
+   "pool_split",
+   "true_vol_ml",
+   "mass_true_g",
+   "kcal_true",
+   "mass_ship_gate",
+   "kcal_ship_gate",
+   "mode",
+   "density_source",
+   "row_n",
+   "density_g_ml_blend",
+   "kcal100_e0",
+   "kcal100_e1",
+   "vol_blend",
+   "mass_blend",
+   "kcal_e0_blend",
+   "kcal_e1_blend",
+   "vol_plane",
+   "mass_plane",
+   "kcal_e0_plane",
+   "kcal_e1_plane",
+   "vol_stock",
+   "mass_stock",
+   "kcal_e0_stock",
+   "kcal_e1_stock"
+  ],
+  "pass": true
+ },
+ "counts": {
+  "rows_priced": 264,
+  "rows_mass_prim": 240,
+  "objects_mass_prim": 20,
+  "families_mass_prim": 9,
+  "categories_mass_prim": [
+   "apple",
+   "broccoli",
+   "kiwi",
+   "lobster",
+   "melons",
+   "strawberry",
+   "sweet potato",
+   "tomato slice",
+   "yeast bread"
+  ],
+  "objects_mass_incl_suspect": 22,
+  "objects_with_kcal_mass_prim": 19,
+  "rows_named_food_mass_prim": 17,
+  "rows_named_food_all_priced": 17,
+  "rows_named_food_gt": 0,
+  "kind_of_priced_name_mass_prim_gt": {
+   "pieces": 11,
+   "single": 6,
+   "pile": 3
+  },
+  "volume_L_items_per_cell_gt_T0": {
+   "ip": 46,
+   "v3b": 46
+  },
+  "cells": 1728,
+  "paired": 36,
+  "k0b_population_counts": {
+   "rows_file": 1163,
+   "rows_rung_B_stock": 611,
+   "rows_left_out_unscored_or_dropped": 59,
+   "rows_left_out_detection_failure": 8,
+   "rows_x_detection_failed_flag": 8,
+   "rows_population": 552,
+   "population_rows_without_positive_envelope": 0,
+   "population_v_carve_imputed_with_stock": 0,
+   "population_v_plane_imputed_with_stock": 0,
+   "population_by_masks": {
+    "gt": 276,
+    "sam": 276
+   }
+  }
+ },
+ "part_b": {
+  "table": {
+   "rows_k1": 36,
+   "rows_here": 36,
+   "category_name_n_equal": true,
+   "max_abs_diff_by_field": {
+    "d_row": 0.0,
+    "d_s": 0.0,
+    "m": 0.0,
+    "w": 0.0,
+    "d_shrunk": 0.0
+   },
+   "abs_diff_t2": 0.0,
+   "abs_diff_s2": 0.0,
+   "t2": 0.02161871625357152,
+   "s2": 0.015192215323715223,
+   "candidate_file_sha256": "c1508b1539ceffc66e1170aeea59d492fbc705e98363862e755022ede61cc8ea",
+   "candidate_file_equals_table_built_here": true,
+   "candidate_file_loads_equal": true,
+   "n_primary_objects": 166,
+   "pass": true
+  },
+  "densities_equal_k1_predictions": {
+   "objects": 166,
+   "max_rel_diff": {
+    "SEEN Dsh(S)": 4.440892098500626e-16,
+    "SEEN D(S)": 2.220446049250313e-16,
+    "NEW S": 0.0
+   },
+   "pass": true
+  },
+  "new_food_identity": {
+   "objects": 166,
+   "max_abs_diff_modes_dsh_d_vs_s_g": 0.0,
+   "all_priced_by_shipped_rule": true,
+   "max_abs_diff_s_vs_k1_mass_ship_g": 0.0,
+   "pass": true
+  },
+  "counts": {
+   "primary_objects": 166,
+   "primary_with_kcal": 164,
+   "primary_without_kcal_left_out_of_kcal_sets": 2,
+   "families": 36,
+   "seen_food_objects_priced_by_the_shipped_rule_because_no_other_object_of_the_category": 1
+  },
+  "hashes": {
+   "resid_true_volume.csv": "d5eae0382c8330ebeef81937c6a36050ced37af327296ccd7f8525c37d130205",
+   "k1_pred.csv": "657d000a72fcc38b50797efe71ed872131c6375e411025fbf59b4f4eac9e9bbd",
+   "k1_table_alldata.json": "7195d763db863b2442754685da8f365d84db367bb95a2d3de436da58ea9d7d1a",
+   "module_par_kcal_price": "6c84a34b2006b5858427e20806e13a4e4bd43f44bfe84888a7277598543d0b7e",
+   "script_k3_ranges.py": "42e214eefa5ef893eca0cf4832fae41874732f365f0bce2e1ecd6a311e323864"
+  },
+  "seconds": 4.4
+ },
+ "hashes": {
+  "dev_items.csv": "c87a35eb5122db7fd4baa4a11a4ca6a88bde2b654c2d45cad1f550027991dfeb",
+  "dev_cells.csv": "97adeba44ec0fdda0e288ca408d3ba1a7fb759d3a3658fb8bf7ebb9e49ccb921",
+  "dev_paired.csv": "0752a1870ee8cbb3f4cdf9a81af7156198188fb19d30705cb3f81b03dc50a677",
+  "halfwidths.json": "171ffe95be97fa2503235ac95ccaa2d9b07bc34304fb42752dd184da9d74f121",
+  "resid_true_volume.csv": "d5eae0382c8330ebeef81937c6a36050ced37af327296ccd7f8525c37d130205",
+  "candidate_table.json": "c1508b1539ceffc66e1170aeea59d492fbc705e98363862e755022ede61cc8ea",
+  "k0b_items.csv": "1a333a893bb55890ba676b5ff6fcdcbe50cfe71b1310662d6fc2f7620257ed13",
+  "k0b_cells.csv": "1bc94d8a6b6e12218a5945f4ee95299fb0dbae45ed1a6477814bb263dce4c258",
+  "k1_table_alldata.json": "7195d763db863b2442754685da8f365d84db367bb95a2d3de436da58ea9d7d1a",
+  "module_par_kcal_price": "6c84a34b2006b5858427e20806e13a4e4bd43f44bfe84888a7277598543d0b7e",
+  "module_par_kcal_rows": "af6597661b8e065e107e856a7176ad4020452078c0791d6a1f90ab6ab031488b",
+  "module_par_kcal_est": "f804fc2b62da8a4eb1ab1857e7c76edb2f70801a99d5de0a6f873515797a5e7d",
+  "module_par_kcal_truth": "a3658404df13a57c0d284a792e77252f28348344dfde6d7deac4fcac39bd05dc",
+  "script_k3_devrows.py": "88721de75063d5003b020ef9460d54ee7f66930b9e113e1906df115cec034afb"
+ },
+ "sources": {
+  "r1_items.csv": {
+   "file": "/home/nate/data/foodseg_par/kcal/main_docs/r1_items.csv",
+   "sha256": "8f748f3ff61c5646c79d7dca84fb6559aec63d0824939c275f60e561ef1169a7"
+  },
+  "easy_objects.tsv": {
+   "file": "/home/nate/data/foodseg_par/kcal/main_docs/easy_objects.tsv",
+   "sha256": "35a7ae2cd38c4c92328dba041263531cc39e0436bc060f03859ba7a0ee84b07f"
+  },
+  "easy_split_v2.tsv": {
+   "file": "/home/nate/data/foodseg_par/kcal/main_docs/easy_split_v2.tsv",
+   "sha256": "1cc5344e7ab9f77e4300f702623f2e8e7b318d833459697603a0d388fbf15072"
+  },
+  "SPLIT_v2.json": {
+   "file": "/home/nate/Thesis/.claude/worktrees/par-tracks/results/poolwide/v2/SPLIT_v2.json",
+   "sha256": "6dbb069aa9fc207be1d6e53bc3cf869c22c72a22c2bb3b85cdbecb62cf321ead"
+  }
+ },
+ "code": {
+  "seed": 20261205,
+  "n_boot": 10000,
+  "numpy": "1.26.4",
+  "pandas": "2.3.3",
+  "python": "3.10.12",
+  "seconds": 146.3
+ },
+ "all_pass": true,
+ "pass_flags": {
+  "k0b_items_reproduced": true,
+  "universe_consistency": true,
+  "mode_s_identity_with_k0b_refed": true,
+  "tables_without_the_object": true,
+  "volume_cells_equal_k0b": true,
+  "halfwidths_file_matches_residuals": true,
+  "no_heldout_or_blanked_object_in_dev_items": true,
+  "part_b_table": true,
+  "part_b_densities_equal_k1_predictions": true,
+  "part_b_new_food_identity": true
+ }
+}
