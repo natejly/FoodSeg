@@ -1,0 +1,72 @@
+name	n_metafood3d	n_open	sources
+apple	4	0	metafood3d
+asparagus	2	0	metafood3d
+avocado	7	0	metafood3d
+bagel	1	0	metafood3d
+baked potato	4	0	metafood3d
+bell pepper	3	0	metafood3d
+biscuits	4	0	metafood3d
+breaded fish	8	0	metafood3d
+broccoli	5	0	metafood3d
+brownies	3	0	metafood3d
+burger	1	0	metafood3d
+burrito	1	0	metafood3d
+cabbage	3	0	metafood3d
+cake	1	0	metafood3d
+carrot	1	0	metafood3d
+cauliflower	4	0	metafood3d
+cereal bars	2	0	metafood3d
+chicken breast	3	0	metafood3d
+chicken nugget	6	0	metafood3d
+chicken tender	5	0	metafood3d
+chicken thighs	5	0	metafood3d
+chicken wings	6	0	metafood3d
+cinnamon roll	1	0	metafood3d
+cookies	4	0	metafood3d
+crab cake	4	0	metafood3d
+croissant	5	0	metafood3d
+cucumber	2	0	metafood3d
+doughnut	6	0	metafood3d
+edamame	1	0	metafood3d
+egg	3	0	metafood3d
+falafel	3	0	metafood3d
+frankfurter sandwich	1	0	metafood3d
+french fry	1	0	metafood3d
+french toast	3	0	metafood3d
+fried mushrooms	4	0	metafood3d
+green bean	3	0	metafood3d
+gyoza	4	0	metafood3d
+kiwi	3	1	metafood3d+polyhaven
+lemon	0	1	polyhaven
+lime	0	1	polyhaven
+lobster	1	0	metafood3d
+lychee	0	1	polyhaven
+mango	1	0	metafood3d
+meatloaf	5	0	metafood3d
+melons	4	0	metafood3d
+muffin	5	0	metafood3d
+nutrition bars	1	0	metafood3d
+omelet	1	0	metafood3d
+onion	4	1	metafood3d+polyhaven
+pancake	3	0	metafood3d
+peach	2	0	metafood3d
+peanut butter and jelly sandwiches	2	0	metafood3d
+pie	5	0	metafood3d
+pizza	1	0	metafood3d
+pork chop	3	0	metafood3d
+quesadilla	5	0	metafood3d
+quickbread	4	0	metafood3d
+salmon grill	8	0	metafood3d
+sandwich	2	0	metafood3d
+sausages	3	0	metafood3d
+shrimp	2	0	metafood3d
+strawberry	3	0	metafood3d
+sushi	6	0	metafood3d
+sweet potato	2	1	metafood3d+polyhaven
+taco	4	0	metafood3d
+tofu	4	0	metafood3d
+tomato	4	0	metafood3d
+tomato slice	4	0	metafood3d
+tortilla chips	1	0	metafood3d
+waffle	3	0	metafood3d
+yeast bread	5	0	metafood3d

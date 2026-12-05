@@ -1,0 +1,31 @@
+{
+ "generation_n": 311,
+ "generation_secs_mean": 657.8520900321544,
+ "generation_secs_median": 649.0,
+ "n_scenes": 79,
+ "per_gpu": {
+  "NVIDIA_H100_80GB_HBM3": {
+   "per_scene_gpu_h": 0.662,
+   "per_scene_secs": 2382.5,
+   "t2_n": 36,
+   "t2_secs_mean": 574.9,
+   "t2_secs_median": 527.5,
+   "t6_secs_assumed": 1149.8,
+   "total_gpu_h_with_retries": 62.7
+  },
+  "NVIDIA_RTX_PRO_6000_Blackwell_Server_Edition": {
+   "per_scene_gpu_h": 0.489,
+   "per_scene_secs": 1758.9,
+   "t2_n": 71,
+   "t2_secs_mean": 367.0,
+   "t2_secs_median": 345.0,
+   "t6_secs_assumed": 734.0,
+   "total_gpu_h_with_retries": 46.3
+  }
+ },
+ "retry_allowance": 0.2,
+ "total_gpu_h_range": [
+  46.3,
+  62.7
+ ]
+}
