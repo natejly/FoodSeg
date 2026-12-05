@@ -16,7 +16,7 @@
 #   STAGE=qa         INCREMENTAL: synth.qa_gate + eval.seal2cap qa for every capture without a QA record (or whose scan / dead marker is newer); a repeat is judged only once capture 1 is resolved (scan or dead marker)
 #   STAGE=lists      $LISTDIR: the lists, confirm2cap_summary.{json,md}, confirm2_failures.tsv, confirm2_plan_order.tsv
 #   STAGE=e2only     $LISTDIR/confirm2_e2only_{T2,rep2,rep3}.{txt,json}
-#   STAGE=readiness  the frozen runner's layout / truth checks on all scans -> $LISTDIR/readiness.json
+#   STAGE=readiness  the frozen runner's layout / truth checks on the scans of the all-four scenes -> $LISTDIR/readiness.json
 #   STAGE=joincheck  the scorer's metadata join replayed on the all4 scenes for capture 1 and both repeats -> $LISTDIR/meta_join_check_{T2,rep2,rep3}.json
 #   STAGE=finalize   consistency checks of the final files; writes $LISTDIR/FINAL_OK (the controller's completion marker)
 set -uo pipefail
@@ -29,8 +29,8 @@ export C2_OUT=$OUT C2_ND=$ND C2_PLAN=$PLAN
 module load miniconda >/dev/null 2>&1; source activate $P/envs/thesis
 export PYTHONPATH=$CODE:$CODE/pipeline; cd $CODE/pipeline; mkdir -p $OUT/lists $OUT/qa $OUT/qa_rep $OUT/var $OUT/logs $LISTDIR $GATEDIR
 echo "code $(cat $CODE/COMMIT) stage $STAGE out $OUT manifest $MANIFEST $(date -Is)"
-list_scans() { for d in $OUT/$1/scans/s996* $OUT/$1/scans/s997*; do [ -f $d/gt.json ] && basename $d; done; }        # scenes with a finished scan of capture $1
-list_dead() { for f in $OUT/state/dead/$1_s99[67]*.json; do [ -f "$f" ] || continue; b=$(basename $f .json); echo ${b#$1_}; done; }
+list_scans() { for d in $OUT/$1/scans/s99[67][0-9][0-9][0-9]; do [ -f $d/gt.json ] && basename $d; done; }        # scenes with a finished scan of capture $1 (exact six-digit ids: a leftover <sid>.tmp directory is not a scan)
+list_dead() { for f in $OUT/state/dead/$1_s99[67][0-9][0-9][0-9].json; do [ -f "$f" ] || continue; b=$(basename $f .json); echo ${b#$1_}; done; }
 snap() { python -m eval.seal2cap snapshot --src $LIVE --dst $MANIFEST > /dev/null; }
 case "$STAGE" in
   snapshot)
@@ -105,7 +105,7 @@ case "$STAGE" in
   e2only)
     python -m eval.seal2cap e2only --manifest $MANIFEST --out $OUT --dest $LISTDIR --gate-dir $GATEDIR $IDARGS;;
   readiness)
-    python -m eval.seal2cap readiness --manifest $MANIFEST --out $OUT --queue $QUEUE --dest $LISTDIR;;
+    python -m eval.seal2cap readiness --manifest $MANIFEST --out $OUT --queue $QUEUE --dest $LISTDIR --ids $LISTDIR/confirm2_plates_all4.txt;;
   joincheck)
     rc=0
     for a in T2 rep2 rep3; do
@@ -113,6 +113,6 @@ case "$STAGE" in
     done
     exit $rc;;
   finalize)
-    python -m tools.seal2_finalize --out $OUT --lists $LISTDIR --manifest $MANIFEST --live $LIVE --queue $QUEUE --families $PLAN/families.json;;
+    python -m tools.seal2_finalize --out $OUT --lists $LISTDIR --manifest $MANIFEST --live $LIVE --queue $QUEUE --nd $ND --families $PLAN/families.json;;
   *) echo "unknown STAGE $STAGE"; exit 2;;
 esac

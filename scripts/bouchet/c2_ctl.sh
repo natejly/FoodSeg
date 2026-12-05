@@ -31,7 +31,7 @@ CODE=${CODE:?}; OUT=${OUT:-$S/seal2}; ND=${ND:-$OUT/ng}; PLAN=${PLAN:-$OUT/plan}
 case "$OUT" in $S/seal2|$S/seal2/*) ;; *) echo "REFUSED: OUT must be under $S/seal2"; exit 2;; esac
 DRY=${DRY:-0}; INTERVAL=${INTERVAL:-180}
 THROTTLE_MAX=${THROTTLE_MAX:-12}; THROTTLE_LOW=${THROTTLE_LOW:-3}; NG2_THROTTLE=${NG2_THROTTLE:-6}; NG2_THROTTLE_LOW=${NG2_THROTTLE_LOW:-3}
-GPU_H_STOP_GEN=${GPU_H_STOP_GEN:-270}; GPU_H_BUDGET=${GPU_H_BUDGET:-320}; MAX_RENDER_TASKS=${MAX_RENDER_TASKS:-12}; N_PRIMARY=${N_PRIMARY:-200}
+GPU_H_STOP_GEN=${GPU_H_STOP_GEN:-270}; GPU_H_BUDGET=${GPU_H_BUDGET:-320}; MAX_RENDER_TASKS=${MAX_RENDER_TASKS:-12}
 CTL=$OUT/ctl; [ "$DRY" = 1 ] && CTL=$OUT/ctl_dry
 mkdir -p $CTL/retried $OUT/logs $OUT/state $OUT/lists
 MYJOB=${SLURM_JOB_ID:-0}
@@ -50,12 +50,15 @@ export C2_OUT=$OUT C2_ND=$ND C2_PLAN=$PLAN PYTHONPATH=$CODE:$CODE/pipeline; cd $
 SACCT_FROM=${SACCT_FROM:-$(cat $OUT/state/t_start 2>/dev/null || date '+%Y-%m-%dT%H:%M:%S')}
 log "controller start job $MYJOB code $(cat $CODE/COMMIT) dry=$DRY interval=${INTERVAL}s render tasks <= $MAX_RENDER_TASKS throttle low $THROTTLE_LOW; GPU-h: stop generation at $GPU_H_STOP_GEN, cancel renders at $GPU_H_BUDGET; GPU account since $SACCT_FROM; hard exit $(cst -d @$T_EXIT '+%F %T') CST"
 rm -f $CTL/DONE; [ "$DRY" = 1 ] || rm -f $OUT/FAILED
+if [ "$DRY" != 1 ] && [ ! -e $OUT/DO_NOT_SCORE ]; then      # the marker the final check requires (the same sentence as COORDINATION.md)
+  printf '%s\n' "CONFIRM-2 scenes (s996000-s997999) are sealed test data: no pipeline run and no reading of pipeline output on them until a pre-registration is sealed by MAIN." "(written by c2_ctl.sh at its start because it was missing; see docs/CONFIRM2_CAPTURE.md)" > $OUT/DO_NOT_SCORE
+fi
 if ! sbatch --test-only --account=cpsc4900 --partition=day --wrap=true > $CTL/selftest.out 2>&1; then
   log "SELF-TEST FAILED: sbatch from inside a job does not work: $(tail -n 2 $CTL/selftest.out | tr '\n' ' ')"; echo "CONTROLLER_CANNOT_SUBMIT $(date '+%F %T') EST" > $CTL/DONE; [ "$DRY" = 1 ] || echo "CONTROLLER_CANNOT_SUBMIT" > $OUT/FAILED; exit 1
 fi
 log "self-test: sbatch works inside the controller job"
 
-listvar() { find -L $OUT/var/$1/$2 -mindepth 2 -maxdepth 2 -name gt.json 2>/dev/null | awk -F/ '{print $(NF-1)}' | sort; }
+listvar() { find -L $OUT/var/$1/$2 -mindepth 2 -maxdepth 2 -name gt.json 2>/dev/null | awk -F/ '{print $(NF-1)}' | grep -E '^s99[67][0-9]{3}$' | sort; }
 sumget() { grep -m1 "^ \"$1\":" $OUT/lists/confirm2cap_summary.json 2>/dev/null | sed -E 's/.*: *([0-9]+).*/\1/'; }
 lines() { wc -l < "$1" | tr -d ' '; }
 gpu_h_render_s() { awk -F'\t' '{s+=$4} END{printf "%.2f", s/3600}' $OUT/state/render_times.tsv 2>/dev/null || echo 0.00; }
@@ -75,6 +78,13 @@ gpu_account() {              # GPU hours of MY jobs: sacct elapsed of c2_gen + c
 gen_alive() { echo "$SQ" | awk -F'|' '$2=="c2_gen" || $2=="c2_fin"' | grep -q .; }
 gen_target_reached() { grep -qx confirm $ND/sets_done 2>/dev/null; }
 GEN_GAVE_UP=0
+queue_exhausted() {           # every queue line is claimed, nothing is in flight, waiting for a retry or for the finisher: the chain cannot produce more
+  local nl nc nr ni=0 nrdy=0 c b f
+  nl=$(grep -c '"sid"' $QUEUE 2>/dev/null); nc=$(ls $ND/state/claims 2>/dev/null | grep -c '\.a0$'); nr=$(ls $ND/state/retry 2>/dev/null | wc -l)
+  for c in $ND/state/claims/*; do [ -d "$c" ] || continue; b=$(basename $c); [ -e $ND/state/gen/$b.json ] || ni=$((ni+1)); done
+  for f in $ND/state/ready/*; do [ -e "$f" ] || continue; b=$(basename $f); [ -e $ND/state/fin/$b ] || nrdy=$((nrdy+1)); done
+  [ "${nl:-0}" -gt 0 ] && [ "${nc:-0}" -ge "${nl:-0}" ] && [ "${nr:-1}" -eq 0 ] && [ $ni -eq 0 ] && [ $nrdy -eq 0 ]
+}
 gen_finished() { gen_target_reached || [ -e $ND/STOP ] || [ "$GEN_GAVE_UP" = 1 ]; }          # the chain ends by itself at its target; the STOP file is the GPU-budget / quota stop; GAVE_UP = restarts used up
 refresh() {
   python -m eval.seal2cap snapshot --src $LIVE --dst $MANIFEST > $CTL/snapshot.last 2>>$CTL/ctl.err || return 1
@@ -82,7 +92,7 @@ refresh() {
   cut -f1 $CTL/rows.tsv | sort > $CTL/acc.txt
   local a
   for a in T2 rep2 rep3; do
-    find $OUT/$a/scans -mindepth 2 -maxdepth 2 -name gt.json 2>/dev/null | awk -F/ '{print $(NF-1)}' | sort > $CTL/scans_$a.txt
+    find $OUT/$a/scans -mindepth 2 -maxdepth 2 -name gt.json 2>/dev/null | awk -F/ '{print $(NF-1)}' | grep -E '^s99[67][0-9]{3}$' | sort > $CTL/scans_$a.txt
     ls $OUT/state/dead 2>/dev/null | sed -n "s/^${a}_\(.*\)\.json\$/\1/p" | sort > $CTL/dead_$a.txt
     sort -u $CTL/scans_$a.txt $CTL/dead_$a.txt | comm -12 - $CTL/acc.txt > $CTL/resolved_$a.txt
     comm -23 $CTL/acc.txt $CTL/resolved_$a.txt > $CTL/backlog_$a.txt
@@ -123,9 +133,7 @@ retry_dead_infra() {          # (f) retry once when the reason is infrastructure
   done
 }
 
-post_chain_needed() {         # 0 when the lists are not an up-to-date function of everything that exists
-  [ -s $CTL/var_missing.txt ] && return 0
-  [ -s $CTL/qa_missing.txt ] && return 0
+lists_stale() {               # 0 when the lists are not an up-to-date function of the QA records and the accepted scenes (the completion test: the final check itself verifies variants and QA of the LISTED scenes)
   local sj=$OUT/lists/confirm2cap_summary.json newest
   [ -f $sj ] || return 0
   newest=$(ls -t $OUT/qa/*.json $OUT/qa_rep/rep2/*.json $OUT/qa_rep/rep3/*.json 2>/dev/null | head -1)
@@ -133,7 +141,7 @@ post_chain_needed() {         # 0 when the lists are not an up-to-date function 
   [ "$(sumget n_accepted_plate_confirm)" = "$(lines $CTL/acc.txt)" ] || return 0
   return 1
 }
-LAST_POST=0; STALL=0; N_FINAL=0; N_POSTS=0; LAST_WAVE=0; N_WAVES=0; ATT=""; FINAL_SUBMITTED=0; UNCL_CYCLES=0; GEN_QUIET=0; GEN_DEAD_CYCLES=0; GEN_RESTARTS=0; GEN_STOPPED_BY_BUDGET=0; NEXT=""
+QX=0; GEN_START_PENDING=0; LAST_POST=0; STALL=0; N_FINAL=0; N_POSTS=0; LAST_WAVE=0; N_WAVES=0; ATT=""; FINAL_SUBMITTED=0; UNCL_CYCLES=0; GEN_QUIET=0; GEN_DEAD_CYCLES=0; GEN_RESTARTS=0; GEN_STOPPED_BY_BUDGET=0; NEXT=""
 submit_post() {               # $1 shards, $2 label, $3 final (0/1)
   local o=$CTL/post_$(date +%s).out
   if [ "$DRY" = 1 ]; then log "DRY would submit the post chain (NORENDER=1 NSHARD=$1 FINAL=$3, $2)"; return 0; fi
@@ -163,8 +171,9 @@ set_throttle() {              # $1 throttle for every c2_render array that still
 start_generation() {          # (re)start the generation chain: idempotent (only submits what is not queued); never when the target is reached or a STOP file exists
   if [ ! -f $ND/config.env ]; then ATT="no $ND/config.env: the CONFIRM-2 plan was not prepared"; log "$ATT"; return 1; fi
   if gen_finished; then log "generation chain: target reached or STOP file present, not started"; return 0; fi
+  if gen_alive; then log "generation chain: a c2_gen / c2_fin job is queued or running, not started again"; return 0; fi
   if [ "$DRY" = 1 ]; then log "DRY would run: c2_ngctl.sh start"; return 0; fi
-  log "generation chain start: $(bash $CODE/scripts/bouchet/c2_ngctl.sh start 2>&1 | tr '\n' ';' | cut -c1-300)"
+  log "generation chain start: $(env -u PYTHONPATH -u LC_ALL bash $CODE/scripts/bouchet/c2_ngctl.sh start 2>&1 | tr '\n' ';' | cut -c1-300)"      # the first set's chain was started from a login shell: the controller's own PYTHONPATH / LC_ALL are not passed on
 }
 finish() {                    # $1 status word
   local line="$1 $(date '+%F %T') EST / $(cst '+%F %T') CST accepted=$(lines $CTL/acc.txt) t2=$(lines $CTL/scans_T2.txt) rep2=$(lines $CTL/scans_rep2.txt) rep3=$(lines $CTL/scans_rep3.txt) dead=$(( $(lines $CTL/dead_T2.txt) + $(lines $CTL/dead_rep2.txt) + $(lines $CTL/dead_rep3.txt) )) backlog=$(lines $CTL/backlog.txt) var_missing=$(lines $CTL/var_missing.txt) qa_missing=$(lines $CTL/qa_missing.txt) all4=$(sumget n_all4) primary=$(sumget n_primary) pending=$(sumget n_pending) gpu_h=$GH (gen $GH_GEN, render $GH_REN)"
@@ -174,33 +183,56 @@ finish() {                    # $1 status word
 }
 
 valid_job() { [[ "$1" =~ ^[0-9]+$ ]]; }
+sq_try() {                    # squeue that is retried: a FAILING squeue (scheduler outage) is "unknown", never "nothing queued" (an empty answer then would start a second chain / controller)
+  local i o
+  for i in 1 2 3 4 5; do o=$(timeout 60 squeue "$@" 2>/dev/null) && { printf '%s' "$o"; [ -n "$o" ] && echo; return 0; }; sleep 5; done
+  return 1
+}
 submit_successor() {          # prints the job id of a new successor controller (continues after this job ends; cancelled at a real ending), or nothing
   local j; j=$(sbatch --parsable --export=ALL --dependency=afterany:$MYJOB --begin=now+60 --job-name=c2_ctl $CODE/scripts/bouchet/c2_ctl.sh 2>&1)
   if valid_job "$j"; then echo "$j"; else log "successor controller submission FAILED: ${j:0:200}" >&2; fi
 }
+handover_or_fail() {          # after 22.5 h: the successor continues (no DONE marker); no successor possible = a visible failure ending, never a silent stall
+  if ! valid_job "$NEXT" && [ "$DRY" != 1 ]; then NEXT=$(submit_successor); fi
+  if valid_job "$NEXT" || [ "$DRY" = 1 ]; then
+    log "22.5 h used: handing over to the successor controller $NEXT (no DONE marker; the set is not finished)"; echo "- $(date '+%F %T') EST [ctl] handover to $NEXT at $(lines $CTL/acc.txt) accepted scenes" >> $OUT/STATUS.md; return 0
+  fi
+  finish "HANDOVER_FAILED"; return 0
+}
 # one successor at a time (a requeued controller keeps its job id: do not submit a second one)
 if [ "$DRY" != 1 ]; then
-  NEXT=$(squeue -h -u $USER -n c2_ctl -t PD -o %i 2>/dev/null | head -1)
-  if [ -z "$NEXT" ]; then
-    NEXT=$(submit_successor); if valid_job "$NEXT"; then log "successor controller submitted: $NEXT (continues after this job ends, cancelled at a real ending)"; else NEXT=""; ATT="no successor controller could be submitted: a hand-over after 22.5 h is not possible until the next cycle retries"; fi
-  else log "a pending successor controller exists: $NEXT"; fi
+  if PEND=$(sq_try -h -u $USER -n c2_ctl -t PD -o %i); then
+    NEXT=$(echo "$PEND" | head -1)
+    if [ -z "$NEXT" ]; then
+      NEXT=$(submit_successor); if valid_job "$NEXT"; then log "successor controller submitted: $NEXT (continues after this job ends, cancelled at a real ending)"; else NEXT=""; ATT="no successor controller could be submitted: a hand-over after 22.5 h is not possible until the next cycle retries"; fi
+    else log "a pending successor controller exists: $NEXT"; fi
+  else ATT="squeue keeps failing: no successor controller was submitted (retried at the hand-over)"; log "$ATT"; fi
 fi
-SQ=$(squeue -r -h -u $USER -o '%i|%j|%T|%M|%r|%P' 2>/dev/null) || SQ=""
-start_generation
+SQ=""; GEN_START_PENDING=1
+if SQ=$(sq_try -r -h -u $USER -o '%i|%j|%T|%M|%r|%P'); then start_generation && GEN_START_PENDING=0; else log "squeue failed: the generation start is deferred to the first cycle with a working squeue"; fi
 
+[ -f $CTL/gen_restarts ] && GEN_RESTARTS=$(cat $CTL/gen_restarts)
+[ -f $OUT/lists/FINAL_OK ] && FINAL_SUBMITTED=1                  # a final chain of a predecessor finished: the completion test (lists_stale) decides
+if [ "$DRY" != 1 ]; then SQ0=$(sq_try -r -h -u $USER -o '%i|%j|%T|%M|%r|%P') && { SQ=$SQ0; set_throttle $THROTTLE_MAX $NG2_THROTTLE; }; fi          # throttles a predecessor lowered are put back; the priority rule below lowers them again when needed
 ITER=0; PRIO_SINCE=0; PRIO_CLEAR_SINCE=$(date +%s); LOWERED=0; YIELDING=0; YIELD_AT=0; YIELD_EXPIRED=0; BUDGET_HIT=0; GH=0; GH_GEN=0; GH_REN=0
 [ "$DRY" = 1 ] || rm -f $OUT/state/YIELD $OUT/state/STOP
 while :; do
   ITER=$((ITER+1)); now=$(date +%s)
   SQ=$(squeue -r -h -u $USER -o '%i|%j|%T|%M|%r|%P' 2>/dev/null) || { log "squeue failed: cycle skipped"; sleep 60; continue; }
-  if ! refresh; then N_ERR=$((${N_ERR:-0}+1)); log "state refresh failed ($N_ERR): $(tail -n 1 $CTL/ctl.err 2>/dev/null | cut -c1-200)"; [ $N_ERR -ge 5 ] && ATT="state refresh keeps failing"; sleep 60; continue; fi
+  if [ $GEN_START_PENDING -eq 1 ]; then start_generation && GEN_START_PENDING=0; fi
+  if ! refresh; then
+    N_ERR=$((${N_ERR:-0}+1)); log "state refresh failed ($N_ERR): $(tail -n 1 $CTL/ctl.err 2>/dev/null | cut -c1-200)"; [ $N_ERR -ge 5 ] && ATT="state refresh keeps failing: $(tail -n 1 $CTL/ctl.err 2>/dev/null | cut -c1-200)"
+    printf 'state %s EST  controller job %s iter %s: the state refresh FAILED (%s times in a row)\n%s\n' "$(date '+%F %T')" "$MYJOB" "$ITER" "$N_ERR" "${ATT:+ATTENTION $ATT}" > $CTL/state.txt
+    if [ $now -ge $T_EXIT ]; then handover_or_fail && break; fi
+    sleep 60; continue
+  fi
   N_ERR=0
   gpu_account
   r_run=$(echo "$SQ" | awk -F'|' '$2=="c2_render" && $3=="RUNNING"' | wc -l)
   r_pd=$(echo "$SQ" | awk -F'|' '$2=="c2_render" && $3=="PENDING"' | wc -l)
   post_alive=$(echo "$SQ" | awk -F'|' '$2 ~ /^c2_(var|qa|lists|e2o|rdy|join|final)$/' | wc -l)
-  # another track's GPU job waits for the partitions this set uses FOR A GPU OR A PER-USER LIMIT (reason Resources / Priority / QOS...): not for its dependency, an array limit, a begin time, a hold, or nodes that are down / reserved
-  other_wait=$(echo "$SQ" | awk -F'|' '$3=="PENDING" && $2 !~ /^c2_/ && $6 ~ /gpu_rtx6000|gpu_h100/ && $5 ~ /^(Resources|Priority|QOS)/' | wc -l)
+  # another track's GPU job waits for the partitions this set uses FOR A GPU OR A PER-USER LIMIT (reason Resources / Priority / QOS / Assoc...): not for its dependency, an array limit, a begin time, a hold, or nodes that are down / reserved
+  other_wait=$(echo "$SQ" | awk -F'|' '$3=="PENDING" && $2 !~ /^c2_/ && $6 ~ /gpu_rtx6000|gpu_h100/ && $5 ~ /^(Resources|Priority|QOS|Assoc)/' | wc -l)
   if gen_alive; then GEN_QUIET=0; GEN_ALIVE=1; else GEN_QUIET=$((GEN_QUIET+1)); GEN_ALIVE=0; fi
   acc_n=$(lines $CTL/acc.txt); bl_n=$(lines $CTL/backlog.txt); un_n=$(lines $CTL/unclaimed.txt); var_n=$(lines $CTL/var_missing.txt); qa_n=$(lines $CTL/qa_missing.txt)
   dead_n=$(( $(lines $CTL/dead_T2.txt) + $(lines $CTL/dead_rep2.txt) + $(lines $CTL/dead_rep3.txt) ))
@@ -215,20 +247,17 @@ while :; do
   [ $((ITER % 5)) -eq 1 ] && log "cycle: gen alive $GEN_ALIVE acc $acc_n scans $(lines $CTL/scans_T2.txt)/$(lines $CTL/scans_rep2.txt)/$(lines $CTL/scans_rep3.txt) dead $dead_n backlog $bl_n var_missing $var_n qa_missing $qa_n | render R $r_run PD $r_pd | post $post_alive | others waiting $other_wait | GPU-h $GH"
   [ "$dead_n" -ge 9 ] && ATT="$dead_n dead captures"
 
-  if [ $now -ge $T_EXIT ]; then
-    if ! valid_job "$NEXT" && [ "$DRY" != 1 ]; then NEXT=$(submit_successor); fi
-    if valid_job "$NEXT" || [ "$DRY" = 1 ]; then
-      log "22.5 h used: handing over to the successor controller $NEXT (no DONE marker; the set is not finished)"; echo "- $(date '+%F %T') EST [ctl] handover to $NEXT at $(lines $CTL/acc.txt) accepted scenes" >> $OUT/STATUS.md; break
-    fi
-    finish "HANDOVER_FAILED"; break
-  fi
+  if [ $now -ge $T_EXIT ]; then handover_or_fail; break; fi
 
   # ---- generation chain that died before its target: restart it (idempotent), at most GEN_RESTARTS_MAX times
   if [ $GEN_ALIVE -eq 0 ] && ! gen_finished; then
     GEN_DEAD_CYCLES=$((GEN_DEAD_CYCLES+1))
-    if [ $GEN_DEAD_CYCLES -ge 2 ] && [ $GEN_RESTARTS -lt $GEN_RESTARTS_MAX ]; then GEN_RESTARTS=$((GEN_RESTARTS+1)); GEN_DEAD_CYCLES=0; log "no c2_gen / c2_fin job and the target is not reached: restart $GEN_RESTARTS of $GEN_RESTARTS_MAX"; start_generation; GEN_QUIET=0
+    if [ $GEN_DEAD_CYCLES -ge 2 ] && [ $GEN_RESTARTS -lt $GEN_RESTARTS_MAX ]; then GEN_RESTARTS=$((GEN_RESTARTS+1)); echo $GEN_RESTARTS > $CTL/gen_restarts; GEN_DEAD_CYCLES=0; log "no c2_gen / c2_fin job and the target is not reached: restart $GEN_RESTARTS of $GEN_RESTARTS_MAX"; start_generation; GEN_QUIET=0
     elif [ $GEN_DEAD_CYCLES -ge 2 ] && [ $GEN_RESTARTS -ge $GEN_RESTARTS_MAX ]; then GEN_GAVE_UP=1; ATT="the generation chain keeps dying before its target ($GEN_RESTARTS restarts): given up, the set is finalized with what exists (see $ND/STATUS.md)"; log "$ATT"; fi
   else GEN_DEAD_CYCLES=0; fi
+
+  # ---- the queue is used up below the target: nothing more can be generated, stop the chain so that it ends (the set is then finalized with what exists)
+  if ! gen_finished && queue_exhausted; then QX=$((QX+1)); if [ $QX -ge 2 ]; then ATT="every queue line is finished and the target is not reached: generation stopped (STOP file), the set is finalized with what exists"; log "$ATT"; run touch $ND/STOP; fi; else QX=0; fi
 
   # ---- (c) priority of the other tracks (render throttle and generation throttle)
   if [ $other_wait -gt 0 ]; then
@@ -253,6 +282,11 @@ while :; do
   if [ "$(awk -v g=$GH -v b=$GPU_H_BUDGET 'BEGIN{print (g>=b)?1:0}')" = 1 ] && [ $BUDGET_HIT -eq 0 ]; then
     BUDGET_HIT=1; ATT="GPU budget reached ($GH of $GPU_H_BUDGET GPU-h): render arrays cancelled, backlog $bl_n scene(s) stay unrendered"; log "$ATT"
     run touch $OUT/state/STOP; run scancel -u $USER -n c2_render; sleep 20
+    for a in T2 rep2 rep3; do      # every capture still without a scan becomes a dead capture with the reason (outcome-free), so that the lists, the final check and the ending stay well defined
+      for s in $(cat $CTL/backlog_$a.txt); do
+        [ -e $OUT/state/dead/${a}_$s.json ] || run bash -c "mkdir -p $OUT/state/dead && printf '{\"sid\": \"%s\", \"arm\": \"%s\", \"rc\": -1, \"reason\": \"budget stop: this capture was not rendered\", \"fails\": null}\n' $s $a > $OUT/state/dead/${a}_$s.json"
+      done
+    done
   fi
 
   # ---- (f) dead captures
@@ -288,11 +322,11 @@ while :; do
       if [ "$bl_n" -eq 0 ] || [ $BUDGET_HIT -eq 1 ]; then render_over=1; fi
     fi
     if [ $render_over -eq 1 ]; then
-      if [ $FINAL_SUBMITTED -eq 1 ] && [ -f $OUT/lists/FINAL_OK ] && ! post_chain_needed; then
+      if [ $FINAL_SUBMITTED -eq 1 ] && [ -f $OUT/lists/FINAL_OK ] && ! lists_stale; then
         if grep -q '"target_met": true' $OUT/lists/FINAL_OK; then finish "COMPLETE"; else finish "SHORTFALL"; fi
         break
       fi
-      if [ $FINAL_SUBMITTED -eq 1 ] && [ -f $OUT/lists/FINAL_FAILED.json ] && ! post_chain_needed && [ $N_FINAL -ge 3 ]; then finish "FINAL_CHECKS_FAILED"; break; fi
+      if [ $FINAL_SUBMITTED -eq 1 ] && [ -f $OUT/lists/FINAL_FAILED.json ] && ! lists_stale && [ $N_FINAL -ge 3 ]; then finish "FINAL_CHECKS_FAILED"; break; fi
       if [ $N_FINAL -ge 4 ]; then finish "INCOMPLETE_AFTER_4_FINAL_CHAINS"; break; fi
       N_FINAL=$((N_FINAL+1)); FINAL_SUBMITTED=1; submit_post 16 "final #$N_FINAL" 1; sleep 30
     elif [ "$var_n" -ge $INTERMEDIATE_MIN_VAR ] || { [ $N_POSTS -eq 0 ] && [ "$var_n" -ge 1 ]; }; then submit_post 8 "intermediate, $var_n scans without variants" 0; sleep 30

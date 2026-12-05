@@ -118,3 +118,20 @@ def test_every_inconsistency_blocks_final_ok(tree, what):
 def test_a_crash_is_a_failed_final_not_a_traceback(tree):
     rc = F.main(["--out", str(tree["out"]), "--lists", str(tree["lists"]), "--manifest", str(tree["out"] / "manifest_c2.jsonl")])      # no summary written yet
     assert rc == 1 and "finalize crashed" in (tree["lists"] / "FINAL_FAILED.json").read_text()
+
+
+def test_a_scene_left_open_after_the_chain_ended_is_reported_not_a_failure(tree):
+    out = tree["out"]
+    tree["live"].write_text(tree["live"].read_text() + json.dumps(dict(crow("s996005"), status="rejected")) + "\n")       # a rejected first attempt whose retry was never run
+    assert S2.main(["snapshot"]) == 0
+    make_lists(tree, n_primary=2)
+    (out / "ng/sets_done").write_text("val\ntrain\n")
+    r = fin(tree, n_primary=2)                                                                                       # the chain has NOT ended: an open scene is a problem
+    assert r["ok"] is False and any("still open" in p for p in r["problems"])
+    (out / "ng/sets_done").write_text("val\ntrain\nconfirm\n")                                                       # target reached: the chain has ended
+    r = F.check(out, tree["lists"], out / "manifest_c2.jsonl", tree["live"], out / "plan/queue.jsonl", out / "plan/families.json", n_primary=2, nd=out / "ng")
+    assert r["ok"] is True and r["open_scenes_after_the_chain_ended"] == 1
+    (out / "ng/sets_done").write_text("val\ntrain\n")
+    (out / "ng/STOP").write_text("")                                                                                 # or a STOP file
+    r = F.check(out, tree["lists"], out / "manifest_c2.jsonl", tree["live"], out / "plan/queue.jsonl", out / "plan/families.json", n_primary=2, nd=out / "ng")
+    assert r["ok"] is True

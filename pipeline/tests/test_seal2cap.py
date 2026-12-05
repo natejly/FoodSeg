@@ -332,9 +332,13 @@ def test_cli_rows_claim_cmd_snapshot(tmp_path, monkeypatch, capsys):
     assert S2.main(["rows", "--out-file", str(tmp_path / "rows.tsv")]) == 0
     assert [ln.split("\t")[0] for ln in (tmp_path / "rows.tsv").read_text().splitlines()] == ["s996001", "s996000"]
     row = (tmp_path / "rows.tsv").read_text().splitlines()[0]
-    assert S2.main(["cmd", "--row", row, "--arm", "rep3", "--out", "/o", "--code", "/c"]) == 0
+    assert S2.main(["cmd", "--row", row, "--arm", "rep3", "--out", str(tmp_path / "root"), "--code", "/c"]) == 0
     args = capsys.readouterr().out.split("\0")
-    assert args[args.index("--root") + 1] == "/o/rep3" and args[args.index("--start") + 1] == "996001"
+    assert args[args.index("--root") + 1] == str(tmp_path / "root" / "rep3") and args[args.index("--start") + 1] == "996001"
+    with pytest.raises(SystemExit, match="REFUSED"):                                   # a root outside the CONFIRM-2 tree (the first set's included) is refused by every command
+        S2.main(["cmd", "--row", row, "--arm", "rep3", "--out", "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/nightgen2", "--code", "/c"])
+    with pytest.raises(SystemExit, match="REFUSED"):
+        S2.main(["finish", "--sid", "s990001", "--arm", "T2", "--out", str(tmp_path / "root"), "--rc", "1"])
     for s in ("s996000", "s996001"):
         _stock(tmp_path / "root" / "ng", s, seed=997)
     (tmp_path / "root" / "ng" / "stock").rename(tmp_path / "root" / "ng" / "gen")
@@ -343,3 +347,31 @@ def test_cli_rows_claim_cmd_snapshot(tmp_path, monkeypatch, capsys):
     assert S2.main(["claim", "--out", str(tmp_path / "root"), "--arms", "T2 rep2", "--job", "j7"]) == 0
     assert capsys.readouterr().out.rstrip("\n").split("\t")[0] == "s996001"
     assert S2.main(["finish", "--sid", "s996001", "--arm", "T2", "--out", str(tmp_path / "root"), "--rc", "1"]) == 0 and capsys.readouterr().out.strip() == "retry"
+
+
+def test_a_stale_failure_log_is_moved_aside_when_a_retry_succeeds(tmp_path):
+    out = tmp_path / "out"
+    log = out / "T2" / "failed" / "s996000.log"
+    log.parent.mkdir(parents=True)
+    log.write_text("RuntimeError: CUDA out of memory\n")
+    assert S2.finish_c2(out, "T2", "s996000", 1) == "retry" and log.exists()                       # the first attempt failed: the log stays (a deterministic failure keeps it)
+    scan = out / "T2" / "scans" / "s996000"
+    scan.mkdir(parents=True)
+    (scan / "gt.json").write_text("{}")
+    assert S2.finish_c2(out, "T2", "s996000", 0) == "done"                                           # the retry rendered the scan
+    assert not log.exists() and (out / "state/retried_logs/T2_s996000.log").read_text().startswith("RuntimeError")
+    assert C.check_error_rows(out, "T2", "s996000")["ok"] is True                                    # the first set's error-rows gate no longer fails the valid capture
+    with pytest.raises(SystemExit, match="REFUSED"):
+        S2.finish_c2(out, "T2", "s990001", 0)
+
+
+def test_one_unreadable_repeat_scan_does_not_stop_the_other_scenes_of_a_shard(tmp_path):
+    from test_lidar_v3 import _fixture
+    scan, raw = _fixture(tmp_path / "rep2src", sid="s996001")
+    g = json.loads((scan / "gt.json").read_text())
+    g["provenance"] = {"seed": 997 + 2000006}
+    (scan / "gt.json").write_text(json.dumps(g))
+    (tmp_path / "rep2src" / "scans" / "s996002").mkdir(parents=True)
+    (tmp_path / "rep2src" / "scans" / "s996002" / "gt.json").write_text("{not json")
+    r = S2.make_variants_rep(tmp_path / "rep2src", "rep2", ["s996002", "s996001"], tmp_path / "var", ["v3b_nom"], log=lambda *a: None)
+    assert "s996002:gt.json" in r["failed"] and r["made"] == [("s996001", "v3b_nom")]

@@ -7,7 +7,7 @@ list agrees with the manifest rule; the metadata join (summary vs pool index / f
 capture 1 of every scene that passes both, and for the repeats of every scene in all4, with equal `lidar_params` across the four captures; the frozen runner's layout check accepts every scan; the DO_NOT_SCORE marker is in place.
 `FINAL_OK` (JSON: counts, sha256 of every list, GPU hours of the renders, `target_met`) is written only when no check failed and nothing is pending; otherwise `FINAL_FAILED.json` says why.  `target_met` (all4 >= N) is reported,
 not a consistency check: a shortfall is the controller's `SHORTFALL` ending.
-    python -m tools.seal2_finalize --out $S/seal2 --lists $S/seal2/lists --manifest $S/seal2/manifest_c2.jsonl --live $S/seal2/ng/manifest.jsonl --queue $S/seal2/plan/queue.jsonl [--families F] [--ng2-list F]
+    python -m tools.seal2_finalize --out $S/seal2 --lists $S/seal2/lists --manifest $S/seal2/manifest_c2.jsonl --live $S/seal2/ng/manifest.jsonl --queue $S/seal2/plan/queue.jsonl --nd $S/seal2/ng [--families F]
 """
 from __future__ import annotations
 
@@ -36,7 +36,7 @@ def gpu_hours(out: Path) -> float | None:
     return round(sum(float(ln.split("\t")[3]) for ln in f.read_text().splitlines() if ln.strip() and len(ln.split("\t")) > 3) / 3600, 2)
 
 
-def check(out: Path, lists: Path, manifest: Path, live: Path | None = None, queue: Path | None = None, families: Path | None = None, n_primary: int | None = None) -> dict:
+def check(out: Path, lists: Path, manifest: Path, live: Path | None = None, queue: Path | None = None, families: Path | None = None, n_primary: int | None = None, nd: Path | None = None) -> dict:
     from eval import confirmcap as cc
     from eval import seal2cap as S2
     with S2.patched():
@@ -52,8 +52,13 @@ def check(out: Path, lists: Path, manifest: Path, live: Path | None = None, queu
         probs.append(f"summary counts {sm['n_accepted_plate_confirm']} accepted scenes, manifest rule {len(acc)}")
     if sm["n_pending"] or sm.get("pending"):
         probs.append(f"{sm['n_pending']} scenes pending: {sm['pending'][:5]}")
-    if (sm.get("generation") or {}).get("open"):
-        probs.append(f"{sm['generation']['open']} scenes still open in the generation chain")
+    chain_ended = False
+    if nd is not None:
+        sd = Path(nd) / "sets_done"
+        chain_ended = (sd.exists() and "confirm" in sd.read_text().split()) or (Path(nd) / "STOP").exists()
+    n_open = (sm.get("generation") or {}).get("open") or 0
+    if n_open and not chain_ended:
+        probs.append(f"{n_open} scenes still open in the generation chain")
     both, r2, r3, all4, prim = (L[n] for n in LIST_FILES)
     if not (set(all4) == set(both) & set(r2) & set(r3)):
         probs.append("all4 is not the intersection of the stock+T2, rep2 and rep3 lists")
@@ -115,7 +120,7 @@ def check(out: Path, lists: Path, manifest: Path, live: Path | None = None, queu
     if not (out / "DO_NOT_SCORE").exists():
         probs.append("the DO_NOT_SCORE marker is missing at the root of the set")
     return {"ok": not probs, "problems": probs, "n_accepted": len(acc), "n_stock_t2_both": len(both), "n_rep2": len(r2), "n_rep3": len(r3), "n_all4": len(all4), "n_primary": len(prim), "n_primary_target": n_primary,
-            "target_met": len(all4) >= n_primary, "n_failed_scenes": len(fails), "acceptance_table": sm.get("acceptance_table"), "by_recipe_all4": sm.get("by_recipe_all4"), "sensor_variants": sv,
+            "target_met": len(all4) >= n_primary, "n_failed_scenes": len(fails), "open_scenes_after_the_chain_ended": n_open if chain_ended else 0, "acceptance_table": sm.get("acceptance_table"), "by_recipe_all4": sm.get("by_recipe_all4"), "sensor_variants": sv,
             "render_gpu_hours": gpu_hours(out), "sha256": {n: sha(lists / n) for n in LIST_FILES + ("confirm2cap_summary.json", "confirm2_failures.tsv", "confirm2_plan_order.tsv") if (lists / n).exists()}}
 
 
@@ -128,13 +133,14 @@ def main(argv=None) -> int:
     ap.add_argument("--queue", default=None)
     ap.add_argument("--families", default=None)
     ap.add_argument("--n-primary", type=int, default=None)
+    ap.add_argument("--nd", default=None, help="the generation chain's root ($OUT/ng): its sets_done / STOP tell whether the chain has ended (scenes still open then are reported, not a failure: a retry that was never run)")
     a = ap.parse_args(argv)
     lists = Path(a.lists)
     lists.mkdir(parents=True, exist_ok=True)
     for n in ("FINAL_OK", "FINAL_FAILED.json"):
         (lists / n).unlink(missing_ok=True)
     try:
-        r = check(Path(a.out), lists, Path(a.manifest), Path(a.live) if a.live else None, Path(a.queue) if a.queue else None, Path(a.families) if a.families else None, a.n_primary)
+        r = check(Path(a.out), lists, Path(a.manifest), Path(a.live) if a.live else None, Path(a.queue) if a.queue else None, Path(a.families) if a.families else None, a.n_primary, Path(a.nd) if a.nd else None)
     except Exception as e:      # noqa: BLE001
         r = {"ok": False, "problems": [f"finalize crashed: {type(e).__name__}: {e}"]}
     (lists / ("FINAL_OK" if r["ok"] else "FINAL_FAILED.json")).write_text(json.dumps(r, indent=1, sort_keys=True) + "\n")

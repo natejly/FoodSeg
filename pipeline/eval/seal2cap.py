@@ -34,6 +34,7 @@ import argparse
 import contextlib
 import json
 import os
+import socket
 import sys
 import time
 from collections import Counter
@@ -93,6 +94,15 @@ def patched(nd=None, plan_dir=None):
             setattr(cc, k, v)
 
 
+def refuse_root(path, what="--out") -> None:
+    """Every write of this module goes under the CONFIRM-2 root (OUT_DEFAULT); a path elsewhere (the first set's trees included) is refused.  Tests set C2_TEST_ROOT."""
+    if path is None or os.environ.get("C2_TEST_ROOT"):
+        return
+    real, root = os.path.realpath(str(path)), os.path.realpath(OUT_DEFAULT)
+    if real != root and not real.startswith(root + os.sep):
+        raise SystemExit(f"REFUSED: {what} {path} is not under {OUT_DEFAULT}")
+
+
 def refuse_ids(ids) -> None:
     bad = [s for s in ids if not is_c2_sid(s)]
     if bad:
@@ -133,7 +143,7 @@ def snapshot_manifest(src, dst) -> dict:
         out.update(kept_old=True, accepted_plate=len(old))
         return out
     dst.parent.mkdir(parents=True, exist_ok=True)
-    tmp = dst.with_name(dst.name + f".tmp{os.getpid()}")
+    tmp = dst.with_name(dst.name + f".tmp{socket.gethostname()}{os.getpid()}")
     tmp.write_text("".join(x + "\n" for x in keep))
     os.replace(tmp, dst)
     return out
@@ -198,6 +208,20 @@ def claim_next_c2(rows: list[dict], out_root, arms, job: str, now: float | None 
             if got is not None:
                 return got
     return None
+
+
+def finish_c2(out, arm: str, sid: str, rc: int, max_fails: int = cc.MAX_FAILS) -> str:
+    """eval.confirmcap.finish (done / retry / dead).  A render that failed once (an infrastructure death: the batch left `<arm>/failed/<sid>.log`) and then succeeded on a retry is a valid capture, but the first set's error-rows gate would
+    fail it for the stale log: on `done` the log is MOVED to state/retried_logs/<arm>_<sid>.log (kept for the record, not deleted).  A deterministic failure fails again and never reaches `done`."""
+    refuse_ids([sid])
+    r = cc.finish(out, arm, sid, rc, max_fails)
+    if r == "done":
+        f = Path(out) / arm / "failed" / f"{sid}.log"
+        if f.exists():
+            d = Path(out) / "state" / "retried_logs"
+            d.mkdir(parents=True, exist_ok=True)
+            os.replace(f, d / f"{arm}_{sid}.log")
+    return r
 
 
 def build_cmd(row: dict, arm: str, out, code, blender: str, keep_raw: bool = True, settle_only: bool = False) -> list[str]:
@@ -292,8 +316,13 @@ def make_variants_rep(gen_root, label: str, sids: list[str], var_root, variants,
     gen_root = Path(gen_root)
     out = {"made": [], "skipped": [], "failed": {}}
     for sid in sids:
-        gt = cc.read_json(gen_root / "scans" / sid / "gt.json")
-        seed = int((gt.get("provenance") or {})["seed"])
+        try:
+            gt = cc.read_json(gen_root / "scans" / sid / "gt.json")
+            seed = int((gt.get("provenance") or {})["seed"])
+        except Exception as e:      # noqa: BLE001     one unreadable scan must not stop the other scenes of the shard
+            out["failed"][f"{sid}:gt.json"] = f"{type(e).__name__}: {e}"
+            log(sid, "FAILED", out["failed"][f"{sid}:gt.json"])
+            continue
         sidn = cc.sid_num(sid)
         for v in variants:
             o = cc.variant_dir(var_root, v, label, sid)
@@ -591,7 +620,7 @@ def main(argv=None) -> int:
     p = add("lists"); p.add_argument("--dest", required=True); p.add_argument("--var", default=None); p.add_argument("--queue", default=None); p.add_argument("--ng2-list", default=None)
     p.add_argument("--pool-index", default=None); p.add_argument("--families", default=None); p.add_argument("--n-primary", type=int, default=N_PRIMARY)
     p = add("e2only"); p.add_argument("--dest", required=True); p.add_argument("--gate-dir", default=None)
-    p = add("readiness"); p.add_argument("--dest", required=True); p.add_argument("--queue", default=None)
+    p = add("readiness"); p.add_argument("--dest", required=True); p.add_argument("--queue", default=None); p.add_argument("--ids", default=None, help="restrict the check to the scenes of this list (the all-four list)")
     p = add("drycheck"); p.add_argument("--dry", required=True); p.add_argument("--dest", required=True); p.add_argument("--queue", default=None)
     for name in ("qa", "lists", "e2only"):
         sp.choices[name].add_argument("--identity-tol-rel", type=float, default=ID_TOL_REL)
@@ -601,8 +630,10 @@ def main(argv=None) -> int:
     if a.cmd == "snapshot":
         print(json.dumps(snapshot_manifest(a.src, a.dst)))
         return 0
+    for k in ("out", "dest"):
+        refuse_root(getattr(a, k, None), "--" + k)
     if a.cmd == "finish":
-        print(cc.finish(a.out, a.arm, a.sid, a.rc, a.max_fails))
+        print(finish_c2(a.out, a.arm, a.sid, a.rc, a.max_fails))
         return 0
     if a.cmd == "retry-dead":
         print(cc.retry_dead(a.out, a.arm), "dead markers cleared")
@@ -649,6 +680,9 @@ def main(argv=None) -> int:
             print(cc.format_row(got[0]) + "\t" + got[1])
             return 0
         if a.cmd == "readiness":
+            if a.ids:
+                keep = {ln.split()[0] for ln in Path(a.ids).read_text().splitlines() if ln.strip()}
+                rows = [r for r in rows if r["sid"] in keep]
             res = readiness_c2(rows, a.out)
             d = Path(a.dest)
             d.mkdir(parents=True, exist_ok=True)

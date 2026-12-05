@@ -18,8 +18,9 @@ STUB_NOOP = "#!/bin/bash\nexit 0\n"
 STUB_SQUEUE = r"""#!/bin/bash
 # the controller's call: squeue -r -h -u U -o '%i|%j|%T|%M|%r|%P'.  $STUB/queue.txt holds the lines; after GEN_CYCLES calls the generation chain (c2_gen, c2_fin) and the pending render array disappear, after PRIO_CYCLES calls the line
 # of the waiting priority job disappears.  Other squeue calls (the successor check: -n c2_ctl -t PD) answer with $STUB/succ.txt.
-case "$*" in *"-n c2_ctl"*) cat $STUB/succ.txt 2>/dev/null; exit 0;; esac
+case "$*" in *"-n c2_ctl"*) [ -n "$SQ_FAIL_SUCC" ] && exit 1; cat $STUB/succ.txt 2>/dev/null; exit 0;; esac
 n=$(( $(cat $STUB/squeue_calls 2>/dev/null || echo 0) + 1 )); echo $n > $STUB/squeue_calls
+[ "$n" -le "${SQ_FAIL_FIRST:-0}" ] && exit 1
 out=$(cat $STUB/queue.txt)
 [ "$n" -gt "${GEN_CYCLES:-3}" ] && out=$(echo "$out" | grep -v -E '\|c2_gen\||\|c2_fin\||c2_render')
 [ "$n" -gt "${PRIO_CYCLES:-1000000}" ] && out=$(echo "$out" | grep -v 'vfz_gpu')
@@ -174,6 +175,7 @@ def test_priority_job_lowers_both_throttles_asks_to_yield_and_restores(sb):
 
 def test_dry_run_changes_nothing(sb):
     (sb["nd"] / "sets_done").write_text("val\ntrain\n")
+    (sb["stub"] / "queue.txt").write_text("")                                                                     # no generation job: a real start would submit the chain
     r = run(sb, DRY="1")
     assert r.returncode == 0, r.stdout + r.stderr
     assert not (sb["out"] / "T2").exists() and not (sb["out"] / "ctl/DONE").exists()
@@ -194,6 +196,10 @@ def test_budget_stops_generation_then_cancels_renders(sb):
     assert not [x for x in calls(sb) if "c2_render.sbatch" in x]                                                  # no render wave after the budget
     done = (sb["out"] / "ctl/DONE").read_text()
     assert "gpu_h=330.00" in done and done.split()[0] in ("COMPLETE", "SHORTFALL", "FINAL_CHECKS_FAILED", "INCOMPLETE_AFTER_4_FINAL_CHAINS")
+    dead = sorted(p.name for p in (sb["out"] / "state/dead").glob("*.json"))                                      # every unrendered capture is a dead capture with the reason: the ending stays well defined
+    assert dead == sorted(f"{a}_{s}.json" for a in ("T2", "rep2", "rep3") for s in ("s996000", "s996001", "s997000")) and "dead=9" in done
+    assert "budget stop: this capture was not rendered" in json.loads((sb["out"] / "state/dead/rep2_s997000.json").read_text())["reason"]
+    assert "left dead, listed" in (sb["out"] / "ctl/ctl.log").read_text() and not (sb["out"] / "ctl/ctl.log").read_text().count("retry ONCE")
 
 
 def test_a_dead_capture_counts_as_resolved_and_the_infra_retry_is_recorded(sb):
@@ -260,3 +266,85 @@ def test_a_failed_successor_submission_is_visible_and_a_failed_handover_is_a_fai
     done = (sb["out"] / "ctl/DONE").read_text()
     assert done.startswith("HANDOVER_FAILED") and (sb["out"] / "FAILED").exists()                                 # never a silent stall: the wait script sees the failure marker
     assert "no successor controller could be submitted" in (sb["out"] / "ctl/state.txt").read_text()
+
+
+def test_the_do_not_score_marker_is_created_when_missing_and_never_overwritten(sb):
+    r = run(sb)
+    assert r.returncode == 0, r.stdout + r.stderr
+    txt = (sb["out"] / "DO_NOT_SCORE").read_text()
+    assert "CONFIRM-2 scenes (s996000-s997999) are sealed test data: no pipeline run and no reading of pipeline output on them until a pre-registration is sealed by MAIN." in txt
+    (sb["out"] / "DO_NOT_SCORE").write_text("mine\n")
+    run(sb, DRY="1")
+    r = run(sb, EXIT_AFTER_S="-1", GEN_CYCLES="1000000")
+    assert (sb["out"] / "DO_NOT_SCORE").read_text() == "mine\n"
+
+
+def test_no_second_generation_chain_while_a_chain_job_exists(sb):
+    (sb["nd"] / "sets_done").write_text("val\ntrain\n")                                                           # target not reached
+    r = run(sb, EXIT_AFTER_S="-1", GEN_CYCLES="1000000")
+    assert r.returncode == 0, r.stdout + r.stderr
+    assert not [x for x in calls(sb) if x.startswith("ngctl")]
+    assert "not started again" in (sb["out"] / "ctl/ctl.log").read_text()
+
+
+def test_a_failing_squeue_is_unknown_not_nothing_queued(sb):
+    (sb["nd"] / "sets_done").write_text("val\ntrain\n")
+    (sb["stub"] / "queue.txt").write_text("")                                                                     # no chain job (but the answer is only trusted when squeue works)
+    r = run(sb, SQ_FAIL_FIRST="5", SQ_FAIL_SUCC="1", EXIT_AFTER_S="-1")
+    assert r.returncode == 0, r.stdout + r.stderr
+    log = (sb["out"] / "ctl/ctl.log").read_text()
+    c = calls(sb)
+    assert "squeue keeps failing: no successor controller was submitted" in log and "generation start is deferred" in log
+    assert len([x for x in c if "c2_ctl.sh" in x and "--dependency" in x]) == 1 and "handing over to the successor controller 60" in log          # no successor at the start (squeue unknown), exactly one at the hand-over
+    assert len([x for x in c if x.startswith("ngctl start")]) == 1                                                # started once, in the first cycle with a working squeue (not twice, not never)
+    assert log.index("generation start is deferred") < log.index("generation chain start")
+
+
+def test_throttles_lowered_by_a_predecessor_are_put_back_at_the_start(sb):
+    (sb["stub"] / "queue.txt").write_text("100_0|c2_gen|RUNNING|5:00|None|gpu_rtx6000\n100_1|c2_gen|PENDING|0:00|JobArrayTaskLimit|gpu_rtx6000\n101|c2_fin|RUNNING|5:00|None|day\n"
+                                          "300_5|c2_render|PENDING|0:00|Resources|gpu_rtx6000,gpu_h100\n")
+    r = run(sb, EXIT_AFTER_S="-1", GEN_CYCLES="1000000")
+    c = calls(sb)
+    assert "scontrol update JobId=300 ArrayTaskThrottle=12" in c and "scontrol update JobId=100 ArrayTaskThrottle=6" in c
+
+
+def test_the_queue_used_up_below_the_target_stops_the_generation(sb):
+    (sb["nd"] / "sets_done").write_text("val\ntrain\n")
+    for s in ("s996000", "s997000", "s996001"):
+        (sb["nd"] / "state/claims" / f"{s}.a0").mkdir(parents=True)                                              # every queue line is claimed, each has its generation record, nothing waits
+    (sb["stub"] / "queue.txt").write_text("100_0|c2_gen|RUNNING|5:00|None|gpu_rtx6000\n101|c2_fin|RUNNING|5:00|None|day\n")
+    r = run(sb, EXIT_AFTER_S="4", GEN_CYCLES="1000000")
+    assert r.returncode == 0, r.stdout + r.stderr
+    assert (sb["nd"] / "STOP").exists() and "every queue line is finished and the target is not reached" in (sb["out"] / "ctl/ctl.log").read_text()
+
+
+def test_a_scene_in_flight_or_a_retry_waiting_keeps_the_generation_going(sb):
+    (sb["nd"] / "sets_done").write_text("val\ntrain\n")
+    for s in ("s996000", "s997000", "s996001"):
+        (sb["nd"] / "state/claims" / f"{s}.a0").mkdir(parents=True)
+    (sb["nd"] / "state/retry").mkdir(parents=True)
+    (sb["nd"] / "state/retry/s996001.todo").write_text("")                                                         # a rejected first attempt waits for its retry
+    (sb["stub"] / "queue.txt").write_text("100_0|c2_gen|RUNNING|5:00|None|gpu_rtx6000\n101|c2_fin|RUNNING|5:00|None|day\n")
+    r = run(sb, EXIT_AFTER_S="4", GEN_CYCLES="1000000")
+    assert not (sb["nd"] / "STOP").exists()
+
+
+def test_a_failing_state_refresh_still_writes_the_state_and_hands_over(sb):
+    row = _row("s996000")
+    del row["seed_arg"]                                                                                           # a malformed accepted row: `rows` crashes
+    (sb["nd"] / "manifest.jsonl").write_text(json.dumps(row) + "\n")
+    (sb["nd"] / "sets_done").write_text("val\ntrain\n")
+    (sb["stub"] / "queue.txt").write_text("100_0|c2_gen|RUNNING|5:00|None|gpu_rtx6000\n101|c2_fin|RUNNING|5:00|None|day\n")
+    r = run(sb, EXIT_AFTER_S="-1", GEN_CYCLES="1000000")
+    assert r.returncode == 0, r.stdout + r.stderr
+    assert "the state refresh FAILED" in (sb["out"] / "ctl/state.txt").read_text()
+    assert "handing over to the successor controller" in (sb["out"] / "ctl/ctl.log").read_text() and not (sb["out"] / "ctl/DONE").exists()
+
+
+def test_a_leftover_tmp_scan_directory_is_not_a_scan(sb):
+    (sb["out"] / "T2/scans/s996000.tmp").mkdir(parents=True)
+    (sb["out"] / "T2/scans/s996000.tmp/gt.json").write_text("{}")
+    (sb["stub"] / "queue.txt").write_text("100_0|c2_gen|RUNNING|5:00|None|gpu_rtx6000\n101|c2_fin|RUNNING|5:00|None|day\n")
+    r = run(sb, DRY="1", GEN_CYCLES="1000000")
+    assert r.returncode == 0, r.stdout + r.stderr
+    assert (sb["out"] / "ctl_dry/scans_T2.txt").read_text() == "" and "s996000.tmp" not in (sb["out"] / "ctl_dry/backlog.txt").read_text()

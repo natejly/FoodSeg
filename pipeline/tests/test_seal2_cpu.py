@@ -110,6 +110,7 @@ def test_variants_stage_shards_scenes_and_labels(cp):
         scan(out, "T2", s)
     scan(out, "rep2", "s996000")
     scan(out, "rep3", "s997000")
+    scan(out, "T2", "s996000.tmp")                         # a render killed after writing gt.json, before the rename: not a scan
     r, py = stage(cp, "variants", SHARDS="2", SLURM_ARRAY_TASK_ID="0")
     labels = {x.split("--label ")[1].split()[0] for x in py}
     assert labels == {"stock", "T2", "rep2", "rep3"}
@@ -120,7 +121,7 @@ def test_variants_stage_shards_scenes_and_labels(cp):
     stage_py.unlink()
     r, py1 = stage(cp, "variants", SHARDS="2", SLURM_ARRAY_TASK_ID="1")
     text1 = (out / "lists/var_scenes_1.txt").read_text().split()
-    assert sorted(text + text1) == ["s996000", "s996001", "s996002", "s997000"] and not set(text) & set(text1)          # the shards partition the scenes
+    assert sorted(text + text1) == ["s996000", "s996001", "s996002", "s997000"] and not set(text) & set(text1)          # (the .tmp leftover is in neither)          # the shards partition the scenes
     assert (out / "lists/var_rep3_0.txt").read_text().split() + (out / "lists/var_rep3_1.txt").read_text().split() == ["s997000"]
 
 
@@ -132,12 +133,12 @@ def test_lists_and_the_final_stages_issue_the_right_commands(cp):
     r, py = stage(cp, "e2only")
     assert any("eval.seal2cap e2only" in l and "--gate-dir" in l for l in py)
     r, py = stage(cp, "readiness")
-    assert any("eval.seal2cap readiness" in l for l in py)
+    assert any("eval.seal2cap readiness" in l and "--ids" in l and "confirm2_plates_all4.txt" in l for l in py)
     r, py = stage(cp, "joincheck")
     jc = [l for l in py if "confirmcap_meta_join_check" in l]
     assert len(jc) == 3 and all("confirm2_plates_all4.txt" in l and "--stock-root" in l for l in jc) and [Path(l.split("--t2-root ")[1].split()[0]).parent.name for l in jc] == ["T2", "rep2", "rep3"]
     r, py = stage(cp, "finalize")
-    assert any("tools.seal2_finalize" in l and "--live" in l and "--queue" in l for l in py)
+    assert any("tools.seal2_finalize" in l and "--live" in l and "--queue" in l and "--nd" in l for l in py)
     r = subprocess.run(["bash", str(cp["cpu"])], env=dict(cp["env"], STAGE="nope"), capture_output=True, text=True)
     assert r.returncode == 2 and "unknown STAGE" in r.stdout
     r = subprocess.run(["bash", str(cp["cpu"])], env=dict(cp["env"], STAGE="lists", OUT=str(cp["scratch"] / "traincap")), capture_output=True, text=True)
