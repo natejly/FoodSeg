@@ -139,6 +139,9 @@ def build_matrix(fr: pd.DataFrame, variants=VARIANTS, plane0: pd.Series | None =
     add(_cfg("ref|stock", "REF", "gate", None, None, None, 0, (0,)), stock)
     add(_cfg("ref|carve", "REF", "carve", None, None, None, 1, (0,)), carve)
     add(_cfg("ref|plane", "REF", "plane", None, None, None, 1, (0,)), plane)
+    for col, nm, lab in (("h_carve_ml", "ref|raw_carve", "raw_carve"), ("h_cand_ml", "ref|cand", "cand")):
+        if col in fr.columns and np.isfinite(fr[col].astype(float).to_numpy()).all():
+            add(_cfg(nm, "REF", lab, None, None, None, 1, (0,)), fr[col].astype(float).to_numpy())
     p0 = None
     if plane0 is not None:
         p0 = plane0.reindex(fr.index).to_numpy(float)
@@ -422,7 +425,11 @@ def analyse_context(d: pd.DataFrame, capture: str, rung: str, masks: str, pop: s
                 continue
             if not with_blends and fam != "HV":
                 continue
-            r = family_row(M, st, fam, var, refs if fam == "BT" else {k: v for k, v in refs.items() if k != "plane_T0"})
+            rf = refs if fam == "BT" else {k: v for k, v in refs.items() if k != "plane_T0"}
+            nosil = {"on_carve": "ref|raw_carve", "only": "ref|cand"}.get(var)
+            if fam == "HV" and nosil in M.name_idx:
+                rf = {**rf, "nosil": M.name_idx[nosil]}                    # the same volume with the silhouette test off (the pipeline's raw carve / the candidate set): what the silhouette adds
+            r = family_row(M, st, fam, var, rf)
             r.update({"population": pop, "rung": rung, "capture": capture, "masks": masks})
             rows.append(r)
         rob.append({"population": pop, "rung": rung, "capture": capture, "masks": masks, "variant": var, **grid_robustness(M, insample_sc, var)})
@@ -503,3 +510,23 @@ def fixed_row(M: FMatrix, st: FStats, name: str, plane_name: str = "ref|plane", 
         d, lo, hi = paired(st, pl, pooled(M, None, rj))
         row[f"minus_{rn}"], row[f"minus_{rn}_lo"], row[f"minus_{rn}_hi"], row[f"minus_{rn}_excl0"] = d, lo, hi, excludes_zero(lo, hi)
     return row
+
+
+# ------------------------------------------------------------------------------------------------------------------------------ where it loses: per category
+def category_rows(ctx: dict) -> pd.DataFrame:
+    """For every HV row of a context: per category the worse sensor's median APE of the in-sample rule pick, of plane closing and of the shipped gate, the items and the share of concave items (reporting only)."""
+    M = ctx["M"]
+    out = []
+    conv = M.meta["convex"].to_numpy()
+    for r in ctx["rows"]:
+        if r["family"] != "HV":
+            continue
+        jp = r["_jr"]
+        for c in sorted(set(M.cat)):
+            m = M.cat == c
+            row = {"population": ctx["drops"]["population"], "rung": ctx["drops"]["rung"], "capture": ctx["drops"]["capture"], "variant": r["variant"], "setting": label(M.cfgs[jp]), "category": c,
+                   "items": int((m & (M.sensor == M.sensors()[0])).sum()), "share_concave": float((conv[m] == "concave").mean())}
+            for tag, j in (("pick", jp), ("plane", M.name_idx["ref|plane"]), ("gate", M.name_idx["ref|stock"])):
+                row[f"{tag}_median_ape"] = max(float(np.median(M.ape[m & (M.sensor == s), j])) for s in M.sensors())
+            out.append(row)
+    return pd.DataFrame(out)

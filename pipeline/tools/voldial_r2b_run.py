@@ -294,7 +294,7 @@ def run_tables(items_csv, hb_csv, out_dir, B: int = S.B_DEFAULT, rungs=R.RUNGS, 
     if drop_scenes:
         d = d[~d["scene"].isin(drop_scenes)]
     ctxs: dict = {}
-    fam_rows, grid, rob, conv, ranked, drops = [], [], [], [], [], []
+    fam_rows, grid, rob, conv, ranked, drops, cats = [], [], [], [], [], [], []
     for pop in pops:
         for rung in rungs:
             for cap in R.CAPTURES:
@@ -308,6 +308,8 @@ def run_tables(items_csv, hb_csv, out_dir, B: int = S.B_DEFAULT, rungs=R.RUNGS, 
                 rob.append(ctx["robust"])
                 if pop == "all":
                     conv.append(R.convexity_rows(ctx, ctx["variants"]))
+                    if rung == "B":
+                        cats.append(R.category_rows(ctx))
                 ranked += ranked_rows(ctx)
     pub = R.public_rows(fam_rows)
     for fam, name in (("HV", "hv"), ("BS", "bs"), ("BT", "bt")):
@@ -316,6 +318,8 @@ def run_tables(items_csv, hb_csv, out_dir, B: int = S.B_DEFAULT, rungs=R.RUNGS, 
     pd.concat(rob, ignore_index=True).to_csv(out_dir / "f7_robustness.csv", index=False)
     if conv:
         pd.concat(conv, ignore_index=True).to_csv(out_dir / "f7_convexity.csv", index=False)
+    if cats:
+        pd.concat(cats, ignore_index=True).to_csv(out_dir / "f7_categories.csv", index=False)
     pd.DataFrame(ranked).to_csv(out_dir / "f7_ranked.csv", index=False)
     pd.DataFrame(drops).to_csv(out_dir / "f7_drops.csv", index=False)
     # the rule's pick at B evaluated at P and NP (fixed setting), per population

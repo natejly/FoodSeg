@@ -178,6 +178,23 @@ def test_blend_of_two_biased_estimators_can_win(prep):
     assert "plane_T0" in " ".join(k for k in bt if k.startswith("ref_")) and "loco_minus_plane_T0" in bt
 
 
+def test_nosil_references_and_category_rows(prep):
+    d = prep.copy()
+    d["h_carve_ml"] = d["true_vol_ml"] * 1.2
+    d["h_cand_ml"] = d["true_vol_ml"] * 1.3
+    ctx = R.analyse_context(d, "T2", "B", "gt", "all", ("on_carve", "only", "deep"), B=200, with_blends=False)
+    hv = {r["variant"]: r for r in ctx["rows"]}
+    assert "ref_nosil_score" in hv["on_carve"] and "ref_nosil_score" in hv["only"] and "ref_nosil_score" not in hv["deep"]
+    assert hv["on_carve"]["ref_nosil_score"] == pytest.approx(20.0) and hv["only"]["ref_nosil_score"] == pytest.approx(30.0)
+    assert hv["only"]["loco_minus_nosil"] < 0 and hv["only"]["loco_minus_nosil_hi"] < 0                   # the planted H_only is much better than the candidate set
+    cg = R.category_rows(ctx)
+    assert set(cg["variant"]) == {"on_carve", "only", "deep"} and set(cg["category"]) == set(d["category"]) and (cg["items"] == 2).all()
+    assert cg[cg["variant"] == "only"]["pick_median_ape"].max() < cg[cg["variant"] == "only"]["plane_median_ape"].min()
+    # the references are absent without the columns, no error
+    c0 = R.analyse_context(prep, "T2", "B", "gt", "all", ("only",), B=200, with_blends=False)
+    assert "ref_nosil_score" not in c0["rows"][0]
+
+
 def test_convexity_rows_split_by_class(prep):
     ctx = R.analyse_context(prep, "T2", "B", "gt", "all", ("only",), B=200, with_blends=False)
     cv = R.convexity_rows(ctx, ctx["variants"])
@@ -277,6 +294,7 @@ def test_run_tables_shortlist_components_and_sam(items, tmp_path):
     gp = pd.read_csv(out / "f7_rung_gaps.csv")
     assert set(gp["capture"]) == set(R.CAPTURES) and {"B_minus_P", "P_minus_NP", "B_minus_NP"} <= set(gp.columns) and gp[gp["population"] == "all"]["n_items"].min() == 16
     assert np.allclose(gp["B_minus_P"] + gp["P_minus_NP"], gp["B_minus_NP"])
+    assert (out / "f7_categories.csv").exists()
     # the sensitivity run without the flagged scenes (s998000 is among the synthetic ids) writes tables but no short list
     (tmp_path / "shortlist.json").unlink()
     RUN.run_tables(p, hb, tmp_path / "tables_nf", B=100, drop_scenes=R.FLAGGED)

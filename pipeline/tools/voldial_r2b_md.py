@@ -182,6 +182,31 @@ def gap_table(gp: pd.DataFrame, pop: str = "all") -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
+def nosil_table(hv: pd.DataFrame, pop: str, rung: str) -> pd.DataFrame:
+    """What the silhouette test adds: H_on_carve against the pipeline's raw carve, H_only against the candidate set (the same volumes with the test off), in-sample pick and LOCO procedure."""
+    rows = []
+    for cap in CAPS:
+        for var, lab in (("on_carve", "H_on_carve minus the raw carve"), ("only", "H_only minus the candidate set")):
+            g = _sel(hv, population=pop, rung=rung, capture=cap, variant=var)
+            if not len(g) or "loco_minus_nosil" not in g.columns:
+                continue
+            r = g.iloc[0]
+            rows.append({"capture": cap, "comparison": lab, "no silhouette: score [95 %]": ci(r["ref_nosil_score"], r["ref_nosil_lo"], r["ref_nosil_hi"]), "no silhouette: signed ip / v3b": two(r["ref_nosil_signed_ip"], r["ref_nosil_signed_v3b"]),
+                         "LOCO rule [95 %]": ci(r["loco_score"], r["loco_lo"], r["loco_hi"]), "LOCO rule minus no silhouette": diff(r["loco_minus_nosil"], r["loco_minus_nosil_lo"], r["loco_minus_nosil_hi"], r["loco_minus_nosil_excl0"])})
+    return pd.DataFrame(rows)
+
+
+def category_table(cg: pd.DataFrame, cap: str, var: str, top: int = 6) -> pd.DataFrame:
+    g = cg[(cg["capture"] == cap) & (cg["variant"] == var)].copy()
+    if not len(g):
+        return pd.DataFrame()
+    g["pick minus plane"] = g["pick_median_ape"] - g["plane_median_ape"]
+    g = g.sort_values("pick minus plane", ascending=False)
+    sel = pd.concat([g.head(top), g.tail(top)]).drop_duplicates("category")
+    return pd.DataFrame({"category": sel["category"], "items": sel["items"], "share concave": sel["share_concave"].map(lambda x: f(x, 2)), "pick (" + str(g["setting"].iloc[0]) + ")": sel["pick_median_ape"].map(f),
+                         "plane": sel["plane_median_ape"].map(f), "gate": sel["gate_median_ape"].map(f), "pick minus plane": sel["pick minus plane"].map(f)})
+
+
 def ranked_table(rk: pd.DataFrame, pop: str, rung: str, cap: str, top: int = 14) -> pd.DataFrame:
     g = _sel(rk, population=pop, rung=rung, capture=cap).sort_values("rank")
     keep = g.head(top)
@@ -254,6 +279,18 @@ def main(argv=None) -> None:
     for rung in ("B",):
         out.append(f"\n## {n}. Convex against concave (the held-out predictions of the rule's procedure split by class), rung {rung}, all items\n")
         out.append(md_table(conv_table(pd.read_csv(t / "f7_convexity.csv"), rung), "{:.2f}"))
+        n += 1
+    out.append(f"\n## {n}. What the silhouette test adds (the same volume with the test off), rung B and NP, all items\n")
+    for rung in ("B", "NP"):
+        out.append(f"\n*Rung {rung}*\n")
+        out.append(md_table(nosil_table(hv, "all", rung), "{:.2f}"))
+    n += 1
+    if (t / "f7_categories.csv").exists():
+        cg = pd.read_csv(t / "f7_categories.csv")
+        out.append(f"\n## {n}. Where H_only loses and wins against plane closing: categories at the two ends (rung B, all items, the in-sample rule pick)\n")
+        for cap in CAPS:
+            out.append(f"\n*{cap}*\n")
+            out.append(md_table(category_table(cg, cap, "only"), "{:.1f}"))
         n += 1
     out.append(f"\n## {n}. The setting chosen at B evaluated at B, P and NP (fixed setting, all items)\n")
     out.append(md_table(fixed_table(pd.read_csv(t / "f7_fixed_at_rungs.csv")), "{:.2f}"))
