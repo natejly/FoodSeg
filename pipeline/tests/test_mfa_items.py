@@ -183,3 +183,12 @@ def test_the_committed_column_map_is_current():
         pytest.skip("column map not generated yet")
     assert p.read_text() == MI.columns_markdown()
     assert "NO truth mass and NO truth kcal" in p.read_text()
+
+
+def test_name_pairs_are_unique_ordered_and_names_only(tmp_path):
+    rows = tmp_path / "rows_items.csv"
+    rows.write_text("arm,scene,gid,true_name,pred_name,true_kcal,V_g\nBASE,s998000,1,apple,apple,100,200\nBASE,s998001,1,kiwi,pear,50,80\nCAP,s998000,1,apple,apple,100,200\nCAP,s998001,1,kiwi,,50,80\nSEG,s998001,1,kiwi,pear,50,80\n")
+    assert MI.name_pairs(rows) == [("apple", "apple"), ("kiwi", "pear")]
+    out = tmp_path / "pairs.tsv"
+    MI.main(["names", "--rows", str(rows), "--out", str(out)])
+    assert out.read_text() == "apple\tapple\nkiwi\tpear\n" and "100" not in out.read_text()

@@ -3,6 +3,7 @@
     python -m eval.mfa_items build   --kcal D/kcal_inputs.csv --rows D --split results/voldial/easy_split_v2.tsv [--runs D/runs_json.tar.gz] --out D/dev_items_for_par.csv
     python -m eval.mfa_items check   --table D/dev_items_for_par.csv [--split results/voldial/easy_split_v2.tsv]
     python -m eval.mfa_items columns --out results/mf3d/arms/dev_items_for_par_columns.md
+    python -m eval.mfa_items names   --rows D/rows_items.csv --out D/name_pairs.tsv          the unique (true name, chain name) pairs for `namer2_judge.py missing --names` (names only)
 
 THE RULE (planner, 2026-12-05): `dev_items_for_par.csv` carries the TRUE NAME and the TRUE VOLUME and the chain's own outputs (the name it gave, the volume it reported and the volumes behind it, the gate path, the density and
 mass rule, its mass and its kcal), and NOTHING derived from the sheet weight or the kcal truth: no truth mass, no truth kcal, no truth density, no mass or kcal error, no population flag that depends on them (kcal_ok, kcal_pop,
@@ -232,6 +233,17 @@ def columns_markdown() -> str:
     return "\n".join(L) + "\n"
 
 
+def name_pairs(rows_items_csv) -> list[tuple[str, str]]:
+    """The unique ordered (true name, predicted name) pairs of the scorer's item rows with a predicted name (a missed item has none), in first-seen order: the input of `namer2_judge.py missing --names` (TSV true<TAB>pred).
+    Names only: no weight, no kcal."""
+    seen: dict[tuple[str, str], None] = {}
+    with open(rows_items_csv, newline="") as f:
+        for r in csv.DictReader(f):
+            if r.get("pred_name") and r.get("true_name"):
+                seen.setdefault((r["true_name"], r["pred_name"]), None)
+    return list(seen)
+
+
 def _read_split(path) -> list[dict]:
     with open(path, newline="") as f:
         rows = list(csv.DictReader(f, delimiter="\t"))
@@ -243,9 +255,9 @@ def _read_split(path) -> list[dict]:
 
 def main(argv=None) -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["build", "check", "columns"])
+    ap.add_argument("cmd", choices=["build", "check", "columns", "names"])
     ap.add_argument("--kcal", type=Path)
-    ap.add_argument("--rows", type=Path)
+    ap.add_argument("--rows", type=Path, help="build: the directory with rows_scenes.csv; names: the file rows_items.csv")
     ap.add_argument("--runs", type=Path, default=None)
     ap.add_argument("--split", type=Path, default=None)
     ap.add_argument("--table", type=Path)
@@ -255,6 +267,12 @@ def main(argv=None) -> None:
         a.out.parent.mkdir(parents=True, exist_ok=True)
         a.out.write_text(columns_markdown())
         print(f"column map -> {a.out}")
+        return
+    if a.cmd == "names":
+        pairs = name_pairs(a.rows)
+        a.out.parent.mkdir(parents=True, exist_ok=True)
+        a.out.write_text("".join(f"{t}\t{p}\n" for t, p in pairs))
+        print(f"{len(pairs)} unique (true name, chain name) pairs -> {a.out}")
         return
     split = _read_split(a.split) if a.split else None
     if a.cmd == "check":
