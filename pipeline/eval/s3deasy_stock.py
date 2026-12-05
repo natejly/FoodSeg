@@ -1,6 +1,9 @@
 """s3deasy_stock: `eval.voldial_run.run_cell` (the volume-dial harness, imported and called UNCHANGED) with the captures the SAM 3D fits of docs/S3D_EASY.md need.
 
-    python -m eval.s3deasy_stock --cells CELLS --knobs KNOBS --out ROOT [--work DIR] [--shard i/n] [--only TAG[,TAG]] [--scenes a,b]
+    python -m eval.s3deasy_stock --cells CELLS --knobs KNOBS --out ROOT [--work DIR] [--shard i/n] [--only TAG[,TAG]] [--scenes a,b] [--split TEST --allow-test FROZEN.json]
+
+`--split TEST` (docs/S3D_EASY.md A3.w 3 / 4, the second TEST event) runs the stock-knob TEST cells of the 28 TEST scenes through the same harness call: the harness's own TEST gate (`voldial_common.check_test_gate`) must be opened with the committed
+`results/voldial/frozen.json`, a DEV cell is refused in that mode and a TEST cell in the default mode.  The cell JSONs the harness writes hold the first event's truth columns: this track neither fetches nor reads them.
 
 For every cell of CELLS (the cells-file format of eval.voldial_common; the round-1 cells of the DEV scenes, stock knob set) the harness runs exactly as in round 1 and writes ROOT/cells/<celltag>/<scene>.json (the same
 row JSON: its volumes can be compared with the collected round-1 rows, which is the identity check of the replay).  In addition, for each run_meal run of the cell (run1 = volume auto, run2 = forced carve when the stock gate
@@ -161,6 +164,9 @@ def main(argv=None) -> int:
     ap.add_argument("--only", default=None, help="comma list of celltags")
     ap.add_argument("--scenes", default=None, help="comma list of scenes")
     ap.add_argument("--limit", type=int, default=None)
+    ap.add_argument("--split", choices=("DEV", "TEST"), default="DEV",
+                    help="DEV (default): the DEV cells of the main study, a TEST cell is refused.  TEST: the stock-knob cells of the second TEST event (docs/S3D_EASY.md A3 / A3.w 3 and 4); needs --allow-test, refuses a DEV cell")
+    ap.add_argument("--allow-test", type=Path, default=None, help="the committed frozen-choice file that opens the harness's own TEST gate (results/voldial/frozen.json); only with --split TEST")
     a = ap.parse_args(argv)
     from eval import voldial_common as C
     from eval import voldial_run as VR
@@ -171,11 +177,17 @@ def main(argv=None) -> int:
     if a.scenes:
         keep = set(a.scenes.split(","))
         cells = [c for c in cells if c.scene in keep]
-    fz = C.check_test_gate(cells, None)
+    if a.split == "DEV" and a.allow_test is not None:
+        raise PermissionError("--allow-test belongs to --split TEST; a DEV run never opens the TEST gate")
+    fz = C.check_test_gate(cells, a.allow_test if a.split == "TEST" else None)
+    if a.split == "TEST" and (fz is None or not cells):
+        raise PermissionError("--split TEST needs TEST cells and --allow-test FROZEN.json (the harness's TEST gate)")
     for c in cells:
         C.check_scene(c.scene)
-        if c.split != "DEV":
-            raise PermissionError(f"cell {c.celltag} {c.scene} is not a DEV cell: this track never runs a TEST cell")
+        if c.split != a.split:
+            raise PermissionError(f"cell {c.celltag} {c.scene} has split {c.split}: a --split {a.split} run never runs a cell of another split")
+        if a.split == "TEST" and c.knob != "stock":
+            raise PermissionError(f"cell {c.celltag} {c.scene} has knob set {c.knob!r}: TEST mode runs stock-knob cells only (A3.w 3)")
     knobs = VR.load_knobs(a.knobs)
     C.check_test_knobs(cells, knobs, fz)
     if a.shard:
@@ -191,7 +203,7 @@ def main(argv=None) -> int:
             continue
         t = time.time()
         with Capture(d) as cap:
-            res = VR.run_cell(c, knobs, a.out / "cells", work=work, commit=commit)
+            res = VR.run_cell(c, knobs, a.out / "cells", work=work, commit=commit, frozen_sha=(fz or {}).get("sha256", ""))
         if "error" in res:
             d.mkdir(parents=True, exist_ok=True)
             (d / "ERROR.json").write_text(json.dumps({"error": res["error"], "tb": res.get("tb")}))

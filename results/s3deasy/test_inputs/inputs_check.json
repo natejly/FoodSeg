@@ -1,0 +1,43 @@
+{
+ "n_scenes": 28,
+ "n_scenes_unique": 28,
+ "n_categories": 11,
+ "categories": [
+  "avocado",
+  "bagel",
+  "baked potato",
+  "bell pepper",
+  "cabbage",
+  "cauliflower",
+  "chicken wings",
+  "egg",
+  "lychee",
+  "shrimp",
+  "tomato"
+ ],
+ "scenes_per_category": {
+  "avocado": 3,
+  "bagel": 1,
+  "baked potato": 3,
+  "bell pepper": 3,
+  "cabbage": 3,
+  "cauliflower": 3,
+  "chicken wings": 3,
+  "egg": 3,
+  "lychee": 1,
+  "shrimp": 2,
+  "tomato": 3
+ },
+ "dev_overlap": [],
+ "n_dev_scenes_in_split_or_list": 51,
+ "in_forbidden_block": [],
+ "all_split_TEST": true,
+ "categories_equal_groups_of_A3": true,
+ "n_cells": 112,
+ "celltags": [
+  "EASY_T0_ip_B_gt_stock",
+  "EASY_T0_ip_B_sam_stock",
+  "EASY_T0_v3b_B_gt_stock",
+  "EASY_T0_v3b_B_sam_stock"
+ ]
+}
