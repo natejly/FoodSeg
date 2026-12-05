@@ -17,8 +17,8 @@
 #                list of failed scans, SUMMARY.md
 # REGION IDENTITY (amendment A5, track MAIN/idmatch; docs/REAL_SESSION_RUN.md section 12): ONE added sensitivity row in which the physical identity of every item is fixed by an annotated image region instead of by name and
 #   volume.  The owner makes SESSION_DIR/regions.csv BEFORE this command submits the chain (python3 scripts/real_session/annotate_regions.py SESSION_DIR: one click per food and scan, images only).  This command copies it
-#   with the sheets at submission (chain/submitted_sheets/regions.csv), fetches the reference-frame label maps of the annotated scans after the chain (step 8b, a few small PNG files over the same ssh form, never
-#   blocking: a failure is said in SUMMARY.md) and scores the row after the registered tables (they are identical with and without it).  A regions.csv that appears or changes after submission is labelled POST HOC / refused.
+#   with the sheets at submission (chain/submitted_sheets/regions.csv), fetches the reference-frame label maps of the annotated scans after the chain (step 8b, a few small PNG files over the same ssh form, and, for the runs in which
+#   a food is missing under A5, their lift files of about 1 MB each: amendment A5.2; never blocking: a failure is said in SUMMARY.md) and scores the row after the registered tables (they are identical with and without it).  A regions.csv that appears or changes after submission is labelled POST HOC / refused.
 #   --regions FILE           the annotation file (default SESSION_DIR/regions.csv)
 # GATES (refusals, never silent; both are only READ here, this program never writes the log or the amendment):
 #   * amendment A2: COORDINATION.md must hold a heading containing `REALSESSION-PART2-DECISION: RUN|NO` and BELOW it one containing `REALSESSION-PART1-SCORING-STARTS`
@@ -334,21 +334,29 @@ if [ -n "$CHECK_PLATE" ] && { want score || [ "$STAGE" = all ]; }; then
   log "all-frame check of plate $CHECK_PLATE: fetched into $OUT/fetch, not scored. Compare it with the main run: python3 scripts/real_session/subsample_report.py check --main MAIN_OUT/fetch --full $OUT/fetch --plate $CHECK_PLATE --out DIR"
   exit 0
 fi
-# ---- 8b the reference-frame label maps of the annotated scans (amendment A5): a few small PNG files, one tar stream over the same ssh form.  Never blocking: the registered analysis does not need them,
+# ---- 8b the reference-frame label maps of the annotated scans (amendment A5): a few small PNG files, one tar stream over the same ssh form; then (A5.2) the lift files of the runs in which a food is missing under A5.  Never blocking: the registered analysis does not need them,
 #      and a score-only run without the cluster door uses what is already in $OUT/refmasks (SUMMARY.md says which scans have no label map).
 if { want score || [ "$STAGE" = all ]; } && [ -f "$REGIONS" ] && [ "$FRAME_N" != all ]; then
   log "step 8b (A5): skipped: the frames were subsampled to N = $FRAME_N (derived folders renumber the frames); the region row is defined for all frames (A3) and SUMMARY.md says so"
 fi
 if { want score || [ "$STAGE" = all ]; } && [ -f "$REGIONS" ] && [ "$FRAME_N" = all ]; then
-  RM_LIST=$OUT/refmask_list.txt; mkdir -p "$OUT/refmasks"
-  if python3 -m eval.realsession_idmatch refmask-list --fetch "$OUT/fetch" --items "$ITEMS" --scans "$SCANS" "${PLATES_ARG[@]}" --scans-root "$SCANS_ROOT" --regions "$REGIONS" > "$RM_LIST" 2> "$OUT/refmask_list.err"; then
-    RM_MISSING=0; while IFS= read -r f; do [ -f "$OUT/refmasks/$f" ] || RM_MISSING=1; done < "$RM_LIST"
-    if [ ! -s "$RM_LIST" ]; then log "step 8b (A5): no scan has a valid annotation with a result file: no label map to fetch"
-    elif [ "$RM_MISSING" = 0 ]; then log "step 8b (A5): the $(wc -l < "$RM_LIST") reference-frame label maps are already in $OUT/refmasks"
-    elif rssh "cd $REMOTE && tar -c --ignore-failed-read -T - 2>/dev/null" < "$RM_LIST" 2>"$OUT/refmask_fetch.err" | tar -x -C "$OUT/refmasks" 2>>"$OUT/refmask_fetch.err"; then
-      log "step 8b (A5): fetched $(find "$OUT/refmasks" -type f | wc -l) of $(wc -l < "$RM_LIST") reference-frame label maps into $OUT/refmasks"
-    else log "WARNING (A5): the reference-frame label maps could not be fetched ($(head -c 160 "$OUT/refmask_fetch.err" 2>/dev/null)); the region row will say which scans have none"; fi
-  else log "WARNING (A5): could not list the label maps to fetch ($(head -c 200 "$OUT/refmask_list.err")); the region row will say so"; fi
+  mkdir -p "$OUT/refmasks"
+  # fetch_refs KIND WHAT TAG [extra refmask-list options]: the remote paths `refmask-list --kind KIND` names, one tar stream over the same ssh form, skipped when every file is here already.  Never blocking.
+  fetch_refs() {
+    local kind=$1 what=$2 tag=$3 list=$OUT/refmask_list_$1.txt missing=0 got=0 f; shift 3
+    if python3 -m eval.realsession_idmatch refmask-list --kind "$kind" "$@" --fetch "$OUT/fetch" --items "$ITEMS" --scans "$SCANS" "${PLATES_ARG[@]}" --scans-root "$SCANS_ROOT" --regions "$REGIONS" > "$list" 2> "$OUT/refmask_list_$kind.err"; then
+      while IFS= read -r f; do if [ -f "$OUT/refmasks/$f" ]; then got=$((got + 1)); else missing=1; fi; done < "$list"
+      if [ ! -s "$list" ]; then log "step 8b ($tag): no $what to fetch (no scan has a valid annotation with a result file that needs one)"
+      elif [ "$missing" = 0 ]; then log "step 8b ($tag): the $(wc -l < "$list") $what are already in $OUT/refmasks"
+      elif rssh "cd $REMOTE && tar -c --ignore-failed-read -T - 2>/dev/null" < "$list" 2>"$OUT/refmask_fetch_$kind.err" | tar -x -C "$OUT/refmasks" 2>>"$OUT/refmask_fetch_$kind.err"; then
+        got=0; while IFS= read -r f; do [ -f "$OUT/refmasks/$f" ] && got=$((got + 1)); done < "$list"
+        log "step 8b ($tag): fetched $got of $(wc -l < "$list") $what into $OUT/refmasks"
+      else log "WARNING ($tag): the $what could not be fetched ($(head -c 160 "$OUT/refmask_fetch_$kind.err" 2>/dev/null)); the region row will say which scans have none"; fi
+    else log "WARNING ($tag): could not list the $what to fetch ($(head -c 200 "$OUT/refmask_list_$kind.err")); the region row will say so"; fi
+  }
+  fetch_refs masks "reference-frame label maps" A5
+  # amendment A5.2: the lift files (the items' 3-D points) of the runs in which a food is missing under A5, judged from the label maps just fetched; about 1 MB each
+  fetch_refs lifts "lift files" A5.2 --refmasks "$OUT/refmasks"
 fi
 # ---- 9 score
 if want score || [ "$STAGE" = all ]; then

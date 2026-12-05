@@ -1,0 +1,17 @@
+order,scene,gid,true_name,G_item,ZF_outcome,ZF_item,agrees_with_G,top_points,second_points,status
+masks-first,s992210,1,tomato,5,matched,5,1,597,7,assigned
+masks-first,s992210,2,tomato slice,2,matched,2,1,767,0,assigned
+masks-first,s992210,3,crab cake,3,matched,3,1,2108,612,assigned
+masks-first,s992210,4,falafel,1,matched,1,1,773,0,assigned
+masks-first,s992228,2,crab cake,4,missing,,,1629,851,"stays missing: the best item has 1629 points, less than 2 times the runner-up's 851"
+masks-first,s992243,1,crab cake,1,matched,1,1,1190,211,assigned
+masks-first,s992243,3,tomato,4,matched,4,1,831,1,assigned
+masks-first,s992243,4,kiwi,2,matched,2,1,602,0,assigned
+automatic,s992210,1,tomato,5,matched,5,1,620,5,assigned
+automatic,s992210,2,tomato slice,2,matched,2,1,838,0,assigned
+automatic,s992210,3,crab cake,3,matched,3,1,1999,639,assigned
+automatic,s992210,4,falafel,1,matched,1,1,795,0,assigned
+automatic,s992228,2,crab cake,4,matched,4,1,371,3,assigned
+automatic,s992243,1,crab cake,1,matched,1,1,1172,198,assigned
+automatic,s992243,3,tomato,4,matched,4,1,807,1,assigned
+automatic,s992243,4,kiwi,2,matched,2,1,621,0,assigned

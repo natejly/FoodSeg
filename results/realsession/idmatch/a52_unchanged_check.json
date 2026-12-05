@@ -1,0 +1,24 @@
+{
+ "cells_old": 762,
+ "cells_new": 762,
+ "keys_equal": true,
+ "old_columns": 17,
+ "new_columns_added": [
+  "ZF_item",
+  "ZF_outcome",
+  "ZF_via",
+  "ZF_err",
+  "P_item",
+  "P_top",
+  "P_second"
+ ],
+ "old_columns_in_the_same_order": true,
+ "cells_with_a_changed_old_column": 0,
+ "summary_quantities_added": 56,
+ "summary_quantities_changed_or_removed": [],
+ "files_identical": {
+  "val_scene_status.csv": true,
+  "val_gt_clicks.csv": true
+ },
+ "pass": true
+}

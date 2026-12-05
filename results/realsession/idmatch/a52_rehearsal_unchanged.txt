@@ -1,0 +1,36 @@
+# A5.2 rehearsal check: the region row of the two real rehearsal scans scored again with the A5.2 code (the lift files of both orders are in the cache) against the files committed with A6 (ed81324f)
+# command (repo root): PYTHONPATH=pipeline python3 -m eval.realsession_driver score --items data/real_session/sample2/items.csv --scans data/real_session/sample2/scans.csv --scans-root /home/nate/Thesis/lidarsim_data/real2 --fetch /home/nate/data/foodseg_main/realready/sample_session2/out/fetch --rehearsal --regions results/realsession/idmatch/regions_rehearsal.csv --refmasks /home/nate/data/foodseg_main/idmatch/cache/real/refmasks --out NEW --label 'rehearsal sample session (two real scans)'
+# NEW/tables_region and NEW/idmatch against results/realsession/idmatch/rehearsal as committed at ed81324f; the code of the comparison follows
+#   import json, csv, sys
+#   old, new = sys.argv[1:3]
+#   ok = True
+#   for fam in ('frozen', 'shipped'):
+#       for o in ('automatic', 'masks-first'):
+#           for f in ('tables.json', 'tables.md'):
+#               same = open(f'{new}/tables_region/{fam}/{o}/{f}', 'rb').read() == open(f'{old}/tables_region/{fam}/{o}/{f}', 'rb').read()
+#               print('region', f, fam, o, 'identical' if same else 'DIFFERENT'); ok &= same
+#   co = list(csv.DictReader(open(f'{old}/idmatch/cells.csv'))); cn = list(csv.DictReader(open(f'{new}/idmatch/cells.csv')))
+#   oc, nc = list(co[0]), list(cn[0])
+#   changed = sum(1 for a, b in zip(co, cn) if any(a[c] != b[c] for c in oc))
+#   print('idmatch/cells.csv:', len(co), 'cells before,', len(cn), 'now; columns added', [c for c in nc if c not in oc], '; old columns in the same order', [c for c in nc if c in oc] == oc, '; cells with a changed old column', changed, '; region_via values', sorted({r['region_via'] for r in cn}))
+#   ok &= len(co) == len(cn) and [c for c in nc if c in oc] == oc and changed == 0
+#   so, sn = json.load(open(f'{old}/idmatch/summary.json')), json.load(open(f'{new}/idmatch/summary.json'))
+#   for comb in so['combinations']:
+#       a, b = so['combinations'][comb], sn['combinations'][comb]
+#       same = a['region'] == b['region'] and a['registered_same_scans'] == b['registered_same_scans'] and all(a['counts'][m][k] == b['counts'][m][k] for m in a['counts'] for k in a['counts'][m]) and a['excluded'] == b['excluded']
+#       print(comb, ': region and registered statistics and the old counts equal:', same, '; fallback block', b['fallback']); ok &= same
+#   print('RESULT', 'PASS' if ok else 'FAIL')
+region tables.json frozen automatic identical
+region tables.md frozen automatic identical
+region tables.json frozen masks-first identical
+region tables.md frozen masks-first identical
+region tables.json shipped automatic identical
+region tables.md shipped automatic identical
+region tables.json shipped masks-first identical
+region tables.md shipped masks-first identical
+idmatch/cells.csv: 16 cells before, 16 now; columns added ['region_via'] ; old columns in the same order True ; cells with a changed old column 0 ; region_via values ['mask']
+frozen / automatic : region and registered statistics and the old counts equal: True ; fallback block {'foods_missing_under_a5': 0, 'assigned': 0, 'ambiguous': 0, 'not_applicable_scans': {}, 'stays_missing': 0}
+frozen / masks-first : region and registered statistics and the old counts equal: True ; fallback block {'foods_missing_under_a5': 0, 'assigned': 0, 'ambiguous': 0, 'not_applicable_scans': {}, 'stays_missing': 0}
+shipped / automatic : region and registered statistics and the old counts equal: True ; fallback block {'foods_missing_under_a5': 0, 'assigned': 0, 'ambiguous': 0, 'not_applicable_scans': {}, 'stays_missing': 0}
+shipped / masks-first : region and registered statistics and the old counts equal: True ; fallback block {'foods_missing_under_a5': 0, 'assigned': 0, 'ambiguous': 0, 'not_applicable_scans': {}, 'stays_missing': 0}
+RESULT PASS

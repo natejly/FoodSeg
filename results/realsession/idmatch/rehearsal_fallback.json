@@ -1,0 +1,145 @@
+{
+ "cells": 16,
+ "stats": {
+  "foods": 16,
+  "missing_under_a5": 0,
+  "assigned_by_projection": 0,
+  "earlier_changed": 0,
+  "mask_claims": 16,
+  "projection_agrees_with_mask": 16,
+  "projection_differs_from_mask": 0,
+  "projection_no_assignment": 0,
+  "registered_agrees_with_region": 16
+ },
+ "label_agreement": [
+  {
+   "combination": "frozen / automatic",
+   "scan_folder": "20261017_212836_scan",
+   "item": 1,
+   "n_points": 4461,
+   "own": 0.7505043712172159,
+   "background": 0.04371217215870881
+  },
+  {
+   "combination": "frozen / automatic",
+   "scan_folder": "20261017_212836_scan",
+   "item": 2,
+   "n_points": 8860,
+   "own": 0.7969525959367946,
+   "background": 0.017494356659142212
+  },
+  {
+   "combination": "frozen / automatic",
+   "scan_folder": "20261017_213105_scan",
+   "item": 1,
+   "n_points": 7943,
+   "own": 0.8971421377313358,
+   "background": 0.0692433589323933
+  },
+  {
+   "combination": "frozen / automatic",
+   "scan_folder": "20261017_213105_scan",
+   "item": 2,
+   "n_points": 4172,
+   "own": 0.9053211888782359,
+   "background": 0.04314477468839885
+  },
+  {
+   "combination": "frozen / masks-first",
+   "scan_folder": "20261017_212836_scan",
+   "item": 1,
+   "n_points": 4387,
+   "own": 0.7608844312742192,
+   "background": 0.04376567130157283
+  },
+  {
+   "combination": "frozen / masks-first",
+   "scan_folder": "20261017_212836_scan",
+   "item": 2,
+   "n_points": 8681,
+   "own": 0.8082018200668126,
+   "background": 0.017624697615482087
+  },
+  {
+   "combination": "frozen / masks-first",
+   "scan_folder": "20261017_213105_scan",
+   "item": 1,
+   "n_points": 8209,
+   "own": 0.8689243513217201,
+   "background": 0.059812401023267146
+  },
+  {
+   "combination": "frozen / masks-first",
+   "scan_folder": "20261017_213105_scan",
+   "item": 2,
+   "n_points": 4214,
+   "own": 0.8566682486948267,
+   "background": 0.03345989558614143
+  },
+  {
+   "combination": "shipped / automatic",
+   "scan_folder": "20261017_212836_scan",
+   "item": 1,
+   "n_points": 4461,
+   "own": 0.7505043712172159,
+   "background": 0.04371217215870881
+  },
+  {
+   "combination": "shipped / automatic",
+   "scan_folder": "20261017_212836_scan",
+   "item": 2,
+   "n_points": 8860,
+   "own": 0.7969525959367946,
+   "background": 0.017494356659142212
+  },
+  {
+   "combination": "shipped / automatic",
+   "scan_folder": "20261017_213105_scan",
+   "item": 1,
+   "n_points": 7943,
+   "own": 0.8971421377313358,
+   "background": 0.0692433589323933
+  },
+  {
+   "combination": "shipped / automatic",
+   "scan_folder": "20261017_213105_scan",
+   "item": 2,
+   "n_points": 4172,
+   "own": 0.9053211888782359,
+   "background": 0.04314477468839885
+  },
+  {
+   "combination": "shipped / masks-first",
+   "scan_folder": "20261017_212836_scan",
+   "item": 1,
+   "n_points": 4387,
+   "own": 0.7608844312742192,
+   "background": 0.04376567130157283
+  },
+  {
+   "combination": "shipped / masks-first",
+   "scan_folder": "20261017_212836_scan",
+   "item": 2,
+   "n_points": 8681,
+   "own": 0.8082018200668126,
+   "background": 0.017624697615482087
+  },
+  {
+   "combination": "shipped / masks-first",
+   "scan_folder": "20261017_213105_scan",
+   "item": 1,
+   "n_points": 8209,
+   "own": 0.8689243513217201,
+   "background": 0.059812401023267146
+  },
+  {
+   "combination": "shipped / masks-first",
+   "scan_folder": "20261017_213105_scan",
+   "item": 2,
+   "n_points": 4214,
+   "own": 0.8566682486948267,
+   "background": 0.03345989558614143
+  }
+ ],
+ "file_problems": []
+}

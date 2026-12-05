@@ -31,6 +31,10 @@ Decision log read: `/home/nate/Thesis/COORDINATION.md`.
 
 Per-scan log: `per_scan_log.md` / `.csv` (frames, coverage summary, guided or free, refinement accepted or refused, estimator, names, volume, mass, kcal in every combination); items of every combination: `per_item_all.csv`.
 
+## Items of non-positive volume (amendment A6)
+
+No pipeline item has a volume that is not a positive finite number (a volume that is zero, negative, absent, NaN or infinite): the rule of A6 changed nothing in this session. `nonpositive_items.csv` is empty.
+
 ## Three-volume readout (amendment A3 point 6; secondary, descriptive, no claim)
 
 **NOT PRODUCED:** the fetched folder has no `tv/` (stage `rs_tv` of the chain did not run or left no file). Nothing else of the session depends on it; the report says so.
@@ -57,15 +61,15 @@ Annotation file `results/realsession/idmatch/regions_rehearsal.csv`, sha256 `99f
 | shipped / automatic | 2 / 2 | 8.18 / 8.18 (+0.00) | 8.18 / 8.18 (+0.00) | 8.18 / 8.18 (+0.00) | +8.18 / +8.18 (+0.00) |
 | shipped / masks-first | 2 / 2 | 7.08 / 7.08 (+0.00) | 7.08 / 7.08 (+0.00) | 7.08 / 7.08 (+0.00) | +7.08 / +7.08 (+0.00) |
 
-| pipeline / order | mode | scans | foods | matched | missing | ambiguous | merged items (mL) | extra items (mL) | cells whose item differs (swap / one-sided) | foods affected |
+| pipeline / order | mode | scans | foods | matched (by projection, A5.2) | missing (under A5, masks only) | still missing / ambiguous (A5.2) | merged items (mL) | extra items (mL) | cells whose item differs (swap / one-sided) | foods affected |
 |---|---|---|---|---|---|---|---|---|---|---|
-| frozen / automatic | guided | 1 | 2 | 2 | 0 | 0 | 0 (0.0) | 0 (0.0) | 0 (0 / 0) | 0 |
-| frozen / automatic | free | 1 | 2 | 2 | 0 | 0 | 0 (0.0) | 0 (0.0) | 0 (0 / 0) | 0 |
-| frozen / masks-first | guided | 1 | 2 | 2 | 0 | 0 | 0 (0.0) | 0 (0.0) | 0 (0 / 0) | 0 |
-| frozen / masks-first | free | 1 | 2 | 2 | 0 | 0 | 0 (0.0) | 0 (0.0) | 0 (0 / 0) | 0 |
-| shipped / automatic | guided | 1 | 2 | 2 | 0 | 0 | 0 (0.0) | 0 (0.0) | 0 (0 / 0) | 0 |
-| shipped / automatic | free | 1 | 2 | 2 | 0 | 0 | 0 (0.0) | 0 (0.0) | 0 (0 / 0) | 0 |
-| shipped / masks-first | guided | 1 | 2 | 2 | 0 | 0 | 0 (0.0) | 0 (0.0) | 0 (0 / 0) | 0 |
-| shipped / masks-first | free | 1 | 2 | 2 | 0 | 0 | 0 (0.0) | 0 (0.0) | 0 (0 / 0) | 0 |
+| frozen / automatic | guided | 1 | 2 | 2 (0) | 0 | 0 / 0 | 0 (0.0) | 0 (0.0) | 0 (0 / 0) | 0 |
+| frozen / automatic | free | 1 | 2 | 2 (0) | 0 | 0 / 0 | 0 (0.0) | 0 (0.0) | 0 (0 / 0) | 0 |
+| frozen / masks-first | guided | 1 | 2 | 2 (0) | 0 | 0 / 0 | 0 (0.0) | 0 (0.0) | 0 (0 / 0) | 0 |
+| frozen / masks-first | free | 1 | 2 | 2 (0) | 0 | 0 / 0 | 0 (0.0) | 0 (0.0) | 0 (0 / 0) | 0 |
+| shipped / automatic | guided | 1 | 2 | 2 (0) | 0 | 0 / 0 | 0 (0.0) | 0 (0.0) | 0 (0 / 0) | 0 |
+| shipped / automatic | free | 1 | 2 | 2 (0) | 0 | 0 / 0 | 0 (0.0) | 0 (0.0) | 0 (0 / 0) | 0 |
+| shipped / masks-first | guided | 1 | 2 | 2 (0) | 0 | 0 / 0 | 0 (0.0) | 0 (0.0) | 0 (0 / 0) | 0 |
+| shipped / masks-first | free | 1 | 2 | 2 (0) | 0 | 0 / 0 | 0 (0.0) | 0 (0.0) | 0 (0 / 0) | 0 |
 
 Cells, tables of every combination and the full report: `idmatch/cells.csv`, `idmatch/IDMATCH.md`, `tables_region/<pipeline>/<order>/tables.md`.

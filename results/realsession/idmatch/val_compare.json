@@ -35,6 +35,12 @@
       "scenes": 38,
       "swaps": 91,
       "one_sided": 7
+     },
+     "ZF_vs_G": {
+      "items": 0,
+      "scenes": 0,
+      "swaps": 0,
+      "one_sided": 0
      }
     },
     "R_vs_G_by_route": {
@@ -92,6 +98,27 @@
       "hi": 0.0
      }
     },
+    "ZF": {
+     "assigned": 361,
+     "not_assigned": 0,
+     "median_abs": 9.378412354948336,
+     "mean_signed": 3.741171017592695,
+     "median_abs_misses_as_100": 9.378412354948336,
+     "mean_signed_misses_as_minus100": 3.741171017592695,
+     "vs_G_common_items": 361,
+     "median_abs_minus_G": {
+      "n": 361,
+      "est": 0.0,
+      "lo": 0.0,
+      "hi": 0.0
+     },
+     "mean_signed_minus_G": {
+      "n": 361,
+      "est": 0.0,
+      "lo": 0.0,
+      "hi": 0.0
+     }
+    },
     "G_on_R_items": {
      "items": 361,
      "median_abs": 9.378412354948336,
@@ -101,6 +128,11 @@
      "items": 354,
      "median_abs": 9.387357858607807,
      "mean_signed": 3.913856217909863
+    },
+    "G_on_ZF_items": {
+     "items": 361,
+     "median_abs": 9.378412354948336,
+     "mean_signed": 3.741171017592695
     },
     "Z_minus_R": {
      "items": 354,
@@ -133,6 +165,41 @@
      "same item": 354,
      "Z missing": 7
     },
+    "ZF_outcomes": {
+     "matched": 361,
+     "missing": 0,
+     "ambiguous": 0
+    },
+    "ZF_against_G": {
+     "same item": 361
+    },
+    "fallback": {
+     "foods": 361,
+     "missing_under_A5": 7,
+     "assigned": 7,
+     "ambiguous": 0,
+     "still_missing": 0,
+     "assigned_agree_with_G": 7,
+     "assigned_differ_from_G": 0,
+     "assigned_G_has_no_item": 0,
+     "earlier_assignments_changed": 0,
+     "scenes_with_a_missing_food": [
+      "s992210",
+      "s992243"
+     ],
+     "scenes_where_the_fallback_was_not_applied": []
+    },
+    "projection_only": {
+     "foods_with_a_mask_claim": 354,
+     "no_readable_input": 0,
+     "agree_with_mask_claim": 341,
+     "differ_from_mask_claim": 0,
+     "no_assignment": 13,
+     "agree_with_G": 341,
+     "differ_from_G": 0
+    },
+    "zf_merged_items": 0,
+    "zf_extra_items": 0,
     "R_vs_G_plates_changed": 36
    },
    "B_distinct": {
@@ -157,6 +224,12 @@
       "scenes": 18,
       "swaps": 32,
       "one_sided": 7
+     },
+     "ZF_vs_G": {
+      "items": 0,
+      "scenes": 0,
+      "swaps": 0,
+      "one_sided": 0
      }
     },
     "R_vs_G_by_route": {
@@ -214,6 +287,27 @@
       "hi": 0.0
      }
     },
+    "ZF": {
+     "assigned": 234,
+     "not_assigned": 0,
+     "median_abs": 8.987544683276795,
+     "mean_signed": 4.242318485911936,
+     "median_abs_misses_as_100": 8.987544683276795,
+     "mean_signed_misses_as_minus100": 4.242318485911936,
+     "vs_G_common_items": 234,
+     "median_abs_minus_G": {
+      "n": 234,
+      "est": 0.0,
+      "lo": 0.0,
+      "hi": 0.0
+     },
+     "mean_signed_minus_G": {
+      "n": 234,
+      "est": 0.0,
+      "lo": 0.0,
+      "hi": 0.0
+     }
+    },
     "G_on_R_items": {
      "items": 234,
      "median_abs": 8.987544683276795,
@@ -223,6 +317,11 @@
      "items": 227,
      "median_abs": 9.144198925776802,
      "mean_signed": 4.527069997764412
+    },
+    "G_on_ZF_items": {
+     "items": 234,
+     "median_abs": 8.987544683276795,
+     "mean_signed": 4.242318485911936
     },
     "Z_minus_R": {
      "items": 227,
@@ -255,6 +354,41 @@
      "same item": 227,
      "Z missing": 7
     },
+    "ZF_outcomes": {
+     "matched": 234,
+     "missing": 0,
+     "ambiguous": 0
+    },
+    "ZF_against_G": {
+     "same item": 234
+    },
+    "fallback": {
+     "foods": 234,
+     "missing_under_A5": 7,
+     "assigned": 7,
+     "ambiguous": 0,
+     "still_missing": 0,
+     "assigned_agree_with_G": 7,
+     "assigned_differ_from_G": 0,
+     "assigned_G_has_no_item": 0,
+     "earlier_assignments_changed": 0,
+     "scenes_with_a_missing_food": [
+      "s992210",
+      "s992243"
+     ],
+     "scenes_where_the_fallback_was_not_applied": []
+    },
+    "projection_only": {
+     "foods_with_a_mask_claim": 227,
+     "no_readable_input": 0,
+     "agree_with_mask_claim": 216,
+     "differ_from_mask_claim": 0,
+     "no_assignment": 11,
+     "agree_with_G": 216,
+     "differ_from_G": 0
+    },
+    "zf_merged_items": 0,
+    "zf_extra_items": 0,
     "R_vs_G_plates_changed": 16
    },
    "C_all_scenes_Z_only": {
@@ -279,6 +413,12 @@
       "scenes": 42,
       "swaps": 98,
       "one_sided": 8
+     },
+     "ZF_vs_G": {
+      "items": 1,
+      "scenes": 1,
+      "swaps": 0,
+      "one_sided": 1
      }
     },
     "R_vs_G_by_route": {
@@ -336,6 +476,27 @@
       "hi": 0.0
      }
     },
+    "ZF": {
+     "assigned": 380,
+     "not_assigned": 1,
+     "median_abs": 9.928925766686334,
+     "mean_signed": 1.042763332585188,
+     "median_abs_misses_as_100": 9.972567599705737,
+     "mean_signed_misses_as_minus100": 0.7775592293500562,
+     "vs_G_common_items": 380,
+     "median_abs_minus_G": {
+      "n": 380,
+      "est": 0.0,
+      "lo": 0.0,
+      "hi": 0.0
+     },
+     "mean_signed_minus_G": {
+      "n": 380,
+      "est": 0.0,
+      "lo": 0.0,
+      "hi": 0.0
+     }
+    },
     "G_on_R_items": {
      "items": 381,
      "median_abs": 9.972567599705737,
@@ -345,6 +506,11 @@
      "items": 373,
      "median_abs": 9.972567599705737,
      "mean_signed": 1.1560118771353887
+    },
+    "G_on_ZF_items": {
+     "items": 380,
+     "median_abs": 9.928925766686334,
+     "mean_signed": 1.042763332585188
     },
     "Z_minus_R": {
      "items": 373,
@@ -377,7 +543,44 @@
     "Z_against_G": {
      "same item": 373,
      "Z missing": 8
-    }
+    },
+    "ZF_outcomes": {
+     "matched": 380,
+     "missing": 1,
+     "ambiguous": 0
+    },
+    "ZF_against_G": {
+     "same item": 380,
+     "ZF missing": 1
+    },
+    "fallback": {
+     "foods": 381,
+     "missing_under_A5": 8,
+     "assigned": 7,
+     "ambiguous": 0,
+     "still_missing": 1,
+     "assigned_agree_with_G": 7,
+     "assigned_differ_from_G": 0,
+     "assigned_G_has_no_item": 0,
+     "earlier_assignments_changed": 0,
+     "scenes_with_a_missing_food": [
+      "s992210",
+      "s992228",
+      "s992243"
+     ],
+     "scenes_where_the_fallback_was_not_applied": []
+    },
+    "projection_only": {
+     "foods_with_a_mask_claim": 373,
+     "no_readable_input": 0,
+     "agree_with_mask_claim": 359,
+     "differ_from_mask_claim": 0,
+     "no_assignment": 14,
+     "agree_with_G": 359,
+     "differ_from_G": 0
+    },
+    "zf_merged_items": 0,
+    "zf_extra_items": 23
    },
    "flagged": [
     {
@@ -408,7 +611,17 @@
      "n_items_run": 12,
      "R_status": "scored"
     }
-   ]
+   ],
+   "projection_check": {
+    "items": 403,
+    "items_with_points": 403,
+    "own_share_median": 0.7081002693184172,
+    "own_share_p10": 0.3815825192731466,
+    "own_share_p90": 0.8803917294098239,
+    "own_share_min": 0.0,
+    "background_share_median": 0.0467101958814666,
+    "items_with_own_share_at_least_half": 344
+   }
   },
   "automatic": {
    "input_scenes": 95,
@@ -437,6 +650,12 @@
       "scenes": 37,
       "swaps": 87,
       "one_sided": 8
+     },
+     "ZF_vs_G": {
+      "items": 0,
+      "scenes": 0,
+      "swaps": 0,
+      "one_sided": 0
      }
     },
     "R_vs_G_by_route": {
@@ -494,6 +713,27 @@
       "hi": 0.0
      }
     },
+    "ZF": {
+     "assigned": 374,
+     "not_assigned": 0,
+     "median_abs": 9.364677479729806,
+     "mean_signed": 2.964468806528448,
+     "median_abs_misses_as_100": 9.364677479729806,
+     "mean_signed_misses_as_minus100": 2.964468806528448,
+     "vs_G_common_items": 374,
+     "median_abs_minus_G": {
+      "n": 374,
+      "est": 0.0,
+      "lo": 0.0,
+      "hi": 0.0
+     },
+     "mean_signed_minus_G": {
+      "n": 374,
+      "est": 0.0,
+      "lo": 0.0,
+      "hi": 0.0
+     }
+    },
     "G_on_R_items": {
      "items": 374,
      "median_abs": 9.364677479729806,
@@ -503,6 +743,11 @@
      "items": 366,
      "median_abs": 9.373675892166396,
      "mean_signed": 3.1029909864754552
+    },
+    "G_on_ZF_items": {
+     "items": 374,
+     "median_abs": 9.364677479729806,
+     "mean_signed": 2.964468806528448
     },
     "Z_minus_R": {
      "items": 366,
@@ -535,6 +780,42 @@
      "same item": 366,
      "Z missing": 8
     },
+    "ZF_outcomes": {
+     "matched": 374,
+     "missing": 0,
+     "ambiguous": 0
+    },
+    "ZF_against_G": {
+     "same item": 374
+    },
+    "fallback": {
+     "foods": 374,
+     "missing_under_A5": 8,
+     "assigned": 8,
+     "ambiguous": 0,
+     "still_missing": 0,
+     "assigned_agree_with_G": 8,
+     "assigned_differ_from_G": 0,
+     "assigned_G_has_no_item": 0,
+     "earlier_assignments_changed": 0,
+     "scenes_with_a_missing_food": [
+      "s992210",
+      "s992228",
+      "s992243"
+     ],
+     "scenes_where_the_fallback_was_not_applied": []
+    },
+    "projection_only": {
+     "foods_with_a_mask_claim": 366,
+     "no_readable_input": 0,
+     "agree_with_mask_claim": 353,
+     "differ_from_mask_claim": 0,
+     "no_assignment": 13,
+     "agree_with_G": 353,
+     "differ_from_G": 0
+    },
+    "zf_merged_items": 0,
+    "zf_extra_items": 0,
     "R_vs_G_plates_changed": 35
    },
    "B_distinct": {
@@ -559,6 +840,12 @@
       "scenes": 15,
       "swaps": 25,
       "one_sided": 8
+     },
+     "ZF_vs_G": {
+      "items": 0,
+      "scenes": 0,
+      "swaps": 0,
+      "one_sided": 0
      }
     },
     "R_vs_G_by_route": {
@@ -616,6 +903,27 @@
       "hi": 0.0
      }
     },
+    "ZF": {
+     "assigned": 251,
+     "not_assigned": 0,
+     "median_abs": 9.285197745777339,
+     "mean_signed": 3.7928796924486763,
+     "median_abs_misses_as_100": 9.285197745777339,
+     "mean_signed_misses_as_minus100": 3.7928796924486763,
+     "vs_G_common_items": 251,
+     "median_abs_minus_G": {
+      "n": 251,
+      "est": 0.0,
+      "lo": 0.0,
+      "hi": 0.0
+     },
+     "mean_signed_minus_G": {
+      "n": 251,
+      "est": 0.0,
+      "lo": 0.0,
+      "hi": 0.0
+     }
+    },
     "G_on_R_items": {
      "items": 251,
      "median_abs": 9.285197745777339,
@@ -625,6 +933,11 @@
      "items": 243,
      "median_abs": 9.357362719443987,
      "mean_signed": 4.028790823921789
+    },
+    "G_on_ZF_items": {
+     "items": 251,
+     "median_abs": 9.285197745777339,
+     "mean_signed": 3.7928796924486763
     },
     "Z_minus_R": {
      "items": 243,
@@ -657,6 +970,42 @@
      "same item": 243,
      "Z missing": 8
     },
+    "ZF_outcomes": {
+     "matched": 251,
+     "missing": 0,
+     "ambiguous": 0
+    },
+    "ZF_against_G": {
+     "same item": 251
+    },
+    "fallback": {
+     "foods": 251,
+     "missing_under_A5": 8,
+     "assigned": 8,
+     "ambiguous": 0,
+     "still_missing": 0,
+     "assigned_agree_with_G": 8,
+     "assigned_differ_from_G": 0,
+     "assigned_G_has_no_item": 0,
+     "earlier_assignments_changed": 0,
+     "scenes_with_a_missing_food": [
+      "s992210",
+      "s992228",
+      "s992243"
+     ],
+     "scenes_where_the_fallback_was_not_applied": []
+    },
+    "projection_only": {
+     "foods_with_a_mask_claim": 243,
+     "no_readable_input": 0,
+     "agree_with_mask_claim": 232,
+     "differ_from_mask_claim": 0,
+     "no_assignment": 11,
+     "agree_with_G": 232,
+     "differ_from_G": 0
+    },
+    "zf_merged_items": 0,
+    "zf_extra_items": 0,
     "R_vs_G_plates_changed": 13
    },
    "C_all_scenes_Z_only": {
@@ -681,6 +1030,12 @@
       "scenes": 39,
       "swaps": 92,
       "one_sided": 8
+     },
+     "ZF_vs_G": {
+      "items": 1,
+      "scenes": 1,
+      "swaps": 1,
+      "one_sided": 0
      }
     },
     "R_vs_G_by_route": {
@@ -738,6 +1093,27 @@
       "hi": 0.0
      }
     },
+    "ZF": {
+     "assigned": 381,
+     "not_assigned": 0,
+     "median_abs": 9.62209922552662,
+     "mean_signed": 2.486723065846963,
+     "median_abs_misses_as_100": 9.62209922552662,
+     "mean_signed_misses_as_minus100": 2.486723065846963,
+     "vs_G_common_items": 381,
+     "median_abs_minus_G": {
+      "n": 381,
+      "est": 0.0,
+      "lo": 0.0,
+      "hi": 0.0
+     },
+     "mean_signed_minus_G": {
+      "n": 381,
+      "est": -0.1417343024720883,
+      "lo": -0.4414231818136165,
+      "hi": 0.0
+     }
+    },
     "G_on_R_items": {
      "items": 381,
      "median_abs": 9.62209922552662,
@@ -747,6 +1123,11 @@
      "items": 373,
      "median_abs": 9.651332888695338,
      "mean_signed": 2.757173256670069
+    },
+    "G_on_ZF_items": {
+     "items": 381,
+     "median_abs": 9.62209922552662,
+     "mean_signed": 2.6284573683190513
     },
     "Z_minus_R": {
      "items": 373,
@@ -780,7 +1161,44 @@
      "same item": 372,
      "Z missing": 8,
      "Z another item": 1
-    }
+    },
+    "ZF_outcomes": {
+     "matched": 381,
+     "missing": 0,
+     "ambiguous": 0
+    },
+    "ZF_against_G": {
+     "same item": 380,
+     "ZF another item": 1
+    },
+    "fallback": {
+     "foods": 381,
+     "missing_under_A5": 8,
+     "assigned": 8,
+     "ambiguous": 0,
+     "still_missing": 0,
+     "assigned_agree_with_G": 8,
+     "assigned_differ_from_G": 0,
+     "assigned_G_has_no_item": 0,
+     "earlier_assignments_changed": 0,
+     "scenes_with_a_missing_food": [
+      "s992210",
+      "s992228",
+      "s992243"
+     ],
+     "scenes_where_the_fallback_was_not_applied": []
+    },
+    "projection_only": {
+     "foods_with_a_mask_claim": 373,
+     "no_readable_input": 0,
+     "agree_with_mask_claim": 359,
+     "differ_from_mask_claim": 0,
+     "no_assignment": 14,
+     "agree_with_G": 359,
+     "differ_from_G": 0
+    },
+    "zf_merged_items": 0,
+    "zf_extra_items": 10
    },
    "flagged": [
     {
@@ -825,7 +1243,17 @@
      "n_items_run": 13,
      "R_status": "scored"
     }
-   ]
+   ],
+   "projection_check": {
+    "items": 391,
+    "items_with_points": 391,
+    "own_share_median": 0.7054299697040317,
+    "own_share_p10": 0.4468344155844156,
+    "own_share_p90": 0.8804721030042918,
+    "own_share_min": 0.0,
+    "background_share_median": 0.04843304843304843,
+    "items_with_own_share_at_least_half": 346
+   }
   }
  },
  "replay_check": {

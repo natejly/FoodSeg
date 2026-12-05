@@ -20,16 +20,16 @@ Annotation file `results/realsession/idmatch/regions_rehearsal.csv`, sha256 `99f
 | shipped / automatic | 2 / 2 | 8.18 / 8.18 (+0.00) | 8.18 / 8.18 (+0.00) | 8.18 / 8.18 (+0.00) | +8.18 / +8.18 (+0.00) |
 | shipped / masks-first | 2 / 2 | 7.08 / 7.08 (+0.00) | 7.08 / 7.08 (+0.00) | 7.08 / 7.08 (+0.00) | +7.08 / +7.08 (+0.00) |
 
-| pipeline / order | mode | scans | foods | matched | missing | ambiguous | merged items (mL) | extra items (mL) | cells whose item differs (swap / one-sided) | foods affected |
+| pipeline / order | mode | scans | foods | matched (by projection, A5.2) | missing (under A5, masks only) | still missing / ambiguous (A5.2) | merged items (mL) | extra items (mL) | cells whose item differs (swap / one-sided) | foods affected |
 |---|---|---|---|---|---|---|---|---|---|---|
-| frozen / automatic | guided | 1 | 2 | 2 | 0 | 0 | 0 (0.0) | 0 (0.0) | 0 (0 / 0) | 0 |
-| frozen / automatic | free | 1 | 2 | 2 | 0 | 0 | 0 (0.0) | 0 (0.0) | 0 (0 / 0) | 0 |
-| frozen / masks-first | guided | 1 | 2 | 2 | 0 | 0 | 0 (0.0) | 0 (0.0) | 0 (0 / 0) | 0 |
-| frozen / masks-first | free | 1 | 2 | 2 | 0 | 0 | 0 (0.0) | 0 (0.0) | 0 (0 / 0) | 0 |
-| shipped / automatic | guided | 1 | 2 | 2 | 0 | 0 | 0 (0.0) | 0 (0.0) | 0 (0 / 0) | 0 |
-| shipped / automatic | free | 1 | 2 | 2 | 0 | 0 | 0 (0.0) | 0 (0.0) | 0 (0 / 0) | 0 |
-| shipped / masks-first | guided | 1 | 2 | 2 | 0 | 0 | 0 (0.0) | 0 (0.0) | 0 (0 / 0) | 0 |
-| shipped / masks-first | free | 1 | 2 | 2 | 0 | 0 | 0 (0.0) | 0 (0.0) | 0 (0 / 0) | 0 |
+| frozen / automatic | guided | 1 | 2 | 2 (0) | 0 | 0 / 0 | 0 (0.0) | 0 (0.0) | 0 (0 / 0) | 0 |
+| frozen / automatic | free | 1 | 2 | 2 (0) | 0 | 0 / 0 | 0 (0.0) | 0 (0.0) | 0 (0 / 0) | 0 |
+| frozen / masks-first | guided | 1 | 2 | 2 (0) | 0 | 0 / 0 | 0 (0.0) | 0 (0.0) | 0 (0 / 0) | 0 |
+| frozen / masks-first | free | 1 | 2 | 2 (0) | 0 | 0 / 0 | 0 (0.0) | 0 (0.0) | 0 (0 / 0) | 0 |
+| shipped / automatic | guided | 1 | 2 | 2 (0) | 0 | 0 / 0 | 0 (0.0) | 0 (0.0) | 0 (0 / 0) | 0 |
+| shipped / automatic | free | 1 | 2 | 2 (0) | 0 | 0 / 0 | 0 (0.0) | 0 (0.0) | 0 (0 / 0) | 0 |
+| shipped / masks-first | guided | 1 | 2 | 2 (0) | 0 | 0 / 0 | 0 (0.0) | 0 (0.0) | 0 (0 / 0) | 0 |
+| shipped / masks-first | free | 1 | 2 | 2 (0) | 0 | 0 / 0 | 0 (0.0) | 0 (0.0) | 0 (0 / 0) | 0 |
 
 Cells, tables of every combination and the full report: `idmatch/cells.csv`, `idmatch/IDMATCH.md`, `tables_region/<pipeline>/<order>/tables.md`.
 

@@ -1,0 +1,17 @@
+combination,scan_folder,food,food_name,reference_frame,mask_outcome,mask_item,zf_outcome,zf_item,zf_via,registered_item,projection_item,projection_top,projection_second
+frozen / automatic,20261017_212836_scan,P01a,kiwi,52,matched,1,matched,1,mask,1,1,1457,0
+frozen / automatic,20261017_212836_scan,P01b,sweet potato,52,matched,2,matched,2,mask,2,2,645,0
+frozen / automatic,20261017_213105_scan,P01a,kiwi,41,matched,2,matched,2,mask,2,2,974,0
+frozen / automatic,20261017_213105_scan,P01b,sweet potato,41,matched,1,matched,1,mask,1,1,739,0
+frozen / masks-first,20261017_212836_scan,P01a,kiwi,52,matched,1,matched,1,mask,1,1,1442,0
+frozen / masks-first,20261017_212836_scan,P01b,sweet potato,52,matched,2,matched,2,mask,2,2,638,0
+frozen / masks-first,20261017_213105_scan,P01a,kiwi,41,matched,2,matched,2,mask,2,2,913,0
+frozen / masks-first,20261017_213105_scan,P01b,sweet potato,41,matched,1,matched,1,mask,1,1,756,0
+shipped / automatic,20261017_212836_scan,P01a,kiwi,52,matched,1,matched,1,mask,1,1,1457,0
+shipped / automatic,20261017_212836_scan,P01b,sweet potato,52,matched,2,matched,2,mask,2,2,645,0
+shipped / automatic,20261017_213105_scan,P01a,kiwi,41,matched,2,matched,2,mask,2,2,974,0
+shipped / automatic,20261017_213105_scan,P01b,sweet potato,41,matched,1,matched,1,mask,1,1,739,0
+shipped / masks-first,20261017_212836_scan,P01a,kiwi,52,matched,1,matched,1,mask,1,1,1442,0
+shipped / masks-first,20261017_212836_scan,P01b,sweet potato,52,matched,2,matched,2,mask,2,2,638,0
+shipped / masks-first,20261017_213105_scan,P01a,kiwi,41,matched,2,matched,2,mask,2,2,913,0
+shipped / masks-first,20261017_213105_scan,P01b,sweet potato,41,matched,1,matched,1,mask,1,1,756,0

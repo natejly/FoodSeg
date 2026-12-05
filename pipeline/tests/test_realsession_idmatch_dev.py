@@ -119,18 +119,30 @@ def test_paired_difference_has_the_point_estimate_of_the_difference_and_a_reprod
     assert one["lo"] is None and one["est"] == pytest.approx(1.5)
 
 
-def _cell(scene, gid, g, r, z, vg=100.0, zo=None, route=None):
+_SAME = object()
+
+
+def _cell(scene, gid, g, r, z, vg=100.0, zo=None, route=None, zf=_SAME, zf_outcome=None, zf_via=None, p=None, p_top=None):
+    """one cell of `val_cells.csv`; ZF (A5.2) equals Z unless `zf` is given (the item, or None); P = the projection alone (item, top count)."""
     err = lambda i: None if i is None else {1: 10.0, 2: -20.0, 3: 5.0}[i]       # noqa: E731
-    return {"scene": scene, "gid": gid, "true_name": "x", "V_g": vg, "G_item": g, "R_item": r, "Z_item": z, "Z_outcome": zo or ("matched" if z is not None else "missing"), "Z_label": 1,
-            "route_R_vs_G": route, "G_err": err(g), "R_err": err(r), "Z_err": err(z)}
+    out_z = zo or ("matched" if z is not None else "missing")
+    zf_i = z if zf is _SAME else zf
+    out_zf = out_z if zf is _SAME else (zf_outcome or ("matched" if zf_i is not None else "missing"))
+    via = ("mask" if out_z != "missing" else None) if zf is _SAME else zf_via
+    return {"scene": scene, "gid": gid, "true_name": "x", "V_g": vg, "G_item": g, "R_item": r, "Z_item": z, "Z_outcome": out_z, "Z_label": 1,
+            "route_R_vs_G": route, "G_err": err(g), "R_err": err(r), "Z_err": err(z), "ZF_item": zf_i, "ZF_outcome": out_zf, "ZF_via": via, "ZF_err": err(zf_i),
+            "P_item": p, "P_top": p_top, "P_second": 0 if p_top is not None else None}
+
+
+def _rec(scene, cells, competing=False, merged=(), extra=(), z_status="ok", r_error=None, applied=False, zf_merged=(), zf_extra=()):
+    return {"scene": scene, "competing": competing, "cells": cells, "merged_items": list(merged), "extra_items": list(extra), "z_status": z_status, "R_error": r_error,
+            "fallback": {"applied": applied, "reason": "" if applied else "no missing food", "foods": {}}, "zf_merged_items": list(zf_merged), "zf_extra_items": list(zf_extra)}
 
 
 def test_summary_counts_differences_outcomes_and_the_split_of_extra_items():
-    recs = [{"scene": "a", "competing": True, "cells": [_cell("a", 1, 1, 2, 1, route="competing leftovers by volume"), _cell("a", 2, 2, 1, 2, route="competing leftovers by volume")],
-             "merged_items": [], "extra_items": [{"item": 9, "volume_ml": 4.0, "G_role": "absorbed fragment"}], "z_status": "ok", "R_error": None},
-            {"scene": "b", "competing": False, "cells": [_cell("b", 1, 3, 3, None, zo="missing"), _cell("b", 2, 1, 1, 1)],
-             "merged_items": [7], "extra_items": [{"item": 8, "volume_ml": 6.0, "G_role": "extra"}], "z_status": "ok", "R_error": None},
-            {"scene": "c", "competing": False, "cells": [_cell("c", 1, 2, None, None, zo="ambiguous")], "merged_items": [], "extra_items": [], "z_status": "no label map", "R_error": "math domain error"}]
+    recs = [_rec("a", [_cell("a", 1, 1, 2, 1, route="competing leftovers by volume"), _cell("a", 2, 2, 1, 2, route="competing leftovers by volume")], competing=True, extra=[{"item": 9, "volume_ml": 4.0, "G_role": "absorbed fragment"}]),
+            _rec("b", [_cell("b", 1, 3, 3, None, zo="missing"), _cell("b", 2, 1, 1, 1)], merged=[7], extra=[{"item": 8, "volume_ml": 6.0, "G_role": "extra"}]),
+            _rec("c", [_cell("c", 1, 2, None, None, zo="ambiguous")], z_status="no label map", r_error="math domain error")]
     s = V.summarize_population(recs, B=200, seed=1)
     assert s["scenes"] == 3 and s["items"] == 5 and s["scenes_with_competing_leftovers"] == 1
     assert s["differ"]["R_vs_G"] == {"items": 3, "scenes": 2, "swaps": 2, "one_sided": 1}                # a1, a2 swapped; c1 has no R item
@@ -141,6 +153,29 @@ def test_summary_counts_differences_outcomes_and_the_split_of_extra_items():
     assert s["G"]["assigned"] == 5 and s["R"]["assigned"] == 4 and s["Z"]["assigned"] == 3 and s["Z"]["not_assigned"] == 2
     assert s["Z"]["median_abs_misses_as_100"] == pytest.approx(float(np.median([10.0, 20.0, 10.0, 100.0, 100.0])))
     assert s["Z_against_G"] == {"same item": 3 - 0, "Z missing": 1, "Z ambiguous": 1}
+
+
+def test_the_summary_of_the_fallback_counts_assignments_agreement_and_changes_of_earlier_outcomes():
+    recs = [_rec("a", [_cell("a", 1, 1, 1, 1, p=1, p_top=200), _cell("a", 2, 2, 2, None, zo="missing", zf=2, zf_via="projection", p=2, p_top=300)], applied=True),           # a missing food assigned to G's item
+            _rec("b", [_cell("b", 1, 3, 3, None, zo="missing", zf=1, zf_via="projection", p=1, p_top=90), _cell("b", 2, 1, 1, 1, p=1, p_top=500)], applied=True),   # assigned to another item than G's
+            _rec("c", [_cell("c", 1, 2, 2, None, zo="missing"), _cell("c", 2, 1, 1, 1, p=3, p_top=70)], applied=True),                                         # stays missing; projection alone disagrees with a mask claim
+            _rec("d", [_cell("d", 1, None, None, None, zo="missing", zf=None, zf_via=None), _cell("d", 2, 1, 1, 1, p=None, p_top=40)], applied=False)]        # no lift file: not applied
+    recs[3]["cells"][0]["G_item"] = None
+    s = V.summarize_population(recs, B=100, seed=1)
+    f = s["fallback"]
+    assert (f["foods"], f["missing_under_A5"], f["assigned"], f["ambiguous"], f["still_missing"]) == (8, 4, 2, 0, 2)
+    assert (f["assigned_agree_with_G"], f["assigned_differ_from_G"], f["assigned_G_has_no_item"], f["earlier_assignments_changed"]) == (1, 1, 0, 0)
+    assert f["scenes_with_a_missing_food"] == ["a", "b", "c", "d"] and f["scenes_where_the_fallback_was_not_applied"] == ["d"]
+    assert s["ZF_outcomes"] == {"matched": 6, "missing": 2, "ambiguous": 0} and s["Z_outcomes"] == {"matched": 4, "missing": 4, "ambiguous": 0}
+    assert s["ZF"]["assigned"] == 6 and s["Z"]["assigned"] == 4 and s["differ"]["ZF_vs_G"] == {"items": 2, "scenes": 2, "swaps": 1, "one_sided": 1}        # b1 differs (swap); c1... G 2 vs none; d1 both none
+    po = s["projection_only"]
+    assert po["foods_with_a_mask_claim"] == 4 and po["agree_with_mask_claim"] == 2 and po["differ_from_mask_claim"] == 1 and po["no_assignment"] == 1 and po["no_readable_input"] == 0
+    # a food that A5 matched whose item changes under A5.2 is counted as a change of an earlier assignment
+    bad = [_rec("e", [_cell("e", 1, 1, 1, 1, zf=2, zf_via="projection", zf_outcome="matched")], applied=True)]
+    assert V.summarize_population(bad, B=50, seed=1)["fallback"]["earlier_assignments_changed"] == 1
+    mk = V.pop_table("t", s)
+    text = "\n".join(mk)
+    assert "ZF region identity + projection fallback (A5.2)" in text and "Fallback of amendment A5.2" in text and "the fallback assigns 2 by projection" in text
 
 
 def test_the_population_of_the_replay_has_the_same_tests_in_the_same_order():
@@ -209,6 +244,66 @@ def test_the_comparison_on_a_miniature_validation_set(tmp_path):
     assert "Z region identity" in md and "R registered matcher" in md and "G geometry" in md
     cells = list(csv.DictReader((out / "val_cells.csv").open()))
     assert len(cells) == 8 and {c["Z_outcome"] for c in cells} == {"matched", "missing"}
+
+
+def test_the_fallback_of_a5_2_assigns_the_foods_that_the_label_map_misses_and_changes_nothing_else(tmp_path):
+    from test_realsession_idmatch_fallback import blob, write_lift
+    cache, runs = tmp_path / "cache", tmp_path / "runs"
+    make_cache(cache, "s1", {f: _gt_map(GT_APPLE_BREAD) for f in ALL_FRAMES}, {f: _lm(LM_APPLE_BREAD) for f in ALL_FRAMES})        # s1: the label map is right (Z matches both foods)
+    make_cache(cache, "s2", {f: _gt_map(GT_APPLE_BREAD) for f in ALL_FRAMES}, {f: _lm({}) for f in ALL_FRAMES})                    # s2: the label map is empty (Z finds both foods missing)
+    items = [{"id": 1, "name": "item one", "volume_ml": 150.0, "mask_ids": [1]}, {"id": 2, "name": "item two", "volume_ml": 105.0, "mask_ids": [2]}]
+    for sub in ("main", "m"):
+        for sc in ("s1", "s2"):
+            _run_file(runs, sub, sc, items)
+            cam = I.read_frame_camera(cache / "scans" / "valcap" / "T2" / "scans" / sc / "frames.jsonl", 2)
+            clouds = {1: blob(40.5, 40.5, 120), 2: blob(140.5, 100.5, 90, seed=1)}
+            if sub == "m" and sc == "s2":
+                clouds = {1: blob(40.5, 40.5, 120)}                                                                                    # the masks-first run of s2 has points near food 1 only
+            write_lift(V.lift_file(cache, sub, sc), cam, clouds)
+    rows = [dict(arm="FROZEN1", scene=sc, gid=gid, true_name=name, V_g=vg, found=1, row_item=item, V_hat=vhat)
+            for sc in ("s1", "s2") for gid, name, vg, item, vhat in ((1, "apple", 100.0, 1, 150.0), (2, "bread", 140.0, 2, 105.0))]
+    rm = _rows_csv(tmp_path / "rows.csv", rows)
+    out = tmp_path / "out"
+    res = V.run_val(cache, runs, {"main": rm, "m": rm}, None, out, B=100, seed=1)
+    A = res["orders"]["automatic"]["A_all_one_to_one"]
+    f = A["fallback"]
+    assert (f["foods"], f["missing_under_A5"], f["assigned"], f["ambiguous"], f["still_missing"]) == (4, 2, 2, 0, 0)
+    assert (f["assigned_agree_with_G"], f["assigned_differ_from_G"], f["assigned_G_has_no_item"], f["earlier_assignments_changed"]) == (2, 0, 0, 0)
+    assert A["ZF_outcomes"] == {"matched": 4, "missing": 0, "ambiguous": 0} and A["Z_outcomes"] == {"matched": 2, "missing": 2, "ambiguous": 0} and A["ZF_against_G"] == {"same item": 4}
+    assert A["ZF"]["assigned"] == 4 and A["Z"]["assigned"] == 2 and A["differ"]["ZF_vs_G"]["items"] == 0 and A["zf_extra_items"] == 0
+    m = res["orders"]["masks-first"]["A_all_one_to_one"]["fallback"]                                                            # masks first: food 2 of s2 has no points near its click
+    assert (m["missing_under_A5"], m["assigned"], m["still_missing"], m["assigned_agree_with_G"]) == (2, 1, 1, 1)
+    po = A["projection_only"]
+    assert po["foods_with_a_mask_claim"] == 2 and po["agree_with_mask_claim"] == 2 and po["differ_from_mask_claim"] == 0 and po["no_assignment"] == 0
+    fb = list(csv.DictReader((out / "val_fallback.csv").open()))
+    assert len(fb) == 4 and {r["order"] for r in fb} == {"masks-first", "automatic"} and list(fb[0]) == V.FALLBACK_COLUMNS
+    r2 = [r for r in fb if r["order"] == "masks-first" and r["scene"] == "s2" and r["gid"] == "2"][0]
+    assert r2["ZF_outcome"] == "missing" and r2["agrees_with_G"] == "" and "no point of any item" in r2["status"]
+    r1 = [r for r in fb if r["order"] == "automatic" and r["scene"] == "s2" and r["gid"] == "1"][0]
+    assert r1["ZF_item"] == "1" and r1["agrees_with_G"] == "1" and r1["top_points"] == "120" and r1["second_points"] == "0"
+    pc = res["orders"]["automatic"]["projection_check"]
+    assert pc["items"] == 4 and pc["items_with_points"] == 4 and pc["own_share_median"] == pytest.approx(0.5) and pc["own_share_min"] == 0.0 and pc["items_with_own_share_at_least_half"] == 2
+    cells = list(csv.DictReader((out / "val_cells.csv").open()))
+    z = [c for c in cells if c["order"] == "automatic" and c["scene"] == "s2" and c["gid"] == "1"][0]
+    assert z["Z_outcome"] == "missing" and z["ZF_outcome"] == "matched" and z["ZF_via"] == "projection" and z["ZF_item"] == "1" and z["P_item"] == "1" and list(z).index("ZF_item") == list(z).index("Z_err") + 1 and {"ZF_via", "ZF_err", "P_item", "P_top", "P_second"} <= set(z)
+    md = (out / "val_compare.md").read_text()
+    assert "Fallback of amendment A5.2" in md and "ZF region identity + projection fallback (A5.2)" in md and "Descriptive check of the projection" in md
+
+
+def test_a_scene_without_a_lift_file_keeps_its_missing_foods_and_says_so(tmp_path):
+    cache, runs = tmp_path / "cache", tmp_path / "runs"
+    make_cache(cache, "s2", {f: _gt_map(GT_APPLE_BREAD) for f in ALL_FRAMES}, {f: _lm({}) for f in ALL_FRAMES})
+    items = [{"id": 1, "name": "item one", "volume_ml": 150.0, "mask_ids": [1]}, {"id": 2, "name": "item two", "volume_ml": 105.0, "mask_ids": [2]}]
+    for sub in ("main", "m"):
+        _run_file(runs, sub, "s2", items)
+    rows = [dict(arm="FROZEN1", scene="s2", gid=gid, true_name=name, V_g=vg, found=1, row_item=item, V_hat=vhat) for gid, name, vg, item, vhat in ((1, "apple", 100.0, 1, 150.0), (2, "bread", 140.0, 2, 105.0))]
+    rm = _rows_csv(tmp_path / "rows.csv", rows)
+    res = V.run_val(cache, runs, {"main": rm, "m": rm}, None, tmp_path / "out", B=50, seed=1)
+    f = res["orders"]["automatic"]["C_all_scenes_Z_only"]["fallback"]
+    assert (f["missing_under_A5"], f["assigned"], f["still_missing"]) == (2, 0, 2) and f["scenes_where_the_fallback_was_not_applied"] == ["s2"]
+    fb = list(csv.DictReader((tmp_path / "out" / "val_fallback.csv").open()))
+    assert all("no lift file" in r["status"] for r in fb)
+    assert res["orders"]["automatic"]["projection_check"]["items_with_points"] == 0
 
 
 def _scene_with_a_negative_fragment(tmp_path):
@@ -290,7 +385,7 @@ def test_the_bootstrap_resamples_scenes_with_the_registered_seed_and_percentiles
 
 
 def test_foods_without_an_item_count_as_100_percent_absolute_and_minus_100_percent_signed():
-    recs = [{"scene": "a", "competing": False, "cells": [_cell("a", 1, 1, 1, 1), _cell("a", 2, 2, 2, None, zo="missing")], "merged_items": [], "extra_items": [], "z_status": "ok", "R_error": None}]
+    recs = [_rec("a", [_cell("a", 1, 1, 1, 1), _cell("a", 2, 2, 2, None, zo="missing")])]
     z = V.summarize_population(recs, B=50, seed=1)["Z"]
     assert z["assigned"] == 1 and z["not_assigned"] == 1 and z["median_abs"] == pytest.approx(10.0) and z["mean_signed"] == pytest.approx(10.0)
     assert z["median_abs_misses_as_100"] == pytest.approx(55.0) and z["mean_signed_misses_as_minus100"] == pytest.approx((10.0 - 100.0) / 2)       # the miss is -100 %, not +100 %

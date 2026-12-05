@@ -8,6 +8,7 @@ the scan (images only), and a pipeline item is the food whose click falls inside
     annotation file `regions.csv` (point 4)    read_regions, write_regions, validate_scan_rows, merge_scan_rows
     region of an item, claims, outcomes (5, 6) load_label_map, map_pixel, classify_points
     click taken from the ground truth (9)      gt_click_point, gt_visible
+    fallback for a click without a mask (A5.2) read_frame_camera, read_lift, project_points, projection_counts, projection_winner, apply_fallback, scan_fallback
     the rows of the session (point 7, 8)       session_region_row (the registered flow `realsession_driver.score_combo` with the assignment replaced), idmatch_note (hook of the driver)
 
 CLI (from `pipeline/`):
@@ -46,6 +47,12 @@ NON_FOOD_LABELS = (0, CLUTTER_LABEL, CONTAINER_LABEL)   # background, clutter, c
 REGION_COLUMNS = ["scan_folder", "item_id", "frame", "x", "y"]
 REGION_OPTIONAL = ["image_w", "image_h", "rank", "annotated_at"]
 OUTCOMES = ("matched", "missing", "ambiguous")
+FALLBACK_COLUMNS = ["combination", "scan_folder", "plate_id", "mode", "arm", "food", "food_name", "reference_frame", "click_x", "click_y", "top_points", "second_points", "winner_item", "outcome", "status"]
+# ---- the constants of the fallback of A5.2 (from the geometry, written down before any lift file was opened; docs/REAL_SESSION_PREREG.md A5.2)
+FALLBACK_RADIUS_FRAC = 0.05           # r = 0.05 w (w = the image width of the reference frame; 96 px for 1920)
+FALLBACK_MIN_POINTS = 50              # n: the winner needs at least this many projected points within r of the click
+FALLBACK_RATIO = 2.0                  # ... and at least this factor times the points of the runner-up
+_ARKIT_TO_CV = np.diag([1.0, -1.0, -1.0, 1.0])      # right-multiplied to an ARKit camera-to-world matrix it gives the OpenCV one (foodscan.loader)
 
 
 # ----------------------------------------------------------------------------------------------------------------------------
@@ -263,6 +270,183 @@ def classify_points(points: dict[str, tuple[float, float]], items: list[dict], l
 
 
 # ----------------------------------------------------------------------------------------------------------------------------
+# A5.2: the fallback for a click that no item mask contains
+# ----------------------------------------------------------------------------------------------------------------------------
+
+def read_frame_camera(path: str | Path, index: int) -> dict:
+    """The camera of the frame row `index` of a `frames.jsonl`: {T_cw (4 x 4, camera-to-world in the OpenCV convention, `transform @ diag(1, -1, -1, 1)` as foodscan.loader reads it), K (3 x 3, the
+    intrinsics of the full-resolution image), w, h}.  ValueError when the row is absent or its pose or intrinsics are not finite 4 x 4 / 3 x 3 numbers."""
+    with open(path, encoding="utf-8") as f:
+        for line in f:
+            line = line.strip()
+            if not line:
+                continue
+            r = json.loads(line)
+            if int(r["index"]) != int(index):
+                continue
+            T = np.array(r["transform"], float).reshape(4, 4)
+            K = np.array(r["intrinsics"], float).reshape(3, 3)
+            if not (np.isfinite(T).all() and np.isfinite(K).all()):
+                raise ValueError(f"frame {index}: pose or intrinsics are not finite")
+            return {"T_cw": T @ _ARKIT_TO_CV, "K": K, "w": int(r["imageWidth"]), "h": int(r["imageHeight"])}
+    raise ValueError(f"frame {index} is not in {path}")
+
+
+def read_lift(path: str | Path) -> tuple[np.ndarray, np.ndarray]:
+    """(xyz (N, 3) float64, lift_label (N,) int64) of a run's `<scan>.lift.npz` (`eval.frozen_run._save_run`).  ValueError when an array is absent or the shapes do not fit."""
+    with np.load(path, allow_pickle=False) as z:
+        if "xyz" not in z.files or "lift_label" not in z.files:
+            raise ValueError(f"{Path(path).name} has no xyz / lift_label array")
+        xyz, lab = np.asarray(z["xyz"], float), np.asarray(z["lift_label"]).astype(np.int64)
+    if xyz.ndim != 2 or xyz.shape[1] != 3 or lab.shape != (len(xyz),):
+        raise ValueError(f"{Path(path).name}: xyz {xyz.shape} and lift_label {lab.shape} do not fit")
+    return xyz, lab
+
+
+def project_points(xyz: np.ndarray, cam: dict) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """(u, v, ok) of world points in the frame `cam`: pixel = K (T_wc X) divided by the depth, as `foodscan.labels.project` (u = fx x / z + cx, v = fy y / z + cy); `ok` = in front of the camera (z > 0) and finite."""
+    T_wc = np.linalg.inv(cam["T_cw"])
+    K = cam["K"]
+    pc = xyz @ T_wc[:3, :3].T + T_wc[:3, 3]
+    z = pc[:, 2]
+    with np.errstate(divide="ignore", invalid="ignore"):
+        u = K[0, 0] * pc[:, 0] / z + K[0, 2]
+        v = K[1, 1] * pc[:, 1] / z + K[1, 2]
+    return u, v, np.isfinite(u) & np.isfinite(v) & (z > 0)
+
+
+def item_labels(items: list[dict]) -> dict:
+    """{item id: set of the labels of its points}: its `mask_ids` without the labels 0, 253 and 254 (A5.1 point 1); an item without `mask_ids` has [id]."""
+    out = {}
+    for it in items:
+        ids = it["mask_ids"] if it.get("mask_ids") is not None else [it["item_id"]]
+        out[it["item_id"]] = {int(m) for m in ids if int(m) not in NON_FOOD_LABELS}
+    return out
+
+
+def projection_counts(click: tuple[float, float], labels_of: dict, u: np.ndarray, v: np.ndarray, ok: np.ndarray, lift_label: np.ndarray, r: float) -> dict:
+    """{item id: number of the item's points that project within r pixels (inclusive) of the click}."""
+    near = ok & ((u - click[0]) ** 2 + (v - click[1]) ** 2 <= r * r)
+    lab = lift_label[near]
+    return {i: (int(np.isin(lab, sorted(ls)).sum()) if len(ls) else 0) for i, ls in labels_of.items()}
+
+
+def projection_winner(counts: dict, n: int = FALLBACK_MIN_POINTS, ratio: float = FALLBACK_RATIO) -> tuple[object, int, int]:
+    """(winner item or None, its count, the runner-up's count): the item with the most points wins iff it has at least `n` and at least `ratio` times the runner-up's (0 when there is one item); a tie fails."""
+    ranked = sorted(counts.items(), key=lambda kv: (-kv[1], str(kv[0])))
+    if not ranked:
+        return None, 0, 0
+    top_item, top = ranked[0]
+    second = ranked[1][1] if len(ranked) > 1 else 0
+    return (top_item if (top >= n and top >= ratio * second) else None), top, second
+
+
+def apply_fallback(cls: dict, items: list[dict], counts_by_food: dict, n: int = FALLBACK_MIN_POINTS, ratio: float = FALLBACK_RATIO) -> tuple[dict, dict]:
+    """A5.2 rules 4 to 6 on the outcomes of `classify_points`.  `counts_by_food` = {missing food: {item id: count}}.  Foods that A5 calls matched or ambiguous keep outcome and item (`via` = "mask").  For a missing
+    food the winner (`projection_winner`) is assigned unless it already holds another food's click by its mask (the food stays missing); two missing foods with the same winner are both ambiguous and the item
+    is a merged item.  Returns (the new classification, with `via` on every food and the recomputed merged and extra items; {food: diagnostics})."""
+    foods = {f: dict(c, via=("mask" if c["outcome"] != "missing" else None)) for f, c in cls["foods"].items()}
+    mask_holders = {c["item"] for c in cls["foods"].values() if c["outcome"] != "missing" and c["item"] is not None}
+    detail: dict = {}
+    claims: dict[object, list[str]] = defaultdict(list)
+    for food, c in cls["foods"].items():
+        if c["outcome"] != "missing":
+            continue
+        counts = counts_by_food.get(food) or {}
+        winner, top, second = projection_winner(counts, n, ratio)
+        d = {"top": top, "second": second, "winner": winner, "counts": {str(k): v for k, v in sorted(counts.items(), key=lambda kv: -kv[1])[:3]}}
+        if winner is None:
+            d["status"] = "stays missing: " + ("no point of any item near the click" if top == 0 else (f"the best item has {top} points, fewer than {n}" if top < n else f"the best item has {top} points, less than {ratio:g} times the runner-up's {second}"))
+        elif winner in mask_holders:
+            d["status"] = "stays missing: the winner holds another food's click by its mask"
+            d["winner"] = None
+            d["blocked_by_mask_claim"] = winner
+        else:
+            claims[winner].append(food)
+            d["status"] = "assigned"
+        detail[food] = d
+    for item, fs in claims.items():
+        for food in fs:
+            foods[food] = {"outcome": "matched" if len(fs) == 1 else "ambiguous", "item": item, "label": cls["foods"][food]["label"], "via": "projection"}
+            detail[food]["status"] = "assigned" if len(fs) == 1 else "ambiguous: another missing food has the same winner"
+    held = defaultdict(list)
+    for food, c in foods.items():
+        if c["item"] is not None:
+            held[c["item"]].append(food)
+    merged = [i for i, fs in held.items() if len(fs) >= 2]
+    extra = [i for i in cls["extra_items"] if i not in held]                                 # the items that held no click by their mask and are now a food's item are no longer extra
+    return {"foods": foods, "merged_items": merged, "extra_items": extra}, detail
+
+
+def scan_fallback(cls: dict, items: list[dict], points: dict, frames_path: str | Path, frame: int, lift_path: str | Path | None,
+                  r_frac: float = FALLBACK_RADIUS_FRAC, n: int = FALLBACK_MIN_POINTS, ratio: float = FALLBACK_RATIO) -> tuple[dict, dict]:
+    """A5.2 for one scan and one run.  Returns (classification, record): the classification of A5 with `via` on every food and the fallback applied to the missing foods; the record says whether the fallback
+    ran (`applied`), why not (`reason`: no missing food, no readable lift file or frame row), and for each missing food the counts and the status.  Never raises on unreadable input."""
+    missing = [f for f, c in cls["foods"].items() if c["outcome"] == "missing"]
+    plain = {"foods": {f: dict(c, via=("mask" if c["outcome"] != "missing" else None)) for f, c in cls["foods"].items()}, "merged_items": list(cls["merged_items"]), "extra_items": list(cls["extra_items"])}
+    if not missing:
+        return plain, {"applied": False, "reason": "no missing food", "foods": {}}
+    try:
+        if lift_path is None or not Path(lift_path).is_file():
+            raise ValueError("no lift file")
+        cam = read_frame_camera(frames_path, frame)
+        xyz, lab = read_lift(lift_path)
+    except Exception as e:                                                                   # noqa: BLE001  (a corrupt archive, a broken array, a malformed row: this scan has no fallback, the row goes on)
+        return plain, {"applied": False, "reason": f"the fallback could not be applied: {str(e)[:100]}", "foods": {}}
+    u, v, ok = project_points(xyz, cam)
+    labels_of = item_labels(items)
+    r = r_frac * cam["w"]
+    counts = {f: projection_counts(points[f], labels_of, u, v, ok, lab, r) for f in missing}
+    new, detail = apply_fallback(cls, items, counts, n, ratio)
+    return new, {"applied": True, "reason": "", "radius_px": r, "foods": detail}
+
+
+def projection_only(points: dict, items: list[dict], frames_path: str | Path, frame: int, lift_path: str | Path | None,
+                    r_frac: float = FALLBACK_RADIUS_FRAC, n: int = FALLBACK_MIN_POINTS, ratio: float = FALLBACK_RATIO) -> tuple[dict | None, str]:
+    """DESCRIPTIVE (A5.2 'Reported'): rule 4 of the fallback applied to EVERY food, whether or not a mask claims its click, to show how far the projection alone reproduces the masks.  Returns ({food: {"winner",
+    "top", "second"}}, "") or (None, why) when the input cannot be read.  Not a part of the row."""
+    try:
+        if lift_path is None or not Path(lift_path).is_file():
+            raise ValueError("no lift file")
+        cam = read_frame_camera(frames_path, frame)
+        xyz, lab = read_lift(lift_path)
+    except Exception as e:                                                                   # noqa: BLE001
+        return None, str(e)[:100]
+    u, v, ok = project_points(xyz, cam)
+    labels_of = item_labels(items)
+    out = {}
+    for f, pt in points.items():
+        win, top, second = projection_winner(projection_counts(pt, labels_of, u, v, ok, lab, r_frac * cam["w"]), n, ratio)
+        out[f] = {"winner": win, "top": top, "second": second}
+    return out, ""
+
+
+def projection_label_agreement(items: list[dict], frames_path: str | Path, frame: int, lift_path: str | Path | None, label_map: np.ndarray) -> tuple[dict | None, str]:
+    """DESCRIPTIVE (A5.2 'Reported'; uses no click): for every item, the share of its projected points (in front of the camera and inside the image) that fall on a pixel of the reference frame's label map
+    that carries one of the item's own labels, the share on the background (label 0) and the number of points.  A check of the projection and of the offset between the recorded and the fused pose; points
+    hidden behind another item count against the item.  Returns ({item id: {"n", "own", "background"}}, "") or (None, why)."""
+    try:
+        if lift_path is None or not Path(lift_path).is_file():
+            raise ValueError("no lift file")
+        cam = read_frame_camera(frames_path, frame)
+        xyz, lab = read_lift(lift_path)
+    except Exception as e:                                                                   # noqa: BLE001
+        return None, str(e)[:100]
+    u, v, ok = project_points(xyz, cam)
+    mh, mw = label_map.shape[:2]
+    inside = ok & (u >= 0) & (u < cam["w"]) & (v >= 0) & (v < cam["h"])
+    cols = np.clip(np.floor(np.where(inside, u, 0) * mw / cam["w"]).astype(int), 0, mw - 1)
+    rows = np.clip(np.floor(np.where(inside, v, 0) * mh / cam["h"]).astype(int), 0, mh - 1)
+    on = label_map[rows, cols].astype(np.int64)
+    out = {}
+    for i, ls in item_labels(items).items():
+        sel = inside & np.isin(lab, sorted(ls)) if ls else np.zeros(len(lab), bool)
+        k = int(sel.sum())
+        out[i] = {"n": k, "own": (float(np.isin(on[sel], sorted(ls)).mean()) if k else None), "background": (float((on[sel] == 0).mean()) if k else None)}
+    return out, ""
+
+
+# ----------------------------------------------------------------------------------------------------------------------------
 # A5 point 9: the click taken from the ground truth (development data)
 # ----------------------------------------------------------------------------------------------------------------------------
 
@@ -338,18 +522,48 @@ def label_map_path(refmasks: Path, arm: str, sset: str, scan: str, frame: int) -
     return Path(refmasks) / "root" / "runs" / arm / sset / f"{scan}.masks" / f"{frame:06d}.png"
 
 
-def refmask_paths(validated: dict, fetch: Path, annotations: dict[str, dict], families: dict) -> list[str]:
-    """Relative paths (to the remote session root) of the label maps to fetch: for every annotated scan, the reference-frame label map of each pipeline's arm of the scan's mode in the automatic root."""
+def lift_path(refmasks: Path, root: str, arm: str, sset: str, scan: str) -> Path:
+    """Where the fetched lift file of a run lies (A5.2): `<refmasks>/<root>/runs/<arm>/<set>/<scan>.lift.npz`, `root` = "root" (automatic order) or "root_m" (masks-first order)."""
+    return Path(refmasks) / root / "runs" / arm / sset / f"{scan}.lift.npz"
+
+
+def refmask_paths(validated: dict, fetch: Path, annotations: dict[str, dict], families: dict, kind: str = "masks", refmasks: Path | None = None) -> list[str]:
+    """Relative paths (to the remote session root) of what to fetch for the annotated scans, for each pipeline's arm of the scan's mode: kind "masks" = the reference-frame label map in the automatic root (A5),
+    "lifts" = the run's lift file in the automatic root and in the masks-first root (A5.2: about 1 MB each, at most four per scan), "all" = both.  With `refmasks` (the folder of the fetched label maps) the
+    lift files are restricted to the runs in which some food is missing under A5 (masks only), which is where the fallback of A5.2 can act: 3 % of the foods on the validation plates."""
     sc_mode = {sc["scan_folder"]: sc["mode"] for sc in validated["scans"]}
     out: list[str] = []
     for scan, info in sorted(annotations.items()):
         for arms in families.values():
             arm = arm_of(arms, sc_mode[scan])
             f = find_run_file(Path(fetch) / "root", arm, scan)
-            if f is None:
-                continue
-            out.append(f"root/runs/{arm}/{f.parent.name}/{scan}.masks/{info['frame']:06d}.png")
+            if f is not None and kind in ("masks", "all"):
+                out.append(f"root/runs/{arm}/{f.parent.name}/{scan}.masks/{info['frame']:06d}.png")
+            if kind in ("lifts", "all"):
+                for root in ("root", "root_m"):
+                    g = find_run_file(Path(fetch) / root, arm, scan)
+                    if g is None:
+                        continue
+                    if refmasks is not None and not _has_missing_food(Path(fetch), root, arm, scan, f or g, g, info, Path(refmasks)):
+                        continue
+                    out.append(f"{root}/runs/{arm}/{g.parent.name}/{scan}.lift.npz")
     return out
+
+
+def _has_missing_food(fetch: Path, root: str, arm: str, scan: str, auto_file: Path, run_file: Path, info: dict, refmasks: Path) -> bool:
+    """Is some food missing under A5 (masks only) in this run?  Judged like the row judges it, from the run's items and the fetched label map of the reference frame; a run whose label map is absent or
+    unreadable has no region result (the scan is left out), so no lift file is needed for it; any other trouble says yes (a lift file is cheap)."""
+    raw = raw_items(run_file)
+    if raw is None:
+        return False
+    lm = label_map_path(refmasks, arm, auto_file.parent.name, scan, info["frame"])
+    if not lm.is_file():
+        return False
+    try:
+        cls = classify_points(info["points"], raw, load_label_map(lm), info["w"], info["h"])
+    except (ValueError, OSError):
+        return False
+    return any(c["outcome"] == "missing" for c in cls["foods"].values())
 
 
 def registered_how(results: dict) -> str:
@@ -489,6 +703,7 @@ def session_region_row(validated: dict, fetch: Path, regions_csv: Path, scans_ro
     idm = out / "idmatch"
     idm.mkdir(parents=True, exist_ok=True)
     cell_rows: list[dict] = []
+    fallback_rows: list[dict] = []                                                                 # amendment A5.2: one row per food that is missing under A5, with what the projection said
     np_rows: list[dict] = []                                                                       # amendment A6: items of non-positive volume of the evaluated scans, with their role under region identity
     for family, arms in D.FAMILIES.items():
         for order, root in D.ORDERS:
@@ -524,14 +739,15 @@ def session_region_row(validated: dict, fetch: Path, regions_csv: Path, scans_ro
                     excluded[scan] = f"no label map of the reference frame ({lm_path.name}) for {arm}"
                     continue
                 try:
-                    cls = classify_points(info["points"], raw, load_label_map(lm_path), info["w"], info["h"])
+                    cls_masks = classify_points(info["points"], raw, load_label_map(lm_path), info["w"], info["h"])
                 except (ValueError, OSError) as e:                                                   # a label shared by two items, or a label map that cannot be read: A5 point 5, "no label map"
                     excluded[scan] = f"no label map result: {str(e)[:100]}"
                     continue
+                cls, fb = scan_fallback(cls_masks, raw, info["points"], Path(scans_root) / scan / "frames.jsonl", info["frame"], lift_path(Path(refmasks), root, arm, sset, scan))      # A5.2
                 items = _items_for(res, raw)
                 by_id = {it["item_id"]: it for it in items}
                 matches[scan] = {food: (by_id.get(c["item"]) if c["outcome"] == "matched" else None) for food, c in cls["foods"].items()}
-                scan_info[scan] = {"cls": cls, "items": items, "raw": raw, "frame": info["frame"], "arm": arm}
+                scan_info[scan] = {"cls": cls, "cls_masks": cls_masks, "fallback": fb, "items": items, "raw": raw, "frame": info["frame"], "arm": arm, "points": info["points"]}
             sess_c = _flip_invalid(validated, excluded) if excluded else validated
             orig = RS.match_items
 
@@ -554,7 +770,9 @@ def session_region_row(validated: dict, fetch: Path, regions_csv: Path, scans_ro
                     "registered_matching_mode": how}
             comp["difference"] = {k: _diff(comp["region"][k], comp["registered_same_scans"][k]) for k in ("est", "scan_abs_median", "scan_abs_mean", "item_abs_median", "p1_missing_as_minus100")}
             counts = {m: {"scans": 0, "foods": 0, "matched": 0, "missing": 0, "ambiguous": 0, "merged_items": 0, "merged_volume_ml": 0.0, "extra_items": 0, "extra_volume_ml": 0.0,
-                          "cells_differ": 0, "swaps": 0, "one_sided": 0, "foods_affected": 0} for m in ("guided", "free")}
+                          "cells_differ": 0, "swaps": 0, "one_sided": 0, "foods_affected": 0, "mask_missing": 0, "by_projection": 0, "projection_ambiguous": 0} for m in ("guided", "free")}
+            fb_rows: list[dict] = []
+            fb_unavailable: dict[str, str] = {}
             affected: dict[str, set] = {"guided": set(), "free": set()}
             for scan, si in scan_info.items():
                 sc = sc_by[scan]
@@ -583,6 +801,15 @@ def session_region_row(validated: dict, fetch: Path, regions_csv: Path, scans_ro
                     cl = si["cls"]["foods"][food]
                     c["foods"] += 1
                     c[cl["outcome"]] += 1
+                    clm = si["cls_masks"]["foods"][food]
+                    c["mask_missing"] += int(clm["outcome"] == "missing")
+                    if cl["via"] == "projection":
+                        c["by_projection" if cl["outcome"] == "matched" else "projection_ambiguous"] += 1
+                    if clm["outcome"] == "missing":
+                        d = si["fallback"]["foods"].get(food, {})
+                        fb_rows.append({"combination": comb, "scan_folder": scan, "plate_id": sc["plate_id"], "mode": mode, "arm": si["arm"], "food": food, "food_name": t["food_name"], "reference_frame": si["frame"],
+                                        "click_x": si["points"][food][0], "click_y": si["points"][food][1], "top_points": d.get("top"), "second_points": d.get("second"), "winner_item": d.get("winner"),
+                                        "outcome": cl["outcome"], "status": d.get("status", si["fallback"]["reason"])})
                     r_item = reg_m.get(food)
                     z_item = matches[scan].get(food)
                     r_id = None if r_item is None else r_item.get("item_id")
@@ -594,7 +821,7 @@ def session_region_row(validated: dict, fetch: Path, regions_csv: Path, scans_ro
                         affected[mode].add(food)
                     cell_rows.append({"combination": comb, "role": comp["role"], "scan_folder": scan, "plate_id": sc["plate_id"], "mode": mode, "food": food, "food_name": t["food_name"],
                                       "truth_volume_ml": t["vol_truth_ml"], "reference_frame": si["frame"], "region_outcome": cl["outcome"], "region_label": cl["label"],
-                                      "region_item": z_id, "region_item_name": None if z_item is None else z_item.get("name"), "region_volume_ml": None if z_item is None else z_item.get("volume_ml"),
+                                      "region_via": cl["via"], "region_item": z_id, "region_item_name": None if z_item is None else z_item.get("name"), "region_volume_ml": None if z_item is None else z_item.get("volume_ml"),
                                       "registered_item": r_id, "registered_item_name": None if r_item is None else r_item.get("name"),
                                       "registered_volume_ml": None if r_item is None else r_item.get("volume_ml"), "differs": int(differs),
                                       "region_err_pct": _pct(None if z_item is None else z_item.get("volume_ml"), t["vol_truth_ml"]),
@@ -603,11 +830,19 @@ def session_region_row(validated: dict, fetch: Path, regions_csv: Path, scans_ro
                 counts[m]["foods_affected"] = len(affected[m])
                 counts[m]["extra_volume_ml"] = round(counts[m]["extra_volume_ml"], 3)
                 counts[m]["merged_volume_ml"] = round(counts[m]["merged_volume_ml"], 3)
+            for scan, si in scan_info.items():
+                if scan not in excluded and sc_by[scan]["valid"] and si["fallback"]["reason"] and si["fallback"]["reason"] != "no missing food":
+                    fb_unavailable[scan] = si["fallback"]["reason"]
+            comp["fallback"] = {"foods_missing_under_a5": sum(k["mask_missing"] for k in counts.values()), "assigned": sum(k["by_projection"] for k in counts.values()),
+                                "ambiguous": sum(k["projection_ambiguous"] for k in counts.values()), "not_applicable_scans": fb_unavailable}
+            comp["fallback"]["stays_missing"] = comp["fallback"]["foods_missing_under_a5"] - comp["fallback"]["assigned"] - comp["fallback"]["ambiguous"]
+            fallback_rows += fb_rows
             comp["counts"] = counts
             comp["scans_without_result"] = sorted(s for s in ann if s not in scan_info and s not in excluded)
             summary["combinations"][comb] = comp
     _write_csv(idm / "cells.csv", cell_rows)
     _write_csv(idm / "nonpositive_items.csv", np_rows, GD.COLUMNS)
+    _write_csv(idm / "fallback.csv", fallback_rows, FALLBACK_COLUMNS)
     summary["nonpositive"] = np_rows
     (idm / "summary.json").write_text(json.dumps({k: v for k, v in summary.items() if k != "markdown"}, indent=1, default=str))
     summary["markdown"] = section_markdown(summary)
@@ -682,12 +917,22 @@ def section_body(summary: dict) -> str:
         a, b, d = c["registered_same_scans"], c["region"], c["difference"]
         L.append(f"| {comb} | {a['n_scans']} / {b['n_scans']} | {_fa(a['scan_abs_median'])} / {_fa(b['scan_abs_median'])} ({_f(d['scan_abs_median'])}) | {_fa(a['scan_abs_mean'])} / {_fa(b['scan_abs_mean'])} ({_f(d['scan_abs_mean'])}) | "
                  f"{_fa(a['item_abs_median'])} / {_fa(b['item_abs_median'])} ({_f(d['item_abs_median'])}) | {_f(a['p1_missing_as_minus100'])} / {_f(b['p1_missing_as_minus100'])} ({_f(d['p1_missing_as_minus100'])}) |")
-    L += ["", "| pipeline / order | mode | scans | foods | matched | missing | ambiguous | merged items (mL) | extra items (mL) | cells whose item differs (swap / one-sided) | foods affected |", "|---|---|---|---|---|---|---|---|---|---|---|"]
+    L += ["", "| pipeline / order | mode | scans | foods | matched (by projection, A5.2) | missing (under A5, masks only) | still missing / ambiguous (A5.2) | merged items (mL) | extra items (mL) | cells whose item differs (swap / one-sided) | foods affected |", "|---|---|---|---|---|---|---|---|---|---|---|"]
     for comb, c in summary["combinations"].items():
         for mode, k in c["counts"].items():
             if k["scans"]:
-                L.append(f"| {comb} | {mode} | {k['scans']} | {k['foods']} | {k['matched']} | {k['missing']} | {k['ambiguous']} | {k['merged_items']} ({k['merged_volume_ml']:.1f}) | {k['extra_items']} ({k['extra_volume_ml']:.1f}) | "
+                L.append(f"| {comb} | {mode} | {k['scans']} | {k['foods']} | {k['matched']} ({k.get('by_projection', 0)}) | {k.get('mask_missing', k['missing'])} | {k['missing']} / {k['ambiguous']} | {k['merged_items']} ({k['merged_volume_ml']:.1f}) | {k['extra_items']} ({k['extra_volume_ml']:.1f}) | "
                          f"{k['cells_differ']} ({k['swaps']} / {k['one_sided']}) | {k['foods_affected']} |")
+    fb_lines = []
+    for comb, c in summary["combinations"].items():
+        f = c.get("fallback") or {}
+        if f.get("foods_missing_under_a5") or f.get("not_applicable_scans"):
+            na = f.get("not_applicable_scans") or {}
+            fb_lines.append(f"* {comb}: {f.get('foods_missing_under_a5', 0)} food(s) missing under A5 (masks only): {f.get('assigned', 0)} assigned by projection, {f.get('ambiguous', 0)} ambiguous, {f.get('stays_missing', 0)} stay missing"
+                            + ("" if not na else f"; fallback not applicable on {len(na)} scan(s) ({'; '.join(f'{k}: {v}' for k, v in list(na.items())[:3])}{' ...' if len(na) > 3 else ''})"))
+    if fb_lines:
+        L += ["", f"Fallback for a click that no item mask contains (amendment A5.2: the item's 3-D points projected into the reference frame, r = {100 * FALLBACK_RADIUS_FRAC:g} % of the image width, at least {FALLBACK_MIN_POINTS} points and "
+                  f"{FALLBACK_RATIO:g} times the runner-up's; no name, no volume; one row per food in `idmatch/fallback.csv`):"] + fb_lines
     np_rows = summary.get("nonpositive") or []
     if np_rows:
         roles = Counter(r["role"] for r in np_rows)
@@ -775,7 +1020,9 @@ def main(argv=None) -> int:
     c.add_argument("--plates", type=Path)
     c.add_argument("--scans-root", type=Path, required=True)
     c.add_argument("--regions", type=Path, required=True)
-    r = sub.add_parser("refmask-list", help="remote paths (relative to the session root) of the reference-frame label maps of the annotated scans")
+    r = sub.add_parser("refmask-list", help="remote paths (relative to the session root) of the reference-frame label maps of the annotated scans (--kind lifts: of their lift files, A5.2)")
+    r.add_argument("--kind", choices=["masks", "lifts", "all"], default="masks")
+    r.add_argument("--refmasks", type=Path, help="with --kind lifts: only the runs in which a food is missing under A5, judged from the label maps already fetched into this folder")
     r.add_argument("--fetch", type=Path, required=True)
     r.add_argument("--items", type=Path, required=True)
     r.add_argument("--scans", type=Path, required=True)
@@ -793,7 +1040,7 @@ def main(argv=None) -> int:
             print(f"  {s}: {'; '.join(pr)}")
         return 0 if not refused and not file_problems else 1
     from eval import realsession_driver as D
-    for line in refmask_paths(validated, a.fetch, ann, D.FAMILIES):
+    for line in refmask_paths(validated, a.fetch, ann, D.FAMILIES, a.kind, getattr(a, "refmasks", None)):
         print(line)
     return 0
 
