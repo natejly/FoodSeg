@@ -512,6 +512,237 @@ X = S. Built from all 166 primary objects of the development universe, 36 famili
 - **Limits of section 1 still hold:** the pool keeps densities of 0.25 to 1.3 g/mL only, weights are to 1 g, mesh volumes carry a photogrammetry error, the table rows were partly shaped on MetaFood3D categories (S is favoured), and the `mass_suspect` flags are the dataset's own.
 - **Mass only.** Kcal per 100 g is not scored here (stage K2).
 
+## 3. Stage K3: the candidate re-pricing function, its ranges, and the function on MAIN's DEV rows
+
+Written 2026-12-05 from the files of `results/par_kcal/k3/` and `results/par_kcal/frozen_candidate/`. A candidate and its measurement; nothing is frozen here and nothing held out has been opened. Every number below is copied from `tables.md`, `ranges_tables.md`, `tables.json`, `halfwidths.json`, `coverage.csv`, `gates.json`, `gates_ranges.json`, `indep_check.txt` or `pytest_k3.txt` of the first folder, from `table.json` of the second, or from `table_alldata.json` of section 2; `results/par_kcal/scripts/k3_doccheck.py` checks this (its printout is `doccheck.txt` in the first folder).
+
+### 3.1 What was built and run
+
+**Commits.** The function, its tests, the half-widths and the coverage: `2b7fd741`; the function on the DEV rows: `80f249de`; this section, `doccheck.txt` and the check script come in the commit after that. Nothing under `pipeline/foodscan/` and no existing module was edited.
+
+**The function** (`pipeline/eval/par_kcal_price.py`). `build_table(primary_objects, exclude_ids=())` builds the Dsh(S) table of amendment A2 item 3 from primary development objects: one row per category (key = `foodscan.density_table.norm` of the pool name; n, the geometric-mean true density, the S density, m, w and the shrunk density), the variance components t2 and s2, the ids of the objects that built it and a version string; `exclude_ids` removes objects before anything is fitted, rows and variance components alike. `price(name, volume_ml, table, mode="dsh")` returns the density and its source (the row, with its n, or the shipped rule), mass = volume x density, the shipped kind, the kcal per 100 g under E0 (primary) and E1 (secondary) with their sources, and kcal under both. Modes: `dsh` (the shrunk row, else S), `d` (the unshrunk row, else S) and `s` (S for every name: the shipped rule fed with the given volume through the carve convention). The volume handed to it is the REPORTED volume of whatever volume arm; the densities are defined against the TRUE volume, so a volume error passes through one for one and is not corrected here. A name selects a row only by exact equality of the normalised strings (no synonym, no fuzzy match, no contained word); a name with no row is priced by S. Every S value is the frozen call through `par_kcal_truth.price_true_volume` and every kcal per 100 g comes from `par_kcal_e100.lookup`, so nothing of the shipped rule is re-implemented. The function refuses the name of a TEST category before any lookup. The candidate table, built from all 166 primary objects of the development universe, is `results/par_kcal/frozen_candidate/table.json` with its sha256 in `table.sha256.txt`; the word candidate stays in the path and in the file. Its 36 rows, t2 and s2 are those of T5 in section 2 (gate in 3.2).
+
+**Ranges (part B).** The residual is r = ln(predicted / true) at the true volume of the primary development objects, under the two protocols of amendment A2: SEEN FOOD (each object priced with a table built without that object, leave-one-object-out; modes dsh and d) and NEW FOOD (each object priced with a table built without its whole family, leave-one-family-out; every mode then equals S). It is computed for the mass and for kcal with E0 and with E1 (the predicted mass times the kcal per 100 g of the name, against the object's own sheet kcal; the 2 primary objects without a kcal value are left out of the kcal sets and counted). The half-width h is the ceil((n + 1) x 0.8)-th smallest |r| (split-conformal, 80 % nominal, log scale), one per quantity (mass, kcal E0, kcal E1) and source (`row` from the SEEN FOOD residuals of mode dsh, `shipped rule` from the NEW FOOD residuals); the range of a value v is [v exp(-h), v exp(h)]. Coverage is estimated without re-using an object for its own quantile: the half-width for a family comes from the residuals of the other families and is applied to that family's objects, at nominal 50, 80 and 90 %, with percentile intervals over resamples of whole families (10 000, `default_rng(20261205)`). With a volume arm the log-errors L = ln(reported / true volume) and the stage residuals R are combined by convolution, independence assumed: the half-width is the same quantile of |l + r| over all pairs. For the DEV rows L is the set of all scored DEV items of the cell's mask source, capture and sensor (volume truth only, no weight involved), and R is the residual set of the row's source.
+
+**The function on MAIN's DEV rows (part C).** Population and rows exactly as stage K0b (its loaders: rung B, stock knob set): the 20 primary weighed DEV objects whose pool split is train or val, in 9 families (apple, broccoli, kiwi, lobster, melons, strawberry, sweet potato, tomato slice, yeast bread), kcal lines on the 19 with a kcal value, a second line that adds the 2 objects of suspect weight; ground-truth masks primary, SAM masks second; captures T0, T2 and T6; both sensors. A SAM row named `food` is priced by the function with the true category of its object (from the objects table); the shipped-chain lines keep the name `food`, so the SAM cells credit the function with a name that the chain did not have (17 of the 240 primary rows, none with ground-truth masks). The 19 held-out pool meshes and the open-licence objects carry no weight in this stage; they enter only through the volume log-errors L of the range coverage. Every priced object is priced with a table built without that object, so the figures of the function are cross-validated at object level, not held out. Volume paths: blend = exp(0.75 ln max(v_plane, 1) + 0.25 ln max(v_carve, 1)) (the owner's primary arm), plane, and stock (the shipped gate's volume). Lines per cell: the volume; mass and kcal by the function in modes dsh (primary), d and s, kcal with E0 and with E1; and, copied from stage K0b for the same items, the shipped chain's own mass and kcal on its gate path. Measures, bootstrap and words as in section 2. Paired lines use the same family draws for both arms and subtract B from A, so a negative difference favours A. Besides the three comparisons of the brief, (1) function dsh on the blend against the shipped chain on its gate path, (2) mode dsh against mode s on the same blend volume, and (3) kcal E1 against kcal E0 with the dsh mass, two extra lines (x1, x2) pair mode s on the blend with the shipped chain on its gate path, which isolates the volume arm and the interface; they are labelled extra in the tables. With 6 comparisons, 3 captures and 2 sensors there are 36 paired lines and no multiplicity correction.
+
+**Commands** (through the wrapper, from the worktree): `run_py.sh mod par_kcal_price build`, `run_py.sh script results/par_kcal/scripts/k3_ranges.py` (4.4 seconds, `gates_ranges.json`), `run_py.sh script results/par_kcal/scripts/k3_devrows.py` (146.3 seconds in the last run, `gates.json`; it rebuilds the K0b item table), `run_py.sh scripti results/par_kcal/scripts/k3_indep.py`, `run_py.sh pytest pipeline/tests/test_par_kcal_price.py`, `run_py.sh scripti results/par_kcal/scripts/k3_doccheck.py`.
+
+### 3.2 Gates
+
+All gates pass (`gates.json`, `all_pass` true).
+- **Table.** The all-data table built by `build_table` equals the K1 candidate table (`table_alldata.json`) row by row: 36 rows, category, name and n equal, the largest absolute difference of d_row, d_s, m, w and d_shrunk is 0.0 and that of t2 and s2 is 0.0; the candidate file is the table built here (sha256 equal) and loads equal.
+- **Densities equal K1's estimators.** For all 166 primary objects the densities of the function under SEEN FOOD (dsh, d) and NEW FOOD equal the `pred_density` of Dsh(S), D(S) and S in K1's `pred.csv`, largest relative difference 4.4e-16.
+- **NEW FOOD identity.** With the table built without the object's family, modes dsh and d equal mode s for all 166 objects (largest difference 0.0 g), all are priced by the shipped rule, and mode s equals the K1 shipped mass.
+- **K0b reproduced.** The item table rebuilt here through the K0b loaders equals K0b's `items.csv`: 552 rows, 59 columns, largest absolute difference 5.7e-14.
+- **Universe consistency.** The 22 priced objects are all in the K1 universe, the primary flags agree, and density, mass and kcal agree with K1's to 2.2e-16 or better.
+- **Mode s equals K0b's re-fed lines item by item.** Mode s with the name the chain had gives K0b's re-fed mass and kcal for all 264 rows on all 3 paths (792 line pairs): largest absolute difference 0.0 g in mass and 2.8e-14 in kcal. The 17 rows named `food` are included in this comparison; the lines below price them with the true category.
+- **Volume cells.** The volume lines of the 108 cells compared equal K0b's volume cells of the same items (largest absolute difference 7.1e-15); the SAM cells split by kind are not compared, because K0b splits a row named `food` by the chain's kind and this stage by the true category.
+- **Tables without the object.** 22 tables were built, each without the object it prices, and all 264 rows were priced from a row (none by the shipped rule), so the SEEN FOOD residual set is the one used for the ranges of these rows.
+- **No held-out object.** `dev_items.csv` has 0 rows of a held-out pool mesh and 0 rows without a weight, and no column of a blanked or TEST object.
+- **Independent check.** `k3_indep.py` (standard library only) recomputes every n, family count, median, mean, 90th percentile and signed median of `dev_cells.csv` from `dev_items.csv`, every paired line, every half-width of `halfwidths.json` (also at 50 and 90 %, and the extra mode d) and the covered counts of `coverage.csv` from `resid_true_volume.csv`, the residuals from the densities of the same file, the weight and shrunk density of every table row, the sha256 of the table file, the combined half-widths, bounds and covered flags of the DEV ranges, and relations inside `dev_items.csv`: 25503 checks, 0 mismatches (`indep_check.txt`). The bootstrap interval ends are not recomputed.
+- **Tests.** 17 passed (`pytest_k3.txt`): the table against K1 row by row, a hand-computed table from three made-up objects, `exclude_ids` acting on the row of its category and on the variance components only, mode s equal to the K0a shipped mass for every development object, kcal equal to mass times the K0a lookup value, a name without a row priced by S in every mode, exact normalised matching, the guards (TEST name, mode, volume), the table file and its sha256, the quantile index in exact arithmetic, the half-widths, the convolution against a brute-force loop and the coverage against a brute-force loop with the same family draws.
+
+### 3.3 Tables
+
+**Half-widths and coverage at the true volume** (development objects, primary only; 166 objects for the mass, 164 with a kcal value; 36 families). R1 gives the half-widths; the last three lines are the extra mode d. R2 gives the coverage with the half-width of each family taken from the other families.
+
+| quantity | source | protocol | n | k | h (log scale) | range of a value v |
+|---|---|---|---|---|---|---|
+| mass | row | SEEN FOOD: leave-one-object-out, mode dsh | 166 | 134 | 0.154 | [0.86 v, 1.17 v] |
+| mass | shipped rule | NEW FOOD: leave-one-family-out, every mode equals S | 166 | 134 | 0.260 | [0.77 v, 1.30 v] |
+| kcal_e0 | row | SEEN FOOD: leave-one-object-out, mode dsh | 164 | 132 | 0.273 | [0.76 v, 1.31 v] |
+| kcal_e0 | shipped rule | NEW FOOD: leave-one-family-out, every mode equals S | 164 | 132 | 0.395 | [0.67 v, 1.48 v] |
+| kcal_e1 | row | SEEN FOOD: leave-one-object-out, mode dsh | 164 | 132 | 0.316 | [0.73 v, 1.37 v] |
+| kcal_e1 | shipped rule | NEW FOOD: leave-one-family-out, every mode equals S | 164 | 132 | 0.390 | [0.68 v, 1.48 v] |
+| mass | row, mode d (extra) | SEEN FOOD: leave-one-object-out, mode d | 166 | 134 | 0.169 | [0.84 v, 1.18 v] |
+| kcal_e0 | row, mode d (extra) | SEEN FOOD: leave-one-object-out, mode d | 164 | 132 | 0.271 | [0.76 v, 1.31 v] |
+| kcal_e1 | row, mode d (extra) | SEEN FOOD: leave-one-object-out, mode d | 164 | 132 | 0.320 | [0.73 v, 1.38 v] |
+
+| quantity | source | nominal | n obj | n fam | covered | share % [95% CI] |
+|---|---|---|---|---|---|---|
+| mass | row | 50 % | 166 | 36 | 86 | 51.8 [39.4, 63.3] |
+| mass | row | 80 % | 166 | 36 | 131 | 78.9 [68.6, 87.7] |
+| mass | row | 90 % | 166 | 36 | 149 | 89.8 [83.4, 95.1] |
+| mass | shipped rule | 50 % | 166 | 36 | 82 | 49.4 [37.3, 61.2] |
+| mass | shipped rule | 80 % | 166 | 36 | 134 | 80.7 [71.1, 88.9] |
+| mass | shipped rule | 90 % | 166 | 36 | 150 | 90.4 [82.8, 96.4] |
+| kcal_e0 | row | 50 % | 164 | 36 | 82 | 50.0 [37.6, 63.0] |
+| kcal_e0 | row | 80 % | 164 | 36 | 131 | 79.9 [69.4, 89.3] |
+| kcal_e0 | row | 90 % | 164 | 36 | 148 | 90.2 [80.3, 97.5] |
+| kcal_e0 | shipped rule | 50 % | 164 | 36 | 82 | 50.0 [37.1, 63.3] |
+| kcal_e0 | shipped rule | 80 % | 164 | 36 | 129 | 78.7 [65.4, 90.7] |
+| kcal_e0 | shipped rule | 90 % | 164 | 36 | 148 | 90.2 [81.1, 97.2] |
+| kcal_e1 | row | 50 % | 164 | 36 | 83 | 50.6 [37.7, 63.9] |
+| kcal_e1 | row | 80 % | 164 | 36 | 132 | 80.5 [67.8, 91.4] |
+| kcal_e1 | row | 90 % | 164 | 36 | 147 | 89.6 [77.5, 99.4] |
+| kcal_e1 | shipped rule | 50 % | 164 | 36 | 83 | 50.6 [37.9, 63.4] |
+| kcal_e1 | shipped rule | 80 % | 164 | 36 | 131 | 79.9 [66.5, 91.6] |
+| kcal_e1 | shipped rule | 90 % | 164 | 36 | 147 | 89.6 [78.0, 98.8] |
+
+**Primary cells on MAIN's DEV rows** (ground-truth masks, capture T0, path blend, primary population: 20 objects in 9 families, kcal on 19). Cross-validated at object level; kcal truth is the sheet kcal, the dataset's FNDDS code times the weight, so every kcal figure is agreement with that table.
+
+*Sensor ip*
+
+| line | n obj | n fam | median APE [95% CI] | mean APE [95% CI] | p90 APE [95% CI] | median signed [95% CI] |
+|---|---|---|---|---|---|---|
+| volume (blend) | 20 | 9 | 5.7 [1.9, 28.4] | 10.9 [4.1, 20.1] | 35.5 [7.1, 38.4] | 1.9 [-1.5, 28.4] |
+| mass, shipped chain (gate path) | 20 | 9 | 18.6 [6.3, 44.1] | 22.4 [12.0, 36.0] | 52.9 [24.3, 60.9] | 2.7 [-11.9, 44.1] |
+| kcal, shipped chain (gate path) | 19 | 9 | 25.6 [14.5, 34.3] | 24.3 [16.5, 32.1] | 40.4 [34.1, 52.3] | -1.3 [-20.7, 34.0] |
+| mass, function dsh | 20 | 9 | 11.3 [5.8, 22.3] | 15.5 [8.6, 24.3] | 32.8 [14.1, 57.7] | 2.8 [-6.2, 20.5] |
+| mass, function d | 20 | 9 | 10.0 [5.1, 26.9] | 15.7 [7.9, 25.7] | 30.8 [17.4, 69.3] | 3.6 [-5.8, 19.0] |
+| mass, function s | 20 | 9 | 14.1 [6.0, 33.8] | 20.5 [11.9, 30.4] | 45.3 [29.0, 48.1] | -5.9 [-15.6, 33.8] |
+| kcal E0, function dsh | 19 | 9 | 15.3 [10.6, 19.7] | 15.9 [11.0, 23.6] | 24.3 [17.8, 57.7] | 0.4 [-16.1, 14.2] |
+| kcal E0, function d | 19 | 9 | 13.5 [8.6, 19.7] | 15.5 [9.7, 25.0] | 22.3 [17.5, 69.3] | 2.2 [-8.6, 12.9] |
+| kcal E0, function s | 19 | 9 | 20.9 [17.2, 35.1] | 23.3 [17.4, 29.1] | 38.2 [28.0, 45.2] | -12.6 [-24.0, 17.2] |
+| kcal E1, function dsh | 19 | 9 | 13.5 [6.7, 32.7] | 20.1 [11.1, 31.2] | 46.6 [14.3, 57.7] | 5.4 [-6.0, 32.0] |
+| kcal E1, function d | 19 | 9 | 14.4 [5.8, 30.7] | 20.3 [10.9, 32.1] | 45.0 [21.2, 69.3] | 11.1 [0.0, 30.4] |
+| kcal E1, function s | 19 | 9 | 29.0 [9.9, 45.2] | 26.4 [16.4, 36.9] | 48.5 [30.3, 55.7] | -6.0 [-15.6, 42.4] |
+
+*Sensor v3b*
+
+| line | n obj | n fam | median APE [95% CI] | mean APE [95% CI] | p90 APE [95% CI] | median signed [95% CI] |
+|---|---|---|---|---|---|---|
+| volume (blend) | 20 | 9 | 4.8 [2.3, 9.9] | 8.5 [3.7, 15.2] | 22.8 [6.4, 42.1] | 1.2 [-2.3, 9.9] |
+| mass, shipped chain (gate path) | 20 | 9 | 21.0 [9.5, 25.9] | 20.6 [13.9, 28.4] | 39.0 [26.1, 56.7] | 5.4 [-23.8, 20.3] |
+| kcal, shipped chain (gate path) | 19 | 9 | 19.9 [6.5, 36.1] | 21.5 [13.2, 31.7] | 42.5 [31.2, 56.7] | -1.6 [-30.4, 11.4] |
+| mass, function dsh | 20 | 9 | 11.8 [6.2, 18.1] | 13.8 [8.4, 22.1] | 22.4 [17.0, 63.5] | 1.6 [-5.9, 9.3] |
+| mass, function d | 20 | 9 | 8.4 [5.7, 17.4] | 13.5 [7.4, 23.3] | 25.2 [16.5, 75.5] | 1.6 [-3.3, 9.5] |
+| mass, function s | 20 | 9 | 16.2 [7.2, 34.5] | 19.5 [11.9, 27.5] | 36.9 [28.6, 47.6] | -5.5 [-23.0, 18.4] |
+| kcal E0, function dsh | 19 | 9 | 15.3 [8.3, 21.9] | 15.9 [10.4, 24.4] | 24.6 [18.7, 63.5] | -2.3 [-15.4, 10.4] |
+| kcal E0, function d | 19 | 9 | 14.1 [8.8, 19.6] | 15.8 [10.2, 25.7] | 23.3 [15.3, 75.5] | -2.1 [-14.1, 11.2] |
+| kcal E0, function s | 19 | 9 | 22.0 [11.9, 36.5] | 22.6 [15.8, 30.7] | 41.0 [25.8, 47.6] | -13.1 [-30.7, 10.7] |
+| kcal E1, function dsh | 19 | 9 | 14.6 [5.8, 22.0] | 18.6 [9.9, 31.3] | 51.0 [18.1, 63.5] | 2.5 [-3.9, 15.3] |
+| kcal E1, function d | 19 | 9 | 13.0 [4.9, 19.6] | 18.2 [9.1, 32.0] | 49.4 [18.5, 75.5] | 3.8 [-0.7, 19.6] |
+| kcal E1, function s | 19 | 9 | 23.2 [9.2, 36.5] | 25.4 [15.7, 36.4] | 48.9 [35.6, 61.0] | -6.2 [-23.0, 27.0] |
+
+**Paired comparisons** (A minus B on the same items and the same family draws; ground-truth masks, path blend). Primary block, capture T0:
+
+| comparison | sensor | n obj | n fam | median APE A | median APE B | difference of the medians, points [95% CI] | median of per-object differences, points [95% CI] | word |
+|---|---|---|---|---|---|---|---|---|
+| 1a: mass: function dsh on the blend minus the shipped chain on its gate path | ip (T0) | 20 | 9 | 11.3 | 18.6 | -7.2 [-20.7, 3.3] | -7.5 [-16.7, 0.1] | NO RESOLVABLE DIFFERENCE |
+| 1b: kcal E0: function dsh on the blend minus the shipped chain on its gate path | ip (T0) | 19 | 9 | 15.3 | 25.6 | -10.4 [-19.8, 4.1] | -10.0 [-18.0, 4.3] | NO RESOLVABLE DIFFERENCE |
+| 2: mass: mode dsh minus mode s on the same blend volume | ip (T0) | 20 | 9 | 11.3 | 14.1 | -2.8 [-20.4, 5.7] | -5.6 [-13.5, 0.1] | NO RESOLVABLE DIFFERENCE |
+| 3: kcal: E1 minus E0 with the dsh mass (the truth uses the FNDDS table) | ip (T0) | 19 | 9 | 13.5 | 15.3 | -1.7 [-10.6, 16.9] | 0.2 [-7.8, 15.4] | DISAGREE |
+| x1: mass: mode s on the blend minus the shipped chain on its gate path (the volume arm and the interface alone; extra, not in the brief) | ip (T0) | 20 | 9 | 14.1 | 18.6 | -4.5 [-11.0, 5.2] | 0.4 [-10.7, 4.9] | DISAGREE |
+| x2: kcal E0: mode s on the blend minus the shipped chain on its gate path (the volume arm and the interface alone; extra, not in the brief) | ip (T0) | 19 | 9 | 20.9 | 25.6 | -4.7 [-13.1, 5.3] | 3.4 [-9.8, 4.5] | DISAGREE |
+| 1a: mass: function dsh on the blend minus the shipped chain on its gate path | v3b (T0) | 20 | 9 | 11.8 | 21.0 | -9.2 [-14.2, 1.8] | -8.8 [-14.2, -2.3] | NO RESOLVABLE DIFFERENCE |
+| 1b: kcal E0: function dsh on the blend minus the shipped chain on its gate path | v3b (T0) | 19 | 9 | 15.3 | 19.9 | -4.6 [-17.2, 6.7] | -7.7 [-16.1, 6.7] | NO RESOLVABLE DIFFERENCE |
+| 2: mass: mode dsh minus mode s on the same blend volume | v3b (T0) | 20 | 9 | 11.8 | 16.2 | -4.4 [-19.1, 3.2] | -5.5 [-14.5, -0.1] | NO RESOLVABLE DIFFERENCE |
+| 3: kcal: E1 minus E0 with the dsh mass (the truth uses the FNDDS table) | v3b (T0) | 19 | 9 | 14.6 | 15.3 | -0.7 [-8.2, 6.7] | 0.0 [-7.3, 7.4] | NO RESOLVABLE DIFFERENCE |
+| x1: mass: mode s on the blend minus the shipped chain on its gate path (the volume arm and the interface alone; extra, not in the brief) | v3b (T0) | 20 | 9 | 16.2 | 21.0 | -4.8 [-11.4, 10.6] | -0.9 [-9.1, 2.0] | NO RESOLVABLE DIFFERENCE |
+| x2: kcal E0: mode s on the blend minus the shipped chain on its gate path (the volume arm and the interface alone; extra, not in the brief) | v3b (T0) | 19 | 9 | 22.0 | 19.9 | 2.2 [-10.3, 7.1] | 3.0 [-3.2, 6.8] | NO RESOLVABLE DIFFERENCE |
+
+Second block, captures T2 and T6:
+
+| comparison | sensor | n obj | n fam | median APE A | median APE B | difference of the medians, points [95% CI] | median of per-object differences, points [95% CI] | word |
+|---|---|---|---|---|---|---|---|---|
+| 1a: mass: function dsh on the blend minus the shipped chain on its gate path | ip (T2) | 20 | 9 | 12.3 | 11.9 | 0.4 [-9.0, 3.2] | -3.8 [-8.9, 0.2] | DISAGREE |
+| 1b: kcal E0: function dsh on the blend minus the shipped chain on its gate path | ip (T2) | 19 | 9 | 12.8 | 22.1 | -9.3 [-14.1, 1.3] | -8.0 [-15.0, 2.1] | NO RESOLVABLE DIFFERENCE |
+| 2: mass: mode dsh minus mode s on the same blend volume | ip (T2) | 20 | 9 | 12.3 | 15.8 | -3.4 [-15.0, 1.4] | -5.8 [-13.2, 0.0] | NO RESOLVABLE DIFFERENCE |
+| 3: kcal: E1 minus E0 with the dsh mass (the truth uses the FNDDS table) | ip (T2) | 19 | 9 | 13.8 | 12.8 | 1.0 [-9.6, 12.9] | 0.0 [-7.3, 10.2] | NO RESOLVABLE DIFFERENCE |
+| x1: mass: mode s on the blend minus the shipped chain on its gate path (the volume arm and the interface alone; extra, not in the brief) | ip (T2) | 20 | 9 | 15.8 | 11.9 | 3.9 [-0.5, 14.7] | 0.2 [-1.7, 1.9] | NO RESOLVABLE DIFFERENCE |
+| x2: kcal E0: mode s on the blend minus the shipped chain on its gate path (the volume arm and the interface alone; extra, not in the brief) | ip (T2) | 19 | 9 | 22.4 | 22.1 | 0.2 [-6.2, 10.2] | 2.0 [-1.1, 2.9] | NO RESOLVABLE DIFFERENCE |
+| 1a: mass: function dsh on the blend minus the shipped chain on its gate path | v3b (T2) | 20 | 9 | 8.9 | 15.8 | -6.9 [-20.7, 1.7] | -10.8 [-19.6, 0.6] | NO RESOLVABLE DIFFERENCE |
+| 1b: kcal E0: function dsh on the blend minus the shipped chain on its gate path | v3b (T2) | 19 | 9 | 17.4 | 29.2 | -11.7 [-21.2, 0.6] | -12.5 [-17.7, -1.3] | NO RESOLVABLE DIFFERENCE |
+| 2: mass: mode dsh minus mode s on the same blend volume | v3b (T2) | 20 | 9 | 8.9 | 14.6 | -5.7 [-14.5, 4.2] | -6.7 [-15.2, -0.1] | NO RESOLVABLE DIFFERENCE |
+| 3: kcal: E1 minus E0 with the dsh mass (the truth uses the FNDDS table) | v3b (T2) | 19 | 9 | 8.1 | 17.4 | -9.4 [-13.8, 8.7] | -4.9 [-9.2, 0.0] | NO RESOLVABLE DIFFERENCE |
+| x1: mass: mode s on the blend minus the shipped chain on its gate path (the volume arm and the interface alone; extra, not in the brief) | v3b (T2) | 20 | 9 | 14.6 | 15.8 | -1.1 [-10.0, 4.1] | -1.7 [-8.6, 0.9] | NO RESOLVABLE DIFFERENCE |
+| x2: kcal E0: mode s on the blend minus the shipped chain on its gate path (the volume arm and the interface alone; extra, not in the brief) | v3b (T2) | 19 | 9 | 18.6 | 29.2 | -10.6 [-13.3, 4.0] | -1.6 [-11.5, 0.6] | NO RESOLVABLE DIFFERENCE |
+| 1a: mass: function dsh on the blend minus the shipped chain on its gate path | ip (T6) | 20 | 9 | 14.2 | 11.5 | 2.7 [-9.5, 7.3] | -1.0 [-11.1, 7.0] | DISAGREE |
+| 1b: kcal E0: function dsh on the blend minus the shipped chain on its gate path | ip (T6) | 19 | 9 | 11.3 | 22.3 | -11.0 [-15.0, 3.2] | -3.9 [-13.2, 4.6] | NO RESOLVABLE DIFFERENCE |
+| 2: mass: mode dsh minus mode s on the same blend volume | ip (T6) | 20 | 9 | 14.2 | 18.2 | -4.0 [-12.6, 0.6] | -4.4 [-12.7, 1.7] | NO RESOLVABLE DIFFERENCE |
+| 3: kcal: E1 minus E0 with the dsh mass (the truth uses the FNDDS table) | ip (T6) | 19 | 9 | 13.6 | 11.3 | 2.3 [-9.2, 13.3] | -0.7 [-8.4, 0.0] | DISAGREE |
+| x1: mass: mode s on the blend minus the shipped chain on its gate path (the volume arm and the interface alone; extra, not in the brief) | ip (T6) | 20 | 9 | 18.2 | 11.5 | 6.7 [1.6, 9.8] | 4.3 [0.5, 7.1] | WORSE |
+| x2: kcal E0: mode s on the blend minus the shipped chain on its gate path (the volume arm and the interface alone; extra, not in the brief) | ip (T6) | 19 | 9 | 19.4 | 22.3 | -3.0 [-10.1, 7.2] | 4.2 [-2.3, 5.8] | DISAGREE |
+| 1a: mass: function dsh on the blend minus the shipped chain on its gate path | v3b (T6) | 20 | 9 | 12.5 | 25.8 | -13.3 [-19.3, 1.9] | -9.5 [-13.4, 4.8] | NO RESOLVABLE DIFFERENCE |
+| 1b: kcal E0: function dsh on the blend minus the shipped chain on its gate path | v3b (T6) | 19 | 9 | 16.0 | 26.8 | -10.8 [-19.5, 4.1] | -9.5 [-16.2, -1.2] | NO RESOLVABLE DIFFERENCE |
+| 2: mass: mode dsh minus mode s on the same blend volume | v3b (T6) | 20 | 9 | 12.5 | 22.0 | -9.5 [-14.5, 1.1] | -4.9 [-14.0, 0.4] | NO RESOLVABLE DIFFERENCE |
+| 3: kcal: E1 minus E0 with the dsh mass (the truth uses the FNDDS table) | v3b (T6) | 19 | 9 | 11.6 | 16.0 | -4.4 [-12.8, 10.2] | -1.8 [-8.9, 0.0] | NO RESOLVABLE DIFFERENCE |
+| x1: mass: mode s on the blend minus the shipped chain on its gate path (the volume arm and the interface alone; extra, not in the brief) | v3b (T6) | 20 | 9 | 22.0 | 25.8 | -3.8 [-12.5, 6.6] | -1.0 [-7.6, 4.9] | NO RESOLVABLE DIFFERENCE |
+| x2: kcal E0: mode s on the blend minus the shipped chain on its gate path (the volume arm and the interface alone; extra, not in the brief) | v3b (T6) | 19 | 9 | 24.5 | 26.8 | -2.4 [-8.5, 5.4] | -1.6 [-8.1, 4.2] | NO RESOLVABLE DIFFERENCE |
+
+**Shipped kind at T0 (blend, ground-truth masks), selected lines.** `single` is whole items priced with the material density (apple, kiwi, sweet potato: 6 objects in 3 families); the rest is pieces and piles (14 objects in 6 families). The full tables with every line are S of `tables.md`.
+
+*ip, single*
+
+| line | n obj | n fam | median APE [95% CI] | mean APE [95% CI] | p90 APE [95% CI] | median signed [95% CI] |
+|---|---|---|---|---|---|---|
+| volume (blend) | 6 | 3 | 2.9 [1.1, 5.7] | 3.5 [1.1, 4.8] | 6.5 [1.5, 7.2] | -0.4 [-5.7, 4.3] |
+| mass, shipped chain (gate path) | 6 | 3 | 11.1 [0.9, 18.6] | 10.1 [2.5, 18.6] | 18.6 [6.3, 18.7] | 11.1 [0.3, 18.6] |
+| kcal, shipped chain (gate path) | 5 | 3 | 15.5 [10.4, 34.2] | 21.8 [10.4, 34.2] | 34.2 [10.4, 34.3] | 10.4 [-15.0, 34.2] |
+| mass, function dsh | 6 | 3 | 5.8 [2.9, 6.0] | 4.9 [2.9, 6.1] | 6.2 [5.4, 6.4] | -2.8 [-6.0, 5.4] |
+| mass, function s | 6 | 3 | 5.7 [4.3, 5.9] | 5.5 [4.3, 5.8] | 6.7 [4.3, 7.5] | -1.0 [-5.9, 5.6] |
+| kcal E0, function dsh | 5 | 3 | 19.6 [0.4, 19.8] | 14.6 [0.4, 19.8] | 19.8 [0.4, 19.9] | 0.4 [-19.8, 16.5] |
+
+*ip, the rest*
+
+| line | n obj | n fam | median APE [95% CI] | mean APE [95% CI] | p90 APE [95% CI] | median signed [95% CI] |
+|---|---|---|---|---|---|---|
+| volume (blend) | 14 | 6 | 6.2 [2.6, 31.8] | 14.0 [4.7, 25.9] | 36.5 [11.1, 38.4] | 4.3 [-0.8, 31.8] |
+| mass, shipped chain (gate path) | 14 | 6 | 24.6 [11.4, 48.2] | 27.7 [15.1, 44.5] | 56.8 [27.2, 60.9] | -2.8 [-24.0, 48.2] |
+| kcal, shipped chain (gate path) | 14 | 6 | 28.1 [11.8, 38.4] | 25.2 [15.8, 35.1] | 40.9 [33.6, 52.3] | -6.6 [-30.6, 32.0] |
+| mass, function dsh | 14 | 6 | 14.7 [9.2, 32.0] | 20.0 [12.2, 31.6] | 33.6 [14.9, 57.7] | 9.7 [-7.3, 27.1] |
+| mass, function s | 14 | 6 | 29.6 [14.1, 42.4] | 26.9 [18.1, 37.2] | 45.6 [30.2, 48.1] | -12.3 [-29.0, 38.1] |
+| kcal E0, function dsh | 14 | 6 | 15.2 [10.6, 16.9] | 16.4 [10.4, 27.8] | 29.5 [16.8, 57.7] | 1.5 [-15.3, 15.0] |
+
+*v3b, single*
+
+| line | n obj | n fam | median APE [95% CI] | mean APE [95% CI] | p90 APE [95% CI] | median signed [95% CI] |
+|---|---|---|---|---|---|---|
+| volume (blend) | 6 | 3 | 2.7 [1.4, 4.3] | 2.7 [1.4, 4.3] | 4.3 [1.4, 4.4] | 1.2 [-2.1, 4.3] |
+| mass, shipped chain (gate path) | 6 | 3 | 11.0 [7.1, 21.9] | 12.8 [7.0, 21.9] | 21.9 [10.2, 23.5] | 11.0 [7.1, 21.9] |
+| kcal, shipped chain (gate path) | 5 | 3 | 8.7 [6.5, 38.0] | 19.4 [6.5, 38.0] | 38.3 [6.5, 39.8] | 6.5 [-7.4, 38.0] |
+| mass, function dsh | 6 | 3 | 2.8 [0.7, 6.2] | 4.0 [2.5, 6.2] | 8.7 [2.5, 9.3] | 1.6 [-0.7, 6.2] |
+| mass, function s | 6 | 3 | 4.0 [0.9, 8.9] | 4.7 [1.4, 8.9] | 9.2 [1.4, 11.2] | 1.1 [-0.8, 8.9] |
+| kcal E0, function dsh | 5 | 3 | 15.4 [2.3, 20.2] | 14.4 [2.3, 20.2] | 20.9 [2.3, 23.7] | -2.3 [-14.7, 20.2] |
+
+*v3b, the rest*
+
+| line | n obj | n fam | median APE [95% CI] | mean APE [95% CI] | p90 APE [95% CI] | median signed [95% CI] |
+|---|---|---|---|---|---|---|
+| volume (blend) | 14 | 6 | 6.3 [4.3, 15.9] | 10.9 [4.5, 19.8] | 28.1 [6.8, 42.1] | 1.0 [-5.1, 15.9] |
+| mass, shipped chain (gate path) | 14 | 6 | 23.9 [13.9, 33.9] | 24.0 [16.2, 33.9] | 41.1 [33.9, 56.7] | -4.2 [-24.0, 21.1] |
+| kcal, shipped chain (gate path) | 14 | 6 | 21.9 [7.2, 31.6] | 22.3 [12.9, 34.9] | 43.9 [28.3, 56.7] | -8.6 [-31.2, 7.2] |
+| mass, function dsh | 14 | 6 | 15.0 [12.0, 21.7] | 18.0 [12.5, 29.6] | 25.2 [19.3, 63.5] | 2.9 [-14.6, 14.4] |
+| mass, function s | 14 | 6 | 26.3 [18.4, 35.2] | 25.8 [19.4, 33.6] | 38.9 [35.2, 47.6] | -13.0 [-34.5, 22.7] |
+| kcal E0, function dsh | 14 | 6 | 14.4 [8.3, 22.0] | 16.5 [9.7, 29.1] | 26.7 [18.5, 63.5] | -3.4 [-21.9, 5.1] |
+
+**Ranges on the DEV rows** (ground-truth masks, capture T0, path blend):
+
+| sensor | quantity | residual source | n items | h volume only | h of this stage | h combined | range of a value v | covered | share % |
+|---|---|---|---|---|---|---|---|---|---|
+| ip | kcal | row | 19 | 0.250 | 0.273 | 0.335 | [0.72 v, 1.40 v] | 17 | 89.5 |
+| ip | mass | row | 20 | 0.250 | 0.154 | 0.272 | [0.76 v, 1.31 v] | 16 | 80.0 |
+| v3b | kcal | row | 19 | 0.178 | 0.273 | 0.330 | [0.72 v, 1.39 v] | 17 | 89.5 |
+| v3b | mass | row | 20 | 0.178 | 0.154 | 0.254 | [0.78 v, 1.29 v] | 19 | 95.0 |
+
+The other volume paths (plane, stock), captures T2 and T6, the SAM masks (second line) and the 2 objects of suspect weight (second line) are in `tables.md` (sections V, C, M and X) and `dev_cells.csv`; they are not read here.
+
+### 3.4 Reading
+
+**In short.** Fed with the blend volume and priced from a measured row, the candidate function has the lower median error than the shipped chain on its gate path in all four primary lines (mass and kcal E0, two sensors), by 4.6 to 10.4 points, but with 20 objects in 9 families none of the four differences is resolved. The two kinds of food pull in different directions: for whole items the change comes with the blend volume, for pieces and piles it comes with the measured rows. Kcal with the FNDDS-only lookup E1 shows no resolvable gain over E0. At the true volume the 80 % ranges are narrower for a food with a measured row than for one without, and their coverage matches the nominal level.
+
+**What the function changes on these rows (comparison 1).** At capture T0 with ground-truth masks and the blend volume, the volume itself has a median APE of 5.7 [1.9, 28.4] (ip) and 4.8 [2.3, 9.9] (v3b). The shipped chain on its gate path has a mass median APE of 18.6 [6.3, 44.1] and 21.0 [9.5, 25.9] and a kcal median APE of 25.6 [14.5, 34.3] and 19.9 [6.5, 36.1]. The function in mode dsh has 11.3 [5.8, 22.3] and 11.8 [6.2, 18.1] for the mass, 15.3 [10.6, 19.7] and 15.3 [8.3, 21.9] for kcal with E0, and 13.5 [6.7, 32.7] and 14.6 [5.8, 22.0] for kcal with E1. The differences of the medians favour the function in all four pairs of the primary block: -7.2 [-20.7, 3.3] and -9.2 [-14.2, 1.8] points for the mass, -10.4 [-19.8, 4.1] and -4.6 [-17.2, 6.7] for kcal E0. Every interval contains 0, so all four read NO RESOLVABLE DIFFERENCE; at v3b the median of the per-object mass differences is -8.8 [-14.2, -2.3], an interval below 0, but the rule needs both intervals. Over the 6 lines of each comparison, the kcal pair (1b) has the function lower in every line, by 4.6 to 11.7 points, and no line reads BETTER; in the mass pair (1a) the function is not lower at the ip sensor for T2 (12.3 against 11.9) and T6 (14.2 against 11.5), and those two lines read DISAGREE.
+
+**Where the change comes from.** *Measured rows (comparison 2).* Mode dsh against mode s on the same blend volume has a negative difference of the medians and a negative median of per-object differences in all 6 lines (at T0: -2.8 [-20.4, 5.7] at ip and -4.4 [-19.1, 3.2] at v3b), but none is resolved: all 6 read NO RESOLVABLE DIFFERENCE. *Volume arm and interface (extra lines x1 and x2).* Mode s on the blend against the shipped chain on its gate path has no consistent direction: at T0 the mass difference at ip is -4.5 [-11.0, 5.2] with a median of per-object differences of 0.4 (DISAGREE), at v3b -4.8 [-11.4, 10.6] (NO RESOLVABLE DIFFERENCE); for kcal E0 -4.7 at ip (DISAGREE) and 2.2 at v3b; at T6 with ip the mass line reads WORSE, 6.7 [1.6, 9.8]. So the volume arm and the interface alone give no consistent direction in these rows: none of the T0 lines is resolved, and the one line with a word reads WORSE. *By kind.* The two kinds explain this. For whole items (apple, kiwi, sweet potato) mode s on the blend is already well below the shipped chain on its gate path (5.7 [4.3, 5.9] against 11.1 [0.9, 18.6] at ip, 4.0 [0.9, 8.9] against 11.0 [7.1, 21.9] at v3b) and the measured rows add nothing (function dsh 5.8 [2.9, 6.0] and 2.8 [0.7, 6.2]): for whole items the change comes with the blend volume. For pieces and piles mode s on the blend is above the shipped chain (29.6 [14.1, 42.4] against 24.6 [11.4, 48.2] at ip, 26.3 [18.4, 35.2] against 23.9 [13.9, 33.9] at v3b) and the measured rows bring it to 14.7 [9.2, 32.0] and 15.0 [12.0, 21.7]: for those the change comes with the measured rows, which is what section 2 found at the true volume. These cells hold 6 and 14 objects in 3 and 6 families and carry no word. *Table choice (comparison 3).* Kcal E1 against kcal E0 with the dsh mass, where the truth uses the FNDDS table and so favours E1 in agreement, has medians of 13.5 against 15.3 at ip and 14.6 against 15.3 at v3b, and reads DISAGREE at ip and NO RESOLVABLE DIFFERENCE at v3b at T0; E0 stays primary, as stage K2 decided.
+
+**Word counts.** All 36 paired lines: BETTER 0, WORSE 1, DISAGREE 7, NO RESOLVABLE DIFFERENCE 28. Primary block (capture T0, 12 lines): BETTER 0, WORSE 0, DISAGREE 3, NO RESOLVABLE DIFFERENCE 9. Second block (captures T2 and T6, 24 lines): BETTER 0, WORSE 1, DISAGREE 4, NO RESOLVABLE DIFFERENCE 19. Comparison 1a over the 6 lines (3 captures, 2 sensors): BETTER 0, WORSE 0, DISAGREE 2, NO RESOLVABLE DIFFERENCE 4. Comparison 1b over the 6 lines (3 captures, 2 sensors): BETTER 0, WORSE 0, DISAGREE 0, NO RESOLVABLE DIFFERENCE 6. Comparison 2 over the 6 lines (3 captures, 2 sensors): BETTER 0, WORSE 0, DISAGREE 0, NO RESOLVABLE DIFFERENCE 6. Comparison 3 over the 6 lines (3 captures, 2 sensors): BETTER 0, WORSE 0, DISAGREE 2, NO RESOLVABLE DIFFERENCE 4. Comparison x1 over the 6 lines (3 captures, 2 sensors): BETTER 0, WORSE 1, DISAGREE 1, NO RESOLVABLE DIFFERENCE 4. Comparison x2 over the 6 lines (3 captures, 2 sensors): BETTER 0, WORSE 0, DISAGREE 2, NO RESOLVABLE DIFFERENCE 4.
+
+**Ranges at the true volume.** The 80 % half-widths on the log scale are 0.154 for the mass of a food with a measured row (range [0.86 v, 1.17 v]) and 0.260 without one (range [0.77 v, 1.30 v]); for kcal with E0 they are 0.273 and 0.395, and with E1 0.316 and 0.390. Mode d, the unshrunk row, has 0.169, 0.271 and 0.320. The coverage estimated with the half-width of each family taken from the other families lies between 78.7 and 80.7 % at nominal 80 % for the six half-widths, with intervals from 65.4 to 91.6 % (n = 164 or 166 objects in 36 families); between 49.4 and 51.8 % at nominal 50 % and between 89.6 and 90.4 % at nominal 90 %. Every nominal level lies inside every interval, so the ranges are calibrated at the true volume as far as 36 families can show; the intervals are wide because objects of one family are alike and the unit of resampling is the family.
+
+**Ranges with a pipeline volume.** On the DEV rows (blend, T0, ground-truth masks) the convolved half-width is 0.272 at ip and 0.254 at v3b for the mass, and 0.335 and 0.330 for kcal E0; the volume stage alone has 0.250 and 0.178, and the function alone 0.154 for the mass and 0.273 for kcal. All 264 priced rows had a row, so the residual set is the SEEN FOOD one. Of the 20 items, 16 (80.0 %) at ip and 19 (95.0 %) at v3b have their true mass inside the range, and 17 of 19 (89.5 %) have their true kcal (E0) inside it at both sensors. Twenty items cannot resolve a coverage to better than about 10 points, so these counts agree with the nominal 80 % without confirming it.
+
+### 3.5 What is not verified
+
+- **Object-level cross-validation, not a held-out figure.** Each of the 20 objects is priced with a table built without it, but its category mates, from the same dataset and possibly the same capture session, are in the table. The figures of the function are therefore SEEN FOOD figures like those of section 2. Nothing held out has been opened: no TEST category, no held-out pool mesh weight, no row of the sealed set.
+- **20 objects in 9 families.** The intervals are wide, and of the 36 paired lines none reads BETTER; the points favour the function, but no gain on the DEV rows is resolved. The kind solid, where measured rows gained most in section 2, is absent from this population (its categories are held-out pool meshes). The kind cells have 3 and 6 families and carry no word.
+- **Ranges.** The coverage is estimated with 36 families; the residuals of the other families were produced by tables that contained the held-out family's objects, a small dependence the estimate does not remove. The convolution assumes that the volume error and the stage residual are independent, which is not tested. On the DEV rows L contains the cell's own items and R contains the residuals of the 20 priced objects themselves, so that coverage is partly in-sample; 20 items cannot resolve it to better than about 10 points. The kcal ranges carry the error of the kcal lookup only as far as it shows in the residuals of the 36 development names; a name that gets the generic fallback row is not covered by a range of its own.
+- **Kcal is agreement with a table.** The kcal truth is the dataset's FNDDS code times the weight, so the E1 comparison favours E1 and the ranges for kcal measure agreement with that table, not nutrition accuracy.
+- **Names.** A row is selected by exact equality of the normalised name. On ground-truth masks the name is the true category; on SAM masks a row named `food` is priced with the true category by the function, which the chain could not do (17 of the 240 primary rows). How a scene item name from the chain selects a row is not tested here.
+- **Guard.** The function refuses TEST category names until a dated freeze step lifts the guard; scoring held-out objects and rows needs that step and loader calls that this stage does not write.
+- **Candidate, not frozen.** The table, its half-widths and the mode are a candidate; the freeze is a later dated section of this document, after the planner's review. The limits of sections 1 and 2 still hold.
+
 ## Amendments
 
 ### A1 (planner, 2026-12-05 07:28 CST; before any table of this track existed and before any weight had been joined to a row)

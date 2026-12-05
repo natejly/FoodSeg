@@ -1,0 +1,8 @@
+the document without section 3 is byte-identical to the committed document before section 3: True
+section 0 and amendments A1, A2 byte-identical to the planner's files: True
+section 3 sits between section 2 and '## Amendments' (once): True
+table rows in section 3: 137, not verbatim in tables.md or ranges_tables.md: 0
+numbers in section 3 (outside table rows, which are verbatim lines of the table files): 273 tokens, 167 distinct, not found in the stage files: 0
+word counts quoted in the text: 9 sentences generated from dev_paired.csv, not found in the text as written: 0
+TEST scan: 11 raw TEST category names looked for in section 3 and 15 result files (csv: columns id, category, family, name, name_chain, name_priced, object, celltag): 0 occurrences
+RESULT: OK
