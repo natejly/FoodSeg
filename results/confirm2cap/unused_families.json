@@ -1,0 +1,104 @@
+{
+ "by_split": {
+  "test": 27,
+  "train": 34,
+  "val": 6
+ },
+ "held_out_families": 27,
+ "held_out_families_unused": [],
+ "held_out_families_used_by_the_first_sealed_set": 27,
+ "n_families_in_pool": 67,
+ "n_unused": 6,
+ "n_used_by_an_earlier_generated_set": 61,
+ "open_assets": {
+  "accepted_polyhaven_foods": 12,
+  "categories_not_in_the_pool": [
+   "lemon",
+   "lime",
+   "lychee",
+   "pomegranate",
+   "whole cake"
+  ],
+  "ids": [
+   "polyhaven_carrot_cake",
+   "polyhaven_croissant",
+   "polyhaven_food_apple_01",
+   "polyhaven_food_avocado_01",
+   "polyhaven_food_kiwi_01",
+   "polyhaven_food_lime_01",
+   "polyhaven_food_lychee_01",
+   "polyhaven_food_pomegranate_01",
+   "polyhaven_lemon",
+   "polyhaven_strawberry_chocolate_cake",
+   "polyhaven_sweet_potato",
+   "polyhaven_yellow_onion"
+  ],
+  "note": "served by the generator only through --open-index / --asset-pool polyhaven_food with mass_source density_table (default 0.80 g/mL), not by the planner of the first sealed set; not included"
+ },
+ "unused": [
+  {
+   "bowl_eligible_meshes": 0,
+   "family": "Banana",
+   "fresh": false,
+   "meshes": 7,
+   "plate_eligible_meshes": 0,
+   "plate_rule_reasons": null,
+   "split": "train",
+   "takeable_without_changing_generator_code": false
+  },
+  {
+   "bowl_eligible_meshes": 0,
+   "family": "Corn_Stick",
+   "fresh": false,
+   "meshes": 6,
+   "plate_eligible_meshes": 0,
+   "plate_rule_reasons": null,
+   "split": "val",
+   "takeable_without_changing_generator_code": false
+  },
+  {
+   "bowl_eligible_meshes": 0,
+   "family": "Lasagna",
+   "fresh": true,
+   "meshes": 1,
+   "plate_eligible_meshes": 0,
+   "plate_rule_reasons": {
+    "too_big_volume": 1
+   },
+   "split": "train",
+   "takeable_without_changing_generator_code": false
+  },
+  {
+   "bowl_eligible_meshes": 0,
+   "family": "Omelet",
+   "fresh": false,
+   "meshes": 7,
+   "plate_eligible_meshes": 1,
+   "plate_rule_reasons": null,
+   "split": "train",
+   "takeable_without_changing_generator_code": null
+  },
+  {
+   "bowl_eligible_meshes": 0,
+   "family": "Pasta_mixed_dishes",
+   "fresh": true,
+   "meshes": 2,
+   "plate_eligible_meshes": 0,
+   "plate_rule_reasons": {
+    "too_big_volume": 2
+   },
+   "split": "train",
+   "takeable_without_changing_generator_code": false
+  },
+  {
+   "bowl_eligible_meshes": 0,
+   "family": "Tortilla",
+   "fresh": false,
+   "meshes": 2,
+   "plate_eligible_meshes": 0,
+   "plate_rule_reasons": null,
+   "split": "train",
+   "takeable_without_changing_generator_code": false
+  }
+ ]
+}

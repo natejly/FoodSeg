@@ -155,12 +155,13 @@ def test_generation_that_ends_by_its_target_while_the_controller_runs(sb):
 def test_priority_job_lowers_both_throttles_asks_to_yield_and_restores(sb):
     (sb["stub"] / "queue.txt").write_text("100_0|c2_gen|RUNNING|5:00|None|gpu_rtx6000\n100_1|c2_gen|PENDING|0:00|JobArrayTaskLimit|gpu_rtx6000\n101|c2_fin|RUNNING|5:00|None|day\n"
                                           "200|vfz_gpu_bT0|PENDING|0:00|Resources|gpu_rtx6000,gpu_h100\n201|vrs_gpu_a|PENDING|0:00|Resources|gpu_h200\n202|frz_gpu_b|PENDING|0:00|Dependency|gpu_rtx6000\n"
-                                          "203|vfz_mid|PENDING|0:00|Resources|day\n300_5|c2_render|PENDING|0:00|Resources|gpu_rtx6000,gpu_h100\n")
+                                          "203|vfz_mid|PENDING|0:00|Resources|day\n204|par_gpu|PENDING|0:00|Nodes required for job are DOWN, DRAINED or reserved for jobs in higher priority partitions|gpu_rtx6000,gpu_h100\n"
+                                          "300_5|c2_render|PENDING|0:00|Resources|gpu_rtx6000,gpu_h100\n")
     r = run(sb, GEN_CYCLES="8", PRIO_CYCLES="4", PRIO_LOWER_S="0", PRIO_YIELD_S="0", PRIO_CLEAR_S="0")
     assert r.returncode == 0, r.stdout + r.stderr
     log = (sb["out"] / "ctl/ctl.log").read_text()
     c = calls(sb)
-    # only vfz_gpu_bT0 counts as a waiting job of another track: vrs_gpu_a waits for another partition (h200), frz_gpu_b for a dependency, vfz_mid is a CPU job
+    # only vfz_gpu_bT0 counts as a waiting job of another track: vrs_gpu_a waits for another partition (h200), frz_gpu_b for a dependency, vfz_mid is a CPU job, par_gpu waits for nodes that are down / reserved
     assert "throttles lowered (render 3, generation 3)" in log and "asked to yield" in log and "yield removed, throttles back (render 12, generation 6)" in log
     assert "scontrol update JobId=300 ArrayTaskThrottle=3" in c and "scontrol update JobId=100 ArrayTaskThrottle=3" in c
     assert "scontrol update JobId=300 ArrayTaskThrottle=12" in c and "scontrol update JobId=100 ArrayTaskThrottle=6" in c

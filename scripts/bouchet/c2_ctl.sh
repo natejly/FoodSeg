@@ -12,7 +12,7 @@
 #   at start it STARTS the generation chain (scripts/bouchet/c2_ngctl.sh start: array c2_gen + finisher c2_fin, clones of the nightgen2 chain, targets in $ND/config.env) unless its target is reached or a STOP file exists; every INTERVAL s it
 #   (a) refreshes the manifest snapshot of the live generation manifest (eval.seal2cap snapshot) and derives the state: accepted plate scenes, scans / dead markers / QA records / variants of the three captures T2, rep2, rep3;
 #   (b) submits render waves (job name c2_render, nice 200, at most MAX_RENDER_TASKS = 12 tasks alive, throttle <= 12): a worker claims (scene, capture) pairs scene by scene in the plan's queue order, waits for new scenes while the generation is alive;
-#   (c) gives the other tracks PRIORITY: while a GPU job of another track is pending for the GPU partitions this set uses (gpu_rtx6000 / gpu_h100) for a reason other than its dependency or an array limit, the render throttle and the c2_gen
+#   (c) gives the other tracks PRIORITY: while a GPU job of another track is pending for the GPU partitions this set uses (gpu_rtx6000 / gpu_h100) with the reason Resources / Priority / QOS..., the render throttle and the c2_gen
 #       throttle drop to THROTTLE_LOW / NG2_THROTTLE_LOW after 2 min, the render workers yield after 25 min (state/YIELD); both are undone after 10 min without such a waiting job;
 #   (d) keeps the GPU-hour account of MY jobs (c2_gen + c2_render tasks from sacct since the first start, never below the per-scene seconds): at GPU_H_STOP_GEN the generation is stopped (STOP file: scenes in flight finish), at GPU_H_BUDGET the
 #       render arrays are cancelled;
@@ -193,8 +193,8 @@ while :; do
   r_run=$(echo "$SQ" | awk -F'|' '$2=="c2_render" && $3=="RUNNING"' | wc -l)
   r_pd=$(echo "$SQ" | awk -F'|' '$2=="c2_render" && $3=="PENDING"' | wc -l)
   post_alive=$(echo "$SQ" | awk -F'|' '$2 ~ /^c2_(var|qa|lists|e2o|rdy|join|final)$/' | wc -l)
-  # another track's GPU job waits for the partitions this set uses (not for its dependency / an array limit / a begin time / a hold)
-  other_wait=$(echo "$SQ" | awk -F'|' '$3=="PENDING" && $2 !~ /^c2_/ && $6 ~ /gpu_rtx6000|gpu_h100/ && $5 !~ /Dependency|BeginTime|JobHeld|launch_failed|JobArrayTaskLimit/' | wc -l)
+  # another track's GPU job waits for the partitions this set uses FOR A GPU OR A PER-USER LIMIT (reason Resources / Priority / QOS...): not for its dependency, an array limit, a begin time, a hold, or nodes that are down / reserved
+  other_wait=$(echo "$SQ" | awk -F'|' '$3=="PENDING" && $2 !~ /^c2_/ && $6 ~ /gpu_rtx6000|gpu_h100/ && $5 ~ /^(Resources|Priority|QOS)/' | wc -l)
   if gen_alive; then GEN_QUIET=0; GEN_ALIVE=1; else GEN_QUIET=$((GEN_QUIET+1)); GEN_ALIVE=0; fi
   acc_n=$(lines $CTL/acc.txt); bl_n=$(lines $CTL/backlog.txt); un_n=$(lines $CTL/unclaimed.txt); var_n=$(lines $CTL/var_missing.txt); qa_n=$(lines $CTL/qa_missing.txt)
   dead_n=$(( $(lines $CTL/dead_T2.txt) + $(lines $CTL/dead_rep2.txt) + $(lines $CTL/dead_rep3.txt) ))
