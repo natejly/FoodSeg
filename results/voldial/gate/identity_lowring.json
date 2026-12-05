@@ -1,0 +1,36 @@
+{
+ "gate": "lowring",
+ "duplicate_rows": 0,
+ "duplicate_max_abs_ml": 0.0,
+ "scenes": 48,
+ "items_published": 156,
+ "items_compared": 156,
+ "missing_in_harness": 0,
+ "extra_in_harness": 0,
+ "volume": {
+  "max_abs_ml": 7.048583938740194e-12,
+  "max_rel": 5.797735066568062e-14,
+  "nan_mismatch": 0
+ },
+ "component_max_abs_ml": {
+  "support": 0.0,
+  "top": 0.0,
+  "side": 4.440892098500626e-16,
+  "bottom_vis": 4.440892098500626e-16,
+  "hidden": 2.220446049250313e-16,
+  "neighbour": 0.0,
+  "far": 0.0,
+  "deep": 0.0,
+  "shell": 7.191580664311914e-12,
+  "hidden_model": 3.339550858072471e-13
+ },
+ "component_worst_ml": 7.191580664311914e-12,
+ "path_mismatch": 0,
+ "by_rung": {
+  "B": 52,
+  "P": 52,
+  "NP": 52
+ },
+ "status": "PASS",
+ "component_note": "components compared in mL (the published table holds mL); tolerance 1e-6 (PASS), 1e-3 (PASS_DRIFT)"
+}

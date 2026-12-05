@@ -179,7 +179,7 @@ def gate_real(runs: Path, cells_csv: Path, knob: str = "stock") -> dict:
 
 def directions(items: pd.DataFrame, stock: str = "stock") -> dict:
     """Sanity print: for every knob set present next to the stock rows of the same cells, the median signed change of the stock-gate volume and of the raw carved volume, and whether it has the expected sign.
-    Exact check for the hidden scale: V(s) - V(1) = -(s - 1) x hidden_ml(stock) item by item (up to the 0.5 x carved clip and the gate path)."""
+    Exact check for the hidden scale: V(s) - V(1) = -(s - 1) x hidden_ml(stock) = (s - 1) x hidden_model(stock) item by item on the carve-path scans (up to the 0.5 x carved clip)."""
     it = items[(items["masks"] == "gt") & (items["rung"] == "B")].copy()
     key = ["set", "capture", "sensor", "scene", "item_id"]
     base = it[it["knob"] == stock].set_index(key)
@@ -192,18 +192,22 @@ def directions(items: pd.DataFrame, stock: str = "stock") -> dict:
         a, b = g.loc[idx], base.loc[idx]
         dv = (a["v_stock"] - b["v_stock"]).astype(float)
         row = {"n": int(len(idx)), "median_dV_ml": float(dv.median()), "median_dV_pct": float((dv / b["true_vol_ml"]).median() * 100), "frac_up": float((dv > 1e-9).mean()), "frac_down": float((dv < -1e-9).mean())}
-        if "x_carve_raw_ml" in a.columns:
-            dr = (a["x_carve_raw_ml"] - b["x_carve_raw_ml"]).astype(float)
+        if "v_carve" in a.columns:                                                           # the forced-carve volume exists for plane-path scans too: the carve knobs act on it everywhere
+            dc = (a["v_carve"] - b["v_carve"]).astype(float).dropna()
+            row["carve_volume"] = {"n": int(len(dc)), "median_dV_ml": float(dc.median()) if len(dc) else None, "frac_up": float((dc > 1e-9).mean()) if len(dc) else None, "frac_down": float((dc < -1e-9).mean()) if len(dc) else None}
+        if "b_carve_raw_ml" in a.columns and b["gate_used"].astype(bool).any():
+            gi = idx.intersection(b[b["gate_used"].astype(bool)].index)               # carve-path scans only (on a plane-path scan the 'raw' volume is the cap prism)
+            dr = (a.loc[gi, "b_carve_raw_ml"] - b.loc[gi, "b_carve_raw_ml"]).astype(float)
             row["median_d_carve_raw_ml"] = float(dr.median())
             row["frac_raw_up"], row["frac_raw_down"] = float((dr > 1e-9).mean()), float((dr < -1e-9).mean())
         k = {c: float(a[c].iloc[0]) for c in a.columns if c.startswith("k_") and c != "k_refine_order"}
         row["knobs"] = {**k, "k_refine_order": str(a["k_refine_order"].iloc[0]) if "k_refine_order" in a.columns else None}
         s = row["knobs"].get("k_hidden_scale")
-        if s is not None and s != 1.0 and "x_hidden_ml" in b.columns:
+        if s is not None and s != 1.0 and "b_hidden_model" in b.columns:
             carve = b[b["gate_used"].astype(bool)]
             ci = idx.intersection(carve.index)
             if len(ci):
-                pred = -(s - 1.0) * b.loc[ci, "x_hidden_ml"].astype(float)
+                pred = (s - 1.0) * b.loc[ci, "b_hidden_model"].astype(float)          # hidden_model = -hidden_ml: V(s) - V(1) = -(s - 1) hidden_ml = (s - 1) hidden_model
                 got = (g.loc[ci, "v_stock"] - b.loc[ci, "v_stock"]).astype(float)
                 row["hidden_exact_max_abs_ml"] = float((got - pred).abs().max())
         exp = {}

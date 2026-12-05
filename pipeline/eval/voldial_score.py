@@ -269,6 +269,53 @@ def capture_table(d: pd.DataFrame, boot: S.Boot) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
+GROUPS = {"surface": ("top", "side", "bottom_vis", "shell"), "hidden_net": ("hidden", "hidden_model"), "contamination": ("far", "neighbour", "deep"), "unseen": ("hidden", "far"),
+          "support": ("support",), "mesh_closing": ("mesh_closing",)}
+
+
+def group_table(d: pd.DataFrame, boot: S.Boot, prefix: str = "b_") -> pd.DataFrame:
+    """The groups of docs/SURFACE_BIAS.md (surface = top + side + bottom_vis + shell, hidden_net = hidden + hidden_model, contamination = far + neighbour + deep) and H2's unseen = hidden + far, per item, median [interval] in %
+    of V_true and in mm, per masks x rung x capture x sensor x knob."""
+    rows = []
+    for k, g in group_keys(d, ("masks", "rung", "capture", "sensor", "knob")):
+        f = budget_frame(g, prefix)
+        if f is None:
+            continue
+        ci = boot.index(f["category"])
+        for name, comps in GROUPS.items():
+            p_ = sum(f[f"{c}_pct"] for c in comps).values
+            mm = sum(f[f"{c}_mm"] for c in comps).values
+            m, lo, hi = S.median_ci(boot, p_, ci)
+            om, olo, ohi = S.median_ci(boot, mm, ci)
+            rows.append({"masks": k[0], "rung": k[1], "capture": k[2], "sensor": k[3], "knob": k[4], "group": name, "n": len(f), "median_pct": m, "lo": lo, "hi": hi, "median_abs_pct": S.median(np.abs(p_)),
+                         "median_offset_mm": om, "off_lo": olo, "off_hi": ohi})
+    return pd.DataFrame(rows)
+
+
+def rung_gap_table(d: pd.DataFrame, boot: S.Boot) -> pd.DataFrame:
+    """H3: median APE at the rungs B, P, NP of the same items (matched by object / scene and item) and the paired differences B - P and P - NP, per masks x capture x sensor (stock knobs)."""
+    rows = []
+    s = d[d["knob"] == "stock"]
+    key = "object" if "object" in s.columns and s["object"].notna().all() else "scene"
+    for k, g in group_keys(s, ("masks", "capture", "sensor")):
+        piv = g.assign(a=S.ape(g["v_stock"], g["true_vol_ml"]), sg=S.signed(g["v_stock"], g["true_vol_ml"])).pivot_table(index=[key, "item_id", "category"], columns="rung", values=["a", "sg"], aggfunc="first")
+        rungs = [r for r in ("B", "P", "NP") if ("a", r) in piv.columns]
+        if len(rungs) < 2:
+            continue
+        row = {"masks": k[0], "capture": k[1], "sensor": k[2]}
+        for r in rungs:
+            col = piv[("a", r)].dropna()
+            row[f"{r}_median_ape"], row[f"{r}_signed_median"], row[f"{r}_n"] = float(col.median()), float(piv[("sg", r)].dropna().median()), int(len(col))
+        for a_, b_ in (("B", "P"), ("P", "NP"), ("B", "NP")):
+            if a_ in rungs and b_ in rungs:
+                both = piv[[("a", a_), ("a", b_)]].dropna()
+                ci = boot.index(both.index.get_level_values("category"))
+                dm, lo, hi = S.diff_median_ci(boot, both[("a", a_)].values, both[("a", b_)].values, ci)
+                row[f"{a_}-{b_}"], row[f"{a_}-{b_}_lo"], row[f"{a_}-{b_}_hi"], row[f"{a_}-{b_}_n"] = dm, lo, hi, int(len(both))
+        rows.append(row)
+    return pd.DataFrame(rows)
+
+
 def estimator_table(d: pd.DataFrame, boot: S.Boot) -> pd.DataFrame:
     rows = []
     for k, g in group_keys(d[d["knob"] == "stock"], ("masks", "rung", "capture", "sensor")):
@@ -297,7 +344,8 @@ def sam_recall(d: pd.DataFrame) -> pd.DataFrame:
 def round1(d: pd.DataFrame, boot: S.Boot) -> dict:
     bt = budget_table(d, boot)
     out = {"baseline": baseline_table(d, boot), "bands": band_table(d), "categories": category_table(d), "budget": bt, "budget_bands": budget_band_table(d), "carriers": carriers_table(bt) if len(bt) else pd.DataFrame(),
-           "f7_trigger": f7_trigger(d), "offset_law": offset_law(d, boot), "captures": capture_table(d, boot), "estimators": estimator_table(d, boot), "sam_recall": sam_recall(d)}
+           "f7_trigger": f7_trigger(d), "offset_law": offset_law(d, boot), "captures": capture_table(d, boot), "rung_gaps": rung_gap_table(d, boot), "estimators": estimator_table(d, boot), "groups": group_table(d, boot),
+           "sam_recall": sam_recall(d)}
     b2 = budget_table(d, boot, "b2_")
     if len(b2):
         out["budget_forced_carve"] = b2

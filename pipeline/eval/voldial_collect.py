@@ -5,7 +5,7 @@
 
 Items CSV columns: celltag, set, scene, capture, sensor, rung, masks, knob, knob_hash, split, object, category (joined from the scans table by scene / capture / sensor), item_id, name, true_vol_ml, n_gt, scored,
 touch, v_stock, v_carve (forced carve), v_plane, v_env, v_final, gate_used (the stock gate chose carving), gate_why, sigma_mm, margin_mm, has_run2, n_frames, refine_mode, refine_gain_all, refine_gain_obj, the
-resolved knobs (k_*), x_* (the run-1 item extras: footprint, heights, carve terms), x2_* (the forced-carve run's carve terms), b_* (the component budget of run 1: support, top, side, bottom_vis, hidden, neighbour, far,
+resolved knobs (k_*), x_* (the run-1 item extras: heights, view and pose-refinement bookkeeping), b_* (the component budget of run 1: support, top, side, bottom_vis, hidden, neighbour, far,
 deep, shell, mesh_closing, hidden_model, residual, total_ml, area_cm2, check_sum, path, ...) and b2_* (the same for the forced-carve run; on gate-on scans the stock budget is the carve budget: b2_same = 1, b2_* copied).
 TEST rows are DROPPED (and counted in the report) unless --allow-test FROZEN.json is given; scenes of the forbidden range are refused.  Error and missing cells are listed in the report, never dropped silently.
 """

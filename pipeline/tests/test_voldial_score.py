@@ -416,3 +416,22 @@ def test_cli_smoke_round1_and_round2a(tmp_path):
     assert "hs0.5_mk0.75" in knobs
     SC.main(["select", "--items", str(p), "--capture", "T2", "--out", str(tmp_path / "sel"), "--boot", "100"])
     assert json.loads((tmp_path / "sel" / "select_T2.json").read_text())["candidates"]
+
+
+def test_group_table_and_rung_gap_table():
+    d = make_items(noise=0.03, with_budget=True, caps=("T2",), sensors=("ip",))
+    d2 = d.copy()
+    d2["rung"] = "P"
+    d2["v_stock"] = d2["true_vol_ml"] * 1.04                                                       # P is 6 points better than B on the SAME items
+    d2["scene"] = d2["scene"]                                                                      # (the rung pivot is by object and item)
+    dd = prep(pd.concat([d, d2], ignore_index=True))
+    boot = boot_for(dd)
+    gt = SC.group_table(dd, boot)
+    r = gt[(gt["rung"] == "B") & (gt["group"] == "unseen")].iloc[0]
+    sub = dd[dd["rung"] == "B"]
+    assert r["median_pct"] == pytest.approx(np.median(100 * (sub["b_hidden"] + sub["b_far"]) / sub["true_vol_ml"]), abs=1e-9)         # H2's quantity: hidden + far
+    h = gt[(gt["rung"] == "B") & (gt["group"] == "hidden_net")].iloc[0]
+    assert h["median_pct"] == pytest.approx(np.median(100 * (sub["b_hidden"] + sub["b_hidden_model"]) / sub["true_vol_ml"]), abs=1e-9)
+    rg = SC.rung_gap_table(dd, boot)
+    row = rg.iloc[0]
+    assert row["B-P"] > 4.0 and row["B-P_hi"] > 0 and row["B-P_n"] == len(sub) and row["B_n"] == len(sub)

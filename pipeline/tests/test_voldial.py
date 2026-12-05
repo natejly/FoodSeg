@@ -18,6 +18,7 @@ from eval import voldial_collect as VL  # noqa: E402
 from eval import voldial_common as C  # noqa: E402
 from eval import voldial_identity as VI  # noqa: E402
 from eval import voldial_knobs as K  # noqa: E402
+from tools import voldial_scans_table as ST  # noqa: E402
 
 
 # ------------------------------------------------------------------ knobs
@@ -344,10 +345,54 @@ def test_identity_gate_frozen_matches_by_scene_and_pipeline_item_id():
 
 def test_directions_checks_the_exact_hidden_scale_prediction():
     key = {"set": "D", "capture": "T2", "sensor": "ip", "scene": "s901000", "rung": "B", "masks": "gt"}
-    base = pd.DataFrame([{**key, "item_id": i, "knob": "stock", "v_stock": 100.0 + i, "true_vol_ml": 100.0, "gate_used": True, "x_hidden_ml": 5.0 + i, "x_carve_raw_ml": 120.0, "k_hidden_scale": 1.0,
+    base = pd.DataFrame([{**key, "item_id": i, "knob": "stock", "v_stock": 100.0 + i, "true_vol_ml": 100.0, "gate_used": True, "b_hidden_model": -(5.0 + i), "b_carve_raw_ml": 120.0, "k_hidden_scale": 1.0,
                           "k_margin_k": 1.0, "k_vote_frac": 0.05, "k_refine_order": "masks_first"} for i in range(1, 4)])
     hs = base.copy()
     hs["knob"], hs["k_hidden_scale"] = "hs1.5", 1.5
-    hs["v_stock"] = base["v_stock"] - 0.5 * base["x_hidden_ml"]
+    hs["v_stock"] = base["v_stock"] + 0.5 * base["b_hidden_model"]
     out = VI.directions(pd.concat([base, hs]))
     assert out["hs1.5"]["hidden_exact_max_abs_ml"] < 1e-12 and out["hs1.5"]["frac_down"] == 1.0 and "down" in out["hs1.5"]["expected"]["volume"]
+
+
+# ------------------------------------------------------------------ the scans table from lists and metadata
+def test_scans_table_from_lists_and_a_metadata_table(tmp_path):
+    (tmp_path / "T2_ip.txt").write_text("EASY\t/x/T2/s998001\nEASY\t/x/T2/s998002\n")
+    (tmp_path / "T6_v3b.txt").write_text("/x/T6/v3b/s998001\n")
+    meta = tmp_path / "meta.tsv"
+    meta.write_text("scene_id\tasset\tfamily\trole\ns998001\tapple_1\tapple\tdevelopment\ns998002\tegg_1\tegg\ttest\n")
+    out = tmp_path / "scans.tsv"
+    ST.main(["--lists", f"T2:ip={tmp_path / 'T2_ip.txt'},T6:v3b={tmp_path / 'T6_v3b.txt'}", "--meta", str(meta), "--out", str(out)])
+    d = pd.read_csv(out, sep="\t")
+    assert list(d.columns) == ["scene", "scan_dir", "capture", "sensor", "split", "category", "object"] and len(d) == 3
+    assert set(d[d["scene"] == "s998002"]["split"]) == {"TEST"} and set(d[d["scene"] == "s998001"]["split"]) == {"DEV"}
+    assert len(VC.read_scans(out)) == 3                                          # the builder reads what this tool writes
+    # json metadata, {scene: fields}
+    mj = tmp_path / "meta.json"
+    mj.write_text(json.dumps({"s998001": {"object": "apple_1", "category": "apple", "split": "DEV"}, "s998002": {"object": "egg_1", "category": "egg", "split": "TEST"}}))
+    assert len(ST.build({("T2", "ip"): ST.read_list(tmp_path / "T2_ip.txt")}, ST.read_meta(mj))) == 2
+
+
+def test_scans_table_refuses_guesses(tmp_path):
+    lst = {("T2", "ip"): ["/x/s998001", "/x/s998002"]}
+    ok = {"s998001": {"object": "a", "category": "c", "split": "dev"}, "s998002": {"object": "b", "category": "c", "split": "dev"}}
+    assert len(ST.build(lst, ok)) == 2
+    with pytest.raises(ValueError):                                              # a scene without metadata
+        ST.build(lst, {"s998001": ok["s998001"]})
+    with pytest.raises(ValueError):                                              # an unknown split value
+        ST.build(lst, {**ok, "s998002": {"object": "b", "category": "c", "split": "holdout"}})
+    with pytest.raises(ValueError):                                              # no split anywhere
+        ST.build(lst, {**ok, "s998002": {"object": "b", "category": "c", "split": None}})
+    assert ST.build(lst, {**ok, "s998002": {"object": "b", "category": "c", "split": None}}, "DEV")[1]["split"] == "DEV"
+    with pytest.raises(ValueError):                                              # one object on both sides
+        ST.build(lst, {"s998001": {"object": "a", "category": "c", "split": "dev"}, "s998002": {"object": "a", "category": "c", "split": "test"}})
+    with pytest.raises(ValueError):                                              # a missing category
+        ST.build(lst, {**ok, "s998002": {"object": "b", "category": None, "split": "dev"}})
+
+
+def test_builder_group_filter(tmp_path):
+    p, _ = _scans(tmp_path)
+    scans = VC.read_scans(p)
+    plan = VC.default_plan("1", "EASY", sam_dump="/dump")
+    knobs = {"stock": {}}
+    cells, summ = VC.build(scans, {**plan, "groups": [g for g in plan["groups"] if g["name"] == "r1_sam"]}, knobs)
+    assert set(summ["groups"]) == {"r1_sam"} and {c.masks for c in cells} == {"sam"}

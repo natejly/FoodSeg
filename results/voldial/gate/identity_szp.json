@@ -1,0 +1,37 @@
+{
+ "gate": "szp",
+ "duplicate_rows": 26,
+ "duplicate_max_abs_ml": 0.0,
+ "scenes": 24,
+ "items_published": 84,
+ "items_compared": 84,
+ "missing_in_harness": 0,
+ "extra_in_harness": 0,
+ "per_volume": {
+  "stock": {
+   "max_abs_ml": 0.0,
+   "max_rel": 0.0,
+   "nan_mismatch": 0
+  },
+  "carve": {
+   "max_abs_ml": 0.0,
+   "max_rel": 0.0,
+   "nan_mismatch": 0
+  },
+  "plane": {
+   "max_abs_ml": 2.842170943040401e-14,
+   "max_rel": 1.5370766539956985e-16,
+   "nan_mismatch": 0
+  },
+  "true": {
+   "max_abs_ml": 3.552713678800501e-15,
+   "max_rel": 1.192929012104367e-16,
+   "nan_mismatch": 0
+  }
+ },
+ "gate_path_mismatch": 0,
+ "refine_mode_mismatch": 0,
+ "max_abs_ml": 2.842170943040401e-14,
+ "max_rel": 1.5370766539956985e-16,
+ "status": "PASS"
+}

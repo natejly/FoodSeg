@@ -1,0 +1,22 @@
+{
+ "gate": "frozen",
+ "duplicate_rows": 0,
+ "duplicate_max_abs_ml": 0.0,
+ "scenes": 16,
+ "items_published": 52,
+ "items_compared": 52,
+ "missing_in_harness": 0,
+ "extra_in_harness": 8,
+ "stock": {
+  "max_abs_ml": 0.0,
+  "max_rel": 0.0,
+  "nan_mismatch": 0
+ },
+ "arms": {
+  "T0": "BASE",
+  "T2": "CAP"
+ },
+ "max_abs_ml": 0.0,
+ "max_rel": 0.0,
+ "status": "PASS"
+}

@@ -1,0 +1,187 @@
+{
+ "hs0": {
+  "n": 13,
+  "median_dV_ml": 0.0,
+  "median_dV_pct": 0.0,
+  "frac_up": 0.38461538461538464,
+  "frac_down": 0.0,
+  "carve_volume": {
+   "n": 13,
+   "median_dV_ml": 3.0127130897242935,
+   "frac_up": 1.0,
+   "frac_down": 0.0
+  },
+  "median_d_carve_raw_ml": 0.0,
+  "frac_raw_up": 0.0,
+  "frac_raw_down": 0.0,
+  "knobs": {
+   "k_hidden_scale": 0.0,
+   "k_shell_scale": 1.0,
+   "k_margin_k": 1.0,
+   "k_margin_floor_mm": 1.0,
+   "k_vote_frac": 0.05,
+   "k_refine_order": "masks_first"
+  },
+  "hidden_exact_max_abs_ml": 5.1514348342607263e-14,
+  "expected": {
+   "volume": "up (less subtracted)"
+  }
+ },
+ "hs1.5": {
+  "n": 13,
+  "median_dV_ml": 0.0,
+  "median_dV_pct": 0.0,
+  "frac_up": 0.0,
+  "frac_down": 0.38461538461538464,
+  "carve_volume": {
+   "n": 13,
+   "median_dV_ml": -1.5063565448621432,
+   "frac_up": 0.0,
+   "frac_down": 1.0
+  },
+  "median_d_carve_raw_ml": 0.0,
+  "frac_raw_up": 0.0,
+  "frac_raw_down": 0.0,
+  "knobs": {
+   "k_hidden_scale": 1.5,
+   "k_shell_scale": 1.0,
+   "k_margin_k": 1.0,
+   "k_margin_floor_mm": 1.0,
+   "k_vote_frac": 0.05,
+   "k_refine_order": "masks_first"
+  },
+  "hidden_exact_max_abs_ml": 5.950795411990839e-14,
+  "expected": {
+   "volume": "down (more subtracted)"
+  }
+ },
+ "mk0.5": {
+  "n": 13,
+  "median_dV_ml": 0.0,
+  "median_dV_pct": 0.0,
+  "frac_up": 0.38461538461538464,
+  "frac_down": 0.0,
+  "carve_volume": {
+   "n": 13,
+   "median_dV_ml": 6.835481520639981,
+   "frac_up": 1.0,
+   "frac_down": 0.0
+  },
+  "median_d_carve_raw_ml": -4.495999999999995,
+  "frac_raw_up": 0.0,
+  "frac_raw_down": 1.0,
+  "knobs": {
+   "k_hidden_scale": 1.0,
+   "k_shell_scale": 1.0,
+   "k_margin_k": 0.5,
+   "k_margin_floor_mm": 1.0,
+   "k_vote_frac": 0.05,
+   "k_refine_order": "masks_first"
+  },
+  "expected": {
+   "carve_raw": "down (smaller margin carves more)"
+  }
+ },
+ "ro-other": {
+  "n": 13,
+  "median_dV_ml": -0.5085625701724439,
+  "median_dV_pct": -0.910361076590037,
+  "frac_up": 0.15384615384615385,
+  "frac_down": 0.8461538461538461,
+  "carve_volume": {
+   "n": 13,
+   "median_dV_ml": -0.3768820322044206,
+   "frac_up": 0.23076923076923078,
+   "frac_down": 0.7692307692307693
+  },
+  "median_d_carve_raw_ml": -0.4960000000000022,
+  "frac_raw_up": 0.2,
+  "frac_raw_down": 0.8,
+  "knobs": {
+   "k_hidden_scale": 1.0,
+   "k_shell_scale": 1.0,
+   "k_margin_k": 1.0,
+   "k_margin_floor_mm": 1.0,
+   "k_vote_frac": 0.05,
+   "k_refine_order": "automatic"
+  },
+  "expected": {}
+ },
+ "ss0": {
+  "n": 13,
+  "median_dV_ml": 0.0,
+  "median_dV_pct": 0.0,
+  "frac_up": 0.0,
+  "frac_down": 0.38461538461538464,
+  "carve_volume": {
+   "n": 13,
+   "median_dV_ml": -3.807675861030468,
+   "frac_up": 0.0,
+   "frac_down": 0.9230769230769231
+  },
+  "median_d_carve_raw_ml": 0.0,
+  "frac_raw_up": 0.0,
+  "frac_raw_down": 0.0,
+  "knobs": {
+   "k_hidden_scale": 1.0,
+   "k_shell_scale": 0.0,
+   "k_margin_k": 1.0,
+   "k_margin_floor_mm": 1.0,
+   "k_vote_frac": 0.05,
+   "k_refine_order": "masks_first"
+  },
+  "expected": {}
+ },
+ "ss2": {
+  "n": 13,
+  "median_dV_ml": 0.0,
+  "median_dV_pct": 0.0,
+  "frac_up": 0.38461538461538464,
+  "frac_down": 0.0,
+  "carve_volume": {
+   "n": 13,
+   "median_dV_ml": 3.807675861030482,
+   "frac_up": 0.9230769230769231,
+   "frac_down": 0.0
+  },
+  "median_d_carve_raw_ml": 0.0,
+  "frac_raw_up": 0.0,
+  "frac_raw_down": 0.0,
+  "knobs": {
+   "k_hidden_scale": 1.0,
+   "k_shell_scale": 2.0,
+   "k_margin_k": 1.0,
+   "k_margin_floor_mm": 1.0,
+   "k_vote_frac": 0.05,
+   "k_refine_order": "masks_first"
+  },
+  "expected": {}
+ },
+ "vf0.1": {
+  "n": 13,
+  "median_dV_ml": 0.0,
+  "median_dV_pct": 0.0,
+  "frac_up": 0.23076923076923078,
+  "frac_down": 0.15384615384615385,
+  "carve_volume": {
+   "n": 13,
+   "median_dV_ml": -0.3779319139154893,
+   "frac_up": 0.23076923076923078,
+   "frac_down": 0.6923076923076923
+  },
+  "median_d_carve_raw_ml": 11.52000000000001,
+  "frac_raw_up": 1.0,
+  "frac_raw_down": 0.0,
+  "knobs": {
+   "k_hidden_scale": 1.0,
+   "k_shell_scale": 1.0,
+   "k_margin_k": 1.0,
+   "k_margin_floor_mm": 1.0,
+   "k_vote_frac": 0.1,
+   "k_refine_order": "masks_first"
+  },
+  "expected": {
+   "carve_raw": "up (more votes needed, fewer voxels removed)"
+  }
+ }
+}
