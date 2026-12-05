@@ -266,7 +266,19 @@ def write_spend(cache_dir=None, spend_path=None) -> dict:
         before = float(json.loads(PROJECT_SPEND.read_text())["total_usd"])
     except (OSError, ValueError, KeyError):
         before = None
-    rec = dict(track="MAIN/namejudge", total_usd=round(summ["usd"], 6), cap_usd=TRACK_CAP_USD, calls=summ["calls"], updated=L.now_iso(), by_model=summ["by_model"],
+    by_run: dict[str, dict] = {}
+    lp = cache_dir / "ledger.jsonl"
+    for line in (lp.read_text().splitlines() if lp.exists() else []):
+        if line.strip():
+            r = json.loads(line)
+            m = re.match(r"nj:([^:]+):", r.get("tag") or "")
+            name = m.group(1) if m else ((r.get("tag") or "?").split(":")[0])
+            d = by_run.setdefault(name, dict(calls=0, input_tokens=0, output_tokens=0, usd=0.0))
+            d["calls"] += 1
+            d["input_tokens"] += r.get("input_tokens", 0)
+            d["output_tokens"] += r.get("output_tokens", 0)
+            d["usd"] = round(d["usd"] + r.get("usd", 0.0), 6)
+    rec = dict(track="MAIN/namejudge", total_usd=round(summ["usd"], 6), cap_usd=TRACK_CAP_USD, calls=summ["calls"], updated=L.now_iso(), by_model=summ["by_model"], by_run=by_run,
                project_before_usd=before, project_total_usd=(None if before is None else round(before + summ["usd"], 6)), project_cap_usd=75.0)
     p = Path(spend_path or (cache_dir.parent / "spend.json"))
     p.parent.mkdir(parents=True, exist_ok=True)
@@ -740,8 +752,8 @@ def fmt_agreement(name_a: str, name_b: str, st: dict) -> str:
     k5, k2 = st["kappa5"], st["kappa2"]
     L_ = [f"{name_a} against {name_b}: n = {st['n']} pairs; agree five-way {100 * st['agree5']:.1f} %, binary {100 * st['agree2']:.1f} %; "
           f"kappa five-way {k5[0]:.3f} [{k5[1]:.3f}, {k5[2]:.3f}], binary {k2[0]:.3f} [{k2[1]:.3f}, {k2[2]:.3f}] (95 % bootstrap over pairs)", "",
-          f"five-way confusion (rows {name_a}, columns {name_b}):", md_table([""] + RELATIONS, [[RELATIONS[i]] + [int(x) for x in st["conf5"][i]] for i in range(5)]), "",
-          f"binary confusion (rows {name_a}, columns {name_b}; ok = same, narrower or broader):", md_table(["", "ok", "not"], [[l, *[int(x) for x in st["conf2"][i]]] for i, l in enumerate(["ok", "not"])])]
+          f"five-way confusion (rows {name_a}, columns {name_b}):", "", md_table([""] + RELATIONS, [[RELATIONS[i]] + [int(x) for x in st["conf5"][i]] for i in range(5)]), "",
+          f"binary confusion (rows {name_a}, columns {name_b}; ok = same, narrower or broader):", "", md_table(["", "ok", "not"], [[l, *[int(x) for x in st["conf2"][i]]] for i, l in enumerate(["ok", "not"])])]
     return "\n".join(L_)
 
 
@@ -1146,7 +1158,8 @@ def table_t4(pairs, runs, judges, sls, sim, log=print) -> tuple[str, str, list[d
     V1b = run_verdicts(runs, "J1b", judges)
     Vrev = run_verdicts(runs, "REV", judges)
     conf1 = {k: v["confidence"] for k, v in runs.get(judges["J1"]["run"], {}).items()} if "J1" in judges else {}
-    md = ["## T4. Reliability", "", "Sealed-set-derived rows are EXPLORATORY, POST HOC, NOT PRE-REGISTERED. All numbers below are reported as they came out; nothing was tuned.", ""]
+    md = ["## T4. Reliability", "", "Sealed-set-derived rows are EXPLORATORY, POST HOC, NOT PRE-REGISTERED. All numbers below are reported as they came out; nothing was tuned. "
+          "Sections: controls, verdict distributions, J1 repeated, J1 against J2, reversed pairs, similarity.", ""]
     md += ["### Controls (42 pairs with known answers; pass rule: at least 40 right binary AND at least 36 right five-way)", ""]
     rows, miss_lines = [], []
     for run in sorted(r for r in runs if r.startswith("ctl-")):
@@ -1174,9 +1187,12 @@ def table_t4(pairs, runs, judges, sls, sim, log=print) -> tuple[str, str, list[d
     flips = None
     if V1b:
         flips = flip_stats(V1, V1b)
+        ks = sorted(set(V1) & set(V1b))
+        ag_rep = agreement_stats([V1[k] for k in ks], [V1b[k] for k in ks])
         md += ["### Repeat of J1 with a different shuffle (reliability 1)", "",
                f"Pairs judged in both runs: {flips['n']}. Relation flips: {flips['relation']} ({pct(flips['relation'] / flips['n'])} %); judge_ok flips (ok against not ok): {flips['ok']} "
-               f"({pct(flips['ok'] / flips['n'])} %); same flips (same against not same): {flips['same']} ({pct(flips['same'] / flips['n'])} %).", ""]
+               f"({pct(flips['ok'] / flips['n'])} %); same flips (same against not same): {flips['same']} ({pct(flips['same'] / flips['n'])} %). Kappa between the two runs: "
+               f"five-way {ag_rep['kappa5'][0]:.3f} [{ag_rep['kappa5'][1]:.3f}, {ag_rep['kappa5'][2]:.3f}], binary {ag_rep['kappa2'][0]:.3f} [{ag_rep['kappa2'][1]:.3f}, {ag_rep['kappa2'][2]:.3f}].", ""]
         rows = []
         for sname, sl in sls.items():
             for arm in ("FROZEN1", "BASE"):
@@ -1215,7 +1231,7 @@ def table_t4(pairs, runs, judges, sls, sim, log=print) -> tuple[str, str, list[d
     if V1 and any(sim[b] for b in sim):
         sres = similarity_eval(pairs, V1, V2, sim)
         simmd, simlist, simcsv = table_similarity(sres, sls, sim)
-        md += ["### Similarity (section E)", "", simmd]
+        md += [simmd]
     return "\n".join(md), simlist, simcsv, dict(flips=flips, agree=agree, rev=rev, sim=sres)
 
 

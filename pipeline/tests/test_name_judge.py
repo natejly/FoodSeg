@@ -580,3 +580,75 @@ def test_pairs_file_matches_the_row_files_if_present():
     if not p.exists():
         pytest.skip("pairs.tsv not written yet")
     assert [r["id"] for r in NJ.read_tsv(p)] == [r["id"] for r in NJ.collect_pairs()]
+
+
+# ------------------------------------------------------------------------------------------------------------------ the committed judgments and tables
+HAVE_JUDGMENTS = (NJ.OUT / "judges.json").exists() and (NJ.OUT / "judgments.jsonl").exists() and (NJ.OUT / "T1_levels.csv").exists()
+
+
+@pytest.mark.skipif(not (REAL.exists() and HAVE_JUDGMENTS), reason="no committed judgments yet")
+def test_committed_t1_equals_an_independent_plain_python_recomputation():
+    """exact / price / judge_ok per arm and set recomputed straight from the CSV rows and the raw judgments.jsonl lines (no SetLv, no numpy), against T1_levels.csv."""
+    import csv
+    judges = json.loads((NJ.OUT / "judges.json").read_text())
+    V1 = {}
+    for line in (NJ.OUT / "judgments.jsonl").read_text().splitlines():
+        r = json.loads(line)
+        if r["run"] == judges["J1"]["run"] and r["rubric"] == NJ.RUBRIC_HASH:
+            V1[(r["ref"], r["pred"])] = r["relation"]
+    committed = {(r["set"], r["arm"], r["level"]): float(r["pct"]) for r in csv.DictReader(open(NJ.OUT / "T1_levels.csv"))}
+    for sname, d in NJ.SETS.items():
+        rows = list(csv.DictReader(open(d / "rows_items.csv")))
+        for arm in NJ.ARMS_MAIN:
+            sel = [r for r in rows if r["arm"] == arm]
+            n = len(sel)
+            ok = same = 0
+            for r in sel:
+                if int(r["exact"]):
+                    ok += 1
+                    same += 1
+                elif r["found"] == "1" and r["pred_name"]:
+                    ref, pred = NJ.judge_form(r["true_name"]), NJ.judge_form(r["pred_name"])
+                    rel = "same" if ref == pred else V1[(ref, pred)]
+                    ok += rel in ("same", "narrower", "broader")
+                    same += rel == "same"
+            assert committed[(sname, arm, "exact")] == pytest.approx(100 * sum(int(r["exact"]) for r in sel) / n, abs=1e-3)
+            assert committed[(sname, arm, "price")] == pytest.approx(100 * sum(int(r["price"]) for r in sel) / n, abs=1e-3)
+            assert committed[(sname, arm, "judge_ok")] == pytest.approx(100 * ok / n, abs=1e-3), (sname, arm)
+            assert committed[(sname, arm, "judge_same")] == pytest.approx(100 * same / n, abs=1e-3), (sname, arm)
+
+
+@pytest.mark.skipif(not (REAL.exists() and HAVE_JUDGMENTS), reason="no committed judgments yet")
+def test_score_rebuilds_the_committed_tables_offline(tmp_path):
+    """Every table is rebuilt from the committed files with no key and no network, byte for byte."""
+    assert NJ.main(["score", "--out", str(tmp_path)]) == 0
+    for fn in ("T1_levels.csv", "T2_differences.csv", "T3_pairs.csv", "T5_calorie_whatifs.csv", "T6_shortlist_recall.csv", "similarity_eval.csv", "tables.md", "identity_checks.md"):
+        assert (tmp_path / fn).read_text() == (NJ.OUT / fn).read_text(), fn
+
+
+def test_the_key_is_in_no_committed_file_and_no_cache():
+    """The API key (read here into memory only, never printed) does not occur, whole or in any 12-character window, in the repo files of this track, the document, the spend record
+    or the request caches (whose opaque reasoning blobs are long random-looking strings: a generic 'sk-' pattern would hit them by chance, a 12-character window of the key cannot)."""
+    import re
+    try:
+        key = NJ.load_key()
+    except SystemExit:
+        pytest.skip("no key file on this machine")
+    windows = [key[i:i + 12] for i in range(0, len(key) - 12, 4)]
+    repo = [p for p in NJ.OUT.rglob("*") if p.is_file()] + [NJ.HERE.parents[2] / "docs" / "NAME_JUDGE.md", NJ.HERE, Path(__file__)]
+    cache = []
+    for base in (NJ.EXT / "llm_cache", NJ.EXT / "emb_cache"):
+        if base.exists():
+            cache += [p for p in base.rglob("*") if p.is_file()]
+    cache += [p for p in NJ.EXT.glob("*.json*") if p.is_file()]
+    bad = []
+    for p in repo + cache:
+        t = p.read_text(errors="ignore")
+        if key in t or any(w in t for w in windows):
+            bad.append(str(p))
+    assert not bad, f"key text found in {len(bad)} file(s): {bad[:3]}"
+    tests_text = Path(__file__).read_text()
+    for p in NJ.OUT.rglob("*"):
+        if p.is_file():
+            assert not re.search(r"sk-(proj-)?[A-Za-z0-9_\-]{20,}", p.read_text(errors="ignore")), p                 # no key-shaped token in the committed result files either
+    assert tests_text.count(FAKE_KEY) >= 1                                                                        # (the only key-shaped text in the tests is the fake one)
