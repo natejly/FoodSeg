@@ -18,11 +18,20 @@ rnri_price) within 1e-9, n_items and the number of clusters must equal its n_ite
 Where the items go (per arm): exact / accepted by both judges but not exact (same for both judges, or narrower or broader) / accepted by one judge only / rejected by both judges / missed; and, for the
 pairs of the arms, the (true name, given name) pairs that both judges reject (the real naming errors), those the judges split and those both accept without an exact match; the three lists
 partition the items that are not exact.  Outputs in --out: levels.json, levels.md.
+
+    python -m eval.mfa_judged requests --sent results/mf3d/arms/names_judged/pairs_sent.tsv --out results/mf3d/arms/names_judged/request_audit.json [--cache-dir CACHE] [--tag-prefix nj:nm2-j]
+
+The audit of what a paid call sent (reads the local request cache and ledger of the NAMER2 track, no network, no key): every ledger line whose tag starts with the prefix is looked up in the request
+cache (the file named by its `key`), and the cached REQUEST is checked field by field: only the known top-level fields, `instructions` = the rubric (sha256 prefix = name_judge.RUBRIC_HASH), one user
+message whose text is `Pairs:`, lines `{"id": k, "reference": "<name>", "predicted": "<name>"}` with ids 1..k and names of the letters a to z, apostrophes and spaces only, and the closing line `Judge each
+of the k pair ids once.`.  The pairs of each judge's requests must be exactly the pairs of --sent (each once).  The response and the headers are never read.
 """
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
+import re
 from collections import Counter, defaultdict
 from pathlib import Path
 
@@ -184,15 +193,68 @@ def build(src, split, B: int, cat_summary=None) -> dict:
             "arms": arms, "checks": {"identity": idc}}
 
 
+# ------------------------------------------------------------------------------------------------------------------------------ what a paid call sent
+REQ_FIELDS = {"input", "instructions", "max_output_tokens", "messages", "model", "reasoning", "store", "text"}
+REQ_PAIR = re.compile(r'^\{"id": (\d+), "reference": "([a-z\' ]+)", "predicted": "([a-z\' ]+)"\}$')
+
+
+def audit_requests(cache_dir, sent_tsv, tag_prefix: str = "nj:nm2-j") -> dict:
+    """Read back, from the request cache of `cache_dir`, the requests of the ledger lines whose tag starts with `tag_prefix` and check that they hold the fixed rubric and the name pairs and nothing else
+    (see the module docstring).  Only the `request` part of a cache file is read.  Returns the per-request checks and, per model, whether its pairs are exactly the pairs of `sent_tsv`."""
+    cache_dir = Path(cache_dir)
+    ledger = [json.loads(x) for x in (cache_dir / "ledger.jsonl").read_text().splitlines() if x.strip()]
+    sel = [r for r in ledger if str(r.get("tag", "")).startswith(tag_prefix)]
+    if not sel:
+        raise SystemExit(f"REFUSED: no ledger line with a tag starting with {tag_prefix!r} in {cache_dir / 'ledger.jsonl'}")
+    expect = set(N2.pairs_of(N2.read_names(sent_tsv)))
+    per_model: dict[str, list[tuple[str, str]]] = defaultdict(list)
+    reqs = []
+    for r in sel:
+        files = sorted((cache_dir / r["key"][:2]).glob(r["key"] + "*.json"))
+        if len(files) != 1:
+            raise SystemExit(f"REFUSED: {len(files)} cache files for request key {r['key']} (tag {r['tag']})")
+        req = json.loads(files[0].read_text())["request"]
+        inp, msgs = req.get("input") or [], req.get("messages") or []
+        content = inp[0].get("content") if len(inp) == 1 else None
+        user = content[0].get("text") if isinstance(content, list) and len(content) == 1 else None
+        lines = user.splitlines() if isinstance(user, str) else []
+        body = lines[1:-1]
+        m = [REQ_PAIR.match(x) for x in body]
+        ok = {"only_known_fields": set(req) <= REQ_FIELDS and req.get("store") is False,
+              "rubric_is_the_instructions": hashlib.sha256(str(req.get("instructions", "")).encode()).hexdigest()[:12] == NJ.RUBRIC_HASH,
+              "one_user_message": len(inp) == 1 and inp[0].get("role") == "user" and len(msgs) == 1 and msgs[0].get("role") == "user" and msgs[0].get("content") == user,
+              "frame_lines": len(lines) >= 3 and lines[0] == "Pairs:" and lines[-1] == f"Judge each of the {len(body)} pair ids once.",
+              "every_pair_line_is_names_only": bool(body) and all(m),
+              "ids_are_1_to_k": bool(body) and all(m) and [int(x.group(1)) for x in m] == list(range(1, len(body) + 1))}
+        per_model[req.get("model", "?")] += [(x.group(2), x.group(3)) for x in m if x]
+        reqs.append({"tag": r["tag"], "ts": r["ts"], "model": req.get("model"), "pair_lines": len(body), "checks": ok, "ok": all(ok.values())})
+    models = {k: {"pair_lines": len(v), "distinct_pairs": len(set(v)), "exactly_the_sent_pairs_once": len(v) == len(set(v)) and set(v) == expect} for k, v in sorted(per_model.items())}
+    return {"tag_prefix": tag_prefix, "expected_pairs": len(expect), "requests": reqs, "per_model": models,
+            "ok": bool(all(q["ok"] for q in reqs) and all(x["exactly_the_sent_pairs_once"] for x in models.values()))}
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["levels"])
-    ap.add_argument("--src", type=Path, required=True)
-    ap.add_argument("--split", type=Path, required=True)
+    ap.add_argument("cmd", choices=["levels", "requests"])
+    ap.add_argument("--src", type=Path)
+    ap.add_argument("--split", type=Path)
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--boot", type=int, default=FS.B_DEFAULT)
     ap.add_argument("--cat-summary", type=Path)
+    ap.add_argument("--sent", type=Path, help="requests: the TSV of the pairs that were sent")
+    ap.add_argument("--cache-dir", type=Path, default=N2.CACHE_DIR, help="requests: the request cache and ledger (default: the NAMER2 track's)")
+    ap.add_argument("--tag-prefix", default="nj:nm2-j")
     a = ap.parse_args(argv)
+    if a.cmd == "requests":
+        if not a.sent:
+            ap.error("requests needs --sent")
+        res = audit_requests(a.cache_dir, a.sent, a.tag_prefix)
+        a.out.parent.mkdir(parents=True, exist_ok=True)
+        a.out.write_text(json.dumps(res, indent=1) + "\n")
+        print(f"requests audited: {len(res['requests'])}; per model: " + "; ".join(f"{k} {v['pair_lines']} pair lines, exactly the sent pairs once: {v['exactly_the_sent_pairs_once']}" for k, v in res["per_model"].items()) + f"; ok: {res['ok']} -> {a.out}")
+        return 0 if res["ok"] else 1
+    if not (a.src and a.split):
+        ap.error("levels needs --src and --split")
     try:
         res = build(a.src, a.split, a.boot, a.cat_summary)
     except N2.MissingVerdicts as e:

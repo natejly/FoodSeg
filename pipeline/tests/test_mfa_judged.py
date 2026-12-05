@@ -1,7 +1,8 @@
 """eval.mfa_judged: the judged name levels of the MF3D arms (track MAIN/mf3d-arms).  A synthetic cache (runs j1a / j2 of a temporary judges.json, never the committed files), synthetic rows of nine arms
 over five DEV scenes in four categories: the five levels and their outcome classes, the intervals as the scorer's boot1 draws them with the category as the cluster, the identity check against a
 category-clustered summary.json (refused when it differs: nothing written), a missing verdict (nothing defaulted), a TEST scene (refused), no key read; and, when the committed files are present, the run
-of the real arms: the identity check against results/mf3d/arms/cat/summary.json and the committed levels.json rebuilt."""
+of the real arms: the identity check against results/mf3d/arms/cat/summary.json and the committed levels.json rebuilt.  The request audit (what a paid call sent) on a synthetic request cache and ledger:
+a clean call passes; a path-like name, a second message, an extra field, another rubric, a missing or a repeated pair each fail."""
 import csv
 import json
 import sys
@@ -180,6 +181,83 @@ def test_missing_arm_is_refused(world):
         w.writerows(rows)
     with pytest.raises(SystemExit, match="NAM8"):
         MJ.build(world["src"], world["split"], 50)
+
+
+# ------------------------------------------------------------------------------------------------------------------ the request audit
+SENT = [("apple", "apple pie"), ("bread", "toast"), ("cheese", "butter")]
+
+
+def make_cache(tmp: Path, models=("gpt-6-luna", "gpt-6.2-sol"), pairs=SENT, mutate=None) -> tuple[Path, Path]:
+    """A request cache and ledger in the layout of name_judge's: <key[:2]>/<key><rest>.json with {"request": ..., "response": ...}, ledger lines with `key` (the first 16 hex digits) and `tag`."""
+    cache = tmp / "llm_cache"
+    cache.mkdir(parents=True)
+    ledger = [{"ts": "2026-12-05T16:30:00+00:00", "key": "0" * 16, "model": "gpt-6-luna", "tag": "nj:other:b0:n1", "usd": 0.0}]          # a line of another run: never audited
+    for i, model in enumerate(models):
+        user = NJ.user_text(list(pairs))                                                                   # the tool's own builder of the user message
+        req = {"model": model, "instructions": NJ.INSTRUCTIONS, "input": [{"role": "user", "content": [{"type": "input_text", "text": user}]}], "messages": [{"role": "user", "content": user}],
+               "max_output_tokens": 16000, "reasoning": {"effort": "low"}, "store": False, "text": {"format": {"type": "json_schema"}}}
+        if mutate:
+            mutate(i, req)
+        key = f"{i + 1:016x}"
+        (cache / key[:2]).mkdir(exist_ok=True)
+        (cache / key[:2] / (key + "ab" * 24 + ".json")).write_text(json.dumps({"key": key, "request": req, "response": {"ignored": True}, "tag": f"nj:nm2-j{i + 1}:b0:n{len(pairs)}"}))
+        ledger.append({"ts": "2026-12-05T16:30:0%d+00:00" % i, "key": key, "model": model, "tag": f"nj:nm2-j{i + 1}:b0:n{len(pairs)}", "usd": 0.001})
+    (cache / "ledger.jsonl").write_text("".join(json.dumps(x) + "\n" for x in ledger))
+    sent = tmp / "pairs_sent.tsv"
+    sent.write_text("".join(f"{a}\t{b}\n" for a, b in SENT))
+    return cache, sent
+
+
+def test_audit_passes_a_clean_call_and_ignores_other_ledger_lines(tmp_path):
+    cache, sent = make_cache(tmp_path)
+    res = MJ.audit_requests(cache, sent)
+    assert res["ok"] and len(res["requests"]) == 2 and res["expected_pairs"] == 3
+    assert all(q["ok"] and q["pair_lines"] == 3 for q in res["requests"])
+    assert res["per_model"] == {"gpt-6-luna": {"pair_lines": 3, "distinct_pairs": 3, "exactly_the_sent_pairs_once": True},
+                                "gpt-6.2-sol": {"pair_lines": 3, "distinct_pairs": 3, "exactly_the_sent_pairs_once": True}}
+    out = tmp_path / "audit.json"
+    assert MJ.main(["requests", "--sent", str(sent), "--cache-dir", str(cache), "--out", str(out)]) == 0 and json.loads(out.read_text())["ok"]
+
+
+def _breaks(mutate, tmp_path, **kw):
+    cache, sent = make_cache(tmp_path, mutate=mutate, **kw)
+    return MJ.audit_requests(cache, sent)
+
+
+def test_audit_fails_a_path_like_name_an_extra_message_an_extra_field_and_another_rubric(tmp_path):
+    def path_name(i, req):
+        user = req["input"][0]["content"][0]["text"].replace("toast", "/home/x/scene_s998001")           # the name is not a food name any more
+        req["input"][0]["content"][0]["text"] = req["messages"][0]["content"] = user
+    r = _breaks(path_name, tmp_path / "a")
+    assert not r["ok"] and not all(q["checks"]["every_pair_line_is_names_only"] for q in r["requests"])
+
+    def second_message(i, req):
+        req["messages"].append({"role": "system", "content": "project: thesis"})
+    r = _breaks(second_message, tmp_path / "b")
+    assert not r["ok"] and not any(q["checks"]["one_user_message"] for q in r["requests"])
+
+    def extra_field(i, req):
+        req["metadata"] = {"scene": "s998001"}
+    r = _breaks(extra_field, tmp_path / "c")
+    assert not r["ok"] and not any(q["checks"]["only_known_fields"] for q in r["requests"])
+
+    def other_rubric(i, req):
+        req["instructions"] = req["instructions"] + " Scene s998001."
+    r = _breaks(other_rubric, tmp_path / "d")
+    assert not r["ok"] and not any(q["checks"]["rubric_is_the_instructions"] for q in r["requests"])
+
+
+def test_audit_fails_a_missing_or_repeated_pair_and_a_missing_cache_file(tmp_path):
+    r = _breaks(None, tmp_path / "a", pairs=SENT[:2])                                                       # the call sent two of the three pairs of the sent list
+    assert not r["ok"] and all(not v["exactly_the_sent_pairs_once"] for v in r["per_model"].values())
+    r = _breaks(None, tmp_path / "b", pairs=SENT + [SENT[0]])                                               # a pair twice
+    assert not r["ok"] and all(not v["exactly_the_sent_pairs_once"] for v in r["per_model"].values())
+    cache, sent = make_cache(tmp_path / "c")
+    next((cache / "00").glob("0000000000000001*.json")).unlink()                                            # the cache file of the first audited request is gone
+    with pytest.raises(SystemExit, match="cache files"):
+        MJ.audit_requests(cache, sent)
+    with pytest.raises(SystemExit, match="no ledger line"):
+        MJ.audit_requests(cache, sent, tag_prefix="nj:nothing")
 
 
 # ------------------------------------------------------------------------------------------------------------------ the committed run
