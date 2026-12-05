@@ -1,0 +1,399 @@
+{
+ "status": "PASS",
+ "env_drift": false,
+ "stop": false,
+ "per_arm": {
+  "T0": {
+   "C0": {
+    "arm": "T0",
+    "base": "C0",
+    "twin": "C0c",
+    "scenes_have": [
+     "s902004"
+    ],
+    "scenes_carve": [
+     "s902004"
+    ],
+    "scenes_plane": [],
+    "scenes_missing": [],
+    "totals": {
+     "status": "PASS",
+     "n_items": 3,
+     "n_scenes": 1,
+     "item_set_equal": true,
+     "path_equal": true,
+     "max_abs_diff_ml": 0.0,
+     "max_rel_diff": 0.0,
+     "worst_item": [
+      "s902004",
+      1
+     ]
+    },
+    "twin_items_not_carve": [],
+    "path_status": "PASS",
+    "sigma_status": "PASS",
+    "sigma_max_abs_diff_mm": 0.0,
+    "sigma_unrecorded": [],
+    "status": "PASS"
+   },
+   "G": {
+    "arm": "T0",
+    "base": "G",
+    "twin": "Gc",
+    "scenes_have": [
+     "s902004"
+    ],
+    "scenes_carve": [
+     "s902004"
+    ],
+    "scenes_plane": [],
+    "scenes_missing": [],
+    "totals": {
+     "status": "PASS",
+     "n_items": 3,
+     "n_scenes": 1,
+     "item_set_equal": true,
+     "path_equal": true,
+     "max_abs_diff_ml": 0.0,
+     "max_rel_diff": 0.0,
+     "worst_item": [
+      "s902004",
+      1
+     ]
+    },
+    "twin_items_not_carve": [],
+    "path_status": "PASS",
+    "sigma_status": "PASS",
+    "sigma_max_abs_diff_mm": 0.0,
+    "sigma_unrecorded": [],
+    "status": "PASS"
+   },
+   "RF": {
+    "arm": "T0",
+    "base": "RF",
+    "twin": "RFc",
+    "scenes_have": [
+     "s902004"
+    ],
+    "scenes_carve": [
+     "s902004"
+    ],
+    "scenes_plane": [],
+    "scenes_missing": [],
+    "totals": {
+     "status": "PASS",
+     "n_items": 3,
+     "n_scenes": 1,
+     "item_set_equal": true,
+     "path_equal": true,
+     "max_abs_diff_ml": 0.0,
+     "max_rel_diff": 0.0,
+     "worst_item": [
+      "s902004",
+      1
+     ]
+    },
+    "twin_items_not_carve": [],
+    "path_status": "PASS",
+    "sigma_status": "PASS",
+    "sigma_max_abs_diff_mm": 0.0,
+    "sigma_unrecorded": [],
+    "status": "PASS"
+   }
+  },
+  "T2": {
+   "C0": {
+    "arm": "T2",
+    "base": "C0",
+    "twin": "C0c",
+    "scenes_have": [
+     "s902004"
+    ],
+    "scenes_carve": [
+     "s902004"
+    ],
+    "scenes_plane": [],
+    "scenes_missing": [],
+    "totals": {
+     "status": "PASS",
+     "n_items": 3,
+     "n_scenes": 1,
+     "item_set_equal": true,
+     "path_equal": true,
+     "max_abs_diff_ml": 0.0,
+     "max_rel_diff": 0.0,
+     "worst_item": [
+      "s902004",
+      1
+     ]
+    },
+    "twin_items_not_carve": [],
+    "path_status": "PASS",
+    "sigma_status": "PASS",
+    "sigma_max_abs_diff_mm": 0.0,
+    "sigma_unrecorded": [],
+    "status": "PASS"
+   },
+   "G": {
+    "arm": "T2",
+    "base": "G",
+    "twin": "Gc",
+    "scenes_have": [
+     "s902004"
+    ],
+    "scenes_carve": [
+     "s902004"
+    ],
+    "scenes_plane": [],
+    "scenes_missing": [],
+    "totals": {
+     "status": "PASS",
+     "n_items": 3,
+     "n_scenes": 1,
+     "item_set_equal": true,
+     "path_equal": true,
+     "max_abs_diff_ml": 0.0,
+     "max_rel_diff": 0.0,
+     "worst_item": [
+      "s902004",
+      1
+     ]
+    },
+    "twin_items_not_carve": [],
+    "path_status": "PASS",
+    "sigma_status": "PASS",
+    "sigma_max_abs_diff_mm": 0.0,
+    "sigma_unrecorded": [],
+    "status": "PASS"
+   },
+   "RF": {
+    "arm": "T2",
+    "base": "RF",
+    "twin": "RFc",
+    "scenes_have": [
+     "s902004"
+    ],
+    "scenes_carve": [
+     "s902004"
+    ],
+    "scenes_plane": [],
+    "scenes_missing": [],
+    "totals": {
+     "status": "PASS",
+     "n_items": 3,
+     "n_scenes": 1,
+     "item_set_equal": true,
+     "path_equal": true,
+     "max_abs_diff_ml": 0.0,
+     "max_rel_diff": 0.0,
+     "worst_item": [
+      "s902004",
+      1
+     ]
+    },
+    "twin_items_not_carve": [],
+    "path_status": "PASS",
+    "sigma_status": "PASS",
+    "sigma_max_abs_diff_mm": 0.0,
+    "sigma_unrecorded": [],
+    "status": "PASS"
+   }
+  },
+  "T6s": {
+   "C0": {
+    "arm": "T6s",
+    "base": "C0",
+    "twin": "C0c",
+    "scenes_have": [
+     "s902004"
+    ],
+    "scenes_carve": [
+     "s902004"
+    ],
+    "scenes_plane": [],
+    "scenes_missing": [],
+    "totals": {
+     "status": "PASS",
+     "n_items": 3,
+     "n_scenes": 1,
+     "item_set_equal": true,
+     "path_equal": true,
+     "max_abs_diff_ml": 0.0,
+     "max_rel_diff": 0.0,
+     "worst_item": [
+      "s902004",
+      1
+     ]
+    },
+    "twin_items_not_carve": [],
+    "path_status": "PASS",
+    "sigma_status": "PASS",
+    "sigma_max_abs_diff_mm": 0.0,
+    "sigma_unrecorded": [],
+    "status": "PASS"
+   },
+   "G": {
+    "arm": "T6s",
+    "base": "G",
+    "twin": "Gc",
+    "scenes_have": [
+     "s902004"
+    ],
+    "scenes_carve": [
+     "s902004"
+    ],
+    "scenes_plane": [],
+    "scenes_missing": [],
+    "totals": {
+     "status": "PASS",
+     "n_items": 3,
+     "n_scenes": 1,
+     "item_set_equal": true,
+     "path_equal": true,
+     "max_abs_diff_ml": 0.0,
+     "max_rel_diff": 0.0,
+     "worst_item": [
+      "s902004",
+      1
+     ]
+    },
+    "twin_items_not_carve": [],
+    "path_status": "PASS",
+    "sigma_status": "PASS",
+    "sigma_max_abs_diff_mm": 0.0,
+    "sigma_unrecorded": [],
+    "status": "PASS"
+   },
+   "RF": {
+    "arm": "T6s",
+    "base": "RF",
+    "twin": "RFc",
+    "scenes_have": [
+     "s902004"
+    ],
+    "scenes_carve": [
+     "s902004"
+    ],
+    "scenes_plane": [],
+    "scenes_missing": [],
+    "totals": {
+     "status": "PASS",
+     "n_items": 3,
+     "n_scenes": 1,
+     "item_set_equal": true,
+     "path_equal": true,
+     "max_abs_diff_ml": 0.0,
+     "max_rel_diff": 0.0,
+     "worst_item": [
+      "s902004",
+      1
+     ]
+    },
+    "twin_items_not_carve": [],
+    "path_status": "PASS",
+    "sigma_status": "PASS",
+    "sigma_max_abs_diff_mm": 0.0,
+    "sigma_unrecorded": [],
+    "status": "PASS"
+   }
+  },
+  "T6": {
+   "C0": {
+    "arm": "T6",
+    "base": "C0",
+    "twin": "C0c",
+    "scenes_have": [
+     "s902004"
+    ],
+    "scenes_carve": [
+     "s902004"
+    ],
+    "scenes_plane": [],
+    "scenes_missing": [],
+    "totals": {
+     "status": "PASS",
+     "n_items": 3,
+     "n_scenes": 1,
+     "item_set_equal": true,
+     "path_equal": true,
+     "max_abs_diff_ml": 0.0,
+     "max_rel_diff": 0.0,
+     "worst_item": [
+      "s902004",
+      1
+     ]
+    },
+    "twin_items_not_carve": [],
+    "path_status": "PASS",
+    "sigma_status": "PASS",
+    "sigma_max_abs_diff_mm": 0.0,
+    "sigma_unrecorded": [],
+    "status": "PASS"
+   },
+   "G": {
+    "arm": "T6",
+    "base": "G",
+    "twin": "Gc",
+    "scenes_have": [
+     "s902004"
+    ],
+    "scenes_carve": [
+     "s902004"
+    ],
+    "scenes_plane": [],
+    "scenes_missing": [],
+    "totals": {
+     "status": "PASS",
+     "n_items": 3,
+     "n_scenes": 1,
+     "item_set_equal": true,
+     "path_equal": true,
+     "max_abs_diff_ml": 0.0,
+     "max_rel_diff": 0.0,
+     "worst_item": [
+      "s902004",
+      1
+     ]
+    },
+    "twin_items_not_carve": [],
+    "path_status": "PASS",
+    "sigma_status": "PASS",
+    "sigma_max_abs_diff_mm": 0.0,
+    "sigma_unrecorded": [],
+    "status": "PASS"
+   },
+   "RF": {
+    "arm": "T6",
+    "base": "RF",
+    "twin": "RFc",
+    "scenes_have": [
+     "s902004"
+    ],
+    "scenes_carve": [
+     "s902004"
+    ],
+    "scenes_plane": [],
+    "scenes_missing": [],
+    "totals": {
+     "status": "PASS",
+     "n_items": 3,
+     "n_scenes": 1,
+     "item_set_equal": true,
+     "path_equal": true,
+     "max_abs_diff_ml": 0.0,
+     "max_rel_diff": 0.0,
+     "worst_item": [
+      "s902004",
+      1
+     ]
+    },
+    "twin_items_not_carve": [],
+    "path_status": "PASS",
+    "sigma_status": "PASS",
+    "sigma_max_abs_diff_mm": 0.0,
+    "sigma_unrecorded": [],
+    "status": "PASS"
+   }
+  }
+ }
+}

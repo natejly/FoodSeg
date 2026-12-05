@@ -1,0 +1,1362 @@
+{
+ "gate": "farm",
+ "amendment": "A5",
+ "lists": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/lowring/lists",
+ "farm_root": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/par/orig",
+ "arms": [
+  "T0",
+  "T2",
+  "T6s",
+  "T6"
+ ],
+ "n_scenes": 21,
+ "n_expected": 168,
+ "links": [
+  {
+   "arm": "T0",
+   "scene": "s901000",
+   "kind": "scans",
+   "link": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/par/orig/T0/scans/s901000",
+   "target": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3dplate/pilot_v2/scans/s901000",
+   "status": "created"
+  },
+  {
+   "arm": "T0",
+   "scene": "s901000",
+   "kind": "specs",
+   "link": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/par/orig/T0/specs/s901000",
+   "target": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3dplate/pilot_v2/specs/s901000",
+   "status": "created"
+  },
+  {
+   "arm": "T0",
+   "scene": "s901002",
+   "kind": "scans",
+   "link": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/par/orig/T0/scans/s901002",
+   "target": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3dplate/pilot_v2/scans/s901002",
+   "status": "created"
+  },
+  {
+   "arm": "T0",
+   "scene": "s901002",
+   "kind": "specs",
+   "link": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/par/orig/T0/specs/s901002",
+   "target": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3dplate/pilot_v2/specs/s901002",
+   "status": "created"
+  },
+  {
+   "arm": "T0",
+   "scene": "s901004",
+   "kind": "scans",
+   "link": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/par/orig/T0/scans/s901004",
+   "target": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3dplate/pilot_v2/scans/s901004",
+   "status": "created"
+  },
+  {
+   "arm": "T0",
+   "scene": "s901004",
+   "kind": "specs",
+   "link": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/par/orig/T0/specs/s901004",
+   "target": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3dplate/pilot_v2/specs/s901004",
+   "status": "created"
+  },
+  {
+   "arm": "T0",
+   "scene": "s901006",
+   "kind": "scans",
+   "link": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/par/orig/T0/scans/s901006",
+   "target": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3dplate/pilot_v2/scans/s901006",
+   "status": "created"
+  },
+  {
+   "arm": "T0",
+   "scene": "s901006",
+   "kind": "specs",
+   "link": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/par/orig/T0/specs/s901006",
+   "target": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3dplate/pilot_v2/specs/s901006",
+   "status": "created"
+  },
+  {
+   "arm": "T0",
+   "scene": "s901008",
+   "kind": "scans",
+   "link": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/par/orig/T0/scans/s901008",
+   "target": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3dplate/pilot_v2/scans/s901008",
+   "status": "created"
+  },
+  {
+   "arm": "T0",
+   "scene": "s901008",
+   "kind": "specs",
+   "link": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/par/orig/T0/specs/s901008",
+   "target": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3dplate/pilot_v2/specs/s901008",
+   "status": "created"
+  },
+  {
+   "arm": "T0",
+   "scene": "s901010",
+   "kind": "scans",
+   "link": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/par/orig/T0/scans/s901010",
+   "target": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3dplate/pilot_v2/scans/s901010",
+   "status": "created"
+  },
+  {
+   "arm": "T0",
+   "scene": "s901010",
+   "kind": "specs",
+   "link": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/par/orig/T0/specs/s901010",
+   "target": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3dplate/pilot_v2/specs/s901010",
+   "status": "created"
+  },
+  {
+   "arm": "T0",
+   "scene": "s902000",
+   "kind": "scans",
+   "link": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/par/orig/T0/scans/s902000",
+   "target": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/segbench/scans/s902000",
+   "status": "created"
+  },
+  {
+   "arm": "T0",
+   "scene": "s902000",
+   "kind": "specs",
+   "link": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/par/orig/T0/specs/s902000",
+   "target": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/segbench/specs/s902000",
+   "status": "created"
+  },
+  {
+   "arm": "T0",
+   "scene": "s902004",
+   "kind": "scans",
+   "link": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/par/orig/T0/scans/s902004",
+   "target": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/segbench/scans/s902004",
+   "status": "created"
+  },
+  {
+   "arm": "T0",
+   "scene": "s902004",
+   "kind": "specs",
+   "link": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/par/orig/T0/specs/s902004",
+   "target": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/segbench/specs/s902004",
+   "status": "created"
+  },
+  {
+   "arm": "T0",
+   "scene": "s902008",
+   "kind": "scans",
+   "link": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/par/orig/T0/scans/s902008",
+   "target": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/segbench/scans/s902008",
+   "status": "created"
+  },
+  {
+   "arm": "T0",
+   "scene": "s902008",
+   "kind": "specs",
+   "link": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/par/orig/T0/specs/s902008",
+   "target": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/segbench/specs/s902008",
+   "status": "created"
+  },
+  {
+   "arm": "T0",
+   "scene": "s902012",
+   "kind": "scans",
+   "link": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/par/orig/T0/scans/s902012",
+   "target": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/segbench/scans/s902012",
+   "status": "created"
+  },
+  {
+   "arm": "T0",
+   "scene": "s902012",
+   "kind": "specs",
+   "link": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/par/orig/T0/specs/s902012",
+   "target": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/segbench/specs/s902012",
+   "status": "created"
+  },
+  {
+   "arm": "T0",
+   "scene": "s902016",
+   "kind": "scans",
+   "link": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/par/orig/T0/scans/s902016",
+   "target": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/segbench/scans/s902016",
+   "status": "created"
+  },
+  {
+   "arm": "T0",
+   "scene": "s902016",
+   "kind": "specs",
+   "link": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/par/orig/T0/specs/s902016",
+   "target": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/segbench/specs/s902016",
+   "status": "created"
+  },
+  {
+   "arm": "T0",
+   "scene": "s902020",
+   "kind": "scans",
+   "link": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/par/orig/T0/scans/s902020",
+   "target": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/segbench/scans/s902020",
+   "status": "created"
+  },
+  {
+   "arm": "T0",
+   "scene": "s902020",
+   "kind": "specs",
+   "link": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/par/orig/T0/specs/s902020",
+   "target": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/segbench/specs/s902020",
+   "status": "created"
+  },
+  {
+   "arm": "T0",
+   "scene": "s902024",
+   "kind": "scans",
+   "link": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/par/orig/T0/scans/s902024",
+   "target": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/segbench/scans/s902024",
+   "status": "created"
+  },
+  {
+   "arm": "T0",
+   "scene": "s902024",
+   "kind": "specs",
+   "link": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/par/orig/T0/specs/s902024",
+   "target": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/segbench/specs/s902024",
+   "status": "created"
+  },
+  {
+   "arm": "T0",
+   "scene": "s902028",
+   "kind": "scans",
+   "link": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/par/orig/T0/scans/s902028",
+   "target": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/segbench/scans/s902028",
+   "status": "created"
+  },
+  {
+   "arm": "T0",
+   "scene": "s902028",
+   "kind": "specs",
+   "link": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/par/orig/T0/specs/s902028",
+   "target": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/segbench/specs/s902028",
+   "status": "created"
+  },
+  {
+   "arm": "T0",
+   "scene": "s902032",
+   "kind": "scans",
+   "link": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/par/orig/T0/scans/s902032",
+   "target": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/segbench/scans/s902032",
+   "status": "created"
+  },
+  {
+   "arm": "T0",
+   "scene": "s902032",
+   "kind": "specs",
+   "link": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/par/orig/T0/specs/s902032",
+   "target": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/segbench/specs/s902032",
+   "status": "created"
+  },
+  {
+   "arm": "T0",
+   "scene": "s902036",
+   "kind": "scans",
+   "link": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/par/orig/T0/scans/s902036",
+   "target": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/segbench/scans/s902036",
+   "status": "created"
+  },
+  {
+   "arm": "T0",
+   "scene": "s902036",
+   "kind": "specs",
+   "link": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/par/orig/T0/specs/s902036",
+   "target": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/segbench/specs/s902036",
+   "status": "created"
+  },
+  {
+   "arm": "T0",
+   "scene": "s902040",
+   "kind": "scans",
+   "link": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/par/orig/T0/scans/s902040",
+   "target": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/segbench/scans/s902040",
+   "status": "created"
+  },
+  {
+   "arm": "T0",
+   "scene": "s902040",
+   "kind": "specs",
+   "link": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/par/orig/T0/specs/s902040",
+   "target": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/segbench/specs/s902040",
+   "status": "created"
+  },
+  {
+   "arm": "T0",
+   "scene": "s902044",
+   "kind": "scans",
+   "link": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/par/orig/T0/scans/s902044",
+   "target": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/segbench/scans/s902044",
+   "status": "created"
+  },
+  {
+   "arm": "T0",
+   "scene": "s902044",
+   "kind": "specs",
+   "link": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/par/orig/T0/specs/s902044",
+   "target": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/segbench/specs/s902044",
+   "status": "created"
+  },
+  {
+   "arm": "T0",
+   "scene": "s902048",
+   "kind": "scans",
+   "link": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/par/orig/T0/scans/s902048",
+   "target": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/segbench/scans/s902048",
+   "status": "created"
+  },
+  {
+   "arm": "T0",
+   "scene": "s902048",
+   "kind": "specs",
+   "link": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/par/orig/T0/specs/s902048",
+   "target": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/segbench/specs/s902048",
+   "status": "created"
+  },
+  {
+   "arm": "T0",
+   "scene": "s902052",
+   "kind": "scans",
+   "link": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/par/orig/T0/scans/s902052",
+   "target": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/segbench/scans/s902052",
+   "status": "created"
+  },
+  {
+   "arm": "T0",
+   "scene": "s902052",
+   "kind": "specs",
+   "link": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/par/orig/T0/specs/s902052",
+   "target": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/segbench/specs/s902052",
+   "status": "created"
+  },
+  {
+   "arm": "T0",
+   "scene": "s902056",
+   "kind": "scans",
+   "link": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/par/orig/T0/scans/s902056",
+   "target": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/segbench/scans/s902056",
+   "status": "created"
+  },
+  {
+   "arm": "T0",
+   "scene": "s902056",
+   "kind": "specs",
+   "link": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/par/orig/T0/specs/s902056",
+   "target": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/segbench/specs/s902056",
+   "status": "created"
+  },
+  {
+   "arm": "T2",
+   "scene": "s901000",
+   "kind": "scans",
+   "link": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/par/orig/T2/scans/s901000",
+   "target": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/lowring/arms/T2/scans/s901000",
+   "status": "created"
+  },
+  {
+   "arm": "T2",
+   "scene": "s901000",
+   "kind": "specs",
+   "link": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/par/orig/T2/specs/s901000",
+   "target": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/lowring/arms/T2/specs/s901000",
+   "status": "created"
+  },
+  {
+   "arm": "T2",
+   "scene": "s901002",
+   "kind": "scans",
+   "link": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/par/orig/T2/scans/s901002",
+   "target": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/lowring/arms/T2/scans/s901002",
+   "status": "created"
+  },
+  {
+   "arm": "T2",
+   "scene": "s901002",
+   "kind": "specs",
+   "link": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/par/orig/T2/specs/s901002",
+   "target": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/lowring/arms/T2/specs/s901002",
+   "status": "created"
+  },
+  {
+   "arm": "T2",
+   "scene": "s901004",
+   "kind": "scans",
+   "link": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/par/orig/T2/scans/s901004",
+   "target": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/lowring/arms/T2/scans/s901004",
+   "status": "created"
+  },
+  {
+   "arm": "T2",
+   "scene": "s901004",
+   "kind": "specs",
+   "link": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/par/orig/T2/specs/s901004",
+   "target": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/lowring/arms/T2/specs/s901004",
+   "status": "created"
+  },
+  {
+   "arm": "T2",
+   "scene": "s901006",
+   "kind": "scans",
+   "link": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/par/orig/T2/scans/s901006",
+   "target": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/lowring/arms/T2/scans/s901006",
+   "status": "created"
+  },
+  {
+   "arm": "T2",
+   "scene": "s901006",
+   "kind": "specs",
+   "link": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/par/orig/T2/specs/s901006",
+   "target": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/lowring/arms/T2/specs/s901006",
+   "status": "created"
+  },
+  {
+   "arm": "T2",
+   "scene": "s901008",
+   "kind": "scans",
+   "link": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/par/orig/T2/scans/s901008",
+   "target": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/lowring/arms/T2/scans/s901008",
+   "status": "created"
+  },
+  {
+   "arm": "T2",
+   "scene": "s901008",
+   "kind": "specs",
+   "link": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/par/orig/T2/specs/s901008",
+   "target": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/lowring/arms/T2/specs/s901008",
+   "status": "created"
+  },
+  {
+   "arm": "T2",
+   "scene": "s901010",
+   "kind": "scans",
+   "link": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/par/orig/T2/scans/s901010",
+   "target": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/lowring/arms/T2/scans/s901010",
+   "status": "created"
+  },
+  {
+   "arm": "T2",
+   "scene": "s901010",
+   "kind": "specs",
+   "link": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/par/orig/T2/specs/s901010",
+   "target": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/lowring/arms/T2/specs/s901010",
+   "status": "created"
+  },
+  {
+   "arm": "T2",
+   "scene": "s902000",
+   "kind": "scans",
+   "link": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/par/orig/T2/scans/s902000",
+   "target": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/lowring/arms/T2/scans/s902000",
+   "status": "created"
+  },
+  {
+   "arm": "T2",
+   "scene": "s902000",
+   "kind": "specs",
+   "link": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/par/orig/T2/specs/s902000",
+   "target": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/lowring/arms/T2/specs/s902000",
+   "status": "created"
+  },
+  {
+   "arm": "T2",
+   "scene": "s902004",
+   "kind": "scans",
+   "link": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/par/orig/T2/scans/s902004",
+   "target": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/lowring/arms/T2/scans/s902004",
+   "status": "created"
+  },
+  {
+   "arm": "T2",
+   "scene": "s902004",
+   "kind": "specs",
+   "link": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/par/orig/T2/specs/s902004",
+   "target": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/lowring/arms/T2/specs/s902004",
+   "status": "created"
+  },
+  {
+   "arm": "T2",
+   "scene": "s902008",
+   "kind": "scans",
+   "link": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/par/orig/T2/scans/s902008",
+   "target": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/lowring/arms/T2/scans/s902008",
+   "status": "created"
+  },
+  {
+   "arm": "T2",
+   "scene": "s902008",
+   "kind": "specs",
+   "link": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/par/orig/T2/specs/s902008",
+   "target": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/lowring/arms/T2/specs/s902008",
+   "status": "created"
+  },
+  {
+   "arm": "T2",
+   "scene": "s902012",
+   "kind": "scans",
+   "link": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/par/orig/T2/scans/s902012",
+   "target": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/lowring/arms/T2/scans/s902012",
+   "status": "created"
+  },
+  {
+   "arm": "T2",
+   "scene": "s902012",
+   "kind": "specs",
+   "link": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/par/orig/T2/specs/s902012",
+   "target": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/lowring/arms/T2/specs/s902012",
+   "status": "created"
+  },
+  {
+   "arm": "T2",
+   "scene": "s902016",
+   "kind": "scans",
+   "link": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/par/orig/T2/scans/s902016",
+   "target": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/lowring/arms/T2/scans/s902016",
+   "status": "created"
+  },
+  {
+   "arm": "T2",
+   "scene": "s902016",
+   "kind": "specs",
+   "link": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/par/orig/T2/specs/s902016",
+   "target": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/lowring/arms/T2/specs/s902016",
+   "status": "created"
+  },
+  {
+   "arm": "T2",
+   "scene": "s902020",
+   "kind": "scans",
+   "link": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/par/orig/T2/scans/s902020",
+   "target": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/lowring/arms/T2/scans/s902020",
+   "status": "created"
+  },
+  {
+   "arm": "T2",
+   "scene": "s902020",
+   "kind": "specs",
+   "link": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/par/orig/T2/specs/s902020",
+   "target": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/lowring/arms/T2/specs/s902020",
+   "status": "created"
+  },
+  {
+   "arm": "T2",
+   "scene": "s902024",
+   "kind": "scans",
+   "link": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/par/orig/T2/scans/s902024",
+   "target": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/lowring/arms/T2/scans/s902024",
+   "status": "created"
+  },
+  {
+   "arm": "T2",
+   "scene": "s902024",
+   "kind": "specs",
+   "link": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/par/orig/T2/specs/s902024",
+   "target": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/lowring/arms/T2/specs/s902024",
+   "status": "created"
+  },
+  {
+   "arm": "T2",
+   "scene": "s902028",
+   "kind": "scans",
+   "link": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/par/orig/T2/scans/s902028",
+   "target": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/lowring/arms/T2/scans/s902028",
+   "status": "created"
+  },
+  {
+   "arm": "T2",
+   "scene": "s902028",
+   "kind": "specs",
+   "link": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/par/orig/T2/specs/s902028",
+   "target": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/lowring/arms/T2/specs/s902028",
+   "status": "created"
+  },
+  {
+   "arm": "T2",
+   "scene": "s902032",
+   "kind": "scans",
+   "link": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/par/orig/T2/scans/s902032",
+   "target": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/lowring/arms/T2/scans/s902032",
+   "status": "created"
+  },
+  {
+   "arm": "T2",
+   "scene": "s902032",
+   "kind": "specs",
+   "link": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/par/orig/T2/specs/s902032",
+   "target": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/lowring/arms/T2/specs/s902032",
+   "status": "created"
+  },
+  {
+   "arm": "T2",
+   "scene": "s902036",
+   "kind": "scans",
+   "link": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/par/orig/T2/scans/s902036",
+   "target": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/lowring/arms/T2/scans/s902036",
+   "status": "created"
+  },
+  {
+   "arm": "T2",
+   "scene": "s902036",
+   "kind": "specs",
+   "link": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/par/orig/T2/specs/s902036",
+   "target": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/lowring/arms/T2/specs/s902036",
+   "status": "created"
+  },
+  {
+   "arm": "T2",
+   "scene": "s902040",
+   "kind": "scans",
+   "link": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/par/orig/T2/scans/s902040",
+   "target": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/lowring/arms/T2/scans/s902040",
+   "status": "created"
+  },
+  {
+   "arm": "T2",
+   "scene": "s902040",
+   "kind": "specs",
+   "link": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/par/orig/T2/specs/s902040",
+   "target": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/lowring/arms/T2/specs/s902040",
+   "status": "created"
+  },
+  {
+   "arm": "T2",
+   "scene": "s902044",
+   "kind": "scans",
+   "link": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/par/orig/T2/scans/s902044",
+   "target": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/lowring/arms/T2/scans/s902044",
+   "status": "created"
+  },
+  {
+   "arm": "T2",
+   "scene": "s902044",
+   "kind": "specs",
+   "link": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/par/orig/T2/specs/s902044",
+   "target": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/lowring/arms/T2/specs/s902044",
+   "status": "created"
+  },
+  {
+   "arm": "T2",
+   "scene": "s902048",
+   "kind": "scans",
+   "link": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/par/orig/T2/scans/s902048",
+   "target": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/lowring/arms/T2/scans/s902048",
+   "status": "created"
+  },
+  {
+   "arm": "T2",
+   "scene": "s902048",
+   "kind": "specs",
+   "link": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/par/orig/T2/specs/s902048",
+   "target": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/lowring/arms/T2/specs/s902048",
+   "status": "created"
+  },
+  {
+   "arm": "T2",
+   "scene": "s902052",
+   "kind": "scans",
+   "link": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/par/orig/T2/scans/s902052",
+   "target": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/lowring/arms/T2/scans/s902052",
+   "status": "created"
+  },
+  {
+   "arm": "T2",
+   "scene": "s902052",
+   "kind": "specs",
+   "link": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/par/orig/T2/specs/s902052",
+   "target": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/lowring/arms/T2/specs/s902052",
+   "status": "created"
+  },
+  {
+   "arm": "T2",
+   "scene": "s902056",
+   "kind": "scans",
+   "link": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/par/orig/T2/scans/s902056",
+   "target": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/lowring/arms/T2/scans/s902056",
+   "status": "created"
+  },
+  {
+   "arm": "T2",
+   "scene": "s902056",
+   "kind": "specs",
+   "link": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/par/orig/T2/specs/s902056",
+   "target": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/lowring/arms/T2/specs/s902056",
+   "status": "created"
+  },
+  {
+   "arm": "T6s",
+   "scene": "s901000",
+   "kind": "scans",
+   "link": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/par/orig/T6s/scans/s901000",
+   "target": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/lowring/arms/T6s/scans/s901000",
+   "status": "created"
+  },
+  {
+   "arm": "T6s",
+   "scene": "s901000",
+   "kind": "specs",
+   "link": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/par/orig/T6s/specs/s901000",
+   "target": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/lowring/arms/T6s/specs/s901000",
+   "status": "created"
+  },
+  {
+   "arm": "T6s",
+   "scene": "s901002",
+   "kind": "scans",
+   "link": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/par/orig/T6s/scans/s901002",
+   "target": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/lowring/arms/T6s/scans/s901002",
+   "status": "created"
+  },
+  {
+   "arm": "T6s",
+   "scene": "s901002",
+   "kind": "specs",
+   "link": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/par/orig/T6s/specs/s901002",
+   "target": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/lowring/arms/T6s/specs/s901002",
+   "status": "created"
+  },
+  {
+   "arm": "T6s",
+   "scene": "s901004",
+   "kind": "scans",
+   "link": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/par/orig/T6s/scans/s901004",
+   "target": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/lowring/arms/T6s/scans/s901004",
+   "status": "created"
+  },
+  {
+   "arm": "T6s",
+   "scene": "s901004",
+   "kind": "specs",
+   "link": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/par/orig/T6s/specs/s901004",
+   "target": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/lowring/arms/T6s/specs/s901004",
+   "status": "created"
+  },
+  {
+   "arm": "T6s",
+   "scene": "s901006",
+   "kind": "scans",
+   "link": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/par/orig/T6s/scans/s901006",
+   "target": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/lowring/arms/T6s/scans/s901006",
+   "status": "created"
+  },
+  {
+   "arm": "T6s",
+   "scene": "s901006",
+   "kind": "specs",
+   "link": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/par/orig/T6s/specs/s901006",
+   "target": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/lowring/arms/T6s/specs/s901006",
+   "status": "created"
+  },
+  {
+   "arm": "T6s",
+   "scene": "s901008",
+   "kind": "scans",
+   "link": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/par/orig/T6s/scans/s901008",
+   "target": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/lowring/arms/T6s/scans/s901008",
+   "status": "created"
+  },
+  {
+   "arm": "T6s",
+   "scene": "s901008",
+   "kind": "specs",
+   "link": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/par/orig/T6s/specs/s901008",
+   "target": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/lowring/arms/T6s/specs/s901008",
+   "status": "created"
+  },
+  {
+   "arm": "T6s",
+   "scene": "s901010",
+   "kind": "scans",
+   "link": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/par/orig/T6s/scans/s901010",
+   "target": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/lowring/arms/T6s/scans/s901010",
+   "status": "created"
+  },
+  {
+   "arm": "T6s",
+   "scene": "s901010",
+   "kind": "specs",
+   "link": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/par/orig/T6s/specs/s901010",
+   "target": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/lowring/arms/T6s/specs/s901010",
+   "status": "created"
+  },
+  {
+   "arm": "T6s",
+   "scene": "s902000",
+   "kind": "scans",
+   "link": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/par/orig/T6s/scans/s902000",
+   "target": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/lowring/arms/T6s/scans/s902000",
+   "status": "created"
+  },
+  {
+   "arm": "T6s",
+   "scene": "s902000",
+   "kind": "specs",
+   "link": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/par/orig/T6s/specs/s902000",
+   "target": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/lowring/arms/T6s/specs/s902000",
+   "status": "created"
+  },
+  {
+   "arm": "T6s",
+   "scene": "s902004",
+   "kind": "scans",
+   "link": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/par/orig/T6s/scans/s902004",
+   "target": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/lowring/arms/T6s/scans/s902004",
+   "status": "created"
+  },
+  {
+   "arm": "T6s",
+   "scene": "s902004",
+   "kind": "specs",
+   "link": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/par/orig/T6s/specs/s902004",
+   "target": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/lowring/arms/T6s/specs/s902004",
+   "status": "created"
+  },
+  {
+   "arm": "T6s",
+   "scene": "s902008",
+   "kind": "scans",
+   "link": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/par/orig/T6s/scans/s902008",
+   "target": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/lowring/arms/T6s/scans/s902008",
+   "status": "created"
+  },
+  {
+   "arm": "T6s",
+   "scene": "s902008",
+   "kind": "specs",
+   "link": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/par/orig/T6s/specs/s902008",
+   "target": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/lowring/arms/T6s/specs/s902008",
+   "status": "created"
+  },
+  {
+   "arm": "T6s",
+   "scene": "s902012",
+   "kind": "scans",
+   "link": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/par/orig/T6s/scans/s902012",
+   "target": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/lowring/arms/T6s/scans/s902012",
+   "status": "created"
+  },
+  {
+   "arm": "T6s",
+   "scene": "s902012",
+   "kind": "specs",
+   "link": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/par/orig/T6s/specs/s902012",
+   "target": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/lowring/arms/T6s/specs/s902012",
+   "status": "created"
+  },
+  {
+   "arm": "T6s",
+   "scene": "s902016",
+   "kind": "scans",
+   "link": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/par/orig/T6s/scans/s902016",
+   "target": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/lowring/arms/T6s/scans/s902016",
+   "status": "created"
+  },
+  {
+   "arm": "T6s",
+   "scene": "s902016",
+   "kind": "specs",
+   "link": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/par/orig/T6s/specs/s902016",
+   "target": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/lowring/arms/T6s/specs/s902016",
+   "status": "created"
+  },
+  {
+   "arm": "T6s",
+   "scene": "s902020",
+   "kind": "scans",
+   "link": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/par/orig/T6s/scans/s902020",
+   "target": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/lowring/arms/T6s/scans/s902020",
+   "status": "created"
+  },
+  {
+   "arm": "T6s",
+   "scene": "s902020",
+   "kind": "specs",
+   "link": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/par/orig/T6s/specs/s902020",
+   "target": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/lowring/arms/T6s/specs/s902020",
+   "status": "created"
+  },
+  {
+   "arm": "T6s",
+   "scene": "s902024",
+   "kind": "scans",
+   "link": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/par/orig/T6s/scans/s902024",
+   "target": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/lowring/arms/T6s/scans/s902024",
+   "status": "created"
+  },
+  {
+   "arm": "T6s",
+   "scene": "s902024",
+   "kind": "specs",
+   "link": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/par/orig/T6s/specs/s902024",
+   "target": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/lowring/arms/T6s/specs/s902024",
+   "status": "created"
+  },
+  {
+   "arm": "T6s",
+   "scene": "s902028",
+   "kind": "scans",
+   "link": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/par/orig/T6s/scans/s902028",
+   "target": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/lowring/arms/T6s/scans/s902028",
+   "status": "created"
+  },
+  {
+   "arm": "T6s",
+   "scene": "s902028",
+   "kind": "specs",
+   "link": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/par/orig/T6s/specs/s902028",
+   "target": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/lowring/arms/T6s/specs/s902028",
+   "status": "created"
+  },
+  {
+   "arm": "T6s",
+   "scene": "s902032",
+   "kind": "scans",
+   "link": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/par/orig/T6s/scans/s902032",
+   "target": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/lowring/arms/T6s/scans/s902032",
+   "status": "created"
+  },
+  {
+   "arm": "T6s",
+   "scene": "s902032",
+   "kind": "specs",
+   "link": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/par/orig/T6s/specs/s902032",
+   "target": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/lowring/arms/T6s/specs/s902032",
+   "status": "created"
+  },
+  {
+   "arm": "T6s",
+   "scene": "s902036",
+   "kind": "scans",
+   "link": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/par/orig/T6s/scans/s902036",
+   "target": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/lowring/arms/T6s/scans/s902036",
+   "status": "created"
+  },
+  {
+   "arm": "T6s",
+   "scene": "s902036",
+   "kind": "specs",
+   "link": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/par/orig/T6s/specs/s902036",
+   "target": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/lowring/arms/T6s/specs/s902036",
+   "status": "created"
+  },
+  {
+   "arm": "T6s",
+   "scene": "s902040",
+   "kind": "scans",
+   "link": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/par/orig/T6s/scans/s902040",
+   "target": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/lowring/arms/T6s/scans/s902040",
+   "status": "created"
+  },
+  {
+   "arm": "T6s",
+   "scene": "s902040",
+   "kind": "specs",
+   "link": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/par/orig/T6s/specs/s902040",
+   "target": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/lowring/arms/T6s/specs/s902040",
+   "status": "created"
+  },
+  {
+   "arm": "T6s",
+   "scene": "s902044",
+   "kind": "scans",
+   "link": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/par/orig/T6s/scans/s902044",
+   "target": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/lowring/arms/T6s/scans/s902044",
+   "status": "created"
+  },
+  {
+   "arm": "T6s",
+   "scene": "s902044",
+   "kind": "specs",
+   "link": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/par/orig/T6s/specs/s902044",
+   "target": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/lowring/arms/T6s/specs/s902044",
+   "status": "created"
+  },
+  {
+   "arm": "T6s",
+   "scene": "s902048",
+   "kind": "scans",
+   "link": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/par/orig/T6s/scans/s902048",
+   "target": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/lowring/arms/T6s/scans/s902048",
+   "status": "created"
+  },
+  {
+   "arm": "T6s",
+   "scene": "s902048",
+   "kind": "specs",
+   "link": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/par/orig/T6s/specs/s902048",
+   "target": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/lowring/arms/T6s/specs/s902048",
+   "status": "created"
+  },
+  {
+   "arm": "T6s",
+   "scene": "s902052",
+   "kind": "scans",
+   "link": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/par/orig/T6s/scans/s902052",
+   "target": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/lowring/arms/T6s/scans/s902052",
+   "status": "created"
+  },
+  {
+   "arm": "T6s",
+   "scene": "s902052",
+   "kind": "specs",
+   "link": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/par/orig/T6s/specs/s902052",
+   "target": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/lowring/arms/T6s/specs/s902052",
+   "status": "created"
+  },
+  {
+   "arm": "T6s",
+   "scene": "s902056",
+   "kind": "scans",
+   "link": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/par/orig/T6s/scans/s902056",
+   "target": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/lowring/arms/T6s/scans/s902056",
+   "status": "created"
+  },
+  {
+   "arm": "T6s",
+   "scene": "s902056",
+   "kind": "specs",
+   "link": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/par/orig/T6s/specs/s902056",
+   "target": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/lowring/arms/T6s/specs/s902056",
+   "status": "created"
+  },
+  {
+   "arm": "T6",
+   "scene": "s901000",
+   "kind": "scans",
+   "link": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/par/orig/T6/scans/s901000",
+   "target": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/lowring/arms/T6/scans/s901000",
+   "status": "created"
+  },
+  {
+   "arm": "T6",
+   "scene": "s901000",
+   "kind": "specs",
+   "link": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/par/orig/T6/specs/s901000",
+   "target": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/lowring/arms/T6/specs/s901000",
+   "status": "created"
+  },
+  {
+   "arm": "T6",
+   "scene": "s901002",
+   "kind": "scans",
+   "link": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/par/orig/T6/scans/s901002",
+   "target": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/lowring/arms/T6/scans/s901002",
+   "status": "created"
+  },
+  {
+   "arm": "T6",
+   "scene": "s901002",
+   "kind": "specs",
+   "link": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/par/orig/T6/specs/s901002",
+   "target": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/lowring/arms/T6/specs/s901002",
+   "status": "created"
+  },
+  {
+   "arm": "T6",
+   "scene": "s901004",
+   "kind": "scans",
+   "link": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/par/orig/T6/scans/s901004",
+   "target": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/lowring/arms/T6/scans/s901004",
+   "status": "created"
+  },
+  {
+   "arm": "T6",
+   "scene": "s901004",
+   "kind": "specs",
+   "link": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/par/orig/T6/specs/s901004",
+   "target": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/lowring/arms/T6/specs/s901004",
+   "status": "created"
+  },
+  {
+   "arm": "T6",
+   "scene": "s901006",
+   "kind": "scans",
+   "link": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/par/orig/T6/scans/s901006",
+   "target": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/lowring/arms/T6/scans/s901006",
+   "status": "created"
+  },
+  {
+   "arm": "T6",
+   "scene": "s901006",
+   "kind": "specs",
+   "link": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/par/orig/T6/specs/s901006",
+   "target": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/lowring/arms/T6/specs/s901006",
+   "status": "created"
+  },
+  {
+   "arm": "T6",
+   "scene": "s901008",
+   "kind": "scans",
+   "link": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/par/orig/T6/scans/s901008",
+   "target": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/lowring/arms/T6/scans/s901008",
+   "status": "created"
+  },
+  {
+   "arm": "T6",
+   "scene": "s901008",
+   "kind": "specs",
+   "link": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/par/orig/T6/specs/s901008",
+   "target": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/lowring/arms/T6/specs/s901008",
+   "status": "created"
+  },
+  {
+   "arm": "T6",
+   "scene": "s901010",
+   "kind": "scans",
+   "link": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/par/orig/T6/scans/s901010",
+   "target": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/lowring/arms/T6/scans/s901010",
+   "status": "created"
+  },
+  {
+   "arm": "T6",
+   "scene": "s901010",
+   "kind": "specs",
+   "link": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/par/orig/T6/specs/s901010",
+   "target": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/lowring/arms/T6/specs/s901010",
+   "status": "created"
+  },
+  {
+   "arm": "T6",
+   "scene": "s902000",
+   "kind": "scans",
+   "link": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/par/orig/T6/scans/s902000",
+   "target": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/lowring/arms/T6/scans/s902000",
+   "status": "created"
+  },
+  {
+   "arm": "T6",
+   "scene": "s902000",
+   "kind": "specs",
+   "link": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/par/orig/T6/specs/s902000",
+   "target": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/lowring/arms/T6/specs/s902000",
+   "status": "created"
+  },
+  {
+   "arm": "T6",
+   "scene": "s902004",
+   "kind": "scans",
+   "link": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/par/orig/T6/scans/s902004",
+   "target": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/lowring/arms/T6/scans/s902004",
+   "status": "created"
+  },
+  {
+   "arm": "T6",
+   "scene": "s902004",
+   "kind": "specs",
+   "link": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/par/orig/T6/specs/s902004",
+   "target": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/lowring/arms/T6/specs/s902004",
+   "status": "created"
+  },
+  {
+   "arm": "T6",
+   "scene": "s902008",
+   "kind": "scans",
+   "link": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/par/orig/T6/scans/s902008",
+   "target": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/lowring/arms/T6/scans/s902008",
+   "status": "created"
+  },
+  {
+   "arm": "T6",
+   "scene": "s902008",
+   "kind": "specs",
+   "link": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/par/orig/T6/specs/s902008",
+   "target": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/lowring/arms/T6/specs/s902008",
+   "status": "created"
+  },
+  {
+   "arm": "T6",
+   "scene": "s902012",
+   "kind": "scans",
+   "link": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/par/orig/T6/scans/s902012",
+   "target": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/lowring/arms/T6/scans/s902012",
+   "status": "created"
+  },
+  {
+   "arm": "T6",
+   "scene": "s902012",
+   "kind": "specs",
+   "link": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/par/orig/T6/specs/s902012",
+   "target": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/lowring/arms/T6/specs/s902012",
+   "status": "created"
+  },
+  {
+   "arm": "T6",
+   "scene": "s902016",
+   "kind": "scans",
+   "link": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/par/orig/T6/scans/s902016",
+   "target": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/lowring/arms/T6/scans/s902016",
+   "status": "created"
+  },
+  {
+   "arm": "T6",
+   "scene": "s902016",
+   "kind": "specs",
+   "link": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/par/orig/T6/specs/s902016",
+   "target": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/lowring/arms/T6/specs/s902016",
+   "status": "created"
+  },
+  {
+   "arm": "T6",
+   "scene": "s902020",
+   "kind": "scans",
+   "link": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/par/orig/T6/scans/s902020",
+   "target": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/lowring/arms/T6/scans/s902020",
+   "status": "created"
+  },
+  {
+   "arm": "T6",
+   "scene": "s902020",
+   "kind": "specs",
+   "link": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/par/orig/T6/specs/s902020",
+   "target": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/lowring/arms/T6/specs/s902020",
+   "status": "created"
+  },
+  {
+   "arm": "T6",
+   "scene": "s902024",
+   "kind": "scans",
+   "link": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/par/orig/T6/scans/s902024",
+   "target": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/lowring/arms/T6/scans/s902024",
+   "status": "created"
+  },
+  {
+   "arm": "T6",
+   "scene": "s902024",
+   "kind": "specs",
+   "link": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/par/orig/T6/specs/s902024",
+   "target": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/lowring/arms/T6/specs/s902024",
+   "status": "created"
+  },
+  {
+   "arm": "T6",
+   "scene": "s902028",
+   "kind": "scans",
+   "link": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/par/orig/T6/scans/s902028",
+   "target": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/lowring/arms/T6/scans/s902028",
+   "status": "created"
+  },
+  {
+   "arm": "T6",
+   "scene": "s902028",
+   "kind": "specs",
+   "link": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/par/orig/T6/specs/s902028",
+   "target": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/lowring/arms/T6/specs/s902028",
+   "status": "created"
+  },
+  {
+   "arm": "T6",
+   "scene": "s902032",
+   "kind": "scans",
+   "link": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/par/orig/T6/scans/s902032",
+   "target": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/lowring/arms/T6/scans/s902032",
+   "status": "created"
+  },
+  {
+   "arm": "T6",
+   "scene": "s902032",
+   "kind": "specs",
+   "link": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/par/orig/T6/specs/s902032",
+   "target": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/lowring/arms/T6/specs/s902032",
+   "status": "created"
+  },
+  {
+   "arm": "T6",
+   "scene": "s902036",
+   "kind": "scans",
+   "link": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/par/orig/T6/scans/s902036",
+   "target": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/lowring/arms/T6/scans/s902036",
+   "status": "created"
+  },
+  {
+   "arm": "T6",
+   "scene": "s902036",
+   "kind": "specs",
+   "link": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/par/orig/T6/specs/s902036",
+   "target": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/lowring/arms/T6/specs/s902036",
+   "status": "created"
+  },
+  {
+   "arm": "T6",
+   "scene": "s902040",
+   "kind": "scans",
+   "link": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/par/orig/T6/scans/s902040",
+   "target": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/lowring/arms/T6/scans/s902040",
+   "status": "created"
+  },
+  {
+   "arm": "T6",
+   "scene": "s902040",
+   "kind": "specs",
+   "link": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/par/orig/T6/specs/s902040",
+   "target": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/lowring/arms/T6/specs/s902040",
+   "status": "created"
+  },
+  {
+   "arm": "T6",
+   "scene": "s902044",
+   "kind": "scans",
+   "link": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/par/orig/T6/scans/s902044",
+   "target": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/lowring/arms/T6/scans/s902044",
+   "status": "created"
+  },
+  {
+   "arm": "T6",
+   "scene": "s902044",
+   "kind": "specs",
+   "link": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/par/orig/T6/specs/s902044",
+   "target": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/lowring/arms/T6/specs/s902044",
+   "status": "created"
+  },
+  {
+   "arm": "T6",
+   "scene": "s902048",
+   "kind": "scans",
+   "link": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/par/orig/T6/scans/s902048",
+   "target": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/lowring/arms/T6/scans/s902048",
+   "status": "created"
+  },
+  {
+   "arm": "T6",
+   "scene": "s902048",
+   "kind": "specs",
+   "link": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/par/orig/T6/specs/s902048",
+   "target": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/lowring/arms/T6/specs/s902048",
+   "status": "created"
+  },
+  {
+   "arm": "T6",
+   "scene": "s902052",
+   "kind": "scans",
+   "link": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/par/orig/T6/scans/s902052",
+   "target": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/lowring/arms/T6/scans/s902052",
+   "status": "created"
+  },
+  {
+   "arm": "T6",
+   "scene": "s902052",
+   "kind": "specs",
+   "link": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/par/orig/T6/specs/s902052",
+   "target": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/lowring/arms/T6/specs/s902052",
+   "status": "created"
+  },
+  {
+   "arm": "T6",
+   "scene": "s902056",
+   "kind": "scans",
+   "link": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/par/orig/T6/scans/s902056",
+   "target": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/lowring/arms/T6/scans/s902056",
+   "status": "created"
+  },
+  {
+   "arm": "T6",
+   "scene": "s902056",
+   "kind": "specs",
+   "link": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/par/orig/T6/specs/s902056",
+   "target": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/lowring/arms/T6/specs/s902056",
+   "status": "created"
+  }
+ ],
+ "problems": [],
+ "ok": true
+}

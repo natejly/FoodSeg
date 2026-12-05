@@ -1,0 +1,180 @@
+{
+ "G2": {
+  "status": "PASS",
+  "per_arm": {
+   "T0": {
+    "n_scenes": 1,
+    "n_items": 3,
+    "item_set_equal": true,
+    "missing_in_new": [],
+    "extra_in_new": [],
+    "rel_basis": "volume",
+    "status": "PASS",
+    "path_equal": true,
+    "max_abs_diff_ml": 0.0,
+    "max_rel_diff": 0.0,
+    "worst_item": [
+     "s902012",
+     1
+    ],
+    "path_changed": [],
+    "scenes_missing": []
+   },
+   "T2": {
+    "n_scenes": 1,
+    "n_items": 3,
+    "item_set_equal": true,
+    "missing_in_new": [],
+    "extra_in_new": [],
+    "rel_basis": "volume",
+    "status": "PASS",
+    "path_equal": true,
+    "max_abs_diff_ml": 0.0,
+    "max_rel_diff": 0.0,
+    "worst_item": [
+     "s902012",
+     1
+    ],
+    "path_changed": [],
+    "scenes_missing": []
+   },
+   "T6s": {
+    "n_scenes": 1,
+    "n_items": 3,
+    "item_set_equal": true,
+    "missing_in_new": [],
+    "extra_in_new": [],
+    "rel_basis": "volume",
+    "status": "PASS",
+    "path_equal": true,
+    "max_abs_diff_ml": 0.0,
+    "max_rel_diff": 0.0,
+    "worst_item": [
+     "s902012",
+     1
+    ],
+    "path_changed": [],
+    "scenes_missing": []
+   },
+   "T6": {
+    "n_scenes": 1,
+    "n_items": 3,
+    "item_set_equal": true,
+    "missing_in_new": [],
+    "extra_in_new": [],
+    "rel_basis": "volume",
+    "status": "PASS",
+    "path_equal": true,
+    "max_abs_diff_ml": 0.0,
+    "max_rel_diff": 0.0,
+    "worst_item": [
+     "s902012",
+     1
+    ],
+    "path_changed": [],
+    "scenes_missing": []
+   }
+  }
+ },
+ "G3": {
+  "status": "PASS",
+  "per_arm": {
+   "T0": {
+    "n_scenes": 1,
+    "n_items": 3,
+    "item_set_equal": true,
+    "missing_in_new": [],
+    "extra_in_new": [],
+    "rel_basis": "volume",
+    "status": "PASS",
+    "path_equal": true,
+    "max_abs_diff_ml": 0.0,
+    "max_rel_diff": 0.0,
+    "worst_item": [
+     "s902012",
+     1
+    ],
+    "path_changed": [],
+    "scenes_missing": [],
+    "scenes_refined": [],
+    "scenes_unclassified": [],
+    "scenes_graded": [
+     "s902012"
+    ]
+   },
+   "T2": {
+    "n_scenes": 1,
+    "n_items": 3,
+    "item_set_equal": true,
+    "missing_in_new": [],
+    "extra_in_new": [],
+    "rel_basis": "volume",
+    "status": "PASS",
+    "path_equal": true,
+    "max_abs_diff_ml": 0.0,
+    "max_rel_diff": 0.0,
+    "worst_item": [
+     "s902012",
+     1
+    ],
+    "path_changed": [],
+    "scenes_missing": [],
+    "scenes_refined": [],
+    "scenes_unclassified": [],
+    "scenes_graded": [
+     "s902012"
+    ]
+   },
+   "T6s": {
+    "n_scenes": 1,
+    "n_items": 3,
+    "item_set_equal": true,
+    "missing_in_new": [],
+    "extra_in_new": [],
+    "rel_basis": "volume",
+    "status": "PASS",
+    "path_equal": true,
+    "max_abs_diff_ml": 0.0,
+    "max_rel_diff": 0.0,
+    "worst_item": [
+     "s902012",
+     1
+    ],
+    "path_changed": [],
+    "scenes_missing": [],
+    "scenes_refined": [],
+    "scenes_unclassified": [],
+    "scenes_graded": [
+     "s902012"
+    ]
+   },
+   "T6": {
+    "n_scenes": 1,
+    "n_items": 3,
+    "item_set_equal": true,
+    "missing_in_new": [],
+    "extra_in_new": [],
+    "rel_basis": "volume",
+    "status": "PASS",
+    "path_equal": true,
+    "max_abs_diff_ml": 0.0,
+    "max_rel_diff": 0.0,
+    "worst_item": [
+     "s902012",
+     1
+    ],
+    "path_changed": [],
+    "scenes_missing": [],
+    "scenes_refined": [],
+    "scenes_unclassified": [],
+    "scenes_graded": [
+     "s902012"
+    ]
+   }
+  }
+ },
+ "env_drift": false,
+ "stop": false,
+ "P_rerun": {},
+ "errors": {}
+}
