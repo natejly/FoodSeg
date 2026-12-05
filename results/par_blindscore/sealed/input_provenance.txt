@@ -1,0 +1,31 @@
+Inputs of the sealed blind run (stage 3), exported with git archive from commit 8e9187b6 (branch worktree-state-of-work-and-fixes), file by file:
+rows_items.csv, rows_scenes.csv, crash_rows.csv of the roots main, v3b_nom, v3b_high, e2only, s9, and rows.sha256 of main, v3b_nom, v3b_high, e2only (the s9 root publishes none).
+Nothing else of results/confirm was exported, listed or opened before this file was committed.
+input_sha256.txt: sha256 of every exported file (paths relative to the export directory, one directory per root; check with: sha256sum -c input_sha256.txt).
+
+Git blob ids of the 15 row files in commit 8e9187b6 (git rev-parse 8e9187b6:<path>); the same ids come from git hash-object on the exported files (15 of 15 equal):
+39f3832e52006d89792c74b18873a5a5c6781d0c  main/rows_items.csv
+6099136b1d54dbffe998e39e0e53ac4c7cd34fb7  main/rows_scenes.csv
+1aeba48883b7ff0e4a01a559c1648f423b9a3c9d  main/crash_rows.csv
+91a1456dc94dfd5748c7d59bae42eadbdf1cd1a8  v3b_nom/rows_items.csv
+97fbb1595e79e96fe2bcbae0ff4679f8f834c77e  v3b_nom/rows_scenes.csv
+1aeba48883b7ff0e4a01a559c1648f423b9a3c9d  v3b_nom/crash_rows.csv
+a6c7e9c7f80f1163b5acfcfe4a197d9620a586ed  v3b_high/rows_items.csv
+50880609ff890b3fe80aa9ad3b4538df759706b0  v3b_high/rows_scenes.csv
+1aeba48883b7ff0e4a01a559c1648f423b9a3c9d  v3b_high/crash_rows.csv
+43d053ea1d3b838638febde137d193e83b7e81c3  e2only/rows_items.csv
+5e412309563dc1049d1483bd7bb2a2ed6efdfe01  e2only/rows_scenes.csv
+1aeba48883b7ff0e4a01a559c1648f423b9a3c9d  e2only/crash_rows.csv
+523560e73565289d7d8a9b3c429378850ae1eac4  s9/rows_items.csv
+f4be223cbb58d4ee676d520e45f4bbe5c3a62537  s9/rows_scenes.csv
+1aeba48883b7ff0e4a01a559c1648f423b9a3c9d  s9/crash_rows.csv
+
+Content of the four rows.sha256 files. Each holds ONE line, the digest of the directory "runs/" (the per-scene run records, which the blind scorer does not read);
+none of them lists a row file, so the row files cannot be checked against rows.sha256; their identity is fixed by the git blob ids above.
+8694a0296cebcee858036d37abfa67a058c911f94654204a32c1825d87c7b6a5  runs/    (main)
+389dc50532ad27bc20899f0ee6f1c0cbdd387bd34f4dc2a003790468aa8b2676  runs/    (v3b_nom)
+ddf18722882b39e593c359f0b4c514a8777c9ea8a054eba7004276ba27b98ba2  runs/    (v3b_high)
+e4316cc6c39ffec304bc12bc04a333b288427debac8dee14c28f40c6fe6f73c8  runs/    (e2only)
+
+crash_rows.csv holds only its header line (arm,scene,status,failure_reason,log) in all five roots: no crash cell was published.
+Masks-first rows (family M): not published at the time of this run; not run, not looked for.
