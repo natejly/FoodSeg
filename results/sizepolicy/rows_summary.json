@@ -1,0 +1,256 @@
+{
+ "rows_collected": 6468,
+ "rows_hold_collected": 1541,
+ "rows_usable": 4927,
+ "rows_dropped": 0,
+ "dropped_by_reason": {
+  "unscored": 0,
+  "n_gt_not_1": 0,
+  "true_volume_not_above_1_ml": 0,
+  "nonfinite_stock_volume": 0
+ },
+ "dropped_by_set": {
+  "A": 0,
+  "B": 0,
+  "C": 0,
+  "D": 0
+ },
+ "imputed_usable_rows": {
+  "vc_nonfinite_replaced_by_vs": 0,
+  "vp_nonfinite_replaced_by_vs": 0,
+  "height_med_nonfinite": 0
+ },
+ "hold_items": {
+  "collected_by_set": {
+   "A": 1539,
+   "D": 2
+  },
+  "collected_by_cell": {
+   "A_T0_ip": 514,
+   "A_T2_ip": 513,
+   "A_T2_v3b": 512,
+   "D_T0_ip": 1,
+   "D_T2_ip": 1
+  },
+  "usable_by_set": {
+   "A": 1539,
+   "D": 2
+  },
+  "usable_by_cell": {
+   "A_T0_ip": 514,
+   "A_T2_ip": 513,
+   "A_T2_v3b": 512,
+   "D_T0_ip": 1,
+   "D_T2_ip": 1
+  }
+ },
+ "cells": {
+  "A_T0_ip": {
+   "collected": 1209,
+   "hold_collected": 514,
+   "hold_usable": 514,
+   "usable": 695,
+   "dropped": 0
+  },
+  "A_T2_ip": {
+   "collected": 1208,
+   "hold_collected": 513,
+   "hold_usable": 513,
+   "usable": 695,
+   "dropped": 0
+  },
+  "A_T2_v3b": {
+   "collected": 1207,
+   "hold_collected": 512,
+   "hold_usable": 512,
+   "usable": 695,
+   "dropped": 0
+  },
+  "B_T0_ip": {
+   "collected": 397,
+   "hold_collected": 0,
+   "hold_usable": 0,
+   "usable": 397,
+   "dropped": 0
+  },
+  "B_T0_v3b": {
+   "collected": 397,
+   "hold_collected": 0,
+   "hold_usable": 0,
+   "usable": 397,
+   "dropped": 0
+  },
+  "B_T2_ip": {
+   "collected": 397,
+   "hold_collected": 0,
+   "hold_usable": 0,
+   "usable": 397,
+   "dropped": 0
+  },
+  "B_T2_v3b": {
+   "collected": 397,
+   "hold_collected": 0,
+   "hold_usable": 0,
+   "usable": 397,
+   "dropped": 0
+  },
+  "C_R2_ip": {
+   "collected": 371,
+   "hold_collected": 0,
+   "hold_usable": 0,
+   "usable": 371,
+   "dropped": 0
+  },
+  "C_R3_ip": {
+   "collected": 372,
+   "hold_collected": 0,
+   "hold_usable": 0,
+   "usable": 372,
+   "dropped": 0
+  },
+  "C_T2_ip": {
+   "collected": 381,
+   "hold_collected": 0,
+   "hold_usable": 0,
+   "usable": 381,
+   "dropped": 0
+  },
+  "D_T0_ip": {
+   "collected": 66,
+   "hold_collected": 1,
+   "hold_usable": 1,
+   "usable": 65,
+   "dropped": 0
+  },
+  "D_T2_ip": {
+   "collected": 66,
+   "hold_collected": 1,
+   "hold_usable": 1,
+   "usable": 65,
+   "dropped": 0
+  }
+ },
+ "usable_by_cell": {
+  "A_T0_ip": 695,
+  "A_T2_ip": 695,
+  "A_T2_v3b": 695,
+  "B_T0_ip": 397,
+  "B_T0_v3b": 397,
+  "B_T2_ip": 397,
+  "B_T2_v3b": 397,
+  "C_R2_ip": 371,
+  "C_R3_ip": 372,
+  "C_T2_ip": 381,
+  "D_T0_ip": 65,
+  "D_T2_ip": 65
+ },
+ "usable_by_set": {
+  "A": 2085,
+  "B": 1588,
+  "C": 1124,
+  "D": 130
+ },
+ "plates": {
+  "A": 270,
+  "B": 118,
+  "C": 95,
+  "D": 21
+ },
+ "plates_by_recipe": {
+  "A:v1": 135,
+  "A:v2": 135,
+  "B:v1": 57,
+  "B:v2": 61,
+  "C:v1": 50,
+  "C:v2": 45,
+  "D:v1": 21
+ },
+ "roles": {
+  "FIT": 3673,
+  "CHECK": 1254,
+  "HOLD": 1541
+ },
+ "families": {
+  "FIT": 45,
+  "HOLD": 11,
+  "CHECK": 22
+ },
+ "checks": {
+  "sealed_scenes": {
+   "cells": [
+    "A_T0_ip",
+    "A_T2_ip",
+    "A_T2_v3b"
+   ],
+   "n": 285,
+   "equal": true
+  },
+  "train_scenes": {
+   "cells": [
+    "B_T0_ip",
+    "B_T2_ip",
+    "B_T0_v3b",
+    "B_T2_v3b"
+   ],
+   "n": 118,
+   "equal_to_accepted_list": true,
+   "done_marker": "COMPLETE"
+  },
+  "structure": {
+   "rows": 6468,
+   "gate_used_vs_dual_path_plane_mismatch": 0,
+   "carve_path_rows": 4910,
+   "plane_path_rows": 1558,
+   "carve_path_forced_carve_not_stock": 0,
+   "plane_path_stock_not_plane": 0,
+   "scored_nonfinite_stock": 0,
+   "scored_nonfinite_carve": 0,
+   "scored_nonfinite_plane": 0,
+   "entry_values": [
+    "meal"
+   ],
+   "commit_values": [
+    "f2190034"
+   ]
+  },
+  "error_cells": {},
+  "n_error_cells": 0,
+  "missing_cells": [],
+  "gates": {
+   "A": {
+    "file": "identity_sealed.json",
+    "status": "PASS",
+    "cells": {
+     "A_T0_ip": "PASS",
+     "A_T2_ip": "PASS"
+    }
+   },
+   "C": {
+    "file": "identity_valid.json",
+    "status": "PASS",
+    "cells": {
+     "C_T2_ip": "PASS"
+    }
+   },
+   "D": {
+    "file": "identity_lowring.json",
+    "status": "PASS",
+    "cells": {
+     "D_T0_ip": "PASS",
+     "D_T2_ip": "PASS"
+    }
+   },
+   "real": {
+    "file": "identity_real.log",
+    "status": "PASS"
+   }
+  }
+ },
+ "inputs": {
+  "/home/nate/data/foodseg_main/sizepolicy/collect/ACD_items.csv": "9f4c3b0e149e07a5499b4d1ed0305f0155558204c7a3880163064c25621afd10",
+  "/home/nate/data/foodseg_main/sizepolicy/collect/B_items.csv": "b88db22ed1d308b8ac6219b62a4173b2f634c0b4b396f2c7284d54589f62f99e",
+  "/home/nate/data/foodseg_main/sizepolicy/collect/ACD_report.json": "1caa094f5bb5ba5e0491250f3e0aef29d25a3dc60b655a08909528ef66351acf",
+  "/home/nate/data/foodseg_main/sizepolicy/collect/B_report.json": "3838e7b867a26b35daf30c44ca9c77bb49d0e6a360e2f7814d55d460c1bdfa81",
+  "/home/nate/data/foodseg_main/sizepolicy/traincap_summary.json": "74260b9a557cda007958515f4c091e81350887552c60390a54e1e47b5675c63b"
+ }
+}

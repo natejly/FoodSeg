@@ -1,0 +1,11 @@
+decision (A4): the stock gate stays
+  examined P1 (score 12.70; guards 1100): selected, guard failed: real, signed; removed, the selection rule is applied again to the remaining policies
+  examined P6 (score 12.50; guards 1001): selected, guard failed: validation, real; removed, the selection rule is applied again to the remaining policies
+  examined P3 (score 14.20; guards 1110): selected, guard failed: signed; removed, the selection rule is applied again to the remaining policies
+  examined P5 (score 14.66; guards 1110): selected, guard failed: signed; removed, the selection rule is applied again to the remaining policies
+  examined P2 (score 15.36; guards 0001): selected, guard failed: big, validation, real; removed, the selection rule is applied again to the remaining policies
+  examined P4 (score 15.45; guards 1100): selected, guard failed: real, signed; removed, the selection rule is applied again to the remaining policies
+  examined P0 (score 16.90; guards 1110): the selection returned P0: the procedure ends
+  candidate: none
+  reason: the selection returned P0 (no other policy is better than the stock gate by more than 0.5 points): the stock gate stays
+  the HOLD stage scores: P0, P2
