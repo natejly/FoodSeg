@@ -1,0 +1,28 @@
+K0a independent check: 184 objects, 128 cells of tables.json, 37 families
+  line F mass = F x volume: 184 checked, 0 mismatched
+  line F per object: 184 checked, 0 mismatched
+  line K mass = K x volume: 184 checked, 0 mismatched
+  line K per object: 184 checked, 0 mismatched
+  object: d_eff = mass_ship / volume: 184 checked, 0 mismatched
+  object: d_true = mass_g / volume_ml: 184 checked, 0 mismatched
+  object: kcal at true mass has the same APE as kcal per 100 g (lookup alone): 182 checked, 0 mismatched
+  object: kcal100_own = 100 kcal / mass_g: 184 checked, 0 mismatched
+  object: kcal_ship = mass_ship x kcal100 / 100: 184 checked, 0 mismatched
+  object: kcal_truemass = mass_g x kcal100 / 100: 184 checked, 0 mismatched
+  object: ln_d_true: 184 checked, 0 mismatched
+  object: mass_ape: 184 checked, 0 mismatched
+  object: mass_lnratio: 184 checked, 0 mismatched
+  object: mass_ship = volume x density used (no thin layer, no topping): 184 checked, 0 mismatched
+  object: mass_signed: 184 checked, 0 mismatched
+  per_family bias_pct: 36 checked, 0 mismatched
+  per_family d_eff_gmean: 36 checked, 0 mismatched
+  per_family d_true_gmean: 36 checked, 0 mismatched
+  per_family families: 1 checked, 0 mismatched
+  per_family mass median APE: 36 checked, 0 mismatched
+  per_family n: 37 checked, 0 mismatched
+  per_family n_suspect: 37 checked, 0 mismatched
+  per_family within sd of ln d: 35 checked, 0 mismatched
+  tables.json measure mapping: 7 checked, 0 mismatched
+  cells of tables.json (n, families, suspect, median APE, mean APE, p90 APE, median signed, interval order): 1408 checked, 0 mismatched
+  variance split (point estimates, 8 splits): 64 checked, 0 mismatched
+TOTAL: 4491 checks, 0 mismatches at tolerance 1e-09

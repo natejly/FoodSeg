@@ -1,0 +1,135 @@
+{
+ "gate": "GK1 (identity)",
+ "GK1_statement": "Mass and kcal are computed by calling foodscan.main._price on an item dict built as frozen_run._reprice builds it (kind = infer_kind(name), mass_volume_ml = carved_mass_volume(true volume, kind), matching level = main.SETTINGS['matching'], no GPT, kcal fallback on with no LLM endpoint). Beside it the direct calls of _price are repeated (estimate_mass, local_per100g); the two agree for every object. The stored-result part of GK1 (a stored frozen run reproduced to 1e-6 g) belongs to K0b and is not tested here.",
+ "GK1": {
+  "n_checked": 184,
+  "max_abs_mass_diff_g": 0.0,
+  "max_abs_kcal_diff": 1.1368683772161603e-13,
+  "kind_equal_all": true,
+  "handmade_item": {
+   "name": "apple",
+   "volume_ml": 100.0,
+   "mass_g": 85.0,
+   "direct_estimate_mass_g": 85.0
+  },
+  "pass": true
+ },
+ "settings": {
+  "matching": "L1b",
+  "kcal_fallback": "auto",
+  "gpt_assist": false,
+  "OPENAI_BASE_URL_set": false,
+  "KCAL_FALLBACK_CACHE": "/home/nate/data/foodseg_par/kcal/k0a/kcal_fallback_cache_unused.json",
+  "KCAL_FALLBACK_CACHE_exists": false,
+  "shipped_kcal_fallback_cache_exists": false,
+  "carve_rule": "carved_mass_volume(V, kind) = V x ENVELOPE_RATIO['single'] for kind single, else V; footprint and height are None (no thin-layer rule)"
+ },
+ "hash_checks": [
+  {
+   "path": "data/density/bulk_density.csv",
+   "resolved": "/home/nate/Thesis/.claude/worktrees/par-tracks/data/density/bulk_density.csv",
+   "expected_sha256": "908c013285e04829cafcba65acdcf4d8b17474514a0031260a6d871713dc0a37",
+   "actual_sha256": "908c013285e04829cafcba65acdcf4d8b17474514a0031260a6d871713dc0a37",
+   "match": true
+  },
+  {
+   "path": "data/density/bulk_density_fao.csv",
+   "resolved": "/home/nate/Thesis/.claude/worktrees/par-tracks/data/density/bulk_density_fao.csv",
+   "expected_sha256": "cf37bafc65b24723fe27770b6d0dad9fd5c7e91ab43a50c28fc27b3ff272eadf",
+   "actual_sha256": "cf37bafc65b24723fe27770b6d0dad9fd5c7e91ab43a50c28fc27b3ff272eadf",
+   "match": true
+  },
+  {
+   "path": "data/nutrition_local.csv",
+   "resolved": "/home/nate/Thesis/data/nutrition_local.csv",
+   "expected_sha256": "5172b615f8b43eceffa94abd96c684d5d9ee84348ce2f8710d847ac43d0fe1d0",
+   "actual_sha256": "5172b615f8b43eceffa94abd96c684d5d9ee84348ce2f8710d847ac43d0fe1d0",
+   "match": true
+  },
+  {
+   "path": "data/fndds/fndds_2019_2020_per100g.csv",
+   "resolved": "/home/nate/Thesis/data/fndds/fndds_2019_2020_per100g.csv",
+   "expected_sha256": "e3678051abcf02ae856ef2dd17b5581dc0ecf3b51e2ded6a97a719ad08c1fe93",
+   "actual_sha256": "e3678051abcf02ae856ef2dd17b5581dc0ecf3b51e2ded6a97a719ad08c1fe93",
+   "match": true
+  }
+ ],
+ "hash_checks_all_match": true,
+ "fingerprint": {
+  "expected": "ff8cacd5195d8d8f68f8b6895e1df376b73291b1c6601a23a4d19969acb3dbdb",
+  "actual": "ff8cacd5195d8d8f68f8b6895e1df376b73291b1c6601a23a4d19969acb3dbdb",
+  "match": true
+ },
+ "counts": {
+  "pool_records": 345,
+  "removed_total": 161,
+  "removed_heldout_mesh": 135,
+  "removed_test_category": 26,
+  "removed_no_mesh_entry": 0,
+  "removed_unknown_split": 0,
+  "kept": 184,
+  "with_truth": 184,
+  "no_truth": 0,
+  "mass_suspect_with_truth": 18,
+  "primary": 166,
+  "categories_primary": 36,
+  "families_primary": 36,
+  "categories_all": 37,
+  "families_all": 37,
+  "names_without_density_row": 0,
+  "names_density_kind_median": 0,
+  "names_density_global_median": 0,
+  "names_without_nutrition_row": 0,
+  "names_generic_median_kcal": 0,
+  "names_nutrition_none": 0,
+  "nutrition_from_llm_or_gpt": 0,
+  "nutr_local": 57,
+  "nutr_fndds": 127,
+  "nutr_composite": 0,
+  "single_object_family_primary": 1,
+  "status_counts": {
+   "usable": 122,
+   "usable_downranked": 62
+  },
+  "source_counts": {
+   "metafood3d": 184
+  },
+  "easy_dev_cat_objects": 58,
+  "easy_dev_cat_categories": 12,
+  "easy_dev_obj_objects": 27,
+  "easy_dev_obj_categories": 12,
+  "kind_counts": {
+   "single": 36,
+   "solid": 22,
+   "pieces": 105,
+   "pile": 14,
+   "puree": 7
+  },
+  "match_counts": {
+   "synonym": 142,
+   "exact": 30,
+   "fuzzy": 12
+  },
+  "mass_ape_le_10_primary": 79,
+  "mass_ape_le_20_primary": 123,
+  "kcal100_ape_gt_10_primary": 69,
+  "kcal100_ape_valid_primary": 164,
+  "own_code_found": 183,
+  "own_kcal100_within_1pct_of_own_code_kcal100": 175,
+  "pool_density_max_rel_diff": 0.0
+ },
+ "bootstrap": {
+  "B": 10000,
+  "seed": 20261205,
+  "unit": "family",
+  "interval": "95 % percentile"
+ },
+ "inputs_sha256": {
+  "results/poolwide/v2/pool_v2_index.jsonl": "cce3b4d7d4aa5be8366e28640617959316484570dad6e5b040e116f470ea9d0a",
+  "results/poolwide/v2/SPLIT_v2.json": "6dbb069aa9fc207be1d6e53bc3cf869c22c72a22c2bb3b85cdbecb62cf321ead",
+  "results/par_kcal/inputs/test_raw_categories.json": "df1d9d583ae492aca60ea34b31d4030c58056b84428d917070e203145e2dbf8d",
+  "results/par_kcal/inputs/easy_objects_dev.tsv": "05e913b682fb16123a0c535b5e2bf000bf018aa3b97e3fbcba68273cd1a64577"
+ },
+ "code_sha256": "a3658404df13a57c0d284a792e77252f28348344dfde6d7deac4fcac39bd05dc",
+ "wider_universe": "not built (amendment A1)"
+}

@@ -1,0 +1,5574 @@
+{
+ "seed": 20261205,
+ "B": 10000,
+ "cells": [
+  {
+   "id": "all|all objects|primary|mass_S",
+   "table": "all",
+   "label": "all objects",
+   "line": "primary",
+   "measure": "mass_S",
+   "filter": {
+    "col": null,
+    "require": []
+   },
+   "n": 166,
+   "n_fam": 36,
+   "n_suspect_in_cell": 0,
+   "point": {
+    "median_ape": 10.606957354735986,
+    "mean_ape": 13.568805159614096,
+    "p90_ape": 29.66642974794612,
+    "median_signed": -1.8120463444074142
+   },
+   "ci": {
+    "mean_ape": [
+     11.038510762054658,
+     16.37903330125149
+    ],
+    "median_ape": [
+     7.471209327574957,
+     13.925835507083477
+    ],
+    "p90_ape": [
+     27.095787649410855,
+     33.51246208916068
+    ],
+    "median_signed": [
+     -9.103122773708549,
+     1.6346096453804948
+    ]
+   }
+  },
+  {
+   "id": "all|all objects|with_suspect|mass_S",
+   "table": "all",
+   "label": "all objects",
+   "line": "with_suspect",
+   "measure": "mass_S",
+   "filter": {
+    "col": null,
+    "require": []
+   },
+   "n": 184,
+   "n_fam": 37,
+   "n_suspect_in_cell": 18,
+   "point": {
+    "median_ape": 11.714839059132226,
+    "mean_ape": 16.244240709543195,
+    "p90_ape": 31.426906482453767,
+    "median_signed": -2.4446889104551115
+   },
+   "ci": {
+    "mean_ape": [
+     12.758104371800586,
+     20.585780075771275
+    ],
+    "median_ape": [
+     8.942046959505978,
+     14.771435399255477
+    ],
+    "p90_ape": [
+     27.553235760114493,
+     35.433927299191865
+    ],
+    "median_signed": [
+     -10.030826730577758,
+     1.3278951067402067
+    ]
+   }
+  },
+  {
+   "id": "all|all objects|primary|mass_S_onF",
+   "table": "all",
+   "label": "all objects",
+   "line": "primary",
+   "measure": "mass_S_onF",
+   "filter": {
+    "col": null,
+    "require": [
+     "F_mass"
+    ]
+   },
+   "n": 165,
+   "n_fam": 35,
+   "n_suspect_in_cell": 0,
+   "point": {
+    "median_ape": 10.606062061166277,
+    "mean_ape": 13.578898400238387,
+    "p90_ape": 29.673474035346825,
+    "median_signed": -1.8493252278347194
+   },
+   "ci": {
+    "mean_ape": [
+     10.999080757132687,
+     16.395030192702613
+    ],
+    "median_ape": [
+     7.35095910874024,
+     13.953630657994475
+    ],
+    "p90_ape": [
+     27.058479594965473,
+     33.51246208916068
+    ],
+    "median_signed": [
+     -9.214307562771074,
+     1.384477879158319
+    ]
+   }
+  },
+  {
+   "id": "all|all objects|with_suspect|mass_S_onF",
+   "table": "all",
+   "label": "all objects",
+   "line": "with_suspect",
+   "measure": "mass_S_onF",
+   "filter": {
+    "col": null,
+    "require": [
+     "F_mass"
+    ]
+   },
+   "n": 177,
+   "n_fam": 35,
+   "n_suspect_in_cell": 12,
+   "point": {
+    "median_ape": 11.142595443943526,
+    "mean_ape": 15.925161212802989,
+    "p90_ape": 30.857557455773232,
+    "median_signed": -1.8493252278347194
+   },
+   "ci": {
+    "mean_ape": [
+     12.424595575558417,
+     20.293333823819065
+    ],
+    "median_ape": [
+     8.520937711697574,
+     14.095336329530594
+    ],
+    "p90_ape": [
+     27.251731298198067,
+     35.554536918930026
+    ],
+    "median_signed": [
+     -9.102545888794777,
+     1.647151237013933
+    ]
+   }
+  },
+  {
+   "id": "all|all objects|primary|mass_F",
+   "table": "all",
+   "label": "all objects",
+   "line": "primary",
+   "measure": "mass_F",
+   "filter": {
+    "col": null,
+    "require": []
+   },
+   "n": 165,
+   "n_fam": 35,
+   "n_suspect_in_cell": 0,
+   "point": {
+    "median_ape": 5.507090949743332,
+    "mean_ape": 9.906543925083428,
+    "p90_ape": 24.554739950723352,
+    "median_signed": -0.12990136565037558
+   },
+   "ci": {
+    "mean_ape": [
+     7.369676047837933,
+     12.807924434389276
+    ],
+    "median_ape": [
+     3.8198440684907853,
+     8.60798749491003
+    ],
+    "p90_ape": [
+     18.21152217857631,
+     32.528583267177304
+    ],
+    "median_signed": [
+     -1.0784404822426374,
+     0.5988062800207139
+    ]
+   }
+  },
+  {
+   "id": "all|all objects|with_suspect|mass_F",
+   "table": "all",
+   "label": "all objects",
+   "line": "with_suspect",
+   "measure": "mass_F",
+   "filter": {
+    "col": null,
+    "require": []
+   },
+   "n": 177,
+   "n_fam": 35,
+   "n_suspect_in_cell": 12,
+   "point": {
+    "median_ape": 6.544154488320264,
+    "mean_ape": 12.66443778470244,
+    "p90_ape": 30.92097914813081,
+    "median_signed": -0.10858515832551374
+   },
+   "ci": {
+    "mean_ape": [
+     8.988074020003722,
+     17.32482723255227
+    ],
+    "median_ape": [
+     4.31934095833299,
+     9.421314594715309
+    ],
+    "p90_ape": [
+     20.005580668798608,
+     37.88535826619444
+    ],
+    "median_signed": [
+     -0.8310612583655619,
+     0.7643586487164233
+    ]
+   }
+  },
+  {
+   "id": "all|all objects|primary|mass_K",
+   "table": "all",
+   "label": "all objects",
+   "line": "primary",
+   "measure": "mass_K",
+   "filter": {
+    "col": null,
+    "require": []
+   },
+   "n": 166,
+   "n_fam": 36,
+   "n_suspect_in_cell": 0,
+   "point": {
+    "median_ape": 21.996919334968183,
+    "mean_ape": 38.81004990062882,
+    "p90_ape": 102.39702516026551,
+    "median_signed": 0.44848798061282724
+   },
+   "ci": {
+    "mean_ape": [
+     25.756272270050747,
+     53.99087551897121
+    ],
+    "median_ape": [
+     16.017165678730883,
+     27.98495583901882
+    ],
+    "p90_ape": [
+     56.48024116564709,
+     150.81476574022815
+    ],
+    "median_signed": [
+     -10.554312281639378,
+     23.209530650263144
+    ]
+   }
+  },
+  {
+   "id": "all|all objects|with_suspect|mass_K",
+   "table": "all",
+   "label": "all objects",
+   "line": "with_suspect",
+   "measure": "mass_K",
+   "filter": {
+    "col": null,
+    "require": []
+   },
+   "n": 184,
+   "n_fam": 37,
+   "n_suspect_in_cell": 18,
+   "point": {
+    "median_ape": 21.623200304180962,
+    "mean_ape": 38.20771624089111,
+    "p90_ape": 102.68703803186443,
+    "median_signed": 1.598727152581425
+   },
+   "ci": {
+    "mean_ape": [
+     26.30655191227221,
+     52.63785278329223
+    ],
+    "median_ape": [
+     15.054303576671952,
+     26.96839988431927
+    ],
+    "p90_ape": [
+     59.47127701596464,
+     140.54135055717651
+    ],
+    "median_signed": [
+     -10.205209928769953,
+     20.75843975482632
+    ]
+   }
+  },
+  {
+   "id": "all|all objects|primary|kcal100_S",
+   "table": "all",
+   "label": "all objects",
+   "line": "primary",
+   "measure": "kcal100_S",
+   "filter": {
+    "col": null,
+    "require": []
+   },
+   "n": 164,
+   "n_fam": 36,
+   "n_suspect_in_cell": 0,
+   "point": {
+    "median_ape": 8.247422680412376,
+    "mean_ape": 10.95058341938844,
+    "p90_ape": 24.81751824817518,
+    "median_signed": -5.551115123125783e-15
+   },
+   "ci": {
+    "mean_ape": [
+     7.162437367616011,
+     15.307512973171171
+    ],
+    "median_ape": [
+     3.1574872815748725,
+     12.820512820512809
+    ],
+    "p90_ape": [
+     18.302846495579985,
+     48.50299401197605
+    ],
+    "median_signed": [
+     -8.247422680412376,
+     0.0
+    ]
+   }
+  },
+  {
+   "id": "all|all objects|with_suspect|kcal100_S",
+   "table": "all",
+   "label": "all objects",
+   "line": "with_suspect",
+   "measure": "kcal100_S",
+   "filter": {
+    "col": null,
+    "require": []
+   },
+   "n": 182,
+   "n_fam": 37,
+   "n_suspect_in_cell": 18,
+   "point": {
+    "median_ape": 6.991806125467881,
+    "mean_ape": 10.251659044691634,
+    "p90_ape": 24.590668384141964,
+    "median_signed": 0.0
+   },
+   "ci": {
+    "mean_ape": [
+     6.567672921730617,
+     14.496098972109182
+    ],
+    "median_ape": [
+     2.316602316602301,
+     11.524163568773238
+    ],
+    "p90_ape": [
+     14.754098360655743,
+     48.50299401197605
+    ],
+    "median_signed": [
+     -8.195372577991211,
+     0.0
+    ]
+   }
+  },
+  {
+   "id": "all|all objects|primary|kcal_S",
+   "table": "all",
+   "label": "all objects",
+   "line": "primary",
+   "measure": "kcal_S",
+   "filter": {
+    "col": null,
+    "require": []
+   },
+   "n": 164,
+   "n_fam": 36,
+   "n_suspect_in_cell": 0,
+   "point": {
+    "median_ape": 15.996976996621848,
+    "mean_ape": 20.23428050387207,
+    "p90_ape": 40.098128918935174,
+    "median_signed": -7.59255937357754
+   },
+   "ci": {
+    "mean_ape": [
+     16.151241441131532,
+     24.532516865943837
+    ],
+    "median_ape": [
+     11.873758911446597,
+     22.78794416854504
+    ],
+    "p90_ape": [
+     34.861939316255324,
+     50.26836894741445
+    ],
+    "median_signed": [
+     -15.375407967507348,
+     -2.6668669805735123
+    ]
+   }
+  },
+  {
+   "id": "all|all objects|with_suspect|kcal_S",
+   "table": "all",
+   "label": "all objects",
+   "line": "with_suspect",
+   "measure": "kcal_S",
+   "filter": {
+    "col": null,
+    "require": []
+   },
+   "n": 182,
+   "n_fam": 37,
+   "n_suspect_in_cell": 18,
+   "point": {
+    "median_ape": 16.144281747274896,
+    "mean_ape": 22.190782248036665,
+    "p90_ape": 40.924022306506686,
+    "median_signed": -7.802068064740703
+   },
+   "ci": {
+    "mean_ape": [
+     17.71998727460788,
+     27.013857574767766
+    ],
+    "median_ape": [
+     12.953965602160377,
+     23.740655361517394
+    ],
+    "p90_ape": [
+     35.15250485313612,
+     53.34257455830641
+    ],
+    "median_signed": [
+     -15.174392468313158,
+     -3.578860420850316
+    ]
+   }
+  },
+  {
+   "id": "all|all objects|primary|kcal_truemass",
+   "table": "all",
+   "label": "all objects",
+   "line": "primary",
+   "measure": "kcal_truemass",
+   "filter": {
+    "col": null,
+    "require": []
+   },
+   "n": 164,
+   "n_fam": 36,
+   "n_suspect_in_cell": 0,
+   "point": {
+    "median_ape": 8.24742268041237,
+    "mean_ape": 10.95058341938844,
+    "p90_ape": 24.817518248175183,
+    "median_signed": 0.0
+   },
+   "ci": {
+    "mean_ape": [
+     7.162437367616011,
+     15.307512973171171
+    ],
+    "median_ape": [
+     3.157487281574878,
+     12.820512820512809
+    ],
+    "p90_ape": [
+     18.302846495579985,
+     48.50299401197605
+    ],
+    "median_signed": [
+     -8.247422680412376,
+     0.0
+    ]
+   }
+  },
+  {
+   "id": "all|all objects|with_suspect|kcal_truemass",
+   "table": "all",
+   "label": "all objects",
+   "line": "with_suspect",
+   "measure": "kcal_truemass",
+   "filter": {
+    "col": null,
+    "require": []
+   },
+   "n": 182,
+   "n_fam": 37,
+   "n_suspect_in_cell": 18,
+   "point": {
+    "median_ape": 6.9918061254678925,
+    "mean_ape": 10.251659044691632,
+    "p90_ape": 24.590668384141985,
+    "median_signed": 0.0
+   },
+   "ci": {
+    "mean_ape": [
+     6.5676729217306145,
+     14.49609897210918
+    ],
+    "median_ape": [
+     2.316602316602312,
+     11.524163568773227
+    ],
+    "p90_ape": [
+     14.754098360655743,
+     48.50299401197604
+    ],
+    "median_signed": [
+     -8.195372577991204,
+     0.0
+    ]
+   }
+  },
+  {
+   "id": "kind|pieces|primary|mass_S",
+   "table": "kind",
+   "label": "pieces",
+   "line": "primary",
+   "measure": "mass_S",
+   "filter": {
+    "col": "kind",
+    "vals": [
+     "pieces"
+    ],
+    "require": []
+   },
+   "n": 99,
+   "n_fam": 21,
+   "n_suspect_in_cell": 0,
+   "point": {
+    "median_ape": 14.742739028228735,
+    "mean_ape": 17.247482282420666,
+    "p90_ape": 32.03763210399529,
+    "median_signed": -2.404872271231573
+   },
+   "ci": {
+    "mean_ape": [
+     14.606167116859803,
+     20.328751962788584
+    ],
+    "median_ape": [
+     11.142595443943526,
+     20.370592423771413
+    ],
+    "p90_ape": [
+     27.5033247847731,
+     36.107958617649736
+    ],
+    "median_signed": [
+     -12.556815379197339,
+     6.890715635738376
+    ]
+   }
+  },
+  {
+   "id": "kind|pieces|with_suspect|mass_S",
+   "table": "kind",
+   "label": "pieces",
+   "line": "with_suspect",
+   "measure": "mass_S",
+   "filter": {
+    "col": "kind",
+    "vals": [
+     "pieces"
+    ],
+    "require": []
+   },
+   "n": 105,
+   "n_fam": 21,
+   "n_suspect_in_cell": 6,
+   "point": {
+    "median_ape": 14.742739028228735,
+    "mean_ape": 18.091366106795235,
+    "p90_ape": 34.4520526765357,
+    "median_signed": -3.0645715169488996
+   },
+   "ci": {
+    "mean_ape": [
+     15.908964970734475,
+     20.616941278184445
+    ],
+    "median_ape": [
+     11.712434767222623,
+     19.395654409015716
+    ],
+    "p90_ape": [
+     29.026188978559748,
+     40.44101692090215
+    ],
+    "median_signed": [
+     -12.305972865413011,
+     6.890715635738376
+    ]
+   }
+  },
+  {
+   "id": "kind|pieces|primary|kcal100_S",
+   "table": "kind",
+   "label": "pieces",
+   "line": "primary",
+   "measure": "kcal100_S",
+   "filter": {
+    "col": "kind",
+    "vals": [
+     "pieces"
+    ],
+    "require": []
+   },
+   "n": 98,
+   "n_fam": 21,
+   "n_suspect_in_cell": 0,
+   "point": {
+    "median_ape": 5.063291139240511,
+    "mean_ape": 7.744358812799839,
+    "p90_ape": 21.505376344086002,
+    "median_signed": 0.0
+   },
+   "ci": {
+    "mean_ape": [
+     4.720913614304909,
+     10.83276155661286
+    ],
+    "median_ape": [
+     2.220446049250313e-14,
+     10.344827586206895
+    ],
+    "p90_ape": [
+     12.820512820512842,
+     21.666666666666668
+    ],
+    "median_signed": [
+     -3.0303030303030276,
+     2.220446049250313e-14
+    ]
+   }
+  },
+  {
+   "id": "kind|pieces|with_suspect|kcal100_S",
+   "table": "kind",
+   "label": "pieces",
+   "line": "with_suspect",
+   "measure": "kcal100_S",
+   "filter": {
+    "col": "kind",
+    "vals": [
+     "pieces"
+    ],
+    "require": []
+   },
+   "n": 104,
+   "n_fam": 21,
+   "n_suspect_in_cell": 6,
+   "point": {
+    "median_ape": 4.209497918613553,
+    "mean_ape": 7.536617737465932,
+    "p90_ape": 21.505376344086002,
+    "median_signed": 0.0
+   },
+   "ci": {
+    "mean_ape": [
+     4.465306274480552,
+     10.73192250514271
+    ],
+    "median_ape": [
+     2.220446049250313e-14,
+     10.00000000000002
+    ],
+    "p90_ape": [
+     12.820512820512842,
+     21.666666666666668
+    ],
+    "median_signed": [
+     -1.515151515151525,
+     2.220446049250313e-14
+    ]
+   }
+  },
+  {
+   "id": "kind|pieces|primary|kcal_S",
+   "table": "kind",
+   "label": "pieces",
+   "line": "primary",
+   "measure": "kcal_S",
+   "filter": {
+    "col": "kind",
+    "vals": [
+     "pieces"
+    ],
+    "require": []
+   },
+   "n": 98,
+   "n_fam": 21,
+   "n_suspect_in_cell": 0,
+   "point": {
+    "median_ape": 17.928999844016793,
+    "mean_ape": 20.69111241653584,
+    "p90_ape": 39.301461870545154,
+    "median_signed": -6.757424755021025
+   },
+   "ci": {
+    "mean_ape": [
+     16.612447757859293,
+     25.02013569417508
+    ],
+    "median_ape": [
+     11.0746319816442,
+     25.037581388430436
+    ],
+    "p90_ape": [
+     33.55415221794261,
+     43.84156440140972
+    ],
+    "median_signed": [
+     -12.477124990809134,
+     8.88904251929603
+    ]
+   }
+  },
+  {
+   "id": "kind|pieces|with_suspect|kcal_S",
+   "table": "kind",
+   "label": "pieces",
+   "line": "with_suspect",
+   "measure": "kcal_S",
+   "filter": {
+    "col": "kind",
+    "vals": [
+     "pieces"
+    ],
+    "require": []
+   },
+   "n": 104,
+   "n_fam": 21,
+   "n_suspect_in_cell": 6,
+   "point": {
+    "median_ape": 17.928999844016793,
+    "mean_ape": 21.18192355153172,
+    "p90_ape": 40.79209064957638,
+    "median_signed": -6.757424755021025
+   },
+   "ci": {
+    "mean_ape": [
+     17.3351341264241,
+     25.188085366445016
+    ],
+    "median_ape": [
+     11.526414458597989,
+     25.17084836707554
+    ],
+    "p90_ape": [
+     34.485842881142545,
+     48.70242506495105
+    ],
+    "median_signed": [
+     -11.873758911446597,
+     6.905550476245503
+    ]
+   }
+  },
+  {
+   "id": "kind|pile|primary|mass_S",
+   "table": "kind",
+   "label": "pile",
+   "line": "primary",
+   "measure": "mass_S",
+   "filter": {
+    "col": "kind",
+    "vals": [
+     "pile"
+    ],
+    "require": []
+   },
+   "n": 8,
+   "n_fam": 4,
+   "n_suspect_in_cell": 0,
+   "point": {
+    "median_ape": 18.773297042325538,
+    "mean_ape": 19.281172022439613,
+    "p90_ape": 31.02120616904451,
+    "median_signed": -18.773297042325538
+   },
+   "ci": {
+    "mean_ape": [
+     10.566438878379818,
+     27.82997697701632
+    ],
+    "median_ape": [
+     11.903420456605662,
+     30.986871110272716
+    ],
+    "p90_ape": [
+     15.889500915383238,
+     31.101321306178697
+    ],
+    "median_signed": [
+     -30.986871110272716,
+     11.903420456605662
+    ]
+   }
+  },
+  {
+   "id": "kind|pile|with_suspect|mass_S",
+   "table": "kind",
+   "label": "pile",
+   "line": "with_suspect",
+   "measure": "mass_S",
+   "filter": {
+    "col": "kind",
+    "vals": [
+     "pile"
+    ],
+    "require": []
+   },
+   "n": 14,
+   "n_fam": 5,
+   "n_suspect_in_cell": 6,
+   "point": {
+    "median_ape": 25.679372177108746,
+    "mean_ape": 22.32376511519505,
+    "p90_ape": 31.60246986026969,
+    "median_signed": -25.679372177108746
+   },
+   "ci": {
+    "mean_ape": [
+     11.769856151656912,
+     27.31841659884667
+    ],
+    "median_ape": [
+     11.903420456605662,
+     31.240041698338207
+    ],
+    "p90_ape": [
+     17.619778591548616,
+     33.354054303725526
+    ],
+    "median_signed": [
+     -31.240041698338207,
+     -2.5983637552789975
+    ]
+   }
+  },
+  {
+   "id": "kind|pile|primary|kcal100_S",
+   "table": "kind",
+   "label": "pile",
+   "line": "primary",
+   "measure": "kcal100_S",
+   "filter": {
+    "col": "kind",
+    "vals": [
+     "pile"
+    ],
+    "require": []
+   },
+   "n": 8,
+   "n_fam": 4,
+   "n_suspect_in_cell": 0,
+   "point": {
+    "median_ape": 8.571428571428575,
+    "mean_ape": 8.518488628369663,
+    "p90_ape": 14.629874421678787,
+    "median_signed": -8.571428571428575
+   },
+   "ci": {
+    "mean_ape": [
+     2.857142857142858,
+     14.144541104223867
+    ],
+    "median_ape": [
+     0.0,
+     11.23595505617978
+    ],
+    "p90_ape": [
+     8.571428571428575,
+     22.549019607843146
+    ],
+    "median_signed": [
+     -11.23595505617978,
+     8.64864864864867
+    ]
+   }
+  },
+  {
+   "id": "kind|pile|with_suspect|kcal100_S",
+   "table": "kind",
+   "label": "pile",
+   "line": "with_suspect",
+   "measure": "kcal100_S",
+   "filter": {
+    "col": "kind",
+    "vals": [
+     "pile"
+    ],
+    "require": []
+   },
+   "n": 14,
+   "n_fam": 5,
+   "n_suspect_in_cell": 6,
+   "point": {
+    "median_ape": 0.0,
+    "mean_ape": 4.867707787639809,
+    "p90_ape": 10.45976313392045,
+    "median_signed": 0.0
+   },
+   "ci": {
+    "mean_ape": [
+     0.5087440381558042,
+     12.286836926625435
+    ],
+    "median_ape": [
+     0.0,
+     11.23595505617978
+    ],
+    "p90_ape": [
+     0.0,
+     22.549019607843146
+    ],
+    "median_signed": [
+     -11.23595505617978,
+     0.0
+    ]
+   }
+  },
+  {
+   "id": "kind|pile|primary|kcal_S",
+   "table": "kind",
+   "label": "pile",
+   "line": "primary",
+   "measure": "kcal_S",
+   "filter": {
+    "col": "kind",
+    "vals": [
+     "pile"
+    ],
+    "require": []
+   },
+   "n": 8,
+   "n_fam": 4,
+   "n_suspect_in_cell": 0,
+   "point": {
+    "median_ape": 28.654389029121457,
+    "mean_ape": 26.206598046253436,
+    "p90_ape": 37.701640813519546,
+    "median_signed": -27.521739493425486
+   },
+   "ci": {
+    "mean_ape": [
+     13.79248343208377,
+     35.04908394244176
+    ],
+    "median_ape": [
+     15.889500915383238,
+     36.902282157963626
+    ],
+    "p90_ape": [
+     21.581554117717516,
+     39.322650591883914
+    ],
+    "median_signed": [
+     -36.902282157963626,
+     21.581554117717516
+    ]
+   }
+  },
+  {
+   "id": "kind|pile|with_suspect|kcal_S",
+   "table": "kind",
+   "label": "pile",
+   "line": "with_suspect",
+   "measure": "kcal_S",
+   "filter": {
+    "col": "kind",
+    "vals": [
+     "pile"
+    ],
+    "require": []
+   },
+   "n": 14,
+   "n_fam": 5,
+   "n_suspect_in_cell": 6,
+   "point": {
+    "median_ape": 31.373516544135036,
+    "mean_ape": 26.281151414517236,
+    "p90_ape": 36.97553028334346,
+    "median_signed": -31.373516544135036
+   },
+   "ci": {
+    "mean_ape": [
+     17.67422577883901,
+     32.55747475138817
+    ],
+    "median_ape": [
+     15.889500915383238,
+     36.902282157963626
+    ],
+    "p90_ape": [
+     26.903883059967434,
+     39.322650591883914
+    ],
+    "median_signed": [
+     -36.902282157963626,
+     -5.991552826116342
+    ]
+   }
+  },
+  {
+   "id": "kind|puree|primary|mass_S",
+   "table": "kind",
+   "label": "puree",
+   "line": "primary",
+   "measure": "mass_S",
+   "filter": {
+    "col": "kind",
+    "vals": [
+     "puree"
+    ],
+    "require": []
+   },
+   "n": 7,
+   "n_fam": 1,
+   "n_suspect_in_cell": 0,
+   "point": {
+    "median_ape": 4.806883015547969,
+    "mean_ape": 7.816866946853112,
+    "p90_ape": 14.420206254513442,
+    "median_signed": 2.7997681352431636
+   },
+   "ci": {
+    "mean_ape": [
+     7.8168669468531125,
+     7.8168669468531125
+    ],
+    "median_ape": [
+     4.806883015547969,
+     4.806883015547969
+    ],
+    "p90_ape": [
+     14.420206254513442,
+     14.420206254513442
+    ],
+    "median_signed": [
+     2.7997681352431636,
+     2.7997681352431636
+    ]
+   }
+  },
+  {
+   "id": "kind|puree|with_suspect|mass_S",
+   "table": "kind",
+   "label": "puree",
+   "line": "with_suspect",
+   "measure": "mass_S",
+   "filter": {
+    "col": "kind",
+    "vals": [
+     "puree"
+    ],
+    "require": []
+   },
+   "n": 7,
+   "n_fam": 1,
+   "n_suspect_in_cell": 0,
+   "point": {
+    "median_ape": 4.806883015547969,
+    "mean_ape": 7.816866946853112,
+    "p90_ape": 14.420206254513442,
+    "median_signed": 2.7997681352431636
+   },
+   "ci": {
+    "mean_ape": [
+     7.8168669468531125,
+     7.8168669468531125
+    ],
+    "median_ape": [
+     4.806883015547969,
+     4.806883015547969
+    ],
+    "p90_ape": [
+     14.420206254513442,
+     14.420206254513442
+    ],
+    "median_signed": [
+     2.7997681352431636,
+     2.7997681352431636
+    ]
+   }
+  },
+  {
+   "id": "kind|puree|primary|kcal100_S",
+   "table": "kind",
+   "label": "puree",
+   "line": "primary",
+   "measure": "kcal100_S",
+   "filter": {
+    "col": "kind",
+    "vals": [
+     "puree"
+    ],
+    "require": []
+   },
+   "n": 7,
+   "n_fam": 1,
+   "n_suspect_in_cell": 0,
+   "point": {
+    "median_ape": 53.51351351351351,
+    "mean_ape": 50.686861475609135,
+    "p90_ape": 57.52323464597106,
+    "median_signed": -53.51351351351351
+   },
+   "ci": {
+    "mean_ape": [
+     50.68686147560914,
+     50.68686147560914
+    ],
+    "median_ape": [
+     53.51351351351351,
+     53.51351351351351
+    ],
+    "p90_ape": [
+     57.52323464597106,
+     57.52323464597106
+    ],
+    "median_signed": [
+     -53.51351351351351,
+     -53.51351351351351
+    ]
+   }
+  },
+  {
+   "id": "kind|puree|with_suspect|kcal100_S",
+   "table": "kind",
+   "label": "puree",
+   "line": "with_suspect",
+   "measure": "kcal100_S",
+   "filter": {
+    "col": "kind",
+    "vals": [
+     "puree"
+    ],
+    "require": []
+   },
+   "n": 7,
+   "n_fam": 1,
+   "n_suspect_in_cell": 0,
+   "point": {
+    "median_ape": 53.51351351351351,
+    "mean_ape": 50.686861475609135,
+    "p90_ape": 57.52323464597106,
+    "median_signed": -53.51351351351351
+   },
+   "ci": {
+    "mean_ape": [
+     50.68686147560914,
+     50.68686147560914
+    ],
+    "median_ape": [
+     53.51351351351351,
+     53.51351351351351
+    ],
+    "p90_ape": [
+     57.52323464597106,
+     57.52323464597106
+    ],
+    "median_signed": [
+     -53.51351351351351,
+     -53.51351351351351
+    ]
+   }
+  },
+  {
+   "id": "kind|puree|primary|kcal_S",
+   "table": "kind",
+   "label": "puree",
+   "line": "primary",
+   "measure": "kcal_S",
+   "filter": {
+    "col": "kind",
+    "vals": [
+     "puree"
+    ],
+    "require": []
+   },
+   "n": 7,
+   "n_fam": 1,
+   "n_suspect_in_cell": 0,
+   "point": {
+    "median_ape": 53.05525031595246,
+    "mean_ape": 49.21150750266504,
+    "p90_ape": 56.93641403004497,
+    "median_signed": -53.05525031595246
+   },
+   "ci": {
+    "mean_ape": [
+     49.211507502665036,
+     49.211507502665036
+    ],
+    "median_ape": [
+     53.05525031595246,
+     53.05525031595246
+    ],
+    "p90_ape": [
+     56.93641403004497,
+     56.93641403004497
+    ],
+    "median_signed": [
+     -53.05525031595246,
+     -53.05525031595246
+    ]
+   }
+  },
+  {
+   "id": "kind|puree|with_suspect|kcal_S",
+   "table": "kind",
+   "label": "puree",
+   "line": "with_suspect",
+   "measure": "kcal_S",
+   "filter": {
+    "col": "kind",
+    "vals": [
+     "puree"
+    ],
+    "require": []
+   },
+   "n": 7,
+   "n_fam": 1,
+   "n_suspect_in_cell": 0,
+   "point": {
+    "median_ape": 53.05525031595246,
+    "mean_ape": 49.21150750266504,
+    "p90_ape": 56.93641403004497,
+    "median_signed": -53.05525031595246
+   },
+   "ci": {
+    "mean_ape": [
+     49.211507502665036,
+     49.211507502665036
+    ],
+    "median_ape": [
+     53.05525031595246,
+     53.05525031595246
+    ],
+    "p90_ape": [
+     56.93641403004497,
+     56.93641403004497
+    ],
+    "median_signed": [
+     -53.05525031595246,
+     -53.05525031595246
+    ]
+   }
+  },
+  {
+   "id": "kind|single|primary|mass_S",
+   "table": "kind",
+   "label": "single",
+   "line": "primary",
+   "measure": "mass_S",
+   "filter": {
+    "col": "kind",
+    "vals": [
+     "single"
+    ],
+    "require": []
+   },
+   "n": 32,
+   "n_fam": 7,
+   "n_suspect_in_cell": 0,
+   "point": {
+    "median_ape": 2.0411367982671513,
+    "mean_ape": 3.5416514849270335,
+    "p90_ape": 6.445167847736372,
+    "median_signed": 0.3214025903316986
+   },
+   "ci": {
+    "mean_ape": [
+     1.9809470784390912,
+     5.86349116927514
+    ],
+    "median_ape": [
+     0.8409628620008214,
+     4.097534221147514
+    ],
+    "p90_ape": [
+     4.765341908915113,
+     14.705115913867832
+    ],
+    "median_signed": [
+     -0.7345355128869024,
+     2.0411367982671513
+    ]
+   }
+  },
+  {
+   "id": "kind|single|with_suspect|mass_S",
+   "table": "kind",
+   "label": "single",
+   "line": "with_suspect",
+   "measure": "mass_S",
+   "filter": {
+    "col": "kind",
+    "vals": [
+     "single"
+    ],
+    "require": []
+   },
+   "n": 36,
+   "n_fam": 7,
+   "n_suspect_in_cell": 4,
+   "point": {
+    "median_ape": 2.5442204138939495,
+    "mean_ape": 12.955573484432648,
+    "p90_ape": 10.41130997062657,
+    "median_signed": 0.6026140988767636
+   },
+   "ci": {
+    "mean_ape": [
+     2.640568444722365,
+     32.78752107983284
+    ],
+    "median_ape": [
+     1.3587515373461478,
+     4.831114955493032
+    ],
+    "p90_ape": [
+     6.368437963302477,
+     163.75694097925324
+    ],
+    "median_signed": [
+     -0.6894889041235142,
+     2.076755210032566
+    ]
+   }
+  },
+  {
+   "id": "kind|single|primary|kcal100_S",
+   "table": "kind",
+   "label": "single",
+   "line": "primary",
+   "measure": "kcal100_S",
+   "filter": {
+    "col": "kind",
+    "vals": [
+     "single"
+    ],
+    "require": []
+   },
+   "n": 31,
+   "n_fam": 7,
+   "n_suspect_in_cell": 0,
+   "point": {
+    "median_ape": 8.247422680412376,
+    "mean_ape": 8.646868615907136,
+    "p90_ape": 14.754098360655743,
+    "median_signed": -4.6875
+   },
+   "ci": {
+    "mean_ape": [
+     3.944126663431975,
+     14.461414680782315
+    ],
+    "median_ape": [
+     0.0,
+     14.754098360655732
+    ],
+    "p90_ape": [
+     8.247422680412376,
+     41.57394037203771
+    ],
+    "median_signed": [
+     -8.247422680412376,
+     0.0
+    ]
+   }
+  },
+  {
+   "id": "kind|single|with_suspect|kcal100_S",
+   "table": "kind",
+   "label": "single",
+   "line": "with_suspect",
+   "measure": "kcal100_S",
+   "filter": {
+    "col": "kind",
+    "vals": [
+     "single"
+    ],
+    "require": []
+   },
+   "n": 35,
+   "n_fam": 7,
+   "n_suspect_in_cell": 4,
+   "point": {
+    "median_ape": 5.12820512820511,
+    "mean_ape": 8.214129298679342,
+    "p90_ape": 14.754098360655743,
+    "median_signed": -4.6875
+   },
+   "ci": {
+    "mean_ape": [
+     3.600365223532912,
+     13.985403854462051
+    ],
+    "median_ape": [
+     0.0,
+     14.754098360655732
+    ],
+    "p90_ape": [
+     8.247422680412376,
+     25.482035165208494
+    ],
+    "median_signed": [
+     -11.500760520534055,
+     0.0
+    ]
+   }
+  },
+  {
+   "id": "kind|single|primary|kcal_S",
+   "table": "kind",
+   "label": "single",
+   "line": "primary",
+   "measure": "kcal_S",
+   "filter": {
+    "col": "kind",
+    "vals": [
+     "single"
+    ],
+    "require": []
+   },
+   "n": 31,
+   "n_fam": 7,
+   "n_suspect_in_cell": 0,
+   "point": {
+    "median_ape": 7.00073312552777,
+    "mean_ape": 9.763584769383419,
+    "p90_ape": 16.10445307786046,
+    "median_signed": -4.673365200441504
+   },
+   "ci": {
+    "mean_ape": [
+     5.908686899347243,
+     14.69912987497361
+    ],
+    "median_ape": [
+     3.9000808989145708,
+     13.622122204090314
+    ],
+    "p90_ape": [
+     8.244097181895073,
+     41.081685213272344
+    ],
+    "median_signed": [
+     -8.410508914954617,
+     0.8381025734535141
+    ]
+   }
+  },
+  {
+   "id": "kind|single|with_suspect|kcal_S",
+   "table": "kind",
+   "label": "single",
+   "line": "with_suspect",
+   "measure": "kcal_S",
+   "filter": {
+    "col": "kind",
+    "vals": [
+     "single"
+    ],
+    "require": []
+   },
+   "n": 35,
+   "n_fam": 7,
+   "n_suspect_in_cell": 4,
+   "point": {
+    "median_ape": 7.131369805011301,
+    "mean_ape": 18.80467518169711,
+    "p90_ape": 29.568078435184184,
+    "median_signed": -4.673365200441504
+   },
+   "ci": {
+    "mean_ape": [
+     6.763457702978923,
+     37.942241162982
+    ],
+    "median_ape": [
+     5.301734062765117,
+     14.376433095708075
+    ],
+    "p90_ape": [
+     13.622122204090314,
+     163.75694097925324
+    ],
+    "median_signed": [
+     -7.293194452130031,
+     3.2908734386392524
+    ]
+   }
+  },
+  {
+   "id": "kind|solid|primary|mass_S",
+   "table": "kind",
+   "label": "solid",
+   "line": "primary",
+   "measure": "mass_S",
+   "filter": {
+    "col": "kind",
+    "vals": [
+     "solid"
+    ],
+    "require": []
+   },
+   "n": 20,
+   "n_fam": 3,
+   "n_suspect_in_cell": 0,
+   "point": {
+    "median_ape": 11.093755804754025,
+    "mean_ape": 11.131030910556964,
+    "p90_ape": 18.192459231711698,
+    "median_signed": -11.093755804754025
+   },
+   "ci": {
+    "mean_ape": [
+     5.221823369942441,
+     14.926060694145026
+    ],
+    "median_ape": [
+     4.893222551207687,
+     15.539170866522301
+    ],
+    "p90_ape": [
+     10.185444048379889,
+     19.64315213870683
+    ],
+    "median_signed": [
+     -15.539170866522301,
+     -4.614070554756477
+    ]
+   }
+  },
+  {
+   "id": "kind|solid|with_suspect|mass_S",
+   "table": "kind",
+   "label": "solid",
+   "line": "with_suspect",
+   "measure": "mass_S",
+   "filter": {
+    "col": "kind",
+    "vals": [
+     "solid"
+    ],
+    "require": []
+   },
+   "n": 22,
+   "n_fam": 3,
+   "n_suspect_in_cell": 2,
+   "point": {
+    "median_ape": 11.722403009208165,
+    "mean_ape": 11.622519257371396,
+    "p90_ape": 18.742354735747487,
+    "median_signed": -11.093755804754025
+   },
+   "ci": {
+    "mean_ape": [
+     7.736396560069839,
+     14.926060694145026
+    ],
+    "median_ape": [
+     5.266914714661464,
+     15.539170866522301
+    ],
+    "p90_ape": [
+     16.04898944631871,
+     19.64315213870683
+    ],
+    "median_signed": [
+     -15.539170866522301,
+     -4.614070554756477
+    ]
+   }
+  },
+  {
+   "id": "kind|solid|primary|kcal100_S",
+   "table": "kind",
+   "label": "solid",
+   "line": "primary",
+   "measure": "kcal100_S",
+   "filter": {
+    "col": "kind",
+    "vals": [
+     "solid"
+    ],
+    "require": []
+   },
+   "n": 20,
+   "n_fam": 3,
+   "n_suspect_in_cell": 0,
+   "point": {
+    "median_ape": 20.463320463320443,
+    "mean_ape": 17.296982533798882,
+    "p90_ape": 27.044025157232678,
+    "median_signed": -11.524163568773238
+   },
+   "ci": {
+    "mean_ape": [
+     11.524163568773233,
+     22.64041935574781
+    ],
+    "median_ape": [
+     11.524163568773238,
+     27.044025157232674
+    ],
+    "p90_ape": [
+     11.524163568773238,
+     27.0440251572327
+    ],
+    "median_signed": [
+     -22.64041935574781,
+     27.044025157232674
+    ]
+   }
+  },
+  {
+   "id": "kind|solid|with_suspect|kcal100_S",
+   "table": "kind",
+   "label": "solid",
+   "line": "with_suspect",
+   "measure": "kcal100_S",
+   "filter": {
+    "col": "kind",
+    "vals": [
+     "solid"
+    ],
+    "require": []
+   },
+   "n": 22,
+   "n_fam": 3,
+   "n_suspect_in_cell": 2,
+   "point": {
+    "median_ape": 17.271371422995962,
+    "mean_ape": 16.888328937610105,
+    "p90_ape": 26.82137446632693,
+    "median_signed": -11.524163568773238
+   },
+   "ci": {
+    "mean_ape": [
+     11.808081214761929,
+     22.640419355747813
+    ],
+    "median_ape": [
+     11.524163568773238,
+     27.044025157232674
+    ],
+    "p90_ape": [
+     12.54626709433254,
+     27.0440251572327
+    ],
+    "median_signed": [
+     -22.64041935574781,
+     27.044025157232674
+    ]
+   }
+  },
+  {
+   "id": "kind|solid|primary|kcal_S",
+   "table": "kind",
+   "label": "solid",
+   "line": "primary",
+   "measure": "kcal_S",
+   "filter": {
+    "col": "kind",
+    "vals": [
+     "solid"
+    ],
+    "require": []
+   },
+   "n": 20,
+   "n_fam": 3,
+   "n_suspect_in_cell": 0,
+   "point": {
+    "median_ape": 17.906680565225514,
+    "mean_ape": 21.69442605374692,
+    "p90_ape": 33.87934622416167,
+    "median_signed": -17.906680565225514
+   },
+   "ci": {
+    "mean_ape": [
+     13.569456381994309,
+     33.463861576071366
+    ],
+    "median_ape": [
+     14.30045912215907,
+     33.64693166702641
+    ],
+    "p90_ape": [
+     18.226222848552055,
+     35.43874839398542
+    ],
+    "median_signed": [
+     -33.64693166702641,
+     7.302437012342744
+    ]
+   }
+  },
+  {
+   "id": "kind|solid|with_suspect|kcal_S",
+   "table": "kind",
+   "label": "solid",
+   "line": "with_suspect",
+   "measure": "kcal_S",
+   "filter": {
+    "col": "kind",
+    "vals": [
+     "solid"
+    ],
+    "require": []
+   },
+   "n": 22,
+   "n_fam": 3,
+   "n_suspect_in_cell": 2,
+   "point": {
+    "median_ape": 17.906680565225514,
+    "mean_ape": 21.146455277367252,
+    "p90_ape": 33.76518189188755,
+    "median_signed": -17.906680565225514
+   },
+   "ci": {
+    "mean_ape": [
+     14.035521077900137,
+     33.463861576071366
+    ],
+    "median_ape": [
+     14.30045912215907,
+     33.64693166702641
+    ],
+    "p90_ape": [
+     18.390638467273334,
+     35.43874839398542
+    ],
+    "median_signed": [
+     -33.64693166702641,
+     7.302437012342744
+    ]
+   }
+  },
+  {
+   "id": "food_group|2 meat, poultry, fish|primary|mass_S",
+   "table": "food_group",
+   "label": "2 meat, poultry, fish",
+   "line": "primary",
+   "measure": "mass_S",
+   "filter": {
+    "col": "food_group",
+    "vals": [
+     "2"
+    ],
+    "require": []
+   },
+   "n": 39,
+   "n_fam": 8,
+   "n_suspect_in_cell": 0,
+   "point": {
+    "median_ape": 11.177451751326117,
+    "mean_ape": 12.834873996681463,
+    "p90_ape": 26.715711770648394,
+    "median_signed": -4.614070554756477
+   },
+   "ci": {
+    "mean_ape": [
+     8.893189947112825,
+     17.1212671037518
+    ],
+    "median_ape": [
+     6.420965647793981,
+     15.539170866522301
+    ],
+    "p90_ape": [
+     16.648516405063997,
+     30.45791529977775
+    ],
+    "median_signed": [
+     -11.86335647007456,
+     10.185444048379889
+    ]
+   }
+  },
+  {
+   "id": "food_group|2 meat, poultry, fish|with_suspect|mass_S",
+   "table": "food_group",
+   "label": "2 meat, poultry, fish",
+   "line": "with_suspect",
+   "measure": "mass_S",
+   "filter": {
+    "col": "food_group",
+    "vals": [
+     "2"
+    ],
+    "require": []
+   },
+   "n": 42,
+   "n_fam": 8,
+   "n_suspect_in_cell": 3,
+   "point": {
+    "median_ape": 11.722403009208165,
+    "mean_ape": 14.271447173319855,
+    "p90_ape": 27.196443600226733,
+    "median_signed": -4.355802387951996
+   },
+   "ci": {
+    "mean_ape": [
+     10.4294993093765,
+     18.3859164469602
+    ],
+    "median_ape": [
+     8.996291440820436,
+     15.539170866522301
+    ],
+    "p90_ape": [
+     18.123722293707225,
+     30.70866174217441
+    ],
+    "median_signed": [
+     -11.86335647007456,
+     10.24634892862819
+    ]
+   }
+  },
+  {
+   "id": "food_group|2 meat, poultry, fish|primary|kcal100_S",
+   "table": "food_group",
+   "label": "2 meat, poultry, fish",
+   "line": "primary",
+   "measure": "kcal100_S",
+   "filter": {
+    "col": "food_group",
+    "vals": [
+     "2"
+    ],
+    "require": []
+   },
+   "n": 39,
+   "n_fam": 8,
+   "n_suspect_in_cell": 0,
+   "point": {
+    "median_ape": 10.344827586206895,
+    "mean_ape": 11.728945191372024,
+    "p90_ape": 25.26281962998669,
+    "median_signed": -2.4024024024024038
+   },
+   "ci": {
+    "mean_ape": [
+     5.086447465268951,
+     17.894643000492255
+    ],
+    "median_ape": [
+     0.0,
+     20.463320463320468
+    ],
+    "p90_ape": [
+     11.524163568773238,
+     27.0440251572327
+    ],
+    "median_signed": [
+     -20.463320463320443,
+     1.5075376884422065
+    ]
+   }
+  },
+  {
+   "id": "food_group|2 meat, poultry, fish|with_suspect|kcal100_S",
+   "table": "food_group",
+   "label": "2 meat, poultry, fish",
+   "line": "with_suspect",
+   "measure": "kcal100_S",
+   "filter": {
+    "col": "food_group",
+    "vals": [
+     "2"
+    ],
+    "require": []
+   },
+   "n": 42,
+   "n_fam": 8,
+   "n_suspect_in_cell": 3,
+   "point": {
+    "median_ape": 10.934495577490054,
+    "mean_ape": 11.580670312212861,
+    "p90_ape": 24.817518248175187,
+    "median_signed": -2.7163527163527155
+   },
+   "ci": {
+    "mean_ape": [
+     5.301790512806448,
+     17.612762261015007
+    ],
+    "median_ape": [
+     0.0,
+     20.463320463320457
+    ],
+    "p90_ape": [
+     10.344827586206895,
+     27.0440251572327
+    ],
+    "median_signed": [
+     -20.463320463320443,
+     0.0
+    ]
+   }
+  },
+  {
+   "id": "food_group|2 meat, poultry, fish|primary|kcal_S",
+   "table": "food_group",
+   "label": "2 meat, poultry, fish",
+   "line": "primary",
+   "measure": "kcal_S",
+   "filter": {
+    "col": "food_group",
+    "vals": [
+     "2"
+    ],
+    "require": []
+   },
+   "n": 39,
+   "n_fam": 8,
+   "n_suspect_in_cell": 0,
+   "point": {
+    "median_ape": 16.184110416689336,
+    "mean_ape": 19.725756880284308,
+    "p90_ape": 33.990344130830835,
+    "median_signed": -2.5125067527345113
+   },
+   "ci": {
+    "mean_ape": [
+     14.51323715164593,
+     26.023868045940144
+    ],
+    "median_ape": [
+     13.569657004052926,
+     31.660604433574758
+    ],
+    "p90_ape": [
+     18.68866369353716,
+     40.43047677338569
+    ],
+    "median_signed": [
+     -30.90608087105531,
+     14.519855958417294
+    ]
+   }
+  },
+  {
+   "id": "food_group|2 meat, poultry, fish|with_suspect|kcal_S",
+   "table": "food_group",
+   "label": "2 meat, poultry, fish",
+   "line": "with_suspect",
+   "measure": "kcal_S",
+   "filter": {
+    "col": "food_group",
+    "vals": [
+     "2"
+    ],
+    "require": []
+   },
+   "n": 42,
+   "n_fam": 8,
+   "n_suspect_in_cell": 3,
+   "point": {
+    "median_ape": 16.439512336516188,
+    "mean_ape": 20.496221179978107,
+    "p90_ape": 34.76732947751496,
+    "median_signed": -1.7444664389152431
+   },
+   "ci": {
+    "mean_ape": [
+     15.333819596627835,
+     26.473360072848948
+    ],
+    "median_ape": [
+     14.30045912215907,
+     31.660604433574758
+    ],
+    "p90_ape": [
+     28.482525849953923,
+     49.571648605279876
+    ],
+    "median_signed": [
+     -30.90608087105531,
+     14.631297493323014
+    ]
+   }
+  },
+  {
+   "id": "food_group|3 eggs|primary|mass_S",
+   "table": "food_group",
+   "label": "3 eggs",
+   "line": "primary",
+   "measure": "mass_S",
+   "filter": {
+    "col": "food_group",
+    "vals": [
+     "3"
+    ],
+    "require": []
+   },
+   "n": 7,
+   "n_fam": 1,
+   "n_suspect_in_cell": 0,
+   "point": {
+    "median_ape": 4.806883015547969,
+    "mean_ape": 7.816866946853112,
+    "p90_ape": 14.420206254513442,
+    "median_signed": 2.7997681352431636
+   },
+   "ci": {
+    "mean_ape": [
+     7.8168669468531125,
+     7.8168669468531125
+    ],
+    "median_ape": [
+     4.806883015547969,
+     4.806883015547969
+    ],
+    "p90_ape": [
+     14.420206254513442,
+     14.420206254513442
+    ],
+    "median_signed": [
+     2.7997681352431636,
+     2.7997681352431636
+    ]
+   }
+  },
+  {
+   "id": "food_group|3 eggs|with_suspect|mass_S",
+   "table": "food_group",
+   "label": "3 eggs",
+   "line": "with_suspect",
+   "measure": "mass_S",
+   "filter": {
+    "col": "food_group",
+    "vals": [
+     "3"
+    ],
+    "require": []
+   },
+   "n": 7,
+   "n_fam": 1,
+   "n_suspect_in_cell": 0,
+   "point": {
+    "median_ape": 4.806883015547969,
+    "mean_ape": 7.816866946853112,
+    "p90_ape": 14.420206254513442,
+    "median_signed": 2.7997681352431636
+   },
+   "ci": {
+    "mean_ape": [
+     7.8168669468531125,
+     7.8168669468531125
+    ],
+    "median_ape": [
+     4.806883015547969,
+     4.806883015547969
+    ],
+    "p90_ape": [
+     14.420206254513442,
+     14.420206254513442
+    ],
+    "median_signed": [
+     2.7997681352431636,
+     2.7997681352431636
+    ]
+   }
+  },
+  {
+   "id": "food_group|3 eggs|primary|kcal100_S",
+   "table": "food_group",
+   "label": "3 eggs",
+   "line": "primary",
+   "measure": "kcal100_S",
+   "filter": {
+    "col": "food_group",
+    "vals": [
+     "3"
+    ],
+    "require": []
+   },
+   "n": 7,
+   "n_fam": 1,
+   "n_suspect_in_cell": 0,
+   "point": {
+    "median_ape": 53.51351351351351,
+    "mean_ape": 50.686861475609135,
+    "p90_ape": 57.52323464597106,
+    "median_signed": -53.51351351351351
+   },
+   "ci": {
+    "mean_ape": [
+     50.68686147560914,
+     50.68686147560914
+    ],
+    "median_ape": [
+     53.51351351351351,
+     53.51351351351351
+    ],
+    "p90_ape": [
+     57.52323464597106,
+     57.52323464597106
+    ],
+    "median_signed": [
+     -53.51351351351351,
+     -53.51351351351351
+    ]
+   }
+  },
+  {
+   "id": "food_group|3 eggs|with_suspect|kcal100_S",
+   "table": "food_group",
+   "label": "3 eggs",
+   "line": "with_suspect",
+   "measure": "kcal100_S",
+   "filter": {
+    "col": "food_group",
+    "vals": [
+     "3"
+    ],
+    "require": []
+   },
+   "n": 7,
+   "n_fam": 1,
+   "n_suspect_in_cell": 0,
+   "point": {
+    "median_ape": 53.51351351351351,
+    "mean_ape": 50.686861475609135,
+    "p90_ape": 57.52323464597106,
+    "median_signed": -53.51351351351351
+   },
+   "ci": {
+    "mean_ape": [
+     50.68686147560914,
+     50.68686147560914
+    ],
+    "median_ape": [
+     53.51351351351351,
+     53.51351351351351
+    ],
+    "p90_ape": [
+     57.52323464597106,
+     57.52323464597106
+    ],
+    "median_signed": [
+     -53.51351351351351,
+     -53.51351351351351
+    ]
+   }
+  },
+  {
+   "id": "food_group|3 eggs|primary|kcal_S",
+   "table": "food_group",
+   "label": "3 eggs",
+   "line": "primary",
+   "measure": "kcal_S",
+   "filter": {
+    "col": "food_group",
+    "vals": [
+     "3"
+    ],
+    "require": []
+   },
+   "n": 7,
+   "n_fam": 1,
+   "n_suspect_in_cell": 0,
+   "point": {
+    "median_ape": 53.05525031595246,
+    "mean_ape": 49.21150750266504,
+    "p90_ape": 56.93641403004497,
+    "median_signed": -53.05525031595246
+   },
+   "ci": {
+    "mean_ape": [
+     49.211507502665036,
+     49.211507502665036
+    ],
+    "median_ape": [
+     53.05525031595246,
+     53.05525031595246
+    ],
+    "p90_ape": [
+     56.93641403004497,
+     56.93641403004497
+    ],
+    "median_signed": [
+     -53.05525031595246,
+     -53.05525031595246
+    ]
+   }
+  },
+  {
+   "id": "food_group|3 eggs|with_suspect|kcal_S",
+   "table": "food_group",
+   "label": "3 eggs",
+   "line": "with_suspect",
+   "measure": "kcal_S",
+   "filter": {
+    "col": "food_group",
+    "vals": [
+     "3"
+    ],
+    "require": []
+   },
+   "n": 7,
+   "n_fam": 1,
+   "n_suspect_in_cell": 0,
+   "point": {
+    "median_ape": 53.05525031595246,
+    "mean_ape": 49.21150750266504,
+    "p90_ape": 56.93641403004497,
+    "median_signed": -53.05525031595246
+   },
+   "ci": {
+    "mean_ape": [
+     49.211507502665036,
+     49.211507502665036
+    ],
+    "median_ape": [
+     53.05525031595246,
+     53.05525031595246
+    ],
+    "p90_ape": [
+     56.93641403004497,
+     56.93641403004497
+    ],
+    "median_signed": [
+     -53.05525031595246,
+     -53.05525031595246
+    ]
+   }
+  },
+  {
+   "id": "food_group|4 legumes, nuts, seeds|primary|mass_S",
+   "table": "food_group",
+   "label": "4 legumes, nuts, seeds",
+   "line": "primary",
+   "measure": "mass_S",
+   "filter": {
+    "col": "food_group",
+    "vals": [
+     "4"
+    ],
+    "require": []
+   },
+   "n": 8,
+   "n_fam": 2,
+   "n_suspect_in_cell": 0,
+   "point": {
+    "median_ape": 9.967249384983418,
+    "mean_ape": 13.691751395785447,
+    "p90_ape": 22.82699482731108,
+    "median_signed": -1.0087003103463386
+   },
+   "ci": {
+    "mean_ape": [
+     9.480701600855463,
+     17.902801190715437
+    ],
+    "median_ape": [
+     9.21213489336079,
+     15.61272966299958
+    ],
+    "p90_ape": [
+     10.607852648305693,
+     33.51246208916068
+    ],
+    "median_signed": [
+     -9.21213489336079,
+     15.61272966299958
+    ]
+   }
+  },
+  {
+   "id": "food_group|4 legumes, nuts, seeds|with_suspect|mass_S",
+   "table": "food_group",
+   "label": "4 legumes, nuts, seeds",
+   "line": "with_suspect",
+   "measure": "mass_S",
+   "filter": {
+    "col": "food_group",
+    "vals": [
+     "4"
+    ],
+    "require": []
+   },
+   "n": 9,
+   "n_fam": 2,
+   "n_suspect_in_cell": 1,
+   "point": {
+    "median_ape": 10.607852648305693,
+    "mean_ape": 13.471827325945135,
+    "p90_ape": 21.300499504189712,
+    "median_signed": -8.890683968394574
+   },
+   "ci": {
+    "mean_ape": [
+     9.927048234128895,
+     17.902801190715437
+    ],
+    "median_ape": [
+     9.326646121661142,
+     15.61272966299958
+    ],
+    "p90_ape": [
+     11.712434767222623,
+     33.51246208916068
+    ],
+    "median_signed": [
+     -9.326646121661142,
+     15.61272966299958
+    ]
+   }
+  },
+  {
+   "id": "food_group|4 legumes, nuts, seeds|primary|kcal100_S",
+   "table": "food_group",
+   "label": "4 legumes, nuts, seeds",
+   "line": "primary",
+   "measure": "kcal100_S",
+   "filter": {
+    "col": "food_group",
+    "vals": [
+     "4"
+    ],
+    "require": []
+   },
+   "n": 8,
+   "n_fam": 2,
+   "n_suspect_in_cell": 0,
+   "point": {
+    "median_ape": 5.551115123125783e-15,
+    "mean_ape": 9.71445146547012e-15,
+    "p90_ape": 2.220446049250313e-14,
+    "median_signed": 0.0
+   },
+   "ci": {
+    "mean_ape": [
+     8.326672684688674e-15,
+     1.1102230246251565e-14
+    ],
+    "median_ape": [
+     5.551115123125783e-15,
+     1.1102230246251565e-14
+    ],
+    "p90_ape": [
+     2.220446049250313e-14,
+     2.220446049250313e-14
+    ],
+    "median_signed": [
+     0.0,
+     1.1102230246251565e-14
+    ]
+   }
+  },
+  {
+   "id": "food_group|4 legumes, nuts, seeds|with_suspect|kcal100_S",
+   "table": "food_group",
+   "label": "4 legumes, nuts, seeds",
+   "line": "with_suspect",
+   "measure": "kcal100_S",
+   "filter": {
+    "col": "food_group",
+    "vals": [
+     "4"
+    ],
+    "require": []
+   },
+   "n": 9,
+   "n_fam": 2,
+   "n_suspect_in_cell": 1,
+   "point": {
+    "median_ape": 1.1102230246251565e-14,
+    "mean_ape": 1.1102230246251565e-14,
+    "p90_ape": 2.220446049250313e-14,
+    "median_signed": 0.0
+   },
+   "ci": {
+    "mean_ape": [
+     8.326672684688674e-15,
+     1.3322676295501878e-14
+    ],
+    "median_ape": [
+     5.551115123125783e-15,
+     2.220446049250313e-14
+    ],
+    "p90_ape": [
+     2.220446049250313e-14,
+     2.220446049250313e-14
+    ],
+    "median_signed": [
+     0.0,
+     2.220446049250313e-14
+    ]
+   }
+  },
+  {
+   "id": "food_group|4 legumes, nuts, seeds|primary|kcal_S",
+   "table": "food_group",
+   "label": "4 legumes, nuts, seeds",
+   "line": "primary",
+   "measure": "kcal_S",
+   "filter": {
+    "col": "food_group",
+    "vals": [
+     "4"
+    ],
+    "require": []
+   },
+   "n": 8,
+   "n_fam": 2,
+   "n_suspect_in_cell": 0,
+   "point": {
+    "median_ape": 9.967249384983418,
+    "mean_ape": 13.691751395785449,
+    "p90_ape": 22.826994827311086,
+    "median_signed": -1.0087003103463386
+   },
+   "ci": {
+    "mean_ape": [
+     9.48070160085546,
+     17.90280119071544
+    ],
+    "median_ape": [
+     9.21213489336079,
+     15.61272966299958
+    ],
+    "p90_ape": [
+     10.607852648305682,
+     33.5124620891607
+    ],
+    "median_signed": [
+     -9.21213489336079,
+     15.61272966299958
+    ]
+   }
+  },
+  {
+   "id": "food_group|4 legumes, nuts, seeds|with_suspect|kcal_S",
+   "table": "food_group",
+   "label": "4 legumes, nuts, seeds",
+   "line": "with_suspect",
+   "measure": "kcal_S",
+   "filter": {
+    "col": "food_group",
+    "vals": [
+     "4"
+    ],
+    "require": []
+   },
+   "n": 9,
+   "n_fam": 2,
+   "n_suspect_in_cell": 1,
+   "point": {
+    "median_ape": 10.607852648305682,
+    "mean_ape": 13.471827325945135,
+    "p90_ape": 21.300499504189716,
+    "median_signed": -8.890683968394574
+   },
+   "ci": {
+    "mean_ape": [
+     9.927048234128891,
+     17.90280119071544
+    ],
+    "median_ape": [
+     9.326646121661152,
+     15.61272966299958
+    ],
+    "p90_ape": [
+     11.712434767222613,
+     33.5124620891607
+    ],
+    "median_signed": [
+     -9.326646121661152,
+     15.61272966299958
+    ]
+   }
+  },
+  {
+   "id": "food_group|5 grain products|primary|mass_S",
+   "table": "food_group",
+   "label": "5 grain products",
+   "line": "primary",
+   "measure": "mass_S",
+   "filter": {
+    "col": "food_group",
+    "vals": [
+     "5"
+    ],
+    "require": []
+   },
+   "n": 60,
+   "n_fam": 14,
+   "n_suspect_in_cell": 0,
+   "point": {
+    "median_ape": 13.400294532050621,
+    "mean_ape": 16.815688965713782,
+    "p90_ape": 34.311605048872444,
+    "median_signed": -8.464955097985971
+   },
+   "ci": {
+    "mean_ape": [
+     13.393899795203957,
+     20.933530759875577
+    ],
+    "median_ape": [
+     11.979275404117173,
+     19.3200719956921
+    ],
+    "p90_ape": [
+     24.48225613219198,
+     45.64736813025891
+    ],
+    "median_signed": [
+     -14.073956611260174,
+     1.384477879158319
+    ]
+   }
+  },
+  {
+   "id": "food_group|5 grain products|with_suspect|mass_S",
+   "table": "food_group",
+   "label": "5 grain products",
+   "line": "with_suspect",
+   "measure": "mass_S",
+   "filter": {
+    "col": "food_group",
+    "vals": [
+     "5"
+    ],
+    "require": []
+   },
+   "n": 62,
+   "n_fam": 14,
+   "n_suspect_in_cell": 2,
+   "point": {
+    "median_ape": 14.126469691072668,
+    "mean_ape": 17.898114921265503,
+    "p90_ape": 36.38466946700958,
+    "median_signed": -9.234763815570984
+   },
+   "ci": {
+    "mean_ape": [
+     15.153484638983374,
+     21.4652919298369
+    ],
+    "median_ape": [
+     12.610829225341414,
+     19.3200719956921
+    ],
+    "p90_ape": [
+     27.18878614018224,
+     49.11826893649673
+    ],
+    "median_signed": [
+     -14.80013177028222,
+     1.0555646696875254
+    ]
+   }
+  },
+  {
+   "id": "food_group|5 grain products|primary|kcal100_S",
+   "table": "food_group",
+   "label": "5 grain products",
+   "line": "primary",
+   "measure": "kcal100_S",
+   "filter": {
+    "col": "food_group",
+    "vals": [
+     "5"
+    ],
+    "require": []
+   },
+   "n": 59,
+   "n_fam": 14,
+   "n_suspect_in_cell": 0,
+   "point": {
+    "median_ape": 5.714285714285716,
+    "mean_ape": 10.038880356698504,
+    "p90_ape": 21.537634408602152,
+    "median_signed": 0.0
+   },
+   "ci": {
+    "mean_ape": [
+     5.833412817703122,
+     14.204334827371774
+    ],
+    "median_ape": [
+     1.4529307572381134,
+     18.75
+    ],
+    "p90_ape": [
+     16.28579545083256,
+     25.89285714285714
+    ],
+    "median_signed": [
+     -1.6423357664233584,
+     4.360902255639099
+    ]
+   }
+  },
+  {
+   "id": "food_group|5 grain products|with_suspect|kcal100_S",
+   "table": "food_group",
+   "label": "5 grain products",
+   "line": "with_suspect",
+   "measure": "kcal100_S",
+   "filter": {
+    "col": "food_group",
+    "vals": [
+     "5"
+    ],
+    "require": []
+   },
+   "n": 61,
+   "n_fam": 14,
+   "n_suspect_in_cell": 2,
+   "point": {
+    "median_ape": 5.714285714285716,
+    "mean_ape": 10.062283891627834,
+    "p90_ape": 21.505376344086045,
+    "median_signed": 0.0
+   },
+   "ci": {
+    "mean_ape": [
+     5.679528650318296,
+     14.362647472778052
+    ],
+    "median_ape": [
+     1.187648456057011,
+     18.75
+    ],
+    "p90_ape": [
+     15.760869565217384,
+     25.89285714285714
+    ],
+    "median_signed": [
+     -2.220446049250313e-14,
+     6.034482758620685
+    ]
+   }
+  },
+  {
+   "id": "food_group|5 grain products|primary|kcal_S",
+   "table": "food_group",
+   "label": "5 grain products",
+   "line": "primary",
+   "measure": "kcal_S",
+   "filter": {
+    "col": "food_group",
+    "vals": [
+     "5"
+    ],
+    "require": []
+   },
+   "n": 59,
+   "n_fam": 14,
+   "n_suspect_in_cell": 0,
+   "point": {
+    "median_ape": 21.38946599429652,
+    "mean_ape": 22.582363559367316,
+    "p90_ape": 42.5004590856292,
+    "median_signed": -7.826787422263404
+   },
+   "ci": {
+    "mean_ape": [
+     16.97683861723756,
+     28.377915344668665
+    ],
+    "median_ape": [
+     12.610829225341414,
+     28.54479341069831
+    ],
+    "p90_ape": [
+     33.572019415991996,
+     57.26100234422209
+    ],
+    "median_signed": [
+     -17.738574711584253,
+     5.5082298743752585
+    ]
+   }
+  },
+  {
+   "id": "food_group|5 grain products|with_suspect|kcal_S",
+   "table": "food_group",
+   "label": "5 grain products",
+   "line": "with_suspect",
+   "measure": "kcal_S",
+   "filter": {
+    "col": "food_group",
+    "vals": [
+     "5"
+    ],
+    "require": []
+   },
+   "n": 61,
+   "n_fam": 14,
+   "n_suspect_in_cell": 2,
+   "point": {
+    "median_ape": 21.581554117717516,
+    "mean_ape": 23.30757685606906,
+    "p90_ape": 43.553530009283506,
+    "median_signed": -9.938480452925536
+   },
+   "ci": {
+    "mean_ape": [
+     18.057466031992558,
+     28.835528658955006
+    ],
+    "median_ape": [
+     12.953965602160377,
+     29.490990142379516
+    ],
+    "p90_ape": [
+     36.31928798809261,
+     56.91160455255171
+    ],
+    "median_signed": [
+     -17.738574711584253,
+     1.755947554306403
+    ]
+   }
+  },
+  {
+   "id": "food_group|6 fruits|primary|mass_S",
+   "table": "food_group",
+   "label": "6 fruits",
+   "line": "primary",
+   "measure": "mass_S",
+   "filter": {
+    "col": "food_group",
+    "vals": [
+     "6"
+    ],
+    "require": []
+   },
+   "n": 31,
+   "n_fam": 6,
+   "n_suspect_in_cell": 0,
+   "point": {
+    "median_ape": 2.0055183865017367,
+    "mean_ape": 8.74048630113426,
+    "p90_ape": 30.986871110272716,
+    "median_signed": -0.17774567135503405
+   },
+   "ci": {
+    "mean_ape": [
+     1.8210362071975827,
+     17.41455026197265
+    ],
+    "median_ape": [
+     0.8381025734535141,
+     24.747342092855927
+    ],
+    "p90_ape": [
+     4.828548632419286,
+     34.637753455722866
+    ],
+    "median_signed": [
+     -24.747342092855927,
+     0.9473902111147403
+    ]
+   }
+  },
+  {
+   "id": "food_group|6 fruits|with_suspect|mass_S",
+   "table": "food_group",
+   "label": "6 fruits",
+   "line": "with_suspect",
+   "measure": "mass_S",
+   "filter": {
+    "col": "food_group",
+    "vals": [
+     "6"
+    ],
+    "require": []
+   },
+   "n": 33,
+   "n_fam": 6,
+   "n_suspect_in_cell": 2,
+   "point": {
+    "median_ape": 2.4845055496786506,
+    "mean_ape": 8.774008802563486,
+    "p90_ape": 30.880603467629914,
+    "median_signed": -0.17774567135503405
+   },
+   "ci": {
+    "mean_ape": [
+     2.5551167182469188,
+     17.176558635270258
+    ],
+    "median_ape": [
+     1.1376426589274735,
+     19.673409687438337
+    ],
+    "p90_ape": [
+     6.138248310000782,
+     34.637753455722866
+    ],
+    "median_signed": [
+     -19.673409687438337,
+     1.1376426589274735
+    ]
+   }
+  },
+  {
+   "id": "food_group|6 fruits|primary|kcal100_S",
+   "table": "food_group",
+   "label": "6 fruits",
+   "line": "primary",
+   "measure": "kcal100_S",
+   "filter": {
+    "col": "food_group",
+    "vals": [
+     "6"
+    ],
+    "require": []
+   },
+   "n": 30,
+   "n_fam": 6,
+   "n_suspect_in_cell": 0,
+   "point": {
+    "median_ape": 8.247422680412376,
+    "mean_ape": 7.233978928646616,
+    "p90_ape": 14.754098360655743,
+    "median_signed": -6.755290287574612
+   },
+   "ci": {
+    "mean_ape": [
+     3.593984962406017,
+     10.84305157393749
+    ],
+    "median_ape": [
+     0.0,
+     14.754098360655732
+    ],
+    "p90_ape": [
+     8.247422680412376,
+     14.754098360655743
+    ],
+    "median_signed": [
+     -14.754098360655732,
+     0.0
+    ]
+   }
+  },
+  {
+   "id": "food_group|6 fruits|with_suspect|kcal100_S",
+   "table": "food_group",
+   "label": "6 fruits",
+   "line": "with_suspect",
+   "measure": "kcal100_S",
+   "filter": {
+    "col": "food_group",
+    "vals": [
+     "6"
+    ],
+    "require": []
+   },
+   "n": 32,
+   "n_fam": 6,
+   "n_suspect_in_cell": 2,
+   "point": {
+    "median_ape": 8.247422680412376,
+    "mean_ape": 7.389405194376693,
+    "p90_ape": 14.754098360655743,
+    "median_signed": -6.755290287574612
+   },
+   "ci": {
+    "mean_ape": [
+     3.593984962406017,
+     11.10763998938221
+    ],
+    "median_ape": [
+     0.0,
+     14.754098360655732
+    ],
+    "p90_ape": [
+     8.247422680412376,
+     14.754098360655743
+    ],
+    "median_signed": [
+     -14.754098360655732,
+     0.0
+    ]
+   }
+  },
+  {
+   "id": "food_group|6 fruits|primary|kcal_S",
+   "table": "food_group",
+   "label": "6 fruits",
+   "line": "primary",
+   "measure": "kcal_S",
+   "filter": {
+    "col": "food_group",
+    "vals": [
+     "6"
+    ],
+    "require": []
+   },
+   "n": 30,
+   "n_fam": 6,
+   "n_suspect_in_cell": 0,
+   "point": {
+    "median_ape": 7.6863236633734395,
+    "mean_ape": 13.483890141783522,
+    "p90_ape": 35.844729762269225,
+    "median_signed": -7.21685604823929
+   },
+   "ci": {
+    "mean_ape": [
+     5.865161808436454,
+     22.862868957654204
+    ],
+    "median_ape": [
+     4.673365200441504,
+     28.70800829849509
+    ],
+    "p90_ape": [
+     8.410508914954617,
+     37.006922337077675
+    ],
+    "median_signed": [
+     -28.70800829849509,
+     -0.5058353023840056
+    ]
+   }
+  },
+  {
+   "id": "food_group|6 fruits|with_suspect|kcal_S",
+   "table": "food_group",
+   "label": "6 fruits",
+   "line": "with_suspect",
+   "measure": "kcal_S",
+   "filter": {
+    "col": "food_group",
+    "vals": [
+     "6"
+    ],
+    "require": []
+   },
+   "n": 32,
+   "n_fam": 6,
+   "n_suspect_in_cell": 2,
+   "point": {
+    "median_ape": 7.6863236633734395,
+    "mean_ape": 13.297769530923162,
+    "p90_ape": 35.66975203178647,
+    "median_signed": -7.254768774726211
+   },
+   "ci": {
+    "mean_ape": [
+     6.130463755441588,
+     22.29573392154497
+    ],
+    "median_ape": [
+     4.9875496316033106,
+     28.70800829849509
+    ],
+    "p90_ape": [
+     12.239538326203316,
+     37.006922337077675
+    ],
+    "median_signed": [
+     -28.70800829849509,
+     -0.5058353023840056
+    ]
+   }
+  },
+  {
+   "id": "food_group|7 vegetables|primary|mass_S",
+   "table": "food_group",
+   "label": "7 vegetables",
+   "line": "primary",
+   "measure": "mass_S",
+   "filter": {
+    "col": "food_group",
+    "vals": [
+     "7"
+    ],
+    "require": []
+   },
+   "n": 21,
+   "n_fam": 5,
+   "n_suspect_in_cell": 0,
+   "point": {
+    "median_ape": 7.7420338530103106,
+    "mean_ape": 14.653003693005608,
+    "p90_ape": 27.841715150981116,
+    "median_signed": 2.076755210032566
+   },
+   "ci": {
+    "mean_ape": [
+     8.50450670106347,
+     21.899703014756753
+    ],
+    "median_ape": [
+     5.467078459672148,
+     26.045133391719276
+    ],
+    "p90_ape": [
+     25.475021714452684,
+     29.58861235887206
+    ],
+    "median_signed": [
+     -25.109968758507762,
+     6.890715635738376
+    ]
+   }
+  },
+  {
+   "id": "food_group|7 vegetables|with_suspect|mass_S",
+   "table": "food_group",
+   "label": "7 vegetables",
+   "line": "with_suspect",
+   "measure": "mass_S",
+   "filter": {
+    "col": "food_group",
+    "vals": [
+     "7"
+    ],
+    "require": []
+   },
+   "n": 31,
+   "n_fam": 6,
+   "n_suspect_in_cell": 10,
+   "point": {
+    "median_ape": 16.856498185639467,
+    "mean_ape": 26.26934126167679,
+    "p90_ape": 31.64338920470019,
+    "median_signed": -3.0645715169488996
+   },
+   "ci": {
+    "mean_ape": [
+     12.953302404273362,
+     43.61053937142684
+    ],
+    "median_ape": [
+     6.742558211215344,
+     27.46049633877343
+    ],
+    "p90_ape": [
+     27.277418373093884,
+     163.75694097925324
+    ],
+    "median_signed": [
+     -26.045133391719276,
+     6.890715635738376
+    ]
+   }
+  },
+  {
+   "id": "food_group|7 vegetables|primary|kcal100_S",
+   "table": "food_group",
+   "label": "7 vegetables",
+   "line": "primary",
+   "measure": "kcal100_S",
+   "filter": {
+    "col": "food_group",
+    "vals": [
+     "7"
+    ],
+    "require": []
+   },
+   "n": 21,
+   "n_fam": 5,
+   "n_suspect_in_cell": 0,
+   "point": {
+    "median_ape": 10.00000000000002,
+    "mean_ape": 8.302165670586726,
+    "p90_ape": 13.157894736842103,
+    "median_signed": -9.999999999999998
+   },
+   "ci": {
+    "mean_ape": [
+     2.787618083670715,
+     12.434772829509674
+    ],
+    "median_ape": [
+     0.0,
+     13.157894736842103
+    ],
+    "p90_ape": [
+     9.999999999999998,
+     13.157894736842103
+    ],
+    "median_signed": [
+     -12.82051282051282,
+     13.157894736842103
+    ]
+   }
+  },
+  {
+   "id": "food_group|7 vegetables|with_suspect|kcal100_S",
+   "table": "food_group",
+   "label": "7 vegetables",
+   "line": "with_suspect",
+   "measure": "kcal100_S",
+   "filter": {
+    "col": "food_group",
+    "vals": [
+     "7"
+    ],
+    "require": []
+   },
+   "n": 31,
+   "n_fam": 6,
+   "n_suspect_in_cell": 10,
+   "point": {
+    "median_ape": 2.220446049250313e-14,
+    "mean_ape": 5.624047712332945,
+    "p90_ape": 12.820512820512842,
+    "median_signed": 0.0
+   },
+   "ci": {
+    "mean_ape": [
+     1.351572404203983,
+     10.550852656115815
+    ],
+    "median_ape": [
+     0.0,
+     12.82051282051282
+    ],
+    "p90_ape": [
+     5.12820512820511,
+     13.157894736842103
+    ],
+    "median_signed": [
+     -12.82051282051282,
+     0.0
+    ]
+   }
+  },
+  {
+   "id": "food_group|7 vegetables|primary|kcal_S",
+   "table": "food_group",
+   "label": "7 vegetables",
+   "line": "primary",
+   "measure": "kcal_S",
+   "filter": {
+    "col": "food_group",
+    "vals": [
+     "7"
+    ],
+    "require": []
+   },
+   "n": 21,
+   "n_fam": 5,
+   "n_suspect_in_cell": 0,
+   "point": {
+    "median_ape": 15.507907211352645,
+    "mean_ape": 17.058417445848356,
+    "p90_ape": 34.71444670489608,
+    "median_signed": -6.701627243762676
+   },
+   "ci": {
+    "mean_ape": [
+     9.894630508301644,
+     27.593398236358226
+    ],
+    "median_ape": [
+     6.701627243762676,
+     30.22034351681905
+    ],
+    "p90_ape": [
+     18.91436022717989,
+     36.62975112298484
+    ],
+    "median_signed": [
+     -27.841715150981116,
+     15.507907211352645
+    ]
+   }
+  },
+  {
+   "id": "food_group|7 vegetables|with_suspect|kcal_S",
+   "table": "food_group",
+   "label": "7 vegetables",
+   "line": "with_suspect",
+   "measure": "kcal_S",
+   "filter": {
+    "col": "food_group",
+    "vals": [
+     "7"
+    ],
+    "require": []
+   },
+   "n": 31,
+   "n_fam": 6,
+   "n_suspect_in_cell": 10,
+   "point": {
+    "median_ape": 16.10445307786046,
+    "mean_ape": 27.89881509424768,
+    "p90_ape": 35.4217096186006,
+    "median_signed": -6.813222266279373
+   },
+   "ci": {
+    "mean_ape": [
+     14.545851234250927,
+     45.96577728809881
+    ],
+    "median_ape": [
+     7.713909419580133,
+     31.50699138993187
+    ],
+    "p90_ape": [
+     27.66943172577105,
+     163.75694097925324
+    ],
+    "median_signed": [
+     -29.54087842465966,
+     10.808011836222553
+    ]
+   }
+  },
+  {
+   "id": "match_method|exact|primary|mass_S",
+   "table": "match_method",
+   "label": "exact",
+   "line": "primary",
+   "measure": "mass_S",
+   "filter": {
+    "col": "match_method",
+    "vals": [
+     "exact"
+    ],
+    "require": []
+   },
+   "n": 29,
+   "n_fam": 8,
+   "n_suspect_in_cell": 0,
+   "point": {
+    "median_ape": 12.97795046805219,
+    "mean_ape": 19.88009391686073,
+    "p90_ape": 36.00314519909561,
+    "median_signed": -11.142595443943526
+   },
+   "ci": {
+    "mean_ape": [
+     13.202289980119009,
+     27.39984317440637
+    ],
+    "median_ape": [
+     11.142595443943526,
+     29.70165118494965
+    ],
+    "p90_ape": [
+     23.933000108706782,
+     51.64448702268317
+    ],
+    "median_signed": [
+     -29.70165118494965,
+     6.873283347701897
+    ]
+   }
+  },
+  {
+   "id": "match_method|exact|with_suspect|mass_S",
+   "table": "match_method",
+   "label": "exact",
+   "line": "with_suspect",
+   "measure": "mass_S",
+   "filter": {
+    "col": "match_method",
+    "vals": [
+     "exact"
+    ],
+    "require": []
+   },
+   "n": 30,
+   "n_fam": 8,
+   "n_suspect_in_cell": 1,
+   "point": {
+    "median_ape": 15.61272966299958,
+    "mean_ape": 20.999702947324234,
+    "p90_ape": 38.929647381431856,
+    "median_signed": -11.598862897786105
+   },
+   "ci": {
+    "mean_ape": [
+     15.55294914914746,
+     27.738339196716563
+    ],
+    "median_ape": [
+     11.903420456605662,
+     29.70165118494965
+    ],
+    "p90_ape": [
+     30.983658060459412,
+     53.53915058732298
+    ],
+    "median_signed": [
+     -29.70165118494965,
+     6.873283347701897
+    ]
+   }
+  },
+  {
+   "id": "match_method|exact|primary|kcal100_S",
+   "table": "match_method",
+   "label": "exact",
+   "line": "primary",
+   "measure": "kcal100_S",
+   "filter": {
+    "col": "match_method",
+    "vals": [
+     "exact"
+    ],
+    "require": []
+   },
+   "n": 29,
+   "n_fam": 8,
+   "n_suspect_in_cell": 0,
+   "point": {
+    "median_ape": 5.063291139240511,
+    "mean_ape": 7.019339485651624,
+    "p90_ape": 18.75,
+    "median_signed": -2.220446049250313e-14
+   },
+   "ci": {
+    "mean_ape": [
+     3.043340931878373,
+     12.176112899105558
+    ],
+    "median_ape": [
+     0.0,
+     14.99297752808989
+    ],
+    "p90_ape": [
+     8.35521235521238,
+     22.549019607843146
+    ],
+    "median_signed": [
+     -14.99297752808989,
+     0.0
+    ]
+   }
+  },
+  {
+   "id": "match_method|exact|with_suspect|kcal100_S",
+   "table": "match_method",
+   "label": "exact",
+   "line": "with_suspect",
+   "measure": "kcal100_S",
+   "filter": {
+    "col": "match_method",
+    "vals": [
+     "exact"
+    ],
+    "require": []
+   },
+   "n": 30,
+   "n_fam": 8,
+   "n_suspect_in_cell": 1,
+   "point": {
+    "median_ape": 5.063291139240511,
+    "mean_ape": 6.785361502796571,
+    "p90_ape": 18.75,
+    "median_signed": -1.6653345369377348e-14
+   },
+   "ci": {
+    "mean_ape": [
+     2.787525600584534,
+     12.048151131390311
+    ],
+    "median_ape": [
+     0.0,
+     11.23595505617978
+    ],
+    "p90_ape": [
+     7.768339768339782,
+     22.549019607843146
+    ],
+    "median_signed": [
+     -11.23595505617978,
+     0.0
+    ]
+   }
+  },
+  {
+   "id": "match_method|exact|primary|kcal_S",
+   "table": "match_method",
+   "label": "exact",
+   "line": "primary",
+   "measure": "kcal_S",
+   "filter": {
+    "col": "match_method",
+    "vals": [
+     "exact"
+    ],
+    "require": []
+   },
+   "n": 29,
+   "n_fam": 8,
+   "n_suspect_in_cell": 0,
+   "point": {
+    "median_ape": 21.581554117717516,
+    "mean_ape": 24.575076579193002,
+    "p90_ape": 43.268952227793484,
+    "median_signed": -12.610829225341414
+   },
+   "ci": {
+    "mean_ape": [
+     16.170011343675956,
+     35.05759219920198
+    ],
+    "median_ape": [
+     9.201196819675328,
+     36.902282157963626
+    ],
+    "p90_ape": [
+     36.92321019378644,
+     60.71114570593007
+    ],
+    "median_signed": [
+     -36.902282157963626,
+     6.873283347701897
+    ]
+   }
+  },
+  {
+   "id": "match_method|exact|with_suspect|kcal_S",
+   "table": "match_method",
+   "label": "exact",
+   "line": "with_suspect",
+   "measure": "kcal_S",
+   "filter": {
+    "col": "match_method",
+    "vals": [
+     "exact"
+    ],
+    "require": []
+   },
+   "n": 30,
+   "n_fam": 8,
+   "n_suspect_in_cell": 1,
+   "point": {
+    "median_ape": 22.327503529934525,
+    "mean_ape": 25.538186187578763,
+    "p90_ape": 48.702425064951015,
+    "median_signed": -14.126266880365417
+   },
+   "ci": {
+    "mean_ape": [
+     18.551410366092796,
+     35.15621828122559
+    ],
+    "median_ape": [
+     12.610829225341414,
+     36.902282157963626
+    ],
+    "p90_ape": [
+     37.731192738549154,
+     60.19800765717345
+    ],
+    "median_signed": [
+     -36.902282157963626,
+     6.873283347701897
+    ]
+   }
+  },
+  {
+   "id": "match_method|synonym|primary|mass_S",
+   "table": "match_method",
+   "label": "synonym",
+   "line": "primary",
+   "measure": "mass_S",
+   "filter": {
+    "col": "match_method",
+    "vals": [
+     "synonym"
+    ],
+    "require": []
+   },
+   "n": 126,
+   "n_fam": 26,
+   "n_suspect_in_cell": 0,
+   "point": {
+    "median_ape": 9.4368743541281,
+    "mean_ape": 12.260625469729963,
+    "p90_ape": 27.53187708210621,
+    "median_signed": -0.5751387988720602
+   },
+   "ci": {
+    "mean_ape": [
+     9.518806899170794,
+     15.130507019473683
+    ],
+    "median_ape": [
+     5.509664842707025,
+     13.953630657994475
+    ],
+    "p90_ape": [
+     24.375689226602457,
+     30.45791529977775
+    ],
+    "median_signed": [
+     -9.099796334470723,
+     2.241484955618245
+    ]
+   }
+  },
+  {
+   "id": "match_method|synonym|with_suspect|mass_S",
+   "table": "match_method",
+   "label": "synonym",
+   "line": "with_suspect",
+   "measure": "mass_S",
+   "filter": {
+    "col": "match_method",
+    "vals": [
+     "synonym"
+    ],
+    "require": []
+   },
+   "n": 142,
+   "n_fam": 27,
+   "n_suspect_in_cell": 16,
+   "point": {
+    "median_ape": 10.426205494897234,
+    "mean_ape": 15.356448282185571,
+    "p90_ape": 30.373100438447096,
+    "median_signed": -1.061449849215984
+   },
+   "ci": {
+    "mean_ape": [
+     11.13946100415894,
+     20.7382767403201
+    ],
+    "median_ape": [
+     6.890715635738376,
+     14.771435399255477
+    ],
+    "p90_ape": [
+     26.980298024930793,
+     33.732940194858536
+    ],
+    "median_signed": [
+     -9.326646121661142,
+     2.1180605584947942
+    ]
+   }
+  },
+  {
+   "id": "match_method|synonym|primary|kcal100_S",
+   "table": "match_method",
+   "label": "synonym",
+   "line": "primary",
+   "measure": "kcal100_S",
+   "filter": {
+    "col": "match_method",
+    "vals": [
+     "synonym"
+    ],
+    "require": []
+   },
+   "n": 124,
+   "n_fam": 26,
+   "n_suspect_in_cell": 0,
+   "point": {
+    "median_ape": 8.247422680412376,
+    "mean_ape": 11.691801835611217,
+    "p90_ape": 25.89285714285714,
+    "median_signed": -2.4024024024024038
+   },
+   "ci": {
+    "mean_ape": [
+     7.135252335637012,
+     17.319092440680915
+    ],
+    "median_ape": [
+     3.0303030303030276,
+     12.82051282051282
+    ],
+    "p90_ape": [
+     14.754098360655743,
+     53.51351351351351
+    ],
+    "median_signed": [
+     -10.00000000000002,
+     0.0
+    ]
+   }
+  },
+  {
+   "id": "match_method|synonym|with_suspect|kcal100_S",
+   "table": "match_method",
+   "label": "synonym",
+   "line": "with_suspect",
+   "measure": "kcal100_S",
+   "filter": {
+    "col": "match_method",
+    "vals": [
+     "synonym"
+    ],
+    "require": []
+   },
+   "n": 140,
+   "n_fam": 27,
+   "n_suspect_in_cell": 16,
+   "point": {
+    "median_ape": 7.803004521367113,
+    "mean_ape": 10.701316547327698,
+    "p90_ape": 24.92505213764339,
+    "median_signed": -1.1102230246251565e-14
+   },
+   "ci": {
+    "mean_ape": [
+     6.37098409356762,
+     16.053174264985547
+    ],
+    "median_ape": [
+     1.187648456057011,
+     12.82051282051282
+    ],
+    "p90_ape": [
+     14.109388641136363,
+     50.006149862437276
+    ],
+    "median_signed": [
+     -9.999999999999998,
+     0.0
+    ]
+   }
+  },
+  {
+   "id": "match_method|synonym|primary|kcal_S",
+   "table": "match_method",
+   "label": "synonym",
+   "line": "primary",
+   "measure": "kcal_S",
+   "filter": {
+    "col": "match_method",
+    "vals": [
+     "synonym"
+    ],
+    "require": []
+   },
+   "n": 124,
+   "n_fam": 26,
+   "n_suspect_in_cell": 0,
+   "point": {
+    "median_ape": 15.215262636479721,
+    "mean_ape": 18.79926946279807,
+    "p90_ape": 36.12718023969205,
+    "median_signed": -7.32911961205363
+   },
+   "ci": {
+    "mean_ape": [
+     14.253762494149695,
+     23.941851510794596
+    ],
+    "median_ape": [
+     9.547102586595058,
+     22.180841192967527
+    ],
+    "p90_ape": [
+     29.63120831094257,
+     53.05525031595246
+    ],
+    "median_signed": [
+     -15.871492032389446,
+     -0.9764261250959749
+    ]
+   }
+  },
+  {
+   "id": "match_method|synonym|with_suspect|kcal_S",
+   "table": "match_method",
+   "label": "synonym",
+   "line": "with_suspect",
+   "measure": "kcal_S",
+   "filter": {
+    "col": "match_method",
+    "vals": [
+     "synonym"
+    ],
+    "require": []
+   },
+   "n": 140,
+   "n_fam": 27,
+   "n_suspect_in_cell": 16,
+   "point": {
+    "median_ape": 15.490420632793334,
+    "mean_ape": 21.157193154836243,
+    "p90_ape": 36.7745631801759,
+    "median_signed": -7.5460385820106275
+   },
+   "ci": {
+    "mean_ape": [
+     15.888493206693875,
+     27.25871027280561
+    ],
+    "median_ape": [
+     10.86395543063584,
+     22.62345059694615
+    ],
+    "p90_ape": [
+     31.64338920470019,
+     54.012997790465576
+    ],
+    "median_signed": [
+     -15.54138715781984,
+     -2.5125067527345113
+    ]
+   }
+  },
+  {
+   "id": "match_method|fuzzy|primary|mass_S",
+   "table": "match_method",
+   "label": "fuzzy",
+   "line": "primary",
+   "measure": "mass_S",
+   "filter": {
+    "col": "match_method",
+    "vals": [
+     "fuzzy"
+    ],
+    "require": []
+   },
+   "n": 11,
+   "n_fam": 2,
+   "n_suspect_in_cell": 0,
+   "point": {
+    "median_ape": 13.347781452238127,
+    "mean_ape": 11.914556701909284,
+    "p90_ape": 18.442144149982663,
+    "median_signed": 1.0555646696875254
+   },
+   "ci": {
+    "mean_ape": [
+     10.851693721022087,
+     13.189992278973921
+    ],
+    "median_ape": [
+     10.599513588292231,
+     13.347781452238127
+    ],
+    "p90_ape": [
+     18.304176457098162,
+     24.48225613219198
+    ],
+    "median_signed": [
+     -13.347781452238127,
+     10.599513588292231
+    ]
+   }
+  },
+  {
+   "id": "match_method|fuzzy|with_suspect|mass_S",
+   "table": "match_method",
+   "label": "fuzzy",
+   "line": "with_suspect",
+   "measure": "mass_S",
+   "filter": {
+    "col": "match_method",
+    "vals": [
+     "fuzzy"
+    ],
+    "require": []
+   },
+   "n": 12,
+   "n_fam": 2,
+   "n_suspect_in_cell": 1,
+   "point": {
+    "median_ape": 13.400294532050621,
+    "mean_ape": 14.861128838822518,
+    "p90_ape": 23.87824493397105,
+    "median_signed": -0.20325890848115202
+   },
+   "ci": {
+    "mean_ape": [
+     13.189992278973918,
+     16.054797810142947
+    ],
+    "median_ape": [
+     13.347781452238127,
+     13.452807611863115
+    ],
+    "p90_ape": [
+     23.878244933971054,
+     38.62403888640249
+    ],
+    "median_signed": [
+     -13.347781452238127,
+     7.746219564721346
+    ]
+   }
+  },
+  {
+   "id": "match_method|fuzzy|primary|kcal100_S",
+   "table": "match_method",
+   "label": "fuzzy",
+   "line": "primary",
+   "measure": "kcal100_S",
+   "filter": {
+    "col": "match_method",
+    "vals": [
+     "fuzzy"
+    ],
+    "require": []
+   },
+   "n": 11,
+   "n_fam": 2,
+   "n_suspect_in_cell": 0,
+   "point": {
+    "median_ape": 21.505376344086002,
+    "mean_ape": 12.959218916365131,
+    "p90_ape": 21.505376344086024,
+    "median_signed": 21.505376344086002
+   },
+   "ci": {
+    "mean_ape": [
+     2.703830003100074,
+     21.505376344086013
+    ],
+    "median_ape": [
+     2.316602316602312,
+     21.505376344086013
+    ],
+    "p90_ape": [
+     3.284671532846739,
+     21.505376344086024
+    ],
+    "median_signed": [
+     2.3166023166022898,
+     21.505376344086013
+    ]
+   }
+  },
+  {
+   "id": "match_method|fuzzy|with_suspect|kcal100_S",
+   "table": "match_method",
+   "label": "fuzzy",
+   "line": "with_suspect",
+   "measure": "kcal100_S",
+   "filter": {
+    "col": "match_method",
+    "vals": [
+     "fuzzy"
+    ],
+    "require": []
+   },
+   "n": 12,
+   "n_fam": 2,
+   "n_suspect_in_cell": 1,
+   "point": {
+    "median_ape": 21.505376344086002,
+    "mean_ape": 13.67139870200854,
+    "p90_ape": 21.505376344086024,
+    "median_signed": 21.505376344086002
+   },
+   "ci": {
+    "mean_ape": [
+     2.703830003100074,
+     21.505376344086017
+    ],
+    "median_ape": [
+     2.316602316602312,
+     21.505376344086024
+    ],
+    "p90_ape": [
+     3.284671532846739,
+     21.505376344086038
+    ],
+    "median_signed": [
+     2.3166023166022898,
+     21.505376344086024
+    ]
+   }
+  },
+  {
+   "id": "match_method|fuzzy|primary|kcal_S",
+   "table": "match_method",
+   "label": "fuzzy",
+   "line": "primary",
+   "measure": "kcal_S",
+   "filter": {
+    "col": "match_method",
+    "vals": [
+     "fuzzy"
+    ],
+    "require": []
+   },
+   "n": 11,
+   "n_fam": 2,
+   "n_suspect_in_cell": 0,
+   "point": {
+    "median_ape": 22.78794416854504,
+    "mean_ape": 24.96685167740561,
+    "p90_ape": 42.23719135471562,
+    "median_signed": 22.78794416854504
+   },
+   "ci": {
+    "mean_ape": [
+     13.298152522866587,
+     34.690767639521454
+    ],
+    "median_ape": [
+     12.343420756276856,
+     34.38435522018304
+    ],
+    "p90_ape": [
+     22.73281032830454,
+     43.74593483496871
+    ],
+    "median_signed": [
+     -12.343420756276856,
+     34.38435522018304
+    ]
+   }
+  },
+  {
+   "id": "match_method|fuzzy|with_suspect|kcal_S",
+   "table": "match_method",
+   "label": "fuzzy",
+   "line": "with_suspect",
+   "measure": "kcal_S",
+   "filter": {
+    "col": "match_method",
+    "vals": [
+     "fuzzy"
+    ],
+    "require": []
+   },
+   "n": 12,
+   "n_fam": 2,
+   "n_suspect_in_cell": 1,
+   "point": {
+    "median_ape": 26.612565521302876,
+    "mean_ape": 25.88081181985307,
+    "p90_ape": 41.798598305416675,
+    "median_signed": 9.04460737813711
+   },
+   "ci": {
+    "mean_ape": [
+     13.298152522866587,
+     34.86842560341485
+    ],
+    "median_ape": [
+     12.343420756276856,
+     35.9343733867752
+    ],
+    "p90_ape": [
+     22.73281032830454,
+     43.41065850602358
+    ],
+    "median_signed": [
+     -12.343420756276856,
+     30.91744957863991
+    ]
+   }
+  },
+  {
+   "id": "easy|EASY-DEV categories (every pool object in them)|primary|mass_S",
+   "table": "easy",
+   "label": "EASY-DEV categories (every pool object in them)",
+   "line": "primary",
+   "measure": "mass_S",
+   "filter": {
+    "col": "g_easy",
+    "vals": [
+     "easy_obj",
+     "easy_cat_other"
+    ],
+    "require": []
+   },
+   "n": 52,
+   "n_fam": 12,
+   "n_suspect_in_cell": 0,
+   "point": {
+    "median_ape": 6.81663692347686,
+    "mean_ape": 12.399076385400999,
+    "p90_ape": 29.69034730234189,
+    "median_signed": -1.061449849215984
+   },
+   "ci": {
+    "mean_ape": [
+     7.269634060509294,
+     18.104017612720483
+    ],
+    "median_ape": [
+     2.4845055496786506,
+     24.40785778088326
+    ],
+    "p90_ape": [
+     24.48225613219198,
+     34.28411024076844
+    ],
+    "median_signed": [
+     -20.632177983261364,
+     2.340345244070907
+    ]
+   }
+  },
+  {
+   "id": "easy|EASY-DEV categories (every pool object in them)|with_suspect|mass_S",
+   "table": "easy",
+   "label": "EASY-DEV categories (every pool object in them)",
+   "line": "with_suspect",
+   "measure": "mass_S",
+   "filter": {
+    "col": "g_easy",
+    "vals": [
+     "easy_obj",
+     "easy_cat_other"
+    ],
+    "require": []
+   },
+   "n": 58,
+   "n_fam": 12,
+   "n_suspect_in_cell": 6,
+   "point": {
+    "median_ape": 7.3803777719942065,
+    "mean_ape": 17.442971608895405,
+    "p90_ape": 30.614934361022907,
+    "median_signed": -0.6894889041235142
+   },
+   "ci": {
+    "mean_ape": [
+     8.573806936081553,
+     29.264220955604056
+    ],
+    "median_ape": [
+     3.204786157347894,
+     21.3762249909363
+    ],
+    "p90_ape": [
+     24.98158384012284,
+     86.5942793035828
+    ],
+    "median_signed": [
+     -16.590468690869734,
+     2.6039352781092484
+    ]
+   }
+  },
+  {
+   "id": "easy|EASY-DEV categories (every pool object in them)|primary|kcal100_S",
+   "table": "easy",
+   "label": "EASY-DEV categories (every pool object in them)",
+   "line": "primary",
+   "measure": "kcal100_S",
+   "filter": {
+    "col": "g_easy",
+    "vals": [
+     "easy_obj",
+     "easy_cat_other"
+    ],
+    "require": []
+   },
+   "n": 51,
+   "n_fam": 12,
+   "n_suspect_in_cell": 0,
+   "point": {
+    "median_ape": 5.263157894736848,
+    "mean_ape": 6.806902709692813,
+    "p90_ape": 14.754098360655732,
+    "median_signed": -4.6875
+   },
+   "ci": {
+    "mean_ape": [
+     3.573664275390909,
+     9.817506484409371
+    ],
+    "median_ape": [
+     1.1102230246251565e-14,
+     12.82051282051282
+    ],
+    "p90_ape": [
+     9.999999999999998,
+     14.754098360655743
+    ],
+    "median_signed": [
+     -12.820512820512809,
+     0.0
+    ]
+   }
+  },
+  {
+   "id": "easy|EASY-DEV categories (every pool object in them)|with_suspect|kcal100_S",
+   "table": "easy",
+   "label": "EASY-DEV categories (every pool object in them)",
+   "line": "with_suspect",
+   "measure": "kcal100_S",
+   "filter": {
+    "col": "g_easy",
+    "vals": [
+     "easy_obj",
+     "easy_cat_other"
+    ],
+    "require": []
+   },
+   "n": 57,
+   "n_fam": 12,
+   "n_suspect_in_cell": 6,
+   "point": {
+    "median_ape": 5.12820512820511,
+    "mean_ape": 6.431467307982267,
+    "p90_ape": 14.754098360655735,
+    "median_signed": -4.6875
+   },
+   "ci": {
+    "mean_ape": [
+     3.2202904697423653,
+     9.67276328291982
+    ],
+    "median_ape": [
+     0.0,
+     12.82051282051282
+    ],
+    "p90_ape": [
+     8.714285714285719,
+     14.754098360655743
+    ],
+    "median_signed": [
+     -12.820512820512809,
+     0.0
+    ]
+   }
+  },
+  {
+   "id": "easy|EASY-DEV categories (every pool object in them)|primary|kcal_S",
+   "table": "easy",
+   "label": "EASY-DEV categories (every pool object in them)",
+   "line": "primary",
+   "measure": "kcal_S",
+   "filter": {
+    "col": "g_easy",
+    "vals": [
+     "easy_obj",
+     "easy_cat_other"
+    ],
+    "require": []
+   },
+   "n": 51,
+   "n_fam": 12,
+   "n_suspect_in_cell": 0,
+   "point": {
+    "median_ape": 13.044476129539495,
+    "mean_ape": 15.862988729056804,
+    "p90_ape": 35.4217096186006,
+    "median_signed": -7.713909419580133
+   },
+   "ci": {
+    "mean_ape": [
+     10.451497471571905,
+     22.126412779995462
+    ],
+    "median_ape": [
+     6.071047410196151,
+     25.17084836707554
+    ],
+    "p90_ape": [
+     21.95473886100653,
+     36.902282157963626
+    ],
+    "median_signed": [
+     -24.7893530739794,
+     -3.118698876056525
+    ]
+   }
+  },
+  {
+   "id": "easy|EASY-DEV categories (every pool object in them)|with_suspect|kcal_S",
+   "table": "easy",
+   "label": "EASY-DEV categories (every pool object in them)",
+   "line": "with_suspect",
+   "measure": "kcal_S",
+   "filter": {
+    "col": "g_easy",
+    "vals": [
+     "easy_obj",
+     "easy_cat_other"
+    ],
+    "require": []
+   },
+   "n": 57,
+   "n_fam": 12,
+   "n_suspect_in_cell": 6,
+   "point": {
+    "median_ape": 13.044476129539495,
+    "mean_ape": 20.673289684975114,
+    "p90_ape": 36.088234813509175,
+    "median_signed": -7.055544352037457
+   },
+   "ci": {
+    "mean_ape": [
+     11.816909964669014,
+     32.4029391266476
+    ],
+    "median_ape": [
+     6.813222266279373,
+     24.7893530739794
+    ],
+    "p90_ape": [
+     23.90534354510965,
+     100.38193165816546
+    ],
+    "median_signed": [
+     -15.889500915383238,
+     -0.5058353023840056
+    ]
+   }
+  },
+  {
+   "id": "easy|of these: MAIN's EASY-DEV objects (by id)|primary|mass_S",
+   "table": "easy",
+   "label": "of these: MAIN's EASY-DEV objects (by id)",
+   "line": "primary",
+   "measure": "mass_S",
+   "filter": {
+    "col": "g_easy",
+    "vals": [
+     "easy_obj"
+    ],
+    "require": []
+   },
+   "n": 24,
+   "n_fam": 11,
+   "n_suspect_in_cell": 0,
+   "point": {
+    "median_ape": 7.3803777719942065,
+    "mean_ape": 14.483088307930615,
+    "p90_ape": 31.066986247406902,
+    "median_signed": -2.7961643465683585
+   },
+   "ci": {
+    "mean_ape": [
+     7.684381398920033,
+     20.95677408433307
+    ],
+    "median_ape": [
+     4.1286162626776575,
+     27.46049633877343
+    ],
+    "p90_ape": [
+     23.763174165608422,
+     34.998079433912146
+    ],
+    "median_signed": [
+     -27.46049633877343,
+     3.9063952631505527
+    ]
+   }
+  },
+  {
+   "id": "easy|of these: MAIN's EASY-DEV objects (by id)|with_suspect|mass_S",
+   "table": "easy",
+   "label": "of these: MAIN's EASY-DEV objects (by id)",
+   "line": "with_suspect",
+   "measure": "mass_S",
+   "filter": {
+    "col": "g_easy",
+    "vals": [
+     "easy_obj"
+    ],
+    "require": []
+   },
+   "n": 27,
+   "n_fam": 12,
+   "n_suspect_in_cell": 3,
+   "point": {
+    "median_ape": 7.7420338530103106,
+    "mean_ape": 19.409659262091257,
+    "p90_ape": 32.51589416599637,
+    "median_signed": -3.0645715169488996
+   },
+   "ci": {
+    "mean_ape": [
+     9.228380469292425,
+     35.01827397724514
+    ],
+    "median_ape": [
+     4.130246206486888,
+     27.487097789024276
+    ],
+    "p90_ape": [
+     24.40785778088326,
+     138.03605375402992
+    ],
+    "median_signed": [
+     -25.97137623548271,
+     3.9063952631505527
+    ]
+   }
+  },
+  {
+   "id": "easy|of these: MAIN's EASY-DEV objects (by id)|primary|kcal100_S",
+   "table": "easy",
+   "label": "of these: MAIN's EASY-DEV objects (by id)",
+   "line": "primary",
+   "measure": "kcal100_S",
+   "filter": {
+    "col": "g_easy",
+    "vals": [
+     "easy_obj"
+    ],
+    "require": []
+   },
+   "n": 23,
+   "n_fam": 11,
+   "n_suspect_in_cell": 0,
+   "point": {
+    "median_ape": 8.571428571428575,
+    "mean_ape": 7.5274566228845625,
+    "p90_ape": 13.157894736842103,
+    "median_signed": -5.263157894736848
+   },
+   "ci": {
+    "mean_ape": [
+     4.381504992320661,
+     10.372912230133977
+    ],
+    "median_ape": [
+     2.8006369247245146,
+     12.82051282051282
+    ],
+    "p90_ape": [
+     9.189695550351301,
+     14.754098360655743
+    ],
+    "median_signed": [
+     -11.41025641025642,
+     0.0
+    ]
+   }
+  },
+  {
+   "id": "easy|of these: MAIN's EASY-DEV objects (by id)|with_suspect|kcal100_S",
+   "table": "easy",
+   "label": "of these: MAIN's EASY-DEV objects (by id)",
+   "line": "with_suspect",
+   "measure": "kcal100_S",
+   "filter": {
+    "col": "g_easy",
+    "vals": [
+     "easy_obj"
+    ],
+    "require": []
+   },
+   "n": 26,
+   "n_fam": 12,
+   "n_suspect_in_cell": 3,
+   "point": {
+    "median_ape": 6.917293233082711,
+    "mean_ape": 6.839192397167112,
+    "p90_ape": 13.157894736842103,
+    "median_signed": -4.975328947368424
+   },
+   "ci": {
+    "mean_ape": [
+     3.8216873990687628,
+     9.63821475375686
+    ],
+    "median_ape": [
+     2.316602316602301,
+     12.82051282051282
+    ],
+    "p90_ape": [
+     8.571428571428575,
+     14.754098360655743
+    ],
+    "median_signed": [
+     -9.999999999999998,
+     0.0
+    ]
+   }
+  },
+  {
+   "id": "easy|of these: MAIN's EASY-DEV objects (by id)|primary|kcal_S",
+   "table": "easy",
+   "label": "of these: MAIN's EASY-DEV objects (by id)",
+   "line": "primary",
+   "measure": "kcal_S",
+   "filter": {
+    "col": "g_easy",
+    "vals": [
+     "easy_obj"
+    ],
+    "require": []
+   },
+   "n": 23,
+   "n_fam": 11,
+   "n_suspect_in_cell": 0,
+   "point": {
+    "median_ape": 15.507907211352645,
+    "mean_ape": 19.74827950765984,
+    "p90_ape": 36.84777595096787,
+    "median_signed": -14.872315260391956
+   },
+   "ci": {
+    "mean_ape": [
+     12.439611996152857,
+     26.32895371581093
+    ],
+    "median_ape": [
+     6.701627243762676,
+     35.15250485313612
+    ],
+    "p90_ape": [
+     22.73281032830454,
+     37.78824758051325
+    ],
+    "median_signed": [
+     -35.15250485313612,
+     -4.686047306356161
+    ]
+   }
+  },
+  {
+   "id": "easy|of these: MAIN's EASY-DEV objects (by id)|with_suspect|kcal_S",
+   "table": "easy",
+   "label": "of these: MAIN's EASY-DEV objects (by id)",
+   "line": "with_suspect",
+   "measure": "kcal_S",
+   "filter": {
+    "col": "g_easy",
+    "vals": [
+     "easy_obj"
+    ],
+    "require": []
+   },
+   "n": 26,
+   "n_fam": 12,
+   "n_suspect_in_cell": 3,
+   "point": {
+    "median_ape": 15.441657589429997,
+    "mean_ape": 24.41971123474626,
+    "p90_ape": 36.954602247520654,
+    "median_signed": -13.751336567557253
+   },
+   "ci": {
+    "mean_ape": [
+     13.983783261677779,
+     39.77866089190732
+    ],
+    "median_ape": [
+     9.138311386336396,
+     35.15250485313612
+    ],
+    "p90_ape": [
+     24.030241130980734,
+     151.18903405081772
+    ],
+    "median_signed": [
+     -29.942647535985813,
+     -4.673365200441504
+    ]
+   }
+  },
+  {
+   "id": "easy|all other categories|primary|mass_S",
+   "table": "easy",
+   "label": "all other categories",
+   "line": "primary",
+   "measure": "mass_S",
+   "filter": {
+    "col": "g_easy",
+    "vals": [
+     "rest"
+    ],
+    "require": []
+   },
+   "n": 114,
+   "n_fam": 24,
+   "n_suspect_in_cell": 0,
+   "point": {
+    "median_ape": 11.790299910558193,
+    "mean_ape": 14.1023656531148,
+    "p90_ape": 29.342327504141487,
+    "median_signed": -2.2868210915309604
+   },
+   "ci": {
+    "mean_ape": [
+     11.305519709487967,
+     17.282035254066603
+    ],
+    "median_ape": [
+     9.046957552940437,
+     14.48329326690654
+    ],
+    "p90_ape": [
+     23.21939229723423,
+     35.554536918930026
+    ],
+    "median_signed": [
+     -10.030826730577758,
+     3.361115871807785
+    ]
+   }
+  },
+  {
+   "id": "easy|all other categories|with_suspect|mass_S",
+   "table": "easy",
+   "label": "all other categories",
+   "line": "with_suspect",
+   "measure": "mass_S",
+   "filter": {
+    "col": "g_easy",
+    "vals": [
+     "rest"
+    ],
+    "require": []
+   },
+   "n": 126,
+   "n_fam": 25,
+   "n_suspect_in_cell": 12,
+   "point": {
+    "median_ape": 12.686593055273821,
+    "mean_ape": 15.69244394634932,
+    "p90_ape": 31.656156906202064,
+    "median_signed": -4.63640164500062
+   },
+   "ci": {
+    "mean_ape": [
+     12.969944956171055,
+     18.66019527586617
+    ],
+    "median_ape": [
+     10.089049505354808,
+     15.120343014309123
+    ],
+    "p90_ape": [
+     27.179662207066915,
+     36.67605761934399
+    ],
+    "median_signed": [
+     -11.581449548341771,
+     2.3649093527416953
+    ]
+   }
+  },
+  {
+   "id": "easy|all other categories|primary|kcal100_S",
+   "table": "easy",
+   "label": "all other categories",
+   "line": "primary",
+   "measure": "kcal100_S",
+   "filter": {
+    "col": "g_easy",
+    "vals": [
+     "rest"
+    ],
+    "require": []
+   },
+   "n": 113,
+   "n_fam": 24,
+   "n_suspect_in_cell": 0,
+   "point": {
+    "median_ape": 8.247422680412376,
+    "mean_ape": 12.820740199870542,
+    "p90_ape": 27.044025157232696,
+    "median_signed": 0.0
+   },
+   "ci": {
+    "mean_ape": [
+     7.64318232805129,
+     18.90231197609818
+    ],
+    "median_ape": [
+     2.06030773041081,
+     18.75
+    ],
+    "p90_ape": [
+     20.463320463320457,
+     53.51351351351351
+    ],
+    "median_signed": [
+     -8.247422680412376,
+     2.220446049250313e-14
+    ]
+   }
+  },
+  {
+   "id": "easy|all other categories|with_suspect|kcal100_S",
+   "table": "easy",
+   "label": "all other categories",
+   "line": "with_suspect",
+   "measure": "kcal100_S",
+   "filter": {
+    "col": "g_easy",
+    "vals": [
+     "rest"
+    ],
+    "require": []
+   },
+   "n": 125,
+   "n_fam": 25,
+   "n_suspect_in_cell": 12,
+   "point": {
+    "median_ape": 8.247422680412376,
+    "mean_ape": 11.993666476631107,
+    "p90_ape": 26.58355795148247,
+    "median_signed": 0.0
+   },
+   "ci": {
+    "mean_ape": [
+     7.054763989914069,
+     17.83275468306044
+    ],
+    "median_ape": [
+     1.187648456057011,
+     16.18877152549518
+    ],
+    "p90_ape": [
+     20.23346303501945,
+     53.51351351351351
+    ],
+    "median_signed": [
+     -8.247422680412376,
+     0.0
+    ]
+   }
+  },
+  {
+   "id": "easy|all other categories|primary|kcal_S",
+   "table": "easy",
+   "label": "all other categories",
+   "line": "primary",
+   "measure": "kcal_S",
+   "filter": {
+    "col": "g_easy",
+    "vals": [
+     "rest"
+    ],
+    "require": []
+   },
+   "n": 113,
+   "n_fam": 24,
+   "n_suspect_in_cell": 0,
+   "point": {
+    "median_ape": 18.226222848552055,
+    "mean_ape": 22.20716440224002,
+    "p90_ape": 43.29026227836992,
+    "median_signed": -7.471209327574946
+   },
+   "ci": {
+    "mean_ape": [
+     17.085189010010804,
+     27.70680436763072
+    ],
+    "median_ape": [
+     12.977650657228542,
+     29.490990142379516
+    ],
+    "p90_ape": [
+     34.396199987622175,
+     54.012997790465576
+    ],
+    "median_signed": [
+     -17.572909531231996,
+     6.889416911973701
+    ]
+   }
+  },
+  {
+   "id": "easy|all other categories|with_suspect|kcal_S",
+   "table": "easy",
+   "label": "all other categories",
+   "line": "with_suspect",
+   "measure": "kcal_S",
+   "filter": {
+    "col": "g_easy",
+    "vals": [
+     "rest"
+    ],
+    "require": []
+   },
+   "n": 125,
+   "n_fam": 25,
+   "n_suspect_in_cell": 12,
+   "point": {
+    "median_ape": 18.431742371953654,
+    "mean_ape": 22.882758856792734,
+    "p90_ape": 43.76955580337817,
+    "median_signed": -8.410508914954617
+   },
+   "ci": {
+    "mean_ape": [
+     18.206464629714738,
+     27.820502023051393
+    ],
+    "median_ape": [
+     13.569657004052926,
+     30.605951769895633
+    ],
+    "p90_ape": [
+     34.878327384184125,
+     54.012997790465576
+    ],
+    "median_signed": [
+     -17.66285649674161,
+     1.384477879158319
+    ]
+   }
+  },
+  {
+   "id": "nutr_table|local|primary|mass_S",
+   "table": "nutr_table",
+   "label": "local",
+   "line": "primary",
+   "measure": "mass_S",
+   "filter": {
+    "col": "nutr_table",
+    "vals": [
+     "local"
+    ],
+    "require": []
+   },
+   "n": 53,
+   "n_fam": 11,
+   "n_suspect_in_cell": 0,
+   "point": {
+    "median_ape": 6.890715635738376,
+    "mean_ape": 10.597565637785753,
+    "p90_ape": 27.414726847353545,
+    "median_signed": -0.7345355128869024
+   },
+   "ci": {
+    "mean_ape": [
+     6.263875148598928,
+     15.600395931230311
+    ],
+    "median_ape": [
+     2.4845055496786506,
+     15.102139818938797
+    ],
+    "p90_ape": [
+     17.291436466356235,
+     30.986871110272716
+    ],
+    "median_signed": [
+     -13.347781452238127,
+     2.076755210032566
+    ]
+   }
+  },
+  {
+   "id": "nutr_table|local|with_suspect|mass_S",
+   "table": "nutr_table",
+   "label": "local",
+   "line": "with_suspect",
+   "measure": "mass_S",
+   "filter": {
+    "col": "nutr_table",
+    "vals": [
+     "local"
+    ],
+    "require": []
+   },
+   "n": 57,
+   "n_fam": 11,
+   "n_suspect_in_cell": 4,
+   "point": {
+    "median_ape": 7.7420338530103106,
+    "mean_ape": 16.04804871446588,
+    "p90_ape": 29.124908481969676,
+    "median_signed": -0.6444422953601259
+   },
+   "ci": {
+    "mean_ape": [
+     7.4427653827412055,
+     29.144295197126564
+    ],
+    "median_ape": [
+     3.118698876056536,
+     16.462667143718257
+    ],
+    "p90_ape": [
+     17.87403654550193,
+     137.2258170446389
+    ],
+    "median_signed": [
+     -13.129490027200596,
+     2.6039352781092484
+    ]
+   }
+  },
+  {
+   "id": "nutr_table|local|primary|kcal100_S",
+   "table": "nutr_table",
+   "label": "local",
+   "line": "primary",
+   "measure": "kcal100_S",
+   "filter": {
+    "col": "nutr_table",
+    "vals": [
+     "local"
+    ],
+    "require": []
+   },
+   "n": 52,
+   "n_fam": 11,
+   "n_suspect_in_cell": 0,
+   "point": {
+    "median_ape": 10.000000000000009,
+    "mean_ape": 11.129609517082267,
+    "p90_ape": 20.463320463320468,
+    "median_signed": -9.285714285714286
+   },
+   "ci": {
+    "mean_ape": [
+     6.8065160860713325,
+     15.45673262957217
+    ],
+    "median_ape": [
+     4.6875,
+     14.754098360655743
+    ],
+    "p90_ape": [
+     12.82051282051282,
+     24.817518248175176
+    ],
+    "median_signed": [
+     -14.754098360655743,
+     -3.284671532846739
+    ]
+   }
+  },
+  {
+   "id": "nutr_table|local|with_suspect|kcal100_S",
+   "table": "nutr_table",
+   "label": "local",
+   "line": "with_suspect",
+   "measure": "kcal100_S",
+   "filter": {
+    "col": "nutr_table",
+    "vals": [
+     "local"
+    ],
+    "require": []
+   },
+   "n": 56,
+   "n_fam": 11,
+   "n_suspect_in_cell": 4,
+   "point": {
+    "median_ape": 9.999999999999998,
+    "mean_ape": 10.681808808016674,
+    "p90_ape": 20.463320463320468,
+    "median_signed": -8.571428571428575
+   },
+   "ci": {
+    "mean_ape": [
+     6.315171080744482,
+     15.134806291298249
+    ],
+    "median_ape": [
+     4.6875,
+     14.754098360655743
+    ],
+    "p90_ape": [
+     12.82051282051282,
+     24.817518248175165
+    ],
+    "median_signed": [
+     -14.754098360655743,
+     -3.284671532846717
+    ]
+   }
+  },
+  {
+   "id": "nutr_table|local|primary|kcal_S",
+   "table": "nutr_table",
+   "label": "local",
+   "line": "primary",
+   "measure": "kcal_S",
+   "filter": {
+    "col": "nutr_table",
+    "vals": [
+     "local"
+    ],
+    "require": []
+   },
+   "n": 52,
+   "n_fam": 11,
+   "n_suspect_in_cell": 0,
+   "point": {
+    "median_ape": 13.374086684559781,
+    "mean_ape": 17.56725806781949,
+    "p90_ape": 35.65320690594172,
+    "median_signed": -10.23935276815488
+   },
+   "ci": {
+    "mean_ape": [
+     10.918205784895912,
+     25.34711188681954
+    ],
+    "median_ape": [
+     7.055544352037457,
+     32.59897188265698
+    ],
+    "p90_ape": [
+     20.787631660059503,
+     36.96506626543206
+    ],
+    "median_signed": [
+     -32.12978815811587,
+     -5.467078459672125
+    ]
+   }
+  },
+  {
+   "id": "nutr_table|local|with_suspect|kcal_S",
+   "table": "nutr_table",
+   "label": "local",
+   "line": "with_suspect",
+   "measure": "kcal_S",
+   "filter": {
+    "col": "nutr_table",
+    "vals": [
+     "local"
+    ],
+    "require": []
+   },
+   "n": 56,
+   "n_fam": 11,
+   "n_suspect_in_cell": 4,
+   "point": {
+    "median_ape": 13.751336567557253,
+    "mean_ape": 22.660534339912967,
+    "p90_ape": 36.178487531755124,
+    "median_signed": -8.774410150645506
+   },
+   "ci": {
+    "mean_ape": [
+     12.683545369544763,
+     35.28606494554873
+    ],
+    "median_ape": [
+     7.378167744441122,
+     32.59897188265698
+    ],
+    "p90_ape": [
+     22.73281032830454,
+     151.31351194051615
+    ],
+    "median_signed": [
+     -31.660604433574758,
+     -5.387604160720317
+    ]
+   }
+  },
+  {
+   "id": "nutr_table|fndds|primary|mass_S",
+   "table": "nutr_table",
+   "label": "fndds",
+   "line": "primary",
+   "measure": "mass_S",
+   "filter": {
+    "col": "nutr_table",
+    "vals": [
+     "fndds"
+    ],
+    "require": []
+   },
+   "n": 113,
+   "n_fam": 25,
+   "n_suspect_in_cell": 0,
+   "point": {
+    "median_ape": 12.055130351628684,
+    "mean_ape": 14.962395377816762,
+    "p90_ape": 30.70866174217441,
+    "median_signed": -2.1687699118303483
+   },
+   "ci": {
+    "mean_ape": [
+     12.0233092745833,
+     18.167558051335707
+    ],
+    "median_ape": [
+     9.20119681967535,
+     15.38615761757054
+    ],
+    "p90_ape": [
+     27.156206557508824,
+     35.554536918930026
+    ],
+    "median_signed": [
+     -9.67873642611945,
+     3.177274820920273
+    ]
+   }
+  },
+  {
+   "id": "nutr_table|fndds|with_suspect|mass_S",
+   "table": "nutr_table",
+   "label": "fndds",
+   "line": "with_suspect",
+   "measure": "mass_S",
+   "filter": {
+    "col": "nutr_table",
+    "vals": [
+     "fndds"
+    ],
+    "require": []
+   },
+   "n": 127,
+   "n_fam": 26,
+   "n_suspect_in_cell": 14,
+   "point": {
+    "median_ape": 12.908104464129167,
+    "mean_ape": 16.33229538449915,
+    "p90_ape": 33.5251285349433,
+    "median_signed": -4.097534221147514
+   },
+   "ci": {
+    "mean_ape": [
+     13.545124308381604,
+     19.20850617424164
+    ],
+    "median_ape": [
+     10.24634892862819,
+     15.539170866522301
+    ],
+    "p90_ape": [
+     27.841715150981116,
+     36.60897360709239
+    ],
+    "median_signed": [
+     -11.142595443943526,
+     2.3649093527416953
+    ]
+   }
+  },
+  {
+   "id": "nutr_table|fndds|primary|kcal100_S",
+   "table": "nutr_table",
+   "label": "fndds",
+   "line": "primary",
+   "measure": "kcal100_S",
+   "filter": {
+    "col": "nutr_table",
+    "vals": [
+     "fndds"
+    ],
+    "require": []
+   },
+   "n": 112,
+   "n_fam": 25,
+   "n_suspect_in_cell": 0,
+   "point": {
+    "median_ape": 5.063291139240517,
+    "mean_ape": 10.86746415974488,
+    "p90_ape": 27.044025157232696,
+    "median_signed": 0.0
+   },
+   "ci": {
+    "mean_ape": [
+     5.802332857631307,
+     17.237422028653715
+    ],
+    "median_ape": [
+     2.220446049250313e-14,
+     11.524163568773238
+    ],
+    "p90_ape": [
+     18.75,
+     53.51351351351351
+    ],
+    "median_signed": [
+     -2.220446049250313e-14,
+     2.220446049250313e-14
+    ]
+   }
+  },
+  {
+   "id": "nutr_table|fndds|with_suspect|kcal100_S",
+   "table": "nutr_table",
+   "label": "fndds",
+   "line": "with_suspect",
+   "measure": "kcal100_S",
+   "filter": {
+    "col": "nutr_table",
+    "vals": [
+     "fndds"
+    ],
+    "require": []
+   },
+   "n": 126,
+   "n_fam": 26,
+   "n_suspect_in_cell": 14,
+   "point": {
+    "median_ape": 3.193003864144811,
+    "mean_ape": 10.060481372102728,
+    "p90_ape": 26.468441150044907,
+    "median_signed": 0.0
+   },
+   "ci": {
+    "mean_ape": [
+     5.328711844958094,
+     16.03198132831737
+    ],
+    "median_ape": [
+     1.1102230246251565e-14,
+     11.524163568773238
+    ],
+    "p90_ape": [
+     15.760869565217384,
+     53.51351351351351
+    ],
+    "median_signed": [
+     -1.1102230246251565e-14,
+     0.0
+    ]
+   }
+  },
+  {
+   "id": "nutr_table|fndds|primary|kcal_S",
+   "table": "nutr_table",
+   "label": "fndds",
+   "line": "primary",
+   "measure": "kcal_S",
+   "filter": {
+    "col": "nutr_table",
+    "vals": [
+     "fndds"
+    ],
+    "require": []
+   },
+   "n": 112,
+   "n_fam": 25,
+   "n_suspect_in_cell": 0,
+   "point": {
+    "median_ape": 17.66285649674161,
+    "mean_ape": 21.472540920610772,
+    "p90_ape": 43.42189614382672,
+    "median_signed": -6.489973822012246
+   },
+   "ci": {
+    "mean_ape": [
+     16.722397970444725,
+     26.876365747775296
+    ],
+    "median_ape": [
+     12.97795046805219,
+     25.316007309275058
+    ],
+    "p90_ape": [
+     33.75378445659235,
+     54.101095940178766
+    ],
+    "median_signed": [
+     -15.641704535389422,
+     6.889416911973701
+    ]
+   }
+  },
+  {
+   "id": "nutr_table|fndds|with_suspect|kcal_S",
+   "table": "nutr_table",
+   "label": "fndds",
+   "line": "with_suspect",
+   "measure": "kcal_S",
+   "filter": {
+    "col": "nutr_table",
+    "vals": [
+     "fndds"
+    ],
+    "require": []
+   },
+   "n": 126,
+   "n_fam": 26,
+   "n_suspect_in_cell": 14,
+   "point": {
+    "median_ape": 17.928999844016793,
+    "mean_ape": 21.98200354053609,
+    "p90_ape": 43.73355150436239,
+    "median_signed": -7.375640403620542
+   },
+   "ci": {
+    "mean_ape": [
+     17.68261585925281,
+     26.79025055304521
+    ],
+    "median_ape": [
+     13.569657004052926,
+     26.261684711148924
+    ],
+    "p90_ape": [
+     34.11576800773981,
+     54.012997790465576
+    ],
+    "median_signed": [
+     -15.682436850626122,
+     3.2908734386392524
+    ]
+   }
+  }
+ ],
+ "variance_split": {
+  "primary|mass_lnratio|family": {
+   "point": {
+    "mean": -0.05918390362074726,
+    "s2_between": 0.02161871625357152,
+    "s2_within": 0.015192215323715213,
+    "icc": 0.5872906587050573,
+    "naive_between_share": 0.6699089551437537,
+    "n": 166,
+    "groups": 36,
+    "families": 36
+   },
+   "ci": {
+    "mean": [
+     -0.11137042483759087,
+     -0.009869293536201192
+    ],
+    "s2_between": [
+     0.011866912758070778,
+     0.032055307492371975
+    ],
+    "s2_within": [
+     0.008866398818602586,
+     0.02305052475594906
+    ],
+    "icc": [
+     0.41622950728065744,
+     0.7117618700582962
+    ],
+    "naive_between_share": [
+     0.534168523549628,
+     0.7699216862703544
+    ]
+   },
+   "variable": "mass_lnratio",
+   "line": "primary",
+   "level": "family",
+   "description": "mass log error ln(shipped / true)"
+  },
+  "primary|mass_lnratio|category": {
+   "point": {
+    "mean": -0.05918390362074726,
+    "s2_between": 0.02161871625357152,
+    "s2_within": 0.015192215323715213,
+    "icc": 0.5872906587050573,
+    "naive_between_share": 0.6699089551437537,
+    "n": 166,
+    "groups": 36,
+    "families": 36
+   },
+   "ci": {
+    "mean": [
+     -0.11137042483759087,
+     -0.009869293536201192
+    ],
+    "s2_between": [
+     0.011866912758070778,
+     0.032055307492371975
+    ],
+    "s2_within": [
+     0.008866398818602586,
+     0.02305052475594906
+    ],
+    "icc": [
+     0.41622950728065744,
+     0.7117618700582962
+    ],
+    "naive_between_share": [
+     0.534168523549628,
+     0.7699216862703544
+    ]
+   },
+   "variable": "mass_lnratio",
+   "line": "primary",
+   "level": "category",
+   "description": "mass log error ln(shipped / true)"
+  },
+  "primary|ln_d_true|family": {
+   "point": {
+    "mean": -0.3407721917363714,
+    "s2_between": 0.13138799661687445,
+    "s2_within": 0.015192215323715202,
+    "icc": 0.8963556190662847,
+    "naive_between_share": 0.9164374828075051,
+    "n": 166,
+    "groups": 36,
+    "families": 36
+   },
+   "ci": {
+    "mean": [
+     -0.4674508722316677,
+     -0.2226391229510404
+    ],
+    "s2_between": [
+     0.07041918580717056,
+     0.18878688361767898
+    ],
+    "s2_within": [
+     0.008866398818602537,
+     0.02305052475594906
+    ],
+    "icc": [
+     0.8037358983739107,
+     0.9441881572839068
+    ],
+    "naive_between_share": [
+     0.8428856981332203,
+     0.9551748966079937
+    ]
+   },
+   "variable": "ln_d_true",
+   "line": "primary",
+   "level": "family",
+   "description": "ln true density"
+  },
+  "primary|ln_d_true|category": {
+   "point": {
+    "mean": -0.3407721917363714,
+    "s2_between": 0.13138799661687445,
+    "s2_within": 0.015192215323715202,
+    "icc": 0.8963556190662847,
+    "naive_between_share": 0.9164374828075051,
+    "n": 166,
+    "groups": 36,
+    "families": 36
+   },
+   "ci": {
+    "mean": [
+     -0.4674508722316677,
+     -0.2226391229510404
+    ],
+    "s2_between": [
+     0.07041918580717056,
+     0.18878688361767898
+    ],
+    "s2_within": [
+     0.008866398818602537,
+     0.02305052475594906
+    ],
+    "icc": [
+     0.8037358983739107,
+     0.9441881572839068
+    ],
+    "naive_between_share": [
+     0.8428856981332203,
+     0.9551748966079937
+    ]
+   },
+   "variable": "ln_d_true",
+   "line": "primary",
+   "level": "category",
+   "description": "ln true density"
+  },
+  "with_suspect|mass_lnratio|family": {
+   "point": {
+    "mean": -0.05857110372530745,
+    "s2_between": 0.02429463258159571,
+    "s2_within": 0.03026114506606589,
+    "icc": 0.44531731796580926,
+    "naive_between_share": 0.5493936228258588,
+    "n": 184,
+    "groups": 37,
+    "families": 37
+   },
+   "ci": {
+    "mean": [
+     -0.11575156641780722,
+     -0.0027443715676862203
+    ],
+    "s2_between": [
+     0.012641675675340674,
+     0.0364006523501741
+    ],
+    "s2_within": [
+     0.015977387498937713,
+     0.05015057326012816
+    ],
+    "icc": [
+     0.29867497456246916,
+     0.59042503416785
+    ],
+    "naive_between_share": [
+     0.43077807401276746,
+     0.6668099372867913
+    ]
+   },
+   "variable": "mass_lnratio",
+   "line": "with_suspect",
+   "level": "family",
+   "description": "mass log error ln(shipped / true)"
+  },
+  "with_suspect|mass_lnratio|category": {
+   "point": {
+    "mean": -0.05857110372530745,
+    "s2_between": 0.02429463258159571,
+    "s2_within": 0.03026114506606589,
+    "icc": 0.44531731796580926,
+    "naive_between_share": 0.5493936228258588,
+    "n": 184,
+    "groups": 37,
+    "families": 37
+   },
+   "ci": {
+    "mean": [
+     -0.11575156641780722,
+     -0.0027443715676862203
+    ],
+    "s2_between": [
+     0.012641675675340674,
+     0.0364006523501741
+    ],
+    "s2_within": [
+     0.015977387498937713,
+     0.05015057326012816
+    ],
+    "icc": [
+     0.29867497456246916,
+     0.59042503416785
+    ],
+    "naive_between_share": [
+     0.43077807401276746,
+     0.6668099372867913
+    ]
+   },
+   "variable": "mass_lnratio",
+   "line": "with_suspect",
+   "level": "category",
+   "description": "mass log error ln(shipped / true)"
+  },
+  "with_suspect|ln_d_true|family": {
+   "point": {
+    "mean": -0.3415559132328488,
+    "s2_between": 0.11248588114898893,
+    "s2_within": 0.030261145066065864,
+    "icc": 0.7880085780527848,
+    "naive_between_share": 0.8262722590694938,
+    "n": 184,
+    "groups": 37,
+    "families": 37
+   },
+   "ci": {
+    "mean": [
+     -0.4595702136016907,
+     -0.2326640149471661
+    ],
+    "s2_between": [
+     0.061816581324526644,
+     0.16128214221950735
+    ],
+    "s2_within": [
+     0.015977387498937727,
+     0.05015057326012811
+    ],
+    "icc": [
+     0.6270620619548366,
+     0.8793519283783608
+    ],
+    "naive_between_share": [
+     0.6965267404222893,
+     0.9009929193962372
+    ]
+   },
+   "variable": "ln_d_true",
+   "line": "with_suspect",
+   "level": "family",
+   "description": "ln true density"
+  },
+  "with_suspect|ln_d_true|category": {
+   "point": {
+    "mean": -0.3415559132328488,
+    "s2_between": 0.11248588114898893,
+    "s2_within": 0.030261145066065864,
+    "icc": 0.7880085780527848,
+    "naive_between_share": 0.8262722590694938,
+    "n": 184,
+    "groups": 37,
+    "families": 37
+   },
+   "ci": {
+    "mean": [
+     -0.4595702136016907,
+     -0.2326640149471661
+    ],
+    "s2_between": [
+     0.061816581324526644,
+     0.16128214221950735
+    ],
+    "s2_within": [
+     0.015977387498937727,
+     0.05015057326012811
+    ],
+    "icc": [
+     0.6270620619548366,
+     0.8793519283783608
+    ],
+    "naive_between_share": [
+     0.6965267404222893,
+     0.9009929193962372
+    ]
+   },
+   "variable": "ln_d_true",
+   "line": "with_suspect",
+   "level": "category",
+   "description": "ln true density"
+  }
+ },
+ "measures": {
+  "mass_S": [
+   "mass_ship",
+   "mass_g",
+   [],
+   "shipped rule: mass at true volume and true name"
+  ],
+  "mass_S_onF": [
+   "mass_ship",
+   "mass_g",
+   [
+    "F_mass"
+   ],
+   "shipped rule on the objects where line F is defined"
+  ],
+  "mass_F": [
+   "F_mass",
+   "mass_g",
+   [],
+   "line F: mean density of the other objects of the category"
+  ],
+  "mass_K": [
+   "K_mass",
+   "mass_g",
+   [],
+   "line K: one constant density (median of the other families)"
+  ],
+  "kcal100_S": [
+   "nutr_kcal100",
+   "kcal100_own",
+   [],
+   "shipped kcal per 100 g for the true name"
+  ],
+  "kcal_S": [
+   "kcal_ship",
+   "kcal",
+   [],
+   "kcal at true volume (shipped mass x shipped kcal per 100 g)"
+  ],
+  "kcal_truemass": [
+   "kcal_truemass",
+   "kcal",
+   [],
+   "kcal at the true mass with the shipped kcal per 100 g (the lookup alone)"
+  ]
+ }
+}
