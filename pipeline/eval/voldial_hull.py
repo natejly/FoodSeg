@@ -246,6 +246,9 @@ def item_f7(call: dict, frame_idx: list[int], masks: dict, ids: list[int], cfg: 
     out["carve_count_matches_pipeline"] = bool(int(keep_carve.sum()) == info.get("carve_voxels"))
     votes, vinfo = silhouette_votes(X, views, mask_of, d_list, float(cfg.get("rgb_w", FULL_RGB_W)))
     out.update(n_views_used=vinfo["n_used"], in_image_mean=vinfo["in_image_mean"])
+    # alignment diagnostic (poses, intrinsics, frame order and masks agree): the share of the item's own cloud points, in the images where they lie, that fall OUTSIDE the mask dilated by the largest d
+    pv, pinfo = silhouette_votes(np.asarray(call["item_pts"], float), views, mask_of, [max(d_list)], float(cfg.get("rgb_w", FULL_RGB_W)))
+    out["pts_outside_frac"] = float(pv.sum()) / max(len(call["item_pts"]) * pinfo["in_image_mean"] * max(pinfo["n_used"], 1), 1.0)
 
     def own_fn(idx):
         if owner is None or item_id is None:
@@ -295,7 +298,8 @@ class HullRun:
         self.keeps: dict = {}                 # pipeline item id -> {(variant, i_d, i_m): bool keep}
         self.budget: dict = {}                # filled by budget_patch: pipeline item id -> {(variant, 'dXmY'): component budget}; 'error' / 'tb' when the extra part failed
         self.error: str | None = None
-        self.seconds = 0.0
+        self.seconds = 0.0                    # compute(): the silhouette part
+        self.budget_seconds = 0.0             # budget_patch: the extra budget rows of the H volumes
 
     def install(self):
         import foodscan.run_meal as RM
@@ -384,6 +388,7 @@ def budget_patch(run: HullRun, store: dict):
             row = orig_ib(cap, truth, others, own_id, to_gt, from_gt, dish_rel, scalars, *a, **k)
         finally:
             T.fractions = orig_fr
+        t_h = time.time()
         try:
             cid = int(cap.get("id", -1))
             keeps = run.keeps.get(cid)
@@ -403,6 +408,7 @@ def budget_patch(run: HullRun, store: dict):
             store["tb"] = traceback.format_exc()[-800:]
         finally:
             T.fractions = orig_fr
+            run.budget_seconds += time.time() - t_h
         return row
 
     B.item_budget = item_budget
@@ -418,7 +424,7 @@ def flat_columns(f7: dict | None, prefix: str = "h_") -> dict:
     if not f7:
         return {}
     out: dict = {}
-    for k in ("n_views", "n_views_used", "n_cand", "cell_ml", "cand_ml", "carve_ml", "margin_mm", "min_votes", "in_image_mean"):
+    for k in ("n_views", "n_views_used", "n_cand", "cell_ml", "cand_ml", "carve_ml", "margin_mm", "min_votes", "in_image_mean", "pts_outside_frac"):
         if k in f7 and f7[k] is not None:
             out[f"{prefix}{k}"] = float(f7[k])
     for var, d in (f7.get("vol") or {}).items():

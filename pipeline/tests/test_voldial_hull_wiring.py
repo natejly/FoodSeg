@@ -154,3 +154,37 @@ def test_the_collector_flattens_f7_columns_and_the_budget_table(fake, hull_fake,
     V.run_cell(_cell(scene="s998052"), KNOBS, only_off, fake.tmp / "w")
     VC.main(["--root", str(only_off), "--out-prefix", str(tmp_path / "col_off")])
     assert not (tmp_path / "col_off_hullbudget.csv").exists() and not any(c.startswith("h_") for c in pd.read_csv(tmp_path / "col_off_items.csv").columns)
+
+
+def test_the_identity_check_compares_exactly_and_ignores_the_f7_columns():
+    import numpy as np
+    import pandas as pd
+
+    from eval import voldial_hull_identity as HI
+    ref = pd.DataFrame({"celltag": ["a", "a", "b"], "scene": ["s1", "s1", "s2"], "item_id": [1, 2, 1], "v_stock": [1.5, 2.5, np.nan], "gate_why": ["x", "y", "z"], "b_top": [0.1, 0.2, 0.3]})
+    new = ref.copy()
+    new["h_only_d2m1_ml"] = [9.0, 8.0, 7.0]                                                    # F7 columns are not compared
+    assert HI.compare(new, ref)["pass"] is True
+    bad = new.copy()
+    bad.loc[1, "v_stock"] = 2.5 + 1e-12
+    r = HI.compare(bad, ref)
+    assert r["pass"] is False and r["different_columns"]["v_stock"]["n_different"] == 1
+    bad = new.copy()
+    bad.loc[0, "gate_why"] = "other"
+    assert HI.compare(bad, ref)["pass"] is False and "gate_why" in HI.compare(bad, ref)["different_columns"]
+    r = HI.compare(new.iloc[:2], ref)
+    assert r["pass"] is False and r["n_rows_only_b"] == 1
+    timed = new.assign(x_s_rf_timing_fit_solve_s=[1.0, 2.0, 3.0], x_s_rf_total_s=[1.0, 2.0, 3.0])
+    ref2 = ref.assign(x_s_rf_timing_fit_solve_s=[1.1, 2.1, 3.1], x_s_rf_total_s=[5.0, 5.0, 5.0])
+    r = HI.compare(timed, ref2)
+    assert r["pass"] is True and r["ignored_columns"] == ["x_s_rf_timing_fit_solve_s", "x_s_rf_total_s"]           # wall-clock readings of the solver are listed, not compared
+    extra = new.assign(new_col=1.0)
+    r = HI.compare(extra, ref)
+    assert r["pass"] is True and r["columns_only_a"] == ["new_col"]                            # reported, not a numerical difference
+
+
+def test_the_shipped_spec_files_load():
+    root = Path(__file__).resolve().parents[2] / "results/voldial/f7"
+    assert HU.load_cfg(str(root / "hull_default.json")) == HU.load_cfg(None)
+    assert HU.load_cfg(str(root / "hull_free.json"))["free"] is True and HU.load_cfg(str(root / "hull_free.json"))["budget"] is True
+    assert HU.load_cfg(str(root / "hull_nobudget.json"))["budget"] is False and HU.load_cfg(str(root / "hull_nobudget.json"))["free"] is False

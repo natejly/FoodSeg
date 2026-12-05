@@ -270,8 +270,8 @@ def run_cell(cell: C.Cell, knobs_defs: dict, out_root: Path, work: Path | None =
                "budget_scene": binfo1, "budget_scene_carve": binfo2, "seconds": round(time.time() - t0, 1)}
         if hull is not None:
             h1, h2 = rec1.get("hull"), (rec2 or {}).get("hull")
-            res["hull_info"] = {"seconds_run1": getattr(h1, "seconds", None), "error_run1": getattr(h1, "error", None), "budget_error_run1": (getattr(h1, "budget", None) or {}).get("error"),
-                                "seconds_run2": getattr(h2, "seconds", None), "error_run2": getattr(h2, "error", None), "budget_error_run2": (getattr(h2, "budget", None) or {}).get("error")}
+            res["hull_info"] = {"seconds_run1": getattr(h1, "seconds", None), "budget_seconds_run1": round(getattr(h1, "budget_seconds", 0.0), 1), "error_run1": getattr(h1, "error", None), "budget_error_run1": (getattr(h1, "budget", None) or {}).get("error"),
+                                "seconds_run2": getattr(h2, "seconds", None), "budget_seconds_run2": round(getattr(h2, "budget_seconds", 0.0), 1), "error_run2": getattr(h2, "error", None), "budget_error_run2": (getattr(h2, "budget", None) or {}).get("error")}
     except Exception as e:                                                                    # noqa: BLE001
         res = {**head, "error": repr(e), "tb": traceback.format_exc()[-1500:], "seconds": round(time.time() - t0, 1)}
     finally:

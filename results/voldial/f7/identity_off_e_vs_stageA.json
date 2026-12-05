@@ -1,0 +1,24 @@
+{
+ "label": "off_e vs stage A items_gate_e2.csv",
+ "rows_a": 29,
+ "rows_b": 29,
+ "duplicate_keys_a": 0,
+ "duplicate_keys_b": 0,
+ "rows_only_a": [],
+ "rows_only_b": [],
+ "n_rows_only_a": 0,
+ "n_rows_only_b": 0,
+ "ignored_columns": [
+  "x_s_rf_timing_fit_solve_s",
+  "x_s_rf_timing_check_s",
+  "x_s_rf_timing_final_solve_s",
+  "x_s_rf_total_s"
+ ],
+ "columns_only_a": [],
+ "columns_only_b": [],
+ "n_shared_columns": 230,
+ "n_rows_compared": 29,
+ "different_columns": {},
+ "n_f7_columns_a": 0,
+ "pass": true
+}

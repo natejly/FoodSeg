@@ -323,3 +323,22 @@ def test_pose_misalignment_erodes_m1_more_than_m3():
     for m in S.M_VOTES:
         assert ero[(2.0, m)] >= ero[(4.0, m)] >= ero[(8.0, m)], (m, ero)
     print("pose misalignment 1 mm rms, sphere T6 (bias % of the true volume with / without the misalignment):", {f"d{d:g}m{m}": (round(a, 2), round(b, 2)) for (d, m), (a, b) in table.items()})
+
+
+def test_the_alignment_diagnostic_sees_a_frame_shift_of_the_masks():
+    """The share of the item's own surface points that fall outside the mask dilated by 8 pixels is 0 when poses, frame order and masks agree and clearly positive when the masks are one frame off (an asymmetric body: the box;
+    a sphere looks the same from every side and cannot show it)."""
+    sh = S.Box()
+    rng = np.random.default_rng(0)
+    P = np.concatenate([np.stack([rng.uniform(-sh.a / 2, sh.a / 2, 4000), rng.uniform(-sh.b / 2, sh.b / 2, 4000), np.full(4000, z)], 1) for z in (0.0, sh.height)]
+                       + [np.stack([rng.uniform(-sh.a / 2, sh.a / 2, 4000), np.full(4000, sgn * sh.b / 2), rng.uniform(0, sh.height, 4000)], 1) for sgn in (-1, 1)]
+                       + [np.stack([np.full(4000, sgn * sh.a / 2), rng.uniform(-sh.b / 2, sh.b / 2, 4000), rng.uniform(0, sh.height, 4000)], 1) for sgn in (-1, 1)])
+    P = P @ sh._R.T
+    Ts = S.cameras("T6", sh.centre)
+    masks = _masks("box", "T6")
+    views = _views(Ts)
+    n = len(Ts)
+    for shift, expect_positive in ((0, False), (1, True)):
+        v, info = H.silhouette_votes(P, views, lambda k: masks[(k + shift) % n], [8.0])
+        frac = float(v.sum()) / (len(P) * info["in_image_mean"] * info["n_used"])
+        assert (frac > 0.02) == expect_positive, (shift, frac)
