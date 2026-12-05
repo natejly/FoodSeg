@@ -196,3 +196,12 @@ Changed (2), the order and the population of the matched-pose report of A1 (3): 
 7. Comparisons at a limit ('not worse by more than 1.0 point', 'within 0.5 points', grid ties: the earliest grid point within 1e-9 of the minimum) are inclusive with a tolerance of 1e-9.
 
 8. Completeness. The fit refuses to run unless the three sealed cells hold the same 285 scenes, the train cells hold exactly the scenes of the train set's accepted list with its done marker present, the collector reports list no missing cell, and error cells are listed in the row summary. The identity gate of section 0.10 must have passed for every set that is used.
+
+**Note A5 (2026-12-05, planner, before any fit, selection or table; recorded by the stage-4 worker at 00:57 CST on the planner's instruction, after the train capture had closed; it confirms the five readings that section 2.7 left open, as implemented, and changes no rule, grid or reading of the code).**
+
+1. After a guard failure the 0.5-point window (A4 (1)) is formed again from the best REMAINING score: confirmed.
+2. When no candidate is left, the HOLD stage scores P0 and P2 only: confirmed.
+3. The done marker of the train capture must begin with COMPLETE: confirmed, and it does. The controller of the train capture (track MAIN/traindev) ended FINAL_CHECKS_FAILED on one scene, s994350 (its stock scan was rewritten after the T2 capture by a repeated generation attempt); that scene is excluded as a failure, and a manual final chain of MAIN/traindev (CPU jobs 35788264 to 35788271) wrote `ctl/DONE` beginning with COMPLETE (accepted 127, both captures pass 118; the two numbers are those of the file, read at 00:56 CST) and `lists/FINAL_OK`. The train set of this study is the list `lists/train_plates_both.txt` of that final chain (118 lines at 00:56 CST).
+4. The 5 % rule of A4 (5) counts all rows of one condition (RF, G, C0) of the other session's table: confirmed.
+5. Guard 1 cannot pass on a table that has no item of 80 mL or more: confirmed. If that happens on the FIT tables, the worker stops and reports; nothing is decided.
+6. For the record: the planner read the other session's size-stratified delivery (PAR/posereal, entry of `COORDINATION.md` of 2026-12-04 23:18 CST) after A4 was committed (22:52 CST) and before the fit; no rule was changed after reading it.
