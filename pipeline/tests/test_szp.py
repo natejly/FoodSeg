@@ -385,6 +385,11 @@ def test_meta_join_on_the_committed_summaries_and_the_hold_flag():
     bad.loc[4, "scored"] = True
     with pytest.raises(KeyError):
         SM.join_meta(bad, meta, hold)
+    wide = items.copy()                                                                           # the collector's rows already have empty family / category / mesh / recipe columns
+    for c in ("family", "category", "mesh", "recipe"):
+        wide[c] = ""
+    out = SM.join_meta(wide, meta, hold)
+    assert list(out.columns).count("family") == 1 and list(out["family"][:2]) == ["Green_Bean+Green_beans", "Edamame"] and list(out["recipe"][:1]) == ["v1"]
 
 
 def test_real_cells_frame_for_the_real_guard(tmp_path):

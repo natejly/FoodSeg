@@ -56,7 +56,7 @@ def hold_list(repo: Path = REPO) -> list[str]:
 
 def join_meta(items: pd.DataFrame, meta: dict, hold: list[str]) -> pd.DataFrame:
     """Add family / category / mesh / ... and `hold` to the collected items by (set, scene, item_id).  Scored rows without metadata raise; unscored rows keep NaN."""
-    it = items.copy()
+    it = items.drop(columns=[c for c in COLS + ["hold"] if c in items.columns])            # the collector's empty family / category / mesh / recipe columns (no manifest was read) are replaced
     rows, missing = [], []
     for st, sc, iid, scored in zip(it["set"], it["scene"], it["item_id"].astype(int), it["scored"].astype(bool)):
         m = meta.get(st, {}).get((sc, iid))
