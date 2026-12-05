@@ -1,0 +1,132 @@
+"""voldial_r2a_md: render the tables of round 2a (the CSVs written by tools.voldial_r2a_run) as one markdown report.  pandas only.
+
+    python -m tools.voldial_r2a_md results/voldial/round2a/tables results/voldial/round2a/round2a_report.md [--title TEXT]
+
+Every number in the report is copied from a CSV of the tables directory (named under each table).
+"""
+from __future__ import annotations
+
+import argparse
+import json
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+from eval.voldial_score import md_table
+
+CTX_ORDER = ["T0", "T2", "T6", "T0plane+T6carve", "T0plane+T6gate", "T0plane+T2plane"]
+FAM_ORDER = ["F2", "F9", "BL", "TS", "F34", "P3", "P5", "F5", "F5F34"]
+FAM_TEXT = {"F2": "F2 estimator", "F9": "F9 underside k", "BL": "blend plane + carve", "TS": "two-scan blend", "F34": "F3 x F4 (offline)", "P3": "P3 tau", "P5": "P5 h", "F5": "F5 margin x votes", "F5F34": "F5 x F3 x F4"}
+
+
+def f1(x) -> str:
+    return "" if x is None or (isinstance(x, float) and not np.isfinite(x)) else f"{x:.1f}"
+
+
+def ci(x, lo, hi) -> str:
+    return "" if pd.isna(x) else f"{x:.1f} [{lo:.1f}, {hi:.1f}]"
+
+
+def sd(x, lo, hi) -> str:
+    """A paired difference with its interval; '*' when the interval excludes 0."""
+    if pd.isna(x):
+        return ""
+    star = "" if lo <= 0 <= hi else " *"
+    return f"{x:+.1f} [{lo:+.1f}, {hi:+.1f}]{star}"
+
+
+def yn(x) -> str:
+    return "" if pd.isna(x) else ("yes" if bool(x) else "no")
+
+
+def families_table(f: pd.DataFrame, g3: pd.DataFrame | None, masks: str, pop: str, ctxs=None) -> pd.DataFrame:
+    d = f[(f["masks"] == masks) & (f["pop"] == pop)]
+    rows = []
+    g3m = {} if g3 is None or not len(g3) else g3.set_index("config")["g3"].to_dict()
+    for ctx in (ctxs or CTX_ORDER):
+        for fam in FAM_ORDER:
+            r = d[(d["context"] == ctx) & (d["family"] == fam)]
+            if not len(r):
+                continue
+            r = r.iloc[0]
+            if "+" in ctx:
+                vs_plane = "first: " + sd(r["d_plane_first"], r["d_plane_first_lo"], r["d_plane_first_hi"]) + " / later: " + sd(r["d_plane_later"], r["d_plane_later_lo"], r["d_plane_later_hi"])
+            else:
+                vs_plane = sd(r["d_plane"], r["d_plane_lo"], r["d_plane_hi"])
+            rows.append({"context": ctx, "family": FAM_TEXT[fam], "best (in-sample, rule of 0.7)": r["best"], "const": int(r["changes"]), "score [95 %]": ci(r["score"], r["score_lo"], r["score_hi"]),
+                         "ip / v3b": f"{r['median_ip']:.1f} / {r['median_v3b']:.1f}", "signed ip / v3b": f"{r['signed_ip']:+.1f} / {r['signed_v3b']:+.1f}",
+                         "vs gate": sd(r["d_gate"], r["d_gate_lo"], r["d_gate_hi"]), "vs plane": vs_plane,
+                         "LOCO [95 %]": ci(r["loco_score"], r["loco_lo"], r["loco_hi"]), "LOCO vs gate": sd(r["loco_d_gate"], r["loco_d_gate_lo"], r["loco_d_gate_hi"]),
+                         "G1 / G2 (in-sample)": f"{yn(r['g1'])} / {yn(r['g2'])}", "G1 / G2 (LOCO)": f"{yn(r['loco_g1'])} / {yn(r['loco_g2'])}", "G3 (real)": ("" if r["best"] not in g3m or pd.isna(g3m[r["best"]]) else yn(g3m[r["best"]])),
+                         "grid edge": "" if pd.isna(r["edges"]) else str(r["edges"]), "folds at stock / 21": f"{int(r['folds_stock'])}"})
+    return pd.DataFrame(rows).fillna("")
+
+
+def rank_tables(rk: pd.DataFrame, masks: str, pop: str, top: int = 8) -> dict[str, pd.DataFrame]:
+    out = {}
+    d = rk[(rk["masks"] == masks) & (rk["pop"] == pop)]
+    for ctx in CTX_ORDER:
+        r = d[d["context"] == ctx].sort_values("rank", key=lambda s: s.replace(0, 10 ** 6)).head(top + 3)
+        if not len(r):
+            continue
+        out[ctx] = pd.DataFrame({"rank": r["rank"], "configuration": r["config"], "families": r["family"], "const": r["changes"], "score [95 %]": [ci(a, b, c) for a, b, c in zip(r["score"], r["score_lo"], r["score_hi"])],
+                                 "ip / v3b": [f"{a:.1f} / {b:.1f}" for a, b in zip(r["median_ip"], r["median_v3b"])], "signed ip / v3b": [f"{a:+.1f} / {b:+.1f}" for a, b in zip(r["signed_ip"], r["signed_v3b"])],
+                                 "p90 ip / v3b": [f"{a:.0f} / {b:.0f}" for a, b in zip(r["p90_ip"], r["p90_v3b"])], "G1": [yn(x) for x in r["g1"]], "G2": [yn(x) for x in r["g2"]],
+                                 "rule (guarded / not)": [f"{int(a)} / {int(b)}" for a, b in zip(r["rule_guarded"], r["rule_unguarded"])]})
+    return out
+
+
+def main(argv=None) -> None:
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("tables", type=Path)
+    ap.add_argument("out", type=Path)
+    ap.add_argument("--title", default="Round 2a: tuning the existing estimators on DEV (docs/VOL_DIAL.md A4)")
+    a = ap.parse_args(argv)
+    T = a.tables
+    f = pd.read_csv(T / "families_best.csv")
+    rk = pd.read_csv(T / "ranked.csv")
+    g3 = pd.read_csv(T / "g3.csv") if (T / "g3.csv").exists() and (T / "g3.csv").stat().st_size > 5 else None
+    ident = json.loads((T / "identity.json").read_text()) if (T / "identity.json").exists() else {}
+    meta = json.loads((T / "meta.json").read_text()) if (T / "meta.json").exists() else {}
+    out = [f"# {a.title}\n", "Scores are the worse of the two sensors' median APE in % (rung B); intervals are 95 % category-cluster bootstrap (B = 10 000, the same draws for every configuration); `*` = the paired interval excludes 0; "
+          "LOCO = leave-one-category-out score of the rule applied inside the family; `const` = changed constants (docs/VOL_DIAL.md A4 readings item 6).\n"]
+    out.append("## 0. Identity and verification gates (`identity.json`)\n\n```json\n" + json.dumps({k: v for k, v in ident.items() if k != "offline_identity_at_stock"}, indent=1, default=float)[:6000] + "\n```\n")
+    if "offline_identity_at_stock" in ident:
+        out.append(f"Offline identity at stock on every row (GT and SAM, three captures): ok = {ident.get('offline_identity_ok')}.\n")
+    out.append("Contexts built: " + json.dumps({k: v for k, v in meta.get("contexts_gt", {}).items()}, default=str)[:1500] + "\n")
+    n = 1
+    for masks in ("gt", "sam"):
+        if not len(f[f["masks"] == masks]):
+            continue
+        for pop, ptxt in (("all", "all items"), ("ge20", "items of 20 mL and above")):
+            n += 1
+            out.append(f"## {n}. Best setting per family, masks {masks}, {ptxt} (`families_best.csv`)\n\n" + md_table(families_table(f, g3, masks, pop)))
+    for pop, ptxt in (("all", "all items"), ("ge20", "items of 20 mL and above")):
+        n += 1
+        out.append(f"## {n}. Ranked list, ground-truth masks, {ptxt} (`ranked.csv`; `rule` = position among the first three candidates of the rule of 0.7 with / without G1 and G2)\n")
+        for ctx, t in rank_tables(rk, "gt", pop).items():
+            out.append(f"**{ctx}**\n\n" + md_table(t))
+    u = pd.read_csv(T / "union_loco.csv") if (T / "union_loco.csv").exists() else None
+    if u is not None and len(u):
+        n += 1
+        t = pd.DataFrame({"masks": u["masks"], "context": u["context"], "pop": u["pop"], "configs": u["configs"], "LOCO without guards": [ci(a, b, c) for a, b, c in zip(u["unguarded_score"], u["unguarded_lo"], u["unguarded_hi"])],
+                          "vs gate": [sd(a, b, c) for a, b, c in zip(u["unguarded_d_gate"], u["unguarded_d_gate_lo"], u["unguarded_d_gate_hi"])], "LOCO with G1 / G2": u["guarded_score"].map(f1),
+                          "folds not stock (guarded)": u["guarded_folds_not_stock"]})
+        out.append(f"## {n}. The whole procedure over every configuration of a context (information, nothing is chosen; `union_loco.csv`)\n\n" + md_table(t))
+    s = pd.read_csv(T / "sam_shortlist.csv") if (T / "sam_shortlist.csv").exists() else None
+    if s is not None and len(s):
+        n += 1
+        cols = [c for c in ("context", "pop", "config", "rule", "changes", "gt_masks_score", "score", "score_lo", "score_hi", "median_ip", "median_v3b", "signed_ip", "signed_v3b", "d_gate", "d_gate_lo", "d_gate_hi", "note") if c in s.columns]
+        t = s[cols].copy()
+        out.append(f"## {n}. The short list with the chain's SAM masks (`sam_shortlist.csv`)\n\n" + md_table(t, "{:.2f}"))
+    e = T / "extended_f34.csv"
+    if e.exists():
+        n += 1
+        out.append(f"## {n}. Descriptive only, NOT part of A4: the best (h, s) over a wider grid (`extended_f34.csv`)\n\n" + md_table(pd.read_csv(e), "{:.2f}"))
+    a.out.write_text("\n".join(out))
+    print(f"wrote {a.out} ({a.out.stat().st_size} bytes)")
+
+
+if __name__ == "__main__":
+    main()
