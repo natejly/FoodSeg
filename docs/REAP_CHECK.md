@@ -74,7 +74,7 @@ Control, section 2. s994350 is excluded already by MAIN/traindev (`docs/TRAIN_DE
 
 ### 3.4 CONFIRM-2 so far
 
-At 02:48 EST (`results/reapcheck/confirm2_20261205_0248/`): 16 accepted rows on 16 scenes, none with a second accepted row (check a), 0 reap lines in `ng/STATUS.md` (check b, 54 events). Checks c, E, W, M were not run (they would stat files of the sealed set). The amendment is `docs/CONFIRM2_CAPTURE.md` section 6.1 and the exact commands are step 1b of `/home/nate/data/foodseg_main/seal2/STATUS.md`.
+At 02:48 EST (`results/reapcheck/confirm2_20261205_0248/`): 16 accepted rows on 16 scenes, none with a second accepted row (check a), 0 reap lines in `ng/STATUS.md` (check b, 54 events); at 02:55 EST (`results/reapcheck/confirm2_20261205_0255/`): 18 accepted rows on 18 scenes, none with a second accepted row, 0 reap lines (62 events). Checks c, E, W, M were not run (they would stat files of the sealed set). The amendment is `docs/CONFIRM2_CAPTURE.md` section 6.1 and the exact commands are step 1b of `/home/nate/data/foodseg_main/seal2/STATUS.md`.
 
 ### 3.5 EASY-single (MAIN/mf3d)
 
