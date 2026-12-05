@@ -305,3 +305,16 @@ def test_inputs_builder_refuses_non_dev_and_forbidden(tmp_path):
         C.write_cells(cp, bad)
         with pytest.raises(PermissionError):
             RI.build(cp, split, dev, tmp_path / "o2")
+
+
+def test_cost_summary_from_cell_jsons_and_sacct(tmp_path):
+    for i, (rung, cap, sec) in enumerate((("B", "T0", 80.0), ("B", "T6", 300.0), ("NP", "T2", 40.0))):
+        d = tmp_path / f"EASY_{cap}_ip_{rung}_gt_stock"
+        d.mkdir()
+        (d / f"s99800{i}.json").write_text(json.dumps({"celltag": d.name, "scene": f"s99800{i}", "rung": rung, "capture": cap, "seconds": sec, "rows": [],
+                                                       "hull_info": {"seconds_run1": 0.5, "budget_seconds_run1": 3.0, "seconds_run2": 0.7, "budget_seconds_run2": 4.0}}))
+    sa = tmp_path / "sacct.txt"
+    sa.write_text("JobID|Elapsed|MaxRSS|State\n1_0|00:30:00||COMPLETED\n1_0.batch|00:30:00|1500000K|COMPLETED\n1_1|01:00:00||COMPLETED\n1_1.batch|01:00:00|2000000K|COMPLETED\n1_2|00:10:00||FAILED\n")
+    c = RUN.cost_summary([tmp_path], sa)
+    assert c["cell_seconds"]["n"] == 3 and c["cell_seconds"]["max"] == 300.0 and c["f7_seconds_per_carve_run"]["n"] == 6 and c["budget_seconds_per_carve_run"]["median"] == 3.5
+    assert c["task_elapsed_seconds"]["n"] == 2 and c["task_elapsed_seconds"]["max"] == 3600.0 and abs(c["batch_maxrss_mb"]["max"] - 2000000 / 1024.0) < 1e-6

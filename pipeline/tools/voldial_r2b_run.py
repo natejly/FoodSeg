@@ -419,6 +419,49 @@ def run_sam(items_gt_csv, items_sam_csv, shortlist_json, out_dir, B: int = S.B_D
     return {"rows": len(rows)}
 
 
+def cost_summary(roots, sacct_path=None) -> dict:
+    """What the batch cost, from the cell JSONs (`seconds` = the cell's wall time, `hull_info` = seconds of the F7 part and of the extra budget rows per carve run) and, when given, the raw `sacct -P` lines of the array
+    (Elapsed of the tasks, MaxRSS of the batch steps)."""
+    import glob
+    cells, f7s, bs, by = [], [], [], {}
+    for r in roots:
+        for f in sorted(glob.glob(str(Path(r) / "*" / "s*.json"))):
+            j = json.loads(Path(f).read_text())
+            if "error" in j or "seconds" not in j:
+                continue
+            cells.append(float(j["seconds"]))
+            by.setdefault(f"{j.get('rung')}|{j.get('capture')}", []).append(float(j["seconds"]))
+            hi = j.get("hull_info") or {}
+            f7s += [hi[k] for k in ("seconds_run1", "seconds_run2") if hi.get(k) is not None]
+            bs += [hi[k] for k in ("budget_seconds_run1", "budget_seconds_run2") if hi.get(k) is not None and hi.get(k.replace("budget_", "")) is not None]
+
+    def q(v):
+        return None if not v else {"n": len(v), "median": float(np.median(v)), "p90": float(np.percentile(v, 90)), "max": float(max(v)), "sum": float(sum(v))}
+    out = {"cell_seconds": q(cells), "f7_seconds_per_carve_run": q(f7s), "budget_seconds_per_carve_run": q(bs), "cell_seconds_by_rung_capture": {k: q(v) for k, v in sorted(by.items())}}
+    if sacct_path and Path(sacct_path).exists():
+        def secs(t):
+            t = t.strip()
+            d, _, hms = t.partition("-") if "-" in t else ("0", "", t)
+            h, m, s_ = (hms.split(":") + ["0", "0"])[:3] if hms.count(":") == 2 else ("0", *hms.split(":"))
+            return int(d) * 86400 + int(h) * 3600 + int(m) * 60 + float(s_)
+
+        def kb(t):
+            t = t.strip()
+            return float(t[:-1]) / 1024.0 if t.endswith("K") else float(t[:-1]) if t.endswith("M") else float(t[:-1]) * 1024.0 if t.endswith("G") else float("nan")
+        el, rss = [], []
+        for ln in Path(sacct_path).read_text().splitlines()[1:]:
+            p = ln.split("|")
+            if len(p) < 4 or p[3] != "COMPLETED":
+                continue
+            if "." not in p[0] and p[1]:
+                el.append(secs(p[1]))
+            if p[0].endswith(".batch") and p[2]:
+                rss.append(kb(p[2]))
+        out["task_elapsed_seconds"] = q(el)
+        out["batch_maxrss_mb"] = q([x for x in rss if np.isfinite(x)])
+    return out
+
+
 def main(argv=None) -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sp = ap.add_subparsers(dest="cmd", required=True)
@@ -436,6 +479,10 @@ def main(argv=None) -> None:
     t.add_argument("--out-dir", type=Path, required=True)
     t.add_argument("--B", type=int, default=S.B_DEFAULT)
     t.add_argument("--without-flagged", action="store_true", help="drop the six flagged scenes (A5) from every context: a sensitivity run, writes no short list and no component tables")
+    k = sp.add_parser("cost")
+    k.add_argument("--roots", nargs="+", type=Path, required=True)
+    k.add_argument("--sacct", type=Path, default=None)
+    k.add_argument("--out", type=Path, required=True)
     s = sp.add_parser("sam")
     s.add_argument("--items-gt", type=Path, required=True)
     s.add_argument("--items-sam", type=Path, required=True)
@@ -448,6 +495,11 @@ def main(argv=None) -> None:
         a.out.write_text(json.dumps(res, indent=1, default=str))
         print(json.dumps({k: (v.get("pass") if isinstance(v, dict) else v) for k, v in res.items() if k in ("identity_vs_round1", "wiring", "budget_closure", "sanity_agreement", "pass")}))
         raise SystemExit(0 if res["pass"] else 1)
+    if a.cmd == "cost":
+        res = cost_summary(a.roots, a.sacct)
+        a.out.write_text(json.dumps(res, indent=1))
+        print(json.dumps({k: (v if k != "cell_seconds_by_rung_capture" else "...") for k, v in res.items()})[:600])
+        return
     if a.cmd == "tables":
         print(json.dumps(run_tables(a.items, a.hullbudget, a.out_dir, a.B, drop_scenes=R.FLAGGED if a.without_flagged else ())))
     else:
