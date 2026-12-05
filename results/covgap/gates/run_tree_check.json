@@ -1,0 +1,9 @@
+{
+ "run_tree": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/voldial/code_387daffa",
+ "what": "sha256 of every .py file below pipeline/ of the deployed run tree, taken on the cluster with sha256sum before the batch cvg_gate was submitted (2026-12-05 09:00 CST) and after it ended (09:05 CST), against the same list made locally from `git archive 387daffa pipeline`",
+ "py_files": 942,
+ "before_equals_after": true,
+ "cluster_before_equals_commit_387daffa": true,
+ "diff_lines_cluster_before_vs_commit_387daffa": 0,
+ "list_sha256": "2e4bb393f3a99f2d6cbfb8289607ccdf6e1aed944f3729f0e45afd99a6eb49f2"
+}
