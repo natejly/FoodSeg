@@ -1,0 +1,71 @@
+{
+ "files": {
+  "table.json": "c1508b1539ceffc66e1170aeea59d492fbc705e98363862e755022ede61cc8ea",
+  "halfwidths.json": "171ffe95be97fa2503235ac95ccaa2d9b07bc34304fb42752dd184da9d74f121",
+  "resid_true_volume.csv": "d5eae0382c8330ebeef81937c6a36050ced37af327296ccd7f8525c37d130205",
+  "vol_logerr_dev.csv": "88727d7f7bde194e4c9ea9db796e0a016edd54b891bfb6f27dac4569f83fad59",
+  "heldout_ids.json": "13f50996ca760ae0a951f0945caf5325050c084200860c1dbed7e91c29396185"
+ },
+ "vol_logerr_rows": 736,
+ "vol_logerr_rows_by_cell": {
+  "gt|ip|C1": 46,
+  "gt|ip|C2": 46,
+  "gt|ip|R0": 46,
+  "gt|ip|R1": 46,
+  "gt|v3b|C1": 46,
+  "gt|v3b|C2": 46,
+  "gt|v3b|R0": 46,
+  "gt|v3b|R1": 46,
+  "sam|ip|C1": 46,
+  "sam|ip|C2": 46,
+  "sam|ip|R0": 46,
+  "sam|ip|R1": 46,
+  "sam|v3b|C1": 46,
+  "sam|v3b|C2": 46,
+  "sam|v3b|R0": 46,
+  "sam|v3b|R1": 46
+ },
+ "heldout_ids_counts": {
+  "G1": 27,
+  "G1_train_val": 13,
+  "G1_test": 14,
+  "G2": 19,
+  "G3": 13,
+  "OL": 1,
+  "G3_by_category": {
+   "Bagel": 7,
+   "Baked_Potato": 3,
+   "Cauliflower": 1,
+   "Tomato": 2
+  },
+  "G1_in_G3_categories": {
+   "Bagel": 1,
+   "Baked_Potato": 3,
+   "Cauliflower": 3,
+   "Tomato": 3
+  },
+  "G1_by_category": {
+   "Avocado": 3,
+   "Bagel": 1,
+   "Baked_Potato": 3,
+   "Bell Pepper": 3,
+   "Cabbage": 3,
+   "Cauliflower": 3,
+   "Chicken_wings": 3,
+   "Egg": 3,
+   "Shrimp": 2,
+   "Tomato": 3
+  },
+  "G2_by_category": {
+   "Asparagus": 2,
+   "Chicken_breast": 3,
+   "Chicken_thighs": 3,
+   "Cucumber": 2,
+   "Edamame": 1,
+   "Green_Bean": 3,
+   "Peach": 2,
+   "Pork_Chop": 3
+  },
+  "union_pool_objects": 59
+ }
+}

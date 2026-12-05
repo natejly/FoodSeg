@@ -1,0 +1,100 @@
+{
+ "notice": "development stand-ins, not held out",
+ "what": "Development stand-ins (the last three primary objects of the four largest categories are scored; the others build the rows)",
+ "frozen_t2": 0.0216187162536,
+ "frozen_s2": 0.0151922153237,
+ "rows": [
+  {
+   "key": "banana",
+   "category": "Banana",
+   "name": "banana",
+   "n": 4,
+   "d_row": 0.939899968455,
+   "d_s": 0.98,
+   "m": -0.041779118601,
+   "w": 0.850568981885,
+   "d_shrunk": 0.945786209469
+  },
+  {
+   "key": "breaded fish",
+   "category": "Breaded_Fish",
+   "name": "breaded fish",
+   "n": 4,
+   "d_row": 0.744374083039,
+   "d_s": 0.7395,
+   "m": 0.00656942610408,
+   "w": 0.850568981885,
+   "d_shrunk": 0.743643707398
+  },
+  {
+   "key": "broccoli",
+   "category": "Broccoli",
+   "name": "broccoli",
+   "n": 4,
+   "d_row": 0.620700389532,
+   "d_s": 0.659,
+   "m": -0.0598750335145,
+   "w": 0.850568981885,
+   "d_shrunk": 0.626278830588
+  },
+  {
+   "key": "salmon grill",
+   "category": "Salmon_Grill",
+   "name": "salmon grill",
+   "n": 5,
+   "d_row": 1.07775000704,
+   "d_s": 0.9135,
+   "m": 0.165347444338,
+   "w": 0.876772379757,
+   "d_shrunk": 1.05601265498
+  }
+ ],
+ "descriptive_only": "descriptive only: four categories cannot carry a family interval (no interval, no word)",
+ "lines": {
+  "primary": {
+   "n_objects": 12,
+   "by_category": {
+    "Banana": 3,
+    "Breaded_Fish": 3,
+    "Broccoli": 3,
+    "Salmon_Grill": 3
+   },
+   "median_ape": {
+    "dsh": 3.11981577264,
+    "d": 4.12309288724,
+    "s": 7.29686913595
+   },
+   "median_of_diffs_dsh_minus_s": -2.28657977098,
+   "median_of_diffs_d_minus_s": -1.25355944144,
+   "n_improve_dsh": 9,
+   "n_equal_dsh": 0,
+   "n_worse_dsh": 3,
+   "n_improve_d": 9,
+   "n_equal_d": 0,
+   "n_worse_d": 3
+  },
+  "with_suspect": {
+   "n_objects": 12,
+   "by_category": {
+    "Banana": 3,
+    "Breaded_Fish": 3,
+    "Broccoli": 3,
+    "Salmon_Grill": 3
+   },
+   "median_ape": {
+    "dsh": 3.11981577264,
+    "d": 4.12309288724,
+    "s": 7.29686913595
+   },
+   "median_of_diffs_dsh_minus_s": -2.28657977098,
+   "median_of_diffs_d_minus_s": -1.25355944144,
+   "n_improve_dsh": 9,
+   "n_equal_dsh": 0,
+   "n_worse_dsh": 3,
+   "n_improve_d": 9,
+   "n_equal_d": 0,
+   "n_worse_d": 3
+  }
+ },
+ "scored_objects_without_a_row": []
+}

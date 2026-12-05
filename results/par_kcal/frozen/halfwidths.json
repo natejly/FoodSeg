@@ -1,0 +1,268 @@
+{
+ "version": "par_kcal_price table v1 CANDIDATE (nothing in it is frozen; the freeze is a later dated section of docs/KCAL_STAGE.md)",
+ "rule": "h = the ceil((n + 1) x 0.8)-th smallest |r| of r = ln(predicted / true) at the true volume (split-conformal, 80 % nominal); a range for a value v is [v exp(-h), v exp(h)]",
+ "level": 0.8,
+ "half_widths": {
+  "mass|row": {
+   "quantity": "mass",
+   "source": "row",
+   "protocol": "SEEN FOOD: leave-one-object-out, mode dsh",
+   "residual_column": "r_mass_seen_dsh",
+   "n": 166,
+   "quantile_index_k": 134,
+   "level": 0.8,
+   "h": 0.1542769450293301,
+   "factor_down": 0.85703463665918,
+   "factor_up": 1.166813985369501,
+   "median_abs_r": 0.0624197939324084,
+   "n_families": 36
+  },
+  "mass|shipped rule": {
+   "quantity": "mass",
+   "source": "shipped rule",
+   "protocol": "NEW FOOD: leave-one-family-out, every mode equals S",
+   "residual_column": "r_mass_new",
+   "n": 166,
+   "quantile_index_k": 134,
+   "level": 0.8,
+   "h": 0.2595233738096285,
+   "factor_down": 0.7714191767782719,
+   "factor_up": 1.296312083109426,
+   "median_abs_r": 0.11145909727946743,
+   "n_families": 36
+  },
+  "kcal_e0|row": {
+   "quantity": "kcal_e0",
+   "source": "row",
+   "protocol": "SEEN FOOD: leave-one-object-out, mode dsh",
+   "residual_column": "r_kcal_e0_seen_dsh",
+   "n": 164,
+   "quantile_index_k": 132,
+   "level": 0.8,
+   "h": 0.27328124558575895,
+   "factor_down": 0.7608787637401084,
+   "factor_up": 1.3142698254377456,
+   "median_abs_r": 0.13215509286390031,
+   "n_families": 36
+  },
+  "kcal_e0|shipped rule": {
+   "quantity": "kcal_e0",
+   "source": "shipped rule",
+   "protocol": "NEW FOOD: leave-one-family-out, every mode equals S",
+   "residual_column": "r_kcal_e0_new",
+   "n": 164,
+   "quantile_index_k": 132,
+   "level": 0.8,
+   "h": 0.3945099142196569,
+   "factor_down": 0.6740102811734302,
+   "factor_up": 1.4836568935699797,
+   "median_abs_r": 0.16864479442768648,
+   "n_families": 36
+  },
+  "kcal_e1|row": {
+   "quantity": "kcal_e1",
+   "source": "row",
+   "protocol": "SEEN FOOD: leave-one-object-out, mode dsh",
+   "residual_column": "r_kcal_e1_seen_dsh",
+   "n": 164,
+   "quantile_index_k": 132,
+   "level": 0.8,
+   "h": 0.3164850676223846,
+   "factor_down": 0.7287058927901046,
+   "factor_up": 1.372295750444876,
+   "median_abs_r": 0.10747595424217074,
+   "n_families": 36
+  },
+  "kcal_e1|shipped rule": {
+   "quantity": "kcal_e1",
+   "source": "shipped rule",
+   "protocol": "NEW FOOD: leave-one-family-out, every mode equals S",
+   "residual_column": "r_kcal_e1_new",
+   "n": 164,
+   "quantile_index_k": 132,
+   "level": 0.8,
+   "h": 0.3903018718736902,
+   "factor_down": 0.6768525209167162,
+   "factor_up": 1.4774267201452083,
+   "median_abs_r": 0.17479318481325784,
+   "n_families": 36
+  }
+ },
+ "other_levels": {
+  "mass|row": {
+   "0.5": {
+    "h": 0.06312642579360872,
+    "n": 166,
+    "k": 84,
+    "level": 0.5
+   },
+   "0.8": {
+    "h": 0.1542769450293301,
+    "n": 166,
+    "k": 134,
+    "level": 0.8
+   },
+   "0.9": {
+    "h": 0.23547871049448876,
+    "n": 166,
+    "k": 151,
+    "level": 0.9
+   }
+  },
+  "mass|shipped rule": {
+   "0.5": {
+    "h": 0.1121173143981595,
+    "n": 166,
+    "k": 84,
+    "level": 0.5
+   },
+   "0.8": {
+    "h": 0.2595233738096285,
+    "n": 166,
+    "k": 134,
+    "level": 0.8
+   },
+   "0.9": {
+    "h": 0.3263080792382258,
+    "n": 166,
+    "k": 151,
+    "level": 0.9
+   }
+  },
+  "kcal_e0|row": {
+   "0.5": {
+    "h": 0.13392902610521515,
+    "n": 164,
+    "k": 83,
+    "level": 0.5
+   },
+   "0.8": {
+    "h": 0.27328124558575895,
+    "n": 164,
+    "k": 132,
+    "level": 0.8
+   },
+   "0.9": {
+    "h": 0.4015042951184347,
+    "n": 164,
+    "k": 149,
+    "level": 0.9
+   }
+  },
+  "kcal_e0|shipped rule": {
+   "0.5": {
+    "h": 0.1696798144337351,
+    "n": 164,
+    "k": 83,
+    "level": 0.5
+   },
+   "0.8": {
+    "h": 0.3945099142196569,
+    "n": 164,
+    "k": 132,
+    "level": 0.8
+   },
+   "0.9": {
+    "h": 0.46048558441611237,
+    "n": 164,
+    "k": 149,
+    "level": 0.9
+   }
+  },
+  "kcal_e1|row": {
+   "0.5": {
+    "h": 0.10776019486292027,
+    "n": 164,
+    "k": 83,
+    "level": 0.5
+   },
+   "0.8": {
+    "h": 0.3164850676223846,
+    "n": 164,
+    "k": 132,
+    "level": 0.8
+   },
+   "0.9": {
+    "h": 0.6761946615097161,
+    "n": 164,
+    "k": 149,
+    "level": 0.9
+   }
+  },
+  "kcal_e1|shipped rule": {
+   "0.5": {
+    "h": 0.1765475833083599,
+    "n": 164,
+    "k": 83,
+    "level": 0.5
+   },
+   "0.8": {
+    "h": 0.3903018718736902,
+    "n": 164,
+    "k": 132,
+    "level": 0.8
+   },
+   "0.9": {
+    "h": 0.75619881440283,
+    "n": 164,
+    "k": 149,
+    "level": 0.9
+   }
+  }
+ },
+ "extra_mode_d": {
+  "mass|row, mode d (extra)": {
+   "quantity": "mass",
+   "source": "row, mode d (extra)",
+   "protocol": "SEEN FOOD: leave-one-object-out, mode d",
+   "residual_column": "r_mass_seen_d",
+   "n": 166,
+   "quantile_index_k": 134,
+   "level": 0.8,
+   "h": 0.16925538837618023,
+   "factor_down": 0.8442932531669806,
+   "factor_up": 1.1844225880628048,
+   "median_abs_r": 0.05714025937304188,
+   "n_families": 36
+  },
+  "kcal_e0|row, mode d (extra)": {
+   "quantity": "kcal_e0",
+   "source": "row, mode d (extra)",
+   "protocol": "SEEN FOOD: leave-one-object-out, mode d",
+   "residual_column": "r_kcal_e0_seen_d",
+   "n": 164,
+   "quantile_index_k": 132,
+   "level": 0.8,
+   "h": 0.27113058379491967,
+   "factor_down": 0.7625169175507304,
+   "factor_up": 1.3114463128399638,
+   "median_abs_r": 0.12773411690402212,
+   "n_families": 36
+  },
+  "kcal_e1|row, mode d (extra)": {
+   "quantity": "kcal_e1",
+   "source": "row, mode d (extra)",
+   "protocol": "SEEN FOOD: leave-one-object-out, mode d",
+   "residual_column": "r_kcal_e1_seen_d",
+   "n": 164,
+   "quantile_index_k": 132,
+   "level": 0.8,
+   "h": 0.3202541843074946,
+   "factor_down": 0.725964484839699,
+   "factor_up": 1.3774778530947158,
+   "median_abs_r": 0.1072287190009347,
+   "n_families": 36
+  }
+ },
+ "counts": {
+  "primary_objects": 166,
+  "primary_with_kcal": 164,
+  "primary_without_kcal_left_out_of_kcal_sets": 2,
+  "families": 36,
+  "seen_food_objects_priced_by_the_shipped_rule_because_no_other_object_of_the_category": 1
+ },
+ "residual_file": {
+  "path": "results/par_kcal/k3/resid_true_volume.csv",
+  "sha256": "d5eae0382c8330ebeef81937c6a36050ced37af327296ccd7f8525c37d130205"
+ }
+}

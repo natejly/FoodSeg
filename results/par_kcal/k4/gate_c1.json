@@ -1,0 +1,20 @@
+{
+ "gt": {
+  "n_compared": 92,
+  "max_rel_diff": 0.0,
+  "n_scenes": 46
+ },
+ "sam": {
+  "n_compared": 44,
+  "max_rel_diff": 0.0,
+  "n_scenes": 22
+ },
+ "formula": {
+  "n_compared": 184,
+  "max_rel_diff": 0.0,
+  "n_skipped_no_carve_or_plane": 0
+ },
+ "largest_relative_difference": 0.0,
+ "pass": true,
+ "dev_arm_volumes_sha256": "6d62e4b7757f5a93f6689f3549415dd5a79b430bf476a8baba305dfadf32e0a2"
+}

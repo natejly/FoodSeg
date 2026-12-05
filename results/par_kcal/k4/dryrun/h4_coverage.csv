@@ -1,0 +1,20 @@
+# development stand-ins, not held out
+group,line,basis,quantity,source,h,n,n_fam,assessed,n_covered,share,ci_lo,ci_hi
+DEV,primary,true volume,mass,shipped rule,0.25952337381,166,36,yes,134,0.807228915663,0.710687686197,0.888888888889
+DEV,primary,true volume,kcal_e0,shipped rule,0.39450991422,164,36,yes,132,0.80487804878,0.686390532544,0.911396710583
+DEV,primary,true volume,kcal_e1,shipped rule,0.390301871874,164,36,yes,132,0.80487804878,0.6727245671,0.92
+DEV,with_suspect,true volume,mass,shipped rule,0.25952337381,184,37,yes,143,0.777173913043,0.683908045977,0.857142857143
+DEV,with_suspect,true volume,kcal_e0,shipped rule,0.39450991422,182,37,yes,144,0.791208791209,0.684523013751,0.886363636364
+DEV,with_suspect,true volume,kcal_e1,shipped rule,0.390301871874,182,37,yes,144,0.791208791209,0.673572485989,0.895953757225
+DEV,primary,C1 T0 gt ip,mass,shipped rule,0.309830617694,20,9,yes,13,0.65,0.388888888889,0.869565217391
+DEV,primary,C1 T0 gt ip,kcal_e0,shipped rule,0.402669904013,19,9,yes,15,0.789473684211,0.555555555556,0.95652173913
+DEV,primary,C1 T0 gt ip,kcal_e1,shipped rule,0.442168852496,19,9,yes,17,0.894736842105,0.75,1
+DEV,primary,C1 T0 gt v3b,mass,shipped rule,0.307256369118,20,9,yes,14,0.7,0.45,0.894736842105
+DEV,primary,C1 T0 gt v3b,kcal_e0,shipped rule,0.406878134533,19,9,yes,15,0.789473684211,0.555555555556,0.95652173913
+DEV,primary,C1 T0 gt v3b,kcal_e1,shipped rule,0.442259563136,19,9,yes,17,0.894736842105,0.75,1
+DEV,with_suspect,C1 T0 gt ip,mass,shipped rule,0.309830617694,22,11,yes,13,0.590909090909,0.333333333333,0.809523809524
+DEV,with_suspect,C1 T0 gt ip,kcal_e0,shipped rule,0.402669904013,21,11,yes,16,0.761904761905,0.529411764706,0.95
+DEV,with_suspect,C1 T0 gt ip,kcal_e1,shipped rule,0.442168852496,21,11,yes,18,0.857142857143,0.684210526316,1
+DEV,with_suspect,C1 T0 gt v3b,mass,shipped rule,0.307256369118,22,11,yes,15,0.681818181818,0.45,0.869565217391
+DEV,with_suspect,C1 T0 gt v3b,kcal_e0,shipped rule,0.406878134533,21,11,yes,16,0.761904761905,0.529411764706,0.95
+DEV,with_suspect,C1 T0 gt v3b,kcal_e1,shipped rule,0.442259563136,21,11,yes,18,0.857142857143,0.684210526316,1

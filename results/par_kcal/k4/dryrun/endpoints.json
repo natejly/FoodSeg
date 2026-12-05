@@ -1,0 +1,49 @@
+{
+ "notice": "development stand-ins, not held out",
+ "P1": {
+  "what": "H1: median APE of the mass at true volume, DEV, primary line (no mass_suspect object)",
+  "cell": {
+   "n": 166,
+   "n_fam": 36,
+   "assessed": "yes",
+   "median_ape": 10.6069573547,
+   "median_ape_lo": 7.47120932757,
+   "median_ape_hi": 13.9258355071
+  }
+ },
+ "P2": {
+  "what": "H3: median APE of kcal E0 with arm C1 at T0, ground-truth masks, DEV, primary line, each sensor",
+  "cells": {
+   "ip": {
+    "n": 19,
+    "n_fam": 9,
+    "assessed": "yes",
+    "median_ape": 20.9023382225,
+    "median_ape_lo": 17.209900931,
+    "median_ape_hi": 35.0571999853
+   },
+   "v3b": {
+    "n": 19,
+    "n_fam": 9,
+    "assessed": "yes",
+    "median_ape": 22.0315346992,
+    "median_ape_lo": 11.9051478618,
+    "median_ape_hi": 36.5152777231
+   }
+  }
+ },
+ "P3": {
+  "what": "H4: coverage of the 80 % mass range at true volume, DEV, primary line",
+  "cell": {
+   "n": 166,
+   "n_fam": 36,
+   "assessed": "yes",
+   "n_covered": 134,
+   "share": 0.807228915663,
+   "ci_lo": 0.710687686197,
+   "ci_hi": 0.888888888889,
+   "h": 0.25952337381
+  }
+ },
+ "planner_expectation": "P1 near the development figure of 10.6 with a wide interval; P3 between 65 and 90 % (planner's expectation, freeze text 4.4, for the record)"
+}

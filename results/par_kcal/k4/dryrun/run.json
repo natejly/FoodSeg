@@ -1,0 +1,37 @@
+{
+ "notice": "development stand-ins, not held out",
+ "mode": "dry-run-dev",
+ "freeze_json": "FREEZE.json absent (dry run before the freeze commit)",
+ "freeze_json_sha256": null,
+ "pipeline_check": null,
+ "inputs_sha256": {
+  "dev_arm_volumes": "6d62e4b7757f5a93f6689f3549415dd5a79b430bf476a8baba305dfadf32e0a2",
+  "results/par_kcal/frozen/table.json": "c1508b1539ceffc66e1170aeea59d492fbc705e98363862e755022ede61cc8ea",
+  "results/par_kcal/frozen/halfwidths.json": "171ffe95be97fa2503235ac95ccaa2d9b07bc34304fb42752dd184da9d74f121",
+  "results/par_kcal/frozen/resid_true_volume.csv": "d5eae0382c8330ebeef81937c6a36050ced37af327296ccd7f8525c37d130205",
+  "results/par_kcal/frozen/vol_logerr_dev.csv": "88727d7f7bde194e4c9ea9db796e0a016edd54b891bfb6f27dac4569f83fad59"
+ },
+ "counts": {
+  "dev_objects_with_rows": 22,
+  "h2_row_objects": 17,
+  "h2_scored_objects": 12,
+  "max_rel_diff_true_vol_vs_pool": 2.22044604925e-16,
+  "objects": {
+   "DEV": 184
+  },
+  "rows_ignored_other_objects": 96,
+  "rows_other_rung_capture_masks_sensor": 920,
+  "rows_total": 1104
+ },
+ "written_at_utc": "2026-12-05 15:26:15",
+ "seconds": 14.5,
+ "bootstrap": {
+  "B": 10000,
+  "seed": 20261205,
+  "unit": "family",
+  "interval": "95 % percentile"
+ },
+ "python": "3.10.12",
+ "numpy": "1.26.4",
+ "platform": "Linux-6.8.0-138-generic-x86_64-with-glibc2.35"
+}

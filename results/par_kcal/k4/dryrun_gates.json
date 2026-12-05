@@ -1,0 +1,341 @@
+{
+ "notice": "development stand-ins, not held out",
+ "boot_B": 10000,
+ "freeze_json": "FREEZE.json absent (dry run before the freeze commit)",
+ "gate_i_h1_vs_k0a": {
+  "measures": {
+   "mass": {
+    "k0a_cell": "all|all objects|primary|mass_S",
+    "n": [
+     166,
+     166
+    ],
+    "n_fam": [
+     36,
+     36
+    ],
+    "max_scaled_abs_diff": 0.0,
+    "printed_digits_equal": true,
+    "pass": true
+   },
+   "kcal100_e0": {
+    "k0a_cell": "all|all objects|primary|kcal100_S",
+    "n": [
+     164,
+     164
+    ],
+    "n_fam": [
+     36,
+     36
+    ],
+    "max_scaled_abs_diff": 0.0,
+    "printed_digits_equal": true,
+    "pass": true
+   },
+   "kcal_e0": {
+    "k0a_cell": "all|all objects|primary|kcal_S",
+    "n": [
+     164,
+     164
+    ],
+    "n_fam": [
+     36,
+     36
+    ],
+    "max_scaled_abs_diff": 1.79524295817e-15,
+    "printed_digits_equal": true,
+    "pass": true
+   }
+  },
+  "pass": true
+ },
+ "gate_ii_h3_vs_k3": {
+  "what": "H3 (arm C1 = the blend, capture T0, rung B, function in mode s) against the cells of stage K3; gt masks are the required gate, sam masks are an extra",
+  "cells": {
+   "gt|ip|volume": {
+    "n": [
+     20,
+     20
+    ],
+    "n_fam": [
+     9,
+     9
+    ],
+    "max_scaled_abs_diff": 3.00489553301e-15,
+    "pass": true
+   },
+   "gt|ip|mass": {
+    "n": [
+     20,
+     20
+    ],
+    "n_fam": [
+     9,
+     9
+    ],
+    "max_scaled_abs_diff": 4.50486558364e-16,
+    "pass": true
+   },
+   "gt|ip|kcal_e0": {
+    "n": [
+     19,
+     19
+    ],
+    "n_fam": [
+     9,
+     9
+    ],
+    "max_scaled_abs_diff": 6.19302869849e-16,
+    "pass": true
+   },
+   "gt|ip|kcal_e1": {
+    "n": [
+     19,
+     19
+    ],
+    "n_fam": [
+     9,
+     9
+    ],
+    "max_scaled_abs_diff": 3.35343860479e-16,
+    "pass": true
+   },
+   "gt|v3b|volume": {
+    "n": [
+     20,
+     20
+    ],
+    "n_fam": [
+     9,
+     9
+    ],
+    "max_scaled_abs_diff": 5.89724351347e-15,
+    "pass": true
+   },
+   "gt|v3b|mass": {
+    "n": [
+     20,
+     20
+    ],
+    "n_fam": [
+     9,
+     9
+    ],
+    "max_scaled_abs_diff": 8.11753695591e-16,
+    "pass": true
+   },
+   "gt|v3b|kcal_e0": {
+    "n": [
+     19,
+     19
+    ],
+    "n_fam": [
+     9,
+     9
+    ],
+    "max_scaled_abs_diff": 8.28234966607e-16,
+    "pass": true
+   },
+   "gt|v3b|kcal_e1": {
+    "n": [
+     19,
+     19
+    ],
+    "n_fam": [
+     9,
+     9
+    ],
+    "max_scaled_abs_diff": 7.68549777232e-16,
+    "pass": true
+   },
+   "sam|ip|volume": {
+    "n": [
+     20,
+     20
+    ],
+    "n_fam": [
+     9,
+     9
+    ],
+    "max_scaled_abs_diff": 2.76879616007e-15,
+    "pass": true
+   },
+   "sam|ip|mass": {
+    "n": [
+     20,
+     20
+    ],
+    "n_fam": [
+     9,
+     9
+    ],
+    "max_scaled_abs_diff": 5.18884783883e-16,
+    "pass": true
+   },
+   "sam|ip|kcal_e0": {
+    "n": [
+     19,
+     19
+    ],
+    "n_fam": [
+     9,
+     9
+    ],
+    "max_scaled_abs_diff": 3.72629822532e-16,
+    "pass": true
+   },
+   "sam|ip|kcal_e1": {
+    "n": [
+     19,
+     19
+    ],
+    "n_fam": [
+     9,
+     9
+    ],
+    "max_scaled_abs_diff": 1.21585173346e-15,
+    "pass": true
+   },
+   "sam|v3b|volume": {
+    "n": [
+     20,
+     20
+    ],
+    "n_fam": [
+     9,
+     9
+    ],
+    "max_scaled_abs_diff": 5.51865302771e-15,
+    "pass": true
+   },
+   "sam|v3b|mass": {
+    "n": [
+     20,
+     20
+    ],
+    "n_fam": [
+     9,
+     9
+    ],
+    "max_scaled_abs_diff": 5.503418774e-16,
+    "pass": true
+   },
+   "sam|v3b|kcal_e0": {
+    "n": [
+     19,
+     19
+    ],
+    "n_fam": [
+     9,
+     9
+    ],
+    "max_scaled_abs_diff": 6.10307561059e-16,
+    "pass": true
+   },
+   "sam|v3b|kcal_e1": {
+    "n": [
+     19,
+     19
+    ],
+    "n_fam": [
+     9,
+     9
+    ],
+    "max_scaled_abs_diff": 3.79828992163e-16,
+    "pass": true
+   }
+  },
+  "n_cells_gt": 8,
+  "pass": true,
+  "pass_sam_extra": true
+ },
+ "gate_iii_halfwidth_vs_k3": {
+  "cells": {
+   "ip|mass|row": {
+    "mine": 0.272249687392,
+    "k3": [
+     0.272249687392
+    ],
+    "abs_diff": 3.49720252757e-15,
+    "shipped_rule_value_used_for_new_foods": 0.309830617694,
+    "pass": true
+   },
+   "ip|kcal_e0|row": {
+    "mine": 0.33514441404,
+    "k3": [
+     0.33514441404
+    ],
+    "abs_diff": 1.09301456774e-13,
+    "shipped_rule_value_used_for_new_foods": 0.402669904013,
+    "pass": true
+   },
+   "v3b|mass|row": {
+    "mine": 0.254344714711,
+    "k3": [
+     0.254344714712
+    ],
+    "abs_diff": 4.12447853648e-13,
+    "shipped_rule_value_used_for_new_foods": 0.307256369118,
+    "pass": true
+   },
+   "v3b|kcal_e0|row": {
+    "mine": 0.329753478243,
+    "k3": [
+     0.329753478243
+    ],
+    "abs_diff": 1.07136521876e-14,
+    "shipped_rule_value_used_for_new_foods": 0.406878134533,
+    "pass": true
+   }
+  },
+  "pass": true
+ },
+ "gate_iv_loader_equivalence_on_dev_ids": {
+  "n_dev_objects": 184,
+  "n_loader_objects": 184,
+  "fields_compared": [
+   "category",
+   "name",
+   "family",
+   "mesh_split",
+   "mass_suspect",
+   "mass_g",
+   "volume_ml",
+   "kcal",
+   "d_true",
+   "kind",
+   "mass_ship",
+   "nutr_kcal100",
+   "fndds_code",
+   "food_group"
+  ],
+  "mismatches": 0,
+  "first_mismatches": [],
+  "pass": true
+ },
+ "gate_v_reference_new_food_vs_k1": {
+  "cell": "NEW|S|primary|all|all objects",
+  "pass": true
+ },
+ "gate_c1_from_part_a": {
+  "gt": {
+   "n_compared": 92,
+   "max_rel_diff": 0.0,
+   "n_scenes": 46
+  },
+  "sam": {
+   "n_compared": 44,
+   "max_rel_diff": 0.0,
+   "n_scenes": 22
+  },
+  "formula": {
+   "n_compared": 184,
+   "max_rel_diff": 0.0,
+   "n_skipped_no_carve_or_plane": 0
+  },
+  "largest_relative_difference": 0.0,
+  "pass": true,
+  "dev_arm_volumes_sha256": "6d62e4b7757f5a93f6689f3549415dd5a79b430bf476a8baba305dfadf32e0a2"
+ },
+ "all_pass": true
+}

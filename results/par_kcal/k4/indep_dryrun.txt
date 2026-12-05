@@ -1,0 +1,1 @@
+independent check of /home/nate/Thesis/.claude/worktrees/par-tracks/results/par_kcal/k4/dryrun: 3500 checks, 0 mismatches (6 coverage item(s) on the range boundary to 1e-9, either outcome accepted)

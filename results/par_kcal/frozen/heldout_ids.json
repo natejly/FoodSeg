@@ -1,0 +1,465 @@
+{
+ "G1": [
+  {
+   "category": "Avocado",
+   "easy_category": "avocado",
+   "id": "metafood3d_Avocado_avocado_3",
+   "pool_split": "test",
+   "scene_id": "s998005"
+  },
+  {
+   "category": "Avocado",
+   "easy_category": "avocado",
+   "id": "metafood3d_Avocado_avocado_7",
+   "pool_split": "test",
+   "scene_id": "s998006"
+  },
+  {
+   "category": "Avocado",
+   "easy_category": "avocado",
+   "id": "metafood3d_Avocado_avocado_8",
+   "pool_split": "test",
+   "scene_id": "s998007"
+  },
+  {
+   "category": "Bagel",
+   "easy_category": "bagel",
+   "id": "metafood3d_Bagel_bagel_5",
+   "pool_split": "train",
+   "scene_id": "s998008"
+  },
+  {
+   "category": "Baked_Potato",
+   "easy_category": "baked potato",
+   "id": "metafood3d_Baked_Potato_potato_1",
+   "pool_split": "train",
+   "scene_id": "s998009"
+  },
+  {
+   "category": "Baked_Potato",
+   "easy_category": "baked potato",
+   "id": "metafood3d_Baked_Potato_potato_4",
+   "pool_split": "train",
+   "scene_id": "s998010"
+  },
+  {
+   "category": "Baked_Potato",
+   "easy_category": "baked potato",
+   "id": "metafood3d_Baked_Potato_potato_6",
+   "pool_split": "train",
+   "scene_id": "s998011"
+  },
+  {
+   "category": "Bell Pepper",
+   "easy_category": "bell pepper",
+   "id": "metafood3d_Bell Pepper_new_bell_pepper_2",
+   "pool_split": "test",
+   "scene_id": "s998012"
+  },
+  {
+   "category": "Bell Pepper",
+   "easy_category": "bell pepper",
+   "id": "metafood3d_Bell Pepper_new_bell_pepper_3",
+   "pool_split": "test",
+   "scene_id": "s998013"
+  },
+  {
+   "category": "Bell Pepper",
+   "easy_category": "bell pepper",
+   "id": "metafood3d_Bell Pepper_new_bell_pepper_5",
+   "pool_split": "test",
+   "scene_id": "s998014"
+  },
+  {
+   "category": "Cabbage",
+   "easy_category": "cabbage",
+   "id": "metafood3d_Cabbage_cabbage_1",
+   "pool_split": "test",
+   "scene_id": "s998018"
+  },
+  {
+   "category": "Cabbage",
+   "easy_category": "cabbage",
+   "id": "metafood3d_Cabbage_cabbage_2",
+   "pool_split": "test",
+   "scene_id": "s998019"
+  },
+  {
+   "category": "Cabbage",
+   "easy_category": "cabbage",
+   "id": "metafood3d_Cabbage_cabbage_3",
+   "pool_split": "test",
+   "scene_id": "s998020"
+  },
+  {
+   "category": "Cauliflower",
+   "easy_category": "cauliflower",
+   "id": "metafood3d_Cauliflower_new_cauliflower_3",
+   "pool_split": "train",
+   "scene_id": "s998022"
+  },
+  {
+   "category": "Cauliflower",
+   "easy_category": "cauliflower",
+   "id": "metafood3d_Cauliflower_new_cauliflower_4",
+   "pool_split": "train",
+   "scene_id": "s998023"
+  },
+  {
+   "category": "Cauliflower",
+   "easy_category": "cauliflower",
+   "id": "metafood3d_Cauliflower_new_cauliflower_5",
+   "pool_split": "train",
+   "scene_id": "s998024"
+  },
+  {
+   "category": "Chicken_wings",
+   "easy_category": "chicken wings",
+   "id": "metafood3d_Chicken_wings_wings_1",
+   "pool_split": "test",
+   "scene_id": "s998031"
+  },
+  {
+   "category": "Chicken_wings",
+   "easy_category": "chicken wings",
+   "id": "metafood3d_Chicken_wings_wings_5",
+   "pool_split": "test",
+   "scene_id": "s998032"
+  },
+  {
+   "category": "Chicken_wings",
+   "easy_category": "chicken wings",
+   "id": "metafood3d_Chicken_wings_wings_6",
+   "pool_split": "test",
+   "scene_id": "s998033"
+  },
+  {
+   "category": "Egg",
+   "easy_category": "egg",
+   "id": "metafood3d_Egg_new_egg_1",
+   "pool_split": "train",
+   "scene_id": "s998037"
+  },
+  {
+   "category": "Egg",
+   "easy_category": "egg",
+   "id": "metafood3d_Egg_new_egg_3",
+   "pool_split": "train",
+   "scene_id": "s998038"
+  },
+  {
+   "category": "Egg",
+   "easy_category": "egg",
+   "id": "metafood3d_Egg_new_egg_4",
+   "pool_split": "train",
+   "scene_id": "s998039"
+  },
+  {
+   "category": "Shrimp",
+   "easy_category": "shrimp",
+   "id": "metafood3d_Shrimp_shrimp_1",
+   "pool_split": "test",
+   "scene_id": "s998062"
+  },
+  {
+   "category": "Shrimp",
+   "easy_category": "shrimp",
+   "id": "metafood3d_Shrimp_shrimp_3",
+   "pool_split": "test",
+   "scene_id": "s998063"
+  },
+  {
+   "category": "Tomato",
+   "easy_category": "tomato",
+   "id": "metafood3d_Tomato_new_tomato_1",
+   "pool_split": "val",
+   "scene_id": "s998070"
+  },
+  {
+   "category": "Tomato",
+   "easy_category": "tomato",
+   "id": "metafood3d_Tomato_new_tomato_2",
+   "pool_split": "val",
+   "scene_id": "s998071"
+  },
+  {
+   "category": "Tomato",
+   "easy_category": "tomato",
+   "id": "metafood3d_Tomato_new_tomato_3",
+   "pool_split": "val",
+   "scene_id": "s998072"
+  }
+ ],
+ "G2": [
+  {
+   "category": "Asparagus",
+   "easy_category": "asparagus",
+   "id": "metafood3d_Asparagus_new_asparagus_1",
+   "pool_split": "test",
+   "scene_id": "s998003"
+  },
+  {
+   "category": "Asparagus",
+   "easy_category": "asparagus",
+   "id": "metafood3d_Asparagus_new_asparagus_2",
+   "pool_split": "test",
+   "scene_id": "s998004"
+  },
+  {
+   "category": "Chicken_breast",
+   "easy_category": "chicken breast",
+   "id": "metafood3d_Chicken_breast_breast_1",
+   "pool_split": "test",
+   "scene_id": "s998025"
+  },
+  {
+   "category": "Chicken_breast",
+   "easy_category": "chicken breast",
+   "id": "metafood3d_Chicken_breast_breast_2",
+   "pool_split": "test",
+   "scene_id": "s998026"
+  },
+  {
+   "category": "Chicken_breast",
+   "easy_category": "chicken breast",
+   "id": "metafood3d_Chicken_breast_breast_4",
+   "pool_split": "test",
+   "scene_id": "s998027"
+  },
+  {
+   "category": "Chicken_thighs",
+   "easy_category": "chicken thighs",
+   "id": "metafood3d_Chicken_thighs_thigh_2",
+   "pool_split": "test",
+   "scene_id": "s998028"
+  },
+  {
+   "category": "Chicken_thighs",
+   "easy_category": "chicken thighs",
+   "id": "metafood3d_Chicken_thighs_thigh_5",
+   "pool_split": "test",
+   "scene_id": "s998029"
+  },
+  {
+   "category": "Chicken_thighs",
+   "easy_category": "chicken thighs",
+   "id": "metafood3d_Chicken_thighs_thigh_7",
+   "pool_split": "test",
+   "scene_id": "s998030"
+  },
+  {
+   "category": "Cucumber",
+   "easy_category": "cucumber",
+   "id": "metafood3d_Cucumber_new_cucumber_2",
+   "pool_split": "test",
+   "scene_id": "s998034"
+  },
+  {
+   "category": "Cucumber",
+   "easy_category": "cucumber",
+   "id": "metafood3d_Cucumber_new_cucumber_5",
+   "pool_split": "test",
+   "scene_id": "s998035"
+  },
+  {
+   "category": "Edamame",
+   "easy_category": "edamame",
+   "id": "metafood3d_Edamame_new_edamame_2",
+   "pool_split": "test",
+   "scene_id": "s998036"
+  },
+  {
+   "category": "Green_Bean",
+   "easy_category": "green bean",
+   "id": "metafood3d_Green_Bean_new_green_bean_1",
+   "pool_split": "test",
+   "scene_id": "s998040"
+  },
+  {
+   "category": "Green_Bean",
+   "easy_category": "green bean",
+   "id": "metafood3d_Green_Bean_new_green_bean_2",
+   "pool_split": "test",
+   "scene_id": "s998041"
+  },
+  {
+   "category": "Green_Bean",
+   "easy_category": "green bean",
+   "id": "metafood3d_Green_Bean_new_green_bean_4",
+   "pool_split": "test",
+   "scene_id": "s998042"
+  },
+  {
+   "category": "Peach",
+   "easy_category": "peach",
+   "id": "metafood3d_Peach_new_peach_4",
+   "pool_split": "test",
+   "scene_id": "s998057"
+  },
+  {
+   "category": "Peach",
+   "easy_category": "peach",
+   "id": "metafood3d_Peach_new_peach_5",
+   "pool_split": "test",
+   "scene_id": "s998058"
+  },
+  {
+   "category": "Pork_Chop",
+   "easy_category": "pork chop",
+   "id": "metafood3d_Pork_Chop_pork_chop_1",
+   "pool_split": "test",
+   "scene_id": "s998059"
+  },
+  {
+   "category": "Pork_Chop",
+   "easy_category": "pork chop",
+   "id": "metafood3d_Pork_Chop_pork_chop_2",
+   "pool_split": "test",
+   "scene_id": "s998060"
+  },
+  {
+   "category": "Pork_Chop",
+   "easy_category": "pork chop",
+   "id": "metafood3d_Pork_Chop_pork_chop_3",
+   "pool_split": "test",
+   "scene_id": "s998061"
+  }
+ ],
+ "G3": [
+  {
+   "category": "Bagel",
+   "id": "metafood3d_Bagel_bagel_1",
+   "pool_split": "train"
+  },
+  {
+   "category": "Bagel",
+   "id": "metafood3d_Bagel_bagel_2",
+   "pool_split": "train"
+  },
+  {
+   "category": "Bagel",
+   "id": "metafood3d_Bagel_bagel_3",
+   "pool_split": "train"
+  },
+  {
+   "category": "Bagel",
+   "id": "metafood3d_Bagel_bagel_6",
+   "pool_split": "train"
+  },
+  {
+   "category": "Bagel",
+   "id": "metafood3d_Bagel_bagel_7",
+   "pool_split": "train"
+  },
+  {
+   "category": "Bagel",
+   "id": "metafood3d_Bagel_bagel_8",
+   "pool_split": "train"
+  },
+  {
+   "category": "Bagel",
+   "id": "metafood3d_Bagel_new_bagel_1",
+   "pool_split": "train"
+  },
+  {
+   "category": "Baked_Potato",
+   "id": "metafood3d_Baked_Potato_potato_2",
+   "pool_split": "train"
+  },
+  {
+   "category": "Baked_Potato",
+   "id": "metafood3d_Baked_Potato_potato_3",
+   "pool_split": "train"
+  },
+  {
+   "category": "Baked_Potato",
+   "id": "metafood3d_Baked_Potato_potato_5",
+   "pool_split": "train"
+  },
+  {
+   "category": "Cauliflower",
+   "id": "metafood3d_Cauliflower_new_cauliflower_2",
+   "pool_split": "train"
+  },
+  {
+   "category": "Tomato",
+   "id": "metafood3d_Tomato_new_tomato_4",
+   "pool_split": "val"
+  },
+  {
+   "category": "Tomato",
+   "id": "metafood3d_Tomato_tomato_4",
+   "pool_split": "val"
+  }
+ ],
+ "OL": [
+  {
+   "category": null,
+   "easy_category": "lychee",
+   "id": "polyhaven_food_lychee_01",
+   "pool_split": null,
+   "scene_id": "s998049"
+  }
+ ],
+ "counts": {
+  "G1": 27,
+  "G1_by_category": {
+   "Avocado": 3,
+   "Bagel": 1,
+   "Baked_Potato": 3,
+   "Bell Pepper": 3,
+   "Cabbage": 3,
+   "Cauliflower": 3,
+   "Chicken_wings": 3,
+   "Egg": 3,
+   "Shrimp": 2,
+   "Tomato": 3
+  },
+  "G1_in_G3_categories": {
+   "Bagel": 1,
+   "Baked_Potato": 3,
+   "Cauliflower": 3,
+   "Tomato": 3
+  },
+  "G1_test": 14,
+  "G1_train_val": 13,
+  "G2": 19,
+  "G2_by_category": {
+   "Asparagus": 2,
+   "Chicken_breast": 3,
+   "Chicken_thighs": 3,
+   "Cucumber": 2,
+   "Edamame": 1,
+   "Green_Bean": 3,
+   "Peach": 2,
+   "Pork_Chop": 3
+  },
+  "G3": 13,
+  "G3_by_category": {
+   "Bagel": 7,
+   "Baked_Potato": 3,
+   "Cauliflower": 1,
+   "Tomato": 2
+  },
+  "OL": 1,
+  "union_pool_objects": 59
+ },
+ "h2_categories": [
+  "Bagel",
+  "Baked_Potato",
+  "Cauliflower",
+  "Tomato"
+ ],
+ "notice": "built from METADATA ONLY (ids, categories, split labels): no weight, density, volume or kcal of any object was read to build this file",
+ "rule": {
+  "G1": "objects of the single-food TEST scenes (easy_split_v2.tsv split TEST) that are pool meshes of SPLIT_v2.json",
+  "G2": "objects of the single-food DEV scenes (split DEV) whose pool mesh split is test",
+  "G3": "pool meshes of split train or val whose category is a TEST category (test_raw_categories.json) and that are not objects of the single-food set",
+  "OL": "objects of the single-food TEST scenes that are not pool meshes (open licence, volume lines only)"
+ },
+ "sources_sha256": {
+  "results/par_kcal/inputs/easy_split_v2.tsv": "1cc5344e7ab9f77e4300f702623f2e8e7b318d833459697603a0d388fbf15072",
+  "results/par_kcal/inputs/test_raw_categories.json": "df1d9d583ae492aca60ea34b31d4030c58056b84428d917070e203145e2dbf8d",
+  "results/poolwide/v2/SPLIT_v2.json": "6dbb069aa9fc207be1d6e53bc3cf869c22c72a22c2bb3b85cdbecb62cf321ead"
+ }
+}
