@@ -1,0 +1,61 @@
+{
+ "source_cells": "../results/voldial/round1/inputs/cells.tsv",
+ "source_cells_sha256": "7cafa2fc4e8311355e6d6e7df75f1bd14bf2bb5cb19c61d846ba23e306658460",
+ "n_source_cells": 1104,
+ "cells_2b_gt.tsv": {
+  "cells": 828,
+  "scenes": 46,
+  "by_rung": {
+   "B": 276,
+   "P": 276,
+   "NP": 276
+  },
+  "by_capture": {
+   "T0": 276,
+   "T2": 276,
+   "T6": 276
+  },
+  "by_sensor": {
+   "ip": 414,
+   "v3b": 414
+  },
+  "knobs": [
+   "stock"
+  ],
+  "budget_flags": [
+   1
+  ],
+  "sha256": "b72f1dbdf863f0f7e6cb66be2c2509aacd3e99a91fd43953149b01a026d04dba"
+ },
+ "cells_2b_sam.tsv": {
+  "cells": 276,
+  "scenes": 46,
+  "by_rung": {
+   "B": 276
+  },
+  "by_capture": {
+   "T0": 92,
+   "T2": 92,
+   "T6": 92
+  },
+  "by_sensor": {
+   "ip": 138,
+   "v3b": 138
+  },
+  "knobs": [
+   "stock"
+  ],
+  "budget_flags": [
+   1
+  ],
+  "sha256": "c7f6a5c2faf8df64d48a908b07bcd52854c811ce378dd0d0e32309d6cbdf9d7b"
+ },
+ "n_written": 1104,
+ "dev_checks": {
+  "all_cells_split_DEV": true,
+  "all_scenes_in_dev_list": true,
+  "no_scene_is_TEST_in_split_file": true,
+  "no_forbidden_scene": true,
+  "dev_scenes_in_cells": 46
+ }
+}
