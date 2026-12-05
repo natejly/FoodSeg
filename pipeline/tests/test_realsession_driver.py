@@ -423,7 +423,13 @@ def test_a3_label_and_primary_row_in_the_summary(tmp_path):
     D.run_scoring(tmp_path, tmp_path / "o", fetch, root, tmp_path / "log.md", "t", 100, 1, a3, None, ip, sp, None, None)
     md = (tmp_path / "o" / "SUMMARY.md").read_text()
     assert "primary pipeline = CAP" in md and "primary order = masks-first" in md
-    assert "| shipped (CAP / BASE) | masks-first | **PRIMARY** |" in md and "| frozen (FROZEN1 / SEG) | masks-first | descriptive |" in md and "| shipped (CAP / BASE) | automatic | descriptive |" in md
+    assert "| shipped (CAP / BASE) | masks-first | **PRIMARY** |" in md and "| frozen (FROZEN1 / SEG) | masks-first | descriptive |" in md
+    assert "| shipped (CAP / BASE) | automatic | sensitivity (A3) |" in md and "| frozen (FROZEN1 / SEG) | automatic | descriptive |" in md          # A3 point 2: the primary pipeline in the other order is the registered sensitivity analysis
+    a3_fz = {**a3, "primary_pipeline": "FROZEN1", "family": "frozen", "mode": "guided"}                                                                  # the registered A3: frozen pipeline, masks first
+    D.run_scoring(tmp_path, tmp_path / "o3", fetch, root, tmp_path / "log.md", "t", 100, 1, a3_fz, None, ip, sp, None, None)
+    md3 = (tmp_path / "o3" / "SUMMARY.md").read_text()
+    assert "| frozen (FROZEN1 / SEG) | masks-first | **PRIMARY** |" in md3 and "| frozen (FROZEN1 / SEG) | automatic | sensitivity (A3) |" in md3
+    assert "| shipped (CAP / BASE) | masks-first | descriptive |" in md3 and "| shipped (CAP / BASE) | automatic | descriptive |" in md3 and "registered sensitivity analysis" in md3
     a3_free = {**a3, "primary_pipeline": "SEG", "family": "frozen", "mode": "free"}
     D.run_scoring(tmp_path, tmp_path / "o2", fetch, root, tmp_path / "log.md", "t", 100, 1, a3_free, None, ip, sp, None, None)
     md2 = (tmp_path / "o2" / "SUMMARY.md").read_text()

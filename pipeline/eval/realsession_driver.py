@@ -638,7 +638,7 @@ def summary_md(tabs: dict, a3: dict, label: str, validated: dict, rows: list[dic
               "no verdict below is a result.", ""]
     L += [f"Sheets: {s['food_items']} food items on {len({i['plate_id'] for i in validated['items'] if i['kind'] == 'food'})} plates, {s['valid_volume_food_items']} valid for volume; "
           f"{s['scans']} scans ({s['valid_scans']} valid); sheet warnings {s['warnings']}, errors {s['errors']}.",
-          ("Amendment A3: " + (f"**primary pipeline = {a3['primary_pipeline']}** ({a3['family']} pipeline, P1 read on the **{pmode}** scans), **primary order = {a3['primary_order']}**; every other row is descriptive."
+          ("Amendment A3: " + (f"**primary pipeline = {a3['primary_pipeline']}** ({a3['family']} pipeline, P1 read on the **{pmode}** scans), **primary order = {a3['primary_order']}**; the same pipeline in the other order is the registered sensitivity analysis (no claim), every other row is descriptive."
                                if a3.get("registered") else "**NOT REGISTERED**: no combination is labelled primary; all four are computed with the same code and shown side by side (P1 read on the guided scans).")), ""]
     if pmode == "free":
         L += [swap_banner(a3.get("primary_pipeline")).strip(), ""]
@@ -648,7 +648,8 @@ def summary_md(tabs: dict, a3: dict, label: str, validated: dict, rows: list[dic
         for order, _ in ORDERS:
             p1 = tabs[(family, order)]["P1"]
             primary = a3.get("registered") and a3["family"] == family and a3["primary_order"] == order
-            role = "**PRIMARY**" if primary else ("descriptive" if a3.get("registered") else "-")
+            sens = a3.get("registered") and a3["family"] == family and a3["primary_order"] != order              # amendment A3 point 2: the primary pipeline in the other order is a registered sensitivity analysis
+            role = "**PRIMARY**" if primary else ("sensitivity (A3)" if sens else ("descriptive" if a3.get("registered") else "-"))
             L.append(f"| {family} ({arms['guided']} / {arms['free']}) | {order} | {role} | {p1['n_items']} | {p1['n_plates']} | {RS.fmt_ci(p1['ci'])} | {p1['bands'][0]['verdict']} | {p1['bands'][1]['verdict']} | {p1['procedure_gate']} |")
     L += ["", "Full tables (S0-S5, P2, controls, calibration) of every combination: `tables/<pipeline>/<order>/tables.md` (and `tables_all.md` when `parts.csv` was given).", ""]
     L += ["## Per scan and item, every combination (volumes in mL, pipeline items as found)", "", "| scan | mode | frozen, automatic | frozen, masks-first | shipped, automatic | shipped, masks-first |", "|---|---|---|---|---|---|"]
