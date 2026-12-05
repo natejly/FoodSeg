@@ -1,0 +1,19 @@
+[
+ {"id": "fit_cells", "file": "results/s3deasy/checks/fit_summary.json", "path": "n_cells", "value": 368, "doc": "368 cells"},
+ {"id": "fit_views", "file": "results/s3deasy/checks/fit_summary.json", "path": "views", "value": 4410, "doc": "4410 views"},
+ {"id": "meshes12", "file": "results/s3deasy/checks/fit_summary.json", "path": "meshes_per_cell/12", "value": 366, "doc": "12 usable meshes in 366 cells"},
+ {"id": "meshes9", "file": "results/s3deasy/checks/fit_summary.json", "path": "meshes_per_cell/9", "value": 2, "doc": "9 in 2 cells"},
+ {"id": "rows", "file": "results/s3deasy/checks/rows_checks.json", "path": "n_rows", "value": 5428, "doc": "5428 rows"},
+ {"id": "receipts", "file": "results/s3deasy/checks/rows_checks.json", "path": "leak_receipts/checked", "value": 736, "doc": "736 leak receipts"},
+ {"id": "hid_errors", "file": "results/s3deasy/checks/fit_summary.json", "path": "hid_errors", "value": 60, "doc": "60 hid_error entries"},
+ {"id": "hid_cells", "file": "results/s3deasy/checks/hid_errors.json", "path": "cells_with_error", "value": 23, "doc": "23 cells of three scenes"},
+ {"id": "folds", "file": "results/s3deasy/score/summary.json", "path": "verdict/folds", "value": 21, "doc": "10 of 21 folds"},
+ {"id": "folds_gate", "file": "results/s3deasy/score/summary.json", "path": "verdict/folds_no_candidate", "value": 10, "doc": "10 of 21 folds"},
+ {"id": "test_scenes", "file": "results/s3deasy/test_inputs/inputs_check.json", "path": "n_scenes", "value": 28, "doc": "28 TEST scenes"},
+ {"id": "test_cats", "file": "results/s3deasy/test_inputs/inputs_check.json", "path": "n_categories", "value": 11, "doc": "in 11 categories"},
+ {"id": "test_cells", "file": "results/s3deasy/test_inputs/inputs_check.json", "path": "n_cells", "value": 112, "doc": "112 stock cells"},
+ {"id": "test_items_ok", "file": "results/s3deasy/test_inputs/sam_items_check.json", "path": "tally/ok", "value": 28, "doc": "28 of 28 scenes"},
+ {"id": "test_views", "file": "results/s3deasy/test_inputs/views/picks_summary.json", "path": "views", "value": 666, "doc": "666 views of 56 items"},
+ {"id": "test_stock_done", "file": "results/s3deasy/test_inputs/stock_status.json", "path": "done", "value": 112, "doc": "112 of 112 captures done"},
+ {"id": "event_arms", "file": "results/s3deasy/frozen_s3d.json", "path": "n_event_arms", "value": 3, "doc": "Three distinct S arms"}
+]

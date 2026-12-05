@@ -1,0 +1,84 @@
+{
+ "numbers_checked": 2278,
+ "found_in_cell": 1717,
+ "found_in_setting_name": 2,
+ "found_as_declared_md": 533,
+ "not_found": [],
+ "units_without_source": [],
+ "triples": {
+  "checked": 524,
+  "found": 524,
+  "not_found": []
+ },
+ "pairs": {
+  "checked": 0,
+  "found": 0,
+  "not_found": []
+ },
+ "table_rows": {
+  "checked": 145,
+  "found_as_one_row": 145,
+  "not_found": []
+ },
+ "allowed": [
+  "1.0",
+  "1.0",
+  "1.0",
+  "-1.0",
+  "1.0",
+  "-1.0",
+  "-0.3",
+  "-0.3",
+  "-0.3",
+  "-0.3",
+  "1.0",
+  "1.0",
+  "-1.0",
+  "-0.3",
+  "0.3",
+  "-1.0",
+  "1.0",
+  "-1.0",
+  "1.0",
+  "-1.0",
+  "1.0",
+  "-1.0",
+  "-1.0",
+  "1.0",
+  "1.0",
+  "0.3"
+ ],
+ "context_warnings": [
+  "line 9: * The CPU fits: 368 cells (8 cell tags: GT masks at rungs B, P, NP and the chain's masks at rung B, both senso  missing: capture",
+  "line 11: * S_hid fell back to the carve volume (median residual of the aligned meshes above 4 mm) in two cells: median   missing: population, capture, mask source",
+  "line 17: * Condition 2 (signed median within +-2 % under both sensors): 5.3 at ip and -2.0 at v3b, fails. Condition 3 (  missing: population, capture",
+  "line 18: * Why the label is what it is: in 10 of 21 folds no candidate passed the guards on the training rows, and the   missing: population, capture, mask source",
+  "line 19: * Read-out, the same procedure with the guards off (labelled; not the rule): 5.8 [3.9, 11.1], difference to pl  missing: population, capture, mask source",
+  "line 20: * Other populations, same three quantities, GT masks, rung B (they decide nothing; `results/s3deasy/score/summ  missing: capture",
+  "line 133: convex items (gt_convexity >= 0.8411), GT masks, rung B, all46, population all: 19 items in 12 categories (cop  missing: population, capture",
+  "line 137: | plane/stock | 4.9 [2.5, 7.4] | -3.0 / -1.9 | 0.0 [0.0, 0.0] |  missing: population, capture",
+  "line 157: concave items (gt_convexity < 0.8411), GT masks, rung B, all46, population all: 27 items in 13 categories (cop  missing: population, capture",
+  "line 161: | plane/stock | 12.7 [6.0, 25.2] | 8.3 / 5.3 | 0.0 [0.0, 0.0] |  missing: population, capture",
+  "line 185: | apple | 3 | 7.4 | 5.7 | 8.2 | 8.2 | 7.4 | 4.4 | 8.6 | 5.9 | 2.8 | 13.2 | 6.9 |  missing: population",
+  "line 209: * **Q1: does a SAM 3D arm, alone or blended with plane closing, give a lower volume error than plane closing o  missing: population",
+  "line 239: * The standard capture does not circle most items: the largest azimuth gap of the candidate frames is a median  missing: population, capture, mask source",
+  "line 265: * Views (arrays 35831365 and 35831368; K = 12, the DEV frame rule): 666 views of 56 items (333 GT-mask and 333  missing: population, capture"
+ ],
+ "wording_warnings": [
+  "line 16: * **WORSE** (GT masks, rung B, T0, 46 items per sensor in 21 categories, population all;",
+  "line 16: The lower end of the interval is 0.01, above 0 by a hair, so condition 1 (the interval excludes 0 on the improving side) fails on the wrong ",
+  "line 122: S_ext and S_fuse are worse than plane closing with intervals above 0 (differences 12.7 [2.0, 25.0] and 14.4 [3.2, 26.7]) and under-estimate ",
+  "line 209: The verdict of section 0.6 for the rule as committed is WORSE (3.8 [0.0, 10.9]), which is mostly the guards sending 10 of 21 folds to the sh"
+ ],
+ "not_found_count": 0,
+ "unresolved_files": [],
+ "first_line": 315,
+ "section_lines": 270,
+ "integer_claims": {
+  "checked": 17,
+  "verified": 17,
+  "failed": []
+ },
+ "ok": true,
+ "doc": "docs/S3D_EASY.md"
+}

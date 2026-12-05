@@ -311,3 +311,274 @@ Checks: the four baselines at T0, rung B, all46, populations all and ge20 reprod
 **GPU jobs** (logged in `/home/nate/Thesis/COORDINATION.md` before submission): one job, `s3e_run` 35823293 (`scripts/bouchet/s3e_gpu.sbatch`, code `beccf6ac`; partitions gpu_h100,gpu_h200, --nice=500, 1 GPU, 6 CPUs, 48 GB, time limit 04:00:00 = the cap of A1): stage SMOKE (scenes s998001 and s998043, 48 views of both mask sources, output `$S/s3deasy/smoke_out`, then the mesh check and an extent-scaled volume check; a failed mesh check stops the job before the full run), stage FULL (all 1161 views, output `$S/s3deasy/sam3d_out`; the two smoke scenes are recomputed there, which gives a run-to-run comparison). Submitted 2026-12-05 08:14 CST after the planner's amendment A1 and the reading 0.9 were committed (0720badf 07:37, 8509492c 07:43) and before any SAM 3D output of an EASY-single item existed. Earlier submission attempts (a separate smoke and a full job behind it) were cancelled before they started (the first was refused by gpu_h200: 8 CPUs per GPU). The job started at 08:14:42 CST on an H100 80 GB (node a1127u27n01); **the smoke stage passed** at 08:21:10 CST: 48 of 48 views have a finite closed mesh (`$S/s3deasy/meshcheck_s3e_smoke.json`; the runner's log `smoke_out/run_log.jsonl`: mean 5.33 s per view, about 600 000 vertices and 11 MB per mesh, peak GPU memory 18 GB) and the full stage started at 08:21:22 CST. The extent-scaled volume check of the smoke meshes (CPU job 35824055, `tools.s3deasy_smoke_volume`, no truth read, nothing compared) gave finite positive S_raw and S_ext for all four (scene, mask source) items, 12 of 12 meshes usable each (`$S/s3deasy/smoke_volume.json`).
 
 **What the T0 capture gives (diagnostic, from `picks_summary.json`)**: the 24 frames sweep an arc of the circle around the item; the largest azimuth gap among the candidate frames of an item is median 82 degrees, 90th percentile 155, maximum 255 over the 97 items (the picked frames: 87 / 156 / 255). The frame rule cannot add coverage the capture does not have; the hull of method f and the fusion of method d see the item from that arc only.
+
+## 3. The DEV result of the SAM 3D arms (stage 2b: the one DEV scoring)
+
+Sources: `results/s3deasy/score/tables.csv`, `results/s3deasy/score/summary.json`, `results/s3deasy/checks/fit_summary.json`, `results/s3deasy/checks/hid_errors.json`, `results/s3deasy/checks/rows_checks.json`
+
+Written by the stage-2b worker after the scorer's output was committed (046f465a, 10:43:55 CST); the item rows were committed before it (7060348b, 10:43:17 CST) and amendment A3 before both (37025c9d, 10:19:33 CST). The scorer ran once (`python -m eval.s3deasy_score --rows results/s3deasy/item_rows.csv --out results/s3deasy/score`, B = 10 000) with no definition changed; every table below is cut out of its output by `tools.s3deasy_doc_tables` (the scorer's own row format) or copied from `report.md`, and section 6 checks every number of sections 3 to 5 against the files they name. Medians are median absolute percentage errors in %, `[a, b]` is the 95 % category-clustered percentile interval (B = 10 000, seed 20261206, the same draws for every configuration of a context), the score is the worse sensor's median, `score minus X` is the paired difference of the scores (negative = better than X). The categories of the items are their scenes' (`results/voldial/easy_split_v2.tsv`).
+
+### 3.1 What ran
+
+* The CPU fits: 368 cells (8 cell tags: GT masks at rungs B, P, NP and the chain's masks at rung B, both sensors, x 46 DEV scenes; code tree `$S/s3deasy/fit_172acd58`, the s3deasy code of commit cbac471f), 4410 views, meshes of the GPU job 35823293: 12 usable meshes in 366 cells and 9 in 2 cells (the chain-mask views of s998003 number 9), no cell below 3 meshes, no error file, every one of the 736 leak receipts clean; mean 67.9 s and at most 239.1 s per cell (`results/s3deasy/checks/fit_summary.json`).
+* The item rows: 5428 rows (`results/s3deasy/item_rows.csv`); the builder's checks passed: the category of every row is its scene's (0 mismatches), the fits' own forced-carve volume and hidden-volume model equal round 1's to 1e-6 mL in all 368 cells, the oracle's true volume equals round 1's, no row of a TEST scene (`results/s3deasy/checks/rows_checks.json`).
+* S_hid fell back to the carve volume (median residual of the aligned meshes above 4 mm) in two cells: median residual 4.23 mm above 4 mm, median residual 4.84 mm above 4 mm (`results/s3deasy/checks/fit_summary.json`).
+* **Gate failed, reported and not repaired: 60 `hid_error` entries.** `tools.s3deasy_fit_summary` wants none and exited 1. All 60 are the same error, `IndexError('index -1 is out of bounds for axis 0 with size 0')` in the per-view S_hid step, in 23 cells of three scenes (s998003 and s998004, asparagus; s998041, green bean: thin items), at most 7 of the 12 views of a cell and at least 2 views aligned in every affected cell, so S_hid of those cells is the median over the views that aligned and no cell fell back or lost its S_hid volume (`results/s3deasy/checks/hid_errors.json`, `tools.s3deasy_hid_errors`). The cause, reproduced on a toy: the vendored midterm ICP (`s3d_icp.icp`, a verbatim copy) takes a quantile over the mesh samples that lie more than 6 mm above the item plane, and a thin item can leave none; numpy raises exactly this `IndexError` on an empty quantile. Nothing was changed or re-run: the arm is the registered one and these views are missing from the median of three DEV items.
+
+### 3.2 The verdict of section 0.6, as the scorer prints it
+
+* **WORSE** (GT masks, rung B, T0, 46 items per sensor in 21 categories, population all; `results/s3deasy/score/summary.json`, `results/s3deasy/score/report.md`). The rule as committed (`voldial_r2a.loco`, guards G1 / G2 on, leave-one-category-out, 16 candidates) scores 11.5 [7.1, 22.5] against 7.7 for plane|stock on the same rows; paired difference 3.8 [0.0, 10.9]. The lower end of the interval is 0.01, above 0 by a hair, so condition 1 (the interval excludes 0 on the improving side) fails on the wrong side.
+* Condition 2 (signed median within +-2 % under both sensors): 5.3 at ip and -2.0 at v3b, fails. Condition 3 (with the chain's masks the arm chosen on the GT masks is not worse than plane closing by more than 1.0 point) is not evaluated: no candidate passes the guards on all 46 GT rows (`n_admissible` 0 of 16), so no arm is chosen (`chosen_on_gt` none) and the verdict cannot be CANDIDATE (`results/s3deasy/score/summary.json`).
+* Why the label is what it is: in 10 of 21 folds no candidate passed the guards on the training rows, and the rule then applies the shipped gate (stock|stock, 16.1 [10.9, 22.7] on these rows) to the held-out categories. G1 asks a signed median within +-2 % under both sensors on the training rows; the S arms carry a bias (signed medians in the table of 3.3), so the guarded procedure is mostly a statement about the shipped gate, the case the planner's finding 2a.6 expected. The label is therefore a fact about the registered rule, not about the best S configuration (`results/s3deasy/score/tables.csv`, `results/s3deasy/score/summary.json`).
+* Read-out, the same procedure with the guards off (labelled; not the rule): 5.8 [3.9, 11.1], difference to plane closing -1.8 [-3.2, 1.0], folds without an admissible candidate 0 of 21; it picks S_mid|w0.75 in all 21 folds; signed medians 1.2 at ip and 0.1 at v3b. The interval includes 0 (the scorer's reading of this quantity would be NULL, `results/s3deasy/score/summary.json`).
+* Other populations, same three quantities, GT masks, rung B (they decide nothing; `results/s3deasy/score/summary.json`): population 20 mL and above (37 items per sensor in 18 categories): NULL, difference 2.2 [-0.8, 8.7], the rule's in-sample choice `S_hid|w0.75`; without the six flagged scenes (40 items per sensor in 20 categories): WORSE, difference 8.0 [2.1, 11.9], 18 of 20 folds applied the shipped gate; without the six and 20 mL and above (31 items per sensor in 17 categories): WORSE, difference 5.4 [1.8, 12.1].
+* With the chain's masks (`sam`, rung B, T0, 46 items per sensor in 21 categories, population all; `results/s3deasy/score/summary.json`) the guards admit candidates and the rule chooses `S_hid|w0.5` or `S_hid|w0.75` in all 21 folds but one; the procedure scores 9.1 [5.0, 14.5] against 7.9 for plane|stock, difference 1.2 [-2.8, 3.6] (includes 0); with the guards off 10.2 [5.6, 14.6], difference 2.3 [-2.0, 4.9].
+
+### 3.3 The arms against plane closing (tables)
+
+GT masks, rung B, T0, population all: 46 items per sensor in 21 categories, 46 scenes (rows cut from `results/s3deasy/score/tables.csv`; the full table with every blend is in `results/s3deasy/score/report.md`). Rows: the baselines, the four S arms, the best blend of each S arm, the in-sample choices of the rule (guards on and off), the references S_raw and f, the oracles (they use the truth and select nothing).
+
+| config | kind | median ip [95 %] | median v3b [95 %] | score [95 %] | signed ip / v3b | p90 ip / v3b | score minus plane/stock [95 %] | score minus blend/w0.75 [95 %] |
+|---|---|---|---|---|---|---|---|---|
+| plane/stock | baseline | 7.7 [3.1, 12.1] | 5.8 [3.1, 8.9] | 7.7 [4.1, 12.1] | 0.7 / -0.1 | 30.0 / 27.1 | 0.0 [0.0, 0.0] | 0.7 [-3.3, 2.5] |
+| blend/w0.75 | baseline | 7.0 [4.4, 14.8] | 6.0 [4.4, 9.9] | 7.0 [4.9, 14.8] | 3.6 / 2.3 | 34.5 / 32.8 | -0.7 [-2.5, 3.3] | 0.0 [0.0, 0.0] |
+| blend/w0.5 | baseline | 9.4 [5.2, 18.1] | 8.4 [5.1, 9.9] | 9.4 [5.7, 18.1] | 7.1 / 5.4 | 36.7 / 38.5 | 1.8 [-1.1, 6.3] | 2.5 [-0.4, 5.1] |
+| blend/w0.25 | baseline | 12.3 [7.4, 20.7] | 10.6 [7.2, 12.2] | 12.3 [7.6, 20.7] | 10.1 / 8.1 | 40.4 / 43.4 | 4.7 [1.0, 10.0] | 5.4 [1.8, 8.5] |
+| stock/stock | baseline | 16.1 [10.7, 22.7] | 12.3 [10.4, 16.1] | 16.1 [10.9, 22.7] | 12.7 / 10.5 | 43.4 / 49.5 | 8.4 [3.5, 12.1] | 9.1 [4.4, 11.3] |
+| carve/stock | baseline | 16.5 [10.9, 23.5] | 12.8 [10.5, 16.3] | 16.5 [10.9, 23.5] | 12.9 / 10.7 | 43.4 / 49.5 | 8.8 [3.8, 13.2] | 9.5 [4.9, 12.2] |
+| S_ext | candidate | 12.6 [5.5, 24.8] | 20.4 [10.0, 32.0] | 20.4 [10.0, 32.0] | -9.7 / -20.4 | 39.1 / 52.0 | 12.7 [2.0, 25.0] | 13.4 [2.0, 24.6] |
+| S_fuse | candidate | 14.1 [9.3, 23.4] | 22.0 [11.3, 32.6] | 22.0 [11.3, 32.6] | -10.9 / -21.8 | 49.5 / 55.9 | 14.4 [3.2, 26.7] | 15.1 [3.8, 26.5] |
+| S_mid | candidate | 10.4 [6.9, 14.1] | 10.2 [7.6, 13.0] | 10.4 [8.6, 14.3] | 6.3 / 2.7 | 28.0 / 23.1 | 2.8 [-1.0, 7.5] | 3.5 [-2.3, 7.3] |
+| S_hid | candidate | 7.2 [3.9, 11.3] | 6.7 [4.8, 11.4] | 7.2 [5.9, 11.4] | 0.7 / -4.3 | 24.6 / 28.0 | -0.5 [-4.4, 4.5] | 0.2 [-6.4, 4.6] |
+| S_ext/w0.75 | candidate | 9.1 [6.8, 12.3] | 9.9 [5.5, 14.6] | 9.9 [7.3, 14.6] | -4.0 / -5.4 | 23.7 / 26.3 | 2.2 [-1.3, 7.4] | 2.9 [-3.4, 7.4] |
+| S_fuse/w0.75 | candidate | 7.8 [4.9, 13.2] | 9.2 [5.6, 12.2] | 9.2 [5.8, 13.2] | -2.7 / -5.8 | 24.8 / 24.4 | 1.5 [-2.1, 5.6] | 2.2 [-3.7, 5.4] |
+| S_mid/w0.75 | candidate | 5.8 [3.0, 11.1] | 5.3 [3.8, 7.2] | 5.8 [3.9, 11.1] | 1.2 / 0.1 | 26.2 / 26.0 | -1.8 [-3.2, 1.0] | -1.1 [-4.8, 0.6] |
+| S_hid/w0.25 | candidate | 6.7 [5.4, 11.5] | 6.4 [4.9, 9.9] | 6.7 [5.7, 11.5] | 0.5 / -2.1 | 23.0 / 23.4 | -1.0 [-3.9, 3.4] | -0.3 [-5.5, 3.6] |
+| S_raw | reference | 15.5 [10.8, 31.6] | 15.5 [10.8, 31.6] | 15.5 [10.8, 31.6] | 8.3 / 8.3 | 48.1 / 48.1 | 7.9 [1.1, 25.3] | 8.6 [-0.3, 25.2] |
+| f | reference | 23.7 [17.1, 30.1] | 17.7 [14.6, 24.5] | 23.7 [17.1, 30.1] | 23.7 / 17.7 | 50.5 / 44.1 | 16.0 [8.3, 20.7] | 16.7 [9.7, 19.9] |
+| O_ext | oracle | 12.8 [7.7, 16.5] | 19.8 [17.1, 31.2] | 19.8 [17.1, 31.2] | -12.8 / -19.8 | 33.2 / 49.7 | 12.1 [7.9, 23.6] | 12.8 [6.9, 23.8] |
+| O_hid1 | oracle | 6.0 [4.5, 11.5] | 5.8 [4.1, 8.0] | 6.0 [4.8, 11.5] | 1.4 / -2.0 | 26.0 / 38.3 | -1.6 [-5.5, 3.1] | -0.9 [-8.0, 2.8] |
+| O_hid2 | oracle | 1.2 [0.4, 2.4] | 2.5 [1.3, 3.8] | 2.5 [1.3, 3.8] | 0.0 / -0.4 | 11.3 / 11.8 | -5.2 [-9.8, -1.4] | -4.5 [-12.5, -2.1] |
+| O_plane | oracle | 9.2 [6.0, 15.4] | 9.0 [4.0, 11.6] | 9.2 [6.1, 15.4] | -5.8 / -6.7 | 46.0 / 53.1 | 1.5 [-3.1, 6.5] | 2.2 [-4.6, 6.7] |
+
+GT masks, rung B, T0, population 20 mL and above: 37 items per sensor in 18 categories, 37 scenes (rows cut from `results/s3deasy/score/tables.csv`; the full table with every blend is in `results/s3deasy/score/report.md`). Rows: the baselines, the four S arms, the best blend of each S arm, the in-sample choices of the rule (guards on and off), the references S_raw and f, the oracles (they use the truth and select nothing).
+
+| config | kind | median ip [95 %] | median v3b [95 %] | score [95 %] | signed ip / v3b | p90 ip / v3b | score minus plane/stock [95 %] | score minus blend/w0.75 [95 %] |
+|---|---|---|---|---|---|---|---|---|
+| plane/stock | baseline | 5.9 [3.0, 11.2] | 4.7 [2.0, 6.6] | 5.9 [3.1, 11.2] | 0.7 / 0.5 | 29.1 / 23.8 | 0.0 [0.0, 0.0] | 0.0 [-2.6, 2.3] |
+| blend/w0.75 | baseline | 5.9 [4.3, 10.6] | 4.9 [3.2, 7.2] | 5.9 [4.4, 10.6] | 4.3 / 4.2 | 32.7 / 25.9 | -0.0 [-2.3, 2.6] | 0.0 [0.0, 0.0] |
+| blend/w0.5 | baseline | 8.0 [4.1, 13.5] | 6.7 [4.8, 8.6] | 8.0 [5.1, 13.5] | 7.9 / 6.7 | 36.3 / 28.0 | 2.1 [-1.6, 5.9] | 2.1 [-0.6, 5.1] |
+| blend/w0.25 | baseline | 11.4 [6.7, 17.8] | 9.7 [6.2, 11.7] | 11.4 [7.1, 17.8] | 11.1 / 9.7 | 39.8 / 30.2 | 5.5 [0.6, 9.8] | 5.6 [1.5, 8.2] |
+| stock/stock | baseline | 12.9 [10.5, 19.1] | 11.3 [8.2, 15.3] | 12.9 [10.5, 19.1] | 12.9 / 11.3 | 42.8 / 32.5 | 7.0 [3.6, 12.8] | 7.1 [4.6, 11.8] |
+| carve/stock | baseline | 15.9 [10.9, 20.3] | 11.8 [8.2, 15.9] | 15.9 [10.9, 20.3] | 15.9 / 11.8 | 42.8 / 32.9 | 10.0 [3.8, 13.7] | 10.0 [5.2, 12.4] |
+| S_ext | candidate | 9.4 [4.3, 19.9] | 18.1 [8.0, 27.2] | 18.1 [8.2, 27.2] | -5.9 / -18.1 | 32.9 / 41.9 | 12.2 [-0.4, 22.7] | 12.3 [-0.3, 21.9] |
+| S_fuse | candidate | 12.9 [8.7, 20.2] | 20.3 [10.3, 28.9] | 20.3 [10.3, 28.9] | -8.7 / -19.3 | 39.2 / 38.5 | 14.4 [3.3, 24.2] | 14.5 [4.3, 23.2] |
+| S_mid | candidate | 9.8 [5.6, 13.3] | 9.3 [7.4, 10.9] | 9.8 [7.7, 13.3] | 6.9 / 5.3 | 22.2 / 16.0 | 3.9 [-0.9, 8.1] | 4.0 [-0.4, 7.4] |
+| S_hid | candidate | 6.3 [3.8, 10.8] | 6.1 [4.3, 9.8] | 6.3 [4.5, 10.8] | 0.7 / -4.3 | 21.2 / 22.9 | 0.4 [-3.8, 5.1] | 0.4 [-4.5, 4.8] |
+| S_ext/w0.75 | candidate | 7.8 [5.7, 10.7] | 7.5 [3.7, 12.0] | 7.8 [5.7, 12.2] | -2.9 / -2.8 | 19.7 / 20.4 | 1.9 [-1.2, 6.8] | 1.9 [-1.1, 6.3] |
+| S_fuse/w0.75 | candidate | 7.1 [4.8, 11.3] | 7.7 [2.9, 10.6] | 7.7 [4.9, 11.3] | -2.5 / -2.2 | 15.0 / 15.0 | 1.8 [-2.0, 5.7] | 1.9 [-2.1, 5.2] |
+| S_mid/w0.75 | candidate | 5.5 [1.8, 8.6] | 4.6 [3.5, 6.7] | 5.5 [3.8, 8.6] | 1.2 / 1.4 | 25.2 / 20.5 | -0.4 [-3.1, 1.4] | -0.3 [-3.3, 0.8] |
+| S_hid/w0.75 | candidate | 6.4 [1.9, 8.6] | 5.9 [2.8, 7.4] | 6.4 [3.3, 8.6] | -0.1 / -1.9 | 22.3 / 17.4 | 0.5 [-2.5, 2.3] | 0.5 [-3.1, 2.3] |
+| S_hid/w0.5 | candidate | 5.9 [2.9, 9.0] | 6.0 [3.2, 8.2] | 6.0 [4.0, 9.0] | 0.4 / -2.0 | 19.9 / 15.8 | 0.1 [-3.3, 2.9] | 0.1 [-3.6, 2.4] |
+| S_raw | reference | 14.7 [10.0, 29.9] | 14.7 [10.0, 29.9] | 14.7 [10.0, 29.9] | 6.5 / 6.5 | 44.9 / 44.9 | 8.8 [1.7, 25.0] | 8.9 [1.7, 23.6] |
+| f | reference | 23.4 [16.9, 30.6] | 19.5 [16.8, 25.6] | 23.4 [17.2, 30.6] | 23.4 / 19.5 | 50.5 / 43.1 | 17.5 [10.0, 22.5] | 17.5 [11.2, 21.7] |
+| O_ext | oracle | 11.9 [6.3, 15.5] | 19.0 [15.4, 25.1] | 19.0 [15.4, 25.1] | -11.9 / -19.0 | 23.5 / 39.6 | 13.1 [7.8, 19.6] | 13.1 [8.0, 19.1] |
+| O_hid1 | oracle | 5.0 [3.4, 7.0] | 5.2 [3.8, 7.5] | 5.2 [4.1, 8.0] | 0.9 / -1.9 | 24.5 / 28.7 | -0.7 [-5.1, 2.9] | -0.6 [-5.3, 1.9] |
+| O_hid2 | oracle | 1.0 [0.2, 1.9] | 1.9 [0.7, 3.2] | 1.9 [0.8, 3.2] | 0.0 / -0.2 | 11.3 / 9.5 | -4.0 [-9.2, -0.7] | -3.9 [-9.7, -1.8] |
+| O_plane | oracle | 6.8 [5.0, 10.1] | 6.1 [3.6, 10.2] | 6.8 [5.1, 10.6] | -5.5 / -6.1 | 45.6 / 48.4 | 0.9 [-4.2, 5.7] | 0.9 [-4.2, 5.0] |
+
+the chain's masks, rung B, T0, population all: 46 items per sensor in 21 categories, 46 scenes (rows cut from `results/s3deasy/score/tables.csv`; the full table with every blend is in `results/s3deasy/score/report.md`). Rows: the baselines, the four S arms, the best blend of each S arm, the in-sample choices of the rule (guards on and off), the references S_raw and f, the oracles (they use the truth and select nothing).
+
+| config | kind | median ip [95 %] | median v3b [95 %] | score [95 %] | signed ip / v3b | p90 ip / v3b | score minus plane/stock [95 %] | score minus blend/w0.75 [95 %] |
+|---|---|---|---|---|---|---|---|---|
+| plane/stock | baseline | 7.9 [3.5, 13.4] | 5.6 [3.3, 11.8] | 7.9 [3.8, 13.4] | -0.2 / 0.4 | 33.1 / 30.4 | 0.0 [0.0, 0.0] | -0.2 [-3.7, 2.5] |
+| blend/w0.75 | baseline | 8.1 [5.2, 15.4] | 5.7 [4.9, 9.3] | 8.1 [5.4, 15.4] | 3.0 / 3.2 | 35.0 / 34.3 | 0.2 [-2.5, 3.7] | 0.0 [0.0, 0.0] |
+| blend/w0.5 | baseline | 11.9 [5.9, 18.0] | 9.2 [6.6, 11.3] | 11.9 [7.6, 18.0] | 5.9 / 6.0 | 37.3 / 39.3 | 4.0 [-0.7, 7.4] | 3.8 [-0.2, 5.8] |
+| blend/w0.25 | baseline | 14.7 [9.2, 20.8] | 12.4 [8.0, 14.6] | 14.7 [10.2, 20.8] | 10.2 / 7.6 | 40.9 / 43.7 | 6.8 [1.2, 12.0] | 6.6 [2.5, 11.7] |
+| stock/stock | baseline | 18.2 [10.9, 23.9] | 13.6 [10.4, 18.8] | 18.2 [11.2, 23.9] | 12.5 / 10.4 | 44.2 / 48.1 | 10.3 [3.2, 14.3] | 10.1 [4.1, 12.8] |
+| carve/stock | baseline | 18.6 [11.2, 25.9] | 15.4 [10.5, 19.1] | 18.6 [12.4, 25.9] | 13.6 / 10.5 | 44.2 / 48.1 | 10.7 [4.0, 15.8] | 10.5 [4.9, 14.1] |
+| S_ext | candidate | 12.3 [6.5, 21.7] | 19.9 [11.4, 30.0] | 19.9 [11.9, 30.0] | -9.9 / -19.9 | 33.6 / 53.0 | 12.0 [2.1, 23.6] | 11.9 [2.5, 23.1] |
+| S_fuse | candidate | 10.6 [6.9, 18.4] | 18.0 [11.9, 28.0] | 18.0 [11.9, 28.0] | -7.1 / -18.0 | 51.4 / 57.0 | 10.1 [2.3, 21.1] | 9.9 [1.8, 20.5] |
+| S_mid | candidate | 11.7 [9.4, 14.3] | 8.9 [6.5, 13.7] | 11.7 [9.5, 14.5] | 9.0 / 3.8 | 29.2 / 31.3 | 3.8 [-1.3, 7.3] | 3.7 [-3.0, 6.6] |
+| S_hid | candidate | 8.7 [6.4, 12.6] | 7.6 [6.9, 10.7] | 8.7 [7.0, 12.6] | 1.3 / -5.2 | 27.0 / 32.0 | 0.8 [-4.4, 6.0] | 0.7 [-6.0, 5.5] |
+| S_ext/w0.75 | candidate | 8.7 [7.1, 12.4] | 9.1 [4.9, 14.6] | 9.1 [7.2, 14.7] | -4.2 / -4.9 | 27.8 / 31.4 | 1.2 [-2.9, 6.5] | 1.0 [-4.8, 6.1] |
+| S_fuse/w0.75 | candidate | 7.0 [5.1, 14.6] | 7.0 [4.3, 10.3] | 7.0 [5.3, 14.6] | -1.9 / -3.4 | 30.0 / 30.1 | -0.9 [-4.2, 4.7] | -1.0 [-5.5, 4.1] |
+| S_mid/w0.75 | candidate | 7.6 [3.5, 11.8] | 5.8 [3.3, 10.2] | 7.6 [4.0, 11.8] | 0.9 / 0.1 | 30.7 / 25.9 | -0.3 [-3.1, 1.5] | -0.5 [-4.9, 1.3] |
+| S_hid/w0.5 | candidate | 8.1 [4.3, 15.7] | 6.0 [4.4, 8.6] | 8.1 [5.0, 15.7] | 0.8 / -1.5 | 24.9 / 22.5 | 0.2 [-3.7, 3.9] | -0.0 [-4.8, 3.9] |
+| S_raw | reference | 15.2 [9.0, 31.2] | 15.2 [9.0, 31.2] | 15.2 [9.0, 31.2] | 8.1 / 8.1 | 58.7 / 58.7 | 7.3 [-1.6, 23.6] | 7.2 [-3.0, 23.3] |
+| f | reference | 23.5 [16.4, 28.0] | 18.6 [15.1, 25.2] | 23.5 [16.9, 28.0] | 21.6 / 17.5 | 53.6 / 42.6 | 15.6 [7.3, 19.9] | 15.5 [8.2, 19.1] |
+| O_ext | oracle | 13.7 [8.8, 16.6] | 20.4 [16.7, 31.3] | 20.4 [16.7, 31.3] | -13.7 / -20.4 | 32.3 / 50.0 | 12.5 [6.4, 23.3] | 12.3 [5.7, 23.3] |
+
+the chain's masks, rung B, T0, population 20 mL and above: 37 items per sensor in 18 categories, 37 scenes (rows cut from `results/s3deasy/score/tables.csv`; the full table with every blend is in `results/s3deasy/score/report.md`). Rows: the baselines, the four S arms, the best blend of each S arm, the in-sample choices of the rule (guards on and off), the references S_raw and f, the oracles (they use the truth and select nothing).
+
+| config | kind | median ip [95 %] | median v3b [95 %] | score [95 %] | signed ip / v3b | p90 ip / v3b | score minus plane/stock [95 %] | score minus blend/w0.75 [95 %] |
+|---|---|---|---|---|---|---|---|---|
+| plane/stock | baseline | 7.8 [3.4, 12.5] | 4.8 [2.8, 7.5] | 7.8 [3.5, 12.5] | -0.2 / 0.7 | 31.6 / 32.4 | 0.0 [0.0, 0.0] | 0.6 [-3.0, 2.8] |
+| blend/w0.75 | baseline | 7.2 [4.3, 14.5] | 5.6 [3.2, 8.2] | 7.2 [4.9, 14.5] | 2.2 / 3.7 | 33.5 / 33.9 | -0.6 [-2.8, 3.0] | 0.0 [0.0, 0.0] |
+| blend/w0.5 | baseline | 9.6 [5.3, 15.6] | 8.7 [3.9, 9.8] | 9.6 [6.2, 15.6] | 6.2 / 6.6 | 37.2 / 38.0 | 1.8 [-1.9, 6.0] | 2.4 [-0.9, 4.8] |
+| blend/w0.25 | baseline | 11.3 [6.9, 19.6] | 11.0 [7.0, 13.5] | 11.3 [7.1, 19.6] | 10.3 / 8.2 | 40.5 / 42.2 | 3.5 [-0.6, 10.8] | 4.2 [0.8, 9.2] |
+| stock/stock | baseline | 15.3 [10.6, 21.5] | 12.6 [8.5, 17.0] | 15.3 [10.6, 21.5] | 12.7 / 10.6 | 43.8 / 45.8 | 7.5 [2.1, 12.9] | 8.1 [3.1, 11.7] |
+| carve/stock | baseline | 15.7 [10.6, 23.8] | 13.2 [9.3, 17.5] | 15.7 [10.6, 23.8] | 14.6 / 10.6 | 43.8 / 45.8 | 7.9 [2.6, 14.5] | 8.5 [3.8, 12.9] |
+| S_ext | candidate | 8.2 [5.9, 14.8] | 18.1 [9.3, 23.2] | 18.1 [9.3, 23.2] | -6.8 / -18.1 | 31.3 / 41.1 | 10.3 [-0.4, 18.1] | 10.9 [0.5, 17.4] |
+| S_fuse | candidate | 10.4 [6.6, 16.0] | 15.0 [10.7, 20.9] | 15.0 [10.7, 20.9] | -6.0 / -15.0 | 36.4 / 44.5 | 7.2 [2.1, 15.5] | 7.9 [2.5, 14.3] |
+| S_mid | candidate | 11.0 [9.3, 12.9] | 7.5 [6.2, 12.6] | 11.0 [9.3, 13.4] | 9.4 / 4.7 | 26.1 / 23.6 | 3.2 [-1.1, 7.5] | 3.9 [-1.8, 6.5] |
+| S_hid | candidate | 6.8 [4.6, 10.7] | 7.2 [6.2, 9.8] | 7.2 [6.5, 10.7] | 0.8 / -5.3 | 22.8 / 24.3 | -0.6 [-4.7, 5.7] | -0.0 [-5.5, 4.7] |
+| S_ext/w0.75 | candidate | 8.5 [6.7, 11.1] | 8.3 [4.8, 12.2] | 8.5 [6.7, 12.5] | -3.2 / -3.7 | 22.1 / 23.9 | 0.7 [-2.7, 5.5] | 1.4 [-3.7, 4.6] |
+| S_fuse/w0.75 | candidate | 6.4 [5.1, 10.9] | 5.2 [4.0, 9.4] | 6.4 [5.1, 11.1] | -1.6 / -2.7 | 22.2 / 18.7 | -1.4 [-4.0, 4.0] | -0.7 [-4.5, 3.9] |
+| S_mid/w0.5 | candidate | 6.3 [4.2, 9.8] | 5.5 [3.6, 8.6] | 6.3 [4.8, 9.8] | 4.3 / 2.3 | 28.3 / 19.6 | -1.5 [-4.2, 2.7] | -0.9 [-4.2, 1.5] |
+| S_hid/w0.5 | candidate | 6.5 [2.9, 9.3] | 6.3 [4.5, 8.6] | 6.5 [4.7, 9.3] | 0.3 / -1.9 | 20.5 / 19.7 | -1.2 [-4.8, 3.0] | -0.6 [-5.3, 2.1] |
+| S_raw | reference | 13.8 [7.9, 26.7] | 13.8 [7.9, 26.7] | 13.8 [7.9, 26.7] | 6.3 / 6.3 | 50.3 / 50.3 | 6.0 [-2.1, 21.0] | 6.6 [-1.7, 20.2] |
+| f | reference | 23.4 [16.4, 29.7] | 19.3 [15.9, 25.2] | 23.4 [16.5, 29.7] | 21.4 / 17.9 | 53.1 / 41.6 | 15.6 [8.1, 21.6] | 16.3 [9.6, 20.3] |
+| O_ext | oracle | 13.7 [8.2, 16.2] | 19.5 [15.3, 24.6] | 19.5 [15.3, 24.6] | -13.7 / -19.5 | 25.5 / 39.4 | 11.7 [5.9, 18.0] | 12.4 [6.2, 17.9] |
+
+Reading (all from `results/s3deasy/score/tables.csv`, GT masks, rung B, T0, 46 items per sensor in 21 categories):
+
+* Plane closing scores 7.7 [4.1, 12.1] (signed 0.7 / -0.1), the owner's blend BL|w0.75 7.0 [4.9, 14.8], the shipped gate 16.1 [10.9, 22.7]. The S arms alone: S_ext 20.4 [10.0, 32.0], S_fuse 22.0 [11.3, 32.6], S_mid 10.4 [8.6, 14.3], S_hid 7.2 [5.9, 11.4]. S_ext and S_fuse are worse than plane closing with intervals above 0 (differences 12.7 [2.0, 25.0] and 14.4 [3.2, 26.7]) and under-estimate (signed -9.7 / -20.4 and -10.9 / -21.8); S_mid is higher by 2.8 [-1.0, 7.5] (includes 0); S_hid is at the level of plane closing, difference -0.5 [-4.4, 4.5] (includes 0), with signed 0.7 / -4.3.
+* Blended with plane closing, the lowest score of the 16 configurations is S_mid|w0.75 at 5.8 [3.9, 11.1] (signed 1.2 / 0.1), difference to plane closing -1.8 [-3.2, 1.0], to the owner's blend -1.1 [-4.8, 0.6]; both intervals include 0. The next best are S_hid|w0.25 6.7 [5.7, 11.5], S_hid|w0.5 6.8 [4.6, 14.2], S_mid|w0.5 7.0 [5.7, 9.8]. This is an in-sample minimum over 16 configurations on the same 46 items, so it is optimistic.
+* The oracle O_ext (the true mesh through the extent step of S_ext, amendment A2) scores 19.8 [17.1, 31.2] with signed -12.8 / -19.8, S_ext 20.4 [10.0, 32.0]: the extent step alone with an exactly right shape under-estimates by about the same amount, so the error of S_ext and S_fuse is the scale step, not the shape. O_hid1 (the carve with the unseen volume replaced by the true one) scores 6.0 [4.8, 11.5], difference to plane closing -1.6 [-5.5, 3.1] (includes 0); O_hid2 (the shell term also replaced) 2.5 [1.3, 3.8], difference -5.2 [-9.8, -1.4]; O_plane 9.2 [6.1, 15.4].
+
+### 3.4 Read-outs: rungs P and NP, the six flagged scenes, convex and concave items, categories
+
+* Rung NP (ground-truth poses, clean depth; GT masks, T0, 46 items per sensor in 21 categories; `results/s3deasy/score/tables.csv`): plane closing 5.7 [3.3, 8.8]; S_mid|w0.75 4.7 [3.1, 8.5], difference -0.9 [-2.5, 1.1]; S_hid 6.3 [4.5, 8.8], difference 0.6 [-2.6, 4.6]; S_fuse|w0.75 4.4 [2.1, 9.6], difference -1.2 [-3.4, 2.5]. At rung NP three candidates pass the guards on all rows and the rule's in-sample choice is `S_fuse|w0.75` (`results/s3deasy/score/summary.json`).
+* Rung P (ground-truth poses, stock depth; GT masks, T0, 46 items per sensor in 21 categories; `results/s3deasy/score/tables.csv`): plane closing 7.5 [4.5, 12.0]; S_mid|w0.75 5.7 [4.0, 10.0], difference -1.8 [-3.8, 1.1]; S_hid 11.2 [9.2, 15.5], difference 3.7 [-0.4, 8.9].
+* Without the six flagged scenes (GT masks, rung B, T0, 40 items per sensor in 20 categories; `results/s3deasy/score/tables.csv`): plane closing 8.1 [4.1, 13.7]; S_mid|w0.75 5.9 [3.9, 11.9], difference -2.2 [-3.3, 1.1]; S_hid 7.6 [5.4, 11.3], difference -0.6 [-5.1, 4.4]. The rule as committed applies the shipped gate in 18 of 20 folds and scores 16.1 [10.5, 23.5], difference 8.0 [2.1, 11.9] (`results/s3deasy/score/summary.json`).
+* Both sensors: every table above lists the median of each sensor; S_hid is at 0.7 % (ip) and -4.3 % (v3b) signed, S_mid|w0.75 at 1.2 / 0.1; S_ext, S_fuse and O_ext are negative at both sensors, v3b more than ip (`results/s3deasy/score/tables.csv`, GT masks, rung B, T0).
+
+convex items (gt_convexity >= 0.8411), GT masks, rung B, all46, population all: 19 items in 12 categories (copied from `results/s3deasy/score/report.md`; the fixed configurations and the all-items rule procedure, paired with plane|stock):
+
+| config | score [95 %] | signed ip / v3b | score minus plane/stock [95 %] |
+|---|---|---|---|
+| plane/stock | 4.9 [2.5, 7.4] | -3.0 / -1.9 | 0.0 [0.0, 0.0] |
+| blend/w0.75 | 4.4 [2.5, 6.5] | -0.1 / 1.4 | -0.5 [-2.7, 2.8] |
+| blend/w0.5 | 5.1 [3.2, 8.8] | 2.5 / 4.7 | 0.1 [-3.4, 5.7] |
+| blend/w0.25 | 8.2 [5.6, 11.8] | 6.6 / 8.2 | 3.3 [-1.4, 8.8] |
+| stock/stock | 10.9 [7.3, 14.8] | 10.9 / 10.4 | 6.0 [1.7, 11.9] |
+| carve/stock | 11.8 [8.2, 15.9] | 10.9 / 11.8 | 6.8 [2.1, 13.2] |
+| S_ext | 10.1 [8.2, 27.7] | -9.4 / -10.0 | 5.2 [2.6, 24.7] |
+| S_fuse | 10.3 [4.4, 31.8] | 1.9 / -6.2 | 5.4 [-0.9, 27.3] |
+| S_mid | 9.3 [5.7, 14.0] | 8.6 / 5.6 | 4.4 [-0.7, 10.8] |
+| S_hid | 5.0 [3.5, 9.1] | -1.3 / -3.8 | 0.0 [-2.2, 5.4] |
+| S_raw | 12.2 [3.5, 28.2] | 9.2 / 9.2 | 7.3 [-1.8, 25.2] |
+| f | 16.9 [14.7, 19.9] | 16.9 / 16.8 | 12.0 [7.5, 17.2] |
+| O_ext | 15.4 [11.1, 19.7] | -5.6 / -15.4 | 10.5 [5.0, 16.6] |
+| O_hid1 | 4.5 [2.8, 10.0] | -1.0 / -0.2 | -0.5 [-2.5, 5.7] |
+| O_hid2 | 1.7 [1.0, 3.6] | 0.0 / 0.0 | -3.2 [-5.9, 0.6] |
+| O_plane | 7.3 [4.7, 12.3] | -6.1 / -3.6 | 2.4 [-0.0, 6.5] |
+| O_hid1c | 4.5 [2.8, 10.0] | -1.0 / -0.2 | -0.5 [-2.5, 5.7] |
+| O_hid2c | 1.7 [1.0, 3.6] | 0.0 / 0.0 | -3.2 [-5.9, 0.6] |
+| rule procedure (LOCO, all items) | 8.2 [5.9, 14.8] | 1.9 / -1.9 | 3.3 [-0.2, 11.7] |
+
+concave items (gt_convexity < 0.8411), GT masks, rung B, all46, population all: 27 items in 13 categories (copied from `results/s3deasy/score/report.md`; the fixed configurations and the all-items rule procedure, paired with plane|stock):
+
+| config | score [95 %] | signed ip / v3b | score minus plane/stock [95 %] |
+|---|---|---|---|
+| plane/stock | 12.7 [6.0, 25.2] | 8.3 / 5.3 | 0.0 [0.0, 0.0] |
+| blend/w0.75 | 16.1 [6.4, 28.4] | 10.6 / 6.2 | 3.4 [-0.5, 4.3] |
+| blend/w0.5 | 18.2 [9.2, 31.6] | 13.3 / 6.7 | 5.4 [0.1, 9.5] |
+| blend/w0.25 | 21.7 [11.3, 32.4] | 16.1 / 8.0 | 8.9 [0.6, 15.5] |
+| stock/stock | 23.5 [12.9, 36.9] | 19.1 / 10.5 | 10.7 [2.9, 19.1] |
+| carve/stock | 23.5 [12.9, 36.9] | 19.1 / 10.5 | 10.7 [2.9, 19.1] |
+| S_ext | 29.6 [16.8, 45.7] | -14.9 / -29.6 | 16.9 [-2.8, 36.7] |
+| S_fuse | 28.9 [20.8, 43.5] | -22.2 / -28.9 | 16.2 [-1.0, 31.2] |
+| S_mid | 12.5 [9.8, 22.4] | 3.6 / -2.7 | -0.2 [-7.9, 8.4] |
+| S_hid | 11.3 [6.3, 20.2] | 3.4 / -4.4 | -1.4 [-10.7, 9.7] |
+| S_raw | 20.9 [10.8, 36.9] | 7.5 / 7.5 | 8.2 [-7.2, 28.7] |
+| f | 30.1 [24.0, 42.5] | 30.1 / 24.1 | 17.4 [7.2, 23.2] |
+| O_ext | 34.7 [22.3, 40.2] | -16.9 / -34.7 | 22.0 [7.1, 31.6] |
+| O_hid1 | 7.1 [6.0, 24.8] | 3.5 / -2.9 | -5.6 [-17.2, 13.9] |
+| O_hid2 | 2.8 [1.1, 6.2] | 0.1 / -1.1 | -10.0 [-22.4, -2.2] |
+| O_plane | 12.0 [10.1, 26.4] | -5.1 / -10.7 | -0.7 [-12.0, 17.8] |
+| O_hid1c | 7.1 [6.0, 24.8] | 3.5 / -2.9 | -5.6 [-17.2, 13.9] |
+| O_hid2c | 2.8 [1.1, 6.2] | 0.1 / -1.1 | -10.0 [-22.4, -2.2] |
+| rule procedure (LOCO, all items) | 22.5 [7.1, 33.5] | 19.0 / -2.0 | 9.8 [-0.8, 14.8] |
+
+Per category (GT masks, rung B, T0, all46): worse sensor's median APE in %, items per category in the second column (copied from `results/s3deasy/score/report.md`; one to three items per category, no interval):
+
+| category | items | plane|stock | blend|w0.75 | stock|stock | carve|stock | S_ext | S_fuse | S_mid | S_hid | S_raw | f | O_ext |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| apple | 3 | 7.4 | 5.7 | 8.2 | 8.2 | 7.4 | 4.4 | 8.6 | 5.9 | 2.8 | 13.2 | 6.9 |
+| asparagus | 2 | 10.5 | 13.8 | 43.8 | 43.8 | 65.2 | 68.4 | 33.3 | 27.3 | 39.1 | 18.3 | 57.6 |
+| broccoli | 3 | 30.9 | 35.3 | 48.4 | 48.4 | 27.2 | 16.0 | 30.8 | 15.1 | 37.7 | 59.4 | 35.7 |
+| carrot | 1 | 15.2 | 12.1 | 11.3 | 11.3 | 37.2 | 40.3 | 17.1 | 15.9 | 34.0 | 16.5 | 29.5 |
+| chicken breast | 3 | 15.2 | 19.5 | 33.5 | 33.5 | 18.1 | 36.4 | 10.7 | 6.3 | 3.0 | 35.7 | 34.7 |
+| chicken thighs | 3 | 13.7 | 17.0 | 27.6 | 27.6 | 5.1 | 22.2 | 13.2 | 4.3 | 21.0 | 36.3 | 18.7 |
+| cucumber | 2 | 4.5 | 4.0 | 6.6 | 6.6 | 27.6 | 30.3 | 16.0 | 15.0 | 36.9 | 18.0 | 24.8 |
+| edamame | 1 | 27.0 | 38.0 | 61.8 | 61.8 | 60.5 | 41.5 | 28.0 | 50.9 | 36.2 | 26.2 | 55.8 |
+| green bean | 3 | 23.3 | 23.4 | 25.2 | 25.2 | 66.4 | 61.2 | 21.2 | 27.4 | 7.4 | 11.0 | 35.7 |
+| kiwi | 2 | 2.8 | 2.9 | 14.1 | 14.1 | 14.0 | 21.0 | 11.7 | 2.6 | 13.5 | 19.3 | 11.9 |
+| lemon | 1 | 2.9 | 8.2 | 2.9 | 25.7 | 8.2 | 4.4 | 20.1 | 7.7 | 10.9 | 36.8 | 14.3 |
+| lime | 1 | 5.7 | 4.9 | 19.8 | 19.8 | 20.7 | 11.9 | 15.7 | 6.9 | 0.8 | 28.3 | 19.0 |
+| lobster | 1 | 39.3 | 42.1 | 50.8 | 50.8 | 4.7 | 76.7 | 10.4 | 20.2 | 6.0 | 57.0 | 10.6 |
+| melons | 2 | 14.8 | 11.0 | 10.9 | 10.9 | 17.3 | 14.8 | 4.5 | 11.8 | 15.5 | 12.9 | 18.0 |
+| onion | 2 | 23.5 | 24.3 | 31.1 | 31.1 | 30.2 | 34.1 | 31.3 | 20.8 | 15.0 | 41.9 | 35.2 |
+| peach | 2 | 6.9 | 7.6 | 18.3 | 18.3 | 10.2 | 11.2 | 14.0 | 6.1 | 24.7 | 24.3 | 9.4 |
+| pork chop | 3 | 4.4 | 5.5 | 12.9 | 12.9 | 30.3 | 32.4 | 9.8 | 7.8 | 10.8 | 23.4 | 18.6 |
+| strawberry | 2 | 7.5 | 5.5 | 9.4 | 9.4 | 49.2 | 35.1 | 12.4 | 10.1 | 56.4 | 22.7 | 49.7 |
+| sweet potato | 3 | 3.0 | 4.2 | 15.7 | 15.7 | 12.4 | 9.7 | 13.3 | 9.1 | 9.2 | 16.8 | 17.1 |
+| tomato slice | 3 | 6.6 | 6.2 | 17.8 | 17.8 | 33.1 | 9.9 | 12.5 | 10.5 | 28.2 | 26.4 | 24.9 |
+| yeast bread | 3 | 3.0 | 2.4 | 7.3 | 7.3 | 32.0 | 33.3 | 3.3 | 6.8 | 108.8 | 24.4 | 19.9 |
+
+### 3.5 The answers, in plain words
+
+* **Q1: does a SAM 3D arm, alone or blended with plane closing, give a lower volume error than plane closing on the EASY-single DEV objects at the standard capture? No gain was found.** Alone, none is better: S_ext and S_fuse are worse by 12.7 [2.0, 25.0] and 14.4 [3.2, 26.7], S_mid is higher but not distinguishable (2.8 [-1.0, 7.5]), S_hid is level (-0.5 [-4.4, 4.5]). Blended, the best in-sample configuration (S_mid|w0.75, 5.8 [3.9, 11.1] against 7.7 [4.1, 12.1]) has the paired difference -1.8 [-3.2, 1.0], whose interval includes 0, also under leave-one-category-out (guards off: -1.8 [-3.2, 1.0]). The verdict of section 0.6 for the rule as committed is WORSE (3.8 [0.0, 10.9]), which is mostly the guards sending 10 of 21 folds to the shipped gate; with the chain's masks nothing is better either. The planner's expectation of section 0.2 (no gain over plane closing) stands on DEV: nothing here is a CANDIDATE. (`results/s3deasy/score/tables.csv`, `results/s3deasy/score/summary.json`.)
+* **Q2: how much could any completion prior gain? At most what O_hid1 shows, an amount inside the noise, and the S arms do not get there.** The oracle with the true unseen volume (O_hid1) reaches 6.0 [4.8, 11.5], difference to plane closing -1.6 [-5.5, 3.1] (includes 0); most of the gap to O_hid2 (2.5 [1.3, 3.8]) is the seen-surface offset, which no completion prior touches. SAM 3D's shape is not what limits the arms that use its extent: O_ext, the true mesh through the same scale step, scores 19.8 [17.1, 31.2], S_ext 20.4 [10.0, 32.0]. (`results/s3deasy/score/tables.csv`, GT masks, rung B, T0, 46 items per sensor in 21 categories; the ceilings of section 1 agree.)
+
+### 3.6 The real cells
+
+Sources: `results/s3deasy/real/real_cells_all_arms.csv`
+
+The four item-scans of the midterm study (kiwi and sweet potato in two weighed scans) under the geometric arms of the volume-dial track (`results/voldial/test/real_cells_arms.json`: the shipped gate R0, plane closing C2, BL|w0.75 C1) and the S arms (`results/s3deasy/real/real_cells.json`, the midterm's 12-frame SAM 3D outputs through the ported code, identity with the midterm's own rows in `results/s3deasy/real/real_cells.md`; S_hid needs a carve capture of the pipeline on the real scans and is not available). The table is built by `tools.s3deasy_real_table`.
+
+Signed error in % of the truth, (V - V_truth) / V_truth. **Caption: scan A is the plate scan (20261017_212836) and scan B the paper-towel scan (20261017_213105) (`docs/REAL_CHECK.md`); the truth is the weighed mass over the handbook density, not a measured volume (kiwi 90.5 mL, sweet potato 252 mL); four item-scans of two foods; development data, nothing is selected from it. The S arms are the midterm's 12-frame SAM 3D outputs through the ported code (S_hid is not available on the real cells); the geometric arms are those of the volume-dial track.**
+
+Rows of the table (cut from `results/s3deasy/real/real_cells_all_arms.csv`, signed errors in %):
+
+| arm | what it is | A kiwi | A sweet potato | B sweet potato | B kiwi | mean abs error | worst abs error |
+|---|---|---|---|---|---|---|---|
+| R0 | shipped gate (stock/stock) | +9.2 | +2.4 | -1.3 | -0.5 | 3.3 | 9.2 |
+| C2 | plane closing | +5.3 | -1.7 | -12.2 | -11.3 | 7.6 | 12.2 |
+| C1 | BL/w0.75 (the owner's blend) | +6.3 | -0.7 | -9.6 | -8.7 | 6.3 | 9.6 |
+| S_raw | SAM 3D at its own scale, median over the frames | +47.3 | +17.6 | -11.4 | +55.1 | 32.8 | 55.1 |
+| S_ext | extent-matched, median | +5.5 | -6.3 | -2.7 | -13.7 | 7.0 | 13.7 |
+| S_fuse | SDF fusion of the extent-matched meshes | +13.5 | +0.1 | +0.1 | -2.6 | 4.1 | 13.5 |
+| f | hull x height map (no SAM 3D) | +4.8 | +1.6 | +6.0 | +7.9 | 5.1 | 7.9 |
+| S_mid | (S_fuse + f) / 2 | +9.2 | +0.8 | +3.0 | +2.7 | 3.9 | 9.2 |
+| S_hid | the completion arm | not available | not available | not available | not available | not available | not available |
+
+Reading (`results/s3deasy/real/real_cells_all_arms.csv`; four item-scans, development data, nothing is selected from it): in order of the mean absolute error over the four item-scans, R0 3.3 %, S_mid 3.9 %, S_fuse 4.1 %, f 5.1 %, C1 6.3 %, S_ext 7.0 %, C2 7.6 %, S_raw 32.8 %. S_mid's 3.9 % is the midterm's reported figure (the port reproduces the midterm's own rows, `results/s3deasy/real/real_cells.md`), which is the purpose of this check; the shipped gate is lower still on these scans; four item-scans of two foods say nothing about the simulated set.
+
+### 3.7 Limits
+
+* The SAM 3D pointmap uses the iphone_v2 depth of the frame for both sensors (section 0.9.1): the meshes of the lidar_v3b arms came from an iphone_v2 pointmap; only the scale, the points, the plane, the poses and the carve capture are per sensor.
+* The standard capture does not circle most items: the largest azimuth gap of the candidate frames is a median 82.0 degrees on the 97 items of the stage-1 view sets (`results/s3deasy/views/picks_summary.json`), so the hull (f) and the fusion (S_fuse) see one side; f and S_fuse also carry the midterm method's own dilation bias at small item size (a unit test of section 0.10.2: +0 to +16 % on a 4 cm cylinder seen from a full ring, more from an arc), and S_ext / S_fuse the extent step's under-estimate shown by O_ext.
+* Rendered images are not photographs: SAM 3D sees simulator renders here, the midterm's figures were real scans (section 3.6), and the earlier held-out studies (`results/sam3d_plated/RESULTS.md`) used renders too.
+* Small n: 46 items in 21 categories, one to three items per category; the intervals are wide and category-clustered; the arm choices are in-sample or leave-one-category-out on the same items; the thin-item S_hid errors of section 3.1 touch 3 items.
+* The registered verdict is dominated by the guard rule (section 3.2); the read-outs with the guards off are labelled and decide nothing.
+
+## 4. The frozen arms of the second TEST event (amendment A3)
+
+Sources: `results/s3deasy/score/tables.csv`, `results/s3deasy/frozen_s3d.json`
+
+Made from the DEV scoring above by the rule of A3 item 2 (`eval.s3deasy_freeze`, A3.w), committed in 1ec66a28 (10:44:07 CST) before any S-arm volume of a TEST item exists; the file's sha256 is a24b48726d446bf9193dbc93c6e58da51b92395ce02d86728f1d4fbda267ed9d. Basis: the 16 configurations' in-sample scores at GT masks, rung B, T0, 46 items per sensor in 21 categories, guards off; the lowest is S_mid|w0.75 at 5.8 [3.9, 11.1], no configuration lies within 0.3 points of it, and the scorer's own in-sample guards-off pick is the same.
+
+| arm | scorer name | definition | in-sample DEV score [95 %] | signed ip / v3b | fit outputs needed |
+|---|---|---|---|---|---|
+| T1 | S_mid|w0.75 | log-blend of S_mid with plane closing, weight 0.75 on plane closing | 5.8 [3.9, 11.1] | 1.2 / 0.1 | S_fuse, f |
+| T2 | S_hid | the completion arm alone | 7.2 [5.9, 11.4] | 0.7 / -4.3 | S_hid |
+| T3 | S_mid | (S_fuse + f) / 2 alone, the midterm's reported best method | 10.4 [8.6, 14.3] | 6.3 / 2.7 | S_fuse, f |
+
+Three distinct S arms (T1 differs from T2 and T3). The comparisons, the statement of A3 item 3, the two category groups, the frame rule, the mask sources and the code entry points are in the file; the planner's expectation of A3 item 4 stands as written. The DEV in-sample score of T1 is not evidence for the TEST event: it is the minimum over 16 configurations on the same items (section 3.3).
+
+## 5. The TEST batch of stage 2b (inputs, views, stock cells, the SAM 3D job)
+
+Sources: `results/s3deasy/test_inputs/inputs_check.json`, `results/s3deasy/test_inputs/sam_items_check.json`, `results/s3deasy/test_inputs/views/picks_summary.json`
+
+* Inputs (A3.w 3 and 4; code commit 7f76d854; `results/s3deasy/test_inputs/`): the 28 TEST scenes of the split file in 11 categories, none a DEV scene, none in s996000-s997999, the categories exactly those of the two groups of A3 item 3; 112 stock cells (EASY_T0_{ip,v3b}_B_{gt,sam}_stock).
+* Stock cells (CPU, harness unchanged, `eval.s3deasy_stock --split TEST --allow-test results/voldial/frozen.json`; arrays 35831366 and 35831367, outputs `$S/s3deasy/test/stock`): 112 of 112 captures done and 0 error files at the check of 2026-12-05 10:48 CST (`results/s3deasy/test_inputs/stock_status.json`; the cell files of these runs hold the first event's truth columns and were not fetched).
+* Chain's masks: the replay of the TEST SAM dump (`$S/voldial/sam_dump_tst/T0`) gave exactly one scored instance in each of 28 of 28 scenes (`results/s3deasy/test_inputs/sam_items_check.json`; ids and counts only, no truth).
+* Views (arrays 35831365 and 35831368; K = 12, the DEV frame rule): 666 views of 56 items (333 GT-mask and 333 chain-mask); 2 items have fewer than 12 (area tiers used: 8000 px: 54, 100 px: 2); the largest azimuth gap among the candidate frames is a median 92.3 degrees (`results/s3deasy/test_inputs/views/picks_summary.json`).
+* The SAM 3D job `s3e_trun` (35831426; the unmodified runner, meshes only, `scripts/bouchet/s3e_gpu_test.sbatch`; one GPU job; --nice=500; partitions gpu_h100,gpu_h200) was submitted at 10:26 CST and started at 10:31 CST on an H200 node (the DEV job ran on an H100; both Hopper); its state is in the hand-off.
+
+## 6. Number check
+
+`tools.s3deasy_numcheck` (the model tool `tools.voldial_r2a_numcheck` reused unchanged) checks sections 3 to 5 of this document against the committed files they name: every decimal of a paragraph, list item or table row must be a cell of a named file within rounding, every `x [lo, hi]` the point and the two ends of one row, every table row one row of a named file, and the integer claims of `results/s3deasy/numcheck_claims.json` must be computed from the files. Its output is `results/s3deasy/numcheck_stage2b.json` (committed with this section).

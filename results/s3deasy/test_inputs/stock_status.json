@@ -1,0 +1,24 @@
+{
+ "checked": "2026-12-05 10:48 CST",
+ "per_cell_tag": {
+  "EASY_T0_ip_B_gt_stock": {
+   "done": 28,
+   "errors": 0
+  },
+  "EASY_T0_ip_B_sam_stock": {
+   "done": 28,
+   "errors": 0
+  },
+  "EASY_T0_v3b_B_gt_stock": {
+   "done": 28,
+   "errors": 0
+  },
+  "EASY_T0_v3b_B_sam_stock": {
+   "done": 28,
+   "errors": 0
+  }
+ },
+ "done": 112,
+ "errors": 0,
+ "note": "counts of captures/<celltag>/<scene>/DONE and ERROR.json under $S/s3deasy/test/stock on the cluster; no cell file was fetched or read"
+}
