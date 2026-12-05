@@ -1,0 +1,90 @@
+{
+ "what": "Rows built from the G3 objects only (non-suspect) with the frozen t2 and s2, applied to the G1 objects of the same categories at true volume",
+ "frozen_t2": 0.0216187162536,
+ "frozen_s2": 0.0151922153237,
+ "rows": [
+  {
+   "key": "bagel",
+   "category": "Bagel",
+   "name": "bagel",
+   "n": 7,
+   "d_row": 0.36531312573,
+   "d_s": 0.45,
+   "m": -0.208492718238,
+   "w": 0.908768191645,
+   "d_shrunk": 0.372328314998
+  },
+  {
+   "key": "baked potato",
+   "category": "Baked_Potato",
+   "name": "baked potato",
+   "n": 3,
+   "d_row": 0.981804724822,
+   "d_s": 1.08,
+   "m": -0.0953238860979,
+   "w": 0.810212044962,
+   "d_shrunk": 0.999728517305
+  },
+  {
+   "key": "tomato",
+   "category": "Tomato",
+   "name": "tomato",
+   "n": 2,
+   "d_row": 1.09968741874,
+   "d_s": 1.0,
+   "m": 0.0950259746394,
+   "w": 0.73999132482,
+   "d_shrunk": 1.07284971887
+  }
+ ],
+ "descriptive_only": "descriptive only: four categories cannot carry a family interval (no interval, no word)",
+ "lines": {
+  "primary": {
+   "n_objects": 7,
+   "by_category": {
+    "Bagel": 1,
+    "Baked_Potato": 3,
+    "Tomato": 3
+   },
+   "median_ape": {
+    "dsh": 3.86565871409,
+    "d": 1.81582382822,
+    "s": 8.36260993478
+   },
+   "median_of_diffs_dsh_minus_s": -6.67575810396,
+   "median_of_diffs_d_minus_s": -7.59012499395,
+   "n_improve_dsh": 5,
+   "n_equal_dsh": 0,
+   "n_worse_dsh": 2,
+   "n_improve_d": 5,
+   "n_equal_d": 0,
+   "n_worse_d": 2
+  },
+  "with_suspect": {
+   "n_objects": 7,
+   "by_category": {
+    "Bagel": 1,
+    "Baked_Potato": 3,
+    "Tomato": 3
+   },
+   "median_ape": {
+    "dsh": 3.86565871409,
+    "d": 1.81582382822,
+    "s": 8.36260993478
+   },
+   "median_of_diffs_dsh_minus_s": -6.67575810396,
+   "median_of_diffs_d_minus_s": -7.59012499395,
+   "n_improve_dsh": 5,
+   "n_equal_dsh": 0,
+   "n_worse_dsh": 2,
+   "n_improve_d": 5,
+   "n_equal_d": 0,
+   "n_worse_d": 2
+  }
+ },
+ "scored_objects_without_a_row": [
+  "metafood3d_Cauliflower_new_cauliflower_3",
+  "metafood3d_Cauliflower_new_cauliflower_4",
+  "metafood3d_Cauliflower_new_cauliflower_5"
+ ]
+}

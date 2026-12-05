@@ -1,0 +1,23 @@
+K5 rerun comparison. Second identical run of scripts/par_kcal_heldout.sh (same freeze commit 56eeedee718c75472399f06c924d99bd8ba6fe8d, same two input files, same checkout) into a scratch directory outside the repository; every file except run.json compared byte for byte.
+first run: results/par_kcal/heldout/ ; second run: /home/nate/data/foodseg_par/kcal/k5/rerun/
+endpoints.json: byte-identical, sha256 2ccba809b6e9f9eee95fdead36b460d1c2f46cf1f2b917f14c3ee470f8fecf6f
+h1_categories.csv: byte-identical, sha256 9f717d8962ed9edd9570e32affcd7b74892a3043d6f7ae53ec855c55535bab38
+h1_cells.csv: byte-identical, sha256 56a5071c2db53ca35124d1272fdbb2f365f2224ca49184ccf9a33f6df11f62f7
+h1_objects.csv: byte-identical, sha256 d41d86fc53e7a42191aed4fe305b6b8ad7f8588673b705d01cde9c5ce29e6df1
+h2_objects.csv: byte-identical, sha256 dce8d947ef8c1329aeb1e574c7351a39baa908d9e9ef4317a2069f26902225a7
+h2_summary.json: byte-identical, sha256 e2517e869edf86ab22c5b48a74ec87f312fd5763bfc206e716f540d3889069ce
+h3_cells.csv: byte-identical, sha256 5f04238da73584111d6d30998d2c9aae58a7262cb0a4ad88063b37e3cd4aa40d
+h3_items.csv: byte-identical, sha256 5832234ab6ff45488d05c51a1dbfccc5d467b1d73b2ed2d99540bb1402777294
+h3_paired.csv: byte-identical, sha256 3309918ac92100b87de560a7f18e04093cf3a43eda3afd007e44e9efbda36d71
+h4_coverage.csv: byte-identical, sha256 09dcf71d12f6534f2cf7deada34fba6cbdca409b1ef7926cdb56a4d2cccf856d
+run.json: not compared as a whole (it carries the time of the run); 2 line(s) differ
+    first:  "written_at_utc": "2026-12-05 15:33:52",
+    second: "written_at_utc": "2026-12-05 15:34:23",
+    first:  "seconds": 15.3,
+    second: "seconds": 15.7,
+tables.json: byte-identical, sha256 dc0abcd2d563a1ee2894c875225ddf7f01c71c2d0d1f85826ada1b762358cd0c
+tables.md: byte-identical, sha256 79ebce53de61c3c1ff469114d03fd39aee5faffc73cd44fbde44edaf87e61941
+files in the first run (without SHA256SUMS.txt): 13; files in the second run: 13
+independent check of the first run (event.log): 5393 checks, 0 mismatches (0 coverage item(s) on the range boundary to 1e-9, either outcome accepted)
+independent check of the second run (rerun.log): 5393 checks, 0 mismatches (0 coverage item(s) on the range boundary to 1e-9, either outcome accepted)
+RESULT: all files except run.json are byte-identical

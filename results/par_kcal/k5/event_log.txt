@@ -1,0 +1,31 @@
+FREEZE.json valid: 17 files match; FREEZE.json sha256 0365a074d53866477c0da41a70de0d8fb127a7bb9452fd7040ad9cc91e8afcf4
+held-out scoring written to /home/nate/Thesis/.claude/worktrees/par-tracks/results/par_kcal/heldout
+2ccba809b6e9f9eee95fdead36b460d1c2f46cf1f2b917f14c3ee470f8fecf6f  endpoints.json
+9f717d8962ed9edd9570e32affcd7b74892a3043d6f7ae53ec855c55535bab38  h1_categories.csv
+56a5071c2db53ca35124d1272fdbb2f365f2224ca49184ccf9a33f6df11f62f7  h1_cells.csv
+d41d86fc53e7a42191aed4fe305b6b8ad7f8588673b705d01cde9c5ce29e6df1  h1_objects.csv
+dce8d947ef8c1329aeb1e574c7351a39baa908d9e9ef4317a2069f26902225a7  h2_objects.csv
+e2517e869edf86ab22c5b48a74ec87f312fd5763bfc206e716f540d3889069ce  h2_summary.json
+5f04238da73584111d6d30998d2c9aae58a7262cb0a4ad88063b37e3cd4aa40d  h3_cells.csv
+5832234ab6ff45488d05c51a1dbfccc5d467b1d73b2ed2d99540bb1402777294  h3_items.csv
+3309918ac92100b87de560a7f18e04093cf3a43eda3afd007e44e9efbda36d71  h3_paired.csv
+09dcf71d12f6534f2cf7deada34fba6cbdca409b1ef7926cdb56a4d2cccf856d  h4_coverage.csv
+d3512eadf2b28307f9445a4872e868f8bfff1cb2024fbfa107414afbf8338184  run.json
+dc0abcd2d563a1ee2894c875225ddf7f01c71c2d0d1f85826ada1b762358cd0c  tables.json
+79ebce53de61c3c1ff469114d03fd39aee5faffc73cd44fbde44edaf87e61941  tables.md
+independent check of /home/nate/Thesis/.claude/worktrees/par-tracks/results/par_kcal/heldout: 5393 checks, 0 mismatches (0 coverage item(s) on the range boundary to 1e-9, either outcome accepted)
+sha256 of every output file in /home/nate/Thesis/.claude/worktrees/par-tracks/results/par_kcal/heldout (run.json carries the time and is not comparable):
+2ccba809b6e9f9eee95fdead36b460d1c2f46cf1f2b917f14c3ee470f8fecf6f  /home/nate/Thesis/.claude/worktrees/par-tracks/results/par_kcal/heldout/endpoints.json
+9f717d8962ed9edd9570e32affcd7b74892a3043d6f7ae53ec855c55535bab38  /home/nate/Thesis/.claude/worktrees/par-tracks/results/par_kcal/heldout/h1_categories.csv
+56a5071c2db53ca35124d1272fdbb2f365f2224ca49184ccf9a33f6df11f62f7  /home/nate/Thesis/.claude/worktrees/par-tracks/results/par_kcal/heldout/h1_cells.csv
+d41d86fc53e7a42191aed4fe305b6b8ad7f8588673b705d01cde9c5ce29e6df1  /home/nate/Thesis/.claude/worktrees/par-tracks/results/par_kcal/heldout/h1_objects.csv
+dce8d947ef8c1329aeb1e574c7351a39baa908d9e9ef4317a2069f26902225a7  /home/nate/Thesis/.claude/worktrees/par-tracks/results/par_kcal/heldout/h2_objects.csv
+e2517e869edf86ab22c5b48a74ec87f312fd5763bfc206e716f540d3889069ce  /home/nate/Thesis/.claude/worktrees/par-tracks/results/par_kcal/heldout/h2_summary.json
+5f04238da73584111d6d30998d2c9aae58a7262cb0a4ad88063b37e3cd4aa40d  /home/nate/Thesis/.claude/worktrees/par-tracks/results/par_kcal/heldout/h3_cells.csv
+5832234ab6ff45488d05c51a1dbfccc5d467b1d73b2ed2d99540bb1402777294  /home/nate/Thesis/.claude/worktrees/par-tracks/results/par_kcal/heldout/h3_items.csv
+3309918ac92100b87de560a7f18e04093cf3a43eda3afd007e44e9efbda36d71  /home/nate/Thesis/.claude/worktrees/par-tracks/results/par_kcal/heldout/h3_paired.csv
+09dcf71d12f6534f2cf7deada34fba6cbdca409b1ef7926cdb56a4d2cccf856d  /home/nate/Thesis/.claude/worktrees/par-tracks/results/par_kcal/heldout/h4_coverage.csv
+d3512eadf2b28307f9445a4872e868f8bfff1cb2024fbfa107414afbf8338184  /home/nate/Thesis/.claude/worktrees/par-tracks/results/par_kcal/heldout/run.json
+dc0abcd2d563a1ee2894c875225ddf7f01c71c2d0d1f85826ada1b762358cd0c  /home/nate/Thesis/.claude/worktrees/par-tracks/results/par_kcal/heldout/tables.json
+79ebce53de61c3c1ff469114d03fd39aee5faffc73cd44fbde44edaf87e61941  /home/nate/Thesis/.claude/worktrees/par-tracks/results/par_kcal/heldout/tables.md
+exit status 0

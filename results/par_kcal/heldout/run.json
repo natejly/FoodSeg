@@ -1,0 +1,93 @@
+{
+ "mode": "real",
+ "event": true,
+ "freeze_commit_given": "56eeedee718c75472399f06c924d99bd8ba6fe8d",
+ "freeze_commit_check": {
+  "given": "56eeedee718c75472399f06c924d99bd8ba6fe8d",
+  "git_checkout": true,
+  "last_commit_of_FREEZE_json": "56eeedee718c75472399f06c924d99bd8ba6fe8d",
+  "match": true
+ },
+ "freeze_json_sha256": "0365a074d53866477c0da41a70de0d8fb127a7bb9452fd7040ad9cc91e8afcf4",
+ "freeze_files_validated": 17,
+ "pipeline_check": {
+  "data": {
+   "data/density/bulk_density.csv": {
+    "expected": "908c013285e04829cafcba65acdcf4d8b17474514a0031260a6d871713dc0a37",
+    "actual": "908c013285e04829cafcba65acdcf4d8b17474514a0031260a6d871713dc0a37",
+    "match": true
+   },
+   "data/density/bulk_density_fao.csv": {
+    "expected": "cf37bafc65b24723fe27770b6d0dad9fd5c7e91ab43a50c28fc27b3ff272eadf",
+    "actual": "cf37bafc65b24723fe27770b6d0dad9fd5c7e91ab43a50c28fc27b3ff272eadf",
+    "match": true
+   },
+   "data/fndds/fndds_2019_2020_per100g.csv": {
+    "expected": "e3678051abcf02ae856ef2dd17b5581dc0ecf3b51e2ded6a97a719ad08c1fe93",
+    "actual": "e3678051abcf02ae856ef2dd17b5581dc0ecf3b51e2ded6a97a719ad08c1fe93",
+    "match": true
+   },
+   "data/nutrition_local.csv": {
+    "expected": "5172b615f8b43eceffa94abd96c684d5d9ee84348ce2f8710d847ac43d0fe1d0",
+    "actual": "5172b615f8b43eceffa94abd96c684d5d9ee84348ce2f8710d847ac43d0fe1d0",
+    "match": true
+   }
+  },
+  "fingerprint": {
+   "expected": "ff8cacd5195d8d8f68f8b6895e1df376b73291b1c6601a23a4d19969acb3dbdb",
+   "actual": "ff8cacd5195d8d8f68f8b6895e1df376b73291b1c6601a23a4d19969acb3dbdb",
+   "match": true
+  },
+  "all_match": true
+ },
+ "inputs_sha256": {
+  "test_arm_volumes": "ec22ae5f261df76bd9310914c3ada9603201b4cc5add1dbbb44b159f129013ce",
+  "dev_arm_volumes": "6d62e4b7757f5a93f6689f3549415dd5a79b430bf476a8baba305dfadf32e0a2",
+  "pipeline/eval/par_kcal_e100.py": "3f8860feaf417c0f7264f9ee8ff7180ab3c44b6eeeebaafd13c1680e950c5b5c",
+  "pipeline/eval/par_kcal_est.py": "f804fc2b62da8a4eb1ab1857e7c76edb2f70801a99d5de0a6f873515797a5e7d",
+  "pipeline/eval/par_kcal_heldout.py": "d51d5e2eb2461aac3a50449276b3d548dedf01d16d9a21016bb251b5b0b70e8e",
+  "pipeline/eval/par_kcal_price.py": "6c84a34b2006b5858427e20806e13a4e4bd43f44bfe84888a7277598543d0b7e",
+  "pipeline/eval/par_kcal_rows.py": "af6597661b8e065e107e856a7176ad4020452078c0791d6a1f90ab6ab031488b",
+  "pipeline/eval/par_kcal_truth.py": "a3658404df13a57c0d284a792e77252f28348344dfde6d7deac4fcac39bd05dc",
+  "results/par_kcal/frozen/halfwidths.json": "171ffe95be97fa2503235ac95ccaa2d9b07bc34304fb42752dd184da9d74f121",
+  "results/par_kcal/frozen/heldout_ids.json": "13f50996ca760ae0a951f0945caf5325050c084200860c1dbed7e91c29396185",
+  "results/par_kcal/frozen/resid_true_volume.csv": "d5eae0382c8330ebeef81937c6a36050ced37af327296ccd7f8525c37d130205",
+  "results/par_kcal/frozen/table.json": "c1508b1539ceffc66e1170aeea59d492fbc705e98363862e755022ede61cc8ea",
+  "results/par_kcal/frozen/vol_logerr_dev.csv": "88727d7f7bde194e4c9ea9db796e0a016edd54b891bfb6f27dac4569f83fad59",
+  "results/par_kcal/inputs/easy_split_v2.tsv": "1cc5344e7ab9f77e4300f702623f2e8e7b318d833459697603a0d388fbf15072",
+  "results/par_kcal/inputs/test_raw_categories.json": "df1d9d583ae492aca60ea34b31d4030c58056b84428d917070e203145e2dbf8d",
+  "results/par_kcal/scripts/k4_indep.py": "91cf2d3664bb32c18746b0bf9038fbbb53cea504b499664c537773b3d639b44d",
+  "results/poolwide/v2/SPLIT_v2.json": "6dbb069aa9fc207be1d6e53bc3cf869c22c72a22c2bb3b85cdbecb62cf321ead",
+  "results/poolwide/v2/pool_v2_index.jsonl": "cce3b4d7d4aa5be8366e28640617959316484570dad6e5b040e116f470ea9d0a",
+  "scripts/par_kcal_heldout.sh": "71a736c9762424b29ba9c02a5ed04af4409fd358c00705ceba2c6bfa5c6088d4"
+ },
+ "counts": {
+  "G1_objects_without_rows": [],
+  "G2_objects_without_rows": [],
+  "h1_every_mode_equals_S": true,
+  "h2_row_objects": 13,
+  "h2_scored_objects": 10,
+  "items_without_truth_object": 4,
+  "max_rel_diff_true_vol_vs_pool": 2.22044604925e-16,
+  "objects": {
+   "G2": 19,
+   "G1": 27,
+   "G3": 13
+  },
+  "objects_without_truth": 0,
+  "rows_ignored_other_objects": 108,
+  "rows_other_rung_capture_masks_sensor": 1480,
+  "rows_total": 1776
+ },
+ "written_at_utc": "2026-12-05 15:33:52",
+ "seconds": 15.3,
+ "bootstrap": {
+  "B": 10000,
+  "seed": 20261205,
+  "unit": "family",
+  "interval": "95 % percentile"
+ },
+ "python": "3.10.12",
+ "numpy": "1.26.4",
+ "platform": "Linux-6.8.0-138-generic-x86_64-with-glibc2.35"
+}

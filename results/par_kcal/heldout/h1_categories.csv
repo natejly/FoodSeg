@@ -1,0 +1,23 @@
+group,category,name,family,n,n_suspect,kinds,d_true_gmean,d_s_gmean,mass_bias_pct,mass_median_ape,kcal100_e0_bias_pct,kcal100_e1_bias_pct
+G1,Avocado,avocado,Avocado,3,0,single,0.991088865538,1,0.899125676022,1.40984898595,2.22044604925e-14,2.22044604925e-14
+G1,Bagel,bagel,Bagel,1,0,pieces,0.338651974811,0.45,32.8797802672,32.8797802672,0,0
+G1,Baked_Potato,baked potato,Baked_Potato,3,0,single,1.06052316029,1.08,1.83653129362,2.87084961146,0,0
+G1,Bell Pepper,bell pepper,Bell Pepper,0,3,pieces,,,,,,
+G1,Cabbage,cabbage,Cabbage,0,3,pieces,,,,,,
+G1,Cauliflower,cauliflower,Cauliflower,0,3,pieces,,,,,,
+G1,Chicken_wings,chicken wings,Chicken_breast+Chicken_thighs+Chicken_wings,3,0,solid,0.83963576675,0.7395,-11.9260958997,10.4528646338,1.6998623999,1.6998623999
+G1,Egg,egg,Egg,3,0,single,1.0378334377,1.03,-0.754787561984,5.45341812771,8.39160839161,0
+G1,Shrimp,shrimp,Shrimp,2,0,pieces,0.731762630699,0.541,-26.0689221745,25.7676313081,-33.0275229358,-33.0275229358
+G1,Tomato,tomato,Tomato,3,0,single,1.09567192607,1,-8.73180409158,8.36260993478,-10,0
+G2,Asparagus,asparagus,Asparagus,1,1,pieces,0.782852026121,0.528,-32.5543037021,32.5543037021,-59.1836734694,-59.1836734694
+G2,Chicken_breast,chicken breast,Chicken_breast+Chicken_thighs+Chicken_wings,3,0,solid,0.667004855439,0.9135,36.9555247688,36.1735119389,14.5833333333,21.5277777778
+G2,Chicken_thighs,chicken thighs,Chicken_breast+Chicken_thighs+Chicken_wings,3,0,solid,0.873946375769,0.9135,4.52586398058,5.92147810942,-10.5827948258,-10.5827948258
+G2,Cucumber,cucumber,Cucumber,0,2,single,,,,,,
+G2,Edamame,edamame,Edamame,1,0,pile,0.812233088877,0.676,-16.7726593194,16.7726593194,-2.22044604925e-14,-2.22044604925e-14
+G2,Green_Bean,green bean,Green_Bean,1,2,pieces,1.05631072638,0.528,-50.0147080954,50.0147080954,29.1666666667,29.1666666667
+G2,Peach,peach,Peach,1,1,single,0.945766842299,1,5.7343052511,5.7343052511,2.22044604925e-14,2.22044604925e-14
+G2,Pork_Chop,pork chop,Pork_Chop,3,0,solid,1.04561621794,0.9222,-11.8032042566,11.3578663974,3.82513661202,3.82513661202
+G3,Bagel,bagel,Bagel,7,0,pieces,0.36531312573,0.45,23.1819960209,25.4971054384,-0.214596231832,-0.214596231832
+G3,Baked_Potato,baked potato,Baked_Potato,3,0,single,0.981804724822,1.08,10.0015077026,12.5058991223,0,0
+G3,Cauliflower,cauliflower,Cauliflower,0,1,pieces,,,,,,
+G3,Tomato,tomato,Tomato,2,0,single,1.09968741874,1,-9.06506858591,8.88438278914,-10,0

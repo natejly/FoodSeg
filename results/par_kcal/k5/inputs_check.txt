@@ -1,0 +1,5 @@
+FREEZE.json top-level keys: ['arm_volume_schema', 'files', 'meaning', 'pipeline', 'settings', 'version']
+header key: /arm_volume_schema/header_line -> scene,object,category,split,item_id,gt_id,capture,sensor,rung,masks,true_vol_ml,C1,C2,C3,C4,C5,R0,R1,RO_plane,RO_BL075,v_plane,v_carve,v_stock,item_name
+test_arm_volumes.csv: sha256 ec22ae5f261df76bd9310914c3ada9603201b4cc5add1dbbb44b159f129013ce  bytes 158739  newline_count 673  header_equals_frozen True
+dev_arm_volumes.csv: sha256 6d62e4b7757f5a93f6689f3549415dd5a79b430bf476a8baba305dfadf32e0a2  bytes 262891  newline_count 1105  header_equals_frozen True
+ALL HEADERS EQUAL
