@@ -1,0 +1,12 @@
+{
+ "a": "f7_sanity (commit eb6002ff)",
+ "b": "f7_sanity2 (commit 431327ba)",
+ "rows": 18,
+ "columns_compared": 279,
+ "f7_columns_compared": 36,
+ "different_columns": [],
+ "columns_only_in_b": [
+  "h_pts_outside_frac"
+ ],
+ "ignored": "x_s_rf_timing_*, x_s_rf_total_s"
+}

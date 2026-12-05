@@ -188,3 +188,32 @@ def test_the_shipped_spec_files_load():
     assert HU.load_cfg(str(root / "hull_default.json")) == HU.load_cfg(None)
     assert HU.load_cfg(str(root / "hull_free.json"))["free"] is True and HU.load_cfg(str(root / "hull_free.json"))["budget"] is True
     assert HU.load_cfg(str(root / "hull_nobudget.json"))["budget"] is False and HU.load_cfg(str(root / "hull_nobudget.json"))["free"] is False
+
+
+def test_the_wiring_summary_counts_entries_errors_and_mismatches(fake, hull_fake, tmp_path):
+    from eval import voldial_hull_identity as HI
+    V.run_cell(_cell(scene="s998060"), KNOBS, tmp_path / "r", fake.tmp / "w", hull={"d": [2.0], "m": [1], "variants": ["only"], "free": False, "budget": False})
+    w = HI.wiring([tmp_path / "r"])
+    assert w["cells"] == 1 and w["rows"] == 1 and w["rows_with_f7"] == 1 and w["mismatch_rows"] == 1 and w["f7_error_rows"] == 0       # the fake summary carries no match flags
+    V.run_cell(_cell(scene="s998061"), KNOBS, tmp_path / "r2", fake.tmp / "w", hull={"d": [2.0], "m": [1], "variants": ["only"], "free": False, "budget": False})
+    p = tmp_path / "r2" / _cell().celltag / "s998061.json"
+    j = json.loads(p.read_text())
+    j["rows"][0]["f7"].update(cand_count_matches_pipeline=True, carve_count_matches_pipeline=True, pts_outside_frac=0.01)
+    p.write_text(json.dumps(j))
+    w2 = HI.wiring([tmp_path / "r2"])
+    assert w2["mismatch_rows"] == 0 and w2["pts_outside_frac"]["n"] == 1 and w2["f7_seconds_per_carve_run"]["n"] == 1
+    off = V.run_cell(_cell(scene="s998062"), KNOBS, tmp_path / "r3", fake.tmp / "w")
+    assert HI.wiring([tmp_path / "r3"])["no_f7_rows"] == 1
+
+
+def test_a_failing_install_of_f7_never_stops_the_cell(fake, monkeypatch):
+    class Boom:
+        def __init__(self, cfg=None):
+            pass
+
+        def install(self):
+            raise ImportError("foodscan.segment needs a library this node lacks")
+    monkeypatch.setattr(HU, "HullRun", Boom)
+    res = V.run_cell(_cell(scene="s998070"), KNOBS, fake.tmp / "on", fake.tmp / "w", hull={"d": [2.0], "m": [1], "variants": ["only"], "free": False, "budget": False})
+    assert "error" not in res and res["rows"][0]["v_stock"] == 100.0 and res["rows"][0].get("f7") is None             # no F7 entry; the cell is the one without F7
+    assert "needs a library" in res["hull_info"]["install_error_run1"]

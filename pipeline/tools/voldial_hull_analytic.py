@@ -23,6 +23,34 @@ def _views(Ts):
     return [(K, T, depth) for T in Ts]
 
 
+def staircase(widths=(1920, 960, 480), d_list=(0.0, 2.0, 4.0, 8.0), D: float = 0.35) -> dict:
+    """Effective dilation of a digital disc: the image of the sphere (aimed at its centre) is a disc of radius rho = f r / sqrt(D^2 - r^2) pixels (1920 wide); for each mask width and d the radius (averaged over 720 directions)
+    at which the signed distance of eval.voldial_hull.MaskSDF crosses d_eff = d mw / 1920, minus (rho + d), in pixels of the 1920-wide image.  The excess over the exact offset is the staircase of the digital mask."""
+    sh = S.Sphere()
+    T = S.look_at_cv(sh.centre + np.array([D, 0, 0]), sh.centre)
+    rho = S.FX * sh.r / np.sqrt(D ** 2 - sh.r ** 2)
+    out: dict = {"rho_px_1920": float(rho)}
+    ang = np.linspace(0, 2 * np.pi, 720, endpoint=False)
+    for mw in widths:
+        s = mw / S.RGB_W
+        mask = S.render_mask(sh, T, mw)
+        sdf = H.MaskSDF(mask, 8 * s)
+        cx, cy = 960 * s, 720 * s
+        row = {}
+        for d in d_list:
+            de = d * s
+            rr = np.linspace(rho * s - 3, rho * s + de + 3, 400)
+            radii = []
+            for a in ang:
+                v = sdf.at(cx + rr * np.cos(a), cy + rr * np.sin(a))
+                k = int(np.argmax(v > de))
+                if v[k] > de:
+                    radii.append(rr[k])
+            row[f"d{d:g}"] = float(np.mean(radii) / s - (rho + d))
+        out[f"mw{mw}"] = row
+    return out
+
+
 def measure(mw: int = 960, vox: float = S.VOX) -> dict:
     pred = {(r["shape"], r["capture"], r["candidates"]): r for r in json.loads((Path(__file__).resolve().parents[2] / "results/voldial/f7/analytic_predictions.json").read_text())["rows"]}
     rows = []
@@ -60,7 +88,7 @@ def measure(mw: int = 960, vox: float = S.VOX) -> dict:
     pe, _ = H.silhouette_votes(X, _views(Tp), lambda k: masks[k], d_list)
     pose = {f"d{d:g}m{m}": {"exact_poses_pct": 100 * ((ex[i] < m).sum() * vox ** 3 * 1e6 / sh.volume_ml() - 1), "misaligned_1mm_pct": 100 * ((pe[i] < m).sum() * vox ** 3 * 1e6 / sh.volume_ml() - 1)}
             for i, d in enumerate(d_list) for m in S.M_VOTES}
-    return {"mask_w": mw, "vox_mm": vox * 1e3, "rows": rows, "pose_misalignment_sphere_T6_prism": pose}
+    return {"mask_w": mw, "vox_mm": vox * 1e3, "rows": rows, "pose_misalignment_sphere_T6_prism": pose, "staircase_excess_px_of_1920": staircase()}
 
 
 def main(argv=None) -> None:

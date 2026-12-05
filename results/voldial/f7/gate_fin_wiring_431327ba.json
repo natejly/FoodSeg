@@ -1,0 +1,66 @@
+{
+ "roots": [
+  "/home/nate/data/foodseg_main/voldial/out/f7_fin_c",
+  "/home/nate/data/foodseg_main/voldial/out/f7_fin_d",
+  "/home/nate/data/foodseg_main/voldial/out/f7_fin_e"
+ ],
+ "cells": 36,
+ "cell_errors": 0,
+ "rows": 128,
+ "rows_with_f7": 128,
+ "f7_error_rows": 0,
+ "hull_run_errors": 0,
+ "budget_errors": 0,
+ "mismatch_rows": 0,
+ "no_f7_rows": 0,
+ "f7_seconds_per_carve_run": {
+  "n": 48,
+  "median": 0.4,
+  "p90": 0.9,
+  "max": 0.9
+ },
+ "budget_seconds_per_carve_run": {
+  "n": 48,
+  "median": 2.3,
+  "p90": 4.2,
+  "max": 7.6
+ },
+ "pts_outside_frac": {
+  "n": 128,
+  "median": 0.053747225487619815,
+  "p90": 0.1525366512345679,
+  "max": 0.46829587507897824
+ },
+ "pts_outside_frac_by_masks_and_rung": {
+  "gt|B": {
+   "n": 13,
+   "median": 0.23134970768925883,
+   "p90": 0.41956082682907636,
+   "max": 0.46829587507897824
+  },
+  "gt|NP": {
+   "n": 13,
+   "median": 0.051399941770186336,
+   "p90": 0.08534716422649358,
+   "max": 0.14563267727526522
+  },
+  "gt|P": {
+   "n": 13,
+   "median": 0.05020754095962551,
+   "p90": 0.08097820264564431,
+   "max": 0.12139803673210893
+  },
+  "samdir|B": {
+   "n": 60,
+   "median": 0.05336325856666696,
+   "p90": 0.1314122450499946,
+   "max": 0.379750346740638
+  },
+  "sam|B": {
+   "n": 29,
+   "median": 0.027791563275434243,
+   "p90": 0.12020296899426025,
+   "max": 0.1525366512345679
+  }
+ }
+}

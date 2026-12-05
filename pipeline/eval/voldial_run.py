@@ -136,9 +136,13 @@ def _one_run(cell: C.Cell, sd: Path, kw: dict, work: Path, want_budget: bool, en
     restore = SB.install_capture(rec) if want_budget else (lambda: None)
     hrun = hrestore = None
     if hull is not None:                                                                  # F7: installed OVER the budget capture, restored first; the wrappers return exactly what they wrap
-        from eval import voldial_hull as HU
-        hrun = HU.HullRun(hull)
-        hrestore = hrun.install()
+        try:
+            from eval import voldial_hull as HU
+            hrun = HU.HullRun(hull)
+            hrestore = hrun.install()
+        except Exception as e:                                                            # noqa: BLE001  F7 must never stop the cell: no F7 entries, the reason in hull_info
+            hrun = hrestore = None
+            rec["hull_install_error"] = repr(e)
     try:
         r = (entry or ENTRIES[cell.masks])(sd, cell, kw, work)
     finally:
@@ -270,7 +274,7 @@ def run_cell(cell: C.Cell, knobs_defs: dict, out_root: Path, work: Path | None =
                "budget_scene": binfo1, "budget_scene_carve": binfo2, "seconds": round(time.time() - t0, 1)}
         if hull is not None:
             h1, h2 = rec1.get("hull"), (rec2 or {}).get("hull")
-            res["hull_info"] = {"seconds_run1": getattr(h1, "seconds", None), "budget_seconds_run1": round(getattr(h1, "budget_seconds", 0.0), 1), "error_run1": getattr(h1, "error", None), "budget_error_run1": (getattr(h1, "budget", None) or {}).get("error"),
+            res["hull_info"] = {"install_error_run1": rec1.get("hull_install_error"), "install_error_run2": (rec2 or {}).get("hull_install_error"), "seconds_run1": getattr(h1, "seconds", None), "budget_seconds_run1": round(getattr(h1, "budget_seconds", 0.0), 1), "error_run1": getattr(h1, "error", None), "budget_error_run1": (getattr(h1, "budget", None) or {}).get("error"),
                                 "seconds_run2": getattr(h2, "seconds", None), "budget_seconds_run2": round(getattr(h2, "budget_seconds", 0.0), 1), "error_run2": getattr(h2, "error", None), "budget_error_run2": (getattr(h2, "budget", None) or {}).get("error")}
     except Exception as e:                                                                    # noqa: BLE001
         res = {**head, "error": repr(e), "tb": traceback.format_exc()[-1500:], "seconds": round(time.time() - t0, 1)}

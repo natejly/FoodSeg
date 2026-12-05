@@ -57,6 +57,45 @@ def compare(a: pd.DataFrame, b: pd.DataFrame, label: str = "", ignore: str = WAL
     return out
 
 
+def wiring(roots) -> dict:
+    """What the cell JSONs of batches run with --hull say about the F7 part: cells, rows, rows with an `f7` entry, error entries, budget errors, mismatches of the rebuilt candidate set / survivor count against the pipeline's own,
+    the seconds of the F7 part per carve run and of the extra budget rows (cells of an older commit have no budget seconds)."""
+    import glob
+    out = {"roots": [str(r) for r in roots], "cells": 0, "cell_errors": 0, "rows": 0, "rows_with_f7": 0, "f7_error_rows": 0, "hull_run_errors": 0, "budget_errors": 0, "mismatch_rows": 0, "no_f7_rows": 0}
+    secs, bsecs, outside = [], [], []
+    by_rung: dict = {}
+    for r in roots:
+        for f in sorted(glob.glob(str(Path(r) / "*" / "s*.json"))):
+            j = json.loads(Path(f).read_text())
+            if "error" in j:
+                out["cell_errors"] += 1
+                continue
+            out["cells"] += 1
+            hi = j.get("hull_info") or {}
+            out["hull_run_errors"] += sum(1 for k in ("error_run1", "error_run2") if hi.get(k))
+            out["budget_errors"] += sum(1 for k in ("budget_error_run1", "budget_error_run2") if hi.get(k))
+            secs += [hi[k] for k in ("seconds_run1", "seconds_run2") if hi.get(k) is not None]
+            bsecs += [hi[f"budget_seconds_run{i}"] for i in (1, 2) if hi.get(f"seconds_run{i}") is not None and hi.get(f"budget_seconds_run{i}") is not None]       # only for runs that exist
+            for row in j["rows"]:
+                out["rows"] += 1
+                f7 = row.get("f7")
+                if f7 is None:
+                    out["no_f7_rows"] += 1
+                    continue
+                out["rows_with_f7"] += 1
+                if f7.get("error"):
+                    out["f7_error_rows"] += 1
+                elif not (f7.get("cand_count_matches_pipeline") and f7.get("carve_count_matches_pipeline") and f7.get("cand_grid_matches_pipeline", True)):
+                    out["mismatch_rows"] += 1
+                elif f7.get("pts_outside_frac") is not None:
+                    outside.append(f7["pts_outside_frac"])
+                    by_rung.setdefault(f"{j.get('masks')}|{j.get('rung')}", []).append(f7["pts_outside_frac"])
+    q = lambda v: None if not v else {"n": len(v), "median": float(np.median(v)), "p90": float(np.percentile(v, 90)), "max": float(max(v))}      # noqa: E731
+    out["f7_seconds_per_carve_run"], out["budget_seconds_per_carve_run"], out["pts_outside_frac"] = q(secs), q(bsecs), q(outside)
+    out["pts_outside_frac_by_masks_and_rung"] = {k: q(v) for k, v in sorted(by_rung.items())}
+    return out
+
+
 def main(argv=None) -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sp = ap.add_subparsers(dest="cmd", required=True)
@@ -65,7 +104,16 @@ def main(argv=None) -> None:
     c.add_argument("--b", type=Path, required=True)
     c.add_argument("--out", type=Path, default=None)
     c.add_argument("--label", default="")
+    w = sp.add_parser("wiring")
+    w.add_argument("--roots", nargs="+", type=Path, required=True)
+    w.add_argument("--out", type=Path, default=None)
     a = ap.parse_args(argv)
+    if a.cmd == "wiring":
+        res = wiring(a.roots)
+        if a.out:
+            a.out.write_text(json.dumps(res, indent=1))
+        print(json.dumps(res))
+        return
     res = compare(pd.read_csv(a.a, low_memory=False), pd.read_csv(a.b, low_memory=False), a.label)
     if a.out:
         a.out.write_text(json.dumps(res, indent=1))

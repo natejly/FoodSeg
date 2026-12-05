@@ -1,0 +1,46 @@
+{
+ "roots": [
+  "/home/nate/data/foodseg_main/voldial/out/f7_sanity2"
+ ],
+ "cells": 18,
+ "cell_errors": 0,
+ "rows": 18,
+ "rows_with_f7": 18,
+ "f7_error_rows": 0,
+ "hull_run_errors": 0,
+ "budget_errors": 0,
+ "mismatch_rows": 0,
+ "no_f7_rows": 0,
+ "f7_seconds_per_carve_run": {
+  "n": 19,
+  "median": 0.5,
+  "p90": 0.9599999999999997,
+  "max": 1.2
+ },
+ "budget_seconds_per_carve_run": {
+  "n": 19,
+  "median": 2.5,
+  "p90": 11.959999999999999,
+  "max": 12.4
+ },
+ "pts_outside_frac": {
+  "n": 18,
+  "median": 0.0014418324521679525,
+  "p90": 0.008882799958764422,
+  "max": 0.015203245501285347
+ },
+ "pts_outside_frac_by_masks_and_rung": {
+  "gt|B": {
+   "n": 9,
+   "median": 0.002434262554369316,
+   "p90": 0.012847694904991627,
+   "max": 0.015203245501285347
+  },
+  "gt|NP": {
+   "n": 9,
+   "median": 0.0005689994994368665,
+   "p90": 0.002328811118132755,
+   "max": 0.0030109620654839176
+  }
+ }
+}

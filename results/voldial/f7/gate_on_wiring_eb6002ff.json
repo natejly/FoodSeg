@@ -1,0 +1,26 @@
+{
+ "roots": [
+  "/home/nate/data/foodseg_main/voldial/out/f7_on_a",
+  "/home/nate/data/foodseg_main/voldial/out/f7_on_b",
+  "/home/nate/data/foodseg_main/voldial/out/f7_on_c",
+  "/home/nate/data/foodseg_main/voldial/out/f7_on_d",
+  "/home/nate/data/foodseg_main/voldial/out/f7_on_e"
+ ],
+ "cells": 124,
+ "cell_errors": 0,
+ "rows": 420,
+ "rows_with_f7": 420,
+ "f7_error_rows": 0,
+ "hull_run_errors": 0,
+ "budget_errors": 0,
+ "mismatch_rows": 0,
+ "no_f7_rows": 0,
+ "f7_seconds_per_carve_run": {
+  "n": 188,
+  "median": 0.3,
+  "p90": 0.4,
+  "max": 0.4
+ },
+ "budget_seconds_per_carve_run": null,
+ "pts_outside_frac": null
+}

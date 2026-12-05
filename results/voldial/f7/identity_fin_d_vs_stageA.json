@@ -1,0 +1,24 @@
+{
+ "label": "final commit 431327ba, F7 on, list d, vs stage A items_gate_d.csv",
+ "rows_a": 39,
+ "rows_b": 39,
+ "duplicate_keys_a": 0,
+ "duplicate_keys_b": 0,
+ "rows_only_a": [],
+ "rows_only_b": [],
+ "n_rows_only_a": 0,
+ "n_rows_only_b": 0,
+ "ignored_columns": [
+  "x_s_rf_timing_fit_solve_s",
+  "x_s_rf_timing_check_s",
+  "x_s_rf_timing_final_solve_s",
+  "x_s_rf_total_s"
+ ],
+ "columns_only_a": [],
+ "columns_only_b": [],
+ "n_shared_columns": 243,
+ "n_rows_compared": 39,
+ "different_columns": {},
+ "n_f7_columns_a": 37,
+ "pass": true
+}
