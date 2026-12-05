@@ -1,0 +1,134 @@
+[
+ {
+  "statement": "a",
+  "masks": "gt",
+  "label": "target of 0.1",
+  "pop": "all",
+  "arm": "C1",
+  "score": 8.474067002345926,
+  "score_hi": 41.57530251229573,
+  "signed_median": {
+   "ip": 4.6529214499139915,
+   "v3b": -1.964725075179426
+  },
+  "verdict": "not met"
+ },
+ {
+  "statement": "a",
+  "masks": "gt",
+  "label": "target of 0.1",
+  "pop": "ge20",
+  "arm": "C1",
+  "score": 10.475635204184497,
+  "score_hi": 41.57530251229573,
+  "signed_median": {
+   "ip": 1.5140008182633735,
+   "v3b": -4.610550740267241
+  },
+  "verdict": "not met"
+ },
+ {
+  "statement": "a",
+  "masks": "sam",
+  "label": "the pipeline as it runs",
+  "pop": "all",
+  "arm": "C1",
+  "score": 8.604674469750227,
+  "score_hi": 41.45942946664538,
+  "signed_median": {
+   "ip": 2.7482427790133515,
+   "v3b": -2.25426138137302
+  },
+  "verdict": "not met"
+ },
+ {
+  "statement": "a",
+  "masks": "sam",
+  "label": "the pipeline as it runs",
+  "pop": "ge20",
+  "arm": "C1",
+  "score": 8.92078015061037,
+  "score_hi": 41.45942946664538,
+  "signed_median": {
+   "ip": 0.5129082506558894,
+   "v3b": -5.429467925561624
+  },
+  "verdict": "not met"
+ },
+ {
+  "statement": "b",
+  "masks": "gt",
+  "pop": "all",
+  "primary": true,
+  "diff": -8.104129331151725,
+  "lo": -21.17423759713396,
+  "hi": -0.1945310273816414,
+  "verdict": "holds: the interval of the score difference excludes 0 on the improving side"
+ },
+ {
+  "statement": "b",
+  "masks": "gt",
+  "pop": "ge20",
+  "primary": true,
+  "diff": -5.7437801363816465,
+  "lo": -21.17423759713396,
+  "hi": -0.1945310273816414,
+  "verdict": "holds: the interval of the score difference excludes 0 on the improving side"
+ },
+ {
+  "statement": "b",
+  "masks": "sam",
+  "pop": "all",
+  "primary": false,
+  "diff": -8.12363978041005,
+  "lo": -21.376001376487295,
+  "hi": -0.23988668407423575,
+  "verdict": "holds: the interval of the score difference excludes 0 on the improving side"
+ },
+ {
+  "statement": "b",
+  "masks": "sam",
+  "pop": "ge20",
+  "primary": false,
+  "diff": -6.342799611494808,
+  "lo": -21.376001376487295,
+  "hi": -0.23988668407423575,
+  "verdict": "holds: the interval of the score difference excludes 0 on the improving side"
+ },
+ {
+  "statement": "c",
+  "masks": "gt",
+  "pop": "all",
+  "diff": -0.6270280200322578,
+  "lo": -3.6334092002750937,
+  "hi": 6.427162094085212,
+  "verdict": "no statement (the interval of C1 - C2 includes 0)"
+ },
+ {
+  "statement": "c",
+  "masks": "gt",
+  "pop": "ge20",
+  "diff": 0.7569078169155805,
+  "lo": -1.5061243158001965,
+  "hi": 6.427162094085212,
+  "verdict": "no statement (the interval of C1 - C2 includes 0)"
+ },
+ {
+  "statement": "c",
+  "masks": "sam",
+  "pop": "all",
+  "diff": -3.559209284025334,
+  "lo": -4.45193087128694,
+  "hi": 6.482492952355088,
+  "verdict": "no statement (the interval of C1 - C2 includes 0)"
+ },
+ {
+  "statement": "c",
+  "masks": "sam",
+  "pop": "ge20",
+  "diff": -1.638023592625606,
+  "lo": -3.6849019475265505,
+  "hi": 6.482492952355088,
+  "verdict": "no statement (the interval of C1 - C2 includes 0)"
+ }
+]
