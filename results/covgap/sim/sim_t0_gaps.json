@@ -76,5 +76,12 @@
    }
   }
  },
- "median_reported_gap_pooled": 68.0
+ "median_reported_gap_pooled": 68.0,
+ "worse_sensor_score_above_minus_at_or_below_median": {
+  "gate": 5.033419567631963,
+  "carve": 6.294224412982903,
+  "plane": 1.299996503954194,
+  "bl075": 2.1003084881431517,
+  "bl05": 4.431083658492184
+ }
 }

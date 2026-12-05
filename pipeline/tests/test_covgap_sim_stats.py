@@ -341,3 +341,24 @@ def test_gate_paths_and_the_cells_with_few_frames():
     g = ff[ff["arm"] == "gate"].iloc[0]
     D = d[(d["rung"] == "B") & (d["n_kept"] >= 4) & (d["n_kept"] <= 7)]
     assert g["score"] == pytest.approx(np.median(100 * np.abs(D["v_gate"] - D["truth"]) / D["truth"])) and (D["v_gate"] == D["v_plane"]).all()   # the gate fell back to plane closing there
+
+
+def test_markdown_is_a_pure_rendering_of_the_written_files(tmp_path):
+    """to_markdown(load_results(out)) must equal the written sim_tables.md: nothing in the tables is typed in or recomputed (synthetic run here; the committed files in the test below)."""
+    items, sub, split, rep = world()
+    sub_path = tmp_path / "subsets.tsv"
+    sub.to_csv(sub_path, sep="\t", index=False)
+    real = pd.DataFrame({"reported_gap_deg": [6.0, 147.0], "actual_gap_deg": [5.0, 147.0], "err_stock_pct": [9.0, -1.0], "err_carve_pct": [9.0, -1.0], "err_plane_pct": [5.0, -11.0], "err_bl075_pct": [6.0, -3.0], "err_bl05_pct": [7.0, -6.0]})
+    res = T.run_tables(items, sub, split, rep, real, B=200, seed=5)
+    T.write_outputs(res, tmp_path / "out")
+    again = T.load_results(tmp_path / "out", sub_path)
+    assert T.to_markdown(again) == (tmp_path / "out" / "sim_tables.md").read_text()
+
+
+def test_committed_tables_are_a_pure_rendering_of_the_committed_files():
+    from pathlib import Path
+    root = Path(__file__).resolve().parents[2]
+    out = root / "results/covgap/sim"
+    if not (out / "sim_tables.md").exists():
+        pytest.skip("results/covgap/sim not written")
+    assert T.to_markdown(T.load_results(out, root / "results/covgap/sim/inputs/subsets.tsv")) == (out / "sim_tables.md").read_text()

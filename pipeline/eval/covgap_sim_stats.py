@@ -615,14 +615,19 @@ def run_tables(items: pd.DataFrame, subsets: pd.DataFrame, split_dev: pd.DataFra
     for b in BIN_LABELS:
         c, l = ar[(ar["bin"] == b) & (ar["arm"] == "carve")], ar[(ar["bin"] == b) & (ar["arm"] == "bl075")]
         if len(c) and len(l):
-            rb.append({"bin": b, "carve": float(c["score"].iloc[0]), "bl075": float(l["score"].iloc[0])})
-    gstar = {"s_carve": {str(k): v for k, v in s_carve.items()}, "s_bl": {str(k): v for k, v in s_bl.items()}, "primary": {**prim, "not_worse": {str(k): v for k, v in prim["not_worse"].items()}},
+            rb.append({"bin": b, "carve": float(c["score"].iloc[0]), "bl075": float(l["score"].iloc[0]), "diff": float(l["score"].iloc[0]) - float(c["score"].iloc[0])})
+    gstar = {"s_carve": {str(k): v for k, v in s_carve.items()}, "s_bl": {str(k): v for k, v in s_bl.items()}, "bl_minus_carve": {str(k): s_bl[k] - s_carve[k] for k in s_bl}, "primary": {**prim, "not_worse": {str(k): v for k, v in prim["not_worse"].items()}},
              "band": {**band, "not_worse": {str(k): v for k, v in band["not_worse"].items()}}, "loco": {str(g): loco_procedure(d, "B", g) for g in GAPS}, "reported_bins": rb}
     res["gstar"] = gstar
     res["guard_real"] = guard_on_real(real, prim["gstar"], prim["label"]) if real is not None else None
     dist = t0_gap_distribution(d)
     sp, med = split_at_median(d, boot)
-    res["t0"] = {"dist": dist, "split": sp, "median": med}
+    swc = sp[sp["sensor"] == "worse"]
+    def half_score(half: str, arm: str) -> float:
+        r = swc[(swc["half"] == half) & (swc["arm"] == arm)]
+        return float(r["score"].iloc[0]) if len(r) else float("nan")
+    split_diff = {a: half_score("above the median", a) - half_score("at or below the median", a) for a in ARMS}
+    res["t0"] = {"dist": dist, "split": sp, "median": med, "split_diff": split_diff}
     npd = d[d["rung"] == "NP"]
     key = ["scene", "gap", "placement"]
     a, b = npd[npd["sensor"] == "ip"].set_index(key), npd[npd["sensor"] == "v3b"].set_index(key)
@@ -644,7 +649,7 @@ def write_outputs(res: dict, out: Path) -> None:
     res["not_scannable"].to_csv(out / "sim_not_scannable.csv", index=False)
     t = res["t0"]
     t["split"].to_csv(out / "sim_t0_split.csv", index=False)
-    (out / "sim_t0_gaps.json").write_text(json.dumps({"distribution": t["dist"], "median_reported_gap_pooled": t["median"]}, indent=1))
+    (out / "sim_t0_gaps.json").write_text(json.dumps({"distribution": t["dist"], "median_reported_gap_pooled": t["median"], "worse_sensor_score_above_minus_at_or_below_median": t["split_diff"]}, indent=1))
     (out / "sim_gstar.json").write_text(json.dumps({**res["gstar"], "guard_real": res["guard_real"], "np_sensor_max_diff_ml": res["np_sensor_max_diff_ml"]}, indent=1))
     if res.get("round1_identity") is not None:
         (out / "sim_round1_check.json").write_text(json.dumps(res["round1_identity"], indent=1))
@@ -655,6 +660,25 @@ def write_outputs(res: dict, out: Path) -> None:
             "not_scannable_summary": res["not_scannable_summary"], "code_sha256": {f: CS.sha256_file(Path(__file__).with_name(f)) for f in ("covgap_subset.py", "covgap_sim_stats.py")},
             "inputs_sha256": {str(p): CS.sha256_file(p) for p in (SLIM, SUBSETS, REPORT, SPLIT, ROUND1, REAL) if Path(p).exists()}}
     (out / "provenance.json").write_text(json.dumps(prov, indent=1, default=str))
+
+
+def load_results(out: Path = OUT, subsets: Path = SUBSETS) -> dict:
+    """The `res` that `to_markdown` renders, rebuilt from the committed output files alone (no statistics are recomputed): used to show that sim_tables.md is exactly the rendering of the csv / json files."""
+    out = Path(out)
+    rd = lambda n: pd.read_csv(out / n, float_precision="round_trip")                    # noqa: E731
+    prov = json.loads((out / "provenance.json").read_text())
+    gst = json.loads((out / "sim_gstar.json").read_text())
+    t0 = json.loads((out / "sim_t0_gaps.json").read_text())
+    ax = rd("sim_axes.csv")
+    npd = rd("sim_np.csv")
+    ns = rd("sim_not_scannable.csv")
+    sub = pd.read_csv(subsets, sep="\t")
+    return {"B": prov["B"], "seed": prov["seed"], "not_scannable": ns, "not_scannable_counts": ns_count_table(ns, sub), "not_scannable_summary": prov["not_scannable_summary"],
+            "scores_B": rd("sim_gap_scores.csv"), "changes_B": rd("sim_gap_changes.csv"), "worst_case_B": rd("sim_worst_case.csv"), "gate_paths": rd("sim_gate_paths.csv"), "few_frames": rd("sim_few_frames.csv"),
+            "scores_NP": npd[npd["kind"] == "score"].drop(columns=["kind"]).dropna(axis=1, how="all"), "changes_NP": npd[npd["kind"] == "change"].drop(columns=["kind"]).dropna(axis=1, how="all"),
+            "axis_reported": ax[ax["axis"] == "reported_gap_filled"], "axis_actual": ax[ax["axis"] == "actual_gap_deg"],
+            "gstar": {k: v for k, v in gst.items() if k not in ("guard_real", "np_sensor_max_diff_ml")}, "guard_real": gst["guard_real"], "np_sensor_max_diff_ml": gst["np_sensor_max_diff_ml"],
+            "t0": {"dist": t0["distribution"], "median": t0["median_reported_gap_pooled"], "split": rd("sim_t0_split.csv"), "split_diff": t0["worse_sensor_score_above_minus_at_or_below_median"]}}
 
 
 def main(argv=None) -> None:
