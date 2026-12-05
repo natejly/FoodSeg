@@ -591,3 +591,24 @@ def test_agg_strict_flag_follows_the_explicit_d21_list(tmp_path):
     listed.write_text("".join(f"{s}\n" for s in sorted({k[0] for k in ref_["T0__G"]})))
     assert AGG.main(["agg", "--root", str(root), "--out", str(tmp_path / "r1"), "--sets", "D21", "--boot", "20", "--d21-scenes", str(listed)]) == 3        # the explicit list makes the missing scan a STOP
     assert AGG.main(["agg", "--root", str(root), "--out", str(tmp_path / "r2"), "--sets", "D21", "--boot", "20"]) == 0                                       # without it only the scans present are graded
+
+
+def test_agg_reads_the_g1_record_of_the_preflight_and_the_report_prints_its_line(tmp_path):
+    sys_path = str(Path(__file__).resolve().parent)
+    import sys
+    if sys_path not in sys.path:
+        sys.path.insert(0, sys_path)
+    import test_par_size as TS
+    from eval import par_size as SZ
+    S, P, pins = TS.make_world(tmp_path / "world", ids_by_set={"S285": [f"s990{k:03d}" for k in range(5)], "V95": ["s992200", "s992201"]}, v2=[("S285", "s990004")])
+    pre_out = tmp_path / "szout"
+    assert SZ.preflight(pre_out, S, P, pins, lambda *a: None, d21_n=2, recipe_policy="v1only") == 0
+    root = tmp_path / "out"
+    synth_set(root, scenes=5, caps=("T2",), conds=("RF",))
+    outd = tmp_path / "rep"
+    assert AGG.main(["agg", "--root", str(root), "--out", str(outd), "--sets", "S285", "--boot", "20", "--pre", str(pre_out / "pre")]) == 0
+    g = json.loads((outd / "gates.json").read_text())
+    assert g["G1"]["recipe_policy"] == "v1only" and g["G1"]["sets"]["S285"]["n_scenes"] == 4 and g["G1"]["sets"]["S285"]["n_out_of_scope_recipe"] == 1 and g["G1"]["sets"]["S285"]["run"]
+    md = (outd / "tables.md").read_text()
+    assert "G1 (par_sz_pre" in md and "S285: 0 of 4 scenes fail" in md and "1 recipe scenes out of scope under the policy v1only, not part of A6" in md and "V95: 0 of 2 scenes fail" in md
+    assert "failed" not in g["G1"]["sets"]["S285"] and "out_of_scope_recipe" not in g["G1"]["sets"]["S285"]                     # the long per-scene lists stay in g1_sz.json
