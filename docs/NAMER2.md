@@ -115,3 +115,46 @@ Stage 1 does not score, compare or eyeball arms. It reads only the sanity check 
 **A2 (2026-12-04 22:00 CST, worker; before any arm was scored).** Paid arms (N2, N4): a candidate name that contains a double quote is sent with the quote replaced by an apostrophe in the enum of the answer schema, because the API's strict schema validator rejects a double quote inside an enum string (HTTP 400 on 5 of the 695 sealed N2 calls of the first pass; the names are three variants of `chicken "wings"` of the vocabulary V1, present in the top-10 of 10 sealed instances and in no validation or development instance). The prompt text still shows the original names; the answer is mapped back to the original candidate by the project's normalisation (`cropname_arms._n` drops punctuation). The open arms (vLLM) take the names unchanged and had no error. The failed instances are re-sent with the fix; nothing else changes. Code: `namer2_api.safe_enum`, test `test_safe_enum_replaces_the_double_quote_and_the_answer_maps_back`.
 
 **A3 (2026-12-04 22:25 CST, worker; before any arm was scored).** Detail of 0.2 found while building the scorer (`namer2_score.py`): a row whose arm name equals its N0 name at the exact level (`cropname_core.norm_name`) is not re-priced, it keeps N0's stored price, so an arm that never changes a name reproduces N0 to the last bit; a row is "changed" when its new name differs from N0's name at the exact level. The name of a free-naming record is its `choice`, or its first free name when the record has no `choice` (the paid runner writes the free names into `names` only). The oracle O1 and O1p go through the same row rule, O2 does not (it is the oracle arm ORN_T2 of 0.4). Nothing else changes.
+
+## 1. Stage 1 log (worker, 2026-12-04; every number below comes from a file of this track, named in the text)
+
+Nothing in this section scores, compares or ranks an arm: it records what was built and run, the identity of N0 and the sizes and costs of the runs. The results are section 2, written by stage 2 (a fresh agent that reads `/home/nate/data/foodseg_main/namer2/STATUS.md`).
+
+### 1.1 Built (new files only; no sealed file touched, `scripts/famm_seal_check.py` before every commit; 192 offline tests pass, one opt-in test skipped)
+
+| file | what | tests |
+|---|---|---|
+| `pipeline/eval/namer2_core.py` | prompts (verbatim of 0.4), schemas, union list, answer parsers, the row rule, file layout | `test_namer2_core.py` (10) |
+| `pipeline/eval/namer2_data.py`, `scripts/nm2_fetch.sh` | instance tables from the fetched A5 files (no ground truth in them) and the coverage plan of the paid arms | `test_namer2_core.py` |
+| `pipeline/eval/namer2_open.py`, `scripts/bouchet/nm2_{deploy.sh,gpu.sbatch,py.sbatch}` | open arms X2, N1, X1, N5 on the cluster (Qwen3-VL-32B-FP8 through vLLM), deploy of a committed state, GPU job, CPU module runner | `test_namer2_open.py` (19) |
+| `pipeline/eval/namer2_api.py`, `scripts/nm2_api_run.sh` | paid arms N2, N3, N4 (gpt-6.1-terra): key read at run time only, cache and ledger, 13 USD stop before the cap, resume, pilot | `test_namer2_api.py` (59, one opt-in real-key scan) |
+| `pipeline/eval/namer2_price.py` | a row priced under a new name by the pipeline's own code; plate values through the scorer's functions; the identity checks of 0.7 | `test_namer2_price.py` (24) |
+| `pipeline/eval/namer2_judge.py` | judges the (true, predicted) pairs that are not in the committed cache with J1 and J2, registers the runs additively, levels with a hard error on a missing verdict | `test_namer2_judge.py` (33) |
+| `pipeline/eval/namer2_fallback.py`, `scripts/bouchet/nm2_kfb.sbatch` | the pipeline's kcal fallback for new names without a table row (cluster, Qwen3-VL-8B) | covered by the price tests (cache-only mode) |
+| `pipeline/eval/namer2_score.py` | prepare / score / select / hold of 0.2, 0.6, 0.8 | `test_namer2_score.py` (47) |
+
+### 1.2 Data and runs
+
+* Instance tables (`NM2/data/<set>/instances.jsonl`): validation 391 pass-A instances (1933 crops), older development 70 (342), spent sealed 1320 (6539); crops and A5 files fetched read-only from `$S/valdev/main`, `$S/frozen/dev`, `$S/frozen/confirm/main` by `scripts/nm2_fetch.sh` (about 0.5 GB). The sealed collector (`eval.valdev_kcal collect`, arms FROZEN1 and ORN_T2, job nm2_collect 35772584, 29 minutes of CPU) reproduced the published rows (`collect_check_sealed.json`: identical to the scorer's rows; 2418 scored rows, all linked to an instance; 0 fragment rows, 225 extra rows; 0 derive-mass mismatches).
+* Paid coverage plan (`namer2_data.py plan`, `coverage.json`): all FIT instances: validation 381, development 66, sealed FIT 695 (225 on the kcal-population plates, 470 on the other FIT plates), 1142 instances on 386 plates; HOLD instances are in no paid plan. N2, N3, N4 were run on all of them; no record has status error (the five sealed calls that failed on a double quote were re-sent after amendment A2).
+* Open arms: job nm2_gpu 35772665 (1 x H100, started 22:22 EST, wall 3465 s, commit 012c7991); X2, N1, X1, N5 over all 1781 instances, 0 error records; the counts of every (arm, set) are in `results/namer2/stage1/DONE_open.txt`.
+* Pilot (`results/namer2/stage1/pilot_report.json`): 40 validation instances drawn with seed 20261204, N2 and N3 at the declared setting (512 px crops, detail low, effort low): N2 1761 input and 40.5 output tokens per call, 0.00196 USD per instance; N3 1744 and 94.5 tokens, 0.00222 USD per instance; parse rate 1.0 for both. The token probe (three pilot instances at detail high) gave the same prompt tokens as detail low (ratio 1.0).
+* Spend (`NM2/spend.json`): 7.018876 USD of the track's 15 USD at the end of the paid runs (3378 calls); project total 5.412042 + 7.018876 = 12.430918 USD of 75. The judge calls of stage 2 and the paid names of the selected paid arm for HOLD instances come out of the remaining 7.98 USD (2.0 USD reserved).
+* Names that need the pipeline's kcal fallback (no table row, not in the three run trees' caches): 32 (`results/namer2/stage1/need_fallback.txt`), job nm2_kfb 35777769 submitted (pending at the time of writing); 1055 (true, predicted) pairs of the FIT rows are not exact and wait for the judges (`NM2/scored/judge_pairs_fit.tsv`).
+
+### 1.3 Identity of N0 (0.7, with A1; `results/namer2/identity/identity_<set>.md`)
+
+| set | (a) names, exact and price | (b) plate values, medians and intervals | (c) re-pricing under the own name | (d) O2 against ORN_T2 (report) |
+|---|---|---|---|---|
+| validation | PASS, 381 rows | PASS, 55 plates, largest difference 4.3e-14 | PASS, 388 rows | 376 comparable, 368 agree, 8 disagree |
+| older development | PASS, 66 rows | PASS, 21 plates, 2.2e-14 | PASS, 68 rows (2 fallback rows at one ulp, A1) | 59 comparable, 59 agree |
+| spent sealed | PASS, 1209 rows (1207 found) | PASS, 98 plates, 4.3e-14 | PASS, 1309 rows (9 of 36 fallback rows at one ulp, A1) | 1053 comparable, 997 agree, 56 disagree |
+
+The rows that disagree in (d) are rows where ORN_T2's own name is not the true name (A1 swaps two names inside ORN_T2); priced under ORN_T2's own name they reproduce its kcal in every case (sealed: 56 of 56, validation: 8 of 8). The carve / plane rule of `price_row` agrees with the published carve flag on 1309 of 1309 sealed rows (validation 388 of 388).
+
+### 1.4 What differs from the brief, and why
+
+* Three dated amendments (A1 tolerance for one-ulp fallback rows, A2 quote in an enum entry, A3 row rule detail), each written before any arm was scored.
+* The first outputs of every arm were looked at only as a sanity check (a handful of records: names are food names or "none of these", counts and tokens as estimated); N1, X1 and N5 were seen from the running job, X2 and N1 were complete when the check was made.
+* A worker agent smoke-tested `namer2_api.py run` once against the real tree without knowing that a plan file existed: the tool read the key file into process memory as designed, no request was sent (the batch failed before any call), nothing was printed or cached, spend 0; the stray lock file was removed.
+* The train development set has no frozen table yet: its arms and its identity wait (STATUS.md lists the commands).

@@ -1,0 +1,6 @@
+2026-12-04T22:22:57-05:00 nm2_gpu 35772665 start commit 012c7991 sets val,dev,sealed arms X2,N1,X1,N5 limit none out /nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/namer2/out node a1127u17n01.mghpcc.ycrc.yale.edu gpu NVIDIA H100 80GB HBM3
+2026-12-04T22:23:06-05:00 nm2_gpu 35772665 check ok: 3 set(s), 1781 instances
+2026-12-04T22:27:58-05:00 nm2_gpu 35772665 server up after 292s on port 8453 (log /nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/namer2/logs/vllm-35772665.log)
+2026-12-04T22:47:48-05:00 nm2_py 35772584_0 rc=0 wall 1721s collect_sealed eval.valdev_kcal code 012c7991
+2026-12-04T23:20:42-05:00 nm2_gpu 35772665 open rc=0 wall 3465s X2/val=391(ok=391,none=0,bad=0,error=0) X2/dev=70(ok=70,none=0,bad=0,error=0) X2/sealed=1320(ok=1320,none=0,bad=0,error=0) N1/val=391(ok=391,none=0,bad=0,error=0) N1/dev=70(ok=69,none=1,bad=0,error=0) N1/sealed=1320(ok=1311,none=9,bad=0,error=0) X1/val=391(ok=391,none=0,bad=0,error=0) X1/dev=70(ok=69,none=1,bad=0,error=0) X1/sealed=1320(ok=1317,none=3,bad=0,error=0) N5/val=391(ok=391,none=0,bad=0,error=0) N5/dev=70(ok=70,none=0,bad=0,error=0) N5/sealed=1320(ok=1317,none=3,bad=0,error=0)
+2026-12-04T23:20:42-05:00 nm2_gpu 35772665 DONE /nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/namer2/out/DONE_open
