@@ -1,0 +1,18 @@
+twins.md: byte-identical
+twins.json: byte-identical
+sigma.md: byte-identical
+dual.md: byte-identical
+dual.json: byte-identical
+summary.json: gates equal: True ; g1 equal: True ; expected scenes equal: True
+items.csv: old rows 2103, new rows 4793, old rows missing in the new file: 0
+new tags (items / scenes at rung B): T0__K25 66/21, T0__K50 66/21, T0__R1 66/21, T0__R1off 66/21, T0__RFhi 66/21, T0__RFk1 66/21, T0__RFk2 66/21, T0__RFlo 66/21, T2__K25 66/21, T2__K50 66/21, T2__R1 66/21, T2__R1off 66/21, T2__R2 66/21, T2__R2off 66/21, T2__RFhi 66/21, T2__RFk1 66/21, T2__RFk2 66/21, T2__RFlo 66/21, T2__RT 66/21, T6__K25 66/21, T6__K50 66/21, T6__R1 62/21, T6__R1off 62/21, T6__R2 66/21, T6__R2off 66/21, T6__RFhi 66/21, T6__RFk1 66/21, T6__RFk2 66/21, T6__RFlo 66/21, T6__RT 66/21, T6s__K25 66/21, T6s__K50 66/21, T6s__R1 62/21, T6s__R1off 62/21, T6s__R2 66/21, T6s__R2off 66/21, T6s__RFhi 66/21, T6s__RFk1 66/21, T6s__RFk2 66/21, T6s__RFlo 66/21, T6s__RT 66/21
+missing_or_errors: {}
+T0: label LITTLE; conditions present ['C0', 'G', 'RF', 'C0off', 'RFoff', 'R1', 'R2', 'RT', 'K25', 'K50', 'R1off', 'R2off', 'RFk1', 'RFk2', 'RFlo', 'RFhi']; missing scenes []; scenes dropped from a comparison none
+   flags ['ABSORBED', 'FRAGILE (RFhi: INCONCLUSIVE)']; alt labels {'RFpool': 'LITTLE', 'RFlo': 'LITTLE', 'RFhi': 'INCONCLUSIVE'}; non_monotone {'medians': {'G': 10.279621794371732, 'K25': 10.66658513138665, 'K50': 10.849175484848372, 'C0': 13.617357280692577}, 'flag': False}
+T2: label INCONCLUSIVE; conditions present ['C0', 'G', 'RF', 'C0off', 'RFoff', 'R1', 'R2', 'RT', 'K25', 'K50', 'R1off', 'R2off', 'RFk1', 'RFk2', 'RFlo', 'RFhi']; missing scenes []; scenes dropped from a comparison none
+   flags ['ABSORBED']; alt labels {'RFpool': 'INCONCLUSIVE', 'RFlo': 'INCONCLUSIVE', 'RFhi': 'INCONCLUSIVE'}; non_monotone {'medians': {'G': 7.661528377056819, 'K25': 7.5232335851148235, 'K50': 9.532145588381173, 'C0': 11.335993777579283}, 'flag': False}
+T6s: label MOST; conditions present ['C0', 'G', 'RF', 'C0off', 'RFoff', 'R1', 'R2', 'RT', 'K25', 'K50', 'R1off', 'R2off', 'RFk1', 'RFk2', 'RFlo', 'RFhi']; missing scenes []; scenes dropped from a comparison none
+   flags ['REFUSAL-DOMINATED (C0 43%)']; alt labels {'RFpool': 'MOST', 'RFlo': 'MOST', 'RFhi': 'MOST', 'RT': 'MOST'}; non_monotone {'medians': {'G': 7.1780764008237785, 'K25': 7.7154165399785475, 'K50': 9.64107163578546, 'C0': 19.229027242837002}, 'flag': False}
+T6: label MOST; conditions present ['C0', 'G', 'RF', 'C0off', 'RFoff', 'R1', 'R2', 'RT', 'K25', 'K50', 'R1off', 'R2off', 'RFk1', 'RFk2', 'RFlo', 'RFhi']; missing scenes []; scenes dropped from a comparison none
+   flags ['REFUSAL-DOMINATED (C0 52%)']; alt labels {'RFpool': 'MOST', 'RFlo': 'MOST', 'RFhi': 'MOST', 'RT': 'MOST'}; non_monotone {'medians': {'G': 7.334965250645451, 'K25': 8.368894109565678, 'K50': 11.019303082188216, 'C0': 19.73487517203244}, 'flag': False}
+match_check.md reproduced byte for byte from results/par_posereal/tier23_rows/cons

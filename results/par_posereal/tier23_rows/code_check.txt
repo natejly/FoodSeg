@@ -1,0 +1,11 @@
+Code check of stage 2c (run 2026-12-04 21:21 CST), from the work directory; deploy commit 77c46cb5; every command below printed what follows it (an empty line = no output).
+
+[1] git diff --stat 77c46cb5 HEAD -- <the existing par_ files of the planner's list: par_posereal.py par_posereal_run.py par_posereal_agg.py par_posereal_1b.py par_dual_agg.py par_lib.sh par_vol.sbatch par_cons.sbatch>
+
+[2] git diff --stat 77c46cb5 -- <the repository files imported by the aggregation (aggregation_modules.txt) + par_dual_agg.py par_posereal_run.py par_vol.sbatch par_cons.sbatch par_lib.sh>   (working tree against the deploy commit)
+
+[3] git diff --name-status 77c46cb5 HEAD -- pipeline scripts   (all changes under pipeline and scripts since the deploy commit; M = a file of another track, none is used by the aggregation or by the runs)
+M	pipeline/eval/par_blindscore.py
+M	pipeline/eval/par_blindscore_compare.py
+M	pipeline/tests/test_par_blindscore.py
+M	pipeline/tests/test_par_blindscore_compare.py

@@ -1,0 +1,19 @@
+columns old: ['arm', 'claim', 'label', 'remarks', 'flags', 'a(C0)', 'D_G = Gap_A [CI]', 'resolvable', 'D_RF [CI]', 'D_R2 [CI] (T0: = R1)', 'FLOOR D_G / a(C0) [CI]']
+columns new: ['arm', 'claim', 'label', 'remarks', 'flags', 'a(C0)', 'D_G = Gap_A [CI]', 'resolvable', 'D_RF [CI]', 'D_R2 [CI] (T0: = R1)', 'FLOOR D_G / a(C0) [CI]']
+T0: label old **LITTLE** new **LITTLE** -> SAME; remarks SAME
+   flags old: ABSORBED
+   flags new: ABSORBED; FRAGILE (RFhi: INCONCLUSIVE)
+   column 'D_R2 [CI] (T0: = R1)' old: n/a   new: 2.1 [-0.7, 7.8]
+T2: label old **INCONCLUSIVE** new **INCONCLUSIVE** -> SAME; remarks SAME
+   flags old: ABSORBED
+   flags new: ABSORBED
+   column 'D_R2 [CI] (T0: = R1)' old: n/a   new: 2.3 [-2.1, 7.8]
+T6s: label old **MOST** new **MOST** -> SAME; remarks SAME
+   flags old: REFUSAL-DOMINATED (C0 43%)
+   flags new: REFUSAL-DOMINATED (C0 43%)
+   column 'D_R2 [CI] (T0: = R1)' old: n/a   new: 10.7 [2.4, 23.5]
+T6: label old **MOST** new **MOST** -> SAME; remarks SAME
+   flags old: REFUSAL-DOMINATED (C0 52%)
+   flags new: REFUSAL-DOMINATED (C0 52%)
+   column 'D_R2 [CI] (T0: = R1)' old: n/a   new: 11.8 [2.5, 23.8]
+RESULT: labels and remarks identical for all arms
