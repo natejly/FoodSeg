@@ -1,0 +1,18 @@
+A26: main root, found signed errors per arm (published `signed` of found rows)
+
+| arm | found items | even | two middle values | differ | mean of the two | lower one |
+|---|---|---|---|---|---|---|
+| BASE | 1208 | yes | 21.245975766648108, 21.306684077171866 | yes | 21.276329921909987 | 21.245975766648108 |
+| CAP | 1208 | yes | 13.513962068716268, 13.517503220618842 | yes | 13.515732644667555 | 13.513962068716268 |
+| FROZEN1 | 1207 | no | 15.194081024177475 | - | - | - |
+| GTM_T0 | 1209 | no | 24.164668715506508 | - | - | - |
+| GTM_T2 | 1208 | yes | 16.777465004683112, 16.791181119006637 | yes | 16.784323061844873 | 16.777465004683112 |
+| NAM8 | 1207 | no | 15.165206831024204 | - | - | - |
+| ORN_T0 | 1208 | yes | 22.832545645752255, 22.894314431489015 | yes | 22.863430038620635 | 22.832545645752255 |
+| ORN_T2 | 1207 | no | 15.494574221165024 | - | - | - |
+| SEG | 1208 | yes | 22.932253209876485, 23.034399721675957 | yes | 22.983326465776223 | 22.932253209876485 |
+
+A27: item rows with an empty family: 0 of 10881; scene cells with status other than ok: 0 of 2565.
+A19 / A24: crash cells 0; item rows of a scored item missing in a live cell: not checkable here (see the data check item_rows_absent of blind.md).
+A14: variant root v3b_nom: arms ['BASE', 'FROZEN1'], scenes 285, scenes lacking an arm 0.
+A14: variant root v3b_high: arms ['BASE', 'FROZEN1'], scenes 285, scenes lacking an arm 0.

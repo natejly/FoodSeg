@@ -45,9 +45,10 @@ def load_pb():
 # ----------------------------------------------------------------------------------------------
 # C9 = NAM8 - BASE (official extra contrast), computed with the frozen engine
 # ----------------------------------------------------------------------------------------------
-def c9_records(rows_dir, seed, boot):
+def c9_records(rows_dir, seed, boot, cfg_kw=None):
+    """cfg_kw: switches of the scorer (Cfg keywords) for an alternative reading; None = the committed defaults."""
     pb = load_pb()
-    cfg = pb.Cfg(seed=seed, boot=boot)
+    cfg = pb.Cfg(seed=seed, boot=boot, **(cfg_kw or {}))
     T = pb.build_tables(pb.Root(rows_dir), cfg)
     if "NAM8" not in T.arms or "BASE" not in T.arms:
         return []

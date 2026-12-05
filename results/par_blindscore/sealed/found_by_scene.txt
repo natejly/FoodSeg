@@ -1,0 +1,28 @@
+===== /home/nate/data/foodseg_par/blindscore/sealed/e2only rows 819 found values ['0', '1']
+BASE     scenes  22  items    91  found    91  scenes with no found item 0
+CAP      scenes  22  items    91  found    90  scenes with no found item 0
+FROZEN1  scenes  22  items    91  found    91  scenes with no found item 0
+GTM_T0   scenes  22  items    91  found    91  scenes with no found item 0
+GTM_T2   scenes  22  items    91  found    91  scenes with no found item 0
+NAM8     scenes  22  items    91  found    89  scenes with no found item 1
+ORN_T0   scenes  22  items    91  found    91  scenes with no found item 0
+ORN_T2   scenes  22  items    91  found    91  scenes with no found item 0
+SEG      scenes  22  items    91  found    91  scenes with no found item 0
+===== /home/nate/data/foodseg_par/blindscore/sealed/main rows 10881 found values ['0', '1']
+BASE     scenes 285  items  1209  found  1208  scenes with no found item 0
+CAP      scenes 285  items  1209  found  1208  scenes with no found item 0
+FROZEN1  scenes 285  items  1209  found  1207  scenes with no found item 0
+GTM_T0   scenes 285  items  1209  found  1209  scenes with no found item 0
+GTM_T2   scenes 285  items  1209  found  1208  scenes with no found item 0
+NAM8     scenes 285  items  1209  found  1207  scenes with no found item 0
+ORN_T0   scenes 285  items  1209  found  1208  scenes with no found item 0
+ORN_T2   scenes 285  items  1209  found  1207  scenes with no found item 0
+SEG      scenes 285  items  1209  found  1208  scenes with no found item 0
+===== /home/nate/data/foodseg_par/blindscore/sealed/v3b_nom rows 2418 found values ['0', '1']
+BASE     scenes 285  items  1209  found  1207  scenes with no found item 0
+FROZEN1  scenes 285  items  1209  found  1203  scenes with no found item 0
+===== /home/nate/data/foodseg_par/blindscore/sealed/v3b_high rows 2418 found values ['0', '1']
+BASE     scenes 285  items  1209  found  1200  scenes with no found item 0
+FROZEN1  scenes 285  items  1209  found  1203  scenes with no found item 0
+===== /home/nate/data/foodseg_par/blindscore/sealed/s9 rows 95 found values ['1']
+BASE     scenes  23  items    95  found    95  scenes with no found item 0

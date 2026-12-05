@@ -1,0 +1,308 @@
+register,switch,kind,quantity,official,default,alternative,default_vs_official,alternative_vs_official
+A03,--pct-method lower,official leaf,abs BASE p90_ape,100.0482164,100.0482164,100,EXACT,DIFFERENT
+A03,--pct-method lower,official leaf,abs CAP p90_ape,83.24502417,83.24502417,83.10480055,EXACT,DIFFERENT
+A03,--pct-method lower,official leaf,abs FROZEN1 p90_ape,83.8481906,83.8481906,83.80591866,EXACT,DIFFERENT
+A03,--pct-method lower,official leaf,abs GTM_T0 p90_ape,105.7595381,105.7595381,105.5502654,EXACT,DIFFERENT
+A03,--pct-method lower,official leaf,abs GTM_T2 p90_ape,85.01315893,85.01315893,84.98387556,EXACT,DIFFERENT
+A03,--pct-method lower,official leaf,abs NAM8 p90_ape,84.17488336,84.17488336,84.01727839,EXACT,DIFFERENT
+A03,--pct-method lower,official leaf,abs ORN_T0 p90_ape,100.0566892,100.0566892,100,EXACT,DIFFERENT
+A03,--pct-method lower,official leaf,abs ORN_T2 p90_ape,83.8481906,83.8481906,83.80591866,EXACT,DIFFERENT
+A03,--pct-method lower,official leaf,abs SEG p90_ape,100.0566892,100.0566892,100,EXACT,DIFFERENT
+A03,--pct-method lower,blind quantity (not an official main-summary leaf),3.6|BASE|all|ape_p90 [ci_low],,82.02825959,81.96291834,,
+A03,--pct-method lower,blind quantity (not an official main-summary leaf),3.6|BASE|all|ape_p90 [ci_high],,119.234009,118.7994158,,
+A03,--pct-method lower,blind quantity (not an official main-summary leaf),3.6|CAP|all|ape_p90 [ci_high],,98.82553822,97.20336204,,
+A03,--pct-method lower,blind quantity (not an official main-summary leaf),3.6|SEG|all|ape_p90 [ci_low],,82.13088644,82.13054844,,
+A03,--pct-method lower,blind quantity (not an official main-summary leaf),3.6|SEG|all|ape_p90 [ci_high],,119.4006664,119.3206931,,
+A03,--pct-method lower,blind quantity (not an official main-summary leaf),3.6|FROZEN1|all|ape_p90 [ci_low],,73.69883656,72.91702436,,
+A03,--pct-method lower,blind quantity (not an official main-summary leaf),3.6|NAM8|all|ape_p90 [ci_low],,74.81126578,74.6393557,,
+A03,--pct-method lower,blind quantity (not an official main-summary leaf),3.6|NAM8|all|ape_p90 [ci_high],,99.29157719,98.2714932,,
+A03,--pct-method lower,blind quantity (not an official main-summary leaf),3.6|GTM_T0|all|ape_p90 [ci_low],,86.92244861,86.83560989,,
+A03,--pct-method lower,blind quantity (not an official main-summary leaf),3.6|GTM_T0|all|ape_p90 [ci_high],,122.3287277,122.0393811,,
+A03,--pct-method lower,blind quantity (not an official main-summary leaf),3.6|GTM_T2|all|ape_p90 [ci_high],,103.5603755,103.0128252,,
+A03,--pct-method lower,blind quantity (not an official main-summary leaf),3.6|ORN_T0|all|ape_p90 [ci_high],,119.400662,119.3206931,,
+A03,--pct-method lower,blind quantity (not an official main-summary leaf),3.6|ORN_T2|all|ape_p90 [ci_low],,73.69883656,72.91702436,,
+A03,--pct-method higher,official leaf,abs BASE p90_ape,100.0482164,100.0482164,100.2410818,EXACT,DIFFERENT
+A03,--pct-method higher,official leaf,abs CAP p90_ape,83.24502417,83.24502417,83.80591866,EXACT,DIFFERENT
+A03,--pct-method higher,official leaf,abs FROZEN1 p90_ape,83.8481906,83.8481906,84.01727839,EXACT,DIFFERENT
+A03,--pct-method higher,official leaf,abs GTM_T0 p90_ape,105.7595381,105.7595381,106.5966291,EXACT,DIFFERENT
+A03,--pct-method higher,official leaf,abs GTM_T2 p90_ape,85.01315893,85.01315893,85.1302924,EXACT,DIFFERENT
+A03,--pct-method higher,official leaf,abs NAM8 p90_ape,84.17488336,84.17488336,84.80530327,EXACT,DIFFERENT
+A03,--pct-method higher,official leaf,abs ORN_T0 p90_ape,100.0566892,100.0566892,100.2834462,EXACT,DIFFERENT
+A03,--pct-method higher,official leaf,abs ORN_T2 p90_ape,83.8481906,83.8481906,84.01727839,EXACT,DIFFERENT
+A03,--pct-method higher,official leaf,abs SEG p90_ape,100.0566892,100.0566892,100.2834462,EXACT,DIFFERENT
+A03,--pct-method higher,blind quantity (not an official main-summary leaf),3.6|BASE|all|ape_p90 [ci_low],,82.02825959,82.03154329,,
+A03,--pct-method higher,blind quantity (not an official main-summary leaf),3.6|BASE|all|ape_p90 [ci_high],,119.234009,120.2442006,,
+A03,--pct-method higher,blind quantity (not an official main-summary leaf),3.6|CAP|all|ape_p90 [ci_high],,98.82553822,99.90698901,,
+A03,--pct-method higher,blind quantity (not an official main-summary leaf),3.6|SEG|all|ape_p90 [ci_high],,119.4006664,119.5829006,,
+A03,--pct-method higher,blind quantity (not an official main-summary leaf),3.6|NAM8|all|ape_p90 [ci_low],,74.81126578,74.98487709,,
+A03,--pct-method higher,blind quantity (not an official main-summary leaf),3.6|NAM8|all|ape_p90 [ci_high],,99.29157719,100,,
+A03,--pct-method higher,blind quantity (not an official main-summary leaf),3.6|GTM_T0|all|ape_p90 [ci_low],,86.92244861,86.98036666,,
+A03,--pct-method higher,blind quantity (not an official main-summary leaf),3.6|GTM_T0|all|ape_p90 [ci_high],,122.3287277,122.7627477,,
+A03,--pct-method higher,blind quantity (not an official main-summary leaf),3.6|GTM_T2|all|ape_p90 [ci_low],,73.09884338,73.15620149,,
+A03,--pct-method higher,blind quantity (not an official main-summary leaf),3.6|GTM_T2|all|ape_p90 [ci_high],,103.5603755,103.8128603,,
+A03,--pct-method higher,blind quantity (not an official main-summary leaf),3.6|ORN_T0|all|ape_p90 [ci_low],,82.11736647,82.13088644,,
+A03,--pct-method higher,blind quantity (not an official main-summary leaf),3.6|ORN_T0|all|ape_p90 [ci_high],,119.400662,119.5828861,,
+A03,--pct-method nearest,official leaf,abs BASE p90_ape,100.0482164,100.0482164,100,EXACT,DIFFERENT
+A03,--pct-method nearest,official leaf,abs CAP p90_ape,83.24502417,83.24502417,83.10480055,EXACT,DIFFERENT
+A03,--pct-method nearest,official leaf,abs FROZEN1 p90_ape,83.8481906,83.8481906,83.80591866,EXACT,DIFFERENT
+A03,--pct-method nearest,official leaf,abs GTM_T0 p90_ape,105.7595381,105.7595381,105.5502654,EXACT,DIFFERENT
+A03,--pct-method nearest,official leaf,abs GTM_T2 p90_ape,85.01315893,85.01315893,84.98387556,EXACT,DIFFERENT
+A03,--pct-method nearest,official leaf,abs NAM8 p90_ape,84.17488336,84.17488336,84.01727839,EXACT,DIFFERENT
+A03,--pct-method nearest,official leaf,abs ORN_T0 p90_ape,100.0566892,100.0566892,100,EXACT,DIFFERENT
+A03,--pct-method nearest,official leaf,abs ORN_T2 p90_ape,83.8481906,83.8481906,83.80591866,EXACT,DIFFERENT
+A03,--pct-method nearest,official leaf,abs SEG p90_ape,100.0566892,100.0566892,100,EXACT,DIFFERENT
+A03,--pct-method nearest,blind quantity (not an official main-summary leaf),3.6|BASE|all|ape_p90 [ci_low],,82.02825959,82.03154329,,
+A03,--pct-method nearest,blind quantity (not an official main-summary leaf),3.6|BASE|all|ape_p90 [ci_high],,119.234009,118.7994158,,
+A03,--pct-method nearest,blind quantity (not an official main-summary leaf),3.6|CAP|all|ape_p90 [ci_high],,98.82553822,99.90698901,,
+A03,--pct-method nearest,blind quantity (not an official main-summary leaf),3.6|SEG|all|ape_p90 [ci_high],,119.4006664,119.3206931,,
+A03,--pct-method nearest,blind quantity (not an official main-summary leaf),3.6|NAM8|all|ape_p90 [ci_low],,74.81126578,74.98487709,,
+A03,--pct-method nearest,blind quantity (not an official main-summary leaf),3.6|NAM8|all|ape_p90 [ci_high],,99.29157719,100,,
+A03,--pct-method nearest,blind quantity (not an official main-summary leaf),3.6|GTM_T0|all|ape_p90 [ci_low],,86.92244861,86.98036666,,
+A03,--pct-method nearest,blind quantity (not an official main-summary leaf),3.6|GTM_T0|all|ape_p90 [ci_high],,122.3287277,122.7627477,,
+A03,--pct-method nearest,blind quantity (not an official main-summary leaf),3.6|GTM_T2|all|ape_p90 [ci_high],,103.5603755,103.8128603,,
+A03,--pct-method nearest,blind quantity (not an official main-summary leaf),3.6|ORN_T0|all|ape_p90 [ci_high],,119.400662,119.3206931,,
+A03,--pct-method midpoint,official leaf,abs BASE p90_ape,100.0482164,100.0482164,100.1205409,EXACT,DIFFERENT
+A03,--pct-method midpoint,official leaf,abs CAP p90_ape,83.24502417,83.24502417,83.4553596,EXACT,DIFFERENT
+A03,--pct-method midpoint,official leaf,abs FROZEN1 p90_ape,83.8481906,83.8481906,83.91159852,EXACT,DIFFERENT
+A03,--pct-method midpoint,official leaf,abs GTM_T0 p90_ape,105.7595381,105.7595381,106.0734472,EXACT,DIFFERENT
+A03,--pct-method midpoint,official leaf,abs GTM_T2 p90_ape,85.01315893,85.01315893,85.05708398,EXACT,DIFFERENT
+A03,--pct-method midpoint,official leaf,abs NAM8 p90_ape,84.17488336,84.17488336,84.41129083,EXACT,DIFFERENT
+A03,--pct-method midpoint,official leaf,abs ORN_T0 p90_ape,100.0566892,100.0566892,100.1417231,EXACT,DIFFERENT
+A03,--pct-method midpoint,official leaf,abs ORN_T2 p90_ape,83.8481906,83.8481906,83.91159852,EXACT,DIFFERENT
+A03,--pct-method midpoint,official leaf,abs SEG p90_ape,100.0566892,100.0566892,100.1417231,EXACT,DIFFERENT
+A03,--pct-method midpoint,blind quantity (not an official main-summary leaf),3.6|BASE|all|ape_p90 [ci_low],,82.02825959,82.03154329,,
+A03,--pct-method midpoint,blind quantity (not an official main-summary leaf),3.6|BASE|all|ape_p90 [ci_high],,119.234009,119.5218082,,
+A03,--pct-method midpoint,blind quantity (not an official main-summary leaf),3.6|CAP|all|ape_p90 [ci_high],,98.82553822,98.55517552,,
+A03,--pct-method midpoint,blind quantity (not an official main-summary leaf),3.6|SEG|all|ape_p90 [ci_high],,119.4006664,119.4517969,,
+A03,--pct-method midpoint,blind quantity (not an official main-summary leaf),3.6|NAM8|all|ape_p90 [ci_low],,74.81126578,74.8121164,,
+A03,--pct-method midpoint,blind quantity (not an official main-summary leaf),3.6|NAM8|all|ape_p90 [ci_high],,99.29157719,99.1357466,,
+A03,--pct-method midpoint,blind quantity (not an official main-summary leaf),3.6|GTM_T0|all|ape_p90 [ci_low],,86.92244861,86.90798828,,
+A03,--pct-method midpoint,blind quantity (not an official main-summary leaf),3.6|GTM_T0|all|ape_p90 [ci_high],,122.3287277,122.4010644,,
+A03,--pct-method midpoint,blind quantity (not an official main-summary leaf),3.6|GTM_T2|all|ape_p90 [ci_high],,103.5603755,103.4383117,,
+A03,--pct-method midpoint,blind quantity (not an official main-summary leaf),3.6|ORN_T0|all|ape_p90 [ci_high],,119.400662,119.4517896,,
+A04,--rnri-basis scenes,official leaf,abs BASE rnri_exact point,0.147229115,0.147229115,0.1468003342,EXACT,DIFFERENT
+A04,--rnri-basis scenes,official leaf,abs BASE rnri_exact lo,0.1230513599,0.1230513599,0.1227307853,EXACT,MC
+A04,--rnri-basis scenes,official leaf,abs BASE rnri_exact hi,0.1730773175,0.1730773175,0.1727249373,EXACT,MC
+A04,--rnri-basis scenes,official leaf,abs BASE rnri_price point,0.1803143093,0.1803143093,0.1849707602,EXACT,DIFFERENT
+A04,--rnri-basis scenes,official leaf,abs BASE rnri_price lo,0.1546039578,0.1546039578,0.1588205931,EXACT,DIFFERENT
+A04,--rnri-basis scenes,official leaf,abs BASE rnri_price hi,0.2071624663,0.2071624663,0.2124064327,EXACT,DIFFERENT
+A04,--rnri-basis scenes,official leaf,abs CAP rnri_exact point,0.1439205955,0.1439205955,0.1473600668,EXACT,DIFFERENT
+A04,--rnri-basis scenes,official leaf,abs CAP rnri_exact lo,0.1202688622,0.1202688622,0.1229565581,EXACT,DIFFERENT
+A04,--rnri-basis scenes,official leaf,abs CAP rnri_exact hi,0.1691422221,0.1691422221,0.1736854637,EXACT,DIFFERENT
+A04,--rnri-basis scenes,official leaf,abs CAP rnri_price point,0.1679073615,0.1679073615,0.1769340017,EXACT,DIFFERENT
+A04,--rnri-basis scenes,official leaf,abs CAP rnri_price lo,0.1435522133,0.1435522133,0.1514690894,EXACT,DIFFERENT
+A04,--rnri-basis scenes,official leaf,abs CAP rnri_price hi,0.194751057,0.194751057,0.2045781119,EXACT,DIFFERENT
+A04,--rnri-basis scenes,official leaf,abs FROZEN1 rnri_exact point,0.2845326716,0.2845326716,0.304085213,EXACT,DIFFERENT
+A04,--rnri-basis scenes,official leaf,abs FROZEN1 rnri_exact lo,0.2576985413,0.2576985413,0.2739763993,EXACT,DIFFERENT
+A04,--rnri-basis scenes,official leaf,abs FROZEN1 rnri_exact hi,0.3113439773,0.3113439773,0.3340689223,EXACT,DIFFERENT
+A04,--rnri-basis scenes,official leaf,abs FROZEN1 rnri_price point,0.3895781638,0.3895781638,0.4104427736,EXACT,DIFFERENT
+A04,--rnri-basis scenes,official leaf,abs FROZEN1 rnri_price lo,0.3605884214,0.3605884214,0.378378655,EXACT,DIFFERENT
+A04,--rnri-basis scenes,official leaf,abs FROZEN1 rnri_price hi,0.418782624,0.418782624,0.4421975773,EXACT,DIFFERENT
+A04,--rnri-basis scenes,official leaf,abs GTM_T2 rnri_exact point,0.9991728701,0.9991728701,0.9994152047,EXACT,DIFFERENT
+A04,--rnri-basis scenes,official leaf,abs GTM_T2 rnri_exact lo,0.9974640744,0.9974640744,0.998245614,EXACT,DIFFERENT
+A04,--rnri-basis scenes,official leaf,abs GTM_T2 rnri_price point,0.9991728701,0.9991728701,0.9994152047,EXACT,DIFFERENT
+A04,--rnri-basis scenes,official leaf,abs GTM_T2 rnri_price lo,0.9974640744,0.9974640744,0.998245614,EXACT,DIFFERENT
+A04,--rnri-basis scenes,official leaf,abs NAM8 rnri_exact point,0.2373862696,0.2373862696,0.2424227235,EXACT,DIFFERENT
+A04,--rnri-basis scenes,official leaf,abs NAM8 rnri_exact lo,0.2078132591,0.2078132591,0.2122303676,EXACT,DIFFERENT
+A04,--rnri-basis scenes,official leaf,abs NAM8 rnri_exact hi,0.2689776214,0.2689776214,0.2738684211,EXACT,DIFFERENT
+A04,--rnri-basis scenes,official leaf,abs NAM8 rnri_price point,0.270471464,0.270471464,0.2790225564,EXACT,DIFFERENT
+A04,--rnri-basis scenes,official leaf,abs NAM8 rnri_price lo,0.2402273169,0.2402273169,0.2475265246,EXACT,DIFFERENT
+A04,--rnri-basis scenes,official leaf,abs NAM8 rnri_price hi,0.3023635226,0.3023635226,0.3118563074,EXACT,DIFFERENT
+A04,--rnri-basis scenes,official leaf,abs ORN_T0 rnri_exact point,0.935483871,0.935483871,0.9404761905,EXACT,DIFFERENT
+A04,--rnri-basis scenes,official leaf,abs ORN_T0 rnri_exact lo,0.9160670011,0.9160670011,0.9217291145,EXACT,DIFFERENT
+A04,--rnri-basis scenes,official leaf,abs ORN_T0 rnri_exact hi,0.954211615,0.954211615,0.9583625731,EXACT,DIFFERENT
+A04,--rnri-basis scenes,official leaf,abs ORN_T0 rnri_price point,0.9404466501,0.9404466501,0.946908939,EXACT,DIFFERENT
+A04,--rnri-basis scenes,official leaf,abs ORN_T0 rnri_price lo,0.9214112197,0.9214112197,0.9293233083,EXACT,DIFFERENT
+A04,--rnri-basis scenes,official leaf,abs ORN_T0 rnri_price hi,0.9583673469,0.9583673469,0.9634586466,EXACT,DIFFERENT
+A04,--rnri-basis scenes,official leaf,abs ORN_T2 rnri_exact point,0.9445822994,0.9445822994,0.9467335004,EXACT,DIFFERENT
+A04,--rnri-basis scenes,official leaf,abs ORN_T2 rnri_exact lo,0.9272727273,0.9272727273,0.9288302005,EXACT,DIFFERENT
+A04,--rnri-basis scenes,official leaf,abs ORN_T2 rnri_exact hi,0.9610169492,0.9610169492,0.9633082707,EXACT,DIFFERENT
+A04,--rnri-basis scenes,official leaf,abs ORN_T2 rnri_price point,0.9511993383,0.9511993383,0.9549206349,EXACT,DIFFERENT
+A04,--rnri-basis scenes,official leaf,abs ORN_T2 rnri_price lo,0.9351699762,0.9351699762,0.9387211779,EXACT,DIFFERENT
+A04,--rnri-basis scenes,official leaf,abs ORN_T2 rnri_price hi,0.9663872602,0.9663872602,0.969540518,EXACT,DIFFERENT
+A04,--rnri-basis scenes,official leaf,abs SEG rnri_exact point,0.2812241522,0.2812241522,0.3006934002,EXACT,DIFFERENT
+A04,--rnri-basis scenes,official leaf,abs SEG rnri_exact lo,0.2541663206,0.2541663206,0.2704757728,EXACT,DIFFERENT
+A04,--rnri-basis scenes,official leaf,abs SEG rnri_exact hi,0.3092436975,0.3092436975,0.3314887218,EXACT,DIFFERENT
+A04,--rnri-basis scenes,official leaf,abs SEG rnri_price point,0.3862696443,0.3862696443,0.4076524645,EXACT,DIFFERENT
+A04,--rnri-basis scenes,official leaf,abs SEG rnri_price lo,0.3569661995,0.3569661995,0.3757464495,EXACT,DIFFERENT
+A04,--rnri-basis scenes,official leaf,abs SEG rnri_price hi,0.4165961572,0.4165961572,0.4403515038,EXACT,DIFFERENT
+A04,--rnri-basis scenes,official leaf,C1 rnri_exact point,0.1373035567,0.1373035567,0.1572848789,EXACT,DIFFERENT
+A04,--rnri-basis scenes,official leaf,C1 rnri_exact lo,0.105737523,0.105737523,0.1231405597,EXACT,DIFFERENT
+A04,--rnri-basis scenes,official leaf,C1 rnri_exact hi,0.1684562693,0.1684562693,0.1911781537,EXACT,DIFFERENT
+A04,--rnri-basis scenes,official leaf,C1 rnri_price point,0.2092638544,0.2092638544,0.2254720134,EXACT,DIFFERENT
+A04,--rnri-basis scenes,official leaf,C1 rnri_price lo,0.1755273242,0.1755273242,0.189231203,EXACT,DIFFERENT
+A04,--rnri-basis scenes,official leaf,C1 rnri_price hi,0.2426298889,0.2426298889,0.2614047619,EXACT,DIFFERENT
+A04,--rnri-basis scenes,official leaf,C2 rnri_exact point,-0.003308519438,-0.003308519438,0.000559732665,EXACT,DIFFERENT
+A04,--rnri-basis scenes,official leaf,C2 rnri_exact lo,-0.02015155684,-0.02015155684,-0.01535568087,EXACT,DIFFERENT
+A04,--rnri-basis scenes,official leaf,C2 rnri_exact hi,0.013136289,0.013136289,0.01684252297,EXACT,DIFFERENT
+A04,--rnri-basis scenes,official leaf,C2 rnri_exact p,0.7515248475,0.7515248475,0.9429057094,EXACT,DIFFERENT
+A04,--rnri-basis scenes,official leaf,C2 rnri_price point,-0.01240694789,-0.01240694789,-0.008036758563,EXACT,DIFFERENT
+A04,--rnri-basis scenes,official leaf,C2 rnri_price lo,-0.03005008347,-0.03005008347,-0.02553947368,EXACT,DIFFERENT
+A04,--rnri-basis scenes,official leaf,C2 rnri_price hi,0.005700441876,0.005700441876,0.009858604845,EXACT,DIFFERENT
+A04,--rnri-basis scenes,official leaf,C2 rnri_price p,0.1889811019,0.1889811019,0.3795620438,EXACT,DIFFERENT
+A04,--rnri-basis scenes,official leaf,C3 rnri_exact point,0.1339950372,0.1339950372,0.153893066,EXACT,DIFFERENT
+A04,--rnri-basis scenes,official leaf,C3 rnri_exact lo,0.10156863,0.10156863,0.1196144528,EXACT,DIFFERENT
+A04,--rnri-basis scenes,official leaf,C3 rnri_exact hi,0.1662531017,0.1662531017,0.1873688388,EXACT,DIFFERENT
+A04,--rnri-basis scenes,official leaf,C3 rnri_price point,0.205955335,0.205955335,0.2226817043,EXACT,DIFFERENT
+A04,--rnri-basis scenes,official leaf,C3 rnri_price lo,0.1724422442,0.1724422442,0.1873182957,EXACT,DIFFERENT
+A04,--rnri-basis scenes,official leaf,C3 rnri_price hi,0.2391675664,0.2391675664,0.2579371345,EXACT,DIFFERENT
+A04,--rnri-basis scenes,official leaf,C4 rnri_exact point,0.1406120761,0.1406120761,0.1567251462,EXACT,DIFFERENT
+A04,--rnri-basis scenes,official leaf,C4 rnri_exact lo,0.1081539128,0.1081539128,0.1211526734,EXACT,DIFFERENT
+A04,--rnri-basis scenes,official leaf,C4 rnri_exact hi,0.1719801234,0.1719801234,0.191512949,EXACT,DIFFERENT
+A04,--rnri-basis scenes,official leaf,C4 rnri_price point,0.2216708023,0.2216708023,0.2335087719,EXACT,DIFFERENT
+A04,--rnri-basis scenes,official leaf,C4 rnri_price lo,0.1878488028,0.1878488028,0.1973011696,EXACT,DIFFERENT
+A04,--rnri-basis scenes,official leaf,C4 rnri_price hi,0.2542814716,0.2542814716,0.2690227652,EXACT,DIFFERENT
+A04,--rnri-basis scenes,official leaf,C5 rnri_exact point,0.003308519438,0.003308519438,0.003391812865,EXACT,DIFFERENT
+A04,--rnri-basis scenes,official leaf,C5 rnri_exact lo,-0.01420276633,-0.01420276633,-0.01627422723,EXACT,DIFFERENT
+A04,--rnri-basis scenes,official leaf,C5 rnri_exact hi,0.02044331353,0.02044331353,0.02280764411,EXACT,DIFFERENT
+A04,--rnri-basis scenes,official leaf,C5 rnri_exact p,0.7513248675,0.7513248675,0.7375262474,EXACT,MC
+A04,--rnri-basis scenes,official leaf,C5 rnri_price point,0.003308519438,0.003308519438,0.002790309106,EXACT,DIFFERENT
+A04,--rnri-basis scenes,official leaf,C5 rnri_price lo,-0.01395730706,-0.01395730706,-0.01610714286,EXACT,DIFFERENT
+A04,--rnri-basis scenes,official leaf,C5 rnri_price hi,0.02069536424,0.02069536424,0.02160442774,EXACT,DIFFERENT
+A04,--rnri-basis scenes,official leaf,C5 rnri_price p,0.7487251275,0.7487251275,0.7683231677,EXACT,MC
+A04,--rnri-basis scenes,official leaf,C6 rnri_exact point,-0.0008271298594,-0.0008271298594,-0.0005847953216,EXACT,DIFFERENT
+A04,--rnri-basis scenes,official leaf,C6 rnri_exact lo,-0.002535925613,-0.002535925613,-0.001754385965,EXACT,DIFFERENT
+A04,--rnri-basis scenes,official leaf,C6 rnri_price point,-0.0008271298594,-0.0008271298594,-0.0005847953216,EXACT,DIFFERENT
+A04,--rnri-basis scenes,official leaf,C6 rnri_price lo,-0.002535925613,-0.002535925613,-0.001754385965,EXACT,DIFFERENT
+A04,--rnri-basis scenes,official leaf,C7 rnri_exact point,0.04714640199,0.04714640199,0.06166248956,EXACT,DIFFERENT
+A04,--rnri-basis scenes,official leaf,C7 rnri_exact lo,0.01697621336,0.01697621336,0.02925522139,EXACT,DIFFERENT
+A04,--rnri-basis scenes,official leaf,C7 rnri_exact hi,0.07672644936,0.07672644936,0.09355075188,EXACT,DIFFERENT
+A04,--rnri-basis scenes,official leaf,C7 rnri_exact p,0.00299970003,0.00299970003,0.000399960004,EXACT,MC
+A04,--rnri-basis scenes,official leaf,C7 rnri_price point,0.1191066998,0.1191066998,0.1314202172,EXACT,DIFFERENT
+A04,--rnri-basis scenes,official leaf,C7 rnri_price lo,0.08754971994,0.08754971994,0.09774331662,EXACT,DIFFERENT
+A04,--rnri-basis scenes,official leaf,C7 rnri_price hi,0.1504573836,0.1504573836,0.1648625731,EXACT,DIFFERENT
+A04,--rnri-basis scenes,official leaf,C9 rnri_exact point,0.09015715467,0.09015715467,0.09562238931,EXACT,DIFFERENT
+A04,--rnri-basis scenes,official leaf,C9 rnri_exact lo,0.06574646979,0.06574646979,0.0714352548,EXACT,DIFFERENT
+A04,--rnri-basis scenes,official leaf,C9 rnri_exact hi,0.1149522505,0.1149522505,0.120351086,EXACT,DIFFERENT
+A04,--rnri-basis scenes,official leaf,C9 rnri_price point,0.09015715467,0.09015715467,0.09405179616,EXACT,DIFFERENT
+A04,--rnri-basis scenes,official leaf,C9 rnri_price lo,0.06422745581,0.06422745581,0.06834565581,EXACT,DIFFERENT
+A04,--rnri-basis scenes,official leaf,C9 rnri_price hi,0.1167224875,0.1167224875,0.1204763993,EXACT,DIFFERENT
+A04,--rnri-basis scenes,official leaf,H3a point,0.205955335,0.205955335,0.2226817043,EXACT,DIFFERENT
+A04,--rnri-basis scenes,official leaf,H3a lo,0.1724422442,0.1724422442,0.1873182957,EXACT,DIFFERENT
+A04,--rnri-basis scenes,official leaf,H3a hi,0.2391675664,0.2391675664,0.2579371345,EXACT,DIFFERENT
+A04,--rnri-basis scenes,official leaf,H4 point,0.1191066998,0.1191066998,0.1314202172,EXACT,DIFFERENT
+A04,--rnri-basis scenes,official leaf,H4 lo,0.08754971994,0.08754971994,0.09774331662,EXACT,DIFFERENT
+A04,--rnri-basis scenes,official leaf,H4 hi,0.1504573836,0.1504573836,0.1648625731,EXACT,DIFFERENT
+A04,--rnri-basis scenes,blind quantity (not an official main-summary leaf),2.2 / 3.5 C8|C8: (FROZEN1 - SEG) - (CAP - BASE)|all|rnri_price_interaction [value],,0.01571546733,0.01082706767,,
+A04,--rnri-basis scenes,blind quantity (not an official main-summary leaf),2.2 / 3.5 C8|C8: (FROZEN1 - SEG) - (CAP - BASE)|all|rnri_price_interaction [ci_low],,-0.009054433221,-0.01511403509,,
+A04,--rnri-basis scenes,blind quantity (not an official main-summary leaf),2.2 / 3.5 C8|C8: (FROZEN1 - SEG) - (CAP - BASE)|all|rnri_price_interaction [ci_high],,0.04067823135,0.03646679198,,
+A04,--rnri-basis scenes,blind quantity (not an official main-summary leaf),2.2 / 3.5 C8|C8: (FROZEN1 - SEG) - (CAP - BASE)|all|rnri_price_interaction [p_boot],,0.2245775422,0.4141585841,,
+A04,--rnri-basis scenes,blind quantity (not an official main-summary leaf),2.2 / 3.5 C8|C8: (FROZEN1 - SEG) - (CAP - BASE)|all|rnri_exact_interaction [value],,0.006617038875,0.002832080201,,
+A04,--rnri-basis scenes,blind quantity (not an official main-summary leaf),2.2 / 3.5 C8|C8: (FROZEN1 - SEG) - (CAP - BASE)|all|rnri_exact_interaction [ci_low],,-0.01845754003,-0.02370091896,,
+A04,--rnri-basis scenes,blind quantity (not an official main-summary leaf),2.2 / 3.5 C8|C8: (FROZEN1 - SEG) - (CAP - BASE)|all|rnri_exact_interaction [ci_high],,0.03167881306,0.02884732665,,
+A04,--rnri-basis scenes,blind quantity (not an official main-summary leaf),2.2 / 3.5 C8|C8: (FROZEN1 - SEG) - (CAP - BASE)|all|rnri_exact_interaction [p_boot],,0.6295370463,0.8287171283,,
+A04,--rnri-basis scenes,blind quantity (not an official main-summary leaf),4 / 7|H3a|all|estimate_exact_level [value],,0.1339950372,0.153893066,,
+A04,--rnri-basis scenes,blind quantity (not an official main-summary leaf),4 / 7|H3a|all|estimate_exact_level [ci_low],,0.10156863,0.1196144528,,
+A04,--rnri-basis scenes,blind quantity (not an official main-summary leaf),4 / 7|H3a|all|estimate_exact_level [ci_high],,0.1662531017,0.1873688388,,
+A04,--rnri-basis scenes,blind quantity (not an official main-summary leaf),4 / 7|H4|all|estimate_exact_level [value],,0.04714640199,0.06166248956,,
+A04,--rnri-basis scenes,blind quantity (not an official main-summary leaf),4 / 7|H4|all|estimate_exact_level [ci_low],,0.01697621336,0.02925522139,,
+A04,--rnri-basis scenes,blind quantity (not an official main-summary leaf),4 / 7|H4|all|estimate_exact_level [ci_high],,0.07672644936,0.09355075188,,
+A09,--found-only-clusters nonempty,blind quantity (not an official main-summary leaf),3.4 (secondary)|BASE|all|kcal_item_ape_median [ci_low],,43.41071071,43.3545646,,
+A09,--found-only-clusters nonempty,blind quantity (not an official main-summary leaf),3.4 (secondary)|BASE|all|kcal_item_ape_median [ci_high],,50.00602517,50.00364713,,
+A09,--found-only-clusters nonempty,blind quantity (not an official main-summary leaf),3.4 (secondary)|BASE|all|kcal_item_ape_mean [ci_low],,50.77084183,50.64496892,,
+A09,--found-only-clusters nonempty,blind quantity (not an official main-summary leaf),3.4 (secondary)|BASE|all|kcal_item_ape_mean [ci_high],,58.57924721,58.57789784,,
+A09,--found-only-clusters nonempty,blind quantity (not an official main-summary leaf),3.4 (secondary)|CAP|all|kcal_item_ape_median [ci_low],,45.64783551,45.70547798,,
+A09,--found-only-clusters nonempty,blind quantity (not an official main-summary leaf),3.4 (secondary)|CAP|all|kcal_item_ape_median [ci_high],,52.02341369,51.96632454,,
+A09,--found-only-clusters nonempty,blind quantity (not an official main-summary leaf),3.4 (secondary)|CAP|all|kcal_item_ape_mean [ci_low],,51.48368651,51.49990889,,
+A09,--found-only-clusters nonempty,blind quantity (not an official main-summary leaf),3.4 (secondary)|CAP|all|kcal_item_ape_mean [ci_high],,58.9306562,59.06107298,,
+A09,--found-only-clusters nonempty,blind quantity (not an official main-summary leaf),3.4 (secondary)|SEG|all|kcal_item_ape_median [ci_low],,37.27818845,37.15180874,,
+A09,--found-only-clusters nonempty,blind quantity (not an official main-summary leaf),3.4 (secondary)|SEG|all|kcal_item_ape_median [ci_high],,42.83966409,42.61250412,,
+A09,--found-only-clusters nonempty,blind quantity (not an official main-summary leaf),3.4 (secondary)|SEG|all|kcal_item_ape_mean [ci_low],,48.8700538,48.91153365,,
+A09,--found-only-clusters nonempty,blind quantity (not an official main-summary leaf),3.4 (secondary)|SEG|all|kcal_item_ape_mean [ci_high],,57.35840521,57.29094448,,
+A09,--found-only-clusters nonempty,blind quantity (not an official main-summary leaf),3.4 (secondary)|FROZEN1|all|kcal_item_ape_median [ci_high],,41.86324863,41.85935229,,
+A09,--found-only-clusters nonempty,blind quantity (not an official main-summary leaf),3.4 (secondary)|FROZEN1|all|kcal_item_ape_mean [ci_low],,44.86521227,44.92957977,,
+A09,--found-only-clusters nonempty,blind quantity (not an official main-summary leaf),3.4 (secondary)|FROZEN1|all|kcal_item_ape_mean [ci_high],,51.76978142,51.74730481,,
+A09,--found-only-clusters nonempty,blind quantity (not an official main-summary leaf),3.4 (secondary)|NAM8|all|kcal_item_ape_median [ci_low],,40.79066922,40.77497479,,
+A09,--found-only-clusters nonempty,blind quantity (not an official main-summary leaf),3.4 (secondary)|NAM8|all|kcal_item_ape_median [ci_high],,48.03600567,47.99836271,,
+A09,--found-only-clusters nonempty,blind quantity (not an official main-summary leaf),3.4 (secondary)|NAM8|all|kcal_item_ape_mean [ci_low],,47.33654025,47.38392672,,
+A09,--found-only-clusters nonempty,blind quantity (not an official main-summary leaf),3.4 (secondary)|NAM8|all|kcal_item_ape_mean [ci_high],,53.26467004,53.28084631,,
+A09,--found-only-clusters nonempty,blind quantity (not an official main-summary leaf),3.4 (secondary)|GTM_T0|all|kcal_item_ape_median [ci_low],,31.02122788,30.94005755,,
+A09,--found-only-clusters nonempty,blind quantity (not an official main-summary leaf),3.4 (secondary)|GTM_T0|all|kcal_item_ape_median [ci_high],,36.18559391,36.07980116,,
+A09,--found-only-clusters nonempty,blind quantity (not an official main-summary leaf),3.4 (secondary)|GTM_T0|all|kcal_item_ape_mean [ci_low],,36.03975337,35.96628284,,
+A09,--found-only-clusters nonempty,blind quantity (not an official main-summary leaf),3.4 (secondary)|GTM_T0|all|kcal_item_ape_mean [ci_high],,40.83332894,40.80218365,,
+A09,--found-only-clusters nonempty,blind quantity (not an official main-summary leaf),3.4 (secondary)|GTM_T2|all|kcal_item_ape_median [ci_low],,28.70039687,28.65480749,,
+A09,--found-only-clusters nonempty,blind quantity (not an official main-summary leaf),3.4 (secondary)|GTM_T2|all|kcal_item_ape_median [ci_high],,35.04763516,34.9591273,,
+A09,--found-only-clusters nonempty,blind quantity (not an official main-summary leaf),3.4 (secondary)|GTM_T2|all|kcal_item_ape_mean [ci_low],,35.51070398,35.52282388,,
+A09,--found-only-clusters nonempty,blind quantity (not an official main-summary leaf),3.4 (secondary)|GTM_T2|all|kcal_item_ape_mean [ci_high],,40.04136445,39.96356679,,
+A09,--found-only-clusters nonempty,blind quantity (not an official main-summary leaf),3.4 (secondary)|ORN_T0|all|kcal_item_ape_median [ci_high],,38.5071366,38.44191239,,
+A09,--found-only-clusters nonempty,blind quantity (not an official main-summary leaf),3.4 (secondary)|ORN_T0|all|kcal_item_ape_mean [ci_low],,37.96985326,37.8995892,,
+A09,--found-only-clusters nonempty,blind quantity (not an official main-summary leaf),3.4 (secondary)|ORN_T0|all|kcal_item_ape_mean [ci_high],,43.38409099,43.34346902,,
+A09,--found-only-clusters nonempty,blind quantity (not an official main-summary leaf),3.4 (secondary)|ORN_T2|all|kcal_item_ape_median [ci_high],,37.45086439,37.39425579,,
+A09,--found-only-clusters nonempty,blind quantity (not an official main-summary leaf),3.4 (secondary)|ORN_T2|all|kcal_item_ape_mean [ci_low],,36.91335244,36.89259855,,
+A09,--found-only-clusters nonempty,blind quantity (not an official main-summary leaf),3.4 (secondary)|ORN_T2|all|kcal_item_ape_mean [ci_high],,41.70538728,41.680637,,
+A10,--item-kcal-scope kcal_pop,blind quantity (not an official main-summary leaf),3.4 (secondary)|BASE|all|kcal_item_ape_median [value],,46.7190586,45.73932385,,
+A10,--item-kcal-scope kcal_pop,blind quantity (not an official main-summary leaf),3.4 (secondary)|BASE|all|kcal_item_ape_median [ci_low],,43.41071071,40.1540097,,
+A10,--item-kcal-scope kcal_pop,blind quantity (not an official main-summary leaf),3.4 (secondary)|BASE|all|kcal_item_ape_median [ci_high],,50.00602517,49.8849759,,
+A10,--item-kcal-scope kcal_pop,blind quantity (not an official main-summary leaf),3.4 (secondary)|BASE|all|kcal_item_ape_mean [value],,54.50618529,53.3486655,,
+A10,--item-kcal-scope kcal_pop,blind quantity (not an official main-summary leaf),3.4 (secondary)|BASE|all|kcal_item_ape_mean [ci_low],,50.77084183,46.99496506,,
+A10,--item-kcal-scope kcal_pop,blind quantity (not an official main-summary leaf),3.4 (secondary)|BASE|all|kcal_item_ape_mean [ci_high],,58.57924721,60.11905172,,
+A10,--item-kcal-scope kcal_pop,blind quantity (not an official main-summary leaf),3.4 (secondary)|CAP|all|kcal_item_ape_median [value],,48.83328547,48.10516469,,
+A10,--item-kcal-scope kcal_pop,blind quantity (not an official main-summary leaf),3.4 (secondary)|CAP|all|kcal_item_ape_median [ci_low],,45.64783551,41.51038173,,
+A10,--item-kcal-scope kcal_pop,blind quantity (not an official main-summary leaf),3.4 (secondary)|CAP|all|kcal_item_ape_median [ci_high],,52.02341369,51.85497776,,
+A10,--item-kcal-scope kcal_pop,blind quantity (not an official main-summary leaf),3.4 (secondary)|CAP|all|kcal_item_ape_mean [value],,55.1240159,54.26116122,,
+A10,--item-kcal-scope kcal_pop,blind quantity (not an official main-summary leaf),3.4 (secondary)|CAP|all|kcal_item_ape_mean [ci_low],,51.48368651,48.79144511,,
+A10,--item-kcal-scope kcal_pop,blind quantity (not an official main-summary leaf),3.4 (secondary)|CAP|all|kcal_item_ape_mean [ci_high],,58.9306562,59.95470702,,
+A10,--item-kcal-scope kcal_pop,blind quantity (not an official main-summary leaf),3.4 (secondary)|SEG|all|kcal_item_ape_median [value],,39.85819276,39.57933445,,
+A10,--item-kcal-scope kcal_pop,blind quantity (not an official main-summary leaf),3.4 (secondary)|SEG|all|kcal_item_ape_median [ci_low],,37.27818845,35.60823522,,
+A10,--item-kcal-scope kcal_pop,blind quantity (not an official main-summary leaf),3.4 (secondary)|SEG|all|kcal_item_ape_median [ci_high],,42.83966409,44.38743807,,
+A10,--item-kcal-scope kcal_pop,blind quantity (not an official main-summary leaf),3.4 (secondary)|SEG|all|kcal_item_ape_mean [value],,52.91673232,48.78076819,,
+A10,--item-kcal-scope kcal_pop,blind quantity (not an official main-summary leaf),3.4 (secondary)|SEG|all|kcal_item_ape_mean [ci_low],,48.8700538,43.84708828,,
+A10,--item-kcal-scope kcal_pop,blind quantity (not an official main-summary leaf),3.4 (secondary)|SEG|all|kcal_item_ape_mean [ci_high],,57.35840521,54.39437412,,
+A10,--item-kcal-scope kcal_pop,blind quantity (not an official main-summary leaf),3.4 (secondary)|FROZEN1|all|kcal_item_ape_median [value],,38.43989423,37.63168494,,
+A10,--item-kcal-scope kcal_pop,blind quantity (not an official main-summary leaf),3.4 (secondary)|FROZEN1|all|kcal_item_ape_median [ci_low],,35.57855646,34.49734692,,
+A10,--item-kcal-scope kcal_pop,blind quantity (not an official main-summary leaf),3.4 (secondary)|FROZEN1|all|kcal_item_ape_median [ci_high],,41.86324863,43.23510347,,
+A10,--item-kcal-scope kcal_pop,blind quantity (not an official main-summary leaf),3.4 (secondary)|FROZEN1|all|kcal_item_ape_mean [value],,48.19704402,47.52896765,,
+A10,--item-kcal-scope kcal_pop,blind quantity (not an official main-summary leaf),3.4 (secondary)|FROZEN1|all|kcal_item_ape_mean [ci_low],,44.86521227,43.22752237,,
+A10,--item-kcal-scope kcal_pop,blind quantity (not an official main-summary leaf),3.4 (secondary)|FROZEN1|all|kcal_item_ape_mean [ci_high],,51.76978142,52.00829285,,
+A10,--item-kcal-scope kcal_pop,blind quantity (not an official main-summary leaf),3.4 (secondary)|NAM8|all|kcal_item_ape_median [value],,44.50911468,44.37856147,,
+A10,--item-kcal-scope kcal_pop,blind quantity (not an official main-summary leaf),3.4 (secondary)|NAM8|all|kcal_item_ape_median [ci_low],,40.79066922,38.94832659,,
+A10,--item-kcal-scope kcal_pop,blind quantity (not an official main-summary leaf),3.4 (secondary)|NAM8|all|kcal_item_ape_median [ci_high],,48.03600567,49.1189227,,
+A10,--item-kcal-scope kcal_pop,blind quantity (not an official main-summary leaf),3.4 (secondary)|NAM8|all|kcal_item_ape_mean [value],,50.2585226,51.83685293,,
+A10,--item-kcal-scope kcal_pop,blind quantity (not an official main-summary leaf),3.4 (secondary)|NAM8|all|kcal_item_ape_mean [ci_low],,47.33654025,46.87109334,,
+A10,--item-kcal-scope kcal_pop,blind quantity (not an official main-summary leaf),3.4 (secondary)|NAM8|all|kcal_item_ape_mean [ci_high],,53.26467004,57.17180858,,
+A10,--item-kcal-scope kcal_pop,blind quantity (not an official main-summary leaf),3.4 (secondary)|GTM_T0|all|kcal_item_ape_median [value],,33.78429818,35.29560517,,
+A10,--item-kcal-scope kcal_pop,blind quantity (not an official main-summary leaf),3.4 (secondary)|GTM_T0|all|kcal_item_ape_median [ci_low],,31.02122788,30.29381238,,
+A10,--item-kcal-scope kcal_pop,blind quantity (not an official main-summary leaf),3.4 (secondary)|GTM_T0|all|kcal_item_ape_median [ci_high],,36.18559391,39.25959359,,
+A10,--item-kcal-scope kcal_pop,blind quantity (not an official main-summary leaf),3.4 (secondary)|GTM_T0|all|kcal_item_ape_mean [value],,38.36331061,39.231095,,
+A10,--item-kcal-scope kcal_pop,blind quantity (not an official main-summary leaf),3.4 (secondary)|GTM_T0|all|kcal_item_ape_mean [ci_low],,36.03975337,35.30529591,,
+A10,--item-kcal-scope kcal_pop,blind quantity (not an official main-summary leaf),3.4 (secondary)|GTM_T0|all|kcal_item_ape_mean [ci_high],,40.83332894,43.45557004,,
+A10,--item-kcal-scope kcal_pop,blind quantity (not an official main-summary leaf),3.4 (secondary)|GTM_T2|all|kcal_item_ape_median [value],,32.01875436,33.74585449,,
+A10,--item-kcal-scope kcal_pop,blind quantity (not an official main-summary leaf),3.4 (secondary)|GTM_T2|all|kcal_item_ape_median [ci_low],,28.70039687,27.70956057,,
+A10,--item-kcal-scope kcal_pop,blind quantity (not an official main-summary leaf),3.4 (secondary)|GTM_T2|all|kcal_item_ape_median [ci_high],,35.04763516,39.47438257,,
+A10,--item-kcal-scope kcal_pop,blind quantity (not an official main-summary leaf),3.4 (secondary)|GTM_T2|all|kcal_item_ape_mean [value],,37.74302805,38.79785097,,
+A10,--item-kcal-scope kcal_pop,blind quantity (not an official main-summary leaf),3.4 (secondary)|GTM_T2|all|kcal_item_ape_mean [ci_low],,35.51070398,34.97575518,,
+A10,--item-kcal-scope kcal_pop,blind quantity (not an official main-summary leaf),3.4 (secondary)|GTM_T2|all|kcal_item_ape_mean [ci_high],,40.04136445,42.84848604,,
+A10,--item-kcal-scope kcal_pop,blind quantity (not an official main-summary leaf),3.4 (secondary)|ORN_T0|all|kcal_item_ape_median [value],,35.63141356,35.77122097,,
+A10,--item-kcal-scope kcal_pop,blind quantity (not an official main-summary leaf),3.4 (secondary)|ORN_T0|all|kcal_item_ape_median [ci_low],,32.45158177,29.34264249,,
+A10,--item-kcal-scope kcal_pop,blind quantity (not an official main-summary leaf),3.4 (secondary)|ORN_T0|all|kcal_item_ape_median [ci_high],,38.5071366,39.42940879,,
+A10,--item-kcal-scope kcal_pop,blind quantity (not an official main-summary leaf),3.4 (secondary)|ORN_T0|all|kcal_item_ape_mean [value],,40.54541263,38.66521337,,
+A10,--item-kcal-scope kcal_pop,blind quantity (not an official main-summary leaf),3.4 (secondary)|ORN_T0|all|kcal_item_ape_mean [ci_low],,37.96985326,34.94695263,,
+A10,--item-kcal-scope kcal_pop,blind quantity (not an official main-summary leaf),3.4 (secondary)|ORN_T0|all|kcal_item_ape_mean [ci_high],,43.38409099,42.61624221,,
+A10,--item-kcal-scope kcal_pop,blind quantity (not an official main-summary leaf),3.4 (secondary)|ORN_T2|all|kcal_item_ape_median [value],,33.8483164,33.4435306,,
+A10,--item-kcal-scope kcal_pop,blind quantity (not an official main-summary leaf),3.4 (secondary)|ORN_T2|all|kcal_item_ape_median [ci_low],,31.04294557,27.76342977,,
+A10,--item-kcal-scope kcal_pop,blind quantity (not an official main-summary leaf),3.4 (secondary)|ORN_T2|all|kcal_item_ape_median [ci_high],,37.45086439,38.47188676,,
+A10,--item-kcal-scope kcal_pop,blind quantity (not an official main-summary leaf),3.4 (secondary)|ORN_T2|all|kcal_item_ape_mean [value],,39.24261362,38.87387549,,
+A10,--item-kcal-scope kcal_pop,blind quantity (not an official main-summary leaf),3.4 (secondary)|ORN_T2|all|kcal_item_ape_mean [ci_low],,36.91335244,35.05843414,,
+A10,--item-kcal-scope kcal_pop,blind quantity (not an official main-summary leaf),3.4 (secondary)|ORN_T2|all|kcal_item_ape_mean [ci_high],,41.70538728,42.91811246,,
+A25,--subset-clusters all_scenes,official leaf,sens S3_fresh_families FROZEN1 hi,24.32460076,24.32460076,24.46356951,EXACT,MC
+A25,--subset-clusters all_scenes,official leaf,sens S3_fresh_families paired lo,-6.415332516,-6.415332516,-6.409887024,EXACT,MC
+A25,--subset-clusters all_scenes,official leaf,sens S3_fresh_families paired hi,-2.219735163,-2.219735163,-2.271517176,EXACT,MC
+A25,--subset-clusters all_scenes,official leaf,sens S3_fresh_families paired p,0.000199980002,0.000199980002,0.000599940006,EXACT,MC
+A25,--subset-clusters all_scenes,official leaf,sens S3_fresh_families paired n_scenes,282,282,285,EXACT,DIFFERENT
+A25,--subset-clusters all_scenes,official leaf,sens S3_seen_families BASE hi,23.55630964,23.55630964,23.61085777,EXACT,MC
+A25,--subset-clusters all_scenes,official leaf,sens S3_seen_families paired lo,-9.392158682,-9.392158682,-9.379751342,EXACT,MC
+A25,--subset-clusters all_scenes,official leaf,sens S3_seen_families paired hi,-2.982784373,-2.982784373,-2.965125027,EXACT,MC
+A25,--subset-clusters all_scenes,official leaf,sens S3_seen_families paired p,0.000399960004,0.000399960004,0.000199980002,EXACT,MC
+A25,--subset-clusters all_scenes,official leaf,sens S3_seen_families paired n_scenes,179,179,285,EXACT,DIFFERENT
+A25,--subset-clusters all_scenes,official leaf,sens S5_convex BASE hi,11.84336304,11.84336304,11.85811064,EXACT,MC
+A25,--subset-clusters all_scenes,official leaf,sens S5_convex FROZEN1 lo,7.774663967,7.774663967,7.779816978,EXACT,MC
+A25,--subset-clusters all_scenes,official leaf,sens S5_convex paired lo,-2.930700084,-2.930700084,-2.903718084,EXACT,MC
+A25,--subset-clusters all_scenes,official leaf,sens S5_convex paired hi,0.2356428366,0.2356428366,0.2003925451,EXACT,MC
+A25,--subset-clusters all_scenes,official leaf,sens S5_convex paired p,0.1075892411,0.1075892411,0.103989601,EXACT,MC
+A25,--subset-clusters all_scenes,official leaf,sens S5_convex paired n_scenes,181,181,285,EXACT,DIFFERENT
+A25,--subset-clusters all_scenes,official leaf,sens S5_concave BASE lo,28.09145912,28.09145912,28.16231283,EXACT,MC
+A25,--subset-clusters all_scenes,official leaf,sens S5_concave BASE hi,33.57397318,33.57397318,33.57053089,EXACT,MC
+A25,--subset-clusters all_scenes,official leaf,sens S5_concave FROZEN1 hi,28.0829272,28.0829272,28.07019762,EXACT,MC
+A25,--subset-clusters all_scenes,official leaf,sens S5_concave paired lo,-7.716563153,-7.716563153,-7.778891201,EXACT,MC
+A25,--subset-clusters all_scenes,official leaf,sens S5_concave paired hi,-2.806221492,-2.806221492,-2.813314011,EXACT,MC
+A25,--subset-clusters all_scenes,official leaf,sens S5_concave paired n_scenes,277,277,285,EXACT,DIFFERENT

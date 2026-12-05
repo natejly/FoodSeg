@@ -6,6 +6,8 @@ Status: finished on 2026-12-04, before the sealed scoring. Everything below come
 
 **Second rehearsal, validation rows (section 10).** The same scorer (one reader extension before the freeze: the `refine_mode` vocabulary of B15) on the 95 plate scenes of the validation rows (development data, not a test result; rows of commit `a8683386` of the other branch), frozen in commit `9805fb6163237be2ad79ae9a6bbd0c18d600c1bf` before the official validation summary was opened. Against that summary: **EXACT 1214, MC 0, DIFFERENT 0** (1185 numbers and 29 labels / flags, every leaf of the official summary compared, largest absolute difference 0, the family-clustered intervals of B2 included). Cases (a), (b), (c): none. The validation rows decide none of the readings that DEV left open (the percentile definition, A01, A09 and A10 among them); they exercise on real rows, for the first time, the manifest rows S3 (seen), S4 (with flags), S6 (v2), S8 and S11, the family-clustered intervals and the extra volume share, and all of them agree.
 
+**Sealed rows (section 11).** The same scorer scored the 285 plate scenes of the sealed CONFIRM run (1209 scored GT items), frozen in commit `a6d4d3d28fd2d609eef17ffc50debf754965e6aa` (2026-12-04 20:11:29 -06:00) before any official summary of `results/confirm` was opened. Against the official main summary: **EXACT 1227, MC 0, DIFFERENT 0** (1198 numbers and 29 labels / flags, every leaf compared, largest absolute difference 1.56e-17, the bootstrap draws the same resamples). The published S1 / S2 / S9 tables: EXACT 65, DIFFERENT 2 (the interval ends of the S9 difference: the text fixes no draw order for two disjoint scene sets, case (b)). The exploratory E2-only root (S10): EXACT 1221, DIFFERENT 6, all in the arm NAM8 and all A09 (clusters of found-only statistics; case (b), and case (a) for the four ratio leaves where my committed switch was incomplete, fixed after the freeze with the frozen outputs kept); EXACT 1227 with the switch. The sealed rows decide A03 (the official 90th percentile is the linear one, in all 9 arms), A26 and, on the E2-only root, A09, and they confirm A04 and A25; no alternative reading of any switch changes a hypothesis label, a harm flag or the ship decision. The masks-first rows (family M) were not published: pending.
+
 ## 1. What was built
 
 | file | what |
@@ -16,7 +18,8 @@ Status: finished on 2026-12-04, before the sealed scoring. Everything below come
 | `pipeline/tests/test_par_blindscore_compare.py` | 7 tests of the compare tool (3 at the DEV freeze): the committed DEV and validation comparisons are replayed, 15 negative controls for the keys new in the validation summary, the leaf coverage |
 | `results/par_blindscore/dev/` | `blind.json`, `blind.md`, `compare.md`, `mc_spread.json`, `compare_frozen_commit_aa714ed8.md`, `switch_vs_official.md`, `mutation_test.txt` |
 | `results/par_blindscore/val/` | the validation rows (section 10): `blind.json`, `blind.md`, `mc_spread.json`, `compare.md`, `official_summary.json`, `switch_vs_official.md`, `stress_paths.txt`, `mutation_test.txt`, `m_rows/` |
-| `results/par_blindscore/scripts/` | `switch_vs_official.py`, `mutation_test.py`, `stress_val_rows.py` (the evidence scripts) |
+| `results/par_blindscore/scripts/` | `switch_vs_official.py`, `mutation_test.py`, `stress_val_rows.py` (the evidence scripts); for the sealed rows `switch_table.py`, `switch_fragment.py`, `compare_published_tables.py`, `s9_draw_check.py`, `a09_ratio_check.py`, `register_checks_no_switch.py`, `records_equal.py` (section 11) |
+| `results/par_blindscore/sealed/`, `sealed_e2only/`, `sealed_e2only_a09/` | the sealed rows (section 11): `blind.json`, `blind.md`, `mc_spread.json`, `input_sha256.txt`, `input_provenance.txt` (the freeze), `compare.md`, `compare_published_tables.md`, `s9_draw_check.txt`, `switch_table.md`, `switch_changes.csv`, `register_checks_no_switch.txt`, `par_section.md` (the fragment for the results document) |
 
 Input: a row directory with `rows_items.csv` (or `items.csv`), `rows_scenes.csv` and optionally `crash_rows.csv` (section 3.8). Output: `blind.json` (`meta`, `summary`, and `records`, the flat list `{quantity_id, section, arm_or_contrast, subset, statistic, value, ci_low, ci_high, n_scenes, n_items}` plus `note`, `p_boot`, `diagnostic`) and `blind.md` (hypothesis table, harm criteria, what ships, data checks, every record as a table row, the ambiguity register). 504 records on the DEV rows (501 at the freeze), 561 on the validation rows.
 
@@ -47,6 +50,9 @@ Two disclosures. (1) Appendix B6 of the specification quotes DEV numbers of the 
 | `c4ca384a6051d26ab7b9be4ec6e8fcaa44b12fe7` | stress test on perturbed validation rows (`val/stress_paths.txt`), mutation test of 107 mutants (`val/mutation_test.txt`) |
 | `9c7af55cdea80f536190971ed313068103720940` | compare tool states its leaf coverage (S7 `n_scenes` compared), validation comparison regenerated (EXACT 1214), DEV re-run (EXACT 940), `val/mc_spread.json` regenerated, `scripts/family_order_check.py` and `val/family_order_check.txt` |
 | the commit that adds section 10 | this document (a commit cannot name its own hash) |
+| `a6d4d3d28fd2d609eef17ffc50debf754965e6aa` | **freeze for the sealed rows**: `results/par_blindscore/sealed/{blind.json, blind.md, mc_spread.json, input_sha256.txt, input_provenance.txt}` and `sealed_e2only/{blind.json, blind.md}` |
+| `978f758dee183b7daedf7bee90d703bd9bf57820` | after the sealed freeze: comparison files, A09 switch completed for ratio statistics (case (a); default outputs unchanged), evidence scripts, 92 tests |
+| the commit that adds section 11 | the switch table, the fragment `par_section.md`, this section, `c9_records` with switches (a commit cannot name its own hash) |
 
 Git identity: the session has none; commits were made with `-c user.name=natejly -c user.email=141955513+natejly@users.noreply.github.com` (the identity of the other commits of this branch), no attribution line.
 
@@ -277,3 +283,110 @@ python pipeline/eval/par_blindscore_compare.py compare --official $R/main/summar
 ```
 
 Exit status 2 means a data assertion failed and nothing was scored (read the message; `--force` continues and lists the failures; do not use it for the freeze without saying so). The compare tool lists official keys it does not know (sealed S1 / S2 / S9 / S10 keys among them) and states its leaf coverage; extend `SENS_MAP` / `ABS_MAP` and say which. Labels are compared as strings (7.2 spells the H4 label "SUPPORTED WITH CAVEAT (exact reverses)", as the scorer does). For each DIFFERENT: re-read the text, try the switches of the register (`val/switch_vs_official.md` shows how to run all of them against a summary), classify (a) bug of the blind code, (b) two readings (state both and which reproduces the official number), (c) no reading, and never change code to match a number without a reading of the text.
+
+## 11. Sealed rows (2026-12-04)
+
+### 11.1 Result
+
+The rows are those of the sealed CONFIRM run, published in commit `8e9187b6` of the branch `worktree-state-of-work-and-fixes` (roots main, v3b_nom, v3b_high, e2only, s9). The main root has 285 plate scenes and 1209 scored GT items (N >= 100). The scorer was the one of the validation freeze, byte for byte (sha256 `e2403e7753ea2ce21ed2c7ab654e38edef7ff431e2081e432223436a46c64d5e`, commit `2fb09bc9`), with the committed defaults. Its output was frozen in commit `a6d4d3d28fd2d609eef17ffc50debf754965e6aa` (committed 2026-12-04T20:11:29-06:00 = 2026-12-05 02:11:29 UTC; the official main summary was exported after this commit). The official main summary matches on every leaf: **EXACT 1227, MC 0, DIFFERENT 0**, leaf coverage 1227 - 1227 - 0 = 0. The labels H1, H2, H3a, H4, H5 SUPPORTED, H3b NO HARM, no harm flag, ship FROZEN1, are the sealed scorer's and the official ones. No alternative reading of the register changes any of them. The two sets of DIFFERENT values are in the S9 row of the published table (2 leaves) and in the exploratory E2-only root (6 leaves); both are draw or cluster conventions that the text leaves open (11.5). The masks-first rows (family M) were not published: not run (11.9).
+
+### 11.2 Inputs and blindness record
+
+Exported with `git archive --output=<tar> 8e9187b6 <explicit file paths>`, file by file: `rows_items.csv`, `rows_scenes.csv`, `crash_rows.csv` of the five roots (15 files) and `rows.sha256` of main, v3b_nom, v3b_high, e2only (the s9 root publishes none). Each `rows.sha256` holds one line, the digest of the directory `runs/` (the per-scene run records, not read by the scorer); none lists a row file, so the row files cannot be checked against it. They are identified by their git blob ids: `git hash-object` of the exported files equals `git rev-parse 8e9187b6:<path>` for 15 of 15 (`results/par_blindscore/sealed/input_provenance.txt`), and `input_sha256.txt` holds the sha256 of every exported file (the main root's three equal `meta.input_files` of `blind.json`). `crash_rows.csv` holds only its header line in every root (the same blob): no crash cell was published. Sizes: main 10881 item rows and 2565 scene rows (285 scenes x 9 arms), v3b_nom and v3b_high 2418 item rows and 570 scene rows each (285 scenes x 2 arms), e2only 819 and 198 (22 scenes x 9 arms), s9 95 and 23 (23 scenes, BASE).
+
+Opened before the freeze (allowed): `docs/CONFIRM_PREREG.md` (read earlier; searched again for S9, resampling and the draw convention after the freeze), the row files above, `rows.sha256`, and my own code, tests and documents (`STATUS.md`, this document, the scorer, the compare tool). Not opened before the freeze: any `summary.json` or `summary.md`, `results/confirm/variants`, `results/confirm/s9_report`, `results/confirm/recompute_main`, `results/confirm/accounting.md`, `results/confirm/post_run_jobs`, `docs/CONFIRM_RESULTS.md`, `docs/CONFIRM_ANATOMY.md`, `/home/nate/Thesis/COORDINATION.md`, anything under `/home/nate/data/foodseg_main/`. Never opened: `pipeline/eval/frozen_score.py`, its tests, any audit or recomputation code or output of the other session. The names `accounting.md`, `post_run_jobs`, `recompute_main` and `seal_check` appeared in a `git ls-tree` listing of `results/confirm` made after the freeze; no content of them was read.
+
+Opened after the freeze (names listed with `git ls-tree` first): `results/confirm/main/summary.json` (sha256 `5ac46ba3dcf92504f4bd6c1257b8f03f523de4103ad58c1a9af15cddcf17c428`) and the `summary.json` of v3b_nom, v3b_high, s9 and e2only (commit `8e9187b6`); `results/confirm/variants/variants.json`, `variants.md`, `results/confirm/s9_report/s9.json`, `s9.md` (tip `7d74837c5855aaf6f7d0058c579db84513fe7a9c` of the other branch; the two directories do not exist in `8e9187b6`). The `summary.md` files, `kcal_cache.json`, `RUN_MARKER` and `hashes_at_start.json` were not opened.
+
+### 11.3 What was run
+
+```
+S=/home/nate/data/foodseg_par/blindscore; R=$S/sealed
+bash $S/run_py.sh blind --rows $R/main --variant-rows $R/v3b_nom --variant-rows $R/v3b_high --s9-rows $R/s9 --out results/par_blindscore/sealed   # 543 records, no --m-rows
+bash $S/run_py.sh blind --rows $R/e2only --exploratory --label S10_e2only --out results/par_blindscore/sealed_e2only                              # 528 records
+bash $S/run_py.sh compare mc --rows $R/main --out results/par_blindscore/sealed --work $R/mc_work                                                  # seeds 0..20, 398 quantities with an interval end or a p-value
+# FREEZE (seal check, explicit paths): a6d4d3d2
+bash $S/run_py.sh compare compare --official $R/main/summary.json --blind results/par_blindscore/sealed/blind.json --mc results/par_blindscore/sealed/mc_spread.json --rows $R/main --set-name SEALED --out results/par_blindscore/sealed/compare.md
+bash $S/run_py.sh compare compare --official <e2only summary.json> --blind results/par_blindscore/sealed_e2only/blind.json --rows $R/e2only --set-name S10_E2ONLY --out results/par_blindscore/sealed_e2only/compare.md
+bash $S/run_py.sh script results/par_blindscore/scripts/compare_published_tables.py --blind results/par_blindscore/sealed/blind.json --variants <variants.json> --s9 <s9.json> --out results/par_blindscore/sealed/compare_published_tables.md
+bash $S/run_py.sh script results/par_blindscore/scripts/switch_table.py <scratch> --rows $R/main --variant-rows $R/v3b_nom --variant-rows $R/v3b_high --s9-rows $R/s9 --official $R/main/summary.json --mc results/par_blindscore/sealed/mc_spread.json --set-name SEALED --workers 6
+```
+
+The compare tool maps every key of the main summary; no official key was unknown, so nothing had to be added to `SENS_MAP` or `ABS_MAP`. The official summaries of the other roots and the published tables are not read by `compare` (two-arm roots stop it with a missing `H3b`; the tables are not summaries), so the S1 / S2 / S9 rows are compared by `scripts/compare_published_tables.py` (leaf coverage 67 - 67 - 0 = 0). The official summaries of v3b_nom (349 leaves), v3b_high (349) and s9 (53) were not compared leaf by leaf. `switch_table.py` replaces `switch_vs_official.py` for the sealed rows (it lists the default and the alternative value of every changed leaf, and whether each is EXACT, MC or DIFFERENT against the official value). `c9_records` of the compare tool takes the switches of the scorer so that C9 follows an alternative reading (default unchanged). Tests: 92 (85 scorer + 7 compare), all pass. The mutation test was not rerun.
+
+### 11.4 The comparison
+
+| set | official file | EXACT | MC (n/a: no 21-seed bound for that set) | DIFFERENT | leaves | compared | listed | gap |
+|---|---|---|---|---|---|---|---|---|
+| main root | `main/summary.json` | 1227 | 0 | 0 | 1227 | 1227 | 0 | 0 |
+| S1, S2, S9 (published tables) | `variants.json`, `s9.json` | 65 | n/a | 2 | 67 | 67 | 0 | 0 |
+| S10 e2only, committed defaults | `e2only/summary.json` | 1221 | n/a | 6 | 1227 | 1227 | 0 | 0 |
+| S10 e2only, `--found-only-clusters nonempty`, scorer of `978f758d` | `e2only/summary.json` | 1227 | n/a | 0 | 1227 | 1227 | 0 | 0 |
+
+Main root: 1198 numbers (1198 EXACT) and 29 labels / flags (29 EXACT); the largest absolute difference among the EXACT numbers is 1.56e-17; over 780 interval ends the 21-seed spread has median 0.0612 and maximum 2.6, so agreement to 1e-9 means the same resamples. The E2-only labels (H1 INCONCLUSIVE, H2 / H4 / H5 NOT SHOWN, H3a SUPPORTED, H3b HARM POSSIBLE, ship BASE) are EXACT although `--exploratory` prints none: the labels are in `blind.json`.
+
+### 11.5 Classification of the DIFFERENT values
+
+None in the main root. Eight leaves elsewhere:
+
+| leaf | official | sealed scorer | class |
+|---|---|---|---|
+| S9 difference (excluded minus included) low, high | -3.752149084463203, 8.139182670652488 | -3.8600074176038177, 7.847957714832204 | (b) |
+| e2only NAM8 `median_signed_found` low, high | 3.740568230734076, 23.379540989300672 | 2.8902287616112576, 23.260324282713075 | (b) |
+| e2only NAM8 `name_acc_found_exact` low, high | 0.0967741935483871, 0.25555555555555554 | 0.0970873786407767, 0.25316455696202533 | (b), (a) |
+| e2only NAM8 `name_acc_found_price` low, high | 0.12790079168728352, 0.30928448699067246 | 0.13131313131313133, 0.3076923076923077 | (b), (a) |
+
+**S9 (A13), case (b).** Point estimate and the two single-set intervals are EXACT. Section 5 of the text: BASE on the excluded scenes is "compared (median APE, CI)" with BASE on the included scenes; section 3.5 fixes a fresh `default_rng(0)` for each statistic and says nothing about two disjoint sets. `scripts/s9_draw_check.py` (output `sealed/s9_draw_check.txt`) tries seven draw orders with the engine of the scorer. The committed one (one generator, the S9 set first, then the included set, as two matrices) gives [-3.8600, 7.8480]; one generator with the included set first gives [-3.8456, 7.7532]; a fresh generator per set (the draws of the two single-arm intervals) gives [-3.8834, 7.9584]; per replicate the S9 set then the included set gives [-3.7646, 7.8725]; seeds 0 and 1, and 1 and 0, give [-3.8601, 7.8751] and [-3.5899, 8.1475]. **Per replicate, the included set first, then the S9 set, from one generator gives [-3.752149084463203, 8.139182670652488]: the official ends, difference 0.** The committed scorer was not changed for this (a reading of the text, not a bug). The 21-seed spread of the committed order is [-3.949, -3.619] and [7.640, 9.184] (sd 0.093 and 0.33): the official ends are 0.19 and 0.28 sd from its mean, so the two orders estimate the same interval.
+
+**E2-only NAM8 (A09), cases (b) and (a).** NAM8 is the only (arm, scene) cell of the five sealed roots with no found item (89 of 91 found, one scene with both items missed; `scripts/found_by_scene.py`, output `sealed/found_by_scene.txt`, `sealed_e2only/a09_ratio_check.txt`). A09: clusters of a found-only statistic are all scenes (default) or the scenes that hold a unit. The point estimates are EXACT; only the interval ends differ. With `--found-only-clusters nonempty` the two `median_signed_found` ends become EXACT: the official follows the reading "scenes holding a unit" (b). The four ratio ends did not move: in the committed code the switch decided the cluster set from the finite per-item values, and a missed item enters the ratio statistic as a unit with denominator 0, so the empty scene stayed a cluster. That is a bug of the switch (a): the unit of a ratio over found items is a found item. Fixed in commit `978f758d` (`compute`: for a ratio statistic a unit needs a positive denominator; one new test with a plain numpy loop); the frozen outputs stay as committed, the default outputs of the main and e2only roots are unchanged by the fix (`records` and `summary` equal, 543 and 528 records; only `meta.script_sha256` differs: `039116d3975fd8f7baf2518ae6d21fa3964ad1a9a7110b21bc2442076b8c755b`). `scripts/a09_ratio_check.py` (plain pandas and numpy, no scorer code) gives, for the 21 scenes that hold a found item, the four official ends with difference 0, and for all 22 scenes the committed values. With fix and switch the e2only root is EXACT on 1227 of 1227 (`sealed_e2only_a09/compare.md`). The main root has no empty cell, so A09 changes none of its official leaves.
+
+### 11.6 Switch table (every alternative reading that has a switch)
+
+`switch_table.py` ran the committed scorer (head `978f758d`) 17 times on the main root with the variant roots and S9: once with the defaults (its records equal the frozen `blind.json`) and once for each alternative. Per alternative it lists every leaf of the official main summary that changes, with the default and the alternative value and whether each equals the official one (`sealed/switch_table.md`, `switch_changes.csv`). In every changed leaf the default equals the official value.
+
+| register | alternative | official leaves changed | label, harm flag or ship changes | other blind quantities changed | the sealed rows say |
+|---|---|---|---|---|---|
+| A01 | `--missed-share-basis items` | 0 | no | 0 | not decidable |
+| A03 | `--pct-method lower` | 9 | no | 13 | official = linear |
+| A03 | `--pct-method higher` | 9 | no | 12 | official = linear |
+| A03 | `--pct-method nearest` | 9 | no | 10 | official = linear |
+| A03 | `--pct-method midpoint` | 9 | no | 10 | official = linear |
+| A04 | `--rnri-basis scenes` | 103 | no | 14 | official = pooled over items (confirms DEV) |
+| A05 | `--name-norm collapse` | 0 | no | 0 | not decidable |
+| A05 | `--exact-source published` | 0 | no | 0 | not decidable |
+| A06 | `--label-precedence not_supported` | 0 | no | 0 | not decidable |
+| A09 | `--found-only-clusters nonempty` | 0 | no | 33 | main root not decidable; E2-only root: official = scenes holding a unit |
+| A10 | `--item-kcal-scope kcal_pop` | 0 | no | 54 | not decidable (the official summary has no per-item kcal row) |
+| A11 | `--mass-suspect-source items` | 0 | no | 0 | not decidable |
+| A16 | `--tie-tolerance 1e-9` | 0 | no | 0 | not decidable |
+| A23 | `--item-values published` | 0 | no | 0 | not decidable |
+| A25 | `--subset-clusters all_scenes` | 22 | no | 0 | official = scenes with items (confirms DEV) |
+| A28 | `--s4-unknown exclude` | 0 | no | 0 | not decidable |
+
+**A03, reported explicitly.** The 1209 items put the 90th percentile at the virtual position 1087.2 (linear) or 1087.5 (midpoint). The sealed rows separate the definitions: for each of the 9 arms the official `p90_ape` equals the linear value and differs from lower, higher, nearest and midpoint (BASE: official 100.0482164; lower 100, higher 100.2410818, nearest 100, midpoint 100.1205409; the other arms in the table). The alternative changes the 90th percentile leaves only (9 official leaves and the same statistic in the blind-only subset rows); no label, harm flag or ship decision depends on it. A03 is decided: linear (numpy default).
+
+**Verdict line.** In none of the 16 runs does a hypothesis label (H1 to H5, H3b), a harm flag or criterion (FROZEN1, CAP, SEG) or the ship decision (FROZEN1) change. Under A04 the point estimates and intervals of H3a (0.2060 to 0.2227) and H4 (0.1191 to 0.1314) change and stay SUPPORTED.
+
+Entries without a switch (one line each; the same table is in `par_section.md`): A02 median (official median, EXACT); A07 not decidable (H4 exact-level interval [0.017, 0.077] has L > 0); A08 official reports the all-items signed contrast (EXACT); A12 official runtime is the median (EXACT); A13 see 11.5; A14 not decidable (no scene lacks an arm); A15 consistent with "for H1 only" (E2-only root, N = 22: H1 INCONCLUSIVE, H2 / H4 / H5 NOT SHOWN); A17 not decidable (ship by the H1 rule); A18 confirmed (all interval ends EXACT); A19 not decidable (no crash cell); A20 not decidable (0 of 10881 rows closed); A21 pending; A22 consistent with the published column (EXACT; 11 cells differ from the share implied by `tot_v_sgn`, largest 0.00376); A24 not decidable (0 of 10881 absent rows); A26 decided, mean of the two middle values (five arms with an even found count and different middle values, e.g. BASE 21.2460 and 21.3067, official = 21.2763; `register_checks_no_switch.txt`); A27 not decidable (no empty family, no crash cell).
+
+### 11.7 Observations on the published rows (not scorer problems)
+
+* The data checks of `blind.md`: every published derived column is reproduced (`ape`, `signed`, `k_ape`, `exact`, `convex`, `kcal_pop`, `n_scored`, `missed_share`, `n_items`, 0 disagreements; `tot_v_sgn` and `tot_k_sgn` to 7.1e-14 and 1.1e-13), except two checks that list the same kind of cells: `leftover_v` (the volume implied for extras and absorbed fragments by the per-scan total is negative; 11 of 2565 cells, largest 1.14 mL) and `extra_vol_share` (the published share differs from the share implied by the per-scan total; 11 cells, largest 0.00376). The DEV rows had one such cell (0.0735 mL, section 8), the validation rows one (0.551 mL, section 10.6).
+* NAM8 in the E2-only root has one scene with both items missed (the only cell of the five roots without a found item).
+* Missed items exist in the main root (found items per arm: 1207 to 1209 of 1209); none of the 10881 scored items lacks a row.
+
+### 11.8 What the sealed rows cannot say
+
+Not decidable on these rows (no number or label changes under the alternative): A01, A05 (both switches), A06, A07, A10, A11, A14, A16, A17, A19, A20, A23, A24, A27, A28, A09 on the main root. Not tested: the S9 trigger (more than 5 % of accepted scenes absent for a T2 failure; needs `confirmcap_summary.json`), `lidar_params` identity of the variant roots, the official summaries of v3b_nom, v3b_high and s9 leaf by leaf, the seeds other than 0 of the official run.
+
+### 11.9 Pending: the masks-first rows (family M, B15)
+
+Not published at the time of this run; not run, not looked for. When they are published at `<path>` in commit `<commit>`: export the three row files only (as in 11.2) into `$R/famm_m`, then
+
+```
+bash $S/run_py.sh blind --rows $R/main --variant-rows $R/v3b_nom --variant-rows $R/v3b_high --s9-rows $R/s9 --m-rows $R/famm_m --out results/par_blindscore/sealed_with_m
+bash $S/run_py.sh script results/par_blindscore/scripts/records_equal.py results/par_blindscore/sealed/blind.json results/par_blindscore/sealed_with_m/blind.json   # all records but the B15 rows equal the frozen ones
+bash $S/run_py.sh blind --rows $R/famm_m --exploratory --label masks_first_M --out results/par_blindscore/sealed_m
+```
+
+then `python3 scripts/famm_seal_check.py <paths>` and a commit of the two outputs starting `blindscore: FREEZE for the masks-first rows` before any official number of family M is opened; only after that open the official decision-agreement numbers and compare (the validation rows' `val/m_rows` show the layout; A21 is the entry at stake).
