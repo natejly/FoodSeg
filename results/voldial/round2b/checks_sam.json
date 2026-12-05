@@ -1,0 +1,102 @@
+{
+ "masks": "sam",
+ "items": "/home/nate/data/foodseg_main/voldial/collect/r2b_sam_items.csv",
+ "identity_vs_round1": {
+  "rows_a": 335,
+  "rows_b": 335,
+  "n_rows_only_a": 0,
+  "n_rows_only_b": 0,
+  "duplicate_keys_a": 0,
+  "duplicate_keys_b": 0,
+  "n_rows_compared": 335,
+  "atol": 1e-06,
+  "n_shared_columns": 235,
+  "columns_only_a": [],
+  "columns_only_b": [
+   "x_s_rf_hold_food_rms0_mm",
+   "x_s_rf_hold_food_rms1_mm",
+   "x_s_rf_n_food_hold",
+   "x_s_rf_gain_food",
+   "x_s_rf_hold_sil_rms0_mm",
+   "x_s_rf_hold_sil_rms1_mm",
+   "x_s_rf_sil_viol0",
+   "x_s_rf_sil_viol1",
+   "x_s_rf_gain_sil",
+   "x_s_mev_halo_fix",
+   "x_s_mev_mask_carve",
+   "x_s_mev_n_mask_views",
+   "x_s_mev_n_ring_px",
+   "x_sl_n_ring",
+   "x_sl_n_views",
+   "x_sl_dz_const_mm",
+   "x_sl_dz_plane_mm",
+   "x_sl_tilt",
+   "x_sl_spread_mm",
+   "x_sl_view_sd_mm",
+   "x_sl_se_mm"
+  ],
+  "different_columns": {},
+  "largest_difference_in_shared_numeric_columns": 0.0,
+  "pass": true
+ },
+ "wiring": {
+  "roots": [
+   "/home/nate/data/foodseg_main/voldial/out/r2b_sam"
+  ],
+  "cells": 276,
+  "cell_errors": 0,
+  "rows": 335,
+  "rows_with_f7": 335,
+  "f7_error_rows": 0,
+  "hull_run_errors": 0,
+  "budget_errors": 0,
+  "mismatch_rows": 0,
+  "no_f7_rows": 0,
+  "f7_seconds_per_carve_run": {
+   "n": 297,
+   "median": 0.7,
+   "p90": 1.6,
+   "max": 3.6
+  },
+  "budget_seconds_per_carve_run": {
+   "n": 297,
+   "median": 1.8,
+   "p90": 6.2,
+   "max": 21.7
+  },
+  "pts_outside_frac": {
+   "n": 335,
+   "median": 0.01368906567366283,
+   "p90": 0.06255301808084586,
+   "max": 0.32051282051282054
+  },
+  "pts_outside_frac_by_masks_and_rung": {
+   "sam|B": {
+    "n": 335,
+    "median": 0.01368906567366283,
+    "p90": 0.06255301808084586,
+    "max": 0.32051282051282054
+   }
+  },
+  "pass": true
+ },
+ "n_item_rows": 335,
+ "n_h_columns": 60,
+ "rows_without_any_h_value": 0,
+ "rows_with_some_h_nan": 0,
+ "budget_closure": {
+  "rows": 12420,
+  "rows_unmatched": 0,
+  "max_abs_check_sum": 6.927791673660978e-14,
+  "max_abs_total_vs_volume_error": 8.526512829121202e-14,
+  "max_abs_gt_vs_true": 0.0,
+  "max_abs_volume_vs_h_column": 1.1368683772161603e-13,
+  "n_own_volume_missing": 0,
+  "pass": true
+ },
+ "sanity_agreement": {
+  "pass": true,
+  "not_applicable": "the wiring check used ground-truth masks, this batch is sam"
+ },
+ "pass": true
+}

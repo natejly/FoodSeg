@@ -1,0 +1,4 @@
+capture,rows_common,rows_gt,rows_sam,views_used_share_sam,views_used_share_gt,pts_outside_frac_median_sam,pts_outside_frac_median_gt
+T0,92,92,92,1.0,1.0,0.0055596093126356,0.0029389217892140497
+T2,92,92,92,1.0,1.0,0.010998835961593751,0.006449740464882
+T6,92,92,92,0.9765625,1.0,0.02173501379790325,0.013653003673434999
