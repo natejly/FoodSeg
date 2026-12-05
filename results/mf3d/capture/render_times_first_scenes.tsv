@@ -1,0 +1,11 @@
+s998001	gen	459	a1127u21n01.mghpcc.ycrc.yale.edu	NVIDIA_H100_80GB_HBM3	0	0
+s998000	gen	498	a1127u19n01.mghpcc.ycrc.yale.edu	NVIDIA_H100_80GB_HBM3	0	0
+s998000	T2	391	a1112u17n01.mghpcc.ycrc.yale.edu	NVIDIA_RTX_PRO_6000_Blackwell_Server_Edition	0	0
+s998001	T2	564	a1127u09n01.mghpcc.ycrc.yale.edu	NVIDIA_H100_80GB_HBM3	0	0
+s998000	T6	850	a1112u17n01.mghpcc.ycrc.yale.edu	NVIDIA_RTX_PRO_6000_Blackwell_Server_Edition	0	0
+s998000	qa	11	a1112u17n01.mghpcc.ycrc.yale.edu	NVIDIA_RTX_PRO_6000_Blackwell_Server_Edition	0	0
+s998000	variants	42	a1112u17n01.mghpcc.ycrc.yale.edu	NVIDIA_RTX_PRO_6000_Blackwell_Server_Edition	0	0
+s998002	gen	293	a1112u17n01.mghpcc.ycrc.yale.edu	NVIDIA_RTX_PRO_6000_Blackwell_Server_Edition	0	0
+s998001	T6	1059	a1127u09n01.mghpcc.ycrc.yale.edu	NVIDIA_H100_80GB_HBM3	0	0
+s998001	qa	16	a1127u09n01.mghpcc.ycrc.yale.edu	NVIDIA_H100_80GB_HBM3	0	0
+s998001	variants	68	a1127u09n01.mghpcc.ycrc.yale.edu	NVIDIA_H100_80GB_HBM3	0	0
