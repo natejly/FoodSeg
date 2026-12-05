@@ -1,0 +1,357 @@
+{
+ "n_mutants": 35,
+ "n_caught": 35,
+ "missed": [],
+ "mutants": [
+  {
+   "id": "swap_two_arms_plan_order",
+   "desc": "S_ext and S_fuse swapped in the candidate list",
+   "file": "pipeline/eval/s3deasy_score.py",
+   "tests": "pipeline/tests/test_s3deasy_score.py",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3deasy_score.py::test_sixteen_candidates_in_plan_order_with_changed_constants_one_and_two",
+   "seconds": 0.8
+  },
+  {
+   "id": "swap_two_arms_in_rows",
+   "desc": "the volume of S_ext is written under S_fuse and vice versa",
+   "file": "pipeline/eval/s3deasy_rows.py",
+   "tests": "pipeline/tests/test_s3deasy_rows.py",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3deasy_rows.py::test_s_arm_rows_carry_the_arm_the_meshes_the_frames_and_the_fallback",
+   "seconds": 0.9
+  },
+  {
+   "id": "drop_the_blend_floor",
+   "desc": "log_blend without the 1 mL floor",
+   "file": "pipeline/eval/voldial_r2a.py",
+   "tests": "pipeline/tests/test_s3deasy_score.py",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3deasy_score.py::test_blends_are_the_log_blend_with_the_weight_on_plane_closing_and_the_one_ml_floor",
+   "seconds": 0.9
+  },
+  {
+   "id": "blend_weight_on_the_arm",
+   "desc": "the blend weight sits on the S arm instead of on plane closing",
+   "file": "pipeline/eval/s3deasy_score.py",
+   "tests": "pipeline/tests/test_s3deasy_score.py",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3deasy_score.py::test_blends_are_the_log_blend_with_the_weight_on_plane_closing_and_the_one_ml_floor",
+   "seconds": 0.7
+  },
+  {
+   "id": "flip_sign_of_the_paired_difference",
+   "desc": "the paired difference is plane minus procedure",
+   "file": "pipeline/eval/s3deasy_score.py",
+   "tests": "pipeline/tests/test_s3deasy_score.py",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3deasy_score.py::test_exact_arms_on_both_mask_sources_give_a_candidate_and_the_rule_picks_the_first_of_the_plan",
+   "seconds": 1.5
+  },
+  {
+   "id": "flip_sign_of_the_verdict_sides",
+   "desc": "improving and wrong side exchanged",
+   "file": "pipeline/eval/s3deasy_score.py",
+   "tests": "pipeline/tests/test_s3deasy_score.py",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3deasy_score.py::test_verdict_labels_at_the_boundaries[-3.0--5.0--0.01-signed0-0.99-CANDIDATE]",
+   "seconds": 0.7
+  },
+  {
+   "id": "better_instead_of_worse_sensor",
+   "desc": "the score is the better sensor's median",
+   "file": "pipeline/eval/voldial_r2a.py",
+   "tests": "pipeline/tests/test_s3deasy_score.py",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3deasy_score.py::test_the_score_is_the_worse_sensors_median",
+   "seconds": 0.9
+  },
+  {
+   "id": "verdict_upper_end_inclusive",
+   "desc": "an interval ending at 0 counts as excluding 0",
+   "file": "pipeline/eval/s3deasy_score.py",
+   "tests": "pipeline/tests/test_s3deasy_score.py",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3deasy_score.py::test_verdict_labels_at_the_boundaries[-3.0--5.0-0.0-signed2-0.0-NULL]",
+   "seconds": 0.8
+  },
+  {
+   "id": "verdict_lower_end_inclusive",
+   "desc": "an interval starting at 0 counts as excluding 0",
+   "file": "pipeline/eval/s3deasy_score.py",
+   "tests": "pipeline/tests/test_s3deasy_score.py",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3deasy_score.py::test_verdict_labels_at_the_boundaries[3.0-0.0-5.0-signed3-0.0-NULL]",
+   "seconds": 0.7
+  },
+  {
+   "id": "signed_median_bound_exclusive",
+   "desc": "a signed median of exactly 2 % fails",
+   "file": "pipeline/eval/s3deasy_score.py",
+   "tests": "pipeline/tests/test_s3deasy_score.py",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3deasy_score.py::test_verdict_labels_at_the_boundaries[-3.0--5.0--0.5-signed6-1.0-CANDIDATE]",
+   "seconds": 0.7
+  },
+  {
+   "id": "chain_bound_exclusive",
+   "desc": "a chain-mask difference of exactly 1.0 point fails",
+   "file": "pipeline/eval/s3deasy_score.py",
+   "tests": "pipeline/tests/test_s3deasy_score.py",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3deasy_score.py::test_verdict_labels_at_the_boundaries[-3.0--5.0--0.5-signed6-1.0-CANDIDATE]",
+   "seconds": 0.7
+  },
+  {
+   "id": "guards_off_in_the_rule",
+   "desc": "the rule's leave-one-category-out runs without the guards",
+   "file": "pipeline/eval/s3deasy_score.py",
+   "tests": "pipeline/tests/test_s3deasy_score.py",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3deasy_score.py::test_arms_that_are_worse_than_plane_closing_give_worse_also_through_the_fallback",
+   "seconds": 3.3
+  },
+  {
+   "id": "pairing_per_row",
+   "desc": "an item missing under one sensor stays in under the other",
+   "file": "pipeline/eval/s3deasy_score.py",
+   "tests": "pipeline/tests/test_s3deasy_score.py",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3deasy_score.py::test_an_item_missing_one_arm_under_one_sensor_leaves_the_context_under_both_sensors",
+   "seconds": 0.9
+  },
+  {
+   "id": "category_from_the_row",
+   "desc": "the category is the row's, not the scene's",
+   "file": "pipeline/eval/s3deasy_rows.py",
+   "tests": "pipeline/tests/test_s3deasy_rows.py",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3deasy_rows.py::test_baseline_rows_are_the_round_one_volumes_with_the_scene_category_even_for_a_row_named_food",
+   "seconds": 0.7
+  },
+  {
+   "id": "no_carve_or_plane_fallback",
+   "desc": "a missing carve / plane volume is not replaced by the stock volume",
+   "file": "pipeline/eval/s3deasy_rows.py",
+   "tests": "pipeline/tests/test_s3deasy_rows.py",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3deasy_rows.py::test_a_missing_carve_or_plane_volume_takes_the_stock_volume_like_the_committed_estimators",
+   "seconds": 0.7
+  },
+  {
+   "id": "identity_tolerance_loose",
+   "desc": "the 1e-6 mL identity check of the fits against round 1 becomes 1e-3",
+   "file": "pipeline/eval/s3deasy_rows.py",
+   "tests": "pipeline/tests/test_s3deasy_rows.py",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3deasy_rows.py::test_the_fits_own_carve_and_hidden_model_must_equal_round_ones_to_a_millionth_of_a_ml",
+   "seconds": 0.7
+  },
+  {
+   "id": "leak_audit_always_ok",
+   "desc": "every receipt of an S-arm fit counts as clean",
+   "file": "pipeline/eval/s3deasy_rows.py",
+   "tests": "pipeline/tests/test_s3deasy_rows.py",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3deasy_rows.py::test_a_leak_receipt_that_is_missing_off_or_dirty_stops_the_build",
+   "seconds": 0.8
+  },
+  {
+   "id": "runner_ignores_the_forced_carve_run",
+   "desc": "S_hid is always computed from run 1, even when the cell has a forced carve run 2",
+   "file": "pipeline/eval/s3deasy_fit_run.py",
+   "tests": "pipeline/tests/test_s3deasy_fit_run.py -k forced_carve_run",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3deasy_fit_run.py::test_a_cell_with_a_forced_carve_run_takes_the_completion_from_run_2",
+   "seconds": 5.1
+  },
+  {
+   "id": "s_raw_gets_blends",
+   "desc": "blends of S_raw with plane closing are formed (0.9.5 says none)",
+   "file": "pipeline/eval/s3deasy_score.py",
+   "tests": "pipeline/tests/test_s3deasy_score.py",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3deasy_score.py::test_sixteen_candidates_in_plan_order_with_changed_constants_one_and_two",
+   "seconds": 0.8
+  },
+  {
+   "id": "real_cells_floor_dropped",
+   "desc": "the 1500 px floor of the valid hull frames of the real cells is dropped",
+   "file": "pipeline/tools/s3deasy_real_cells.py",
+   "tests": "pipeline/tests/test_s3deasy_real_cells.py -k valid_frame_rule",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3deasy_real_cells.py::test_the_valid_frame_rule_keeps_the_floor_of_1500_px_and_the_relative_part",
+   "seconds": 1.1
+  },
+  {
+   "id": "real_cells_other_item_rule_off",
+   "desc": "the other item's pixels count as background in the two-item hull",
+   "file": "pipeline/eval/s3deasy_fusion.py",
+   "tests": "pipeline/tests/test_s3deasy_real_cells.py -k two_item_hull",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3deasy_real_cells.py::test_the_two_item_hull_equals_the_archived_midterm_code_and_the_other_item_rule_matters",
+   "seconds": 5.9
+  },
+  {
+   "id": "fit_summary_ignores_hid_errors",
+   "desc": "S_hid errors do not fail the gate before scoring",
+   "file": "pipeline/tools/s3deasy_fit_summary.py",
+   "tests": "pipeline/tests/test_s3deasy_fit_summary.py",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3deasy_fit_summary.py::test_every_gate_can_fail",
+   "seconds": 0.4
+  },
+  {
+   "id": "s_hid_kept_without_r1_carve",
+   "desc": "an S_hid value stays where round 1 has no forced-carve volume",
+   "file": "pipeline/eval/s3deasy_rows.py",
+   "tests": "pipeline/tests/test_s3deasy_rows.py",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3deasy_rows.py::test_an_item_without_a_round_one_forced_carve_volume_has_no_s_hid",
+   "seconds": 1.0
+  },
+  {
+   "id": "guard_allows_gt_on_chain_masks",
+   "desc": "the leak guard no longer forbids ground-truth files on a chain-mask cell",
+   "file": "pipeline/eval/s3deasy_leak.py",
+   "tests": "pipeline/tests/test_s3deasy_leak.py pipeline/tests/test_s3deasy_fit_run.py",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3deasy_leak.py::test_classification[/x/scans/s998001/gt/masks/000001.png-sam-True]",
+   "seconds": 1.5
+  },
+  {
+   "id": "s_hid_sign_of_the_model",
+   "desc": "V_hid = v_carve - hidden_ml - X",
+   "file": "pipeline/eval/s3deasy_fit.py",
+   "tests": "pipeline/tests/test_s3deasy_fit2.py -k hid_aggregate",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3deasy_fit2.py::test_hid_aggregate_formula_clip_fallback_and_their_boundaries",
+   "seconds": 1.3
+  },
+  {
+   "id": "s_hid_clip",
+   "desc": "X clipped to the whole survivors instead of half",
+   "file": "pipeline/eval/s3deasy_fit.py",
+   "tests": "pipeline/tests/test_s3deasy_fit2.py -k hid_aggregate",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3deasy_fit2.py::test_hid_aggregate_formula_clip_fallback_and_their_boundaries",
+   "seconds": 0.9
+  },
+  {
+   "id": "s_hid_fallback_threshold",
+   "desc": "the 4 mm residual threshold becomes 40 mm",
+   "file": "pipeline/eval/s3deasy_fit.py",
+   "tests": "pipeline/tests/test_s3deasy_fit2.py -k hid_aggregate",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3deasy_fit2.py::test_hid_aggregate_formula_clip_fallback_and_their_boundaries",
+   "seconds": 1.0
+  },
+  {
+   "id": "s_hid_fallback_boundary",
+   "desc": "a residual of exactly 4 mm falls back",
+   "file": "pipeline/eval/s3deasy_fit.py",
+   "tests": "pipeline/tests/test_s3deasy_fit2.py -k hid_aggregate",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3deasy_fit2.py::test_hid_aggregate_formula_clip_fallback_and_their_boundaries",
+   "seconds": 0.9
+  },
+  {
+   "id": "extent_scale_without_sqrt",
+   "desc": "the extent scale is the product, not its square root",
+   "file": "pipeline/eval/s3deasy_fit.py",
+   "tests": "pipeline/tests/test_s3deasy_fit2.py -k extent_step",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3deasy_fit2.py::test_the_extent_step_on_points_is_the_arithmetic_of_baseline_row",
+   "seconds": 3.8
+  },
+  {
+   "id": "s_mid_is_s_fuse",
+   "desc": "S_mid is S_fuse instead of the mean of S_fuse and f",
+   "file": "pipeline/eval/s3deasy_fit.py",
+   "tests": "pipeline/tests/test_s3deasy_fit2.py -k every_arm",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3deasy_fit2.py::test_every_arm_follows_the_known_geometry",
+   "seconds": 27.4
+  },
+  {
+   "id": "hull_area_rule_dropped",
+   "desc": "frames with a tiny item mask enter the hull",
+   "file": "pipeline/eval/s3deasy_fit.py",
+   "tests": "pipeline/tests/test_s3deasy_fusion.py",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3deasy_fusion.py::test_valid_hull_frames_follow_the_area_and_tracking_rules",
+   "seconds": 8.4
+  },
+  {
+   "id": "hull_votes_or",
+   "desc": "a voxel is carved when EITHER rule holds",
+   "file": "pipeline/eval/s3deasy_fusion.py",
+   "tests": "pipeline/tests/test_s3deasy_fusion.py",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3deasy_fusion.py::test_the_port_gives_the_same_arrays_as_the_archived_midterm_code",
+   "seconds": 3.7
+  },
+  {
+   "id": "hull_dilation_constant",
+   "desc": "the silhouette tolerance of 2 px becomes 5 px",
+   "file": "pipeline/eval/s3deasy_fusion.py",
+   "tests": "pipeline/tests/test_s3deasy_fusion.py",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3deasy_fusion.py::test_the_port_gives_the_same_arrays_as_the_archived_midterm_code",
+   "seconds": 1.3
+  },
+  {
+   "id": "sdf_fusion_sign",
+   "desc": "the fused shape is where the mean SDF is negative",
+   "file": "pipeline/eval/s3deasy_fusion.py",
+   "tests": "pipeline/tests/test_s3deasy_fusion.py",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3deasy_fusion.py::test_the_port_gives_the_same_arrays_as_the_archived_midterm_code",
+   "seconds": 5.5
+  },
+  {
+   "id": "oext_cube_to_square",
+   "desc": "the oracle scales the volume with the square of the extent scale",
+   "file": "pipeline/eval/s3deasy_oext.py",
+   "tests": "pipeline/tests/test_s3deasy_oext.py",
+   "caught": true,
+   "returncode": 1,
+   "first_failure": "FAILED pipeline/tests/test_s3deasy_oext.py::test_o_ext_scales_with_the_cube_of_the_lidar_extent_and_with_the_true_volume",
+   "seconds": 1.0
+  }
+ ]
+}

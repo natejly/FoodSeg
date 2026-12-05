@@ -1,0 +1,360 @@
+{
+ "datasets": {
+  "more": {
+   "S_raw/20261017_213105_scan/kiwi": {
+    "volume_ml": 140.38832178212562,
+    "midterm_ml": 140.38832178212562,
+    "diff_ml": 0.0,
+    "signed_pct": 55.12521743881283,
+    "match": true
+   },
+   "S_raw/20261017_213105_scan/sweet potato": {
+    "volume_ml": 223.36192410641314,
+    "midterm_ml": 223.36192410641314,
+    "diff_ml": 0.0,
+    "signed_pct": -11.364315830788435,
+    "match": true
+   },
+   "S_raw/20261017_212836_scan/kiwi": {
+    "volume_ml": 133.27538724915212,
+    "midterm_ml": 133.27538724915212,
+    "diff_ml": 0.0,
+    "signed_pct": 47.26562126978135,
+    "match": true
+   },
+   "S_raw/20261017_212836_scan/sweet potato": {
+    "volume_ml": 296.3967948642725,
+    "midterm_ml": 296.3967948642725,
+    "diff_ml": 0.0,
+    "signed_pct": 17.617775739790684,
+    "match": true
+   },
+   "S_ext/20261017_213105_scan/kiwi": {
+    "volume_ml": 78.13783869812715,
+    "midterm_ml": 78.13783869812707,
+    "diff_ml": 8.526512829121202e-14,
+    "signed_pct": -13.659846742400934,
+    "match": true
+   },
+   "S_ext/20261017_213105_scan/sweet potato": {
+    "volume_ml": 245.21179807559253,
+    "midterm_ml": 245.2117980755924,
+    "diff_ml": 1.1368683772161603e-13,
+    "signed_pct": -2.693730922383918,
+    "match": true
+   },
+   "S_ext/20261017_212836_scan/kiwi": {
+    "volume_ml": 95.51685946558123,
+    "midterm_ml": 95.51685946558126,
+    "diff_ml": -2.842170943040401e-14,
+    "signed_pct": 5.543491122189209,
+    "match": true
+   },
+   "S_ext/20261017_212836_scan/sweet potato": {
+    "volume_ml": 236.1294539523661,
+    "midterm_ml": 236.1294539523661,
+    "diff_ml": 0.0,
+    "signed_pct": -6.297835733188053,
+    "match": true
+   },
+   "S_fuse/20261017_213105_scan/kiwi": {
+    "volume_ml": 88.18537500000001,
+    "midterm_ml": 88.18537500000001,
+    "diff_ml": 0.0,
+    "signed_pct": -2.5575966850828644,
+    "match": true
+   },
+   "S_fuse/20261017_213105_scan/sweet potato": {
+    "volume_ml": 252.32850000000002,
+    "midterm_ml": 252.32850000000002,
+    "diff_ml": 0.0,
+    "signed_pct": 0.1303571428571506,
+    "match": true
+   },
+   "S_fuse/20261017_212836_scan/kiwi": {
+    "volume_ml": 102.74175,
+    "midterm_ml": 102.74175,
+    "diff_ml": 0.0,
+    "signed_pct": 13.526795580110495,
+    "match": true
+   },
+   "S_fuse/20261017_212836_scan/sweet potato": {
+    "volume_ml": 252.1935,
+    "midterm_ml": 252.1935,
+    "diff_ml": 0.0,
+    "signed_pct": 0.07678571428571437,
+    "match": true
+   },
+   "f/20261017_213105_scan/kiwi": {
+    "volume_ml": 97.62525000000001,
+    "midterm_ml": 97.621875,
+    "diff_ml": 0.003375000000005457,
+    "signed_pct": 7.873204419889511,
+    "match": true
+   },
+   "f/20261017_213105_scan/sweet potato": {
+    "volume_ml": 267.006375,
+    "midterm_ml": 267.006375,
+    "diff_ml": 0.0,
+    "signed_pct": 5.9549107142857105,
+    "match": true
+   },
+   "f/20261017_212836_scan/kiwi": {
+    "volume_ml": 94.83075,
+    "midterm_ml": 94.7835,
+    "diff_ml": 0.04724999999999113,
+    "signed_pct": 4.785359116022094,
+    "match": true
+   },
+   "f/20261017_212836_scan/sweet potato": {
+    "volume_ml": 256.044375,
+    "midterm_ml": 256.078125,
+    "diff_ml": -0.033749999999997726,
+    "signed_pct": 1.604910714285715,
+    "match": true
+   },
+   "S_mid/20261017_213105_scan/kiwi": {
+    "volume_ml": 92.90531250000001,
+    "midterm_ml": 92.903625,
+    "diff_ml": 0.0016875000000027285,
+    "signed_pct": 2.6578038674033237,
+    "match": true
+   },
+   "S_mid/20261017_213105_scan/sweet potato": {
+    "volume_ml": 259.6674375,
+    "midterm_ml": 259.6674375,
+    "diff_ml": 0.0,
+    "signed_pct": 3.042633928571431,
+    "match": true
+   },
+   "S_mid/20261017_212836_scan/kiwi": {
+    "volume_ml": 98.78625,
+    "midterm_ml": 98.762625,
+    "diff_ml": 0.023624999999995566,
+    "signed_pct": 9.156077348066294,
+    "match": true
+   },
+   "S_mid/20261017_212836_scan/sweet potato": {
+    "volume_ml": 254.11893750000002,
+    "midterm_ml": 254.1358125,
+    "diff_ml": -0.01687499999997044,
+    "signed_pct": 0.8408482142857204,
+    "match": true
+   },
+   "f_other_tol/20261017_213105_scan/kiwi": {
+    "volume_ml": 92.626875,
+    "signed_pct": 2.3501381215469594
+   },
+   "f_other_tol/20261017_213105_scan/sweet potato": {
+    "volume_ml": 258.919875,
+    "signed_pct": 2.745982142857139
+   },
+   "f_other_tol/20261017_212836_scan/kiwi": {
+    "volume_ml": 91.45575,
+    "signed_pct": 1.0560773480662926
+   },
+   "f_other_tol/20261017_212836_scan/sweet potato": {
+    "volume_ml": 252.264375,
+    "signed_pct": 0.10491071428571473
+   },
+   "S_mid_other_tol/20261017_213105_scan/kiwi": {
+    "volume_ml": 90.406125,
+    "signed_pct": -0.10372928176795254
+   },
+   "S_mid_other_tol/20261017_213105_scan/sweet potato": {
+    "volume_ml": 255.6241875,
+    "signed_pct": 1.4381696428571449
+   },
+   "S_mid_other_tol/20261017_212836_scan/kiwi": {
+    "volume_ml": 97.09875,
+    "signed_pct": 7.291436464088393
+   },
+   "S_mid_other_tol/20261017_212836_scan/sweet potato": {
+    "volume_ml": 252.2289375,
+    "signed_pct": 0.09084821428571456
+   }
+  },
+  "base": {
+   "S_raw/20261017_213105_scan/kiwi": {
+    "volume_ml": 133.4616202648147,
+    "midterm_ml": 133.4616202648147,
+    "diff_ml": 0.0,
+    "signed_pct": 47.471403607530064,
+    "match": true
+   },
+   "S_raw/20261017_213105_scan/sweet potato": {
+    "volume_ml": 231.94134191610613,
+    "midterm_ml": 231.94134191610613,
+    "diff_ml": 0.0,
+    "signed_pct": -7.959784953926141,
+    "match": true
+   },
+   "S_raw/20261017_212836_scan/kiwi": {
+    "volume_ml": 125.90540735927283,
+    "midterm_ml": 125.90540735927283,
+    "diff_ml": 0.0,
+    "signed_pct": 39.12199708206943,
+    "match": true
+   },
+   "S_raw/20261017_212836_scan/sweet potato": {
+    "volume_ml": 276.11208003536314,
+    "midterm_ml": 276.11208003536314,
+    "diff_ml": 0.0,
+    "signed_pct": 9.568285728318704,
+    "match": true
+   },
+   "S_ext/20261017_213105_scan/kiwi": {
+    "volume_ml": 81.7457619334728,
+    "midterm_ml": 81.74576193347274,
+    "diff_ml": 7.105427357601002e-14,
+    "signed_pct": -9.673191233731705,
+    "match": true
+   },
+   "S_ext/20261017_213105_scan/sweet potato": {
+    "volume_ml": 253.29922502994714,
+    "midterm_ml": 253.2992250299473,
+    "diff_ml": -1.7053025658242404e-13,
+    "signed_pct": 0.5155654880742611,
+    "match": true
+   },
+   "S_ext/20261017_212836_scan/kiwi": {
+    "volume_ml": 98.02152777450212,
+    "midterm_ml": 98.02152777450205,
+    "diff_ml": 7.105427357601002e-14,
+    "signed_pct": 8.311080413814496,
+    "match": true
+   },
+   "S_ext/20261017_212836_scan/sweet potato": {
+    "volume_ml": 253.0173888431458,
+    "midterm_ml": 253.01738884314597,
+    "diff_ml": -1.7053025658242404e-13,
+    "signed_pct": 0.40372573140706164,
+    "match": true
+   },
+   "S_fuse/20261017_213105_scan/kiwi": {
+    "volume_ml": 88.968375,
+    "midterm_ml": 88.968375,
+    "diff_ml": 0.0,
+    "signed_pct": -1.692403314917133,
+    "match": true
+   },
+   "S_fuse/20261017_213105_scan/sweet potato": {
+    "volume_ml": 267.769125,
+    "midterm_ml": 267.769125,
+    "diff_ml": 0.0,
+    "signed_pct": 6.257589285714276,
+    "match": true
+   },
+   "S_fuse/20261017_212836_scan/kiwi": {
+    "volume_ml": 109.474875,
+    "midterm_ml": 109.474875,
+    "diff_ml": 0.0,
+    "signed_pct": 20.966712707182317,
+    "match": true
+   },
+   "S_fuse/20261017_212836_scan/sweet potato": {
+    "volume_ml": 268.218,
+    "midterm_ml": 268.218,
+    "diff_ml": 0.0,
+    "signed_pct": 6.435714285714293,
+    "match": true
+   },
+   "f/20261017_213105_scan/kiwi": {
+    "volume_ml": 97.5915,
+    "midterm_ml": 97.588125,
+    "diff_ml": 0.003374999999991246,
+    "signed_pct": 7.835911602209941,
+    "match": true
+   },
+   "f/20261017_213105_scan/sweet potato": {
+    "volume_ml": 267.003,
+    "midterm_ml": 267.003,
+    "diff_ml": 0.0,
+    "signed_pct": 5.953571428571423,
+    "match": true
+   },
+   "f/20261017_212836_scan/kiwi": {
+    "volume_ml": 94.813875,
+    "midterm_ml": 94.766625,
+    "diff_ml": 0.04724999999999113,
+    "signed_pct": 4.766712707182316,
+    "match": true
+   },
+   "f/20261017_212836_scan/sweet potato": {
+    "volume_ml": 256.044375,
+    "midterm_ml": 256.071375,
+    "diff_ml": -0.026999999999986812,
+    "signed_pct": 1.604910714285715,
+    "match": true
+   },
+   "S_mid/20261017_213105_scan/kiwi": {
+    "volume_ml": 93.27993749999999,
+    "midterm_ml": 93.27825,
+    "diff_ml": 0.0016874999999885176,
+    "signed_pct": 3.071754143646396,
+    "match": true
+   },
+   "S_mid/20261017_213105_scan/sweet potato": {
+    "volume_ml": 267.3860625,
+    "midterm_ml": 267.3860625,
+    "diff_ml": 0.0,
+    "signed_pct": 6.105580357142849,
+    "match": true
+   },
+   "S_mid/20261017_212836_scan/kiwi": {
+    "volume_ml": 102.144375,
+    "midterm_ml": 102.12075,
+    "diff_ml": 0.023624999999995566,
+    "signed_pct": 12.866712707182316,
+    "match": true
+   },
+   "S_mid/20261017_212836_scan/sweet potato": {
+    "volume_ml": 262.1311875,
+    "midterm_ml": 262.14468750000003,
+    "diff_ml": -0.013500000000021828,
+    "signed_pct": 4.020312500000004,
+    "match": true
+   },
+   "f_other_tol/20261017_213105_scan/kiwi": {
+    "volume_ml": 92.57962500000001,
+    "signed_pct": 2.297928176795588
+   },
+   "f_other_tol/20261017_213105_scan/sweet potato": {
+    "volume_ml": 258.89962499999996,
+    "signed_pct": 2.7379464285714117
+   },
+   "f_other_tol/20261017_212836_scan/kiwi": {
+    "volume_ml": 91.432125,
+    "signed_pct": 1.029972375690607
+   },
+   "f_other_tol/20261017_212836_scan/sweet potato": {
+    "volume_ml": 252.264375,
+    "signed_pct": 0.10491071428571473
+   },
+   "S_mid_other_tol/20261017_213105_scan/kiwi": {
+    "volume_ml": 90.774,
+    "signed_pct": 0.3027624309392275
+   },
+   "S_mid_other_tol/20261017_213105_scan/sweet potato": {
+    "volume_ml": 263.33437499999997,
+    "signed_pct": 4.497767857142843
+   },
+   "S_mid_other_tol/20261017_212836_scan/kiwi": {
+    "volume_ml": 100.45349999999999,
+    "signed_pct": 10.998342541436454
+   },
+   "S_mid_other_tol/20261017_212836_scan/sweet potato": {
+    "volume_ml": 260.2411875,
+    "signed_pct": 3.2703125000000095
+   }
+  }
+ },
+ "per_frame_raw_ratio_vs_old_fill": {
+  "n": 10,
+  "median": 0.9614599925882301,
+  "min": 0.9530200992609706,
+  "max": 0.9720552461107226
+ },
+ "ok": true,
+ "n_compared": 40
+}

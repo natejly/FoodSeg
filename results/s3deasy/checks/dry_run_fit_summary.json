@@ -1,0 +1,23 @@
+{
+ "n_cells": 16,
+ "n_oracle_cells": 16,
+ "expected": 16,
+ "error_files": 0,
+ "views": 192,
+ "views_without_mesh": 0,
+ "fuse_errors": 0,
+ "hid_errors": 0,
+ "meshes_per_cell": {
+  "12": 16
+ },
+ "cells_below_3_meshes": [],
+ "arms_without_volume": {},
+ "s_hid_fallbacks": {},
+ "leak_receipts_bad": [],
+ "seconds_max": 191.6,
+ "seconds_mean": 148.85625,
+ "oracle_receipts_bad": [],
+ "oracle_without_volume": [],
+ "oracle_register_resid_mm_max": 1.6902519624089265,
+ "ok": true
+}
