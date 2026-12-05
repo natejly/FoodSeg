@@ -75,6 +75,7 @@ def md(e: pd.DataFrame, pop: str, est: str) -> str:
         if not len(x):
             continue
         rows = []
+        x = x.sort_values(["margin_k", "vote_frac"], ascending=[False, True], kind="stable")
         for (mk, vf), g in x.groupby(["margin_k", "vote_frac"], sort=False):
             a = g[g["scales"] == "none"]
             b = g[g["scales"] == "best"]

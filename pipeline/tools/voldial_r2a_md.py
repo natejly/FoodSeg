@@ -64,10 +64,13 @@ def families_table(f: pd.DataFrame, g3: pd.DataFrame | None, masks: str, pop: st
 
 
 def ranked_all_table(ra: pd.DataFrame, pop: str) -> pd.DataFrame:
-    """ONE ranked list of a population (`ranked_all.csv`): the best setting of every family and the references of every capture, ranked by the leave-one-category-out score."""
+    """ONE ranked list of a population (`ranked_all.csv`): the best setting of every family and the references of every capture, ranked by the leave-one-category-out score.  Rows that are the same configuration
+    with the same numbers (for example plain plane closing as the best setting of three families and as the reference) are one row that names all of them."""
     d = ra[ra["pop"] == pop].sort_values("rank")
+    key = ["context", "config", "loco_score", "loco_lo", "loco_hi", "loco_signed_ip", "loco_signed_v3b", "g1_loco", "g2_loco"]
     rows = []
-    for _, r in d.iterrows():
+    for _, g in d.groupby(key, sort=False, dropna=False):
+        r = g.iloc[0]
         pair = "+" in r["context"]
         if pair:
             vs_plane = "first: " + sd(r.get("d_plane_first"), r.get("d_plane_first_lo"), r.get("d_plane_first_hi")) + " / later: " + sd(r.get("d_plane_later"), r.get("d_plane_later_lo"), r.get("d_plane_later_hi"))
@@ -75,12 +78,37 @@ def ranked_all_table(ra: pd.DataFrame, pop: str) -> pd.DataFrame:
             vs_plane = sd(r.get("d_plane"), r.get("d_plane_lo"), r.get("d_plane_hi"))
         sam = ci(r.get("sam_score"), r.get("sam_lo"), r.get("sam_hi")) if pd.notna(r.get("sam_score")) else ""
         sam_sg = f"{r['sam_signed_ip']:+.1f} / {r['sam_signed_v3b']:+.1f}" if pd.notna(r.get("sam_score")) else ""
-        label = (f"{FAM_TEXT.get(r['family'], r['family'])}: {r['config']}" if r["kind"] == "family best" else f"reference ({r['family']}): {r['config']}").replace("|", "\\|")
-        rows.append({"rank": int(r["rank"]), "capture": r["context"], "configuration": label, "const": int(r["changes"]), "score [95 %] (LOCO)": ci(r["loco_score"], r["loco_lo"], r["loco_hi"]),
+        names = [FAM_TEXT.get(x.family, x.family) if x.kind == "family best" else f"reference ({x.family})" for x in g.itertuples()]
+        label = (f"{r['config']} ({', '.join(names)})").replace("|", "\\|")
+        rows.append({"rank": int(g["rank"].min()), "capture": r["context"], "configuration": label, "const": int(r["changes"]), "score [95 %] (LOCO)": ci(r["loco_score"], r["loco_lo"], r["loco_hi"]),
                      "ip / v3b": f"{r['loco_median_ip']:.1f} / {r['loco_median_v3b']:.1f}", "signed ip / v3b": f"{r['loco_signed_ip']:+.1f} / {r['loco_signed_v3b']:+.1f}", "vs plane": vs_plane,
                      "vs gate": sd(r.get("d_gate"), r.get("d_gate_lo"), r.get("d_gate_hi")), "G1 / G2": f"{yn(r['g1_loco'])} / {yn(r['g2_loco'])}", "G3 (real)": yn(r.get("g3_real")),
                      "grid edge (best / folds)": "; ".join(x for x in (str(r["edges_best"]) if pd.notna(r["edges_best"]) else "", str(r["edges_folds"]) if pd.notna(r["edges_folds"]) else "") if x),
                      "SAM masks score [95 %]": sam, "SAM signed ip / v3b": sam_sg})
+    return pd.DataFrame(rows).sort_values("rank", kind="stable").fillna("")
+
+
+def g3_f5_table(g: pd.DataFrame) -> pd.DataFrame:
+    """G3 of every F5 knob set (`g3_f5_sets.csv`): the absolute error of each of the four real cells under the set against the weighed truth, with the stock gate's error in the last row; passes when no cell is worse than stock by more than 2 points."""
+    cells = [c[len("ape_"):] for c in g.columns if c.startswith("ape_")]
+
+    def lab(c: str) -> str:
+        scan, item = c.split(":", 1)
+        return f"{item} ({'A' if '212836' in scan else 'B'})"
+    rows = []
+    for _, r in g.iterrows():
+        if pd.isna(r.get("g3")):
+            continue
+        row = {"configuration": str(r["config"]).replace("|", "\\|"), "G3": yn(r["g3"]), "worst excess over stock (points)": f"{r['worst_excess_points']:.2f}"}
+        for c in cells:
+            row[lab(c)] = f"{r['ape_' + c]:.1f}"
+        rows.append(row)
+    if len(g):
+        r0 = g.iloc[0]
+        row = {"configuration": "shipped gate (stock)", "G3": "", "worst excess over stock (points)": ""}
+        for c in cells:
+            row[lab(c)] = f"{r0['stock_' + c]:.1f}"
+        rows.append(row)
     return pd.DataFrame(rows).fillna("")
 
 
@@ -136,6 +164,10 @@ def main(argv=None) -> None:
         out.append(f"## {n}. Ranked list, ground-truth masks, {ptxt} (`ranked.csv`; `rule` = position among the first three candidates of the rule of 0.7 with / without G1 and G2)\n")
         for ctx, t in rank_tables(rk, "gt", pop).items():
             out.append(f"**{ctx}**\n\n" + md_table(t))
+    g3f = pd.read_csv(T / "g3_f5_sets.csv") if (T / "g3_f5_sets.csv").exists() and (T / "g3_f5_sets.csv").stat().st_size > 5 else None
+    if g3f is not None and len(g3f):
+        n += 1
+        out.append(f"## {n}. Guard G3 on the four real cells for every F5 knob set (hidden = shell = 1; `g3_f5_sets.csv`; error in % against the weighed truth, A = scan 20261017_212836, B = scan 20261017_213105)\n\n" + md_table(g3_f5_table(g3f)))
     u = pd.read_csv(T / "union_loco.csv") if (T / "union_loco.csv").exists() else None
     if u is not None and len(u):
         n += 1

@@ -367,3 +367,17 @@ def test_carve_f34_keeps_the_stored_volume_of_a_carve_that_removed_the_item():
     items = pd.DataFrame({"knob": "mk0.25_vf0", "capture": "T6", "masks": "gt", "rung": "B", "scored": True, "n_gt": 1, "split": "DEV", **{c: T[c] for c in R.TERM_COLS}})
     out, ok = RUN.f5_offline_identity(items)
     assert not ok and out["mk0.25_vf0|T6"]["n_nonfinite"] == 1 and out["mk0.25_vf0|T6"]["n_zero_carve_rows_without_terms"] == 1
+
+
+def test_compare_tables_reports_differences_of_the_non_f5_rows_only(tmp_path):
+    base = pd.DataFrame({"masks": ["gt"] * 3, "context": ["T2"] * 3, "pop": ["all"] * 3, "family": ["F9", "F5", "BL"], "best": ["a", "b", "c"], "score": [1.0, 2.0, 3.0]})
+    other = base.copy()
+    other.loc[1, "score"] = 99.0                                # an F5 row: ignored
+    other.loc[2, "score"] = 3.0 + 1e-9
+    other.loc[0, "best"] = "z"
+    for d, f in (("a", base), ("b", other)):
+        (tmp_path / d).mkdir()
+        f.to_csv(tmp_path / d / "families_best.csv", index=False)
+    r = RUN.compare_tables(tmp_path / "a", tmp_path / "b")
+    assert r["rows_matched"] == 2 and r["string_columns_that_differ"] == {"best": 1}
+    assert r["numeric_max_abs_diff"]["score"] == pytest.approx(1e-9, abs=1e-12) and r["numeric_max_abs_diff_overall"] == pytest.approx(1e-9, abs=1e-12)

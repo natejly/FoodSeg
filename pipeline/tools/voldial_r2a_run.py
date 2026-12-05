@@ -7,7 +7,7 @@
 --items1  the round-1 rows (GT and SAM masks, stock knob set); --items2 the collected rows of batch r2a (the F5 knob sets and the verification sample); --f9 the collected wrapper batches (F9 re-runs, scale = value);
 --real-dir the real-cell runs of batch r2a (G3); --sam-items2 the collected SAM-mask rows of the F5 knob sets the short list needs.  Everything not given is skipped and said so in the report.
 Writes into --out: identity.json, families_best.csv (per masks x context x population x family), ranked.csv, grids.csv (every configuration of every family), by_sensor.csv, shortlist.csv, sam_shortlist.csv, union_loco.csv,
-g3.csv, ranked_all.csv (ONE ranked list: the best setting of every family and the references per context and population, LOCO score, paired differences, guards, SAM-mask score), extended_f34.csv (--extended: a wider F3 x F4 grid, descriptive only, NOT part of A4), meta.json.
+g3.csv, zero_carve_rows.csv (the rows whose carve removed the whole item), g3_f5_sets.csv (G3 of every F5 knob set: gate and forced carve under the set), ranked_all.csv (ONE ranked list: the best setting of every family and the references per context and population, LOCO score, paired differences, guards, SAM-mask score), extended_f34.csv (--extended: a wider F3 x F4 grid, descriptive only, NOT part of A4), meta.json.
 """
 from __future__ import annotations
 
@@ -67,6 +67,32 @@ def f5_offline_identity(items2: pd.DataFrame) -> tuple[dict, bool]:
     ok = bool(out) and all(v["carve_f34_at_1_1_vs_v_carve_max_abs"] <= 1e-6 and v["gate_with_carve_vs_v_stock_max_abs"] <= 1e-6 and v["n_nonfinite"] == 0 and v["n_rows_without_terms"] == v["n_zero_carve_rows_without_terms"]
                     for v in out.values())
     return out, ok
+
+
+def compare_tables(dir_a: Path, dir_b: Path) -> dict:
+    """The part-(a) rows (every family but F5 and F5 x F3 x F4) of `families_best.csv` in two table directories, row by row: the largest absolute difference per numeric column and the string columns that differ.  Used to
+    show that the final tables reproduce the committed offline tables of part (a) (same code, same seed, same B)."""
+    key = ["masks", "context", "pop", "family"]
+    fa, fb = (pd.read_csv(d / "families_best.csv") for d in (dir_a, dir_b))
+    fa, fb = (f[~f["family"].isin(["F5", "F5F34"])] for f in (fa, fb))
+    m = fa.merge(fb, on=key, suffixes=("_a", "_b"))
+    out = {"rows_a": int(len(fa)), "rows_b": int(len(fb)), "rows_matched": int(len(m)), "numeric_max_abs_diff": {}, "string_columns_that_differ": {}}
+    for c in fa.columns:
+        if c in key or f"{c}_b" not in m.columns:
+            continue
+        a, b = m[f"{c}_a"], m[f"{c}_b"]
+        if pd.api.types.is_numeric_dtype(a) and pd.api.types.is_numeric_dtype(b):
+            both = a.notna() & b.notna()
+            d = float(np.abs(a[both].astype(float) - b[both].astype(float)).max()) if both.any() else 0.0
+            out["numeric_max_abs_diff"][c] = d
+            if int((a.isna() != b.isna()).sum()):
+                out["string_columns_that_differ"][c + " (nan pattern)"] = int((a.isna() != b.isna()).sum())
+        else:
+            n = int((a.fillna("").astype(str) != b.fillna("").astype(str)).sum())
+            if n:
+                out["string_columns_that_differ"][c] = n
+    out["numeric_max_abs_diff_overall"] = max(out["numeric_max_abs_diff"].values()) if out["numeric_max_abs_diff"] else 0.0
+    return out
 
 
 def check_dropped(meta: dict, allow: bool = False) -> dict:
@@ -296,7 +322,16 @@ def main(argv=None) -> None:
     a_.add_argument("--boot", type=int, default=S.B_DEFAULT)
     a_.add_argument("--extended", action="store_true")
     a_.add_argument("--allow-dropped", action="store_true", help="do not stop when the F5 knob-set frames lose rows in the alignment (cells missing)")
+    c_ = sp.add_parser("compare", help="compare the part-(a) rows of two table directories (families_best.csv)")
+    c_.add_argument("--a", type=Path, required=True)
+    c_.add_argument("--b", type=Path, required=True)
+    c_.add_argument("--out", type=Path, required=True)
     a = ap.parse_args(argv)
+    if a.cmd == "compare":
+        res = compare_tables(a.a, a.b)
+        a.out.write_text(json.dumps(res, indent=1))
+        print(json.dumps({k: v for k, v in res.items() if k != "numeric_max_abs_diff"}))
+        return
     out = a.out
     out.mkdir(parents=True, exist_ok=True)
     items1 = pd.read_csv(a.items1, low_memory=False)
@@ -330,6 +365,10 @@ def main(argv=None) -> None:
     ident["offline_identity_at_stock"] = chk
     ident["offline_identity_ok"] = bool(all(v["f34_at_1_1_vs_v_carve_max_abs"] <= 1e-6 and v["f9_at_1_vs_v_plane_max_abs"] <= 1e-6 for v in chk.values()))
     (out / "identity.json").write_text(json.dumps(ident, indent=1, default=float))
+    if items2 is not None:                       # carves that removed the whole item (volume 0, no budget row): listed, they are part of the F5 result
+        z = items2[(items2["masks"] == "gt") & (items2["rung"] == "B") & items2["b2_carve_raw_ml"].isna() & (items2["v_carve"].astype(float) <= 0.0)]
+        keep = [c for c in ("knob", "capture", "sensor", "scene", "category", "object", "true_vol_ml", "gate_used", "v_stock", "v_carve", "v_plane", "v_env") if c in z.columns]
+        z[keep].sort_values(["knob", "capture", "sensor", "scene"]).to_csv(out / "zero_carve_rows.csv", index=False)
 
     # ---------------------------------------------------------------- contexts, families, ranks
     fam_rows, rank_rows, grid_rows, union_rows, short_rows, sam_short_rows, sens_rows, ext_rows = [], [], [], [], [], [], [], []
@@ -390,7 +429,7 @@ def main(argv=None) -> None:
             sam_short_rows.append(row)
 
     # ---------------------------------------------------------------- G3 on the four real cells
-    g3_rows = []
+    g3_rows, g3_f5 = [], None
     if a.real_dir is not None and Path(a.real_dir).exists():
         truth = IO.real_truth(a.real_cells)
         knobs_have = ["stock"] + [IO.f5_name(m, v) for m, v in IO.F5_SETS]
@@ -409,6 +448,8 @@ def main(argv=None) -> None:
             names = sorted({r["best"] for r in fam_rows if r["masks"] == "gt"} | {s["config"] for s in short_rows})
             g3 = IO.g3_table(Cr, Tr, names)
             g3_rows = g3.to_dict("records")
+            f5n = [f"{est}|{IO.f5_name(mk_, vf_)}" for mk_, vf_ in IO.F5_SETS for est in ("stock", "carve")]
+            g3_f5 = IO.g3_table(Cr, Tr, [n for n in f5n if n in Cr.vols])        # the real-cell guard of every F5 knob set itself (hidden = shell = 1): the shipped gate and the forced carve under the set
     # ---------------------------------------------------------------- write
     pd.DataFrame(fam_rows).to_csv(out / "families_best.csv", index=False)
     pd.concat(rank_rows, ignore_index=True).to_csv(out / "ranked.csv", index=False)
@@ -418,6 +459,8 @@ def main(argv=None) -> None:
     pd.DataFrame(sam_short_rows).to_csv(out / "sam_shortlist.csv", index=False)
     pd.DataFrame(sens_rows).to_csv(out / "by_sensor.csv", index=False)
     pd.DataFrame(g3_rows).to_csv(out / "g3.csv", index=False)
+    if g3_f5 is not None:
+        g3_f5.to_csv(out / "g3_f5_sets.csv", index=False)
     ranked_all(gt_res, sam_res, g3_rows).to_csv(out / "ranked_all.csv", index=False)
     if ext_rows:
         pd.DataFrame(ext_rows).to_csv(out / "extended_f34.csv", index=False)
