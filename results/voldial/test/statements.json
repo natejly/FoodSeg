@@ -1,0 +1,134 @@
+[
+ {
+  "statement": "a",
+  "masks": "gt",
+  "label": "target of 0.1",
+  "pop": "all",
+  "arm": "C1",
+  "score": 10.247106387186385,
+  "score_hi": 20.327430491762932,
+  "signed_median": {
+   "ip": 10.247106387186385,
+   "v3b": 6.1095217593587545
+  },
+  "verdict": "not met"
+ },
+ {
+  "statement": "a",
+  "masks": "gt",
+  "label": "target of 0.1",
+  "pop": "ge20",
+  "arm": "C1",
+  "score": 7.546585126753655,
+  "score_hi": 17.871722156173284,
+  "signed_median": {
+   "ip": 4.6649386360575615,
+   "v3b": 3.6710142054124697
+  },
+  "verdict": "not met"
+ },
+ {
+  "statement": "a",
+  "masks": "sam",
+  "label": "the pipeline as it runs",
+  "pop": "all",
+  "arm": "C1",
+  "score": 9.253563995121853,
+  "score_hi": 19.594543350531282,
+  "signed_median": {
+   "ip": 3.7712526201068224,
+   "v3b": 3.1306349341239716
+  },
+  "verdict": "not met"
+ },
+ {
+  "statement": "a",
+  "masks": "sam",
+  "label": "the pipeline as it runs",
+  "pop": "ge20",
+  "arm": "C1",
+  "score": 8.042544792080905,
+  "score_hi": 18.9152630419366,
+  "signed_median": {
+   "ip": 0.9390271913044004,
+   "v3b": -1.957469538124334
+  },
+  "verdict": "not met"
+ },
+ {
+  "statement": "b",
+  "masks": "gt",
+  "pop": "all",
+  "primary": true,
+  "diff": -6.828584805160819,
+  "lo": -10.260303988650124,
+  "hi": 0.06635166107286085,
+  "verdict": "does not hold: the interval includes 0"
+ },
+ {
+  "statement": "b",
+  "masks": "gt",
+  "pop": "ge20",
+  "primary": true,
+  "diff": -9.096037147835844,
+  "lo": -10.260303988650124,
+  "hi": 0.9678957906630963,
+  "verdict": "does not hold: the interval includes 0"
+ },
+ {
+  "statement": "b",
+  "masks": "sam",
+  "pop": "all",
+  "primary": false,
+  "diff": -6.7114879293810805,
+  "lo": -10.324940639864884,
+  "hi": -0.14646569920148345,
+  "verdict": "holds: the interval of the score difference excludes 0 on the improving side"
+ },
+ {
+  "statement": "b",
+  "masks": "sam",
+  "pop": "ge20",
+  "primary": false,
+  "diff": -7.586095257370374,
+  "lo": -10.166466212691383,
+  "hi": 1.0528717792440272,
+  "verdict": "does not hold: the interval includes 0"
+ },
+ {
+  "statement": "c",
+  "masks": "gt",
+  "pop": "all",
+  "diff": 0.23430210174331378,
+  "lo": -3.395265563548894,
+  "hi": 3.7489563676810462,
+  "verdict": "no statement (the interval of C1 - C2 includes 0)"
+ },
+ {
+  "statement": "c",
+  "masks": "gt",
+  "pop": "ge20",
+  "diff": -1.8027831003253798,
+  "lo": -3.395265563548894,
+  "hi": 3.2306548827018418,
+  "verdict": "no statement (the interval of C1 - C2 includes 0)"
+ },
+ {
+  "statement": "c",
+  "masks": "sam",
+  "pop": "all",
+  "diff": -1.596386209313712,
+  "lo": -4.2364560877640365,
+  "hi": 4.231719006915293,
+  "verdict": "no statement (the interval of C1 - C2 includes 0)"
+ },
+ {
+  "statement": "c",
+  "masks": "sam",
+  "pop": "ge20",
+  "diff": -2.420292865130101,
+  "lo": -3.493286865792437,
+  "hi": 3.4918677368331537,
+  "verdict": "no statement (the interval of C1 - C2 includes 0)"
+ }
+]
