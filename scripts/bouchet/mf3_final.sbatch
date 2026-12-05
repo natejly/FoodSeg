@@ -15,7 +15,7 @@ P=/nfs/roberts/project/cpsc4900/cpsc4900_njl36; S=${MF3_S:-/nfs/roberts/scratch/
 CODE=${CODE:?}; ROOT=${MF3_ROOT:-$S/mf3d}; PY=${MF3_PYTHON:-python}
 case "$ROOT" in $S/mf3d*) ;; *) echo "REFUSED: ROOT must be under $S/mf3d (got $ROOT)"; exit 2;; esac
 if [ "${MF3_LOCAL:-0}" != 1 ]; then module load miniconda; source activate $P/envs/thesis; fi
-export PYTHONPATH=$CODE/pipeline; cd $CODE/pipeline || exit 2
+export PYTHONPATH=$CODE:$CODE/pipeline; cd $CODE/pipeline || exit 2
 mkdir -p "$ROOT/ctl" "$ROOT/logs"
 echo "mf3_final: code $(cut -c1-8 $CODE/COMMIT 2>/dev/null) root $ROOT $(date -Is)"
 $PY -m eval.mf3cap lists --out "$ROOT" --plan "$ROOT/plan/plan.json" > "$ROOT/logs/final_lists.log" 2>&1; LRC=$?

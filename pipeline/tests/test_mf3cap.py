@@ -1183,3 +1183,13 @@ def test_smoke_flow_on_a_fake_code_tree(tmp_path):
     # a sealed or foreign id is refused
     out, rc = outs["refused"]
     assert rc == 2 and "REFUSED" in out
+
+
+def test_every_sbatch_puts_the_code_root_on_pythonpath():
+    """The first GPU task crashed in the stock QA with `No module named 'pipeline'`: eval.gsr_gtcheck (the ground-truth pose gate of confirmcap.check_gt_pose) imports `pipeline.*`, so the CODE root must be
+    on PYTHONPATH next to CODE/pipeline, as scripts/bouchet/traincap_cpu.sbatch does."""
+    root = Path(__file__).resolve().parents[2] / "scripts" / "bouchet"
+    for f in ("mf3_scene.sbatch", "mf3_smoke.sbatch", "mf3_final.sbatch", "mf3_foot.sbatch"):
+        txt = (root / f).read_text()
+        assert "export PYTHONPATH=$CODE:$CODE/pipeline" in txt, f
+        assert "export PYTHONPATH=$CODE/pipeline" not in txt, f

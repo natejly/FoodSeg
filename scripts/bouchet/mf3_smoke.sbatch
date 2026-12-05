@@ -22,7 +22,7 @@ OUT=$ROOT/smoke; LOGS=$ROOT/logs; ROWS=$ROOT/plan/rows.tsv
 mkdir -p "$OUT" "$LOGS"
 use_env() { [ "${MF3_LOCAL:-0}" = 1 ] && return 0; source activate $P/envs/$1; }
 [ "${MF3_LOCAL:-0}" = 1 ] || module load miniconda
-export PYTHONPATH=$CODE/pipeline; cd $CODE/pipeline || exit 2
+export PYTHONPATH=$CODE:$CODE/pipeline; cd $CODE/pipeline || exit 2
 echo "mf3_smoke: code $(cut -c1-8 $CODE/COMMIT 2>/dev/null) scenes '$SMOKE_SIDS' spp $SPP out $OUT $(date -Is)"
 mf3() { $PY -m eval.mf3cap "$@"; }
 NBAD=0; N=0

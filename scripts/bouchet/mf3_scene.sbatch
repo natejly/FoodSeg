@@ -44,7 +44,7 @@ if [ "${MF3_LOCAL:-0}" != 1 ]; then
 else
   GPU=${MF3_GPU:-none}
 fi
-export PYTHONPATH=$CODE/pipeline
+export PYTHONPATH=$CODE:$CODE/pipeline
 cd $CODE/pipeline || exit 2
 log "mf3_scene $SID (task $K of job $JOB) on $HOST ($PART, gpu $GPU) code $(cut -c1-8 $CODE/COMMIT 2>/dev/null) root $ROOT"
 
