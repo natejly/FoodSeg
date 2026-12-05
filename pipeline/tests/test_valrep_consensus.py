@@ -261,6 +261,11 @@ def test_between_capture_spread_is_the_sd_of_the_three_vhat_as_percent_of_the_tr
     assert s["found_in_all_three"]["sd_pct_median"] == pytest.approx(10.0) and s["found_in_all_three"]["sd_pct_rms"] == pytest.approx(10.0)
     assert s["all_items"]["sd_pct_median"] == pytest.approx((10.0 + sd2) / 2) and s["all_items"]["sd_pct_rms"] == pytest.approx(np.sqrt((100.0 + sd2 ** 2) / 2))
     assert s["found_in_all_three"]["range_pct_median"] == pytest.approx(20.0)
+    # the tail block (exploratory): quantiles, counts over thresholds, the variance share of the top 5 % of items (at least one item)
+    rel2 = 100.0 * sd2 / 100.0
+    assert s["all_items"]["sd_pct_quantiles"]["p50"] == pytest.approx((10.0 + rel2) / 2) and s["all_items"]["sd_pct_quantiles"]["max"] == pytest.approx(rel2)
+    assert s["all_items"]["n_sd_pct_over"] == {"10": 1, "20": 1, "30": 1, "50": 1} and s["found_in_all_three"]["n_sd_pct_over"] == {"10": 0, "20": 0, "30": 0, "50": 0}
+    assert s["all_items"]["top5pct_variance_share"] == pytest.approx(rel2 ** 2 / (rel2 ** 2 + 100.0))
     c = VC.correlations({"pred": np.array([[90.0, 90.0, 80.0], [110.0, 110.0, 130.0], [100.0, 100.0, 100.0]]), "truth": np.full(3, 100.0)})
     assert c["1-2"]["pearson"] == pytest.approx(1.0) and c["1-3"]["pearson"] == pytest.approx(np.corrcoef([-10, 10, 0], [-20, 30, 0])[0, 1]) and c["1-2"]["n"] == 3
 

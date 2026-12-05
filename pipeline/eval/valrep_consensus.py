@@ -308,8 +308,15 @@ def spread(pop: dict) -> dict:
     def summ(mask):
         if not mask.any():
             return {"n": 0}
-        return {"n": int(mask.sum()), "sd_pct_median": float(np.median(rel[mask])), "sd_pct_rms": float(np.sqrt(np.mean(rel[mask] ** 2))), "sd_pct_mean": float(np.mean(rel[mask])),
-                "range_pct_median": float(np.median(rng[mask])), "sd_ml_median": float(np.median(sd[mask])), "sd_ml_rms": float(np.sqrt(np.mean(sd[mask] ** 2)))}
+        r = rel[mask]
+        v2 = np.sort(r ** 2)[::-1]
+        top = max(1, int(math.ceil(0.05 * len(r))))
+        return {"n": int(mask.sum()), "sd_pct_median": float(np.median(r)), "sd_pct_rms": float(np.sqrt(np.mean(r ** 2))), "sd_pct_mean": float(np.mean(r)),
+                "range_pct_median": float(np.median(rng[mask])), "sd_ml_median": float(np.median(sd[mask])), "sd_ml_rms": float(np.sqrt(np.mean(sd[mask] ** 2))),
+                # exploratory (added after the first run had been read; nothing pre-declared changed): the tail of the per-item SD, which decides which summary a real-session sizing needs
+                "sd_pct_quantiles": {**{f"p{q}": float(np.percentile(r, q)) for q in (50, 75, 90, 95)}, "max": float(r.max())},
+                "n_sd_pct_over": {str(t): int((r > t).sum()) for t in (10, 20, 30, 50)},
+                "top5pct_variance_share": (float(v2[:top].sum() / v2.sum()) if v2.sum() > 0 else float("nan"))}
     return {"all_items": summ(np.ones(len(T), bool)), "found_in_all_three": summ(allf)}
 
 
@@ -670,6 +677,13 @@ def render_md(res: dict, meta: dict, checks: list[dict], crash: dict) -> str:
         rows.append([lab, f"{v['single_S3']['1']['signed_mean']:+.2f} / {v['variants']['med3']['cons_signed_mean']:+.2f}", f"{co['1-2']['spearman']:.3f} / {co['1-3']['spearman']:.3f} / {co['2-3']['spearman']:.3f}",
                      sp["n"], f2(sp.get("sd_pct_median")), f2(sp.get("sd_pct_rms")), f2(ex.get("existing_all_95", {}).get(f"{fam}/{arm}", {}).get("point")) if ex else "n/a"])
     w(md_table(["row", "mean signed error, existing / consensus", "Spearman r (1,2) / (1,3) / (2,3)", "items found in all 3", "their SD %V_g: median", "their SD %V_g: RMS", "existing capture, all 95 scenes: median APE"], rows))
+    w("\nThe tail of the between-capture SD of an item (% of V_g; all S3 items, a miss counts as V_hat = 0). This block was added after the first run had been read; no pre-declared number changed.\n")
+    rows = []
+    for (fam, arm), lab in ROW_LABEL.items():
+        s = R[f"{fam}/{arm}"]["vol"]["spread_S3"]["all_items"]
+        q, o = s["sd_pct_quantiles"], s["n_sd_pct_over"]
+        rows.append([lab, f2(q["p50"]), f2(q["p75"]), f2(q["p90"]), f2(q["p95"]), f2(q["max"]), f"{o['10']} / {o['20']} / {o['30']} / {o['50']}", pct(s["top5pct_variance_share"])])
+    w(md_table(["row", "p50", "p75", "p90", "p95", "max", "items with SD over 10 / 20 / 30 / 50 %", "share of the total variance from the top 5 % of items, %"], rows))
     w("\n## 8. Checks that passed (asserted before any table was written)\n")
     for c in checks:
         w(f"* {c['name']}")
