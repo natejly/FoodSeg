@@ -1,0 +1,54 @@
+{
+ "table": {
+  "rows_k1": 36,
+  "rows_here": 36,
+  "category_name_n_equal": true,
+  "max_abs_diff_by_field": {
+   "d_row": 0.0,
+   "d_s": 0.0,
+   "m": 0.0,
+   "w": 0.0,
+   "d_shrunk": 0.0
+  },
+  "abs_diff_t2": 0.0,
+  "abs_diff_s2": 0.0,
+  "t2": 0.02161871625357152,
+  "s2": 0.015192215323715223,
+  "candidate_file_sha256": "c1508b1539ceffc66e1170aeea59d492fbc705e98363862e755022ede61cc8ea",
+  "candidate_file_equals_table_built_here": true,
+  "candidate_file_loads_equal": true,
+  "n_primary_objects": 166,
+  "pass": true
+ },
+ "densities_equal_k1_predictions": {
+  "objects": 166,
+  "max_rel_diff": {
+   "SEEN Dsh(S)": 4.440892098500626e-16,
+   "SEEN D(S)": 2.220446049250313e-16,
+   "NEW S": 0.0
+  },
+  "pass": true
+ },
+ "new_food_identity": {
+  "objects": 166,
+  "max_abs_diff_modes_dsh_d_vs_s_g": 0.0,
+  "all_priced_by_shipped_rule": true,
+  "max_abs_diff_s_vs_k1_mass_ship_g": 0.0,
+  "pass": true
+ },
+ "counts": {
+  "primary_objects": 166,
+  "primary_with_kcal": 164,
+  "primary_without_kcal_left_out_of_kcal_sets": 2,
+  "families": 36,
+  "seen_food_objects_priced_by_the_shipped_rule_because_no_other_object_of_the_category": 1
+ },
+ "hashes": {
+  "resid_true_volume.csv": "d5eae0382c8330ebeef81937c6a36050ced37af327296ccd7f8525c37d130205",
+  "k1_pred.csv": "657d000a72fcc38b50797efe71ed872131c6375e411025fbf59b4f4eac9e9bbd",
+  "k1_table_alldata.json": "7195d763db863b2442754685da8f365d84db367bb95a2d3de436da58ea9d7d1a",
+  "module_par_kcal_price": "6c84a34b2006b5858427e20806e13a4e4bd43f44bfe84888a7277598543d0b7e",
+  "script_k3_ranges.py": "42e214eefa5ef893eca0cf4832fae41874732f365f0bce2e1ecd6a311e323864"
+ },
+ "seconds": 4.4
+}
