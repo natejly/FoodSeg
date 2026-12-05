@@ -147,3 +147,74 @@ def test_a7_numbers_check_tool_finds_no_mismatch_in_the_committed_files():
     assert res["n_checks"] >= 64 and res["n_mismatch"] == 0, res["mismatches"]
     t2 = res["procedure_t2_t6"]["T2|all"]
     assert t2["ranked_all_rows_passing_g1_in_sample"] == 0 and t2["rule_with_guards_first_candidates_ranked_csv"] == []
+
+
+# ------------------------------------------------------------------------------------------------------------------------------ the per-item export of the arm volumes (fixed schema, identical for DEV and TEST)
+from tools import voldial_test_run as RUN  # noqa: E402
+
+
+def _export_rows():
+    recs = []
+    for scene, vp, vc, vs, truth, hc, ho, name in (("s1", 90.0, 0.5, 110.0, 100.0, 95.0, 80.0, "food"), ("s2", 40.0, 44.0, 50.0, 42.0, 41.0, np.nan, "apple"), ("s3", 0.4, 0.2, 2.0, 1.5, 0.3, 0.9, "kiwi")):
+        for cap in ("T0", "T2"):
+            for sensor in ("ip", "v3b"):
+                recs.append({"scene": scene, "capture": cap, "sensor": sensor, "rung": "B", "masks": "sam" if scene == "s1" else "gt", "knob": "stock", "split": "DEV", "scored": True, "n_gt": 1, "item_id": 7, "gt_id": 1,
+                             "true_vol_ml": truth, "v_stock": vs, "v_carve": vc, "v_plane": vp, "h_on_carve_d8m8_ml": hc, "h_only_d2m1_ml": ho, "name": name,
+                             "category": {"s1": "apple", "s2": "apple", "s3": "kiwi"}[scene]})
+    return pd.DataFrame(recs)
+
+
+def _export_split():
+    return pd.DataFrame({"category": ["apple", "apple", "kiwi"], "object": ["mesh_a1", "mesh_a2", "mesh_k1"], "scene_id": ["s1", "s2", "s3"], "split": ["DEV", "DEV", "DEV"]})
+
+
+def test_export_header_is_fixed_and_the_c1_column_is_the_blend_formula():
+    frozen = VT.load_frozen(FROZEN)
+    t = RUN.arm_volumes_table(_export_rows(), frozen, "DEV", _export_split())
+    head = "scene,object,category,split,item_id,gt_id,capture,sensor,rung,masks,true_vol_ml,C1,C2,C3,C4,C5,R0,R1,RO_plane,RO_BL075,v_plane,v_carve,v_stock,item_name"
+    assert ",".join(t.columns) == head == ",".join(RUN.export_columns(frozen))
+    t0 = t[t["capture"] == "T0"]
+    for _, r in t0.iterrows():
+        assert r["C1"] == pytest.approx(np.exp(0.75 * np.log(max(r["v_plane"], 1.0)) + 0.25 * np.log(max(r["v_carve"], 1.0))), rel=1e-12, abs=0)
+        assert r["C3"] == pytest.approx(np.exp(0.5 * np.log(max(r["v_plane"], 1.0)) + 0.5 * np.log(max(r["v_carve"], 1.0))), rel=1e-12, abs=0)
+        assert r["C2"] == r["v_plane"] and r["R0"] == r["v_stock"] and r["R1"] == r["v_carve"]
+    low = t0[t0["scene"] == "s3"].iloc[0]                                        # volumes below 1 mL are floored inside the blend
+    assert low["C1"] == pytest.approx(np.exp(0.75 * np.log(1.0) + 0.25 * np.log(1.0)))
+
+
+def test_export_arms_are_empty_where_not_defined_or_not_scorable_and_category_comes_from_the_scene():
+    frozen = VT.load_frozen(FROZEN)
+    t = RUN.arm_volumes_table(_export_rows(), frozen, "DEV", _export_split())
+    t2 = t[t["capture"] == "T2"]
+    assert t2[["C1", "C2", "C3", "C4", "C5", "R1"]].isna().all().all() and t2["R0"].notna().all() and t2["RO_plane"].notna().all() and t2["RO_BL075"].notna().all()
+    t0 = t[t["capture"] == "T0"]
+    assert t0[["RO_plane", "RO_BL075"]].isna().all().all()
+    s2 = t0[t0["scene"] == "s2"]                                                 # no H_only volume: C5 is empty, the other arms of the item are kept
+    assert s2["C5"].isna().all() and s2["C4"].notna().all() and s2["C1"].notna().all()
+    s1 = t0[t0["scene"] == "s1"].iloc[0]                                         # the chain named the item `food`: category and object come from the scene
+    assert s1["item_name"] == "food" and s1["category"] == "apple" and s1["object"] == "mesh_a1" and s1["split"] == "DEV" and s1["masks"] == "sam"
+    bad = _export_rows()
+    bad.loc[0, "category"] = "food"                                              # a row whose category is not its scene's category stops the export
+    with pytest.raises(ValueError, match="category"):
+        RUN.arm_volumes_table(bad, frozen, "DEV", _export_split())
+
+
+DEV_PER_ITEM = ROOT / "results/voldial/test/dev_frozen_arms/per_item.csv"
+DEV_EXPORT = ROOT / "results/voldial/test/dev_arm_volumes.csv"
+
+
+@pytest.mark.skipif(not (DEV_PER_ITEM.exists() and DEV_EXPORT.exists()), reason="DEV files absent")
+def test_committed_dev_export_agrees_with_the_scorers_per_item_table_and_the_objects_table():
+    frozen = VT.load_frozen(FROZEN)
+    ex = pd.read_csv(DEV_EXPORT)
+    assert ",".join(ex.columns) == ",".join(RUN.export_columns(frozen)) and ex["scene"].nunique() == 46 and set(ex["split"]) == {"DEV"} and len(ex) == 46 * 24
+    pi = pd.read_csv(DEV_PER_ITEM)
+    pi = pi[(pi["pop"] == "all")]
+    for (masks, rung, cap), g in pi.groupby(["masks", "rung", "capture"]):
+        e = ex[(ex["masks"] == masks) & (ex["rung"] == rung) & (ex["capture"] == cap)].set_index(["sensor", "scene"])
+        g = g.set_index(["sensor", "scene"])
+        for aid in frozen["arms"]:
+            if f"v_{aid}" in g.columns and g[f"v_{aid}"].notna().all():
+                assert np.allclose(e.loc[g.index, aid].to_numpy(float), g[f"v_{aid}"].to_numpy(float), rtol=0, atol=1e-9), (masks, rung, cap, aid)
+    eo = pd.read_csv(ROOT / "results/mf3d/easy_objects.tsv", sep="\t").set_index("sid")
+    assert (ex["object"].to_numpy() == eo.loc[ex["scene"], "object"].to_numpy()).all() and (ex["category"].to_numpy() == eo.loc[ex["scene"], "category"].to_numpy()).all()

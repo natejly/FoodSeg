@@ -217,6 +217,92 @@ def cmd_category_check(a) -> int:
     return 0
 
 
+# ------------------------------------------------------------------------------------------------------------------------------ the per-item export of the arm volumes (fixed schema, identical for DEV and TEST)
+EXPORT_HEAD = ["scene", "object", "category", "split", "item_id", "gt_id", "capture", "sensor", "rung", "masks", "true_vol_ml"]
+EXPORT_RAW = ["v_plane", "v_carve", "v_stock"]
+EXPORT_TAIL = ["item_name"]
+
+
+def export_columns(frozen: dict) -> list[str]:
+    """The fixed header: the identification columns, one volume column per arm of the frozen file (in the order of the file), the raw volumes of the rows, the pipeline's item name (information only)."""
+    return EXPORT_HEAD + list(frozen["arms"]) + EXPORT_RAW + EXPORT_TAIL
+
+
+def arm_volumes_table(rows: pd.DataFrame, frozen: dict, split: str, split_table: pd.DataFrame) -> pd.DataFrame:
+    """One row per scene x capture x sensor x rung x mask source x item of the scored single-owner population of `split` (stock knob set): the identification (object and category from the SCENE through the split file, never
+    from the row's name: `check_scene_categories`), the true volume, the volume in mL of every arm of the frozen file (empty where the arm is not defined for the capture, or cannot be scored: an F7 volume that is missing or
+    not finite), and v_plane, v_carve, v_stock as they are in the rows.  Unlike the scorer's tables, an item without an F7 volume keeps its other arms (it is only empty in C4 / C5)."""
+    d, _ = VT.prepare_rows(rows, split)
+    VT.check_scene_categories(d, split_table, split)
+    d = d[d["knob"] == "stock"].copy()
+    sp = split_table.set_index("scene_id")
+    d["category"] = d["scene"].astype(str).map(sp["category"]).astype(str)
+    d["object"] = d["scene"].astype(str).map(sp["object"]).astype(str)
+    d["item_name"] = d["name"].astype(str) if "name" in d.columns else ""
+    for c in EXPORT_RAW:
+        d[c] = pd.to_numeric(d[c], errors="coerce") if c in d.columns else np.nan
+    arms = frozen["arms"]
+    for aid in arms:
+        d[aid] = np.nan
+    for cap in VT.CAPTURES:
+        m = (d["capture"] == cap).to_numpy()
+        if not m.any():
+            continue
+        sub = d[m]
+        for aid, arm in arms.items():
+            if cap not in arm["captures"]:
+                continue
+            v = VT.arm_volume(sub, arm)
+            v = np.where(np.isfinite(v), v, np.nan)
+            d.loc[m, aid] = v
+    d = d.sort_values(["masks", "rung", "capture", "sensor", "scene", "item_id"], kind="stable")
+    return d[export_columns(frozen)].reset_index(drop=True)
+
+
+def schema_md(frozen: dict, files: list[str]) -> str:
+    cols = export_columns(frozen)
+    arm_rows = []
+    for aid, a in frozen["arms"].items():
+        arm_rows.append(f"| `{aid}` | {a['label'].replace('|', '/')} | {a['role']} | {', '.join(a['captures'])} | {a['text'].replace('|', '/')} |")
+    return "\n".join([
+        "# Schema of the per-item arm-volume exports (A7, `results/voldial/frozen.json`)", "",
+        "One CSV schema for DEV and TEST (written by `python3 -m tools.voldial_test_run arm-volumes`, `pipeline/tools/voldial_test_run.py`); one row per scene x capture x sensor x rung x mask source x item of the scored single-owner population of the split "
+        "(`eval.voldial_score.prepare`: scored, exactly one ground-truth owner, finite stock volume, stock knob set). Files: " + ", ".join(f"`{f}`" for f in files) + " (the first, the 46 round-1 DEV scenes, is committed with this schema; "
+        "the TEST scenes and the five restored DEV scenes are written by the scoring agent after the one TEST scoring, same columns, and committed with the TEST results).", "",
+        "**Header line (exact):**", "", "```", ",".join(cols), "```", "",
+        "| column | meaning |", "|---|---|",
+        "| `scene` | scene id (s998xxx) |",
+        "| `object` | the mesh id of the scene's object, as in `results/mf3d/easy_objects.tsv` (taken from `results/voldial/easy_split_v2.tsv` by scene) |",
+        "| `category` | the food category of the SCENE (`easy_split_v2.tsv`: scene -> object -> category); never taken from the row's name: a row whose category is not its scene's category stops the export |",
+        "| `split` | `DEV` or `TEST` (the scene's split in `easy_split_v2.tsv`) |",
+        "| `item_id` | the pipeline's item id in that run (for ground-truth masks it equals `gt_id`) |",
+        "| `gt_id` | the ground-truth item the row is matched to (the item of the scene) |",
+        "| `capture` | `T0` (the stock capture, 24 frames), `T2` (T0 plus 8 low frames), `T6` (64 frames of complete coverage) |",
+        "| `sensor` | `ip` = iphone_v2, `v3b` = lidar_v3b nominal |",
+        "| `rung` | `B` = the scan's own poses and depth (the shipped sensing), `P` = ground-truth poses, `NP` = ground-truth poses and noise-free depth (P and NP only with ground-truth masks) |",
+        "| `masks` | `gt` = ground-truth instance masks with oracle names, `sam` = the chain's own SAM 3 masks (rung B only) |",
+        "| `true_vol_ml` | the true volume of the item in mL |",
+        "| arm columns | the volume in mL of the arm (below), EMPTY where the arm is not defined for the row's capture, or cannot be scored (an F7 volume of C4 / C5 that is missing or not finite; a missing carve or plane volume is replaced by the stock volume, as in the scorer) |",
+        "| `v_plane`, `v_carve`, `v_stock` | the raw volumes of the row: plane closing with the underside correction, the forced carve, the shipped gate (empty where the row has none) |",
+        "| `item_name` | the pipeline's item name (for ground-truth masks the oracle name; for SAM masks the chain's own name, `food` on some rows): information only, NEVER the category |", "",
+        "Arm columns, in the order of the frozen file (definitions: `docs/VOL_DIAL.md` A7 and the worker's reading; machine-readable: `results/voldial/frozen.json`; blend = exp(w ln max(plane, 1) + (1 - w) ln max(other, 1))):", "",
+        "| column | label | role | captures where defined | meaning |", "|---|---|---|---|---|", *arm_rows, "",
+        "Notes: the arm columns of the standard capture (T0) are C1 to C5, R0, R1; at T2 and T6 only R0 and the read-outs RO_plane, RO_BL075 are defined. The scorer's tables drop an item without an F7 volume from ALL arms of its T0 context (loss rule of A7 item 6); this export keeps it (empty C4 / C5 only). "
+        "SAM-mask rows: `item_id` is the chain's item, `gt_id` the matched ground-truth item; a row named `food` is still its scene's item.", ""])
+
+
+def cmd_arm_volumes(a) -> int:
+    frozen = VT.load_frozen(a.frozen)
+    rows, meta = load_rows(a.items, a.sam_items, a.frozen, a.split)
+    t = arm_volumes_table(rows, frozen, a.split, VT.load_split_table(frozen["set"]["split_file"]))
+    a.out.parent.mkdir(parents=True, exist_ok=True)
+    t.to_csv(a.out, index=False)
+    if a.schema_md:
+        a.schema_md.write_text(schema_md(frozen, [str(x) for x in (a.listed_files or [a.out])]))
+    print(json.dumps({"rows": int(len(t)), "scenes": int(t["scene"].nunique()), "columns": len(t.columns), "out": str(a.out)}))
+    return 0
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sp = ap.add_subparsers(dest="cmd", required=True)
@@ -240,7 +326,17 @@ def main(argv=None) -> int:
     c.add_argument("--files", type=Path, nargs="+", default=[Path("results/voldial/round1/r1_items.csv"), Path("results/voldial/round2b/r2b_items.csv"), Path("results/voldial/round2b/r2b_sam_items.csv")])
     c.add_argument("--gt-items", type=Path, default=Path("results/voldial/round2b/r2b_items.csv"))
     c.add_argument("--sam-items", type=Path, default=Path("results/voldial/round2b/r2b_sam_items.csv"))
+    v = sp.add_parser("arm-volumes")
+    v.add_argument("--items", type=Path, required=True)
+    v.add_argument("--sam-items", type=Path, default=None)
+    v.add_argument("--split", choices=("DEV", "TEST"), required=True)
+    v.add_argument("--out", type=Path, required=True)
+    v.add_argument("--schema-md", type=Path, default=None, help="also write the schema document (header line, meaning of every column)")
+    v.add_argument("--listed-files", type=Path, nargs="*", default=None, help="the export files the schema document names (default: --out)")
+    v.add_argument("--frozen", type=Path, default=FROZEN)
     a = ap.parse_args(argv)
+    if a.cmd == "arm-volumes":
+        return cmd_arm_volumes(a)
     if a.cmd == "category-check":
         return cmd_category_check(a)
     return cmd_score(a) if a.cmd == "score" else cmd_identity(a)
