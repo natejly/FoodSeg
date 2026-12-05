@@ -1,0 +1,88 @@
+{
+ "items1": "results/voldial/round1/r1_items.csv",
+ "items2": null,
+ "f9": [
+  0.5,
+  0.75,
+  2.0
+ ],
+ "boot": 10000,
+ "contexts_gt": {
+  "T0": {
+   "f9_skipped_k": [],
+   "rows": 92
+  },
+  "T2": {
+   "f9_skipped_k": [],
+   "rows": 92
+  },
+  "T6": {
+   "f9_skipped_k": [],
+   "rows": 92
+  },
+  "T0plane+T6carve": {
+   "rows": 92,
+   "a": "T0",
+   "b": "T6",
+   "x": "c"
+  },
+  "T0plane+T6gate": {
+   "rows": 92,
+   "a": "T0",
+   "b": "T6",
+   "x": "g"
+  },
+  "T0plane+T2plane": {
+   "rows": 92,
+   "a": "T0",
+   "b": "T2",
+   "x": "p"
+  }
+ },
+ "contexts_sam": {
+  "T0": {
+   "f9_skipped_k": [],
+   "rows": 92
+  },
+  "T2": {
+   "f9_skipped_k": [],
+   "rows": 92
+  },
+  "T6": {
+   "f9_skipped_k": [
+    0.5,
+    0.75
+   ],
+   "rows": 92
+  },
+  "T0plane+T6carve": {
+   "rows": 92,
+   "a": "T0",
+   "b": "T6",
+   "x": "c"
+  },
+  "T0plane+T6gate": {
+   "rows": 92,
+   "a": "T0",
+   "b": "T6",
+   "x": "g"
+  },
+  "T0plane+T2plane": {
+   "rows": 92,
+   "a": "T0",
+   "b": "T2",
+   "x": "p"
+  }
+ },
+ "real_knobs_found": [
+  "mk0.5",
+  "mk0.5_vf0",
+  "mk0.5_vf0.1",
+  "mk0.75",
+  "mk0.75_vf0",
+  "mk0.75_vf0.1",
+  "stock",
+  "vf0",
+  "vf0.1"
+ ]
+}

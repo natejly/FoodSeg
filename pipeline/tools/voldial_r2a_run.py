@@ -169,6 +169,17 @@ def extended_f34(M0: R.Matrix2, pop: str) -> list[dict]:
     return rows
 
 
+def margin_floor_share(items1: pd.DataFrame) -> pd.DataFrame:
+    """Per capture x sensor (ground-truth masks, rung B, round-1 stock rows, one row per scan): the share of scans whose margin k x sigma_hat is below the 1 mm floor (the margin factor is inert there), for the three F5 margin factors."""
+    g = items1[(items1["masks"] == "gt") & (items1["rung"] == "B") & (items1["knob"] == "stock") & (items1["split"] == "DEV") & items1["scored"].astype(bool) & (items1["n_gt"] == 1)].drop_duplicates(["scene", "capture", "sensor"])
+    rows = []
+    for (cap, sen), x in g.groupby(["capture", "sensor"]):
+        sg = x["sigma_mm"].astype(float).to_numpy()
+        for k in R.MK_GRID:
+            rows.append({"capture": cap, "sensor": sen, "margin_factor": k, "scans": len(x), "share_below_floor": float((k * sg <= 1.0).mean()), "sigma_hat_median_mm": float(np.median(sg)), "sigma_hat_min_mm": float(sg.min()), "sigma_hat_max_mm": float(sg.max())})
+    return pd.DataFrame(rows)
+
+
 def main(argv=None) -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sp = ap.add_subparsers(dest="cmd", required=True)
@@ -303,6 +314,7 @@ def main(argv=None) -> None:
     pd.DataFrame(g3_rows).to_csv(out / "g3.csv", index=False)
     if ext_rows:
         pd.DataFrame(ext_rows).to_csv(out / "extended_f34.csv", index=False)
+    margin_floor_share(items1).to_csv(out / "margin_floor.csv", index=False)
     (out / "meta.json").write_text(json.dumps(meta, indent=1, default=float))
     print(json.dumps({"families": len(fam_rows), "ranked": int(sum(len(r) for r in rank_rows)), "grid_rows": int(sum(len(g) for g in grid_rows)), "short": len(short_rows), "sam_short": len(sam_short_rows), "g3": len(g3_rows),
                       "offline_identity_ok": ident["offline_identity_ok"]}))

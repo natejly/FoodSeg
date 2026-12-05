@@ -99,6 +99,10 @@ def term_frame(items: pd.DataFrame, capture: str, masks: str = "gt", knob: str =
     """The scored single-owner DEV rows of one capture, rung B, one knob set, sorted by (sensor, scene, gt_id), with the term columns only."""
     d = items[(items["masks"] == masks) & (items["rung"] == "B") & (items["knob"] == knob) & (items["capture"] == capture)]
     d, _ = VS.prepare(d, "DEV")
+    d = d.copy()
+    for c in TERM_COLS:
+        if c not in d.columns:                           # cells run without the budget carry no carve terms (the F9 check cells): NaN, not used there
+            d[c] = np.nan
     d = d[list(TERM_COLS)].copy()
     d["gate_used"] = d["gate_used"].astype(bool)
     d["gt_id"] = d["gt_id"].astype(float).astype(int)
