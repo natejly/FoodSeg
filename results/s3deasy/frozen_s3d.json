@@ -1,0 +1,259 @@
+{
+ "frozen": true,
+ "name": "s3deasy A3: the SAM 3D arms of the second TEST event",
+ "date": "2026-12-05 10:44:01 CST",
+ "amendment": "A3 of docs/S3D_EASY.md (planner, 2026-12-05); the worker's reading A3.w of the same document",
+ "commit_a3": "37025c9d88e0266fcb71acdbea9bfe13e53dc661",
+ "rule": {
+  "text": "T1 = the single S configuration (S_ext, S_fuse, S_mid, S_hid, alone or log-blended with plane closing at w in {0.25, 0.5, 0.75}) with the lowest in-sample DEV score (GT masks, rung B, T0, all items of the context, guards off); configurations within 0.3 points of the lowest are tied; a tie goes to an arm alone before a blend, then to the larger w, then in the order S_ext, S_fuse, S_mid, S_hid. T2 = S_hid alone. T3 = S_mid alone. If T1 equals T2 or T3 the event has two S arms.",
+  "code": "eval.s3deasy_freeze.t1_choice / tie_key",
+  "tolerance": 0.3,
+  "score": "the worse sensor's median APE (percent) of the scorer's table"
+ },
+ "dev_scoring": {
+  "context": {
+   "masks": "gt",
+   "rung": "B",
+   "set": "all46",
+   "pop": "all",
+   "capture": "T0",
+   "population_note": "the scorer's context all46 / all: the items that have a finite value of every candidate arm under both sensors"
+  },
+  "n_ip": 46,
+  "n_v3b": 46,
+  "n_scenes": 46,
+  "n_categories": 21,
+  "scores": {
+   "S_ext": 20.39555685,
+   "S_fuse": 22.04419996,
+   "S_mid": 10.42159456,
+   "S_hid": 7.213938866,
+   "S_ext|w0.75": 9.854826728,
+   "S_fuse|w0.75": 9.189479446,
+   "S_mid|w0.75": 5.829466374,
+   "S_hid|w0.75": 7.806994183,
+   "S_ext|w0.5": 12.39754014,
+   "S_fuse|w0.5": 10.96476925,
+   "S_mid|w0.5": 7.028898757,
+   "S_hid|w0.5": 6.827471615,
+   "S_ext|w0.25": 16.12143587,
+   "S_fuse|w0.25": 16.26704809,
+   "S_mid|w0.25": 8.430403562,
+   "S_hid|w0.25": 6.680101335
+  },
+  "lowest": "S_mid|w0.75",
+  "best_score": 5.829466374,
+  "tied_within_tolerance": [
+   "S_mid|w0.75"
+  ],
+  "scorer_insample_unguarded": "S_mid|w0.75",
+  "agrees_with_scorer_pick": true,
+  "files": {
+   "item_rows": {
+    "path": "results/s3deasy/item_rows.csv",
+    "sha256": "f7dfde61c125e6d2a446db2081ed502a7d0bef27821ed4e6332b3b290fcb8210"
+   },
+   "tables": {
+    "path": "results/s3deasy/score/tables.csv",
+    "sha256": "95441aa48c67a437f637964c85cd8a0e012ba4e26a6e63389e4723d3bac3e26a"
+   },
+   "summary": {
+    "path": "results/s3deasy/score/summary.json",
+    "sha256": "381af98d48192732a28cfb138e68aeb3822f336ec87891044895d9ce7a222aa6"
+   },
+   "report": {
+    "path": "results/s3deasy/score/report.md",
+    "sha256": "1fb31e078aaa2cc23b7e4304a77af9f74e18d550c953e364345c175304d2d6f9"
+   }
+  }
+ },
+ "arms": {
+  "T1": {
+   "label": "T1",
+   "scorer_name": "S_mid|w0.75",
+   "arm": "S_mid",
+   "blend_w_plane": 0.75,
+   "kind": "log-blend of the S arm with plane closing, w on plane closing",
+   "formula": "V = exp(0.75 * ln max(V_plane, 1) + 0.25 * ln max(S_mid, 1)), V_plane = plane closing (v_plane, 'plane|stock' / C2) of the same sensor, mask source and rung",
+   "fit_outputs_needed": [
+    "S_fuse",
+    "f"
+   ],
+   "chosen_by": "the lowest in-sample DEV score among the 16 configurations (GT masks, rung B, T0, guards off), ties by the rule of A3 item 2"
+  },
+  "T2": {
+   "label": "T2",
+   "scorer_name": "S_hid",
+   "arm": "S_hid",
+   "blend_w_plane": null,
+   "kind": "S arm alone",
+   "formula": "V = S_hid",
+   "fit_outputs_needed": [
+    "S_hid"
+   ],
+   "chosen_by": "A3 item 2: S_hid alone (the completion arm)"
+  },
+  "T3": {
+   "label": "T3",
+   "scorer_name": "S_mid",
+   "arm": "S_mid",
+   "blend_w_plane": null,
+   "kind": "S arm alone",
+   "formula": "V = S_mid",
+   "fit_outputs_needed": [
+    "S_fuse",
+    "f"
+   ],
+   "chosen_by": "A3 item 2: S_mid alone (the midterm's reported best method)"
+  }
+ },
+ "event_arms": [
+  "S_mid|w0.75",
+  "S_hid",
+  "S_mid"
+ ],
+ "same_as": {
+  "T1": [],
+  "T2": [],
+  "T3": []
+ },
+ "fit_outputs_needed": [
+  "S_fuse",
+  "f",
+  "S_hid"
+ ],
+ "n_event_arms": 3,
+ "views": {
+  "K": 12,
+  "frame_rule": "eval.s3deasy_views.select_frames: the midterm's --even rule over the candidate frames (tracking normal, non-empty item mask, mask not within 12 px of the border, camera elevation in [15, 80] degrees, area >= the first of the tiers that leaves K candidates; K picks evenly spaced in frame index: byi[int(round(j))] for j in linspace(0, n - 1, K))",
+  "elevation_deg": [
+   15.0,
+   80.0
+  ],
+  "border_px": 12,
+  "area_tiers_px": [
+   8000,
+   2500,
+   1000,
+   400,
+   100
+  ],
+  "size_px": [
+   960,
+   720
+  ],
+  "capture": "T0 (the standard capture, 24 frames)",
+  "scenes": "the 28 scenes with split TEST in results/voldial/easy_split_v2.tsv (11 categories); list results/s3deasy/test_inputs/gt_list_test.tsv"
+ },
+ "mask_sources": {
+  "gt": "the scan's gt/masks/<frame>.png equal to the scene's item id, nearest-resized to 960 x 720 (the views 'gt__<scene>__i<item>__f<frame>.npz')",
+  "chain": "the SAM 3 dump of this morning ($S/voldial/sam_dump_tst/T0), replayed through the stock cell EASY_T0_ip_B_sam_stock of the harness (eval.s3deasy_stock, TEST mode); the item = the pipeline instance the harness scores as the one true item of the scene (only its id is read; tools.s3deasy_test_items); the views 'sam__<scene>__i<item>__f<frame>.npz'"
+ },
+ "entry_points": {
+  "views": "python -m eval.s3deasy_views gt|sam --k 12",
+  "stock_cells": "python -m eval.s3deasy_stock --split TEST --allow-test results/voldial/frozen.json (cells EASY_T0_{ip,v3b}_B_{gt,sam}_stock, 28 scenes)",
+  "meshes": "pipeline/eval/splat_s3d/run_sam3d.py --modes pm (unmodified; seed 42; iphone_v2 pointmap depth), scripts/bouchet/s3e_gpu_test.sbatch",
+  "arms": "eval.s3deasy_fit.fit_cell (S_raw, S_ext, S_fuse, f, S_mid, S_hid per cell) with the leak guard eval.s3deasy_leak",
+  "blend": "eval.voldial_r2a.log_blend(plane, S, w)",
+  "statistics": "eval.voldial_stats (Boot, interval, pct): category-clustered percentile intervals, B = 10000, seed 20261206"
+ },
+ "rung": "B",
+ "capture": "T0",
+ "sensors": [
+  "ip",
+  "v3b"
+ ],
+ "mask_sets": [
+  "gt",
+  "chain"
+ ],
+ "populations": {
+  "all": "all items",
+  "ge20": "true volume of 20 mL and above (eval.voldial_r2a.SMALL_ML)"
+ },
+ "metrics": "docs/S3D_EASY.md 0.5: median APE per sensor, the score = the worse sensor's median, signed median, p90; category-clustered bootstrap, B = 10000",
+ "references": {
+  "file": "results/voldial/test/test_arm_volumes.csv",
+  "C1": {
+   "column": "C1",
+   "label": "BL|w0.75, the owner's blend"
+  },
+  "C2": {
+   "column": "C2",
+   "label": "plane closing (plane/stock)"
+  },
+  "R0": {
+   "column": "R0",
+   "label": "stock/stock, the shipped gate"
+  },
+  "item_key": [
+   "scene",
+   "gt_id",
+   "sensor",
+   "masks"
+  ],
+  "truth_column": "true_vol_ml",
+  "category_source": "the SCENE (results/voldial/easy_split_v2.tsv), never the row's name"
+ },
+ "comparisons": {
+  "arms": [
+   "T1",
+   "T2",
+   "T3"
+  ],
+  "against": [
+   "C1",
+   "C2",
+   "R0"
+  ],
+  "paired_differences": [
+   "T_k - C1",
+   "T_k - C2",
+   "T_k - R0"
+  ],
+  "interval": {
+   "clusters": "category",
+   "B": 10000,
+   "seed": 20261206,
+   "level": 0.95,
+   "kind": "percentile"
+  },
+  "contexts": [
+   {
+    "masks": "gt",
+    "rung": "B",
+    "capture": "T0"
+   },
+   {
+    "masks": "sam",
+    "rung": "B",
+    "capture": "T0"
+   }
+  ]
+ },
+ "statement": {
+  "text": "T_k is better than the owner's blend on held-out foods",
+  "rule": "the 95 % interval of T_k - C1 excludes 0 on the improving side (upper end < 0), GT masks, population all; printed also for the chain's masks (which does not decide the statement)"
+ },
+ "groups": {
+  "I_hollow_or_irregular": [
+   "bell pepper",
+   "cabbage",
+   "cauliflower",
+   "chicken wings",
+   "shrimp"
+  ],
+  "II_compact": [
+   "avocado",
+   "bagel",
+   "baked potato",
+   "egg",
+   "lychee",
+   "tomato"
+  ],
+  "label": "descriptive (small n)",
+  "defined": "A3 item 3, from the first event's errors of the geometric arms, before any S-arm TEST volume existed"
+ },
+ "planner_expectation": "A3 item 4: no T arm is better than the owner's blend over all TEST items by the statement of item 3; if SAM 3D helps anywhere it is in group I",
+ "discipline": "no setting is chosen on TEST; T1, T2, T3 are fixed from DEV only; the event is reported as 'second TEST event (SAM 3D arms)', separate from the registered result of docs/VOL_DIAL.md A7"
+}
