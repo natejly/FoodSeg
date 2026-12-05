@@ -1,25 +1,25 @@
 {
  "doc": "docs/VOL_DIAL.md",
  "section_first_line": 299,
- "section_lines": 502,
+ "section_lines": 506,
  "ok": true,
  "summary": {
   "marked_blocks": 25,
   "table_rows_checked": 282,
-  "table_numbers_checked": 4115,
+  "table_numbers_checked": 4167,
   "table_errors": 0,
   "unmarked_table_lines": 0,
-  "prose_decimals_checked": 75,
+  "prose_decimals_checked": 123,
   "prose_not_found": 0,
   "prose_units_without_source": 0,
   "prose_unresolved_files": 0,
-  "files_named_in_section": 35,
-  "claims_checked": 43,
-  "claims_verified": 43,
+  "files_named_in_section": 40,
+  "claims_checked": 57,
+  "claims_verified": 57,
   "claims_failed": 0,
-  "count_phrases_checked": 36,
+  "count_phrases_checked": 43,
   "count_phrase_errors": 0,
-  "numbers_checked_total": 4190,
+  "numbers_checked_total": 4290,
   "wording_warnings": 0,
   "context_warnings": 0
  },
@@ -28,7 +28,7 @@
  },
  "unresolved_named_files": [],
  "count_phrases": {
-  "checked": 36,
+  "checked": 43,
   "errors": []
  },
  "blocks": [
@@ -208,7 +208,7 @@
     "pop": "all"
    },
    "rows": 13,
-   "numbers_checked": 182,
+   "numbers_checked": 195,
    "errors": []
   },
   {
@@ -222,7 +222,7 @@
     "pop": "ge20"
    },
    "rows": 13,
-   "numbers_checked": 182,
+   "numbers_checked": 195,
    "errors": []
   },
   {
@@ -236,7 +236,7 @@
     "pop": "all"
    },
    "rows": 13,
-   "numbers_checked": 182,
+   "numbers_checked": 195,
    "errors": []
   },
   {
@@ -250,7 +250,7 @@
     "pop": "ge20"
    },
    "rows": 13,
-   "numbers_checked": 182,
+   "numbers_checked": 195,
    "errors": []
   },
   {
@@ -312,7 +312,7 @@
    "errors": []
   },
   {
-   "line": 760,
+   "line": 764,
    "kind": "posthoc_categories",
    "params": {
     "file": "results/voldial/test/posthoc_category_medians.csv"
@@ -322,7 +322,7 @@
    "errors": []
   },
   {
-   "line": 779,
+   "line": 783,
    "kind": "posthoc_top",
    "params": {
     "file": "results/voldial/test/posthoc_c1_largest_errors.csv",
@@ -333,7 +333,7 @@
    "errors": []
   },
   {
-   "line": 790,
+   "line": 794,
    "kind": "posthoc_top",
    "params": {
     "file": "results/voldial/test/posthoc_c1_largest_errors.csv",
@@ -346,15 +346,15 @@
  ],
  "unmarked_table_lines": [],
  "prose": {
-  "numbers_checked": 75,
-  "found_in_cell": 75,
+  "numbers_checked": 123,
+  "found_in_cell": 121,
   "found_in_setting_name": 0,
-  "found_as_declared_md": 0,
+  "found_as_declared_md": 2,
   "not_found": [],
   "units_without_source": [],
   "triples": {
-   "checked": 20,
-   "found": 20,
+   "checked": 36,
+   "found": 36,
    "not_found": []
   },
   "pairs": {
@@ -374,8 +374,8 @@
   "unresolved_files": []
  },
  "claims": {
-  "checked": 43,
-  "verified": 43,
+  "checked": 57,
+  "verified": 57,
   "failed": [],
   "all": [
    {
@@ -448,21 +448,45 @@
    },
    {
     "id": "prose_c1_signed_gt_all",
-    "doc": "(+10.2 / +6.1 over all items",
+    "doc": "(+10.2 [-4.3, +20.3] and +6.1 [-6.7, +13.0] over all items",
     "value": [
      "+10.2",
-     "+6.1"
+     "-4.3",
+     "+20.3",
+     "+6.1",
+     "-6.7",
+     "+13.0"
     ],
     "expected": [
      10.2471,
-     6.1095
+     -4.2998,
+     20.3274,
+     6.1095,
+     -6.7323,
+     13.0093
+    ],
+    "doc_text_present": true,
+    "ok": true
+   },
+   {
+    "id": "prose_r0_signed_ip",
+    "doc": "The iphone_v2 signed median of R0 over all items is +17.1 [8.9, 30.1]",
+    "value": [
+     "+17.1",
+     "8.9",
+     "30.1"
+    ],
+    "expected": [
+     17.0757,
+     8.9369,
+     30.116
     ],
     "doc_text_present": true,
     "ok": true
    },
    {
     "id": "prose_c1_r0_gt",
-    "doc": "with GT masks the interval of C1 - R0 includes 0, for all items (-6.8 [-10.3, +0.1]) and for 20 mL and above (-9.1 [-10.3, +1.0]), so the primary statement does not hold on TEST; the upper end for all items is +0.066",
+    "doc": "with GT masks the interval of C1 - R0 includes 0, for all items (28 items in 11 categories: -6.8 [-10.3, +0.1]) and for 20 mL and above (24 items in 10 categories: -9.1 [-10.3, +1.0]), so statement (b) is not made on TEST with GT masks (the scorer prints \"does not hold\"); the upper end for all items is +0.066",
     "value": [
      "-6.8",
      "-10.3",
@@ -508,7 +532,7 @@
    },
    {
     "id": "prose_c1_r0_sam_upper_end",
-    "doc": "(-6.7 [-10.3, -0.1]; the upper end is -0.146 in `comparisons.csv`)",
+    "doc": "(28 items in 11 categories: -6.7 [-10.3, -0.1]; the upper end is -0.146 in `comparisons.csv`)",
     "value": [
      "-6.7",
      "-10.3",
@@ -526,7 +550,7 @@
    },
    {
     "id": "prose_c1_r0_gt_upper_end",
-    "doc": "(rung B, all items: the upper end is +0.066)",
+    "doc": "(rung B, all items, 28 items in 11 categories: the upper end is +0.066)",
     "value": [
      "+0.066"
     ],
@@ -553,8 +577,8 @@
     "ok": true
    },
    {
-    "id": "prose_test_dev_scores",
-    "doc": "the score of C1 is 10.2 [6.7, 20.3] on TEST (28 items, 11 categories) and 7.0 [4.9, 14.8] on DEV (46 items, 21 categories); that of C2 is 10.0 [8.1, 17.3] and 7.7 [4.1, 12.1]; that of R0 is 17.1 [8.9, 30.1] and 16.1 [10.9, 22.7]",
+    "id": "prose_test_dev_c1",
+    "doc": "the score of C1 is 10.2 [6.7, 20.3] on TEST (28 items, 11 categories) and 7.0 [4.9, 14.8] on DEV (46 items, 21 categories), and 8.5 [5.1, 14.8] under leave-one-category-out on DEV",
     "value": [
      "10.2",
      "6.7",
@@ -562,6 +586,28 @@
      "7.0",
      "4.9",
      "14.8",
+     "8.5",
+     "5.1",
+     "14.8"
+    ],
+    "expected": [
+     10.2471,
+     6.7362,
+     20.3274,
+     6.971,
+     4.8982,
+     14.824,
+     8.4698,
+     5.0819,
+     14.824
+    ],
+    "doc_text_present": true,
+    "ok": true
+   },
+   {
+    "id": "prose_test_dev_c2_r0",
+    "doc": "that of C2 is 10.0 [8.1, 17.3] and 7.7 [4.1, 12.1]; that of R0 is 17.1 [8.9, 30.1] and 16.1 [10.9, 22.7]",
+    "value": [
      "10.0",
      "8.1",
      "17.3",
@@ -576,12 +622,6 @@
      "22.7"
     ],
     "expected": [
-     10.2471,
-     6.7362,
-     20.3274,
-     6.971,
-     4.8982,
-     14.824,
      10.0128,
      8.0693,
      17.2701,
@@ -599,19 +639,121 @@
     "ok": true
    },
    {
-    "id": "prose_c2_signed_test_dev",
-    "doc": "The signed medians of C2 (plane closing) are +8.2 / +3.5 on TEST and +0.7 / -0.1 on DEV",
+    "id": "prose_test_dev_ge20",
+    "doc": "the scores of C1, C2 and R0 are 7.5 [6.7, 17.9], 9.3 [7.8, 15.3] and 16.6 [7.4, 25.8] on TEST (24 items, 10 categories) and 5.9 [4.4, 10.6], 5.9 [3.1, 11.2] and 12.9 [10.5, 19.1] on DEV (37 items, 18 categories)",
+    "value": [
+     "7.5",
+     "6.7",
+     "17.9",
+     "9.3",
+     "7.8",
+     "15.3",
+     "16.6",
+     "7.4",
+     "25.8",
+     "5.9",
+     "4.4",
+     "10.6",
+     "5.9",
+     "3.1",
+     "11.2",
+     "12.9",
+     "10.5",
+     "19.1"
+    ],
+    "expected": [
+     7.5466,
+     6.7041,
+     17.8717,
+     9.3494,
+     7.8019,
+     15.2813,
+     16.6426,
+     7.3927,
+     25.8047,
+     5.8513,
+     4.4204,
+     10.6278,
+     5.8971,
+     3.1135,
+     11.1645,
+     12.9214,
+     10.4769,
+     19.1108
+    ],
+    "doc_text_present": true,
+    "ok": true
+   },
+   {
+    "id": "prose_c2_signed_all",
+    "doc": "+8.2 [-7.3, +17.2] and +3.5 [-8.4, +14.8] on TEST and +0.7 [-2.8, +8.0] and -0.1 [-3.0, +3.4] on DEV",
     "value": [
      "+8.2",
+     "-7.3",
+     "+17.2",
      "+3.5",
+     "-8.4",
+     "+14.8",
      "+0.7",
-     "-0.1"
+     "-2.8",
+     "+8.0",
+     "-0.1",
+     "-3.0",
+     "+3.4"
     ],
     "expected": [
      8.2279,
+     -7.2612,
+     17.231,
      3.4945,
+     -8.4299,
+     14.7788,
      0.6535,
-     -0.1164
+     -2.7592,
+     7.9828,
+     -0.1164,
+     -3.0299,
+     3.4138
+    ],
+    "doc_text_present": true,
+    "ok": true
+   },
+   {
+    "id": "prose_c2_signed_ge20",
+    "doc": "for 20 mL and above they are +0.9 and +0.5 on TEST and +0.7 and +0.5 on DEV",
+    "value": [
+     "+0.9",
+     "+0.5",
+     "+0.7",
+     "+0.5"
+    ],
+    "expected": [
+     0.8618,
+     0.5033,
+     0.6587,
+     0.4854
+    ],
+    "doc_text_present": true,
+    "ok": true
+   },
+   {
+    "id": "prose_dev_loco_in_5_6",
+    "doc": "8.5 [5.1, 14.8] and its in-sample value is 7.0 [4.9, 14.8]",
+    "value": [
+     "8.5",
+     "5.1",
+     "14.8",
+     "7.0",
+     "4.9",
+     "14.8"
+    ],
+    "expected": [
+     8.4698,
+     5.0819,
+     14.824,
+     6.971,
+     4.8982,
+     14.824
     ],
     "doc_text_present": true,
     "ok": true
@@ -825,19 +967,267 @@
     "ok": true
    },
    {
-    "id": "gate_used_all_T0",
-    "doc": "all 168 GT-mask cells and all 56 chain-mask cells",
+    "id": "gate_used_all_T0_gt",
+    "doc": "all 168 GT-mask cells",
     "value": [
      168,
-     0,
-     56,
      0
     ],
     "expected": [
      168,
-     0,
+     0
+    ],
+    "doc_text_present": true,
+    "ok": true
+   },
+   {
+    "id": "gate_used_all_T0_sam",
+    "doc": "in all 56 chain-mask cells",
+    "value": [
      56,
      0
+    ],
+    "expected": [
+     56,
+     0
+    ],
+    "doc_text_present": true,
+    "ok": true
+   },
+   {
+    "id": "sam_unscored_are_chain_detections",
+    "doc": "The other 35 are chain detections that match no ground-truth item (`n_gt` = 0, in 5 of the 28 scenes",
+    "value": [
+     35,
+     [
+      0
+     ],
+     5,
+     0
+    ],
+    "expected": [
+     35,
+     [
+      0
+     ],
+     5,
+     0
+    ],
+    "doc_text_present": true,
+    "ok": true
+   },
+   {
+    "id": "four_items_below_20_mL",
+    "doc": "the four items below 20 mL are two bell pepper items (s998013, s998014) and both shrimp items (s998062, s998063), so that population has 24 items in 10 categories and no shrimp",
+    "value": [
+     [
+      [
+       "s998013",
+       "bell pepper"
+      ],
+      [
+       "s998014",
+       "bell pepper"
+      ],
+      [
+       "s998062",
+       "shrimp"
+      ],
+      [
+       "s998063",
+       "shrimp"
+      ]
+     ],
+     false,
+     24,
+     10
+    ],
+    "expected": [
+     [
+      [
+       "s998013",
+       "bell pepper"
+      ],
+      [
+       "s998014",
+       "bell pepper"
+      ],
+      [
+       "s998062",
+       "shrimp"
+      ],
+      [
+       "s998063",
+       "shrimp"
+      ]
+     ],
+     false,
+     24,
+     10
+    ],
+    "doc_text_present": true,
+    "ok": true
+   },
+   {
+    "id": "signed_median_intervals_include_0",
+    "doc": "the intervals of the signed medians of C1 and C2 include 0 in all eight rows (four contexts, two sensors), those of R0 in four of the eight (they exclude 0 for iphone_v2 in all four contexts)",
+    "value": [
+     8,
+     8,
+     4,
+     [
+      "ip"
+     ],
+     4
+    ],
+    "expected": [
+     8,
+     8,
+     4,
+     [
+      "ip"
+     ],
+     4
+    ],
+    "doc_text_present": true,
+    "ok": true
+   },
+   {
+    "id": "ip_excluding_rows",
+    "doc": "the four are C1 - R0 with GT masks (all items, and 20 mL and above), C1 - R0 with the chain's masks (all items) and C2 - R0 with GT masks (all items), all at rung B",
+    "value": [
+     [
+      "gt",
+      "B",
+      "all",
+      "C1-R0"
+     ],
+     [
+      "gt",
+      "B",
+      "all",
+      "C2-R0"
+     ],
+     [
+      "gt",
+      "B",
+      "ge20",
+      "C1-R0"
+     ],
+     [
+      "sam",
+      "B",
+      "all",
+      "C1-R0"
+     ]
+    ],
+    "expected": [
+     [
+      "gt",
+      "B",
+      "all",
+      "C1-R0"
+     ],
+     [
+      "gt",
+      "B",
+      "all",
+      "C2-R0"
+     ],
+     [
+      "gt",
+      "B",
+      "ge20",
+      "C1-R0"
+     ],
+     [
+      "sam",
+      "B",
+      "all",
+      "C1-R0"
+     ]
+    ],
+    "doc_text_present": true,
+    "ok": true
+   },
+   {
+    "id": "added_dev_scenes_categories",
+    "doc": "kiwi, melons, onion and strawberry already had two DEV scenes each among the 46",
+    "value": [
+     2,
+     2,
+     2,
+     2,
+     0,
+     46
+    ],
+    "expected": [
+     2,
+     2,
+     2,
+     2,
+     0,
+     46
+    ],
+    "doc_text_present": true,
+    "ok": true
+   },
+   {
+    "id": "mesh_exposure_of_test_objects",
+    "doc": "Of the 28 TEST objects, 27 are listed in `results/mf3d/mesh_exposure.tsv` and 26 of those were used as an item in at least one of the four earlier scene sets",
+    "value": [
+     28,
+     27,
+     26
+    ],
+    "expected": [
+     28,
+     27,
+     26
+    ],
+    "doc_text_present": true,
+    "ok": true
+   },
+   {
+    "id": "g3_guard",
+    "doc": "G3 = each of the four real cells not worse than the shipped gate by more than 2 points of APE",
+    "value": [
+     2.0
+    ],
+    "expected": [
+     2.0
+    ],
+    "doc_text_present": true,
+    "ok": true
+   },
+   {
+    "id": "g3_column",
+    "doc": "the column `G3` reads `fail` for every arm except R0 and R1",
+    "value": [
+     [
+      "C1",
+      "C2",
+      "C3",
+      "C4",
+      "C5"
+     ],
+     [
+      "R0",
+      "R1"
+     ]
+    ],
+    "expected": [
+     [
+      "C1",
+      "C2",
+      "C3",
+      "C4",
+      "C5"
+     ],
+     [
+      "R0",
+      "R1"
+     ]
     ],
     "doc_text_present": true,
     "ok": true
@@ -935,13 +1325,19 @@
     "ok": true
    },
    {
-    "id": "identity_dev_1e-14",
-    "doc": "to 1e-14",
+    "id": "identity_dev_28_checks_1e-14",
+    "doc": "compares 28 of its tables with committed round tables (12 required, 16 informative) and they agree to 1e-14",
     "value": [
+     28,
+     12,
+     16,
      true,
      true
     ],
     "expected": [
+     28,
+     12,
+     16,
      true,
      true
     ],
@@ -966,7 +1362,7 @@
    },
    {
     "id": "one_interval_excludes_0",
-    "doc": "One of them excludes 0: C1 - R0 with the chain's masks, rung B, all items",
+    "doc": "One of the 48 intervals excludes 0: C1 - R0 with the chain's masks, rung B, all items",
     "value": [
      1,
      "sam",
@@ -1086,7 +1482,7 @@
    },
    {
     "id": "C1_G1_not_met_gt",
-    "doc": "and G1 is not met by C1 in the TEST table with GT masks",
+    "doc": "is not met by C1 in the TEST table with GT masks",
     "value": [
      false,
      false
@@ -1170,7 +1566,7 @@
    },
    {
     "id": "posthoc_ml_range",
-    "doc": "(true volumes 79.2 to 218.5 mL)",
+    "doc": "true volumes of 79.2 to 218.5 mL",
     "value": [
      79.2,
      218.5

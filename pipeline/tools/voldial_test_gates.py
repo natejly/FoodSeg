@@ -3,7 +3,7 @@
     PYTHONPATH=pipeline:. python3 -m tools.voldial_test_gates --collect-dir $V/collect --out-dir $V/out --repo . --out results/voldial/test/gates_before_scoring.json
 
 What is read: the two collector reports `tst_gt_report.json` and `tst_sam_report.json` (counts), the DONE markers of the two batches, `tst_gt_scenes.csv` / `tst_sam_scenes.csv` (one row per cell; metadata columns only: celltag, scene, capture, sensor, rung, masks, knob, gate_used, fingerprint_ok, commit, harness, frozen_sha256),
-`results/voldial/test/inputs/inputs_check.json`, `results/voldial/frozen.json` and its blob in the freeze commit, the scorer module and the recorded module hash in `results/voldial/test/mutants.json`.  The items files are only hashed (sha256 of the bytes) so that the record shows they are the files of
+`results/voldial/test/inputs/inputs_check.json`, `results/voldial/frozen.json` and its blob in the freeze commit, the scorer module and the recorded module hash in `results/voldial/test/mutants.json`.  The items files are only hashed (sha256 of the bytes), and for the chain's masks the unscored rows are counted (columns scored, n_gt, scene) so that the record shows they are the files of
 `results/voldial/test/meta.json`.  Exit 1 if a gate fails.  The first run of these checks was made by the scoring worker on 2026-12-05 at 08:52 CST, before the scorer ran; this file repeats them on the unchanged files and says when it did.
 """
 from __future__ import annotations
@@ -51,6 +51,10 @@ def batch(name: str, collect: Path, out: Path, inputs_check: dict, frozen_sha: s
         "gate_used_by_capture": {str(c): {str(k): int(v) for k, v in g.gate_used.value_counts().items()} for c, g in sc.groupby("capture")},
         "capture_values": sorted(map(str, sc.capture.unique())), "sensor_values": sorted(map(str, sc.sensor.unique())), "rung_values": sorted(map(str, sc.rung.unique())), "masks_values": sorted(map(str, sc.masks.unique())),
     }
+    if name == "tst_sam":      # counts only: the unscored rows of the chain's masks (columns scored, n_gt, scene)
+        it = pd.read_csv(collect / f"{name}_items.csv", usecols=["scene", "scored", "n_gt"])
+        un = it[~it.scored.astype(bool)]
+        r["sam_unscored_rows"] = {"rows": int(len(un)), "n_gt_values": sorted(int(v) for v in un.n_gt.unique()), "scenes": int(un.scene.nunique()), "scored_rows_with_n_gt_not_1": int(((it.scored.astype(bool)) & (it.n_gt != 1)).sum())}
     r["checks"] = {
         "n_error_cells == 0": r["n_error_cells"] == 0, "missing_cells == 0": r["missing_cells"] == 0, "error_groups == 0": r["error_groups"] == 0, "test_rows_dropped == 0": r["test_rows_dropped"] == 0,
         "unjoined_scenes == 0": r["unjoined_scenes"] == 0, "split_mismatch_rows == 0": r["split_mismatch_rows"] == 0, "forbidden == 0": r["forbidden"] == 0,

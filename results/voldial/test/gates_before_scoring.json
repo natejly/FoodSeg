@@ -1,5 +1,5 @@
 {
- "checked_at": "2026-12-05 09:05:05 CST",
+ "checked_at": "2026-12-05 09:41:10 CST",
  "note": "The first run of these checks was made by the scoring worker on 2026-12-05 at 08:52 CST, before the scorer ran. This file repeats them on the unchanged collected files after the scoring (the items files have the sha256 of results/voldial/test/meta.json); counts, hashes and cell metadata only.",
  "freeze_commit": "9885bb870469e8c07cf56f105cdae70492c11be9",
  "frozen": {
@@ -182,6 +182,14 @@
    "masks_values": [
     "sam"
    ],
+   "sam_unscored_rows": {
+    "rows": 35,
+    "n_gt_values": [
+     0
+    ],
+    "scenes": 5,
+    "scored_rows_with_n_gt_not_1": 0
+   },
    "checks": {
     "n_error_cells == 0": true,
     "missing_cells == 0": true,

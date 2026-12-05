@@ -296,7 +296,7 @@ Reading of these tables (all from the two files): the production code reproduces
 
 ## 4. Round 2a result: see docs/VOL_DIAL_R2A.md (constants, blends and size rules on the 46 DEV scenes; chooses nothing)
 
-## 5. TEST scoring of the frozen arms (A7): one event (written 2026-12-05 by the TEST scoring worker; the scorer ran once and its output is committed unchanged; every number comes from a file under `results/voldial/test/` that is named where it is used; nothing in this section was chosen, changed, dropped or added after a TEST row was read, and the scorer was not re-run)
+## 5. TEST scoring of the frozen arms (A7): one event (written 2026-12-05 by the TEST scoring worker; the scorer ran once on the TEST rows and its output is committed unchanged; every number comes from a file under `results/voldial/test/` that is named where it is used; no arm, definition, population, item, option or seed was chosen, changed, dropped or added after a TEST row was read, and the scorer was not re-run on the TEST rows; section 5.9 is written after the scoring and is descriptive only)
 
 Sources: `results/voldial/test/arms.csv`, `results/voldial/test/comparisons.csv`, `results/voldial/test/statements.json`, `results/voldial/test/contexts.json`, `results/voldial/test/meta.json`, `results/voldial/test/gates_before_scoring.json`, `results/voldial/test/report.md`. The tables are written by `pipeline/tools/voldial_test_section5.py` from these files; the numbers of this section are checked by `pipeline/tools/voldial_test_numcheck.py` (output `results/voldial/test/numcheck_section5.json`).
 
@@ -304,7 +304,7 @@ Sources: `results/voldial/test/arms.csv`, `results/voldial/test/comparisons.csv`
 
 Sources: `results/voldial/test/contexts.json`, `results/voldial/test/meta.json`, `results/voldial/test/gates_before_scoring.json`, `results/voldial/test/export_check.json`.
 
-**What was scored.** The 28 TEST scenes of `results/voldial/easy_split_v2.tsv`: one item each, 28 objects in the 11 TEST categories (among them the three re-drawn scenes s998010, s998019 and s998023). The 11 categories were not used for any choice in any round of this track (A3, A7 item 6). The arms, populations, endpoints, comparisons and statements are those of `results/voldial/frozen.json` (commit `9885bb87`, amendment A7), and nothing else. The one scoring run (`python3 -m tools.voldial_test_run score --split TEST`, B = 10 000, seed 20261206, categories as clusters) ran from 08:53:09 to 08:53:12 CST on 2026-12-05 (the time is in the message of commit `77e7ce37`) on the collected rows of the two TEST batches. It finished on its first run without a crash, so no run was repeated and no definition, option, population or seed was changed after a TEST row was read. It printed 24 contexts and 0 empty contexts. In none of the 24 contexts was an item dropped for a missing F7 volume or a volume imputed with the stock volume (`contexts.json`: `n_dropped_missing_f7` 0, `counts` empty). The scorer's files are `arms.csv`, `comparisons.csv`, `statements.json`, `contexts.json`, `per_item.csv`, `meta.json` and `report.md` (the scorer's own rendering of the same tables), committed in `77e7ce37` as the scorer wrote them.
+**What was scored.** The 28 TEST scenes of `results/voldial/easy_split_v2.tsv`: one item each, 28 objects in the 11 TEST categories (among them the three re-drawn scenes s998010, s998019 and s998023). The 11 categories were not used for any choice of this track (section 0.2, A7 items 6 and 9); what "held-out" means here, and its limits, are in section 5.8. The arms, populations, endpoints, comparisons and statements are those of `results/voldial/frozen.json` (commit `9885bb87`, amendment A7), and nothing else. The one scoring run (`python3 -m tools.voldial_test_run score --split TEST`, B = 10 000, seed 20261206, categories as clusters) ran from 08:53:09 to 08:53:12 CST on 2026-12-05 (the time is in the message of commit `77e7ce37`) on the collected rows of the two TEST batches. It finished on its first run without a crash, so the scorer was not run again on the TEST rows and no definition, option, population or seed was changed after a TEST row was read. It printed 24 contexts and 0 empty contexts. In none of the 24 contexts was an item dropped for a missing F7 volume or a volume imputed with the stock volume (`contexts.json`: `n_dropped_missing_f7` 0, `counts` empty). The scorer's files are `arms.csv`, `comparisons.csv`, `statements.json`, `contexts.json`, `per_item.csv`, `meta.json` and `report.md` (the scorer's own rendering of the same tables), committed in `77e7ce37` as the scorer wrote them.
 
 **Checks before the scoring.** `results/voldial/frozen.json` was byte-identical to its state in the freeze commit (the diff against `9885bb87` is empty; sha256 starting with `216ba49195b1`, the full hash is `frozen_sha256` in `meta.json`) and the scorer module `pipeline/eval/voldial_test.py` is the committed one (its sha256 is the one recorded in `results/voldial/test/mutants.json`, no uncommitted difference). Both batches met the gates of the hand-off (no error cell, no missing cell, the cell counts of `results/voldial/test/inputs/inputs_check.json`, no split mismatch); the values are in `gates_before_scoring.json`, which repeats the checks on the unchanged collected files (the items files have the sha256 of `meta.json`) and says when it was written; the first run of the same checks was made at 08:52 CST, before the scorer ran:
 
@@ -331,15 +331,15 @@ Sources: `results/voldial/test/contexts.json`, `results/voldial/test/meta.json`,
 | fingerprint_ok in every cell | True | True |
 | frozen_sha256 in every cell (first 12 characters) | 216ba49195b1 | 216ba49195b1 |
 
-The chain's masks: the collector found 203 item rows in the 168 SAM-mask cells, 168 of them scored (every context has one scored item per scene and sensor; the scorer stops on a duplicate); the other 35 are not scored (`rows_unscored_or_dropped` 35 in `contexts.json`), are counted and are in no table, and nothing is imputed for them. Six of the scored SAM-mask rows carry the pipeline's item name `food`; the category of every row is the category of its scene (`category_check` in `contexts.json`: 672 rows, 28 scenes, 11 categories, 6 rows named food). At T0 the shipped gate used the carve in all 168 GT-mask cells and all 56 chain-mask cells (`gate_used` in `gates_before_scoring.json`), so R0 and R1 are the same estimate there.
+The chain's masks: the collector found 203 item rows in the 168 SAM-mask cells, 168 of them scored (every context has one scored item per scene and sensor; the scorer stops on a duplicate). The other 35 are chain detections that match no ground-truth item (`n_gt` = 0, in 5 of the 28 scenes; `gates_before_scoring.json`): they are not scored (`rows_unscored_or_dropped` 35 in `contexts.json`), are in no table, and nothing is imputed for them, so the tables of the chain's masks score the matched items and an extra detection costs nothing in them. Six of the scored SAM-mask rows carry the pipeline's item name `food`; the category of every row is the category of its scene (`category_check` in `contexts.json`: 672 rows, 28 scenes, 11 categories, 6 rows named food). At T0 the shipped gate used the carve in all 168 GT-mask cells (including those of rung NP, where the carve is forced, section 0.3) and in all 56 chain-mask cells (`gate_used` in `gates_before_scoring.json`), so R0 and R1 are the same estimate there.
 
-**Independent recomputation of the point estimates.** For every context (GT masks and the chain's masks, rungs B, P and NP, captures T0, T2 and T6), population (all items, 20 mL and above), arm and sensor of `arms.csv`, the median APE, the signed median, the 90th percentile and the mean APE, and for every arm the score, were recomputed with numpy from the per-item export `results/voldial/test/test_arm_volumes.csv` (another code path from the scorer's, no bootstrap; `pipeline/tools/voldial_test_export_check.py`): 1144 values, largest absolute difference 2.1e-14, no mismatch (`results/voldial/test/export_check.json`). The bootstrap intervals are not recomputed there; the scorer's tests carry a brute-force oracle for them (`pipeline/tests/test_voldial_test.py`).
+**Independent recomputation of the point estimates.** For every context (GT masks and the chain's masks, rungs B, P and NP, captures T0, T2 and T6), population (all items, 20 mL and above), arm and sensor of `arms.csv`, the median APE, the signed median, the 90th percentile and the mean APE, and for every arm the score, were recomputed with numpy from the per-item export `results/voldial/test/test_arm_volumes.csv` (`pipeline/tools/voldial_test_export_check.py`): 1144 values, largest absolute difference 2.1e-14, no mismatch (`results/voldial/test/export_check.json`; the values include n). The export is written by the run tool with the scorer's own arm formulas and population rule, so those are not recomputed, and neither are the bootstrap intervals (the scorer's tests carry a brute-force oracle for them, `pipeline/tests/test_voldial_test.py`).
 
 ### 5.2 The TEST table at the standard capture (T0)
 
 Sources: `results/voldial/test/arms.csv`.
 
-Rung B, capture T0, both sensors (ip = iphone_v2, v3b = lidar_v3b); the five claim arms C1 to C5 and the references R0 and R1 (A7 item 4). The score is the larger of the two sensors' median APE (the interval of a score is the percentile interval of the per-replicate larger median); then the per-sensor medians of the APE with their intervals, the signed medians (V - V_true over V_true, in %), the 90th percentile and the mean of the APE; G1 = the signed median within +-2 % under both sensors (yes = met); G2 viol. = the number of (sensor, category) pairs whose median APE under R0 (same context) was below 10 % and ends above 15 % under the arm (printed and overridden by A7 item 3). Every interval is a 95 % percentile interval of the category-clustered bootstrap (B = 10 000; 11 clusters for all items, 10 for 20 mL and above), with the same draws for every arm, sensor and statistic. The column `items / categories` gives n items and n categories of every row (`arms.csv`: `n`, `n_categories`). The four tables are the four contexts of statement (a): GT masks (the target of 0.1) and the chain's masks (the pipeline as it runs), all items and 20 mL and above.
+Rung B, capture T0, both sensors (ip = iphone_v2, v3b = lidar_v3b); the five claim arms C1 to C5 and the references R0 and R1 (A7 item 4). Terms (section 0.3 of this file): rung B = the scan's exported poses with the shipped pose refinement and the scan's own depth, P = ground-truth poses, NP = ground-truth poses and noise-free depth with the carve forced (the two sensors give identical values at NP by construction); T0 = the stock capture (24 frames), T2 = T0 plus 8 low frames (32 frames), T6 = 64 frames of complete coverage. "20 mL and above" is by true volume: the four items below 20 mL are two bell pepper items (s998013, s998014) and both shrimp items (s998062, s998063), so that population has 24 items in 10 categories and no shrimp. The score is the larger of the two sensors' median APE (the interval of a score is the percentile interval of the per-replicate larger median); then the per-sensor medians of the APE with their intervals, the signed medians (V - V_true over V_true, in %), the 90th percentile and the mean of the APE; G1 = the signed median within +-2 % under both sensors (yes = met); G2 viol. = the number of (sensor, category) pairs whose median APE under R0 (same context) was below 10 % and ends above 15 % under the arm (printed and overridden by A7 item 3). Every interval is a 95 % percentile interval of the category-clustered bootstrap (B = 10 000; 11 clusters for all items, 10 for 20 mL and above), with the same draws for every arm, sensor and statistic. The column `items / categories` gives n items and n categories of every row (`arms.csv`: `n`, `n_categories`). The intervals of the signed medians, the 90th percentiles and the means are in `arms.csv` (`signed_median_lo`, `signed_median_hi`, and so on) and are not printed in the tables; the intervals of the signed medians of C1 and C2 include 0 in all eight rows (four contexts, two sensors), those of R0 in four of the eight (they exclude 0 for iphone_v2 in all four contexts). The four tables are the four contexts of statement (a): GT masks (the target of 0.1) and the chain's masks (the pipeline as it runs), all items and 20 mL and above.
 
 **Table 5.2a.** TEST, rung B, capture T0, GT masks, all items: 28 items in 28 scenes and 11 categories (`results/voldial/test/arms.csv`).
 
@@ -397,7 +397,7 @@ Rung B, capture T0, both sensors (ip = iphone_v2, v3b = lidar_v3b); the five cla
 
 Sources: `results/voldial/test/comparisons.csv`.
 
-Differences of scores, first minus second, on the same items with the same draws; a negative difference means the first arm has the smaller score; `*` after an interval means that it excludes 0. The per-sensor differences of the medians are printed next to the score difference as read-outs (A7, worker's reading item 3). Rung B, capture T0; all items (28 items in 11 categories) and 20 mL and above (24 items in 10 categories).
+Differences of scores, first minus second, on the same items with the same draws; a negative difference means the first arm has the smaller score; `*` after the interval of the score difference means that it excludes 0 (the per-sensor intervals carry no star; those that exclude 0 are listed below the tables). The per-sensor differences of the medians are printed next to the score difference as read-outs (A7, worker's reading item 3). Rung B, capture T0; all items (28 items in 11 categories) and 20 mL and above (24 items in 10 categories).
 
 **Table 5.3a.** TEST, GT masks, rung B, capture T0 (`results/voldial/test/comparisons.csv`).
 
@@ -435,13 +435,13 @@ Differences of scores, first minus second, on the same items with the same draws
 | 20 mL and above | 24 / 10 | C4 - C1 | -0.0 [-2.4, +0.8] | -0.2 [-5.1, +0.8] | -0.0 [-0.5, +0.2] |
 | 20 mL and above | 24 / 10 | C5 - C1 | -0.4 [-2.7, +3.4] | -0.2 [-3.2, +4.6] | -1.2 [-3.2, +1.9] |
 
-`comparisons.csv` holds 48 score-difference intervals (8 contexts x 6 comparisons: rungs B, P and NP with GT masks and rung B with the chain's masks, at T0, both populations). One of them excludes 0: C1 - R0 with the chain's masks, rung B, all items (-6.7 [-10.3, -0.1]; the upper end is -0.146 in `comparisons.csv`). None of the other 47 does, among them every interval of C1 - C2, C3 - C1, C4 - C1 and C5 - C1 and the C1 - R0 intervals with GT masks (rung B, all items: the upper end is +0.066). Among the per-sensor differences of the medians, 4 of 48 intervals exclude 0 for iphone_v2 (`diff_ip_lo`, `diff_ip_hi`) and none for lidar_v3b.
+`comparisons.csv` holds 48 score-difference intervals (8 contexts x 6 comparisons: rungs B, P and NP with GT masks and rung B with the chain's masks, at T0, both populations; 24 of them are in Tables 5.3a and b, the other 24 in Table 5.5e). A7 declares C1 - R0 as the statement (b) in four rows (GT masks and the chain's masks, all items and 20 mL and above, rung B); the other 44 are read-outs, and the counts that follow describe the file, they are not a correction for multiple looks. One of the 48 intervals excludes 0: C1 - R0 with the chain's masks, rung B, all items (28 items in 11 categories: -6.7 [-10.3, -0.1]; the upper end is -0.146 in `comparisons.csv`). None of the other 47 does, among them every interval of C1 - C2, C3 - C1, C4 - C1 and C5 - C1 and the C1 - R0 intervals with GT masks (rung B, all items, 28 items in 11 categories: the upper end is +0.066). Among the per-sensor differences of the medians (`diff_ip_lo`, `diff_ip_hi`), 4 of 48 intervals exclude 0 for iphone_v2 and none for lidar_v3b; the four are C1 - R0 with GT masks (all items, and 20 mL and above), C1 - R0 with the chain's masks (all items) and C2 - R0 with GT masks (all items), all at rung B.
 
 ### 5.4 The statements (a), (b) and (c), as the scorer printed them
 
 Sources: `results/voldial/test/statements.json`, `results/voldial/test/report.md`.
 
-The lines are copied from `report.md` (the scorer's own printing of `statements.json`, the machine-readable form); the statements are A7 item 5 as `results/voldial/frozen.json` fixes them: (a) the target of 0.1 for C1 with GT masks, and the same statement for C1 with the chain's masks, labelled "the pipeline as it runs"; (b) "C1 is better than the shipped gate at the standard capture on held-out categories" is not stated unless the interval of the score difference C1 - R0 excludes 0 on the improving side, the primary statement being the one with GT masks; (c) no statement of the form "C1 is better than C2" (or the reverse) unless the interval of their difference excludes 0. Every statement is printed for rung B, capture T0, all items (28 items in 28 scenes and 11 categories) and 20 mL and above (24 items in 24 scenes and 10 categories).
+The lines are copied from `report.md` (the scorer's own printing of `statements.json`, the machine-readable form); the statements are A7 item 5 as `results/voldial/frozen.json` fixes them: (a) the target of 0.1 for C1 with GT masks: "met" when the median is at most 5 % and the signed median is within +-2 % under both sensors, "met with confidence" when the upper end of the interval of the score is also at most 5 %, otherwise "not met"; the same statement for C1 with the chain's masks, labelled "the pipeline as it runs"; (b) "C1 is better than the shipped gate at the standard capture on held-out categories" is not stated unless the interval of the score difference C1 - R0 excludes 0 on the improving side, the primary statement being the one with GT masks; (c) no statement of the form "C1 is better than C2" (or the reverse) unless the interval of their difference excludes 0. Every statement is printed for rung B, capture T0, all items (28 items in 28 scenes and 11 categories) and 20 mL and above (24 items in 24 scenes and 10 categories). For (b), "does not hold" is the scorer's label for: the statement is not made because the interval of C1 - R0 includes 0; it is not a finding that C1 is no better than R0.
 
 <!-- numcheck statements file=results/voldial/test/report.md json=results/voldial/test/statements.json -->
 * (a) C1, gt masks (target of 0.1), population all: score 10.2, upper end 20.3, signed median +10.2 / +6.1: **not met**
@@ -501,7 +501,7 @@ No T2 or T6 arm is a claim arm (A7 item 1; the worker's reading of A7 says what 
 | T6 | 20 mL and above | RO_plane | plane/stock | 24 / 10 | 12.0 [8.3, 19.6] | 12.0 [5.8, 19.6] | 11.2 [6.4, 18.4] | -10.7 / -6.3 | 23.6 / 26.8 | 18.0 / 17.1 | no | 2 |
 | T6 | 20 mL and above | RO_BL075 | BL/w0.75 | 24 / 10 | 12.8 [8.5, 17.8] | 12.7 [6.9, 17.0] | 12.8 [5.7, 17.6] | -10.4 / -5.3 | 18.4 / 26.5 | 16.9 / 18.2 | no | 1 |
 
-**Rungs P and NP (GT masks):** the arms of A7 item 4 at T0, then the read-outs at T2 and T6, then the six comparisons at T0.
+**Rungs P and NP (GT masks):** the arms of A7 item 4 at T0, then the read-outs at T2 and T6, then the six comparisons at T0; at rung NP the iphone_v2 and lidar_v3b columns are equal by construction.
 
 **Table 5.5c.** TEST, GT masks, rungs P and NP, capture T0, all items and 20 mL and above (`results/voldial/test/arms.csv`).
 
@@ -599,87 +599,87 @@ No T2 or T6 arm is a claim arm (A7 item 1; the worker's reading of A7 says what 
 
 ### 5.6 DEV next to TEST, and the five DEV scenes added after the freeze
 
-Sources: `results/voldial/test/dev_frozen_arms/arms.csv`, `results/voldial/test/arms.csv`, `results/voldial/test/dev_added/arms.csv`.
+Sources: `results/voldial/test/dev_frozen_arms/arms.csv`, `results/voldial/test/arms.csv`, `results/voldial/test/dev_added/arms.csv`, `results/voldial/round2a/tables/ranked_all.csv`, `results/voldial/round1/r1_items.csv`.
 
-DEV = the 46 DEV scenes in 21 categories of rounds 1 to 2b, scored by the same scorer with `--split DEV` (`results/voldial/test/dev_frozen_arms.md`, table file `results/voldial/test/dev_frozen_arms/arms.csv`; the scorer reproduces the committed round tables to 1e-14, `results/voldial/test/identity_dev.json`). For C1, C4 and C5 the DEV numbers are in-sample (the weight and the settings are the rule's picks on the DEV categories, A7 items 2 and 4); the other arms are fixed definitions. Rung B, GT masks and the chain's masks; the interval of every score is the 95 % percentile interval of the category-clustered bootstrap of its own set (21 or 18 clusters on DEV, 11 or 10 on TEST). The tables show the score with its interval and the signed medians (ip / v3b); per-sensor medians, p90, mean and G1 / G2 of both sets are in `dev_frozen_arms.md` and `report.md`.
+DEV = the 46 DEV scenes in 21 categories of rounds 1 to 2b, scored by the same scorer with `--split DEV` (`results/voldial/test/dev_frozen_arms.md`, table file `results/voldial/test/dev_frozen_arms/arms.csv`). The scorer's identity gate on DEV (`results/voldial/test/identity_dev.json`) compares 28 of its tables with committed round tables (12 required, 16 informative) and they agree to 1e-14; the other DEV rows below are produced by the same code and have no committed counterpart. A7 fixed every arm before any TEST row was read, but not on the same footing: C1 is the owner's choice with the weight picked by the rule of section 0.7 on the DEV categories, and C4 and C5 are the round-2b rule picks, so their DEV numbers (and those of RO_BL075, the same weight at T2 and T6) are in-sample (column `DEV basis`); C2 is the planner's proposal before the owner's decision, C3 is the blend with the smallest worst-case error on the four real cells (A7 item 4), and R0 and R1 are the shipped estimators. The number A7 item 3 states for C1 under leave-one-category-out on DEV is 8.5 [5.1, 14.8] and its in-sample value is 7.0 [4.9, 14.8] (`results/voldial/round2a/tables/ranked_all.csv`: `loco_score`, `insample_score`). Rung B, GT masks and the chain's masks; the interval of every score is the 95 % percentile interval of the category-clustered bootstrap of its own set (21 or 18 clusters on DEV, 11 or 10 on TEST). The tables show the score with its interval and the signed medians (ip / v3b); per-sensor medians, p90, mean and G1 / G2 of both sets are in `dev_frozen_arms.md` and `report.md`.
 
 **Table 5.6a.** DEV (46 scenes, 21 categories for all items; 37 items in 18 categories for 20 mL and above) next to TEST, rung B, GT masks, all items (`results/voldial/test/dev_frozen_arms/arms.csv`, `results/voldial/test/arms.csv`).
 
 <!-- numcheck devtest dev=results/voldial/test/dev_frozen_arms/arms.csv test=results/voldial/test/arms.csv masks=gt rung=B pop=all -->
-| capture | arm | DEV items / categories | DEV score [95 %] | DEV signed ip / v3b | TEST items / categories | TEST score [95 %] | TEST signed ip / v3b |
-|---|---|---|---|---|---|---|---|
-| T0 | C1 | 46 / 21 | 7.0 [4.9, 14.8] | +3.6 / +2.3 | 28 / 11 | 10.2 [6.7, 20.3] | +10.2 / +6.1 |
-| T0 | C2 | 46 / 21 | 7.7 [4.1, 12.1] | +0.7 / -0.1 | 28 / 11 | 10.0 [8.1, 17.3] | +8.2 / +3.5 |
-| T0 | C3 | 46 / 21 | 9.4 [5.7, 18.1] | +7.1 / +5.4 | 28 / 11 | 12.0 [6.8, 23.5] | +12.0 / +5.6 |
-| T0 | C4 | 46 / 21 | 6.9 [5.1, 15.9] | +3.6 / +2.9 | 28 / 11 | 11.1 [6.5, 20.6] | +11.1 / +6.0 |
-| T0 | C5 | 46 / 21 | 6.5 [4.3, 13.5] | +3.5 / +2.0 | 28 / 11 | 10.9 [6.1, 20.7] | +10.9 / +7.1 |
-| T0 | R0 | 46 / 21 | 16.1 [10.9, 22.7] | +12.7 / +10.5 | 28 / 11 | 17.1 [8.9, 30.1] | +17.1 / +8.3 |
-| T0 | R1 | 46 / 21 | 16.5 [10.9, 23.5] | +12.9 / +10.7 | 28 / 11 | 17.1 [8.9, 30.1] | +17.1 / +8.3 |
-| T2 | R0 | 46 / 21 | 13.2 [8.9, 21.7] | +4.5 / -3.6 | 28 / 11 | 9.7 [6.6, 17.7] | -2.0 / -7.1 |
-| T2 | RO_plane | 46 / 21 | 7.7 [6.0, 12.0] | -0.6 / -3.0 | 28 / 11 | 10.1 [6.9, 13.4] | -0.1 / -2.5 |
-| T2 | RO_BL075 | 46 / 21 | 9.7 [6.6, 13.2] | +1.0 / -4.6 | 28 / 11 | 9.8 [6.7, 13.7] | +0.0 / -5.0 |
-| T6 | R0 | 46 / 21 | 10.7 [7.9, 16.9] | -0.1 / -1.2 | 28 / 11 | 18.5 [10.1, 37.2] | +2.0 / +1.1 |
-| T6 | RO_plane | 46 / 21 | 9.5 [7.9, 14.1] | -4.8 / -3.3 | 28 / 11 | 12.9 [9.5, 18.0] | -10.0 / -5.0 |
-| T6 | RO_BL075 | 46 / 21 | 9.1 [7.3, 12.6] | -2.0 / -0.3 | 28 / 11 | 12.3 [8.6, 17.3] | -7.6 / -5.7 |
+| capture | arm | DEV basis | DEV items / categories | DEV score [95 %] | DEV signed ip / v3b | TEST items / categories | TEST score [95 %] | TEST signed ip / v3b |
+|---|---|---|---|---|---|---|---|---|
+| T0 | C1 | in-sample | 46 / 21 | 7.0 [4.9, 14.8] | +3.6 / +2.3 | 28 / 11 | 10.2 [6.7, 20.3] | +10.2 / +6.1 |
+| T0 | C2 | fixed | 46 / 21 | 7.7 [4.1, 12.1] | +0.7 / -0.1 | 28 / 11 | 10.0 [8.1, 17.3] | +8.2 / +3.5 |
+| T0 | C3 | fixed | 46 / 21 | 9.4 [5.7, 18.1] | +7.1 / +5.4 | 28 / 11 | 12.0 [6.8, 23.5] | +12.0 / +5.6 |
+| T0 | C4 | in-sample | 46 / 21 | 6.9 [5.1, 15.9] | +3.6 / +2.9 | 28 / 11 | 11.1 [6.5, 20.6] | +11.1 / +6.0 |
+| T0 | C5 | in-sample | 46 / 21 | 6.5 [4.3, 13.5] | +3.5 / +2.0 | 28 / 11 | 10.9 [6.1, 20.7] | +10.9 / +7.1 |
+| T0 | R0 | fixed | 46 / 21 | 16.1 [10.9, 22.7] | +12.7 / +10.5 | 28 / 11 | 17.1 [8.9, 30.1] | +17.1 / +8.3 |
+| T0 | R1 | fixed | 46 / 21 | 16.5 [10.9, 23.5] | +12.9 / +10.7 | 28 / 11 | 17.1 [8.9, 30.1] | +17.1 / +8.3 |
+| T2 | R0 | fixed | 46 / 21 | 13.2 [8.9, 21.7] | +4.5 / -3.6 | 28 / 11 | 9.7 [6.6, 17.7] | -2.0 / -7.1 |
+| T2 | RO_plane | fixed | 46 / 21 | 7.7 [6.0, 12.0] | -0.6 / -3.0 | 28 / 11 | 10.1 [6.9, 13.4] | -0.1 / -2.5 |
+| T2 | RO_BL075 | in-sample | 46 / 21 | 9.7 [6.6, 13.2] | +1.0 / -4.6 | 28 / 11 | 9.8 [6.7, 13.7] | +0.0 / -5.0 |
+| T6 | R0 | fixed | 46 / 21 | 10.7 [7.9, 16.9] | -0.1 / -1.2 | 28 / 11 | 18.5 [10.1, 37.2] | +2.0 / +1.1 |
+| T6 | RO_plane | fixed | 46 / 21 | 9.5 [7.9, 14.1] | -4.8 / -3.3 | 28 / 11 | 12.9 [9.5, 18.0] | -10.0 / -5.0 |
+| T6 | RO_BL075 | in-sample | 46 / 21 | 9.1 [7.3, 12.6] | -2.0 / -0.3 | 28 / 11 | 12.3 [8.6, 17.3] | -7.6 / -5.7 |
 
 **Table 5.6b.** DEV (46 scenes, 21 categories for all items; 37 items in 18 categories for 20 mL and above) next to TEST, rung B, GT masks, 20 mL and above (`results/voldial/test/dev_frozen_arms/arms.csv`, `results/voldial/test/arms.csv`).
 
 <!-- numcheck devtest dev=results/voldial/test/dev_frozen_arms/arms.csv test=results/voldial/test/arms.csv masks=gt rung=B pop=ge20 -->
-| capture | arm | DEV items / categories | DEV score [95 %] | DEV signed ip / v3b | TEST items / categories | TEST score [95 %] | TEST signed ip / v3b |
-|---|---|---|---|---|---|---|---|
-| T0 | C1 | 37 / 18 | 5.9 [4.4, 10.6] | +4.3 / +4.2 | 24 / 10 | 7.5 [6.7, 17.9] | +4.7 / +3.7 |
-| T0 | C2 | 37 / 18 | 5.9 [3.1, 11.2] | +0.7 / +0.5 | 24 / 10 | 9.3 [7.8, 15.3] | +0.9 / +0.5 |
-| T0 | C3 | 37 / 18 | 8.0 [5.1, 13.5] | +7.9 / +6.7 | 24 / 10 | 9.6 [6.2, 18.9] | +8.6 / +4.2 |
-| T0 | C4 | 37 / 18 | 6.5 [4.3, 11.2] | +3.9 / +4.0 | 24 / 10 | 7.3 [6.5, 18.0] | +4.8 / +3.6 |
-| T0 | C5 | 37 / 18 | 6.4 [4.1, 11.8] | +4.3 / +3.2 | 24 / 10 | 8.3 [6.0, 17.8] | +4.3 / +3.6 |
-| T0 | R0 | 37 / 18 | 12.9 [10.5, 19.1] | +12.9 / +11.3 | 24 / 10 | 16.6 [7.4, 25.8] | +16.6 / +8.3 |
-| T0 | R1 | 37 / 18 | 15.9 [10.9, 20.3] | +15.9 / +11.8 | 24 / 10 | 16.6 [7.4, 25.8] | +16.6 / +8.3 |
-| T2 | R0 | 37 / 18 | 11.3 [8.3, 13.6] | +4.7 / +2.3 | 24 / 10 | 8.2 [6.0, 11.3] | -2.7 / -6.0 |
-| T2 | RO_plane | 37 / 18 | 6.9 [5.2, 12.0] | -0.6 / -2.9 | 24 / 10 | 8.8 [6.9, 12.3] | -4.0 / -3.4 |
-| T2 | RO_BL075 | 37 / 18 | 7.4 [5.5, 11.0] | +0.6 / -2.1 | 24 / 10 | 9.8 [6.7, 12.1] | -3.7 / -5.2 |
-| T6 | R0 | 37 / 18 | 9.8 [5.8, 16.9] | +1.2 / +1.5 | 24 / 10 | 17.3 [9.3, 26.0] | +2.0 / +1.8 |
-| T6 | RO_plane | 37 / 18 | 8.8 [7.0, 14.6] | -6.1 / -3.4 | 24 / 10 | 13.9 [9.7, 19.0] | -12.3 / -7.4 |
-| T6 | RO_BL075 | 37 / 18 | 8.8 [6.8, 12.4] | -2.3 / -1.0 | 24 / 10 | 12.8 [9.0, 19.8] | -10.3 / -5.7 |
+| capture | arm | DEV basis | DEV items / categories | DEV score [95 %] | DEV signed ip / v3b | TEST items / categories | TEST score [95 %] | TEST signed ip / v3b |
+|---|---|---|---|---|---|---|---|---|
+| T0 | C1 | in-sample | 37 / 18 | 5.9 [4.4, 10.6] | +4.3 / +4.2 | 24 / 10 | 7.5 [6.7, 17.9] | +4.7 / +3.7 |
+| T0 | C2 | fixed | 37 / 18 | 5.9 [3.1, 11.2] | +0.7 / +0.5 | 24 / 10 | 9.3 [7.8, 15.3] | +0.9 / +0.5 |
+| T0 | C3 | fixed | 37 / 18 | 8.0 [5.1, 13.5] | +7.9 / +6.7 | 24 / 10 | 9.6 [6.2, 18.9] | +8.6 / +4.2 |
+| T0 | C4 | in-sample | 37 / 18 | 6.5 [4.3, 11.2] | +3.9 / +4.0 | 24 / 10 | 7.3 [6.5, 18.0] | +4.8 / +3.6 |
+| T0 | C5 | in-sample | 37 / 18 | 6.4 [4.1, 11.8] | +4.3 / +3.2 | 24 / 10 | 8.3 [6.0, 17.8] | +4.3 / +3.6 |
+| T0 | R0 | fixed | 37 / 18 | 12.9 [10.5, 19.1] | +12.9 / +11.3 | 24 / 10 | 16.6 [7.4, 25.8] | +16.6 / +8.3 |
+| T0 | R1 | fixed | 37 / 18 | 15.9 [10.9, 20.3] | +15.9 / +11.8 | 24 / 10 | 16.6 [7.4, 25.8] | +16.6 / +8.3 |
+| T2 | R0 | fixed | 37 / 18 | 11.3 [8.3, 13.6] | +4.7 / +2.3 | 24 / 10 | 8.2 [6.0, 11.3] | -2.7 / -6.0 |
+| T2 | RO_plane | fixed | 37 / 18 | 6.9 [5.2, 12.0] | -0.6 / -2.9 | 24 / 10 | 8.8 [6.9, 12.3] | -4.0 / -3.4 |
+| T2 | RO_BL075 | in-sample | 37 / 18 | 7.4 [5.5, 11.0] | +0.6 / -2.1 | 24 / 10 | 9.8 [6.7, 12.1] | -3.7 / -5.2 |
+| T6 | R0 | fixed | 37 / 18 | 9.8 [5.8, 16.9] | +1.2 / +1.5 | 24 / 10 | 17.3 [9.3, 26.0] | +2.0 / +1.8 |
+| T6 | RO_plane | fixed | 37 / 18 | 8.8 [7.0, 14.6] | -6.1 / -3.4 | 24 / 10 | 13.9 [9.7, 19.0] | -12.3 / -7.4 |
+| T6 | RO_BL075 | in-sample | 37 / 18 | 8.8 [6.8, 12.4] | -2.3 / -1.0 | 24 / 10 | 12.8 [9.0, 19.8] | -10.3 / -5.7 |
 
 **Table 5.6c.** DEV (46 scenes, 21 categories for all items; 37 items in 18 categories for 20 mL and above) next to TEST, rung B, the chain's masks, all items (`results/voldial/test/dev_frozen_arms/arms.csv`, `results/voldial/test/arms.csv`).
 
 <!-- numcheck devtest dev=results/voldial/test/dev_frozen_arms/arms.csv test=results/voldial/test/arms.csv masks=sam rung=B pop=all -->
-| capture | arm | DEV items / categories | DEV score [95 %] | DEV signed ip / v3b | TEST items / categories | TEST score [95 %] | TEST signed ip / v3b |
-|---|---|---|---|---|---|---|---|
-| T0 | C1 | 46 / 21 | 8.1 [5.4, 15.4] | +3.0 / +3.2 | 28 / 11 | 9.3 [7.1, 19.6] | +3.8 / +3.1 |
-| T0 | C2 | 46 / 21 | 7.9 [3.8, 13.4] | -0.2 / +0.4 | 28 / 11 | 10.8 [9.2, 17.7] | +0.1 / +1.6 |
-| T0 | C3 | 46 / 21 | 11.9 [7.6, 18.0] | +5.9 / +6.0 | 28 / 11 | 9.7 [7.2, 23.2] | +7.6 / +5.0 |
-| T0 | C4 | 46 / 21 | 8.2 [5.3, 15.9] | +3.8 / +3.2 | 28 / 11 | 9.2 [7.0, 19.9] | +3.8 / +3.4 |
-| T0 | C5 | 46 / 21 | 7.3 [4.9, 13.7] | +1.8 / +2.4 | 28 / 11 | 9.5 [6.5, 21.3] | +1.5 / +1.3 |
-| T0 | R0 | 46 / 21 | 18.2 [11.2, 23.9] | +12.5 / +10.4 | 28 / 11 | 16.0 [8.3, 30.9] | +15.6 / +5.5 |
-| T0 | R1 | 46 / 21 | 18.6 [12.4, 25.9] | +13.6 / +10.5 | 28 / 11 | 16.0 [8.3, 30.9] | +15.6 / +5.5 |
-| T2 | R0 | 46 / 21 | 14.5 [10.8, 26.2] | +4.2 / -2.9 | 28 / 11 | 12.0 [8.2, 27.2] | -4.9 / -10.6 |
-| T2 | RO_plane | 46 / 21 | 8.4 [7.1, 14.3] | -3.1 / -4.4 | 28 / 11 | 10.4 [8.2, 13.4] | -4.0 / -2.6 |
-| T2 | RO_BL075 | 46 / 21 | 10.9 [7.5, 15.2] | -1.2 / -5.5 | 28 / 11 | 9.4 [7.7, 15.7] | -3.9 / -7.1 |
-| T6 | R0 | 46 / 21 | 20.0 [11.5, 27.4] | -3.8 / -6.9 | 28 / 11 | 21.7 [12.1, 29.5] | -0.6 / -7.4 |
-| T6 | RO_plane | 46 / 21 | 13.5 [8.7, 18.3] | -10.4 / -5.6 | 28 / 11 | 12.0 [8.4, 19.3] | -9.5 / -2.6 |
-| T6 | RO_BL075 | 46 / 21 | 12.8 [10.6, 17.1] | -9.3 / -6.7 | 28 / 11 | 13.6 [10.4, 17.0] | -8.0 / -5.3 |
+| capture | arm | DEV basis | DEV items / categories | DEV score [95 %] | DEV signed ip / v3b | TEST items / categories | TEST score [95 %] | TEST signed ip / v3b |
+|---|---|---|---|---|---|---|---|---|
+| T0 | C1 | in-sample | 46 / 21 | 8.1 [5.4, 15.4] | +3.0 / +3.2 | 28 / 11 | 9.3 [7.1, 19.6] | +3.8 / +3.1 |
+| T0 | C2 | fixed | 46 / 21 | 7.9 [3.8, 13.4] | -0.2 / +0.4 | 28 / 11 | 10.8 [9.2, 17.7] | +0.1 / +1.6 |
+| T0 | C3 | fixed | 46 / 21 | 11.9 [7.6, 18.0] | +5.9 / +6.0 | 28 / 11 | 9.7 [7.2, 23.2] | +7.6 / +5.0 |
+| T0 | C4 | in-sample | 46 / 21 | 8.2 [5.3, 15.9] | +3.8 / +3.2 | 28 / 11 | 9.2 [7.0, 19.9] | +3.8 / +3.4 |
+| T0 | C5 | in-sample | 46 / 21 | 7.3 [4.9, 13.7] | +1.8 / +2.4 | 28 / 11 | 9.5 [6.5, 21.3] | +1.5 / +1.3 |
+| T0 | R0 | fixed | 46 / 21 | 18.2 [11.2, 23.9] | +12.5 / +10.4 | 28 / 11 | 16.0 [8.3, 30.9] | +15.6 / +5.5 |
+| T0 | R1 | fixed | 46 / 21 | 18.6 [12.4, 25.9] | +13.6 / +10.5 | 28 / 11 | 16.0 [8.3, 30.9] | +15.6 / +5.5 |
+| T2 | R0 | fixed | 46 / 21 | 14.5 [10.8, 26.2] | +4.2 / -2.9 | 28 / 11 | 12.0 [8.2, 27.2] | -4.9 / -10.6 |
+| T2 | RO_plane | fixed | 46 / 21 | 8.4 [7.1, 14.3] | -3.1 / -4.4 | 28 / 11 | 10.4 [8.2, 13.4] | -4.0 / -2.6 |
+| T2 | RO_BL075 | in-sample | 46 / 21 | 10.9 [7.5, 15.2] | -1.2 / -5.5 | 28 / 11 | 9.4 [7.7, 15.7] | -3.9 / -7.1 |
+| T6 | R0 | fixed | 46 / 21 | 20.0 [11.5, 27.4] | -3.8 / -6.9 | 28 / 11 | 21.7 [12.1, 29.5] | -0.6 / -7.4 |
+| T6 | RO_plane | fixed | 46 / 21 | 13.5 [8.7, 18.3] | -10.4 / -5.6 | 28 / 11 | 12.0 [8.4, 19.3] | -9.5 / -2.6 |
+| T6 | RO_BL075 | in-sample | 46 / 21 | 12.8 [10.6, 17.1] | -9.3 / -6.7 | 28 / 11 | 13.6 [10.4, 17.0] | -8.0 / -5.3 |
 
 **Table 5.6d.** DEV (46 scenes, 21 categories for all items; 37 items in 18 categories for 20 mL and above) next to TEST, rung B, the chain's masks, 20 mL and above (`results/voldial/test/dev_frozen_arms/arms.csv`, `results/voldial/test/arms.csv`).
 
 <!-- numcheck devtest dev=results/voldial/test/dev_frozen_arms/arms.csv test=results/voldial/test/arms.csv masks=sam rung=B pop=ge20 -->
-| capture | arm | DEV items / categories | DEV score [95 %] | DEV signed ip / v3b | TEST items / categories | TEST score [95 %] | TEST signed ip / v3b |
-|---|---|---|---|---|---|---|---|
-| T0 | C1 | 37 / 18 | 7.2 [4.9, 14.5] | +2.2 / +3.7 | 24 / 10 | 8.0 [7.0, 18.9] | +0.9 / -2.0 |
-| T0 | C2 | 37 / 18 | 7.8 [3.5, 12.5] | -0.2 / +0.7 | 24 / 10 | 10.5 [8.7, 16.1] | -2.8 / -3.8 |
-| T0 | C3 | 37 / 18 | 9.6 [6.2, 15.6] | +6.2 / +6.6 | 24 / 10 | 9.4 [6.4, 21.8] | +4.8 / +0.7 |
-| T0 | C4 | 37 / 18 | 8.0 [5.0, 14.7] | +2.7 / +4.3 | 24 / 10 | 8.0 [7.0, 19.9] | +1.2 / -1.8 |
-| T0 | C5 | 37 / 18 | 6.7 [4.7, 13.5] | +2.6 / +3.6 | 24 / 10 | 7.7 [6.4, 19.4] | +0.4 / -3.7 |
-| T0 | R0 | 37 / 18 | 15.3 [10.6, 21.5] | +12.7 / +10.6 | 24 / 10 | 15.6 [7.9, 27.7] | +13.0 / +5.5 |
-| T0 | R1 | 37 / 18 | 15.7 [10.6, 23.8] | +14.6 / +10.6 | 24 / 10 | 15.6 [7.9, 27.7] | +13.0 / +5.5 |
-| T2 | R0 | 37 / 18 | 11.4 [8.4, 19.5] | +4.5 / +0.9 | 24 / 10 | 10.5 [7.2, 22.6] | -5.5 / -9.1 |
-| T2 | RO_plane | 37 / 18 | 7.7 [6.5, 12.3] | -3.2 / -4.2 | 24 / 10 | 10.0 [8.5, 12.8] | -6.1 / -5.6 |
-| T2 | RO_BL075 | 37 / 18 | 10.3 [6.3, 13.7] | -1.5 / -3.0 | 24 / 10 | 9.3 [7.9, 11.6] | -5.9 / -8.9 |
-| T6 | R0 | 37 / 18 | 21.4 [9.7, 29.5] | -2.5 / -4.7 | 24 / 10 | 19.8 [12.0, 25.4] | -1.3 / -7.4 |
-| T6 | RO_plane | 37 / 18 | 12.8 [8.4, 18.3] | -12.5 / -6.2 | 24 / 10 | 12.0 [8.3, 19.6] | -10.7 / -6.3 |
-| T6 | RO_BL075 | 37 / 18 | 11.6 [10.6, 16.1] | -9.7 / -8.0 | 24 / 10 | 12.8 [8.5, 17.8] | -10.4 / -5.3 |
+| capture | arm | DEV basis | DEV items / categories | DEV score [95 %] | DEV signed ip / v3b | TEST items / categories | TEST score [95 %] | TEST signed ip / v3b |
+|---|---|---|---|---|---|---|---|---|
+| T0 | C1 | in-sample | 37 / 18 | 7.2 [4.9, 14.5] | +2.2 / +3.7 | 24 / 10 | 8.0 [7.0, 18.9] | +0.9 / -2.0 |
+| T0 | C2 | fixed | 37 / 18 | 7.8 [3.5, 12.5] | -0.2 / +0.7 | 24 / 10 | 10.5 [8.7, 16.1] | -2.8 / -3.8 |
+| T0 | C3 | fixed | 37 / 18 | 9.6 [6.2, 15.6] | +6.2 / +6.6 | 24 / 10 | 9.4 [6.4, 21.8] | +4.8 / +0.7 |
+| T0 | C4 | in-sample | 37 / 18 | 8.0 [5.0, 14.7] | +2.7 / +4.3 | 24 / 10 | 8.0 [7.0, 19.9] | +1.2 / -1.8 |
+| T0 | C5 | in-sample | 37 / 18 | 6.7 [4.7, 13.5] | +2.6 / +3.6 | 24 / 10 | 7.7 [6.4, 19.4] | +0.4 / -3.7 |
+| T0 | R0 | fixed | 37 / 18 | 15.3 [10.6, 21.5] | +12.7 / +10.6 | 24 / 10 | 15.6 [7.9, 27.7] | +13.0 / +5.5 |
+| T0 | R1 | fixed | 37 / 18 | 15.7 [10.6, 23.8] | +14.6 / +10.6 | 24 / 10 | 15.6 [7.9, 27.7] | +13.0 / +5.5 |
+| T2 | R0 | fixed | 37 / 18 | 11.4 [8.4, 19.5] | +4.5 / +0.9 | 24 / 10 | 10.5 [7.2, 22.6] | -5.5 / -9.1 |
+| T2 | RO_plane | fixed | 37 / 18 | 7.7 [6.5, 12.3] | -3.2 / -4.2 | 24 / 10 | 10.0 [8.5, 12.8] | -6.1 / -5.6 |
+| T2 | RO_BL075 | in-sample | 37 / 18 | 10.3 [6.3, 13.7] | -1.5 / -3.0 | 24 / 10 | 9.3 [7.9, 11.6] | -5.9 / -8.9 |
+| T6 | R0 | fixed | 37 / 18 | 21.4 [9.7, 29.5] | -2.5 / -4.7 | 24 / 10 | 19.8 [12.0, 25.4] | -1.3 / -7.4 |
+| T6 | RO_plane | fixed | 37 / 18 | 12.8 [8.4, 18.3] | -12.5 / -6.2 | 24 / 10 | 12.0 [8.3, 19.6] | -10.7 / -6.3 |
+| T6 | RO_BL075 | in-sample | 37 / 18 | 11.6 [10.6, 16.1] | -9.7 / -8.0 | 24 / 10 | 12.8 [8.5, 17.8] | -10.4 / -5.3 |
 
-**DEV scenes added after the freeze** (A7 item 7; they enter no choice): the five DEV scenes restored by the re-draw, s998044 kiwi, s998050 mango, s998053 melons, s998054 onion and s998064 strawberry, run under the arms of A7 item 4 after the freeze commit (`results/voldial/test/dev_added/arms.csv`, `results/voldial/test/dev_added/report.md`). They are 5 items in 5 categories (4 items in 4 categories for 20 mL and above), so an interval is a cluster bootstrap over five clusters and is wide; the 20 mL and above contexts and the other captures and rungs are in `dev_added/report.md`.
+**DEV scenes added after the freeze** (A7 item 7; they enter no choice): the five DEV scenes restored by the re-draw, s998044 kiwi, s998050 mango, s998053 melons, s998054 onion and s998064 strawberry, run under the arms of A7 item 4 after the freeze commit (`results/voldial/test/dev_added/arms.csv`, `results/voldial/test/dev_added/report.md`). They are 5 items in 5 categories (4 items in 4 categories for 20 mL and above), so an interval is a cluster bootstrap over five clusters and is wide. Only mango is a category that rounds 1 to 2b did not have (A7 item 7); kiwi, melons, onion and strawberry already had two DEV scenes each among the 46 (`results/voldial/round1/r1_items.csv`), so four of the five scenes are new objects of known categories. The 20 mL and above contexts and the other captures and rungs are in `dev_added/report.md`.
 
 **Table 5.6e.** DEV scenes added after the freeze, GT masks, rung B, capture T0, all items: 5 items in 5 categories (`results/voldial/test/dev_added/arms.csv`).
 
@@ -729,31 +729,35 @@ Signed error in % of the truth (V - V_truth) / V_truth. **Caption: the truth is 
 Identity of the F7 job's own volumes with the committed real cells (`results/corrfit_real/real_cells.csv`, largest absolute difference in mL): stock 5.12e-13, carve 5.12e-13, plane 2.84e-14.
 C1, C2, C3 and R0 against `results/voldial/round2a/tables/g3.csv` (APE of the four cells, largest absolute difference in percentage points): 2.82e-13.
 
+G3 = each of the four real cells not worse than the shipped gate by more than 2 points of APE against the weighed truth (`results/voldial/frozen.json`, `guards`); it is printed for every arm and, like G1 and G2, overridden for the arms of A7 by the owner's decision (A7 item 3): the column `G3` reads `fail` for every arm except R0 and R1.
+
 ### 5.8 What the result does and does not show
 
-Sources: `results/voldial/test/arms.csv`, `results/voldial/test/comparisons.csv`, `results/voldial/test/statements.json`, `results/voldial/test/dev_frozen_arms/arms.csv`.
+Sources: `results/voldial/test/arms.csv`, `results/voldial/test/comparisons.csv`, `results/voldial/test/statements.json`, `results/voldial/test/dev_frozen_arms/arms.csv`, `results/mf3d/mesh_exposure.tsv`.
 
 In the words of A7 item 9: the TEST objects are scanned by the same simulator as the DEV objects. TEST can confirm, on food categories never used for a choice, the size of each arm's error and its difference to the shipped gate under the simulator's capture and noise model. It cannot show which estimator is right on real food at the owner's real standard capture: that is the question of the weighed session (`docs/REAL_SESSION_PREREG.md`), where the arms of A7 item 4 are added as descriptive secondary arms by a dated amendment before the first scan.
+
+**The limits of "held-out".** TEST is held out at the level of food categories and of the choices of this track (section 0.2): no round chose anything from these 11 categories. It is not held out in the sense of unseen assets: section 0.10 lists "simulated scans of assets that development has used" among the limits, and `docs/MF3D_SINGLE.md` calls the meshes development-exposed. Of the 28 TEST objects, 27 are listed in `results/mf3d/mesh_exposure.tsv` and 26 of those were used as an item in at least one of the four earlier scene sets it lists; the constants of the shared pipeline (for example `UNDERSIDE_K` 0.20 and `CARVE_SHELL_MM` 0.7) were fitted on MF3D development data (`docs/STATE_OF_WORK.md`, its list of constants fitted on the data they are evaluated on).
 
 What the numbers of sections 5.2 to 5.6 say under that reading (nothing is chosen or recommended here):
 
 1. *Size of the error.* At T0 with GT masks the score of C1 is 10.2 [6.7, 20.3] over all 28 items in 11 categories and 7.5 [6.7, 17.9] for 20 mL and above (24 items in 10 categories) (`arms.csv`); with the chain's masks 9.3 [7.1, 19.6] and 8.0 [7.0, 18.9]. The shipped gate R0 scores 17.1 [8.9, 30.1] and 16.6 [7.4, 25.8] with GT masks, 16.0 [8.3, 30.9] and 15.6 [7.9, 27.7] with the chain's masks (`arms.csv`).
 
-2. *The target of 0.1* (statement (a)) is not met by C1 in any of the four rows (`statements.json`). The signed medians of C1 at T0 with GT masks are positive under both sensors (+10.2 / +6.1 over all items, `arms.csv`), and G1 is not met by C1 in the TEST table with GT masks.
+2. *The target of 0.1* (statement (a)) is not met by C1 in any of the four rows (`statements.json`). The signed medians of C1 at T0 with GT masks are positive as point estimates under both sensors (+10.2 [-4.3, +20.3] and +6.1 [-6.7, +13.0] over all items, `arms.csv`) and their intervals include 0; G1 is a rule on the point estimates and is not met by C1 in the TEST table with GT masks. The iphone_v2 signed median of R0 over all items is +17.1 [8.9, 30.1], an interval that excludes 0 (as in the other three contexts).
 
-3. *Difference to the shipped gate* (statement (b), `comparisons.csv`): with GT masks the interval of C1 - R0 includes 0, for all items (-6.8 [-10.3, +0.1]) and for 20 mL and above (-9.1 [-10.3, +1.0]), so the primary statement does not hold on TEST; the upper end for all items is +0.066. With the chain's masks the interval excludes 0 for all items (-6.7 [-10.3, -0.1]) and includes 0 for 20 mL and above (-7.6 [-10.2, +1.1]). These are the intervals as the scorer printed them and as A7 fixed the statements; the table in section 5.3 shows that the interval of one comparison in 48 excludes 0.
+3. *Difference to the shipped gate* (statement (b), `comparisons.csv`): with GT masks the interval of C1 - R0 includes 0, for all items (28 items in 11 categories: -6.8 [-10.3, +0.1]) and for 20 mL and above (24 items in 10 categories: -9.1 [-10.3, +1.0]), so statement (b) is not made on TEST with GT masks (the scorer prints "does not hold"); the upper end for all items is +0.066. With the chain's masks the interval excludes 0 for all items (-6.7 [-10.3, -0.1]) and includes 0 for 20 mL and above (-7.6 [-10.2, +1.1]). These are the intervals as the scorer printed them and as A7 fixed the statements; one of the 48 intervals of `comparisons.csv` excludes 0 (section 5.3).
 
 4. *C1 against plane closing* (statement (c)): no statement; C1 - C2 = +0.2 [-3.4, +3.7] with GT masks over all items (`comparisons.csv`). The arms C3, C4 and C5 are not separated from C1 either: no interval of C3 - C1, C4 - C1 or C5 - C1 excludes 0 in any of the eight contexts.
 
-5. *TEST next to DEV* (section 5.6, GT masks, all items, T0): the score of C1 is 10.2 [6.7, 20.3] on TEST (28 items, 11 categories) and 7.0 [4.9, 14.8] on DEV (46 items, 21 categories); that of C2 is 10.0 [8.1, 17.3] and 7.7 [4.1, 12.1]; that of R0 is 17.1 [8.9, 30.1] and 16.1 [10.9, 22.7] (`arms.csv`, `dev_frozen_arms/arms.csv`). The signed medians of C2 (plane closing) are +8.2 / +3.5 on TEST and +0.7 / -0.1 on DEV.
+5. *TEST next to DEV* (section 5.6, GT masks, T0; the DEV figures of C1 are in-sample): over all items the score of C1 is 10.2 [6.7, 20.3] on TEST (28 items, 11 categories) and 7.0 [4.9, 14.8] on DEV (46 items, 21 categories), and 8.5 [5.1, 14.8] under leave-one-category-out on DEV (A7 item 3, `results/voldial/round2a/tables/ranked_all.csv`); that of C2 is 10.0 [8.1, 17.3] and 7.7 [4.1, 12.1]; that of R0 is 17.1 [8.9, 30.1] and 16.1 [10.9, 22.7] (`arms.csv`, `dev_frozen_arms/arms.csv`). For 20 mL and above the scores of C1, C2 and R0 are 7.5 [6.7, 17.9], 9.3 [7.8, 15.3] and 16.6 [7.4, 25.8] on TEST (24 items, 10 categories) and 5.9 [4.4, 10.6], 5.9 [3.1, 11.2] and 12.9 [10.5, 19.1] on DEV (37 items, 18 categories). The signed medians of C2 (plane closing) over all items are +8.2 [-7.3, +17.2] and +3.5 [-8.4, +14.8] on TEST and +0.7 [-2.8, +8.0] and -0.1 [-3.0, +3.4] on DEV (ip and v3b); for 20 mL and above they are +0.9 and +0.5 on TEST and +0.7 and +0.5 on DEV. The all-items figures of TEST include the four items below 20 mL (two bell pepper, two shrimp); the 20 mL and above figures do not.
 
-6. *What is not shown.* Which estimator is right on real food. The four real cells of section 5.7 are two scans of two foods with a density-derived truth; they are development data and select nothing. Every TEST row has now been read: an arm or definition that is chosen after this section is not tested by these rows.
+6. *What is not shown.* Which estimator is right on real food. The four real cells of section 5.7 are two scans of two foods with a density-derived truth; they are development data and select nothing. A8 of `docs/REAL_SESSION_PREREG.md` (2026-12-05 08:14 CST) adds E1 to E4 (plane closing, the forced carve and two blends) as descriptive arms of the weighed session; the silhouette-vote blends C4 and C5 are not in it (A8 item 7 there). Every TEST row has now been read: an arm or definition that is chosen after this section is not tested by these rows.
 
 ### 5.9 POST HOC (descriptive only: written after the scoring; no interval, no test, no choice, no recommendation)
 
 Sources: `results/voldial/test/posthoc_category_medians.csv`, `results/voldial/test/posthoc_c1_largest_errors.csv`.
 
-Population: GT masks, rung B, capture T0, all 28 items (the first TEST table). The two files are written by `pipeline/tools/voldial_test_posthoc.py` from `results/voldial/test/per_item.csv` (the scorer's per-item table; the tool stops if its medians of C1, C2 or R0 differ from `arms.csv`). **Per category** (11 categories; a category has one to three items, and the median of one or two items is those items' values):
+Population: GT masks, rung B, capture T0, all 28 items (the first TEST table). The two files are written by `pipeline/tools/voldial_test_posthoc.py` from `results/voldial/test/per_item.csv` (the scorer's per-item table; the tool stops if its medians of C1, C2 or R0 differ from `arms.csv`). **Per category** (11 categories; a category has one to three items; the median of one item is that item's value and the median of two items is their mean, so a signed median of two items can hide opposite signs):
 
 **Table 5.9a.** TEST, GT masks, rung B, capture T0: per-category median APE and signed median of C1, C2 and R0, per sensor, with the number of items (`results/voldial/test/posthoc_category_medians.csv`; 28 items in 11 categories).
 
@@ -772,7 +776,7 @@ Population: GT masks, rung B, capture T0, all 28 items (the first TEST table). T
 | shrimp | 2 | 27.0 / 13.9 | 25.1 / 15.5 | 32.8 / 13.2 | +27.0 / +13.9 | +25.1 / +15.5 | +32.8 / +9.2 |
 | tomato | 3 | 7.2 / 15.0 | 9.9 / 17.3 | 1.1 / 6.9 | -7.2 / -15.0 | -9.9 / -17.3 | +1.1 / -6.9 |
 
-**The five items with the largest error of C1.** "Largest absolute error" is read in two ways, both listed (the column `ranking` of `posthoc_c1_largest_errors.csv`): by the larger of the two sensors' APE of C1 (the unit of the whole analysis), and by the larger of the two sensors' absolute error in mL.
+**The five items with the largest error of C1.** "Largest absolute error" is read in two ways, both listed (the column `ranking` of `posthoc_c1_largest_errors.csv`): by the larger of the two sensors' APE of C1 (APE is the unit of the whole analysis), and by the larger of the two sensors' absolute error in mL.
 
 **Table 5.9b.** TEST, GT masks, rung B, capture T0: the five items with the largest APE of C1 (`results/voldial/test/posthoc_c1_largest_errors.csv`, ranking ape).
 
@@ -796,7 +800,7 @@ Population: GT masks, rung B, capture T0, all 28 items (the first TEST table). T
 | 4 | s998022 | metafood3d_Cauliflower_new_cauliflower_3 | cauliflower | 79.2 | 20.6 / 26.4 | +20.6 / +26.4 | 16.3 / 20.9 | 16.7 / 23.1 | 32.9 / 37.0 |
 | 5 | s998005 | metafood3d_Avocado_avocado_3 | avocado | 83.4 | 20.4 / 6.7 | +20.4 / +6.7 | 17.0 / 5.6 | 15.9 / 4.3 | 34.7 / 14.3 |
 
-The two lists have no item in common. Three of the five items of Table 5.9b are the three bell pepper items of the TEST set, ranks 1, 3 and 4 (true volumes 13.1, 12.7 and 21.2 mL); the items of Table 5.9c are the larger items (true volumes 79.2 to 218.5 mL).
+The two lists have no item in common. Three of the five items of Table 5.9b are the three bell pepper items of the TEST set, ranks 1, 3 and 4 (true volumes 13.1, 12.7 and 21.2 mL); the items of Table 5.9c have true volumes of 79.2 to 218.5 mL.
 
 ## A. Amendments (dated)
 

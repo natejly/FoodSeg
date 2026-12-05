@@ -187,11 +187,12 @@ def k_comparisons(b: Block, root: Path) -> None:
 def k_devtest(b: Block, root: Path) -> None:
     D, T = pd.read_csv(root / b.params["dev"]), pd.read_csv(root / b.params["test"])
     head, rows = parse_table(b.body)
-    if not need(head, ["capture", "arm", "DEV items / categories", "DEV score [95 %]", "DEV signed ip / v3b", "TEST items / categories", "TEST score [95 %]", "TEST signed ip / v3b"], b):
+    if not need(head, ["capture", "arm", "DEV basis", "DEV items / categories", "DEV score [95 %]", "DEV signed ip / v3b", "TEST items / categories", "TEST score [95 %]", "TEST signed ip / v3b"], b):
         return
     for row in rows:
         r = dict(zip(head, row))
         where = f"{b.params['masks']}/{b.params['rung']}/{r['capture']}/{b.params['pop']}/{r['arm']}"
+        b.eq(r["DEV basis"], "in-sample" if r["arm"] in ("C1", "C4", "C5", "RO_BL075") else "fixed", where + " DEV basis (A7 items 2 and 4: the rule picks are in-sample)")
         for tag, df in (("DEV", D), ("TEST", T)):
             ip, v3 = arm_pair(df, b.params["masks"], b.params["rung"], r["capture"], b.params["pop"], r["arm"], b, f"{where} {tag}")
             if ip is None:
@@ -475,20 +476,39 @@ def claims(root: Path, section: str) -> dict:
     def sgn2(df, masks, pop, arm, cap="T0", rung="B"):
         return [one(df, masks, rung, cap, pop, arm, s).signed_median for s in ("ip", "v3b")]
 
+    def sgn3(df, masks, pop, arm, sensor, cap="T0", rung="B"):
+        r = one(df, masks, rung, cap, pop, arm, sensor)
+        return [r.signed_median, r.signed_median_lo, r.signed_median_hi]
+
+    RA = pd.read_csv(root / "results/voldial/round2a/tables/ranked_all.csv")
+    ra = RA[(RA.masks == "gt") & (RA.context == "T0") & (RA["pop"] == "all") & (RA.config == "blend|w0.75")]
+    assert len(ra) == 1, "ranked_all.csv: the row of C1 is not unique"
+    ra = ra.iloc[0]
+    loco3, ins3 = [ra.loco_score, ra.loco_lo, ra.loco_hi], [ra.insample_score, ra.insample_lo, ra.insample_hi]
+
     dclaim("prose_c1_scores", "the score of C1 is 10.2 [6.7, 20.3] over all 28 items in 11 categories and 7.5 [6.7, 17.9] for 20 mL and above (24 items in 10 categories) (`arms.csv`); with the chain's masks 9.3 [7.1, 19.6] and 8.0 [7.0, 18.9]",
            score3(A, "gt", "all", "C1") + score3(A, "gt", "ge20", "C1") + score3(A, "sam", "all", "C1") + score3(A, "sam", "ge20", "C1"), False)
     dclaim("prose_r0_scores", "The shipped gate R0 scores 17.1 [8.9, 30.1] and 16.6 [7.4, 25.8] with GT masks, 16.0 [8.3, 30.9] and 15.6 [7.9, 27.7] with the chain's masks",
            score3(A, "gt", "all", "R0") + score3(A, "gt", "ge20", "R0") + score3(A, "sam", "all", "R0") + score3(A, "sam", "ge20", "R0"), False)
-    dclaim("prose_c1_signed_gt_all", "(+10.2 / +6.1 over all items", sgn2(A, "gt", "all", "C1"), True)
-    dclaim("prose_c1_r0_gt", "with GT masks the interval of C1 - R0 includes 0, for all items (-6.8 [-10.3, +0.1]) and for 20 mL and above (-9.1 [-10.3, +1.0]), so the primary statement does not hold on TEST; the upper end for all items is +0.066",
-           diff3("gt", "all", "C1-R0") + diff3("gt", "ge20", "C1-R0") + [diff3("gt", "all", "C1-R0")[2]], True)
+    dclaim("prose_c1_signed_gt_all", "(+10.2 [-4.3, +20.3] and +6.1 [-6.7, +13.0] over all items", sgn3(A, "gt", "all", "C1", "ip") + sgn3(A, "gt", "all", "C1", "v3b"), True)
+    dclaim("prose_r0_signed_ip", "The iphone_v2 signed median of R0 over all items is +17.1 [8.9, 30.1]", sgn3(A, "gt", "all", "R0", "ip"), False)
+    dclaim("prose_c1_r0_gt", "with GT masks the interval of C1 - R0 includes 0, for all items (28 items in 11 categories: -6.8 [-10.3, +0.1]) and for 20 mL and above (24 items in 10 categories: -9.1 [-10.3, +1.0]), "
+           "so statement (b) is not made on TEST with GT masks (the scorer prints \"does not hold\"); the upper end for all items is +0.066", diff3("gt", "all", "C1-R0") + diff3("gt", "ge20", "C1-R0") + [diff3("gt", "all", "C1-R0")[2]], True)
     dclaim("prose_c1_r0_sam", "With the chain's masks the interval excludes 0 for all items (-6.7 [-10.3, -0.1]) and includes 0 for 20 mL and above (-7.6 [-10.2, +1.1])", diff3("sam", "all", "C1-R0") + diff3("sam", "ge20", "C1-R0"), True)
-    dclaim("prose_c1_r0_sam_upper_end", "(-6.7 [-10.3, -0.1]; the upper end is -0.146 in `comparisons.csv`)", diff3("sam", "all", "C1-R0") + [diff3("sam", "all", "C1-R0")[2]], True)
-    dclaim("prose_c1_r0_gt_upper_end", "(rung B, all items: the upper end is +0.066)", [diff3("gt", "all", "C1-R0")[2]], True)
+    dclaim("prose_c1_r0_sam_upper_end", "(28 items in 11 categories: -6.7 [-10.3, -0.1]; the upper end is -0.146 in `comparisons.csv`)", diff3("sam", "all", "C1-R0") + [diff3("sam", "all", "C1-R0")[2]], True)
+    dclaim("prose_c1_r0_gt_upper_end", "(rung B, all items, 28 items in 11 categories: the upper end is +0.066)", [diff3("gt", "all", "C1-R0")[2]], True)
     dclaim("prose_c1_c2_gt_all", "C1 - C2 = +0.2 [-3.4, +3.7] with GT masks over all items", diff3("gt", "all", "C1-C2"), True)
-    dclaim("prose_test_dev_scores", "the score of C1 is 10.2 [6.7, 20.3] on TEST (28 items, 11 categories) and 7.0 [4.9, 14.8] on DEV (46 items, 21 categories); that of C2 is 10.0 [8.1, 17.3] and 7.7 [4.1, 12.1]; that of R0 is 17.1 [8.9, 30.1] and 16.1 [10.9, 22.7]",
-           score3(A, "gt", "all", "C1") + score3(DEV, "gt", "all", "C1") + score3(A, "gt", "all", "C2") + score3(DEV, "gt", "all", "C2") + score3(A, "gt", "all", "R0") + score3(DEV, "gt", "all", "R0"), False)
-    dclaim("prose_c2_signed_test_dev", "The signed medians of C2 (plane closing) are +8.2 / +3.5 on TEST and +0.7 / -0.1 on DEV", sgn2(A, "gt", "all", "C2") + sgn2(DEV, "gt", "all", "C2"), True)
+    dclaim("prose_test_dev_c1", "the score of C1 is 10.2 [6.7, 20.3] on TEST (28 items, 11 categories) and 7.0 [4.9, 14.8] on DEV (46 items, 21 categories), and 8.5 [5.1, 14.8] under leave-one-category-out on DEV",
+           score3(A, "gt", "all", "C1") + score3(DEV, "gt", "all", "C1") + loco3, False)
+    dclaim("prose_test_dev_c2_r0", "that of C2 is 10.0 [8.1, 17.3] and 7.7 [4.1, 12.1]; that of R0 is 17.1 [8.9, 30.1] and 16.1 [10.9, 22.7]",
+           score3(A, "gt", "all", "C2") + score3(DEV, "gt", "all", "C2") + score3(A, "gt", "all", "R0") + score3(DEV, "gt", "all", "R0"), False)
+    dclaim("prose_test_dev_ge20", "the scores of C1, C2 and R0 are 7.5 [6.7, 17.9], 9.3 [7.8, 15.3] and 16.6 [7.4, 25.8] on TEST (24 items, 10 categories) and 5.9 [4.4, 10.6], 5.9 [3.1, 11.2] and 12.9 [10.5, 19.1] on DEV (37 items, 18 categories)",
+           score3(A, "gt", "ge20", "C1") + score3(A, "gt", "ge20", "C2") + score3(A, "gt", "ge20", "R0") + score3(DEV, "gt", "ge20", "C1") + score3(DEV, "gt", "ge20", "C2") + score3(DEV, "gt", "ge20", "R0"), False)
+    dclaim("prose_c2_signed_all", "+8.2 [-7.3, +17.2] and +3.5 [-8.4, +14.8] on TEST and +0.7 [-2.8, +8.0] and -0.1 [-3.0, +3.4] on DEV",
+           sgn3(A, "gt", "all", "C2", "ip") + sgn3(A, "gt", "all", "C2", "v3b") + sgn3(DEV, "gt", "all", "C2", "ip") + sgn3(DEV, "gt", "all", "C2", "v3b"), True)
+    dclaim("prose_c2_signed_ge20", "for 20 mL and above they are +0.9 and +0.5 on TEST and +0.7 and +0.5 on DEV",
+           [sgn3(A, "gt", "ge20", "C2", s)[0] for s in ("ip", "v3b")] + [sgn3(DEV, "gt", "ge20", "C2", s)[0] for s in ("ip", "v3b")], True)
+    dclaim("prose_dev_loco_in_5_6", "8.5 [5.1, 14.8] and its in-sample value is 7.0 [4.9, 14.8]", loco3 + ins3, False)
 
     claim("test_all_28_28_11", "28 items in 28 scenes and 11 categories", triple(one(A, "gt", "B", "T0", "all")) + triple(one(A, "sam", "B", "T0", "all")), [28, 28, 11, 28, 28, 11])
     claim("test_ge20_24_24_10", "24 items in 24 scenes and 10 categories", triple(one(A, "gt", "B", "T0", "ge20")) + triple(one(A, "sam", "B", "T0", "ge20")), [24, 24, 10, 24, 24, 10])
@@ -505,7 +525,37 @@ def claims(root: Path, section: str) -> dict:
     cc = ctx["counts"]["category_check"]
     claim("category_check", "672 rows, 28 scenes, 11 categories, 6 rows named food", [cc["rows"], cc["scenes"], cc["categories"], cc["rows_named_food"]], [672, 28, 11, 6])
     gu = {b: gates["batches"][b]["gate_used_by_capture"]["T0"] for b in ("tst_gt", "tst_sam")}
-    claim("gate_used_all_T0", "all 168 GT-mask cells and all 56 chain-mask cells", [gu["tst_gt"].get("True", 0), gu["tst_gt"].get("False", 0), gu["tst_sam"].get("True", 0), gu["tst_sam"].get("False", 0)], [168, 0, 56, 0])
+    claim("gate_used_all_T0_gt", "all 168 GT-mask cells", [gu["tst_gt"].get("True", 0), gu["tst_gt"].get("False", 0)], [168, 0])
+    claim("gate_used_all_T0_sam", "in all 56 chain-mask cells", [gu["tst_sam"].get("True", 0), gu["tst_sam"].get("False", 0)], [56, 0])
+    un = gates["batches"]["tst_sam"]["sam_unscored_rows"]
+    claim("sam_unscored_are_chain_detections", "The other 35 are chain detections that match no ground-truth item (`n_gt` = 0, in 5 of the 28 scenes", [un["rows"], un["n_gt_values"], un["scenes"], un["scored_rows_with_n_gt_not_1"]], [35, [0], 5, 0])
+    g1 = PI[(PI.masks == "gt") & (PI.rung == "B") & (PI.capture == "T0") & (PI.sensor == "ip")]
+    small = sorted((str(r.scene), str(r.category)) for r in g1[(g1["pop"] == "all") & (g1.true_vol_ml < 20)].itertuples())
+    cats_ge20 = set(g1[g1["pop"] == "ge20"].category)
+    claim("four_items_below_20_mL", "the four items below 20 mL are two bell pepper items (s998013, s998014) and both shrimp items (s998062, s998063), so that population has 24 items in 10 categories and no shrimp",
+          [small, "shrimp" in cats_ge20, int(one(A, "gt", "B", "T0", "ge20").n), int(one(A, "gt", "B", "T0", "ge20").n_categories)], [[("s998013", "bell pepper"), ("s998014", "bell pepper"), ("s998062", "shrimp"), ("s998063", "shrimp")], False, 24, 10])
+    inc = {arm: int(((A[(A.rung == "B") & (A.capture == "T0") & (A.arm == arm)].signed_median_lo <= 0) & (A[(A.rung == "B") & (A.capture == "T0") & (A.arm == arm)].signed_median_hi >= 0)).sum()) for arm in ("C1", "C2", "R0")}
+    r0 = A[(A.rung == "B") & (A.capture == "T0") & (A.arm == "R0")]
+    r0x = r0[~((r0.signed_median_lo <= 0) & (r0.signed_median_hi >= 0))]
+    claim("signed_median_intervals_include_0", "the intervals of the signed medians of C1 and C2 include 0 in all eight rows (four contexts, two sensors), those of R0 in four of the eight (they exclude 0 for iphone_v2 in all four contexts)",
+          [inc["C1"], inc["C2"], inc["R0"], sorted(set(r0x.sensor)), len(r0x)], [8, 8, 4, ["ip"], 4])
+    ipx = C[(C.diff_ip_hi < 0) | (C.diff_ip_lo > 0)]
+    claim("ip_excluding_rows", "the four are C1 - R0 with GT masks (all items, and 20 mL and above), C1 - R0 with the chain's masks (all items) and C2 - R0 with GT masks (all items), all at rung B",
+          sorted((str(r.masks), str(r.rung), str(r.pop), str(r.name)) for r in ipx.itertuples()), [("gt", "B", "all", "C1-R0"), ("gt", "B", "all", "C2-R0"), ("gt", "B", "ge20", "C1-R0"), ("sam", "B", "all", "C1-R0")])
+    R1 = pd.read_csv(root / "results/voldial/round1/r1_items.csv", usecols=["scene", "category", "split"])
+    dev46 = R1[R1.split == "DEV"]
+    cnt = {c: int(dev46[dev46.category == c].scene.nunique()) for c in ("kiwi", "melons", "onion", "strawberry", "mango")}
+    claim("added_dev_scenes_categories", "kiwi, melons, onion and strawberry already had two DEV scenes each among the 46", [cnt["kiwi"], cnt["melons"], cnt["onion"], cnt["strawberry"], cnt["mango"], int(dev46.scene.nunique())], [2, 2, 2, 2, 0, 46])
+    X = pd.read_csv(root / "results/voldial/test/test_arm_volumes.csv", usecols=["scene", "object"]).drop_duplicates()
+    M = pd.read_csv(root / "results/mf3d/mesh_exposure.tsv", sep="\t")
+    J = X.merge(M, left_on="object", right_on="id", how="left")
+    used = J[["in_dev21", "in_val95", "in_train150_plan", "in_sealed285"]].fillna(0).astype(int).sum(axis=1) > 0
+    claim("mesh_exposure_of_test_objects", "Of the 28 TEST objects, 27 are listed in `results/mf3d/mesh_exposure.tsv` and 26 of those were used as an item in at least one of the four earlier scene sets", [len(X), int(J.id.notna().sum()), int(used.sum())], [28, 27, 26])
+    frz = json.loads((root / "results/voldial/frozen.json").read_text())
+    rc = [ln for ln in (d / "real_cells_arms.md").read_text().splitlines() if ln.startswith("| C") or ln.startswith("| R")]
+    g3 = {ln.split("|")[1].strip(): ln.strip().strip("|").split("|")[-1].strip() for ln in rc}
+    claim("g3_guard", "G3 = each of the four real cells not worse than the shipped gate by more than 2 points of APE", [frz["guards"]["G3"]["max_excess_points"]], [2.0])
+    claim("g3_column", "the column `G3` reads `fail` for every arm except R0 and R1", [sorted(k for k, v in g3.items() if v == "fail"), sorted(k for k, v in g3.items() if v == "pass")], [["C1", "C2", "C3", "C4", "C5"], ["R0", "R1"]])
     t0 = PI[PI.capture == "T0"]
     claim("R0_equals_R1_at_T0", "so R0 and R1 are the same estimate there", bool((t0.v_R0 == t0.v_R1).all() and len(t0) == 416), True)
     msg = subprocess.run(["git", "-C", str(root), "log", "-1", "--format=%B", "77e7ce37"], capture_output=True, text=True).stdout
@@ -515,10 +565,11 @@ def claims(root: Path, section: str) -> dict:
     claim("dev_46_21", "the 46 DEV scenes in 21 categories", triple(one(DEV, "gt", "B", "T0", "all")), [46, 46, 21])
     claim("dev_ge20_37_18", "37 items in 18 categories for 20 mL and above", [int(one(DEV, "gt", "B", "T0", "ge20").n), int(one(DEV, "gt", "B", "T0", "ge20").n_categories)], [37, 18])
     claim("dev_added_5_5_4_4", "5 items in 5 categories (4 items in 4 categories for 20 mL and above)", [int(one(ADD, "gt", "B", "T0", "all").n), int(one(ADD, "gt", "B", "T0", "all").n_categories), int(one(ADD, "gt", "B", "T0", "ge20").n), int(one(ADD, "gt", "B", "T0", "ge20").n_categories)], [5, 5, 4, 4])
-    claim("identity_dev_1e-14", "to 1e-14", [bool(ident["identity_pass"]), max(c["max_abs_diff"] for c in ident["checks"]) <= 1e-14], [True, True])
+    claim("identity_dev_28_checks_1e-14", "compares 28 of its tables with committed round tables (12 required, 16 informative) and they agree to 1e-14",
+          [ident["n_checks"], ident["n_required"], ident["n_info"], bool(ident["identity_pass"]), max(c["max_abs_diff"] for c in ident["checks"]) <= 1e-14], [28, 12, 16, True, True])
     claim("comparisons_48_in_8_contexts", "`comparisons.csv` holds 48 score-difference intervals (8 contexts x 6 comparisons", [len(C), C.groupby(["masks", "rung", "capture", "pop"]).ngroups, C.groupby(["masks", "rung", "capture", "pop"]).size().nunique()], [48, 8, 1])
     ex = C[(C.hi < 0) | (C.lo > 0)]
-    claim("one_interval_excludes_0", "One of them excludes 0: C1 - R0 with the chain's masks, rung B, all items", [len(ex)] + [ex.iloc[0][k] for k in ("masks", "rung", "pop", "name")] if len(ex) == 1 else [len(ex)], [1, "sam", "B", "all", "C1-R0"])
+    claim("one_interval_excludes_0", "One of the 48 intervals excludes 0: C1 - R0 with the chain's masks, rung B, all items", [len(ex)] + [ex.iloc[0][k] for k in ("masks", "rung", "pop", "name")] if len(ex) == 1 else [len(ex)], [1, "sam", "B", "all", "C1-R0"])
     claim("none_of_the_other_47", "None of the other 47 does", [len(C) - len(ex), int(((C.hi < 0) | (C.lo > 0))[C.name.isin(["C1-C2", "C3-C1", "C4-C1", "C5-C1"])].sum()), int(((C.hi < 0) | (C.lo > 0))[(C.masks == "gt") & (C.rung == "B") & (C.name == "C1-R0")].sum())], [47, 0, 0])
     claim("per_sensor_excluding_0", "4 of 48 intervals exclude 0 for iphone_v2", [int(((C.diff_ip_hi < 0) | (C.diff_ip_lo > 0)).sum()), int(((C.diff_v3b_hi < 0) | (C.diff_v3b_lo > 0)).sum())], [4, 0])
     v = [s["verdict"] for s in stm]
@@ -528,7 +579,7 @@ def claims(root: Path, section: str) -> dict:
     claim("statement_b_pattern", "with GT masks for both populations (the primary statement) and with the chain's masks for 20 mL and above, and \"holds\" with the chain's masks for all items only",
           [(s["masks"], s["pop"], s["verdict"].startswith("holds")) for s in stm if s["statement"] == "b"], [("gt", "all", False), ("gt", "ge20", False), ("sam", "all", True), ("sam", "ge20", False)])
     g1 = [bool(one(A, "gt", "B", "T0", p, "C1").g1) for p in ("all", "ge20")]
-    claim("C1_G1_not_met_gt", "and G1 is not met by C1 in the TEST table with GT masks", g1, [False, False])
+    claim("C1_G1_not_met_gt", "is not met by C1 in the TEST table with GT masks", g1, [False, False])
     claim("posthoc_categories", "(11 categories; a category has one to three items", [len(CM), int(CM.n_items.min()), int(CM.n_items.max()), int(CM.n_items.sum())], [11, 1, 3, 28])
     ape, ml = TOP[TOP.ranking == "ape"], TOP[TOP.ranking == "ml"]
     claim("posthoc_no_common_item", "The two lists have no item in common", [len(ape), len(ml), len(set(ape.scene) & set(ml.scene))], [5, 5, 0])
@@ -536,7 +587,7 @@ def claims(root: Path, section: str) -> dict:
     claim("posthoc_bell_pepper", "Three of the five items of Table 5.9b are the three bell pepper items of the TEST set, ranks 1, 3 and 4 (true volumes 13.1, 12.7 and 21.2 mL)",
           [int(bell), [str(c) for c in ape.sort_values("rank").category], [round(float(x), 1) for x in ape.sort_values("rank").true_vol_ml.iloc[[0, 2, 3]]]],
           [3, ["bell pepper", "shrimp", "bell pepper", "bell pepper", "cabbage"], [13.1, 12.7, 21.2]])
-    claim("posthoc_ml_range", "(true volumes 79.2 to 218.5 mL)", [round(float(ml.true_vol_ml.min()), 1), round(float(ml.true_vol_ml.max()), 1)], [79.2, 218.5])
+    claim("posthoc_ml_range", "true volumes of 79.2 to 218.5 mL", [round(float(ml.true_vol_ml.min()), 1), round(float(ml.true_vol_ml.max()), 1)], [79.2, 218.5])
     return {"checked": len(out), "verified": sum(1 for c in out if c["ok"]), "failed": [c for c in out if not c["ok"]], "all": out}
 
 
