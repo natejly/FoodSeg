@@ -5,7 +5,8 @@ K3 independent check (standard library only)
   coverage: 72 checks
   residuals: 1494 checks
   table: 220 checks
+  rebuild: 221 checks
   ranges: 416 checks
   items: 12672 checks
-checks 25503, mismatches 0, largest absolute difference 5.68e-14
+checks 25724, mismatches 0, largest absolute difference 5.68e-14
 RESULT: OK

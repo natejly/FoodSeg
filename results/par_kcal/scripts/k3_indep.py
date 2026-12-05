@@ -7,7 +7,8 @@ Recomputed from the files of the stage, without any code of the pipeline or nump
   3. every half-width of halfwidths.json (also at 50 and 90 %, and the extra mode d) from resid_true_volume.csv, and the covered counts of coverage.csv;
   4. the residuals of resid_true_volume.csv from the densities, volumes and truths of the same file;
   5. the weight w and the shrunk density of every row of the candidate table (frozen_candidate/table.json) and of K1's all-data table from their own fields, the
-     sha256 of the candidate table file, and the agreement of the two tables;
+     sha256 of the candidate table file, and the agreement of the two tables; and the whole table rebuilt from the K0a rows (primary objects: n, geometric mean of the
+     true densities, S density, m, the one-way random-effects t2 and s2, w and the shrunk density of every category);
   6. the ranges of dev_ranges.csv: the combined half-width of each (sensor, quantity) from dev_volume_logerr.csv and resid_true_volume.csv, the bounds and the covered flags,
      and the counts of tables.json;
   7. relations inside dev_items.csv (mass = density x volume for a row, kcal = mass x kcal per 100 g / 100, the same truths in every mode).
@@ -215,6 +216,37 @@ for key, r in tab["rows"].items():
     chk("table", key + " K1 shrunk", x["X_density"] * math.exp(w * x["m_ln_true_over_X"]), x["shrunk_density"])
     chk("table", key + " candidate = K1 d_shrunk", r["d_shrunk"], x["shrunk_density"])
 chk("table", "number of rows", len(tab["rows"]), len(k1["rows"]))
+
+# ======================================================================================== 5b. the candidate table rebuilt from the K0a rows (primary development objects)
+k0a = [r for r in rd(WT / "results/par_kcal/k0a/rows.csv") if int(float(r["mass_suspect"])) == 0]
+groups, cats = {}, {}
+for r in sorted(k0a, key=lambda r: r["id"]):
+    cats.setdefault(r["category"], []).append(r)
+    groups.setdefault(r["family"], []).append(math.log(float(r["d_true"]) / float(r["d_eff"])))
+chk("rebuild", "every category lies in one family", sum(len({r["family"] for r in lst}) == 1 for lst in cats.values()), len(cats))
+chk("rebuild", "families equal categories", len(groups), len(cats))
+G, nn = len(groups), [len(v) for v in groups.values()]
+SS, QQ = [sum(v) for v in groups.values()], [sum(x * x for x in v) for v in groups.values()]
+NT, TT = sum(nn), sum(SS)
+ssw = sum(q - s * s / n for q, s, n in zip(QQ, SS, nn))
+ssb = sum(s * s / n for s, n in zip(SS, nn)) - TT * TT / NT
+n0 = (NT - sum(n * n for n in nn) / NT) / (G - 1)
+t2_re, s2_re = max(0.0, (ssb / (G - 1) - ssw / (NT - G)) / n0), ssw / (NT - G)
+chk("rebuild", "t2 from the K0a rows", t2_re, tab["t2"])
+chk("rebuild", "s2 from the K0a rows", s2_re, tab["s2"])
+chk("rebuild", "number of objects", NT, tab["n_objects"])
+for key, r in tab["rows"].items():
+    lst = cats[r["category"]]
+    ys = [math.log(float(o["d_true"]) / float(o["d_eff"])) for o in lst]
+    n = len(lst)
+    w = n * t2_re / (n * t2_re + s2_re)
+    d_s = float(lst[0]["d_eff"])
+    chk("rebuild", key + " n", n, r["n"])
+    chk("rebuild", key + " d_row", math.exp(sum(math.log(float(o["d_true"])) for o in lst) / n), r["d_row"])
+    chk("rebuild", key + " d_s", d_s, r["d_s"])
+    chk("rebuild", key + " m", sum(ys) / n, r["m"])
+    chk("rebuild", key + " w", w, r["w"])
+    chk("rebuild", key + " d_shrunk", d_s * math.exp(w * sum(ys) / n), r["d_shrunk"])
 
 # ======================================================================================== 6. ranges on the DEV rows
 vol = rd(K3 / "dev_volume_logerr.csv")
