@@ -368,6 +368,10 @@ for Xe, blk in ALL["dsh"].items():
     for p in prim:
         cats[p["category"]].append(p)
     chk(f"alldata Dsh({Xe}): number of categories", len(blk["rows"]), len(cats))
+    chk(f"alldata Dsh({Xe}): n_categories field", blk["n_categories"], len(cats))
+    chk(f"alldata Dsh({Xe}): sd between", blk["sd_between"], math.sqrt(v[0]))
+    chk(f"alldata Dsh({Xe}): sd within", blk["sd_within"], math.sqrt(v[1]))
+    wlist = []
     for row in blk["rows"]:
         lst = cats[row["category"]]
         n = len(lst)
@@ -379,6 +383,18 @@ for Xe, blk in ALL["dsh"].items():
         chk(f"alldata Dsh({Xe}): X density", row["X_density"], xd)
         chk(f"alldata Dsh({Xe}): w", row["w"], w)
         chk(f"alldata Dsh({Xe}): shrunk density", row["shrunk_density"], xd * math.exp(w * m))
+        wlist.append(w)
+    chk(f"alldata Dsh({Xe}): w minimum", blk["w_min"], min(wlist))
+    chk(f"alldata Dsh({Xe}): w median", blk["w_median"], statistics.median(wlist))
+    chk(f"alldata Dsh({Xe}): w maximum", blk["w_max"], max(wlist))
+
+# ------------------------------------------------------------------------------------------------------------------------ word lists of selection.json
+for proto, key in (("NEW", "words_new_food"), ("SEEN", "words_seen_food")):
+    for wd in ("BETTER", "WORSE", "DISAGREE", "NO RESOLVABLE DIFFERENCE"):
+        want = [e for e in CAND if pair_by[(proto, e, "S", "primary")]["word"] == wd]
+        chk(f"selection: {key} list {wd}", ",".join(SEL[key][wd]), ",".join(want))
+for e, wd in SEL["words_seen_food_measured_and_reference"].items():
+    chk("selection: word of the reference and measured-row estimators under SEEN FOOD", wd, pair_by[("SEEN", e, "S", "primary")]["word"])
 
 # ------------------------------------------------------------------------------------------------------------------------ report
 tot = sum(v[0] for v in checks.values())

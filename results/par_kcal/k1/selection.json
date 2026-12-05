@@ -264,6 +264,28 @@
   }
  ],
  "better": [],
+ "words_new_food": {
+  "BETTER": [],
+  "WORSE": [
+   "K",
+   "Mk",
+   "Mg",
+   "C0",
+   "C1a",
+   "C1k",
+   "C1g",
+   "Bsc"
+  ],
+  "DISAGREE": [
+   "Sk"
+  ],
+  "NO RESOLVABLE DIFFERENCE": [
+   "Gsc",
+   "Sg",
+   "W",
+   "Bsm"
+  ]
+ },
  "dsh": {
   "X": "S",
   "estimator": "Dsh(S)",
@@ -304,6 +326,33 @@
    "reference_F": 1,
    "measured_row_estimators_D_Dsh": 2
   }
+ },
+ "words_seen_food": {
+  "BETTER": [],
+  "WORSE": [
+   "K",
+   "Mk",
+   "C0",
+   "C1a",
+   "C1k",
+   "C1g",
+   "Bsc"
+  ],
+  "DISAGREE": [
+   "Sk"
+  ],
+  "NO RESOLVABLE DIFFERENCE": [
+   "Mg",
+   "Gsc",
+   "Sg",
+   "W",
+   "Bsm"
+  ]
+ },
+ "words_seen_food_measured_and_reference": {
+  "F": "BETTER",
+  "D(S)": "BETTER",
+  "Dsh(S)": "BETTER"
  },
  "diagnostics_not_counted": [
   "C0o",

@@ -169,6 +169,9 @@ Estimators compared with S: 13. BETTER than S: none. Result for foods without a 
 | C1a | 27.8 | 1 | 17.2 [10.8, 22.0] | 16.0 [10.7, 23.8] | WORSE |
 | C0 | 36.2 | 0 | 25.6 [6.9, 57.8] | 24.9 [6.6, 53.2] | WORSE |
 
+Words against S under NEW FOOD, 13 comparisons: BETTER 0; WORSE 8 (K, Mk, Mg, C0, C1a, C1k, C1g, Bsc); DISAGREE 1 (Sk); NO RESOLVABLE DIFFERENCE 4 (Gsc, Sg, W, Bsm).
+Words against S under SEEN FOOD, the same 13 estimators: BETTER 0; WORSE 7 (K, Mk, C0, C1a, C1k, C1g, Bsc); DISAGREE 1 (Sk); NO RESOLVABLE DIFFERENCE 5 (Mg, Gsc, Sg, W, Bsm). Reference F and the measured-row estimators under SEEN FOOD: F BETTER; D(S) BETTER; Dsh(S) BETTER.
+
 Dsh(X) against X under SEEN FOOD, X = S: difference of the medians -4.6 [-7.0, -1.2], median of per-object differences -2.3 [-6.8, -0.9], word BETTER. Dsh(X) is frozen (BETTER) by the A2 criterion.
 
 ## T4 NEW FOOD, by shipped kind: median APE [95% CI], primary objects
@@ -288,3 +291,86 @@ Dsh(X) against X under SEEN FOOD, X = S: difference of the medians -4.6 [-7.0, -
 | all other categories | 114 | 24 | -2.3 [-10.0, 3.4] | 0.6 [-0.6, 2.2] (n=113) | 0.5 [-0.6, 1.3] | -0.1 [-1.3, 1.3] | -1.8 [-9.6, 4.8] | 1.6 [-6.4, 8.3] |
 
 The by-subset tables list the shortlist only (S, the best candidates of the protocol, and under SEEN FOOD F, D and Dsh); every estimator has every cell in `tables.json`.
+
+## T5 Candidate table (not a freeze): the rows Dsh(S) would hold when built from all primary objects
+
+X = S. all 166 primary objects of the development universe, 36 families. Variance of ln(true / X) over all primary objects, one-way random-effects estimate: between families t2 = 0.0216 (sd 0.147), within families s2 = 0.0152 (sd 0.123); w = n t2 / (n t2 + s2) runs from 0.587 to 0.919 (median 0.877) over 36 categories. Densities in g/mL; m = mean of ln(true / X) over the category's objects; shrunk density = X exp(w m).
+
+| category | name | n | geometric-mean true density | X density | m | w | shrunk density |
+|---|---|---|---|---|---|---|---|
+| Apple | apple | 6 | 0.849 | 0.850 | -0.001 | 0.895 | 0.849 |
+| Banana | banana | 7 | 0.954 | 0.980 | -0.027 | 0.909 | 0.956 |
+| Breaded_Fish | breaded fish | 7 | 0.758 | 0.739 | 0.025 | 0.909 | 0.756 |
+| Broccoli | broccoli | 7 | 0.593 | 0.659 | -0.106 | 0.909 | 0.598 |
+| Burger | burger | 5 | 0.519 | 0.571 | -0.096 | 0.877 | 0.525 |
+| Cake | cake | 4 | 0.676 | 0.415 | 0.488 | 0.851 | 0.628 |
+| Carrot | carrot | 4 | 1.008 | 1.050 | -0.041 | 0.851 | 1.014 |
+| Cinnamon_Roll | cinnamon roll | 6 | 0.391 | 0.433 | -0.102 | 0.895 | 0.395 |
+| Cookies | cookies | 5 | 0.765 | 0.600 | 0.243 | 0.877 | 0.742 |
+| Corn dog | corn dog | 5 | 0.687 | 0.800 | -0.152 | 0.877 | 0.700 |
+| Crab cake | crab cake | 4 | 0.797 | 1.000 | -0.227 | 0.851 | 0.825 |
+| Croissant | croissant | 4 | 0.267 | 0.250 | 0.067 | 0.851 | 0.265 |
+| Doughnut | doughnut | 6 | 0.434 | 0.433 | 0.002 | 0.895 | 0.434 |
+| Falafel | falafel | 4 | 0.884 | 0.800 | 0.100 | 0.851 | 0.871 |
+| Kiwi | kiwi | 4 | 1.010 | 1.000 | 0.010 | 0.851 | 1.008 |
+| Lasagna | lasagna | 1 | 0.853 | 0.955 | -0.112 | 0.587 | 0.894 |
+| Lobster | lobster | 2 | 0.611 | 0.571 | 0.067 | 0.740 | 0.600 |
+| Mango | mango | 5 | 0.981 | 1.000 | -0.019 | 0.877 | 0.983 |
+| Meatloaf | meatloaf | 5 | 1.085 | 0.922 | 0.163 | 0.877 | 1.064 |
+| Melons | melons | 6 | 0.884 | 0.676 | 0.269 | 0.895 | 0.860 |
+| Muffin | muffin | 5 | 0.539 | 0.400 | 0.299 | 0.877 | 0.520 |
+| Omelet | omelet | 7 | 0.904 | 0.930 | -0.029 | 0.909 | 0.906 |
+| Onion | onion | 3 | 0.919 | 0.676 | 0.307 | 0.810 | 0.867 |
+| Pancake | pancake | 5 | 0.521 | 0.433 | 0.185 | 0.877 | 0.509 |
+| Pasta_mixed_dishes | pasta mixed dishes | 2 | 0.800 | 0.675 | 0.170 | 0.740 | 0.765 |
+| Pie | pie | 6 | 0.810 | 0.790 | 0.026 | 0.895 | 0.808 |
+| Pizza | pizza | 3 | 0.523 | 0.550 | -0.050 | 0.810 | 0.528 |
+| Salmon_Grill | salmon grill | 8 | 1.062 | 0.913 | 0.151 | 0.919 | 1.049 |
+| Sausages | sausages | 3 | 1.073 | 1.000 | 0.070 | 0.810 | 1.059 |
+| Strawberry | strawberry | 3 | 0.878 | 0.609 | 0.365 | 0.810 | 0.819 |
+| Sweet Potato | sweet potato | 3 | 1.060 | 1.100 | -0.037 | 0.810 | 1.067 |
+| Tofu | tofu | 4 | 0.892 | 1.048 | -0.161 | 0.851 | 0.914 |
+| Tomato_slice | tomato slice | 4 | 1.013 | 0.761 | 0.286 | 0.851 | 0.971 |
+| Tortilla | tortilla | 2 | 0.442 | 0.500 | -0.124 | 0.740 | 0.456 |
+| Waffle | waffle | 6 | 0.464 | 0.433 | 0.069 | 0.895 | 0.461 |
+| Yeast_bread | yeast bread | 5 | 0.324 | 0.280 | 0.145 | 0.877 | 0.318 |
+
+## T6 Class factors fitted on all primary families (candidate, not a freeze)
+
+K = 0.805 g/mL; C1a factor = 0.738. A class with fewer than 5 families is not used (the estimator backs off to K, or to the all-family factor).
+
+| estimator | class | n families | median | used |
+|---|---|---|---|---|
+| Mk | pieces | 21 | 0.593 | yes |
+| Mk | pile | 4 | 0.827 | no (back-off) |
+| Mk | puree | 1 | 0.904 | no (back-off) |
+| Mk | single | 7 | 1.008 | yes |
+| Mk | solid | 3 | 1.062 | no (back-off) |
+| Mg | 2 | 8 | 0.778 | yes |
+| Mg | 3 | 1 | 0.904 | no (back-off) |
+| Mg | 4 | 2 | 0.888 | no (back-off) |
+| Mg | 5 | 13 | 0.521 | yes |
+| Mg | 6 | 6 | 0.919 | yes |
+| Mg | 7 | 6 | 0.964 | yes |
+| C1k | pieces | 21 | 0.573 | yes |
+| C1k | pile | 4 | 0.741 | no (back-off) |
+| C1k | puree | 1 | 0.876 | no (back-off) |
+| C1k | single | 7 | 0.950 | yes |
+| C1k | solid | 3 | 1.014 | no (back-off) |
+| C1g | 2 | 8 | 0.738 | yes |
+| C1g | 3 | 1 | 0.876 | no (back-off) |
+| C1g | 4 | 2 | 0.836 | no (back-off) |
+| C1g | 5 | 13 | 0.432 | yes |
+| C1g | 6 | 6 | 0.860 | yes |
+| C1g | 7 | 6 | 0.927 | yes |
+| Sk | pieces | 21 | 1.069 | yes |
+| Sk | pile | 4 | 1.127 | no (back-off) |
+| Sk | puree | 1 | 0.972 | no (back-off) |
+| Sk | single | 7 | 0.981 | yes |
+| Sk | solid | 3 | 1.162 | no (back-off) |
+| Sg | 2 | 8 | 1.047 | yes |
+| Sg | 3 | 1 | 0.972 | no (back-off) |
+| Sg | 4 | 2 | 0.978 | no (back-off) |
+| Sg | 5 | 13 | 1.069 | yes |
+| Sg | 6 | 6 | 1.004 | yes |
+| Sg | 7 | 6 | 1.074 | yes |

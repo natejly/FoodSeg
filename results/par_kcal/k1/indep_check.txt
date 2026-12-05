@@ -11,11 +11,17 @@ K1 independent check: 184 objects (166 primary), 7544 rows of pred.csv, 1230 cel
   alldata Dsh(S): X density: 36 checked, 0 mismatched
   alldata Dsh(S): geometric mean true density: 36 checked, 0 mismatched
   alldata Dsh(S): n: 36 checked, 0 mismatched
+  alldata Dsh(S): n_categories field: 1 checked, 0 mismatched
   alldata Dsh(S): number of categories: 1 checked, 0 mismatched
   alldata Dsh(S): s2: 1 checked, 0 mismatched
+  alldata Dsh(S): sd between: 1 checked, 0 mismatched
+  alldata Dsh(S): sd within: 1 checked, 0 mismatched
   alldata Dsh(S): shrunk density: 36 checked, 0 mismatched
   alldata Dsh(S): t2: 1 checked, 0 mismatched
   alldata Dsh(S): w: 36 checked, 0 mismatched
+  alldata Dsh(S): w maximum: 1 checked, 0 mismatched
+  alldata Dsh(S): w median: 1 checked, 0 mismatched
+  alldata Dsh(S): w minimum: 1 checked, 0 mismatched
   alldata: C1a factor: 1 checked, 0 mismatched
   alldata: C1g class family count: 6 checked, 0 mismatched
   alldata: C1g class median: 6 checked, 0 mismatched
@@ -46,4 +52,13 @@ K1 independent check: 184 objects (166 primary), 7544 rows of pred.csv, 1230 cel
   selection: X: 1 checked, 0 mismatched
   selection: X in tables.json: 1 checked, 0 mismatched
   selection: number of candidates compared: 1 checked, 0 mismatched
-TOTAL: 55129 checks, 0 mismatches at tolerance 1e-09
+  selection: word of the reference and measured-row estimators under SEEN FOOD: 3 checked, 0 mismatched
+  selection: words_new_food list BETTER: 1 checked, 0 mismatched
+  selection: words_new_food list DISAGREE: 1 checked, 0 mismatched
+  selection: words_new_food list NO RESOLVABLE DIFFERENCE: 1 checked, 0 mismatched
+  selection: words_new_food list WORSE: 1 checked, 0 mismatched
+  selection: words_seen_food list BETTER: 1 checked, 0 mismatched
+  selection: words_seen_food list DISAGREE: 1 checked, 0 mismatched
+  selection: words_seen_food list NO RESOLVABLE DIFFERENCE: 1 checked, 0 mismatched
+  selection: words_seen_food list WORSE: 1 checked, 0 mismatched
+TOTAL: 55146 checks, 0 mismatches at tolerance 1e-09

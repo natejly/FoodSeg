@@ -440,7 +440,16 @@ def apply_rule(paired_new, score, nconst):
                      "word": p["word"]})
     better = [r for r in rows if r["word"] == "BETTER"]
     X = "S" if not better else min(better, key=lambda r: (r["median_ape"], r["fitted_constants"], r["estimator"]))["estimator"]
-    return {"X": X, "n_candidates_compared": len(CANDIDATES), "candidates": rows, "better": [r["estimator"] for r in sorted(better, key=lambda r: r["median_ape"])]}
+    return {"X": X, "n_candidates_compared": len(CANDIDATES), "candidates": rows, "better": [r["estimator"] for r in sorted(better, key=lambda r: r["median_ape"])],
+            "words_new_food": words_by(rows)}
+
+
+WORDS = ("BETTER", "WORSE", "DISAGREE", "NO RESOLVABLE DIFFERENCE")
+
+
+def words_by(rows):
+    """{word: [estimators in the order of CANDIDATES]} from rows that carry 'estimator' and 'word'."""
+    return {w: [r["estimator"] for r in rows if r["word"] == w] for w in WORDS}
 
 
 # ======================================================================= all-data table (candidate, not a freeze) =========================
@@ -473,7 +482,9 @@ def build_alldata(prim, Xs):
             gmean = math.exp(sum(math.log(o["d_true"]) for o in lst) / n)
             rows.append({"category": cat, "family": lst[0]["family"], "name": lst[0]["name"], "n": n, "gm_true_density": gmean, "X_density": xd, "m_ln_true_over_X": m,
                          "w": w, "shrunk_density": xd * math.exp(w * m)})
-        out["dsh"][X] = {"X": X, "t2": vc[0] if vc else None, "s2": vc[1] if vc else None, "rows": rows}
+        ws = sorted(r["w"] for r in rows)
+        out["dsh"][X] = {"X": X, "t2": vc[0] if vc else None, "s2": vc[1] if vc else None, "sd_between": math.sqrt(vc[0]) if vc else None,
+                         "sd_within": math.sqrt(vc[1]) if vc else None, "n_categories": len(rows), "w_min": ws[0], "w_median": float(np.median(ws)), "w_max": ws[-1], "rows": rows}
     return out
 
 
@@ -660,6 +671,12 @@ def render(ctx):
     for r in sorted(sel["candidates"], key=lambda r: r["median_ape"]):
         dm, md = r["diff_median"], r["median_of_diffs"]
         L.append(f"| {r['estimator']} | {fmt(r['median_ape'])} | {r['fitted_constants']} | {fmt(dm['point'])} [{fmt(dm['ci'][0])}, {fmt(dm['ci'][1])}] | {fmt(md['point'])} [{fmt(md['ci'][0])}, {fmt(md['ci'][1])}] | {r['word']} |")
+    def _w(ws):
+        return "; ".join(f"{w} {len(v)}" + (f" ({', '.join(v)})" if v else "") for w, v in ws.items())
+    nc = sel["n_candidates_compared"]
+    L += ["", f"Words against S under NEW FOOD, {nc} comparisons: {_w(sel['words_new_food'])}.",
+          f"Words against S under SEEN FOOD, the same {nc} estimators: {_w(sel['words_seen_food'])}. Reference F and the measured-row estimators under SEEN FOOD: "
+          f"{'; '.join(f'{e} {w}' for e, w in sel['words_seen_food_measured_and_reference'].items())}."]
     d = sel["dsh"]
     L += ["", f"Dsh(X) against X under SEEN FOOD, X = {X}: difference of the medians {fmt(d['diff_median']['point'])} [{fmt(d['diff_median']['ci'][0])}, {fmt(d['diff_median']['ci'][1])}], "
           f"median of per-object differences {fmt(d['median_of_diffs']['point'])} [{fmt(d['median_of_diffs']['ci'][0])}, {fmt(d['median_of_diffs']['ci'][1])}], word {d['word']}. "
@@ -671,6 +688,26 @@ def render(ctx):
             L += compact(f"T4 {tag}, by {tname}: median APE [95% CI], primary objects", proto, table, short, "median_ape", cell_idx, specs)
             L += compact(f"T4 {tag}, by {tname}: median signed error [95% CI], primary objects", proto, table, short, "median_signed", cell_idx, specs)
     L += ["The by-subset tables list the shortlist only (S, the best candidates of the protocol, and under SEEN FOOD F, D and Dsh); every estimator has every cell in `tables.json`.", ""]
+    A = ctx["alldata"]
+    for Xn, blk in A["dsh"].items():
+        L += [f"## T5 Candidate table (not a freeze): the rows Dsh({Xn}) would hold when built from all primary objects", "",
+              f"X = {Xn}. {A['built_from']}. Variance of ln(true / X) over all primary objects, one-way random-effects estimate: between families t2 = {fmt(blk['t2'], 4)} "
+              f"(sd {fmt(blk['sd_between'], 3)}), within families s2 = {fmt(blk['s2'], 4)} (sd {fmt(blk['sd_within'], 3)}); w = n t2 / (n t2 + s2) runs from {fmt(blk['w_min'], 3)} "
+              f"to {fmt(blk['w_max'], 3)} (median {fmt(blk['w_median'], 3)}) over {blk['n_categories']} categories. Densities in g/mL; m = mean of ln(true / X) over the "
+              "category's objects; shrunk density = X exp(w m).", "",
+              "| category | name | n | geometric-mean true density | X density | m | w | shrunk density |", "|---|---|---|---|---|---|---|---|"]
+        for r in blk["rows"]:
+            L.append(f"| {r['category']} | {r['name']} | {r['n']} | {fmt(r['gm_true_density'], 3)} | {fmt(r['X_density'], 3)} | {fmt(r['m_ln_true_over_X'], 3)} | "
+                     f"{fmt(r['w'], 3)} | {fmt(r['shrunk_density'], 3)} |")
+        L.append("")
+    cf = A["class_factors"]
+    L += ["## T6 Class factors fitted on all primary families (candidate, not a freeze)", "",
+          f"K = {fmt(cf['K'], 3)} g/mL; C1a factor = {fmt(cf['C1a'], 3)}. A class with fewer than {MIN_FAM} families is not used (the estimator backs off to K, or to the all-family factor).", "",
+          "| estimator | class | n families | median | used |", "|---|---|---|---|---|"]
+    for est in ("Mk", "Mg", "C1k", "C1g", "Sk", "Sg"):
+        for c, dd in cf[est]["classes"].items():
+            L.append(f"| {est} | {c} | {dd['n_families']} | {fmt(dd['median'], 3)} | {'yes' if dd['used'] else 'no (back-off)'} |")
+    L.append("")
     return "\n".join(L)
 
 
@@ -774,6 +811,9 @@ def run(out: Path = OUT_DIR, B: int = B_BOOT) -> dict:
                 "own_composition_diagnostics": sum(e in DIAGNOSTIC for e in es), "reference_F": int("F" in es),
                 "measured_row_estimators_D_Dsh": sum(e.startswith("D(") or e.startswith("Dsh(") for e in es)}
     selection["n_estimators_scored"] = {"NEW": _count("NEW"), "SEEN": _count("SEEN")}
+    seen_rows = [{"estimator": e, "word": pair_idx[("SEEN", e, "S", "primary")]["word"]} for e in CANDIDATES]
+    selection["words_seen_food"] = words_by(seen_rows)
+    selection["words_seen_food_measured_and_reference"] = {e: pair_idx[("SEEN", e, "S", "primary")]["word"] for e in ["F", "D(S)", "Dsh(S)"] + ([f"D({X})", f"Dsh({X})"] if X != "S" else [])}
     selection["diagnostics_not_counted"] = DIAGNOSTIC
     # shortlists for the by-subset tables: S and the best candidates of the protocol
     def best(proto, n):
@@ -786,7 +826,7 @@ def run(out: Path = OUT_DIR, B: int = B_BOOT) -> dict:
                        "one-way random-effects estimates of ln(true / X) over all primary objects. The freeze, if any, is a dated section of the document.")
     gates = build_gates(objs, dens, cell_idx, folds, u, B)
     ctx = {"cell_idx": cell_idx, "pair_idx": pair_idx, "selection": selection, "gates": gates, "specs": specs, "B": B, "nconst": dict(nconst, **{"D(X)": "-", "Dsh(X)": "-"}),
-           "short_new": short_new, "short_seen": short_seen}
+           "short_new": short_new, "short_seen": short_seen, "alldata": alldata}
     _write_pred(objs, dens, scores, out / "pred.csv")
     meta = {e: {"description": DESC.get(e, DESC["D(X)"] if e.startswith("D(") else DESC["Dsh(X)"]), "fitted_constants": nconst.get(e), "in_selection": e in CANDIDATES} for e in dict.fromkeys(k[1] for k in scores)}
     (out / "tables.json").write_text(json.dumps({"seed": SEED, "B": B, "X": X, "estimators": meta, "shortlists": {"NEW": short_new, "SEEN": short_seen}, "cells": cells, "paired": pairs}, indent=1) + "\n")
