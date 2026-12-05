@@ -155,11 +155,11 @@ def gate_real(runs: Path, cells_csv: Path, knob: str = "stock") -> dict:
     for (scan, item), r in pub.items():
         got = {}
         for mode in ("auto", "carve"):
-            f = Path(runs) / f"{scan}__nall_p0_{mode}__{knob}.json"
-            if not f.exists():
+            fs = sorted(Path(runs).glob(f"{scan}*__nall_p0_{mode}__{knob}.json"))                 # the run files are named <scan dir name>__..., the committed cells carry the short scan id
+            if not fs:
                 out["missing"].append(f"{scan} {mode}")
                 continue
-            j = json.loads(f.read_text())
+            j = json.loads(fs[0].read_text())
             if "error" in j:
                 out["missing"].append(f"{scan} {mode}: {j['error'][:80]}")
                 continue

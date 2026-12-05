@@ -285,9 +285,9 @@ def test_select_with_and_without_the_real_cell_guard(tmp_path):
     def write(knob, ratio):
         for (scan, item, truth), r in zip([("a", "kiwi", 100.0), ("a", "potato", 200.0), ("b", "kiwi", 100.0), ("b", "potato", 200.0)], ratio):
             for mode in ("auto", "carve"):
-                (runs / f"{scan}__nall_p0_{mode}__{knob}.json").parent.mkdir(exist_ok=True)
+                (runs / f"{scan}_scan__nall_p0_{mode}__{knob}.json").parent.mkdir(exist_ok=True)      # the files carry the scan directory name, the cells table the short id
                 j = {"items": []}
-                f = runs / f"{scan}__nall_p0_{mode}__{knob}.json"
+                f = runs / f"{scan}_scan__nall_p0_{mode}__{knob}.json"
                 if f.exists():
                     j = json.loads(f.read_text())
                 j["items"].append({"name": item, "volume_ml": truth * r, "volume_plane_ml": truth * r})

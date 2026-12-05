@@ -577,11 +577,11 @@ def real_apes(runs_dir: Path, cells_csv: Path, knob: str) -> pd.DataFrame:
     for _, r in pub.iterrows():
         got = {}
         for mode in ("auto", "carve"):
-            f = Path(runs_dir) / f"{r['scan']}__nall_p0_{mode}__{knob}.json"
-            if not f.exists():
+            fs = sorted(Path(runs_dir).glob(f"{r['scan']}*__nall_p0_{mode}__{knob}.json"))
+            if not fs:
                 got = None
                 break
-            j = json.loads(f.read_text())
+            j = json.loads(fs[0].read_text())
             if "error" in j:
                 got = None
                 break
