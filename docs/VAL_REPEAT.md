@@ -1,8 +1,8 @@
 # VAL repeat captures: two more low-ring (T2) captures of each of the 95 validation plate scenes
 
-Status (2026-12-04, 17:05 CST = 18:05 EST, the production run is finished): section 1 (the definition of a repeat scan) was written and committed BEFORE any repeat was rendered (the commit that introduces this file contains no render, no result and no GPU job); sections 2 and later
+Status (2026-12-04, 22:20 CST = 23:20 EST, the pipeline has run on the repeats and the consensus tables are in section 10): section 1 (the definition of a repeat scan) was written and committed BEFORE any repeat was rendered (the commit that introduces this file contains no render, no result and no GPU job); sections 2 and later
 are appended after the validation and the production run and never edit section 1 (changes get a dated amendment at the end of section 1). Section 2 (validation on two scenes), sections 3-4 (production counts, failures, lists, compute, space, capture-pair statistics) and
-sections 5-7 are complete: **92 of the 95 scenes have three valid T2 captures, 94 have at least two; 4 of the 190 repeats fail (E2_near_plane only).** Section 8 (the consensus rule) is a pre-declaration committed before the pipeline was run on any repeat; section 9 records the pipeline run on the repeats that was started afterwards (2026-12-04 18:15 EST), section 10 (results, consensus tables) is filled when it has finished. Track MAIN/valrep. **Generation and automatic QA only, as of the commit that introduces section 8: no pipeline arm has been run on these scans, no accuracy number exists.** Plates only (owner's rule). Simulated scans only (BlenderProc renders of MetaFood3D meshes, LiDAR profile `iphone_v2`). The validation scenes are NOT sealed (development set);
+sections 5-7 are complete: **92 of the 95 scenes have three valid T2 captures, 94 have at least two; 4 of the 190 repeats fail (E2_near_plane only).** Section 8 (the consensus rule) is a pre-declaration committed before the pipeline was run on any repeat; section 9 records the pipeline run on the repeats (started 2026-12-04 18:15 EST, finished 22:56 EST: all 213 job records COMPLETED, 0 crash rows, 3.11 GPU-hours); **section 10 holds the results: on the 92 three-capture scenes the median per-item volume APE of FROZEN1 (automatic order) is 8.55 % [7.37, 9.37] for the three-capture consensus against 9.32 % [8.03, 10.38] for the existing capture alone, paired difference -0.77 points [-1.66, +0.04]; the declared answer to the 10 % question (8.3) is "yes", and since the single capture was already below 10 % in the point estimate, the paired contrast (an interval that includes zero) is the finding.** Track MAIN/valrep. As of the commit that introduces section 8 no pipeline arm had been run on these scans and no accuracy number existed. Plates only (owner's rule). Simulated scans only (BlenderProc renders of MetaFood3D meshes, LiDAR profile `iphone_v2`). The validation scenes are NOT sealed (development set; nothing here is a test result);
 nothing of the sealed CONFIRM set (`$S/frozen/confirm`, `$S/confirmcap`, any CONFIRM scene, any file listed under `files` in `results/confirm/sealed/SEAL.json`) is read or written.
 
 Why: the design study (`docs/AGENT_SYSTEM_DESIGN.md` section 4, `results/agentdesign/volume_where.md`) estimates that a consensus over three scans of one plate would bring the simulated median per-item error from about 10.0 %
@@ -207,8 +207,8 @@ seed is in `provenance.valrep.scene_seed`): the harness reconstruction of the tr
 
 All cluster commands use the one ssh form of CLAUDE.md (`ssh -o BatchMode=yes -o ControlMaster=no -o ControlPath=~/.ssh/cm/%r@%h:%p bouchet '<cmds>'`; while a `cluster_wait.sh` runs, put `flock /tmp/cluster_wait_ssh.lock` in front of ad-hoc ssh calls); no python on the login node (every python step is a Slurm job); `S=/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36`.
 ```
-# unit tests (no cluster data needed; 27 tests)
-cd pipeline && PYTHONPATH=..:. python -m pytest tests/test_valrep.py tests/test_valcap.py tests/test_confirmcap.py tests/test_lowring.py
+# unit tests (no cluster data needed; tests/test_valrep.py 27 tests, tests/test_valrep_consensus.py 11 tests: 38 together, run 2026-12-04)
+cd pipeline && PYTHONPATH=..:. python -m pytest tests/test_valrep.py tests/test_valrep_consensus.py tests/test_valcap.py tests/test_confirmcap.py tests/test_lowring.py
 # deploy a COMMITTED state (from the repo root of the worktree; prints $S/valrep/code_<sha8>); the renders of the validation used code_8f887579, the production controller and its render arrays code_bb7a453d, the validation analysis code_f2002753 / code_bd420029 (the render path is identical in all of them; they differ in post-processing and validation code only)
 bash scripts/bouchet/vrep_deploy.sh HEAD
 # CPU replay of every (scene, repeat) pair, nothing rendered (about 50 min for 190 pairs on 8 tasks), then the camera-gate / spec-equality / claim-time check of the composed specs (-> $S/valrep/dry/drycheck.json)
@@ -232,12 +232,21 @@ NORENDER=1 NSHARD=8 bash $CODE/scripts/bouchet/vrep_chain.sh          # qagate a
 bash scripts/bouchet/vrep_fetch.sh
 # space: du -sh $S/valrep/rep2/scans ...; the raw frames (about 0.36 GB per capture) were only needed to re-finalize / make sensor variants: deleted on 2026-12-04 after the QA (section 3.4, 67.4 GiB freed; was
 #   rm -rf $S/valrep/rep2/raw $S/valrep/rep3/raw); a new finalize or sensor variant of a repeat now needs a re-render
+# the pipeline on the repeats (section 9; job-name prefix vrs_; roots $S/valrep/pipe/rep{2,3} and rep{2,3}_m): deploy a committed state (the run used cf1d6bec), submit the chain (login node, bash only; DRY=1 prints the submissions only),
+# ONE wait (exit 4 = re-issue the same command), fetch the small result files (GPU-hours, crash rows, row counts)
+bash scripts/bouchet/vrs_deploy.sh <commit>                                    # -> $S/valrep/pcode_<sha8>
+bash $CODE/scripts/bouchet/vrs_all.sh $CODE
+bash scripts/tools/cluster_wait.sh --prefix vrs_ --marker $S/valrep/pipe/DONE
+bash scripts/bouchet/vrs_fetch.sh results/valrep/pipe
+# the consensus tables (section 10; CPU only, from the repo root; script commit 63c138eb, committed before it was run on a real row, exploratory tail block added in 42799496; then scripts/valrep_consensus_check.py)
+PYTHONPATH=pipeline:. python3 -m eval.valrep_consensus --existing results/frozen/val --rep2 results/valrep/pipe/rep2 --rep3 results/valrep/pipe/rep3 \
+    --rep2-m results/valrep/pipe/rep2_m --rep3-m results/valrep/pipe/rep3_m --lists results/valrep --out results/valrep/consensus      # -> consensus.{md,json}, consensus_items.csv, consensus_scenes.csv
 ```
 Where things are on the cluster: captures `$S/valrep/rep{2,3}/{specs,scans}/<sid>` (`raw/` deleted, section 3.4), QA `$S/valrep/qa/rep{2,3}/<sid>.json` and `$S/valrep/qa_gate/rep{2,3}/`, lists `$S/valrep/lists/`, dry run `$S/valrep/dry`, validation `$S/valrep/valcheck` (control scans) and `$S/valrep/valdir`, controller log `$S/valrep/ctl/ctl.log`, render account `$S/valrep/state/render_times.tsv`, code `$S/valrep/code_<sha8>`, STATUS `$S/valrep/STATUS.md`.
 
 ## 7. Not verified / limits
 
-* As of the commit of section 8 no pipeline arm had been run on the repeats (no segmentation, volume, naming or correction number existed for them); the run is recorded in section 9. Whether the repeats make the per-item errors as independent as the variance arithmetic assumes is exactly what the consensus comparison of section 8 measures.
+* As of the commit of section 8 no pipeline arm had been run on the repeats (no segmentation, volume, naming or correction number existed for them); the run is recorded in section 9 and its results in section 10. Whether the repeats make the per-item errors as independent as the variance arithmetic assumes is what the consensus comparison of section 8 measured: the signed per-item volume errors of two captures of FROZEN1 (automatic order) correlate at r = 0.25 to 0.45 (section 10.5), so they are not independent, and the gain of the median of three (-0.77 points of median APE, interval [-1.66, +0.04]) is of the size the design study's arithmetic predicted (about -0.9) without being established at the 95 % level.
 * The repeats hold the device and the scan-wide habits of the person by design (1.2, 1.3); real repeats vary in those too. Nothing in the data says how much; the construction is the conservative one for the consensus question and says nothing about real LiDAR, tracker or segmentation behaviour.
 * The Cycles seed is not exposed by the sealed `render.py`: the Monte Carlo noise of a frame is decorrelated between captures only through the different camera poses.
 * Render GPU differs between captures in part of the scenes (the existing T2 and stock captures were rendered on H100 and RTX PRO 6000; the repeats on whatever the queue gave); whether RGB differences depend on the GPU pair was not examined (as in docs/VAL_CAPTURE.md section 3).
@@ -260,7 +269,7 @@ Where things are on the cluster: captures `$S/valrep/rep{2,3}/{specs,scans}/<sid
 
 **8.6 Amendment (2026-12-04 17:19 CST = 18:19 EST; no pipeline result of any capture had been produced or opened; the pipeline jobs on the repeats were still in their first stage).** In 8.1 the gloss "`V_hat` the volume of the predicted item matched to it with its absorbed fragments" was wrong: in the scorer's per-item rows (`eval.kcal_e2e_plated.arm_values`) `V_hat` is the volume of the matched predicted item ALONE (`volume_ml`), and the per-item APE is 100 |`V_hat` - `V_g`| / `V_g`; absorbed fragments and extras enter only the per-plate totals (rows + absorbed fragments + extras), as 8.1 already says for the plate kcal. The rule itself is unchanged: the consensus is the median of the scorer's own `V_hat` column (and of `pred_mass_g` / the per-plate predicted total for mass and kcal), the error is the scorer's formula.
 
-## 9. Pipeline runs on the repeats (started 2026-12-04 18:15 EST = 17:15 CST, after section 8 was committed; results are section 10, not yet filled)
+## 9. Pipeline runs on the repeats (started 2026-12-04 18:15 EST = 17:15 CST, after section 8 was committed; finished 22:56 EST = 21:56 CST; results are section 10)
 
 * **Code identity.** Deployment `$S/valrep/pcode_cf1d6bec` (`git archive` of commit cf1d6bec, the data tree of the sealed deployment, the two documents SEAL.json hashes taken from the sealed commit c07844f3): both verify jobs (35750406 for rep2, 35750420 for rep3) printed `seal verified (810 files)` (`python -m eval.frozen_config verify`), so the frozen runner, scorer and `eval.famm_run` run unchanged. New wrapper files, copies of MAIN/valdev's `vfz_*` with the paths under `$S/valrep/pipe`: `scripts/bouchet/vrs_{deploy.sh,all.sh,cpu.sbatch,gpu.sbatch,py.sbatch,done.sh,fetch.sh}`.
 * **What runs.** Only the arms that use the low-ring capture (section 8.5): CAP and FROZEN1 in the automatic order and their family-M versions, on rep2 (93 scenes, 371 scored GT items: `val_plates_rep2_ok.txt`) and rep3 (93 scenes, 372 items: `val_plates_rep3_ok.txt`); `valdev_prep check` (scan layout, 32 frames, per-frame GT masks, GT identical to the stock capture's, every item in the metadata) passed for both. T2 only (T0.txt holds the stock scans of the same scenes only because the scorer reads both lists). The existing capture's scores are MAIN/valdev's (`results/frozen/val`), not re-run.
@@ -268,3 +277,135 @@ Where things are on the cluster: captures `$S/valrep/rep{2,3}/{specs,scans}/<sid
 * **GPU.** 8 GPU jobs (gpu_a, gpu_b, kfb, mprice per repeat), pinned to `gpu_h200`, the GPU type of the existing T2 capture's GPU stages (valdev: gpu_a 1 h 08 min, gpu_b 37 min, kfb 3 min on H200), `--nice=1000` behind every other track's jobs; plan about 4.1 GPU-h, budget 10 GPU-h (time limits sum to 9.0).
 * **Same names, same prices.** The kcal fallback cache of each repeat root starts as a copy of the existing capture's (`$S/valdev/main/kcal_cache.json`, read-only access, its sha256 in `kcal_cache_seed.sha256`), so a name priced there is priced identically; a name new to a repeat is asked of the shipped LLM fallback in the kfb stage.
 
+
+## 10. Results: the pipeline on the repeats and the consensus tables (2026-12-04)
+
+**Provenance.** Every number below is produced by `pipeline/eval/valrep_consensus.py` (commit 63c138eb, committed together with its unit tests BEFORE it was run on any real row; B = 10 000; the scorer's `boot1` / `boot2` imported unchanged; after the first run had been read, ONE exploratory block was added to it, the tail statistics of the between-capture SD of section 10.5, commit 42799496, which changes no pre-declared number: the two `consensus.json` files differ only by the added keys) from committed row files: capture 1 = `results/frozen/val` (MAIN/valdev, commit a8683386; its scores were not re-run, and its 95-scene medians agree with docs/VAL_DEV_TABLE.md: FROZEN1 9.6 %, CAP 10.2 %, family M 10.0 % and 10.8 %), captures 2 and 3 = `results/valrep/pipe/rep{2,3}` and `rep{2,3}_m` (fetched by `scripts/bouchet/vrs_fetch.sh`). Outputs in `results/valrep/consensus/`: `consensus.md` (every table), `consensus.json` (every number, the 148 checks, the sha256 of the inputs), `consensus_items.csv` (1524 rows = 4 rows x 381 items: `V_hat` of each capture, the three errors, the consensus), `consensus_scenes.csv` (380 rows: per-plate kcal), `indep_check.txt`. Before any table was written the script asserted 148 checks: the list counts (92 scenes / 366 items, 94 / 377, 93 / 371, 93 / 372, 95 / 381), a row for every listed scene in every capture it is valid in (and none elsewhere), `V_g`, true mass, true kcal and `kcal_pop` identical across the three captures, both arms and both stage orders, the scorer's `ape` / `signed` equal to the recomputation from `V_hat` and `V_g` in all 12 (capture, arm, order) tables (1e-6), and the collector's volume, mass and per-plate columns equal to the scorer's rows and to their recomputation. `scripts/valrep_consensus_check.py` recomputes 23 volume numbers per row from the raw row files without importing the module (the middle value by `np.sort`; only the scorer's bootstrap is shared) and agrees with `consensus.json` for all four rows (`indep_check.txt`). Nothing here is a test result: the validation scenes are development data, the sealed run was not touched, no file of `results/confirm/sealed/SEAL.json` was edited.
+
+### 10.1 Run accounting
+
+The chain `vrs_` (section 9) was submitted 2026-12-04 18:15 EST and wrote its marker at 22:56 EST: `RESULT=ALL_COMPLETED jobs_not_completed=0`, all 213 sacct records COMPLETED (array tasks included; the 29 job ids of `chain_jobs.txt`, none resubmitted), no infrastructure failure. Both verify jobs printed `seal verified (810 files)`. GPU: 8 jobs (gpu_a, gpu_b, kfb, mprice for each repeat), all on `gpu_h200`, **3.11 GPU-hours** (GPUs x elapsed, sacct: gpu_a 0.98 + 1.50, gpu_b 0.29 + 0.21, kfb 0.04 + 0.03, mprice 0.05 + 0.02), plan 4.1, budget 10. **Crash rows: 0** in all four repeat roots (`rows_scenes.csv`: every scene `ok`, `crash_rows.csv` header only) and 0 in the existing capture (both orders); no `FAIL` line in any gpu, kfb, mid, fin, m or mprice log. Items missed (V_hat = 0; kept in every table): automatic order CAP rep2 2 of 371, family M CAP rep2 2 of 371, family M FROZEN1 rep3 1 of 372, every other (root, arm) 0, the existing capture 0 of 381 in all four rows. Runs flagged `partial` by the collector (at least one item without a kcal value; not a crash) are listed per root in `consensus.md` section 6. The 4 of 190 repeats that failed the QA (E2_near_plane) are not pipeline crashes: they were excluded before the pipeline and define the lists (section 3).
+
+### 10.2 Each capture alone, on the 92 scenes with three valid captures (366 items, the same items in every column)
+
+Median per-item volume APE, % [95 % scene-clustered interval]:
+
+| row | capture 1 (existing) | capture 2 (rep2) | capture 3 (rep3) | consensus (median of three) |
+|---|---|---|---|---|
+| FROZEN1, automatic order | 9.32 [8.03, 10.38] | 9.52 [8.62, 11.13] | 9.46 [8.33, 10.64] | 8.55 [7.37, 9.37] |
+| CAP, automatic order | 9.96 [8.74, 11.39] | 10.55 [9.29, 12.85] | 10.09 [8.92, 11.74] | 9.35 [8.33, 10.64] |
+| FROZEN1, masks first (family M) | 9.57 [7.99, 10.98] | 10.58 [9.10, 12.92] | 9.15 [8.33, 10.19] | 8.56 [7.72, 9.92] |
+| CAP, masks first (family M) | 10.29 [8.72, 11.58] | 11.58 [9.62, 13.86] | 10.08 [8.75, 11.69] | 9.17 [8.01, 10.77] |
+
+The scan-to-scan range of the single-capture median: FROZEN1 automatic 9.32 to 9.52; CAP automatic 9.96 to 10.55; FROZEN1 masks first 9.15 to 10.58; CAP masks first 10.08 to 11.58. The consensus is below each of the three single captures in every row.
+
+Median signed per-item error, % (100 (V_hat / V_g - 1); a miss counts as -100), before (each capture) and after (consensus):
+
+| row | capture 1 | capture 2 | capture 3 | consensus |
+|---|---|---|---|---|
+| FROZEN1, automatic order | +0.88 | +1.23 | +2.43 | +2.32 |
+| CAP, automatic order | +0.27 | -0.34 | +1.41 | +1.34 |
+| FROZEN1, masks first (family M) | +0.51 | +0.73 | +1.54 | +1.19 |
+| CAP, masks first (family M) | -0.43 | -0.48 | +0.35 | -0.05 |
+
+FROZEN1, automatic order: existing capture +0.88 %, consensus +2.32 % (consensus interval [0.45, 4.46]; the existing capture's own interval [-1.82, 2.84]): the consensus does not remove the small common over-estimate; it moves it by +1.4 points.
+
+### 10.3 Primary comparison and the 10 % question (8.2, 8.3)
+
+FROZEN1 (P8a + A1 + A5), automatic order, per-item volume APE, 366 items of 92 scenes, the same items in both columns; statistic: median over items; contrast = consensus minus existing capture (negative = better), `boot2`:
+
+|  | median APE, % [95 % scene-clustered interval] |
+|---|---|
+| existing capture alone (capture 1) | 9.32 [8.03, 10.38] |
+| three-capture consensus (median of three) | 8.55 [7.37, 9.37] |
+| difference, consensus minus existing | -0.77 [-1.66, +0.04], p = 0.0680 |
+
+Median of the item differences +0.000; items improved 134 (36.6 %), worse 101 (27.6 %), tied 131 (35.8 %; tied = the existing capture is the middle value, so the consensus equals it).
+
+**Answer in the words declared in 8.3: yes.** The three-capture consensus median APE (8.55 %) is below 10.0 % and the upper limit of its scene-clustered 95 % interval (9.37 %) is below 10.0 % too. As 8.3 requires it is also stated that **the single capture is already below 10 % on these items in the point estimate** (9.32 %; its own interval [8.03, 10.38] reaches above 10 %, so the same words applied to the existing-capture column would read "below in the point estimate only"), so the answer is then the paired contrast: **-0.77 points [-1.66, +0.04], p = 0.0680**. The consensus lowers the median error by 0.77 points, about the size the design study's arithmetic predicted (10.0 % to 9.1 %, the "Why" paragraph at the top), but the interval includes zero (upper limit +0.04): at the 95 % level the data do not establish a gain over a single capture, and they do not rule one out. All three single captures (9.32, 9.52, 9.46 %) lie above the consensus.
+
+The 8.3 words applied to the four rows of 8.4 d (only the first row is the pre-declared question):
+
+| row | existing alone | consensus | difference [95 % interval] | reading (8.3 words) |
+|---|---|---|---|---|
+| FROZEN1, automatic order | 9.32 [8.03, 10.38] | 8.55 [7.37, 9.37] | -0.77 [-1.66, +0.04], p = 0.0680 | yes |
+| CAP, automatic order | 9.96 [8.74, 11.39] | 9.35 [8.33, 10.64] | -0.61 [-1.57, +0.06], p = 0.0800 | below in the point estimate only |
+| FROZEN1, masks first (family M) | 9.57 [7.99, 10.98] | 8.56 [7.72, 9.92] | -1.01 [-2.08, +0.21], p = 0.1328 | yes |
+| CAP, masks first (family M) | 10.29 [8.72, 11.58] | 9.17 [8.01, 10.77] | -1.12 [-2.07, -0.05], p = 0.0384 | below in the point estimate only |
+
+### 10.4 Secondary comparisons (8.4 a to d), each against the existing capture alone on the same units; unadjusted
+
+Difference of medians, consensus minus existing, in points [95 % scene-clustered interval] (negative = the consensus is better). Columns: the pre-declared consensus (median of three), (a) mean of three, (b) mean of existing + rep2, mean of existing + rep3, all valid captures on the 94 scenes (median of three, mean of two). Units: volume 366 items / 92 scenes (94-scene column 377 / 94); mass 211 items / 52 plates (222 / 54); kcal 52 plates (54). Full tables with the single-column intervals, p-values and shares: `consensus.md`.
+
+Per-item volume APE:
+
+| row | median of three | (a) mean of three | (b) existing + rep2 | (b) existing + rep3 | (b) all valid, 94 scenes |
+|---|---|---|---|---|---|
+| FROZEN1, automatic order | -0.77 [-1.66, +0.04] | -1.57 [-2.51, -0.52] | -0.82 [-1.74, +0.24] | -0.84 [-1.82, +0.24] | -0.82 [-1.74, -0.02] |
+| CAP, automatic order | -0.61 [-1.57, +0.06] | -1.45 [-2.29, -0.05] | -0.56 [-1.52, +0.53] | -0.60 [-1.73, +0.38] | -0.79 [-1.71, +0.00] |
+| FROZEN1, masks first (family M) | -1.01 [-2.08, +0.21] | -0.62 [-1.91, +0.71] | -0.23 [-1.35, +1.33] | -0.43 [-1.50, +0.96] | -1.01 [-2.13, +0.09] |
+| CAP, masks first (family M) | -1.12 [-2.07, -0.05] | -0.79 [-1.80, +0.75] | -0.04 [-1.39, +1.17] | -0.13 [-1.38, +1.21] | -1.52 [-2.11, -0.17] |
+
+Per-item mass APE (items of kcal_pop plates):
+
+| row | median of three | (a) mean of three | (b) existing + rep2 | (b) existing + rep3 | (b) all valid, 94 scenes |
+|---|---|---|---|---|---|
+| FROZEN1, automatic order | +0.26 [-1.89, +2.18] | +0.58 [-1.38, +2.75] | +0.12 [-2.29, +2.37] | +1.26 [-1.06, +3.35] | +0.13 [-1.99, +1.92] |
+| CAP, automatic order | -1.41 [-4.10, +1.34] | -2.46 [-6.02, +0.59] | -3.73 [-7.10, -0.45] | -1.67 [-4.88, +1.61] | -1.63 [-4.00, +1.16] |
+| FROZEN1, masks first (family M) | -0.12 [-3.22, +2.29] | +1.16 [-1.86, +3.07] | +1.18 [-2.72, +2.83] | +1.62 [-1.48, +2.79] | -0.66 [-3.27, +1.79] |
+| CAP, masks first (family M) | -2.96 [-6.50, +1.22] | -4.56 [-7.72, -0.17] | -5.15 [-7.17, +0.46] | -2.54 [-5.79, +1.31] | -2.47 [-6.36, +1.14] |
+
+Per-plate kcal APE (kcal_pop plates):
+
+| row | median of three | (a) mean of three | (b) existing + rep2 | (b) existing + rep3 | (b) all valid, 94 scenes |
+|---|---|---|---|---|---|
+| FROZEN1, automatic order | +1.83 [-5.58, +8.87] | +4.93 [-9.53, +9.57] | +3.40 [-6.03, +7.04] | +4.36 [-6.54, +8.06] | +1.39 [-5.72, +7.21] |
+| CAP, automatic order | -0.71 [-9.57, +1.97] | -5.00 [-13.77, -0.69] | -5.03 [-15.48, +1.78] | -2.04 [-11.15, +2.37] | -0.71 [-9.71, +2.07] |
+| FROZEN1, masks first (family M) | -1.29 [-8.65, +6.25] | +1.19 [-9.06, +7.88] | +2.05 [-5.64, +6.15] | +2.69 [-7.25, +6.93] | -2.22 [-8.10, +4.94] |
+| CAP, masks first (family M) | -1.39 [-10.50, +1.54] | -2.31 [-16.90, +0.35] | -3.46 [-16.06, +2.43] | -2.42 [-12.09, +1.94] | -1.39 [-10.58, +1.63] |
+
+One line each. **(a) Mean instead of median:** for FROZEN1 in the automatic order the mean of the three captures reaches 7.76 [6.61, 8.91] % (-1.57 [-2.51, -0.52], p = 0.0024), more than the median of three; CAP in the automatic order -1.45 [-2.29, -0.05]; with the masks first the mean gains less than the median (FROZEN1 -0.62 [-1.91, +0.71], CAP -0.79 [-1.80, +0.75]), so neither statistic wins in every row. **(b) Two captures:** FROZEN1 in the automatic order, the mean of existing + rep2 gives -0.82 [-1.74, +0.24] and of existing + rep3 -0.84 [-1.82, +0.24], as much at the point estimate as the median of three (-0.77); the consensus of what exists on the 94 scenes (median of three, mean of two) gives 8.55 [7.50, 9.37] % against 9.38 [8.16, 10.46] % for the existing capture, -0.82 [-1.74, -0.02], p = 0.0438. **(c) Mass and per-plate kcal:** no gain for FROZEN1 (mass +0.26 [-1.89, +2.18], plate kcal +1.83 [-5.58, +8.87]); CAP moves by -1.41 (mass) and -0.71 (kcal), inside its intervals. The FROZEN1 medians stay at 19.44 % (item mass) and 28.15 % (plate kcal) with median signed errors of -18.3 % and -24.9 % (existing capture -17.3 % and -23.2 %): a large under-estimate that the three captures share and that averaging volumes cannot remove (where it sits: docs/VAL_DEV_TABLE.md section 2.3; not examined here). **(d) CAP and family M:** in all four volume rows the consensus is lower than the existing capture (FROZEN1 automatic -0.77, CAP automatic -0.61, FROZEN1 masks first -1.01, CAP masks first -1.12 points); in the median-of-three column only CAP with the masks first has an interval away from zero (upper limit -0.05). Of the 60 paired intervals of 8.2 and 8.4 (4 rows x 5 consensus variants x 3 metrics) 8 exclude zero, all of them on the side of the consensus being better (5 volume, 2 mass, 1 kcal) and 0 on the other side; the intervals are unadjusted and the contrasts share their items, so the tally describes the tables and tests nothing.
+
+### 10.5 Descriptive (8.4 e): the same item across the three captures
+
+Correlation of the signed per-item volume errors between the captures (Pearson r, 366 items):
+
+| row | r(1,2) | r(1,3) | r(2,3) |
+|---|---|---|---|
+| FROZEN1, automatic order | 0.40 | 0.45 | 0.25 |
+| CAP, automatic order | 0.50 | 0.57 | 0.34 |
+| FROZEN1, masks first (family M) | 0.24 | 0.31 | 0.20 |
+| CAP, masks first (family M) | 0.37 | 0.47 | 0.33 |
+
+Between-capture spread of an item's volume. Definition (fixed in `eval.valrep_consensus` before any number was seen): the sample standard deviation (ddof 1) of the item's three `V_hat`, as a percentage of its true volume `V_g` (= the standard deviation of its signed error across the scans); a miss counts as `V_hat` = 0. Median over the 366 items, pooled RMS over items (the square root of the mean within-item variance, the repeatability standard deviation), mean over items, and the absolute standard deviation in ml:
+
+| row | median item SD, % of V_g | pooled RMS SD, % of V_g | mean item SD, % of V_g | median item SD, ml | pooled RMS SD, ml |
+|---|---|---|---|---|---|
+| FROZEN1, automatic order | 5.31 | 15.56 | 9.24 | 1.96 | 8.23 |
+| CAP, automatic order | 5.63 | 17.11 | 10.16 | 2.14 | 9.22 |
+| FROZEN1, masks first (family M) | 5.96 | 19.96 | 11.84 | 2.33 | 10.03 |
+| CAP, masks first (family M) | 6.38 | 19.86 | 11.93 | 2.41 | 10.63 |
+
+The tail of the per-item SD (exploratory block, added after the first run; % of V_g):
+
+| row | p50 | p75 | p90 | p95 | max | items over 10 / 20 / 30 / 50 % | share of the total variance from the top 5 % of items, % |
+|---|---|---|---|---|---|---|---|
+| FROZEN1, automatic order | 5.3 | 10.6 | 21.3 | 29.6 | 104.2 | 103 / 41 / 17 / 7 | 65.0 |
+| CAP, automatic order | 5.6 | 11.3 | 24.2 | 35.1 | 104.2 | 110 / 51 / 22 / 10 | 64.4 |
+| FROZEN1, masks first (family M) | 6.0 | 13.2 | 35.0 | 47.9 | 104.8 | 125 / 62 / 40 / 15 | 55.7 |
+| CAP, masks first (family M) | 6.4 | 13.3 | 30.8 | 48.6 | 104.8 | 126 / 67 / 39 / 16 | 56.4 |
+
+**For the real-session sizing: the between-scan standard deviation of an item's volume** is, for the frozen configuration (FROZEN1), 5.31 % of the item's volume for the median item and 15.56 % pooled (RMS) in the automatic order, 5.96 % and 19.96 % with the masks first (CAP: 5.63 % and 17.11 %, 6.38 % and 19.86 %). The distribution is heavy-tailed: p90 21.3 % (automatic) and 35.0 % (masks first), 41 and 62 of 366 items vary by more than 20 % between scans, and the top 5 % of the items carry 65.0 % and 55.7 % of the total between-scan variance. A sizing therefore has to choose: the median SD describes the typical item, the pooled RMS (what variance arithmetic uses) is set by the tail; which items vary and why is not analysed here (`consensus_items.csv` has the `V_hat` of each capture per item). (For three values the median of the sample SD is about 0.83 of the true SD for Gaussian scatter, sqrt(ln 2); the RMS has no such bias.) For comparison the single-capture median error is 9.32 % (automatic order). The signed errors of two captures correlate at r = 0.25 to 0.45 (automatic order; 0.20 to 0.31 with the masks first), not 0: part of each item's error is shared by the captures and a consensus cannot remove it.
+
+### 10.6 Exploratory (not pre-declared)
+
+Spearman rank correlations of the signed errors are higher than the Pearson ones (0.55 / 0.56 / 0.54 for FROZEN1 in the automatic order), which suggests that the extreme errors are less shared than the bulk. Mean signed error of FROZEN1 (automatic order), existing capture to consensus: +2.63 % to +3.76 %. The existing capture on all 95 scenes (381 items), the numbers of docs/VAL_DEV_TABLE.md: FROZEN1 9.62 %, CAP 10.23 %, family M 9.97 % and 10.83 %. Items found in all three captures: FROZEN1 automatic 366 of 366, so the spread above is unchanged by that restriction (`consensus.md` section 7). The tail statistics of 10.5 are the other exploratory block.
+
+### 10.7 Reading limits and what is not verified
+
+* Fixed in 8.4 and unchanged: the repeats share the scene, the device and the person's scan-wide habits by design (1.2, 1.3), so the gain measured here is the one the modelled independent sources (pose drift, per-frame sensor noise, hand-held path, exposure) allow; it says nothing about error sources the simulator does not contain, and a consensus cannot remove an error that all captures share. These are simulated scans.
+* The unit of the consensus is a scored ground-truth item: the scorer matches each capture's predicted items to the ground-truth items (`gid`) by ground-truth overlap, so the consensus here is formed over oracle-matched items. A real session has no `gid`: the predicted items of three scans of one plate must be matched to each other first (by name and position), and the errors of that step are not measured here.
+* Three captures only; no result for four or more. Scene-clustered intervals on 92 scenes of five food families (a family-clustered interval was not computed: five clusters). The secondary rows are descriptions, unadjusted for their number; only section 10.3 answers the pre-declared question.
+* Capture 1's rows are MAIN/valdev's committed files (not re-run here; checked against docs/VAL_DEV_TABLE.md's 95-scene medians and by the script's consistency checks). The repeat chain's code identity (`seal verified (810 files)`, deployment cf1d6bec) is read from the job logs; the sealed hashes were not re-derived here.
+* Render GPUs differ between captures in part of the scenes (section 7); the pipeline GPU stages of all three captures ran on H200. Whether render-GPU differences enter the spread was not examined.
+* Development data, not sealed: no number here is a test result, and the sealed CONFIRM run is a different set.

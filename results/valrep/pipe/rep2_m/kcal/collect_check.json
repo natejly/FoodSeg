@@ -1,0 +1,51 @@
+{
+ "scorer_rows_recomputed": {
+  "items": 742,
+  "scenes": 186,
+  "crash": 0
+ },
+ "against_scorer": {
+  "items": {
+   "mine": 742,
+   "scorer": 742,
+   "only_mine": 0,
+   "only_scorer": 0,
+   "field_differences": 0,
+   "examples": [],
+   "columns_not_in_scorer_file": []
+  },
+  "scenes": {
+   "mine": 186,
+   "scorer": 186,
+   "only_mine": 0,
+   "only_scorer": 0,
+   "field_differences": 0,
+   "examples": [],
+   "columns_not_in_scorer_file": []
+  },
+  "identical": true
+ },
+ "label": "M",
+ "arms": [
+  "CAP",
+  "FROZEN1"
+ ],
+ "n_item_rows": 839,
+ "n_scene_rows": 186,
+ "roles": {
+  "scored": 742,
+  "fragment": 0,
+  "extra": 97
+ },
+ "items_with_mass": 820,
+ "derive_mass_mismatches": 0,
+ "n_instances": 389,
+ "n_candidates": 3890,
+ "a5_link": {
+  "scored_rows": 742,
+  "with_instance": 742,
+  "iou_ge_0.3": 742,
+  "instance_equals_pred_item": 689,
+  "with_shortlist": 742
+ }
+}

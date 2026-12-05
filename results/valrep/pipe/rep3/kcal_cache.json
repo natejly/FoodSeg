@@ -1,0 +1,29 @@
+{
+ "entries": {
+  "Qwen/Qwen3-VL-8B-Instruct|v2|foie gras": {
+   "raw": "{\"ingredients\": [{\"name\": \"cooked foie gras\", \"fraction\": 1.0}]}"
+  },
+  "Qwen/Qwen3-VL-8B-Instruct|v2|foie gras|repair": {
+   "raw": "{\"ingredients\": [{\"name\": \"cooked duck breast\", \"fraction\": 0.7}, {\"name\": \"butter\", \"fraction\": 0.2}, {\"name\": \"cooked onion\", \"fraction\": 0.1}]}"
+  },
+  "Qwen/Qwen3-VL-8B-Instruct|v2|kiwifruit": {
+   "raw": "{\"ingredients\": [{\"name\": \"kiwifruit\", \"fraction\": 1.0}]}"
+  },
+  "Qwen/Qwen3-VL-8B-Instruct|v2|kiwifruit|repair": {
+   "raw": "{\"ingredients\": [{\"name\": \"ripe kiwifruit\", \"fraction\": 1.0}]}"
+  },
+  "Qwen/Qwen3-VL-8B-Instruct|v2|truffle": {
+   "raw": "{\"ingredients\": [{\"name\": \"truffle\", \"fraction\": 1.0}]}"
+  },
+  "Qwen/Qwen3-VL-8B-Instruct|v2|truffle|repair": {
+   "raw": "{\"ingredients\": [{\"name\": \"mushroom\", \"fraction\": 1.0}]}"
+  },
+  "Qwen/Qwen3-VL-8B-Instruct|v2|yam": {
+   "raw": "{\"ingredients\": [{\"name\": \"cooked yam\", \"fraction\": 1.0}]}"
+  },
+  "Qwen/Qwen3-VL-8B-Instruct|v2|yam|repair": {
+   "raw": "{\"ingredients\": [{\"name\": \"cooked sweet potato\", \"fraction\": 1.0}]}"
+  }
+ },
+ "prompt_version": "v2"
+}

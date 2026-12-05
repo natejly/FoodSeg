@@ -1,0 +1,5 @@
+auto/FROZEN1  23 numbers compared with consensus.json, max abs difference 0.0e+00
+auto/CAP      23 numbers compared with consensus.json, max abs difference 0.0e+00
+M/FROZEN1  23 numbers compared with consensus.json, max abs difference 0.0e+00
+M/CAP      23 numbers compared with consensus.json, max abs difference 0.0e+00
+ALL AGREE
