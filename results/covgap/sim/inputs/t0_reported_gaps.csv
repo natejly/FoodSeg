@@ -1,0 +1,93 @@
+scene,sensor,category_from_scene,n_frames,gate_used,gate_why,reported_gap_deg,pose_only_full_gap_deg,pose_only_look_at_gap_deg
+s998000,ip,apple,24,True,"24 views, azimuth gap 45 deg, sigma 2.7 mm",45,57.30918249720759,49.77506896792494
+s998000,v3b,apple,24,True,"24 views, azimuth gap 38 deg, sigma 3.1 mm",38,57.30918249720759,49.77506896792494
+s998001,ip,apple,24,True,"24 views, azimuth gap 57 deg, sigma 3.2 mm",57,50.53352529821299,57.9414150937297
+s998001,v3b,apple,24,True,"24 views, azimuth gap 57 deg, sigma 1.6 mm",57,50.53352529821299,57.9414150937297
+s998002,ip,apple,24,True,"24 views, azimuth gap 69 deg, sigma 2.1 mm",69,70.61695584983875,41.61578221794366
+s998002,v3b,apple,24,True,"24 views, azimuth gap 73 deg, sigma 1.5 mm",73,70.61695584983875,41.61578221794366
+s998003,ip,asparagus,24,True,"24 views, azimuth gap 29 deg, sigma 3.5 mm",29,31.708275929629792,32.193397521369945
+s998003,v3b,asparagus,24,True,"24 views, azimuth gap 28 deg, sigma 3.2 mm",28,31.708275929629792,32.193397521369945
+s998004,ip,asparagus,24,True,"24 views, azimuth gap 49 deg, sigma 3.0 mm",49,52.27421674304088,46.15003795252231
+s998004,v3b,asparagus,24,True,"24 views, azimuth gap 52 deg, sigma 2.7 mm",52,52.27421674304088,46.15003795252231
+s998015,ip,broccoli,24,True,"24 views, azimuth gap 109 deg, sigma 2.3 mm",109,103.20287287757628,68.65188316355733
+s998015,v3b,broccoli,24,True,"24 views, azimuth gap 109 deg, sigma 2.7 mm",109,103.20287287757628,68.65188316355733
+s998016,ip,broccoli,24,True,"24 views, azimuth gap 36 deg, sigma 1.9 mm",36,48.66560213616788,41.87878826894257
+s998016,v3b,broccoli,24,True,"24 views, azimuth gap 36 deg, sigma 1.9 mm",36,48.66560213616788,41.87878826894257
+s998017,ip,broccoli,24,True,"24 views, azimuth gap 157 deg, sigma 2.9 mm",157,156.99100530257252,153.86559371098787
+s998017,v3b,broccoli,24,True,"24 views, azimuth gap 159 deg, sigma 3.3 mm",159,156.99100530257252,153.86559371098787
+s998021,ip,carrot,24,True,"24 views, azimuth gap 68 deg, sigma 8.7 mm",68,83.15376648355527,91.10074763965747
+s998021,v3b,carrot,24,True,"24 views, azimuth gap 69 deg, sigma 8.3 mm",69,83.15376648355527,91.10074763965747
+s998025,ip,chicken breast,24,True,"24 views, azimuth gap 151 deg, sigma 9.6 mm",151,148.23104404734335,152.9463500932834
+s998025,v3b,chicken breast,24,True,"24 views, azimuth gap 156 deg, sigma 4.4 mm",156,148.23104404734335,152.9463500932834
+s998026,ip,chicken breast,24,True,"24 views, azimuth gap 40 deg, sigma 6.5 mm",40,52.51894481210445,43.95670511917035
+s998026,v3b,chicken breast,24,True,"24 views, azimuth gap 29 deg, sigma 5.4 mm",29,52.51894481210445,43.95670511917035
+s998027,ip,chicken breast,24,True,"24 views, azimuth gap 39 deg, sigma 11.6 mm",39,45.559647751367464,58.45421549608196
+s998027,v3b,chicken breast,24,True,"24 views, azimuth gap 38 deg, sigma 11.2 mm",38,45.559647751367464,58.45421549608196
+s998028,ip,chicken thighs,24,True,"24 views, azimuth gap 131 deg, sigma 2.7 mm",131,125.51555685761339,95.11496064041395
+s998028,v3b,chicken thighs,24,True,"24 views, azimuth gap 134 deg, sigma 2.5 mm",134,125.51555685761339,95.11496064041395
+s998029,ip,chicken thighs,24,True,"24 views, azimuth gap 87 deg, sigma 2.5 mm",87,83.9867873142494,79.27308590927197
+s998029,v3b,chicken thighs,24,True,"24 views, azimuth gap 87 deg, sigma 3.9 mm",87,83.9867873142494,79.27308590927197
+s998030,ip,chicken thighs,24,True,"24 views, azimuth gap 83 deg, sigma 3.1 mm",83,85.36057551486807,67.2389580817572
+s998030,v3b,chicken thighs,24,True,"24 views, azimuth gap 82 deg, sigma 4.6 mm",82,85.36057551486807,67.2389580817572
+s998034,ip,cucumber,24,True,"24 views, azimuth gap 36 deg, sigma 1.7 mm",36,33.59754446587465,31.44500967682896
+s998034,v3b,cucumber,24,True,"24 views, azimuth gap 31 deg, sigma 2.0 mm",31,33.59754446587465,31.44500967682896
+s998035,ip,cucumber,24,True,"24 views, azimuth gap 33 deg, sigma 3.4 mm",33,30.775499554555523,29.47779421953618
+s998035,v3b,cucumber,24,True,"24 views, azimuth gap 32 deg, sigma 2.9 mm",32,30.775499554555523,29.47779421953618
+s998036,ip,edamame,24,True,"24 views, azimuth gap 42 deg, sigma 3.2 mm",42,43.155177920226464,51.945159664414746
+s998036,v3b,edamame,24,True,"24 views, azimuth gap 41 deg, sigma 2.4 mm",41,43.155177920226464,51.945159664414746
+s998040,ip,green bean,24,True,"24 views, azimuth gap 155 deg, sigma 8.0 mm",155,158.8855415062884,148.69193984894835
+s998040,v3b,green bean,24,True,"24 views, azimuth gap 158 deg, sigma 8.8 mm",158,158.8855415062884,148.69193984894835
+s998041,ip,green bean,24,True,"24 views, azimuth gap 110 deg, sigma 2.4 mm",110,100.58204728934012,117.76089087833952
+s998041,v3b,green bean,24,True,"24 views, azimuth gap 112 deg, sigma 3.6 mm",112,100.58204728934012,117.76089087833952
+s998042,ip,green bean,24,True,"24 views, azimuth gap 34 deg, sigma 3.7 mm",34,31.886324877155516,29.589757435085033
+s998042,v3b,green bean,24,True,"24 views, azimuth gap 35 deg, sigma 2.0 mm",35,31.886324877155516,29.589757435085033
+s998043,ip,kiwi,24,True,"24 views, azimuth gap 51 deg, sigma 3.3 mm",51,53.55000618272959,63.70934583729394
+s998043,v3b,kiwi,24,True,"24 views, azimuth gap 50 deg, sigma 2.5 mm",50,53.55000618272959,63.70934583729394
+s998045,ip,kiwi,24,True,"24 views, azimuth gap 142 deg, sigma 1.9 mm",142,165.97039387026723,119.57069528650331
+s998045,v3b,kiwi,24,True,"24 views, azimuth gap 144 deg, sigma 1.7 mm",144,165.97039387026723,119.57069528650331
+s998046,ip,lemon,24,False,largest azimuth gap 241 deg > 210,241,256.10902308751463,104.92532619226115
+s998046,v3b,lemon,24,False,largest azimuth gap 236 deg > 210,236,256.10902308751463,104.92532619226115
+s998047,ip,lime,24,True,"24 views, azimuth gap 180 deg, sigma 1.4 mm",180,178.96850334033502,91.00514782783767
+s998047,v3b,lime,24,True,"24 views, azimuth gap 186 deg, sigma 3.2 mm",186,178.96850334033502,91.00514782783767
+s998048,ip,lobster,24,True,"24 views, azimuth gap 81 deg, sigma 3.4 mm",81,76.17063787094727,69.20004342973459
+s998048,v3b,lobster,24,True,"24 views, azimuth gap 79 deg, sigma 4.9 mm",79,76.17063787094727,69.20004342973459
+s998051,ip,melons,24,True,"24 views, azimuth gap 105 deg, sigma 4.3 mm",105,114.70786417075337,132.0116191966822
+s998051,v3b,melons,24,True,"24 views, azimuth gap 114 deg, sigma 1.5 mm",114,114.70786417075337,132.0116191966822
+s998052,ip,melons,24,True,"24 views, azimuth gap 41 deg, sigma 8.9 mm",41,52.648862853715,58.545704030356035
+s998052,v3b,melons,24,True,"24 views, azimuth gap 40 deg, sigma 8.5 mm",40,52.648862853715,58.545704030356035
+s998055,ip,onion,24,True,"24 views, azimuth gap 162 deg, sigma 3.6 mm",162,167.99495127160833,147.2452221299544
+s998055,v3b,onion,24,True,"24 views, azimuth gap 160 deg, sigma 2.3 mm",160,167.99495127160833,147.2452221299544
+s998056,ip,onion,24,True,"24 views, azimuth gap 68 deg, sigma 2.6 mm",68,69.15789002347634,64.16780553000268
+s998056,v3b,onion,24,True,"24 views, azimuth gap 68 deg, sigma 2.1 mm",68,69.15789002347634,64.16780553000268
+s998057,ip,peach,24,True,"24 views, azimuth gap 138 deg, sigma 2.7 mm",138,138.23707318790017,140.7217085133014
+s998057,v3b,peach,24,True,"24 views, azimuth gap 140 deg, sigma 1.8 mm",140,138.23707318790017,140.7217085133014
+s998058,ip,peach,24,True,"24 views, azimuth gap 33 deg, sigma 3.0 mm",33,33.08589930241553,30.952915698283277
+s998058,v3b,peach,24,True,"24 views, azimuth gap 33 deg, sigma 1.9 mm",33,33.08589930241553,30.952915698283277
+s998059,ip,pork chop,24,True,"24 views, azimuth gap 32 deg, sigma 1.7 mm",32,33.166567537714855,32.89903361975587
+s998059,v3b,pork chop,24,True,"24 views, azimuth gap 32 deg, sigma 2.2 mm",32,33.166567537714855,32.89903361975587
+s998060,ip,pork chop,24,True,"24 views, azimuth gap 26 deg, sigma 6.1 mm",26,25.21779843363356,25.839390030459732
+s998060,v3b,pork chop,24,True,"24 views, azimuth gap 27 deg, sigma 8.2 mm",27,25.21779843363356,25.839390030459732
+s998061,ip,pork chop,24,True,"24 views, azimuth gap 50 deg, sigma 4.2 mm",50,50.53432873752121,37.44715252650971
+s998061,v3b,pork chop,24,True,"24 views, azimuth gap 54 deg, sigma 3.9 mm",54,50.53432873752121,37.44715252650971
+s998065,ip,strawberry,24,True,"24 views, azimuth gap 27 deg, sigma 3.0 mm",27,29.756871846339934,23.03578414084916
+s998065,v3b,strawberry,24,True,"24 views, azimuth gap 27 deg, sigma 8.4 mm",27,29.756871846339934,23.03578414084916
+s998066,ip,strawberry,24,True,"24 views, azimuth gap 34 deg, sigma 4.2 mm",34,31.349465889644307,29.883264151413883
+s998066,v3b,strawberry,24,True,"24 views, azimuth gap 34 deg, sigma 1.9 mm",34,31.349465889644307,29.883264151413883
+s998067,ip,sweet potato,24,True,"24 views, azimuth gap 114 deg, sigma 3.3 mm",114,126.75864087442011,61.46461372273404
+s998067,v3b,sweet potato,24,True,"24 views, azimuth gap 113 deg, sigma 4.0 mm",113,126.75864087442011,61.46461372273404
+s998068,ip,sweet potato,24,True,"24 views, azimuth gap 107 deg, sigma 6.2 mm",107,109.6396380015371,109.26840182055415
+s998068,v3b,sweet potato,24,True,"24 views, azimuth gap 108 deg, sigma 5.3 mm",108,109.6396380015371,109.26840182055415
+s998069,ip,sweet potato,24,True,"24 views, azimuth gap 70 deg, sigma 3.7 mm",70,74.03924966838987,40.04787637507704
+s998069,v3b,sweet potato,24,True,"24 views, azimuth gap 69 deg, sigma 1.8 mm",69,74.03924966838987,40.04787637507704
+s998073,ip,tomato slice,24,True,"24 views, azimuth gap 34 deg, sigma 2.3 mm",34,45.64711115420431,34.176775127118106
+s998073,v3b,tomato slice,24,True,"24 views, azimuth gap 35 deg, sigma 1.5 mm",35,45.64711115420431,34.176775127118106
+s998074,ip,tomato slice,24,True,"24 views, azimuth gap 101 deg, sigma 2.3 mm",101,92.72920160652436,102.754423075663
+s998074,v3b,tomato slice,24,True,"24 views, azimuth gap 101 deg, sigma 2.4 mm",101,92.72920160652436,102.754423075663
+s998075,ip,tomato slice,24,True,"24 views, azimuth gap 31 deg, sigma 1.8 mm",31,31.532227155795866,30.100072214029325
+s998075,v3b,tomato slice,24,True,"24 views, azimuth gap 30 deg, sigma 1.9 mm",30,31.532227155795866,30.100072214029325
+s998076,ip,yeast bread,24,True,"24 views, azimuth gap 59 deg, sigma 4.0 mm",59,69.22712568298971,67.7050310283636
+s998076,v3b,yeast bread,24,True,"24 views, azimuth gap 58 deg, sigma 4.0 mm",58,69.22712568298971,67.7050310283636
+s998077,ip,yeast bread,24,True,"24 views, azimuth gap 126 deg, sigma 1.9 mm",126,143.72512253369229,114.43117888765869
+s998077,v3b,yeast bread,24,True,"24 views, azimuth gap 127 deg, sigma 2.9 mm",127,143.72512253369229,114.43117888765869
+s998078,ip,yeast bread,24,True,"24 views, azimuth gap 145 deg, sigma 3.2 mm",145,140.3466522762827,143.08560554757474
+s998078,v3b,yeast bread,24,True,"24 views, azimuth gap 140 deg, sigma 3.0 mm",140,140.3466522762827,143.08560554757474

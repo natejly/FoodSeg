@@ -1,0 +1,165 @@
+{
+ "gate": "a: gap 0 on the real scans reproduces the all-frame rows of results/corrfit_real/real_cells.csv",
+ "tolerance_ml": 1e-06,
+ "numbers": [
+  {
+   "scan": "20261017_212836",
+   "item": "kiwi",
+   "key": "stock_ml",
+   "now": 98.80084685727869,
+   "committed": 98.80084709927085,
+   "abs_diff_ml": 2.4199216852593963e-07
+  },
+  {
+   "scan": "20261017_212836",
+   "item": "kiwi",
+   "key": "carve_ml",
+   "now": 98.80084685727869,
+   "committed": 98.80084709927085,
+   "abs_diff_ml": 2.4199216852593963e-07
+  },
+  {
+   "scan": "20261017_212836",
+   "item": "kiwi",
+   "key": "plane_ml",
+   "now": 95.3325625496124,
+   "committed": 95.33256254961239,
+   "abs_diff_ml": 1.4210854715202004e-14
+  },
+  {
+   "scan": "20261017_212836",
+   "item": "kiwi",
+   "key": "envelope_ml",
+   "now": 114.37999413718485,
+   "committed": 114.37999413718485,
+   "abs_diff_ml": 0.0
+  },
+  {
+   "scan": "20261017_212836",
+   "item": "sweet potato",
+   "key": "stock_ml",
+   "now": 257.99784651924716,
+   "committed": 257.99784733360036,
+   "abs_diff_ml": 8.143531999849074e-07
+  },
+  {
+   "scan": "20261017_212836",
+   "item": "sweet potato",
+   "key": "carve_ml",
+   "now": 257.99784651924716,
+   "committed": 257.99784733360036,
+   "abs_diff_ml": 8.143531999849074e-07
+  },
+  {
+   "scan": "20261017_212836",
+   "item": "sweet potato",
+   "key": "plane_ml",
+   "now": 247.6628860011113,
+   "committed": 247.66288600111102,
+   "abs_diff_ml": 2.8421709430404007e-13
+  },
+  {
+   "scan": "20261017_212836",
+   "item": "sweet potato",
+   "key": "envelope_ml",
+   "now": 293.3077906948459,
+   "committed": 293.30779069484555,
+   "abs_diff_ml": 3.410605131648481e-13
+  },
+  {
+   "scan": "20261017_213105",
+   "item": "sweet potato",
+   "key": "stock_ml",
+   "now": 248.7419291045682,
+   "committed": 248.7419299022004,
+   "abs_diff_ml": 7.976322251579404e-07
+  },
+  {
+   "scan": "20261017_213105",
+   "item": "sweet potato",
+   "key": "carve_ml",
+   "now": 248.7419291045682,
+   "committed": 248.7419299022004,
+   "abs_diff_ml": 7.976322251579404e-07
+  },
+  {
+   "scan": "20261017_213105",
+   "item": "sweet potato",
+   "key": "plane_ml",
+   "now": 221.26059112195924,
+   "committed": 221.26059112195935,
+   "abs_diff_ml": 1.1368683772161603e-13
+  },
+  {
+   "scan": "20261017_213105",
+   "item": "sweet potato",
+   "key": "envelope_ml",
+   "now": 258.59190986925597,
+   "committed": 258.59190986925614,
+   "abs_diff_ml": 1.7053025658242404e-13
+  },
+  {
+   "scan": "20261017_213105",
+   "item": "kiwi",
+   "key": "stock_ml",
+   "now": 90.0474124244417,
+   "committed": 90.04741295236266,
+   "abs_diff_ml": 5.279209602804258e-07
+  },
+  {
+   "scan": "20261017_213105",
+   "item": "kiwi",
+   "key": "carve_ml",
+   "now": 90.0474124244417,
+   "committed": 90.04741295236266,
+   "abs_diff_ml": 5.279209602804258e-07
+  },
+  {
+   "scan": "20261017_213105",
+   "item": "kiwi",
+   "key": "plane_ml",
+   "now": 80.24851863346795,
+   "committed": 80.248518633468,
+   "abs_diff_ml": 4.263256414560601e-14
+  },
+  {
+   "scan": "20261017_213105",
+   "item": "kiwi",
+   "key": "envelope_ml",
+   "now": 95.55645901213784,
+   "committed": 95.55645901213788,
+   "abs_diff_ml": 4.263256414560601e-14
+  }
+ ],
+ "missing": [],
+ "bad": [],
+ "nominal_vs_reported_gap": {
+  "20261017_212836": {
+   "nominal_full_gap_deg": 5.112508947965964,
+   "reported_gap_deg": 6,
+   "gate_why": "292 views, azimuth gap 6 deg, sigma 2.3 mm",
+   "committed_why": "292 views, azimuth gap 6 deg, sigma 2.3 mm"
+  },
+  "20261017_213105": {
+   "nominal_full_gap_deg": 147.24649302107525,
+   "reported_gap_deg": 147,
+   "gate_why": "207 views, azimuth gap 147 deg, sigma 4.5 mm",
+   "committed_why": "207 views, azimuth gap 147 deg, sigma 4.5 mm"
+  }
+ },
+ "env": {
+  "python": "3.10.12",
+  "numpy": "1.26.4",
+  "scipy": "1.14.1",
+  "threads": "1",
+  "executable": "foodseg-cls",
+  "open3d": "0.20.0"
+ },
+ "code_sha256": {
+  "covgap_subset.py": "812cab4a43b54ac0133f752a2419b8d6d6bd16ae6a19f44b37e98c3b6bb40f16",
+  "covgap_real.py": "dcf5354418e5abcee8dfd2943303746499ad4cf92e7ee3ea8f8acd45a5fc0884"
+ },
+ "max_abs_diff_ml": 8.143531999849074e-07,
+ "n_numbers": 16,
+ "status": "PASS"
+}

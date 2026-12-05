@@ -1,0 +1,141 @@
+{
+ "counts": {
+  "scenes": 46,
+  "subsets": 1932,
+  "cells_esim": 2392,
+  "cells_gate": 16,
+  "cells_smoke": 20,
+  "expected_subsets": 1932,
+  "expected_cells": 2392
+ },
+ "split_rows_not_dev_skipped_while_reading": 28,
+ "all_cell_scenes_are_dev": true,
+ "all_scenes_are_the_46_of_round_1": true,
+ "categories_of_the_cell_scenes": [
+  "apple",
+  "asparagus",
+  "broccoli",
+  "carrot",
+  "chicken breast",
+  "chicken thighs",
+  "cucumber",
+  "edamame",
+  "green bean",
+  "kiwi",
+  "lemon",
+  "lime",
+  "lobster",
+  "melons",
+  "onion",
+  "peach",
+  "pork chop",
+  "strawberry",
+  "sweet potato",
+  "tomato slice",
+  "yeast bread"
+ ],
+ "n_categories": 21,
+ "forbidden_scenes": [],
+ "splits_in_cells": [
+  "DEV"
+ ],
+ "masks_in_cells": [
+  "gt"
+ ],
+ "rungs_x_gap": {
+  "B|g0": 92,
+  "NP|g0": 92,
+  "B|g60": 368,
+  "B|g90": 368,
+  "B|g120": 368,
+  "B|g150": 368,
+  "NP|g150": 368,
+  "B|g180": 368
+ },
+ "unique_cell_keys": true,
+ "subset_dirs_unique": true,
+ "every_cell_scan_dir_in_manifest": true,
+ "cell_name_is_scene": true,
+ "kept_frames_gap_gt_0": {
+  "min": 1,
+  "max": 24
+ },
+ "rows_with_fewer_than_8_kept": 58,
+ "per_gap": {
+  "60": {
+   "n_kept_min": 9,
+   "n_kept_median": 20,
+   "n_kept_max": 24,
+   "actual_gap_min": 61.649973643268424,
+   "actual_gap_max": 264.6527442909651
+  },
+  "90": {
+   "n_kept_min": 5,
+   "n_kept_median": 18,
+   "n_kept_max": 24,
+   "actual_gap_min": 90.20829711268254,
+   "actual_gap_max": 278.23312812454924
+  },
+  "120": {
+   "n_kept_min": 4,
+   "n_kept_median": 16,
+   "n_kept_max": 24,
+   "actual_gap_min": 122.79486498697877,
+   "actual_gap_max": 346.22537957313466
+  },
+  "150": {
+   "n_kept_min": 3,
+   "n_kept_median": 14,
+   "n_kept_max": 24,
+   "actual_gap_min": 150.90564456789582,
+   "actual_gap_max": 346.22537957313466
+  },
+  "180": {
+   "n_kept_min": 1,
+   "n_kept_median": 12,
+   "n_kept_max": 23,
+   "actual_gap_min": 180.1897250008108,
+   "actual_gap_max": 360.0
+  }
+ },
+ "kept_frame_bins_per_sensor_ip": {
+  "60": {
+   "subsets": 184,
+   "nothing_dropped": 12,
+   "kept_1_to_3": 0,
+   "kept_4_to_7": 0,
+   "kept_8_or_more": 184
+  },
+  "90": {
+   "subsets": 184,
+   "nothing_dropped": 6,
+   "kept_1_to_3": 0,
+   "kept_4_to_7": 2,
+   "kept_8_or_more": 182
+  },
+  "120": {
+   "subsets": 184,
+   "nothing_dropped": 1,
+   "kept_1_to_3": 0,
+   "kept_4_to_7": 2,
+   "kept_8_or_more": 182
+  },
+  "150": {
+   "subsets": 184,
+   "nothing_dropped": 1,
+   "kept_1_to_3": 1,
+   "kept_4_to_7": 7,
+   "kept_8_or_more": 176
+  },
+  "180": {
+   "subsets": 184,
+   "nothing_dropped": 0,
+   "kept_1_to_3": 5,
+   "kept_4_to_7": 12,
+   "kept_8_or_more": 167
+  }
+ },
+ "all_tracking_normal": true,
+ "ip_and_v3b_keep_the_same_frames": true,
+ "ok": true
+}

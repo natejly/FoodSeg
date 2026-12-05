@@ -1,0 +1,23 @@
+{
+ "rows": 92,
+ "scenes": 46,
+ "reported_gap_min": 26.0,
+ "reported_gap_median": 68.0,
+ "reported_gap_max": 241.0,
+ "n_without_reported_gap": 0,
+ "n_stock_gate_on_plane_closing": 2,
+ "n_reported_gap_above": {
+  "0": 92,
+  "60": 48,
+  "90": 34,
+  "120": 22,
+  "150": 12,
+  "180": 3
+ },
+ "median_abs_diff_pose_only_vs_reported_deg": 3.507838722604191,
+ "max_abs_diff_pose_only_vs_reported_deg": 23.97039387026723,
+ "look_at_median_abs_diff_vs_reported_deg": 7.0174871208898395,
+ "look_at_p90_abs_diff_vs_reported_deg": 35.4349572018331,
+ "look_at_max_abs_diff_vs_reported_deg": 136.07467380773886,
+ "item_centre_p90_abs_diff_vs_reported_deg": 14.114253922641758
+}

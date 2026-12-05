@@ -1,0 +1,22 @@
+{
+ "scenes": 46,
+ "sensors": [
+  "ip",
+  "v3b"
+ ],
+ "subsets": 1932,
+ "cells_esim": 2392,
+ "cells_gate": 16,
+ "cells_smoke": 20,
+ "gate_scenes": [
+  "s998000",
+  "s998015",
+  "s998046",
+  "s998055"
+ ],
+ "cells_by_rung": {
+  "B": 1932,
+  "NP": 460
+ },
+ "sub_root": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/covgap/sub"
+}
