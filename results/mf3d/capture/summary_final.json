@@ -1,0 +1,5928 @@
+{
+ "attempt_used_counts": {
+  "0": 63,
+  "1": 8,
+  "2": 7,
+  "3": 1
+ },
+ "counts": {
+  "dead": 0,
+  "done": 79,
+  "in_progress": 0,
+  "pending": 0,
+  "total": 79
+ },
+ "failed_gate_counts_rejected_attempts": {
+  "T2:gate:E2_near_plane": 12,
+  "T2:gate:F3_depth_vs_clean": 1,
+  "T6:gate:E2_near_plane": 24,
+  "T6:gate:F3_depth_vs_clean": 4
+ },
+ "list_sha256": {
+  "all/T0.txt": "646666f77e8f7d60c6b3e0ee2ffdb5cbfb14a7775d153d67ce33a33e7e88ad33",
+  "all/T2.txt": "3cf3861e1e1478bd4c7b1bc6225464e3dd5732a992a85b2225760af18dc5a741",
+  "all/T6.txt": "2c155b6631f6796f5755b6c7673c1c3c55d08268d7c52d9eccf0f01125a288e3",
+  "all/v3b_nom_T0.txt": "5f3ab6c4a09071ddb00a92f2aa203da5fcce56bea41dff678b3e7a829630074b",
+  "all/v3b_nom_T2.txt": "e672139ccc93996959908c50c2ae85641262f7ee903332f32201b4ae2d843e6b",
+  "all/v3b_nom_T6.txt": "019d2bb2365bd4c7e0003c0978e3b16eb187453f960e8f46dcbff71080786ea1",
+  "dev/T0.txt": "fba1902bc9a458eedddbba9f81d484978e995802c76b69b0ddec54ecc0532139",
+  "dev/T2.txt": "a9e2c366cdee00f71346f46d1888dfd9e9c9a1f4a94ea2b5c27d4b68888e3019",
+  "dev/T6.txt": "42925dc7ee2c69322b5944de9aabffaaef28d6747119e1de6b0d6dc88d8f3e08",
+  "dev/v3b_nom_T0.txt": "40f843ffca77fbc75af92ea12112bcf2ffb51599f300fcb4fe7381559c93d8c9",
+  "dev/v3b_nom_T2.txt": "3ca8e1f438b04c7edcf093c0c542b438060b2ec4078b831fb2a8a5180a2031d3",
+  "dev/v3b_nom_T6.txt": "5f6bcd0a9ed43bbb5f9ad237deb760674e0ca4f52c38e21b3d6e226fe48efa83",
+  "test/T0.txt": "4505a08bf272fa7ce4b66a0696cee799e048f1b58c4a8344c228c89ee1f61579",
+  "test/T2.txt": "2157ef627fb727ebb6710be20671cc8aa17904ce7e9d7a965e4e1c75dba45664",
+  "test/T6.txt": "a5041e337c5bd8e62fb81bc925bb5f6984029cfbc13f6c60818e4eda1c84994b",
+  "test/v3b_nom_T0.txt": "08e926b95277ae4855f3d39b5ace6ec75cdb784ff9a7e6518ac7af65c026cf64",
+  "test/v3b_nom_T2.txt": "6ef00e9df78c61df6dbf5d2ff6198379f3c5025e77bffc0a4d65e0955ea8e92b",
+  "test/v3b_nom_T6.txt": "fcc6e247df04502c82f61401c5071ab5031b9550486e8475ec7b25bb99f5939c"
+ },
+ "max_attempts": 6,
+ "n_dev": 49,
+ "n_listed": 79,
+ "n_redrawn": 8,
+ "n_scenes": 79,
+ "n_test": 30,
+ "original_attempts": 2,
+ "problems": [],
+ "recipe": "v2:rot,traj",
+ "redraw_rule": "a scene whose first 2 attempts failed a capture QA gate is re-drawn with further seeds (row seed + 1000 x attempt): the same object, scale 1.0, the same captures and the same gates; `redraw` marks a scene whose accepted attempt is 2 or later; the DEV / TEST fields here (`obj_split`, lists/dev, lists/test) follow the VOID object-level split: use lists/all and results/voldial/easy_split_v2.tsv",
+ "redrawn_scenes": [
+  "s998010",
+  "s998019",
+  "s998023",
+  "s998044",
+  "s998050",
+  "s998053",
+  "s998054",
+  "s998064"
+ ],
+ "scenes": {
+  "s998000": {
+   "attempt_used": 0,
+   "attempts": {
+    "0": {
+     "failed_gates": {},
+     "reason": null,
+     "recipe_flags": {},
+     "seed": 999,
+     "status": "done",
+     "warned_gates": {}
+    }
+   },
+   "failed_gates": {
+    "T2": [],
+    "T6": [],
+    "stock": []
+   },
+   "gpu": "NVIDIA_H100_80GB_HBM3",
+   "gpu_host": "a1127u19n01.mghpcc.ycrc.yale.edu",
+   "listed": true,
+   "obj_split": "DEV",
+   "recipe_flags": {
+    "T2": [
+     "rot",
+     "traj"
+    ],
+    "T6": [
+     "rot",
+     "traj"
+    ],
+    "stock": [
+     "rot",
+     "traj"
+    ]
+   },
+   "redraw": false,
+   "reopened": false,
+   "seconds": {
+    "T2": 391.0,
+    "T6": 850.0,
+    "gen": 498.0,
+    "qa": 11.0,
+    "variants": 42.0
+   },
+   "seconds_all_attempts": {
+    "T2": 391.0,
+    "T6": 850.0,
+    "gen": 498.0,
+    "qa": 11.0,
+    "variants": 42.0
+   },
+   "seed_used": 999,
+   "status": "done",
+   "warned_gates": {
+    "T2": [],
+    "T6": [
+     "gate:F2_depth_valid"
+    ],
+    "stock": []
+   }
+  },
+  "s998001": {
+   "attempt_used": 0,
+   "attempts": {
+    "0": {
+     "failed_gates": {},
+     "reason": null,
+     "recipe_flags": {},
+     "seed": 999,
+     "status": "done",
+     "warned_gates": {}
+    }
+   },
+   "failed_gates": {
+    "T2": [],
+    "T6": [],
+    "stock": []
+   },
+   "gpu": "NVIDIA_H100_80GB_HBM3",
+   "gpu_host": "a1127u21n01.mghpcc.ycrc.yale.edu",
+   "listed": true,
+   "obj_split": "DEV",
+   "recipe_flags": {
+    "T2": [
+     "rot",
+     "traj"
+    ],
+    "T6": [
+     "rot",
+     "traj"
+    ],
+    "stock": [
+     "rot",
+     "traj"
+    ]
+   },
+   "redraw": false,
+   "reopened": false,
+   "seconds": {
+    "T2": 564.0,
+    "T6": 1059.0,
+    "gen": 459.0,
+    "qa": 16.0,
+    "variants": 68.0
+   },
+   "seconds_all_attempts": {
+    "T2": 564.0,
+    "T6": 1059.0,
+    "gen": 459.0,
+    "qa": 16.0,
+    "variants": 68.0
+   },
+   "seed_used": 999,
+   "status": "done",
+   "warned_gates": {
+    "T2": [
+     "gate:F2_depth_valid"
+    ],
+    "T6": [
+     "gate:F2_depth_valid"
+    ],
+    "stock": []
+   }
+  },
+  "s998002": {
+   "attempt_used": 0,
+   "attempts": {
+    "0": {
+     "failed_gates": {},
+     "reason": null,
+     "recipe_flags": {},
+     "seed": 999,
+     "status": "done",
+     "warned_gates": {}
+    }
+   },
+   "failed_gates": {
+    "T2": [],
+    "T6": [],
+    "stock": []
+   },
+   "gpu": "NVIDIA_RTX_PRO_6000_Blackwell_Server_Edition",
+   "gpu_host": "a1112u17n01.mghpcc.ycrc.yale.edu",
+   "listed": true,
+   "obj_split": "TEST",
+   "recipe_flags": {
+    "T2": [
+     "rot",
+     "traj"
+    ],
+    "T6": [
+     "rot",
+     "traj"
+    ],
+    "stock": [
+     "rot",
+     "traj"
+    ]
+   },
+   "redraw": false,
+   "reopened": false,
+   "seconds": {
+    "T2": 323.0,
+    "T6": 626.0,
+    "gen": 293.0,
+    "qa": 11.0,
+    "variants": 40.0
+   },
+   "seconds_all_attempts": {
+    "T2": 323.0,
+    "T6": 626.0,
+    "gen": 293.0,
+    "qa": 11.0,
+    "variants": 40.0
+   },
+   "seed_used": 999,
+   "status": "done",
+   "warned_gates": {
+    "T2": [],
+    "T6": [
+     "gate:E2_near_plane",
+     "gate:F2_depth_valid"
+    ],
+    "stock": []
+   }
+  },
+  "s998003": {
+   "attempt_used": 0,
+   "attempts": {
+    "0": {
+     "failed_gates": {},
+     "reason": null,
+     "recipe_flags": {},
+     "seed": 999,
+     "status": "done",
+     "warned_gates": {}
+    }
+   },
+   "failed_gates": {
+    "T2": [],
+    "T6": [],
+    "stock": []
+   },
+   "gpu": "NVIDIA_H100_80GB_HBM3",
+   "gpu_host": "a1127u09n01.mghpcc.ycrc.yale.edu",
+   "listed": true,
+   "obj_split": "DEV",
+   "recipe_flags": {
+    "T2": [
+     "rot",
+     "traj"
+    ],
+    "T6": [
+     "rot",
+     "traj"
+    ],
+    "stock": [
+     "rot",
+     "traj"
+    ]
+   },
+   "redraw": false,
+   "reopened": false,
+   "seconds": {
+    "T2": 514.0,
+    "T6": 1039.0,
+    "gen": 423.0,
+    "qa": 17.0,
+    "variants": 81.0
+   },
+   "seconds_all_attempts": {
+    "T2": 514.0,
+    "T6": 1039.0,
+    "gen": 423.0,
+    "qa": 17.0,
+    "variants": 81.0
+   },
+   "seed_used": 999,
+   "status": "done",
+   "warned_gates": {
+    "T2": [
+     "gate:F2_depth_valid"
+    ],
+    "T6": [
+     "gate:E2_near_plane",
+     "gate:F2_depth_valid"
+    ],
+    "stock": []
+   }
+  },
+  "s998004": {
+   "attempt_used": 0,
+   "attempts": {
+    "0": {
+     "failed_gates": {},
+     "reason": null,
+     "recipe_flags": {},
+     "seed": 999,
+     "status": "done",
+     "warned_gates": {}
+    }
+   },
+   "failed_gates": {
+    "T2": [],
+    "T6": [],
+    "stock": []
+   },
+   "gpu": "NVIDIA_RTX_A5000",
+   "gpu_host": "c1104u30n01.mghpcc.ycrc.yale.edu",
+   "listed": true,
+   "obj_split": "TEST",
+   "recipe_flags": {
+    "T2": [
+     "rot",
+     "traj"
+    ],
+    "T6": [
+     "rot",
+     "traj"
+    ],
+    "stock": [
+     "rot",
+     "traj"
+    ]
+   },
+   "redraw": false,
+   "reopened": false,
+   "seconds": {
+    "T2": 667.0,
+    "T6": 1229.0,
+    "gen": 572.0,
+    "qa": 13.0,
+    "variants": 86.0
+   },
+   "seconds_all_attempts": {
+    "T2": 667.0,
+    "T6": 1229.0,
+    "gen": 572.0,
+    "qa": 13.0,
+    "variants": 86.0
+   },
+   "seed_used": 999,
+   "status": "done",
+   "warned_gates": {
+    "T2": [
+     "gate:F2_depth_valid"
+    ],
+    "T6": [
+     "gate:F2_depth_valid"
+    ],
+    "stock": []
+   }
+  },
+  "s998005": {
+   "attempt_used": 0,
+   "attempts": {
+    "0": {
+     "failed_gates": {},
+     "reason": null,
+     "recipe_flags": {},
+     "seed": 999,
+     "status": "done",
+     "warned_gates": {}
+    }
+   },
+   "failed_gates": {
+    "T2": [],
+    "T6": [],
+    "stock": []
+   },
+   "gpu": "NVIDIA_RTX_5000_Ada_Generation",
+   "gpu_host": "a1128u05n01.mghpcc.ycrc.yale.edu",
+   "listed": true,
+   "obj_split": "DEV",
+   "recipe_flags": {
+    "T2": [
+     "rot",
+     "traj"
+    ],
+    "T6": [
+     "rot",
+     "traj"
+    ],
+    "stock": [
+     "rot",
+     "traj"
+    ]
+   },
+   "redraw": false,
+   "reopened": false,
+   "seconds": {
+    "T2": 584.0,
+    "T6": 994.0,
+    "gen": 453.0,
+    "qa": 14.0,
+    "variants": 68.0
+   },
+   "seconds_all_attempts": {
+    "T2": 584.0,
+    "T6": 994.0,
+    "gen": 453.0,
+    "qa": 14.0,
+    "variants": 68.0
+   },
+   "seed_used": 999,
+   "status": "done",
+   "warned_gates": {
+    "T2": [
+     "gate:E4_orbit_azimuth"
+    ],
+    "T6": [],
+    "stock": [
+     "gate:E4_orbit_azimuth"
+    ]
+   }
+  },
+  "s998006": {
+   "attempt_used": 0,
+   "attempts": {
+    "0": {
+     "failed_gates": {},
+     "reason": null,
+     "recipe_flags": {},
+     "seed": 999,
+     "status": "done",
+     "warned_gates": {}
+    }
+   },
+   "failed_gates": {
+    "T2": [],
+    "T6": [],
+    "stock": []
+   },
+   "gpu": "NVIDIA_H100_80GB_HBM3",
+   "gpu_host": "a1127u05n01.mghpcc.ycrc.yale.edu",
+   "listed": true,
+   "obj_split": "TEST",
+   "recipe_flags": {
+    "T2": [
+     "rot",
+     "traj"
+    ],
+    "T6": [
+     "rot",
+     "traj"
+    ],
+    "stock": [
+     "rot",
+     "traj"
+    ]
+   },
+   "redraw": false,
+   "reopened": false,
+   "seconds": {
+    "T2": 591.0,
+    "T6": 1318.0,
+    "gen": 490.0,
+    "qa": 15.0,
+    "variants": 67.0
+   },
+   "seconds_all_attempts": {
+    "T2": 591.0,
+    "T6": 1318.0,
+    "gen": 490.0,
+    "qa": 15.0,
+    "variants": 67.0
+   },
+   "seed_used": 999,
+   "status": "done",
+   "warned_gates": {
+    "T2": [
+     "gate:F2_depth_valid"
+    ],
+    "T6": [
+     "gate:E2_near_plane",
+     "gate:F2_depth_valid"
+    ],
+    "stock": []
+   }
+  },
+  "s998007": {
+   "attempt_used": 0,
+   "attempts": {
+    "0": {
+     "failed_gates": {},
+     "reason": null,
+     "recipe_flags": {},
+     "seed": 999,
+     "status": "done",
+     "warned_gates": {}
+    }
+   },
+   "failed_gates": {
+    "T2": [],
+    "T6": [],
+    "stock": []
+   },
+   "gpu": "NVIDIA_H100_80GB_HBM3",
+   "gpu_host": "a1127u15n01.mghpcc.ycrc.yale.edu",
+   "listed": true,
+   "obj_split": "DEV",
+   "recipe_flags": {
+    "T2": [
+     "rot",
+     "traj"
+    ],
+    "T6": [
+     "rot",
+     "traj"
+    ],
+    "stock": [
+     "rot",
+     "traj"
+    ]
+   },
+   "redraw": false,
+   "reopened": false,
+   "seconds": {
+    "T2": 501.0,
+    "T6": 946.0,
+    "gen": 428.0,
+    "qa": 17.0,
+    "variants": 69.0
+   },
+   "seconds_all_attempts": {
+    "T2": 501.0,
+    "T6": 946.0,
+    "gen": 428.0,
+    "qa": 17.0,
+    "variants": 69.0
+   },
+   "seed_used": 999,
+   "status": "done",
+   "warned_gates": {
+    "T2": [
+     "gate:F2_depth_valid",
+     "gate:H1_item_colour"
+    ],
+    "T6": [
+     "gate:E2_near_plane",
+     "gate:F2_depth_valid",
+     "gate:H1_item_colour"
+    ],
+    "stock": [
+     "gate:H1_item_colour"
+    ]
+   }
+  },
+  "s998008": {
+   "attempt_used": 0,
+   "attempts": {
+    "0": {
+     "failed_gates": {},
+     "reason": null,
+     "recipe_flags": {},
+     "seed": 999,
+     "status": "done",
+     "warned_gates": {}
+    }
+   },
+   "failed_gates": {
+    "T2": [],
+    "T6": [],
+    "stock": []
+   },
+   "gpu": "NVIDIA_RTX_PRO_6000_Blackwell_Server_Edition",
+   "gpu_host": "a1112u21n01.mghpcc.ycrc.yale.edu",
+   "listed": true,
+   "obj_split": "DEV",
+   "recipe_flags": {
+    "T2": [
+     "rot",
+     "traj"
+    ],
+    "T6": [
+     "rot",
+     "traj"
+    ],
+    "stock": [
+     "rot",
+     "traj"
+    ]
+   },
+   "redraw": false,
+   "reopened": false,
+   "seconds": {
+    "T2": 315.0,
+    "T6": 594.0,
+    "gen": 291.0,
+    "qa": 12.0,
+    "variants": 40.0
+   },
+   "seconds_all_attempts": {
+    "T2": 315.0,
+    "T6": 594.0,
+    "gen": 291.0,
+    "qa": 12.0,
+    "variants": 40.0
+   },
+   "seed_used": 999,
+   "status": "done",
+   "warned_gates": {
+    "T2": [
+     "gate:E4_orbit_azimuth"
+    ],
+    "T6": [
+     "gate:E2_near_plane"
+    ],
+    "stock": [
+     "gate:E4_orbit_azimuth"
+    ]
+   }
+  },
+  "s998009": {
+   "attempt_used": 0,
+   "attempts": {
+    "0": {
+     "failed_gates": {},
+     "reason": null,
+     "recipe_flags": {},
+     "seed": 999,
+     "status": "done",
+     "warned_gates": {}
+    }
+   },
+   "failed_gates": {
+    "T2": [],
+    "T6": [],
+    "stock": []
+   },
+   "gpu": "NVIDIA_H100_80GB_HBM3",
+   "gpu_host": "a1127u05n01.mghpcc.ycrc.yale.edu",
+   "listed": true,
+   "obj_split": "DEV",
+   "recipe_flags": {
+    "T2": [
+     "rot",
+     "traj"
+    ],
+    "T6": [
+     "rot",
+     "traj"
+    ],
+    "stock": [
+     "rot",
+     "traj"
+    ]
+   },
+   "redraw": false,
+   "reopened": false,
+   "seconds": {
+    "T2": 573.0,
+    "T6": 1120.0,
+    "gen": 458.0,
+    "qa": 14.0,
+    "variants": 69.0
+   },
+   "seconds_all_attempts": {
+    "T2": 573.0,
+    "T6": 1120.0,
+    "gen": 458.0,
+    "qa": 14.0,
+    "variants": 69.0
+   },
+   "seed_used": 999,
+   "status": "done",
+   "warned_gates": {
+    "T2": [
+     "gate:E2_near_plane",
+     "gate:F2_depth_valid"
+    ],
+    "T6": [
+     "gate:E2_near_plane",
+     "gate:F2_depth_valid"
+    ],
+    "stock": []
+   }
+  },
+  "s998010": {
+   "attempt_used": 2,
+   "attempts": {
+    "0": {
+     "failed_gates": {
+      "T2": [],
+      "T6": [
+       "gate:E2_near_plane"
+      ],
+      "stock": []
+     },
+     "reason": "qa FAIL s998010: T6: gate:E2_near_plane",
+     "recipe_flags": {
+      "T2": [
+       "rot",
+       "traj"
+      ],
+      "T6": [
+       "rot",
+       "traj"
+      ],
+      "stock": [
+       "rot",
+       "traj"
+      ]
+     },
+     "seed": 999,
+     "status": "failed",
+     "warned_gates": {
+      "T2": [
+       "gate:E2_near_plane"
+      ],
+      "T6": [
+       "gate:F3_depth_vs_clean"
+      ],
+      "stock": []
+     }
+    },
+    "1": {
+     "failed_gates": {
+      "T2": [
+       "gate:E2_near_plane"
+      ],
+      "T6": [
+       "gate:E2_near_plane"
+      ],
+      "stock": []
+     },
+     "reason": "qa FAIL s998010: T2: gate:E2_near_plane; T6: gate:E2_near_plane",
+     "recipe_flags": {
+      "T2": [
+       "rot",
+       "traj"
+      ],
+      "T6": [
+       "rot",
+       "traj"
+      ],
+      "stock": [
+       "rot",
+       "traj"
+      ]
+     },
+     "seed": 1999,
+     "status": "failed",
+     "warned_gates": {
+      "T2": [
+       "gate:F3_depth_vs_clean"
+      ],
+      "T6": [
+       "gate:F3_depth_vs_clean"
+      ],
+      "stock": []
+     }
+    },
+    "2": {
+     "failed_gates": {},
+     "reason": null,
+     "recipe_flags": {},
+     "seed": 2999,
+     "status": "done",
+     "warned_gates": {}
+    }
+   },
+   "failed_gates": {
+    "T2": [],
+    "T6": [],
+    "stock": []
+   },
+   "gpu": "NVIDIA_H100_80GB_HBM3",
+   "gpu_host": "a1127u42n01.mghpcc.ycrc.yale.edu",
+   "listed": true,
+   "obj_split": "TEST",
+   "recipe_flags": {
+    "T2": [
+     "rot",
+     "traj"
+    ],
+    "T6": [
+     "rot",
+     "traj"
+    ],
+    "stock": [
+     "rot",
+     "traj"
+    ]
+   },
+   "redraw": true,
+   "reopened": true,
+   "seconds": {
+    "T2": 554.0,
+    "T6": 1023.0,
+    "gen": 484.0,
+    "qa": 16.0,
+    "variants": 67.0
+   },
+   "seconds_all_attempts": {
+    "T2": 1304.0,
+    "T6": 2316.0,
+    "gen": 1095.0,
+    "qa": 42.0,
+    "variants": 67.0
+   },
+   "seed_used": 2999,
+   "status": "done",
+   "warned_gates": {
+    "T2": [
+     "gate:E4_orbit_azimuth",
+     "gate:F2_depth_valid"
+    ],
+    "T6": [
+     "gate:E2_near_plane",
+     "gate:F2_depth_valid"
+    ],
+    "stock": [
+     "gate:E4_orbit_azimuth"
+    ]
+   }
+  },
+  "s998011": {
+   "attempt_used": 1,
+   "attempts": {
+    "0": {
+     "failed_gates": {
+      "T2": [],
+      "T6": [
+       "gate:E2_near_plane"
+      ],
+      "stock": []
+     },
+     "reason": "qa FAIL s998011: T6: gate:E2_near_plane",
+     "recipe_flags": {
+      "T2": [
+       "rot",
+       "traj"
+      ],
+      "T6": [
+       "rot",
+       "traj"
+      ],
+      "stock": [
+       "rot",
+       "traj"
+      ]
+     },
+     "seed": 999,
+     "status": "failed",
+     "warned_gates": {
+      "T2": [],
+      "T6": [
+       "gate:F3_depth_vs_clean"
+      ],
+      "stock": []
+     }
+    },
+    "1": {
+     "failed_gates": {},
+     "reason": null,
+     "recipe_flags": {},
+     "seed": 1999,
+     "status": "done",
+     "warned_gates": {}
+    }
+   },
+   "failed_gates": {
+    "T2": [],
+    "T6": [],
+    "stock": []
+   },
+   "gpu": "NVIDIA_RTX_PRO_6000_Blackwell_Server_Edition",
+   "gpu_host": "a1112u29n01.mghpcc.ycrc.yale.edu",
+   "listed": true,
+   "obj_split": "DEV",
+   "recipe_flags": {
+    "T2": [
+     "rot",
+     "traj"
+    ],
+    "T6": [
+     "rot",
+     "traj"
+    ],
+    "stock": [
+     "rot",
+     "traj"
+    ]
+   },
+   "redraw": false,
+   "reopened": false,
+   "seconds": {
+    "T2": 460.0,
+    "T6": 1048.0,
+    "gen": 386.0,
+    "qa": 11.0,
+    "variants": 42.0
+   },
+   "seconds_all_attempts": {
+    "T2": 812.0,
+    "T6": 1707.0,
+    "gen": 694.0,
+    "qa": 23.0,
+    "variants": 42.0
+   },
+   "seed_used": 1999,
+   "status": "done",
+   "warned_gates": {
+    "T2": [],
+    "T6": [
+     "gate:E2_near_plane"
+    ],
+    "stock": [
+     "gate:E4_orbit_azimuth"
+    ]
+   }
+  },
+  "s998012": {
+   "attempt_used": 0,
+   "attempts": {
+    "0": {
+     "failed_gates": {},
+     "reason": null,
+     "recipe_flags": {},
+     "seed": 999,
+     "status": "done",
+     "warned_gates": {}
+    }
+   },
+   "failed_gates": {
+    "T2": [],
+    "T6": [],
+    "stock": []
+   },
+   "gpu": "NVIDIA_RTX_PRO_6000_Blackwell_Server_Edition",
+   "gpu_host": "a1112u29n01.mghpcc.ycrc.yale.edu",
+   "listed": true,
+   "obj_split": "DEV",
+   "recipe_flags": {
+    "T2": [
+     "rot",
+     "traj"
+    ],
+    "T6": [
+     "rot",
+     "traj"
+    ],
+    "stock": [
+     "rot",
+     "traj"
+    ]
+   },
+   "redraw": false,
+   "reopened": false,
+   "seconds": {
+    "T2": 431.0,
+    "T6": 899.0,
+    "gen": 339.0,
+    "qa": 9.0,
+    "variants": 40.0
+   },
+   "seconds_all_attempts": {
+    "T2": 431.0,
+    "T6": 899.0,
+    "gen": 339.0,
+    "qa": 9.0,
+    "variants": 40.0
+   },
+   "seed_used": 999,
+   "status": "done",
+   "warned_gates": {
+    "T2": [],
+    "T6": [
+     "gate:E2_near_plane",
+     "gate:F2_depth_valid"
+    ],
+    "stock": []
+   }
+  },
+  "s998013": {
+   "attempt_used": 0,
+   "attempts": {
+    "0": {
+     "failed_gates": {},
+     "reason": null,
+     "recipe_flags": {},
+     "seed": 999,
+     "status": "done",
+     "warned_gates": {}
+    }
+   },
+   "failed_gates": {
+    "T2": [],
+    "T6": [],
+    "stock": []
+   },
+   "gpu": "NVIDIA_H100_80GB_HBM3",
+   "gpu_host": "a1127u17n01.mghpcc.ycrc.yale.edu",
+   "listed": true,
+   "obj_split": "DEV",
+   "recipe_flags": {
+    "T2": [
+     "rot",
+     "traj"
+    ],
+    "T6": [
+     "rot",
+     "traj"
+    ],
+    "stock": [
+     "rot",
+     "traj"
+    ]
+   },
+   "redraw": false,
+   "reopened": false,
+   "seconds": {
+    "T2": 496.0,
+    "T6": 952.0,
+    "gen": 411.0,
+    "qa": 13.0,
+    "variants": 67.0
+   },
+   "seconds_all_attempts": {
+    "T2": 496.0,
+    "T6": 952.0,
+    "gen": 411.0,
+    "qa": 13.0,
+    "variants": 67.0
+   },
+   "seed_used": 999,
+   "status": "done",
+   "warned_gates": {
+    "T2": [],
+    "T6": [],
+    "stock": []
+   }
+  },
+  "s998014": {
+   "attempt_used": 0,
+   "attempts": {
+    "0": {
+     "failed_gates": {},
+     "reason": null,
+     "recipe_flags": {},
+     "seed": 999,
+     "status": "done",
+     "warned_gates": {}
+    }
+   },
+   "failed_gates": {
+    "T2": [],
+    "T6": [],
+    "stock": []
+   },
+   "gpu": "NVIDIA_H100_80GB_HBM3",
+   "gpu_host": "a1127u17n01.mghpcc.ycrc.yale.edu",
+   "listed": true,
+   "obj_split": "TEST",
+   "recipe_flags": {
+    "T2": [
+     "rot",
+     "traj"
+    ],
+    "T6": [
+     "rot",
+     "traj"
+    ],
+    "stock": [
+     "rot",
+     "traj"
+    ]
+   },
+   "redraw": false,
+   "reopened": false,
+   "seconds": {
+    "T2": 615.0,
+    "T6": 1074.0,
+    "gen": 427.0,
+    "qa": 13.0,
+    "variants": 67.0
+   },
+   "seconds_all_attempts": {
+    "T2": 615.0,
+    "T6": 1074.0,
+    "gen": 427.0,
+    "qa": 13.0,
+    "variants": 67.0
+   },
+   "seed_used": 999,
+   "status": "done",
+   "warned_gates": {
+    "T2": [
+     "gate:E2_near_plane"
+    ],
+    "T6": [
+     "gate:E2_near_plane"
+    ],
+    "stock": []
+   }
+  },
+  "s998015": {
+   "attempt_used": 0,
+   "attempts": {
+    "0": {
+     "failed_gates": {},
+     "reason": null,
+     "recipe_flags": {},
+     "seed": 999,
+     "status": "done",
+     "warned_gates": {}
+    }
+   },
+   "failed_gates": {
+    "T2": [],
+    "T6": [],
+    "stock": []
+   },
+   "gpu": "NVIDIA_H100_80GB_HBM3",
+   "gpu_host": "a1127u17n01.mghpcc.ycrc.yale.edu",
+   "listed": true,
+   "obj_split": "DEV",
+   "recipe_flags": {
+    "T2": [
+     "rot",
+     "traj"
+    ],
+    "T6": [
+     "rot",
+     "traj"
+    ],
+    "stock": [
+     "rot",
+     "traj"
+    ]
+   },
+   "redraw": false,
+   "reopened": false,
+   "seconds": {
+    "T2": 575.0,
+    "T6": 1001.0,
+    "gen": 452.0,
+    "qa": 17.0,
+    "variants": 95.0
+   },
+   "seconds_all_attempts": {
+    "T2": 575.0,
+    "T6": 1001.0,
+    "gen": 452.0,
+    "qa": 17.0,
+    "variants": 95.0
+   },
+   "seed_used": 999,
+   "status": "done",
+   "warned_gates": {
+    "T2": [],
+    "T6": [
+     "gate:E2_near_plane"
+    ],
+    "stock": []
+   }
+  },
+  "s998016": {
+   "attempt_used": 0,
+   "attempts": {
+    "0": {
+     "failed_gates": {},
+     "reason": null,
+     "recipe_flags": {},
+     "seed": 999,
+     "status": "done",
+     "warned_gates": {}
+    }
+   },
+   "failed_gates": {
+    "T2": [],
+    "T6": [],
+    "stock": []
+   },
+   "gpu": "NVIDIA_H100_80GB_HBM3",
+   "gpu_host": "a1127u09n01.mghpcc.ycrc.yale.edu",
+   "listed": true,
+   "obj_split": "TEST",
+   "recipe_flags": {
+    "T2": [
+     "rot",
+     "traj"
+    ],
+    "T6": [
+     "rot",
+     "traj"
+    ],
+    "stock": [
+     "rot",
+     "traj"
+    ]
+   },
+   "redraw": false,
+   "reopened": false,
+   "seconds": {
+    "T2": 578.0,
+    "T6": 1100.0,
+    "gen": 438.0,
+    "qa": 14.0,
+    "variants": 63.0
+   },
+   "seconds_all_attempts": {
+    "T2": 578.0,
+    "T6": 1100.0,
+    "gen": 438.0,
+    "qa": 14.0,
+    "variants": 63.0
+   },
+   "seed_used": 999,
+   "status": "done",
+   "warned_gates": {
+    "T2": [],
+    "T6": [
+     "gate:E2_near_plane"
+    ],
+    "stock": []
+   }
+  },
+  "s998017": {
+   "attempt_used": 1,
+   "attempts": {
+    "0": {
+     "failed_gates": {
+      "T2": [
+       "gate:E2_near_plane"
+      ],
+      "T6": [
+       "gate:E2_near_plane",
+       "gate:F3_depth_vs_clean"
+      ],
+      "stock": []
+     },
+     "reason": "qa FAIL s998017: T2: gate:E2_near_plane; T6: gate:E2_near_plane,gate:F3_depth_vs_clean",
+     "recipe_flags": {
+      "T2": [
+       "rot",
+       "traj"
+      ],
+      "T6": [
+       "rot",
+       "traj"
+      ],
+      "stock": [
+       "rot",
+       "traj"
+      ]
+     },
+     "seed": 999,
+     "status": "failed",
+     "warned_gates": {
+      "T2": [],
+      "T6": [
+       "gate:F2_depth_valid"
+      ],
+      "stock": []
+     }
+    },
+    "1": {
+     "failed_gates": {},
+     "reason": null,
+     "recipe_flags": {},
+     "seed": 1999,
+     "status": "done",
+     "warned_gates": {}
+    }
+   },
+   "failed_gates": {
+    "T2": [],
+    "T6": [],
+    "stock": []
+   },
+   "gpu": "NVIDIA_H100_80GB_HBM3",
+   "gpu_host": "a1127u27n01.mghpcc.ycrc.yale.edu",
+   "listed": true,
+   "obj_split": "DEV",
+   "recipe_flags": {
+    "T2": [
+     "rot",
+     "traj"
+    ],
+    "T6": [
+     "rot",
+     "traj"
+    ],
+    "stock": [
+     "rot",
+     "traj"
+    ]
+   },
+   "redraw": false,
+   "reopened": false,
+   "seconds": {
+    "T2": 582.0,
+    "T6": 1225.0,
+    "gen": 479.0,
+    "qa": 14.0,
+    "variants": 66.0
+   },
+   "seconds_all_attempts": {
+    "T2": 1115.0,
+    "T6": 2238.0,
+    "gen": 903.0,
+    "qa": 29.0,
+    "variants": 66.0
+   },
+   "seed_used": 1999,
+   "status": "done",
+   "warned_gates": {
+    "T2": [
+     "gate:E4_orbit_azimuth"
+    ],
+    "T6": [
+     "gate:E2_near_plane"
+    ],
+    "stock": [
+     "gate:E4_orbit_azimuth"
+    ]
+   }
+  },
+  "s998018": {
+   "attempt_used": 0,
+   "attempts": {
+    "0": {
+     "failed_gates": {},
+     "reason": null,
+     "recipe_flags": {},
+     "seed": 999,
+     "status": "done",
+     "warned_gates": {}
+    }
+   },
+   "failed_gates": {
+    "T2": [],
+    "T6": [],
+    "stock": []
+   },
+   "gpu": "NVIDIA_RTX_PRO_6000_Blackwell_Server_Edition",
+   "gpu_host": "a1112u29n01.mghpcc.ycrc.yale.edu",
+   "listed": true,
+   "obj_split": "TEST",
+   "recipe_flags": {
+    "T2": [
+     "rot",
+     "traj"
+    ],
+    "T6": [
+     "rot",
+     "traj"
+    ],
+    "stock": [
+     "rot",
+     "traj"
+    ]
+   },
+   "redraw": false,
+   "reopened": false,
+   "seconds": {
+    "T2": 487.0,
+    "T6": 833.0,
+    "gen": 331.0,
+    "qa": 11.0,
+    "variants": 43.0
+   },
+   "seconds_all_attempts": {
+    "T2": 487.0,
+    "T6": 833.0,
+    "gen": 331.0,
+    "qa": 11.0,
+    "variants": 43.0
+   },
+   "seed_used": 999,
+   "status": "done",
+   "warned_gates": {
+    "T2": [],
+    "T6": [
+     "gate:E2_near_plane"
+    ],
+    "stock": []
+   }
+  },
+  "s998019": {
+   "attempt_used": 2,
+   "attempts": {
+    "0": {
+     "failed_gates": {
+      "T2": [
+       "gate:E2_near_plane"
+      ],
+      "T6": [],
+      "stock": []
+     },
+     "reason": "qa FAIL s998019: T2: gate:E2_near_plane",
+     "recipe_flags": {
+      "T2": [
+       "rot",
+       "traj"
+      ],
+      "T6": [
+       "rot",
+       "traj"
+      ],
+      "stock": [
+       "rot",
+       "traj"
+      ]
+     },
+     "seed": 999,
+     "status": "failed",
+     "warned_gates": {
+      "T2": [
+       "gate:F3_depth_vs_clean"
+      ],
+      "T6": [
+       "gate:E2_near_plane"
+      ],
+      "stock": []
+     }
+    },
+    "1": {
+     "failed_gates": {
+      "T2": [],
+      "T6": [
+       "gate:E2_near_plane"
+      ],
+      "stock": []
+     },
+     "reason": "qa FAIL s998019: T6: gate:E2_near_plane",
+     "recipe_flags": {
+      "T2": [
+       "rot",
+       "traj"
+      ],
+      "T6": [
+       "rot",
+       "traj"
+      ],
+      "stock": [
+       "rot",
+       "traj"
+      ]
+     },
+     "seed": 1999,
+     "status": "failed",
+     "warned_gates": {
+      "T2": [
+       "gate:E4_orbit_azimuth",
+       "gate:F2_depth_valid"
+      ],
+      "T6": [
+       "gate:F2_depth_valid",
+       "gate:F3_depth_vs_clean"
+      ],
+      "stock": [
+       "gate:E4_orbit_azimuth"
+      ]
+     }
+    },
+    "2": {
+     "failed_gates": {},
+     "reason": null,
+     "recipe_flags": {},
+     "seed": 2999,
+     "status": "done",
+     "warned_gates": {}
+    }
+   },
+   "failed_gates": {
+    "T2": [],
+    "T6": [],
+    "stock": []
+   },
+   "gpu": "NVIDIA_H100_80GB_HBM3",
+   "gpu_host": "a1127u21n01.mghpcc.ycrc.yale.edu",
+   "listed": true,
+   "obj_split": "DEV",
+   "recipe_flags": {
+    "T2": [
+     "rot",
+     "traj"
+    ],
+    "T6": [
+     "rot",
+     "traj"
+    ],
+    "stock": [
+     "rot",
+     "traj"
+    ]
+   },
+   "redraw": true,
+   "reopened": true,
+   "seconds": {
+    "T2": 632.0,
+    "T6": 1190.0,
+    "gen": 552.0,
+    "qa": 17.0,
+    "variants": 70.0
+   },
+   "seconds_all_attempts": {
+    "T2": 1389.0,
+    "T6": 2524.0,
+    "gen": 1166.0,
+    "qa": 38.0,
+    "variants": 70.0
+   },
+   "seed_used": 2999,
+   "status": "done",
+   "warned_gates": {
+    "T2": [],
+    "T6": [
+     "gate:E2_near_plane"
+    ],
+    "stock": [
+     "gate:E4_orbit_azimuth"
+    ]
+   }
+  },
+  "s998020": {
+   "attempt_used": 0,
+   "attempts": {
+    "0": {
+     "failed_gates": {},
+     "reason": null,
+     "recipe_flags": {},
+     "seed": 999,
+     "status": "done",
+     "warned_gates": {}
+    }
+   },
+   "failed_gates": {
+    "T2": [],
+    "T6": [],
+    "stock": []
+   },
+   "gpu": "NVIDIA_RTX_PRO_6000_Blackwell_Server_Edition",
+   "gpu_host": "a1112u29n01.mghpcc.ycrc.yale.edu",
+   "listed": true,
+   "obj_split": "DEV",
+   "recipe_flags": {
+    "T2": [
+     "rot",
+     "traj"
+    ],
+    "T6": [
+     "rot",
+     "traj"
+    ],
+    "stock": [
+     "rot",
+     "traj"
+    ]
+   },
+   "redraw": false,
+   "reopened": false,
+   "seconds": {
+    "T2": 350.0,
+    "T6": 644.0,
+    "gen": 296.0,
+    "qa": 10.0,
+    "variants": 43.0
+   },
+   "seconds_all_attempts": {
+    "T2": 350.0,
+    "T6": 644.0,
+    "gen": 296.0,
+    "qa": 10.0,
+    "variants": 43.0
+   },
+   "seed_used": 999,
+   "status": "done",
+   "warned_gates": {
+    "T2": [
+     "gate:F2_depth_valid"
+    ],
+    "T6": [
+     "gate:F2_depth_valid"
+    ],
+    "stock": []
+   }
+  },
+  "s998021": {
+   "attempt_used": 0,
+   "attempts": {
+    "0": {
+     "failed_gates": {},
+     "reason": null,
+     "recipe_flags": {},
+     "seed": 999,
+     "status": "done",
+     "warned_gates": {}
+    }
+   },
+   "failed_gates": {
+    "T2": [],
+    "T6": [],
+    "stock": []
+   },
+   "gpu": "NVIDIA_RTX_PRO_6000_Blackwell_Server_Edition",
+   "gpu_host": "a1112u17n01.mghpcc.ycrc.yale.edu",
+   "listed": true,
+   "obj_split": "TEST",
+   "recipe_flags": {
+    "T2": [
+     "rot",
+     "traj"
+    ],
+    "T6": [
+     "rot",
+     "traj"
+    ],
+    "stock": [
+     "rot",
+     "traj"
+    ]
+   },
+   "redraw": false,
+   "reopened": false,
+   "seconds": {
+    "T2": 473.0,
+    "T6": 819.0,
+    "gen": 303.0,
+    "qa": 8.0,
+    "variants": 40.0
+   },
+   "seconds_all_attempts": {
+    "T2": 473.0,
+    "T6": 819.0,
+    "gen": 303.0,
+    "qa": 8.0,
+    "variants": 40.0
+   },
+   "seed_used": 999,
+   "status": "done",
+   "warned_gates": {
+    "T2": [
+     "gate:E4_orbit_azimuth"
+    ],
+    "T6": [
+     "gate:E2_near_plane",
+     "gate:F2_depth_valid"
+    ],
+    "stock": [
+     "gate:E4_orbit_azimuth"
+    ]
+   }
+  },
+  "s998022": {
+   "attempt_used": 0,
+   "attempts": {
+    "0": {
+     "failed_gates": {},
+     "reason": null,
+     "recipe_flags": {},
+     "seed": 999,
+     "status": "done",
+     "warned_gates": {}
+    }
+   },
+   "failed_gates": {
+    "T2": [],
+    "T6": [],
+    "stock": []
+   },
+   "gpu": "NVIDIA_H100_80GB_HBM3",
+   "gpu_host": "a1127u09n01.mghpcc.ycrc.yale.edu",
+   "listed": true,
+   "obj_split": "DEV",
+   "recipe_flags": {
+    "T2": [
+     "rot",
+     "traj"
+    ],
+    "T6": [
+     "rot",
+     "traj"
+    ],
+    "stock": [
+     "rot",
+     "traj"
+    ]
+   },
+   "redraw": false,
+   "reopened": false,
+   "seconds": {
+    "T2": 561.0,
+    "T6": 1014.0,
+    "gen": 432.0,
+    "qa": 12.0,
+    "variants": 69.0
+   },
+   "seconds_all_attempts": {
+    "T2": 561.0,
+    "T6": 1014.0,
+    "gen": 432.0,
+    "qa": 12.0,
+    "variants": 69.0
+   },
+   "seed_used": 999,
+   "status": "done",
+   "warned_gates": {
+    "T2": [],
+    "T6": [
+     "gate:E2_near_plane"
+    ],
+    "stock": []
+   }
+  },
+  "s998023": {
+   "attempt_used": 2,
+   "attempts": {
+    "0": {
+     "failed_gates": {
+      "T2": [
+       "gate:E2_near_plane"
+      ],
+      "T6": [
+       "gate:E2_near_plane"
+      ],
+      "stock": []
+     },
+     "reason": "qa FAIL s998023: T2: gate:E2_near_plane; T6: gate:E2_near_plane",
+     "recipe_flags": {
+      "T2": [
+       "rot",
+       "traj"
+      ],
+      "T6": [
+       "rot",
+       "traj"
+      ],
+      "stock": [
+       "rot",
+       "traj"
+      ]
+     },
+     "seed": 999,
+     "status": "failed",
+     "warned_gates": {
+      "T2": [],
+      "T6": [
+       "gate:F3_depth_vs_clean"
+      ],
+      "stock": [
+       "gate:E4_orbit_azimuth"
+      ]
+     }
+    },
+    "1": {
+     "failed_gates": {
+      "T2": [],
+      "T6": [
+       "gate:E2_near_plane"
+      ],
+      "stock": []
+     },
+     "reason": "qa FAIL s998023: T6: gate:E2_near_plane",
+     "recipe_flags": {
+      "T2": [
+       "rot",
+       "traj"
+      ],
+      "T6": [
+       "rot",
+       "traj"
+      ],
+      "stock": [
+       "rot",
+       "traj"
+      ]
+     },
+     "seed": 1999,
+     "status": "failed",
+     "warned_gates": {
+      "T2": [
+       "gate:E2_near_plane"
+      ],
+      "T6": [
+       "gate:F3_depth_vs_clean"
+      ],
+      "stock": []
+     }
+    },
+    "2": {
+     "failed_gates": {},
+     "reason": null,
+     "recipe_flags": {},
+     "seed": 2999,
+     "status": "done",
+     "warned_gates": {}
+    }
+   },
+   "failed_gates": {
+    "T2": [],
+    "T6": [],
+    "stock": []
+   },
+   "gpu": "NVIDIA_H100_80GB_HBM3",
+   "gpu_host": "a1127u29n01.mghpcc.ycrc.yale.edu",
+   "listed": true,
+   "obj_split": "TEST",
+   "recipe_flags": {
+    "T2": [
+     "rot",
+     "traj"
+    ],
+    "T6": [
+     "rot",
+     "traj"
+    ],
+    "stock": [
+     "rot",
+     "traj"
+    ]
+   },
+   "redraw": true,
+   "reopened": true,
+   "seconds": {
+    "T2": 807.0,
+    "T6": 1311.0,
+    "gen": 582.0,
+    "qa": 13.0,
+    "variants": 67.0
+   },
+   "seconds_all_attempts": {
+    "T2": 1842.0,
+    "T6": 3106.0,
+    "gen": 1443.0,
+    "qa": 40.0,
+    "variants": 67.0
+   },
+   "seed_used": 2999,
+   "status": "done",
+   "warned_gates": {
+    "T2": [],
+    "T6": [
+     "gate:E2_near_plane"
+    ],
+    "stock": []
+   }
+  },
+  "s998024": {
+   "attempt_used": 0,
+   "attempts": {
+    "0": {
+     "failed_gates": {},
+     "reason": null,
+     "recipe_flags": {},
+     "seed": 999,
+     "status": "done",
+     "warned_gates": {}
+    }
+   },
+   "failed_gates": {
+    "T2": [],
+    "T6": [],
+    "stock": []
+   },
+   "gpu": "NVIDIA_RTX_PRO_6000_Blackwell_Server_Edition",
+   "gpu_host": "a1112u13n01.mghpcc.ycrc.yale.edu",
+   "listed": true,
+   "obj_split": "DEV",
+   "recipe_flags": {
+    "T2": [
+     "rot",
+     "traj"
+    ],
+    "T6": [
+     "rot",
+     "traj"
+    ],
+    "stock": [
+     "rot",
+     "traj"
+    ]
+   },
+   "redraw": false,
+   "reopened": false,
+   "seconds": {
+    "T2": 337.0,
+    "T6": 595.0,
+    "gen": 289.0,
+    "qa": 7.0,
+    "variants": 40.0
+   },
+   "seconds_all_attempts": {
+    "T2": 337.0,
+    "T6": 595.0,
+    "gen": 289.0,
+    "qa": 7.0,
+    "variants": 40.0
+   },
+   "seed_used": 999,
+   "status": "done",
+   "warned_gates": {
+    "T2": [
+     "gate:F2_depth_valid"
+    ],
+    "T6": [
+     "gate:F2_depth_valid"
+    ],
+    "stock": []
+   }
+  },
+  "s998025": {
+   "attempt_used": 0,
+   "attempts": {
+    "0": {
+     "failed_gates": {},
+     "reason": null,
+     "recipe_flags": {},
+     "seed": 999,
+     "status": "done",
+     "warned_gates": {}
+    }
+   },
+   "failed_gates": {
+    "T2": [],
+    "T6": [],
+    "stock": []
+   },
+   "gpu": "NVIDIA_H100_80GB_HBM3",
+   "gpu_host": "a1127u42n01.mghpcc.ycrc.yale.edu",
+   "listed": true,
+   "obj_split": "TEST",
+   "recipe_flags": {
+    "T2": [
+     "rot",
+     "traj"
+    ],
+    "T6": [
+     "rot",
+     "traj"
+    ],
+    "stock": [
+     "rot",
+     "traj"
+    ]
+   },
+   "redraw": false,
+   "reopened": false,
+   "seconds": {
+    "T2": 545.0,
+    "T6": 1062.0,
+    "gen": 458.0,
+    "qa": 15.0,
+    "variants": 69.0
+   },
+   "seconds_all_attempts": {
+    "T2": 545.0,
+    "T6": 1062.0,
+    "gen": 458.0,
+    "qa": 15.0,
+    "variants": 69.0
+   },
+   "seed_used": 999,
+   "status": "done",
+   "warned_gates": {
+    "T2": [
+     "gate:E4_orbit_azimuth"
+    ],
+    "T6": [
+     "gate:E2_near_plane"
+    ],
+    "stock": [
+     "gate:E4_orbit_azimuth"
+    ]
+   }
+  },
+  "s998026": {
+   "attempt_used": 0,
+   "attempts": {
+    "0": {
+     "failed_gates": {},
+     "reason": null,
+     "recipe_flags": {},
+     "seed": 999,
+     "status": "done",
+     "warned_gates": {}
+    }
+   },
+   "failed_gates": {
+    "T2": [],
+    "T6": [],
+    "stock": []
+   },
+   "gpu": "NVIDIA_H100_80GB_HBM3",
+   "gpu_host": "a1127u05n01.mghpcc.ycrc.yale.edu",
+   "listed": true,
+   "obj_split": "DEV",
+   "recipe_flags": {
+    "T2": [
+     "rot",
+     "traj"
+    ],
+    "T6": [
+     "rot",
+     "traj"
+    ],
+    "stock": [
+     "rot",
+     "traj"
+    ]
+   },
+   "redraw": false,
+   "reopened": false,
+   "seconds": {
+    "T2": 503.0,
+    "T6": 878.0,
+    "gen": 432.0,
+    "qa": 15.0,
+    "variants": 70.0
+   },
+   "seconds_all_attempts": {
+    "T2": 503.0,
+    "T6": 878.0,
+    "gen": 432.0,
+    "qa": 15.0,
+    "variants": 70.0
+   },
+   "seed_used": 999,
+   "status": "done",
+   "warned_gates": {
+    "T2": [],
+    "T6": [
+     "gate:E2_near_plane"
+    ],
+    "stock": []
+   }
+  },
+  "s998027": {
+   "attempt_used": 0,
+   "attempts": {
+    "0": {
+     "failed_gates": {},
+     "reason": null,
+     "recipe_flags": {},
+     "seed": 999,
+     "status": "done",
+     "warned_gates": {}
+    }
+   },
+   "failed_gates": {
+    "T2": [],
+    "T6": [],
+    "stock": []
+   },
+   "gpu": "NVIDIA_H100_80GB_HBM3",
+   "gpu_host": "a1127u27n01.mghpcc.ycrc.yale.edu",
+   "listed": true,
+   "obj_split": "DEV",
+   "recipe_flags": {
+    "T2": [
+     "rot",
+     "traj"
+    ],
+    "T6": [
+     "rot",
+     "traj"
+    ],
+    "stock": [
+     "rot",
+     "traj"
+    ]
+   },
+   "redraw": false,
+   "reopened": false,
+   "seconds": {
+    "T2": 543.0,
+    "T6": 1104.0,
+    "gen": 489.0,
+    "qa": 19.0,
+    "variants": 69.0
+   },
+   "seconds_all_attempts": {
+    "T2": 543.0,
+    "T6": 1104.0,
+    "gen": 489.0,
+    "qa": 19.0,
+    "variants": 69.0
+   },
+   "seed_used": 999,
+   "status": "done",
+   "warned_gates": {
+    "T2": [],
+    "T6": [
+     "gate:E2_near_plane"
+    ],
+    "stock": []
+   }
+  },
+  "s998028": {
+   "attempt_used": 0,
+   "attempts": {
+    "0": {
+     "failed_gates": {},
+     "reason": null,
+     "recipe_flags": {},
+     "seed": 999,
+     "status": "done",
+     "warned_gates": {}
+    }
+   },
+   "failed_gates": {
+    "T2": [],
+    "T6": [],
+    "stock": []
+   },
+   "gpu": "NVIDIA_H100_80GB_HBM3",
+   "gpu_host": "a1127u42n01.mghpcc.ycrc.yale.edu",
+   "listed": true,
+   "obj_split": "TEST",
+   "recipe_flags": {
+    "T2": [
+     "rot",
+     "traj"
+    ],
+    "T6": [
+     "rot",
+     "traj"
+    ],
+    "stock": [
+     "rot",
+     "traj"
+    ]
+   },
+   "redraw": false,
+   "reopened": false,
+   "seconds": {
+    "T2": 598.0,
+    "T6": 1005.0,
+    "gen": 472.0,
+    "qa": 15.0,
+    "variants": 67.0
+   },
+   "seconds_all_attempts": {
+    "T2": 598.0,
+    "T6": 1005.0,
+    "gen": 472.0,
+    "qa": 15.0,
+    "variants": 67.0
+   },
+   "seed_used": 999,
+   "status": "done",
+   "warned_gates": {
+    "T2": [
+     "gate:F2_depth_valid"
+    ],
+    "T6": [
+     "gate:E2_near_plane",
+     "gate:F2_depth_valid"
+    ],
+    "stock": []
+   }
+  },
+  "s998029": {
+   "attempt_used": 1,
+   "attempts": {
+    "0": {
+     "failed_gates": {
+      "T2": [],
+      "T6": [
+       "gate:E2_near_plane"
+      ],
+      "stock": []
+     },
+     "reason": "qa FAIL s998029: T6: gate:E2_near_plane",
+     "recipe_flags": {
+      "T2": [
+       "rot",
+       "traj"
+      ],
+      "T6": [
+       "rot",
+       "traj"
+      ],
+      "stock": [
+       "rot",
+       "traj"
+      ]
+     },
+     "seed": 999,
+     "status": "failed",
+     "warned_gates": {
+      "T2": [
+       "gate:E2_near_plane"
+      ],
+      "T6": [
+       "gate:F3_depth_vs_clean"
+      ],
+      "stock": []
+     }
+    },
+    "1": {
+     "failed_gates": {},
+     "reason": null,
+     "recipe_flags": {},
+     "seed": 1999,
+     "status": "done",
+     "warned_gates": {}
+    }
+   },
+   "failed_gates": {
+    "T2": [],
+    "T6": [],
+    "stock": []
+   },
+   "gpu": "NVIDIA_H100_80GB_HBM3",
+   "gpu_host": "a1127u05n01.mghpcc.ycrc.yale.edu",
+   "listed": true,
+   "obj_split": "DEV",
+   "recipe_flags": {
+    "T2": [
+     "rot",
+     "traj"
+    ],
+    "T6": [
+     "rot",
+     "traj"
+    ],
+    "stock": [
+     "rot",
+     "traj"
+    ]
+   },
+   "redraw": false,
+   "reopened": false,
+   "seconds": {
+    "T2": 832.0,
+    "T6": 1518.0,
+    "gen": 549.0,
+    "qa": 20.0,
+    "variants": 67.0
+   },
+   "seconds_all_attempts": {
+    "T2": 1448.0,
+    "T6": 2531.0,
+    "gen": 1005.0,
+    "qa": 40.0,
+    "variants": 67.0
+   },
+   "seed_used": 1999,
+   "status": "done",
+   "warned_gates": {
+    "T2": [],
+    "T6": [
+     "gate:E2_near_plane"
+    ],
+    "stock": []
+   }
+  },
+  "s998030": {
+   "attempt_used": 0,
+   "attempts": {
+    "0": {
+     "failed_gates": {},
+     "reason": null,
+     "recipe_flags": {},
+     "seed": 999,
+     "status": "done",
+     "warned_gates": {}
+    }
+   },
+   "failed_gates": {
+    "T2": [],
+    "T6": [],
+    "stock": []
+   },
+   "gpu": "NVIDIA_H100_80GB_HBM3",
+   "gpu_host": "a1127u09n01.mghpcc.ycrc.yale.edu",
+   "listed": true,
+   "obj_split": "DEV",
+   "recipe_flags": {
+    "T2": [
+     "rot",
+     "traj"
+    ],
+    "T6": [
+     "rot",
+     "traj"
+    ],
+    "stock": [
+     "rot",
+     "traj"
+    ]
+   },
+   "redraw": false,
+   "reopened": false,
+   "seconds": {
+    "T2": 633.0,
+    "T6": 1334.0,
+    "gen": 558.0,
+    "qa": 19.0,
+    "variants": 67.0
+   },
+   "seconds_all_attempts": {
+    "T2": 633.0,
+    "T6": 1334.0,
+    "gen": 558.0,
+    "qa": 19.0,
+    "variants": 67.0
+   },
+   "seed_used": 999,
+   "status": "done",
+   "warned_gates": {
+    "T2": [],
+    "T6": [
+     "gate:F2_depth_valid"
+    ],
+    "stock": []
+   }
+  },
+  "s998031": {
+   "attempt_used": 0,
+   "attempts": {
+    "0": {
+     "failed_gates": {},
+     "reason": null,
+     "recipe_flags": {},
+     "seed": 999,
+     "status": "done",
+     "warned_gates": {}
+    }
+   },
+   "failed_gates": {
+    "T2": [],
+    "T6": [],
+    "stock": []
+   },
+   "gpu": "NVIDIA_RTX_PRO_6000_Blackwell_Server_Edition",
+   "gpu_host": "a1112u29n01.mghpcc.ycrc.yale.edu",
+   "listed": true,
+   "obj_split": "DEV",
+   "recipe_flags": {
+    "T2": [
+     "rot",
+     "traj"
+    ],
+    "T6": [
+     "rot",
+     "traj"
+    ],
+    "stock": [
+     "rot",
+     "traj"
+    ]
+   },
+   "redraw": false,
+   "reopened": false,
+   "seconds": {
+    "T2": 429.0,
+    "T6": 695.0,
+    "gen": 303.0,
+    "qa": 9.0,
+    "variants": 40.0
+   },
+   "seconds_all_attempts": {
+    "T2": 429.0,
+    "T6": 695.0,
+    "gen": 303.0,
+    "qa": 9.0,
+    "variants": 40.0
+   },
+   "seed_used": 999,
+   "status": "done",
+   "warned_gates": {
+    "T2": [],
+    "T6": [
+     "gate:E2_near_plane",
+     "gate:F2_depth_valid"
+    ],
+    "stock": []
+   }
+  },
+  "s998032": {
+   "attempt_used": 1,
+   "attempts": {
+    "0": {
+     "failed_gates": {
+      "T2": [],
+      "T6": [
+       "gate:E2_near_plane"
+      ],
+      "stock": []
+     },
+     "reason": "qa FAIL s998032: T6: gate:E2_near_plane",
+     "recipe_flags": {
+      "T2": [
+       "rot",
+       "traj"
+      ],
+      "T6": [
+       "rot",
+       "traj"
+      ],
+      "stock": [
+       "rot",
+       "traj"
+      ]
+     },
+     "seed": 999,
+     "status": "failed",
+     "warned_gates": {
+      "T2": [
+       "gate:F2_depth_valid"
+      ],
+      "T6": [
+       "gate:F2_depth_valid"
+      ],
+      "stock": []
+     }
+    },
+    "1": {
+     "failed_gates": {},
+     "reason": null,
+     "recipe_flags": {},
+     "seed": 1999,
+     "status": "done",
+     "warned_gates": {}
+    }
+   },
+   "failed_gates": {
+    "T2": [],
+    "T6": [],
+    "stock": []
+   },
+   "gpu": "NVIDIA_H100_80GB_HBM3",
+   "gpu_host": "a1127u42n01.mghpcc.ycrc.yale.edu",
+   "listed": true,
+   "obj_split": "TEST",
+   "recipe_flags": {
+    "T2": [
+     "rot",
+     "traj"
+    ],
+    "T6": [
+     "rot",
+     "traj"
+    ],
+    "stock": [
+     "rot",
+     "traj"
+    ]
+   },
+   "redraw": false,
+   "reopened": false,
+   "seconds": {
+    "T2": 529.0,
+    "T6": 941.0,
+    "gen": 433.0,
+    "qa": 14.0,
+    "variants": 68.0
+   },
+   "seconds_all_attempts": {
+    "T2": 1032.0,
+    "T6": 1837.0,
+    "gen": 882.0,
+    "qa": 28.0,
+    "variants": 68.0
+   },
+   "seed_used": 1999,
+   "status": "done",
+   "warned_gates": {
+    "T2": [
+     "gate:E2_near_plane"
+    ],
+    "T6": [
+     "gate:E2_near_plane"
+    ],
+    "stock": []
+   }
+  },
+  "s998033": {
+   "attempt_used": 0,
+   "attempts": {
+    "0": {
+     "failed_gates": {},
+     "reason": null,
+     "recipe_flags": {},
+     "seed": 999,
+     "status": "done",
+     "warned_gates": {}
+    }
+   },
+   "failed_gates": {
+    "T2": [],
+    "T6": [],
+    "stock": []
+   },
+   "gpu": "NVIDIA_H100_80GB_HBM3",
+   "gpu_host": "a1127u09n01.mghpcc.ycrc.yale.edu",
+   "listed": true,
+   "obj_split": "DEV",
+   "recipe_flags": {
+    "T2": [
+     "rot",
+     "traj"
+    ],
+    "T6": [
+     "rot",
+     "traj"
+    ],
+    "stock": [
+     "rot",
+     "traj"
+    ]
+   },
+   "redraw": false,
+   "reopened": false,
+   "seconds": {
+    "T2": 532.0,
+    "T6": 1065.0,
+    "gen": 428.0,
+    "qa": 17.0,
+    "variants": 68.0
+   },
+   "seconds_all_attempts": {
+    "T2": 532.0,
+    "T6": 1065.0,
+    "gen": 428.0,
+    "qa": 17.0,
+    "variants": 68.0
+   },
+   "seed_used": 999,
+   "status": "done",
+   "warned_gates": {
+    "T2": [
+     "gate:E4_orbit_azimuth"
+    ],
+    "T6": [
+     "gate:E2_near_plane"
+    ],
+    "stock": [
+     "gate:E4_orbit_azimuth"
+    ]
+   }
+  },
+  "s998034": {
+   "attempt_used": 1,
+   "attempts": {
+    "0": {
+     "failed_gates": {
+      "T2": [
+       "gate:E2_near_plane"
+      ],
+      "T6": [
+       "gate:E2_near_plane"
+      ],
+      "stock": []
+     },
+     "reason": "qa FAIL s998034: T2: gate:E2_near_plane; T6: gate:E2_near_plane",
+     "recipe_flags": {
+      "T2": [
+       "rot",
+       "traj"
+      ],
+      "T6": [
+       "rot",
+       "traj"
+      ],
+      "stock": [
+       "rot",
+       "traj"
+      ]
+     },
+     "seed": 999,
+     "status": "failed",
+     "warned_gates": {
+      "T2": [
+       "gate:F3_depth_vs_clean"
+      ],
+      "T6": [
+       "gate:F3_depth_vs_clean"
+      ],
+      "stock": []
+     }
+    },
+    "1": {
+     "failed_gates": {},
+     "reason": null,
+     "recipe_flags": {},
+     "seed": 1999,
+     "status": "done",
+     "warned_gates": {}
+    }
+   },
+   "failed_gates": {
+    "T2": [],
+    "T6": [],
+    "stock": []
+   },
+   "gpu": "NVIDIA_H100_80GB_HBM3",
+   "gpu_host": "a1127u19n01.mghpcc.ycrc.yale.edu",
+   "listed": true,
+   "obj_split": "DEV",
+   "recipe_flags": {
+    "T2": [
+     "rot",
+     "traj"
+    ],
+    "T6": [
+     "rot",
+     "traj"
+    ],
+    "stock": [
+     "rot",
+     "traj"
+    ]
+   },
+   "redraw": false,
+   "reopened": false,
+   "seconds": {
+    "T2": 513.0,
+    "T6": 1053.0,
+    "gen": 440.0,
+    "qa": 15.0,
+    "variants": 68.0
+   },
+   "seconds_all_attempts": {
+    "T2": 1073.0,
+    "T6": 2040.0,
+    "gen": 889.0,
+    "qa": 35.0,
+    "variants": 68.0
+   },
+   "seed_used": 1999,
+   "status": "done",
+   "warned_gates": {
+    "T2": [
+     "gate:F2_depth_valid"
+    ],
+    "T6": [
+     "gate:E2_near_plane",
+     "gate:F2_depth_valid"
+    ],
+    "stock": []
+   }
+  },
+  "s998035": {
+   "attempt_used": 0,
+   "attempts": {
+    "0": {
+     "failed_gates": {},
+     "reason": null,
+     "recipe_flags": {},
+     "seed": 999,
+     "status": "done",
+     "warned_gates": {}
+    }
+   },
+   "failed_gates": {
+    "T2": [],
+    "T6": [],
+    "stock": []
+   },
+   "gpu": "NVIDIA_RTX_PRO_6000_Blackwell_Server_Edition",
+   "gpu_host": "a1112u17n01.mghpcc.ycrc.yale.edu",
+   "listed": true,
+   "obj_split": "TEST",
+   "recipe_flags": {
+    "T2": [
+     "rot",
+     "traj"
+    ],
+    "T6": [
+     "rot",
+     "traj"
+    ],
+    "stock": [
+     "rot",
+     "traj"
+    ]
+   },
+   "redraw": false,
+   "reopened": false,
+   "seconds": {
+    "T2": 325.0,
+    "T6": 607.0,
+    "gen": 287.0,
+    "qa": 9.0,
+    "variants": 39.0
+   },
+   "seconds_all_attempts": {
+    "T2": 325.0,
+    "T6": 607.0,
+    "gen": 287.0,
+    "qa": 9.0,
+    "variants": 39.0
+   },
+   "seed_used": 999,
+   "status": "done",
+   "warned_gates": {
+    "T2": [],
+    "T6": [],
+    "stock": []
+   }
+  },
+  "s998036": {
+   "attempt_used": 0,
+   "attempts": {
+    "0": {
+     "failed_gates": {},
+     "reason": null,
+     "recipe_flags": {},
+     "seed": 999,
+     "status": "done",
+     "warned_gates": {}
+    }
+   },
+   "failed_gates": {
+    "T2": [],
+    "T6": [],
+    "stock": []
+   },
+   "gpu": "NVIDIA_H100_80GB_HBM3",
+   "gpu_host": "a1127u17n01.mghpcc.ycrc.yale.edu",
+   "listed": true,
+   "obj_split": "DEV",
+   "recipe_flags": {
+    "T2": [
+     "rot",
+     "traj"
+    ],
+    "T6": [
+     "rot",
+     "traj"
+    ],
+    "stock": [
+     "rot",
+     "traj"
+    ]
+   },
+   "redraw": false,
+   "reopened": false,
+   "seconds": {
+    "T2": 640.0,
+    "T6": 1332.0,
+    "gen": 507.0,
+    "qa": 17.0,
+    "variants": 75.0
+   },
+   "seconds_all_attempts": {
+    "T2": 640.0,
+    "T6": 1332.0,
+    "gen": 507.0,
+    "qa": 17.0,
+    "variants": 75.0
+   },
+   "seed_used": 999,
+   "status": "done",
+   "warned_gates": {
+    "T2": [],
+    "T6": [
+     "gate:E2_near_plane"
+    ],
+    "stock": []
+   }
+  },
+  "s998037": {
+   "attempt_used": 0,
+   "attempts": {
+    "0": {
+     "failed_gates": {},
+     "reason": null,
+     "recipe_flags": {},
+     "seed": 999,
+     "status": "done",
+     "warned_gates": {}
+    }
+   },
+   "failed_gates": {
+    "T2": [],
+    "T6": [],
+    "stock": []
+   },
+   "gpu": "NVIDIA_RTX_PRO_6000_Blackwell_Server_Edition",
+   "gpu_host": "a1112u13n01.mghpcc.ycrc.yale.edu",
+   "listed": true,
+   "obj_split": "DEV",
+   "recipe_flags": {
+    "T2": [
+     "rot",
+     "traj"
+    ],
+    "T6": [
+     "rot",
+     "traj"
+    ],
+    "stock": [
+     "rot",
+     "traj"
+    ]
+   },
+   "redraw": false,
+   "reopened": false,
+   "seconds": {
+    "T2": 343.0,
+    "T6": 594.0,
+    "gen": 282.0,
+    "qa": 9.0,
+    "variants": 41.0
+   },
+   "seconds_all_attempts": {
+    "T2": 343.0,
+    "T6": 594.0,
+    "gen": 282.0,
+    "qa": 9.0,
+    "variants": 41.0
+   },
+   "seed_used": 999,
+   "status": "done",
+   "warned_gates": {
+    "T2": [
+     "gate:F2_depth_valid"
+    ],
+    "T6": [
+     "gate:E2_near_plane",
+     "gate:F2_depth_valid"
+    ],
+    "stock": []
+   }
+  },
+  "s998038": {
+   "attempt_used": 0,
+   "attempts": {
+    "0": {
+     "failed_gates": {},
+     "reason": null,
+     "recipe_flags": {},
+     "seed": 999,
+     "status": "done",
+     "warned_gates": {}
+    }
+   },
+   "failed_gates": {
+    "T2": [],
+    "T6": [],
+    "stock": []
+   },
+   "gpu": "NVIDIA_RTX_PRO_6000_Blackwell_Server_Edition",
+   "gpu_host": "a1112u13n01.mghpcc.ycrc.yale.edu",
+   "listed": true,
+   "obj_split": "DEV",
+   "recipe_flags": {
+    "T2": [
+     "rot",
+     "traj"
+    ],
+    "T6": [
+     "rot",
+     "traj"
+    ],
+    "stock": [
+     "rot",
+     "traj"
+    ]
+   },
+   "redraw": false,
+   "reopened": false,
+   "seconds": {
+    "T2": 411.0,
+    "T6": 871.0,
+    "gen": 334.0,
+    "qa": 8.0,
+    "variants": 41.0
+   },
+   "seconds_all_attempts": {
+    "T2": 411.0,
+    "T6": 871.0,
+    "gen": 334.0,
+    "qa": 8.0,
+    "variants": 41.0
+   },
+   "seed_used": 999,
+   "status": "done",
+   "warned_gates": {
+    "T2": [],
+    "T6": [],
+    "stock": []
+   }
+  },
+  "s998039": {
+   "attempt_used": 1,
+   "attempts": {
+    "0": {
+     "failed_gates": {
+      "T2": [
+       "gate:E2_near_plane"
+      ],
+      "T6": [
+       "gate:E2_near_plane"
+      ],
+      "stock": []
+     },
+     "reason": "qa FAIL s998039: T2: gate:E2_near_plane; T6: gate:E2_near_plane",
+     "recipe_flags": {
+      "T2": [
+       "rot",
+       "traj"
+      ],
+      "T6": [
+       "rot",
+       "traj"
+      ],
+      "stock": [
+       "rot",
+       "traj"
+      ]
+     },
+     "seed": 999,
+     "status": "failed",
+     "warned_gates": {
+      "T2": [
+       "gate:F3_depth_vs_clean"
+      ],
+      "T6": [
+       "gate:F3_depth_vs_clean"
+      ],
+      "stock": []
+     }
+    },
+    "1": {
+     "failed_gates": {},
+     "reason": null,
+     "recipe_flags": {},
+     "seed": 1999,
+     "status": "done",
+     "warned_gates": {}
+    }
+   },
+   "failed_gates": {
+    "T2": [],
+    "T6": [],
+    "stock": []
+   },
+   "gpu": "NVIDIA_RTX_PRO_6000_Blackwell_Server_Edition",
+   "gpu_host": "a1112u13n01.mghpcc.ycrc.yale.edu",
+   "listed": true,
+   "obj_split": "TEST",
+   "recipe_flags": {
+    "T2": [
+     "rot",
+     "traj"
+    ],
+    "T6": [
+     "rot",
+     "traj"
+    ],
+    "stock": [
+     "rot",
+     "traj"
+    ]
+   },
+   "redraw": false,
+   "reopened": false,
+   "seconds": {
+    "T2": 327.0,
+    "T6": 580.0,
+    "gen": 284.0,
+    "qa": 8.0,
+    "variants": 41.0
+   },
+   "seconds_all_attempts": {
+    "T2": 695.0,
+    "T6": 1208.0,
+    "gen": 576.0,
+    "qa": 17.0,
+    "variants": 41.0
+   },
+   "seed_used": 1999,
+   "status": "done",
+   "warned_gates": {
+    "T2": [
+     "gate:F2_depth_valid"
+    ],
+    "T6": [
+     "gate:F2_depth_valid"
+    ],
+    "stock": []
+   }
+  },
+  "s998040": {
+   "attempt_used": 0,
+   "attempts": {
+    "0": {
+     "failed_gates": {},
+     "reason": null,
+     "recipe_flags": {},
+     "seed": 999,
+     "status": "done",
+     "warned_gates": {}
+    }
+   },
+   "failed_gates": {
+    "T2": [],
+    "T6": [],
+    "stock": []
+   },
+   "gpu": "NVIDIA_H100_80GB_HBM3",
+   "gpu_host": "a1127u09n01.mghpcc.ycrc.yale.edu",
+   "listed": true,
+   "obj_split": "DEV",
+   "recipe_flags": {
+    "T2": [
+     "rot",
+     "traj"
+    ],
+    "T6": [
+     "rot",
+     "traj"
+    ],
+    "stock": [
+     "rot",
+     "traj"
+    ]
+   },
+   "redraw": false,
+   "reopened": false,
+   "seconds": {
+    "T2": 761.0,
+    "T6": 1421.0,
+    "gen": 580.0,
+    "qa": 11.0,
+    "variants": 64.0
+   },
+   "seconds_all_attempts": {
+    "T2": 761.0,
+    "T6": 1421.0,
+    "gen": 580.0,
+    "qa": 11.0,
+    "variants": 64.0
+   },
+   "seed_used": 999,
+   "status": "done",
+   "warned_gates": {
+    "T2": [
+     "gate:E4_orbit_azimuth"
+    ],
+    "T6": [
+     "gate:E2_near_plane"
+    ],
+    "stock": [
+     "gate:E4_orbit_azimuth"
+    ]
+   }
+  },
+  "s998041": {
+   "attempt_used": 0,
+   "attempts": {
+    "0": {
+     "failed_gates": {},
+     "reason": null,
+     "recipe_flags": {},
+     "seed": 999,
+     "status": "done",
+     "warned_gates": {}
+    }
+   },
+   "failed_gates": {
+    "T2": [],
+    "T6": [],
+    "stock": []
+   },
+   "gpu": "NVIDIA_H100_80GB_HBM3",
+   "gpu_host": "a1127u05n01.mghpcc.ycrc.yale.edu",
+   "listed": true,
+   "obj_split": "TEST",
+   "recipe_flags": {
+    "T2": [
+     "rot",
+     "traj"
+    ],
+    "T6": [
+     "rot",
+     "traj"
+    ],
+    "stock": [
+     "rot",
+     "traj"
+    ]
+   },
+   "redraw": false,
+   "reopened": false,
+   "seconds": {
+    "T2": 635.0,
+    "T6": 1279.0,
+    "gen": 464.0,
+    "qa": 12.0,
+    "variants": 67.0
+   },
+   "seconds_all_attempts": {
+    "T2": 635.0,
+    "T6": 1279.0,
+    "gen": 464.0,
+    "qa": 12.0,
+    "variants": 67.0
+   },
+   "seed_used": 999,
+   "status": "done",
+   "warned_gates": {
+    "T2": [],
+    "T6": [
+     "gate:E2_near_plane"
+    ],
+    "stock": [
+     "gate:E4_orbit_azimuth"
+    ]
+   }
+  },
+  "s998042": {
+   "attempt_used": 0,
+   "attempts": {
+    "0": {
+     "failed_gates": {},
+     "reason": null,
+     "recipe_flags": {},
+     "seed": 999,
+     "status": "done",
+     "warned_gates": {}
+    }
+   },
+   "failed_gates": {
+    "T2": [],
+    "T6": [],
+    "stock": []
+   },
+   "gpu": "NVIDIA_RTX_A5000",
+   "gpu_host": "c1104u30n01.mghpcc.ycrc.yale.edu",
+   "listed": true,
+   "obj_split": "DEV",
+   "recipe_flags": {
+    "T2": [
+     "rot",
+     "traj"
+    ],
+    "T6": [
+     "rot",
+     "traj"
+    ],
+    "stock": [
+     "rot",
+     "traj"
+    ]
+   },
+   "redraw": false,
+   "reopened": false,
+   "seconds": {
+    "T2": 902.0,
+    "T6": 1778.0,
+    "gen": 665.0,
+    "qa": 13.0,
+    "variants": 82.0
+   },
+   "seconds_all_attempts": {
+    "T2": 902.0,
+    "T6": 1778.0,
+    "gen": 665.0,
+    "qa": 13.0,
+    "variants": 82.0
+   },
+   "seed_used": 999,
+   "status": "done",
+   "warned_gates": {
+    "T2": [
+     "gate:E2_near_plane"
+    ],
+    "T6": [
+     "gate:E2_near_plane",
+     "gate:F3_depth_vs_clean"
+    ],
+    "stock": []
+   }
+  },
+  "s998043": {
+   "attempt_used": 0,
+   "attempts": {
+    "0": {
+     "failed_gates": {},
+     "reason": null,
+     "recipe_flags": {},
+     "seed": 999,
+     "status": "done",
+     "warned_gates": {}
+    }
+   },
+   "failed_gates": {
+    "T2": [],
+    "T6": [],
+    "stock": []
+   },
+   "gpu": "NVIDIA_H100_80GB_HBM3",
+   "gpu_host": "a1127u42n01.mghpcc.ycrc.yale.edu",
+   "listed": true,
+   "obj_split": "DEV",
+   "recipe_flags": {
+    "T2": [
+     "rot",
+     "traj"
+    ],
+    "T6": [
+     "rot",
+     "traj"
+    ],
+    "stock": [
+     "rot",
+     "traj"
+    ]
+   },
+   "redraw": false,
+   "reopened": false,
+   "seconds": {
+    "T2": 656.0,
+    "T6": 1404.0,
+    "gen": 525.0,
+    "qa": 15.0,
+    "variants": 66.0
+   },
+   "seconds_all_attempts": {
+    "T2": 656.0,
+    "T6": 1404.0,
+    "gen": 525.0,
+    "qa": 15.0,
+    "variants": 66.0
+   },
+   "seed_used": 999,
+   "status": "done",
+   "warned_gates": {
+    "T2": [],
+    "T6": [
+     "gate:E2_near_plane"
+    ],
+    "stock": []
+   }
+  },
+  "s998044": {
+   "attempt_used": 2,
+   "attempts": {
+    "0": {
+     "failed_gates": {
+      "T2": [],
+      "T6": [
+       "gate:E2_near_plane"
+      ],
+      "stock": []
+     },
+     "reason": "qa FAIL s998044: T6: gate:E2_near_plane",
+     "recipe_flags": {
+      "T2": [
+       "rot",
+       "traj"
+      ],
+      "T6": [
+       "rot",
+       "traj"
+      ],
+      "stock": [
+       "rot",
+       "traj"
+      ]
+     },
+     "seed": 999,
+     "status": "failed",
+     "warned_gates": {
+      "T2": [],
+      "T6": [
+       "gate:F3_depth_vs_clean"
+      ],
+      "stock": []
+     }
+    },
+    "1": {
+     "failed_gates": {
+      "T2": [],
+      "T6": [
+       "gate:E2_near_plane"
+      ],
+      "stock": []
+     },
+     "reason": "qa FAIL s998044: T6: gate:E2_near_plane",
+     "recipe_flags": {
+      "T2": [
+       "rot",
+       "traj"
+      ],
+      "T6": [
+       "rot",
+       "traj"
+      ],
+      "stock": [
+       "rot",
+       "traj"
+      ]
+     },
+     "seed": 1999,
+     "status": "failed",
+     "warned_gates": {
+      "T2": [
+       "gate:E2_near_plane",
+       "gate:E4_orbit_azimuth",
+       "gate:F2_depth_valid"
+      ],
+      "T6": [
+       "gate:F2_depth_valid",
+       "gate:F3_depth_vs_clean"
+      ],
+      "stock": [
+       "gate:E4_orbit_azimuth"
+      ]
+     }
+    },
+    "2": {
+     "failed_gates": {},
+     "reason": null,
+     "recipe_flags": {},
+     "seed": 2999,
+     "status": "done",
+     "warned_gates": {}
+    }
+   },
+   "failed_gates": {
+    "T2": [],
+    "T6": [],
+    "stock": []
+   },
+   "gpu": "NVIDIA_H100_80GB_HBM3",
+   "gpu_host": "a1127u42n01.mghpcc.ycrc.yale.edu",
+   "listed": true,
+   "obj_split": "DEV",
+   "recipe_flags": {
+    "T2": [
+     "rot",
+     "traj"
+    ],
+    "T6": [
+     "rot",
+     "traj"
+    ],
+    "stock": [
+     "rot",
+     "traj"
+    ]
+   },
+   "redraw": true,
+   "reopened": true,
+   "seconds": {
+    "T2": 750.0,
+    "T6": 1396.0,
+    "gen": 638.0,
+    "qa": 13.0,
+    "variants": 66.0
+   },
+   "seconds_all_attempts": {
+    "T2": 1484.0,
+    "T6": 2674.0,
+    "gen": 1258.0,
+    "qa": 29.0,
+    "variants": 66.0
+   },
+   "seed_used": 2999,
+   "status": "done",
+   "warned_gates": {
+    "T2": [],
+    "T6": [
+     "gate:E2_near_plane",
+     "gate:F2_depth_valid"
+    ],
+    "stock": []
+   }
+  },
+  "s998045": {
+   "attempt_used": 0,
+   "attempts": {
+    "0": {
+     "failed_gates": {},
+     "reason": null,
+     "recipe_flags": {},
+     "seed": 999,
+     "status": "done",
+     "warned_gates": {}
+    }
+   },
+   "failed_gates": {
+    "T2": [],
+    "T6": [],
+    "stock": []
+   },
+   "gpu": "NVIDIA_H100_80GB_HBM3",
+   "gpu_host": "a1127u33n01.mghpcc.ycrc.yale.edu",
+   "listed": true,
+   "obj_split": "TEST",
+   "recipe_flags": {
+    "T2": [
+     "rot",
+     "traj"
+    ],
+    "T6": [
+     "rot",
+     "traj"
+    ],
+    "stock": [
+     "rot",
+     "traj"
+    ]
+   },
+   "redraw": false,
+   "reopened": false,
+   "seconds": {
+    "T2": 515.0,
+    "T6": 928.0,
+    "gen": 481.0,
+    "qa": 14.0,
+    "variants": 69.0
+   },
+   "seconds_all_attempts": {
+    "T2": 515.0,
+    "T6": 928.0,
+    "gen": 481.0,
+    "qa": 14.0,
+    "variants": 69.0
+   },
+   "seed_used": 999,
+   "status": "done",
+   "warned_gates": {
+    "T2": [
+     "gate:E4_orbit_azimuth",
+     "gate:F2_depth_valid"
+    ],
+    "T6": [
+     "gate:F2_depth_valid"
+    ],
+    "stock": [
+     "gate:E4_orbit_azimuth"
+    ]
+   }
+  },
+  "s998046": {
+   "attempt_used": 0,
+   "attempts": {
+    "0": {
+     "failed_gates": {},
+     "reason": null,
+     "recipe_flags": {},
+     "seed": 999,
+     "status": "done",
+     "warned_gates": {}
+    }
+   },
+   "failed_gates": {
+    "T2": [],
+    "T6": [],
+    "stock": []
+   },
+   "gpu": "NVIDIA_H100_80GB_HBM3",
+   "gpu_host": "a1127u17n01.mghpcc.ycrc.yale.edu",
+   "listed": true,
+   "obj_split": "DEV",
+   "recipe_flags": {
+    "T2": [
+     "rot",
+     "traj"
+    ],
+    "T6": [
+     "rot",
+     "traj"
+    ],
+    "stock": [
+     "rot",
+     "traj"
+    ]
+   },
+   "redraw": false,
+   "reopened": false,
+   "seconds": {
+    "T2": 740.0,
+    "T6": 1340.0,
+    "gen": 590.0,
+    "qa": 13.0,
+    "variants": 68.0
+   },
+   "seconds_all_attempts": {
+    "T2": 740.0,
+    "T6": 1340.0,
+    "gen": 590.0,
+    "qa": 13.0,
+    "variants": 68.0
+   },
+   "seed_used": 999,
+   "status": "done",
+   "warned_gates": {
+    "T2": [
+     "gate:E4_orbit_azimuth"
+    ],
+    "T6": [
+     "gate:F2_depth_valid"
+    ],
+    "stock": [
+     "gate:E4_orbit_azimuth"
+    ]
+   }
+  },
+  "s998047": {
+   "attempt_used": 0,
+   "attempts": {
+    "0": {
+     "failed_gates": {},
+     "reason": null,
+     "recipe_flags": {},
+     "seed": 999,
+     "status": "done",
+     "warned_gates": {}
+    }
+   },
+   "failed_gates": {
+    "T2": [],
+    "T6": [],
+    "stock": []
+   },
+   "gpu": "NVIDIA_RTX_PRO_6000_Blackwell_Server_Edition",
+   "gpu_host": "a1112u29n01.mghpcc.ycrc.yale.edu",
+   "listed": true,
+   "obj_split": "TEST",
+   "recipe_flags": {
+    "T2": [
+     "rot",
+     "traj"
+    ],
+    "T6": [
+     "rot",
+     "traj"
+    ],
+    "stock": [
+     "rot",
+     "traj"
+    ]
+   },
+   "redraw": false,
+   "reopened": false,
+   "seconds": {
+    "T2": 338.0,
+    "T6": 616.0,
+    "gen": 300.0,
+    "qa": 8.0,
+    "variants": 41.0
+   },
+   "seconds_all_attempts": {
+    "T2": 338.0,
+    "T6": 616.0,
+    "gen": 300.0,
+    "qa": 8.0,
+    "variants": 41.0
+   },
+   "seed_used": 999,
+   "status": "done",
+   "warned_gates": {
+    "T2": [
+     "gate:F2_depth_valid"
+    ],
+    "T6": [
+     "gate:E2_near_plane",
+     "gate:F2_depth_valid"
+    ],
+    "stock": []
+   }
+  },
+  "s998048": {
+   "attempt_used": 0,
+   "attempts": {
+    "0": {
+     "failed_gates": {},
+     "reason": null,
+     "recipe_flags": {},
+     "seed": 999,
+     "status": "done",
+     "warned_gates": {}
+    }
+   },
+   "failed_gates": {
+    "T2": [],
+    "T6": [],
+    "stock": []
+   },
+   "gpu": "NVIDIA_RTX_PRO_6000_Blackwell_Server_Edition",
+   "gpu_host": "a1112u29n01.mghpcc.ycrc.yale.edu",
+   "listed": true,
+   "obj_split": "TEST",
+   "recipe_flags": {
+    "T2": [
+     "rot",
+     "traj"
+    ],
+    "T6": [
+     "rot",
+     "traj"
+    ],
+    "stock": [
+     "rot",
+     "traj"
+    ]
+   },
+   "redraw": false,
+   "reopened": false,
+   "seconds": {
+    "T2": 400.0,
+    "T6": 614.0,
+    "gen": 345.0,
+    "qa": 11.0,
+    "variants": 41.0
+   },
+   "seconds_all_attempts": {
+    "T2": 400.0,
+    "T6": 614.0,
+    "gen": 345.0,
+    "qa": 11.0,
+    "variants": 41.0
+   },
+   "seed_used": 999,
+   "status": "done",
+   "warned_gates": {
+    "T2": [
+     "gate:F2_depth_valid"
+    ],
+    "T6": [
+     "gate:F2_depth_valid"
+    ],
+    "stock": []
+   }
+  },
+  "s998049": {
+   "attempt_used": 0,
+   "attempts": {
+    "0": {
+     "failed_gates": {},
+     "reason": null,
+     "recipe_flags": {},
+     "seed": 999,
+     "status": "done",
+     "warned_gates": {}
+    }
+   },
+   "failed_gates": {
+    "T2": [],
+    "T6": [],
+    "stock": []
+   },
+   "gpu": "NVIDIA_RTX_PRO_6000_Blackwell_Server_Edition",
+   "gpu_host": "a1112u13n01.mghpcc.ycrc.yale.edu",
+   "listed": true,
+   "obj_split": "TEST",
+   "recipe_flags": {
+    "T2": [
+     "rot",
+     "traj"
+    ],
+    "T6": [
+     "rot",
+     "traj"
+    ],
+    "stock": [
+     "rot",
+     "traj"
+    ]
+   },
+   "redraw": false,
+   "reopened": false,
+   "seconds": {
+    "T2": 330.0,
+    "T6": 614.0,
+    "gen": 283.0,
+    "qa": 8.0,
+    "variants": 40.0
+   },
+   "seconds_all_attempts": {
+    "T2": 330.0,
+    "T6": 614.0,
+    "gen": 283.0,
+    "qa": 8.0,
+    "variants": 40.0
+   },
+   "seed_used": 999,
+   "status": "done",
+   "warned_gates": {
+    "T2": [],
+    "T6": [],
+    "stock": []
+   }
+  },
+  "s998050": {
+   "attempt_used": 2,
+   "attempts": {
+    "0": {
+     "failed_gates": {
+      "T2": [
+       "gate:E2_near_plane"
+      ],
+      "T6": [
+       "gate:E2_near_plane"
+      ],
+      "stock": []
+     },
+     "reason": "qa FAIL s998050: T2: gate:E2_near_plane; T6: gate:E2_near_plane",
+     "recipe_flags": {
+      "T2": [
+       "rot",
+       "traj"
+      ],
+      "T6": [
+       "rot",
+       "traj"
+      ],
+      "stock": [
+       "rot",
+       "traj"
+      ]
+     },
+     "seed": 999,
+     "status": "failed",
+     "warned_gates": {
+      "T2": [],
+      "T6": [],
+      "stock": []
+     }
+    },
+    "1": {
+     "failed_gates": {
+      "T2": [],
+      "T6": [
+       "gate:E2_near_plane"
+      ],
+      "stock": []
+     },
+     "reason": "qa FAIL s998050: T6: gate:E2_near_plane",
+     "recipe_flags": {
+      "T2": [
+       "rot",
+       "traj"
+      ],
+      "T6": [
+       "rot",
+       "traj"
+      ],
+      "stock": [
+       "rot",
+       "traj"
+      ]
+     },
+     "seed": 1999,
+     "status": "failed",
+     "warned_gates": {
+      "T2": [
+       "gate:E2_near_plane"
+      ],
+      "T6": [],
+      "stock": []
+     }
+    },
+    "2": {
+     "failed_gates": {},
+     "reason": null,
+     "recipe_flags": {},
+     "seed": 2999,
+     "status": "done",
+     "warned_gates": {}
+    }
+   },
+   "failed_gates": {
+    "T2": [],
+    "T6": [],
+    "stock": []
+   },
+   "gpu": "NVIDIA_H100_80GB_HBM3",
+   "gpu_host": "a1127u19n01.mghpcc.ycrc.yale.edu",
+   "listed": true,
+   "obj_split": "TEST",
+   "recipe_flags": {
+    "T2": [
+     "rot",
+     "traj"
+    ],
+    "T6": [
+     "rot",
+     "traj"
+    ],
+    "stock": [
+     "rot",
+     "traj"
+    ]
+   },
+   "redraw": true,
+   "reopened": true,
+   "seconds": {
+    "T2": 537.0,
+    "T6": 914.0,
+    "gen": 573.0,
+    "qa": 12.0,
+    "variants": 65.0
+   },
+   "seconds_all_attempts": {
+    "T2": 1263.0,
+    "T6": 2171.0,
+    "gen": 1174.0,
+    "qa": 31.0,
+    "variants": 65.0
+   },
+   "seed_used": 2999,
+   "status": "done",
+   "warned_gates": {
+    "T2": [],
+    "T6": [],
+    "stock": []
+   }
+  },
+  "s998051": {
+   "attempt_used": 0,
+   "attempts": {
+    "0": {
+     "failed_gates": {},
+     "reason": null,
+     "recipe_flags": {},
+     "seed": 999,
+     "status": "done",
+     "warned_gates": {}
+    }
+   },
+   "failed_gates": {
+    "T2": [],
+    "T6": [],
+    "stock": []
+   },
+   "gpu": "NVIDIA_RTX_PRO_6000_Blackwell_Server_Edition",
+   "gpu_host": "a1112u29n01.mghpcc.ycrc.yale.edu",
+   "listed": true,
+   "obj_split": "TEST",
+   "recipe_flags": {
+    "T2": [
+     "rot",
+     "traj"
+    ],
+    "T6": [
+     "rot",
+     "traj"
+    ],
+    "stock": [
+     "rot",
+     "traj"
+    ]
+   },
+   "redraw": false,
+   "reopened": false,
+   "seconds": {
+    "T2": 353.0,
+    "T6": 617.0,
+    "gen": 298.0,
+    "qa": 8.0,
+    "variants": 43.0
+   },
+   "seconds_all_attempts": {
+    "T2": 353.0,
+    "T6": 617.0,
+    "gen": 298.0,
+    "qa": 8.0,
+    "variants": 43.0
+   },
+   "seed_used": 999,
+   "status": "done",
+   "warned_gates": {
+    "T2": [
+     "gate:E4_orbit_azimuth",
+     "gate:F2_depth_valid"
+    ],
+    "T6": [
+     "gate:E2_near_plane",
+     "gate:F2_depth_valid"
+    ],
+    "stock": [
+     "gate:E4_orbit_azimuth"
+    ]
+   }
+  },
+  "s998052": {
+   "attempt_used": 0,
+   "attempts": {
+    "0": {
+     "failed_gates": {},
+     "reason": null,
+     "recipe_flags": {},
+     "seed": 999,
+     "status": "done",
+     "warned_gates": {}
+    }
+   },
+   "failed_gates": {
+    "T2": [],
+    "T6": [],
+    "stock": []
+   },
+   "gpu": "NVIDIA_RTX_PRO_6000_Blackwell_Server_Edition",
+   "gpu_host": "a1112u29n01.mghpcc.ycrc.yale.edu",
+   "listed": true,
+   "obj_split": "DEV",
+   "recipe_flags": {
+    "T2": [
+     "rot",
+     "traj"
+    ],
+    "T6": [
+     "rot",
+     "traj"
+    ],
+    "stock": [
+     "rot",
+     "traj"
+    ]
+   },
+   "redraw": false,
+   "reopened": false,
+   "seconds": {
+    "T2": 383.0,
+    "T6": 648.0,
+    "gen": 309.0,
+    "qa": 9.0,
+    "variants": 41.0
+   },
+   "seconds_all_attempts": {
+    "T2": 383.0,
+    "T6": 648.0,
+    "gen": 309.0,
+    "qa": 9.0,
+    "variants": 41.0
+   },
+   "seed_used": 999,
+   "status": "done",
+   "warned_gates": {
+    "T2": [],
+    "T6": [
+     "gate:E2_near_plane",
+     "gate:F2_depth_valid"
+    ],
+    "stock": []
+   }
+  },
+  "s998053": {
+   "attempt_used": 2,
+   "attempts": {
+    "0": {
+     "failed_gates": {
+      "T2": [],
+      "T6": [
+       "gate:E2_near_plane"
+      ],
+      "stock": []
+     },
+     "reason": "qa FAIL s998053: T6: gate:E2_near_plane",
+     "recipe_flags": {
+      "T2": [
+       "rot",
+       "traj"
+      ],
+      "T6": [
+       "rot",
+       "traj"
+      ],
+      "stock": [
+       "rot",
+       "traj"
+      ]
+     },
+     "seed": 999,
+     "status": "failed",
+     "warned_gates": {
+      "T2": [
+       "gate:E2_near_plane"
+      ],
+      "T6": [],
+      "stock": []
+     }
+    },
+    "1": {
+     "failed_gates": {
+      "T2": [
+       "gate:E2_near_plane"
+      ],
+      "T6": [
+       "gate:E2_near_plane"
+      ],
+      "stock": []
+     },
+     "reason": "qa FAIL s998053: T2: gate:E2_near_plane; T6: gate:E2_near_plane",
+     "recipe_flags": {
+      "T2": [
+       "rot",
+       "traj"
+      ],
+      "T6": [
+       "rot",
+       "traj"
+      ],
+      "stock": [
+       "rot",
+       "traj"
+      ]
+     },
+     "seed": 1999,
+     "status": "failed",
+     "warned_gates": {
+      "T2": [
+       "gate:F2_depth_valid"
+      ],
+      "T6": [
+       "gate:F2_depth_valid",
+       "gate:F3_depth_vs_clean"
+      ],
+      "stock": []
+     }
+    },
+    "2": {
+     "failed_gates": {},
+     "reason": null,
+     "recipe_flags": {},
+     "seed": 2999,
+     "status": "done",
+     "warned_gates": {}
+    }
+   },
+   "failed_gates": {
+    "T2": [],
+    "T6": [],
+    "stock": []
+   },
+   "gpu": "NVIDIA_H100_80GB_HBM3",
+   "gpu_host": "a1127u27n01.mghpcc.ycrc.yale.edu",
+   "listed": true,
+   "obj_split": "DEV",
+   "recipe_flags": {
+    "T2": [
+     "rot",
+     "traj"
+    ],
+    "T6": [
+     "rot",
+     "traj"
+    ],
+    "stock": [
+     "rot",
+     "traj"
+    ]
+   },
+   "redraw": true,
+   "reopened": true,
+   "seconds": {
+    "T2": 633.0,
+    "T6": 963.0,
+    "gen": 504.0,
+    "qa": 16.0,
+    "variants": 69.0
+   },
+   "seconds_all_attempts": {
+    "T2": 1352.0,
+    "T6": 2221.0,
+    "gen": 1105.0,
+    "qa": 38.0,
+    "variants": 69.0
+   },
+   "seed_used": 2999,
+   "status": "done",
+   "warned_gates": {
+    "T2": [
+     "gate:E2_near_plane"
+    ],
+    "T6": [
+     "gate:E2_near_plane"
+    ],
+    "stock": [
+     "gate:E4_orbit_azimuth"
+    ]
+   }
+  },
+  "s998054": {
+   "attempt_used": 2,
+   "attempts": {
+    "0": {
+     "failed_gates": {
+      "T2": [
+       "gate:E2_near_plane"
+      ],
+      "T6": [
+       "gate:E2_near_plane"
+      ],
+      "stock": []
+     },
+     "reason": "qa FAIL s998054: T2: gate:E2_near_plane; T6: gate:E2_near_plane",
+     "recipe_flags": {
+      "T2": [
+       "rot",
+       "traj"
+      ],
+      "T6": [
+       "rot",
+       "traj"
+      ],
+      "stock": [
+       "rot",
+       "traj"
+      ]
+     },
+     "seed": 999,
+     "status": "failed",
+     "warned_gates": {
+      "T2": [
+       "gate:E4_orbit_azimuth",
+       "gate:F3_depth_vs_clean"
+      ],
+      "T6": [
+       "gate:F3_depth_vs_clean"
+      ],
+      "stock": [
+       "gate:E4_orbit_azimuth"
+      ]
+     }
+    },
+    "1": {
+     "failed_gates": {
+      "T2": [
+       "gate:E2_near_plane"
+      ],
+      "T6": [
+       "gate:E2_near_plane",
+       "gate:F3_depth_vs_clean"
+      ],
+      "stock": []
+     },
+     "reason": "qa FAIL s998054: T2: gate:E2_near_plane; T6: gate:E2_near_plane,gate:F3_depth_vs_clean",
+     "recipe_flags": {
+      "T2": [
+       "rot",
+       "traj"
+      ],
+      "T6": [
+       "rot",
+       "traj"
+      ],
+      "stock": [
+       "rot",
+       "traj"
+      ]
+     },
+     "seed": 1999,
+     "status": "failed",
+     "warned_gates": {
+      "T2": [
+       "gate:F2_depth_valid",
+       "gate:H1_item_colour"
+      ],
+      "T6": [
+       "gate:F2_depth_valid",
+       "gate:H1_item_colour"
+      ],
+      "stock": [
+       "gate:H1_item_colour"
+      ]
+     }
+    },
+    "2": {
+     "failed_gates": {},
+     "reason": null,
+     "recipe_flags": {},
+     "seed": 2999,
+     "status": "done",
+     "warned_gates": {}
+    }
+   },
+   "failed_gates": {
+    "T2": [],
+    "T6": [],
+    "stock": []
+   },
+   "gpu": "NVIDIA_H100_80GB_HBM3",
+   "gpu_host": "a1127u40n01.mghpcc.ycrc.yale.edu",
+   "listed": true,
+   "obj_split": "DEV",
+   "recipe_flags": {
+    "T2": [
+     "rot",
+     "traj"
+    ],
+    "T6": [
+     "rot",
+     "traj"
+    ],
+    "stock": [
+     "rot",
+     "traj"
+    ]
+   },
+   "redraw": true,
+   "reopened": true,
+   "seconds": {
+    "T2": 765.0,
+    "T6": 1535.0,
+    "gen": 480.0,
+    "qa": 14.0,
+    "variants": 80.0
+   },
+   "seconds_all_attempts": {
+    "T2": 1491.0,
+    "T6": 2788.0,
+    "gen": 1082.0,
+    "qa": 35.0,
+    "variants": 80.0
+   },
+   "seed_used": 2999,
+   "status": "done",
+   "warned_gates": {
+    "T2": [],
+    "T6": [
+     "gate:E2_near_plane"
+    ],
+    "stock": []
+   }
+  },
+  "s998055": {
+   "attempt_used": 0,
+   "attempts": {
+    "0": {
+     "failed_gates": {},
+     "reason": null,
+     "recipe_flags": {},
+     "seed": 999,
+     "status": "done",
+     "warned_gates": {}
+    }
+   },
+   "failed_gates": {
+    "T2": [],
+    "T6": [],
+    "stock": []
+   },
+   "gpu": "NVIDIA_RTX_PRO_6000_Blackwell_Server_Edition",
+   "gpu_host": "a1112u29n01.mghpcc.ycrc.yale.edu",
+   "listed": true,
+   "obj_split": "TEST",
+   "recipe_flags": {
+    "T2": [
+     "rot",
+     "traj"
+    ],
+    "T6": [
+     "rot",
+     "traj"
+    ],
+    "stock": [
+     "rot",
+     "traj"
+    ]
+   },
+   "redraw": false,
+   "reopened": false,
+   "seconds": {
+    "T2": 423.0,
+    "T6": 857.0,
+    "gen": 354.0,
+    "qa": 10.0,
+    "variants": 42.0
+   },
+   "seconds_all_attempts": {
+    "T2": 423.0,
+    "T6": 857.0,
+    "gen": 354.0,
+    "qa": 10.0,
+    "variants": 42.0
+   },
+   "seed_used": 999,
+   "status": "done",
+   "warned_gates": {
+    "T2": [
+     "gate:E4_orbit_azimuth"
+    ],
+    "T6": [
+     "gate:E2_near_plane",
+     "gate:F2_depth_valid"
+    ],
+    "stock": [
+     "gate:E4_orbit_azimuth"
+    ]
+   }
+  },
+  "s998056": {
+   "attempt_used": 0,
+   "attempts": {
+    "0": {
+     "failed_gates": {},
+     "reason": null,
+     "recipe_flags": {},
+     "seed": 999,
+     "status": "done",
+     "warned_gates": {}
+    }
+   },
+   "failed_gates": {
+    "T2": [],
+    "T6": [],
+    "stock": []
+   },
+   "gpu": "NVIDIA_RTX_PRO_6000_Blackwell_Server_Edition",
+   "gpu_host": "a1112u13n01.mghpcc.ycrc.yale.edu",
+   "listed": true,
+   "obj_split": "DEV",
+   "recipe_flags": {
+    "T2": [
+     "rot",
+     "traj"
+    ],
+    "T6": [
+     "rot",
+     "traj"
+    ],
+    "stock": [
+     "rot",
+     "traj"
+    ]
+   },
+   "redraw": false,
+   "reopened": false,
+   "seconds": {
+    "T2": 348.0,
+    "T6": 618.0,
+    "gen": 305.0,
+    "qa": 9.0,
+    "variants": 40.0
+   },
+   "seconds_all_attempts": {
+    "T2": 348.0,
+    "T6": 618.0,
+    "gen": 305.0,
+    "qa": 9.0,
+    "variants": 40.0
+   },
+   "seed_used": 999,
+   "status": "done",
+   "warned_gates": {
+    "T2": [],
+    "T6": [
+     "gate:E2_near_plane"
+    ],
+    "stock": []
+   }
+  },
+  "s998057": {
+   "attempt_used": 0,
+   "attempts": {
+    "0": {
+     "failed_gates": {},
+     "reason": null,
+     "recipe_flags": {},
+     "seed": 999,
+     "status": "done",
+     "warned_gates": {}
+    }
+   },
+   "failed_gates": {
+    "T2": [],
+    "T6": [],
+    "stock": []
+   },
+   "gpu": "NVIDIA_RTX_PRO_6000_Blackwell_Server_Edition",
+   "gpu_host": "a1112u13n01.mghpcc.ycrc.yale.edu",
+   "listed": true,
+   "obj_split": "TEST",
+   "recipe_flags": {
+    "T2": [
+     "rot",
+     "traj"
+    ],
+    "T6": [
+     "rot",
+     "traj"
+    ],
+    "stock": [
+     "rot",
+     "traj"
+    ]
+   },
+   "redraw": false,
+   "reopened": false,
+   "seconds": {
+    "T2": 351.0,
+    "T6": 611.0,
+    "gen": 316.0,
+    "qa": 11.0,
+    "variants": 40.0
+   },
+   "seconds_all_attempts": {
+    "T2": 351.0,
+    "T6": 611.0,
+    "gen": 316.0,
+    "qa": 11.0,
+    "variants": 40.0
+   },
+   "seed_used": 999,
+   "status": "done",
+   "warned_gates": {
+    "T2": [
+     "gate:E4_orbit_azimuth",
+     "gate:F2_depth_valid"
+    ],
+    "T6": [
+     "gate:E2_near_plane",
+     "gate:F2_depth_valid"
+    ],
+    "stock": [
+     "gate:E4_orbit_azimuth"
+    ]
+   }
+  },
+  "s998058": {
+   "attempt_used": 0,
+   "attempts": {
+    "0": {
+     "failed_gates": {},
+     "reason": null,
+     "recipe_flags": {},
+     "seed": 999,
+     "status": "done",
+     "warned_gates": {}
+    }
+   },
+   "failed_gates": {
+    "T2": [],
+    "T6": [],
+    "stock": []
+   },
+   "gpu": "NVIDIA_RTX_PRO_6000_Blackwell_Server_Edition",
+   "gpu_host": "a1112u13n01.mghpcc.ycrc.yale.edu",
+   "listed": true,
+   "obj_split": "DEV",
+   "recipe_flags": {
+    "T2": [
+     "rot",
+     "traj"
+    ],
+    "T6": [
+     "rot",
+     "traj"
+    ],
+    "stock": [
+     "rot",
+     "traj"
+    ]
+   },
+   "redraw": false,
+   "reopened": false,
+   "seconds": {
+    "T2": 351.0,
+    "T6": 598.0,
+    "gen": 298.0,
+    "qa": 8.0,
+    "variants": 39.0
+   },
+   "seconds_all_attempts": {
+    "T2": 351.0,
+    "T6": 598.0,
+    "gen": 298.0,
+    "qa": 8.0,
+    "variants": 39.0
+   },
+   "seed_used": 999,
+   "status": "done",
+   "warned_gates": {
+    "T2": [
+     "gate:E2_near_plane"
+    ],
+    "T6": [
+     "gate:E2_near_plane"
+    ],
+    "stock": []
+   }
+  },
+  "s998059": {
+   "attempt_used": 0,
+   "attempts": {
+    "0": {
+     "failed_gates": {},
+     "reason": null,
+     "recipe_flags": {},
+     "seed": 999,
+     "status": "done",
+     "warned_gates": {}
+    }
+   },
+   "failed_gates": {
+    "T2": [],
+    "T6": [],
+    "stock": []
+   },
+   "gpu": "NVIDIA_RTX_PRO_6000_Blackwell_Server_Edition",
+   "gpu_host": "a1112u13n01.mghpcc.ycrc.yale.edu",
+   "listed": true,
+   "obj_split": "TEST",
+   "recipe_flags": {
+    "T2": [
+     "rot",
+     "traj"
+    ],
+    "T6": [
+     "rot",
+     "traj"
+    ],
+    "stock": [
+     "rot",
+     "traj"
+    ]
+   },
+   "redraw": false,
+   "reopened": false,
+   "seconds": {
+    "T2": 350.0,
+    "T6": 617.0,
+    "gen": 321.0,
+    "qa": 12.0,
+    "variants": 40.0
+   },
+   "seconds_all_attempts": {
+    "T2": 350.0,
+    "T6": 617.0,
+    "gen": 321.0,
+    "qa": 12.0,
+    "variants": 40.0
+   },
+   "seed_used": 999,
+   "status": "done",
+   "warned_gates": {
+    "T2": [
+     "gate:F2_depth_valid"
+    ],
+    "T6": [
+     "gate:F2_depth_valid"
+    ],
+    "stock": []
+   }
+  },
+  "s998060": {
+   "attempt_used": 0,
+   "attempts": {
+    "0": {
+     "failed_gates": {},
+     "reason": null,
+     "recipe_flags": {},
+     "seed": 999,
+     "status": "done",
+     "warned_gates": {}
+    }
+   },
+   "failed_gates": {
+    "T2": [],
+    "T6": [],
+    "stock": []
+   },
+   "gpu": "NVIDIA_RTX_PRO_6000_Blackwell_Server_Edition",
+   "gpu_host": "a1112u13n01.mghpcc.ycrc.yale.edu",
+   "listed": true,
+   "obj_split": "DEV",
+   "recipe_flags": {
+    "T2": [
+     "rot",
+     "traj"
+    ],
+    "T6": [
+     "rot",
+     "traj"
+    ],
+    "stock": [
+     "rot",
+     "traj"
+    ]
+   },
+   "redraw": false,
+   "reopened": false,
+   "seconds": {
+    "T2": 375.0,
+    "T6": 625.0,
+    "gen": 329.0,
+    "qa": 10.0,
+    "variants": 41.0
+   },
+   "seconds_all_attempts": {
+    "T2": 375.0,
+    "T6": 625.0,
+    "gen": 329.0,
+    "qa": 10.0,
+    "variants": 41.0
+   },
+   "seed_used": 999,
+   "status": "done",
+   "warned_gates": {
+    "T2": [],
+    "T6": [
+     "gate:E2_near_plane"
+    ],
+    "stock": []
+   }
+  },
+  "s998061": {
+   "attempt_used": 0,
+   "attempts": {
+    "0": {
+     "failed_gates": {},
+     "reason": null,
+     "recipe_flags": {},
+     "seed": 999,
+     "status": "done",
+     "warned_gates": {}
+    }
+   },
+   "failed_gates": {
+    "T2": [],
+    "T6": [],
+    "stock": []
+   },
+   "gpu": "NVIDIA_RTX_PRO_6000_Blackwell_Server_Edition",
+   "gpu_host": "a1112u13n01.mghpcc.ycrc.yale.edu",
+   "listed": true,
+   "obj_split": "DEV",
+   "recipe_flags": {
+    "T2": [
+     "rot",
+     "traj"
+    ],
+    "T6": [
+     "rot",
+     "traj"
+    ],
+    "stock": [
+     "rot",
+     "traj"
+    ]
+   },
+   "redraw": false,
+   "reopened": false,
+   "seconds": {
+    "T2": 354.0,
+    "T6": 617.0,
+    "gen": 328.0,
+    "qa": 10.0,
+    "variants": 41.0
+   },
+   "seconds_all_attempts": {
+    "T2": 354.0,
+    "T6": 617.0,
+    "gen": 328.0,
+    "qa": 10.0,
+    "variants": 41.0
+   },
+   "seed_used": 999,
+   "status": "done",
+   "warned_gates": {
+    "T2": [],
+    "T6": [],
+    "stock": []
+   }
+  },
+  "s998062": {
+   "attempt_used": 0,
+   "attempts": {
+    "0": {
+     "failed_gates": {},
+     "reason": null,
+     "recipe_flags": {},
+     "seed": 999,
+     "status": "done",
+     "warned_gates": {}
+    }
+   },
+   "failed_gates": {
+    "T2": [],
+    "T6": [],
+    "stock": []
+   },
+   "gpu": "NVIDIA_RTX_PRO_6000_Blackwell_Server_Edition",
+   "gpu_host": "a1112u13n01.mghpcc.ycrc.yale.edu",
+   "listed": true,
+   "obj_split": "TEST",
+   "recipe_flags": {
+    "T2": [
+     "rot",
+     "traj"
+    ],
+    "T6": [
+     "rot",
+     "traj"
+    ],
+    "stock": [
+     "rot",
+     "traj"
+    ]
+   },
+   "redraw": false,
+   "reopened": false,
+   "seconds": {
+    "T2": 329.0,
+    "T6": 581.0,
+    "gen": 279.0,
+    "qa": 8.0,
+    "variants": 42.0
+   },
+   "seconds_all_attempts": {
+    "T2": 329.0,
+    "T6": 581.0,
+    "gen": 279.0,
+    "qa": 8.0,
+    "variants": 42.0
+   },
+   "seed_used": 999,
+   "status": "done",
+   "warned_gates": {
+    "T2": [
+     "gate:F2_depth_valid"
+    ],
+    "T6": [
+     "gate:E2_near_plane",
+     "gate:F2_depth_valid"
+    ],
+    "stock": [
+     "gate:E4_orbit_azimuth"
+    ]
+   }
+  },
+  "s998063": {
+   "attempt_used": 0,
+   "attempts": {
+    "0": {
+     "failed_gates": {},
+     "reason": null,
+     "recipe_flags": {},
+     "seed": 999,
+     "status": "done",
+     "warned_gates": {}
+    }
+   },
+   "failed_gates": {
+    "T2": [],
+    "T6": [],
+    "stock": []
+   },
+   "gpu": "NVIDIA_RTX_PRO_6000_Blackwell_Server_Edition",
+   "gpu_host": "a1112u17n01.mghpcc.ycrc.yale.edu",
+   "listed": true,
+   "obj_split": "DEV",
+   "recipe_flags": {
+    "T2": [
+     "rot",
+     "traj"
+    ],
+    "T6": [
+     "rot",
+     "traj"
+    ],
+    "stock": [
+     "rot",
+     "traj"
+    ]
+   },
+   "redraw": false,
+   "reopened": false,
+   "seconds": {
+    "T2": 343.0,
+    "T6": 617.0,
+    "gen": 283.0,
+    "qa": 7.0,
+    "variants": 41.0
+   },
+   "seconds_all_attempts": {
+    "T2": 343.0,
+    "T6": 617.0,
+    "gen": 283.0,
+    "qa": 7.0,
+    "variants": 41.0
+   },
+   "seed_used": 999,
+   "status": "done",
+   "warned_gates": {
+    "T2": [],
+    "T6": [
+     "gate:E2_near_plane",
+     "gate:F2_depth_valid"
+    ],
+    "stock": []
+   }
+  },
+  "s998064": {
+   "attempt_used": 3,
+   "attempts": {
+    "0": {
+     "failed_gates": {
+      "T2": [
+       "gate:E2_near_plane"
+      ],
+      "T6": [
+       "gate:E2_near_plane",
+       "gate:F3_depth_vs_clean"
+      ],
+      "stock": []
+     },
+     "reason": "qa FAIL s998064: T2: gate:E2_near_plane; T6: gate:E2_near_plane,gate:F3_depth_vs_clean",
+     "recipe_flags": {
+      "T2": [
+       "rot",
+       "traj"
+      ],
+      "T6": [
+       "rot",
+       "traj"
+      ],
+      "stock": [
+       "rot",
+       "traj"
+      ]
+     },
+     "seed": 999,
+     "status": "failed",
+     "warned_gates": {
+      "T2": [
+       "gate:F2_depth_valid",
+       "gate:F3_depth_vs_clean"
+      ],
+      "T6": [
+       "gate:F2_depth_valid"
+      ],
+      "stock": []
+     }
+    },
+    "1": {
+     "failed_gates": {
+      "T2": [],
+      "T6": [
+       "gate:E2_near_plane"
+      ],
+      "stock": []
+     },
+     "reason": "qa FAIL s998064: T6: gate:E2_near_plane",
+     "recipe_flags": {
+      "T2": [
+       "rot",
+       "traj"
+      ],
+      "T6": [
+       "rot",
+       "traj"
+      ],
+      "stock": [
+       "rot",
+       "traj"
+      ]
+     },
+     "seed": 1999,
+     "status": "failed",
+     "warned_gates": {
+      "T2": [
+       "gate:E2_near_plane"
+      ],
+      "T6": [
+       "gate:F3_depth_vs_clean"
+      ],
+      "stock": []
+     }
+    },
+    "2": {
+     "failed_gates": {
+      "T2": [],
+      "T6": [
+       "gate:E2_near_plane"
+      ],
+      "stock": []
+     },
+     "reason": "qa FAIL s998064: T6: gate:E2_near_plane",
+     "recipe_flags": {
+      "T2": [
+       "rot",
+       "traj"
+      ],
+      "T6": [
+       "rot",
+       "traj"
+      ],
+      "stock": [
+       "rot",
+       "traj"
+      ]
+     },
+     "seed": 2999,
+     "status": "failed",
+     "warned_gates": {
+      "T2": [
+       "gate:E2_near_plane",
+       "gate:F2_depth_valid"
+      ],
+      "T6": [
+       "gate:F2_depth_valid",
+       "gate:F3_depth_vs_clean"
+      ],
+      "stock": []
+     }
+    },
+    "3": {
+     "failed_gates": {},
+     "reason": null,
+     "recipe_flags": {},
+     "seed": 3999,
+     "status": "done",
+     "warned_gates": {}
+    }
+   },
+   "failed_gates": {
+    "T2": [],
+    "T6": [],
+    "stock": []
+   },
+   "gpu": "NVIDIA_H100_80GB_HBM3",
+   "gpu_host": "a1127u17n01.mghpcc.ycrc.yale.edu",
+   "listed": true,
+   "obj_split": "DEV",
+   "recipe_flags": {
+    "T2": [
+     "rot",
+     "traj"
+    ],
+    "T6": [
+     "rot",
+     "traj"
+    ],
+    "stock": [
+     "rot",
+     "traj"
+    ]
+   },
+   "redraw": true,
+   "reopened": true,
+   "seconds": {
+    "T2": 779.0,
+    "T6": 1500.0,
+    "gen": 623.0,
+    "qa": 16.0,
+    "variants": 75.0
+   },
+   "seconds_all_attempts": {
+    "T2": 2455.0,
+    "T6": 4412.0,
+    "gen": 2032.0,
+    "qa": 65.0,
+    "variants": 75.0
+   },
+   "seed_used": 3999,
+   "status": "done",
+   "warned_gates": {
+    "T2": [],
+    "T6": [
+     "gate:E2_near_plane"
+    ],
+    "stock": []
+   }
+  },
+  "s998065": {
+   "attempt_used": 0,
+   "attempts": {
+    "0": {
+     "failed_gates": {},
+     "reason": null,
+     "recipe_flags": {},
+     "seed": 999,
+     "status": "done",
+     "warned_gates": {}
+    }
+   },
+   "failed_gates": {
+    "T2": [],
+    "T6": [],
+    "stock": []
+   },
+   "gpu": "NVIDIA_H100_80GB_HBM3",
+   "gpu_host": "a1127u09n01.mghpcc.ycrc.yale.edu",
+   "listed": true,
+   "obj_split": "DEV",
+   "recipe_flags": {
+    "T2": [
+     "rot",
+     "traj"
+    ],
+    "T6": [
+     "rot",
+     "traj"
+    ],
+    "stock": [
+     "rot",
+     "traj"
+    ]
+   },
+   "redraw": false,
+   "reopened": false,
+   "seconds": {
+    "T2": 615.0,
+    "T6": 1198.0,
+    "gen": 478.0,
+    "qa": 14.0,
+    "variants": 69.0
+   },
+   "seconds_all_attempts": {
+    "T2": 615.0,
+    "T6": 1198.0,
+    "gen": 478.0,
+    "qa": 14.0,
+    "variants": 69.0
+   },
+   "seed_used": 999,
+   "status": "done",
+   "warned_gates": {
+    "T2": [],
+    "T6": [
+     "gate:E2_near_plane"
+    ],
+    "stock": []
+   }
+  },
+  "s998066": {
+   "attempt_used": 0,
+   "attempts": {
+    "0": {
+     "failed_gates": {},
+     "reason": null,
+     "recipe_flags": {},
+     "seed": 999,
+     "status": "done",
+     "warned_gates": {}
+    }
+   },
+   "failed_gates": {
+    "T2": [],
+    "T6": [],
+    "stock": []
+   },
+   "gpu": "NVIDIA_H100_80GB_HBM3",
+   "gpu_host": "a1127u17n01.mghpcc.ycrc.yale.edu",
+   "listed": true,
+   "obj_split": "TEST",
+   "recipe_flags": {
+    "T2": [
+     "rot",
+     "traj"
+    ],
+    "T6": [
+     "rot",
+     "traj"
+    ],
+    "stock": [
+     "rot",
+     "traj"
+    ]
+   },
+   "redraw": false,
+   "reopened": false,
+   "seconds": {
+    "T2": 610.0,
+    "T6": 1007.0,
+    "gen": 467.0,
+    "qa": 12.0,
+    "variants": 67.0
+   },
+   "seconds_all_attempts": {
+    "T2": 610.0,
+    "T6": 1007.0,
+    "gen": 467.0,
+    "qa": 12.0,
+    "variants": 67.0
+   },
+   "seed_used": 999,
+   "status": "done",
+   "warned_gates": {
+    "T2": [],
+    "T6": [
+     "gate:E2_near_plane"
+    ],
+    "stock": []
+   }
+  },
+  "s998067": {
+   "attempt_used": 0,
+   "attempts": {
+    "0": {
+     "failed_gates": {},
+     "reason": null,
+     "recipe_flags": {},
+     "seed": 999,
+     "status": "done",
+     "warned_gates": {}
+    }
+   },
+   "failed_gates": {
+    "T2": [],
+    "T6": [],
+    "stock": []
+   },
+   "gpu": "NVIDIA_H100_80GB_HBM3",
+   "gpu_host": "a1127u05n01.mghpcc.ycrc.yale.edu",
+   "listed": true,
+   "obj_split": "TEST",
+   "recipe_flags": {
+    "T2": [
+     "rot",
+     "traj"
+    ],
+    "T6": [
+     "rot",
+     "traj"
+    ],
+    "stock": [
+     "rot",
+     "traj"
+    ]
+   },
+   "redraw": false,
+   "reopened": false,
+   "seconds": {
+    "T2": 726.0,
+    "T6": 1371.0,
+    "gen": 615.0,
+    "qa": 16.0,
+    "variants": 76.0
+   },
+   "seconds_all_attempts": {
+    "T2": 726.0,
+    "T6": 1371.0,
+    "gen": 615.0,
+    "qa": 16.0,
+    "variants": 76.0
+   },
+   "seed_used": 999,
+   "status": "done",
+   "warned_gates": {
+    "T2": [],
+    "T6": [],
+    "stock": []
+   }
+  },
+  "s998068": {
+   "attempt_used": 0,
+   "attempts": {
+    "0": {
+     "failed_gates": {},
+     "reason": null,
+     "recipe_flags": {},
+     "seed": 999,
+     "status": "done",
+     "warned_gates": {}
+    }
+   },
+   "failed_gates": {
+    "T2": [],
+    "T6": [],
+    "stock": []
+   },
+   "gpu": "NVIDIA_H100_80GB_HBM3",
+   "gpu_host": "a1127u09n01.mghpcc.ycrc.yale.edu",
+   "listed": true,
+   "obj_split": "DEV",
+   "recipe_flags": {
+    "T2": [
+     "rot",
+     "traj"
+    ],
+    "T6": [
+     "rot",
+     "traj"
+    ],
+    "stock": [
+     "rot",
+     "traj"
+    ]
+   },
+   "redraw": false,
+   "reopened": false,
+   "seconds": {
+    "T2": 574.0,
+    "T6": 1093.0,
+    "gen": 465.0,
+    "qa": 17.0,
+    "variants": 68.0
+   },
+   "seconds_all_attempts": {
+    "T2": 574.0,
+    "T6": 1093.0,
+    "gen": 465.0,
+    "qa": 17.0,
+    "variants": 68.0
+   },
+   "seed_used": 999,
+   "status": "done",
+   "warned_gates": {
+    "T2": [
+     "gate:F2_depth_valid"
+    ],
+    "T6": [
+     "gate:F2_depth_valid"
+    ],
+    "stock": [
+     "gate:E4_orbit_azimuth"
+    ]
+   }
+  },
+  "s998069": {
+   "attempt_used": 1,
+   "attempts": {
+    "0": {
+     "failed_gates": {
+      "T2": [
+       "gate:E2_near_plane",
+       "gate:F3_depth_vs_clean"
+      ],
+      "T6": [
+       "gate:E2_near_plane",
+       "gate:F3_depth_vs_clean"
+      ],
+      "stock": []
+     },
+     "reason": "qa FAIL s998069: T2: gate:E2_near_plane,gate:F3_depth_vs_clean; T6: gate:E2_near_plane,gate:F3_depth_vs_clean",
+     "recipe_flags": {
+      "T2": [
+       "rot",
+       "traj"
+      ],
+      "T6": [
+       "rot",
+       "traj"
+      ],
+      "stock": [
+       "rot",
+       "traj"
+      ]
+     },
+     "seed": 999,
+     "status": "failed",
+     "warned_gates": {
+      "T2": [],
+      "T6": [],
+      "stock": []
+     }
+    },
+    "1": {
+     "failed_gates": {},
+     "reason": null,
+     "recipe_flags": {},
+     "seed": 1999,
+     "status": "done",
+     "warned_gates": {}
+    }
+   },
+   "failed_gates": {
+    "T2": [],
+    "T6": [],
+    "stock": []
+   },
+   "gpu": "NVIDIA_H100_80GB_HBM3",
+   "gpu_host": "a1127u33n01.mghpcc.ycrc.yale.edu",
+   "listed": true,
+   "obj_split": "DEV",
+   "recipe_flags": {
+    "T2": [
+     "rot",
+     "traj"
+    ],
+    "T6": [
+     "rot",
+     "traj"
+    ],
+    "stock": [
+     "rot",
+     "traj"
+    ]
+   },
+   "redraw": false,
+   "reopened": false,
+   "seconds": {
+    "T2": 494.0,
+    "T6": 894.0,
+    "gen": 420.0,
+    "qa": 10.0,
+    "variants": 65.0
+   },
+   "seconds_all_attempts": {
+    "T2": 1039.0,
+    "T6": 1817.0,
+    "gen": 848.0,
+    "qa": 24.0,
+    "variants": 65.0
+   },
+   "seed_used": 1999,
+   "status": "done",
+   "warned_gates": {
+    "T2": [],
+    "T6": [
+     "gate:E2_near_plane"
+    ],
+    "stock": []
+   }
+  },
+  "s998070": {
+   "attempt_used": 1,
+   "attempts": {
+    "0": {
+     "failed_gates": {
+      "T2": [],
+      "T6": [
+       "gate:E2_near_plane"
+      ],
+      "stock": []
+     },
+     "reason": "qa FAIL s998070: T6: gate:E2_near_plane",
+     "recipe_flags": {
+      "T2": [
+       "rot",
+       "traj"
+      ],
+      "T6": [
+       "rot",
+       "traj"
+      ],
+      "stock": [
+       "rot",
+       "traj"
+      ]
+     },
+     "seed": 999,
+     "status": "failed",
+     "warned_gates": {
+      "T2": [],
+      "T6": [
+       "gate:F3_depth_vs_clean"
+      ],
+      "stock": []
+     }
+    },
+    "1": {
+     "failed_gates": {},
+     "reason": null,
+     "recipe_flags": {},
+     "seed": 1999,
+     "status": "done",
+     "warned_gates": {}
+    }
+   },
+   "failed_gates": {
+    "T2": [],
+    "T6": [],
+    "stock": []
+   },
+   "gpu": "NVIDIA_RTX_PRO_6000_Blackwell_Server_Edition",
+   "gpu_host": "a1112u29n01.mghpcc.ycrc.yale.edu",
+   "listed": true,
+   "obj_split": "DEV",
+   "recipe_flags": {
+    "T2": [
+     "rot",
+     "traj"
+    ],
+    "T6": [
+     "rot",
+     "traj"
+    ],
+    "stock": [
+     "rot",
+     "traj"
+    ]
+   },
+   "redraw": false,
+   "reopened": false,
+   "seconds": {
+    "T2": 344.0,
+    "T6": 591.0,
+    "gen": 297.0,
+    "qa": 12.0,
+    "variants": 41.0
+   },
+   "seconds_all_attempts": {
+    "T2": 739.0,
+    "T6": 1208.0,
+    "gen": 606.0,
+    "qa": 23.0,
+    "variants": 41.0
+   },
+   "seed_used": 1999,
+   "status": "done",
+   "warned_gates": {
+    "T2": [
+     "gate:F2_depth_valid"
+    ],
+    "T6": [
+     "gate:E2_near_plane",
+     "gate:F2_depth_valid"
+    ],
+    "stock": []
+   }
+  },
+  "s998071": {
+   "attempt_used": 0,
+   "attempts": {
+    "0": {
+     "failed_gates": {},
+     "reason": null,
+     "recipe_flags": {},
+     "seed": 999,
+     "status": "done",
+     "warned_gates": {}
+    }
+   },
+   "failed_gates": {
+    "T2": [],
+    "T6": [],
+    "stock": []
+   },
+   "gpu": "NVIDIA_H100_80GB_HBM3",
+   "gpu_host": "a1127u05n01.mghpcc.ycrc.yale.edu",
+   "listed": true,
+   "obj_split": "DEV",
+   "recipe_flags": {
+    "T2": [
+     "rot",
+     "traj"
+    ],
+    "T6": [
+     "rot",
+     "traj"
+    ],
+    "stock": [
+     "rot",
+     "traj"
+    ]
+   },
+   "redraw": false,
+   "reopened": false,
+   "seconds": {
+    "T2": 666.0,
+    "T6": 1416.0,
+    "gen": 573.0,
+    "qa": 16.0,
+    "variants": 66.0
+   },
+   "seconds_all_attempts": {
+    "T2": 666.0,
+    "T6": 1416.0,
+    "gen": 573.0,
+    "qa": 16.0,
+    "variants": 66.0
+   },
+   "seed_used": 999,
+   "status": "done",
+   "warned_gates": {
+    "T2": [],
+    "T6": [
+     "gate:E2_near_plane"
+    ],
+    "stock": []
+   }
+  },
+  "s998072": {
+   "attempt_used": 0,
+   "attempts": {
+    "0": {
+     "failed_gates": {},
+     "reason": null,
+     "recipe_flags": {},
+     "seed": 999,
+     "status": "done",
+     "warned_gates": {}
+    }
+   },
+   "failed_gates": {
+    "T2": [],
+    "T6": [],
+    "stock": []
+   },
+   "gpu": "NVIDIA_RTX_PRO_6000_Blackwell_Server_Edition",
+   "gpu_host": "a1112u21n01.mghpcc.ycrc.yale.edu",
+   "listed": true,
+   "obj_split": "TEST",
+   "recipe_flags": {
+    "T2": [
+     "rot",
+     "traj"
+    ],
+    "T6": [
+     "rot",
+     "traj"
+    ],
+    "stock": [
+     "rot",
+     "traj"
+    ]
+   },
+   "redraw": false,
+   "reopened": false,
+   "seconds": {
+    "T2": 320.0,
+    "T6": 568.0,
+    "gen": 275.0,
+    "qa": 9.0,
+    "variants": 42.0
+   },
+   "seconds_all_attempts": {
+    "T2": 320.0,
+    "T6": 568.0,
+    "gen": 275.0,
+    "qa": 9.0,
+    "variants": 42.0
+   },
+   "seed_used": 999,
+   "status": "done",
+   "warned_gates": {
+    "T2": [
+     "gate:F2_depth_valid"
+    ],
+    "T6": [
+     "gate:E2_near_plane",
+     "gate:F2_depth_valid"
+    ],
+    "stock": []
+   }
+  },
+  "s998073": {
+   "attempt_used": 0,
+   "attempts": {
+    "0": {
+     "failed_gates": {},
+     "reason": null,
+     "recipe_flags": {},
+     "seed": 999,
+     "status": "done",
+     "warned_gates": {}
+    }
+   },
+   "failed_gates": {
+    "T2": [],
+    "T6": [],
+    "stock": []
+   },
+   "gpu": "NVIDIA_H100_80GB_HBM3",
+   "gpu_host": "a1127u42n01.mghpcc.ycrc.yale.edu",
+   "listed": true,
+   "obj_split": "DEV",
+   "recipe_flags": {
+    "T2": [
+     "rot",
+     "traj"
+    ],
+    "T6": [
+     "rot",
+     "traj"
+    ],
+    "stock": [
+     "rot",
+     "traj"
+    ]
+   },
+   "redraw": false,
+   "reopened": false,
+   "seconds": {
+    "T2": 492.0,
+    "T6": 867.0,
+    "gen": 413.0,
+    "qa": 13.0,
+    "variants": 67.0
+   },
+   "seconds_all_attempts": {
+    "T2": 492.0,
+    "T6": 867.0,
+    "gen": 413.0,
+    "qa": 13.0,
+    "variants": 67.0
+   },
+   "seed_used": 999,
+   "status": "done",
+   "warned_gates": {
+    "T2": [],
+    "T6": [
+     "gate:E2_near_plane"
+    ],
+    "stock": []
+   }
+  },
+  "s998074": {
+   "attempt_used": 0,
+   "attempts": {
+    "0": {
+     "failed_gates": {},
+     "reason": null,
+     "recipe_flags": {},
+     "seed": 999,
+     "status": "done",
+     "warned_gates": {}
+    }
+   },
+   "failed_gates": {
+    "T2": [],
+    "T6": [],
+    "stock": []
+   },
+   "gpu": "NVIDIA_RTX_PRO_6000_Blackwell_Server_Edition",
+   "gpu_host": "a1112u29n01.mghpcc.ycrc.yale.edu",
+   "listed": true,
+   "obj_split": "DEV",
+   "recipe_flags": {
+    "T2": [
+     "rot",
+     "traj"
+    ],
+    "T6": [
+     "rot",
+     "traj"
+    ],
+    "stock": [
+     "rot",
+     "traj"
+    ]
+   },
+   "redraw": false,
+   "reopened": false,
+   "seconds": {
+    "T2": 411.0,
+    "T6": 651.0,
+    "gen": 297.0,
+    "qa": 8.0,
+    "variants": 43.0
+   },
+   "seconds_all_attempts": {
+    "T2": 411.0,
+    "T6": 651.0,
+    "gen": 297.0,
+    "qa": 8.0,
+    "variants": 43.0
+   },
+   "seed_used": 999,
+   "status": "done",
+   "warned_gates": {
+    "T2": [
+     "gate:F2_depth_valid"
+    ],
+    "T6": [
+     "gate:E2_near_plane",
+     "gate:F2_depth_valid"
+    ],
+    "stock": []
+   }
+  },
+  "s998075": {
+   "attempt_used": 0,
+   "attempts": {
+    "0": {
+     "failed_gates": {},
+     "reason": null,
+     "recipe_flags": {},
+     "seed": 999,
+     "status": "done",
+     "warned_gates": {}
+    }
+   },
+   "failed_gates": {
+    "T2": [],
+    "T6": [],
+    "stock": []
+   },
+   "gpu": "NVIDIA_RTX_PRO_6000_Blackwell_Server_Edition",
+   "gpu_host": "a1112u29n01.mghpcc.ycrc.yale.edu",
+   "listed": true,
+   "obj_split": "TEST",
+   "recipe_flags": {
+    "T2": [
+     "rot",
+     "traj"
+    ],
+    "T6": [
+     "rot",
+     "traj"
+    ],
+    "stock": [
+     "rot",
+     "traj"
+    ]
+   },
+   "redraw": false,
+   "reopened": false,
+   "seconds": {
+    "T2": 403.0,
+    "T6": 715.0,
+    "gen": 306.0,
+    "qa": 10.0,
+    "variants": 41.0
+   },
+   "seconds_all_attempts": {
+    "T2": 403.0,
+    "T6": 715.0,
+    "gen": 306.0,
+    "qa": 10.0,
+    "variants": 41.0
+   },
+   "seed_used": 999,
+   "status": "done",
+   "warned_gates": {
+    "T2": [],
+    "T6": [],
+    "stock": []
+   }
+  },
+  "s998076": {
+   "attempt_used": 0,
+   "attempts": {
+    "0": {
+     "failed_gates": {},
+     "reason": null,
+     "recipe_flags": {},
+     "seed": 999,
+     "status": "done",
+     "warned_gates": {}
+    }
+   },
+   "failed_gates": {
+    "T2": [],
+    "T6": [],
+    "stock": []
+   },
+   "gpu": "NVIDIA_RTX_PRO_6000_Blackwell_Server_Edition",
+   "gpu_host": "a1112u29n01.mghpcc.ycrc.yale.edu",
+   "listed": true,
+   "obj_split": "TEST",
+   "recipe_flags": {
+    "T2": [
+     "rot",
+     "traj"
+    ],
+    "T6": [
+     "rot",
+     "traj"
+    ],
+    "stock": [
+     "rot",
+     "traj"
+    ]
+   },
+   "redraw": false,
+   "reopened": false,
+   "seconds": {
+    "T2": 351.0,
+    "T6": 614.0,
+    "gen": 319.0,
+    "qa": 10.0,
+    "variants": 40.0
+   },
+   "seconds_all_attempts": {
+    "T2": 351.0,
+    "T6": 614.0,
+    "gen": 319.0,
+    "qa": 10.0,
+    "variants": 40.0
+   },
+   "seed_used": 999,
+   "status": "done",
+   "warned_gates": {
+    "T2": [
+     "gate:E2_near_plane"
+    ],
+    "T6": [
+     "gate:E2_near_plane"
+    ],
+    "stock": []
+   }
+  },
+  "s998077": {
+   "attempt_used": 0,
+   "attempts": {
+    "0": {
+     "failed_gates": {},
+     "reason": null,
+     "recipe_flags": {},
+     "seed": 999,
+     "status": "done",
+     "warned_gates": {}
+    }
+   },
+   "failed_gates": {
+    "T2": [],
+    "T6": [],
+    "stock": []
+   },
+   "gpu": "NVIDIA_RTX_PRO_6000_Blackwell_Server_Edition",
+   "gpu_host": "a1112u29n01.mghpcc.ycrc.yale.edu",
+   "listed": true,
+   "obj_split": "DEV",
+   "recipe_flags": {
+    "T2": [
+     "rot",
+     "traj"
+    ],
+    "T6": [
+     "rot",
+     "traj"
+    ],
+    "stock": [
+     "rot",
+     "traj"
+    ]
+   },
+   "redraw": false,
+   "reopened": false,
+   "seconds": {
+    "T2": 343.0,
+    "T6": 600.0,
+    "gen": 301.0,
+    "qa": 10.0,
+    "variants": 41.0
+   },
+   "seconds_all_attempts": {
+    "T2": 343.0,
+    "T6": 600.0,
+    "gen": 301.0,
+    "qa": 10.0,
+    "variants": 41.0
+   },
+   "seed_used": 999,
+   "status": "done",
+   "warned_gates": {
+    "T2": [
+     "gate:E4_orbit_azimuth",
+     "gate:F2_depth_valid",
+     "gate:H1_item_colour"
+    ],
+    "T6": [
+     "gate:F2_depth_valid",
+     "gate:H1_item_colour"
+    ],
+    "stock": [
+     "gate:E4_orbit_azimuth",
+     "gate:H1_item_colour"
+    ]
+   }
+  },
+  "s998078": {
+   "attempt_used": 0,
+   "attempts": {
+    "0": {
+     "failed_gates": {},
+     "reason": null,
+     "recipe_flags": {},
+     "seed": 999,
+     "status": "done",
+     "warned_gates": {}
+    }
+   },
+   "failed_gates": {
+    "T2": [],
+    "T6": [],
+    "stock": []
+   },
+   "gpu": "NVIDIA_RTX_PRO_6000_Blackwell_Server_Edition",
+   "gpu_host": "a1112u13n01.mghpcc.ycrc.yale.edu",
+   "listed": true,
+   "obj_split": "DEV",
+   "recipe_flags": {
+    "T2": [
+     "rot",
+     "traj"
+    ],
+    "T6": [
+     "rot",
+     "traj"
+    ],
+    "stock": [
+     "rot",
+     "traj"
+    ]
+   },
+   "redraw": false,
+   "reopened": false,
+   "seconds": {
+    "T2": 369.0,
+    "T6": 617.0,
+    "gen": 293.0,
+    "qa": 10.0,
+    "variants": 41.0
+   },
+   "seconds_all_attempts": {
+    "T2": 369.0,
+    "T6": 617.0,
+    "gen": 293.0,
+    "qa": 10.0,
+    "variants": 41.0
+   },
+   "seed_used": 999,
+   "status": "done",
+   "warned_gates": {
+    "T2": [
+     "gate:E4_orbit_azimuth"
+    ],
+    "T6": [],
+    "stock": [
+     "gate:E4_orbit_azimuth"
+    ]
+   }
+  }
+ },
+ "scenes_with_unknown_split": [],
+ "set": "easy",
+ "t": 1796475814.2565541
+}

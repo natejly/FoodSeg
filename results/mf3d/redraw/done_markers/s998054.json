@@ -1,0 +1,109 @@
+{
+ "attempt": 2,
+ "earlier_attempts": [
+  {
+   "attempt": 0,
+   "failed_gates": {
+    "T2": [
+     "gate:E2_near_plane"
+    ],
+    "T6": [
+     "gate:E2_near_plane"
+    ],
+    "stock": []
+   },
+   "reason": "qa FAIL s998054: T2: gate:E2_near_plane; T6: gate:E2_near_plane",
+   "seed": 999,
+   "status": "failed"
+  },
+  {
+   "attempt": 1,
+   "failed_gates": {
+    "T2": [
+     "gate:E2_near_plane"
+    ],
+    "T6": [
+     "gate:E2_near_plane",
+     "gate:F3_depth_vs_clean"
+    ],
+    "stock": []
+   },
+   "reason": "qa FAIL s998054: T2: gate:E2_near_plane; T6: gate:E2_near_plane,gate:F3_depth_vs_clean",
+   "seed": 1999,
+   "status": "failed"
+  }
+ ],
+ "gpu": "NVIDIA_H100_80GB_HBM3",
+ "host": "a1127u40n01.mghpcc.ycrc.yale.edu",
+ "job": "35810332_6",
+ "recipe_flags": {
+  "T2": [
+   "rot",
+   "traj"
+  ],
+  "T6": [
+   "rot",
+   "traj"
+  ],
+  "stock": [
+   "rot",
+   "traj"
+  ]
+ },
+ "redraw": true,
+ "seed": 2999,
+ "sid": "s998054",
+ "stages": {
+  "T2": {
+   "gpu": "NVIDIA_H100_80GB_HBM3",
+   "host": "a1127u40n01.mghpcc.ycrc.yale.edu",
+   "job": "35810332_6",
+   "ok": true,
+   "rc": 0,
+   "reason": "",
+   "secs": 765.0,
+   "t_end": 1796471627.3738542
+  },
+  "T6": {
+   "gpu": "NVIDIA_H100_80GB_HBM3",
+   "host": "a1127u40n01.mghpcc.ycrc.yale.edu",
+   "job": "35810332_6",
+   "ok": true,
+   "rc": 0,
+   "reason": "",
+   "secs": 1535.0,
+   "t_end": 1796473162.3123755
+  },
+  "gen": {
+   "gpu": "NVIDIA_H100_80GB_HBM3",
+   "host": "a1127u40n01.mghpcc.ycrc.yale.edu",
+   "job": "35810332_6",
+   "ok": true,
+   "rc": 0,
+   "reason": "",
+   "secs": 480.0,
+   "t_end": 1796470854.3644958
+  },
+  "qa": {
+   "gpu": "NVIDIA_H100_80GB_HBM3",
+   "host": "a1127u40n01.mghpcc.ycrc.yale.edu",
+   "job": "35810332_6",
+   "ok": true,
+   "rc": 0,
+   "reason": "",
+   "secs": 14.0,
+   "t_end": 1796473177.7672887
+  },
+  "variants": {
+   "gpu": "NVIDIA_H100_80GB_HBM3",
+   "host": "a1127u40n01.mghpcc.ycrc.yale.edu",
+   "job": "35810332_6",
+   "ok": true,
+   "rc": 0,
+   "reason": "",
+   "secs": 80.0,
+   "t_end": 1796473257.589418
+  }
+ },
+ "t_done": 1796473257.6881452
+}

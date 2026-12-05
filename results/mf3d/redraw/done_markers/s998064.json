@@ -1,0 +1,120 @@
+{
+ "attempt": 3,
+ "earlier_attempts": [
+  {
+   "attempt": 0,
+   "failed_gates": {
+    "T2": [
+     "gate:E2_near_plane"
+    ],
+    "T6": [
+     "gate:E2_near_plane",
+     "gate:F3_depth_vs_clean"
+    ],
+    "stock": []
+   },
+   "reason": "qa FAIL s998064: T2: gate:E2_near_plane; T6: gate:E2_near_plane,gate:F3_depth_vs_clean",
+   "seed": 999,
+   "status": "failed"
+  },
+  {
+   "attempt": 1,
+   "failed_gates": {
+    "T2": [],
+    "T6": [
+     "gate:E2_near_plane"
+    ],
+    "stock": []
+   },
+   "reason": "qa FAIL s998064: T6: gate:E2_near_plane",
+   "seed": 1999,
+   "status": "failed"
+  },
+  {
+   "attempt": 2,
+   "failed_gates": {
+    "T2": [],
+    "T6": [
+     "gate:E2_near_plane"
+    ],
+    "stock": []
+   },
+   "reason": "qa FAIL s998064: T6: gate:E2_near_plane",
+   "seed": 2999,
+   "status": "failed"
+  }
+ ],
+ "gpu": "NVIDIA_H100_80GB_HBM3",
+ "host": "a1127u17n01.mghpcc.ycrc.yale.edu",
+ "job": "35810332_7",
+ "recipe_flags": {
+  "T2": [
+   "rot",
+   "traj"
+  ],
+  "T6": [
+   "rot",
+   "traj"
+  ],
+  "stock": [
+   "rot",
+   "traj"
+  ]
+ },
+ "redraw": true,
+ "seed": 3999,
+ "sid": "s998064",
+ "stages": {
+  "T2": {
+   "gpu": "NVIDIA_H100_80GB_HBM3",
+   "host": "a1127u17n01.mghpcc.ycrc.yale.edu",
+   "job": "35810332_7",
+   "ok": true,
+   "rc": 0,
+   "reason": "",
+   "secs": 779.0,
+   "t_end": 1796474213.7556999
+  },
+  "T6": {
+   "gpu": "NVIDIA_H100_80GB_HBM3",
+   "host": "a1127u17n01.mghpcc.ycrc.yale.edu",
+   "job": "35810332_7",
+   "ok": true,
+   "rc": 0,
+   "reason": "",
+   "secs": 1500.0,
+   "t_end": 1796475714.0203087
+  },
+  "gen": {
+   "gpu": "NVIDIA_H100_80GB_HBM3",
+   "host": "a1127u17n01.mghpcc.ycrc.yale.edu",
+   "job": "35810332_7",
+   "ok": true,
+   "rc": 0,
+   "reason": "",
+   "secs": 623.0,
+   "t_end": 1796473428.3337026
+  },
+  "qa": {
+   "gpu": "NVIDIA_H100_80GB_HBM3",
+   "host": "a1127u17n01.mghpcc.ycrc.yale.edu",
+   "job": "35810332_7",
+   "ok": true,
+   "rc": 0,
+   "reason": "",
+   "secs": 16.0,
+   "t_end": 1796475730.435935
+  },
+  "variants": {
+   "gpu": "NVIDIA_H100_80GB_HBM3",
+   "host": "a1127u17n01.mghpcc.ycrc.yale.edu",
+   "job": "35810332_7",
+   "ok": true,
+   "rc": 0,
+   "reason": "",
+   "secs": 75.0,
+   "t_end": 1796475805.3846266
+  }
+ },
+ "t_done": 1796475805.4855494
+}

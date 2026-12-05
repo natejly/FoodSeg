@@ -1,0 +1,34 @@
+category	split_v2	planned	done_before	done_after	restored
+apple	DEV	3	3	3	
+asparagus	DEV	2	2	2	
+avocado	TEST	3	3	3	
+bagel	TEST	1	1	1	
+baked potato	TEST	3	2	3	s998010
+bell pepper	TEST	3	3	3	
+broccoli	DEV	3	3	3	
+cabbage	TEST	3	2	3	s998019
+carrot	DEV	1	1	1	
+cauliflower	TEST	3	2	3	s998023
+chicken breast	DEV	3	3	3	
+chicken thighs	DEV	3	3	3	
+chicken wings	TEST	3	3	3	
+cucumber	DEV	2	2	2	
+edamame	DEV	1	1	1	
+egg	TEST	3	3	3	
+green bean	DEV	3	3	3	
+kiwi	DEV	3	2	3	s998044
+lemon	DEV	1	1	1	
+lime	DEV	1	1	1	
+lobster	DEV	1	1	1	
+lychee	TEST	1	1	1	
+mango	DEV	1	0	1	s998050
+melons	DEV	3	2	3	s998053
+onion	DEV	3	2	3	s998054
+peach	DEV	2	2	2	
+pork chop	DEV	3	3	3	
+shrimp	TEST	2	2	2	
+strawberry	DEV	3	2	3	s998064
+sweet potato	DEV	3	3	3	
+tomato	TEST	3	3	3	
+tomato slice	DEV	3	3	3	
+yeast bread	DEV	3	3	3	

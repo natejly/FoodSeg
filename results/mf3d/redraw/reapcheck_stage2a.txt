@@ -1,0 +1,41 @@
+Metadata check (docs/REAP_CHECK.md, STATUS section B2) of the EASY-single set after the stage-2a re-draw
+Run 2026-12-05 07:05 CST (08:05 EST cluster time) by the stage-2a finisher, after ctl/DONE said COMPLETE for the re-draw; preset mf3d; stamp 20261205_0705.
+Cluster output directory: $S/reapcheck/mf3d_20261205_0705 (S=/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36); the full table is flags.tsv here as reapcheck_stage2a_flags.tsv (columns: scene, codes, exclude flag; no header).
+Script: scripts/bouchet/reapcheck.sh, sha256 starts c69daee4b5f5b4ae (same prefix on the cluster copy, 'sha256sum' of $S/reapcheck/reapcheck.sh printed the same 16 characters).
+
+== command (as in STATUS B2)
+ssh ... "cd $S/reapcheck && PRESET=mf3d OUT=$S/reapcheck/mf3d_20261205_0705 bash reapcheck.sh | tail -25"
+
+== script tail (the script printed 10 lines)
+reapcheck mf3d  manifest /nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/reapcheck/mf3d_20261205_0705/mf3d_rows.jsonl (rows of the set: 79)  chain log /dev/null (events: 0, reap lines: 0)
+scenes with at least one accepted row: 79   with codes: 12   to exclude: 0
+evaluable: stock gt.json 79 / 79, stock spec.json 79 / 79, stock raw dir 79 / 79
+capture T2: gt.json 79 / 79, QA record 79 / 79
+capture T6: gt.json 79 / 79, QA record 79 / 79
+capture stockqa: gt.json 0 / 79, QA record 79 / 79
+counts by code:
+  L	12
+flagged (to exclude):
+reaped (code B only, not excluded): 
+
+== flagged.txt (the exclusions; empty means none)
+(empty: no scene excluded)
+
+== every scene with any code (scene, codes, exclude flag)
+s998000	L	0
+s998001	L	0
+s998002	L	0
+s998003	L	0
+s998010	L	0
+s998019	L	0
+s998023	L	0
+s998044	L	0
+s998050	L	0
+s998053	L	0
+s998054	L	0
+s998064	L	0
+
+== reading
+* No exclusion code (C, W, E) on any of the 79 scenes: no stock file is newer than a capture or a QA record, none lies outside the generation window of its done marker, none is newer than the done marker. The 8 re-drawn scenes are among the 79: they carry no exclusion code either (only L, below).
+* The code L (informational, never an exclusion: more than one array-task log names the scene) stands alone on 12 scenes. 8 are the re-drawn scenes (s998010, s998019, s998023, s998044, s998050, s998053, s998054, s998064): the first-pass task log and the re-draw task log (array 35810332) both name them, as the hand-off predicted.
+* The other 4 are s998000, s998001, s998002 and s998003. The hand-off named the first three (their first tasks ran in the array 35787388, which was cancelled, and the scenes were resumed in array 35788244). s998003 has the same cause and was not named there: its task 3 in 35787388 started 2026-12-05 01:44:42 EST, wrote two log lines (the start line and the launch of the generation of attempt 0), and was CANCELLED after 00:01:51 (sacct of 35787388 task 3); the scene was then generated once, in task 3 of 35788244 (log lines: 'gen s998003 a0: rc=0 in 423s'). Not an exclusion.

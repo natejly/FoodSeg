@@ -1,0 +1,106 @@
+{
+ "attempt": 2,
+ "earlier_attempts": [
+  {
+   "attempt": 0,
+   "failed_gates": {
+    "T2": [],
+    "T6": [
+     "gate:E2_near_plane"
+    ],
+    "stock": []
+   },
+   "reason": "qa FAIL s998010: T6: gate:E2_near_plane",
+   "seed": 999,
+   "status": "failed"
+  },
+  {
+   "attempt": 1,
+   "failed_gates": {
+    "T2": [
+     "gate:E2_near_plane"
+    ],
+    "T6": [
+     "gate:E2_near_plane"
+    ],
+    "stock": []
+   },
+   "reason": "qa FAIL s998010: T2: gate:E2_near_plane; T6: gate:E2_near_plane",
+   "seed": 1999,
+   "status": "failed"
+  }
+ ],
+ "gpu": "NVIDIA_H100_80GB_HBM3",
+ "host": "a1127u42n01.mghpcc.ycrc.yale.edu",
+ "job": "35810332_0",
+ "recipe_flags": {
+  "T2": [
+   "rot",
+   "traj"
+  ],
+  "T6": [
+   "rot",
+   "traj"
+  ],
+  "stock": [
+   "rot",
+   "traj"
+  ]
+ },
+ "redraw": true,
+ "seed": 2999,
+ "sid": "s998010",
+ "stages": {
+  "T2": {
+   "gpu": "NVIDIA_H100_80GB_HBM3",
+   "host": "a1127u42n01.mghpcc.ycrc.yale.edu",
+   "job": "35810332_0",
+   "ok": true,
+   "rc": 0,
+   "reason": "",
+   "secs": 554.0,
+   "t_end": 1796470832.8956168
+  },
+  "T6": {
+   "gpu": "NVIDIA_H100_80GB_HBM3",
+   "host": "a1127u42n01.mghpcc.ycrc.yale.edu",
+   "job": "35810332_0",
+   "ok": true,
+   "rc": 0,
+   "reason": "",
+   "secs": 1023.0,
+   "t_end": 1796471856.568716
+  },
+  "gen": {
+   "gpu": "NVIDIA_H100_80GB_HBM3",
+   "host": "a1127u42n01.mghpcc.ycrc.yale.edu",
+   "job": "35810332_0",
+   "ok": true,
+   "rc": 0,
+   "reason": "",
+   "secs": 484.0,
+   "t_end": 1796470271.0829635
+  },
+  "qa": {
+   "gpu": "NVIDIA_H100_80GB_HBM3",
+   "host": "a1127u42n01.mghpcc.ycrc.yale.edu",
+   "job": "35810332_0",
+   "ok": true,
+   "rc": 0,
+   "reason": "",
+   "secs": 16.0,
+   "t_end": 1796471873.5047858
+  },
+  "variants": {
+   "gpu": "NVIDIA_H100_80GB_HBM3",
+   "host": "a1127u42n01.mghpcc.ycrc.yale.edu",
+   "job": "35810332_0",
+   "ok": true,
+   "rc": 0,
+   "reason": "",
+   "secs": 67.0,
+   "t_end": 1796471940.7311838
+  }
+ },
+ "t_done": 1796471940.8202007
+}

@@ -1,0 +1,9 @@
+sid	attempt	seed	redraw	recipe_flags(stock|T2|T6)	stages ok (gen,T2,T6,qa,variants)	n_earlier_attempts
+s998010	2	2999	True	rot,traj|rot,traj|rot,traj	True,True,True,True,True	2
+s998019	2	2999	True	rot,traj|rot,traj|rot,traj	True,True,True,True,True	2
+s998023	2	2999	True	rot,traj|rot,traj|rot,traj	True,True,True,True,True	2
+s998044	2	2999	True	rot,traj|rot,traj|rot,traj	True,True,True,True,True	2
+s998050	2	2999	True	rot,traj|rot,traj|rot,traj	True,True,True,True,True	2
+s998053	2	2999	True	rot,traj|rot,traj|rot,traj	True,True,True,True,True	2
+s998054	2	2999	True	rot,traj|rot,traj|rot,traj	True,True,True,True,True	2
+s998064	3	3999	True	rot,traj|rot,traj|rot,traj	True,True,True,True,True	3

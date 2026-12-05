@@ -1,0 +1,104 @@
+{
+ "attempt": 2,
+ "earlier_attempts": [
+  {
+   "attempt": 0,
+   "failed_gates": {
+    "T2": [
+     "gate:E2_near_plane"
+    ],
+    "T6": [],
+    "stock": []
+   },
+   "reason": "qa FAIL s998019: T2: gate:E2_near_plane",
+   "seed": 999,
+   "status": "failed"
+  },
+  {
+   "attempt": 1,
+   "failed_gates": {
+    "T2": [],
+    "T6": [
+     "gate:E2_near_plane"
+    ],
+    "stock": []
+   },
+   "reason": "qa FAIL s998019: T6: gate:E2_near_plane",
+   "seed": 1999,
+   "status": "failed"
+  }
+ ],
+ "gpu": "NVIDIA_H100_80GB_HBM3",
+ "host": "a1127u21n01.mghpcc.ycrc.yale.edu",
+ "job": "35810332_1",
+ "recipe_flags": {
+  "T2": [
+   "rot",
+   "traj"
+  ],
+  "T6": [
+   "rot",
+   "traj"
+  ],
+  "stock": [
+   "rot",
+   "traj"
+  ]
+ },
+ "redraw": true,
+ "seed": 2999,
+ "sid": "s998019",
+ "stages": {
+  "T2": {
+   "gpu": "NVIDIA_H100_80GB_HBM3",
+   "host": "a1127u21n01.mghpcc.ycrc.yale.edu",
+   "job": "35810332_1",
+   "ok": true,
+   "rc": 0,
+   "reason": "",
+   "secs": 632.0,
+   "t_end": 1796471180.6593394
+  },
+  "T6": {
+   "gpu": "NVIDIA_H100_80GB_HBM3",
+   "host": "a1127u21n01.mghpcc.ycrc.yale.edu",
+   "job": "35810332_1",
+   "ok": true,
+   "rc": 0,
+   "reason": "",
+   "secs": 1190.0,
+   "t_end": 1796472370.5082762
+  },
+  "gen": {
+   "gpu": "NVIDIA_H100_80GB_HBM3",
+   "host": "a1127u21n01.mghpcc.ycrc.yale.edu",
+   "job": "35810332_1",
+   "ok": true,
+   "rc": 0,
+   "reason": "",
+   "secs": 552.0,
+   "t_end": 1796470540.2798107
+  },
+  "qa": {
+   "gpu": "NVIDIA_H100_80GB_HBM3",
+   "host": "a1127u21n01.mghpcc.ycrc.yale.edu",
+   "job": "35810332_1",
+   "ok": true,
+   "rc": 0,
+   "reason": "",
+   "secs": 17.0,
+   "t_end": 1796472389.8496113
+  },
+  "variants": {
+   "gpu": "NVIDIA_H100_80GB_HBM3",
+   "host": "a1127u21n01.mghpcc.ycrc.yale.edu",
+   "job": "35810332_1",
+   "ok": true,
+   "rc": 0,
+   "reason": "",
+   "secs": 70.0,
+   "t_end": 1796472459.430091
+  }
+ },
+ "t_done": 1796472459.529987
+}

@@ -1,0 +1,47 @@
+Lists check of the EASY-single set after the stage-2a re-draw (2026-12-05 07:06 CST = 08:06 EST cluster time, ssh to the cluster, files under $S/mf3d/lists; S=/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36)
+FINAL_OK exists (written by mf3_final 35810333 at 08:03 EST); its content (the sha256 of every list) is results/mf3d/capture/FINAL_OK_final.json.
+
+== ls lists
+all
+dev
+FINAL_OK
+summary.json
+test
+== all/ lists: lines, head-1
+all/T0.txt: 79 lines; first: s998000	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/gen/scans/s998000
+all/T2.txt: 79 lines; first: s998000	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/T2/scans/s998000
+all/T6.txt: 79 lines; first: s998000	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/T6/scans/s998000
+all/v3b_nom_T0.txt: 79 lines; first: s998000	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/var/v3b_nom/stock/s998000
+all/v3b_nom_T2.txt: 79 lines; first: s998000	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/var/v3b_nom/T2/s998000
+all/v3b_nom_T6.txt: 79 lines; first: s998000	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/var/v3b_nom/T6/s998000
+== ids per list (basename of each line) - md5 of sorted ids
+all/T0.txt fb054e395ec8 uniq=79
+all/T2.txt fb054e395ec8 uniq=79
+all/T6.txt fb054e395ec8 uniq=79
+all/v3b_nom_T0.txt fb054e395ec8 uniq=79
+all/v3b_nom_T2.txt fb054e395ec8 uniq=79
+all/v3b_nom_T6.txt fb054e395ec8 uniq=79
+== new scenes present in each all list
+s998010 in 6 of 6 lists
+s998019 in 6 of 6 lists
+s998023 in 6 of 6 lists
+s998044 in 6 of 6 lists
+s998050 in 6 of 6 lists
+s998053 in 6 of 6 lists
+s998054 in 6 of 6 lists
+s998064 in 6 of 6 lists
+== dev/test lists lines
+dev/T0.txt: 49
+dev/T2.txt: 49
+dev/T6.txt: 49
+dev/v3b_nom_T0.txt: 49
+dev/v3b_nom_T2.txt: 49
+dev/v3b_nom_T6.txt: 49
+test/T0.txt: 30
+test/T2.txt: 30
+test/T6.txt: 30
+test/v3b_nom_T0.txt: 30
+test/v3b_nom_T2.txt: 30
+test/v3b_nom_T6.txt: 30
+
+Reading: the six all/ lists hold the same 79 scene ids (identical md5 of the sorted ids); the 8 re-drawn scenes are in all six. The cluster's dev/ and test/ lists follow the VOID object-level split (summary_final.json says so) and are NOT the split to use: the DEV / TEST split of this set is the category-level one of results/voldial/easy_split_v2.tsv (counts in counts.json and counts_by_category.tsv).

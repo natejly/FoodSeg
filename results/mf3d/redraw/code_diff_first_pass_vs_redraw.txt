@@ -1,0 +1,13 @@
+Which files of the scene chain differ between the code of the first pass (commit 0a6a2ab6) and the code that ran the re-draw (commit c08a3021)? Run 2026-12-05 by the stage-2a finisher.
+The deployed directory is the whole tree of a commit, so the full diff also holds other tracks' files; only the paths that the chain executes are listed here.
+
+== git diff --name-status 0a6a2ab6 c08a3021 -- pipeline/synth
+(no difference)
+== git diff --name-status 0a6a2ab6 c08a3021 -- pipeline/foodscan
+(no difference)
+== git diff --name-status 0a6a2ab6 c08a3021 -- pipeline/eval/confirmcap.py
+(no difference)
+== git diff --name-status 0a6a2ab6 c08a3021 -- pipeline/eval/mf3cap.py
+M	pipeline/eval/mf3cap.py
+== git diff --name-status 0a6a2ab6 c08a3021 -- scripts/bouchet/mf3_scene.sbatch scripts/bouchet/mf3_final.sbatch scripts/bouchet/mf3_submit.sh scripts/bouchet/mf3_deploy.sh
+M	scripts/bouchet/mf3_scene.sbatch

@@ -1,0 +1,9 @@
+sid	category	split_v2	object	first_pass_status	first_pass_seeds	status_after	restored	attempt_used	seed_used	redraw_flag_in_summary	n_redraw_attempts	redraw_attempts	gpu_host	gpu	option_changed	listed
+s998010	baked potato	TEST	metafood3d_Baked_Potato_potato_4	dead	999,1999	done	1	2	2999	1	1	a2:seed2999:done	a1127u42n01.mghpcc.ycrc.yale.edu	NVIDIA_H100_80GB_HBM3	none	1
+s998019	cabbage	TEST	metafood3d_Cabbage_cabbage_2	dead	999,1999	done	1	2	2999	1	1	a2:seed2999:done	a1127u21n01.mghpcc.ycrc.yale.edu	NVIDIA_H100_80GB_HBM3	none	1
+s998023	cauliflower	TEST	metafood3d_Cauliflower_new_cauliflower_4	dead	999,1999	done	1	2	2999	1	1	a2:seed2999:done	a1127u29n01.mghpcc.ycrc.yale.edu	NVIDIA_H100_80GB_HBM3	none	1
+s998044	kiwi	DEV	metafood3d_Kiwi_new_kiwi_3	dead	999,1999	done	1	2	2999	1	1	a2:seed2999:done	a1127u42n01.mghpcc.ycrc.yale.edu	NVIDIA_H100_80GB_HBM3	none	1
+s998050	mango	DEV	metafood3d_Mango_new_mango_3	dead	999,1999	done	1	2	2999	1	1	a2:seed2999:done	a1127u19n01.mghpcc.ycrc.yale.edu	NVIDIA_H100_80GB_HBM3	none	1
+s998053	melons	DEV	metafood3d_Melons_melon_9	dead	999,1999	done	1	2	2999	1	1	a2:seed2999:done	a1127u27n01.mghpcc.ycrc.yale.edu	NVIDIA_H100_80GB_HBM3	none	1
+s998054	onion	DEV	metafood3d_Onion_new_onion_2	dead	999,1999	done	1	2	2999	1	1	a2:seed2999:done	a1127u40n01.mghpcc.ycrc.yale.edu	NVIDIA_H100_80GB_HBM3	none	1
+s998064	strawberry	DEV	metafood3d_Strawberry_new_strawberry_1	dead	999,1999	done	1	3	3999	1	2	a2:seed2999:failed(gate:E2_near_plane) a3:seed3999:done	a1127u17n01.mghpcc.ycrc.yale.edu	NVIDIA_H100_80GB_HBM3	none	1

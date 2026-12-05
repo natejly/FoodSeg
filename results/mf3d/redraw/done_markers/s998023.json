@@ -1,0 +1,106 @@
+{
+ "attempt": 2,
+ "earlier_attempts": [
+  {
+   "attempt": 0,
+   "failed_gates": {
+    "T2": [
+     "gate:E2_near_plane"
+    ],
+    "T6": [
+     "gate:E2_near_plane"
+    ],
+    "stock": []
+   },
+   "reason": "qa FAIL s998023: T2: gate:E2_near_plane; T6: gate:E2_near_plane",
+   "seed": 999,
+   "status": "failed"
+  },
+  {
+   "attempt": 1,
+   "failed_gates": {
+    "T2": [],
+    "T6": [
+     "gate:E2_near_plane"
+    ],
+    "stock": []
+   },
+   "reason": "qa FAIL s998023: T6: gate:E2_near_plane",
+   "seed": 1999,
+   "status": "failed"
+  }
+ ],
+ "gpu": "NVIDIA_H100_80GB_HBM3",
+ "host": "a1127u29n01.mghpcc.ycrc.yale.edu",
+ "job": "35810332_2",
+ "recipe_flags": {
+  "T2": [
+   "rot",
+   "traj"
+  ],
+  "T6": [
+   "rot",
+   "traj"
+  ],
+  "stock": [
+   "rot",
+   "traj"
+  ]
+ },
+ "redraw": true,
+ "seed": 2999,
+ "sid": "s998023",
+ "stages": {
+  "T2": {
+   "gpu": "NVIDIA_H100_80GB_HBM3",
+   "host": "a1127u29n01.mghpcc.ycrc.yale.edu",
+   "job": "35810332_2",
+   "ok": true,
+   "rc": 0,
+   "reason": "",
+   "secs": 807.0,
+   "t_end": 1796471386.6936812
+  },
+  "T6": {
+   "gpu": "NVIDIA_H100_80GB_HBM3",
+   "host": "a1127u29n01.mghpcc.ycrc.yale.edu",
+   "job": "35810332_2",
+   "ok": true,
+   "rc": 0,
+   "reason": "",
+   "secs": 1311.0,
+   "t_end": 1796472697.7977881
+  },
+  "gen": {
+   "gpu": "NVIDIA_H100_80GB_HBM3",
+   "host": "a1127u29n01.mghpcc.ycrc.yale.edu",
+   "job": "35810332_2",
+   "ok": true,
+   "rc": 0,
+   "reason": "",
+   "secs": 582.0,
+   "t_end": 1796470571.7396064
+  },
+  "qa": {
+   "gpu": "NVIDIA_H100_80GB_HBM3",
+   "host": "a1127u29n01.mghpcc.ycrc.yale.edu",
+   "job": "35810332_2",
+   "ok": true,
+   "rc": 0,
+   "reason": "",
+   "secs": 13.0,
+   "t_end": 1796472711.5434904
+  },
+  "variants": {
+   "gpu": "NVIDIA_H100_80GB_HBM3",
+   "host": "a1127u29n01.mghpcc.ycrc.yale.edu",
+   "job": "35810332_2",
+   "ok": true,
+   "rc": 0,
+   "reason": "",
+   "secs": 67.0,
+   "t_end": 1796472778.5439932
+  }
+ },
+ "t_done": 1796472778.6495564
+}

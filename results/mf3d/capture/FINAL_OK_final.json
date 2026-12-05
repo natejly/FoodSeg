@@ -1,0 +1,27 @@
+{
+ "list_sha256": {
+  "all/T0.txt": "646666f77e8f7d60c6b3e0ee2ffdb5cbfb14a7775d153d67ce33a33e7e88ad33",
+  "all/T2.txt": "3cf3861e1e1478bd4c7b1bc6225464e3dd5732a992a85b2225760af18dc5a741",
+  "all/T6.txt": "2c155b6631f6796f5755b6c7673c1c3c55d08268d7c52d9eccf0f01125a288e3",
+  "all/v3b_nom_T0.txt": "5f3ab6c4a09071ddb00a92f2aa203da5fcce56bea41dff678b3e7a829630074b",
+  "all/v3b_nom_T2.txt": "e672139ccc93996959908c50c2ae85641262f7ee903332f32201b4ae2d843e6b",
+  "all/v3b_nom_T6.txt": "019d2bb2365bd4c7e0003c0978e3b16eb187453f960e8f46dcbff71080786ea1",
+  "dev/T0.txt": "fba1902bc9a458eedddbba9f81d484978e995802c76b69b0ddec54ecc0532139",
+  "dev/T2.txt": "a9e2c366cdee00f71346f46d1888dfd9e9c9a1f4a94ea2b5c27d4b68888e3019",
+  "dev/T6.txt": "42925dc7ee2c69322b5944de9aabffaaef28d6747119e1de6b0d6dc88d8f3e08",
+  "dev/v3b_nom_T0.txt": "40f843ffca77fbc75af92ea12112bcf2ffb51599f300fcb4fe7381559c93d8c9",
+  "dev/v3b_nom_T2.txt": "3ca8e1f438b04c7edcf093c0c542b438060b2ec4078b831fb2a8a5180a2031d3",
+  "dev/v3b_nom_T6.txt": "5f6bcd0a9ed43bbb5f9ad237deb760674e0ca4f52c38e21b3d6e226fe48efa83",
+  "test/T0.txt": "4505a08bf272fa7ce4b66a0696cee799e048f1b58c4a8344c228c89ee1f61579",
+  "test/T2.txt": "2157ef627fb727ebb6710be20671cc8aa17904ce7e9d7a965e4e1c75dba45664",
+  "test/T6.txt": "a5041e337c5bd8e62fb81bc925bb5f6984029cfbc13f6c60818e4eda1c84994b",
+  "test/v3b_nom_T0.txt": "08e926b95277ae4855f3d39b5ace6ec75cdb784ff9a7e6518ac7af65c026cf64",
+  "test/v3b_nom_T2.txt": "6ef00e9df78c61df6dbf5d2ff6198379f3c5025e77bffc0a4d65e0955ea8e92b",
+  "test/v3b_nom_T6.txt": "fcc6e247df04502c82f61401c5071ab5031b9550486e8475ec7b25bb99f5939c"
+ },
+ "n_dead": 0,
+ "n_done": 79,
+ "n_listed": 79,
+ "n_scenes": 79,
+ "t": 1796475814.2565541
+}

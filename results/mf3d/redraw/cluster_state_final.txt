@@ -1,0 +1,21 @@
+Cluster state read by the stage-2a finisher on 2026-12-05 07:10 CST (08:10 EST cluster) after the chain 35810332,35810333 had left the queue (cluster_wait.sh exit 0: both COMPLETED, no failed job). S=/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36
+== first line of the log of array task 0 (the first task to start)
+2026-12-05T06:23:03-05:00 mf3_scene s998010 (task 0 of job 35810332_0) on a1127u42n01.mghpcc.ycrc.yale.edu (gpu_h100, gpu NVIDIA_H100_80GB_HBM3) code c08a3021 root /nfs/robert
+== ctl/DONE
+COMPLETE done=8 dead=0 in_progress=0 pending=0 total=8 canary 2026-12-05T08:03:34-05:00
+== markers: state/done / state/dead / state/dead_first_pass / state/reopened
+79 / 0 / 8 / 8
+== state/STOP
+ls: cannot access 'state/STOP': No such file or directory
+== lists/FINAL_OK
+-rw-r--r-- 1 cpsc4900_njl36 cpsc4900 1703 2026-12-05 08:03 lists/FINAL_OK
+== squeue of mf3_ jobs (empty = none)
+== last log line of each re-draw task
+mf3_scene-35810332_0.out: 2026-12-05T06:59:00-05:00 mf3_scene s998010 finished: done
+mf3_scene-35810332_1.out: 2026-12-05T07:07:39-05:00 mf3_scene s998019 finished: done
+mf3_scene-35810332_2.out: 2026-12-05T07:12:58-05:00 mf3_scene s998023 finished: done
+mf3_scene-35810332_3.out: 2026-12-05T07:14:21-05:00 mf3_scene s998044 finished: done
+mf3_scene-35810332_4.out: 2026-12-05T07:04:52-05:00 mf3_scene s998050 finished: done
+mf3_scene-35810332_5.out: 2026-12-05T07:06:15-05:00 mf3_scene s998053 finished: done
+mf3_scene-35810332_6.out: 2026-12-05T07:20:57-05:00 mf3_scene s998054 finished: done
+mf3_scene-35810332_7.out: 2026-12-05T08:03:25-05:00 mf3_scene s998064 finished: done

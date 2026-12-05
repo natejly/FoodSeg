@@ -1,0 +1,10 @@
+JobID|JobName|Partition|Elapsed|State|AllocTRES|NodeList
+35810333|mf3_final|day|00:00:08|COMPLETED|billing=2,cpu=2,mem=8G,node=1|c1104u05n01
+35810332_0|mf3_scene|gpu_h100|00:36:00|COMPLETED|billing=150,cpu=6,gres/gpu:h100=1,gres/gpu=1,mem=32G,node=1|a1127u42n01
+35810332_1|mf3_scene|gpu_h100|00:41:14|COMPLETED|billing=150,cpu=6,gres/gpu:h100=1,gres/gpu=1,mem=32G,node=1|a1127u21n01
+35810332_2|mf3_scene|gpu_h100|00:46:33|COMPLETED|billing=150,cpu=6,gres/gpu:h100=1,gres/gpu=1,mem=32G,node=1|a1127u29n01
+35810332_3|mf3_scene|gpu_h100|00:47:56|COMPLETED|billing=150,cpu=6,gres/gpu:h100=1,gres/gpu=1,mem=32G,node=1|a1127u42n01
+35810332_4|mf3_scene|gpu_h100|00:35:13|COMPLETED|billing=150,cpu=6,gres/gpu:h100=1,gres/gpu=1,mem=32G,node=1|a1127u19n01
+35810332_5|mf3_scene|gpu_h100|00:36:36|COMPLETED|billing=150,cpu=6,gres/gpu:h100=1,gres/gpu=1,mem=32G,node=1|a1127u27n01
+35810332_6|mf3_scene|gpu_h100|00:48:06|COMPLETED|billing=150,cpu=6,gres/gpu:h100=1,gres/gpu=1,mem=32G,node=1|a1127u40n01
+35810332_7|mf3_scene|gpu_h100|01:27:20|COMPLETED|billing=150,cpu=6,gres/gpu:h100=1,gres/gpu=1,mem=32G,node=1|a1127u17n01
