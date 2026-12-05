@@ -65,8 +65,9 @@ def test_sixteen_candidates_in_plan_order_with_changed_constants_one_and_two():
     ch = {c["name"]: (c["changes"], c["dist"], c["order"]) for c in M.cfgs}
     assert all(ch[n][0] == 1 and ch[n][1] == 0 for n in names[:4]) and all(ch[n][0] == 2 and ch[n][1] == 0 for n in names[4:])
     assert [ch[n][2] for n in names] == list(range(16))
-    for ref in ("S_raw", "f", "S_raw|w0.5", "f|w0.25"):
+    for ref in ("S_raw", "f", "f|w0.75", "f|w0.5", "f|w0.25"):
         assert ref in M.name_idx and ref not in SC.PLAN                                 # references are in the matrix, never candidates
+    assert not [n for n in M.name_idx if n.startswith("S_raw|")]                        # no blend of S_raw is formed (0.9.5)
     assert SC.cand_mask(M).sum() == 16
 
 

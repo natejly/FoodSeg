@@ -267,6 +267,55 @@ def _release(f: Frame) -> None:
     f.d.clear()
 
 
+def mesh_pass(frames: list[Frame], item: Item, grid, on_view=None) -> tuple[dict, list]:
+    """The per-view pass of the SAM 3D arms: for each view the midterm's baseline row (`raw`, `extent_matched`, `ext_scale_rel`, ...), the extent-scaled mesh voxelised on the grid (method d's occupancy) and, if
+    given, `on_view(frame, row, record)` (S_hid).  A view without a mesh or a finite volume keeps its error in the record and is skipped.  Returns ({frame id: record}, [occupancy of every placed mesh])."""
+    per, occs = {}, []
+    for f in frames:
+        rec: dict = {}
+        per[f.id] = rec
+        try:
+            r = baseline_row(f, item, "pm")
+        except Exception as e:                                                                   # noqa: BLE001
+            rec["error"] = repr(e)[:200]
+            _release(f)
+            continue
+        if r is None or not all(np.isfinite(r[k]) for k in ("raw", "extent_matched", "ext_scale_rel")):
+            rec["error"] = "no mesh" if r is None else "non-finite volume"
+            _release(f)
+            continue
+        rec.update({k: (float(v) if isinstance(v, (int, float, np.floating)) else v) for k, v in r.items()})
+        try:
+            V, Fc = FU.place_mesh(f, r)
+            occ = FU.voxelise_mesh(grid, V, Fc)
+            occs.append(occ)
+            rec["placed_ml"] = grid.vol_ml(occ)
+        except Exception as e:                                                                   # noqa: BLE001
+            rec["fuse_error"] = repr(e)[:200]
+        if on_view is not None:
+            on_view(f, r, rec)
+        _release(f)
+    return per, occs
+
+
+def sam_arms(per: dict, occs: list, grid, f_volume: float | None, min_meshes: int = MIN_MESHES, min_fuse: int = MIN_MESHES) -> dict:
+    """S_raw and S_ext (medians over the usable meshes), S_fuse (SDF fusion of the voxelised meshes) and S_mid = (S_fuse + f) / 2 from a `mesh_pass`.  The thresholds are those of 0.9.5 / 0.9.6 (3 meshes); the real
+    cells use the midterm's own (1 mesh, 2 for the fusion)."""
+    ok = {k: v for k, v in per.items() if "extent_matched" in v}
+    arms: dict = {}
+    if len(ok) < min_meshes:
+        return {a: {"volume_ml": None, "n": len(ok), "why": f"fewer than {min_meshes} usable meshes"} for a in ("S_raw", "S_ext", "S_fuse", "S_mid")}
+    arms["S_raw"] = {"volume_ml": float(np.median([v["raw"] for v in ok.values()])), "n": len(ok)}
+    arms["S_ext"] = {"volume_ml": float(np.median([v["extent_matched"] for v in ok.values()])), "n": len(ok)}
+    if len(occs) >= min_fuse:
+        arms["S_fuse"] = {"volume_ml": float(grid.vol_ml(FU.fuse_sdf(occs))), "n": len(occs)}
+    else:
+        arms["S_fuse"] = {"volume_ml": None, "n": len(occs), "why": f"fewer than {min_fuse} voxelised meshes"}
+    sv = arms["S_fuse"]["volume_ml"]
+    arms["S_mid"] = {"volume_ml": (float((sv + f_volume) / 2.0) if f_volume is not None and sv is not None else None), "n": len(occs)}
+    return arms
+
+
 def fit_cell(*, scene: str, masks: str, iid: int, run_dir: Path, carve_dir: Path | None, views_dir: Path, sam_dir: Path, scan_dir: Path, with_hid: bool = True) -> dict:
     """Every arm of one cell (scene x sensor x rung x mask source): S_raw, S_ext, S_fuse, f, S_mid, S_hid, per 0.9.5 to 0.9.9.  `run_dir` = the stock run (run1) of the cell, `carve_dir` = the run that produced the
     forced-carve volume (run2 when the stock gate chose plane closing, else run1).  Returns a JSON-able dict; an arm that cannot be computed is None with a reason.  No truth is read."""
@@ -295,63 +344,37 @@ def fit_cell(*, scene: str, masks: str, iid: int, run_dir: Path, carve_dir: Path
         out["diag"]["carve_run_pose_maxdiff"] = float(max((np.abs(run["poses"][i] - hid["run"]["poses"][i]).max() for i in common), default=0.0))
         out["diag"]["carve_run_lift_equal"] = bool(run["xyz"].shape == hid["run"]["xyz"].shape and np.array_equal(run["xyz"], hid["run"]["xyz"]) and np.array_equal(run["lab"], hid["run"]["lab"]))
     frames = make_frames(vfiles, sam_dir, run)
-    occs, hviews = [], []
-    for f in frames:
-        rec: dict = {}
-        out["per_view"][f.id] = rec
+    hviews: list = []
+
+    def hid_hook(f: Frame, r: dict, rec: dict) -> None:
+        if hid is None or hid["cap"] is None:
+            return
         try:
-            r = baseline_row(f, item, "pm")
+            if same_run:
+                rh, itm = r, item
+            else:                                                                               # the carve run's own item points, plane and pose for this frame
+                idx = int(f.d["frame"]) if "frame" in f.d else int(f.id)
+                T_keep = f.d["T_cw"]
+                if idx in hid["run"]["poses"]:
+                    f.d["T_cw"] = np.asarray(hid["run"]["poses"][idx], float)
+                itm = hid["item"]
+                rh = baseline_row(f, itm, "pm")
+                f.d["T_cw"] = T_keep
+            v = hid_view(f, rh, itm, hid["Pall"], hid["cap"])
+            rec["hid"] = v
+            hviews.append(v)
         except Exception as e:                                                                   # noqa: BLE001
-            rec["error"] = repr(e)[:200]
-            _release(f)
-            continue
-        if r is None or not all(np.isfinite(r[k]) for k in ("raw", "extent_matched", "ext_scale_rel")):
-            rec["error"] = "no mesh" if r is None else "non-finite volume"
-            _release(f)
-            continue
-        rec.update({k: (float(v) if isinstance(v, (int, float, np.floating)) else v) for k, v in r.items()})
-        try:
-            V, Fc = FU.place_mesh(f, r)
-            occ = FU.voxelise_mesh(grid, V, Fc)
-            occs.append(occ)
-            rec["placed_ml"] = grid.vol_ml(occ)
-        except Exception as e:                                                                   # noqa: BLE001
-            rec["fuse_error"] = repr(e)[:200]
-        if hid is not None and hid["cap"] is not None:
-            try:
-                if same_run:
-                    rh, itm = r, item
-                else:                                                                           # the carve run's own item points, plane and pose for this frame
-                    idx = int(f.d["frame"]) if "frame" in f.d else int(f.id)
-                    T_keep = f.d["T_cw"]
-                    if idx in hid["run"]["poses"]:
-                        f.d["T_cw"] = np.asarray(hid["run"]["poses"][idx], float)
-                    itm = hid["item"]
-                    rh = baseline_row(f, itm, "pm")
-                    f.d["T_cw"] = T_keep
-                v = hid_view(f, rh, itm, hid["Pall"], hid["cap"])
-                rec["hid"] = v
-                hviews.append(v)
-            except Exception as e:                                                               # noqa: BLE001
-                rec["hid_error"] = repr(e)[:200]
-        _release(f)
+            rec["hid_error"] = repr(e)[:200]
+
+    out["per_view"], occs = mesh_pass(frames, item, grid, hid_hook)
     ok = {k: v for k, v in out["per_view"].items() if "extent_matched" in v}
     out["n_meshes"] = len(ok)
     arms = out["arms"]
+    fv = (arms.get("f") or {}).get("volume_ml")
+    arms.update(sam_arms(out["per_view"], occs, grid, fv))
     if len(ok) < MIN_MESHES:
-        for a in ("S_raw", "S_ext", "S_fuse", "S_mid", "S_hid"):
-            arms[a] = {"volume_ml": None, "n": len(ok), "why": f"fewer than {MIN_MESHES} usable meshes"}
-        out["seconds"] = round(time.time() - t0, 1)
-        return out
-    arms["S_raw"] = {"volume_ml": float(np.median([v["raw"] for v in ok.values()])), "n": len(ok)}
-    arms["S_ext"] = {"volume_ml": float(np.median([v["extent_matched"] for v in ok.values()])), "n": len(ok)}
-    if len(occs) >= MIN_MESHES:
-        arms["S_fuse"] = {"volume_ml": float(grid.vol_ml(FU.fuse_sdf(occs))), "n": len(occs)}
-    else:
-        arms["S_fuse"] = {"volume_ml": None, "n": len(occs), "why": f"fewer than {MIN_MESHES} voxelised meshes"}
-    fv, sv = (arms.get("f") or {}).get("volume_ml"), arms["S_fuse"]["volume_ml"]
-    arms["S_mid"] = {"volume_ml": (float((sv + fv) / 2.0) if fv is not None and sv is not None else None), "n": len(occs)}
-    if hid is None:
+        arms["S_hid"] = {"volume_ml": None, "n": len(ok), "why": f"fewer than {MIN_MESHES} usable meshes"}
+    elif hid is None:
         arms["S_hid"] = {"volume_ml": None, "why": "no carve run" if with_hid else "S_hid not requested"}
     else:
         arms["S_hid"] = hid_aggregate(hviews, hid["v_carve"], hid["hidden_ml"])

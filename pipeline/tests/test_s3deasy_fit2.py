@@ -230,3 +230,23 @@ def test_the_mesh_volume_cache_returns_the_numbers_of_s3d_common_and_is_read_bac
         assert b[0] == ref[0]
         assert len(list((tmp_path / "cache").glob("*.json"))) == 1
     assert SCm.local_volume is not None and "cache" not in getattr(SCm.local_volume, "__qualname__", "")           # restored
+
+
+def test_s_hid_in_the_frame_of_the_forced_carve_run_when_the_stock_gate_chose_plane_closing(tmp_path):
+    """A cell with a run 2: S_hid takes v_carve, the hidden-volume model, the plane, the poses and the capture of run 2; the other arms stay on run 1; the diagnostics say how far run 2's frame is from run 1's."""
+    sc = SY.make_scene(tmp_path, picks=[0, 8, 16])
+    run2 = SY.make_run2(sc)
+    r = F.fit_cell(scene=sc["scene"], masks="sam", iid=1, run_dir=sc["run_dir"], carve_dir=run2, views_dir=sc["views"], sam_dir=sc["sam"], scan_dir=sc["scan"])
+    h = r["arms"]["S_hid"]
+    xs = [v["hid"]["x_ml"] for v in r["per_view"].values() if "hid" in v]
+    surv = float(np.median([v["hid"]["surv_ml"] for v in r["per_view"].values() if "hid" in v]))
+    assert h["carve_run"] == "run2" and h["has_cap"] and h["n"] == 3 and len(xs) == 3 and not [v for v in r["per_view"].values() if "hid_error" in v]
+    assert h["volume_ml"] == pytest.approx(240.0 + 4.0 - float(np.clip(np.median(xs), 0.0, 0.5 * surv)), rel=1e-12)
+    assert r["diag"]["carve_run_pose_maxdiff"] == 0.0 and r["diag"]["carve_run_lift_equal"] is True
+    same = F.fit_cell(scene=sc["scene"], masks="sam", iid=1, run_dir=sc["run_dir"], carve_dir=None, views_dir=sc["views"], sam_dir=sc["sam"], scan_dir=sc["scan"], with_hid=False)
+    for arm in ("S_raw", "S_ext", "S_fuse", "f", "S_mid"):
+        assert r["arms"][arm]["volume_ml"] == same["arms"][arm]["volume_ml"]
+    # run 2 in a frame 1 mm off: recorded, and the completion is computed in run 2's own frame (finite, not a fallback)
+    sc2 = SY.make_scene(tmp_path / "b", picks=[0, 8, 16])
+    r2 = F.fit_cell(scene=sc2["scene"], masks="sam", iid=1, run_dir=sc2["run_dir"], carve_dir=SY.make_run2(sc2, shift=0.001), views_dir=sc2["views"], sam_dir=sc2["sam"], scan_dir=sc2["scan"])
+    assert r2["diag"]["carve_run_pose_maxdiff"] == pytest.approx(0.001) and r2["arms"]["S_hid"]["fallback"] is False and np.isfinite(r2["arms"]["S_hid"]["volume_ml"])

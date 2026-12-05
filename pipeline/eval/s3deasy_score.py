@@ -10,7 +10,7 @@ Configurations of a context (items present for every candidate and baseline in b
     baselines         plane|stock, blend|w0.75, blend|w0.5, blend|w0.25 (plane closing and the forced carve), stock|stock (the shipped gate), carve|stock
     candidates (16)   S_ext, S_fuse, S_mid, S_hid, and their blends with plane closing  S|w0.75, S|w0.5, S|w0.25  (`voldial_r2a.log_blend(plane, S, w)`, w on plane closing, 1 mL floor); changed constants 1 for a pure arm, 2 for
                       a blend, distance 0, plan order = the order just given with the blends w = 0.75, 0.5, 0.25 (0.9.10)
-    references        S_raw, f and their blends (never candidates)
+    references        S_raw and f, and the three blends of f with plane closing (never candidates; no blend of S_raw is formed, 0.9.5)
     oracles           O_ext (A2), O_hid1, O_hid2, O_plane, O_hid1c, O_hid2c (they use the truth and select nothing)
 The rule: `voldial_r2a.loco(M, candidates, use_guards=True)` = for every held-out category the rule of 0.7 (`voldial_score.pick`, tolerance 0.3 points, fewest changed constants; guards G1 and G2 on the training rows,
 `stock|stock` the reference of G2) picks one candidate on the other categories and applies it to the held-out items; a fold in which no candidate passes the guards takes `stock|stock` (the committed procedure).  The number of
@@ -98,7 +98,7 @@ def build_cfgs(T: pd.DataFrame, piv: dict[str, np.ndarray]) -> R.Cfgs:
     for a in CAND_PURE + REF_PURE:
         if a in piv and np.isfinite(piv[a]).all():
             C_.add(a, piv[a], "S" if a in CAND_PURE else "REF", a, {})
-            for w in WEIGHTS:
+            for w in (WEIGHTS if a != "S_raw" else ()):                                      # 0.9.5: no blend of S_raw is formed; f has its three blends as reference rows (0.9.7)
                 C_.add(blend_name(a, w), R.log_blend(vp, piv[a], w), "SBL" if a in CAND_PURE else "REFBL", a, {"w": w})
     for o in ORACLES:
         if o in piv and np.isfinite(piv[o]).all():
@@ -141,7 +141,7 @@ def table(M: R.Matrix2, st: R.Stats) -> pd.DataFrame:
         r["d_bl75"], r["d_bl75_lo"], r["d_bl75_hi"] = R.delta(st, j, b75)
         out.append(r)
     df = pd.DataFrame(out)
-    order = {n: i for i, n in enumerate(list(BASELINE_NAMES) + cand_names() + [f"{a}" for a in REF_PURE] + [blend_name(a, w) for a in REF_PURE for w in WEIGHTS] + list(ORACLES))}
+    order = {n: i for i, n in enumerate(list(BASELINE_NAMES) + cand_names() + [f"{a}" for a in REF_PURE] + [blend_name("f", w) for w in WEIGHTS] + list(ORACLES))}
     return df.sort_values("config", key=lambda s: s.map(lambda n: order.get(n, 999))).reset_index(drop=True)
 
 
@@ -297,7 +297,7 @@ def run(rows: pd.DataFrame, B: int = 10_000) -> dict:
     chain = ctxs.get(("sam", "B", "all46", "all"))
     chain_fixed = fixed_vs_plane(chain["M"], chain["st"], chosen) if chain is not None else None
     lo = sel["loco"]
-    res["verdict"] = {"context": "GT masks, rung B, T0, 46 DEV items per sensor, population all", **verdict(lo["diff"], lo["diff_lo"], lo["diff_hi"], lo["signed"], None if chain_fixed is None else chain_fixed["diff"]),
+    res["verdict"] = {"context": f"GT masks, rung B, T0, {prim['n_ip']} DEV items per sensor, population all", **verdict(lo["diff"], lo["diff_lo"], lo["diff_hi"], lo["signed"], None if chain_fixed is None else chain_fixed["diff"]),
                       "diff": lo["diff"], "diff_lo": lo["diff_lo"], "diff_hi": lo["diff_hi"], "signed": lo["signed"], "score": lo["score"], "plane_score": lo["plane_score"], "chosen_on_gt": chosen, "chain": chain_fixed,
                       "folds_no_candidate": lo["folds_no_candidate"], "folds": lo["folds"]}
     # the same three conditions on the other populations and sets, as read-outs (they decide nothing)
@@ -365,11 +365,15 @@ def markdown(res: dict) -> str:
               f"lowest score among the candidates `{sel['best_score_candidate']}` {f1(sel['best_score'])}.", "",
               loco_line("rule procedure (LOCO, guards on)", sel["loco"]), loco_line("read-out: the same procedure with the guards off", sel["loco_unguarded"]), ""]
     if res.get("fixed_arm"):
-        L += ["## The arm chosen on the GT masks at rung B, fixed, at the other rungs and with the chain's masks (T0, all46, population all)", "", "| context | config | score [95 %] | signed ip / v3b | plane/stock | score minus plane/stock [95 %] |", "|---|---|---|---|---|---|"]
-        for k, x in res["fixed_arm"].items():
-            if x:
-                L.append(f"| {k} | {x['config']} | {ci(x['score'], x['score_lo'], x['score_hi'])} | {f1(x['signed'].get('ip'))} / {f1(x['signed'].get('v3b'))} | {f1(x['plane_score'])} | {ci(x['diff'], x['diff_lo'], x['diff_hi'])} |")
-        L.append("")
+        L += ["## The arm chosen on the GT masks at rung B, fixed, at the other rungs and with the chain's masks (T0, all46, population all)", ""]
+        if not any(res["fixed_arm"].values()):
+            L += ["No candidate passes the guards G1 / G2 on all GT rows at rung B, so the rule chooses no arm and there is nothing to fix (see the in-sample line of the primary context).", ""]
+        else:
+            L += ["| context | config | score [95 %] | signed ip / v3b | plane/stock | score minus plane/stock [95 %] |", "|---|---|---|---|---|---|"]
+            for k, x in res["fixed_arm"].items():
+                if x:
+                    L.append(f"| {k} | {x['config']} | {ci(x['score'], x['score_lo'], x['score_hi'])} | {f1(x['signed'].get('ip'))} / {f1(x['signed'].get('v3b'))} | {f1(x['plane_score'])} | {ci(x['diff'], x['diff_lo'], x['diff_hi'])} |")
+            L.append("")
     for cls, t in (res.get("class_tables") or {}).items():
         L += [f"## {cls} items (gt_convexity {'>=' if cls == 'convex' else '<'} {CONVEX_CUT}), GT masks, rung B, all46, population all: {t['n_items']} items in {t['n_categories']} categories", "",
               "| config | score [95 %] | signed ip / v3b | score minus plane/stock [95 %] |", "|---|---|---|---|"]

@@ -26,6 +26,7 @@ MIN_VIOL = 2              # hull_occ: carved in at least 2 views
 HM_FILL = 0.01            # heightmap(r_fill=0.01)
 W, H = 960, 720           # the views are 960 x 720 (build_views.py)
 MIN_Z = 0.05              # view_carve: z > 0.05
+OTHER_TOL = 0.01          # fusion.py OTHER_TOL (m): a voxel in front of another item's observed depth by more than this is free space (two-item scans only)
 
 
 # ---------------------------------------------------------------- grid (verbatim)
@@ -66,8 +67,10 @@ def project(Xw, T, K):
 
 
 # ---------------------------------------------------------------- the hull (method f)
-def view_carve(Xw, T, K, mask, edt=None):
-    """One view of the hull rule for a single-item scene: (ok, dist) with ok = the voxel projects into the image in front of the camera (it gives evidence) and dist = its pixel distance to the item's mask."""
+def view_carve(Xw, T, K, mask, edt=None, other=None, depth=None, other_tol=None):
+    """One view of the hull rule: (ok, dist) with ok = the voxel projects into the image in front of the camera (it gives evidence) and dist = its pixel distance to the item's mask.  For a scene with ONE item
+    (`other` None) that is all.  For the two-item real scans of the midterm (`other` = the bool map of the other item's pixels, `depth` = the frame's depth map, `other_tol` = OTHER_TOL): a voxel that projects onto the
+    other item is no evidence (it may be hidden behind it) unless it lies in front of that pixel's observed depth by more than `other_tol` (then it is free space), exactly `view_carve` of fusion.py."""
     u, v, z = project(Xw, T, K)
     with np.errstate(invalid="ignore"):
         ok = (z > MIN_Z) & np.isfinite(u) & np.isfinite(v)
@@ -76,17 +79,27 @@ def view_carve(Xw, T, K, mask, edt=None):
         ui, vi = np.round(u).astype(int), np.round(v).astype(int)
     ok &= (ui >= 0) & (ui < W) & (vi >= 0) & (vi < H)
     ui, vi = ui.clip(0, W - 1), vi.clip(0, H - 1)
+    if other is not None:
+        oth = ok & np.asarray(other, bool)[vi, ui]
+        ok = ok & ~oth
+        if other_tol is not None and depth is not None:
+            dh, dw = depth.shape
+            dobs = depth[(vi * dh // H).clip(0, dh - 1), (ui * dw // W).clip(0, dw - 1)]
+            ok = ok | (oth & (dobs > 0) & (z < dobs - other_tol))
     if edt is None:
         edt = ndi.distance_transform_edt(~np.asarray(mask, bool))
     return ok, edt[vi, ui]
 
 
-def carve_counts(grid, views, d=DEF_D):
-    """viol (uint16 per voxel) = number of views carving it at dilation d, seen = number of views that see it.  views = [(T_cw OpenCV 4x4, K for 960 x 720, item mask bool (720, 960)), ...]."""
+def carve_counts(grid, views, d=DEF_D, other_tol=None):
+    """viol (uint16 per voxel) = number of views carving it at dilation d, seen = number of views that see it.  views = [(T_cw OpenCV 4x4, K for 960 x 720, item mask bool (720, 960)), ...]; a view of a two-item
+    scan is (T_cw, K, item mask, other items' mask, depth) and `other_tol` is then OTHER_TOL (see `view_carve`)."""
     N = len(grid.world)
     viol, seen = np.zeros(N, np.uint16), np.zeros(N, np.uint16)
-    for T, K, mask in views:
-        ok, dist = view_carve(grid.world, np.asarray(T, float), np.asarray(K, float), mask)
+    for v in views:
+        T, K, mask = v[:3]
+        other, depth = (v[3], v[4]) if len(v) > 3 else (None, None)
+        ok, dist = view_carve(grid.world, np.asarray(T, float), np.asarray(K, float), mask, other=other, depth=depth, other_tol=other_tol)
         seen += ok
         viol += ok & (dist > d)
     return viol, seen
@@ -122,10 +135,25 @@ def extrude_occ(grid, item):
     return Hh[None, None, :] <= (top[:, :, None] + grid.p / 2)
 
 
-def hull_x_heightmap(grid, item, views) -> tuple[float, dict]:
-    """Method f (`hull_f10_x_heightmap`): the volume (mL) of the largest connected component of the f10 hull intersected with the extrusion of the LiDAR height map, and diagnostics."""
-    viol, seen = carve_counts(grid, views)
-    hull = largest_cc(hull_occ(grid, viol, seen))
+def other_items_occ(grid, P_others, r_fill=0.004):
+    """Voxels under the observed LiDAR top of the OTHER items (h <= their height-map top): occupied by them, so not this item.  Only cells with other-item points (+r_fill nearest fill), no footprint closing; stacked
+    items are safe because the item underneath has no points where it is covered.  (Two-item real scans only; verbatim `other_items_occ` of fusion.py.)"""
+    from types import SimpleNamespace
+    if P_others is None or len(P_others) == 0:
+        return np.zeros(grid.shape, bool)
+    top, _ = heightmap(grid, SimpleNamespace(P=P_others), r_fill)
+    Hh = (np.arange(grid.shape[2]) + .5) * grid.p + grid.o[2]
+    return np.isfinite(top)[:, :, None] & (Hh[None, None, :] <= (top[:, :, None] + grid.p / 2))
+
+
+def hull_x_heightmap(grid, item, views, excl=None, other_tol=None) -> tuple[float, dict]:
+    """Method f (`hull_f10_x_heightmap`): the volume (mL) of the largest connected component of the f10 hull intersected with the extrusion of the LiDAR height map, and diagnostics.  `excl` (voxels under
+    another item's top, `other_items_occ`) and `other_tol` are for the two-item real scans; a scene with one item passes neither."""
+    viol, seen = carve_counts(grid, views, other_tol=other_tol)
+    hull = hull_occ(grid, viol, seen)
+    if excl is not None:
+        hull = hull & ~excl
+    hull = largest_cc(hull)
     ext = extrude_occ(grid, item)
     vol = grid.vol_ml(hull & ext)
     return vol, {"n_views": len(views), "hull_ml": grid.vol_ml(hull), "extrusion_ml": grid.vol_ml(ext), "grid_shape": [int(s) for s in grid.shape], "seen_max": int(seen.max()) if len(seen) else 0}

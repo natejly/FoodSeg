@@ -135,3 +135,28 @@ def make_scene(root: Path, n_frames=24, picks=None, span_deg=360.0, with_caps=Tr
             np.savez(sam / f"{stem}__pm.npz", verts=np.asarray(sphere.vertices, np.float32), faces=np.asarray(sphere.faces), quat=np.array([1.0, 0.0, 0.0, 0.0], np.float32),
                      trans=sam_pose_for(Ts[k]).astype(np.float32), scale=np.array([S_POSE], np.float32), sec=1.0)
     return {"root": root, "scan": scan, "run_dir": cap, "stock": root / "stock", "views": views, "sam": sam, "picks": picks, "T": Ts, "sil": sil, "scene": SCENE, "celltag": CELLTAG}
+
+
+def make_run2(sc: dict, shift: float = 0.0, v_carve: float = 240.0, hidden_ml: float = 4.0) -> Path:
+    """The cell of a scene whose stock gate chose plane closing: run1 keeps its item row WITHOUT a carve volume and has no carve capture, run2 (the forced carve) carries `volume_carved_ml`, `hidden_ml`, the capture and,
+    with `shift`, poses that differ from run1's by `shift` m in x (the in-run refinement is expected to be deterministic: a real run2 has shift 0)."""
+    import shutil
+    run1 = Path(sc["run_dir"])
+    run2 = run1.parent / "run2"
+    shutil.copytree(run1, run2)
+    j = json.loads((run1 / "run.json").read_text())
+    j1 = json.loads(json.dumps(j))
+    for it in j1["items"]:
+        it.pop("volume_carved_ml", None)
+        it["volume_ml"] = 200.0
+    (run1 / "run.json").write_text(json.dumps(j1))
+    (run1 / "caps.npz").unlink()
+    for it in j["items"]:
+        it["volume_carved_ml"], it["hidden_ml"] = v_carve, hidden_ml
+    (run2 / "run.json").write_text(json.dumps(j))
+    if shift:
+        z = dict(np.load(run2 / "poses.npz"))
+        T = z["T_cw"].copy()
+        T[:, 0, 3] += shift
+        np.savez(run2 / "poses.npz", **{**z, "T_cw": T})
+    return run2

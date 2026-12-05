@@ -96,3 +96,16 @@ def test_a_ground_truth_read_on_a_chain_mask_cell_stops_the_job(tmp_path, monkey
     monkeypatch.setattr(F, "fit_cell", leaky)
     rc, out = run_main(sc, tmp_path)
     assert rc == 4 and not list(out.glob("*/*.json"))
+
+
+def test_a_cell_with_a_forced_carve_run_takes_the_completion_from_run_2(tmp_path):
+    sc = SY.make_scene(tmp_path / "scene", picks=[0, 8, 16])
+    run2 = SY.make_run2(sc)
+    cells = cells_file(tmp_path / "cells.tsv", sc["scan"], masks="sam")
+    out = tmp_path / "fits"
+    argv = ["--mode", "fit", "--cells", str(cells), "--stock", str(sc["stock"]), "--views", str(sc["views"]), "--out", str(out), "--sam3d", str(sc["sam"]), "--cache", str(tmp_path / "meshvol")]
+    assert R.main(argv) == 0
+    j = json.loads((out / sc["celltag"] / f"{sc['scene']}.json").read_text())
+    h = j["arms"]["S_hid"]
+    assert h["carve_run"] == "run2" and j["diag"]["carve_dir"] == str(run2) and h["v_carve_ml"] == 240.0 and h["hidden_ml"] == 4.0 and not h["fallback"]
+    assert j["leak"]["violations"] == 0 and any("run2" in f and f.endswith("caps.npz") for f in j["leak"]["files_read"])
