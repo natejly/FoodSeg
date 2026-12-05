@@ -680,6 +680,7 @@ def select(d: pd.DataFrame, boot: S.Boot, capture: str, size_rule: dict | None =
         cfg = M.cfgs[M.name_idx[c["config"]]]
         c["g3"] = guard_g3(real_runs, real_cells, cfg["knob"], cfg["est"]) if (real_runs and real_cells) else {"evaluated": False, "pass": None}
         c["g4"] = guard_g4(val_items, cfg["knob"], cfg["est"], size_rule) if val_items is not None else {"evaluated": False, "label": None}
+        c["fix"] = ({sen: fix_label(d, boot, cfg["knob"], capture, sen, cfg["est"])["label"] for sen in M.sensors()} if cfg["knob"] != "stock" else None)   # reported, never used for the selection
         c["passes"] = bool(c["g1_g2"] and c["g3"].get("pass") is not False)
         if frozen is None and c["passes"] and c["g3"].get("evaluated"):
             frozen = c["config"]
@@ -687,6 +688,33 @@ def select(d: pd.DataFrame, boot: S.Boot, capture: str, size_rule: dict | None =
     si = M.stock_idx
     return {"capture": capture, "n_items": int(len(M.ape)), "n_dropped_incomplete": M.dropped, "stock_score": float(sc[si]), "loco": {k: v for k, v in lo.items() if not k.startswith("_")}, "candidates": cands, "unguarded_top": unguarded,
             "frozen": frozen, "frozen_note": None if frozen else "no candidate passed G1, G2 and G3 with G3 evaluated (G3 needs the real-cell runs of the candidates)", "configs": [c["name"] for c in M.cfgs]}
+
+
+def fix_label(d: pd.DataFrame, boot: S.Boot, knob: str, capture: str, sensor: str, est: str = "stock") -> dict:
+    """FIX or COMPENSATION (docs/SURFACE_BIAS.md 0.4, reported, never used for selection): the paired per-item APE change of a configuration against stock at the rungs B, P, NP (median of the per-item differences, category-cluster
+    interval).  FIX = the interval lies below 0 at two or more rungs and above 0 at none; COMPENSATION = it helps at B and at no other rung; 'no gain' otherwise; 'not evaluable' unless all three rungs have the knob set."""
+    out = {"knob": knob, "estimator": est, "capture": capture, "sensor": sensor, "rungs": {}}
+    g = d[(d["capture"] == capture) & (d["sensor"] == sensor) & (d["masks"] == "gt")]
+    for rung in ("B", "P", "NP"):
+        r = g[g["rung"] == rung]
+        a, b = r[r["knob"] == knob].set_index(["scene", "item_id"]), r[r["knob"] == "stock"].set_index(["scene", "item_id"])
+        idx = a.index.intersection(b.index)
+        if not len(idx):
+            continue
+        va, vb = est_volume(a.loc[idx].reset_index(), est), est_volume(b.loc[idx].reset_index(), "stock")
+        t = b.loc[idx, "true_vol_ml"].values.astype(float)
+        diff = S.ape(va, t) - S.ape(vb, t)
+        ci = boot.index(b.loc[idx, "category"])
+        m, lo, hi = S.median_ci(boot, diff, ci)
+        out["rungs"][rung] = {"n": int(len(idx)), "median_change": m, "lo": lo, "hi": hi, "improves": bool(hi < 0), "worse": bool(lo > 0)}
+    r = out["rungs"]
+    if set(r) != {"B", "P", "NP"}:
+        out["label"] = "not evaluable (needs rungs B, P and NP)"
+    else:
+        imp = [k for k, v in r.items() if v["improves"]]
+        worse = [k for k, v in r.items() if v["worse"]]
+        out["label"] = "FIX" if len(imp) >= 2 and not worse else "COMPENSATION" if imp == ["B"] else "no gain"
+    return out
 
 
 # ------------------------------------------------------------------------------------------------------------------------------ TEST, once

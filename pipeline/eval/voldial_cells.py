@@ -7,7 +7,8 @@
 SCANS.tsv: tab separated WITH a header line; required columns  scene  scan_dir  capture  sensor  split  category  object   (optional: set).  One line per scan directory (one capture x sensor of one object):
     capture T0 / T2 / T6, sensor ip / v3b, split DEV / TEST (the split of the OBJECTS, as MAIN/mf3d's hand-off gives it) / VAL / REAL, category = the food category (the bootstrap cluster).
 PLAN.json: {"set": "EASY", "groups": [{"name": ..., "splits": ["DEV"], "captures": [...], "sensors": [...], "rungs": ["B", "P", "NP"], "masks": "gt|sam|samdir", "masks_src": "-" | dump root | template with {scene},
-            "dump_set": (sam only: sub-directory of the dump, default the plan's set), "knobs": ["stock", ...], "budget": true}]}
+            "dump_set": (sam only: sub-directory of the dump, default the plan's set), "knobs": ["stock", ...], "budget": true,
+            "skip_inapplicable": (optional: drop, and list in the summary, the (knob set, rung) pairs that cannot be resolved, e.g. a refine order at P / NP; default: such a pair is an error)}]}
 The builder refuses (never silently drops) a scene of the forbidden range s996000-s997999, a TEST cell without --allow-test FROZEN.json (and any knob set outside that file's), an unknown knob set, a knob set that cannot
 be resolved at the rung (refine_order other than source at P / NP), and a group that selects no scan.  Output: the cells file of eval.voldial_common and a summary JSON (cells per group, scenes, categories).
 """
@@ -59,15 +60,23 @@ def build(scans: list[dict], plan: dict, knobs: dict, allow_test=None) -> tuple[
         if not sel:
             raise ValueError(f"group {g['name']!r} selects no scan (splits {g['splits']}, captures {g['captures']}, sensors {g['sensors']})")
         masks = g.get("masks", "gt")
+        skipped: list = []
         for name in g["knobs"]:
             if name not in knobs:
                 raise ValueError(f"group {g['name']!r}: knob set {name!r} is not defined")
             for rung in g["rungs"]:
-                K.resolve(knobs[name], "gt" if masks == "gt" else "sam", rung)          # raises when the set cannot be resolved at this rung
+                try:
+                    K.resolve(knobs[name], "gt" if masks == "gt" else "sam", rung)
+                except ValueError:
+                    if not g.get("skip_inapplicable"):
+                        raise                                                            # a set that cannot be resolved at this rung (refine order at P / NP) is an error unless the group says to skip it
+                    skipped.append(f"{name}@{rung}")
         n0 = len(cells)
         for s in sel:
             for rung in g["rungs"]:
                 for name in g["knobs"]:
+                    if f"{name}@{rung}" in skipped:
+                        continue
                     src = g.get("masks_src", "-")
                     cset = (g.get("dump_set") or set_) if masks == "sam" else set_
                     c = C.Cell(C.celltag_of(cset, s["capture"], s["sensor"], rung, masks, name), cset, s["scan_dir"], s["capture"], s["sensor"], rung, masks, src, name, bool(g.get("budget", False)), s["split"])
@@ -75,7 +84,7 @@ def build(scans: list[dict], plan: dict, knobs: dict, allow_test=None) -> tuple[
                         continue
                     seen.add((c.celltag, c.scene))
                     cells.append(c)
-        summary["groups"][g["name"]] = {"cells": len(cells) - n0, "scans": len(sel), "scenes": len({s["scene"] for s in sel}), "categories": len({s["category"] for s in sel}),
+        summary["groups"][g["name"]] = {"skipped_inapplicable": skipped, "cells": len(cells) - n0, "scans": len(sel), "scenes": len({s["scene"] for s in sel}), "categories": len({s["category"] for s in sel}),
                                         "objects": len({s["object"] for s in sel}), "rungs": g["rungs"], "knobs": g["knobs"], "masks": masks}
     fz = C.check_test_gate(cells, allow_test)
     summary["n_cells"] = len(cells)

@@ -215,6 +215,20 @@ def test_builder_refuses_forbidden_scenes_empty_groups_and_unresolvable_knobs(tm
         VC.build(scans, {"set": "E", "groups": [{"name": "g", "splits": ["DEV"], "captures": ["T2"], "sensors": ["ip"], "rungs": ["B"], "knobs": ["nope"]}]}, knobs)
 
 
+def test_skip_inapplicable_drops_and_lists_the_refine_order_at_p_and_np(tmp_path):
+    p, _ = _scans(tmp_path)
+    scans = VC.read_scans(p)
+    knobs = {"stock": {}, **K.round2a_knobsets()}
+    g = {"name": "short", "splits": ["DEV"], "captures": ["T2"], "sensors": ["ip"], "rungs": ["B", "P", "NP"], "masks": "gt", "masks_src": "-", "knobs": ["stock", "hs0.5", "ro-other"], "budget": True}
+    with pytest.raises(ValueError):
+        VC.build(scans, {"set": "E", "groups": [g]}, knobs)
+    cells, summ = VC.build(scans, {"set": "E", "groups": [{**g, "skip_inapplicable": True}]}, knobs)
+    n = len({c.scene for c in cells})
+    assert summ["groups"]["short"]["skipped_inapplicable"] == ["ro-other@P", "ro-other@NP"]
+    assert len(cells) == n * 7                                                       # stock and hs0.5 at B, P, NP (6) + ro-other at B (1)
+    assert not any(c.knob == "ro-other" and c.rung != "B" for c in cells)
+
+
 def test_default_plans_follow_the_declaration():
     p2 = VC.default_plan("2a", "EASY")
     g = p2["groups"][0]
@@ -341,6 +355,19 @@ def test_identity_gate_frozen_matches_by_scene_and_pipeline_item_id():
     it2.loc[2, "v_stock"] = 11.5
     assert VI.gate_frozen(it2, pub)["status"] == "STOP"
     assert VI.gate_frozen(it.iloc[:2], pub)["items_published"] == 2                                          # only the capture present in the harness rows is compared
+
+
+def test_identity_gate_replay_against_published_run_files(tmp_path):
+    (tmp_path / "pub").mkdir()
+    (tmp_path / "pub" / "s901000.json").write_text(json.dumps({"items": [{"id": 1, "volume_ml": 10.0}, {"id": 2, "volume_ml": 20.0, "volume_pipeline_ml": 21.0}]}))
+    it = pd.DataFrame({"scene": ["s901000"] * 2, "item_id": [1, 2], "rung": ["B"] * 2, "masks": ["sam"] * 2, "knob": ["stock"] * 2, "v_stock": [10.0, 21.0]})
+    r = VI.gate_replay(it, tmp_path / "pub")
+    assert r["status"] == "PASS" and r["items_compared"] == 2                       # volume_pipeline_ml wins where a correction replaced volume_ml
+    assert VI.gate_replay(it.iloc[:1], tmp_path / "pub")["status"] == "STOP"          # a published item the harness lacks
+    assert VI.gate_replay(it.assign(scene="s901001"), tmp_path / "pub")["status"] == "STOP"       # no published file for the scene
+    it2 = it.copy()
+    it2.loc[0, "v_stock"] = 10.5
+    assert VI.gate_replay(it2, tmp_path / "pub")["status"] == "STOP"
 
 
 def test_directions_checks_the_exact_hidden_scale_prediction():

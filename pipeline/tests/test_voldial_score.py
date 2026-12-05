@@ -435,3 +435,25 @@ def test_group_table_and_rung_gap_table():
     rg = SC.rung_gap_table(dd, boot)
     row = rg.iloc[0]
     assert row["B-P"] > 4.0 and row["B-P_hi"] > 0 and row["B-P_n"] == len(sub) and row["B_n"] == len(sub)
+
+
+def test_fix_label_needs_two_rungs_and_calls_a_b_only_gain_a_compensation():
+    eff = {"hs0.5": -0.05}
+    base = make_items(eff, knobs=KNOBS3, noise=0.02, caps=("T2",), sensors=("ip",))
+    frames = []
+    for rung in ("B", "P", "NP"):
+        f = base.copy()
+        f["rung"] = rung
+        frames.append(f)
+    d = pd.concat(frames, ignore_index=True)
+    dd = prep(d)
+    boot = boot_for(dd)
+    lab = SC.fix_label(dd, boot, "hs0.5", "T2", "ip")
+    assert lab["label"] == "FIX" and all(v["improves"] for v in lab["rungs"].values())                 # the planted -5 points are there at all three rungs
+    m = (d["rung"] != "B") & (d["knob"] == "hs0.5")
+    d2 = d.copy()
+    d2.loc[m, "v_stock"] = d2.loc[m, "true_vol_ml"] * 1.10 + 0.0                                         # at P and NP the knob set is no better than stock (10 % bias)
+    d2.loc[(d2["rung"] != "B") & (d2["knob"] == "stock"), "v_stock"] = d2.loc[(d2["rung"] != "B") & (d2["knob"] == "stock"), "true_vol_ml"] * 1.10
+    dd2 = prep(d2)
+    assert SC.fix_label(dd2, boot_for(dd2), "hs0.5", "T2", "ip")["label"] == "COMPENSATION"           # helps at B only
+    assert SC.fix_label(prep(base), boot_for(prep(base)), "hs0.5", "T2", "ip")["label"].startswith("not evaluable")
