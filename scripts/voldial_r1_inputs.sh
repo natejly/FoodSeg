@@ -2,7 +2,8 @@
 # voldial_r1_inputs.sh: the inputs of a round-1 batch (lists, scans table, plan, knobs, cells, SAM-dump lists) for the DEV scenes of EASY-single whose render has finished (docs/VOL_DIAL.md A3).
 # Runs LOCALLY (it only reads the cluster through short ssh calls; no python on the login node; no scp).
 #
-#   bash scripts/voldial_r1_inputs.sh OUTDIR [MODE]      run from the repo root;  S_DUMP (env) = the SAM dump root on the cluster (default $S/voldial/sam_dump)
+#   bash scripts/voldial_r1_inputs.sh OUTDIR [MODE]      run from the repo root;  S_DUMP (env) = the SAM dump root on the cluster (default $S/voldial/sam_dump);
+#                                                        PLAN_GROUPS (env) = only these plan groups, e.g. r1_gt (before the SAM dump exists) or r1_sam_T0,r1_sam_T2,r1_sam_T6
 #     MODE done (default)  the scenes with a done marker $S/mf3d/state/done/<sid>.json; the scan directories come from the layout of MAIN/mf3d's hand-off:
 #                            T0 $S/mf3d/gen/scans/<sid>, T2 $S/mf3d/T2/scans/<sid>, T6 $S/mf3d/T6/scans/<sid>, lidar_v3b nominal $S/mf3d/var/v3b_nom/{stock,T2,T6}/<sid>
 #     MODE all             the lists $S/mf3d/lists/all/{T0,T2,T6,v3b_nom_T0,v3b_nom_T2,v3b_nom_T6}.txt (they exist when lists/FINAL_OK does), filtered ON THE CLUSTER to the DEV scene ids
@@ -60,5 +61,5 @@ python3 -m tools.voldial_scans_table --lists T0:ip=$OUT/lists/T0.txt,T0:v3b=$OUT
   --meta $SPLIT --scene-col scene_id --out "$OUT/scans.tsv"
 python3 -m eval.voldial_cells default-plan --round 1 --set EASY --sam-dump "$S_DUMP" --out "$OUT/plan.json"
 python3 -m eval.voldial_cells knobs --round 2a --out "$OUT/knobs.json"
-python3 -m eval.voldial_cells build --scans "$OUT/scans.tsv" --plan "$OUT/plan.json" --knobs "$OUT/knobs.json" --out "$OUT/cells.tsv" --summary "$OUT/summary.json"
+python3 -m eval.voldial_cells build --scans "$OUT/scans.tsv" --plan "$OUT/plan.json" --knobs "$OUT/knobs.json" --out "$OUT/cells.tsv" --summary "$OUT/summary.json" ${PLAN_GROUPS:+--groups "$PLAN_GROUPS"}
 echo "scans: $(($(wc -l < "$OUT/scans.tsv") - 1)), cells: $(grep -vc '^#' "$OUT/cells.tsv"); sha256 cells $(sha256sum "$OUT/cells.tsv" | cut -c1-16)"

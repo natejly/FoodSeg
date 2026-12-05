@@ -474,3 +474,27 @@ def test_builder_group_filter(tmp_path):
     assert set(summ["groups"]) == {"r1_sam_T0", "r1_sam_T2", "r1_sam_T6"} and {c.masks for c in cells} == {"sam"}
     cells2, summ2 = VC.build(scans, {**plan, "groups": [g for g in plan["groups"] if g["name"] == "r1_sam_T2"]}, knobs)
     assert set(summ2["groups"]) == {"r1_sam_T2"} and {c.capture for c in cells2} == {"T2"} and all(c.masks_src == "/dump/T2" for c in cells2)
+
+
+def test_repro_of_the_same_cells_run_twice_needs_exact_agreement(tmp_path):
+    a = pd.DataFrame({"celltag": "EASY_T2_ip_B_gt_stock", "scene": ["s998000", "s998000", "s998001"], "item_id": [1, 2, 1], "knob": "stock", "v_stock": [10.0, 20.0, 30.0], "v_carve": [10.5, np.nan, 31.0],
+                      "v_plane": [9.5, 19.0, 29.0], "v_env": [10.0, 20.0, 30.0], "v_final": [10.0, 20.0, 30.0], "b_total_ml": [0.1, 0.2, np.nan]})
+    assert VI.repro(a, a.copy())["status"] == "PASS" and VI.repro(a, a.copy())["n_matched"] == 3
+    b = a.copy()
+    b.loc[1, "v_stock"] += 5e-7
+    assert VI.repro(a, b)["status"] == "PASS"                                                 # inside the 1e-6 mL tolerance
+    b.loc[1, "v_stock"] += 1e-3
+    r = VI.repro(a, b)
+    assert r["status"] == "STOP" and r["columns"]["v_stock"]["max_abs"] > 1e-6                # a drift is not accepted for the same code on the same scan
+    assert VI.repro(a, a.iloc[:2])["status"] == "STOP" and VI.repro(a, a.iloc[:2])["n_missing"] == 1
+    c = a.copy()
+    c.loc[0, "v_carve"] = np.nan
+    assert VI.repro(a, c)["status"] == "STOP"                                                 # a value that exists on one side only
+    with pytest.raises(ValueError):
+        VI.repro(pd.concat([a, a]), a)
+    pa, pb = tmp_path / "a.csv", tmp_path / "b.csv"
+    a.to_csv(pa, index=False)
+    a.to_csv(pb, index=False)
+    with pytest.raises(SystemExit) as e:
+        VI.main(["repro", "--a", str(pa), "--b", str(pb), "--out", str(tmp_path / "o.json")])
+    assert e.value.code == 0 and json.loads((tmp_path / "o.json").read_text())["status"] == "PASS"

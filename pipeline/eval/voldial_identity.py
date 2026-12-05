@@ -205,6 +205,28 @@ def gate_real(runs: Path, cells_csv: Path, knob: str = "stock") -> dict:
     return out
 
 
+def repro(a: pd.DataFrame, b: pd.DataFrame, key=("celltag", "scene", "item_id", "knob"), cols=("v_stock", "v_carve", "v_plane", "v_env", "v_final", "b_total_ml")) -> dict:
+    """Bit-reproducibility of the same cells run twice (two batches, two workers): rows are matched by `key`, every volume column and the budget total must agree to TOL_ML (1e-6 mL); a row on one side only, or a value
+    that is NaN on one side only, is a STOP.  PASS only (a drift is not accepted here: the same code on the same scan must give the same number)."""
+    key = list(key)
+    for name, t in (("A", a), ("B", b)):
+        if t.duplicated(key).any():
+            raise ValueError(f"side {name} has duplicate rows for the key {key}: collect each run separately")
+    m = a.merge(b, on=key, how="outer", suffixes=("_a", "_b"), indicator=True)
+    both = m[m["_merge"] == "both"]
+    n_missing = int((m["_merge"] != "both").sum())
+    res: dict = {"n_a": int(len(a)), "n_b": int(len(b)), "n_matched": int(len(both)), "n_missing": n_missing, "columns": {}}
+    max_abs, nan_mismatch = 0.0, 0
+    for c in cols:
+        if f"{c}_a" in both.columns and f"{c}_b" in both.columns:
+            ma, mr, nm = _cmp(both[f"{c}_a"], both[f"{c}_b"])
+            res["columns"][c] = {"max_abs": ma, "max_rel": mr, "nan_mismatch": nm}
+            max_abs, nan_mismatch = max(max_abs, ma), nan_mismatch + nm
+    res["max_abs_ml"], res["nan_mismatch"] = max_abs, nan_mismatch
+    res["status"] = "PASS" if (len(both) and not n_missing and not nan_mismatch and max_abs <= TOL_ML) else "STOP"
+    return res
+
+
 def directions(items: pd.DataFrame, stock: str = "stock") -> dict:
     """Sanity print: for every knob set present next to the stock rows of the same cells, the median signed change of the stock-gate volume and of the raw carved volume, and whether it has the expected sign.
     Exact check for the hidden scale: V(s) - V(1) = -(s - 1) x hidden_ml(stock) = (s - 1) x hidden_model(stock) item by item on the carve-path scans (up to the 0.5 x carved clip)."""
@@ -271,6 +293,10 @@ def main(argv=None) -> None:
     r.add_argument("--cells", type=Path, required=True)
     r.add_argument("--knob", default="stock")
     r.add_argument("--out", type=Path, default=None)
+    q = sp.add_parser("repro")
+    q.add_argument("--a", type=Path, required=True, help="items CSV of the first run of the cells (eval.voldial_collect)")
+    q.add_argument("--b", type=Path, required=True, help="items CSV of the second run of the same cells (a different output root)")
+    q.add_argument("--out", type=Path, default=None)
     d = sp.add_parser("directions")
     d.add_argument("--items", type=Path, required=True)
     d.add_argument("--stock", default="stock")
@@ -286,6 +312,8 @@ def main(argv=None) -> None:
         res = gate_frozen(pd.read_csv(a.items, low_memory=False), pd.read_csv(a.published, low_memory=False), dict(x.split("=") for x in a.arms.split(",")))
     elif a.cmd == "real":
         res = gate_real(a.runs, a.cells, a.knob)
+    elif a.cmd == "repro":
+        res = repro(pd.read_csv(a.a, low_memory=False), pd.read_csv(a.b, low_memory=False))
     else:
         res = directions(pd.read_csv(a.items, low_memory=False), a.stock)
     txt = json.dumps(res, indent=1, default=float)
