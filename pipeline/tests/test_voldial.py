@@ -1,0 +1,333 @@
+"""The volume-dial harness (docs/VOL_DIAL.md): knob sets and their run-time overrides, the cells file and builder (scene guard, TEST gate), the collector, the identity gate.  Synthetic fixtures only (no cluster data,
+no open3d: the foodscan modules the overrides patch are replaced by fakes)."""
+from __future__ import annotations
+
+import json
+import sys
+import types
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+import pytest
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from eval import voldial_cells as VC  # noqa: E402
+from eval import voldial_collect as VL  # noqa: E402
+from eval import voldial_common as C  # noqa: E402
+from eval import voldial_identity as VI  # noqa: E402
+from eval import voldial_knobs as K  # noqa: E402
+
+
+# ------------------------------------------------------------------ knobs
+def test_stock_resolves_to_stock_and_is_run_without_any_override():
+    for src in K.SOURCES:
+        r = K.resolve({}, src, "B")
+        assert K.is_stock(r, src, "B")
+        assert K.changes(r, src, "B") == {}
+        assert K.run_kwargs(r, src, "B") == {}
+    assert K.resolve({}, "gt", "B")["refine_order"] == "masks_first"
+    assert K.resolve({}, "sam", "B")["refine_order"] == "automatic"
+
+
+def test_hash_depends_on_the_resolved_settings_only():
+    h0 = K.knob_hash(K.resolve({}, "gt", "B"))
+    assert K.knob_hash(K.resolve({"hidden_scale": 1.0, "margin_k": 1}, "gt", "B")) == h0
+    assert K.knob_hash(K.resolve({"hidden_scale": 0.5}, "gt", "B")) != h0
+    # 'other' on GT masks is the automatic order, the same settings as asking for it by name
+    assert K.knob_hash(K.resolve({"refine_order": "other"}, "gt", "B")) == K.knob_hash(K.resolve({"refine_order": "automatic"}, "gt", "B"))
+    assert len(h0) == 12
+
+
+def test_refine_order_resolution_per_source_and_rung():
+    assert K.resolve({"refine_order": "other"}, "gt", "B")["refine_order"] == "automatic"
+    assert K.resolve({"refine_order": "other"}, "sam", "B")["refine_order"] == "masks_first"
+    assert K.resolve({"refine_order": "other"}, "real", "B")["refine_order"] == "automatic"
+    for rung in ("P", "NP"):
+        assert K.resolve({}, "gt", rung)["refine_order"] == "n/a"
+        with pytest.raises(ValueError):
+            K.resolve({"refine_order": "other"}, "gt", rung)
+
+
+def test_validate_rejects_unknown_f7_and_out_of_range():
+    with pytest.raises(ValueError):
+        K.validate({"nonsense": 1})
+    with pytest.raises(NotImplementedError):
+        K.validate({"sil_dilate_px": 4})
+    with pytest.raises(ValueError):
+        K.validate({"vote_frac": 1.5})
+    with pytest.raises(ValueError):
+        K.validate({"hidden_scale": -1})
+    with pytest.raises(ValueError):
+        K.validate({"refine_order": "sideways"})
+
+
+def test_run_kwargs_name_the_constants_of_run_meal():
+    r = K.resolve({"shell_scale": 0.5, "margin_k": 0.75, "margin_floor_mm": 0.5}, "gt", "B")
+    assert K.run_kwargs(r, "gt", "B") == {"carve_shell_model_scale": 0.5, "carve_margin_k": 0.75, "carve_margin_floor_mm": 0.5}
+    from eval.rmask_dev import MASKLESS_REFINE
+    assert K.MASKLESS_REFINE == MASKLESS_REFINE
+    a = K.resolve({"refine_order": "automatic"}, "gt", "B")
+    kw = K.run_kwargs(a, "gt", "B")
+    assert kw["support_local"] is False and kw["pose_refine_kw"] == MASKLESS_REFINE
+    # masks first on the SAM replay entry has no keyword; on the saved-mask entry the automatic order of the SAM source needs the keywords
+    with pytest.raises(NotImplementedError):
+        K.run_kwargs(K.resolve({"refine_order": "other"}, "sam", "B"), "sam", "B")
+    assert K.run_kwargs(K.resolve({"refine_order": "other"}, "sam", "B"), "sam", "B", entry_order="masks_first") == {}
+    assert K.run_kwargs(K.resolve({}, "sam", "B"), "sam", "B", entry_order="masks_first")["support_local"] is False
+    assert K.run_kwargs(K.resolve({}, "sam", "B"), "sam", "B") == {}
+
+
+def test_names_and_the_declared_round2a_grid():
+    assert K.knob_name({}) == "stock"
+    sets = K.round2a_knobsets()
+    assert len(sets) == 14                                   # stock + F3 (3) + F4 (4) + F5 (5) + F6 (1)
+    fam = [K.family_of_set(v) for v in sets.values()]
+    assert fam.count("F3") == 3 and fam.count("F4") == 4 and fam.count("F5") == 5 and fam.count("F6") == 1 and fam.count("stock") == 1
+    hashes = {K.knob_hash(K.resolve(v, "gt", "B")) for v in sets.values()}
+    assert len(hashes) == 14                                 # no two sets resolve to the same settings
+    assert K.knob_name({"margin_k": 0.75, "vote_frac": 0.1}) == "mk0.75_vf0.1"
+    assert K.knob_name({"refine_order": "other"}) == "ro-other"
+
+
+def _fake_foodscan(monkeypatch):
+    vol = types.ModuleType("foodscan.volume")
+    vol.CARVE_VOTE_FRAC = 0.05
+    par = types.ModuleType("foodscan.partition")
+    par.CARVE_VOTE_FRAC = 0.05
+    monkeypatch.setitem(sys.modules, "foodscan.volume", vol)
+    monkeypatch.setitem(sys.modules, "foodscan.partition", par)
+    import foodscan.hull_excess as HE
+    return vol, par, HE
+
+
+def test_applied_patches_and_restores_the_module_globals(monkeypatch):
+    vol, par, HE = _fake_foodscan(monkeypatch)
+    orig = HE.excess_ml
+    r = K.resolve({"vote_frac": 0.1, "hidden_scale": 0.5}, "gt", "B")
+    with K.applied(r, "gt", "B") as kw:
+        assert kw == {}
+        assert vol.CARVE_VOTE_FRAC == 0.1 and par.CARVE_VOTE_FRAC == 0.1
+        assert HE.excess_ml is not orig and HE.excess_ml._voldial_scale == 0.5
+    assert vol.CARVE_VOTE_FRAC == 0.05 and par.CARVE_VOTE_FRAC == 0.05 and HE.excess_ml is orig
+    with K.applied(K.resolve({}, "gt", "B"), "gt", "B") as kw:                 # stock patches nothing
+        assert kw == {} and vol.CARVE_VOTE_FRAC == 0.05 and HE.excess_ml is orig
+    with pytest.raises(RuntimeError):                                          # restored also when the body raises
+        with K.applied(r, "gt", "B"):
+            raise RuntimeError("boom")
+    assert vol.CARVE_VOTE_FRAC == 0.05 and HE.excess_ml is orig
+
+
+def test_scaled_excess_scales_the_shipped_subtraction_and_keeps_the_clip(monkeypatch):
+    _, _, HE = _fake_foodscan(monkeypatch)
+    f = {"ok": 1, "footprint_cm2": 20.0, "V_ml": 100.0}
+    x1 = HE.excess_ml("frac", f, 100.0, True)
+    assert x1 > 0
+    assert K.scaled_excess(HE.excess_ml, 0.0)("frac", f, 100.0, True) == 0.0
+    assert K.scaled_excess(HE.excess_ml, 0.5)("frac", f, 100.0, True) == pytest.approx(0.5 * x1, rel=1e-12)
+    assert K.scaled_excess(HE.excess_ml, 1.5)("frac", f, 100.0, True) == pytest.approx(1.5 * x1, rel=1e-12)
+    big = {"ok": 1, "footprint_cm2": 1000.0, "V_ml": 100.0}                      # shipped clip at 0.5 x carved binds; the scaled one keeps that cap
+    assert HE.excess_ml("frac", big, 100.0, True) == pytest.approx(30.0) or HE.excess_ml("frac", big, 100.0, True) <= 50.0
+    assert K.scaled_excess(HE.excess_ml, 4.0)("frac", big, 100.0, True) <= 50.0 + 1e-12
+    assert K.scaled_excess(HE.excess_ml, 1.0)("frac", f, 100.0, True) == x1
+
+
+# ------------------------------------------------------------------ common and cells
+def test_forbidden_scene_range():
+    assert C.forbidden_scene("s996000") and C.forbidden_scene("s997999") and C.forbidden_scene("s997000")
+    assert not C.forbidden_scene("s995999") and not C.forbidden_scene("s998000") and not C.forbidden_scene("s901000")
+    with pytest.raises(PermissionError):
+        C.check_scene("s996500")
+
+
+def _scans(tmp_path, rows=None):
+    rows = rows or []
+    for obj, cat, split in (("o1", "apple", "DEV"), ("o2", "apple", "DEV"), ("o3", "egg", "DEV"), ("o4", "egg", "TEST")):
+        for cap in ("T0", "T2", "T6"):
+            for sen in ("ip", "v3b"):
+                rows.append({"scene": f"s9980{len(rows):02d}", "scan_dir": f"/x/{cap}/{sen}/s9980{len(rows):02d}", "capture": cap, "sensor": sen, "split": split, "category": cat, "object": obj})
+    p = tmp_path / "scans.tsv"
+    pd.DataFrame(rows).to_csv(p, sep="\t", index=False)
+    return p, rows
+
+
+def test_cells_file_roundtrip_and_builder_counts(tmp_path):
+    p, rows = _scans(tmp_path)
+    scans = VC.read_scans(p)
+    plan = VC.default_plan("1", "EASY", sam_dump="/dump")
+    knobs = {"stock": {}, **K.round2a_knobsets()}
+    cells, summ = VC.build(scans, plan, knobs)
+    dev = [r for r in rows if r["split"] == "DEV"]
+    assert summ["groups"]["r1_gt"]["cells"] == len(dev) * 3                   # B, P, NP
+    assert summ["groups"]["r1_sam"]["cells"] == len(dev)                      # rung B only
+    assert all(c.split == "DEV" for c in cells)
+    assert len({(c.celltag, c.scene) for c in cells}) == len(cells)
+    C.write_cells(tmp_path / "cells.tsv", cells)
+    assert C.read_cells(tmp_path / "cells.tsv") == cells
+    sam = [c for c in cells if c.masks == "sam"]
+    assert sam and all(c.masks_src == "/dump" and c.set == "EASY" for c in sam)
+
+
+def test_builder_refuses_test_without_the_frozen_file_and_other_knobs(tmp_path):
+    p, _ = _scans(tmp_path)
+    scans = VC.read_scans(p)
+    knobs = {"stock": {}, **K.round2a_knobsets()}
+    plan = {"set": "EASY", "groups": [{"name": "t", "splits": ["TEST"], "captures": ["T2"], "sensors": ["ip"], "rungs": ["B"], "masks": "gt", "masks_src": "-", "knobs": ["stock", "hs0.5"], "budget": False}]}
+    with pytest.raises(PermissionError):
+        VC.build(scans, plan, knobs)
+    fz = tmp_path / "frozen.json"
+    fz.write_text(json.dumps({"frozen": True, "configs": [{"name": "ss2", "knobs": {"shell_scale": 2.0}}]}))
+    with pytest.raises(PermissionError):                                       # hs0.5 is not in the frozen file
+        VC.build(scans, plan, knobs, fz)
+    plan["groups"][0]["knobs"] = ["stock", "ss2"]
+    cells, summ = VC.build(scans, plan, knobs, fz)
+    assert len(cells) == 2 and summ["test_gate"]["allowed_knobs"] == ["ss2", "stock"]
+    (tmp_path / "bad.json").write_text(json.dumps({"frozen": False, "configs": []}))
+    with pytest.raises(ValueError):
+        C.load_frozen(tmp_path / "bad.json")
+
+
+def test_builder_refuses_forbidden_scenes_empty_groups_and_unresolvable_knobs(tmp_path):
+    rows = [{"scene": "s996100", "scan_dir": "/x/s996100", "capture": "T2", "sensor": "ip", "split": "DEV", "category": "a", "object": "o"}]
+    p = tmp_path / "bad_scans.tsv"
+    pd.DataFrame(rows).to_csv(p, sep="\t", index=False)
+    with pytest.raises(PermissionError):
+        VC.read_scans(p)
+    p2, _ = _scans(tmp_path)
+    scans = VC.read_scans(p2)
+    knobs = {"stock": {}, **K.round2a_knobsets()}
+    with pytest.raises(ValueError):
+        VC.build(scans, {"set": "E", "groups": [{"name": "g", "splits": ["VAL"], "captures": ["T2"], "sensors": ["ip"], "rungs": ["B"], "knobs": ["stock"]}]}, knobs)
+    with pytest.raises(ValueError):                                            # F6 at rung P has no meaning
+        VC.build(scans, {"set": "E", "groups": [{"name": "g", "splits": ["DEV"], "captures": ["T2"], "sensors": ["ip"], "rungs": ["P"], "knobs": ["ro-other"]}]}, knobs)
+    with pytest.raises(ValueError):
+        VC.build(scans, {"set": "E", "groups": [{"name": "g", "splits": ["DEV"], "captures": ["T2"], "sensors": ["ip"], "rungs": ["B"], "knobs": ["nope"]}]}, knobs)
+
+
+def test_default_plans_follow_the_declaration():
+    p2 = VC.default_plan("2a", "EASY")
+    g = p2["groups"][0]
+    assert g["captures"] == ["T2", "T6"] and g["rungs"] == ["B"] and g["masks"] == "gt" and g["budget"] is False and len(g["knobs"]) == 14
+    p1 = VC.default_plan("1", "EASY")
+    assert p1["groups"][0]["rungs"] == ["B", "P", "NP"] and p1["groups"][0]["budget"] is True and p1["groups"][0]["splits"] == ["DEV"]
+
+
+# ------------------------------------------------------------------ collector
+def _cell_json(scene="s998001", knob="stock", masks="gt", split="DEV", gate_used=True, has_run2=False, err=None, true=100.0, vstock=110.0, with_budget=True):
+    comps = {"support": 0.0, "top": -1.0, "side": 2.0, "bottom_vis": 0.0, "hidden": 8.0, "neighbour": 0.0, "far": 1.0, "deep": 0.0, "shell": 3.0, "mesh_closing": 0.0, "hidden_model": -3.0, "residual": 0.0}
+    tot = vstock - true
+    comps["residual"] = tot - sum(v for k, v in comps.items() if k != "residual")
+    bud = {"id": 1, "total_ml": tot, "gt_ml": true, "v_final_ml": vstock, "area_cm2": 80.0, "check_sum": 0.0, "path": "carve", **comps} if with_budget else None
+    j = {"celltag": f"EASY_T2_ip_B_{masks}_{knob}", "set": "EASY", "scene": scene, "scan_dir": f"/x/{scene}", "capture": "T2", "sensor": "ip", "rung": "B", "masks": masks, "masks_src": "-", "knob": knob,
+         "split": split, "budget_on": True, "commit": "abc", "entry": "meal", "harness": "voldial-1", "knobs": K.resolve({}, "gt", "B"), "knob_hash": K.knob_hash(K.resolve({}, "gt", "B")), "knob_stock": True,
+         "gate": {"used": gate_used, "why": "ok", "sigma_mm": 2.0, "margin_mm": 2.0}, "has_run2": has_run2,
+         "scene_info": {"frames": 32, "n_kept": 1, "refine": {"mode": "refine", "gain_all": 0.5}, "carve_info": {}, "gt_convexity": {"1": 0.9}}, "budget_scene": {"reg_mode": "icp"}, "seconds": 5.0,
+         "rows": [{"item_id": 1, "name": "apple", "true_vol_ml": true, "n_gt": 1, "gt_ids": [1], "scored": True, "touch": 0.0, "v_stock": vstock, "v_final": vstock, "v_plane": 95.0, "v_env": 120.0,
+                   "v_carve": vstock if gate_used else None, "x": {"height_med_mm": 30.0, "carve_raw_ml": 120.0}, "x2": {}, "budget": bud, "budget_carve": None}]}
+    if err:
+        return {k: j[k] for k in ("celltag", "set", "scene", "capture", "sensor", "rung", "masks", "knob", "split")} | {"error": err}
+    return j
+
+
+def _write_cells(root: Path, cells):
+    for j in cells:
+        f = root / j["celltag"] / f"{j['scene']}.json"
+        f.parent.mkdir(parents=True, exist_ok=True)
+        f.write_text(json.dumps(j))
+
+
+def test_collector_flattens_budget_drops_test_and_lists_errors(tmp_path):
+    _write_cells(tmp_path, [_cell_json("s998001"), _cell_json("s998002", split="TEST"), _cell_json("s998003", err="boom"), _cell_json("s998004", gate_used=False, has_run2=False)])
+    scans = pd.DataFrame({"scene": ["s998001", "s998004"], "capture": ["T2"] * 2, "sensor": ["ip"] * 2, "object": ["o1", "o2"], "category": ["apple", "egg"], "split": ["DEV", "DEV"]})
+    it, sc, rep = VL.collect_cells(tmp_path, scans)
+    assert sorted(it["scene"]) == ["s998001", "s998004"]
+    assert rep["test_rows_dropped"] == 1 and rep["n_error_cells"] == 1 and "EASY_T2_ip_B_gt_stock/s998003" in rep["errors"]
+    r = it[it["scene"] == "s998001"].iloc[0]
+    assert r["category"] == "apple" and r["object"] == "o1" and r["b_hidden"] == 8.0 and r["b_total_ml"] == pytest.approx(10.0) and r["b2_same"] == 1.0 and r["b2_hidden"] == 8.0
+    assert r["gt_convexity"] == pytest.approx(0.9) and r["k_hidden_scale"] == 1.0 and r["k_refine_order"] == "masks_first"
+    r4 = it[it["scene"] == "s998004"].iloc[0]
+    assert r4["b2_same"] == 0.0 and np.isnan(r4["v_carve"])                   # gate off, no second run: no carve volume, no carve budget
+    v = VL.verify(it)
+    assert v["budget_closure_bad"] == 0 and v["budget_rows"] == 2 and v["budget_closure_max_abs_ml"] < 1e-9
+    # with the frozen file TEST rows are kept
+    fz = tmp_path / "frozen.json"
+    fz.write_text(json.dumps({"frozen": True, "configs": [{"name": "stock"}]}))
+    it2, _, rep2 = VL.collect_cells(tmp_path, scans, allow_test=fz)
+    assert "s998002" in set(it2["scene"]) and rep2["test_rows_dropped"] == 0
+
+
+def test_collector_refuses_forbidden_scenes_and_catches_a_broken_budget(tmp_path):
+    j = _cell_json("s996001")
+    _write_cells(tmp_path, [j, _cell_json("s998001")])
+    it, _, rep = VL.collect_cells(tmp_path)
+    assert rep["forbidden"] == ["EASY_T2_ip_B_gt_stock/s996001"] and list(it["scene"]) == ["s998001"]
+    bad = _cell_json("s998005")
+    bad["rows"][0]["budget"]["top"] += 0.5                                      # components no longer sum to the signed error
+    root2 = tmp_path / "r2"
+    _write_cells(root2, [bad])
+    it2, _, _ = VL.collect_cells(root2)
+    assert VL.verify(it2)["budget_closure_bad"] == 1
+
+
+def test_mark_writes_done_and_incomplete(tmp_path):
+    _write_cells(tmp_path, [_cell_json("s998001"), _cell_json("s998003", err="boom")])
+    cells = tmp_path / "cells.tsv"
+    c1 = C.Cell("EASY_T2_ip_B_gt_stock", "EASY", "/x/s998001", "T2", "ip", "B", "gt", "-", "stock", True, "DEV")
+    c2 = C.Cell("EASY_T2_ip_B_gt_stock", "EASY", "/x/s998003", "T2", "ip", "B", "gt", "-", "stock", True, "DEV")
+    c3 = C.Cell("EASY_T2_ip_B_gt_stock", "EASY", "/x/s998009", "T2", "ip", "B", "gt", "-", "stock", True, "DEV")
+    C.write_cells(cells, [c1, c2])
+    assert VL.mark(tmp_path, cells, "r1")["missing"] == [] and (tmp_path / "DONE_r1").exists()
+    C.write_cells(cells, [c1, c2, c3])
+    st = VL.mark(tmp_path, cells, "r1")
+    assert st["missing"] == ["EASY_T2_ip_B_gt_stock/s998009"] and (tmp_path / "INCOMPLETE_r1").exists() and not (tmp_path / "DONE_r1").exists()
+
+
+# ------------------------------------------------------------------ identity gate
+def _published_and_items(shift=0.0):
+    pub = pd.DataFrame({"celltag": ["D_T0_ip"] * 2, "scene": ["s901000"] * 2, "item_id": [1, 2], "capture": ["T0"] * 2, "sensor": ["ip"] * 2, "geom_vol_ml": [10.0, 20.0], "dual_v_carve": [11.0, 20.0],
+                        "dual_v_plane": [9.0, 19.0], "dual_path_plane": [1, 0], "true_vol_ml": [10.5, 19.5], "refine_mode": ["refine", "refine"]})
+    it = pd.DataFrame({"set": ["D"] * 2, "scene": ["s901000"] * 2, "item_id": [1, 2], "capture": ["T0"] * 2, "sensor": ["ip"] * 2, "rung": ["B"] * 2, "masks": ["gt"] * 2, "knob": ["stock"] * 2,
+                       "v_stock": [10.0 + shift, 20.0], "v_carve": [11.0, 20.0], "v_plane": [9.0, 19.0], "gate_used": [False, True], "true_vol_ml": [10.5, 19.5], "refine_mode": ["refine", "refine"]})
+    return pub, it
+
+
+def test_identity_gate_szp_pass_drift_and_stop():
+    pub, it = _published_and_items()
+    assert VI.gate_szp(it, pub)["status"] == "PASS"
+    pub2, it2 = _published_and_items(shift=5e-3)                                 # 0.05 % of 10 mL: drift
+    assert VI.gate_szp(it2, pub2)["status"] == "PASS_DRIFT"
+    pub3, it3 = _published_and_items(shift=1.0)
+    assert VI.gate_szp(it3, pub3)["status"] == "STOP"
+    pub4, it4 = _published_and_items()
+    extra = pub4.iloc[:1].assign(scene="s901099")
+    assert VI.gate_szp(it4, pd.concat([pub4, extra]))["status"] == "PASS"         # only the published rows of the SCENES the harness ran are compared ...
+    assert VI.gate_szp(it4.iloc[:1], pub4)["status"] == "STOP"                    # ... but a published item of a run scene that is missing is a STOP
+    it5 = it4.copy()
+    it5.loc[1, "scene"] = "s901001"
+    assert VI.gate_szp(it5, pub4)["status"] == "STOP"
+    it6 = it4.copy()
+    it6["gate_used"] = [True, True]                                               # gate path differs from the published one
+    assert VI.gate_szp(it6, pub4)["status"] == "STOP"
+
+
+def test_identity_gate_checks_duplicate_cells_for_reproducibility():
+    pub, it = _published_and_items()
+    twice = pd.concat([it, it])
+    r = VI.gate_szp(twice, pub)
+    assert r["status"] == "PASS" and r["duplicate_rows"] == 4 and r["duplicate_max_abs_ml"] == 0.0 and r["items_compared"] == 2
+    other = it.copy()
+    other["v_stock"] = other["v_stock"] + 1e-3                                      # the same cell, run twice, gave different volumes: not reproducible
+    r2 = VI.gate_szp(pd.concat([it, other]), pub)
+    assert r2["duplicate_max_abs_ml"] == pytest.approx(1e-3) and r2["status"] == "STOP"
+
+
+def test_directions_checks_the_exact_hidden_scale_prediction():
+    key = {"set": "D", "capture": "T2", "sensor": "ip", "scene": "s901000", "rung": "B", "masks": "gt"}
+    base = pd.DataFrame([{**key, "item_id": i, "knob": "stock", "v_stock": 100.0 + i, "true_vol_ml": 100.0, "gate_used": True, "x_hidden_ml": 5.0 + i, "x_carve_raw_ml": 120.0, "k_hidden_scale": 1.0,
+                          "k_margin_k": 1.0, "k_vote_frac": 0.05, "k_refine_order": "masks_first"} for i in range(1, 4)])
+    hs = base.copy()
+    hs["knob"], hs["k_hidden_scale"] = "hs1.5", 1.5
+    hs["v_stock"] = base["v_stock"] - 0.5 * base["x_hidden_ml"]
+    out = VI.directions(pd.concat([base, hs]))
+    assert out["hs1.5"]["hidden_exact_max_abs_ml"] < 1e-12 and out["hs1.5"]["frac_down"] == 1.0 and "down" in out["hs1.5"]["expected"]["volume"]

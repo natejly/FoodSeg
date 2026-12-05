@@ -1,0 +1,24 @@
+{
+ "stock": {},
+ "hs0": {
+  "hidden_scale": 0.0
+ },
+ "hs1.5": {
+  "hidden_scale": 1.5
+ },
+ "ss0": {
+  "shell_scale": 0.0
+ },
+ "ss2": {
+  "shell_scale": 2.0
+ },
+ "mk0.5": {
+  "margin_k": 0.5
+ },
+ "vf0.1": {
+  "vote_frac": 0.1
+ },
+ "ro-other": {
+  "refine_order": "other"
+ }
+}
