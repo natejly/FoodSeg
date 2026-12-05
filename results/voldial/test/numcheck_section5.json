@@ -1,34 +1,35 @@
 {
  "doc": "docs/VOL_DIAL.md",
  "section_first_line": 299,
- "section_lines": 506,
+ "section_lines": 550,
  "ok": true,
  "summary": {
-  "marked_blocks": 25,
-  "table_rows_checked": 282,
-  "table_numbers_checked": 4167,
+  "marked_blocks": 26,
+  "table_rows_checked": 294,
+  "table_numbers_checked": 4303,
   "table_errors": 0,
   "unmarked_table_lines": 0,
-  "prose_decimals_checked": 123,
+  "prose_decimals_checked": 155,
   "prose_not_found": 0,
   "prose_units_without_source": 0,
   "prose_unresolved_files": 0,
-  "files_named_in_section": 40,
-  "claims_checked": 57,
-  "claims_verified": 57,
+  "files_named_in_section": 58,
+  "claims_checked": 146,
+  "claims_verified": 146,
   "claims_failed": 0,
-  "count_phrases_checked": 43,
+  "count_phrases_checked": 45,
   "count_phrase_errors": 0,
-  "numbers_checked_total": 4290,
+  "numbers_checked_total": 4458,
   "wording_warnings": 0,
   "context_warnings": 0
  },
  "declared_values_masked": {
-  "target of 0.1": 3
+  "target of 0.1": 3,
+  "tail of 0.025": 5
  },
  "unresolved_named_files": [],
  "count_phrases": {
-  "checked": 43,
+  "checked": 45,
   "errors": []
  },
  "blocks": [
@@ -43,7 +44,7 @@
    "errors": []
   },
   {
-   "line": 346,
+   "line": 350,
    "kind": "arms",
    "params": {
     "file": "results/voldial/test/arms.csv",
@@ -57,7 +58,7 @@
    "errors": []
   },
   {
-   "line": 359,
+   "line": 363,
    "kind": "arms",
    "params": {
     "file": "results/voldial/test/arms.csv",
@@ -71,7 +72,7 @@
    "errors": []
   },
   {
-   "line": 372,
+   "line": 376,
    "kind": "arms",
    "params": {
     "file": "results/voldial/test/arms.csv",
@@ -85,7 +86,7 @@
    "errors": []
   },
   {
-   "line": 385,
+   "line": 389,
    "kind": "arms",
    "params": {
     "file": "results/voldial/test/arms.csv",
@@ -99,11 +100,12 @@
    "errors": []
   },
   {
-   "line": 404,
+   "line": 408,
    "kind": "comparisons",
    "params": {
     "file": "results/voldial/test/comparisons.csv",
     "arms": "results/voldial/test/arms.csv",
+    "statements": "results/voldial/test/statements.json",
     "masks": "gt",
     "capture": "T0",
     "rung": "B"
@@ -113,11 +115,12 @@
    "errors": []
   },
   {
-   "line": 422,
+   "line": 426,
    "kind": "comparisons",
    "params": {
     "file": "results/voldial/test/comparisons.csv",
     "arms": "results/voldial/test/arms.csv",
+    "statements": "results/voldial/test/statements.json",
     "masks": "sam",
     "capture": "T0",
     "rung": "B"
@@ -127,7 +130,7 @@
    "errors": []
   },
   {
-   "line": 446,
+   "line": 452,
    "kind": "statements",
    "params": {
     "file": "results/voldial/test/report.md",
@@ -138,7 +141,7 @@
    "errors": []
   },
   {
-   "line": 470,
+   "line": 476,
    "kind": "arms",
    "params": {
     "file": "results/voldial/test/arms.csv",
@@ -150,7 +153,7 @@
    "errors": []
   },
   {
-   "line": 488,
+   "line": 494,
    "kind": "arms",
    "params": {
     "file": "results/voldial/test/arms.csv",
@@ -162,7 +165,7 @@
    "errors": []
   },
   {
-   "line": 508,
+   "line": 514,
    "kind": "arms",
    "params": {
     "file": "results/voldial/test/arms.csv",
@@ -174,7 +177,7 @@
    "errors": []
   },
   {
-   "line": 542,
+   "line": 548,
    "kind": "arms",
    "params": {
     "file": "results/voldial/test/arms.csv",
@@ -185,11 +188,12 @@
    "errors": []
   },
   {
-   "line": 572,
+   "line": 578,
    "kind": "comparisons",
    "params": {
     "file": "results/voldial/test/comparisons.csv",
     "arms": "results/voldial/test/arms.csv",
+    "statements": "results/voldial/test/statements.json",
     "masks": "gt",
     "capture": "T0"
    },
@@ -198,7 +202,7 @@
    "errors": []
   },
   {
-   "line": 608,
+   "line": 614,
    "kind": "devtest",
    "params": {
     "dev": "results/voldial/test/dev_frozen_arms/arms.csv",
@@ -212,7 +216,7 @@
    "errors": []
   },
   {
-   "line": 627,
+   "line": 633,
    "kind": "devtest",
    "params": {
     "dev": "results/voldial/test/dev_frozen_arms/arms.csv",
@@ -226,7 +230,7 @@
    "errors": []
   },
   {
-   "line": 646,
+   "line": 652,
    "kind": "devtest",
    "params": {
     "dev": "results/voldial/test/dev_frozen_arms/arms.csv",
@@ -240,7 +244,7 @@
    "errors": []
   },
   {
-   "line": 665,
+   "line": 671,
    "kind": "devtest",
    "params": {
     "dev": "results/voldial/test/dev_frozen_arms/arms.csv",
@@ -254,7 +258,7 @@
    "errors": []
   },
   {
-   "line": 686,
+   "line": 692,
    "kind": "arms",
    "params": {
     "file": "results/voldial/test/dev_added/arms.csv",
@@ -268,7 +272,7 @@
    "errors": []
   },
   {
-   "line": 699,
+   "line": 705,
    "kind": "arms",
    "params": {
     "file": "results/voldial/test/dev_added/arms.csv",
@@ -282,7 +286,7 @@
    "errors": []
   },
   {
-   "line": 714,
+   "line": 720,
    "kind": "verbatim",
    "params": {
     "file": "results/voldial/test/real_cells_arms.md"
@@ -292,7 +296,7 @@
    "errors": []
   },
   {
-   "line": 717,
+   "line": 723,
    "kind": "verbatim",
    "params": {
     "file": "results/voldial/test/real_cells_arms.md"
@@ -302,7 +306,7 @@
    "errors": []
   },
   {
-   "line": 728,
+   "line": 734,
    "kind": "verbatim",
    "params": {
     "file": "results/voldial/test/real_cells_arms.md"
@@ -312,7 +316,22 @@
    "errors": []
   },
   {
-   "line": 764,
+   "line": 776,
+   "kind": "indep",
+   "params": {
+    "exact": "results/voldial/test/indep/exact_comparisons.csv",
+    "spread": "results/voldial/test/indep/comparisons_spread.csv",
+    "seeds": "results/voldial/test/indep/comparisons_seeds.csv",
+    "many": "results/voldial/test/indep/many_seeds_c1_r0.csv",
+    "comparisons": "results/voldial/test/comparisons.csv",
+    "arms": "results/voldial/test/arms.csv"
+   },
+   "rows": 12,
+   "numbers_checked": 136,
+   "errors": []
+  },
+  {
+   "line": 808,
    "kind": "posthoc_categories",
    "params": {
     "file": "results/voldial/test/posthoc_category_medians.csv"
@@ -322,7 +341,7 @@
    "errors": []
   },
   {
-   "line": 783,
+   "line": 827,
    "kind": "posthoc_top",
    "params": {
     "file": "results/voldial/test/posthoc_c1_largest_errors.csv",
@@ -333,7 +352,7 @@
    "errors": []
   },
   {
-   "line": 794,
+   "line": 838,
    "kind": "posthoc_top",
    "params": {
     "file": "results/voldial/test/posthoc_c1_largest_errors.csv",
@@ -346,10 +365,10 @@
  ],
  "unmarked_table_lines": [],
  "prose": {
-  "numbers_checked": 123,
-  "found_in_cell": 121,
+  "numbers_checked": 155,
+  "found_in_cell": 148,
   "found_in_setting_name": 0,
-  "found_as_declared_md": 2,
+  "found_as_declared_md": 7,
   "not_found": [],
   "units_without_source": [],
   "triples": {
@@ -374,8 +393,8 @@
   "unresolved_files": []
  },
  "claims": {
-  "checked": 57,
-  "verified": 57,
+  "checked": 146,
+  "verified": 146,
   "failed": [],
   "all": [
    {
@@ -532,7 +551,7 @@
    },
    {
     "id": "prose_c1_r0_sam_upper_end",
-    "doc": "(28 items in 11 categories: -6.7 [-10.3, -0.1]; the upper end is -0.146 in `comparisons.csv`)",
+    "doc": "excludes 0 (-6.7 [-10.3, -0.1]; the upper end is -0.146 in `comparisons.csv`)",
     "value": [
      "-6.7",
      "-10.3",
@@ -550,7 +569,7 @@
    },
    {
     "id": "prose_c1_r0_gt_upper_end",
-    "doc": "(rung B, all items, 28 items in 11 categories: the upper end is +0.066)",
+    "doc": "includes 0 (the upper end is +0.066)",
     "value": [
      "+0.066"
     ],
@@ -1173,22 +1192,6 @@
     "ok": true
    },
    {
-    "id": "mesh_exposure_of_test_objects",
-    "doc": "Of the 28 TEST objects, 27 are listed in `results/mf3d/mesh_exposure.tsv` and 26 of those were used as an item in at least one of the four earlier scene sets",
-    "value": [
-     28,
-     27,
-     26
-    ],
-    "expected": [
-     28,
-     27,
-     26
-    ],
-    "doc_text_present": true,
-    "ok": true
-   },
-   {
     "id": "g3_guard",
     "doc": "G3 = each of the four real cells not worse than the shipped gate by more than 2 points of APE",
     "value": [
@@ -1361,37 +1364,43 @@
     "ok": true
    },
    {
-    "id": "one_interval_excludes_0",
-    "doc": "One of the 48 intervals excludes 0: C1 - R0 with the chain's masks, rung B, all items",
+    "id": "committed_all_items_sam_excludes_0",
+    "doc": "the interval of C1 - R0 with the chain's masks, rung B, all items (28 items in 11 categories) excludes 0",
     "value": [
-     1,
-     "sam",
-     "B",
-     "all",
-     "C1-R0"
+     true,
+     true
     ],
     "expected": [
-     1,
-     "sam",
-     "B",
-     "all",
-     "C1-R0"
+     true,
+     true
     ],
     "doc_text_present": true,
     "ok": true
    },
    {
-    "id": "none_of_the_other_47",
-    "doc": "None of the other 47 does",
+    "id": "committed_all_items_gt_includes_0",
+    "doc": "the interval of C1 - R0 with GT masks, rung B, all items (28 items in 11 categories) includes 0",
     "value": [
-     47,
-     0,
-     0
+     true
     ],
     "expected": [
-     47,
+     true
+    ],
+    "doc_text_present": true,
+    "ok": true
+   },
+   {
+    "id": "no_interval_of_the_four_excludes_0",
+    "doc": "no interval of C1 - C2, C3 - C1, C4 - C1 or C5 - C1 excludes 0 in any of the eight contexts",
+    "value": [
      0,
-     0
+     32,
+     8
+    ],
+    "expected": [
+     0,
+     32,
+     8
     ],
     "doc_text_present": true,
     "ok": true
@@ -1574,6 +1583,1534 @@
     "expected": [
      79.2,
      218.5
+    ],
+    "doc_text_present": true,
+    "ok": true
+   },
+   {
+    "id": "heading_window",
+    "doc": "for the window from 08:07 to 08:52 CST on 2026-12-05 that statement rests on the session's log and not on git: section 5.1",
+    "value": [
+     "08:07",
+     "08:52",
+     "2026-12-05",
+     "2026-12-05"
+    ],
+    "expected": [
+     "08:07",
+     "08:52",
+     "2026-12-05",
+     "2026-12-05"
+    ],
+    "doc_text_present": true,
+    "ok": true
+   },
+   {
+    "id": "window_pointer",
+    "doc": "(for the window between the scorer's last commit and the collection of the rows that rests on the session's log and not on git: see \"Order of events\" below)",
+    "value": true,
+    "expected": true,
+    "doc_text_present": true,
+    "ok": true
+   },
+   {
+    "id": "gates_checked_at_first_run",
+    "doc": "(`checked_at` 09:41:10 CST); the first run of the same checks was made at 08:52 CST, before the scorer ran",
+    "value": [
+     "2026-12-05 09:41:10 CST",
+     true
+    ],
+    "expected": [
+     "2026-12-05 09:41:10 CST",
+     true
+    ],
+    "doc_text_present": true,
+    "ok": true
+   },
+   {
+    "id": "gates_later_repetition",
+    "doc": "`gates_before_scoring.json` is a later repetition of the checks (`checked_at` 09:41:10 CST) and says so in its note",
+    "value": [
+     "2026-12-05 09:41:10 CST",
+     true
+    ],
+    "expected": [
+     "2026-12-05 09:41:10 CST",
+     true
+    ],
+    "doc_text_present": true,
+    "ok": true
+   },
+   {
+    "id": "git_time_9885bb87",
+    "doc": "The freeze `9885bb87` at 07:33:49",
+    "value": "2026-12-05T07:33:49-06:00",
+    "expected": "2026-12-05T07:33:49-06:00",
+    "doc_text_present": true,
+    "ok": true
+   },
+   {
+    "id": "git_time_c2235a71",
+    "doc": "the scorer's first commit `c2235a71` at 07:43:12",
+    "value": "2026-12-05T07:43:12-06:00",
+    "expected": "2026-12-05T07:43:12-06:00",
+    "doc_text_present": true,
+    "ok": true
+   },
+   {
+    "id": "git_time_67a4433b",
+    "doc": "the TEST cells files `67a4433b` at 07:50:02",
+    "value": "2026-12-05T07:50:02-06:00",
+    "expected": "2026-12-05T07:50:02-06:00",
+    "doc_text_present": true,
+    "ok": true
+   },
+   {
+    "id": "git_time_6886ad12",
+    "doc": "the scorer's last commit `6886ad12` at 08:07:24",
+    "value": "2026-12-05T08:07:24-06:00",
+    "expected": "2026-12-05T08:07:24-06:00",
+    "doc_text_present": true,
+    "ok": true
+   },
+   {
+    "id": "git_time_2ed70548",
+    "doc": "the run tool's per-item export of the arm volumes `2ed70548` at 08:34:26",
+    "value": "2026-12-05T08:34:26-06:00",
+    "expected": "2026-12-05T08:34:26-06:00",
+    "doc_text_present": true,
+    "ok": true
+   },
+   {
+    "id": "git_time_77e7ce37",
+    "doc": "the scoring commit `77e7ce37` at 08:57:01",
+    "value": "2026-12-05T08:57:01-06:00",
+    "expected": "2026-12-05T08:57:01-06:00",
+    "doc_text_present": true,
+    "ok": true
+   },
+   {
+    "id": "git_ancestry",
+    "doc": "`9885bb87` is an ancestor of `67a4433b` and of `77e7ce37`, and `67a4433b` is an ancestor of `77e7ce37`",
+    "value": [
+     true,
+     true,
+     true
+    ],
+    "expected": [
+     true,
+     true,
+     true
+    ],
+    "doc_text_present": true,
+    "ok": true
+   },
+   {
+    "id": "frozen_byte_identical_and_scorer_history",
+    "doc": "`results/voldial/frozen.json` is byte-identical to its state in the freeze commit; `pipeline/eval/voldial_test.py` was changed only by `c2235a71` (its first version) and `6886ad12`",
+    "value": [
+     true,
+     [
+      "6886ad12",
+      "c2235a71"
+     ],
+     "c2235a71"
+    ],
+    "expected": [
+     true,
+     [
+      "6886ad12",
+      "c2235a71"
+     ],
+     "c2235a71"
+    ],
+    "doc_text_present": true,
+    "ok": true
+   },
+   {
+    "id": "nothing_changed_after_scoring",
+    "doc": "when the independent check ran, no commit after `77e7ce37` had changed the scorer, the run tool, `results/voldial/frozen.json`, the split table `results/voldial/easy_split_v2.tsv` or a file the scorer wrote",
+    "value": [
+     [],
+     [],
+     []
+    ],
+    "expected": [
+     [],
+     [],
+     []
+    ],
+    "doc_text_present": true,
+    "ok": true
+   },
+   {
+    "id": "post_scoring_commits",
+    "doc": "`d62695ad` at 09:16:23, `01b271e6` at 09:18:24 and `6689efcd` at 09:46:10",
+    "value": [
+     [
+      [
+       "d62695ad",
+       "09:16:23"
+      ],
+      [
+       "01b271e6",
+       "09:18:24"
+      ],
+      [
+       "6689efcd",
+       "09:46:10"
+      ]
+     ],
+     [
+      [
+       "d62695ad",
+       "09:16:23"
+      ],
+      [
+       "01b271e6",
+       "09:18:24"
+      ],
+      [
+       "6689efcd",
+       "09:46:10"
+      ]
+     ]
+    ],
+    "expected": [
+     [
+      [
+       "d62695ad",
+       "09:16:23"
+      ],
+      [
+       "01b271e6",
+       "09:18:24"
+      ],
+      [
+       "6689efcd",
+       "09:46:10"
+      ]
+     ],
+     [
+      [
+       "d62695ad",
+       "09:16:23"
+      ],
+      [
+       "01b271e6",
+       "09:18:24"
+      ],
+      [
+       "6689efcd",
+       "09:46:10"
+      ]
+     ]
+    ],
+    "doc_text_present": true,
+    "ok": true
+   },
+   {
+    "id": "numstat_6886ad12",
+    "doc": "29 lines added and 1 deleted",
+    "value": [
+     "29",
+     "1"
+    ],
+    "expected": [
+     29,
+     1
+    ],
+    "doc_text_present": true,
+    "ok": true
+   },
+   {
+    "id": "done_markers",
+    "doc": "done markers at 08:05:46 for tst_sam and 08:07:06 for tst_gt, file times",
+    "value": [
+     "08:05:46",
+     "08:07:06",
+     true
+    ],
+    "expected": [
+     "08:05:46",
+     "08:07:06",
+     true
+    ],
+    "doc_text_present": true,
+    "ok": true
+   },
+   {
+    "id": "collected_file_times",
+    "doc": "before the item rows were collected (08:52:15 and 08:52:20, file times)",
+    "value": [
+     "08:52:15",
+     "08:52:20"
+    ],
+    "expected": [
+     "08:52:15",
+     "08:52:20"
+    ],
+    "doc_text_present": true,
+    "ok": true
+   },
+   {
+    "id": "first_gate_run_time",
+    "doc": "the time of the first run of the gate checks (08:52)",
+    "value": [
+     true,
+     "08:52",
+     true
+    ],
+    "expected": [
+     true,
+     "08:52",
+     true
+    ],
+    "doc_text_present": true,
+    "ok": true
+   },
+   {
+    "id": "log_entries",
+    "doc": "its entries of 07:34 CST, written before any TEST list, scan, cell or row was opened, and of 08:49 CST, which says that no TEST row was opened or scored",
+    "value": [
+     true,
+     true
+    ],
+    "expected": [
+     true,
+     true
+    ],
+    "doc_text_present": true,
+    "ok": true
+   },
+   {
+    "id": "primary_label_meaning",
+    "doc": "(`results/voldial/test/statements.json`: `primary` true for both populations); the column `primary` of `comparisons.csv` is true in all eight C1 - R0 rows (both mask sources, rungs B, P and NP)",
+    "value": [
+     [
+      [
+       "gt",
+       "all"
+      ],
+      [
+       "gt",
+       "ge20"
+      ]
+     ],
+     8,
+     [
+      [
+       "gt",
+       "B"
+      ],
+      [
+       "gt",
+       "NP"
+      ],
+      [
+       "gt",
+       "P"
+      ],
+      [
+       "sam",
+       "B"
+      ]
+     ],
+     [
+      "C1-R0"
+     ]
+    ],
+    "expected": [
+     [
+      [
+       "gt",
+       "all"
+      ],
+      [
+       "gt",
+       "ge20"
+      ]
+     ],
+     8,
+     [
+      [
+       "gt",
+       "B"
+      ],
+      [
+       "gt",
+       "NP"
+      ],
+      [
+       "gt",
+       "P"
+      ],
+      [
+       "sam",
+       "B"
+      ]
+     ],
+     [
+      "C1-R0"
+     ]
+    ],
+    "doc_text_present": true,
+    "ok": true
+   },
+   {
+    "id": "registered_verdicts_stand_5_4",
+    "doc": "These are the registered verdicts and they stand as committed.",
+    "value": [
+     "does not hold",
+     "does not hold",
+     "holds",
+     "does not hold"
+    ],
+    "expected": [
+     "does not hold",
+     "does not hold",
+     "holds",
+     "does not hold"
+    ],
+    "doc_text_present": true,
+    "ok": true
+   },
+   {
+    "id": "edge_sentence",
+    "doc": "The two all-items rows of C1 - R0 (rung B, T0) are one borderline case, not a contrast between the mask sources",
+    "value": true,
+    "expected": true,
+    "doc_text_present": true,
+    "ok": true
+   },
+   {
+    "id": "edge_exact_probabilities",
+    "doc": "is 0.02513 with GT masks and 0.02501 with the chain's masks",
+    "value": [
+     "0.02513",
+     "0.02501"
+    ],
+    "expected": [
+     0.0251250400646916,
+     0.0250098570407286
+    ],
+    "doc_text_present": true,
+    "ok": true
+   },
+   {
+    "id": "edge_tail",
+    "doc": "against the tail of 0.025 that a 95 % interval leaves on each side",
+    "value": [
+     "0.025",
+     "95"
+    ],
+    "expected": [
+     0.025000000000000022,
+     95.0
+    ],
+    "doc_text_present": true,
+    "ok": true
+   },
+   {
+    "id": "edge_seeds",
+    "doc": "excludes 0 in about half of the seeds with both mask sources (98 of 200 further seeds with GT masks and 109 of 200 with the chain's masks; 6 of 20 and 7 of 20 in the first 20 seeds)",
+    "value": [
+     "0",
+     "98",
+     "200",
+     "109",
+     "200",
+     "6",
+     "20",
+     "7",
+     "20",
+     "20"
+    ],
+    "expected": [
+     0,
+     98,
+     200,
+     109,
+     200,
+     6,
+     20,
+     7,
+     20,
+     20
+    ],
+    "doc_text_present": true,
+    "ok": true
+   },
+   {
+    "id": "edge_about_half",
+    "doc": "excludes 0 in about half of the seeds with both mask sources",
+    "value": [
+     true,
+     true
+    ],
+    "expected": [
+     true,
+     true
+    ],
+    "doc_text_present": true,
+    "ok": true
+   },
+   {
+    "id": "edge_fresh_run_draws",
+    "doc": "a fresh run of 10 000 draws with another seed",
+    "value": [
+     "10 000"
+    ],
+    "expected": [
+     10000
+    ],
+    "doc_text_present": true,
+    "ok": true
+   },
+   {
+    "id": "edge_ge20_not_borderline",
+    "doc": "the 20 mL and above rows are not borderline (their intervals include 0 in all 20 and all 200 seeds)",
+    "value": [
+     [
+      0,
+      0
+     ],
+     20,
+     [
+      0,
+      0
+     ],
+     200
+    ],
+    "expected": [
+     [
+      0,
+      0
+     ],
+     20,
+     [
+      0,
+      0
+     ],
+     200
+    ],
+    "doc_text_present": true,
+    "ok": true
+   },
+   {
+    "id": "edge_registered_stand_5_3",
+    "doc": "The registered verdicts stand as committed; Table 5.8a gives these numbers for C1 - R0, C1 - C2 and C2 - R0 in the four contexts.",
+    "value": true,
+    "expected": true,
+    "doc_text_present": true,
+    "ok": true
+   },
+   {
+    "id": "exposure_listed",
+    "doc": "Of the 28 TEST objects, 27 are listed in `results/mf3d/mesh_exposure.tsv`.",
+    "value": [
+     "28",
+     "27"
+    ],
+    "expected": [
+     28,
+     27
+    ],
+    "doc_text_present": true,
+    "ok": true
+   },
+   {
+    "id": "exposure_built",
+    "doc": "Of those 27, 18 were used as an item in at least one of the three earlier scene sets that were built",
+    "value": [
+     "27",
+     "18"
+    ],
+    "expected": [
+     27,
+     18
+    ],
+    "doc_text_present": true,
+    "ok": true
+   },
+   {
+    "id": "exposure_set_sizes",
+    "doc": "`in_dev21`, the older development set of 21 plates; `in_val95`, the validation set of 95 scenes",
+    "value": [
+     "21",
+     "95"
+    ],
+    "expected": [
+     21,
+     95
+    ],
+    "doc_text_present": true,
+    "ok": true
+   },
+   {
+    "id": "exposure_with_plan",
+    "doc": "and 26 if the train development plan is counted as well (`in_train150_plan`, the 150 train scenes planned in `results/traindev/selection.json`",
+    "value": [
+     "26",
+     "150"
+    ],
+    "expected": [
+     26,
+     150
+    ],
+    "doc_text_present": true,
+    "ok": true
+   },
+   {
+    "id": "train_plan_size",
+    "doc": "the 150 train scenes planned in `results/traindev/selection.json`",
+    "value": [
+     150,
+     150
+    ],
+    "expected": [
+     150,
+     150
+    ],
+    "doc_text_present": true,
+    "ok": true
+   },
+   {
+    "id": "exposure_plan_only",
+    "doc": "8 of the 27 are in the plan only",
+    "value": [
+     "8",
+     "27"
+    ],
+    "expected": [
+     8,
+     27
+    ],
+    "doc_text_present": true,
+    "ok": true
+   },
+   {
+    "id": "train_dev_no_arm",
+    "doc": "on which `docs/TRAIN_DEV.md` records that no pipeline arm had been run",
+    "value": true,
+    "expected": true,
+    "doc_text_present": true,
+    "ok": true
+   },
+   {
+    "id": "plain_reading",
+    "doc": "scores about 7 points below the shipped gate R0 over all items (-6.8 with GT masks and -6.7 with the chain's masks, in percentage points of APE)",
+    "value": [
+     "7",
+     "-6.8",
+     "-6.7"
+    ],
+    "expected": [
+     7,
+     -6.828584805160819,
+     -6.7114879293810805
+    ],
+    "doc_text_present": true,
+    "ok": true
+   },
+   {
+    "id": "plain_reading_rounds_to_7",
+    "doc": "scores about 7 points below the shipped gate R0",
+    "value": [
+     7,
+     7
+    ],
+    "expected": [
+     7,
+     7
+    ],
+    "doc_text_present": true,
+    "ok": true
+   },
+   {
+    "id": "plain_reading_95",
+    "doc": "which is at the edge of the 95 % threshold with both mask sources",
+    "value": [
+     "95"
+    ],
+    "expected": [
+     95.0
+    ],
+    "doc_text_present": true,
+    "ok": true
+   },
+   {
+    "id": "plain_reading_not_established",
+    "doc": "the registered statement (b) is not established",
+    "value": [
+     true,
+     true
+    ],
+    "expected": [
+     true,
+     true
+    ],
+    "doc_text_present": true,
+    "ok": true
+   },
+   {
+    "id": "indep_imports",
+    "doc": "uses the standard library, numpy and pandas only and imports none of `eval.voldial_test`, `eval.voldial_stats`, `eval.voldial_r2a`, `eval.voldial_r2b`, `eval.voldial_score` and `tools.voldial_test_run`",
+    "value": [
+     [],
+     [],
+     []
+    ],
+    "expected": [
+     [],
+     [],
+     []
+    ],
+    "doc_text_present": true,
+    "ok": true
+   },
+   {
+    "id": "indep_mutants",
+    "doc": "catches 13 of 13 deliberately broken copies of the tool",
+    "value": [
+     "13",
+     "13"
+    ],
+    "expected": [
+     13,
+     13
+    ],
+    "doc_text_present": true,
+    "ok": true
+   },
+   {
+    "id": "indep_mutants_none_survived",
+    "doc": "(`results/voldial/test/indep/mutation_check.json`)",
+    "value": [],
+    "expected": [],
+    "doc_text_present": true,
+    "ok": true
+   },
+   {
+    "id": "indep_commit",
+    "doc": "committed in `a6171f95` (directory `results/voldial/test/indep/`)",
+    "value": [
+     "a6171f95",
+     "a6171f95"
+    ],
+    "expected": [
+     "a6171f95",
+     "a6171f95"
+    ],
+    "doc_text_present": true,
+    "ok": true
+   },
+   {
+    "id": "indep_commit_touches_only_its_files",
+    "doc": "The check only reports: it changed no result file, no scorer file and nothing in this document",
+    "value": [],
+    "expected": [],
+    "doc_text_present": true,
+    "ok": true
+   },
+   {
+    "id": "indep_no_disagreements",
+    "doc": "its list of disagreements is empty",
+    "value": [],
+    "expected": [],
+    "doc_text_present": true,
+    "ok": true
+   },
+   {
+    "id": "indep_section5_counts",
+    "doc": "It also compared 3442 table cells of this section as committed in `6689efcd` and 263 cells of the post hoc tables with its own numbers, and checked 22 prose claims against the files",
+    "value": [
+     "3442",
+     "263",
+     "22"
+    ],
+    "expected": [
+     3442,
+     263,
+     22
+    ],
+    "doc_text_present": true,
+    "ok": true
+   },
+   {
+    "id": "indep_section5_no_mismatch",
+    "doc": "no mismatch (`results/voldial/test/indep/section5_checks.json`)",
+    "value": [
+     [],
+     [],
+     true,
+     true
+    ],
+    "expected": [
+     [],
+     [],
+     true,
+     true
+    ],
+    "doc_text_present": true,
+    "ok": true
+   },
+   {
+    "id": "indep_points",
+    "doc": "of all 208 (arm, sensor, context) rows of `arms.csv`: the largest absolute difference among its two sets of values and `arms.csv` is 2.1e-14, and no value differs by more than 1e-9",
+    "value": [
+     "208",
+     "2.1e-14",
+     "1e-9"
+    ],
+    "expected": [
+     208,
+     2.1316282072803006e-14,
+     1e-09
+    ],
+    "doc_text_present": true,
+    "ok": true
+   },
+   {
+    "id": "indep_points_statistics",
+    "doc": "recomputed n, scenes, categories, the median APE, the signed median, the 90th percentile, the mean, the score and the number of G2 violations",
+    "value": [
+     [
+      "g2_violations",
+      "mean_ape",
+      "median_ape",
+      "n",
+      "n_categories",
+      "n_scenes",
+      "p90_ape",
+      "score",
+      "signed_median"
+     ],
+     [],
+     0,
+     0
+    ],
+    "expected": [
+     [
+      "g2_violations",
+      "mean_ape",
+      "median_ape",
+      "n",
+      "n_categories",
+      "n_scenes",
+      "p90_ape",
+      "score",
+      "signed_median"
+     ],
+     [],
+     0,
+     0
+    ],
+    "doc_text_present": true,
+    "ok": true
+   },
+   {
+    "id": "indep_comparison_points",
+    "doc": "The point differences of the 48 rows of `comparisons.csv` agree to 2.8e-14",
+    "value": [
+     "48",
+     "2.8e-14"
+    ],
+    "expected": [
+     48,
+     2.842170943040401e-14
+    ],
+    "doc_text_present": true,
+    "ok": true
+   },
+   {
+    "id": "indep_comparison_points_no_mismatch",
+    "doc": "(`results/voldial/test/indep/comparison_points_summary.json`)",
+    "value": [
+     [],
+     0
+    ],
+    "expected": [
+     [],
+     0
+    ],
+    "doc_text_present": true,
+    "ok": true
+   },
+   {
+    "id": "indep_seed_and_draws",
+    "doc": "With the registered seed and number of draws (20261206 and 10 000)",
+    "value": [
+     "20261206",
+     "10 000"
+    ],
+    "expected": [
+     20261206,
+     10000
+    ],
+    "doc_text_present": true,
+    "ok": true
+   },
+   {
+    "id": "indep_replay",
+    "doc": "reproduces all 2368 interval ends of `arms.csv` (2080) and `comparisons.csv` (288), largest absolute difference 1.2e-13",
+    "value": [
+     "2368",
+     "2080",
+     "288",
+     "1.2e-13"
+    ],
+    "expected": [
+     2368,
+     2080,
+     288,
+     1.2256862191861728e-13
+    ],
+    "doc_text_present": true,
+    "ok": true
+   },
+   {
+    "id": "indep_replay_no_mismatch",
+    "doc": "the committed intervals are what the registered procedure gives",
+    "value": [
+     0,
+     []
+    ],
+    "expected": [
+     0,
+     []
+    ],
+    "doc_text_present": true,
+    "ok": true
+   },
+   {
+    "id": "indep_exact_counts",
+    "doc": "(352 716 for 11 categories and 92 378 for 10;",
+    "value": [
+     "352 716",
+     "11",
+     "92 378",
+     "10"
+    ],
+    "expected": [
+     352716,
+     11,
+     92378,
+     10
+    ],
+    "doc_text_present": true,
+    "ok": true
+   },
+   {
+    "id": "indep_calibration",
+    "doc": "no committed end is farther than 2.94 Monte-Carlo standard errors from the exact quantile",
+    "value": [
+     "2.94"
+    ],
+    "expected": [
+     2.935818009868999
+    ],
+    "doc_text_present": true,
+    "ok": true
+   },
+   {
+    "id": "indep_calibration_none_beyond_3",
+    "doc": "Its exact bootstrap distribution lists every multiset of drawn categories",
+    "value": [
+     0,
+     2368
+    ],
+    "expected": [
+     0,
+     2368
+    ],
+    "doc_text_present": true,
+    "ok": true
+   },
+   {
+    "id": "indep_statements_follow",
+    "doc": "in all 12 rows (`results/voldial/test/indep/statements_indep.json`)",
+    "value": [
+     "12"
+    ],
+    "expected": [
+     12
+    ],
+    "doc_text_present": true,
+    "ok": true
+   },
+   {
+    "id": "indep_statements_follow_the_rules",
+    "doc": "The committed verdicts of statements (a), (b) and (c) follow from the numbers by the registered rules",
+    "value": [
+     true,
+     true,
+     [
+      "a",
+      "b",
+      "c"
+     ]
+    ],
+    "expected": [
+     true,
+     true,
+     [
+      "a",
+      "b",
+      "c"
+     ]
+    ],
+    "doc_text_present": true,
+    "ok": true
+   },
+   {
+    "id": "seed_sensitivity_rule",
+    "doc": "At B = infinity the upper end of a 95 % interval of the score difference is below 0 only if the exact probability that the difference is at or above 0 is at most the tail of 0.025 that the interval leaves on each side",
+    "value": [
+     "95",
+     "0",
+     "0",
+     "0.025"
+    ],
+    "expected": [
+     95.0,
+     0,
+     0,
+     0.025000000000000022
+    ],
+    "doc_text_present": true,
+    "ok": true
+   },
+   {
+    "id": "seed_sensitivity_draws",
+    "doc": "with 10 000 draws the interval of another seed is close to that rule but not equal to it, which is why a probability near 0.025 leaves the verdict to the seed",
+    "value": [
+     "10 000",
+     "0.025"
+    ],
+    "expected": [
+     10000,
+     0.025000000000000022
+    ],
+    "doc_text_present": true,
+    "ok": true
+   },
+   {
+    "id": "table_caption_seeds",
+    "doc": "the number of 20 other seeds (1 to 20) and of 200 further seeds (1000 to 1199, C1 - R0 only) whose interval of 10 000 draws excludes 0",
+    "value": [
+     "20",
+     "1",
+     "20",
+     "200",
+     "1000",
+     "1199",
+     "10 000",
+     "0"
+    ],
+    "expected": [
+     20,
+     1,
+     20,
+     200,
+     1000,
+     1199,
+     10000,
+     0
+    ],
+    "doc_text_present": true,
+    "ok": true
+   },
+   {
+    "id": "table_caption_exact",
+    "doc": "the exact probability that the score difference is at or above 0 and the exact 95 % interval at B = infinity",
+    "value": [
+     "0",
+     "95"
+    ],
+    "expected": [
+     0,
+     95.0
+    ],
+    "doc_text_present": true,
+    "ok": true
+   },
+   {
+    "id": "reading_exact",
+    "doc": "is 0.02513 with GT masks and 0.02501 with the chain's masks, against the tail of 0.025, and the exact upper ends of the 95 % interval are +0.0031 and +0.0222",
+    "value": [
+     "0.02513",
+     "0.02501",
+     "0.025",
+     "95",
+     "+0.0031",
+     "+0.0222"
+    ],
+    "expected": [
+     0.0251250400646916,
+     0.0250098570407286,
+     0.025000000000000022,
+     95.0,
+     0.0030571224858668,
+     0.0222422655513305
+    ],
+    "doc_text_present": true,
+    "ok": true
+   },
+   {
+    "id": "reading_neither_excludes_0",
+    "doc": "at B = infinity neither interval excludes 0",
+    "value": [
+     true,
+     true,
+     true,
+     true
+    ],
+    "expected": [
+     true,
+     true,
+     true,
+     true
+    ],
+    "doc_text_present": true,
+    "ok": true
+   },
+   {
+    "id": "reading_fresh_run",
+    "doc": "The probability that a fresh run of 10 000 draws excludes 0 is 0.46 to 0.48 with GT masks and 0.49 to 0.51 with the chain's masks",
+    "value": [
+     "10 000",
+     "0",
+     "0.46",
+     "0.48",
+     "0.49",
+     "0.51"
+    ],
+    "expected": [
+     10000,
+     0,
+     0.4594423894282424,
+     0.4849050946618721,
+     0.4887520091717854,
+     0.5142957349121632
+    ],
+    "doc_text_present": true,
+    "ok": true
+   },
+   {
+    "id": "reading_seeds",
+    "doc": "and the seeds agree: 6 of 20 and 7 of 20, 98 of 200 and 109 of 200",
+    "value": [
+     "6",
+     "20",
+     "7",
+     "20",
+     "98",
+     "200",
+     "109",
+     "200"
+    ],
+    "expected": [
+     6,
+     20,
+     7,
+     20,
+     98,
+     200,
+     109,
+     200
+    ],
+    "doc_text_present": true,
+    "ok": true
+   },
+   {
+    "id": "reading_ge20",
+    "doc": "the exact probability is 0.03691 with GT masks and 0.04180 with the chain's masks, and their intervals include 0 in all 20 and all 200 seeds",
+    "value": [
+     "0.03691",
+     "0.04180",
+     "0",
+     "20",
+     "200"
+    ],
+    "expected": [
+     0.0369110261999684,
+     0.0418000409999644,
+     0,
+     20,
+     200
+    ],
+    "doc_text_present": true,
+    "ok": true
+   },
+   {
+    "id": "reading_c1c2_c2r0",
+    "doc": "C1 - C2 (statement (c)) is no statement in all four contexts: its exact interval includes 0 in each, and none of the 20 seeds excludes 0. No interval of C2 - R0 excludes 0 in any of the 20 seeds.",
+    "value": [
+     true,
+     0,
+     0,
+     [
+      20
+     ],
+     4
+    ],
+    "expected": [
+     true,
+     0,
+     0,
+     [
+      20
+     ],
+     4
+    ],
+    "doc_text_present": true,
+    "ok": true
+   },
+   {
+    "id": "sanity_scenes",
+    "doc": "The rows are the 28 TEST scenes in 11 categories of `results/voldial/easy_split_v2.tsv`",
+    "value": [
+     "28",
+     "11"
+    ],
+    "expected": [
+     28,
+     11
+    ],
+    "doc_text_present": true,
+    "ok": true
+   },
+   {
+    "id": "sanity_no_dev_no_dup",
+    "doc": "with no row from a DEV scene and no duplicate row",
+    "value": [
+     [],
+     true,
+     0,
+     [
+      0,
+      0
+     ]
+    ],
+    "expected": [
+     [],
+     true,
+     0,
+     [
+      0,
+      0
+     ]
+    ],
+    "doc_text_present": true,
+    "ok": true
+   },
+   {
+    "id": "sanity_contexts",
+    "doc": "Each of the 24 contexts has exactly one scored item per scene (672 scene-context cells, none with another number of scored rows)",
+    "value": [
+     "24",
+     "672"
+    ],
+    "expected": [
+     24,
+     672
+    ],
+    "doc_text_present": true,
+    "ok": true
+   },
+   {
+    "id": "sanity_one_item_per_cell",
+    "doc": "none with another number of scored rows",
+    "value": [
+     0,
+     [
+      28,
+      28
+     ]
+    ],
+    "expected": [
+     0,
+     [
+      28,
+      28
+     ]
+    ],
+    "doc_text_present": true,
+    "ok": true
+   },
+   {
+    "id": "sanity_loss_rule",
+    "doc": "no item was dropped for a missing arm volume and none was replaced by the stock volume",
+    "value": [
+     0,
+     0
+    ],
+    "expected": [
+     0,
+     0
+    ],
+    "doc_text_present": true,
+    "ok": true
+   },
+   {
+    "id": "sanity_true_volumes",
+    "doc": "equal those of `results/mf3d/easy_objects.tsv` to its 6 decimals (largest absolute difference 4.9e-07 mL)",
+    "value": [
+     "6",
+     "4.9e-07"
+    ],
+    "expected": [
+     6,
+     4.939603215348143e-07
+    ],
+    "doc_text_present": true,
+    "ok": true
+   },
+   {
+    "id": "sanity_true_volumes_identical",
+    "doc": "The true volumes are identical for the two mask sources",
+    "value": [
+     0.0,
+     0.0
+    ],
+    "expected": [
+     0.0,
+     0.0
+    ],
+    "doc_text_present": true,
+    "ok": true
+   },
+   {
+    "id": "sanity_unscored_rows",
+    "doc": "The 35 rows outside every population are chain detections with `n_gt` 0",
+    "value": [
+     "35",
+     "0"
+    ],
+    "expected": [
+     35,
+     0
+    ],
+    "doc_text_present": true,
+    "ok": true
+   },
+   {
+    "id": "sanity_unscored_rows_are_chain",
+    "doc": "The 35 rows outside every population are chain detections",
+    "value": [
+     {
+      "sam": 35
+     },
+     35,
+     {
+      "0": 35
+     }
+    ],
+    "expected": [
+     {
+      "sam": 35
+     },
+     35,
+     {
+      "0": 35
+     }
+    ],
+    "doc_text_present": true,
+    "ok": true
+   },
+   {
+    "id": "sanity_named_food",
+    "doc": "the six scored rows of the chain's masks that carry the item name food all belong to scene s998013 (bell pepper), whose category they carry",
+    "value": [
+     6,
+     {
+      "s998013": [
+       "bell pepper"
+      ]
+     },
+     {
+      "s998013": "bell pepper"
+     }
+    ],
+    "expected": [
+     6,
+     {
+      "s998013": [
+       "bell pepper"
+      ]
+     },
+     {
+      "s998013": "bell pepper"
+     }
+    ],
+    "doc_text_present": true,
+    "ok": true
+   },
+   {
+    "id": "sanity_f7_zero",
+    "doc": "it is exactly 0 mL in three rows of the populations, and the blend floors it at 1 mL",
+    "value": [
+     "0",
+     "1"
+    ],
+    "expected": [
+     0.0,
+     1
+    ],
+    "doc_text_present": true,
+    "ok": true
+   },
+   {
+    "id": "sanity_f7_zero_rows",
+    "doc": "One finding concerns the F7 volume of the chain's masks (`h_only_d2m1_ml`)",
+    "value": [
+     [
+      [
+       "sam",
+       "h_only_d2m1_ml",
+       0.0
+      ]
+     ],
+     3
+    ],
+    "expected": [
+     [
+      [
+       "sam",
+       "h_only_d2m1_ml",
+       0.0
+      ]
+     ],
+     3
+    ],
+    "doc_text_present": true,
+    "ok": true
+   },
+   {
+    "id": "sanity_f7_zero_arm_row",
+    "doc": "In one of the three rows it enters an arm: C5 at T0 for lidar_v3b in scene s998022 (cauliflower, true volume 79.2 mL), where the C5 volume is 17.2 mL, an APE of 78.3 %",
+    "value": [
+     1,
+     "C5",
+     "T0",
+     "v3b",
+     "s998022",
+     "cauliflower",
+     "B",
+     "sam"
+    ],
+    "expected": [
+     1,
+     "C5",
+     "T0",
+     "v3b",
+     "s998022",
+     "cauliflower",
+     "B",
+     "sam"
+    ],
+    "doc_text_present": true,
+    "ok": true
+   },
+   {
+    "id": "sanity_f7_zero_numbers",
+    "doc": "(cauliflower, true volume 79.2 mL), where the C5 volume is 17.2 mL, an APE of 78.3 %",
+    "value": [
+     "79.2",
+     "17.2",
+     "78.3"
+    ],
+    "expected": [
+     79.1890402633078,
+     17.1657567951369,
+     78.32306498720045
+    ],
+    "doc_text_present": true,
+    "ok": true
+   },
+   {
+    "id": "sanity_f7_zero_other_rows",
+    "doc": "the other two (scene s998011, baked potato, T6, both sensors) are on a capture without a C4 or C5 arm and enter no table",
+    "value": [
+     [
+      [
+       "s998011",
+       "baked potato",
+       "T6",
+       "ip"
+      ],
+      [
+       "s998011",
+       "baked potato",
+       "T6",
+       "v3b"
+      ]
+     ],
+     true
+    ],
+    "expected": [
+     [
+      [
+       "s998011",
+       "baked potato",
+       "T6",
+       "ip"
+      ],
+      [
+       "s998011",
+       "baked potato",
+       "T6",
+       "v3b"
+      ]
+     ],
+     true
+    ],
+    "doc_text_present": true,
+    "ok": true
+   },
+   {
+    "id": "sanity_f7_zero_finite",
+    "doc": "A volume of 0 is finite, so it is not a missing volume and the loss rule neither drops nor replaces it",
+    "value": [
+     true,
+     0,
+     0
+    ],
+    "expected": [
+     true,
+     0,
+     0
+    ],
+    "doc_text_present": true,
+    "ok": true
+   },
+   {
+    "id": "indep_order_clean",
+    "doc": "The check found the order of events clean",
+    "value": true,
+    "expected": true,
+    "doc_text_present": true,
+    "ok": true
+   },
+   {
+    "id": "indep_four_sentences",
+    "doc": "The check flagged four sentences of the first version as stronger than, or different from, what the files support",
+    "value": 4,
+    "expected": 4,
+    "doc_text_present": true,
+    "ok": true
+   },
+   {
+    "id": "declared_tail",
+    "doc": "tail of 0.025",
+    "value": [
+     0.025000000000000022,
+     true
+    ],
+    "expected": [
+     0.025,
+     true
     ],
     "doc_text_present": true,
     "ok": true

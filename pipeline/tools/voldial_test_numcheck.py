@@ -11,9 +11,10 @@ It parses the WRITTEN document (not the generator `tools.voldial_test_section5`)
    A table without a marker is reported and fails the check.
 2. The prose (everything that is not a marked block): `tools.voldial_r2a_numcheck.Checker` (the model tool, reused unchanged): every decimal must be a cell of a file named in its paragraph or on the `Sources:` line of its
    subsection, within rounding; an interval `x [lo, hi]` must be the point and the two ends of ONE row; a named file must exist.  The only change is that the (diff, lo, hi) columns of `comparisons.csv` are known as an interval triple.
-   Declared values that are not results (`--allow`, default 0.1: the target of A7 item 5) are listed in the output.
+   Declared values that are not results (`--allow`, default 0.1: the target of A7 item 5; and "tail of 0.025", the tail a 95 % interval leaves on each side, checked against the level of frozen.json) are listed in the output.
 3. Claims about counts and structure: each claim computes its value from the files (pandas / json / git), compares it with the value the text states, and requires that the quoted text is in the section.
-4. Completeness: every table of the section has a marker; every file named in the prose or by a marker exists.
+4. Completeness: every table of the section has a marker; every file named in the prose or by a marker exists.  The marked kind `indep` is Table 5.8a (the seeds and the exact probabilities of the independent check, `results/voldial/test/indep/`);
+   the label "(primary)" of a comparison row is checked against statements.json (statement (b) with `primary` true: GT masks, rung B, T0), not against the column `primary` of comparisons.csv.
 5. Counts in words: every phrase "N items in N scenes and N categories" (and its short forms) must be a context of the arms files, and the caption of a table with a fixed context must state that context's counts.
 
 Writes the full result as JSON (`--out`), prints a short summary, exit 1 if anything fails.  The wording warnings of the model tool (a sentence with better / worse and no interval that excludes 0) are listed, not failures.
@@ -64,6 +65,7 @@ NUM_RE = re.compile(r"(?<![\w.])([+\-])?(\d+(?:\.\d+)?)(?![\w.])")
 POPS = {"all items": "all", "20 mL and above": "ge20"}
 SELF_REF = "results/voldial/test/numcheck_section5.json"
 DECLARED = "target of 0.1"
+DECLARED2 = "tail of 0.025"          # the tail a 95 % interval leaves on each side, (1 - level) / 2 with the level of frozen.json: a declared value of the rule, not a result
 ARM_COLS = ["arm", "label", "items / categories", "score [95 %]", "median ip [95 %]", "median v3b [95 %]", "signed ip / v3b", "p90 ip / v3b", "mean ip / v3b", "G1", "G2 viol."]
 
 
@@ -159,6 +161,8 @@ def k_comparisons(b: Block, root: Path) -> None:
     if not need(head, ["items / categories", "comparison", "difference of scores [95 %]", "ip median difference [95 %]", "v3b median difference [95 %]"], b):
         return
     A = pd.read_csv(root / b.params["arms"])
+    S = json.loads((root / b.params["statements"]).read_text())
+    prim = {(x["masks"], x["pop"]) for x in S if x["statement"] == "b" and x.get("primary")}      # the primary statement (b) of A7 item 5: GT masks, both populations
     for row in rows:
         r = dict(zip(head, row))
         rung, cap, pop = ctx_of(r, b.params)
@@ -176,12 +180,63 @@ def k_comparisons(b: Block, root: Path) -> None:
             b.errors.append(f"{where}: n / n_categories not unique in arms.csv for this context")
         else:
             b.cmp(r["items / categories"], [int(nc.iloc[0].n), int(nc.iloc[0].n_categories)], where + " items/categories")
-        b.eq("(primary)" in r["comparison"], bool(c.primary), where + " primary flag")
+        b.eq("(primary)" in r["comparison"], name == "C1-R0" and rung == "B" and cap == "T0" and (b.params["masks"], pop) in prim,
+             where + " label (primary): only the rows of the primary statement (b) in statements.json (GT masks, rung B, T0), not the column `primary` of comparisons.csv")
         cell = r["difference of scores [95 %]"]
         b.eq(cell.endswith("*"), bool(c.hi < 0 or c.lo > 0), where + " star (interval excludes 0)")
         b.cmp(cell.rstrip("*"), [c["diff"], c.lo, c.hi], where + " diff", signed=True)
         b.cmp(r["ip median difference [95 %]"], [c.diff_ip, c.diff_ip_lo, c.diff_ip_hi], where + " ip", signed=True)
         b.cmp(r["v3b median difference [95 %]"], [c.diff_v3b, c.diff_v3b_lo, c.diff_v3b_hi], where + " v3b", signed=True)
+
+
+INDEP_COLS = ["comparison", "masks", "population", "items / categories", "difference of scores [committed 95 %]", "20 seeds: intervals excluding 0", "200 further seeds: intervals excluding 0",
+              "exact P(difference >= 0)", "exact 95 % interval (B = infinity)"]
+
+
+def k_indep(b: Block, root: Path) -> None:
+    """Table 5.8a: the committed interval (comparisons.csv), the seeds whose interval excludes 0 (comparisons_spread.csv and, recounted, comparisons_seeds.csv for 20 seeds; many_seeds_c1_r0.csv for 200 further seeds of C1 - R0),
+    the exact probability and the exact interval (exact_comparisons.csv), items and categories (arms.csv); the table must hold the 12 rows of C1 - R0, C1 - C2 and C2 - R0 in the four contexts, once each."""
+    EX, SP, SEEDS, MANY = (pd.read_csv(root / b.params[k]) for k in ("exact", "spread", "seeds", "many"))
+    C, A = pd.read_csv(root / b.params["comparisons"]), pd.read_csv(root / b.params["arms"])
+    head, rows = parse_table(b.body)
+    if not need(head, INDEP_COLS, b):
+        return
+    masks_of = {"GT masks": "gt", "the chain's masks": "sam"}
+    want = {(n, m, p) for n in ("C1-R0", "C1-C2", "C2-R0") for m in ("gt", "sam") for p in ("all", "ge20")}
+    seen = []
+    for row in rows:
+        r = dict(zip(head, row))
+        name, masks, pop = r["comparison"].replace(" ", ""), masks_of.get(r["masks"]), POPS.get(r["population"])
+        where = f"{masks}/B/T0/{pop}/{name}"
+        if (name, masks, pop) not in want:
+            b.errors.append(f"{where}: not a row of the table")
+            continue
+        seen.append((name, masks, pop))
+        c = C[(C.masks == masks) & (C.rung == "B") & (C.capture == "T0") & (C["pop"] == pop) & (C.name == name)]
+        e = EX[(EX.masks == masks) & (EX.rung == "B") & (EX["pop"] == pop) & (EX.name == name)]
+        q = SP[(SP.masks == masks) & (SP.rung == "B") & (SP["pop"] == pop) & (SP.name == name)]
+        sd = SEEDS[(SEEDS.masks == masks) & (SEEDS.rung == "B") & (SEEDS.capture == "T0") & (SEEDS["pop"] == pop) & (SEEDS.name == name)]
+        nc = sel(A, masks, "B", "T0", pop)[["n", "n_categories"]].drop_duplicates()
+        if len(c) != 1 or len(e) != 1 or len(q) != 1 or len(nc) != 1 or len(sd) == 0:
+            b.errors.append(f"{where}: rows in comparisons.csv {len(c)}, exact {len(e)}, spread {len(q)}, seeds {len(sd)}, counts {len(nc)}")
+            continue
+        c, e, q = c.iloc[0], e.iloc[0], q.iloc[0]
+        b.rows += 1
+        b.cmp(r["items / categories"], [int(nc.iloc[0].n), int(nc.iloc[0].n_categories)], where + " items/categories")
+        b.cmp(r["difference of scores [committed 95 %]"], [c["diff"], c.lo, c.hi], where + " committed interval", signed=True)
+        recount = [int(sd.excludes0.astype(bool).sum()), int(sd.seed.nunique())]
+        if recount != [int(q.seeds_excluding_0), int(q.n_seeds)]:
+            b.errors.append(f"{where}: comparisons_spread.csv says {[int(q.seeds_excluding_0), int(q.n_seeds)]} seeds, comparisons_seeds.csv recounts {recount}")
+        b.cmp(r["20 seeds: intervals excluding 0"], [int(q.seeds_excluding_0), int(q.n_seeds)], where + " 20 seeds")
+        if name == "C1-R0":
+            m = MANY[(MANY.masks == masks) & (MANY.rung == "B") & (MANY["pop"] == pop) & (MANY.name == name)]
+            b.cmp(r["200 further seeds: intervals excluding 0"], [int(((m.hi < 0) | (m.lo > 0)).sum()), int(m.seed.nunique())], where + " 200 seeds")
+        else:
+            b.eq(r["200 further seeds: intervals excluding 0"], "not run", where + " 200 seeds")
+        b.cmp(r["exact P(difference >= 0)"], [e.P_diff_ge0], where + " exact P")
+        b.cmp(r["exact 95 % interval (B = infinity)"], [e.exact_lo, e.exact_hi], where + " exact interval", signed=True)
+    if sorted(seen) != sorted(want):
+        b.errors.append(f"the rows of the table {sorted(seen)} are not the 12 expected rows once each")
 
 
 def k_devtest(b: Block, root: Path) -> None:
@@ -341,7 +396,7 @@ def k_posthoc_top(b: Block, root: Path) -> None:
 
 
 KINDS = {"arms": k_arms, "comparisons": k_comparisons, "devtest": k_devtest, "gates": k_gates, "statements": k_statements, "verbatim": k_verbatim,
-         "posthoc_categories": k_posthoc_categories, "posthoc_top": k_posthoc_top}
+         "posthoc_categories": k_posthoc_categories, "posthoc_top": k_posthoc_top, "indep": k_indep}
 
 
 # ----------------------------------------------------------------------------------------------------------- the document
@@ -495,8 +550,8 @@ def claims(root: Path, section: str) -> dict:
     dclaim("prose_c1_r0_gt", "with GT masks the interval of C1 - R0 includes 0, for all items (28 items in 11 categories: -6.8 [-10.3, +0.1]) and for 20 mL and above (24 items in 10 categories: -9.1 [-10.3, +1.0]), "
            "so statement (b) is not made on TEST with GT masks (the scorer prints \"does not hold\"); the upper end for all items is +0.066", diff3("gt", "all", "C1-R0") + diff3("gt", "ge20", "C1-R0") + [diff3("gt", "all", "C1-R0")[2]], True)
     dclaim("prose_c1_r0_sam", "With the chain's masks the interval excludes 0 for all items (-6.7 [-10.3, -0.1]) and includes 0 for 20 mL and above (-7.6 [-10.2, +1.1])", diff3("sam", "all", "C1-R0") + diff3("sam", "ge20", "C1-R0"), True)
-    dclaim("prose_c1_r0_sam_upper_end", "(28 items in 11 categories: -6.7 [-10.3, -0.1]; the upper end is -0.146 in `comparisons.csv`)", diff3("sam", "all", "C1-R0") + [diff3("sam", "all", "C1-R0")[2]], True)
-    dclaim("prose_c1_r0_gt_upper_end", "(rung B, all items, 28 items in 11 categories: the upper end is +0.066)", [diff3("gt", "all", "C1-R0")[2]], True)
+    dclaim("prose_c1_r0_sam_upper_end", "excludes 0 (-6.7 [-10.3, -0.1]; the upper end is -0.146 in `comparisons.csv`)", diff3("sam", "all", "C1-R0") + [diff3("sam", "all", "C1-R0")[2]], True)
+    dclaim("prose_c1_r0_gt_upper_end", "includes 0 (the upper end is +0.066)", [diff3("gt", "all", "C1-R0")[2]], True)
     dclaim("prose_c1_c2_gt_all", "C1 - C2 = +0.2 [-3.4, +3.7] with GT masks over all items", diff3("gt", "all", "C1-C2"), True)
     dclaim("prose_test_dev_c1", "the score of C1 is 10.2 [6.7, 20.3] on TEST (28 items, 11 categories) and 7.0 [4.9, 14.8] on DEV (46 items, 21 categories), and 8.5 [5.1, 14.8] under leave-one-category-out on DEV",
            score3(A, "gt", "all", "C1") + score3(DEV, "gt", "all", "C1") + loco3, False)
@@ -550,7 +605,15 @@ def claims(root: Path, section: str) -> dict:
     M = pd.read_csv(root / "results/mf3d/mesh_exposure.tsv", sep="\t")
     J = X.merge(M, left_on="object", right_on="id", how="left")
     used = J[["in_dev21", "in_val95", "in_train150_plan", "in_sealed285"]].fillna(0).astype(int).sum(axis=1) > 0
-    claim("mesh_exposure_of_test_objects", "Of the 28 TEST objects, 27 are listed in `results/mf3d/mesh_exposure.tsv` and 26 of those were used as an item in at least one of the four earlier scene sets", [len(X), int(J.id.notna().sum()), int(used.sum())], [28, 27, 26])
+    # the exposure of the TEST objects (5.8): listed, in the sets that were built, with the plan counted as well, in the plan only
+    BUILT, PLAN = ["in_dev21", "in_val95", "in_sealed285"], "in_train150_plan"
+    LJ = J[J.id.notna()].copy()
+    for col in BUILT + [PLAN]:
+        LJ[col] = LJ[col].astype(int)
+    n_listed, n_built = len(LJ), int((LJ[BUILT].sum(axis=1) > 0).sum())
+    n_all4, n_plan_only = int((LJ[BUILT + [PLAN]].sum(axis=1) > 0).sum()), int(((LJ[PLAN] > 0) & (LJ[BUILT].sum(axis=1) == 0)).sum())
+    assert n_all4 == int(used.sum()), "the four-set count differs from the first count"
+    colnum = lambda col: int(re.search(r"\d+", col).group(0))        # the number in the name of a set column: in_dev21 -> 21 (older development set of 21 plates), in_val95 -> 95, in_train150_plan -> 150
     frz = json.loads((root / "results/voldial/frozen.json").read_text())
     rc = [ln for ln in (d / "real_cells_arms.md").read_text().splitlines() if ln.startswith("| C") or ln.startswith("| R")]
     g3 = {ln.split("|")[1].strip(): ln.strip().strip("|").split("|")[-1].strip() for ln in rc}
@@ -568,9 +631,12 @@ def claims(root: Path, section: str) -> dict:
     claim("identity_dev_28_checks_1e-14", "compares 28 of its tables with committed round tables (12 required, 16 informative) and they agree to 1e-14",
           [ident["n_checks"], ident["n_required"], ident["n_info"], bool(ident["identity_pass"]), max(c["max_abs_diff"] for c in ident["checks"]) <= 1e-14], [28, 12, 16, True, True])
     claim("comparisons_48_in_8_contexts", "`comparisons.csv` holds 48 score-difference intervals (8 contexts x 6 comparisons", [len(C), C.groupby(["masks", "rung", "capture", "pop"]).ngroups, C.groupby(["masks", "rung", "capture", "pop"]).size().nunique()], [48, 8, 1])
-    ex = C[(C.hi < 0) | (C.lo > 0)]
-    claim("one_interval_excludes_0", "One of the 48 intervals excludes 0: C1 - R0 with the chain's masks, rung B, all items", [len(ex)] + [ex.iloc[0][k] for k in ("masks", "rung", "pop", "name")] if len(ex) == 1 else [len(ex)], [1, "sam", "B", "all", "C1-R0"])
-    claim("none_of_the_other_47", "None of the other 47 does", [len(C) - len(ex), int(((C.hi < 0) | (C.lo > 0))[C.name.isin(["C1-C2", "C3-C1", "C4-C1", "C5-C1"])].sum()), int(((C.hi < 0) | (C.lo > 0))[(C.masks == "gt") & (C.rung == "B") & (C.name == "C1-R0")].sum())], [47, 0, 0])
+    exc = (C.hi < 0) | (C.lo > 0)
+    sam_a, gt_a = C[(C.masks == "sam") & (C.rung == "B") & (C["pop"] == "all") & (C.name == "C1-R0")].iloc[0], C[(C.masks == "gt") & (C.rung == "B") & (C["pop"] == "all") & (C.name == "C1-R0")].iloc[0]
+    claim("committed_all_items_sam_excludes_0", "the interval of C1 - R0 with the chain's masks, rung B, all items (28 items in 11 categories) excludes 0", [bool(sam_a.hi < 0), bool(sam_a.lo < 0)], [True, True])
+    claim("committed_all_items_gt_includes_0", "the interval of C1 - R0 with GT masks, rung B, all items (28 items in 11 categories) includes 0", [bool(gt_a.lo < 0 < gt_a.hi)], [True])
+    four = C.name.isin(["C1-C2", "C3-C1", "C4-C1", "C5-C1"])
+    claim("no_interval_of_the_four_excludes_0", "no interval of C1 - C2, C3 - C1, C4 - C1 or C5 - C1 excludes 0 in any of the eight contexts", [int(exc[four].sum()), int(four.sum()), C.groupby(["masks", "rung", "capture", "pop"]).ngroups], [0, 32, 8])
     claim("per_sensor_excluding_0", "4 of 48 intervals exclude 0 for iphone_v2", [int(((C.diff_ip_hi < 0) | (C.diff_ip_lo > 0)).sum()), int(((C.diff_v3b_hi < 0) | (C.diff_v3b_lo > 0)).sum())], [4, 0])
     v = [s["verdict"] for s in stm]
     claim("statement_verdict_counts", "(a) is \"not met\" in all four rows; (b) \"does not hold\" with GT masks for both populations (the primary statement) and with the chain's masks for 20 mL and above, and \"holds\" with the chain's masks for all items only; (c) is \"no statement\" in all four rows",
@@ -588,6 +654,246 @@ def claims(root: Path, section: str) -> dict:
           [int(bell), [str(c) for c in ape.sort_values("rank").category], [round(float(x), 1) for x in ape.sort_values("rank").true_vol_ml.iloc[[0, 2, 3]]]],
           [3, ["bell pepper", "shrimp", "bell pepper", "bell pepper", "cabbage"], [13.1, 12.7, 21.2]])
     claim("posthoc_ml_range", "true volumes of 79.2 to 218.5 mL", [round(float(ml.true_vol_ml.min()), 1), round(float(ml.true_vol_ml.max()), 1)], [79.2, 218.5])
+    # ====================================================================================================== corrections after the independent check (5.1, 5.3, 5.4, 5.8) and the new subsection 5.8a
+    # every number group of the new text is bound here to a cell of a committed file, to a git fact or to a count recomputed from the files; a snippet must be in the section (min_count times where the same sentence stands in several places)
+    I = root / "results/voldial/test/indep"
+    EXA, SPR, MSE, SDS = (pd.read_csv(I / f) for f in ("exact_comparisons.csv", "comparisons_spread.csv", "many_seeds_c1_r0.csv", "comparisons_seeds.csv"))
+    jl = lambda f: json.loads((I / f).read_text())
+    oe, san, rep, cal, p3s, cps, mut, dis, s5c = (jl(f) for f in ("order_of_events.json", "sanity.json", "replay_summary.json", "calibration_summary.json", "points_three_sources_summary.json",
+                                                                  "comparison_points_summary.json", "mutation_check.json", "disagreements.json", "section5_checks.json"))
+    stin = jl("statements_indep.json")
+    level = frz["endpoints"]["intervals"]["level"]
+    tail, nB, lvl = (1 - level) / 2, meta["B"], round(level * 100, 9)
+    CTX = (("gt", "all"), ("sam", "all"), ("gt", "ge20"), ("sam", "ge20"))
+
+    def exr(masks, pop, name="C1-R0"):
+        return EXA[(EXA.masks == masks) & (EXA.rung == "B") & (EXA["pop"] == pop) & (EXA.name == name)].iloc[0]
+
+    def spr(masks, pop, name="C1-R0"):
+        return SPR[(SPR.masks == masks) & (SPR.rung == "B") & (SPR["pop"] == pop) & (SPR.name == name)].iloc[0]
+
+    def many(masks, pop):
+        m = MSE[(MSE.masks == masks) & (MSE.rung == "B") & (MSE["pop"] == pop) & (MSE.name == "C1-R0")]
+        return int(((m.hi < 0) | (m.lo > 0)).sum()), int(m.seed.nunique())
+
+    def git(*a) -> str:
+        r = subprocess.run(["git", "-C", str(root), *a], capture_output=True, text=True)
+        return r.stdout.strip() if r.returncode == 0 else f"git failed: {r.stderr.strip()[:80]}"
+
+    def ancestor(a, b) -> bool:
+        return subprocess.run(["git", "-C", str(root), "merge-base", "--is-ancestor", a, b], capture_output=True).returncode == 0
+
+    NTOK = re.compile(r"(?<![\w.])([+\-])?(\d{1,3}(?: \d{3})+|\d+)(?:\.(\d+))?(?:[eE]([+\-]?\d+))?(?![\w.])")
+
+    def ntok_ok(sg, ip, fp, ex, x) -> bool:
+        """One written number against a value: an integer is exact (a space groups thousands) and carries no sign; a decimal equals the value rounded to the decimals written (a tie matches both neighbours); a number with an exponent equals it to the digits of its mantissa; a written sign must be the value's sign."""
+        ip = ip.replace(" ", "")
+        if fp is None and ex is None:
+            return (not sg) and float(x).is_integer() and int(float(x)) == int(ip)
+        d = len(fp) if fp else 0
+        v = float(ip + ("." + fp if fp else ""))
+        y = float(x) / (10.0 ** int(ex)) if ex is not None else float(x)
+        half = 0.5 * 10 ** (-d) + 1e-9
+        return abs(y - (-v if sg == "-" else v)) <= half if sg else abs(abs(y) - v) <= half
+
+    def stands(snippet: str, min_count: int, count) -> bool:
+        """The snippet stands in the section exactly `count` times when `count` is given (a sentence repeated in several places must be there in every place and nowhere else), else at least min_count times."""
+        n = norm(section).count(norm(snippet))
+        return n == count if count is not None else n >= min_count
+
+    def nclaim(cid: str, snippet: str, expected: list, min_count: int = 1, count=None) -> None:
+        """Every number of a prose snippet, in order, against the values computed from the files; the snippet must have exactly as many numbers as `expected` and must stand in the section (see `stands`)."""
+        toks = [(m.group(1) or "", m.group(2), m.group(3), m.group(4)) for m in NTOK.finditer(snippet)]
+        present = stands(snippet, min_count, count)
+        ok_val = len(toks) == len(expected) and all(ntok_ok(*t, x) for t, x in zip(toks, expected))
+        out.append({"id": cid, "doc": snippet, "value": [t[0] + t[1] + ("." + t[2] if t[2] else "") + ("e" + t[3] if t[3] else "") for t in toks], "expected": plain(expected), "doc_text_present": bool(present), "ok": bool(present and ok_val)})
+
+    def pclaim(cid: str, snippet: str, value, expected, min_count: int = 1, count=None) -> None:
+        """A claim about a value computed from the files, whose snippet must stand in the section (see `stands`)."""
+        present = stands(snippet, min_count, count)
+        out.append({"id": cid, "doc": snippet, "value": plain(value), "expected": expected, "doc_text_present": bool(present), "ok": bool(present and same(value, expected))})
+
+    sam_a = C[(C.masks == "sam") & (C.rung == "B") & (C["pop"] == "all") & (C.name == "C1-R0")].iloc[0]
+    gt_a = C[(C.masks == "gt") & (C.rung == "B") & (C["pop"] == "all") & (C.name == "C1-R0")].iloc[0]
+    P_gt, P_sam = float(exr("gt", "all").P_diff_ge0), float(exr("sam", "all").P_diff_ge0)
+    s20 = {k: spr(*k) for k in CTX}
+    m200 = {k: many(*k) for k in CTX}
+    c20 = lambda k: [int(s20[k].seeds_excluding_0), int(s20[k].n_seeds)]
+
+    # ---- the heading and 5.1: what rests on the log
+    CT = {h: git("log", "-1", "--format=%cI", h) for h in ("9885bb87", "c2235a71", "67a4433b", "6886ad12", "2ed70548", "77e7ce37")}
+    mt = oe["file_mtimes_supplementary"]
+    first_collect = min(mt["tst_gt_items.csv"], mt["tst_sam_items.csv"])
+    pclaim("heading_window", "for the window from 08:07 to 08:52 CST on 2026-12-05 that statement rests on the session's log and not on git: section 5.1",
+           [CT["6886ad12"][11:16], first_collect[11:16], CT["6886ad12"][:10], first_collect[:10]], ["08:07", "08:52", "2026-12-05", "2026-12-05"])
+    pclaim("window_pointer", "(for the window between the scorer's last commit and the collection of the rows that rests on the session's log and not on git: see \"Order of events\" below)", True, True)
+    pclaim("gates_checked_at_first_run", "(`checked_at` 09:41:10 CST); the first run of the same checks was made at 08:52 CST, before the scorer ran",
+           [gates["checked_at"], "2026-12-05 at 08:52 CST, before the scorer ran" in gates["note"]], ["2026-12-05 09:41:10 CST", True])
+    pclaim("gates_later_repetition", "`gates_before_scoring.json` is a later repetition of the checks (`checked_at` 09:41:10 CST) and says so in its note",
+           [gates["checked_at"], "This file repeats them" in gates["note"] and "after the scoring" in gates["note"]], ["2026-12-05 09:41:10 CST", True])
+    for h, label, t in (("9885bb87", "The freeze", "07:33:49"), ("c2235a71", "the scorer's first commit", "07:43:12"), ("67a4433b", "the TEST cells files", "07:50:02"), ("6886ad12", "the scorer's last commit", "08:07:24"),
+                        ("2ed70548", "the run tool's per-item export of the arm volumes", "08:34:26"), ("77e7ce37", "the scoring commit", "08:57:01")):
+        pclaim(f"git_time_{h}", f"{label} `{h}` at {t}", CT[h], f"2026-12-05T{t}-06:00")
+    pclaim("git_ancestry", "`9885bb87` is an ancestor of `67a4433b` and of `77e7ce37`, and `67a4433b` is an ancestor of `77e7ce37`",
+           [ancestor("9885bb87", "67a4433b"), ancestor("9885bb87", "77e7ce37"), ancestor("67a4433b", "77e7ce37")], [True, True, True])
+    import hashlib
+    blob = subprocess.run(["git", "-C", str(root), "show", "9885bb87:results/voldial/frozen.json"], capture_output=True).stdout
+    pclaim("frozen_byte_identical_and_scorer_history", "`results/voldial/frozen.json` is byte-identical to its state in the freeze commit; `pipeline/eval/voldial_test.py` was changed only by `c2235a71` (its first version) and `6886ad12`",
+           [hashlib.sha256(blob).hexdigest() == hashlib.sha256((root / "results/voldial/frozen.json").read_bytes()).hexdigest() == meta["frozen_sha256"],
+            sorted(git("log", "--format=%h", "--abbrev=8", "77e7ce37", "--", "pipeline/eval/voldial_test.py").split()),
+            git("log", "--diff-filter=A", "--format=%h", "--abbrev=8", "--", "pipeline/eval/voldial_test.py")], [True, ["6886ad12", "c2235a71"], "c2235a71"])
+    watch = ["pipeline/eval/voldial_test.py", "pipeline/tools/voldial_test_run.py", "results/voldial/frozen.json", "results/voldial/easy_split_v2.tsv"] + [f"results/voldial/test/{f}" for f in
+             ("arms.csv", "comparisons.csv", "statements.json", "contexts.json", "per_item.csv", "meta.json", "report.md")]
+    pclaim("nothing_changed_after_scoring", "when the independent check ran, no commit after `77e7ce37` had changed the scorer, the run tool, `results/voldial/frozen.json`, the split table `results/voldial/easy_split_v2.tsv` or a file the scorer wrote",
+           [git("log", "--format=%h", "77e7ce37..a6171f95", "--", *watch).split(), oe["files_changed_after_scoring_commit_in_watch_list"], oe["scoring_outputs_changed_after_scoring"]], [[], [], []])
+    post = [(c["short"], c["time"][11:19]) for c in oe["commits_after_scoring_touching_voldial_paths"]]
+    pclaim("post_scoring_commits", "`d62695ad` at 09:16:23, `01b271e6` at 09:18:24 and `6689efcd` at 09:46:10",
+           [post, [(h, git("log", "-1", "--format=%cI", h)[11:19]) for h in ("d62695ad", "01b271e6", "6689efcd")]],
+           [[("d62695ad", "09:16:23"), ("01b271e6", "09:18:24"), ("6689efcd", "09:46:10")]] * 2)
+    ns = git("diff", "--numstat", "c2235a71", "6886ad12", "--", "pipeline/eval/voldial_test.py").split()
+    nclaim("numstat_6886ad12", "29 lines added and 1 deleted", [int(ns[0]), int(ns[1])])
+    pclaim("done_markers", "done markers at 08:05:46 for tst_sam and 08:07:06 for tst_gt, file times",
+           [mt["tst_sam"]["last_mtime"][11:], mt["tst_gt"]["last_mtime"][11:], "error=0" in mt["tst_sam"]["done_marker"] and "error=0" in mt["tst_gt"]["done_marker"]], ["08:05:46", "08:07:06", True])
+    pclaim("collected_file_times", "before the item rows were collected (08:52:15 and 08:52:20, file times)", [mt["tst_gt_items.csv"][11:], mt["tst_sam_items.csv"][11:]], ["08:52:15", "08:52:20"])
+    pclaim("first_gate_run_time", "the time of the first run of the gate checks (08:52)",
+           ["2026-12-05 at 08:52 CST, before the scorer ran" in gates["note"], first_collect[11:16], first_collect[11:] < "08:53:09"], [True, "08:52", True])
+    le = oe["log_entries"]
+    pclaim("log_entries", "its entries of 07:34 CST, written before any TEST list, scan, cell or row was opened, and of 08:49 CST, which says that no TEST row was opened or scored",
+           [le["freeze_committed"][0].startswith("## 2026-12-05 07:34 CST") and "before any TEST list, scan, cell or row was opened" in le["freeze_committed"][0],
+            le["freeze_finished"][0].startswith("## 2026-12-05 08:49 CST") and "NO TEST row opened or scored" in le["freeze_finished"][0]], [True, True])
+
+    # ---- 5.3, 5.4: the label (primary) and the sentence about the two all-items rows of statement (b)
+    Cp = C[C.primary]
+    pclaim("primary_label_meaning", "(`results/voldial/test/statements.json`: `primary` true for both populations); the column `primary` of `comparisons.csv` is true in all eight C1 - R0 rows (both mask sources, rungs B, P and NP)",
+           [sorted((x["masks"], x["pop"]) for x in stm if x["statement"] == "b" and x["primary"]), len(Cp), sorted(set(zip(Cp.masks, Cp.rung))), sorted(set(Cp.name))],
+           [[("gt", "all"), ("gt", "ge20")], 8, [("gt", "B"), ("gt", "NP"), ("gt", "P"), ("sam", "B")], ["C1-R0"]])
+    pclaim("registered_verdicts_stand_5_4", "These are the registered verdicts and they stand as committed.", [x["verdict"].split(":")[0] for x in stm if x["statement"] == "b"],
+           ["does not hold", "does not hold", "holds", "does not hold"])
+    pclaim("edge_sentence", "The two all-items rows of C1 - R0 (rung B, T0) are one borderline case, not a contrast between the mask sources", True, True, count=3)
+    nclaim("edge_exact_probabilities", "is 0.02513 with GT masks and 0.02501 with the chain's masks", [P_gt, P_sam], count=4)           # the three places of the sentence and the reading of Table 5.8a
+    nclaim("edge_tail", "against the tail of 0.025 that a 95 % interval leaves on each side", [tail, lvl], count=3)
+    nclaim("edge_seeds", "excludes 0 in about half of the seeds with both mask sources (98 of 200 further seeds with GT masks and 109 of 200 with the chain's masks; 6 of 20 and 7 of 20 in the first 20 seeds)",
+           [0, m200[("gt", "all")][0], m200[("gt", "all")][1], m200[("sam", "all")][0], m200[("sam", "all")][1]] + c20(("gt", "all")) + c20(("sam", "all")) + [int(s20[("gt", "all")].n_seeds)], count=3)
+    pclaim("edge_about_half", "excludes 0 in about half of the seeds with both mask sources",             # operational: between 45 % and 55 % of the 200 further seeds, both mask sources
+           [0.45 <= m200[("gt", "all")][0] / m200[("gt", "all")][1] <= 0.55, 0.45 <= m200[("sam", "all")][0] / m200[("sam", "all")][1] <= 0.55], [True, True], count=3)
+    nclaim("edge_fresh_run_draws", "a fresh run of 10 000 draws with another seed", [nB], count=3)
+    pclaim("edge_ge20_not_borderline", "the 20 mL and above rows are not borderline (their intervals include 0 in all 20 and all 200 seeds)",
+           [[int(s20[k].seeds_excluding_0) for k in CTX[2:]], int(s20[CTX[2]].n_seeds), [m200[k][0] for k in CTX[2:]], m200[CTX[2]][1]], [[0, 0], 20, [0, 0], 200], count=3)
+    pclaim("edge_registered_stand_5_3", "The registered verdicts stand as committed; Table 5.8a gives these numbers for C1 - R0, C1 - C2 and C2 - R0 in the four contexts.", True, True)
+
+    # ---- 5.8: the exposure of the TEST objects, the plain reading
+    nclaim("exposure_listed", "Of the 28 TEST objects, 27 are listed in `results/mf3d/mesh_exposure.tsv`.", [len(X), n_listed])
+    nclaim("exposure_built", "Of those 27, 18 were used as an item in at least one of the three earlier scene sets that were built", [n_listed, n_built])
+    nclaim("exposure_set_sizes", "`in_dev21`, the older development set of 21 plates; `in_val95`, the validation set of 95 scenes", [colnum("in_dev21"), colnum("in_val95")])
+    sel_json = json.loads((root / "results/traindev/selection.json").read_text())
+    nclaim("exposure_with_plan", "and 26 if the train development plan is counted as well (`in_train150_plan`, the 150 train scenes planned in `results/traindev/selection.json`", [n_all4, colnum(PLAN)])
+    pclaim("train_plan_size", "the 150 train scenes planned in `results/traindev/selection.json`", [len(sel_json["chosen"]), sel_json["parameters"]["n"]], [150, 150])
+    nclaim("exposure_plan_only", "8 of the 27 are in the plan only", [n_plan_only, n_listed])
+    pclaim("train_dev_no_arm", "on which `docs/TRAIN_DEV.md` records that no pipeline arm had been run", "No pipeline arm has been run on these scenes" in (root / "docs/TRAIN_DEV.md").read_text(), True)
+    nclaim("plain_reading", "scores about 7 points below the shipped gate R0 over all items (-6.8 with GT masks and -6.7 with the chain's masks, in percentage points of APE)", [7, gt_a["diff"], sam_a["diff"]])
+    pclaim("plain_reading_rounds_to_7", "scores about 7 points below the shipped gate R0", [round(-gt_a["diff"]), round(-sam_a["diff"])], [7, 7])
+    nclaim("plain_reading_95", "which is at the edge of the 95 % threshold with both mask sources", [lvl])
+    pclaim("plain_reading_not_established", "the registered statement (b) is not established", [x["verdict"].startswith("does not hold") for x in stm if x["statement"] == "b" and x["masks"] == "gt"], [True, True])
+
+    # ---- 5.8a
+    import ast, sys
+    imp = set()
+    for node in ast.walk(ast.parse((root / "pipeline/tools/voldial_test_indep.py").read_text())):
+        if isinstance(node, ast.Import):
+            imp |= {a.name for a in node.names}
+        elif isinstance(node, ast.ImportFrom) and node.level == 0 and node.module:
+            imp |= {node.module} | {f"{node.module}.{a.name}" for a in node.names}
+    tops = {n.split(".")[0] for n in imp}
+    forbidden = {"eval.voldial_test", "eval.voldial_stats", "eval.voldial_r2a", "eval.voldial_r2b", "eval.voldial_score", "tools.voldial_test_run"}
+    pclaim("indep_imports", "uses the standard library, numpy and pandas only and imports none of `eval.voldial_test`, `eval.voldial_stats`, `eval.voldial_r2a`, `eval.voldial_r2b`, `eval.voldial_score` and `tools.voldial_test_run`",
+           [sorted(tops - set(sys.stdlib_module_names) - {"numpy", "pandas"}), sorted(imp & forbidden), sorted(tops & {"eval", "tools"})], [[], [], []])
+    nclaim("indep_mutants", "catches 13 of 13 deliberately broken copies of the tool", [mut["caught"], mut["mutants"]])
+    pclaim("indep_mutants_none_survived", "(`results/voldial/test/indep/mutation_check.json`)", mut["survived"], [])
+    pclaim("indep_commit", "committed in `a6171f95` (directory `results/voldial/test/indep/`)",
+           [git("log", "--diff-filter=A", "--format=%h", "--abbrev=8", "--", "results/voldial/test/indep/indep_report.md"), git("log", "--diff-filter=A", "--format=%h", "--abbrev=8", "--", "pipeline/tools/voldial_test_indep.py")], ["a6171f95", "a6171f95"])
+    touched = git("show", "--name-only", "--format=", "a6171f95").split()
+    pclaim("indep_commit_touches_only_its_files", "The check only reports: it changed no result file, no scorer file and nothing in this document",
+           sorted(f for f in touched if not (f.startswith("results/voldial/test/indep/") or f in ("pipeline/tools/voldial_test_indep.py", "pipeline/tests/test_voldial_test_indep.py"))), [])
+    pclaim("indep_no_disagreements", "its list of disagreements is empty", dis["disagreements"], [])
+    nclaim("indep_section5_counts", "It also compared 3442 table cells of this section as committed in `6689efcd` and 263 cells of the post hoc tables with its own numbers, and checked 22 prose claims against the files",
+           [s5c["tables"]["cells_compared"], s5c["posthoc"]["cells_compared"], len(s5c["claims"])])
+    pclaim("indep_section5_no_mismatch", "no mismatch (`results/voldial/test/indep/section5_checks.json`)", [s5c["tables"]["mismatches"], s5c["posthoc"]["mismatches"], all(c["agree"] for c in s5c["claims"]), s5c["doc_commit_of_the_file"].startswith("6689efcd")],
+           [[], [], True, True])
+    nclaim("indep_points", "of all 208 (arm, sensor, context) rows of `arms.csv`: the largest absolute difference among its two sets of values and `arms.csv` is 2.1e-14, and no value differs by more than 1e-9",
+           [p3s["rows_compared"], p3s["max_abs_diff_overall"], p3s["tol"]])
+    pclaim("indep_points_statistics", "recomputed n, scenes, categories, the median APE, the signed median, the 90th percentile, the mean, the score and the number of G2 violations",
+           [sorted({k.split(":")[0] for k in p3s["max_abs_diff"]}), p3s["mismatches"], p3s["unmatched_keys"], p3s["g1_mismatches"]],
+           [["g2_violations", "mean_ape", "median_ape", "n", "n_categories", "n_scenes", "p90_ape", "score", "signed_median"], [], 0, 0])
+    nclaim("indep_comparison_points", "The point differences of the 48 rows of `comparisons.csv` agree to 2.8e-14", [cps["rows"], max(cps["max_abs_diff"].values())])
+    pclaim("indep_comparison_points_no_mismatch", "(`results/voldial/test/indep/comparison_points_summary.json`)", [cps["mismatches"], cps["unmatched"]], [[], 0])
+    nclaim("indep_seed_and_draws", "With the registered seed and number of draws (20261206 and 10 000)", [meta["seed"], nB])
+    nclaim("indep_replay", "reproduces all 2368 interval ends of `arms.csv` (2080) and `comparisons.csv` (288), largest absolute difference 1.2e-13",
+           [rep["ends_compared"], rep["by_table"]["arms.csv"]["ends"], rep["by_table"]["comparisons.csv"]["ends"], rep["max_abs_diff"]])
+    pclaim("indep_replay_no_mismatch", "the committed intervals are what the registered procedure gives", [rep["n_abs_diff_gt_1e-9"], rep["first_mismatches"]], [0, []])
+    kv = EXA.groupby("K").n_count_vectors.first()
+    nclaim("indep_exact_counts", "(352 716 for 11 categories and 92 378 for 10;", [int(kv[11]), 11, int(kv[10]), 10])
+    nclaim("indep_calibration", "no committed end is farther than 2.94 Monte-Carlo standard errors from the exact quantile", [cal["max_abs_z"]])
+    pclaim("indep_calibration_none_beyond_3", "Its exact bootstrap distribution lists every multiset of drawn categories", [cal["n_abs_z_gt_3"], cal["ends_checked"]], [0, 2368])
+    nclaim("indep_statements_follow", "in all 12 rows (`results/voldial/test/indep/statements_indep.json`)", [len(stin)])
+    pclaim("indep_statements_follow_the_rules", "The committed verdicts of statements (a), (b) and (c) follow from the numbers by the registered rules",
+           [all(x["agree"] for x in stin if x["statement"] == "a"), all(x["committed_verdict_follows_the_rule"] for x in stin if x["statement"] in ("b", "c")), sorted(set(x["statement"] for x in stin))], [True, True, ["a", "b", "c"]])
+    nclaim("seed_sensitivity_rule", "At B = infinity the upper end of a 95 % interval of the score difference is below 0 only if the exact probability that the difference is at or above 0 is at most the tail of 0.025 that the interval leaves on each side",
+           [lvl, 0, 0, tail])
+    nclaim("seed_sensitivity_draws", "with 10 000 draws the interval of another seed is close to that rule but not equal to it, which is why a probability near 0.025 leaves the verdict to the seed", [nB, tail])
+    nclaim("table_caption_seeds", "the number of 20 other seeds (1 to 20) and of 200 further seeds (1000 to 1199, C1 - R0 only) whose interval of 10 000 draws excludes 0",
+           [int(SDS.seed.nunique()), int(SDS.seed.min()), int(SDS.seed.max()), int(MSE.seed.nunique()), int(MSE.seed.min()), int(MSE.seed.max()), nB, 0])
+    nclaim("table_caption_exact", "the exact probability that the score difference is at or above 0 and the exact 95 % interval at B = infinity", [0, lvl])
+    nclaim("reading_exact", "is 0.02513 with GT masks and 0.02501 with the chain's masks, against the tail of 0.025, and the exact upper ends of the 95 % interval are +0.0031 and +0.0222",
+           [P_gt, P_sam, tail, lvl, exr("gt", "all").exact_hi, exr("sam", "all").exact_hi])
+    pclaim("reading_neither_excludes_0", "at B = infinity neither interval excludes 0", [exr("gt", "all").exact_hi > 0, exr("sam", "all").exact_hi > 0, P_gt > tail, P_sam > tail], [True, True, True, True])
+    nclaim("reading_fresh_run", "The probability that a fresh run of 10 000 draws excludes 0 is 0.46 to 0.48 with GT masks and 0.49 to 0.51 with the chain's masks",
+           [nB, 0, exr("gt", "all").P_improves_B10000_low, exr("gt", "all").P_improves_B10000_high, exr("sam", "all").P_improves_B10000_low, exr("sam", "all").P_improves_B10000_high])
+    nclaim("reading_seeds", "and the seeds agree: 6 of 20 and 7 of 20, 98 of 200 and 109 of 200",
+           c20(("gt", "all")) + c20(("sam", "all")) + [m200[("gt", "all")][0], m200[("gt", "all")][1], m200[("sam", "all")][0], m200[("sam", "all")][1]])
+    nclaim("reading_ge20", "the exact probability is 0.03691 with GT masks and 0.04180 with the chain's masks, and their intervals include 0 in all 20 and all 200 seeds",
+           [exr("gt", "ge20").P_diff_ge0, exr("sam", "ge20").P_diff_ge0, 0, int(s20[CTX[2]].n_seeds), m200[CTX[2]][1]])
+    c1c2, c2r0 = [exr(m, p, "C1-C2") for m, p in CTX], [spr(m, p, "C2-R0") for m, p in CTX]
+    pclaim("reading_c1c2_c2r0", "C1 - C2 (statement (c)) is no statement in all four contexts: its exact interval includes 0 in each, and none of the 20 seeds excludes 0. No interval of C2 - R0 excludes 0 in any of the 20 seeds.",
+           [all(r.exact_lo < 0 < r.exact_hi for r in c1c2), sum(int(spr(m, p, "C1-C2").seeds_excluding_0) for m, p in CTX), sum(int(r.seeds_excluding_0) for r in c2r0), sorted({int(spr(m, p, "C1-C2").n_seeds) for m, p in CTX}),
+            sum(1 for x in stm if x["statement"] == "c" and x["verdict"].startswith("no statement"))], [True, 0, 0, [20], 4])
+    # row sanity (sanity.json)
+    nclaim("sanity_scenes", "The rows are the 28 TEST scenes in 11 categories of `results/voldial/easy_split_v2.tsv`", [san["scenes"]["scenes"], san["scenes"]["categories"]])
+    pclaim("sanity_no_dev_no_dup", "with no row from a DEV scene and no duplicate row", [san["failures"], san["scenes"]["scenes_equal_the_TEST_scenes_of_the_split_file"], san["not_test_scenes"]["rows_with_scene_not_TEST_in_split_file"], list(san["duplicates"].values())],
+           [[], True, 0, [0, 0]])
+    o1 = san["one_scored_item_per_scene_and_context"]
+    nclaim("sanity_contexts", "Each of the 24 contexts has exactly one scored item per scene (672 scene-context cells, none with another number of scored rows)", [o1["contexts(masks x rung x capture x sensor)"], o1["scene_context_cells"]])
+    pclaim("sanity_one_item_per_cell", "none with another number of scored rows", [o1["cells_with_other_than_one_scored_row"], o1["scenes_per_context_min_max"]], [0, [28, 28]])
+    pclaim("sanity_loss_rule", "no item was dropped for a missing arm volume and none was replaced by the stock volume", [san["loss_rule_in_my_contexts"]["items_dropped_for_a_missing_arm_volume"], san["loss_rule_in_my_contexts"]["rows_with_plane_or_carve_replaced_by_stock"]], [0, 0])
+    eo = pd.read_csv(root / "results/mf3d/easy_objects.tsv", sep="\t", dtype=str)
+    dec = int(eo["volume_ml"].dropna().map(lambda v: len(v.split(".")[1]) if "." in v else 0).max())
+    nclaim("sanity_true_volumes", "equal those of `results/mf3d/easy_objects.tsv` to its 6 decimals (largest absolute difference 4.9e-07 mL)", [dec, san["true_volumes"]["max_abs_diff_vs_easy_objects_volume_ml"]])
+    pclaim("sanity_true_volumes_identical", "The true volumes are identical for the two mask sources", [san["true_volumes"]["max_abs_diff_GT_vs_SAM_per_scene"], san["true_volumes"]["max_spread_within_a_scene_over_all_GT_rows"]], [0.0, 0.0])
+    ro = san["rows_outside_every_population"]
+    nclaim("sanity_unscored_rows", "The 35 rows outside every population are chain detections with `n_gt` 0", [ro["rows"], int(next(iter(ro["n_gt_values"])))])
+    pclaim("sanity_unscored_rows_are_chain", "The 35 rows outside every population are chain detections", [ro["masks"], ro["scored_false"], ro["n_gt_values"]], [{"sam": 35}, 35, {"0": 35}])
+    fn = san["rows_named_food"]
+    pclaim("sanity_named_food", "the six scored rows of the chain's masks that carry the item name food all belong to scene s998013 (bell pepper), whose category they carry",
+           [fn["scored_rows_in_populations"], fn["category_column_by_scene_of_the_scored_ones"], fn["scene_category_by_scene_of_the_scored_ones"]],
+           [6, {"s998013": ["bell pepper"]}, {"s998013": "bell pepper"}])
+    z = san["f7_volume_at_or_below_zero_in_the_populations"]
+    nclaim("sanity_f7_zero", "it is exactly 0 mL in three rows of the populations, and the blend floors it at 1 mL",
+           [z[0]["value"], int(re.search(r"at (\d+) mL", z[0]["note"]).group(1))])
+    pclaim("sanity_f7_zero_rows", "One finding concerns the F7 volume of the chain's masks (`h_only_d2m1_ml`)", [sorted({(r["masks"], r["column"], r["value"]) for r in z}), len(z)], [[("sam", "h_only_d2m1_ml", 0.0)], 3])
+    arm_rows = [r for r in z if "arm" in r]
+    pclaim("sanity_f7_zero_arm_row", "In one of the three rows it enters an arm: C5 at T0 for lidar_v3b in scene s998022 (cauliflower, true volume 79.2 mL), where the C5 volume is 17.2 mL, an APE of 78.3 %",
+           [len(arm_rows), arm_rows[0]["arm"], arm_rows[0]["capture"], arm_rows[0]["sensor"], arm_rows[0]["scene"], arm_rows[0]["category"], arm_rows[0]["rung"], arm_rows[0]["masks"]], [1, "C5", "T0", "v3b", "s998022", "cauliflower", "B", "sam"])
+    nclaim("sanity_f7_zero_numbers", "(cauliflower, true volume 79.2 mL), where the C5 volume is 17.2 mL, an APE of 78.3 %", [arm_rows[0]["true_vol_ml"], arm_rows[0]["arm_volume_ml"], arm_rows[0]["arm_ape"]])
+    other = [r for r in z if "arm" not in r]
+    pclaim("sanity_f7_zero_other_rows", "the other two (scene s998011, baked potato, T6, both sensors) are on a capture without a C4 or C5 arm and enter no table",
+           [sorted((r["scene"], r["category"], r["capture"], r["sensor"]) for r in other), all("no effect on any table" in r["note"] for r in other)],
+           [[("s998011", "baked potato", "T6", "ip"), ("s998011", "baked potato", "T6", "v3b")], True])
+    pclaim("sanity_f7_zero_finite", "A volume of 0 is finite, so it is not a missing volume and the loss rule neither drops nor replaces it",
+           ["finite, so not dropped" in z[0]["note"], san["loss_rule_in_my_contexts"]["items_dropped_for_a_missing_arm_volume"], san["loss_rule_in_my_contexts"]["rows_with_plane_or_carve_replaced_by_stock"]], [True, 0, 0])
+    rpt = (I / "indep_report.md").read_text()
+    sec5 = rpt[rpt.index("## 5. Section 5 of docs/VOL_DIAL.md"):rpt.index("## 6. Row sanity")]
+    pclaim("indep_order_clean", "The check found the order of events clean", "**Verdict: clean.**" in rpt, True)
+    pclaim("indep_four_sentences", "The check flagged four sentences of the first version as stronger than, or different from, what the files support", len(re.findall(r"^\d\. \*\*", sec5, flags=re.M)), 4)
+    pclaim("declared_tail", "tail of 0.025", [tail, section.count(DECLARED2) >= 5], [0.025, True])
     return {"checked": len(out), "verified": sum(1 for c in out if c["ok"]), "failed": [c for c in out if not c["ok"]], "all": out}
 
 
@@ -623,6 +929,8 @@ def main(argv=None) -> None:
     prose = "\n".join(ln.replace(SELF_REF, "the number-check output") for i, ln in enumerate(lines) if i not in consumed)
     declared = prose.count(DECLARED)          # the target of A7 item 5 is a declared value, not a result: masked here, counted, and checked against statements.json by a claim
     prose = prose.replace(DECLARED, "target of D")
+    declared2 = prose.count(DECLARED2)
+    prose = prose.replace(DECLARED2, "tail of D")
     ck = R.Checker(a.root, a.base)
     pr = ck.check_doc(prose, a.allow)
     # every file named in the prose (a `Sources:` line included) or by a marker must exist: the model tool only resolves the names of units that contain decimals
@@ -630,7 +938,7 @@ def main(argv=None) -> None:
     for ln in prose.splitlines():
         named += R.named_files(ln)
     for b in blocks:
-        named += [v for k, v in b.params.items() if k in ("file", "json", "dev", "test")]
+        named += [v for k, v in b.params.items() if k in ("file", "json", "dev", "test", "arms", "statements", "exact", "spread", "seeds", "many", "comparisons")]
     unresolved_named = []
     for n in dict.fromkeys(named):
         r = R.resolve(n, a.root, a.base)
@@ -648,7 +956,7 @@ def main(argv=None) -> None:
                        "prose_decimals_checked": pr["numbers_checked"], "prose_not_found": pr["not_found_count"], "prose_units_without_source": len(pr["units_without_source"]), "prose_unresolved_files": len(pr["unresolved_files"]) + len(unresolved_named), "files_named_in_section": len(set(named)),
                        "claims_checked": cl["checked"], "claims_verified": cl["verified"], "claims_failed": len(cl["failed"]), "count_phrases_checked": cn["checked"], "count_phrase_errors": len(cn["errors"]), "numbers_checked_total": tab_n + pr["numbers_checked"],
                        "wording_warnings": len(pr["wording_warnings"]), "context_warnings": len(pr["context_warnings"])},
-           "declared_values_masked": {DECLARED: declared}, "unresolved_named_files": unresolved_named, "count_phrases": cn, "blocks": res_blocks, "unmarked_table_lines": unchecked, "prose": pr, "claims": cl}
+           "declared_values_masked": {DECLARED: declared, DECLARED2: declared2}, "unresolved_named_files": unresolved_named, "count_phrases": cn, "blocks": res_blocks, "unmarked_table_lines": unchecked, "prose": pr, "claims": cl}
     if a.out:
         a.out.write_text(json.dumps(out, indent=1, default=str) + "\n")
     print(json.dumps(out["summary"], indent=1))
