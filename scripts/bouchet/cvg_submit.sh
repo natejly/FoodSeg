@@ -13,8 +13,8 @@ OUT=$S/covgap/out/$NAME; MANIFEST=$CVG/results/covgap/sim/inputs/subsets.tsv
 mkdir -p $S/covgap/logs $OUT; touch $S/covgap/STATUS.log
 echo "cells: $(grep -vc '^#' $CELLS) in $CELLS"
 export RUN CELLS KNOBS OUT
-PREPJ=$( export TREE=$CVG CMD="python -u -m eval.covgap_sim_prep --manifest $MANIFEST --cells $CELLS"; sbatch --parsable --export=ALL --job-name=cvg_prep --nice=$NICE --time=01:00:00 $CVG/scripts/bouchet/cvg_job.sbatch )
-RUNJ=$( sbatch --parsable --export=ALL --array=0-$((NTASK-1)) --job-name=cvg_run --nice=$NICE --dependency=afterok:$PREPJ $CVG/scripts/bouchet/cvg_cpu.sbatch )
+PREPJ=$( export TREE=$CVG CMD="python -u -m eval.covgap_sim_prep --manifest $MANIFEST --cells $CELLS --sub-root $S/covgap/sub"; sbatch --parsable --export=ALL --job-name=cvg_prep --nice=$NICE --time=01:00:00 $CVG/scripts/bouchet/cvg_job.sbatch )
+RUNJ=$( sbatch --parsable --export=ALL --array=0-$((NTASK-1)) --job-name=cvg_run --nice=$NICE --dependency=afterok:$PREPJ --kill-on-invalid-dep=yes $CVG/scripts/bouchet/cvg_cpu.sbatch )
 DONEJ=$( export TREE=$RUN CMD="python -u -m eval.voldial_collect --root $OUT --lists $CELLS --mark $NAME"; sbatch --parsable --export=ALL --dependency=afterany:$RUNJ --job-name=cvg_done --nice=500 $CVG/scripts/bouchet/cvg_job.sbatch )
 echo "prep $PREPJ, run $RUNJ (array 0-$((NTASK-1))), done marker job $DONEJ -> $OUT/DONE_$NAME"
 echo "$(date -Is) name=$NAME cvg=$(cat $CVG/COMMIT) run_tree=$(cat $RUN/COMMIT) prep=$PREPJ run=$RUNJ done=$DONEJ cells=$CELLS" >> $S/covgap/JOBS.txt

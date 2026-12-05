@@ -8,8 +8,9 @@
 A cell = (scan, gap G, placement j) as `eval.covgap_subset.grid("real")` gives them for scan A (20261017_212836: gap 0, then 5 gaps x 6 placements every 60 degrees) plus scan B (20261017_213105) as it is.
 Each cell is run in two modes like `eval.szp_real.run_one` / `eval.corrfit_dual_real.run_one` (n = all): volume = auto (the stock gate) and volume = carve (forced), the stored SAM 3 masks with the oracle names of
 `eval.realcheck_run.NAMES`, `run_meal.run(work, masks_dir, nutrition=False, poses='arkit', merge='name', volume=mode)`, learned correction off, with the plane-closing and height captures of
-`eval.szp_run.captures` (pure additions).  The ONLY difference to those runners is the list of frame positions given to `eval.realcheck_run.make_work` (`eval.covgap_subset.subset`).  One BLAS thread per process, one
-process per job; output OUT/runs/<scan>__g<G>_p<j>_<auto|carve>.json (existing files are skipped: resumable).
+`eval.szp_run.captures` (pure additions).  The ONLY difference to those runners is the list of frame positions given to `eval.realcheck_run.make_work` (`eval.covgap_subset.subset`).  One BLAS thread per process; the jobs run in a
+pool of spawn workers that are reused from job to job (each job builds its own work copy and `captures()` restores the wrapped function in a `finally`); output OUT/runs/<scan>__g<G>_p<j>_<auto|carve>.json (existing files are
+skipped: resumable).  `run --stage arcs` refuses to start unless results/covgap/gates/identity_real.json says PASS; `--stage all` runs the gap-0 jobs, checks gate (a) and only then starts the arcs.
 """
 from __future__ import annotations
 
@@ -33,7 +34,7 @@ from eval import covgap_subset as CS
 SCAN_A, SCAN_B = "20261017_212836_scan", "20261017_213105_scan"
 SCANS_ROOT = Path("/home/nate/Thesis/lidarsim_data/real2")
 MASKS_ROOT = Path("/home/nate/data/foodseg_main/tmp_keep/rc/masks_root")
-CELLS_CSV = Path("results/corrfit_real/real_cells.csv")
+CELLS_CSV = Path(__file__).resolve().parents[2] / "results/corrfit_real/real_cells.csv"
 OUT_DIR = Path("results/covgap/real")
 GATE_DIR = Path("results/covgap/gates")
 TOL_ML = 1e-6
@@ -101,19 +102,40 @@ def stage_jobs(stage: str):
     return [(s, g, j, m) for (s, g, j) in pick for m in ("auto", "carve")]
 
 
-def cmd_run(a) -> None:
+def _gate_passed() -> bool:
+    f = GATE_DIR / "identity_real.json"
+    return f.exists() and json.loads(f.read_text()).get("status") == "PASS"
+
+
+def _run_jobs(a, stage: str) -> None:
     import multiprocessing as mp
     from concurrent.futures import ProcessPoolExecutor
     todo = []
-    for s, g, j, m in stage_jobs(a.stage):
+    for s, g, j, m in stage_jobs(stage):
         f = run_path(a.out, s, g, j, m)
         if f.exists() and not (a.retry_errors and "error" in json.loads(f.read_text())):
             continue
         todo.append((s, g, j, m, str(a.scans_root), str(a.masks_from), str(a.out), str(a.work)))
-    print(f"{len(todo)} jobs to run ({a.stage}), {a.workers} workers", flush=True)
+    print(f"{len(todo)} jobs to run ({stage}), {a.workers} workers", flush=True)
+    if not todo:
+        return
     with ProcessPoolExecutor(max_workers=a.workers, mp_context=mp.get_context("spawn")) as ex:
         for line in ex.map(_job, todo):
             print(line, flush=True)
+
+
+def cmd_run(a) -> None:
+    """gate: the gap-0 jobs; arcs: refused unless gate (a) passed; all: gate jobs, gate (a) check, then the arcs."""
+    if a.stage == "gate":
+        _run_jobs(a, "gate")
+        return
+    if a.stage == "all":
+        _run_jobs(a, "gate")
+        if cmd_gate(a) != 0:
+            raise SystemExit("gate (a) did not pass: the arcs are not started")
+    elif not _gate_passed():
+        raise SystemExit(f"{GATE_DIR / 'identity_real.json'} is missing or does not say PASS: run gate (a) first (--stage gate, then the `gate` command)")
+    _run_jobs(a, "arcs")
 
 
 # ------------------------------------------------------------------------------------------------------------------------------ reading runs
@@ -219,8 +241,8 @@ def _mean(x):
 
 def verdict(rows: list[dict], gap: int = 150) -> dict:
     """The mechanical rule of docs/COV_GAP.md 0.8.8 on scan A at `gap`: per food the mean change of plane closing, the mean absolute change of the forced carve, the placement mean of the noise estimate against
-    the full scan's; label 'holds' / 'rejected' / 'partial'."""
-    foods = sorted({r["item"] for r in rows if r["scan"] == SCAN_A[:15]})
+    the full scan's; label 'holds' / 'rejected' / 'partial' (neither), or 'incomplete' when a food or a placement of gap 150 is missing."""
+    foods = sorted({food for (scan, food) in read_committed() if scan == SCAN_A[:15]})           # BOTH foods of the weighed scan, from the committed cells (a food absent from the rows is incomplete, not skipped)
     per = {}
     for food in foods:
         arc = [r for r in rows if r["scan"] == SCAN_A[:15] and r["item"] == food and r["gap_deg"] == gap]
@@ -231,10 +253,10 @@ def verdict(rows: list[dict], gap: int = 150) -> dict:
         per[food] = {"n_placements": len(arc), "plane_change_mean_pts": _mean(dp), "plane_change_min_pts": float(np.min(dp)), "plane_change_max_pts": float(np.max(dp)),
                      "plane_abs_change_mean_pts": _mean(np.abs(dp)), "carve_change_mean_pts": _mean(dc), "carve_abs_change_mean_pts": _mean(np.abs(dc)),
                      "sigma_mean_mm": _mean([r["sigma_mm"] for r in arc]), "sigma_full_mm": full["sigma_mm"], "sigma_shift_mm": _mean([r["sigma_mm"] for r in arc]) - full["sigma_mm"]}
-    ok = len(per) == len(foods) and len(foods) > 0 and all(v["n_placements"] == 6 for v in per.values())
+    ok = len(foods) > 0 and all(f in per and per[f]["n_placements"] == len(CS.placements("real")) for f in foods)
     holds = ok and all(v["plane_change_mean_pts"] <= -7.0 and v["carve_abs_change_mean_pts"] < 3.0 and abs(v["sigma_shift_mm"]) <= 0.5 for v in per.values())
     rejected = ok and all(v["plane_abs_change_mean_pts"] < 3.0 for v in per.values())
-    label = "holds" if holds else "rejected" if rejected else "partial"
+    label = "incomplete" if not ok else "holds" if holds else "rejected" if rejected else "partial"
     return {"gap_deg": gap, "per_food": per, "label": label, "complete": ok}
 
 
@@ -242,7 +264,8 @@ def verdict_sentence(v: dict) -> str:
     p = v["per_food"]
     nums = "; ".join(f"{f}: plane closing {d['plane_change_mean_pts']:+.1f} points (mean of {d['n_placements']} placements, min {d['plane_change_min_pts']:+.1f}, max {d['plane_change_max_pts']:+.1f}), forced carve mean |change| {d['carve_abs_change_mean_pts']:.1f} points, "
                      f"noise estimate {d['sigma_mean_mm']:.2f} mm against {d['sigma_full_mm']:.2f} mm" for f, d in p.items())
-    lab = {"holds": "H1 holds for these scans", "rejected": "H1 is rejected for these scans", "partial": "H1 neither holds nor is rejected for these scans (partial)"}[v["label"]]
+    lab = {"holds": "H1 holds for these scans", "rejected": "H1 is rejected for these scans", "partial": "H1 neither holds nor is rejected for these scans (partial)",
+           "incomplete": "NO VERDICT: cells are missing"}[v["label"]]
     return f"{lab} (rule of docs/COV_GAP.md 0.8.8, scan A, gap {v['gap_deg']} degrees, change against the full scan): {nums}."
 
 
@@ -299,10 +322,11 @@ def to_markdown(rows: list[dict]) -> str:
     return "\n".join(L)
 
 
-def cmd_table(a) -> None:
+def cmd_table(a) -> int:
     committed = read_committed()
     rows = build_rows(a.out, committed)
-    n_cells = len({(r["scan"], r["gap_deg"], r["placement"]) for r in rows})
+    done = {(r["scan"], r["gap_deg"], r["placement"]) for r in rows}
+    n_cells = len(done)
     if not rows:
         raise SystemExit("no complete cell under " + str(a.out))
     cols = list(rows[0].keys())
@@ -311,8 +335,24 @@ def cmd_table(a) -> None:
         w.writeheader()
         w.writerows(rows)
     (Path(a.out) / "real_arcs.md").write_text(to_markdown(rows))
-    (Path(a.out) / "verdict.json").write_text(json.dumps(verdict(rows), indent=1))
-    print(f"{len(rows)} item rows in {n_cells} cells of {len(cells())}; verdict:", verdict(rows)["label"])
+    v = verdict(rows)
+    (Path(a.out) / "verdict.json").write_text(json.dumps(v, indent=1))
+    import platform
+    import scipy
+    prov = {"env": {"python": platform.python_version(), "numpy": np.__version__, "scipy": scipy.__version__, "threads": os.environ.get("OMP_NUM_THREADS")},
+            "code_sha256": {f: CS.sha256_file(Path(__file__).with_name(f)) for f in ("covgap_subset.py", "covgap_real.py")}, "cells_complete": n_cells, "cells_expected": len(cells()),
+            "item_rows": len(rows), "note": "written by `table` in the environment that made the runs (the venv foodseg-cls on the machine that ran `run`); the run files themselves carry no environment"}
+    try:
+        import open3d
+        prov["env"]["open3d"] = open3d.__version__
+    except Exception:                                                                      # noqa: BLE001
+        prov["env"]["open3d"] = None
+    (Path(a.out) / "provenance.json").write_text(json.dumps(prov, indent=1))
+    print(f"{len(rows)} item rows in {n_cells} cells of {len(cells())}; verdict:", v["label"])
+    if n_cells < len(cells()):
+        print(f"INCOMPLETE: {len(cells()) - n_cells} cells have no complete pair of runs", flush=True)
+        return 1
+    return 0
 
 
 def main(argv=None) -> None:
@@ -336,7 +376,7 @@ def main(argv=None) -> None:
     elif a.cmd == "gate":
         raise SystemExit(cmd_gate(a))
     elif a.cmd == "table":
-        cmd_table(a)
+        raise SystemExit(cmd_table(a))
     else:
         for s, g, j in cells():
             print(s, g, j)

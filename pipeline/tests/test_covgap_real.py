@@ -43,7 +43,8 @@ def test_verdict_holds_rejected_partial():
     assert R.verdict(_rows(plane_d=+2.9))["label"] == "rejected"                     # moves by less than 3 points in either direction
     assert R.verdict(_rows(carve_d=3.0))["label"] == "partial"                       # the carve moved by 3 points: the prediction fails on it
     assert R.verdict(_rows(sigma_shift=0.6))["label"] == "partial"                   # noise estimate moved by more than 0.5 mm
-    assert R.verdict(_rows(n=5))["complete"] is False and R.verdict(_rows(n=5))["label"] == "partial"
+    assert R.verdict(_rows(n=5))["complete"] is False and R.verdict(_rows(n=5))["label"] == "incomplete"          # a missing placement is not a verdict
+    assert R.verdict(_rows(foods=("kiwi",)))["label"] == "incomplete"                # a food absent from every placement is not skipped: BOTH foods are needed
     rows = _rows()
     for r in rows:
         if r["item"] == "kiwi" and r["gap_deg"] == 150:
@@ -64,6 +65,19 @@ def test_verdict_uses_mean_and_absolute_change_over_the_placements():
     assert "H1 holds for these scans" in s and "-7.0 points" in s and "kiwi" in s
 
 
+def test_arcs_are_refused_without_a_passing_gate(tmp_path, monkeypatch):
+    import types
+    monkeypatch.setattr(R, "GATE_DIR", tmp_path / "gates")
+    a = types.SimpleNamespace(stage="arcs", out=tmp_path / "out", workers=1, retry_errors=False, scans_root=tmp_path, masks_from=tmp_path, work=tmp_path)
+    with pytest.raises(SystemExit):
+        R.cmd_run(a)                                                                    # no gate file
+    (tmp_path / "gates").mkdir()
+    (tmp_path / "gates" / "identity_real.json").write_text(json.dumps({"status": "STOP"}))
+    with pytest.raises(SystemExit):
+        R.cmd_run(a)                                                                    # a failed gate
+    assert not (tmp_path / "out").exists()
+
+
 def test_markdown_has_no_pipe_inside_a_cell_and_the_verdict_sentence():
     est = {k: 1.0 for k in R.ESTIMATORS}
     rows = []
@@ -80,13 +94,18 @@ def test_markdown_has_no_pipe_inside_a_cell_and_the_verdict_sentence():
                     rows.append(r)
     md = R.to_markdown(rows)
     assert "H1 holds for these scans" in md
-    for line in md.splitlines():
-        if line.startswith("| "):
-            assert "BL|" not in line, line
+    width = None
+    for line in md.splitlines() + [""]:
+        if line.startswith("|"):
+            width = line.count("|") if width is None else width
+            assert line.count("|") == width, line                                      # every row of a table has the header's number of cells: no stray pipe inside a cell
+        else:
+            width = None
 
 
 def test_gate_on_fake_runs(tmp_path, monkeypatch):
     """gate (a) compares the gap-0 runs with the committed all-frame rows: identical -> PASS, 2e-6 mL off -> STOP."""
+    monkeypatch.chdir(Path(__file__).resolve().parents[2])                              # CELLS_CSV is relative to the repo root
     committed = R.read_committed()
     monkeypatch.setattr(R, "GATE_DIR", tmp_path / "gates")
 

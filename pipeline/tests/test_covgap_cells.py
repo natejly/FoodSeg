@@ -80,7 +80,7 @@ def test_manifest_and_cells_on_synthetic_scans(tmp_path):
         CC.manifest_rows(mirror, [{**scans[0], "scene": "s996500"}], ["s996500"], "/sub")
 
 
-def test_prep_builds_idempotently_and_refuses_changed_inputs(tmp_path):
+def test_prep_builds_idempotently_and_refuses_changed_inputs(tmp_path, capsys):
     mirror, scans = fake_world(tmp_path, scenes=("s998000",))              # the mirror holds complete scan directories here, so it doubles as the source tree
     rows = CC.manifest_rows(mirror, scans, ["s998000"], str(tmp_path / "sub"))
     for r in rows:
@@ -89,7 +89,7 @@ def test_prep_builds_idempotently_and_refuses_changed_inputs(tmp_path):
     CC.write_tsv(man, rows, CC.MANIFEST_COLS)
     want = [r for r in rows if int(r["gap_deg"]) == 150]
     VC.write_cells(cells, [VC.Cell("t", "COV", r["subset_dir"], "T0", r["sensor"], "B", "gt", "-", "stock", False, "DEV") for r in want])
-    assert PREP.main(["--manifest", str(man), "--cells", str(cells)]) == 0
+    assert PREP.main(["--manifest", str(man), "--cells", str(cells), "--sub-root", str(tmp_path / "sub")]) == 0
     dirs = sorted({r["subset_dir"] for r in want})
     assert len(dirs) == 2 * 4 and all((Path(d) / CS.MARK).is_file() for d in dirs)
     assert not (tmp_path / "sub" / "g060_p0").exists()                                      # only what the cells point at
@@ -106,7 +106,9 @@ def test_prep_builds_idempotently_and_refuses_changed_inputs(tmp_path):
     src_frames = Path(want[0]["src_dir"]) / "frames.jsonl"
     txt = src_frames.read_text()
     src_frames.write_text(txt.replace('"trackingState": "normal"', '"trackingState":  "normal"', 1))
+    capsys.readouterr()
     assert PREP.main(["--manifest", str(man), "--cells", str(cells)]) == 1
+    assert "sha256" in capsys.readouterr().out
     src_frames.write_text(txt)
     bad = [dict(r) for r in rows]
     for r in bad:
@@ -114,19 +116,31 @@ def test_prep_builds_idempotently_and_refuses_changed_inputs(tmp_path):
             r["kept"] = "0,1,2"
     CC.write_tsv(man, bad, CC.MANIFEST_COLS)
     assert PREP.main(["--manifest", str(man), "--cells", str(cells)]) == 1
+    assert "differ from the manifest" in capsys.readouterr().out
     # cells pointing at a directory that is not in the manifest are refused
     VC.write_cells(cells, [VC.Cell("t", "COV", str(tmp_path / "sub/nowhere/s998000"), "T0", "ip", "B", "gt", "-", "stock", False, "DEV")])
     assert PREP.main(["--manifest", str(man), "--cells", str(cells)]) == 1
+    assert "not in the manifest" in capsys.readouterr().out
+    # a sealed scene and a destination outside --sub-root are refused before anything is read or written
+    sealed = [dict(rows[0], scene="s996500", subset_dir=str(tmp_path / "sub/g150_p0/ip/s996500"))]
+    CC.write_tsv(man, sealed, CC.MANIFEST_COLS)
+    assert PREP.main(["--manifest", str(man)]) == 1 and "sealed" in capsys.readouterr().out
+    outside = [dict(rows[0], subset_dir=str(tmp_path / "elsewhere/s998000"))]
+    CC.write_tsv(man, outside, CC.MANIFEST_COLS)
+    assert PREP.main(["--manifest", str(man), "--sub-root", str(tmp_path / "sub")]) == 1 and not (tmp_path / "elsewhere").exists()
+    assert PREP.sealed_scene("s996000") and PREP.sealed_scene("s997999") and not PREP.sealed_scene("s995999") and not PREP.sealed_scene("s998000") and not PREP.sealed_scene("s99799")
 
 
 def _items(rows):
     cols = ["celltag", "scene", "sensor", "rung", "item_id", "v_stock", "v_carve", "v_plane", "gate_why", "gate_used", "n_frames"]
-    return pd.DataFrame(rows, columns=cols)
+    d = pd.DataFrame(rows, columns=cols)
+    d["true_vol_ml"], d["touch"], d["gt_id"], d["scored"], d["n_gt"] = 100.0, 0.0, 1, True, 1
+    return d
 
 
 def test_gate_b_compare():
     r1 = pd.DataFrame([{"scene": s, "sensor": se, "rung": ru, "item_id": 1, "capture": "T0", "masks": "gt", "knob": "stock", "v_stock": 100.0 + i, "v_carve": 100.0 + i, "v_plane": 90.0 + i,
-                        "gate_why": "24 views, azimuth gap 45 deg, sigma 2.7 mm", "n_frames": 24} for i, (s, se, ru) in enumerate([("s1", "ip", "B"), ("s1", "v3b", "B"), ("s1", "ip", "NP"), ("s1", "v3b", "NP")])])
+                        "gate_why": "24 views, azimuth gap 45 deg, sigma 2.7 mm", "n_frames": 24, "true_vol_ml": 100.0, "touch": 0.0, "gt_id": 1, "scored": True, "n_gt": 1} for i, (s, se, ru) in enumerate([("s1", "ip", "B"), ("s1", "v3b", "B"), ("s1", "ip", "NP"), ("s1", "v3b", "NP")])])
     mk = lambda s, se, ru, d=0.0, nan=False: [f"COV_T0_{se}_{ru}_gt_stock_g000_p0", s, se, ru, 1, np.nan if nan else 100.0 + {"ip|B": 0, "v3b|B": 1, "ip|NP": 2, "v3b|NP": 3}[f"{se}|{ru}"] + d,  # noqa: E731
                                                   100.0 + {"ip|B": 0, "v3b|B": 1, "ip|NP": 2, "v3b|NP": 3}[f"{se}|{ru}"], 90.0 + {"ip|B": 0, "v3b|B": 1, "ip|NP": 2, "v3b|NP": 3}[f"{se}|{ru}"],
                                                   "24 views, azimuth gap 45 deg, sigma 2.7 mm", True, 24]
@@ -142,6 +156,15 @@ def test_gate_b_compare():
     smoke = _items([mk("s1", "ip", "B"), mk("s1", "v3b", "B"), mk("s1", "ip", "NP"), mk("s1", "v3b", "NP"), ["COV_T0_ip_B_gt_stock_g150_p2", "s1", "ip", "B", 1, 50.0, 50.0, 40.0, "9 views < 8", False, 9]])
     res = GS.compare(smoke, r1, expected_rows=4)
     assert res["status"] == "PASS" and len(res["smoke"]) == 1 and res["smoke"][0]["n_frames"] == 9
+    bad_truth = ok.copy()
+    bad_truth.loc[0, "true_vol_ml"] = 100.5                                                      # the ground truth of a row differs from round 1: STOP
+    assert GS.compare(bad_truth, r1, expected_rows=4)["status"] == "STOP"
+    bad_scored = ok.copy()
+    bad_scored.loc[1, "scored"] = False
+    assert GS.compare(bad_scored, r1, expected_rows=4)["status"] == "STOP"
+    bad_gt = ok.copy()
+    bad_gt.loc[2, "gt_id"] = 2
+    assert GS.compare(bad_gt, r1, expected_rows=4)["status"] == "STOP"
     assert GS.parse_tag("COV_T0_ip_B_gt_stock_g000_p0") == {"sensor": "ip", "rung": "B", "gap_deg": 0, "placement": 0}
 
 

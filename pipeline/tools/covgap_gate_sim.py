@@ -4,8 +4,8 @@
                                     [--expected-rows N] [--run-tree-before FILE --run-tree-after FILE]
 
 Input: the items CSV that `eval.voldial_collect` wrote for the batch cvg_gate (cell tags COV_T0_<sensor>_<rung>_gt_stock_g<G>_p<j>).  Gate: every gap-0 row (rungs B and NP, both sensors, the four gate scenes) must equal the row of
-round 1 (`r1_items.csv`: capture T0, GT masks, stock knob set, same scene / sensor / rung / item) in v_stock, v_carve and v_plane to 1e-6 mL (NaN equal NaN), with the same gate string; the number of rows must be the number
-expected (16).  The smoke cells (gap > 0) are listed: error cells, frames used, gate string, finite volumes.  With --run-tree-before / --run-tree-after (sha256 lists of the .py files of the deployed run tree
+round 1 (`r1_items.csv`: capture T0, GT masks, stock knob set, same scene / sensor / rung / item) in v_stock, v_carve and v_plane to 1e-6 mL (NaN equal NaN), with the same gate string and frame count, and in the truth and scoring columns
+(true_vol_ml, touch, gt_id to 1e-9; scored, n_gt equal); the number of rows must be the number expected (16 for the gate batch).  The smoke cells (gap > 0) are listed: error cells, frames used, gate string, finite volumes.  With --run-tree-before / --run-tree-after (sha256 lists of the .py files of the deployed run tree
 $S/voldial/code_387daffa taken before and after the batch) the gate also records that the run path was not modified.
 """
 from __future__ import annotations
@@ -22,6 +22,8 @@ TOL_ML = 1e-6
 TAG = re.compile(r"^COV_T0_(?P<sensor>[a-z0-9]+)_(?P<rung>[A-Z]+)_gt_stock_g(?P<gap>\d+)_p(?P<placement>\d+)$")
 KEYS = ["scene", "sensor", "rung", "item_id"]
 COLS = ["v_stock", "v_carve", "v_plane"]
+TRUTH_COLS = ["true_vol_ml", "touch", "gt_id"]            # compared to 1e-9 (NaN equals NaN): a subset directory whose ground-truth matching degraded would show here
+EXACT_COLS = ["scored", "n_gt"]                           # compared for equality
 
 
 def parse_tag(tag: str) -> dict:
@@ -59,6 +61,12 @@ def compare(items: pd.DataFrame, r1: pd.DataFrame, expected_rows: int = 16) -> d
                                    "abs_diff_ml": 0.0 if (pd.isna(r[c]) and pd.isna(b[c])) else abs(float(r[c]) - float(b[c]))})
             if not ok:
                 out["bad"].append(f"{k} {c}: now {r[c]} round 1 {b[c]}")
+        for c in TRUTH_COLS:
+            if c in r.index and c in b.index and not same(r[c], b[c], 1e-9):
+                out["bad"].append(f"{k} {c}: now {r[c]} round 1 {b[c]}")
+        for c in EXACT_COLS:
+            if c in r.index and c in b.index and str(r[c]) != str(b[c]):
+                out["bad"].append(f"{k} {c}: now {r[c]} round 1 {b[c]}")
         if str(r["gate_why"]) != str(b["gate_why"]):
             out["bad"].append(f"{k} gate string: now {r['gate_why']!r} round 1 {b['gate_why']!r}")
         if int(r["n_frames"]) != int(b["n_frames"]):
@@ -83,7 +91,7 @@ def main(argv=None) -> int:
     ap.add_argument("--run-tree-after", type=Path, default=None)
     a = ap.parse_args(argv)
     items = pd.read_csv(a.items)
-    r1 = pd.read_csv(a.r1_items, usecols=["scene", "sensor", "rung", "item_id", "capture", "masks", "knob", "v_stock", "v_carve", "v_plane", "gate_why", "n_frames"])
+    r1 = pd.read_csv(a.r1_items, usecols=["scene", "sensor", "rung", "item_id", "capture", "masks", "knob", "v_stock", "v_carve", "v_plane", "gate_why", "n_frames", *TRUTH_COLS, *EXACT_COLS])
     res = compare(items, r1, a.expected_rows)
     if a.cells:
         want = [ln.split("\t") for ln in a.cells.read_text().splitlines() if ln.strip() and not ln.startswith("#")]

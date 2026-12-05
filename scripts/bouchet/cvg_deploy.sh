@@ -7,5 +7,5 @@ C=$(git rev-parse --short=8 "${1:-HEAD}")
 S=/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36
 SSH="ssh -o BatchMode=yes -o ControlMaster=no -o ControlPath=$HOME/.ssh/cm/%r@%h:%p"
 git archive "$C" pipeline/eval/__init__.py pipeline/eval/covgap_subset.py pipeline/eval/covgap_sim_prep.py scripts/bouchet/cvg_deploy.sh scripts/bouchet/cvg_submit.sh scripts/bouchet/cvg_cpu.sbatch scripts/bouchet/cvg_job.sbatch results/covgap/sim/inputs \
-  | $SSH bouchet "mkdir -p $S/covgap/logs $S/covgap/out $S/covgap/work && mkdir -p $S/covgap/code_$C && tar -x -C $S/covgap/code_$C && echo $C > $S/covgap/code_$C/COMMIT"
+  | $SSH bouchet "mkdir -p $S/covgap/logs $S/covgap/out $S/covgap/work && test ! -e $S/covgap/code_$C && mkdir -p $S/covgap/code_$C && tar -x -C $S/covgap/code_$C && echo $C > $S/covgap/code_$C/COMMIT"
 echo $S/covgap/code_$C

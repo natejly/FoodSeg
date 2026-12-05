@@ -105,8 +105,8 @@ def cells_from(rows: list[dict], gate: bool = False) -> list[VC.Cell]:
 
 def smoke_cells(rows: list[dict]) -> list[VC.Cell]:
     """Subset smoke cells of the gate batch (docs/COV_GAP.md 0.8.9 is about gap 0; these check the machinery where frames are really dropped): for every gate scene the placement of gap 150 that keeps the fewest
-    frames, rungs B and NP, both sensors (NP needs `eval.lowring_run.check_scan` to pass on a non-trivial `gt_frame_map`); plus, at rung B, the two (scene, placement) of gap 180 that keep the fewest frames
-    (4 to 7 frames: the `<n> views < 8` branch of the gate), both sensors."""
+    frames, rungs B and NP, both sensors (NP needs `eval.lowring_run.check_scan` to pass on a non-trivial `gt_frame_map`; at 4 to 13 kept frames these cells also exercise the `<n> views < 8` and the `gap > 210`
+    branches of the gate); plus, at rung B, the two (scene, placement) of gap 180 that keep the fewest frames (1 to 3 frames: expected error cells, `ValueError('high <= 0')`), both sensors."""
     out = []
     ip = [r for r in rows if r["sensor"] == "ip"]
     for sc in GATE_SCENES:
