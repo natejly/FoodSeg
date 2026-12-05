@@ -16,6 +16,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from eval import szp_collect as SC  # noqa: E402
 from eval import szp_identity as SI  # noqa: E402
+from eval import szp_meta as SM  # noqa: E402
 from eval import szp_real as SR  # noqa: E402
 from eval import szp_run as SZ  # noqa: E402
 from tools import szp_hold as H  # noqa: E402
@@ -367,3 +368,20 @@ def test_mark_writes_done_or_incomplete_and_counts_error_cells(tmp_path):
     st = SC.mark(tmp_path, cells, "main")
     assert not st["missing"] and (tmp_path / "DONE_main").read_text().startswith("DONE cells=3 ok=2 error=1 missing=0") and not (tmp_path / "INCOMPLETE_main").exists()
     SC.main(["--root", str(tmp_path), "--lists", str(cells), "--mark", "main"])
+
+
+def test_meta_join_on_the_committed_summaries_and_the_hold_flag():
+    meta = SM.load_meta(REPO)
+    hold = SM.hold_list(REPO)
+    assert len(hold) == 11 and len({v["family"] for v in meta["A"].values()}) == 27
+    assert meta["A"][("s990000", 1)]["family"] == "Green_Bean+Green_beans"                    # a HOLD family
+    assert meta["C"][("s992200", 1)]["family"] == "Kiwi" and meta["D"][("s901000", 1)]["family"] == "cauliflower"
+    items = pd.DataFrame({"set": ["A", "A", "C", "D", "A"], "scene": ["s990000", "s990000", "s992200", "s901000", "s990000"], "item_id": [1, 2, 1, 1, 99],
+                          "scored": [True, True, True, True, False]})
+    out = SM.join_meta(items, meta, hold)
+    assert list(out["family"][:4]) == ["Green_Bean+Green_beans", "Edamame", "Kiwi", "cauliflower"] and list(out["hold"]) == [1, 1, 0, 0, 0]
+    assert out["family"].iloc[4] is None or pd.isna(out["family"].iloc[4])                      # an unscored row without metadata is kept, not an error
+    bad = items.copy()
+    bad.loc[4, "scored"] = True
+    with pytest.raises(KeyError):
+        SM.join_meta(bad, meta, hold)
