@@ -4,7 +4,8 @@
         the identity checks of docs/NAMER2.md 0.7 on the FROZEN1 rows of each set: writes DIR/identity_<set>.json and .md with PASS / FAIL per check and counts; exit code 1 on any FAIL
         (a) match_level(pred_name, true_name) exact / price of every scored row = the published rows_items.csv columns
         (b) the full-plate value of every kcal-population plate = the published tot_k_ape (1e-9); its median and 95 % scene-clustered interval = summary.json (frozen_score.boot1, B 10000, seed 0)
-        (c) price_row(row, own pred_name) = pred_kcal for every scored, fragment and extra row that has one (relative 1e-9 for rows priced from a table row, equal for rows priced from the cached fallback)
+        (c) price_row(row, own pred_name) = pred_kcal for every scored, fragment and extra row that has one (relative 1e-9 for rows priced from a table row; amendment A1 of docs/NAMER2.md: relative 1e-12 for
+            rows priced from the cached fallback, was "equal": the builtin sum() of foodscan.kcal_fallback is compensated from Python 3.12 on, so an older interpreter differs in the last digit)
         (d) O2: price_row(row, true_name) against the ORN_T2 row of the same (scene, gid) where the volumes are equal: a REPORT with counts (ORN_T2 re-runs SAM with the oracle names, some masks differ)
     python3 -I pipeline/eval/namer2_price.py merge-caches [--out FILE] [--inputs FILE ...]
         the per-run kcal fallback caches (val, dev, sealed) merged into one cache for pricing; conflicts (the same key with two different answers) are reported and make the exit code 1
@@ -51,7 +52,8 @@ TOL_PLATE = 1e-9              # absolute, percent points: a plate value against 
 TOL_PRICE = 1e-9              # relative: a re-priced own name against pred_kcal (rows priced from a table row)
 TOL_O2 = 1e-6                 # relative: O2 against the ORN_T2 row
 TOL_VOLUME = 1e-9             # relative: "the same volume" of a FROZEN1 and an ORN_T2 row
-TOL_ULP = 1e-12               # relative: a difference of a few units in the last place (classification of a failing fallback row, never a pass criterion)
+TOL_ULP = 1e-12               # relative: a difference of a few units in the last place (classification of a failing fallback row; with amendment A1 no failing row can be below it)
+TOL_FALLBACK = 1e-12          # relative: a re-priced own name against pred_kcal for rows priced from the cached fallback (docs/NAMER2.md amendment A1; before A1: equal)
 HOLDS = ("keep", "drop", "only")
 _STATE: dict = {}
 _CARVED: list = []
@@ -406,13 +408,14 @@ def _kind_of_provenance(r: dict) -> str:
 
 def check_c(t: SetTables, missing: set) -> dict:
     """(c) price_row(row, own pred_name) = pred_kcal of every FROZEN1 scored, fragment and extra row that has one: relative difference < 1e-9 for a row priced from a table row (or the generic median),
-    equal for a row priced from the cached fallback.  Rows without a pred_kcal are counted: the re-price must not give them one either (information, not a gate).  A failing fallback row whose relative
-    difference is below 1e-12 is marked `ulp_only` (one unit in the last place: the mass-weighted mean of kcal_fallback uses the builtin sum(), which is compensated from Python 3.12 on, so an interpreter older
-    than the cluster's 3.12 can differ in the last digit); that mark is information, the status stays FAIL, `status_if_ulp_only_tolerated` says what the status would be."""
+    relative difference < 1e-12 for a row priced from the cached fallback (amendment A1 of docs/NAMER2.md; the rule was "equal" before it: the mass-weighted mean of kcal_fallback uses the builtin sum(),
+    which is compensated from Python 3.12 on, so an interpreter older than the cluster's 3.12 can differ from the stored value by one unit in the last place).  Rows without a pred_kcal are counted: the
+    re-price must not give them one either (information, not a gate).  A fallback row that passes only through A1 (not bit-equal) is listed in `a1_tolerated`; `status_strict_equality` is the status the
+    pre-A1 rule would give; `status_if_ulp_only_tolerated` is kept for the stored format (with A1 it equals `status`)."""
     rows = [("scored", r) for r in t.scored.values() if str(r.get("found")) in ("1", "1.0")] + [("fragment", f) for fs in t.fragments.values() for f in fs] + [("extra", e) for es in t.extras.values() for e in es]
     n = {"scored": 0, "fragment": 0, "extra": 0}
     via = {"table": 0, "fallback": 0}
-    fail, nokcal, nokcal_incons, carve_n, fb_exact = [], 0, 0, {"carve": 0, "plane": 0}, 0
+    fail, tolerated, nokcal, nokcal_incons, carve_n, fb_exact = [], [], 0, 0, {"carve": 0, "plane": 0}, 0
     for role, r in rows:
         res = price_item(r, r["pred_name"], missing)
         carve_n["carve" if res["carve"] else "plane"] += 1
@@ -426,15 +429,18 @@ def check_c(t: SetTables, missing: set) -> dict:
         via[how] += 1
         got = res["kcal"]
         fb_exact += int(how == "fallback" and got == want)
-        ok = got is not None and (got == want if how == "fallback" else _rel(got, want) < TOL_PRICE)
+        ok = got is not None and _rel(got, want) < (TOL_FALLBACK if how == "fallback" else TOL_PRICE)      # amendment A1: fallback rows at relative 1e-12 (was equality)
+        if ok and how == "fallback" and got != want:
+            tolerated.append({"scene": r["scene"], "gid": r["gid"], "role": role, "pred_name": r["pred_name"], "pred_kcal": want, "repriced": got, "rel_diff": _rel(got, want)})
         if not ok:
             rel = _rel(got, want) if got is not None else None
             fail.append({"scene": r["scene"], "gid": r["gid"], "role": role, "pred_name": r["pred_name"], "pred_kcal": want, "repriced": got, "provenance": r.get("nutrition_provenance"), "price_provenance": res["provenance"],
                          "rel_diff": rel, "ulp_only": bool(how == "fallback" and rel is not None and rel < TOL_ULP), "pred_kind": r.get("pred_kind"), "price_kind": res["kind"], "carve": res["carve"]})
     ulp = sum(1 for x in fail if x["ulp_only"])
-    return {"status": _status(not fail), "status_if_ulp_only_tolerated": _status(len(fail) == ulp), "rows_checked": n, "rows_priced_from_table": via["table"], "rows_priced_from_fallback": via["fallback"],
-            "fallback_rows_exactly_equal": fb_exact, "failing_rows": len(fail), "failing_ulp_only_rows": ulp, "rows_without_pred_kcal": nokcal, "rows_without_pred_kcal_but_priced": nokcal_incons,
-            "carve_plane": carve_n, "python": sys.version.split()[0], "failing": fail}
+    return {"status": _status(not fail), "status_strict_equality": _status(not fail and not tolerated), "status_if_ulp_only_tolerated": _status(len(fail) == ulp), "rows_checked": n,
+            "rows_priced_from_table": via["table"], "rows_priced_from_fallback": via["fallback"], "fallback_rows_exactly_equal": fb_exact, "fallback_rows_a1_tolerated": len(tolerated),
+            "failing_rows": len(fail), "failing_ulp_only_rows": ulp, "rows_without_pred_kcal": nokcal, "rows_without_pred_kcal_but_priced": nokcal_incons,
+            "carve_plane": carve_n, "python": sys.version.split()[0], "a1_tolerated": tolerated, "failing": fail}
 
 
 def oracle_report(t: SetTables, missing: set) -> dict:
@@ -567,7 +573,7 @@ def to_md(res: dict) -> str:
          f"FIT value of the {b['plates_without_hold_row']} plates without a HOLD row differs from the published value on {b['fit_value_differs_from_published_on_those']} |",
          f"| (c) | price_row(row, own pred_name) = pred_kcal | **{c['status']}** | {sum(c['rows_checked'].values())} rows with a pred_kcal (scored {c['rows_checked']['scored']}, "
          f"fragment {c['rows_checked']['fragment']}, extra {c['rows_checked']['extra']}): {c['rows_priced_from_table']} from a table row, {c['rows_priced_from_fallback']} from the cached fallback "
-         f"({c['fallback_rows_exactly_equal']} of them equal to the last digit); {c['failing_rows']} failing ({c['failing_ulp_only_rows']} of them by one unit in the last place); "
+         f"({c['fallback_rows_exactly_equal']} of them equal to the last digit, {c.get('fallback_rows_a1_tolerated', 0)} differ in the last digit and pass at relative 1e-12: amendment A1); {c['failing_rows']} failing; "
          f"{c['rows_without_pred_kcal']} rows without a pred_kcal ({c['rows_without_pred_kcal_but_priced']} of them priced by the re-price) |",
          f"| (d) | O2 against ORN_T2 (report) | REPORT | {d['comparable']} comparable of {d['frozen1_found_rows']} found FROZEN1 rows ({d['orn_t2_pair_found']} have a found ORN_T2 row, {d['volume_differs']} of those with a different volume); {d['agree']} agree to 1e-6, {d['disagree']} disagree, {d['needs_fallback']} need the fallback |", "",
          "## (a)", "", f"{a['mismatches']} of {a['rows']} rows differ.", ""]
@@ -581,14 +587,16 @@ def to_md(res: dict) -> str:
         L.append(f"* over tolerance: {x['scene']} mine {x['mine']} published {x['published']}")
     if b["plates_only_in_collector"] or b["plates_only_in_published"]:
         L.append(f"* plates only in the collector table {b['plates_only_in_collector']}; only in the published file {b['plates_only_in_published']}")
-    L += ["", "## (c)", "", f"{c['failing_rows']} failing rows of {sum(c['rows_checked'].values())}.  Rows priced from a table row: relative difference < 1e-9; rows priced from the cached fallback: equal.", ""]
+    L += ["", "## (c)", "", f"{c['failing_rows']} failing rows of {sum(c['rows_checked'].values())}.  Rows priced from a table row: relative difference < 1e-9; rows priced from the cached fallback: relative difference < 1e-12 "
+          "(amendment A1 of docs/NAMER2.md; the rule as first written was equality).", ""]
     for x in c["failing"][:60]:
-        L.append(f"* {x['scene']} gid {x['gid']} {x['role']}: `{x['pred_name']}` pred_kcal {x['pred_kcal']!r} re-priced {x['repriced']!r} (relative difference {x['rel_diff']}, ulp only {x['ulp_only']}; stored provenance {x['provenance']}, re-price {x['price_provenance']}, kind {x['pred_kind']} -> {x['price_kind']}, carve {x['carve']})")
-    if c["failing_ulp_only_rows"]:
-        L += ["", f"{c['failing_ulp_only_rows']} of the {c['failing_rows']} failing rows differ from the stored value by one unit in the last place and are priced from the cached fallback.  "
-                  "The mass-weighted mean of the ingredient table values in `foodscan.kcal_fallback` is computed with the builtin `sum()`, which sums floats with compensation from Python 3.12 on; "
-                  f"the collector ran in the cluster's Python 3.12, this check ran in Python {c['python']}.  Status if such rows are tolerated: **{c['status_if_ulp_only_tolerated']}** "
-                  "(the stop rule as written, equality, is not met)."]
+        L.append(f"* {x['scene']} gid {x['gid']} {x['role']}: `{x['pred_name']}` pred_kcal {x['pred_kcal']!r} re-priced {x['repriced']!r} (relative difference {x['rel_diff']}; stored provenance {x['provenance']}, re-price {x['price_provenance']}, kind {x['pred_kind']} -> {x['price_kind']}, carve {x['carve']})")
+    if c.get("a1_tolerated"):
+        L += ["", f"{len(c['a1_tolerated'])} rows priced from the cached fallback differ from the stored value in the last digit and pass under amendment A1 (relative difference below 1e-12):", ""]
+        for x in c["a1_tolerated"][:20]:
+            L.append(f"* {x['scene']} gid {x['gid']} {x['role']}: `{x['pred_name']}` pred_kcal {x['pred_kcal']!r} re-priced {x['repriced']!r} (relative difference {x['rel_diff']:.3g})")
+        L += ["", "The mass-weighted mean of the ingredient table values in `foodscan.kcal_fallback` is computed with the builtin `sum()`, which sums floats with compensation from Python 3.12 on; "
+                  f"the collector ran in the cluster's Python 3.12, this check ran in Python {c['python']}.  Status under the rule as first written (equality): **{c.get('status_strict_equality', 'n/a')}**."]
     L += ["", "## (d) O2 = price_row(row, true_name) against ORN_T2 (rows with an equal pred_volume_ml)", "",
           f"* FROZEN1 found rows {d['frozen1_found_rows']}; with a found ORN_T2 row {d['orn_t2_pair_found']}; different volume (masks differ) {d['volume_differs']}; ORN_T2 row without kcal {d['orn_has_no_kcal']}; true name needs the fallback {d['needs_fallback']}",
           f"* comparable {d['comparable']}; agree to 1e-6 relative {d['agree']} ({d['agree_share_of_comparable'] if d['agree_share_of_comparable'] is None else format(d['agree_share_of_comparable'], '.4f')}); disagree {d['disagree']}",

@@ -84,6 +84,7 @@
  },
  "c": {
   "status": "PASS",
+  "status_strict_equality": "PASS",
   "status_if_ulp_only_tolerated": "PASS",
   "rows_checked": {
    "scored": 381,
@@ -93,6 +94,7 @@
   "rows_priced_from_table": 388,
   "rows_priced_from_fallback": 0,
   "fallback_rows_exactly_equal": 0,
+  "fallback_rows_a1_tolerated": 0,
   "failing_rows": 0,
   "failing_ulp_only_rows": 0,
   "rows_without_pred_kcal": 3,
@@ -102,6 +104,7 @@
    "plane": 102
   },
   "python": "3.10.12",
+  "a1_tolerated": [],
   "failing": []
  },
  "d": {

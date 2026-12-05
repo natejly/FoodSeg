@@ -322,6 +322,44 @@ def test_identity_cli_fails_when_the_tables_of_a_set_are_missing(tmp_path, monke
     assert "FAIL" in (tmp_path / "out" / "identity_sealed.md").read_text()
 
 
+# ------------------------------------------------------------------------------------------------------------------------------ check (c) under amendment A1
+def a1_tables(tmp_path, fb_factor: float, table_factor: float = 1.0):
+    """A set with one scored row priced from the cached fallback (stored kcal = what the re-price gives x fb_factor) and one priced from a table row (x table_factor)."""
+    cache = write_cache(tmp_path / "c.json", {"zzyzx blorf": json.dumps({"ingredients": [{"name": "kiwi", "fraction": 1.0}]})})
+    P.setup_pricing(cache)
+    fb = mk_row(name="zzyzx blorf", found=1, gid=1, nutrition_provenance="llm_ingredients")
+    tb = mk_row(name="kiwi", kind="single", mass_vol=128.0, found=1, gid=2, nutrition_provenance="table")
+    fb["pred_kcal"] = repr(P.price_row(fb, "zzyzx blorf") * fb_factor)
+    tb["pred_kcal"] = repr(P.price_row(tb, "kiwi") * table_factor)
+    return P.SetTables("val", {("s1", 1): fb, ("s1", 2): tb}, {}, {}, {}, {}, {}, {}, {}, {}, {"s1": [1, 2]})
+
+
+def test_check_c_fallback_rows_pass_at_relative_1e_12_and_table_rows_at_1e_9(tmp_path):
+    c = P.check_c(a1_tables(tmp_path, 1.0), set())                                  # bit-equal: passes under both rules
+    assert c["status"] == "PASS" and c["status_strict_equality"] == "PASS" and c["fallback_rows_exactly_equal"] == 1 and c["a1_tolerated"] == []
+    c = P.check_c(a1_tables(tmp_path, 1.0 + 4e-13), set())                          # one unit in the last place or a few: A1 passes it, equality would not
+    assert c["status"] == "PASS" and c["failing_rows"] == 0 and c["fallback_rows_a1_tolerated"] == 1 and c["fallback_rows_exactly_equal"] == 0
+    assert c["status_strict_equality"] == "FAIL" and c["a1_tolerated"][0]["pred_name"] == "zzyzx blorf" and 0 < c["a1_tolerated"][0]["rel_diff"] < 1e-12
+    c = P.check_c(a1_tables(tmp_path, 1.0 + 4e-12), set())                          # above 1e-12: a real difference, FAIL
+    assert c["status"] == "FAIL" and c["failing_rows"] == 1 and c["failing"][0]["pred_name"] == "zzyzx blorf" and c["failing"][0]["ulp_only"] is False
+    c = P.check_c(a1_tables(tmp_path, 1.0, 1.0 + 4e-10), set())                     # table rows keep the 1e-9 rule ...
+    assert c["status"] == "PASS"
+    c = P.check_c(a1_tables(tmp_path, 1.0, 1.0 + 4e-9), set())                      # ... and fail above it
+    assert c["status"] == "FAIL" and c["failing"][0]["pred_name"] == "kiwi"
+
+
+def test_identity_markdown_states_the_a1_rule_and_lists_tolerated_rows(tmp_path):
+    t = a1_tables(tmp_path, 1.0 + 4e-13)
+    res = {"set": "val", "status": "PASS", "a": P.check_a(t), "c": P.check_c(t, set()), "d": P.oracle_report(t, set()), "carve_plane": P.carve_plane_report(t), "missing_names": [], "tables": {},
+           "b": {"status": "PASS", "plates": 0, "plates_published": 0, "plates_over_tolerance": 0, "max_abs_plate_diff": None, "max_abs_diff_to_summary": 0.0, "plates_without_hold_row": 0,
+                 "fit_value_differs_from_published_on_those": 0, "B": 10, "plates_with_fit_rows": 0, "plates_with_hold_rows": 0, "median_ci_mine": [0, 0, 0], "median_ci_published_rows": [0, 0, 0],
+                 "median_ci_summary_json": [0, 0, 0], "worst_plates": [], "plates_only_in_collector": [], "plates_only_in_published": []},
+           "settings": {"matching": "L1b", "kcal_fallback": "cache only", "naming_model": "m", "cache": "c", "cache_entries": 1, "cache_sha256_16": "0", "shipped_seed_cache_present": False,
+                        "openai_base_url_set": False}}
+    md = P.to_md(res)
+    assert "amendment A1" in md and "pass under amendment A1" in md and "zzyzx blorf" in md and "Status under the rule as first written (equality): **FAIL**" in md
+
+
 # ------------------------------------------------------------------------------------------------------------------------------ the identity checks on the real tables
 @pytest.fixture(scope="module")
 def merged_cache(tmp_path_factory):
@@ -352,12 +390,15 @@ def test_identity_checks_a_b_c_on_the_real_tables(name, merged_cache, tmp_path):
     assert b["status"] == "PASS", {k: b[k] for k in ("plates_over_tolerance", "worst_plates", "max_abs_diff_to_summary", "median_ci_mine", "median_ci_summary_json")}
     assert b["plates"] > 0 and b["max_abs_plate_diff"] <= 1e-9                    # (b) every kcal-population plate to 1e-9, median and interval = summary.json
     assert b["fit_value_differs_from_published_on_those"] == 0
-    # (c) the own name reproduces pred_kcal: rows priced from a table row to 1e-9 relative (all of them), rows priced from the cached fallback equal.  The mass-weighted mean of kcal_fallback uses the builtin sum();
-    # from Python 3.12 on (the cluster) it is compensated, so an older interpreter can differ in the last digit of a fallback row: such a row is allowed here ONLY if it is a fallback row off by < 1e-12 relative
-    # (the identity report keeps FAIL for it, see its `status_if_ulp_only_tolerated`); on Python >= 3.12 no row may fail at all.
-    assert c["failing_rows"] == c["failing_ulp_only_rows"], c["failing"][:5]
+    # (c) the own name reproduces pred_kcal: rows priced from a table row to 1e-9 relative (all of them), rows priced from the cached fallback to 1e-12 relative (amendment A1 of docs/NAMER2.md: the
+    # mass-weighted mean of kcal_fallback uses the builtin sum(), which is compensated from Python 3.12 on (the cluster), so an older interpreter can differ in the last digit of a fallback row).  No row
+    # fails on any Python version; the fallback rows that are not bit-equal are listed as tolerated and the strict-equality status says what the rule as first written would give.
+    assert c["failing_rows"] == 0 and c["status"] == "PASS", c["failing"][:5]
+    assert c["fallback_rows_exactly_equal"] + c["fallback_rows_a1_tolerated"] == c["rows_priced_from_fallback"]
+    assert c["status_strict_equality"] == ("PASS" if c["fallback_rows_a1_tolerated"] == 0 else "FAIL")
+    assert all(x["rel_diff"] < 1e-12 for x in c["a1_tolerated"])
     if sys.version_info >= (3, 12):
-        assert c["status"] == "PASS"
+        assert c["fallback_rows_a1_tolerated"] == 0
     assert c["status_if_ulp_only_tolerated"] == "PASS" and sum(c["rows_checked"].values()) > 0
     assert res["missing_names"] == []                                            # no own name or true name needs the cluster's fallback job
     # (d) report: the O2 re-price against ORN_T2.  Every disagreement must be a name swap inside ORN_T2 (its own name is not the true name; priced under that name the row reproduces ORN_T2's kcal),
@@ -372,6 +413,7 @@ def test_identity_checks_a_b_c_on_the_real_tables(name, merged_cache, tmp_path):
         assert cp["agree_with_scene_flag"] == cp["flag_available"]
     jp, mp = P.write_identity(res, tmp_path)
     assert json.loads(jp.read_text())["set"] == name and "## (c)" in mp.read_text()
+    assert ("amendment A1" in mp.read_text()) and (bool(c["a1_tolerated"]) == ("pass under amendment A1" in mp.read_text()))
 
 
 def test_real_rows_repriced_under_their_own_and_a_foreign_name(merged_cache):

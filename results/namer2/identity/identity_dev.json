@@ -83,7 +83,8 @@
   "plates_with_hold_rows": 0
  },
  "c": {
-  "status": "FAIL",
+  "status": "PASS",
+  "status_strict_equality": "FAIL",
   "status_if_ulp_only_tolerated": "PASS",
   "rows_checked": {
    "scored": 66,
@@ -93,8 +94,9 @@
   "rows_priced_from_table": 65,
   "rows_priced_from_fallback": 3,
   "fallback_rows_exactly_equal": 1,
-  "failing_rows": 2,
-  "failing_ulp_only_rows": 2,
+  "fallback_rows_a1_tolerated": 2,
+  "failing_rows": 0,
+  "failing_ulp_only_rows": 0,
   "rows_without_pred_kcal": 2,
   "rows_without_pred_kcal_but_priced": 0,
   "carve_plane": {
@@ -102,7 +104,7 @@
    "plane": 30
   },
   "python": "3.10.12",
-  "failing": [
+  "a1_tolerated": [
    {
     "scene": "s902016",
     "gid": "1",
@@ -110,13 +112,7 @@
     "pred_name": "potstickers",
     "pred_kcal": 42.222557464239536,
     "repriced": 42.22255746423953,
-    "provenance": "llm_ingredients",
-    "price_provenance": "llm_ingredients",
-    "rel_diff": 1.6828510124283578e-16,
-    "ulp_only": true,
-    "pred_kind": "pieces",
-    "price_kind": "pieces",
-    "carve": true
+    "rel_diff": 1.6828510124283578e-16
    },
    {
     "scene": "s902016",
@@ -125,15 +121,10 @@
     "pred_name": "potstickers",
     "pred_kcal": 50.62211448144298,
     "repriced": 50.62211448144297,
-    "provenance": "llm_ingredients",
-    "price_provenance": "llm_ingredients",
-    "rel_diff": 1.403621209897446e-16,
-    "ulp_only": true,
-    "pred_kind": "pieces",
-    "price_kind": "pieces",
-    "carve": true
+    "rel_diff": 1.403621209897446e-16
    }
-  ]
+  ],
+  "failing": []
  },
  "d": {
   "status": "REPORT",
@@ -169,5 +160,5 @@
  },
  "missing_names": [],
  "missing_cache_keys": [],
- "status": "FAIL"
+ "status": "PASS"
 }

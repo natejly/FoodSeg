@@ -6,7 +6,7 @@ Overall: **PASS**.  Made by `pipeline/eval/namer2_price.py identity` (Python 3.1
 |---|---|---|---|
 | (a) | exact and price of re-matched pred_name = rows_items.csv | **PASS** | 381 scored rows (381 found), 0 mismatches, 0 only in the collector table, 0 only in the published file |
 | (b) | full-plate value = published tot_k_ape (1e-9); median and 95 % interval = summary.json | **PASS** | 55 kcal-population plates (55 published), 0 over tolerance, max |diff| 4.263256414560601e-14; max |diff| of median and interval to summary.json 0; FIT value of the 55 plates without a HOLD row differs from the published value on 0 |
-| (c) | price_row(row, own pred_name) = pred_kcal | **PASS** | 388 rows with a pred_kcal (scored 381, fragment 0, extra 7): 388 from a table row, 0 from the cached fallback (0 of them equal to the last digit); 0 failing (0 of them by one unit in the last place); 3 rows without a pred_kcal (0 of them priced by the re-price) |
+| (c) | price_row(row, own pred_name) = pred_kcal | **PASS** | 388 rows with a pred_kcal (scored 381, fragment 0, extra 7): 388 from a table row, 0 from the cached fallback (0 of them equal to the last digit, 0 differ in the last digit and pass at relative 1e-12: amendment A1); 0 failing; 3 rows without a pred_kcal (0 of them priced by the re-price) |
 | (d) | O2 against ORN_T2 (report) | REPORT | 376 comparable of 381 found FROZEN1 rows (381 have a found ORN_T2 row, 5 of those with a different volume); 368 agree to 1e-6, 8 disagree, 0 need the fallback |
 
 ## (a)
@@ -25,7 +25,7 @@ Plates 55; B = 10000; plates with FIT rows 55, with HOLD rows 0.
 
 ## (c)
 
-0 failing rows of 388.  Rows priced from a table row: relative difference < 1e-9; rows priced from the cached fallback: equal.
+0 failing rows of 388.  Rows priced from a table row: relative difference < 1e-9; rows priced from the cached fallback: relative difference < 1e-12 (amendment A1 of docs/NAMER2.md; the rule as first written was equality).
 
 
 ## (d) O2 = price_row(row, true_name) against ORN_T2 (rows with an equal pred_volume_ml)
