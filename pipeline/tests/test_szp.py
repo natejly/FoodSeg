@@ -385,3 +385,21 @@ def test_meta_join_on_the_committed_summaries_and_the_hold_flag():
     bad.loc[4, "scored"] = True
     with pytest.raises(KeyError):
         SM.join_meta(bad, meta, hold)
+
+
+def test_real_cells_frame_for_the_real_guard(tmp_path):
+    cells = tmp_path / "real_cells.csv"
+    with open(cells, "w", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(["scan", "n", "phase", "item", "truth_ml", "stock_ml", "carve_ml", "plane_ml"])
+        w.writerow(["20261017_212836", "all", 0, "kiwi", 90.5, 98.8, 98.8, 95.3])
+        w.writerow(["20261017_212836", 48, 0, "kiwi", 90.5, 98.1, 98.1, 94.7])
+    runs = tmp_path / "runs"
+    runs.mkdir()
+    for mode, v in (("auto", 98.8), ("carve", 98.9)):
+        (runs / f"20261017_212836_scan__nall_p0_{mode}.json").write_text(json.dumps({"items": [{"name": "kiwi", "volume_ml": v, "volume_plane_ml": 95.3, "height_med_mm": 21.0}]}))
+    df = SR.real_cells(runs, cells)
+    assert len(df) == 1 and df.iloc[0].to_dict() == {"scan": "20261017_212836", "item": "kiwi", "vs": 98.8, "vc": 98.9, "vp": 95.3, "hmed": 21.0, "truth_ml": 90.5}
+    (runs / "20261017_212836_scan__nall_p0_carve.json").write_text(json.dumps({"error": "x"}))
+    with pytest.raises(RuntimeError):
+        SR.real_cells(runs, cells)

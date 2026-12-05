@@ -90,6 +90,29 @@ def check(runs: Path, cells_csv: Path, tol_ml: float = 1e-6) -> dict:
     return out
 
 
+def real_cells(runs: Path, cells_csv: Path):
+    """The four all-frame real cells as a DataFrame for guard 3 of docs/SIZE_POLICY.md 0.8: scan, item, vs (stock volume), vc (forced-carve volume), vp (plane closing), hmed (median item height
+    above the support, mm; from the stock run) and truth_ml (weighed mass over handbook density; read from the committed cells)."""
+    import csv
+
+    import pandas as pd
+    pub = {(r["scan"], r["item"]): float(r["truth_ml"]) for r in csv.DictReader(open(cells_csv)) if r["n"] == "all"}
+    rows = []
+    for (scan, item), truth in sorted(pub.items()):
+        got = {}
+        for mode in ("auto", "carve"):
+            fs = sorted(Path(runs).glob(f"{scan}*__nall_p0_{mode}.json"))
+            if not fs:
+                raise FileNotFoundError(f"no {mode} run of {scan} under {runs}")
+            j = json.loads(fs[0].read_text())
+            if "error" in j:
+                raise RuntimeError(f"{scan} {mode}: {j['error']}")
+            got[mode] = {i["name"]: i for i in j["items"]}
+        a, c = got["auto"][item], got["carve"][item]
+        rows.append({"scan": scan, "item": item, "vs": a["volume_ml"], "vc": c["volume_ml"], "vp": a["volume_plane_ml"], "hmed": a.get("height_med_mm"), "truth_ml": truth})
+    return pd.DataFrame(rows)
+
+
 def main(argv=None) -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sp = ap.add_subparsers(dest="cmd", required=True)
