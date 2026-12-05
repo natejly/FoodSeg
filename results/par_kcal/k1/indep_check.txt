@@ -1,0 +1,49 @@
+K1 independent check: 184 objects (166 primary), 7544 rows of pred.csv, 1230 cells and 78 paired entries of tables.json, X = S
+  C0 identical under both protocols: 184 checked, 0 mismatched
+  C0 per object from the K0a matched nutrition row (pred.csv, both protocols): 368 checked, 0 mismatched
+  C0o per object from the sheet grams and weight (pred.csv, both protocols): 368 checked, 0 mismatched
+  D(S) and Dsh(S) equal S under NEW FOOD: 368 checked, 0 mismatched
+  S identical under both protocols: 184 checked, 0 mismatched
+  W equals S outside food groups 6 and 7: 118 checked, 0 mismatched
+  W identical under both protocols: 184 checked, 0 mismatched
+  W in food groups 6 and 7 = material density of the matched density row (K0a row_material): 64 checked, 0 mismatched
+  W in food groups 6 and 7 without a material column in the row: a positive density: 2 checked, 0 mismatched
+  alldata Dsh(S): X density: 36 checked, 0 mismatched
+  alldata Dsh(S): geometric mean true density: 36 checked, 0 mismatched
+  alldata Dsh(S): n: 36 checked, 0 mismatched
+  alldata Dsh(S): number of categories: 1 checked, 0 mismatched
+  alldata Dsh(S): s2: 1 checked, 0 mismatched
+  alldata Dsh(S): shrunk density: 36 checked, 0 mismatched
+  alldata Dsh(S): t2: 1 checked, 0 mismatched
+  alldata Dsh(S): w: 36 checked, 0 mismatched
+  alldata: C1a factor: 1 checked, 0 mismatched
+  alldata: C1g class family count: 6 checked, 0 mismatched
+  alldata: C1g class median: 6 checked, 0 mismatched
+  alldata: C1g class used flag: 6 checked, 0 mismatched
+  alldata: C1k class family count: 5 checked, 0 mismatched
+  alldata: C1k class median: 5 checked, 0 mismatched
+  alldata: C1k class used flag: 5 checked, 0 mismatched
+  alldata: K: 1 checked, 0 mismatched
+  alldata: Mg class family count: 6 checked, 0 mismatched
+  alldata: Mg class median: 6 checked, 0 mismatched
+  alldata: Mg class used flag: 6 checked, 0 mismatched
+  alldata: Mk class family count: 5 checked, 0 mismatched
+  alldata: Mk class median: 5 checked, 0 mismatched
+  alldata: Mk class used flag: 5 checked, 0 mismatched
+  alldata: Sg class family count: 6 checked, 0 mismatched
+  alldata: Sg class median: 6 checked, 0 mismatched
+  alldata: Sg class used flag: 6 checked, 0 mismatched
+  alldata: Sk class family count: 5 checked, 0 mismatched
+  alldata: Sk class median: 5 checked, 0 mismatched
+  alldata: Sk class used flag: 5 checked, 0 mismatched
+  alldata: number of primary objects in the statement: 1 checked, 0 mismatched
+  cells of tables.json: 14760 checked, 0 mismatched
+  paired entries: 546 checked, 0 mismatched
+  pred.csv rows: 37692 checked, 0 mismatched
+  selection: BETTER list (ordered by median APE): 1 checked, 0 mismatched
+  selection: Dsh(X) against X word (SEEN, primary): 1 checked, 0 mismatched
+  selection: Dsh(X) frozen flag: 1 checked, 0 mismatched
+  selection: X: 1 checked, 0 mismatched
+  selection: X in tables.json: 1 checked, 0 mismatched
+  selection: number of candidates compared: 1 checked, 0 mismatched
+TOTAL: 55129 checks, 0 mismatches at tolerance 1e-09

@@ -1,0 +1,314 @@
+{
+ "X": "S",
+ "n_candidates_compared": 13,
+ "candidates": [
+  {
+   "estimator": "K",
+   "median_ape": 21.996919334968183,
+   "fitted_constants": 1,
+   "diff_median": {
+    "point": 11.389961980232197,
+    "ci": [
+     4.878027687126185,
+     17.374918574862768
+    ]
+   },
+   "median_of_diffs": {
+    "point": 10.648976635500086,
+    "ci": [
+     3.317966598198363,
+     19.352579526865938
+    ]
+   },
+   "word": "WORSE"
+  },
+  {
+   "estimator": "Mk",
+   "median_ape": 22.315084449400036,
+   "fitted_constants": 3,
+   "diff_median": {
+    "point": 11.70812709466405,
+    "ci": [
+     5.1770871505794975,
+     16.96835780816641
+    ]
+   },
+   "median_of_diffs": {
+    "point": 10.560464523383795,
+    "ci": [
+     4.135194655661477,
+     12.29563108603556
+    ]
+   },
+   "word": "WORSE"
+  },
+  {
+   "estimator": "Mg",
+   "median_ape": 17.15118394282014,
+   "fitted_constants": 5,
+   "diff_median": {
+    "point": 6.544226588084154,
+    "ci": [
+     0.9458754789574431,
+     16.870226374078896
+    ]
+   },
+   "median_of_diffs": {
+    "point": 11.382265878884727,
+    "ci": [
+     3.2753600504592084,
+     14.299024951643148
+    ]
+   },
+   "word": "WORSE"
+  },
+  {
+   "estimator": "C0",
+   "median_ape": 36.2152091362932,
+   "fitted_constants": 0,
+   "diff_median": {
+    "point": 25.60825178155721,
+    "ci": [
+     6.900394332357351,
+     57.751186225393646
+    ]
+   },
+   "median_of_diffs": {
+    "point": 24.855253124186838,
+    "ci": [
+     6.63871162862123,
+     53.24029252508635
+    ]
+   },
+   "word": "WORSE"
+  },
+  {
+   "estimator": "C1a",
+   "median_ape": 27.832567865696,
+   "fitted_constants": 1,
+   "diff_median": {
+    "point": 17.225610510960013,
+    "ci": [
+     10.791784953487495,
+     22.010333944356347
+    ]
+   },
+   "median_of_diffs": {
+    "point": 16.032728605852682,
+    "ci": [
+     10.659814592651598,
+     23.767291049582155
+    ]
+   },
+   "word": "WORSE"
+  },
+  {
+   "estimator": "C1k",
+   "median_ape": 23.085246415601304,
+   "fitted_constants": 3,
+   "diff_median": {
+    "point": 12.478289060865318,
+    "ci": [
+     6.744436989095483,
+     21.27997955458867
+    ]
+   },
+   "median_of_diffs": {
+    "point": 14.190977805836805,
+    "ci": [
+     7.015569255254988,
+     17.481748873434604
+    ]
+   },
+   "word": "WORSE"
+  },
+  {
+   "estimator": "C1g",
+   "median_ape": 20.873763644472284,
+   "fitted_constants": 5,
+   "diff_median": {
+    "point": 10.266806289736298,
+    "ci": [
+     2.2753057601325746,
+     18.68812880523709
+    ]
+   },
+   "median_of_diffs": {
+    "point": 9.24471052028955,
+    "ci": [
+     4.18312893191327,
+     15.36910542206346
+    ]
+   },
+   "word": "WORSE"
+  },
+  {
+   "estimator": "Bsc",
+   "median_ape": 16.261140743287882,
+   "fitted_constants": 5,
+   "diff_median": {
+    "point": 5.654183388551896,
+    "ci": [
+     0.3524801446767256,
+     9.97392268724262
+    ]
+   },
+   "median_of_diffs": {
+    "point": 4.209442120665919,
+    "ci": [
+     -0.09822847406675828,
+     7.47655909354955
+    ]
+   },
+   "word": "WORSE"
+  },
+  {
+   "estimator": "Gsc",
+   "median_ape": 11.790299910558193,
+   "fitted_constants": 5,
+   "diff_median": {
+    "point": 1.1833425558222075,
+    "ci": [
+     0.0,
+     3.7038399850866393
+    ]
+   },
+   "median_of_diffs": {
+    "point": 0.0,
+    "ci": [
+     0.0,
+     0.0
+    ]
+   },
+   "word": "NO RESOLVABLE DIFFERENCE"
+  },
+  {
+   "estimator": "Sk",
+   "median_ape": 12.600648685739419,
+   "fitted_constants": 3,
+   "diff_median": {
+    "point": 1.9936913310034328,
+    "ci": [
+     -1.9115980177426657,
+     4.229991645442244
+    ]
+   },
+   "median_of_diffs": {
+    "point": -1.0489033851341145,
+    "ci": [
+     -2.1243667876557737,
+     2.214076765993533
+    ]
+   },
+   "word": "DISAGREE"
+  },
+  {
+   "estimator": "Sg",
+   "median_ape": 14.06773694219911,
+   "fitted_constants": 5,
+   "diff_median": {
+    "point": 3.460779587463124,
+    "ci": [
+     -0.799856450854211,
+     7.442731789981014
+    ]
+   },
+   "median_of_diffs": {
+    "point": 0.9870431948192038,
+    "ci": [
+     -1.5134006388166354,
+     2.892258359057154
+    ]
+   },
+   "word": "NO RESOLVABLE DIFFERENCE"
+  },
+  {
+   "estimator": "W",
+   "median_ape": 10.606957354735986,
+   "fitted_constants": 0,
+   "diff_median": {
+    "point": 0.0,
+    "ci": [
+     -2.607769328996323,
+     2.6193413236591003
+    ]
+   },
+   "median_of_diffs": {
+    "point": 0.0,
+    "ci": [
+     0.0,
+     0.0
+    ]
+   },
+   "word": "NO RESOLVABLE DIFFERENCE"
+  },
+  {
+   "estimator": "Bsm",
+   "median_ape": 14.0847046301683,
+   "fitted_constants": 5,
+   "diff_median": {
+    "point": 3.477747275432314,
+    "ci": [
+     -0.7235194011111644,
+     8.918107883210928
+    ]
+   },
+   "median_of_diffs": {
+    "point": 4.150762305814064,
+    "ci": [
+     -0.24239694373890952,
+     7.129859931149707
+    ]
+   },
+   "word": "NO RESOLVABLE DIFFERENCE"
+  }
+ ],
+ "better": [],
+ "dsh": {
+  "X": "S",
+  "estimator": "Dsh(S)",
+  "against": "S",
+  "protocol": "SEEN",
+  "line": "primary",
+  "word": "BETTER",
+  "diff_median": {
+   "point": -4.555822056687786,
+   "ci": [
+    -6.990157895391768,
+    -1.2158617039662811
+   ]
+  },
+  "median_of_diffs": {
+   "point": -2.284420464413661,
+   "ci": [
+    -6.829614848756704,
+    -0.8798200607391005
+   ]
+  },
+  "frozen": true
+ },
+ "freeze_plan": "re-pricing function uses Dsh(S) with rows built from all primary objects",
+ "rule": "0.6: an estimator replaces S only if the interval of the paired difference (estimator minus S, difference of the medians, NEW FOOD primary line) lies entirely below 0 and the median of the per-object differences is negative; among several the lowest median APE, then the fewest fitted constants. A2 item 3: Dsh(X) is frozen only if, under SEEN FOOD, it is BETTER than X by the same criterion.",
+ "n_estimators_scored": {
+  "NEW": {
+   "scored_in_total_including_S": 20,
+   "candidates_compared_with_S": 13,
+   "own_composition_diagnostics": 4,
+   "reference_F": 0,
+   "measured_row_estimators_D_Dsh": 2
+  },
+  "SEEN": {
+   "scored_in_total_including_S": 21,
+   "candidates_compared_with_S": 13,
+   "own_composition_diagnostics": 4,
+   "reference_F": 1,
+   "measured_row_estimators_D_Dsh": 2
+  }
+ },
+ "diagnostics_not_counted": [
+  "C0o",
+  "C1ao",
+  "C1ko",
+  "C1go"
+ ]
+}

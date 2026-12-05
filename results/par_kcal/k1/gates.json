@@ -1,0 +1,103 @@
+{
+ "G0_pricing_identity": {
+  "statement": "the shipped mass recomputed here (frozen call at the true volume) equals the mass_ship column of the K0a rows for every object",
+  "n_objects": 184,
+  "n_in_k0a_rows": 184,
+  "max_abs_diff_g": 0.0,
+  "pass": true
+ },
+ "G1_S_reproduces_K0a": {
+  "statement": "every S cell (all objects, by kind, by food group, EASY-DEV; primary and with-suspect lines) equals the K0a cell mass_S: n, families, four statistics, eight interval ends",
+  "interval_ends_compared": true,
+  "cells_compared": 60,
+  "max_abs_diff_by_protocol": {
+   "NEW": 0.0,
+   "SEEN": 0.0
+  },
+  "t1_primary_median_ape": 10.606957354735986,
+  "pass": true
+ },
+ "G2_F_reproduces_K0a": {
+  "cells_compared": 2,
+  "max_abs_cell_diff": 0.0,
+  "max_abs_density_diff_vs_k0a_rows": 0.0,
+  "pass": true,
+  "statement": "F under SEEN FOOD equals K0a line F (cells and per-object densities)"
+ },
+ "G2b_K_reproduces_K0a": {
+  "cells_compared": 2,
+  "max_abs_cell_diff": 0.0,
+  "max_abs_density_diff_vs_k0a_rows": 0.0,
+  "pass": true,
+  "statement": "K under NEW FOOD equals K0a line K (cells and per-object densities)"
+ },
+ "G3_D_equals_S_under_NEW": {
+  "statement": "D(S) and Dsh(S) under NEW FOOD equal S exactly (no training object of the category)",
+  "max_abs_density_diff": 0.0,
+  "pass": true
+ },
+ "G4_no_constant_identical": {
+  "statement": "estimators with no fitted constant (S, C0, W) are identical under both protocols",
+  "max_abs_density_diff": {
+   "S": 0.0,
+   "C0": 0.0,
+   "W": 0.0
+  },
+  "pass": true
+ },
+ "G5_folds_leak_free": {
+  "statement": "in every fold no held-out object (NEW: no member of the held-out family) and no mass_suspect object is in the training set (asserted while fitting)",
+  "folds": {
+   "NEW": {
+    "folds": 37,
+    "train_min": 158,
+    "train_max": 166,
+    "leak_checks_passed": true
+   },
+   "SEEN": {
+    "folds": 184,
+    "train_min": 165,
+    "train_max": 166,
+    "leak_checks_passed": true
+   }
+  },
+  "pass": true
+ },
+ "counts": {
+  "pool_records": 345,
+  "removed_total": 161,
+  "removed_heldout_mesh": 135,
+  "removed_test_category": 26,
+  "removed_no_mesh_entry": 0,
+  "removed_unknown_split": 0,
+  "kept": 184,
+  "with_truth": 184,
+  "primary": 166,
+  "suspect": 18,
+  "families_primary": 36,
+  "families_all": 37,
+  "categories_primary": 36,
+  "names_per_family_max": 1,
+  "undefined_C0": 0,
+  "undefined_own_composition": 2,
+  "produce_objects_w_differs": 40,
+  "objects_with_no_category_mate_in_primary": 7
+ },
+ "G6_frozen_fingerprint": {
+  "expected": "ff8cacd5195d8d8f68f8b6895e1df376b73291b1c6601a23a4d19969acb3dbdb",
+  "actual": "ff8cacd5195d8d8f68f8b6895e1df376b73291b1c6601a23a4d19969acb3dbdb",
+  "match": true
+ },
+ "bootstrap": {
+  "B": 10000,
+  "seed": 20261205,
+  "unit": "family",
+  "interval": "95 % percentile"
+ },
+ "all_pass": true,
+ "code_sha256": "8e553716b684e109f0528974ca1a7016e2be51e811b17f032417d4b7a631153f",
+ "inputs_sha256": {
+  "results/par_kcal/k0a/rows.csv": "26ea66f78c1143863728a92a313e63c65924f66aeea46478960c57812832b4fe",
+  "results/par_kcal/k0a/tables.json": "750502db4e1611d0b9d855a3ff7be4ab4db310719f7e0fce5b8418919e95cdca"
+ }
+}

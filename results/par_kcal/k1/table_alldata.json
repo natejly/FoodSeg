@@ -1,0 +1,624 @@
+{
+ "built_from": "all 166 primary objects of the development universe, 36 families",
+ "class_factors": {
+  "K": 0.8051741170400557,
+  "Mk": {
+   "all_family_value": 0.8051741170400557,
+   "classes": {
+    "pieces": {
+     "n_families": 21,
+     "median": 0.5927294955639082,
+     "used": true
+    },
+    "pile": {
+     "n_families": 4,
+     "median": 0.8266514904334903,
+     "used": false
+    },
+    "puree": {
+     "n_families": 1,
+     "median": 0.9037162622003468,
+     "used": false
+    },
+    "single": {
+     "n_families": 7,
+     "median": 1.008253866580346,
+     "used": true
+    },
+    "solid": {
+     "n_families": 3,
+     "median": 1.0619303401734423,
+     "used": false
+    }
+   }
+  },
+  "Mg": {
+   "all_family_value": 0.8051741170400557,
+   "classes": {
+    "2": {
+     "n_families": 8,
+     "median": 0.7775726982679482,
+     "used": true
+    },
+    "3": {
+     "n_families": 1,
+     "median": 0.9037162622003468,
+     "used": false
+    },
+    "4": {
+     "n_families": 2,
+     "median": 0.8878578215458881,
+     "used": false
+    },
+    "5": {
+     "n_families": 13,
+     "median": 0.5210914788719176,
+     "used": true
+    },
+    "6": {
+     "n_families": 6,
+     "median": 0.9191549287180814,
+     "used": true
+    },
+    "7": {
+     "n_families": 6,
+     "median": 0.9635178423459139,
+     "used": true
+    }
+   }
+  },
+  "C1k": {
+   "all_family_value": 0.7377774056508017,
+   "classes": {
+    "pieces": {
+     "n_families": 21,
+     "median": 0.5730156344260753,
+     "used": true
+    },
+    "pile": {
+     "n_families": 4,
+     "median": 0.740847642831924,
+     "used": false
+    },
+    "puree": {
+     "n_families": 1,
+     "median": 0.8756559054847934,
+     "used": false
+    },
+    "single": {
+     "n_families": 7,
+     "median": 0.9499969541881843,
+     "used": true
+    },
+    "solid": {
+     "n_families": 3,
+     "median": 1.0136378422507148,
+     "used": false
+    }
+   }
+  },
+  "C1g": {
+   "all_family_value": 0.7377774056508017,
+   "classes": {
+    "2": {
+     "n_families": 8,
+     "median": 0.7377774056508017,
+     "used": true
+    },
+    "3": {
+     "n_families": 1,
+     "median": 0.8756559054847934,
+     "used": false
+    },
+    "4": {
+     "n_families": 2,
+     "median": 0.8364109046329196,
+     "used": false
+    },
+    "5": {
+     "n_families": 13,
+     "median": 0.43233769037061925,
+     "used": true
+    },
+    "6": {
+     "n_families": 6,
+     "median": 0.8598273882103354,
+     "used": true
+    },
+    "7": {
+     "n_families": 6,
+     "median": 0.9271399857417739,
+     "used": true
+    }
+   }
+  },
+  "Sk": {
+   "all_family_value": 1.02552524918526,
+   "classes": {
+    "pieces": {
+     "n_families": 21,
+     "median": 1.0691201452518202,
+     "used": true
+    },
+    "pile": {
+     "n_families": 4,
+     "median": 1.12734984874241,
+     "used": false
+    },
+    "puree": {
+     "n_families": 1,
+     "median": 0.9717379163444589,
+     "used": false
+    },
+    "single": {
+     "n_families": 7,
+     "median": 0.981126497871334,
+     "used": true
+    },
+    "solid": {
+     "n_families": 3,
+     "median": 1.16248532038691,
+     "used": false
+    }
+   }
+  },
+  "Sg": {
+   "all_family_value": 1.02552524918526,
+   "classes": {
+    "2": {
+     "n_families": 8,
+     "median": 1.0474158996475065,
+     "used": true
+    },
+    "3": {
+     "n_families": 1,
+     "median": 0.9717379163444589,
+     "used": false
+    },
+    "4": {
+     "n_families": 2,
+     "median": 0.9779092955560708,
+     "used": false
+    },
+    "5": {
+     "n_families": 13,
+     "median": 1.0691201452518202,
+     "used": true
+    },
+    "6": {
+     "n_families": 6,
+     "median": 1.0043449682949916,
+     "used": true
+    },
+    "7": {
+     "n_families": 6,
+     "median": 1.0742660464004503,
+     "used": true
+    }
+   }
+  },
+  "C1a": 0.7377774056508017
+ },
+ "fitted_constants": {
+  "S": 0,
+  "K": 1,
+  "Mk": 3,
+  "Mg": 5,
+  "C0": 0,
+  "C1a": 1,
+  "C1k": 3,
+  "C1g": 5,
+  "Bsc": 5,
+  "Gsc": 5,
+  "Sk": 3,
+  "Sg": 5,
+  "W": 0,
+  "Bsm": 5
+ },
+ "dsh": {
+  "S": {
+   "X": "S",
+   "t2": 0.02161871625357152,
+   "s2": 0.015192215323715223,
+   "rows": [
+    {
+     "category": "Apple",
+     "family": "Apple",
+     "name": "apple",
+     "n": 6,
+     "gm_true_density": 0.8490909520249064,
+     "X_density": 0.8499999999999999,
+     "m_ln_true_over_X": -0.0010700404951807748,
+     "w": 0.8951570587732437,
+     "shrunk_density": 0.849186213649529
+    },
+    {
+     "category": "Banana",
+     "family": "Banana",
+     "name": "banana",
+     "n": 7,
+     "gm_true_density": 0.9539944840417651,
+     "X_density": 0.98,
+     "m_ln_true_over_X": -0.02689468215991735,
+     "w": 0.9087681916454479,
+     "shrunk_density": 0.9563381271383362
+    },
+    {
+     "category": "Breaded_Fish",
+     "family": "Breaded_Fish",
+     "name": "breaded fish",
+     "n": 7,
+     "gm_true_density": 0.75809997416067,
+     "X_density": 0.7394999999999999,
+     "m_ln_true_over_X": 0.024840986827073985,
+     "w": 0.9087681916454479,
+     "shrunk_density": 0.7563838465274294
+    },
+    {
+     "category": "Broccoli",
+     "family": "Broccoli",
+     "name": "broccoli",
+     "n": 7,
+     "gm_true_density": 0.5927294955639082,
+     "X_density": 0.659,
+     "m_ln_true_over_X": -0.10598540220270329,
+     "w": 0.9087681916454479,
+     "shrunk_density": 0.5984885371613151
+    },
+    {
+     "category": "Burger",
+     "family": "Burger",
+     "name": "burger",
+     "n": 5,
+     "gm_true_density": 0.5188562988457717,
+     "X_density": 0.571,
+     "m_ln_true_over_X": -0.09576224566536065,
+     "w": 0.8767723797572179,
+     "shrunk_density": 0.525015359121438
+    },
+    {
+     "category": "Cake",
+     "family": "Cake",
+     "name": "cake",
+     "n": 4,
+     "gm_true_density": 0.6757451654340592,
+     "X_density": 0.415,
+     "m_ln_true_over_X": 0.48753751052965427,
+     "w": 0.8505689818847226,
+     "shrunk_density": 0.6282654725862861
+    },
+    {
+     "category": "Carrot",
+     "family": "Carrot",
+     "name": "carrot",
+     "n": 4,
+     "gm_true_density": 1.008253866580346,
+     "X_density": 1.05,
+     "m_ln_true_over_X": -0.04057017446337116,
+     "w": 0.8505689818847226,
+     "shrunk_density": 1.0143849134283183
+    },
+    {
+     "category": "Cinnamon_Roll",
+     "family": "Cinnamon_Roll",
+     "name": "cinnamon roll",
+     "n": 6,
+     "gm_true_density": 0.39120404094355143,
+     "X_density": 0.433,
+     "m_ln_true_over_X": -0.10150846028487219,
+     "w": 0.8951570587732437,
+     "shrunk_density": 0.3953896416508114
+    },
+    {
+     "category": "Cookies",
+     "family": "Cookies",
+     "name": "cookies",
+     "n": 5,
+     "gm_true_density": 0.7646670955959302,
+     "X_density": 0.6,
+     "m_ln_true_over_X": 0.24251091474116704,
+     "w": 0.8767723797572179,
+     "shrunk_density": 0.7421538205832544
+    },
+    {
+     "category": "Corn dog",
+     "family": "Corn dog",
+     "name": "corn dog",
+     "n": 5,
+     "gm_true_density": 0.6869866628306998,
+     "X_density": 0.8,
+     "m_ln_true_over_X": -0.1522968492720168,
+     "w": 0.8767723797572179,
+     "shrunk_density": 0.7000012051621766
+    },
+    {
+     "category": "Crab cake",
+     "family": "Crab cake",
+     "name": "crab cake",
+     "n": 4,
+     "gm_true_density": 0.7970454223752264,
+     "X_density": 1.0,
+     "m_ln_true_over_X": -0.22684361012802418,
+     "w": 0.8505689818847226,
+     "shrunk_density": 0.8245263831596625
+    },
+    {
+     "category": "Croissant",
+     "family": "Croissant",
+     "name": "croissant",
+     "n": 4,
+     "gm_true_density": 0.26728003631295505,
+     "X_density": 0.25,
+     "m_ln_true_over_X": 0.06683601604734633,
+     "w": 0.8505689818847226,
+     "shrunk_density": 0.26462389665625896
+    },
+    {
+     "category": "Doughnut",
+     "family": "Doughnut",
+     "name": "doughnut",
+     "n": 6,
+     "gm_true_density": 0.43378036385638447,
+     "X_density": 0.43299999999999994,
+     "m_ln_true_over_X": 0.0018006039355857224,
+     "w": 0.8951570587732437,
+     "shrunk_density": 0.4336984822626374
+    },
+    {
+     "category": "Falafel",
+     "family": "Falafel",
+     "name": "falafel",
+     "n": 4,
+     "gm_true_density": 0.8838136786895102,
+     "X_density": 0.8,
+     "m_ln_true_over_X": 0.09963454204122399,
+     "w": 0.8505689818847226,
+     "shrunk_density": 0.8707524985391825
+    },
+    {
+     "category": "Kiwi",
+     "family": "Kiwi",
+     "name": "kiwi",
+     "n": 4,
+     "gm_true_density": 1.0097594047959755,
+     "X_density": 1.0,
+     "m_ln_true_over_X": 0.009712089402635814,
+     "w": 0.8505689818847226,
+     "shrunk_density": 1.0082950165683544
+    },
+    {
+     "category": "Lasagna",
+     "family": "Lasagna",
+     "name": "lasagna",
+     "n": 1,
+     "gm_true_density": 0.8534144855476813,
+     "X_density": 0.955,
+     "m_ln_true_over_X": -0.11246599594578496,
+     "w": 0.5872906587050571,
+     "shrunk_density": 0.8939600716925447
+    },
+    {
+     "category": "Lobster",
+     "family": "Lobster",
+     "name": "lobster",
+     "n": 2,
+     "gm_true_density": 0.6107871112233583,
+     "X_density": 0.571,
+     "m_ln_true_over_X": 0.06735926199784886,
+     "w": 0.7399913248203456,
+     "shrunk_density": 0.600182922256871
+    },
+    {
+     "category": "Mango",
+     "family": "Mango",
+     "name": "mango",
+     "n": 5,
+     "gm_true_density": 0.981126497871334,
+     "X_density": 1.0,
+     "m_ln_true_over_X": -0.019053879848762962,
+     "w": 0.8767723797572179,
+     "shrunk_density": 0.9834328543946274
+    },
+    {
+     "category": "Meatloaf",
+     "family": "Meatloaf",
+     "name": "meatloaf",
+     "n": 5,
+     "gm_true_density": 1.0851999652082507,
+     "X_density": 0.9221999999999999,
+     "m_ln_true_over_X": 0.1627574289519524,
+     "w": 0.8767723797572179,
+     "shrunk_density": 1.063651775935192
+    },
+    {
+     "category": "Melons",
+     "family": "Melons",
+     "name": "melons",
+     "n": 6,
+     "gm_true_density": 0.8843153733943977,
+     "X_density": 0.676,
+     "m_ln_true_over_X": 0.26862068020543056,
+     "w": 0.8951570587732437,
+     "shrunk_density": 0.8597578450387017
+    },
+    {
+     "category": "Muffin",
+     "family": "Muffin",
+     "name": "muffin",
+     "n": 5,
+     "gm_true_density": 0.5393575248550467,
+     "X_density": 0.4000000000000001,
+     "m_ln_true_over_X": 0.29891411532661044,
+     "w": 0.8767723797572179,
+     "shrunk_density": 0.5198520164614807
+    },
+    {
+     "category": "Omelet",
+     "family": "Omelet",
+     "name": "omelet",
+     "n": 7,
+     "gm_true_density": 0.9037162622003468,
+     "X_density": 0.9299999999999999,
+     "m_ln_true_over_X": -0.028669144269790524,
+     "w": 0.9087681916454479,
+     "shrunk_density": 0.9060830601886392
+    },
+    {
+     "category": "Onion",
+     "family": "Onion",
+     "name": "onion",
+     "n": 3,
+     "gm_true_density": 0.9187818181114817,
+     "X_density": 0.676,
+     "m_ln_true_over_X": 0.30685560584248517,
+     "w": 0.8102120449620749,
+     "shrunk_density": 0.8668025261176004
+    },
+    {
+     "category": "Pancake",
+     "family": "Pancake",
+     "name": "pancake",
+     "n": 5,
+     "gm_true_density": 0.5210914788719176,
+     "X_density": 0.433,
+     "m_ln_true_over_X": 0.1851878815853855,
+     "w": 0.8767723797572179,
+     "shrunk_density": 0.5093346915152361
+    },
+    {
+     "category": "Pasta_mixed_dishes",
+     "family": "Pasta_mixed_dishes",
+     "name": "pasta mixed dishes",
+     "n": 2,
+     "gm_true_density": 0.7998884953192994,
+     "X_density": 0.675,
+     "m_ln_true_over_X": 0.16975964623010825,
+     "w": 0.7399913248203456,
+     "shrunk_density": 0.7653500848387956
+    },
+    {
+     "category": "Pie",
+     "family": "Pie",
+     "name": "pie",
+     "n": 6,
+     "gm_true_density": 0.8104597387608121,
+     "X_density": 0.79,
+     "m_ln_true_over_X": 0.025568719910590912,
+     "w": 0.8951570587732437,
+     "shrunk_density": 0.8082900489449928
+    },
+    {
+     "category": "Pizza",
+     "family": "Pizza",
+     "name": "pizza",
+     "n": 3,
+     "gm_true_density": 0.5229164320565416,
+     "X_density": 0.55,
+     "m_ln_true_over_X": -0.05049661267144587,
+     "w": 0.8102120449620749,
+     "shrunk_density": 0.5279519703963892
+    },
+    {
+     "category": "Salmon_Grill",
+     "family": "Salmon_Grill",
+     "name": "salmon grill",
+     "n": 8,
+     "gm_true_density": 1.0619303401734423,
+     "X_density": 0.9134999999999999,
+     "m_ln_true_over_X": 0.15056023077548195,
+     "w": 0.9192513115814314,
+     "shrunk_density": 1.0490980410100408
+    },
+    {
+     "category": "Sausages",
+     "family": "Sausages",
+     "name": "sausages",
+     "n": 3,
+     "gm_true_density": 1.072816740298742,
+     "X_density": 1.0,
+     "m_ln_true_over_X": 0.07028765716890102,
+     "w": 0.8102120449620749,
+     "shrunk_density": 1.0586006626929731
+    },
+    {
+     "category": "Strawberry",
+     "family": "Strawberry",
+     "name": "strawberry",
+     "n": 3,
+     "gm_true_density": 0.87751533394586,
+     "X_density": 0.609,
+     "m_ln_true_over_X": 0.3652761620596218,
+     "w": 0.8102120449620749,
+     "shrunk_density": 0.8187423258911176
+    },
+    {
+     "category": "Sweet Potato",
+     "family": "Sweet Potato",
+     "name": "sweet potato",
+     "n": 3,
+     "gm_true_density": 1.0598633097087993,
+     "X_density": 1.1,
+     "m_ln_true_over_X": -0.037170233100421855,
+     "w": 0.8102120449620749,
+     "shrunk_density": 1.067366510118799
+    },
+    {
+     "category": "Tofu",
+     "family": "Tofu",
+     "name": "tofu",
+     "n": 4,
+     "gm_true_density": 0.8919019644022659,
+     "X_density": 1.048,
+     "m_ln_true_over_X": -0.16128264371964252,
+     "w": 0.8505689818847226,
+     "shrunk_density": 0.9136584831572868
+    },
+    {
+     "category": "Tomato_slice",
+     "family": "Tomato_slice",
+     "name": "tomato slice",
+     "n": 4,
+     "gm_true_density": 1.0133680443220203,
+     "X_density": 0.761,
+     "m_ln_true_over_X": 0.28640140154895943,
+     "w": 0.8505689818847226,
+     "shrunk_density": 0.9709136218336667
+    },
+    {
+     "category": "Tortilla",
+     "family": "Tortilla",
+     "name": "tortilla",
+     "n": 2,
+     "gm_true_density": 0.44151394023072016,
+     "X_density": 0.5,
+     "m_ln_true_over_X": -0.12439850417512946,
+     "w": 0.7399913248203456,
+     "shrunk_density": 0.4560280334605672
+    },
+    {
+     "category": "Waffle",
+     "family": "Waffle",
+     "name": "waffle",
+     "n": 6,
+     "gm_true_density": 0.4640342472229579,
+     "X_density": 0.433,
+     "m_ln_true_over_X": 0.06922063017020738,
+     "w": 0.8951570587732437,
+     "shrunk_density": 0.4606788044961242
+    },
+    {
+     "category": "Yeast_bread",
+     "family": "Yeast_bread",
+     "name": "yeast bread",
+     "n": 5,
+     "gm_true_density": 0.3238200083670492,
+     "X_density": 0.28,
+     "m_ln_true_over_X": 0.1453982285279372,
+     "w": 0.8767723797572179,
+     "shrunk_density": 0.3180697677027363
+    }
+   ]
+  }
+ },
+ "note": "CANDIDATE table for the planner's review, NOT a freeze. Rows Dsh(X) would hold when built from all primary objects; t2 and s2 are the in-sample one-way random-effects estimates of ln(true / X) over all primary objects. The freeze, if any, is a dated section of the document."
+}
