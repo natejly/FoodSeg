@@ -1,0 +1,95 @@
+{
+ "attempts": [
+  {
+   "attempt": 0,
+   "qa": {
+    "T2": {
+     "failed": [
+      "gate:E2_near_plane"
+     ],
+     "n_frames_expected": 32,
+     "recipe_flags": [
+      "rot",
+      "traj"
+     ],
+     "status": "fail",
+     "warned": []
+    },
+    "T6": {
+     "failed": [
+      "gate:E2_near_plane"
+     ],
+     "n_frames_expected": 64,
+     "recipe_flags": [
+      "rot",
+      "traj"
+     ],
+     "status": "fail",
+     "warned": [
+      "gate:F3_depth_vs_clean"
+     ]
+    },
+    "stock": {
+     "failed": [],
+     "n_frames_expected": 24,
+     "recipe_flags": [
+      "rot",
+      "traj"
+     ],
+     "status": "pass",
+     "warned": [
+      "gate:E4_orbit_azimuth"
+     ]
+    }
+   },
+   "reason": "qa FAIL s998023: T2: gate:E2_near_plane; T6: gate:E2_near_plane",
+   "seed": 999
+  },
+  {
+   "attempt": 1,
+   "qa": {
+    "T2": {
+     "failed": [],
+     "n_frames_expected": 32,
+     "recipe_flags": [
+      "rot",
+      "traj"
+     ],
+     "status": "pass",
+     "warned": [
+      "gate:E2_near_plane"
+     ]
+    },
+    "T6": {
+     "failed": [
+      "gate:E2_near_plane"
+     ],
+     "n_frames_expected": 64,
+     "recipe_flags": [
+      "rot",
+      "traj"
+     ],
+     "status": "fail",
+     "warned": [
+      "gate:F3_depth_vs_clean"
+     ]
+    },
+    "stock": {
+     "failed": [],
+     "n_frames_expected": 24,
+     "recipe_flags": [
+      "rot",
+      "traj"
+     ],
+     "status": "pass",
+     "warned": []
+    }
+   },
+   "reason": "qa FAIL s998023: T6: gate:E2_near_plane",
+   "seed": 1999
+  }
+ ],
+ "reason": "qa FAIL s998023: T6: gate:E2_near_plane",
+ "sid": "s998023",
+ "t_dead": 1796466832.3685565
+}

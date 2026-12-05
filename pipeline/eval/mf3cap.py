@@ -25,12 +25,15 @@ Commands (all but the renders are CPU; `--out` defaults to $MF3_ROOT):
                                                                                     3 = a variant builder CRASHED (an exception)
   finish      --sid S --attempt K --out ROOT                                        done marker (re-verifies QA records and variants)
   reject      --sid S --attempt K --reason TEXT --out ROOT                          moves the attempt's outputs to ROOT/rejected/<sid>.a<K>/ with reason.txt
-  dead        --sid S --out ROOT                                                    dead marker after two failed attempts
+  dead        --sid S --out ROOT                                                    dead marker after MAX_ATTEMPTS failed attempts (2 unless MF3_MAX_ATTEMPTS says more)
+  reopen      --sid S --out ROOT                                                    stage 2a: a DEAD scene gets further attempts (needs MF3_MAX_ATTEMPTS > 2): the dead marker moves to state/dead_first_pass/, state/reopened/<sid>.json
+                                                                                    is written, `plan-step` gives `run 2` (seed row seed + 1000 x attempt); a scene that is not dead is left alone
   lists       --out ROOT --plan PLAN_JSON                                           lists/<all|dev|test>/<capture>.txt, lists/summary.json, lists/FINAL_OK
   status      --out ROOT [--plan PLAN_JSON] [--sids "a b"] [--check]                counts of done / dead / in progress / pending (--check: exit 1 unless every scene has a done or dead marker)
   smoke-line  --sid S --out DIR [--gate-dir D] [--gate-warn-only]                   one line per smoke scene (items, scale, plate, recipe flags, replays, T6 camera-path verdict `hemi=` (informational), gate), exit 1 on a failure
 
-State: ROOT/state/{done/<sid>.json, dead/<sid>.json, attempts/<sid>.<k>.json, render_times.tsv (sid, stage, seconds, host, gpu, attempt, rc; no header)}.
+State: ROOT/state/{done/<sid>.json, dead/<sid>.json, attempts/<sid>.<k>.json, render_times.tsv (sid, stage, seconds, host, gpu, attempt, rc; no header), dead_first_pass/, reopened/}.
+Environment: MF3_MAX_ATTEMPTS (default 2 = the first pass of the set; 2 to 9; stage 2a uses 6: attempts 2 to 5 are the re-draws with seeds 2999, 3999, 4999, 5999).
 """
 from __future__ import annotations
 
@@ -62,7 +65,8 @@ VARIANTS = ("v3b_nom",)
 CAPTURES = ("T0", "T2", "T6", "v3b_nom_T0", "v3b_nom_T2", "v3b_nom_T6")
 SUBSETS = ("all", "dev", "test")
 RETRY_SEED_STEP = 1000                                                # ng2_worker.sbatch: seed = queue seed + 1000 x attempt
-MAX_ATTEMPTS = 2
+ORIGINAL_ATTEMPTS = 2                                                 # the first pass of the set: attempts 0 and 1 (seeds 999, 1999), then dead
+MAX_ATTEMPTS_LIMIT = 9                                                # the seed rule keeps the attempt number to one digit
 IDENTITY_TOL = cc.make_tol(1e-12, 1e-12)                              # float64 round-off, as the sealed list's identity checks (amendment B19 of docs/CONFIRM_PREREG.md)
 BLENDER = f"{cc.P}/blender/blender-4.2.1-linux-x64"
 SCALE = 1.0
@@ -74,6 +78,25 @@ HEMI_CAM_Z_MIN_M, HEMI_RIM_CLEAR_MIN_M, HEMI_DIST_MAX_M = cc.CAM_Z_MIN_M, 0.15, 
 
 class Refused(Exception):
     """A request that breaks the fixed design of the set (reported as REFUSED, exit 2)."""
+
+
+def attempts_from_env(env=None) -> int:
+    """How many attempts a scene may use: ORIGINAL_ATTEMPTS (the first pass of the set), or the value of the environment variable MF3_MAX_ATTEMPTS (stage 2a of the set re-draws the scenes that failed
+    their first two attempts with further seeds, the chain's own rule seed + 1000 x attempt: MF3_MAX_ATTEMPTS=6 gives the attempts 2 to 5, seeds 2999, 3999, 4999, 5999).  Never below
+    ORIGINAL_ATTEMPTS, at most MAX_ATTEMPTS_LIMIT; anything else is refused (never silently another value)."""
+    raw = str((os.environ if env is None else env).get("MF3_MAX_ATTEMPTS", "")).strip()
+    if not raw:
+        return ORIGINAL_ATTEMPTS
+    try:
+        v = int(raw)
+    except ValueError:
+        raise Refused(f"MF3_MAX_ATTEMPTS={raw!r} is not an integer") from None
+    if not ORIGINAL_ATTEMPTS <= v <= MAX_ATTEMPTS_LIMIT:
+        raise Refused(f"MF3_MAX_ATTEMPTS={v}: must be between {ORIGINAL_ATTEMPTS} and {MAX_ATTEMPTS_LIMIT}")
+    return v
+
+
+MAX_ATTEMPTS = attempts_from_env()
 
 
 # ------------------------------------------------------------------------------------------------------------------------ small helpers
@@ -293,7 +316,7 @@ def update_attempt(root, sid: str, k: int, stage: dict | None = None, stage_name
 
 
 def plan_step(root, sid: str) -> str:
-    """`done` | `dead` | `run K`: what the worker does next for this scene (an attempt with a `failed` marker is never run again; two failed attempts without a dead marker give `dead`)."""
+    """`done` | `dead` | `run K`: what the worker does next for this scene (an attempt with a `failed` marker is never run again; MAX_ATTEMPTS failed attempts without a dead marker give `dead`)."""
     if done_file(root, sid).exists():
         return "done"
     if dead_file(root, sid).exists():
@@ -641,8 +664,14 @@ def finish_scene(root, sid: str, attempt: int) -> tuple[bool, list[str]]:
         return False, probs
     m = read_attempt(root, sid, attempt) or {}
     gen = (m.get("stages") or {}).get("gen") or {}
+    earlier = []
+    for k in range(int(attempt)):                      # what the earlier attempts of this scene were (a re-draw keeps the record of the draws it replaced)
+        mk = read_attempt(root, sid, k) or {}
+        earlier.append({"attempt": k, "seed": mk.get("seed"), "status": mk.get("status"), "reason": str(mk.get("reason") or "")[:300],
+                        "failed_gates": {lab: v.get("failed") for lab, v in (mk.get("qa") or {}).items()}})
     done = {"sid": sid, "attempt": int(attempt), "seed": m.get("seed"), "t_done": time.time(), "job": m.get("job"), "host": gen.get("host"), "gpu": gen.get("gpu"), "stages": m.get("stages"),
-            "recipe_flags": {lab: (read_json_or_none(qa_file(root, lab, sid)) or {}).get("recipe_flags") for lab in LABELS}}
+            "recipe_flags": {lab: (read_json_or_none(qa_file(root, lab, sid)) or {}).get("recipe_flags") for lab in LABELS},
+            "redraw": int(attempt) >= ORIGINAL_ATTEMPTS, "earlier_attempts": earlier}
     write_json(done_file(root, sid), done)
     update_attempt(root, sid, attempt, status="done")
     return True, []
@@ -701,6 +730,36 @@ def mark_dead(root, sid: str) -> dict:
     d = {"sid": sid, "attempts": atts, "reason": atts[-1]["reason"], "t_dead": time.time()}
     write_json(dead_file(root, sid), d)
     return d
+
+
+def reopen_scene(root, sid: str) -> dict:
+    """Stage 2a: re-draw a DEAD scene with further seeds through the chain's own retry path.  Needs MF3_MAX_ATTEMPTS above the attempts the scene has used (default: refused).  The dead marker (the scene
+    failed its first ORIGINAL_ATTEMPTS attempts) is MOVED to state/dead_first_pass/<sid>.json (kept as the record) and state/reopened/<sid>.json is written; `plan-step` then gives `run K` for the first
+    attempt that has not failed (K = 2 for the first re-draw, seed row seed + 1000 x K).  A scene that is not dead is left alone (`not_dead`: a resumed task calls this again).  Refused: a done scene, a
+    first pass that did not fail, no attempt left."""
+    root = Path(root)
+    if done_file(root, sid).exists():
+        raise Refused(f"{sid} has a done marker: nothing to reopen")
+    if not dead_file(root, sid).exists():
+        return {"sid": sid, "action": "not_dead", "next": plan_step(root, sid)}
+    if MAX_ATTEMPTS <= ORIGINAL_ATTEMPTS:
+        raise Refused(f"MF3_MAX_ATTEMPTS is {MAX_ATTEMPTS}: a re-draw needs more than the first {ORIGINAL_ATTEMPTS} attempts")
+    for k in range(ORIGINAL_ATTEMPTS):
+        m = read_attempt(root, sid, k)
+        if m is None or m.get("status") != "failed":
+            raise Refused(f"{sid}: attempt {k} has not failed ({(m or {}).get('status')}); not reopened")
+    free = [k for k in range(MAX_ATTEMPTS) if (read_attempt(root, sid, k) or {}).get("status") != "failed"]
+    if not free:
+        raise Refused(f"{sid}: every one of the {MAX_ATTEMPTS} attempts has failed: no attempt left")
+    sd = state_dir(root)
+    (sd / "dead_first_pass").mkdir(parents=True, exist_ok=True)
+    dest = sd / "dead_first_pass" / f"{sid}.json"
+    if dest.exists():                       # a second reopening: keep both records
+        dest = sd / "dead_first_pass" / f"{sid}.{int(time.time())}.json"
+    shutil.move(str(dead_file(root, sid)), str(dest))
+    rec = {"sid": sid, "t": time.time(), "max_attempts": MAX_ATTEMPTS, "original_attempts": ORIGINAL_ATTEMPTS, "dead_marker_moved_to": str(dest), "next_attempt": free[0], "next_seed_rule": f"row seed + {RETRY_SEED_STEP} x attempt"}
+    write_json(sd / "reopened" / f"{sid}.json", rec)
+    return dict(rec, action="reopened")
 
 
 # ------------------------------------------------------------------------------------------------------------------------ lists, summary, status
@@ -781,7 +840,7 @@ def build_lists(root, plan_path, now: float | None = None) -> tuple[dict, list[s
     for sid in sids:
         st = scene_state(root, sid)
         split = str((plan["scenes"][sid] or {}).get("obj_split") or "").upper()
-        e: dict = {"status": st, "obj_split": split or None, "listed": False, "attempts": {}}
+        e: dict = {"status": st, "obj_split": split or None, "listed": False, "redraw": False, "reopened": (root / "state" / "reopened" / f"{sid}.json").exists(), "attempts": {}}
         for k in range(MAX_ATTEMPTS):
             m = read_attempt(root, sid, k)
             if m:
@@ -792,7 +851,7 @@ def build_lists(root, plan_path, now: float | None = None) -> tuple[dict, list[s
         if st == "done":
             dn = cc.read_json(done_file(root, sid))
             used = int(dn["attempt"])
-            e.update(attempt_used=used, seed_used=dn.get("seed"), gpu_host=dn.get("host"), gpu=dn.get("gpu"), recipe_flags=dn.get("recipe_flags"))
+            e.update(attempt_used=used, seed_used=dn.get("seed"), gpu_host=dn.get("host"), gpu=dn.get("gpu"), recipe_flags=dn.get("recipe_flags"), redraw=used >= ORIGINAL_ATTEMPTS)
             probs = check_done_scene(root, sid, used)
             if probs:
                 e["inconsistent"] = probs
@@ -825,7 +884,12 @@ def build_lists(root, plan_path, now: float | None = None) -> tuple[dict, list[s
             written[f"{subset}/{cap}.txt"] = hashlib.sha256(text.encode()).hexdigest()
     counts = status_counts(root, sids)
     unknown = [s for s in sids if per[s]["obj_split"] not in ("DEV", "TEST")]
-    summary = {"set": SET, "recipe": RECIPE, "n_scenes": len(sids), "counts": counts, "n_listed": len(listed), "n_dev": sum(1 for s in listed if per[s]["obj_split"] == "DEV"),
+    redrawn = [s for s in sids if per[s].get("redraw")]
+    summary = {"set": SET, "recipe": RECIPE, "n_scenes": len(sids), "counts": counts, "n_listed": len(listed), "max_attempts": MAX_ATTEMPTS, "original_attempts": ORIGINAL_ATTEMPTS,
+               "n_redrawn": len(redrawn), "redrawn_scenes": redrawn, "redraw_rule": f"a scene whose first {ORIGINAL_ATTEMPTS} attempts failed a capture QA gate is re-drawn with further seeds (row seed + {RETRY_SEED_STEP} x attempt): the same "
+                                                                                    f"object, scale 1.0, the same captures and the same gates; `redraw` marks a scene whose accepted attempt is {ORIGINAL_ATTEMPTS} or later; the DEV / TEST fields "
+                                                                                    f"here (`obj_split`, lists/dev, lists/test) follow the VOID object-level split: use lists/all and results/voldial/easy_split_v2.tsv",
+               "n_dev": sum(1 for s in listed if per[s]["obj_split"] == "DEV"),
                "n_test": sum(1 for s in listed if per[s]["obj_split"] == "TEST"), "scenes_with_unknown_split": unknown, "problems": problems, "attempt_used_counts": {},
                "failed_gate_counts_rejected_attempts": {}, "list_sha256": written, "t": now if now is not None else time.time(), "scenes": per}
     for s in sids:
@@ -960,6 +1024,7 @@ def main(argv=None) -> int:
     p = add("reject", attempt=True)
     p.add_argument("--reason", required=True)
     add("dead")
+    add("reopen")
     p = add("lists", sid=False)
     p.add_argument("--plan", default=None)
     p = add("status", sid=False)
@@ -1023,6 +1088,11 @@ def main(argv=None) -> int:
         if a.cmd == "dead":
             d = mark_dead(a.out, sid_ok(a.sid))
             print(f"dead {a.sid}: {d['reason']}")
+            return 0
+        if a.cmd == "reopen":
+            r = reopen_scene(a.out, sid_ok(a.sid))
+            print(f"reopened {a.sid}: next attempt {r['next_attempt']} (max attempts {r['max_attempts']}), the dead marker is kept in {r['dead_marker_moved_to']}" if r["action"] == "reopened"
+                  else f"{a.sid} is not dead: nothing to reopen (next step: {r['next']})")
             return 0
         if a.cmd == "lists":
             plan = a.plan or str(Path(a.out) / "plan" / "plan.json")

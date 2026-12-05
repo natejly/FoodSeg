@@ -19,6 +19,9 @@
 # A QA or variants step that CRASHED (mf3cap exit 3, or any exit other than 0 = pass / 1 = a failed verdict: an exception, a kill) is a bug, not a verdict on the scene: state/STOP is written (no task starts a new scene or
 # attempt), nothing is rejected, the scene stays open and a resubmission (after rm state/STOP) redoes only the QA / variants.
 #   env: CODE (deployed code dir), MF3_ROOT (default $S/mf3d), SIDS (canary), WALL_MIN (180), TMAX_MIN (45), MF3_LOCAL=1 + MF3_PYTHON (local tests: no module / conda / nvidia-smi)
+#   stage 2a (the re-draw of scenes that failed their first two attempts): MF3_MAX_ATTEMPTS (default 2; 6 = the attempts 2 to 5 with seeds 2999, 3999, 4999, 5999 = row seed + 1000 x attempt) and MF3_REOPEN=1
+#   (the task first runs `mf3cap reopen` for its scene: a DEAD scene's marker moves to state/dead_first_pass/ and the next attempt is 2; a scene that is not dead is left as it is).  Nothing else changes: the same
+#   object, scale 1.0, captures and gates; the gate is not loosened.  Give such a submission a longer limit (SBATCH_TIMELIMIT, e.g. 04:30:00) and WALL_MIN to match (e.g. 270).
 set -uo pipefail
 P=/nfs/roberts/project/cpsc4900/cpsc4900_njl36; S=${MF3_S:-/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36}
 CODE=${CODE:?}; ROOT=${MF3_ROOT:-$S/mf3d}; PY=${MF3_PYTHON:-python}
@@ -46,7 +49,7 @@ else
 fi
 export PYTHONPATH=$CODE:$CODE/pipeline
 cd $CODE/pipeline || exit 2
-log "mf3_scene $SID (task $K of job $JOB) on $HOST ($PART, gpu $GPU) code $(cut -c1-8 $CODE/COMMIT 2>/dev/null) root $ROOT"
+log "mf3_scene $SID (task $K of job $JOB) on $HOST ($PART, gpu $GPU) code $(cut -c1-8 $CODE/COMMIT 2>/dev/null) root $ROOT max attempts ${MF3_MAX_ATTEMPTS:-2} reopen ${MF3_REOPEN:-0}"
 
 quota_pct() { timeout 60 getquota 2>/dev/null | awk '$1=="roberts:scratch" && $2=="GRP" {printf "%d", 100*$3/$4; exit}'; }
 if [ "${MF3_LOCAL:-0}" != 1 ]; then
@@ -147,8 +150,12 @@ attempt() {   # sid k -> 0: done marker written; 1: attempt failed (REASON set);
 }
 
 process_scene() {
-  local sid=$1 step k rc n=0
-  while [ "$n" -lt 4 ]; do
+  local sid=$1 step k rc n=0 maxa=${MF3_MAX_ATTEMPTS:-2} RO
+  if [ "${MF3_REOPEN:-0}" = 1 ]; then
+    RO=$(mf3 reopen --sid "$sid" --out "$ROOT" 2>&1) || { log "reopen of $sid refused: $RO"; return 1; }
+    log "$sid: $RO"
+  fi
+  while [ "$n" -lt $((maxa + 2)) ]; do
     n=$((n + 1))
     if [ -e "$ROOT/state/STOP" ]; then log "STOP file present: $sid left as it is"; return 0; fi
     step=$(mf3 plan-step --sid "$sid" --out "$ROOT") || { log "plan-step failed for $sid"; return 1; }

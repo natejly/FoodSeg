@@ -1,0 +1,96 @@
+{
+ "attempts": [
+  {
+   "attempt": 0,
+   "qa": {
+    "T2": {
+     "failed": [],
+     "n_frames_expected": 32,
+     "recipe_flags": [
+      "rot",
+      "traj"
+     ],
+     "status": "pass",
+     "warned": []
+    },
+    "T6": {
+     "failed": [
+      "gate:E2_near_plane"
+     ],
+     "n_frames_expected": 64,
+     "recipe_flags": [
+      "rot",
+      "traj"
+     ],
+     "status": "fail",
+     "warned": [
+      "gate:F3_depth_vs_clean"
+     ]
+    },
+    "stock": {
+     "failed": [],
+     "n_frames_expected": 24,
+     "recipe_flags": [
+      "rot",
+      "traj"
+     ],
+     "status": "pass",
+     "warned": []
+    }
+   },
+   "reason": "qa FAIL s998044: T6: gate:E2_near_plane",
+   "seed": 999
+  },
+  {
+   "attempt": 1,
+   "qa": {
+    "T2": {
+     "failed": [],
+     "n_frames_expected": 32,
+     "recipe_flags": [
+      "rot",
+      "traj"
+     ],
+     "status": "pass",
+     "warned": [
+      "gate:E2_near_plane",
+      "gate:E4_orbit_azimuth",
+      "gate:F2_depth_valid"
+     ]
+    },
+    "T6": {
+     "failed": [
+      "gate:E2_near_plane"
+     ],
+     "n_frames_expected": 64,
+     "recipe_flags": [
+      "rot",
+      "traj"
+     ],
+     "status": "fail",
+     "warned": [
+      "gate:F2_depth_valid",
+      "gate:F3_depth_vs_clean"
+     ]
+    },
+    "stock": {
+     "failed": [],
+     "n_frames_expected": 24,
+     "recipe_flags": [
+      "rot",
+      "traj"
+     ],
+     "status": "pass",
+     "warned": [
+      "gate:E4_orbit_azimuth"
+     ]
+    }
+   },
+   "reason": "qa FAIL s998044: T6: gate:E2_near_plane",
+   "seed": 1999
+  }
+ ],
+ "reason": "qa FAIL s998044: T6: gate:E2_near_plane",
+ "sid": "s998044",
+ "t_dead": 1796461911.6367457
+}

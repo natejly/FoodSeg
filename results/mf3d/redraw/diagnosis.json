@@ -1,0 +1,632 @@
+{
+ "n_attempts": 95,
+ "n_scenes": 79,
+ "n_captures": 190,
+ "n_frames": 9120,
+ "gate": {
+  "by_capture": {
+   "T2": {
+    "n_attempts": 95,
+    "n_fail_e2": 12,
+    "n_fail_accepted_attempts": 0,
+    "min_depth_accepted": {
+     "n": 71,
+     "min": 0.091127,
+     "median": 0.12065,
+     "max": 0.15361
+    },
+    "min_depth_rejected": {
+     "n": 24,
+     "min": 0.025071,
+     "median": 0.059598,
+     "max": 0.13459
+    },
+    "n_warn_band_accepted": 5
+   },
+   "T6": {
+    "n_attempts": 95,
+    "n_fail_e2": 23,
+    "n_fail_accepted_attempts": 0,
+    "min_depth_accepted": {
+     "n": 71,
+     "min": 0.066748,
+     "median": 0.091852,
+     "max": 0.12645
+    },
+    "min_depth_rejected": {
+     "n": 24,
+     "min": 0.022497,
+     "median": 0.044723,
+     "max": 0.062352
+    },
+    "n_warn_band_accepted": 49
+   }
+  },
+  "crosscheck": {
+   "n_compared": 190,
+   "n_missing_qa_record": 0,
+   "n_mismatch": 0,
+   "mismatches": [],
+   "tolerance_m": 2e-05
+  },
+  "failed_gate_sets_in_qa_records": {
+   "T2:E2_near_plane": 11,
+   "T2:E2_near_plane+F3_depth_vs_clean": 1,
+   "T6:E2_near_plane": 19,
+   "T6:E2_near_plane+F3_depth_vs_clean": 4
+  },
+  "stock_capture": {
+   "n": 95,
+   "n_fail": 0,
+   "min_depth": {
+    "n": 95,
+    "min": 0.12810905277729034,
+    "median": 0.20192672312259674,
+    "max": 0.2642847001552582
+   }
+  }
+ },
+ "rings": {
+  "T2:stock": {
+   "cap": "T2",
+   "ring": "stock",
+   "n_attempts": 95,
+   "n_frames": 2280,
+   "n_frames_below_006": 0,
+   "n_frames_below_010": 0,
+   "n_attempts_with_fail_frame": 0,
+   "ring_min_depth_min": 0.12811,
+   "ring_min_depth_median": 0.20193,
+   "median_cam_height_m": 0.2692,
+   "median_dist_m": null
+  },
+  "T2:low": {
+   "cap": "T2",
+   "ring": "low",
+   "n_attempts": 95,
+   "n_frames": 760,
+   "n_frames_below_006": 12,
+   "n_frames_below_010": 28,
+   "n_attempts_with_fail_frame": 12,
+   "ring_min_depth_min": 0.025071,
+   "ring_min_depth_median": 0.11765,
+   "median_cam_height_m": 0.11547,
+   "median_dist_m": 0.30746
+  },
+  "T6:15": {
+   "cap": "T6",
+   "ring": "15",
+   "n_attempts": 95,
+   "n_frames": 1330,
+   "n_frames_below_006": 28,
+   "n_frames_below_010": 328,
+   "n_attempts_with_fail_frame": 23,
+   "ring_min_depth_min": 0.022497,
+   "ring_min_depth_median": 0.085642,
+   "median_cam_height_m": 0.08968,
+   "median_dist_m": 0.3102
+  },
+  "T6:30": {
+   "cap": "T6",
+   "ring": "30",
+   "n_attempts": 95,
+   "n_frames": 1330,
+   "n_frames_below_006": 4,
+   "n_frames_below_010": 22,
+   "n_attempts_with_fail_frame": 3,
+   "ring_min_depth_min": 0.049621,
+   "ring_min_depth_median": 0.1467,
+   "median_cam_height_m": 0.15854,
+   "median_dist_m": 0.2971
+  },
+  "T6:50": {
+   "cap": "T6",
+   "ring": "50",
+   "n_attempts": 95,
+   "n_frames": 1330,
+   "n_frames_below_006": 0,
+   "n_frames_below_010": 0,
+   "n_attempts_with_fail_frame": 0,
+   "ring_min_depth_min": 0.10762,
+   "ring_min_depth_median": 0.18434,
+   "median_cam_height_m": 0.22523,
+   "median_dist_m": 0.28111
+  },
+  "T6:70": {
+   "cap": "T6",
+   "ring": "70",
+   "n_attempts": 95,
+   "n_frames": 1140,
+   "n_frames_below_006": 0,
+   "n_frames_below_010": 0,
+   "n_attempts_with_fail_frame": 0,
+   "ring_min_depth_min": 0.14789,
+   "ring_min_depth_median": 0.21314,
+   "median_cam_height_m": 0.27255,
+   "median_dist_m": 0.28159
+  },
+  "T6:top": {
+   "cap": "T6",
+   "ring": "top",
+   "n_attempts": 95,
+   "n_frames": 950,
+   "n_frames_below_006": 0,
+   "n_frames_below_010": 0,
+   "n_attempts_with_fail_frame": 0,
+   "ring_min_depth_min": 0.16789,
+   "ring_min_depth_median": 0.2194,
+   "median_cam_height_m": 0.27353,
+   "median_dist_m": 0.26645
+  }
+ },
+ "t6_failing": {
+  "n_captures": 23,
+  "n_fail_frames": 32,
+  "fail_frames_by_ring": {
+   "15": 28,
+   "30": 4
+  },
+  "captures_by_ring_of_deciding_frame": {
+   "15": 23
+  },
+  "captures_by_cause_of_deciding_frame": {
+   "table_object:mug": 10,
+   "table_object:glass": 5,
+   "table_object:bottle": 3,
+   "table:": 2,
+   "table_object:shaker": 2,
+   "table_object:phone": 1
+  },
+  "fail_frames_by_cause": {
+   "table_object:mug": 13,
+   "table_object:glass": 7,
+   "table_object:bottle": 5,
+   "table:": 4,
+   "table_object:shaker": 2,
+   "table_object:phone": 1
+  },
+  "deciding_frame_index_range": [
+   1,
+   12
+  ],
+  "drawn_el_deg_of_deciding_frames": {
+   "n": 23,
+   "min": 11.0,
+   "median": 15.595,
+   "max": 19.0
+  },
+  "cam_height_m_of_deciding_frames": {
+   "n": 23,
+   "min": 0.04107,
+   "median": 0.087731,
+   "max": 0.11903
+  },
+  "cam_radius_m_of_deciding_frames": {
+   "n": 23,
+   "min": 0.27112,
+   "median": 0.29699,
+   "max": 0.323
+  },
+  "min_depth_m": {
+   "n": 23,
+   "min": 0.022497,
+   "median": 0.04423,
+   "max": 0.058849
+  },
+  "object_radius_from_axis_m_table_objects": {
+   "n": 21,
+   "min": 0.1927,
+   "median": 0.24871,
+   "max": 0.29525
+  },
+  "radial_gap_m_table_objects": {
+   "n": 21,
+   "min": 0.022166,
+   "median": 0.04026,
+   "max": 0.059156
+  },
+  "abs_az_offset_deg_table_objects": {
+   "n": 21,
+   "min": 3.8496,
+   "median": 6.5525,
+   "max": 9.8057
+  },
+  "object_top_m_table_objects": {
+   "n": 21,
+   "min": 0.0082174,
+   "median": 0.094437,
+   "max": 0.27918
+  }
+ },
+ "t2_failing": {
+  "n_captures": 12,
+  "n_fail_frames": 12,
+  "fail_frames_by_ring": {
+   "low": 12
+  },
+  "captures_by_ring_of_deciding_frame": {
+   "low": 12
+  },
+  "captures_by_cause_of_deciding_frame": {
+   "table_object:mug": 6,
+   "table_object:bottle": 3,
+   "table_object:glass": 2,
+   "table_object:shaker": 1
+  },
+  "fail_frames_by_cause": {
+   "table_object:mug": 6,
+   "table_object:bottle": 3,
+   "table_object:glass": 2,
+   "table_object:shaker": 1
+  },
+  "deciding_frame_index_range": [
+   25,
+   31
+  ],
+  "drawn_el_deg_of_deciding_frames": {
+   "n": 12,
+   "min": 16.0,
+   "median": 20.151,
+   "max": 23.416
+  },
+  "cam_height_m_of_deciding_frames": {
+   "n": 12,
+   "min": 0.078626,
+   "median": 0.0989285,
+   "max": 0.12929
+  },
+  "cam_radius_m_of_deciding_frames": {
+   "n": 12,
+   "min": 0.26888,
+   "median": 0.29144000000000003,
+   "max": 0.31023
+  },
+  "min_depth_m": {
+   "n": 12,
+   "min": 0.025071,
+   "median": 0.0469765,
+   "max": 0.056913
+  },
+  "object_radius_from_axis_m_table_objects": {
+   "n": 12,
+   "min": 0.22009,
+   "median": 0.244585,
+   "max": 0.29525
+  },
+  "radial_gap_m_table_objects": {
+   "n": 12,
+   "min": 0.026545,
+   "median": 0.039797,
+   "max": 0.053802
+  },
+  "abs_az_offset_deg_table_objects": {
+   "n": 12,
+   "min": 3.8562,
+   "median": 7.125500000000001,
+   "max": 9.6918
+  },
+  "object_top_m_table_objects": {
+   "n": 12,
+   "min": 0.080379,
+   "median": 0.092646,
+   "max": 0.27918
+  }
+ },
+ "near_frames_by_cause": {
+  "T6": {
+   "fail": {
+    "table_object": 28,
+    "table": 4
+   },
+   "warn": {
+    "table": 249,
+    "table_object": 68,
+    "unlabelled": 1
+   }
+  },
+  "T2": {
+   "fail": {
+    "table_object": 12
+   },
+   "warn": {
+    "table_object": 9,
+    "table": 7
+   }
+  }
+ },
+ "camera_approach": {
+  "T2": {
+   "min_cam_to_food_m": {
+    "n": 95,
+    "min": 0.17626,
+    "median": 0.21855,
+    "max": 0.27845
+   },
+   "min_cam_to_dish_m": {
+    "n": 95,
+    "min": 0.19114,
+    "median": 0.20257,
+    "max": 0.20877
+   },
+   "min_cam_to_table_m": {
+    "n": 95,
+    "min": 0.076524,
+    "median": 0.10092,
+    "max": 0.14069
+   },
+   "min_cam_to_distractor_m": {
+    "n": 49,
+    "min": 0.015729,
+    "median": 0.095771,
+    "max": 0.16077
+   },
+   "n_attempts_without_any_table_object": 46
+  },
+  "T6": {
+   "min_cam_to_food_m": {
+    "n": 95,
+    "min": 0.15756,
+    "median": 0.21855,
+    "max": 0.26333
+   },
+   "min_cam_to_dish_m": {
+    "n": 95,
+    "min": 0.19293,
+    "median": 0.20061,
+    "max": 0.20703
+   },
+   "min_cam_to_table_m": {
+    "n": 95,
+    "min": 0.046559,
+    "median": 0.077432,
+    "max": 0.12318
+   },
+   "min_cam_to_distractor_m": {
+    "n": 49,
+    "min": 0.019904,
+    "median": 0.067016,
+    "max": 0.12605
+   },
+   "n_attempts_without_any_table_object": 46
+  }
+ },
+ "draw": {
+  "T2": {
+   "fail_by_n_tall_table_objects": {
+    "0": {
+     "n": 70,
+     "n_fail": 0
+    },
+    "1": {
+     "n": 22,
+     "n_fail": 10
+    },
+    "2+": {
+     "n": 3,
+     "n_fail": 2
+    }
+   },
+   "fail_by_n_table_objects": {
+    "0": {
+     "n": 46,
+     "n_fail": 0
+    },
+    "1": {
+     "n": 21,
+     "n_fail": 1
+    },
+    "2": {
+     "n": 9,
+     "n_fail": 2
+    },
+    "3": {
+     "n": 19,
+     "n_fail": 9
+    }
+   },
+   "first_attempts": {
+    "n": 79,
+    "n_with_tall_table_object": 17,
+    "n_fail": 9,
+    "n_fail_with_tall": 9,
+    "n_fail_without_tall": 0
+   },
+   "fail_without_tall_table_object": []
+  },
+  "T6": {
+   "fail_by_n_tall_table_objects": {
+    "0": {
+     "n": 70,
+     "n_fail": 3
+    },
+    "1": {
+     "n": 22,
+     "n_fail": 17
+    },
+    "2+": {
+     "n": 3,
+     "n_fail": 3
+    }
+   },
+   "fail_by_n_table_objects": {
+    "0": {
+     "n": 46,
+     "n_fail": 2
+    },
+    "1": {
+     "n": 21,
+     "n_fail": 4
+    },
+    "2": {
+     "n": 9,
+     "n_fail": 2
+    },
+    "3": {
+     "n": 19,
+     "n_fail": 15
+    }
+   },
+   "first_attempts": {
+    "n": 79,
+    "n_with_tall_table_object": 17,
+    "n_fail": 15,
+    "n_fail_with_tall": 14,
+    "n_fail_without_tall": 1
+   },
+   "fail_without_tall_table_object": [
+    {
+     "sid": "s998023",
+     "attempt": 1,
+     "min_depth_m": 0.057377,
+     "cause": "table",
+     "object": "",
+     "object_top_m": null
+    },
+    {
+     "sid": "s998029",
+     "attempt": 0,
+     "min_depth_m": 0.058031,
+     "cause": "table_object",
+     "object": "phone",
+     "object_top_m": 0.0082174
+    },
+    {
+     "sid": "s998044",
+     "attempt": 1,
+     "min_depth_m": 0.056451,
+     "cause": "table",
+     "object": "",
+     "object_top_m": null
+    }
+   ],
+   "tall_table_objects": {
+    "n_instances": 28,
+    "nearest_camera_approach_m": {
+     "n": 28,
+     "min": 0.019904,
+     "median": 0.05044,
+     "max": 0.075244
+    },
+    "radius_from_dish_axis_m": {
+     "n": 28,
+     "min": 0.15892,
+     "median": 0.251705,
+     "max": 0.32604
+    },
+    "n_within_010_of_a_camera_centre": 28,
+    "by_name": {
+     "bottle": 4,
+     "glass": 6,
+     "mug": 12,
+     "shaker": 6
+    }
+   },
+   "all_table_objects_radius_from_dish_axis_m": {
+    "n": 96,
+    "min": 0.15788,
+    "median": 0.24669,
+    "max": 0.35715
+   }
+  }
+ },
+ "object": {
+  "n_first_attempts": 79,
+  "n_failed_t2_or_t6": 16,
+  "n_passed": 63,
+  "item_top_m": {
+   "failed": {
+    "n": 16,
+    "min": 0.016098,
+    "median": 0.0500695,
+    "max": 0.073431
+   },
+   "passed": {
+    "n": 63,
+    "min": 0.013889,
+    "median": 0.044653,
+    "max": 0.089222
+   },
+   "mannwhitney_two_sided_p": 0.39654201709657
+  },
+  "item_rmax_m": {
+   "failed": {
+    "n": 16,
+    "min": 0.030247,
+    "median": 0.048422,
+    "max": 0.10462
+   },
+   "passed": {
+    "n": 63,
+    "min": 0.026697,
+    "median": 0.049251,
+    "max": 0.099339
+   },
+   "mannwhitney_two_sided_p": 0.5956643452107675
+  },
+  "dish_R_m": {
+   "failed": {
+    "n": 16,
+    "min": 0.084236,
+    "median": 0.087225,
+    "max": 0.1112
+   },
+   "passed": {
+    "n": 63,
+    "min": 0.083489,
+    "median": 0.089234,
+    "max": 0.12734
+   },
+   "mannwhitney_two_sided_p": 0.056247111614924204
+  },
+  "median_dist_ring0_m": {
+   "failed": {
+    "n": 16,
+    "min": 0.29124,
+    "median": 0.310695,
+    "max": 0.33557
+   },
+   "passed": {
+    "n": 63,
+    "min": 0.29017,
+    "median": 0.31113,
+    "max": 0.37285
+   },
+   "mannwhitney_two_sided_p": 0.5956553919084396
+  },
+  "categories_of_failed_first_attempts": {
+   "Baked_Potato": 2,
+   "Broccoli": 1,
+   "Cabbage": 1,
+   "Cauliflower": 1,
+   "Chicken_thighs": 1,
+   "Chicken_wings": 1,
+   "Cucumber": 1,
+   "Egg": 1,
+   "Kiwi": 1,
+   "Mango": 1,
+   "Melons": 1,
+   "Onion": 1,
+   "Strawberry": 1,
+   "Tomato": 1,
+   "sweet potato": 1
+  },
+  "tallest_item_top_m_among_failed_first_attempts": 0.073431
+ },
+ "persistence": {
+  "scenes_with_two_or_more_attempts": 16,
+  "elevation_jitter_max_abs_difference_deg_between_attempts": 0.0,
+  "first_attempts": {
+   "n": 79,
+   "n_rejected_by_e2": 16,
+   "rate": 0.20253164556962025
+  },
+  "second_attempts": {
+   "n": 16,
+   "n_rejected_by_e2": 8,
+   "rate": 0.5
+  },
+  "binomial_tail_p_second_attempt_failures_if_same_rate_as_first": 0.007581297175692541,
+  "p_all_four_further_attempts_fail_if_rate_is_first_attempt_rate": 0.0016825638950532604,
+  "p_all_four_further_attempts_fail_if_rate_is_second_attempt_rate": 0.0625
+ }
+}

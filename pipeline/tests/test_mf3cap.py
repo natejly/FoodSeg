@@ -1193,3 +1193,137 @@ def test_every_sbatch_puts_the_code_root_on_pythonpath():
         txt = (root / f).read_text()
         assert "export PYTHONPATH=$CODE:$CODE/pipeline" in txt, f
         assert "export PYTHONPATH=$CODE/pipeline" not in txt, f
+
+
+# ------------------------------------------------------------------------------------------------------------------------ stage 2a: further attempts (a re-draw of the scenes that failed their first two attempts)
+def test_attempts_from_env_default_and_limits():
+    assert M.ORIGINAL_ATTEMPTS == 2 and M.MAX_ATTEMPTS == 2                     # the default of the first pass is unchanged
+    assert M.attempts_from_env({}) == 2 and M.attempts_from_env({"MF3_MAX_ATTEMPTS": ""}) == 2 and M.attempts_from_env({"MF3_MAX_ATTEMPTS": " 6 "}) == 6 and M.attempts_from_env({"MF3_MAX_ATTEMPTS": "9"}) == 9
+    for bad in ("1", "0", "10", "-3", "six", "2.5"):
+        with pytest.raises(M.Refused):
+            M.attempts_from_env({"MF3_MAX_ATTEMPTS": bad})
+    assert [M.attempt_seed({"seed": "999"}, k) for k in range(2, 6)] == [2999, 3999, 4999, 5999]       # the chain's own rule gives the further seeds
+
+
+def two_failed(root, sid):
+    """The state the first pass left: two failed attempts and a dead marker (written while the limit was the default of two attempts)."""
+    keep, M.MAX_ATTEMPTS = M.MAX_ATTEMPTS, 2
+    try:
+        for k in (0, 1):
+            M.begin(root, sid, k, row_of(root, sid), "j")
+            M.reject_attempt(root, sid, k, f"qa FAIL {sid}: T6: gate:E2_near_plane")
+        M.mark_dead(root, sid)
+    finally:
+        M.MAX_ATTEMPTS = keep
+
+
+def test_reopen_moves_the_dead_marker_and_opens_attempt_two(root, monkeypatch):
+    sid = "s998002"
+    two_failed(root, sid)
+    assert M.plan_step(root, sid) == "dead"
+    with pytest.raises(M.Refused, match="needs more|more than the first"):
+        M.reopen_scene(root, sid)                                                 # the default of 2 attempts: nothing to add, the dead marker stays
+    assert M.dead_file(root, sid).exists()
+    monkeypatch.setattr(M, "MAX_ATTEMPTS", 6)
+    r = M.reopen_scene(root, sid)
+    assert r["action"] == "reopened" and r["next_attempt"] == 2 and r["max_attempts"] == 6 and not M.dead_file(root, sid).exists()
+    moved = root / "state" / "dead_first_pass" / f"{sid}.json"
+    assert json.loads(moved.read_text())["attempts"][1]["seed"] == 1999 and json.loads((root / "state" / "reopened" / f"{sid}.json").read_text())["next_attempt"] == 2
+    assert M.plan_step(root, sid) == "run 2" and M.scene_state(root, sid) == "in_progress"
+    M.begin(root, sid, 2, row_of(root, sid), "j")
+    assert M.read_attempt(root, sid, 2)["seed"] == 2999
+    assert M.reopen_scene(root, sid)["action"] == "not_dead" and M.plan_step(root, sid) == "run 2"       # idempotent: a resumed task calls it again
+    # the further attempts fail too: dead after six, nothing left to reopen
+    M.reject_attempt(root, sid, 2, "again")
+    for k in (3, 4, 5):
+        M.begin(root, sid, k, row_of(root, sid), "j")
+        M.reject_attempt(root, sid, k, f"again {k}")
+    assert M.plan_step(root, sid) == "dead"
+    d = M.mark_dead(root, sid)
+    assert [a["seed"] for a in d["attempts"]] == [999, 1999, 2999, 3999, 4999, 5999]
+    with pytest.raises(M.Refused, match="no attempt left"):
+        M.reopen_scene(root, sid)
+    assert M.dead_file(root, sid).exists()
+    # a done scene and a scene whose first attempts did not fail are refused
+    make_done(root, "s998000")
+    with pytest.raises(M.Refused, match="done marker"):
+        M.reopen_scene(root, "s998000")
+    M.write_json(M.dead_file(root, "s998001"), {"sid": "s998001"})                    # a dead marker without two failed attempts (cannot happen in the chain)
+    with pytest.raises(M.Refused, match="has not failed"):
+        M.reopen_scene(root, "s998001")
+    assert M.reopen_scene(root, "s998003")["action"] == "not_dead"                    # never started: left alone
+
+
+def test_a_redraw_is_recorded_in_the_done_marker_and_the_lists(root, monkeypatch):
+    monkeypatch.setattr(M, "MAX_ATTEMPTS", 6)
+    sid = "s998002"                                                                 # DEV by the plan's void object split
+    two_failed(root, sid)
+    M.reopen_scene(root, sid)
+    make_done(root, sid, attempt=2, seed=2999)
+    d = json.loads(M.done_file(root, sid).read_text())
+    assert d["attempt"] == 2 and d["seed"] == 2999 and d["redraw"] is True
+    assert [(e["attempt"], e["seed"], e["status"]) for e in d["earlier_attempts"]] == [(0, 999, "failed"), (1, 1999, "failed")] and "E2_near_plane" in d["earlier_attempts"][1]["reason"]
+    make_done(root, "s998000")
+    make_done(root, "s998001", attempt=1, seed=1999)
+    summary, problems = M.build_lists(root, root / "plan" / "plan.json")
+    assert problems == [] and summary["counts"]["dead"] == 0 and summary["counts"]["done"] == 3
+    s = summary["scenes"]
+    assert s[sid]["redraw"] is True and s[sid]["attempt_used"] == 2 and s[sid]["seed_used"] == 2999 and s[sid]["reopened"] is True and s[sid]["listed"]
+    assert [s[sid]["attempts"][str(k)]["status"] for k in range(3)] == ["failed", "failed", "done"] and [s[sid]["attempts"][str(k)]["seed"] for k in range(3)] == [999, 1999, 2999]
+    assert s["s998000"]["redraw"] is False and s["s998001"]["redraw"] is False and s["s998001"]["attempt_used"] == 1 and s["s998000"]["reopened"] is False      # a second attempt is not a re-draw
+    assert summary["n_redrawn"] == 1 and summary["redrawn_scenes"] == [sid] and summary["max_attempts"] == 6 and summary["original_attempts"] == 2
+    assert summary["attempt_used_counts"] == {"0": 1, "1": 1, "2": 1} and "VOID" in summary["redraw_rule"] and "easy_split_v2" in summary["redraw_rule"]
+    assert sid in [ln.split("\t")[0] for ln in (root / "lists" / "all" / "T6.txt").read_text().splitlines()]
+    # with the default of two attempts a scene's attempt 2 is not even looked at: the summary then lists attempts 0 and 1 only
+    monkeypatch.setattr(M, "MAX_ATTEMPTS", 2)
+    s2, _ = M.build_lists(root, root / "plan" / "plan.json")
+    assert sorted(s2["scenes"][sid]["attempts"]) == ["0", "1"] and s2["scenes"][sid]["redraw"] is True and s2["redrawn_scenes"] == [sid]
+
+
+def test_redraw_of_a_dead_scene_through_the_sbatch(tmp_path):
+    root = tmp_path / "S" / "mf3d"
+    fx.write_plan(root, ["s998000", "s998001"])
+    code = make_fake_code(tmp_path)
+    # first pass (the defaults): both attempts of s998001 fail the stock gate -> dead after two renders
+    r = scene_run(tmp_path, code, 1, "gate@gen@s998001@999,gate@gen@s998001@1999")
+    assert M.scene_state(root, "s998001") == "dead" and scene_calls(tmp_path, "s998001") == ["T0@999", "T0@1999"], r.stdout
+    assert "max attempts 2 reopen 0" in r.stdout
+    # the re-draw: MF3_MAX_ATTEMPTS=6 and MF3_REOPEN=1 for that scene only; seed 2999 fails the stock gate once more, seed 3999 passes
+    ex = {"MF3_MAX_ATTEMPTS": "6", "MF3_REOPEN": "1"}
+    r = scene_run(tmp_path, code, 1, "gate@gen@s998001@2999", ex)
+    assert r.returncode == 0 and M.scene_state(root, "s998001") == "done", r.stdout
+    assert scene_calls(tmp_path, "s998001") == ["T0@999", "T0@1999", "T0@2999", "T0@3999", "T2@3999", "T6@3999"], scene_calls(tmp_path, "s998001")
+    assert "max attempts 6 reopen 1" in r.stdout and "reopened s998001: next attempt 2" in r.stdout and "attempt 2 FAILED" in r.stdout and "s998001: DONE (attempt 3)" in r.stdout
+    assert not M.dead_file(root, "s998001").exists() and (root / "state" / "dead_first_pass" / "s998001.json").exists()
+    d = json.loads(M.done_file(root, "s998001").read_text())
+    assert d["attempt"] == 3 and d["seed"] == 3999 and d["redraw"] is True and [e["seed"] for e in d["earlier_attempts"]] == [999, 1999, 2999]
+    assert all(json.loads(M.qa_file(root, lab, "s998001").read_text())["attempt"] == 3 for lab in M.LABELS)
+    for k in (0, 1, 2):
+        assert (root / "rejected" / f"s998001.a{k}" / "reason.txt").exists()
+    # a finished scene is never touched by the same switch (its task ends at the refused reopen, nothing is rendered)
+    n0 = len(calls(tmp_path))
+    r = scene_run(tmp_path, code, 1, "", ex)
+    assert r.returncode == 0 and "reopen of s998001 refused" in r.stdout and len(calls(tmp_path)) == n0 and M.scene_state(root, "s998001") == "done"
+    # a scene that was never started simply runs (not_dead): s998000 is done by its first attempt
+    r = scene_run(tmp_path, code, 0, "", ex)
+    assert r.returncode == 0 and M.scene_state(root, "s998000") == "done" and scene_calls(tmp_path, "s998000") == ["T0@999", "T2@999", "T6@999"] and "is not dead" in r.stdout
+    # all six attempts fail: dead again, with the six seeds on record, and the task does not run a seventh round
+    root2 = tmp_path / "S2" / "mf3d"
+    fx.write_plan(root2, ["s998000"])
+    env2 = {"MF3_S": str(tmp_path / "S2"), "MF3_ROOT": str(root2)}
+    fail_all = ",".join(f"gate@gen@s998000@{s}" for s in (999, 1999, 2999, 3999, 4999, 5999))
+    r = scene_run(tmp_path, code, 0, fail_all, dict(ex, **env2))
+    assert r.returncode == 0 and M.scene_state(root2, "s998000") == "dead", r.stdout
+    assert [a["seed"] for a in json.loads(M.dead_file(root2, "s998000").read_text())["attempts"]] == [999, 1999, 2999, 3999, 4999, 5999] and "too many rounds" not in r.stdout
+
+
+def test_the_cli_reopen_command(tmp_path, monkeypatch, capsys):
+    root = tmp_path / "S" / "mf3d"
+    fx.write_plan(root, ["s998000", "s998001"])
+    monkeypatch.setattr(M, "MAX_ATTEMPTS", 6)
+    two_failed(root, "s998000")
+    assert M.main(["reopen", "--sid", "s998000", "--out", str(root)]) == 0
+    assert "reopened s998000: next attempt 2 (max attempts 6)" in capsys.readouterr().out
+    assert M.main(["reopen", "--sid", "s998000", "--out", str(root)]) == 0 and "not dead" in capsys.readouterr().out
+    make_done(root, "s998001")
+    assert M.main(["reopen", "--sid", "s998001", "--out", str(root)]) == 2 and "REFUSED" in capsys.readouterr().err

@@ -1,0 +1,13 @@
+{
+ "root": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d",
+ "n_attempts": 95,
+ "captures": [
+  "T2",
+  "T6"
+ ],
+ "missing": [],
+ "errors": [],
+ "n_frame_rows": 9120,
+ "n_attempt_rows": 190,
+ "n_distractor_rows": 192
+}

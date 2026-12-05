@@ -1,0 +1,65 @@
+sid	split	category	attempt	accepted	cap	gate_fail	min_depth_m	deciding_ring	deciding_cause	deciding_object	n_table_objects	tall_table_objects	nearest_tall_cam_m	item_top_m	dish_R_m	median_dist_ring0_m
+s998010	TEST	baked potato	0	0	T2	0	0.066694	low	table_object	mug	3	mug	0.071261	0.057491	0.086915	0.30987
+s998010	TEST	baked potato	0	0	T6	1	0.045216	15	table_object	mug	3	mug	0.050967	0.057491	0.086915	0.31298
+s998010	TEST	baked potato	1	0	T2	1	0.046539	low	table_object	mug	3	mug	0.055025	0.057585	0.085706	0.30953
+s998010	TEST	baked potato	1	0	T6	1	0.044229	15	table_object	mug	3	mug	0.05487	0.057585	0.085706	0.31323
+s998011	TEST	baked potato	0	0	T2	0	0.13459	low			3	shaker	0.11365	0.053788	0.099993	0.32603
+s998011	TEST	baked potato	0	0	T6	1	0.046889	15	table_object	shaker	3	shaker	0.052736	0.053788	0.099993	0.3299
+s998011	TEST	baked potato	1	1	T2	0	0.11384	low			0			0.053143	0.094227	0.31603
+s998011	TEST	baked potato	1	1	T6	0	0.091852	15	table		0			0.053143	0.094227	0.32
+s998017	DEV	broccoli	0	0	T2	1	0.044463	low	table_object	mug	2	shaker,mug	0.05301	0.038762	0.084954	0.3075
+s998017	DEV	broccoli	0	0	T6	1	0.034595	15	table_object	mug	2	shaker,mug	0.04397	0.038762	0.084954	0.3102
+s998017	DEV	broccoli	1	1	T2	0	0.12054	low			0			0.039043	0.085516	0.31
+s998017	DEV	broccoli	1	1	T6	0	0.0845	15	table		0			0.039043	0.085516	0.31124
+s998019	TEST	cabbage	0	0	T2	1	0.047414	low	table_object	shaker	3	shaker	0.05739	0.060419	0.086229	0.29097
+s998019	TEST	cabbage	0	0	T6	0	0.062352	15	table_object	shaker	3	shaker	0.075244	0.060419	0.086229	0.29365
+s998019	TEST	cabbage	1	0	T2	0	0.10789	low			3	glass	0.062604	0.059186	0.089876	0.30617
+s998019	TEST	cabbage	1	0	T6	1	0.052838	15	table_object	glass	3	glass	0.058076	0.059186	0.089876	0.30976
+s998023	TEST	cauliflower	0	0	T2	1	0.051363	low	table_object	bottle	1	bottle	0.042037	0.052129	0.089049	0.30695
+s998023	TEST	cauliflower	0	0	T6	1	0.027766	15	table_object	bottle	1	bottle	0.032859	0.052129	0.089049	0.31119
+s998023	TEST	cauliflower	1	0	T2	0	0.091358	low	table		0			0.052573	0.086793	0.29318
+s998023	TEST	cauliflower	1	0	T6	1	0.057377	15	table		0			0.052573	0.086793	0.29141
+s998029	DEV	chicken thighs	0	0	T2	0	0.097998	low	table_object	napkin	3			0.055481	0.10381	0.30235
+s998029	DEV	chicken thighs	0	0	T6	1	0.058031	15	table_object	phone	3			0.055481	0.10381	0.30524
+s998029	DEV	chicken thighs	1	1	T2	0	0.13006	low			0			0.054688	0.098003	0.31249
+s998029	DEV	chicken thighs	1	1	T6	0	0.097704	15	table		0			0.054688	0.098003	0.31646
+s998032	TEST	chicken wings	0	0	T2	0	0.12321	low			3	shaker	0.072976	0.043248	0.089876	0.30614
+s998032	TEST	chicken wings	0	0	T6	1	0.037643	15	table_object	shaker	3	shaker	0.040385	0.043248	0.089876	0.3101
+s998032	TEST	chicken wings	1	1	T2	0	0.10612	low			3	bottle	0.015729	0.044949	0.086118	0.29052
+s998032	TEST	chicken wings	1	1	T6	0	0.084265	15	table		3	bottle	0.019904	0.044949	0.086118	0.29389
+s998034	DEV	cucumber	0	0	T2	1	0.025071	low	table_object	bottle	3	bottle	0.030264	0.036876	0.089297	0.30886
+s998034	DEV	cucumber	0	0	T6	1	0.047462	15	table_object	bottle	3	bottle	0.04936	0.036876	0.089297	0.31264
+s998034	DEV	cucumber	1	1	T2	0	0.10869	low			1	mug	0.050565	0.036059	0.085727	0.30496
+s998034	DEV	cucumber	1	1	T6	0	0.090834	15	table		1	mug	0.051739	0.036059	0.085727	0.30868
+s998039	TEST	egg	0	0	T2	1	0.048166	low	table_object	mug	3	mug,glass	0.050439	0.047404	0.084236	0.29045
+s998039	TEST	egg	0	0	T6	1	0.049623	15	table_object	mug	3	mug,glass	0.050906	0.047404	0.084236	0.2925
+s998039	TEST	egg	1	1	T2	0	0.13133	low			0			0.048944	0.086366	0.29045
+s998039	TEST	egg	1	1	T6	0	0.10985	15			0			0.048944	0.086366	0.2914
+s998044	DEV	kiwi	0	0	T2	0	0.11145	low			1	mug	0.081841	0.016098	0.084992	0.30613
+s998044	DEV	kiwi	0	0	T6	1	0.034184	15	table_object	mug	1	mug	0.041499	0.016098	0.084992	0.30943
+s998044	DEV	kiwi	1	0	T2	0	0.096777	low	table		0			0.0147	0.089765	0.29023
+s998044	DEV	kiwi	1	0	T6	1	0.056451	15	table		0			0.0147	0.089765	0.29343
+s998050	DEV	mango	0	0	T2	1	0.032119	low	table_object	glass	2	glass	0.026861	0.039246	0.1112	0.33191
+s998050	DEV	mango	0	0	T6	1	0.048397	15	table_object	glass	2	glass	0.039543	0.039246	0.1112	0.33557
+s998050	DEV	mango	1	0	T2	0	0.10629	low			3	glass	0.055844	0.038811	0.097716	0.29869
+s998050	DEV	mango	1	0	T6	1	0.028497	15	table_object	glass	3	glass	0.0258	0.038811	0.097716	0.30161
+s998053	DEV	melons	0	0	T2	0	0.062283	low	table_object	mug	1	mug	0.060433	0.049144	0.085587	0.29
+s998053	DEV	melons	0	0	T6	1	0.058462	15	table_object	mug	1	mug	0.068663	0.049144	0.085587	0.29144
+s998053	DEV	melons	1	0	T2	1	0.056913	low	table_object	mug	3	mug	0.06659	0.049432	0.087722	0.30864
+s998053	DEV	melons	1	0	T6	1	0.041148	15	table_object	mug	3	mug	0.049974	0.049432	0.087722	0.31086
+s998054	DEV	onion	0	0	T2	1	0.051956	low	table_object	mug	3	mug	0.057741	0.044633	0.085088	0.30933
+s998054	DEV	onion	0	0	T6	1	0.04423	15	table_object	mug	3	mug	0.048902	0.044633	0.085088	0.31129
+s998054	DEV	onion	1	0	T2	1	0.038391	low	table_object	mug	3	mug	0.039676	0.044311	0.087755	0.29433
+s998054	DEV	onion	1	0	T6	1	0.022497	15	table_object	mug	3	mug	0.027928	0.044311	0.087755	0.29541
+s998064	DEV	strawberry	0	0	T2	1	0.048849	low	table_object	bottle	3	bottle	0.05074	0.050995	0.088836	0.31
+s998064	DEV	strawberry	0	0	T6	1	0.031835	15	table_object	bottle	3	bottle	0.040413	0.050995	0.088836	0.31267
+s998064	DEV	strawberry	1	0	T2	0	0.08075	low	table_object	glass	3	glass,mug	0.095771	0.050391	0.086188	0.28938
+s998064	DEV	strawberry	1	0	T6	1	0.058849	15	table_object	glass	3	glass,mug	0.071275	0.050391	0.086188	0.29142
+s998069	DEV	sweet potato	0	0	T2	1	0.036404	low	table_object	glass	3	glass	0.044705	0.073431	0.087535	0.29001
+s998069	DEV	sweet potato	0	0	T6	1	0.041926	15	table_object	glass	3	glass	0.046312	0.073431	0.087535	0.29124
+s998069	DEV	sweet potato	1	1	T2	0	0.12065	low			0			0.069712	0.088531	0.29001
+s998069	DEV	sweet potato	1	1	T6	0	0.075993	15	table		0			0.069712	0.088531	0.29137
+s998070	TEST	tomato	0	0	T2	0	0.12415	low			1	mug	0.064408	0.052806	0.085817	0.30952
+s998070	TEST	tomato	0	0	T6	1	0.035095	15	table_object	mug	1	mug	0.037099	0.052806	0.085817	0.31382
+s998070	TEST	tomato	1	1	T2	0	0.11888	low			2			0.051471	0.085064	0.28952
+s998070	TEST	tomato	1	1	T6	0	0.094826	15	table		2			0.051471	0.085064	0.29291
