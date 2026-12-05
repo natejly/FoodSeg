@@ -1,0 +1,378 @@
+{
+ "regions_csv": "results/realsession/idmatch/regions_rehearsal.csv",
+ "annotation_state": {
+  "state": "unknown",
+  "hash": "99fa2d90f9377d11d6362fc176cf29cae3346dcbeaa902f1d68cb310ec64b69f",
+  "message": "the submission copy is not available: the order of annotation and pipeline run cannot be verified"
+ },
+ "combinations": {
+  "frozen / automatic": {
+   "role": "sensitivity (A3)",
+   "excluded": {},
+   "registered_same_scans": {
+    "n_items": 2,
+    "n_plates": 1,
+    "est": 8.184620679945425,
+    "lo": null,
+    "hi": null,
+    "reliable": false,
+    "verdicts": [
+     "NOT ESTIMABLE (fewer than 2 plates)",
+     "NOT ESTIMABLE (fewer than 2 plates)"
+    ],
+    "procedure_gate": "NOT RUN",
+    "scan_abs_median": 8.184620679945425,
+    "scan_abs_mean": 8.184620679945425,
+    "item_abs_median": 8.184620679945425,
+    "share_within": {
+     "3": 0.0,
+     "5": 0.5,
+     "10": 0.5
+    },
+    "n_scans": 2,
+    "p1_missing_as_minus100": 8.184620679945425
+   },
+   "region": {
+    "n_items": 2,
+    "n_plates": 1,
+    "est": 8.184620679945425,
+    "lo": null,
+    "hi": null,
+    "reliable": false,
+    "verdicts": [
+     "NOT ESTIMABLE (fewer than 2 plates)",
+     "NOT ESTIMABLE (fewer than 2 plates)"
+    ],
+    "procedure_gate": "NOT RUN",
+    "scan_abs_median": 8.184620679945425,
+    "scan_abs_mean": 8.184620679945425,
+    "item_abs_median": 8.184620679945425,
+    "share_within": {
+     "3": 0.0,
+     "5": 0.5,
+     "10": 0.5
+    },
+    "n_scans": 2,
+    "p1_missing_as_minus100": 8.184620679945425
+   },
+   "registered_matching_mode": "hybrid",
+   "difference": {
+    "est": 0.0,
+    "scan_abs_median": 0.0,
+    "scan_abs_mean": 0.0,
+    "item_abs_median": 0.0,
+    "p1_missing_as_minus100": 0.0
+   },
+   "counts": {
+    "guided": {
+     "scans": 1,
+     "foods": 2,
+     "matched": 2,
+     "missing": 0,
+     "ambiguous": 0,
+     "merged_items": 0,
+     "merged_volume_ml": 0.0,
+     "extra_items": 0,
+     "extra_volume_ml": 0.0,
+     "cells_differ": 0,
+     "swaps": 0,
+     "one_sided": 0,
+     "foods_affected": 0
+    },
+    "free": {
+     "scans": 1,
+     "foods": 2,
+     "matched": 2,
+     "missing": 0,
+     "ambiguous": 0,
+     "merged_items": 0,
+     "merged_volume_ml": 0.0,
+     "extra_items": 0,
+     "extra_volume_ml": 0.0,
+     "cells_differ": 0,
+     "swaps": 0,
+     "one_sided": 0,
+     "foods_affected": 0
+    }
+   },
+   "scans_without_result": []
+  },
+  "frozen / masks-first": {
+   "role": "PRIMARY",
+   "excluded": {},
+   "registered_same_scans": {
+    "n_items": 2,
+    "n_plates": 1,
+    "est": 7.078237474155959,
+    "lo": null,
+    "hi": null,
+    "reliable": false,
+    "verdicts": [
+     "NOT ESTIMABLE (fewer than 2 plates)",
+     "NOT ESTIMABLE (fewer than 2 plates)"
+    ],
+    "procedure_gate": "NOT RUN",
+    "scan_abs_median": 7.078237474155959,
+    "scan_abs_mean": 7.078237474155959,
+    "item_abs_median": 7.078237474155959,
+    "share_within": {
+     "3": 0.5,
+     "5": 0.5,
+     "10": 0.5
+    },
+    "n_scans": 2,
+    "p1_missing_as_minus100": 7.078237474155959
+   },
+   "region": {
+    "n_items": 2,
+    "n_plates": 1,
+    "est": 7.078237474155959,
+    "lo": null,
+    "hi": null,
+    "reliable": false,
+    "verdicts": [
+     "NOT ESTIMABLE (fewer than 2 plates)",
+     "NOT ESTIMABLE (fewer than 2 plates)"
+    ],
+    "procedure_gate": "NOT RUN",
+    "scan_abs_median": 7.078237474155959,
+    "scan_abs_mean": 7.078237474155959,
+    "item_abs_median": 7.078237474155959,
+    "share_within": {
+     "3": 0.5,
+     "5": 0.5,
+     "10": 0.5
+    },
+    "n_scans": 2,
+    "p1_missing_as_minus100": 7.078237474155959
+   },
+   "registered_matching_mode": "hybrid",
+   "difference": {
+    "est": 0.0,
+    "scan_abs_median": 0.0,
+    "scan_abs_mean": 0.0,
+    "item_abs_median": 0.0,
+    "p1_missing_as_minus100": 0.0
+   },
+   "counts": {
+    "guided": {
+     "scans": 1,
+     "foods": 2,
+     "matched": 2,
+     "missing": 0,
+     "ambiguous": 0,
+     "merged_items": 0,
+     "merged_volume_ml": 0.0,
+     "extra_items": 0,
+     "extra_volume_ml": 0.0,
+     "cells_differ": 0,
+     "swaps": 0,
+     "one_sided": 0,
+     "foods_affected": 0
+    },
+    "free": {
+     "scans": 1,
+     "foods": 2,
+     "matched": 2,
+     "missing": 0,
+     "ambiguous": 0,
+     "merged_items": 0,
+     "merged_volume_ml": 0.0,
+     "extra_items": 0,
+     "extra_volume_ml": 0.0,
+     "cells_differ": 0,
+     "swaps": 0,
+     "one_sided": 0,
+     "foods_affected": 0
+    }
+   },
+   "scans_without_result": []
+  },
+  "shipped / automatic": {
+   "role": "descriptive",
+   "excluded": {},
+   "registered_same_scans": {
+    "n_items": 2,
+    "n_plates": 1,
+    "est": 8.184620679945425,
+    "lo": null,
+    "hi": null,
+    "reliable": false,
+    "verdicts": [
+     "NOT ESTIMABLE (fewer than 2 plates)",
+     "NOT ESTIMABLE (fewer than 2 plates)"
+    ],
+    "procedure_gate": "NOT RUN",
+    "scan_abs_median": 8.184620679945425,
+    "scan_abs_mean": 8.184620679945425,
+    "item_abs_median": 8.184620679945425,
+    "share_within": {
+     "3": 0.0,
+     "5": 0.5,
+     "10": 0.5
+    },
+    "n_scans": 2,
+    "p1_missing_as_minus100": 8.184620679945425
+   },
+   "region": {
+    "n_items": 2,
+    "n_plates": 1,
+    "est": 8.184620679945425,
+    "lo": null,
+    "hi": null,
+    "reliable": false,
+    "verdicts": [
+     "NOT ESTIMABLE (fewer than 2 plates)",
+     "NOT ESTIMABLE (fewer than 2 plates)"
+    ],
+    "procedure_gate": "NOT RUN",
+    "scan_abs_median": 8.184620679945425,
+    "scan_abs_mean": 8.184620679945425,
+    "item_abs_median": 8.184620679945425,
+    "share_within": {
+     "3": 0.0,
+     "5": 0.5,
+     "10": 0.5
+    },
+    "n_scans": 2,
+    "p1_missing_as_minus100": 8.184620679945425
+   },
+   "registered_matching_mode": "hybrid",
+   "difference": {
+    "est": 0.0,
+    "scan_abs_median": 0.0,
+    "scan_abs_mean": 0.0,
+    "item_abs_median": 0.0,
+    "p1_missing_as_minus100": 0.0
+   },
+   "counts": {
+    "guided": {
+     "scans": 1,
+     "foods": 2,
+     "matched": 2,
+     "missing": 0,
+     "ambiguous": 0,
+     "merged_items": 0,
+     "merged_volume_ml": 0.0,
+     "extra_items": 0,
+     "extra_volume_ml": 0.0,
+     "cells_differ": 0,
+     "swaps": 0,
+     "one_sided": 0,
+     "foods_affected": 0
+    },
+    "free": {
+     "scans": 1,
+     "foods": 2,
+     "matched": 2,
+     "missing": 0,
+     "ambiguous": 0,
+     "merged_items": 0,
+     "merged_volume_ml": 0.0,
+     "extra_items": 0,
+     "extra_volume_ml": 0.0,
+     "cells_differ": 0,
+     "swaps": 0,
+     "one_sided": 0,
+     "foods_affected": 0
+    }
+   },
+   "scans_without_result": []
+  },
+  "shipped / masks-first": {
+   "role": "descriptive",
+   "excluded": {},
+   "registered_same_scans": {
+    "n_items": 2,
+    "n_plates": 1,
+    "est": 7.078237474155959,
+    "lo": null,
+    "hi": null,
+    "reliable": false,
+    "verdicts": [
+     "NOT ESTIMABLE (fewer than 2 plates)",
+     "NOT ESTIMABLE (fewer than 2 plates)"
+    ],
+    "procedure_gate": "NOT RUN",
+    "scan_abs_median": 7.078237474155959,
+    "scan_abs_mean": 7.078237474155959,
+    "item_abs_median": 7.078237474155959,
+    "share_within": {
+     "3": 0.5,
+     "5": 0.5,
+     "10": 0.5
+    },
+    "n_scans": 2,
+    "p1_missing_as_minus100": 7.078237474155959
+   },
+   "region": {
+    "n_items": 2,
+    "n_plates": 1,
+    "est": 7.078237474155959,
+    "lo": null,
+    "hi": null,
+    "reliable": false,
+    "verdicts": [
+     "NOT ESTIMABLE (fewer than 2 plates)",
+     "NOT ESTIMABLE (fewer than 2 plates)"
+    ],
+    "procedure_gate": "NOT RUN",
+    "scan_abs_median": 7.078237474155959,
+    "scan_abs_mean": 7.078237474155959,
+    "item_abs_median": 7.078237474155959,
+    "share_within": {
+     "3": 0.5,
+     "5": 0.5,
+     "10": 0.5
+    },
+    "n_scans": 2,
+    "p1_missing_as_minus100": 7.078237474155959
+   },
+   "registered_matching_mode": "hybrid",
+   "difference": {
+    "est": 0.0,
+    "scan_abs_median": 0.0,
+    "scan_abs_mean": 0.0,
+    "item_abs_median": 0.0,
+    "p1_missing_as_minus100": 0.0
+   },
+   "counts": {
+    "guided": {
+     "scans": 1,
+     "foods": 2,
+     "matched": 2,
+     "missing": 0,
+     "ambiguous": 0,
+     "merged_items": 0,
+     "merged_volume_ml": 0.0,
+     "extra_items": 0,
+     "extra_volume_ml": 0.0,
+     "cells_differ": 0,
+     "swaps": 0,
+     "one_sided": 0,
+     "foods_affected": 0
+    },
+    "free": {
+     "scans": 1,
+     "foods": 2,
+     "matched": 2,
+     "missing": 0,
+     "ambiguous": 0,
+     "merged_items": 0,
+     "merged_volume_ml": 0.0,
+     "extra_items": 0,
+     "extra_volume_ml": 0.0,
+     "cells_differ": 0,
+     "swaps": 0,
+     "one_sided": 0,
+     "foods_affected": 0
+    }
+   },
+   "scans_without_result": []
+  }
+ },
+ "amendment": "A5",
+ "n_annotated": 2,
+ "refused": {},
+ "file_problems": []
+}

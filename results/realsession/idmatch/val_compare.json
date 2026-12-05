@@ -1,0 +1,991 @@
+{
+ "scenes": 95,
+ "clicks": {
+  "annotated": 95,
+  "not_annotated": {},
+  "rank_used": {
+   "0": 95
+  }
+ },
+ "orders": {
+  "masks-first": {
+   "input_scenes": 95,
+   "excluded_from_A": {
+    "predictions and scored foods not one-to-one": 5
+   },
+   "A_all_one_to_one": {
+    "scenes": 90,
+    "items": 361,
+    "scenes_with_competing_leftovers": 80,
+    "differ": {
+     "R_vs_G": {
+      "items": 91,
+      "scenes": 36,
+      "swaps": 91,
+      "one_sided": 0
+     },
+     "Z_vs_G": {
+      "items": 7,
+      "scenes": 2,
+      "swaps": 0,
+      "one_sided": 7
+     },
+     "R_vs_Z": {
+      "items": 98,
+      "scenes": 38,
+      "swaps": 91,
+      "one_sided": 7
+     }
+    },
+    "R_vs_G_by_route": {
+     "name": 23,
+     "competing leftovers by volume": 68
+    },
+    "R_matcher_errors": {},
+    "G": {
+     "assigned": 361,
+     "not_assigned": 0,
+     "median_abs": 9.378412354948336,
+     "mean_signed": 3.741171017592695,
+     "median_abs_misses_as_100": 9.378412354948336,
+     "mean_signed_misses_as_minus100": 3.741171017592695
+    },
+    "R": {
+     "assigned": 361,
+     "not_assigned": 0,
+     "median_abs": 8.906620165971242,
+     "mean_signed": 6.208594413495066,
+     "median_abs_misses_as_100": 8.906620165971242,
+     "mean_signed_misses_as_minus100": 6.208594413495066,
+     "vs_G_common_items": 361,
+     "median_abs_minus_G": {
+      "n": 361,
+      "est": -0.4717921889770942,
+      "lo": -1.3814232874710066,
+      "hi": 0.802997381485499
+     },
+     "mean_signed_minus_G": {
+      "n": 361,
+      "est": 2.4674233959023715,
+      "lo": 0.5064892922786615,
+      "hi": 4.976535160688033
+     }
+    },
+    "Z": {
+     "assigned": 354,
+     "not_assigned": 7,
+     "median_abs": 9.387357858607807,
+     "mean_signed": 3.913856217909863,
+     "median_abs_misses_as_100": 9.634047044971803,
+     "mean_signed_misses_as_minus100": 1.8989060973409737,
+     "vs_G_common_items": 354,
+     "median_abs_minus_G": {
+      "n": 354,
+      "est": 0.0,
+      "lo": 0.0,
+      "hi": 0.0
+     },
+     "mean_signed_minus_G": {
+      "n": 354,
+      "est": 0.0,
+      "lo": 0.0,
+      "hi": 0.0
+     }
+    },
+    "G_on_R_items": {
+     "items": 361,
+     "median_abs": 9.378412354948336,
+     "mean_signed": 3.741171017592695
+    },
+    "G_on_Z_items": {
+     "items": 354,
+     "median_abs": 9.387357858607807,
+     "mean_signed": 3.913856217909863
+    },
+    "Z_minus_R": {
+     "items": 354,
+     "median_abs": {
+      "n": 354,
+      "est": 0.4296640443968265,
+      "lo": -0.8239864418350338,
+      "hi": 1.3868458412726477
+     },
+     "mean_signed": {
+      "n": 354,
+      "est": -2.5162142540134336,
+      "lo": -5.03678399829259,
+      "hi": -0.552750355353387
+     }
+    },
+    "Z_outcomes": {
+     "matched": 354,
+     "missing": 7,
+     "ambiguous": 0
+    },
+    "Z_not_evaluated_scenes": [],
+    "merged_items": 0,
+    "extra_items": 7,
+    "extra_volume_ml": 278.87635963726603,
+    "extra_by_G_role": {
+     "G's item of a food": 7
+    },
+    "Z_against_G": {
+     "same item": 354,
+     "Z missing": 7
+    },
+    "R_vs_G_plates_changed": 36
+   },
+   "B_distinct": {
+    "scenes": 62,
+    "items": 234,
+    "scenes_with_competing_leftovers": 56,
+    "differ": {
+     "R_vs_G": {
+      "items": 32,
+      "scenes": 16,
+      "swaps": 32,
+      "one_sided": 0
+     },
+     "Z_vs_G": {
+      "items": 7,
+      "scenes": 2,
+      "swaps": 0,
+      "one_sided": 7
+     },
+     "R_vs_Z": {
+      "items": 39,
+      "scenes": 18,
+      "swaps": 32,
+      "one_sided": 7
+     }
+    },
+    "R_vs_G_by_route": {
+     "competing leftovers by volume": 31,
+     "name": 1
+    },
+    "R_matcher_errors": {},
+    "G": {
+     "assigned": 234,
+     "not_assigned": 0,
+     "median_abs": 8.987544683276795,
+     "mean_signed": 4.242318485911936,
+     "median_abs_misses_as_100": 8.987544683276795,
+     "mean_signed_misses_as_minus100": 4.242318485911936
+    },
+    "R": {
+     "assigned": 234,
+     "not_assigned": 0,
+     "median_abs": 8.479858969613781,
+     "mean_signed": 4.20905002369675,
+     "median_abs_misses_as_100": 8.479858969613781,
+     "mean_signed_misses_as_minus100": 4.20905002369675,
+     "vs_G_common_items": 234,
+     "median_abs_minus_G": {
+      "n": 234,
+      "est": -0.5076857136630135,
+      "lo": -1.4187269875040638,
+      "hi": 0.0
+     },
+     "mean_signed_minus_G": {
+      "n": 234,
+      "est": -0.03326846221518576,
+      "lo": -0.14265420951107188,
+      "hi": 0.05011056973230381
+     }
+    },
+    "Z": {
+     "assigned": 227,
+     "not_assigned": 7,
+     "median_abs": 9.144198925776802,
+     "mean_signed": 4.527069997764412,
+     "median_abs_misses_as_100": 9.387357858607807,
+     "mean_signed_misses_as_minus100": 1.400191835438126,
+     "vs_G_common_items": 227,
+     "median_abs_minus_G": {
+      "n": 227,
+      "est": 0.0,
+      "lo": 0.0,
+      "hi": 0.0
+     },
+     "mean_signed_minus_G": {
+      "n": 227,
+      "est": 0.0,
+      "lo": 0.0,
+      "hi": 0.0
+     }
+    },
+    "G_on_R_items": {
+     "items": 234,
+     "median_abs": 8.987544683276795,
+     "mean_signed": 4.242318485911936
+    },
+    "G_on_Z_items": {
+     "items": 227,
+     "median_abs": 9.144198925776802,
+     "mean_signed": 4.527069997764412
+    },
+    "Z_minus_R": {
+     "items": 227,
+     "median_abs": {
+      "n": 227,
+      "est": 0.6637236428374482,
+      "lo": 0.0,
+      "hi": 1.4527632785587496
+     },
+     "mean_signed": {
+      "n": 227,
+      "est": 0.034294361931072714,
+      "lo": -0.05169069257306884,
+      "hi": 0.14286739216357422
+     }
+    },
+    "Z_outcomes": {
+     "matched": 227,
+     "missing": 7,
+     "ambiguous": 0
+    },
+    "Z_not_evaluated_scenes": [],
+    "merged_items": 0,
+    "extra_items": 7,
+    "extra_volume_ml": 278.87635963726603,
+    "extra_by_G_role": {
+     "G's item of a food": 7
+    },
+    "Z_against_G": {
+     "same item": 227,
+     "Z missing": 7
+    },
+    "R_vs_G_plates_changed": 16
+   },
+   "C_all_scenes_Z_only": {
+    "scenes": 95,
+    "items": 381,
+    "scenes_with_competing_leftovers": 84,
+    "differ": {
+     "R_vs_G": {
+      "items": 103,
+      "scenes": 40,
+      "swaps": 98,
+      "one_sided": 5
+     },
+     "Z_vs_G": {
+      "items": 8,
+      "scenes": 3,
+      "swaps": 0,
+      "one_sided": 8
+     },
+     "R_vs_Z": {
+      "items": 109,
+      "scenes": 42,
+      "swaps": 98,
+      "one_sided": 11
+     }
+    },
+    "R_vs_G_by_route": {
+     "name": 23,
+     "competing leftovers by volume": 75
+    },
+    "R_matcher_errors": {
+     "s992228": "math domain error"
+    },
+    "G": {
+     "assigned": 381,
+     "not_assigned": 0,
+     "median_abs": 9.972567599705737,
+     "mean_signed": 0.8527729537656943,
+     "median_abs_misses_as_100": 9.972567599705737,
+     "mean_signed_misses_as_minus100": 0.8527729537656943
+    },
+    "R": {
+     "assigned": 376,
+     "not_assigned": 5,
+     "median_abs": 9.300517070899875,
+     "mean_signed": 3.9938582429469216,
+     "median_abs_misses_as_100": 9.396303362267277,
+     "mean_signed_misses_as_minus100": 2.629109447107723,
+     "vs_G_common_items": 376,
+     "median_abs_minus_G": {
+      "n": 376,
+      "est": -0.5161395589898898,
+      "lo": -1.501287140126387,
+      "hi": 0.7272070863708396
+     },
+     "mean_signed_minus_G": {
+      "n": 376,
+      "est": 2.5652006588188474,
+      "lo": 0.6467858020291372,
+      "hi": 5.004005746290972
+     }
+    },
+    "Z": {
+     "assigned": 373,
+     "not_assigned": 8,
+     "median_abs": 9.972567599705737,
+     "mean_signed": 1.1560118771353887,
+     "median_abs_misses_as_100": 10.181405653800258,
+     "mean_signed_misses_as_minus100": -0.9679988709409447,
+     "vs_G_common_items": 373,
+     "median_abs_minus_G": {
+      "n": 373,
+      "est": 0.0,
+      "lo": 0.0,
+      "hi": 0.0
+     },
+     "mean_signed_minus_G": {
+      "n": 373,
+      "est": 0.0,
+      "lo": 0.0,
+      "hi": 0.0
+     }
+    },
+    "G_on_R_items": {
+     "items": 376,
+     "median_abs": 9.816656629889765,
+     "mean_signed": 1.4286575841280742
+    },
+    "G_on_Z_items": {
+     "items": 373,
+     "median_abs": 9.972567599705737,
+     "mean_signed": 1.1560118771353887
+    },
+    "Z_minus_R": {
+     "items": 369,
+     "median_abs": {
+      "n": 369,
+      "est": 0.5467295652282598,
+      "lo": -0.7206273677722095,
+      "hi": 1.499726476855695
+     },
+     "mean_signed": {
+      "n": 369,
+      "est": -2.6138630019400715,
+      "lo": -5.0564690392764815,
+      "hi": -0.7158087718643046
+     }
+    },
+    "Z_outcomes": {
+     "matched": 373,
+     "missing": 8,
+     "ambiguous": 0
+    },
+    "Z_not_evaluated_scenes": [],
+    "merged_items": 0,
+    "extra_items": 30,
+    "extra_volume_ml": 372.74356462194544,
+    "extra_by_G_role": {
+     "G's item of a food": 8,
+     "extra": 22
+    },
+    "Z_against_G": {
+     "same item": 373,
+     "Z missing": 8
+    }
+   }
+  },
+  "automatic": {
+   "input_scenes": 95,
+   "excluded_from_A": {
+    "predictions and scored foods not one-to-one": 2
+   },
+   "A_all_one_to_one": {
+    "scenes": 93,
+    "items": 374,
+    "scenes_with_competing_leftovers": 83,
+    "differ": {
+     "R_vs_G": {
+      "items": 88,
+      "scenes": 35,
+      "swaps": 88,
+      "one_sided": 0
+     },
+     "Z_vs_G": {
+      "items": 8,
+      "scenes": 3,
+      "swaps": 0,
+      "one_sided": 8
+     },
+     "R_vs_Z": {
+      "items": 95,
+      "scenes": 37,
+      "swaps": 87,
+      "one_sided": 8
+     }
+    },
+    "R_vs_G_by_route": {
+     "competing leftovers by volume": 65,
+     "name": 23
+    },
+    "R_matcher_errors": {},
+    "G": {
+     "assigned": 374,
+     "not_assigned": 0,
+     "median_abs": 9.364677479729806,
+     "mean_signed": 2.964468806528448,
+     "median_abs_misses_as_100": 9.364677479729806,
+     "mean_signed_misses_as_minus100": 2.964468806528448
+    },
+    "R": {
+     "assigned": 374,
+     "not_assigned": 0,
+     "median_abs": 9.192549510244255,
+     "mean_signed": 5.322122991984428,
+     "median_abs_misses_as_100": 9.192549510244255,
+     "mean_signed_misses_as_minus100": 5.322122991984428,
+     "vs_G_common_items": 374,
+     "median_abs_minus_G": {
+      "n": 374,
+      "est": -0.1721279694855511,
+      "lo": -1.0281747530186518,
+      "hi": 0.6810567826638705
+     },
+     "mean_signed_minus_G": {
+      "n": 374,
+      "est": 2.35765418545598,
+      "lo": 0.4561570038937052,
+      "hi": 4.723449320784091
+     }
+    },
+    "Z": {
+     "assigned": 366,
+     "not_assigned": 8,
+     "median_abs": 9.373675892166396,
+     "mean_signed": 3.1029909864754552,
+     "median_abs_misses_as_100": 9.669606052450725,
+     "mean_signed_misses_as_minus100": 0.8975794145722373,
+     "vs_G_common_items": 366,
+     "median_abs_minus_G": {
+      "n": 366,
+      "est": 0.0,
+      "lo": 0.0,
+      "hi": 0.0
+     },
+     "mean_signed_minus_G": {
+      "n": 366,
+      "est": 0.0,
+      "lo": 0.0,
+      "hi": 0.0
+     }
+    },
+    "G_on_R_items": {
+     "items": 374,
+     "median_abs": 9.364677479729806,
+     "mean_signed": 2.964468806528448
+    },
+    "G_on_Z_items": {
+     "items": 366,
+     "median_abs": 9.373675892166396,
+     "mean_signed": 3.1029909864754552
+    },
+    "Z_minus_R": {
+     "items": 366,
+     "median_abs": {
+      "n": 366,
+      "est": 0.14504389508881665,
+      "lo": -0.7464994139948704,
+      "hi": 1.1007185526518832
+     },
+     "mean_signed": {
+      "n": 366,
+      "est": -2.4169888896920613,
+      "lo": -4.827723663780916,
+      "hi": -0.5421830844188921
+     }
+    },
+    "Z_outcomes": {
+     "matched": 366,
+     "missing": 8,
+     "ambiguous": 0
+    },
+    "Z_not_evaluated_scenes": [],
+    "merged_items": 0,
+    "extra_items": 8,
+    "extra_volume_ml": 317.2871665971119,
+    "extra_by_G_role": {
+     "G's item of a food": 8
+    },
+    "Z_against_G": {
+     "same item": 366,
+     "Z missing": 8
+    },
+    "R_vs_G_plates_changed": 35
+   },
+   "B_distinct": {
+    "scenes": 66,
+    "items": 251,
+    "scenes_with_competing_leftovers": 60,
+    "differ": {
+     "R_vs_G": {
+      "items": 26,
+      "scenes": 13,
+      "swaps": 26,
+      "one_sided": 0
+     },
+     "Z_vs_G": {
+      "items": 8,
+      "scenes": 3,
+      "swaps": 0,
+      "one_sided": 8
+     },
+     "R_vs_Z": {
+      "items": 33,
+      "scenes": 15,
+      "swaps": 25,
+      "one_sided": 8
+     }
+    },
+    "R_vs_G_by_route": {
+     "competing leftovers by volume": 25,
+     "name": 1
+    },
+    "R_matcher_errors": {},
+    "G": {
+     "assigned": 251,
+     "not_assigned": 0,
+     "median_abs": 9.285197745777339,
+     "mean_signed": 3.7928796924486763,
+     "median_abs_misses_as_100": 9.285197745777339,
+     "mean_signed_misses_as_minus100": 3.7928796924486763
+    },
+    "R": {
+     "assigned": 251,
+     "not_assigned": 0,
+     "median_abs": 8.737381005093614,
+     "mean_signed": 3.7210889375366136,
+     "median_abs_misses_as_100": 8.737381005093614,
+     "mean_signed_misses_as_minus100": 3.7210889375366136,
+     "vs_G_common_items": 251,
+     "median_abs_minus_G": {
+      "n": 251,
+      "est": -0.5478167406837251,
+      "lo": -1.070074372064786,
+      "hi": 0.17930938146447978
+     },
+     "mean_signed_minus_G": {
+      "n": 251,
+      "est": -0.07179075491206266,
+      "lo": -0.16187621655181172,
+      "hi": -0.007866596094634623
+     }
+    },
+    "Z": {
+     "assigned": 243,
+     "not_assigned": 8,
+     "median_abs": 9.357362719443987,
+     "mean_signed": 4.028790823921789,
+     "median_abs_misses_as_100": 9.62209922552662,
+     "mean_signed_misses_as_minus100": 0.7131321522430073,
+     "vs_G_common_items": 243,
+     "median_abs_minus_G": {
+      "n": 243,
+      "est": 0.0,
+      "lo": 0.0,
+      "hi": 0.0
+     },
+     "mean_signed_minus_G": {
+      "n": 243,
+      "est": 0.0,
+      "lo": 0.0,
+      "hi": 0.0
+     }
+    },
+    "G_on_R_items": {
+     "items": 251,
+     "median_abs": 9.285197745777339,
+     "mean_signed": 3.7928796924486763
+    },
+    "G_on_Z_items": {
+     "items": 243,
+     "median_abs": 9.357362719443987,
+     "mean_signed": 4.028790823921789
+    },
+    "Z_minus_R": {
+     "items": 243,
+     "median_abs": {
+      "n": 243,
+      "est": 0.7715941639646733,
+      "lo": -0.18277889725763075,
+      "hi": 1.138702420193617
+     },
+     "mean_signed": {
+      "n": 243,
+      "est": 0.062404161383414536,
+      "lo": -0.011911782442998703,
+      "hi": 0.16343104631272165
+     }
+    },
+    "Z_outcomes": {
+     "matched": 243,
+     "missing": 8,
+     "ambiguous": 0
+    },
+    "Z_not_evaluated_scenes": [],
+    "merged_items": 0,
+    "extra_items": 8,
+    "extra_volume_ml": 317.2871665971119,
+    "extra_by_G_role": {
+     "G's item of a food": 8
+    },
+    "Z_against_G": {
+     "same item": 243,
+     "Z missing": 8
+    },
+    "R_vs_G_plates_changed": 13
+   },
+   "C_all_scenes_Z_only": {
+    "scenes": 95,
+    "items": 381,
+    "scenes_with_competing_leftovers": 84,
+    "differ": {
+     "R_vs_G": {
+      "items": 94,
+      "scenes": 37,
+      "swaps": 90,
+      "one_sided": 4
+     },
+     "Z_vs_G": {
+      "items": 9,
+      "scenes": 4,
+      "swaps": 1,
+      "one_sided": 8
+     },
+     "R_vs_Z": {
+      "items": 101,
+      "scenes": 39,
+      "swaps": 89,
+      "one_sided": 12
+     }
+    },
+    "R_vs_G_by_route": {
+     "competing leftovers by volume": 67,
+     "name": 23
+    },
+    "R_matcher_errors": {
+     "s992241": "math domain error"
+    },
+    "G": {
+     "assigned": 381,
+     "not_assigned": 0,
+     "median_abs": 9.62209922552662,
+     "mean_signed": 2.6284573683190513,
+     "median_abs_misses_as_100": 9.62209922552662,
+     "mean_signed_misses_as_minus100": 2.6284573683190513
+    },
+    "R": {
+     "assigned": 377,
+     "not_assigned": 4,
+     "median_abs": 9.285197745777339,
+     "mean_signed": 5.190732470884534,
+     "median_abs_misses_as_100": 9.371992240015627,
+     "mean_signed_misses_as_minus100": 4.086367825520917,
+     "vs_G_common_items": 377,
+     "median_abs_minus_G": {
+      "n": 377,
+      "est": -0.09016179853982464,
+      "lo": -1.0880220535123781,
+      "hi": 0.6150504891479214
+     },
+     "mean_signed_minus_G": {
+      "n": 377,
+      "est": 2.331250691745185,
+      "lo": 0.44723859587522774,
+      "hi": 4.64688567661432
+     }
+    },
+    "Z": {
+     "assigned": 373,
+     "not_assigned": 8,
+     "median_abs": 9.651332888695338,
+     "mean_signed": 2.61239907639697,
+     "median_abs_misses_as_100": 9.830629874201986,
+     "mean_signed_misses_as_minus100": 0.45780801967472423,
+     "vs_G_common_items": 373,
+     "median_abs_minus_G": {
+      "n": 373,
+      "est": 0.0,
+      "lo": 0.0,
+      "hi": 0.0
+     },
+     "mean_signed_minus_G": {
+      "n": 373,
+      "est": -0.14477418027309907,
+      "lo": -0.4487910190743939,
+      "hi": 0.0
+     }
+    },
+    "G_on_R_items": {
+     "items": 377,
+     "median_abs": 9.375359544317163,
+     "mean_signed": 2.8594817791393488
+    },
+    "G_on_Z_items": {
+     "items": 373,
+     "median_abs": 9.651332888695338,
+     "mean_signed": 2.757173256670069
+    },
+    "Z_minus_R": {
+     "items": 369,
+     "median_abs": {
+      "n": 369,
+      "est": 0.11368150711812852,
+      "lo": -0.6963079785544104,
+      "hi": 1.1649710282377619
+     },
+     "mean_signed": {
+      "n": 369,
+      "est": -2.389530566543883,
+      "lo": -4.782999708280117,
+      "hi": -0.5300405868214827
+     }
+    },
+    "Z_outcomes": {
+     "matched": 373,
+     "missing": 8,
+     "ambiguous": 0
+    },
+    "Z_not_evaluated_scenes": [],
+    "merged_items": 0,
+    "extra_items": 18,
+    "extra_volume_ml": 331.59832576954335,
+    "extra_by_G_role": {
+     "G's item of a food": 9,
+     "extra": 9
+    },
+    "Z_against_G": {
+     "same item": 372,
+     "Z missing": 8,
+     "Z another item": 1
+    }
+   }
+  }
+ },
+ "replay_check": {
+  "masks-first / A_all_one_to_one": {
+   "plates": {
+    "mine": 90,
+    "replay": 90,
+    "equal": true
+   },
+   "items": {
+    "mine": 361,
+    "replay": 361,
+    "equal": true
+   },
+   "plates_with_competing_leftovers": {
+    "mine": 80,
+    "replay": 80,
+    "equal": true
+   },
+   "plates_with_changed_ids": {
+    "mine": 36,
+    "replay": 36,
+    "equal": true
+   },
+   "changed_item_ids": {
+    "mine": 91,
+    "replay": 91,
+    "equal": true
+   },
+   "changed_by_route_volume": {
+    "mine": 68,
+    "replay": 68,
+    "equal": true
+   },
+   "changed_by_route_name": {
+    "mine": 23,
+    "replay": 23,
+    "equal": true
+   },
+   "geometry_median_abs_pct": {
+    "mine": 9.378412354948336,
+    "replay": 9.378412354948336,
+    "equal": true
+   },
+   "hybrid_median_abs_pct": {
+    "mine": 8.906620165971242,
+    "replay": 8.906620165971242,
+    "equal": true
+   },
+   "geometry_mean_signed_pct": {
+    "mine": 3.741171017592695,
+    "replay": 3.741171017592695,
+    "equal": true
+   },
+   "hybrid_mean_signed_pct": {
+    "mine": 6.208594413495066,
+    "replay": 6.2085944134950655,
+    "equal": true
+   }
+  },
+  "masks-first / B_distinct": {
+   "plates": {
+    "mine": 62,
+    "replay": 62,
+    "equal": true
+   },
+   "items": {
+    "mine": 234,
+    "replay": 234,
+    "equal": true
+   },
+   "plates_with_competing_leftovers": {
+    "mine": 56,
+    "replay": 56,
+    "equal": true
+   },
+   "plates_with_changed_ids": {
+    "mine": 16,
+    "replay": 16,
+    "equal": true
+   },
+   "changed_item_ids": {
+    "mine": 32,
+    "replay": 32,
+    "equal": true
+   },
+   "changed_by_route_volume": {
+    "mine": 31,
+    "replay": 31,
+    "equal": true
+   },
+   "changed_by_route_name": {
+    "mine": 1,
+    "replay": 1,
+    "equal": true
+   },
+   "geometry_median_abs_pct": {
+    "mine": 8.987544683276795,
+    "replay": 8.987544683276795,
+    "equal": true
+   },
+   "hybrid_median_abs_pct": {
+    "mine": 8.479858969613781,
+    "replay": 8.479858969613781,
+    "equal": true
+   },
+   "geometry_mean_signed_pct": {
+    "mine": 4.242318485911936,
+    "replay": 4.242318485911936,
+    "equal": true
+   },
+   "hybrid_mean_signed_pct": {
+    "mine": 4.20905002369675,
+    "replay": 4.20905002369675,
+    "equal": true
+   }
+  },
+  "automatic / A_all_one_to_one": {
+   "plates": {
+    "mine": 93,
+    "replay": 93,
+    "equal": true
+   },
+   "items": {
+    "mine": 374,
+    "replay": 374,
+    "equal": true
+   },
+   "plates_with_competing_leftovers": {
+    "mine": 83,
+    "replay": 83,
+    "equal": true
+   },
+   "plates_with_changed_ids": {
+    "mine": 35,
+    "replay": 35,
+    "equal": true
+   },
+   "changed_item_ids": {
+    "mine": 88,
+    "replay": 88,
+    "equal": true
+   },
+   "changed_by_route_volume": {
+    "mine": 65,
+    "replay": 65,
+    "equal": true
+   },
+   "changed_by_route_name": {
+    "mine": 23,
+    "replay": 23,
+    "equal": true
+   },
+   "geometry_median_abs_pct": {
+    "mine": 9.364677479729806,
+    "replay": 9.364677479729806,
+    "equal": true
+   },
+   "hybrid_median_abs_pct": {
+    "mine": 9.192549510244255,
+    "replay": 9.192549510244255,
+    "equal": true
+   },
+   "geometry_mean_signed_pct": {
+    "mine": 2.964468806528448,
+    "replay": 2.9644688065284486,
+    "equal": true
+   },
+   "hybrid_mean_signed_pct": {
+    "mine": 5.322122991984428,
+    "replay": 5.322122991984427,
+    "equal": true
+   }
+  },
+  "automatic / B_distinct": {
+   "plates": {
+    "mine": 66,
+    "replay": 66,
+    "equal": true
+   },
+   "items": {
+    "mine": 251,
+    "replay": 251,
+    "equal": true
+   },
+   "plates_with_competing_leftovers": {
+    "mine": 60,
+    "replay": 60,
+    "equal": true
+   },
+   "plates_with_changed_ids": {
+    "mine": 13,
+    "replay": 13,
+    "equal": true
+   },
+   "changed_item_ids": {
+    "mine": 26,
+    "replay": 26,
+    "equal": true
+   },
+   "changed_by_route_volume": {
+    "mine": 25,
+    "replay": 25,
+    "equal": true
+   },
+   "changed_by_route_name": {
+    "mine": 1,
+    "replay": 1,
+    "equal": true
+   },
+   "geometry_median_abs_pct": {
+    "mine": 9.285197745777339,
+    "replay": 9.285197745777339,
+    "equal": true
+   },
+   "hybrid_median_abs_pct": {
+    "mine": 8.737381005093614,
+    "replay": 8.737381005093614,
+    "equal": true
+   },
+   "geometry_mean_signed_pct": {
+    "mine": 3.7928796924486763,
+    "replay": 3.7928796924486767,
+    "equal": true
+   },
+   "hybrid_mean_signed_pct": {
+    "mine": 3.7210889375366136,
+    "replay": 3.7210889375366136,
+    "equal": true
+   }
+  }
+ }
+}
