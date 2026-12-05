@@ -2,9 +2,12 @@
 
 Every function takes rows (a DataFrame with a RangeIndex, as eval.size_policy_study.usable returns it) and `outs` = {policy: output volumes aligned with the rows}; nothing here fits anything.
 
-    add_groups(df)                         columns band_true, band_s (size bands of the true volume and of s = F(Vc), A1 (2)), path (carve / plane: the stock gate's path), convex (gt_convexity >= 0.8411), recipe
+    add_groups(df)                         columns band_true, band_s (ordered categoricals: size bands of the true volume and of s = F(Vc), A1 (2)), path (carve / plane: the stock gate's path),
+                                           convex (gt_convexity >= 0.8411), recipe
     error_stats(df, outs, policies, by)    n, scenes, families, median / mean APE, median / mean signed error of every policy in every group
-    add_intervals(stats, df, outs, ...)    scene-clustered (or family-clustered) percentile intervals of the median APE and of its paired difference to P0 and P2, for the focus policies
+    add_intervals(stats, df, outs, ...)    scene- or family-clustered percentile intervals of the median APE and of its paired difference to P0 and P2, for the focus policies (0.7: both kinds are
+                                           reported: call it once per kind, with its own prefix)
+    counts_table(df)                       rows per set, cell, recipe and true-volume band (0.9: the number of items per band, per set and per capture)
     with_all(df, col)                      the rows twice, once as they are and once with `col` = "all" (the pooled table next to the split one: A3)
     three_capture(...)                     the median of the three per-capture outputs on the validation repeats
     real_table(...)                        the four real cells
@@ -23,11 +26,12 @@ CONVEX_CUT = 0.8411                                                       # the 
 
 def add_groups(df: pd.DataFrame) -> pd.DataFrame:
     d = df.reset_index(drop=True).copy()
-    d["band_true"] = [SS.BAND_LABELS[i] for i in SS.band_index(d["true_vol_ml"].to_numpy(float))]
+    cat = lambda idx: pd.Categorical([SS.BAND_LABELS[i] for i in idx], categories=list(SS.BAND_LABELS), ordered=True)      # noqa: E731  (bands sort by size, not alphabetically)
+    d["band_true"] = cat(SS.band_index(d["true_vol_ml"].to_numpy(float)))
     vs = d["geom_vol_ml"].to_numpy(float)
     vc = d["dual_v_carve"].to_numpy(float)
-    s = SP.floor(np.where(np.isfinite(vc), vc, vs))                       # s = F(Vc), the size the policies read (0.5, 0.2)
-    d["band_s"] = [SS.BAND_LABELS[i] for i in SS.band_index(s)]
+    s = SP.floor(np.where(np.isfinite(vc), vc, vs))                       # s = F(Vc), the size the policies read (0.5, 0.2, A4 (6))
+    d["band_s"] = cat(SS.band_index(s))
     d["path"] = np.where(d["gate_used"].astype(bool), "carve", "plane")
     conv = pd.to_numeric(d["gt_convexity"], errors="coerce").to_numpy(float) if "gt_convexity" in d else np.full(len(d), np.nan)
     d["convex"] = np.where(~np.isfinite(conv), "unknown", np.where(conv >= CONVEX_CUT, "convex", "concave"))
@@ -51,7 +55,7 @@ def error_stats(df: pd.DataFrame, outs: dict, policies, by) -> pd.DataFrame:
     by = list(by)
     vt = df["true_vol_ml"].to_numpy(float)
     rows = []
-    for key, g in df.groupby(by, sort=True, dropna=False):
+    for key, g in df.groupby(by, sort=True, dropna=False, observed=True):
         key = key if isinstance(key, tuple) else (key,)
         ix = g.index.to_numpy()
         med0 = float(np.median(SP.ape(outs["P0"][ix], vt[ix]))) if "P0" in outs else float("nan")
@@ -63,28 +67,44 @@ def error_stats(df: pd.DataFrame, outs: dict, policies, by) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
-def add_intervals(stats: pd.DataFrame, df: pd.DataFrame, outs: dict, by, focus, draws: SS.Draws, cluster: str = "scene", refs=("P0", "P2"), min_n: int = 5) -> pd.DataFrame:
-    """Add percentile intervals over the cluster draws for the policies in `focus`: ape_lo, ape_hi (median APE) and, for each reference, d_<ref>, d_<ref>_lo, d_<ref>_hi (paired difference of median APE, policy minus reference).
-    Groups with fewer than `min_n` rows get no interval (blank)."""
+def add_intervals(stats: pd.DataFrame, df: pd.DataFrame, outs: dict, by, focus, draws: SS.Draws, cluster: str = "scene", refs=("P0", "P2"), min_n: int = 1, prefix: str | None = None) -> pd.DataFrame:
+    """Add percentile intervals over the cluster draws for the policies in `focus`: ape_<prefix>_lo / _hi (median APE) and, for each reference, d_<ref> (paired difference of median APE, policy minus
+    reference) with d_<ref>_<prefix>_lo / _hi.  `prefix` defaults to scn (scene clusters) or fam (family clusters).  0.7 reports both kinds: call this once per kind on the same stats.  Groups with
+    fewer than `min_n` rows get no interval (blank; the default 1 gives every group one: the declaration has no minimum)."""
     by = list(by)
+    prefix = prefix or {"scene": "scn", "family": "fam"}.get(cluster, cluster)
     vt = df["true_vol_ml"].to_numpy(float)
     idx = draws.index(df[cluster].astype(str))
     out = stats.copy()
-    for c in ["ape_lo", "ape_hi"] + [f"d_{r}{s}" for r in refs for s in ("", "_lo", "_hi")]:
-        out[c] = np.nan
-    pos = {tuple(k) if isinstance(k, tuple) else (k,): g.index.to_numpy() for k, g in df.groupby(by, sort=True, dropna=False)}
+    for c in [f"ape_{prefix}_lo", f"ape_{prefix}_hi"] + [f"d_{r}{s}" for r in refs for s in ("", f"_{prefix}_lo", f"_{prefix}_hi")]:
+        if c not in out:
+            out[c] = np.nan
+    pos = {tuple(k) if isinstance(k, tuple) else (k,): g.index.to_numpy() for k, g in df.groupby(by, sort=True, dropna=False, observed=True)}
+    cache: dict = {}
+
+    def rep(key, ix, p):                                                    # replicate medians of one policy in one group, computed once and shared (the same draws serve every policy: paired)
+        if (key, p) not in cache:
+            cache[(key, p)] = draws.medians(SP.ape(outs[p][ix], vt[ix]), idx[ix])
+        return cache[(key, p)]
+
     for i, r in out.iterrows():
         if r["policy"] not in focus or r["n"] < min_n:
             continue
-        ix = pos[tuple(r[b] for b in by)]
+        key = tuple(r[b] for b in by)
+        ix = pos[key]
+        out.loc[i, f"ape_{prefix}_lo"], out.loc[i, f"ape_{prefix}_hi"] = SS.interval(rep(key, ix, r["policy"]))
         e = SP.ape(outs[r["policy"]][ix], vt[ix])
-        out.loc[i, "ape_lo"], out.loc[i, "ape_hi"] = SS.interval(draws.medians(e, idx[ix]))
         for ref in refs:
             if ref == r["policy"] or ref not in outs:
                 continue
-            d = SS.paired_median_diff(e, SP.ape(outs[ref][ix], vt[ix]), idx[ix], draws)
-            out.loc[i, f"d_{ref}"], out.loc[i, f"d_{ref}_lo"], out.loc[i, f"d_{ref}_hi"] = d["diff"], d["lo"], d["hi"]
+            lo, hi = SS.interval(rep(key, ix, r["policy"]) - rep(key, ix, ref))
+            out.loc[i, f"d_{ref}"], out.loc[i, f"d_{ref}_{prefix}_lo"], out.loc[i, f"d_{ref}_{prefix}_hi"] = float(np.median(e) - np.median(SP.ape(outs[ref][ix], vt[ix]))), lo, hi
     return out
+
+
+def counts_table(df: pd.DataFrame) -> pd.DataFrame:
+    """Rows per set, cell, recipe and true-volume band (0.9: the number of items per band, per set and per capture next to every cell)."""
+    return df.groupby(["set", "celltag", "recipe", "band_true"], observed=True, sort=True).size().rename("n").reset_index()
 
 
 # ------------------------------------------------------------------ the selection tables
@@ -124,22 +144,26 @@ def scores_table(ctx: dict) -> pd.DataFrame:
 
 
 def bb_table(ctx: dict) -> pd.DataFrame:
-    """A2 (2): the band-balanced error of every policy per sensor model and the worse of the two, with family-clustered intervals, the median APE of every band, the rows per band, and the paired
-    differences to P0 and P2 (point, interval)."""
-    bb = ctx["bb"]
+    """A2 (2) / A4 (2): the band-balanced error of every policy per sensor model and the worse of the two (the larger, replicate by replicate), with family-clustered intervals, the median APE of
+    every band, the rows per band, the paired differences to P0 and P2 (point, interval), and the replicates dropped (a band without a drawn row) out of B; pooled (`recipe` = all) and, when the
+    context has them, for the recipes v1 and v2 (A3) with the same family draws."""
     rows = []
-    for p in SP.POLICIES:
-        for key in list(bb["tables"][p]) + ["worse"]:
-            c = bb["worse"][p] if key == "worse" else bb["tables"][p][key]
-            r = {"policy": p, "table": key, "bb": c["bb"], "lo": c["lo"], "hi": c["hi"]}
-            if key != "worse":
-                for k, lab in enumerate(SS.BAND_LABELS):
-                    r[f"med_{lab}"], r[f"n_{lab}"] = c["bands"][k], c["n"][k]
-            for ref in ("P0", "P2"):
-                d = bb["diff"][p].get(ref, {}).get(key)
-                if d:
-                    r[f"d_{ref}"], r[f"d_{ref}_lo"], r[f"d_{ref}_hi"] = d["diff"], d["lo"], d["hi"]
-            rows.append(r)
+    parts = [("all", ctx["bb"])] + [(r, b) for r, b in ctx.get("bb_recipe", {}).items()]
+    for recipe, bb in parts:
+        rep = bb["replicates"]
+        for p in SP.POLICIES:
+            for key in list(bb["tables"][p]) + ["worse"]:
+                c = bb["worse"][p] if key == "worse" else bb["tables"][p][key]
+                r = {"recipe": recipe, "policy": p, "table": key, "bb": c["bb"], "lo": c["lo"], "hi": c["hi"]}
+                if key != "worse":
+                    for k, lab in enumerate(SS.BAND_LABELS):
+                        r[f"med_{lab}"], r[f"n_{lab}"] = c["bands"][k], c["n"][k]
+                for ref in ("P0", "P2"):
+                    d = bb["diff"][p].get(ref, {}).get(key)
+                    if d:
+                        r[f"d_{ref}"], r[f"d_{ref}_lo"], r[f"d_{ref}_hi"] = d["diff"], d["lo"], d["hi"]
+                r["replicates_B"], r["replicates_dropped"], r["replicates_valid"], r["evaluable"] = rep["B"], rep["dropped"], rep["valid"], rep["evaluable"]
+                rows.append(r)
     return pd.DataFrame(rows)
 
 
@@ -164,15 +188,24 @@ def guards_table(ctx: dict) -> pd.DataFrame:
 
 
 def decision_text(rec: dict) -> str:
-    lines = [f"reading {rec['reading']}: " + (f"selected {rec['result']}" if rec["result"] else "the stock gate stays")]
+    """The decision record of `SS.decide` as plain text (one reading, A4)."""
+    lines = ["decision (A4): " + (f"selected {rec['result']}" if rec["result"] else "the stock gate stays")]
     for c in rec["examined"]:
         extra = ""
         if "vs_P0" in c:
-            extra = (f"; vs P0 on the selection score {c['vs_P0']['diff']:+.2f} [{c['vs_P0']['lo']:+.2f}, {c['vs_P0']['hi']:+.2f}]; band-balanced vs P2 (worse sensor) {c['bb_vs_P2']['diff']:+.2f} "
-                     f"[{c['bb_vs_P2']['lo']:+.2f}, {c['bb_vs_P2']['hi']:+.2f}]; P2 fails a guard that it passes: {c['p2_fails_guard_passed_by_candidate'] or 'none'}")
-        lines.append(f"  examined {c['policy']} (score {c['score']:.2f}; guards {''.join('1' if c['guards'][k] else '0' for k in SS.GUARDS)}){extra}: {c.get('outcome', 'accepted' if c.get('accepted') else '')}")
+            rp = c["bb_replicates"]
+            extra = (f"; (a) vs P0 on the selection score {c['vs_P0']['diff']:+.2f} [{c['vs_P0']['lo']:+.2f}, {c['vs_P0']['hi']:+.2f}] beats: {'yes' if c['beats_P0'] else 'no'}"
+                     f"; (b) band-balanced vs P2 (larger of the two sensor models) {c['bb_vs_P2']['diff']:+.2f} [{c['bb_vs_P2']['lo']:+.2f}, {c['bb_vs_P2']['hi']:+.2f}] beats: "
+                     f"{'yes' if c['bb_beats_P2'] else 'no'} (replicates dropped {rp['dropped']} of {rp['B']}, evaluable: {'yes' if rp['evaluable'] else 'no'}; per sensor "
+                     + ", ".join(f"{k} {v['diff']:+.2f} [{v['lo']:+.2f}, {v['hi']:+.2f}]" for k, v in c["bb_per_sensor"].items())
+                     + f"); P2 fails a guard that it passes: {', '.join(c['p2_fails_guard_passed_by_candidate']) or 'none'}")
+        lines.append(f"  examined {c['policy']} (score {c['score']:.2f}; guards {''.join('1' if c['guards'][k] else '0' for k in SS.GUARDS)}){extra}: {c.get('outcome', '')}")
+    lines.append("  candidate: " + (rec["candidate"] or "none"))
+    if rec.get("note"):
+        lines.append("  note: " + rec["note"])
     if rec["reason"]:
         lines.append("  reason: " + rec["reason"])
+    lines.append("  the HOLD stage scores: " + ", ".join(rec["hold_policies"]))
     return "\n".join(lines)
 
 

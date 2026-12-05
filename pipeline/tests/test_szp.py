@@ -408,3 +408,84 @@ def test_real_cells_frame_for_the_real_guard(tmp_path):
     (runs / "20261017_212836_scan__nall_p0_carve.json").write_text(json.dumps({"error": "x"}))
     with pytest.raises(RuntimeError):
         SR.real_cells(runs, cells)
+
+
+# ------------------------------------------------------------------ HOLD list and family units in every set (A4 (3), review findings 2)
+def hold_repo(tmp_path, names, newline="\n"):
+    (tmp_path / "results/frozen2").mkdir(parents=True, exist_ok=True)
+    (tmp_path / "results/frozen2/hold_families.txt").write_bytes(newline.join(names).encode() + newline.encode())
+    return tmp_path
+
+
+def test_hold_list_is_read_with_stripped_names_and_must_have_eleven_distinct_units(tmp_path):
+    names = [f"Fam{i}" for i in range(11)]
+    assert SM.hold_list(hold_repo(tmp_path, names)) == names
+    dirty = names[:3] + ["Fam3 ", " Fam4"] + names[5:]                                            # trailing / leading spaces
+    assert SM.hold_list(hold_repo(tmp_path, dirty)) == names
+    assert SM.hold_list(hold_repo(tmp_path, dirty, "\r\n")) == names                              # CRLF line ends
+    assert SM.hold_list(hold_repo(tmp_path, names[:5] + [""] + names[5:])) == names               # blank lines are ignored
+    with pytest.raises(ValueError, match="exactly 11"):
+        SM.hold_list(hold_repo(tmp_path, names[:10]))
+    with pytest.raises(ValueError, match="exactly 11"):
+        SM.hold_list(hold_repo(tmp_path, names + ["Extra"]))
+    with pytest.raises(ValueError, match="duplicate"):
+        SM.hold_list(hold_repo(tmp_path, names[:10] + [names[0]]))
+    assert SM.hold_list(hold_repo(tmp_path, names[:4]), expect=None) == names[:4]
+
+
+def test_the_committed_hold_list_is_eleven_clean_units_of_the_sealed_set_and_leaves_sixteen_fit_units():
+    hold = SM.hold_list(REPO)
+    meta = SM.load_meta(REPO)
+    assert len(hold) == 11 and all(h == h.strip() and h for h in hold)
+    counts = SM.check_hold(hold, meta)
+    assert counts == {"sealed_units": 27, "hold_units": 11, "fit_units_sealed": 16}
+    with pytest.raises(ValueError, match="not family units of the sealed set"):
+        SM.check_hold(hold[:10] + ["Not_a_family"], meta)
+    with pytest.raises(ValueError, match="exactly 11"):
+        SM.check_hold(hold[:10], meta)
+
+
+def synthetic_meta():
+    one = lambda fam, cat: {"family": fam, "category": cat, "mesh": None, "family_fresh": None, "mass_suspect": None, "recipe": "v1", "layout": None, "stratum": None}      # noqa: E731
+    return {"A": {("s1", 1): one("Peach", "Peach"), ("s1", 2): one("Green_Bean+Green_beans", "Green_Bean"), ("s1", 3): one("Kiwi_A", "Kiwi_A")},
+            "B": {("t1", 1): one("Apple", "Apple"), ("t1", 2): one("Baked_Potato+Sweet Potato", "Sweet Potato")},
+            "C": {("c1", 1): one("Tomato+Tomato_slice", "Tomato_slice"), ("c1", 2): one("Green_Bean+Green_beans", "Green_beans"), ("c1", 3): one("Peach", "Peach")},        # a HOLD family item in the validation set
+            "D": {("d1", 1): one("peach", "peach"), ("d1", 2): one("tomato slice", "tomato slice"), ("d1", 3): one("green bean", "green bean"), ("d1", 4): one("apple", "apple"),
+                  ("d1", 5): one("quince", "quince")}}
+
+
+def test_the_family_unit_is_the_same_function_in_every_set_and_hold_applies_to_every_set():
+    meta = synthetic_meta()
+    um = SM.unit_map(meta)
+    assert um["peach"] == "Peach" and um["tomato slice"] == "Tomato+Tomato_slice" and um["green beans"] == "Green_Bean+Green_beans" and um["green bean"] == "Green_Bean+Green_beans"
+    items = pd.DataFrame({"set": ["A", "A", "A", "B", "B", "C", "C", "C", "D", "D", "D", "D", "D"], "scene": ["s1", "s1", "s1", "t1", "t1", "c1", "c1", "c1", "d1", "d1", "d1", "d1", "d1"],
+                          "item_id": [1, 2, 3, 1, 2, 1, 2, 3, 1, 2, 3, 4, 5], "scored": True})
+    out = SM.join_meta(items, meta, ["Peach", "Green_Bean+Green_beans"], expect_hold=None)
+    assert list(out["family"]) == ["Peach", "Green_Bean+Green_beans", "Kiwi_A", "Apple", "Baked_Potato+Sweet Potato", "Tomato+Tomato_slice", "Green_Bean+Green_beans", "Peach",
+                                   "Peach", "Tomato+Tomato_slice", "Green_Bean+Green_beans", "Apple", "quince"]                                   # the older plates' food names land in the unit of the same food
+    assert list(out["hold"]) == [1, 1, 0, 0, 0, 0, 1, 1, 1, 0, 1, 0, 0]                                                                            # a HOLD item of the validation (c1:2, c1:3) and of the older plates (d1:1, d1:3)
+    assert dict(out.groupby("set")["hold"].sum()) == {"A": 2, "B": 0, "C": 2, "D": 2}
+
+
+def test_a_hold_name_that_is_not_a_sealed_unit_and_a_category_in_two_units_are_errors():
+    meta = synthetic_meta()
+    items = pd.DataFrame({"set": ["A"], "scene": ["s1"], "item_id": [1], "scored": True})
+    with pytest.raises(ValueError, match="not family units of the sealed set"):
+        SM.join_meta(items, meta, ["Peach", "Peaches"], expect_hold=None)
+    with pytest.raises(ValueError, match="exactly 11"):
+        SM.join_meta(items, meta, ["Peach"])
+    meta["B"][("t1", 3)] = {"family": "Fruit", "category": "Peach", "mesh": None, "family_fresh": None, "mass_suspect": None, "recipe": "v1", "layout": None, "stratum": None}
+    with pytest.raises(ValueError, match="family unit conflict"):
+        SM.unit_map(meta)                                                                         # the same food in two units across sets
+    assert SM.norm_name("Chicken_tender") == SM.norm_name("chicken tender") == "chicken tender" and SM.norm_name("  Cereal  bars ") == "cereal bars"
+
+
+def test_the_committed_summaries_and_the_older_plates_give_peach_as_a_hold_item_of_the_older_set():
+    meta = SM.load_meta(REPO)
+    hold = SM.hold_list(REPO)
+    d_names = {m["family"] for m in meta["D"].values()}
+    assert "peach" in d_names                                                                      # the older plates hold peaches: a food of the HOLD unit "Peach"
+    items = pd.DataFrame([{"set": "D", "scene": sc, "item_id": iid, "scored": True} for (sc, iid) in meta["D"]])
+    out = SM.join_meta(items, meta, hold)
+    assert set(out[out["hold"] == 1]["family"]) == {"Peach"} and (out["family"] == "Peach").sum() >= 1
+    assert out[out["hold"] == 0]["family"].isin(hold).sum() == 0

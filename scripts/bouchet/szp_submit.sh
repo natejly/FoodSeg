@@ -17,8 +17,13 @@ mkdir -p $ROOT/logs $OUT $ROOT/lists $ROOT/work; touch $ROOT/STATUS.log
 SB=$CODE/scripts/bouchet
 bash $SB/szp_cells.sh $CODE $ROOT "$GRP"
 CELLS=$ROOT/lists/cells_$GRP.tsv
-: > $CELLS
-for G in $(echo "$GRP" | fold -w1); do cat $ROOT/lists/cells_$G.tsv >> $CELLS; done
+# a single-letter group: szp_cells.sh has already written cells_<G>.tsv, which IS $CELLS (truncating it and cat-ing it onto itself left it empty and submitted an empty array);
+# only a group of several letters is assembled from the per-letter files into its own file
+if [ "${#GRP}" -gt 1 ]; then
+  : > $CELLS
+  for G in $(echo "$GRP" | fold -w1); do cat $ROOT/lists/cells_$G.tsv >> $CELLS; done
+fi
+[ -s "$CELLS" ] || { echo "FATAL: the production cells file $CELLS is empty: nothing is submitted" >&2; exit 1; }
 echo "production cells: $(wc -l < $CELLS) in $CELLS"
 export CODE OUT
 PREJ=""; GATEJ=""

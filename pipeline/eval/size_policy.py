@@ -6,11 +6,11 @@
 Inputs per item: vs = the stock volume (the stock gate's choice), vc = the FORCED-carve volume (the stock volume when the gate chose carving), vp = the plane-closing volume with the underside
 correction, hmed = the median height of the item's points above the support in mm (P5 only), vt = the true volume (fit only).  Nothing else enters a policy; no generator label.
 Rules of 0.2 applied here: every volume that enters a logarithm and every output is floored at 1 mL (F); a non-finite vc is replaced by vs, a non-finite vp by vs; s = F(vc) is the size the
-switches and the blend read.
+switches and the blend read (A4 (6): the forced-carve volume floored at 1 mL, in P3, P4 and P6 alike).
     P0 F(vs)                                      P1 F(vp)                                    P2 F(vs) exp(b)
     P3(tau)  F(vp) if s < tau else F(vs)          P4(tau, k)  log V = w log F(vp) + (1 - w) log F(vc), w = 1 / (1 + (s / tau)^k)
     P5(h)    F(vp) if hmed < h else F(vs)         P6(tau, k, b)  P4 plus the global log-bias b
-Fit (0.6): grid parameters minimise the median APE over the training items, ties (within 1e-9 points) go to the earlier grid point (tau ascending, then k ascending; h ascending); a log-bias b is
+Fit (0.6, A4 (7)): grid parameters minimise the median APE over the training items, ties (the earliest grid point within 1e-9 points of the minimum) go to the earlier grid point (tau ascending, then k ascending; h ascending); a log-bias b is
 the median over the training items of log(vt / V) with V the policy output without the bias (P2: F(vs); P6: the P4 output, for every (tau, k) grid point before the grid point is judged).
 """
 from __future__ import annotations
@@ -84,12 +84,13 @@ def _median_ape(v, vt) -> float:
 
 
 def _pick(candidates):
-    """candidates = [(objective, params)] in grid order -> the first one whose objective is smaller than every earlier one by more than TIE_PP."""
-    best = None
-    for obj, p in candidates:
-        if best is None or obj < best[0] - TIE_PP:
-            best = (obj, p)
-    return best
+    """candidates = [(objective, params)] in grid order -> the EARLIEST grid point whose objective is within TIE_PP of the minimum (A4 (7): inclusive limit, not a chain of comparisons with the
+    running best, which would let objectives 10, 10 - 6e-10, 10 - 1.2e-9 pick the third)."""
+    cands = list(candidates)
+    low = min(obj for obj, _ in cands)
+    for obj, p in cands:
+        if obj <= low + TIE_PP:
+            return obj, p
 
 
 def fit(policy: str, vs, vc, vp, hmed, vt) -> dict:
