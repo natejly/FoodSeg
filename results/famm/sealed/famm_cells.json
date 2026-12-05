@@ -1,0 +1,866 @@
+{
+ "BASE": {
+  "cells": 285,
+  "cells_with_difference_in_class": {
+   "meta": 285,
+   "refinement": 285,
+   "identity": 12,
+   "downstream": 285
+  },
+  "identity_cells": [
+   {
+    "scene": "s990072",
+    "paths": [
+     "items[3].mask_ids[1]",
+     "items[4].mask_ids[1]",
+     "items[4].mask_ids[2]",
+     "items[5].id",
+     "items[5].mask_ids[0]",
+     "items[5].mask_ids[1]"
+    ]
+   },
+   {
+    "scene": "s990208",
+    "paths": [
+     "items[11].mask_ids[1]",
+     "items[13].mask_ids[1]",
+     "items[14].mask_ids[1]"
+    ]
+   },
+   {
+    "scene": "s990412",
+    "paths": [
+     "items[3].mask_ids[1]"
+    ]
+   },
+   {
+    "scene": "s990454",
+    "paths": [
+     "items[3].mask_ids[1]",
+     "items[4].id",
+     "items[4].kind",
+     "items[4].mask_color",
+     "items[4].mask_ids[0]",
+     "items[4].name",
+     "items[4].name_source",
+     "items[4].nutrition_provenance.kind"
+    ]
+   },
+   {
+    "scene": "s990467",
+    "paths": [
+     "items[4].mask_ids[2]"
+    ]
+   },
+   {
+    "scene": "s990479",
+    "paths": [
+     "items[6].nutrition_provenance.kind",
+     "status"
+    ]
+   },
+   {
+    "scene": "s990481",
+    "paths": [
+     "items[5].mask_ids[1]"
+    ]
+   },
+   {
+    "scene": "s990495",
+    "paths": [
+     "items[5].mask_ids[1]",
+     "items[6].id",
+     "items[6].kind",
+     "items[6].mask_ids[0]",
+     "items[6].mask_ids[1]",
+     "items[6].name",
+     "items[6].nutrition_source",
+     "items[7].id"
+    ]
+   },
+   {
+    "scene": "s990503",
+    "paths": [
+     "items[4].mask_ids[1]",
+     "items[4].mask_ids[2]"
+    ]
+   },
+   {
+    "scene": "s991074",
+    "paths": [
+     "items[4].mask_ids[1]",
+     "items[6].id",
+     "items[6].kind",
+     "items[6].mask_color",
+     "items[6].mask_ids[0]",
+     "items[6].mask_ids[1]",
+     "items[6].name",
+     "items[6].name_source"
+    ]
+   },
+   {
+    "scene": "s991487",
+    "paths": [
+     "items[6].mask_ids[1]",
+     "items[6].mask_ids[2]"
+    ]
+   },
+   {
+    "scene": "s991501",
+    "paths": [
+     "items[2].mask_ids[1]",
+     "items[3].id",
+     "items[3].kind",
+     "items[3].mask_color",
+     "items[3].mask_ids[0]",
+     "items[3].name",
+     "items[3].name_source",
+     "items[3].nutrition_provenance.kind"
+    ]
+   }
+  ]
+ },
+ "CAP": {
+  "cells": 285,
+  "cells_with_difference_in_class": {
+   "meta": 285,
+   "refinement": 285,
+   "identity": 37,
+   "downstream": 282
+  },
+  "identity_cells": [
+   {
+    "scene": "s990002",
+    "paths": [
+     "items[6].mask_ids[2]"
+    ]
+   },
+   {
+    "scene": "s990005",
+    "paths": [
+     "items[0].mask_ids[1]",
+     "items[1].mask_ids[1]",
+     "items[3].mask_ids[2]",
+     "items[4].mask_ids[1]",
+     "items[4].mask_ids[2]",
+     "items[5].mask_ids[1]",
+     "items[7].mask_ids[1]",
+     "items[7].mask_ids[2]"
+    ]
+   },
+   {
+    "scene": "s990008",
+    "paths": [
+     "items[3].mask_ids[1]"
+    ]
+   },
+   {
+    "scene": "s990023",
+    "paths": [
+     "items[0].mask_ids[1]",
+     "items[10].id",
+     "items[10].kind",
+     "items[10].mask_color",
+     "items[10].mask_ids[0]",
+     "items[10].mask_ids[1]",
+     "items[10].name",
+     "items[10].name_source"
+    ]
+   },
+   {
+    "scene": "s990029",
+    "paths": [
+     "items[3].mask_ids[1]",
+     "items[4].mask_ids[1]",
+     "items[4].mask_ids[2]",
+     "items[5].mask_ids[1]"
+    ]
+   },
+   {
+    "scene": "s990048",
+    "paths": [
+     "items[0].mask_ids[1]",
+     "items[10].id",
+     "items[10].kind",
+     "items[10].mask_color",
+     "items[10].mask_ids[0]",
+     "items[10].name",
+     "items[10].name_source",
+     "items[10].nutrition_provenance.kind"
+    ]
+   },
+   {
+    "scene": "s990058",
+    "paths": [
+     "items[4].mask_ids[1]",
+     "items[4].mask_ids[2]",
+     "items[5].id",
+     "items[5].kind",
+     "items[5].mask_color",
+     "items[5].mask_ids[0]",
+     "items[5].name",
+     "items[5].name_source"
+    ]
+   },
+   {
+    "scene": "s990074",
+    "paths": [
+     "items[0].mask_ids[1]",
+     "items[4].id",
+     "items[4].mask_ids[0]",
+     "items[4].mask_ids[1]",
+     "items[5].id",
+     "items[5].kind",
+     "items[5].mask_color",
+     "items[5].mask_ids[0]"
+    ]
+   },
+   {
+    "scene": "s990208",
+    "paths": [
+     "items[10].mask_ids[1]"
+    ]
+   },
+   {
+    "scene": "s990209",
+    "paths": [
+     "items[2].mask_ids[1]",
+     "items[2].mask_ids[2]",
+     "items[2].mask_ids[3]",
+     "items[4].mask_ids[1]",
+     "items[5].mask_ids[2]",
+     "items[8].mask_ids[1]",
+     "items[8].mask_ids[2]",
+     "items[8].mask_ids[3]"
+    ]
+   },
+   {
+    "scene": "s990411",
+    "paths": [
+     "items[0].mask_ids[1]"
+    ]
+   },
+   {
+    "scene": "s990433",
+    "paths": [
+     "items[5].mask_ids[2]"
+    ]
+   },
+   {
+    "scene": "s990459",
+    "paths": [
+     "items[2].mask_ids[1]"
+    ]
+   },
+   {
+    "scene": "s990463",
+    "paths": [
+     "items[3].mask_ids[1]"
+    ]
+   },
+   {
+    "scene": "s990474",
+    "paths": [
+     "items[5].nutrition_provenance.kind",
+     "status"
+    ]
+   },
+   {
+    "scene": "s990476",
+    "paths": [
+     "items[3].nutrition_provenance.kind",
+     "status"
+    ]
+   },
+   {
+    "scene": "s990479",
+    "paths": [
+     "items[4].mask_ids[1]",
+     "items[7].id",
+     "items[7].kind",
+     "items[7].mask_color",
+     "items[7].mask_ids[0]",
+     "items[7].mask_ids[1]",
+     "items[7].name",
+     "items[7].name_source"
+    ]
+   },
+   {
+    "scene": "s990483",
+    "paths": [
+     "items[1].mask_ids[1]",
+     "items[4].mask_ids[1]",
+     "items[4].mask_ids[2]",
+     "items[4].mask_ids[3]",
+     "items[5].mask_ids[1]",
+     "items[6].mask_ids[1]",
+     "items[6].mask_ids[2]",
+     "items[6].mask_ids[3]"
+    ]
+   },
+   {
+    "scene": "s990488",
+    "paths": [
+     "items[3].id",
+     "items[3].kind",
+     "items[3].mask_ids[0]",
+     "items[3].name",
+     "items[3].nutrition_source",
+     "items[4].id",
+     "items[4].kind",
+     "items[4].mask_color"
+    ]
+   },
+   {
+    "scene": "s990491",
+    "paths": [
+     "items[3].mask_ids[2]",
+     "items[3].mask_ids[3]"
+    ]
+   },
+   {
+    "scene": "s990495",
+    "paths": [
+     "items[5].mask_ids[1]",
+     "items[6].id",
+     "items[6].mask_ids[0]",
+     "items[6].mask_ids[1]",
+     "items[8].id",
+     "items[8].kind",
+     "items[8].mask_color",
+     "items[8].mask_ids[0]"
+    ]
+   },
+   {
+    "scene": "s990503",
+    "paths": [
+     "items[3].mask_ids[1]",
+     "items[3].mask_ids[2]",
+     "items[4].mask_ids[2]"
+    ]
+   },
+   {
+    "scene": "s991002",
+    "paths": [
+     "items[1].mask_ids[1]",
+     "items[5].mask_ids[1]"
+    ]
+   },
+   {
+    "scene": "s991010",
+    "paths": [
+     "items[3].mask_ids[1]",
+     "items[4].id",
+     "items[4].mask_ids[0]",
+     "items[4].mask_ids[1]",
+     "items[4].mask_ids[2]",
+     "items[4].nutrition_provenance.kind",
+     "items[5].id",
+     "items[5].kind"
+    ]
+   },
+   {
+    "scene": "s991032",
+    "paths": [
+     "items[5].mask_ids[1]"
+    ]
+   },
+   {
+    "scene": "s991064",
+    "paths": [
+     "items[5].mask_ids[1]"
+    ]
+   },
+   {
+    "scene": "s991204",
+    "paths": [
+     "items[3].mask_ids[1]",
+     "items[4].id",
+     "items[4].kind",
+     "items[4].mask_color",
+     "items[4].mask_ids[0]",
+     "items[4].mask_ids[1]",
+     "items[4].name",
+     "items[4].name_source"
+    ]
+   },
+   {
+    "scene": "s991205",
+    "paths": [
+     "items[2].mask_ids[1]",
+     "items[2].mask_ids[2]",
+     "items[2].mask_ids[3]",
+     "items[3].mask_ids[2]",
+     "items[3].mask_ids[3]",
+     "items[4].mask_ids[3]",
+     "items[6].id",
+     "items[6].kind"
+    ]
+   },
+   {
+    "scene": "s991412",
+    "paths": [
+     "items[4].mask_ids[1]",
+     "items[5].id",
+     "items[5].kind",
+     "items[5].mask_color",
+     "items[5].mask_ids[0]",
+     "items[5].mask_ids[1]",
+     "items[5].mask_ids[2]",
+     "items[5].name"
+    ]
+   },
+   {
+    "scene": "s991424",
+    "paths": [
+     "items[4].mask_ids[2]",
+     "items[5].id",
+     "items[5].kind",
+     "items[5].mask_color",
+     "items[5].mask_ids[0]",
+     "items[5].mask_ids[1]",
+     "items[5].name",
+     "items[5].name_source"
+    ]
+   },
+   {
+    "scene": "s991431",
+    "paths": [
+     "items[10].id",
+     "items[10].kind",
+     "items[10].mask_color",
+     "items[10].mask_ids[0]",
+     "items[10].name",
+     "items[10].name_source",
+     "items[10].nutrition_provenance.kind",
+     "items[10].nutrition_source"
+    ]
+   },
+   {
+    "scene": "s991451",
+    "paths": [
+     "items[7].mask_ids[1]"
+    ]
+   },
+   {
+    "scene": "s991468",
+    "paths": [
+     "items[5].mask_ids[2]"
+    ]
+   },
+   {
+    "scene": "s991471",
+    "paths": [
+     "items[2].mask_ids[1]",
+     "items[6].id",
+     "items[6].mask_ids[0]",
+     "items[6].mask_ids[1]",
+     "items[6].name",
+     "items[6].nutrition_source",
+     "items[7].id",
+     "items[7].kind"
+    ]
+   },
+   {
+    "scene": "s991479",
+    "paths": [
+     "items[6].mask_ids[1]"
+    ]
+   },
+   {
+    "scene": "s991481",
+    "paths": [
+     "items[0].mask_ids[1]",
+     "items[1].mask_ids[1]"
+    ]
+   },
+   {
+    "scene": "s991499",
+    "paths": [
+     "items[0].mask_ids[1]",
+     "items[10].id",
+     "items[10].kind",
+     "items[10].mask_color",
+     "items[10].mask_ids[0]",
+     "items[10].name",
+     "items[10].name_source",
+     "items[10].nutrition_provenance.kind"
+    ]
+   }
+  ]
+ },
+ "SEG": {
+  "cells": 285,
+  "cells_with_difference_in_class": {
+   "meta": 285,
+   "refinement": 285,
+   "identity": 11,
+   "downstream": 285
+  },
+  "identity_cells": [
+   {
+    "scene": "s990048",
+    "paths": [
+     "items[0].kind",
+     "items[0].name",
+     "items[0].nutrition_source",
+     "items[1].name",
+     "items[1].nutrition_source",
+     "items[5].name",
+     "items[5].nutrition_source",
+     "items[6].mask_ids[1]"
+    ]
+   },
+   {
+    "scene": "s990403",
+    "paths": [
+     "items[0].name",
+     "items[0].nutrition_source",
+     "items[3].name",
+     "items[3].nutrition_source"
+    ]
+   },
+   {
+    "scene": "s990467",
+    "paths": [
+     "items[4].mask_ids[2]"
+    ]
+   },
+   {
+    "scene": "s990481",
+    "paths": [
+     "items[3].kind",
+     "items[3].name",
+     "items[3].nutrition_source",
+     "items[4].kind",
+     "items[4].name",
+     "items[4].nutrition_source",
+     "items[5].mask_ids[1]"
+    ]
+   },
+   {
+    "scene": "s990495",
+    "paths": [
+     "items[3].name",
+     "items[3].nutrition_source",
+     "items[5].mask_ids[1]",
+     "items[6].id",
+     "items[6].mask_ids[0]",
+     "items[6].mask_ids[1]",
+     "items[7].id",
+     "items[7].kind"
+    ]
+   },
+   {
+    "scene": "s990503",
+    "paths": [
+     "items[3].mask_ids[1]",
+     "items[3].mask_ids[2]"
+    ]
+   },
+   {
+    "scene": "s990504",
+    "paths": [
+     "items[1].name",
+     "items[1].nutrition_source",
+     "items[2].name",
+     "items[2].nutrition_source"
+    ]
+   },
+   {
+    "scene": "s991029",
+    "paths": [
+     "items[7].mask_ids[1]"
+    ]
+   },
+   {
+    "scene": "s991421",
+    "paths": [
+     "items[1].kind",
+     "items[1].name",
+     "items[1].nutrition_source",
+     "items[2].kind",
+     "items[2].name",
+     "items[2].nutrition_source",
+     "items[3].kind",
+     "items[3].name"
+    ]
+   },
+   {
+    "scene": "s991451",
+    "paths": [
+     "items[4].kind",
+     "items[4].name",
+     "items[4].nutrition_source",
+     "items[5].kind",
+     "items[5].name",
+     "items[5].nutrition_source"
+    ]
+   },
+   {
+    "scene": "s991501",
+    "paths": [
+     "items[2].mask_ids[1]",
+     "items[3].id",
+     "items[3].kind",
+     "items[3].mask_color",
+     "items[3].mask_ids[0]",
+     "items[3].name",
+     "items[3].name_shipped",
+     "items[3].name_source"
+    ]
+   }
+  ],
+  "a1_lift_label_transfer": {
+   "automatic": {
+    "direct": 285
+   },
+   "M": {
+    "nn": 285
+   }
+  }
+ },
+ "FROZEN1": {
+  "cells": 285,
+  "cells_with_difference_in_class": {
+   "meta": 285,
+   "refinement": 285,
+   "identity": 23,
+   "downstream": 283
+  },
+  "identity_cells": [
+   {
+    "scene": "s990002",
+    "paths": [
+     "items[6].mask_ids[2]"
+    ]
+   },
+   {
+    "scene": "s990005",
+    "paths": [
+     "items[0].kind",
+     "items[0].mask_ids[1]",
+     "items[0].name",
+     "items[0].nutrition_source",
+     "items[1].mask_ids[1]",
+     "items[3].mask_ids[2]",
+     "items[4].mask_ids[1]",
+     "items[4].mask_ids[2]"
+    ]
+   },
+   {
+    "scene": "s990023",
+    "paths": [
+     "items[0].mask_ids[1]",
+     "items[10].id",
+     "items[10].kind",
+     "items[10].mask_color",
+     "items[10].mask_ids[0]",
+     "items[10].mask_ids[1]",
+     "items[10].name",
+     "items[10].name_shipped"
+    ]
+   },
+   {
+    "scene": "s990026",
+    "paths": [
+     "items[4].mask_ids[1]"
+    ]
+   },
+   {
+    "scene": "s990048",
+    "paths": [
+     "items[0].mask_ids[1]",
+     "items[0].name",
+     "items[0].nutrition_source",
+     "items[10].id",
+     "items[10].kind",
+     "items[10].mask_color",
+     "items[10].mask_ids[0]",
+     "items[10].name"
+    ]
+   },
+   {
+    "scene": "s990208",
+    "paths": [
+     "items[11].mask_ids[1]",
+     "items[7].mask_ids[1]"
+    ]
+   },
+   {
+    "scene": "s990209",
+    "paths": [
+     "items[1].mask_ids[1]",
+     "items[1].mask_ids[2]",
+     "items[1].mask_ids[3]",
+     "items[6].mask_ids[1]",
+     "items[6].mask_ids[2]",
+     "items[6].mask_ids[3]",
+     "items[6].mask_ids[4]"
+    ]
+   },
+   {
+    "scene": "s990404",
+    "paths": [
+     "items[4].mask_ids[1]",
+     "items[4].mask_ids[2]",
+     "items[6].mask_ids[2]",
+     "items[7].mask_ids[1]",
+     "items[7].mask_ids[2]"
+    ]
+   },
+   {
+    "scene": "s990459",
+    "paths": [
+     "items[4].mask_ids[1]",
+     "items[5].id",
+     "items[5].kind",
+     "items[5].mask_color",
+     "items[5].mask_ids[0]",
+     "items[5].mask_ids[1]",
+     "items[5].name",
+     "items[5].name_shipped"
+    ]
+   },
+   {
+    "scene": "s990463",
+    "paths": [
+     "items[3].mask_ids[1]"
+    ]
+   },
+   {
+    "scene": "s990480",
+    "paths": [
+     "items[0].name",
+     "items[0].nutrition_source",
+     "items[1].name",
+     "items[1].nutrition_source"
+    ]
+   },
+   {
+    "scene": "s990503",
+    "paths": [
+     "items[3].mask_ids[1]"
+    ]
+   },
+   {
+    "scene": "s991002",
+    "paths": [
+     "items[1].mask_ids[1]",
+     "items[5].mask_ids[1]"
+    ]
+   },
+   {
+    "scene": "s991024",
+    "paths": [
+     "items[3].name",
+     "items[3].nutrition_source",
+     "items[7].name",
+     "items[7].nutrition_source"
+    ]
+   },
+   {
+    "scene": "s991029",
+    "paths": [
+     "items[10].mask_ids[1]",
+     "items[11].id",
+     "items[11].kind",
+     "items[11].mask_ids[0]",
+     "items[11].name",
+     "items[11].name_shipped",
+     "items[11].nutrition_source",
+     "items[12].id"
+    ]
+   },
+   {
+    "scene": "s991417",
+    "paths": [
+     "items[1].mask_ids[1]"
+    ]
+   },
+   {
+    "scene": "s991431",
+    "paths": [
+     "items[0].name",
+     "items[0].nutrition_source",
+     "items[10].id",
+     "items[10].kind",
+     "items[10].mask_color",
+     "items[10].mask_ids[0]",
+     "items[10].name",
+     "items[10].name_shipped"
+    ]
+   },
+   {
+    "scene": "s991441",
+    "paths": [
+     "items[2].mask_ids[1]",
+     "items[3].id",
+     "items[3].mask_ids[0]",
+     "items[3].mask_ids[1]",
+     "items[3].nutrition_provenance.kind",
+     "items[3].nutrition_source"
+    ]
+   },
+   {
+    "scene": "s991464",
+    "paths": [
+     "items[3].name",
+     "items[3].nutrition_provenance.kind",
+     "items[3].nutrition_source",
+     "items[6].name",
+     "items[6].nutrition_provenance.kind",
+     "items[6].nutrition_source"
+    ]
+   },
+   {
+    "scene": "s991479",
+    "paths": [
+     "items[6].mask_ids[1]"
+    ]
+   },
+   {
+    "scene": "s991481",
+    "paths": [
+     "items[0].mask_ids[1]",
+     "items[1].mask_ids[1]"
+    ]
+   },
+   {
+    "scene": "s991499",
+    "paths": [
+     "items[0].kind",
+     "items[0].mask_ids[1]",
+     "items[0].name",
+     "items[0].nutrition_source",
+     "items[10].id",
+     "items[10].kind",
+     "items[10].mask_color",
+     "items[10].mask_ids[0]"
+    ]
+   },
+   {
+    "scene": "s991503",
+    "paths": [
+     "items[2].kind",
+     "items[2].name",
+     "items[2].nutrition_source",
+     "items[4].name",
+     "items[4].nutrition_source",
+     "items[5].id",
+     "items[5].kind",
+     "items[5].mask_color"
+    ]
+   }
+  ],
+  "a1_lift_label_transfer": {
+   "automatic": {
+    "direct": 285
+   },
+   "M": {
+    "nn": 282,
+    "direct": 3
+   }
+  }
+ }
+}

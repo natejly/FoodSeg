@@ -1,0 +1,2 @@
+primary root /nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/frozen/confirm/main: 285 BASE cells with saved masks; family-M root /nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/famm/sealed/main
+2026-12-04T19:42:35-05:00 family M chain submitted: auto=/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/frozen/confirm/main m=/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/famm/sealed/main arms=BASE,CAP,SEG,FROZEN1 caps=T0,T2 auto_run=0 score=1 last job 35756245 (wait for it)

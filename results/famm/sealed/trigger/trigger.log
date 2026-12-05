@@ -1,0 +1,13 @@
+2026-12-04T12:32:08-05:00 fm_trigger 35725292: start: code=/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/famm/code_951db70b confirm=/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/frozen/confirm out=/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/famm/sealed/main tdir=/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/famm/trigger poll=60s retry=600s deadline=2026-12-05T05:00:00-05:00 NSH=default
+2026-12-04T12:32:08-05:00 fm_trigger 35725292: still waiting for /nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/frozen/confirm/RUN_DONE
+2026-12-04T13:32:10-05:00 fm_trigger 35725292: still waiting for /nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/frozen/confirm/RUN_DONE
+2026-12-04T14:32:11-05:00 fm_trigger 35725292: still waiting for /nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/frozen/confirm/RUN_DONE
+2026-12-04T15:32:13-05:00 fm_trigger 35725292: still waiting for /nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/frozen/confirm/RUN_DONE
+2026-12-04T16:32:21-05:00 fm_trigger 35725292: still waiting for /nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/frozen/confirm/RUN_DONE
+2026-12-04T17:32:24-05:00 fm_trigger 35725292: still waiting for /nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/frozen/confirm/RUN_DONE
+2026-12-04T18:32:29-05:00 fm_trigger 35725292: still waiting for /nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/frozen/confirm/RUN_DONE
+2026-12-04T19:32:35-05:00 fm_trigger 35725292: still waiting for /nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/frozen/confirm/RUN_DONE
+2026-12-04T19:42:35-05:00 fm_trigger 35725292: RUN_DONE exists (file time 2026-12-04 19:41:43.852559328 -0500): running fm_sealed.sh (CODE=/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/famm/code_951db70b OUT=/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/famm/sealed/main), docs/FAMILY_M.md section 7
+2026-12-04T19:42:35-05:00 fm_trigger 35725292: fm_sealed: primary root /nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/frozen/confirm/main: 285 BASE cells with saved masks; family-M root /nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/famm/sealed/main
+2026-12-04T19:42:35-05:00 fm_trigger 35725292: fm_sealed: 2026-12-04T19:42:35-05:00 family M chain submitted: auto=/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/frozen/confirm/main m=/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/famm/sealed/main arms=BASE,CAP,SEG,FROZEN1 caps=T0,T2 auto_run=0 score=1 last job 35756245 (wait for it)
+2026-12-04T19:42:35-05:00 fm_trigger 35725292: family M chain submitted, last job 35756245; DONE marker written
