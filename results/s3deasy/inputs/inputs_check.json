@@ -2,6 +2,9 @@
  "dev_scenes": 46,
  "added_scenes": 5,
  "replay_cells": 46,
+ "stock_cells_T0": 368,
+ "stock_cells_gt": 276,
+ "stock_cells_sam": 92,
  "sam_items_ip": 46,
  "sam_item_ids_equal_at_v3b": true,
  "smoke": [

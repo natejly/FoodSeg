@@ -6,6 +6,7 @@ Writes (all DEV; no TEST scene, list or row is read: the sources are results/vol
   cells_replay_T0_ip_B_sam.tsv   the round-1 cells (T0, iphone_v2, rung B, SAM masks, stock knob set) of the 46 DEV scenes: the replay of the SAM 3 dump that gives the chain's per-frame masks
   gt_list.tsv / gt_list_added.tsv `scene<TAB>scan dir` of the iphone_v2 T0 scans of the 46 DEV scenes / of the five scenes restored later (GT masks only)
   sam_items_T0.csv               scene, item_id (pipeline instance id), scan_dir of the scored SAM item of every scene (round 1's SAM rows, T0, ip, B, `scored`; the same ids at v3b: checked)
+  cells_stock_T0.tsv             the round-1 cells (T0, stock knobs, both sensors) the fits need: GT masks at rungs B, P, NP and SAM masks at rung B (368 cells = 276 + 92)
   smoke_scenes.txt               the two scenes of the smoke test (s998001 apple; s998043 kiwi, whose SAM replay also has a phantom instance)
   inputs_check.json              counts and the checks
 """
@@ -54,7 +55,16 @@ def build(root: Path, out: Path) -> dict:
     ip = ip.sort_values("scene")
     (out / "sam_items_T0.csv").write_text("scene,item_id,scan_dir\n" + "".join(f"{r.scene},{int(r.item_id)},{scan_dir(r.scene)}\n" for r in ip.itertuples()))
     (out / "smoke_scenes.txt").write_text("\n".join(SMOKE) + "\n")
-    chk = {"dev_scenes": len(dev), "added_scenes": len(ADDED), "replay_cells": len(keep), "sam_items_ip": int(len(ip)), "sam_item_ids_equal_at_v3b": same_ids,
+    stock = []
+    for ln in cells:
+        q = ln.split("\t")
+        capture, sensor, rung, masks, knob, split = q[3], q[4], q[5], q[6], q[8], q[10]
+        if capture == "T0" and knob == "stock" and ((masks == "gt") or (masks == "sam" and rung == "B")):
+            assert split == "DEV", ln
+            stock.append(ln)
+    assert {Path(ln.split("\t")[2]).name for ln in stock} == set(dev)
+    (out / "cells_stock_T0.tsv").write_text("\n".join(stock) + "\n")
+    chk = {"dev_scenes": len(dev), "added_scenes": len(ADDED), "replay_cells": len(keep), "stock_cells_T0": len(stock), "stock_cells_gt": sum(1 for ln in stock if ln.split("\t")[6] == "gt"), "stock_cells_sam": sum(1 for ln in stock if ln.split("\t")[6] == "sam"), "sam_items_ip": int(len(ip)), "sam_item_ids_equal_at_v3b": same_ids,
            "smoke": list(SMOKE), "smoke_in_dev": all(x in dev for x in SMOKE), "forbidden_block_touched": False, "test_rows_read": False}
     (out / "inputs_check.json").write_text(json.dumps(chk, indent=1))
     return chk
