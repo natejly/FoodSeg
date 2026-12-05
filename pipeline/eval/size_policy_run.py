@@ -11,8 +11,9 @@
 Every stage that reads rows first applies A4 (8): the three sealed cells hold the same 285 scenes, the four train cells hold exactly the scenes of the train set's accepted list and its done marker
 is present, the collector reports list no missing cell (error cells are listed in rows_summary.json), and the identity gate of 0.10 has passed for every set that is used.  The items of a HOLD family
 (any set, A4 (3)) are dropped from the rows right after the metadata join (counts only are kept) and are loaded again only by the `hold` stage and by the cross-check of `par` (which lists none).
-`select` records the code state and the hash of the FIT rows in selection.json; `tables`, `hold` and `par` recompute the fit and refuse when the rows or the code differ.  Run from the repo root
-with PYTHONPATH=pipeline:.
+`select` records the code state and the hash of the FIT rows in selection.json (and refuses a study code that differs from HEAD unless --allow-dirty, a dry-run flag that is recorded); `tables`, `hold`
+and `par` recompute the fit and refuse when the rows or the code differ.  `hold` also refuses unless the decision files of --out are committed in --decision-repo (this repository; a scratch repository
+for dry runs).  Run from the repo root with PYTHONPATH=pipeline:.
 """
 from __future__ import annotations
 

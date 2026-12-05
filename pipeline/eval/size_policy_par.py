@@ -124,6 +124,8 @@ def par_frame(par: pd.DataFrame, cond: str, mine_all: pd.DataFrame) -> tuple[pd.
     convexity joined from this study's rows (`mine_all`, HOLD items included) by (scene, item_id); the items of a HOLD family are dropped (A4 (3)); RF rows must lie on recipe-v1 plates.
     Returns (frame, counts of the rows dropped: hold, unmatched, not usable)."""
     d = par[par["condition"] == cond].copy()
+    if "recipe" in d:                                                                   # PAR's own recipe field must agree with this study's metadata join (A3: the recipe of the join counts)
+        d = d.rename(columns={"recipe": "recipe_par"})
     cnt = {"rows": int(len(d)), "hold_excluded": 0, "unmatched": 0, "not_usable": 0}
     meta = mine_all.drop_duplicates(["scene", "item_id"])[[c for c in ("scene", "item_id", "family", "hold", "recipe", "gt_convexity", "category") if c in mine_all.columns]]
     d = d.merge(meta, on=["scene", "item_id"], how="left")
@@ -131,6 +133,10 @@ def par_frame(par: pd.DataFrame, cond: str, mine_all: pd.DataFrame) -> tuple[pd.
     d = d[d["family"].notna()].copy()
     cnt["hold_excluded"] = int((d["hold"].astype(int) == 1).sum())
     d = d[d["hold"].astype(int) == 0].copy()
+    if "recipe_par" in d and len(d):
+        bad = d["recipe_par"].notna() & (d["recipe_par"].astype(str) != d["recipe"].astype(str))
+        if bad.any():
+            raise ValueError(f"{int(bad.sum())} {cond} rows carry a recipe that differs from this study's metadata join, e.g. scene {d[bad]['scene'].iloc[0]}: {d[bad]['recipe_par'].iloc[0]} against {d[bad]['recipe'].iloc[0]}")
     if len(d) and not d["recipe"].isin(["v1", "v2"]).all():
         raise ValueError(f"{cond} rows on plates whose recipe is not v1 / v2: {sorted(set(d['recipe'].astype(str)) - {'v1', 'v2'})}")
     if cond == "RF" and len(d) and (d["recipe"] != "v1").any():
@@ -194,7 +200,7 @@ def stage_par(w, out: Path, B: int, par_dir: Path | None, verify: bool = True) -
         return
     label = "" if rec["status"] in ("PASS", "PASS_DRIFT") else LABEL_FAILED
     focus = tuple(dict.fromkeys(["P0", "P2"] + ([pol] if pol else [])))
-    tables, drawn, counts, p5 = [], {}, {}, {}
+    tables, drawn, counts, p5, empty = [], {}, {}, {}, []
     for cond in ("RF", "G"):
         d, cnt = par_frame(par, cond, mine_all)
         counts[cond] = cnt
@@ -204,6 +210,7 @@ def stage_par(w, out: Path, B: int, par_dir: Path | None, verify: bool = True) -
         pols = [p for p in SP.POLICIES if np.isfinite(o[p]).all()]
         for part, mask in (("all", np.ones(len(d), bool)), ("v1", (d["recipe"] == "v1").to_numpy()), ("v2", (d["recipe"] == "v2").to_numpy())):
             if not mask.any():
+                empty.append(f"{cond}/{part}")
                 continue
             dd = d[mask].reset_index(drop=True)
             oo = {p: v[mask] for p, v in o.items()}
@@ -254,6 +261,6 @@ def stage_par(w, out: Path, B: int, par_dir: Path | None, verify: bool = True) -
                 r.update(d_P0=dif["diff"], d_P0_lo=dif["lo"], d_P0_hi=dif["hi"])
             rows.append(r)
     pd.DataFrame(rows).to_csv(out / "par_own_rows_T2_ip.csv", index=False)
-    (out / "par_flag.json").write_text(json.dumps({"crosscheck": rec, "flag": flag, "label": label, "rows_dropped": {"par_file": par.attrs.get("dropped", {}), "by_condition": counts}, "p5": p5},
+    (out / "par_flag.json").write_text(json.dumps({"crosscheck": rec, "flag": flag, "label": label, "rows_dropped": {"par_file": par.attrs.get("dropped", {}), "by_condition": counts}, "p5": p5, "empty_parts": empty},
                                                   indent=1, default=float))
     print("flag:", flag)

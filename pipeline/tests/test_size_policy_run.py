@@ -720,6 +720,10 @@ def test_par_frame_drops_hold_unmatched_and_unusable_rows_counted_and_rf_must_be
     assert cnt["rows"] == cnt["unmatched"] + cnt["hold_excluded"] + cnt["not_usable"] + len(d) and (d["hold"] == 0).all() and not d["family"].isin(H_FAMS).any()
     assert d["height_med_mm"].isna().all() and d["gate_used"].dtype == bool
     assert (d["path"] == d["gate_path"]).all() and set(d["path"]) == {"carve", "plane"}                                      # path = PAR's gate path of the item
+    ok = PR.par_frame(par.assign(recipe="v1"), "RF", mine)[1]                                                  # PAR's own recipe field agrees with the metadata join
+    assert ok == cnt
+    with pytest.raises(ValueError, match="recipe that differs"):
+        PR.par_frame(par.assign(recipe="v2"), "RF", mine)
     v2 = sorted(mine[(mine["set"] == "A") & (mine["recipe"] == "v2")]["scene"].unique())[:2]
     with pytest.raises(ValueError, match="recipe-v1 plates only"):
         PR.par_frame(par_rows(world_hold, "RF", v1 + v2), "RF", mine)
@@ -793,6 +797,7 @@ def test_the_simulator_poses_only_flag_is_raised_unless_the_interval_lies_below_
     pf, out = flag_case(world_hold, tmp_path, kind)
     f = pf["flag"]
     assert pf["crosscheck"]["status"] == "PASS" and f["policy"] == "P3" and f["accepted"] is True and f["simulator_poses_only"] is expect
+    assert pf["empty_parts"] == ["RF/v2"]                                                                           # RF has no row on a v2 plate: the empty table is recorded, not skipped silently
     if kind == "win":
         assert f["diff_vs_P0"]["hi"] < 0
     if kind == "none":
