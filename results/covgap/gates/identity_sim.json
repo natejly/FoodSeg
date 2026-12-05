@@ -1,0 +1,623 @@
+{
+ "gate": "b: gap 0 through a subset scan directory reproduces v_stock, v_carve, v_plane of results/voldial/round1/r1_items.csv",
+ "tolerance_ml": 1e-06,
+ "n_gap0_rows": 16,
+ "expected_rows": 16,
+ "numbers": [
+  {
+   "scene": "s998000",
+   "sensor": "ip",
+   "rung": "B",
+   "key": "v_stock",
+   "now": 238.9881614619804,
+   "round1": 238.9881614619804,
+   "abs_diff_ml": 0.0
+  },
+  {
+   "scene": "s998000",
+   "sensor": "ip",
+   "rung": "B",
+   "key": "v_carve",
+   "now": 238.9881614619804,
+   "round1": 238.9881614619804,
+   "abs_diff_ml": 0.0
+  },
+  {
+   "scene": "s998000",
+   "sensor": "ip",
+   "rung": "B",
+   "key": "v_plane",
+   "now": 223.13619752240967,
+   "round1": 223.13619752240967,
+   "abs_diff_ml": 0.0
+  },
+  {
+   "scene": "s998015",
+   "sensor": "ip",
+   "rung": "B",
+   "key": "v_stock",
+   "now": 32.80580187489995,
+   "round1": 32.80580187489995,
+   "abs_diff_ml": 0.0
+  },
+  {
+   "scene": "s998015",
+   "sensor": "ip",
+   "rung": "B",
+   "key": "v_carve",
+   "now": 32.80580187489995,
+   "round1": 32.80580187489995,
+   "abs_diff_ml": 0.0
+  },
+  {
+   "scene": "s998015",
+   "sensor": "ip",
+   "rung": "B",
+   "key": "v_plane",
+   "now": 29.705077697197154,
+   "round1": 29.705077697197154,
+   "abs_diff_ml": 0.0
+  },
+  {
+   "scene": "s998046",
+   "sensor": "ip",
+   "rung": "B",
+   "key": "v_stock",
+   "now": 229.0852511462564,
+   "round1": 229.0852511462564,
+   "abs_diff_ml": 0.0
+  },
+  {
+   "scene": "s998046",
+   "sensor": "ip",
+   "rung": "B",
+   "key": "v_carve",
+   "now": 279.6985008662431,
+   "round1": 279.6985008662431,
+   "abs_diff_ml": 0.0
+  },
+  {
+   "scene": "s998046",
+   "sensor": "ip",
+   "rung": "B",
+   "key": "v_plane",
+   "now": 229.0852511462564,
+   "round1": 229.0852511462564,
+   "abs_diff_ml": 0.0
+  },
+  {
+   "scene": "s998055",
+   "sensor": "ip",
+   "rung": "B",
+   "key": "v_stock",
+   "now": 58.82069040376032,
+   "round1": 58.82069040376032,
+   "abs_diff_ml": 0.0
+  },
+  {
+   "scene": "s998055",
+   "sensor": "ip",
+   "rung": "B",
+   "key": "v_carve",
+   "now": 58.82069040376032,
+   "round1": 58.82069040376032,
+   "abs_diff_ml": 0.0
+  },
+  {
+   "scene": "s998055",
+   "sensor": "ip",
+   "rung": "B",
+   "key": "v_plane",
+   "now": 52.16530029941394,
+   "round1": 52.16530029941394,
+   "abs_diff_ml": 0.0
+  },
+  {
+   "scene": "s998000",
+   "sensor": "ip",
+   "rung": "NP",
+   "key": "v_stock",
+   "now": 243.10794697064216,
+   "round1": 243.10794697064216,
+   "abs_diff_ml": 0.0
+  },
+  {
+   "scene": "s998000",
+   "sensor": "ip",
+   "rung": "NP",
+   "key": "v_carve",
+   "now": 243.10794697064216,
+   "round1": 243.10794697064216,
+   "abs_diff_ml": 0.0
+  },
+  {
+   "scene": "s998000",
+   "sensor": "ip",
+   "rung": "NP",
+   "key": "v_plane",
+   "now": 232.86265280529463,
+   "round1": 232.86265280529463,
+   "abs_diff_ml": 0.0
+  },
+  {
+   "scene": "s998015",
+   "sensor": "ip",
+   "rung": "NP",
+   "key": "v_stock",
+   "now": 28.53361598454893,
+   "round1": 28.53361598454893,
+   "abs_diff_ml": 0.0
+  },
+  {
+   "scene": "s998015",
+   "sensor": "ip",
+   "rung": "NP",
+   "key": "v_carve",
+   "now": 28.53361598454893,
+   "round1": 28.53361598454893,
+   "abs_diff_ml": 0.0
+  },
+  {
+   "scene": "s998015",
+   "sensor": "ip",
+   "rung": "NP",
+   "key": "v_plane",
+   "now": 27.200372238306738,
+   "round1": 27.200372238306738,
+   "abs_diff_ml": 0.0
+  },
+  {
+   "scene": "s998046",
+   "sensor": "ip",
+   "rung": "NP",
+   "key": "v_stock",
+   "now": 263.62308676186814,
+   "round1": 263.62308676186814,
+   "abs_diff_ml": 0.0
+  },
+  {
+   "scene": "s998046",
+   "sensor": "ip",
+   "rung": "NP",
+   "key": "v_carve",
+   "now": 263.62308676186814,
+   "round1": 263.62308676186814,
+   "abs_diff_ml": 0.0
+  },
+  {
+   "scene": "s998046",
+   "sensor": "ip",
+   "rung": "NP",
+   "key": "v_plane",
+   "now": 223.8381230838152,
+   "round1": 223.8381230838152,
+   "abs_diff_ml": 0.0
+  },
+  {
+   "scene": "s998055",
+   "sensor": "ip",
+   "rung": "NP",
+   "key": "v_stock",
+   "now": 54.68775072930274,
+   "round1": 54.68775072930274,
+   "abs_diff_ml": 0.0
+  },
+  {
+   "scene": "s998055",
+   "sensor": "ip",
+   "rung": "NP",
+   "key": "v_carve",
+   "now": 54.68775072930274,
+   "round1": 54.68775072930274,
+   "abs_diff_ml": 0.0
+  },
+  {
+   "scene": "s998055",
+   "sensor": "ip",
+   "rung": "NP",
+   "key": "v_plane",
+   "now": 48.73568483131644,
+   "round1": 48.73568483131644,
+   "abs_diff_ml": 0.0
+  },
+  {
+   "scene": "s998000",
+   "sensor": "v3b",
+   "rung": "B",
+   "key": "v_stock",
+   "now": 265.8593945657125,
+   "round1": 265.8593945657125,
+   "abs_diff_ml": 0.0
+  },
+  {
+   "scene": "s998000",
+   "sensor": "v3b",
+   "rung": "B",
+   "key": "v_carve",
+   "now": 265.8593945657125,
+   "round1": 265.8593945657125,
+   "abs_diff_ml": 0.0
+  },
+  {
+   "scene": "s998000",
+   "sensor": "v3b",
+   "rung": "B",
+   "key": "v_plane",
+   "now": 236.2181860116184,
+   "round1": 236.2181860116184,
+   "abs_diff_ml": 0.0
+  },
+  {
+   "scene": "s998015",
+   "sensor": "v3b",
+   "rung": "B",
+   "key": "v_stock",
+   "now": 29.092619879644563,
+   "round1": 29.092619879644563,
+   "abs_diff_ml": 0.0
+  },
+  {
+   "scene": "s998015",
+   "sensor": "v3b",
+   "rung": "B",
+   "key": "v_carve",
+   "now": 29.092619879644563,
+   "round1": 29.092619879644563,
+   "abs_diff_ml": 0.0
+  },
+  {
+   "scene": "s998015",
+   "sensor": "v3b",
+   "rung": "B",
+   "key": "v_plane",
+   "now": 28.84798475411726,
+   "round1": 28.84798475411726,
+   "abs_diff_ml": 0.0
+  },
+  {
+   "scene": "s998046",
+   "sensor": "v3b",
+   "rung": "B",
+   "key": "v_stock",
+   "now": 221.3921036091861,
+   "round1": 221.3921036091861,
+   "abs_diff_ml": 0.0
+  },
+  {
+   "scene": "s998046",
+   "sensor": "v3b",
+   "rung": "B",
+   "key": "v_carve",
+   "now": 274.28272778821247,
+   "round1": 274.28272778821247,
+   "abs_diff_ml": 0.0
+  },
+  {
+   "scene": "s998046",
+   "sensor": "v3b",
+   "rung": "B",
+   "key": "v_plane",
+   "now": 221.3921036091861,
+   "round1": 221.3921036091861,
+   "abs_diff_ml": 0.0
+  },
+  {
+   "scene": "s998055",
+   "sensor": "v3b",
+   "rung": "B",
+   "key": "v_stock",
+   "now": 55.63973936667,
+   "round1": 55.63973936667,
+   "abs_diff_ml": 0.0
+  },
+  {
+   "scene": "s998055",
+   "sensor": "v3b",
+   "rung": "B",
+   "key": "v_carve",
+   "now": 55.63973936667,
+   "round1": 55.63973936667,
+   "abs_diff_ml": 0.0
+  },
+  {
+   "scene": "s998055",
+   "sensor": "v3b",
+   "rung": "B",
+   "key": "v_plane",
+   "now": 49.37261392993814,
+   "round1": 49.37261392993814,
+   "abs_diff_ml": 0.0
+  },
+  {
+   "scene": "s998000",
+   "sensor": "v3b",
+   "rung": "NP",
+   "key": "v_stock",
+   "now": 243.10794697064216,
+   "round1": 243.10794697064216,
+   "abs_diff_ml": 0.0
+  },
+  {
+   "scene": "s998000",
+   "sensor": "v3b",
+   "rung": "NP",
+   "key": "v_carve",
+   "now": 243.10794697064216,
+   "round1": 243.10794697064216,
+   "abs_diff_ml": 0.0
+  },
+  {
+   "scene": "s998000",
+   "sensor": "v3b",
+   "rung": "NP",
+   "key": "v_plane",
+   "now": 232.86265280529463,
+   "round1": 232.86265280529463,
+   "abs_diff_ml": 0.0
+  },
+  {
+   "scene": "s998015",
+   "sensor": "v3b",
+   "rung": "NP",
+   "key": "v_stock",
+   "now": 28.53361598454893,
+   "round1": 28.53361598454893,
+   "abs_diff_ml": 0.0
+  },
+  {
+   "scene": "s998015",
+   "sensor": "v3b",
+   "rung": "NP",
+   "key": "v_carve",
+   "now": 28.53361598454893,
+   "round1": 28.53361598454893,
+   "abs_diff_ml": 0.0
+  },
+  {
+   "scene": "s998015",
+   "sensor": "v3b",
+   "rung": "NP",
+   "key": "v_plane",
+   "now": 27.200372238306738,
+   "round1": 27.200372238306738,
+   "abs_diff_ml": 0.0
+  },
+  {
+   "scene": "s998046",
+   "sensor": "v3b",
+   "rung": "NP",
+   "key": "v_stock",
+   "now": 263.62308676186814,
+   "round1": 263.62308676186814,
+   "abs_diff_ml": 0.0
+  },
+  {
+   "scene": "s998046",
+   "sensor": "v3b",
+   "rung": "NP",
+   "key": "v_carve",
+   "now": 263.62308676186814,
+   "round1": 263.62308676186814,
+   "abs_diff_ml": 0.0
+  },
+  {
+   "scene": "s998046",
+   "sensor": "v3b",
+   "rung": "NP",
+   "key": "v_plane",
+   "now": 223.8381230838152,
+   "round1": 223.8381230838152,
+   "abs_diff_ml": 0.0
+  },
+  {
+   "scene": "s998055",
+   "sensor": "v3b",
+   "rung": "NP",
+   "key": "v_stock",
+   "now": 54.68775072930274,
+   "round1": 54.68775072930274,
+   "abs_diff_ml": 0.0
+  },
+  {
+   "scene": "s998055",
+   "sensor": "v3b",
+   "rung": "NP",
+   "key": "v_carve",
+   "now": 54.68775072930274,
+   "round1": 54.68775072930274,
+   "abs_diff_ml": 0.0
+  },
+  {
+   "scene": "s998055",
+   "sensor": "v3b",
+   "rung": "NP",
+   "key": "v_plane",
+   "now": 48.73568483131644,
+   "round1": 48.73568483131644,
+   "abs_diff_ml": 0.0
+  }
+ ],
+ "bad": [],
+ "missing_in_round1": [],
+ "max_abs_diff_ml": 0.0,
+ "smoke": [
+  {
+   "celltag": "COV_T0_ip_B_gt_stock_g150_p0",
+   "scene": "s998015",
+   "n_frames": 9,
+   "gate_used": false,
+   "gate_why": "largest azimuth gap 271 deg > 210",
+   "finite_volumes": true,
+   "v_stock": 30.96285689006012,
+   "v_plane": 30.96285689006012
+  },
+  {
+   "celltag": "COV_T0_ip_B_gt_stock_g150_p1",
+   "scene": "s998000",
+   "n_frames": 13,
+   "gate_used": true,
+   "gate_why": "13 views, azimuth gap 159 deg, sigma 2.8 mm",
+   "finite_volumes": true,
+   "v_stock": 246.58658353356537,
+   "v_plane": 228.59320657592684
+  },
+  {
+   "celltag": "COV_T0_ip_B_gt_stock_g150_p2",
+   "scene": "s998055",
+   "n_frames": 5,
+   "gate_used": false,
+   "gate_why": "5 views < 8",
+   "finite_volumes": true,
+   "v_stock": 23.667835658139797,
+   "v_plane": 23.667835658139797
+  },
+  {
+   "celltag": "COV_T0_ip_B_gt_stock_g150_p3",
+   "scene": "s998046",
+   "n_frames": 4,
+   "gate_used": false,
+   "gate_why": "4 views < 8",
+   "finite_volumes": true,
+   "v_stock": 59.06257799622202,
+   "v_plane": 59.06257799622202
+  },
+  {
+   "celltag": "COV_T0_ip_NP_gt_stock_g150_p0",
+   "scene": "s998015",
+   "n_frames": 9,
+   "gate_used": true,
+   "gate_why": "forced",
+   "finite_volumes": true,
+   "v_stock": 31.908918288794847,
+   "v_plane": 27.057799968134614
+  },
+  {
+   "celltag": "COV_T0_ip_NP_gt_stock_g150_p1",
+   "scene": "s998000",
+   "n_frames": 13,
+   "gate_used": true,
+   "gate_why": "forced",
+   "finite_volumes": true,
+   "v_stock": 249.7536152196656,
+   "v_plane": 239.26388545312773
+  },
+  {
+   "celltag": "COV_T0_ip_NP_gt_stock_g150_p2",
+   "scene": "s998055",
+   "n_frames": 5,
+   "gate_used": true,
+   "gate_why": "forced",
+   "finite_volumes": true,
+   "v_stock": 55.679507466280256,
+   "v_plane": 49.86541949910762
+  },
+  {
+   "celltag": "COV_T0_ip_NP_gt_stock_g150_p3",
+   "scene": "s998046",
+   "n_frames": 4,
+   "gate_used": true,
+   "gate_why": "forced",
+   "finite_volumes": true,
+   "v_stock": 239.37876357693145,
+   "v_plane": 197.04510253195065
+  },
+  {
+   "celltag": "COV_T0_v3b_B_gt_stock_g150_p0",
+   "scene": "s998015",
+   "n_frames": 9,
+   "gate_used": false,
+   "gate_why": "largest azimuth gap 270 deg > 210",
+   "finite_volumes": true,
+   "v_stock": 19.080966766073765,
+   "v_plane": 19.080966766073765
+  },
+  {
+   "celltag": "COV_T0_v3b_B_gt_stock_g150_p1",
+   "scene": "s998000",
+   "n_frames": 13,
+   "gate_used": true,
+   "gate_why": "13 views, azimuth gap 158 deg, sigma 3.0 mm",
+   "finite_volumes": true,
+   "v_stock": 264.9578076789047,
+   "v_plane": 213.79411716502784
+  },
+  {
+   "celltag": "COV_T0_v3b_B_gt_stock_g150_p2",
+   "scene": "s998055",
+   "n_frames": 5,
+   "gate_used": false,
+   "gate_why": "5 views < 8",
+   "finite_volumes": true,
+   "v_stock": 25.70233828834955,
+   "v_plane": 25.70233828834955
+  },
+  {
+   "celltag": "COV_T0_v3b_B_gt_stock_g150_p3",
+   "scene": "s998046",
+   "n_frames": 4,
+   "gate_used": false,
+   "gate_why": "4 views < 8",
+   "finite_volumes": true,
+   "v_stock": 110.79170484404575,
+   "v_plane": 110.79170484404575
+  },
+  {
+   "celltag": "COV_T0_v3b_NP_gt_stock_g150_p0",
+   "scene": "s998015",
+   "n_frames": 9,
+   "gate_used": true,
+   "gate_why": "forced",
+   "finite_volumes": true,
+   "v_stock": 31.908918288794847,
+   "v_plane": 27.057799968134614
+  },
+  {
+   "celltag": "COV_T0_v3b_NP_gt_stock_g150_p1",
+   "scene": "s998000",
+   "n_frames": 13,
+   "gate_used": true,
+   "gate_why": "forced",
+   "finite_volumes": true,
+   "v_stock": 249.7536152196656,
+   "v_plane": 239.26388545312773
+  },
+  {
+   "celltag": "COV_T0_v3b_NP_gt_stock_g150_p2",
+   "scene": "s998055",
+   "n_frames": 5,
+   "gate_used": true,
+   "gate_why": "forced",
+   "finite_volumes": true,
+   "v_stock": 55.679507466280256,
+   "v_plane": 49.86541949910762
+  },
+  {
+   "celltag": "COV_T0_v3b_NP_gt_stock_g150_p3",
+   "scene": "s998046",
+   "n_frames": 4,
+   "gate_used": true,
+   "gate_why": "forced",
+   "finite_volumes": true,
+   "v_stock": 239.37876357693145,
+   "v_plane": 197.04510253195065
+  }
+ ],
+ "status": "PASS",
+ "cells_without_row": [
+  "COV_T0_ip_B_gt_stock_g180_p2/s998046",
+  "COV_T0_ip_B_gt_stock_g180_p2/s998047",
+  "COV_T0_v3b_B_gt_stock_g180_p2/s998046",
+  "COV_T0_v3b_B_gt_stock_g180_p2/s998047"
+ ],
+ "collector_errors": {
+  "COV_T0_ip_B_gt_stock_g180_p2/s998046": "ValueError('high <= 0')",
+  "COV_T0_ip_B_gt_stock_g180_p2/s998047": "ValueError('high <= 0')",
+  "COV_T0_v3b_B_gt_stock_g180_p2/s998046": "ValueError('high <= 0')",
+  "COV_T0_v3b_B_gt_stock_g180_p2/s998047": "ValueError('high <= 0')"
+ },
+ "collector_n_error_cells": 4,
+ "run_tree": {
+  "py_files": 942,
+  "identical_before_after": true
+ }
+}
