@@ -1,0 +1,15 @@
+{
+ "scenes": 16,
+ "rows": 136,
+ "status": "PASS",
+ "tolerance": {
+  "tier1_ml": 1e-06,
+  "tier2_rel": 0.001
+ },
+ "n_hold_items_compared": 60,
+ "n_hold_items_differing": 0,
+ "max_abs_ml": 5.115907697472721e-12,
+ "n_items_differing": 0,
+ "failures": [],
+ "drift": []
+}

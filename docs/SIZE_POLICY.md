@@ -1,6 +1,6 @@
 # SIZE_POLICY: choosing between space carving and plane closing by item size (track MAIN/sizepolicy)
 
-Status: 2026-12-04, MAIN/sizepolicy workers, stages 1 to 3 of 4 (declare, build and submit; run and identity gate; independent review applied; stage 4 = train rows and the fit, not done).  **Section 0 was committed, together with `results/frozen2/hold_families.txt`, before any dual-estimator row of these sets was produced; it is not edited afterwards (changes are dated amendments in section A).** Stage 1 compared the stock volume of the sealed plates with the published volumes (the identity gate, 0.10) and read no forced-carve or plane-closing volume of any set.  Section 1 is the stage-1 record, section 2 the record of stages 2 and 3 (identity gate on all rows, the independent review and how it was applied); results sections follow after the fit.  Plates only (owner's rule).  Simulated scans only.  Development data only: the spent sealed set, the train development set, the validation plates, the 21 older development plates.  The new sealed set of track MAIN/seal2 is neither run nor read by this track.
+Status: 2026-12-05 (stages 1 to 3 written 2026-12-04), MAIN/sizepolicy workers, stages 1 to 4 of 4 (declare, build and submit; run and identity gate; independent review applied; train rows, selection, tables, HOLD stage, matched poses). **Result: the stock gate stays, no candidate (section 3.1).**  **Section 0 was committed, together with `results/frozen2/hold_families.txt`, before any dual-estimator row of these sets was produced; it is not edited afterwards (changes are dated amendments in section A).** Stage 1 compared the stock volume of the sealed plates with the published volumes (the identity gate, 0.10) and read no forced-carve or plane-closing volume of any set.  Section 1 is the stage-1 record, section 2 the record of stages 2 and 3 (identity gate on all rows, the independent review and how it was applied); section 3 is the record of stage 4 (train rows, selection, tables, HOLD stage, matched poses) and holds the results.  Plates only (owner's rule).  Simulated scans only.  Development data only: the spent sealed set, the train development set, the validation plates, the 21 older development plates.  The new sealed set of track MAIN/seal2 is neither run nor read by this track.
 
 ## 0. Declared before any dual-estimator row of these sets was produced
 
@@ -152,6 +152,311 @@ Also: `szp_submit.sh` with a single-letter group no longer truncates its cells f
 **2.6 Dry run of the driver** (builder, script and log in the same directory). On a structural replica (the real plate layout of the four sets and the real metadata, every volume synthetic; built from layout columns only, no real volume was loaded), at B = 10 000 and the final study code (`b33f0b11`): `check` 0.3 s, `select` 39 s, `tables` 246 s, `hold` 97 s, a second `hold` refused, `par` 9 s (C0 cross-check PASS first), `md` 0.5 s; HOLD-family names appear only in the HOLD tables after the HOLD stage. The output holds no real volume.
 
 **2.7 Independent read of the code against A4 (a fresh reviewer agent, read-only, synthetic data only, after `a5e70d4e`).** Verdicts: A4 points 4, 6 and 7 and points 1 (i), (ii), (iv), (v) exact, the rest exact with the remarks below; no trace of a two-reading output; a differential test of `decide()` against the reviewer's own reading of A4 (1) and (2) on 4000 random contexts found no mismatch; 49 mutants of its own: 39 caught, 10 survived. Applied in `b33f0b11` and `060e3173`: the cross-check maxima are taken over the non-HOLD items (a maximum is not a count), every band-balanced interval (per sensor model, larger of the two, differences) uses the one set of kept replicates, a gate report must carry both scene counts, a selection made with dirty or unknown code is refused by `tables`, `hold` and `par`, and tests for the window re-anchoring, the printed per-sensor numbers and dropped replicates, the HOLD stage at stage level (deployed parameters, verification of the selection), the check-set tables (deployed parameters), and that no output before the HOLD stage depends on a HOLD volume (every file of check, select, tables, par and md is byte-identical when all HOLD volumes are multiplied by 3). The reviewer's own mutant specifications (50 files, 49 effective) were run again against the final code: 49 caught, 1 survivor that is a no-op by construction (old text = new text). Readings that the reviewer found open and that stay as implemented (for the planner to confirm): (i) the 0.5-point window is re-anchored on the best remaining score after a guard failure (A4 (1) (iii), "applied again to the remaining policies"); (ii) with no candidate the HOLD stage scores P0 and P2 only; (iii) the train done marker must start with COMPLETE (the train track's convention; A4 (8) says "present"); (iv) the 5 % rule of A4 (5) counts all rows of one condition of the other session's table; (v) guard 1 cannot pass when a table has no item of 80 mL or more.
+
+## 3. Stage 4: train rows, selection, tables, HOLD stage, matched poses (written 2026-12-05 by the stage-4 worker; every number is read from `results/sizepolicy/` (written by `eval.size_policy_run`, study code of `b33f0b11`) or from the collector, wait and gate files under `/home/nate/data/foodseg_main/sizepolicy/`; the complete tables are `results/sizepolicy/RESULT_TABLES.md`, the CSV files next to it hold every cell)
+
+**3.1 Result, in the declared words.** `decision (A4): the stock gate stays`; `candidate: none`. Step of A4 (1) that decided it: (ii), reached after (iii) had removed 6 policies: the selection rule returned P1, P6, P3, P5, P2, P4 in this order and each broke at least one guard ('selected, guard failed'); after the last removal the selection rule returned P0 and the procedure ended. There is no candidate, so the success condition (a) and (b) of A2 was not evaluated; the HOLD stage scored P0 and P2 only (A4 (3), note A5 (2)); the flag 'simulator poses only' has no candidate to flag. `decision.txt` as written (committed before the HOLD stage ran):
+
+```
+decision (A4): the stock gate stays
+  examined P1 (score 12.70; guards 1100): selected, guard failed: real, signed; removed, the selection rule is applied again to the remaining policies
+  examined P6 (score 12.50; guards 1001): selected, guard failed: validation, real; removed, the selection rule is applied again to the remaining policies
+  examined P3 (score 14.20; guards 1110): selected, guard failed: signed; removed, the selection rule is applied again to the remaining policies
+  examined P5 (score 14.66; guards 1110): selected, guard failed: signed; removed, the selection rule is applied again to the remaining policies
+  examined P2 (score 15.36; guards 0001): selected, guard failed: big, validation, real; removed, the selection rule is applied again to the remaining policies
+  examined P4 (score 15.45; guards 1100): selected, guard failed: real, signed; removed, the selection rule is applied again to the remaining policies
+  examined P0 (score 16.90; guards 1110): the selection returned P0: the procedure ends
+  candidate: none
+  reason: the selection returned P0 (no other policy is better than the stock gate by more than 0.5 points): the stock gate stays
+  the HOLD stage scores: P0, P2
+```
+
+In the lines above the four digits after `guards` are guards 1 to 4 (big = items of 80 mL and above, validation, real, signed) with 1 = passed; they agree with the guard table of 3.3.
+
+Note on the `reason` line: `decide()` (`size_policy_study.py`) writes this one sentence whenever the selection returns P0. Here P0 was returned after the removals listed above it, and the parenthesis 'no other policy is better than the stock gate by more than 0.5 points' holds for the policies still in the list at that point (none), not for the ones removed (every one of them has a lower selection score than P0 by more than 0.5 points, 3.3). The decision follows A4 (1) as written; the sentence is left as the code wrote it (a change of study code changes the code hashes that `tables`, `hold` and `par` compare).
+
+**3.2 The train rows and the completeness record.** Train capture (note A5): `ctl/DONE` begins `COMPLETE 2026-12-05 01:53:31 EST` and ends `accepted=127 t2=127 dead=0 backlog=0 var_missing=0 qa_missing=0 both_pass=118 failed=9 pending=0 gpu_h=84.29 (gen 48.81, render 35.48)`. The train set of this study is the list `lists/train_plates_both.txt` of that final chain: 118 plates (recipe v1 57, v2 61), 397 items per cell, four cells (B_T0_ip, B_T2_ip, B_T0_v3b, B_T2_v3b). Submission through the fixed `szp_submit.sh` (copy `szp_submit_fixed.sh`; the deployed copy is the broken one) on the deployment `code_f2190034` (the runner of the sets A, C, D; pre-flight not repeated, NOPRE=1): 472 cells, `szp_run` 35788761 (array 0-39) and `szp_done` 35788803 COMPLETED, `cluster_wait.sh` waited 26m38s; `status_B.json`: cells 472, ok 472, error cells [], missing []. Only the four B directories and the B markers were fetched (the gated A, C, D files were not rewritten). Collector (`B_report.json`): error cells 0, items 1588, scored 1588, missing cells [].
+
+`check` stage (`rows_summary.json`): rows collected 6468, HOLD-family items 1541 (counts only until the HOLD stage), usable 4927, dropped 0 {"unscored": 0, "n_gt_not_1": 0, "true_volume_not_above_1_ml": 0, "nonfinite_stock_volume": 0}, imputed {"vc_nonfinite_replaced_by_vs": 0, "vp_nonfinite_replaced_by_vs": 0, "height_med_nonfinite": 0}; roles {"FIT": 3673, "CHECK": 1254, "HOLD": 1541}; families {"FIT": 45, "HOLD": 11, "CHECK": 22}; plates with usable rows per set {"A": 270, "B": 118, "C": 95, "D": 21}; HOLD items by set {"A": 1539, "D": 2}, by cell {"A_T0_ip": 514, "A_T2_ip": 513, "A_T2_v3b": 512, "D_T0_ip": 1, "D_T2_ip": 1}. Checks: sealed cells 285 equal scenes (True); train cells hold exactly the accepted list (True), done marker COMPLETE; error cells 0; missing cells []; identity gates {"A": "PASS", "C": "PASS", "D": "PASS", "real": "PASS"}; structure (all 6468 rows): `gate_used` against `dual_path_plane` mismatches 0, carve-path rows 4910 with forced carve not equal to stock 0, plane-path rows 1558 with stock not equal to plane 0, scored non-finite stock / carve / plane 0 / 0 / 0, runner entry ['meal'], commit ['f2190034']. Items of the sealed cells outside HOLD: 695 per cell; items of the train cells per band and recipe are in `RESULT_TABLES.md` (Rows per set, cell and band).
+
+**3.3 Selection (leave-one-family-out, FIT rows, T2 capture; score = the larger of the two sensor-model medians; 95 % percentile bootstrap, B = 10000).** Selection made at commit 15908e97 (study code dirty: False; `select` took 40 s), FIT rows 3673.
+
+| policy | parameters (fitted on all FIT rows) | score | score, family-clustered | score, scene-clustered | T2 / iphone_v2 | T2 / lidar_v3b |
+|---|---|---|---|---|---|---|
+| P0 | none | 16.90 | 16.90 [13.14, 21.34] | 16.90 [15.61, 18.74] | 15.07 [11.54, 20.75] | 16.90 [13.14, 21.13] |
+| P1 | none | 12.70 | 12.70 [9.84, 17.03] | 12.70 [11.81, 14.09] | 12.49 [9.79, 15.60] | 12.70 [9.19, 17.03] |
+| P2 | b = -0.1291 (factor 0.8789) | 15.36 | 15.36 [12.93, 17.82] | 15.36 [13.98, 16.52] | 13.00 [10.96, 16.07] | 15.36 [12.93, 17.82] |
+| P3 | tau = 80 mL | 14.20 | 14.20 [10.70, 18.36] | 14.20 [12.94, 15.24] | 12.95 [10.22, 16.29] | 14.20 [10.56, 18.36] |
+| P4 | tau = 80 mL, k = 2 | 15.45 | 15.45 [12.11, 20.54] | 15.45 [14.33, 16.73] | 13.35 [9.95, 18.58] | 15.45 [12.11, 20.54] |
+| P5 | h = 20 mm | 14.66 | 14.66 [11.10, 18.74] | 14.66 [13.03, 15.69] | 13.13 [10.06, 16.79] | 14.66 [11.08, 18.74] |
+| P6 | tau = 80 mL, k = 1, b = -0.1055 (factor 0.8999) | 12.50 | 12.50 [10.75, 16.00] | 12.50 [11.76, 13.44] | 11.87 [9.97, 14.68] | 12.50 [10.60, 16.00] |
+
+Paired differences of the selection score (policy minus reference, points of median APE, negative = better; reported only, (a) of the decision was not evaluated):
+
+| policy | minus P0, family-clustered | minus P0, scene-clustered | minus P2, family-clustered | minus P2, scene-clustered |
+|---|---|---|---|---|
+| P0 | +0.00 [+0.00, +0.00] | +0.00 [+0.00, +0.00] | +1.54 [-0.74, +4.24] | +1.54 [+0.22, +3.36] |
+| P1 | -4.20 [-5.74, -2.20] | -4.20 [-5.62, -2.92] | -2.66 [-4.54, +0.13] | -2.66 [-3.77, -1.03] |
+| P2 | -1.54 [-4.24, +0.74] | -1.54 [-3.36, -0.22] | +0.00 [+0.00, +0.00] | +0.00 [+0.00, +0.00] |
+| P3 | -2.70 [-4.56, -1.13] | -2.70 [-4.18, -1.62] | -1.16 [-3.54, +1.52] | -1.16 [-2.68, +0.48] |
+| P4 | -1.45 [-3.02, +0.31] | -1.45 [-2.98, -0.25] | +0.09 [-2.17, +3.34] | +0.09 [-1.41, +1.79] |
+| P5 | -2.24 [-4.21, -0.71] | -2.24 [-3.80, -1.32] | -0.71 [-3.14, +1.89] | -0.71 [-2.44, +0.82] |
+| P6 | -4.40 [-6.68, -1.81] | -4.40 [-5.92, -3.19] | -2.86 [-3.65, -1.18] | -2.86 [-3.74, -1.69] |
+
+Guards of every policy (rules of 0.8: (1) items of 80 mL and above, median APE minus P0's not above 1.0 point under either sensor model; (2) validation plates C_T2_ip, not above 1.0 point; (3) the four real cells, no cell worse than P0 by more than 2 points; (4) signed median on the out-of-fold FIT rows, T2, within +-5 % under either sensor model; values are policy minus P0 in points, except g4 which is the signed median in %):
+
+| policy | g1 n (ip / v3b) | g1 diff ip | g1 diff v3b | g1 | g2 diff | g2 n | g2 | g3 max diff | g3 | g4 ip | g4 v3b | g4 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| P0 | 253 / 253 | 0.00 | 0.00 | yes | 0.00 | 381 | yes | 0.00 | yes | 12.95 | 9.52 | no |
+| P1 | 253 / 253 | -0.21 | -1.88 | yes | 0.22 | 381 | yes | 10.91 | no | 4.05 | 6.86 | no |
+| P2 | 253 / 253 | 1.81 | 3.80 | no | 3.48 | 381 | no | 12.05 | no | -0.63 | -3.53 | yes |
+| P3 | 253 / 253 | 0.08 | 0.34 | yes | -0.23 | 381 | yes | 0.00 | yes | 7.53 | 9.13 | no |
+| P4 | 253 / 253 | -0.27 | 0.95 | yes | -1.64 | 381 | yes | 4.93 | no | 10.30 | 11.80 | no |
+| P5 | 253 / 253 | -0.37 | -0.02 | yes | -0.01 | 381 | yes | 0.00 | yes | 8.19 | 9.72 | no |
+| P6 | 253 / 253 | 0.10 | 0.85 | yes | 2.57 | 381 | no | 14.68 | no | -0.82 | 0.77 | yes |
+
+Reading of the guard table (descriptive; the decision rests on the rule, not on this sentence): guard 4 is met only by P2 and P6, the policies with a global bias term; P2 breaks guard 2 (3.48 points on the validation plates) and guard 3 (largest 12.05 points on a real cell); P6 breaks guard 2 (2.57 points on the validation plates) and guard 3 (largest 14.68 points on a real cell). P3 and P5 break only guard 4 (signed medians P3 7.53 / 9.13; P5 8.19 / 9.72 against the bound +-5), P1 and P4 guards 3 and 4.
+
+The cell columns of guard 3 (`g3_cell1` to `g3_cell4`) are in `guards.csv`. Guard 1 had items to judge on (n above), so the case of note A5 (5) did not occur. The deployed parameters of every policy, fitted once on all FIT rows, are in `deployed_params.json` (reported; no policy is deployed).
+
+**3.4 Reports without a rule on the FIT rows.** Band-balanced error (A2 (2), A4 (2); mean over the five true-volume bands of the leave-one-family-out median APE, T2 rows, family-clustered intervals; `worse` = the larger of the two sensor models in each replicate; the by-recipe versions are in `RESULT_TABLES.md`). Recipes pooled: replicates dropped (a band without a drawn row) 452 of 10000; first branch of (b) evaluable: yes.
+
+| policy | table | band-balanced error | minus P0 | minus P2 |
+|---|---|---|---|---|
+| P0 | T2/ip | 40.07 [13.97, 45.85] | +0.00 [+0.00, +0.00] | +7.44 [+1.20, +9.26] |
+| P0 | T2/v3b | 33.36 [16.07, 43.30] | +0.00 [+0.00, +0.00] | +6.52 [-0.92, +8.40] |
+| P0 | worse | 40.07 [16.25, 45.85] | +0.00 [+0.00, +0.00] | +7.44 [-0.91, +9.25] |
+| P1 | T2/ip | 41.38 [10.53, 44.41] | +1.31 [-4.98, +3.74] | +8.74 [-2.28, +10.66] |
+| P1 | T2/v3b | 38.58 [10.16, 47.96] | +5.23 [-7.15, +6.79] | +11.75 [-7.40, +13.13] |
+| P1 | worse | 41.38 [10.67, 47.96] | +1.31 [-6.90, +4.02] | +8.74 [-7.20, +11.41] |
+| P2 | T2/ip | 32.63 [10.73, 37.31] | -7.44 [-9.26, -1.20] | +0.00 [+0.00, +0.00] |
+| P2 | T2/v3b | 26.83 [14.01, 35.75] | -6.52 [-8.40, +0.92] | +0.00 [+0.00, +0.00] |
+| P2 | worse | 32.63 [14.20, 37.33] | -7.44 [-9.25, +0.91] | +0.00 [+0.00, +0.00] |
+| P3 | T2/ip | 41.55 [10.69, 44.65] | +1.48 [-4.67, +3.98] | +8.92 [-2.15, +10.96] |
+| P3 | T2/v3b | 39.16 [10.76, 48.54] | +5.81 [-6.49, +7.40] | +12.33 [-6.82, +13.76] |
+| P3 | worse | 41.55 [11.04, 48.54] | +1.48 [-6.40, +4.43] | +8.92 [-6.76, +11.96] |
+| P4 | T2/ip | 41.66 [10.75, 46.06] | +1.60 [-3.87, +4.46] | +9.03 [-1.99, +11.68] |
+| P4 | T2/v3b | 40.32 [11.70, 48.44] | +6.97 [-5.63, +8.07] | +13.49 [-5.87, +14.43] |
+| P4 | worse | 41.66 [11.76, 48.44] | +1.60 [-5.61, +4.67] | +9.03 [-5.87, +12.22] |
+| P5 | T2/ip | 41.61 [10.64, 44.73] | +1.54 [-4.59, +4.05] | +8.98 [-2.12, +10.97] |
+| P5 | T2/v3b | 39.37 [11.05, 48.85] | +6.02 [-6.19, +7.62] | +12.54 [-6.51, +14.04] |
+| P5 | worse | 41.61 [11.25, 48.85] | +1.54 [-6.11, +4.65] | +8.98 [-6.47, +12.20] |
+| P6 | T2/ip | 36.55 [10.22, 39.12] | -3.52 [-7.71, -0.69] | +3.92 [-2.23, +6.11] |
+| P6 | T2/v3b | 34.17 [10.11, 42.56] | +0.81 [-7.07, +2.60] | +7.33 [-5.96, +7.68] |
+| P6 | worse | 36.55 [11.43, 42.56] | -3.52 [-7.50, -0.45] | +3.92 [-5.96, +6.38] |
+
+Median APE per true-volume band, T2 rows, all policies (the five terms of the band-balanced error):
+
+| policy | table | APE <10 | APE 10-20 | APE 20-40 | APE 40-80 | APE >=80 | n <10 | n 10-20 | n 20-40 | n 40-80 | n >=80 |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| P0 | T2/ip | 140.8 | 23.1 | 17.3 | 10.5 | 8.6 | 88.0 | 325.0 | 220.0 | 206.0 | 253.0 |
+| P0 | T2/v3b | 101.7 | 24.9 | 19.0 | 13.1 | 8.1 | 88.0 | 325.0 | 220.0 | 206.0 | 253.0 |
+| P1 | T2/ip | 160.2 | 16.2 | 12.7 | 9.5 | 8.4 | 88.0 | 325.0 | 220.0 | 206.0 | 253.0 |
+| P1 | T2/v3b | 143.2 | 19.1 | 14.2 | 10.3 | 6.2 | 88.0 | 325.0 | 220.0 | 206.0 | 253.0 |
+| P2 | T2/ip | 114.7 | 13.7 | 13.3 | 11.1 | 10.4 | 88.0 | 325.0 | 220.0 | 206.0 | 253.0 |
+| P2 | T2/v3b | 78.6 | 18.4 | 12.5 | 12.7 | 11.9 | 88.0 | 325.0 | 220.0 | 206.0 | 253.0 |
+| P3 | T2/ip | 160.2 | 16.2 | 12.7 | 10.0 | 8.7 | 88.0 | 325.0 | 220.0 | 206.0 | 253.0 |
+| P3 | T2/v3b | 143.2 | 19.1 | 14.2 | 11.0 | 8.4 | 88.0 | 325.0 | 220.0 | 206.0 | 253.0 |
+| P4 | T2/ip | 157.3 | 18.6 | 14.7 | 9.3 | 8.3 | 88.0 | 325.0 | 220.0 | 206.0 | 253.0 |
+| P4 | T2/v3b | 144.1 | 20.1 | 15.8 | 12.5 | 9.0 | 88.0 | 325.0 | 220.0 | 206.0 | 253.0 |
+| P5 | T2/ip | 160.2 | 16.2 | 14.1 | 9.4 | 8.2 | 88.0 | 325.0 | 220.0 | 206.0 | 253.0 |
+| P5 | T2/v3b | 143.2 | 19.1 | 14.2 | 12.4 | 8.1 | 88.0 | 325.0 | 220.0 | 206.0 | 253.0 |
+| P6 | T2/ip | 138.8 | 12.1 | 12.3 | 10.8 | 8.7 | 88.0 | 325.0 | 220.0 | 206.0 | 253.0 |
+| P6 | T2/v3b | 123.1 | 15.5 | 12.8 | 10.5 | 8.9 | 88.0 | 325.0 | 220.0 | 206.0 | 253.0 |
+
+Median APE by true-volume band for P0 and P2 (the candidate would be a third row; there is none), T2 rows, out-of-fold, by generator recipe (all, v1, v2; T0 rows and the by-s, by-path, by-convexity, by-capture and by-family tables are in `RESULT_TABLES.md`):
+
+Recipe all:
+
+| capture | sensor | band_true | n | plates | P0 median APE | P0 signed | P2 median APE | P2 signed | P2 minus P0 (scenes) | P2 minus P0 (families) |
+|---|---|---|---|---|---|---|---|---|---|---|
+| T2 | ip | <10 | 88 | 77 | 140.8 [107.5, 172.0] | +140.8 | 114.7 [85.0, 142.5] | +114.7 | -26.1 [-29.5, -22.5] | -26.1 [-28.4, +4.1] |
+| T2 | ip | 10-20 | 325 | 200 | 23.1 [19.7, 26.1] | +20.0 | 13.7 [11.5, 15.6] | +6.2 | -9.4 [-11.4, -7.1] | -9.4 [-11.8, -6.5] |
+| T2 | ip | 20-40 | 220 | 167 | 17.3 [14.3, 20.9] | +16.0 | 13.3 [11.5, 15.6] | +2.1 | -4.1 [-7.5, -0.5] | -4.1 [-9.3, +0.8] |
+| T2 | ip | 40-80 | 206 | 147 | 10.5 [8.0, 12.5] | +6.7 | 11.1 [9.7, 12.8] | -6.7 | +0.6 [-1.9, +3.9] | +0.6 [-3.3, +5.5] |
+| T2 | ip | >=80 | 253 | 207 | 8.6 [7.6, 10.1] | +3.7 | 10.4 [9.6, 12.1] | -9.3 | +1.8 [-0.1, +3.9] | +1.8 [-2.1, +4.6] |
+| T2 | v3b | <10 | 88 | 77 | 101.7 [68.7, 152.7] | +101.7 | 78.6 [53.5, 125.3] | +78.0 | -23.0 [-27.4, -1.1] | -23.0 [-26.6, +9.6] |
+| T2 | v3b | 10-20 | 325 | 200 | 24.9 [21.2, 29.1] | +16.2 | 18.4 [16.7, 21.2] | +3.2 | -6.5 [-9.3, -2.9] | -6.5 [-10.3, -2.0] |
+| T2 | v3b | 20-40 | 220 | 167 | 19.0 [15.7, 21.9] | +12.9 | 12.5 [11.1, 16.6] | -0.5 | -6.5 [-9.4, -2.3] | -6.5 [-9.9, -2.0] |
+| T2 | v3b | 40-80 | 206 | 147 | 13.1 [11.1, 16.4] | +4.5 | 12.7 [11.2, 15.4] | -7.9 | -0.4 [-4.0, +2.9] | -0.4 [-4.8, +2.9] |
+| T2 | v3b | >=80 | 253 | 207 | 8.1 [7.1, 9.1] | +2.7 | 11.9 [10.6, 13.2] | -10.1 | +3.8 [+2.1, +5.4] | +3.8 [+1.6, +6.0] |
+
+Recipe v1:
+
+| capture | sensor | band_true | n | plates | P0 median APE | P0 signed | P2 median APE | P2 signed | P2 minus P0 (scenes) | P2 minus P0 (families) |
+|---|---|---|---|---|---|---|---|---|---|---|
+| T2 | ip | <10 | 44 | 37 | 146.2 [103.8, 196.2] | +146.2 | 119.5 [81.7, 164.0] | +119.5 | -26.7 [-32.1, -22.1] | -26.7 [-28.2, +9.5] |
+| T2 | ip | 10-20 | 178 | 103 | 22.0 [16.9, 24.7] | +17.0 | 13.7 [11.0, 15.8] | +3.8 | -8.3 [-10.9, -4.2] | -8.3 [-10.5, -4.2] |
+| T2 | ip | 20-40 | 103 | 84 | 14.5 [11.2, 18.9] | +11.5 | 12.7 [10.9, 15.8] | -1.4 | -1.9 [-6.2, +3.1] | -1.9 [-8.1, +5.8] |
+| T2 | ip | 40-80 | 94 | 71 | 8.5 [5.9, 12.1] | +2.4 | 12.6 [10.0, 14.7] | -10.3 | +4.1 [-0.7, +7.1] | +4.1 [-0.9, +7.1] |
+| T2 | ip | >=80 | 129 | 103 | 9.4 [8.1, 11.2] | +0.8 | 12.5 [9.6, 15.6] | -11.4 | +3.0 [-0.4, +6.8] | +3.0 [-2.3, +7.6] |
+| T2 | v3b | <10 | 44 | 37 | 138.3 [49.3, 195.2] | +138.3 | 112.5 [42.9, 163.2] | +112.5 | -25.8 [-32.0, +0.0] | -25.8 [-28.5, +11.1] |
+| T2 | v3b | 10-20 | 178 | 103 | 22.3 [18.7, 28.5] | +15.1 | 17.5 [15.1, 19.9] | +2.1 | -4.7 [-9.6, -1.4] | -4.7 [-11.6, -0.9] |
+| T2 | v3b | 20-40 | 103 | 84 | 16.7 [14.6, 23.0] | +13.1 | 12.8 [11.2, 17.3] | -0.7 | -4.0 [-9.8, +0.6] | -4.0 [-10.1, +1.0] |
+| T2 | v3b | 40-80 | 94 | 71 | 11.4 [8.4, 16.8] | +2.9 | 13.4 [11.0, 17.8] | -9.5 | +2.0 [-3.8, +6.4] | +2.0 [-4.3, +6.7] |
+| T2 | v3b | >=80 | 129 | 103 | 8.5 [6.8, 9.5] | +0.9 | 12.6 [10.6, 14.5] | -11.6 | +4.1 [+1.8, +6.9] | +4.1 [+0.5, +7.5] |
+
+Recipe v2:
+
+| capture | sensor | band_true | n | plates | P0 median APE | P0 signed | P2 median APE | P2 signed | P2 minus P0 (scenes) | P2 minus P0 (families) |
+|---|---|---|---|---|---|---|---|---|---|---|
+| T2 | ip | <10 | 44 | 40 | 135.6 [70.0, 180.9] | +135.6 | 110.1 [51.5, 150.4] | +110.1 | -25.6 [-30.5, -18.4] | -25.6 [-28.4, -12.7] |
+| T2 | ip | 10-20 | 147 | 97 | 25.8 [20.0, 30.3] | +22.7 | 13.1 [10.3, 17.8] | +8.9 | -12.6 [-14.1, -8.3] | -12.6 [-14.5, -6.1] |
+| T2 | ip | 20-40 | 117 | 83 | 21.3 [16.0, 26.8] | +21.3 | 15.0 [11.1, 16.5] | +7.8 | -6.3 [-11.4, -1.5] | -6.3 [-12.9, -0.7] |
+| T2 | ip | 40-80 | 112 | 76 | 11.9 [8.0, 14.5] | +11.2 | 10.6 [7.9, 12.5] | -2.4 | -1.4 [-4.9, +3.0] | -1.4 [-9.6, +4.5] |
+| T2 | ip | >=80 | 124 | 104 | 7.6 [6.2, 9.9] | +4.5 | 9.8 [8.7, 10.5] | -8.6 | +2.1 [-0.7, +3.9] | +2.1 [-2.4, +4.5] |
+| T2 | v3b | <10 | 44 | 40 | 84.8 [63.5, 145.7] | +84.8 | 70.6 [50.5, 119.1] | +64.7 | -14.2 [-26.7, -0.3] | -14.2 [-25.9, -4.1] |
+| T2 | v3b | 10-20 | 147 | 97 | 27.5 [21.8, 32.0] | +18.7 | 21.2 [16.7, 26.2] | +3.7 | -6.3 [-9.8, -1.9] | -6.3 [-10.8, -1.3] |
+| T2 | v3b | 20-40 | 117 | 83 | 19.9 [15.5, 22.0] | +12.5 | 11.8 [8.8, 17.4] | -0.5 | -8.1 [-10.8, -2.8] | -8.1 [-11.0, -3.0] |
+| T2 | v3b | 40-80 | 112 | 76 | 14.8 [11.4, 17.5] | +5.7 | 12.3 [10.8, 15.5] | -7.3 | -2.5 [-5.8, +2.3] | -2.5 [-6.7, +2.4] |
+| T2 | v3b | >=80 | 124 | 104 | 8.0 [7.0, 9.2] | +4.9 | 11.3 [9.9, 12.7] | -8.2 | +3.2 [+1.3, +5.2] | +3.2 [+0.8, +5.2] |
+
+**3.5 Check sets (policies fitted on all FIT rows; items of HOLD families are not in these tables; P0 and P2 only, the CSV files hold P1 to P6).**
+
+Validation plates (C_T2_ip):
+
+Recipe all:
+
+| capture | sensor | n | plates | P0 median APE | P0 signed | P2 median APE | P2 signed | P2 minus P0 (scenes) | P2 minus P0 (families) |
+|---|---|---|---|---|---|---|---|---|---|
+| T2 | ip | 381 | 95 | 9.2 [7.7, 10.5] | +2.4 | 12.7 [10.4, 14.3] | -10.0 | +3.5 [+0.7, +5.7] | +3.5 [+0.8, +5.5] |
+
+Recipe v1:
+
+| capture | sensor | n | plates | P0 median APE | P0 signed | P2 median APE | P2 signed | P2 minus P0 (scenes) | P2 minus P0 (families) |
+|---|---|---|---|---|---|---|---|---|---|
+| T2 | ip | 197 | 50 | 8.5 [7.4, 10.5] | +0.2 | 13.7 [11.4, 15.5] | -11.9 | +5.2 [+2.3, +7.2] | +5.2 [+2.4, +7.6] |
+
+Recipe v2:
+
+| capture | sensor | n | plates | P0 median APE | P0 signed | P2 median APE | P2 signed | P2 minus P0 (scenes) | P2 minus P0 (families) |
+|---|---|---|---|---|---|---|---|---|---|
+| T2 | ip | 184 | 45 | 9.8 [7.4, 11.4] | +4.1 | 10.8 [8.9, 13.8] | -8.5 | +1.0 [-2.3, +5.5] | +1.0 [-2.2, +4.5] |
+
+The 21 older development plates (D_T0_ip, D_T2_ip; one item of the unit Peach is in HOLD and not in this table):
+
+| capture | sensor | n | plates | P0 median APE | P0 signed | P2 median APE | P2 signed | P2 minus P0 (scenes) | P2 minus P0 (families) |
+|---|---|---|---|---|---|---|---|---|---|
+| T0 | ip | 65 | 21 | 13.6 [9.6, 19.6] | +11.1 | 10.8 [7.8, 16.5] | -2.4 | -2.8 [-9.8, +3.1] | -2.8 [-8.0, +0.9] |
+| T2 | ip | 65 | 21 | 11.3 [6.9, 18.0] | +2.1 | 14.1 [10.3, 16.6] | -10.3 | +2.7 [-4.1, +8.1] | +2.7 [-3.5, +8.5] |
+
+Median of three captures on the validation repeats (T2, R2, R3; per item the median of the three per-capture policy outputs, plates with three valid captures):
+
+| policy | n_items | n_plates | T2_median_ape | T2_median_signed | R2_median_ape | R2_median_signed | R3_median_ape | R3_median_signed | median3_median_ape | median3_median_signed |
+|---|---|---|---|---|---|---|---|---|---|---|
+| P0 | 366 | 92 | 8.6 | 2.4 | 9.9 | 3.0 | 8.9 | 2.7 | 8.4 | 2.9 |
+| P2 | 366 | 92 | 12.6 | -10.0 | 12.0 | -9.5 | 11.9 | -9.8 | 11.2 | -9.5 |
+
+The four real cells (all frames; P0 = stock, P2 = global bias; the CSV `real_cells.csv` has P1 to P6):
+
+| scan | item | truth_ml | vs | vc | vp | P0_ape | P2_ape |
+|---|---|---|---|---|---|---|---|
+| 20261017_212836 | kiwi | 90.5 | 98.8 | 98.8 | 95.3 | 9.2 | 4.1 |
+| 20261017_212836 | sweet potato | 252.0 | 258.0 | 258.0 | 247.7 | 2.4 | 10.0 |
+| 20261017_213105 | kiwi | 90.5 | 90.0 | 90.0 | 80.2 | 0.5 | 12.6 |
+| 20261017_213105 | sweet potato | 252.0 | 248.7 | 248.7 | 221.3 | 1.3 | 13.3 |
+
+**3.6 HOLD stage (families not used for fitting; scored once, after the decision was committed; P0 and P2 only, as no candidate exists).**
+
+By set, capture and sensor model (median APE and signed median in %; paired differences in points with family-clustered and scene-clustered 95 % intervals; set D is the one item of the unit Peach at two captures):
+
+| table (set/capture/sensor) | n | P0 median APE | P2 median APE | P0 signed | P2 signed | P2 minus P0 (familys) | P0 minus P2 (familys) | P2 minus P0 (scenes) | P0 minus P2 (scenes) |
+|---|---|---|---|---|---|---|---|---|---|
+| A/T0/ip | 514 | 21.5 | 14.2 | 18.8 | 4.4 | -7.31 [-12.29, -3.34] | +7.31 [+3.34, +12.29] | -7.31 [-10.05, -4.67] | +7.31 [+4.67, +10.05] |
+| A/T2/ip | 513 | 17.9 | 14.6 | 14.1 | 0.2 | -3.29 [-10.77, +0.95] | +3.29 [-0.95, +10.77] | -3.29 [-6.38, -1.01] | +3.29 [+1.01, +6.38] |
+| A/T2/v3b | 512 | 18.8 | 19.4 | 2.0 | -10.4 | +0.58 [-3.38, +3.84] | -0.58 [-3.84, +3.38] | +0.58 [-2.03, +3.27] | -0.58 [-3.27, +2.03] |
+| D/T0/ip | 1 | 0.1 | 12.2 | -0.1 | -12.2 | +12.11 [+12.11, +12.11] | -12.11 [-12.11, -12.11] | +12.11 [+12.11, +12.11] | -12.11 [-12.11, -12.11] |
+| D/T2/ip | 1 | 4.9 | 16.4 | -4.9 | -16.4 | +11.52 [+11.52, +11.52] | -11.52 [-11.52, -11.52] | +11.52 [+11.52, +11.52] | -11.52 [-11.52, -11.52] |
+
+Selection score of set A (the larger of the two T2 medians) and its paired differences:
+
+| policy | score | minus P0 (familys) | minus P2 (familys) | minus P0 (scenes) | minus P2 (scenes) |
+|---|---|---|---|---|---|
+| P0 | 18.85 |  | -0.58 [-3.64, +4.77] |  | -0.58 [-2.99, +2.82] |
+| P2 | 19.43 | +0.58 [-4.77, +3.64] |  | +0.58 [-2.82, +2.99] |  |
+
+Band-balanced error on the HOLD items of set A: P0 27.28 [15.59, 42.55], P2 24.64 [14.22, 37.52] (family-clustered; replicates dropped 919 of 10000, evaluable: yes).
+
+By family (set, family, items, plates; median APE with scene-clustered 95 % interval; signed median; P2 minus P0 with the scene-clustered interval; the unit names are those of the metadata join):
+
+| set | family | n | plates | P0 median APE | P0 signed | P2 median APE | P2 signed | P2 minus P0 (scenes) |
+|---|---|---|---|---|---|---|---|---|
+| A | Asparagus | 216 | 65 | 39.4 [31.4, 51.3] | +32.0 | 32.2 [23.4, 39.7] | +16.0 | -7.2 [-13.5, -2.4] |
+| A | Biscuits | 90 | 30 | 7.5 [5.5, 8.5] | +3.5 | 9.8 [6.9, 12.4] | -9.0 | +2.4 [-1.0, +6.0] |
+| A | Brownies | 33 | 11 | 5.3 [3.1, 9.0] | +1.6 | 10.7 [7.7, 14.6] | -10.7 | +5.4 [+0.6, +9.6] |
+| A | Burrito | 27 | 9 | 5.3 [3.2, 13.6] | +3.2 | 9.7 [7.4, 12.0] | -9.3 | +4.3 [-3.9, +8.2] |
+| A | Cereal bars+Nutrition bars | 177 | 44 | 13.3 [11.8, 15.8] | +10.1 | 10.8 [7.3, 13.3] | -3.2 | -2.5 [-6.5, +0.0] |
+| A | Edamame | 237 | 65 | 26.6 [20.9, 31.7] | +18.0 | 17.9 [15.2, 22.5] | +3.7 | -8.7 [-12.4, -3.4] |
+| A | French_Fry | 99 | 33 | 139.8 [120.1, 163.5] | +139.8 | 110.7 [93.5, 131.6] | +110.7 | -29.0 [-31.9, -26.7] |
+| A | Green_Bean+Green_beans | 252 | 77 | 29.8 [23.4, 35.5] | +15.2 | 22.4 [17.7, 27.0] | +1.2 | -7.4 [-11.3, -2.8] |
+| A | Peach | 147 | 45 | 13.2 [9.7, 15.6] | +9.7 | 9.4 [7.1, 12.1] | -3.6 | -3.7 [-6.9, +0.7] |
+| A | Pork_Chop | 12 | 4 | 8.6 [3.7, 12.7] | +7.0 | 5.9 [1.3, 8.9] | -5.9 | -2.6 [-11.5, +5.2] |
+| A | Sushi | 249 | 72 | 14.2 [11.7, 18.7] | +10.7 | 10.8 [9.1, 12.9] | -2.7 | -3.5 [-7.9, -0.1] |
+| D | Peach | 2 | 1 | 2.5 [2.5, 2.5] | -2.5 | 14.3 [14.3, 14.3] | -14.3 | +11.8 [+11.8, +11.8] |
+
+The HOLD items by band and by path are in `RESULT_TABLES.md`.
+
+**3.7 The other session's rows (PAR/posereal, matched poses).** Source: branch `par-tracks` as it was at the moment of the copy (2026-12-05 01:32:04 CST): HEAD `bb01155a`, last commit touching `results/par_posereal/size` `fcd247d5` (their final delivery); blobs `items_S285.csv` a74cd048 (3755 lines), `items_V95.csv` ea8387cb (1157 lines), `items_D21.csv` c8849cdf (265 lines). Their delivery has no food-name column; the stage joins family, HOLD flag and recipe from this study's rows by (scene, item_id), so it is not affected.
+
+Their final delivery was on the branch at the moment of the copy (C0 on the pinned plates, RF and G on the sealed, validation and older plates), so nothing announced by them was missing; the copies and this record (`SOURCE.txt`) are in `/home/nate/data/foodseg_main/sizepolicy/par/`.
+
+C0 cross-check against this study's own rows: status PASS; 16 scenes, 136 rows (per capture and column the items compared are in the table below); HOLD items compared 60 (differing 0, none listed); largest absolute difference 5.12e-12 mL; items differing 0; tolerance 1e-06 mL / 0.1 %.
+
+| capture | column | n_compared | n_only_par | n_only_mine | nonfinite_mismatch | max_abs_ml | max_rel | n_over_tier1 | n_over_tier2 |
+|---|---|---|---|---|---|---|---|---|---|
+| T0 | stock | 68 | 0 | 0 | 0 | 0.000000 | 0.000000 | 0 | 0 |
+| T0 | carve | 68 | 0 | 0 | 0 | 0.000000 | 0.000000 | 0 | 0 |
+| T0 | plane | 68 | 0 | 0 | 0 | 0.000000 | 0.000000 | 0 | 0 |
+| T0 | true | 68 | 0 | 0 | 0 | 0.000000 | 0.000000 | 0 | 0 |
+| T0 | gate_path | 68 | 0 | 0 | 0 |  |  | 0 | 0 |
+| T2 | stock | 68 | 0 | 0 | 0 | 0.000000 | 0.000000 | 0 | 0 |
+| T2 | carve | 68 | 0 | 0 | 0 | 0.000000 | 0.000000 | 0 | 0 |
+| T2 | plane | 68 | 0 | 0 | 0 | 0.000000 | 0.000000 | 0 | 0 |
+| T2 | true | 68 | 0 | 0 | 0 | 0.000000 | 0.000000 | 0 | 0 |
+| T2 | gate_path | 68 | 0 | 0 | 0 |  |  | 0 | 0 |
+
+Rows read from their delivery: 5174 (RF 1726 rows, of which HOLD items excluded 482, unmatched 0, not usable 0; G 3312 rows, of which HOLD items excluded 1030, unmatched 0, not usable 0; counts only, no HOLD item listed); empty parts ['RF/v2']; P5 evaluable on their rows: RF False, G False (share of rows lacking the median height 1; A4 (5)).
+
+Flag 'simulator poses only': None; no size-rule candidate (the decision ended with P0 or P2): nothing to flag.
+
+Their RF rows (their simulator poses, recipe-v1 plates) and G rows (true poses), read as P0 and P2 on the sealed plates outside HOLD (A), the validation plates (C) and the older plates (D); recipes pooled (the v1 / v2 split is in `RESULT_TABLES.md`); these are descriptive, nothing was decided on them:
+
+| plates_of | set | condition | capture | n | plates | P0 median APE | P0 signed | P2 median APE | P2 signed | P2 minus P0 (scenes) |
+|---|---|---|---|---|---|---|---|---|---|---|
+| all | A | RF | T0 | 360 | 135 | 27.1 [24.2, 32.5] | +27.1 | 15.5 [12.2, 17.4] | +11.7 | -11.7 [-15.4, -10.0] |
+| all | A | RF | T2 | 360 | 135 | 21.5 [19.2, 24.6] | +21.2 | 12.1 [10.4, 13.8] | +6.6 | -9.3 [-11.5, -7.3] |
+| all | C | RF | T0 | 197 | 50 | 8.1 [6.6, 10.1] | +6.4 | 9.8 [8.0, 11.4] | -6.5 | +1.7 [-1.6, +4.2] |
+| all | C | RF | T2 | 197 | 50 | 6.0 [4.9, 7.2] | +3.0 | 11.1 [9.9, 12.1] | -9.5 | +5.1 [+3.4, +6.6] |
+| all | D | RF | T0 | 65 | 21 | 12.6 [9.6, 22.4] | +12.0 | 9.6 [6.5, 12.6] | -1.6 | -3.1 [-11.9, +0.6] |
+| all | D | RF | T2 | 65 | 21 | 8.8 [5.6, 11.8] | +5.6 | 9.9 [7.6, 13.2] | -7.2 | +1.1 [-2.8, +6.4] |
+| all | A | G | T0 | 695 | 270 | 27.6 [24.7, 30.4] | +27.5 | 15.1 [13.6, 17.0] | +12.1 | -12.5 [-14.2, -10.6] |
+| all | A | G | T2 | 695 | 270 | 19.8 [17.8, 21.7] | +18.8 | 13.1 [11.6, 14.2] | +4.4 | -6.8 [-8.5, -4.9] |
+| all | C | G | T0 | 381 | 95 | 9.2 [8.1, 10.8] | +8.1 | 9.3 [7.9, 10.3] | -5.0 | +0.1 [-2.4, +1.9] |
+| all | C | G | T2 | 381 | 95 | 8.2 [7.3, 9.1] | +3.8 | 11.0 [9.5, 12.0] | -8.8 | +2.8 [+0.9, +4.4] |
+| all | D | G | T0 | 65 | 21 | 10.3 [8.7, 16.2] | +9.4 | 9.7 [6.7, 13.6] | -3.9 | -0.6 [-6.8, +3.8] |
+| all | D | G | T2 | 65 | 21 | 7.7 [6.0, 10.5] | +3.5 | 10.5 [9.0, 14.9] | -9.0 | +2.8 [-0.7, +7.4] |
+
+This study's own simulator-pose rows (A_T2_ip, sealed plates outside HOLD) with the deployed parameters of P2 (in-sample, since these are FIT rows):
+
+| rows_of | policy | n | plates | median_ape | median_signed | d_P0 | d_P0_lo | d_P0_hi |
+|---|---|---|---|---|---|---|---|---|
+| all | P0 | 695 | 270 | 20.9 | 19.1 |  |  |  |
+| all | P2 | 695 | 270 | 14.7 | 4.7 | -6.2 | -8.1 | -3.7 |
+| v1 | P0 | 360 | 135 | 17.3 | 15.8 |  |  |  |
+| v1 | P2 | 360 | 135 | 14.6 | 1.7 | -2.7 | -6.4 | -0.6 |
+| v2 | P0 | 335 | 135 | 23.5 | 22.2 |  |  |  |
+| v2 | P2 | 335 | 135 | 14.7 | 7.4 | -8.7 | -11.4 | -6.2 |
+
+**3.8 Deviations from the plan, timings, things found.**
+
+* Fetch: only the four B cell directories and the B markers were copied from the cluster (the hand-off's command copies the whole `out` tree again); the gated A, C, D files stayed as they were. The collector was run with `--cells` on the B cells.
+* Timings (local): `select` 40 s; `tables` 01:27:26 to 01:30:04 (start / end clock); `hold` 01:30:16 to 01:31:17; `par` 01:32:04 to 01:32:15.
+* The `reason` line of `decision.txt` is generic (3.1); its content is otherwise complete: every examined policy and its outcome are listed above it.
+* The generated HOLD tables label a column 'familys' (a plural written by the report code); the content is right. Cosmetic, left as generated.
+* Before the HOLD stage the worker read no volume of any collected row: only the outputs of the stages (counts, tables without HOLD items), the collector and gate records, and the layout of the other session's file (header and line counts).
+* No refusal, no re-run: `check`, `select`, `tables`, `hold`, `par` and `md` each ran once and exited 0.
+
+**3.9 Commits.** Note A5 `1facfb4e`; the decision files (written before the HOLD stage, `hold` refuses otherwise) `96ec332d`; the tables, HOLD, matched-pose and markdown files and this section are in the commit that adds them (see `git log -- results/sizepolicy`).
 
 ## A. Amendments (dated)
 

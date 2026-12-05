@@ -1,0 +1,55 @@
+{
+ "crosscheck": {
+  "scenes": 16,
+  "rows": 136,
+  "status": "PASS",
+  "tolerance": {
+   "tier1_ml": 1e-06,
+   "tier2_rel": 0.001
+  },
+  "n_hold_items_compared": 60,
+  "n_hold_items_differing": 0,
+  "max_abs_ml": 5.115907697472721e-12,
+  "n_items_differing": 0,
+  "failures": [],
+  "drift": []
+ },
+ "flag": {
+  "simulator_poses_only": null,
+  "note": "no size-rule candidate (the decision ended with P0 or P2): nothing to flag"
+ },
+ "label": "",
+ "rows_dropped": {
+  "par_file": {
+   "rows": 5174,
+   "not_eligible_or_n_gt_not_1": 0
+  },
+  "by_condition": {
+   "RF": {
+    "rows": 1726,
+    "hold_excluded": 482,
+    "unmatched": 0,
+    "not_usable": 0
+   },
+   "G": {
+    "rows": 3312,
+    "hold_excluded": 1030,
+    "unmatched": 0,
+    "not_usable": 0
+   }
+  }
+ },
+ "p5": {
+  "RF": {
+   "p5_evaluable": false,
+   "height_lack_share": 1.0
+  },
+  "G": {
+   "p5_evaluable": false,
+   "height_lack_share": 1.0
+  }
+ },
+ "empty_parts": [
+  "RF/v2"
+ ]
+}
