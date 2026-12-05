@@ -1,4 +1,4 @@
-"""The leave-one-family-out study of docs/SIZE_POLICY.md sections 0.6 to 0.8: fit, scores, bootstrap intervals, selection, success condition, guards, failure, HOLD scoring.  numpy / pandas only.
+"""The leave-one-family-out study of docs/SIZE_POLICY.md sections 0.6 to 0.8 with amendments A1 to A4: fit, scores, bootstrap intervals, selection, success condition, guards, failure, HOLD scoring.  numpy / pandas only.
 
 Rows = a DataFrame of the collected items joined with the metadata (eval.szp_collect + eval.szp_meta) with at least
     set (A B C D), capture (T0 T2 R2 R3), sensor (ip v3b), scene, family, hold (1 = HOLD family of set A), scored, true_vol_ml,
@@ -9,7 +9,10 @@ finite stock volume enter any table.  Policies and their per-set fit: eval.size_
     lofo_outputs(fit, policies)        out-of-fold policy outputs of every FIT row; fold = one FIT family, the rows of the left-out family and of every scene that holds one of its items are not fitted on
     scores(fit, outputs)               selection score per policy = the larger of its median APE on the T2 / iphone_v2 rows and on the T2 / lidar_v3b rows
     select(scores)                     the fewest-parameters policy among those within 0.5 points of the best (ties: the earlier in the list)
-    run_selection(...)                 the whole procedure of 0.8: success condition against P2 (family-clustered interval of the score difference), the four guards, the next candidate on a failure
+    selection_context(...)             everything the decision needs, computed once: scores, band-balanced errors (A2 (2)), the guards of EVERY policy (A2 (3)), the paired differences with
+                                       family- and scene-clustered intervals
+    decide(context, p2_guard_continues) the procedure of 0.8 as changed by A2 (1): candidates, guards, (a) a win over P0 on the selection score, (b) a win over P2 on the band-balanced error
+                                       or a guard that P2 fails; reading R2 (primary, A4) or R1 (the literal one) of what happens when the selection returns P2
     hold_scoring(...)                  the one scoring of the HOLD items after the selection
 Intervals: 95 % percentile bootstrap, B = 10 000, clusters resampled with replacement with all their rows, the same cluster draws for every policy and both sensor tables of a replicate (paired).
 """
@@ -27,6 +30,10 @@ GUARD_BIG_PP, GUARD_VAL_PP, GUARD_REAL_PP, GUARD_SIGNED_PCT = 1.0, 1.0, 2.0, 5.0
 BIG_ML = 80.0
 SCORE_TABLES = (("T2", "ip"), ("T2", "v3b"))
 SUCCESS_ELIGIBLE = ("P1", "P3", "P4", "P5", "P6")
+GUARDS = ("big", "validation", "real", "signed")
+BAND_EDGES = (10.0, 20.0, 40.0, 80.0)                                     # A1 (2): closed on the left, open on the right, by TRUE volume
+BAND_LABELS = ("<10", "10-20", "20-40", "40-80", ">=80")
+N_BANDS = len(BAND_LABELS)
 
 
 # ------------------------------------------------------------------ rows
@@ -51,6 +58,11 @@ def inputs(df: pd.DataFrame):
 
 def table_mask(df: pd.DataFrame, capture: str, sensor: str) -> np.ndarray:
     return ((df["capture"].astype(str) == capture) & (df["sensor"].astype(str) == sensor)).to_numpy()
+
+
+def band_index(v) -> np.ndarray:
+    """Size band of a volume in mL: [0, 10) -> 0, [10, 20) -> 1, [20, 40) -> 2, [40, 80) -> 3, [80, inf) -> 4 (closed on the left, A1 (2))."""
+    return np.searchsorted(np.asarray(BAND_EDGES, float), np.asarray(v, float), side="right")
 
 
 # ------------------------------------------------------------------ fit and out-of-fold outputs
@@ -136,6 +148,7 @@ class Draws:
     def medians(self, values, row_index) -> np.ndarray:
         """Median of `values` in every replicate (rows weighted by how often their cluster is drawn); NaN when no row is drawn."""
         values = np.asarray(values, float)
+        row_index = np.asarray(row_index, int)
         out = np.empty(self.B)
         for b in range(self.B):
             w = np.bincount(self.picks[b], minlength=self.n)[row_index]
@@ -158,24 +171,127 @@ def paired_median_diff(err_a, err_b, row_index, draws: Draws) -> dict:
     return {"diff": float(np.median(err_a) - np.median(err_b)), "lo": lo, "hi": hi}
 
 
+def median_ci(err, row_index, draws: Draws) -> dict:
+    """The median APE of `err` and its percentile interval over the cluster draws."""
+    err = np.asarray(err, float)
+    lo, hi = interval(draws.medians(err, row_index))
+    return {"median": float(np.median(err)), "lo": lo, "hi": hi}
+
+
+class TableBoot:
+    """Replicate medians of the APE of every policy on the (capture, sensor) tables of one row set for ONE kind of cluster.  The same draws serve every policy and both tables of a replicate, so
+    the selection score of a policy in a replicate = the larger of its two table medians in that replicate, and every difference of scores is paired."""
+
+    def __init__(self, fit: pd.DataFrame, outs: dict, draws: Draws, cluster: str, tables=SCORE_TABLES, policies=None):
+        self.tables, self.draws = tuple(tables), draws
+        vt = fit["true_vol_ml"].to_numpy(float)
+        idx = draws.index(fit[cluster].astype(str))
+        self.pt, self.rep = {}, {}
+        for p in (policies or list(outs)):
+            for cap, sen in self.tables:
+                m = table_mask(fit, cap, sen)
+                e = SP.ape(outs[p][m], vt[m])
+                self.pt[(p, cap, sen)] = float(np.median(e))
+                self.rep[(p, cap, sen)] = draws.medians(e, idx[m])
+
+    def score(self, p: str) -> float:
+        return max(self.pt[(p, c, s)] for c, s in self.tables)
+
+    def score_rep(self, p: str) -> np.ndarray:
+        return np.maximum.reduce([self.rep[(p, c, s)] for c, s in self.tables])
+
+    def score_ci(self, p: str) -> dict:
+        lo, hi = interval(self.score_rep(p))
+        return {"score": self.score(p), "lo": lo, "hi": hi}
+
+    def table_ci(self, p: str, cap: str, sen: str) -> dict:
+        lo, hi = interval(self.rep[(p, cap, sen)])
+        return {"median": self.pt[(p, cap, sen)], "lo": lo, "hi": hi}
+
+    def score_diff(self, a: str, b: str) -> dict:
+        lo, hi = interval(self.score_rep(a) - self.score_rep(b))
+        return {"diff": self.score(a) - self.score(b), "lo": lo, "hi": hi}
+
+
 def paired_score_diff(fit: pd.DataFrame, outs: dict, a: str, b: str, draws: Draws, cluster: str, tables=SCORE_TABLES) -> dict:
     """Selection score of a minus selection score of b (each the larger of the medians of its tables), with the interval over the shared cluster draws (the same draw serves both tables)."""
+    return TableBoot(fit, outs, draws, cluster, tables, policies=[a, b]).score_diff(a, b)
+
+
+# ------------------------------------------------------------------ band-balanced error (A2 (2))
+def _nanmean0(a: np.ndarray) -> np.ndarray:
+    ok = np.isfinite(a)
+    n = ok.sum(axis=0)
+    s = np.where(ok, a, 0.0).sum(axis=0)
+    return np.where(n > 0, s / np.maximum(n, 1), np.nan)
+
+
+def band_balanced_point(err, vt) -> tuple[float, np.ndarray, np.ndarray]:
+    """(band-balanced error, median APE of every band (NaN where the band holds no row), number of rows per band): the unweighted mean of the band medians over the bands that hold rows."""
+    err, vt = np.asarray(err, float), np.asarray(vt, float)
+    band = band_index(vt)
+    meds = np.array([np.median(err[band == k]) if (band == k).any() else np.nan for k in range(N_BANDS)])
+    ok = np.isfinite(meds)
+    return (float(meds[ok].mean()) if ok.any() else float("nan")), meds, np.bincount(band, minlength=N_BANDS)
+
+
+def band_medians_draws(err, vt, row_index, draws: Draws) -> np.ndarray:
+    """(N_BANDS, B) array: the median APE of every band in every replicate (NaN where the band holds no row, or no drawn row in that replicate)."""
+    err, vt, row_index = np.asarray(err, float), np.asarray(vt, float), np.asarray(row_index, int)
+    band = band_index(vt)
+    return np.vstack([draws.medians(err[band == k], row_index[band == k]) if (band == k).any() else np.full(draws.B, np.nan) for k in range(N_BANDS)])
+
+
+def band_balanced_draws(err, vt, row_index, draws: Draws) -> np.ndarray:
+    """The band-balanced error in every replicate (mean of the band medians over the bands that hold a drawn row in that replicate; paired across policies, which share the rows and the draws)."""
+    return _nanmean0(band_medians_draws(err, vt, row_index, draws))
+
+
+def band_balanced_table(fit: pd.DataFrame, outs: dict, draws: Draws, cluster: str = "family", tables=SCORE_TABLES, policies=None) -> dict:
+    """The band-balanced error of every policy on the out-of-fold FIT rows of the given tables (default the T2 tables of both sensor models), with the percentile interval over the cluster draws.
+    Result: {"tables": {policy: {"cap/sen": {bb, lo, hi, bands: [median APE per band], n: [rows per band]}}}, "worse": {policy: {bb, lo, hi}} (the larger of the two sensor models, replicate by
+    replicate: the convention of the selection score), "diff": {policy: {ref: {"cap/sen": {diff, lo, hi}, "worse": {diff, lo, hi}}}} for the references P0 and P2, "empty_band_replicates": {...}}."""
+    policies = list(policies or outs)
     vt = fit["true_vol_ml"].to_numpy(float)
-    idx_all = draws.index(fit[cluster].astype(str))
-    da, db, pa, pb = [], [], [], []
+    idx = draws.index(fit[cluster].astype(str))
+    pt, rep, empty = {}, {}, {}
+    for p in policies:
+        for cap, sen in tables:
+            m = table_mask(fit, cap, sen)
+            e = SP.ape(outs[p][m], vt[m])
+            pt[(p, cap, sen)] = band_balanced_point(e, vt[m])
+            per = band_medians_draws(e, vt[m], idx[m], draws)
+            rep[(p, cap, sen)] = _nanmean0(per)
+            filled = pt[(p, cap, sen)][2] > 0                                                      # bands that hold a row in the full sample
+            empty[(p, cap, sen)] = int(np.sum(~np.isfinite(per[filled]).all(axis=0) & np.isfinite(per[filled]).any(axis=0))) if filled.any() else draws.B
+    res = {"tables": {}, "worse": {}, "diff": {}, "empty_band_replicates": {}}
+    for p in policies:
+        res["tables"][p] = {}
+        for cap, sen in tables:
+            v, meds, n = pt[(p, cap, sen)]
+            lo, hi = interval(rep[(p, cap, sen)])
+            res["tables"][p][f"{cap}/{sen}"] = {"bb": v, "lo": lo, "hi": hi, "bands": [float(x) for x in meds], "n": [int(x) for x in n]}
+        w = np.maximum.reduce([rep[(p, c, s)] for c, s in tables])
+        lo, hi = interval(w)
+        res["worse"][p] = {"bb": max(pt[(p, c, s)][0] for c, s in tables), "lo": lo, "hi": hi}
+    for p in policies:
+        res["diff"][p] = {}
+        for ref in ("P0", "P2"):
+            if ref not in policies:
+                continue
+            d = {}
+            for cap, sen in tables:
+                lo, hi = interval(rep[(p, cap, sen)] - rep[(ref, cap, sen)])
+                d[f"{cap}/{sen}"] = {"diff": pt[(p, cap, sen)][0] - pt[(ref, cap, sen)][0], "lo": lo, "hi": hi}
+            lo, hi = interval(np.maximum.reduce([rep[(p, c, s)] for c, s in tables]) - np.maximum.reduce([rep[(ref, c, s)] for c, s in tables]))
+            d["worse"] = {"diff": res["worse"][p]["bb"] - res["worse"][ref]["bb"], "lo": lo, "hi": hi}
+            res["diff"][p][ref] = d
     for cap, sen in tables:
-        m = table_mask(fit, cap, sen)
-        ea, eb = SP.ape(outs[a][m], vt[m]), SP.ape(outs[b][m], vt[m])
-        da.append(draws.medians(ea, idx_all[m]))
-        db.append(draws.medians(eb, idx_all[m]))
-        pa.append(float(np.median(ea)))
-        pb.append(float(np.median(eb)))
-    d = np.maximum.reduce(da) - np.maximum.reduce(db)
-    lo, hi = interval(d)
-    return {"diff": max(pa) - max(pb), "lo": lo, "hi": hi}
+        res["empty_band_replicates"][f"{cap}/{sen}"] = max(empty[(p, cap, sen)] for p in policies)             # replicates in which a band that holds rows lost all its rows (the mean then runs over fewer bands)
+    return res
 
 
-# ------------------------------------------------------------------ guards
+# ------------------------------------------------------------------ guards (evaluated for EVERY policy, A2 (3))
 def guard_big(fit: pd.DataFrame, outs: dict, policy: str, tables=SCORE_TABLES, big: float = BIG_ML, limit: float = GUARD_BIG_PP) -> dict:
     """Guard 1: items with a true volume of `big` mL and above, out-of-fold, T2 rows: median APE of the policy not worse than P0's by more than `limit` points under either sensor model."""
     vt = fit["true_vol_ml"].to_numpy(float)
@@ -222,36 +338,103 @@ def guard_signed(fit: pd.DataFrame, outs: dict, policy: str, tables=SCORE_TABLES
     return {"ok": bool(ok), "signed_median": rows}
 
 
-# ------------------------------------------------------------------ the procedure of 0.8
-def run_selection(fit: pd.DataFrame, outs: dict, val: pd.DataFrame, real: pd.DataFrame | None, B: int = B_DEFAULT, seeds=(SEED_FAMILY, SEED_SCENE)) -> dict:
-    """Score every policy, select, test the success condition against P2 (family-clustered interval of the score difference, upper end below 0), apply the four guards, move on to the next
-    candidate when the selected one fails (the selection rule is applied again to the remaining policies).  Returns the full record: scores, per-table medians, every examined candidate with its
-    success condition and guards, and `result` = the policy FROZEN-2 would use or None (the stock gate stays).  `outs` = lofo_outputs(fit); `val` = the validation rows (CHECK, T2 / ip);
-    `real` = the four real cells or None (then guard 3 is not evaluable and no candidate can pass it)."""
-    sc = scores(fit, outs)
-    rec = {"scores": sc, "table_medians": table_medians(fit, outs), "examined": [], "result": None, "reason": None}
-    fam_draws = Draws(fit["family"].astype(str), B, seeds[0])
+def guards_of(fit: pd.DataFrame, outs: dict, val: pd.DataFrame, real: pd.DataFrame | None, params: dict, policy: str) -> dict:
+    """The four guards of one policy and `ok` (all four pass; guard 3 cannot pass when the real cells are not given)."""
+    g = {"big": guard_big(fit, outs, policy), "validation": guard_validation(val, params, policy),
+         "real": guard_real(real, params, policy) if real is not None else {"ok": False, "note": "real cells not given"}, "signed": guard_signed(fit, outs, policy)}
+    g["ok"] = all(g[k]["ok"] for k in GUARDS)
+    return g
+
+
+def guards_all(fit: pd.DataFrame, outs: dict, val: pd.DataFrame, real: pd.DataFrame | None, params: dict, policies=SP.POLICIES) -> dict:
+    """{policy: guards_of(...)} for every policy, P0, P1 and P2 included (A2 (3))."""
+    return {p: guards_of(fit, outs, val, real, params, p) for p in policies}
+
+
+# ------------------------------------------------------------------ the procedure of 0.8 as changed by A2
+def selection_context(fit: pd.DataFrame, outs: dict, val: pd.DataFrame, real: pd.DataFrame | None, B: int = B_DEFAULT, seeds=(SEED_FAMILY, SEED_SCENE)) -> dict:
+    """Everything the decision uses, computed once (both readings of `decide` and the report read the same numbers): the scores and their intervals under both cluster kinds, the paired differences
+    of the selection scores to P0 and P2, the band-balanced errors (A2 (2)), the guards of every policy (A2 (3)) and the parameters fitted on all FIT rows."""
+    fam = Draws(fit["family"].astype(str), B, seeds[0])
+    scn = Draws(fit["scene"].astype(str), B, seeds[1])
+    boot = {"family": TableBoot(fit, outs, fam, "family"), "scene": TableBoot(fit, outs, scn, "scene")}
     params = fit_params(fit)
+    ctx = {"scores": scores(fit, outs), "table_medians": table_medians(fit, outs), "deployed_params": params, "B": B, "seeds": list(seeds),
+           "score_ci": {k: {p: boot[k].score_ci(p) for p in outs} for k in boot},
+           "table_ci": {k: {p: {f"{c}/{s}": boot[k].table_ci(p, c, s) for c, s in SCORE_TABLES} for p in outs} for k in boot},
+           "score_diff": {k: {p: {ref: boot[k].score_diff(p, ref) for ref in ("P0", "P2")} for p in outs} for k in boot},
+           "bb": band_balanced_table(fit, outs, fam, "family"),
+           "guards": guards_all(fit, outs, val, real, params, [p for p in SP.POLICIES if p in outs])}
+    return ctx
+
+
+def decide(ctx: dict, p2_guard_continues: bool = True) -> dict:
+    """The procedure of 0.8 as changed by A2 (1), on the numbers of `selection_context`.
+
+    Loop: the selection rule on the remaining policies gives a candidate.  P0: the stock gate stays.  P2: if it passes every guard the global bias is the finding, not a size rule, and the stock gate
+    stays; if it fails a guard, reading R2 (`p2_guard_continues`, primary, A4) records "selected, guard failed", removes P2 and examines the next candidate (the guard rule of 0.8, which has no
+    exception for P2; A2 was written for exactly this case), while reading R1 (literal: "if the selection returns P0 or P2 the result is the failure") ends the procedure.  A size rule (P1, P3 to
+    P6) is accepted when it passes the four guards and A2 (1): (a) its selection score beats P0's with a family-clustered interval of the paired difference whose upper end is below 0, and (b)
+    either its band-balanced error (the larger of the two sensor models) beats P2's with a family-clustered interval whose upper end is below 0, or P2 fails a guard that the candidate passes.
+    A candidate that is not accepted is removed and the selection rule is applied again to the remaining policies."""
+    sc, gd = ctx["scores"], ctx["guards"]
+    rec = {"reading": "R2" if p2_guard_continues else "R1", "examined": [], "result": None, "reason": None}
+    p2_failed = [k for k in GUARDS if not gd["P2"][k]["ok"]]
     remaining = list(SP.POLICIES)
     while True:
         s = select({p: sc[p] for p in remaining})
-        if s in ("P0", "P2"):
-            rec["reason"] = f"the selection returned {s} (within {TOL_SELECT} points of the best with the fewest parameters): the stock gate stays"
+        cand = {"policy": s, "score": sc[s], "guards_ok": gd[s]["ok"], "guards": {k: gd[s][k]["ok"] for k in GUARDS}}
+        if s == "P0":
+            cand["outcome"] = "ends the procedure"
+            rec["examined"].append(cand)
+            rec["reason"] = f"the selection returned P0 (no other policy is better than the stock gate by more than {TOL_SELECT} points): the stock gate stays"
             break
-        diff = paired_score_diff(fit, outs, s, "P2", fam_draws, "family")
-        cand = {"policy": s, "score": sc[s], "vs_P2": diff, "beats_P2": bool(diff["hi"] < 0)}
-        cand["guards"] = {"big": guard_big(fit, outs, s), "validation": guard_validation(val, params, s),
-                          "real": guard_real(real, params, s) if real is not None else {"ok": False, "note": "real cells not given"}, "signed": guard_signed(fit, outs, s)}
-        cand["guards_ok"] = all(g["ok"] for g in cand["guards"].values())
+        if s == "P2":
+            rec["examined"].append(cand)
+            if p2_guard_continues and p2_failed:
+                cand["outcome"] = "selected, guard failed: " + ", ".join(p2_failed) + "; P2 removed, the next candidate is examined"
+                remaining.remove("P2")
+                continue
+            rec["reason"] = ("the selection returned P2 and it passes every guard: the global bias is the finding, not a size rule: the stock gate stays" if not p2_failed else
+                             "the selection returned P2 (reading R1: the procedure ends here): the stock gate stays")
+            cand["outcome"] = "ends the procedure"
+            break
+        d0, bb = ctx["score_diff"]["family"][s]["P0"], ctx["bb"]["diff"][s]["P2"]
+        cand["vs_P0"] = d0
+        cand["beats_P0"] = bool(d0["hi"] < 0)
+        cand["bb_vs_P2"] = bb["worse"]
+        cand["bb_beats_P2"] = bool(bb["worse"]["hi"] < 0)
+        cand["bb_beats_P2_per_sensor"] = {k: bool(v["hi"] < 0) for k, v in bb.items() if k != "worse"}
+        cand["p2_fails_guard_passed_by_candidate"] = [k for k in p2_failed if gd[s][k]["ok"]]
+        cand["success_condition"] = bool(cand["beats_P0"] and (cand["bb_beats_P2"] or cand["p2_fails_guard_passed_by_candidate"]))
+        cand["accepted"] = bool(cand["success_condition"] and cand["guards_ok"])
         rec["examined"].append(cand)
-        if cand["beats_P2"] and cand["guards_ok"]:
+        if cand["accepted"]:
             rec["result"] = s
             break
+        why = []
+        if not cand["guards_ok"]:
+            why.append("guard failed: " + ", ".join(k for k in GUARDS if not gd[s][k]["ok"]))
+        if not cand["beats_P0"]:
+            why.append("does not beat P0 on the selection score (interval does not exclude 0)")
+        if cand["beats_P0"] and not cand["success_condition"]:
+            why.append("beats P0 but neither beats P2 on the band-balanced error nor does P2 fail a guard")
+        cand["outcome"] = "not accepted: " + "; ".join(why)
         remaining.remove(s)
         if not any(p in SUCCESS_ELIGIBLE for p in remaining):
             rec["reason"] = "no candidate met the success condition and every guard: the stock gate stays"
             break
-    rec["deployed_params"] = params
+    rec["hold_policy"] = rec["result"] or best_eligible(sc)
+    rec["hold_label"] = "selected" if rec["result"] else "not selected"
+    return rec
+
+
+def run_selection(fit: pd.DataFrame, outs: dict, val: pd.DataFrame, real: pd.DataFrame | None, B: int = B_DEFAULT, seeds=(SEED_FAMILY, SEED_SCENE), p2_guard_continues: bool = True) -> dict:
+    """selection_context + decide in one call (reading R2 unless `p2_guard_continues` is False); the record holds the context numbers next to the decision."""
+    ctx = selection_context(fit, outs, val, real, B, seeds)
+    rec = decide(ctx, p2_guard_continues)
+    rec["context"] = ctx
+    rec["scores"], rec["table_medians"], rec["deployed_params"] = ctx["scores"], ctx["table_medians"], ctx["deployed_params"]
     return rec
 
 
@@ -263,7 +446,7 @@ def best_eligible(sc: dict) -> str:
 def hold_scoring(fit: pd.DataFrame, hold: pd.DataFrame, policy: str, B: int = B_DEFAULT, seeds=(SEED_FAMILY, SEED_SCENE)) -> dict:
     """The one scoring of the HOLD items (0.8): the policy, P0 and P2 fitted on all FIT rows, applied to the HOLD items of every (capture, sensor) table; median APE, signed median, and the paired
     differences of the policy against P0 and against P2 with family- and scene-clustered intervals."""
-    params = fit_params(fit, ("P0", "P2", policy))
+    params = fit_params(fit, tuple(dict.fromkeys(("P0", "P2", policy))))
     o = outputs(hold, params)
     vt = hold["true_vol_ml"].to_numpy(float)
     res = {"policy": policy, "params": params[policy], "tables": {}}

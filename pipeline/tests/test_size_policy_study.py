@@ -18,7 +18,7 @@ H_FAMS = [f"h{i}" for i in range(3)]
 B_FAMS = [f"b{i}" for i in range(6)]
 
 
-def synth(effect="size", seed=0, n_scenes_a=70, n_scenes_b=60, shares=(0.40, 0.45, 0.15)):
+def synth(effect="size", seed=0, n_scenes_a=70, n_scenes_b=60, shares=(0.40, 0.45, 0.15), p_gate_off=0.2):
     """Items of sets A (non-HOLD and HOLD families) and B in their captures.  Three size groups: small (3-15 mL), medium (22-38 mL), large (60-200 mL) with the given shares.
     effect = 'size': carving over-estimates small items by 60 % and medium items by 25 %, large items exactly; plane closing is exact for small and medium items and 8 % low for large ones;
     'none': both estimators exact; 'bias': both over-estimate by 15 %.  Stock = carve, but plane closing on the 20 % of the scenes whose gate is off.  Noise 2 %."""
@@ -30,7 +30,7 @@ def synth(effect="size", seed=0, n_scenes_a=70, n_scenes_b=60, shares=(0.40, 0.4
         for _ in range(nsc):
             scene = f"s{sc:05d}"
             sc += 1
-            gate_off = rng.random() < 0.2
+            gate_off = rng.random() < p_gate_off
             items = []
             for iid in range(1, int(rng.integers(2, 5)) + 1):
                 g = int(rng.choice(3, p=list(shares)))
@@ -129,9 +129,10 @@ def test_planted_size_effect_p1_fails_the_big_item_guard_and_a_size_rule_is_sele
     sc = rec["scores"]
     assert sc["P3"] < sc["P0"] - 10 and sc["P3"] < sc["P2"] - 5                                    # a size rule removes the planted over-estimate; the global bias cannot fix three regimes
     first = rec["examined"][0]
-    assert first["policy"] == "P1" and first["beats_P2"] and not first["guards"]["big"]["ok"] and not first["guards"]["real"]["ok"] and not first["guards_ok"]   # always plane harms the large items
-    assert rec["result"] == "P3" and rec["result"] == rec["examined"][-1]["policy"] and rec["examined"][-1]["guards_ok"] and rec["examined"][-1]["vs_P2"]["hi"] < 0     # P3 before P5: same parameters count, earlier in the list
-    assert rec["reason"] is None
+    assert first["policy"] == "P1" and first["beats_P0"] and not first["guards"]["big"] and not first["guards"]["real"] and not first["guards_ok"] and not first["accepted"]   # always plane harms the large items
+    last = rec["examined"][-1]
+    assert rec["result"] == "P3" and rec["result"] == last["policy"] and last["guards_ok"] and last["accepted"] and last["vs_P0"]["hi"] < 0 and last["bb_beats_P2"]     # P3 before P5: same parameters count, earlier in the list
+    assert rec["reason"] is None and rec["hold_policy"] == "P3" and rec["hold_label"] == "selected" and rec["reading"] == "R2"
     one = SS.hold_scoring(fit, hold, rec["result"], B=200)
     t = one["tables"]["T2/ip"]
     assert t["median_ape"][rec["result"]] < t["median_ape"]["P0"] - 10 and t["family_vs_P0"]["hi"] < 0 and t["scene_vs_P2"]["hi"] < 0
@@ -141,11 +142,16 @@ def test_planted_size_effect_p1_fails_the_big_item_guard_and_a_size_rule_is_sele
 def test_no_effect_keeps_the_stock_gate_and_a_pure_bias_is_the_baseline_not_a_size_rule():
     fit, _ = split(synth("none"))
     rec = SS.run_selection(fit, SS.lofo_outputs(fit), validation("none"), REAL, B=100)
-    assert rec["result"] is None and "stock gate stays" in rec["reason"] and rec["examined"] == []
+    assert rec["result"] is None and "stock gate stays" in rec["reason"] and [c["policy"] for c in rec["examined"]] == ["P0"]
+    assert rec["hold_label"] == "not selected" and rec["hold_policy"] in SS.SUCCESS_ELIGIBLE
     fit, _ = split(synth("bias"))
-    rec = SS.run_selection(fit, SS.lofo_outputs(fit), validation("bias"), REAL, B=100)
+    real_bias = REAL.assign(vs=REAL["truth_ml"] * 1.15, vc=REAL["truth_ml"] * 1.15, vp=REAL["truth_ml"] * 1.15)         # real cells that over-estimate by the same 15 %
+    rec = SS.run_selection(fit, SS.lofo_outputs(fit), validation("bias"), real_bias, B=100)
     assert rec["result"] is None and rec["scores"]["P2"] < rec["scores"]["P0"] - 5                  # the global bias removes the planted bias ...
-    assert "returned P2" in rec["reason"] or "stock gate stays" in rec["reason"]                    # ... so a size rule cannot beat it and the stock gate stays
+    assert "returned P2 and it passes every guard" in rec["reason"]                                 # ... it passes every guard, so it is the finding, a size rule is not needed, the stock gate stays
+    rec = SS.run_selection(fit, SS.lofo_outputs(fit), validation("bias"), REAL, B=100)             # accurate real cells: the global bias breaks guard 3, P2 is removed (reading R2), nothing else qualifies
+    assert rec["result"] is None and rec["examined"][0]["policy"] == "P2" and not rec["examined"][0]["guards"]["real"] and "selected, guard failed" in rec["examined"][0]["outcome"]
+    assert SS.decide(rec["context"], False)["examined"][-1]["policy"] == "P2" and "reading R1" in SS.decide(rec["context"], False)["reason"]
 
 
 def test_guards_individually():
@@ -158,7 +164,7 @@ def test_guards_individually():
     assert SS.guard_validation(val, params, "P3")["ok"] and not SS.guard_validation(val, params, "P1")["ok"]
     assert SS.guard_real(REAL, params, "P3")["ok"] and not SS.guard_real(REAL, params, "P1")["ok"]
     rec = SS.run_selection(fit, SS.lofo_outputs(fit), val, None, B=100)
-    assert rec["result"] is None and all(not c["guards"]["real"]["ok"] for c in rec["examined"])
+    assert rec["result"] is None and all(not c["guards"]["real"] for c in rec["examined"] if c["policy"] != "P0")      # without the real cells guard 3 cannot pass
 
 
 def test_best_eligible_and_empty_tables():
@@ -166,3 +172,157 @@ def test_best_eligible_and_empty_tables():
     fit, _ = split(synth("size"))
     with pytest.raises(ValueError):
         SS.scores(fit[fit["sensor"] == "ip"], {"P0": fit[fit["sensor"] == "ip"]["geom_vol_ml"].to_numpy(float)})
+
+
+# ------------------------------------------------------------------ amendments A1 (bands), A2 (failure clause, band-balanced error, guards of every policy), A4 (readings R1 / R2)
+def toy_fit(n=300, seed=0):
+    """Rows of the two T2 tables with volumes spread over all five size bands and ten families."""
+    rng = np.random.default_rng(seed)
+    rows = []
+    for cap, sen in (("T2", "ip"), ("T2", "v3b")):
+        vt = np.exp(rng.uniform(np.log(3), np.log(250), n))
+        fam = rng.integers(0, 10, n)
+        for i in range(n):
+            rows.append({"capture": cap, "sensor": sen, "true_vol_ml": float(vt[i]), "family": f"f{fam[i]}", "scene": f"s{i}"})
+    return pd.DataFrame(rows)
+
+
+def test_size_bands_are_closed_on_the_left():
+    v = np.array([0.5, 9.99, 10.0, 19.99, 20.0, 39.9, 40.0, 79.99, 80.0, 1000.0])
+    assert list(SS.band_index(v)) == [0, 0, 1, 1, 2, 2, 3, 3, 4, 4]
+    assert SS.BAND_LABELS == ("<10", "10-20", "20-40", "40-80", ">=80") and SS.N_BANDS == 5
+
+
+def test_band_balanced_point_is_the_unweighted_mean_of_the_band_medians():
+    vt = np.array([5, 6, 7, 12, 15, 25, 30, 33, 50, 60, 70, 90, 100], float)
+    err = np.array([1, 2, 3, 10, 20, 4, 4, 100, 8, 9, 50, 7, 7], float)
+    bb, meds, n = SS.band_balanced_point(err, vt)
+    assert list(n) == [3, 2, 3, 3, 2] and list(meds) == [2, 15, 4, 9, 7] and bb == pytest.approx((2 + 15 + 4 + 9 + 7) / 5)      # the heavy tail of band 20-40 does not move its median
+    keep = vt < 80
+    bb2, meds2, n2 = SS.band_balanced_point(err[keep], vt[keep])
+    assert np.isnan(meds2[4]) and n2[4] == 0 and bb2 == pytest.approx((2 + 15 + 4 + 9) / 4)                                          # an empty band is left out of the mean
+
+
+def test_band_balanced_table_pairs_the_policies_and_takes_the_worse_sensor_model():
+    fit = toy_fit()
+    vt = fit["true_vol_ml"].to_numpy(float)
+    e0 = np.random.default_rng(1).uniform(10, 40, len(fit))
+    outs = {"P0": vt * (1 + e0 / 100), "P2": vt * (1 + (e0 - 2) / 100), "P3": vt * (1 + (e0 - 5) / 100)}                            # APE 2 and 5 points below P0 in every row
+    t = SS.band_balanced_table(fit, outs, SS.Draws(fit["family"], 200, 3), "family")
+    d = t["diff"]["P3"]["P2"]
+    for key in ("T2/ip", "T2/v3b", "worse"):
+        assert d[key]["diff"] == pytest.approx(-3.0) and d[key]["lo"] == pytest.approx(-3.0) and d[key]["hi"] == pytest.approx(-3.0)   # a constant shift is a constant in every replicate
+    assert t["diff"]["P0"]["P0"]["worse"] == {"diff": 0.0, "lo": 0.0, "hi": 0.0}
+    cell = t["tables"]["P0"]["T2/ip"]
+    assert sum(cell["n"]) == int(table_n(fit, "T2", "ip")) and len(cell["bands"]) == 5 and cell["lo"] <= cell["bb"] <= cell["hi"]
+    assert t["empty_band_replicates"] == {"T2/ip": 0, "T2/v3b": 0}
+    assert t["worse"]["P0"]["bb"] == pytest.approx(max(t["tables"]["P0"][k]["bb"] for k in ("T2/ip", "T2/v3b")))
+
+
+def table_n(fit, cap, sen):
+    return SS.table_mask(fit, cap, sen).sum()
+
+
+def fake_ctx(scores, guards_fail=(), beats_P0=("P3",), bb_beats_P2=("P3",)):
+    """A hand-built selection context with the numbers `decide` reads: scores, the guards that fail (policy, guard), which policies beat P0 on the selection score, which beat P2 on the band-balanced error."""
+    def ci(good):
+        return {"diff": -3.0 if good else 0.5, "lo": -5.0 if good else -2.0, "hi": -1.0 if good else 3.0}
+    guards = {}
+    for p in SP.POLICIES:
+        g = {k: {"ok": (p, k) not in guards_fail} for k in SS.GUARDS}
+        g["ok"] = all(g[k]["ok"] for k in SS.GUARDS)
+        guards[p] = g
+    return {"scores": scores, "guards": guards,
+            "score_diff": {"family": {p: {"P0": ci(p in beats_P0), "P2": ci(False)} for p in SP.POLICIES}},
+            "bb": {"diff": {p: {"P2": {"T2/ip": ci(p in bb_beats_P2), "T2/v3b": ci(p in bb_beats_P2), "worse": ci(p in bb_beats_P2)}} for p in SP.POLICIES}}}
+
+
+SC = {"P0": 30.0, "P1": 20.0, "P2": 20.0, "P3": 10.0, "P4": 10.2, "P5": 25.0, "P6": 11.0}
+
+
+def test_decide_a_size_rule_is_accepted_on_beating_p0_and_beating_p2_on_the_band_balanced_error():
+    rec = SS.decide(fake_ctx(SC))
+    c = rec["examined"][0]
+    assert rec["result"] == "P3" and c["policy"] == "P3" and c["accepted"] and c["beats_P0"] and c["bb_beats_P2"] and c["success_condition"] and rec["reason"] is None
+    assert rec["hold_policy"] == "P3" and rec["hold_label"] == "selected"
+
+
+def test_decide_p2_failing_a_guard_that_the_candidate_passes_replaces_the_band_balanced_win():
+    rec = SS.decide(fake_ctx(SC, guards_fail={("P2", "big")}, bb_beats_P2=()))
+    c = rec["examined"][0]
+    assert rec["result"] == "P3" and not c["bb_beats_P2"] and c["p2_fails_guard_passed_by_candidate"] == ["big"] and c["accepted"]
+    rec = SS.decide(fake_ctx(SC, guards_fail={("P2", "big"), ("P3", "big")}, bb_beats_P2=()))                                      # P3 fails the same guard: the clause (b) does not hold for it, and its own guard fails
+    assert rec["examined"][0]["policy"] == "P3" and not rec["examined"][0]["accepted"] and "guard failed: big" in rec["examined"][0]["outcome"]
+
+
+def test_decide_neither_condition_b_branch_means_no_size_rule_and_the_stock_gate_stays():
+    rec = SS.decide(fake_ctx(SC, bb_beats_P2=()))                                                                                  # P2 passes every guard and nothing beats it on the band-balanced error
+    assert rec["result"] is None
+    assert [c["policy"] for c in rec["examined"]] == ["P3", "P4", "P6", "P1", "P2"]                                                # each size rule examined in the order of the selection rule, then P2 ends it
+    assert all(not c["accepted"] for c in rec["examined"][:-1]) and "returned P2 and it passes every guard" in rec["reason"]
+    assert rec["hold_policy"] == "P3" and rec["hold_label"] == "not selected"                                                      # the best-scoring size rule is HOLD-scored, labelled
+
+
+def test_decide_a_size_rule_that_does_not_beat_p0_is_not_accepted_and_the_next_candidate_is_examined():
+    rec = SS.decide(fake_ctx(SC, beats_P0=("P4",), bb_beats_P2=("P4",)))
+    assert rec["examined"][0]["policy"] == "P3" and not rec["examined"][0]["beats_P0"] and "does not beat P0" in rec["examined"][0]["outcome"]
+    assert rec["result"] == "P4"
+    rec = SS.decide(fake_ctx(SC, guards_fail={("P3", "validation")}, beats_P0=("P3", "P4"), bb_beats_P2=("P3", "P4")))
+    assert rec["examined"][0]["policy"] == "P3" and not rec["examined"][0]["accepted"] and rec["result"] == "P4"                    # a guard failure moves on to the next candidate
+
+
+def test_decide_p0_selected_ends_the_procedure():
+    rec = SS.decide(fake_ctx({**SC, "P0": 9.9}))
+    assert rec["result"] is None and [c["policy"] for c in rec["examined"]] == ["P0"] and "selection returned P0" in rec["reason"]
+
+
+def test_decide_readings_r1_and_r2_differ_exactly_when_p2_is_selected_and_breaks_a_guard():
+    sc = {**SC, "P2": 10.0}                                                                                                        # P2 and P3 within half a point: P2 (earlier in the list, one parameter) is selected
+    ctx = fake_ctx(sc, guards_fail={("P2", "big")}, bb_beats_P2=("P3",))
+    r2, r1 = SS.decide(ctx, True), SS.decide(ctx, False)
+    assert r2["examined"][0]["policy"] == "P2" and "selected, guard failed: big" in r2["examined"][0]["outcome"] and r2["result"] == "P3"
+    assert r1["result"] is None and r1["examined"][0]["policy"] == "P2" and "reading R1" in r1["reason"]
+    ctx = fake_ctx(sc, bb_beats_P2=("P3",))                                                                                        # P2 passes every guard: both readings end with the stock gate
+    assert SS.decide(ctx, True)["result"] is None and SS.decide(ctx, False)["result"] is None
+
+
+def test_guards_are_evaluated_for_every_policy_and_the_context_holds_all_numbers():
+    fit, _ = split(synth("size"))
+    outs = SS.lofo_outputs(fit)
+    ctx = SS.selection_context(fit, outs, validation("size"), REAL, B=100)
+    assert set(ctx["guards"]) == set(SP.POLICIES) and all("ok" in g and set(SS.GUARDS) <= set(g) for g in ctx["guards"].values())
+    assert ctx["guards"]["P0"]["big"]["tables"]["T2/ip"]["diff"] == 0.0 and not ctx["guards"]["P1"]["ok"]
+    assert set(ctx["bb"]["tables"]) == set(SP.POLICIES) and set(ctx["score_ci"]) == {"family", "scene"}
+    assert ctx["score_diff"]["family"]["P3"]["P0"]["hi"] < 0 and ctx["score_diff"]["scene"]["P3"]["P0"]["hi"] < 0
+    assert ctx["score_diff"]["family"]["P0"]["P0"] == {"diff": 0.0, "lo": 0.0, "hi": 0.0}
+    for k in ("family", "scene"):
+        for p in SP.POLICIES:
+            ci = ctx["score_ci"][k][p]
+            assert ci["lo"] <= ci["score"] <= ci["hi"] or abs(ci["score"] - ci["lo"]) < 3 or abs(ci["score"] - ci["hi"]) < 3          # the interval brackets the point value up to bootstrap skew
+    assert ctx["scores"]["P3"] == pytest.approx(ctx["score_ci"]["family"]["P3"]["score"])
+
+
+def test_table_boot_score_is_the_larger_table_median_in_every_replicate():
+    fit, _ = split(synth("size"))
+    outs = SS.lofo_outputs(fit, ("P0", "P3"))
+    draws = SS.Draws(fit["family"], 50, 7)
+    tb = SS.TableBoot(fit, outs, draws, "family", policies=["P0", "P3"])
+    for b in range(0, 50, 7):
+        assert tb.score_rep("P0")[b] == max(tb.rep[("P0", "T2", "ip")][b], tb.rep[("P0", "T2", "v3b")][b])
+    d = SS.paired_score_diff(fit, outs, "P3", "P0", draws, "family")
+    assert d == tb.score_diff("P3", "P0") and d["diff"] == pytest.approx(tb.score("P3") - tb.score("P0"))
+
+
+def test_small_dominated_rows_p2_repairs_the_median_but_breaks_a_guard_and_the_readings_differ():
+    """The case amendment A2 was written for: when most items are small, the global bias repairs the median about as well as a size rule but harms the large items."""
+    fit, _ = split(synth("size", seed=3, shares=(0.85, 0.05, 0.10), n_scenes_a=120, n_scenes_b=100, p_gate_off=0.0))
+    val = validation("size")
+    outs = SS.lofo_outputs(fit)
+    ctx = SS.selection_context(fit, outs, val, REAL, B=200)
+    sc = ctx["scores"]
+    assert abs(sc["P2"] - sc["P3"]) < SS.TOL_SELECT and sc["P3"] < sc["P0"] - 10                                                     # the global bias is as good as the size switch on the selection score ...
+    assert not ctx["guards"]["P2"]["ok"] and ctx["guards"]["P3"]["ok"]                                                             # ... but only the size switch keeps the large items
+    r2, r1 = SS.decide(ctx, True), SS.decide(ctx, False)
+    assert [c["policy"] for c in r1["examined"]] == ["P1", "P2"] and r1["result"] is None and "reading R1" in r1["reason"]            # P1 (zero parameters, within half a point) breaks the guards, then P2 is selected and R1 stops
+    assert [c["policy"] for c in r2["examined"]][:2] == ["P1", "P2"] and "selected, guard failed" in r2["examined"][1]["outcome"]
+    assert r2["result"] in ("P3", "P4", "P5", "P6") and r2["examined"][-1]["accepted"] and r2["examined"][-1]["guards_ok"]
