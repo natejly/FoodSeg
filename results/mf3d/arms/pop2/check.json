@@ -1,0 +1,9 @@
+{
+ "point_values_compared": 1008,
+ "mismatches": [],
+ "population_i_reproduces_the_chains_tables": {
+  "category": true,
+  "scene": true
+ },
+ "ok": true
+}

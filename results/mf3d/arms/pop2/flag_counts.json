@@ -1,0 +1,82 @@
+{
+ "n_dev_objects": 51,
+ "n_categories": 22,
+ "metafood3d": 46,
+ "open_licence": 5,
+ "cat_density": 5,
+ "atwater": 5,
+ "both_flags": 1,
+ "atwater_only": 4,
+ "cat_density_only": 4,
+ "other_flag_only_not_suspect": 2,
+ "removed_by_the_chain_rule": 14,
+ "removed_in_population_ii": 10,
+ "kept_in_i": 37,
+ "kept_in_ii": 41,
+ "kcal_ok": 45,
+ "not_kcal_ok": 6,
+ "not_kcal_ok_open_licence": 5,
+ "mass_population_i": {
+  "n_items": 36,
+  "n_categories": 18
+ },
+ "mass_population_ii": {
+  "n_items": 40,
+  "n_categories": 19
+ },
+ "mass_population_all": {
+  "n_items": 45,
+  "n_categories": 20
+ },
+ "categories_with_cat_density": [
+  "carrot",
+  "cucumber",
+  "kiwi",
+  "onion",
+  "peach"
+ ],
+ "categories_with_atwater": [
+  "asparagus",
+  "cucumber",
+  "green bean"
+ ],
+ "categories_open_licence": [
+  "kiwi",
+  "lemon",
+  "lime",
+  "onion",
+  "sweet potato"
+ ],
+ "objects": {
+  "cat_density": [
+   "metafood3d_Carrot_new_carrot_3",
+   "metafood3d_Cucumber_new_cucumber_5",
+   "metafood3d_Kiwi_new_kiwi_3",
+   "metafood3d_Onion_new_onion_4",
+   "metafood3d_Peach_new_peach_5"
+  ],
+  "atwater": [
+   "metafood3d_Asparagus_new_asparagus_2",
+   "metafood3d_Cucumber_new_cucumber_2",
+   "metafood3d_Cucumber_new_cucumber_5",
+   "metafood3d_Green_Bean_new_green_bean_1",
+   "metafood3d_Green_Bean_new_green_bean_2"
+  ],
+  "both": [
+   "metafood3d_Cucumber_new_cucumber_5"
+  ],
+  "atwater_only": [
+   "metafood3d_Asparagus_new_asparagus_2",
+   "metafood3d_Cucumber_new_cucumber_2",
+   "metafood3d_Green_Bean_new_green_bean_1",
+   "metafood3d_Green_Bean_new_green_bean_2"
+  ],
+  "open_licence": [
+   "polyhaven_food_kiwi_01",
+   "polyhaven_food_lime_01",
+   "polyhaven_lemon",
+   "polyhaven_sweet_potato",
+   "polyhaven_yellow_onion"
+  ]
+ }
+}

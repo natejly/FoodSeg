@@ -1,0 +1,124 @@
+{
+ "n_scenes": 51,
+ "n_categories": 22,
+ "scenes_per_category": {
+  "apple": 3,
+  "asparagus": 2,
+  "broccoli": 3,
+  "carrot": 1,
+  "chicken breast": 3,
+  "chicken thighs": 3,
+  "cucumber": 2,
+  "edamame": 1,
+  "green bean": 3,
+  "kiwi": 3,
+  "lemon": 1,
+  "lime": 1,
+  "lobster": 1,
+  "mango": 1,
+  "melons": 3,
+  "onion": 3,
+  "peach": 2,
+  "pork chop": 3,
+  "strawberry": 3,
+  "sweet potato": 3,
+  "tomato slice": 3,
+  "yeast bread": 3
+ },
+ "n_test_scenes_excluded": 28,
+ "n_test_categories_excluded": 11,
+ "set_name": "easy",
+ "test_scenes_in_lists": [],
+ "test_categories_in_lists": [],
+ "sealed_block_scenes_in_lists": [],
+ "n_scored_gt_items": 51,
+ "scenes_with_problems": {},
+ "top_level": [],
+ "n_scenes_both_captures": 51,
+ "gt_problems": [],
+ "meta_problems": [],
+ "true_names_by_category": {
+  "apple": [
+   "apple"
+  ],
+  "asparagus": [
+   "asparagus"
+  ],
+  "broccoli": [
+   "broccoli"
+  ],
+  "carrot": [
+   "carrot"
+  ],
+  "chicken breast": [
+   "chicken breast"
+  ],
+  "chicken thighs": [
+   "chicken thighs"
+  ],
+  "cucumber": [
+   "cucumber"
+  ],
+  "edamame": [
+   "edamame"
+  ],
+  "green bean": [
+   "green bean"
+  ],
+  "kiwi": [
+   "kiwi"
+  ],
+  "lemon": [
+   "lemon"
+  ],
+  "lime": [
+   "lime"
+  ],
+  "lobster": [
+   "lobster"
+  ],
+  "mango": [
+   "mango"
+  ],
+  "melons": [
+   "melons"
+  ],
+  "onion": [
+   "onion"
+  ],
+  "peach": [
+   "peach"
+  ],
+  "pork chop": [
+   "pork chop"
+  ],
+  "strawberry": [
+   "strawberry"
+  ],
+  "sweet potato": [
+   "sweet potato"
+  ],
+  "tomato slice": [
+   "tomato slice"
+  ],
+  "yeast bread": [
+   "yeast bread"
+  ]
+ },
+ "n_open_licence_items": 5,
+ "n_mass_suspect_items": 14,
+ "n_scenes_any_mass_suspect": 14,
+ "done_markers_missing": [],
+ "recipe_flags_not_rot_traj": [],
+ "stages_not_ok": [],
+ "n_done_markers": 51,
+ "problems": [],
+ "ok": true,
+ "inputs_sha256": {
+  "split": "1cc5344e7ab9f77e4300f702623f2e8e7b318d833459697603a0d388fbf15072",
+  "objects": "35a7ae2cd38c4c92328dba041263531cc39e0436bc060f03859ba7a0ee84b07f",
+  "T0": "7f946906ef0a969db95d01abda8b47163ba020d05dfb80bc24621c77fabaa1a5",
+  "T2": "21e3ef3f93533ba8bdbe0ee9f26321263cc587c1761edfaf93d8bc857f0bcd3e",
+  "META": "4a21f4818563259a1ddea2901760b5fdc229d2f6f82dcd4c23e653b8cbf19175"
+ }
+}

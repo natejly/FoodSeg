@@ -1,0 +1,975 @@
+{
+ "scenes": {
+  "s998000": {
+   "recipe": "v2:rot,traj",
+   "family_status": null,
+   "any_mass_suspect": false,
+   "any_mesh_in_old_pool": true,
+   "volume_source": "mesh_repaired_meshfix",
+   "variant": "iphone_v2",
+   "family_fresh": null,
+   "identity_exact": null
+  },
+  "s998001": {
+   "recipe": "v2:rot,traj",
+   "family_status": null,
+   "any_mass_suspect": false,
+   "any_mesh_in_old_pool": true,
+   "volume_source": "mesh_weld",
+   "variant": "iphone_v2",
+   "family_fresh": null,
+   "identity_exact": null
+  },
+  "s998002": {
+   "recipe": "v2:rot,traj",
+   "family_status": null,
+   "any_mass_suspect": false,
+   "any_mesh_in_old_pool": true,
+   "volume_source": "mesh_weld",
+   "variant": "iphone_v2",
+   "family_fresh": null,
+   "identity_exact": null
+  },
+  "s998003": {
+   "recipe": "v2:rot,traj",
+   "family_status": null,
+   "any_mass_suspect": false,
+   "any_mesh_in_old_pool": true,
+   "volume_source": "mesh_weld",
+   "variant": "iphone_v2",
+   "family_fresh": null,
+   "identity_exact": null
+  },
+  "s998004": {
+   "recipe": "v2:rot,traj",
+   "family_status": null,
+   "any_mass_suspect": true,
+   "any_mesh_in_old_pool": true,
+   "volume_source": "mesh_weld",
+   "variant": "iphone_v2",
+   "family_fresh": null,
+   "identity_exact": null
+  },
+  "s998015": {
+   "recipe": "v2:rot,traj",
+   "family_status": null,
+   "any_mass_suspect": false,
+   "any_mesh_in_old_pool": true,
+   "volume_source": "mesh_weld",
+   "variant": "iphone_v2",
+   "family_fresh": null,
+   "identity_exact": null
+  },
+  "s998016": {
+   "recipe": "v2:rot,traj",
+   "family_status": null,
+   "any_mass_suspect": false,
+   "any_mesh_in_old_pool": true,
+   "volume_source": "mesh_weld",
+   "variant": "iphone_v2",
+   "family_fresh": null,
+   "identity_exact": null
+  },
+  "s998017": {
+   "recipe": "v2:rot,traj",
+   "family_status": null,
+   "any_mass_suspect": false,
+   "any_mesh_in_old_pool": true,
+   "volume_source": "mesh_repaired_meshfix",
+   "variant": "iphone_v2",
+   "family_fresh": null,
+   "identity_exact": null
+  },
+  "s998021": {
+   "recipe": "v2:rot,traj",
+   "family_status": null,
+   "any_mass_suspect": true,
+   "any_mesh_in_old_pool": true,
+   "volume_source": "mesh_weld",
+   "variant": "iphone_v2",
+   "family_fresh": null,
+   "identity_exact": null
+  },
+  "s998025": {
+   "recipe": "v2:rot,traj",
+   "family_status": null,
+   "any_mass_suspect": false,
+   "any_mesh_in_old_pool": true,
+   "volume_source": "mesh_weld",
+   "variant": "iphone_v2",
+   "family_fresh": null,
+   "identity_exact": null
+  },
+  "s998026": {
+   "recipe": "v2:rot,traj",
+   "family_status": null,
+   "any_mass_suspect": false,
+   "any_mesh_in_old_pool": false,
+   "volume_source": "mesh_weld",
+   "variant": "iphone_v2",
+   "family_fresh": null,
+   "identity_exact": null
+  },
+  "s998027": {
+   "recipe": "v2:rot,traj",
+   "family_status": null,
+   "any_mass_suspect": false,
+   "any_mesh_in_old_pool": true,
+   "volume_source": "mesh_repaired_meshfix",
+   "variant": "iphone_v2",
+   "family_fresh": null,
+   "identity_exact": null
+  },
+  "s998028": {
+   "recipe": "v2:rot,traj",
+   "family_status": null,
+   "any_mass_suspect": false,
+   "any_mesh_in_old_pool": false,
+   "volume_source": "mesh_repaired_meshfix",
+   "variant": "iphone_v2",
+   "family_fresh": null,
+   "identity_exact": null
+  },
+  "s998029": {
+   "recipe": "v2:rot,traj",
+   "family_status": null,
+   "any_mass_suspect": false,
+   "any_mesh_in_old_pool": false,
+   "volume_source": "mesh_repaired_meshfix",
+   "variant": "iphone_v2",
+   "family_fresh": null,
+   "identity_exact": null
+  },
+  "s998030": {
+   "recipe": "v2:rot,traj",
+   "family_status": null,
+   "any_mass_suspect": false,
+   "any_mesh_in_old_pool": true,
+   "volume_source": "mesh_weld",
+   "variant": "iphone_v2",
+   "family_fresh": null,
+   "identity_exact": null
+  },
+  "s998034": {
+   "recipe": "v2:rot,traj",
+   "family_status": null,
+   "any_mass_suspect": true,
+   "any_mesh_in_old_pool": true,
+   "volume_source": "mesh_repaired_meshfix",
+   "variant": "iphone_v2",
+   "family_fresh": null,
+   "identity_exact": null
+  },
+  "s998035": {
+   "recipe": "v2:rot,traj",
+   "family_status": null,
+   "any_mass_suspect": true,
+   "any_mesh_in_old_pool": true,
+   "volume_source": "mesh_repaired_meshfix",
+   "variant": "iphone_v2",
+   "family_fresh": null,
+   "identity_exact": null
+  },
+  "s998036": {
+   "recipe": "v2:rot,traj",
+   "family_status": null,
+   "any_mass_suspect": false,
+   "any_mesh_in_old_pool": true,
+   "volume_source": "mesh_weld",
+   "variant": "iphone_v2",
+   "family_fresh": null,
+   "identity_exact": null
+  },
+  "s998040": {
+   "recipe": "v2:rot,traj",
+   "family_status": null,
+   "any_mass_suspect": true,
+   "any_mesh_in_old_pool": true,
+   "volume_source": "mesh_weld",
+   "variant": "iphone_v2",
+   "family_fresh": null,
+   "identity_exact": null
+  },
+  "s998041": {
+   "recipe": "v2:rot,traj",
+   "family_status": null,
+   "any_mass_suspect": true,
+   "any_mesh_in_old_pool": true,
+   "volume_source": "mesh_weld",
+   "variant": "iphone_v2",
+   "family_fresh": null,
+   "identity_exact": null
+  },
+  "s998042": {
+   "recipe": "v2:rot,traj",
+   "family_status": null,
+   "any_mass_suspect": false,
+   "any_mesh_in_old_pool": true,
+   "volume_source": "mesh_weld",
+   "variant": "iphone_v2",
+   "family_fresh": null,
+   "identity_exact": null
+  },
+  "s998043": {
+   "recipe": "v2:rot,traj",
+   "family_status": null,
+   "any_mass_suspect": false,
+   "any_mesh_in_old_pool": true,
+   "volume_source": "mesh_repaired_meshfix",
+   "variant": "iphone_v2",
+   "family_fresh": null,
+   "identity_exact": null
+  },
+  "s998044": {
+   "recipe": "v2:rot,traj",
+   "family_status": null,
+   "any_mass_suspect": true,
+   "any_mesh_in_old_pool": true,
+   "volume_source": "mesh_repaired_meshfix",
+   "variant": "iphone_v2",
+   "family_fresh": null,
+   "identity_exact": null
+  },
+  "s998045": {
+   "recipe": "v2:rot,traj",
+   "family_status": null,
+   "any_mass_suspect": true,
+   "any_mesh_in_old_pool": false,
+   "volume_source": "mesh_filled",
+   "variant": "iphone_v2",
+   "family_fresh": null,
+   "identity_exact": null
+  },
+  "s998046": {
+   "recipe": "v2:rot,traj",
+   "family_status": null,
+   "any_mass_suspect": true,
+   "any_mesh_in_old_pool": false,
+   "volume_source": "mesh_filled",
+   "variant": "iphone_v2",
+   "family_fresh": null,
+   "identity_exact": null
+  },
+  "s998047": {
+   "recipe": "v2:rot,traj",
+   "family_status": null,
+   "any_mass_suspect": true,
+   "any_mesh_in_old_pool": false,
+   "volume_source": "mesh_filled",
+   "variant": "iphone_v2",
+   "family_fresh": null,
+   "identity_exact": null
+  },
+  "s998048": {
+   "recipe": "v2:rot,traj",
+   "family_status": null,
+   "any_mass_suspect": false,
+   "any_mesh_in_old_pool": false,
+   "volume_source": "mesh_weld",
+   "variant": "iphone_v2",
+   "family_fresh": null,
+   "identity_exact": null
+  },
+  "s998050": {
+   "recipe": "v2:rot,traj",
+   "family_status": null,
+   "any_mass_suspect": false,
+   "any_mesh_in_old_pool": true,
+   "volume_source": "mesh_weld",
+   "variant": "iphone_v2",
+   "family_fresh": null,
+   "identity_exact": null
+  },
+  "s998051": {
+   "recipe": "v2:rot,traj",
+   "family_status": null,
+   "any_mass_suspect": false,
+   "any_mesh_in_old_pool": true,
+   "volume_source": "mesh_weld",
+   "variant": "iphone_v2",
+   "family_fresh": null,
+   "identity_exact": null
+  },
+  "s998052": {
+   "recipe": "v2:rot,traj",
+   "family_status": null,
+   "any_mass_suspect": false,
+   "any_mesh_in_old_pool": true,
+   "volume_source": "mesh_repaired_meshfix",
+   "variant": "iphone_v2",
+   "family_fresh": null,
+   "identity_exact": null
+  },
+  "s998053": {
+   "recipe": "v2:rot,traj",
+   "family_status": null,
+   "any_mass_suspect": false,
+   "any_mesh_in_old_pool": true,
+   "volume_source": "mesh_repaired_meshfix",
+   "variant": "iphone_v2",
+   "family_fresh": null,
+   "identity_exact": null
+  },
+  "s998054": {
+   "recipe": "v2:rot,traj",
+   "family_status": null,
+   "any_mass_suspect": false,
+   "any_mesh_in_old_pool": true,
+   "volume_source": "mesh_weld",
+   "variant": "iphone_v2",
+   "family_fresh": null,
+   "identity_exact": null
+  },
+  "s998055": {
+   "recipe": "v2:rot,traj",
+   "family_status": null,
+   "any_mass_suspect": true,
+   "any_mesh_in_old_pool": true,
+   "volume_source": "mesh_repaired_meshfix",
+   "variant": "iphone_v2",
+   "family_fresh": null,
+   "identity_exact": null
+  },
+  "s998056": {
+   "recipe": "v2:rot,traj",
+   "family_status": null,
+   "any_mass_suspect": true,
+   "any_mesh_in_old_pool": false,
+   "volume_source": "mesh_filled",
+   "variant": "iphone_v2",
+   "family_fresh": null,
+   "identity_exact": null
+  },
+  "s998057": {
+   "recipe": "v2:rot,traj",
+   "family_status": null,
+   "any_mass_suspect": false,
+   "any_mesh_in_old_pool": false,
+   "volume_source": "mesh_repaired_meshfix",
+   "variant": "iphone_v2",
+   "family_fresh": null,
+   "identity_exact": null
+  },
+  "s998058": {
+   "recipe": "v2:rot,traj",
+   "family_status": null,
+   "any_mass_suspect": true,
+   "any_mesh_in_old_pool": true,
+   "volume_source": "mesh_weld",
+   "variant": "iphone_v2",
+   "family_fresh": null,
+   "identity_exact": null
+  },
+  "s998059": {
+   "recipe": "v2:rot,traj",
+   "family_status": null,
+   "any_mass_suspect": false,
+   "any_mesh_in_old_pool": true,
+   "volume_source": "mesh_repaired_meshfix",
+   "variant": "iphone_v2",
+   "family_fresh": null,
+   "identity_exact": null
+  },
+  "s998060": {
+   "recipe": "v2:rot,traj",
+   "family_status": null,
+   "any_mass_suspect": false,
+   "any_mesh_in_old_pool": true,
+   "volume_source": "mesh_weld",
+   "variant": "iphone_v2",
+   "family_fresh": null,
+   "identity_exact": null
+  },
+  "s998061": {
+   "recipe": "v2:rot,traj",
+   "family_status": null,
+   "any_mass_suspect": false,
+   "any_mesh_in_old_pool": false,
+   "volume_source": "mesh_repaired_meshfix",
+   "variant": "iphone_v2",
+   "family_fresh": null,
+   "identity_exact": null
+  },
+  "s998064": {
+   "recipe": "v2:rot,traj",
+   "family_status": null,
+   "any_mass_suspect": false,
+   "any_mesh_in_old_pool": true,
+   "volume_source": "mesh_weld",
+   "variant": "iphone_v2",
+   "family_fresh": null,
+   "identity_exact": null
+  },
+  "s998065": {
+   "recipe": "v2:rot,traj",
+   "family_status": null,
+   "any_mass_suspect": false,
+   "any_mesh_in_old_pool": true,
+   "volume_source": "mesh_weld",
+   "variant": "iphone_v2",
+   "family_fresh": null,
+   "identity_exact": null
+  },
+  "s998066": {
+   "recipe": "v2:rot,traj",
+   "family_status": null,
+   "any_mass_suspect": false,
+   "any_mesh_in_old_pool": true,
+   "volume_source": "mesh_weld",
+   "variant": "iphone_v2",
+   "family_fresh": null,
+   "identity_exact": null
+  },
+  "s998067": {
+   "recipe": "v2:rot,traj",
+   "family_status": null,
+   "any_mass_suspect": false,
+   "any_mesh_in_old_pool": true,
+   "volume_source": "mesh_weld",
+   "variant": "iphone_v2",
+   "family_fresh": null,
+   "identity_exact": null
+  },
+  "s998068": {
+   "recipe": "v2:rot,traj",
+   "family_status": null,
+   "any_mass_suspect": false,
+   "any_mesh_in_old_pool": false,
+   "volume_source": "mesh_weld",
+   "variant": "iphone_v2",
+   "family_fresh": null,
+   "identity_exact": null
+  },
+  "s998069": {
+   "recipe": "v2:rot,traj",
+   "family_status": null,
+   "any_mass_suspect": true,
+   "any_mesh_in_old_pool": false,
+   "volume_source": "mesh_filled",
+   "variant": "iphone_v2",
+   "family_fresh": null,
+   "identity_exact": null
+  },
+  "s998073": {
+   "recipe": "v2:rot,traj",
+   "family_status": null,
+   "any_mass_suspect": false,
+   "any_mesh_in_old_pool": true,
+   "volume_source": "mesh_weld",
+   "variant": "iphone_v2",
+   "family_fresh": null,
+   "identity_exact": null
+  },
+  "s998074": {
+   "recipe": "v2:rot,traj",
+   "family_status": null,
+   "any_mass_suspect": false,
+   "any_mesh_in_old_pool": true,
+   "volume_source": "mesh_weld",
+   "variant": "iphone_v2",
+   "family_fresh": null,
+   "identity_exact": null
+  },
+  "s998075": {
+   "recipe": "v2:rot,traj",
+   "family_status": null,
+   "any_mass_suspect": false,
+   "any_mesh_in_old_pool": true,
+   "volume_source": "mesh_repaired_meshfix",
+   "variant": "iphone_v2",
+   "family_fresh": null,
+   "identity_exact": null
+  },
+  "s998076": {
+   "recipe": "v2:rot,traj",
+   "family_status": null,
+   "any_mass_suspect": false,
+   "any_mesh_in_old_pool": false,
+   "volume_source": "mesh_weld",
+   "variant": "iphone_v2",
+   "family_fresh": null,
+   "identity_exact": null
+  },
+  "s998077": {
+   "recipe": "v2:rot,traj",
+   "family_status": null,
+   "any_mass_suspect": false,
+   "any_mesh_in_old_pool": true,
+   "volume_source": "mesh_weld",
+   "variant": "iphone_v2",
+   "family_fresh": null,
+   "identity_exact": null
+  },
+  "s998078": {
+   "recipe": "v2:rot,traj",
+   "family_status": null,
+   "any_mass_suspect": false,
+   "any_mesh_in_old_pool": true,
+   "volume_source": "mesh_weld",
+   "variant": "iphone_v2",
+   "family_fresh": null,
+   "identity_exact": null
+  }
+ },
+ "items": {
+  "s998000:1": {
+   "mesh": "metafood3d_Apple_apple_3",
+   "category": "apple",
+   "family": "apple",
+   "family_fresh": null,
+   "mesh_in_old_pool": true,
+   "mass_suspect": false,
+   "volume_source": "mesh_repaired_meshfix"
+  },
+  "s998001:1": {
+   "mesh": "metafood3d_Apple_apple_5",
+   "category": "apple",
+   "family": "apple",
+   "family_fresh": null,
+   "mesh_in_old_pool": true,
+   "mass_suspect": false,
+   "volume_source": "mesh_weld"
+  },
+  "s998002:1": {
+   "mesh": "metafood3d_Apple_apple_7",
+   "category": "apple",
+   "family": "apple",
+   "family_fresh": null,
+   "mesh_in_old_pool": true,
+   "mass_suspect": false,
+   "volume_source": "mesh_weld"
+  },
+  "s998003:1": {
+   "mesh": "metafood3d_Asparagus_new_asparagus_1",
+   "category": "asparagus",
+   "family": "asparagus",
+   "family_fresh": null,
+   "mesh_in_old_pool": true,
+   "mass_suspect": false,
+   "volume_source": "mesh_weld"
+  },
+  "s998004:1": {
+   "mesh": "metafood3d_Asparagus_new_asparagus_2",
+   "category": "asparagus",
+   "family": "asparagus",
+   "family_fresh": null,
+   "mesh_in_old_pool": true,
+   "mass_suspect": true,
+   "volume_source": "mesh_weld"
+  },
+  "s998015:1": {
+   "mesh": "metafood3d_Broccoli_broccoli_2",
+   "category": "broccoli",
+   "family": "broccoli",
+   "family_fresh": null,
+   "mesh_in_old_pool": true,
+   "mass_suspect": false,
+   "volume_source": "mesh_weld"
+  },
+  "s998016:1": {
+   "mesh": "metafood3d_Broccoli_broccoli_3",
+   "category": "broccoli",
+   "family": "broccoli",
+   "family_fresh": null,
+   "mesh_in_old_pool": true,
+   "mass_suspect": false,
+   "volume_source": "mesh_weld"
+  },
+  "s998017:1": {
+   "mesh": "metafood3d_Broccoli_broccoli_8",
+   "category": "broccoli",
+   "family": "broccoli",
+   "family_fresh": null,
+   "mesh_in_old_pool": true,
+   "mass_suspect": false,
+   "volume_source": "mesh_repaired_meshfix"
+  },
+  "s998021:1": {
+   "mesh": "metafood3d_Carrot_new_carrot_3",
+   "category": "carrot",
+   "family": "carrot",
+   "family_fresh": null,
+   "mesh_in_old_pool": true,
+   "mass_suspect": true,
+   "volume_source": "mesh_weld"
+  },
+  "s998025:1": {
+   "mesh": "metafood3d_Chicken_breast_breast_1",
+   "category": "chicken breast",
+   "family": "chicken breast",
+   "family_fresh": null,
+   "mesh_in_old_pool": true,
+   "mass_suspect": false,
+   "volume_source": "mesh_weld"
+  },
+  "s998026:1": {
+   "mesh": "metafood3d_Chicken_breast_breast_2",
+   "category": "chicken breast",
+   "family": "chicken breast",
+   "family_fresh": null,
+   "mesh_in_old_pool": false,
+   "mass_suspect": false,
+   "volume_source": "mesh_weld"
+  },
+  "s998027:1": {
+   "mesh": "metafood3d_Chicken_breast_breast_4",
+   "category": "chicken breast",
+   "family": "chicken breast",
+   "family_fresh": null,
+   "mesh_in_old_pool": true,
+   "mass_suspect": false,
+   "volume_source": "mesh_repaired_meshfix"
+  },
+  "s998028:1": {
+   "mesh": "metafood3d_Chicken_thighs_thigh_2",
+   "category": "chicken thighs",
+   "family": "chicken thighs",
+   "family_fresh": null,
+   "mesh_in_old_pool": false,
+   "mass_suspect": false,
+   "volume_source": "mesh_repaired_meshfix"
+  },
+  "s998029:1": {
+   "mesh": "metafood3d_Chicken_thighs_thigh_5",
+   "category": "chicken thighs",
+   "family": "chicken thighs",
+   "family_fresh": null,
+   "mesh_in_old_pool": false,
+   "mass_suspect": false,
+   "volume_source": "mesh_repaired_meshfix"
+  },
+  "s998030:1": {
+   "mesh": "metafood3d_Chicken_thighs_thigh_7",
+   "category": "chicken thighs",
+   "family": "chicken thighs",
+   "family_fresh": null,
+   "mesh_in_old_pool": true,
+   "mass_suspect": false,
+   "volume_source": "mesh_weld"
+  },
+  "s998034:1": {
+   "mesh": "metafood3d_Cucumber_new_cucumber_2",
+   "category": "cucumber",
+   "family": "cucumber",
+   "family_fresh": null,
+   "mesh_in_old_pool": true,
+   "mass_suspect": true,
+   "volume_source": "mesh_repaired_meshfix"
+  },
+  "s998035:1": {
+   "mesh": "metafood3d_Cucumber_new_cucumber_5",
+   "category": "cucumber",
+   "family": "cucumber",
+   "family_fresh": null,
+   "mesh_in_old_pool": true,
+   "mass_suspect": true,
+   "volume_source": "mesh_repaired_meshfix"
+  },
+  "s998036:1": {
+   "mesh": "metafood3d_Edamame_new_edamame_2",
+   "category": "edamame",
+   "family": "edamame",
+   "family_fresh": null,
+   "mesh_in_old_pool": true,
+   "mass_suspect": false,
+   "volume_source": "mesh_weld"
+  },
+  "s998040:1": {
+   "mesh": "metafood3d_Green_Bean_new_green_bean_1",
+   "category": "green bean",
+   "family": "green bean",
+   "family_fresh": null,
+   "mesh_in_old_pool": true,
+   "mass_suspect": true,
+   "volume_source": "mesh_weld"
+  },
+  "s998041:1": {
+   "mesh": "metafood3d_Green_Bean_new_green_bean_2",
+   "category": "green bean",
+   "family": "green bean",
+   "family_fresh": null,
+   "mesh_in_old_pool": true,
+   "mass_suspect": true,
+   "volume_source": "mesh_weld"
+  },
+  "s998042:1": {
+   "mesh": "metafood3d_Green_Bean_new_green_bean_4",
+   "category": "green bean",
+   "family": "green bean",
+   "family_fresh": null,
+   "mesh_in_old_pool": true,
+   "mass_suspect": false,
+   "volume_source": "mesh_weld"
+  },
+  "s998043:1": {
+   "mesh": "metafood3d_Kiwi_new_kiwi_2",
+   "category": "kiwi",
+   "family": "kiwi",
+   "family_fresh": null,
+   "mesh_in_old_pool": true,
+   "mass_suspect": false,
+   "volume_source": "mesh_repaired_meshfix"
+  },
+  "s998044:1": {
+   "mesh": "metafood3d_Kiwi_new_kiwi_3",
+   "category": "kiwi",
+   "family": "kiwi",
+   "family_fresh": null,
+   "mesh_in_old_pool": true,
+   "mass_suspect": true,
+   "volume_source": "mesh_repaired_meshfix"
+  },
+  "s998045:1": {
+   "mesh": "polyhaven_food_kiwi_01",
+   "category": "kiwi",
+   "family": "kiwi",
+   "family_fresh": null,
+   "mesh_in_old_pool": false,
+   "mass_suspect": true,
+   "volume_source": "mesh_filled"
+  },
+  "s998046:1": {
+   "mesh": "polyhaven_lemon",
+   "category": "lemon",
+   "family": "lemon",
+   "family_fresh": null,
+   "mesh_in_old_pool": false,
+   "mass_suspect": true,
+   "volume_source": "mesh_filled"
+  },
+  "s998047:1": {
+   "mesh": "polyhaven_food_lime_01",
+   "category": "lime",
+   "family": "lime",
+   "family_fresh": null,
+   "mesh_in_old_pool": false,
+   "mass_suspect": true,
+   "volume_source": "mesh_filled"
+  },
+  "s998048:1": {
+   "mesh": "metafood3d_Lobster_new_lobster_2",
+   "category": "lobster",
+   "family": "lobster",
+   "family_fresh": null,
+   "mesh_in_old_pool": false,
+   "mass_suspect": false,
+   "volume_source": "mesh_weld"
+  },
+  "s998050:1": {
+   "mesh": "metafood3d_Mango_new_mango_3",
+   "category": "mango",
+   "family": "mango",
+   "family_fresh": null,
+   "mesh_in_old_pool": true,
+   "mass_suspect": false,
+   "volume_source": "mesh_weld"
+  },
+  "s998051:1": {
+   "mesh": "metafood3d_Melons_melon_12",
+   "category": "melons",
+   "family": "melons",
+   "family_fresh": null,
+   "mesh_in_old_pool": true,
+   "mass_suspect": false,
+   "volume_source": "mesh_weld"
+  },
+  "s998052:1": {
+   "mesh": "metafood3d_Melons_melon_5",
+   "category": "melons",
+   "family": "melons",
+   "family_fresh": null,
+   "mesh_in_old_pool": true,
+   "mass_suspect": false,
+   "volume_source": "mesh_repaired_meshfix"
+  },
+  "s998053:1": {
+   "mesh": "metafood3d_Melons_melon_9",
+   "category": "melons",
+   "family": "melons",
+   "family_fresh": null,
+   "mesh_in_old_pool": true,
+   "mass_suspect": false,
+   "volume_source": "mesh_repaired_meshfix"
+  },
+  "s998054:1": {
+   "mesh": "metafood3d_Onion_new_onion_2",
+   "category": "onion",
+   "family": "onion",
+   "family_fresh": null,
+   "mesh_in_old_pool": true,
+   "mass_suspect": false,
+   "volume_source": "mesh_weld"
+  },
+  "s998055:1": {
+   "mesh": "metafood3d_Onion_new_onion_4",
+   "category": "onion",
+   "family": "onion",
+   "family_fresh": null,
+   "mesh_in_old_pool": true,
+   "mass_suspect": true,
+   "volume_source": "mesh_repaired_meshfix"
+  },
+  "s998056:1": {
+   "mesh": "polyhaven_yellow_onion",
+   "category": "onion",
+   "family": "onion",
+   "family_fresh": null,
+   "mesh_in_old_pool": false,
+   "mass_suspect": true,
+   "volume_source": "mesh_filled"
+  },
+  "s998057:1": {
+   "mesh": "metafood3d_Peach_new_peach_4",
+   "category": "peach",
+   "family": "peach",
+   "family_fresh": null,
+   "mesh_in_old_pool": false,
+   "mass_suspect": false,
+   "volume_source": "mesh_repaired_meshfix"
+  },
+  "s998058:1": {
+   "mesh": "metafood3d_Peach_new_peach_5",
+   "category": "peach",
+   "family": "peach",
+   "family_fresh": null,
+   "mesh_in_old_pool": true,
+   "mass_suspect": true,
+   "volume_source": "mesh_weld"
+  },
+  "s998059:1": {
+   "mesh": "metafood3d_Pork_Chop_pork_chop_1",
+   "category": "pork chop",
+   "family": "pork chop",
+   "family_fresh": null,
+   "mesh_in_old_pool": true,
+   "mass_suspect": false,
+   "volume_source": "mesh_repaired_meshfix"
+  },
+  "s998060:1": {
+   "mesh": "metafood3d_Pork_Chop_pork_chop_2",
+   "category": "pork chop",
+   "family": "pork chop",
+   "family_fresh": null,
+   "mesh_in_old_pool": true,
+   "mass_suspect": false,
+   "volume_source": "mesh_weld"
+  },
+  "s998061:1": {
+   "mesh": "metafood3d_Pork_Chop_pork_chop_3",
+   "category": "pork chop",
+   "family": "pork chop",
+   "family_fresh": null,
+   "mesh_in_old_pool": false,
+   "mass_suspect": false,
+   "volume_source": "mesh_repaired_meshfix"
+  },
+  "s998064:1": {
+   "mesh": "metafood3d_Strawberry_new_strawberry_1",
+   "category": "strawberry",
+   "family": "strawberry",
+   "family_fresh": null,
+   "mesh_in_old_pool": true,
+   "mass_suspect": false,
+   "volume_source": "mesh_weld"
+  },
+  "s998065:1": {
+   "mesh": "metafood3d_Strawberry_strawberry_1",
+   "category": "strawberry",
+   "family": "strawberry",
+   "family_fresh": null,
+   "mesh_in_old_pool": true,
+   "mass_suspect": false,
+   "volume_source": "mesh_weld"
+  },
+  "s998066:1": {
+   "mesh": "metafood3d_Strawberry_strawberry_2",
+   "category": "strawberry",
+   "family": "strawberry",
+   "family_fresh": null,
+   "mesh_in_old_pool": true,
+   "mass_suspect": false,
+   "volume_source": "mesh_weld"
+  },
+  "s998067:1": {
+   "mesh": "metafood3d_Sweet Potato_new_sweet_potato_1",
+   "category": "sweet potato",
+   "family": "sweet potato",
+   "family_fresh": null,
+   "mesh_in_old_pool": true,
+   "mass_suspect": false,
+   "volume_source": "mesh_weld"
+  },
+  "s998068:1": {
+   "mesh": "metafood3d_Sweet Potato_new_sweet_potato_2",
+   "category": "sweet potato",
+   "family": "sweet potato",
+   "family_fresh": null,
+   "mesh_in_old_pool": false,
+   "mass_suspect": false,
+   "volume_source": "mesh_weld"
+  },
+  "s998069:1": {
+   "mesh": "polyhaven_sweet_potato",
+   "category": "sweet potato",
+   "family": "sweet potato",
+   "family_fresh": null,
+   "mesh_in_old_pool": false,
+   "mass_suspect": true,
+   "volume_source": "mesh_filled"
+  },
+  "s998073:1": {
+   "mesh": "metafood3d_Tomato_slice_new_tomato_slice_1",
+   "category": "tomato slice",
+   "family": "tomato slice",
+   "family_fresh": null,
+   "mesh_in_old_pool": true,
+   "mass_suspect": false,
+   "volume_source": "mesh_weld"
+  },
+  "s998074:1": {
+   "mesh": "metafood3d_Tomato_slice_new_tomato_slice_2",
+   "category": "tomato slice",
+   "family": "tomato slice",
+   "family_fresh": null,
+   "mesh_in_old_pool": true,
+   "mass_suspect": false,
+   "volume_source": "mesh_weld"
+  },
+  "s998075:1": {
+   "mesh": "metafood3d_Tomato_slice_slice_1",
+   "category": "tomato slice",
+   "family": "tomato slice",
+   "family_fresh": null,
+   "mesh_in_old_pool": true,
+   "mass_suspect": false,
+   "volume_source": "mesh_repaired_meshfix"
+  },
+  "s998076:1": {
+   "mesh": "metafood3d_Yeast_bread_yeast_bread_1",
+   "category": "yeast bread",
+   "family": "yeast bread",
+   "family_fresh": null,
+   "mesh_in_old_pool": false,
+   "mass_suspect": false,
+   "volume_source": "mesh_weld"
+  },
+  "s998077:1": {
+   "mesh": "metafood3d_Yeast_bread_yeast_bread_7",
+   "category": "yeast bread",
+   "family": "yeast bread",
+   "family_fresh": null,
+   "mesh_in_old_pool": true,
+   "mass_suspect": false,
+   "volume_source": "mesh_weld"
+  },
+  "s998078:1": {
+   "mesh": "metafood3d_Yeast_bread_yeast_bread_9",
+   "category": "yeast bread",
+   "family": "yeast bread",
+   "family_fresh": null,
+   "mesh_in_old_pool": true,
+   "mass_suspect": false,
+   "volume_source": "mesh_weld"
+  }
+ }
+}

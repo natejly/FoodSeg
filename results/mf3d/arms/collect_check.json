@@ -1,0 +1,58 @@
+{
+ "scorer_rows_recomputed": {
+  "items": 459,
+  "scenes": 459,
+  "crash": 0
+ },
+ "against_scorer": {
+  "items": {
+   "mine": 459,
+   "scorer": 459,
+   "only_mine": 0,
+   "only_scorer": 0,
+   "field_differences": 0,
+   "examples": [],
+   "columns_not_in_scorer_file": []
+  },
+  "scenes": {
+   "mine": 459,
+   "scorer": 459,
+   "only_mine": 0,
+   "only_scorer": 0,
+   "field_differences": 0,
+   "examples": [],
+   "columns_not_in_scorer_file": []
+  },
+  "identical": true
+ },
+ "label": "auto",
+ "arms": [
+  "BASE",
+  "CAP",
+  "SEG",
+  "FROZEN1",
+  "NAM8",
+  "GTM_T0",
+  "GTM_T2",
+  "ORN_T0",
+  "ORN_T2"
+ ],
+ "n_item_rows": 507,
+ "n_scene_rows": 459,
+ "roles": {
+  "scored": 459,
+  "fragment": 0,
+  "extra": 48
+ },
+ "items_with_mass": 496,
+ "derive_mass_mismatches": 0,
+ "n_instances": 112,
+ "n_candidates": 1120,
+ "a5_link": {
+  "scored_rows": 459,
+  "with_instance": 459,
+  "iou_ge_0.3": 450,
+  "instance_equals_pred_item": 456,
+  "with_shortlist": 459
+ }
+}

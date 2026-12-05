@@ -1,0 +1,196 @@
+{
+ "rows": 507,
+ "columns": 53,
+ "numeric_columns_compared": 28,
+ "truth_columns": [
+  "true_mass_g",
+  "true_kcal",
+  "true_density_g_ml",
+  "true_kcal_per_g",
+  "mass_ape",
+  "mass_signed",
+  "kcal_ape",
+  "kcal_signed",
+  "mass_suspect",
+  "kcal_ok",
+  "kcal_pop",
+  "any_mass_suspect"
+ ],
+ "flags": [],
+ "header_matches_of_forbidden_patterns": [
+  "vol_ape",
+  "vol_signed"
+ ],
+ "columns_named_like_a_truth_column": [],
+ "closest_by_rank_correlation": {
+  "true_mass_g": [
+   {
+    "column": "true_volume_ml",
+    "rho": 0.954
+   },
+   {
+    "column": "pred_mass_g",
+    "rho": 0.937
+   },
+   {
+    "column": "mass_volume_ml",
+    "rho": 0.934
+   }
+  ],
+  "true_kcal": [
+   {
+    "column": "pred_kcal",
+    "rho": 0.94
+   },
+   {
+    "column": "solid_ml_in_mass_rule",
+    "rho": 0.937
+   },
+   {
+    "column": "pred_volume_ml",
+    "rho": 0.937
+   }
+  ],
+  "true_density_g_ml": [
+   {
+    "column": "density_g_per_ml",
+    "rho": 0.276
+   },
+   {
+    "column": "kcal_per_100g_table",
+    "rho": -0.251
+   },
+   {
+    "column": "kcal_per_g_used",
+    "rho": -0.248
+   }
+  ],
+  "true_kcal_per_g": [
+   {
+    "column": "kcal_per_100g_table",
+    "rho": 0.826
+   },
+   {
+    "column": "kcal_per_g_used",
+    "rho": 0.825
+   },
+   {
+    "column": "pred_kcal",
+    "rho": 0.754
+   }
+  ],
+  "mass_ape": [
+   {
+    "column": "mass_volume_ml",
+    "rho": -0.401
+   },
+   {
+    "column": "solid_ml_in_mass_rule",
+    "rho": -0.392
+   },
+   {
+    "column": "pred_volume_ml",
+    "rho": -0.392
+   }
+  ],
+  "mass_signed": [
+   {
+    "column": "vol_signed",
+    "rho": 0.645
+   },
+   {
+    "column": "density_g_per_ml",
+    "rho": 0.538
+   },
+   {
+    "column": "pred_mass_g",
+    "rho": 0.44
+   }
+  ],
+  "kcal_ape": [
+   {
+    "column": "gate_sigma_mm",
+    "rho": 0.364
+   },
+   {
+    "column": "gate_margin_mm",
+    "rho": 0.364
+   },
+   {
+    "column": "price",
+    "rho": -0.332
+   }
+  ],
+  "kcal_signed": [
+   {
+    "column": "vol_signed",
+    "rho": 0.528
+   },
+   {
+    "column": "pred_kcal",
+    "rho": 0.524
+   },
+   {
+    "column": "kcal_per_100g_table",
+    "rho": 0.521
+   }
+  ],
+  "mass_suspect": [
+   {
+    "column": "mass_vol_over_reported",
+    "rho": 0.307
+   },
+   {
+    "column": "kcal_per_g_used",
+    "rho": -0.301
+   },
+   {
+    "column": "kcal_per_100g_table",
+    "rho": -0.3
+   }
+  ],
+  "kcal_ok": [
+   {
+    "column": "height_mm",
+    "rho": -0.487
+   },
+   {
+    "column": "mass_vol_over_reported",
+    "rho": -0.381
+   },
+   {
+    "column": "true_volume_ml",
+    "rho": -0.376
+   }
+  ],
+  "kcal_pop": [
+   {
+    "column": "kcal_per_g_used",
+    "rho": 0.351
+   },
+   {
+    "column": "mass_vol_over_reported",
+    "rho": -0.344
+   },
+   {
+    "column": "kcal_per_100g_table",
+    "rho": 0.341
+   }
+  ],
+  "any_mass_suspect": [
+   {
+    "column": "kcal_per_g_used",
+    "rho": -0.362
+   },
+   {
+    "column": "kcal_per_100g_table",
+    "rho": -0.36
+   },
+   {
+    "column": "pred_kcal",
+    "rho": -0.335
+   }
+  ]
+ },
+ "ok": true
+}
