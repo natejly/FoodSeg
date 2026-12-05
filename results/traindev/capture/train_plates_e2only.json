@@ -1,0 +1,182 @@
+{
+ "definition": "stock capture passes (stock_ok) and the T2 capture fails ONLY synth.qa_gate E2_near_plane (its only QA reason); offending frame = a frame of the T2 scan whose smallest noise-free depth (gt/depth_clean, finite, > 0) is below 0.06 m, the gate's fail threshold; the frame index is the position in the 32-frame T2 scan (0-23 shared stock frames, 24-31 the low frames)",
+ "gate_min_mismatch": [],
+ "identity_tolerance": {
+  "abs": 1e-12,
+  "rel": 1e-12
+ },
+ "inputs_digest": "42454abddf5f13991ffed6a1b4a756b31d3606e753534f78c5d3e3b0496e93a3",
+ "n_scenes": 8,
+ "scenes": {
+  "s994203": {
+   "gate_depth_clean_min_m": 0.038630347698926926,
+   "gate_min_matches_frames": true,
+   "layout": "sparse",
+   "n_frames": 32,
+   "n_items": 3,
+   "n_offending_frames": 1,
+   "n_offending_low_frames": 1,
+   "offending_frames": [
+    {
+     "file": "000030",
+     "frame": 30,
+     "kind": "low_frame",
+     "min_clean_depth_m": 0.038630347698926926
+    }
+   ],
+   "recipe": "v1",
+   "scene_min_clean_depth_m": 0.038630347698926926,
+   "stratum": "sparse"
+  },
+  "s994240": {
+   "gate_depth_clean_min_m": 0.051845550537109375,
+   "gate_min_matches_frames": true,
+   "layout": "crowded",
+   "n_frames": 32,
+   "n_items": 2,
+   "n_offending_frames": 1,
+   "n_offending_low_frames": 1,
+   "offending_frames": [
+    {
+     "file": "000030",
+     "frame": 30,
+     "kind": "low_frame",
+     "min_clean_depth_m": 0.051845550537109375
+    }
+   ],
+   "recipe": "v1",
+   "scene_min_clean_depth_m": 0.051845550537109375,
+   "stratum": "mixed"
+  },
+  "s994261": {
+   "gate_depth_clean_min_m": 0.020688427612185478,
+   "gate_min_matches_frames": true,
+   "layout": "crowded",
+   "n_frames": 32,
+   "n_items": 4,
+   "n_offending_frames": 1,
+   "n_offending_low_frames": 1,
+   "offending_frames": [
+    {
+     "file": "000029",
+     "frame": 29,
+     "kind": "low_frame",
+     "min_clean_depth_m": 0.020688427612185478
+    }
+   ],
+   "recipe": "v1",
+   "scene_min_clean_depth_m": 0.020688427612185478,
+   "stratum": "duplicates"
+  },
+  "s994275": {
+   "gate_depth_clean_min_m": 0.0425894595682621,
+   "gate_min_matches_frames": true,
+   "layout": "sparse",
+   "n_frames": 32,
+   "n_items": 4,
+   "n_offending_frames": 1,
+   "n_offending_low_frames": 1,
+   "offending_frames": [
+    {
+     "file": "000027",
+     "frame": 27,
+     "kind": "low_frame",
+     "min_clean_depth_m": 0.0425894595682621
+    }
+   ],
+   "recipe": "v1",
+   "scene_min_clean_depth_m": 0.0425894595682621,
+   "stratum": "sparse"
+  },
+  "s994321": {
+   "gate_depth_clean_min_m": 0.05709465220570564,
+   "gate_min_matches_frames": true,
+   "layout": "crowded",
+   "n_frames": 32,
+   "n_items": 3,
+   "n_offending_frames": 1,
+   "n_offending_low_frames": 1,
+   "offending_frames": [
+    {
+     "file": "000027",
+     "frame": 27,
+     "kind": "low_frame",
+     "min_clean_depth_m": 0.05709465220570564
+    }
+   ],
+   "recipe": "v1",
+   "scene_min_clean_depth_m": 0.05709465220570564,
+   "stratum": "duplicates"
+  },
+  "s994336": {
+   "gate_depth_clean_min_m": 0.05486811324954033,
+   "gate_min_matches_frames": true,
+   "layout": "crowded",
+   "n_frames": 32,
+   "n_items": 6,
+   "n_offending_frames": 2,
+   "n_offending_low_frames": 2,
+   "offending_frames": [
+    {
+     "file": "000024",
+     "frame": 24,
+     "kind": "low_frame",
+     "min_clean_depth_m": 0.057273320853710175
+    },
+    {
+     "file": "000031",
+     "frame": 31,
+     "kind": "low_frame",
+     "min_clean_depth_m": 0.05486811324954033
+    }
+   ],
+   "recipe": "v1",
+   "scene_min_clean_depth_m": 0.05486811324954033,
+   "stratum": "mixed"
+  },
+  "s995246": {
+   "gate_depth_clean_min_m": 0.042514100670814514,
+   "gate_min_matches_frames": true,
+   "layout": "crowded",
+   "n_frames": 32,
+   "n_items": 3,
+   "n_offending_frames": 1,
+   "n_offending_low_frames": 1,
+   "offending_frames": [
+    {
+     "file": "000025",
+     "frame": 25,
+     "kind": "low_frame",
+     "min_clean_depth_m": 0.042514100670814514
+    }
+   ],
+   "recipe": "v2",
+   "scene_min_clean_depth_m": 0.042514100670814514,
+   "stratum": "lookalike"
+  },
+  "s995291": {
+   "gate_depth_clean_min_m": 0.05786895751953125,
+   "gate_min_matches_frames": true,
+   "layout": "sparse",
+   "n_frames": 32,
+   "n_items": 2,
+   "n_offending_frames": 1,
+   "n_offending_low_frames": 1,
+   "offending_frames": [
+    {
+     "file": "000026",
+     "frame": 26,
+     "kind": "low_frame",
+     "min_clean_depth_m": 0.05786895751953125
+    }
+   ],
+   "recipe": "v2",
+   "scene_min_clean_depth_m": 0.05786895751953125,
+   "stratum": "sparse"
+  }
+ },
+ "scenes_with_offending_shared_frame": [],
+ "scenes_without_offending_frame": [],
+ "scenes_without_offending_low_frame": [],
+ "threshold_m": 0.06
+}

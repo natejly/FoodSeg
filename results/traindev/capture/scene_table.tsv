@@ -1,0 +1,128 @@
+scene	recipe	layout	stratum	n_items	verdict	in_both_list	in_strict_list	identity_exact	min_depth_low_frames_m	min_depth_stock_frames_m	e2_offending_low_frames	e2_cause	e2_objects	families	n_families	mesh_origins	family_status	any_mass_suspect	any_mesh_in_old_pool	planned
+s994203	v1	sparse	sparse	3	e2_only	0	0	exact	0.0386	0.1418	30	table_object	glass	Cake;Cauliflower;Melons	3	v1:1,v2_extra33:1,v2_repaired:1	seen_only	1	1	1
+s994204	v1	crowded	mixed	6	pass	1	1	exact	0.1171	0.1541				Carrot;Cookies;Egg;Muffin;Onion;Sausages	6	v1:1,v2_extra33:2,v2_repaired:3	seen_only	1	1	1
+s994205	v1	crowded	duplicates	5	pass	1	1	exact	0.1419	0.1793				Apple;Melons;Onion	3	v2_extra33:2,v2_repaired:3	seen_only	1	0	1
+s994207	v1	sparse	sparse	2	pass	1	1	exact	0.1079	0.1665				Cake;Cinnamon_Roll	2	v1:1,v2_extra33:1	seen_only	1	1	1
+s994210	v1	crowded	lookalike	4	pass	1	1	exact	0.1498	0.2225				Apple;Carrot;Meatloaf;Strawberry	4	v1:1,v2_extra33:3	seen_only	1	1	1
+s994211	v1	sparse	sparse	3	pass	1	1	exact	0.0804	0.1961				Cake;Cauliflower;Muffin	3	v1:2,v2_extra33:1	seen_only	1	1	1
+s994212	v1	crowded	mixed	2	pass	1	1	exact	0.1252	0.1315				Baked_Potato+Sweet Potato;Carrot	2	v2_extra33:2	seen_only	1	0	1
+s994213	v1	crowded	duplicates	3	pass	1	1	exact	0.1466	0.1644				Cinnamon_Roll;Pie	2	v2_extra33:2,v2_repaired:1	seen_only	1	0	1
+s994216	v1	crowded	mixed	3	pass	1	1	exact	0.1287	0.1968				Croissant;Doughnut;Sausages	3	v2_extra33:2,v2_repaired:1	seen_only	1	0	1
+s994218	v1	crowded	lookalike	3	pass	1	1	exact	0.1535	0.1724				Cake;Cinnamon_Roll;Onion	3	v1:2,v2_repaired:1	seen_only	1	1	1
+s994223	v1	sparse	sparse	4	pass	1	1	exact	0.1296	0.1423				Cake;Melons;Strawberry;Tofu	4	v1:1,v2_extra33:2,v2_repaired:1	seen_only	0	1	1
+s994225	v1	crowded	duplicates	4	pass	1	1	exact	0.1431	0.1612				Bagel;Muffin;Tofu	3	v2_extra33:1,v2_repaired:3	seen_only	0	0	1
+s994226	v1	crowded	lookalike	3	pass	1	1	exact	0.1211	0.1695				Broccoli;Cauliflower;Waffle	3	v1:1,v2_extra33:1,v2_repaired:1	seen_only	1	1	1
+s994230	v1	crowded	lookalike	2	pass	1	1	exact	0.1235	0.1473				Baked_Potato+Sweet Potato;Egg	2	v2_extra33:2	seen_only	0	0	1
+s994231	v1	sparse	sparse	3	pass	1	1	exact	0.1435	0.1639				Cake;Salmon_Grill;Strawberry	3	v1:1,v2_extra33:2	seen_only	0	1	1
+s994233	v1	crowded	duplicates	5	pass	1	1	exact	0.1282	0.1513				Apple;Meatloaf;Tofu	3	v2_extra33:5	seen_only	0	0	1
+s994234	v1	crowded	lookalike	3	pass	1	1	exact	0.1156	0.1680				Baked_Potato+Sweet Potato;Cinnamon_Roll;Onion	3	v1:1,v2_extra33:2	seen_only	1	1	1
+s994236	v1	crowded	mixed	2	pass	1	1	exact	0.1086	0.2403				Baked_Potato+Sweet Potato;Cake	2	v1:1,v2_extra33:1	seen_only	0	1	1
+s994240	v1	crowded	mixed	2	e2_only	0	0	exact	0.0518	0.1743	30	table_object	mug	Doughnut;Sausages	2	v2_extra33:1,v2_repaired:1	seen_only	0	0	1
+s994241	v1	crowded	duplicates	5	pass	1	1	exact	0.1348	0.1790				Melons;Pancake	2	v1:2,v2_extra33:3	seen_only	0	1	1
+s994244	v1	crowded	mixed	3	pass	1	1	exact	0.1154	0.1401				Baked_Potato+Sweet Potato;Corn dog;Muffin	3	v1:1,v2_extra33:1,v2_repaired:1	mixed	0	1	1
+s994245	v1	crowded	duplicates	4	pass	1	1	exact	0.1406	0.1338				Lobster;Tofu	2	v2_extra33:3,v2_repaired:1	seen_only	0	0	1
+s994246	v1	crowded	lookalike	3	pass	1	1	exact	0.1561	0.2321				Burger;Cauliflower;Cookies	3	v1:1,v2_extra33:1,v2_repaired:1	seen_only	1	1	1
+s994247	v1	sparse	sparse	4	pass	1	1	exact	0.1156	0.1975				Carrot;Cinnamon_Roll;Egg;Sausages	4	v2_extra33:4	seen_only	1	0	1
+s994250	v1	crowded	lookalike	3	pass	1	1	exact	0.0993	0.1963				Apple;Meatloaf;Melons	3	v1:1,v2_extra33:2	seen_only	0	1	1
+s994252	v1	crowded	mixed	3	pass	1	1	exact	0.1207	0.2080				Burger;Cookies;Meatloaf	3	v2_extra33:1,v2_repaired:2	seen_only	1	0	1
+s994255	v1	sparse	sparse	4	pass	1	1	exact	0.1582	0.2592				Cauliflower;Cinnamon_Roll;Cookies;Muffin	4	v2_extra33:2,v2_repaired:2	seen_only	1	0	1
+s994260	v1	crowded	mixed	2	pass	1	1	exact	0.1322	0.1761				Carrot;Waffle	2	v2_extra33:1,v2_repaired:1	seen_only	1	0	1
+s994261	v1	crowded	duplicates	4	e2_only	0	0	exact	0.0207	0.1746	29	table_object	glass	Mango;Meatloaf;Tofu	3	v2_extra33:3,v2_repaired:1	seen_only	0	0	1
+s994268	v1	crowded	mixed	3	pass	1	1	exact	0.1213	0.1421				Breaded_Fish;Croissant;Melons	3	v2_extra33:2,v2_repaired:1	seen_only	1	0	1
+s994274	v1	crowded	lookalike	3	pass	1	1	exact	0.1367	0.2041				Baked_Potato+Sweet Potato;Doughnut;Melons	3	v1:1,v2_extra33:1,v2_repaired:1	seen_only	0	1	1
+s994275	v1	sparse	sparse	4	e2_only	0	0	exact	0.0426	0.1271	27	table_object	glass	Broccoli;Salmon_Grill;Sausages	3	v2_extra33:2,v2_repaired:2	seen_only	0	0	1
+s994278	v1	crowded	lookalike	3	pass	1	1	exact	0.1635	0.2169				Burger;Cauliflower;Cookies	3	v1:1,v2_extra33:1,v2_repaired:1	seen_only	1	1	1
+s994280	v1	crowded	mixed	2	pass	1	1	exact	0.1514	0.1677				Salmon_Grill;Waffle	2	v2_repaired:2	seen_only	0	0	1
+s994288	v1	crowded	mixed	3	pass	1	1	exact	0.1372	0.1361				Corn dog;Croissant;Sausages	3	v2_extra33:2,v2_repaired:1	mixed	1	0	1
+s994292	v1	crowded	mixed	3	pass	1	1	exact	0.0663	0.2726				Cinnamon_Roll;Corn dog;Croissant	3	v2_extra33:2,v2_repaired:1	mixed	1	0	1
+s994293	v1	crowded	duplicates	4	pass	1	1	exact	0.0955	0.1860				Egg;Muffin;Pie	3	v1:2,v2_repaired:2	seen_only	0	1	1
+s994294	v1	crowded	lookalike	3	pass	1	1	exact	0.1158	0.1599				Apple;Carrot;Sausages	3	v2_extra33:2,v2_repaired:1	seen_only	1	0	1
+s994300	v1	crowded	mixed	3	pass	1	1	exact	0.0946	0.1628				Breaded_Fish;Broccoli;Croissant	3	v2_extra33:1,v2_repaired:2	seen_only	1	0	1
+s994305	v1	crowded	duplicates	4	pass	1	1	exact	0.1428	0.1770				Cookies	1	v1:1,v2_repaired:3	seen_only	0	1	1
+s994310	v1	crowded	lookalike	3	pass	1	1	exact	0.1518	0.2474				Baked_Potato+Sweet Potato;Cinnamon_Roll;Onion	3	v1:1,v2_extra33:2	seen_only	1	1	1
+s994315	v1	sparse	sparse	3	pass	1	1	exact	0.1259	0.1261				Broccoli;Cake;Muffin	3	v1:2,v2_repaired:1	seen_only	0	1	1
+s994316	v1	crowded	mixed	5	pass	1	1	exact	0.1586	0.2275				Cinnamon_Roll;Meatloaf;Muffin;Onion;Salmon_Grill	5	v2_extra33:3,v2_repaired:2	seen_only	1	0	1
+s994318	v1	crowded	lookalike	3	pass	1	1	exact	0.1427	0.1498				Apple;Breaded_Fish;Strawberry	3	v1:1,v2_extra33:2	seen_only	1	1	1
+s994321	v1	crowded	duplicates	3	e2_only	0	0	exact	0.0571	0.1426	27	table_object	shaker	Meatloaf	1	v2_extra33:3	seen_only	0	0	1
+s994325	v1	crowded	duplicates	3	pass	1	1	exact	0.1240	0.1432				Mango;Meatloaf;Muffin	3	v2_extra33:2,v2_repaired:1	seen_only	0	0	1
+s994328	v1	crowded	mixed	5	pass	1	1	exact	0.1114	0.1526				Cauliflower;Cookies;Meatloaf;Onion;Sausages	5	v2_extra33:3,v2_repaired:2	seen_only	1	0	1
+s994330	v1	crowded	lookalike	3	pass	1	1	exact	0.1223	0.1881				Burger;Cauliflower;Cookies	3	v1:1,v2_extra33:1,v2_repaired:1	seen_only	1	1	1
+s994335	v1	sparse	sparse	3	pass	1	1	exact	0.0764	0.0906				Broccoli;Cake;Tofu	3	v1:2,v2_extra33:1	seen_only	0	1	1
+s994336	v1	crowded	mixed	6	e2_only	0	0	exact	0.0549	0.2150	24,31	table_object	mug	Broccoli;Meatloaf;Onion;Salmon_Grill;Sausages;Tofu	6	v2_extra33:3,v2_repaired:3	seen_only	1	0	1
+s994337	v1	crowded	duplicates	4	pass	1	1	exact	0.1314	0.1877				Cookies;Pie	2	v2_repaired:4	seen_only	0	0	1
+s994339	v1	sparse	sparse	3	pass	1	1	exact	0.1402	0.1561				Apple;Cinnamon_Roll;Sausages	3	v2_extra33:3	seen_only	1	0	1
+s994341	v1	crowded	duplicates	3	pass	1	1	exact	0.1145	0.1719				Onion;Pizza	2	v2_extra33:1,v2_repaired:2	seen_only	1	0	1
+s994346	v1	crowded	lookalike	3	pass	1	1	exact	0.1369	0.1263				Broccoli;Cauliflower;Waffle	3	v1:1,v2_extra33:1,v2_repaired:1	seen_only	1	1	1
+s994347	v1	sparse	sparse	4	pass	1	1	exact	0.1245	0.1722				Carrot;Cinnamon_Roll;Melons;Salmon_Grill	4	v2_extra33:3,v2_repaired:1	seen_only	1	0	1
+s994348	v1	crowded	mixed	3	pass	1	1	exact	0.1766	0.1939				Breaded_Fish;Egg;Onion	3	v1:1,v2_extra33:1,v2_repaired:1	seen_only	0	1	1
+s994350	v1	crowded	lookalike	3	other	0	0	roundoff	0.1373	0.2048				Baked_Potato+Sweet Potato;Doughnut;Melons	3	v1:1,v2_extra33:1,v2_repaired:1	seen_only	0	1	1
+s994351	v1	sparse	sparse	3	pass	1	1	exact	0.1192	0.1682				Cauliflower;Onion;Sausages	3	v2_extra33:2,v2_repaired:1	seen_only	1	0	1
+s994353	v1	crowded	duplicates	3	pass	1	1	exact	0.1457	0.1555				Onion	1	v2_repaired:3	seen_only	1	0	1
+s994355	v1	sparse	sparse	2	pass	1	1	exact	0.1449	0.1955				Cauliflower;Sausages	2	v2_extra33:1,v2_repaired:1	seen_only	1	0	1
+s994357	v1	crowded	duplicates	3	pass	1	1	exact	0.1416	0.2254				Bagel;Egg	2	v1:2,v2_repaired:1	seen_only	0	1	1
+s994359	v1	sparse	sparse	3	pass	1	1	exact	0.1220	0.1685				Egg;Salmon_Grill;Sausages	3	v1:1,v2_extra33:2	seen_only	0	1	1
+s994363	v1	sparse	sparse	3	pass	1	1	exact	0.0974	0.1482				Cake;Cauliflower;Strawberry	3	v1:1,v2_extra33:2	seen_only	1	1	1
+s994366	v1	crowded	lookalike	4	pass	1	1	exact	0.1252	0.1459				Apple;Carrot;Meatloaf;Strawberry	4	v1:1,v2_extra33:3	seen_only	1	1	1
+s995200	v2	crowded	mixed	4	pass	1	0	roundoff	0.1664	0.2846				Apple;Cauliflower;Corn dog;Tofu	4	v1:1,v2_extra33:2,v2_repaired:1	mixed	1	1	1
+s995201	v2	crowded	duplicates	3	pass	1	0	roundoff	0.1140	0.2123				Egg;Pie	2	v1:1,v2_extra33:1,v2_repaired:1	seen_only	0	1	1
+s995202	v2	crowded	lookalike	4	pass	1	1	exact	0.1447	0.2585				Apple;Breaded_Fish;Melons;Strawberry	4	v2_extra33:3,v2_repaired:1	seen_only	0	0	1
+s995203	v2	sparse	sparse	3	pass	1	1	exact	0.1174	0.1912				Cinnamon_Roll;Muffin;Salmon_Grill	3	v2_extra33:2,v2_repaired:1	seen_only	1	0	1
+s995204	v2	crowded	mixed	2	pass	1	1	exact	0.1275	0.2436				Broccoli;Waffle	2	v2_extra33:1,v2_repaired:1	seen_only	0	0	1
+s995206	v2	crowded	lookalike	3	pass	1	0	roundoff	0.1500	0.2462				Baked_Potato+Sweet Potato;Melons;Tofu	3	v2_extra33:2,v2_repaired:1	seen_only	0	0	1
+s995207	v2	sparse	sparse	3	pass	1	1	exact	0.1429	0.2072				Cauliflower;Muffin;Onion	3	v1:2,v2_repaired:1	seen_only	1	1	1
+s995208	v2	crowded	mixed	6	pass	1	1	exact	0.1447	0.2428				Cauliflower;Cookies;Meatloaf;Salmon_Grill;Strawberry;Tofu	6	v2_extra33:4,v2_repaired:2	seen_only	1	0	1
+s995209	v2	crowded	duplicates	5	pass	1	0	roundoff	0.1535	0.2885				Cake;Salmon_Grill;Strawberry	3	v2_extra33:2,v2_repaired:3	seen_only	0	0	1
+s995213	v2	crowded	duplicates	4	pass	1	1	exact	0.1407	0.2107				Egg;Pizza	2	v2_extra33:3,v2_repaired:1	seen_only	0	0	1
+s995220	v2	crowded	mixed	6	pass	1	0	roundoff	0.1386	0.2892				Broccoli;Carrot;Meatloaf;Muffin;Salmon_Grill;Tofu	6	v2_extra33:4,v2_repaired:2	seen_only	1	0	1
+s995222	v2	crowded	lookalike	3	pass	1	1	exact	0.1599	0.2194				Carrot;Croissant;Sausages	3	v2_extra33:3	seen_only	1	0	1
+s995223	v2	sparse	sparse	3	pass	1	0	roundoff	0.1480	0.2205				Cake;Muffin;Strawberry	3	v1:1,v2_extra33:1,v2_repaired:1	seen_only	0	1	1
+s995224	v2	crowded	mixed	4	pass	1	1	exact	0.2041	0.3301				Baked_Potato+Sweet Potato;Egg;Strawberry	3	v2_extra33:4	seen_only	0	0	1
+s995225	v2	crowded	duplicates	4	pass	1	1	exact	0.1570	0.2701				Broccoli;Muffin;Pancake	3	v1:2,v2_extra33:1,v2_repaired:1	seen_only	0	1	1
+s995230	v2	crowded	lookalike	3	pass	1	1	exact	0.1025	0.1998				Apple;Carrot;Sausages	3	v2_extra33:2,v2_repaired:1	seen_only	1	0	1
+s995233	v2	crowded	duplicates	4	pass	1	1	exact	0.1550	0.2246				Carrot;Mango;Salmon_Grill	3	v2_extra33:4	seen_only	1	0	1
+s995235	v2	sparse	sparse	3	pass	1	1	exact	0.1326	0.2182				Cauliflower;Salmon_Grill;Sausages	3	v2_extra33:3	seen_only	1	0	1
+s995242	v2	crowded	lookalike	3	pass	1	1	exact	0.1508	0.2160				Doughnut;Muffin;Tofu	3	v2_extra33:1,v2_repaired:2	seen_only	0	0	1
+s995246	v2	crowded	lookalike	3	e2_only	0	0	roundoff	0.0425	0.1830	25	table_object	glass	Muffin;Pie;Tofu	3	v1:1,v2_extra33:1,v2_repaired:1	seen_only	0	1	1
+s995247	v2	sparse	sparse	5	pass	1	1	exact	0.1546	0.2462				Cauliflower;Cookies;Muffin;Sausages;Strawberry	5	v1:1,v2_extra33:3,v2_repaired:1	seen_only	1	1	1
+s995251	v2	sparse	sparse	2	pass	1	0	roundoff	0.1207	0.2405				Cake;Salmon_Grill	2	v1:1,v2_extra33:1	seen_only	0	1	1
+s995257	v2	crowded	duplicates	3	pass	1	0	roundoff	0.1185	0.1897				Egg;Lobster	2	v2_extra33:2,v2_repaired:1	seen_only	0	0	1
+s995263	v2	sparse	sparse	2	pass	1	1	exact	0.1473	0.2627				Apple;Cake	2	v1:1,v2_extra33:1	seen_only	0	1	1
+s995266	v2	crowded	lookalike	3	pass	1	0	roundoff	0.1485	0.1622				Apple;Breaded_Fish;Strawberry	3	v1:1,v2_extra33:2	seen_only	1	1	1
+s995267	v2	sparse	sparse	3	pass	1	0	roundoff	0.1112	0.2155				Broccoli;Cake;Cauliflower	3	v1:1,v2_extra33:1,v2_repaired:1	seen_only	1	1	1
+s995270	v2	crowded	lookalike	2	pass	1	0	roundoff	0.1489	0.2008				Broccoli;Onion	2	v2_repaired:2	seen_only	0	0	1
+s995272	v2	crowded	mixed	3	pass	1	1	exact	0.1334	0.2189				Burger;Doughnut;Salmon_Grill	3	v2_repaired:3	seen_only	1	0	1
+s995273	v2	crowded	duplicates	3	pass	1	1	exact	0.1201	0.2427				Cinnamon_Roll;Pancake	2	v2_extra33:3	seen_only	1	0	1
+s995277	v2	crowded	duplicates	4	pass	1	1	exact	0.1495	0.2016				Bagel;Broccoli;Strawberry	3	v1:1,v2_extra33:1,v2_repaired:2	seen_only	0	1	1
+s995281	v2	crowded	duplicates	4	pass	1	0	roundoff	0.1425	0.1980				Broccoli;Egg;Pizza	3	v1:2,v2_repaired:2	seen_only	0	1	1
+s995283	v2	sparse	sparse	3	pass	1	1	exact	0.1245	0.2069				Cinnamon_Roll;Egg;Salmon_Grill	3	v1:1,v2_extra33:2	seen_only	1	1	1
+s995285	v2	crowded	duplicates	4	pass	1	1	exact	0.1534	0.2333				Bagel;Sausages;Strawberry	3	v2_extra33:2,v2_repaired:2	seen_only	0	0	1
+s995286	v2	crowded	lookalike	4	pass	1	0	roundoff	0.1195	0.1850				Apple;Breaded_Fish;Melons;Strawberry	4	v2_extra33:3,v2_repaired:1	seen_only	0	0	1
+s995287	v2	sparse	sparse	2	pass	1	1	exact	0.1215	0.1845				Apple;Cinnamon_Roll	2	v2_extra33:2	seen_only	1	0	1
+s995291	v2	sparse	sparse	2	e2_only	0	0	exact	0.0579	0.2003	26	table_object	glass	Cake;Cinnamon_Roll	2	v1:1,v2_extra33:1	seen_only	1	1	1
+s995292	v2	crowded	mixed	3	pass	1	1	exact	0.1442	0.1866				Breaded_Fish;Cake;Tofu	3	v1:2,v2_repaired:1	seen_only	0	1	1
+s995294	v2	crowded	lookalike	2	pass	1	0	roundoff	0.1192	0.1793				Baked_Potato+Sweet Potato;Egg	2	v2_extra33:2	seen_only	0	0	1
+s995298	v2	crowded	lookalike	3	pass	1	0	roundoff	0.0838	0.2981				Breaded_Fish;Melons;Strawberry	3	v2_extra33:2,v2_repaired:1	seen_only	0	0	1
+s995301	v2	crowded	duplicates	3	pass	1	1	exact	0.1469	0.2194				Salmon_Grill	1	v1:1,v2_extra33:2	seen_only	0	1	1
+s995310	v2	crowded	lookalike	3	pass	1	1	exact	0.1525	0.2125				Apple;Meatloaf;Melons	3	v1:1,v2_extra33:2	seen_only	0	1	1
+s995312	v2	crowded	mixed	3	pass	1	1	exact	0.1160	0.2308				Burger;Doughnut;Onion	3	v2_repaired:3	seen_only	1	0	1
+s995317	v2	crowded	duplicates	3	pass	1	0	roundoff	0.1523	0.3183				Carrot;Pancake	2	v2_extra33:3	seen_only	1	0	1
+s995323	v2	sparse	sparse	4	pass	1	1	exact	0.0872	0.2058				Carrot;Cauliflower;Cookies;Strawberry	4	v1:1,v2_extra33:2,v2_repaired:1	seen_only	1	1	1
+s995324	v2	crowded	mixed	3	pass	1	1	exact	0.1324	0.1763				Breaded_Fish;Cauliflower;Tofu	3	v2_extra33:2,v2_repaired:1	seen_only	1	0	1
+s995327	v2	sparse	sparse	3	pass	1	0	roundoff	0.0616	0.1860				Apple;Broccoli;Melons	3	v2_extra33:1,v2_repaired:2	seen_only	0	0	1
+s995328	v2	crowded	mixed	2	pass	1	1	exact	0.1325	0.2036				Croissant;Melons	2	v2_extra33:1,v2_repaired:1	seen_only	1	0	1
+s995329	v2	crowded	duplicates	5	pass	1	0	roundoff	0.1400	0.2567				Broccoli;Lobster;Strawberry	3	v2_extra33:4,v2_repaired:1	seen_only	0	0	1
+s995332	v2	crowded	mixed	3	pass	1	1	exact	0.1535	0.2605				Cinnamon_Roll;Tofu;Waffle	3	v2_extra33:2,v2_repaired:1	seen_only	1	0	1
+s995334	v2	crowded	lookalike	3	pass	1	0	roundoff	0.1753	0.2834				Meatloaf;Sausages;Strawberry	3	v1:2,v2_extra33:1	seen_only	0	1	1
+s995335	v2	sparse	sparse	3	pass	1	1	exact	0.1021	0.2121				Carrot;Cookies;Sausages	3	v2_extra33:1,v2_repaired:2	seen_only	1	0	1
+s995336	v2	crowded	mixed	6	pass	1	1	exact	0.1463	0.2152				Cookies;Egg;Muffin;Onion;Salmon_Grill;Tofu	6	v2_extra33:2,v2_repaired:4	seen_only	1	0	1
+s995339	v2	sparse	sparse	6	pass	1	0	roundoff	0.1599	0.1906				Broccoli;Cookies;Melons;Muffin;Strawberry;Tofu	6	v1:1,v2_extra33:3,v2_repaired:2	seen_only	0	1	1
+s995340	v2	crowded	mixed	2	pass	1	1	exact	0.1516	0.2313				Cake;Doughnut	2	v1:1,v2_repaired:1	seen_only	0	1	1
+s995346	v2	crowded	lookalike	2	pass	1	1	exact	0.1440	0.2915				Broccoli;Waffle	2	v2_repaired:2	seen_only	0	0	1
+s995351	v2	sparse	sparse	3	pass	1	1	exact	0.1147	0.2249				Cake;Onion;Tofu	3	v1:1,v2_extra33:1,v2_repaired:1	seen_only	1	1	1
+s995354	v2	crowded	lookalike	4	pass	1	1	exact	0.1566	0.1794				Apple;Breaded_Fish;Melons;Strawberry	4	v2_extra33:3,v2_repaired:1	seen_only	0	0	1
+s995359	v2	sparse	sparse	4	pass	1	1	exact	0.1196	0.2319				Cauliflower;Cookies;Muffin;Salmon_Grill	4	v1:1,v2_extra33:2,v2_repaired:1	seen_only	1	1	1
+s995360	v2	crowded	mixed	6	pass	1	1	exact	0.1202	0.1837				Broccoli;Cinnamon_Roll;Cookies;Egg;Meatloaf;Onion	6	v2_extra33:3,v2_repaired:3	seen_only	1	0	1
+s995361	v2	crowded	duplicates	4	pass	1	1	exact	0.1952	0.3399				Cinnamon_Roll;Lobster	2	v2_extra33:3,v2_repaired:1	seen_only	1	0	1
+s995362	v2	crowded	lookalike	4	pass	1	1	exact	0.1435	0.2646				Broccoli;Burger;Cauliflower;Melons	4	v1:1,v2_extra33:2,v2_repaired:1	seen_only	1	1	1
+s995368	v2	crowded	mixed	2	pass	1	1	exact	0.1513	0.2385				Cauliflower;Meatloaf	2	v2_extra33:2	seen_only	1	0	1
+s995369	v2	crowded	duplicates	3	pass	1	1	exact	0.1629	0.2735				Muffin;Strawberry	2	v1:1,v2_extra33:2	seen_only	0	1	1

@@ -1,0 +1,41 @@
+{
+ "by_family_status": {
+  "fresh_only": 0,
+  "mixed": 4,
+  "seen_only": 114
+ },
+ "by_recipe": {
+  "v1": 57,
+  "v2": 61
+ },
+ "classes": {
+  "e2_only": 8,
+  "other": 1,
+  "pass": 118
+ },
+ "n_accepted": 127,
+ "n_both": 118,
+ "n_e2only": 8,
+ "n_failed": 9,
+ "n_strict": 98,
+ "ok": true,
+ "problems": [],
+ "render_gpu_hours": 26.97,
+ "sensor_variants": {
+  "v3b_high/T2": 118,
+  "v3b_high/lidar_params_differ": 0,
+  "v3b_high/lidar_params_equal": 118,
+  "v3b_high/stock": 118,
+  "v3b_nom/T2": 118,
+  "v3b_nom/lidar_params_differ": 0,
+  "v3b_nom/lidar_params_equal": 118,
+  "v3b_nom/stock": 118
+ },
+ "sha256": {
+  "e2_causes.json": "818b57a2bf2321352f9bca7ae19e4d2df16909b283b3a52dd41860b693bbb1df",
+  "train_plates_both.txt": "08fb92dc8e5448ee13ee463ed63e3d6fcd78156e5d95033a98d8373fbfe08e98",
+  "train_plates_e2only.txt": "e224dc6934f0abe7a8265cf1faea1318eed10e90391be3d63ab8cd187e90253c",
+  "train_plates_strict.txt": "0208b1538cd49383d245e320487a390236d4d60b9ac5872364a515b8ecbe4a4c",
+  "traincap_summary.json": "74260b9a557cda007958515f4c091e81350887552c60390a54e1e47b5675c63b"
+ }
+}

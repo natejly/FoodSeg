@@ -1,0 +1,109 @@
+2026-12-04 16:12:49 EST / 15:12:49 CST  controller start job 35740326 code d3e8e55d dry=0 interval=180s render tasks <= 12 throttle low 3; GPU-h: stop generation at 78, cancel renders at 88; hard exit 2026-12-05 13:42:44 CST
+2026-12-04 16:12:50 EST / 15:12:50 CST  self-test: sbatch works inside the controller job
+2026-12-04 16:12:52 EST / 15:12:52 CST  cycle: gen alive 1 acc 1 t2 0 dead 0 backlog 1 var_missing 0 | render R 0 PD 0 | post 0 | others waiting 0 | GPU-h 0.53
+2026-12-04 16:12:52 EST / 15:12:52 CST  render wave 1: array 35740336 of 1 tasks (throttle 1, nice 200)
+2026-12-04 16:28:00 EST / 15:28:00 CST  cycle: gen alive 1 acc 3 t2 0 dead 0 backlog 3 var_missing 0 | render R 1 PD 0 | post 0 | others waiting 0 | GPU-h 1.36
+2026-12-04 16:28:00 EST / 15:28:00 CST  render wave 2: array 35741343 of 1 tasks (throttle 1, nice 200)
+2026-12-04 16:31:02 EST / 15:31:02 CST  post chain (intermediate, 1 scans without variants, 8 shards, final=0): variants array 35741704;qa 35741705;lists 35741706 (last job of the chain: wait for it);
+2026-12-04 16:34:36 EST / 15:34:36 CST  render wave 3: array 35741966 of 1 tasks (throttle 1, nice 200)
+2026-12-04T16:39:11-05:00 rehearsal of the FINAL chain by hand (MAIN/traindev, before the hand-off); the controller will rerun it at the end
+2026-12-04 16:40:38 EST / 15:40:38 CST  render wave 4: array 35742423 of 1 tasks (throttle 1, nice 200)
+2026-12-04 16:43:39 EST / 15:43:39 CST  cycle: gen alive 1 acc 6 t2 2 dead 0 backlog 4 var_missing 0 | render R 1 PD 3 | post 0 | others waiting 0 | GPU-h 2.85
+2026-12-04 16:46:42 EST / 15:46:42 CST  render wave 5: array 35743042 of 1 tasks (throttle 1, nice 200)
+2026-12-04 16:52:55 EST / 15:52:55 CST  render wave 6: array 35743531 of 1 tasks (throttle 1, nice 200)
+2026-12-04 16:59:32 EST / 15:59:32 CST  cycle: gen alive 1 acc 12 t2 4 dead 0 backlog 8 var_missing 2 | render R 1 PD 5 | post 0 | others waiting 0 | GPU-h 4.54
+2026-12-04 16:59:32 EST / 15:59:32 CST  render wave 7: array 35743924 of 1 tasks (throttle 1, nice 200)
+2026-12-04 17:05:39 EST / 16:05:39 CST  render wave 8: array 35744989 of 2 tasks (throttle 2, nice 200)
+2026-12-04 17:08:44 EST / 16:08:44 CST  a GPU job of another track has waited 3 min for a GPU (not for its dependency): throttles lowered (render 3, generation 3)
+2026-12-04 17:08:44 EST / 16:08:44 CST  ArrayTaskThrottle of render array 35741343 set to 3
+2026-12-04 17:08:44 EST / 16:08:44 CST  ArrayTaskThrottle of render array 35741966 set to 3
+2026-12-04 17:08:44 EST / 16:08:44 CST  ArrayTaskThrottle of render array 35742423 set to 3
+2026-12-04 17:08:44 EST / 16:08:44 CST  ArrayTaskThrottle of render array 35743042 set to 3
+2026-12-04 17:08:44 EST / 16:08:44 CST  ArrayTaskThrottle of render array 35743531 set to 3
+2026-12-04 17:08:44 EST / 16:08:44 CST  ArrayTaskThrottle of render array 35743924 set to 3
+2026-12-04 17:08:44 EST / 16:08:44 CST  ArrayTaskThrottle of render array 35744989 set to 3
+2026-12-04 17:08:44 EST / 16:08:44 CST  ArrayTaskThrottle of the generation array 35737882 set to 3
+2026-12-04 17:11:45 EST / 16:11:45 CST  render wave 9: array 35745420 of 2 tasks (throttle 2, nice 200)
+2026-12-04 17:14:49 EST / 16:14:49 CST  cycle: gen alive 1 acc 18 t2 5 dead 0 backlog 13 var_missing 3 | render R 1 PD 10 | post 0 | others waiting 0 | GPU-h 7.17
+2026-12-04 17:17:50 EST / 16:17:50 CST  render wave 10: array 35745882 of 1 tasks (throttle 1, nice 200)
+2026-12-04 17:29:54 EST / 16:29:54 CST  cycle: gen alive 1 acc 20 t2 6 dead 0 backlog 14 var_missing 4 | render R 12 PD 0 | post 0 | others waiting 0 | GPU-h 9.13
+2026-12-04 17:32:55 EST / 16:32:55 CST  post chain (intermediate, 7 scans without variants, 8 shards, final=0): variants array 35747060;qa 35747061;lists 35747062 (last job of the chain: wait for it);
+2026-12-04 17:36:26 EST / 16:36:26 CST  no other track's GPU job waiting for 10 min: yield removed, throttles back (render 12, generation 6)
+2026-12-04 17:36:26 EST / 16:36:26 CST  ArrayTaskThrottle of the generation array 35737882 set to 6
+2026-12-04 17:45:31 EST / 16:45:31 CST  cycle: gen alive 1 acc 22 t2 20 dead 0 backlog 2 var_missing 10 | render R 11 PD 0 | post 0 | others waiting 0 | GPU-h 12.80
+2026-12-04 17:45:31 EST / 16:45:31 CST  post chain (intermediate, 10 scans without variants, 8 shards, final=0): variants array 35747833;qa 35747834;lists 35747835 (last job of the chain: wait for it);
+2026-12-04 18:01:28 EST / 17:01:28 CST  cycle: gen alive 1 acc 26 t2 24 dead 0 backlog 2 var_missing 4 | render R 3 PD 0 | post 0 | others waiting 0 | GPU-h 16.19
+2026-12-04 18:10:40 EST / 17:10:40 CST  post chain (intermediate, 6 scans without variants, 8 shards, final=0): variants array 35750028;qa 35750029;lists 35750030 (last job of the chain: wait for it);
+2026-12-04 18:17:15 EST / 17:17:15 CST  cycle: gen alive 1 acc 28 t2 26 dead 0 backlog 2 var_missing 0 | render R 2 PD 0 | post 0 | others waiting 1 | GPU-h 19.91
+2026-12-04 18:20:17 EST / 17:20:17 CST  a GPU job of another track has waited 3 min for a GPU (not for its dependency): throttles lowered (render 3, generation 3)
+2026-12-04 18:20:17 EST / 17:20:17 CST  ArrayTaskThrottle of the generation array 35737882 set to 3
+2026-12-04 18:29:23 EST / 17:29:23 CST  render wave 11: array 35751352 of 1 tasks (throttle 1, nice 200)
+2026-12-04 18:32:24 EST / 17:32:24 CST  cycle: gen alive 1 acc 31 t2 29 dead 0 backlog 2 var_missing 3 | render R 3 PD 0 | post 0 | others waiting 0 | GPU-h 21.49
+2026-12-04 18:35:26 EST / 17:35:26 CST  no other track's GPU job waiting for 10 min: yield removed, throttles back (render 12, generation 6)
+2026-12-04 18:35:26 EST / 17:35:26 CST  ArrayTaskThrottle of the generation array 35737882 set to 6
+2026-12-04 18:47:45 EST / 17:47:45 CST  cycle: gen alive 1 acc 34 t2 31 dead 0 backlog 3 var_missing 5 | render R 3 PD 0 | post 0 | others waiting 1 | GPU-h 23.18
+2026-12-04 18:50:47 EST / 17:50:47 CST  post chain (intermediate, 6 scans without variants, 8 shards, final=0): variants array 35753007;qa 35753008;lists 35753009 (last job of the chain: wait for it);
+2026-12-04 19:03:25 EST / 18:03:25 CST  cycle: gen alive 1 acc 37 t2 34 dead 0 backlog 3 var_missing 2 | render R 3 PD 0 | post 0 | others waiting 0 | GPU-h 25.08
+2026-12-04 19:18:36 EST / 18:18:36 CST  cycle: gen alive 1 acc 40 t2 38 dead 0 backlog 2 var_missing 6 | render R 3 PD 0 | post 0 | others waiting 0 | GPU-h 28.54
+2026-12-04 19:18:37 EST / 18:18:37 CST  post chain (intermediate, 6 scans without variants, 8 shards, final=0): variants array 35754963;qa 35754964;lists 35754965 (last job of the chain: wait for it);
+2026-12-04 19:34:23 EST / 18:34:23 CST  cycle: gen alive 1 acc 44 t2 40 dead 0 backlog 4 var_missing 2 | render R 3 PD 0 | post 0 | others waiting 1 | GPU-h 30.45
+2026-12-04 19:34:23 EST / 18:34:23 CST  a GPU job of another track has waited 3 min for a GPU (not for its dependency): throttles lowered (render 3, generation 3)
+2026-12-04 19:34:23 EST / 18:34:23 CST  ArrayTaskThrottle of the generation array 35737882 set to 3
+2026-12-04 19:34:23 EST / 18:34:23 CST  render wave 12: array 35755769 of 1 tasks (throttle 1, nice 200)
+2026-12-04 19:46:28 EST / 18:46:28 CST  post chain (intermediate, 6 scans without variants, 8 shards, final=0): variants array 35756446;qa 35756447;lists 35756448 (last job of the chain: wait for it);
+2026-12-04 19:50:01 EST / 18:50:01 CST  cycle: gen alive 1 acc 48 t2 46 dead 0 backlog 2 var_missing 2 | render R 4 PD 0 | post 2 | others waiting 0 | GPU-h 32.39
+2026-12-04 19:50:01 EST / 18:50:01 CST  no other track's GPU job waiting for 10 min: yield removed, throttles back (render 12, generation 6)
+2026-12-04 19:50:03 EST / 18:50:03 CST  ArrayTaskThrottle of the generation array 35737882 set to 6
+2026-12-04 20:05:13 EST / 19:05:13 CST  cycle: gen alive 1 acc 51 t2 48 dead 0 backlog 3 var_missing 4 | render R 3 PD 0 | post 0 | others waiting 0 | GPU-h 34.49
+2026-12-04 20:11:18 EST / 19:11:18 CST  render wave 13: array 35757994 of 1 tasks (throttle 1, nice 200)
+2026-12-04 20:11:18 EST / 19:11:18 CST  post chain (intermediate, 6 scans without variants, 8 shards, final=0): variants array 35757995;qa 35757996;lists 35757997 (last job of the chain: wait for it);
+2026-12-04 20:17:56 EST / 19:17:56 CST  render wave 14: array 35758403 of 1 tasks (throttle 1, nice 200)
+2026-12-04 20:20:57 EST / 19:20:57 CST  cycle: gen alive 1 acc 56 t2 51 dead 0 backlog 5 var_missing 1 | render R 3 PD 1 | post 0 | others waiting 0 | GPU-h 38.16
+2026-12-04 20:24:01 EST / 19:24:01 CST  render wave 15: array 35758767 of 2 tasks (throttle 2, nice 200)
+2026-12-04 20:30:03 EST / 19:30:03 CST  render wave 16: array 35759130 of 1 tasks (throttle 1, nice 200)
+2026-12-04 20:36:12 EST / 19:36:12 CST  cycle: gen alive 1 acc 62 t2 55 dead 0 backlog 7 var_missing 5 | render R 7 PD 0 | post 0 | others waiting 0 | GPU-h 40.28
+2026-12-04 20:39:24 EST / 19:39:24 CST  post chain (intermediate, 7 scans without variants, 8 shards, final=0): variants array 35759963;qa 35759964;lists 35759965 (last job of the chain: wait for it);
+2026-12-04 20:52:05 EST / 19:52:05 CST  cycle: gen alive 1 acc 70 t2 64 dead 0 backlog 6 var_missing 7 | render R 7 PD 0 | post 0 | others waiting 0 | GPU-h 43.07
+2026-12-04 20:52:05 EST / 19:52:05 CST  post chain (intermediate, 7 scans without variants, 8 shards, final=0): variants array 35761444;qa 35761445;lists 35761446 (last job of the chain: wait for it);
+2026-12-04 21:08:08 EST / 20:08:08 CST  cycle: gen alive 1 acc 73 t2 69 dead 0 backlog 4 var_missing 5 | render R 6 PD 0 | post 0 | others waiting 0 | GPU-h 45.76
+2026-12-04 21:11:11 EST / 20:11:11 CST  post chain (intermediate, 7 scans without variants, 8 shards, final=0): variants array 35765803;qa 35765805;lists 35765806 (last job of the chain: wait for it);
+2026-12-04 21:23:50 EST / 20:23:50 CST  cycle: gen alive 1 acc 78 t2 74 dead 0 backlog 4 var_missing 3 | render R 4 PD 0 | post 0 | others waiting 0 | GPU-h 50.54
+2026-12-04 21:33:26 EST / 20:33:26 CST  post chain (intermediate, 6 scans without variants, 8 shards, final=0): variants array 35768775;qa 35768776;lists 35768777 (last job of the chain: wait for it);
+2026-12-04 21:40:04 EST / 20:40:04 CST  cycle: gen alive 1 acc 81 t2 78 dead 0 backlog 3 var_missing 1 | render R 4 PD 0 | post 0 | others waiting 0 | GPU-h 52.73
+2026-12-04 21:52:14 EST / 20:52:14 CST  render wave 17: array 35770438 of 1 tasks (throttle 1, nice 200)
+2026-12-04 21:55:16 EST / 20:55:16 CST  cycle: gen alive 1 acc 86 t2 79 dead 0 backlog 7 var_missing 2 | render R 3 PD 1 | post 0 | others waiting 0 | GPU-h 54.56
+2026-12-04 21:58:18 EST / 20:58:18 CST  render wave 18: array 35770756 of 2 tasks (throttle 2, nice 200)
+2026-12-04 22:04:25 EST / 21:04:25 CST  render wave 19: array 35771198 of 1 tasks (throttle 1, nice 200)
+2026-12-04 22:10:30 EST / 21:10:30 CST  cycle: gen alive 1 acc 89 t2 83 dead 0 backlog 6 var_missing 6 | render R 7 PD 0 | post 0 | others waiting 0 | GPU-h 56.25
+2026-12-04 22:10:30 EST / 21:10:30 CST  post chain (intermediate, 6 scans without variants, 8 shards, final=0): variants array 35771597;qa 35771598;lists 35771599 (last job of the chain: wait for it);
+2026-12-04 22:23:14 EST / 21:23:14 CST  post chain (intermediate, 7 scans without variants, 8 shards, final=0): variants array 35772961;qa 35772962;lists 35772978 (last job of the chain: wait for it);
+2026-12-04 22:26:51 EST / 21:26:51 CST  cycle: gen alive 1 acc 93 t2 91 dead 0 backlog 2 var_missing 5 | render R 6 PD 0 | post 3 | others waiting 0 | GPU-h 61.39
+2026-12-04 22:42:02 EST / 21:42:02 CST  cycle: gen alive 1 acc 97 t2 93 dead 0 backlog 4 var_missing 5 | render R 4 PD 0 | post 0 | others waiting 0 | GPU-h 63.60
+2026-12-04 22:45:04 EST / 21:45:04 CST  post chain (intermediate, 6 scans without variants, 8 shards, final=0): variants array 35774375;qa 35774376;lists 35774377 (last job of the chain: wait for it);
+2026-12-04 22:51:50 EST / 21:51:50 CST  render wave 20: array 35774917 of 1 tasks (throttle 1, nice 200)
+2026-12-04 22:58:14 EST / 21:58:14 CST  cycle: gen alive 1 acc 102 t2 98 dead 0 backlog 4 var_missing 4 | render R 4 PD 0 | post 0 | others waiting 0 | GPU-h 65.73
+2026-12-04 23:07:21 EST / 22:07:21 CST  render wave 21: array 35776528 of 1 tasks (throttle 1, nice 200)
+2026-12-04 23:07:21 EST / 22:07:21 CST  post chain (intermediate, 6 scans without variants, 8 shards, final=0): variants array 35776529;qa 35776530;lists 35776531 (last job of the chain: wait for it);
+2026-12-04 23:13:56 EST / 22:13:56 CST  cycle: gen alive 1 acc 108 t2 102 dead 0 backlog 6 var_missing 2 | render R 5 PD 0 | post 0 | others waiting 0 | GPU-h 67.86
+2026-12-04 23:16:58 EST / 22:16:58 CST  render wave 22: array 35777218 of 1 tasks (throttle 1, nice 200)
+2026-12-04 23:23:04 EST / 22:23:04 CST  render wave 23: array 35777440 of 1 tasks (throttle 1, nice 200)
+2026-12-04 23:26:06 EST / 22:26:06 CST  post chain (intermediate, 7 scans without variants, 8 shards, final=0): variants array 35777594;qa 35777595;lists 35777596 (last job of the chain: wait for it);
+2026-12-04 23:29:39 EST / 22:29:39 CST  cycle: gen alive 1 acc 114 t2 107 dead 0 backlog 7 var_missing 0 | render R 7 PD 0 | post 2 | others waiting 0 | GPU-h 72.65
+2026-12-04 23:41:49 EST / 22:41:49 CST  post chain (intermediate, 6 scans without variants, 8 shards, final=0): variants array 35778744;qa 35778745;lists 35778746 (last job of the chain: wait for it);
+2026-12-04 23:45:25 EST / 22:45:25 CST  cycle: gen alive 1 acc 118 t2 114 dead 0 backlog 4 var_missing 1 | render R 6 PD 0 | post 2 | others waiting 0 | GPU-h 75.29
+2026-12-05 00:00:35 EST / 23:00:35 CST  cycle: gen alive 1 acc 124 t2 117 dead 0 backlog 7 var_missing 4 | render R 6 PD 0 | post 0 | others waiting 0 | GPU-h 77.86
+2026-12-05 00:03:37 EST / 23:03:37 CST  post chain (intermediate, 7 scans without variants, 8 shards, final=0): variants array 35780557;qa 35780558;lists 35780559 (last job of the chain: wait for it);
+2026-12-05 00:07:09 EST / 23:07:09 CST  GPU-hours 80.35 >= 78: generation stopped (STOP file; scenes in flight finish), renders continue until 88
+2026-12-05 00:16:18 EST / 23:16:18 CST  cycle: gen alive 1 acc 124 t2 124 dead 0 backlog 0 var_missing 4 | render R 3 PD 0 | post 0 | others waiting 0 | GPU-h 80.35
+2026-12-05 00:28:29 EST / 23:28:29 CST  render wave 24: array 35782705 of 1 tasks (throttle 1, nice 200)
+2026-12-05 00:31:32 EST / 23:31:32 CST  cycle: gen alive 1 acc 127 t2 124 dead 0 backlog 3 var_missing 4 | render R 1 PD 1 | post 0 | others waiting 0 | GPU-h 83.36
+2026-12-05 00:46:42 EST / 23:46:42 CST  cycle: gen alive 1 acc 127 t2 125 dead 0 backlog 2 var_missing 5 | render R 2 PD 0 | post 0 | others waiting 0 | GPU-h 83.96
+2026-12-05 00:52:46 EST / 23:52:46 CST  post chain (intermediate, 6 scans without variants, 8 shards, final=0): variants array 35784568;qa 35784569;lists 35784570 (last job of the chain: wait for it);
+2026-12-05 01:02:30 EST / 00:02:30 CST  cycle: gen alive 0 acc 127 t2 127 dead 0 backlog 0 var_missing 1 | render R 0 PD 0 | post 0 | others waiting 0 | GPU-h 84.28
+2026-12-05 01:05:33 EST / 00:05:33 CST  post chain (final #1, 16 shards, final=1): variants array 35785420;qa 35785422;e2cause 35785423;e2report 35785424;lists 35785425;e2only 35785426;joincheck 35785427;finalize 35785428 (last job of the final chain: wait for it);
+2026-12-05 01:18:14 EST / 00:18:14 CST  cycle: gen alive 0 acc 127 t2 127 dead 0 backlog 0 var_missing 0 | render R 0 PD 0 | post 0 | others waiting 0 | GPU-h 84.29
+2026-12-05 01:18:16 EST / 00:18:16 CST  post chain (final #2, 16 shards, final=1): variants array 35786078;qa 35786079;e2cause 35786095;e2report 35786096;lists 35786097;e2only 35786098;joincheck 35786099;finalize 35786100 (last job of the final chain: wait for it);
+2026-12-05 01:30:55 EST / 00:30:55 CST  post chain (final #3, 16 shards, final=1): variants array 35786927;qa 35786928;e2cause 35786929;e2report 35786930;lists 35786931;e2only 35786932;joincheck 35786933;finalize 35786934 (last job of the final chain: wait for it);
+2026-12-05 01:34:27 EST / 00:34:27 CST  cycle: gen alive 0 acc 127 t2 127 dead 0 backlog 0 var_missing 0 | render R 0 PD 0 | post 0 | others waiting 0 | GPU-h 84.29
+2026-12-05 01:43:33 EST / 00:43:33 CST  DONE: FINAL_CHECKS_FAILED 2026-12-05 01:43:33 EST / 2026-12-05 00:43:33 CST accepted=127 t2=127 dead=0 backlog=0 var_missing=0 qa_missing=0 both_pass=119 failed=8 pending=0 gpu_h=84.29 (gen 48.81, render 35.48)
+2026-12-05 01:43:33 EST / 00:43:33 CST  controller exit
