@@ -1,0 +1,508 @@
+{
+ "frozen": true,
+ "name": "voldial_frozen_A7",
+ "date": "2026-12-05",
+ "amendment": "A7 of docs/VOL_DIAL.md (planner), with the worker's reading directly under it; both committed before any TEST list, scan, cell or row was opened",
+ "commit_a1_to_a6": "6707290dbf508dfd8c846b13bab67afd6cd25617",
+ "commit_a1_to_a6_note": "the last commit of docs/VOL_DIAL.md before A7 (amendment A6, 2026-12-05 05:31 CST): the file at that commit holds A1 to A6",
+ "freeze_commit": "the commit that adds this file together with A7 (git log --diff-filter=A -- results/voldial/frozen.json); a commit cannot name itself, the hash is in STATUS_test.md and in COORDINATION.md",
+ "configs": [
+  {
+   "name": "run_T0",
+   "capture": "T0",
+   "knob": "stock",
+   "knobs": {},
+   "estimator": "stock"
+  },
+  {
+   "name": "run_T2",
+   "capture": "T2",
+   "knob": "stock",
+   "knobs": {},
+   "estimator": "stock"
+  },
+  {
+   "name": "run_T6",
+   "capture": "T6",
+   "knob": "stock",
+   "knobs": {},
+   "estimator": "stock"
+  }
+ ],
+ "configs_note": "the block that eval.voldial_common.load_frozen validates (name, capture, knob, knobs, estimator in stock / carve / plane / size_rule): it describes what the harness RUNS (the stock knob set at T0, T2 and T6, the stock run and the forced-carve run of every cell); it carries no claim. The arms of A7 are offline functions of the volume columns of one row and are defined under `arms`; the scorer reads them from there. The knob set of every arm is the stock one, so the TEST gate of the harness (stock cells on any capture) admits all cells.",
+ "knob_set": {
+  "name": "stock",
+  "overrides": {},
+  "resolved": {
+   "refine_order": "native order of the mask source",
+   "hidden_scale": 1.0,
+   "shell_scale": 1.0,
+   "margin_k": 1.0,
+   "margin_floor_mm": 1.0,
+   "vote_frac": 0.05
+  },
+  "reference": "docs/VOL_DIAL.md 0.3 and A2 item 12"
+ },
+ "set": {
+  "split_file": "results/voldial/easy_split_v2.tsv",
+  "split_rule": "A3: whole categories by sha256(category + 'easy-split-v2')",
+  "test_categories": [
+   "avocado",
+   "bagel",
+   "baked potato",
+   "bell pepper",
+   "cabbage",
+   "cauliflower",
+   "chicken wings",
+   "egg",
+   "lychee",
+   "shrimp",
+   "tomato"
+  ],
+  "n_test_categories": 11,
+  "n_test_objects": 28,
+  "n_test_scenes": 28,
+  "dev_scenes_added_after_the_freeze": [
+   "s998044",
+   "s998050",
+   "s998053",
+   "s998054",
+   "s998064"
+  ],
+  "forbidden_scenes": "s996000 to s997999 (never touched)"
+ },
+ "sensors": {
+  "ip": "iphone_v2",
+  "v3b": "lidar_v3b"
+ },
+ "mask_sources": {
+  "gt": {
+   "rungs": [
+    "B",
+    "P",
+    "NP"
+   ],
+   "primary_rung": "B",
+   "note": "ground-truth instance masks; P and NP are read-outs"
+  },
+  "sam": {
+   "rungs": [
+    "B"
+   ],
+   "note": "the chain's own masks (SAM 3 dump replayed through run_meal), labelled 'the pipeline as it runs'"
+  }
+ },
+ "arms": {
+  "C1": {
+   "label": "BL|w0.75",
+   "round2a_name": "blend|w0.75",
+   "role": "primary",
+   "captures": [
+    "T0"
+   ],
+   "knob": "stock",
+   "estimator": {
+    "kind": "log_blend",
+    "function": "eval.voldial_r2b.log_blend",
+    "a": {
+     "column": "v_plane",
+     "fallback": "v_stock"
+    },
+    "b": {
+     "column": "v_carve",
+     "fallback": "v_stock"
+    },
+    "w_a": 0.75,
+    "floor_ml": 1.0,
+    "formula": "exp(w ln max(a, floor) + (1 - w) ln max(b, floor)); w_a = 1 returns a unfloored"
+   },
+   "f7": null,
+   "text": "log V = 0.75 log F(V_plane) + 0.25 log F(V_carve), F(v) = max(v, 1 mL); V_plane = v_plane (plane closing with the underside correction) and V_carve = v_carve (the forced carve) of the same T0 scan, stock knob set"
+  },
+  "C2": {
+   "label": "plane|stock",
+   "role": "claim",
+   "captures": [
+    "T0"
+   ],
+   "knob": "stock",
+   "estimator": {
+    "kind": "plain",
+    "function": "eval.voldial_score.est_volume",
+    "est": "plane",
+    "column": "v_plane",
+    "fallback": "v_stock"
+   },
+   "f7": null,
+   "text": "plane closing at T0 (the planner's proposal before the owner's decision)"
+  },
+  "C3": {
+   "label": "BL|w0.5",
+   "round2a_name": "blend|w0.5",
+   "role": "claim",
+   "captures": [
+    "T0"
+   ],
+   "knob": "stock",
+   "estimator": {
+    "kind": "log_blend",
+    "function": "eval.voldial_r2b.log_blend",
+    "a": {
+     "column": "v_plane",
+     "fallback": "v_stock"
+    },
+    "b": {
+     "column": "v_carve",
+     "fallback": "v_stock"
+    },
+    "w_a": 0.5,
+    "floor_ml": 1.0,
+    "formula": "exp(w ln max(a, floor) + (1 - w) ln max(b, floor)); w_a = 1 returns a unfloored"
+   },
+   "f7": null,
+   "text": "the geometric mean of plane closing and the forced carve of the same T0 scan"
+  },
+  "C4": {
+   "label": "BS|on_carve|d8m8|w0.75",
+   "role": "claim",
+   "captures": [
+    "T0"
+   ],
+   "knob": "stock",
+   "estimator": {
+    "kind": "log_blend",
+    "function": "eval.voldial_r2b.log_blend",
+    "a": {
+     "column": "v_plane",
+     "fallback": "v_stock"
+    },
+    "b": {
+     "column": "h_on_carve_d8m8_ml",
+     "fallback": null
+    },
+    "w_a": 0.75,
+    "floor_ml": 1.0,
+    "formula": "exp(w ln max(a, floor) + (1 - w) ln max(b, floor)); w_a = 1 returns a unfloored"
+   },
+   "f7": {
+    "variant": "on_carve",
+    "d_px": 8,
+    "m_votes": 8,
+    "column": "h_on_carve_d8m8_ml",
+    "module": "eval.voldial_hull",
+    "raw_voxel_volume": true
+   },
+   "text": "blend of plane closing (v_plane of the same T0 scan, weight 0.75) with the F7 H_on_carve volume at d = 8 px, m = 8 votes (weight 0.25), the rule pick of round 2b at T0"
+  },
+  "C5": {
+   "label": "BS|only|d2m1|w0.75",
+   "role": "claim",
+   "captures": [
+    "T0"
+   ],
+   "knob": "stock",
+   "estimator": {
+    "kind": "log_blend",
+    "function": "eval.voldial_r2b.log_blend",
+    "a": {
+     "column": "v_plane",
+     "fallback": "v_stock"
+    },
+    "b": {
+     "column": "h_only_d2m1_ml",
+     "fallback": null
+    },
+    "w_a": 0.75,
+    "floor_ml": 1.0,
+    "formula": "exp(w ln max(a, floor) + (1 - w) ln max(b, floor)); w_a = 1 returns a unfloored"
+   },
+   "f7": {
+    "variant": "only",
+    "d_px": 2,
+    "m_votes": 1,
+    "column": "h_only_d2m1_ml",
+    "module": "eval.voldial_hull",
+    "raw_voxel_volume": true
+   },
+   "text": "blend of plane closing (v_plane of the same T0 scan, weight 0.75) with the F7 H_only volume at d = 2 px, m = 1 vote (weight 0.25), the rule pick of round 2b at T0"
+  },
+  "R0": {
+   "label": "stock|stock",
+   "role": "reference",
+   "captures": [
+    "T0",
+    "T2",
+    "T6"
+   ],
+   "knob": "stock",
+   "estimator": {
+    "kind": "plain",
+    "function": "eval.voldial_score.est_volume",
+    "est": "stock",
+    "column": "v_stock",
+    "fallback": null
+   },
+   "f7": null,
+   "text": "the shipped gate (the outcome of the declared procedure of 0.7 at T0), at T0, T2 and T6"
+  },
+  "R1": {
+   "label": "carve|stock",
+   "role": "reference",
+   "captures": [
+    "T0"
+   ],
+   "knob": "stock",
+   "estimator": {
+    "kind": "plain",
+    "function": "eval.voldial_score.est_volume",
+    "est": "carve",
+    "column": "v_carve",
+    "fallback": "v_stock"
+   },
+   "f7": null,
+   "text": "the forced carve at T0 (the stock volume where the scan has no forced-carve volume)"
+  },
+  "RO_plane": {
+   "label": "plane|stock",
+   "role": "readout",
+   "captures": [
+    "T2",
+    "T6"
+   ],
+   "knob": "stock",
+   "estimator": {
+    "kind": "plain",
+    "function": "eval.voldial_score.est_volume",
+    "est": "plane",
+    "column": "v_plane",
+    "fallback": "v_stock"
+   },
+   "f7": null,
+   "text": "read-out without a claim: plane closing at T2 and T6"
+  },
+  "RO_BL075": {
+   "label": "BL|w0.75",
+   "round2a_name": "blend|w0.75",
+   "role": "readout",
+   "captures": [
+    "T2",
+    "T6"
+   ],
+   "knob": "stock",
+   "estimator": {
+    "kind": "log_blend",
+    "function": "eval.voldial_r2b.log_blend",
+    "a": {
+     "column": "v_plane",
+     "fallback": "v_stock"
+    },
+    "b": {
+     "column": "v_carve",
+     "fallback": "v_stock"
+    },
+    "w_a": 0.75,
+    "floor_ml": 1.0,
+    "formula": "exp(w ln max(a, floor) + (1 - w) ln max(b, floor)); w_a = 1 returns a unfloored"
+   },
+   "f7": null,
+   "text": "read-out without a claim: the blend of C1 at T2 and T6"
+  }
+ },
+ "populations": {
+  "all": {
+   "definition": "all TEST items: split TEST, scored, n_gt = 1, finite v_stock (eval.voldial_score.prepare), per capture x sensor x rung x mask source",
+   "min_true_vol_ml": null
+  },
+  "ge20": {
+   "definition": "the same with true_vol_ml >= 20 mL",
+   "min_true_vol_ml": 20.0
+  }
+ },
+ "loss_rule": {
+  "source": "docs/VOL_DIAL.md 0.2, A1 items 2 and 3, A2 items 5 and 9; docs/VOL_DIAL_F7.md 0.2",
+  "not_scored_rows": "rows that are not scored, have n_gt != 1 or no finite v_stock are not in the population (counted, never imputed)",
+  "missing_carve_or_plane": "replaced by v_stock and counted (n_imputed_with_stock)",
+  "missing_f7": "an item without finite F7 volumes is dropped from ALL arms of its context (capture x sensor x rung x mask source) and counted",
+  "error_cells": "listed with the reason, never imputed; a group with more than 2 % error cells stops and is reported",
+  "sam_not_found": "counted (item recall), not in the error tables",
+  "replacement": "no scene is replaced; no item is removed because of its error"
+ },
+ "endpoints": {
+  "statistics": [
+   "n",
+   "n_scenes",
+   "n_categories",
+   "median_ape",
+   "signed_median",
+   "p90_ape",
+   "mean_ape"
+  ],
+  "per": [
+   "arm",
+   "capture",
+   "sensor",
+   "mask_source",
+   "rung",
+   "population"
+  ],
+  "ape": "100 |V - V_true| / V_true on the unfloored volumes",
+  "signed": "100 (V - V_true) / V_true",
+  "p90": "numpy percentile 90, linear interpolation",
+  "score": "the larger of the two sensors' median APE (ip, v3b)",
+  "intervals": {
+   "method": "95 % percentile bootstrap, categories as clusters, the draws made once per set of categories and shared by every arm, sensor and statistic",
+   "B": 10000,
+   "seed": 20261206,
+   "level": 0.95,
+   "module": "eval.voldial_stats"
+  },
+  "primary": {
+   "mask_source": "gt",
+   "rung": "B",
+   "population": "all",
+   "capture": "T0",
+   "arm": "C1"
+  }
+ },
+ "comparisons": [
+  {
+   "name": "C1-R0",
+   "a": "C1",
+   "b": "R0",
+   "capture": "T0",
+   "metric": "score_difference (score(a) - score(b), paired, same draws); per-sensor median differences as read-outs",
+   "primary": true
+  },
+  {
+   "name": "C1-C2",
+   "a": "C1",
+   "b": "C2",
+   "capture": "T0",
+   "metric": "score_difference (score(a) - score(b), paired, same draws); per-sensor median differences as read-outs",
+   "primary": false
+  },
+  {
+   "name": "C2-R0",
+   "a": "C2",
+   "b": "R0",
+   "capture": "T0",
+   "metric": "score_difference (score(a) - score(b), paired, same draws); per-sensor median differences as read-outs",
+   "primary": false
+  },
+  {
+   "name": "C3-C1",
+   "a": "C3",
+   "b": "C1",
+   "capture": "T0",
+   "metric": "score_difference (score(a) - score(b), paired, same draws); per-sensor median differences as read-outs",
+   "primary": false
+  },
+  {
+   "name": "C4-C1",
+   "a": "C4",
+   "b": "C1",
+   "capture": "T0",
+   "metric": "score_difference (score(a) - score(b), paired, same draws); per-sensor median differences as read-outs",
+   "primary": false
+  },
+  {
+   "name": "C5-C1",
+   "a": "C5",
+   "b": "C1",
+   "capture": "T0",
+   "metric": "score_difference (score(a) - score(b), paired, same draws); per-sensor median differences as read-outs",
+   "primary": false
+  }
+ ],
+ "guards": {
+  "G1": {
+   "definition": "the signed median within +-2 % under both sensors",
+   "signed_median_abs_max_pct": 2.0
+  },
+  "G2": {
+   "definition": "no category whose median APE under R0 (same capture, sensor, mask source, rung) was below 10 % may end above 15 % under the arm",
+   "reference_arm": "R0",
+   "below_pct": 10.0,
+   "above_pct": 15.0
+  },
+  "G3": {
+   "definition": "each of the four real item-scan cells not worse than the shipped gate by more than 2 points of APE against the weighed truth",
+   "max_excess_points": 2.0,
+   "where": "results/voldial/test/real_cells_arms.md"
+  },
+  "status": "printed for every arm on DEV and on TEST; overridden for the arms of A7 by the owner's decision (A7 item 3): no guard rejects an arm"
+ },
+ "statements": {
+  "a": {
+   "about": "C1, T0, rung B",
+   "arm": "C1",
+   "capture": "T0",
+   "rung": "B",
+   "populations": [
+    "all",
+    "ge20"
+   ],
+   "mask_sources": {
+    "gt": "target of 0.1",
+    "sam": "the pipeline as it runs"
+   },
+   "met": "score <= 5 % and |signed median| <= 2 % under both sensors",
+   "met_with_confidence": "met and the upper end of the interval of the score <= 5 %",
+   "not_met": "otherwise",
+   "median_max_pct": 5.0,
+   "signed_median_abs_max_pct": 2.0
+  },
+  "b": {
+   "about": "C1 against the shipped gate at the standard capture on held-out categories",
+   "a": "C1",
+   "b": "R0",
+   "capture": "T0",
+   "rung": "B",
+   "populations": [
+    "all",
+    "ge20"
+   ],
+   "mask_sources": [
+    "gt",
+    "sam"
+   ],
+   "wording": "C1 is better than the shipped gate at the standard capture on held-out categories",
+   "holds_if": "the upper end of the interval of score(C1) - score(R0) is below 0",
+   "primary_mask_source": "gt"
+  },
+  "c": {
+   "about": "C1 against C2",
+   "a": "C1",
+   "b": "C2",
+   "capture": "T0",
+   "rung": "B",
+   "c1_better_if": "the upper end of the interval of score(C1) - score(C2) is below 0",
+   "c2_better_if": "the lower end of that interval is above 0",
+   "otherwise": "no statement"
+  }
+ },
+ "real_cells": {
+  "source": "results/corrfit_real/real_cells.csv (rows n = all)",
+  "scans": {
+   "A": "20261017_212836",
+   "B": "20261017_213105"
+  },
+  "order": [
+   "A:kiwi",
+   "A:sweet potato",
+   "B:sweet potato",
+   "B:kiwi"
+  ],
+  "truth": "mass over handbook density, not a measured volume; development data, selects nothing",
+  "arms": [
+   "C1",
+   "C2",
+   "C3",
+   "C4",
+   "C5",
+   "R0",
+   "R1"
+  ]
+ },
+ "after_test": "nothing is chosen, changed or added after a TEST row is read (A7 item 4)"
+}
