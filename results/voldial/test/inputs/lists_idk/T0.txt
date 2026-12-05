@@ -1,0 +1,3 @@
+s998000	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/gen/scans/s998000
+s998021	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/gen/scans/s998021
+s998040	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/gen/scans/s998040

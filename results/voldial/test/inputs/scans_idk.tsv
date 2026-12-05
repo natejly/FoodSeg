@@ -1,0 +1,19 @@
+scene	scan_dir	capture	sensor	split	category	object
+s998000	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/gen/scans/s998000	T0	ip	DEV	apple	metafood3d_Apple_apple_3
+s998021	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/gen/scans/s998021	T0	ip	DEV	carrot	metafood3d_Carrot_new_carrot_3
+s998040	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/gen/scans/s998040	T0	ip	DEV	green bean	metafood3d_Green_Bean_new_green_bean_1
+s998000	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/var/v3b_nom/stock/s998000	T0	v3b	DEV	apple	metafood3d_Apple_apple_3
+s998021	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/var/v3b_nom/stock/s998021	T0	v3b	DEV	carrot	metafood3d_Carrot_new_carrot_3
+s998040	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/var/v3b_nom/stock/s998040	T0	v3b	DEV	green bean	metafood3d_Green_Bean_new_green_bean_1
+s998000	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/T2/scans/s998000	T2	ip	DEV	apple	metafood3d_Apple_apple_3
+s998021	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/T2/scans/s998021	T2	ip	DEV	carrot	metafood3d_Carrot_new_carrot_3
+s998040	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/T2/scans/s998040	T2	ip	DEV	green bean	metafood3d_Green_Bean_new_green_bean_1
+s998000	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/var/v3b_nom/T2/s998000	T2	v3b	DEV	apple	metafood3d_Apple_apple_3
+s998021	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/var/v3b_nom/T2/s998021	T2	v3b	DEV	carrot	metafood3d_Carrot_new_carrot_3
+s998040	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/var/v3b_nom/T2/s998040	T2	v3b	DEV	green bean	metafood3d_Green_Bean_new_green_bean_1
+s998000	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/T6/scans/s998000	T6	ip	DEV	apple	metafood3d_Apple_apple_3
+s998021	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/T6/scans/s998021	T6	ip	DEV	carrot	metafood3d_Carrot_new_carrot_3
+s998040	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/T6/scans/s998040	T6	ip	DEV	green bean	metafood3d_Green_Bean_new_green_bean_1
+s998000	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/var/v3b_nom/T6/s998000	T6	v3b	DEV	apple	metafood3d_Apple_apple_3
+s998021	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/var/v3b_nom/T6/s998021	T6	v3b	DEV	carrot	metafood3d_Carrot_new_carrot_3
+s998040	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/var/v3b_nom/T6/s998040	T6	v3b	DEV	green bean	metafood3d_Green_Bean_new_green_bean_1

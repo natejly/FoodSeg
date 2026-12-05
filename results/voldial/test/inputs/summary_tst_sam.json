@@ -1,0 +1,57 @@
+{
+ "set": "EASY",
+ "groups": {
+  "tst_sam_T0": {
+   "skipped_inapplicable": [],
+   "cells": 56,
+   "scans": 56,
+   "scenes": 28,
+   "categories": 11,
+   "objects": 28,
+   "rungs": [
+    "B"
+   ],
+   "knobs": [
+    "stock"
+   ],
+   "masks": "sam"
+  },
+  "tst_sam_T2": {
+   "skipped_inapplicable": [],
+   "cells": 56,
+   "scans": 56,
+   "scenes": 28,
+   "categories": 11,
+   "objects": 28,
+   "rungs": [
+    "B"
+   ],
+   "knobs": [
+    "stock"
+   ],
+   "masks": "sam"
+  },
+  "tst_sam_T6": {
+   "skipped_inapplicable": [],
+   "cells": 56,
+   "scans": 56,
+   "scenes": 28,
+   "categories": 11,
+   "objects": 28,
+   "rungs": [
+    "B"
+   ],
+   "knobs": [
+    "stock"
+   ],
+   "masks": "sam"
+  }
+ },
+ "n_cells": 168,
+ "test_gate": {
+  "frozen_sha256": "216ba49195b112ac77617d6157141b54c3b57e0cf5dae0f27115047675976442",
+  "allowed_knobs": [
+   "stock"
+  ]
+ }
+}

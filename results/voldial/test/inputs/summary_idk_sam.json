@@ -1,0 +1,52 @@
+{
+ "set": "EASY",
+ "groups": {
+  "idk_sam_T0": {
+   "skipped_inapplicable": [],
+   "cells": 6,
+   "scans": 6,
+   "scenes": 3,
+   "categories": 3,
+   "objects": 3,
+   "rungs": [
+    "B"
+   ],
+   "knobs": [
+    "stock"
+   ],
+   "masks": "sam"
+  },
+  "idk_sam_T2": {
+   "skipped_inapplicable": [],
+   "cells": 6,
+   "scans": 6,
+   "scenes": 3,
+   "categories": 3,
+   "objects": 3,
+   "rungs": [
+    "B"
+   ],
+   "knobs": [
+    "stock"
+   ],
+   "masks": "sam"
+  },
+  "idk_sam_T6": {
+   "skipped_inapplicable": [],
+   "cells": 6,
+   "scans": 6,
+   "scenes": 3,
+   "categories": 3,
+   "objects": 3,
+   "rungs": [
+    "B"
+   ],
+   "knobs": [
+    "stock"
+   ],
+   "masks": "sam"
+  }
+ },
+ "n_cells": 18,
+ "test_gate": null
+}

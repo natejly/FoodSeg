@@ -1,0 +1,24 @@
+{
+ "set": "EASY",
+ "groups": {
+  "idk_gt": {
+   "skipped_inapplicable": [],
+   "cells": 54,
+   "scans": 18,
+   "scenes": 3,
+   "categories": 3,
+   "objects": 3,
+   "rungs": [
+    "B",
+    "P",
+    "NP"
+   ],
+   "knobs": [
+    "stock"
+   ],
+   "masks": "gt"
+  }
+ },
+ "n_cells": 54,
+ "test_gate": null
+}

@@ -1,0 +1,16 @@
+{
+ "d": [
+  2,
+  8
+ ],
+ "m": [
+  1,
+  8
+ ],
+ "variants": [
+  "on_carve",
+  "only"
+ ],
+ "free": false,
+ "budget": false
+}

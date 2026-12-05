@@ -1,0 +1,232 @@
+{
+ "files": {
+  "tst_gt": {
+   "file": "/home/nate/Thesis/.claude/worktrees/state-of-work-and-fixes/results/voldial/test/inputs/cells_tst_gt.tsv",
+   "cells": 504,
+   "scenes": 28,
+   "cells_per_scene": {
+    "18": 28
+   },
+   "splits": {
+    "TEST": 504
+   },
+   "by_capture_sensor_rung_masks": {
+    "T0/ip/B/gt": 28,
+    "T0/ip/NP/gt": 28,
+    "T0/ip/P/gt": 28,
+    "T0/v3b/B/gt": 28,
+    "T0/v3b/NP/gt": 28,
+    "T0/v3b/P/gt": 28,
+    "T2/ip/B/gt": 28,
+    "T2/ip/NP/gt": 28,
+    "T2/ip/P/gt": 28,
+    "T2/v3b/B/gt": 28,
+    "T2/v3b/NP/gt": 28,
+    "T2/v3b/P/gt": 28,
+    "T6/ip/B/gt": 28,
+    "T6/ip/NP/gt": 28,
+    "T6/ip/P/gt": 28,
+    "T6/v3b/B/gt": 28,
+    "T6/v3b/NP/gt": 28,
+    "T6/v3b/P/gt": 28
+   },
+   "knobs": {
+    "stock": 504
+   },
+   "budget_flags": {
+    "0": 504
+   },
+   "unique_tags_per_scene": true,
+   "categories": 11
+  },
+  "tst_sam": {
+   "file": "/home/nate/Thesis/.claude/worktrees/state-of-work-and-fixes/results/voldial/test/inputs/cells_tst_sam.tsv",
+   "cells": 168,
+   "scenes": 28,
+   "cells_per_scene": {
+    "6": 28
+   },
+   "splits": {
+    "TEST": 168
+   },
+   "by_capture_sensor_rung_masks": {
+    "T0/ip/B/sam": 28,
+    "T0/v3b/B/sam": 28,
+    "T2/ip/B/sam": 28,
+    "T2/v3b/B/sam": 28,
+    "T6/ip/B/sam": 28,
+    "T6/v3b/B/sam": 28
+   },
+   "knobs": {
+    "stock": 168
+   },
+   "budget_flags": {
+    "0": 168
+   },
+   "unique_tags_per_scene": true,
+   "categories": 11,
+   "masks_src": [
+    "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/voldial/sam_dump_tst/T0",
+    "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/voldial/sam_dump_tst/T2",
+    "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/voldial/sam_dump_tst/T6"
+   ]
+  },
+  "dvn_gt": {
+   "file": "/home/nate/Thesis/.claude/worktrees/state-of-work-and-fixes/results/voldial/test/inputs/cells_dvn_gt.tsv",
+   "cells": 90,
+   "scenes": 5,
+   "cells_per_scene": {
+    "18": 5
+   },
+   "splits": {
+    "DEV": 90
+   },
+   "by_capture_sensor_rung_masks": {
+    "T0/ip/B/gt": 5,
+    "T0/ip/NP/gt": 5,
+    "T0/ip/P/gt": 5,
+    "T0/v3b/B/gt": 5,
+    "T0/v3b/NP/gt": 5,
+    "T0/v3b/P/gt": 5,
+    "T2/ip/B/gt": 5,
+    "T2/ip/NP/gt": 5,
+    "T2/ip/P/gt": 5,
+    "T2/v3b/B/gt": 5,
+    "T2/v3b/NP/gt": 5,
+    "T2/v3b/P/gt": 5,
+    "T6/ip/B/gt": 5,
+    "T6/ip/NP/gt": 5,
+    "T6/ip/P/gt": 5,
+    "T6/v3b/B/gt": 5,
+    "T6/v3b/NP/gt": 5,
+    "T6/v3b/P/gt": 5
+   },
+   "knobs": {
+    "stock": 90
+   },
+   "budget_flags": {
+    "0": 90
+   },
+   "unique_tags_per_scene": true
+  },
+  "dvn_sam": {
+   "file": "/home/nate/Thesis/.claude/worktrees/state-of-work-and-fixes/results/voldial/test/inputs/cells_dvn_sam.tsv",
+   "cells": 30,
+   "scenes": 5,
+   "cells_per_scene": {
+    "6": 5
+   },
+   "splits": {
+    "DEV": 30
+   },
+   "by_capture_sensor_rung_masks": {
+    "T0/ip/B/sam": 5,
+    "T0/v3b/B/sam": 5,
+    "T2/ip/B/sam": 5,
+    "T2/v3b/B/sam": 5,
+    "T6/ip/B/sam": 5,
+    "T6/v3b/B/sam": 5
+   },
+   "knobs": {
+    "stock": 30
+   },
+   "budget_flags": {
+    "0": 30
+   },
+   "unique_tags_per_scene": true,
+   "masks_src": [
+    "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/voldial/sam_dump_tst/T0",
+    "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/voldial/sam_dump_tst/T2",
+    "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/voldial/sam_dump_tst/T6"
+   ]
+  },
+  "idk_gt": {
+   "file": "/home/nate/Thesis/.claude/worktrees/state-of-work-and-fixes/results/voldial/test/inputs/cells_idk_gt.tsv",
+   "cells": 54,
+   "scenes": 3,
+   "cells_per_scene": {
+    "18": 3
+   },
+   "splits": {
+    "DEV": 54
+   },
+   "by_capture_sensor_rung_masks": {
+    "T0/ip/B/gt": 3,
+    "T0/ip/NP/gt": 3,
+    "T0/ip/P/gt": 3,
+    "T0/v3b/B/gt": 3,
+    "T0/v3b/NP/gt": 3,
+    "T0/v3b/P/gt": 3,
+    "T2/ip/B/gt": 3,
+    "T2/ip/NP/gt": 3,
+    "T2/ip/P/gt": 3,
+    "T2/v3b/B/gt": 3,
+    "T2/v3b/NP/gt": 3,
+    "T2/v3b/P/gt": 3,
+    "T6/ip/B/gt": 3,
+    "T6/ip/NP/gt": 3,
+    "T6/ip/P/gt": 3,
+    "T6/v3b/B/gt": 3,
+    "T6/v3b/NP/gt": 3,
+    "T6/v3b/P/gt": 3
+   },
+   "knobs": {
+    "stock": 54
+   },
+   "budget_flags": {
+    "0": 54
+   },
+   "unique_tags_per_scene": true
+  },
+  "idk_sam": {
+   "file": "/home/nate/Thesis/.claude/worktrees/state-of-work-and-fixes/results/voldial/test/inputs/cells_idk_sam.tsv",
+   "cells": 18,
+   "scenes": 3,
+   "cells_per_scene": {
+    "6": 3
+   },
+   "splits": {
+    "DEV": 18
+   },
+   "by_capture_sensor_rung_masks": {
+    "T0/ip/B/sam": 3,
+    "T0/v3b/B/sam": 3,
+    "T2/ip/B/sam": 3,
+    "T2/v3b/B/sam": 3,
+    "T6/ip/B/sam": 3,
+    "T6/v3b/B/sam": 3
+   },
+   "knobs": {
+    "stock": 18
+   },
+   "budget_flags": {
+    "0": 18
+   },
+   "unique_tags_per_scene": true,
+   "masks_src": [
+    "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/voldial/sam_dump/T0",
+    "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/voldial/sam_dump/T2",
+    "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/voldial/sam_dump/T6"
+   ]
+  }
+ },
+ "problems": [],
+ "no_dev_scene_in_a_test_file": true,
+ "no_test_scene_in_a_dev_file": true,
+ "test_scenes": 28,
+ "test_categories": 11,
+ "dvn_scenes": [
+  "s998044",
+  "s998050",
+  "s998053",
+  "s998054",
+  "s998064"
+ ],
+ "idk_scenes": [
+  "s998000",
+  "s998021",
+  "s998040"
+ ],
+ "tst_cells_total": 672,
+ "ok": true
+}

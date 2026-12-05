@@ -1,0 +1,100 @@
+{
+ "set": "EASY",
+ "groups": [
+  {
+   "name": "tst_gt",
+   "splits": [
+    "TEST"
+   ],
+   "captures": [
+    "T0",
+    "T2",
+    "T6"
+   ],
+   "sensors": [
+    "ip",
+    "v3b"
+   ],
+   "rungs": [
+    "B",
+    "P",
+    "NP"
+   ],
+   "masks": "gt",
+   "masks_src": "-",
+   "knobs": [
+    "stock"
+   ],
+   "budget": false
+  },
+  {
+   "name": "tst_sam_T0",
+   "splits": [
+    "TEST"
+   ],
+   "captures": [
+    "T0"
+   ],
+   "sensors": [
+    "ip",
+    "v3b"
+   ],
+   "rungs": [
+    "B"
+   ],
+   "masks": "sam",
+   "masks_src": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/voldial/sam_dump_tst/T0",
+   "dump_set": "EASY",
+   "knobs": [
+    "stock"
+   ],
+   "budget": false
+  },
+  {
+   "name": "tst_sam_T2",
+   "splits": [
+    "TEST"
+   ],
+   "captures": [
+    "T2"
+   ],
+   "sensors": [
+    "ip",
+    "v3b"
+   ],
+   "rungs": [
+    "B"
+   ],
+   "masks": "sam",
+   "masks_src": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/voldial/sam_dump_tst/T2",
+   "dump_set": "EASY",
+   "knobs": [
+    "stock"
+   ],
+   "budget": false
+  },
+  {
+   "name": "tst_sam_T6",
+   "splits": [
+    "TEST"
+   ],
+   "captures": [
+    "T6"
+   ],
+   "sensors": [
+    "ip",
+    "v3b"
+   ],
+   "rungs": [
+    "B"
+   ],
+   "masks": "sam",
+   "masks_src": "/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/voldial/sam_dump_tst/T6",
+   "dump_set": "EASY",
+   "knobs": [
+    "stock"
+   ],
+   "budget": false
+  }
+ ]
+}
