@@ -1,7 +1,7 @@
 """Fills the tables of the sealed-rows fragment (par_section.md) from switch_changes.csv (written by switch_table.py).
 usage (from the work directory): python results/par_blindscore/scripts/switch_fragment.py <template.md> <switch_changes.csv> <out.md>
 Markers in the template: {{A03}} (one table, the four percentile definitions side by side), {{A04}}, {{A25}} (one row per changed leaf).
-Every row listed has the sealed scorer's value equal to the official value (asserted); numbers are shown with 7 significant digits,
+Every row listed has the blind scorer's value equal to the official value (asserted); numbers are shown with 7 significant digits,
 the CSV holds them with 10.
 """
 import csv
@@ -31,7 +31,7 @@ def table_a03():
             if r["register"] == reg and r["switch"] == sw:
                 by.setdefault(r["quantity"], {})["official"] = r["official"]
                 by.setdefault(r["quantity"], {})[name] = r["alternative"]
-    L = ["| 90th percentile of the strict APE | sealed scorer = official (linear) | ALTERNATIVE lower | ALTERNATIVE higher | ALTERNATIVE nearest | ALTERNATIVE midpoint |",
+    L = ["| 90th percentile of the strict APE | blind scorer = official (linear) | ALTERNATIVE lower | ALTERNATIVE higher | ALTERNATIVE nearest | ALTERNATIVE midpoint |",
          "|---|---|---|---|---|---|"]
     for q in sorted(by):
         d = by[q]
@@ -40,7 +40,7 @@ def table_a03():
 
 
 def table_single(reg):
-    L = ["| quantity | sealed scorer = official | ALTERNATIVE |", "|---|---|---|"]
+    L = ["| quantity | blind scorer = official | ALTERNATIVE |", "|---|---|---|"]
     for r in leaf_rows:
         if r["register"] == reg:
             L.append(f"| {r['quantity']} | {f7(r['official'])} | {f7(r['alternative'])} |")

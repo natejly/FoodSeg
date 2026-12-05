@@ -288,7 +288,7 @@ Exit status 2 means a data assertion failed and nothing was scored (read the mes
 
 ### 11.1 Result
 
-The rows are those of the sealed CONFIRM run, published in commit `8e9187b6` of the branch `worktree-state-of-work-and-fixes` (roots main, v3b_nom, v3b_high, e2only, s9). The main root has 285 plate scenes and 1209 scored GT items (N >= 100). The scorer was the one of the validation freeze, byte for byte (sha256 `e2403e7753ea2ce21ed2c7ab654e38edef7ff431e2081e432223436a46c64d5e`, commit `2fb09bc9`), with the committed defaults. Its output was frozen in commit `a6d4d3d28fd2d609eef17ffc50debf754965e6aa` (committed 2026-12-04T20:11:29-06:00 = 2026-12-05 02:11:29 UTC; the official main summary was exported after this commit). The official main summary matches on every leaf: **EXACT 1227, MC 0, DIFFERENT 0**, leaf coverage 1227 - 1227 - 0 = 0. The labels H1, H2, H3a, H4, H5 SUPPORTED, H3b NO HARM, no harm flag, ship FROZEN1, are the sealed scorer's and the official ones. No alternative reading of the register changes any of them. The two sets of DIFFERENT values are in the S9 row of the published table (2 leaves) and in the exploratory E2-only root (6 leaves); both are draw or cluster conventions that the text leaves open (11.5). The masks-first rows (family M) were not published: not run (11.9).
+The rows are those of the sealed CONFIRM run, published in commit `8e9187b6` of the branch `worktree-state-of-work-and-fixes` (roots main, v3b_nom, v3b_high, e2only, s9). The main root has 285 plate scenes and 1209 scored GT items (N >= 100). The scorer was the one of the validation freeze, byte for byte (sha256 `e2403e7753ea2ce21ed2c7ab654e38edef7ff431e2081e432223436a46c64d5e`, commit `2fb09bc9`), with the committed defaults. Its output was frozen in commit `a6d4d3d28fd2d609eef17ffc50debf754965e6aa` (committed 2026-12-04T20:11:29-06:00 = 2026-12-05 02:11:29 UTC; the official main summary was exported after this commit). The official main summary matches on every leaf: **EXACT 1227, MC 0, DIFFERENT 0**, leaf coverage 1227 - 1227 - 0 = 0. The labels H1, H2, H3a, H4, H5 SUPPORTED, H3b NO HARM, no harm flag, ship FROZEN1, are the blind scorer's and the official ones. No alternative reading of the register changes any of them. The two sets of DIFFERENT values are in the S9 row of the published table (2 leaves) and in the exploratory E2-only root (6 leaves); both are draw or cluster conventions that the text leaves open (11.5). The masks-first rows (family M) were not published: not run (11.9).
 
 ### 11.2 Inputs and blindness record
 
@@ -329,7 +329,7 @@ Main root: 1198 numbers (1198 EXACT) and 29 labels / flags (29 EXACT); the large
 
 None in the main root. Eight leaves elsewhere:
 
-| leaf | official | sealed scorer | class |
+| leaf | official | blind scorer | class |
 |---|---|---|---|
 | S9 difference (excluded minus included) low, high | -3.752149084463203, 8.139182670652488 | -3.8600074176038177, 7.847957714832204 | (b) |
 | e2only NAM8 `median_signed_found` low, high | 3.740568230734076, 23.379540989300672 | 2.8902287616112576, 23.260324282713075 | (b) |

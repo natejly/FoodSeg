@@ -1,5 +1,7 @@
 ### Blind second scorer on the sealed rows
 
+In this section "official" means the sealed scorer of this document (its values are those of `summary.json` and the published tables), and "blind scorer" means PAR's second scorer, written from the pre-registration text alone.
+
 #### Freeze and what was opened
 
 A second scorer (`pipeline/eval/par_blindscore.py`, sha256 `e2403e7753ea2ce21ed2c7ab654e38edef7ff431e2081e432223436a46c64d5e`, written from `docs/CONFIRM_PREREG.md` alone) scored the published rows of the sealed run first. Its output was frozen by commit `a6d4d3d28fd2d609eef17ffc50debf754965e6aa` on branch `par-tracks`, committed 2026-12-04 20:11:29 -06:00 (2026-12-05 02:11:29 UTC). The commit message says that it was written before any official summary of `results/confirm` was opened.
@@ -23,7 +25,7 @@ All sets are plate scenes. The main root has 285 scenes and 1209 scored GT items
 | S10 e2only root, committed defaults (22 scenes, 91 items, exploratory) | `e2only/summary.json` | 1221 | not available | 6 | 1227 | 1227 | 0 | 0 |
 | S10 e2only root, `--found-only-clusters nonempty` (scorer of commit `978f758dee183b7daedf7bee90d703bd9bf57820`) | `e2only/summary.json` | 1227 | not available | 0 | 1227 | 1227 | 0 | 0 |
 
-Main root: 1198 numbers and 29 labels or flags. The largest absolute difference among the EXACT numbers is 1.56e-17. The interval ends and p-values equal the official ones to 1e-9, so the bootstrap draws the same resamples. The labels H1, H2, H3a, H4 and H5 are SUPPORTED, H3b is NO HARM, the harm flags are empty, the ship decision is FROZEN1; the sealed scorer's values equal the official ones.
+Main root: 1198 numbers and 29 labels or flags. The largest absolute difference among the EXACT numbers is 1.56e-17. The interval ends and p-values equal the official ones to 1e-9, so the bootstrap draws the same resamples. The labels H1, H2, H3a, H4 and H5 are SUPPORTED, H3b is NO HARM, the harm flags are empty, the ship decision is FROZEN1; the blind scorer's values equal the official ones.
 
 The bound of the bootstrap noise (21 seeds) covers the main root only, so the published tables and the e2only root have no "within bootstrap noise" class.
 
@@ -33,7 +35,7 @@ Not compared leaf by leaf: the official summaries of v3b_nom (349 leaves), v3b_h
 
 Classes: (a) bug of the blind code; (b) two readings of the text; (c) no reading of the text gives the official number. There is no DIFFERENT in the main root.
 
-| quantity | official | sealed scorer (committed default) | class |
+| quantity | official | blind scorer (committed default) | class |
 |---|---|---|---|
 | S9, excluded minus included, interval low end | -3.752149084463203 | -3.8600074176038177 | (b) |
 | S9, excluded minus included, interval high end | 8.139182670652488 | 7.847957714832204 | (b) |
@@ -44,13 +46,13 @@ Classes: (a) bug of the blind code; (b) two readings of the text; (c) no reading
 | e2only, NAM8, name accuracy among found items (price), low end | 0.12790079168728352 | 0.13131313131313133 | (b) and (a) |
 | e2only, NAM8, name accuracy among found items (price), high end | 0.30928448699067246 | 0.3076923076923077 | (b) and (a) |
 
-S9. The point estimate (3.2608764110098925) and both single-set intervals are EXACT. The text says only that BASE on the excluded scenes is "compared (median APE, CI)" with BASE on the included scenes; it fixes no draw order for two disjoint scene sets. Reading used by the sealed scorer: one generator `default_rng(0)`, first the draw of the S9 set, then the draw of the included set. Reading the official interval follows: one generator, replicate by replicate first the draw of the included set, then the draw of the S9 set; it reproduces both interval ends with difference 0. The committed order and five other draw orders do not reproduce them (`results/par_blindscore/sealed/s9_draw_check.txt`). Over 21 seeds the sealed scorer's two-set interval ends spread over [-3.95, -3.62] and [7.64, 9.18]; the official ends lie inside both ranges.
+S9. The point estimate (3.2608764110098925) and both single-set intervals are EXACT. The text says only that BASE on the excluded scenes is "compared (median APE, CI)" with BASE on the included scenes; it fixes no draw order for two disjoint scene sets. Reading used by the blind scorer: one generator `default_rng(0)`, first the draw of the S9 set, then the draw of the included set. Reading the official interval follows: one generator, replicate by replicate first the draw of the included set, then the draw of the S9 set; it reproduces both interval ends with difference 0. The committed order and five other draw orders do not reproduce them (`results/par_blindscore/sealed/s9_draw_check.txt`). Over 21 seeds the blind scorer's two-set interval ends spread over [-3.95, -3.62] and [7.64, 9.18]; the official ends lie inside both ranges.
 
-e2only, A09. The arm NAM8 has one scene with no found item (both items missed); no other (arm, scene) cell of any sealed root is like that. A09 asks whether the clusters of a found-only statistic are all scenes (sealed scorer's default) or the scenes that hold a unit. The official intervals follow the second reading: with the committed switch the two median leaves become EXACT. For the four ratio leaves (name accuracy among found items) the committed switch did not apply the second reading, because a missed item entered the ratio as a unit with denominator 0. That is a bug of the blind code in the switch (class (a)). It was fixed in commit `978f758dee183b7daedf7bee90d703bd9bf57820`, after the freeze, with the frozen outputs kept; the default outputs of the main and e2only roots are unchanged by the fix (records and summary equal to the frozen ones). A plain numpy recomputation (`results/par_blindscore/sealed_e2only/a09_ratio_check.txt`) with the 21 scenes that hold a found item reproduces the four official ends with difference 0. With the fix and the switch the e2only root is EXACT on 1227 of 1227 leaves.
+e2only, A09. The arm NAM8 has one scene with no found item (both items missed); no other (arm, scene) cell of any sealed root is like that. A09 asks whether the clusters of a found-only statistic are all scenes (the blind scorer's default) or the scenes that hold a unit. The official intervals follow the second reading: with the committed switch the two median leaves become EXACT. For the four ratio leaves (name accuracy among found items) the committed switch did not apply the second reading, because a missed item entered the ratio as a unit with denominator 0. That is a bug of the blind code in the switch (class (a)). It was fixed in commit `978f758dee183b7daedf7bee90d703bd9bf57820`, after the freeze, with the frozen outputs kept; the default outputs of the main and e2only roots are unchanged by the fix (records and summary equal to the frozen ones). A plain numpy recomputation (`results/par_blindscore/sealed_e2only/a09_ratio_check.txt`) with the 21 scenes that hold a found item reproduces the four official ends with difference 0. With the fix and the switch the e2only root is EXACT on 1227 of 1227 leaves.
 
 #### Alternative readings of the register: switch table
 
-Each line is one run of the same scorer on the same roots (main root with the variant roots and S9) with one switch changed. Values marked ALTERNATIVE are not the sealed scorer's values. In every row below the sealed scorer's value equals the official value. The full list, with the secondary quantities that the official main summary does not report (counted per alternative), is `results/par_blindscore/sealed/switch_table.md` and `switch_changes.csv`.
+Each line is one run of the blind scorer on the same roots (main root with the variant roots and S9) with one switch changed. Values marked ALTERNATIVE are not the blind scorer's default values. In every row below the blind scorer's default value equals the official value. The full list, with the secondary quantities that the official main summary does not report (counted per alternative), is `results/par_blindscore/sealed/switch_table.md` and `switch_changes.csv`.
 
 | register | alternative reading (switch) | official leaves changed | hypothesis label, harm flag or ship decision | what the sealed rows say |
 |---|---|---|---|---|
@@ -70,7 +72,7 @@ Each line is one run of the same scorer on the same roots (main root with the va
 
 A03, the percentile definition. The 1209 scored items put the 90th percentile at position 1087.2 (linear) or 1087.5 (midpoint). The sealed rows separate the definitions. Values of the 90th percentile of the strict APE, per arm:
 
-| 90th percentile of the strict APE | sealed scorer = official (linear) | ALTERNATIVE lower | ALTERNATIVE higher | ALTERNATIVE nearest | ALTERNATIVE midpoint |
+| 90th percentile of the strict APE | blind scorer = official (linear) | ALTERNATIVE lower | ALTERNATIVE higher | ALTERNATIVE nearest | ALTERNATIVE midpoint |
 |---|---|---|---|---|---|
 | BASE | 100.0482 | 100 | 100.2411 | 100 | 100.1205 |
 | CAP | 83.24502 | 83.1048 | 83.80592 | 83.1048 | 83.45536 |
@@ -84,7 +86,7 @@ A03, the percentile definition. The 1209 scored items put the 90th percentile at
 
 A04, RNRI as the mean of per-scene shares (every changed leaf; labels H3a and H4 stay SUPPORTED):
 
-| quantity | sealed scorer = official | ALTERNATIVE |
+| quantity | blind scorer = official | ALTERNATIVE |
 |---|---|---|
 | abs BASE rnri_exact point | 0.1472291 | 0.1468003 |
 | abs BASE rnri_exact lo | 0.1230514 | 0.1227308 |
@@ -192,7 +194,7 @@ A04, RNRI as the mean of per-scene shares (every changed leaf; labels H3a and H4
 
 A25, clusters of an item subset are all scenes (every changed leaf):
 
-| quantity | sealed scorer = official | ALTERNATIVE |
+| quantity | blind scorer = official | ALTERNATIVE |
 |---|---|---|
 | sens S3_fresh_families FROZEN1 hi | 24.3246 | 24.46357 |
 | sens S3_fresh_families paired lo | -6.415333 | -6.409887 |
@@ -229,7 +231,7 @@ Entries without a switch (one line each; a figure comes from `results/par_blinds
 | A12 | the official runtime is the median per scene (EXACT, all 9 arms); the mean has no official counterpart |
 | A13 | see S9 above: an unpaired, independent resampling reproduces the official interval exactly once the draw order of the two sets is that of the official run |
 | A14 | no scene of v3b_nom or v3b_high lacks BASE or FROZEN1 (285 scenes each): not decidable |
-| A15 | the main root has N = 285. The e2only root has N = 22: official H1 INCONCLUSIVE, H2, H4 and H5 NOT SHOWN; the sealed scorer's labels equal them, which is the reading "for H1 only" |
+| A15 | the main root has N = 285. The e2only root has N = 22: official H1 INCONCLUSIVE, H2, H4 and H5 NOT SHOWN; the blind scorer's labels equal them, which is the reading "for H1 only" |
 | A17 | the ship decision is FROZEN1 by the H1 rule, not by the component rule: not decidable |
 | A18 | draw convention of the bootstrap: confirmed, all interval ends and p-values of the main root are EXACT |
 | A19 | no crash cell in any sealed root (`crash_rows.csv` holds only its header): not decidable |
@@ -242,4 +244,4 @@ Entries without a switch (one line each; a figure comes from `results/par_blinds
 
 #### Answer
 
-No alternative reading changes a hypothesis label, a harm flag or the ship decision: in all 16 runs on the main root the labels H1 to H5 and H3b, the harm flags and criteria of FROZEN1, CAP and SEG, and the ship decision FROZEN1 equal the sealed scorer's.
+No alternative reading changes a hypothesis label, a harm flag or the ship decision: in all 16 runs on the main root the labels H1 to H5 and H3b, the harm flags and criteria of FROZEN1, CAP and SEG, and the ship decision FROZEN1 equal those of the blind scorer's default run, which equal the official ones.
