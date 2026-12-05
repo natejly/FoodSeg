@@ -1,0 +1,163 @@
+{
+ "identity": [
+  {
+   "capture": "T0",
+   "rung": "B",
+   "set": "all46",
+   "n": 92,
+   "v_carve_vs_b2_v_final": 0.0,
+   "truth_vs_b2_gt": 0.0,
+   "budget_check_sum": 4.263256414560601e-14,
+   "O_hid1_error_vs_rest": 7.283063041541027e-14,
+   "O_hid2_error_vs_rest": 7.815970093361102e-14,
+   "ok": true
+  },
+  {
+   "capture": "T0",
+   "rung": "B",
+   "set": "without6",
+   "n": 80,
+   "v_carve_vs_b2_v_final": 0.0,
+   "truth_vs_b2_gt": 0.0,
+   "budget_check_sum": 4.263256414560601e-14,
+   "O_hid1_error_vs_rest": 7.283063041541027e-14,
+   "O_hid2_error_vs_rest": 7.815970093361102e-14,
+   "ok": true
+  },
+  {
+   "capture": "T2",
+   "rung": "B",
+   "set": "all46",
+   "n": 92,
+   "v_carve_vs_b2_v_final": 0.0,
+   "truth_vs_b2_gt": 0.0,
+   "budget_check_sum": 6.217248937900878e-14,
+   "O_hid1_error_vs_rest": 1.2079226507921703e-13,
+   "O_hid2_error_vs_rest": 1.1438072711200675e-13,
+   "ok": true
+  },
+  {
+   "capture": "T2",
+   "rung": "B",
+   "set": "without6",
+   "n": 80,
+   "v_carve_vs_b2_v_final": 0.0,
+   "truth_vs_b2_gt": 0.0,
+   "budget_check_sum": 5.684341886080803e-14,
+   "O_hid1_error_vs_rest": 1.2079226507921703e-13,
+   "O_hid2_error_vs_rest": 1.1438072711200675e-13,
+   "ok": true
+  },
+  {
+   "capture": "T6",
+   "rung": "B",
+   "set": "all46",
+   "n": 92,
+   "v_carve_vs_b2_v_final": 0.0,
+   "truth_vs_b2_gt": 0.0,
+   "budget_check_sum": 7.105427357601003e-14,
+   "O_hid1_error_vs_rest": 8.526512829121202e-14,
+   "O_hid2_error_vs_rest": 7.283063041541027e-14,
+   "ok": true
+  },
+  {
+   "capture": "T6",
+   "rung": "B",
+   "set": "without6",
+   "n": 80,
+   "v_carve_vs_b2_v_final": 0.0,
+   "truth_vs_b2_gt": 0.0,
+   "budget_check_sum": 6.394884621840903e-14,
+   "O_hid1_error_vs_rest": 7.105427357601002e-14,
+   "O_hid2_error_vs_rest": 7.016609515630989e-14,
+   "ok": true
+  },
+  {
+   "capture": "T0",
+   "rung": "NP",
+   "set": "all46",
+   "n": 92,
+   "v_carve_vs_b2_v_final": 0.0,
+   "truth_vs_b2_gt": 0.0,
+   "budget_check_sum": 5.684341886080803e-14,
+   "O_hid1_error_vs_rest": 9.237055564881302e-14,
+   "O_hid2_error_vs_rest": 8.393286066166183e-14,
+   "ok": true
+  },
+  {
+   "capture": "T0",
+   "rung": "NP",
+   "set": "without6",
+   "n": 80,
+   "v_carve_vs_b2_v_final": 0.0,
+   "truth_vs_b2_gt": 0.0,
+   "budget_check_sum": 5.684341886080803e-14,
+   "O_hid1_error_vs_rest": 5.1514348342607263e-14,
+   "O_hid2_error_vs_rest": 5.0182080713057076e-14,
+   "ok": true
+  },
+  {
+   "capture": "T2",
+   "rung": "NP",
+   "set": "all46",
+   "n": 92,
+   "v_carve_vs_b2_v_final": 0.0,
+   "truth_vs_b2_gt": 0.0,
+   "budget_check_sum": 4.973799150320701e-14,
+   "O_hid1_error_vs_rest": 6.750155989720952e-14,
+   "O_hid2_error_vs_rest": 7.105427357601002e-14,
+   "ok": true
+  },
+  {
+   "capture": "T2",
+   "rung": "NP",
+   "set": "without6",
+   "n": 80,
+   "v_carve_vs_b2_v_final": 0.0,
+   "truth_vs_b2_gt": 0.0,
+   "budget_check_sum": 4.973799150320701e-14,
+   "O_hid1_error_vs_rest": 6.750155989720952e-14,
+   "O_hid2_error_vs_rest": 7.105427357601002e-14,
+   "ok": true
+  },
+  {
+   "capture": "T6",
+   "rung": "NP",
+   "set": "all46",
+   "n": 92,
+   "v_carve_vs_b2_v_final": 0.0,
+   "truth_vs_b2_gt": 0.0,
+   "budget_check_sum": 4.263256414560601e-14,
+   "O_hid1_error_vs_rest": 6.927791673660977e-14,
+   "O_hid2_error_vs_rest": 7.460698725481052e-14,
+   "ok": true
+  },
+  {
+   "capture": "T6",
+   "rung": "NP",
+   "set": "without6",
+   "n": 80,
+   "v_carve_vs_b2_v_final": 0.0,
+   "truth_vs_b2_gt": 0.0,
+   "budget_check_sum": 3.3750779948604765e-14,
+   "O_hid1_error_vs_rest": 6.927791673660977e-14,
+   "O_hid2_error_vs_rest": 7.394085344003543e-14,
+   "ok": true
+  }
+ ],
+ "reproduction": {
+  "max_abs_diff": 7.105427357601002e-15,
+  "per_row": {
+   "all:plane|stock": 4.440892098500626e-16,
+   "all:blend|w0.75": 1.7763568394002505e-15,
+   "all:stock|stock": 7.105427357601002e-15,
+   "all:carve|stock": 7.105427357601002e-15,
+   "ge20:plane|stock": 4.440892098500626e-16,
+   "ge20:blend|w0.75": 3.552713678800501e-15,
+   "ge20:stock|stock": 1.7763568394002505e-15,
+   "ge20:carve|stock": 1.7763568394002505e-15
+  },
+  "atol": 1e-09,
+  "ok": true
+ }
+}
