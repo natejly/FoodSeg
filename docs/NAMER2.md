@@ -157,4 +157,6 @@ The rows that disagree in (d) are rows where ORN_T2's own name is not the true n
 * Three dated amendments (A1 tolerance for one-ulp fallback rows, A2 quote in an enum entry, A3 row rule detail), each written before any arm was scored.
 * The first outputs of every arm were looked at only as a sanity check (a handful of records: names are food names or "none of these", counts and tokens as estimated); N1, X1 and N5 were seen from the running job, X2 and N1 were complete when the check was made.
 * A worker agent smoke-tested `namer2_api.py run` once against the real tree without knowing that a plan file existed: the tool read the key file into process memory as designed, no request was sent (the batch failed before any call), nothing was printed or cached, spend 0; the stray lock file was removed.
+* Wording of 0.9: "five crops in one user message after the instructions": there are no separate instructions; the user message of a paid call is the five crops followed by the prompt text of 0.4 (the order of the A5 call), the Responses request has no `instructions` field.
+* The paid records of the free arm N3 hold the free names in `names` and no `choice`; the scorer takes the first name (A3).
 * The train development set has no frozen table yet: its arms and its identity wait (STATUS.md lists the commands).
