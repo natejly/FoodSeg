@@ -442,6 +442,8 @@ def stage_hold(w: World, out: Path, B: int, check_git: bool = True, repo: Path =
         _fail("the HOLD stage has run (its output exists): it runs once (A4 (3))")
     if w.hold is None:
         _fail("the HOLD rows were not loaded (load the world with keep_hold)")
+    if len(w.hold) == 0:
+        _fail("there is no usable HOLD item among the rows: nothing to score")
     sel = _load(out / "selection.json")
     if verify:
         verify_selection(sel, w, B)

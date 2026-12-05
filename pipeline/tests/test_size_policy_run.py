@@ -479,6 +479,9 @@ def test_the_hold_stage_refuses_without_hold_rows_without_a_committed_decision_a
     shutil.copytree(selected, out)
     with pytest.raises(SystemExit, match="HOLD rows were not loaded"):
         RUN.stage_hold(world, out, 40, check_git=False)
+    nohold = RUN.build_world(joined().query("hold == 0"), REAL, keep_hold=True)
+    with pytest.raises(SystemExit, match="no usable HOLD item"):
+        RUN.stage_hold(nohold, out, 40, check_git=False, verify=False)
     with pytest.raises(SystemExit, match="decision files are not committed"):
         RUN.stage_hold(world_hold, out, 40, check_git=True, repo=tmp_path)                                         # tmp_path is not a repository: nothing is tracked
     assert not (out / "hold.json").exists()
