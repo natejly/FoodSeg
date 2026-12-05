@@ -1,7 +1,8 @@
 """voldial_identity: the identity gate of the harness and the knob-direction sanity print (docs/VOL_DIAL.md section 0.8).  numpy / pandas only.
 
     python -m eval.voldial_identity szp     --items ITEMS.csv --published ACD_items.csv [--out FILE]      stock cells vs MAIN/sizepolicy's rows (geom_vol_ml, dual_v_carve, dual_v_plane, gate path, true volume)
-    python -m eval.voldial_identity lowring --items ITEMS.csv --published results/lowring/dev/items.csv [--out FILE]   rungs B / P / NP volumes and the budget components vs the lowring dev rows
+    python -m eval.voldial_identity lowring --items ITEMS.csv --published results/lowring/dev/items.csv [--out FILE]   rungs B / P / NP volumes and the budget components (mL) vs the lowring dev rows
+    python -m eval.voldial_identity frozen  --items ITEMS.csv --published results/frozen/dev/rows_items.csv [--arms T0=BASE,T2=CAP] [--out FILE]   SAM-source cells (saved chain masks, masks "samdir") vs the frozen arms' published V_hat
     python -m eval.voldial_identity real    --runs DIR --cells results/corrfit_real/real_cells.csv [--knob stock] [--out FILE]   the four real cells vs the committed cells
     python -m eval.voldial_identity directions --items ITEMS.csv [--stock stock] [--out FILE]              sanity print: does each knob move the volume in the expected direction (nothing tabulated or tuned on it)
 
@@ -79,7 +80,7 @@ def gate_szp(items: pd.DataFrame, pub: pd.DataFrame) -> dict:
         per[name] = {"max_abs_ml": a, "max_rel": r, "nan_mismatch": nn}
         worst_abs, worst_rel, nan_mm = max(worst_abs, a), max(worst_rel, r), nan_mm + nn
     res["per_volume"] = per
-    path_new = (~both["gate_used"].astype(bool)).astype(int)
+    path_new = (~both["gate_used_new" if "gate_used_new" in both.columns else "gate_used"].astype(bool)).astype(int)
     res["gate_path_mismatch"] = int((path_new != both["dual_path_plane"].astype(int)).sum())
     res["refine_mode_mismatch"] = int((both["refine_mode_new"].astype(str) != both["refine_mode_pub"].astype(str)).sum()) if "refine_mode_new" in both.columns and "refine_mode_pub" in both.columns else None
     res["max_abs_ml"], res["max_rel"] = worst_abs, worst_rel
@@ -105,21 +106,45 @@ def gate_lowring(items: pd.DataFrame, pub: pd.DataFrame, rungs=("B", "P", "NP"))
     res["volume"] = {"max_abs_ml": a, "max_rel": r, "nan_mismatch": nn}
     comp = {}
     worst_c = 0.0
-    for c in COMPONENTS:
+    for c in COMPONENTS:                                                             # the published components are in mL (not %): compared in mL
         if c not in both.columns or f"b_{c}" not in both.columns:
             continue
-        new_pct = both[f"b_{c}"] / both["true_vol_ml_new"] * 100.0 if "true_vol_ml_new" in both.columns else both[f"b_{c}"] / both["true_vol_ml"] * 100.0
-        d = (new_pct - both[c]).abs()
+        d = (both[f"b_{c}"].astype(float) - both[c].astype(float)).abs()
         comp[c] = float(d.max()) if len(d) else 0.0
         worst_c = max(worst_c, comp[c])
-    res["component_max_abs_pp"] = comp
-    res["component_worst_pp"] = worst_c
+    res["component_max_abs_ml"] = comp
+    res["component_worst_ml"] = worst_c
     res["path_mismatch"] = int((both["b_path"].astype(str) != both["path"].astype(str)).sum()) if "b_path" in both.columns and "path" in both.columns else None
     res["by_rung"] = {rg: int((both["rung"] == rg).sum()) for rg in rungs}
-    bad_c = worst_c > 1e-6
     st = verdict(a, r, int(len(missing)) + nn, (res["path_mismatch"] or 0) + (1 if dup["duplicate_max_abs_ml"] > TOL_ML else 0))
-    res["status"] = "STOP" if (bad_c and st != "STOP" and worst_c > 1e-3) else st
-    res["component_note"] = "components compared in percentage points of the true volume; tolerance 1e-6 (PASS), 1e-3 (PASS_DRIFT)"
+    if st in ("PASS", "PASS_DRIFT") and worst_c > TOL_ML:
+        st = "PASS_DRIFT" if worst_c <= 1e-3 else "STOP"                            # components: 1e-6 mL PASS, 1e-3 mL drift, else STOP
+    res["status"] = st
+    res["component_note"] = "components compared in mL (the published table holds mL); tolerance 1e-6 (PASS), 1e-3 (PASS_DRIFT)"
+    return res
+
+
+def gate_frozen(items: pd.DataFrame, pub: pd.DataFrame, arms: dict | None = None) -> dict:
+    """The SAM-source cells (masks 'samdir': the saved masks of the frozen arms' automatic runs given to run_meal with the automatic pose-refinement order emulated, stock knobs, rung B) against the published V_hat of the
+    arm that made those masks (T0 <- BASE, T2 <- CAP of results/frozen/dev/rows_items.csv), matched by (scene, pipeline item id = row_item)."""
+    arms = arms or {"T0": "BASE", "T2": "CAP"}
+    it = items[(items["masks"] == "samdir") & (items["knob"] == "stock") & (items["rung"] == "B")].copy()
+    it["item_id"] = it["item_id"].astype(int)
+    key = ["capture", "scene", "item_id"]
+    it, dup = dedupe(it, key)
+    pub = pub[pub["found"] == 1].copy()
+    pub["capture"] = pub["arm"].map({v: k for k, v in arms.items()})
+    pub = pub[pub["capture"].notna()].rename(columns={"row_item": "item_id"})
+    pub["item_id"] = pub["item_id"].astype(int)
+    scenes = it[["capture", "scene"]].drop_duplicates()
+    pub = pub.merge(scenes, on=["capture", "scene"], how="inner")
+    m = pub.merge(it, on=key, how="outer", suffixes=("_pub", "_new"), indicator=True)
+    missing, both = m[m["_merge"] == "left_only"], m[m["_merge"] == "both"]
+    a, r, nn = _cmp(both["v_stock"], both["V_hat"])
+    res = {"gate": "frozen", **dup, "scenes": int(len(scenes)), "items_published": int(len(pub)), "items_compared": int(len(both)), "missing_in_harness": int(len(missing)),
+           "extra_in_harness": int((m["_merge"] == "right_only").sum()), "stock": {"max_abs_ml": a, "max_rel": r, "nan_mismatch": nn}, "arms": arms}
+    res["max_abs_ml"], res["max_rel"] = a, r
+    res["status"] = verdict(a, r, int(len(missing)) + nn, 1 if dup["duplicate_max_abs_ml"] > TOL_ML else 0)
     return res
 
 
@@ -198,11 +223,13 @@ def directions(items: pd.DataFrame, stock: str = "stock") -> dict:
 def main(argv=None) -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sp = ap.add_subparsers(dest="cmd", required=True)
-    for name in ("szp", "lowring"):
+    for name in ("szp", "lowring", "frozen"):
         p = sp.add_parser(name)
         p.add_argument("--items", type=Path, required=True)
         p.add_argument("--published", type=Path, required=True)
         p.add_argument("--out", type=Path, default=None)
+        if name == "frozen":
+            p.add_argument("--arms", default="T0=BASE,T2=CAP", help="capture=arm pairs: the frozen arm whose saved masks the cells of that capture use")
     r = sp.add_parser("real")
     r.add_argument("--runs", type=Path, required=True)
     r.add_argument("--cells", type=Path, required=True)
@@ -217,6 +244,8 @@ def main(argv=None) -> None:
         res = gate_szp(pd.read_csv(a.items, low_memory=False), pd.read_csv(a.published, low_memory=False))
     elif a.cmd == "lowring":
         res = gate_lowring(pd.read_csv(a.items, low_memory=False), pd.read_csv(a.published, low_memory=False))
+    elif a.cmd == "frozen":
+        res = gate_frozen(pd.read_csv(a.items, low_memory=False), pd.read_csv(a.published, low_memory=False), dict(x.split("=") for x in a.arms.split(",")))
     elif a.cmd == "real":
         res = gate_real(a.runs, a.cells, a.knob)
     else:

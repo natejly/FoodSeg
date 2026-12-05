@@ -188,6 +188,15 @@ def test_builder_refuses_test_without_the_frozen_file_and_other_knobs(tmp_path):
         C.load_frozen(tmp_path / "bad.json")
 
 
+def test_an_object_cannot_be_on_both_sides_of_the_split(tmp_path):
+    rows = [{"scene": "s998001", "scan_dir": "/x/s998001", "capture": "T2", "sensor": "ip", "split": "DEV", "category": "a", "object": "o1"},
+            {"scene": "s998002", "scan_dir": "/x/s998002", "capture": "T2", "sensor": "ip", "split": "TEST", "category": "a", "object": "o1"}]
+    p = tmp_path / "s.tsv"
+    pd.DataFrame(rows).to_csv(p, sep="\t", index=False)
+    with pytest.raises(ValueError):
+        VC.read_scans(p)
+
+
 def test_builder_refuses_forbidden_scenes_empty_groups_and_unresolvable_knobs(tmp_path):
     rows = [{"scene": "s996100", "scan_dir": "/x/s996100", "capture": "T2", "sensor": "ip", "split": "DEV", "category": "a", "object": "o"}]
     p = tmp_path / "bad_scans.tsv"
@@ -320,6 +329,17 @@ def test_identity_gate_checks_duplicate_cells_for_reproducibility():
     other["v_stock"] = other["v_stock"] + 1e-3                                      # the same cell, run twice, gave different volumes: not reproducible
     r2 = VI.gate_szp(pd.concat([it, other]), pub)
     assert r2["duplicate_max_abs_ml"] == pytest.approx(1e-3) and r2["status"] == "STOP"
+
+
+def test_identity_gate_frozen_matches_by_scene_and_pipeline_item_id():
+    pub = pd.DataFrame({"arm": ["BASE", "BASE", "CAP", "FROZEN1"], "scene": ["s901000"] * 4, "row_item": [1, 2, 1, 1], "found": [1, 1, 1, 1], "V_hat": [10.0, 20.0, 11.0, 99.0]})
+    it = pd.DataFrame({"scene": ["s901000"] * 3, "item_id": [1, 2, 1], "capture": ["T0", "T0", "T2"], "rung": ["B"] * 3, "masks": ["samdir"] * 3, "knob": ["stock"] * 3, "v_stock": [10.0, 20.0, 11.0]})
+    r = VI.gate_frozen(it, pub)
+    assert r["status"] == "PASS" and r["items_compared"] == 3 and r["items_published"] == 3                   # FROZEN1 is not an arm of this gate
+    it2 = it.copy()
+    it2.loc[2, "v_stock"] = 11.5
+    assert VI.gate_frozen(it2, pub)["status"] == "STOP"
+    assert VI.gate_frozen(it.iloc[:2], pub)["items_published"] == 2                                          # only the capture present in the harness rows is compared
 
 
 def test_directions_checks_the_exact_hidden_scale_prediction():

@@ -1,6 +1,6 @@
 """voldial_cells: build the cells file of a round of the volume-dial study from a scans table and a plan (docs/VOL_DIAL.md sections 0.2, 0.5, 0.6).  Pure python (no foodscan, no open3d): run it anywhere.
 
-    python -m eval.voldial_cells build --scans SCANS.tsv --plan PLAN.json --out CELLS.tsv [--knobs KNOBS.json] [--allow-test FROZEN.json] [--summary SUMMARY.json]
+    python -m eval.voldial_cells build --scans SCANS.tsv --plan PLAN.json --out CELLS.tsv [--knobs KNOBS.json] [--groups NAME[,NAME]] [--allow-test FROZEN.json] [--summary SUMMARY.json]
     python -m eval.voldial_cells default-plan --round 1|2a|val --set NAME [--sam-dump ROOT] --out PLAN.json
     python -m eval.voldial_cells knobs --round 2a --out KNOBS.json
 
@@ -40,6 +40,12 @@ def read_scans(path) -> list[dict]:
         if r["scene"] != Path(r["scan_dir"]).name:
             raise ValueError(f"{path}: scene {r['scene']} is not the directory name of {r['scan_dir']}")
         C.check_scene(r["scene"])
+    by_obj: dict = {}
+    for r in rows:
+        by_obj.setdefault(r["object"], set()).add(r["split"])
+    both = sorted(o for o, sp in by_obj.items() if {"DEV", "TEST"} <= sp)
+    if both:                                                                       # an object (asset) is on one side of the DEV / TEST split only
+        raise ValueError(f"{path}: objects in both DEV and TEST: {both[:5]}{' ...' if len(both) > 5 else ''} (the split is of objects; asset groups stay together)")
     return rows
 
 
@@ -96,6 +102,12 @@ def default_plan(round_: str, set_: str, sam_dump: str | None = None) -> dict:
 def cmd_build(a) -> None:
     scans = read_scans(a.scans)
     plan = json.loads(Path(a.plan).read_text())
+    if a.groups:
+        want = set(a.groups.split(","))
+        have = {g["name"] for g in plan["groups"]}
+        if want - have:
+            raise ValueError(f"groups {sorted(want - have)} are not in the plan (it has {sorted(have)})")
+        plan = {**plan, "groups": [g for g in plan["groups"] if g["name"] in want]}
     knobs = json.loads(Path(a.knobs).read_text()) if a.knobs else {"stock": {}, **K.round2a_knobsets()}
     for name, over in knobs.items():
         K.validate(over)
@@ -115,6 +127,7 @@ def main(argv=None) -> None:
     b.add_argument("--out", type=Path, required=True)
     b.add_argument("--knobs", type=Path, default=None, help="knobs file {name: overrides}; default: stock + the declared round-2a sets")
     b.add_argument("--allow-test", type=Path, default=None)
+    b.add_argument("--groups", default=None, help="only these groups of the plan (e.g. r1_sam for the SAM-mask batch of round 1)")
     b.add_argument("--summary", type=Path, default=None)
     d = sp.add_parser("default-plan")
     d.add_argument("--round", required=True, choices=["1", "2a", "val"])
