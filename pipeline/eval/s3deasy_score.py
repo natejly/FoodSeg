@@ -68,7 +68,7 @@ def context_frames(rows: pd.DataFrame, masks: str, rung: str, drop_flagged: bool
     """The meta / term frame of a context (one row per sensor x scene x true item, sorted by KEY) and the volumes of every arm aligned with it (NaN where there is none)."""
     d = rows[(rows["masks"] == masks) & (rows["rung"] == rung)]
     if drop_flagged:
-        d = d[~d["flagged"].astype(bool)]
+        d = d[~d["flagged"].astype(str).str.lower().isin(["true", "1", "1.0"])]
     meta = d[d["arm"] == "stock|stock"].drop_duplicates(KEY).sort_values(KEY).reset_index(drop=True)
     idx = pd.MultiIndex.from_frame(meta[KEY])
     piv = {}
@@ -280,15 +280,21 @@ def category_table(M: R.Matrix2) -> pd.DataFrame:
 
 
 def run(rows: pd.DataFrame, B: int = 10_000) -> dict:
-    ctxs = {}
+    ctxs, errors = {}, {}
     plan = [("gt", "B"), ("sam", "B"), ("gt", "P"), ("gt", "NP")]
     for masks, rung in plan:
         if not ((rows["masks"] == masks) & (rows["rung"] == rung)).any():
             continue
         for set_name in SETS:
             for pop in POPS:
-                ctxs[(masks, rung, set_name, pop)] = analyse_context(rows, masks, rung, set_name, pop, B)
-    res: dict = {"contexts": ctxs, "B": B}
+                key = (masks, rung, set_name, pop)
+                try:
+                    ctxs[key] = analyse_context(rows, masks, rung, set_name, pop, B)
+                except Exception as e:                                                          # noqa: BLE001  a read-out context may fail; the primary one may not
+                    if key == PRIMARY:
+                        raise
+                    errors["/".join(key)] = repr(e)[:300]
+    res: dict = {"contexts": ctxs, "B": B, "errors": errors}
     prim = ctxs.get(PRIMARY)
     if prim is None:
         return res
@@ -357,6 +363,8 @@ def markdown(res: dict) -> str:
             for k, x in res["verdict_readouts"].items():
                 L.append(f"* {k} (GT masks, rung B): {x['label']}; difference {ci(x['diff'], x['diff_lo'], x['diff_hi'])}; rule's in-sample choice `{x['chosen_insample']}`; n = {x['n_ip']} items per sensor.")
             L.append("")
+    if res.get("errors"):
+        L += ["## Contexts that could not be analysed (read-outs only; the primary context is never skipped)", ""] + [f"* {k}: {v}" for k, v in res["errors"].items()] + [""]
     for (masks, rung, set_name, pop), c in ctxs.items():
         sel = c["selection"]
         L += [f"## masks {masks}, rung {rung}, {set_name}, population {pop}: {c['n_ip']} items ip, {c['n_v3b']} items v3b, {c['n_scenes']} scenes, {c['n_categories']} categories "
@@ -413,7 +421,7 @@ def summary_json(res: dict) -> dict:
             return bool(o)
         return o
     sel = {f"{m}/{r}/{s}/{p}": {k: v for k, v in c["selection"].items()} for (m, r, s, p), c in res["contexts"].items()}
-    return clean({"B": res["B"], "verdict": res.get("verdict"), "verdict_readouts": res.get("verdict_readouts"), "fixed_arm": res.get("fixed_arm"), "selection": sel,
+    return clean({"B": res["B"], "errors": res.get("errors"), "verdict": res.get("verdict"), "verdict_readouts": res.get("verdict_readouts"), "fixed_arm": res.get("fixed_arm"), "selection": sel,
                   "n": {f"{m}/{r}/{s}/{p}": {"n_ip": c["n_ip"], "n_v3b": c["n_v3b"], "scenes": c["n_scenes"], "categories": c["n_categories"], "items": c["info"]} for (m, r, s, p), c in res["contexts"].items()}})
 
 

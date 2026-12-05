@@ -192,3 +192,23 @@ def test_the_real_round_one_rows_reproduce_the_committed_baselines_and_oracles()
     sam = rows[(rows["masks"] == "sam") & (rows["arm"] == "stock|stock")]
     sc = dict(zip(split["scene_id"], split["category"]))
     assert (sam["category"] == sam["scene"].map(sc)).all() and (sam["category"] != "food").all()
+
+
+def test_a_read_out_context_that_fails_is_reported_and_the_primary_context_never_is_skipped(monkeypatch):
+    real = SC.analyse_context
+
+    def flaky(rows, masks, rung, set_name, pop, B):
+        if (masks, rung) == ("gt", "P"):
+            raise RuntimeError("boom")
+        return real(rows, masks, rung, set_name, pop, B)
+    monkeypatch.setattr(SC, "analyse_context", flaky)
+    rows = SR.make_rows(contexts=(("gt", "B"), ("sam", "B"), ("gt", "P")))
+    res = SC.run(rows, B=100)
+    assert set(res["errors"]) == {f"gt/P/{s}/{p}" for s in SC.SETS for p in SC.POPS} and res["verdict"]["label"] == "CANDIDATE"
+    assert "could not be analysed" in SC.markdown(res)
+
+    def broken(rows, masks, rung, set_name, pop, B):
+        raise RuntimeError("primary")
+    monkeypatch.setattr(SC, "analyse_context", broken)
+    with pytest.raises(RuntimeError):
+        SC.run(rows, B=100)

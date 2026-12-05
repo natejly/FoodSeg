@@ -130,3 +130,21 @@ def test_the_cli_writes_the_rows_and_the_checks(tmp_path):
     chk = json.loads((tmp_path / "rows" / "rows_checks.json").read_text())
     assert rc == 0 and chk["ok"] is True and chk["category_mismatch"] == 0
     assert len(df) == 2 * (4 + 6) and chk["leak_receipts"]["checked"] == 2
+
+
+def test_an_item_without_a_round_one_forced_carve_volume_has_no_s_hid():
+    """0.9.9: V_hid = v_carve + hidden_ml - X with v_carve round 1's forced-carve volume; where round 1 has none (the second run failed) the item has no S_hid, and the baselines fall back to the stock volume."""
+    df, chk = build(r1_df(r1_row(v_carve=np.nan)), [fit_json()])
+    h = df[(df["arm"] == "S_hid")].iloc[0]
+    assert np.isnan(h["volume_ml"]) and "no forced-carve volume" in h["note"] and chk["s_hid_without_r1_carve"] == [["sam", "B", "ip", "s998001", 2]]
+    assert df[df["arm"] == "S_ext"].iloc[0]["volume_ml"] == 90.0 and df[df["arm"] == "carve|stock"].iloc[0]["volume_ml"] == 120.0
+    ok, chk2 = build(r1_df(r1_row()), [fit_json()])
+    assert chk2["s_hid_without_r1_carve"] == [] and ok[ok["arm"] == "S_hid"].iloc[0]["volume_ml"] == 77.0
+
+
+def test_round_one_rows_that_no_fit_covers_are_counted():
+    r1 = r1_df(r1_row(), r1_row(sensor="v3b"))
+    _, chk = build(r1, [fit_json()])
+    assert chk["r1_rows_without_fit"] == {"n": 1, "first": [["sam", "B", "v3b", "s998001", 2]]}
+    assert build(r1, [fit_json(), fit_json(sensor="v3b")])[1]["r1_rows_without_fit"]["n"] == 0
+    assert "r1_rows_without_fit" not in build(r1)[1]                                                  # no fits at all (baselines only): nothing to count

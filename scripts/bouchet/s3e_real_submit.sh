@@ -8,5 +8,5 @@ set -euo pipefail
 CODE=${1:?code dir (bash scripts/bouchet/s3e_deploy_fit.sh prints it)}; OUT=${2:-real}
 S=/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36; P=/nfs/roberts/project/cpsc4900/cpsc4900_njl36
 SSH="ssh -o BatchMode=yes -o ControlMaster=no -o ControlPath=$HOME/.ssh/cm/%r@%h:%p"
-CMD="python -u -m tools.s3deasy_real_cells fit --dataset more --views $P/data/sam3d_real_more/views --sam3d $P/data/sam3d_real_more/sam3d_out --scans $S/real_alt/scans --out $S/s3deasy/$OUT/cells_more.json && python -u -m tools.s3deasy_real_cells fit --dataset base --views $P/data/sam3d_real/views --sam3d $P/data/sam3d_real/sam3d_out --scans $S/real_alt/scans --out $S/s3deasy/$OUT/cells_base.json"
+CMD="python -u -m tools.s3deasy_real_cells fit --dataset more --views $P/data/sam3d_real_more/views --sam3d $P/data/sam3d_real_more/sam3d_out --scans $S/real_alt/scans --masks-root $P/geom_real/masks --lift-root $P/data/sam3d_real/scans --out $S/s3deasy/$OUT/cells_more.json && python -u -m tools.s3deasy_real_cells fit --dataset base --views $P/data/sam3d_real/views --sam3d $P/data/sam3d_real/sam3d_out --scans $S/real_alt/scans --masks-root $P/geom_real/masks --lift-root $P/data/sam3d_real/scans --out $S/s3deasy/$OUT/cells_base.json"
 $SSH bouchet "export CODE=$CODE; export CMD='$CMD'; sbatch --parsable --export=ALL --job-name=s3e_real --mem=16G $CODE/scripts/bouchet/s3e_cpu.sbatch"

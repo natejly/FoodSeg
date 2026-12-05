@@ -103,25 +103,51 @@ def test_the_valid_frame_rule_keeps_the_floor_of_1500_px_and_the_relative_part()
     assert RC.valid_frame_ids({}) == set()
 
 
-def test_the_leak_guard_wraps_the_fit_and_the_report_checks_the_identity_with_the_midterm_table(real, tmp_path):
+def test_the_masks_and_the_lift_can_come_from_other_directories(real, tmp_path):
+    """The midterm's inputs live in three places today (scan, label maps, lift): the same numbers whether the label maps and the lift are given or found in the scan directory."""
+    import shutil
+    base = RC.fit_real_cell(real["scan_dir"], real["views"], real["sam"], "kiwi")
+    sd = tmp_path / "scans" / RS.SCAN
+    sd.mkdir(parents=True)
+    for f in ("frames.jsonl",):
+        shutil.copy(real["scan_dir"] / f, sd / f)
+    shutil.copytree(real["scan_dir"] / "depth", sd / "depth")
+    shutil.copytree(real["scan_dir"] / "masks", tmp_path / "masks_root" / RS.SCAN / "masks")
+    (tmp_path / "lift_root" / RS.SCAN).mkdir(parents=True)
+    shutil.copy(real["scan_dir"] / "lift.npz", tmp_path / "lift_root" / RS.SCAN / "lift.npz")
+    other = RC.fit_real_cell(sd, real["views"], real["sam"], "kiwi", tmp_path / "masks_root" / RS.SCAN / "masks", tmp_path / "lift_root" / RS.SCAN / "lift.npz")
+    assert {k: v["volume_ml"] for k, v in other["arms"].items()} == {k: v["volume_ml"] for k, v in base["arms"].items()}
+    assert other["n_valid_frames"] == base["n_valid_frames"] == 24 and other["lift"].endswith("lift.npz")
+    assert RC.scan_frames(sd) == []                                                                        # no label maps next to the scan: the default finds none (the failure the first real run hit)
+    with pytest.raises(RuntimeError, match="valid hull frames"):                                           # ... and the fit says so instead of returning the hull of no view (the whole grid)
+        RC.fit_real_cell(sd, real["views"], real["sam"], "kiwi", None, tmp_path / "lift_root" / RS.SCAN / "lift.npz")
+
+
+def test_the_leak_guard_wraps_the_fit_and_the_report_compares_the_volumes_with_the_midterms_rows(real, tmp_path):
     out = tmp_path / "cells.json"
     assert RC.main(["fit", "--dataset", "more", "--views", str(real["views"]), "--sam3d", str(real["sam"]), "--scans", str(real["root"] / "scans"), "--scan", RS.SCAN, "--out", str(out)]) == 0
     j = json.loads(out.read_text())
     assert set(j["cells"]) == {f"{RS.SCAN}/kiwi", f"{RS.SCAN}/sweet_potato"} and all(c["leak"]["violations"] == 0 for c in j["cells"].values())
-    # report on fabricated cells: signed errors of exactly the midterm's integers must pass, one point off must fail
+    # report on fabricated cells against fabricated midterm rows: equal volumes pass, a volume 1 mL (and 1 %) off fails
     import pandas as pd
     truth = tmp_path / "truth.csv"
-    rows = [{"scan": s.replace("_scan", ""), "item": i.replace("_", " "), "truth_ml": 100.0} for s, i in RC.ORDER]
-    pd.DataFrame(rows).to_csv(truth, index=False)
+    pd.DataFrame([{"scan": s.replace("_scan", ""), "item": i.replace("_", " "), "truth_ml": 100.0} for s, i in RC.ORDER]).to_csv(truth, index=False)
+    rows = {variant: {f"{s}/{i.replace('_', ' ')}": {"est": 100.0 + 7 * k + 3 * r} for k, (s, i) in enumerate(RC.ORDER)} for r, variant in enumerate(RC.MIDTERM_ROWS.values())}
+    (tmp_path / "mid.json").write_text(json.dumps({"rows": rows}))
 
     def cells(off=0.0):
-        c = {}
-        for (s, i), k in zip(RC.ORDER, range(4)):
-            c[f"{s}/{i}"] = {"arms": {arm: {"volume_ml": 100.0 + RC.MIDTERM["more"][arm][k] + off} for arm in RC.MIDTERM["more"]}}
+        c = {f"{s}/{i}": {"arms": {arm: {"volume_ml": 100.0 + 7 * k + 3 * r + off} for r, arm in enumerate(RC.MIDTERM_ROWS)}} for k, (s, i) in enumerate(RC.ORDER)}
         return {"cells": c}
+    args = ["report", "--truth", str(truth), "--midterm-more", str(tmp_path / "mid.json"), "--volumes", ""]
     (tmp_path / "more.json").write_text(json.dumps(cells()))
-    assert RC.main(["report", "--more", str(tmp_path / "more.json"), "--truth", str(truth), "--out", str(tmp_path / "rep")]) == 0
-    assert json.loads((tmp_path / "rep" / "real_cells.json").read_text())["ok"] is True
-    (tmp_path / "more.json").write_text(json.dumps(cells(0.9)))
-    RC.main(["report", "--more", str(tmp_path / "more.json"), "--truth", str(truth), "--out", str(tmp_path / "rep2")])
+    assert RC.main(args + ["--more", str(tmp_path / "more.json"), "--out", str(tmp_path / "rep")]) == 0
+    r = json.loads((tmp_path / "rep" / "real_cells.json").read_text())
+    assert r["ok"] is True and r["n_compared"] == 20 and abs(r["datasets"]["more"][f"S_ext/{RC.ORDER[0][0]}/kiwi"]["signed_pct"] - 3.0) < 1e-9
+    (tmp_path / "more.json").write_text(json.dumps(cells(1.0)))
+    RC.main(args + ["--more", str(tmp_path / "more.json"), "--out", str(tmp_path / "rep2")])
     assert json.loads((tmp_path / "rep2" / "real_cells.json").read_text())["ok"] is False
+    c = cells()
+    c["cells"][f"{RC.ORDER[0][0]}/kiwi"]["arms"]["S_fuse"]["volume_ml"] = None                           # an arm that is missing where the midterm has a row is a mismatch
+    (tmp_path / "more.json").write_text(json.dumps(c))
+    RC.main(args + ["--more", str(tmp_path / "more.json"), "--out", str(tmp_path / "rep3")])
+    assert json.loads((tmp_path / "rep3" / "real_cells.json").read_text())["ok"] is False

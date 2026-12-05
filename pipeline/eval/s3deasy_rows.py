@@ -76,7 +76,7 @@ def baseline_volumes(r: pd.Series) -> dict[str, float]:
 def build_rows(r1: pd.DataFrame, scenes: dict[str, dict], fits: list[dict], oexts: list[dict], items_full: pd.DataFrame | None = None) -> tuple[pd.DataFrame, dict]:
     """The item rows and the checks.  `r1` = r1_frame(...); `fits` / `oexts` = the JSON dicts of eval.s3deasy_fit_run; `items_full` = the whole round-1 frame (for the stage-1 oracles O_hid*, GT masks)."""
     checks: dict = {"n_r1_rows": int(len(r1)), "category_mismatch": 0, "named_food_rows": int((r1["name"] == "food").sum()) if "name" in r1.columns else 0, "test_scene_rows": 0, "leak_receipts": {"checked": 0, "ok": 0, "bad": []},
-                    "v_carve_max_abs_diff": 0.0, "hidden_ml_max_abs_diff": 0.0, "n_carve_compared": 0, "true_volume_max_abs_diff": 0.0, "fits_without_r1_row": [], "oracles_without_r1_row": []}
+                    "v_carve_max_abs_diff": 0.0, "hidden_ml_max_abs_diff": 0.0, "n_carve_compared": 0, "true_volume_max_abs_diff": 0.0, "fits_without_r1_row": [], "oracles_without_r1_row": [], "s_hid_without_r1_carve": []}
     for s in sorted(set(r1["scene"])):
         if scenes.get(s, {}).get("split") != "DEV":
             raise PermissionError(f"scene {s} is not a DEV scene of the split file: this track never reads a TEST row")
@@ -113,15 +113,23 @@ def build_rows(r1: pd.DataFrame, scenes: dict[str, dict], fits: list[dict], oext
         for arm, a in (j.get("arms") or {}).items():
             kind = "S" if arm in S_ARMS else "ref"
             vol = a.get("volume_ml")
+            note = a.get("why", "")
+            if arm == "S_hid" and vol is not None and not np.isfinite(c["v_carve"]):           # 0.9.9: v_carve is round 1's forced-carve volume; without it the item has no S_hid
+                vol, note = None, "round 1 has no forced-carve volume (v_carve) for this item"
+                checks["s_hid_without_r1_carve"].append(list(k))
             row = {**c, "arm": arm, "kind": kind, "volume_ml": np.nan if vol is None else float(vol), "n_meshes": (None if arm == "f" else a.get("n", j.get("n_meshes"))),
                    "n_views": (a.get("n_views") if arm == "f" else j.get("n_views")),
-                   "frames_used": (";".join(str(i) for i in a.get("frames", [])) if arm == "f" else picked), "fallback": a.get("fallback"), "note": a.get("why", "")}
+                   "frames_used": (";".join(str(i) for i in a.get("frames", [])) if arm == "f" else picked), "fallback": a.get("fallback"), "note": note}
             out.append(row)
             if arm == "S_hid" and a.get("v_carve_ml") is not None and np.isfinite(c["v_carve"]):
                 checks["n_carve_compared"] += 1
                 checks["v_carve_max_abs_diff"] = max(checks["v_carve_max_abs_diff"], abs(a["v_carve_ml"] - c["v_carve"]))
                 if np.isfinite(c["hidden_ml"]):
                     checks["hidden_ml_max_abs_diff"] = max(checks["hidden_ml_max_abs_diff"], abs(a["hidden_ml"] - c["hidden_ml"]))
+    if fits:                                                                                         # round-1 rows (T0, GT masks B / P / NP, chain masks B) that no fit covers: counted, their items drop out of the contexts
+        have = {(j["masks"], j["rung"], j["sensor"], j["scene"], int(j["iid"])) for j in fits}
+        missing = [list(k) for k in base if k not in have]
+        checks["r1_rows_without_fit"] = {"n": len(missing), "first": missing[:20]}
     for o in oexts:                                                                                  # the oracle O_ext
         k = (o["masks"] if "masks" in o else ("sam" if "_sam_" in o["celltag"] else "gt"), o["rung"], o["sensor"], o["scene"], int(o["iid"]))
         c = base.get(k)
