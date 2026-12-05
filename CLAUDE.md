@@ -44,7 +44,9 @@
   pushed or force-pushed. The remote repository is public: nothing secret, private or licence-restricted may be committed.
 - No Claude attribution (owner's rule, 2026-12-04): commit messages carry no `Co-Authored-By: Claude` line and no
   "Generated with" line.
-- Commit with explicit paths; check `git diff --stat` first (other agents work in the same worktree).
+- Commit with explicit paths; check `git diff --stat` first (other agents work in the same worktree). Use
+  `git commit -m "..." -- <paths>` and never leave files staged (`git add` without an immediate commit): another
+  writer's commit would pick them up (it happened once, 2026-12-02).
 
 ## Evidence
 
