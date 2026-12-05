@@ -1,0 +1,6 @@
+scene	category	object	seed_attempt0	reason_attempt0	seed_attempt1	reason_attempt1
+s998044	kiwi	metafood3d_Kiwi_new_kiwi_3	999	qa FAIL s998044: T6: gate:E2_near_plane	1999	qa FAIL s998044: T6: gate:E2_near_plane
+s998050	mango	metafood3d_Mango_new_mango_3	999	qa FAIL s998050: T2: gate:E2_near_plane; T6: gate:E2_near_plane	1999	qa FAIL s998050: T6: gate:E2_near_plane
+s998053	melons	metafood3d_Melons_melon_9	999	qa FAIL s998053: T6: gate:E2_near_plane	1999	qa FAIL s998053: T2: gate:E2_near_plane; T6: gate:E2_near_plane
+s998054	onion	metafood3d_Onion_new_onion_2	999	qa FAIL s998054: T2: gate:E2_near_plane; T6: gate:E2_near_plane	1999	qa FAIL s998054: T2: gate:E2_near_plane; T6: gate:E2_near_plane,gate:F3_depth_vs_clean
+s998064	strawberry	metafood3d_Strawberry_new_strawberry_1	999	qa FAIL s998064: T2: gate:E2_near_plane; T6: gate:E2_near_plane,gate:F3_depth_vs_clean	1999	qa FAIL s998064: T6: gate:E2_near_plane

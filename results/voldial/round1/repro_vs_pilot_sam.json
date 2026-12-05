@@ -1,0 +1,41 @@
+{
+ "n_a": 6,
+ "n_b": 6,
+ "n_matched": 6,
+ "n_missing": 0,
+ "columns": {
+  "v_stock": {
+   "max_abs": 0.0,
+   "max_rel": 0.0,
+   "nan_mismatch": 0
+  },
+  "v_carve": {
+   "max_abs": 0.0,
+   "max_rel": 0.0,
+   "nan_mismatch": 0
+  },
+  "v_plane": {
+   "max_abs": 0.0,
+   "max_rel": 0.0,
+   "nan_mismatch": 0
+  },
+  "v_env": {
+   "max_abs": 0.0,
+   "max_rel": 0.0,
+   "nan_mismatch": 0
+  },
+  "v_final": {
+   "max_abs": 0.0,
+   "max_rel": 0.0,
+   "nan_mismatch": 0
+  },
+  "b_total_ml": {
+   "max_abs": 0.0,
+   "max_rel": 0.0,
+   "nan_mismatch": 0
+  }
+ },
+ "max_abs_ml": 0.0,
+ "nan_mismatch": 0,
+ "status": "PASS"
+}

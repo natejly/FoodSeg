@@ -1,0 +1,7 @@
+capture,sensor,gt_items,gt_items_found,recall,sam_scored_items,sam_items_per_found_gt_item,scenes_gt,scenes_sam
+T0,ip,46,46,1.0,46,1.0,46,46
+T0,v3b,46,46,1.0,46,1.0,46,46
+T2,ip,46,46,1.0,46,1.0,46,46
+T2,v3b,46,46,1.0,46,1.0,46,46
+T6,ip,46,46,1.0,46,1.0,46,46
+T6,v3b,46,46,1.0,46,1.0,46,46

@@ -1,0 +1,277 @@
+scene	scan_dir	capture	sensor	split	category	object
+s998000	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/gen/scans/s998000	T0	ip	DEV	apple	metafood3d_Apple_apple_3
+s998001	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/gen/scans/s998001	T0	ip	DEV	apple	metafood3d_Apple_apple_5
+s998002	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/gen/scans/s998002	T0	ip	DEV	apple	metafood3d_Apple_apple_7
+s998003	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/gen/scans/s998003	T0	ip	DEV	asparagus	metafood3d_Asparagus_new_asparagus_1
+s998004	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/gen/scans/s998004	T0	ip	DEV	asparagus	metafood3d_Asparagus_new_asparagus_2
+s998015	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/gen/scans/s998015	T0	ip	DEV	broccoli	metafood3d_Broccoli_broccoli_2
+s998016	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/gen/scans/s998016	T0	ip	DEV	broccoli	metafood3d_Broccoli_broccoli_3
+s998017	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/gen/scans/s998017	T0	ip	DEV	broccoli	metafood3d_Broccoli_broccoli_8
+s998021	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/gen/scans/s998021	T0	ip	DEV	carrot	metafood3d_Carrot_new_carrot_3
+s998025	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/gen/scans/s998025	T0	ip	DEV	chicken breast	metafood3d_Chicken_breast_breast_1
+s998026	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/gen/scans/s998026	T0	ip	DEV	chicken breast	metafood3d_Chicken_breast_breast_2
+s998027	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/gen/scans/s998027	T0	ip	DEV	chicken breast	metafood3d_Chicken_breast_breast_4
+s998028	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/gen/scans/s998028	T0	ip	DEV	chicken thighs	metafood3d_Chicken_thighs_thigh_2
+s998029	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/gen/scans/s998029	T0	ip	DEV	chicken thighs	metafood3d_Chicken_thighs_thigh_5
+s998030	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/gen/scans/s998030	T0	ip	DEV	chicken thighs	metafood3d_Chicken_thighs_thigh_7
+s998034	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/gen/scans/s998034	T0	ip	DEV	cucumber	metafood3d_Cucumber_new_cucumber_2
+s998035	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/gen/scans/s998035	T0	ip	DEV	cucumber	metafood3d_Cucumber_new_cucumber_5
+s998036	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/gen/scans/s998036	T0	ip	DEV	edamame	metafood3d_Edamame_new_edamame_2
+s998040	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/gen/scans/s998040	T0	ip	DEV	green bean	metafood3d_Green_Bean_new_green_bean_1
+s998041	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/gen/scans/s998041	T0	ip	DEV	green bean	metafood3d_Green_Bean_new_green_bean_2
+s998042	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/gen/scans/s998042	T0	ip	DEV	green bean	metafood3d_Green_Bean_new_green_bean_4
+s998043	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/gen/scans/s998043	T0	ip	DEV	kiwi	metafood3d_Kiwi_new_kiwi_2
+s998045	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/gen/scans/s998045	T0	ip	DEV	kiwi	polyhaven_food_kiwi_01
+s998046	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/gen/scans/s998046	T0	ip	DEV	lemon	polyhaven_lemon
+s998047	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/gen/scans/s998047	T0	ip	DEV	lime	polyhaven_food_lime_01
+s998048	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/gen/scans/s998048	T0	ip	DEV	lobster	metafood3d_Lobster_new_lobster_2
+s998051	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/gen/scans/s998051	T0	ip	DEV	melons	metafood3d_Melons_melon_12
+s998052	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/gen/scans/s998052	T0	ip	DEV	melons	metafood3d_Melons_melon_5
+s998055	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/gen/scans/s998055	T0	ip	DEV	onion	metafood3d_Onion_new_onion_4
+s998056	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/gen/scans/s998056	T0	ip	DEV	onion	polyhaven_yellow_onion
+s998057	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/gen/scans/s998057	T0	ip	DEV	peach	metafood3d_Peach_new_peach_4
+s998058	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/gen/scans/s998058	T0	ip	DEV	peach	metafood3d_Peach_new_peach_5
+s998059	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/gen/scans/s998059	T0	ip	DEV	pork chop	metafood3d_Pork_Chop_pork_chop_1
+s998060	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/gen/scans/s998060	T0	ip	DEV	pork chop	metafood3d_Pork_Chop_pork_chop_2
+s998061	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/gen/scans/s998061	T0	ip	DEV	pork chop	metafood3d_Pork_Chop_pork_chop_3
+s998065	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/gen/scans/s998065	T0	ip	DEV	strawberry	metafood3d_Strawberry_strawberry_1
+s998066	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/gen/scans/s998066	T0	ip	DEV	strawberry	metafood3d_Strawberry_strawberry_2
+s998067	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/gen/scans/s998067	T0	ip	DEV	sweet potato	metafood3d_Sweet Potato_new_sweet_potato_1
+s998068	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/gen/scans/s998068	T0	ip	DEV	sweet potato	metafood3d_Sweet Potato_new_sweet_potato_2
+s998069	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/gen/scans/s998069	T0	ip	DEV	sweet potato	polyhaven_sweet_potato
+s998073	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/gen/scans/s998073	T0	ip	DEV	tomato slice	metafood3d_Tomato_slice_new_tomato_slice_1
+s998074	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/gen/scans/s998074	T0	ip	DEV	tomato slice	metafood3d_Tomato_slice_new_tomato_slice_2
+s998075	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/gen/scans/s998075	T0	ip	DEV	tomato slice	metafood3d_Tomato_slice_slice_1
+s998076	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/gen/scans/s998076	T0	ip	DEV	yeast bread	metafood3d_Yeast_bread_yeast_bread_1
+s998077	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/gen/scans/s998077	T0	ip	DEV	yeast bread	metafood3d_Yeast_bread_yeast_bread_7
+s998078	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/gen/scans/s998078	T0	ip	DEV	yeast bread	metafood3d_Yeast_bread_yeast_bread_9
+s998000	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/var/v3b_nom/stock/s998000	T0	v3b	DEV	apple	metafood3d_Apple_apple_3
+s998001	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/var/v3b_nom/stock/s998001	T0	v3b	DEV	apple	metafood3d_Apple_apple_5
+s998002	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/var/v3b_nom/stock/s998002	T0	v3b	DEV	apple	metafood3d_Apple_apple_7
+s998003	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/var/v3b_nom/stock/s998003	T0	v3b	DEV	asparagus	metafood3d_Asparagus_new_asparagus_1
+s998004	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/var/v3b_nom/stock/s998004	T0	v3b	DEV	asparagus	metafood3d_Asparagus_new_asparagus_2
+s998015	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/var/v3b_nom/stock/s998015	T0	v3b	DEV	broccoli	metafood3d_Broccoli_broccoli_2
+s998016	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/var/v3b_nom/stock/s998016	T0	v3b	DEV	broccoli	metafood3d_Broccoli_broccoli_3
+s998017	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/var/v3b_nom/stock/s998017	T0	v3b	DEV	broccoli	metafood3d_Broccoli_broccoli_8
+s998021	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/var/v3b_nom/stock/s998021	T0	v3b	DEV	carrot	metafood3d_Carrot_new_carrot_3
+s998025	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/var/v3b_nom/stock/s998025	T0	v3b	DEV	chicken breast	metafood3d_Chicken_breast_breast_1
+s998026	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/var/v3b_nom/stock/s998026	T0	v3b	DEV	chicken breast	metafood3d_Chicken_breast_breast_2
+s998027	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/var/v3b_nom/stock/s998027	T0	v3b	DEV	chicken breast	metafood3d_Chicken_breast_breast_4
+s998028	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/var/v3b_nom/stock/s998028	T0	v3b	DEV	chicken thighs	metafood3d_Chicken_thighs_thigh_2
+s998029	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/var/v3b_nom/stock/s998029	T0	v3b	DEV	chicken thighs	metafood3d_Chicken_thighs_thigh_5
+s998030	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/var/v3b_nom/stock/s998030	T0	v3b	DEV	chicken thighs	metafood3d_Chicken_thighs_thigh_7
+s998034	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/var/v3b_nom/stock/s998034	T0	v3b	DEV	cucumber	metafood3d_Cucumber_new_cucumber_2
+s998035	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/var/v3b_nom/stock/s998035	T0	v3b	DEV	cucumber	metafood3d_Cucumber_new_cucumber_5
+s998036	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/var/v3b_nom/stock/s998036	T0	v3b	DEV	edamame	metafood3d_Edamame_new_edamame_2
+s998040	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/var/v3b_nom/stock/s998040	T0	v3b	DEV	green bean	metafood3d_Green_Bean_new_green_bean_1
+s998041	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/var/v3b_nom/stock/s998041	T0	v3b	DEV	green bean	metafood3d_Green_Bean_new_green_bean_2
+s998042	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/var/v3b_nom/stock/s998042	T0	v3b	DEV	green bean	metafood3d_Green_Bean_new_green_bean_4
+s998043	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/var/v3b_nom/stock/s998043	T0	v3b	DEV	kiwi	metafood3d_Kiwi_new_kiwi_2
+s998045	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/var/v3b_nom/stock/s998045	T0	v3b	DEV	kiwi	polyhaven_food_kiwi_01
+s998046	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/var/v3b_nom/stock/s998046	T0	v3b	DEV	lemon	polyhaven_lemon
+s998047	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/var/v3b_nom/stock/s998047	T0	v3b	DEV	lime	polyhaven_food_lime_01
+s998048	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/var/v3b_nom/stock/s998048	T0	v3b	DEV	lobster	metafood3d_Lobster_new_lobster_2
+s998051	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/var/v3b_nom/stock/s998051	T0	v3b	DEV	melons	metafood3d_Melons_melon_12
+s998052	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/var/v3b_nom/stock/s998052	T0	v3b	DEV	melons	metafood3d_Melons_melon_5
+s998055	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/var/v3b_nom/stock/s998055	T0	v3b	DEV	onion	metafood3d_Onion_new_onion_4
+s998056	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/var/v3b_nom/stock/s998056	T0	v3b	DEV	onion	polyhaven_yellow_onion
+s998057	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/var/v3b_nom/stock/s998057	T0	v3b	DEV	peach	metafood3d_Peach_new_peach_4
+s998058	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/var/v3b_nom/stock/s998058	T0	v3b	DEV	peach	metafood3d_Peach_new_peach_5
+s998059	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/var/v3b_nom/stock/s998059	T0	v3b	DEV	pork chop	metafood3d_Pork_Chop_pork_chop_1
+s998060	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/var/v3b_nom/stock/s998060	T0	v3b	DEV	pork chop	metafood3d_Pork_Chop_pork_chop_2
+s998061	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/var/v3b_nom/stock/s998061	T0	v3b	DEV	pork chop	metafood3d_Pork_Chop_pork_chop_3
+s998065	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/var/v3b_nom/stock/s998065	T0	v3b	DEV	strawberry	metafood3d_Strawberry_strawberry_1
+s998066	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/var/v3b_nom/stock/s998066	T0	v3b	DEV	strawberry	metafood3d_Strawberry_strawberry_2
+s998067	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/var/v3b_nom/stock/s998067	T0	v3b	DEV	sweet potato	metafood3d_Sweet Potato_new_sweet_potato_1
+s998068	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/var/v3b_nom/stock/s998068	T0	v3b	DEV	sweet potato	metafood3d_Sweet Potato_new_sweet_potato_2
+s998069	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/var/v3b_nom/stock/s998069	T0	v3b	DEV	sweet potato	polyhaven_sweet_potato
+s998073	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/var/v3b_nom/stock/s998073	T0	v3b	DEV	tomato slice	metafood3d_Tomato_slice_new_tomato_slice_1
+s998074	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/var/v3b_nom/stock/s998074	T0	v3b	DEV	tomato slice	metafood3d_Tomato_slice_new_tomato_slice_2
+s998075	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/var/v3b_nom/stock/s998075	T0	v3b	DEV	tomato slice	metafood3d_Tomato_slice_slice_1
+s998076	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/var/v3b_nom/stock/s998076	T0	v3b	DEV	yeast bread	metafood3d_Yeast_bread_yeast_bread_1
+s998077	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/var/v3b_nom/stock/s998077	T0	v3b	DEV	yeast bread	metafood3d_Yeast_bread_yeast_bread_7
+s998078	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/var/v3b_nom/stock/s998078	T0	v3b	DEV	yeast bread	metafood3d_Yeast_bread_yeast_bread_9
+s998000	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/T2/scans/s998000	T2	ip	DEV	apple	metafood3d_Apple_apple_3
+s998001	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/T2/scans/s998001	T2	ip	DEV	apple	metafood3d_Apple_apple_5
+s998002	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/T2/scans/s998002	T2	ip	DEV	apple	metafood3d_Apple_apple_7
+s998003	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/T2/scans/s998003	T2	ip	DEV	asparagus	metafood3d_Asparagus_new_asparagus_1
+s998004	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/T2/scans/s998004	T2	ip	DEV	asparagus	metafood3d_Asparagus_new_asparagus_2
+s998015	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/T2/scans/s998015	T2	ip	DEV	broccoli	metafood3d_Broccoli_broccoli_2
+s998016	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/T2/scans/s998016	T2	ip	DEV	broccoli	metafood3d_Broccoli_broccoli_3
+s998017	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/T2/scans/s998017	T2	ip	DEV	broccoli	metafood3d_Broccoli_broccoli_8
+s998021	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/T2/scans/s998021	T2	ip	DEV	carrot	metafood3d_Carrot_new_carrot_3
+s998025	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/T2/scans/s998025	T2	ip	DEV	chicken breast	metafood3d_Chicken_breast_breast_1
+s998026	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/T2/scans/s998026	T2	ip	DEV	chicken breast	metafood3d_Chicken_breast_breast_2
+s998027	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/T2/scans/s998027	T2	ip	DEV	chicken breast	metafood3d_Chicken_breast_breast_4
+s998028	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/T2/scans/s998028	T2	ip	DEV	chicken thighs	metafood3d_Chicken_thighs_thigh_2
+s998029	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/T2/scans/s998029	T2	ip	DEV	chicken thighs	metafood3d_Chicken_thighs_thigh_5
+s998030	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/T2/scans/s998030	T2	ip	DEV	chicken thighs	metafood3d_Chicken_thighs_thigh_7
+s998034	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/T2/scans/s998034	T2	ip	DEV	cucumber	metafood3d_Cucumber_new_cucumber_2
+s998035	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/T2/scans/s998035	T2	ip	DEV	cucumber	metafood3d_Cucumber_new_cucumber_5
+s998036	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/T2/scans/s998036	T2	ip	DEV	edamame	metafood3d_Edamame_new_edamame_2
+s998040	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/T2/scans/s998040	T2	ip	DEV	green bean	metafood3d_Green_Bean_new_green_bean_1
+s998041	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/T2/scans/s998041	T2	ip	DEV	green bean	metafood3d_Green_Bean_new_green_bean_2
+s998042	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/T2/scans/s998042	T2	ip	DEV	green bean	metafood3d_Green_Bean_new_green_bean_4
+s998043	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/T2/scans/s998043	T2	ip	DEV	kiwi	metafood3d_Kiwi_new_kiwi_2
+s998045	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/T2/scans/s998045	T2	ip	DEV	kiwi	polyhaven_food_kiwi_01
+s998046	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/T2/scans/s998046	T2	ip	DEV	lemon	polyhaven_lemon
+s998047	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/T2/scans/s998047	T2	ip	DEV	lime	polyhaven_food_lime_01
+s998048	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/T2/scans/s998048	T2	ip	DEV	lobster	metafood3d_Lobster_new_lobster_2
+s998051	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/T2/scans/s998051	T2	ip	DEV	melons	metafood3d_Melons_melon_12
+s998052	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/T2/scans/s998052	T2	ip	DEV	melons	metafood3d_Melons_melon_5
+s998055	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/T2/scans/s998055	T2	ip	DEV	onion	metafood3d_Onion_new_onion_4
+s998056	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/T2/scans/s998056	T2	ip	DEV	onion	polyhaven_yellow_onion
+s998057	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/T2/scans/s998057	T2	ip	DEV	peach	metafood3d_Peach_new_peach_4
+s998058	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/T2/scans/s998058	T2	ip	DEV	peach	metafood3d_Peach_new_peach_5
+s998059	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/T2/scans/s998059	T2	ip	DEV	pork chop	metafood3d_Pork_Chop_pork_chop_1
+s998060	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/T2/scans/s998060	T2	ip	DEV	pork chop	metafood3d_Pork_Chop_pork_chop_2
+s998061	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/T2/scans/s998061	T2	ip	DEV	pork chop	metafood3d_Pork_Chop_pork_chop_3
+s998065	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/T2/scans/s998065	T2	ip	DEV	strawberry	metafood3d_Strawberry_strawberry_1
+s998066	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/T2/scans/s998066	T2	ip	DEV	strawberry	metafood3d_Strawberry_strawberry_2
+s998067	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/T2/scans/s998067	T2	ip	DEV	sweet potato	metafood3d_Sweet Potato_new_sweet_potato_1
+s998068	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/T2/scans/s998068	T2	ip	DEV	sweet potato	metafood3d_Sweet Potato_new_sweet_potato_2
+s998069	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/T2/scans/s998069	T2	ip	DEV	sweet potato	polyhaven_sweet_potato
+s998073	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/T2/scans/s998073	T2	ip	DEV	tomato slice	metafood3d_Tomato_slice_new_tomato_slice_1
+s998074	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/T2/scans/s998074	T2	ip	DEV	tomato slice	metafood3d_Tomato_slice_new_tomato_slice_2
+s998075	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/T2/scans/s998075	T2	ip	DEV	tomato slice	metafood3d_Tomato_slice_slice_1
+s998076	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/T2/scans/s998076	T2	ip	DEV	yeast bread	metafood3d_Yeast_bread_yeast_bread_1
+s998077	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/T2/scans/s998077	T2	ip	DEV	yeast bread	metafood3d_Yeast_bread_yeast_bread_7
+s998078	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/T2/scans/s998078	T2	ip	DEV	yeast bread	metafood3d_Yeast_bread_yeast_bread_9
+s998000	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/var/v3b_nom/T2/s998000	T2	v3b	DEV	apple	metafood3d_Apple_apple_3
+s998001	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/var/v3b_nom/T2/s998001	T2	v3b	DEV	apple	metafood3d_Apple_apple_5
+s998002	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/var/v3b_nom/T2/s998002	T2	v3b	DEV	apple	metafood3d_Apple_apple_7
+s998003	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/var/v3b_nom/T2/s998003	T2	v3b	DEV	asparagus	metafood3d_Asparagus_new_asparagus_1
+s998004	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/var/v3b_nom/T2/s998004	T2	v3b	DEV	asparagus	metafood3d_Asparagus_new_asparagus_2
+s998015	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/var/v3b_nom/T2/s998015	T2	v3b	DEV	broccoli	metafood3d_Broccoli_broccoli_2
+s998016	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/var/v3b_nom/T2/s998016	T2	v3b	DEV	broccoli	metafood3d_Broccoli_broccoli_3
+s998017	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/var/v3b_nom/T2/s998017	T2	v3b	DEV	broccoli	metafood3d_Broccoli_broccoli_8
+s998021	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/var/v3b_nom/T2/s998021	T2	v3b	DEV	carrot	metafood3d_Carrot_new_carrot_3
+s998025	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/var/v3b_nom/T2/s998025	T2	v3b	DEV	chicken breast	metafood3d_Chicken_breast_breast_1
+s998026	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/var/v3b_nom/T2/s998026	T2	v3b	DEV	chicken breast	metafood3d_Chicken_breast_breast_2
+s998027	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/var/v3b_nom/T2/s998027	T2	v3b	DEV	chicken breast	metafood3d_Chicken_breast_breast_4
+s998028	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/var/v3b_nom/T2/s998028	T2	v3b	DEV	chicken thighs	metafood3d_Chicken_thighs_thigh_2
+s998029	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/var/v3b_nom/T2/s998029	T2	v3b	DEV	chicken thighs	metafood3d_Chicken_thighs_thigh_5
+s998030	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/var/v3b_nom/T2/s998030	T2	v3b	DEV	chicken thighs	metafood3d_Chicken_thighs_thigh_7
+s998034	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/var/v3b_nom/T2/s998034	T2	v3b	DEV	cucumber	metafood3d_Cucumber_new_cucumber_2
+s998035	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/var/v3b_nom/T2/s998035	T2	v3b	DEV	cucumber	metafood3d_Cucumber_new_cucumber_5
+s998036	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/var/v3b_nom/T2/s998036	T2	v3b	DEV	edamame	metafood3d_Edamame_new_edamame_2
+s998040	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/var/v3b_nom/T2/s998040	T2	v3b	DEV	green bean	metafood3d_Green_Bean_new_green_bean_1
+s998041	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/var/v3b_nom/T2/s998041	T2	v3b	DEV	green bean	metafood3d_Green_Bean_new_green_bean_2
+s998042	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/var/v3b_nom/T2/s998042	T2	v3b	DEV	green bean	metafood3d_Green_Bean_new_green_bean_4
+s998043	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/var/v3b_nom/T2/s998043	T2	v3b	DEV	kiwi	metafood3d_Kiwi_new_kiwi_2
+s998045	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/var/v3b_nom/T2/s998045	T2	v3b	DEV	kiwi	polyhaven_food_kiwi_01
+s998046	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/var/v3b_nom/T2/s998046	T2	v3b	DEV	lemon	polyhaven_lemon
+s998047	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/var/v3b_nom/T2/s998047	T2	v3b	DEV	lime	polyhaven_food_lime_01
+s998048	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/var/v3b_nom/T2/s998048	T2	v3b	DEV	lobster	metafood3d_Lobster_new_lobster_2
+s998051	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/var/v3b_nom/T2/s998051	T2	v3b	DEV	melons	metafood3d_Melons_melon_12
+s998052	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/var/v3b_nom/T2/s998052	T2	v3b	DEV	melons	metafood3d_Melons_melon_5
+s998055	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/var/v3b_nom/T2/s998055	T2	v3b	DEV	onion	metafood3d_Onion_new_onion_4
+s998056	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/var/v3b_nom/T2/s998056	T2	v3b	DEV	onion	polyhaven_yellow_onion
+s998057	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/var/v3b_nom/T2/s998057	T2	v3b	DEV	peach	metafood3d_Peach_new_peach_4
+s998058	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/var/v3b_nom/T2/s998058	T2	v3b	DEV	peach	metafood3d_Peach_new_peach_5
+s998059	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/var/v3b_nom/T2/s998059	T2	v3b	DEV	pork chop	metafood3d_Pork_Chop_pork_chop_1
+s998060	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/var/v3b_nom/T2/s998060	T2	v3b	DEV	pork chop	metafood3d_Pork_Chop_pork_chop_2
+s998061	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/var/v3b_nom/T2/s998061	T2	v3b	DEV	pork chop	metafood3d_Pork_Chop_pork_chop_3
+s998065	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/var/v3b_nom/T2/s998065	T2	v3b	DEV	strawberry	metafood3d_Strawberry_strawberry_1
+s998066	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/var/v3b_nom/T2/s998066	T2	v3b	DEV	strawberry	metafood3d_Strawberry_strawberry_2
+s998067	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/var/v3b_nom/T2/s998067	T2	v3b	DEV	sweet potato	metafood3d_Sweet Potato_new_sweet_potato_1
+s998068	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/var/v3b_nom/T2/s998068	T2	v3b	DEV	sweet potato	metafood3d_Sweet Potato_new_sweet_potato_2
+s998069	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/var/v3b_nom/T2/s998069	T2	v3b	DEV	sweet potato	polyhaven_sweet_potato
+s998073	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/var/v3b_nom/T2/s998073	T2	v3b	DEV	tomato slice	metafood3d_Tomato_slice_new_tomato_slice_1
+s998074	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/var/v3b_nom/T2/s998074	T2	v3b	DEV	tomato slice	metafood3d_Tomato_slice_new_tomato_slice_2
+s998075	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/var/v3b_nom/T2/s998075	T2	v3b	DEV	tomato slice	metafood3d_Tomato_slice_slice_1
+s998076	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/var/v3b_nom/T2/s998076	T2	v3b	DEV	yeast bread	metafood3d_Yeast_bread_yeast_bread_1
+s998077	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/var/v3b_nom/T2/s998077	T2	v3b	DEV	yeast bread	metafood3d_Yeast_bread_yeast_bread_7
+s998078	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/var/v3b_nom/T2/s998078	T2	v3b	DEV	yeast bread	metafood3d_Yeast_bread_yeast_bread_9
+s998000	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/T6/scans/s998000	T6	ip	DEV	apple	metafood3d_Apple_apple_3
+s998001	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/T6/scans/s998001	T6	ip	DEV	apple	metafood3d_Apple_apple_5
+s998002	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/T6/scans/s998002	T6	ip	DEV	apple	metafood3d_Apple_apple_7
+s998003	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/T6/scans/s998003	T6	ip	DEV	asparagus	metafood3d_Asparagus_new_asparagus_1
+s998004	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/T6/scans/s998004	T6	ip	DEV	asparagus	metafood3d_Asparagus_new_asparagus_2
+s998015	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/T6/scans/s998015	T6	ip	DEV	broccoli	metafood3d_Broccoli_broccoli_2
+s998016	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/T6/scans/s998016	T6	ip	DEV	broccoli	metafood3d_Broccoli_broccoli_3
+s998017	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/T6/scans/s998017	T6	ip	DEV	broccoli	metafood3d_Broccoli_broccoli_8
+s998021	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/T6/scans/s998021	T6	ip	DEV	carrot	metafood3d_Carrot_new_carrot_3
+s998025	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/T6/scans/s998025	T6	ip	DEV	chicken breast	metafood3d_Chicken_breast_breast_1
+s998026	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/T6/scans/s998026	T6	ip	DEV	chicken breast	metafood3d_Chicken_breast_breast_2
+s998027	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/T6/scans/s998027	T6	ip	DEV	chicken breast	metafood3d_Chicken_breast_breast_4
+s998028	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/T6/scans/s998028	T6	ip	DEV	chicken thighs	metafood3d_Chicken_thighs_thigh_2
+s998029	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/T6/scans/s998029	T6	ip	DEV	chicken thighs	metafood3d_Chicken_thighs_thigh_5
+s998030	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/T6/scans/s998030	T6	ip	DEV	chicken thighs	metafood3d_Chicken_thighs_thigh_7
+s998034	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/T6/scans/s998034	T6	ip	DEV	cucumber	metafood3d_Cucumber_new_cucumber_2
+s998035	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/T6/scans/s998035	T6	ip	DEV	cucumber	metafood3d_Cucumber_new_cucumber_5
+s998036	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/T6/scans/s998036	T6	ip	DEV	edamame	metafood3d_Edamame_new_edamame_2
+s998040	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/T6/scans/s998040	T6	ip	DEV	green bean	metafood3d_Green_Bean_new_green_bean_1
+s998041	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/T6/scans/s998041	T6	ip	DEV	green bean	metafood3d_Green_Bean_new_green_bean_2
+s998042	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/T6/scans/s998042	T6	ip	DEV	green bean	metafood3d_Green_Bean_new_green_bean_4
+s998043	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/T6/scans/s998043	T6	ip	DEV	kiwi	metafood3d_Kiwi_new_kiwi_2
+s998045	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/T6/scans/s998045	T6	ip	DEV	kiwi	polyhaven_food_kiwi_01
+s998046	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/T6/scans/s998046	T6	ip	DEV	lemon	polyhaven_lemon
+s998047	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/T6/scans/s998047	T6	ip	DEV	lime	polyhaven_food_lime_01
+s998048	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/T6/scans/s998048	T6	ip	DEV	lobster	metafood3d_Lobster_new_lobster_2
+s998051	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/T6/scans/s998051	T6	ip	DEV	melons	metafood3d_Melons_melon_12
+s998052	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/T6/scans/s998052	T6	ip	DEV	melons	metafood3d_Melons_melon_5
+s998055	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/T6/scans/s998055	T6	ip	DEV	onion	metafood3d_Onion_new_onion_4
+s998056	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/T6/scans/s998056	T6	ip	DEV	onion	polyhaven_yellow_onion
+s998057	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/T6/scans/s998057	T6	ip	DEV	peach	metafood3d_Peach_new_peach_4
+s998058	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/T6/scans/s998058	T6	ip	DEV	peach	metafood3d_Peach_new_peach_5
+s998059	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/T6/scans/s998059	T6	ip	DEV	pork chop	metafood3d_Pork_Chop_pork_chop_1
+s998060	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/T6/scans/s998060	T6	ip	DEV	pork chop	metafood3d_Pork_Chop_pork_chop_2
+s998061	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/T6/scans/s998061	T6	ip	DEV	pork chop	metafood3d_Pork_Chop_pork_chop_3
+s998065	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/T6/scans/s998065	T6	ip	DEV	strawberry	metafood3d_Strawberry_strawberry_1
+s998066	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/T6/scans/s998066	T6	ip	DEV	strawberry	metafood3d_Strawberry_strawberry_2
+s998067	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/T6/scans/s998067	T6	ip	DEV	sweet potato	metafood3d_Sweet Potato_new_sweet_potato_1
+s998068	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/T6/scans/s998068	T6	ip	DEV	sweet potato	metafood3d_Sweet Potato_new_sweet_potato_2
+s998069	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/T6/scans/s998069	T6	ip	DEV	sweet potato	polyhaven_sweet_potato
+s998073	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/T6/scans/s998073	T6	ip	DEV	tomato slice	metafood3d_Tomato_slice_new_tomato_slice_1
+s998074	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/T6/scans/s998074	T6	ip	DEV	tomato slice	metafood3d_Tomato_slice_new_tomato_slice_2
+s998075	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/T6/scans/s998075	T6	ip	DEV	tomato slice	metafood3d_Tomato_slice_slice_1
+s998076	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/T6/scans/s998076	T6	ip	DEV	yeast bread	metafood3d_Yeast_bread_yeast_bread_1
+s998077	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/T6/scans/s998077	T6	ip	DEV	yeast bread	metafood3d_Yeast_bread_yeast_bread_7
+s998078	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/T6/scans/s998078	T6	ip	DEV	yeast bread	metafood3d_Yeast_bread_yeast_bread_9
+s998000	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/var/v3b_nom/T6/s998000	T6	v3b	DEV	apple	metafood3d_Apple_apple_3
+s998001	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/var/v3b_nom/T6/s998001	T6	v3b	DEV	apple	metafood3d_Apple_apple_5
+s998002	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/var/v3b_nom/T6/s998002	T6	v3b	DEV	apple	metafood3d_Apple_apple_7
+s998003	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/var/v3b_nom/T6/s998003	T6	v3b	DEV	asparagus	metafood3d_Asparagus_new_asparagus_1
+s998004	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/var/v3b_nom/T6/s998004	T6	v3b	DEV	asparagus	metafood3d_Asparagus_new_asparagus_2
+s998015	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/var/v3b_nom/T6/s998015	T6	v3b	DEV	broccoli	metafood3d_Broccoli_broccoli_2
+s998016	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/var/v3b_nom/T6/s998016	T6	v3b	DEV	broccoli	metafood3d_Broccoli_broccoli_3
+s998017	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/var/v3b_nom/T6/s998017	T6	v3b	DEV	broccoli	metafood3d_Broccoli_broccoli_8
+s998021	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/var/v3b_nom/T6/s998021	T6	v3b	DEV	carrot	metafood3d_Carrot_new_carrot_3
+s998025	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/var/v3b_nom/T6/s998025	T6	v3b	DEV	chicken breast	metafood3d_Chicken_breast_breast_1
+s998026	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/var/v3b_nom/T6/s998026	T6	v3b	DEV	chicken breast	metafood3d_Chicken_breast_breast_2
+s998027	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/var/v3b_nom/T6/s998027	T6	v3b	DEV	chicken breast	metafood3d_Chicken_breast_breast_4
+s998028	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/var/v3b_nom/T6/s998028	T6	v3b	DEV	chicken thighs	metafood3d_Chicken_thighs_thigh_2
+s998029	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/var/v3b_nom/T6/s998029	T6	v3b	DEV	chicken thighs	metafood3d_Chicken_thighs_thigh_5
+s998030	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/var/v3b_nom/T6/s998030	T6	v3b	DEV	chicken thighs	metafood3d_Chicken_thighs_thigh_7
+s998034	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/var/v3b_nom/T6/s998034	T6	v3b	DEV	cucumber	metafood3d_Cucumber_new_cucumber_2
+s998035	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/var/v3b_nom/T6/s998035	T6	v3b	DEV	cucumber	metafood3d_Cucumber_new_cucumber_5
+s998036	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/var/v3b_nom/T6/s998036	T6	v3b	DEV	edamame	metafood3d_Edamame_new_edamame_2
+s998040	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/var/v3b_nom/T6/s998040	T6	v3b	DEV	green bean	metafood3d_Green_Bean_new_green_bean_1
+s998041	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/var/v3b_nom/T6/s998041	T6	v3b	DEV	green bean	metafood3d_Green_Bean_new_green_bean_2
+s998042	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/var/v3b_nom/T6/s998042	T6	v3b	DEV	green bean	metafood3d_Green_Bean_new_green_bean_4
+s998043	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/var/v3b_nom/T6/s998043	T6	v3b	DEV	kiwi	metafood3d_Kiwi_new_kiwi_2
+s998045	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/var/v3b_nom/T6/s998045	T6	v3b	DEV	kiwi	polyhaven_food_kiwi_01
+s998046	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/var/v3b_nom/T6/s998046	T6	v3b	DEV	lemon	polyhaven_lemon
+s998047	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/var/v3b_nom/T6/s998047	T6	v3b	DEV	lime	polyhaven_food_lime_01
+s998048	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/var/v3b_nom/T6/s998048	T6	v3b	DEV	lobster	metafood3d_Lobster_new_lobster_2
+s998051	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/var/v3b_nom/T6/s998051	T6	v3b	DEV	melons	metafood3d_Melons_melon_12
+s998052	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/var/v3b_nom/T6/s998052	T6	v3b	DEV	melons	metafood3d_Melons_melon_5
+s998055	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/var/v3b_nom/T6/s998055	T6	v3b	DEV	onion	metafood3d_Onion_new_onion_4
+s998056	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/var/v3b_nom/T6/s998056	T6	v3b	DEV	onion	polyhaven_yellow_onion
+s998057	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/var/v3b_nom/T6/s998057	T6	v3b	DEV	peach	metafood3d_Peach_new_peach_4
+s998058	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/var/v3b_nom/T6/s998058	T6	v3b	DEV	peach	metafood3d_Peach_new_peach_5
+s998059	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/var/v3b_nom/T6/s998059	T6	v3b	DEV	pork chop	metafood3d_Pork_Chop_pork_chop_1
+s998060	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/var/v3b_nom/T6/s998060	T6	v3b	DEV	pork chop	metafood3d_Pork_Chop_pork_chop_2
+s998061	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/var/v3b_nom/T6/s998061	T6	v3b	DEV	pork chop	metafood3d_Pork_Chop_pork_chop_3
+s998065	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/var/v3b_nom/T6/s998065	T6	v3b	DEV	strawberry	metafood3d_Strawberry_strawberry_1
+s998066	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/var/v3b_nom/T6/s998066	T6	v3b	DEV	strawberry	metafood3d_Strawberry_strawberry_2
+s998067	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/var/v3b_nom/T6/s998067	T6	v3b	DEV	sweet potato	metafood3d_Sweet Potato_new_sweet_potato_1
+s998068	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/var/v3b_nom/T6/s998068	T6	v3b	DEV	sweet potato	metafood3d_Sweet Potato_new_sweet_potato_2
+s998069	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/var/v3b_nom/T6/s998069	T6	v3b	DEV	sweet potato	polyhaven_sweet_potato
+s998073	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/var/v3b_nom/T6/s998073	T6	v3b	DEV	tomato slice	metafood3d_Tomato_slice_new_tomato_slice_1
+s998074	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/var/v3b_nom/T6/s998074	T6	v3b	DEV	tomato slice	metafood3d_Tomato_slice_new_tomato_slice_2
+s998075	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/var/v3b_nom/T6/s998075	T6	v3b	DEV	tomato slice	metafood3d_Tomato_slice_slice_1
+s998076	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/var/v3b_nom/T6/s998076	T6	v3b	DEV	yeast bread	metafood3d_Yeast_bread_yeast_bread_1
+s998077	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/var/v3b_nom/T6/s998077	T6	v3b	DEV	yeast bread	metafood3d_Yeast_bread_yeast_bread_7
+s998078	/nfs/roberts/scratch/cpsc4900/cpsc4900_njl36/mf3d/var/v3b_nom/T6/s998078	T6	v3b	DEV	yeast bread	metafood3d_Yeast_bread_yeast_bread_9

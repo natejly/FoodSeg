@@ -132,6 +132,98 @@ Looks already taken before this declaration: the plated-scene studies listed abo
 
 **1.8 What is left for round 1.** The EASY-single scans (MAIN/mf3d's hand-off), the scans table, the cells list, the submission and the scoring (all commands in the hand-off file), the SAM dumps, and the reading of round 1 by the planner.
 
+## 2. Round 1 result (written 2026-12-05 by the part-2 worker; measurement only, nothing tuned, fitted or chosen; every number comes from a file under `results/voldial/round1/` (named where it is used) unless another source is named: `tables/round1_*.csv` = the scorer's output (B = 10 000 bootstrap draws clustered by category), `r1_items.csv` = one row per item and cell, `r1_report.json` = the collection gate, `dead_scenes.tsv` and `render_summary.md` = the render facts of the DEV scenes, `round1_report.md` = the main tables of this section and more, rendered from `tables/` by `pipeline/tools/voldial_round1_md.py` and `voldial_round1_hyp.py`)
+
+**2.1 What ran, counts, gates.** Code commit `948a9980` (deployed `$S/voldial/code_948a9980`; its run path is byte-identical to the identity-gated commit `366a050b`), seven batches of one output root (`NAME r1`; the submissions are listed in `$S/voldial/JOBS.txt`) on the scenes whose render had finished, finished cells skipped each time; the stock knob set, the budget on. **DEV: 22 categories and 51 objects were declared (A3); 46 scenes (46 objects, 21 categories) were rendered and are scored; FIVE are dead** (failed twice with seeds 999 and 1999, no replacement; every one of the 10 attempts failed the capture QA gate `E2_near_plane` in T6, 5 of them in T2 too and 2 also `F3_depth_vs_clean` (`dead_scenes.tsv`): s998044 kiwi, s998050 mango (the only DEV mango: that category is gone), s998053 melons, s998054 onion, s998064 strawberry). The scored set is therefore not a random subset of the declared 51: it lacks the objects whose near-overhead camera poses clip the near plane (MAIN/mf3d's files and gates were not touched). Strata of the scored set (A3): produce 33 items in 16 categories, meat_seafood 10 in 4, **bread_egg 3 in ONE category (yeast bread only: egg and bagel are TEST), so that stratum has no meaningful interval**. Cells: 828 with ground-truth masks (46 scenes x 3 captures x 2 sensors x rungs B / P / NP) and 276 with SAM masks (rung B), **1104 of 1104 ok, 0 error cells, 0 missing cells**, no TEST row, nothing unjoined or forbidden, budget closure at most 8.53e-14 mL, every budget row carries its own item's volume (`r1_report.json`: `budget_closure_bad` 0, `budget_vs_run_volume_bad` 0, `error_groups` empty). 828 ground-truth items and 276 SAM items are scored (one per cell); 59 further SAM items match no ground-truth food and are not scored (`r1_items.csv`, `scored` false: 6 / 6 at T0, 9 / 12 at T2, 13 / 13 at T6 for ip / v3b, in 13 of the 46 scenes). Reproducibility: the 18 ground-truth cells and the 6 SAM cells of s998000, run in part 1 (pilots, on other nodes) and again in this round, agree to 2.84e-14 mL (ground-truth cells) and 0.0 mL (SAM cells) (`repro_vs_pilot_gt.json`, `repro_vs_pilot_sam.json`: PASS). Renders: 51 tasks, 31.0 task-hours in all, 3.28 h from the first start to the last end (`render_summary.md`).
+
+**2.2 Baseline** (median APE %, 95 % interval clustered by category; signed median / 90th percentile; ground-truth masks first, then the SAM masks of the chain; rungs P and NP show what true poses and clean depth would buy).
+
+*1. Baseline, masks gt, rung B*
+
+| capture | sensor | items | scenes | cat | stock: median | carve: median | plane: median | stock: signed / p90 | carve: signed / p90 | plane: signed / p90 | plane-path share |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| T0 | ip | 46 | 46 | 21 | 16.1 [10.7, 22.7] | 16.5 [10.9, 23.5] | 7.7 [3.1, 12.1] | 12.7 / 43.4 | 12.9 / 43.4 | 0.7 / 30.0 | 0.02 |
+| T0 | v3b | 46 | 46 | 21 | 12.3 [10.4, 16.1] | 12.8 [10.5, 16.3] | 5.8 [3.1, 8.9] | 10.5 / 49.5 | 10.7 / 49.5 | -0.1 / 27.1 | 0.02 |
+| T2 | ip | 46 | 46 | 21 | 9.4 [6.8, 17.6] | 9.4 [6.8, 17.6] | 7.7 [4.8, 12.0] | 4.5 / 30.9 | 4.5 / 31.0 | -0.6 / 25.8 | 0.02 |
+| T2 | v3b | 46 | 46 | 21 | 13.2 [7.4, 21.7] | 13.6 [8.4, 21.7] | 6.8 [5.8, 9.5] | -3.6 / 56.4 | -3.6 / 56.4 | -3.0 / 22.4 | 0.04 |
+| T6 | ip | 46 | 46 | 21 | 7.0 [4.7, 11.1] | 10.4 [6.6, 14.0] | 9.5 [5.6, 14.1] | -0.1 / 26.8 | 4.2 / 31.9 | -4.8 / 21.8 | 0.17 |
+| T6 | v3b | 46 | 46 | 21 | 10.7 [7.9, 16.9] | 15.3 [9.8, 21.1] | 8.6 [7.9, 12.2] | -1.2 / 47.1 | 5.0 / 47.1 | -3.3 / 31.9 | 0.20 |
+
+*(file: round1_baseline.csv)*
+
+*1. Baseline, masks sam, rung B*
+
+| capture | sensor | items | scenes | cat | stock: median | carve: median | plane: median | stock: signed / p90 | carve: signed / p90 | plane: signed / p90 | plane-path share |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| T0 | ip | 46 | 46 | 21 | 18.2 [10.9, 23.9] | 18.6 [11.2, 25.9] | 7.9 [3.5, 13.4] | 12.5 / 44.2 | 13.6 / 44.2 | -0.2 / 33.1 | 0.02 |
+| T0 | v3b | 46 | 46 | 21 | 13.6 [10.4, 18.8] | 15.4 [10.5, 19.1] | 5.6 [3.3, 11.8] | 10.4 / 48.1 | 10.5 / 48.1 | 0.4 / 30.4 | 0.02 |
+| T2 | ip | 46 | 46 | 21 | 13.6 [8.1, 19.4] | 13.6 [8.1, 19.4] | 8.4 [6.5, 14.3] | 4.2 / 39.1 | 4.2 / 41.9 | -3.1 / 26.0 | 0.02 |
+| T2 | v3b | 46 | 46 | 21 | 14.5 [7.8, 26.2] | 15.0 [8.3, 26.2] | 7.4 [5.1, 8.6] | -2.9 / 65.0 | -2.9 / 65.0 | -4.4 / 30.4 | 0.02 |
+| T6 | ip | 46 | 46 | 21 | 9.7 [7.8, 14.2] | 13.1 [9.3, 17.5] | 13.5 [8.4, 18.3] | -3.8 / 59.2 | -1.7 / 59.2 | -10.4 / 59.2 | 0.17 |
+| T6 | v3b | 46 | 46 | 21 | 20.0 [9.7, 27.4] | 22.2 [13.4, 35.0] | 9.2 [8.4, 13.5] | -6.9 / 51.2 | -3.2 / 51.2 | -5.6 / 44.3 | 0.20 |
+
+*(file: round1_baseline.csv)*
+
+*1. Baseline, masks gt, rung P*
+
+| capture | sensor | items | scenes | cat | stock: median | carve: median | plane: median | stock: signed / p90 | carve: signed / p90 | plane: signed / p90 | plane-path share |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| T0 | ip | 46 | 46 | 21 | 13.1 [9.6, 18.4] | 13.3 [10.0, 18.7] | 7.5 [3.9, 12.0] | 12.5 / 39.6 | 13.1 / 39.6 | -0.3 / 26.4 | 0.02 |
+| T0 | v3b | 46 | 46 | 21 | 8.0 [6.3, 12.4] | 8.7 [6.6, 12.5] | 5.6 [4.1, 7.8] | 5.5 / 43.2 | 5.8 / 43.2 | -2.3 / 20.3 | 0.02 |
+| T2 | ip | 46 | 46 | 21 | 8.9 [4.4, 11.6] | 8.9 [4.4, 11.6] | 8.7 [5.9, 11.6] | 2.9 / 22.7 | 2.9 / 22.7 | -0.9 / 22.0 | 0.00 |
+| T2 | v3b | 46 | 46 | 21 | 10.7 [5.6, 15.2] | 10.7 [5.6, 15.2] | 7.0 [5.1, 9.1] | -4.4 / 59.9 | -4.4 / 59.9 | -4.4 / 16.0 | 0.00 |
+| T6 | ip | 46 | 46 | 21 | 8.5 [6.4, 12.8] | 8.5 [6.4, 12.8] | 10.8 [6.0, 14.8] | -1.7 / 25.7 | -1.7 / 25.7 | -6.2 / 19.8 | 0.00 |
+| T6 | v3b | 46 | 46 | 21 | 14.9 [9.0, 24.3] | 14.9 [9.0, 24.3] | 10.2 [7.8, 12.3] | -13.5 / 51.2 | -13.5 / 51.2 | -8.8 / 19.6 | 0.00 |
+
+*(file: round1_baseline.csv)*
+
+*1. Baseline, masks gt, rung NP*
+
+| capture | sensor | items | scenes | cat | stock: median | carve: median | plane: median | stock: signed / p90 | carve: signed / p90 | plane: signed / p90 | plane-path share |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| T0 | ip | 46 | 46 | 21 | 9.4 [6.7, 17.4] | 9.4 [6.7, 17.4] | 5.7 [3.3, 8.8] | 9.2 / 35.3 | 9.2 / 35.3 | 0.4 / 24.5 | 0.00 |
+| T0 | v3b | 46 | 46 | 21 | 9.4 [6.7, 17.4] | 9.4 [6.7, 17.4] | 5.7 [3.3, 8.8] | 9.2 / 35.3 | 9.2 / 35.3 | 0.4 / 24.5 | 0.00 |
+| T2 | ip | 46 | 46 | 21 | 6.6 [5.2, 7.9] | 6.6 [5.2, 7.9] | 6.3 [4.7, 8.7] | -2.3 / 19.2 | -2.3 / 19.2 | -0.6 / 21.2 | 0.00 |
+| T2 | v3b | 46 | 46 | 21 | 6.6 [5.2, 7.9] | 6.6 [5.2, 7.9] | 6.3 [4.7, 8.7] | -2.3 / 19.2 | -2.3 / 19.2 | -0.6 / 21.2 | 0.00 |
+| T6 | ip | 46 | 46 | 21 | 6.6 [5.4, 8.3] | 6.6 [5.4, 8.3] | 10.0 [4.8, 14.0] | -3.5 / 21.0 | -3.5 / 21.0 | -2.5 / 17.0 | 0.00 |
+| T6 | v3b | 46 | 46 | 21 | 6.6 [5.4, 8.3] | 6.6 [5.4, 8.3] | 10.0 [4.8, 14.0] | -3.5 / 21.0 | -3.5 / 21.0 | -2.5 / 17.0 | 0.00 |
+
+*(file: round1_baseline.csv)*
+
+SAM recall: 46 of 46 ground-truth foods are found in every capture x sensor cell (`round1_sam_recall.csv`).
+
+**2.3 Component budget** (rung B, ground-truth masks, stock knob; median % of V_true, equivalent median offset in mm in brackets; the top four carriers of the mean square error per cell are in `round1_report.md` section 2 and `round1_carriers.csv`).
+
+*2b. Component budget at rung B, ground-truth masks, stock knob: median % of V_true*
+
+| component | T0 ip | T0 v3b | T2 ip | T2 v3b | T6 ip | T6 v3b |
+|---|---|---|---|---|---|---|
+| support | 0.0 (0.00) | -0.0 (-0.00) | -0.0 (-0.00) | -0.3 (-0.01) | -0.2 (-0.01) | -0.9 (-0.04) |
+| top | -1.4 (-0.04) | -5.2 (-0.16) | -3.1 (-0.09) | -9.3 (-0.26) | -3.4 (-0.11) | -7.0 (-0.20) |
+| side | -2.9 (-0.08) | -2.5 (-0.06) | -4.1 (-0.10) | -4.6 (-0.16) | -3.3 (-0.08) | -3.0 (-0.08) |
+| bottom_vis | 0.2 (0.00) | 0.1 (0.01) | 0.9 (0.02) | 2.0 (0.05) | 0.7 (0.01) | 1.4 (0.02) |
+| hidden | 11.5 (0.38) | 9.6 (0.38) | 2.8 (0.10) | 1.2 (0.04) | 1.3 (0.05) | 0.9 (0.03) |
+| neighbour | 0.0 (0.00) | 0.0 (0.00) | 0.0 (0.00) | 0.0 (0.00) | 0.0 (0.00) | 0.0 (0.00) |
+| far | 5.1 (0.22) | 6.0 (0.24) | 1.5 (0.05) | 3.1 (0.08) | 1.8 (0.08) | 4.2 (0.16) |
+| deep | 0.0 (0.00) | -0.0 (-0.00) | 0.0 (0.00) | -0.3 (-0.01) | 0.0 (0.00) | -0.2 (-0.00) |
+| shell | 2.6 (0.09) | 3.8 (0.12) | 5.3 (0.16) | 8.1 (0.23) | 5.4 (0.17) | 8.1 (0.27) |
+| mesh_closing | 0.0 (0.00) | 0.0 (0.00) | 0.0 (0.00) | 0.0 (0.00) | 0.0 (0.00) | 0.0 (0.00) |
+| hidden_model | -6.5 (-0.17) | -6.5 (-0.18) | -6.2 (-0.17) | -6.6 (-0.17) | -7.0 (-0.18) | -7.0 (-0.19) |
+| residual | -0.0 (-0.00) | -0.0 (-0.00) | 0.0 (-0.00) | 0.0 (0.00) | 0.0 (0.00) | 0.0 (0.00) |
+| total | 12.7 (0.37) | 10.5 (0.33) | 4.5 (0.13) | -3.6 (-0.14) | -0.1 (-0.00) | -1.2 (-0.04) |
+
+*(file: round1_budget.csv)*
+
+The net hidden group (hidden + hidden_model, `round1_groups.csv`) has the median +5.0 / +4.1 % (ip / v3b) at T0, -2.5 / -3.8 at T2 and -4.1 / -6.0 at T6 at rung B (+5.2, -1.9, -2.2 at NP); the surface group (top + side + bottom_vis + shell) is -0.3 / -2.0, +1.8 / -2.6, +0.2 / +1.0: large components of opposite sign cancel (top -1.4 to -9.3 %, side -2.5 to -4.6 %, shell +2.6 to +8.1 %). Every component is below 0.4 mm as an equivalent offset; the offset that 5 % allows is d_req = 0.46 mm at the median size (`round1_offset_law.csv`; 0.19 mm below 10 mL and 0.60 mm from 160 mL, `round1_required_offset.csv`).
+
+**2.4 Sizes, strata, categories, gate path, captures** (tables: `round1_report.md` sections 3a to 3f). Below 10 mL (6 items: asparagus x2, edamame, green bean x3) the stock gate has median APE 24.4 / 43.8 (T0), 22.4 / 67.1 (T2), 20.0 / 26.8 (T6) (ip / v3b), signed down to -67.1 % at v3b: the lidar variant loses thin objects. Below 20 mL (9 items, 6 categories): stock 23.5 / 32.8, 23.9 / 60.2, 13.1 / 16.7, plane 12.7 / 10.4, 11.1 / 11.6, 12.1 / 13.6; at 20 mL and above (37 items, 18 categories): stock 12.9 / 11.3, 8.7 / 11.3, 6.6 / 9.8, plane 5.9 / 4.7, 6.9 / 6.0, 8.8 / 8.3. Strata (stock, T0 / T2 / T6, ip / v3b): produce 12.6 / 11.8, 8.4 / 15.6, 7.7 / 12.7; meat_seafood 25.8 / 14.4, 17.8 / 7.4, 5.7 / 3.4 (plane 11.3 / 7.4, 10.3 / 7.0, 4.8 / 3.1); bread_egg (ONE category) 7.3 / 3.7, 4.4 / 13.5, 7.2 / 11.1. Worst categories at the stock gate: broccoli 48.4, lobster 46.6, chicken breast 33.5 (T0 ip); lobster 30.8, chicken breast 25.5 (T2 ip); edamame 47.0, lobster 31.3 (T6 ip); edamame 61.8 to 83.3, asparagus 38.4 to 72.3, green bean 60.2 at v3b T2. Plane-closing path of the stock gate at rung B: 1 of 46 items at T0 (both sensors), 1 / 2 at T2, 8 / 9 at T6; at rung P 1 / 1 at T0 and none at T2 and T6, at rung NP none. Same objects, later minus earlier capture, median APE in points (B, ground-truth masks): ip T2 - T0 -6.7 [-10.3, -0.9], T6 - T0 -9.1 [-15.6, -1.9], T6 - T2 -2.4 [-10.2, 2.0]; v3b +0.9 [-4.5, 8.7], -1.6 [-5.6, 4.2], -2.5 [-9.5, 4.1]. True poses buy (B - P) 3.0 [-1.1, 7.9] and 4.2 [2.0, 5.9] points at T0 and less at T2; clean depth buys (P - NP) 8.3 [2.8, 17.0] points at v3b T6 (`round1_rung_gaps.csv`). Estimators, plane closing minus the stock gate (paired, points of median APE, `round1_estimators.csv`): ground-truth masks T0 -8.4 [-12.6, -3.4] ip and -6.4 [-10.4, -3.1] v3b, T2 -1.7 [-7.8, 1.5] and -6.4 [-13.2, -1.3], T6 +2.5 [-2.2, 8.0] and -2.1 [-8.3, 2.3]; SAM masks T0 -10.3 [-14.5, -2.9] and -8.0 [-13.5, -4.8], T2 -5.2 [-9.9, 0.5] and -7.1 [-18.4, -1.2], T6 +3.7 [-2.0, 8.1] and -10.7 [-15.6, 0.0].
+
+**2.5 Distance to the 5 % target** (the worse sensor's median APE; `round1_target.csv`, `round1_report.md` section 4). Ground-truth masks, rung B: best existing combination for all 46 items is plane closing at T0, 7.7 % (gap 2.7 points; upper interval bound 12.1); for the 37 items of 20 mL and above plane closing at T0, 5.9 % (ip; 4.7 % at v3b; gap 0.9 points). With the chain's SAM masks: plane closing at T0, 7.9 % for all items (gap 2.9), plane closing at T2, 7.7 % for items of 20 mL and above (gap 2.7). **No combination meets 5 % on both sensors, with ground-truth or with SAM masks.** With true poses and clean depth (rung NP) the best is plane closing at T0, 5.7 % for all items and 5.1 % for items of 20 mL and above (gap 0.1): the stock chain does not reach 5 % on this set even without pose error or depth noise.
+
+**2.6 Hypotheses and the F7 trigger** (the mechanical rules and the evidence are in `round1_report.md` section 7; the rules were written after the 14-scene scratch score had been looked at and before the 45- and 46-scene tables were read). H1 (offset law): NOT supported, it holds in 5 of 18 cells (d* has both signs: +0.81 mm at B T0 ip, -1.35 mm at B T2 v3b; the constant percentage bias fits better than the offset law at T0 ip). H2 (coverage): SUPPORTED, hidden + far at rung NP is 18.4 % at T0, 6.2 % at T2, 5.8 % at T6 (`round1_groups.csv`). H3 (long scans are not better at B): NOT supported by the point estimates, T6 has the lower median than T2 at B for both sensors (7.0 against 9.4 at ip, 10.7 against 13.2 at v3b), although the paired T6 - T2 intervals include 0 (2.4). H4 (what carries the error): NOT supported at NP (hidden and shell are not the two leading components: hidden 0.74 and far 0.58 of the mean square error at T0; far, hidden_model, side, top at T2 and T6), MIXED at B (3 of 6 cells). **F7 trigger (0.5): FIRED in all four cells** (median |side| 4.4 to 7.3 %, median |hidden + hidden_model| 3.8 to 6.0 %, against the 1.0 % threshold): by the declared rule F7 is built before round 2.
+
+**2.7 What round 1 points to (ranked by the evidence; the planner decides) and limits.** (1) The estimator choice / size rule (F2): plane closing beats the stock gate at T0 (both sensors) and at T2 on v3b by 6.4 to 8.4 points with ground-truth masks and by 7.1 to 10.3 with SAM masks (the intervals exclude 0 in all six of these cells) while the gate carves for 44 to 45 of 46 items there; at T6 ip it does not (+2.5 and +3.7). (2) The hidden scale (F3) by capture: the median of the net hidden group changes sign between T0 (+4.1 to +5.0 % at rung B, intervals that include 0; +5.2 [3.9, 8.7] at NP) and T2 / T6 (-2.5 to -6.0 % at B and -1.9 [-2.7, -0.8], -2.2 [-3.1, -1.5] at NP, intervals that exclude 0), so one stock scale is not right for every capture (`round1_groups.csv`); F3 acts only on the carve path (1.5), which the stock gate uses for 44 to 45 of 46 items at T0 and T2, so F2 and F3 compete for the same items. (3) F7 silhouette carving (trigger fired; side is the leading carrier at v3b T2 and at T6, shares 0.41, 0.23, 0.29). (4) F4 and F5 jointly rather than alone: shell works against top and side, and their offsets (0.04 to 0.27 mm) are below d_req. (5) Not knobs: the thin objects at v3b (a sensor-model matter), the five dead scenes (a capture-QA matter). Limits and artefacts: the NP rows are identical for both sensors by construction (clean depth, true poses); the stock gate takes the plane path for 8 to 9 of 46 items at B T6 and for none at P and NP T6, so it reacts to the estimated noise (which includes the pose error) and not to object size alone; 59 SAM items match no food (13 scenes): a phantom item would reach the calorie stage even though it does not enter these volume scores; the scored set lacks the dead scenes' objects; with at most 3 items per category the category-clustered intervals are wide. Round 1 changed nothing; the commands for round 2 are in the hand-off ("After round 1"); A3 item 3 adds the vote level 0 to F5 (`eval.voldial_cells knobs --round 2a` still lists the 13 sets of 0.6).
+
 ## A. Amendments (dated)
 
 **A1 (2026-12-05, stage A, written before any EASY-single scan was built into a cell; implementation decisions and clarifications that section 0 left open; each is in code and covered by the synthetic-row tests; no EASY-single row has been read).**

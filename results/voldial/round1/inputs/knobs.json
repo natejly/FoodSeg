@@ -1,0 +1,47 @@
+{
+ "stock": {},
+ "hs0": {
+  "hidden_scale": 0.0
+ },
+ "hs0.5": {
+  "hidden_scale": 0.5
+ },
+ "hs1.5": {
+  "hidden_scale": 1.5
+ },
+ "ss0": {
+  "shell_scale": 0.0
+ },
+ "ss0.5": {
+  "shell_scale": 0.5
+ },
+ "ss1.5": {
+  "shell_scale": 1.5
+ },
+ "ss2": {
+  "shell_scale": 2.0
+ },
+ "mk0.75": {
+  "margin_k": 0.75,
+  "vote_frac": 0.05
+ },
+ "mk0.5": {
+  "margin_k": 0.5,
+  "vote_frac": 0.05
+ },
+ "vf0.1": {
+  "margin_k": 1.0,
+  "vote_frac": 0.1
+ },
+ "mk0.75_vf0.1": {
+  "margin_k": 0.75,
+  "vote_frac": 0.1
+ },
+ "mk0.5_vf0.1": {
+  "margin_k": 0.5,
+  "vote_frac": 0.1
+ },
+ "ro-other": {
+  "refine_order": "other"
+ }
+}
