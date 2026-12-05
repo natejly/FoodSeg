@@ -1,0 +1,81 @@
+{
+ "scan": "20261017_213105_scan",
+ "shift_mm": -5.452,
+ "mode": "carve",
+ "n_frames": 207,
+ "frames_first_last": [
+  0,
+  206
+ ],
+ "seconds": 136.3,
+ "gate": {
+  "used": true,
+  "why": "forced",
+  "sigma_mm": 4.489862243559366,
+  "margin_mm": 4.489862243559366,
+  "mode": "carve"
+ },
+ "reported_gap_deg": null,
+ "guard": {
+  "calls": 2,
+  "items_with_flat_base": 2,
+  "n_items": 2,
+  "foods": [
+   "kiwi",
+   "sweet potato"
+  ],
+  "ok": true
+ },
+ "dish_surface": {
+  "mode": "flat",
+  "deg": 2,
+  "scale_mm": 0.5,
+  "n_kept": 3167,
+  "n_band": 9260,
+  "h_med_mm": 5.404251952302458,
+  "coef_mm": [
+   3.63,
+   0.18,
+   0.39,
+   -0.06,
+   0.61,
+   -0.08
+  ],
+  "status": "ok"
+ },
+ "items": [
+  {
+   "name": "sweet potato",
+   "volume_ml": 285.5968671095947,
+   "volume_plane_ml": 248.6051965888081,
+   "volume_envelope_ml": 293.3076193361049,
+   "volume_carved_ml": 285.5968671095947,
+   "carve_raw_ml": 286.42400000000004,
+   "carve_model_ml": 293.6121940415412,
+   "hidden_ml": 8.015326931946491,
+   "footprint_cm2": 67.6,
+   "height_mm": 57.13236739010602,
+   "kind": "single",
+   "height_med_mm": 41.01168850598882,
+   "height_mean_mm": 40.277334792190665,
+   "dish_dz_mm": 5.0
+  },
+  {
+   "name": "kiwi",
+   "volume_ml": 107.72108006379892,
+   "volume_plane_ml": 93.92903979951116,
+   "volume_envelope_ml": 112.96382428812534,
+   "volume_carved_ml": 107.72108006379892,
+   "carve_raw_ml": 107.60000000000001,
+   "carve_model_ml": 111.67344486816857,
+   "hidden_ml": 3.952364804369657,
+   "footprint_cm2": 33.2,
+   "height_mm": 44.444186389051424,
+   "kind": "single",
+   "height_med_mm": 32.36136312389641,
+   "height_mean_mm": 31.19964587285665,
+   "dish_dz_mm": 5.0
+  }
+ ],
+ "pipeline_version": null
+}

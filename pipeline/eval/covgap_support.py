@@ -522,6 +522,24 @@ def to_markdown(rows: list[dict], gate: dict | None = None) -> str:
     return "\n".join(L)
 
 
+def load_rows_csv(path: Path) -> list[dict]:
+    """The rows of support_shift.csv as `build_rows` made them (floats and one boolean), so that `to_markdown` renders the committed csv to exactly the committed md (no statistic is recomputed)."""
+    rows = []
+    for r in csv.DictReader(open(path)):
+        out = {}
+        for k, v in r.items():
+            if k in ("scan", "kind", "food", "row_kind", "gate_why", "forced_gate_why"):
+                out[k] = v
+            elif k == "gate_used":
+                out[k] = v == "True"
+            elif k in ("n_frames", "shift_calls"):
+                out[k] = int(float(v))
+            else:
+                out[k] = float(v)
+        rows.append(out)
+    return rows
+
+
 def cmd_table(a) -> int:
     rows = build_rows(a.out)
     if not rows:

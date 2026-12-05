@@ -1,0 +1,31 @@
+{
+ "env": {
+  "python": "3.10.12",
+  "numpy": "1.26.4",
+  "scipy": "1.14.1",
+  "threads": "1",
+  "open3d": "0.20.0"
+ },
+ "code_sha256": {
+  "covgap_subset.py": "f6c5c891b281c1993fd6947fb08db0b37d73920bc2088775b2f5c311300be752",
+  "covgap_real.py": "f0b0a9b04738c1fa006799c4f614d66c97ad81a10c8158c0aeddb44553b21724",
+  "covgap_support.py": "7d9a8774584576765877ce2788246b1283fb26f224627ed24f1562491cbd5db3"
+ },
+ "grid": [
+  -10,
+  -9,
+  -8,
+  -7,
+  -6,
+  -5,
+  -4,
+  -3,
+  -2,
+  -1,
+  0,
+  1,
+  2
+ ],
+ "item_rows": 56,
+ "note": "written by `table` in the environment that made the runs (the venv foodseg-cls on the machine that ran `run`); the run files carry no environment"
+}

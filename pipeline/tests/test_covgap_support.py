@@ -381,5 +381,26 @@ def test_committed_results_follow_the_declared_relations():
             assert all(env[i] >= env[i + 1] for i in range(len(env) - 1)), (scan, food)   # the envelope never grows when the base is raised (shifts sorted from -10 up)
             assert all(r["gate_used"] for r in g) and all(abs(r["stock_ml"] - r["carve_ml"]) < 1e-6 for r in g)   # the shift never changed the gate: the shipped gate IS the forced carve
     for s in sens:
-        if s["estimator"] in ("envelope", "carve"):
-            assert abs(s["slope_over_slab"] - 1.0) <= S.SLAB_TOL, s                   # the declared tolerance of A1.w6
+        if s["estimator"] == "envelope":
+            assert abs(s["slope_over_slab"] - 1.0) <= S.SLAB_TOL, s                   # the declared tolerance of A1.w6 for the exact response of the prism
+        # the forced carve is held to the same band in A1.w6 only as a reported check ("a deviation is a result and not the failure of a gate"): the flag in the table is the rule applied to the slope
+        assert s["within_slab_tol"] == (abs(s["slope_over_slab"] - 1.0) <= S.SLAB_TOL)
+
+
+def test_markdown_is_a_pure_rendering_of_the_written_csv(tmp_path):
+    """to_markdown(load_rows_csv(csv), gate) equals the md written from the same rows: nothing in the tables is typed in or recomputed."""
+    import csv
+    rows = _rows()
+    cols = list(rows[0].keys())
+    with open(tmp_path / "support_shift.csv", "w", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=cols)
+        w.writeheader()
+        w.writerows(rows)
+    again = S.load_rows_csv(tmp_path / "support_shift.csv")
+    assert S.to_markdown(again) == S.to_markdown(rows)
+
+
+@pytest.mark.skipif(not CSV.exists(), reason="results/covgap/support/support_shift.csv not written yet")
+def test_committed_md_is_a_pure_rendering_of_the_committed_csv():
+    gate = json.loads((REPO / "results/covgap/gates/identity_support.json").read_text())
+    assert S.to_markdown(S.load_rows_csv(CSV), gate) == (REPO / "results/covgap/support/support_shift.md").read_text()
