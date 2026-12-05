@@ -1,10 +1,14 @@
-"""For every alternative reading (a named switch) run the scorer on the DEV rows and compare with the official summary:
+"""For every alternative reading (a named switch) run the scorer on a row directory and compare with the official summary:
 which quantities of the official summary does the alternative reading NOT reproduce?  (evidence for which reading the
-official scorer uses; a reading that changes nothing on DEV cannot be decided by DEV).
+official scorer uses; a reading that changes nothing on these rows cannot be decided by them).
 
-usage (from the work directory): python results/par_blindscore/scripts/switch_vs_official.py [scratch dir]
-writes <scratch>/switch_vs_official.md (the table of results/par_blindscore/dev/switch_vs_official.md).
+usage (from the work directory):
+  DEV (default):  python results/par_blindscore/scripts/switch_vs_official.py [scratch dir]
+  validation:     python results/par_blindscore/scripts/switch_vs_official.py <scratch dir> --rows <val rows dir> \
+                      --official <summary.json> --mc results/par_blindscore/val/mc_spread.json --set-name VAL
+writes <scratch>/switch_vs_official.md (the table of results/par_blindscore/<set>/switch_vs_official.md).
 """
+import argparse
 import contextlib
 import io
 import json
@@ -16,12 +20,19 @@ sys.path.insert(0, os.path.join(REPO, "pipeline", "eval"))
 import par_blindscore as pb  # noqa: E402
 import par_blindscore_compare as pc  # noqa: E402
 
-rows = REPO + "/results/frozen/dev"
-out = sys.argv[1] if len(sys.argv) > 1 else "/tmp/par_blindscore_switch_vs_official"
+ap = argparse.ArgumentParser()
+ap.add_argument("out", nargs="?", default="/tmp/par_blindscore_switch_vs_official")
+ap.add_argument("--rows", default=REPO + "/results/frozen/dev")
+ap.add_argument("--official", default=None, help="official summary.json (default: <rows>/summary.json)")
+ap.add_argument("--mc", default=REPO + "/results/par_blindscore/dev/mc_spread.json")
+ap.add_argument("--set-name", default="DEV")
+a = ap.parse_args()
+
+rows, out = a.rows, a.out
 os.makedirs(out, exist_ok=True)
-with open(rows + "/summary.json") as fh:
+with open(a.official or (rows + "/summary.json")) as fh:
     off = json.load(fh)
-with open(REPO + "/results/par_blindscore/dev/mc_spread.json") as fh:
+with open(a.mc) as fh:
     mc = json.load(fh)
 extra = pc.c9_records(rows, 0, 10000)
 ALTS = [
@@ -57,7 +68,8 @@ for k, (name, extra_args) in enumerate(ALTS):
         cnt[r[4]] = cnt.get(r[4], 0) + 1
     diff = [r[0] for r in c.rows if r[4] == "DIFFERENT"]
     shown = ", ".join(diff[:6]) + (f", ... ({len(diff)} in all)" if len(diff) > 6 else "")
-    lines.append(f"| {name} | {cnt.get('EXACT', 0)} | {cnt.get('MC', 0)} | {cnt.get('DIFFERENT', 0)} | {shown or 'none (DEV cannot decide this reading)'} |")
+    lines.append(f"| {name} | {cnt.get('EXACT', 0)} | {cnt.get('MC', 0)} | {cnt.get('DIFFERENT', 0)} | "
+                 f"{shown or 'none (' + a.set_name + ' cannot decide this reading)'} |")
     print(lines[-1][:200], flush=True)
 with open(os.path.join(out, "switch_vs_official.md"), "w") as fh:
     fh.write("\n".join(lines) + "\n")

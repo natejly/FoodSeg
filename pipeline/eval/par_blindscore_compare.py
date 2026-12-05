@@ -65,6 +65,16 @@ def c9_records(rows_dir, seed, boot):
         out.append(dict(quantity_id=f"C9|{lab}|{view.name}|{m}_delta", section="2.2 / 3.5 C9 (not registered)",
                         arm_or_contrast=lab, subset=view.name, statistic=m + "_delta", value=r.point, ci_low=r.lo, ci_high=r.hi,
                         n_scenes=n_scenes, n_items=n_items, p_boot=r.p))
+    # B2: the family-clustered intervals of the same contrast (the official summary reports them for C9 as for C1 to C7)
+    if cfg.family and T.has_family:
+        fam_all = pb.make_family_view(T, views["all"])
+        if fam_all is not None:
+            MI = pb.metric_table(pb.Cfg(rnri_basis="items"))
+            for m in pb.FAMILY_METRICS:
+                r = pb.contrast(eng, T, fam_all, m, "NAM8", "BASE", cfg, MI)
+                out.append(dict(quantity_id=f"B2 C9|{lab}|{fam_all.name}|{m}_delta__family_clustered", section="B2 C9 (not registered)",
+                                arm_or_contrast=lab, subset=fam_all.name, statistic=m + "_delta__family_clustered", value=r.point,
+                                ci_low=r.lo, ci_high=r.hi, n_scenes=r.n_clusters, n_items=r.n_units, p_boot=r.p))
     d = T.I["NAM8"]["ape"][views["all"].items] - T.I["BASE"]["ape"][views["all"].items]
     for stat, v in (("vol_ape_paired_item_diff_median", float(np.median(d))),
                     ("share_items_improved", float(np.mean(d < -cfg.tie_tol))),
@@ -148,6 +158,9 @@ ABS_MAP = {   # official key -> (blind statistic, subset, kind)   kind: ci = [po
     "missed_share_scene_mean": ("missed_share_scenes", "all", "v"),
     "crashed_scenes": ("crashed_scenes", "all", "v"),
     "runtime_s_median": ("runtime_median_s", "all", "v"),
+    # keys of the validation summary that the DEV summary did not have (B2 and B9.2)
+    "median_ape_family_clustered": ("vol_ape_median__family_clustered", "all/family-clustered", "ci"),
+    "extra_volume_share_mean": ("extra_volume_share_mean", "all", "v"),
 }
 CON_MAP = {   # official contrast key -> (blind statistic, subset)
     "median_ape": ("vol_ape_median_delta", "all"),
@@ -160,6 +173,15 @@ CON_MAP = {   # official contrast key -> (blind statistic, subset)
     "extras_per_scene": ("extras_per_scene_delta", "all"),
     "crash_share": ("crash_share_delta", "all"),
 }
+FAM_CON_MAP = {   # official family-clustered contrast key -> (blind statistic, subset); blind section "B2 C<k>"
+    "median_ape_family_clustered": ("vol_ape_median_delta__family_clustered", "all/family-clustered"),
+    "rnri_exact_family_clustered": ("rnri_exact_delta__family_clustered", "all/family-clustered"),
+    "rnri_price_family_clustered": ("rnri_price_delta__family_clustered", "all/family-clustered"),
+}
+# official hypothesis -> (contrast, official contrast key) whose family-clustered interval it repeats (B2: H1, H2, H3a, H4, H3b upper)
+FAM_H_MAP = {"H1": ("C1", "median_ape_family_clustered"), "H2": ("C6", "median_ape_family_clustered"),
+             "H3a": ("C3", "rnri_price_family_clustered"), "H4": ("C7", "rnri_price_family_clustered"),
+             "H3b": ("C3", "median_ape_family_clustered")}
 SCENE_LEVEL = {"per_scan_volume_ape", "per_plate_kcal_ape", "missed_share_scene_mean", "extras_per_scene", "crash_share"}
 PAIRED_MAP = {"median_of_item_diffs": "vol_ape_paired_item_diff_median", "share_improved": "share_items_improved",
               "share_worse": "share_items_worse"}
@@ -171,6 +193,13 @@ SENS_MAP = {   # official sensitivity key -> (blind subset, blind metric)
     "S7_kcal_all_kcal_ok_scenes": ("S7_kcal_ok_scenes_incl_mass_suspect", "kcal_scan_ape_median"),
     "S3_fresh_families": ("S3_fresh_families", "vol_ape_median"),
     "S3_seen_families": ("S3_seen_families", "vol_ape_median"),
+    # keys of the validation summary (the DEV summary named S4 differently and had no S6 v2, S8, S11 rows)
+    "S4_scenes_without_an_old_pool_mesh": ("S4_scenes_without_old_pool_mesh", "vol_ape_median"),
+    "S6_recipe_v2": ("S6_recipe_v2", "vol_ape_median"),
+    "S8_volume_source_mesh_repaired_meshfix": ("S8_scenes_with_repaired_mesh_item", "vol_ape_median"),
+    "S8_volume_source_mesh_weld": ("S8_welded_only_scenes", "vol_ape_median"),
+    "S11_identity_bit_exact_scenes": ("S11_identity_bit_exact_scenes", "vol_ape_median"),
+    "S11_identity_roundoff_only_scenes": ("S11_identity_roundoff_only_scenes", "vol_ape_median"),
 }
 
 
@@ -300,6 +329,11 @@ def run_compare(off, blind, spread, extra_recs):
                     if rec is not None:
                         c.add(lab + " n", v["n"], rec, "n_items")
                 continue
+            if k in FAM_CON_MAP:                                  # B2: family-clustered interval of the same contrast
+                fstat, fsub = FAM_CON_MAP[k]
+                unhandled(v, CONTRAST_NODE_KEYS, lab, c)
+                c.point_lo_hi_p(lab, v, c.find(cname, fsub, fstat, "B2"))
+                continue
             if k not in CON_MAP:
                 c.unmatched_official.append((lab, v, "no mapping"))
                 continue
@@ -315,10 +349,10 @@ def run_compare(off, blind, spread, extra_recs):
     h = off["hypotheses"]
     H = c.summary.get("H", {})
     unhandled(h, {"n_scenes", "H1", "H2", "H3a", "H3b", "H4", "H5", "harm", "ships"}, "hypotheses", c)
-    unhandled(h["H1"], {"label", "point", "lo", "hi", "N_scenes", "underpowered"}, "H1", c)
+    unhandled(h["H1"], {"label", "point", "lo", "hi", "N_scenes", "underpowered", "family_clustered"}, "H1", c)
     for hid in ("H2", "H3a", "H4", "H5"):
-        unhandled(h[hid], {"label", "point", "lo", "hi", "p", "p_holm"}, hid, c)
-    unhandled(h["H3b"], {"label", "upper"}, "H3b", c)
+        unhandled(h[hid], {"label", "point", "lo", "hi", "p", "p_holm", "family_clustered"}, hid, c)
+    unhandled(h["H3b"], {"label", "upper", "upper_family_clustered"}, "H3b", c)
     for arm_, node_ in h["harm"].items():
         unhandled(node_, {"flags", "criteria"}, f"harm {arm_}", c)
     c.add("H n_scenes", h["n_scenes"], c.find("list", "all", "N_scenes", "6.4"), "value")
@@ -343,6 +377,23 @@ def run_compare(off, blind, spread, extra_recs):
     n = h["H3b"]
     c.add("H3b label", n["label"], c.find("H3b", "all", "label", "4 / 7"), "value")
     c.add("H3b upper", n["upper"], c.find("H3b", "all", "estimate", "4 / 7"), "ci_high", bootstrap=True)
+    # B2: the hypotheses repeat the family-clustered interval of their contrast (H3b: its upper bound)
+    for hid, (cid, ckey) in FAM_H_MAP.items():
+        fstat, fsub = FAM_CON_MAP[ckey]
+        frec = c.find(c.contrast_name(cid), fsub, fstat, "B2")
+        if hid == "H3b":
+            if "upper_family_clustered" in h[hid]:
+                c.add("H3b upper_family_clustered", h[hid]["upper_family_clustered"], frec, "ci_high", bootstrap=True)
+            continue
+        fc = h[hid].get("family_clustered")
+        if fc is None:
+            continue
+        unhandled(fc, {"point", "lo", "hi", "p"}, f"{hid} family_clustered", c)
+        c.add(f"{hid} family_clustered point", fc["point"], frec, "value")
+        c.add(f"{hid} family_clustered lo", fc["lo"], frec, "ci_low", bootstrap=True)
+        c.add(f"{hid} family_clustered hi", fc["hi"], frec, "ci_high", bootstrap=True)
+        if "p" in fc:
+            c.add(f"{hid} family_clustered p", fc["p"], frec, "p_boot", bootstrap=True)
     for arm, node in h["harm"].items():
         blind_flags = H and c.summary.get("harm", {}).get(arm, [])
         got = {str(i): any(f.startswith(str(i) + " ") for f in blind_flags) for i in range(1, 7)}
@@ -389,7 +440,7 @@ def fmt(v):
     return str(v).replace("|", "/")
 
 
-def write_md(c, off_path, blind_path, out_path, n_seeds):
+def write_md(c, off_path, blind_path, out_path, n_seeds, set_name="DEV"):
     L = []
     w = L.append
     counts = {}
@@ -397,7 +448,7 @@ def write_md(c, off_path, blind_path, out_path, n_seeds):
         counts[row[4]] = counts.get(row[4], 0) + 1
     exact_d = [row[3] for row in c.rows if row[4] == "EXACT" and row[3] is not None]
     n_num = sum(1 for row in c.rows if row[3] is not None)
-    w("# compare: official DEV summary against the blind recomputation")
+    w(f"# compare: official {set_name} summary against the blind recomputation")
     w("")
     w(f"Official: `{off_path}`; blind: `{blind_path}` (frozen scorer, seed 0, B = 10000); interval ends and p-values are judged MC against the "
       f"spread of the blind value over {n_seeds + 1} seeds (0 and 1..{n_seeds}).")
@@ -467,7 +518,7 @@ def cmd_compare(a):
         spread, n_seeds = mc["spread"], len(mc["seeds"]) - 1
     extra = c9_records(a.rows, 0, off.get("B", 10000)) if a.rows else []
     c = run_compare(off, blind, spread, extra)
-    counts = write_md(c, a.official, a.blind, a.out, n_seeds)
+    counts = write_md(c, a.official, a.blind, a.out, n_seeds, a.set_name)
     print("compare:", counts, "rows", len(c.rows), "official unmatched", len(c.unmatched_official))
     for label, offv, bl, d, v, note in c.rows:
         if v == "DIFFERENT":
@@ -489,6 +540,7 @@ def main(argv=None):
     c.add_argument("--blind", required=True)
     c.add_argument("--mc", default=None)
     c.add_argument("--rows", default=None)
+    c.add_argument("--set-name", default="DEV", help="name of the row set in the title of compare.md (DEV, VAL, ...)")
     c.add_argument("--out", required=True)
     a = ap.parse_args(argv)
     return cmd_mc(a) if a.cmd == "mc" else cmd_compare(a)

@@ -89,3 +89,91 @@ def test_committed_dev_comparison_is_all_exact(tmp_path):
     why = {x[0]: x[2] for x in c2.unmatched_official}
     assert why["top level s9"] == "no mapping in the compare tool" and why["H4 exact_hi"] == "no mapping in the compare tool"
     assert why["C1 median_ape new_field"] == "no mapping in the compare tool"
+
+
+# ---- the validation rows (2026-12-04): official summary of results/frozen/val at commit a8683386 (byte copy), blind freeze 9805fb61
+VAL_OFF = REPO / "results" / "par_blindscore" / "val" / "official_summary.json"
+VAL_BLIND = REPO / "results" / "par_blindscore" / "val" / "blind.json"
+VAL_MC = REPO / "results" / "par_blindscore" / "val" / "mc_spread.json"
+VAL_OK = VAL_OFF.exists() and VAL_BLIND.exists() and VAL_MC.exists()
+N_C9_ROWS_OF_VAL = 75        # compared rows of C9 = NAM8 - BASE (with the extra records); they need the row files, not in this work tree
+N_C9_UNMATCHED_OF_VAL = 51   # official C9 leaves without a blind record when the extra records are not given
+
+
+def _load(p):
+    with open(p) as fh:
+        return json.load(fh)
+
+
+def _tampered(blind, arm, subset, stat, field, delta, section):
+    """blind.json with exactly one record's field moved by delta"""
+    recs, hit = [], 0
+    for r in blind["records"]:
+        r = dict(r)
+        if r["arm_or_contrast"] == arm and r["subset"] == subset and r["statistic"] == stat and r["section"].startswith(section):
+            r[field] = r[field] + delta
+            hit += 1
+        recs.append(r)
+    assert hit == 1, (arm, subset, stat, section, hit)
+    return dict(blind, records=recs)
+
+
+@pytest.mark.skipif(not VAL_OK, reason="the validation comparison files are not present")
+def test_committed_validation_comparison_is_all_exact(tmp_path):
+    off, blind, mc = _load(VAL_OFF), _load(VAL_BLIND), _load(VAL_MC)
+    c = pc.run_compare(off, blind, mc["spread"], [])        # without the C9 records (they need the validation row files)
+    assert len(c.rows) == 1213 - N_C9_ROWS_OF_VAL and {r[4] for r in c.rows} == {"EXACT"}, [r for r in c.rows if r[4] != "EXACT"]
+    # nothing else is left out: the C9 rows (no blind record without the extra records) and the empty S3 fresh row
+    assert sum(1 for x in c.unmatched_official if x[0].startswith("C9 ")) == N_C9_UNMATCHED_OF_VAL
+    assert [x[0] for x in c.unmatched_official if not x[0].startswith("C9 ")] == ["sens S3_fresh_families"]
+    # the title of compare.md names the row set (default DEV)
+    pc.write_md(c, str(VAL_OFF), str(VAL_BLIND), str(tmp_path / "v.md"), 20, "VAL")
+    pc.write_md(c, str(VAL_OFF), str(VAL_BLIND), str(tmp_path / "d.md"), 20)
+    assert (tmp_path / "v.md").read_text().splitlines()[0] == "# compare: official VAL summary against the blind recomputation"
+    assert (tmp_path / "d.md").read_text().splitlines()[0] == "# compare: official DEV summary against the blind recomputation"
+
+
+@pytest.mark.skipif(not VAL_OK, reason="the validation comparison files are not present")
+def test_keys_new_in_the_validation_summary_are_wired_and_a_wrong_value_is_caught():
+    """B2 family-clustered intervals, B9.2 extra volume share, S3 seen, S4 (renamed), S6 v2, S8, S11: each official key is compared
+    with the intended blind record; moving that record makes exactly the expected official rows DIFFERENT."""
+    off, blind = _load(VAL_OFF), _load(VAL_BLIND)
+    fam = "all/family-clustered"
+    controls = [
+        # (arm_or_contrast, subset, statistic, field, delta, section prefix, official rows that must turn DIFFERENT)
+        ("BASE", fam, "vol_ape_median__family_clustered", "ci_high", 5.0, "B2", {"abs BASE median_ape_family_clustered hi"}),
+        ("BASE", "all", "extra_volume_share_mean", "value", 0.01, "B9.2", {"abs BASE extra_volume_share_mean"}),
+        ("C1: FROZEN1 - BASE", fam, "vol_ape_median_delta__family_clustered", "ci_low", 1.0, "B2 C1",
+         {"C1 median_ape_family_clustered lo", "H1 family_clustered lo"}),
+        ("C3: SEG - BASE", fam, "vol_ape_median_delta__family_clustered", "ci_high", 1.0, "B2 C3",
+         {"C3 median_ape_family_clustered hi", "H3b upper_family_clustered"}),
+        ("C3: SEG - BASE", fam, "rnri_price_delta__family_clustered", "value", 0.1, "B2 C3",
+         {"C3 rnri_price_family_clustered point", "H3a family_clustered point"}),
+        ("C6: GTM_T2 - GTM_T0", fam, "vol_ape_median_delta__family_clustered", "value", 0.5, "B2 C6",
+         {"C6 median_ape_family_clustered point", "H2 family_clustered point"}),
+        ("C7: FROZEN1 - NAM8", fam, "rnri_price_delta__family_clustered", "p_boot", 0.2, "B2 C7",
+         {"C7 rnri_price_family_clustered p", "H4 family_clustered p"}),
+        ("C5: FROZEN1 - SEG", fam, "rnri_exact_delta__family_clustered", "ci_high", 0.3, "B2 C5", {"C5 rnri_exact_family_clustered hi"}),
+        ("FROZEN1", "S3_seen_families", "vol_ape_median", "value", 1.0, "5 S3", {"sens S3_seen_families FROZEN1 point"}),
+        ("C1: FROZEN1 - BASE", "S4_scenes_without_old_pool_mesh", "vol_ape_median_delta", "value", 1.0, "5 S4",
+         {"sens S4_scenes_without_an_old_pool_mesh paired point"}),
+        ("FROZEN1", "S6_recipe_v2", "vol_ape_median", "ci_high", 1.0, "5 S6", {"sens S6_recipe_v2 FROZEN1 hi"}),
+        ("BASE", "S8_welded_only_scenes", "vol_ape_median", "value", 1.0, "5 S8", {"sens S8_volume_source_mesh_weld BASE point"}),
+        ("BASE", "S8_scenes_with_repaired_mesh_item", "vol_ape_median", "ci_low", 1.0, "5 S8",
+         {"sens S8_volume_source_mesh_repaired_meshfix BASE lo"}),
+        ("FROZEN1", "S11_identity_roundoff_only_scenes", "vol_ape_median", "ci_low", 1.0, "5 S11",
+         {"sens S11_identity_roundoff_only_scenes FROZEN1 lo"}),
+        ("C1: FROZEN1 - BASE", "S11_identity_bit_exact_scenes", "vol_ape_median_delta", "value", 1.0, "5 S11",
+         {"sens S11_identity_bit_exact_scenes paired point"}),
+    ]
+    for arm, subset, stat, field, delta, section, expect in controls:
+        c = pc.run_compare(off, _tampered(blind, arm, subset, stat, field, delta, section), {}, [])     # no spread: no MC allowance
+        bad = {r[0] for r in c.rows if r[4] != "EXACT"}
+        assert bad == expect, (arm, subset, stat, bad)
+    # every official key of these families produced a compared row (none of them is among the unmatched ones)
+    c = pc.run_compare(off, blind, {}, [])
+    labels = {r[0] for r in c.rows}
+    for needle in ("abs CAP median_ape_family_clustered", "abs ORN_T2 extra_volume_share_mean", "H3b upper_family_clustered",
+                   "H3a family_clustered p", "sens S11_identity_bit_exact_scenes paired n", "sens S8_volume_source_mesh_weld paired n_scenes",
+                   "C7 rnri_exact_family_clustered n_scenes"):
+        assert any(l.startswith(needle) for l in labels), needle
