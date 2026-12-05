@@ -56,8 +56,8 @@ def load_par(par_dir: Path) -> pd.DataFrame | None:
 
 def crosscheck_c0(par: pd.DataFrame, mine: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame, dict]:
     """PAR's C0 rows against this study's rows (`mine`: ALL usable rows, HOLD items included, with the `hold` column) of the same (set, scene, item, capture): per capture and per column (stock,
-    carve, plane, true volume) the number of items compared, the number only on one side, the number whose finiteness differs, the largest absolute and relative difference and the number of items
-    over the tolerance of tier 1 (1e-6 mL) and of tier 2 (max(1e-6 mL, 0.1 % of the value)); the gate path.  Status: PASS (everything within tier 1, same items, same gate path, same finiteness),
+    carve, plane, true volume) the number of items compared, the number only on one side, the number whose finiteness differs, the largest absolute and relative difference (over the NON-HOLD
+    items: a maximum is not a count) and the number of items over the tolerance of tier 1 (1e-6 mL) and of tier 2 (max(1e-6 mL, 0.1 % of the value)); the gate path.  Status: PASS (everything within tier 1, same items, same gate path, same finiteness),
     PASS_DRIFT (volumes within tier 2), FAILED otherwise (a non-finite mismatch, a true volume off by more than tier 1, a gate path mismatch, an item on one side only, a volume over tier 2),
     NO_C0_ROWS.  The differing items are listed WITHOUT the HOLD items (their number is in the record).  Returns (summary, differing items, record)."""
     c0 = par[par["condition"] == "C0"].copy()
@@ -89,7 +89,8 @@ def crosscheck_c0(par: pd.DataFrame, mine: pd.DataFrame) -> tuple[pd.DataFrame, 
             over2 = fin & (diff > np.maximum(TOL_ML, TOL_REL * np.abs(y)))
             rel = np.where(fin, diff / np.maximum(np.abs(y), 1e-12), 0.0)
             summ.append({"capture": cap, "column": col, "n_compared": int(fin.sum()), "n_only_par": int(len(only_par)), "n_only_mine": int(len(only_mine)), "nonfinite_mismatch": int(nonfin.sum()),
-                         "max_abs_ml": float(diff[fin].max()) if fin.any() else float("nan"), "max_rel": float(rel[fin].max()) if fin.any() else float("nan"),
+                         "max_abs_ml": float(diff[fin & ~is_hold].max()) if (fin & ~is_hold).any() else float("nan"),
+                         "max_rel": float(rel[fin & ~is_hold].max()) if (fin & ~is_hold).any() else float("nan"),
                          "n_over_tier1": int(over1.sum()), "n_over_tier2": int(over2.sum())})
             if nonfin.any():
                 fail.append(f"{cap}/{col}: {int(nonfin.sum())} items finite on one side only")
@@ -172,7 +173,7 @@ def par_outputs(df: pd.DataFrame, params: dict, policies=SP.POLICIES) -> tuple[d
     return {p: o[p] for p in policies}, {"p5_evaluable": ok, "height_lack_share": lack}
 
 
-def stage_par(w, out: Path, B: int, par_dir: Path | None, verify: bool = True) -> None:
+def stage_par(w, out: Path, B: int, par_dir: Path | None, verify: bool = True, allow_dirty: bool = False) -> None:
     out = Path(out)
     note = out / "matched_poses.md"
     par = load_par(par_dir) if par_dir else None
@@ -183,7 +184,7 @@ def stage_par(w, out: Path, B: int, par_dir: Path | None, verify: bool = True) -
     sel = json.loads((out / "selection.json").read_text())
     if verify:
         from eval.size_policy_run import verify_selection
-        verify_selection(sel, w, B)
+        verify_selection(sel, w, B, allow_dirty=allow_dirty)
     params = sel["context"]["deployed_params"]
     dec = sel["decision"]
     pol = dec["candidate"] if dec["candidate"] in SS.SUCCESS_ELIGIBLE else None

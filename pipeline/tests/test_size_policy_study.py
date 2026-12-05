@@ -437,6 +437,48 @@ def test_replicates_with_an_empty_band_are_dropped_counted_and_more_than_ten_per
     assert (t2["worse"]["P0"]["lo"], t2["worse"]["P0"]["hi"]) == pytest.approx(SS.interval(np.array([x for x in ref2 if x is not None])))      # the interval uses the kept replicates only
 
 
+def test_every_band_balanced_interval_uses_the_one_set_of_kept_replicates():
+    """A band that is empty in the v3b table only drops the replicate from the ip interval too (one set of kept replicates for the per-sensor intervals, the larger of the two and the differences)."""
+    fit = toy_fit(300, 8, n_fam=10)
+    big = (fit["true_vol_ml"] >= 80) & (fit["sensor"] == "v3b") & (fit["family"] != "f0")
+    fit.loc[big, "true_vol_ml"] = 70.0                                                                  # in the v3b table the >= 80 mL band lives in family f0 only
+    vt = fit["true_vol_ml"].to_numpy(float)
+    rng = np.random.default_rng(5)
+    famoff = {f: rng.uniform(0, 10) for f in set(fit["family"])}
+    e = 15 + np.array([famoff[f] for f in fit["family"]]) + np.where(vt >= 80, 8, 0)
+    outs = {"P0": vt * (1 + e / 100), "P2": vt * (1 + (e - 1.5) / 100)}
+    draws = SS.Draws(fit["family"], 300, 21)
+    t = SS.band_balanced_table(fit, outs, draws, "family")
+    idx = draws.index(fit["family"].astype(str))
+
+    def per_table(p):
+        res = {}
+        for cap, sen in SS.SCORE_TABLES:
+            m = SS.table_mask(fit, cap, sen)
+            e_ = 100 * np.abs(outs[p][m] - vt[m]) / vt[m]
+            members = {}
+            for i, c in enumerate(idx[m]):
+                members.setdefault(int(c), []).append(i)
+            vals = []
+            for pick in draws.picks:
+                rows = np.array([i for c in pick for i in members.get(int(c), [])], int)
+                band = SS.band_index(vt[m][rows]) if len(rows) else np.array([], int)
+                meds = [float(np.median(e_[rows][band == k])) if (band == k).any() else None for k in range(5)]
+                vals.append(None if any(x is None for x in meds) else float(np.mean(meds)))
+            res[f"{cap}/{sen}"] = vals
+        return res
+    a, b = per_table("P0"), per_table("P2")
+    keep = [i for i in range(300) if all(a[k][i] is not None for k in a)]
+    assert 0 < len(keep) < 300 and t["replicates"]["dropped"] == 300 - len(keep) and t["replicates"]["valid"] == len(keep)
+    for k in a:
+        lo, hi = SS.interval(np.array([a[k][i] for i in keep]))
+        assert (t["tables"]["P0"][k]["lo"], t["tables"]["P0"][k]["hi"]) == pytest.approx((lo, hi))             # the ip interval uses only the replicates that are valid in BOTH tables
+        dlo, dhi = SS.interval(np.array([b[k][i] - a[k][i] for i in keep]))
+        assert (t["diff"]["P2"]["P0"][k]["lo"], t["diff"]["P2"]["P0"][k]["hi"]) == pytest.approx((dlo, dhi))
+    worse = [max(a[k][i] for k in a) for i in keep]
+    assert (t["worse"]["P0"]["lo"], t["worse"]["P0"]["hi"]) == pytest.approx(SS.interval(np.array(worse)))
+
+
 def test_the_ten_percent_limit_is_inclusive():
     class FakeDraws(SS.Draws):
         pass
@@ -647,6 +689,23 @@ def test_decide_a_candidate_that_fails_the_success_condition_is_the_last_one_exa
     rec = SS.decide(fake_ctx(SC, a=("P4", "P6"), b=("P4", "P6")))                                       # P3 is the candidate and does not beat P0; P4 would be accepted but is NOT examined
     assert names(rec) == ["P3"] and rec["result"] is None and rec["candidate"] == "P3" and not rec["examined"][0]["accepted"]
     assert rec["reason"] == "the success condition failed on the candidate (evaluated once): the stock gate stays" and rec["hold_policies"] == ["P0", "P2", "P3"]
+
+
+def test_decide_the_selection_rule_is_applied_to_the_remaining_policies_with_their_own_best_score():
+    """After a guard failure the 0.5-point window is anchored at the best score of the REMAINING policies (the selection rule applied again to the remaining policies, A4 (1) (iii)): with P1 (8.0) removed,
+    P3 (8.4) is the best and P2 (8.85) is inside its window and wins on list order; a window kept at the original best 8.0 would exclude P2 and examine P3."""
+    sc = {"P0": 30.0, "P1": 8.0, "P2": 8.85, "P3": 8.4, "P4": 30.0, "P5": 30.0, "P6": 30.0}
+    rec = SS.decide(fake_ctx(sc, guards_fail={("P1", "big")}))
+    assert names(rec) == ["P1", "P2"] and rec["candidate"] == "P2" and rec["result"] is None and "global bias does as well as a size rule" in rec["note"]
+
+
+def test_decide_text_prints_the_per_sensor_numbers_and_the_dropped_replicates():
+    rec = SS.decide(fake_ctx(SC, dropped=500, b_sensors={"P3": ("win", "loss")}))
+    from eval import size_policy_report as RP
+    text = RP.decision_text(rec)
+    assert "replicates dropped 500 of 10000, evaluable: yes" in text and "T2/ip -3.00 [-5.00, -1.00]" in text and "T2/v3b +2.00 [+1.00, +3.00]" in text
+    assert "(a) vs P0 on the selection score -3.00 [-5.00, -1.00] beats: yes" in text and "the HOLD stage scores: P0, P2, P3" in text and "candidate: P3" in text
+    assert "evaluable: no" in RP.decision_text(SS.decide(fake_ctx(SC, dropped=1001)))
 
 
 def test_decide_hold_policies_are_p0_p2_and_the_candidate_only():

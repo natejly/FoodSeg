@@ -261,7 +261,7 @@ def band_balanced_table(fit: pd.DataFrame, outs: dict, draws: Draws, cluster: st
     """The band-balanced error of every policy on the out-of-fold rows of the given tables (default the T2 tables of both sensor models), with the percentile interval over the cluster draws.
 
     A4 (2): the error of a replicate = the mean over the FIVE band medians; a replicate in which a band has no drawn row (in either table; the rows are the same for every policy) is dropped from
-    every interval, and `replicates` reports the number dropped; more than 10 % dropped = the first branch of (b) is not evaluable (`evaluable` False).  The error of a policy for (b) is, in
+    EVERY interval (per table, larger of the two, differences: one set of kept replicates), and `replicates` reports the number dropped; more than 10 % dropped = the first branch of (b) is not evaluable (`evaluable` False).  The error of a policy for (b) is, in
     every replicate, the larger of its two tables' errors ("worse"), and a difference of two policies is taken replicate by replicate.
     Result: {"tables": {policy: {"cap/sen": {bb, lo, hi, bands: [median APE per band], n: [rows per band]}}}, "worse": {policy: {bb, lo, hi}},
              "diff": {policy: {ref: {"cap/sen": {diff, lo, hi}, "worse": {diff, lo, hi}}}} for the references P0 and P2, "replicates": {B, dropped, valid, evaluable}}."""
@@ -279,7 +279,7 @@ def band_balanced_table(fit: pd.DataFrame, outs: dict, draws: Draws, cluster: st
     for a in per.values():
         valid &= np.isfinite(a).all(axis=0)
     dropped = int((~valid).sum())
-    rep = {k: a.mean(axis=0) for k, a in per.items()}                                       # NaN in a dropped replicate: the intervals ignore it
+    rep = {k: np.where(valid, a.mean(axis=0), np.nan) for k, a in per.items()}             # NaN in a dropped replicate (a band without a drawn row in EITHER table): every interval ignores it
     worse = {p: np.maximum.reduce([rep[(p, c, s)] for c, s in tables]) for p in policies}
     res = {"tables": {}, "worse": {}, "diff": {}, "replicates": {"B": int(draws.B), "dropped": dropped, "valid": int(draws.B - dropped), "evaluable": bool(100 * dropped <= BB_DROP_MAX_PCT * draws.B)}}
     for p in policies:

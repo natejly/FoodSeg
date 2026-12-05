@@ -267,6 +267,9 @@ def test_check_gates_needs_a_pass_for_every_set_used_and_every_scene_graded(tmp_
     part = {"status": "PASS", "captures": {"A_T0_ip": {"status": "PASS", "n_scenes_published": 285, "n_scenes_graded": 6}, "A_T2_ip": {"status": "PASS", "n_scenes_published": 285, "n_scenes_graded": 6}}}
     with pytest.raises(SystemExit, match="not fully graded"):
         RUN.check_gates(write_gates(tmp_path / "partial", A=part), {"A"})                                           # the six-plate pre-flight is not the gate of the full set
+    nocount = {"status": "PASS", "captures": {"A_T0_ip": {"status": "PASS"}, "A_T2_ip": {"status": "PASS"}}}
+    with pytest.raises(SystemExit, match="not fully graded"):
+        RUN.check_gates(write_gates(tmp_path / "nocount", A=nocount), {"A"})                                        # a report without scene counts is no proof of a full grading
     with pytest.raises(SystemExit, match="missing"):
         (tmp_path / "ok" / "identity_valid.json").unlink()
         RUN.check_gates(tmp_path / "ok", {"A", "C"})
@@ -318,6 +321,36 @@ def test_select_refuses_a_dirty_study_code_unless_told_and_records_it(world, tmp
     (r / RUN.CODE_FILES[0]).write_text("# dirty\n")
     with pytest.raises(SystemExit, match="commit it first"):
         RUN.stage_select(world, tmp_path / "o1", 20, repo=r)
+
+
+def test_a_selection_made_with_dirty_or_unknown_code_is_refused_by_the_later_stages(selected, world, world_hold, tmp_path):
+    sel = json.loads((selected / "selection.json").read_text())
+    for state, ok in ((False, True), (True, False), (None, False)):
+        s2 = json.loads(json.dumps(sel))
+        s2["provenance"]["code_dirty"] = state
+        if ok:
+            RUN.verify_selection(s2, world, 40)
+        else:
+            with pytest.raises(SystemExit, match="differs from its commit"):
+                RUN.verify_selection(s2, world, 40)
+            RUN.verify_selection(s2, world, 40, allow_dirty=True)                                                   # the dry-run flag lets it through
+    out = tmp_path / "o"
+    shutil.copytree(selected, out)
+    s2 = json.loads(json.dumps(sel))
+    s2["provenance"]["code_dirty"] = True
+    (out / "selection.json").write_text(json.dumps(s2))
+    with pytest.raises(SystemExit, match="differs from its commit"):
+        RUN.stage_tables(world, out, 40)
+    with pytest.raises(SystemExit, match="differs from its commit"):
+        RUN.stage_hold(RUN.build_world(joined(), REAL, keep_hold=True), out, 40, check_git=False)
+    pdir = tmp_path / "par"
+    pdir.mkdir()
+    par_rows(world_hold, "C0", first_plates(world_hold, 2)).to_csv(pdir / "items_S285.csv", index=False)
+    with pytest.raises(SystemExit, match="differs from its commit"):
+        PR.stage_par(world_hold, out, 40, pdir)
+    r, g = make_repo(tmp_path)
+    (r / RUN.CODE_FILES[0]).unlink()                                                                               # a deleted study file is a dirty state too
+    assert RUN.code_state(r)["code_dirty"] is True
 
 
 def test_decision_uncommitted_lists_untracked_and_changed_decision_files(tmp_path):
@@ -381,7 +414,7 @@ def test_band_balanced_csv_has_the_recipe_split_the_replicate_counts_and_the_con
 
 @pytest.fixture(scope="module")
 def tabled(selected, world):
-    RUN.stage_tables(world, selected, 40, plates3=sorted(world.val["scene"].unique()))
+    RUN.stage_tables(world, selected, 40, plates3=sorted(world.val["scene"].unique()), allow_dirty=True)
     return selected
 
 
@@ -454,51 +487,51 @@ def test_stage_tables_refuses_other_rows_other_code_other_b_and_other_parameters
     sel = json.loads((selected / "selection.json").read_text())
     other = RUN.build_world(joined(1), REAL)
     with pytest.raises(SystemExit, match="FIT rows differ"):
-        RUN.verify_selection(sel, other, 40)
+        RUN.verify_selection(sel, other, 40, allow_dirty=True)
     with pytest.raises(SystemExit, match="B = 10 differs"):
-        RUN.verify_selection(sel, world, 10)
-    RUN.verify_selection(sel, world, 40)
+        RUN.verify_selection(sel, world, 10, allow_dirty=True)
+    RUN.verify_selection(sel, world, 40, allow_dirty=True)
     bad = json.loads(json.dumps(sel))
     bad["provenance"]["code_sha256"][RUN.CODE_FILES[0]] = "0" * 64
     with pytest.raises(SystemExit, match="code differs"):
-        RUN.verify_selection(bad, world, 40)
+        RUN.verify_selection(bad, world, 40, allow_dirty=True)
     for delta in (0.01, 1e-5 * abs(sel["context"]["deployed_params"]["P2"]["b"])):
         bad = json.loads(json.dumps(sel))
         bad["context"]["deployed_params"]["P2"]["b"] += delta
         with pytest.raises(SystemExit, match="deployed parameters of P2"):
-            RUN.verify_selection(bad, world, 40)
+            RUN.verify_selection(bad, world, 40, allow_dirty=True)
     ok = json.loads(json.dumps(sel))
     ok["context"]["deployed_params"]["P2"]["b"] *= 1 + 1e-12                                                       # a float round trip is not a mismatch
-    RUN.verify_selection(ok, world, 40)
+    RUN.verify_selection(ok, world, 40, allow_dirty=True)
     with pytest.raises(SystemExit, match="FIT rows differ"):
-        RUN.stage_tables(other, selected, 40)
+        RUN.stage_tables(other, selected, 40, allow_dirty=True)
 
 
 def test_the_hold_stage_refuses_without_hold_rows_without_a_committed_decision_and_a_second_time(selected, world, world_hold, tabled, tmp_path):
     out = tmp_path / "res"
     shutil.copytree(selected, out)
     with pytest.raises(SystemExit, match="HOLD rows were not loaded"):
-        RUN.stage_hold(world, out, 40, check_git=False)
+        RUN.stage_hold(world, out, 40, check_git=False, allow_dirty=True)
     nohold = RUN.build_world(joined().query("hold == 0"), REAL, keep_hold=True)
     with pytest.raises(SystemExit, match="no usable HOLD item"):
         RUN.stage_hold(nohold, out, 40, check_git=False, verify=False)
     with pytest.raises(SystemExit, match="decision files are not committed"):
-        RUN.stage_hold(world_hold, out, 40, check_git=True, repo=tmp_path)                                         # tmp_path is not a repository: nothing is tracked
+        RUN.stage_hold(world_hold, out, 40, check_git=True, repo=tmp_path, allow_dirty=True)                                         # tmp_path is not a repository: nothing is tracked
     assert not (out / "hold.json").exists()
-    res = RUN.stage_hold(world_hold, out, 40, check_git=False)
+    res = RUN.stage_hold(world_hold, out, 40, check_git=False, allow_dirty=True)
     sel = json.loads((out / "selection.json").read_text())
     assert res["policies"] == sel["decision"]["hold_policies"] and set(res["policies"]) <= {"P0", "P2"} | set(SS.SUCCESS_ELIGIBLE) and len(res["policies"]) <= 3
     with pytest.raises(SystemExit, match="runs once"):
-        RUN.stage_hold(world_hold, out, 40, check_git=False)
+        RUN.stage_hold(world_hold, out, 40, check_git=False, allow_dirty=True)
     (out / "hold.json").unlink()                                                                                    # even a leftover table blocks a second run
     with pytest.raises(SystemExit, match="runs once"):
-        RUN.stage_hold(world_hold, out, 40, check_git=False)
+        RUN.stage_hold(world_hold, out, 40, check_git=False, allow_dirty=True)
 
 
 def test_the_hold_stage_scores_p0_p2_and_the_candidate_by_set_with_the_recipe_split(selected, world_hold, tmp_path):
     out = tmp_path / "res"
     shutil.copytree(selected, out)
-    RUN.stage_hold(world_hold, out, 40, check_git=False)
+    RUN.stage_hold(world_hold, out, 40, check_git=False, allow_dirty=True)
     h = json.loads((out / "hold.json").read_text())
     pols = h["policies"]
     sel = json.loads((out / "selection.json").read_text())
@@ -519,12 +552,81 @@ def test_the_hold_stage_scores_p0_p2_and_the_candidate_by_set_with_the_recipe_sp
     assert set(fam["family"]) <= set(H_FAMS) and len(fam["family"]) > 0
 
 
+def test_the_hold_stage_uses_the_deployed_parameters_and_refuses_other_rows(selected, world_hold, tmp_path):
+    out = tmp_path / "res"
+    shutil.copytree(selected, out)
+    sel = json.loads((out / "selection.json").read_text())
+    dep = sel["context"]["deployed_params"]
+    poisoned = world_hold.hold.copy()
+    poisoned["true_vol_ml"] = poisoned["true_vol_ml"] * 6.0                                                      # the HOLD truths never enter a parameter
+    wp = RUN.World(world_hold.df, world_hold.summary, world_hold.real, world_hold.scene_map, poisoned)
+    other = tmp_path / "other"
+    shutil.copytree(selected, other)
+    with pytest.raises(SystemExit, match="FIT rows differ"):
+        RUN.stage_hold(RUN.build_world(joined(1), REAL, keep_hold=True), other, 40, check_git=False, allow_dirty=True)           # the stage verifies the selection against its rows
+    assert not (other / "hold.json").exists()
+    res = RUN.stage_hold(wp, out, 40, check_git=False, allow_dirty=True)
+    pols = res["policies"]
+    assert all(res["params"][p] == pytest.approx(dep[p]) for p in pols)
+    ov = pd.read_csv(out / "hold_overall.csv")
+    for p in pols:
+        sub = poisoned[(poisoned["set"] == "A") & (poisoned["capture"] == "T2") & (poisoned["sensor"] == "ip")]
+        o = SS.outputs(sub, {p: dep[p]})[p]
+        r = ov[(ov["set"] == "A") & (ov["recipe"] == "all") & (ov["capture"] == "T2") & (ov["sensor"] == "ip") & (ov["policy"] == p)].iloc[0]
+        assert r["median_ape"] == pytest.approx(np.median(SP.ape(o, sub["true_vol_ml"])), rel=1e-9) and r["n"] == len(sub)             # the deployed parameters, the HOLD rows' own errors
+
+
+def test_the_check_set_tables_use_the_deployed_parameters(tabled, world):
+    sel = json.loads((tabled / "selection.json").read_text())
+    dep = sel["context"]["deployed_params"]
+    for name, df in (("validation_overall", world.val), ("older_overall", world.older)):
+        st = pd.read_csv(tabled / f"{name}.csv")
+        for p in ("P0", "P2", "P3"):
+            for cap, sen in sorted({(c, s_) for c, s_ in zip(df["capture"], df["sensor"])}):
+                sub = df[(df["capture"] == cap) & (df["sensor"] == sen)]
+                o = SS.outputs(sub, {p: dep[p]})[p]
+                r = st[(st["recipe"] == "all") & (st["capture"] == cap) & (st["sensor"] == sen) & (st["policy"] == p)].iloc[0]
+                assert r["median_ape"] == pytest.approx(np.median(SP.ape(o, sub["true_vol_ml"])), rel=1e-9) and r["n"] == len(sub), (name, p)
+
+
+def test_no_output_before_the_hold_stage_depends_on_a_hold_volume(tmp_path):
+    """Poison every HOLD volume (true, stock, forced carve, plane: x3) and keep the other session's HOLD rows 1.5 times this study's: every file of check / select / tables / par / md is byte-identical, so no
+    aggregate of a HOLD volume (a sum, a maximum of a difference) reaches a file either."""
+    texts = []
+    for k, scale in enumerate((1.0, 3.0)):
+        d = joined()
+        for c in ("true_vol_ml", "geom_vol_ml", "dual_v_carve", "dual_v_plane"):
+            d.loc[d["hold"] == 1, c] = d.loc[d["hold"] == 1, c] * scale
+        w = RUN.build_world(d, REAL, keep_hold=True)
+        out = tmp_path / f"r{k}"
+        RUN.stage_check(w, out)
+        RUN.stage_select(w, out, 30, allow_dirty=True)
+        RUN.stage_tables(w, out, 30, plates3=sorted(w.val["scene"].unique()), allow_dirty=True)
+        pdir = tmp_path / f"par{k}"
+        pdir.mkdir()
+        mine = pd.concat([w.df, w.hold])
+        m = mine[(mine["set"] == "A") & (mine["sensor"] == "ip") & mine["scene"].isin(first_plates(w, 6))]
+        hold_row = (m["hold"] == 1).to_numpy()
+        k_ = np.where(hold_row, 1.5, 1.0)
+        pd.DataFrame({"set": "S285", "capture": m["capture"].to_numpy(), "condition": "C0", "scene": m["scene"].to_numpy(), "item_id": m["item_id"].astype(int).to_numpy(), "true_vol_ml": m["true_vol_ml"].to_numpy(),
+                      "v_stock_ml": m["geom_vol_ml"].to_numpy() * k_, "v_carve_ml": m["dual_v_carve"].to_numpy(), "v_plane_ml": m["dual_v_plane"].to_numpy(),
+                      "gate_path": np.where(m["gate_used"].to_numpy(), "carve", "plane"), "n_gt": 1, "scored": 1, "eligible": 1}).to_csv(pdir / "items_S285.csv", index=False)
+        PR.stage_par(w, out, 30, pdir, allow_dirty=True)
+        MD.write_md(out)
+        texts.append({f.name: f.read_text() for f in sorted(out.iterdir())})
+    assert set(texts[0]) == set(texts[1])
+    cc = json.loads(texts[0]["par_crosscheck.json"])
+    assert cc["status"] == "FAILED" and cc["n_hold_items_differing"] > 0                                          # the HOLD items do differ between the sessions: counted
+    for name in texts[0]:
+        assert texts[0][name] == texts[1][name], name
+
+
 def test_no_output_before_the_hold_stage_names_a_hold_family_or_lists_a_hold_volume(tmp_path):
     d = joined(magic=True)
     w = RUN.build_world(d, REAL, keep_hold=False)
     out = tmp_path / "res"
     RUN.stage_select(w, out, 30, allow_dirty=True)
-    RUN.stage_tables(w, out, 30, plates3=sorted(w.val["scene"].unique()))
+    RUN.stage_tables(w, out, 30, plates3=sorted(w.val["scene"].unique()), allow_dirty=True)
     MD.write_md(out)
     wh = RUN.build_world(d, REAL, keep_hold=True)
     pdir = tmp_path / "par"
@@ -536,7 +638,7 @@ def test_no_output_before_the_hold_stage_names_a_hold_family_or_lists_a_hold_vol
         rows.append({"set": "S285", "capture": r["capture"], "condition": "C0", "scene": r["scene"], "item_id": int(r["item_id"]), "true_vol_ml": r["true_vol_ml"], "v_stock_ml": r["geom_vol_ml"] * (1.5 if r["hold"] else 1.0),
                      "v_carve_ml": r["dual_v_carve"], "v_plane_ml": r["dual_v_plane"], "gate_path": "carve" if r["gate_used"] else "plane", "n_gt": 1, "scored": 1, "eligible": 1})
     pd.DataFrame(rows).to_csv(pdir / "items_S285.csv", index=False)                                                  # the HOLD items DIFFER between the two sessions: counted, never listed
-    PR.stage_par(wh, out, 30, pdir)
+    PR.stage_par(wh, out, 30, pdir, allow_dirty=True)
     MD.write_md(out)
     for f in out.iterdir():
         txt = f.read_text()
@@ -699,6 +801,11 @@ def test_crosscheck_counts_hold_items_but_lists_none(world_hold):
     s, items, rec = PR.crosscheck_c0(bad, mine)
     assert rec["status"] == "FAILED" and rec["n_items_differing"] == 2 and rec["n_hold_items_differing"] >= 1 and len(items) == 1                              # both count, only the non-HOLD item is listed
     assert (items["scene"] == par.loc[par.index[ni[0]], "scene"]).all() and (items["item_id"] == par.loc[par.index[ni[0]], "item_id"]).all()
+    big_hold = par.copy()                                                                                   # a HOLD item that differs by 1000 mL: counted as a difference, its size is in no number written
+    big_hold.loc[big_hold.index[hi[0]], "v_carve_ml"] += 1000.0
+    big_hold.loc[big_hold.index[ni[0]], "v_carve_ml"] += 1.0
+    s2, _, rec2 = PR.crosscheck_c0(big_hold, mine)
+    assert rec2["max_abs_ml"] == pytest.approx(1.0) and s2[s2["column"] == "carve"]["max_abs_ml"].max() == pytest.approx(1.0) and rec2["n_items_differing"] == 2
     only_hold = par.copy()
     only_hold.loc[only_hold.index[hi[0]], "v_carve_ml"] += 1.0
     s, items, rec = PR.crosscheck_c0(only_hold, mine)
@@ -881,7 +988,7 @@ def test_stage_par_refuses_rows_that_are_not_those_of_the_selection(selected, tm
     pdir.mkdir()
     pd.concat([par_rows(other, "C0", first_plates(other, 6))], ignore_index=True).to_csv(pdir / "items_S285.csv", index=False)
     with pytest.raises(SystemExit, match="FIT rows differ"):
-        PR.stage_par(other, out, 40, pdir)
+        PR.stage_par(other, out, 40, pdir, allow_dirty=True)
 
 
 def test_the_flag_is_computed_for_the_candidate_even_when_the_success_condition_failed(world_hold, tmp_path):
@@ -913,7 +1020,7 @@ def test_the_markdown_renders_every_section_from_the_files(selected, tabled, wor
               "The four real cells", "Rows per set, cell and band", "replicates dropped"):
         assert s in txt, s
     assert "HOLD items (families not used for fitting)" not in txt and "R1" not in txt
-    RUN.stage_hold(world_hold, out, 40, check_git=False)
+    RUN.stage_hold(world_hold, out, 40, check_git=False, allow_dirty=True)
     txt = MD.write_md(out).read_text()
     assert "HOLD items (families not used for fitting), scored once after the decision" in txt and "HOLD selection score of set A" in txt and "HOLD items by family" in txt
     assert MD.wide_stats(pd.read_csv(out / "fit_by_band.csv"), ["capture", "sensor", "band_true"], ["P0", "P3"]).shape[0] > 0
@@ -950,9 +1057,9 @@ def test_main_wires_the_stages_the_defaults_the_hold_rows_and_the_b_of_the_selec
     monkeypatch.setattr(RUN, "load_world", lambda *a, **k: calls.append(("load", a, k)) or "W")
     monkeypatch.setattr(RUN, "stage_check", lambda w, out: calls.append(("check", out)))
     monkeypatch.setattr(RUN, "stage_select", lambda w, out, B, allow_dirty=False: calls.append(("select", out, B, allow_dirty)))
-    monkeypatch.setattr(RUN, "stage_tables", lambda w, out, B: calls.append(("tables", out, B)))
-    monkeypatch.setattr(RUN, "stage_hold", lambda w, out, B, repo=None: calls.append(("hold", out, B, repo)))
-    monkeypatch.setattr(PR, "stage_par", lambda w, out, B, par_dir: calls.append(("par", out, B, par_dir)))
+    monkeypatch.setattr(RUN, "stage_tables", lambda w, out, B, allow_dirty=False: calls.append(("tables", out, B, allow_dirty)))
+    monkeypatch.setattr(RUN, "stage_hold", lambda w, out, B, repo=None, allow_dirty=False: calls.append(("hold", out, B, repo, allow_dirty)))
+    monkeypatch.setattr(PR, "stage_par", lambda w, out, B, par_dir, allow_dirty=False: calls.append(("par", out, B, par_dir, allow_dirty)))
     monkeypatch.setattr(MD, "write_md", lambda out: calls.append(("md", out)))
     out = tmp_path / "o"
     out.mkdir()
@@ -967,6 +1074,10 @@ def test_main_wires_the_stages_the_defaults_the_hold_rows_and_the_b_of_the_selec
     assert [c[0] for c in calls if c[0] != "load"] == ["tables", "hold", "par"] and [c[2] for c in calls if c[0] in ("tables", "hold", "par")] == [77, 77, 77]
     assert [c for c in calls if c[0] == "hold"][0][3] == RUN.REPO                                              # the decision must be committed in this repository
     assert [c[2]["keep_hold"] for c in calls if c[0] == "load"] == [False, True, True]                      # the HOLD rows are loaded only by the hold stage and the cross-check
+    calls.clear()
+    for st in ("tables", "hold", "par"):                                                                            # --allow-dirty reaches every later stage
+        RUN.main([st, "--out", str(out), "--par-dir", str(tmp_path / "p"), "--allow-dirty"])
+    assert [c[-1] for c in calls if c[0] in ("tables", "hold", "par")] == [True, True, True]
     calls.clear()
     RUN.main(["select", "--out", str(out), "--B", "5"])
     assert [c for c in calls if c[0] == "select"] == [("select", out, 5, False)]

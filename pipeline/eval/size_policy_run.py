@@ -87,7 +87,7 @@ def check_gates(gate_dir: Path, sets_used) -> dict:
             _fail(f"identity gate report {gate_dir / fn} is missing (set {st}): the gate of 0.10 must pass before any row is used")
         j = read_gate_json(gate_dir / fn)
         caps = j.get("captures", {})
-        bad = [c for c in cells if c not in caps or caps[c].get("status") not in GATE_PASS or caps[c].get("n_scenes_graded") != caps[c].get("n_scenes_published")]
+        bad = [c for c in cells if c not in caps or caps[c].get("status") not in GATE_PASS or caps[c].get("n_scenes_graded") is None or caps[c].get("n_scenes_graded") != caps[c].get("n_scenes_published")]
         if j.get("status") not in GATE_PASS or bad:
             _fail(f"identity gate of set {st} is not a pass (status {j.get('status')}, cells not passing or not fully graded: {bad})")
         rec[st] = {"file": fn, "status": j["status"], "cells": {c: caps[c]["status"] for c in cells}}
@@ -304,9 +304,12 @@ def code_state(repo: Path = REPO) -> dict:
             "code_dirty": bool(dirty.stdout.strip()) if dirty.returncode == 0 else None}
 
 
-def verify_selection(sel: dict, w: World, B: int | None = None, repo: Path = REPO) -> None:
-    """The stages after `select` recompute the fit from whatever rows load: refuse when they are not the rows and the code of the selection, or when the deployed parameters do not come back."""
+def verify_selection(sel: dict, w: World, B: int | None = None, repo: Path = REPO, allow_dirty: bool = False) -> None:
+    """The stages after `select` recompute the fit from whatever rows load: refuse when they are not the rows and the code of the selection, or when the deployed parameters do not come back, or when
+    the selection was made with a study code that differed from its commit (`--allow-dirty`: dry runs only)."""
     prov = sel["provenance"]
+    if prov.get("code_dirty") is not False and not allow_dirty:
+        _fail("the selection was made with study code that differs from its commit or whose state is unknown (--allow-dirty): it is not a selection of the real run")
     if fit_rows_sha256(w.fit) != prov["fit_rows_sha256"]:
         _fail("the FIT rows differ from the rows the selection was made on (hash mismatch)")
     now = code_state(repo)["code_sha256"]
@@ -350,8 +353,8 @@ def stage_select(w: World, out: Path, B: int, allow_dirty: bool = False, repo: P
     out.mkdir(parents=True, exist_ok=True)
     t0 = time.time()
     code = code_state(repo)
-    if code["code_dirty"] and not allow_dirty:
-        _fail("the study code differs from the committed state: commit it first, so that selection.json names the code that ran (--allow-dirty for a dry run)")
+    if code["code_dirty"] is not False and not allow_dirty:
+        _fail("the study code differs from the committed state (or git cannot tell): commit it first, so that selection.json names the code that ran (--allow-dirty for a dry run)")
     folds = []
     outs = SS.lofo_outputs(w.fit, w.scene_map, record=folds)
     pd.DataFrame(folds, columns=["family", "n_train_rows", "n_test_rows"]).to_csv(out / "lofo_folds.csv", index=False)
@@ -392,10 +395,10 @@ def _interval_pair(st, df, o, by, focus, scene_draws, family_draws=None):
     return st if family_draws is None else RP.add_intervals(st, df, o, by, focus, family_draws, "family")
 
 
-def stage_tables(w: World, out: Path, B: int, plates3: list | None = None, repo: Path = REPO, verify: bool = True) -> None:
+def stage_tables(w: World, out: Path, B: int, plates3: list | None = None, repo: Path = REPO, verify: bool = True, allow_dirty: bool = False) -> None:
     sel = _load(out / "selection.json")
     if verify:
-        verify_selection(sel, w, B)
+        verify_selection(sel, w, B, allow_dirty=allow_dirty)
     params = sel["context"]["deployed_params"]
     focus = tuple(dict.fromkeys(sel["decision"]["hold_policies"]))
     outs = SS.lofo_outputs(w.fit, w.scene_map)
@@ -434,7 +437,7 @@ def stage_tables(w: World, out: Path, B: int, plates3: list | None = None, repo:
 
 
 # ------------------------------------------------------------------ stage hold
-def stage_hold(w: World, out: Path, B: int, check_git: bool = True, repo: Path = REPO, verify: bool = True) -> dict:
+def stage_hold(w: World, out: Path, B: int, check_git: bool = True, repo: Path = REPO, verify: bool = True, allow_dirty: bool = False) -> dict:
     """The one HOLD scoring (A4 (3)): refuses when hold.json or a hold_*.csv exists, when the decision files are not committed unchanged, or when the rows / code are not those of the selection;
     scores P0, P2 and the candidate only, by set, with the recipe split of A3; everything is computed before anything is written (hold.json last)."""
     out = Path(out)
@@ -446,7 +449,7 @@ def stage_hold(w: World, out: Path, B: int, check_git: bool = True, repo: Path =
         _fail("there is no usable HOLD item among the rows: nothing to score")
     sel = _load(out / "selection.json")
     if verify:
-        verify_selection(sel, w, B)
+        verify_selection(sel, w, B, allow_dirty=allow_dirty)
     if check_git:
         bad = decision_uncommitted(out, repo)
         if bad:
@@ -485,7 +488,7 @@ def build_parser() -> argparse.ArgumentParser:
     ap.add_argument("--out", type=Path, default=REPO / "results/sizepolicy")
     ap.add_argument("--B", type=int, default=None, help="bootstrap replicates (default 10000; the later stages default to the B of selection.json)")
     ap.add_argument("--par-dir", type=Path, default=None)
-    ap.add_argument("--allow-dirty", action="store_true", help="select: run although the study code differs from HEAD (dry runs only; recorded in selection.json)")
+    ap.add_argument("--allow-dirty", action="store_true", help="run although the study code differs from HEAD (dry runs only; recorded in selection.json; the later stages refuse such a selection unless they get the flag too)")
     ap.add_argument("--decision-repo", type=Path, default=REPO, help="hold: the git repository in which the decision files of --out must be committed (default: this repository; a scratch repository for dry runs)")
     return ap
 
@@ -506,12 +509,12 @@ def main(argv=None) -> None:
     elif a.stage == "select":
         stage_select(w, a.out, B, a.allow_dirty)
     elif a.stage == "tables":
-        stage_tables(w, a.out, B)
+        stage_tables(w, a.out, B, allow_dirty=a.allow_dirty)
     elif a.stage == "hold":
-        stage_hold(w, a.out, B, repo=a.decision_repo)
+        stage_hold(w, a.out, B, repo=a.decision_repo, allow_dirty=a.allow_dirty)
     elif a.stage == "par":
         from eval.size_policy_par import stage_par
-        stage_par(w, a.out, B, a.par_dir)
+        stage_par(w, a.out, B, a.par_dir, allow_dirty=a.allow_dirty)
 
 
 if __name__ == "__main__":
