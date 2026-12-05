@@ -150,6 +150,23 @@ def test_the_guarded_matcher_agrees_with_the_sealed_one_wherever_the_sealed_one_
     assert raised > 100 and flagged_ok > 300                                           # the generator does produce the failure and many unaffected cases with flagged items
 
 
+@pytest.mark.parametrize("bad", [float("nan"), float("inf"), -float("inf"), True, "7", None])
+@pytest.mark.parametrize("how", ["hybrid", "assign"])
+def test_values_the_adapter_never_hands_over_are_hidden_from_the_pairing_like_any_flagged_item(bad, how):
+    """NaN, infinite, boolean and string volumes cannot reach the matcher through the adapter (`_num` maps them to None).  Should one arrive, the guard pairs the other items as if the item were not there; the sealed
+    matcher would give NO pairing at all for NaN and infinity (every permutation that uses the item has a cost that is never below the initial one), which is why rule 4 of A6 is stated for what the adapter hands over."""
+    t = truths(("apple", 100.0), ("bread", 200.0))
+    odd, good = item(1, "q", bad), item(2, "r", 150.0)
+    want = SEALED(t, [good], how)
+    got = GD.match_items(t, [odd, good], how)
+    assert {k: (None if v is None else v["item_id"]) for k, v in got.items()} == {k: (None if v is None else v["item_id"]) for k, v in want.items()} and got["t1"] is good
+    if isinstance(bad, float) and bad > 0 or bad != bad:
+        assert SEALED(t, [odd, good], how) == {"t0": None, "t1": None}                                    # NaN and +inf: no pairing at all
+    if bad == -float("inf"):
+        with pytest.raises(ValueError):                                                                  # -inf: the sealed matcher raises like for a negative volume
+            SEALED(t, [odd, good], how)
+
+
 # ------------------------------------------------------------------------------------------------------------ installing the guard in the sealed module
 
 def test_installed_wraps_the_matcher_in_place_and_always_restores_it():
@@ -281,6 +298,20 @@ def test_a_control_scan_keeps_its_counted_false_items_and_volume(world):
     assert [r["role"] for r in rep] == ["extra", "extra"] and [r["item_id"] for r in rep] == [2, 3]
 
 
+A3_FREE = {"registered": True, "primary": "masks-first", "primary_order": "masks-first", "primary_pipeline": "SEG", "family": "frozen", "mode": "free", "message": "x"}
+
+
+def test_the_listing_names_the_true_mode_and_arm_of_each_scan_when_the_primary_pipeline_is_read_on_the_free_scans(world):
+    """`score_combo` exchanges the two mode names for the sealed scorer when the primary mode is FREE; the listing of the flagged items must still say guided for a guided scan (and FROZEN1 as its arm)."""
+    world.fill(with_fragment())
+    world.run(None, out=world.tmp / "o", a3=A3_FREE)
+    rows = list(csv.DictReader((world.tmp / "o" / "nonpositive_items.csv").open()))
+    g = [r for r in rows if r["combination"] == "frozen / automatic" and r["mode"] == "guided"]
+    f = [r for r in rows if r["combination"] == "frozen / automatic" and r["mode"] == "free"]
+    assert len(g) == 9 and len(f) == 3 and {r["arm"] for r in g} == {"FROZEN1"} and {r["arm"] for r in f} == {"SEG"}
+    assert {r["arm"] for r in rows if r["pipeline"] == "shipped" and r["mode"] == "guided"} == {"CAP"}
+
+
 # ------------------------------------------------------------------------------------------------------------ the region row (A5) alike
 
 def test_the_region_row_runs_on_a_scan_with_a_negative_leftover_and_lists_it_as_extra(world):
@@ -373,6 +404,44 @@ def test_the_development_comparison_scores_a_scene_with_a_negative_leftover_and_
     assert competing is True
     with pytest.raises(ValueError):
         SEALED(truth, pred, "hybrid")
+
+
+def test_the_guard_check_does_not_pass_vacuously_and_prints_an_item_without_a_volume(tmp_path):
+    def folder(name, cells, raised, flagged=(), companions=True):
+        d = tmp_path / name
+        d.mkdir()
+        cols = ["order", "scene", "gid", "R_item", "R_err", "route_R_vs_G", "Z_item"]
+        with (d / "val_cells.csv").open("w", newline="") as f:
+            w = csv.DictWriter(f, fieldnames=cols)
+            w.writeheader()
+            w.writerows(cells)
+        pops = {p: {"R_matcher_errors": {}, "R": {"assigned": 3}} for p in ("A_all_one_to_one", "B_distinct", "C_all_scenes_Z_only")}
+        pops["C_all_scenes_Z_only"]["R_matcher_errors"] = raised
+        (d / "val_compare.json").write_text(json.dumps({"orders": {"automatic": pops}}))
+        if companions:
+            (d / "val_scene_status.csv").write_text("scene\ns1\n")
+            (d / "val_gt_clicks.csv").write_text("scan_folder\ns1\n")
+        with (d / "val_flagged.csv").open("w", newline="") as f:
+            w = csv.DictWriter(f, fieldnames=DEV.FLAGGED_COLUMNS)
+            w.writeheader()
+            w.writerows(flagged)
+        return d
+    row = lambda scene, gid, r, e="1.5": {"order": "automatic", "scene": scene, "gid": gid, "R_item": r, "R_err": e, "route_R_vs_G": "", "Z_item": "1"}      # noqa: E731
+    flagged = [{"order": "automatic", "scene": "s2", "population_A": 0, "population_B": 0, "n_items_run": 5, "item": 9, "name": "frag", "volume_ml": "", "R_status": "scored", "R_role": "extra", "G_role": "extra", "Z_role": "extra"}]
+    old = folder("old", [row("s1", "1", "4"), row("s2", "1", ""), row("s2", "2", "")], {"s2": "math domain error"})
+    new = folder("new", [row("s1", "1", "4"), row("s2", "1", "5", "-3.25"), row("s2", "2", "6", "7.5")], {}, flagged)
+    c = DEV.guard_check(old, new)
+    assert c["pass"] and "9 (frag, none, extra)" in c["raised_scenes_now"]["automatic / s2"]["flagged_items"]
+    assert "| none |" in DEV.guard_check_markdown(c)                                                       # an item without a volume is printed, not a crash
+    nothing_raised = folder("old2", [row("s1", "1", "4"), row("s2", "1", "5")], {})
+    assert not DEV.guard_check(nothing_raised, nothing_raised)["pass"]                                        # nothing raised before: there is nothing to show
+    no_companion = folder("new2", [row("s1", "1", "4"), row("s2", "1", "5", "-3.25"), row("s2", "2", "6", "7.5")], {}, flagged, companions=False)
+    assert not DEV.guard_check(old, no_companion)["pass"]
+    empty = tmp_path / "empty"
+    empty.mkdir()
+    (empty / "val_cells.csv").write_text("order,scene,gid,R_item\n")
+    (empty / "val_compare.json").write_text(json.dumps({"orders": {}}))
+    assert not DEV.guard_check(empty, empty)["pass"]
 
 
 def test_the_guard_check_compares_two_development_folders(tmp_path):

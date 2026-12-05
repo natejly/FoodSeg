@@ -178,6 +178,60 @@ def test_the_summary_of_the_fallback_counts_assignments_agreement_and_changes_of
     assert "ZF region identity + projection fallback (A5.2)" in text and "Fallback of amendment A5.2" in text and "the fallback assigns 2 by projection" in text
 
 
+def test_ambiguous_foods_are_not_compared_with_the_projection_and_a_change_of_one_counts_as_a_change_of_an_earlier_outcome():
+    amb = _cell("a", 1, 1, 1, None, zo="ambiguous", zf=None, zf_outcome="ambiguous", zf_via="mask", p=1, p_top=300)           # Z and ZF call it ambiguous: no single item to compare the projection with
+    ok = _cell("a", 2, 2, 2, 2, p=2, p_top=100)
+    s = V.summarize_population([_rec("a", [amb, ok], applied=True)], B=50, seed=1)
+    assert s["fallback"]["earlier_assignments_changed"] == 0 and s["projection_only"]["foods_with_a_mask_claim"] == 1 and s["projection_only"]["agree_with_mask_claim"] == 1
+    moved = _cell("a", 1, 1, 1, None, zo="ambiguous", zf=1, zf_outcome="matched", zf_via="projection", p=1, p_top=300)       # an ambiguous food of A5 that A5.2 turns into a matched one: a change
+    s2 = V.summarize_population([_rec("a", [moved, ok], applied=True)], B=50, seed=1)
+    assert s2["fallback"]["earlier_assignments_changed"] == 1 and s2["fallback"]["assigned"] == 0                      # it was not missing, so it is not an assignment of the fallback either
+
+
+def test_a_flagged_item_cannot_compete_for_a_leftover_food():
+    truth = [{"item_id": "1", "food_name": "apple", "vol_truth_ml": 100.0}]
+    usable = {"item_id": 1, "name": "q", "volume_ml": 98.0, "mass_g": None, "kcal": None}
+    flagged = {"item_id": 2, "name": "r", "volume_ml": -3.0, "mass_g": None, "kcal": None}
+    other = {"item_id": 3, "name": "s", "volume_ml": 50.0, "mass_g": None, "kcal": None}
+    assert V.match_detail(truth, [usable, flagged])[2] is False                                                           # one leftover food, one usable item: nothing competes
+    assert V.match_detail(truth, [usable, flagged, other])[2] is True                                                      # two usable items compete for the food
+    named = dict(usable, name="apple")
+    assert V.match_detail(truth, [named, flagged])[2] is False
+
+
+def test_the_unchanged_check_does_not_pass_vacuously_and_sees_an_extra_cell(tmp_path):
+    cells = [{"order": "automatic", "scene": "s1", "gid": "1", "Z_item": "1", "Z_err": "2.5"}, {"order": "automatic", "scene": "s1", "gid": "2", "Z_item": "", "Z_err": ""}]
+    old = _folder_for_unchanged(tmp_path, "old", cells, {"Z": {"assigned": 1}})
+    same = _folder_for_unchanged(tmp_path, "same", cells, {"Z": {"assigned": 1}})
+    assert V.unchanged_check(old, same)["pass"]
+    extra = _folder_for_unchanged(tmp_path, "extra", cells + [{"order": "automatic", "scene": "s9", "gid": "1", "Z_item": "3", "Z_err": "1.0"}], {"Z": {"assigned": 1}})
+    assert not V.unchanged_check(old, extra)["pass"] and not V.unchanged_check(old, extra)["keys_equal"]                    # a cell that is only in the new folder
+    gone = _folder_for_unchanged(tmp_path, "gone", cells, {"Z": {"assigned": 1}})
+    (gone / "val_gt_clicks.csv").unlink()
+    c = V.unchanged_check(old, gone)
+    assert not c["pass"] and not c["files_present"]                                                                       # a companion file that is missing is not "identical"
+    empty = tmp_path / "empty"
+    empty.mkdir()
+    (empty / "val_cells.csv").write_text("order,scene,gid,Z_item\n")
+    (empty / "val_compare.json").write_text("{}")
+    (empty / "val_scene_status.csv").write_text("x\n")
+    (empty / "val_gt_clicks.csv").write_text("x\n")
+    assert not V.unchanged_check(empty, empty)["pass"]                                                                   # two empty folders prove nothing
+
+
+def _folder_for_unchanged(tmp_path, name, cells, summary):
+    d = tmp_path / name
+    d.mkdir()
+    with (d / "val_cells.csv").open("w", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=list(cells[0]))
+        w.writeheader()
+        w.writerows(cells)
+    (d / "val_compare.json").write_text(json.dumps(summary))
+    (d / "val_scene_status.csv").write_text("scene\ns1\n")
+    (d / "val_gt_clicks.csv").write_text("scan_folder\ns1\n")
+    return d
+
+
 def test_the_population_of_the_replay_has_the_same_tests_in_the_same_order():
     rows = [{"gid": "1", "found": "1", "row_item": "1", "V_hat": "10.0"}, {"gid": "2", "found": "1", "row_item": "2", "V_hat": "20.0"}]
     items = [{"item_id": 1, "volume_ml": 10.0}, {"item_id": 2, "volume_ml": 20.0}]

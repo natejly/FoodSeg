@@ -98,6 +98,57 @@ def test_points_built_for_pixels_project_back_to_them_and_a_point_behind_the_cam
     assert not okb[0]
 
 
+def test_the_projection_uses_fx_for_u_and_fy_for_v_and_the_radius_the_width_of_the_reference_frame(tmp_path):
+    """Frames of different widths and unequal focal lengths: the camera of a frame is its own row, so the radius is 5 % of THAT row's width and a point built for a pixel projects back to it."""
+    d = tmp_path / "scan"
+    d.mkdir()
+    rows = []
+    for k, (w, fx, fy) in enumerate(((192, 100.0, 100.0), (192, 100.0, 100.0), (384, 140.0, 190.0))):
+        rows.append({"index": k, "trackingState": "normal", "intrinsics": [[fx, 0, w / 2], [0, fy, 72.0], [0, 0, 1]], "transform": _transform(70), "imageWidth": w, "imageHeight": H})
+    (d / "frames.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows))
+    cam = I.read_frame_camera(d / "frames.jsonl", 2)
+    assert cam["w"] == 384 and cam["K"][0, 0] == 140.0 and cam["K"][1, 1] == 190.0
+    pix = [(150.0, 30.0), (300.0, 110.0)]
+    pts = []
+    for u, v in pix:                                                                                      # the world point that projects to (u, v) at depth 0.4 with this camera
+        pc = np.array([(u - cam["K"][0, 2]) * 0.4 / cam["K"][0, 0], (v - cam["K"][1, 2]) * 0.4 / cam["K"][1, 1], 0.4, 1.0])
+        pts.append((cam["T_cw"] @ pc)[:3])
+    u, v, ok = I.project_points(np.array(pts), cam)
+    assert ok.all() and np.allclose(u, [p[0] for p in pix]) and np.allclose(v, [p[1] for p in pix])
+    items = [{"item_id": 3, "mask_ids": [3]}]
+    cls = I.classify_points({"C": (100.0, 20.0)}, items, LM, W, H)
+    lift = tmp_path / "x.lift.npz"
+    np.savez(lift, xyz=np.array(pts, np.float32), lift_label=np.array([3, 3], np.int32))
+    new, rec = I.scan_fallback(cls, items, {"C": (100.0, 20.0)}, d / "frames.jsonl", 2, lift)
+    assert rec["applied"] and rec["radius_px"] == pytest.approx(0.05 * 384)                                   # not 0.05 * 192, the width of the first row
+
+
+def test_a_pose_that_cannot_be_inverted_leaves_the_foods_missing_and_says_why(tmp_path):
+    d = tmp_path / "scan"
+    d.mkdir()
+    singular = [[1.0, 0.0, 0.0, 0.1], [0.0, 0.5, 0.8, 0.2], [0.0, 0.5, 0.8, 0.3], [0.0, 0.0, 0.0, 1.0]]            # finite, but two rows of the rotation are equal
+    row = {"index": 2, "trackingState": "normal", "intrinsics": [[100.0, 0, 96], [0, 100.0, 72], [0, 0, 1]], "transform": singular, "imageWidth": W, "imageHeight": H}
+    (d / "frames.jsonl").write_text(json.dumps(row) + "\n")
+    with pytest.raises(ValueError, match="singular"):
+        I.read_frame_camera(d / "frames.jsonl", 2)
+    items = ITEMS + [{"item_id": 3, "mask_ids": [3]}]
+    pts = {"A": (40.0, 40.0), "C": (100.0, 20.0)}
+    cls = A5_cls(pts, items)
+    lift = write_lift(tmp_path / "x.lift.npz", cam_for(), {3: blob(100, 20, 90)})
+    new, rec = I.scan_fallback(cls, items, pts, d / "frames.jsonl", 2, lift)
+    assert not rec["applied"] and "singular" in rec["reason"] and new["foods"]["C"]["outcome"] == "missing" and new["foods"]["A"]["via"] == "mask"
+    po, why = I.projection_only(pts, items, d / "frames.jsonl", 2, lift)
+    ag, why2 = I.projection_label_agreement(items, d / "frames.jsonl", 2, lift, LM)
+    assert po is None and "singular" in why and ag is None and "singular" in why2
+    # an invertible rotation whose inverse fails numerically is also caught: the projection sits inside the guarded block
+    from unittest import mock
+    ok_frames = _write_frames(tmp_path / "scan2", [50, 60, 70])
+    with mock.patch.object(I, "project_points", side_effect=np.linalg.LinAlgError("Singular matrix")):
+        new2, rec2 = I.scan_fallback(cls, items, pts, ok_frames, 2, lift)
+        assert not rec2["applied"] and "Singular" in rec2["reason"] and new2["foods"]["C"]["outcome"] == "missing"
+        assert I.projection_only(pts, items, ok_frames, 2, lift)[0] is None and I.projection_label_agreement(items, ok_frames, 2, lift, LM)[0] is None
+
+
 # ------------------------------------------------------------------------------------------------------------ the lift file
 
 def test_read_lift_gives_the_two_arrays_and_refuses_a_file_that_does_not_fit(tmp_path):
@@ -139,7 +190,8 @@ def test_the_count_of_an_item_uses_all_of_its_labels_and_none_of_the_others():
 
 
 @pytest.mark.parametrize("counts,winner", [({"a": 50, "b": 25}, "a"), ({"a": 50, "b": 26}, None), ({"a": 49, "b": 0}, None), ({"a": 100, "b": 100}, None), ({}, None), ({"a": 60}, "a"),
-                                           ({"a": 0, "b": 0}, None), ({"a": 120, "b": 59, "c": 10}, "a"), ({"b": 1000, "a": 499}, "b"), ({"b": 1000, "a": 501}, None)])
+                                           ({"a": 0, "b": 0}, None), ({"a": 120, "b": 59, "c": 10}, "a"), ({"b": 1000, "a": 499}, "b"), ({"b": 1000, "a": 501}, None),
+                                           ({"a": 100, "b": 90, "c": 1}, None), ({"c": 1, "b": 90, "a": 100}, None), ({"a": 100, "b": 40, "c": 1}, "a"), ({"x": 7, "y": 3, "z": 300}, "z")])
 def test_the_winner_needs_fifty_points_and_twice_the_runner_up(counts, winner):
     got, top, second = I.projection_winner(counts)
     assert got == winner and top == max(counts.values(), default=0)
@@ -439,6 +491,46 @@ def test_a_winner_that_holds_another_foods_click_leaves_the_food_missing_in_the_
     assert c["counts"]["guided"]["matched"] == 9 and c["counts"]["guided"]["missing"] == 9 and c["counts"]["guided"]["by_projection"] == 0
     fb = list(csv.DictReader((world.tmp / "o" / "idmatch" / "fallback.csv").open()))
     assert {r["status"] for r in fb} == {"stays missing: the winner holds another food's click by its mask"}
+
+
+def test_one_scan_with_a_singular_reference_pose_does_not_stop_the_row(world):
+    world.fill(three_items)
+    world.write_regions(path=world.tmp / "r.csv", points={"a": (40.0, 40.0), "b": C_CLICK})
+    lifts_for(world, {1: blob(40, 40, 100), 3: blob(100, 20, 100, seed=2)})
+    broken = world.scans[0]["scan_folder"]
+    f = world.scans_root / broken / "frames.jsonl"
+    rows = [json.loads(ln) for ln in f.read_text().splitlines()]
+    for r in rows:
+        if r["index"] == world.ref_frame:
+            r["transform"] = [[1.0, 0.0, 0.0, 0.1], [0.0, 0.5, 0.8, 0.2], [0.0, 0.5, 0.8, 0.3], [0.0, 0.0, 0.0, 1.0]]
+    f.write_text("".join(json.dumps(r) + "\n" for r in rows))
+    world.run(world.tmp / "r.csv", out=world.tmp / "o")
+    text = (world.tmp / "o" / "SUMMARY.md").read_text()
+    assert "LinAlgError" not in text and text.split("## P1 under region identity")[1].count("NOT PRODUCED") == 0 and (world.tmp / "o" / "tables_region" / "frozen" / "automatic" / "tables.md").exists()
+    summ = json.loads((world.tmp / "o" / "idmatch" / "summary.json").read_text())
+    c = summ["combinations"]["frozen / automatic"]["fallback"]
+    assert c["assigned"] == 11 and c["stays_missing"] == 1 and "singular" in c["not_applicable_scans"][broken]
+
+
+def test_the_fetch_list_and_the_row_use_the_same_set_folder_for_the_lift_file_of_the_masks_first_run(world, capsys):
+    """The masks-first root keeps its result file under another set folder than the automatic root: the list names (and the row reads) the lift file under the set folder of the AUTOMATIC run."""
+    world.fill(three_items)
+    reg = world.write_regions(path=world.tmp / "r.csv", points={"a": (40.0, 40.0), "b": C_CLICK})
+    for f in sorted((world.fetch / "root_m" / "runs").glob("*/real/*.json")):
+        target = f.parent.parent / "other" / f.name
+        target.parent.mkdir(exist_ok=True)
+        f.rename(target)
+    args = ["--fetch", str(world.fetch), "--items", str(world.ip), "--scans", str(world.sp), "--scans-root", str(world.scans_root), "--regions", str(reg)]
+    capsys.readouterr()
+    I.main(["refmask-list", "--kind", "lifts", *args])
+    lifts = [ln for ln in capsys.readouterr().out.splitlines() if ln]
+    assert len(lifts) == 48 and all("/real/" in m for m in lifts) and not any("/other/" in m for m in lifts)
+    cam = I.read_frame_camera(world.scans_root / world.scans[0]["scan_folder"] / "frames.jsonl", world.ref_frame)
+    for m in lifts:
+        write_lift(world.refmasks / m, cam, {1: blob(40, 40, 100), 3: blob(100, 20, 100, seed=2)})
+    world.run(reg, out=world.tmp / "o")
+    summ = json.loads((world.tmp / "o" / "idmatch" / "summary.json").read_text())
+    assert summ["combinations"]["frozen / masks-first"]["fallback"]["assigned"] == 12 and summ["combinations"]["frozen / automatic"]["fallback"]["assigned"] == 12
 
 
 def test_the_fallback_does_not_change_the_registered_tables(world):

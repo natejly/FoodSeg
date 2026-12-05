@@ -6,7 +6,9 @@ raise "math domain error", and the scoring of the whole session stops.
 
 Rule of A6: an item whose volume is not a positive finite number takes no part in the pairing of the leftover items by volume; it is an extra item with the flag "non-positive volume".  Nothing else changes:
 an item that the registered matcher assigns by name keeps its food (and its volume), and for every scan on which the unguarded matcher does not raise the guarded one gives the same assignment (the
-guard only removes from the volume pairing what the pairing ignored already or could not evaluate).
+guard only removes from the volume pairing what the pairing ignored already or could not evaluate).  That sentence holds for every volume that the adapter can hand over (a positive number, zero, a negative
+number, None or absent); NaN and infinity cannot arrive (`realsession_driver._num` maps them to None), and for such a volume the sealed matcher can give no pairing at all while the guard, which hides the
+item like any other flagged one, pairs the others (clarification A6.1; a test pins it).
 
 `realsession_score.py` is in the seal of results/confirm/sealed/SEAL.json and is not edited.  The guarded matcher calls the sealed `match_items` unchanged on an item list in which the items of the rule
 have no volume (a copy; `_assign` skips them) and gives back the ORIGINAL item for every match.  `installed()` puts it in place of `RS.match_items` for the duration of one `build_rows` call (the lookup of

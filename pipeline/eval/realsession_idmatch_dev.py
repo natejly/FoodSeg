@@ -143,7 +143,8 @@ def match_detail(truth: list[dict], predicted: list[dict]) -> tuple[dict, dict, 
     named = GD.match_items(truth, predicted, "name")                            # amendment A6: the registered matcher with the guard (an item of non-positive volume takes no part in the volume pairing)
     actual = GD.match_items(truth, predicted, "hybrid")
     unmatched = sum(v is None for v in named.values())
-    available = len(predicted) - (len(truth) - unmatched)
+    taken = {id(v) for v in named.values() if v is not None}
+    available = sum(1 for p in predicted if id(p) not in taken and not GD.flagged(p))             # the leftover items that the volume pairing can use (a flagged item cannot compete)
     competing = unmatched > 0 and available > 0 and max(unmatched, available) > 1
     return named, actual, competing
 
@@ -674,7 +675,8 @@ def unchanged_check(old: Path, new: Path) -> dict:
            "old_columns_in_the_same_order": [c for c in nc if c in oc] == oc, "cells_with_a_changed_old_column": len(diff_cells),
            "summary_quantities_added": len(jd) - len(bad), "summary_quantities_changed_or_removed": bad,
            "files_identical": {f: (old / f).read_bytes() == (new / f).read_bytes() for f in ("val_scene_status.csv", "val_gt_clicks.csv") if (old / f).is_file() and (new / f).is_file()}}
-    out["pass"] = bool(out["keys_equal"] and out["old_columns_in_the_same_order"] and not diff_cells and not bad and all(out["files_identical"].values()))
+    out["files_present"] = all((d / f).is_file() for d in (old, new) for f in ("val_scene_status.csv", "val_gt_clicks.csv"))
+    out["pass"] = bool(ro and out["keys_equal"] and out["old_columns_in_the_same_order"] and not diff_cells and not bad and out["files_present"] and all(out["files_identical"].values()))
     return out
 
 
@@ -706,6 +708,15 @@ def _json_diff(a, b, path: str = "") -> list[str]:
     elif a != b:
         out.append(path)
     return out
+
+
+def _vol(v, unit: bool = True) -> str:
+    """a volume read from a CSV cell for the text of the check: four decimals, or `none` when the cell is empty (an item without a volume)."""
+    try:
+        x = f"{float(v):.4f}"
+    except (TypeError, ValueError):
+        x = "none"
+    return x + (" mL" if unit and x != "none" else "")
 
 
 def guard_check(old: Path, new: Path) -> dict:
@@ -746,11 +757,12 @@ def guard_check(old: Path, new: Path) -> dict:
         run_items = sorted({r["n_items_run"] for r in flagged if (r["order"], r["scene"]) == (o, s)})
         now[f"{o} / {s}"] = {"scored_foods": len(cs), "foods_with_a_registered_item_now": sum(1 for r in cs if r["R_item"] not in ("", None)),
                              "foods_with_a_registered_item_before": sum(1 for k, r in co.items() if (k[0], k[1]) == (o, s) and r["R_item"] not in ("", None)),
-                             "items_in_the_run": run_items[0] if run_items else None, "flagged_items": [f"{r['item']} ({r['name']}, {float(r['volume_ml']):.4f} mL, {r['R_role']})" for r in flagged if (r["order"], r["scene"]) == (o, s)]}
+                             "items_in_the_run": run_items[0] if run_items else None, "flagged_items": [f"{r['item']} ({r['name']}, {_vol(r['volume_ml'])}, {r['R_role']})" for r in flagged if (r["order"], r["scene"]) == (o, s)]}
     out["raised_scenes_now"] = now
-    out["pass"] = bool(out["keys_equal"] and out["columns_equal"] and out["changed_scenes_are_exactly_the_raised_ones"] and not out["summary_paths_changed_outside_population_C"]
-                       and all(out["files_identical"].values()) and out["previously_scored_cells"] == out["previously_scored_cells_identical"] and raised
-                       and all(v["foods_with_a_registered_item_now"] > 0 for v in now.values()))
+    out["files_present"] = all((d / f).is_file() for d in (old, new) for f in ("val_scene_status.csv", "val_gt_clicks.csv"))
+    out["pass"] = bool(co and out["keys_equal"] and out["columns_equal"] and out["changed_scenes_are_exactly_the_raised_ones"] and not out["summary_paths_changed_outside_population_C"]
+                       and out["files_present"] and all(out["files_identical"].values()) and out["previously_scored_cells"] > 0
+                       and out["previously_scored_cells"] == out["previously_scored_cells_identical"] and raised and all(v["foods_with_a_registered_item_now"] > 0 for v in now.values()))
     return out
 
 
@@ -769,7 +781,7 @@ def guard_check_markdown(c: dict) -> str:
                  f"flagged items: {'; '.join(v['flagged_items']) or 'none'}.")
     L += ["", f"All flagged items of the run files (both orders): {len(c['flagged_items'])}.", "", "| order | scene | in A / B | items in the run | item | name | volume mL | R | G | Z |", "|---|---|---|---|---|---|---|---|---|---|"]
     for r in c["flagged_items"]:
-        L.append(f"| {r['order']} | {r['scene']} | {'yes' if r['population_A'] == '1' else 'no'} / {'yes' if r['population_B'] == '1' else 'no'} | {r['n_items_run']} | {r['item']} | {r['name']} | {float(r['volume_ml']):.4f} | {r['R_role']} | {r['G_role']} | {r['Z_role'] or 'no label map'} |")
+        L.append(f"| {r['order']} | {r['scene']} | {'yes' if r['population_A'] == '1' else 'no'} / {'yes' if r['population_B'] == '1' else 'no'} | {r['n_items_run']} | {r['item']} | {r['name']} | {_vol(r['volume_ml'], False)} | {r['R_role']} | {r['G_role']} | {r['Z_role'] or 'no label map'} |")
     L += ["", f"**Result: {'PASS' if c['pass'] else 'FAIL'}.**", ""]
     return "\n".join(L)
 

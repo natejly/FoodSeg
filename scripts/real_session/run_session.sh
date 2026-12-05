@@ -343,10 +343,12 @@ if { want score || [ "$STAGE" = all ]; } && [ -f "$REGIONS" ] && [ "$FRAME_N" = 
   mkdir -p "$OUT/refmasks"
   # fetch_refs KIND WHAT TAG [extra refmask-list options]: the remote paths `refmask-list --kind KIND` names, one tar stream over the same ssh form, skipped when every file is here already.  Never blocking.
   fetch_refs() {
-    local kind=$1 what=$2 tag=$3 list=$OUT/refmask_list_$1.txt missing=0 got=0 f; shift 3
+    local kind=$1 what=$2 tag=$3 list=$OUT/refmask_list_$1.txt missing=0 got=0 f why; shift 3
     if python3 -m eval.realsession_idmatch refmask-list --kind "$kind" "$@" --fetch "$OUT/fetch" --items "$ITEMS" --scans "$SCANS" "${PLATES_ARG[@]}" --scans-root "$SCANS_ROOT" --regions "$REGIONS" > "$list" 2> "$OUT/refmask_list_$kind.err"; then
       while IFS= read -r f; do if [ -f "$OUT/refmasks/$f" ]; then got=$((got + 1)); else missing=1; fi; done < "$list"
-      if [ ! -s "$list" ]; then log "step 8b ($tag): no $what to fetch (no scan has a valid annotation with a result file that needs one)"
+      if [ ! -s "$list" ]; then
+        why="no annotated scan has a result file"; [ "$kind" = lifts ] && why="no annotated run has a label map in $OUT/refmasks together with a food missing under A5"
+        log "step 8b ($tag): no $what to fetch (none is listed: $why)"
       elif [ "$missing" = 0 ]; then log "step 8b ($tag): the $(wc -l < "$list") $what are already in $OUT/refmasks"
       elif rssh "cd $REMOTE && tar -c --ignore-failed-read -T - 2>/dev/null" < "$list" 2>"$OUT/refmask_fetch_$kind.err" | tar -x -C "$OUT/refmasks" 2>>"$OUT/refmask_fetch_$kind.err"; then
         got=0; while IFS= read -r f; do [ -f "$OUT/refmasks/$f" ] && got=$((got + 1)); done < "$list"

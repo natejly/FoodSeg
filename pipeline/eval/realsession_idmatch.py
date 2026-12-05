@@ -288,6 +288,8 @@ def read_frame_camera(path: str | Path, index: int) -> dict:
             K = np.array(r["intrinsics"], float).reshape(3, 3)
             if not (np.isfinite(T).all() and np.isfinite(K).all()):
                 raise ValueError(f"frame {index}: pose or intrinsics are not finite")
+            if abs(float(np.linalg.det(T[:3, :3]))) < 1e-6:
+                raise ValueError(f"frame {index}: the rotation of the pose is singular")
             return {"T_cw": T @ _ARKIT_TO_CV, "K": K, "w": int(r["imageWidth"]), "h": int(r["imageHeight"])}
     raise ValueError(f"frame {index} is not in {path}")
 
@@ -391,12 +393,12 @@ def scan_fallback(cls: dict, items: list[dict], points: dict, frames_path: str |
             raise ValueError("no lift file")
         cam = read_frame_camera(frames_path, frame)
         xyz, lab = read_lift(lift_path)
-    except Exception as e:                                                                   # noqa: BLE001  (a corrupt archive, a broken array, a malformed row: this scan has no fallback, the row goes on)
+        u, v, ok = project_points(xyz, cam)
+        labels_of = item_labels(items)
+        r = r_frac * cam["w"]
+        counts = {f: projection_counts(points[f], labels_of, u, v, ok, lab, r) for f in missing}
+    except Exception as e:                                                                   # noqa: BLE001  (a corrupt archive, a broken array, a malformed or singular pose: this scan has no fallback, the row goes on)
         return plain, {"applied": False, "reason": f"the fallback could not be applied: {str(e)[:100]}", "foods": {}}
-    u, v, ok = project_points(xyz, cam)
-    labels_of = item_labels(items)
-    r = r_frac * cam["w"]
-    counts = {f: projection_counts(points[f], labels_of, u, v, ok, lab, r) for f in missing}
     new, detail = apply_fallback(cls, items, counts, n, ratio)
     return new, {"applied": True, "reason": "", "radius_px": r, "foods": detail}
 
@@ -410,14 +412,14 @@ def projection_only(points: dict, items: list[dict], frames_path: str | Path, fr
             raise ValueError("no lift file")
         cam = read_frame_camera(frames_path, frame)
         xyz, lab = read_lift(lift_path)
+        u, v, ok = project_points(xyz, cam)
+        labels_of = item_labels(items)
+        out = {}
+        for f, pt in points.items():
+            win, top, second = projection_winner(projection_counts(pt, labels_of, u, v, ok, lab, r_frac * cam["w"]), n, ratio)
+            out[f] = {"winner": win, "top": top, "second": second}
     except Exception as e:                                                                   # noqa: BLE001
         return None, str(e)[:100]
-    u, v, ok = project_points(xyz, cam)
-    labels_of = item_labels(items)
-    out = {}
-    for f, pt in points.items():
-        win, top, second = projection_winner(projection_counts(pt, labels_of, u, v, ok, lab, r_frac * cam["w"]), n, ratio)
-        out[f] = {"winner": win, "top": top, "second": second}
     return out, ""
 
 
@@ -430,19 +432,19 @@ def projection_label_agreement(items: list[dict], frames_path: str | Path, frame
             raise ValueError("no lift file")
         cam = read_frame_camera(frames_path, frame)
         xyz, lab = read_lift(lift_path)
+        u, v, ok = project_points(xyz, cam)
+        mh, mw = label_map.shape[:2]
+        inside = ok & (u >= 0) & (u < cam["w"]) & (v >= 0) & (v < cam["h"])
+        cols = np.clip(np.floor(np.where(inside, u, 0) * mw / cam["w"]).astype(int), 0, mw - 1)
+        rows = np.clip(np.floor(np.where(inside, v, 0) * mh / cam["h"]).astype(int), 0, mh - 1)
+        on = label_map[rows, cols].astype(np.int64)
+        out = {}
+        for i, ls in item_labels(items).items():
+            sel = inside & np.isin(lab, sorted(ls)) if ls else np.zeros(len(lab), bool)
+            k = int(sel.sum())
+            out[i] = {"n": k, "own": (float(np.isin(on[sel], sorted(ls)).mean()) if k else None), "background": (float((on[sel] == 0).mean()) if k else None)}
     except Exception as e:                                                                   # noqa: BLE001
         return None, str(e)[:100]
-    u, v, ok = project_points(xyz, cam)
-    mh, mw = label_map.shape[:2]
-    inside = ok & (u >= 0) & (u < cam["w"]) & (v >= 0) & (v < cam["h"])
-    cols = np.clip(np.floor(np.where(inside, u, 0) * mw / cam["w"]).astype(int), 0, mw - 1)
-    rows = np.clip(np.floor(np.where(inside, v, 0) * mh / cam["h"]).astype(int), 0, mh - 1)
-    on = label_map[rows, cols].astype(np.int64)
-    out = {}
-    for i, ls in item_labels(items).items():
-        sel = inside & np.isin(lab, sorted(ls)) if ls else np.zeros(len(lab), bool)
-        k = int(sel.sum())
-        out[i] = {"n": k, "own": (float(np.isin(on[sel], sorted(ls)).mean()) if k else None), "background": (float((on[sel] == 0).mean()) if k else None)}
     return out, ""
 
 
@@ -546,7 +548,7 @@ def refmask_paths(validated: dict, fetch: Path, annotations: dict[str, dict], fa
                         continue
                     if refmasks is not None and not _has_missing_food(Path(fetch), root, arm, scan, f or g, g, info, Path(refmasks)):
                         continue
-                    out.append(f"{root}/runs/{arm}/{g.parent.name}/{scan}.lift.npz")
+                    out.append(f"{root}/runs/{arm}/{(f or g).parent.name}/{scan}.lift.npz")                  # the set folder of the automatic run, as `session_region_row` reads it
     return out
 
 
