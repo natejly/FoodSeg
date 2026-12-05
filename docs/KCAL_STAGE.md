@@ -261,6 +261,257 @@ All 37 families, with their kinds, density rows, true density and kcal bias, are
 - The reading that bulk rows count air between pieces is not tested here.
 - The TEST guard works by category names taken from MAIN's table and by the mesh split; the leak check found no spelling variant, but a TEST object whose raw category name does not resemble any TEST name could only be caught by the mesh split.
 
+## 2. Stage K1: density estimators at true volume (new food and seen food)
+
+Written 2026-12-05 from the files of `results/par_kcal/k1/`. Measurement and a mechanical selection; nothing is frozen here. Every number below is copied from `tables.md`, `tables.json`, `selection.json`, `table_alldata.json`, `gates.json`, `indep_check.txt` or `pytest_k1.txt` of that folder; `results/par_kcal/scripts/k1_doccheck.py` checks this (its printout is `doccheck.txt` in the same folder).
+
+### 2.1 What was run
+
+**Commits.** Amendment A2 `1a4715ab` (the planner's text appended verbatim, committed before any estimator other than S, F and K had been scored); code, tests and results `e9764c8f`; `9eea2cff` added the word lists, the rendered candidate table and the class factors to the result files, `2c31d833` corrected one sentence of `tables.md`, and `774d3d79` renamed the key `dsh.frozen` of `selection.json` to `dsh.freeze_criterion_met` and reworded `tables.md` the same way (predictions, cells and statistics unchanged by these three); this section, `doccheck.txt` and the check script come in the commit after that. Code: `pipeline/eval/par_kcal_est.py` (run: `run_py.sh mod par_kcal_est run`), tests `pipeline/tests/test_par_kcal_est.py`, independent recomputation `results/par_kcal/scripts/k1_indep.py`.
+
+**Universe and truth.** Those of section 1 and amendment A1, read only through `par_kcal_truth.load_universe()`: the loader removed 161 of 345 pool objects before anything was computed, written or printed, and 184 development objects are kept; 166 are primary in 36 families (family = category, one name per family) and 18 are `mass_suspect`, which never train and form the second line. This stage reads no file of the pool and no truth file other than the K0a result files.
+
+**Protocols (amendment A2, item 1).** NEW FOOD is leave-one-family-out: 37 folds (the suspect-only family is a fold of its own), everything fitted comes from the other families. SEEN FOOD is leave-one-object-out: 184 folds, the held-out object never trains and its category mates do. Every fit uses primary objects only. Both properties are asserted in every fold (gate G5).
+
+**Estimators.** Declared in section 0.6 before any table existed: S (the shipped rule), K, Mk, Mg, C0, C1a, C1k, C1g, Bsc, Gsc and the reference line F. Added by amendment A2 after the K0a tables had been seen, so post-K0 in the sense of section 0.6 (confirmed only by the held-out scoring, or labelled as cross-validated): Sk, Sg, W, Bsm, D(X), Dsh(X). Definitions are those of section 0.6 and amendment A2. What those texts leave open was settled as follows.
+- S is the shipped mass at the true volume divided by the volume, from the frozen call (`price_true_volume`, gate G0).
+- The class of a name for Mg, C1g, Sg, Bsm and W is the FNDDS food group (first digit of the food code) of the nutrition row that the name matches. A local-table row has no code; it takes the first digit of the FNDDS top match of the name (`fndds_name_code` of the K0a rows). The class of Mk, C1k and Sk is the shipped kind. A class with fewer than 5 training families backs off: to K for Mk, Mg and Bsm, to the all-family factor for C1k, C1g, Sk and Sg.
+- A family constant is the geometric mean of the true densities of its training objects. Every family has one name, so (family density / density of the family's name) is that ratio exactly.
+- W calls `density_table.material_lookup(name, kind)` for the names whose food group is 6 or 7 and uses S for every other name; 40 objects get a density different from S (`gates.json`, `produce_objects_w_differs`).
+- D(X) is the geometric mean of the true densities of the training objects of the category, and X when there is none. Dsh(X) is ln d = ln X + w m with w = n t2 / (n t2 + s2); t2 and s2 are the between- and within-family variances of ln(true / X) over the training objects by the one-way random-effects estimate behind `anova_split` (t2 not below 0), with X evaluated on the training objects by the constants fitted on that same training set.
+- X is S, and the estimator that the selection rule returns when that is not S; the rule returned S, so D and Dsh are built on S only.
+- Diagnostics with the object's own composition were built. The object dicts carry the sheet grams of protein, fat and carbohydrate per object, not per 100 g; per 100 g is taken as 100 x grams / sheet weight. Two objects have no sheet composition, so these lines have 164 objects. They are not deployable, not part of the selection and not counted among the estimators compared.
+
+**Measures, pairing, words.** As in section 0.4: median APE (primary), mean, 90th percentile and median signed error, with 95 percent percentile intervals over whole families (10000 resamples, `default_rng(20261205)`). A paired comparison (estimator minus reference) uses the same family draws for both arms and gives the difference of the medians and the median of the per-object APE differences, each with an interval. BETTER only when the interval of the difference of the medians lies entirely below 0 and the median of the per-object differences is negative; WORSE the mirror image; DISAGREE when the two point estimates have opposite signs; otherwise NO RESOLVABLE DIFFERENCE. Every estimator is paired against S under both protocols; D(X) and Dsh(X) are also paired against X under SEEN FOOD (for X = S that is the same pairing).
+
+**Selection rule and freeze plan, applied mechanically (section 0.6, amendment A2 item 3).** Under NEW FOOD on the primary line an estimator replaces S only when its word is BETTER; among several, the lowest median APE, then the fewest fitted constants. Then, under SEEN FOOD, Dsh(X) is to be frozen only when its word against X is BETTER. 13 estimators are compared with S by the rule (K, Mk, Mg, C0, C1a, C1k, C1g, Bsc, Gsc, Sk, Sg, W, Bsm). No multiplicity correction is applied.
+
+**By-subset tables** list S and the three best candidates of the protocol by median APE (under SEEN FOOD: S, F, D(S), Dsh(S) and the two best name-only estimators); every estimator has every cell in `tables.json`. By food group means the food group of the object's own code, as in section 1; it can differ from the group of the matched row that Mg uses.
+
+### 2.2 Gates
+
+All gates pass (`gates.json`, `all_pass` true).
+- **G0, identity of the pricing.** The shipped mass recomputed here equals the `mass_ship` column of the K0a rows for all 184 objects (largest absolute difference 0.0 g).
+- **G1, S reproduces K0a.** Under both protocols every S cell (all objects, by kind, by food group, EASY-DEV; primary and with-suspect lines) equals the K0a cell: 60 cells compared, n, families, the four statistics and the eight interval ends, largest absolute difference 0.0.
+- **G2, G2b.** F under SEEN FOOD equals the K0a line F, and K under NEW FOOD equals the K0a line K, in the cells and in every per-object density (largest differences 0.0).
+- **G3.** D(S) and Dsh(S) under NEW FOOD equal S exactly (largest density difference 0.0).
+- **G4.** S, C0 and W, which have no fitted constant, are identical under both protocols (largest density difference 0.0).
+- **G5, no leak.** In every fold the held-out object (under NEW FOOD every member of the held-out family) and every suspect object is outside the training set: 37 folds with 158 to 166 training objects and 184 folds with 165 to 166.
+- **G6.** `pipeline_fingerprint()` equals the frozen value; this stage adds files outside `pipeline/foodscan/` only.
+- **Independent check.** `k1_indep.py` (standard library only) reads the K0a rows and the files of this stage. It refits every fold from scratch and recomputes every density of `pred.csv` (all estimators, both protocols), the mass, APE and signed error of every row, C0 for every object from the matched nutrition row of the K0a rows, every cell's n, families, suspect count, median, mean, 90th percentile and median signed error, every paired point estimate and word, the selection with the freeze decision, and the rows of the all-data table: 55146 checks, 0 mismatches (`indep_check.txt`). The bootstrap interval ends are not recomputed. The density of W for food groups 6 and 7 is read from `pred.csv` and checked against the material column that K0a stored for the matched row (where the row has one); it is not recomputed from the density table.
+- **Tests.** 18 passed (`pytest_k1.txt`): composition density, class medians and the back-off, both protocols against closed forms (the held-out object or family and every suspect object never train), D and Dsh against a closed form, the variance estimate on a textbook example, the words, the selection rule and its tie-break, a source guard (the module names no pool file, split file or TEST path), and on the real universe the identity of the reference lines with K0a and a smoke run of the whole stage.
+
+### 2.3 Tables
+
+Copied from `tables.md` (the table numbers are those of that file). APE and signed error are in percent; the paired columns are in percentage points of median APE (estimator minus S). A dagger marks fewer than 5 families (the interval is not meaningful). "primary" leaves out the `mass_suspect` objects. The rows of D(S) and Dsh(S) under NEW FOOD equal S exactly (gate G3) and are not listed. Rows C0o to C1go are the diagnostics with the object's own composition.
+
+**T1. NEW FOOD (leave-one-family-out), primary objects: every estimator against the shipped rule S.**
+
+| estimator | n obj | n fam | median APE [95% CI] | mean APE [95% CI] | p90 APE [95% CI] | median signed [95% CI] | against S: difference of the medians [95% CI] | against S: median of per-object differences [95% CI] | word |
+|---|---|---|---|---|---|---|---|---|---|
+| S | 166 | 36 | 10.6 [7.5, 13.9] | 13.6 [11.0, 16.4] | 29.7 [27.1, 33.5] | -1.8 [-9.1, 1.6] | - | - | - |
+| K | 166 | 36 | 22.0 [16.0, 28.0] | 38.8 [25.8, 54.0] | 102.4 [56.5, 150.8] | 0.4 [-10.6, 23.2] | 11.4 [4.9, 17.4] | 10.6 [3.3, 19.4] | WORSE |
+| Mk | 166 | 36 | 22.3 [13.6, 28.3] | 28.6 [21.0, 37.9] | 58.4 [42.3, 96.3] | -1.7 [-12.8, 7.2] | 11.7 [5.2, 17.0] | 10.6 [4.1, 12.3] | WORSE |
+| Mg | 166 | 36 | 17.2 [12.2, 27.9] | 25.0 [18.5, 32.4] | 53.0 [39.1, 79.1] | -1.5 [-10.8, 9.1] | 6.5 [0.9, 16.9] | 11.4 [3.3, 14.3] | WORSE |
+| C0 | 166 | 36 | 36.2 [18.2, 68.6] | 74.0 [47.3, 103.9] | 206.5 [118.8, 289.5] | 36.2 [18.2, 68.6] | 25.6 [6.9, 57.8] | 24.9 [6.6, 53.2] | WORSE |
+| C1a | 166 | 36 | 27.8 [21.4, 33.1] | 50.0 [33.3, 69.5] | 134.3 [67.2, 197.7] | 0.7 [-15.7, 28.8] | 17.2 [10.8, 22.0] | 16.0 [10.7, 23.8] | WORSE |
+| C1k | 166 | 36 | 23.1 [16.9, 32.7] | 33.9 [24.4, 45.3] | 77.0 [46.8, 124.9] | -1.0 [-15.2, 12.6] | 12.5 [6.7, 21.3] | 14.2 [7.0, 17.5] | WORSE |
+| C1g | 166 | 36 | 20.9 [12.2, 29.2] | 26.7 [19.8, 34.6] | 59.6 [39.7, 84.5] | -3.4 [-10.5, 8.1] | 10.3 [2.3, 18.7] | 9.2 [4.2, 15.4] | WORSE |
+| Bsc | 166 | 36 | 16.3 [10.6, 20.8] | 17.1 [13.6, 20.7] | 32.9 [28.3, 37.5] | -1.9 [-9.4, 3.7] | 5.7 [0.4, 10.0] | 4.2 [-0.1, 7.5] | WORSE |
+| Gsc | 166 | 36 | 11.8 [7.7, 16.6] | 16.2 [12.2, 21.2] | 33.8 [27.8, 49.2] | -0.7 [-8.9, 2.5] | 1.2 [0.0, 3.7] | 0.0 [0.0, 0.0] | NO RESOLVABLE DIFFERENCE |
+| Sk | 166 | 36 | 12.6 [7.2, 16.1] | 14.5 [11.7, 17.4] | 31.6 [26.7, 36.2] | -1.6 [-6.6, 3.5] | 2.0 [-1.9, 4.2] | -1.0 [-2.1, 2.2] | DISAGREE |
+| Sg | 166 | 36 | 14.1 [8.4, 18.1] | 16.1 [13.1, 19.4] | 33.6 [30.0, 37.6] | 0.8 [-6.8, 6.8] | 3.5 [-0.8, 7.4] | 1.0 [-1.5, 2.9] | NO RESOLVABLE DIFFERENCE |
+| W | 166 | 36 | 10.6 [7.5, 13.7] | 15.5 [10.9, 22.0] | 32.6 [24.7, 68.7] | 0.1 [-4.7, 3.4] | 0.0 [-2.6, 2.6] | 0.0 [0.0, 0.0] | NO RESOLVABLE DIFFERENCE |
+| Bsm | 166 | 36 | 14.1 [9.3, 19.6] | 16.5 [13.2, 19.9] | 31.7 [28.4, 34.6] | -3.3 [-8.9, 3.7] | 3.5 [-0.7, 8.9] | 4.2 [-0.2, 7.1] | NO RESOLVABLE DIFFERENCE |
+| C0o | 164 | 36 | 35.4 [18.3, 68.2] | 74.7 [47.8, 104.9] | 208.6 [121.4, 288.7] | 35.4 [18.3, 68.2] | 24.8 [6.8, 57.2] | 25.3 [6.6, 55.0] | WORSE |
+| C1ao | 164 | 36 | 24.7 [18.9, 29.8] | 47.6 [30.7, 67.1] | 132.3 [66.7, 192.7] | 1.6 [-11.6, 26.7] | 14.1 [8.0, 19.0] | 12.8 [7.5, 20.4] | WORSE |
+| C1ko | 164 | 36 | 22.1 [15.6, 32.2] | 32.4 [23.5, 43.2] | 71.8 [46.3, 116.4] | -3.1 [-15.4, 9.5] | 11.5 [6.2, 20.4] | 11.5 [7.2, 16.9] | WORSE |
+| C1go | 164 | 36 | 18.1 [12.4, 29.0] | 26.1 [19.0, 34.0] | 59.4 [39.3, 84.8] | -2.9 [-10.1, 8.4] | 7.5 [1.7, 18.4] | 8.7 [4.1, 15.4] | WORSE |
+
+**T1b. NEW FOOD, second line with the 18 suspect objects (rows: S, K and the three best candidates; all rows are in `tables.md`).**
+
+| estimator | n obj | n fam | median APE [95% CI] | mean APE [95% CI] | p90 APE [95% CI] | median signed [95% CI] | against S: difference of the medians [95% CI] | against S: median of per-object differences [95% CI] | word |
+|---|---|---|---|---|---|---|---|---|---|
+| S | 184 | 37 | 11.7 [8.9, 14.8] | 16.2 [12.8, 20.6] | 31.4 [27.6, 35.4] | -2.4 [-10.0, 1.3] | - | - | - |
+| K | 184 | 37 | 21.6 [15.1, 27.0] | 38.2 [26.3, 52.6] | 102.7 [59.5, 140.5] | 1.6 [-10.2, 20.8] | 9.9 [2.6, 15.9] | 10.4 [1.5, 18.0] | WORSE |
+| Gsc | 184 | 37 | 12.6 [9.1, 16.9] | 18.6 [14.0, 24.0] | 35.3 [29.8, 53.5] | -1.6 [-9.1, 2.1] | 0.9 [0.0, 3.5] | 0.0 [0.0, 0.0] | NO RESOLVABLE DIFFERENCE |
+| Sk | 184 | 37 | 13.3 [8.2, 16.7] | 17.0 [13.3, 21.5] | 32.4 [29.3, 39.2] | -2.2 [-6.8, 2.2] | 1.6 [-1.6, 3.9] | -1.4 [-2.1, 2.1] | DISAGREE |
+| W | 184 | 37 | 11.9 [9.0, 15.1] | 18.8 [13.5, 25.6] | 45.2 [27.7, 70.3] | 0.9 [-4.1, 5.8] | 0.2 [-2.2, 2.8] | 0.0 [0.0, 0.0] | NO RESOLVABLE DIFFERENCE |
+
+**T2. SEEN FOOD (leave-one-object-out), primary objects: every estimator against the shipped rule S.** F is line F of K0a. D(S) and Dsh(S) are also paired against their own X, which for X = S is the same pairing.
+
+| estimator | n obj | n fam | median APE [95% CI] | mean APE [95% CI] | p90 APE [95% CI] | median signed [95% CI] | against S: difference of the medians [95% CI] | against S: median of per-object differences [95% CI] | word |
+|---|---|---|---|---|---|---|---|---|---|
+| S | 166 | 36 | 10.6 [7.5, 13.9] | 13.6 [11.0, 16.4] | 29.7 [27.1, 33.5] | -1.8 [-9.1, 1.6] | - | - | - |
+| F | 165 | 35 | 5.5 [3.8, 8.6] | 9.9 [7.4, 12.8] | 24.6 [18.2, 32.5] | -0.1 [-1.1, 0.6] | -5.1 [-8.0, -1.9] | -2.2 [-4.7, -0.4] | BETTER |
+| K | 166 | 36 | 21.7 [15.3, 27.4] | 38.2 [25.2, 53.2] | 101.1 [55.5, 149.2] | 0.2 [-10.0, 22.4] | 11.1 [4.4, 17.0] | 10.2 [3.9, 18.8] | WORSE |
+| Mk | 166 | 36 | 20.1 [12.1, 26.3] | 25.3 [18.7, 33.3] | 48.2 [36.7, 83.4] | -3.5 [-11.7, 4.1] | 9.5 [3.5, 14.4] | 8.1 [2.9, 10.5] | WORSE |
+| Mg | 166 | 36 | 16.2 [10.4, 26.1] | 23.1 [16.8, 30.3] | 49.7 [36.2, 75.0] | -0.7 [-8.7, 6.9] | 5.6 [-0.9, 15.4] | 8.0 [0.7, 12.6] | NO RESOLVABLE DIFFERENCE |
+| C0 | 166 | 36 | 36.2 [18.2, 68.6] | 74.0 [47.3, 103.9] | 206.5 [118.8, 289.5] | 36.2 [18.2, 68.6] | 25.6 [6.9, 57.8] | 24.9 [6.6, 53.2] | WORSE |
+| C1a | 166 | 36 | 23.9 [18.3, 30.4] | 45.7 [29.8, 64.3] | 126.1 [61.4, 187.4] | 0.7 [-13.1, 24.4] | 13.3 [7.4, 19.0] | 13.2 [8.0, 20.9] | WORSE |
+| C1k | 166 | 36 | 20.9 [13.5, 28.5] | 31.2 [21.6, 42.7] | 75.6 [42.5, 123.2] | 0.4 [-9.4, 12.1] | 10.3 [3.4, 17.3] | 9.2 [2.0, 13.9] | WORSE |
+| C1g | 166 | 36 | 19.0 [10.9, 26.3] | 24.4 [17.7, 31.8] | 52.9 [37.2, 77.3] | -0.8 [-8.7, 6.8] | 8.4 [0.7, 15.8] | 7.1 [3.3, 13.1] | WORSE |
+| Bsc | 166 | 36 | 15.1 [9.4, 19.4] | 16.4 [13.1, 19.7] | 31.3 [27.5, 36.4] | -1.9 [-8.0, 4.3] | 4.5 [0.2, 8.9] | 2.6 [-0.9, 6.1] | WORSE |
+| Gsc | 166 | 36 | 11.8 [7.7, 16.6] | 16.1 [12.2, 20.9] | 33.8 [27.8, 46.8] | -0.7 [-8.9, 2.5] | 1.2 [0.0, 3.7] | 0.0 [0.0, 0.0] | NO RESOLVABLE DIFFERENCE |
+| Sk | 166 | 36 | 12.0 [7.1, 15.6] | 14.2 [11.5, 17.1] | 30.4 [26.6, 36.0] | -1.9 [-6.0, 4.6] | 1.4 [-2.1, 4.2] | -1.2 [-2.1, 1.9] | DISAGREE |
+| Sg | 166 | 36 | 11.6 [7.7, 15.2] | 14.1 [11.6, 16.9] | 31.9 [26.2, 35.9] | 0.7 [-5.8, 5.8] | 0.9 [-2.4, 4.4] | 0.0 [-3.0, 2.6] | NO RESOLVABLE DIFFERENCE |
+| W | 166 | 36 | 10.6 [7.5, 13.7] | 15.5 [10.9, 22.0] | 32.6 [24.7, 68.7] | 0.1 [-4.7, 3.4] | 0.0 [-2.6, 2.6] | 0.0 [0.0, 0.0] | NO RESOLVABLE DIFFERENCE |
+| Bsm | 166 | 36 | 15.4 [8.6, 18.5] | 15.9 [12.7, 19.0] | 30.1 [26.7, 34.7] | -2.4 [-7.8, 3.8] | 4.8 [-0.7, 8.2] | 2.6 [-1.6, 5.7] | NO RESOLVABLE DIFFERENCE |
+| D(S) | 166 | 36 | 5.6 [4.0, 9.3] | 9.8 [7.4, 12.5] | 23.6 [17.9, 31.6] | -0.3 [-1.2, 0.4] | -5.0 [-7.8, -1.6] | -2.2 [-4.6, -0.4] | BETTER |
+| Dsh(S) | 166 | 36 | 6.1 [4.6, 10.0] | 9.6 [7.5, 12.1] | 22.0 [17.1, 30.8] | -1.2 [-2.2, 0.1] | -4.6 [-7.0, -1.2] | -2.3 [-6.8, -0.9] | BETTER |
+| C0o | 164 | 36 | 35.4 [18.3, 68.2] | 74.7 [47.8, 104.9] | 208.6 [121.4, 288.7] | 35.4 [18.3, 68.2] | 24.8 [6.8, 57.2] | 25.3 [6.6, 55.0] | WORSE |
+| C1ao | 164 | 36 | 24.3 [18.6, 29.5] | 47.2 [30.5, 66.6] | 131.5 [66.1, 191.6] | 1.8 [-11.8, 26.2] | 13.7 [7.6, 18.7] | 12.5 [7.0, 20.1] | WORSE |
+| C1ko | 164 | 36 | 21.3 [12.4, 29.1] | 30.0 [21.5, 40.4] | 67.3 [43.9, 110.7] | -1.4 [-11.9, 8.0] | 10.7 [3.0, 17.5] | 10.3 [4.9, 12.8] | WORSE |
+| C1go | 164 | 36 | 17.9 [10.8, 26.9] | 24.3 [17.6, 31.8] | 53.2 [35.9, 78.1] | -1.0 [-8.0, 8.3] | 7.3 [0.6, 16.5] | 7.8 [2.7, 13.4] | WORSE |
+
+**T2b. SEEN FOOD, second line with the suspect objects (rows: S, F, K, the best candidates, D(S), Dsh(S)).**
+
+| estimator | n obj | n fam | median APE [95% CI] | mean APE [95% CI] | p90 APE [95% CI] | median signed [95% CI] | against S: difference of the medians [95% CI] | against S: median of per-object differences [95% CI] | word |
+|---|---|---|---|---|---|---|---|---|---|
+| S | 184 | 37 | 11.7 [8.9, 14.8] | 16.2 [12.8, 20.6] | 31.4 [27.6, 35.4] | -2.4 [-10.0, 1.3] | - | - | - |
+| F | 177 | 35 | 6.5 [4.3, 9.4] | 12.7 [9.0, 17.3] | 30.9 [20.0, 37.9] | -0.1 [-0.8, 0.8] | -4.6 [-7.5, -1.6] | -2.2 [-4.4, -0.6] | BETTER |
+| K | 184 | 37 | 21.1 [15.0, 26.6] | 37.6 [25.9, 51.9] | 102.1 [58.4, 139.0] | 1.3 [-9.6, 20.0] | 9.4 [2.4, 15.6] | 9.8 [1.6, 17.3] | WORSE |
+| Gsc | 184 | 37 | 12.6 [9.1, 16.9] | 18.4 [13.9, 23.8] | 35.4 [29.7, 53.5] | -1.6 [-9.1, 2.1] | 0.9 [0.0, 3.5] | 0.0 [0.0, 0.0] | NO RESOLVABLE DIFFERENCE |
+| Sk | 184 | 37 | 13.3 [8.0, 16.5] | 16.8 [13.1, 21.2] | 31.9 [29.3, 39.2] | -2.0 [-6.5, 3.3] | 1.6 [-1.8, 4.0] | -1.7 [-2.1, 1.8] | DISAGREE |
+| Sg | 184 | 37 | 12.2 [8.6, 15.6] | 16.9 [13.0, 21.9] | 33.4 [28.6, 37.4] | 0.4 [-6.5, 5.3] | 0.5 [-2.4, 4.0] | -0.2 [-3.2, 1.1] | DISAGREE |
+| W | 184 | 37 | 11.9 [9.0, 15.1] | 18.8 [13.5, 25.6] | 45.2 [27.7, 70.3] | 0.9 [-4.1, 5.8] | 0.2 [-2.2, 2.8] | 0.0 [0.0, 0.0] | NO RESOLVABLE DIFFERENCE |
+| D(S) | 184 | 37 | 6.9 [4.5, 10.7] | 13.0 [9.3, 17.6] | 31.5 [21.3, 34.9] | -0.5 [-1.7, 0.4] | -4.8 [-7.5, -1.3] | -2.0 [-4.0, -0.2] | BETTER |
+| Dsh(S) | 184 | 37 | 7.7 [4.9, 10.3] | 12.8 [9.3, 17.3] | 31.0 [19.8, 35.0] | -1.3 [-2.6, 0.1] | -4.0 [-6.7, -1.0] | -2.0 [-5.8, -0.6] | BETTER |
+
+**T3. The selection rule applied to the NEW FOOD primary line.**
+
+Estimators compared with S: 13. BETTER than S: none. Result for foods without a measured row: X = S (no estimator beats the shipped table at the level of a new food).
+
+Words against S under NEW FOOD, 13 comparisons: BETTER 0; WORSE 8 (K, Mk, Mg, C0, C1a, C1k, C1g, Bsc); DISAGREE 1 (Sk); NO RESOLVABLE DIFFERENCE 4 (Gsc, Sg, W, Bsm).
+
+Words against S under SEEN FOOD, the same 13 estimators: BETTER 0; WORSE 7 (K, Mk, C0, C1a, C1k, C1g, Bsc); DISAGREE 1 (Sk); NO RESOLVABLE DIFFERENCE 5 (Mg, Gsc, Sg, W, Bsm). Reference F and the measured-row estimators under SEEN FOOD: F BETTER; D(S) BETTER; Dsh(S) BETTER.
+
+Dsh(X) against X under SEEN FOOD, X = S: difference of the medians -4.6 [-7.0, -1.2], median of per-object differences -2.3 [-6.8, -0.9], word BETTER. By the criterion of amendment A2 item 3, Dsh(X) is to be frozen (word BETTER); nothing is frozen by this stage.
+
+| estimator | median APE (point) | fitted constants | difference of the medians against S [95% CI] | median of per-object differences [95% CI] | word |
+|---|---|---|---|---|---|
+| W | 10.6 | 0 | 0.0 [-2.6, 2.6] | 0.0 [0.0, 0.0] | NO RESOLVABLE DIFFERENCE |
+| Gsc | 11.8 | 5 | 1.2 [0.0, 3.7] | 0.0 [0.0, 0.0] | NO RESOLVABLE DIFFERENCE |
+| Sk | 12.6 | 3 | 2.0 [-1.9, 4.2] | -1.0 [-2.1, 2.2] | DISAGREE |
+| Sg | 14.1 | 5 | 3.5 [-0.8, 7.4] | 1.0 [-1.5, 2.9] | NO RESOLVABLE DIFFERENCE |
+| Bsm | 14.1 | 5 | 3.5 [-0.7, 8.9] | 4.2 [-0.2, 7.1] | NO RESOLVABLE DIFFERENCE |
+| Bsc | 16.3 | 5 | 5.7 [0.4, 10.0] | 4.2 [-0.1, 7.5] | WORSE |
+| Mg | 17.2 | 5 | 6.5 [0.9, 16.9] | 11.4 [3.3, 14.3] | WORSE |
+| C1g | 20.9 | 5 | 10.3 [2.3, 18.7] | 9.2 [4.2, 15.4] | WORSE |
+| K | 22.0 | 1 | 11.4 [4.9, 17.4] | 10.6 [3.3, 19.4] | WORSE |
+| Mk | 22.3 | 3 | 11.7 [5.2, 17.0] | 10.6 [4.1, 12.3] | WORSE |
+| C1k | 23.1 | 3 | 12.5 [6.7, 21.3] | 14.2 [7.0, 17.5] | WORSE |
+| C1a | 27.8 | 1 | 17.2 [10.8, 22.0] | 16.0 [10.7, 23.8] | WORSE |
+| C0 | 36.2 | 0 | 25.6 [6.9, 57.8] | 24.9 [6.6, 53.2] | WORSE |
+
+**T4. By shipped kind, NEW FOOD: median APE, then median signed error (primary objects; S and the three best candidates of the protocol).**
+
+| subset | n obj | n fam | S | W | Gsc | Sk |
+|---|---|---|---|---|---|---|
+| pieces | 99 | 21 | 14.7 [11.1, 20.4] | 13.4 [10.2, 19.5] | 19.4 [12.6, 26.6] | 17.5 [14.4, 21.5] |
+| pile | 8 | 4† | 18.8 [11.9, 31.0] | 18.9 [11.9, 27.7] | 18.8 [11.9, 31.0] | 17.2 [10.3, 29.3] |
+| puree | 7 | 1† | 4.8 [4.8, 4.8] | 4.8 [4.8, 4.8] | 4.8 [4.8, 4.8] | 7.5 [7.5, 7.5] |
+| single | 32 | 7 | 2.0 [0.8, 4.1] | 2.0 [0.8, 4.1] | 2.0 [0.8, 4.1] | 2.4 [1.6, 4.7] |
+| solid | 20 | 3† | 11.1 [4.9, 15.5] | 11.1 [4.9, 15.5] | 11.1 [4.9, 15.5] | 9.5 [2.4, 13.4] |
+
+| subset | n obj | n fam | S | W | Gsc | Sk |
+|---|---|---|---|---|---|---|
+| pieces | 99 | 21 | -2.4 [-12.6, 6.9] | 1.4 [-8.0, 10.1] | 0.9 [-11.6, 9.8] | 2.2 [-7.9, 14.4] |
+| pile | 8 | 4† | -18.8 [-31.0, 11.9] | 18.9 [3.9, 27.7] | -18.8 [-31.0, 11.9] | -16.7 [-29.3, 14.8] |
+| puree | 7 | 1† | 2.8 [2.8, 2.8] | 2.8 [2.8, 2.8] | 2.8 [2.8, 2.8] | 5.5 [5.5, 5.5] |
+| single | 32 | 7 | 0.3 [-0.7, 2.0] | 0.3 [-0.7, 2.0] | 0.3 [-0.7, 2.0] | -1.0 [-3.0, 0.7] |
+| solid | 20 | 3† | -11.1 [-15.5, -4.6] | -11.1 [-15.5, -4.6] | -11.1 [-15.5, -4.6] | -8.9 [-13.4, -2.1] |
+
+**T4. By shipped kind, SEEN FOOD: median APE, then median signed error (n = 7 in a cell: F is undefined for the one object whose category has no other primary object).**
+
+| subset | n obj | n fam | S | F | D(S) | Dsh(S) | W | Sg |
+|---|---|---|---|---|---|---|---|---|
+| pieces | 99 | 21 | 14.7 [11.1, 20.4] | 9.4 [6.7, 14.7] | 9.6 [6.9, 14.1] | 10.1 [7.3, 13.5] | 13.4 [10.2, 19.5] | 15.9 [14.1, 19.9] |
+| pile | 8 | 4† | 18.8 [11.9, 31.0] | 13.8 [1.1, 21.3] (n=7) | 12.9 [1.1, 19.1] | 11.0 [10.0, 16.1] | 18.9 [11.9, 27.7] | 19.5 [12.7, 30.7] |
+| puree | 7 | 1† | 4.8 [4.8, 4.8] | 4.8 [4.8, 4.8] | 5.3 [5.3, 5.3] | 4.9 [4.9, 4.9] | 4.8 [4.8, 4.8] | 7.5 [7.5, 7.5] |
+| single | 32 | 7 | 2.0 [0.8, 4.1] | 2.4 [1.8, 4.6] | 2.4 [1.9, 4.5] | 2.1 [1.3, 4.7] | 2.0 [0.8, 4.1] | 2.1 [0.8, 6.1] |
+| solid | 20 | 3† | 11.1 [4.9, 15.5] | 3.2 [2.8, 6.6] | 3.3 [2.9, 6.5] | 3.7 [3.1, 4.6] | 11.1 [4.9, 15.5] | 7.5 [2.5, 11.5] |
+
+| subset | n obj | n fam | S | F | D(S) | Dsh(S) | W | Sg |
+|---|---|---|---|---|---|---|---|---|
+| pieces | 99 | 21 | -2.4 [-12.6, 6.9] | 0.2 [-1.5, 1.4] | 0.2 [-1.9, 1.2] | -1.9 [-3.3, 0.8] | 1.4 [-8.0, 10.1] | 2.8 [-7.4, 14.3] |
+| pile | 8 | 4† | -18.8 [-31.0, 11.9] | -0.8 [-0.8, 2.2] (n=7) | 0.6 [-0.8, 11.9] | -8.8 [-10.0, 11.9] | 18.9 [3.9, 27.7] | -17.8 [-30.7, 19.8] |
+| puree | 7 | 1† | 2.8 [2.8, 2.8] | 0.4 [0.4, 0.4] | -0.1 [-0.1, -0.1] | 0.2 [0.2, 0.2] | 2.8 [2.8, 2.8] | 5.4 [5.4, 5.4] |
+| single | 32 | 7 | 0.3 [-0.7, 2.0] | -0.3 [-1.9, 0.4] | -0.3 [-1.9, 0.4] | -0.3 [-1.3, 0.2] | 0.3 [-0.7, 2.0] | 1.5 [0.3, 5.2] |
+| solid | 20 | 3† | -11.1 [-15.5, -4.6] | -0.6 [-2.4, 0.3] | -0.7 [-2.6, 0.3] | -2.4 [-3.1, -1.1] | -11.1 [-15.5, -4.6] | -6.9 [-11.5, -0.3] |
+
+**T4. By FNDDS food group (of the object's own code), NEW FOOD and SEEN FOOD: median APE.**
+
+| subset | n obj | n fam | S | W | Gsc | Sk |
+|---|---|---|---|---|---|---|
+| 2 meat, poultry, fish | 39 | 8 | 11.2 [6.4, 15.5] | 11.2 [6.4, 15.5] | 11.2 [6.4, 15.5] | 13.2 [6.8, 17.9] |
+| 3 eggs | 7 | 1† | 4.8 [4.8, 4.8] | 4.8 [4.8, 4.8] | 4.8 [4.8, 4.8] | 7.5 [7.5, 7.5] |
+| 4 legumes, nuts, seeds | 8 | 2† | 10.0 [9.2, 15.6] | 10.0 [9.2, 15.6] | 10.0 [9.2, 15.6] | 10.4 [4.9, 23.8] |
+| 5 grain products | 60 | 14 | 13.4 [12.0, 19.3] | 14.1 [12.6, 21.0] | 21.3 [12.6, 31.7] | 15.4 [9.2, 18.9] |
+| 6 fruits | 31 | 6 | 2.0 [0.8, 24.7] | 2.3 [0.8, 8.1] | 2.0 [0.8, 24.7] | 3.0 [1.9, 21.2] |
+| 7 vegetables | 21 | 5 | 7.7 [5.5, 26.0] | 12.1 [3.9, 70.3] | 7.7 [5.5, 26.0] | 14.6 [5.7, 22.5] |
+
+| subset | n obj | n fam | S | F | D(S) | Dsh(S) | W | Sg |
+|---|---|---|---|---|---|---|---|---|
+| 2 meat, poultry, fish | 39 | 8 | 11.2 [6.4, 15.5] | 5.4 [3.2, 6.7] | 5.3 [3.3, 6.9] | 4.9 [3.6, 6.8] | 11.2 [6.4, 15.5] | 11.5 [4.7, 16.4] |
+| 3 eggs | 7 | 1† | 4.8 [4.8, 4.8] | 4.8 [4.8, 4.8] | 5.3 [5.3, 5.3] | 4.9 [4.9, 4.9] | 4.8 [4.8, 4.8] | 7.5 [7.5, 7.5] |
+| 4 legumes, nuts, seeds | 8 | 2† | 10.0 [9.2, 15.6] | 1.5 [0.7, 8.2] | 1.3 [0.7, 8.5] | 2.7 [1.5, 6.3] | 10.0 [9.2, 15.6] | 9.0 [6.9, 18.6] |
+| 5 grain products | 60 | 14 | 13.4 [12.0, 19.3] | 14.6 [8.6, 18.9] (n=59) | 13.8 [8.7, 19.0] | 12.6 [9.5, 16.7] | 14.1 [12.6, 21.0] | 15.4 [8.9, 19.2] |
+| 6 fruits | 31 | 6 | 2.0 [0.8, 24.7] | 2.0 [1.3, 4.7] | 2.0 [1.3, 4.7] | 2.5 [1.6, 10.1] | 2.3 [0.8, 8.1] | 2.5 [1.3, 24.4] |
+| 7 vegetables | 21 | 5 | 7.7 [5.5, 26.0] | 4.3 [2.9, 8.4] | 4.5 [2.9, 9.2] | 6.1 [4.4, 8.7] | 12.1 [3.9, 70.3] | 15.4 [10.1, 20.6] |
+
+**T4. EASY-DEV categories against the rest, NEW FOOD and SEEN FOOD: median APE.**
+
+| subset | n obj | n fam | S | W | Gsc | Sk |
+|---|---|---|---|---|---|---|
+| EASY-DEV categories (every pool object in them) | 52 | 12 | 6.8 [2.5, 24.4] | 6.2 [2.5, 18.8] | 7.0 [2.5, 27.5] | 7.9 [3.0, 20.8] |
+| of these: MAIN's EASY-DEV objects (by id) | 24 | 11 | 7.4 [4.1, 27.5] | 8.5 [4.1, 19.0] | 12.3 [4.1, 31.1] | 13.1 [5.0, 24.4] |
+| all other categories | 114 | 24 | 11.8 [9.0, 14.5] | 11.9 [9.0, 14.7] | 12.3 [9.2, 15.8] | 13.3 [8.0, 17.3] |
+
+| subset | n obj | n fam | S | F | D(S) | Dsh(S) | W | Sg |
+|---|---|---|---|---|---|---|---|---|
+| EASY-DEV categories (every pool object in them) | 52 | 12 | 6.8 [2.5, 24.4] | 4.2 [2.0, 8.1] | 4.3 [2.0, 8.2] | 5.0 [2.2, 10.0] | 6.2 [2.5, 18.8] | 10.4 [3.4, 18.8] |
+| of these: MAIN's EASY-DEV objects (by id) | 24 | 11 | 7.4 [4.1, 27.5] | 4.5 [1.9, 15.4] | 4.6 [1.9, 15.6] | 7.5 [4.3, 14.7] | 8.5 [4.1, 19.0] | 13.5 [5.8, 23.2] |
+| all other categories | 114 | 24 | 11.8 [9.0, 14.5] | 7.0 [4.3, 12.0] (n=113) | 7.0 [4.3, 11.6] | 6.8 [4.6, 10.4] | 11.9 [9.0, 14.7] | 12.1 [7.7, 15.7] |
+
+**T5, T6 (candidate rows and class factors).** The 36 rows that Dsh(S) would hold when built from all 166 primary objects (category, name, n, geometric-mean true density, S density, w, shrunk density) are T5 of `tables.md` and `table_alldata.json`, and every class factor fitted on all 36 families is T6; they are a candidate for the planner's review and not a freeze. The summary line of T5, copied:
+
+X = S. Built from all 166 primary objects of the development universe, 36 families. Variance of ln(true / X) over all primary objects, one-way random-effects estimate: between families t2 = 0.0216 (sd 0.147), within families s2 = 0.0152 (sd 0.123); w = n t2 / (n t2 + s2) runs from 0.587 to 0.919 (median 0.877) over 36 categories. Densities in g/mL; m = mean of ln(true / X) over the category's objects; shrunk density = X exp(w m).
+
+### 2.4 What the rule returned, and why
+
+**New foods.** The rule returned X = S: of the 13 estimators none has the interval of the difference of the medians entirely below 0 (8 are WORSE, 1 DISAGREE, 4 show no resolvable difference; T3), so no estimator beats the shipped table at the level of a new food. W and Gsc, the two with the lowest median APE, equal S for most objects and have a median of per-object differences of 0.0 [0.0, 0.0]. Sk is the only one with a negative median of per-object differences (-1.0 [-2.1, 2.2]), but its difference of the medians is positive (2.0 [-1.9, 4.2]), so it is flagged DISAGREE and gets no better-or-worse word. `selection.json` holds the decision (`X` is S).
+
+**Seen foods.** Under SEEN FOOD, Dsh(S) against S has a difference of the medians of -4.6 [-7.0, -1.2] and a median of per-object differences of -2.3 [-6.8, -0.9]: the interval lies entirely below 0 and the two medians have the same sign, so the word is BETTER. By amendment A2 item 3 the re-pricing function would therefore use Dsh(S) with rows built from all primary objects, and S for a food without a row (`selection.json`: `dsh.freeze_criterion_met` true, `freeze_plan`; the key means that the criterion is met, not that anything has been frozen). The candidate rows (36 categories, t2, s2 and w) are T5 of `tables.md` and `table_alldata.json`; the planner reviews them before anything is frozen, and the freeze is a dated section of this document.
+
+### 2.5 Reading
+
+**Level.** At the true volume and the true name the shipped rule S has a median APE of 10.6 [7.5, 13.9] on 166 objects in 36 families (mean 13.6, 90th percentile 29.7, median signed error -1.8 [-9.1, 1.6]); this is the K0a line, reproduced exactly (G1).
+
+**A new food.** No estimator beats the shipped table. Of the 13 compared, 8 are WORSE than S (K, Mk, Mg, C0, C1a, C1k, C1g, Bsc), 1 is flagged DISAGREE (Sk: difference of the medians 2.0 [-1.9, 4.2], median of the per-object differences -1.0 [-2.1, 2.2]) and 4 show no resolvable difference (Gsc, Sg, W, Bsm). None is BETTER, so the rule returns X = S: no estimator beats the shipped table at the level of a new food. The nearest are W (10.6 [7.5, 13.7], equal to S in the median but with a higher mean, 15.5, and 90th percentile, 32.6, against 13.6 and 29.7), Gsc (11.8 [7.7, 16.6]) and Sk (12.6 [7.2, 16.1]), then Sg and Bsm (14.1 each). Estimators that learn only from the weights of other families do clearly worse: one constant for all foods, K, has 22.0 [16.0, 28.0], and the class medians have 22.3 (Mk, by kind) and 17.2 (Mg, by food group). So the shipped table carries information about foods that other families do not give to a name-only rule, with the caveat of section 0.6 that its rows were partly shaped on these categories, which favours S. The second line with the 18 suspect objects gives the same words under NEW FOOD (S 11.7 [8.9, 14.8]).
+
+**Composition density.** C0, the density of the food with no air, is far too high: median APE 36.2 [18.2, 68.6] and median signed error +36.2, so the typical object is predicted too heavy. An air factor fitted on the other families brings it down to 27.8 (one factor, C1a), 23.1 (per kind, C1k) and 20.9 (per food group, C1g), still WORSE than S. Bsc, the geometric mean of S and C1g, has 16.3 [10.6, 20.8] and is WORSE than S by 5.7 [0.4, 10.0]; the lower interval end is close to 0. The diagnostic with the object's own sheet composition in place of the matched row does not change the picture: C0o 35.4, C1ao 24.7, C1ko 22.1, C1go 18.1 (164 objects). The matched nutrition row is therefore not the main source of the error of these estimators; what composition does not hold is the air or porosity, which differs between foods (a reading; its cause is not tested here).
+
+**The whole-piece rule W** changes the density only for names in food groups 6 and 7 (40 objects) and leaves the median where it was; its mean and 90th percentile are worse than S. By the object's own food group, vegetables have 12.1 [3.9, 70.3] with W against 7.7 [5.5, 26.0] with S, and fruits 2.3 against 2.0.
+
+**A seen food: what a measured row buys.** With a measured row for the category the median error falls by about half: D(S) has 5.6 [4.0, 9.3] and Dsh(S) 6.1 [4.6, 10.0] against 10.6 for S, and both are BETTER than S (D(S): difference of the medians -5.0 [-7.8, -1.6], median of per-object differences -2.2 [-4.6, -0.4]; Dsh(S): -4.6 [-7.0, -1.2] and -2.3 [-6.8, -0.9]). They come close to line F of K0a, 5.5 [3.8, 8.6] on 165 objects, which is also BETTER than S (-5.1 [-8.0, -1.9]); for a new food the nearest estimators stay about 5 points above F, which is what the missing measured row costs. The shrunk row has the smaller mean (9.6 against 9.8 for D(S) and 9.9 for F) and 90th percentile (22.0, 23.6 and 24.6), the unshrunk row the smaller median; D(S) and Dsh(S) were not compared with each other. With the suspect objects S has 11.7, D(S) 6.9, Dsh(S) 7.7 and F 6.5. The name-only estimators gain little from the category mates, which enter them only through a class median: under SEEN FOOD 7 of the 13 are WORSE than S, 1 is flagged DISAGREE and 5 show no resolvable difference; none is BETTER (Mk 20.1, Mg 16.2, C1g 19.0, Sg 11.6 against 22.3, 17.2, 20.9 and 14.1 under NEW FOOD).
+
+**Kinds and food groups.** For a new food no kind or food group shows a gain that the intervals support. W is lower for pieces (13.4 [10.2, 19.5] against 14.7 [11.1, 20.4]) and Sk for solid (9.5 [2.4, 13.4] against 11.1 [4.9, 15.5], 3 families) and pile (17.2 against 18.8, 4 families), but each loses elsewhere (Sk: pieces 17.5, puree 7.5 against 4.8, vegetables 14.6 against 7.7). Whole items (kind single, priced with the material density) are already at 2.0 [0.8, 4.1] on 7 families and no estimator improves them. For a seen food the gain sits where S is biased: solid 11.1 to 3.3 with D(S) (3 families), pile 18.8 to 12.9 (4 families), pieces 14.7 to 9.6 (99 objects, 21 families); by food group meat, poultry and fish 11.2 to 5.3 (4.9 with Dsh(S)), vegetables 7.7 to 4.5, legumes 10.0 to 1.3 (2 families). Grain products (13.4 to 13.8 with D(S), 12.6 with Dsh(S)) and fruits (2.0 with both S and D(S)) do not gain, and whole items stay at 2.4 with D(S): a measured row gives nothing where the material density is already right. The EASY-DEV categories have lower medians than the rest for every estimator shown (NEW FOOD: S 6.8 [2.5, 24.4] on 12 families against 11.8 [9.0, 14.5] on 24), with overlapping intervals; no difference is claimed.
+
+**Where this leaves the re-pricing function.** For a food without a measured row, S stays. For a food with a measured row, Dsh(S) built from all primary objects is the candidate that the criterion of amendment A2 admits; its constants are in T5 of `tables.md`. It is a candidate for the planner's review, not a freeze.
+
+### 2.6 What is not verified
+
+- **Multiplicity.** 13 estimators were compared with S under NEW FOOD, and under SEEN FOOD the same 13 plus F, D(S) and Dsh(S) (the own-composition diagnostics are not counted); no correction is applied. The NEW FOOD result (no BETTER, X = S) does not rest on a borderline cell, except that Bsc is WORSE by an interval whose lower end is 0.4, which another number of resamples could move to no resolvable difference; the SEEN FOOD result for Dsh(S) rests on one comparison, with an interval end at -1.2.
+- **SEEN FOOD is a cross-validated figure, not a held-out one.** It uses the category mates of the held-out object, from the same dataset; mates of one category can share scan conditions or be near duplicates, which would make D and Dsh look better than they would for a truly new object of a measured food. The held-out scoring of section 0.8 covers new foods only (amendment A1, item 3), so it does not confirm the Dsh(S) gain.
+- **The held-out scoring is still to come.** It will score X = S on foods with no measured row (the TEST categories and the held-out DEV objects of amendment A1). The post-K0 estimators (Sk, Sg, W, Bsm, D, Dsh) count as confirmed only after that scoring; none of them replaces S for a new food.
+- **Few families.** The intervals rest on 36 families; many by-subset cells have fewer than 5 (daggered) and several have one, and the gains by kind and food group for a seen food are read on few families.
+- **Dsh constants.** t2 and s2 are estimated on all primary objects of the 36 families with X evaluated on the objects it was fitted on (in-sample); the weights w depend on them.
+- **W.** Where a matched density row has no material column, `material_lookup` returns the median material density of the row's kind (or 1.0); this was not examined name by name.
+- **Own-composition lines** are derived from sheet grams per object and the sheet weight, on 164 objects, and are diagnostics.
+- **Limits of section 1 still hold:** the pool keeps densities of 0.25 to 1.3 g/mL only, weights are to 1 g, mesh volumes carry a photogrammetry error, the table rows were partly shaped on MetaFood3D categories (S is favoured), and the `mass_suspect` flags are the dataset's own.
+- **Mass only.** Kcal per 100 g is not scored here (stage K2).
+
 ## Amendments
 
 ### A1 (planner, 2026-12-05 07:28 CST; before any table of this track existed and before any weight had been joined to a row)

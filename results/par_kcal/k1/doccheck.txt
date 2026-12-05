@@ -1,0 +1,8 @@
+section 0 and amendments A1, A2 byte-identical to the planner's files: True
+section 1 unchanged (sha256 of its text equals the committed one): True
+section 2 sits between section 1 and '## Amendments': True
+table rows in section 2: 130, not verbatim in tables.md: 0
+numbers in section 2 (outside table rows, which are verbatim lines of tables.md): 285 tokens, 151 distinct, not found in the stage files: 0
+word counts and decisions quoted in the text: 8 claims, not found in the text as written from selection.json: 0
+TEST scan: 11 raw TEST category names looked for in section 2 and 8 result files (csv: columns category, family): 0 occurrences
+RESULT: OK
